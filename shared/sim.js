@@ -141,7 +141,7 @@ const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz,
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
-  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0 }, o);
+  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0, hasarCarpan: 1, dolumCarpan: 1, zipkinGuc: 0 }, o);
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
@@ -188,9 +188,10 @@ export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0) {
   if (yan !== 0 && bordaYonu(s, tx, tz) !== yan) return { hata: 'yanlisBorda' };
   let dx = tx - s.x, dz = tz - s.z; const d = Math.hypot(dx, dz) || 1;
   if (d > AYAR.menzilMax) { tx = s.x + dx / d * AYAR.menzilMax; tz = s.z + dz / d * AYAR.menzilMax; } // menzil dışı: en uzağa düşer
-  s[cd] = yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme;
+  const dc = s.dolumCarpan || 1, hc = s.hasarCarpan || 1;
+  s[cd] = (yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme) * dc;
   const agir = yan === 0;
-  return { gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir), tx, tz };
+  return { gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir, hc), tx, tz };
 }
 export function kalkanAc(s) {
   if (s.hp > 0 && s.shCd <= 0) { s.sh = AYAR.kalkanSure; s.shCd = AYAR.kalkanBekleme; return true; }
@@ -201,7 +202,7 @@ export const yayYuksekligi = r => 3 + r * .15;
 const gs = rnd => (rnd() + rnd() + rnd() - 1.5) * 1.4;
 
 // Salvo: Q/E için 4–6 dağınık borda güllesi; W (agir=true) için 3 adet sıkı ve ağır merkez güllesi.
-export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agir = false) {
+export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agir = false, hasarCarpan = 1) {
   const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = agir ? 3 : 4 + Math.floor(rnd() * 3), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
   const dar = agir ? .58 : 1, sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar, out = [];
@@ -213,7 +214,7 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       oz: agir ? z0 + hz * 5 + sz * off : z0 + hz * off + sz * sg * 2.3,
       px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
       h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
-      ft: AYAR.ucusSure * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid, hasar: agir ? AYAR.ortaHasar : AYAR.hasar, agir, cikti: false
+      ft: AYAR.ucusSure * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid, hasar: Math.round((agir ? AYAR.ortaHasar : AYAR.hasar) * hasarCarpan), agir, cikti: false
     });
   }
   return out;

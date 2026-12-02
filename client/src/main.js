@@ -89,6 +89,23 @@ const env = envanterKur({
       bildirimSure = 2.2;
     }
   },
+  topTakildi(topEsya, ilk) {
+    oyuncu.hasarCarpan = topEsya.hasarCarpan;
+    oyuncu.dolumCarpan = topEsya.dolumCarpan;
+    if (!ilk) {
+      ses.yelkenTak();
+      bildirim = 'Top takıldı: ' + topEsya.ad;
+      bildirimSure = 2.2;
+    }
+  },
+  zipkinTakildi(zipEsya, ilk) {
+    oyuncu.zipkinGuc = zipEsya.zipkinGuc;
+    if (!ilk) {
+      ses.yelkenTak();
+      bildirim = 'Zıpkın takıldı: ' + zipEsya.ad + ' (Güç ' + zipEsya.zipkinGuc + ')';
+      bildirimSure = 2.2;
+    }
+  },
   sesDusen: () => ses.ganimet(),
   ganimetBildir,
   canvasEl: cv
@@ -103,10 +120,11 @@ function tamirBaslat() {
 altTamirEl.addEventListener('click', tamirBaslat);
 
 function yetGuncelle() {
+  const dc = oyuncu.dolumCarpan || 1;
   const liste = [
-    ['q', oyuncu.solCd, AYAR.solBekleme, 0],
-    ['w', oyuncu.ortaCd, AYAR.ortaBekleme, 0],
-    ['e', oyuncu.sagCd, AYAR.sagBekleme, 0],
+    ['q', oyuncu.solCd, AYAR.solBekleme * dc, 0],
+    ['w', oyuncu.ortaCd, AYAR.ortaBekleme * dc, 0],
+    ['e', oyuncu.sagCd, AYAR.sagBekleme * dc, 0],
     ['r', oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh]
   ];
   for (const [k, cd, max, aktif] of liste) {
@@ -185,7 +203,7 @@ const girdi = girdiKur(cv, C, {
   envanterKapat: () => env.acKapa(false),
   tamir: () => tamirBaslat(),
   ses: () => { ses.ac(!ses.acik); bildirim = 'Ses: ' + (ses.acik ? 'açık' : 'kapalı'); bildirimSure = 2; },
-  kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); yelkenFloatUygula(env.takili); bildirim = 'Gövde: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
+  kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); yelkenFloatUygula(env.takili.yelken); bildirim = 'Gövde: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   ates: (yan, fareP) => bordaAtesi(yan, fareP?.x, fareP?.z, fareP)
 });
 // Silah ateşi (Q sol / W ağır merkez / E sağ): kilitli düşman varsa ona, yoksa fare altındaki düşmana kilitlenip anında ateşler.
@@ -202,7 +220,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
   }
   yetVur(yan < 0 ? 'q' : yan > 0 ? 'e' : 'w');
   sarsit(yan === 0 ? .32 : .15, yan === 0 ? .16 : .1);
-  salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: yan === 0 ? AYAR.ortaHasar : AYAR.hasar }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2);
+  salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: Math.round((yan === 0 ? AYAR.ortaHasar : AYAR.hasar) * (oyuncu.hasarCarpan || 1)) }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2);
   return true;
 }
 // Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
