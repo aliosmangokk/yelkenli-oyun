@@ -12,16 +12,16 @@ import orman4 from '../../../adalar/orman_4.webp';
 
 // 2.5D adalar: sabit kamera açısına uygun çizilmiş hazır ada görselleri (proje kökündeki adalar/ klasörü).
 // Her ada kameraya dönük bir düzlemde durur; denizden sonra, gemilerden önce, yumuşak kenarlı (alfa karışımlı) çizilir.
-// Boyut: resimdeki ev/iskele ölçüsü gemiye oranlanarak hesaplandı (bir kalyon ≈ 5–6 ev boyu) → genişlikler 1,7x.
+// Boyut: binalar gemiye oranlı olsun diye iki kez küçültüldü (3 Ara: %35, sonra %38) — ada ekranın küçük bir kısmını kaplar.
 // Kıyı ve çarpışma: görselin saydamlık siluetinden üretilir (deniz sığlığı/kum geçişi + kara testi).
 const ADA_GORSEL = [
-  { url: kaleLimani, genislik: 195, en: 1248, boy: 912 },               // 0: başlangıç limanı
-  { url: fenerLimani, genislik: 156, en: 988, boy: 815 },
-  { url: orman1, genislik: 122, en: 1600, boy: 1002 },                   // Windward tarzı yemyeşil orman adaları (Flow, 3 Ara)
-  { url: orman2, genislik: 130, en: 1600, boy: 973 },
-  { url: orman3, genislik: 134, en: 1600, boy: 951 },
-  { url: orman4, genislik: 134, en: 1600, boy: 961 },
-  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805 }
+  { url: kaleLimani, genislik: 121, en: 1248, boy: 912 },               // 0: başlangıç limanı
+  { url: fenerLimani, genislik: 97, en: 988, boy: 815 },
+  { url: orman1, genislik: 76, en: 1600, boy: 1002 },                   // Windward tarzı yemyeşil orman adaları (Flow, 3 Ara)
+  { url: orman2, genislik: 81, en: 1600, boy: 973 },
+  { url: orman3, genislik: 83, en: 1600, boy: 951 },
+  { url: orman4, genislik: 83, en: 1600, boy: 961 },
+  { url: korsanKoyu, genislik: 103, en: 1074, boy: 805 }
 ];
 
 const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)

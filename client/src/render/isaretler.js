@@ -21,8 +21,9 @@ export function isaretlerKur(S) {
   return {
     hedefGoster(p, t) { hedef.visible = !!p; if (p) { hedef.position.set(p.x, dalga(p.x, p.z, t) + .3, p.z); hedef.scale.setScalar(1 + .15 * Math.sin(t * 6)); } },
     // o: çıkış noktası, p: düşme noktası, h: yay yüksekliği
-    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi) {
+    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a) {
       yay.visible = nisan.visible = menzil.visible = acik; if (!acik) return;
+      yay.material.color.setHex(renk); nisan.material.color.setHex(renk === 0xffd27a ? 0xff7a4a : renk);
       const lp = yay.geometry.attributes.position;
       for (let i = 0; i < 32; i++) { yayNoktasi(o, p, h, i / 31, v); lp.setXYZ(i, v.x, v.y, v.z); }
       lp.needsUpdate = true; yay.computeLineDistances();

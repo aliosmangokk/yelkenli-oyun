@@ -9,22 +9,24 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 
 ## Kontroller
 - **Sağ tık:** Gidilecek noktayı seç; gemi oraya gider, varınca durur. Sağ tuşu basılı tutup sürüklersen hedef de kayar.
-- **Q basılı tut:** Fare yönünde menzil uzar (10 → 95 birim, yaklaşık 1,5 sn).
-- **Q bırak:** 4–6 güllelik dağınık salvo atılır; her gülle yaklaşık 1,3 sn'de düşer.
+- **W:** Farenin olduğu noktayı işaretler; farenin altında düşman gemisi varsa doğrudan **o düşmana kilitlenir** ve takip eder. Hedef `AYAR.kilitMenzil` (115 birim) dışına çıkınca kilit otomatik bozulur.
+- **Q:** Sol borda anında salvo atışı (`AYAR.solBekleme` = 2 sn bekleme).
+- **E:** Sağ borda anında salvo atışı (`AYAR.sagBekleme` = 2,5 sn bekleme).
+- **R:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
 - **Kritik atış:** Bir salvonun en az yarısı aynı düşmana isabet ederse o salvo %40 fazla vurur; özel patlama ve "KRİTİK ATIŞ!" yazısı çıkar (`AYAR.kritikOran`, `AYAR.kritikBonus`).
 - **Ekran kenarı okları:** Ekran dışındaki düşmanların yönünü ve mesafesini gösterir; menzile girince kırmızı yanıp söner.
-- **E:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
 - **C:** Yakın bakış kamerasını açar/kapatır.
 - **K:** Ana geminin kaplamasını değiştirir (deneme amaçlı; ileride seviyeyle açılacak).
+- **M:** Savaş seslerini açar/kapatır.
 
 ## Oyunda olanlar
-- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 28,2), ~0,3 sn'de tam hıza çıkar ve durur.
-- **Adalar (2.5D görseller):** `adalar/` klasöründeki hazır ada resimleri (Büyük Kale Limanı, Fener Limanı, Korsan Koyu) sabit kamera açısına uygun katman olarak denize yerleşir; gemiler adaların üstünde çizilir. Konum ve çarpışma yarıçapı `shared/sim.js` → `ADALAR`, görsel boyutu `client/src/render/dunya.js` → `ADA_GORSEL`. Yeni ada eklemek: resmi `adalar/` klasörüne koy, iki listeye birer satır ekle.
-- **Başlangıç limanı:** Büyük Kale Limanı. Gemi limanın önünden başlar; çevresi güvenli bölge (`LIMAN`).
+- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 22,44), ~0,3 sn'de tam hıza çıkar ve durur.
+- **Adalar (2.5D görseller):** `adalar/` klasöründeki hazır ada resimleri (Büyük Kale Limanı, Fener Limanı, Korsan Koyu ve 4 orman adası) sabit kamera açısına uygun katman olarak denize yerleşir; gemiler adaların üstünde çizilir. Konum ve çarpışma yarıçapı `shared/sim.js` → `ADALAR`, görsel boyutu `client/src/render/dunya.js` → `ADA_GORSEL`. Yeni ada eklemek: resmi `adalar/` klasörüne koy, iki listeye birer satır ekle.
+- **Başlangıç limanı:** Büyük Kale Limanı. Gemi limanın iç havuzundan başlar; çevresi güvenli bölge (`LIMAN`).
 - **Ana gemi kaplamaları:** Beyaz Yelken (başlangıç), Gece Kartalı, Kraliyet, Kızıl Fırtına. Gövde, şerit, süsleme, direk, yelken ve amblem renkleri `client/src/render/gemi.js` içindeki `KAPLAMALAR` listesinde; yeni kaplama eklemek için listeye bir satır eklemek yeterli.
 - Gri çelik gövdeli, altın lumbozlu, üç direkli fırkateyn. Yelkenler açılıp toplanır, dalgada sallanır, kıçtan iz bırakır.
-- Boyanmış 2.5D deniz: parlak turkuaz, koyu mavi derin lekeler, fırça izi dalgalar, köpük çizgileri, kıyıda açık sığlık ve kum geçişi; suya düşen gölgeler, bulutlar, parlama ve renk düzeltme.
-- 3 düşman gemisi: dolaşır, menzildeysen salvo atar, canı azalınca kırmızı kalkan açar. Batınca 8 sn sonra uzakta yeniden çıkar.
+- **Deniz:** Tek nihai stil olarak **Koyu Lagün** (koyu turkuaz zemin, kostik ağ desenleri, Windward tarzı yumuşak sığlık ve kum kıyı geçişi).
+- 3 düşman gemisi: A* yol bulma ve kıyıdan kaçış mantığıyla adalara takılmadan dolaşır, ateşten 0,45 sn önce bordasında fitil parlatır, canı azalınca kırmızı kalkan açar. Batınca 8 sn sonra uzakta yeniden çıkar.
 - Can 100, isabet başına 7 hasar. Hasar alan gemide alev ve duman çıkar. Sen batarsan 7 sn sonra yeniden çıkarsın.
 - Kasabalı liman adası, iskele, deniz feneri, demirli tekneler, kayalar.
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
+import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
-import { denizKur, DENIZ_STILLERI, VARSAYILAN_DENIZ } from './render/deniz.js';
+import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
@@ -23,7 +23,7 @@ const fx = efektlerKur(S);
 const isaret = isaretlerKur(S);
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic }); // oyun başlangıç limanının içinden başlar
-let kaplamaNo = 0, denizNo = VARSAYILAN_DENIZ, bildirim = '', bildirimSure = 0;
+let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
 const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, '#4fb3e8'), kalkan: kalkanBalonu(S, 0x55f0b0) };
 const STILLER = [{ yelken: 0x35312d, bayrak: 0xb3261e }, { yelken: 0x8a2a20, bayrak: 0x151515 }, { yelken: 0x2f4060, bayrak: 0xd9a521 }];
@@ -49,19 +49,49 @@ function gulleEkle(liste, y0) {
 
 // ---- girdi ----
 const UZAK = 148, YAKIN = 34; // kamera görüş alanı (dünya birimi): büyüdükçe daha geniş alan görünür
-let hedef = null, menzil = 0, yakinlik = UZAK, batirilan = 0;
+let hedef = null, yakinlik = UZAK, batirilan = 0;
+let isaretP = null, isaretDusman = null; // W: düşmana yakınsa düşmana kilitlenir, değilse denizdeki noktayı işaretler
 const nisanP = new THREE.Vector3();
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
   kalkan: () => kalkanAc(oyuncu),
   ses: () => { ses.ac(!ses.acik); bildirim = 'Ses: ' + (ses.acik ? 'açık' : 'kapalı'); bildirimSure = 2; },
-  deniz: () => { denizNo = (denizNo + 1) % DENIZ_STILLERI.length; deniz.stil(denizNo); bildirim = 'Deniz: ' + (denizNo + 1) + ' · ' + DENIZ_STILLERI[denizNo]; bildirimSure = 2.5; },
   kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
-  nisanBasla: () => { if (oyuncu.hp <= 0) return false; menzil = AYAR.menzilMin; return true; },
-  ates: () => girdiAtes()
+  isaretle: p => {
+    if (oyuncu.hp <= 0) return;
+    let enYakin = null, enD = AYAR.kilitYaricap;
+    for (const d of dusmanlar) {
+      if (d.s.hp <= 0) continue;
+      const dist = Math.hypot(d.s.x - p.x, d.s.z - p.z);
+      if (dist < enD) { enD = dist; enYakin = d; }
+    }
+    if (enYakin) {
+      if (Math.hypot(enYakin.s.x - oyuncu.x, enYakin.s.z - oyuncu.z) > AYAR.kilitMenzil) {
+        bildirim = 'Düşman kilit menzilinin dışında'; bildirimSure = 1.4; return;
+      }
+      isaretDusman = enYakin; isaretP = null;
+      bildirim = 'Düşmana kilitlendi'; bildirimSure = 1.2;
+    } else {
+      isaretDusman = null; isaretP = p;
+    }
+    ses.isaret();
+  },
+  ates: yan => bordaAtesi(yan)
 });
-function girdiAtes() { { const sid = ++salvoNo, l = salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p', Math.random, sid); salvolar.set(sid, { n: l.length, inen: 0, vurus: new Map() }); gulleEkle(l, ana.grup.position.y + 2.2); } }
+// Borda ateşi: kilitli düşman varsa ona, yoksa W ile işaretlenen noktaya (o da yoksa fareye) anında salvo.
+function bordaAtesi(yan, hx, hz) {
+  const kilit = isaretDusman && isaretDusman.s.hp > 0 ? isaretDusman.s : null;
+  const p = kilit || isaretP || girdi.durum.fare, tx = hx ?? p.x, tz = hz ?? p.z;
+  const sid = salvoNo + 1, r = bordaAtis(oyuncu, yan, tx, tz, Math.random, sid);
+  if (r.hata) {
+    if (r.hata === 'yanlisBorda') { bildirim = 'Hedef ' + (yan < 0 ? 'sol' : 'sağ') + ' bordada değil → ' + (yan < 0 ? 'E (sağ)' : 'Q (sol)'); bildirimSure = 1.6; }
+    else if (r.hata === 'dolmadi') { bildirim = (yan < 0 ? 'Sol' : 'Sağ') + ' toplar doluyor: ' + r.kalan.toFixed(1) + ' sn'; bildirimSure = 1; }
+    return false;
+  }
+  salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map() }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2);
+  return true;
+}
 // Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
 let salvoNo = 0; const salvolar = new Map();
 function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); ses.batma(sesG(d.s.x, d.s.z)); }
@@ -110,13 +140,23 @@ function adim(dt) {
   if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, oyuncu.hp, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T);
 
-  // nişan (Q basılıyken menzil uzar)
-  const q = girdi.durum.qBasili && oyuncu.hp > 0;
-  if (q) menzil = Math.min(AYAR.menzilMax, menzil + AYAR.menzilHiz * dt);
-  let ax = fare.x - oyuncu.x, az = fare.z - oyuncu.z; const al = Math.hypot(ax, az);
-  if (al < 1) { ax = Math.cos(oyuncu.h); az = -Math.sin(oyuncu.h); } else { ax /= al; az /= al; }
-  nisanP.set(oyuncu.x + ax * menzil, 0, oyuncu.z + az * menzil); nisanP.y = dalga(nisanP.x, nisanP.z, T) + .2;
-  isaret.nisanGoster(q, o3.set(oyuncu.x, ana.grup.position.y + 3, oyuncu.z), nisanP, yayYuksekligi(menzil), oyuncu, h0, T, yayNoktasi);
+  // atış işareti / hedef kilidi (W): düşmana kilitliyse onu takip eder; kilitMenzil dışına çıkınca bozulur.
+  if (isaretDusman) {
+    if (isaretDusman.s.hp <= 0) isaretDusman = null;
+    else if (Math.hypot(isaretDusman.s.x - oyuncu.x, isaretDusman.s.z - oyuncu.z) > AYAR.kilitMenzil) {
+      isaretDusman = null; bildirim = 'Hedef menzilden çıktı · kilit bozuldu'; bildirimSure = 1.4;
+    }
+  } else if (isaretP && Math.hypot(isaretP.x - oyuncu.x, isaretP.z - oyuncu.z) > AYAR.kilitMenzil) {
+    isaretP = null;
+  }
+  const aktifIsaret = isaretDusman ? isaretDusman.s : isaretP;
+  if (aktifIsaret && oyuncu.hp > 0) {
+    const dx = aktifIsaret.x - oyuncu.x, dz = aktifIsaret.z - oyuncu.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, AYAR.menzilMax);
+    nisanP.set(oyuncu.x + dx / d * k, 0, oyuncu.z + dz / d * k); nisanP.y = dalga(nisanP.x, nisanP.z, T) + .2;
+    const yan = bordaYonu(oyuncu, nisanP.x, nisanP.z), hazir = (yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0;
+    o3.set(oyuncu.x + Math.sin(oyuncu.h) * yan * 2.4, ana.grup.position.y + 3, oyuncu.z + Math.cos(oyuncu.h) * yan * 2.4);
+    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > AYAR.menzilMax ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad);
+  } else isaret.nisanGoster(false);
 
   // gülleler
   const { cikan, inen } = gulleAdim(gulleler, dt);
@@ -135,7 +175,7 @@ function adim(dt) {
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
       r = isabet(oyuncu, p.x, p.z);
-      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); fx.parla(ana.grup); if (oyuncu.hp === 0) { hedef = null; girdi.durum.qBasili = false; fx.gemiPatlamasi(ana.grup, T); ses.batma(1); } }
+      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); fx.parla(ana.grup); if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T); ses.batma(1); } }
     }
     r === 1 ? fx.patlama(p, T) : r === 2 ? fx.kalkanKivilcim(p, T) : fx.sicrama(p);
     const sv = sesG(p.x, p.z); r === 1 ? ses.isabet(sv) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8);
@@ -155,6 +195,7 @@ function adim(dt) {
     if (s.hp > 0 || s.dead < 4) fx.yangin(d.mesh, s.hp, dt);
     const eh = gemiPoz(d.mesh, s, T, false);
     d.halka.visible = d.can.s.visible = s.hp > 0; d.halka.position.set(s.x, eh + .75, s.z); d.can.s.position.set(s.x, eh + 22, s.z);
+    d.halka.scale.setScalar(d === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1);
     d.kalkan.guncelle(s, eh, T, dt);
   }
 
@@ -167,7 +208,7 @@ function adim(dt) {
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
-      ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + oyuncu.hp + ' · Kalkan ' + (oyuncu.sh > 0 ? 'açık' : oyuncu.shCd > 0 ? Math.ceil(oyuncu.shCd) + ' sn' : 'hazır') + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
+      ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + oyuncu.hp + ' · Q sol ' + (oyuncu.solCd > 0 ? oyuncu.solCd.toFixed(1) : 'hazır') + ' · E sağ ' + (oyuncu.sagCd > 0 ? oyuncu.sagCd.toFixed(1) : 'hazır') + ' · R kalkan ' + (oyuncu.sh > 0 ? 'açık' : oyuncu.shCd > 0 ? Math.ceil(oyuncu.shCd) + ' sn' : 'hazır') + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
   }
   ciz();
@@ -178,4 +219,4 @@ dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
-window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, ates(x, z) { nisanP.set(x, 0, z); girdiAtes(); }, fx, sarsit, set durakli(v) { durakli = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, ates(x, z, yan) { return bordaAtesi(yan ?? bordaYonu(oyuncu, x, z), x, z); }, set isaret(p) { isaretP = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, fx, sarsit, set durakli(v) { durakli = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
