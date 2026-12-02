@@ -26,12 +26,16 @@ const isaret = isaretlerKur(S);
 const oyuncu = yeniGemi({ ...LIMAN.baslangic }); // oyun başlangıç limanının içinden başlar
 let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
-const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, '#4fb3e8'), kalkan: kalkanBalonu(S, 0x55f0b0) };
-const STILLER = [{ yelken: 0x35312d, bayrak: 0xb3261e }, { yelken: 0x8a2a20, bayrak: 0x151515 }, { yelken: 0x2f4060, bayrak: 0xd9a521 }];
+const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, { tip: 'oyuncu', ad: 'SANCAK GEMİSİ' }), kalkan: kalkanBalonu(S, 0x55f0b0) };
+const STILLER = [
+  { ad: 'KARA KORSAN', yelken: 0x35312d, bayrak: 0xb3261e },
+  { ad: 'KIZIL FİLO', yelken: 0x8a2a20, bayrak: 0x151515 },
+  { ad: 'KRALİYET FIRKATEYNİ', yelken: 0x2f4060, bayrak: 0xd9a521 }
+];
 const dusmanlar = STILLER.map((stil, i) => {
   const s = yeniGemi({ ph: i * 1.7 }); dusmanYerlestir(s, oyuncu, true);
   const mesh = dusmanGemisi(ana, stil); S.add(mesh);
-  return { s, mesh, halka: gemiHalkasi(S, 0xe2483d), can: canCubugu(S, '#5fd16f'), kalkan: kalkanBalonu(S, 0xff4a3a) };
+  return { ad: stil.ad, s, mesh, halka: gemiHalkasi(S, 0xe2483d), can: canCubugu(S, { tip: 'dusman', ad: stil.ad }), kalkan: kalkanBalonu(S, 0xff4a3a) };
 });
 modelYukle(ana.grup, dusmanlar.map(d => d.mesh));
 
@@ -164,6 +168,65 @@ function yetGuncelle() {
   }
 }
 
+// ---- AAA Oyuncu Ana Can Baremi (Alt Orta) & Kilitli Hedef Baremi (Üst Orta) ----
+const oyCanHud = document.getElementById('oyuncu-can-hud');
+const oyHpEl = document.getElementById('oy-hp'), oyDolgu = document.getElementById('oy-dolgu'), oyIz = document.getElementById('oy-iz');
+const oyAltDolgu = document.getElementById('oy-alt-dolgu');
+const oyRozetKalkan = document.getElementById('oy-rozet-kalkan'), oyRozetTamir = document.getElementById('oy-rozet-tamir');
+const hdfCanHud = document.getElementById('hedef-can-hud');
+const hdfAdEl = document.getElementById('hdf-ad'), hdfMesafeEl = document.getElementById('hdf-mesafe'), hdfHpEl = document.getElementById('hdf-hp');
+const hdfDolgu = document.getElementById('hdf-dolgu'), hdfIz = document.getElementById('hdf-iz');
+let oyHayalet = 100, oyBekle = 0, oySonHp = 100;
+let hdfHayalet = 100, hdfBekle = 0, hdfSonHp = 100, sonKilit = null;
+function aaaCanHudGuncelle(dt) {
+  // Oyuncu HUD barı
+  const hp = Math.max(0, Math.min(100, oyuncu.hp));
+  if (hp < oySonHp - .1) oyBekle = .28;
+  oySonHp = hp;
+  if (oyHayalet < hp) oyHayalet = hp;
+  if (oyBekle > 0) oyBekle = Math.max(0, oyBekle - dt);
+  else if (oyHayalet > hp) oyHayalet = Math.max(hp, oyHayalet - dt * 48);
+  oyHpEl.textContent = `${Math.ceil(hp)} / 100`;
+  oyDolgu.style.width = hp.toFixed(2) + '%';
+  oyIz.style.width = oyHayalet.toFixed(2) + '%';
+  oyDolgu.classList.toggle('orta', hp <= 50 && hp > 26);
+  oyDolgu.classList.toggle('dusuk', hp <= 26);
+  oyCanHud.classList.toggle('kritik', hp > 0 && hp <= 26);
+  const kalkanAktif = oyuncu.sh > 0, tamirAktif = oyuncu.tamir > 0;
+  oyRozetKalkan.classList.toggle('acik', kalkanAktif);
+  oyRozetTamir.classList.toggle('acik', tamirAktif);
+  if (kalkanAktif) {
+    oyRozetKalkan.textContent = `Kalkan ${oyuncu.sh.toFixed(1)}s`;
+    oyAltDolgu.classList.remove('tamir');
+    oyAltDolgu.style.width = Math.min(100, (oyuncu.sh / AYAR.kalkanSure) * 100).toFixed(1) + '%';
+  } else if (tamirAktif) {
+    oyRozetTamir.textContent = `Tamir ${oyuncu.tamir.toFixed(1)}s`;
+    oyAltDolgu.classList.add('tamir');
+    oyAltDolgu.style.width = Math.min(100, (oyuncu.tamir / AYAR.tamirSure) * 100).toFixed(1) + '%';
+  } else {
+    oyAltDolgu.style.width = '0%';
+  }
+
+  // Kilitli hedef HUD barı
+  const kilit = isaretDusman && isaretDusman.s.hp > 0 ? isaretDusman : null;
+  hdfCanHud.classList.toggle('acik', !!kilit);
+  if (kilit) {
+    const khp = Math.max(0, Math.min(100, kilit.s.hp));
+    if (kilit !== sonKilit) { sonKilit = kilit; hdfHayalet = khp; hdfSonHp = khp; hdfBekle = 0; }
+    else if (khp < hdfSonHp - .1) hdfBekle = .28;
+    hdfSonHp = khp;
+    if (hdfHayalet < khp) hdfHayalet = khp;
+    if (hdfBekle > 0) hdfBekle = Math.max(0, hdfBekle - dt);
+    else if (hdfHayalet > khp) hdfHayalet = Math.max(khp, hdfHayalet - dt * 48);
+    const uz = Math.round(Math.hypot(kilit.s.x - oyuncu.x, kilit.s.z - oyuncu.z));
+    hdfAdEl.textContent = kilit.ad || 'KORSAN GEMİSİ';
+    hdfMesafeEl.textContent = `${uz} m`;
+    hdfHpEl.textContent = `${Math.ceil(khp)} / 100`;
+    hdfDolgu.style.width = khp.toFixed(2) + '%';
+    hdfIz.style.width = hdfHayalet.toFixed(2) + '%';
+  } else sonKilit = null;
+}
+
 // ---- girdi ----
 const UZAK = 118, YAKIN = 36; // daha yakından, gemi ve yelken detaylarını net gösteren varsayılan kamera + Scroll ile 36..155 arası zoom
 let hedef = null, yakinlik = UZAK, batirilan = 0;
@@ -289,8 +352,10 @@ function adim(dt) {
     if (fr % 3 === 0) fx.puf(oyuncu.x + (Math.random() - .5) * 9, ana.grup.position.y + 2 + Math.random() * 2, oyuncu.z + (Math.random() - .5) * 4, (Math.random() - .5) * 1.5, 3 + Math.random() * 2, (Math.random() - .5) * 1.5, 0x78ffb8, .45, .75, 0, -.3, true);
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true); yelkenGuncelle(ana, oyuncu, T, fr);
-  oyuncuG.halka.visible = oyuncuG.can.s.visible = oyuncu.hp > 0;
-  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 22, oyuncu.z);
+  oyuncuG.halka.visible = oyuncu.hp > 0;
+  oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik;
+  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 23.5, oyuncu.z);
+  oyuncuG.can.guncelle(oyuncu.hp / 100, dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, oyuncu.hp, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T);
 
@@ -360,7 +425,8 @@ function adim(dt) {
     if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
     if (s.hp > 0 || s.dead < 4) fx.yangin(d.mesh, s.hp, dt);
     const eh = gemiPoz(d.mesh, s, T, false);
-    d.halka.visible = d.can.s.visible = s.hp > 0; d.halka.position.set(s.x, eh + .75, s.z); d.can.s.position.set(s.x, eh + 22, s.z);
+    d.halka.visible = d.can.s.visible = s.hp > 0; d.halka.position.set(s.x, eh + .75, s.z); d.can.s.position.set(s.x, eh + 23.5, s.z);
+    d.can.guncelle(s.hp / 100, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: d === isaretDusman, t: T });
     d.halka.scale.setScalar(d === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1);
     d.kalkan.guncelle(s, eh, T, dt);
   }
@@ -372,6 +438,7 @@ function adim(dt) {
   // Büyük ekran Envanter (Z) açıkken kamera tam ortadaki canlı 3D vitrin penceresine yakınlaşır!
   kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 40 : yakinlik, dt, 0);
   yetGuncelle();
+  aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
