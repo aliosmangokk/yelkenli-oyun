@@ -7,6 +7,10 @@ export const AYAR = {
   ortaHasar: 10,            // W ağır salvo gülle başına hasar
   kalkanSure: 5,            // kalkan açık kalma süresi (sn)
   kalkanBekleme: 15,        // kalkan bekleme süresi (sn)
+  tamirSure: 4,             // 8: tamir süresi (sn)
+  tamirMiktar: 36,          // tamir boyunca yenilenen toplam can
+  tamirBekleme: 20,         // tamir bekleme süresi (sn)
+  yelkenDusmeSansi: .65,    // düşman batırıldığında yelken düşme olasılığı (%65)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
   menzilMax: 95,            // en uzak atış mesafesi (işaret bunun ötesindeyse gülle bu mesafeye düşer)
   kilitMenzil: 115,         // hedef kilidi bu mesafenin dışına çıkınca bozulur (ileride top menziline bağlanacak)
@@ -137,7 +141,7 @@ const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz,
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
-  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0 }, o);
+  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0 }, o);
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
@@ -160,7 +164,20 @@ export function oyuncuSur(s, hedef0, dt) {
   s.x = nx; s.z = nz;
 }
 
-export function kalkanAdim(s, dt) { if (s.shCd > 0) s.shCd -= dt; if (s.sh > 0) s.sh -= dt; if (s.solCd > 0) s.solCd -= dt; if (s.ortaCd > 0) s.ortaCd -= dt; if (s.sagCd > 0) s.sagCd -= dt; }
+export function kalkanAdim(s, dt) {
+  if (s.shCd > 0) s.shCd -= dt; if (s.sh > 0) s.sh -= dt;
+  if (s.solCd > 0) s.solCd -= dt; if (s.ortaCd > 0) s.ortaCd -= dt; if (s.sagCd > 0) s.sagCd -= dt;
+  if (s.tamirCd > 0) s.tamirCd -= dt;
+  if (s.tamir > 0 && s.hp > 0) {
+    const adimSure = Math.min(dt, s.tamir);
+    s.tamir -= dt;
+    s.hp = Math.min(100, s.hp + (AYAR.tamirMiktar / AYAR.tamirSure) * adimSure);
+  } else if (s.hp <= 0) s.tamir = 0;
+}
+export function tamirAc(s) {
+  if (s.hp > 0 && s.hp < 100 && s.tamirCd <= 0) { s.tamir = AYAR.tamirSure; s.tamirCd = AYAR.tamirBekleme; return true; }
+  return false;
+}
 // Hedef geminin hangi bordasında? 1 = sağ (sancak), -1 = sol (iskele). Gemi doğuya (h=0) bakarken sağı +z'dir.
 export const bordaYonu = (s, x, z) => Math.sign((x - s.x) * Math.sin(s.h) + (z - s.z) * Math.cos(s.h)) || 1;
 // Silah atışı: yan = -1 sol borda (Q), 0 ağır merkez salvo (W, her yöne), 1 sağ borda (E).

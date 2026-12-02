@@ -51,13 +51,104 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .vurus-cross.kritik{animation-duration:.38s;filter:drop-shadow(0 0 6px rgba(255,60,20,.9)) drop-shadow(0 0 2px #000)}
 .vurus-cross.kalkan{animation-duration:.22s;filter:drop-shadow(0 0 4px rgba(100,220,255,.85)) drop-shadow(0 0 2px #000)}
 @keyframes vurusPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+
+/* ---- Aşağıda 8 Kutulu Alt Bar (en sağ: Tamir) ---- */
+#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:7px;padding:7px 9px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(16,22,30,.86),rgba(9,13,19,.94));
+  border:1.5px solid rgba(218,176,98,.48);
+  box-shadow:0 10px 28px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,236,190,.22);z-index:10}
+.alt-kutu{position:relative;width:52px;height:52px;border-radius:9px;overflow:hidden;cursor:pointer;user-select:none;
+  background:radial-gradient(circle at 30% 25%,rgba(44,38,32,.9),rgba(13,18,25,.96) 76%);
+  border:1.5px solid rgba(196,158,92,.45);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.45);
+  transition:transform .12s,border-color .16s,box-shadow .16s}
+.alt-kutu:hover{border-color:rgba(242,202,118,.88);transform:translateY(-2px)}
+.alt-kutu.bos{cursor:default;opacity:.76}
+.alt-kutu.bos:hover{transform:none;border-color:rgba(196,158,92,.45)}
+.alt-kutu.secili{border-color:#ffd479;box-shadow:0 0 12px rgba(255,200,90,.35),inset 0 0 8px rgba(255,200,90,.18)}
+.alt-kutu.tamir{border-color:rgba(82,226,154,.72);box-shadow:0 0 12px rgba(64,218,142,.22),inset 0 2px 8px rgba(0,0,0,.65)}
+.alt-kutu.tamir.aktif{border-color:#80ffbe;box-shadow:0 0 20px rgba(72,245,165,.75),inset 0 0 14px rgba(80,255,180,.35);animation:aktifNabiz .8s infinite alternate}
+.alt-kutu.doluyor{border-color:rgba(128,142,156,.35)}
+.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.5)}
+.alt-kutu.doluyor .yet-yay{opacity:1}
+.alt-kutu.doluyor .yet-sure,.alt-kutu.aktif .yet-sure{opacity:1;transform:scale(1);font-size:17px}
+.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:9px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.alt-no{position:absolute;left:4px;top:3px;font:800 10px/1 -apple-system,sans-serif;color:rgba(245,224,180,.82);text-shadow:0 1px 2px #000;z-index:3}
+.alt-etiket{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 8.5px/1 -apple-system,sans-serif;letter-spacing:.4px;color:rgba(240,224,194,.85);text-shadow:0 1px 2px #000;z-index:3}
+#alt-env-rozet{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;display:none;align-items:center;justify-content:center;
+  background:#e6392e;border:1px solid #ffd58a;color:#fff;font:800 10px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(255,70,40,.8);z-index:4}
+
+/* ---- Metin2 Tarzı Kompakt Envanter Penceresi (Z) ---- */
+#env-panel{position:fixed;top:50%;right:18px;transform:translateY(-50%) scale(.96);opacity:0;pointer-events:none;z-index:15;
+  width:468px;border-radius:12px;overflow:hidden;color:#f2e7d2;
+  background:linear-gradient(180deg,rgba(26,22,19,.96),rgba(14,13,12,.98));
+  border:2px solid rgba(208,166,92,.72);
+  box-shadow:0 20px 55px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,234,180,.28);
+  transition:opacity .16s ease,transform .16s ease}
+#env-panel.acik{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.env-ust{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;
+  background:linear-gradient(180deg,rgba(56,43,29,.95),rgba(32,25,18,.95));
+  border-bottom:1px solid rgba(208,166,92,.45)}
+.env-ust b{font:800 13px/1 -apple-system,sans-serif;letter-spacing:1.1px;color:#f7d996;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.env-ust small{font:600 11px/1 -apple-system,sans-serif;color:rgba(235,216,184,.65);margin-left:8px}
+#env-kapat{background:rgba(0,0,0,.35);border:1px solid rgba(215,172,96,.45);color:#f5d89e;width:24px;height:24px;border-radius:6px;cursor:pointer;font-weight:800;line-height:1}
+#env-kapat:hover{background:rgba(180,45,35,.65);color:#fff}
+.env-govde{display:grid;grid-template-columns:192px 1fr;gap:12px;padding:12px}
+.env-sol{display:flex;flex-direction:column;gap:8px}
+.env-bolum-ad{font:700 10px/1 -apple-system,sans-serif;letter-spacing:.9px;color:rgba(232,202,145,.75);text-transform:uppercase}
+#env-gemi-drop{position:relative;height:206px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 44%,rgba(28,82,102,.52),rgba(11,22,30,.92) 78%);
+  border:1.5px solid rgba(206,166,96,.42);box-shadow:inset 0 0 22px rgba(0,0,0,.7);transition:border-color .15s,box-shadow .15s}
+#env-gemi-drop.hedef-hazir{border:1.5px dashed #ffd479;box-shadow:inset 0 0 22px rgba(255,205,90,.22),0 0 14px rgba(255,200,80,.28)}
+#env-gemi-drop.hedef-ustu{border:2px solid #5affad;background:radial-gradient(circle at 50% 44%,rgba(45,135,112,.62),rgba(11,28,32,.94) 78%);box-shadow:0 0 22px rgba(85,255,170,.5),inset 0 0 24px rgba(85,255,170,.25)}
+#env-gemi-drop.takildi-parla{animation:yetHazir .45s ease-out}
+#env-gemi-drop svg{width:166px;height:166px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.75))}
+.env-drop-ipucu{position:absolute;bottom:6px;left:6px;right:6px;text-align:center;font:700 9.5px/1.2 -apple-system,sans-serif;color:rgba(255,232,175,.82);text-shadow:0 1px 2px #000}
+#env-takili-bilgi{background:rgba(12,15,19,.85);border:1px solid rgba(196,158,92,.32);border-radius:7px;padding:7px 8px}
+.env-tb-ad{font:800 11.5px/1.2 -apple-system,sans-serif;margin-bottom:3px}
+.env-tb-alt{display:flex;justify-content:space-between;font:600 10px/1.2 -apple-system,sans-serif;color:rgba(226,214,195,.78);margin-bottom:5px;font-variant-numeric:tabular-nums}
+.env-float-bar{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 15%,#d4dbe2 38%,#d4994f 68%,#8f5b38 93%,#7cffbf 100%);border:1px solid rgba(0,0,0,.75)}
+.env-float-pin{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000}
+.env-kilitli-slotlar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.env-kilit-kutu{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 9px/1 -apple-system,sans-serif;color:rgba(180,168,150,.45);background:rgba(8,10,13,.75);border:1px dashed rgba(160,136,96,.25)}
+
+/* Metin2 5x6 küçük kutu ızgarası */
+.env-sag{display:flex;flex-direction:column;gap:8px}
+#env-izgara{display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px;gap:4px;padding:6px;border-radius:8px;
+  background:rgba(8,9,11,.88);border:1px solid rgba(180,145,86,.35);box-shadow:inset 0 2px 12px rgba(0,0,0,.85)}
+.env-kutu{position:relative;width:44px;height:44px;border-radius:4px;box-sizing:border-box;
+  background:linear-gradient(180deg,#1a1c20,#111316);
+  border:1px solid rgba(110,96,76,.45);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.82);transition:border-color .12s,transform .1s}
+.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,rgba(46,42,35,.95),rgba(15,16,19,.98))}
+.env-kutu.dolu:hover{border-color:#ffe08a !important;transform:scale(1.06);z-index:2;box-shadow:0 0 10px rgba(255,210,100,.4)}
+.env-kutu.surukleniyor{opacity:.35}
+.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:rgba(45,95,72,.45)}
+.env-kutu svg{width:100%;height:100%;padding:3px;box-sizing:border-box;pointer-events:none}
+.env-fl{position:absolute;right:2px;bottom:1px;font:800 8.5px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.env-alt-not{font:600 10px/1.3 -apple-system,sans-serif;color:rgba(220,206,182,.65)}
+
+/* Metin2 Tooltip & Ganimet Toast */
+#env-tooltip{position:fixed;display:none;z-index:30;width:215px;padding:9px 10px;border-radius:8px;pointer-events:none;color:#efe5d2;
+  background:rgba(12,13,16,.96);border:1.5px solid rgba(218,176,98,.72);box-shadow:0 12px 30px rgba(0,0,0,.85)}
+.tt-baslik{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:3px}
+.tt-renk{width:11px;height:11px;border-radius:3px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
+.tt-kademe{font:700 10.5px/1.2 -apple-system,sans-serif;margin-bottom:6px}
+.tt-satir{display:flex;justify-content:space-between;font:600 10.5px/1.2 -apple-system,sans-serif;color:#ccc;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.tt-ipucu{margin-top:6px;font:600 10px/1.2 -apple-system,sans-serif;color:#ffd885;opacity:.88}
+#ganimet-toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
+  padding:8px 16px;border-radius:10px;font:700 13px/1.2 -apple-system,sans-serif;color:#fff5dc;
+  background:linear-gradient(180deg,rgba(42,32,20,.94),rgba(18,14,10,.96));
+  border:1.5px solid rgba(242,196,102,.8);box-shadow:0 10px 28px rgba(0,0,0,.7),0 0 18px rgba(245,185,72,.35);
+  transition:opacity .25s,transform .25s}
+#ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <div id="wrap"></div>
 <div id="ust">
 <span class="kutu">Sağ tık: hareket · Sol tık: kilitle</span>
-<span class="kutu">C: yakın bakış · K: kaplama · M: ses</span>
+<span class="kutu">Z: envanter · 8: tamir · C: yakın bakış · K: gövde · M: ses</span>
 <span class="kutu sag"><span id="hud">Can 100 · Hız 0.0 knot · Batırılan 0</span></span>
 </div>
 <div id="yetenekler">
@@ -123,6 +214,92 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <span class="yet-ad">Kalkan</span>
   </div>
 </div>
+<div id="ganimet-toast"></div>
+
+<div id="alt-bar">
+  <div class="alt-kutu secili" title="Standart Demir Gülle">
+    <span class="alt-no">1</span>
+    <svg viewBox="0 0 40 40" fill="none">
+      <defs><radialGradient id="ag1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#9aa6b2"/><stop offset="55%" stop-color="#3c444d"/><stop offset="100%" stop-color="#14181d"/></radialGradient></defs>
+      <circle cx="20" cy="19" r="10.5" fill="url(#ag1)" stroke="#0c0f14" stroke-width="1.4"/>
+      <circle cx="16.5" cy="15.5" r="2.6" fill="#dce6f0" opacity=".6"/>
+    </svg>
+    <span class="alt-etiket">Demir</span>
+  </div>
+  <div class="alt-kutu bos"><span class="alt-no">2</span></div>
+  <div class="alt-kutu bos"><span class="alt-no">3</span></div>
+  <div class="alt-kutu bos"><span class="alt-no">4</span></div>
+  <div class="alt-kutu bos"><span class="alt-no">5</span></div>
+  <div class="alt-kutu bos"><span class="alt-no">6</span></div>
+  <div class="alt-kutu" id="alt-env" title="Envanter (Z)">
+    <span class="alt-no">Z</span>
+    <span id="alt-env-rozet">0</span>
+    <svg viewBox="0 0 40 40" fill="none">
+      <rect x="7" y="13" width="26" height="17" rx="3" fill="#784b24" stroke="#e4b760" stroke-width="1.6"/>
+      <path d="M7 18 H33" stroke="#e4b760" stroke-width="1.6"/>
+      <rect x="17" y="15.5" width="6" height="5.5" rx="1.2" fill="#f5d47a" stroke="#2a190a" stroke-width="1.1"/>
+      <path d="M12 13 V10 C12 8.5 14 7.5 20 7.5 C26 7.5 28 8.5 28 10 V13" stroke="#d9a64c" stroke-width="1.8"/>
+    </svg>
+    <span class="alt-etiket">Envanter</span>
+  </div>
+  <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8)">
+    <span class="alt-no">8</span>
+    <svg viewBox="0 0 40 40" fill="none">
+      <path d="M12 29 L24 17 M21 12 L28 19 L25 22 L18 15 Z" stroke="#98ffd0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 10 L30 18 L27 21 L19 13 Z" fill="#52e09d" stroke="#0d2a1e" stroke-width="1.2"/>
+      <path d="M10 13 H16 M13 10 V16" stroke="#b8ffe0" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <div class="yet-yay"></div>
+    <div class="yet-sure"></div>
+    <span class="alt-etiket">Tamir</span>
+  </div>
+</div>
+
+<div id="env-panel">
+  <div class="env-ust">
+    <div><b>Envanter</b><small>[Z]</small></div>
+    <button id="env-kapat" title="Kapat (Z / ESC)">✕</button>
+  </div>
+  <div class="env-govde">
+    <div class="env-sol">
+      <div class="env-bolum-ad">Kullandığın Gemi</div>
+      <div id="env-gemi-drop">
+        <svg id="env-gemi-yelkenler" viewBox="0 0 180 180" fill="none">
+          <!-- Direkler -->
+          <line x1="58" y1="34" x2="58" y2="128" stroke="#4a3420" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="92" y1="20" x2="92" y2="130" stroke="#4a3420" stroke-width="3.8" stroke-linecap="round"/>
+          <line x1="126" y1="40" x2="126" y2="128" stroke="#4a3420" stroke-width="3" stroke-linecap="round"/>
+          <!-- Yelkenler (renk ve float buradan canlı değişir) -->
+          <path class="oniz-yelken" d="M40 52 Q58 56 75 52 L72 95 Q58 100 43 95 Z" fill="#f2ede2" stroke="#2c1e12" stroke-width="1.6"/>
+          <path class="oniz-yelken" d="M70 36 Q92 41 114 36 L110 92 Q92 98 74 92 Z" fill="#f2ede2" stroke="#2c1e12" stroke-width="1.8"/>
+          <path class="oniz-yelken" d="M109 56 Q126 60 142 56 L139 96 Q126 101 112 96 Z" fill="#f2ede2" stroke="#2c1e12" stroke-width="1.5"/>
+          <circle class="oniz-arma" cx="92" cy="65" r="10.5" fill="none" stroke="#232830" stroke-width="2.2"/>
+          <rect class="oniz-yama" x="79" y="72" width="11" height="9" rx="1" fill="rgba(76,54,30,.6)" opacity="0"/>
+          <rect class="oniz-yama" x="118" y="68" width="9" height="8" rx="1" fill="rgba(76,54,30,.6)" opacity="0"/>
+          <!-- Gemi Gövdesi -->
+          <path d="M26 122 L152 120 L166 112 L144 142 Q90 150 38 140 Z" fill="#6b4222" stroke="#d8a84a" stroke-width="1.8"/>
+          <path d="M36 130 H148" stroke="#e4b758" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path d="M148 118 L170 105" stroke="#4a3420" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+        <div class="env-drop-ipucu">Yelkeni buraya sürükle &amp; bırak</div>
+      </div>
+      <div id="env-takili-bilgi"></div>
+      <div class="env-kilitli-slotlar">
+        <div class="env-kilit-kutu" title="Yakında">Gövde</div>
+        <div class="env-kilit-kutu" title="Yakında">Toplar</div>
+        <div class="env-kilit-kutu" title="Yakında">Mürettebat</div>
+      </div>
+    </div>
+    <div class="env-sag">
+      <div class="env-bolum-ad">Çanta (5×6 · Sürükle-Bırak)</div>
+      <div id="env-izgara"></div>
+      <div class="env-alt-not">Düşman gemilerini batır → yeni floatlı yelken düşür. Yelkeni geminin üstüne bırakarak rengini anında değiştir.</div>
+    </div>
+  </div>
+</div>
+
+<div id="env-tooltip"></div>
+
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

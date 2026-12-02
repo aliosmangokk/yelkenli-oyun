@@ -1,14 +1,15 @@
 import * as THREE from 'three';
-import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
+import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
+import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula } from './render/gemi.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { modelYukle } from './render/model.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
+import { envanterKur } from './envanter.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
@@ -59,6 +60,40 @@ function yetVur(k) {
   const u = yetUI[k]; if (!u) return;
   u.el.classList.remove('vurdu'); void u.el.offsetWidth; u.el.classList.add('vurdu');
 }
+const altTamirEl = document.getElementById('alt-tamir');
+const altTamirYay = altTamirEl.querySelector('.yet-yay');
+const altTamirSure = altTamirEl.querySelector('.yet-sure');
+const ganimetToast = document.getElementById('ganimet-toast');
+let toastZaman = null;
+function ganimetBildir(metin, renk) {
+  ganimetToast.textContent = metin;
+  ganimetToast.style.borderColor = renk || 'rgba(242,196,102,.8)';
+  ganimetToast.classList.add('goster');
+  clearTimeout(toastZaman);
+  toastZaman = setTimeout(() => ganimetToast.classList.remove('goster'), 3600);
+}
+const env = envanterKur({
+  yelkenTakildi(esya, ilk) {
+    yelkenFloatUygula(esya);
+    if (!ilk) {
+      ses.yelkenTak();
+      bildirim = 'Yelken takıldı: ' + esya.ad + ' (' + esya.float.toFixed(3) + ')';
+      bildirimSure = 2.2;
+    }
+  },
+  sesDusen: () => ses.ganimet(),
+  ganimetBildir,
+  canvasEl: cv
+});
+document.getElementById('alt-env').addEventListener('click', () => env.acKapa());
+function tamirBaslat() {
+  if (oyuncu.hp <= 0) return;
+  if (oyuncu.hp >= 100) { bildirim = 'Gemi canı zaten dolu'; bildirimSure = 1.3; return; }
+  if (tamirAc(oyuncu)) { ses.tamir(); bildirim = 'Tamir başladı (+' + AYAR.tamirMiktar + ' can)'; bildirimSure = 1.6; }
+  else if (oyuncu.tamirCd > 0) { bildirim = 'Tamir doluyor: ' + Math.ceil(oyuncu.tamirCd) + ' sn'; bildirimSure = 1.2; }
+}
+altTamirEl.addEventListener('click', tamirBaslat);
+
 function yetGuncelle() {
   const liste = [
     ['q', oyuncu.solCd, AYAR.solBekleme, 0],
@@ -85,6 +120,21 @@ function yetGuncelle() {
       }
     }
     u.oncekiDoluyor = doluyor;
+  }
+  // Alt bar 8. kutu (Tamir) durumu
+  const tAktif = oyuncu.tamir > 0, tDoluyor = oyuncu.tamirCd > 0 && !tAktif;
+  altTamirEl.classList.toggle('aktif', tAktif);
+  altTamirEl.classList.toggle('doluyor', tDoluyor);
+  if (tAktif) {
+    altTamirYay.style.setProperty('--p', '0deg');
+    altTamirSure.textContent = oyuncu.tamir.toFixed(1);
+  } else if (tDoluyor) {
+    const deg = Math.min(360, Math.max(0, (oyuncu.tamirCd / AYAR.tamirBekleme) * 360));
+    altTamirYay.style.setProperty('--p', deg.toFixed(1) + 'deg');
+    altTamirSure.textContent = oyuncu.tamirCd >= 10 ? Math.ceil(oyuncu.tamirCd) : oyuncu.tamirCd.toFixed(1);
+  } else {
+    altTamirYay.style.setProperty('--p', '0deg');
+    altTamirSure.textContent = '';
   }
 }
 
@@ -122,8 +172,11 @@ const girdi = girdiKur(cv, C, {
   kilitle: p => hedefKilitle(p, false),
   yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
   kalkan: () => { if (kalkanAc(oyuncu)) yetVur('r'); },
+  envanter: () => env.acKapa(),
+  envanterKapat: () => env.acKapa(false),
+  tamir: () => tamirBaslat(),
   ses: () => { ses.ac(!ses.acik); bildirim = 'Ses: ' + (ses.acik ? 'açık' : 'kapalı'); bildirimSure = 2; },
-  kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
+  kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); yelkenFloatUygula(env.takili); bildirim = 'Gövde: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   ates: (yan, fareP) => bordaAtesi(yan, fareP?.x, fareP?.z, fareP)
 });
 // Silah ateşi (Q sol / W ağır merkez / E sağ): kilitli düşman varsa ona, yoksa fare altındaki düşmana kilitlenip anında ateşler.
@@ -162,7 +215,7 @@ function vurusCross(x, y, z, tip = 'normal') {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), tip === 'kritik' ? 400 : 280);
 }
-function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); ses.batma(sesG(d.s.x, d.s.z)); }
+function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); ses.batma(sesG(d.s.x, d.s.z)); env.dusmanGanimeti(); }
 function salvoBitti(S0) {
   let enIyi = null, en = 0; S0.vurus.forEach((k, d) => { if (k > en) { en = k; enIyi = d; } });
   if (!enIyi || en / S0.n < AYAR.kritikOran) return;
@@ -204,6 +257,10 @@ function adim(dt) {
   if (girdi.durum.sagBasili && oyuncu.hp > 0) hedef = fare.clone();
   if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
   oyuncuSur(oyuncu, hedef, dt); kalkanAdim(oyuncu, dt);
+  if (oyuncu.tamir > 0 && oyuncu.hp > 0) {
+    oyuncuG.can.ciz(oyuncu.hp / 100);
+    if (fr % 3 === 0) fx.puf(oyuncu.x + (Math.random() - .5) * 9, ana.grup.position.y + 2 + Math.random() * 2, oyuncu.z + (Math.random() - .5) * 4, (Math.random() - .5) * 1.5, 3 + Math.random() * 2, (Math.random() - .5) * 1.5, 0x78ffb8, .45, .75, 0, -.3, true);
+  }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true); yelkenGuncelle(ana, oyuncu, T, fr);
   oyuncuG.halka.visible = oyuncuG.can.s.visible = oyuncu.hp > 0;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 22, oyuncu.z);
@@ -291,7 +348,7 @@ function adim(dt) {
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
-      ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + oyuncu.hp + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
+      ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
   }
   ciz();
@@ -302,4 +359,4 @@ dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
-window.oyun = { set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, ates(x, z, yan) { return bordaAtesi(yan ?? bordaYonu(oyuncu, x, z), x, z); }, set isaret(p) { isaretP = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, fx, sarsit, set durakli(v) { durakli = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, ates(x, z, yan) { return bordaAtesi(yan ?? bordaYonu(oyuncu, x, z), x, z); }, set isaret(p) { isaretP = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, env, fx, sarsit, set durakli(v) { durakli = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

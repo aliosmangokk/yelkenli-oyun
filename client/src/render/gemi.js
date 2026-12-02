@@ -162,6 +162,123 @@ export function kaplamaUygula(k) {
   M.altin.color.set(k.susleme); M.siyah.color.set(k.direk);
 }
 
+// Renk hex → [r,g,b] ve float değerine göre yıpranmış/soluk kahverengi geçişli nihai renk hesabı.
+export function floatRenk(hex, f) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  // Float 0..0.07: ekstra canlı & parlak; 0.15..0.94: kahverengi/toprak tonuna ve solukluğa kayar; 0.95+: yosunlu hayalet tonu
+  if (f < .07) {
+    const boost = 1 + (.07 - f) * 1.9;
+    r = Math.min(255, r * boost + 10); g = Math.min(255, g * boost + 10); b = Math.min(255, b * boost + 8);
+  } else if (f >= .95) {
+    // Lanetli / Hayalet yüksek float
+    r = r * .42 + 62; g = g * .55 + 78; b = b * .48 + 64;
+  } else {
+    const w = Math.min(1, (f - .07) / .87);
+    const gri = r * .3 + g * .59 + b * .11;
+    // Önce doygunluk düşer, ardından yıpranmış kahverengi/eski bez tonuna (#785b3c) yaklaşır
+    const desat = w * .52;
+    r = r * (1 - desat) + gri * desat;
+    g = g * (1 - desat) + gri * desat;
+    b = b * (1 - desat) + gri * desat;
+    const kahve = Math.pow(w, 1.15) * .62;
+    r = r * (1 - kahve) + 118 * kahve;
+    g = g * (1 - kahve) + 90 * kahve;
+    b = b * (1 - kahve) + 60 * kahve;
+    const koyu = 1 - w * .18;
+    r *= koyu; g *= koyu; b *= koyu;
+  }
+  const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return '#' + c(r) + c(g) + c(b);
+}
+
+// Prosedürel Float'lı yelken dokusu: düşük float parlak & altın dikişli; yüksek float kahverengi, yamalı ve barut isli.
+function floatYelkenDokusu(esya) {
+  const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
+  let s = (esya.tohum || 137) * 9301 + 49297;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  return doku(512, 512, g => {
+    g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
+    // Kumaş panelleri & dikiş izleri
+    for (let x = 0; x < 512; x += 40) {
+      g.fillStyle = (x / 40) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.045)';
+      g.fillRect(x, 0, 40, 512);
+      g.fillStyle = f < .07 ? 'rgba(255,220,130,.24)' : `rgba(60,45,30,${.14 + f * .2})`;
+      g.fillRect(x, 0, 2, 512);
+    }
+    // Kumaş dokuma taneciği
+    for (let i = 0; i < 1200; i++) {
+      g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.03 + f * .04})` : 'rgba(255,255,255,.035)';
+      g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
+    }
+    // Düşük float (<0.07): ipek parlama şeridi + altın kenar süsü
+    if (f < .07) {
+      const sh = g.createLinearGradient(0, 0, 512, 512);
+      sh.addColorStop(0, 'rgba(255,255,240,.22)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,235,170,.16)');
+      g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
+    }
+    // Kenar gölgesi ve alt kirlenme (float arttıkça koyulaşır)
+    const kenar = g.createRadialGradient(256, 230, 110, 256, 256, 380);
+    kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(48,32,16,${.22 + f * .45})`);
+    g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
+    // Pusula yıldızı arması (yüksek floatta biraz aşınmış ve soluk)
+    g.save(); g.translate(256, 270); g.globalAlpha = Math.max(.38, .92 - f * .45);
+    g.strokeStyle = esya.amblem; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
+    const yildiz = (r1, r2, n, c, don) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
+    yildiz(152, 30, 4, esya.amblem, -Math.PI / 2); yildiz(88, 22, 4, esya.amblem2 || esya.amblem, -Math.PI / 4);
+    g.fillStyle = renk; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // Orta-yüksek float (>0.32): dikilmiş eski kumaş yamaları & barut isi lekeleri
+    if (f > .32) {
+      const yamaSayi = Math.floor((f - .25) * 11);
+      for (let i = 0; i < yamaSayi; i++) {
+        const px = 45 + rnd() * 360, py = 45 + rnd() * 380, pw = 36 + rnd() * 58, ph = 28 + rnd() * 50;
+        g.save(); g.translate(px, py); g.rotate((rnd() - .5) * .3);
+        g.fillStyle = `rgba(92,68,42,${.32 + f * .32})`; g.fillRect(0, 0, pw, ph);
+        g.strokeStyle = 'rgba(35,22,10,.6)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(0, 0, pw, ph);
+        g.restore();
+      }
+      const isSayi = Math.floor((f - .3) * 14);
+      for (let i = 0; i < isSayi; i++) {
+        const ix = rnd() * 512, iy = rnd() * 512, ir = 26 + rnd() * 68;
+        const gr = g.createRadialGradient(ix, iy, 4, ix, iy, ir);
+        gr.addColorStop(0, `rgba(28,18,10,${.28 + f * .35})`); gr.addColorStop(1, 'rgba(28,18,10,0)');
+        g.fillStyle = gr; g.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
+      }
+    }
+    // Çok yüksek float (>0.65): koyu barut yanığı / küçük gülle delikleri
+    if (f > .65) {
+      const delik = Math.floor((f - .6) * 12);
+      for (let i = 0; i < delik; i++) {
+        const dx = 60 + rnd() * 390, dy = 60 + rnd() * 390, dr = 6 + rnd() * 14;
+        g.fillStyle = 'rgba(22,14,8,.82)'; g.beginPath(); g.arc(dx, dy, dr, 0, 6.283); g.fill();
+        g.strokeStyle = 'rgba(75,52,32,.6)'; g.lineWidth = 3; g.stroke();
+      }
+    }
+    // Kenar halatı / düşük floatta altın çerçeve
+    g.fillStyle = f < .07 ? 'rgba(235,195,95,.85)' : 'rgba(65,48,32,.62)';
+    g.fillRect(0, 0, 512, 9); g.fillRect(0, 503, 512, 9); g.fillRect(0, 0, 7, 512); g.fillRect(505, 0, 7, 512);
+  });
+}
+
+// Envanterden seçilen/sürüklenen yelkeni ana geminin yelkenlerine uygular.
+export function yelkenFloatUygula(esya) {
+  const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
+  const d = floatYelkenDokusu(esya);
+  if (M.yelken.map) M.yelken.map.dispose();
+  M.yelken.map = M.yelken.emissiveMap = d;
+  M.yelken.roughness = f < .07 ? .42 : Math.min(1, .75 + f * .25);
+  M.yelken.metalness = f < .07 ? .18 : 0;
+  M.yelken.emissive.set(f >= .95 ? 0x9effc8 : 0xffffff);
+  M.yelken.emissiveIntensity = f < .07 ? .28 : f >= .95 ? .3 : .13;
+  M.yelken.needsUpdate = true;
+  M.yelkenDuz.color.set(renk);
+  M.yelkenDuz.emissive.set(f >= .95 ? 0x6ef5b0 : renk);
+  M.yelkenDuz.emissiveIntensity = f < .07 ? .24 : f >= .95 ? .24 : .12;
+  M.yelkenDuz.roughness = M.yelken.roughness;
+  M.yelkenDuz.needsUpdate = true;
+}
+
 const SABIT = { altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }), siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }) };
 function sabitle(e, yelkenMat, kaplamaMat) {
   e.traverse(o => {

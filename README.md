@@ -14,6 +14,8 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - **W:** Ağır merkez salvo (3'lü sıkı ve yüksek hasarlı, **her yöne** ateş eder; `AYAR.ortaBekleme` = 3,5 sn).
 - **E:** Sağ borda anında salvo atışı (`AYAR.sagBekleme` = 2,5 sn bekleme).
 - **R:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
+- **Z:** Metin2 tarzı envanteri açar/kapatır. Düşman batırdıkça düşen farklı renk ve Float değerindeki yelkenleri sürükleyip gemi yelkeninin üzerine bırakarak anında takabilirsin.
+- **8 (veya alttaki 8. kutu):** Gemi tamiri (4 sn boyunca +36 can yeniler, 20 sn bekleme).
 - **Kritik atış:** Bir salvonun en az yarısı aynı düşmana isabet ederse o salvo %40 fazla vurur; özel patlama ve "KRİTİK ATIŞ!" yazısı çıkar (`AYAR.kritikOran`, `AYAR.kritikBonus`).
 - **Ekran kenarı okları:** Ekran dışındaki düşmanların yönünü ve mesafesini gösterir; menzile girince kırmızı yanıp söner.
 - **C:** Yakın bakış kamerasını açar/kapatır.

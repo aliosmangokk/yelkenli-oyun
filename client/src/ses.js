@@ -193,6 +193,26 @@ export function sesKur() {
       yumruk(ana, t, { fr: kritik ? 240 : 195, frBitis: 90, tepe: kritik ? .25 : .16, sure: .028 });
       if (kritik) gurultu_(ana, t + .035, { tip: 'bandpass', fr: 2900, frBitis: 1600, q: 2.5, tepe: .35, a: .0006, sure: .055 });
     },
+    // Yelken takma: tok bez hışırtısı + ahşap mandal tıkı.
+    yelkenTak() {
+      if (!hazir('yelkenTak', .08)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 700, frBitis: 320, q: 1.2, tepe: .38, a: .006, sure: .18 });
+      yumruk(ana, t + .05, { fr: 160, frBitis: 75, tepe: .26, sure: .055 });
+    },
+    // Tamir başlama: ahşap çekiç darbesi.
+    tamir() {
+      if (!hazir('tamir', .15)) return; const t = ctx.currentTime;
+      [0, .16, .32].forEach(g => {
+        yumruk(ana, t + g, { fr: 185, frBitis: 80, tepe: .3, sure: .05 });
+        gurultu_(ana, t + g, { tip: 'bandpass', fr: 1500, q: 3, tepe: .22, a: .001, sure: .035 });
+      });
+    },
+    // Yeni ganimet düşme sesi: yumuşak pirinç/sandık açılma tınısı.
+    ganimet() {
+      if (!hazir('ganimet', .15)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { tip: 'bandpass', fr: 1900, q: 4, tepe: .18, a: .002, sure: .09 });
+      gurultu_(ana, t + .07, { tip: 'bandpass', fr: 2600, q: 5, tepe: .2, a: .002, sure: .14 });
+    },
     // Batan gemi: derin sualtı patlaması, gıcırdayan ahşap gövde, köpüren deniz.
     batma(s = 1) {
       if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .8, sert: true });
