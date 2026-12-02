@@ -11,12 +11,12 @@ export const TOP_KATEGORILER = [
   }
 ];
 
-// 2 Top Seviyesi:
-// · Sv.1 Altın Top: 120 Altın · Hasar 4.0 · Menzil 50 m (yarım menzil) · Kritik %12.5 (+%30–%60 ek hasar) · 3 top = 1 gülle
-// · Sv.2 İnci Top:  5 İnci    · Hasar 4.8 (+%20) · Menzil 95 m (tam menzil) · Kritik %22.5 (+%30–%60 ek hasar) · 2 top = 1 gülle
+// 2 Top Seviyesi (İnci Top = Altın Top'un tam 1.7 katı hasar: 4.76 / 2.80 = 1.70!):
+// · Sv.1 Altın Top: 120 Altın · Hasar 2.80 · Menzil 50 m (yarım menzil) · Kritik %12.5 (+%30–%60 ek) · 3 top = 1 gülle
+// · Sv.2 İnci Top:  5 İnci    · Hasar 4.76 (1.7×) · Menzil 95 m (tam menzil) · Kritik %22.5 (+%30–%60 ek) · 2 top = 1 gülle
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 4.0, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.8, dolum: 2.05, menzil: 95, isabet: 93, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 2.80, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.76, dolum: 2.05, menzil: 95, isabet: 93, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
 // Nadir şanslı özellikler (%6-%10 şansla topa eklenir; maksimum %9 cap ile dengeyi korur)
@@ -53,17 +53,17 @@ export const GEMI_MODELLERI = [
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Ağır İnci Kalyonu',
-    para: 'inci', fiyat: 175, maxHp: 220, olcek: 1.22,
+    para: 'inci', fiyat: 175, maxHp: 195, olcek: 1.22,
     hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
     aciklama: '35 İnci Top değerinde kalın gövdeli, yüksek canlı ağır kalyon.'
   },
   {
     id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Efsane Sancak Gemisi',
-    para: 'inci', fiyat: 375, maxHp: 300, olcek: 1.38,
+    para: 'inci', fiyat: 375, maxHp: 250, olcek: 1.38,
     hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
-    aciklama: '75 İnci Topa denk (375 İnci) devasa amiral fırkateyni · 300 Can · +%15 Hasar · +10m Menzil.'
+    aciklama: '75 İnci Topa denk (375 İnci) efsanevi sancak gemisi · 250 Can · +%15 Hasar · +10m Menzil.'
   }
 ];
 

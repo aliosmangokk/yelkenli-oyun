@@ -33,9 +33,16 @@ export const AYAR = {
   azamiHiz: 23.56,          // sabit seyir hızı (rüzgâr yok; 22.44'ten %5 artırıldı)
   donus: 1.93,              // dönüş hızı çarpanı (2.14'ten %10 yavaşlatıldı); keskin dönüşte gemi yavaşlar → dar dönüş çapı
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
+  hasarSapma: .15,          // her vuruşta ±%15 rastgele hasar sapması (0.85× – 1.15×)
   kritikBonusMin: .30,      // kritik vuruşta normal hasara ek minimum oran (+%30)
   kritikBonusMax: .60       // kritik vuruşta normal hasara ek maksimum oran (+%60)
 };
+
+// Her gemi hasarına ortalama ±%15 sapma payı uygular (0.85× – 1.15×)
+export function hasarSapma(baz, rnd = Math.random) {
+  const s = AYAR.hasarSapma || .15;
+  return Math.max(1, Math.round(baz * (1 - s + rnd() * (s * 2))));
+}
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
 // (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)

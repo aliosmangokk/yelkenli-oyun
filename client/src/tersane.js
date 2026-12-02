@@ -244,7 +244,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
           </div>`;
         }).join('');
-        govde = `<div class="ter-bos" style="padding:4px 0 8px;text-align:left"><i>Altın Top (50m menzil) ile başla · İnci Top (+%20 hasar, 95m tam menzil) ile gemini güçlendir!</i></div>
+        govde = `<div class="ter-bos" style="padding:4px 0 8px;text-align:left"><i>Altın Top (50m menzil) ile başla · İnci Top (1.7× hasar, 95m tam menzil, %22.5 kritik) ile gemini güçlendir!</i></div>
           <div class="ter-liste">${satirlar}</div>`;
       } else if (magazaAlt === 'yelken') {
         const satirlar = YELKEN_SEVIYELER.map(s => {

@@ -3,7 +3,7 @@ import {
   AYAR, LIMAN, limanda, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, limanTamirAdim, hizAc, ficiBirak,
   salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim,
-  oyuncuOlumAdim, yayYuksekligi, hasarVer
+  oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma
 } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
@@ -64,13 +64,13 @@ const oyuncuG = {
 
 // ---- Düşman Ekosistemi: 3 Korsan + 1 Tüccar + 1 Büyük Kalyon (saniyede 1 tak-tak) + 1 Kraken + 10'da 1 Amiral Boss! ----
 const DUSMAN_TANIM = [
-  { ad: 'KARA KORSAN',         tip: 'korsan', maxHp: 100, yelken: 0x35312d, bayrak: 0xb3261e, altin: 45,  xp: 38,  inci: 0 },
-  { ad: 'KIZIL FİLO',          tip: 'korsan', maxHp: 100, yelken: 0x8a2a20, bayrak: 0x151515, altin: 50,  xp: 42,  inci: 0 },
-  { ad: 'KRALİYET FIRKATEYNİ', tip: 'korsan', maxHp: 100, yelken: 0x2f4060, bayrak: 0xd9a521, altin: 55,  xp: 45,  inci: 0 },
-  { ad: 'ALTIN TÜCCAR',        tip: 'tuccar', maxHp: 80,  yelken: 0xe6d3a3, bayrak: 0xf0b83c, altin: 120, xp: 50,  inci: 0 },
-  { ad: 'BÜYÜK KALYON',        tip: 'buyuk',  maxHp: 220, yelken: 0x452222, bayrak: 0xe07a24, altin: 140, xp: 95,  inci: 1 },
-  { ad: 'DERİN KRAKEN',        tip: 'kraken', maxHp: 240, altin: 185, xp: 145, inci: 2 },
-  { ad: 'AMİRAL KALYONU',      tip: 'boss',   maxHp: 420, yelken: 0x7d1414, bayrak: 0xf5c443, altin: 340, xp: 240, inci: 5 }
+  { ad: 'KARA KORSAN',         tip: 'korsan', maxHp: 95,  yelken: 0x35312d, bayrak: 0xb3261e, altin: 50,  xp: 38,  inci: 0 },
+  { ad: 'KIZIL FİLO',          tip: 'korsan', maxHp: 100, yelken: 0x8a2a20, bayrak: 0x151515, altin: 55,  xp: 42,  inci: 0 },
+  { ad: 'KRALİYET FIRKATEYNİ', tip: 'korsan', maxHp: 105, yelken: 0x2f4060, bayrak: 0xd9a521, altin: 60,  xp: 45,  inci: 0 },
+  { ad: 'ALTIN TÜCCAR',        tip: 'tuccar', maxHp: 80,  yelken: 0xe6d3a3, bayrak: 0xf0b83c, altin: 130, xp: 50,  inci: 0 },
+  { ad: 'BÜYÜK KALYON',        tip: 'buyuk',  maxHp: 210, yelken: 0x452222, bayrak: 0xe07a24, altin: 150, xp: 95,  inci: 2 },
+  { ad: 'DERİN KRAKEN',        tip: 'kraken', maxHp: 240, altin: 190, xp: 145, inci: 3 },
+  { ad: 'AMİRAL KALYONU',      tip: 'boss',   maxHp: 380, yelken: 0x7d1414, bayrak: 0xf5c443, altin: 360, xp: 240, inci: 5 }
 ];
 const dusmanlar = DUSMAN_TANIM.map((t, i) => {
   const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.tip === 'boss' ? 0 : t.maxHp });
@@ -458,12 +458,13 @@ function zipkinAt(fareP) {
     const krakenMi = hedefD.s.tip === 'kraken';
     const kritikMi = Math.random() * 100 < (oyuncu.zipkinKritik || 5);
     const delmeC = 1 + (oyuncu.zipkinZirhDelme || 0) / 100;
-    const hasar = Math.round((krakenMi ? guc * 3 : guc * 1.15) * (kritikMi ? 1.45 : 1) * delmeC);
+    const bazZipkin = (krakenMi ? guc * 3 : guc * 1.15) * (kritikMi ? (1 + AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 1) * delmeC;
+    const hasar = hasarSapma(bazZipkin);
     const zatenBatti = hedefD.s.hp <= 0, bitti = hasarVer(hedefD.s, hasar);
     hedefD.can.ciz(hedefD.s.hp / hedefD.s.maxHp);
     fx.parla(hedefD.mesh, .18);
-    const etiket = kritikMi ? 'KRİTİK ZIPKIN! -' : krakenMi ? 'ZIPKIN! -' : '-';
-    fx.hasarYazi(etiket + hasar, hedefD.s.x, hedefD.mesh.position.y + 12, hedefD.s.z, kritikMi ? '#ffe066' : krakenMi ? '#72e8ff' : '#d8f4ff', krakenMi || kritikMi ? .88 : .62);
+    const etiket = kritikMi ? `★ KRİTİK -${hasar}` : krakenMi ? `ZIPKIN -${hasar}` : `-${hasar}`;
+    fx.hasarYazi(etiket, hedefD.s.x, hedefD.mesh.position.y + 18, hedefD.s.z, kritikMi ? '#ffe066' : krakenMi ? '#72e8ff' : '#d8f4ff', kritikMi ? 1.15 : .95, kritikMi);
     vurusCross(hedefD.s.x, hedefD.mesh.position.y + 4, hedefD.s.z, krakenMi || kritikMi ? 'kritik' : 'normal');
     ses.vurusTik(krakenMi || kritikMi);
     if (bitti && !zatenBatti) batti(hedefD);
@@ -634,7 +635,7 @@ function aaaCanHudGuncelle(dt) {
 }
 
 // ---- girdi ----
-const UZAK = 118, YAKIN = 36;
+const UZAK = 142, YAKIN = 52;
 let hedef = null, yakinlik = UZAK;
 let isaretP = null, isaretDusman = null;
 const nisanP = new THREE.Vector3();
@@ -670,8 +671,8 @@ function hedefKilitle(p, sessiz = false) {
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   kilitle: p => hedefKilitle(p, false),
-  yakinlik: () => { yakinlik = yakinlik > 60 ? YAKIN : UZAK; },
-  zoom: dy => { yakinlik = Math.max(36, Math.min(155, yakinlik + (dy > 0 ? 10 : -10))); },
+  yakinlik: () => { yakinlik = yakinlik > 80 ? YAKIN : UZAK; },
+  zoom: dy => { yakinlik = Math.max(42, Math.min(185, yakinlik + (dy > 0 ? 10 : -10))); },
   kalkan: () => { if (kalkanAc(oyuncu)) yetVur('r'); },
   envanter: () => { tersane.acKapa(false); env.acKapa(); },
   tersane: () => { env.acKapa(false); tersane.acKapa(); },
@@ -751,8 +752,19 @@ function batti(d) {
   ses.batma(sesG(d.s.x, d.s.z));
   sandikDusur(d.s.x, d.s.z, d);
 
+  // Boss batırıldığında ANINDA +10 İnci (sandıktan gelen +5 İnci ile toplam 15 İnci!)
+  if (d.s.tip === 'boss') {
+    const bossInci = 10;
+    profil.inciEkle(bossInci);
+    ekonomiUiGuncelle(); tersane.ciz();
+    fx.hasarYazi(`+${bossInci} İNCİ!`, d.s.x, d.mesh.position.y + 24, d.s.z, '#8ceeff', 1.2, false);
+    bossSayacUiGuncelle();
+    ganimetBildir(`☠ AMİRAL BOSS BATIRILDI! Anında +${bossInci} İnci kazandın + sandıkta +${d.odul.inci} İnci ve İnci ekipman bekliyor!`, '#8ceeff');
+    return;
+  }
+
   // 10'da 1 Boss Sistemi: her 10 normal/büyük NPC batırıldığında Dev Amiral Boss sahneye iner!
-  if (d.s.tip !== 'boss' && bossDusman && bossDusman.s.hp <= 0) {
+  if (bossDusman && bossDusman.s.hp <= 0) {
     bossSayac++;
     if (bossSayac >= 10) {
       bossSayac = 0;
@@ -760,13 +772,13 @@ function batti(d) {
       bossDusman.can.ciz(1);
       bossDusman.mesh.visible = true;
       ses.seviye();
-      ganimetBildir('☠ 10/10 — DEV AMİRAL KALYONU (BOSS) DENİZE İNDİ! Mini-Haritada kuru kafayı takip et!', '#ff9642');
+      ganimetBildir('☠ 10/10 — DEV AMİRAL KALYONU (BOSS) DENİZE İNDİ! Batırınca +15 İnci kazan!', '#ff9642');
       bossSayacUiGuncelle();
       return;
     }
   }
   bossSayacUiGuncelle();
-  ganimetBildir(`${d.ad} batırıldı! Suda parlayan sandığı topla (veya 4 Zıpkınla çek)`, d.s.tip === 'boss' ? '#ffe07a' : '#72ffb8');
+  ganimetBildir(`${d.ad} batırıldı! Suda parlayan sandığı topla (veya 4 Zıpkınla çek)`, '#72ffb8');
 }
 
 function salvoBitti(S0) {
@@ -884,22 +896,25 @@ function adim(dt) {
         const onceki = d.s.hp;
         const tekKritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
         const kritikEkOran = tekKritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
-        const vurusDmg = Math.round((B.hasar || AYAR.hasar) * (1 + kritikEkOran));
+        // Her vuruşta ±%15 sapma payı (0.85× – 1.15×) + kritik tutarsa ek +%30–%60!
+        const sapmaliBaz = hasarSapma(B.hasar || AYAR.hasar);
+        const vurusDmg = Math.max(1, Math.round(sapmaliBaz * (1 + kritikEkOran)));
         r = isabet(d.s, p.x, p.z, vurusDmg, B.muhimmat, B.zirhDelme || 0);
         if (r) {
+          const yaziY = d.mesh.position.y + (d.s.tip === 'boss' ? 24 : d.s.tip === 'buyuk' ? 20 : 17.5);
           if (r === 2) {
             d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan');
             if (d.s.hp < onceki) {
               d.can.ciz(d.s.hp / d.s.maxHp);
-              fx.hasarYazi(`DELİCİ -${Math.round(onceki - d.s.hp)}`, p.x, p.y + 9, p.z, '#ff9c6e', .56);
+              fx.hasarYazi(`DELİCİ -${Math.round(onceki - d.s.hp)}`, d.s.x, yaziY, d.s.z, '#ff9c6e', .88, false);
               if (d.s.hp === 0) batti(d);
             }
           } else {
-            const gercek = Math.round(onceki - d.s.hp);
+            const gercek = Math.max(1, Math.round(onceki - d.s.hp));
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
-            const hRenk = tekKritik ? '#ffe066' : B.muhimmat === 'alev' ? '#ff9642' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff4d8';
-            const kritikYazi = tekKritik ? `★ KRİTİK -${gercek} (+%${Math.round(kritikEkOran * 100)})` : `-${gercek}`;
-            fx.hasarYazi(kritikYazi, p.x, p.y + (tekKritik ? 12 : 9), p.z, hRenk, tekKritik ? .78 : .56);
+            const hRenk = tekKritik ? '#ffe066' : B.muhimmat === 'alev' ? '#ff9642' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff8e2';
+            const kritikYazi = tekKritik ? `★ KRİTİK -${gercek}` : `-${gercek}`;
+            fx.hasarYazi(kritikYazi, d.s.x, yaziY + (tekKritik ? 4 : 0), d.s.z, hRenk, tekKritik ? 1.15 : .95, tekKritik);
             if (tekKritik) { fx.kritik(p, T); sarsit(.45, .18); ses.kritik(); }
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             // Nadir Can Çalma özelliği (%3–%9): verilen hasar oranında anında can yeniler!
@@ -908,7 +923,7 @@ function adim(dt) {
               const sifa = Math.max(.6, gercek * (B.canCalma / 100));
               oyuncu.hp = Math.min(oyMax, oyuncu.hp + sifa);
               oyuncuG.can.ciz(oyuncu.hp / oyMax);
-              if (sifa >= 1) fx.hasarYazi(`+${Math.round(sifa)}`, oyuncu.x, ana.grup.position.y + 10, oyuncu.z, '#6effb8', .48);
+              if (sifa >= 1) fx.hasarYazi(`+${Math.round(sifa)}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, '#6effb8', .8, false);
             }
             if (d.s.hp === 0 && onceki > 0) batti(d);
             const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
@@ -918,9 +933,14 @@ function adim(dt) {
       }
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
-      r = isabet(oyuncu, p.x, p.z, B.hasar || AYAR.hasar, B.muhimmat);
+      // Düşman atışlarında da ±%15 hasar sapması + oyuncunun aldığı hasar kırmızı net görünür!
+      const oncekiOy = oyuncu.hp;
+      const dusmanDmg = hasarSapma(B.hasar || AYAR.hasar);
+      r = isabet(oyuncu, p.x, p.z, dusmanDmg, B.muhimmat);
       if (r === 2) oyuncuG.kalkan.vur();
       else if (r === 1) {
+        const alinan = Math.max(1, Math.round(oncekiOy - oyuncu.hp));
+        fx.hasarYazi(`-${alinan}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, '#ff7266', .88, false);
         oyuncuG.can.ciz(oyuncu.hp / (oyuncu.maxHp || 100)); fx.parla(ana.grup);
         if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
       }
@@ -942,9 +962,10 @@ function adim(dt) {
         if (d.s.hp > 0 && Math.hypot(d.s.x - f.x, d.s.z - f.z) < AYAR.ficiYaricap + (d.s.tip === 'boss' ? 4 : 0)) {
           patladi = true;
           const onceki = d.s.hp;
-          const bitti = hasarVer(d.s, AYAR.ficiHasar);
+          const mayinDmg = hasarSapma(AYAR.ficiHasar);
+          const bitti = hasarVer(d.s, mayinDmg);
           d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh, .22);
-          fx.hasarYazi('MAYIN! -' + AYAR.ficiHasar, d.s.x, d.mesh.position.y + 13, d.s.z, '#ff7840', .78);
+          fx.hasarYazi(`MAYIN -${mayinDmg}`, d.s.x, d.mesh.position.y + 18, d.s.z, '#ff7840', 1.0, false);
           vurusCross(d.s.x, d.mesh.position.y + 5, d.s.z, 'kritik');
           if (bitti && onceki > 0) batti(d);
         }
