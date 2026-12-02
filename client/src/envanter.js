@@ -4,6 +4,13 @@ import {
   topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla
 } from '../../shared/ekipman.js';
 import { floatRenk } from './render/gemi.js';
+import topSv1Img from './assets/toplar/top_sv1.png';
+import topSv2Img from './assets/toplar/top_sv2.png';
+import topSv3Img from './assets/toplar/top_sv3.png';
+import topSv4Img from './assets/toplar/top_sv4.png';
+import topSv5Img from './assets/toplar/top_sv5.png';
+
+const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
 export { TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla };
 
@@ -155,17 +162,8 @@ export function esyaIkonSVG(esya) {
     </svg>`;
   }
   if (esya.tip === 'top') {
-    const inciParlak = (esya.sv || 1) >= 3 ? `<circle cx="29" cy="16.5" r="4.8" fill="none" stroke="${esya.renkKod}" stroke-width="1.1" opacity=".75"/>` : '';
-    const yildiz = esya.ozellik ? `<text x="6" y="13" font-size="11" fill="${esya.ozellik.renk}">★</text>` : '';
-    return `<svg viewBox="0 0 40 40" fill="none">
-      <path d="M8 23 L30 13 L33 20 L11 28 Z" fill="${esya.renk}" stroke="${esya.kenar}" stroke-width="1.5"/>
-      <circle cx="31" cy="16.5" r="3.4" fill="${esya.renk}" stroke="${esya.kenar}" stroke-width="1.3"/>
-      ${inciParlak}
-      <circle cx="15" cy="28" r="5" fill="#5e3a1c" stroke="${esya.renkKod || '#d8a852'}" stroke-width="1.5"/>
-      <circle cx="15" cy="28" r="1.8" fill="#231409"/>
-      <path d="M8 20 L4 18 M8 24 L3 25" stroke="#ffb84d" stroke-width="1.8" stroke-linecap="round"/>
-      ${yildiz}
-    </svg>`;
+    const sv = Math.max(1, Math.min(5, esya.sv || 1));
+    return `<img class="top-ikon-img" src="${TOP_GORSEL[sv - 1]}" alt="${esya.ad}" draggable="false">`;
   }
   return `<svg viewBox="0 0 40 40" fill="none">
     <line x1="8" y1="32" x2="29" y2="11" stroke="${esya.kenar}" stroke-width="2.4" stroke-linecap="round"/>
@@ -457,10 +455,37 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     if (eklenen > 0) { statlariBildir(false); kaydet(); ciz(); sesDusen?.(); }
   }
 
+  // ---- Kalite Puanı: hangi ürünün iyi hangisinin kötü olduğunu 0.2 sn'de göstermek için ----
+  function esyaPuan(e) {
+    if (!e) return 0;
+    if (e.tip === 'top') return (e.sv || 1) * 100 + (e.ozellik ? 35 : 0) + (e.hasar || 0);
+    if (e.tip === 'yelken') return (e.sv || 1) * 100 + Math.round((1 - (e.float ?? .5)) * 45);
+    if (e.tip === 'zipkin') return (e.sv || 1) * 100 + (e.zipkinGuc || 0);
+    return 120; // govde
+  }
+  function enIyiTopPuani() {
+    const hepsi = [...takili.solToplar, ...takili.sagToplar, ...takili.onToplar, ...kutular].filter(e => e && e.tip === 'top');
+    return hepsi.length ? Math.max(...hepsi.map(esyaPuan)) : 0;
+  }
+  function enZayifTakiliPuan(tip) {
+    if (tip === 'top') {
+      const tum = [...takili.solToplar, ...takili.sagToplar, ...takili.onToplar];
+      if (tum.some(x => !x)) return 0; // boş yuva varsa çantadaki her top işe yarar!
+      return Math.min(...tum.map(esyaPuan));
+    }
+    if (tip === 'yelken') {
+      if (takili.yelkenler.some(x => !x)) return 0;
+      return Math.min(...takili.yelkenler.map(esyaPuan));
+    }
+    if (tip === 'zipkin') return esyaPuan(takili.zipkin);
+    return 1e9;
+  }
+
   // ---- Mini Ekipman Yuvası Çizici (Sol 10 / Sağ 10 / Ön 5 / Yelken 5) ----
   function miniYuvaDiz(kap, grup, baslik, liste, statMetin, doldurButon = false) {
     if (!kap) return;
     const dolu = liste.filter(Boolean).length;
+    const enIyiTop = grup !== 'yelkenler' ? enIyiTopPuani() : 0;
     kap.innerHTML = `
       <div class="borda-bas">
         <span><b>${baslik}</b> <small>(${dolu}/${liste.length})</small></span>
@@ -470,13 +495,14 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     kap.querySelector('[data-doldur]')?.addEventListener('click', () => bordaDoldur(grup));
     const izg = kap.querySelector('.mini-izgara');
     liste.forEach((esya, idx) => {
+      const sv = esya ? (esya.sv || 1) : 0;
+      const enIyiMi = esya && esya.tip === 'top' && enIyiTop > 0 && esyaPuan(esya) >= enIyiTop - 5;
       const cell = document.createElement('div');
-      cell.className = 'mini-yuva' + (esya ? ' dolu' : '');
+      cell.className = 'mini-yuva' + (esya ? ` dolu kalite-${sv}` : '') + (enIyiMi ? ' en-iyi' : '');
       if (esya) {
         cell.draggable = true;
-        cell.style.borderColor = esya.renkKod || '#826b49';
-        const kisa = esya.tip === 'top' ? `S${esya.sv}${esya.ozellik ? '★' : ''}` : `S${esya.sv || 1}`;
-        cell.innerHTML = `${esyaIkonSVG(esya)}<span class="mini-etiket" style="color:${esya.renkKod || '#f0d8a0'}">${kisa}</span>`;
+        const yildizRozet = (enIyiMi || esya.ozellik) ? `<span class="mini-yildiz" title="${enIyiMi ? 'En İyi Top!' : 'Nadir Özellikli'}">★</span>` : '';
+        cell.innerHTML = `${yildizRozet}${esyaIkonSVG(esya)}<span class="mini-etiket" style="color:${esya.renkKod || '#f0d8a0'}">Sv.${sv}</span>`;
         cell.addEventListener('mouseenter', e => tooltipGoster(esya, e));
         cell.addEventListener('mousemove', e => tooltipGoster(esya, e));
         cell.addEventListener('mouseleave', tooltipGizle);
@@ -624,36 +650,52 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
       return;
     }
     izgara.innerHTML = '';
-    const gorunenIndeksler = aktifFiltre === 'tumu'
-      ? kutular.map((_, i) => i)
-      : kutular.map((e, i) => (e && e.tip === aktifFiltre ? i : -1)).filter(i => i >= 0);
-    const gosterListe = aktifFiltre === 'tumu' ? gorunenIndeksler : [...gorunenIndeksler, ...Array(Math.max(0, 10 - gorunenIndeksler.length)).fill(-1)];
+    const enIyiTop = enIyiTopPuani();
+    const minTop = enZayifTakiliPuan('top'), minYelken = enZayifTakiliPuan('yelken'), minZipkin = enZayifTakiliPuan('zipkin');
+
+    // En iyiden en düşüğe sade dizilim (hangisi iyi hangisi kötü tek bakışta belli olur!)
+    const doluSirali = kutular
+      .map((e, i) => ({ e, i }))
+      .filter(x => x.e && (aktifFiltre === 'tumu' || x.e.tip === aktifFiltre))
+      .sort((a, b) => esyaPuan(b.e) - esyaPuan(a.e));
+    const boslar = aktifFiltre === 'tumu'
+      ? kutular.map((e, i) => (!e ? i : -1)).filter(i => i >= 0)
+      : Array(Math.max(0, 8 - doluSirali.length)).fill(-1);
+    const gosterListe = [...doluSirali.map(x => x.i), ...boslar];
 
     gosterListe.forEach(i => {
       const esya = i >= 0 ? kutular[i] : null;
+      const sv = esya ? (esya.sv || (esya.tip === 'govde' ? 2 : 1)) : 0;
+      const puan = esyaPuan(esya);
+      const enIyiMi = esya && esya.tip === 'top' && enIyiTop > 0 && puan >= enIyiTop - 5;
+      const dahaIyiMi = esya && (
+        (esya.tip === 'top' && puan > minTop) ||
+        (esya.tip === 'yelken' && puan > minYelken) ||
+        (esya.tip === 'zipkin' && puan > minZipkin)
+      );
       const hucre = document.createElement('div');
-      hucre.className = 'env-kutu' + (esya ? ' dolu' : '');
+      hucre.className = 'env-kutu' + (esya ? ` dolu kalite-${sv}` : '') + (enIyiMi ? ' en-iyi' : '');
       if (esya) {
         hucre.draggable = true;
-        let ustRozet = '', altRozet = '', kenar = '#6b583d', rozetRenk = '#e8d8b0';
-        if (esya.tip === 'top') {
-          ustRozet = `Sv.${esya.sv}`;
-          altRozet = esya.katKisa || 'TOP';
-          rozetRenk = esya.renkKod;
-          kenar = esya.ozellik ? esya.ozellik.renk : esya.renkKod;
-        } else if (esya.tip === 'yelken') {
-          const k = floatKademe(esya.float);
-          ustRozet = `Sv.${esya.sv || 1}`;
-          altRozet = '%' + k.yuzde;
-          rozetRenk = esya.renkKod || k.renk;
-          kenar = esya.float < .10 ? '#4fd896' : (esya.renkKod || '#6b583d');
-        } else if (esya.tip === 'govde') {
-          ustRozet = 'BOYA'; altRozet = 'GÖV'; kenar = '#d8b468';
-        } else {
-          ustRozet = `Sv.${esya.sv || 1}`; altRozet = 'ZPK'; rozetRenk = esya.renkKod; kenar = esya.renkKod;
-        }
-        hucre.style.borderColor = kenar;
-        hucre.innerHTML = `<span class="env-sv" style="color:${rozetRenk}">${ustRozet}</span>${esyaIkonSVG(esya)}<span class="env-fl" style="color:${rozetRenk}">${altRozet}</span>`;
+        const yildizlar = esya.tip === 'govde' ? 'Boya' : '★'.repeat(sv);
+        let altYazi = '';
+        if (esya.tip === 'top') altYazi = esya.katKisa || 'Top';
+        else if (esya.tip === 'yelken') altYazi = '%' + Math.round((esya.float ?? 0) * 100);
+        else if (esya.tip === 'govde') altYazi = 'Gövde';
+        else altYazi = 'Güç ' + (esya.zipkinGuc || 20);
+
+        const enIyiRozet = enIyiMi
+          ? `<span class="en-iyi-yildiz" title="En İyi Top!">★</span>`
+          : esya.ozellik
+          ? `<span class="nadir-yildiz" style="color:${esya.ozellik.renk}" title="Nadir Özellik: ${esya.ozellik.ad}">✦</span>`
+          : '';
+        const ustOk = dahaIyiMi ? `<span class="yukselt-ok" title="Mevcut takılı olandan daha güçlü!">▲</span>` : '';
+
+        hucre.innerHTML = `
+          <span class="env-yildiz-sira" style="color:${esya.renkKod || '#e8cfa0'}">${ustOk}${yildizlar}</span>
+          ${enIyiRozet}
+          ${esyaIkonSVG(esya)}
+          <span class="env-alt-etiket">${altYazi}</span>`;
         hucre.addEventListener('dragstart', e => {
           suruklenen = { kaynak: 'canta', idx: i, esya };
           hucre.classList.add('surukleniyor');

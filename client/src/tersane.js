@@ -154,9 +154,9 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
           return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
-            <div class="ter-ikon" style="border-color:${s.renkKod}">${esyaIkonSVG(ornek)}</div>
+            <div class="ter-ikon kalite-${s.sv}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
-              <b style="color:${s.renkKod}">${ornek.ad} · ${s.etiket}</b>
+              <b style="color:${s.renkKod}">${'★'.repeat(s.sv)} ${ornek.ad} · ${s.etiket}</b>
               <small>Hasar ${ornek.hasar} · Dolum ${ornek.dolum}s · Menzil ${ornek.menzil}m · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} · ★ %${Math.round(s.sans * 100)} Nadir Özellik (Can Çalma / Zırh Delme %3-9)</small>
             </div>
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
@@ -201,9 +201,10 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
         const esyaKartlar = kutular.map((e, i) => {
           if (!e) return '';
           const deger = esyaDegeri(e);
+          const sv = e.sv || (e.tip === 'govde' ? 2 : 1);
           return `<div class="ter-satir">
-            <div class="ter-ikon" style="border-color:${e.renkKod || '#756042'}">${esyaIkonSVG(e)}</div>
-            <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${e.ad}</b><small>${esyaOzetMetin(e)}</small></div>
+            <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(e)}</div>
+            <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${e.ad}</b><small>${esyaOzetMetin(e)}</small></div>
             <button class="ter-btn altin" data-sat="${i}">Sat (+${deger} Altın)</button>
           </div>`;
         }).filter(Boolean).join('') || '<div class="ter-bos">Çantada satılacak eşya yok.</div>';
@@ -315,23 +316,26 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
         if (profil.gorevOdulAl(Number(b.dataset.odul))) { sesSat?.(); ciz(); }
       }));
     } else if (sekme === 'pazar') {
-      const ilanHtml = pazarIlanlar.map(il => `
-        <div class="ter-satir${(il.esya?.sv || 1) >= 3 ? ' inci-kart' : ''}">
-          <div class="ter-ikon" style="border-color:${il.esya?.renkKod || '#756042'}">${esyaIkonSVG(il.esya)}</div>
+      const ilanHtml = pazarIlanlar.map(il => {
+        const sv = il.esya?.sv || 2;
+        return `<div class="ter-satir${sv >= 3 ? ' inci-kart' : ''}">
+          <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(il.esya)}</div>
           <div class="ter-bilgi">
-            <b style="color:${il.esya?.renkKod || '#f0dec0'}">${il.esya.ad}</b>
+            <b style="color:${il.esya?.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${il.esya.ad}</b>
             <small>${esyaOzetMetin(il.esya)} · Satıcı: ${il.saticiAd}</small>
           </div>
           <button class="ter-btn altin" data-pal="${il.id}" data-pf="${il.fiyat}">${il.fiyat} Altın · Al</button>
-        </div>`).join('') || '<div class="ter-bos">Pazarda ilan yok.</div>';
+        </div>`;
+      }).join('') || '<div class="ter-bos">Pazarda ilan yok.</div>';
 
       const benimEsya = kutular.map((e, i) => {
         if (!e) return '';
         const oneri = Math.round(esyaDegeri(e) * 1.45);
+        const sv = e.sv || 2;
         return `<div class="ter-satir">
-          <div class="ter-ikon" style="border-color:${e.renkKod || '#756042'}">${esyaIkonSVG(e)}</div>
+          <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(e)}</div>
           <div class="ter-bilgi">
-            <b style="color:${e.renkKod || '#f0dec0'}">${e.ad}</b>
+            <b style="color:${e.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${e.ad}</b>
             <small>${esyaOzetMetin(e)}</small>
           </div>
           <button class="ter-btn" data-pkoy="${i}" data-pf="${oneri}">Satışa Koy (${oneri})</button>

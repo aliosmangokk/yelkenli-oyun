@@ -181,16 +181,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .borda-stat{display:flex;align-items:center;gap:6px;font:600 10px/1 -apple-system,sans-serif;color:#cbb894;font-variant-numeric:tabular-nums}
 .doldur-btn{padding:2.5px 6px;border-radius:2px;border:1px solid #967c54;background:#2a2016;color:#ffe29c;font:700 9px/1 var(--serif);cursor:pointer;text-transform:uppercase}
 .doldur-btn:hover{background:#523d22;color:#fff}
-.mini-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.mini-yuva{position:relative;aspect-ratio:1/1;min-height:42px;border-radius:2px;box-sizing:border-box;
+.mini-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.mini-yuva{position:relative;aspect-ratio:1/1;min-height:48px;border-radius:3px;box-sizing:border-box;overflow:hidden;
   background:radial-gradient(circle at 50% 42%,#1c1813,#0d0b09);
   border:1.5px solid #4c3f2e;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);
   display:flex;align-items:center;justify-content:center;transition:border-color .12s,transform .1s}
-.mini-yuva.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#342a20,#14110e)}
-.mini-yuva.dolu:hover{border-color:#ffe094 !important;transform:scale(1.06);z-index:2}
+.mini-yuva.dolu{cursor:grab}
+.mini-yuva.dolu:hover{border-color:#ffe49c !important;transform:scale(1.07);z-index:2}
 .mini-yuva.hedef-ustu{border:2px solid #72ffb8 !important;background:#19342a;box-shadow:0 0 12px rgba(114,255,184,.5)}
-.mini-yuva svg{width:84%;height:84%;pointer-events:none}
-.mini-etiket{position:absolute;right:2px;bottom:1px;font:800 8px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
+.mini-yuva svg,.mini-yuva .top-ikon-img{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.mini-etiket{position:absolute;right:2px;bottom:1px;font:800 8.5px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
+.mini-yildiz{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;color:#ffe259;text-shadow:0 0 6px #ff9d00,0 1px 2px #000;pointer-events:none;z-index:3}
+
+/* 5 Kalite Kademesi — Hangi ürünün iyi hangisinin kötü olduğu 0.2 sn'de anlaşılır! */
+.kalite-1{background:radial-gradient(circle at 50% 45%,#2e2c2a,#141210 82%) !important;border-color:#6b6862 !important;box-shadow:inset 0 -3px 0 #7a7770,inset 0 2px 8px rgba(0,0,0,.85)}
+.kalite-2{background:radial-gradient(circle at 50% 45%,#47341e,#19120b 82%) !important;border-color:#c99648 !important;box-shadow:inset 0 -3px 0 #e0a84c,inset 0 2px 8px rgba(0,0,0,.85)}
+.kalite-3{background:radial-gradient(circle at 50% 45%,#1d3c56,#0c1722 82%) !important;border-color:#4eb4ee !important;box-shadow:inset 0 -3px 0 #66ccff,inset 0 0 14px rgba(78,180,238,.25)}
+.kalite-4{background:radial-gradient(circle at 50% 45%,#1a4a36,#0a1d15 82%) !important;border-color:#45d98e !important;box-shadow:inset 0 -3px 0 #66ffb0,inset 0 0 15px rgba(69,217,142,.28)}
+.kalite-5{background:radial-gradient(circle at 50% 45%,#573c14,#1c1206 82%) !important;border-color:#ffd252 !important;box-shadow:inset 0 -3px 0 #ffe070,0 0 14px rgba(255,204,70,.35),inset 0 0 18px rgba(255,204,70,.28)}
+.en-iyi{box-shadow:0 0 16px rgba(255,212,72,.55),inset 0 0 16px rgba(255,212,72,.28) !important}
 .ekip-ikili{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ekip-yuva{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:2px;
   background:linear-gradient(180deg,#201a14,#120f0c);
@@ -214,22 +223,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .vitrin-etiket{padding:5px 14px;border-radius:2px;background:rgba(16,13,10,.8);border:1px solid rgba(154,126,84,.58);
   font:700 10.5px/1 var(--serif);letter-spacing:1.2px;color:#e2c68e;text-transform:uppercase;text-shadow:0 1px 3px #000}
 
-/* Alt Tepsi: Büyütülmüş 72×72 Envanter Çantası (Kim ne aldığını net görsün!) veya Tasarım Atölyesi */
-#env-alt-tepsi{flex-shrink:0;height:218px;padding:12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+/* Alt Tepsi: Büyütülmüş 94×94 Sade Envanter Kutuları (İkonlar büyük, kalite tek bakışta net!) veya Tasarım Atölyesi */
+#env-alt-tepsi{flex-shrink:0;height:234px;padding:10px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
   background:linear-gradient(180deg,rgba(24,20,16,.96),rgba(12,10,8,.98));border-top:2px solid #826b49}
-#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px;gap:8px;padding:9px 11px;border-radius:2px;justify-content:start;
-  background:#0c0a08;border:1.5px solid #6e5a3e;box-shadow:inset 0 2px 14px rgba(0,0,0,.92)}
-.env-kutu{position:relative;width:72px;height:72px;border-radius:2px;box-sizing:border-box;
-  background:radial-gradient(circle at 50% 42%,#1d1914,#100e0b);
-  border:2px solid #4e4130;
-  box-shadow:inset 0 2px 8px rgba(0,0,0,.88);transition:border-color .12s,transform .1s}
-.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#33291f,#14110e)}
-.env-kutu.dolu:hover{border-color:#ffe296 !important;transform:scale(1.06);z-index:2;box-shadow:0 0 14px rgba(240,210,132,.48)}
+#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,94px);grid-auto-rows:94px;gap:9px;padding:10px 12px;border-radius:3px;justify-content:start;
+  background:#0b0907;border:1.5px solid #6e5a3e;box-shadow:inset 0 2px 14px rgba(0,0,0,.92)}
+.env-kutu{position:relative;width:94px;height:94px;border-radius:3px;box-sizing:border-box;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,#1a1612,#0e0c09);
+  border:2px solid #423728;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.88);transition:border-color .12s,transform .12s,box-shadow .12s;
+  display:flex;align-items:center;justify-content:center}
+.env-kutu.dolu{cursor:grab}
+.env-kutu.dolu:hover{border-color:#ffe69c !important;transform:scale(1.06);z-index:3;box-shadow:0 0 18px rgba(255,216,110,.55)}
 .env-kutu.surukleniyor{opacity:.35}
-.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:#1f3d2f}
-.env-kutu svg{width:100%;height:100%;padding:8px 7px 11px;box-sizing:border-box;pointer-events:none}
-.env-sv{position:absolute;left:4px;top:3px;font:800 9.5px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
-.env-fl{position:absolute;right:4px;bottom:3px;font:800 10px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:#1f3d2f !important}
+.env-kutu svg,.env-kutu .top-ikon-img{width:84%;height:84%;object-fit:contain;pointer-events:none;margin-top:4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.88))}
+.env-yildiz-sira{position:absolute;left:5px;top:3px;font:800 10px/1 -apple-system,sans-serif;letter-spacing:-.5px;text-shadow:0 1px 3px #000,0 0 4px #000;pointer-events:none;z-index:3;display:flex;align-items:center;gap:2px}
+.yukselt-ok{color:#5effa8;font-size:10px;text-shadow:0 0 5px rgba(90,255,165,.9),0 1px 2px #000}
+.en-iyi-yildiz{position:absolute;top:2px;right:4px;font-size:17px;line-height:1;color:#ffe259;text-shadow:0 0 10px #ff9a00,0 0 4px #fff2a6,0 1px 2px #000;pointer-events:none;z-index:4;animation:aktifNabiz 1.2s infinite alternate}
+.nadir-yildiz{position:absolute;top:3px;right:5px;font-size:13px;line-height:1;text-shadow:0 0 6px currentColor,0 1px 2px #000;pointer-events:none;z-index:4}
+.env-alt-etiket{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 10px/1 var(--serif);letter-spacing:.4px;color:#f3e4c6;text-shadow:0 1px 3px #000,0 0 5px #000;pointer-events:none;z-index:3}
 .tt-ozellik{font:700 11px/1.25 -apple-system,sans-serif;margin:4px 0 5px;padding:3px 6px;border-radius:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}
 .env-alt-not{font:600 10.5px/1.2 -apple-system,sans-serif;color:rgba(214,198,170,.72);display:flex;justify-content:space-between;align-items:center}
 
@@ -310,8 +323,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .ter-satir{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:2px;background:linear-gradient(180deg,#201a14,#120f0c);border:1.5px solid #6e5a3e}
 .ter-satir.ben{border-color:#72ffb8;background:linear-gradient(180deg,#1a3025,#101c16)}
 .ter-satir.gorev.hazir{border-color:#ffd56b;box-shadow:0 0 12px rgba(255,213,107,.25)}
-.ter-ikon{width:56px;height:56px;flex-shrink:0;border-radius:2px;background:#110e0b;border:1.5px solid #756042;display:flex;align-items:center;justify-content:center}
-.ter-ikon svg{width:48px;height:48px}
+.ter-ikon{width:76px;height:76px;flex-shrink:0;border-radius:3px;background:radial-gradient(circle at 50% 45%,#221c16,#0d0b09);border:2px solid #756042;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ter-ikon svg,.ter-ikon .top-ikon-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
 .ter-alt-sekmeler{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .ter-alt-sekmeler button{padding:5px 10px;border-radius:2px;border:1px solid #6b583d;background:#1b1510;color:#cbb894;font:700 10.5px/1 var(--serif);cursor:pointer}
 .ter-alt-sekmeler button.aktif{background:#4c3820;border-color:#f0cf84;color:#fff2cc}
