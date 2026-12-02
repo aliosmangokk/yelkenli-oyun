@@ -17,10 +17,10 @@ const GOREV_HAVUZU = [
 ];
 
 const VARSAYILAN_PAZAR = [
-  { id: 'yerel_1', saticiId: 'npc', saticiAd: 'Kaptan Barbaros', fiyat: 320, esya: yelkenOlustur('zumrut', .03, 511, 4) },
-  { id: 'yerel_2', saticiId: 'npc', saticiAd: 'Kızıl Tersane', fiyat: 260, esya: topOlustur(3, 'uzun', Math.random, true) },
-  { id: 'yerel_3', saticiId: 'npc', saticiAd: 'Amiral Demirhanesi', fiyat: 380, esya: topOlustur(4, 'kritik', Math.random, true) },
-  { id: 'yerel_4', saticiId: 'npc', saticiAd: 'Kraken Avcıları', fiyat: 310, esya: zipkinOlustur(4) }
+  { id: 'yerel_1', saticiId: 'npc', saticiAd: 'Kaptan Barbaros', fiyat: 320, esya: yelkenOlustur('zumrut', .03, 511, 2) },
+  { id: 'yerel_2', saticiId: 'npc', saticiAd: 'Kızıl Tersane', fiyat: 180, esya: topOlustur(1, null, Math.random, true) },
+  { id: 'yerel_3', saticiId: 'npc', saticiAd: 'Amiral Demirhanesi', fiyat: 360, esya: topOlustur(2, null, Math.random, true) },
+  { id: 'yerel_4', saticiId: 'npc', saticiAd: 'Kraken Avcıları', fiyat: 310, esya: zipkinOlustur(3) }
 ];
 
 const EFSANE_LIDERLER = [
@@ -136,34 +136,30 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
     if (sekme === 'tersane') {
       const altMenu = `
         <div class="ter-alt-sekmeler">
-          <button class="${magazaAlt === 'toplar' ? 'aktif' : ''}" data-malt="toplar">Toplar (Sv.1→5)</button>
-          <button class="${magazaAlt === 'yelken' ? 'aktif' : ''}" data-malt="yelken">Yelkenler (Sv.1→5)</button>
-          <button class="${magazaAlt === 'zipkin' ? 'aktif' : ''}" data-malt="zipkin">Zıpkın (Sv.1→5)</button>
+          <button class="${magazaAlt === 'toplar' ? 'aktif' : ''}" data-malt="toplar">Toplar (Altın / İnci)</button>
+          <button class="${magazaAlt === 'yelken' ? 'aktif' : ''}" data-malt="yelken">Yelkenler (Altın / İnci)</button>
+          <button class="${magazaAlt === 'zipkin' ? 'aktif' : ''}" data-malt="zipkin">Zıpkın</button>
           <button class="${magazaAlt === 'ikmal' ? 'aktif' : ''}" data-malt="ikmal">Cephane &amp; Eşya Sat</button>
         </div>`;
 
       let govde = '';
       if (magazaAlt === 'toplar') {
-        const katBtns = TOP_KATEGORILER.map(k =>
-          `<button class="${topKat === k.id ? 'aktif' : ''}" data-tkat="${k.id}" title="${k.stil}">${k.ad}</button>`
-        ).join('');
-        const kat = TOP_KATEGORILER.find(k => k.id === topKat) || TOP_KATEGORILER[4];
         const satirlar = TOP_SEVIYELER.map(s => {
-          const ornek = topOlustur(s.sv, kat.id, () => .99, false);
+          const ornek = topOlustur(s.sv, null, () => .99, false);
           const inciMi = s.para === 'inci';
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
+          const gulleKural = inciMi ? '2 top = 1 gülle' : '3 top = 1 gülle';
           return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
-            <div class="ter-ikon kalite-${s.sv}">${esyaIkonSVG(ornek)}</div>
+            <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
-              <b style="color:${s.renkKod}">${'★'.repeat(s.sv)} ${ornek.ad} · ${s.etiket}</b>
-              <small>Hasar ${ornek.hasar} · Dolum ${ornek.dolum}s · Menzil ${ornek.menzil}m · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} · ★ %${Math.round(s.sans * 100)} Nadir Özellik (Can Çalma / Zırh Delme %3-9)</small>
+              <b style="color:${s.renkKod}">${inciMi ? '★ ' : ''}${ornek.ad}</b>
+              <small>Hasar ${ornek.hasar} · Dolum ${ornek.dolum}s · Menzil ${ornek.menzil}m · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} · ${gulleKural} · %${Math.round(s.sans * 100)} Nadir Özellik</small>
             </div>
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
           </div>`;
         }).join('');
-        govde = `<div class="ter-alt-sekmeler">${katBtns}</div>
-          <div class="ter-bos" style="padding:4px 0 8px;text-align:left"><b>${kat.ad}:</b> ${kat.stil} · <i>Sv.2 Altın (%50 menzil) → Sv.3–4 İnci (+%20 hasar, %80 menzil) → Sv.5 İnci (Sv.4 ile aynı hasar, %100 tam menzil!)</i></div>
+        govde = `<div class="ter-bos" style="padding:4px 0 8px;text-align:left"><i>Altın Top (50m menzil) ile başla · İnci Top (+%20 hasar, 95m tam menzil) ile gemini güçlendir!</i></div>
           <div class="ter-liste">${satirlar}</div>`;
       } else if (magazaAlt === 'yelken') {
         const satirlar = YELKEN_SEVIYELER.map(s => {
@@ -172,10 +168,10 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
           return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
-            <div class="ter-ikon" style="border-color:${s.renkKod}">${esyaIkonSVG(ornek)}</div>
+            <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
-              <b style="color:${s.renkKod}">${s.ad} Yelken · ${s.etiket}</b>
-              <small>Hız Bonusu: <b>+%${s.hizYuzde}</b> (Gemide 5 yuva → maks +%${(s.hizYuzde * 5).toFixed(1)} hız) · Rastgele seri &amp; Float ile üretilir</small>
+              <b style="color:${s.renkKod}">${s.etiket}</b>
+              <small>Hız Bonusu: <b>+%${s.hizYuzde}</b> (5 yuva doluysa maks <b>+%${(s.hizYuzde * 5).toFixed(1)}</b> hız) · Rastgele seri &amp; Float ile üretilir</small>
             </div>
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-yelal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
           </div>`;
@@ -201,10 +197,10 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
         const esyaKartlar = kutular.map((e, i) => {
           if (!e) return '';
           const deger = esyaDegeri(e);
-          const sv = e.sv || (e.tip === 'govde' ? 2 : 1);
+          const kalite = (e.tip === 'top' || e.tip === 'yelken') ? (e.para === 'inci' || (e.sv || 1) >= 2 ? 3 : 2) : (e.sv || 2);
           return `<div class="ter-satir">
-            <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(e)}</div>
-            <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${e.ad}</b><small>${esyaOzetMetin(e)}</small></div>
+            <div class="ter-ikon kalite-${kalite}">${esyaIkonSVG(e)}</div>
+            <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${e.ad}</b><small>${esyaOzetMetin(e)}</small></div>
             <button class="ter-btn altin" data-sat="${i}">Sat (+${deger} Altın)</button>
           </div>`;
         }).filter(Boolean).join('') || '<div class="ter-bos">Çantada satılacak eşya yok.</div>';
@@ -228,18 +224,18 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
       icerik.querySelectorAll('[data-tkat]').forEach(b => b.addEventListener('click', () => { topKat = b.dataset.tkat; ciz(); }));
 
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
-        const sv = Number(b.dataset.topal), s = TOP_SEVIYELER[sv - 1];
+        const sv = Number(b.dataset.topal), s = TOP_SEVIYELER[sv >= 2 ? 1 : 0];
         if (s.para === 'inci' ? v.inci < s.fiyat : v.altin < s.fiyat) return;
-        const yeni = topOlustur(sv, topKat);
+        const yeni = topOlustur(sv);
         if (!env.esyaEkle(yeni, false)) return;
         s.para === 'inci' ? profil.inciEkle(-s.fiyat) : profil.altinEkle(-s.fiyat);
         sesSat?.(); ciz();
       }));
       icerik.querySelectorAll('[data-yelal]').forEach(b => b.addEventListener('click', () => {
-        const sv = Number(b.dataset.yelal), s = YELKEN_SEVIYELER[sv - 1];
+        const sv = Number(b.dataset.yelal), s = YELKEN_SEVIYELER[sv >= 2 ? 1 : 0];
         if (s.para === 'inci' ? v.inci < s.fiyat : v.altin < s.fiyat) return;
         const seri = YELKEN_SERILERI[Math.floor(Math.random() * YELKEN_SERILERI.length)];
-        const fl = Math.random() * (sv >= 3 ? .38 : .65);
+        const fl = Math.random() * (sv >= 2 ? .38 : .65);
         const yeni = yelkenOlustur(seri.id, fl, Math.floor(Math.random() * 999) + 1, sv);
         if (!env.esyaEkle(yeni, false)) return;
         s.para === 'inci' ? profil.inciEkle(-s.fiyat) : profil.altinEkle(-s.fiyat);

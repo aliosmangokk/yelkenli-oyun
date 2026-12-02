@@ -1,65 +1,39 @@
-// Yelkenli Oyun — Matematiksel Denge Motoru
-// 5 Seviye (Sv.1-2 Altın, Sv.3 İnci giriş = Sv.2'den +%20, Sv.3-4-5 full hâlde denk, farklı oynayış stilleri)
-// 5 Ana Top Kategorisi · 25 Top Yuvası (10 Sol + 10 Sağ + 5 Ön) · 5 Yelken Yuvası (en iyi +%5 hız) · 5 Zıpkın Seviyesi · %5-10 şanslı nadir özellikler (Can Çalma / Zırh Delme vb.)
+// Yelkenli Oyun — Sade & Dengeli Ekipman Motoru (2'li Temel: Altın & İnci)
+// · 2 Top Çeşidi: Altın Top (Sv.1 · %50 menzil · 3 top = 1 gülle) ve İnci Top (Sv.2 · +%20 hasar · tam menzil · 2 top = 1 gülle)
+// · 2 Yelken Çeşidi: Altın Yelken (Sv.1 · +%2.5 hız) ve İnci Yelken (Sv.2 · +%5.0 hız · 5 yuva = +%25 hız)
+// · 25 Top Yuvası (10 Sol + 10 Sağ + 5 Ön) · 5 Yelken Yuvası · %6-%10 şanslı nadir özellikler (Can Çalma / Zırh Delme %3-9)
 
 export const TOP_KATEGORILER = [
   {
-    id: 'agir', ad: 'Ağır Kuşatma', kisa: 'Ağır', stil: 'Yüksek tek salvo hasarı, yakın mesafe',
-    renk: '#7a3022', kenar: '#f09468',
-    hasarC: 1.24, dolumC: 1.22, menzil: 88, isabet: 80, kritik: 8
-  },
-  {
-    id: 'seri', ad: 'Seri Karronad', kisa: 'Seri', stil: 'Çok hızlı dolum, kesintisiz ateş baskısı',
-    renk: '#2e5875', kenar: '#84d0ff',
-    hasarC: .80, dolumC: .78, menzil: 82, isabet: 88, kritik: 10
-  },
-  {
-    id: 'uzun', ad: 'Uzun Külverin', kisa: 'Uzun', stil: 'Çok uzun menzil ve jilet gibi isabet',
-    renk: '#2c5c46', kenar: '#76e8b0',
-    hasarC: .96, dolumC: 1.06, menzil: 116, isabet: 95, kritik: 12
-  },
-  {
-    id: 'kritik', ad: 'Suikastçı Topu', kisa: 'Kritik', stil: 'Yüksek kritik şansı ve patlayıcı hasar',
-    renk: '#5a2d6b', kenar: '#da98ff',
-    hasarC: .92, dolumC: .96, menzil: 96, isabet: 85, kritik: 26
-  },
-  {
-    id: 'denge', ad: 'Amiral Denge', kisa: 'Denge', stil: 'Her mesafede tutarlı, dengeli donanma topu',
+    id: 'denge', ad: 'Donanma Topu', kisa: 'Top', stil: 'Dengeli ve güvenilir savaş topu',
     renk: '#85642e', kenar: '#f5d27a',
-    hasarC: 1.00, dolumC: 1.00, menzil: 100, isabet: 89, kritik: 13
+    hasarC: 1.00, dolumC: 1.00, menzil: 95, isabet: 88, kritik: 12
   }
 ];
 
-// 5 Seviye:
-// · Sv.1-2 Altın (Sv.2 menzili mevcut menzilin tam %50'si)
-// · Sv.3-4 İnci (Sv.2'den +%20 hasar · menzili mevcut menzilin tam %80'i)
-// · Sv.5 İnci (hasarı Sv.4 ile birebir aynı · menzili tam %100 mevcut menzil!)
+// 2 Top Seviyesi:
+// · Sv.1 Altın Top: 120 Altın · Hasar 4.0 · Menzil 50 m (mevcut menzilin yarısı) · Her 3 topa 1 gülle
+// · Sv.2 İnci Top:  5 İnci    · Hasar 4.8 (+%20 güçlü) · Menzil 95 m (tam menzil) · Her 2 topa 1 gülle
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 65,  ad: 'Demir',   dpsC: 1.00, menzilC: .45, isabetEk: 0, kritikEk: 0, dolumEk: 1.00, sans: .05,  renkKod: '#cfd8e2', etiket: 'Sv.1 Altın' },
-  { sv: 2, para: 'altin', fiyat: 160, ad: 'Bronz',   dpsC: 1.18, menzilC: .50, isabetEk: 2, kritikEk: 1, dolumEk: .98,  sans: .06,  renkKod: '#f0c878', etiket: 'Sv.2 Altın' },
-  { sv: 3, para: 'inci',  fiyat: 3,   ad: 'Safir',   dpsC: 1.42, menzilC: .80, isabetEk: 3, kritikEk: 2, dolumEk: .96,  sans: .075, renkKod: '#7dd8ff', etiket: 'Sv.3 İnci' },
-  { sv: 4, para: 'inci',  fiyat: 6,   ad: 'Zümrüt',  dpsC: 1.42, menzilC: .80, isabetEk: 4, kritikEk: 5, dolumEk: .94,  sans: .09,  renkKod: '#6effb8', etiket: 'Sv.4 İnci' },
-  { sv: 5, para: 'inci',  fiyat: 9,   ad: 'Amiral',  dpsC: 1.42, menzilC: 1.00, isabetEk: 5, kritikEk: 5, dolumEk: .94,  sans: .10,  renkKod: '#ffd56b', etiket: 'Sv.5 İnci' }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 4.0, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.8, dolum: 2.05, menzil: 95, isabet: 93, kritik: 16, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
-// Nadir şanslı özellikler (%5-%10 şansla topa eklenir; maksimum %9 cap ile oyunda dengeyi asla bozmaz!)
+// Nadir şanslı özellikler (%6-%10 şansla topa eklenir; maksimum %9 cap ile dengeyi korur)
 export const TOP_OZELLIKLER = [
-  { id: 'canCalma',  ad: 'Can Çalma',  birim: '%', min: 3, max: 9, renk: '#6effb8' },
-  { id: 'zirhDelme', ad: 'Zırh Delme', birim: '%', min: 3, max: 9, renk: '#ff9668' },
+  { id: 'canCalma',  ad: 'Can Çalma',    birim: '%',        min: 3, max: 9, renk: '#6effb8' },
+  { id: 'zirhDelme', ad: 'Zırh Delme',   birim: '%',        min: 3, max: 9, renk: '#ff9668' },
   { id: 'ekKritik',  ad: 'Keskin Nişan', birim: '% Kritik', min: 3, max: 7, renk: '#e2a2ff' },
-  { id: 'ekMenzil',  ad: 'Uzun Namlu', birim: ' m', min: 4, max: 9, renk: '#8ce6ff' }
+  { id: 'ekMenzil',  ad: 'Uzun Namlu',   birim: ' m',       min: 4, max: 9, renk: '#8ce6ff' }
 ];
 
-// 5 Yelken Seviyesi (Gemide toplam 5 yelken yuvası: en iyi Sv.5 tek başına +%5 hız → 5 adet = +%25 hız!)
+// 2 Yelken Seviyesi (Gemide toplam 5 yelken yuvası: Altın +%2.5 → maks +%12.5 · İnci +%5.0 → maks +%25.0 hız)
 export const YELKEN_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 70,  ad: 'Keten',   hizYuzde: 1.5, renkKod: '#cfd8e2', etiket: 'Sv.1 Altın' },
-  { sv: 2, para: 'altin', fiyat: 180, ad: 'Branda',  hizYuzde: 2.5, renkKod: '#f0c878', etiket: 'Sv.2 Altın' },
-  { sv: 3, para: 'inci',  fiyat: 3,   ad: 'İpek',    hizYuzde: 3.5, renkKod: '#7dd8ff', etiket: 'Sv.3 İnci' },
-  { sv: 4, para: 'inci',  fiyat: 6,   ad: 'Kasırga', hizYuzde: 4.3, renkKod: '#6effb8', etiket: 'Sv.4 İnci' },
-  { sv: 5, para: 'inci',  fiyat: 9,   ad: 'Efsane',  hizYuzde: 5.0, renkKod: '#ffd56b', etiket: 'Sv.5 İnci' }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın', hizYuzde: 2.5, renkKod: '#f0c878', etiket: 'Altın Yelken', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
 ];
 
-// 5 Zıpkın Seviyesi (Sv.1-2 Altın, Sv.3 İnci = Sv.2'den +%20+, Sv.3-4-5 full hâlde denk ama farklı stillerde!)
+// 5 Zıpkın Seviyesi
 export const ZIPKIN_SEVIYELER = [
   { sv: 1, para: 'altin', fiyat: 80,  id: 'z_sv1', ad: 'Demir Zıpkın',          renk: '#6b747d', kenar: '#b8c2cc', zipkinGuc: 20, menzil: 82, dolumC: 1.00, kritik: 5,  zirhDelme: 0, renkKod: '#cfd8e2', etiket: 'Sv.1 Altın' },
   { sv: 2, para: 'altin', fiyat: 210, id: 'z_sv2', ad: 'Çelik Dişli Zıpkın',    renk: '#9c7838', kenar: '#f0cc80', zipkinGuc: 25, menzil: 86, dolumC: .97,  kritik: 8,  zirhDelme: 0, renkKod: '#f0c878', etiket: 'Sv.2 Altın' },
@@ -71,25 +45,13 @@ export const ZIPKIN_SEVIYELER = [
 let uidSay = 1;
 const yeniId = p => p + '_' + (uidSay++) + '_' + Math.floor(Math.random() * 99999);
 
-// Tek bir top eşyası üretir (seviye 1..5, kategori, %5-10 şansla nadir özellik!)
-export function topUret(sv = 1, kategoriId = null, rnd = Math.random, zorlaOzellik = false) {
-  const s = TOP_SEVIYELER[Math.max(0, Math.min(4, sv - 1))];
-  const kat = TOP_KATEGORILER.find(k => k.id === kategoriId) || TOP_KATEGORILER[Math.floor(rnd() * TOP_KATEGORILER.length)];
-
-  // Top başına baz değerler (10 top takılınca tam borda gücüne ulaşır!)
-  const hasar = +(3.4 * s.dpsC * kat.hasarC).toFixed(2);
-  const dolum = +(2.2 * kat.dolumC * s.dolumEk).toFixed(2);
-  const menzil = Math.round(kat.menzil * s.menzilC);
-  const isabet = Math.min(99, kat.isabet + s.isabetEk);
-  const kritik = Math.min(45, kat.kritik + s.kritikEk);
-
-  // %5 - %10 şansla nadir özellik (Can Çalma %3-9, Zırh Delme %3-9, Ek Kritik, Ek Menzil)
+// Tek bir top üretir (sv: 1 = Altın Top, 2 = İnci Top)
+export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzellik = false) {
+  const s = TOP_SEVIYELER[sv >= 2 ? 1 : 0];
   let ozellik = null;
   if (zorlaOzellik || rnd() < s.sans) {
     const o = TOP_OZELLIKLER[Math.floor(rnd() * TOP_OZELLIKLER.length)];
-    // Sv yükseldikçe min-max içinde hafif daha yüksek değer gelme eğilimi (ama asla %9'u geçmez!)
-    const taban = o.min + Math.floor(rnd() * (o.max - o.min + 1));
-    const deger = Math.min(o.max, taban + (s.sv >= 4 && rnd() < .4 ? 1 : 0));
+    const deger = o.min + Math.floor(rnd() * (o.max - o.min + 1));
     ozellik = { id: o.id, ad: o.ad, deger, birim: o.birim, renk: o.renk };
   }
 
@@ -99,20 +61,20 @@ export function topUret(sv = 1, kategoriId = null, rnd = Math.random, zorlaOzell
     sv: s.sv,
     para: s.para,
     fiyat: s.fiyat,
-    kategori: kat.id,
-    katAd: kat.ad,
-    katKisa: kat.kisa,
-    stil: kat.stil,
-    ad: `${s.ad} ${kat.ad}`,
-    renk: kat.renk,
-    kenar: kat.kenar,
+    kategori: 'denge',
+    katAd: s.ad,
+    katKisa: s.para === 'inci' ? 'İnci' : 'Altın',
+    stil: s.para === 'inci' ? 'Tam menzil ve +%20 yüksek hasar' : 'Güvenilir başlangıç borda topu',
+    ad: s.ad,
+    renk: s.para === 'inci' ? '#2c5b7c' : '#85642e',
+    kenar: s.renkKod,
     renkKod: s.renkKod,
     etiket: s.etiket,
-    hasar,
-    dolum,
-    menzil: menzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0),
-    isabet,
-    kritik: kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0),
+    hasar: s.hasar,
+    dolum: s.dolum,
+    menzil: s.menzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0),
+    isabet: s.isabet,
+    kritik: s.kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0),
     canCalma: ozellik?.id === 'canCalma' ? ozellik.deger : 0,
     zirhDelme: ozellik?.id === 'zirhDelme' ? ozellik.deger : 0,
     ozellik
@@ -124,24 +86,47 @@ export function zipkinUret(sv = 1) {
   return { id: yeniId('z'), tip: 'zipkin', ...z };
 }
 
-// Eski kayıtlı topların menzil/hasar/dolum değerlerini güncel denge tablosuyla senkronize eder.
+// Eski 5 seviyeli kayıtlı topları ve yelkenleri 2'li sisteme (Altın=1, İnci=2) pürüzsüz geçirir.
 export function topStatYenile(t) {
-  if (!t || t.tip !== 'top') return t;
-  const s = TOP_SEVIYELER[Math.max(0, Math.min(4, (t.sv || 1) - 1))];
-  const kat = TOP_KATEGORILER.find(k => k.id === t.kategori) || TOP_KATEGORILER[4];
-  const hasar = +(3.4 * s.dpsC * kat.hasarC).toFixed(2);
-  const dolum = +(2.2 * kat.dolumC * s.dolumEk).toFixed(2);
-  const bazMenzil = Math.round(kat.menzil * s.menzilC);
-  const isabet = Math.min(99, kat.isabet + s.isabetEk);
-  const kritik = Math.min(45, kat.kritik + s.kritikEk);
-  return {
-    ...t,
-    hasar,
-    dolum,
-    menzil: bazMenzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
-    isabet,
-    kritik: kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)
-  };
+  if (!t) return t;
+  if (t.tip === 'top') {
+    const inciMi = t.para === 'inci' || (t.sv || 1) >= 3;
+    const s = TOP_SEVIYELER[inciMi ? 1 : 0];
+    return {
+      ...t,
+      sv: s.sv,
+      para: s.para,
+      fiyat: s.fiyat,
+      kategori: 'denge',
+      katAd: s.ad,
+      katKisa: inciMi ? 'İnci' : 'Altın',
+      ad: s.ad,
+      renk: inciMi ? '#2c5b7c' : '#85642e',
+      kenar: s.renkKod,
+      renkKod: s.renkKod,
+      etiket: s.etiket,
+      hasar: s.hasar,
+      dolum: s.dolum,
+      menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
+      isabet: s.isabet,
+      kritik: s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)
+    };
+  }
+  if (t.tip === 'yelken') {
+    const inciMi = t.para === 'inci' || (t.sv || 1) >= 3;
+    const ySv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
+    const seriAd = (t.ad || 'Yelken').replace(/^(Keten|Branda|İpek|Kasırga|Efsane|Altın|İnci)\s+/i, '');
+    return {
+      ...t,
+      sv: ySv.sv,
+      para: ySv.para,
+      hizYuzde: ySv.hizYuzde,
+      renkKod: ySv.renkKod,
+      etiket: ySv.etiket,
+      ad: `${ySv.ad} ${seriAd}`
+    };
+  }
+  return t;
 }
 
 // Tek bir bordadaki (Sol 10 / Sağ 10 / Ön 5) toplardan gerçek savaş statlarını hesaplar!
@@ -149,15 +134,14 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const toplar = (liste || []).filter(Boolean);
   const adet = toplar.length;
   if (adet === 0) {
-    return { adet: 0, kapasite, toplamHasar: 0, gulleSayi: 0, gulleHasar: 0, dolum: 2.8, menzil: 72, isabet: 75, kritik: 5, canCalma: 0, zirhDelme: 0 };
+    return { adet: 0, kapasite, toplamHasar: 0, gulleSayi: 0, gulleHasar: 0, dolum: 2.8, menzil: 50, isabet: 80, kritik: 5, canCalma: 0, zirhDelme: 0 };
   }
-  const toplamHasar = toplar.reduce((a, t) => a + (t.hasar || 3.4), 0);
+  const toplamHasar = toplar.reduce((a, t) => a + (t.hasar || 4.0), 0);
   const ortDolum = toplar.reduce((a, t) => a + (t.dolum || 2.2), 0) / adet;
-  const ortMenzil = Math.round(toplar.reduce((a, t) => a + (t.menzil || 95), 0) / adet);
-  const ortIsabet = Math.round(toplar.reduce((a, t) => a + (t.isabet || 85), 0) / adet);
-  const ortKritik = Math.round(toplar.reduce((a, t) => a + (t.kritik || 10), 0) / adet);
-  // Can çalma & Zırh delme: takılı topların ortalaması (her biri max %9 → toplamda max %9 dengeli tavan!)
-  // Ayrıca tek bir nadir top bile takılsa en az onun %35 katkısı hissedilsin ki nadir top bulmak hemen tat versin!
+  const ortMenzil = Math.round(toplar.reduce((a, t) => a + (t.menzil || 50), 0) / adet);
+  const ortIsabet = Math.round(toplar.reduce((a, t) => a + (t.isabet || 88), 0) / adet);
+  const ortKritik = Math.round(toplar.reduce((a, t) => a + (t.kritik || 12), 0) / adet);
+
   const hamCanCalma = toplar.reduce((a, t) => a + (t.canCalma || 0), 0) / Math.max(1, adet);
   const maxCanCalma = Math.max(...toplar.map(t => t.canCalma || 0));
   const canCalma = Math.min(9, +(Math.max(hamCanCalma, maxCanCalma * .35)).toFixed(1));
@@ -166,12 +150,11 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const maxZirh = Math.max(...toplar.map(t => t.zirhDelme || 0));
   const zirhDelme = Math.min(9, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
 
-  // Havadaki gülle kalabalığını önleyen MMO kuralı:
-  // Her 3 Altın top (Sv.1-2) için 1 gülle · Her 2 İnci top (Sv.3-5) için 1 gülle (toplam hasar aynen korunur!)
-  const altinSayi = toplar.filter(t => (t.sv || 1) <= 2).length;
-  const inciSayi = toplar.length - altinSayi;
+  // Havadaki gülle kalabalığını önleyen kural:
+  // Her 3 Altın top için 1 gülle · Her 2 İnci top için 1 gülle (toplam hasar aynen korunur!)
+  const inciSayi = toplar.filter(t => t.para === 'inci' || (t.sv || 1) >= 2).length;
+  const altinSayi = toplar.length - inciSayi;
   const gulleSayi = Math.max(1, Math.round(altinSayi / 3 + inciSayi / 2));
-  // Ön borda (5 top) ağır/yoğunlaştırılmış atış olduğu için top başına x1.25 yoğunluk bonusu alır
   const yogunluk = kapasite <= 5 ? 1.25 : 1.0;
   const gulleHasar = Math.max(3, Math.round((toplamHasar * yogunluk) / gulleSayi));
 
@@ -188,15 +171,15 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   };
 }
 
-// 5 yelken yuvasından toplam hız bonusunu hesaplar (Sv.5 × 5 = +%25 hız, float yıpranması hafif ±%10 etki eder)
+// 5 yelken yuvasından toplam hız bonusunu hesaplar (İnci × 5 = +%25 hız, Altın × 5 = +%12.5 hız)
 export function yelkenHizHesapla(yelkenListesi) {
   const liste = (yelkenListesi || []).filter(Boolean);
   let toplam = 0;
   for (const y of liste) {
-    const sv = YELKEN_SEVIYELER[Math.max(0, Math.min(4, (y.sv || 1) - 1))];
-    // Yeni (%0) yelken tam hız, yıpranmış (%100) yelken %85 verim (büyük uçurum yaratmaz ama düşük float hissettirir!)
+    const inciMi = y.para === 'inci' || (y.sv || 1) >= 2;
+    const sv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
     const floatVerim = 1 - (y.float ?? .2) * .15;
     toplam += sv.hizYuzde * floatVerim;
   }
-  return +toplam.toFixed(1); // ör. 25.0 (%)
+  return +toplam.toFixed(1);
 }
