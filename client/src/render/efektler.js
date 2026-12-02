@@ -24,6 +24,63 @@ const ATES = [atesDoku(11), atesDoku(37), atesDoku(91)];
 const DUMAN = doku(128, 128, g => { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, d = Math.random() * 28, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 18 + Math.random() * 22, gr = g.createRadialGradient(x, y - rad * .2, 0, x, y, rad); gr.addColorStop(0, 'rgba(245,245,245,.75)'); gr.addColorStop(.6, 'rgba(200,200,200,.45)'); gr.addColorStop(1, 'rgba(160,160,160,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); } });
 // Tahta kıymığı: uzun, kırık uçlu kalas parçası.
 const KIYMIK = doku(64, 16, g => { g.fillStyle = '#7a5230'; g.beginPath(); g.moveTo(2, 5); g.lineTo(58, 3); g.lineTo(63, 8); g.lineTo(56, 13); g.lineTo(4, 12); g.lineTo(0, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(4, 8, 52, 1.5); g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(4, 4.5, 50, 1.2); });
+// 1-C: Şeffaf, hızla dağılan taktik duman halkası (ekranı kapatmaz!)
+const HALKA_DUMAN = doku(128, 128, g => {
+  const gr = g.createRadialGradient(64, 64, 24, 64, 64, 60);
+  gr.addColorStop(0, 'rgba(255,255,255,0)');
+  gr.addColorStop(.48, 'rgba(240,244,248,.12)');
+  gr.addColorStop(.72, 'rgba(246,248,250,.72)');
+  gr.addColorStop(.86, 'rgba(232,238,244,.38)');
+  gr.addColorStop(1, 'rgba(220,228,236,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+});
+// 2-B: Suda genişleyen keskin şok dalgası & dönen köpük girdabı halkası
+const SOK_HALKA = doku(128, 128, g => {
+  const gr = g.createRadialGradient(64, 64, 38, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(255,255,255,0)');
+  gr.addColorStop(.55, 'rgba(255,248,230,.12)');
+  gr.addColorStop(.78, 'rgba(255,255,255,.95)');
+  gr.addColorStop(.91, 'rgba(255,240,200,.45)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+});
+// 3-B: Stilize parlak lagün köpük şeridi (keskin, estetik Sea of Thieves / Wind Waker çizgisi)
+const LAGUN_SERIT = doku(128, 64, g => {
+  const gr = g.createLinearGradient(0, 32, 128, 32);
+  gr.addColorStop(0, 'rgba(210,252,255,0)');
+  gr.addColorStop(.22, 'rgba(235,254,255,.85)');
+  gr.addColorStop(.55, 'rgba(255,255,255,1)');
+  gr.addColorStop(.85, 'rgba(215,250,255,.72)');
+  gr.addColorStop(1, 'rgba(180,245,255,0)');
+  g.fillStyle = gr;
+  g.beginPath(); g.ellipse(64, 32, 60, 11, 0, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.95)';
+  g.beginPath(); g.ellipse(68, 32, 42, 4.5, 0, 0, 6.283); g.fill();
+});
+// 3-B: Pruvadan iki yana açılan stilize V-köpük bıyığı dokusu
+const PRUVA_V = doku(256, 256, g => {
+  g.clearRect(0, 0, 256, 256);
+  // Sağ ve sol keskin V-köpük kanatları (gemi +X yönüne bakar → burun sağda x=244, y=128)
+  const cizKanat = (s) => {
+    const gr = g.createLinearGradient(244, 128, 18, 128 + s * 112);
+    gr.addColorStop(0, 'rgba(255,255,255,.98)');
+    gr.addColorStop(.32, 'rgba(232,253,255,.82)');
+    gr.addColorStop(.72, 'rgba(170,245,255,.38)');
+    gr.addColorStop(1, 'rgba(150,240,255,0)');
+    g.strokeStyle = gr; g.lineCap = 'round';
+    // Dış ana keskin şerit
+    g.lineWidth = 14;
+    g.beginPath(); g.moveTo(242, 128 + s * 4); g.quadraticCurveTo(155, 128 + s * 56, 20, 128 + s * 116); g.stroke();
+    // İç paralel ince stilize lagün şeridi
+    g.lineWidth = 6.5;
+    g.beginPath(); g.moveTo(222, 128 + s * 10); g.quadraticCurveTo(138, 128 + s * 42, 34, 128 + s * 86); g.stroke();
+  };
+  cizKanat(1); cizKanat(-1);
+  // Burun ucu parlak beyaz köpük pırıltısı
+  const burun = g.createRadialGradient(240, 128, 2, 236, 128, 24);
+  burun.addColorStop(0, 'rgba(255,255,255,1)'); burun.addColorStop(.55, 'rgba(215,252,255,.65)'); burun.addColorStop(1, 'rgba(215,252,255,0)');
+  g.fillStyle = burun; g.beginPath(); g.arc(236, 128, 24, 0, 6.283); g.fill();
+});
 
 export function efektlerKur(S) {
   // Parçacık havuzu: sabit sayıda sprite önceden yaratılır ve yeniden kullanılır (her efekt için yeni nesne/malzeme yok).
@@ -46,8 +103,52 @@ export function efektlerKur(S) {
     Object.assign(P, { vx, vy, vz, s, s2, l: L, L, g, gr: 0, o, c1: c, c2: cc2, vr, egri, oran });
   }
   const FG = new THREE.PlaneGeometry(1, 1); FG.rotateX(-Math.PI / 2); const kopuk = []; let ki = 0;
-  for (let i = 0; i < 320; i++) { const m = new THREE.Mesh(FG, new THREE.MeshBasicMaterial({ map: yumusakDoku, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; S.add(m); kopuk.push({ m, l: 0, L: 1, vx: 0, vz: 0, s: 1, o: .45, b: 1.6 }); }
-  function iz(x, z, vx, vz, s, L, o = .45, b = 1.6) { const f = kopuk[ki++ % kopuk.length]; f.m.position.set(x, 0, z); Object.assign(f, { vx, vz, s, l: L, L, o, b }); f.m.visible = true; }
+  for (let i = 0; i < 420; i++) { const m = new THREE.Mesh(FG, new THREE.MeshBasicMaterial({ map: yumusakDoku, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; m.renderOrder = 2; S.add(m); kopuk.push({ m, l: 0, L: 1, vx: 0, vz: 0, s: 1, sx: 1, sz: 1, o: .45, b: 1.6, vr: 0 }); }
+  function iz(x, z, vx, vz, s, L, o = .45, b = 1.6) {
+    const f = kopuk[ki++ % kopuk.length];
+    f.m.material.map = yumusakDoku; f.m.material.color.set(0xffffff); f.m.material.blending = THREE.NormalBlending;
+    f.m.position.set(x, 0, z); f.m.rotation.y = 0;
+    Object.assign(f, { vx, vz, s, sx: 1, sz: 1, l: L, L, o, b, vr: 0 }); f.m.visible = true;
+  }
+  // 3-B Stilize Lagün Köpük Şeridi (yönlü, keskin parlak turkuaz-beyaz şerit!)
+  function izSerit(x, z, aci, vx, vz, boy = 4.2, en = 1.6, L = 1.45, o = .78, renk = 0xe8feff, b = .85) {
+    const f = kopuk[ki++ % kopuk.length];
+    f.m.material.map = LAGUN_SERIT; f.m.material.color.set(renk); f.m.material.blending = THREE.NormalBlending;
+    f.m.position.set(x, 0, z); f.m.rotation.y = aci;
+    Object.assign(f, { vx, vz, s: 1, sx: boy, sz: en, l: L, L, o, b, vr: 0 }); f.m.visible = true;
+  }
+  // 2-B Suda Genişleyen Şok Halkası / Dönen Girdap Halkası
+  function suHalkasi(x, z, basBoy, buyume, L, o = .9, renk = 0xffdf96, add = true, vr = 0) {
+    const f = kopuk[ki++ % kopuk.length];
+    f.m.material.map = SOK_HALKA; f.m.material.color.set(renk); f.m.material.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
+    f.m.position.set(x, 0, z); f.m.rotation.y = R() * 6.283;
+    Object.assign(f, { vx: 0, vz: 0, s: basBoy, sx: 1, sz: 1, l: L, L, o, b: buyume, vr }); f.m.visible = true;
+  }
+
+  // 3-B: Oyuncu gemisinin burnuna oturan canlı V-şeklinde pruva köpüğü (hıza ve rüzgâr patlamasına göre büyür!)
+  const pruvaMat = new THREE.MeshBasicMaterial({ map: PRUVA_V, transparent: true, opacity: 0, depthWrite: false, color: 0xf0feff });
+  const pruvaMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 16), pruvaMat);
+  pruvaMesh.geometry.rotateX(-Math.PI / 2);
+  pruvaMesh.renderOrder = 3; pruvaMesh.visible = false; S.add(pruvaMesh);
+
+  // 2-B: Kırılıp yana devrilen 3D ahşap direk & seren parçaları (geçici enkaz listesi)
+  const direkMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: .85 });
+  const yirtikYelMat = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: .95, side: THREE.DoubleSide });
+  const enkaz3D = [];
+  function kirikDirekFirlat(x, y, z, h, olcek = 1) {
+    const g = new THREE.Group();
+    const direk = new THREE.Mesh(new THREE.CylinderGeometry(.18 * olcek, .28 * olcek, 12.5 * olcek, 7), direkMat);
+    direk.position.y = 6.2 * olcek; g.add(direk);
+    const seren = new THREE.Mesh(new THREE.CylinderGeometry(.11 * olcek, .11 * olcek, 6.8 * olcek, 6), direkMat);
+    seren.rotation.x = Math.PI / 2; seren.position.y = 9.2 * olcek; g.add(seren);
+    const bez = new THREE.Mesh(new THREE.PlaneGeometry(5.6 * olcek, 4.2 * olcek), yirtikYelMat);
+    bez.rotation.y = Math.PI / 2; bez.position.set(.2, 7.1 * olcek, 0); g.add(bez);
+    g.position.set(x, y + 1.8, z);
+    g.rotation.y = h;
+    S.add(g);
+    const yon = R() < .5 ? 1 : -1;
+    enkaz3D.push({ g, t: 0, maxT: 4.4, yon, olcek, suyaVurdu: false, vx: (R() - .5) * 3.5, vz: (R() - .5) * 3.5 });
+  }
 
   const R = Math.random;
   const zamanli = [], yazilar = [], parlayan = [];
@@ -105,18 +206,68 @@ export function efektlerKur(S) {
   }
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
-    puf, iz,
-    // Güllenin arkasında sinematik duman + kıvılcım izi; W (ağır salvo) alevli kor izi bırakır!
+    puf, iz, izSerit, suHalkasi,
+    // 3-B: Geminin hızına ve dönüşüne göre canlı stilize lagün V-köpüğü ve kavisli dönüş şeritleri!
+    gemiSuIzi(s, h0, t, fr, oyuncuMu = false) {
+      const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
+      const hizOran = Math.min(1.4, (s.v || 0) / 14);
+      const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
+
+      if (oyuncuMu) {
+        const goster = s.hp > 0 && s.v > .7;
+        pruvaMesh.visible = goster;
+        if (goster) {
+          const ruzgar = s.hizSure > 0 ? 1.32 : 1;
+          const boy = (.62 + hizOran * .62) * olcek * ruzgar;
+          const en = (.58 + hizOran * .55) * olcek * ruzgar;
+          pruvaMesh.position.set(s.x + c * 2.2 * olcek, h0 + .34, s.z + sn * 2.2 * olcek);
+          pruvaMesh.rotation.y = s.h;
+          pruvaMesh.scale.set(boy, 1, en * (1 + .05 * Math.sin(t * 9)));
+          pruvaMat.opacity = Math.min(.92, hizOran * .88);
+          pruvaMat.color.setHex(s.hizSure > 0 ? 0xbef8ff : 0xf2feff);
+        }
+      }
+
+      if (s.hp <= 0 || s.v <= .8) return;
+      const donus = Math.abs(s.turn || 0);
+      // 3-B Stilize V-kanat köpük şeritleri (pruvanın iki yanından dışa açılır)
+      if (fr % (oyuncuMu ? 2 : 4) === 0) {
+        const kanatYay = (2.6 + hizOran * 1.4) * olcek;
+        const geri = 2.8 * olcek;
+        [-1, 1].forEach(yan => {
+          const px = s.x + c * geri + sx * yan * kanatYay;
+          const pz = s.z + sn * geri + sz * yan * kanatYay;
+          const vAci = s.h + yan * .34;
+          izSerit(px, pz, vAci, sx * yan * (2.6 + hizOran * 2.0), sz * yan * (2.6 + hizOran * 2.0),
+            (3.6 + hizOran * 2.4) * olcek, (.95 + hizOran * .55) * olcek, oyuncuMu ? 1.35 : 1.0,
+            oyuncuMu ? .76 : .48, s.hizSure > 0 ? 0x9ef6ff : 0xe8feff, .75);
+        });
+      }
+      // Kıçtan akan ritmik merkez lagün şeridi + keskin dönüşte dışa savrulan kavisli köpük yayları!
+      if (fr % (oyuncuMu ? 3 : 5) === 0) {
+        const kx = s.x - c * 7.4 * olcek, kz = s.z - sn * 7.4 * olcek;
+        izSerit(kx, kz, s.h, -c * 1.4, -sn * 1.4, (4.0 + hizOran * 2.8) * olcek, (1.4 + hizOran * .6) * olcek,
+          oyuncuMu ? 1.5 : 1.1, oyuncuMu ? .62 : .38, 0xd8fbff, 1.1);
+        if (oyuncuMu && donus > .18) {
+          const disYan = -Math.sign(s.turn || 1);
+          const dx = s.x - c * 5.2 * olcek + sx * disYan * 2.4 * olcek;
+          const dz = s.z - sn * 5.2 * olcek + sz * disYan * 2.4 * olcek;
+          izSerit(dx, dz, s.h + disYan * .25, sx * disYan * (4.2 + donus * 4), sz * disYan * (4.2 + donus * 4),
+            5.2 * olcek, 1.8 * olcek, 1.4, Math.min(.88, .48 + donus * .5), 0xffffff, 1.25);
+        }
+      }
+    },
+    // 1-C: Keskin, parlak altın-beyaz tracer izi (kalabalık savaşta kristal netliğinde!)
     gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
-      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(10, Math.round(L / .75)));
+      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(8, Math.round(L / .85)));
       for (let i = 1; i <= n; i++) {
         const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
         if (agir) {
-          puf2({ x, y, z, vy: .5, tex: ATES[(R() * 3) | 0], c: 0xffd27a, c2: 0xd94816, s: .78, s2: 1.5, L: .36 + R() * .1, o: .92, add: true, egri: 0 });
-          if (R() < .45) puf2({ x, y, z, vx: (R() - .5) * 2.5, vy: 1 + R() * 2, vz: (R() - .5) * 2.5, c: 0xffa838, s: .24, L: .42, g: .6, add: true, egri: 0 });
+          puf2({ x, y, z, vy: .45, tex: ATES[(R() * 3) | 0], c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
+          if (R() < .35) puf2({ x, y, z, vx: (R() - .5) * 2.0, vy: .9 + R() * 1.6, vz: (R() - .5) * 2.0, c: 0xffb84a, s: .22, L: .35, g: .6, add: true, egri: 0 });
         } else {
-          puf2({ x, y, z, vy: .45, c: dusman ? 0xf5c8b4 : 0xf4ece0, c2: 0x8a8680, s: .44, s2: 1.15, L: .46 + R() * .12, o: .78, egri: 0 });
-          if (R() < .22) puf2({ x, y, z, vx: (R() - .5) * 1.6, vy: .6 + R(), vz: (R() - .5) * 1.6, c: dusman ? 0xff7a4a : 0xffcf70, s: .2, L: .26, g: .5, add: true, egri: 0 });
+          // 1-C net altın tracer parıltısı + ince hızla sönen iz
+          puf2({ x, y, z, vy: .25, c: dusman ? 0xff9270 : 0xffe096, c2: dusman ? 0x9e5042 : 0xc8b48e, s: .36, s2: .72, L: .28 + R() * .08, o: .82, add: true, egri: 0 });
         }
       }
     },
@@ -126,17 +277,22 @@ export function efektlerKur(S) {
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tex: DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
+    // 1-C Net & Temiz Taktik Namlu Efekti: keskin altın flaş + hızla dağılan şeffaf duman halkaları (kalabalık savaşta ekranı kapatmaz!)
     namlu(o, dx, dz, agir = false) {
-      const m = agir ? 1.45 : 1;
-      puf2({ x: o.x + dx * .7, y: o.y + .2, z: o.z + dz * .7, vx: dx * 3.5, vz: dz * 3.5, tex: yumusakDoku, c: 0xfff8dc, s: 2.0 * m, s2: 4.8 * m, L: .14, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * .9, y: o.y + .2, z: o.z + dz * .9, vx: dx * 5.2, vz: dz * 5.2, tex: ATES[(R() * 3) | 0], c: 0xffdc88, c2: 0xc84214, s: 2.2 * m, s2: 4.5 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      const ks = agir ? 12 : 7;
-      for (let i = 0; i < ks; i++) {
-        const sp = (8 + R() * 12) * m;
-        puf2({ x: o.x + dx * .6, y: o.y + .2, z: o.z + dz * .6, vx: dx * sp + (R() - .5) * 6, vy: 1.5 + R() * 4.5, vz: dz * sp + (R() - .5) * 6, c: i % 2 ? 0xffe48a : 0xff7b28, s: (.22 + R() * .16) * m, L: .45 + R() * .3, g: .9, add: true, egri: 0, ust: true });
+      const m = agir ? 1.35 : 1;
+      // 1) Keskin parlak altın-beyaz namlu parıltısı
+      puf2({ x: o.x + dx * .75, y: o.y + .25, z: o.z + dz * .75, vx: dx * 3.2, vz: dz * 3.2, tex: yumusakDoku, c: 0xfff8de, s: 1.9 * m, s2: 4.4 * m, L: .13, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .95, y: o.y + .25, z: o.z + dz * .95, vx: dx * 4.8, vz: dz * 4.8, tex: ATES[(R() * 3) | 0], c: 0xffe288, c2: 0xd65a18, s: 1.9 * m, s2: 3.6 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      // 2) 1-C Şeffaf, ileri fırlayıp hızla dağılan duman halkaları (2–3 adet, 0.55–0.75 sn!)
+      for (let i = 0; i < (agir ? 3 : 2); i++) {
+        const sp = (4.8 + i * 2.8) * m;
+        puf2({ x: o.x + dx * (.9 + i * .7), y: o.y + .2 + i * .15, z: o.z + dz * (.9 + i * .7), vx: dx * sp, vy: .5 + i * .3, vz: dz * sp,
+          tex: HALKA_DUMAN, c: 0xf4f6f8, c2: 0x9aa4ad, s: (1.2 + i * .4) * m, s2: (4.6 + i * 1.4) * m, L: .55 + i * .12, o: .68, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
       }
-      for (let i = 0; i < (agir ? 9 : 6); i++) {
-        puf2({ x: o.x + dx * (.5 + R() * 1.4), y: o.y + R() * .4, z: o.z + dz * (.5 + R() * 1.4), vx: dx * (2.6 + R() * 4.0) + (R() - .5) * 2.0, vy: .8 + R() * 1.4, vz: dz * (2.6 + R() * 4.0) + (R() - .5) * 2.0, tex: DUMAN, c: 0xd8cfc2, c2: 0x3b3733, s: (1.5 + R() * .8) * m, s2: (4.8 + R() * 2.0) * m, L: 1.9 + R() * .7, o: .82, rot: R() * 6.28, vr: (R() - .5) * .7 });
+      // 3) Net altın kıvılcımlar
+      for (let i = 0; i < (agir ? 7 : 4); i++) {
+        const sp = (9 + R() * 10) * m;
+        puf2({ x: o.x + dx * .6, y: o.y + .2, z: o.z + dz * .6, vx: dx * sp + (R() - .5) * 4.5, vy: 1.4 + R() * 3.5, vz: dz * sp + (R() - .5) * 4.5, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0, ust: true });
       }
     },
     // Sinematik heyecanlı isabet patlaması: parlak şok parlaması, güçlü alev topu, kıvılcım sağanağı, dönen tahta kıymıkları, şok halkası ve kara duman.
@@ -171,11 +327,55 @@ export function efektlerKur(S) {
       e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
-    // Gemi batarken: gövde boyunca art arda patlamalar ve büyük duman.
-    gemiPatlamasi(mesh, t) {
-      [[0, -3], [.35, 4], [.7, -6], [1.05, 1], [1.5, 6]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
-        const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .5, (R() - .5) * 2));
-        e.patlama({ x: w.x, y: w.y, z: w.z }, tt, 1.9 + R() * .5);
+    // 2-B: Dev Cephanelik İnfilakı — gökyüzüne yükselen dev ateş topu, genişleyen şok dalgası, kırılıp yana devrilen 3D direk, yanan enkaz ve dönen köpük girdabı!
+    gemiPatlamasi(mesh, t, olcek = 1) {
+      const m = olcek || 1;
+      const w0 = mesh.position;
+      const y0 = dalga(w0.x, w0.z, t) + 2.4;
+
+      // 1) Anlık dev cephanelik çekirdek flaşı & yükselen mantar ateş topu!
+      puf2({ x: w0.x, y: y0 + 2.5, z: w0.z, tex: yumusakDoku, c: 0xfffce8, s: 8 * m, s2: 24 * m, L: .32, add: true, egri: 0, ust: true });
+      for (let i = 0; i < 12; i++) {
+        const a = R() * 6.283, d = (1 + R() * 3.8) * m;
+        puf2({ x: w0.x + Math.cos(a) * d, y: y0 + R() * 3.5 * m, z: w0.z + Math.sin(a) * d,
+          vx: Math.cos(a) * (3 + R() * 3), vy: (4.2 + R() * 5.2) * m, vz: Math.sin(a) * (3 + R() * 3),
+          tex: ATES[(R() * 3) | 0], c: 0xfff0b2, c2: 0x6e2008, s: (4.2 + R() * 2.2) * m, s2: (11.5 + R() * 4.5) * m,
+          L: 1.45 + R() * .65, rot: R() * 6.28, vr: (R() - .5) * 1.1, ust: i < 5 });
+      }
+      // Yükselen kara duman sütunu
+      for (let i = 0; i < 10; i++) {
+        const a = R() * 6.283, d = R() * 3.5 * m;
+        puf2({ x: w0.x + Math.cos(a) * d, y: y0 + 2 + R() * 3, z: w0.z + Math.sin(a) * d,
+          vx: Math.cos(a) * 1.8, vy: (5.0 + R() * 3.5) * m, vz: Math.sin(a) * 1.8,
+          tex: DUMAN, c: 0x4e3c2e, c2: 0x161310, s: 4.5 * m, s2: (14 + R() * 5) * m, L: 3.1 + R() * 1.1, o: .84, rot: R() * 6.28, vr: (R() - .5) * .5 });
+      }
+      // 2) Suda hızla genişleyen çift şok dalgası halkası (altın-turuncu + beyaz köpük)
+      suHalkasi(w0.x, w0.z, 6 * m, 6.2, 1.15, .95, 0xffcb78, true, .4);
+      suHalkasi(w0.x, w0.z, 4 * m, 5.2, 1.55, .82, 0xe8fbff, false, -.3);
+      // 3) Dönen batış köpük girdabı (batış boyunca gemiyi yutan beyaz girdap halkaları!)
+      for (let k = 0; k < 3; k++) {
+        zamanli.push({ k: .25 + k * .55, f: () => suHalkasi(w0.x, w0.z, (9 + k * 2.5) * m, 1.35, 2.2, .65, 0xd8fbff, false, 1.8) });
+      }
+      // 4) Kırılıp yana devrilen gerçek 3D ahşap direk & seren!
+      kirikDirekFirlat(w0.x, y0 - 1.5, w0.z, mesh.rotation.y || 0, m);
+      // 5) 360° uçuşan tahta kıymıkları + yanan kor enkaz parçaları!
+      for (let i = 0; i < 30; i++) {
+        const a = R() * 6.283, sp = (8 + R() * 15) * Math.sqrt(m);
+        puf2({ x: w0.x + (R() - .5) * 4, y: y0 + 1.5, z: w0.z + (R() - .5) * 4,
+          vx: Math.cos(a) * sp, vy: 11 + R() * 13, vz: Math.sin(a) * sp,
+          tex: KIYMIK, c: i % 3 === 0 ? 0xffb868 : 0xffffff, s: (.30 + R() * .34) * m, oran: 4.8,
+          L: 1.5 + R() * .7, g: 1.25, rot: R() * 6.28, vr: (R() - .5) * 22, egri: 1 });
+      }
+      for (let i = 0; i < 24; i++) {
+        const a = R() * 6.283, sp = (9 + R() * 16) * Math.sqrt(m);
+        puf2({ x: w0.x, y: y0 + 2, z: w0.z, vx: Math.cos(a) * sp, vy: 10 + R() * 14, vz: Math.sin(a) * sp,
+          c: i % 2 ? 0xffe88c : 0xff6a1a, s: (.48 + R() * .32) * m, L: .95 + R() * .65, g: 1.05, add: true, egri: 0, ust: true });
+      }
+      // 6) Artçı cephanelik patlamaları
+      [[.32, 4], [.74, -5], [1.18, 1]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
+        const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .6, (R() - .5) * 2.5));
+        e.patlama({ x: w.x, y: w.y, z: w.z }, tt, (2.2 + R() * .6) * m);
+        suHalkasi(w.x, w.z, 4 * m, 3.8, .9, .75, 0xffd482, true, .2);
       } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
@@ -217,9 +417,26 @@ export function efektlerKur(S) {
       }
       kopuk.forEach(f => {
         if (!f.m.visible) return; f.l -= dt; if (f.l <= 0) { f.m.visible = false; return; }
-        const k = f.l / f.L; f.m.position.x += f.vx * dt; f.m.position.z += f.vz * dt; f.m.position.y = dalga(f.m.position.x, f.m.position.z, t) + .28;
-        f.m.scale.setScalar(f.s * (1 + (1 - k) * f.b)); f.m.material.opacity = f.o * k;
+        const k = f.l / f.L; f.m.position.x += f.vx * dt; f.m.position.z += f.vz * dt; f.m.position.y = dalga(f.m.position.x, f.m.position.z, t) + .30;
+        const sc = f.s * (1 + (1 - k) * f.b);
+        f.m.scale.set(sc * (f.sx || 1), 1, sc * (f.sz || 1));
+        if (f.vr) f.m.rotation.y += f.vr * dt;
+        f.m.material.opacity = f.o * k;
       });
+      // 2-B: Kırılıp yana devrilen 3D direk animasyonu
+      for (let i = enkaz3D.length - 1; i >= 0; i--) {
+        const d = enkaz3D[i]; d.t += dt;
+        if (d.t >= d.maxT) { S.remove(d.g); enkaz3D.splice(i, 1); continue; }
+        const dev = Math.min(1, d.t / 1.05);
+        d.g.rotation.x = d.yon * (dev * dev) * (Math.PI * .52);
+        d.g.position.x += d.vx * dt * Math.max(.1, 1 - d.t * .35);
+        d.g.position.z += d.vz * dt * Math.max(.1, 1 - d.t * .35);
+        if (dev >= 1 && !d.suyaVurdu) {
+          d.suyaVurdu = true;
+          suHalkasi(d.g.position.x, d.g.position.z, 3.5 * d.olcek, 3.4, 1.1, .75, 0xe8fbff, false, 0);
+        }
+        if (d.t > 1.3) d.g.position.y -= dt * 1.8;
+      }
     }
   };
   return e;

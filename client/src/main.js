@@ -672,7 +672,11 @@ function bordaAtesi(yan, hx, hz, fareP) {
     profil.kaydet(); ekonomiUiGuncelle();
   }
   yetVur(yan < 0 ? 'q' : yan > 0 ? 'e' : 'w');
-  sarsit(yan === 0 ? .32 : .15, yan === 0 ? .16 : .1);
+  // 1-C Gemi geri tepme (recoil): Q/E aksi yöne tok yan yatış, W burun geri tepmesi!
+  if (yan < 0) oyuncu.recoilRollV = (oyuncu.recoilRollV || 0) + 2.35;
+  else if (yan > 0) oyuncu.recoilRollV = (oyuncu.recoilRollV || 0) - 2.35;
+  else oyuncu.recoilPitchV = (oyuncu.recoilPitchV || 0) + 1.65;
+  sarsit(yan === 0 ? .34 : .16, yan === 0 ? .17 : .1);
   ag.atesYolla({ x: oyuncu.x, z: oyuncu.z, tx: r.tx, tz: r.tz, agir: yan === 0 || muh === 'alev' });
   salvoNo = sid;
   salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: r.gulleler[0]?.hasar || AYAR.hasar });
@@ -703,8 +707,10 @@ function batti(d) {
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   profil.kaydet();
   ekonomiUiGuncelle();
-  if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.4);
-  else fx.gemiPatlamasi(d.mesh, T);
+  const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
+  if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
+  else fx.gemiPatlamasi(d.mesh, T, patOlcek);
+  sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
   ses.batma(sesG(d.s.x, d.s.z));
   sandikDusur(d.s.x, d.s.z, d);
 
@@ -771,7 +777,8 @@ function adim(dt) {
   if (oyuncu.hizSure > 0 && fr % 2 === 0) {
     fx.puf(oyuncu.x - Math.cos(oyuncu.h) * 6, ana.grup.position.y + 4, oyuncu.z + Math.sin(oyuncu.h) * 6, (Math.random() - .5) * 2, 1, (Math.random() - .5) * 2, 0x9beeff, .55, .45, 0, 1.4, true);
   }
-  const h0 = gemiPoz(ana.grup, oyuncu, T, true); yelkenGuncelle(ana, oyuncu, T, fr);
+  const h0 = gemiPoz(ana.grup, oyuncu, T, true, dt); yelkenGuncelle(ana, oyuncu, T, fr);
+  fx.gemiSuIzi(oyuncu, h0, T, fr, true);
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 24.5 * (oyuncu.gemiOlcek || 1), oyuncu.z);
@@ -878,7 +885,7 @@ function adim(dt) {
       if (r === 2) oyuncuG.kalkan.vur();
       else if (r === 1) {
         oyuncuG.can.ciz(oyuncu.hp / (oyuncu.maxHp || 100)); fx.parla(ana.grup);
-        if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T); ses.batma(1); }
+        if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
       }
     }
     r === 1 ? fx.patlama(p, T) : r === 2 ? fx.kalkanKivilcim(p, T) : fx.sicrama(p);
@@ -944,9 +951,9 @@ function adim(dt) {
       const km = s.tip === 'boss' ? 4.6 : s.tip === 'buyuk' ? 3.9 : 3.2;
       for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 8.2; fx.fitil(s.x + hx * off + sx * sg * km, d.mesh.position.y + 2.4, s.z + hz * off + sz * sg * km, k); }
     }
-    if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
     if (s.tip !== 'kraken' && (s.hp > 0 || s.dead < 4)) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
-    const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false);
+    const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
+    if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false);
     d.halka.visible = d.can.s.visible = s.hp > 0;
     d.halka.position.set(s.x, eh + .75, s.z);
     d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);
@@ -974,7 +981,6 @@ function adim(dt) {
   }, T);
 
   // dünya, efektler, kamera, mini-harita
-  if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); zipkinFx.guncelle(dt); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0);
   yetGuncelle();

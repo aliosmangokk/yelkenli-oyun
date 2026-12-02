@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yelkenli Oyun — Canlı Efekt Seçim Stüdyosu (A / B / C)</title>
+<style>
+  :root {
+    --serif: 'Cinzel', 'Georgia', serif;
+    --bg: #0c0e11;
+    --card: #15120e;
+    --border: #6e5a3e;
+    --gold: #f0cf84;
+    --accent: #68f0a8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 28px 96px;
+    background: radial-gradient(circle at 50% 0%, #152b34 0%, #0b0e12 58%);
+    color: #efe2c6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  header {
+    max-width: 1360px; margin: 0 auto 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 16px 22px; border-radius: 6px;
+    background: linear-gradient(180deg, #251e16, #130f0b);
+    border: 2px solid #8a7048; box-shadow: 0 12px 32px rgba(0,0,0,.65);
+  }
+  header h1 {
+    margin: 0; font: 700 22px/1.15 var(--serif); letter-spacing: 1.4px; color: #ffe39e;
+    text-transform: uppercase;
+  }
+  header p { margin: 5px 0 0; font-size: 13px; color: #cbb894; }
+  .ust-kontroller { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 8px 14px; border-radius: 4px; cursor: pointer;
+    border: 1.5px solid #8c734b; background: linear-gradient(180deg, #33271a, #19130c);
+    color: #f4dfae; font: 700 12px/1 var(--serif); letter-spacing: .8px; text-transform: uppercase;
+    transition: all .14s;
+  }
+  .btn:hover { border-color: #ffe299; color: #fff; transform: translateY(-1px); }
+  .btn.aktif { background: linear-gradient(180deg, #2c5e44, #143322); border-color: #70ffb0; color: #eafff2; }
+
+  main { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 30px; }
+  .bolum {
+    padding: 18px 20px 22px; border-radius: 6px;
+    background: rgba(16, 13, 10, .86); border: 1.5px solid #5c4b34;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55);
+  }
+  .bolum-bas {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(154,126,82,.35);
+  }
+  .bolum-bas h2 { margin: 0; font: 700 17px/1.2 var(--serif); color: #f6d586; letter-spacing: 1px; text-transform: uppercase; }
+  .bolum-bas span { font-size: 12.5px; color: #bfa984; }
+
+  .izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 980px) { .izgara { grid-template-columns: 1fr; } }
+
+  .kart {
+    position: relative; border-radius: 5px; overflow: hidden; cursor: pointer;
+    background: linear-gradient(180deg, #1e1812, #110e0a);
+    border: 2px solid #594933; transition: border-color .16s, transform .16s, box-shadow .16s;
+    display: flex; flex-direction: column;
+  }
+  .kart:hover { border-color: #d8b572; transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.6); }
+  .kart.secili {
+    border-color: #6effb8;
+    box-shadow: 0 0 22px rgba(100, 255, 176, .35), inset 0 0 0 1px rgba(110,255,184,.35);
+  }
+  .canvas-kutu { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #0c3d4d; overflow: hidden; }
+  .canvas-kutu canvas { display: block; width: 100%; height: 100%; }
+  .rozet {
+    position: absolute; top: 10px; left: 10px; z-index: 3;
+    padding: 4px 10px; border-radius: 3px;
+    background: rgba(12, 10, 8, .85); border: 1.5px solid #a88a58;
+    font: 800 13px/1 var(--serif); letter-spacing: 1px; color: #ffe39a;
+  }
+  .kart.secili .rozet { background: #16402a; border-color: #70ffb8; color: #d6ffea; }
+  .tetik-btn {
+    position: absolute; right: 10px; bottom: 10px; z-index: 3;
+    padding: 5px 10px; border-radius: 3px; border: 1px solid rgba(240,207,132,.65);
+    background: rgba(16, 13, 10, .82); color: #f6dfa8;
+    font: 700 11px/1 -apple-system, sans-serif; cursor: pointer;
+  }
+  .tetik-btn:hover { background: #4a371e; color: #fff; }
+  .kart-bilgi { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .kart-bilgi h3 { margin: 0; font: 700 14.5px/1.2 var(--serif); color: #f7e4bc; display: flex; justify-content: space-between; align-items: center; }
+  .kart-bilgi p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #c4b293; }
+  .etiketler { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .etiket {
+    font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 3px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(214,184,128,.25); color: #e2cfa8;
+  }
+
+  .alt-ozet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 12px 24px;
+    background: linear-gradient(180deg, rgba(24,19,14,.96), rgba(11,9,7,.98));
+    border-top: 2px solid #8a7048; box-shadow: 0 -8px 28px rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+  }
+  .ozet-kod {
+    font: 700 15px/1 var(--serif); color: #ffe49c; letter-spacing: 1px;
+    padding: 7px 14px; border-radius: 4px; background: #0c0a08; border: 1px solid #6e5a3e;
+  }
+  .ozet-kod b { color: #72ffb8; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>⚓ Yelkenli Oyun — Canlı Efekt Seçim Stüdyosu (A / B / C)</h1>
+    <p>Her bölümde canlı 60 FPS önizlemeleri incele, kartlara tıklayarak A / B / C tercihini seç (sesli test için "Sesi Aç" veya karttaki test butonuna tıkla).</p>
+  </div>
+  <div class="ust-kontroller">
+    <button class="btn" id="btn-ses">🔇 Ses: Kapalı (Aç)</button>
+    <button class="btn" id="btn-hepsi-test">▶ Tüm Efektleri Tetikle</button>
+  </div>
+</header>
+
+<main>
+  <!-- BÖLÜM 1: TOP ATEŞİ GERİ TEPME & DUMAN -->
+  <section class="bolum" data-grup="1">
+    <div class="bolum-bas">
+      <h2>1. Top Ateşi Geri Tepme (Recoil) &amp; Duman Perdesi</h2>
+      <span>Q / W / E ateşlendiğinde geminin yan yatma tepmesi ve namlu duman/alev stili</span>
+    </div>
+    <div class="izgara">
+      <div class="kart secili" data-grup="1" data-sec="A">
+        <div class="canvas-kutu"><span class="rozet">1-A</span><canvas id="cv-1A" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="1A">🔥 Ateşle</button></div>
+        <div class="kart-bilgi">
+          <h3>Klasik Ağır Barut Dumanı</h3>
+          <p>Kalın beyaz-gri barut dumanı duvarı, keskin turuncu namlu alevi ve geminin aksi yöne ağır, doğal yan yatması.</p>
+          <div class="etiketler"><span class="etiket">Gerçekçi Duman</span><span class="etiket">Doğal Yatış</span><span class="etiket">Tarihsel His</span></div>
+        </div>
+      </div>
+      <div class="kart" data-grup="1" data-sec="B">
+        <div class="canvas-kutu"><span class="rozet">1-B</span><canvas id="cv-1B" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="1B">🔥 Ateşle</button></div>
+        <div class="kart-bilgi">
+          <h3>Sinematik Ateş, Kıvılcım &amp; Şok Dalgası</h3>
+          <p>Yoğun kızıl-altın ateş huzmesi, uçuşan kor kıvılcımlar, sert geri tepme ve suya vuran beyaz şok halkası.</p>
+          <div class="etiketler"><span class="etiket">Maksimum Darbe Hissi</span><span class="etiket">Su Şok Halkası</span><span class="etiket">Kor Kıvılcım</span></div>
+        </div>
+      </div>
+      <div class="kart" data-grup="1" data-sec="C">
+        <div class="canvas-kutu"><span class="rozet">1-C</span><canvas id="cv-1C" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="1C">🔥 Ateşle</button></div>
+        <div class="kart-bilgi">
+          <h3>Net &amp; Temiz Taktik Efekt (MMO Dostu)</h3>
+          <p>Hızla dağılan şeffaf duman halkaları, keskin altın namlu parıltısı ve tok gövde tepmesi — kalabalık savaşta ekranı hiç kapatmaz.</p>
+          <div class="etiketler"><span class="etiket">Yüksek Okunabilirlik</span><span class="etiket">Duman Halkaları</span><span class="etiket">Ultra Hafif</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 2: HASAR & BATMA DRAMASI -->
+  <section class="bolum" data-grup="2">
+    <div class="bolum-bas">
+      <h2>2. Hasar &amp; Batma Draması (Patlama + Direk Devrilme + Kıymıklar + Girdap + Ses)</h2>
+      <span>Düşman gemisi batırıldığında oynayan patlama, devrilen direk, uçuşan tahtalar ve ağır batış çanı</span>
+    </div>
+    <div class="izgara">
+      <div class="kart" data-grup="2" data-sec="A">
+        <div class="canvas-kutu"><span class="rozet">2-A</span><canvas id="cv-2A" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="2A">💥 Batır</button></div>
+        <div class="kart-bilgi">
+          <h3>Klasik Direk Devrilme &amp; Tahta Enkazı</h3>
+          <p>Kırılıp suya devrilen ana direk, etrafa savrulan tahta kıymıkları, koyu duman sütunu, köpük girdabı ve tok gemi çanı.</p>
+          <div class="etiketler"><span class="etiket">Devrilen Direk</span><span class="etiket">Tahta Kıymıkları</span><span class="etiket">Ağır Batış Çanı</span></div>
+        </div>
+      </div>
+      <div class="kart secili" data-grup="2" data-sec="B">
+        <div class="canvas-kutu"><span class="rozet">2-B</span><canvas id="cv-2B" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="2B">💥 Batır</button></div>
+        <div class="kart-bilgi">
+          <h3>Dev Cephanelik İnfilakı (Epik Patlama)</h3>
+          <p>Gökyüzüne yükselen dev ateş topu, suda genişleyen şok dalgası, savrulan yanan enkaz parçaları ve gök gürültülü patlama sesi.</p>
+          <div class="etiketler"><span class="etiket">Dev Ateş Topu</span><span class="etiket">Geniş Şok Dalgası</span><span class="etiket">Yanan Enkaz</span></div>
+        </div>
+      </div>
+      <div class="kart" data-grup="2" data-sec="C">
+        <div class="canvas-kutu"><span class="rozet">2-C</span><canvas id="cv-2C" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="2C">💥 Batır</button></div>
+        <div class="kart-bilgi">
+          <h3>Stilize Girdap &amp; Parlayan Ganimet Çıkışı</h3>
+          <p>Canlı turkuaz-beyaz döner su girdabı, net altın patlama flaşı, direk yatışı ve enkazın ortasından parlayarak çıkan hazine sandığı.</p>
+          <div class="etiketler"><span class="etiket">Canlı Su Girdabı</span><span class="etiket">Altın Ganimet Parıltısı</span><span class="etiket">Temiz Kontrast</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 3: SU & PRUVA ETKİLEŞİMİ -->
+  <section class="bolum" data-grup="3">
+    <div class="bolum-bas">
+      <h2>3. Su &amp; Pruva Etkileşimi (V-Köpük &amp; Dönüş İzi)</h2>
+      <span>Hıza göre büyüyen pruva köpüğü ve keskin dönüşlerde kıçtan savrulan su izi</span>
+    </div>
+    <div class="izgara">
+      <div class="kart" data-grup="3" data-sec="A">
+        <div class="canvas-kutu"><span class="rozet">3-A</span><canvas id="cv-3A" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="3A">🌊 Hızlan / Dön</button></div>
+        <div class="kart-bilgi">
+          <h3>Gerçekçi Katmanlı V-Dalgası &amp; Köpük</h3>
+          <p>Pruvadan yumuşakça iki yana yarılan katmanlı beyaz okyanus köpüğü ve kıçta çalkalanarak uzayan doğal dümen izi.</p>
+          <div class="etiketler"><span class="etiket">Yumuşak V-Köpük</span><span class="etiket">Doğal Su Çalkantısı</span></div>
+        </div>
+      </div>
+      <div class="kart secili" data-grup="3" data-sec="B">
+        <div class="canvas-kutu"><span class="rozet">3-B</span><canvas id="cv-3B" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="3B">🌊 Hızlan / Dön</button></div>
+        <div class="kart-bilgi">
+          <h3>Stilize Parlak Lagün Şeritleri</h3>
+          <p>Canlı turkuaz deniz üstünde keskin ritmik beyaz V-dalga şeritleri ve dönüşte kıçtan savrulan estetik kavisli köpük yayları.</p>
+          <div class="etiketler"><span class="etiket">Sea of Thieves Havası</span><span class="etiket">Keskin Şeritler</span><span class="etiket">60 FPS Hafif</span></div>
+        </div>
+      </div>
+      <div class="kart" data-grup="3" data-sec="C">
+        <div class="canvas-kutu"><span class="rozet">3-C</span><canvas id="cv-3C" width="520" height="325"></canvas><button class="tetik-btn" data-tetik="3C">🌊 Hızlan / Dön</button></div>
+        <div class="kart-bilgi">
+          <h3>Yüksek Hız Pruva Spreyi &amp; Sıçrama</h3>
+          <p>Burundan yukarı fışkıran canlı beyaz su spreyi ve damlacıklar + kalın parlak köpük halısıyla güçlü hız hissi.</p>
+          <div class="etiketler"><span class="etiket">Sıçrayan Su Spreyi</span><span class="etiket">Kalın Köpük Halısı</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="alt-ozet">
+  <div class="ozet-kod" id="ozet-yazi">Seçimin: <b>1-A</b> · <b>2-B</b> · <b>3-B</b></div>
+  <button class="btn aktif" id="btn-kopyala">📋 Seçimi Kopyala (Sohbete Yapıştır)</button>
+</div>
+
+<script>
+// ---- WebAudio Ses Sentezleyici (Top, Büyük Patlama & Ağır Batış Çanı) ----
+let ac = null, sesAcik = false;
+function sesHazir() {
+  if (!sesAcik) return null;
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function sesTop(stil) {
+  const ctx = sesHazir(); if (!ctx) return;
+  const t = ctx.currentTime;
+  const nBuf = ctx.createBuffer(1, ctx.sampleRate * .55, ctx.sampleRate);
+  const d = nBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * (stil === 'B' ? .17 : .11)));
+  const src = ctx.createBufferSource(); src.buffer = nBuf;
+  const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(stil === 'C' ? 950 : 620, t); flt.frequency.exponentialRampToValueAtTime(90, t + .42);
+  const g = ctx.createGain(); g.gain.setValueAtTime(stil === 'B' ? .75 : .55, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+  src.connect(flt).connect(g).connect(ctx.destination); src.start(t);
+  const osc = ctx.createOscillator(); osc.type = 'triangle';
+  osc.frequency.setValueAtTime(stil === 'B' ? 125 : 95, t); osc.frequency.exponentialRampToValueAtTime(28, t + .28);
+  const og = ctx.createGain(); og.gain.setValueAtTime(.5, t); og.gain.exponentialRampToValueAtTime(.001, t + .3);
+  osc.connect(og).connect(ctx.destination); osc.start(t); osc.stop(t + .32);
+}
+function sesBatma(stil) {
+  const ctx = sesHazir(); if (!ctx) return;
+  const t = ctx.currentTime;
+  // Büyük patlama gürlemesi
+  const sure = stil === 'B' ? 1.5 : 1.1;
+  const nBuf = ctx.createBuffer(1, ctx.sampleRate * sure, ctx.sampleRate);
+  const d = nBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * (stil === 'B' ? .42 : .26)));
+  const src = ctx.createBufferSource(); src.buffer = nBuf;
+  const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(stil === 'B' ? 780 : 520, t); flt.frequency.exponentialRampToValueAtTime(55, t + sure);
+  const g = ctx.createGain(); g.gain.setValueAtTime(stil === 'B' ? .9 : .65, t); g.gain.exponentialRampToValueAtTime(.001, t + sure);
+  src.connect(flt).connect(g).connect(ctx.destination); src.start(t);
+  // Ağır pirinç batış çanı
+  [210, 418, 632].forEach((f, idx) => {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f, t + .18);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(.14 / (idx + 1), t + .18);
+    cg.gain.exponentialRampToValueAtTime(.0008, t + 1.85);
+    o.connect(cg).connect(ctx.destination); o.start(t + .18); o.stop(t + 1.9);
+  });
+}
+
+// ---- Ortak Koyu Lagün Denizi & İzometrik Kahverengi Ahşap Gemi Çizici ----
+function denizCiz(g, W, H, t) {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#0d4e61'); gr.addColorStop(.55, '#116375'); gr.addColorStop(1, '#0b3e4f');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // Canlı lagün su kostikleri
+  g.save();
+  g.strokeStyle = 'rgba(130, 232, 245, 0.11)'; g.lineWidth = 1.6;
+  for (let y = 18; y < H; y += 26) {
+    g.beginPath();
+    for (let x = 0; x <= W; x += 24) {
+      const yy = y + Math.sin(x * .025 + t * 1.6 + y * .1) * 4.5 + Math.cos(x * .04 - t * 1.1) * 2;
+      x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+function gemiCiz(g, x, y, aci, opts = {}) {
+  const { roll = 0, batis = 0, direkKirik = 0, olcek = 1, yangin = 0 } = opts;
+  g.save();
+  g.translate(x, y + batis * 28);
+  g.rotate(aci);
+  g.scale(olcek, olcek);
+  g.globalAlpha = Math.max(0, 1 - Math.max(0, batis - .65) * 2.8);
+
+  // Su gölgesi
+  g.fillStyle = 'rgba(4, 22, 30, 0.45)';
+  g.beginPath(); g.ellipse(-4, 6 + roll * 10, 56, 20, 0, 0, 6.283); g.fill();
+
+  // Ahşap gövde (klasik kahverengi meşe + altın şerit)
+  g.save();
+  g.translate(0, roll * 12);
+  g.scale(1, 1 - Math.abs(roll) * .16);
+
+  // Dış gövde
+  g.fillStyle = '#5c3217'; g.strokeStyle = '#c89a48'; g.lineWidth = 2.4;
+  g.beginPath();
+  g.moveTo(58, 0);
+  g.quadraticCurveTo(36, -20, -18, -19);
+  g.lineTo(-48, -15);
+  g.quadraticCurveTo(-55, 0, -48, 15);
+  g.lineTo(-18, 19);
+  g.quadraticCurveTo(36, 20, 58, 0);
+  g.closePath(); g.fill(); g.stroke();
+
+  // İç güverte kalasları
+  g.fillStyle = '#754423';
+  g.beginPath();
+  g.moveTo(46, 0);
+  g.quadraticCurveTo(28, -14, -18, -14);
+  g.lineTo(-42, -11);
+  g.quadraticCurveTo(-46, 0, -42, 11);
+  g.lineTo(-18, 14);
+  g.quadraticCurveTo(28, 14, 46, 0);
+  g.closePath(); g.fill();
+
+  // Cıvadra (burun direği)
+  g.strokeStyle = '#331d0e'; g.lineWidth = 3.5;
+  g.beginPath(); g.moveTo(52, 0); g.lineTo(76, 0); g.stroke();
+
+  // Yan top namluları
+  g.fillStyle = '#1b1b1d';
+  for (let cx = -24; cx <= 24; cx += 12) {
+    g.fillRect(cx - 2, -22, 4, 6);
+    g.fillRect(cx - 2, 16, 4, 6);
+  }
+
+  // 3 Direk & Yelkenler (roll ile perspektif kayması → gerçekçi 3D yan yatış!)
+  const yKay = roll * 34;
+  const direkler = [
+    { dx: 24, w: 30, kirik: 0 },
+    { dx: -2, w: 38, kirik: direkKirik },
+    { dx: -28, w: 26, kirik: direkKirik * .45 }
+  ];
+  direkler.forEach(d => {
+    g.save();
+    g.translate(d.dx, 0);
+    if (d.kirik > 0) {
+      g.rotate(d.kirik * 1.15);
+      g.translate(d.kirik * 18, d.kirik * 26);
+    }
+    // Seren
+    g.strokeStyle = '#2d1a0d'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(0, -d.w + yKay * .5); g.lineTo(0, d.w + yKay * .5); g.stroke();
+    // Şişkin yelken kumaşı
+    const gr = g.createLinearGradient(-8, 0, 14, 0);
+    gr.addColorStop(0, '#c8b694'); gr.addColorStop(.55, '#f2e8d2'); gr.addColorStop(1, '#d6c6a6');
+    g.fillStyle = gr; g.strokeStyle = '#735a38'; g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(0, -d.w + yKay * .5);
+    g.quadraticCurveTo(16, yKay * .7, 0, d.w + yKay * .5);
+    g.quadraticCurveTo(5, yKay * .5, 0, -d.w + yKay * .5);
+    g.fill(); g.stroke();
+    // Direk tepesi
+    g.fillStyle = '#e0b44c'; g.beginPath(); g.arc(0, yKay * .5, 3.6, 0, 6.283); g.fill();
+    g.restore();
+  });
+
+  // Hasar/yangın alevleri
+  if (yangin > 0) {
+    for (let i = 0; i < 4; i++) {
+      const fx = -20 + i * 14, fy = Math.sin(performance.now() * .01 + i) * 5;
+      const rg = g.createRadialGradient(fx, fy, 1, fx, fy, 14 * yangin);
+      rg.addColorStop(0, 'rgba(255,245,160,.95)'); rg.addColorStop(.45, 'rgba(255,110,25,.8)'); rg.addColorStop(1, 'rgba(255,40,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(fx, fy, 14 * yangin, 0, 6.283); g.fill();
+    }
+  }
+  g.restore();
+  g.restore();
+}
+
+// ---- 1. BÖLÜM SİMÜLASYONU: GERİ TEPME & DUMAN (1A / 1B / 1C) ----
+function kurRecoil(stil) {
+  const cv = document.getElementById('cv-1' + stil), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let roll = 0, rollV = 0, timer = .6, parts = [], rings = [], balls = [], flash = 0;
+
+  function atesle(sesli = false) {
+    if (sesli) sesTop(stil);
+    flash = 1;
+    rollV = stil === 'B' ? -4.2 : stil === 'A' ? -3.1 : -2.6;
+    const ports = [-24, -12, 0, 12, 24];
+    ports.forEach((px, i) => {
+      const ox = W * .38 + px, oy = H * .48 + 20;
+      // Gülle
+      if (i % 2 === 0 || stil === 'C') {
+        balls.push({ x: ox, y: oy, vx: (Math.random() - .5) * 18, vy: 195 + Math.random() * 40, t: 0, iz: [] });
+      }
+      // Duman & Alev parçacıkları
+      const sayi = stil === 'A' ? 14 : stil === 'B' ? 11 : 5;
+      for (let k = 0; k < sayi; k++) {
+        const ang = Math.PI / 2 + (Math.random() - .5) * (stil === 'A' ? 1.15 : .85);
+        const spd = (stil === 'C' ? 55 : 42) + Math.random() * (stil === 'B' ? 95 : 70);
+        parts.push({
+          x: ox + (Math.random() - .5) * 6, y: oy,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          r: stil === 'A' ? 10 + Math.random() * 14 : stil === 'B' ? 7 + Math.random() * 10 : 6 + Math.random() * 6,
+          t: 0, maxT: stil === 'A' ? 1.55 : stil === 'B' ? 1.05 : .62,
+          tip: k < 3 && stil === 'B' ? 'kor' : k < 2 ? 'alev' : (stil === 'C' ? 'halka' : 'duman')
+        });
+      }
+    });
+    if (stil === 'B') rings.push({ x: W * .38, y: H * .48 + 24, r: 8, t: 0, maxT: .85 });
+  }
+
+  function ciz(dt, T) {
+    timer -= dt;
+    if (timer <= 0) { atesle(false); timer = 2.4; }
+    // Yay fiziğiyle gerçekçi yan yatma (recoil roll)
+    rollV += (-roll * 26 - rollV * 4.8) * dt;
+    roll += rollV * dt;
+    flash = Math.max(0, flash - dt * 6);
+
+    denizCiz(g, W, H, T);
+
+    // Su şok halkası (1-B)
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i]; r.t += dt; r.r += dt * 115;
+      const a = 1 - r.t / r.maxT;
+      if (a <= 0) { rings.splice(i, 1); continue; }
+      g.strokeStyle = `rgba(225, 250, 255, ${a * .75})`; g.lineWidth = 3.5 * a;
+      g.beginPath(); g.ellipse(r.x, r.y, r.r * 1.25, r.r * .65, 0, 0, 6.283); g.stroke();
+    }
+
+    // Gemi
+    gemiCiz(g, W * .38, H * .48 + Math.sin(T * 2.2) * 2.5, 0, { roll });
+
+    // Namlu alevi
+    if (flash > 0) {
+      [-24, -12, 0, 12, 24].forEach(px => {
+        const ox = W * .38 + px, oy = H * .48 + 21;
+        const rad = (stil === 'B' ? 28 : stil === 'A' ? 20 : 17) * flash;
+        const gr = g.createRadialGradient(ox, oy + 5, 1, ox, oy + 8, rad);
+        gr.addColorStop(0, 'rgba(255,252,210,.98)');
+        gr.addColorStop(.4, stil === 'B' ? 'rgba(255,115,24,.9)' : 'rgba(255,190,70,.8)');
+        gr.addColorStop(1, 'rgba(255,60,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(ox, oy + 6, rad, 0, 6.283); g.fill();
+      });
+    }
+
+    // Gülleler
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i]; b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      b.iz.push({ x: b.x, y: b.y }); if (b.iz.length > 9) b.iz.shift();
+      if (b.y > H + 10) { balls.splice(i, 1); continue; }
+      if (b.iz.length > 1) {
+        g.strokeStyle = stil === 'C' ? 'rgba(255,220,120,.7)' : 'rgba(255,240,210,.35)';
+        g.lineWidth = stil === 'C' ? 3 : 2;
+        g.beginPath(); b.iz.forEach((p, idx) => idx === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y)); g.stroke();
+      }
+      g.fillStyle = '#181818'; g.beginPath(); g.arc(b.x, b.y, 4.2, 0, 6.283); g.fill();
+    }
+
+    // Parçacıklar
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt;
+      if (p.t >= p.maxT) { parts.splice(i, 1); continue; }
+      const k = p.t / p.maxT;
+      p.x += p.vx * dt * (1 - k * .65); p.y += p.vy * dt * (1 - k * .65);
+      if (p.tip === 'kor') {
+        g.fillStyle = `rgba(255, ${Math.round(220 - k * 140)}, 40, ${1 - k})`;
+        g.beginPath(); g.arc(p.x, p.y, 2.5 * (1 - k * .5), 0, 6.283); g.fill();
+      } else if (p.tip === 'alev') {
+        g.fillStyle = `rgba(255, 145, 45, ${(1 - k) * .7})`;
+        g.beginPath(); g.arc(p.x, p.y, p.r * (.6 + k * .6), 0, 6.283); g.fill();
+      } else if (p.tip === 'halka') {
+        g.strokeStyle = `rgba(235, 240, 245, ${(1 - k) * .62})`; g.lineWidth = 2.4;
+        g.beginPath(); g.ellipse(p.x, p.y, p.r * (1 + k * 2.1), p.r * (.65 + k * 1.1), 0, 0, 6.283); g.stroke();
+      } else {
+        const gri = stil === 'A' ? 235 : 155;
+        g.fillStyle = `rgba(${gri}, ${gri - 5}, ${gri - 12}, ${(1 - k) * (stil === 'A' ? .58 : .42)})`;
+        g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k * 1.7), 0, 6.283); g.fill();
+      }
+    }
+  }
+  return { ciz, tetikle: () => atesle(true) };
+}
+
+// ---- 2. BÖLÜM SİMÜLASYONU: HASAR & BATMA DRAMASI (2A / 2B / 2C) ----
+function kurBatma(stil) {
+  const cv = document.getElementById('cv-2' + stil), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let t = 0, enkaz = [], duman = [], soka = [];
+
+  function baslat(sesli = false) {
+    t = 0; enkaz = []; duman = []; soka = [];
+    if (sesli) sesBatma(stil);
+    const n = stil === 'B' ? 36 : 26;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, sp = (stil === 'B' ? 75 : 48) + Math.random() * 95;
+      enkaz.push({
+        x: W * .5 + (Math.random() - .5) * 30, y: H * .5 + (Math.random() - .5) * 16,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .65 - 20,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * 8,
+        w: 7 + Math.random() * 11, h: 3 + Math.random() * 3.5,
+        yanan: stil === 'B' && i % 3 === 0
+      });
+    }
+    soka.push({ r: 10, maxR: stil === 'B' ? 165 : 115, t: 0, maxT: stil === 'B' ? 1.1 : .95 });
+    for (let i = 0; i < (stil === 'B' ? 34 : 22); i++) {
+      const a = Math.random() * 6.283, sp = 20 + Math.random() * (stil === 'B' ? 120 : 65);
+      duman.push({
+        x: W * .5 + (Math.random() - .5) * 26, y: H * .5 + (Math.random() - .5) * 14,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .6 - (stil === 'B' ? 58 : 38),
+        r: (stil === 'B' ? 16 : 11) + Math.random() * 18,
+        t: 0, maxT: 1.5 + Math.random() * 1.1,
+        alev: i < (stil === 'B' ? 18 : stil === 'C' ? 10 : 7)
+      });
+    }
+  }
+  baslat(false);
+
+  function ciz(dt, T) {
+    t += dt;
+    if (t > 4.2) baslat(false);
+    denizCiz(g, W, H, T);
+
+    // Köpük girdabı (dönen su halkaları)
+    const girdapOp = Math.min(1, t * 1.4) * Math.max(0, 1 - Math.max(0, t - 2.9) / 1.2);
+    if (girdapOp > 0) {
+      g.save(); g.translate(W * .5, H * .52);
+      for (let k = 0; k < 4; k++) {
+        const rr = 28 + k * 19 + Math.sin(T * 4 + k) * 3;
+        g.strokeStyle = stil === 'C'
+          ? `rgba(140, 252, 255, ${girdapOp * (.7 - k * .13)})`
+          : `rgba(225, 246, 252, ${girdapOp * (.55 - k * .11)})`;
+        g.lineWidth = stil === 'C' ? 4.2 - k * .6 : 3 - k * .4;
+        g.beginPath();
+        g.ellipse(0, 0, rr * 1.25, rr * .62, 0, T * 2.2 + k * 1.3, T * 2.2 + k * 1.3 + 4.3);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // Genişleyen patlama şok halkası
+    soka.forEach(s => {
+      s.t += dt; const k = s.t / s.maxT;
+      if (k >= 1) return;
+      const rr = s.r + (s.maxR - s.r) * Math.pow(k, .6);
+      g.strokeStyle = stil === 'B' ? `rgba(255, 200, 110, ${(1 - k) * .9})` : `rgba(235, 250, 255, ${(1 - k) * .7})`;
+      g.lineWidth = (stil === 'B' ? 6 : 3.5) * (1 - k);
+      g.beginPath(); g.ellipse(W * .5, H * .52, rr * 1.25, rr * .6, 0, 0, 6.283); g.stroke();
+    });
+
+    // Batan gemi + kırılıp devrilen direk
+    const batis = Math.min(1, t / 3.2);
+    const direkKirik = Math.min(1, t / 1.15);
+    gemiCiz(g, W * .5, H * .5, -.18 + batis * .22, { roll: batis * .95, batis, direkKirik, yangin: Math.max(0, 1 - batis * 1.1) });
+
+    // Tahta kıymıkları & enkaz
+    enkaz.forEach(e => {
+      e.x += e.vx * dt; e.y += e.vy * dt;
+      e.vx *= Math.pow(.28, dt); e.vy *= Math.pow(.28, dt); e.rot += e.vr * dt * Math.max(.1, 1 - t * .4);
+      g.save(); g.translate(e.x, e.y); g.rotate(e.rot);
+      g.fillStyle = e.yanan ? '#ff9838' : '#6e401f'; g.strokeStyle = '#241208'; g.lineWidth = 1;
+      g.fillRect(-e.w / 2, -e.h / 2, e.w, e.h); g.strokeRect(-e.w / 2, -e.h / 2, e.w, e.h);
+      g.restore();
+    });
+
+    // Patlama ateş topu & duman sütunu
+    duman.forEach(p => {
+      p.t += dt; const k = p.t / p.maxT; if (k >= 1) return;
+      p.x += p.vx * dt * (1 - k * .7); p.y += p.vy * dt * (1 - k * .5);
+      if (p.alev) {
+        const rad = p.r * (1.2 + k * (stil === 'B' ? 1.8 : .9));
+        const gr = g.createRadialGradient(p.x, p.y, 1, p.x, p.y, rad);
+        gr.addColorStop(0, `rgba(255, 250, 190, ${(1 - k) * .95})`);
+        gr.addColorStop(.45, `rgba(255, 115, 25, ${(1 - k) * .85})`);
+        gr.addColorStop(1, 'rgba(180, 30, 0, 0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rad, 0, 6.283); g.fill();
+      } else {
+        g.fillStyle = `rgba(38, 32, 28, ${(1 - k) * .58})`;
+        g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k * 1.5), 0, 6.283); g.fill();
+      }
+    });
+
+    // 2-C: Parlayarak yüzeye çıkan ganimet sandığı!
+    if (stil === 'C' && t > 1.3) {
+      const gk = Math.min(1, (t - 1.3) / .8);
+      const gx = W * .5 + 26, gy = H * .55 + Math.sin(T * 5) * 2.5;
+      const rg = g.createRadialGradient(gx, gy, 2, gx, gy, 26 * gk);
+      rg.addColorStop(0, 'rgba(255, 232, 120, .85)'); rg.addColorStop(1, 'rgba(255, 200, 60, 0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(gx, gy, 26 * gk, 0, 6.283); g.fill();
+      g.fillStyle = '#8a521f'; g.strokeStyle = '#ffe072'; g.lineWidth = 2;
+      g.fillRect(gx - 9, gy - 6, 18, 12); g.strokeRect(gx - 9, gy - 6, 18, 12);
+    }
+  }
+  return { ciz, tetikle: () => baslat(true) };
+}
+
+// ---- 3. BÖLÜM SİMÜLASYONU: SU & PRUVA ETKİLEŞİMİ (3A / 3B / 3C) ----
+function kurSu(stil) {
+  const cv = document.getElementById('cv-3' + stil), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  let iz = [], damla = [], faz = 0, boost = 0;
+
+  function ciz(dt, T) {
+    boost = Math.max(0, boost - dt * .7);
+    const hiz = 1 + boost * .9;
+    faz += dt * .72 * hiz;
+    // Yumuşak 8-şeklinde / oval seyir & dönüş yolu
+    const x = W * .5 + Math.cos(faz) * 142;
+    const y = H * .52 + Math.sin(faz * 2) * 58;
+    const vx = -Math.sin(faz) * 142 * .72 * hiz;
+    const vy = Math.cos(faz * 2) * 58 * 1.44 * hiz;
+    const aci = Math.atan2(vy, vx);
+    const donus = Math.sin(faz * 2);
+
+    // Kıç ve pruva iz noktaları biriktir
+    const bx = x + Math.cos(aci) * 46, by = y + Math.sin(aci) * 46;
+    const kx = x - Math.cos(aci) * 40, ky = y - Math.sin(aci) * 40;
+    const sx = -Math.sin(aci), sy = Math.cos(aci);
+    iz.push({ x: kx, y: ky, bx, by, sx, sy, t: 0, maxT: stil === 'B' ? 1.8 : 2.1, donus });
+    if (iz.length > 90) iz.shift();
+
+    // 3-C yüksek hız pruva su spreyi damlacıkları
+    if (stil === 'C') {
+      for (let s of [-1, 1]) {
+        damla.push({
+          x: bx + sx * s * 6, y: by + sy * s * 6,
+          vx: (sx * s * 38 - Math.cos(aci) * 18) * hiz + (Math.random() - .5) * 16,
+          vy: (sy * s * 38 - Math.sin(aci) * 18) * hiz + (Math.random() - .5) * 16,
+          r: 2 + Math.random() * 3.5, t: 0, maxT: .55
+        });
+      }
+    }
+
+    denizCiz(g, W, H, T);
+
+    // V-Köpük & Kıç İzi çizimi
+    iz.forEach((p, idx) => {
+      p.t += dt;
+      const k = p.t / p.maxT;
+      if (k >= 1) return;
+      const op = (1 - k);
+      const yay = 10 + k * (stil === 'C' ? 54 : 44);
+
+      if (stil === 'A') {
+        // Gerçekçi yumuşak katmanlı V-köpük & çalkantı
+        g.fillStyle = `rgba(225, 248, 255, ${op * .26})`;
+        g.beginPath(); g.arc(p.x + p.sx * yay, p.y + p.sy * yay, 5 + k * 14, 0, 6.283); g.fill();
+        g.beginPath(); g.arc(p.x - p.sx * yay, p.y - p.sy * yay, 5 + k * 14, 0, 6.283); g.fill();
+        g.fillStyle = `rgba(240, 252, 255, ${op * .22})`;
+        g.beginPath(); g.arc(p.x, p.y, 7 + k * 9, 0, 6.283); g.fill();
+      } else if (stil === 'B') {
+        // Stilize keskin beyaz lagün V-dalga şeritleri & kavisli dönüş yayları
+        if (idx > 0) {
+          const prev = iz[idx - 1];
+          const pyay = 10 + (prev.t / prev.maxT) * 44;
+          g.strokeStyle = `rgba(235, 254, 255, ${op * .82})`;
+          g.lineWidth = Math.max(1, 3.6 * op);
+          g.beginPath(); g.moveTo(prev.x + prev.sx * pyay, prev.y + prev.sy * pyay); g.lineTo(p.x + p.sx * yay, p.y + p.sy * yay); g.stroke();
+          g.beginPath(); g.moveTo(prev.x - prev.sx * pyay, prev.y - prev.sy * pyay); g.lineTo(p.x - p.sx * yay, p.y - p.sy * yay); g.stroke();
+          // Kıç merkez keskin şerit
+          if (idx % 3 === 0) {
+            g.strokeStyle = `rgba(180, 250, 255, ${op * .55})`; g.lineWidth = 2.4 * op;
+            g.beginPath(); g.moveTo(p.x - p.sx * 8, p.y - p.sy * 8); g.lineTo(p.x + p.sx * 8, p.y + p.sy * 8); g.stroke();
+          }
+        }
+      } else {
+        // 3-C: Kalın parlak köpük halısı + geniş köpük kanatları
+        g.fillStyle = `rgba(245, 253, 255, ${op * .42})`;
+        g.beginPath(); g.arc(p.x, p.y, 10 + k * 13, 0, 6.283); g.fill();
+        g.fillStyle = `rgba(215, 248, 255, ${op * .34})`;
+        g.beginPath(); g.arc(p.x + p.sx * yay * .85, p.y + p.sy * yay * .85, 6 + k * 12, 0, 6.283); g.fill();
+        g.beginPath(); g.arc(p.x - p.sx * yay * .85, p.y - p.sy * yay * .85, 6 + k * 12, 0, 6.283); g.fill();
+      }
+    });
+
+    // Pruva V-köpük bıyığı
+    g.save();
+    g.strokeStyle = stil === 'B' ? 'rgba(255,255,255,.95)' : 'rgba(235,252,255,.78)';
+    g.lineWidth = stil === 'C' ? 5 : stil === 'B' ? 3.8 : 4.2;
+    g.lineCap = 'round';
+    [-1, 1].forEach(s => {
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.quadraticCurveTo(bx - Math.cos(aci) * 20 + sx * s * 18, by - Math.sin(aci) * 20 + sy * s * 18,
+                         bx - Math.cos(aci) * 48 + sx * s * 32, by - Math.sin(aci) * 48 + sy * s * 32);
+      g.stroke();
+    });
+    g.restore();
+
+    gemiCiz(g, x, y, aci, { roll: donus * .24, olcek: .82 });
+
+    // 3-C sıçrayan su damlacıkları
+    for (let i = damla.length - 1; i >= 0; i--) {
+      const p = damla[i]; p.t += dt;
+      if (p.t >= p.maxT) { damla.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      g.fillStyle = `rgba(245, 253, 255, ${1 - p.t / p.maxT})`;
+      g.beginPath(); g.arc(p.x, p.y, p.r * (1 - p.t / p.maxT * .4), 0, 6.283); g.fill();
+    }
+  }
+  return { ciz, tetikle: () => { boost = 1.4; } };
+}
+
+// ---- Hepsini Başlat & Seçim Etkileşimi ----
+const simler = {
+  '1A': kurRecoil('A'), '1B': kurRecoil('B'), '1C': kurRecoil('C'),
+  '2A': kurBatma('A'),  '2B': kurBatma('B'),  '2C': kurBatma('C'),
+  '3A': kurSu('A'),     '3B': kurSu('B'),     '3C': kurSu('C')
+};
+const secim = { 1: 'A', 2: 'B', 3: 'B' };
+
+function ozetGuncelle() {
+  document.getElementById('ozet-yazi').innerHTML = `Seçimin: <b>1-${secim[1]}</b> · <b>2-${secim[2]}</b> · <b>3-${secim[3]}</b>`;
+}
+
+document.querySelectorAll('.kart').forEach(k => {
+  k.addEventListener('click', e => {
+    if (e.target.closest('.tetik-btn')) return;
+    const g = k.dataset.grup, s = k.dataset.sec;
+    secim[g] = s;
+    document.querySelectorAll(`.kart[data-grup="${g}"]`).forEach(x => x.classList.toggle('secili', x === k));
+    ozetGuncelle();
+    simler[g + s]?.tetikle();
+  });
+});
+document.querySelectorAll('.tetik-btn').forEach(b => {
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!sesAcik) { sesAcik = true; document.getElementById('btn-ses').textContent = '🔊 Ses: Açık'; document.getElementById('btn-ses').classList.add('aktif'); }
+    simler[b.dataset.tetik]?.tetikle();
+  });
+});
+document.getElementById('btn-ses').addEventListener('click', e => {
+  sesAcik = !sesAcik;
+  e.target.textContent = sesAcik ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı (Aç)';
+  e.target.classList.toggle('aktif', sesAcik);
+});
+document.getElementById('btn-hepsi-test').addEventListener('click', () => {
+  Object.values(simler).forEach(s => s.tetikle());
+});
+document.getElementById('btn-kopyala').addEventListener('click', e => {
+  const metin = `1-${secim[1]}, 2-${secim[2]}, 3-${secim[3]}`;
+  navigator.clipboard?.writeText(metin);
+  e.target.textContent = `✓ Kopyalandı: ${metin}`;
+  setTimeout(() => { e.target.textContent = '📋 Seçimi Kopyala (Sohbete Yapıştır)'; }, 2000);
+});
+
+let son = performance.now(), T = 0;
+function dongu(simdi) {
+  const dt = Math.min(.05, (simdi - son) / 1000); son = simdi; T += dt;
+  Object.values(simler).forEach(s => s.ciz(dt, T));
+  requestAnimationFrame(dongu);
+}
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>

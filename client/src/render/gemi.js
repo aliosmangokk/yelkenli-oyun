@@ -423,18 +423,30 @@ export function tekne(ana) {
   b.traverse(o => { if (o.material === TEKNE_YELKEN) o.scale.y = .15; }); b.rotation.order = 'YXZ'; return b;
 }
 
-// Gemiyi dalgaya oturtur. Oyuncu için yalpa (roll) hesabı, batarken yan yatma.
-export function gemiPoz(mesh, s, t, oyuncu) {
+// Gemiyi dalgaya oturtur. Oyuncu için yalpa (roll), top ateşi geri tepmesi (recoil), batarken yan yatma.
+export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   const c = Math.cos(s.h), sn = Math.sin(s.h), h0 = dalga(s.x, s.z, t);
   const hf = dalga(s.x + c * 7, s.z - sn * 7, t), hb = dalga(s.x - c * 7, s.z + sn * 7, t);
   const sk = s.hp > 0 ? 0 : s.dead;
+  // 1-C Top ateşi geri tepme (recoil) yay-sönüm fiziği: Q/E yan yatma, W pruva geri tepmesi
+  const step = Math.min(.05, dt || 1 / 60);
+  if (s.recoilRoll || s.recoilRollV) {
+    s.recoilRollV += (-s.recoilRoll * 28 - s.recoilRollV * 5.2) * step;
+    s.recoilRoll += s.recoilRollV * step;
+    if (Math.abs(s.recoilRoll) < .0008 && Math.abs(s.recoilRollV) < .002) { s.recoilRoll = 0; s.recoilRollV = 0; }
+  }
+  if (s.recoilPitch || s.recoilPitchV) {
+    s.recoilPitchV += (-s.recoilPitch * 24 - s.recoilPitchV * 5.0) * step;
+    s.recoilPitch += s.recoilPitchV * step;
+    if (Math.abs(s.recoilPitch) < .0008 && Math.abs(s.recoilPitchV) < .002) { s.recoilPitch = 0; s.recoilPitchV = 0; }
+  }
   mesh.position.set(s.x, h0 * .75 - .2 - sk * 1.4, s.z); mesh.rotation.y = s.h;
-  mesh.rotation.z = Math.atan((hf - hb) / 14) * .8 + sk * .06;
+  mesh.rotation.z = Math.atan((hf - hb) / 14) * .8 + sk * .06 + (s.recoilPitch || 0);
   if (oyuncu) {
     const hs1 = dalga(s.x + sn * 2.5, s.z + c * 2.5, t), hs2 = dalga(s.x - sn * 2.5, s.z - c * 2.5, t);
-    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .12) - s.roll) * .045; // dönüşte yumuşak yatma
-    mesh.rotation.x = s.roll + Math.min(.55, sk * .18);
-  } else mesh.rotation.x = .04 * Math.sin(t * 1.3 + (s.ph || 0)) + Math.min(.55, sk * .18);
+    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .13) - s.roll) * .055; // dönüşte yumuşak yatma
+    mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
+  } else mesh.rotation.x = .04 * Math.sin(t * 1.3 + (s.ph || 0)) + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
   return h0;
 }

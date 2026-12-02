@@ -154,6 +154,7 @@ export function yeniGemi(o = {}) {
   const maxHp = o.maxHp || 100;
   return Object.assign({
     x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0,
+    recoilRoll: 0, recoilRollV: 0, recoilPitch: 0, recoilPitchV: 0,
     hp: maxHp, maxHp, dead: 0, sh: 0, shCd: 0,
     solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0,
     hizSure: 0, hizCd: 0, zipkinCd: 0, ficiCd: 0,

@@ -234,13 +234,29 @@ export function sesKur() {
         o.connect(g); g.connect(ana); o.start(t + i * .09); o.stop(t + i * .09 + .7);
       });
     },
-    // Batan gemi: derin sualtı patlaması, gıcırdayan ahşap gövde, köpüren deniz.
+    // 2-B Batan gemi: dev cephanelik infilakı + enkaz parçalanması + derinden yankılanan ağır pirinç batış çanı!
     batma(s = 1) {
-      if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .8, sert: true });
-      darbe(z, t, { hiz: .52, tepe: 1.1, fr: 1100 });
-      gurultu_(z, t, { buf: koyuGurultu, fr: 520, frBitis: 40, q: .5, tepe: 1.3, a: .02, sure: 3.1, hiz: .32 });
-      for (let i = 0; i < 3; i++) gurultu_(z, t + .6 + i * .5, { tip: 'bandpass', fr: r(230, 360), frBitis: r(140, 190), q: 9, tepe: .18, a: .15, sure: .7 });
-      gurultu_(z, t + .8, { buf: koyuGurultu, tip: 'bandpass', fr: 380, q: 1.1, tepe: .35, a: .4, sure: 2.5, hiz: .55 });
+      if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .95, sert: true });
+      // 1) Dev cephanelik çift şok dalgası & göğüs vuruşu
+      darbe(z, t, { hiz: .44, tepe: 1.55, fr: 1600 });
+      darbe(z, t + .14, { hiz: .58, tepe: 1.15, fr: 1200 });
+      yumruk(z, t, { fr: 58, frBitis: 20, tepe: 1.45, sure: .22 });
+      // 2) Uzun, ağır gök gürültülü patlama gövdesi
+      gurultu_(z, t, { buf: koyuGurultu, fr: 720, frBitis: 36, q: .45, tepe: 1.65, a: .008, sure: 3.6, hiz: .28 });
+      gurultu_(z, t + .08, { buf: koyuGurultu, fr: 190, frBitis: 28, q: .65, tepe: 1.45, a: .025, sure: 3.9, hiz: .22 });
+      // 3) Kırılan direk & savrulan tahta kıymıkları
+      citirti(z, t + .06, 28, 1.35, { fr: 1400, q: 2.0, tepe: .38, sure: .04 });
+      for (let i = 0; i < 3; i++) gurultu_(z, t + .55 + i * .48, { tip: 'bandpass', fr: r(210, 340), frBitis: r(120, 180), q: 8, tepe: .24, a: .12, sure: .75 });
+      // 4) Ağır pirinç gemi batış çanı (3 armonikli derin tını + deniz yankısı)
+      const canZ = zincir(Math.max(.45, s), { yankiPay: .85 });
+      [196, 392, 588].forEach((fr, idx) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = idx === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(fr, t + .24);
+        o.frequency.exponentialRampToValueAtTime(fr * .985, t + 2.6);
+        zarf(g, t + .24, .012, .22 / (idx + 1), 2.5 - idx * .35);
+        o.connect(g); g.connect(canZ); o.start(t + .24); o.stop(t + 2.65);
+      });
     }
   };
 }
