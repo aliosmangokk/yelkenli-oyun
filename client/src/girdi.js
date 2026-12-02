@@ -21,12 +21,20 @@ export function girdiKur(cv, kamera, olaylar) {
   cv.addEventListener('wheel', e => { e.preventDefault(); if (olaylar.zoom) olaylar.zoom(e.deltaY); }, { passive: false });
   addEventListener('keydown', e => {
     if (e.repeat) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'KeyQ') { e.preventDefault(); zemineIsin(); olaylar.ates(-1, durum.fare.clone()); }
     if (e.code === 'KeyW') { e.preventDefault(); zemineIsin(); olaylar.ates(0, durum.fare.clone()); }
     if (e.code === 'KeyE') { e.preventDefault(); zemineIsin(); olaylar.ates(1, durum.fare.clone()); }
     if (e.code === 'KeyR') olaylar.kalkan();
     if (e.code === 'KeyZ') olaylar.envanter();
+    if (e.code === 'KeyF') olaylar.tersane?.();
     if (e.code === 'Escape') olaylar.envanterKapat();
+    if (e.code === 'Digit1') olaylar.muhimmat?.('demir');
+    if (e.code === 'Digit2') olaylar.muhimmat?.('zincir');
+    if (e.code === 'Digit3') olaylar.muhimmat?.('alev');
+    if (e.code === 'Digit4') { zemineIsin(); olaylar.zipkin?.(durum.fare.clone()); }
+    if (e.code === 'Digit5') olaylar.hiz?.();
+    if (e.code === 'Digit6') olaylar.fici?.();
     if (e.code === 'Digit8') olaylar.tamir();
     if (e.code === 'KeyC') olaylar.yakinlik();
     if (e.code === 'KeyK') olaylar.kaplama();

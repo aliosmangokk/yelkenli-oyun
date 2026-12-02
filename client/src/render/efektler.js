@@ -92,8 +92,19 @@ export function efektlerKur(S) {
     const t = new THREE.CanvasTexture(c), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
     m.scale.set(26 * boy, 6.5 * boy, 1); m.position.set(x, y, z); m.renderOrder = 12; S.add(m); yazilar.push({ m, l: 1.8, L: 1.8 });
   }
+  // Küçük, net yüzen hasar rakamı (-9, -14, zıpkın -95, yakma -5).
+  function hasarYazi(metin, x, y, z, renk = '#fff4d8', boy = .55) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
+    g.font = '900 56px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 10; g.strokeStyle = 'rgba(18,8,4,.9)'; g.strokeText(metin, 128, 48);
+    g.fillStyle = renk; g.fillText(metin, 128, 48);
+    const t = new THREE.CanvasTexture(c), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
+    m.scale.set(11 * boy, 4.1 * boy, 1); m.position.set(x + (R() - .5) * 3, y, z + (R() - .5) * 3); m.renderOrder = 12; S.add(m);
+    yazilar.push({ m, l: .95, L: .95, kucuk: true, w: 11 * boy, h: 4.1 * boy });
+  }
   const e = {
-    yazi, kritikYazi, parla,
+    yazi, kritikYazi, hasarYazi, parla,
     puf, iz,
     // Güllenin arkasında sinematik duman + kıvılcım izi; W (ağır salvo) alevli kor izi bırakır!
     gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
@@ -189,6 +200,9 @@ export function efektlerKur(S) {
           const t = Y.L - Y.l, b = t < .12 ? .3 + 1.15 * (t / .12) : t < .26 ? 1.45 - .45 * ((t - .12) / .14) : 1 + (t - .26) * .06;
           Y.m.scale.set(Y.w * b, Y.w * .5 * b, 1); Y.m.material.rotation = t < .4 ? Math.sin(t * 60) * .03 * (1 - t / .4) : 0;
           if (t > .7) Y.m.position.y += dt * 5; Y.m.material.opacity = Math.min(1, k * 3);
+        } else if (Y.kucuk) {
+          Y.m.position.y += dt * 7.5; Y.m.material.opacity = Math.min(1, k * 2.2);
+          const b = 1 + (1 - k) * .12; Y.m.scale.set(Y.w * b, Y.h * b, 1);
         } else { Y.m.position.y += dt * 6; Y.m.material.opacity = Math.min(1, k * 2.5); const b = 1 + (1 - k) * .25; Y.m.scale.set(26 * b, 6.5 * b, 1); }
       }
       for (let i = 0; i < HAVUZ; i++) {

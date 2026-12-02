@@ -67,15 +67,55 @@ export function zipkinOlustur(zipId) {
   return { id: uid('z'), tip: 'zipkin', ...z };
 }
 
-export function rastgeleYelken(rnd = Math.random) {
+export function rastgeleYelken(rnd = Math.random, maksFloat = 1) {
   const seri = YELKEN_SERILERI[Math.floor(rnd() * YELKEN_SERILERI.length)];
   const zar = rnd();
-  const f = zar < .15 ? rnd() * .099 : zar < .35 ? .10 + rnd() * .20 : zar < .62 ? .30 + rnd() * .25 : zar < .85 ? .55 + rnd() * .25 : .80 + rnd() * .199;
+  let f = zar < .15 ? rnd() * .099 : zar < .35 ? .10 + rnd() * .20 : zar < .62 ? .30 + rnd() * .25 : zar < .85 ? .55 + rnd() * .25 : .80 + rnd() * .199;
+  f = Math.min(maksFloat, f);
   return yelkenOlustur(seri.id, f, Math.floor(rnd() * 999) + 1);
 }
 
+// Eşya altın satış değeri (düşük Float yelkenler ve efsane silahlar çok daha değerlidir!)
+export function esyaDegeri(e) {
+  if (!e) return 0;
+  if (e.tip === 'yelken') {
+    const f = e.float ?? .5;
+    if (f < .10) return 240;
+    if (f < .30) return 145;
+    if (f < .55) return 85;
+    if (f < .80) return 48;
+    return 28;
+  }
+  if (e.tip === 'govde') return 110;
+  if (e.tip === 'top') return e.nadir === 'Efsane' ? 320 : e.nadir === 'Nadir' ? 160 : 50;
+  if (e.tip === 'zipkin') return e.nadir === 'Efsane' ? 280 : e.nadir === 'Nadir' ? 140 : 45;
+  return 40;
+}
+
+// Düşman sınıfına göre ganimet eşyası üret (sandığın içine konur!)
+export function ganimetEsyaUret(dusmanTip = 'korsan', rnd = Math.random) {
+  if (dusmanTip === 'boss') {
+    // Amiral Boss: %65 garanti düşük float (<%18) yelken, %35 Efsane/Nadir top!
+    return rnd() < .65 ? rastgeleYelken(rnd, .18) : topOlustur(rnd() < .55 ? 'altin32' : 'celikSeri');
+  }
+  if (dusmanTip === 'kraken') {
+    // Kraken: %60 nadir/efsane zıpkın, %40 düşük-orta float yelken
+    return rnd() < .60 ? zipkinOlustur(rnd() < .42 ? 'kraken_z' : 'celik_z') : rastgeleYelken(rnd, .35);
+  }
+  if (dusmanTip === 'tuccar') {
+    // Tüccar: %55 gövde boyası, %45 yelken
+    return rnd() < .55 ? govdeOlustur(GOVDE_BOYALARI[Math.floor(rnd() * GOVDE_BOYALARI.length)].id) : rastgeleYelken(rnd, .65);
+  }
+  if (rnd() > AYAR.yelkenDusmeSansi) return null;
+  const r = rnd();
+  if (r < .48) return rastgeleYelken(rnd);
+  if (r < .68) return govdeOlustur(GOVDE_BOYALARI[Math.floor(rnd() * GOVDE_BOYALARI.length)].id);
+  if (r < .85) return topOlustur(TOP_TURLERI[1 + Math.floor(rnd() * (TOP_TURLERI.length - 1))].id);
+  return zipkinOlustur(ZIPKIN_TURLERI[Math.floor(rnd() * ZIPKIN_TURLERI.length)].id);
+}
+
 // ---- Kutu içi SVG ikonları ----
-function esyaIkonSVG(esya) {
+export function esyaIkonSVG(esya) {
   if (esya.tip === 'yelken') {
     const c = floatRenk(esya.temelRenk, esya.float), f = esya.float;
     const amb = floatRenk(esya.amblem, Math.min(.95, f * .85));
@@ -292,14 +332,49 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
     return true;
   }
 
-  // ---- Tasarım Atölyesi: Canlı 3D gemide yelken, desen, gövde, güverte, süsleme ve direk rengi ayarı ----
+  // ---- Tasarım Koleksiyonu Kilidi: temel renk/desenler açık, nadir renk/desenler denizden düşürülünce kalıcı açılır! ----
+  const KOL_ANAHTAR = 'yelkenli_koleksiyon_v1';
+  const koleksiyon = {
+    yelken: new Set(['#f2ede2', '#1fb05c', '#2864c8']),
+    desen: new Set(['pusula', 'capa']),
+    govde: new Set(['#1c2c4a', '#5a3118', '#1e2228'])
+  };
+  function koleksiyonYukle() {
+    try {
+      const ham = JSON.parse(localStorage.getItem(KOL_ANAHTAR) || 'null');
+      if (ham) {
+        (ham.yelken || []).forEach(x => koleksiyon.yelken.add(x.toLowerCase()));
+        (ham.desen || []).forEach(x => koleksiyon.desen.add(x));
+        (ham.govde || []).forEach(x => koleksiyon.govde.add(x.toLowerCase()));
+      }
+    } catch {}
+    // Çantada veya takılı olan tüm eşyaların renk & desenlerini otomatik aç
+    [takili.yelken, takili.govde, ...kutular].filter(Boolean).forEach(koleksiyonAcEsya);
+  }
+  function koleksiyonKaydet() {
+    try {
+      localStorage.setItem(KOL_ANAHTAR, JSON.stringify({
+        yelken: [...koleksiyon.yelken], desen: [...koleksiyon.desen], govde: [...koleksiyon.govde]
+      }));
+    } catch {}
+  }
+  function koleksiyonAcEsya(e) {
+    if (!e) return;
+    if (e.tip === 'yelken') {
+      if (e.temelRenk) koleksiyon.yelken.add(e.temelRenk.toLowerCase());
+      if (e.desen) koleksiyon.desen.add(e.desen);
+    } else if (e.tip === 'govde' && e.govde) {
+      koleksiyon.govde.add(e.govde.toLowerCase());
+    }
+  }
+
+  // ---- Tasarım Atölyesi: Canlı 3D gemide yelken, desen, gövde, güverte ve süsleme ayarı ----
   const TAS_PALET = {
     yelken:  ['#f2ede2', '#1fb05c', '#c82b22', '#2864c8', '#e0a524', '#222d3a', '#7c34bd', '#1ca6a6'],
     amblem:  ['#f7d872', '#ffffff', '#1a1512', '#d94534', '#72f0b0', '#7dd8ff'],
     govde:   ['#1c2c4a', '#5a3118', '#1e2228', '#e8e2d5', '#4a1b16', '#16382b', '#382a45'],
     guverte: ['#2b3648', '#4a2a18', '#24272c', '#7c7870', '#45221d', '#1e3a2f', '#5c4632'],
-    susleme: ['#f0c85c', '#d4dce4', '#d88542', '#2cc26e', '#e05248', '#8c7a5b'],
-    direk:   ['#141518', '#241c16', '#3d2415', '#5a4636', '#786e60']
+    susleme: ['#f0c85c', '#d4dce4', '#d88542', '#2cc26e', '#e05248', '#8c7a5b']
   };
   const DESENLER = [
     ['pusula', 'Pusula'], ['kurukafa', 'Kurukafa'], ['tac', 'Taç'],
@@ -308,21 +383,23 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
   function tasarimCiz() {
     if (!tasarimEl) return;
     const y = takili.yelken, g = takili.govde;
-    const pullar = (liste, mevcut, alan, hedef) => liste.map(hex =>
-      `<button class="tas-pul${mevcut.toLowerCase() === hex.toLowerCase() ? ' secili' : ''}" data-hedef="${hedef}" data-alan="${alan}" data-deger="${hex}" style="background:${hex}" title="${hex}"></button>`
-    ).join('') + `<input class="tas-secici" type="color" data-hedef="${hedef}" data-alan="${alan}" value="${mevcut}" title="Özel renk seç">`;
+    const pullar = (liste, mevcut, alan, hedef, kilitSet = null) => liste.map(hex => {
+      const acikMi = !kilitSet || kilitSet.has(hex.toLowerCase());
+      return `<button class="tas-pul${mevcut.toLowerCase() === hex.toLowerCase() ? ' secili' : ''}${acikMi ? '' : ' kilitli'}" data-hedef="${hedef}" data-alan="${alan}" data-deger="${hex}" ${acikMi ? '' : 'disabled'} style="background:${hex}" title="${acikMi ? hex : 'Kilitli — Bu rengi denizden düşürerek aç!'}">${acikMi ? '' : '🔒'}</button>`;
+    }).join('') + (!kilitSet ? `<input class="tas-secici" type="color" data-hedef="${hedef}" data-alan="${alan}" value="${mevcut}" title="Özel renk seç">` : '');
 
-    const desenBtn = DESENLER.map(([id, ad]) =>
-      `<button class="tas-desen-btn${(y.desen || 'pusula') === id ? ' secili' : ''}" data-desen="${id}">${ad}</button>`
-    ).join('');
+    const desenBtn = DESENLER.map(([id, ad]) => {
+      const acikMi = koleksiyon.desen.has(id);
+      return `<button class="tas-desen-btn${(y.desen || 'pusula') === id ? ' secili' : ''}${acikMi ? '' : ' kilitli'}" data-desen="${id}" ${acikMi ? '' : 'disabled'} title="${acikMi ? ad : 'Kilitli — Bu desene sahip yelken düşürerek aç!'}">${acikMi ? ad : '🔒 ' + ad}</button>`;
+    }).join('');
 
     tasarimEl.innerHTML = `
       <div class="tas-grup">
-        <div class="tas-baslik"><span>Yelken Ana Rengi</span></div>
-        <div class="tas-renkler">${pullar(TAS_PALET.yelken, y.temelRenk, 'temelRenk', 'yelken')}</div>
+        <div class="tas-baslik"><span>Yelken Ana Rengi</span><small>${koleksiyon.yelken.size}/${TAS_PALET.yelken.length}</small></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.yelken, y.temelRenk, 'temelRenk', 'yelken', koleksiyon.yelken)}</div>
       </div>
       <div class="tas-grup">
-        <div class="tas-baslik"><span>Yelken Deseni</span></div>
+        <div class="tas-baslik"><span>Yelken Deseni</span><small>${koleksiyon.desen.size}/${DESENLER.length}</small></div>
         <div class="tas-desenler">${desenBtn}</div>
       </div>
       <div class="tas-grup">
@@ -330,15 +407,15 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
         <div class="tas-renkler">${pullar(TAS_PALET.amblem, y.amblem, 'amblem', 'yelken')}</div>
       </div>
       <div class="tas-grup">
-        <div class="tas-baslik"><span>Gövde Borda Rengi</span></div>
-        <div class="tas-renkler">${pullar(TAS_PALET.govde, g.govde, 'govde', 'govde')}</div>
+        <div class="tas-baslik"><span>Gövde Borda Rengi</span><small>${koleksiyon.govde.size}/${TAS_PALET.govde.length}</small></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.govde, g.govde, 'govde', 'govde', koleksiyon.govde)}</div>
       </div>
       <div class="tas-grup">
         <div class="tas-baslik"><span>Güverte Ahşap Rengi</span></div>
         <div class="tas-renkler">${pullar(TAS_PALET.guverte, g.guverte || g.govde, 'guverte', 'govde')}</div>
       </div>
       <div class="tas-grup">
-        <div class="tas-baslik"><span>Süsleme &amp; Direk</span><button id="tas-sifirla" title="Takılı ekipmanı orijinal rengine döndür">Sıfırla</button></div>
+        <div class="tas-baslik"><span>Süsleme &amp; Şerit</span><button id="tas-sifirla" title="Takılı ekipmanı orijinal rengine döndür">Sıfırla</button></div>
         <div class="tas-renkler">${pullar(TAS_PALET.susleme, g.susleme, 'susleme', 'govde')}</div>
       </div>`;
 
@@ -354,9 +431,9 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
       kaydet(); yuvalariCiz(); tasarimCiz();
     };
 
-    tasarimEl.querySelectorAll('.tas-pul').forEach(b => b.addEventListener('click', () => uygulaRenk(b.dataset.hedef, b.dataset.alan, b.dataset.deger)));
+    tasarimEl.querySelectorAll('.tas-pul:not(.kilitli)').forEach(b => b.addEventListener('click', () => uygulaRenk(b.dataset.hedef, b.dataset.alan, b.dataset.deger)));
     tasarimEl.querySelectorAll('.tas-secici').forEach(inp => inp.addEventListener('input', () => uygulaRenk(inp.dataset.hedef, inp.dataset.alan, inp.value)));
-    tasarimEl.querySelectorAll('.tas-desen-btn').forEach(b => b.addEventListener('click', () => {
+    tasarimEl.querySelectorAll('.tas-desen-btn:not(.kilitli)').forEach(b => b.addEventListener('click', () => {
       takili.yelken = { ...takili.yelken, desen: b.dataset.desen };
       yelkenTakildi(takili.yelken, true);
       kaydet(); yuvalariCiz(); tasarimCiz();
@@ -480,39 +557,66 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
   }
   kapatBtn.addEventListener('click', () => acKapa(false));
 
-  function dusmanGanimeti() {
-    if (Math.random() > AYAR.yelkenDusmeSansi) return null;
+  function esyaEkle(yeni, sessiz = false) {
+    if (!yeni) return false;
     const bos = kutular.findIndex(x => !x);
-    if (bos === -1) { ganimetBildir('Envanter dolu! (Z ile yer açabilirsin)'); return null; }
-    const r = Math.random();
-    let yeni, metin, renk;
-    if (r < .48) {
-      yeni = rastgeleYelken();
-      const k = floatKademe(yeni.float);
-      metin = `Yelken düştü: ${yeni.ad} · %${k.yuzde} (${k.ad})`; renk = k.renk;
-    } else if (r < .68) {
-      yeni = govdeOlustur(GOVDE_BOYALARI[Math.floor(Math.random() * GOVDE_BOYALARI.length)].id);
-      metin = `Gövde boyası düştü: ${yeni.ad}`; renk = '#ffd885';
-    } else if (r < .85) {
-      yeni = topOlustur(TOP_TURLERI[1 + Math.floor(Math.random() * (TOP_TURLERI.length - 1))].id);
-      metin = `Top düştü: ${yeni.ad}`; renk = yeni.renkKod;
-    } else {
-      yeni = zipkinOlustur(ZIPKIN_TURLERI[Math.floor(Math.random() * ZIPKIN_TURLERI.length)].id);
-      metin = `Zıpkın düştü: ${yeni.ad}`; renk = yeni.renkKod;
+    if (bos === -1) {
+      if (!sessiz) ganimetBildir('Envanter dolu! Liman Tersanesinde [F] satabilir veya birleştirebilirsin.');
+      return false;
     }
-    kutular[bos] = yeni;
+    const temiz = govdeTamamla(yeni);
+    kutular[bos] = temiz;
+    koleksiyonAcEsya(temiz); koleksiyonKaydet();
     if (!acik) okunmamis++;
-    kaydet(); ciz(); sesDusen();
-    ganimetBildir(metin, renk);
+    kaydet(); ciz();
+    if (!sessiz) {
+      sesDusen();
+      let metin = `Eşya eklendi: ${temiz.ad}`, renk = '#ffd885';
+      if (temiz.tip === 'yelken') { const k = floatKademe(temiz.float); metin = `Yelken alındı: ${temiz.ad} · %${k.yuzde} (${k.ad})`; renk = k.renk; }
+      else if (temiz.tip === 'top' || temiz.tip === 'zipkin') { metin = `Ganimet: ${temiz.ad}`; renk = temiz.renkKod; }
+      ganimetBildir(metin, renk);
+    }
+    return true;
+  }
+
+  function esyaCikar(idx) {
+    const e = kutular[idx];
+    if (!e) return null;
+    kutular[idx] = null;
+    kaydet(); ciz();
+    return e;
+  }
+
+  // CS2 Trade-Up: 5 yelkeni birleştir → ortalamanın ~%42'si kadar çok daha temiz (düşük Float) yeni 1 yelken üret!
+  function yelkenBirlestir(indeksler) {
+    if (!Array.isArray(indeksler) || indeksler.length !== 5) return null;
+    const secilen = indeksler.map(i => kutular[i]);
+    if (secilen.some(e => !e || e.tip !== 'yelken')) return null;
+    const ortFloat = secilen.reduce((t, e) => t + (e.float ?? .5), 0) / 5;
+    const yeniFloat = Math.max(.008, Math.min(.95, ortFloat * (.32 + Math.random() * .26)));
+    const seri = YELKEN_SERILERI[Math.floor(Math.random() * YELKEN_SERILERI.length)];
+    indeksler.forEach(i => { kutular[i] = null; });
+    const yeni = yelkenOlustur(seri.id, yeniFloat, Math.floor(Math.random() * 999) + 1);
+    esyaEkle(yeni, true);
+    const k = floatKademe(yeni.float);
+    ganimetBildir(`Trade-Up Başarılı! ${yeni.ad} · %${k.yuzde} (${k.ad})`, k.renk);
+    sesDusen();
     return yeni;
   }
 
+  function dusmanGanimeti(tip = 'korsan') {
+    const yeni = ganimetEsyaUret(tip);
+    if (!yeni) return null;
+    return esyaEkle(yeni, false) ? yeni : null;
+  }
+
   yukle();
+  koleksiyonYukle();
   govdeTakildi(takili.govde, true);
   yelkenTakildi(takili.yelken, true);
   topTakildi(takili.top, true);
   zipkinTakildi(takili.zipkin, true);
   ciz();
 
-  return { get acik() { return acik; }, get takili() { return takili; }, acKapa, dusmanGanimeti, kutular: () => kutular };
+  return { get acik() { return acik; }, get takili() { return takili; }, acKapa, dusmanGanimeti, esyaEkle, esyaCikar, yelkenBirlestir, kutular: () => kutular };
 }

@@ -207,11 +207,32 @@ export function sesKur() {
         gurultu_(ana, t + g, { tip: 'bandpass', fr: 1500, q: 3, tepe: .22, a: .001, sure: .035 });
       });
     },
-    // Yeni ganimet düşme sesi: yumuşak pirinç/sandık açılma tınısı.
+    // Yeni ganimet düşme / altın toplama sesi: yumuşak pirinç/sandık açılma tınısı.
     ganimet() {
-      if (!hazir('ganimet', .15)) return; const t = ctx.currentTime;
-      gurultu_(ana, t, { tip: 'bandpass', fr: 1900, q: 4, tepe: .18, a: .002, sure: .09 });
-      gurultu_(ana, t + .07, { tip: 'bandpass', fr: 2600, q: 5, tepe: .2, a: .002, sure: .14 });
+      if (!hazir('ganimet', .12)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { tip: 'bandpass', fr: 1900, q: 4, tepe: .2, a: .002, sure: .09 });
+      gurultu_(ana, t + .07, { tip: 'bandpass', fr: 2600, q: 5, tepe: .22, a: .002, sure: .14 });
+    },
+    // Zıpkın fırlatma: keskin çelik vınlama + halat gerilmesi.
+    zipkin() {
+      if (!hazir('zipkin', .12)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { tip: 'bandpass', fr: 2600, frBitis: 850, q: 2.2, tepe: .42, a: .002, sure: .22 });
+      yumruk(ana, t, { fr: 210, frBitis: 70, tepe: .32, sure: .07 });
+    },
+    // Rüzgâr patlaması: güçlü yelken dolma uğultusu.
+    ruzgar() {
+      if (!hazir('ruzgar', .25)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 380, frBitis: 920, q: .9, tepe: .45, a: .08, sure: .65, hiz: .85 });
+    },
+    // Seviye atlama: tok pirinç çan akoru.
+    seviye() {
+      if (!hazir('seviye', .4)) return; const t = ctx.currentTime;
+      [440, 554, 659].forEach((fr, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(fr, t + i * .09);
+        zarf(g, t + i * .09, .01, .22, .65);
+        o.connect(g); g.connect(ana); o.start(t + i * .09); o.stop(t + i * .09 + .7);
+      });
     },
     // Batan gemi: derin sualtı patlaması, gıcırdayan ahşap gövde, köpüren deniz.
     batma(s = 1) {
