@@ -110,7 +110,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .env-float-bar{position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 15%,#d4dbe2 38%,#d4994f 68%,#8f5b38 93%,#7cffbf 100%);border:1px solid rgba(0,0,0,.75)}
 .env-float-pin{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000}
 .env-kilitli-slotlar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.env-kilit-kutu{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 9px/1 -apple-system,sans-serif;color:rgba(180,168,150,.45);background:rgba(8,10,13,.75);border:1px dashed rgba(160,136,96,.25)}
+.env-kilit-kutu{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px;font:700 8.5px/1.1 -apple-system,sans-serif;text-align:center;color:rgba(180,168,150,.45);background:rgba(8,10,13,.75);border:1px dashed rgba(160,136,96,.25)}
+.env-kilit-kutu.acik-slot{color:#f5d996;border:1px solid rgba(218,176,98,.55);background:rgba(24,20,16,.9)}
+.govde-nokta{width:9px;height:9px;border-radius:50%;border:1.5px solid #ffd479;flex-shrink:0}
 
 /* Metin2 5x6 küçük kutu ızgarası */
 .env-sag{display:flex;flex-direction:column;gap:8px}
@@ -277,15 +279,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
           <rect class="oniz-yama" x="79" y="72" width="11" height="9" rx="1" fill="rgba(76,54,30,.6)" opacity="0"/>
           <rect class="oniz-yama" x="118" y="68" width="9" height="8" rx="1" fill="rgba(76,54,30,.6)" opacity="0"/>
           <!-- Gemi Gövdesi -->
-          <path d="M26 122 L152 120 L166 112 L144 142 Q90 150 38 140 Z" fill="#6b4222" stroke="#d8a84a" stroke-width="1.8"/>
-          <path d="M36 130 H148" stroke="#e4b758" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path class="oniz-govde" d="M26 122 L152 120 L166 112 L144 142 Q90 150 38 140 Z" fill="#1c2c4a" stroke="#f0c85c" stroke-width="1.8"/>
+          <path class="oniz-serit" d="M36 130 H148" stroke="#e0b341" stroke-width="1.8" stroke-dasharray="6 5"/>
           <path d="M148 118 L170 105" stroke="#4a3420" stroke-width="2.8" stroke-linecap="round"/>
         </svg>
-        <div class="env-drop-ipucu">Yelkeni buraya sürükle &amp; bırak</div>
+        <div class="env-drop-ipucu">Yelken veya Gövdeyi buraya bırak</div>
       </div>
       <div id="env-takili-bilgi"></div>
       <div class="env-kilitli-slotlar">
-        <div class="env-kilit-kutu" title="Yakında">Gövde</div>
+        <div class="env-kilit-kutu acik-slot" id="env-govde-slot" title="Takılı Gövde Boyası">Gövde</div>
         <div class="env-kilit-kutu" title="Yakında">Toplar</div>
         <div class="env-kilit-kutu" title="Yakında">Mürettebat</div>
       </div>

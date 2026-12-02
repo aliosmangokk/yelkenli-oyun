@@ -98,36 +98,49 @@ export function gemiYap() {
   mk(new THREE.BoxGeometry(1.8, .35, 1.6), M.kahve, 1.8, guverteY(1.8) + .15, 0);
   mk(new THREE.BoxGeometry(1.4, .35, 1.4), M.kahve, -1.6, guverteY(-1.6) + .15, 0);
   mk(new THREE.BoxGeometry(.25, 1.3, 3.6), M.altin, -4.35, guverteY(-4.4) + .6, 0);
-  // direkler ve yelkenler
+  // direkler ve yelkenler — referans fotoğrafa uygun piramit dizilim: ön direkte 3, orta direkte 3, arka direkte 2 kare + kıç üçgen yelkeni
   const yelkenler = [], ipler = []; let anaTepe = 0;
-  [[4.6, 13.5, 6.4], [.3, 16, 7.6], [-3.6, 12.5, 5.6]].forEach(([x, h, L], mi) => {
-    const y0 = guverteY(x); mk(new THREE.CylinderGeometry(.13, .22, h, 10), M.siyah, x, y0 + h / 2, 0);
+  [
+    { x: 4.9, h: 14.5, L: 7.4, kat: [.34, .61, .84], oran: [1, .74, .50] },
+    { x: .2,  h: 17.2, L: 8.8, kat: [.32, .60, .84], oran: [1, .76, .52] },
+    { x: -4.2, h: 12.6, L: 5.4, kat: [.44, .76], oran: [.95, .64] }
+  ].forEach(({ x, h, L, kat, oran }, mi) => {
+    const y0 = guverteY(x); mk(new THREE.CylinderGeometry(.13, .23, h, 10), M.siyah, x, y0 + h / 2, 0);
     for (let b = y0 + 1.2; b < y0 + h - .3; b += 1.6) mk(new THREE.CylinderGeometry(.25, .25, .2, 10), M.altin, x, b, 0);
-    const lv = [.38, .64, .86].map(f => y0 + f * h), ln = [L, L * .8, L * .6];
+    const lv = kat.map(f => y0 + f * h), ln = oran.map(o => L * o);
     lv.forEach((yy, i) => {
       mk(new THREE.CylinderGeometry(.09, .09, ln[i], 6), M.siyah, x + .15, yy, 0).rotation.x = Math.PI / 2;
       [-1, 1].forEach(s => { for (let k = .18; k < .5; k += .16) mk(new THREE.BoxGeometry(.22, .22, .22), M.altin, x + .15, yy, s * ln[i] * k * 2 * .98); });
-      const bot = i ? lv[i - 1] + .15 : y0 + 2, wb = i ? ln[i - 1] * .9 : L * .95;
-      const sm = new THREE.Mesh(yelkenGeo(ln[i] * .92, wb, yy - bot), M.yelken); sm.position.set(x + .35, yy - .1, 0); sm.castShadow = true; sm.receiveShadow = true; grup.add(sm);
-      yelkenler.push({ m: sm, b: .9 + i * .1 });
+      const bot = i ? lv[i - 1] + .28 : y0 + 1.9, wb = i ? ln[i - 1] * .86 : L * 1.02;
+      const sm = new THREE.Mesh(yelkenGeo(ln[i] * .94, wb, yy - bot), M.yelken);
+      sm.position.set(x + .42, yy - .08, 0); sm.castShadow = true; sm.receiveShadow = false; // suya gölge atar, birbirini çamur gibi karartmaz
+      grup.add(sm);
+      yelkenler.push({ m: sm, b: 1.05 + i * .08 });
     });
-    if (mi === 1) { mk(new THREE.CylinderGeometry(.75, .6, .4, 12), M.kahve, x, y0 + h * .7, 0); mk(new THREE.CylinderGeometry(.78, .78, .08, 12), M.altin, x, y0 + h * .7 + .2, 0); anaTepe = y0 + h; }
-    const top = y0 + h * .86; [-1, 1].forEach(s => { for (let k = -1; k <= 1; k++) ipler.push(x, top, 0, x + k * .9 - .6, y0 + .1, s * 2.35); });
+    if (mi === 1) { mk(new THREE.CylinderGeometry(.78, .62, .42, 12), M.kahve, x, y0 + h * .69, 0); mk(new THREE.CylinderGeometry(.82, .82, .09, 12), M.altin, x, y0 + h * .69 + .21, 0); anaTepe = y0 + h; }
+    const top = y0 + h * .85; [-1, 1].forEach(s => { for (let k = -1; k <= 1; k++) ipler.push(x, top, 0, x + k * .9 - .6, y0 + .1, s * 2.35); });
   });
-  // cıvadra, floklar, arka yelken
-  const bd = new THREE.Vector3(Math.cos(.3), Math.sin(.3), 0), bb = new THREE.Vector3(7.1, guverteY(7.1) + .45, 0), uc = bb.clone().addScaledVector(bd, 7);
-  const bs = mk(new THREE.CylinderGeometry(.09, .16, 7, 8), M.siyah, 0, 0, 0); bs.position.copy(bb).addScaledVector(bd, 3.5); bs.rotation.z = -(Math.PI / 2 - .3);
-  const ucgen = (a, b, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M.yelkenDuz); m.castShadow = true; grup.add(m); };
-  const fx = 4.6, fy = guverteY(4.6), orta = bb.clone().addScaledVector(bd, 4);
-  ucgen(uc.toArray(), [fx + .2, fy + 13.5 * .84, 0], [fx + .8, fy + 2.2, 0]); ucgen(orta.toArray(), [fx + .2, fy + 13.5 * .6, 0], [fx + .9, fy + 1.8, 0]);
-  const mz = -3.6, my = guverteY(-3.6), sp = new THREE.BufferGeometry();
-  sp.setAttribute('position', new THREE.Float32BufferAttribute([mz - .2, my + 2.3, 0, mz - .2, my + 8.6, 0, mz - 5, my + 3.2, 0, mz - .2, my + 8.6, 0, mz - 5, my + 6.4, 0, mz - 5, my + 3.2, 0], 3)); sp.computeVertexNormals();
-  const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; grup.add(spk);
-  mk(new THREE.CylinderGeometry(.07, .07, 5, 6), M.siyah, mz - 2.6, my + 3.2, 0).rotation.z = Math.PI / 2;
-  ipler.push(...uc.toArray(), fx, fy + 13.5, 0, fx, fy + 13.5, 0, .3, guverteY(.3) + 16, 0, .3, guverteY(.3) + 16, 0, -3.6, my + 12.5, 0, -3.6, my + 12.5, 0, -8, guverteY(-8) + 1.5, 0);
+  // cıvadra, önde 2 net flok yelkeni, arkada kıç randa yelkeni
+  const bd = new THREE.Vector3(Math.cos(.32), Math.sin(.32), 0), bb = new THREE.Vector3(7.1, guverteY(7.1) + .45, 0), uc = bb.clone().addScaledVector(bd, 7.6);
+  const bs = mk(new THREE.CylinderGeometry(.09, .16, 7.6, 8), M.siyah, 0, 0, 0); bs.position.copy(bb).addScaledVector(bd, 3.8); bs.rotation.z = -(Math.PI / 2 - .32);
+  const ucgen = (a, b, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M.yelkenDuz); m.castShadow = true; m.receiveShadow = false; grup.add(m); };
+  const fx = 4.9, fy = guverteY(4.9), orta = bb.clone().addScaledVector(bd, 4.3);
+  ucgen(uc.toArray(), [fx + .25, fy + 14.5 * .85, 0], [fx + .9, fy + 2.1, 0]); ucgen(orta.toArray(), [fx + .25, fy + 14.5 * .60, 0], [fx + .95, fy + 1.8, 0]);
+  const mz = -4.2, my = guverteY(-4.2), sp = new THREE.BufferGeometry();
+  sp.setAttribute('position', new THREE.Float32BufferAttribute([mz - .2, my + 2.2, 0, mz - .2, my + 8.8, 0, mz - 5.2, my + 3.1, 0, mz - .2, my + 8.8, 0, mz - 5.2, my + 6.5, 0, mz - 5.2, my + 3.1, 0], 3)); sp.computeVertexNormals();
+  const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
+  mk(new THREE.CylinderGeometry(.07, .07, 5.2, 6), M.siyah, mz - 2.7, my + 3.1, 0).rotation.z = Math.PI / 2;
+  ipler.push(...uc.toArray(), fx, fy + 14.5, 0, fx, fy + 14.5, 0, .2, guverteY(.2) + 17.2, 0, .2, guverteY(.2) + 17.2, 0, -4.2, my + 12.6, 0, -4.2, my + 12.6, 0, -8, guverteY(-8) + 1.5, 0);
+  // kıç kaptan kamarası: 3 sıcak parlayan pirinç fener (sıfır maliyetli kahraman gemi detayı)
+  const fenerCam = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa630, emissiveIntensity: 1.4, roughness: .2 });
+  [-1.05, 0, 1.05].forEach((fz, fi) => {
+    const fy0 = guverteY(-7.7) + 1.7 + (fi === 1 ? .28 : 0);
+    mk(new THREE.CylinderGeometry(.22, .18, .48, 6), fenerCam, -7.85, fy0, fz);
+    mk(new THREE.ConeGeometry(.27, .24, 6), M.altin, -7.85, fy0 + .34, fz);
+  });
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
-  const bayrakG = new THREE.PlaneGeometry(2.2, 1.3, 10, 4); bayrakG.translate(1.1, 0, 0);
-  const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ color: 0x6a2bb0, side: THREE.DoubleSide, roughness: .8 }), .3, anaTepe + .2, 0); bayrak.userData.bayrak = true;
+  const bayrakG = new THREE.PlaneGeometry(2.6, 1.25, 10, 4); bayrakG.translate(1.3, 0, 0);
+  const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ color: 0x6a2bb0, side: THREE.DoubleSide, roughness: .8 }), .2, anaTepe + .2, 0); bayrak.userData.bayrak = true;
   // yan süslemeler: lumbozlar, çapa, altın şeritler, küpeşte
   const yanaKoy = (o, x, y, s, out) => {
     const e = .05, hx = (govdeGenislik(x + e, y) - govdeGenislik(x - e, y)) / (2 * e), hy = (govdeGenislik(x, y + e) - govdeGenislik(x, y - e)) / (2 * e);
@@ -148,43 +161,47 @@ export function gemiYap() {
   const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, .24, 8), M.celik); bk.castShadow = true; grup.add(bk);
   [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .21))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .06, 6), M.altin)); });
   mk(new THREE.SphereGeometry(.22, 10, 8), M.altin, 9.9, 1.8, 0);
-  yelkenler.forEach(y => yelkenSisir(y.m.geometry, 2.2 * y.b));
+  yelkenler.forEach(y => yelkenSisir(y.m.geometry, 2.75 * y.b)); // tepeden bakışta dolgun, ışık alan kavis
   birlestir(grup, o => o === bayrak); // yelkenler dahil tüm sabit parçalar: malzeme başına tek çizim
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
-// Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).
-export function kaplamaUygula(k) {
-  // Yelkenler gölgede de rengini korusun diye kendi dokusuyla hafif ışık verir.
-  M.yelken.emissive.set(0xffffff); M.yelken.emissiveIntensity = .16; M.yelkenDuz.emissive.set(k.yelken); M.yelkenDuz.emissiveIntensity = .14;
-  M.yan.map = govdeDokusu(k); M.yan.needsUpdate = true;
-  M.yelken.map = M.yelken.emissiveMap = yelkenDokusu(k); M.yelken.needsUpdate = true; M.yelkenDuz.color.set(k.yelken);
-  M.altin.color.set(k.susleme); M.siyah.color.set(k.direk);
+// Gövde boyasını bağımsız olarak ana gemiye uygular (envanterden sürükle-bırak).
+export function govdeBoyaUygula(boya) {
+  if (M.yan.map) M.yan.map.dispose();
+  M.yan.map = govdeDokusu(boya); M.yan.needsUpdate = true;
+  M.altin.color.set(boya.susleme);
+  M.siyah.color.set(boya.direk);
 }
 
-// Renk hex → [r,g,b] ve float değerine göre yıpranmış/soluk kahverengi geçişli nihai renk hesabı.
+// Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).
+export function kaplamaUygula(k) {
+  govdeBoyaUygula(k);
+  M.yelken.emissive.set(0xffffff); M.yelken.emissiveIntensity = .18; M.yelkenDuz.emissive.set(k.yelken); M.yelkenDuz.emissiveIntensity = .16;
+  M.yelken.map = M.yelken.emissiveMap = yelkenDokusu(k); M.yelken.needsUpdate = true; M.yelkenDuz.color.set(k.yelken);
+}
+
+// Renk hex → float yüzdesine göre parlak (%0–10) → sıradan kahverengi eski bez (%55–100) renk dönüşümü.
 export function floatRenk(hex, f) {
   const n = parseInt(hex.replace('#', ''), 16);
   let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  // Float 0..0.07: ekstra canlı & parlak; 0.15..0.94: kahverengi/toprak tonuna ve solukluğa kayar; 0.95+: yosunlu hayalet tonu
-  if (f < .07) {
-    const boost = 1 + (.07 - f) * 1.9;
-    r = Math.min(255, r * boost + 10); g = Math.min(255, g * boost + 10); b = Math.min(255, b * boost + 8);
-  } else if (f >= .95) {
-    // Lanetli / Hayalet yüksek float
-    r = r * .42 + 62; g = g * .55 + 78; b = b * .48 + 64;
+  if (f < .10) {
+    // %0–10 Tersane Çıkışı: ekstra canlı, mücevher gibi parlak
+    const boost = 1 + (.10 - f) * 1.6;
+    r = Math.min(255, r * boost + 12); g = Math.min(255, g * boost + 12); b = Math.min(255, b * boost + 8);
   } else {
-    const w = Math.min(1, (f - .07) / .87);
+    // %10→%100: giderek doygunluk kaybolur, sıcak kahverengi/eski çuval bezine (#866644) dönüşür
+    const w = Math.min(1, (f - .10) / .90);
     const gri = r * .3 + g * .59 + b * .11;
-    // Önce doygunluk düşer, ardından yıpranmış kahverengi/eski bez tonuna (#785b3c) yaklaşır
-    const desat = w * .52;
+    const desat = Math.min(.78, w * .82);
     r = r * (1 - desat) + gri * desat;
     g = g * (1 - desat) + gri * desat;
     b = b * (1 - desat) + gri * desat;
-    const kahve = Math.pow(w, 1.15) * .62;
-    r = r * (1 - kahve) + 118 * kahve;
-    g = g * (1 - kahve) + 90 * kahve;
-    b = b * (1 - kahve) + 60 * kahve;
+    // Kahverengiye güçlü kayış (özellikle %55 üstünde çok belirgin sıradan kahve bez)
+    const kahve = Math.pow(w, .95) * .84;
+    r = r * (1 - kahve) + 132 * kahve;
+    g = g * (1 - kahve) + 99 * kahve;
+    b = b * (1 - kahve) + 66 * kahve;
     const koyu = 1 - w * .18;
     r *= koyu; g *= koyu; b *= koyu;
   }
@@ -192,89 +209,107 @@ export function floatRenk(hex, f) {
   return '#' + c(r) + c(g) + c(b);
 }
 
-// Prosedürel Float'lı yelken dokusu: düşük float parlak & altın dikişli; yüksek float kahverengi, yamalı ve barut isli.
+// Yüzde dilimli yamalı Float yelken dokusu (sıfır ekstra 3D yük — tek 512x512 kanvas):
+// %0-10: 0 yama parlak ipek · %10-30: 1 küçük yama · %30-55: 2 yama · %55-80: 4 belirgin kahve yama + is · %80-100: 6 çuval yama + yoğun is + delik/yırtık.
 function floatYelkenDokusu(esya) {
   const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
   let s = (esya.tohum || 137) * 9301 + 49297;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const yamaSayi = f < .10 ? 0 : f < .30 ? 1 : f < .55 ? 2 : f < .80 ? 4 : 6;
   return doku(512, 512, g => {
     g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
     // Kumaş panelleri & dikiş izleri
-    for (let x = 0; x < 512; x += 40) {
-      g.fillStyle = (x / 40) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.045)';
-      g.fillRect(x, 0, 40, 512);
-      g.fillStyle = f < .07 ? 'rgba(255,220,130,.24)' : `rgba(60,45,30,${.14 + f * .2})`;
+    for (let x = 0; x < 512; x += 42) {
+      g.fillStyle = (x / 42) % 2 ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.045)';
+      g.fillRect(x, 0, 42, 512);
+      g.fillStyle = f < .10 ? 'rgba(255,226,138,.28)' : `rgba(58,40,22,${.14 + f * .22})`;
       g.fillRect(x, 0, 2, 512);
     }
     // Kumaş dokuma taneciği
     for (let i = 0; i < 1200; i++) {
-      g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.03 + f * .04})` : 'rgba(255,255,255,.035)';
+      g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.028 + f * .045})` : 'rgba(255,255,255,.032)';
       g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
     }
-    // Düşük float (<0.07): ipek parlama şeridi + altın kenar süsü
-    if (f < .07) {
+    // %0-10: ipek parıltısı
+    if (f < .10) {
       const sh = g.createLinearGradient(0, 0, 512, 512);
-      sh.addColorStop(0, 'rgba(255,255,240,.22)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,235,170,.16)');
+      sh.addColorStop(0, 'rgba(255,255,245,.26)'); sh.addColorStop(.48, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,232,155,.18)');
       g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
     }
-    // Kenar gölgesi ve alt kirlenme (float arttıkça koyulaşır)
-    const kenar = g.createRadialGradient(256, 230, 110, 256, 256, 380);
-    kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(48,32,16,${.22 + f * .45})`);
+    // Kenar gölgesi (yüksek floatta belirgin kirlenme)
+    const kenar = g.createRadialGradient(256, 235, 115, 256, 256, 380);
+    kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(42,26,12,${.18 + f * .46})`);
     g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
-    // Pusula yıldızı arması (yüksek floatta biraz aşınmış ve soluk)
-    g.save(); g.translate(256, 270); g.globalAlpha = Math.max(.38, .92 - f * .45);
-    g.strokeStyle = esya.amblem; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
+    // Merkez pusula yıldızı arması (yüksek floatta soluk & silik)
+    g.save(); g.translate(256, 265); g.globalAlpha = Math.max(.22, .95 - f * .72);
+    g.strokeStyle = esya.amblem; g.lineWidth = 17; g.beginPath(); g.arc(0, 0, 122, 0, Math.PI * 2); g.stroke();
     const yildiz = (r1, r2, n, c, don) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
-    yildiz(152, 30, 4, esya.amblem, -Math.PI / 2); yildiz(88, 22, 4, esya.amblem2 || esya.amblem, -Math.PI / 4);
-    g.fillStyle = renk; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
+    yildiz(158, 32, 4, esya.amblem, -Math.PI / 2); yildiz(92, 24, 4, esya.amblem2 || esya.amblem, -Math.PI / 4);
+    g.fillStyle = renk; g.beginPath(); g.arc(0, 0, 17, 0, Math.PI * 2); g.fill();
     g.restore();
-    // Orta-yüksek float (>0.32): dikilmiş eski kumaş yamaları & barut isi lekeleri
-    if (f > .32) {
-      const yamaSayi = Math.floor((f - .25) * 11);
-      for (let i = 0; i < yamaSayi; i++) {
-        const px = 45 + rnd() * 360, py = 45 + rnd() * 380, pw = 36 + rnd() * 58, ph = 28 + rnd() * 50;
-        g.save(); g.translate(px, py); g.rotate((rnd() - .5) * .3);
-        g.fillStyle = `rgba(92,68,42,${.32 + f * .32})`; g.fillRect(0, 0, pw, ph);
-        g.strokeStyle = 'rgba(35,22,10,.6)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(0, 0, pw, ph);
-        g.restore();
+    // Yüzde dilimine göre belirgin dikişli çuval/bez yamaları
+    const yamaTonlar = ['#9c7b52', '#7a5a38', '#ad8c62', '#684a2d', '#8c6d48'];
+    for (let i = 0; i < yamaSayi; i++) {
+      const px = 44 + rnd() * 345, py = 46 + rnd() * 355, pw = 56 + rnd() * 64, ph = 46 + rnd() * 56;
+      g.save(); g.translate(px + pw / 2, py + ph / 2); g.rotate((rnd() - .5) * .35);
+      g.fillStyle = yamaTonlar[i % yamaTonlar.length];
+      g.globalAlpha = .72 + f * .22;
+      g.fillRect(-pw / 2, -ph / 2, pw, ph);
+      // Kaba çuval dokusu çizgileri
+      g.strokeStyle = 'rgba(35,22,10,.28)'; g.lineWidth = 1.5;
+      for (let xx = -pw / 2 + 6; xx < pw / 2; xx += 7) { g.beginPath(); g.moveTo(xx, -ph / 2); g.lineTo(xx, ph / 2); g.stroke(); }
+      for (let yy = -ph / 2 + 6; yy < ph / 2; yy += 7) { g.beginPath(); g.moveTo(-pw / 2, yy); g.lineTo(pw / 2, yy); g.stroke(); }
+      // Koyu kalın yama dikişleri (çapraz dikişler)
+      g.globalAlpha = .9; g.strokeStyle = '#24160a'; g.lineWidth = 3; g.strokeRect(-pw / 2, -ph / 2, pw, ph);
+      g.lineWidth = 2.4;
+      for (let xx = -pw / 2 + 8; xx < pw / 2 - 4; xx += 12) {
+        g.beginPath(); g.moveTo(xx, -ph / 2 - 5); g.lineTo(xx, -ph / 2 + 5); g.moveTo(xx, ph / 2 - 5); g.lineTo(xx, ph / 2 + 5); g.stroke();
       }
-      const isSayi = Math.floor((f - .3) * 14);
+      for (let yy = -ph / 2 + 8; yy < ph / 2 - 4; yy += 12) {
+        g.beginPath(); g.moveTo(-pw / 2 - 5, yy); g.lineTo(-pw / 2 + 5, yy); g.moveTo(pw / 2 - 5, yy); g.lineTo(pw / 2 + 5, yy); g.stroke();
+      }
+      g.restore();
+    }
+    // %45 üstü: barut isi lekeleri
+    if (f >= .45) {
+      const isSayi = Math.floor((f - .40) * 18);
       for (let i = 0; i < isSayi; i++) {
-        const ix = rnd() * 512, iy = rnd() * 512, ir = 26 + rnd() * 68;
-        const gr = g.createRadialGradient(ix, iy, 4, ix, iy, ir);
-        gr.addColorStop(0, `rgba(28,18,10,${.28 + f * .35})`); gr.addColorStop(1, 'rgba(28,18,10,0)');
+        const ix = rnd() * 512, iy = rnd() * 512, ir = 30 + rnd() * 75;
+        const gr = g.createRadialGradient(ix, iy, 5, ix, iy, ir);
+        gr.addColorStop(0, `rgba(22,14,8,${.32 + f * .35})`); gr.addColorStop(1, 'rgba(22,14,8,0)');
         g.fillStyle = gr; g.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
       }
     }
-    // Çok yüksek float (>0.65): koyu barut yanığı / küçük gülle delikleri
-    if (f > .65) {
-      const delik = Math.floor((f - .6) * 12);
+    // %75 üstü: gülle delikleri ve alt kenarda yıpranmış yırtık görünümü
+    if (f >= .75) {
+      const delik = Math.floor((f - .70) * 18);
       for (let i = 0; i < delik; i++) {
-        const dx = 60 + rnd() * 390, dy = 60 + rnd() * 390, dr = 6 + rnd() * 14;
-        g.fillStyle = 'rgba(22,14,8,.82)'; g.beginPath(); g.arc(dx, dy, dr, 0, 6.283); g.fill();
-        g.strokeStyle = 'rgba(75,52,32,.6)'; g.lineWidth = 3; g.stroke();
+        const dx = 65 + rnd() * 380, dy = 70 + rnd() * 365, dr = 8 + rnd() * 14;
+        g.fillStyle = 'rgba(18,12,7,.88)'; g.beginPath(); g.arc(dx, dy, dr, 0, 6.283); g.fill();
+        g.strokeStyle = 'rgba(72,48,26,.7)'; g.lineWidth = 3; g.stroke();
       }
     }
-    // Kenar halatı / düşük floatta altın çerçeve
-    g.fillStyle = f < .07 ? 'rgba(235,195,95,.85)' : 'rgba(65,48,32,.62)';
-    g.fillRect(0, 0, 512, 9); g.fillRect(0, 503, 512, 9); g.fillRect(0, 0, 7, 512); g.fillRect(505, 0, 7, 512);
+    // Kenar halatı / %0–10'da çift altın dikişli şerit
+    g.fillStyle = f < .10 ? '#f0c862' : 'rgba(62,44,26,.68)';
+    g.fillRect(0, 0, 512, 10); g.fillRect(0, 502, 512, 10); g.fillRect(0, 0, 8, 512); g.fillRect(504, 0, 8, 512);
+    if (f < .10) { g.strokeStyle = 'rgba(255,245,195,.85)'; g.lineWidth = 2; g.strokeRect(16, 16, 480, 480); }
   });
 }
 
-// Envanterden seçilen/sürüklenen yelkeni ana geminin yelkenlerine uygular.
+// Envanterden seçilen/sürüklenen yelkeni ana geminin tüm yelkenlerine uygular.
 export function yelkenFloatUygula(esya) {
   const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
   const d = floatYelkenDokusu(esya);
   if (M.yelken.map) M.yelken.map.dispose();
   M.yelken.map = M.yelken.emissiveMap = d;
-  M.yelken.roughness = f < .07 ? .42 : Math.min(1, .75 + f * .25);
-  M.yelken.metalness = f < .07 ? .18 : 0;
-  M.yelken.emissive.set(f >= .95 ? 0x9effc8 : 0xffffff);
-  M.yelken.emissiveIntensity = f < .07 ? .28 : f >= .95 ? .3 : .13;
+  M.yelken.roughness = f < .10 ? .36 : Math.min(1, .76 + f * .24);
+  M.yelken.metalness = f < .10 ? .2 : 0;
+  M.yelken.emissive.set(0xffffff);
+  M.yelken.emissiveIntensity = f < .10 ? .32 : Math.max(.1, .22 - f * .11);
   M.yelken.needsUpdate = true;
   M.yelkenDuz.color.set(renk);
-  M.yelkenDuz.emissive.set(f >= .95 ? 0x6ef5b0 : renk);
-  M.yelkenDuz.emissiveIntensity = f < .07 ? .24 : f >= .95 ? .24 : .12;
+  M.yelkenDuz.emissive.set(renk);
+  M.yelkenDuz.emissiveIntensity = f < .10 ? .28 : Math.max(.08, .18 - f * .09);
   M.yelkenDuz.roughness = M.yelken.roughness;
   M.yelkenDuz.needsUpdate = true;
 }

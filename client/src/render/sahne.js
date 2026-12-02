@@ -6,7 +6,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 
 // Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + parlama + renk düzeltme).
 export const SIS = new THREE.Color(0x3a9fbd);
-export const GUNES = new THREE.Vector3(-.55, .72, -.25).normalize();
+// Güneş hafif sol-önden vurur: yelkenlerin kameraya bakan yüzü doğrudan sıcak güneş ışığı alır, renkler ve kıvrımlar patlar.
+export const GUNES = new THREE.Vector3(-.52, .80, .42).normalize();
 // Kamera yönü: hep aynı açı (yaklaşık 55° yukarıdan, hafif sağdan). Ortografik kamera → perspektif bozulması yok, gerçek 2.5D görünüm.
 export const KAMERA_YON = new THREE.Vector3(.12, .82, .56).normalize();
 // Kameranın ekran-sağ ve ekran-yukarı yönleri (dünya uzayında): 2.5D ada görsellerini zemine eşlemek için.
@@ -27,8 +28,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   let gorus = 148; // ekranın dikeyde gösterdiği dünya yüksekliği (büyüdükçe daha geniş alan)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
-  S.add(new THREE.HemisphereLight(0xeaf6ff, 0x2a5a6a, .9));
-  const gunes = new THREE.DirectionalLight(0xfff0d8, 1.25); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
+  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
   Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
@@ -48,10 +49,11 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
   let sars = 0, sarsGuc = 0; // kritikte hafif ekran sarsıntısı
   const sarsit = (guc = 1.1, sure = .35) => { sarsGuc = Math.max(sarsGuc, guc); sars = Math.max(sars, sure); };
-  // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır.
-  function kameraTakip(x, z, hedefGorus, dt) {
-    if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 3); boyutla(); }
-    bak.lerp(yeniBak.set(x, 2, z), Math.min(1, dt * 5));
+  // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır. sagKayma: envanter açıkken gemiyi sol vitrine alır.
+  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0) {
+    if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 4.5); boyutla(); }
+    yeniBak.set(x, 2, z).addScaledVector(KAMERA_SAG, sagKayma);
+    bak.lerp(yeniBak, Math.min(1, dt * 5.5));
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
     if (sars > 0) { sars -= dt; const g = sarsGuc * Math.max(0, sars) / .35; C.position.x += (Math.random() - .5) * 2 * g; C.position.z += (Math.random() - .5) * 2 * g; if (sars <= 0) sarsGuc = 0; }
     gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);

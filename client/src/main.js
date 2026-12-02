@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula } from './render/gemi.js';
+import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula } from './render/gemi.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
@@ -77,7 +77,15 @@ const env = envanterKur({
     yelkenFloatUygula(esya);
     if (!ilk) {
       ses.yelkenTak();
-      bildirim = 'Yelken takıldı: ' + esya.ad + ' (' + esya.float.toFixed(3) + ')';
+      bildirim = 'Yelken takıldı: ' + esya.ad + ' (%' + Math.round(esya.float * 100) + ')';
+      bildirimSure = 2.2;
+    }
+  },
+  govdeTakildi(boya, ilk) {
+    govdeBoyaUygula(boya);
+    if (!ilk) {
+      ses.yelkenTak();
+      bildirim = 'Gövde boyandı: ' + boya.ad;
       bildirimSure = 2.2;
     }
   },
@@ -139,7 +147,7 @@ function yetGuncelle() {
 }
 
 // ---- girdi ----
-const UZAK = 148, YAKIN = 34; // kamera görüş alanı (dünya birimi): büyüdükçe daha geniş alan görünür
+const UZAK = 118, YAKIN = 36; // daha yakından, gemi ve yelken detaylarını net gösteren varsayılan kamera + Scroll ile 36..155 arası zoom
 let hedef = null, yakinlik = UZAK, batirilan = 0;
 let isaretP = null, isaretDusman = null; // sol tık veya fare üstü atışla düşmana kilitlenir
 const nisanP = new THREE.Vector3();
@@ -170,7 +178,8 @@ function hedefKilitle(p, sessiz = false) {
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   kilitle: p => hedefKilitle(p, false),
-  yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
+  yakinlik: () => { yakinlik = yakinlik > 60 ? YAKIN : UZAK; },
+  zoom: dy => { yakinlik = Math.max(36, Math.min(155, yakinlik + (dy > 0 ? 10 : -10))); },
   kalkan: () => { if (kalkanAc(oyuncu)) yetVur('r'); },
   envanter: () => env.acKapa(),
   envanterKapat: () => env.acKapa(false),
@@ -342,7 +351,8 @@ function adim(dt) {
   // kıç izi: kısa (eskisinin ~%40'ı), geniş ve hafif
   if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt);
+  // Envanter (Z) açıkken kamera gemiye yumuşakça yaklaşıp sol vitrine alır → yelken/gövde değişimini canlı 3D yakından izlersin!
+  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 46 : yakinlik, dt, env.acik ? 14 : 0);
   yetGuncelle();
   if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;
