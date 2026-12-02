@@ -20,17 +20,17 @@ void main(){vec2 p=vW.xz;
 // Boyanmış 2.5D deniz: parlak turkuaz zemin, koyu mavi derin lekeler, el çizimi gibi kısa dalga fırça izleri, kıyıda açık sığlık.
 vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
 float b=fbm(p*.009+vec2(t*.006,0.)), b2=fbm(p*.03-vec2(0.,t*.01));
-vec3 derin=vec3(.07,.42,.66), orta=vec3(.12,.63,.78), acik=vec3(.27,.78,.84);
-vec3 col=mix(derin,orta,smoothstep(.3,.62,b));col=mix(col,acik,smoothstep(.55,.85,b2)*.35);
-float w=fbm(q*vec2(.05,.16)+vec2(t*.05,0.));
-float firca=smoothstep(.8,.97,.5+.5*sin(q.y*.85+w*9.+t*.5))*smoothstep(.4,.75,fbm(p*.07+vec2(3.,t*.02)));
-col=mix(col,vec3(.62,.9,.93),firca*.5);
-float n3=fbm(p*1.4-vec2(t*.35,t*.1));col*=.93+.12*n3;
-float kopukCizgi=smoothstep(.66,.74,fbm(q*vec2(.04,.22)+vec2(t*.04,0.)))*smoothstep(.45,.7,n3);col=mix(col,vec3(.9,.98,.99),kopukCizgi*.45);
+vec3 derin=vec3(.09,.40,.58), orta=vec3(.13,.55,.68), acik=vec3(.24,.66,.73); // daha yumuşak, göz yormayan tonlar
+vec3 col=mix(derin,orta,smoothstep(.3,.62,b));col=mix(col,acik,smoothstep(.55,.85,b2)*.2);
+float w=fbm(q*vec2(.05,.16)+vec2(t*.025,0.));
+float firca=smoothstep(.8,.97,.5+.5*sin(q.y*.85+w*9.+t*.25))*smoothstep(.4,.75,fbm(p*.07+vec2(3.,t*.02)));
+col=mix(col,vec3(.5,.8,.86),firca*.2);
+float n3=fbm(p*1.4-vec2(t*.18,t*.05));col*=.97+.05*n3;
+float kopukCizgi=smoothstep(.66,.74,fbm(q*vec2(.04,.22)+vec2(t*.04,0.)))*smoothstep(.45,.7,n3);col=mix(col,vec3(.8,.92,.94),kopukCizgi*.16);
 float sh=0.,kum=0.;for(int i=0;i<4;i++){float d=length(p-isl[i].xy)-isl[i].z;sh=max(sh,1.-smoothstep(-6.,34.,d));kum=max(kum,1.-smoothstep(-8.,8.,d));}
 col=mix(col,vec3(.38,.86,.84),sh*.7);col=mix(col,vec3(.74,.84,.68),kum*.45);
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
-vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*.18;
+vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*.06;
 gl_FragColor=vec4(col,1.);}`
   });
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz); // önce deniz, sonra ada katmanı, sonra gemiler

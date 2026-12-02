@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { doku } from './doku.js';
 import { birlestir } from './birlestir.js';
-import { dalga, RUZGAR } from '../../../shared/sim.js';
+import { dalga } from '../../../shared/sim.js';
 
 // Kodla çizilen fırkateyn: gri çelik gövde, altın lumbozlar, üç direk, kare yelkenler, mahmuzlu pruva.
 export const guverteY = x => 1.6 + .3 * (x / 8) ** 2;
@@ -216,5 +216,5 @@ export function yelkenSisir(geo, bl) {
 export function yelkenGuncelle(ana, s, t, fr) {
   const fp = ana.bayrakG.attributes.position;
   for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 2.6 - t * 7) * .18 * x); }
-  fp.needsUpdate = true; ana.bayrak.rotation.y = RUZGAR - s.h + Math.PI;
+  fp.needsUpdate = true; ana.bayrak.rotation.y = Math.PI; // bayrak kıça doğru dalgalanır
 }

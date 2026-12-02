@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AYAR, RUZGAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
+import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
@@ -10,7 +10,7 @@ import { modelYukle } from './render/model.js';
 import { girdiKur } from './girdi.js';
 
 // ---- kurulum ----
-const hud = document.getElementById('hud'), wa = document.getElementById('wa');
+const hud = document.getElementById('hud');
 const { R, S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
@@ -155,7 +155,6 @@ function adim(dt) {
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
       ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + oyuncu.hp + ' · Kalkan ' + (oyuncu.sh > 0 ? 'açık' : oyuncu.shCd > 0 ? Math.ceil(oyuncu.shCd) + ' sn' : 'hazır') + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
-    wa.style.transform = 'rotate(' + (90 - RUZGAR * 180 / Math.PI) + 'deg)';
   }
   ciz();
 }

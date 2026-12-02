@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ADALAR, RUZGAR } from '../../../shared/sim.js';
+import { ADALAR } from '../../../shared/sim.js';
 import { doku } from './doku.js';
 import { GUNES } from './sahne.js';
 import kaleLimani from '../../../adalar/ada_buyuk_kale_limani_seffaf.png';
@@ -36,7 +36,7 @@ export function dunyaKur(S) {
     const sd = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bulutDoku, color: 0x000000, transparent: true, depthWrite: false, opacity: .12 })); sd.rotation.x = -Math.PI / 2; sd.scale.set(sx, sz, 1);
     S.add(m, sd); bulutlar.push({ m, sd, x: (Math.random() - .5) * 600, z: (Math.random() - .5) * 600, y });
   }
-  const cwx = Math.cos(RUZGAR) * 2.2, cwz = -Math.sin(RUZGAR) * 2.2;
+  const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   return {
     guncelle(t, dt, px, pz, kamera) {
       adalar.forEach(m => m.quaternion.copy(kamera.quaternion)); // ada görseli hep kameraya dönük

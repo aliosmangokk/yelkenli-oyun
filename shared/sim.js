@@ -10,12 +10,12 @@ export const AYAR = {
   menzilMin: 10, menzilMax: 95, menzilHiz: 57, // Q menzili ve dolma hızı (birim/sn) — en uzağa ~1.5 sn'de ulaşır
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 23.5,           // en yüksek hız (11 → 12.65 → 16.8 → %40 daha → 23.5)
+  azamiHiz: 28.2,           // sabit seyir hızı (rüzgâr yok; 23.5'in %20 fazlası)
   donus: 1.875,             // dönüş hızı çarpanı (2 Ara: %25, sonra %50 daha artırıldı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
 };
-export const RUZGAR = 0.9;
+// (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
 export const ADALAR = [[0, -110, 73], [175, 30, 59], [-180, 50, 63], [30, 225, 63]];
 // Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
@@ -44,7 +44,7 @@ export function yeniGemi(o = {}) {
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
 export function oyuncuSur(s, hedef, dt) {
-  const wf = .55 + .45 * (1 + Math.cos(s.h - RUZGAR)) / 2, MAX = AYAR.azamiHiz * wf;
+  const MAX = AYAR.azamiHiz; // sabit hız
   const go = !!hedef && s.hp > 0;
   if (go) {
     const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0;
@@ -52,8 +52,8 @@ export function oyuncuSur(s, hedef, dt) {
       const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (.6 + .75 * Math.min(1, s.v / 5)) * AYAR.donus * dt;
       tr = Math.max(-lim, Math.min(lim, da));
     }
-    s.h += tr; s.turn += (tr / dt - s.turn) * .1; s.v += (MAX - s.v) * Math.min(1, dt * .8);
-  } else { s.v = Math.max(0, s.v - 3 * dt); s.turn *= .95; }
+    s.h += tr; s.turn += (tr / dt - s.turn) * .1; s.v = Math.min(MAX, s.v + MAX * 4 * dt); // ~0.25 sn'de tam hız
+  } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= .95; } // ~0.35 sn'de durur
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6); // dururken yelkenler yarı açık
   let nx = s.x + Math.cos(s.h) * s.v * dt, nz = s.z - Math.sin(s.h) * s.v * dt;
   if (adaya(nx, nz, 5)) { nx = s.x; nz = s.z; s.v *= .9; }
