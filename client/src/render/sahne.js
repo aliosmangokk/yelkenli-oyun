@@ -4,48 +4,56 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-// Renderer, sahne, kamera, güneş ışığı ve son işlem (parlama + renk düzeltme).
+// Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + parlama + renk düzeltme).
 export const SIS = new THREE.Color(0x3a9fbd);
 export const GUNES = new THREE.Vector3(-.55, .72, -.25).normalize();
+// Kamera yönü: hep aynı açı (yaklaşık 55° yukarıdan, hafif sağdan). Ortografik kamera → perspektif bozulması yok, gerçek 2.5D görünüm.
+const KAMERA_YON = new THREE.Vector3(.12, .82, .56).normalize();
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu = 2048 }) {
-  const R = new THREE.WebGLRenderer({ antialias: true });
-  R.setPixelRatio(Math.min(devicePixelRatio, pikselOrani)); R.setSize(genislik(), yukseklik());
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoyu = 2048 }) {
+  const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  const dpr = Math.min(devicePixelRatio, pikselOrani); // retina ekranda 2–3x yerine en fazla 1.5x: büyük performans kazancı
+  R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
-  const S = new THREE.Scene(); S.background = SIS; S.fog = new THREE.Fog(SIS, 520, 1100);
-  const C = new THREE.PerspectiveCamera(22, genislik() / yukseklik(), 1, 1600); C.position.set(23, 155, 106);
+  const S = new THREE.Scene(); S.background = SIS;
+  const C = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
+  let gorus = 148; // ekranın dikeyde gösterdiği dünya yüksekliği (büyüdükçe daha geniş alan)
+  const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
+  boyutla();
   S.add(new THREE.HemisphereLight(0xeaf6ff, 0x2a5a6a, .9));
   const gunes = new THREE.DirectionalLight(0xfff0d8, 1.25); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
   Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
-  const kompozitor = new EffectComposer(R);
+  // Kenar yumuşatma: WebGL2'de donanımsal çoklu örnekleme (MSAA x4) ile çizilen ara hedef.
+  const hedef = R.capabilities.isWebGL2
+    ? new THREE.WebGLMultisampleRenderTarget(genislik() * dpr, yukseklik() * dpr, { format: THREE.RGBAFormat })
+    : undefined;
+  const kompozitor = new EffectComposer(R, hedef);
   kompozitor.addPass(new RenderPass(S, C));
-  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik(), yukseklik()), .28, .4, .92));
+  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .28, .4, .92));
   kompozitor.addPass(new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.299,.587,.114));x=mix(vec3(l),x,1.2);x=(x-.5)*1.1+.5;x*=vec3(1.04,1.,.95);x*=mix(.7,1.,smoothstep(.95,.35,length(vUv-.5)));gl_FragColor=vec4(clamp(x,0.,1.),1.);}`
   }));
 
-  addEventListener('resize', () => { R.setSize(genislik(), yukseklik()); C.aspect = genislik() / yukseklik(); C.updateProjectionMatrix(); kompozitor.setSize(genislik(), yukseklik()); });
-
-  const bak = new THREE.Vector3();
-  // Kamera oyuncuyu yukarıdan, hafif açılı ve az perspektifle takip eder.
-  function kameraTakip(x, z, yakinlik, dt) {
-    const d = 44 * yakinlik;
-    C.position.lerp(new THREE.Vector3(x + d * .12, d * .82, z + d * .56), Math.min(1, dt * 3));
-    bak.lerp(new THREE.Vector3(x, 2, z), Math.min(1, dt * 5)); C.lookAt(bak);
+  const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
+  // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır.
+  function kameraTakip(x, z, hedefGorus, dt) {
+    if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 3); boyutla(); }
+    bak.lerp(yeniBak.set(x, 2, z), Math.min(1, dt * 5));
+    C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
     gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);
   }
   let sonBoyut = '';
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
-    const b = w + 'x' + h; if (b !== sonBoyut) { sonBoyut = b; R.setSize(w, h); C.aspect = w / h; C.updateProjectionMatrix(); kompozitor.setSize(w, h); }
+    const b = w + 'x' + h; if (b !== sonBoyut) { sonBoyut = b; R.setSize(w, h); boyutla(); kompozitor.setSize(w, h); }
     kompozitor.render();
   }
   return { R, S, C, cv, kameraTakip, ciz };

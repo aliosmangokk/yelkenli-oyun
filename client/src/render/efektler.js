@@ -8,13 +8,15 @@ const SICAK = new Set([0xffb347, 0xff6a2a, 0xffd27a, 0x7fe8ff]);
 const tmp = new THREE.Vector3();
 
 export function efektlerKur(S) {
-  const pts = [];
+  // Parçacık havuzu: sabit sayıda sprite önceden yaratılır ve yeniden kullanılır (her efekt için yeni nesne/malzeme yok).
+  const HAVUZ = 700, pts = []; let pi = 0;
+  for (let i = 0; i < HAVUZ; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: yumusakDoku, transparent: true, depthWrite: false })); m.visible = false; m.renderOrder = 4; S.add(m); pts.push({ m, l: 0 }); }
   // x,y,z konum · vx,vy,vz hız · c renk · s boy · L ömür · g yerçekimi · gr büyüme · add ışıltılı karışım
   function puf(x, y, z, vx, vy, vz, c, s, L, g, gr, add) {
-    const ad = add || SICAK.has(c);
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: yumusakDoku, color: c, transparent: true, depthWrite: false, opacity: .9, blending: ad ? THREE.AdditiveBlending : THREE.NormalBlending }));
-    m.position.set(x, y, z); m.scale.setScalar(s * 2); m.renderOrder = 4; S.add(m);
-    pts.push({ m, vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85 });
+    const ad = add || SICAK.has(c), P = pts[pi++ % HAVUZ], mt = P.m.material;
+    mt.color.set(c); mt.blending = ad ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = .9;
+    P.m.position.set(x, y, z); P.m.scale.setScalar(s * 2); P.m.visible = true;
+    Object.assign(P, { vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85 });
   }
   const FG = new THREE.PlaneGeometry(1, 1); FG.rotateX(-Math.PI / 2); const kopuk = []; let ki = 0;
   for (let i = 0; i < 320; i++) { const m = new THREE.Mesh(FG, new THREE.MeshBasicMaterial({ map: yumusakDoku, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; S.add(m); kopuk.push({ m, l: 0, L: 1, vx: 0, vz: 0, s: 1, o: .45, b: 1.6 }); }
@@ -78,9 +80,9 @@ export function efektlerKur(S) {
         const Y = yazilar[i]; Y.l -= dt; if (Y.l <= 0) { S.remove(Y.m); Y.m.material.map.dispose(); Y.m.material.dispose(); yazilar.splice(i, 1); continue; }
         const k = Y.l / Y.L; Y.m.position.y += dt * 6; Y.m.material.opacity = Math.min(1, k * 2.5); const b = 1 + (1 - k) * .25; Y.m.scale.set(26 * b, 6.5 * b, 1);
       }
-      for (let i = pts.length - 1; i >= 0; i--) {
-        const P = pts[i]; P.l -= dt;
-        if (P.l <= 0) { S.remove(P.m); P.m.material.dispose(); pts.splice(i, 1); continue; }
+      for (let i = 0; i < HAVUZ; i++) {
+        const P = pts[i]; if (P.l <= 0) continue; P.l -= dt;
+        if (P.l <= 0) { P.m.visible = false; continue; }
         const k = P.l / P.L; P.vy -= P.g * 14 * dt; P.m.position.x += P.vx * dt; P.m.position.y += P.vy * dt; P.m.position.z += P.vz * dt; P.vx *= .97; P.vz *= .97;
         P.m.scale.setScalar(Math.max(.01, P.s * (1 + (1 - k) * P.gr))); P.m.material.opacity = P.o * k;
       }

@@ -3,6 +3,7 @@ import { ADALAR, LIMAN, RUZGAR, dalga } from '../../../shared/sim.js';
 import { doku } from './doku.js';
 import { M, tekne } from './gemi.js';
 import { GUNES } from './sahne.js';
+import { birlestir } from './birlestir.js';
 
 // Adalar (ağaçlar, kayalar), başlangıç limanı (kasaba, kubbeli bina, rıhtım, iskeleler, kuleli dalgakıranlar),
 // deniz feneri, demirli tekneler ve bulutlar.
@@ -50,7 +51,7 @@ function kule(S, x, z, yuk) {
   const disari = Math.atan2(z - (-40), x); // kuleden denize bakan yöne top
   const top = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 2, 8), demirKoyu); top.rotation.z = Math.PI / 2; top.rotation.y = -disari; top.position.set(Math.cos(disari) * 1.4, yuk + .35, Math.sin(disari) * 1.4); g.add(top);
   const lamba = new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), fenerIsik); lamba.position.set(-1.2, yuk + .9, 0); g.add(lamba);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); S.add(g);
+  S.add(birlestir(g));
 }
 
 // Dalgakıran: iki nokta arasında mazgallı taş duvar.
@@ -60,7 +61,7 @@ function duvarParca(S, [ax, az], [bx, bz]) {
   const gt = tasMat(L / 3.5, 1), gov = new THREE.Mesh(new THREE.BoxGeometry(L, 2.8, 3.2), gt); gov.position.y = .8; g.add(gov);
   const tab = new THREE.Mesh(new THREE.BoxGeometry(L, .9, 3.8), tasKoyu); tab.position.y = -.5; g.add(tab);
   for (let x = -L / 2 + .8; x < L / 2 - .5; x += 1.8) [-1.35, 1.35].forEach(zz => { const m = new THREE.Mesh(new THREE.BoxGeometry(.9, .7, .5), tas); m.position.set(x, 2.55, zz); g.add(m); });
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); S.add(g);
+  S.add(birlestir(g));
 }
 
 function limanKur(S, g, r) {
@@ -117,7 +118,7 @@ export function dunyaKur(S, anaGemi) {
       const lamba = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 1.2, 10), new THREE.MeshStandardMaterial({ color: 0xffe08a, emissive: 0xffc040, emissiveIntensity: 1.4 })); lamba.position.y = 9.6;
       const kapak = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.4, 10), mat(0x3a3a3a)); kapak.position.y = 10.9; lt.add(lamba, kapak); lt.position.set(r * .95, 1, -r * .35); g.add(lt);
     }
-    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); S.add(g);
+    S.add(birlestir(g)); // ada ve üstündeki her şey: malzeme başına tek çizim
   });
   const L = ADALAR[LIMAN.ada];
   for (let k = 0; k < 14; k++) { // açık denizde kayalar (liman çevresine koyma)

@@ -27,7 +27,7 @@ float sh=0.,fo=0.;for(int i=0;i<4;i++){float d=length(p-isl[i].xy)-isl[i].z*1.22
 col=mix(col,vec3(.32,.78,.80),sh*.75);col=mix(col,vec3(.93,.98,.96),fo*.75*(.55+.45*n3));
 col+=vec3(.05)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n2-.5,0.,n3-.5)*.3);col+=pow(max(dot(reflect(-sun,nn),v),0.),60.)*vec3(1.,.97,.9)*.22;
-col=mix(col,fogc,smoothstep(520.,1100.,length(cam-vW)));gl_FragColor=vec4(col,1.);}`
+gl_FragColor=vec4(col,1.);}`
   });
   const deniz = new THREE.Mesh(OG, OM); S.add(deniz);
   // Gemi gölgelerini suya düşüren saydam düzlem.

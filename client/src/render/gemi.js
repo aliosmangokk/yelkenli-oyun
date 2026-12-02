@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { doku } from './doku.js';
+import { birlestir } from './birlestir.js';
 import { dalga, RUZGAR } from '../../../shared/sim.js';
 
 // Kodla çizilen fırkateyn: gri çelik gövde, altın lumbozlar, üç direk, kare yelkenler, mahmuzlu pruva.
@@ -27,16 +28,20 @@ const govdeDokusu = k => doku(1024, 256, g => {
   g.fillStyle = k.serit; g.fillRect(0, 18, 1024, 4); g.fillRect(0, 98, 1024, 6);
   g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 110, 1024, 146);
 });
-// Yelken dokusu: kumaş dikiş izleri + ortada pusula yıldızı amblemi.
-const yelkenDokusu = k => doku(256, 256, g => {
-  g.fillStyle = k.yelken; g.fillRect(0, 0, 256, 256);
-  for (let x = 0; x < 256; x += 32) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(x, 0, 2, 256); }
-  g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 246, 256, 10);
-  g.save(); g.translate(128, 132);
-  g.strokeStyle = k.amblem; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.stroke();
+// Yelken dokusu: kumaş şeritleri, dikiş izleri, kenar halatı, hafif gölgeli ve kirli dokuma; ortada pusula yıldızı amblemi.
+const yelkenDokusu = k => doku(512, 512, g => {
+  g.fillStyle = k.yelken; g.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 40) { g.fillStyle = (x / 40) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.04)'; g.fillRect(x, 0, 40, 512); g.fillStyle = 'rgba(60,45,30,.16)'; g.fillRect(x, 0, 2, 512); }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.035)'; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1); }
+  const kenar = g.createRadialGradient(256, 230, 120, 256, 256, 380); kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, 'rgba(40,30,20,.32)'); g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
+  const alt = g.createLinearGradient(0, 380, 0, 512); alt.addColorStop(0, 'rgba(0,0,0,0)'); alt.addColorStop(1, 'rgba(60,45,30,.2)'); g.fillStyle = alt; g.fillRect(0, 380, 512, 132);
+  g.fillStyle = 'rgba(70,55,40,.5)'; g.fillRect(0, 0, 512, 8); g.fillRect(0, 504, 512, 8); g.fillRect(0, 0, 6, 512); g.fillRect(506, 0, 6, 512);
+  for (let x = 20; x < 500; x += 26) { g.fillStyle = 'rgba(60,45,30,.45)'; g.fillRect(x, 34, 3, 10); }
+  g.save(); g.translate(256, 270); g.globalAlpha = .9;
+  g.strokeStyle = k.amblem; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
   const yildiz = (r1, r2, n, renk, don) => { g.fillStyle = renk; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
-  yildiz(80, 16, 4, k.amblem, -Math.PI / 2); yildiz(46, 12, 4, k.amblem2, -Math.PI / 4);
-  g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill();
+  yildiz(152, 30, 4, k.amblem, -Math.PI / 2); yildiz(88, 22, 4, k.amblem2, -Math.PI / 4);
+  g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
   g.restore();
 });
 const guverte = doku(512, 256, g => {
@@ -53,8 +58,8 @@ export const M = {
   siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
   altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
   kahve: new THREE.MeshStandardMaterial({ color: 0x5a2f14, roughness: .7 }),
-  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: .9, side: THREE.DoubleSide, emissive: 0x1c1c1a }),
-  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: .9, side: THREE.DoubleSide, emissive: 0x1c1c1a }),
+  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: 1, side: THREE.DoubleSide }),
+  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: 1, side: THREE.DoubleSide }),
   demir: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .45, metalness: .6 }),
   delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
   celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
@@ -143,13 +148,15 @@ export function gemiYap() {
   const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, .24, 8), M.celik); bk.castShadow = true; grup.add(bk);
   [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .21))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .06, 6), M.altin)); });
   mk(new THREE.SphereGeometry(.22, 10, 8), M.altin, 9.9, 1.8, 0);
+  yelkenler.forEach(y => yelkenSisir(y.m.geometry, 2.2 * y.b));
+  birlestir(grup, o => o === bayrak); // yelkenler dahil tüm sabit parçalar: malzeme başına tek çizim
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
 // Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).
 export function kaplamaUygula(k) {
   // Yelkenler gölgede de rengini korusun diye kendi dokusuyla hafif ışık verir.
-  M.yelken.emissive.set(0xffffff); M.yelken.emissiveIntensity = .42; M.yelkenDuz.emissive.set(k.yelken); M.yelkenDuz.emissiveIntensity = .38;
+  M.yelken.emissive.set(0xffffff); M.yelken.emissiveIntensity = .16; M.yelkenDuz.emissive.set(k.yelken); M.yelkenDuz.emissiveIntensity = .14;
   M.yan.map = govdeDokusu(k); M.yan.needsUpdate = true;
   M.yelken.map = M.yelken.emissiveMap = yelkenDokusu(k); M.yelken.needsUpdate = true; M.yelkenDuz.color.set(k.yelken);
   M.altin.color.set(k.susleme); M.siyah.color.set(k.direk);
@@ -171,7 +178,7 @@ export function dusmanGemisi(ana, stil) {
   const bm = new THREE.MeshStandardMaterial({ color: stil.bayrak, side: THREE.DoubleSide, roughness: .8 });
   const e = ana.grup.clone(); sabitle(e, ym, M.kahveYan);
   e.traverse(o => {
-    if (o.material === ym && o.geometry.userData.base) { const b = o.geometry.userData.base, p = o.geometry.attributes.position; if (b.length === p.count) { for (let i = 0; i < b.length; i++) p.setX(i, b[i][2] * .8); o.geometry.computeVertexNormals(); } }
+    if (o.material === ym && o.geometry.userData.base) yelkenSisir(o.geometry, 2);
     else if (o.geometry === ana.bayrakG) o.material = bm;
   });
   return e;
@@ -193,20 +200,20 @@ export function gemiPoz(mesh, s, t, oyuncu) {
   mesh.rotation.z = Math.atan((hf - hb) / 14) * .8 + sk * .06;
   if (oyuncu) {
     const hs1 = dalga(s.x + sn * 2.5, s.z + c * 2.5, t), hs2 = dalga(s.x - sn * 2.5, s.z - c * 2.5, t);
-    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .12) - s.roll) * .045; // dönüşte yumuşak yatma mesh.rotation.x = s.roll + Math.min(.55, sk * .18);
+    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .12) - s.roll) * .045; // dönüşte yumuşak yatma
+    mesh.rotation.x = s.roll + Math.min(.55, sk * .18);
   } else mesh.rotation.x = .04 * Math.sin(t * 1.3 + (s.ph || 0)) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
   return h0;
 }
 
+// Yelkenler hep rüzgârla dolu (şişkinlik bir kez hesaplanır); her karede yalnız hafif nefes payı. Performans için köşe güncellemesi yok.
+export function yelkenSisir(geo, bl) {
+  const p = geo.attributes.position, b = geo.userData.base; if (!b || b.length !== p.count) return;
+  for (let i = 0; i < b.length; i++) { p.setX(i, b[i][2] * bl); p.setZ(i, b[i][0] * (1 - .06 * bl * b[i][2])); }
+  p.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+}
 export function yelkenGuncelle(ana, s, t, fr) {
-  const sv = Math.min(1, s.v / 6);
-  ana.yelkenler.forEach(y => {
-    y.m.scale.y = .12 + .88 * s.open;
-    const p = y.m.geometry.attributes.position, b = y.m.geometry.userData.base, bl = y.b * s.open * (1.1 + 1.1 * sv) * (1 + .05 * Math.sin(t * 2.4 + y.b * 5)); // rüzgârla şişen, kavisli yelken
-    for (let i = 0; i < b.length; i++) { p.setX(i, b[i][2] * bl); p.setZ(i, b[i][0] * (1 - .06 * bl * b[i][2])); }
-    p.needsUpdate = true; if (fr % 3 === 0) y.m.geometry.computeVertexNormals();
-  });
   const fp = ana.bayrakG.attributes.position;
   for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 2.6 - t * 7) * .18 * x); }
   fp.needsUpdate = true; ana.bayrak.rotation.y = RUZGAR - s.h + Math.PI;

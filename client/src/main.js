@@ -11,7 +11,7 @@ import { girdiKur } from './girdi.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud'), wa = document.getElementById('wa');
-const { S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
+const { R, S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, ana);
@@ -44,12 +44,12 @@ function gulleEkle(liste, y0) {
 }
 
 // ---- girdi ----
-const UZAK = 7.2; // kamera uzaklığı (büyüdükçe daha geriden bakar)
+const UZAK = 148, YAKIN = 34; // kamera görüş alanı (dünya birimi): büyüdükçe daha geniş alan görünür
 let hedef = null, menzil = 0, yakinlik = UZAK, batirilan = 0;
 const nisanP = new THREE.Vector3();
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
-  yakinlik: () => { yakinlik = yakinlik > 1.5 ? .9 : UZAK; },
+  yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
   kalkan: () => kalkanAc(oyuncu),
   kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   nisanBasla: () => { if (oyuncu.hp <= 0) return false; menzil = AYAR.menzilMin; return true; },
@@ -163,4 +163,4 @@ function dongu() { adim(Math.min(saat.getDelta(), .05)); requestAnimationFrame(d
 dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
-window.oyun = { oyuncu, dusmanlar, gulleler, kamera: C, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

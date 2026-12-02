@@ -26,6 +26,12 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - Can 100, isabet başına 7 hasar. Hasar alan gemide alev ve duman çıkar. Sen batarsan 7 sn sonra yeniden çıkarsın.
 - Kasabalı liman adası, iskele, deniz feneri, demirli tekneler, kayalar.
 
+## Görüntü ve performans
+- **Kamera:** Sabit açılı ortografik (gerçek 2.5D; perspektif bozulması yok). Görüş alanı `client/src/main.js` içindeki `UZAK` / `YAKIN` (dünya birimi).
+- **Kenar yumuşatma:** WebGL2'de MSAA x4.
+- **Performans kuralları:** Çözünürlük çarpanı en fazla 1,5x; gemi ve adaların sabit parçaları `render/birlestir.js` ile malzeme başına tek ağa birleştirilir; duman/alev/su parçacıkları hazır havuzdan (700) yeniden kullanılır; yelkenler bir kez şişirilir, her karede hesaplanmaz. Yeni nesne eklerken sabit olanları birleştir, sık yaratılanları havuzla.
+- Ölçüm (geliştirici konsolu): `oyun.renderer.info` — 2 Ara 2026'da kare başına ~620 çizim çağrısı (önce ~880+).
+
 ## Klasör yapısı
 | Yer | Ne |
 |---|---|

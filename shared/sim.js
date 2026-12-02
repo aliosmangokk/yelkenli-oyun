@@ -10,7 +10,7 @@ export const AYAR = {
   menzilMin: 10, menzilMax: 95, menzilHiz: 57, // Q menzili ve dolma hızı (birim/sn) — en uzağa ~1.5 sn'de ulaşır
   ucusSure: 1.3,            // gülle uçuş süresi (sn) — 2 Ara 2026: %15 hızlandı (1.5 / 1.15 ≈ 1.3)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 12.65,          // en yüksek hız (2 Ara 2026: %15 artırıldı, eskisi 11)
+  azamiHiz: 16.8,           // en yüksek hız (2 Ara 2026: 11 → 12.65 → %33 daha → 16.8)
   donus: 1.875,             // dönüş hızı çarpanı (2 Ara: %25, sonra %50 daha artırıldı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
