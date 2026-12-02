@@ -44,42 +44,18 @@ const SOK_HALKA = doku(128, 128, g => {
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
-// 3-B: Stilize parlak lagün köpük şeridi (keskin, estetik Sea of Thieves / Wind Waker çizgisi)
+// 3-B (Sadeleştirilmiş): Deniz rengiyle uyumlu, yumuşak şeffaf lagün kıç izi şeridi
 const LAGUN_SERIT = doku(128, 64, g => {
   const gr = g.createLinearGradient(0, 32, 128, 32);
-  gr.addColorStop(0, 'rgba(210,252,255,0)');
-  gr.addColorStop(.22, 'rgba(235,254,255,.85)');
-  gr.addColorStop(.55, 'rgba(255,255,255,1)');
-  gr.addColorStop(.85, 'rgba(215,250,255,.72)');
-  gr.addColorStop(1, 'rgba(180,245,255,0)');
+  gr.addColorStop(0, 'rgba(62,175,194,0)');
+  gr.addColorStop(.25, 'rgba(116,214,228,.45)');
+  gr.addColorStop(.55, 'rgba(175,238,246,.62)');
+  gr.addColorStop(.85, 'rgba(110,206,222,.38)');
+  gr.addColorStop(1, 'rgba(62,175,194,0)');
   g.fillStyle = gr;
-  g.beginPath(); g.ellipse(64, 32, 60, 11, 0, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.95)';
-  g.beginPath(); g.ellipse(68, 32, 42, 4.5, 0, 0, 6.283); g.fill();
-});
-// 3-B: Pruvadan iki yana açılan stilize V-köpük bıyığı dokusu
-const PRUVA_V = doku(256, 256, g => {
-  g.clearRect(0, 0, 256, 256);
-  // Sağ ve sol keskin V-köpük kanatları (gemi +X yönüne bakar → burun sağda x=244, y=128)
-  const cizKanat = (s) => {
-    const gr = g.createLinearGradient(244, 128, 18, 128 + s * 112);
-    gr.addColorStop(0, 'rgba(255,255,255,.98)');
-    gr.addColorStop(.32, 'rgba(232,253,255,.82)');
-    gr.addColorStop(.72, 'rgba(170,245,255,.38)');
-    gr.addColorStop(1, 'rgba(150,240,255,0)');
-    g.strokeStyle = gr; g.lineCap = 'round';
-    // Dış ana keskin şerit
-    g.lineWidth = 14;
-    g.beginPath(); g.moveTo(242, 128 + s * 4); g.quadraticCurveTo(155, 128 + s * 56, 20, 128 + s * 116); g.stroke();
-    // İç paralel ince stilize lagün şeridi
-    g.lineWidth = 6.5;
-    g.beginPath(); g.moveTo(222, 128 + s * 10); g.quadraticCurveTo(138, 128 + s * 42, 34, 128 + s * 86); g.stroke();
-  };
-  cizKanat(1); cizKanat(-1);
-  // Burun ucu parlak beyaz köpük pırıltısı
-  const burun = g.createRadialGradient(240, 128, 2, 236, 128, 24);
-  burun.addColorStop(0, 'rgba(255,255,255,1)'); burun.addColorStop(.55, 'rgba(215,252,255,.65)'); burun.addColorStop(1, 'rgba(215,252,255,0)');
-  g.fillStyle = burun; g.beginPath(); g.arc(236, 128, 24, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(64, 32, 58, 12, 0, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(205,246,252,.42)';
+  g.beginPath(); g.ellipse(66, 32, 38, 4.5, 0, 0, 6.283); g.fill();
 });
 
 export function efektlerKur(S) {
@@ -124,12 +100,6 @@ export function efektlerKur(S) {
     f.m.position.set(x, 0, z); f.m.rotation.y = R() * 6.283;
     Object.assign(f, { vx: 0, vz: 0, s: basBoy, sx: 1, sz: 1, l: L, L, o, b: buyume, vr }); f.m.visible = true;
   }
-
-  // 3-B: Oyuncu gemisinin burnuna oturan canlı V-şeklinde pruva köpüğü (hıza ve rüzgâr patlamasına göre büyür!)
-  const pruvaMat = new THREE.MeshBasicMaterial({ map: PRUVA_V, transparent: true, opacity: 0, depthWrite: false, color: 0xf0feff });
-  const pruvaMesh = new THREE.Mesh(new THREE.PlaneGeometry(18, 16), pruvaMat);
-  pruvaMesh.geometry.rotateX(-Math.PI / 2);
-  pruvaMesh.renderOrder = 3; pruvaMesh.visible = false; S.add(pruvaMesh);
 
   // 2-B: Kırılıp yana devrilen 3D ahşap direk & seren parçaları (geçici enkaz listesi)
   const direkMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: .85 });
@@ -207,53 +177,35 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
     puf, iz, izSerit, suHalkasi,
-    // 3-B: Geminin hızına ve dönüşüne göre canlı stilize lagün V-köpüğü ve kavisli dönüş şeritleri!
+    // Sadece geminin arkasından (kıçtan) çıkan, şeffaf ve deniz rengiyle uyumlu lagün izi (ön/yan pruva izi yok!)
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false) {
-      const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
-      const hizOran = Math.min(1.4, (s.v || 0) / 14);
-      const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
-
-      if (oyuncuMu) {
-        const goster = s.hp > 0 && s.v > .7;
-        pruvaMesh.visible = goster;
-        if (goster) {
-          const ruzgar = s.hizSure > 0 ? 1.32 : 1;
-          const boy = (.62 + hizOran * .62) * olcek * ruzgar;
-          const en = (.58 + hizOran * .55) * olcek * ruzgar;
-          pruvaMesh.position.set(s.x + c * 2.2 * olcek, h0 + .34, s.z + sn * 2.2 * olcek);
-          pruvaMesh.rotation.y = s.h;
-          pruvaMesh.scale.set(boy, 1, en * (1 + .05 * Math.sin(t * 9)));
-          pruvaMat.opacity = Math.min(.92, hizOran * .88);
-          pruvaMat.color.setHex(s.hizSure > 0 ? 0xbef8ff : 0xf2feff);
-        }
-      }
-
       if (s.hp <= 0 || s.v <= .8) return;
+      const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
+      const hizOran = Math.min(1.3, (s.v || 0) / 15);
+      const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
       const donus = Math.abs(s.turn || 0);
-      // 3-B Stilize V-kanat köpük şeritleri (pruvanın iki yanından dışa açılır)
-      if (fr % (oyuncuMu ? 2 : 4) === 0) {
-        const kanatYay = (2.6 + hizOran * 1.4) * olcek;
-        const geri = 2.8 * olcek;
-        [-1, 1].forEach(yan => {
-          const px = s.x + c * geri + sx * yan * kanatYay;
-          const pz = s.z + sn * geri + sz * yan * kanatYay;
-          const vAci = s.h + yan * .34;
-          izSerit(px, pz, vAci, sx * yan * (2.6 + hizOran * 2.0), sz * yan * (2.6 + hizOran * 2.0),
-            (3.6 + hizOran * 2.4) * olcek, (.95 + hizOran * .55) * olcek, oyuncuMu ? 1.35 : 1.0,
-            oyuncuMu ? .76 : .48, s.hizSure > 0 ? 0x9ef6ff : 0xe8feff, .75);
-        });
-      }
-      // Kıçtan akan ritmik merkez lagün şeridi + keskin dönüşte dışa savrulan kavisli köpük yayları!
+
       if (fr % (oyuncuMu ? 3 : 5) === 0) {
-        const kx = s.x - c * 7.4 * olcek, kz = s.z - sn * 7.4 * olcek;
-        izSerit(kx, kz, s.h, -c * 1.4, -sn * 1.4, (4.0 + hizOran * 2.8) * olcek, (1.4 + hizOran * .6) * olcek,
-          oyuncuMu ? 1.5 : 1.1, oyuncuMu ? .62 : .38, 0xd8fbff, 1.1);
-        if (oyuncuMu && donus > .18) {
-          const disYan = -Math.sign(s.turn || 1);
-          const dx = s.x - c * 5.2 * olcek + sx * disYan * 2.4 * olcek;
-          const dz = s.z - sn * 5.2 * olcek + sz * disYan * 2.4 * olcek;
-          izSerit(dx, dz, s.h + disYan * .25, sx * disYan * (4.2 + donus * 4), sz * disYan * (4.2 + donus * 4),
-            5.2 * olcek, 1.8 * olcek, 1.4, Math.min(.88, .48 + donus * .5), 0xffffff, 1.25);
+        const kx = s.x - c * 7.6 * olcek, kz = s.z - sn * 7.6 * olcek;
+        const denizTon = s.hizSure > 0 ? 0x9ef0f7 : 0x7fd8e4;
+        // Kıç merkez şeffaf deniz izi
+        izSerit(kx, kz, s.h, -c * 1.1, -sn * 1.1, (3.8 + hizOran * 2.4) * olcek, (1.5 + hizOran * .55) * olcek,
+          oyuncuMu ? 1.35 : 1.0, oyuncuMu ? .30 : .19, denizTon, .95);
+        // Kıç iki kenarından hafifçe açılan şeffaf V kuyruk izi
+        if (oyuncuMu) {
+          [-1, 1].forEach(yan => {
+            izSerit(kx + sx * yan * 1.4 * olcek, kz + sz * yan * 1.4 * olcek, s.h + yan * .22,
+              sx * yan * (1.2 + hizOran * .9), sz * yan * (1.2 + hizOran * .9),
+              (3.0 + hizOran * 1.6) * olcek, (.85 + hizOran * .3) * olcek,
+              1.15, .24, denizTon, .85);
+          });
+          // Keskin dönüşlerde kıçtan dışa savrulan hafif deniz köpüğü
+          if (donus > .2) {
+            const disYan = -Math.sign(s.turn || 1);
+            izSerit(kx + sx * disYan * 1.8 * olcek, kz + sz * disYan * 1.8 * olcek, s.h + disYan * .25,
+              sx * disYan * (2.6 + donus * 2.5), sz * disYan * (2.6 + donus * 2.5),
+              4.2 * olcek, 1.35 * olcek, 1.2, Math.min(.36, .22 + donus * .22), 0x9cecf4, 1.0);
+          }
         }
       }
     },

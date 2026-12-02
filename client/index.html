@@ -299,6 +299,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #boss-sayac{padding:4px 9px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.6px;color:#f2d294;
   background:linear-gradient(180deg,rgba(42,22,18,.92),rgba(18,10,8,.94));border:1px solid #96643e;text-align:center}
 #boss-sayac.aktif{color:#ffe89c;border-color:#ff6a4a;box-shadow:0 0 14px rgba(255,85,55,.45);animation:aktifNabiz .9s infinite alternate}
+/* Sağ Taraf Admin Test Paneli (Açılır / Kapanır) */
+#admin-kutu{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
+#admin-toggle{width:100%;padding:5px 8px;border-radius:2px;cursor:pointer;text-align:center;
+  border:1.5px solid #9c7d4a;background:linear-gradient(180deg,#2b2116,#14100b);
+  color:#f5d896;font:700 10px/1 var(--serif);letter-spacing:.8px;text-transform:uppercase}
+#admin-toggle:hover{border-color:#ffe39a;color:#fff}
+#admin-panel{display:none;grid-template-columns:1fr 1fr;gap:4px;padding:6px;border-radius:3px;
+  background:rgba(14,11,9,.94);border:1.5px solid #8a7048;box-shadow:0 8px 22px rgba(0,0,0,.78)}
+#admin-panel.acik{display:grid}
+.adm-btn{padding:5px 4px;border-radius:2px;border:1px solid #6b583d;background:linear-gradient(180deg,#261e16,#130f0b);
+  color:#ead7b0;font:700 9.5px/1.15 -apple-system,sans-serif;cursor:pointer;text-align:center;transition:all .12s}
+.adm-btn:hover{border-color:#ffe29a;color:#fff;background:#3c2d1b}
+.adm-btn.inci{border-color:#4d94b8;color:#9ceeff;background:linear-gradient(180deg,#162f40,#0c1a24)}
+.adm-btn.inci:hover{border-color:#9ceeff;color:#fff}
+.adm-btn.altin{border-color:#b88d3a;color:#ffe28a}
+.adm-btn.tam{grid-column:1 / -1}
+.adm-btn.tehlike{border-color:#9e4a3c;color:#ffaba0;background:linear-gradient(180deg,#3a1915,#1b0b09)}
 
 /* ---- Limana Demirle [F] Parlayan Buton ---- */
 #liman-btn{position:fixed;left:50%;bottom:148px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:11;
@@ -494,6 +511,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
   <div id="boss-sayac">☠ Boss: 0 / 10</div>
   <div id="ag-durum">Tek Oyunculu</div>
+  <div id="admin-kutu">
+    <button id="admin-toggle">⚙ Admin Test</button>
+    <div id="admin-panel" class="acik">
+      <button class="adm-btn altin" id="adm-altin">+10.000 Altın</button>
+      <button class="adm-btn inci" id="adm-inci">+500 İnci</button>
+      <button class="adm-btn altin" id="adm-top-altin">25 Altın Top</button>
+      <button class="adm-btn inci" id="adm-top-inci">25 İnci Top</button>
+      <button class="adm-btn inci" id="adm-yelken">5 İnci Yelken</button>
+      <button class="adm-btn tehlike" id="adm-boss">☠ Boss Çağır</button>
+      <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
+    </div>
+  </div>
 </div>
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->

@@ -308,6 +308,43 @@ document.getElementById('btn-pazar')?.addEventListener('click', () => tersane.ac
 document.getElementById('btn-liderlik')?.addEventListener('click', () => tersane.acKapa(true, 'liderlik'));
 limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'tersane'));
 
+// ---- Sağ Taraf Admin Test Kontrolleri ----
+const adminPanel = document.getElementById('admin-panel');
+document.getElementById('admin-toggle')?.addEventListener('click', () => adminPanel?.classList.toggle('acik'));
+document.getElementById('adm-altin')?.addEventListener('click', () => {
+  profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
+  ganimetBildir('⚙ Admin: +10.000 Altın eklendi!', '#ffe07a');
+});
+document.getElementById('adm-inci')?.addEventListener('click', () => {
+  profil.inciEkle(500); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
+  ganimetBildir('⚙ Admin: +500 İnci eklendi!', '#8ce8ff');
+});
+document.getElementById('adm-top-altin')?.addEventListener('click', () => {
+  env.toplariFulle(1); ganimetBildir('⚙ Admin: 25/25 Altın Top fullendi!', '#f0c878');
+});
+document.getElementById('adm-top-inci')?.addEventListener('click', () => {
+  env.toplariFulle(2); ganimetBildir('⚙ Admin: 25/25 İnci Top fullendi!', '#7dd8ff');
+});
+document.getElementById('adm-yelken')?.addEventListener('click', () => {
+  env.yelkenleriFulle(2, .02); ganimetBildir('⚙ Admin: 5/5 Yeni İnci Yelken (%2 Float) takıldı!', '#6effb8');
+});
+document.getElementById('adm-boss')?.addEventListener('click', () => {
+  if (!bossDusman) return;
+  bossSayac = 0;
+  dusmanYerlestir(bossDusman.s, oyuncu, false);
+  bossDusman.can.ciz(1);
+  bossDusman.mesh.visible = true;
+  bossSayacUiGuncelle(); ses.seviye();
+  ganimetBildir('⚙ Admin: Dev Amiral Kalyonu (Boss) çağrıldı!', '#ff9642');
+});
+document.getElementById('adm-sifirla')?.addEventListener('click', () => {
+  profil.veri.altin = 80; profil.veri.inci = 0; profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
+  profil.veri.cephane = { zincir: 0, alev: 0, fici: 0 }; profil.kaydet();
+  gemiModeliUygula(GEMI_MODELLERI[0], true);
+  env.sifirlaAdmin(); ekonomiUiGuncelle(); tersane.ciz();
+  ganimetBildir('⚙ Admin: Sıfırdan başlangıç durumuna dönüldü.', '#e8cfa0');
+});
+
 // ---- gülleler ----
 const gulleler = [], gulleMesh = new Map();
 const gulleG = new THREE.SphereGeometry(.43, 10, 8);

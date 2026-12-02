@@ -885,10 +885,33 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
   statlariBildir(true);
   ciz();
 
+  // Admin Test yardımcıları: 25 topu (Altın veya İnci) ve 5 yelkeni tek tıkla fulle!
+  function toplariFulle(sv = 2) {
+    takili.solToplar = Array.from({ length: 10 }, () => topUret(sv));
+    takili.sagToplar = Array.from({ length: 10 }, () => topUret(sv));
+    takili.onToplar  = Array.from({ length: 5 },  () => topUret(sv));
+    statlariBildir(false); kaydet(); ciz();
+  }
+  function yelkenleriFulle(sv = 2, fl = .02) {
+    const seri = sv >= 2 ? 'zumrut' : 'fildisi';
+    takili.yelkenler = Array.from({ length: 5 }, (_, i) => yelkenOlustur(seri, fl, 100 + i, sv));
+    yelkenTakildi(anaYelkenAl(), false);
+    statlariBildir(false); kaydet(); ciz();
+  }
+  function sifirlaAdmin() {
+    varsayilanYukle();
+    govdeTakildi(takili.govde, true);
+    yelkenTakildi(anaYelkenAl(), true);
+    zipkinTakildi(takili.zipkin, true);
+    statlariBildir(false); kaydet(); ciz();
+    portreGuncelle?.();
+  }
+
   return {
     get acik() { return acik; },
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
     acKapa, esyaEkle, esyaCikar, yelkenBirlestir,
+    toplariFulle, yelkenleriFulle, sifirlaAdmin,
     kutular: () => kutular
   };
 }
