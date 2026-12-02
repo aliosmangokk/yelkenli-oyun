@@ -440,13 +440,19 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
     s.recoilPitch += s.recoilPitchV * step;
     if (Math.abs(s.recoilPitch) < .0008 && Math.abs(s.recoilPitchV) < .002) { s.recoilPitch = 0; s.recoilPitchV = 0; }
   }
-  mesh.position.set(s.x, h0 * .75 - .2 - sk * 1.4, s.z); mesh.rotation.y = s.h;
-  mesh.rotation.z = Math.atan((hf - hb) / 14) * .8 + sk * .06 + (s.recoilPitch || 0);
+  const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .86 : (s.gemiOlcek || 1);
+  // Gerçekçi su çekimi (draft): gövdenin alt kısmı suyun içinde oturur, dalgalarla doğal batıp çıkar (tahta gibi üstte yüzmez!)
+  const dalgaNefes = Math.sin(t * 2.1 + (s.ph || 0)) * .14;
+  const hizBatma = Math.min(.22, (s.v || 0) * .009);
+  const suCekimi = .72 * olcek + hizBatma;
+  mesh.position.set(s.x, h0 * .72 - suCekimi + dalgaNefes - sk * 1.4, s.z); mesh.rotation.y = s.h;
+  const hizPruva = Math.min(.045, (s.v || 0) * .0022); // hızlandıkça pruva dalganın üstüne hafifçe tırmanır
+  mesh.rotation.z = Math.atan((hf - hb) / 14) * .88 + hizPruva + sk * .06 + (s.recoilPitch || 0);
   if (oyuncu) {
     const hs1 = dalga(s.x + sn * 2.5, s.z + c * 2.5, t), hs2 = dalga(s.x - sn * 2.5, s.z - c * 2.5, t);
-    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .13) - s.roll) * .055; // dönüşte yumuşak yatma
+    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .42 + s.turn * .16) - s.roll) * .055; // dalga & dönüşte gerçekçi yan yatma
     mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
-  } else mesh.rotation.x = .04 * Math.sin(t * 1.3 + (s.ph || 0)) + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
+  } else mesh.rotation.x = .055 * Math.sin(t * 1.4 + (s.ph || 0)) + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
   return h0;
 }

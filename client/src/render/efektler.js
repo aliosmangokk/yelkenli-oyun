@@ -57,6 +57,26 @@ const LAGUN_SERIT = doku(128, 64, g => {
   g.fillStyle = 'rgba(205,246,252,.42)';
   g.beginPath(); g.ellipse(66, 32, 38, 4.5, 0, 0, 6.283); g.fill();
 });
+// Su-Gemi ilişkisi: gövdenin suyla temas ettiği su hattında ince, şeffaf lagün köpük yakası (waterline collar)
+const SU_HATTI = doku(256, 128, g => {
+  g.clearRect(0, 0, 256, 128);
+  g.save();
+  g.strokeStyle = 'rgba(150, 232, 242, .42)';
+  g.lineWidth = 10;
+  g.shadowColor = 'rgba(130, 224, 236, .6)'; g.shadowBlur = 10;
+  g.beginPath();
+  g.moveTo(234, 64);
+  g.quadraticCurveTo(186, 20, 74, 22);
+  g.quadraticCurveTo(22, 28, 22, 64);
+  g.quadraticCurveTo(22, 100, 74, 106);
+  g.quadraticCurveTo(186, 108, 234, 64);
+  g.closePath();
+  g.stroke();
+  g.lineWidth = 3.5;
+  g.strokeStyle = 'rgba(215, 248, 252, .52)';
+  g.stroke();
+  g.restore();
+});
 
 export function efektlerKur(S) {
   // Parçacık havuzu: sabit sayıda sprite önceden yaratılır ve yeniden kullanılır (her efekt için yeni nesne/malzeme yok).
@@ -100,6 +120,12 @@ export function efektlerKur(S) {
     f.m.position.set(x, 0, z); f.m.rotation.y = R() * 6.283;
     Object.assign(f, { vx: 0, vz: 0, s: basBoy, sx: 1, sz: 1, l: L, L, o, b: buyume, vr }); f.m.visible = true;
   }
+
+  // Oyuncu gemisinin suyla temas ettiği su hattı köpük yakası (gemiyi suyun içine gerçekçi oturtur!)
+  const suHattiMat = new THREE.MeshBasicMaterial({ map: SU_HATTI, transparent: true, opacity: .42, depthWrite: false, color: 0x8be4ee });
+  const suHattiMesh = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 7.6), suHattiMat);
+  suHattiMesh.geometry.rotateX(-Math.PI / 2);
+  suHattiMesh.renderOrder = 3; suHattiMesh.visible = false; S.add(suHattiMesh);
 
   // 2-B: Kırılıp yana devrilen 3D ahşap direk & seren parçaları (geçici enkaz listesi)
   const direkMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: .85 });
@@ -198,35 +224,47 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
     puf, iz, izSerit, suHalkasi,
-    // Sadece geminin arkasından (kıçtan) çıkan, şeffaf ve deniz rengiyle uyumlu lagün izi (ön/yan pruva izi yok!)
+    // Sadece geminin arkasından (kıçtan) çıkan, düz giderken de sürekli ve dozunda deniz uyumlu lagün izi + su hattı etkileşimi!
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false) {
-      if (s.hp <= 0 || s.v <= .8) return;
       const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
-      const hizOran = Math.min(1.3, (s.v || 0) / 15);
+      if (oyuncuMu) {
+        suHattiMesh.visible = s.hp > 0;
+        if (s.hp > 0) {
+          const nefes = 1 + .035 * Math.sin(t * 3.8);
+          const hizGen = 1 + Math.min(.14, (s.v || 0) * .007);
+          suHattiMesh.position.set(s.x, h0 + .16, s.z);
+          suHattiMesh.rotation.y = s.h;
+          suHattiMesh.scale.set(olcek * nefes * hizGen, 1, olcek * nefes * hizGen);
+          suHattiMat.opacity = .32 + Math.min(.24, (s.v || 0) * .014);
+        }
+      }
+      if (s.hp <= 0 || s.v <= .6) return;
+      const hizOran = Math.min(1.3, (s.v || 0) / 14);
       const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
       const donus = Math.abs(s.turn || 0);
 
-      if (fr % (oyuncuMu ? 3 : 5) === 0) {
-        const kx = s.x - c * 7.6 * olcek, kz = s.z - sn * 7.6 * olcek;
+      // Sürekli (düz seyirde de kopmayan!) dozunda kıç lagün izi
+      if (fr % (oyuncuMu ? 2 : 3) === 0) {
+        const kx = s.x - c * 7.4 * olcek, kz = s.z - sn * 7.4 * olcek;
         const denizTon = s.hizSure > 0 ? 0x9ef0f7 : 0x7fd8e4;
-        // Kıç merkez şeffaf deniz izi
-        izSerit(kx, kz, s.h, -c * 1.1, -sn * 1.1, (3.8 + hizOran * 2.4) * olcek, (1.5 + hizOran * .55) * olcek,
-          oyuncuMu ? 1.35 : 1.0, oyuncuMu ? .30 : .19, denizTon, .95);
-        // Kıç iki kenarından hafifçe açılan şeffaf V kuyruk izi
-        if (oyuncuMu) {
+        // Kıç merkez kesintisiz şeffaf deniz izi
+        izSerit(kx, kz, s.h, -c * 1.15, -sn * 1.15, (4.4 + hizOran * 2.5) * olcek, (1.55 + hizOran * .55) * olcek,
+          oyuncuMu ? 1.55 : 1.15, oyuncuMu ? .34 : .22, denizTon, .95);
+        // Düz seyirde de iki yandan hafifçe uzanan dozunda V kuyruk şeritleri
+        if (oyuncuMu && fr % 4 === 0) {
           [-1, 1].forEach(yan => {
-            izSerit(kx + sx * yan * 1.4 * olcek, kz + sz * yan * 1.4 * olcek, s.h + yan * .22,
-              sx * yan * (1.2 + hizOran * .9), sz * yan * (1.2 + hizOran * .9),
-              (3.0 + hizOran * 1.6) * olcek, (.85 + hizOran * .3) * olcek,
-              1.15, .24, denizTon, .85);
+            izSerit(kx + sx * yan * 1.35 * olcek, kz + sz * yan * 1.35 * olcek, s.h + yan * .20,
+              sx * yan * (1.15 + hizOran * .85), sz * yan * (1.15 + hizOran * .85),
+              (3.4 + hizOran * 1.8) * olcek, (.92 + hizOran * .32) * olcek,
+              1.35, .26, denizTon, .85);
           });
-          // Keskin dönüşlerde kıçtan dışa savrulan hafif deniz köpüğü
-          if (donus > .2) {
-            const disYan = -Math.sign(s.turn || 1);
-            izSerit(kx + sx * disYan * 1.8 * olcek, kz + sz * disYan * 1.8 * olcek, s.h + disYan * .25,
-              sx * disYan * (2.6 + donus * 2.5), sz * disYan * (2.6 + donus * 2.5),
-              4.2 * olcek, 1.35 * olcek, 1.2, Math.min(.36, .22 + donus * .22), 0x9cecf4, 1.0);
-          }
+        }
+        // Keskin dönüşlerde kıçtan dışa savrulan hafif köpük yayları
+        if (oyuncuMu && donus > .2 && fr % 4 === 0) {
+          const disYan = -Math.sign(s.turn || 1);
+          izSerit(kx + sx * disYan * 1.8 * olcek, kz + sz * disYan * 1.8 * olcek, s.h + disYan * .25,
+            sx * disYan * (2.5 + donus * 2.4), sz * disYan * (2.5 + donus * 2.4),
+            4.2 * olcek, 1.35 * olcek, 1.25, Math.min(.38, .24 + donus * .2), 0x9cecf4, 1.0);
         }
       }
     },

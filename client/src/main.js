@@ -735,9 +735,10 @@ function bordaAtesi(yan, hx, hz, fareP) {
 let salvoNo = 0; const salvolar = new Map();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
+const sonHasarlar = []; // Çakışmasız konumlama: aynı anda inen gülle rakamları asla üst üste binmez!
 
-// 2D Ekran-Uzayı Kristal Net Floating Combat Text: kameradan bağımsız daima büyük, net ve yüksek animasyonlu!
-function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null, ek = '' } = {}) {
+// 2D Ekran-Uzayı Kristal Net Floating Combat Text: kameradan bağımsız daima büyük, ayrık ve yüksek animasyonlu!
+function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
   if (!hasarKatman) return;
   hmVec.set(x, y, z).project(C);
   if (hmVec.z > 1) return;
@@ -745,13 +746,32 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null, ek = '' } = 
   const sy = (1 - hmVec.y) / 2 * innerHeight;
   if (sx < -60 || sx > innerWidth + 60 || sy < -60 || sy > innerHeight + 60) return;
 
+  const simdi = performance.now();
+  for (let i = sonHasarlar.length - 1; i >= 0; i--) {
+    if (simdi - sonHasarlar[i].t > 950) sonHasarlar.splice(i, 1);
+  }
+  const minW = tip === 'kritik' ? 105 : 68;
+  const minH = tip === 'kritik' ? 50 : 34;
+  // Yelpaze şeklinde boş yuva ara (0, sağ, sol, üst-sağ, üst-sol, daha yukarı...)
+  const adaylar = [
+    [0, 0], [minW * .85, -16], [-minW * .85, -16],
+    [0, -minH * 1.15], [minW * 1.25, -minH], [-minW * 1.25, -minH],
+    [minW * .55, -minH * 2.1], [-minW * .55, -minH * 2.1],
+    [0, -minH * 3.0], [minW * 1.4, -minH * 2.2], [-minW * 1.4, -minH * 2.2]
+  ];
+  let px = sx, py = sy;
+  for (const [ox, oy] of adaylar) {
+    const cx = sx + ox, cy = sy + oy;
+    const cakisiyor = sonHasarlar.some(h => Math.abs(h.x - cx) < minW * .78 && Math.abs(h.y - cy) < minH * .88);
+    if (!cakisiyor) { px = cx; py = cy; break; }
+  }
+  sonHasarlar.push({ x: px, y: py, t: simdi });
+
   const el = document.createElement('div');
   el.className = 'h-yazi' + (tip !== 'normal' ? ' ' + tip : '');
-  const jx = (Math.random() - .5) * (tip === 'kritik' ? 24 : 52);
-  const jy = (Math.random() - .5) * (tip === 'kritik' ? 14 : 26);
-  el.style.left = (sx + jx) + 'px';
-  el.style.top = (sy + jy) + 'px';
-  el.style.setProperty('--dx', Math.round((Math.random() - .5) * 44) + 'px');
+  el.style.left = px + 'px';
+  el.style.top = py + 'px';
+  el.style.setProperty('--dx', Math.round((px - sx) * .28) + 'px');
 
   if (tip === 'kritik') {
     const kafaSVG = `<svg class="h-kritik-kafa" viewBox="0 0 36 36" fill="none">
