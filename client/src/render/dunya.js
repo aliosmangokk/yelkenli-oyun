@@ -1,30 +1,61 @@
 import * as THREE from 'three';
-import { ADALAR } from '../../../shared/sim.js';
+import { ADALAR, karaAyarla } from '../../../shared/sim.js';
 import { doku } from './doku.js';
-import { GUNES } from './sahne.js';
+import { GUNES, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import kaleLimani from '../../../adalar/ada_buyuk_kale_limani_seffaf.png';
 import fenerLimani from '../../../adalar/ada_fener_limani_seffaf.png';
 import korsanKoyu from '../../../adalar/ada_korsan_koyu_seffaf.png';
 
 // 2.5D adalar: sabit kamera açısına uygun çizilmiş hazır ada görselleri (proje kökündeki adalar/ klasörü).
-// Her ada kameraya dönük bir düzlemde durur, denizin hemen üstünde ve gemilerin altında çizilir (Pirate Storm yöntemi).
-// Görsel genişliği (dünya birimi) ve ayna çevirme ADA_GORSEL'de; çarpışma yarıçapı ve konum shared/sim.js ADALAR'da.
+// Her ada kameraya dönük bir düzlemde durur; denizden sonra, gemilerden önce, yumuşak kenarlı (alfa karışımlı) çizilir.
+// Boyut: resimdeki ev/iskele ölçüsü gemiye oranlanarak hesaplandı (bir kalyon ≈ 5–6 ev boyu) → genişlikler 1,7x.
+// Kıyı ve çarpışma: görselin saydamlık siluetinden üretilir (deniz sığlığı/kum geçişi + kara testi).
 const ADA_GORSEL = [
-  { url: kaleLimani, genislik: 175, en: 1248, boy: 912 },               // 0: başlangıç limanı
-  { url: fenerLimani, genislik: 140, en: 988, boy: 815 },
-  { url: korsanKoyu, genislik: 150, en: 1074, boy: 805 },
-  { url: korsanKoyu, genislik: 150, en: 1074, boy: 805, ayna: true }
+  { url: kaleLimani, genislik: 300, en: 1248, boy: 912 },               // 0: başlangıç limanı
+  { url: fenerLimani, genislik: 240, en: 988, boy: 815 },
+  { url: korsanKoyu, genislik: 255, en: 1074, boy: 805 },
+  { url: korsanKoyu, genislik: 255, en: 1074, boy: 805, ayna: true }
 ];
 
-export function dunyaKur(S) {
-  const yukleyici = new THREE.TextureLoader(), adalar = [];
+const MPAY = .2; // maske kenar payı
+// Görselin saydamlığından: geniş bulanık maske (sığlık), dar maske (kum geçişi) ve kara ızgarası (çarpışma).
+function maskeler(img) {
+  // pay: maskenin her yanına eklenen boşluk (görsel genişliğinin oranı) → bulanıklık kenarda kesilmez.
+  const kucult = (w, bulanik, pay = 0) => {
+    const oran = img.height / img.width, iw = w / (1 + 2 * pay), ih = iw * oran, p = iw * pay;
+    const c = document.createElement('canvas'); c.width = w; c.height = Math.max(2, Math.round(ih + 2 * p));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    if (bulanik) { const ara = document.createElement('canvas'); const bw = bulanik / (1 + 2 * pay); ara.width = bulanik; ara.height = Math.max(2, Math.round(bw * oran + 2 * bw * pay)); ara.getContext('2d').drawImage(img, bw * pay, bw * pay, bw, bw * oran); g.drawImage(ara, 0, 0, c.width, c.height); }
+    else g.drawImage(img, p, p, iw, ih);
+    return c;
+  };
+  const tx = c => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+  const genis = tx(kucult(80, 16, MPAY)), dar = tx(kucult(140, 46, MPAY));
+  const kc = kucult(200), d = kc.getContext('2d').getImageData(0, 0, kc.width, kc.height).data, kara = new Uint8Array(kc.width * kc.height);
+  for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 150 ? 1 : 0;
+  return { genis, dar, kara, kw: kc.width, kh: kc.height };
+}
+
+export function dunyaKur(S, deniz) {
+  const yukleyici = new THREE.TextureLoader(), adalar = [], karaVeri = [];
+  const v = new THREE.Vector3();
+  // Zemin noktası → ada görselinin uv'si (kamera ekran eksenleri boyunca izdüşüm).
+  const uvBul = (A, x, z) => { v.set(x - A.x, 0, z - A.z); let u = v.dot(KAMERA_SAG) / A.en + .5; const w = v.dot(KAMERA_YUKARI) / A.boy + .5; if (A.ayna) u = 1 - u; return [u, w]; };
+  const karaMi = (A, x, z) => { const [u, w] = uvBul(A, x, z); if (u < 0 || u > 1 || w < 0 || w > 1) return false; const ix = Math.min(A.kw - 1, (u * A.kw) | 0), iy = Math.min(A.kh - 1, ((1 - w) * A.kh) | 0); return A.kara[iy * A.kw + ix] === 1; };
+  karaAyarla((x, z, pay) => karaVeri.some(A => karaMi(A, x, z) || (pay > 0 && (karaMi(A, x + pay, z) || karaMi(A, x - pay, z) || karaMi(A, x, z + pay) || karaMi(A, x, z - pay)))));
   ADALAR.forEach(([x, z], i) => {
-    const a = ADA_GORSEL[i % ADA_GORSEL.length], tex = yukleyici.load(a.url);
-    tex.anisotropy = 8;
-    const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: .45, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.genislik * a.boy / a.en), mat);
+    const a = ADA_GORSEL[i % ADA_GORSEL.length], boy = a.genislik * a.boy / a.en;
+    const mat = new THREE.MeshBasicMaterial({ alphaTest: .02, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); // opak sırada ama yumuşak kenarlı
+    const tex = yukleyici.load(a.url, t => {
+      const M = maskeler(t.image);
+      deniz.adaMaskesi(i, M.genis, M.dar, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
+      karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+    });
+    tex.anisotropy = 8; mat.map = tex;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
     if (a.ayna) m.scale.x = -1;
-    m.position.set(x, 0, z); m.renderOrder = -1; // denizden sonra, gemilerden önce
+    m.position.set(x, 0, z); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1; // denizden sonra, gemilerden önce
     S.add(m); adalar.push(m);
   });
 
@@ -39,7 +70,6 @@ export function dunyaKur(S) {
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   return {
     guncelle(t, dt, px, pz, kamera) {
-      adalar.forEach(m => m.quaternion.copy(kamera.quaternion)); // ada görseli hep kameraya dönük
       bulutlar.forEach(c => {
         c.x += cwx * dt; c.z += cwz * dt;
         if (c.x - px > 300) c.x -= 600; if (c.x - px < -300) c.x += 600; if (c.z - pz > 300) c.z -= 600; if (c.z - pz < -300) c.z += 600;

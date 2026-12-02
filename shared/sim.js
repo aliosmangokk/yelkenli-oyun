@@ -11,19 +11,20 @@ export const AYAR = {
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
   azamiHiz: 28.2,           // sabit seyir hızı (rüzgâr yok; 23.5'in %20 fazlası)
-  donus: 1.875,             // dönüş hızı çarpanı (2 Ara: %25, sonra %50 daha artırıldı)
+  donus: 2.4,               // dönüş hızı çarpanı; keskin dönüşte gemi yavaşlar → dar dönüş çapı
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
 };
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
-export const ADALAR = [[0, -110, 73], [175, 30, 59], [-180, 50, 63], [30, 225, 63]];
+// (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)
+export const ADALAR = [[0, -175, 120], [330, 80, 96], [-330, 120, 102], [60, 380, 102]];
 // Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: 0, z: -18, h: -Math.PI / 2 },
+  baslangic: { x: -10, z: -170, h: -1.89 },        // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
   duvarlar: [],                                    // (eski kodla çizilen dalgakıranlar kaldırıldı)
-  guvenli: { x: 0, z: -40, r: 48 }                 // bu çemberin içinde düşmanlar ateş etmez
+  guvenli: { x: -15, z: -140, r: 62 }              // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -35,7 +36,11 @@ export const limanda = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guven
 export function dalga(x, z, t) {
   return .45 * (.35 * Math.sin(x * .12 + t * 1.1) + .25 * Math.sin(z * .17 + t * 1.4 + x * .05) + .15 * Math.sin((x + z) * .31 + t * 2) + .08 * Math.sin((x - z) * .55 + t * 2.6));
 }
-const adaya = (x, z, pay) => ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r + pay) || duvara(x, z, Math.min(pay, 2.5));
+// Kara testi: istemci ada görsellerinin siluetinden bir kara fonksiyonu verir (karaAyarla). Yoksa kaba daireler kullanılır.
+let karaFn = null;
+export function karaAyarla(fn) { karaFn = fn; }
+export const karada = (x, z, pay = 0) => adaya(x, z, pay);
+const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r + pay)) || duvara(x, z, Math.min(pay, 2.5));
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
@@ -47,12 +52,14 @@ export function oyuncuSur(s, hedef, dt) {
   const MAX = AYAR.azamiHiz; // sabit hız
   const go = !!hedef && s.hp > 0;
   if (go) {
-    const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0;
+    const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0, hedefHiz = MAX;
     if (dx * dx + dz * dz > 16) {
-      const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (.6 + .75 * Math.min(1, s.v / 5)) * AYAR.donus * dt;
+      const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (1.1 + .9 * Math.min(1, s.v / 5)) * AYAR.donus * dt;
       tr = Math.max(-lim, Math.min(lim, da));
+      hedefHiz = MAX * Math.max(.3, 1 - Math.abs(da) / Math.PI * 1.4); // keskin dönüşte yavaşla: neredeyse yerinde döner
     }
-    s.h += tr; s.turn += (tr / dt - s.turn) * .1; s.v = Math.min(MAX, s.v + MAX * 4 * dt); // ~0.25 sn'de tam hız
+    s.h += tr; s.turn += (tr / dt - s.turn) * .1;
+    s.v += Math.max(-MAX * 3 * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
   } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= .95; } // ~0.35 sn'de durur
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6); // dururken yelkenler yarı açık
   let nx = s.x + Math.cos(s.h) * s.v * dt, nz = s.z - Math.sin(s.h) * s.v * dt;

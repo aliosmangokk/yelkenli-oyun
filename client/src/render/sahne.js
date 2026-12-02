@@ -8,7 +8,11 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 export const SIS = new THREE.Color(0x3a9fbd);
 export const GUNES = new THREE.Vector3(-.55, .72, -.25).normalize();
 // Kamera yönü: hep aynı açı (yaklaşık 55° yukarıdan, hafif sağdan). Ortografik kamera → perspektif bozulması yok, gerçek 2.5D görünüm.
-const KAMERA_YON = new THREE.Vector3(.12, .82, .56).normalize();
+export const KAMERA_YON = new THREE.Vector3(.12, .82, .56).normalize();
+// Kameranın ekran-sağ ve ekran-yukarı yönleri (dünya uzayında): 2.5D ada görsellerini zemine eşlemek için.
+const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0);
+export const KAMERA_DONUS = _k.quaternion.clone();
+export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
 export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoyu = 2048 }) {
   const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });

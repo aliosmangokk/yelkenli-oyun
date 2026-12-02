@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
-import { denizKur } from './render/deniz.js';
+import { denizKur, DENIZ_STILLERI } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
@@ -14,12 +14,12 @@ const hud = document.getElementById('hud');
 const { R, S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
-const dunya = dunyaKur(S);
+const dunya = dunyaKur(S, deniz);
 const fx = efektlerKur(S);
 const isaret = isaretlerKur(S);
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic }); // oyun başlangıç limanının içinden başlar
-let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
+let kaplamaNo = 0, denizNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
 const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, '#4fb3e8'), kalkan: kalkanBalonu(S, 0x55f0b0) };
 const STILLER = [{ yelken: 0x35312d, bayrak: 0xb3261e }, { yelken: 0x8a2a20, bayrak: 0x151515 }, { yelken: 0x2f4060, bayrak: 0xd9a521 }];
@@ -51,6 +51,7 @@ const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
   kalkan: () => kalkanAc(oyuncu),
+  deniz: () => { denizNo = (denizNo + 1) % DENIZ_STILLERI.length; deniz.stil(denizNo); bildirim = 'Deniz: ' + (denizNo + 1) + ' · ' + DENIZ_STILLERI[denizNo]; bildirimSure = 2.5; },
   kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   nisanBasla: () => { if (oyuncu.hp <= 0) return false; menzil = AYAR.menzilMin; return true; },
   ates: () => { const sid = ++salvoNo, l = salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p', Math.random, sid); salvolar.set(sid, { n: l.length, inen: 0, vurus: new Map() }); gulleEkle(l, ana.grup.position.y + 2.2); }
@@ -162,4 +163,5 @@ function dongu() { adim(Math.min(saat.getDelta(), .05)); requestAnimationFrame(d
 dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
-window.oyun = { oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
+window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

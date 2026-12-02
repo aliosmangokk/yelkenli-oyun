@@ -19,6 +19,7 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'KeyC' && !e.repeat) olaylar.yakinlik();
     if (e.code === 'KeyE' && !e.repeat) olaylar.kalkan();
     if (e.code === 'KeyK' && !e.repeat) olaylar.kaplama();
+    if (e.code === 'KeyD' && !e.repeat) olaylar.deniz();
     if (e.code === 'KeyQ') { e.preventDefault(); if (!durum.qBasili && olaylar.nisanBasla()) durum.qBasili = true; }
   });
   addEventListener('keyup', e => { if (e.code === 'KeyQ' && durum.qBasili) { durum.qBasili = false; olaylar.ates(); } });
