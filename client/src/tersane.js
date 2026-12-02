@@ -163,7 +163,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
           </div>`;
         }).join('');
         govde = `<div class="ter-alt-sekmeler">${katBtns}</div>
-          <div class="ter-bos" style="padding:4px 0 8px;text-align:left"><b>${kat.ad}:</b> ${kat.stil} · <i>Sv.1–2 Altın → Sv.3 İnci (+%20 sıçrama) → Sv.3/4/5 full hâlde denk, farklı oynayış stilleri!</i></div>
+          <div class="ter-bos" style="padding:4px 0 8px;text-align:left"><b>${kat.ad}:</b> ${kat.stil} · <i>Sv.2 Altın (%50 menzil) → Sv.3–4 İnci (+%20 hasar, %80 menzil) → Sv.5 İnci (Sv.4 ile aynı hasar, %100 tam menzil!)</i></div>
           <div class="ter-liste">${satirlar}</div>`;
       } else if (magazaAlt === 'yelken') {
         const satirlar = YELKEN_SEVIYELER.map(s => {

@@ -20,14 +20,18 @@ export function isaretlerKur(S) {
   const v = new THREE.Vector3();
   return {
     hedefGoster(p, t) { hedef.visible = !!p; if (p) { hedef.position.set(p.x, dalga(p.x, p.z, t) + .3, p.z); hedef.scale.setScalar(1 + .15 * Math.sin(t * 6)); } },
-    // o: çıkış noktası, p: düşme noktası, h: yay yüksekliği
-    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a) {
+    // o: çıkış noktası, p: düşme noktası, h: yay yüksekliği, bordaMenzil: takılı borda toplarının gerçek menzili
+    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a, bordaMenzil = AYAR.menzilMax) {
       yay.visible = nisan.visible = menzil.visible = acik; if (!acik) return;
       yay.material.color.setHex(renk); nisan.material.color.setHex(renk === 0xffd27a ? 0xff7a4a : renk);
       const lp = yay.geometry.attributes.position;
       for (let i = 0; i < 32; i++) { yayNoktasi(o, p, h, i / 31, v); lp.setXYZ(i, v.x, v.y, v.z); }
       lp.needsUpdate = true; yay.computeLineDistances();
-      nisan.position.set(p.x, p.y + .15, p.z); nisan.scale.setScalar(1 + .1 * Math.sin(t * 10)); menzil.position.set(gemi.x, h0 + .6, gemi.z);
+      nisan.position.set(p.x, p.y + .15, p.z); nisan.scale.setScalar(1 + .1 * Math.sin(t * 10));
+      menzil.position.set(gemi.x, h0 + .6, gemi.z);
+      menzil.scale.setScalar(Math.max(.2, (bordaMenzil || AYAR.menzilMax) / AYAR.menzilMax));
+      menzil.material.color.setHex(renk === 0xff5a4a ? 0xff6a52 : 0xffe4a8);
+      menzil.material.opacity = renk === 0xff5a4a ? .42 : .26;
     }
   };
 }

@@ -1,7 +1,7 @@
 import { AYAR } from '../../shared/sim.js';
 import {
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER,
-  topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla
+  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla
 } from '../../shared/ekipman.js';
 import { floatRenk } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_sv1.png';
@@ -244,15 +244,17 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     try {
       const ham = JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || 'null');
       if (ham && Array.isArray(ham.kutular) && ham.takili?.solToplar && ham.takili?.yelkenler) {
-        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => (ham.kutular[i] ? govdeTamamla(ham.kutular[i]) : null));
+        const esyaDuzelt = e => e ? topStatYenile(govdeTamamla(e)) : null;
+        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => esyaDuzelt(ham.kutular[i]));
         takili = {
-          solToplar: Array.from({ length: 10 }, (_, i) => ham.takili.solToplar[i] || null),
-          sagToplar: Array.from({ length: 10 }, (_, i) => ham.takili.sagToplar[i] || null),
-          onToplar:  Array.from({ length: 5 },  (_, i) => ham.takili.onToplar[i]  || null),
+          solToplar: Array.from({ length: 10 }, (_, i) => esyaDuzelt(ham.takili.solToplar[i])),
+          sagToplar: Array.from({ length: 10 }, (_, i) => esyaDuzelt(ham.takili.sagToplar[i])),
+          onToplar:  Array.from({ length: 5 },  (_, i) => esyaDuzelt(ham.takili.onToplar[i])),
           yelkenler: Array.from({ length: 5 },  (_, i) => ham.takili.yelkenler[i] || null),
           govde: govdeTamamla(ham.takili.govde || govdeOlustur('lacivert')),
           zipkin: ham.takili.zipkin || zipkinUret(1)
         };
+        kaydet();
         return;
       }
     } catch {}

@@ -561,7 +561,12 @@ function aaaCanHudGuncelle(dt) {
     k.el.classList.toggle('saldiran', !kilit && saldiran);
     k.etiket.className = 'hedef-etiket ' + (kilit ? 'kilit' : 'saldiri');
     k.etiket.textContent = kilit ? (d.s.tip === 'boss' ? 'BOSS' : d.s.tip === 'kraken' ? 'KRAKEN' : saldiran ? 'KİLİTLİ · ATEŞ' : 'KİLİTLİ') : 'ATEŞ EDİYOR';
-    k.mesafe.textContent = Math.round(Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z)) + ' m';
+    const mesafe = Math.round(Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z));
+    const yanM = bordaYonu(oyuncu, d.s.x, d.s.z);
+    const bMenz = oyuncu.bordaStat ? (yanM < 0 ? oyuncu.bordaStat.sol.menzil : oyuncu.bordaStat.sag.menzil) : AYAR.menzilMax;
+    const disarda = mesafe > bMenz + 3;
+    k.mesafe.textContent = disarda ? `${mesafe} m · Menzil Dışı` : `${mesafe} m`;
+    k.mesafe.style.color = disarda ? '#ff8070' : '#a8f0c0';
     k.hpEl.textContent = `${Math.ceil(d.s.hp)} / ${d.s.maxHp}`;
     k.dolgu.style.width = pct.toFixed(2) + '%';
     k.iz.style.width = k.hayalet.toFixed(2) + '%';
@@ -632,9 +637,10 @@ function bordaAtesi(yan, hx, hz, fareP) {
     muh = 'demir'; oyuncu.muhimmat = 'demir';
     ['demir', 'zincir', 'alev'].forEach(k => altKutu[k]?.classList.toggle('secili', k === 'demir'));
   }
-  const sid = salvoNo + 1, r = bordaAtis(oyuncu, yan, tx, tz, Math.random, sid, muh);
+  const sid = salvoNo + 1, r = bordaAtis(oyuncu, yan, tx, tz, Math.random, sid, muh, !!kilit);
   if (r.hata) {
     if (r.hata === 'topYok') { bildirim = `${r.borda} bordada hiç top takılı değil! Envanterden [Z] top sürükleyip tak.`; bildirimSure = 2.2; }
+    else if (r.hata === 'menzilDisi') { bildirim = `${r.borda} borda menzil dışında! (Hedef ${r.mesafe}m · Top Menzili ${r.menzil}m)`; bildirimSure = 1.6; }
     else if (r.hata === 'yanlisBorda') { bildirim = 'Hedef ' + (yan < 0 ? 'sol' : 'sağ') + ' bordada değil → ' + (yan < 0 ? 'E (sağ) veya W' : 'Q (sol) veya W'); bildirimSure = 1.6; }
     else if (r.hata === 'dolmadi') { bildirim = (yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ön') + ' toplar doluyor: ' + r.kalan.toFixed(1) + ' sn'; bildirimSure = 1; }
     return false;
@@ -777,7 +783,7 @@ function adim(dt) {
     nisanP.set(oyuncu.x + dx / d * k, 0, oyuncu.z + dz / d * k); nisanP.y = dalga(nisanP.x, nisanP.z, T) + .2;
     const hazir = (yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0;
     o3.set(oyuncu.x + Math.sin(oyuncu.h) * yan * 2.4, ana.grup.position.y + 3, oyuncu.z + Math.cos(oyuncu.h) * yan * 2.4);
-    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad);
+    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
   } else isaret.nisanGoster(false);
 
   // gülleler

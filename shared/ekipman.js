@@ -30,13 +30,16 @@ export const TOP_KATEGORILER = [
   }
 ];
 
-// 5 Seviye: 1-2 Altın · 3 İnci giriş (Sv.2'den tam +%20 güçlü: 1.42 / 1.18 = 1.203!) · 3-4-5 full hâlde birbirine denk (±%2.5 bandı), ince stil farklarıyla!
+// 5 Seviye:
+// · Sv.1-2 Altın (Sv.2 menzili mevcut menzilin tam %50'si)
+// · Sv.3-4 İnci (Sv.2'den +%20 hasar · menzili mevcut menzilin tam %80'i)
+// · Sv.5 İnci (hasarı Sv.4 ile birebir aynı · menzili tam %100 mevcut menzil!)
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 65,  ad: 'Demir',   dpsC: 1.00, menzilEk: 0,  isabetEk: 0, kritikEk: 0, dolumEk: 1.00, sans: .05, renkKod: '#cfd8e2', etiket: 'Sv.1 Altın' },
-  { sv: 2, para: 'altin', fiyat: 160, ad: 'Bronz',   dpsC: 1.18, menzilEk: 3,  isabetEk: 2, kritikEk: 1, dolumEk: .98,  sans: .06, renkKod: '#f0c878', etiket: 'Sv.2 Altın' },
-  { sv: 3, para: 'inci',  fiyat: 3,   ad: 'Safir',   dpsC: 1.42, menzilEk: 5,  isabetEk: 3, kritikEk: 2, dolumEk: .96,  sans: .075, renkKod: '#7dd8ff', etiket: 'Sv.3 İnci' },
-  { sv: 4, para: 'inci',  fiyat: 6,   ad: 'Zümrüt',  dpsC: 1.38, menzilEk: 8,  isabetEk: 4, kritikEk: 5, dolumEk: .93,  sans: .09, renkKod: '#6effb8', etiket: 'Sv.4 İnci' },
-  { sv: 5, para: 'inci',  fiyat: 9,   ad: 'Amiral',  dpsC: 1.44, menzilEk: 11, isabetEk: 5, kritikEk: 3, dolumEk: .95,  sans: .10, renkKod: '#ffd56b', etiket: 'Sv.5 İnci' }
+  { sv: 1, para: 'altin', fiyat: 65,  ad: 'Demir',   dpsC: 1.00, menzilC: .45, isabetEk: 0, kritikEk: 0, dolumEk: 1.00, sans: .05,  renkKod: '#cfd8e2', etiket: 'Sv.1 Altın' },
+  { sv: 2, para: 'altin', fiyat: 160, ad: 'Bronz',   dpsC: 1.18, menzilC: .50, isabetEk: 2, kritikEk: 1, dolumEk: .98,  sans: .06,  renkKod: '#f0c878', etiket: 'Sv.2 Altın' },
+  { sv: 3, para: 'inci',  fiyat: 3,   ad: 'Safir',   dpsC: 1.42, menzilC: .80, isabetEk: 3, kritikEk: 2, dolumEk: .96,  sans: .075, renkKod: '#7dd8ff', etiket: 'Sv.3 İnci' },
+  { sv: 4, para: 'inci',  fiyat: 6,   ad: 'Zümrüt',  dpsC: 1.42, menzilC: .80, isabetEk: 4, kritikEk: 5, dolumEk: .94,  sans: .09,  renkKod: '#6effb8', etiket: 'Sv.4 İnci' },
+  { sv: 5, para: 'inci',  fiyat: 9,   ad: 'Amiral',  dpsC: 1.42, menzilC: 1.00, isabetEk: 5, kritikEk: 5, dolumEk: .94,  sans: .10,  renkKod: '#ffd56b', etiket: 'Sv.5 İnci' }
 ];
 
 // Nadir şanslı özellikler (%5-%10 şansla topa eklenir; maksimum %9 cap ile oyunda dengeyi asla bozmaz!)
@@ -76,7 +79,7 @@ export function topUret(sv = 1, kategoriId = null, rnd = Math.random, zorlaOzell
   // Top başına baz değerler (10 top takılınca tam borda gücüne ulaşır!)
   const hasar = +(3.4 * s.dpsC * kat.hasarC).toFixed(2);
   const dolum = +(2.2 * kat.dolumC * s.dolumEk).toFixed(2);
-  const menzil = Math.round(kat.menzil + s.menzilEk);
+  const menzil = Math.round(kat.menzil * s.menzilC);
   const isabet = Math.min(99, kat.isabet + s.isabetEk);
   const kritik = Math.min(45, kat.kritik + s.kritikEk);
 
@@ -119,6 +122,26 @@ export function topUret(sv = 1, kategoriId = null, rnd = Math.random, zorlaOzell
 export function zipkinUret(sv = 1) {
   const z = ZIPKIN_SEVIYELER[Math.max(0, Math.min(4, sv - 1))];
   return { id: yeniId('z'), tip: 'zipkin', ...z };
+}
+
+// Eski kayıtlı topların menzil/hasar/dolum değerlerini güncel denge tablosuyla senkronize eder.
+export function topStatYenile(t) {
+  if (!t || t.tip !== 'top') return t;
+  const s = TOP_SEVIYELER[Math.max(0, Math.min(4, (t.sv || 1) - 1))];
+  const kat = TOP_KATEGORILER.find(k => k.id === t.kategori) || TOP_KATEGORILER[4];
+  const hasar = +(3.4 * s.dpsC * kat.hasarC).toFixed(2);
+  const dolum = +(2.2 * kat.dolumC * s.dolumEk).toFixed(2);
+  const bazMenzil = Math.round(kat.menzil * s.menzilC);
+  const isabet = Math.min(99, kat.isabet + s.isabetEk);
+  const kritik = Math.min(45, kat.kritik + s.kritikEk);
+  return {
+    ...t,
+    hasar,
+    dolum,
+    menzil: bazMenzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
+    isabet,
+    kritik: kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)
+  };
 }
 
 // Tek bir bordadaki (Sol 10 / Sağ 10 / Ön 5) toplardan gerçek savaş statlarını hesaplar!

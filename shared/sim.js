@@ -22,8 +22,8 @@ export const AYAR = {
   ficiOmur: 32,             // 6: suda kalma süresi (sn)
   yelkenDusmeSansi: .65,    // düşman batırıldığında ekipman düşme olasılığı (%65)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
-  menzilMax: 95,            // en uzak atış mesafesi (işaret bunun ötesindeyse gülle bu mesafeye düşer)
-  kilitMenzil: 115,         // hedef kilidi bu mesafenin dışına çıkınca bozulur (ileride top menziline bağlanacak)
+  menzilMax: 95,            // referans menzil çemberi (toplar kendi menzil değerini kullanır)
+  kilitMenzil: 135,         // hedef kilidi bu mesafenin dışına çıkınca bozulur
   kilitYaricap: 14,         // fare düşmana bu kadar yakınsa düşmana kilitlenir
   solBekleme: 2,            // Q: sol borda bekleme süresi (sn) — ileride topun kalitesine göre değişecek
   ortaBekleme: 3.5,         // W: ağır merkez salvo bekleme süresi (sn) — her yöne ateş eder
@@ -256,17 +256,21 @@ export function ficiBirak(s) {
 // Hedef geminin hangi bordasında? 1 = sağ (sancak), -1 = sol (iskele). Gemi doğuya (h=0) bakarken sağı +z'dir.
 export const bordaYonu = (s, x, z) => Math.sign((x - s.x) * Math.sin(s.h) + (z - s.z) * Math.cos(s.h)) || 1;
 // Silah atışı: yan = -1 sol borda (Q, 10 top), 0 ön/pruva (W, 5 top), 1 sağ borda (E, 10 top).
-export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat = 'demir') {
+export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat = 'demir', kilitli = false) {
   if (s.hp <= 0) return { hata: 'batik' };
   const cd = yan < 0 ? 'solCd' : yan > 0 ? 'sagCd' : 'ortaCd';
   if (s[cd] > 0) return { hata: 'dolmadi', kalan: s[cd] };
   if (yan !== 0 && bordaYonu(s, tx, tz) !== yan) return { hata: 'yanlisBorda' };
 
   const bs = s.bordaStat ? (yan < 0 ? s.bordaStat.sol : yan > 0 ? s.bordaStat.sag : s.bordaStat.on) : null;
-  if (bs && bs.adet <= 0) return { hata: 'topYok', borda: yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ön' };
+  const bordaAd = yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ön';
+  if (bs && bs.adet <= 0) return { hata: 'topYok', borda: bordaAd };
 
   const menzil = bs ? bs.menzil : AYAR.menzilMax;
   let dx = tx - s.x, dz = tz - s.z; const d = Math.hypot(dx, dz) || 1;
+  if (kilitli && d > menzil + 3) {
+    return { hata: 'menzilDisi', mesafe: Math.round(d), menzil, borda: bordaAd };
+  }
   if (d > menzil) { tx = s.x + dx / d * menzil; tz = s.z + dz / d * menzil; }
 
   const muhCarpan = muhimmat === 'alev' ? 1.3 : muhimmat === 'zincir' ? .88 : 1;
