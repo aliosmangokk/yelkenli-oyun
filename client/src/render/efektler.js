@@ -233,21 +233,21 @@ export function efektlerKur(S) {
       const p = K.noktalar[Math.min(i, len - 1)];
       const k = Math.min(1, p.yas / omur);
       const gorunur = i < len ? 1 : 0;
-      // Kıçta dar (1.7), kuyruğa doğru doğal lagün V-açılımı
-      const yariEn = (1.7 + k * 4.5 * (.6 + p.hiz * .55)) * p.olcek;
+      // Kıçta gövde enine uyumlu ince başlangıç (1.05), kuyruğa doğru zarif lagün V-açılımı
+      const yariEn = (1.05 + k * 2.55 * (.58 + p.hiz * .52)) * p.olcek;
       const lx = p.x - p.sx * yariEn, lz = p.z - p.sz * yariEn;
       const rx = p.x + p.sx * yariEn, rz = p.z + p.sz * yariEn;
-      const ly = dalga(lx, lz, t) + .46, ry = dalga(rx, rz, t) + .46;
+      const ly = dalga(lx, lz, t) + .42, ry = dalga(rx, rz, t) + .42;
       const pi3 = i * 6;
       K.pos[pi3] = lx; K.pos[pi3 + 1] = ly; K.pos[pi3 + 2] = lz;
       K.pos[pi3 + 3] = rx; K.pos[pi3 + 4] = ry; K.pos[pi3 + 5] = rz;
 
       // Başta yumuşak giriş, ortada net sürekli lagün izi, sonda pürüzsüz erime!
-      const giris = i === 0 ? .28 : Math.min(1, i / 2.2);
-      const a = gorunur * giris * Math.pow(1 - k, 1.35) * K.bazOp * Math.min(1, .38 + p.hiz * .72);
+      const giris = i === 0 ? .26 : Math.min(1, i / 2.2);
+      const a = gorunur * giris * Math.pow(1 - k, 1.38) * K.bazOp * Math.min(1, .38 + p.hiz * .72);
       K.alpha[i * 2] = a;
       K.alpha[i * 2 + 1] = a;
-      const vCoord = p.dist * .13;
+      const vCoord = p.dist * .15;
       K.uv[i * 4 + 1] = vCoord;
       K.uv[i * 4 + 3] = vCoord;
     }
@@ -257,8 +257,8 @@ export function efektlerKur(S) {
   }
 
   // Oyuncu gemisinin suyla temas ettiği su hattı köpük yakası (gemiyi suyun içine gerçekçi oturtur!)
-  const suHattiMat = new THREE.MeshBasicMaterial({ map: SU_HATTI, transparent: true, opacity: .42, depthWrite: false, color: 0x8be4ee });
-  const suHattiMesh = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 7.6), suHattiMat);
+  const suHattiMat = new THREE.MeshBasicMaterial({ map: SU_HATTI, transparent: true, opacity: .38, depthWrite: false, color: 0x8be4ee });
+  const suHattiMesh = new THREE.Mesh(new THREE.PlaneGeometry(17.8, 6.2), suHattiMat);
   suHattiMesh.geometry.rotateX(-Math.PI / 2);
   suHattiMesh.renderOrder = 3; suHattiMesh.visible = false; S.add(suHattiMesh);
 

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yelkenli Oyun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pirata+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --demir:#110f0d;
@@ -11,7 +14,8 @@
   --pirinc:#9e8256;
   --pirinc-parlak:#d4b67c;
   --yazi:#e8dcc4;
-  --serif:Georgia,"Times New Roman",serif;
+  --serif:"Cinzel",Georgia,"Times New Roman",serif;
+  --korsan:"Pirata One","Cinzel",Georgia,serif;
 }
 html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #wrap{position:fixed;inset:0}
@@ -63,34 +67,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .yon-ok span{position:absolute;left:0;top:50%;margin-top:-10px;width:24px;text-align:center;font:600 11px/20px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 .yon-ok.tehlike::before{border-left-color:#ff3b30;animation:yanip .7s infinite alternate}
 @keyframes yanip{from{opacity:1}to{opacity:.45}}
-/* ---- Call of Duty Tarzı Keskin Hitmarker Cross Sistemi ---- */
+/* ---- Call of Duty Tarzı Keskin Hitmarker Cross Sistemi (Rafine Boyut + Otantik Batış Onayı) ---- */
 .vurus-cross{position:fixed;pointer-events:none;z-index:28;transform:translate(-50%,-50%);
-  animation:codCross .32s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 4px rgba(0,0,0,.92))}
-.vurus-cross.kritik{animation:codCrossKrit .48s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 8px rgba(255,48,20,.95)) drop-shadow(0 0 2px #000)}
-.vurus-cross.kill{animation:codCrossKill .68s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 12px rgba(255,32,16,1)) drop-shadow(0 0 2px #000)}
-.vurus-cross.kalkan{animation-duration:.26s;filter:drop-shadow(0 0 6px rgba(100,225,255,.9)) drop-shadow(0 0 2px #000)}
+  animation:codCross .28s cubic-bezier(.12,.92,.25,1) forwards;
+  filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 3px rgba(0,0,0,.92))}
+.vurus-cross.kritik{animation:codCrossKrit .42s cubic-bezier(.12,.92,.25,1) forwards;
+  filter:drop-shadow(0 0 6px rgba(255,48,20,.92)) drop-shadow(0 0 2px #000)}
+.vurus-cross.kill{animation:codCrossKill .62s cubic-bezier(.12,.92,.25,1) forwards;
+  filter:drop-shadow(0 0 9px rgba(220,28,16,.95)) drop-shadow(0 0 2px #000)}
+.vurus-cross.kalkan{animation-duration:.24s;filter:drop-shadow(0 0 5px rgba(100,225,255,.88)) drop-shadow(0 0 2px #000)}
 @keyframes codCross{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}
-  18%{opacity:1;transform:translate(-50%,-50%) scale(.90)}
-  45%{opacity:1;transform:translate(-50%,-50%) scale(1.0)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.06)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.42)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}
+  48%{opacity:1;transform:translate(-50%,-50%) scale(1.0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}
 }
 @keyframes codCrossKrit{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(1.75)}
-  16%{opacity:1;transform:translate(-50%,-50%) scale(.88)}
-  36%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
-  70%{opacity:1;transform:translate(-50%,-50%) scale(1.0)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.52)}
+  16%{opacity:1;transform:translate(-50%,-50%) scale(.90)}
+  38%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+  72%{opacity:1;transform:translate(-50%,-50%) scale(1.0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}
 }
 @keyframes codCrossKill{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(2.0)}
-  14%{opacity:1;transform:translate(-50%,-50%) scale(.90)}
-  34%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
-  72%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(1.62)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(.92)}
+  36%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+  74%{opacity:1;transform:translate(-50%,-50%) scale(1.0)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.10)}
 }
 
 /* ---- Aşağıda 8 Kutulu Oyma Demir & Antik Pirinç Alt Bar (En Sağ: Tamir) ---- */
@@ -324,6 +328,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #boss-sayac{padding:4px 9px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.6px;color:#f2d294;
   background:linear-gradient(180deg,rgba(42,22,18,.92),rgba(18,10,8,.94));border:1px solid #96643e;text-align:center}
 #boss-sayac.aktif{color:#ffe89c;border-color:#ff6a4a;box-shadow:0 0 14px rgba(255,85,55,.45);animation:aktifNabiz .9s infinite alternate}
+/* Sağ Taraf Oyuncu Ayarları (Hasar Gösterim Modu: Tek Tek / Salvo Toplamı) */
+#ayar-kutu{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:2px;
+  padding:6px;border-radius:3px;box-sizing:border-box;
+  background:rgba(14,11,9,.92);border:1.5px solid #8a7048;box-shadow:0 6px 18px rgba(0,0,0,.72)}
+.ayar-baslik{font:700 9.5px/1 var(--serif);letter-spacing:.9px;text-transform:uppercase;color:#d6bc88;text-align:center;margin-bottom:2px}
+.ayar-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ayar-btn{padding:5px 4px;border-radius:2px;border:1px solid #5c4b34;background:linear-gradient(180deg,#221b14,#120e0a);
+  color:#bda884;font:700 9.5px/1.15 -apple-system,sans-serif;cursor:pointer;text-align:center;transition:all .14s}
+.ayar-btn:hover{border-color:#d8b878;color:#fff4dc}
+.ayar-btn.aktif{border-color:#f2ce7e;color:#fff7e0;
+  background:linear-gradient(180deg,#523b1e,#2b1d0d);
+  box-shadow:inset 0 0 8px rgba(245,204,110,.32),0 0 8px rgba(240,192,90,.28)}
+
 /* Sağ Taraf Admin Test Paneli (Açılır / Kapanır) */
 #admin-kutu{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
 #admin-toggle{width:100%;padding:5px 8px;border-radius:2px;cursor:pointer;text-align:center;
@@ -454,16 +471,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #env-tooltip .env-float-bar{height:10px;margin:8px 0 4px;border-radius:2px}
 #env-tooltip .env-float-pin{top:-4px;width:5px;height:16px}
 
-/* ---- Sinematik Korsan / 18. yy Denizcilik Hasar & Kritik Gösterimi (Oyunun Serif Kimliğiyle Birebir!) ---- */
+/* ---- Korsan Temalı 18. yy Gravür Hasar & Kritik Gösterimi ---- */
 #hasar-katman{position:fixed;inset:0;pointer-events:none;z-index:24;overflow:hidden}
 .h-yazi{position:fixed;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;
-  font:700 23px/1 var(--serif);letter-spacing:.4px;font-variant-numeric:tabular-nums;
-  color:#f5ebd4;
-  text-shadow:0 2px 0 #140b06,-1px -1px 0 #140b06,1px -1px 0 #140b06,-1px 1px 0 #140b06,1px 1px 0 #140b06,0 5px 12px rgba(0,0,0,.92);
+  font:400 28px/1 var(--korsan);letter-spacing:1.1px;font-variant-numeric:tabular-nums;
+  color:#f7ebd0;
+  text-shadow:0 2px 0 #160a05,-1.5px -1.5px 0 #160a05,1.5px -1.5px 0 #160a05,-1.5px 1.5px 0 #160a05,1.5px 1.5px 0 #160a05,0 5px 12px rgba(0,0,0,.94);
   animation:sinematikHasar 1.38s cubic-bezier(.18,.84,.32,1) forwards}
-.h-yazi.alinan{font-size:21px;color:#f0786c}
-.h-yazi.odul{font:700 26px/1 var(--serif);letter-spacing:.8px;color:#92f0ff;text-shadow:0 2px 0 #071d26,0 0 16px rgba(100,235,255,.72),0 5px 12px #000}
-.h-yazi.sifa{font-size:20px;color:#78f5b8}
+.h-yazi.alinan{font-size:25px;color:#f27668}
+.h-yazi.odul{font:400 31px/1 var(--korsan);letter-spacing:1.3px;color:#92f0ff;text-shadow:0 2px 0 #071d26,0 0 16px rgba(100,235,255,.72),0 5px 12px #000}
+.h-yazi.sifa{font-size:24px;color:#78f5b8}
 @keyframes sinematikHasar{
   0%{opacity:0;transform:translate(-50%,-30%) scale(.78)}
   16%{opacity:1;transform:translate(-50%,-62%) scale(1.08)}
@@ -471,26 +488,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   76%{opacity:.95;transform:translate(-50%,-122%) scale(1)}
   100%{opacity:0;transform:translate(-50%,-152%) scale(.96)}
 }
-/* KRİTİK VURUŞ: Sinematik koyu kor-kızıl aura + antik fildişi korsan kurukafası + soylu serif kor-kızılı rakam! */
+/* KRİTİK VURUŞ: Sinematik koyu kor-kızıl aura + antik fildişi korsan kurukafası + korsan kaligrafisi kor-kızılı rakam! */
 .h-yazi.kritik{
   display:inline-flex;align-items:center;gap:8px;
   padding:4px 12px 4px 8px;border-radius:3px;
-  background:radial-gradient(ellipse at 50% 50%,rgba(28,8,5,.72) 0%,rgba(16,5,3,.32) 65%,rgba(0,0,0,0) 100%);
+  background:radial-gradient(ellipse at 50% 50%,rgba(28,8,5,.74) 0%,rgba(16,5,3,.34) 65%,rgba(0,0,0,0) 100%);
   animation:sinematikKritik 1.95s cubic-bezier(.16,.86,.3,1) forwards;z-index:26
 }
 .h-kritik-halka{
-  position:absolute;left:50%;top:50%;width:32px;height:32px;border-radius:50%;
-  border:2.5px solid rgba(255,108,52,.9);box-shadow:0 0 18px rgba(255,58,20,.75);
+  position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;
+  border:2.2px solid rgba(255,108,52,.9);box-shadow:0 0 16px rgba(255,58,20,.75);
   transform:translate(-50%,-50%);animation:kritikHalka .62s ease-out forwards;pointer-events:none
 }
 .h-kritik-kafa{
-  width:31px;height:31px;flex-shrink:0;
+  width:32px;height:32px;flex-shrink:0;
   filter:drop-shadow(0 2px 0 #1c0502) drop-shadow(0 0 10px rgba(255,75,30,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.95))
 }
 .h-kritik-sayi{
-  font:700 37px/1 var(--serif);letter-spacing:.5px;font-variant-numeric:tabular-nums;
-  color:#ff6a38;
-  text-shadow:0 2px 0 #1f0502,-1.5px -1.5px 0 #1f0502,1.5px -1.5px 0 #1f0502,-1.5px 1.5px 0 #1f0502,1.5px 1.5px 0 #1f0502,0 0 16px rgba(255,72,24,.88),0 6px 14px rgba(0,0,0,.98)
+  font:400 42px/1 var(--korsan);letter-spacing:1.3px;font-variant-numeric:tabular-nums;
+  color:#ff6530;
+  text-shadow:0 3px 0 #1f0502,-1.6px -1.6px 0 #1f0502,1.6px -1.6px 0 #1f0502,-1.6px 1.6px 0 #1f0502,1.6px 1.6px 0 #1f0502,0 0 16px rgba(255,72,24,.88),0 6px 14px rgba(0,0,0,.98)
 }
 @keyframes sinematikKritik{
   0%{opacity:0;transform:translate(-50%,-20%) scale(1.65)}
@@ -607,6 +624,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
   <div id="boss-sayac">☠ Boss: 0 / 10</div>
   <div id="ag-durum">Tek Oyunculu</div>
+  <div id="ayar-kutu">
+    <div class="ayar-baslik">⚙ Hasar Gösterimi</div>
+    <div class="ayar-seg">
+      <button class="ayar-btn aktif" id="ayar-hasar-tekli" title="Her isabet eden güllenin hasarını tek tek gösterir">Tek Tek</button>
+      <button class="ayar-btn" id="ayar-hasar-toplam" title="Q / W / E salvosunun toplam isabet hasarını tek sayı olarak gösterir">Toplam</button>
+    </div>
+  </div>
   <div id="admin-kutu">
     <button id="admin-toggle">⚙ Admin Test</button>
     <div id="admin-panel" class="acik">

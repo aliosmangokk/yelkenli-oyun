@@ -727,12 +727,29 @@ function bordaAtesi(yan, hx, hz, fareP) {
   sarsit(yan === 0 ? .34 : .16, yan === 0 ? .17 : .1);
   ag.atesYolla({ x: oyuncu.x, z: oyuncu.z, tx: r.tx, tz: r.tz, agir: yan === 0 || muh === 'alev' });
   salvoNo = sid;
-  salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: r.gulleler[0]?.hasar || AYAR.hasar });
+  salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), toplam: new Map(), kritikSes: 0, hasar: r.gulleler[0]?.hasar || AYAR.hasar });
   gulleEkle(r.gulleler, ana.grup.position.y + 2.2, { s: oyuncu, mesh: ana.grup });
   return true;
 }
 
 let salvoNo = 0; const salvolar = new Map();
+// ---- Hasar Gösterimi Ayarı ('tekli': her gülle ayrı | 'toplam': Q/W/E salvo toplamı) ----
+let hasarMod = localStorage.getItem('yelkenli_hasar_mod') === 'toplam' ? 'toplam' : 'tekli';
+const ayarTekliBtn = document.getElementById('ayar-hasar-tekli');
+const ayarToplamBtn = document.getElementById('ayar-hasar-toplam');
+function hasarModAyarla(mod, bildir = false) {
+  hasarMod = mod === 'toplam' ? 'toplam' : 'tekli';
+  localStorage.setItem('yelkenli_hasar_mod', hasarMod);
+  ayarTekliBtn?.classList.toggle('aktif', hasarMod === 'tekli');
+  ayarToplamBtn?.classList.toggle('aktif', hasarMod === 'toplam');
+  if (bildir) {
+    bildirim = hasarMod === 'toplam' ? 'Hasar Gösterimi: Salvo Toplamı (Q / W / E)' : 'Hasar Gösterimi: Tek Tek Gülleler';
+    bildirimSure = 1.6;
+  }
+}
+ayarTekliBtn?.addEventListener('click', () => hasarModAyarla('tekli', true));
+ayarToplamBtn?.addEventListener('click', () => hasarModAyarla('toplam', true));
+hasarModAyarla(hasarMod, false);
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
 let hasarSira = 0, sonHasarZaman = 0;
@@ -777,38 +794,43 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
     setTimeout(() => el.remove(), 1440);
   }
 }
-// Call of Duty Keskin Hitmarker Cross: Normal (keskin beyaz X), Kritik (çift katmanlı kan-kızılı/altın X), Kill (dev kan-kırmızısı çift X!)
+// Call of Duty Keskin Hitmarker Cross: Rafine boyutlu normal/kritik/kalkan X + gemi batışına özel nişan & çapraz darbe!
 function vurusCross(x, y, z, tip = 'normal') {
   hmVec.set(x, y, z).project(C);
   const ekranda = Math.abs(hmVec.x) < .96 && Math.abs(hmVec.y) < .96 && hmVec.z < 1;
   const sx = ekranda ? (hmVec.x + 1) / 2 * innerWidth : innerWidth / 2;
   const sy = ekranda ? (1 - hmVec.y) / 2 * innerHeight : innerHeight / 2;
-  const boy = tip === 'kill' ? 76 : tip === 'kritik' ? 62 : tip === 'kalkan' ? 40 : 44;
+  const boy = tip === 'kill' ? 46 : tip === 'kritik' ? 36 : tip === 'kalkan' ? 26 : 28;
   const el = document.createElement('div');
   el.className = 'vurus-cross' + (tip !== 'normal' ? ' ' + tip : '');
   el.style.left = sx + 'px'; el.style.top = sy + 'px';
 
   if (tip === 'kill') {
-    el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 44 44" fill="none">
-      <g stroke="#1a0200" stroke-width="6.2" stroke-linecap="square"><line x1="5" y1="5" x2="16" y2="16"/><line x1="39" y1="5" x2="28" y2="16"/><line x1="5" y1="39" x2="16" y2="28"/><line x1="39" y1="39" x2="28" y2="28"/></g>
-      <g stroke="#ff2618" stroke-width="3.4" stroke-linecap="square"><line x1="5" y1="5" x2="16" y2="16"/><line x1="39" y1="5" x2="28" y2="16"/><line x1="5" y1="39" x2="16" y2="28"/><line x1="39" y1="39" x2="28" y2="28"/></g>
-      <g stroke="#ffe082" stroke-width="1.6" stroke-linecap="square"><line x1="9" y1="9" x2="15" y2="15"/><line x1="35" y1="9" x2="29" y2="15"/><line x1="9" y1="35" x2="15" y2="29"/><line x1="35" y1="35" x2="29" y2="29"/></g>
+    // Gerçekçi gemi batırma onayı: keskin kızıl-bronz çift çapraz darbe + kırık nişan halkası + merkezde küçük batış elması
+    el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="24" r="10.5" stroke="#180300" stroke-width="3.4" stroke-dasharray="10 6.5"/>
+      <circle cx="24" cy="24" r="10.5" stroke="#d93220" stroke-width="1.6" stroke-dasharray="10 6.5"/>
+      <g stroke="#180300" stroke-width="5.2" stroke-linecap="square"><line x1="6" y1="6" x2="17" y2="17"/><line x1="42" y1="6" x2="31" y2="17"/><line x1="6" y1="42" x2="17" y2="31"/><line x1="42" y1="42" x2="31" y2="31"/></g>
+      <g stroke="#e82a1c" stroke-width="2.7" stroke-linecap="square"><line x1="6" y1="6" x2="17" y2="17"/><line x1="42" y1="6" x2="31" y2="17"/><line x1="6" y1="42" x2="17" y2="31"/><line x1="42" y1="42" x2="31" y2="31"/></g>
+      <g stroke="#f7d586" stroke-width="1.15" stroke-linecap="square"><line x1="10" y1="10" x2="16" y2="16"/><line x1="38" y1="10" x2="32" y2="16"/><line x1="10" y1="38" x2="16" y2="32"/><line x1="38" y1="38" x2="32" y2="32"/></g>
+      <polygon points="24,18.5 29.5,24 24,29.5 18.5,24" fill="#180300"/>
+      <polygon points="24,20.2 27.8,24 24,27.8 20.2,24" fill="#ff4a2e" stroke="#ffe296" stroke-width=".9"/>
     </svg>`;
   } else if (tip === 'kritik') {
     el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 40 40" fill="none">
-      <g stroke="#1e0400" stroke-width="5.6" stroke-linecap="square"><line x1="5" y1="5" x2="15" y2="15"/><line x1="35" y1="5" x2="25" y2="15"/><line x1="5" y1="35" x2="15" y2="25"/><line x1="35" y1="35" x2="25" y2="25"/></g>
-      <g stroke="#ff3820" stroke-width="3.2" stroke-linecap="square"><line x1="5" y1="5" x2="15" y2="15"/><line x1="35" y1="5" x2="25" y2="15"/><line x1="5" y1="35" x2="15" y2="25"/><line x1="35" y1="35" x2="25" y2="25"/></g>
-      <g stroke="#ffdd78" stroke-width="1.4" stroke-linecap="square"><line x1="7" y1="7" x2="14" y2="14"/><line x1="33" y1="7" x2="26" y2="14"/><line x1="7" y1="33" x2="14" y2="26"/><line x1="33" y1="33" x2="26" y2="26"/></g>
+      <g stroke="#1e0400" stroke-width="5.2" stroke-linecap="square"><line x1="6" y1="6" x2="15" y2="15"/><line x1="34" y1="6" x2="25" y2="15"/><line x1="6" y1="34" x2="15" y2="25"/><line x1="34" y1="34" x2="25" y2="25"/></g>
+      <g stroke="#ff3820" stroke-width="2.8" stroke-linecap="square"><line x1="6" y1="6" x2="15" y2="15"/><line x1="34" y1="6" x2="25" y2="15"/><line x1="6" y1="34" x2="15" y2="25"/><line x1="34" y1="34" x2="25" y2="25"/></g>
+      <g stroke="#ffdd78" stroke-width="1.2" stroke-linecap="square"><line x1="8" y1="8" x2="14" y2="14"/><line x1="32" y1="8" x2="26" y2="14"/><line x1="8" y1="32" x2="14" y2="26"/><line x1="32" y1="32" x2="26" y2="26"/></g>
     </svg>`;
   } else {
     const renk = tip === 'kalkan' ? '#7fe8ff' : '#fff7e6';
     el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 36 36" fill="none">
-      <g stroke="#140c06" stroke-width="5.0" stroke-linecap="square"><line x1="5" y1="5" x2="13.5" y2="13.5"/><line x1="31" y1="5" x2="22.5" y2="13.5"/><line x1="5" y1="31" x2="13.5" y2="22.5"/><line x1="31" y1="31" x2="22.5" y2="22.5"/></g>
-      <g stroke="${renk}" stroke-width="2.6" stroke-linecap="square"><line x1="5" y1="5" x2="13.5" y2="13.5"/><line x1="31" y1="5" x2="22.5" y2="13.5"/><line x1="5" y1="31" x2="13.5" y2="22.5"/><line x1="31" y1="31" x2="22.5" y2="22.5"/></g>
+      <g stroke="#140c06" stroke-width="4.8" stroke-linecap="square"><line x1="6" y1="6" x2="13.5" y2="13.5"/><line x1="30" y1="6" x2="22.5" y2="13.5"/><line x1="6" y1="30" x2="13.5" y2="22.5"/><line x1="30" y1="30" x2="22.5" y2="22.5"/></g>
+      <g stroke="${renk}" stroke-width="2.3" stroke-linecap="square"><line x1="6" y1="6" x2="13.5" y2="13.5"/><line x1="30" y1="6" x2="22.5" y2="13.5"/><line x1="6" y1="30" x2="13.5" y2="22.5"/><line x1="30" y1="30" x2="22.5" y2="22.5"/></g>
     </svg>`;
   }
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), tip === 'kill' ? 700 : tip === 'kritik' ? 500 : 340);
+  setTimeout(() => el.remove(), tip === 'kill' ? 640 : tip === 'kritik' ? 440 : 300);
 }
 
 function batti(d) {
@@ -853,8 +875,18 @@ function batti(d) {
   ganimetBildir(`${d.ad} batırıldı! Suda parlayan sandığı topla (veya 4 Zıpkınla çek)`, '#72ffb8');
 }
 
+function salvoHasarBas(S0, d) {
+  const k = S0?.toplam?.get(d);
+  if (!k || k.gosterildi || k.dmg <= 0) return;
+  k.gosterildi = true;
+  if (k.kritik) hasarEkrana(`-${k.dmg}`, d.s.x, k.yaziY + 3, d.s.z, { tip: 'kritik' });
+  else hasarEkrana(`-${k.dmg}`, d.s.x, k.yaziY, d.s.z, { renk: k.renk });
+}
+
 function salvoBitti(S0) {
-  // Kritik hasar artık doğrudan her topun gerçek kritik ihtimaliyle (%12.5 Altın / %22.5 İnci → +%30..%60 ek hasar) çalışır.
+  if (hasarMod === 'toplam' && S0?.toplam) {
+    for (const d of S0.toplam.keys()) salvoHasarBas(S0, d);
+  }
   return S0;
 }
 
@@ -974,22 +1006,40 @@ function adim(dt) {
         r = isabet(d.s, p.x, p.z, vurusDmg, B.muhimmat, B.zirhDelme || 0);
         if (r) {
           const yaziY = d.mesh.position.y + (d.s.tip === 'boss' ? 24 : d.s.tip === 'buyuk' ? 20 : 17.5);
+          const S0 = salvolar.get(B.sid);
           if (r === 2) {
             d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan');
             if (d.s.hp < onceki) {
+              const delici = Math.max(1, Math.round(onceki - d.s.hp));
               d.can.ciz(d.s.hp / d.s.maxHp);
-              hasarEkrana(`DELİCİ -${Math.round(onceki - d.s.hp)}`, d.s.x, yaziY, d.s.z, { renk: '#ff9c6e' });
+              if (hasarMod === 'toplam' && S0) {
+                let k = S0.toplam.get(d);
+                if (!k) { k = { dmg: 0, kritik: false, renk: '#ff9c6e', yaziY, gosterildi: false }; S0.toplam.set(d, k); }
+                k.dmg += delici; k.yaziY = yaziY;
+                if (d.s.hp === 0) salvoHasarBas(S0, d);
+              } else {
+                hasarEkrana(`DELİCİ -${delici}`, d.s.x, yaziY, d.s.z, { renk: '#ff9c6e' });
+              }
               if (d.s.hp === 0) batti(d);
             }
           } else {
             const gercek = Math.max(1, Math.round(onceki - d.s.hp));
+            const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : B.muhimmat === 'zincir' ? '#86d8ff' : '#f7ebd0';
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
             if (tekKritik) {
-              hasarEkrana(`-${gercek}`, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik', ek: `+%${Math.round(kritikEkOran * 100)} EK HASAR` });
-              fx.kritik(p, T); sarsit(.52, .22); ses.kritik();
+              fx.kritik(p, T); sarsit(.52, .22);
+              if (!S0 || S0.kritikSes++ < 2) ses.kritik();
+            }
+            if (hasarMod === 'toplam' && S0) {
+              let k = S0.toplam.get(d);
+              if (!k) { k = { dmg: 0, kritik: false, renk: hRenk, yaziY, gosterildi: false }; S0.toplam.set(d, k); }
+              k.dmg += gercek;
+              if (tekKritik) k.kritik = true;
+              k.yaziY = yaziY;
+              if (d.s.hp === 0 && onceki > 0) salvoHasarBas(S0, d);
             } else {
-              const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff8e4';
-              hasarEkrana(`-${gercek}`, d.s.x, yaziY, d.s.z, { renk: hRenk });
+              if (tekKritik) hasarEkrana(`-${gercek}`, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik' });
+              else hasarEkrana(`-${gercek}`, d.s.x, yaziY, d.s.z, { renk: hRenk });
             }
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             // Nadir Can Çalma özelliği (%3–%9): verilen hasar oranında anında can yeniler!
@@ -1001,7 +1051,7 @@ function adim(dt) {
               if (sifa >= 1) hasarEkrana(`+${Math.round(sifa)}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'sifa' });
             }
             if (d.s.hp === 0 && onceki > 0) batti(d);
-            const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
+            if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
           }
           break;
         }

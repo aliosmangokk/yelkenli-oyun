@@ -423,11 +423,19 @@ export function tekne(ana) {
   b.traverse(o => { if (o.material === TEKNE_YELKEN) o.scale.y = .15; }); b.rotation.order = 'YXZ'; return b;
 }
 
-// Gemiyi dalgaya oturtur. Oyuncu için yalpa (roll), top ateşi geri tepmesi (recoil), batarken yan yatma.
+// 4-noktalı hidrostatik su fiziği: gemi dalgaların içinde ataletle yüzüp süzülür, dönüşte hıza göre yan yatar, top ateşinde geri teper.
 export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
-  const c = Math.cos(s.h), sn = Math.sin(s.h), h0 = dalga(s.x, s.z, t);
-  const hf = dalga(s.x + c * 7, s.z - sn * 7, t), hb = dalga(s.x - c * 7, s.z + sn * 7, t);
+  const c = Math.cos(s.h), sn = Math.sin(s.h);
+  const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .86 : (s.gemiOlcek || 1);
+  const L = 7.4 * olcek, W = 2.9 * olcek;
+  // Merkez + Pruva / Kıç + İskele / Sancak gerçek dalga örneklemesi
+  const h0 = dalga(s.x, s.z, t);
+  const hf = dalga(s.x + c * L, s.z - sn * L, t);
+  const hb = dalga(s.x - c * L, s.z + sn * L, t);
+  const hs1 = dalga(s.x + sn * W, s.z + c * W, t);
+  const hs2 = dalga(s.x - sn * W, s.z - c * W, t);
   const sk = s.hp > 0 ? 0 : s.dead;
+
   // 1-C Top ateşi geri tepme (recoil) yay-sönüm fiziği: Q/E yan yatma, W pruva geri tepmesi
   const step = Math.min(.05, dt || 1 / 60);
   if (s.recoilRoll || s.recoilRollV) {
@@ -440,21 +448,35 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
     s.recoilPitch += s.recoilPitchV * step;
     if (Math.abs(s.recoilPitch) < .0008 && Math.abs(s.recoilPitchV) < .002) { s.recoilPitch = 0; s.recoilPitchV = 0; }
   }
-  const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .86 : (s.gemiOlcek || 1);
-  // Gerçekçi su çekimi (draft): gövdenin alt kısmı suyun içinde oturur, dalgalarla doğal batıp çıkar (tahta gibi üstte yüzmez!)
-  const dalgaNefes = Math.sin(t * 2.1 + (s.ph || 0)) * .14;
-  const hizBatma = Math.min(.22, (s.v || 0) * .009);
-  const suCekimi = .72 * olcek + hizBatma;
-  mesh.position.set(s.x, h0 * .72 - suCekimi + dalgaNefes - sk * 1.4, s.z); mesh.rotation.y = s.h;
-  const hizPruva = Math.min(.045, (s.v || 0) * .0022); // hızlandıkça pruva dalganın üstüne hafifçe tırmanır
-  mesh.rotation.z = Math.atan((hf - hb) / 14) * .88 + hizPruva + sk * .06 + (s.recoilPitch || 0);
-  if (oyuncu) {
-    const hs1 = dalga(s.x + sn * 2.5, s.z + c * 2.5, t), hs2 = dalga(s.x - sn * 2.5, s.z - c * 2.5, t);
-    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .42 + s.turn * .16) - s.roll) * .055; // dalga & dönüşte gerçekçi yan yatma
-    mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
-  } else mesh.rotation.x = .055 * Math.sin(t * 1.4 + (s.ph || 0)) + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
+
+  // Ağırlıklı kaldırma yüksekliği + yumuşak su ataleti (heave damping) — gemi suya gömülü ve organik süzülür!
+  const hizOran = Math.min(1.25, (s.v || 0) / 15);
+  const hOrt = h0 * .44 + (hf + hb) * .18 + (hs1 + hs2) * .10;
+  const dalgaNefes = Math.sin(t * (1.85 + hizOran * .55) + (s.ph || 0)) * (.15 + hizOran * .07);
+  const suCekimi = .78 * olcek + hizOran * .18;
+  const hedefY = hOrt * .86 - suCekimi + dalgaNefes;
+  if (s.suY === undefined || Number.isNaN(s.suY)) s.suY = hedefY;
+  else s.suY += (hedefY - s.suY) * Math.min(1, step * 6.2);
+
+  // Dalga eğimine yumuşak pitch (baş-kıç vurma) + hızlanınca hafif burun kalkışı
+  const hizPruva = hizOran * .048 + Math.sin(t * 2.4 + (s.ph || 0)) * (.016 + hizOran * .014);
+  const hedefPitch = Math.atan((hf - hb) / (L * 2)) * 1.18 + hizPruva;
+  if (s.pitch === undefined || Number.isNaN(s.pitch)) s.pitch = hedefPitch;
+  else s.pitch += (hedefPitch - s.pitch) * Math.min(1, step * 5.4);
+
+  // Gerçek yan dalga yalpalaması + dönüşte hıza bağlı doğal yatış (banking) — hem oyuncu hem NPC!
+  const dalgaRoll = -Math.atan((hs1 - hs2) / (W * 2)) * .82;
+  const donusYatis = oyuncu ? (s.turn || 0) * (.15 + hizOran * .13) : .038 * Math.sin(t * 1.35 + (s.ph || 0));
+  const hedefRoll = dalgaRoll + donusYatis;
+  if (s.roll === undefined || Number.isNaN(s.roll)) s.roll = hedefRoll;
+  else s.roll += (hedefRoll - s.roll) * Math.min(1, step * (oyuncu ? 4.8 : 4.2));
+
+  mesh.position.set(s.x, s.suY - sk * 1.4, s.z);
+  mesh.rotation.y = s.h;
+  mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0);
+  mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
-  return h0;
+  return hOrt;
 }
 
 // Yelkenler hep rüzgârla dolu (şişkinlik bir kez hesaplanır); her karede yalnız hafif nefes payı. Performans için köşe güncellemesi yok.
