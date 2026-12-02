@@ -3,6 +3,7 @@ import { GUNES, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
 // 2.5D deniz. Dalga yüksekliği shared/sim.js dalga() ile aynı formül.
 // Kıyı geçişi: her ada görselinin bulanık siluet maskesi zemine eşlenir → sığlık ve kum, adanın gerçek şeklini izler.
+export const ADA_SAYISI = 8; // deniz maskesi en fazla bu kadar adayı taşır
 // Stil seçenekleri (D tuşu ile denenir): 0 Sakin Turkuaz · 1 Parlak Korsan · 2 Derin Okyanus · 3 Tropik Lagün
 export const DENIZ_STILLERI = ['Sakin Turkuaz', 'Parlak Korsan', 'Derin Okyanus', 'Tropik Lagün'];
 const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.y*.17+t*1.4+p.x*.05)+.15*sin((p.x+p.y)*.31+t*2.)+.08*sin((p.x-p.y)*.55+t*2.6));}`;
@@ -13,16 +14,16 @@ export function denizKur(S) {
   const U = {
     t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES }, stil: { value: 0 },
     kSag: { value: KAMERA_SAG }, kYuk: { value: KAMERA_YUKARI },
-    ac: { value: [0, 1, 2, 3].map(() => new THREE.Vector2(9e4, 9e4)) }, ab: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1, 1, 0)) }
+    ac: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector2(9e4, 9e4)) }, ab: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector3(1, 1, 0)) }
   };
-  for (let i = 0; i < 4; i++) U['mk' + i] = { value: bosDoku };
+  for (let i = 0; i < ADA_SAYISI; i++) U['mk' + i] = { value: bosDoku };
   const OM = new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: `uniform float t;varying vec3 vW;varying vec3 vN;${dalgaGLSL}
 void main(){vec4 w=modelMatrix*vec4(position,1.);w.y=h(w.xz);float e=.6;
 vN=normalize(vec3(h(w.xz-vec2(e,0.))-h(w.xz+vec2(e,0.)),2.*e,h(w.xz-vec2(0.,e))-h(w.xz+vec2(0.,e))));vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform float t;uniform vec3 cam;uniform vec3 sun;uniform float stil;uniform vec3 kSag;uniform vec3 kYuk;uniform vec2 ac[4];uniform vec3 ab[4];
-uniform sampler2D mk0;uniform sampler2D mk1;uniform sampler2D mk2;uniform sampler2D mk3;
+    fragmentShader: `uniform float t;uniform vec3 cam;uniform vec3 sun;uniform float stil;uniform vec3 kSag;uniform vec3 kYuk;uniform vec2 ac[${ADA_SAYISI}];uniform vec3 ab[${ADA_SAYISI}];
+${Array.from({ length: ADA_SAYISI }, (_, i) => `uniform sampler2D mk${i};`).join('')}
 varying vec3 vW;varying vec3 vN;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
@@ -30,8 +31,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(
 vec2 adaUV(vec2 p,vec2 c,vec3 b){vec3 d=vec3(p.x-c.x,0.,p.y-c.y);vec2 uv=vec2(dot(d,kSag)/b.x+.5,dot(d,kYuk)/b.y+.5);if(b.z>.5)uv.x=1.-uv.x;return uv;}
 vec3 ornek(sampler2D tx,vec2 uv){return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;}
 void main(){vec2 p=vW.xz;vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
-vec2 u0=adaUV(p,ac[0],ab[0]),u1=adaUV(p,ac[1],ab[1]),u2=adaUV(p,ac[2],ab[2]),u3=adaUV(p,ac[3],ab[3]);
-vec3 m=max(max(ornek(mk0,u0),ornek(mk1,u1)),max(ornek(mk2,u2),ornek(mk3,u3)));
+vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b; // raf: geniş kumlu sığlık · kum: kıyıya yakın · kiyi: keskin kıyı çizgisi
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=fbm(p*.03-vec2(0.,t*.01)),n3=fbm(p*1.4-vec2(t*.18,t*.05));
 vec3 col;vec3 sigRenk;vec3 kumRenk=vec3(.80,.78,.60);float parilti=.06;

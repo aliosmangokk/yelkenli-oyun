@@ -5,6 +5,10 @@ import { GUNES, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import kaleLimani from '../../../adalar/ada_buyuk_kale_limani_seffaf.png';
 import fenerLimani from '../../../adalar/ada_fener_limani_seffaf.png';
 import korsanKoyu from '../../../adalar/ada_korsan_koyu_seffaf.png';
+import orman1 from '../../../adalar/orman_1.webp';
+import orman2 from '../../../adalar/orman_2.webp';
+import orman3 from '../../../adalar/orman_3.webp';
+import orman4 from '../../../adalar/orman_4.webp';
 
 // 2.5D adalar: sabit kamera açısına uygun çizilmiş hazır ada görselleri (proje kökündeki adalar/ klasörü).
 // Her ada kameraya dönük bir düzlemde durur; denizden sonra, gemilerden önce, yumuşak kenarlı (alfa karışımlı) çizilir.
@@ -13,8 +17,11 @@ import korsanKoyu from '../../../adalar/ada_korsan_koyu_seffaf.png';
 const ADA_GORSEL = [
   { url: kaleLimani, genislik: 195, en: 1248, boy: 912 },               // 0: başlangıç limanı
   { url: fenerLimani, genislik: 156, en: 988, boy: 815 },
-  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805 },
-  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805, ayna: true }
+  { url: orman1, genislik: 122, en: 1600, boy: 1002 },                   // Windward tarzı yemyeşil orman adaları (Flow, 3 Ara)
+  { url: orman2, genislik: 130, en: 1600, boy: 973 },
+  { url: orman3, genislik: 134, en: 1600, boy: 951 },
+  { url: orman4, genislik: 134, en: 1600, boy: 961 },
+  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805 }
 ];
 
 const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)

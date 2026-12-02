@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+
+# Orman adası kaynak PNG (büyük); oyun .webp kullanır
+adalar/orman_*.png

@@ -18,7 +18,7 @@ export const AYAR = {
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
 // (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)
-export const ADALAR = [[0, -175, 78], [230, 60, 62], [-235, 90, 66], [40, 270, 66]]; // 3 Ara: binalar gemiye oranlı olsun diye %35 küçültüldü
+export const ADALAR = [[0, -175, 78], [230, 60, 62], [-235, 90, 50], [40, 270, 52], [-270, -140, 54], [275, -150, 54], [330, 330, 66]]; // 3 Ara: binalar gemiye oranlı olsun diye %35 küçültüldü
 // Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
 export const LIMAN = {
   ada: 0,
