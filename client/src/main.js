@@ -14,7 +14,7 @@ const hud = document.getElementById('hud'), wa = document.getElementById('wa');
 const { R, S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
-const dunya = dunyaKur(S, ana);
+const dunya = dunyaKur(S);
 const fx = efektlerKur(S);
 const isaret = isaretlerKur(S);
 
@@ -147,7 +147,7 @@ function adim(dt) {
   // dünya, efektler, kamera
   // kıç izi: kısa (eskisinin ~%40'ı), geniş ve hafif
   if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
-  fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
+  fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt);
   if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;

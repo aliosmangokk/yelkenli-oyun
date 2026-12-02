@@ -18,10 +18,11 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - **K:** Ana geminin kaplamasını değiştirir (deneme amaçlı; ileride seviyeyle açılacak).
 
 ## Oyunda olanlar
-- **Başlangıç limanı:** Tepesinde kasaba ve kubbeli bina olan ada, rıhtım, iki iskele, demirli tekneler, kuleli taş dalgakıranlar. Gemi limanın içinden başlar; liman güvenli bölgedir, düşmanlar içerideyken ateş etmez. Ayarlar `shared/sim.js` içindeki `LIMAN`.
+- **Adalar (2.5D görseller):** `adalar/` klasöründeki hazır ada resimleri (Büyük Kale Limanı, Fener Limanı, Korsan Koyu) sabit kamera açısına uygun katman olarak denize yerleşir; gemiler adaların üstünde çizilir. Konum ve çarpışma yarıçapı `shared/sim.js` → `ADALAR`, görsel boyutu `client/src/render/dunya.js` → `ADA_GORSEL`. Yeni ada eklemek: resmi `adalar/` klasörüne koy, iki listeye birer satır ekle.
+- **Başlangıç limanı:** Büyük Kale Limanı. Gemi limanın önünden başlar; çevresi güvenli bölge (`LIMAN`).
 - **Ana gemi kaplamaları:** Beyaz Yelken (başlangıç), Gece Kartalı, Kraliyet, Kızıl Fırtına. Gövde, şerit, süsleme, direk, yelken ve amblem renkleri `client/src/render/gemi.js` içindeki `KAPLAMALAR` listesinde; yeni kaplama eklemek için listeye bir satır eklemek yeterli.
 - Gri çelik gövdeli, altın lumbozlu, üç direkli fırkateyn. Yelkenler açılıp toplanır, dalgada sallanır, kıçtan iz bırakır.
-- Turkuaz deniz (rüzgâr köpüğü, sığlık, kıyı köpüğü), suya düşen gölgeler, bulutlar, parlama ve renk düzeltme.
+- Boyanmış 2.5D deniz: parlak turkuaz, koyu mavi derin lekeler, fırça izi dalgalar, köpük çizgileri, kıyıda açık sığlık ve kum geçişi; suya düşen gölgeler, bulutlar, parlama ve renk düzeltme.
 - 3 düşman gemisi: dolaşır, menzildeysen salvo atar, canı azalınca kırmızı kalkan açar. Batınca 8 sn sonra uzakta yeniden çıkar.
 - Can 100, isabet başına 7 hasar. Hasar alan gemide alev ve duman çıkar. Sen batarsan 7 sn sonra yeniden çıkarsın.
 - Kasabalı liman adası, iskele, deniz feneri, demirli tekneler, kayalar.

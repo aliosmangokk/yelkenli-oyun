@@ -16,20 +16,24 @@ vN=normalize(vec3(h(w.xz-vec2(e,0.))-h(w.xz+vec2(e,0.)),2.*e,h(w.xz-vec2(0.,e))-
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
-void main(){vec2 p=vW.xz;vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
-float n1=fbm(q*vec2(.045,.2)+vec2(t*.05,0.));float n2=fbm(p*.55+vec2(t*.28,t*.17));float n3=fbm(p*1.6-vec2(t*.45,t*.12));
-float b=fbm(p*.012+vec2(t*.01));
-vec3 col=mix(vec3(.05,.40,.56),vec3(.11,.56,.68),smoothstep(.25,.75,b));
-col*=.84+.3*n2;
-float streak=smoothstep(.6,.7,n1)*smoothstep(.42,.72,n3);col=mix(col,vec3(.86,.96,.97),streak*.6);
-col+=smoothstep(.8,.92,n2*n3*1.7)*.12;
-float sh=0.,fo=0.;for(int i=0;i<4;i++){float d=length(p-isl[i].xy)-isl[i].z*1.22;sh=max(sh,1.-smoothstep(0.,24.,d));fo=max(fo,(1.-smoothstep(0.,3.+1.6*sin(t*1.4+p.x*.3+p.y*.2),d)));}
-col=mix(col,vec3(.32,.78,.80),sh*.75);col=mix(col,vec3(.93,.98,.96),fo*.75*(.55+.45*n3));
-col+=vec3(.05)*clamp(vW.y*2.,-1.,1.);
-vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n2-.5,0.,n3-.5)*.3);col+=pow(max(dot(reflect(-sun,nn),v),0.),60.)*vec3(1.,.97,.9)*.22;
+void main(){vec2 p=vW.xz;
+// Boyanmış 2.5D deniz: parlak turkuaz zemin, koyu mavi derin lekeler, el çizimi gibi kısa dalga fırça izleri, kıyıda açık sığlık.
+vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
+float b=fbm(p*.009+vec2(t*.006,0.)), b2=fbm(p*.03-vec2(0.,t*.01));
+vec3 derin=vec3(.07,.42,.66), orta=vec3(.12,.63,.78), acik=vec3(.27,.78,.84);
+vec3 col=mix(derin,orta,smoothstep(.3,.62,b));col=mix(col,acik,smoothstep(.55,.85,b2)*.35);
+float w=fbm(q*vec2(.05,.16)+vec2(t*.05,0.));
+float firca=smoothstep(.8,.97,.5+.5*sin(q.y*.85+w*9.+t*.5))*smoothstep(.4,.75,fbm(p*.07+vec2(3.,t*.02)));
+col=mix(col,vec3(.62,.9,.93),firca*.5);
+float n3=fbm(p*1.4-vec2(t*.35,t*.1));col*=.93+.12*n3;
+float kopukCizgi=smoothstep(.66,.74,fbm(q*vec2(.04,.22)+vec2(t*.04,0.)))*smoothstep(.45,.7,n3);col=mix(col,vec3(.9,.98,.99),kopukCizgi*.45);
+float sh=0.,kum=0.;for(int i=0;i<4;i++){float d=length(p-isl[i].xy)-isl[i].z;sh=max(sh,1.-smoothstep(-6.,34.,d));kum=max(kum,1.-smoothstep(-8.,8.,d));}
+col=mix(col,vec3(.38,.86,.84),sh*.7);col=mix(col,vec3(.74,.84,.68),kum*.45);
+col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
+vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*.18;
 gl_FragColor=vec4(col,1.);}`
   });
-  const deniz = new THREE.Mesh(OG, OM); S.add(deniz);
+  const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz); // önce deniz, sonra ada katmanı, sonra gemiler
   // Gemi gölgelerini suya düşüren saydam düzlem.
   const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .55 }));
   golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);

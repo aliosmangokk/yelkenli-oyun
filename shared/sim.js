@@ -8,22 +8,22 @@ export const AYAR = {
   kalkanBekleme: 15,        // kalkan bekleme süresi (sn)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
   menzilMin: 10, menzilMax: 95, menzilHiz: 57, // Q menzili ve dolma hızı (birim/sn) — en uzağa ~1.5 sn'de ulaşır
-  ucusSure: 1.3,            // gülle uçuş süresi (sn) — 2 Ara 2026: %15 hızlandı (1.5 / 1.15 ≈ 1.3)
+  ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 16.8,           // en yüksek hız (2 Ara 2026: 11 → 12.65 → %33 daha → 16.8)
+  azamiHiz: 23.5,           // en yüksek hız (11 → 12.65 → 16.8 → %40 daha → 23.5)
   donus: 1.875,             // dönüş hızı çarpanı (2 Ara: %25, sonra %50 daha artırıldı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
 };
 export const RUZGAR = 0.9;
-// Adalar: x, z, yarıçap. 2. sıradaki (indeks 1) başlangıç limanının adası.
-export const ADALAR = [[88, -30, 14], [0, -80, 30], [35, 115, 16], [-110, 40, 12]];
-// Başlangıç limanı: adanın güneyinde, iki taş dalgakıranla çevrili havuz. Gemi buradan denize açılır.
+// Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
+export const ADALAR = [[0, -110, 73], [175, 30, 59], [-180, 50, 63], [30, 225, 63]];
+// Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
 export const LIMAN = {
-  ada: 1,
-  baslangic: { x: 0, z: -24, h: -Math.PI / 2 },   // havuzun ortası, burnu açık denize (güneye) dönük
-  duvarlar: [[[-31, -58], [-37, -32], [-27, -9]], [[31, -58], [37, -32], [18, -7]]], // dalgakıran çizgileri
-  guvenli: { x: -4, z: -34, r: 36 }                // bu çemberin içinde düşmanlar ateş etmez
+  ada: 0,
+  baslangic: { x: 0, z: -18, h: -Math.PI / 2 },
+  duvarlar: [],                                    // (eski kodla çizilen dalgakıranlar kaldırıldı)
+  guvenli: { x: 0, z: -40, r: 48 }                 // bu çemberin içinde düşmanlar ateş etmez
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -35,7 +35,7 @@ export const limanda = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guven
 export function dalga(x, z, t) {
   return .45 * (.35 * Math.sin(x * .12 + t * 1.1) + .25 * Math.sin(z * .17 + t * 1.4 + x * .05) + .15 * Math.sin((x + z) * .31 + t * 2) + .08 * Math.sin((x - z) * .55 + t * 2.6));
 }
-const adaya = (x, z, pay) => ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r * 1.25 + pay) || duvara(x, z, Math.min(pay, 2.5));
+const adaya = (x, z, pay) => ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r + pay) || duvara(x, z, Math.min(pay, 2.5));
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
