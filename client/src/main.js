@@ -139,6 +139,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
     return false;
   }
   yetVur(yan < 0 ? 'q' : yan > 0 ? 'e' : 'w');
+  sarsit(yan === 0 ? .32 : .15, yan === 0 ? .16 : .1);
   salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: yan === 0 ? AYAR.ortaHasar : AYAR.hasar }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2);
   return true;
 }
@@ -229,7 +230,7 @@ function adim(dt) {
 
   // gülleler
   const { cikan, inen } = gulleAdim(gulleler, dt);
-  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz); const v = sesG(B.ox, B.oz); ses.top(v); ses.islik(v * .8); });
+  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz); const v = sesG(B.ox, B.oz); ses.top(v, !!B.agir); });
   gulleler.forEach(B => {
     if (B.t < 0) return; const m = gulleMesh.get(B);
     const ax = m.position.x, ay = m.position.y, az = m.position.z, ilk = !B.izVar; B.izVar = true;

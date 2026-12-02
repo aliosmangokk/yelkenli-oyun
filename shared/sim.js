@@ -17,7 +17,7 @@ export const AYAR = {
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
   azamiHiz: 23.56,          // sabit seyir hızı (rüzgâr yok; 22.44'ten %5 artırıldı)
-  donus: 2.14,              // dönüş hızı çarpanı (2.04'ten %5 artırıldı); keskin dönüşte gemi yavaşlar → dar dönüş çapı
+  donus: 1.93,              // dönüş hızı çarpanı (2.14'ten %10 yavaşlatıldı); keskin dönüşte gemi yavaşlar → dar dönüş çapı
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)

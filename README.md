@@ -21,7 +21,7 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - **M:** Savaş seslerini açar/kapatır.
 
 ## Oyunda olanlar
-- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 23,56, `AYAR.donus` = 2,14), ~0,3 sn'de tam hıza çıkar ve durur.
+- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 23,56, `AYAR.donus` = 1,93), ~0,3 sn'de tam hıza çıkar ve durur.
 - **Adalar (2.5D görseller):** `adalar/` klasöründeki hazır ada resimleri (Büyük Kale Limanı, Fener Limanı, Korsan Koyu ve 4 orman adası) sabit kamera açısına uygun katman olarak denize yerleşir; gemiler adaların üstünde çizilir. Konum ve çarpışma yarıçapı `shared/sim.js` → `ADALAR`, görsel boyutu `client/src/render/dunya.js` → `ADA_GORSEL`. Yeni ada eklemek: resmi `adalar/` klasörüne koy, iki listeye birer satır ekle.
 - **Başlangıç limanı:** Büyük Kale Limanı. Gemi limanın iç havuzundan başlar; çevresi güvenli bölge (`LIMAN`).
 - **Ana gemi kaplamaları:** Beyaz Yelken (başlangıç), Gece Kartalı, Kraliyet, Kızıl Fırtına. Gövde, şerit, süsleme, direk, yelken ve amblem renkleri `client/src/render/gemi.js` içindeki `KAPLAMALAR` listesinde; yeni kaplama eklemek için listeye bir satır eklemek yeterli.

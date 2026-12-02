@@ -1,137 +1,205 @@
-// Savaş sesi motoru: ses dosyası yok, hepsi Web Audio ile sentezlenir (indirme boyutu 0).
-// Gerçekçilik için: çok katmanlı patlama (keskin çatlama + gövde + alt bas), yumuşak doygunluk (distorsiyon),
-// açık deniz yankısı (üretilmiş dürtü yanıtı) ve uzaklıkla hem kısılan hem boğuklaşan ses. Tonlu "oyuncak" sesler yok.
-// Her çalışta ton/süre biraz oynar. M tuşu sesi açar/kapatır.
+// Sinematik savaş sesi motoru: ses dosyası yok, Web Audio ile fiziksel patlama dalgası + koyu kahverengi gürültü + açık deniz gök gürültüsü yankısı sentezlenir.
+// Çizgi film / sentetik "sine sweep" tonları yok; göğüste hissedilen gerçek top basıncı ve tok barut şoku üretir. M tuşu açar/kapatır.
 export function sesKur() {
-  let ctx = null, ana = null, yanki = null, acik = true, gurultu = null, doygun = null;
+  let ctx = null, ana = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
   const son = new Map();
 
   function baslat() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = .002; comp.release.value = .25;
-    ana = ctx.createGain(); ana.gain.value = acik ? .8 : 0; ana.connect(comp); comp.connect(ctx.destination);
+    // Sadece zirveyi tutan yumuşak limiter (patlama yumruğunu ezmeden korur).
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .18;
+    ana = ctx.createGain(); ana.gain.value = acik ? .92 : 0; ana.connect(comp); comp.connect(ctx.destination);
     const sr = ctx.sampleRate;
-    gurultu = ctx.createBuffer(1, sr * 3, sr); const d = gurultu.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    // Açık deniz yankısı: 2.6 sn, yavaş sönen, tizleri erken kaybolan stereo dürtü yanıtı.
-    const L = sr * 2.6, ir = ctx.createBuffer(2, L, sr);
-    for (let c = 0; c < 2; c++) { const k = ir.getChannelData(c); let lp = 0; for (let i = 0; i < L; i++) { const t = i / sr, a = .25 + .75 * Math.min(1, t / .4); lp += (Math.random() * 2 - 1 - lp) * (a * .9 + .02); k[i] = lp * Math.exp(-t * 2.1) * (t < .015 ? t / .015 : 1); } }
-    yanki = ctx.createConvolver(); yanki.buffer = ir; const yg = ctx.createGain(); yg.gain.value = .55; yanki.connect(yg); yg.connect(ana);
-    // Yumuşak doygunluk eğrisi (patlamalara "tok" ağırlık verir).
-    doygun = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; doygun[i] = Math.tanh(x * 2.4) / Math.tanh(2.4); }
+
+    // 1. Beyaz gürültü (çatırtı / su / fitil için)
+    gurultu = ctx.createBuffer(1, sr * 3, sr);
+    const d = gurultu.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    // 2. Koyu kahverengi-pembe patlama gürültüsü (sinema top gürlemesi ve alt basınç için; hışırtısız, derin ve ağır)
+    koyuGurultu = ctx.createBuffer(2, sr * 4, sr);
+    for (let c = 0; c < 2; c++) {
+      const k = koyuGurultu.getChannelData(c);
+      let b0 = 0, b1 = 0, b2 = 0, max = 0;
+      for (let i = 0; i < k.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = .988 * b0 + w * .085;
+        b1 = .94 * b1 + w * .14;
+        b2 = .72 * b2 + w * .22;
+        k[i] = b0 * 1.45 + b1 * .75 + b2 * .35;
+        const a = Math.abs(k[i]); if (a > max) max = a;
+      }
+      if (max > 0) for (let i = 0; i < k.length; i++) k[i] /= max;
+    }
+
+    // 3. Fiziksel top namlusu şok dalgası (asimetrik N-dalgası basınç darbesi, 120 ms)
+    const sL = Math.floor(sr * .14);
+    sokDalga = ctx.createBuffer(1, sL, sr);
+    const sd = sokDalga.getChannelData(0);
+    for (let i = 0; i < sL; i++) {
+      const t = i / sr;
+      const onCephe = Math.exp(-t * 145) * (1 - Math.exp(-t * 2800));
+      const negatif = -0.45 * Math.exp(-Math.max(0, t - .006) * 42) * (t > .006 ? 1 : 0);
+      const tur = (Math.random() * 2 - 1) * Math.exp(-t * 38) * .55;
+      sd[i] = Math.tanh((onCephe * 2.2 + negatif + tur) * 1.8);
+    }
+
+    // 4. Açık deniz top yankısı: 3.0 sn, koyu, geniş stereo gök gürültüsü kuyruğu
+    const L = Math.floor(sr * 3.0), ir = ctx.createBuffer(2, L, sr);
+    for (let c = 0; c < 2; c++) {
+      const k = ir.getChannelData(c); let lp1 = 0, lp2 = 0;
+      for (let i = 0; i < L; i++) {
+        const t = i / sr, w = Math.random() * 2 - 1;
+        const kesim = .04 + .28 * Math.exp(-t * 2.2); // tizler hızla denizde sönümlenir, koyu gürleme kalır
+        lp1 += (w - lp1) * kesim;
+        lp2 += (lp1 - lp2) * (kesim * .75 + .015);
+        const env = Math.exp(-t * 1.55) * (t < .02 ? t / .02 : 1);
+        k[i] = lp2 * env * 2.6;
+      }
+    }
+    yanki = ctx.createConvolver(); yanki.buffer = ir;
+    const yg = ctx.createGain(); yg.gain.value = .72; yanki.connect(yg); yg.connect(ana);
+
+    // 5. Doygunluk eğrileri (yumuşak sıcak + sert barut şoku)
+    doygun = new Float32Array(1024);
+    sertDoygun = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) {
+      const x = i / 511.5 - 1;
+      doygun[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
+      sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
+    }
     denizUgultusu();
   }
   ['pointerdown', 'keydown'].forEach(o => addEventListener(o, baslat, { passive: true }));
 
   // Ses zinciri: kaynak → [doygunluk] → uzaklık filtresi → kazanç → ana + yankı
-  function zincir(s, { yankiPay = .35, bozuk = false } = {}) {
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500 + 9000 * s * s; // uzak ses boğuk
-    const g = ctx.createGain(); g.gain.value = .25 + .75 * s;
+  function zincir(s, { yankiPay = .45, bozuk = false, sert = false } = {}) {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + 10500 * s * s; // uzak ses boğuklaşır
+    const g = ctx.createGain(); g.gain.value = .22 + .78 * s;
     let giris = f;
-    if (bozuk) { const w = ctx.createWaveShaper(); w.curve = doygun; w.oversample = '2x'; w.connect(f); giris = w; }
+    if (bozuk || sert) { const w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = '2x'; w.connect(f); giris = w; }
     f.connect(g); g.connect(ana);
-    const ys = ctx.createGain(); ys.gain.value = yankiPay * (1.2 - .5 * s); g.connect(ys); ys.connect(yanki); // uzakta yankı oranı artar
+    const ys = ctx.createGain(); ys.gain.value = yankiPay * (1.25 - .45 * s); g.connect(ys); ys.connect(yanki);
     return giris;
   }
   const r = (a, b) => a + Math.random() * (b - a);
   function hazir(ad, aralik) { if (!ctx || !acik) return false; const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
   function zarf(g, t, a, tepe, bitis) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, tepe), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + bitis); }
-  function gurultu_(hedef, t, { tip = 'lowpass', fr = 800, frBitis = null, q = .7, tepe = .5, a = .003, sure = .4, hiz = 1 }) {
-    const k = ctx.createBufferSource(); k.buffer = gurultu; k.playbackRate.value = hiz;
+  function gurultu_(hedef, t, { buf = null, tip = 'lowpass', fr = 800, frBitis = null, q = .7, tepe = .5, a = .003, sure = .4, hiz = 1 }) {
+    const k = ctx.createBufferSource(); k.buffer = buf || gurultu; k.playbackRate.value = hiz;
     const f = ctx.createBiquadFilter(); f.type = tip; f.frequency.setValueAtTime(fr, t); f.Q.value = q;
-    if (frBitis) f.frequency.exponentialRampToValueAtTime(frBitis, t + sure * .8);
+    if (frBitis) f.frequency.exponentialRampToValueAtTime(Math.max(20, frBitis), t + sure * .85);
     const g = ctx.createGain(); zarf(g, t, a, tepe, sure);
-    k.connect(f); f.connect(g); g.connect(hedef); k.start(t, Math.random() * 2); k.stop(t + sure + .05);
+    k.connect(f); f.connect(g); g.connect(hedef); k.start(t, Math.random() * 1.8); k.stop(t + sure + .08);
   }
-  function bas(hedef, t, { fr = 55, frBitis = 30, tepe = .8, a = .004, sure = .8 }) {
-    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(frBitis, t + sure * .7);
-    const g = ctx.createGain(); zarf(g, t, a, tepe, sure); o.connect(g); g.connect(hedef); o.start(t); o.stop(t + sure + .05);
+  function darbe(hedef, t, { hiz = 1, tepe = 1, fr = 1200 } = {}) {
+    const k = ctx.createBufferSource(); k.buffer = sokDalga; k.playbackRate.value = hiz;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(fr, t);
+    const g = ctx.createGain(); g.gain.setValueAtTime(tepe, t);
+    k.connect(f); f.connect(g); g.connect(hedef); k.start(t);
+  }
+  // Çok kısa göğüs vuruşu (asla uzun "booom" sinüs kayması yapmaz, maks 120 ms).
+  function yumruk(hedef, t, { fr = 92, frBitis = 34, tepe = .8, sure = .11 } = {}) {
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(frBitis, t + sure);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180;
+    const g = ctx.createGain(); zarf(g, t, .002, tepe, sure);
+    o.connect(f); f.connect(g); g.connect(hedef); o.start(t); o.stop(t + sure + .03);
   }
   // Dağınık çıtırtılar (kıymık, enkaz, fitil).
   function citirti(hedef, t, n, yayilma, { fr = 2500, q = 3, tepe = .3, sure = .025 } = {}) {
     for (let i = 0; i < n; i++) gurultu_(hedef, t + Math.random() * yayilma, { tip: 'bandpass', fr: fr * r(.6, 1.6), q, tepe: tepe * r(.4, 1), a: .001, sure: sure * r(.6, 1.5) });
   }
 
-  // Arka plan: kıyıya vuran dalga uğultusu + çok hafif rüzgâr.
+  // Arka plan: derin açık deniz uğultusu.
   function denizUgultusu() {
-    const k = ctx.createBufferSource(); k.buffer = gurultu; k.loop = true;
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
-    const g = ctx.createGain(); g.gain.value = .07;
-    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .09; lg.gain.value = .045; lfo.connect(lg); lg.connect(g.gain);
+    const k = ctx.createBufferSource(); k.buffer = koyuGurultu; k.loop = true; k.playbackRate.value = .65;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+    const g = ctx.createGain(); g.gain.value = .075;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .08; lg.gain.value = .04; lfo.connect(lg); lg.connect(g.gain);
     k.connect(f); f.connect(g); g.connect(ana); k.start(); lfo.start();
-    const k2 = ctx.createBufferSource(); k2.buffer = gurultu; k2.loop = true; k2.playbackRate.value = .7;
-    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 900; f2.Q.value = .5;
-    const g2 = ctx.createGain(); g2.gain.value = .012; k2.connect(f2); f2.connect(g2); g2.connect(ana); k2.start(1.3);
   }
 
   return {
     get acik() { return acik; },
-    ac(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; },
-    // Top atışı: keskin barut çatlaması + kalın patlama gövdesi + göğüste hissedilen alt bas + uzun yankı.
-    top(s = 1) {
-      if (s < .04 || !hazir('top', .05)) return; const t = ctx.currentTime + r(0, .012), z = zincir(s, { yankiPay: .5, bozuk: true });
-      gurultu_(z, t, { tip: 'highpass', fr: 1800, tepe: .9, a: .0008, sure: .05 });
-      gurultu_(z, t, { fr: r(1500, 2200), frBitis: 110, q: .3, tepe: 1, a: .002, sure: r(.9, 1.3) });
-      bas(z, t, { fr: r(58, 70), frBitis: 28, tepe: 1, sure: r(.7, .95) });
-      gurultu_(z, t + .03, { fr: 300, frBitis: 60, tepe: .45, a: .02, sure: 1.4, hiz: .5 }); // sönen gürleme
+    ac(v) { acik = v; if (ana) ana.gain.value = v ? .92 : 0; },
+    // Sinematik donanma topu: fiziksel şok cephesi + demir namlu yumruğu + ağır kahverengi gök gürültüsü + ahşap geri tepme + deniz yankısı.
+    top(s = 1, agir = false) {
+      if (s < .04 || !hazir('top', agir ? .04 : .055)) return;
+      const t = ctx.currentTime + r(0, .01);
+      const z = zincir(s, { yankiPay: agir ? .85 : .65, sert: true });
+      const k = agir ? 1.25 : 1;
+      // 1) Şok dalgası darbesi (namludan çıkan ilk patlama kütlesi)
+      darbe(z, t, { hiz: agir ? r(.62, .74) : r(.82, 1.02), tepe: 1.25 * k, fr: agir ? 1600 : 2100 });
+      // 2) Kısa göğüs vuruşu (110 ms, sentetik kuyruk yok)
+      yumruk(z, t, { fr: agir ? r(72, 84) : r(88, 104), frBitis: agir ? 26 : 32, tepe: 1.05 * k, sure: agir ? .14 : .10 });
+      // 3) Kuru barut çatlaması (çok kısa, hışırtı bırakmadan)
+      gurultu_(z, t, { tip: 'bandpass', fr: r(950, 1450), q: .9, tepe: .85 * k, a: .0008, sure: .048 });
+      // 4) Ana top gürlemesi (koyu kahverengi gürültü — film patlaması gövdesi)
+      gurultu_(z, t + .004, { buf: koyuGurultu, fr: agir ? r(420, 560) : r(520, 680), frBitis: 58, q: .5, tepe: 1.35 * k, a: .006, sure: agir ? r(1.35, 1.75) : r(.95, 1.3), hiz: agir ? r(.38, .48) : r(.5, .64) });
+      // 5) Alt bas hava basıncı dalgası (kaotik sub-bas, denizde yuvarlanan gürleme)
+      gurultu_(z, t + .018, { buf: koyuGurultu, fr: agir ? 130 : 165, frBitis: 38, q: .7, tepe: 1.2 * k, a: .015, sure: agir ? 2.1 : 1.55, hiz: agir ? .28 : .35 });
+      // 6) Yakındaki geminin ahşap güverte geri tepmesi
+      if (s > .75) gurultu_(z, t + .03, { buf: koyuGurultu, tip: 'bandpass', fr: r(180, 260), q: 2.4, tepe: .42 * k, a: .005, sure: .18 });
     },
-    islik() { }, // gülle ıslığı kaldırıldı (oyuncaksı duruyordu)
-    // Suya düşen gülle: ağır "plof" + havaya saçılan su.
+    islik() { },
+    // Suya düşen gülle: derin su darbesi + serpilen köpük.
     sicrama(s = 1) {
-      if (s < .04 || !hazir('sicrama', .04)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .2 });
-      gurultu_(z, t, { fr: r(700, 900), frBitis: 180, q: .8, tepe: .55, a: .004, sure: .35 });
-      bas(z, t, { fr: 70, frBitis: 35, tepe: .35, sure: .25 });
-      gurultu_(z, t + .05, { tip: 'bandpass', fr: 2200, frBitis: 1200, q: .6, tepe: .22, a: .03, sure: .9 }); // dökülen su
+      if (s < .04 || !hazir('sicrama', .045)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .25 });
+      gurultu_(z, t, { buf: koyuGurultu, fr: r(520, 720), frBitis: 130, q: .7, tepe: .7, a: .005, sure: .38, hiz: .75 });
+      yumruk(z, t, { fr: 82, frBitis: 38, tepe: .45, sure: .09 });
+      gurultu_(z, t + .05, { tip: 'bandpass', fr: 1700, frBitis: 900, q: .7, tepe: .2, a: .03, sure: .75 });
     },
-    // Gövdeye isabet: ağır darbe, kırılan kalaslar, uçuşan kıymıklar.
+    // Gövdeye isabet: ağır ahşap parçalanması, derin darbe, kıymık patlaması.
     isabet(s = 1) {
-      if (!hazir('isabet', .04)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .45, bozuk: true });
-      bas(z, t, { fr: r(75, 90), frBitis: 32, tepe: 1, sure: .6 });
-      gurultu_(z, t, { fr: 1400, frBitis: 150, q: .5, tepe: .9, a: .002, sure: .7 });
-      gurultu_(z, t + .01, { tip: 'bandpass', fr: r(500, 700), frBitis: 250, q: 2, tepe: .6, a: .002, sure: .3 }); // kalas çatırtısı
-      citirti(z, t + .02, 14, .45, { fr: 1800, q: 2.5, tepe: .35 });
+      if (!hazir('isabet', .045)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .55, sert: true });
+      darbe(z, t, { hiz: r(.78, .95), tepe: 1.0, fr: 1500 });
+      yumruk(z, t, { fr: r(84, 98), frBitis: 30, tepe: .9, sure: .11 });
+      gurultu_(z, t, { buf: koyuGurultu, fr: 780, frBitis: 95, q: .6, tepe: 1.15, a: .003, sure: .78, hiz: .58 });
+      gurultu_(z, t + .01, { tip: 'bandpass', fr: r(420, 620), frBitis: 210, q: 2.2, tepe: .65, a: .002, sure: .28 }); // kırılan kalın kalas
+      citirti(z, t + .02, 14, .42, { fr: 1550, q: 2.2, tepe: .32 });
     },
-    // Kritik: büyük barut patlaması, uzun gürleme ve yağan enkaz.
+    // Kritik: cephanelik patlaması gibi devasa basınç dalgası + uzun gök gürültüsü + yağan enkaz.
     kritik() {
-      if (!hazir('kritik', .2)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .7, bozuk: true });
-      gurultu_(z, t, { tip: 'highpass', fr: 1500, tepe: 1, a: .0008, sure: .08 });
-      gurultu_(z, t, { fr: 2400, frBitis: 70, q: .3, tepe: 1, a: .003, sure: 2.2 });
-      bas(z, t, { fr: 52, frBitis: 22, tepe: 1, sure: 1.8 });
-      gurultu_(z, t + .12, { fr: 600, frBitis: 50, tepe: .7, a: .05, sure: 2.4, hiz: .45 });
-      citirti(z, t + .15, 30, 1.3, { fr: 1500, q: 2, tepe: .28, sure: .04 }); // düşen enkaz
+      if (!hazir('kritik', .2)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .95, sert: true });
+      darbe(z, t, { hiz: .55, tepe: 1.4, fr: 1700 });
+      yumruk(z, t, { fr: 68, frBitis: 24, tepe: 1.25, sure: .16 });
+      gurultu_(z, t, { buf: koyuGurultu, fr: 950, frBitis: 52, q: .45, tepe: 1.45, a: .004, sure: 2.3, hiz: .42 });
+      gurultu_(z, t + .06, { buf: koyuGurultu, fr: 180, frBitis: 32, q: .7, tepe: 1.35, a: .03, sure: 2.8, hiz: .26 });
+      citirti(z, t + .12, 28, 1.2, { fr: 1350, q: 2, tepe: .26, sure: .04 });
     },
     // Kalkana çarpan gülle: boğuk, sert darbe.
     kalkan() {
-      if (!hazir('kalkan', .06)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .3 });
-      bas(z, t, { fr: 110, frBitis: 60, tepe: .5, sure: .25 });
-      gurultu_(z, t, { tip: 'bandpass', fr: 900, frBitis: 400, q: 1.5, tepe: .35, sure: .2 });
+      if (!hazir('kalkan', .06)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .35, bozuk: true });
+      yumruk(z, t, { fr: 120, frBitis: 58, tepe: .55, sure: .1 });
+      gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 720, frBitis: 320, q: 1.6, tepe: .5, sure: .22 });
     },
     // Düşman fitili: barut çıtırtısı + hafif cızırtı (0.45 sn).
     fitil(s = 1) {
       if (s < .08 || !hazir('fitil', .1)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .15 });
-      citirti(z, t, 22, .45, { fr: 3500, q: 1.5, tepe: .22, sure: .012 });
-      gurultu_(z, t, { tip: 'highpass', fr: 4000, tepe: .06, a: .3, sure: .46 });
+      citirti(z, t, 22, .45, { fr: 3500, q: 1.5, tepe: .2, sure: .012 });
+      gurultu_(z, t, { tip: 'highpass', fr: 4000, tepe: .05, a: .3, sure: .46 });
     },
-    // W işareti: kısa, tok bir tık (arayüz sesi, savaşı bölmez).
+    // Hedef kilidi: kısa, tok mekanik tık.
     isaret() {
       if (!hazir('isaret', .05)) return; const t = ctx.currentTime;
       gurultu_(ana, t, { tip: 'bandpass', fr: 1100, q: 5, tepe: .12, a: .001, sure: .05 });
     },
-    // CoD tarzı isabet tıkı: çok kısa, kuru ve keskin dokunsal tık (oyuncaksı ton yok).
+    // CoD tarzı isabet tıkı: çok kısa, kuru ve keskin dokunsal tık.
     vurusTik(kritik = false) {
       if (!hazir('vurusTik', .045)) return; const t = ctx.currentTime;
       gurultu_(ana, t, { tip: 'bandpass', fr: kritik ? 2400 : 1950, frBitis: 1200, q: 2.2, tepe: kritik ? .42 : .3, a: .0006, sure: kritik ? .045 : .028 });
-      bas(ana, t, { fr: kritik ? 260 : 210, frBitis: 95, tepe: kritik ? .28 : .18, a: .0008, sure: .028 });
+      yumruk(ana, t, { fr: kritik ? 240 : 195, frBitis: 90, tepe: kritik ? .25 : .16, sure: .028 });
       if (kritik) gurultu_(ana, t + .035, { tip: 'bandpass', fr: 2900, frBitis: 1600, q: 2.5, tepe: .35, a: .0006, sure: .055 });
     },
-    // Batan gemi: derin gürleme, gıcırdayan gövde, köpüren su.
+    // Batan gemi: derin sualtı patlaması, gıcırdayan ahşap gövde, köpüren deniz.
     batma(s = 1) {
-      if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .6, bozuk: true });
-      bas(z, t, { fr: 48, frBitis: 20, tepe: 1, a: .03, sure: 2.8 });
-      gurultu_(z, t, { fr: 900, frBitis: 60, q: .4, tepe: .8, a: .02, sure: 3 });
-      for (let i = 0; i < 3; i++) gurultu_(z, t + .6 + i * .5, { tip: 'bandpass', fr: r(250, 400), frBitis: r(150, 200), q: 9, tepe: .2, a: .15, sure: .7 }); // gıcırtı
-      gurultu_(z, t + .8, { tip: 'bandpass', fr: 500, q: 1.2, tepe: .3, a: .4, sure: 2.5, hiz: .6 }); // köpüren su
+      if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .8, sert: true });
+      darbe(z, t, { hiz: .52, tepe: 1.1, fr: 1100 });
+      gurultu_(z, t, { buf: koyuGurultu, fr: 520, frBitis: 40, q: .5, tepe: 1.3, a: .02, sure: 3.1, hiz: .32 });
+      for (let i = 0; i < 3; i++) gurultu_(z, t + .6 + i * .5, { tip: 'bandpass', fr: r(230, 360), frBitis: r(140, 190), q: 9, tepe: .18, a: .15, sure: .7 });
+      gurultu_(z, t + .8, { buf: koyuGurultu, tip: 'bandpass', fr: 380, q: 1.1, tepe: .35, a: .4, sure: 2.5, hiz: .55 });
     }
   };
 }
