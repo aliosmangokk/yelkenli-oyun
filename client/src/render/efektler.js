@@ -95,10 +95,19 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, parla,
     puf, iz,
-    // Güllenin arkasında ince, kısa ömürlü barut dumanı izi (a→b arası eşit aralıklı).
-    gulleIzi(ax, ay, az, bx, by, bz, dusman) {
-      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(10, Math.round(L / .8)));
-      for (let i = 1; i <= n; i++) { const k = i / n; puf2({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k, z: az + (bz - az) * k, vy: .4, c: dusman ? 0xf2d2c4 : 0xeeeae2, c2: 0xb8b4ac, s: .36, s2: .95, L: .42 + R() * .1, o: .7, egri: 0 }); }
+    // Güllenin arkasında sinematik duman + kıvılcım izi; W (ağır salvo) alevli kor izi bırakır!
+    gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
+      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(10, Math.round(L / .75)));
+      for (let i = 1; i <= n; i++) {
+        const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
+        if (agir) {
+          puf2({ x, y, z, vy: .5, tex: ATES[(R() * 3) | 0], c: 0xffd27a, c2: 0xd94816, s: .78, s2: 1.5, L: .36 + R() * .1, o: .92, add: true, egri: 0 });
+          if (R() < .45) puf2({ x, y, z, vx: (R() - .5) * 2.5, vy: 1 + R() * 2, vz: (R() - .5) * 2.5, c: 0xffa838, s: .24, L: .42, g: .6, add: true, egri: 0 });
+        } else {
+          puf2({ x, y, z, vy: .45, c: dusman ? 0xf5c8b4 : 0xf4ece0, c2: 0x8a8680, s: .44, s2: 1.15, L: .46 + R() * .12, o: .78, egri: 0 });
+          if (R() < .22) puf2({ x, y, z, vx: (R() - .5) * 1.6, vy: .6 + R(), vz: (R() - .5) * 1.6, c: dusman ? 0xff7a4a : 0xffcf70, s: .2, L: .26, g: .5, add: true, egri: 0 });
+        }
+      }
     },
     // Düşmanın ateşten önceki fitil parlaması: bordadaki top ağızlarında kabaran turuncu kıvılcımlar (k: 0→1 ilerleme).
     fitil(px, py, pz, k) {
@@ -106,31 +115,46 @@ export function efektlerKur(S) {
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tex: DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
-    namlu(o, dx, dz) {
-      // Ağır, gerçekçi koyu barut dumanı + keskin turuncu namlu alevi (plastik/çocuksu efekt yok)
-      for (let i = 0; i < 6; i++) puf2({ x: o.x + dx * (1.2 + R() * 1.4), y: o.y + R() * .4, z: o.z + dz * (1.2 + R() * 1.4), vx: dx * (1.8 + R() * 2.8) + (R() - .5) * 1.6, vy: .7 + R() * 1.1, vz: dz * (1.8 + R() * 2.8) + (R() - .5) * 1.6, tex: DUMAN, c: 0xc8c2b8, c2: 0x3b3835, s: 1.4 + R() * .7, s2: 4.2 + R() * 1.6, L: 1.8 + R() * .6, o: .78, rot: R() * 6.28, vr: (R() - .5) * .6 });
-      for (let i = 0; i < 3; i++) puf(o.x + dx * 2, o.y, o.z + dz * 2, dx * 6, .4, dz * 6, i ? 0xff9a38 : 0xffe2a4, .65, .14, 0, .8);
-      puf2({ x: o.x + dx * 1.9, y: o.y + .2, z: o.z + dz * 1.9, vx: dx * 3.8, vz: dz * 3.8, tex: ATES[(R() * 3) | 0], c: 0xffe6a8, s: 2.0, s2: 3.6, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
+    namlu(o, dx, dz, agir = false) {
+      const m = agir ? 1.45 : 1;
+      // 1) Göz kamaştıran sıcak beyaz-turuncu namlu patlaması (Bloom ile sinematik parlar)
+      puf2({ x: o.x + dx * 2.0, y: o.y + .2, z: o.z + dz * 2.0, vx: dx * 3, vz: dz * 3, tex: yumusakDoku, c: 0xfff8dc, s: 2.2 * m, s2: 5.2 * m, L: .14, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 2.1, y: o.y + .2, z: o.z + dz * 2.1, vx: dx * 4.8, vz: dz * 4.8, tex: ATES[(R() * 3) | 0], c: 0xffdc88, c2: 0xc84214, s: 2.4 * m, s2: 4.8 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      // 2) Koni şeklinde fışkıran kızgın kor kıvılcımları
+      const ks = agir ? 12 : 7;
+      for (let i = 0; i < ks; i++) {
+        const sp = (8 + R() * 12) * m;
+        puf2({ x: o.x + dx * 1.8, y: o.y + .2, z: o.z + dz * 1.8, vx: dx * sp + (R() - .5) * 6, vy: 1.5 + R() * 4.5, vz: dz * sp + (R() - .5) * 6, c: i % 2 ? 0xffe48a : 0xff7b28, s: (.22 + R() * .16) * m, L: .45 + R() * .3, g: .9, add: true, egri: 0, ust: true });
+      }
+      // 3) Ağır, yana doğru açılan barut dumanı bulutu
+      for (let i = 0; i < (agir ? 9 : 6); i++) {
+        puf2({ x: o.x + dx * (1.2 + R() * 1.8), y: o.y + R() * .4, z: o.z + dz * (1.2 + R() * 1.8), vx: dx * (2.4 + R() * 3.8) + (R() - .5) * 2.2, vy: .8 + R() * 1.4, vz: dz * (2.4 + R() * 3.8) + (R() - .5) * 2.2, tex: DUMAN, c: 0xd8cfc2, c2: 0x3b3733, s: (1.5 + R() * .8) * m, s2: (4.8 + R() * 2.0) * m, L: 1.9 + R() * .7, o: .82, rot: R() * 6.28, vr: (R() - .5) * .7 });
+      }
     },
-    // Pirate Storm tarzı patlama: kabaran ateş topu kümesi, beyaz parlama, dönerek uçan tahta kıymıkları, ardından yükselen kara duman.
-    patlama(p, t, b = 1.5) {
+    // Sinematik heyecanlı isabet patlaması: parlak şok parlaması, güçlü alev topu, kıvılcım sağanağı, dönen tahta kıymıkları, şok halkası ve kara duman.
+    patlama(p, t, b = 1.65) {
       const y = dalga(p.x, p.z, t) + 2.2;
-      puf2({ x: p.x, y: y + .5, z: p.z, tex: yumusakDoku, c: 0xfff6d8, s: 3 * b, s2: 7 * b, L: .18, add: true, egri: 0 });
-      const n = 4 + Math.floor(R() * 2);
+      puf2({ x: p.x, y: y + .6, z: p.z, tex: yumusakDoku, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
+      const n = 5 + Math.floor(R() * 2);
       for (let i = 0; i < n; i++) {
-        const a = R() * 6.283, d = (.6 + R() * 1.6) * b;
-        puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.5 * b, z: p.z + Math.sin(a) * d, vx: Math.cos(a) * 1.5, vy: 1.2 + R(), vz: Math.sin(a) * 1.5,
-          tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0x7a3e1c, s: (2.6 + R()) * b, s2: (5.6 + R() * 2) * b, L: 1 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .8 });
+        const a = R() * 6.283, d = (.6 + R() * 1.7) * b;
+        puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.6 * b, z: p.z + Math.sin(a) * d, vx: Math.cos(a) * 2.2, vy: 1.5 + R() * 1.4, vz: Math.sin(a) * 2.2,
+          tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0x6e2e12, s: (2.8 + R()) * b, s2: (6.2 + R() * 2.2) * b, L: 1.05 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .9 });
       }
-      for (let i = 0; i < 2; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .8, z: p.z + (R() - .5) * b, tex: ATES[(R() * 3) | 0], c: 0xffe2a0, s: 2.2 * b, s2: 4.6 * b, L: .4, add: true, rot: R() * 6.28 }); // parlak çekirdek
-      for (let i = 0; i < 4; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1, z: p.z + (R() - .5) * 2 * b, vx: (R() - .5) * 1.5, vy: 2.5 + R() * 2, vz: (R() - .5) * 1.5,
-        tex: DUMAN, c: 0x6a5a4a, c2: 0x2a2622, s: 2.5 * b, s2: (7 + R() * 2.5) * b, L: 2.4 + R() * .8, o: .8, rot: R() * 6.28, vr: (R() - .5) * .4 });
+      for (let i = 0; i < 3; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .9, z: p.z + (R() - .5) * b, tex: ATES[(R() * 3) | 0], c: 0xffdf8c, s: 2.5 * b, s2: 5.4 * b, L: .42, add: true, rot: R() * 6.28, ust: true });
+      for (let i = 0; i < 5; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1.1, z: p.z + (R() - .5) * 2 * b, vx: (R() - .5) * 1.8, vy: 2.8 + R() * 2.2, vz: (R() - .5) * 1.8,
+        tex: DUMAN, c: 0x6e5e4e, c2: 0x24201c, s: 2.7 * b, s2: (7.8 + R() * 2.5) * b, L: 2.5 + R() * .8, o: .84, rot: R() * 6.28, vr: (R() - .5) * .45 });
+      for (let i = 0; i < 18; i++) {
+        const a = R() * 6.283, sp = (6 + R() * 11) * Math.sqrt(b);
+        puf2({ x: p.x, y: y + .8, z: p.z, vx: Math.cos(a) * sp, vy: 8 + R() * 10, vz: Math.sin(a) * sp, tex: KIYMIK, c: 0xffffff, s: (.24 + R() * .3) * b, oran: 4.6,
+          L: 1.1 + R() * .5, g: 1.15, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1 });
+      }
+      // Kor kıvılcım sağanağı + suya yayılan şok dalgası
       for (let i = 0; i < 14; i++) {
-        const a = R() * 6.283, sp = (5 + R() * 9) * Math.sqrt(b);
-        puf2({ x: p.x, y: y + .8, z: p.z, vx: Math.cos(a) * sp, vy: 7 + R() * 9, vz: Math.sin(a) * sp, tex: KIYMIK, c: 0xffffff, s: (.22 + R() * .28) * b, oran: 4.5,
-          L: 1 + R() * .5, g: 1.1, rot: R() * 6.28, vr: (R() - .5) * 18, egri: 1 });
+        const a = R() * 6.283, sp = (7 + R() * 12) * Math.sqrt(b);
+        puf2({ x: p.x, y: y + 1, z: p.z, vx: Math.cos(a) * sp, vy: 6 + R() * 10, vz: Math.sin(a) * sp, c: i % 2 ? 0xffe48a : 0xff7824, s: .34 * Math.sqrt(b), L: .65 + R() * .45, g: .95, add: true, egri: 0, ust: true });
       }
-      for (let i = 0; i < 6; i++) puf2({ x: p.x, y: y + 1, z: p.z, vx: (R() - .5) * 12, vy: 5 + R() * 8, vz: (R() - .5) * 12, c: 0xffc860, s: .3, L: .6 + R() * .4, g: .8, add: true, egri: 0 });
+      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; iz(p.x + Math.cos(a) * 1.5, p.z + Math.sin(a) * 1.5, Math.cos(a) * 6.5, Math.sin(a) * 6.5, 1.8, .9, .45, 1.8); }
     },
     // Kritik atış: beyaz-mavi şok dalgası, büyük ateş topu, havaya fırlayan kıvılcımlar.
     kritik(p, t) {

@@ -63,7 +63,7 @@ export const M = {
   guverte: new THREE.MeshStandardMaterial({ map: guverte, roughness: .9 }),
   koyu: new THREE.MeshStandardMaterial({ color: 0x1c1108, roughness: .92 }),
   siyah: new THREE.MeshStandardMaterial({ color: 0x1a1715, roughness: .68 }),
-  altin: new THREE.MeshStandardMaterial({ color: 0xb88b3a, roughness: .42, metalness: .62 }), // eskitilmiş antik pirinç (parlak sarı plastik değil)
+  altin: new THREE.MeshStandardMaterial({ color: 0xd4a442, roughness: .36, metalness: .66 }), // sıcak parlak antik pirinç
   kahve: new THREE.MeshStandardMaterial({ color: 0x452612, roughness: .78 }),
   yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: .92, side: THREE.DoubleSide }),
   yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: .92, side: THREE.DoubleSide }),
@@ -353,20 +353,20 @@ function floatYelkenDokusu(esya) {
   });
 }
 
-// Envanterden seçilen/sürüklenen yelkeni ana geminin tüm yelkenlerine uygular.
+// Envanterden seçilen/sürüklenen yelkeni ana geminin tüm yelkenlerine uygular (koyu denizin üstünde canlı & sinematik parlar).
 export function yelkenFloatUygula(esya) {
   const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
   const d = floatYelkenDokusu(esya);
   if (M.yelken.map) M.yelken.map.dispose();
   M.yelken.map = M.yelken.emissiveMap = d;
-  M.yelken.roughness = f < .10 ? .36 : Math.min(1, .76 + f * .24);
-  M.yelken.metalness = f < .10 ? .2 : 0;
+  M.yelken.roughness = f < .10 ? .34 : Math.min(.96, .72 + f * .24);
+  M.yelken.metalness = f < .10 ? .22 : 0;
   M.yelken.emissive.set(0xffffff);
-  M.yelken.emissiveIntensity = f < .10 ? .32 : Math.max(.1, .22 - f * .11);
+  M.yelken.emissiveIntensity = f < .10 ? .42 : Math.max(.14, .28 - f * .14);
   M.yelken.needsUpdate = true;
   M.yelkenDuz.color.set(renk);
   M.yelkenDuz.emissive.set(renk);
-  M.yelkenDuz.emissiveIntensity = f < .10 ? .28 : Math.max(.08, .18 - f * .09);
+  M.yelkenDuz.emissiveIntensity = f < .10 ? .36 : Math.max(.12, .24 - f * .12);
   M.yelkenDuz.roughness = M.yelken.roughness;
   M.yelkenDuz.needsUpdate = true;
 }

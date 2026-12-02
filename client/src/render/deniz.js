@@ -33,14 +33,14 @@ void main(){vec2 p=vW.xz;vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
 vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b; // raf: geniş kumlu sığlık · kum: kıyıya yakın · kiyi: keskin kıyı çizgisi
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=fbm(p*.03-vec2(0.,t*.01)),n3=fbm(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.76,.70,.54);float parilti=.18;
-// Derin Sinematik Koyu Lagün / Atlas Okyanusu: havuz turkuazı yerine koyu asil petrol-okyanus + ince dalga pırıltısı
-col=mix(vec3(.042,.155,.205),vec3(.088,.245,.295),smoothstep(.28,.74,b));
+vec3 col;vec3 kumRenk=vec3(.80,.75,.58);float parilti=.22;
+// Zengin Sinematik Karayip Denizi: koyu ama canlı mücevher turkuaz-petrol derinliği + altın saat yansıması
+col=mix(vec3(.048,.215,.285),vec3(.098,.325,.395),smoothstep(.28,.74,b));
 {vec2 cq=p*.12+vec2(t*.09,t*.06);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.35)),9.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.28)),9.);
-col+=vec3(.07,.11,.12)*ca*.30;}
+col+=vec3(.09,.15,.16)*ca*.34;}
 float dalgaCizgi=smoothstep(.76,.96,.5+.5*sin(q.y*.75+fbm(q*vec2(.04,.14)+vec2(t*.02,0.))*8.+t*.25))*smoothstep(.45,.8,b2);
-col=mix(col,vec3(.24,.38,.42),dalgaCizgi*.22);
-col*=.95+.08*n3;vec3 sigRenk=vec3(.11,.32,.36);
+col=mix(col,vec3(.26,.46,.50),dalgaCizgi*.24);
+col*=.95+.08*n3;vec3 sigRenk=vec3(.14,.42,.46);
 // --- Gerçekçi kıyı: doğal kumlu sığlık, kıyı köpüğü ve ıslak kum ---
 float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum);
 vec3 dipKum=kumRenk*(.82+.32*fbm(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+fbm(p*.09)*5.));

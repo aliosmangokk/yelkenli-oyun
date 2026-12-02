@@ -314,12 +314,12 @@ function adim(dt) {
 
   // gülleler
   const { cikan, inen } = gulleAdim(gulleler, dt);
-  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz); const v = sesG(B.ox, B.oz); ses.top(v, !!B.agir); });
+  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz, !!B.agir); const v = sesG(B.ox, B.oz); ses.top(v, !!B.agir); });
   gulleler.forEach(B => {
     if (B.t < 0) return; const m = gulleMesh.get(B);
     const ax = m.position.x, ay = m.position.y, az = m.position.z, ilk = !B.izVar; B.izVar = true;
     yayNoktasi({ x: B.ox, y: B.oy, z: B.oz }, { x: B.px, y: B.py, z: B.pz }, B.h, Math.min(1, B.t / B.ft), m.position);
-    if (!ilk) fx.gulleIzi(ax, ay, az, m.position.x, m.position.y, m.position.z, B.sahip === 'e');
+    if (!ilk) fx.gulleIzi(ax, ay, az, m.position.x, m.position.y, m.position.z, B.sahip === 'e', !!B.agir);
   });
   inen.forEach(B => {
     S.remove(gulleMesh.get(B)); gulleMesh.delete(B);

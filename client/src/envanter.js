@@ -2,15 +2,16 @@ import { AYAR } from '../../shared/sim.js';
 import { floatRenk } from './render/gemi.js';
 
 // 1) YELKEN SERİLERİ — her serinin kendine has uzaktan net okunan büyük deseni var!
+// 1) YELKEN SERİLERİ — koyu sinematik denizin üstünde mücevher gibi parlayan canlı renkler + net büyük desenler!
 export const YELKEN_SERILERI = [
-  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#247546', amblem: '#e2bf66', amblem2: '#f2e8cf', desen: 'pusula' },
-  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#8f261e', amblem: '#e8d8b8', amblem2: '#1a1512', desen: 'kurukafa' },
-  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#234c8a', amblem: '#e0bc62', amblem2: '#f0e6d0', desen: 'tac' },
-  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#b88524', amblem: '#24160a', amblem2: '#f2dfb0', desen: 'gunes' },
-  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#202830', amblem: '#d9ac4c', amblem2: '#a83428', desen: 'kurukafa' },
-  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#5d2b8a', amblem: '#e5c878', amblem2: '#f0e8d8', desen: 'simsek' },
-  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1c7478', amblem: '#ede0c0', amblem2: '#14262c', desen: 'capa' },
-  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#dfd7c6', amblem: '#24272c', amblem2: '#b08632', desen: 'pusula' }
+  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#1fb55e', amblem: '#ffe078', amblem2: '#ffffff', desen: 'pusula' },
+  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#cc2c22', amblem: '#fff0d0', amblem2: '#1a1512', desen: 'kurukafa' },
+  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#296ad4', amblem: '#ffd966', amblem2: '#ffffff', desen: 'tac' },
+  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#e6a822', amblem: '#24160a', amblem2: '#fff2c2', desen: 'gunes' },
+  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#25313e', amblem: '#f5c24c', amblem2: '#d94030', desen: 'kurukafa' },
+  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#8336cc', amblem: '#ffe280', amblem2: '#ffffff', desen: 'simsek' },
+  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1eb3b5', amblem: '#fff6da', amblem2: '#14262c', desen: 'capa' },
+  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f4efe2', amblem: '#22262c', amblem2: '#d6a43a', desen: 'pusula' }
 ];
 
 // 2) GÖVDE BOYALARI
@@ -141,12 +142,19 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
     zipkin: zipkinOlustur('demir_z')
   };
 
+  function renkTazele(e) {
+    if (e && e.tip === 'yelken') {
+      const s = YELKEN_SERILERI.find(x => x.id === e.seriId);
+      if (s) { e.temelRenk = s.temelRenk; e.amblem = s.amblem; e.amblem2 = s.amblem2; e.desen = s.desen; }
+    }
+    return e;
+  }
   function yukle() {
     try {
       const ham = JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || 'null');
       if (ham && Array.isArray(ham.kutular) && ham.takili?.yelken && ham.takili?.govde && ham.takili?.top && ham.takili?.zipkin) {
-        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => ham.kutular[i] || null);
-        takili = ham.takili;
+        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => renkTazele(ham.kutular[i] || null));
+        takili = ham.takili; renkTazele(takili.yelken);
         return;
       }
     } catch {}
