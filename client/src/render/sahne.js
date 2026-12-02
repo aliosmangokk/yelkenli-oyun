@@ -46,11 +46,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   }));
 
   const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
+  let sars = 0, sarsGuc = 0; // kritikte hafif ekran sarsıntısı
+  const sarsit = (guc = 1.1, sure = .35) => { sarsGuc = Math.max(sarsGuc, guc); sars = Math.max(sars, sure); };
   // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır.
   function kameraTakip(x, z, hedefGorus, dt) {
     if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 3); boyutla(); }
     bak.lerp(yeniBak.set(x, 2, z), Math.min(1, dt * 5));
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
+    if (sars > 0) { sars -= dt; const g = sarsGuc * Math.max(0, sars) / .35; C.position.x += (Math.random() - .5) * 2 * g; C.position.z += (Math.random() - .5) * 2 * g; if (sars <= 0) sarsGuc = 0; }
     gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);
   }
   let sonBoyut = '';
@@ -60,5 +63,5 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
     const b = w + 'x' + h; if (b !== sonBoyut) { sonBoyut = b; R.setSize(w, h); boyutla(); kompozitor.setSize(w, h); }
     kompozitor.render();
   }
-  return { R, S, C, cv, kameraTakip, ciz };
+  return { R, S, C, cv, kameraTakip, ciz, sarsit };
 }

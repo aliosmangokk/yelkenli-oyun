@@ -8,10 +8,14 @@ import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { modelYukle } from './render/model.js';
 import { girdiKur } from './girdi.js';
+import { sesKur } from './ses.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
-const { R, S, C, cv, kameraTakip, ciz } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
+const ses = sesKur();
+// Ses şiddeti oyuncuya uzaklıkla azalır.
+const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
+const { R, S, C, cv, kameraTakip, ciz, sarsit } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, deniz);
@@ -51,20 +55,22 @@ const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   yakinlik: () => { yakinlik = yakinlik > YAKIN ? YAKIN : UZAK; },
   kalkan: () => kalkanAc(oyuncu),
+  ses: () => { ses.ac(!ses.acik); bildirim = 'Ses: ' + (ses.acik ? 'açık' : 'kapalı'); bildirimSure = 2; },
   deniz: () => { denizNo = (denizNo + 1) % DENIZ_STILLERI.length; deniz.stil(denizNo); bildirim = 'Deniz: ' + (denizNo + 1) + ' · ' + DENIZ_STILLERI[denizNo]; bildirimSure = 2.5; },
   kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   nisanBasla: () => { if (oyuncu.hp <= 0) return false; menzil = AYAR.menzilMin; return true; },
-  ates: () => { const sid = ++salvoNo, l = salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p', Math.random, sid); salvolar.set(sid, { n: l.length, inen: 0, vurus: new Map() }); gulleEkle(l, ana.grup.position.y + 2.2); }
+  ates: () => girdiAtes()
 });
+function girdiAtes() { { const sid = ++salvoNo, l = salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p', Math.random, sid); salvolar.set(sid, { n: l.length, inen: 0, vurus: new Map() }); gulleEkle(l, ana.grup.position.y + 2.2); } }
 // Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
 let salvoNo = 0; const salvolar = new Map();
-function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); }
+function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); ses.batma(sesG(d.s.x, d.s.z)); }
 function salvoBitti(S0) {
   let enIyi = null, en = 0; S0.vurus.forEach((k, d) => { if (k > en) { en = k; enIyi = d; } });
   if (!enIyi || en / S0.n < AYAR.kritikOran) return;
   const ek = Math.round(en * AYAR.hasar * AYAR.kritikBonus), s = enIyi.s, p = enIyi.mesh.position;
   const zatenBatti = s.hp <= 0, bitti = hasarVer(s, ek); enIyi.can.ciz(s.hp / 100);
-  fx.kritik(p, T); fx.yazi('KRİTİK ATIŞ! -' + (en * AYAR.hasar + ek), p.x, p.y + 26, p.z, '#ffd23f', 1.1);
+  fx.kritik(p, T); fx.kritikYazi(en * AYAR.hasar + ek, p.x, p.y + 36, p.z); fx.parla(enIyi.mesh, .2); sarsit(1.1, .35); ses.kritik();
   if (bitti && !zatenBatti) batti(enIyi);
 }
 
@@ -114,23 +120,25 @@ function adim(dt) {
 
   // gülleler
   const { cikan, inen } = gulleAdim(gulleler, dt);
-  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz); });
+  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz); const v = sesG(B.ox, B.oz); ses.top(v); ses.islik(v * .8); });
   gulleler.forEach(B => {
     if (B.t < 0) return; const m = gulleMesh.get(B);
+    const ax = m.position.x, ay = m.position.y, az = m.position.z, ilk = !B.izVar; B.izVar = true;
     yayNoktasi({ x: B.ox, y: B.oy, z: B.oz }, { x: B.px, y: B.py, z: B.pz }, B.h, Math.min(1, B.t / B.ft), m.position);
-    if (Math.random() < .3) fx.puf(m.position.x, m.position.y, m.position.z, 0, .3, 0, 0xdedbd4, .22, .45, 0, 1.5);
+    if (!ilk) fx.gulleIzi(ax, ay, az, m.position.x, m.position.y, m.position.z, B.sahip === 'e');
   });
   inen.forEach(B => {
     S.remove(gulleMesh.get(B)); gulleMesh.delete(B);
     const p = p3.set(B.px, B.py, B.pz); let r = 0;
     if (B.sahip === 'p') {
-      for (const d of dusmanlar) { r = isabet(d.s, p.x, p.z); if (r) { if (r === 2) d.kalkan.vur(); else { d.can.ciz(d.s.hp / 100); if (d.s.hp === 0) batti(d); const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1); } break; } }
+      for (const d of dusmanlar) { r = isabet(d.s, p.x, p.z); if (r) { if (r === 2) d.kalkan.vur(); else { d.can.ciz(d.s.hp / 100); fx.parla(d.mesh); if (d.s.hp === 0) batti(d); const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1); } break; } }
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
       r = isabet(oyuncu, p.x, p.z);
-      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); if (oyuncu.hp === 0) { hedef = null; girdi.durum.qBasili = false; fx.gemiPatlamasi(ana.grup, T); } }
+      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); fx.parla(ana.grup); if (oyuncu.hp === 0) { hedef = null; girdi.durum.qBasili = false; fx.gemiPatlamasi(ana.grup, T); ses.batma(1); } }
     }
     r === 1 ? fx.patlama(p, T) : r === 2 ? fx.kalkanKivilcim(p, T) : fx.sicrama(p);
+    const sv = sesG(p.x, p.z); r === 1 ? ses.isabet(sv) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8);
   });
 
   // düşmanlar
@@ -138,6 +146,11 @@ function adim(dt) {
     const s = d.s, istek = dusmanAdim(s, oyuncu, dt);
     if (istek) gulleEkle(istek, d.mesh.position.y + 2.2);
     if (s.dirildi) { s.dirildi = false; d.can.ciz(1); }
+    if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
+    if (s.fitil > 0 && s.hp > 0) { // oyuncuya bakan bordadaki top ağızlarında fitil kıvılcımı
+      const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), sg = Math.sign((oyuncu.x - s.x) * sx + (oyuncu.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
+      for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 9; fx.fitil(s.x + hx * off + sx * sg * 3, d.mesh.position.y + 2.6, s.z + hz * off + sz * sg * 3, k); }
+    }
     if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
     if (s.hp > 0 || s.dead < 4) fx.yangin(d.mesh, s.hp, dt);
     const eh = gemiPoz(d.mesh, s, T, false);
@@ -159,9 +172,10 @@ function adim(dt) {
   }
   ciz();
 }
-function dongu() { adim(Math.min(saat.getDelta(), .05)); requestAnimationFrame(dongu); }
+let durakli = false; // test: oyun dursun, yalnız ileri() ile kare kare ilerlesin
+function dongu() { const dt = Math.min(saat.getDelta(), .05); if (!durakli) adim(dt); requestAnimationFrame(dongu); }
 dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
-window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, ates(x, z) { nisanP.set(x, 0, z); girdiAtes(); }, fx, sarsit, set durakli(v) { durakli = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

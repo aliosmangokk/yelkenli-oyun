@@ -32,15 +32,15 @@ export function efektlerKur(S) {
   // x,y,z konum · vx,vy,vz hız · c renk · s boy · L ömür · g yerçekimi · gr büyüme · add ışıltılı karışım
   function puf(x, y, z, vx, vy, vz, c, s, L, g, gr, add) {
     const ad = add || SICAK.has(c), P = pts[pi++ % HAVUZ], mt = P.m.material;
-    mt.color.set(c); mt.blending = ad ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = .9;
+    mt.color.set(c); mt.blending = ad ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = .9; mt.depthTest = true;
     P.m.position.set(x, y, z); P.m.scale.setScalar(s * 2); P.m.visible = true;
     mt.map = yumusakDoku; mt.rotation = 0; P.m.scale.y = s * 2;
     Object.assign(P, { vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85, s2: 0, c2: null, vr: 0, egri: 0, oran: 1 });
   }
   // Gelişmiş parçacık: doku, renk geçişi (c→c2), hızlı kabarıp yavaş büyüme (s→s2), dönüş (vr), "tut sonra sön" saydamlık (egri=1).
   const c1 = new THREE.Color(), c2 = new THREE.Color();
-  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tex = yumusakDoku, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1 }) {
-    const P = pts[pi++ % HAVUZ], mt = P.m.material;
+  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tex = yumusakDoku, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1, ust = false }) {
+    const P = pts[pi++ % HAVUZ], mt = P.m.material; mt.depthTest = !ust; // ust: gemi/yelken arkasında kalmasın
     mt.map = tex; mt.color.set(c); mt.rotation = rot; mt.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = o;
     P.m.position.set(x, y, z); P.m.scale.set(s * oran, s, 1); P.m.visible = true;
     Object.assign(P, { vx, vy, vz, s, s2, l: L, L, g, gr: 0, o, c1: c, c2: cc2, vr, egri, oran });
@@ -50,7 +50,40 @@ export function efektlerKur(S) {
   function iz(x, z, vx, vz, s, L, o = .45, b = 1.6) { const f = kopuk[ki++ % kopuk.length]; f.m.position.set(x, 0, z); Object.assign(f, { vx, vz, s, l: L, L, o, b }); f.m.visible = true; }
 
   const R = Math.random;
-  const zamanli = [], yazilar = [];
+  const zamanli = [], yazilar = [], parlayan = [];
+  // İsabet parlaması: geminin ağlarının üstüne aynı şekilde, eklemeli beyaz bir katman (ilk isabette bir kez kurulur).
+  function parla(grup, sure = .12) {
+    let P = grup.userData.parlama;
+    if (!P) {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+      mat.visible = false; const ekle = [];
+      grup.traverse(o => { if (o.isMesh && !o.userData.parlamaKatmani) ekle.push(o); });
+      ekle.forEach(o => { const m = new THREE.Mesh(o.geometry, mat); m.userData.parlamaKatmani = true; m.renderOrder = 5; o.add(m); });
+      P = grup.userData.parlama = { mat, l: 0, L: sure };
+    }
+    P.l = P.L = sure; if (!parlayan.includes(P)) parlayan.push(P);
+  }
+  // KRİTİK yazısı: altın ışın patlaması, parlayan degrade harfler, altında hasar; "pat" diye büyüyüp oturur, sonra süzülüp söner.
+  function kritikYazi(hasar, x, y, z) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), cx = 512, cy = 220;
+    for (let i = 0; i < 18; i++) { // ışın patlaması
+      const a = i / 18 * 6.283 + .08, a1 = a - .07, a2 = a + .07, r = i % 2 ? 330 : 250;
+      const gr = g.createRadialGradient(cx, cy, 20, cx, cy, r); gr.addColorStop(0, 'rgba(255,240,170,.7)'); gr.addColorStop(1, 'rgba(255,170,40,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r * .62); g.lineTo(cx + Math.cos(a2) * r, cy + Math.sin(a2) * r * .62); g.closePath(); g.fill();
+    }
+    const hale = g.createRadialGradient(cx, cy, 0, cx, cy, 230); hale.addColorStop(0, 'rgba(255,220,120,.55)'); hale.addColorStop(1, 'rgba(255,140,0,0)'); g.fillStyle = hale; g.fillRect(0, 0, 1024, 512);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const yaz = (metin, yy, boy, ust, orta, alt) => {
+      g.font = `900 ${boy}px "Arial Black", Impact, sans-serif`;
+      g.shadowColor = 'rgba(255,120,0,.95)'; g.shadowBlur = 34; g.lineWidth = boy * .2; g.strokeStyle = '#3a1000'; g.strokeText(metin, cx, yy);
+      g.shadowBlur = 0; const gr = g.createLinearGradient(0, yy - boy / 2, 0, yy + boy / 2); gr.addColorStop(0, ust); gr.addColorStop(.5, orta); gr.addColorStop(1, alt);
+      g.fillStyle = gr; g.fillText(metin, cx, yy); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.55)'; g.strokeText(metin, cx, yy - 2);
+    };
+    yaz('KRİTİK!', cy, 150, '#fffbe0', '#ffd23f', '#ff6a00');
+    yaz('-' + hasar, cy + 165, 104, '#ffffff', '#ffe0d0', '#ff4a3a');
+    const t = new THREE.CanvasTexture(c), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
+    m.position.set(x, y, z); m.renderOrder = 13; m.scale.set(1, .5, 1); S.add(m); yazilar.push({ m, l: 1.7, L: 1.7, pop: true, w: 44 });
+  }
   // Havada yükselip sönen yazı (ör. KRİTİK ATIŞ).
   function yazi(metin, x, y, z, renk, boy = 1) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
@@ -60,11 +93,23 @@ export function efektlerKur(S) {
     m.scale.set(26 * boy, 6.5 * boy, 1); m.position.set(x, y, z); m.renderOrder = 12; S.add(m); yazilar.push({ m, l: 1.8, L: 1.8 });
   }
   const e = {
-    yazi,
+    yazi, kritikYazi, parla,
     puf, iz,
+    // Güllenin arkasında ince, kısa ömürlü barut dumanı izi (a→b arası eşit aralıklı).
+    gulleIzi(ax, ay, az, bx, by, bz, dusman) {
+      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(10, Math.round(L / .8)));
+      for (let i = 1; i <= n; i++) { const k = i / n; puf2({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k, z: az + (bz - az) * k, vy: .4, c: dusman ? 0xf2d2c4 : 0xeeeae2, c2: 0xb8b4ac, s: .36, s2: .95, L: .42 + R() * .1, o: .7, egri: 0 }); }
+    },
+    // Düşmanın ateşten önceki fitil parlaması: bordadaki top ağızlarında kabaran turuncu kıvılcımlar (k: 0→1 ilerleme).
+    fitil(px, py, pz, k) {
+      puf2({ x: px + (R() - .5) * .4, y: py + R() * .3, z: pz + (R() - .5) * .4, c: k > .65 ? 0xfff4c0 : 0xffa53a, s: .7 + k * 1.3, L: .09 + R() * .05, add: true, egri: 0, ust: true });
+      if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
+      if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tex: DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
+    },
     namlu(o, dx, dz) {
       for (let i = 0; i < 6; i++) puf(o.x + dx * 1.5, o.y, o.z + dz * 1.5, dx * (2 + R() * 3) + (R() - .5) * 2, .8 + R(), dz * (2 + R() * 3) + (R() - .5) * 2, 0xd6d3cc, .7 + R() * .5, 1.4, 0, 1.8);
       for (let i = 0; i < 3; i++) puf(o.x + dx * 2, o.y, o.z + dz * 2, dx * 6, .5, dz * 6, i ? 0xffb347 : 0xffd27a, .7, .16, 0, 1);
+      puf2({ x: o.x + dx * 1.8, y: o.y + .2, z: o.z + dz * 1.8, vx: dx * 4, vz: dz * 4, tex: ATES[(R() * 3) | 0], c: 0xfff2c0, s: 1.9, s2: 3.4, L: .2, add: true, rot: R() * 6.28, egri: 0, ust: true });
     },
     // Pirate Storm tarzı patlama: kabaran ateş topu kümesi, beyaz parlama, dönerek uçan tahta kıymıkları, ardından yükselen kara duman.
     patlama(p, t, b = 1.5) {
@@ -114,10 +159,16 @@ export function efektlerKur(S) {
       if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), tex: DUMAN, c: k > 1 ? 0x3a3430 : 0x7a7068, c2: 0x222020, s: 1.4 + R() * .6, s2: 4.5 + R() * 1.5, L: 2.4, o: .75, rot: R() * 6.28, vr: (R() - .5) * .5 }); }
     },
     guncelle(dt, t) {
+      for (let i = parlayan.length - 1; i >= 0; i--) { const P = parlayan[i]; P.l -= dt; const o = Math.max(0, P.l / P.L) * .85; P.mat.opacity = o; P.mat.visible = o > 0; if (P.l <= 0) parlayan.splice(i, 1); }
       for (let i = zamanli.length - 1; i >= 0; i--) { const z = zamanli[i]; z.k -= dt; if (z.k <= 0) { z.f(t); zamanli.splice(i, 1); } }
       for (let i = yazilar.length - 1; i >= 0; i--) {
         const Y = yazilar[i]; Y.l -= dt; if (Y.l <= 0) { S.remove(Y.m); Y.m.material.map.dispose(); Y.m.material.dispose(); yazilar.splice(i, 1); continue; }
-        const k = Y.l / Y.L; Y.m.position.y += dt * 6; Y.m.material.opacity = Math.min(1, k * 2.5); const b = 1 + (1 - k) * .25; Y.m.scale.set(26 * b, 6.5 * b, 1);
+        const k = Y.l / Y.L;
+        if (Y.pop) { // pat diye büyü (0.12 sn), otur, hafif titre, sonra yüksel ve sön
+          const t = Y.L - Y.l, b = t < .12 ? .3 + 1.15 * (t / .12) : t < .26 ? 1.45 - .45 * ((t - .12) / .14) : 1 + (t - .26) * .06;
+          Y.m.scale.set(Y.w * b, Y.w * .5 * b, 1); Y.m.material.rotation = t < .4 ? Math.sin(t * 60) * .03 * (1 - t / .4) : 0;
+          if (t > .7) Y.m.position.y += dt * 5; Y.m.material.opacity = Math.min(1, k * 3);
+        } else { Y.m.position.y += dt * 6; Y.m.material.opacity = Math.min(1, k * 2.5); const b = 1 + (1 - k) * .25; Y.m.scale.set(26 * b, 6.5 * b, 1); }
       }
       for (let i = 0; i < HAVUZ; i++) {
         const P = pts[i]; if (P.l <= 0) continue; P.l -= dt;

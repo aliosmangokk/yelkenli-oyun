@@ -50,13 +50,13 @@ if(stil<.5){
 }else{
   col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b)); // eski parlak lagünün ~%30 koyusu
   vec2 cq=p*.13+vec2(t*.11,t*.07);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.4)),8.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.3)),8.); // uzak kamerada da okunsun diye ağ biraz iri
-  col+=vec3(.13,.18,.17)*ca*.42;col*=.97+.05*n3;sigRenk=vec3(.30,.70,.70);kumRenk=vec3(.84,.82,.64);
+  col+=vec3(.13,.18,.17)*ca*.42;col*=.97+.05*n3;sigRenk=vec3(.20,.58,.62);kumRenk=vec3(.84,.82,.64);
 }
 // --- Windward tarzı kıyı: geniş kumlu raf, suyun altından görünen kum, kıyı köpüğü, ıslak kum ---
-float r1=smoothstep(.012,.26,raf), r2=smoothstep(.04,.5,kum);
+float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum); // geniş ve yumuşak: koyu denizden sığlığa sert sıçrama yok
 vec3 dipKum=kumRenk*(.84+.3*fbm(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+fbm(p*.09)*5.)); // dipteki dalgalı kum
 vec3 sigSu=mix(sigRenk,dipKum*vec3(.78,1.,.96),pow(r2,1.3)*.9);   // sığ su: kum rengini taşıyan berrak turkuaz
-col=mix(col,sigSu,r1*.95);
+col=mix(col,sigSu,r1*.88);
 vec2 cq=p*.16+vec2(t*.12,t*.08);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.35)),12.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.28)),12.);
 col+=vec3(.12,.16,.14)*ca*r1*.35;                         // sığlıkta ışık oyunları
 float bant=smoothstep(.02,.16,kiyi)*(1.-smoothstep(.34,.5,kiyi));

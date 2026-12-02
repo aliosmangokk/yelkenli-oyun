@@ -12,6 +12,7 @@ export const AYAR = {
   oyuncuDirilme: 7, dusmanDirilme: 8,
   azamiHiz: 24,             // sabit seyir hızı (rüzgâr yok; 28.2'den %15 azaltıldı)
   donus: 2.4,               // dönüş hızı çarpanı; keskin dönüşte gemi yavaşlar → dar dönüş çapı
+  fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
 };
@@ -196,7 +197,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
     E.x = p.x + Math.cos(a) * r; E.z = p.z + Math.sin(a) * r;
     if (!adaya(E.x, E.z, 11) && !limanda(E.x, E.z)) break;
   }
-  Object.assign(E, { hp: 100, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
+  Object.assign(E, { hp: 100, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
 
 // Düşman yapay zekâsı: dolaş, menzildeysen ateş et, canı azalınca kalkan aç. Salvo isterse döndürür.
@@ -218,12 +219,16 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   kalkanAdim(E, dt);
   if (E.hp < 60 && E.shCd <= 0 && rnd() < dt * .3) { E.sh = AYAR.kalkanSure; E.shCd = AYAR.kalkanBekleme * 1.4; }
   E.cd -= dt;
-  const ed = Math.hypot(p.x - E.x, p.z - E.z);
-  if (E.cd <= 0 && p.hp > 0 && !limanda(p.x, p.z) && ed < AYAR.menzilMax - 5 && ed > 15) {
-    const [a0, a1] = AYAR.dusmanAtisAraligi; E.cd = a0 + rnd() * (a1 - a0);
-    const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
-    return salvo(E.x, E.z, E.h, p.x + Math.cos(p.h) * ld + (rnd() - .5) * 8, p.z - Math.sin(p.h) * ld + (rnd() - .5) * 8, 'e', rnd);
-  }
+  const ed = Math.hypot(p.x - E.x, p.z - E.z), uygun = p.hp > 0 && !limanda(p.x, p.z) && ed < AYAR.menzilMax - 5 && ed > 15;
+  if (E.fitil > 0) { // fitil yanıyor: süre bitince borda ateşlenir
+    E.fitil -= dt;
+    if (E.fitil <= 0) {
+      E.fitil = 0; if (!uygun) { E.cd = 1; return null; }
+      const [a0, a1] = AYAR.dusmanAtisAraligi; E.cd = a0 + rnd() * (a1 - a0);
+      const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
+      return salvo(E.x, E.z, E.h, p.x + Math.cos(p.h) * ld + (rnd() - .5) * 8, p.z - Math.sin(p.h) * ld + (rnd() - .5) * 8, 'e', rnd);
+    }
+  } else if (E.cd <= 0 && uygun) { E.fitil = AYAR.fitilSure; E.fitilBasladi = true; }
   return null;
 }
 
