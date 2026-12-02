@@ -6,7 +6,7 @@ import { SIS, GUNES } from './sahne.js';
 const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.y*.17+t*1.4+p.x*.05)+.15*sin((p.x+p.y)*.31+t*2.)+.08*sin((p.x-p.y)*.55+t*2.6));}`;
 
 export function denizKur(S) {
-  const OG = new THREE.PlaneGeometry(900, 900, 170, 170); OG.rotateX(-Math.PI / 2);
+  const OG = new THREE.PlaneGeometry(1100, 1100, 200, 200); OG.rotateX(-Math.PI / 2);
   const OM = new THREE.ShaderMaterial({
     uniforms: { t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES }, fogc: { value: SIS }, isl: { value: ADALAR.map(([x, z, r]) => new THREE.Vector3(x, z, r)) } },
     vertexShader: `uniform float t;varying vec3 vW;varying vec3 vN;${dalgaGLSL}
@@ -27,15 +27,15 @@ float sh=0.,fo=0.;for(int i=0;i<4;i++){float d=length(p-isl[i].xy)-isl[i].z*1.22
 col=mix(col,vec3(.32,.78,.80),sh*.75);col=mix(col,vec3(.93,.98,.96),fo*.75*(.55+.45*n3));
 col+=vec3(.05)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n2-.5,0.,n3-.5)*.3);col+=pow(max(dot(reflect(-sun,nn),v),0.),60.)*vec3(1.,.97,.9)*.22;
-col=mix(col,fogc,smoothstep(420.,900.,length(cam-vW)));gl_FragColor=vec4(col,1.);}`
+col=mix(col,fogc,smoothstep(520.,1100.,length(cam-vW)));gl_FragColor=vec4(col,1.);}`
   });
   const deniz = new THREE.Mesh(OG, OM); S.add(deniz);
   // Gemi gölgelerini suya düşüren saydam düzlem.
-  const golge = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.ShadowMaterial({ opacity: .55 }));
+  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .55 }));
   golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
   return {
     guncelle(t, kamera, x, z) {
-      deniz.position.set(Math.round(x / 5.294) * 5.294, 0, Math.round(z / 5.294) * 5.294);
+      deniz.position.set(Math.round(x / 5.5) * 5.5, 0, Math.round(z / 5.5) * 5.5);
       OM.uniforms.t.value = t; OM.uniforms.cam.value.copy(kamera.position); golge.position.set(x, .42, z);
     }
   };

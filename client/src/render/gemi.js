@@ -64,7 +64,7 @@ function yelkenGeo(wt, wb, h) {
   const g = new THREE.PlaneGeometry(1, 1, 8, 8), p = g.attributes.position, base = [];
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i), vv = p.getY(i) + .5, wd = wb + (wt - wb) * vv;
-    base.push([u * wd, -(1 - vv) * h, Math.sin(Math.PI * (u + .5)) * (.35 + .65 * Math.sin(Math.PI * (1 - vv * .85)))]);
+    base.push([u * wd, -(1 - vv) * h, Math.pow(Math.sin(Math.PI * (u + .5)), .8) * (.45 + .75 * Math.sin(Math.PI * (1 - vv * .8)))]);
     p.setXYZ(i, 0, -(1 - vv) * h, u * wd);
   }
   g.userData.base = base; return g;
@@ -193,7 +193,7 @@ export function gemiPoz(mesh, s, t, oyuncu) {
   mesh.rotation.z = Math.atan((hf - hb) / 14) * .8 + sk * .06;
   if (oyuncu) {
     const hs1 = dalga(s.x + sn * 2.5, s.z + c * 2.5, t), hs2 = dalga(s.x - sn * 2.5, s.z - c * 2.5, t);
-    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .5 + s.turn * .35) - s.roll) * .1; mesh.rotation.x = s.roll + Math.min(.55, sk * .18);
+    s.roll += ((-Math.atan((hs1 - hs2) / 5) * .35 + s.turn * .12) - s.roll) * .045; // dönüşte yumuşak yatma mesh.rotation.x = s.roll + Math.min(.55, sk * .18);
   } else mesh.rotation.x = .04 * Math.sin(t * 1.3 + (s.ph || 0)) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
   return h0;
@@ -203,8 +203,8 @@ export function yelkenGuncelle(ana, s, t, fr) {
   const sv = Math.min(1, s.v / 6);
   ana.yelkenler.forEach(y => {
     y.m.scale.y = .12 + .88 * s.open;
-    const p = y.m.geometry.attributes.position, b = y.m.geometry.userData.base, bl = y.b * s.open * (.3 + .7 * sv) * (1 + .06 * Math.sin(t * 3 + y.b * 5));
-    for (let i = 0; i < b.length; i++) p.setX(i, b[i][2] * bl);
+    const p = y.m.geometry.attributes.position, b = y.m.geometry.userData.base, bl = y.b * s.open * (1.1 + 1.1 * sv) * (1 + .05 * Math.sin(t * 2.4 + y.b * 5)); // rüzgârla şişen, kavisli yelken
+    for (let i = 0; i < b.length; i++) { p.setX(i, b[i][2] * bl); p.setZ(i, b[i][0] * (1 - .06 * bl * b[i][2])); }
     p.needsUpdate = true; if (fr % 3 === 0) y.m.geometry.computeVertexNormals();
   });
   const fp = ana.bayrakG.attributes.position;

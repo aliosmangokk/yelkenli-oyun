@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AYAR, RUZGAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi } from '../../shared/sim.js';
+import { AYAR, RUZGAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
@@ -44,7 +44,7 @@ function gulleEkle(liste, y0) {
 }
 
 // ---- girdi ----
-const UZAK = 5.6; // kamera uzaklığı (büyüdükçe daha geriden bakar)
+const UZAK = 7.2; // kamera uzaklığı (büyüdükçe daha geriden bakar)
 let hedef = null, menzil = 0, yakinlik = UZAK, batirilan = 0;
 const nisanP = new THREE.Vector3();
 const girdi = girdiKur(cv, C, {
@@ -53,13 +53,43 @@ const girdi = girdiKur(cv, C, {
   kalkan: () => kalkanAc(oyuncu),
   kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); bildirim = 'Kaplama: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
   nisanBasla: () => { if (oyuncu.hp <= 0) return false; menzil = AYAR.menzilMin; return true; },
-  ates: () => gulleEkle(salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p'), ana.grup.position.y + 2.2)
+  ates: () => { const sid = ++salvoNo, l = salvo(oyuncu.x, oyuncu.z, oyuncu.h, nisanP.x, nisanP.z, 'p', Math.random, sid); salvolar.set(sid, { n: l.length, inen: 0, vurus: new Map() }); gulleEkle(l, ana.grup.position.y + 2.2); }
 });
+// Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
+let salvoNo = 0; const salvolar = new Map();
+function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); }
+function salvoBitti(S0) {
+  let enIyi = null, en = 0; S0.vurus.forEach((k, d) => { if (k > en) { en = k; enIyi = d; } });
+  if (!enIyi || en / S0.n < AYAR.kritikOran) return;
+  const ek = Math.round(en * AYAR.hasar * AYAR.kritikBonus), s = enIyi.s, p = enIyi.mesh.position;
+  const zatenBatti = s.hp <= 0, bitti = hasarVer(s, ek); enIyi.can.ciz(s.hp / 100);
+  fx.kritik(p, T); fx.yazi('KRİTİK ATIŞ! -' + (en * AYAR.hasar + ek), p.x, p.y + 26, p.z, '#ffd23f', 1.1);
+  if (bitti && !zatenBatti) batti(enIyi);
+}
+
+// ---- ekran dışındaki düşmanlara yön okları ----
+const oklar = dusmanlar.map(() => { const el = document.createElement('div'); el.className = 'yon-ok'; el.innerHTML = '<span></span>'; document.body.appendChild(el); return el; });
+const ndc3 = new THREE.Vector3();
+function yonOklari() {
+  dusmanlar.forEach((d, i) => {
+    const el = oklar[i], s = d.s, uz = Math.hypot(s.x - oyuncu.x, s.z - oyuncu.z);
+    ndc3.set(s.x, 2, s.z).project(C);
+    const ekranda = Math.abs(ndc3.x) < .95 && Math.abs(ndc3.y) < .9 && ndc3.z < 1;
+    if (s.hp <= 0 || ekranda || uz > 170) { el.style.display = 'none'; return; }
+    let x = ndc3.x, y = ndc3.y; if (ndc3.z > 1) { x = -x; y = -y; }
+    const k = Math.max(Math.abs(x) / .9, Math.abs(y) / .82, 1e-6); x /= k; y /= k;
+    const W = innerWidth, H = innerHeight, aci = Math.atan2(-y, x);
+    el.style.display = 'block'; el.style.left = ((x + 1) / 2 * W) + 'px'; el.style.top = ((1 - y) / 2 * H) + 'px';
+    el.style.transform = 'translate(-50%,-50%) rotate(' + aci + 'rad)';
+    el.firstChild.textContent = Math.round(uz); el.firstChild.style.transform = 'rotate(' + (-aci) + 'rad)';
+    el.classList.toggle('tehlike', uz < AYAR.menzilMax);
+  });
+}
 
 // ---- oyun döngüsü ----
 const saat = new THREE.Clock(), o3 = new THREE.Vector3(), p3 = new THREE.Vector3();
-function dongu() {
-  const dt = Math.min(saat.getDelta(), .05); T += dt; fr++;
+function adim(dt) {
+  T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
 
   // oyuncu
@@ -70,7 +100,7 @@ function dongu() {
   const h0 = gemiPoz(ana.grup, oyuncu, T, true); yelkenGuncelle(ana, oyuncu, T, fr);
   oyuncuG.halka.visible = oyuncuG.can.s.visible = oyuncu.hp > 0;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 22, oyuncu.z);
-  fx.yangin(ana.grup, oyuncu.hp, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
+  if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, oyuncu.hp, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T);
 
   // nişan (Q basılıyken menzil uzar)
@@ -93,10 +123,11 @@ function dongu() {
     S.remove(gulleMesh.get(B)); gulleMesh.delete(B);
     const p = p3.set(B.px, B.py, B.pz); let r = 0;
     if (B.sahip === 'p') {
-      for (const d of dusmanlar) { r = isabet(d.s, p.x, p.z); if (r) { if (r === 2) d.kalkan.vur(); else { d.can.ciz(d.s.hp / 100); if (d.s.hp === 0) batirilan++; } break; } }
+      for (const d of dusmanlar) { r = isabet(d.s, p.x, p.z); if (r) { if (r === 2) d.kalkan.vur(); else { d.can.ciz(d.s.hp / 100); if (d.s.hp === 0) batti(d); const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1); } break; } }
+      const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
       r = isabet(oyuncu, p.x, p.z);
-      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); if (oyuncu.hp === 0) { hedef = null; girdi.durum.qBasili = false; } }
+      if (r === 2) oyuncuG.kalkan.vur(); else if (r === 1) { oyuncuG.can.ciz(oyuncu.hp / 100); if (oyuncu.hp === 0) { hedef = null; girdi.durum.qBasili = false; fx.gemiPatlamasi(ana.grup, T); } }
     }
     r === 1 ? fx.patlama(p, T) : r === 2 ? fx.kalkanKivilcim(p, T) : fx.sicrama(p);
   });
@@ -106,16 +137,19 @@ function dongu() {
     const s = d.s, istek = dusmanAdim(s, oyuncu, dt);
     if (istek) gulleEkle(istek, d.mesh.position.y + 2.2);
     if (s.dirildi) { s.dirildi = false; d.can.ciz(1); }
-    if (s.hp > 0) { if (s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 8, s.z + Math.sin(s.h) * 8, 0, 0, 1.2, 2); fx.yangin(d.mesh, s.hp, dt); }
+    if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
+    if (s.hp > 0 || s.dead < 4) fx.yangin(d.mesh, s.hp, dt);
     const eh = gemiPoz(d.mesh, s, T, false);
     d.halka.visible = d.can.s.visible = s.hp > 0; d.halka.position.set(s.x, eh + .75, s.z); d.can.s.position.set(s.x, eh + 22, s.z);
     d.kalkan.guncelle(s, eh, T, dt);
   }
 
   // dünya, efektler, kamera
-  if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 8 + (Math.random() - .5) * .6, oyuncu.z + Math.sin(oyuncu.h) * 8 + (Math.random() - .5) * .6, 0, 0, 1.3, 2.4);
+  // kıç izi: kısa (eskisinin ~%40'ı), geniş ve hafif
+  if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt);
+  if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
@@ -123,9 +157,10 @@ function dongu() {
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
     wa.style.transform = 'rotate(' + (90 - RUZGAR * 180 / Math.PI) + 'deg)';
   }
-  ciz(); requestAnimationFrame(dongu);
+  ciz();
 }
+function dongu() { adim(Math.min(saat.getDelta(), .05)); requestAnimationFrame(dongu); }
 dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
-window.oyun = { oyuncu, dusmanlar, gulleler, kamera: C, girdi, adim: dongu, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { oyuncu, dusmanlar, gulleler, kamera: C, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

@@ -9,8 +9,10 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 
 ## Kontroller
 - **Sağ tık:** Gidilecek noktayı seç; gemi oraya gider, varınca durur. Sağ tuşu basılı tutup sürüklersen hedef de kayar.
-- **Q basılı tut:** Fare yönünde menzil uzar (10 → 95 birim, yaklaşık 2 sn).
-- **Q bırak:** 4–6 güllelik dağınık salvo atılır; her gülle yaklaşık 1.5 sn'de düşer.
+- **Q basılı tut:** Fare yönünde menzil uzar (10 → 95 birim, yaklaşık 1,5 sn).
+- **Q bırak:** 4–6 güllelik dağınık salvo atılır; her gülle yaklaşık 1,3 sn'de düşer.
+- **Kritik atış:** Bir salvonun en az yarısı aynı düşmana isabet ederse o salvo %40 fazla vurur; özel patlama ve "KRİTİK ATIŞ!" yazısı çıkar (`AYAR.kritikOran`, `AYAR.kritikBonus`).
+- **Ekran kenarı okları:** Ekran dışındaki düşmanların yönünü ve mesafesini gösterir; menzile girince kırmızı yanıp söner.
 - **E:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
 - **C:** Yakın bakış kamerasını açar/kapatır.
 - **K:** Ana geminin kaplamasını değiştirir (deneme amaçlı; ileride seviyeyle açılacak).

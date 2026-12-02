@@ -15,11 +15,11 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
-  const S = new THREE.Scene(); S.background = SIS; S.fog = new THREE.Fog(SIS, 420, 900);
+  const S = new THREE.Scene(); S.background = SIS; S.fog = new THREE.Fog(SIS, 520, 1100);
   const C = new THREE.PerspectiveCamera(22, genislik() / yukseklik(), 1, 1600); C.position.set(23, 155, 106);
   S.add(new THREE.HemisphereLight(0xeaf6ff, 0x2a5a6a, .9));
   const gunes = new THREE.DirectionalLight(0xfff0d8, 1.25); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
-  Object.assign(gunes.shadow.camera, { left: -125, right: 125, top: 125, bottom: -125, near: 1, far: 260 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
+  Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
   const kompozitor = new EffectComposer(R);

@@ -11,6 +11,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #ust .kutu{background:rgba(10,25,40,.55);padding:6px 12px;border-radius:8px}
 #ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
 #wa{display:inline-block}
+.yon-ok{position:fixed;display:none;width:44px;height:44px;pointer-events:none;z-index:5}
+.yon-ok::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border-left:18px solid #ff9a3c;border-top:11px solid transparent;border-bottom:11px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.yon-ok span{position:absolute;left:0;top:50%;margin-top:-10px;width:24px;text-align:center;font:600 11px/20px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.yon-ok.tehlike::before{border-left-color:#ff3b30;animation:yanip .7s infinite alternate}
+@keyframes yanip{from{opacity:1}to{opacity:.45}}
 </style>
 </head>
 <body>

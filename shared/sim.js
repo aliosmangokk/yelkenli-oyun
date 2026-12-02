@@ -7,11 +7,13 @@ export const AYAR = {
   kalkanSure: 5,            // kalkan açık kalma süresi (sn)
   kalkanBekleme: 15,        // kalkan bekleme süresi (sn)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
-  menzilMin: 10, menzilMax: 95, menzilHiz: 45, // Q menzili ve dolma hızı (birim/sn)
+  menzilMin: 10, menzilMax: 95, menzilHiz: 57, // Q menzili ve dolma hızı (birim/sn) — en uzağa ~1.5 sn'de ulaşır
   ucusSure: 1.3,            // gülle uçuş süresi (sn) — 2 Ara 2026: %15 hızlandı (1.5 / 1.15 ≈ 1.3)
   oyuncuDirilme: 7, dusmanDirilme: 8,
   azamiHiz: 12.65,          // en yüksek hız (2 Ara 2026: %15 artırıldı, eskisi 11)
-  donus: 1.25               // dönüş hızı çarpanı (2 Ara 2026: %25 artırıldı)
+  donus: 1.875,             // dönüş hızı çarpanı (2 Ara: %25, sonra %50 daha artırıldı)
+  kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
+  kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
 };
 export const RUZGAR = 0.9;
 // Adalar: x, z, yarıçap. 2. sıradaki (indeks 1) başlangıç limanının adası.
@@ -68,7 +70,7 @@ export const yayYuksekligi = r => 3 + r * .15;
 const gs = rnd => (rnd() + rnd() + rnd() - 1.5) * 1.4;
 
 // Salvo: 4–6 gülle, bordanın farklı noktalarından, hedef çevresine dağınık. Yükseklikleri çizim tarafı ekler.
-export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random) {
+export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0) {
   const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = 4 + Math.floor(rnd() * 3), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
   const sl = 1.2 + rr * .07, sa = .8 + rr * .06, out = [];
@@ -77,7 +79,7 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random) {
     out.push({
       ox: x0 + hx * off + sx * sg * 2.3, oz: z0 + hz * off + sz * sg * 2.3,
       px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
-      h: yayYuksekligi(rr) * (.88 + rnd() * .24), t: -rnd() * .35, ft: AYAR.ucusSure * (.93 + rnd() * .14), dx, dz, sahip, cikti: false
+      h: yayYuksekligi(rr) * (.88 + rnd() * .24), t: -rnd() * .35, ft: AYAR.ucusSure * (.93 + rnd() * .14), dx, dz, sahip, sid, cikti: false
     });
   }
   return out;
@@ -147,5 +149,13 @@ export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
   p.dead += dt;
   if (p.dead > AYAR.oyuncuDirilme) { p.hp = 100; p.dead = 0; p.v = 0; p.sh = 0; return true; }
+  return false;
+}
+
+// Doğrudan ek hasar (kritik atış gibi). Gemi batarsa true döner.
+export function hasarVer(s, miktar) {
+  if (s.hp <= 0) return false;
+  s.hp = Math.max(0, s.hp - miktar);
+  if (s.hp === 0) { s.dead = 0; s.sh = 0; return true; }
   return false;
 }
