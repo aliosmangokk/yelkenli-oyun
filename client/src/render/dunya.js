@@ -17,7 +17,7 @@ const ADA_GORSEL = [
   { url: korsanKoyu, genislik: 255, en: 1074, boy: 805, ayna: true }
 ];
 
-const MPAY = .2; // maske kenar payı
+const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)
 // Görselin saydamlığından: geniş bulanık maske (sığlık), dar maske (kum geçişi) ve kara ızgarası (çarpışma).
 function maskeler(img) {
   // pay: maskenin her yanına eklenen boşluk (görsel genişliğinin oranı) → bulanıklık kenarda kesilmez.
@@ -25,15 +25,20 @@ function maskeler(img) {
     const oran = img.height / img.width, iw = w / (1 + 2 * pay), ih = iw * oran, p = iw * pay;
     const c = document.createElement('canvas'); c.width = w; c.height = Math.max(2, Math.round(ih + 2 * p));
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-    if (bulanik) { const ara = document.createElement('canvas'); const bw = bulanik / (1 + 2 * pay); ara.width = bulanik; ara.height = Math.max(2, Math.round(bw * oran + 2 * bw * pay)); ara.getContext('2d').drawImage(img, bw * pay, bw * pay, bw, bw * oran); g.drawImage(ara, 0, 0, c.width, c.height); }
+    if (bulanik > 0) { const ara = document.createElement('canvas'); const bw = bulanik / (1 + 2 * pay); ara.width = bulanik; ara.height = Math.max(2, Math.round(bw * oran + 2 * bw * pay)); ara.getContext('2d').drawImage(img, bw * pay, bw * pay, bw, bw * oran); g.drawImage(ara, 0, 0, c.width, c.height); }
     else g.drawImage(img, p, p, iw, ih);
     return c;
   };
   const tx = c => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
-  const genis = tx(kucult(80, 16, MPAY)), dar = tx(kucult(140, 46, MPAY));
+  // Tek doku, üç kanal: R = çok bulanık (geniş kumlu raf), G = orta (kuma yakın sığlık), B = keskin (kıyı çizgisi: köpük ve ıslak kum).
+  const W = 200, kat = [kucult(W, 7, MPAY), kucult(W, 16, MPAY), kucult(W, 70, MPAY)].map(c => c.getContext('2d').getImageData(0, 0, c.width, c.height));
+  const H = kat[0].height, birlesik = document.createElement('canvas'); birlesik.width = W; birlesik.height = H;
+  const bg = birlesik.getContext('2d'), out = bg.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { out.data[i * 4] = kat[0].data[i * 4 + 3]; out.data[i * 4 + 1] = kat[1].data[i * 4 + 3]; out.data[i * 4 + 2] = kat[2].data[i * 4 + 3]; out.data[i * 4 + 3] = 255; }
+  bg.putImageData(out, 0, 0); const kiyi = tx(birlesik);
   const kc = kucult(200), d = kc.getContext('2d').getImageData(0, 0, kc.width, kc.height).data, kara = new Uint8Array(kc.width * kc.height);
   for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 150 ? 1 : 0;
-  return { genis, dar, kara, kw: kc.width, kh: kc.height };
+  return { kiyi, kara, kw: kc.width, kh: kc.height };
 }
 
 export function dunyaKur(S, deniz) {
@@ -49,7 +54,7 @@ export function dunyaKur(S, deniz) {
       blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); // opak sırada ama yumuşak kenarlı
     const tex = yukleyici.load(a.url, t => {
       const M = maskeler(t.image);
-      deniz.adaMaskesi(i, M.genis, M.dar, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
+      deniz.adaMaskesi(i, M.kiyi, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
       karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
     });
     tex.anisotropy = 8; mat.map = tex;
