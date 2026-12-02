@@ -1,11 +1,29 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
-import { yumusakDoku } from './doku.js';
+import { yumusakDoku, doku } from './doku.js';
 import { guverteY } from './gemi.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
 const SICAK = new Set([0xffb347, 0xff6a2a, 0xffd27a, 0x7fe8ff]);
 const tmp = new THREE.Vector3();
+
+// ---- patlama dokuları (bir kez çizilir) ----
+// Ateş topu: üst üste binen karnabahar kümeleri; beyaz-sarı çekirdek, turuncu gövde, kahve is lekeleri.
+const atesDoku = tohum => doku(128, 128, g => {
+  let s = tohum; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 11; i++) {
+    const a = r() * 6.283, d = r() * 30, x = 64 + Math.cos(a) * d, y = 66 + Math.sin(a) * d * .85, rad = 20 + r() * 20;
+    const gr = g.createRadialGradient(x - rad * .25, y - rad * .3, rad * .1, x, y, rad);
+    gr.addColorStop(0, 'rgba(255,253,235,1)'); gr.addColorStop(.35, 'rgba(255,214,110,1)'); gr.addColorStop(.7, 'rgba(240,130,40,.95)'); gr.addColorStop(1, 'rgba(160,60,20,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+  }
+  for (let i = 0; i < 5; i++) { const x = 30 + r() * 68, y = 30 + r() * 68, rad = 6 + r() * 12, gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(90,45,15,.55)'); gr.addColorStop(1, 'rgba(90,45,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+});
+const ATES = [atesDoku(11), atesDoku(37), atesDoku(91)];
+// Duman: koyu, kabarık, yumuşak kenarlı bulut.
+const DUMAN = doku(128, 128, g => { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, d = Math.random() * 28, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 18 + Math.random() * 22, gr = g.createRadialGradient(x, y - rad * .2, 0, x, y, rad); gr.addColorStop(0, 'rgba(245,245,245,.75)'); gr.addColorStop(.6, 'rgba(200,200,200,.45)'); gr.addColorStop(1, 'rgba(160,160,160,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); } });
+// Tahta kıymığı: uzun, kırık uçlu kalas parçası.
+const KIYMIK = doku(64, 16, g => { g.fillStyle = '#7a5230'; g.beginPath(); g.moveTo(2, 5); g.lineTo(58, 3); g.lineTo(63, 8); g.lineTo(56, 13); g.lineTo(4, 12); g.lineTo(0, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(4, 8, 52, 1.5); g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(4, 4.5, 50, 1.2); });
 
 export function efektlerKur(S) {
   // Parçacık havuzu: sabit sayıda sprite önceden yaratılır ve yeniden kullanılır (her efekt için yeni nesne/malzeme yok).
@@ -16,7 +34,16 @@ export function efektlerKur(S) {
     const ad = add || SICAK.has(c), P = pts[pi++ % HAVUZ], mt = P.m.material;
     mt.color.set(c); mt.blending = ad ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = .9;
     P.m.position.set(x, y, z); P.m.scale.setScalar(s * 2); P.m.visible = true;
-    Object.assign(P, { vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85 });
+    mt.map = yumusakDoku; mt.rotation = 0; P.m.scale.y = s * 2;
+    Object.assign(P, { vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85, s2: 0, c2: null, vr: 0, egri: 0, oran: 1 });
+  }
+  // Gelişmiş parçacık: doku, renk geçişi (c→c2), hızlı kabarıp yavaş büyüme (s→s2), dönüş (vr), "tut sonra sön" saydamlık (egri=1).
+  const c1 = new THREE.Color(), c2 = new THREE.Color();
+  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tex = yumusakDoku, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1 }) {
+    const P = pts[pi++ % HAVUZ], mt = P.m.material;
+    mt.map = tex; mt.color.set(c); mt.rotation = rot; mt.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = o;
+    P.m.position.set(x, y, z); P.m.scale.set(s * oran, s, 1); P.m.visible = true;
+    Object.assign(P, { vx, vy, vz, s, s2, l: L, L, g, gr: 0, o, c1: c, c2: cc2, vr, egri, oran });
   }
   const FG = new THREE.PlaneGeometry(1, 1); FG.rotateX(-Math.PI / 2); const kopuk = []; let ki = 0;
   for (let i = 0; i < 320; i++) { const m = new THREE.Mesh(FG, new THREE.MeshBasicMaterial({ map: yumusakDoku, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; S.add(m); kopuk.push({ m, l: 0, L: 1, vx: 0, vz: 0, s: 1, o: .45, b: 1.6 }); }
@@ -39,27 +66,39 @@ export function efektlerKur(S) {
       for (let i = 0; i < 6; i++) puf(o.x + dx * 1.5, o.y, o.z + dz * 1.5, dx * (2 + R() * 3) + (R() - .5) * 2, .8 + R(), dz * (2 + R() * 3) + (R() - .5) * 2, 0xd6d3cc, .7 + R() * .5, 1.4, 0, 1.8);
       for (let i = 0; i < 3; i++) puf(o.x + dx * 2, o.y, o.z + dz * 2, dx * 6, .5, dz * 6, i ? 0xffb347 : 0xffd27a, .7, .16, 0, 1);
     },
-    patlama(p, t) {
-      const y = dalga(p.x, p.z, t) + 2.5;
-      for (let i = 0; i < 10; i++) puf(p.x, y, p.z, (R() - .5) * 6, 2 + R() * 3, (R() - .5) * 6, [0xffd27a, 0xffb347, 0xff6a2a][i % 3], 1 + R() * .8, .4, 0, 2);
-      for (let i = 0; i < 10; i++) puf(p.x, y, p.z, (R() - .5) * 8, 5 + R() * 6, (R() - .5) * 8, 0x5a3418, .25 + R() * .2, 1, 1, 0);
-      for (let i = 0; i < 6; i++) puf(p.x, y + 1, p.z, (R() - .5) * 2, 2 + R() * 2, (R() - .5) * 2, 0x6f6c68, 1.2 + R(), 2, 0, 2.2);
+    // Pirate Storm tarzı patlama: kabaran ateş topu kümesi, beyaz parlama, dönerek uçan tahta kıymıkları, ardından yükselen kara duman.
+    patlama(p, t, b = 1.5) {
+      const y = dalga(p.x, p.z, t) + 2.2;
+      puf2({ x: p.x, y: y + .5, z: p.z, tex: yumusakDoku, c: 0xfff6d8, s: 3 * b, s2: 7 * b, L: .18, add: true, egri: 0 });
+      const n = 4 + Math.floor(R() * 2);
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.283, d = (.6 + R() * 1.6) * b;
+        puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.5 * b, z: p.z + Math.sin(a) * d, vx: Math.cos(a) * 1.5, vy: 1.2 + R(), vz: Math.sin(a) * 1.5,
+          tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0x7a3e1c, s: (2.6 + R()) * b, s2: (5.6 + R() * 2) * b, L: 1 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .8 });
+      }
+      for (let i = 0; i < 2; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .8, z: p.z + (R() - .5) * b, tex: ATES[(R() * 3) | 0], c: 0xffe2a0, s: 2.2 * b, s2: 4.6 * b, L: .4, add: true, rot: R() * 6.28 }); // parlak çekirdek
+      for (let i = 0; i < 4; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1, z: p.z + (R() - .5) * 2 * b, vx: (R() - .5) * 1.5, vy: 2.5 + R() * 2, vz: (R() - .5) * 1.5,
+        tex: DUMAN, c: 0x6a5a4a, c2: 0x2a2622, s: 2.5 * b, s2: (7 + R() * 2.5) * b, L: 2.4 + R() * .8, o: .8, rot: R() * 6.28, vr: (R() - .5) * .4 });
+      for (let i = 0; i < 14; i++) {
+        const a = R() * 6.283, sp = (5 + R() * 9) * Math.sqrt(b);
+        puf2({ x: p.x, y: y + .8, z: p.z, vx: Math.cos(a) * sp, vy: 7 + R() * 9, vz: Math.sin(a) * sp, tex: KIYMIK, c: 0xffffff, s: (.22 + R() * .28) * b, oran: 4.5,
+          L: 1 + R() * .5, g: 1.1, rot: R() * 6.28, vr: (R() - .5) * 18, egri: 1 });
+      }
+      for (let i = 0; i < 6; i++) puf2({ x: p.x, y: y + 1, z: p.z, vx: (R() - .5) * 12, vy: 5 + R() * 8, vz: (R() - .5) * 12, c: 0xffc860, s: .3, L: .6 + R() * .4, g: .8, add: true, egri: 0 });
     },
     // Kritik atış: beyaz-mavi şok dalgası, büyük ateş topu, havaya fırlayan kıvılcımlar.
     kritik(p, t) {
       const y = dalga(p.x, p.z, t) + 2.5;
       for (let i = 0; i < 3; i++) puf(p.x, y + 1, p.z, 0, .5, 0, i ? 0xbfe8ff : 0xffffff, 3 + i * 1.5, .35 + i * .12, 0, 4, true);
       for (let i = 0; i < 18; i++) { const a = R() * 6.283, sp = 6 + R() * 8; puf(p.x, y, p.z, Math.cos(a) * sp, 3 + R() * 6, Math.sin(a) * sp, i % 2 ? 0xffd27a : 0xfff0a0, .45 + R() * .3, .7, .6, -.3, true); }
-      for (let i = 0; i < 12; i++) puf(p.x + (R() - .5) * 4, y, p.z + (R() - .5) * 4, (R() - .5) * 4, 3 + R() * 4, (R() - .5) * 4, [0xffd27a, 0xff6a2a, 0xffb347][i % 3], 1.6 + R(), .55, 0, 2.2);
+      e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
     // Gemi batarken: gövde boyunca art arda patlamalar ve büyük duman.
     gemiPatlamasi(mesh, t) {
       [[0, -3], [.35, 4], [.7, -6], [1.05, 1], [1.5, 6]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
         const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .5, (R() - .5) * 2));
-        for (let i = 0; i < 12; i++) puf(w.x, w.y, w.z, (R() - .5) * 7, 2 + R() * 4, (R() - .5) * 7, [0xffd27a, 0xffb347, 0xff6a2a][i % 3], 1.3 + R(), .5, 0, 2.2);
-        for (let i = 0; i < 8; i++) puf(w.x, w.y, w.z, (R() - .5) * 10, 6 + R() * 7, (R() - .5) * 10, 0x4a2a14, .3 + R() * .25, 1.3, 1, 0);
-        for (let i = 0; i < 5; i++) puf(w.x, w.y + 1.5, w.z, (R() - .5) * 2, 2.5 + R() * 2, (R() - .5) * 2, 0x2e2c2a, 1.8 + R(), 3, 0, 2.4);
+        e.patlama({ x: w.x, y: w.y, z: w.z }, tt, 1.9 + R() * .5);
       } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
@@ -71,8 +110,8 @@ export function efektlerKur(S) {
     // Hasarlı gemide güverte alevi ve duman (can < 60).
     yangin(mesh, hp, dt) {
       if (hp >= 60) return; const k = hp <= 0 ? 3 : hp < 30 ? 2 : 1; // hp<=0: batarken yoğun yangın
-      if (R() < dt * 16 * k) { const rx = (R() - .5) * 10, rz = (R() - .5) * 2.5, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + .5, rz)); puf(w.x, w.y, w.z, (R() - .5) * .6, 2.5 + R() * 2.5, (R() - .5) * .6, R() < .5 ? 0xffd27a : 0xff6a2a, .55 + R() * .5, .6, 0, -.6); }
-      if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf(w.x, w.y, w.z, (R() - .5), 3 + R() * 2, (R() - .5), k > 1 ? 0x2e2c2a : 0x6f6c68, 1 + R() * .6, 2.4, 0, 2.2); }
+      if (R() < dt * 16 * k) { const rx = (R() - .5) * 10, rz = (R() - .5) * 2.5, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + .5, rz)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5) * .6, vy: 2.5 + R() * 2.5, vz: (R() - .5) * .6, tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0xa04a1a, s: .9 + R() * .5, s2: .4, L: .6, rot: R() * 6.28, vr: (R() - .5) * 2 }); }
+      if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), tex: DUMAN, c: k > 1 ? 0x3a3430 : 0x7a7068, c2: 0x222020, s: 1.4 + R() * .6, s2: 4.5 + R() * 1.5, L: 2.4, o: .75, rot: R() * 6.28, vr: (R() - .5) * .5 }); }
     },
     guncelle(dt, t) {
       for (let i = zamanli.length - 1; i >= 0; i--) { const z = zamanli[i]; z.k -= dt; if (z.k <= 0) { z.f(t); zamanli.splice(i, 1); } }
@@ -84,7 +123,11 @@ export function efektlerKur(S) {
         const P = pts[i]; if (P.l <= 0) continue; P.l -= dt;
         if (P.l <= 0) { P.m.visible = false; continue; }
         const k = P.l / P.L; P.vy -= P.g * 14 * dt; P.m.position.x += P.vx * dt; P.m.position.y += P.vy * dt; P.m.position.z += P.vz * dt; P.vx *= .97; P.vz *= .97;
-        P.m.scale.setScalar(Math.max(.01, P.s * (1 + (1 - k) * P.gr))); P.m.material.opacity = P.o * k;
+        const sc = P.s2 ? P.s + (P.s2 - P.s) * (1 - k * k * k) : Math.max(.01, P.s * (1 + (1 - k) * P.gr));
+        P.m.scale.set(sc * P.oran, sc, 1); const mt = P.m.material;
+        mt.opacity = P.o * (P.egri ? Math.min(1, k * 2.2) : k);
+        if (P.vr) mt.rotation += P.vr * dt;
+        if (P.c2 !== null) { c1.set(P.c1); c2.set(P.c2); mt.color.copy(c1).lerp(c2, Math.min(1, Math.max(0, (1 - k) - .3) * 1.9)); } // önce sıcak beyaz-sarı, sonra kahve is
       }
       kopuk.forEach(f => {
         if (!f.m.visible) return; f.l -= dt; if (f.l <= 0) { f.m.visible = false; return; }
