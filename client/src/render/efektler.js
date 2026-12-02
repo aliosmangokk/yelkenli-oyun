@@ -571,14 +571,18 @@ export function canCubugu(S, ayar = {}) {
   const ad = opt.ad || (tip === 'oyuncu' ? 'SANCAK GEMİSİ' : 'KORSAN GEMİSİ');
   const maxCan = opt.maxCan || 100;
 
-  const W = 512, H = 120;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const W = 512, H = 120, HD = 2;
+  const c = document.createElement('canvas'); c.width = W * HD; c.height = H * HD;
   const g = c.getContext('2d');
+  g.scale(HD, HD);
   const t = new THREE.CanvasTexture(c);
-  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.anisotropy = 8;
   const mat = new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false });
   const s = new THREE.Sprite(mat);
-  const bazW = tip === 'oyuncu' ? 30.0 : 28.0, bazH = bazW * (H / W);
+  const bazW = tip === 'oyuncu' ? 31.5 : 29.5, bazH = bazW * (H / W);
   s.scale.set(bazW, bazH, 1);
   s.renderOrder = 11;
   S.add(s);
@@ -594,40 +598,45 @@ export function canCubugu(S, ayar = {}) {
     const nabiz = kritik ? .5 + .5 * Math.sin(zaman * 9) : 0;
 
     // Kilitli düşman dış aura & nişangâh köşeleri
-    const bx = 74, by = 46, bw = 410, bh = 35;
+    const bx = 74, by = 46, bw = 410, bh = 36;
     if (kilitli) {
       g.save();
-      g.shadowColor = 'rgba(245,190,90,.85)'; g.shadowBlur = 16;
-      g.strokeStyle = '#f2cc7e'; g.lineWidth = 4;
+      g.shadowColor = 'rgba(245,190,90,.92)'; g.shadowBlur = 14;
+      g.strokeStyle = '#ffdc8a'; g.lineWidth = 4.5;
       // Sol-sağ keskin hedef köşeleri
       g.beginPath();
-      g.moveTo(16, 28); g.lineTo(6, 28); g.lineTo(6, 98); g.lineTo(16, 98);
-      g.moveTo(W - 16, 28); g.lineTo(W - 6, 28); g.lineTo(W - 6, 98); g.lineTo(W - 16, 98);
+      g.moveTo(16, 26); g.lineTo(6, 26); g.lineTo(6, 98); g.lineTo(16, 98);
+      g.moveTo(W - 16, 26); g.lineTo(W - 6, 26); g.lineTo(W - 6, 98); g.lineTo(W - 16, 98);
       g.stroke();
       g.restore();
     }
 
-    // ---- ÜST ŞERİT: Gemi Adı + Sayısal HP ----
+    // ---- ÜST ŞERİT: Gemi Adı + Sayısal HP (2× HD süper net konturlu tipografi) ----
     g.save();
-    g.font = '700 25px Georgia, "Times New Roman", serif';
+    g.lineJoin = 'round';
     g.textBaseline = 'alphabetic';
-    g.shadowColor = 'rgba(0,0,0,.98)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+    g.font = '700 26px "Cinzel", Georgia, "Times New Roman", serif';
     g.textAlign = 'left';
-    g.fillStyle = tip === 'oyuncu' ? '#f2dfb8' : kilitli ? '#ffd68a' : '#e5d4b8';
+    g.lineWidth = 5; g.strokeStyle = 'rgba(8,6,4,.96)';
+    g.strokeText(ad, bx + 2, by - 11);
+    g.fillStyle = tip === 'oyuncu' ? '#fff0cc' : kilitli ? '#ffe296' : '#f4e6c8';
     g.fillText(ad, bx + 2, by - 11);
 
-    g.font = '800 25px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    g.font = '800 27px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     g.textAlign = 'right';
     const hpSayi = Math.ceil(v * maxCan);
-    g.fillStyle = kritik ? '#ff8b7a' : '#f5ebd6';
-    g.fillText(`${hpSayi} / ${maxCan}`, bx + bw - 2, by - 11);
+    const hpYazi = `${hpSayi} / ${maxCan}`;
+    g.lineWidth = 5.2; g.strokeStyle = 'rgba(8,6,4,.98)';
+    g.strokeText(hpYazi, bx + bw - 2, by - 11);
+    g.fillStyle = kritik ? '#ff9685' : '#ffffff';
+    g.fillText(hpYazi, bx + bw - 2, by - 11);
     g.restore();
 
     // ---- ANA ÇUBUK ARKA PLAN & OYMA DEMİR ÇERÇEVE ----
     // Dış gölge
     g.save();
-    g.fillStyle = 'rgba(6,5,4,.88)';
-    g.fillRect(bx - 5, by - 5, bw + 10, bh + 10);
+    g.fillStyle = 'rgba(4,3,2,.95)';
+    g.fillRect(bx - 6, by - 6, bw + 12, bh + 12);
 
     // Oksitlenmiş antik pirinç çift çerçeve
     const cerceveGr = g.createLinearGradient(0, by - 4, 0, by + bh + 4);

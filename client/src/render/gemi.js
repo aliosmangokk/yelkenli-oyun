@@ -464,12 +464,13 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   if (s.pitch === undefined || Number.isNaN(s.pitch)) s.pitch = hedefPitch;
   else s.pitch += (hedefPitch - s.pitch) * Math.min(1, step * 5.4);
 
-  // Gerçek yan dalga yalpalaması + dönüşte hıza bağlı doğal yatış (banking) — hem oyuncu hem NPC!
-  const dalgaRoll = -Math.atan((hs1 - hs2) / (W * 2)) * .82;
-  const donusYatis = oyuncu ? (s.turn || 0) * (.15 + hizOran * .13) : .038 * Math.sin(t * 1.35 + (s.ph || 0));
-  const hedefRoll = dalgaRoll + donusYatis;
+  // Gerçek yan dalga yalpalaması + dönüşte kontrollü, gerçekçi yan yatış (asla aşırı devrilmez!)
+  const dalgaRoll = -Math.atan((hs1 - hs2) / (W * 2)) * .48;
+  const hamDonus = oyuncu ? (s.turn || 0) * (.052 + hizOran * .038) : .032 * Math.sin(t * 1.35 + (s.ph || 0));
+  const donusYatis = Math.max(-.13, Math.min(.13, hamDonus));
+  const hedefRoll = Math.max(-.19, Math.min(.19, dalgaRoll + donusYatis));
   if (s.roll === undefined || Number.isNaN(s.roll)) s.roll = hedefRoll;
-  else s.roll += (hedefRoll - s.roll) * Math.min(1, step * (oyuncu ? 4.8 : 4.2));
+  else s.roll += (hedefRoll - s.roll) * Math.min(1, step * (oyuncu ? 4.6 : 4.2));
 
   mesh.position.set(s.x, s.suY - sk * 1.4, s.z);
   mesh.rotation.y = s.h;

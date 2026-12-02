@@ -356,7 +356,7 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
 
 // ---- gülleler ----
 const gulleler = [], gulleMesh = new Map();
-const gulleG = new THREE.SphereGeometry(.43, 10, 8);
+const gulleG = new THREE.SphereGeometry(.495, 12, 10); // +%15 daha iri ve net görünen gülleler
 const gulleM = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 });
 const gulleZincirM = new THREE.MeshStandardMaterial({ color: 0x7cb8e8, emissive: 0x1e4d7a, roughness: .35, metalness: .7 });
 const gulleAlevM = new THREE.MeshStandardMaterial({ color: 0xff8c30, emissive: 0xff4510, emissiveIntensity: 1.2, roughness: .3 });
