@@ -12,11 +12,11 @@ export const TOP_KATEGORILER = [
 ];
 
 // 2 Top Seviyesi:
-// · Sv.1 Altın Top: 120 Altın · Hasar 4.0 · Menzil 50 m (mevcut menzilin yarısı) · Her 3 topa 1 gülle
-// · Sv.2 İnci Top:  5 İnci    · Hasar 4.8 (+%20 güçlü) · Menzil 95 m (tam menzil) · Her 2 topa 1 gülle
+// · Sv.1 Altın Top: 120 Altın · Hasar 4.0 · Menzil 50 m (yarım menzil) · Kritik %12.5 (+%30–%60 ek hasar) · 3 top = 1 gülle
+// · Sv.2 İnci Top:  5 İnci    · Hasar 4.8 (+%20) · Menzil 95 m (tam menzil) · Kritik %22.5 (+%30–%60 ek hasar) · 2 top = 1 gülle
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 4.0, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.8, dolum: 2.05, menzil: 95, isabet: 93, kritik: 16, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 4.0, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.8, dolum: 2.05, menzil: 95, isabet: 93, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
 // Nadir şanslı özellikler (%6-%10 şansla topa eklenir; maksimum %9 cap ile dengeyi korur)
@@ -74,7 +74,7 @@ export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzel
     dolum: s.dolum,
     menzil: s.menzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0),
     isabet: s.isabet,
-    kritik: s.kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0),
+    kritik: +(s.kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0)).toFixed(1),
     canCalma: ozellik?.id === 'canCalma' ? ozellik.deger : 0,
     zirhDelme: ozellik?.id === 'zirhDelme' ? ozellik.deger : 0,
     ozellik
@@ -109,7 +109,7 @@ export function topStatYenile(t) {
       dolum: s.dolum,
       menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
       isabet: s.isabet,
-      kritik: s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)
+      kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1)
     };
   }
   if (t.tip === 'yelken') {
@@ -140,7 +140,7 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const ortDolum = toplar.reduce((a, t) => a + (t.dolum || 2.2), 0) / adet;
   const ortMenzil = Math.round(toplar.reduce((a, t) => a + (t.menzil || 50), 0) / adet);
   const ortIsabet = Math.round(toplar.reduce((a, t) => a + (t.isabet || 88), 0) / adet);
-  const ortKritik = Math.round(toplar.reduce((a, t) => a + (t.kritik || 12), 0) / adet);
+  const ortKritik = +(toplar.reduce((a, t) => a + (t.kritik ?? 12.5), 0) / adet).toFixed(1);
 
   const hamCanCalma = toplar.reduce((a, t) => a + (t.canCalma || 0), 0) / Math.max(1, adet);
   const maxCanCalma = Math.max(...toplar.map(t => t.canCalma || 0));

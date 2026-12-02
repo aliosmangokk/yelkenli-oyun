@@ -315,7 +315,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
         <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar}</b></div>
         <div class="tt-satir"><span>Dolum Süresi</span><b>${esya.dolum} sn</b></div>
         <div class="tt-satir"><span>Menzil</span><b>${esya.menzil} m</b></div>
-        <div class="tt-satir"><span>İsabet / Kritik</span><b>%${esya.isabet} / %${esya.kritik}</b></div>
+        <div class="tt-satir"><span>İsabet / Kritik</span><b>%${esya.isabet} / %${esya.kritik} (+%30–60)</b></div>
         ${ozSatir}
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
         <div class="tt-ipucu">Sol(10), Sağ(10) veya Ön(5) yuvaya sürükle</div>`;

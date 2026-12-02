@@ -33,8 +33,8 @@ export const AYAR = {
   azamiHiz: 23.56,          // sabit seyir hızı (rüzgâr yok; 22.44'ten %5 artırıldı)
   donus: 1.93,              // dönüş hızı çarpanı (2.14'ten %10 yavaşlatıldı); keskin dönüşte gemi yavaşlar → dar dönüş çapı
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
-  kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
-  kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
+  kritikBonusMin: .30,      // kritik vuruşta normal hasara ek minimum oran (+%30)
+  kritikBonusMax: .60       // kritik vuruşta normal hasara ek maksimum oran (+%60)
 };
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).

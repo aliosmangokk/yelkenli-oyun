@@ -705,14 +705,8 @@ function batti(d) {
 }
 
 function salvoBitti(S0) {
-  let enIyi = null, en = 0; S0.vurus.forEach((k, d) => { if (k > en) { en = k; enIyi = d; } });
-  if (!enIyi || en / S0.n < AYAR.kritikOran) return;
-  const birim = S0.hasar || AYAR.hasar;
-  const ek = Math.round(en * birim * AYAR.kritikBonus), s = enIyi.s, p = enIyi.mesh.position;
-  const zatenBatti = s.hp <= 0, bitti = hasarVer(s, ek); enIyi.can.ciz(s.hp / s.maxHp);
-  fx.kritik(p, T); fx.kritikYazi(en * birim + ek, p.x, p.y + 36, p.z); fx.parla(enIyi.mesh, .2); sarsit(1.1, .35); ses.kritik();
-  vurusCross(p.x, p.y + 5, p.z, 'kritik'); ses.vurusTik(true);
-  if (bitti && !zatenBatti) batti(enIyi);
+  // Kritik hasar artık doğrudan her topun gerçek kritik ihtimaliyle (%12.5 Altın / %22.5 İnci → +%30..%60 ek hasar) çalışır.
+  return S0;
 }
 
 // ---- ekran dışındaki düşmanlara yön okları ----
@@ -823,7 +817,8 @@ function adim(dt) {
       for (const d of dusmanlar) {
         const onceki = d.s.hp;
         const tekKritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
-        const vurusDmg = Math.round((B.hasar || AYAR.hasar) * (tekKritik ? 1.45 : 1));
+        const kritikEkOran = tekKritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
+        const vurusDmg = Math.round((B.hasar || AYAR.hasar) * (1 + kritikEkOran));
         r = isabet(d.s, p.x, p.z, vurusDmg, B.muhimmat, B.zirhDelme || 0);
         if (r) {
           if (r === 2) {
@@ -837,7 +832,9 @@ function adim(dt) {
             const gercek = Math.round(onceki - d.s.hp);
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
             const hRenk = tekKritik ? '#ffe066' : B.muhimmat === 'alev' ? '#ff9642' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff4d8';
-            fx.hasarYazi((tekKritik ? '★-' : '-') + gercek, p.x, p.y + 9, p.z, hRenk, tekKritik ? .7 : .56);
+            const kritikYazi = tekKritik ? `★ KRİTİK -${gercek} (+%${Math.round(kritikEkOran * 100)})` : `-${gercek}`;
+            fx.hasarYazi(kritikYazi, p.x, p.y + (tekKritik ? 12 : 9), p.z, hRenk, tekKritik ? .78 : .56);
+            if (tekKritik) { fx.kritik(p, T); sarsit(.45, .18); ses.kritik(); }
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             // Nadir Can Çalma özelliği (%3–%9): verilen hasar oranında anında can yeniler!
             if (B.canCalma > 0 && oyuncu.hp > 0 && oyuncu.hp < 100 && gercek > 0) {

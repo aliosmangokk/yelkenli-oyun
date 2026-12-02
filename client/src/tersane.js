@@ -154,7 +154,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
             <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
               <b style="color:${s.renkKod}">${inciMi ? '★ ' : ''}${ornek.ad}</b>
-              <small>Hasar ${ornek.hasar} · Dolum ${ornek.dolum}s · Menzil ${ornek.menzil}m · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} · ${gulleKural} · %${Math.round(s.sans * 100)} Nadir Özellik</small>
+              <small>Hasar ${ornek.hasar} · Dolum ${ornek.dolum}s · Menzil ${ornek.menzil}m · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} (+%30–60 ek) · ${gulleKural}</small>
             </div>
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
           </div>`;
