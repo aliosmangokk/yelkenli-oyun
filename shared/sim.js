@@ -158,7 +158,8 @@ export function yeniGemi(o = {}) {
     solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0,
     hizSure: 0, hizCd: 0, zipkinCd: 0, ficiCd: 0,
     yavasSure: 0, yanmaSure: 0, yanmaTik: 0,
-    hasarCarpan: 1, dolumCarpan: 1, hizYuzde: 0,
+    hasarCarpan: 1, dolumCarpan: 1, hizYuzde: 0, donusYuzde: 0,
+    gemiHizEk: 0, gemiDonusEk: 0, gemiHasarC: 1, gemiMenzilEk: 0, gemiOlcek: 1,
     zipkinGuc: 20, zipkinMenzil: 82, zipkinDolumC: 1, zipkinKritik: 5, zipkinZirhDelme: 0,
     bordaStat: null,
     saldiriSure: 0, tip: 'korsan', muhimmat: 'demir'
@@ -182,7 +183,8 @@ export function canHizCarpani(hp, maxHp = 100) {
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
 export function oyuncuSur(s, hedef0, dt) {
   const hizBonus = s.hizSure > 0 ? AYAR.hizCarpan : 1;
-  const yelkenBonus = 1 + (s.hizYuzde || 0) / 100; // 5 yelken yuvası toplam hız bonusu (maks +%25)
+  const yelkenBonus = 1 + ((s.hizYuzde || 0) + (s.gemiHizEk || 0)) / 100; // 5 yelken yuvası + gemi modeli hız bonusu
+  const donusBonus = 1 + ((s.donusYuzde || 0) + (s.gemiDonusEk || 0)) / 100; // 5 Altın maks +%10 · 5 İnci maks +%25 kendi etrafında dönüş!
   const yavas = s.yavasSure > 0 ? .58 : 1;
   const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas;
   const hedef = hedef0 && s.hp > 0 ? yolTakip(s, hedef0.x, hedef0.z, dt) : (s.yolH = null, null);
@@ -190,7 +192,7 @@ export function oyuncuSur(s, hedef0, dt) {
   if (go) {
     const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0, hedefHiz = MAX;
     if (dx * dx + dz * dz > 16) {
-      const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (1.1 + .9 * Math.min(1, s.v / 5)) * AYAR.donus * dt;
+      const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (1.1 + .9 * Math.min(1, s.v / 5)) * AYAR.donus * donusBonus * dt;
       tr = Math.max(-lim, Math.min(lim, da));
       hedefHiz = MAX * Math.max(.3, 1 - Math.abs(da) / Math.PI * 1.4);
     }
@@ -266,14 +268,14 @@ export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat =
   const bordaAd = yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ön';
   if (bs && bs.adet <= 0) return { hata: 'topYok', borda: bordaAd };
 
-  const menzil = bs ? bs.menzil : AYAR.menzilMax;
+  const menzil = (bs ? bs.menzil : AYAR.menzilMax) + (s.gemiMenzilEk || 0);
   let dx = tx - s.x, dz = tz - s.z; const d = Math.hypot(dx, dz) || 1;
   if (kilitli && d > menzil + 3) {
     return { hata: 'menzilDisi', mesafe: Math.round(d), menzil, borda: bordaAd };
   }
   if (d > menzil) { tx = s.x + dx / d * menzil; tz = s.z + dz / d * menzil; }
 
-  const muhCarpan = muhimmat === 'alev' ? 1.3 : muhimmat === 'zincir' ? .88 : 1;
+  const muhCarpan = (muhimmat === 'alev' ? 1.3 : muhimmat === 'zincir' ? .88 : 1) * (s.gemiHasarC || 1);
   const agir = yan === 0;
   if (bs) {
     s[cd] = bs.dolum;
@@ -346,7 +348,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   if (s.tip === 'kraken') {
     vurdu = Math.hypot(dx, dz) < 7.8;
   } else {
-    const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : 1;
+    const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : (s.gemiOlcek || 1);
     const c = Math.cos(s.h), sn = Math.sin(s.h);
     vurdu = Math.abs(dx * c - dz * sn) < 9 * olcek && Math.abs(dx * sn + dz * c) < 3.8 * olcek;
   }

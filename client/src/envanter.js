@@ -1,7 +1,7 @@
 import { AYAR } from '../../shared/sim.js';
 import {
-  TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER,
-  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla
+  TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
+  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
 } from '../../shared/ekipman.js';
 import { floatRenk } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_sv1.png';
@@ -12,7 +12,7 @@ import topSv5Img from './assets/toplar/top_sv5.png';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla };
+export { TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -55,7 +55,7 @@ export function yelkenOlustur(seriId, f, tohum, sv = 1) {
   const fl = Math.max(0, Math.min(.9999, f));
   return {
     id: uid('y'), tip: 'yelken', seriId: s.id, sv: ySv.sv, para: ySv.para,
-    hizYuzde: ySv.hizYuzde, renkKod: ySv.renkKod, etiket: ySv.etiket,
+    hizYuzde: ySv.hizYuzde, donusYuzde: ySv.donusYuzde, renkKod: ySv.renkKod, etiket: ySv.etiket,
     ad: `${ySv.ad} ${s.ad}`, temelRenk: s.temelRenk, amblem: s.amblem, amblem2: s.amblem2,
     desen: s.desen, float: fl, tohum: tohum ?? Math.floor(Math.random() * 999) + 1
   };
@@ -105,7 +105,8 @@ export function esyaOzetMetin(e) {
   if (e.tip === 'yelken') {
     const k = floatKademe(e.float);
     const hiz = ((e.hizYuzde || 2.5) * (1 - (e.float ?? .5) * .45)).toFixed(1);
-    return `${e.etiket || 'Altın Yelken'} · Hız +%${hiz} · Float %${k.yuzde} (${k.ad})`;
+    const donus = ((e.donusYuzde || (e.sv >= 2 ? 5.0 : 2.0)) * (1 - (e.float ?? .5) * .35)).toFixed(1);
+    return `${e.etiket || 'Altın Yelken'} · Hız +%${hiz} · Dönüş +%${donus} · Float %${k.yuzde} (${k.ad})`;
   }
   if (e.tip === 'zipkin') {
     return `${e.etiket || 'Sv.' + (e.sv || 1)} · Güç ${e.zipkinGuc} · Menzil ${e.menzil || 86}m · Kritik %${e.kritik || 5}${e.zirhDelme ? ` · Zırh Delme %${e.zirhDelme}` : ''}`;
@@ -265,7 +266,8 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
       sol: bordaStatHesapla(takili.solToplar, 10),
       sag: bordaStatHesapla(takili.sagToplar, 10),
       on:  bordaStatHesapla(takili.onToplar, 5),
-      hizYuzde: yelkenHizHesapla(takili.yelkenler)
+      hizYuzde: yelkenHizHesapla(takili.yelkenler),
+      donusYuzde: yelkenDonusHesapla(takili.yelkenler)
     };
     bordalarDegisti?.(stat, ilk);
     return stat;
@@ -322,10 +324,13 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     } else if (esya.tip === 'yelken') {
       const k = floatKademe(esya.float), c = floatRenk(esya.temelRenk, esya.float);
       const gercekHiz = ((esya.hizYuzde || 2.5) * (1 - (esya.float ?? .5) * .45)).toFixed(2);
+      const bazDonus = esya.donusYuzde || (esya.para === 'inci' || (esya.sv || 1) >= 2 ? 5.0 : 2.0);
+      const gercekDonus = (bazDonus * (1 - (esya.float ?? .5) * .35)).toFixed(2);
       tooltip.innerHTML = `
         <div class="tt-baslik"><span class="tt-renk" style="background:${c}"></span><b style="color:${esya.renkKod || k.renk}">${esya.ad}</b></div>
         <div class="tt-kademe" style="color:${k.renk}">${esya.etiket || 'Altın Yelken'} · ${k.ad} · #${esya.tohum}</div>
         <div class="tt-satir"><span>Hız Bonusu</span><b>+%${gercekHiz}</b></div>
+        <div class="tt-satir"><span>Dönüş Hızı</span><b>+%${gercekDonus}</b></div>
         <div class="tt-satir"><span>Yıpranma (Float)</span><b>%${k.yuzde} (${esya.float.toFixed(3)})</b></div>
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
         <div class="env-float-bar"><div class="env-float-pin" style="left:${k.yuzde}%"></div></div>
@@ -593,7 +598,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     miniYuvaDiz(solWrap, 'solToplar', 'SOL [Q]', takili.solToplar, `${st.sol.toplamHasar} · ${st.sol.menzil}m`, true, true);
     miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ [E]', takili.sagToplar, `${st.sag.toplamHasar} · ${st.sag.menzil}m`, true, true);
     miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]', takili.onToplar, `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true, false);
-    miniYuvaDiz(yelkenWrap, 'yelkenler', 'YELKENLER', takili.yelkenler, `Hız +%${st.hizYuzde}`, false, false);
+    miniYuvaDiz(yelkenWrap, 'yelkenler', 'YELKENLER', takili.yelkenler, `Hız +%${st.hizYuzde} · Dönüş +%${st.donusYuzde}`, false, false);
     kusbakisiGemiCiz();
 
     if (slotGovde) {
@@ -609,7 +614,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
       const enZirh = Math.max(st.sol.zirhDelme, st.sag.zirhDelme, st.on.zirhDelme);
       statBar.innerHTML = `
         <div><span>İsabet / Kritik</span><b>%${st.sol.isabet} / %${st.sol.kritik}</b></div>
-        <div><span>Hız Bonusu</span><b>+%${st.hizYuzde}</b></div>
+        <div><span>Hız / Dönüş</span><b>+%${st.hizYuzde} / +%${st.donusYuzde}</b></div>
         <div><span>Can Çalma</span><b>%${enCanCalma}</b></div>
         <div><span>Zırh Delme</span><b>%${enZirh}</b></div>`;
     }

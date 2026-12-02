@@ -36,6 +36,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     const eskiParent = anaGrup.parent;
     const eskiPos = anaGrup.position.clone();
     const eskiRot = anaGrup.rotation.clone();
+    const eskiScale = anaGrup.scale.clone();
     const eskiVis = anaGrup.visible;
 
     // 1 kareliğine stüdyo sahnesine al, tam ortala, fotoğrafını çek, anında oyun sahnesine geri koy!
@@ -43,6 +44,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     anaGrup.visible = true;
     anaGrup.position.set(0, 0, 0);
     anaGrup.rotation.set(0, .24, 0);
+    anaGrup.scale.setScalar(1);
 
     const eskiRT = R.getRenderTarget();
     R.setRenderTarget(rt);
@@ -55,6 +57,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     if (eskiParent) eskiParent.add(anaGrup);
     anaGrup.position.copy(eskiPos);
     anaGrup.rotation.copy(eskiRot);
+    anaGrup.scale.copy(eskiScale);
     anaGrup.visible = eskiVis;
 
     // WebGL alt-üst eksenini 2D kanvasa çevir + yumuşak vinyet çerçevesi

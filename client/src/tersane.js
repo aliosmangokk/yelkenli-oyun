@@ -1,6 +1,6 @@
 import { seviyeGerek, rutbeAdi } from '../../shared/sim.js';
 import {
-  TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER,
+  TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, floatKademe, yelkenOlustur, topOlustur, zipkinOlustur, YELKEN_SERILERI
 } from './envanter.js';
 
@@ -38,6 +38,8 @@ export function profilKur({ bildir, sesSeviye }) {
     seviye: 1,
     xp: 0,
     batirilan: 0,
+    gemiModeli: 'salopa',
+    sahipGemiler: ['salopa'],
     cephane: { zincir: 0, alev: 0, fici: 0 },
     gorevler: [
       { ...GOREV_HAVUZU[0], ilerleme: 0 },
@@ -49,6 +51,8 @@ export function profilKur({ bildir, sesSeviye }) {
     const ham = JSON.parse(localStorage.getItem(PROFIL_ANAHTAR) || 'null');
     if (ham && typeof ham.altin === 'number') {
       p = { ...p, ...ham, cephane: { ...p.cephane, ...(ham.cephane || {}) } };
+      if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
+      if (!p.gemiModeli) p.gemiModeli = 'salopa';
       if (!Array.isArray(p.gorevler) || p.gorevler.length < 3) {
         p.gorevler = GOREV_HAVUZU.slice(0, 3).map(g => ({ ...g, ilerleme: 0 }));
       }
@@ -86,6 +90,28 @@ export function profilKur({ bildir, sesSeviye }) {
     if (degisti) kaydet();
   }
 
+  function gemiSec(id) {
+    if (!p.sahipGemiler.includes(id)) return false;
+    p.gemiModeli = id;
+    kaydet();
+    return true;
+  }
+
+  function gemiAl(id) {
+    const m = GEMI_MODELLERI.find(x => x.id === id);
+    if (!m) return { ok: false, hata: 'Gemi bulunamadı' };
+    if (p.sahipGemiler.includes(id)) { gemiSec(id); return { ok: true, model: m, zaten: true }; }
+    if (m.para === 'inci' ? p.inci < m.fiyat : p.altin < m.fiyat) {
+      return { ok: false, hata: m.para === 'inci' ? `Yetersiz İnci! (${m.fiyat} İnci gerekli)` : `Yetersiz Altın! (${m.fiyat} Altın gerekli)` };
+    }
+    if (m.para === 'inci') p.inci -= m.fiyat;
+    else p.altin -= m.fiyat;
+    p.sahipGemiler.push(id);
+    p.gemiModeli = id;
+    kaydet();
+    return { ok: true, model: m };
+  }
+
   function gorevOdulAl(idx) {
     const g = p.gorevler[idx];
     if (!g || g.ilerleme < g.hedef) return false;
@@ -107,11 +133,29 @@ export function profilKur({ bildir, sesSeviye }) {
     adAyarla(ad) { p.ad = (ad || 'Kaptan').trim().slice(0, 18) || 'Kaptan'; kaydet(); },
     altinEkle(n) { p.altin = Math.max(0, Math.round(p.altin + n)); kaydet(); },
     inciEkle(n) { p.inci = Math.max(0, Math.round(p.inci + n)); kaydet(); },
-    xpEkle, gorevIlerlet, gorevOdulAl
+    xpEkle, gorevIlerlet, gorevOdulAl, gemiAl, gemiSec
   };
 }
 
-export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
+function gemiModelSVG(m) {
+  const buyuk = m.id === 'buyuk_firkateyn';
+  const kalyon = m.id === 'kalyon' || buyuk;
+  const renk = m.renkKod || '#e0b868';
+  const yelken = buyuk ? '#fff5dc' : kalyon ? '#cbeeff' : '#efe3c8';
+  return `<svg viewBox="0 0 64 56" fill="none">
+    <path d="M8 38 L54 37 L59 32 L52 46 Q32 50 13 46 Z" fill="#5c3318" stroke="${renk}" stroke-width="1.8"/>
+    <path d="M14 41.5 H50" stroke="${renk}" stroke-width="2" stroke-dasharray="4 3"/>
+    <line x1="21" y1="36" x2="21" y2="14" stroke="#2c1c10" stroke-width="2.2"/>
+    <line x1="33" y1="36" x2="33" y2="${buyuk ? 6 : 10}" stroke="#2c1c10" stroke-width="2.6"/>
+    ${kalyon ? `<line x1="45" y1="36" x2="45" y2="${buyuk ? 12 : 16}" stroke="#2c1c10" stroke-width="2.1"/>` : ''}
+    <path d="M15 17 Q21 15 27 17 L26 31 Q21 33 16 31 Z" fill="${yelken}" stroke="${renk}" stroke-width="1.1"/>
+    <path d="M26 ${buyuk ? 10 : 13} Q33 ${buyuk ? 8 : 11} 41 ${buyuk ? 10 : 13} L39 32 Q33 34 27 32 Z" fill="${yelken}" stroke="${renk}" stroke-width="1.3"/>
+    ${kalyon ? `<path d="M40 ${buyuk ? 15 : 18} Q45 ${buyuk ? 13 : 16} 50 ${buyuk ? 15 : 18} L49 31 Q45 33 41 31 Z" fill="${yelken}" stroke="${renk}" stroke-width="1.1"/>` : ''}
+    ${buyuk ? `<polygon points="33,3 35,7 39,7 36,9.5 37,13 33,10.8 29,13 30,9.5 27,7 31,7" fill="#ffe066"/>` : ''}
+  </svg>`;
+}
+
+export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
   const modal = document.getElementById('tersane-panel');
   const icerik = document.getElementById('ter-icerik');
   const kapatBtn = document.getElementById('ter-kapat');
@@ -133,11 +177,52 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
     const v = profil.veri;
     const kutular = env.kutular();
 
+    const gemiKartlariHtml = () => GEMI_MODELLERI.map(m => {
+      const sahip = (v.sahipGemiler || ['salopa']).includes(m.id);
+      const aktif = (v.gemiModeli || 'salopa') === m.id;
+      const inciMi = m.para === 'inci';
+      const yetiyor = inciMi ? v.inci >= m.fiyat : v.altin >= m.fiyat;
+      const fiyatYazi = m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat} İnci${m.id === 'buyuk_firkateyn' ? ' (75 İnci Top)' : ''}` : `${m.fiyat} Altın`;
+      const btnHtml = aktif
+        ? `<button class="ter-btn" disabled>Aktif Gemi</button>`
+        : sahip
+        ? `<button class="ter-btn altin" data-gemisec="${m.id}">Kuşan</button>`
+        : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>`;
+      return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
+        <div class="ter-ikon kalite-${m.kaliteSinif}">${gemiModelSVG(m)}</div>
+        <div class="ter-bilgi">
+          <b style="color:${m.renkKod}">${m.id === 'buyuk_firkateyn' ? '★ ' : ''}${m.ad} · ${m.sinif}</b>
+          <small>Can <b>${m.maxHp}</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · Menzil +${m.menzilEk}m` : ''}${m.hizEk ? ` · Hız +%${m.hizEk}` : ''}${m.donusEk ? ` · Dönüş +%${m.donusEk}` : ''} · ${m.aciklama}</small>
+        </div>
+        ${btnHtml}
+      </div>`;
+    }).join('');
+
+    const gemiButonlariniBagla = () => {
+      icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
+        const sonuc = profil.gemiAl(b.dataset.gemial);
+        if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
+        gemiDegisti?.(sonuc.model, false);
+        sesSat?.();
+        bildir(`Yeni Gemi Alındı & Kuşanıldı: ${sonuc.model.ad} (${sonuc.model.maxHp} Can)!`, sonuc.model.renkKod);
+        ciz();
+      }));
+      icerik.querySelectorAll('[data-gemisec]').forEach(b => b.addEventListener('click', () => {
+        if (!profil.gemiSec(b.dataset.gemisec)) return;
+        const m = GEMI_MODELLERI.find(x => x.id === b.dataset.gemisec);
+        if (m) gemiDegisti?.(m, false);
+        sesSat?.();
+        bildir(`Gemi değiştirildi: ${m?.ad}`, m?.renkKod || '#ffd56b');
+        ciz();
+      }));
+    };
+
     if (sekme === 'tersane') {
       const altMenu = `
         <div class="ter-alt-sekmeler">
           <button class="${magazaAlt === 'toplar' ? 'aktif' : ''}" data-malt="toplar">Toplar (Altın / İnci)</button>
           <button class="${magazaAlt === 'yelken' ? 'aktif' : ''}" data-malt="yelken">Yelkenler (Altın / İnci)</button>
+          <button class="${magazaAlt === 'gemiler' ? 'aktif' : ''}" data-malt="gemiler">Gemi Modelleri</button>
           <button class="${magazaAlt === 'zipkin' ? 'aktif' : ''}" data-malt="zipkin">Zıpkın</button>
           <button class="${magazaAlt === 'ikmal' ? 'aktif' : ''}" data-malt="ikmal">Cephane &amp; Eşya Sat</button>
         </div>`;
@@ -171,12 +256,15 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
             <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
               <b style="color:${s.renkKod}">${s.etiket}</b>
-              <small>Hız Bonusu: <b>+%${s.hizYuzde}</b> (5 yuva doluysa maks <b>+%${(s.hizYuzde * 5).toFixed(1)}</b> hız) · Rastgele seri &amp; Float ile üretilir</small>
+              <small>Hız: <b>+%${s.hizYuzde}</b> (maks +%${(s.hizYuzde * 5).toFixed(1)}) · Kendi Etrafında Dönüş: <b>+%${s.donusYuzde}</b> (5 yuva = maks <b>+%${(s.donusYuzde * 5).toFixed(0)}</b>)</small>
             </div>
             <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-yelal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
           </div>`;
         }).join('');
         govde = `<div class="ter-liste">${satirlar}</div>`;
+      } else if (magazaAlt === 'gemiler') {
+        govde = `<div class="ter-bos" style="padding:4px 0 8px;text-align:left"><i>Yeni gemi modelleri canını, gövde boyutunu, dönüş çevikliğini ve ateş gücünü artırır. Büyük Fırkateyn tam 75 İnci Topa (375 İnci) denktir!</i></div>
+          <div class="ter-liste">${gemiKartlariHtml()}</div>`;
       } else if (magazaAlt === 'zipkin') {
         const satirlar = ZIPKIN_SEVIYELER.map(s => {
           const ornek = zipkinOlustur(s.sv);
@@ -221,7 +309,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
 
       icerik.innerHTML = altMenu + govde;
       icerik.querySelectorAll('[data-malt]').forEach(b => b.addEventListener('click', () => { magazaAlt = b.dataset.malt; ciz(); }));
-      icerik.querySelectorAll('[data-tkat]').forEach(b => b.addEventListener('click', () => { topKat = b.dataset.tkat; ciz(); }));
+      gemiButonlariniBagla();
 
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
         const sv = Number(b.dataset.topal), s = TOP_SEVIYELER[sv >= 2 ? 1 : 0];
@@ -339,6 +427,8 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
       }).filter(Boolean).join('') || '<div class="ter-bos">Çantada pazara konacak eşya yok.</div>';
 
       icerik.innerHTML = `
+        <div class="env-bolum-ad" style="margin-bottom:6px">Gemi Modelleri &amp; Büyük Fırkateyn (Tersane Vitrini)</div>
+        <div class="ter-liste" style="margin-bottom:12px">${gemiKartlariHtml()}</div>
         <div class="ter-iki">
           <div class="ter-kol">
             <div class="env-bolum-ad">Açık Artırma &amp; Pazar (${ag.bagli ? 'Canlı Online' : 'Liman Pazarı'})</div>
@@ -349,6 +439,8 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
             <div class="ter-liste">${benimEsya}</div>
           </div>
         </div>`;
+
+      gemiButonlariniBagla();
 
       icerik.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.pal, fiyat = Number(b.dataset.pf);
@@ -398,11 +490,6 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, limandaMi }) {
       sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
     }
     const hedefAcik = typeof zorla === 'boolean' ? zorla : !acik;
-    if (hedefAcik && (sekme === 'tersane' || sekme === 'tradeup') && limandaMi && !limandaMi()) {
-      sekme = 'gorevler';
-      sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
-      bildir('Tersane & Yükseltme için limana yanaşmalısın — Görevler açıldı.');
-    }
     acik = hedefAcik;
     modal?.classList.toggle('acik', acik);
     if (acik) ciz();

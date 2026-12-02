@@ -488,8 +488,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <canvas id="miniharita" width="176" height="176" title="Haritaya tıklayarak doğrudan rota çizebilirsin"></canvas>
   </div>
   <div class="mh-alt">
-    <button class="mh-btn" id="btn-tersane" title="Liman Tersanesi, Trade-Up & Görevler (F)">Tersane [F]</button>
-    <button class="mh-btn" id="btn-pazar" title="Oyuncu Pazarı & Açık Artırma">Pazar</button>
+    <button class="mh-btn" id="btn-tersane" title="Satın Alma, Tersane & Gemi Modelleri (B)">Mağaza [B]</button>
+    <button class="mh-btn" id="btn-pazar" title="Oyuncu Pazarı & Gemi Modelleri">Pazar</button>
     <button class="mh-btn" id="btn-liderlik" title="Kaptanlar Liderlik Tablosu">Lider</button>
   </div>
   <div id="boss-sayac">☠ Boss: 0 / 10</div>
@@ -497,7 +497,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 </div>
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
-<button id="liman-btn">⚓ Limana Demirle — Tersane &amp; Yükseltme [F]</button>
+<button id="liman-btn">⚓ Liman Tersanesi &amp; Mağaza [B]</button>
 
 <!-- Alt Barın Üstünde Oyuncu Ana AAA Can Baremi -->
 <div id="oyuncu-can-hud">
@@ -608,18 +608,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
 </div>
 
-<!-- Liman Tersanesi · Trade-Up · Görevler · Oyuncu Pazarı · Liderlik Modalı (F) -->
+<!-- Liman Tersanesi · Satın Alma · Trade-Up · Görevler · Oyuncu Pazarı & Gemi Modelleri (B) -->
 <div id="tersane-panel">
   <div class="env-ust">
-    <div class="env-ust-sol"><b>Liman &amp; Lonca</b><small>[F]</small></div>
+    <div class="env-ust-sol"><b>Satın Al &amp; Pazar</b><small>[B]</small></div>
     <div id="ter-sekmeler">
       <button class="aktif" data-sekme="tersane">Tersane &amp; Satış</button>
       <button data-sekme="tradeup">5'li Float Yükselt</button>
       <button data-sekme="gorevler">Görevler</button>
-      <button data-sekme="pazar">Oyuncu Pazarı</button>
+      <button data-sekme="pazar">Pazar &amp; Gemiler</button>
       <button data-sekme="liderlik">Liderlik</button>
     </div>
-    <button id="ter-kapat" class="ter-btn" title="Kapat (F / ESC)">✕</button>
+    <button id="ter-kapat" class="ter-btn" title="Kapat (B / ESC)">✕</button>
   </div>
   <div id="ter-bakiye"></div>
   <div id="ter-icerik"></div>
@@ -632,7 +632,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <p>Kaptan adını belirle, yelkenini aç. Korsanları, Dev Amiral Kalyonunu ve Kraken'i avla; arkadaşlarınla aynı denizde buluş!</p>
     <input id="kaptan-ad-input" type="text" maxlength="18" placeholder="Kaptan Adın (örn. Barbaros)">
     <button id="denize-acil-btn">⚓ Denize Açıl</button>
-    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Kalkan · 1-6: Mühimmat &amp; Zıpkın · Z: Envanter · F: Tersane</div>
+    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Kalkan · 1-6: Mühimmat &amp; Zıpkın · Z: Envanter · B: Satın Al</div>
   </div>
 </div>
 

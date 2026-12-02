@@ -27,10 +27,44 @@ export const TOP_OZELLIKLER = [
   { id: 'ekMenzil',  ad: 'Uzun Namlu',   birim: ' m',       min: 4, max: 9, renk: '#8ce6ff' }
 ];
 
-// 2 Yelken Seviyesi (Gemide toplam 5 yelken yuvası: Altın +%2.5 → maks +%12.5 · İnci +%5.0 → maks +%25.0 hız)
+// 2 Yelken Seviyesi (Gemide toplam 5 yelken yuvası)
+// · Altın Yelken: Hız +%2.5 (5 yuva = +%12.5) · Dönüş Hızı +%2.0 (5 yuva = +%10.0)
+// · İnci Yelken:  Hız +%5.0 (5 yuva = +%25.0) · Dönüş Hızı +%5.0 (5 yuva = +%25.0)
 export const YELKEN_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın', hizYuzde: 2.5, renkKod: '#f0c878', etiket: 'Altın Yelken', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın', hizYuzde: 2.5, donusYuzde: 2.0, renkKod: '#f0c878', etiket: 'Altın Yelken', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
+];
+
+// Pazar & Tersane Gemi Modelleri (Büyük Fırkateyn = 75 İnci Top = 375 İnci!)
+export const GEMI_MODELLERI = [
+  {
+    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Başlangıç Gemisi',
+    para: 'altin', fiyat: 0, maxHp: 100, olcek: 1.00,
+    hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
+    renkKod: '#d8b478', kaliteSinif: 1,
+    aciklama: 'Sade klasik kahverengi ahşap başlangıç gemisi.'
+  },
+  {
+    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Çevik Savaş Gemisi',
+    para: 'altin', fiyat: 2400, maxHp: 145, olcek: 1.08,
+    hizEk: 5, donusEk: 8, hasarC: 1.05, menzilEk: 4,
+    renkKod: '#f0c878', kaliteSinif: 2,
+    aciklama: 'Hızlı manevra ve çevik dönüşler için tasarlanmış orta sınıf gemi.'
+  },
+  {
+    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Ağır İnci Kalyonu',
+    para: 'inci', fiyat: 175, maxHp: 220, olcek: 1.22,
+    hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
+    renkKod: '#7dd8ff', kaliteSinif: 3,
+    aciklama: '35 İnci Top değerinde kalın gövdeli, yüksek canlı ağır kalyon.'
+  },
+  {
+    id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Efsane Sancak Gemisi',
+    para: 'inci', fiyat: 375, maxHp: 300, olcek: 1.38,
+    hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
+    renkKod: '#ffd56b', kaliteSinif: 5,
+    aciklama: '75 İnci Topa denk (375 İnci) devasa amiral fırkateyni · 300 Can · +%15 Hasar · +10m Menzil.'
+  }
 ];
 
 // 5 Zıpkın Seviyesi
@@ -121,6 +155,7 @@ export function topStatYenile(t) {
       sv: ySv.sv,
       para: ySv.para,
       hizYuzde: ySv.hizYuzde,
+      donusYuzde: ySv.donusYuzde,
       renkKod: ySv.renkKod,
       etiket: ySv.etiket,
       ad: `${ySv.ad} ${seriAd}`
@@ -182,4 +217,19 @@ export function yelkenHizHesapla(yelkenListesi) {
     toplam += sv.hizYuzde * floatVerim;
   }
   return +toplam.toFixed(1);
+}
+
+// 5 yelken yuvasından kendi etrafında dönüş hızı bonusunu hesaplar:
+// · 5 Altın Yelken → maks +%10.0 dönüş hızı (tane başı +%2.0)
+// · 5 İnci Yelken  → maks +%25.0 dönüş hızı (tane başı +%5.0)
+export function yelkenDonusHesapla(yelkenListesi) {
+  const liste = (yelkenListesi || []).filter(Boolean);
+  let toplam = 0;
+  for (const y of liste) {
+    const inciMi = y.para === 'inci' || (y.sv || 1) >= 2;
+    const sv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
+    const floatVerim = 1 - (y.float ?? .5) * .35;
+    toplam += sv.donusYuzde * floatVerim;
+  }
+  return +Math.min(25, toplam).toFixed(1);
 }
