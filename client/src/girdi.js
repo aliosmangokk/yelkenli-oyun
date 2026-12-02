@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Fare ve klavye: sağ tık = gidilecek yer, Q basılı = menzil doldur / bırak = ateş, E = kalkan, C = yakın bakış.
+// Fare ve klavye: sağ tık = gidilecek yer, Q basılı = menzil doldur / bırak = ateş, E = kalkan, C = yakın bakış, K = kaplama (deneme).
 // Online sürümde bu girdiler sunucuya "komut" olarak gönderilecek; şimdilik doğrudan yerel oyuna gidiyor.
 export function girdiKur(cv, kamera, olaylar) {
   const ray = new THREE.Raycaster(), zemin = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(0, .3);
@@ -18,6 +18,7 @@ export function girdiKur(cv, kamera, olaylar) {
   addEventListener('keydown', e => {
     if (e.code === 'KeyC' && !e.repeat) olaylar.yakinlik();
     if (e.code === 'KeyE' && !e.repeat) olaylar.kalkan();
+    if (e.code === 'KeyK' && !e.repeat) olaylar.kaplama();
     if (e.code === 'KeyQ') { e.preventDefault(); if (!durum.qBasili && olaylar.nisanBasla()) durum.qBasili = true; }
   });
   addEventListener('keyup', e => { if (e.code === 'KeyQ' && durum.qBasili) { durum.qBasili = false; olaylar.ates(); } });

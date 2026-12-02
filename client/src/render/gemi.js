@@ -12,12 +12,32 @@ const kahveYan = doku(1024, 256, g => {
   for (let x = 40; x < 1000; x += 74) { g.fillStyle = '#e0a922'; g.fillRect(x, 76, 26, 26); g.fillStyle = '#17110c'; g.fillRect(x + 5, 81, 16, 16); }
   g.fillStyle = '#331a0b'; g.fillRect(0, 185, 1024, 71);
 });
-const griYan = doku(1024, 256, g => {
-  g.fillStyle = '#4b545d'; g.fillRect(0, 0, 1024, 256);
-  for (let y = 0; y < 256; y += 10) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y, 1024, 2); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, y + 2, 1024, 1); }
-  for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 26) * 10, 2, 10); }
-  for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .06})`; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 26) * 10, 60 + Math.random() * 140, 10); }
-  g.fillStyle = '#d9a521'; g.fillRect(0, 0, 1024, 9); g.fillStyle = '#7d5a12'; g.fillRect(0, 9, 1024, 2); g.fillStyle = '#d9a521'; g.fillRect(0, 18, 1024, 4); g.fillRect(0, 98, 1024, 6); g.fillStyle = '#2a3036'; g.fillRect(0, 110, 1024, 146);
+// ---- kaplamalar: ana geminin renkleri. İleride seviye atladıkça açılacak. ----
+export const KAPLAMALAR = [
+  { ad: 'Beyaz Yelken', govde: '#ece8df', serit: '#8f9aa6', susleme: '#c3cad2', direk: '#5a4636', yelken: '#f5f2ea', amblem: '#23262b', amblem2: '#23262b' },
+  { ad: 'Gece Kartalı', govde: '#2b3138', serit: '#c9a227', susleme: '#d9b23a', direk: '#1b1b1d', yelken: '#1f2c33', amblem: '#e8b64a', amblem2: '#d0412f' },
+  { ad: 'Kraliyet', govde: '#efe9dc', serit: '#2c4f8a', susleme: '#d8b44a', direk: '#3d2f24', yelken: '#2f5aa8', amblem: '#f2d27a', amblem2: '#f2d27a' },
+  { ad: 'Kızıl Fırtına', govde: '#3a1d18', serit: '#d6a43a', susleme: '#d6a43a', direk: '#1b1b1d', yelken: '#a3271f', amblem: '#151515', amblem2: '#f0c05a' }
+];
+const govdeDokusu = k => doku(1024, 256, g => {
+  g.fillStyle = k.govde; g.fillRect(0, 0, 1024, 256);
+  for (let y = 0; y < 256; y += 10) { g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, y, 1024, 2); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, y + 2, 1024, 1); }
+  for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 26) * 10, 2, 10); }
+  g.fillStyle = k.serit; g.fillRect(0, 0, 1024, 9); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 9, 1024, 2);
+  g.fillStyle = k.serit; g.fillRect(0, 18, 1024, 4); g.fillRect(0, 98, 1024, 6);
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 110, 1024, 146);
+});
+// Yelken dokusu: kumaş dikiş izleri + ortada pusula yıldızı amblemi.
+const yelkenDokusu = k => doku(256, 256, g => {
+  g.fillStyle = k.yelken; g.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x += 32) { g.fillStyle = 'rgba(0,0,0,.07)'; g.fillRect(x, 0, 2, 256); }
+  g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 246, 256, 10);
+  g.save(); g.translate(128, 132);
+  g.strokeStyle = k.amblem; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 62, 0, Math.PI * 2); g.stroke();
+  const yildiz = (r1, r2, n, renk, don) => { g.fillStyle = renk; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
+  yildiz(80, 16, 4, k.amblem, -Math.PI / 2); yildiz(46, 12, 4, k.amblem2, -Math.PI / 4);
+  g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.fill();
+  g.restore();
 });
 const guverte = doku(512, 256, g => {
   g.fillStyle = '#8a6440'; g.fillRect(0, 0, 512, 256);
@@ -26,14 +46,15 @@ const guverte = doku(512, 256, g => {
 });
 
 export const M = {
-  yan: new THREE.MeshStandardMaterial({ map: griYan, roughness: .5, metalness: .2 }),
+  yan: new THREE.MeshStandardMaterial({ map: govdeDokusu(KAPLAMALAR[0]), roughness: .55, metalness: .1 }),
   kahveYan: new THREE.MeshStandardMaterial({ map: kahveYan, roughness: .6, metalness: .05 }),
   guverte: new THREE.MeshStandardMaterial({ map: guverte, roughness: .85 }),
   koyu: new THREE.MeshStandardMaterial({ color: 0x2a160a, roughness: .9 }),
   siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
   altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
   kahve: new THREE.MeshStandardMaterial({ color: 0x5a2f14, roughness: .7 }),
-  yelken: new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: .9, side: THREE.DoubleSide, emissive: 0x1c1c1a }),
+  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: .9, side: THREE.DoubleSide, emissive: 0x1c1c1a }),
+  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: .9, side: THREE.DoubleSide, emissive: 0x1c1c1a }),
   demir: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .45, metalness: .6 }),
   delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
   celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
@@ -91,12 +112,12 @@ export function gemiYap() {
   // cıvadra, floklar, arka yelken
   const bd = new THREE.Vector3(Math.cos(.3), Math.sin(.3), 0), bb = new THREE.Vector3(7.1, guverteY(7.1) + .45, 0), uc = bb.clone().addScaledVector(bd, 7);
   const bs = mk(new THREE.CylinderGeometry(.09, .16, 7, 8), M.siyah, 0, 0, 0); bs.position.copy(bb).addScaledVector(bd, 3.5); bs.rotation.z = -(Math.PI / 2 - .3);
-  const ucgen = (a, b, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M.yelken); m.castShadow = true; grup.add(m); };
+  const ucgen = (a, b, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c], 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, M.yelkenDuz); m.castShadow = true; grup.add(m); };
   const fx = 4.6, fy = guverteY(4.6), orta = bb.clone().addScaledVector(bd, 4);
   ucgen(uc.toArray(), [fx + .2, fy + 13.5 * .84, 0], [fx + .8, fy + 2.2, 0]); ucgen(orta.toArray(), [fx + .2, fy + 13.5 * .6, 0], [fx + .9, fy + 1.8, 0]);
   const mz = -3.6, my = guverteY(-3.6), sp = new THREE.BufferGeometry();
   sp.setAttribute('position', new THREE.Float32BufferAttribute([mz - .2, my + 2.3, 0, mz - .2, my + 8.6, 0, mz - 5, my + 3.2, 0, mz - .2, my + 8.6, 0, mz - 5, my + 6.4, 0, mz - 5, my + 3.2, 0], 3)); sp.computeVertexNormals();
-  const spk = new THREE.Mesh(sp, M.yelken); spk.castShadow = true; grup.add(spk);
+  const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; grup.add(spk);
   mk(new THREE.CylinderGeometry(.07, .07, 5, 6), M.siyah, mz - 2.6, my + 3.2, 0).rotation.z = Math.PI / 2;
   ipler.push(...uc.toArray(), fx, fy + 13.5, 0, fx, fy + 13.5, 0, .3, guverteY(.3) + 16, 0, .3, guverteY(.3) + 16, 0, -3.6, my + 12.5, 0, -3.6, my + 12.5, 0, -8, guverteY(-8) + 1.5, 0);
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
@@ -125,24 +146,42 @@ export function gemiYap() {
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
-// Düşman gemisi: aynı gövde, kahverengi kaplama, renkli yelken ve bayrak.
+// Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).
+export function kaplamaUygula(k) {
+  // Yelkenler gölgede de rengini korusun diye kendi dokusuyla hafif ışık verir.
+  M.yelken.emissive.set(0xffffff); M.yelken.emissiveIntensity = .42; M.yelkenDuz.emissive.set(k.yelken); M.yelkenDuz.emissiveIntensity = .38;
+  M.yan.map = govdeDokusu(k); M.yan.needsUpdate = true;
+  M.yelken.map = M.yelken.emissiveMap = yelkenDokusu(k); M.yelken.needsUpdate = true; M.yelkenDuz.color.set(k.yelken);
+  M.altin.color.set(k.susleme); M.siyah.color.set(k.direk);
+}
+
+const SABIT = { altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }), siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }) };
+function sabitle(e, yelkenMat, kaplamaMat) {
+  e.traverse(o => {
+    if (o.material === M.yelken || o.material === M.yelkenDuz) { if (o.material === M.yelken) o.geometry = o.geometry.clone(); o.material = yelkenMat; }
+    else if (o.material === M.altin) o.material = SABIT.altin;
+    else if (o.material === M.siyah) o.material = SABIT.siyah;
+    else if (Array.isArray(o.material)) o.material = [kaplamaMat, kaplamaMat, M.guverte, M.koyu, kaplamaMat, kaplamaMat];
+  });
+}
+
+// Düşman gemisi: aynı gövde, kahverengi kaplama, renkli düz yelken ve bayrak.
 export function dusmanGemisi(ana, stil) {
   const ym = new THREE.MeshStandardMaterial({ color: stil.yelken, roughness: .9, side: THREE.DoubleSide, emissive: 0x0c0c0c });
   const bm = new THREE.MeshStandardMaterial({ color: stil.bayrak, side: THREE.DoubleSide, roughness: .8 });
-  const e = ana.grup.clone();
+  const e = ana.grup.clone(); sabitle(e, ym, M.kahveYan);
   e.traverse(o => {
-    if (o.material === M.yelken) {
-      o.geometry = o.geometry.clone(); o.material = ym; const b = o.geometry.userData.base;
-      if (b && b.length === o.geometry.attributes.position.count) { const p = o.geometry.attributes.position; for (let i = 0; i < b.length; i++) p.setX(i, b[i][2] * .8); o.geometry.computeVertexNormals(); }
-    } else if (o.geometry === ana.bayrakG) o.material = bm;
-    else if (Array.isArray(o.material)) o.material = [M.kahveYan, M.kahveYan, M.guverte, M.koyu, M.kahveYan, M.kahveYan];
+    if (o.material === ym && o.geometry.userData.base) { const b = o.geometry.userData.base, p = o.geometry.attributes.position; if (b.length === p.count) { for (let i = 0; i < b.length; i++) p.setX(i, b[i][2] * .8); o.geometry.computeVertexNormals(); } }
+    else if (o.geometry === ana.bayrakG) o.material = bm;
   });
   return e;
 }
 
 // Limanda demirli küçük tekne (yelkenler toplanmış).
+const TEKNE_YELKEN = new THREE.MeshStandardMaterial({ color: 0xe9e2d0, roughness: .9, side: THREE.DoubleSide });
 export function tekne(ana) {
-  const b = ana.grup.clone(); b.scale.setScalar(.42); b.traverse(o => { if (o.material === M.yelken) o.scale.y = .15; }); b.rotation.order = 'YXZ'; return b;
+  const b = ana.grup.clone(); sabitle(b, TEKNE_YELKEN, M.kahveYan); b.scale.setScalar(.42);
+  b.traverse(o => { if (o.material === TEKNE_YELKEN) o.scale.y = .15; }); b.rotation.order = 'YXZ'; return b;
 }
 
 // Gemiyi dalgaya oturtur. Oyuncu için yalpa (roll) hesabı, batarken yan yatma.

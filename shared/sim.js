@@ -14,16 +14,30 @@ export const AYAR = {
   donus: 1.25               // dönüş hızı çarpanı (2 Ara 2026: %25 artırıldı)
 };
 export const RUZGAR = 0.9;
-export const ADALAR = [[62, -45, 14], [-75, -95, 20], [35, 115, 16], [-110, 40, 12]]; // x, z, yarıçap
+// Adalar: x, z, yarıçap. 2. sıradaki (indeks 1) başlangıç limanının adası.
+export const ADALAR = [[88, -30, 14], [0, -80, 30], [35, 115, 16], [-110, 40, 12]];
+// Başlangıç limanı: adanın güneyinde, iki taş dalgakıranla çevrili havuz. Gemi buradan denize açılır.
+export const LIMAN = {
+  ada: 1,
+  baslangic: { x: 0, z: -24, h: -Math.PI / 2 },   // havuzun ortası, burnu açık denize (güneye) dönük
+  duvarlar: [[[-31, -58], [-37, -32], [-27, -9]], [[31, -58], [37, -32], [18, -7]]], // dalgakıran çizgileri
+  guvenli: { x: -4, z: -34, r: 36 }                // bu çemberin içinde düşmanlar ateş etmez
+};
+const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
+  const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+  return Math.hypot(x - ax - vx * k, z - az - vz * k);
+};
+const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) => parcaUzaklik(x, z, c[i], p) < 1.6 + pay));
+export const limanda = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
 
 export function dalga(x, z, t) {
   return .45 * (.35 * Math.sin(x * .12 + t * 1.1) + .25 * Math.sin(z * .17 + t * 1.4 + x * .05) + .15 * Math.sin((x + z) * .31 + t * 2) + .08 * Math.sin((x - z) * .55 + t * 2.6));
 }
-const adaya = (x, z, pay) => ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r * 1.25 + pay);
+const adaya = (x, z, pay) => ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r * 1.25 + pay) || duvara(x, z, Math.min(pay, 2.5));
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
-  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: 0, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0 }, o);
+  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0 }, o);
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
@@ -38,7 +52,7 @@ export function oyuncuSur(s, hedef, dt) {
     }
     s.h += tr; s.turn += (tr / dt - s.turn) * .1; s.v += (MAX - s.v) * Math.min(1, dt * .8);
   } else { s.v = Math.max(0, s.v - 3 * dt); s.turn *= .95; }
-  s.open += ((go ? 1 : s.v > 1.5 ? .55 : 0) - s.open) * Math.min(1, dt * 1.6);
+  s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6); // dururken yelkenler yarı açık
   let nx = s.x + Math.cos(s.h) * s.v * dt, nz = s.z - Math.sin(s.h) * s.v * dt;
   if (adaya(nx, nz, 5)) { nx = s.x; nz = s.z; s.v *= .9; }
   s.x = nx; s.z = nz;
@@ -98,7 +112,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   for (let k = 0; k < 25; k++) {
     const a = rnd() * 6.283, r = (ilk ? 70 : 100) + rnd() * 40;
     E.x = p.x + Math.cos(a) * r; E.z = p.z + Math.sin(a) * r;
-    if (!adaya(E.x, E.z, 11)) break;
+    if (!adaya(E.x, E.z, 11) && !limanda(E.x, E.z)) break;
   }
   Object.assign(E, { hp: 100, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
@@ -109,6 +123,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.wt -= dt;
   if (E.wt <= 0 || Math.hypot(E.wx - E.x, E.wz - E.z) < 8) {
     const a = rnd() * 6.283, r = 45 + rnd() * 35; E.wx = p.x + Math.cos(a) * r; E.wz = p.z + Math.sin(a) * r; E.wt = 6 + rnd() * 4;
+    if (limanda(E.wx, E.wz)) { const g = LIMAN.guvenli, d = Math.hypot(E.wx - g.x, E.wz - g.z) || 1; E.wx = g.x + (E.wx - g.x) / d * (g.r + 20); E.wz = g.z + (E.wz - g.z) / d * (g.r + 20); }
   }
   const da = aciFark(Math.atan2(-(E.wz - E.z), E.wx - E.x) - E.h), el = .45 * dt;
   E.h += Math.max(-el, Math.min(el, da)); E.v += (5.5 - E.v) * dt * .5;
@@ -119,7 +134,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   if (E.hp < 60 && E.shCd <= 0 && rnd() < dt * .3) { E.sh = AYAR.kalkanSure; E.shCd = AYAR.kalkanBekleme * 1.4; }
   E.cd -= dt;
   const ed = Math.hypot(p.x - E.x, p.z - E.z);
-  if (E.cd <= 0 && p.hp > 0 && ed < AYAR.menzilMax - 5 && ed > 15) {
+  if (E.cd <= 0 && p.hp > 0 && !limanda(p.x, p.z) && ed < AYAR.menzilMax - 5 && ed > 15) {
     const [a0, a1] = AYAR.dusmanAtisAraligi; E.cd = a0 + rnd() * (a1 - a0);
     const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
     return salvo(E.x, E.z, E.h, p.x + Math.cos(p.h) * ld + (rnd() - .5) * 8, p.z - Math.sin(p.h) * ld + (rnd() - .5) * 8, 'e', rnd);

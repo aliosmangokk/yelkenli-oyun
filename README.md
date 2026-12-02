@@ -13,8 +13,11 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - **Q bırak:** 4–6 güllelik dağınık salvo atılır; her gülle yaklaşık 1.5 sn'de düşer.
 - **E:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
 - **C:** Yakın bakış kamerasını açar/kapatır.
+- **K:** Ana geminin kaplamasını değiştirir (deneme amaçlı; ileride seviyeyle açılacak).
 
 ## Oyunda olanlar
+- **Başlangıç limanı:** Tepesinde kasaba ve kubbeli bina olan ada, rıhtım, iki iskele, demirli tekneler, kuleli taş dalgakıranlar. Gemi limanın içinden başlar; liman güvenli bölgedir, düşmanlar içerideyken ateş etmez. Ayarlar `shared/sim.js` içindeki `LIMAN`.
+- **Ana gemi kaplamaları:** Beyaz Yelken (başlangıç), Gece Kartalı, Kraliyet, Kızıl Fırtına. Gövde, şerit, süsleme, direk, yelken ve amblem renkleri `client/src/render/gemi.js` içindeki `KAPLAMALAR` listesinde; yeni kaplama eklemek için listeye bir satır eklemek yeterli.
 - Gri çelik gövdeli, altın lumbozlu, üç direkli fırkateyn. Yelkenler açılıp toplanır, dalgada sallanır, kıçtan iz bırakır.
 - Turkuaz deniz (rüzgâr köpüğü, sığlık, kıyı köpüğü), suya düşen gölgeler, bulutlar, parlama ve renk düzeltme.
 - 3 düşman gemisi: dolaşır, menzildeysen salvo atar, canı azalınca kırmızı kalkan açar. Batınca 8 sn sonra uzakta yeniden çıkar.
