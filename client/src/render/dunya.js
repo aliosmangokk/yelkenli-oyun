@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ADALAR, karaAyarla } from '../../../shared/sim.js';
+import { ADALAR, karaAyarla, karaYenile } from '../../../shared/sim.js';
 import { doku } from './doku.js';
 import { GUNES, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import kaleLimani from '../../../adalar/ada_buyuk_kale_limani_seffaf.png';
@@ -62,7 +62,7 @@ export function dunyaKur(S, deniz) {
     const tex = yukleyici.load(a.url, t => {
       const M = maskeler(t.image);
       deniz.adaMaskesi(i, M.kiyi, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
-      karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+      karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh }); karaYenile();
     });
     tex.anisotropy = 8; mat.map = tex;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);

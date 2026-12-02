@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, salvo, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
-import { denizKur, DENIZ_STILLERI } from './render/deniz.js';
+import { denizKur, DENIZ_STILLERI, VARSAYILAN_DENIZ } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula } from './render/gemi.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
@@ -19,7 +19,7 @@ const fx = efektlerKur(S);
 const isaret = isaretlerKur(S);
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic }); // oyun başlangıç limanının içinden başlar
-let kaplamaNo = 0, denizNo = 0, bildirim = '', bildirimSure = 0;
+let kaplamaNo = 0, denizNo = VARSAYILAN_DENIZ, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
 const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, '#4fb3e8'), kalkan: kalkanBalonu(S, 0x55f0b0) };
 const STILLER = [{ yelken: 0x35312d, bayrak: 0xb3261e }, { yelken: 0x8a2a20, bayrak: 0x151515 }, { yelken: 0x2f4060, bayrak: 0xd9a521 }];
@@ -164,4 +164,4 @@ dongu();
 
 // Geliştirme ve test için oyun durumuna konsoldan erişim.
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
-window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };
+window.oyun = { denizStil: i => deniz.stil(i), set yakinlik(v) { yakinlik = v; }, set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; }, oyuncu, dusmanlar, gulleler, kamera: C, renderer: R, girdi, adim: () => adim(1 / 60), ileri(sn, dt = 1 / 30) { for (let t = 0; t < sn; t += dt) adim(dt); }, get T() { return T; }, get batirilan() { return batirilan; } };

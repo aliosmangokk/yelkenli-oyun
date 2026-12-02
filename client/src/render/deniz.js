@@ -4,15 +4,16 @@ import { GUNES, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 // 2.5D deniz. Dalga yüksekliği shared/sim.js dalga() ile aynı formül.
 // Kıyı geçişi: her ada görselinin bulanık siluet maskesi zemine eşlenir → sığlık ve kum, adanın gerçek şeklini izler.
 export const ADA_SAYISI = 8; // deniz maskesi en fazla bu kadar adayı taşır
-// Stil seçenekleri (D tuşu ile denenir): 0 Sakin Turkuaz · 1 Parlak Korsan · 2 Derin Okyanus · 3 Tropik Lagün
-export const DENIZ_STILLERI = ['Sakin Turkuaz', 'Parlak Korsan', 'Derin Okyanus', 'Tropik Lagün'];
+// Stil seçenekleri (D tuşu ile denenir): 0 Sakin Turkuaz · 1 Parlak Korsan · 2 Derin Okyanus · 3 Koyu Lagün (varsayılan)
+export const DENIZ_STILLERI = ['Sakin Turkuaz', 'Parlak Korsan', 'Derin Okyanus', 'Koyu Lagün'];
+export const VARSAYILAN_DENIZ = 3; // kullanıcı seçimi (3 Ara): ağ desenli lagün dokusu, biraz koyulaştırılmış
 const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.y*.17+t*1.4+p.x*.05)+.15*sin((p.x+p.y)*.31+t*2.)+.08*sin((p.x-p.y)*.55+t*2.6));}`;
 const bosDoku = new THREE.DataTexture(new Uint8Array(4), 1, 1); bosDoku.needsUpdate = true;
 
 export function denizKur(S) {
   const OG = new THREE.PlaneGeometry(1400, 1400, 220, 220); OG.rotateX(-Math.PI / 2);
   const U = {
-    t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES }, stil: { value: 0 },
+    t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES }, stil: { value: VARSAYILAN_DENIZ },
     kSag: { value: KAMERA_SAG }, kYuk: { value: KAMERA_YUKARI },
     ac: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector2(9e4, 9e4)) }, ab: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector3(1, 1, 0)) }
   };
@@ -47,9 +48,9 @@ if(stil<.5){
   col=mix(vec3(.03,.18,.36),vec3(.06,.30,.50),smoothstep(.25,.7,b));
   float swell=.5+.5*sin(q.y*.12+fbm(q*.02)*4.+t*.35);col+=vec3(.02,.05,.07)*swell;col*=.96+.06*n3;sigRenk=vec3(.16,.55,.66);parilti=.1;
 }else{
-  col=mix(vec3(.18,.62,.74),vec3(.30,.78,.82),smoothstep(.3,.7,b));
-  vec2 cq=p*.18+vec2(t*.15,t*.1);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.4)),10.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.3)),10.);
-  col+=vec3(.16,.2,.18)*ca*.45;col*=.97+.05*n3;sigRenk=vec3(.52,.9,.86);kumRenk=vec3(.86,.84,.66);
+  col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b)); // eski parlak lagünün ~%30 koyusu
+  vec2 cq=p*.13+vec2(t*.11,t*.07);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.4)),8.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.3)),8.); // uzak kamerada da okunsun diye ağ biraz iri
+  col+=vec3(.13,.18,.17)*ca*.42;col*=.97+.05*n3;sigRenk=vec3(.30,.70,.70);kumRenk=vec3(.84,.82,.64);
 }
 // --- Windward tarzı kıyı: geniş kumlu raf, suyun altından görünen kum, kıyı köpüğü, ıslak kum ---
 float r1=smoothstep(.012,.26,raf), r2=smoothstep(.04,.5,kum);
