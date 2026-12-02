@@ -155,7 +155,7 @@ function gemiModelSVG(m) {
   </svg>`;
 }
 
-export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
+export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti, gemiPortreleri = {} }) {
   const modal = document.getElementById('tersane-panel');
   const icerik = document.getElementById('ter-icerik');
   const kapatBtn = document.getElementById('ter-kapat');
@@ -188,31 +188,55 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
         : sahip
         ? `<button class="ter-btn altin" data-gemisec="${m.id}">Kuşan</button>`
         : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>`;
-      return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
-        <div class="ter-ikon kalite-${m.kaliteSinif}">${gemiModelSVG(m)}</div>
+      const imgUrl = gemiPortreleri[m.id];
+      const ikonIcerik = imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : gemiModelSVG(m);
+      return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-gemi-hover="${m.id}">
+        <div class="ter-ikon gemi-vitrin kalite-${m.kaliteSinif}">${ikonIcerik}</div>
         <div class="ter-bilgi">
           <b style="color:${m.renkKod}">${m.id === 'buyuk_firkateyn' ? '★ ' : ''}${m.ad} · ${m.sinif}</b>
-          <small>Can <b>${m.maxHp}</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · Menzil +${m.menzilEk}m` : ''}${m.hizEk ? ` · Hız +%${m.hizEk}` : ''}${m.donusEk ? ` · Dönüş +%${m.donusEk}` : ''} · ${m.aciklama}</small>
+          <small>Can <b>${m.maxHp}</b> · Top Kapasitesi <b style="color:#ffe082">${m.toplamKap} Top (${m.solKap}+${m.sagKap}+${m.onKap})</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · +${m.menzilEk}m Menzil` : ''}</small>
         </div>
         ${btnHtml}
       </div>`;
     }).join('');
 
+    const hoverEsyalar = new Map();
+    const hoverKaydet = (anahtar, esya) => { hoverEsyalar.set(anahtar, esya); return anahtar; };
+    const hoverBagla = () => {
+      icerik.querySelectorAll('[data-gemi-hover]').forEach(el => {
+        const m = GEMI_MODELLERI.find(x => x.id === el.dataset.gemiHover);
+        if (!m) return;
+        el.addEventListener('mouseenter', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
+        el.addEventListener('mousemove', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
+        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
+      });
+      icerik.querySelectorAll('[data-esya-hover]').forEach(el => {
+        const es = hoverEsyalar.get(el.dataset.esyaHover);
+        if (!es) return;
+        el.addEventListener('mouseenter', e => env.tooltipGoster?.(es, e));
+        el.addEventListener('mousemove', e => env.tooltipGoster?.(es, e));
+        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
+      });
+    };
+
     const gemiButonlariniBagla = () => {
+      hoverBagla();
       icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
         const sonuc = profil.gemiAl(b.dataset.gemial);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
+        env.tooltipGizle?.();
         gemiDegisti?.(sonuc.model, false);
         sesSat?.();
-        bildir(`Yeni Gemi Alındı & Kuşanıldı: ${sonuc.model.ad} (${sonuc.model.maxHp} Can)!`, sonuc.model.renkKod);
+        bildir(`Yeni Gemi Alındı & Kuşanıldı: ${sonuc.model.ad} (${sonuc.model.maxHp} Can · ${sonuc.model.toplamKap} Top)!`, sonuc.model.renkKod);
         ciz();
       }));
       icerik.querySelectorAll('[data-gemisec]').forEach(b => b.addEventListener('click', () => {
         if (!profil.gemiSec(b.dataset.gemisec)) return;
+        env.tooltipGizle?.();
         const m = GEMI_MODELLERI.find(x => x.id === b.dataset.gemisec);
         if (m) gemiDegisti?.(m, false);
         sesSat?.();
-        bildir(`Gemi değiştirildi: ${m?.ad}`, m?.renkKod || '#ffd56b');
+        bildir(`Gemi değiştirildi: ${m?.ad} (${m?.toplamKap} Top Kapasitesi)`, m?.renkKod || '#ffd56b');
         ciz();
       }));
     };
@@ -235,7 +259,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
           const gulleKural = inciMi ? '2 top = 1 gülle' : '3 top = 1 gülle';
-          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
+          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-esya-hover="${hoverKaydet('top_' + s.sv, ornek)}">
             <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
               <b style="color:${s.renkKod}">${inciMi ? '★ ' : ''}${ornek.ad}</b>
@@ -252,7 +276,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
           const inciMi = s.para === 'inci';
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
-          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
+          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-esya-hover="${hoverKaydet('yel_' + s.sv, ornek)}">
             <div class="ter-ikon kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
               <b style="color:${s.renkKod}">${s.etiket}</b>
@@ -271,7 +295,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
           const inciMi = s.para === 'inci';
           const fiyatYazi = inciMi ? `${s.fiyat} İnci` : `${s.fiyat} Altın`;
           const yetiyor = inciMi ? v.inci >= s.fiyat : v.altin >= s.fiyat;
-          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}">
+          return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-esya-hover="${hoverKaydet('zip_' + s.sv, ornek)}">
             <div class="ter-ikon" style="border-color:${s.renkKod}">${esyaIkonSVG(ornek)}</div>
             <div class="ter-bilgi">
               <b style="color:${s.renkKod}">${s.ad} · ${s.etiket}</b>
@@ -286,7 +310,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
           if (!e) return '';
           const deger = esyaDegeri(e);
           const kalite = (e.tip === 'top' || e.tip === 'yelken') ? (e.para === 'inci' || (e.sv || 1) >= 2 ? 3 : 2) : (e.sv || 2);
-          return `<div class="ter-satir">
+          return `<div class="ter-satir" data-esya-hover="${hoverKaydet('sat_' + i, e)}">
             <div class="ter-ikon kalite-${kalite}">${esyaIkonSVG(e)}</div>
             <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${e.ad}</b><small>${esyaOzetMetin(e)}</small></div>
             <button class="ter-btn altin" data-sat="${i}">Sat (+${deger} Altın)</button>
@@ -402,10 +426,11 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
     } else if (sekme === 'pazar') {
       const ilanHtml = pazarIlanlar.map(il => {
         const sv = il.esya?.sv || 2;
-        return `<div class="ter-satir${sv >= 3 ? ' inci-kart' : ''}">
-          <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(il.esya)}</div>
+        const kalite = (il.esya?.tip === 'top' || il.esya?.tip === 'yelken') ? (il.esya?.para === 'inci' || sv >= 2 ? 3 : 2) : sv;
+        return `<div class="ter-satir${kalite >= 3 ? ' inci-kart' : ''}" data-esya-hover="${hoverKaydet('pal_' + il.id, il.esya)}">
+          <div class="ter-ikon kalite-${kalite}">${esyaIkonSVG(il.esya)}</div>
           <div class="ter-bilgi">
-            <b style="color:${il.esya?.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${il.esya.ad}</b>
+            <b style="color:${il.esya?.renkKod || '#f0dec0'}">${il.esya.ad}</b>
             <small>${esyaOzetMetin(il.esya)} · Satıcı: ${il.saticiAd}</small>
           </div>
           <button class="ter-btn altin" data-pal="${il.id}" data-pf="${il.fiyat}">${il.fiyat} Altın · Al</button>
@@ -416,10 +441,11 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
         if (!e) return '';
         const oneri = Math.round(esyaDegeri(e) * 1.45);
         const sv = e.sv || 2;
-        return `<div class="ter-satir">
-          <div class="ter-ikon kalite-${sv}">${esyaIkonSVG(e)}</div>
+        const kalite = (e.tip === 'top' || e.tip === 'yelken') ? (e.para === 'inci' || sv >= 2 ? 3 : 2) : sv;
+        return `<div class="ter-satir" data-esya-hover="${hoverKaydet('pkoy_' + i, e)}">
+          <div class="ter-ikon kalite-${kalite}">${esyaIkonSVG(e)}</div>
           <div class="ter-bilgi">
-            <b style="color:${e.renkKod || '#f0dec0'}">${'★'.repeat(sv)} ${e.ad}</b>
+            <b style="color:${e.renkKod || '#f0dec0'}">${e.ad}</b>
             <small>${esyaOzetMetin(e)}</small>
           </div>
           <button class="ter-btn" data-pkoy="${i}" data-pf="${oneri}">Satışa Koy (${oneri})</button>
@@ -493,6 +519,7 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti }) {
     acik = hedefAcik;
     modal?.classList.toggle('acik', acik);
     if (acik) ciz();
+    else env.tooltipGizle?.();
   }
 
   return {

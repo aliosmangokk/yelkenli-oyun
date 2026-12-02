@@ -207,6 +207,8 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
 
   let acik = false, okunmamis = 0, suruklenen = null, aktifFiltre = 'tumu';
   let kutular = Array(KUTU_SAYISI).fill(null);
+  let aktifKap = { sol: 4, sag: 4, on: 2, gemiAd: 'Klasik Şalopa' };
+  const grupKap = g => g === 'solToplar' ? aktifKap.sol : g === 'sagToplar' ? aktifKap.sag : g === 'onToplar' ? aktifKap.on : 5;
 
   // 25 Top Yuvası (10 Sol + 10 Sağ + 5 Ön) + 5 Yelken Yuvası + 1 Gövde + 1 Zıpkın
   let takili = {
@@ -263,14 +265,21 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
 
   function statlariBildir(ilk = false) {
     const stat = {
-      sol: bordaStatHesapla(takili.solToplar, 10),
-      sag: bordaStatHesapla(takili.sagToplar, 10),
-      on:  bordaStatHesapla(takili.onToplar, 5),
+      sol: bordaStatHesapla(takili.solToplar.slice(0, aktifKap.sol), aktifKap.sol),
+      sag: bordaStatHesapla(takili.sagToplar.slice(0, aktifKap.sag), aktifKap.sag),
+      on:  bordaStatHesapla(takili.onToplar.slice(0, aktifKap.on), aktifKap.on),
       hizYuzde: yelkenHizHesapla(takili.yelkenler),
       donusYuzde: yelkenDonusHesapla(takili.yelkenler)
     };
     bordalarDegisti?.(stat, ilk);
     return stat;
+  }
+
+  function gemiKapasiteAyarla(model, ilk = false) {
+    if (!model) return;
+    aktifKap = { sol: model.solKap || 4, sag: model.sagKap || 4, on: model.onKap || 2, gemiAd: model.ad || 'Gemi' };
+    statlariBildir(ilk);
+    ciz();
   }
 
   // ---- Tasarım Koleksiyonu Kilidi ----
@@ -304,56 +313,115 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     }
   }
 
-  // ---- Detaylı Tooltip (Kim ne taktığını / aldığını / sattığını net görür!) ----
+  // ---- Büyük, Kristal Okunaklı Eşya & Gemi Önizleme Kartı (Tooltip) ----
+  function tooltipKonumla(e) {
+    tooltip.style.display = 'block';
+    const tw = tooltip.offsetWidth || 380, th = tooltip.offsetHeight || 280;
+    let x = e.clientX + 20, y = e.clientY + 14;
+    if (x + tw > innerWidth - 12) x = e.clientX - tw - 18;
+    if (y + th > innerHeight - 12) y = innerHeight - th - 12;
+    tooltip.style.left = Math.max(10, x) + 'px';
+    tooltip.style.top = Math.max(10, y) + 'px';
+  }
   function tooltipGoster(esya, e) {
     if (!esya) { tooltip.style.display = 'none'; return; }
+    const kalite = (esya.tip === 'top' || esya.tip === 'yelken') ? (esya.para === 'inci' || (esya.sv || 1) >= 2 ? 3 : 2) : (esya.sv || 2);
     if (esya.tip === 'top') {
       const ozSatir = esya.ozellik
-        ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ NADİR: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
+        ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ NADİR ÖZELLİK: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
         : '';
       tooltip.innerHTML = `
-        <div class="tt-baslik"><span class="tt-renk" style="background:${esya.renk};border-color:${esya.kenar}"></span><b style="color:${esya.renkKod}">${esya.ad}</b></div>
-        <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket} · ${esya.katAd}</div>
-        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar}</b></div>
+        <div class="tt-ust-esya">
+          <div class="tt-buyuk-ikon kalite-${kalite}">${esyaIkonSVG(esya)}</div>
+          <div>
+            <div class="tt-baslik"><b style="color:${esya.renkKod}">${esya.ad}</b></div>
+            <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket} · ${esya.para === 'inci' ? '2 Top = 1 Gülle' : '3 Top = 1 Gülle'}</div>
+          </div>
+        </div>
+        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar} (±%15 sapma)</b></div>
         <div class="tt-satir"><span>Dolum Süresi</span><b>${esya.dolum} sn</b></div>
-        <div class="tt-satir"><span>Menzil</span><b>${esya.menzil} m</b></div>
-        <div class="tt-satir"><span>İsabet / Kritik</span><b>%${esya.isabet} / %${esya.kritik} (+%30–60)</b></div>
+        <div class="tt-satir"><span>Atış Menzili</span><b>${esya.menzil} m</b></div>
+        <div class="tt-satir"><span>İsabet / Kritik</span><b>%${esya.isabet} / %${esya.kritik} (+%30–60 ek)</b></div>
         ${ozSatir}
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
-        <div class="tt-ipucu">Sol(10), Sağ(10) veya Ön(5) yuvaya sürükle</div>`;
+        <div class="tt-ipucu">Sol(${aktifKap.sol}), Sağ(${aktifKap.sag}) veya Ön(${aktifKap.on}) açık yuvaya sürükle · Çift tıkla tak</div>`;
     } else if (esya.tip === 'yelken') {
-      const k = floatKademe(esya.float), c = floatRenk(esya.temelRenk, esya.float);
+      const k = floatKademe(esya.float);
       const gercekHiz = ((esya.hizYuzde || 2.5) * (1 - (esya.float ?? .5) * .45)).toFixed(2);
       const bazDonus = esya.donusYuzde || (esya.para === 'inci' || (esya.sv || 1) >= 2 ? 5.0 : 2.0);
       const gercekDonus = (bazDonus * (1 - (esya.float ?? .5) * .35)).toFixed(2);
       tooltip.innerHTML = `
-        <div class="tt-baslik"><span class="tt-renk" style="background:${c}"></span><b style="color:${esya.renkKod || k.renk}">${esya.ad}</b></div>
-        <div class="tt-kademe" style="color:${k.renk}">${esya.etiket || 'Altın Yelken'} · ${k.ad} · #${esya.tohum}</div>
-        <div class="tt-satir"><span>Hız Bonusu</span><b>+%${gercekHiz}</b></div>
-        <div class="tt-satir"><span>Dönüş Hızı</span><b>+%${gercekDonus}</b></div>
-        <div class="tt-satir"><span>Yıpranma (Float)</span><b>%${k.yuzde} (${esya.float.toFixed(3)})</b></div>
-        <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
+        <div class="tt-ust-esya">
+          <div class="tt-buyuk-ikon kalite-${kalite}">${esyaIkonSVG(esya)}</div>
+          <div>
+            <div class="tt-baslik"><b style="color:${esya.renkKod || k.renk}">${esya.ad}</b></div>
+            <div class="tt-kademe" style="color:${k.renk}">${esya.etiket || 'Altın Yelken'} · ${k.ad} · #${esya.tohum}</div>
+          </div>
+        </div>
+        <div class="tt-satir"><span>Seyir Hızı Bonusu</span><b>+%${gercekHiz}</b></div>
+        <div class="tt-satir"><span>Dönüş Hızı Bonusu</span><b>+%${gercekDonus}</b></div>
+        <div class="tt-satir"><span>Yıpranma (Float)</span><b style="color:${k.renk}">%${k.yuzde} (${esya.float.toFixed(3)})</b></div>
         <div class="env-float-bar"><div class="env-float-pin" style="left:${k.yuzde}%"></div></div>
+        <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
         <div class="tt-ipucu">5 Yelken yuvasından birine sürükle · En iyi yelken geminde görünür</div>`;
     } else if (esya.tip === 'govde') {
       tooltip.innerHTML = `
-        <div class="tt-baslik"><span class="tt-renk" style="background:${esya.govde};border-color:${esya.serit}"></span><b style="color:#ffd885">${esya.ad}</b></div>
-        <div class="tt-kademe" style="color:#a9c4de">Gövde &amp; Güverte Boyası</div>
+        <div class="tt-ust-esya">
+          <div class="tt-buyuk-ikon">${esyaIkonSVG(esya)}</div>
+          <div>
+            <div class="tt-baslik"><b style="color:#ffd885">${esya.ad}</b></div>
+            <div class="tt-kademe" style="color:#a9c4de">Gövde &amp; Güverte Kaplaması</div>
+          </div>
+        </div>
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
-        <div class="tt-ipucu">Gövde yuvasına veya 3D gemiye sürükle</div>`;
+        <div class="tt-ipucu">Gövde yuvasına veya gemi portresine sürükle</div>`;
     } else {
       tooltip.innerHTML = `
-        <div class="tt-baslik"><span class="tt-renk" style="background:${esya.renk};border-color:${esya.kenar}"></span><b style="color:${esya.renkKod}">${esya.ad}</b></div>
-        <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket || 'Zıpkın'}</div>
+        <div class="tt-ust-esya">
+          <div class="tt-buyuk-ikon kalite-${esya.sv || 1}">${esyaIkonSVG(esya)}</div>
+          <div>
+            <div class="tt-baslik"><b style="color:${esya.renkKod}">${esya.ad}</b></div>
+            <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket || 'Zıpkın'}</div>
+          </div>
+        </div>
         <div class="tt-satir"><span>Zıpkın Gücü</span><b>${esya.zipkinGuc} (Kraken ×3)</b></div>
         <div class="tt-satir"><span>Menzil / Kritik</span><b>${esya.menzil || 86} m / %${esya.kritik || 5}</b></div>
         ${esya.zirhDelme ? `<div class="tt-satir"><span>Zırh Delme</span><b>+%${esya.zirhDelme}</b></div>` : ''}
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
-        <div class="tt-ipucu">Zıpkın yuvasına veya 3D gemiye sürükle</div>`;
+        <div class="tt-ipucu">Zıpkın yuvasına veya gemi portresine sürükle</div>`;
     }
-    tooltip.style.display = 'block';
-    const x = Math.min(innerWidth - 265, e.clientX + 16), y = Math.min(innerHeight - 230, e.clientY + 14);
-    tooltip.style.left = Math.max(8, x) + 'px'; tooltip.style.top = Math.max(8, y) + 'px';
+    tooltipKonumla(e);
+  }
+  function gemiTooltipGoster(m, imgUrl, e) {
+    if (!m) { tooltip.style.display = 'none'; return; }
+    const fiyat = m.fiyat === 0 ? 'Başlangıç Gemisi' : m.para === 'inci'
+      ? `${m.fiyat} İnci${m.id === 'buyuk_firkateyn' ? ' (75 İnci Top)' : ''}`
+      : `${m.fiyat} Altın`;
+    tooltip.innerHTML = `
+      <div class="tt-gemi-vitrin" style="border-color:${m.renkKod}">
+        ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}">` : ''}
+        <span class="tt-gemi-rozet">${m.sinif}</span>
+      </div>
+      <div class="tt-baslik"><b style="color:${m.renkKod}">${m.id === 'buyuk_firkateyn' ? '★ ' : ''}${m.ad}</b></div>
+      <div class="tt-satir"><span>Gemi Canı</span><b>${m.maxHp} HP</b></div>
+      <div class="tt-satir"><span>Toplam Top Kapasitesi</span><b style="color:#ffe28a">${m.toplamKap} Top (Sol ${m.solKap} · Sağ ${m.sagKap} · Ön ${m.onKap})</b></div>
+      <div class="tt-satir"><span>Gövde Ölçeği</span><b>×${m.olcek.toFixed(2)}</b></div>
+      ${m.hasarC > 1 ? `<div class="tt-satir"><span>Top Hasarı Bonusu</span><b style="color:#6effb8">+%${Math.round((m.hasarC - 1) * 100)}</b></div>` : ''}
+      ${m.menzilEk ? `<div class="tt-satir"><span>Ekstra Atış Menzili</span><b style="color:#8ceeff">+${m.menzilEk} m</b></div>` : ''}
+      ${(m.hizEk || m.donusEk) ? `<div class="tt-satir"><span>Hız / Dönüş Bonusu</span><b>+%${m.hizEk} / +%${m.donusEk}</b></div>` : ''}
+      <div class="tt-satir"><span>Değer</span><b style="color:${m.para === 'inci' ? '#8ceeff' : '#ffe082'}">${fiyat}</b></div>
+      <div class="tt-aciklama">${m.aciklama}</div>`;
+    tooltipKonumla(e);
+  }
+  function kilitTooltipGoster(grup, idx, e) {
+    const gereken = idx < 6 ? 'Hızlı Korvet (15 Top)' : idx < 8 ? 'Savaş Kalyonu (20 Top)' : '★ Büyük Fırkateyn (25 Top)';
+    const gerekenOn = idx < 3 ? 'Hızlı Korvet (3 Ön)' : idx < 4 ? 'Savaş Kalyonu (4 Ön)' : '★ Büyük Fırkateyn (5 Ön)';
+    tooltip.innerHTML = `
+      <div class="tt-baslik"><b style="color:#ffd878">🔒 Kilitli Top Yuvası</b></div>
+      <div class="tt-aciklama">Mevcut gemin (<b>${aktifKap.gemiAd}</b>) bu yuvayı desteklemiyor.</div>
+      <div class="tt-satir"><span>Açmak İçin Gerekli Gemi</span><b style="color:#8ceeff">${grup === 'onToplar' ? gerekenOn : gereken}</b></div>
+      <div class="tt-ipucu">[B] Pazar &amp; Gemiler sekmesinden daha büyük gemi alabilirsin!</div>`;
+    tooltipKonumla(e);
   }
   function tooltipGizle() { tooltip.style.display = 'none'; }
 
@@ -362,7 +430,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     const esya = kutular[cantaIdx];
     if (!esya) return false;
     if (hedefGrup === 'solToplar' || hedefGrup === 'sagToplar' || hedefGrup === 'onToplar') {
-      if (esya.tip !== 'top') return false;
+      if (esya.tip !== 'top' || hedefSlotIdx >= grupKap(hedefGrup)) return false;
       const eski = takili[hedefGrup][hedefSlotIdx];
       takili[hedefGrup][hedefSlotIdx] = esya;
       kutular[cantaIdx] = eski;
@@ -397,13 +465,15 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     if (!esya) return false;
     if (esya.tip === 'top') {
       for (const grup of ['solToplar', 'sagToplar', 'onToplar']) {
-        const bos = takili[grup].findIndex(x => !x);
+        const cap = grupKap(grup);
+        const bos = takili[grup].slice(0, cap).findIndex(x => !x);
         if (bos >= 0) return yuvayaTak(cantaIdx, grup, bos);
       }
-      // Hepsi doluysa en düşük seviye/hasarlı topu değiştir
+      // Tüm açık yuvalar doluysa en düşük seviye/hasarlı topu değiştir
       let enZayifGrup = 'solToplar', enZayifIdx = 0, enAz = 1e9;
       for (const grup of ['solToplar', 'sagToplar', 'onToplar']) {
-        takili[grup].forEach((t, idx) => {
+        const cap = grupKap(grup);
+        takili[grup].slice(0, cap).forEach((t, idx) => {
           const skor = (t?.sv || 0) * 100 + (t?.hasar || 0);
           if (skor < enAz) { enAz = skor; enZayifGrup = grup; enZayifIdx = idx; }
         });
@@ -433,10 +503,11 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     return true;
   }
 
-  // Bir bordadaki tüm boş yuvaları çantadaki toplarla hızlı doldur!
+  // Bir bordadaki tüm açık boş yuvaları çantadaki toplarla hızlı doldur!
   function bordaDoldur(grup) {
     let eklenen = 0;
-    for (let i = 0; i < takili[grup].length; i++) {
+    const cap = grupKap(grup);
+    for (let i = 0; i < cap; i++) {
       if (takili[grup][i]) continue;
       // Çantadaki en yüksek seviyeli topu bul
       let enIdx = -1, enSkor = -1;
@@ -480,24 +551,35 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     return 1e9;
   }
 
-  // ---- Mini Ekipman Yuvası Çizici (Sol 10 dikey · Sağ 10 dikey · Ön 5 yatay · Yelken 5 yatay) ----
+  // ---- Mini Ekipman Yuvası Çizici (Kademeli Gemi Kapasitesi: açık + kilitli 🔒 yuvalar!) ----
   function miniYuvaDiz(kap, grup, baslik, liste, statMetin, doldurButon = false, dikey = false) {
     if (!kap) return;
-    const dolu = liste.filter(Boolean).length;
+    const acikLimit = grup === 'yelkenler' ? liste.length : grupKap(grup);
+    const dolu = liste.slice(0, acikLimit).filter(Boolean).length;
     const enIyiTop = grup !== 'yelkenler' ? enIyiTopPuani() : 0;
     kap.innerHTML = `
       <div class="borda-bas">
-        <span><b>${baslik}</b> <small>(${dolu}/${liste.length})</small></span>
-        <span class="borda-stat">${statMetin}${doldurButon && dolu < liste.length ? `<button class="doldur-btn" data-doldur="${grup}">Doldur</button>` : ''}</span>
+        <span><b>${baslik}</b> <small>(${dolu}/${acikLimit})</small></span>
+        <span class="borda-stat">${statMetin}${doldurButon && dolu < acikLimit ? `<button class="doldur-btn" data-doldur="${grup}">Doldur</button>` : ''}</span>
       </div>
       <div class="mini-izgara${dikey ? ' dikey' : ''}"></div>`;
     kap.querySelector('[data-doldur]')?.addEventListener('click', () => bordaDoldur(grup));
     const izg = kap.querySelector('.mini-izgara');
     liste.forEach((esya, idx) => {
+      const kilitli = idx >= acikLimit;
+      const cell = document.createElement('div');
+      if (kilitli) {
+        cell.className = 'mini-yuva kilitli';
+        cell.textContent = '🔒';
+        cell.addEventListener('mouseenter', e => kilitTooltipGoster(grup, idx, e));
+        cell.addEventListener('mousemove', e => kilitTooltipGoster(grup, idx, e));
+        cell.addEventListener('mouseleave', tooltipGizle);
+        izg.appendChild(cell);
+        return;
+      }
       const sv = esya ? (esya.sv || 1) : 0;
       const kalite = !esya ? 0 : (esya.tip === 'top' || esya.tip === 'yelken') ? (esya.para === 'inci' || sv >= 2 ? 3 : 2) : sv;
       const enIyiMi = esya && esya.tip === 'top' && enIyiTop > 0 && esyaPuan(esya) >= enIyiTop - 5;
-      const cell = document.createElement('div');
       cell.className = 'mini-yuva' + (esya ? ` dolu kalite-${kalite}` : '') + (enIyiMi ? ' en-iyi' : '');
       if (esya) {
         cell.draggable = true;
@@ -552,15 +634,15 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     if (!kusbakisiGemiEl) return;
     const g = takili.govde, y = anaYelkenAl();
     const yelRenk = floatRenk(y.temelRenk, y.float ?? .1);
-    const solNamlular = takili.solToplar.map((t, i) => {
+    const solNamlular = takili.solToplar.slice(0, aktifKap.sol).map((t, i) => {
       const cy = 84 + i * 16.5;
       return `<rect x="20" y="${cy - 2.2}" width="16" height="4.4" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
     }).join('');
-    const sagNamlular = takili.sagToplar.map((t, i) => {
+    const sagNamlular = takili.sagToplar.slice(0, aktifKap.sag).map((t, i) => {
       const cy = 84 + i * 16.5;
       return `<rect x="144" y="${cy - 2.2}" width="16" height="4.4" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
     }).join('');
-    const onNamlular = takili.onToplar.map((t, i) => {
+    const onNamlular = takili.onToplar.slice(0, aktifKap.on).map((t, i) => {
       const cx = 66 + i * 12;
       return `<rect x="${cx - 2.2}" y="28" width="4.4" height="14" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
     }).join('');
@@ -885,11 +967,11 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
   statlariBildir(true);
   ciz();
 
-  // Admin Test yardımcıları: 25 topu (Altın veya İnci) ve 5 yelkeni tek tıkla fulle!
+  // Admin Test yardımcıları: aktif geminin tüm açık top yuvalarını ve 5 yelkeni tek tıkla fulle!
   function toplariFulle(sv = 2) {
-    takili.solToplar = Array.from({ length: 10 }, () => topUret(sv));
-    takili.sagToplar = Array.from({ length: 10 }, () => topUret(sv));
-    takili.onToplar  = Array.from({ length: 5 },  () => topUret(sv));
+    takili.solToplar = Array.from({ length: 10 }, (_, i) => i < aktifKap.sol ? topUret(sv) : null);
+    takili.sagToplar = Array.from({ length: 10 }, (_, i) => i < aktifKap.sag ? topUret(sv) : null);
+    takili.onToplar  = Array.from({ length: 5 },  (_, i) => i < aktifKap.on  ? topUret(sv) : null);
     statlariBildir(false); kaydet(); ciz();
   }
   function yelkenleriFulle(sv = 2, fl = .02) {
@@ -899,6 +981,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     statlariBildir(false); kaydet(); ciz();
   }
   function sifirlaAdmin() {
+    aktifKap = { sol: 4, sag: 4, on: 2, gemiAd: 'Klasik Şalopa' };
     varsayilanYukle();
     govdeTakildi(takili.govde, true);
     yelkenTakildi(anaYelkenAl(), true);
@@ -910,8 +993,10 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
   return {
     get acik() { return acik; },
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
+    get aktifKap() { return aktifKap; },
     acKapa, esyaEkle, esyaCikar, yelkenBirlestir,
-    toplariFulle, yelkenleriFulle, sifirlaAdmin,
+    gemiKapasiteAyarla, toplariFulle, yelkenleriFulle, sifirlaAdmin,
+    tooltipGoster, gemiTooltipGoster, tooltipGizle,
     kutular: () => kutular
   };
 }

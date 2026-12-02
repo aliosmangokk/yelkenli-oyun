@@ -357,6 +357,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .ter-satir.gorev.hazir{border-color:#ffd56b;box-shadow:0 0 12px rgba(255,213,107,.25)}
 .ter-ikon{width:76px;height:76px;flex-shrink:0;border-radius:3px;background:radial-gradient(circle at 50% 45%,#221c16,#0d0b09);border:2px solid #756042;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ter-ikon svg,.ter-ikon .top-ikon-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.ter-ikon.gemi-vitrin{width:116px;height:76px;border-width:2px;box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 4px 12px rgba(0,0,0,.6)}
+.ter-ikon.gemi-vitrin img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.ter-satir:hover .ter-ikon.gemi-vitrin img{transform:scale(1.07)}
+.mini-yuva.kilitli{opacity:.42;cursor:not-allowed;background:repeating-linear-gradient(135deg,#120e0a,#120e0a 5px,#1a140e 5px,#1a140e 10px);border-color:#3a2f22;font-size:15px;color:#9c845d}
 .ter-alt-sekmeler{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .ter-alt-sekmeler button{padding:5px 10px;border-radius:2px;border:1px solid #6b583d;background:#1b1510;color:#cbb894;font:700 10.5px/1 var(--serif);cursor:pointer}
 .ter-alt-sekmeler button.aktif{background:#4c3820;border-color:#f0cf84;color:#fff2cc}
@@ -401,14 +405,84 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #denize-acil-btn:hover{filter:brightness(1.14)}
 .giris-ipucu{margin-top:14px;font:600 11px/1.5 -apple-system,sans-serif;color:rgba(205,190,164,.72)}
 
-/* Metin2 Tooltip & Ganimet Toast */
-#env-tooltip{position:fixed;display:none;z-index:30;width:262px;padding:11px 12px;border-radius:2px;pointer-events:none;color:#efe5d2;
-  background:linear-gradient(180deg,#1f1914,#0f0d0a);border:1.5px solid #967c54;outline:1px solid #000;box-shadow:0 12px 30px rgba(0,0,0,.9)}
-.tt-baslik{display:flex;align-items:center;gap:7px;font:700 13px/1.2 var(--serif);margin-bottom:3px}
-.tt-renk{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
-.tt-kademe{font:700 10.5px/1.2 -apple-system,sans-serif;margin-bottom:6px}
-.tt-satir{display:flex;justify-content:space-between;font:600 10.5px/1.2 -apple-system,sans-serif;color:#ccc;margin-bottom:5px;font-variant-numeric:tabular-nums}
-.tt-ipucu{margin-top:6px;font:600 10px/1.2 var(--serif);color:#e2c480}
+/* Büyük AAA Eşya & Gemi Önizleme Kartı (Tooltip) */
+#env-tooltip{position:fixed;display:none;z-index:50;width:376px;padding:15px 17px;border-radius:4px;pointer-events:none;color:#f2e7d2;
+  background:linear-gradient(180deg,#241d16,#100d0a);border:2px solid #b5945c;outline:2px solid #000;
+  box-shadow:0 18px 46px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,228,168,.22)}
+.tt-ust-esya{display:flex;gap:14px;align-items:center;margin-bottom:11px;padding-bottom:10px;border-bottom:1px solid rgba(181,148,92,.32)}
+.tt-buyuk-ikon{width:96px;height:96px;flex-shrink:0;border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,#2a2219,#0c0a08);border:2px solid #8a7048;box-shadow:inset 0 2px 10px rgba(0,0,0,.8)}
+.tt-buyuk-ikon svg,.tt-buyuk-ikon img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.9))}
+.tt-gemi-vitrin{width:100%;height:192px;border-radius:4px;overflow:hidden;margin-bottom:11px;position:relative;
+  border:2px solid #9c7e4c;box-shadow:inset 0 0 18px rgba(0,0,0,.8),0 6px 18px rgba(0,0,0,.7)}
+.tt-gemi-vitrin img{width:100%;height:100%;object-fit:cover;display:block}
+.tt-gemi-rozet{position:absolute;top:8px;left:8px;padding:4px 9px;border-radius:2px;background:rgba(10,8,6,.84);
+  border:1px solid rgba(242,206,128,.7);font:700 11px/1 var(--serif);letter-spacing:.8px;color:#ffe296;text-transform:uppercase}
+.tt-baslik{display:flex;align-items:center;gap:8px;font:700 17px/1.2 var(--serif);margin-bottom:4px;letter-spacing:.3px}
+.tt-renk{width:13px;height:13px;border-radius:2px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
+.tt-kademe{font:700 12.5px/1.3 -apple-system,sans-serif;margin-bottom:4px}
+.tt-satir{display:flex;justify-content:space-between;align-items:center;font:600 13.5px/1.35 -apple-system,sans-serif;color:#d6cbb6;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.tt-satir b{font-size:14.5px;color:#fff4dc}
+.tt-ozellik{font:700 13px/1.3 -apple-system,sans-serif;margin:8px 0;padding:6px 9px;border-radius:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.tt-aciklama{font:500 12.5px/1.45 -apple-system,sans-serif;color:#cbbca0;margin:8px 0 4px}
+.tt-ipucu{margin-top:9px;padding-top:8px;border-top:1px solid rgba(181,148,92,.25);font:700 11.5px/1.3 var(--serif);color:#ebd08e}
+#env-tooltip .env-float-bar{height:10px;margin:8px 0 4px;border-radius:2px}
+#env-tooltip .env-float-pin{top:-4px;width:5px;height:16px}
+
+/* ---- 2D Ekran-Uzayı Kristal Net Hasar & Komple Yeni Animasyonlu Kritik Vuruş ---- */
+#hasar-katman{position:fixed;inset:0;pointer-events:none;z-index:24;overflow:hidden}
+.h-yazi{position:fixed;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;
+  font:900 28px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.5px;
+  color:#fff8e4;text-shadow:0 3px 0 #1a0c04,-2px -2px 0 #1a0c04,2px -2px 0 #1a0c04,-2px 2px 0 #1a0c04,2px 2px 0 #1a0c04,0 6px 14px rgba(0,0,0,.95);
+  animation:hasarUcus 1.15s cubic-bezier(.16,.84,.34,1) forwards}
+.h-yazi.alinan{font-size:24px;color:#ff6e62}
+.h-yazi.odul{font:900 30px/1 var(--serif);color:#8cf2ff;text-shadow:0 3px 0 #08202c,0 0 18px rgba(100,235,255,.75),0 5px 14px #000}
+.h-yazi.sifa{font-size:22px;color:#6effb8}
+@keyframes hasarUcus{
+  0%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-20%) scale(.55)}
+  16%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-65%) scale(1.22)}
+  34%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-85%) scale(1)}
+  78%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-145%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-190%) scale(.9)}
+}
+/* KRİTİK VURUŞ: Dev darbe oturması + sarsılma + şok halkası + ateş-altın degrade */
+.h-yazi.kritik{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  animation:kritikDarbe 1.65s cubic-bezier(.15,.88,.28,1) forwards;z-index:26
+}
+.h-kritik-halka{
+  position:absolute;left:50%;top:55%;width:34px;height:34px;border-radius:50%;
+  border:4px solid #ffd859;box-shadow:0 0 24px #ff7b1c,inset 0 0 16px #fff2a8;
+  transform:translate(-50%,-50%);animation:kritikHalka .52s ease-out forwards;pointer-events:none
+}
+.h-kritik-etiket{
+  font:900 15px/1 var(--serif);letter-spacing:2.4px;color:#fff6cc;text-transform:uppercase;
+  padding:3px 10px;border-radius:2px;background:linear-gradient(180deg,#d93814,#7a1406);
+  border:1.5px solid #ffe072;box-shadow:0 0 16px rgba(255,115,24,.9),0 3px 8px #000
+}
+.h-kritik-sayi{
+  font:900 52px/.95 "Arial Black",Impact,-apple-system,sans-serif;letter-spacing:-1px;
+  background:linear-gradient(180deg,#fffef0 0%,#ffe152 42%,#ff7a14 82%,#d9260a 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #3a0c00) drop-shadow(0 0 16px rgba(255,130,20,.95)) drop-shadow(0 8px 18px rgba(0,0,0,.95))
+}
+.h-kritik-ek{
+  font:800 13px/1 -apple-system,sans-serif;color:#ffe694;
+  text-shadow:0 2px 4px #000,0 0 8px rgba(255,140,30,.9)
+}
+@keyframes kritikDarbe{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(2.7) rotate(-6deg)}
+  11%{opacity:1;transform:translate(-50%,-55%) scale(.86) rotate(4deg)}
+  18%{opacity:1;transform:translate(calc(-50% + 5px),-60%) scale(1.18) rotate(-3deg)}
+  24%{opacity:1;transform:translate(calc(-50% - 4px),-64%) scale(.96) rotate(2deg)}
+  31%{opacity:1;transform:translate(-50%,-68%) scale(1.04) rotate(0deg)}
+  75%{opacity:1;transform:translate(-50%,-115%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-165%) scale(.88)}
+}
+@keyframes kritikHalka{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.4);border-width:6px}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(4.2);border-width:1px}
+}
 #ganimet-toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
   padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;
   background:linear-gradient(180deg,#2e2318,#14100b);
@@ -419,8 +493,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 </head>
 <body>
 <div id="wrap"></div>
+<div id="hasar-katman"></div>
 <div id="ust">
-<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-6: silah/yetenek · F: Tersane</span>
+<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-6: silah/yetenek · Z: Envanter · B: Satın Al</span>
 <span class="kutu" id="ekonomi-kutu">
   <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
   <span>Altın <b id="ui-altin">250</b></span>

@@ -35,35 +35,39 @@ export const YELKEN_SEVIYELER = [
   { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
 ];
 
-// Pazar & Tersane Gemi Modelleri (Büyük Fırkateyn = 75 İnci Top = 375 İnci!)
+// Pazar & Tersane Gemi Modelleri (Kademeli top kapasitesi: 10 → 15 → 20 → 25 · Büyük Fırkateyn = 75 İnci Top = 375 İnci!)
 export const GEMI_MODELLERI = [
   {
     id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Başlangıç Gemisi',
     para: 'altin', fiyat: 0, maxHp: 100, olcek: 1.00,
+    solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
     hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
     renkKod: '#d8b478', kaliteSinif: 1,
-    aciklama: 'Sade klasik kahverengi ahşap başlangıç gemisi.'
+    aciklama: 'Sade klasik kahverengi başlangıç gemisi. Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
   },
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Çevik Savaş Gemisi',
     para: 'altin', fiyat: 2400, maxHp: 145, olcek: 1.08,
+    solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 5, donusEk: 8, hasarC: 1.05, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
-    aciklama: 'Hızlı manevra ve çevik dönüşler için tasarlanmış orta sınıf gemi.'
+    aciklama: 'Hızlı manevra ve çevik dönüşler için orta sınıf savaş gemisi. Toplam 15 top yuvası (6+6+3).'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Ağır İnci Kalyonu',
     para: 'inci', fiyat: 175, maxHp: 195, olcek: 1.22,
+    solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
     hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
-    aciklama: '35 İnci Top değerinde kalın gövdeli, yüksek canlı ağır kalyon.'
+    aciklama: '35 İnci Top değerinde kalın gövdeli, yüksek canlı ağır kalyon. Toplam 20 top yuvası (8+8+4).'
   },
   {
     id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Efsane Sancak Gemisi',
     para: 'inci', fiyat: 375, maxHp: 250, olcek: 1.38,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
-    aciklama: '75 İnci Topa denk (375 İnci) efsanevi sancak gemisi · 250 Can · +%15 Hasar · +10m Menzil.'
+    aciklama: '75 İnci Topa denk (375 İnci) efsanevi sancak gemisi · 250 Can · Tam 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
   }
 ];
 
