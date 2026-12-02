@@ -26,12 +26,12 @@ const isaret = isaretlerKur(S);
 const oyuncu = yeniGemi({ ...LIMAN.baslangic }); // oyun başlangıç limanının içinden başlar
 let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
-const oyuncuG = { halka: gemiHalkasi(S, 0xd8b670, true), can: canCubugu(S, '#4e8d52'), kalkan: kalkanBalonu(S, 0xdcb464) };
-const STILLER = [{ yelken: 0x2b2724, bayrak: 0x8c221a }, { yelken: 0x6e231c, bayrak: 0x151515 }, { yelken: 0x253245, bayrak: 0xb88b2e }];
+const oyuncuG = { halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a), can: canCubugu(S, '#4fb3e8'), kalkan: kalkanBalonu(S, 0x55f0b0) };
+const STILLER = [{ yelken: 0x35312d, bayrak: 0xb3261e }, { yelken: 0x8a2a20, bayrak: 0x151515 }, { yelken: 0x2f4060, bayrak: 0xd9a521 }];
 const dusmanlar = STILLER.map((stil, i) => {
   const s = yeniGemi({ ph: i * 1.7 }); dusmanYerlestir(s, oyuncu, true);
   const mesh = dusmanGemisi(ana, stil); S.add(mesh);
-  return { s, mesh, halka: gemiHalkasi(S, 0xa84236, false), can: canCubugu(S, '#a8342a'), kalkan: kalkanBalonu(S, 0xb84032) };
+  return { s, mesh, halka: gemiHalkasi(S, 0xe2483d), can: canCubugu(S, '#5fd16f'), kalkan: kalkanBalonu(S, 0xff4a3a) };
 });
 modelYukle(ana.grup, dusmanlar.map(d => d.mesh));
 
@@ -369,8 +369,8 @@ function adim(dt) {
   // kıç izi: kısa (eskisinin ~%40'ı), geniş ve hafif
   if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
-  // Envanter (Z) açıkken kamera gemiye yumuşakça yaklaşıp sol vitrine alır → yelken/gövde değişimini canlı 3D yakından izlersin!
-  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 46 : yakinlik, dt, env.acik ? 14 : 0);
+  // Büyük ekran Envanter (Z) açıkken kamera tam ortadaki canlı 3D vitrin penceresine yakınlaşır!
+  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 40 : yakinlik, dt, 0);
   yetGuncelle();
   if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;

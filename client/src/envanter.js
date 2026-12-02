@@ -2,16 +2,15 @@ import { AYAR } from '../../shared/sim.js';
 import { floatRenk } from './render/gemi.js';
 
 // 1) YELKEN SERİLERİ — her serinin kendine has uzaktan net okunan büyük deseni var!
-// 1) YELKEN SERİLERİ — koyu sinematik denizin üstünde mücevher gibi parlayan canlı renkler + net büyük desenler!
 export const YELKEN_SERILERI = [
-  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#1fb55e', amblem: '#ffe078', amblem2: '#ffffff', desen: 'pusula' },
-  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#cc2c22', amblem: '#fff0d0', amblem2: '#1a1512', desen: 'kurukafa' },
-  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#296ad4', amblem: '#ffd966', amblem2: '#ffffff', desen: 'tac' },
-  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#e6a822', amblem: '#24160a', amblem2: '#fff2c2', desen: 'gunes' },
-  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#25313e', amblem: '#f5c24c', amblem2: '#d94030', desen: 'kurukafa' },
-  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#8336cc', amblem: '#ffe280', amblem2: '#ffffff', desen: 'simsek' },
-  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1eb3b5', amblem: '#fff6da', amblem2: '#14262c', desen: 'capa' },
-  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f4efe2', amblem: '#22262c', amblem2: '#d6a43a', desen: 'pusula' }
+  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#1fb05c', amblem: '#f7d872', amblem2: '#ffffff', desen: 'pusula' },
+  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#c82b22', amblem: '#f5e6c8', amblem2: '#1a1512', desen: 'kurukafa' },
+  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#2864c8', amblem: '#f6d269', amblem2: '#ffffff', desen: 'tac' },
+  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#e0a524', amblem: '#2a180a', amblem2: '#fff2c2', desen: 'gunes' },
+  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#222d3a', amblem: '#f0be52', amblem2: '#d94534', desen: 'kurukafa' },
+  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#7c34bd', amblem: '#ffe082', amblem2: '#ffffff', desen: 'simsek' },
+  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1ca6a6', amblem: '#fff5d8', amblem2: '#143038', desen: 'capa' },
+  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f2ede2', amblem: '#232830', amblem2: '#c99b32', desen: 'pusula' }
 ];
 
 // 2) GÖVDE BOYALARI
@@ -116,13 +115,15 @@ function esyaIkonSVG(esya) {
   </svg>`;
 }
 
-const KAYIT_ANAHTAR = 'yelkenli_envanter_v4';
-const KUTU_SAYISI = 30; // 5x6 Metin2 ızgarası
+const KAYIT_ANAHTAR = 'yelkenli_envanter_v3';
+const KUTU_SAYISI = 42; // 6x7 büyük ekran Metin2 ızgarası
 
 export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTakildi, sesDusen, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const kapatBtn = document.getElementById('env-kapat');
+  const vitrin = document.getElementById('env-vitrin');
+  const statBar = document.getElementById('env-statlar');
   const tooltip = document.getElementById('env-tooltip');
   const yeniRozet = document.getElementById('alt-env-rozet');
   const sekmeler = [...document.querySelectorAll('#env-sekmeler button')];
@@ -142,19 +143,12 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
     zipkin: zipkinOlustur('demir_z')
   };
 
-  function renkTazele(e) {
-    if (e && e.tip === 'yelken') {
-      const s = YELKEN_SERILERI.find(x => x.id === e.seriId);
-      if (s) { e.temelRenk = s.temelRenk; e.amblem = s.amblem; e.amblem2 = s.amblem2; e.desen = s.desen; }
-    }
-    return e;
-  }
   function yukle() {
     try {
       const ham = JSON.parse(localStorage.getItem(KAYIT_ANAHTAR) || 'null');
       if (ham && Array.isArray(ham.kutular) && ham.takili?.yelken && ham.takili?.govde && ham.takili?.top && ham.takili?.zipkin) {
-        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => renkTazele(ham.kutular[i] || null));
-        takili = ham.takili; renkTazele(takili.yelken);
+        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => ham.kutular[i] || null);
+        takili = ham.takili;
         return;
       }
     } catch {}
@@ -216,6 +210,17 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
         <div class="ekip-ad" style="color:${z.renkKod}">${z.ad}</div>
         <div class="ekip-alt"><span>Zıpkın Gücü</span><b>${z.zipkinGuc}</b></div>
       </div>`;
+    if (statBar) {
+      const topHasar = Math.round(AYAR.hasar * t.hasarCarpan);
+      const agirHasar = Math.round(AYAR.ortaHasar * t.hasarCarpan);
+      const dolum = (AYAR.solBekleme * t.dolumCarpan).toFixed(2);
+      statBar.innerHTML = `
+        <span>Borda Hasarı <b>${topHasar}</b></span>
+        <span>Ağır Salvo <b>${agirHasar}</b></span>
+        <span>Sol Dolum <b>${dolum} sn</b></span>
+        <span>Zıpkın Gücü <b>${z.zipkinGuc}</b></span>
+        <span>Yelken Float <b>%${k.yuzde}</b></span>`;
+    }
   }
 
   function tooltipGoster(esya, e) {
@@ -296,11 +301,12 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
           hucre.addEventListener('dragstart', e => {
             suruklenenIdx = i; hucre.classList.add('surukleniyor');
             e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i));
-            slotEl[esya.tip]?.classList.add('hedef-hazir'); tooltipGizle();
+            slotEl[esya.tip]?.classList.add('hedef-hazir'); vitrin?.classList.add('hedef-hazir'); tooltipGizle();
           });
           hucre.addEventListener('dragend', () => {
             suruklenenIdx = -1; hucre.classList.remove('surukleniyor');
             Object.values(slotEl).forEach(el => el.classList.remove('hedef-hazir', 'hedef-ustu'));
+            vitrin?.classList.remove('hedef-hazir', 'hedef-ustu');
           });
           hucre.addEventListener('mouseenter', e => tooltipGoster(esya, e));
           hucre.addEventListener('mousemove', e => tooltipGoster(esya, e));
@@ -335,13 +341,14 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
       if (suruklenenIdx >= 0) { tak(suruklenenIdx, tip); suruklenenIdx = -1; }
     });
   });
-  // Doğrudan canlı 3D gemi üzerine sürükleyip bırakma (otomatik ilgili yuvaya takar!)
-  if (canvasEl) {
-    canvasEl.addEventListener('dragover', e => { if (suruklenenIdx >= 0) e.preventDefault(); });
-    canvasEl.addEventListener('drop', e => {
-      if (suruklenenIdx >= 0) { e.preventDefault(); tak(suruklenenIdx); suruklenenIdx = -1; }
+  // Orta canlı 3D gemi vitrini + canvas üzerine bırakma (otomatik ilgili yuvaya takar!)
+  [vitrin, canvasEl].filter(Boolean).forEach(hedefAlan => {
+    hedefAlan.addEventListener('dragover', e => { if (suruklenenIdx >= 0) { e.preventDefault(); vitrin?.classList.add('hedef-ustu'); } });
+    hedefAlan.addEventListener('dragleave', () => vitrin?.classList.remove('hedef-ustu'));
+    hedefAlan.addEventListener('drop', e => {
+      if (suruklenenIdx >= 0) { e.preventDefault(); vitrin?.classList.remove('hedef-ustu', 'hedef-hazir'); tak(suruklenenIdx); suruklenenIdx = -1; }
     });
-  }
+  });
   // Kategori filtre sekmeleri
   sekmeler.forEach(btn => btn.addEventListener('click', () => {
     aktifFiltre = btn.dataset.filtre;

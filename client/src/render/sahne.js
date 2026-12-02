@@ -4,10 +4,10 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-// Renderer, sahne, sabit açılı 2.5D kamera, altın saat güneş ışığı ve olgun sinematik renk düzeltme.
-export const SIS = new THREE.Color(0x163642);
-// Güneş hafif sol-önden sıcak altın saat açısıyla vurur: yelkenler ve ahşap dokular derin ışık-gölge kazanır.
-export const GUNES = new THREE.Vector3(-.55, .74, .38).normalize();
+// Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + parlama + renk düzeltme).
+export const SIS = new THREE.Color(0x3a9fbd);
+// Güneş hafif sol-önden vurur: yelkenlerin kameraya bakan yüzü doğrudan sıcak güneş ışığı alır, renkler ve kıvrımlar patlar.
+export const GUNES = new THREE.Vector3(-.52, .80, .42).normalize();
 // Kamera yönü: hep aynı açı (yaklaşık 55° yukarıdan, hafif sağdan). Ortografik kamera → perspektif bozulması yok, gerçek 2.5D görünüm.
 export const KAMERA_YON = new THREE.Vector3(.12, .82, .56).normalize();
 // Kameranın ekran-sağ ve ekran-yukarı yönleri (dünya uzayında): 2.5D ada görsellerini zemine eşlemek için.
@@ -28,8 +28,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   let gorus = 148; // ekranın dikeyde gösterdiği dünya yüksekliği (büyüdükçe daha geniş alan)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
-  S.add(new THREE.HemisphereLight(0xdff0fc, 0x1a3b48, .88));
-  const gunes = new THREE.DirectionalLight(0xffe8c2, 1.62); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
+  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
   Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
@@ -39,21 +39,11 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
     : undefined;
   const kompozitor = new EffectComposer(R, hedef);
   kompozitor.addPass(new RenderPass(S, C));
-  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .28, .42, .86));
-  // Renkli sinematik filmik ton: zengin doygunluk (1.18), ACES kontrast, sıcak altın saat ışığı + derin sinema gölgeleri.
+  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .28, .4, .92));
   kompozitor.addPass(new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;
-void main(){
-  vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb*1.08;
-  x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14); // ACES filmik eğri (patlama & parlamalar gerçekçi parlar)
-  float l=dot(x,vec3(.299,.587,.114));
-  x=mix(vec3(l),x,1.18); // canlı, zengin sinema doygunluğu
-  x=mix(x*vec3(.92,.99,1.06),x*vec3(1.07,1.01,.93),smoothstep(.16,.76,l)); // serin derin gölge + sıcak altın güneş
-  x*=mix(.72,1.,smoothstep(.96,.32,length(vUv-.5)));
-  gl_FragColor=vec4(clamp(x,0.,1.),1.);
-}`
+    fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.299,.587,.114));x=mix(vec3(l),x,1.2);x=(x-.5)*1.1+.5;x*=vec3(1.04,1.,.95);x*=mix(.7,1.,smoothstep(.95,.35,length(vUv-.5)));gl_FragColor=vec4(clamp(x,0.,1.),1.);}`
   }));
 
   const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();

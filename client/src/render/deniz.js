@@ -33,32 +33,29 @@ void main(){vec2 p=vW.xz;vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
 vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b; // raf: geniş kumlu sığlık · kum: kıyıya yakın · kiyi: keskin kıyı çizgisi
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=fbm(p*.03-vec2(0.,t*.01)),n3=fbm(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.80,.75,.58);float parilti=.22;
-// Zengin Sinematik Karayip Denizi: koyu ama canlı mücevher turkuaz-petrol derinliği + altın saat yansıması
-col=mix(vec3(.048,.215,.285),vec3(.098,.325,.395),smoothstep(.28,.74,b));
-{vec2 cq=p*.12+vec2(t*.09,t*.06);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.35)),9.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.28)),9.);
-col+=vec3(.09,.15,.16)*ca*.34;}
-float dalgaCizgi=smoothstep(.76,.96,.5+.5*sin(q.y*.75+fbm(q*vec2(.04,.14)+vec2(t*.02,0.))*8.+t*.25))*smoothstep(.45,.8,b2);
-col=mix(col,vec3(.26,.46,.50),dalgaCizgi*.24);
-col*=.95+.08*n3;vec3 sigRenk=vec3(.14,.42,.46);
-// --- Gerçekçi kıyı: doğal kumlu sığlık, kıyı köpüğü ve ıslak kum ---
-float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum);
-vec3 dipKum=kumRenk*(.82+.32*fbm(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+fbm(p*.09)*5.));
-vec3 sigSu=mix(sigRenk,dipKum*vec3(.72,.88,.84),pow(r2,1.35)*.86);
-col=mix(col,sigSu,r1*.84);
-vec2 cq=p*.16+vec2(t*.11,t*.07);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.32)),12.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.25)),12.);
-col+=vec3(.08,.11,.10)*ca*r1*.26;
+vec3 col;vec3 kumRenk=vec3(.84,.82,.64);float parilti=.06;
+// Koyu Lagün (kullanıcının nihai seçimi, 3 Ara): koyu turkuaz zemin + yavaşça kıvrılan ağ (kostik) çizgileri
+col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
+{vec2 cq=p*.13+vec2(t*.11,t*.07);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.4)),8.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.3)),8.);
+col+=vec3(.13,.18,.17)*ca*.42;}col*=.97+.05*n3;vec3 sigRenk=vec3(.20,.58,.62);
+// --- Windward tarzı kıyı: geniş kumlu raf, suyun altından görünen kum, kıyı köpüğü, ıslak kum ---
+float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum); // geniş ve yumuşak: koyu denizden sığlığa sert sıçrama yok
+vec3 dipKum=kumRenk*(.84+.3*fbm(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+fbm(p*.09)*5.)); // dipteki dalgalı kum
+vec3 sigSu=mix(sigRenk,dipKum*vec3(.78,1.,.96),pow(r2,1.3)*.9);   // sığ su: kum rengini taşıyan berrak turkuaz
+col=mix(col,sigSu,r1*.88);
+vec2 cq=p*.16+vec2(t*.12,t*.08);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.35)),12.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.28)),12.);
+col+=vec3(.12,.16,.14)*ca*r1*.35;                         // sığlıkta ışık oyunları
 float bant=smoothstep(.02,.16,kiyi)*(1.-smoothstep(.34,.5,kiyi));
-float kopuk=bant*(.55+.45*sin(t*1.3-kiyi*18.+fbm(p*.35)*6.))*smoothstep(.28,.6,fbm(p*.45+vec2(t*.08,0.)));
-col=mix(col,vec3(.84,.88,.87),kopuk*.52);
-col=mix(col,kumRenk*.90,smoothstep(.4,.62,kiyi)*.78);
-col+=vec3(.035)*clamp(vW.y*2.,-1.,1.);
-vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.28);col+=pow(max(dot(reflect(-sun,nn),v),0.),64.)*vec3(1.,.90,.70)*parilti;
+float kopuk=bant*(.55+.45*sin(t*1.3-kiyi*18.+fbm(p*.35)*6.))*smoothstep(.3,.62,fbm(p*.45+vec2(t*.08,0.)));
+col=mix(col,vec3(.9,.96,.95),kopuk*.4);                  // kıyıya vuran köpük
+col=mix(col,kumRenk*.95,smoothstep(.4,.62,kiyi)*.8);      // ıslak kum (adanın yumuşak kenarının altı)
+col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
+vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*parilti;
 gl_FragColor=vec4(col,1.);}`
   });
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz); // önce deniz, sonra ada katmanı, sonra gemiler
-  // Gemi gölgelerini suya düşüren derin saydam düzlem.
-  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .66 }));
+  // Gemi gölgelerini suya düşüren saydam düzlem.
+  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .55 }));
   golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
   return {
     // Ada i'nin kıyı maskelerini ve zemine eşleme bilgisini verir.

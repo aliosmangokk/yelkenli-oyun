@@ -5,43 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yelkenli Oyun</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{
+  --demir:#110f0d;
+  --demir2:#1c1814;
+  --pirinc:#9e8256;
+  --pirinc-parlak:#d4b67c;
+  --yazi:#e8dcc4;
+  --serif:Georgia,"Times New Roman",serif;
+}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #wrap{position:fixed;inset:0}
-#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6);z-index:8}
-#ust .kutu{background:rgba(10,22,36,.58);border:1px solid rgba(255,220,160,.15);backdrop-filter:blur(6px);padding:5px 11px;border-radius:8px}
+
+/* ---- Üst Bilgi Şeridi (Oyma Demir & Antik Pirinç Tema) ---- */
+#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;color:var(--yazi);font-size:12.5px;text-shadow:0 1px 2px #000;z-index:8}
+#ust .kutu{background:linear-gradient(180deg,rgba(26,21,16,.88),rgba(13,11,9,.94));border:1px solid rgba(158,130,86,.58);box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),0 4px 12px rgba(0,0,0,.55);padding:5px 11px;border-radius:2px}
 #ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
-#yetenekler{position:fixed;top:56px;left:14px;display:flex;gap:12px;pointer-events:none;z-index:9}
-.yet{position:relative;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px}
-.yet-kutu{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;
-  background:radial-gradient(circle at 30% 22%,rgba(54,44,34,.92),rgba(14,20,28,.96) 72%);
-  border:1.5px solid rgba(226,184,104,.72);
-  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,190,.35),inset 0 -8px 16px rgba(0,0,0,.65),0 0 14px rgba(235,172,72,.22);
+
+/* ---- Sol Üst Yetenek Sistemi (Gönderdiğin Görseldeki Oyma Demir & Altında Ayrı Serif Tuş Kutusu Teması) ---- */
+#yetenekler{position:fixed;top:52px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
+.yet{position:relative;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.yet-kutu{position:relative;width:66px;height:66px;border-radius:2px;overflow:hidden;box-sizing:border-box;
+  border:2px solid #8a7350;
+  outline:2px solid #120f0b;
+  box-shadow:0 8px 20px rgba(0,0,0,.78),inset 0 0 0 2px #1c1610,inset 0 0 18px rgba(0,0,0,.88);
   transition:transform .12s cubic-bezier(.2,.9,.3,1),border-color .2s,box-shadow .2s}
-.yet.agir .yet-kutu{border-color:rgba(245,126,72,.82);box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,205,160,.4),inset 0 -8px 16px rgba(0,0,0,.65),0 0 16px rgba(245,100,45,.28)}
-.yet.kalkan .yet-kutu{border-color:rgba(95,225,180,.72);box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(180,255,230,.35),inset 0 -8px 16px rgba(0,0,0,.65),0 0 14px rgba(70,220,175,.22)}
-.yet-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:10px;box-sizing:border-box;filter:drop-shadow(0 2px 5px rgba(0,0,0,.85));transition:filter .2s,opacity .2s}
-.yet-yay{position:absolute;inset:0;opacity:0;background:conic-gradient(from 0deg,rgba(4,9,16,.84) 0deg,rgba(4,9,16,.84) var(--p,0deg),rgba(255,200,110,.55) calc(var(--p,0deg) + 2deg),transparent calc(var(--p,0deg) + 6deg));transition:opacity .12s}
-.yet-sure{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 20px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;color:#fff6e2;text-shadow:0 2px 8px #000,0 0 12px rgba(0,0,0,.95);opacity:0;transform:scale(.9);transition:opacity .12s,transform .12s}
-.yet-tus{position:absolute;left:4px;bottom:4px;min-width:19px;height:19px;padding:0 4px;border-radius:5px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#3d3022,#1a140e);border:1px solid rgba(235,190,110,.65);
-  font:800 11px/1 -apple-system,sans-serif;color:#ffe6b5;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px rgba(0,0,0,.7);z-index:3}
-.yet-ad{font:700 10px/1 -apple-system,sans-serif;letter-spacing:.9px;color:rgba(245,232,205,.86);text-shadow:0 1px 3px rgba(0,0,0,.9);text-transform:uppercase}
-.yet.doluyor .yet-kutu{border-color:rgba(130,148,166,.35);box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 14px rgba(0,0,0,.75)}
-.yet.doluyor .yet-kutu svg{filter:saturate(.25) brightness(.55) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+#sk-q .yet-kutu{background:radial-gradient(circle at 50% 44%,#4a3e31 0%,#261e17 58%,#0e0b08 100%)}
+#sk-w .yet-kutu{background:radial-gradient(circle at 50% 44%,#2c5a5a 0%,#163235 58%,#091416 100%)}
+#sk-e .yet-kutu{background:radial-gradient(circle at 50% 44%,#593d24 0%,#2d1e12 58%,#100a06 100%)}
+#sk-r .yet-kutu{background:radial-gradient(circle at 50% 44%,#5c2622 0%,#301210 58%,#120706 100%)}
+.yet-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:7px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95));transition:filter .2s,opacity .2s}
+.yet-yay{position:absolute;inset:0;opacity:0;background:conic-gradient(from 0deg,rgba(6,5,4,.86) 0deg,rgba(6,5,4,.86) var(--p,0deg),rgba(218,184,118,.6) calc(var(--p,0deg) + 2deg),transparent calc(var(--p,0deg) + 6deg));transition:opacity .12s}
+.yet-sure{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 21px/1 var(--serif);font-variant-numeric:tabular-nums;color:#f5e6c4;text-shadow:0 2px 6px #000,0 0 10px #000;opacity:0;transform:scale(.9);transition:opacity .12s,transform .12s}
+/* Görseldeki gibi ikonun hemen altında ayrı kare serif tuş kutusu */
+.yet-tus-alt{width:28px;height:28px;border-radius:1px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#2d251d,#14110e);
+  border:1.5px solid #8c7552;outline:1.5px solid #0e0c09;
+  box-shadow:0 4px 10px rgba(0,0,0,.78),inset 0 0 6px rgba(0,0,0,.75);
+  font:700 15px/1 var(--serif);color:#d8c49a;text-shadow:0 1px 2px #000}
+.yet-ad{font:700 9.5px/1 var(--serif);letter-spacing:.7px;color:rgba(232,216,184,.88);text-shadow:0 1px 3px #000;text-transform:uppercase}
+.yet.doluyor .yet-kutu{border-color:#4d453a}
+.yet.doluyor .yet-kutu svg{filter:saturate(.2) brightness(.45) drop-shadow(0 2px 4px #000)}
 .yet.doluyor .yet-yay{opacity:1}
 .yet.doluyor .yet-sure{opacity:1;transform:scale(1)}
-.yet.aktif .yet-kutu{border-color:#78ffd0;box-shadow:0 0 22px rgba(72,245,185,.7),inset 0 0 16px rgba(80,255,200,.35);animation:aktifNabiz .9s infinite alternate}
-.yet.aktif .yet-sure{opacity:1;transform:scale(1);color:#a8ffe4}
-.yet.vurdu .yet-kutu{animation:yetTepme .24s cubic-bezier(.15,.9,.25,1)}
+.yet.doluyor .yet-tus-alt{color:#7c7260;border-color:#4c4336}
+.yet.aktif .yet-kutu{border-color:#e8c77a;box-shadow:0 0 22px rgba(232,190,104,.75),inset 0 0 16px rgba(232,190,104,.35);animation:aktifNabiz .9s infinite alternate}
+.yet.aktif .yet-sure{opacity:1;transform:scale(1);color:#ffeab5}
+.yet.vurdu .yet-kutu{animation:yetTepme .22s cubic-bezier(.15,.9,.25,1)}
 .yet.hazir-parla .yet-kutu{animation:yetHazir .52s ease-out}
-.yet.hazir-parla::after{content:"";position:absolute;top:0;left:1px;width:64px;height:64px;border-radius:12px;border:2px solid #ffd98a;animation:yetHalka .52s ease-out forwards;pointer-events:none}
-.yet.agir.hazir-parla::after{border-color:#ff8954}
-.yet.kalkan.hazir-parla::after{border-color:#74ffd0}
-@keyframes yetTepme{0%{transform:scale(.88)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
-@keyframes yetHazir{0%{filter:brightness(2);box-shadow:0 0 28px rgba(255,215,120,.95)}100%{filter:brightness(1)}}
-@keyframes yetHalka{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.36)}}
-@keyframes aktifNabiz{from{box-shadow:0 0 14px rgba(72,245,185,.5)}to{box-shadow:0 0 26px rgba(120,255,215,.9)}}
-#wa{display:inline-block}
+.yet.hazir-parla::after{content:"";position:absolute;top:0;left:1px;width:66px;height:66px;border-radius:2px;border:2px solid #e6c680;animation:yetHalka .52s ease-out forwards;pointer-events:none}
+@keyframes yetTepme{0%{transform:scale(.9)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes yetHazir{0%{filter:brightness(1.9);box-shadow:0 0 26px rgba(235,198,118,.95)}100%{filter:brightness(1)}}
+@keyframes yetHalka{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.32)}}
+@keyframes aktifNabiz{from{box-shadow:0 0 12px rgba(232,190,104,.45)}to{box-shadow:0 0 24px rgba(248,212,130,.9)}}
+
 .yon-ok{position:fixed;display:none;width:44px;height:44px;pointer-events:none;z-index:5}
 .yon-ok::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border-left:18px solid #ff9a3c;border-top:11px solid transparent;border-bottom:11px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .yon-ok span{position:absolute;left:0;top:50%;margin-top:-10px;width:24px;text-align:center;font:600 11px/20px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
@@ -52,99 +68,121 @@ html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-a
 .vurus-cross.kalkan{animation-duration:.22s;filter:drop-shadow(0 0 4px rgba(100,220,255,.85)) drop-shadow(0 0 2px #000)}
 @keyframes vurusPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
 
-/* ---- Aşağıda 8 Kutulu Alt Bar (en sağ: Tamir) ---- */
-#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:7px;padding:7px 9px;border-radius:13px;
-  background:linear-gradient(180deg,rgba(16,22,30,.86),rgba(9,13,19,.94));
-  border:1.5px solid rgba(218,176,98,.48);
-  box-shadow:0 10px 28px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,236,190,.22);z-index:10}
-.alt-kutu{position:relative;width:52px;height:52px;border-radius:9px;overflow:hidden;cursor:pointer;user-select:none;
-  background:radial-gradient(circle at 30% 25%,rgba(44,38,32,.9),rgba(13,18,25,.96) 76%);
-  border:1.5px solid rgba(196,158,92,.45);
-  box-shadow:inset 0 2px 8px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.45);
+/* ---- Aşağıda 8 Kutulu Oyma Demir & Antik Pirinç Alt Bar (En Sağ: Tamir) ---- */
+#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:7px 9px;border-radius:3px;
+  background:linear-gradient(180deg,#221c16,#100d0a);
+  border:2px solid #8a7350;outline:2px solid #0e0b08;
+  box-shadow:0 10px 28px rgba(0,0,0,.78),inset 0 0 0 1px #0d0a07,inset 0 1px 0 rgba(226,196,138,.25);z-index:10}
+.alt-kutu{position:relative;width:54px;height:54px;border-radius:2px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 42%,#31271e,#15110d 78%);
+  border:1.5px solid #7d6746;
+  box-shadow:inset 0 0 10px rgba(0,0,0,.86),0 2px 5px rgba(0,0,0,.6);
   transition:transform .12s,border-color .16s,box-shadow .16s}
-.alt-kutu:hover{border-color:rgba(242,202,118,.88);transform:translateY(-2px)}
-.alt-kutu.bos{cursor:default;opacity:.76}
-.alt-kutu.bos:hover{transform:none;border-color:rgba(196,158,92,.45)}
-.alt-kutu.secili{border-color:#ffd479;box-shadow:0 0 12px rgba(255,200,90,.35),inset 0 0 8px rgba(255,200,90,.18)}
-.alt-kutu.tamir{border-color:rgba(82,226,154,.72);box-shadow:0 0 12px rgba(64,218,142,.22),inset 0 2px 8px rgba(0,0,0,.65)}
-.alt-kutu.tamir.aktif{border-color:#80ffbe;box-shadow:0 0 20px rgba(72,245,165,.75),inset 0 0 14px rgba(80,255,180,.35);animation:aktifNabiz .8s infinite alternate}
-.alt-kutu.doluyor{border-color:rgba(128,142,156,.35)}
-.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.5)}
+.alt-kutu:hover{border-color:#d8ba7c;transform:translateY(-2px)}
+.alt-kutu.bos{cursor:default;opacity:.72}
+.alt-kutu.bos:hover{transform:none;border-color:#7d6746}
+.alt-kutu.secili{border-color:#e2c27e;box-shadow:0 0 10px rgba(226,194,126,.35),inset 0 0 10px rgba(226,194,126,.18)}
+.alt-kutu.tamir{background:radial-gradient(circle at 50% 42%,#244237,#101c18 78%);border-color:#7ea88e}
+.alt-kutu.tamir.aktif{border-color:#98ffc8;box-shadow:0 0 18px rgba(90,235,165,.7),inset 0 0 12px rgba(90,235,165,.3);animation:aktifNabiz .8s infinite alternate}
+.alt-kutu.doluyor{border-color:#4c4338}
+.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.45)}
 .alt-kutu.doluyor .yet-yay{opacity:1}
 .alt-kutu.doluyor .yet-sure,.alt-kutu.aktif .yet-sure{opacity:1;transform:scale(1);font-size:17px}
-.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:9px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
-.alt-no{position:absolute;left:4px;top:3px;font:800 10px/1 -apple-system,sans-serif;color:rgba(245,224,180,.82);text-shadow:0 1px 2px #000;z-index:3}
-.alt-etiket{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 8.5px/1 -apple-system,sans-serif;letter-spacing:.4px;color:rgba(240,224,194,.85);text-shadow:0 1px 2px #000;z-index:3}
-#alt-env-rozet{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;display:none;align-items:center;justify-content:center;
-  background:#e6392e;border:1px solid #ffd58a;color:#fff;font:800 10px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(255,70,40,.8);z-index:4}
+.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:8px;box-sizing:border-box;filter:drop-shadow(0 2px 4px #000)}
+.alt-no{position:absolute;left:3px;top:2px;font:700 10.5px/1 var(--serif);color:#d8c298;text-shadow:0 1px 2px #000;z-index:3}
+.alt-etiket{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 8.5px/1 var(--serif);letter-spacing:.4px;color:rgba(232,216,184,.88);text-shadow:0 1px 2px #000;z-index:3}
+#alt-env-rozet{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:2px;display:none;align-items:center;justify-content:center;
+  background:#9e2820;border:1px solid #e6c680;color:#fff;font:800 10px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(220,60,40,.8);z-index:4}
 
-/* ---- Metin2 Tarzı Kompakt Envanter Penceresi (Z) — 4 Ayrı Ekipman Yuvası ---- */
-#env-panel{position:fixed;top:50%;right:18px;transform:translateY(-50%) scale(.96);opacity:0;pointer-events:none;z-index:15;
-  width:512px;border-radius:12px;overflow:hidden;color:#f2e7d2;
-  background:linear-gradient(180deg,rgba(26,22,19,.96),rgba(14,13,12,.98));
-  border:2px solid rgba(208,166,92,.72);
-  box-shadow:0 20px 55px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,234,180,.28);
-  transition:opacity .16s ease,transform .16s ease}
-#env-panel.acik{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
-.env-ust{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;
-  background:linear-gradient(180deg,rgba(56,43,29,.95),rgba(32,25,18,.95));
-  border-bottom:1px solid rgba(208,166,92,.45)}
-.env-ust b{font:700 14px/1 Georgia,"Times New Roman",serif;letter-spacing:1.4px;color:#ebd094;text-transform:uppercase;text-shadow:0 1px 3px #000}
-.env-ust small{font:600 11px/1 -apple-system,sans-serif;color:rgba(235,216,184,.65);margin-left:8px}
-#env-kapat{background:rgba(0,0,0,.35);border:1px solid rgba(215,172,96,.45);color:#f5d89e;width:24px;height:24px;border-radius:6px;cursor:pointer;font-weight:800;line-height:1}
-#env-kapat:hover{background:rgba(180,45,35,.65);color:#fff}
-.env-govde{display:grid;grid-template-columns:228px 1fr;gap:12px;padding:12px}
-.env-sol{display:flex;flex-direction:column;gap:7px}
-.env-bolum-ad{font:700 10px/1 -apple-system,sans-serif;letter-spacing:.9px;color:rgba(232,202,145,.75);text-transform:uppercase}
-.ekip-yuva{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;
-  background:linear-gradient(180deg,rgba(24,22,20,.92),rgba(13,14,17,.96));
-  border:1.5px solid rgba(196,158,92,.4);box-shadow:inset 0 2px 8px rgba(0,0,0,.65);transition:border-color .14s,box-shadow .14s,background .14s}
-.ekip-yuva.hedef-hazir{border:1.5px dashed #ffd479;box-shadow:inset 0 0 16px rgba(255,205,90,.2),0 0 12px rgba(255,200,80,.25)}
-.ekip-yuva.hedef-ustu{border:2px solid #5affad;background:rgba(26,64,52,.92);box-shadow:0 0 18px rgba(85,255,170,.45)}
+/* ---- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) — Oyma Demir & Antik Pirinç ---- */
+#env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:16;
+  width:min(1180px,92vw);height:min(700px,84vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
+  background:transparent;
+  border:2px solid #967c54;outline:2px solid #0d0a07;
+  box-shadow:0 0 0 9999px rgba(6,8,11,.56),0 24px 65px rgba(0,0,0,.9);
+  transition:opacity .18s ease,transform .18s ease}
+#env-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.env-ust{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 18px;flex-shrink:0;
+  background:linear-gradient(180deg,#2c231a,#17130f);
+  border-bottom:2px solid #8a7350;box-shadow:inset 0 1px 0 rgba(235,205,148,.22)}
+.env-ust-sol{display:flex;align-items:baseline;gap:10px}
+.env-ust b{font:700 16px/1 var(--serif);letter-spacing:1.8px;color:#e8cfa0;text-transform:uppercase;text-shadow:0 2px 4px #000}
+.env-ust small{font:700 11px/1 var(--serif);color:rgba(218,196,158,.65)}
+#env-statlar{display:flex;gap:14px;flex-wrap:wrap;font:600 11.5px/1 -apple-system,sans-serif;color:rgba(224,210,184,.78)}
+#env-statlar span{padding:4px 9px;background:rgba(10,8,6,.75);border:1px solid rgba(154,126,84,.42);border-radius:2px}
+#env-statlar b{font:700 12px/1 var(--serif);color:#f2d699;margin-left:4px;letter-spacing:0}
+#env-kapat{background:linear-gradient(180deg,#30261c,#18130e);border:1.5px solid #8a7350;color:#e8cfa0;width:28px;height:28px;border-radius:2px;cursor:pointer;font:700 14px/1 var(--serif)}
+#env-kapat:hover{background:#7a241c;border-color:#e6b87a;color:#fff}
+
+/* 3 Sütunlu Büyük Ekran Düzeni: Sol Ekipman · Orta Şeffaf 3D Canlı Gemi Vitrini · Sağ 6x7 Metin2 Çantası */
+.env-govde{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr 334px}
+.env-sol,.env-sag{display:flex;flex-direction:column;gap:9px;padding:14px;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(24,20,16,.96),rgba(13,11,9,.98))}
+.env-sol{border-right:2px solid #826b49}
+.env-sag{border-left:2px solid #826b49}
+.env-bolum-ad{font:700 11px/1 var(--serif);letter-spacing:1.4px;color:#cbb080;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid rgba(146,120,82,.32)}
+
+/* Sol: 4 Ayrı Oyma Ekipman Yuvası */
+.ekip-yuva{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:2px;
+  background:linear-gradient(180deg,#201a14,#120f0c);
+  border:1.5px solid #7a6546;outline:1px solid #0b0907;
+  box-shadow:inset 0 0 12px rgba(0,0,0,.8);transition:border-color .14s,box-shadow .14s,background .14s}
+.ekip-yuva.hedef-hazir{border:1.5px dashed #e6c680;box-shadow:inset 0 0 18px rgba(230,196,120,.2),0 0 12px rgba(230,196,120,.25)}
+.ekip-yuva.hedef-ustu{border:2px solid #72ffb8;background:#19342a;box-shadow:0 0 18px rgba(100,255,175,.45)}
 .ekip-yuva.takildi-parla{animation:yetHazir .45s ease-out}
-.ekip-ikon{width:46px;height:46px;flex-shrink:0;border-radius:6px;background:rgba(9,10,12,.9);border:1px solid rgba(180,145,86,.35);display:flex;align-items:center;justify-content:center}
-.ekip-ikon svg{width:42px;height:42px}
+.ekip-ikon{width:54px;height:54px;flex-shrink:0;border-radius:2px;
+  background:radial-gradient(circle at 50% 42%,#342a20,#110e0b 80%);
+  border:1.5px solid #826b49;box-shadow:inset 0 0 8px rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}
+.ekip-ikon svg{width:46px;height:46px}
 .ekip-bilgi{flex:1;min-width:0}
-.ekip-etiket{font:800 9px/1 -apple-system,sans-serif;letter-spacing:.9px;color:rgba(218,186,128,.65);margin-bottom:3px}
-.ekip-ad{font:800 11.5px/1.2 -apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
-.ekip-alt{display:flex;justify-content:space-between;align-items:center;font:600 10px/1.1 -apple-system,sans-serif;color:rgba(224,214,196,.78);font-variant-numeric:tabular-nums}
-.env-float-bar{position:relative;height:5px;margin-top:4px;border-radius:99px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 18%,#d4dbe2 42%,#d4994f 72%,#8f5b38 100%);border:1px solid rgba(0,0,0,.75)}
-.env-float-pin{position:absolute;top:-3px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000}
-.govde-nokta{width:11px;height:11px;border-radius:50%;border:1.5px solid #ffd479;flex-shrink:0;display:inline-block}
+.ekip-etiket{font:700 9.5px/1 var(--serif);letter-spacing:1.2px;color:#b5996c;margin-bottom:4px}
+.ekip-ad{font:700 13px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.ekip-alt{display:flex;justify-content:space-between;align-items:center;font:600 11px/1.1 -apple-system,sans-serif;color:rgba(224,212,190,.78);font-variant-numeric:tabular-nums}
+.env-float-bar{position:relative;height:6px;margin-top:5px;border-radius:1px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 18%,#d4dbe2 42%,#d4994f 72%,#8f5b38 100%);border:1px solid #000}
+.env-float-pin{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;background:#fff;box-shadow:0 0 4px #000}
+.govde-nokta{width:12px;height:12px;border-radius:2px;border:1.5px solid #d4b67c;flex-shrink:0;display:inline-block}
 
-/* Metin2 5x6 küçük kutu ızgarası + kategori sekmeleri */
-.env-sag{display:flex;flex-direction:column;gap:7px}
+/* Orta: Şeffaf Canlı 3D Gemi Vitrini */
+#env-vitrin{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px;
+  background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 48%,rgba(10,8,6,.55) 100%);
+  box-shadow:inset 0 0 42px rgba(0,0,0,.65);transition:box-shadow .16s}
+#env-vitrin.hedef-hazir{box-shadow:inset 0 0 0 2px rgba(232,198,124,.75),inset 0 0 45px rgba(232,198,124,.18)}
+#env-vitrin.hedef-ustu{box-shadow:inset 0 0 0 3px #6effb8,inset 0 0 55px rgba(90,255,175,.28)}
+.vitrin-etiket{padding:5px 14px;border-radius:2px;background:rgba(16,13,10,.82);border:1px solid rgba(154,126,84,.6);
+  font:700 11px/1 var(--serif);letter-spacing:1.3px;color:#e2c68e;text-transform:uppercase;text-shadow:0 1px 3px #000}
+
+/* Sağ: 6x7 Metin2 Kutu Izgarası + Kategori Sekmeleri */
 #env-sekmeler{display:flex;gap:4px}
-#env-sekmeler button{flex:1;padding:4px 0;border-radius:5px;border:1px solid rgba(180,145,86,.32);background:rgba(14,15,18,.88);color:rgba(230,214,184,.72);font:700 10px/1.2 -apple-system,sans-serif;cursor:pointer;transition:all .12s}
-#env-sekmeler button:hover{color:#fff;border-color:rgba(235,195,110,.65)}
-#env-sekmeler button.aktif{background:linear-gradient(180deg,#5a4326,#332515);color:#ffe4a0;border-color:#e8bc68}
-#env-izgara{display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px;gap:4px;padding:6px;border-radius:8px;
-  background:rgba(8,9,11,.88);border:1px solid rgba(180,145,86,.35);box-shadow:inset 0 2px 12px rgba(0,0,0,.85)}
-.env-kutu{position:relative;width:44px;height:44px;border-radius:4px;box-sizing:border-box;
-  background:linear-gradient(180deg,#1a1c20,#111316);
-  border:1px solid rgba(110,96,76,.45);
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.82);transition:border-color .12s,transform .1s,opacity .12s}
-.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,rgba(46,42,35,.95),rgba(15,16,19,.98))}
-.env-kutu.soluk{opacity:.22;pointer-events:none}
-.env-kutu.dolu:hover{border-color:#ffe08a !important;transform:scale(1.06);z-index:2;box-shadow:0 0 10px rgba(255,210,100,.4)}
+#env-sekmeler button{flex:1;padding:6px 0;border-radius:2px;border:1px solid #6b583d;background:linear-gradient(180deg,#201a14,#120f0c);color:#bda986;font:700 10.5px/1 var(--serif);letter-spacing:.4px;cursor:pointer;transition:all .12s}
+#env-sekmeler button:hover{color:#fff;border-color:#c9ab72}
+#env-sekmeler button.aktif{background:linear-gradient(180deg,#4c3a24,#281e12);color:#f7dfa6;border-color:#d8b878}
+#env-izgara{display:grid;grid-template-columns:repeat(6,46px);grid-auto-rows:46px;gap:5px;padding:8px;border-radius:2px;justify-content:center;
+  background:#0c0a08;border:1.5px solid #756042;box-shadow:inset 0 2px 14px rgba(0,0,0,.92)}
+.env-kutu{position:relative;width:46px;height:46px;border-radius:2px;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 42%,#1f1b16,#100e0b);
+  border:1.5px solid #594a36;
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.88);transition:border-color .12s,transform .1s,opacity .12s}
+.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#352c22,#14110e)}
+.env-kutu.soluk{opacity:.2;pointer-events:none}
+.env-kutu.dolu:hover{border-color:#ebd08e !important;transform:scale(1.06);z-index:2;box-shadow:0 0 12px rgba(235,204,132,.45)}
 .env-kutu.surukleniyor{opacity:.35}
-.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:rgba(45,95,72,.45)}
+.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:#1f3d2f}
 .env-kutu svg{width:100%;height:100%;padding:3px;box-sizing:border-box;pointer-events:none}
 .env-fl{position:absolute;right:2px;bottom:1px;font:800 8px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
-.env-alt-not{font:600 10px/1.3 -apple-system,sans-serif;color:rgba(220,206,182,.68)}
+.env-alt-not{font:600 10.5px/1.35 -apple-system,sans-serif;color:rgba(214,198,170,.72)}
 
 /* Metin2 Tooltip & Ganimet Toast */
-#env-tooltip{position:fixed;display:none;z-index:30;width:215px;padding:9px 10px;border-radius:8px;pointer-events:none;color:#efe5d2;
-  background:rgba(12,13,16,.96);border:1.5px solid rgba(218,176,98,.72);box-shadow:0 12px 30px rgba(0,0,0,.85)}
-.tt-baslik{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:3px}
-.tt-renk{width:11px;height:11px;border-radius:3px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
+#env-tooltip{position:fixed;display:none;z-index:30;width:225px;padding:10px 11px;border-radius:2px;pointer-events:none;color:#efe5d2;
+  background:linear-gradient(180deg,#1f1914,#0f0d0a);border:1.5px solid #967c54;outline:1px solid #000;box-shadow:0 12px 30px rgba(0,0,0,.9)}
+.tt-baslik{display:flex;align-items:center;gap:7px;font:700 13px/1.2 var(--serif);margin-bottom:3px}
+.tt-renk{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
 .tt-kademe{font:700 10.5px/1.2 -apple-system,sans-serif;margin-bottom:6px}
 .tt-satir{display:flex;justify-content:space-between;font:600 10.5px/1.2 -apple-system,sans-serif;color:#ccc;margin-bottom:5px;font-variant-numeric:tabular-nums}
-.tt-ipucu{margin-top:6px;font:600 10px/1.2 -apple-system,sans-serif;color:#ffd885;opacity:.88}
+.tt-ipucu{margin-top:6px;font:600 10px/1.2 var(--serif);color:#e2c480}
 #ganimet-toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
-  padding:8px 16px;border-radius:10px;font:700 13px/1.2 -apple-system,sans-serif;color:#fff5dc;
-  background:linear-gradient(180deg,rgba(42,32,20,.94),rgba(18,14,10,.96));
-  border:1.5px solid rgba(242,196,102,.8);box-shadow:0 10px 28px rgba(0,0,0,.7),0 0 18px rgba(245,185,72,.35);
+  padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;
+  background:linear-gradient(180deg,#2e2318,#14100b);
+  border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
   transition:opacity .25s,transform .25s}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -156,78 +194,82 @@ html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-a
 <span class="kutu">Z: envanter · 8: tamir · C: yakın bakış · K: gövde · M: ses</span>
 <span class="kutu sag"><span id="hud">Can 100 · Hız 0.0 knot · Batırılan 0</span></span>
 </div>
+
+<!-- Sol Üst Yetenek Sistemi (Oyma Demir & Antik Pirinç + Altında Ayrı Serif Tuş Kutuları) -->
 <div id="yetenekler">
   <div class="yet" id="sk-q">
     <div class="yet-kutu">
       <svg viewBox="0 0 48 48" fill="none">
-        <defs><linearGradient id="gq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe09e"/><stop offset="55%" stop-color="#c98b3a"/><stop offset="100%" stop-color="#5d3816"/></linearGradient></defs>
-        <path d="M12 18 L34 14 L36 22 L13 24 Z" fill="url(#gq)" stroke="#231407" stroke-width="1.5"/>
-        <path d="M10 30 L32 27 L34 35 L11 36 Z" fill="url(#gq)" stroke="#231407" stroke-width="1.5"/>
-        <circle cx="35" cy="18" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
-        <circle cx="33" cy="31" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
-        <path d="M9 15 L3 12 M9 20 L2 21 M8 27 L3 25 M8 33 L2 35" stroke="#ffbe55" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M10 34 Q15 31 20 34 T30 34 T38 34" stroke="#b89f78" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M8 38 Q14 35 20 38 T32 38 T40 38" stroke="#857052" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M12 29 L36 29 L33 34 H15 Z" fill="#6b4e34" stroke="#d8c096" stroke-width="1.3"/>
+        <line x1="22" y1="8" x2="22" y2="29" stroke="#d8c096" stroke-width="1.6"/>
+        <line x1="30" y1="12" x2="30" y2="29" stroke="#bfa67c" stroke-width="1.4"/>
+        <path d="M13 13 Q21 15 26 12 L25 26 Q19 28 13 26 Z" fill="#c7b08a" stroke="#1e150d" stroke-width="1.2"/>
+        <path d="M27 16 Q33 17 37 15 L36 26 Q31 27 27 26 Z" fill="#a8906a" stroke="#1e150d" stroke-width="1.2"/>
+        <path d="M11 21 L5 19 M11 25 L4 26" stroke="#f0c878" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
-      <span class="yet-tus">Q</span>
     </div>
+    <div class="yet-tus-alt">Q</div>
     <span class="yet-ad">Sol Borda</span>
   </div>
   <div class="yet agir" id="sk-w">
     <div class="yet-kutu">
       <svg viewBox="0 0 48 48" fill="none">
-        <defs><radialGradient id="gw" cx="38%" cy="35%" r="60%"><stop offset="0%" stop-color="#fff4c8"/><stop offset="35%" stop-color="#ff8a3d"/><stop offset="72%" stop-color="#9e2412"/><stop offset="100%" stop-color="#2a0a06"/></radialGradient></defs>
-        <circle cx="24" cy="24" r="16" stroke="#ff9a52" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>
-        <path d="M24 4 V11 M24 37 V44 M4 24 H11 M37 24 H44" stroke="#ffd28a" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="24" cy="24" r="10.5" fill="url(#gw)" stroke="#260c06" stroke-width="1.6"/>
-        <circle cx="20.5" cy="20.5" r="2.6" fill="#fff8dc" opacity=".85"/>
+        <circle cx="24" cy="24" r="13" stroke="#cbb892" stroke-width="2.2"/>
+        <circle cx="24" cy="24" r="5" fill="#182b2e" stroke="#e0cca0" stroke-width="1.8"/>
+        <path d="M24 5 V19 M24 29 V43 M5 24 H19 M29 24 H43 M10.5 10.5 L20.5 20.5 M27.5 27.5 L37.5 37.5 M37.5 10.5 L27.5 20.5 M20.5 27.5 L10.5 37.5" stroke="#d4c098" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="2.2" fill="#f5deb0"/>
       </svg>
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
-      <span class="yet-tus">W</span>
     </div>
+    <div class="yet-tus-alt">W</div>
     <span class="yet-ad">Ağır Salvo</span>
   </div>
   <div class="yet" id="sk-e">
     <div class="yet-kutu">
       <svg viewBox="0 0 48 48" fill="none">
-        <defs><linearGradient id="ge" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe09e"/><stop offset="55%" stop-color="#c98b3a"/><stop offset="100%" stop-color="#5d3816"/></linearGradient></defs>
-        <path d="M36 18 L14 14 L12 22 L35 24 Z" fill="url(#ge)" stroke="#231407" stroke-width="1.5"/>
-        <path d="M38 30 L16 27 L14 35 L37 36 Z" fill="url(#ge)" stroke="#231407" stroke-width="1.5"/>
-        <circle cx="13" cy="18" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
-        <circle cx="15" cy="31" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
-        <path d="M39 15 L45 12 M39 20 L46 21 M40 27 L45 25 M40 33 L46 35" stroke="#ffbe55" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M11 11 L35 35" stroke="#e2cca0" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M37 11 L13 35" stroke="#e2cca0" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M9 9 L15 11 L11 15 Z M39 9 L33 11 L37 15 Z" fill="#f5e3be"/>
+        <path d="M11 31 L17 37 M37 31 L31 37" stroke="#c29b58" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M9 37 L13 33 M39 37 L35 33" stroke="#856538" stroke-width="3" stroke-linecap="round"/>
       </svg>
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
-      <span class="yet-tus">E</span>
     </div>
+    <div class="yet-tus-alt">E</div>
     <span class="yet-ad">Sağ Borda</span>
   </div>
   <div class="yet kalkan" id="sk-r">
     <div class="yet-kutu">
       <svg viewBox="0 0 48 48" fill="none">
-        <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b8ffea"/><stop offset="50%" stop-color="#38b896"/><stop offset="100%" stop-color="#12423a"/></linearGradient></defs>
-        <path d="M24 6 L38 11 V23 C38 32 32 38.5 24 42 C16 38.5 10 32 10 23 V11 Z" fill="url(#gr)" stroke="#0d2622" stroke-width="1.8"/>
-        <path d="M24 11 L33 14.5 V22.5 C33 29 29 34 24 36.8 C19 34 15 29 15 22.5 V14.5 Z" stroke="#e4fff6" stroke-width="1.3" opacity=".65"/>
-        <path d="M24 15 V33 M17 22 H31" stroke="#eafff8" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+        <circle cx="24" cy="24" r="14" stroke="#b5946e" stroke-width="1.5" opacity=".75"/>
+        <path d="M24 7 V41 M7 24 H41" stroke="#b5946e" stroke-width="1.2" opacity=".65"/>
+        <path d="M24 10 L35 14.5 V24 C35 31 30 36 24 39 C18 36 13 31 13 24 V14.5 Z" fill="#3a231c" stroke="#e2c898" stroke-width="1.8"/>
+        <path d="M17 32 L32 16" stroke="#e8cfa0" stroke-width="2.4" stroke-linecap="round"/>
       </svg>
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
-      <span class="yet-tus">R</span>
     </div>
+    <div class="yet-tus-alt">R</div>
     <span class="yet-ad">Kalkan</span>
   </div>
 </div>
+
 <div id="ganimet-toast"></div>
 
+<!-- Aşağıda 8 Kutulu Oyma Demir & Pirinç Alt Bar (En Sağ: Tamir) -->
 <div id="alt-bar">
   <div class="alt-kutu secili" title="Standart Demir Gülle">
     <span class="alt-no">1</span>
     <svg viewBox="0 0 40 40" fill="none">
-      <defs><radialGradient id="ag1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#9aa6b2"/><stop offset="55%" stop-color="#3c444d"/><stop offset="100%" stop-color="#14181d"/></radialGradient></defs>
-      <circle cx="20" cy="19" r="10.5" fill="url(#ag1)" stroke="#0c0f14" stroke-width="1.4"/>
-      <circle cx="16.5" cy="15.5" r="2.6" fill="#dce6f0" opacity=".6"/>
+      <defs><radialGradient id="ag1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#c4b8a2"/><stop offset="55%" stop-color="#4e473e"/><stop offset="100%" stop-color="#14110e"/></radialGradient></defs>
+      <circle cx="20" cy="19" r="10" fill="url(#ag1)" stroke="#8a7452" stroke-width="1.2"/>
+      <circle cx="16.5" cy="15.5" r="2.4" fill="#f0e4cc" opacity=".65"/>
     </svg>
     <span class="alt-etiket">Demir</span>
   </div>
@@ -236,23 +278,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-a
   <div class="alt-kutu bos"><span class="alt-no">4</span></div>
   <div class="alt-kutu bos"><span class="alt-no">5</span></div>
   <div class="alt-kutu bos"><span class="alt-no">6</span></div>
-  <div class="alt-kutu" id="alt-env" title="Envanter (Z)">
+  <div class="alt-kutu" id="alt-env" title="Envanter & Ekipman (Z)">
     <span class="alt-no">Z</span>
     <span id="alt-env-rozet">0</span>
     <svg viewBox="0 0 40 40" fill="none">
-      <rect x="7" y="13" width="26" height="17" rx="3" fill="#784b24" stroke="#e4b760" stroke-width="1.6"/>
-      <path d="M7 18 H33" stroke="#e4b760" stroke-width="1.6"/>
-      <rect x="17" y="15.5" width="6" height="5.5" rx="1.2" fill="#f5d47a" stroke="#2a190a" stroke-width="1.1"/>
-      <path d="M12 13 V10 C12 8.5 14 7.5 20 7.5 C26 7.5 28 8.5 28 10 V13" stroke="#d9a64c" stroke-width="1.8"/>
+      <rect x="7" y="13" width="26" height="17" rx="1.5" fill="#5e3e22" stroke="#d4b67c" stroke-width="1.5"/>
+      <path d="M7 18 H33" stroke="#d4b67c" stroke-width="1.5"/>
+      <rect x="17" y="15.5" width="6" height="5.5" rx="1" fill="#e8cfa0" stroke="#1e150c" stroke-width="1.1"/>
+      <path d="M12 13 V10 C12 8.5 14 7.5 20 7.5 C26 7.5 28 8.5 28 10 V13" stroke="#bfa068" stroke-width="1.7"/>
     </svg>
     <span class="alt-etiket">Envanter</span>
   </div>
   <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8)">
     <span class="alt-no">8</span>
     <svg viewBox="0 0 40 40" fill="none">
-      <path d="M12 29 L24 17 M21 12 L28 19 L25 22 L18 15 Z" stroke="#98ffd0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M22 10 L30 18 L27 21 L19 13 Z" fill="#52e09d" stroke="#0d2a1e" stroke-width="1.2"/>
-      <path d="M10 13 H16 M13 10 V16" stroke="#b8ffe0" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M12 29 L24 17 M21 12 L28 19 L25 22 L18 15 Z" stroke="#d8e8c8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 10 L30 18 L27 21 L19 13 Z" fill="#8eb896" stroke="#122018" stroke-width="1.2"/>
+      <path d="M10 13 H16 M13 10 V16" stroke="#c8f0d4" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
@@ -260,9 +302,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-a
   </div>
 </div>
 
+<!-- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) -->
 <div id="env-panel">
   <div class="env-ust">
-    <div><b>Envanter &amp; Gemi Ekipmanı</b><small>[Z]</small></div>
+    <div class="env-ust-sol"><b>Gemi Ekipmanı &amp; Envanter</b><small>[Z]</small></div>
+    <div id="env-statlar"></div>
     <button id="env-kapat" title="Kapat (Z / ESC)">✕</button>
   </div>
   <div class="env-govde">
@@ -272,10 +316,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#163642;font-family:-a
       <div class="ekip-yuva" id="slot-govde"></div>
       <div class="ekip-yuva" id="slot-top"></div>
       <div class="ekip-yuva" id="slot-zipkin"></div>
-      <div class="env-alt-not">Soldaki canlı 3D gemine veya ilgili yuvaya sürükleyip bırak.</div>
+      <div class="env-alt-not">Çantadan herhangi bir ekipmanı ortadaki canlı 3D gemine veya soldaki ilgili yuvaya sürükleyip bırak.</div>
+    </div>
+    <div id="env-vitrin">
+      <div class="vitrin-etiket">Canlı Gemi Vitrini</div>
+      <div class="vitrin-etiket">Eşyayı geminin üzerine sürükleyip bırakabilirsin</div>
     </div>
     <div class="env-sag">
-      <div class="env-bolum-ad">Çanta (5×6 Metin2 Izgarası)</div>
+      <div class="env-bolum-ad">Çanta (6×7 · 42 Yuva)</div>
       <div id="env-sekmeler">
         <button class="aktif" data-filtre="tumu">Tümü</button>
         <button data-filtre="yelken">Yelken</button>
