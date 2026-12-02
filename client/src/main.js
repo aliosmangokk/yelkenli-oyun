@@ -8,6 +8,7 @@ import {
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula } from './render/gemi.js';
+import { portreKur } from './render/gemiPortre.js';
 import { krakenYap, krakenPoz, bossGemisi, uzakKaptanGemisi, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
@@ -120,6 +121,8 @@ function sandikTopla(idx) {
   tersane.ciz();
 }
 
+const gemiPortre = portreKur(R, ana.grup, document.getElementById('gemi-portre-cv'));
+
 // ---- Envanter & Ekipman ----
 const env = envanterKur({
   yelkenTakildi(esya, ilk) {
@@ -128,6 +131,7 @@ const env = envanterKur({
       ses.yelkenTak();
       bildirim = 'Yelken takıldı: ' + esya.ad + ' (%' + Math.round(esya.float * 100) + ')';
       bildirimSure = 2.2;
+      gemiPortre.guncelle();
     }
   },
   govdeTakildi(boya, ilk) {
@@ -136,8 +140,10 @@ const env = envanterKur({
       ses.yelkenTak();
       bildirim = 'Gövde boyandı: ' + boya.ad;
       bildirimSure = 2.2;
+      gemiPortre.guncelle();
     }
   },
+  portreGuncelle: () => gemiPortre.guncelle(),
   bordalarDegisti(stat, ilk) {
     oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
     oyuncu.hizYuzde = stat.hizYuzde;
@@ -912,7 +918,7 @@ function adim(dt) {
   // dünya, efektler, kamera, mini-harita
   if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); zipkinFx.guncelle(dt); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
-  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 42 : yakinlik, dt, env.acik ? -5.6 : 0, env.acik ? -4.2 : 0);
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) {

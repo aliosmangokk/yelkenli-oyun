@@ -182,13 +182,14 @@ function govdeTamamla(e) {
   return { ...e, guverte: ref ? ref.guverte : e.govde };
 }
 
-export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, sesDusen, ganimetBildir, canvasEl }) {
+export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, sesDusen, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
   const vitrinIpucu = document.getElementById('vitrin-alt-ipucu');
   const kapatBtn = document.getElementById('env-kapat');
-  const vitrin = document.getElementById('env-vitrin');
+  const vitrin = document.getElementById('gemi-portre-kutu');
+  const kusbakisiGemiEl = document.getElementById('kusbakisi-gemi');
   const statBar = document.getElementById('env-statlar');
   const tooltip = document.getElementById('env-tooltip');
   const yeniRozet = document.getElementById('alt-env-rozet');
@@ -481,8 +482,8 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     return 1e9;
   }
 
-  // ---- Mini Ekipman Yuvası Çizici (Sol 10 / Sağ 10 / Ön 5 / Yelken 5) ----
-  function miniYuvaDiz(kap, grup, baslik, liste, statMetin, doldurButon = false) {
+  // ---- Mini Ekipman Yuvası Çizici (Sol 10 dikey · Sağ 10 dikey · Ön 5 yatay · Yelken 5 yatay) ----
+  function miniYuvaDiz(kap, grup, baslik, liste, statMetin, doldurButon = false, dikey = false) {
     if (!kap) return;
     const dolu = liste.filter(Boolean).length;
     const enIyiTop = grup !== 'yelkenler' ? enIyiTopPuani() : 0;
@@ -491,7 +492,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
         <span><b>${baslik}</b> <small>(${dolu}/${liste.length})</small></span>
         <span class="borda-stat">${statMetin}${doldurButon && dolu < liste.length ? `<button class="doldur-btn" data-doldur="${grup}">Doldur</button>` : ''}</span>
       </div>
-      <div class="mini-izgara${liste.length === 5 ? ' besli' : ''}"></div>`;
+      <div class="mini-izgara${dikey ? ' dikey' : ''}"></div>`;
     kap.querySelector('[data-doldur]')?.addEventListener('click', () => bordaDoldur(grup));
     const izg = kap.querySelector('.mini-izgara');
     liste.forEach((esya, idx) => {
@@ -501,8 +502,13 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
       cell.className = 'mini-yuva' + (esya ? ` dolu kalite-${sv}` : '') + (enIyiMi ? ' en-iyi' : '');
       if (esya) {
         cell.draggable = true;
-        const yildizRozet = (enIyiMi || esya.ozellik) ? `<span class="mini-yildiz" title="${enIyiMi ? 'En İyi Top!' : 'Nadir Özellikli'}">★</span>` : '';
-        cell.innerHTML = `${yildizRozet}${esyaIkonSVG(esya)}<span class="mini-etiket" style="color:${esya.renkKod || '#f0d8a0'}">Sv.${sv}</span>`;
+        // Yalnızca gerçekten en iyi top(lar)da büyük parlak altın yıldız; nadir özellikli düşük seviyede küçük elmas
+        const rozet = enIyiMi
+          ? `<span class="mini-yildiz" title="En İyi Top!">★</span>`
+          : esya.ozellik
+          ? `<span class="mini-nadir" style="color:${esya.ozellik.renk}" title="Nadir: ${esya.ozellik.ad}">✦</span>`
+          : '';
+        cell.innerHTML = `${rozet}${esyaIkonSVG(esya)}<span class="mini-etiket" style="color:${esya.renkKod || '#f0d8a0'}">Sv.${sv}</span>`;
         cell.addEventListener('mouseenter', e => tooltipGoster(esya, e));
         cell.addEventListener('mousemove', e => tooltipGoster(esya, e));
         cell.addEventListener('mouseleave', tooltipGizle);
@@ -541,12 +547,59 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     });
   }
 
+  // ---- Kuş Bakışı (Yukarıdan) Gemi Silueti: seçili gövde/güverte rengiyle ve takılı top namlularıyla canlı çizilir! ----
+  function kusbakisiGemiCiz() {
+    if (!kusbakisiGemiEl) return;
+    const g = takili.govde, y = anaYelkenAl();
+    const yelRenk = floatRenk(y.temelRenk, y.float ?? .1);
+    const solNamlular = takili.solToplar.map((t, i) => {
+      const cy = 84 + i * 16.5;
+      return `<rect x="20" y="${cy - 2.2}" width="16" height="4.4" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
+    }).join('');
+    const sagNamlular = takili.sagToplar.map((t, i) => {
+      const cy = 84 + i * 16.5;
+      return `<rect x="144" y="${cy - 2.2}" width="16" height="4.4" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
+    }).join('');
+    const onNamlular = takili.onToplar.map((t, i) => {
+      const cx = 66 + i * 12;
+      return `<rect x="${cx - 2.2}" y="28" width="4.4" height="14" rx="1.2" fill="${t ? (t.renkKod || '#e8c470') : '#2a221a'}" stroke="#0b0907" stroke-width="1"/>`;
+    }).join('');
+
+    kusbakisiGemiEl.innerHTML = `
+      <span class="kb-yon">▲ PRUVA (ÖN)</span>
+      <svg viewBox="0 0 180 290" fill="none">
+        <!-- Cıvadra / Burun direği -->
+        <line x1="90" y1="6" x2="90" y2="56" stroke="${g.direk || '#241c16'}" stroke-width="4.5" stroke-linecap="round"/>
+        ${onNamlular}${solNamlular}${sagNamlular}
+        <!-- Dış Gövde Borda -->
+        <path d="M90 30 C118 52 146 92 146 154 L142 246 C140 264 126 274 90 274 C54 274 40 264 38 246 L34 154 C34 92 62 52 90 30 Z"
+          fill="${g.govde}" stroke="${g.susleme}" stroke-width="3"/>
+        <!-- İç Güverte Kalasları -->
+        <path d="M90 42 C113 61 136 96 136 154 L132 242 C131 255 119 264 90 264 C61 264 49 255 48 242 L44 154 C44 96 67 61 90 42 Z"
+          fill="${g.guverte || '#4a3525'}" stroke="#120e0a" stroke-width="2"/>
+        <g stroke="rgba(0,0,0,.28)" stroke-width="1.2">
+          <line x1="72" y1="54" x2="72" y2="262"/><line x1="90" y1="44" x2="90" y2="264"/><line x1="108" y1="54" x2="108" y2="262"/>
+        </g>
+        <!-- Kıç Kaptan Köşkü -->
+        <rect x="55" y="218" width="70" height="40" rx="4" fill="${g.govde}" stroke="${g.susleme}" stroke-width="1.8" opacity=".9"/>
+        <!-- 3 Direk & Yelken Serenleri (Yukarıdan görünüm) -->
+        <line x1="48" y1="98" x2="132" y2="98" stroke="${yelRenk}" stroke-width="6" stroke-linecap="round" opacity=".88"/>
+        <circle cx="90" cy="98" r="5.5" fill="${g.direk || '#1c1510'}" stroke="${g.susleme}" stroke-width="1.6"/>
+        <line x1="36" y1="154" x2="144" y2="154" stroke="${yelRenk}" stroke-width="7.5" stroke-linecap="round" opacity=".92"/>
+        <circle cx="90" cy="154" r="7" fill="${g.direk || '#1c1510'}" stroke="${g.susleme}" stroke-width="1.8"/>
+        <line x1="54" y1="208" x2="126" y2="208" stroke="${yelRenk}" stroke-width="5.5" stroke-linecap="round" opacity=".85"/>
+        <circle cx="90" cy="208" r="5" fill="${g.direk || '#1c1510'}" stroke="${g.susleme}" stroke-width="1.5"/>
+      </svg>
+      <span class="kb-yon">KIÇ</span>`;
+  }
+
   function yuvalariCiz() {
     const st = statlariBildir(true);
-    miniYuvaDiz(solWrap, 'solToplar', 'SOL BORDA [Q]', takili.solToplar, `Hasar ${st.sol.toplamHasar} · ${st.sol.menzil}m`, true);
-    miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ BORDA [E]', takili.sagToplar, `Hasar ${st.sag.toplamHasar} · ${st.sag.menzil}m`, true);
-    miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]',  takili.onToplar,  `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true);
-    miniYuvaDiz(yelkenWrap, 'yelkenler', 'YELKENLER', takili.yelkenler, `Hız +%${st.hizYuzde}`, false);
+    miniYuvaDiz(solWrap, 'solToplar', 'SOL [Q]', takili.solToplar, `${st.sol.toplamHasar} · ${st.sol.menzil}m`, true, true);
+    miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ [E]', takili.sagToplar, `${st.sag.toplamHasar} · ${st.sag.menzil}m`, true, true);
+    miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]', takili.onToplar, `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true, false);
+    miniYuvaDiz(yelkenWrap, 'yelkenler', 'YELKENLER', takili.yelkenler, `Hız +%${st.hizYuzde}`, false, false);
+    kusbakisiGemiCiz();
 
     if (slotGovde) {
       const g = takili.govde;
@@ -610,7 +663,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
         takili.govde = { ...takili.govde, ...ek };
         govdeTakildi(takili.govde, true);
       }
-      kaydet(); yuvalariCiz(); tasarimCiz();
+      kaydet(); yuvalariCiz(); tasarimCiz(); portreGuncelle?.();
     };
 
     tasarimEl.querySelectorAll('.tas-pul:not(.kilitli)').forEach(b => b.addEventListener('click', () => uygulaRenk(b.dataset.hedef, b.dataset.alan, b.dataset.deger)));
@@ -618,7 +671,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     tasarimEl.querySelectorAll('.tas-desen-btn:not(.kilitli)').forEach(b => b.addEventListener('click', () => {
       const idx = takili.yelkenler.findIndex(Boolean);
       if (idx >= 0) { takili.yelkenler[idx] = { ...takili.yelkenler[idx], desen: b.dataset.desen }; yelkenTakildi(takili.yelkenler[idx], true); }
-      kaydet(); yuvalariCiz(); tasarimCiz();
+      kaydet(); yuvalariCiz(); tasarimCiz(); portreGuncelle?.();
     }));
     tasarimEl.querySelector('#tas-sifirla')?.addEventListener('click', () => {
       const idx = takili.yelkenler.findIndex(Boolean);
@@ -630,7 +683,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
       const gRef = GOVDE_BOYALARI.find(b => b.ad === takili.govde.ad) || GOVDE_BOYALARI[0];
       takili.govde = { ...takili.govde, ...gRef };
       govdeTakildi(takili.govde, true);
-      kaydet(); yuvalariCiz(); tasarimCiz();
+      kaydet(); yuvalariCiz(); tasarimCiz(); portreGuncelle?.();
     });
   }
 
@@ -772,7 +825,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
   function acKapa(zorla) {
     acik = typeof zorla === 'boolean' ? zorla : !acik;
     panel.classList.toggle('acik', acik);
-    if (acik) { okunmamis = 0; ciz(); }
+    if (acik) { okunmamis = 0; ciz(); portreGuncelle?.(); }
     else tooltipGizle();
   }
   kapatBtn.addEventListener('click', () => acKapa(false));
