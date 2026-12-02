@@ -44,18 +44,18 @@ const SOK_HALKA = doku(128, 128, g => {
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
-// 3-B (Sadeleştirilmiş): Deniz rengiyle uyumlu, yumuşak şeffaf lagün kıç izi şeridi
+// 3-B: Deniz rengiyle uyumlu, net ve dozunda sürekli lagün kıç izi şeridi
 const LAGUN_SERIT = doku(128, 64, g => {
   const gr = g.createLinearGradient(0, 32, 128, 32);
   gr.addColorStop(0, 'rgba(62,175,194,0)');
-  gr.addColorStop(.25, 'rgba(116,214,228,.45)');
-  gr.addColorStop(.55, 'rgba(175,238,246,.62)');
-  gr.addColorStop(.85, 'rgba(110,206,222,.38)');
+  gr.addColorStop(.22, 'rgba(132,226,238,.62)');
+  gr.addColorStop(.55, 'rgba(205,248,255,.82)');
+  gr.addColorStop(.85, 'rgba(128,220,234,.52)');
   gr.addColorStop(1, 'rgba(62,175,194,0)');
   g.fillStyle = gr;
-  g.beginPath(); g.ellipse(64, 32, 58, 12, 0, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(205,246,252,.42)';
-  g.beginPath(); g.ellipse(66, 32, 38, 4.5, 0, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(64, 32, 60, 13, 0, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(232,253,255,.72)';
+  g.beginPath(); g.ellipse(66, 32, 42, 5.2, 0, 0, 6.283); g.fill();
 });
 // Su-Gemi ilişkisi: gövdenin suyla temas ettiği su hattında ince, şeffaf lagün köpük yakası (waterline collar)
 const SU_HATTI = doku(256, 128, g => {
@@ -243,28 +243,28 @@ export function efektlerKur(S) {
       const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
       const donus = Math.abs(s.turn || 0);
 
-      // Sürekli (düz seyirde de kopmayan!) dozunda kıç lagün izi
+      // Sürekli (düz seyirde de net & kopmayan!) dozunda kıç lagün izi
       if (fr % (oyuncuMu ? 2 : 3) === 0) {
-        const kx = s.x - c * 7.4 * olcek, kz = s.z - sn * 7.4 * olcek;
-        const denizTon = s.hizSure > 0 ? 0x9ef0f7 : 0x7fd8e4;
-        // Kıç merkez kesintisiz şeffaf deniz izi
-        izSerit(kx, kz, s.h, -c * 1.15, -sn * 1.15, (4.4 + hizOran * 2.5) * olcek, (1.55 + hizOran * .55) * olcek,
-          oyuncuMu ? 1.55 : 1.15, oyuncuMu ? .34 : .22, denizTon, .95);
-        // Düz seyirde de iki yandan hafifçe uzanan dozunda V kuyruk şeritleri
-        if (oyuncuMu && fr % 4 === 0) {
+        const kx = s.x - c * 7.2 * olcek, kz = s.z - sn * 7.2 * olcek;
+        const denizTon = s.hizSure > 0 ? 0xaef6ff : 0x8be2ec;
+        // Kıç merkez kesintisiz belirli deniz izi
+        izSerit(kx, kz, s.h, -c * 1.15, -sn * 1.15, (5.0 + hizOran * 2.8) * olcek, (1.75 + hizOran * .65) * olcek,
+          oyuncuMu ? 1.75 : 1.25, oyuncuMu ? .50 : .30, denizTon, 1.0);
+        // Düz seyirde de iki yandan akıcı uzanan dozunda V kuyruk şeritleri
+        if (oyuncuMu && fr % 3 === 0) {
           [-1, 1].forEach(yan => {
-            izSerit(kx + sx * yan * 1.35 * olcek, kz + sz * yan * 1.35 * olcek, s.h + yan * .20,
-              sx * yan * (1.15 + hizOran * .85), sz * yan * (1.15 + hizOran * .85),
-              (3.4 + hizOran * 1.8) * olcek, (.92 + hizOran * .32) * olcek,
-              1.35, .26, denizTon, .85);
+            izSerit(kx + sx * yan * 1.4 * olcek, kz + sz * yan * 1.4 * olcek, s.h + yan * .21,
+              sx * yan * (1.3 + hizOran * .95), sz * yan * (1.3 + hizOran * .95),
+              (3.9 + hizOran * 2.0) * olcek, (1.05 + hizOran * .38) * olcek,
+              1.55, .40, denizTon, .92);
           });
         }
-        // Keskin dönüşlerde kıçtan dışa savrulan hafif köpük yayları
-        if (oyuncuMu && donus > .2 && fr % 4 === 0) {
+        // Keskin dönüşlerde kıçtan dışa savrulan köpük yayları
+        if (oyuncuMu && donus > .18 && fr % 3 === 0) {
           const disYan = -Math.sign(s.turn || 1);
-          izSerit(kx + sx * disYan * 1.8 * olcek, kz + sz * disYan * 1.8 * olcek, s.h + disYan * .25,
-            sx * disYan * (2.5 + donus * 2.4), sz * disYan * (2.5 + donus * 2.4),
-            4.2 * olcek, 1.35 * olcek, 1.25, Math.min(.38, .24 + donus * .2), 0x9cecf4, 1.0);
+          izSerit(kx + sx * disYan * 1.9 * olcek, kz + sz * disYan * 1.9 * olcek, s.h + disYan * .25,
+            sx * disYan * (2.6 + donus * 2.5), sz * disYan * (2.6 + donus * 2.5),
+            4.8 * olcek, 1.55 * olcek, 1.45, Math.min(.54, .34 + donus * .24), 0xb8f4fa, 1.05);
         }
       }
     },

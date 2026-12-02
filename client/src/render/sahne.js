@@ -15,11 +15,11 @@ const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0
 export const KAMERA_DONUS = _k.quaternion.clone();
 export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoyu = 2048 }) {
-  const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio, pikselOrani); // retina ekranda 2–3x yerine en fazla 1.5x: büyük performans kazancı
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu = 2048 }) {
+  const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina ekranda 1:1 netlik (maks 2x)
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
@@ -33,18 +33,37 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
-  // Kenar yumuşatma: WebGL2'de donanımsal çoklu örnekleme (MSAA x4) ile çizilen ara hedef.
+  // Kenar yumuşatma: WebGL2'de tam çözünürlüklü 4x donanımsal MSAA + sıfır FPS maliyetli tek geçiş CAS keskinleştirme!
   const hedef = R.capabilities.isWebGL2
-    ? new THREE.WebGLMultisampleRenderTarget(genislik() * dpr, yukseklik() * dpr, { format: THREE.RGBAFormat })
+    ? new THREE.WebGLMultisampleRenderTarget(genislik() * dpr, yukseklik() * dpr, { format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
     : undefined;
+  if (hedef) hedef.samples = 4;
   const kompozitor = new EffectComposer(R, hedef);
+  kompozitor.setPixelRatio(dpr);
   kompozitor.addPass(new RenderPass(S, C));
-  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .28, .4, .92));
-  kompozitor.addPass(new ShaderPass({
-    uniforms: { tDiffuse: { value: null } },
+  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .24, .38, .92));
+  const renkGecis = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1 / (genislik() * dpr), 1 / (yukseklik() * dpr)) } },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 x=c.rgb;float l=dot(x,vec3(.299,.587,.114));x=mix(vec3(l),x,1.2);x=(x-.5)*1.1+.5;x*=vec3(1.04,1.,.95);x*=mix(.7,1.,smoothstep(.95,.35,length(vUv-.5)));gl_FragColor=vec4(clamp(x,0.,1.),1.);}`
-  }));
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uTexel;varying vec2 vUv;
+      void main(){
+        vec3 c=texture2D(tDiffuse,vUv).rgb;
+        // Hafif Contrast-Adaptive Sharpening (CAS): 0 performans kaybıyla jilet gibi kenar netliği
+        vec3 n=texture2D(tDiffuse,vUv+vec2(0.,uTexel.y)).rgb;
+        vec3 s=texture2D(tDiffuse,vUv-vec2(0.,uTexel.y)).rgb;
+        vec3 e=texture2D(tDiffuse,vUv+vec2(uTexel.x,0.)).rgb;
+        vec3 w=texture2D(tDiffuse,vUv-vec2(uTexel.x,0.)).rgb;
+        vec3 ort=(n+s+e+w)*.25;
+        vec3 x=c+(c-ort)*.28;
+        float l=dot(x,vec3(.299,.587,.114));
+        x=mix(vec3(l),x,1.18);
+        x=(x-.5)*1.08+.5;
+        x*=vec3(1.03,1.,.96);
+        x*=mix(.74,1.,smoothstep(.96,.36,length(vUv-.5)));
+        gl_FragColor=vec4(clamp(x,0.,1.),1.);
+      }`
+  });
+  kompozitor.addPass(renkGecis);
 
   const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
   let sars = 0, sarsGuc = 0; // kritikte hafif ekran sarsıntısı
@@ -62,7 +81,13 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
-    const b = w + 'x' + h; if (b !== sonBoyut) { sonBoyut = b; R.setSize(w, h); boyutla(); kompozitor.setSize(w, h); }
+    const b = w + 'x' + h;
+    if (b !== sonBoyut) {
+      sonBoyut = b;
+      R.setPixelRatio(dpr); R.setSize(w, h); boyutla();
+      kompozitor.setPixelRatio(dpr); kompozitor.setSize(w, h);
+      renkGecis.uniforms.uTexel.value.set(1 / (w * dpr), 1 / (h * dpr));
+    }
     kompozitor.render();
   }
   return { R, S, C, cv, kameraTakip, ciz, sarsit };

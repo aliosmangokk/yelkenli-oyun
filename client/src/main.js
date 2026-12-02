@@ -735,9 +735,9 @@ function bordaAtesi(yan, hx, hz, fareP) {
 let salvoNo = 0; const salvolar = new Map();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
-const sonHasarlar = []; // Çakışmasız konumlama: aynı anda inen gülle rakamları asla üst üste binmez!
+let hasarYon = 1; // Ardışık vuruşları sırayla bir sağa bir sola patlama yayıyla fırlatır!
 
-// 2D Ekran-Uzayı Kristal Net Floating Combat Text: kameradan bağımsız daima büyük, ayrık ve yüksek animasyonlu!
+// 2D Ekran-Uzayı Aksiyon Dolu Parabolik Patlama Fırlayışı (Floating Combat Text)
 function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
   if (!hasarKatman) return;
   hmVec.set(x, y, z).project(C);
@@ -746,32 +746,27 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
   const sy = (1 - hmVec.y) / 2 * innerHeight;
   if (sx < -60 || sx > innerWidth + 60 || sy < -60 || sy > innerHeight + 60) return;
 
-  const simdi = performance.now();
-  for (let i = sonHasarlar.length - 1; i >= 0; i--) {
-    if (simdi - sonHasarlar[i].t > 950) sonHasarlar.splice(i, 1);
-  }
-  const minW = tip === 'kritik' ? 105 : 68;
-  const minH = tip === 'kritik' ? 50 : 34;
-  // Yelpaze şeklinde boş yuva ara (0, sağ, sol, üst-sağ, üst-sol, daha yukarı...)
-  const adaylar = [
-    [0, 0], [minW * .85, -16], [-minW * .85, -16],
-    [0, -minH * 1.15], [minW * 1.25, -minH], [-minW * 1.25, -minH],
-    [minW * .55, -minH * 2.1], [-minW * .55, -minH * 2.1],
-    [0, -minH * 3.0], [minW * 1.4, -minH * 2.2], [-minW * 1.4, -minH * 2.2]
-  ];
-  let px = sx, py = sy;
-  for (const [ox, oy] of adaylar) {
-    const cx = sx + ox, cy = sy + oy;
-    const cakisiyor = sonHasarlar.some(h => Math.abs(h.x - cx) < minW * .78 && Math.abs(h.y - cy) < minH * .88);
-    if (!cakisiyor) { px = cx; py = cy; break; }
-  }
-  sonHasarlar.push({ x: px, y: py, t: simdi });
+  // Her vuruş darbe noktasından alternatif sağa/sola canlı parabolik yayla fırlar!
+  hasarYon = -hasarYon;
+  const yon = tip === 'odul' ? 0 : hasarYon;
+  const yatay = tip === 'kritik' ? (28 + Math.random() * 44) * yon
+    : tip === 'odul' ? (Math.random() - .5) * 20
+    : (46 + Math.random() * 68) * yon;
+  const tepe = tip === 'kritik' ? -(78 + Math.random() * 36) : -(56 + Math.random() * 46);
 
   const el = document.createElement('div');
   el.className = 'h-yazi' + (tip !== 'normal' ? ' ' + tip : '');
-  el.style.left = px + 'px';
-  el.style.top = py + 'px';
-  el.style.setProperty('--dx', Math.round((px - sx) * .28) + 'px');
+  el.style.left = (sx + (Math.random() - .5) * 26) + 'px';
+  el.style.top = (sy + (Math.random() - .5) * 18) + 'px';
+  el.style.setProperty('--fx1', Math.round(yatay * .35) + 'px');
+  el.style.setProperty('--fx2', Math.round(yatay * .78) + 'px');
+  el.style.setProperty('--fx3', Math.round(yatay * 1.15) + 'px');
+  el.style.setProperty('--fy1', Math.round(tepe * .62) + 'px');
+  el.style.setProperty('--fy2', Math.round(tepe) + 'px');
+  el.style.setProperty('--fy3', Math.round(tepe * .72) + 'px');
+  el.style.setProperty('--fy4', Math.round(tepe * .35) + 'px');
+  el.style.setProperty('--r1', Math.round(yon * (4 + Math.random() * 5)) + 'deg');
+  el.style.setProperty('--r2', Math.round(yon * (7 + Math.random() * 6)) + 'deg');
 
   if (tip === 'kritik') {
     const kafaSVG = `<svg class="h-kritik-kafa" viewBox="0 0 36 36" fill="none">

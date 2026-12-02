@@ -30,8 +30,8 @@ export const AYAR = {
   sagBekleme: 2.5,          // E: sağ borda bekleme süresi (sn)
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 20.03,          // sabit seyir hızı (23.56'dan %15 azaltıldı → daha ağırbaşlı ve dengeli!)
-  donus: 1.74,              // dönüş hızı çarpanı (1.93'ten %10 azaltıldı)
+  azamiHiz: 20.03,          // sabit seyir hızı (23.56'dan %15 azaltıldı)
+  donus: 1.48,              // dönüş hızı çarpanı (1.74'ten %15 daha azaltıldı → ağırbaşlı gemi dönüşü)
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   hasarSapma: .15,          // her vuruşta ±%15 rastgele hasar sapması (0.85× – 1.15×)
   kritikBonusMin: .30,      // kritik vuruşta normal hasara ek minimum oran (+%30)

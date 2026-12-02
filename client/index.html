@@ -439,13 +439,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .h-yazi.odul{font:900 30px/1 var(--serif);color:#8cf2ff;text-shadow:0 3px 0 #08202c,0 0 18px rgba(100,235,255,.75),0 5px 14px #000}
 .h-yazi.sifa{font-size:22px;color:#6effb8}
 @keyframes hasarUcus{
-  0%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-20%) scale(.55)}
-  16%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-65%) scale(1.22)}
-  34%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-85%) scale(1)}
-  78%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-145%) scale(1)}
-  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-190%) scale(.9)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45) rotate(0deg)}
+  14%{opacity:1;transform:translate(calc(-50% + var(--fx1,18px)),calc(-50% + var(--fy1,-38px))) scale(1.26) rotate(var(--r1,4deg))}
+  38%{opacity:1;transform:translate(calc(-50% + var(--fx2,42px)),calc(-50% + var(--fy2,-64px))) scale(1.02) rotate(var(--r2,6deg))}
+  76%{opacity:.95;transform:translate(calc(-50% + var(--fx3,62px)),calc(-50% + var(--fy3,-42px))) scale(.96) rotate(var(--r2,6deg))}
+  100%{opacity:0;transform:translate(calc(-50% + var(--fx3,70px)),calc(-50% + var(--fy4,-14px))) scale(.82) rotate(var(--r2,6deg))}
 }
-/* KRİTİK VURUŞ: Yazısız, sade & tok kırmızı-turuncu dev sayı + yanında korsan kurukafa sembolü (%25 daha yavaş akıcı zıplama!) */
+/* KRİTİK VURUŞ: Yazısız, sade & tok kırmızı-turuncu dev sayı + yanında korsan kurukafa sembolü (patlama fırlayış yayı!) */
 .h-yazi.kritik{
   display:inline-flex;align-items:center;gap:7px;
   animation:kritikDarbe 2.06s cubic-bezier(.15,.88,.28,1) forwards;z-index:26
@@ -465,12 +465,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   text-shadow:0 3px 0 #2b0600,-2px -2px 0 #2b0600,2px -2px 0 #2b0600,-2px 2px 0 #2b0600,2px 2px 0 #2b0600,0 0 18px rgba(255,92,24,.95),0 7px 16px rgba(0,0,0,.95)
 }
 @keyframes kritikDarbe{
-  0%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-15%) scale(2.1) rotate(-5deg)}
-  13%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-65%) scale(.90) rotate(3deg)}
-  22%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-82%) scale(1.16) rotate(-2deg)}
-  33%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-95%) scale(1.02) rotate(0deg)}
-  78%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-155%) scale(1)}
-  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-205%) scale(.9)}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(2.0) rotate(-6deg)}
+  12%{opacity:1;transform:translate(calc(-50% + var(--fx1,12px)),calc(-50% + var(--fy1,-48px))) scale(.92) rotate(4deg)}
+  24%{opacity:1;transform:translate(calc(-50% + var(--fx2,28px)),calc(-50% + var(--fy2,-82px))) scale(1.16) rotate(-2deg)}
+  40%{opacity:1;transform:translate(calc(-50% + var(--fx2,36px)),calc(-50% + var(--fy2,-92px))) scale(1.02) rotate(0deg)}
+  78%{opacity:1;transform:translate(calc(-50% + var(--fx3,48px)),calc(-50% + var(--fy3,-74px))) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--fx3,56px)),calc(-50% + var(--fy4,-46px))) scale(.88)}
 }
 @keyframes kritikHalka{
   0%{opacity:1;transform:translate(-50%,-50%) scale(.4);border-width:6px}
