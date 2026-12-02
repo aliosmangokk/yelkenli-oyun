@@ -10,6 +10,7 @@ export const AYAR = {
   tamirSure: 4,             // 8: tamir süresi (sn)
   tamirMiktar: 36,          // tamir boyunca yenilenen toplam can
   tamirBekleme: 20,         // tamir bekleme süresi (sn)
+  limanTamirHiz: 14,        // liman içinde otomatik tamir hızı (can/sn)
   yelkenDusmeSansi: .65,    // düşman batırıldığında yelken düşme olasılığı (%65)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
   menzilMax: 95,            // en uzak atış mesafesi (işaret bunun ötesindeyse gülle bu mesafeye düşer)
@@ -184,6 +185,16 @@ export function kalkanAdim(s, dt) {
 }
 export function tamirAc(s) {
   if (s.hp > 0 && s.hp < 100 && s.tamirCd <= 0) { s.tamir = AYAR.tamirSure; s.tamirCd = AYAR.tamirBekleme; return true; }
+  return false;
+}
+// Liman güvenli bölgesine girildiğinde gemi otomatik olarak tamir olur.
+export function limanTamirAdim(s, dt) {
+  if (s.hp > 0 && s.hp < 100 && limanda(s.x, s.z)) {
+    s.hp = Math.min(100, s.hp + AYAR.limanTamirHiz * dt);
+    s.limanTamir = true;
+    return true;
+  }
+  s.limanTamir = false;
   return false;
 }
 // Hedef geminin hangi bordasında? 1 = sağ (sancak), -1 = sol (iskele). Gemi doğuya (h=0) bakarken sağı +z'dir.

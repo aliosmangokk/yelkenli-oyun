@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AYAR, LIMAN, limanda, dalga, yeniGemi, canHizCarpani, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
+import { AYAR, LIMAN, limanda, dalga, yeniGemi, canHizCarpani, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, limanTamirAdim, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula } from './render/gemi.js';
@@ -230,9 +230,9 @@ function aaaCanHudGuncelle(dt) {
   const hizKayip = Math.round((1 - canHizCarpani(hp)) * 100);
   oyRozetHiz.classList.toggle('acik', hp > 0 && hizKayip > 0);
   if (hizKayip > 0) oyRozetHiz.textContent = `Hız -%${hizKayip}`;
-  const kalkanAktif = oyuncu.sh > 0, tamirAktif = oyuncu.tamir > 0;
+  const kalkanAktif = oyuncu.sh > 0, tamirAktif = oyuncu.tamir > 0, limanTamir = !!oyuncu.limanTamir;
   oyRozetKalkan.classList.toggle('acik', kalkanAktif);
-  oyRozetTamir.classList.toggle('acik', tamirAktif);
+  oyRozetTamir.classList.toggle('acik', tamirAktif || limanTamir);
   if (kalkanAktif) {
     oyRozetKalkan.textContent = `Kalkan ${oyuncu.sh.toFixed(1)}s`;
     oyAltDolgu.classList.remove('tamir');
@@ -241,6 +241,10 @@ function aaaCanHudGuncelle(dt) {
     oyRozetTamir.textContent = `Tamir ${oyuncu.tamir.toFixed(1)}s`;
     oyAltDolgu.classList.add('tamir');
     oyAltDolgu.style.width = Math.min(100, (oyuncu.tamir / AYAR.tamirSure) * 100).toFixed(1) + '%';
+  } else if (limanTamir) {
+    oyRozetTamir.textContent = 'Liman Tamiri';
+    oyAltDolgu.classList.add('tamir');
+    oyAltDolgu.style.width = hp.toFixed(1) + '%';
   } else {
     oyAltDolgu.style.width = '0%';
   }
@@ -398,16 +402,16 @@ function adim(dt) {
   if (oyuncuOlumAdim(oyuncu, dt)) { Object.assign(oyuncu, LIMAN.baslangic); hedef = null; oyuncuG.can.ciz(1); dusmanlar.forEach(d => { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); }); }
   if (girdi.durum.sagBasili && oyuncu.hp > 0) hedef = fare.clone();
   if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
-  oyuncuSur(oyuncu, hedef, dt); kalkanAdim(oyuncu, dt);
-  if (oyuncu.tamir > 0 && oyuncu.hp > 0) {
+  oyuncuSur(oyuncu, hedef, dt); kalkanAdim(oyuncu, dt); limanTamirAdim(oyuncu, dt);
+  if ((oyuncu.tamir > 0 || oyuncu.limanTamir) && oyuncu.hp > 0) {
     oyuncuG.can.ciz(oyuncu.hp / 100);
-    if (fr % 3 === 0) fx.puf(oyuncu.x + (Math.random() - .5) * 9, ana.grup.position.y + 2 + Math.random() * 2, oyuncu.z + (Math.random() - .5) * 4, (Math.random() - .5) * 1.5, 3 + Math.random() * 2, (Math.random() - .5) * 1.5, 0x78ffb8, .45, .75, 0, -.3, true);
+    if (fr % 3 === 0) fx.puf(oyuncu.x + (Math.random() - .5) * 9, ana.grup.position.y + 2 + Math.random() * 2, oyuncu.z + (Math.random() - .5) * 4, (Math.random() - .5) * 1.5, 3 + Math.random() * 2, (Math.random() - .5) * 1.5, oyuncu.limanTamir ? 0x9cffd0 : 0x78ffb8, .45, .75, 0, -.3, true);
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true); yelkenGuncelle(ana, oyuncu, T, fr);
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 23.5, oyuncu.z);
-  oyuncuG.can.guncelle(oyuncu.hp / 100, dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0, t: T });
+  oyuncuG.can.guncelle(oyuncu.hp / 100, dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, oyuncu.hp, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T);
 
@@ -506,15 +510,16 @@ function adim(dt) {
   // kıç izi: kısa (eskisinin ~%40'ı), geniş ve hafif
   if (oyuncu.v > .8 && fr % 2 === 0) fx.iz(oyuncu.x - Math.cos(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, oyuncu.z + Math.sin(oyuncu.h) * 7.5 + (Math.random() - .5) * 1.8, 0, 0, 2.2, 1, .26, 2.4);
   fx.guncelle(dt, T); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C); deniz.guncelle(T, C, oyuncu.x, oyuncu.z);
-  // Büyük ekran Envanter (Z) açıkken kamera tam ortadaki canlı 3D vitrin penceresine yakınlaşır!
-  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 40 : yakinlik, dt, 0);
+  // Büyük ekran Envanter (Z) açıkken kamera gemiyi sağ-üst geniş canlı 3D vitrinin tam merkezine oturtur!
+  kameraTakip(oyuncu.x, oyuncu.z, env.acik ? 42 : yakinlik, dt, env.acik ? -5.6 : 0, env.acik ? -4.2 : 0);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
+    const limanDurum = oyuncu.limanTamir ? 'Limanda · Otomatik tamir... · ' : limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '';
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
-      ? (limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '') + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
+      ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + batirilan
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
   }
   ciz();

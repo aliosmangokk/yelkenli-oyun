@@ -50,9 +50,9 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   let sars = 0, sarsGuc = 0; // kritikte hafif ekran sarsıntısı
   const sarsit = (guc = 1.1, sure = .35) => { sarsGuc = Math.max(sarsGuc, guc); sars = Math.max(sars, sure); };
   // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır. sagKayma: envanter açıkken gemiyi sol vitrine alır.
-  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0) {
+  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0) {
     if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 4.5); boyutla(); }
-    yeniBak.set(x, 2, z).addScaledVector(KAMERA_SAG, sagKayma);
+    yeniBak.set(x, 2, z).addScaledVector(KAMERA_SAG, sagKayma).addScaledVector(KAMERA_YUKARI, yukariKayma);
     bak.lerp(yeniBak, Math.min(1, dt * 5.5));
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
     if (sars > 0) { sars -= dt; const g = sarsGuc * Math.max(0, sars) / .35; C.position.x += (Math.random() - .5) * 2 * g; C.position.z += (Math.random() - .5) * 2 * g; if (sars <= 0) sarsGuc = 0; }

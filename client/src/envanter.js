@@ -128,6 +128,8 @@ function govdeTamamla(e) {
 export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTakildi, sesDusen, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
+  const tasarimEl = document.getElementById('env-tasarim');
+  const vitrinIpucu = document.getElementById('vitrin-alt-ipucu');
   const kapatBtn = document.getElementById('env-kapat');
   const vitrin = document.getElementById('env-vitrin');
   const statBar = document.getElementById('env-statlar');
@@ -290,8 +292,100 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTak
     return true;
   }
 
+  // ---- Tasarım Atölyesi: Canlı 3D gemide yelken, desen, gövde, güverte, süsleme ve direk rengi ayarı ----
+  const TAS_PALET = {
+    yelken:  ['#f2ede2', '#1fb05c', '#c82b22', '#2864c8', '#e0a524', '#222d3a', '#7c34bd', '#1ca6a6'],
+    amblem:  ['#f7d872', '#ffffff', '#1a1512', '#d94534', '#72f0b0', '#7dd8ff'],
+    govde:   ['#1c2c4a', '#5a3118', '#1e2228', '#e8e2d5', '#4a1b16', '#16382b', '#382a45'],
+    guverte: ['#2b3648', '#4a2a18', '#24272c', '#7c7870', '#45221d', '#1e3a2f', '#5c4632'],
+    susleme: ['#f0c85c', '#d4dce4', '#d88542', '#2cc26e', '#e05248', '#8c7a5b'],
+    direk:   ['#141518', '#241c16', '#3d2415', '#5a4636', '#786e60']
+  };
+  const DESENLER = [
+    ['pusula', 'Pusula'], ['kurukafa', 'Kurukafa'], ['tac', 'Taç'],
+    ['capa', 'Çapa'], ['gunes', 'Güneş'], ['simsek', 'Şimşek']
+  ];
+  function tasarimCiz() {
+    if (!tasarimEl) return;
+    const y = takili.yelken, g = takili.govde;
+    const pullar = (liste, mevcut, alan, hedef) => liste.map(hex =>
+      `<button class="tas-pul${mevcut.toLowerCase() === hex.toLowerCase() ? ' secili' : ''}" data-hedef="${hedef}" data-alan="${alan}" data-deger="${hex}" style="background:${hex}" title="${hex}"></button>`
+    ).join('') + `<input class="tas-secici" type="color" data-hedef="${hedef}" data-alan="${alan}" value="${mevcut}" title="Özel renk seç">`;
+
+    const desenBtn = DESENLER.map(([id, ad]) =>
+      `<button class="tas-desen-btn${(y.desen || 'pusula') === id ? ' secili' : ''}" data-desen="${id}">${ad}</button>`
+    ).join('');
+
+    tasarimEl.innerHTML = `
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Yelken Ana Rengi</span></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.yelken, y.temelRenk, 'temelRenk', 'yelken')}</div>
+      </div>
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Yelken Deseni</span></div>
+        <div class="tas-desenler">${desenBtn}</div>
+      </div>
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Amblem Rengi</span></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.amblem, y.amblem, 'amblem', 'yelken')}</div>
+      </div>
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Gövde Borda Rengi</span></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.govde, g.govde, 'govde', 'govde')}</div>
+      </div>
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Güverte Ahşap Rengi</span></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.guverte, g.guverte || g.govde, 'guverte', 'govde')}</div>
+      </div>
+      <div class="tas-grup">
+        <div class="tas-baslik"><span>Süsleme &amp; Direk</span><button id="tas-sifirla" title="Takılı ekipmanı orijinal rengine döndür">Sıfırla</button></div>
+        <div class="tas-renkler">${pullar(TAS_PALET.susleme, g.susleme, 'susleme', 'govde')}</div>
+      </div>`;
+
+    const uygulaRenk = (hedef, alan, deger) => {
+      if (hedef === 'yelken') {
+        takili.yelken = { ...takili.yelken, [alan]: deger };
+        yelkenTakildi(takili.yelken, true);
+      } else {
+        const ek = alan === 'susleme' ? { susleme: deger, serit: deger } : { [alan]: deger };
+        takili.govde = { ...takili.govde, ...ek };
+        govdeTakildi(takili.govde, true);
+      }
+      kaydet(); yuvalariCiz(); tasarimCiz();
+    };
+
+    tasarimEl.querySelectorAll('.tas-pul').forEach(b => b.addEventListener('click', () => uygulaRenk(b.dataset.hedef, b.dataset.alan, b.dataset.deger)));
+    tasarimEl.querySelectorAll('.tas-secici').forEach(inp => inp.addEventListener('input', () => uygulaRenk(inp.dataset.hedef, inp.dataset.alan, inp.value)));
+    tasarimEl.querySelectorAll('.tas-desen-btn').forEach(b => b.addEventListener('click', () => {
+      takili.yelken = { ...takili.yelken, desen: b.dataset.desen };
+      yelkenTakildi(takili.yelken, true);
+      kaydet(); yuvalariCiz(); tasarimCiz();
+    }));
+    tasarimEl.querySelector('#tas-sifirla')?.addEventListener('click', () => {
+      const yRef = YELKEN_SERILERI.find(s => s.id === takili.yelken.seriId) || YELKEN_SERILERI[0];
+      const gRef = GOVDE_BOYALARI.find(b => b.ad === takili.govde.ad) || GOVDE_BOYALARI[0];
+      takili.yelken = { ...takili.yelken, temelRenk: yRef.temelRenk, amblem: yRef.amblem, amblem2: yRef.amblem2, desen: yRef.desen };
+      takili.govde = { ...takili.govde, ...gRef };
+      yelkenTakildi(takili.yelken, true); govdeTakildi(takili.govde, true);
+      kaydet(); yuvalariCiz(); tasarimCiz();
+    });
+  }
+
   function ciz() {
     yuvalariCiz();
+    const tasarimAcik = aktifFiltre === 'tasarim';
+    izgara.style.display = tasarimAcik ? 'none' : 'grid';
+    if (tasarimEl) tasarimEl.classList.toggle('acik', tasarimAcik);
+    if (vitrinIpucu) {
+      vitrinIpucu.textContent = tasarimAcik
+        ? 'Yelken, desen, gövde ve güverte renklerini canlı 3D geminde anlık ayarla'
+        : 'Alttaki eşyayı geminin üzerine sürükle veya çift tıkla';
+    }
+    if (tasarimAcik) {
+      tasarimCiz();
+      if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
+      return;
+    }
     izgara.innerHTML = '';
     const gorunenIndeksler = aktifFiltre === 'tumu'
       ? kutular.map((_, i) => i)
