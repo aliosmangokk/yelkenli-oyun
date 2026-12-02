@@ -735,9 +735,9 @@ function bordaAtesi(yan, hx, hz, fareP) {
 let salvoNo = 0; const salvolar = new Map();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
-let hasarYon = 1; // Ardışık vuruşları sırayla bir sağa bir sola patlama yayıyla fırlatır!
+let hasarSira = 0, sonHasarZaman = 0;
 
-// 2D Ekran-Uzayı Aksiyon Dolu Parabolik Patlama Fırlayışı (Floating Combat Text)
+// Sinematik 18. yy Denizci Hasar & Kritik Gösterimi (dikey, ağırbaşlı, temiz okunaklı — yan yatma/savrulma yok!)
 function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
   if (!hasarKatman) return;
   hmVec.set(x, y, z).project(C);
@@ -746,31 +746,22 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
   const sy = (1 - hmVec.y) / 2 * innerHeight;
   if (sx < -60 || sx > innerWidth + 60 || sy < -60 || sy > innerHeight + 60) return;
 
-  // Her vuruş darbe noktasından alternatif sağa/sola canlı parabolik yayla fırlar!
-  hasarYon = -hasarYon;
-  const yon = tip === 'odul' ? 0 : hasarYon;
-  const yatay = tip === 'kritik' ? (28 + Math.random() * 44) * yon
-    : tip === 'odul' ? (Math.random() - .5) * 20
-    : (46 + Math.random() * 68) * yon;
-  const tepe = tip === 'kritik' ? -(78 + Math.random() * 36) : -(56 + Math.random() * 46);
+  const simdi = performance.now();
+  if (simdi - sonHasarZaman > 420) hasarSira = 0;
+  sonHasarZaman = simdi;
+  const sira = hasarSira++;
+  // Aynı salvodan gelen gülleler hafif doğal kademeyle ayrılır (üst üste binmez ama saçma da dağılmaz!)
+  const dx = tip === 'kritik' || tip === 'odul' ? 0 : ((sira % 2 === 0 ? 1 : -1) * Math.min(2, Math.ceil(sira / 2)) * 22);
+  const dy = tip === 'kritik' ? -14 : -(sira % 4) * 18;
 
   const el = document.createElement('div');
   el.className = 'h-yazi' + (tip !== 'normal' ? ' ' + tip : '');
-  el.style.left = (sx + (Math.random() - .5) * 26) + 'px';
-  el.style.top = (sy + (Math.random() - .5) * 18) + 'px';
-  el.style.setProperty('--fx1', Math.round(yatay * .35) + 'px');
-  el.style.setProperty('--fx2', Math.round(yatay * .78) + 'px');
-  el.style.setProperty('--fx3', Math.round(yatay * 1.15) + 'px');
-  el.style.setProperty('--fy1', Math.round(tepe * .62) + 'px');
-  el.style.setProperty('--fy2', Math.round(tepe) + 'px');
-  el.style.setProperty('--fy3', Math.round(tepe * .72) + 'px');
-  el.style.setProperty('--fy4', Math.round(tepe * .35) + 'px');
-  el.style.setProperty('--r1', Math.round(yon * (4 + Math.random() * 5)) + 'deg');
-  el.style.setProperty('--r2', Math.round(yon * (7 + Math.random() * 6)) + 'deg');
+  el.style.left = (sx + dx) + 'px';
+  el.style.top = (sy + dy) + 'px';
 
   if (tip === 'kritik') {
     const kafaSVG = `<svg class="h-kritik-kafa" viewBox="0 0 36 36" fill="none">
-      <path d="M18 4 C10.5 4 6 9.2 6 15.8 C6 20 8 23 11 24.8 L11.6 30.2 C11.8 31.4 12.8 32 14 32 H22 C23.2 32 24.2 31.4 24.4 30.2 L25 24.8 C28 23 30 20 30 15.8 C30 9.2 25.5 4 18 4 Z" fill="#ff6a24" stroke="#fff0c2" stroke-width="2"/>
+      <path d="M18 4 C10.5 4 6 9.2 6 15.8 C6 20 8 23 11 24.8 L11.6 30.2 C11.8 31.4 12.8 32 14 32 H22 C23.2 32 24.2 31.4 24.4 30.2 L25 24.8 C28 23 30 20 30 15.8 C30 9.2 25.5 4 18 4 Z" fill="#f2dfc0" stroke="#2a0c04" stroke-width="2"/>
       <ellipse cx="13.2" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
       <ellipse cx="22.8" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
       <path d="M18 20 L16.2 23.6 H19.8 Z" fill="#210600"/>
@@ -778,28 +769,46 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null } = {}) {
     </svg>`;
     el.innerHTML = `<span class="h-kritik-halka"></span>${kafaSVG}<span class="h-kritik-sayi">${metin}</span>`;
     hasarKatman.appendChild(el);
-    setTimeout(() => el.remove(), 2120);
+    setTimeout(() => el.remove(), 2000);
   } else {
     el.textContent = metin;
     if (renk) el.style.color = renk;
     hasarKatman.appendChild(el);
-    setTimeout(() => el.remove(), 1500);
+    setTimeout(() => el.remove(), 1440);
   }
 }
+// Call of Duty Keskin Hitmarker Cross: Normal (keskin beyaz X), Kritik (çift katmanlı kan-kızılı/altın X), Kill (dev kan-kırmızısı çift X!)
 function vurusCross(x, y, z, tip = 'normal') {
   hmVec.set(x, y, z).project(C);
   const ekranda = Math.abs(hmVec.x) < .96 && Math.abs(hmVec.y) < .96 && hmVec.z < 1;
   const sx = ekranda ? (hmVec.x + 1) / 2 * innerWidth : innerWidth / 2;
   const sy = ekranda ? (1 - hmVec.y) / 2 * innerHeight : innerHeight / 2;
-  const boy = tip === 'kritik' ? 56 : tip === 'kalkan' ? 32 : 36;
-  const renk = tip === 'kritik' ? '#ff3b2f' : tip === 'kalkan' ? '#7fe8ff' : '#ffffff';
-  const kalin = tip === 'kritik' ? 3.8 : 2.8;
+  const boy = tip === 'kill' ? 76 : tip === 'kritik' ? 62 : tip === 'kalkan' ? 40 : 44;
   const el = document.createElement('div');
   el.className = 'vurus-cross' + (tip !== 'normal' ? ' ' + tip : '');
   el.style.left = sx + 'px'; el.style.top = sy + 'px';
-  el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 36 36" fill="none"><g stroke="${renk}" stroke-width="${kalin}" stroke-linecap="square"><line x1="5" y1="5" x2="13" y2="13"/><line x1="31" y1="5" x2="23" y2="13"/><line x1="5" y1="31" x2="13" y2="23"/><line x1="31" y1="31" x2="23" y2="23"/></g></svg>`;
+
+  if (tip === 'kill') {
+    el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 44 44" fill="none">
+      <g stroke="#1a0200" stroke-width="6.2" stroke-linecap="square"><line x1="5" y1="5" x2="16" y2="16"/><line x1="39" y1="5" x2="28" y2="16"/><line x1="5" y1="39" x2="16" y2="28"/><line x1="39" y1="39" x2="28" y2="28"/></g>
+      <g stroke="#ff2618" stroke-width="3.4" stroke-linecap="square"><line x1="5" y1="5" x2="16" y2="16"/><line x1="39" y1="5" x2="28" y2="16"/><line x1="5" y1="39" x2="16" y2="28"/><line x1="39" y1="39" x2="28" y2="28"/></g>
+      <g stroke="#ffe082" stroke-width="1.6" stroke-linecap="square"><line x1="9" y1="9" x2="15" y2="15"/><line x1="35" y1="9" x2="29" y2="15"/><line x1="9" y1="35" x2="15" y2="29"/><line x1="35" y1="35" x2="29" y2="29"/></g>
+    </svg>`;
+  } else if (tip === 'kritik') {
+    el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 40 40" fill="none">
+      <g stroke="#1e0400" stroke-width="5.6" stroke-linecap="square"><line x1="5" y1="5" x2="15" y2="15"/><line x1="35" y1="5" x2="25" y2="15"/><line x1="5" y1="35" x2="15" y2="25"/><line x1="35" y1="35" x2="25" y2="25"/></g>
+      <g stroke="#ff3820" stroke-width="3.2" stroke-linecap="square"><line x1="5" y1="5" x2="15" y2="15"/><line x1="35" y1="5" x2="25" y2="15"/><line x1="5" y1="35" x2="15" y2="25"/><line x1="35" y1="35" x2="25" y2="25"/></g>
+      <g stroke="#ffdd78" stroke-width="1.4" stroke-linecap="square"><line x1="7" y1="7" x2="14" y2="14"/><line x1="33" y1="7" x2="26" y2="14"/><line x1="7" y1="33" x2="14" y2="26"/><line x1="33" y1="33" x2="26" y2="26"/></g>
+    </svg>`;
+  } else {
+    const renk = tip === 'kalkan' ? '#7fe8ff' : '#fff7e6';
+    el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 36 36" fill="none">
+      <g stroke="#140c06" stroke-width="5.0" stroke-linecap="square"><line x1="5" y1="5" x2="13.5" y2="13.5"/><line x1="31" y1="5" x2="22.5" y2="13.5"/><line x1="5" y1="31" x2="13.5" y2="22.5"/><line x1="31" y1="31" x2="22.5" y2="22.5"/></g>
+      <g stroke="${renk}" stroke-width="2.6" stroke-linecap="square"><line x1="5" y1="5" x2="13.5" y2="13.5"/><line x1="31" y1="5" x2="22.5" y2="13.5"/><line x1="5" y1="31" x2="13.5" y2="22.5"/><line x1="31" y1="31" x2="22.5" y2="22.5"/></g>
+    </svg>`;
+  }
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), tip === 'kritik' ? 400 : 280);
+  setTimeout(() => el.remove(), tip === 'kill' ? 700 : tip === 'kritik' ? 500 : 340);
 }
 
 function batti(d) {
@@ -810,6 +819,7 @@ function batti(d) {
   const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
   else fx.gemiPatlamasi(d.mesh, T, patOlcek);
+  vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
   sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
   ses.batma(sesG(d.s.x, d.s.z));
   sandikDusur(d.s.x, d.s.z, d);
@@ -889,7 +899,7 @@ function adim(dt) {
     fx.puf(oyuncu.x - Math.cos(oyuncu.h) * 6, ana.grup.position.y + 4, oyuncu.z + Math.sin(oyuncu.h) * 6, (Math.random() - .5) * 2, 1, (Math.random() - .5) * 2, 0x9beeff, .55, .45, 0, 1.4, true);
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true, dt); yelkenGuncelle(ana, oyuncu, T, fr);
-  fx.gemiSuIzi(oyuncu, h0, T, fr, true);
+  fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt);
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 24.5 * (oyuncu.gemiOlcek || 1), oyuncu.z);
@@ -1076,7 +1086,7 @@ function adim(dt) {
     }
     if (s.tip !== 'kraken' && (s.hp > 0 || s.dead < 4)) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
-    if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false);
+    if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt);
     d.halka.visible = d.can.s.visible = s.hp > 0;
     d.halka.position.set(s.x, eh + .75, s.z);
     d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);

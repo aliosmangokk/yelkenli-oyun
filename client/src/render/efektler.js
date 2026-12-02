@@ -44,19 +44,30 @@ const SOK_HALKA = doku(128, 128, g => {
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
-// 3-B: Deniz rengiyle uyumlu, net ve dozunda sürekli lagün kıç izi şeridi
-const LAGUN_SERIT = doku(128, 64, g => {
-  const gr = g.createLinearGradient(0, 32, 128, 32);
-  gr.addColorStop(0, 'rgba(62,175,194,0)');
-  gr.addColorStop(.22, 'rgba(132,226,238,.62)');
-  gr.addColorStop(.55, 'rgba(205,248,255,.82)');
-  gr.addColorStop(.85, 'rgba(128,220,234,.52)');
-  gr.addColorStop(1, 'rgba(62,175,194,0)');
-  g.fillStyle = gr;
-  g.beginPath(); g.ellipse(64, 32, 60, 13, 0, 0, 6.283); g.fill();
-  g.fillStyle = 'rgba(232,253,255,.72)';
-  g.beginPath(); g.ellipse(66, 32, 42, 5.2, 0, 0, 6.283); g.fill();
+// Sürekli 3D Kurdele Arka İz Dokusu (asla kopmaz, deniz rengiyle uyumlu lagün köpük + iki kenar V şeridi!)
+const KURDELE_DOKU = doku(128, 128, g => {
+  g.clearRect(0, 0, 128, 128);
+  // Yatay (U: 0..1 şerit eni boyunca): ortada yumuşak lagün köpüğü, kenarlarda belirgin zarif V dalga çizgileri
+  const enGr = g.createLinearGradient(0, 0, 128, 0);
+  enGr.addColorStop(0,   'rgba(110, 218, 232, 0)');
+  enGr.addColorStop(.14, 'rgba(185, 244, 252, .85)');
+  enGr.addColorStop(.24, 'rgba(135, 224, 236, .42)');
+  enGr.addColorStop(.50, 'rgba(175, 240, 248, .58)');
+  enGr.addColorStop(.76, 'rgba(135, 224, 236, .42)');
+  enGr.addColorStop(.86, 'rgba(185, 244, 252, .85)');
+  enGr.addColorStop(1,   'rgba(110, 218, 232, 0)');
+  g.fillStyle = enGr;
+  g.fillRect(0, 0, 128, 128);
+  // Hafif doğal köpük dokusu (dikeyde kusursuz tekrarlanır)
+  for (let i = 0; i < 65; i++) {
+    const x = 14 + Math.random() * 100, y = Math.random() * 128, r = 2 + Math.random() * 5;
+    g.fillStyle = 'rgba(235, 253, 255, .28)';
+    g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+  }
 });
+KURDELE_DOKU.wrapS = THREE.ClampToEdgeWrapping;
+KURDELE_DOKU.wrapT = THREE.RepeatWrapping;
+
 // Su-Gemi ilişkisi: gövdenin suyla temas ettiği su hattında ince, şeffaf lagün köpük yakası (waterline collar)
 const SU_HATTI = doku(256, 128, g => {
   g.clearRect(0, 0, 256, 128);
@@ -109,7 +120,7 @@ export function efektlerKur(S) {
   // 3-B Stilize Lagün Köpük Şeridi (yönlü, keskin parlak turkuaz-beyaz şerit!)
   function izSerit(x, z, aci, vx, vz, boy = 4.2, en = 1.6, L = 1.45, o = .78, renk = 0xe8feff, b = .85) {
     const f = kopuk[ki++ % kopuk.length];
-    f.m.material.map = LAGUN_SERIT; f.m.material.color.set(renk); f.m.material.blending = THREE.NormalBlending;
+    f.m.material.map = KURDELE_DOKU; f.m.material.color.set(renk); f.m.material.blending = THREE.NormalBlending;
     f.m.position.set(x, 0, z); f.m.rotation.y = aci;
     Object.assign(f, { vx, vz, s: 1, sx: boy, sz: en, l: L, L, o, b, vr: 0 }); f.m.visible = true;
   }
@@ -119,6 +130,130 @@ export function efektlerKur(S) {
     f.m.material.map = SOK_HALKA; f.m.material.color.set(renk); f.m.material.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
     f.m.position.set(x, 0, z); f.m.rotation.y = R() * 6.283;
     Object.assign(f, { vx: 0, vz: 0, s: basBoy, sx: 1, sz: 1, l: L, L, o, b: buyume, vr }); f.m.visible = true;
+  }
+
+  // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Three.js r128 uyumlu ShaderMaterial + per-vertex alpha — asla kopmaz, asla dalganın altında kaybolmaz!)
+  function kurdeleOlustur(N = 44, bazOp = .62) {
+    const pos = new Float32Array(N * 2 * 3);
+    const uv = new Float32Array(N * 2 * 2);
+    const alpha = new Float32Array(N * 2);
+    const idx = [];
+    for (let i = 0; i < N; i++) {
+      uv[i * 4] = 0; uv[i * 4 + 1] = 0;
+      uv[i * 4 + 2] = 1; uv[i * 4 + 3] = 0;
+      if (i < N - 1) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+    geo.setIndex(idx);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: KURDELE_DOKU },
+        uColor: { value: new THREE.Color(0xa6f0fa) },
+      },
+      vertexShader: `
+        attribute float aAlpha;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vUv = uv;
+          vAlpha = aAlpha;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform vec3 uColor;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vec4 tex = texture2D(uMap, vUv);
+          float a = tex.a * vAlpha;
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(tex.rgb * uColor, a);
+        }
+      `,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false; mesh.renderOrder = 3; S.add(mesh);
+    return { N, pos, alpha, uv, geo, mat, mesh, bazOp, noktalar: [], toplamDist: 0 };
+  }
+  const kurdeleler = new WeakMap();
+  function kurdeleGuncelle(s, t, dt, olcek, oyuncuMu) {
+    let K = kurdeleler.get(s);
+    if (!K) { K = kurdeleOlustur(oyuncuMu ? 46 : 26, oyuncuMu ? .72 : .46); kurdeleler.set(s, K); }
+    const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
+    const kx = s.x - c * 6.6 * olcek, kz = s.z - sn * 6.6 * olcek;
+    const omur = oyuncuMu ? 2.5 : 1.7;
+    const hizOran = Math.min(1.25, (s.v || 0) / 14);
+
+    // Gemi dirilip uzağa ışınlandıysa eski kurdeleyi sıfırla (ekranı kesen çizgi olmasın!)
+    if (K.noktalar.length && Math.hypot(kx - K.noktalar[0].x, kz - K.noktalar[0].z) > 35) {
+      K.noktalar.length = 0;
+    }
+
+    // Mevcut noktaları yaşlandır
+    for (let i = K.noktalar.length - 1; i >= 0; i--) {
+      K.noktalar[i].yas += dt;
+      if (K.noktalar[i].yas > omur) K.noktalar.pop();
+    }
+    // Gemi hareket ederken baş noktayı sürekli kıça yapıştır + belirli mesafede yeni düğüm ekle (sıfır boşluk!)
+    if (s.hp > 0 && s.v > .35) {
+      if (!K.noktalar.length) {
+        K.toplamDist = 0;
+        const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: 0 };
+        K.noktalar.unshift(bas, { ...bas, x: kx - c * .6, z: kz - sn * .6, yas: .03, dist: -.6 });
+      } else {
+        const ikinci = K.noktalar[1] || K.noktalar[0];
+        const d = Math.hypot(kx - ikinci.x, kz - ikinci.z);
+        K.toplamDist = ikinci.dist + d;
+        const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: K.toplamDist };
+        K.noktalar[0] = bas;
+        if (d >= (oyuncuMu ? 1.45 : 2.1)) {
+          K.noktalar.unshift({ ...bas });
+          if (K.noktalar.length > K.N) K.noktalar.pop();
+        }
+      }
+    }
+
+    const len = K.noktalar.length;
+    if (len < 2) { K.mesh.visible = false; return; }
+    K.mesh.visible = true;
+
+    const ruzgar = s.hizSure > 0;
+    K.mat.uniforms.uColor.value.setRGB(ruzgar ? .76 : .66, ruzgar ? .98 : .94, 1.0);
+    for (let i = 0; i < K.N; i++) {
+      const p = K.noktalar[Math.min(i, len - 1)];
+      const k = Math.min(1, p.yas / omur);
+      const gorunur = i < len ? 1 : 0;
+      // Kıçta dar (1.7), kuyruğa doğru doğal lagün V-açılımı
+      const yariEn = (1.7 + k * 4.5 * (.6 + p.hiz * .55)) * p.olcek;
+      const lx = p.x - p.sx * yariEn, lz = p.z - p.sz * yariEn;
+      const rx = p.x + p.sx * yariEn, rz = p.z + p.sz * yariEn;
+      const ly = dalga(lx, lz, t) + .46, ry = dalga(rx, rz, t) + .46;
+      const pi3 = i * 6;
+      K.pos[pi3] = lx; K.pos[pi3 + 1] = ly; K.pos[pi3 + 2] = lz;
+      K.pos[pi3 + 3] = rx; K.pos[pi3 + 4] = ry; K.pos[pi3 + 5] = rz;
+
+      // Başta yumuşak giriş, ortada net sürekli lagün izi, sonda pürüzsüz erime!
+      const giris = i === 0 ? .28 : Math.min(1, i / 2.2);
+      const a = gorunur * giris * Math.pow(1 - k, 1.35) * K.bazOp * Math.min(1, .38 + p.hiz * .72);
+      K.alpha[i * 2] = a;
+      K.alpha[i * 2 + 1] = a;
+      const vCoord = p.dist * .13;
+      K.uv[i * 4 + 1] = vCoord;
+      K.uv[i * 4 + 3] = vCoord;
+    }
+    K.geo.attributes.position.needsUpdate = true;
+    K.geo.attributes.aAlpha.needsUpdate = true;
+    K.geo.attributes.uv.needsUpdate = true;
   }
 
   // Oyuncu gemisinin suyla temas ettiği su hattı köpük yakası (gemiyi suyun içine gerçekçi oturtur!)
@@ -224,49 +359,21 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
     puf, iz, izSerit, suHalkasi,
-    // Sadece geminin arkasından (kıçtan) çıkan, düz giderken de sürekli ve dozunda deniz uyumlu lagün izi + su hattı etkileşimi!
-    gemiSuIzi(s, h0, t, fr, oyuncuMu = false) {
+    // Kesintisiz 3D kurdele kıç izi + su hattı etkileşimi (asla kopmaz, bir var bir yok olmaz!)
+    gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60) {
       const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
       if (oyuncuMu) {
         suHattiMesh.visible = s.hp > 0;
         if (s.hp > 0) {
           const nefes = 1 + .035 * Math.sin(t * 3.8);
           const hizGen = 1 + Math.min(.14, (s.v || 0) * .007);
-          suHattiMesh.position.set(s.x, h0 + .16, s.z);
+          suHattiMesh.position.set(s.x, h0 + .28, s.z);
           suHattiMesh.rotation.y = s.h;
           suHattiMesh.scale.set(olcek * nefes * hizGen, 1, olcek * nefes * hizGen);
           suHattiMat.opacity = .32 + Math.min(.24, (s.v || 0) * .014);
         }
       }
-      if (s.hp <= 0 || s.v <= .6) return;
-      const hizOran = Math.min(1.3, (s.v || 0) / 14);
-      const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
-      const donus = Math.abs(s.turn || 0);
-
-      // Sürekli (düz seyirde de net & kopmayan!) dozunda kıç lagün izi
-      if (fr % (oyuncuMu ? 2 : 3) === 0) {
-        const kx = s.x - c * 7.2 * olcek, kz = s.z - sn * 7.2 * olcek;
-        const denizTon = s.hizSure > 0 ? 0xaef6ff : 0x8be2ec;
-        // Kıç merkez kesintisiz belirli deniz izi
-        izSerit(kx, kz, s.h, -c * 1.15, -sn * 1.15, (5.0 + hizOran * 2.8) * olcek, (1.75 + hizOran * .65) * olcek,
-          oyuncuMu ? 1.75 : 1.25, oyuncuMu ? .50 : .30, denizTon, 1.0);
-        // Düz seyirde de iki yandan akıcı uzanan dozunda V kuyruk şeritleri
-        if (oyuncuMu && fr % 3 === 0) {
-          [-1, 1].forEach(yan => {
-            izSerit(kx + sx * yan * 1.4 * olcek, kz + sz * yan * 1.4 * olcek, s.h + yan * .21,
-              sx * yan * (1.3 + hizOran * .95), sz * yan * (1.3 + hizOran * .95),
-              (3.9 + hizOran * 2.0) * olcek, (1.05 + hizOran * .38) * olcek,
-              1.55, .40, denizTon, .92);
-          });
-        }
-        // Keskin dönüşlerde kıçtan dışa savrulan köpük yayları
-        if (oyuncuMu && donus > .18 && fr % 3 === 0) {
-          const disYan = -Math.sign(s.turn || 1);
-          izSerit(kx + sx * disYan * 1.9 * olcek, kz + sz * disYan * 1.9 * olcek, s.h + disYan * .25,
-            sx * disYan * (2.6 + donus * 2.5), sz * disYan * (2.6 + donus * 2.5),
-            4.8 * olcek, 1.55 * olcek, 1.45, Math.min(.54, .34 + donus * .24), 0xb8f4fa, 1.05);
-        }
-      }
+      kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
     },
     // 1-C: Keskin, parlak altın-beyaz tracer izi (kalabalık savaşta kristal netliğinde!)
     gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
