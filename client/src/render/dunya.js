@@ -11,10 +11,10 @@ import korsanKoyu from '../../../adalar/ada_korsan_koyu_seffaf.png';
 // Boyut: resimdeki ev/iskele ölçüsü gemiye oranlanarak hesaplandı (bir kalyon ≈ 5–6 ev boyu) → genişlikler 1,7x.
 // Kıyı ve çarpışma: görselin saydamlık siluetinden üretilir (deniz sığlığı/kum geçişi + kara testi).
 const ADA_GORSEL = [
-  { url: kaleLimani, genislik: 300, en: 1248, boy: 912 },               // 0: başlangıç limanı
-  { url: fenerLimani, genislik: 240, en: 988, boy: 815 },
-  { url: korsanKoyu, genislik: 255, en: 1074, boy: 805 },
-  { url: korsanKoyu, genislik: 255, en: 1074, boy: 805, ayna: true }
+  { url: kaleLimani, genislik: 195, en: 1248, boy: 912 },               // 0: başlangıç limanı
+  { url: fenerLimani, genislik: 156, en: 988, boy: 815 },
+  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805 },
+  { url: korsanKoyu, genislik: 166, en: 1074, boy: 805, ayna: true }
 ];
 
 const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)

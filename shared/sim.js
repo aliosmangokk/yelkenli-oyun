@@ -10,7 +10,7 @@ export const AYAR = {
   menzilMin: 10, menzilMax: 95, menzilHiz: 57, // Q menzili ve dolma hızı (birim/sn) — en uzağa ~1.5 sn'de ulaşır
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 28.2,           // sabit seyir hızı (rüzgâr yok; 23.5'in %20 fazlası)
+  azamiHiz: 24,             // sabit seyir hızı (rüzgâr yok; 28.2'den %15 azaltıldı)
   donus: 2.4,               // dönüş hızı çarpanı; keskin dönüşte gemi yavaşlar → dar dönüş çapı
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
@@ -18,13 +18,13 @@ export const AYAR = {
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
 // (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)
-export const ADALAR = [[0, -175, 120], [330, 80, 96], [-330, 120, 102], [60, 380, 102]];
+export const ADALAR = [[0, -175, 78], [230, 60, 62], [-235, 90, 66], [40, 270, 66]]; // 3 Ara: binalar gemiye oranlı olsun diye %35 küçültüldü
 // Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: -10, z: -170, h: -1.89 },        // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
+  baslangic: { x: -6.5, z: -171.5, h: -1.89 },        // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
   duvarlar: [],                                    // (eski kodla çizilen dalgakıranlar kaldırıldı)
-  guvenli: { x: -15, z: -140, r: 62 }              // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
+  guvenli: { x: -10, z: -152, r: 46 }              // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
