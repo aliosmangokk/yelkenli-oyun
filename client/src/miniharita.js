@@ -89,6 +89,9 @@ export function miniharitaKur({ canvas, tiklandi }) {
       } else if (d.s.tip === 'kraken') {
         g.fillStyle = '#c56eff'; g.beginPath(); g.arc(dx, dy, 4, 0, 6.283); g.fill();
         g.strokeStyle = '#f5d0ff'; g.lineWidth = 1; g.stroke();
+      } else if (d.s.tip === 'buyuk') {
+        g.fillStyle = '#ff7034'; g.beginPath(); g.arc(dx, dy, 4.1, 0, 6.283); g.fill();
+        g.strokeStyle = '#ffd27a'; g.lineWidth = 1; g.stroke();
       } else if (d.s.tip === 'tuccar') {
         g.fillStyle = '#ffb84d'; g.beginPath(); g.arc(dx, dy, 3.2, 0, 6.283); g.fill();
       } else {

@@ -62,33 +62,49 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
-// ---- Düşman Ekosistemi: 3 Korsan + 1 Tüccar + 1 Amiral Boss + 1 Derin Kraken ----
+// ---- Düşman Ekosistemi: 3 Korsan + 1 Tüccar + 1 Büyük Kalyon (saniyede 1 tak-tak) + 1 Kraken + 10'da 1 Amiral Boss! ----
 const DUSMAN_TANIM = [
-  { ad: 'KARA KORSAN',       tip: 'korsan', maxHp: 100, yelken: 0x35312d, bayrak: 0xb3261e, altin: 45,  xp: 38,  inci: 0 },
-  { ad: 'KIZIL FİLO',        tip: 'korsan', maxHp: 100, yelken: 0x8a2a20, bayrak: 0x151515, altin: 50,  xp: 42,  inci: 0 },
-  { ad: 'KRALİYET FIRKATEYNİ', tip: 'korsan', maxHp: 100, yelken: 0x2f4060, bayrak: 0xd9a521, altin: 55, xp: 45, inci: 0 },
-  { ad: 'ALTIN TÜCCAR',      tip: 'tuccar', maxHp: 80,  yelken: 0xe6d3a3, bayrak: 0xf0b83c, altin: 120, xp: 50,  inci: 0 },
-  { ad: 'AMİRAL KALYONU',    tip: 'boss',   maxHp: 420, yelken: 0x7d1414, bayrak: 0xf5c443, altin: 280, xp: 190, inci: 3 },
-  { ad: 'DERİN KRAKEN',      tip: 'kraken', maxHp: 240, altin: 185, xp: 145, inci: 2 }
+  { ad: 'KARA KORSAN',         tip: 'korsan', maxHp: 100, yelken: 0x35312d, bayrak: 0xb3261e, altin: 45,  xp: 38,  inci: 0 },
+  { ad: 'KIZIL FİLO',          tip: 'korsan', maxHp: 100, yelken: 0x8a2a20, bayrak: 0x151515, altin: 50,  xp: 42,  inci: 0 },
+  { ad: 'KRALİYET FIRKATEYNİ', tip: 'korsan', maxHp: 100, yelken: 0x2f4060, bayrak: 0xd9a521, altin: 55,  xp: 45,  inci: 0 },
+  { ad: 'ALTIN TÜCCAR',        tip: 'tuccar', maxHp: 80,  yelken: 0xe6d3a3, bayrak: 0xf0b83c, altin: 120, xp: 50,  inci: 0 },
+  { ad: 'BÜYÜK KALYON',        tip: 'buyuk',  maxHp: 220, yelken: 0x452222, bayrak: 0xe07a24, altin: 140, xp: 95,  inci: 1 },
+  { ad: 'DERİN KRAKEN',        tip: 'kraken', maxHp: 240, altin: 185, xp: 145, inci: 2 },
+  { ad: 'AMİRAL KALYONU',      tip: 'boss',   maxHp: 420, yelken: 0x7d1414, bayrak: 0xf5c443, altin: 340, xp: 240, inci: 5 }
 ];
 const dusmanlar = DUSMAN_TANIM.map((t, i) => {
-  const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.maxHp });
+  const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.tip === 'boss' ? 0 : t.maxHp });
   dusmanYerlestir(s, oyuncu, true);
+  // Boss başlangıçta beklemede: 10 normal/büyük NPC batırılınca sahneye iner!
+  if (t.tip === 'boss') { s.hp = 0; s.dead = 99; }
   const mesh = t.tip === 'kraken' ? krakenYap()
     : t.tip === 'boss' ? bossGemisi(ana)
     : dusmanGemisi(ana, t);
   if (t.tip === 'tuccar') mesh.scale.setScalar(.86);
+  if (t.tip === 'buyuk') mesh.scale.setScalar(1.24);
+  if (t.tip === 'boss') mesh.visible = false;
   S.add(mesh);
-  const halkaRenk = t.tip === 'boss' ? 0xffb838 : t.tip === 'kraken' ? 0xc56eff : t.tip === 'tuccar' ? 0xffd26a : 0xe2483d;
+  const halkaRenk = t.tip === 'boss' ? 0xffb838 : t.tip === 'buyuk' ? 0xff7b38 : t.tip === 'kraken' ? 0xc56eff : t.tip === 'tuccar' ? 0xffd26a : 0xe2483d;
   const halka = gemiHalkasi(S, halkaRenk);
   if (t.tip === 'boss') halka.scale.setScalar(1.45);
+  else if (t.tip === 'buyuk') halka.scale.setScalar(1.2);
   return {
     ad: t.ad, odul: t, s, mesh, halka,
     can: canCubugu(S, { tip: 'dusman', ad: t.ad, maxCan: t.maxHp }),
     kalkan: kalkanBalonu(S, t.tip === 'boss' ? 0xffb838 : 0xff4a3a)
   };
 });
-modelYukle(ana.grup, dusmanlar.filter(d => d.s.tip !== 'kraken' && d.s.tip !== 'boss').map(d => d.mesh));
+const bossDusman = dusmanlar.find(d => d.s.tip === 'boss');
+const bossSayacEl = document.getElementById('boss-sayac');
+let bossSayac = 0;
+function bossSayacUiGuncelle() {
+  if (!bossSayacEl) return;
+  const aktif = bossDusman && bossDusman.s.hp > 0;
+  bossSayacEl.classList.toggle('aktif', aktif);
+  bossSayacEl.textContent = aktif ? `☠ AMİRAL BOSS AKTİF! (${Math.ceil(bossDusman.s.hp)} HP)` : `☠ Boss: ${bossSayac} / 10`;
+}
+bossSayacUiGuncelle();
+modelYukle(ana.grup, dusmanlar.filter(d => d.s.tip === 'korsan' || d.s.tip === 'tuccar').map(d => d.mesh));
 
 // ---- Suda Yüzen Ganimet Sandıkları & Barut Fıçıları ----
 const sandiklar = []; // { x, z, mesh, altin, inci, xp, esya, nadir, omur, cekiliyor }
@@ -656,13 +672,29 @@ function vurusCross(x, y, z, tip = 'normal') {
 
 function batti(d) {
   profil.veri.batirilan++;
-  profil.gorevIlerlet(d.s.tip, 1);
+  profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   profil.kaydet();
   ekonomiUiGuncelle();
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.4);
   else fx.gemiPatlamasi(d.mesh, T);
   ses.batma(sesG(d.s.x, d.s.z));
   sandikDusur(d.s.x, d.s.z, d);
+
+  // 10'da 1 Boss Sistemi: her 10 normal/büyük NPC batırıldığında Dev Amiral Boss sahneye iner!
+  if (d.s.tip !== 'boss' && bossDusman && bossDusman.s.hp <= 0) {
+    bossSayac++;
+    if (bossSayac >= 10) {
+      bossSayac = 0;
+      dusmanYerlestir(bossDusman.s, oyuncu, false);
+      bossDusman.can.ciz(1);
+      bossDusman.mesh.visible = true;
+      ses.seviye();
+      ganimetBildir('☠ 10/10 — DEV AMİRAL KALYONU (BOSS) DENİZE İNDİ! Mini-Haritada kuru kafayı takip et!', '#ff9642');
+      bossSayacUiGuncelle();
+      return;
+    }
+  }
+  bossSayacUiGuncelle();
   ganimetBildir(`${d.ad} batırıldı! Suda parlayan sandığı topla (veya 4 Zıpkınla çek)`, d.s.tip === 'boss' ? '#ffe07a' : '#72ffb8');
 }
 
@@ -705,7 +737,7 @@ function adim(dt) {
   // oyuncu
   if (oyuncuOlumAdim(oyuncu, dt)) {
     Object.assign(oyuncu, LIMAN.baslangic); hedef = null; oyuncuG.can.ciz(1);
-    dusmanlar.forEach(d => { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); });
+    dusmanlar.forEach(d => { if (d.s.tip !== 'boss') { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });
   }
   if (girdi.durum.sagBasili && oyuncu.hp > 0) hedef = fare.clone();
   if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
@@ -755,7 +787,7 @@ function adim(dt) {
     if (B.kaynak && B.kaynak.s.hp > 0) {
       const ks = B.kaynak.s, hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
       const sg = B.sg || 1, off = B.off || 0;
-      const kenarMesafe = ks.tip === 'boss' ? 4.6 : 3.15;
+      const kenarMesafe = ks.tip === 'boss' ? 4.6 : ks.tip === 'buyuk' ? 3.9 : 3.15;
       if (B.agir && ks.tip !== 'boss') {
         B.ox = ks.x + hx * 5.2 + sx * off;
         B.oz = ks.z + hz * 5.2 + sz * off;
@@ -883,7 +915,7 @@ function adim(dt) {
     if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     if (s.fitil > 0 && s.hp > 0 && s.tip !== 'kraken') {
       const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), sg = Math.sign((oyuncu.x - s.x) * sx + (oyuncu.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
-      const km = s.tip === 'boss' ? 4.6 : 3.2;
+      const km = s.tip === 'boss' ? 4.6 : s.tip === 'buyuk' ? 3.9 : 3.2;
       for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 8.2; fx.fitil(s.x + hx * off + sx * sg * km, d.mesh.position.y + 2.4, s.z + hz * off + sz * sg * km, k); }
     }
     if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
@@ -891,9 +923,9 @@ function adim(dt) {
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false);
     d.halka.visible = d.can.s.visible = s.hp > 0;
     d.halka.position.set(s.x, eh + .75, s.z);
-    d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'kraken' ? 17 : 24.5), s.z);
+    d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: d === isaretDusman, t: T });
-    const bazHalka = s.tip === 'boss' ? 1.45 : 1;
+    const bazHalka = s.tip === 'boss' ? 1.45 : s.tip === 'buyuk' ? 1.2 : 1;
     d.halka.scale.setScalar(bazHalka * (d === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1));
     d.kalkan.guncelle(s, eh, T, dt);
   }
@@ -927,6 +959,7 @@ function adim(dt) {
   }
   if (bildirimSure > 0) bildirimSure -= dt;
   if (fr % 8 === 0) {
+    bossSayacUiGuncelle();
     const limanDurum = oyuncu.limanTamir ? 'Limanda · Otomatik tamir... · ' : limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '';
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
       ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + profil.veri.batirilan

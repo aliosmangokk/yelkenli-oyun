@@ -296,6 +296,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #ag-durum{padding:3px 8px;border-radius:2px;font:700 10px/1 -apple-system,sans-serif;color:#cbb894;
   background:rgba(16,13,10,.86);border:1px solid rgba(138,114,76,.5)}
 #ag-durum.online{color:#86ffc0;border-color:#4ec98c}
+#boss-sayac{padding:4px 9px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.6px;color:#f2d294;
+  background:linear-gradient(180deg,rgba(42,22,18,.92),rgba(18,10,8,.94));border:1px solid #96643e;text-align:center}
+#boss-sayac.aktif{color:#ffe89c;border-color:#ff6a4a;box-shadow:0 0 14px rgba(255,85,55,.45);animation:aktifNabiz .9s infinite alternate}
 
 /* ---- Limana Demirle [F] Parlayan Buton ---- */
 #liman-btn{position:fixed;left:50%;bottom:148px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:11;
@@ -489,6 +492,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <button class="mh-btn" id="btn-pazar" title="Oyuncu Pazarı & Açık Artırma">Pazar</button>
     <button class="mh-btn" id="btn-liderlik" title="Kaptanlar Liderlik Tablosu">Lider</button>
   </div>
+  <div id="boss-sayac">☠ Boss: 0 / 10</div>
   <div id="ag-durum">Tek Oyunculu</div>
 </div>
 

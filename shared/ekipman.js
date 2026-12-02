@@ -143,13 +143,14 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const maxZirh = Math.max(...toplar.map(t => t.zirhDelme || 0));
   const zirhDelme = Math.min(9, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
 
-  // Gülle sayısı: Ön 5'li borda sıkı 2-5 ağır gülle, Yan 10'lu borda 2-6 gülle (toplam hasar güllelere bölünür!)
-  const gulleSayi = kapasite <= 5
-    ? Math.max(2, Math.min(5, Math.ceil(adet * .9)))
-    : Math.max(2, Math.min(6, Math.ceil(adet * .6)));
+  // Havadaki gülle kalabalığını önleyen MMO kuralı:
+  // Her 3 Altın top (Sv.1-2) için 1 gülle · Her 2 İnci top (Sv.3-5) için 1 gülle (toplam hasar aynen korunur!)
+  const altinSayi = toplar.filter(t => (t.sv || 1) <= 2).length;
+  const inciSayi = toplar.length - altinSayi;
+  const gulleSayi = Math.max(1, Math.round(altinSayi / 3 + inciSayi / 2));
   // Ön borda (5 top) ağır/yoğunlaştırılmış atış olduğu için top başına x1.25 yoğunluk bonusu alır
   const yogunluk = kapasite <= 5 ? 1.25 : 1.0;
-  const gulleHasar = Math.max(2, Math.round((toplamHasar * yogunluk) / gulleSayi));
+  const gulleHasar = Math.max(3, Math.round((toplamHasar * yogunluk) / gulleSayi));
 
   return {
     adet, kapasite,

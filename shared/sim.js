@@ -342,7 +342,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   if (s.tip === 'kraken') {
     vurdu = Math.hypot(dx, dz) < 7.8;
   } else {
-    const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'tuccar' ? .88 : 1;
+    const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : 1;
     const c = Math.cos(s.h), sn = Math.sin(s.h);
     vurdu = Math.abs(dx * c - dz * sn) < 9 * olcek && Math.abs(dx * sn + dz * c) < 3.8 * olcek;
   }
@@ -382,19 +382,20 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
 
-// Düşman yapay zekâsı: Tüccar, Korsan, Amiral Boss ve Kraken davranışları.
+// Düşman yapay zekâsı: Normal NPC'ler 1'er gülle sıkar; Büyük NPC'ler (Büyük Kalyon / Kraken) saniyede 1 "tak-tak" sıkar; Boss 10'da 1 çağrılır!
 export function dusmanAdim(E, p, dt, rnd = Math.random) {
-  const dirilSure = E.tip === 'boss' ? 28 : E.tip === 'kraken' ? 20 : AYAR.dusmanDirilme;
+  // Boss kendi kendine dirilmez: yalnızca 10 NPC batırıldığında main.js tarafından çağrılır!
+  if (E.tip === 'boss' && E.hp <= 0) { E.saldiriSure = 0; E.dead += dt; return null; }
+  const dirilSure = E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme;
   if (E.hp <= 0) { E.saldiriSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
   if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   E.wt -= dt;
   if (E.wt <= 0 || Math.hypot(E.wx - E.x, E.wz - E.z) < 9) {
     let secildi = false;
-    // Tüccar hasar alırsa oyuncudan uzaklaşmaya çalışır!
     const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
     for (let k = 0; k < 24; k++) {
       const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
-      const r = kaciyor ? 95 + rnd() * 55 : (E.tip === 'boss' ? 75 : 45) + rnd() * (45 + k * 3);
+      const r = kaciyor ? 95 + rnd() * 55 : (E.tip === 'boss' || E.tip === 'buyuk' ? 70 : 45) + rnd() * (45 + k * 3);
       const wx = (kaciyor ? E.x : p.x) + Math.cos(a) * r, wz = (kaciyor ? E.z : p.z) + Math.sin(a) * r;
       if (!adaya(wx, wz, 16) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
     }
@@ -407,11 +408,11 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   if (E.kacis) { E.kacis.t -= dt; if (E.kacis.t <= 0 || Math.hypot(E.kacis.x - E.x, E.kacis.z - E.z) < 4) { E.kacis = null; E.yolH = null; E.wt = 0; } else w = E.kacis; }
   if (!w) { w = yolTakip(E, E.wx, E.wz, dt); if (!w) E.wt = 0; }
   const da = w ? aciFark(Math.atan2(-(w.z - E.z), w.x - E.x) - E.h) : 0;
-  const donusHizi = E.kacis ? 2.4 : E.tip === 'boss' ? 1.05 : 1.5;
+  const donusHizi = E.kacis ? 2.4 : E.tip === 'boss' ? 1.05 : E.tip === 'buyuk' ? 1.2 : 1.5;
   const el = (.6 + donusHizi * Math.min(1, Math.abs(da))) * dt;
   E.h += Math.max(-el, Math.min(el, da));
   const keskin = Math.abs(da) > 1.3;
-  const bazHiz = E.tip === 'tuccar' ? 7.8 : E.tip === 'boss' ? 4.4 : E.tip === 'kraken' ? 5.2 : 5.5;
+  const bazHiz = E.tip === 'tuccar' ? 7.8 : E.tip === 'boss' ? 4.4 : E.tip === 'buyuk' ? 4.9 : E.tip === 'kraken' ? 5.2 : 5.5;
   const yavas = E.yavasSure > 0 ? .55 : 1;
   const hedefHiz = (!w ? 0 : keskin ? .8 : bazHiz * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp, E.maxHp) * yavas;
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);
@@ -424,24 +425,37 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   }
   E.cd -= dt;
   const ed = Math.hypot(p.x - E.x, p.z - E.z);
-  const menzil = E.tip === 'boss' ? AYAR.menzilMax + 8 : E.tip === 'kraken' ? 58 : AYAR.menzilMax - 5;
+  const menzil = E.tip === 'boss' ? AYAR.menzilMax + 8 : E.tip === 'buyuk' ? AYAR.menzilMax : E.tip === 'kraken' ? 62 : AYAR.menzilMax - 5;
   const uygun = p.hp > 0 && !limanda(p.x, p.z) && ed < menzil && ed > 14;
-  // Tüccar sadece hasar aldıysa kendini savunur (seyrek ateş eder)
   if (E.tip === 'tuccar' && E.hp >= E.maxHp) return null;
+
+  const seriBuyuk = E.tip === 'buyuk' || E.tip === 'kraken' || E.tip === 'boss';
   if (E.fitil > 0) {
     E.fitil -= dt;
     if (E.fitil <= 0) {
-      E.fitil = 0; if (!uygun) { E.cd = 1; return null; }
-      const [a0, a1] = AYAR.dusmanAtisAraligi;
-      E.cd = (E.tip === 'boss' ? 5.2 : E.tip === 'tuccar' ? 10 : a0) + rnd() * (a1 - a0);
+      E.fitil = 0; if (!uygun) { E.cd = .6; return null; }
       E.saldiriSure = 12;
       const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
-      const tx = p.x + Math.cos(p.h) * ld + (rnd() - .5) * 8, tz = p.z - Math.sin(p.h) * ld + (rnd() - .5) * 8;
-      if (E.tip === 'boss') return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, 1.15, 'alev', 6);
-      if (E.tip === 'kraken') return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.0, 'demir', 3);
-      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd);
+      const tx = p.x + Math.cos(p.h) * ld + (rnd() - .5) * 6, tz = p.z - Math.sin(p.h) * ld + (rnd() - .5) * 6;
+      if (E.tip === 'boss') {
+        // Boss: saniyede 1 tok, ağır alevli tek gülle (temiz ama tehlikeli!)
+        E.cd = 1.05;
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, 1.55, 'alev', 1);
+      }
+      if (E.tip === 'buyuk' || E.tip === 'kraken') {
+        // Büyük NPC'ler: tam saniyede 1 "tak - tak" tekli ritmik atış!
+        E.cd = 1.0;
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.25, 'demir', 1);
+      }
+      // Normal NPC'ler: 1'er tane tok tekli atış (asla ekranı gülleyle boğmaz!)
+      E.cd = E.tip === 'tuccar' ? 5.5 : 3.2 + rnd() * 1.4;
+      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.8, 'demir', 1);
     }
-  } else if (E.cd <= 0 && uygun) { E.fitil = E.tip === 'boss' ? .75 : AYAR.fitilSure; E.fitilBasladi = true; E.saldiriSure = 12; }
+  } else if (E.cd <= 0 && uygun) {
+    E.fitil = seriBuyuk ? .2 : AYAR.fitilSure;
+    E.fitilBasladi = !seriBuyuk;
+    E.saldiriSure = 12;
+  }
   return null;
 }
 
