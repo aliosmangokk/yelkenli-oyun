@@ -167,35 +167,46 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #env-kapat{background:linear-gradient(180deg,#30261c,#18130e);border:1.5px solid #8a7350;color:#e8cfa0;width:30px;height:30px;border-radius:2px;cursor:pointer;font:700 14px/1 var(--serif);flex-shrink:0}
 #env-kapat:hover{background:#7a241c;border-color:#e6b87a;color:#fff}
 
-/* 2 Sütunlu Geniş Düzen: Sol Takılı Ekipman · Geniş Sağ (Üst: Dev 3D Gemi Vitrini · Alt: Yatay Çanta veya Tasarım Atölyesi) */
-.env-govde{flex:1;min-height:0;display:grid;grid-template-columns:292px 1fr}
-.env-sol{display:flex;flex-direction:column;gap:9px;padding:14px;overflow-y:auto;
+/* 2 Sütunlu Geniş Düzen: Sol 25 Top + 5 Yelken Ekipman · Sağ (Üst: Dev 3D Vitrin · Alt: Büyütülmüş 72×72 Çanta / Tasarım) */
+.env-govde{flex:1;min-height:0;display:grid;grid-template-columns:346px 1fr}
+.env-sol{display:flex;flex-direction:column;gap:8px;padding:11px 12px;overflow-y:auto;
   background:linear-gradient(180deg,rgba(24,20,16,.96),rgba(13,11,9,.98));border-right:2px solid #826b49}
 .env-ana{display:flex;flex-direction:column;min-height:0;min-width:0}
-.env-bolum-ad{font:700 11px/1 var(--serif);letter-spacing:1.4px;color:#cbb080;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid rgba(146,120,82,.32)}
+.env-bolum-ad{font:700 10.5px/1 var(--serif);letter-spacing:1.3px;color:#cbb080;text-transform:uppercase;padding-bottom:3px;border-bottom:1px solid rgba(146,120,82,.32)}
 
-/* Sol: 4 Ayrı Oyma Ekipman Yuvası */
-.ekip-yuva{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:2px;
+/* Sol: 10 Sol + 10 Sağ + 5 Ön Top Yuvası & 5 Yelken Yuvası */
+.borda-grup{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:2px;background:rgba(12,10,8,.82);border:1px solid rgba(138,114,76,.45)}
+.borda-bas{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 var(--serif);color:#e2c68e}
+.borda-bas small{color:#a89674;font-family:-apple-system,sans-serif}
+.borda-stat{display:flex;align-items:center;gap:6px;font:600 10px/1 -apple-system,sans-serif;color:#cbb894;font-variant-numeric:tabular-nums}
+.doldur-btn{padding:2.5px 6px;border-radius:2px;border:1px solid #967c54;background:#2a2016;color:#ffe29c;font:700 9px/1 var(--serif);cursor:pointer;text-transform:uppercase}
+.doldur-btn:hover{background:#523d22;color:#fff}
+.mini-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mini-yuva{position:relative;aspect-ratio:1/1;min-height:42px;border-radius:2px;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 42%,#1c1813,#0d0b09);
+  border:1.5px solid #4c3f2e;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);
+  display:flex;align-items:center;justify-content:center;transition:border-color .12s,transform .1s}
+.mini-yuva.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#342a20,#14110e)}
+.mini-yuva.dolu:hover{border-color:#ffe094 !important;transform:scale(1.06);z-index:2}
+.mini-yuva.hedef-ustu{border:2px solid #72ffb8 !important;background:#19342a;box-shadow:0 0 12px rgba(114,255,184,.5)}
+.mini-yuva svg{width:84%;height:84%;pointer-events:none}
+.mini-etiket{position:absolute;right:2px;bottom:1px;font:800 8px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
+.ekip-ikili{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ekip-yuva{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:2px;
   background:linear-gradient(180deg,#201a14,#120f0c);
   border:1.5px solid #7a6546;outline:1px solid #0b0907;
-  box-shadow:inset 0 0 12px rgba(0,0,0,.8);transition:border-color .14s,box-shadow .14s,background .14s}
-.ekip-yuva.hedef-hazir{border:1.5px dashed #e6c680;box-shadow:inset 0 0 18px rgba(230,196,120,.2),0 0 12px rgba(230,196,120,.25)}
-.ekip-yuva.hedef-ustu{border:2px solid #72ffb8;background:#19342a;box-shadow:0 0 18px rgba(100,255,175,.45)}
-.ekip-yuva.takildi-parla{animation:yetHazir .45s ease-out}
-.ekip-ikon{width:54px;height:54px;flex-shrink:0;border-radius:2px;
-  background:radial-gradient(circle at 50% 42%,#342a20,#110e0b 80%);
-  border:1.5px solid #826b49;box-shadow:inset 0 0 8px rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}
-.ekip-ikon svg{width:46px;height:46px}
+  box-shadow:inset 0 0 10px rgba(0,0,0,.8);transition:border-color .14s,box-shadow .14s,background .14s}
+.ekip-yuva.hedef-ustu{border:2px solid #72ffb8;background:#19342a}
+.ekip-ikon.kucuk{width:38px;height:38px;flex-shrink:0;border-radius:2px;background:radial-gradient(circle at 50% 42%,#342a20,#110e0b 80%);border:1.5px solid #826b49;display:flex;align-items:center;justify-content:center}
+.ekip-ikon.kucuk svg{width:32px;height:32px}
 .ekip-bilgi{flex:1;min-width:0}
-.ekip-etiket{font:700 9.5px/1 var(--serif);letter-spacing:1.2px;color:#b5996c;margin-bottom:4px}
-.ekip-ad{font:700 13px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
-.ekip-alt{display:flex;justify-content:space-between;align-items:center;font:600 11px/1.1 -apple-system,sans-serif;color:rgba(224,212,190,.78);font-variant-numeric:tabular-nums}
+.ekip-etiket{font:700 8.5px/1 var(--serif);letter-spacing:.9px;color:#b5996c;margin-bottom:3px}
+.ekip-ad{font:700 11px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .env-float-bar{position:relative;height:6px;margin-top:5px;border-radius:1px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 18%,#d4dbe2 42%,#d4994f 72%,#8f5b38 100%);border:1px solid #000}
 .env-float-pin{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;background:#fff;box-shadow:0 0 4px #000}
-.govde-nokta{width:12px;height:12px;border-radius:2px;border:1.5px solid #d4b67c;flex-shrink:0;display:inline-block}
 
 /* Üst-Sağ: DEV Şeffaf Canlı 3D Gemi Vitrini */
-#env-vitrin{position:relative;flex:1;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px;
+#env-vitrin{position:relative;flex:1;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px;
   background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 52%,rgba(10,8,6,.5) 100%);
   box-shadow:inset 0 0 40px rgba(0,0,0,.55);transition:box-shadow .16s}
 #env-vitrin.hedef-hazir{box-shadow:inset 0 0 0 2px rgba(232,198,124,.75),inset 0 0 45px rgba(232,198,124,.18)}
@@ -203,21 +214,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .vitrin-etiket{padding:5px 14px;border-radius:2px;background:rgba(16,13,10,.8);border:1px solid rgba(154,126,84,.58);
   font:700 10.5px/1 var(--serif);letter-spacing:1.2px;color:#e2c68e;text-transform:uppercase;text-shadow:0 1px 3px #000}
 
-/* Alt Tepsi: Yatay Envanter Çantası veya Gemi Tasarım Atölyesi */
-#env-alt-tepsi{flex-shrink:0;height:188px;padding:12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+/* Alt Tepsi: Büyütülmüş 72×72 Envanter Çantası (Kim ne aldığını net görsün!) veya Tasarım Atölyesi */
+#env-alt-tepsi{flex-shrink:0;height:218px;padding:12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
   background:linear-gradient(180deg,rgba(24,20,16,.96),rgba(12,10,8,.98));border-top:2px solid #826b49}
-#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,56px);grid-auto-rows:56px;gap:7px;padding:8px 10px;border-radius:2px;justify-content:start;
+#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:72px;gap:8px;padding:9px 11px;border-radius:2px;justify-content:start;
   background:#0c0a08;border:1.5px solid #6e5a3e;box-shadow:inset 0 2px 14px rgba(0,0,0,.92)}
-.env-kutu{position:relative;width:56px;height:56px;border-radius:2px;box-sizing:border-box;
+.env-kutu{position:relative;width:72px;height:72px;border-radius:2px;box-sizing:border-box;
   background:radial-gradient(circle at 50% 42%,#1d1914,#100e0b);
-  border:1.5px solid #4e4130;
-  box-shadow:inset 0 2px 7px rgba(0,0,0,.88);transition:border-color .12s,transform .1s}
-.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#31281f,#14110e)}
-.env-kutu.dolu:hover{border-color:#ebd08e !important;transform:scale(1.06);z-index:2;box-shadow:0 0 12px rgba(235,204,132,.42)}
+  border:2px solid #4e4130;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.88);transition:border-color .12s,transform .1s}
+.env-kutu.dolu{cursor:grab;background:radial-gradient(circle at 50% 42%,#33291f,#14110e)}
+.env-kutu.dolu:hover{border-color:#ffe296 !important;transform:scale(1.06);z-index:2;box-shadow:0 0 14px rgba(240,210,132,.48)}
 .env-kutu.surukleniyor{opacity:.35}
 .env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:#1f3d2f}
-.env-kutu svg{width:100%;height:100%;padding:5px;box-sizing:border-box;pointer-events:none}
-.env-fl{position:absolute;right:3px;bottom:2px;font:800 9px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.env-kutu svg{width:100%;height:100%;padding:8px 7px 11px;box-sizing:border-box;pointer-events:none}
+.env-sv{position:absolute;left:4px;top:3px;font:800 9.5px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
+.env-fl{position:absolute;right:4px;bottom:3px;font:800 10px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+.tt-ozellik{font:700 11px/1.25 -apple-system,sans-serif;margin:4px 0 5px;padding:3px 6px;border-radius:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}
 .env-alt-not{font:600 10.5px/1.2 -apple-system,sans-serif;color:rgba(214,198,170,.72);display:flex;justify-content:space-between;align-items:center}
 
 /* Tasarım Atölyesi (Yelken + Gövde + Güverte + Süsleme + Desen Canlı Ayarı) */
@@ -297,8 +310,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .ter-satir{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:2px;background:linear-gradient(180deg,#201a14,#120f0c);border:1.5px solid #6e5a3e}
 .ter-satir.ben{border-color:#72ffb8;background:linear-gradient(180deg,#1a3025,#101c16)}
 .ter-satir.gorev.hazir{border-color:#ffd56b;box-shadow:0 0 12px rgba(255,213,107,.25)}
-.ter-ikon{width:42px;height:42px;flex-shrink:0;border-radius:2px;background:#110e0b;border:1px solid #756042;display:flex;align-items:center;justify-content:center}
-.ter-ikon svg{width:36px;height:36px}
+.ter-ikon{width:56px;height:56px;flex-shrink:0;border-radius:2px;background:#110e0b;border:1.5px solid #756042;display:flex;align-items:center;justify-content:center}
+.ter-ikon svg{width:48px;height:48px}
+.ter-alt-sekmeler{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.ter-alt-sekmeler button{padding:5px 10px;border-radius:2px;border:1px solid #6b583d;background:#1b1510;color:#cbb894;font:700 10.5px/1 var(--serif);cursor:pointer}
+.ter-alt-sekmeler button.aktif{background:#4c3820;border-color:#f0cf84;color:#fff2cc}
+.ter-satir.inci-kart{border-color:#4a8ab5}
+.ter-btn.inci{border-color:#6bcfff;background:linear-gradient(180deg,#1a4460,#0e2638);color:#d6f4ff}
 .ter-bilgi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .ter-bilgi b{font:700 12.5px/1.2 var(--serif);color:#f0dec0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ter-bilgi small{font:600 10.5px/1.2 -apple-system,sans-serif;color:rgba(215,200,174,.72)}
@@ -339,7 +357,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .giris-ipucu{margin-top:14px;font:600 11px/1.5 -apple-system,sans-serif;color:rgba(205,190,164,.72)}
 
 /* Metin2 Tooltip & Ganimet Toast */
-#env-tooltip{position:fixed;display:none;z-index:30;width:225px;padding:10px 11px;border-radius:2px;pointer-events:none;color:#efe5d2;
+#env-tooltip{position:fixed;display:none;z-index:30;width:262px;padding:11px 12px;border-radius:2px;pointer-events:none;color:#efe5d2;
   background:linear-gradient(180deg,#1f1914,#0f0d0a);border:1.5px solid #967c54;outline:1px solid #000;box-shadow:0 12px 30px rgba(0,0,0,.9)}
 .tt-baslik{display:flex;align-items:center;gap:7px;font:700 13px/1.2 var(--serif);margin-bottom:3px}
 .tt-renk{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.5);flex-shrink:0}
@@ -605,12 +623,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
   <div class="env-govde">
     <div class="env-sol">
-      <div class="env-bolum-ad">Takılı Ekipmanlar</div>
-      <div class="ekip-yuva" id="slot-yelken"></div>
-      <div class="ekip-yuva" id="slot-govde"></div>
-      <div class="ekip-yuva" id="slot-top"></div>
-      <div class="ekip-yuva" id="slot-zipkin"></div>
-      <div class="env-bolum-ad" style="margin-top:4px">Gemi Özeti</div>
+      <div class="borda-grup" id="slot-sol-toplar"></div>
+      <div class="borda-grup" id="slot-sag-toplar"></div>
+      <div class="borda-grup" id="slot-on-toplar"></div>
+      <div class="borda-grup" id="slot-yelkenler"></div>
+      <div class="ekip-ikili">
+        <div class="ekip-yuva" id="slot-govde"></div>
+        <div class="ekip-yuva" id="slot-zipkin"></div>
+      </div>
       <div id="env-statlar"></div>
     </div>
     <div class="env-ana">

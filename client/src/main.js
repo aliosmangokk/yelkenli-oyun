@@ -138,20 +138,24 @@ const env = envanterKur({
       bildirimSure = 2.2;
     }
   },
-  topTakildi(topEsya, ilk) {
-    oyuncu.hasarCarpan = topEsya.hasarCarpan;
-    oyuncu.dolumCarpan = topEsya.dolumCarpan;
+  bordalarDegisti(stat, ilk) {
+    oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
+    oyuncu.hizYuzde = stat.hizYuzde;
     if (!ilk) {
       ses.yelkenTak();
-      bildirim = 'Top takıldı: ' + topEsya.ad;
-      bildirimSure = 2.2;
+      bildirim = `Borda güncellendi · Sol ${stat.sol.adet}/10 · Sağ ${stat.sag.adet}/10 · Ön ${stat.on.adet}/5 · Hız +%${stat.hizYuzde}`;
+      bildirimSure = 2.4;
     }
   },
   zipkinTakildi(zipEsya, ilk) {
     oyuncu.zipkinGuc = zipEsya.zipkinGuc;
+    oyuncu.zipkinMenzil = zipEsya.menzil || AYAR.zipkinMenzil;
+    oyuncu.zipkinDolumC = zipEsya.dolumC || 1;
+    oyuncu.zipkinKritik = zipEsya.kritik || 5;
+    oyuncu.zipkinZirhDelme = zipEsya.zirhDelme || 0;
     if (!ilk) {
       ses.yelkenTak();
-      bildirim = 'Zıpkın takıldı: ' + zipEsya.ad + ' (Güç ' + zipEsya.zipkinGuc + ')';
+      bildirim = `Zıpkın takıldı: ${zipEsya.ad} (Güç ${zipEsya.zipkinGuc}, Menzil ${oyuncu.zipkinMenzil}m)`;
       bildirimSure = 2.2;
     }
   },
@@ -350,16 +354,17 @@ altKutu.fici?.addEventListener('click', ficiAt);
 function zipkinAt(fareP) {
   if (oyuncu.hp <= 0) return;
   if (oyuncu.zipkinCd > 0) { bildirim = 'Zıpkın doluyor: ' + oyuncu.zipkinCd.toFixed(1) + ' sn'; bildirimSure = 1.1; return; }
-  // 1) Önce yakınlarda yüzen sandık varsa zıpkınla çek!
-  let enSandik = -1, enSd = AYAR.zipkinMenzil;
+  const zMenzil = oyuncu.zipkinMenzil || AYAR.zipkinMenzil;
+  const zDolum = AYAR.zipkinBekleme * (oyuncu.zipkinDolumC || 1);
+  // 1) Yakınlarda yüzen sandık kontrolü
+  let enSandik = -1, enSd = zMenzil;
   sandiklar.forEach((s, idx) => {
     const d = Math.hypot(s.x - oyuncu.x, s.z - oyuncu.z);
     if (d < enSd) { enSd = d; enSandik = idx; }
   });
-  // Kilitli hedef veya en yakın Kraken/düşman menzildeyse ona öncelik ver
-  let hedefD = isaretDusman && isaretDusman.s.hp > 0 && Math.hypot(isaretDusman.s.x - oyuncu.x, isaretDusman.s.z - oyuncu.z) <= AYAR.zipkinMenzil ? isaretDusman : null;
+  let hedefD = isaretDusman && isaretDusman.s.hp > 0 && Math.hypot(isaretDusman.s.x - oyuncu.x, isaretDusman.s.z - oyuncu.z) <= zMenzil ? isaretDusman : null;
   if (!hedefD) {
-    let enDd = AYAR.zipkinMenzil;
+    let enDd = zMenzil;
     for (const d of dusmanlar) {
       if (d.s.hp <= 0) continue;
       const dist = Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z);
@@ -367,24 +372,27 @@ function zipkinAt(fareP) {
     }
   }
   if (hedefD) {
-    oyuncu.zipkinCd = AYAR.zipkinBekleme;
+    oyuncu.zipkinCd = zDolum;
     ses.zipkin();
     zipkinFx.firlat(oyuncu.x, ana.grup.position.y + 3.2, oyuncu.z, hedefD.s.x, hedefD.mesh.position.y + 2.5, hedefD.s.z);
-    const guc = oyuncu.zipkinGuc || 18;
+    const guc = oyuncu.zipkinGuc || 20;
     const krakenMi = hedefD.s.tip === 'kraken';
-    const hasar = krakenMi ? guc * 3 : Math.round(guc * 1.15);
+    const kritikMi = Math.random() * 100 < (oyuncu.zipkinKritik || 5);
+    const delmeC = 1 + (oyuncu.zipkinZirhDelme || 0) / 100;
+    const hasar = Math.round((krakenMi ? guc * 3 : guc * 1.15) * (kritikMi ? 1.45 : 1) * delmeC);
     const zatenBatti = hedefD.s.hp <= 0, bitti = hasarVer(hedefD.s, hasar);
     hedefD.can.ciz(hedefD.s.hp / hedefD.s.maxHp);
     fx.parla(hedefD.mesh, .18);
-    fx.hasarYazi((krakenMi ? 'ZIPKIN! -' : '-') + hasar, hedefD.s.x, hedefD.mesh.position.y + 12, hedefD.s.z, krakenMi ? '#72e8ff' : '#d8f4ff', krakenMi ? .85 : .62);
-    vurusCross(hedefD.s.x, hedefD.mesh.position.y + 4, hedefD.s.z, krakenMi ? 'kritik' : 'normal');
-    ses.vurusTik(krakenMi);
+    const etiket = kritikMi ? 'KRİTİK ZIPKIN! -' : krakenMi ? 'ZIPKIN! -' : '-';
+    fx.hasarYazi(etiket + hasar, hedefD.s.x, hedefD.mesh.position.y + 12, hedefD.s.z, kritikMi ? '#ffe066' : krakenMi ? '#72e8ff' : '#d8f4ff', krakenMi || kritikMi ? .88 : .62);
+    vurusCross(hedefD.s.x, hedefD.mesh.position.y + 4, hedefD.s.z, krakenMi || kritikMi ? 'kritik' : 'normal');
+    ses.vurusTik(krakenMi || kritikMi);
     if (bitti && !zatenBatti) batti(hedefD);
     return;
   }
   if (enSandik >= 0) {
     const s = sandiklar[enSandik];
-    oyuncu.zipkinCd = AYAR.zipkinBekleme * .7;
+    oyuncu.zipkinCd = zDolum * .7;
     ses.zipkin();
     zipkinFx.firlat(oyuncu.x, ana.grup.position.y + 3.2, oyuncu.z, s.x, s.mesh.position.y + 1, s.z);
     s.cekiliyor = true;
@@ -408,11 +416,11 @@ function altSlotCdGuncelle(el, cd, max, aktif = 0) {
 }
 
 function yetGuncelle() {
-  const dc = oyuncu.dolumCarpan || 1;
+  const bs = oyuncu.bordaStat;
   const liste = [
-    ['q', oyuncu.solCd, AYAR.solBekleme * dc, 0],
-    ['w', oyuncu.ortaCd, AYAR.ortaBekleme * dc, 0],
-    ['e', oyuncu.sagCd, AYAR.sagBekleme * dc, 0],
+    ['q', oyuncu.solCd, bs?.sol?.dolum || AYAR.solBekleme, 0],
+    ['w', oyuncu.ortaCd, bs?.on?.dolum || AYAR.ortaBekleme, 0],
+    ['e', oyuncu.sagCd, bs?.sag?.dolum || AYAR.sagBekleme, 0],
     ['r', oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh]
   ];
   for (const [k, cd, max, aktif] of liste) {
@@ -427,7 +435,7 @@ function yetGuncelle() {
     }
     u.oncekiDoluyor = doluyor;
   }
-  altSlotCdGuncelle(altKutu.zipkin, oyuncu.zipkinCd, AYAR.zipkinBekleme, 0);
+  altSlotCdGuncelle(altKutu.zipkin, oyuncu.zipkinCd, AYAR.zipkinBekleme * (oyuncu.zipkinDolumC || 1), 0);
   altSlotCdGuncelle(altKutu.hiz, oyuncu.hizCd, AYAR.hizBekleme, oyuncu.hizSure);
   altSlotCdGuncelle(altKutu.fici, oyuncu.ficiCd, AYAR.ficiBekleme, 0);
   altSlotCdGuncelle(altKutu.tamir, oyuncu.tamirCd, AYAR.tamirBekleme, oyuncu.tamir);
@@ -604,8 +612,9 @@ function bordaAtesi(yan, hx, hz, fareP) {
   }
   const sid = salvoNo + 1, r = bordaAtis(oyuncu, yan, tx, tz, Math.random, sid, muh);
   if (r.hata) {
-    if (r.hata === 'yanlisBorda') { bildirim = 'Hedef ' + (yan < 0 ? 'sol' : 'sağ') + ' bordada değil → ' + (yan < 0 ? 'E (sağ) veya W' : 'Q (sol) veya W'); bildirimSure = 1.6; }
-    else if (r.hata === 'dolmadi') { bildirim = (yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ağır') + ' toplar doluyor: ' + r.kalan.toFixed(1) + ' sn'; bildirimSure = 1; }
+    if (r.hata === 'topYok') { bildirim = `${r.borda} bordada hiç top takılı değil! Envanterden [Z] top sürükleyip tak.`; bildirimSure = 2.2; }
+    else if (r.hata === 'yanlisBorda') { bildirim = 'Hedef ' + (yan < 0 ? 'sol' : 'sağ') + ' bordada değil → ' + (yan < 0 ? 'E (sağ) veya W' : 'Q (sol) veya W'); bildirimSure = 1.6; }
+    else if (r.hata === 'dolmadi') { bildirim = (yan < 0 ? 'Sol' : yan > 0 ? 'Sağ' : 'Ön') + ' toplar doluyor: ' + r.kalan.toFixed(1) + ' sn'; bildirimSure = 1; }
     return false;
   }
   if (muh !== 'demir') {
@@ -724,11 +733,13 @@ function adim(dt) {
   }
   const aktifIsaret = isaretDusman ? isaretDusman.s : isaretP;
   if (aktifIsaret && oyuncu.hp > 0) {
-    const dx = aktifIsaret.x - oyuncu.x, dz = aktifIsaret.z - oyuncu.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, AYAR.menzilMax);
+    const yan = bordaYonu(oyuncu, aktifIsaret.x, aktifIsaret.z);
+    const bMenzil = oyuncu.bordaStat ? (yan < 0 ? oyuncu.bordaStat.sol.menzil : oyuncu.bordaStat.sag.menzil) : AYAR.menzilMax;
+    const dx = aktifIsaret.x - oyuncu.x, dz = aktifIsaret.z - oyuncu.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, bMenzil);
     nisanP.set(oyuncu.x + dx / d * k, 0, oyuncu.z + dz / d * k); nisanP.y = dalga(nisanP.x, nisanP.z, T) + .2;
-    const yan = bordaYonu(oyuncu, nisanP.x, nisanP.z), hazir = (yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0;
+    const hazir = (yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0;
     o3.set(oyuncu.x + Math.sin(oyuncu.h) * yan * 2.4, ana.grup.position.y + 3, oyuncu.z + Math.cos(oyuncu.h) * yan * 2.4);
-    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > AYAR.menzilMax ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad);
+    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad);
   } else isaret.nisanGoster(false);
 
   // gülleler
@@ -767,15 +778,30 @@ function adim(dt) {
     if (B.sahip === 'p') {
       for (const d of dusmanlar) {
         const onceki = d.s.hp;
-        r = isabet(d.s, p.x, p.z, B.hasar || AYAR.hasar, B.muhimmat);
+        const tekKritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
+        const vurusDmg = Math.round((B.hasar || AYAR.hasar) * (tekKritik ? 1.45 : 1));
+        r = isabet(d.s, p.x, p.z, vurusDmg, B.muhimmat, B.zirhDelme || 0);
         if (r) {
-          if (r === 2) { d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan'); }
-          else {
+          if (r === 2) {
+            d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan');
+            if (d.s.hp < onceki) {
+              d.can.ciz(d.s.hp / d.s.maxHp);
+              fx.hasarYazi(`DELİCİ -${Math.round(onceki - d.s.hp)}`, p.x, p.y + 9, p.z, '#ff9c6e', .56);
+              if (d.s.hp === 0) batti(d);
+            }
+          } else {
             const gercek = Math.round(onceki - d.s.hp);
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
-            const hRenk = B.muhimmat === 'alev' ? '#ff9642' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff4d8';
-            fx.hasarYazi('-' + gercek, p.x, p.y + 9, p.z, hRenk, .56);
-            vurusCross(p.x, p.y + 4, p.z, 'normal'); ses.vurusTik(false);
+            const hRenk = tekKritik ? '#ffe066' : B.muhimmat === 'alev' ? '#ff9642' : B.muhimmat === 'zincir' ? '#86d8ff' : '#fff4d8';
+            fx.hasarYazi((tekKritik ? '★-' : '-') + gercek, p.x, p.y + 9, p.z, hRenk, tekKritik ? .7 : .56);
+            vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
+            // Nadir Can Çalma özelliği (%3–%9): verilen hasar oranında anında can yeniler!
+            if (B.canCalma > 0 && oyuncu.hp > 0 && oyuncu.hp < 100 && gercek > 0) {
+              const sifa = Math.max(.6, gercek * (B.canCalma / 100));
+              oyuncu.hp = Math.min(100, oyuncu.hp + sifa);
+              oyuncuG.can.ciz(oyuncu.hp / 100);
+              if (sifa >= 1) fx.hasarYazi(`+${Math.round(sifa)}`, oyuncu.x, ana.grup.position.y + 10, oyuncu.z, '#6effb8', .48);
+            }
             if (d.s.hp === 0 && onceki > 0) batti(d);
             const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
           }

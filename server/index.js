@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { topUret, zipkinUret } from '../shared/ekipman.js';
 
 // Yelkenli Oyun — %100 ücretsiz, sıfır dış bağımlılıklı (saf Node.js) Çok Oyunculu Sunucu + Statik Oyun Sunucusu.
 // Kullanım: npm run build && npm run server → http://localhost:8080 (arkadaşlarınla ücretsiz tünel/bulut linkiyle anında paylaşılabilir).
@@ -58,9 +59,10 @@ function wsCoz(tampon) {
 const oyuncular = new Map(); // id -> { id, soket, ad, seviye, batirilan, altin, x, z, h, hp, yelken, govde }
 let ilanNo = 100;
 const pazarIlanlari = [
-  { id: 'npc_1', saticiId: 'npc', saticiAd: 'Korsan Tüccar', fiyat: 320, esya: { id: 'p_y1', tip: 'yelken', seriId: 'zumrut', ad: 'Zümrüt Yeşili Yelkeni', temelRenk: '#1fb05c', amblem: '#f7d872', amblem2: '#ffffff', desen: 'pusula', float: 0.04, tohum: 412 } },
-  { id: 'npc_2', saticiId: 'npc', saticiAd: 'Amiral Tersanesi', fiyat: 480, esya: { id: 'p_t1', tip: 'top', idTur: 'altin32', ad: '32-Librelik Altın Top', renk: '#d99e26', kenar: '#ffe89c', hasarCarpan: 1.32, dolumCarpan: .88, nadir: 'Efsane', renkKod: '#ffd56b' } },
-  { id: 'npc_3', saticiId: 'npc', saticiAd: 'Kızıl Liman', fiyat: 260, esya: { id: 'p_z1', tip: 'zipkin', idTur: 'kraken_z', ad: 'Altın Kraken Zıpkını', renk: '#d89b28', kenar: '#ffe994', zipkinGuc: 50, nadir: 'Efsane', renkKod: '#ffd56b' } }
+  { id: 'npc_1', saticiId: 'npc', saticiAd: 'Korsan Tüccar', fiyat: 320, esya: { id: 'p_y1', tip: 'yelken', seriId: 'zumrut', sv: 4, para: 'inci', hizYuzde: 4.3, renkKod: '#6effb8', etiket: 'Sv.4 İnci', ad: 'Kasırga Zümrüt Yeşili', temelRenk: '#1fb05c', amblem: '#f7d872', amblem2: '#ffffff', desen: 'pusula', float: 0.04, tohum: 412 } },
+  { id: 'npc_2', saticiId: 'npc', saticiAd: 'Amiral Tersanesi', fiyat: 380, esya: topUret(4, 'uzun', Math.random, true) },
+  { id: 'npc_3', saticiId: 'npc', saticiAd: 'Kızıl Liman', fiyat: 340, esya: topUret(3, 'kritik', Math.random, true) },
+  { id: 'npc_4', saticiId: 'npc', saticiAd: 'Kraken Avcıları', fiyat: 310, esya: zipkinUret(4) }
 ];
 
 function gonder(soket, obj) {
