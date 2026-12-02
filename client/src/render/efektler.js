@@ -221,14 +221,14 @@ export function canCubugu(S, ayar = {}) {
   const ad = opt.ad || (tip === 'oyuncu' ? 'SANCAK GEMİSİ' : 'KORSAN GEMİSİ');
   const maxCan = opt.maxCan || 100;
 
-  const W = 512, H = 104;
+  const W = 512, H = 120;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   const t = new THREE.CanvasTexture(c);
   t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
   const mat = new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false });
   const s = new THREE.Sprite(mat);
-  const bazW = tip === 'oyuncu' ? 21.0 : 19.6, bazH = bazW * (H / W);
+  const bazW = tip === 'oyuncu' ? 30.0 : 28.0, bazH = bazW * (H / W);
   s.scale.set(bazW, bazH, 1);
   s.renderOrder = 11;
   S.add(s);
@@ -244,33 +244,33 @@ export function canCubugu(S, ayar = {}) {
     const nabiz = kritik ? .5 + .5 * Math.sin(zaman * 9) : 0;
 
     // Kilitli düşman dış aura & nişangâh köşeleri
-    const bx = 68, by = 42, bw = 418, bh = 27;
+    const bx = 74, by = 46, bw = 410, bh = 35;
     if (kilitli) {
       g.save();
       g.shadowColor = 'rgba(245,190,90,.85)'; g.shadowBlur = 16;
-      g.strokeStyle = '#f2cc7e'; g.lineWidth = 3.5;
+      g.strokeStyle = '#f2cc7e'; g.lineWidth = 4;
       // Sol-sağ keskin hedef köşeleri
       g.beginPath();
-      g.moveTo(14, 28); g.lineTo(6, 28); g.lineTo(6, 84); g.lineTo(14, 84);
-      g.moveTo(W - 14, 28); g.lineTo(W - 6, 28); g.lineTo(W - 6, 84); g.lineTo(W - 14, 84);
+      g.moveTo(16, 28); g.lineTo(6, 28); g.lineTo(6, 98); g.lineTo(16, 98);
+      g.moveTo(W - 16, 28); g.lineTo(W - 6, 28); g.lineTo(W - 6, 98); g.lineTo(W - 16, 98);
       g.stroke();
       g.restore();
     }
 
     // ---- ÜST ŞERİT: Gemi Adı + Sayısal HP ----
     g.save();
-    g.font = '700 21px Georgia, "Times New Roman", serif';
+    g.font = '700 25px Georgia, "Times New Roman", serif';
     g.textBaseline = 'alphabetic';
-    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 7; g.shadowOffsetY = 2;
+    g.shadowColor = 'rgba(0,0,0,.98)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
     g.textAlign = 'left';
     g.fillStyle = tip === 'oyuncu' ? '#f2dfb8' : kilitli ? '#ffd68a' : '#e5d4b8';
-    g.fillText(ad, bx + 2, by - 10);
+    g.fillText(ad, bx + 2, by - 11);
 
-    g.font = '800 21px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    g.font = '800 25px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     g.textAlign = 'right';
     const hpSayi = Math.ceil(v * maxCan);
     g.fillStyle = kritik ? '#ff8b7a' : '#f5ebd6';
-    g.fillText(`${hpSayi} / ${maxCan}`, bx + bw - 2, by - 10);
+    g.fillText(`${hpSayi} / ${maxCan}`, bx + bw - 2, by - 11);
     g.restore();
 
     // ---- ANA ÇUBUK ARKA PLAN & OYMA DEMİR ÇERÇEVE ----
@@ -379,7 +379,7 @@ export function canCubugu(S, ayar = {}) {
     }
 
     // ---- SOL UÇ: OYMA ANTİK PİRİNÇ ARMA MADALYONU ----
-    const cx = 38, cy = by + bh / 2, r = 24;
+    const cx = 42, cy = by + bh / 2, r = 28;
     // Dış koyu gölge & pirinç halka
     g.beginPath(); g.arc(cx, cy, r + 3, 0, 6.283); g.fillStyle = '#0a0806'; g.fill();
     const halkaGr = g.createLinearGradient(cx, cy - r, cx, cy + r);
