@@ -171,14 +171,14 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   };
 }
 
-// 5 yelken yuvasından toplam hız bonusunu hesaplar (İnci × 5 = +%25 hız, Altın × 5 = +%12.5 hız)
+// 5 yelken yuvasından toplam hız bonusunu hesaplar (Float farkı gerçek anlamda hissedilir: %0 yeni = %100 verim, %100 yıpranmış = %55 verim!)
 export function yelkenHizHesapla(yelkenListesi) {
   const liste = (yelkenListesi || []).filter(Boolean);
   let toplam = 0;
   for (const y of liste) {
     const inciMi = y.para === 'inci' || (y.sv || 1) >= 2;
     const sv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
-    const floatVerim = 1 - (y.float ?? .2) * .15;
+    const floatVerim = 1 - (y.float ?? .5) * .45;
     toplam += sv.hizYuzde * floatVerim;
   }
   return +toplam.toFixed(1);

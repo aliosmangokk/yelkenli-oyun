@@ -623,7 +623,7 @@ const girdi = girdiKur(cv, C, {
   fici: () => ficiAt(),
   tamir: () => tamirBaslat(),
   ses: () => { ses.ac(!ses.acik); bildirim = 'Ses: ' + (ses.acik ? 'açık' : 'kapalı'); bildirimSure = 2; },
-  kaplama: () => { kaplamaNo = (kaplamaNo + 1) % KAPLAMALAR.length; kaplamaUygula(KAPLAMALAR[kaplamaNo]); yelkenFloatUygula(env.takili.yelken); bildirim = 'Gövde: ' + KAPLAMALAR[kaplamaNo].ad; bildirimSure = 2.5; },
+  kaplama: () => {},
   ates: (yan, fareP) => bordaAtesi(yan, fareP?.x, fareP?.z, fareP)
 });
 

@@ -13,12 +13,9 @@ const kahveYan = doku(1024, 256, g => {
   for (let x = 40; x < 1000; x += 74) { g.fillStyle = '#e0a922'; g.fillRect(x, 76, 26, 26); g.fillStyle = '#17110c'; g.fillRect(x + 5, 81, 16, 16); }
   g.fillStyle = '#331a0b'; g.fillRect(0, 185, 1024, 71);
 });
-// ---- kaplamalar: ana geminin renkleri. İleride seviye atladıkça açılacak. ----
+// ---- kaplamalar: başlangıç klasik kahverengi ahşap gemi ----
 export const KAPLAMALAR = [
-  { ad: 'Beyaz Yelken', govde: '#ece8df', guverte: '#6e5c4a', serit: '#8f9aa6', susleme: '#c3cad2', direk: '#5a4636', yelken: '#f5f2ea', amblem: '#23262b', amblem2: '#23262b' },
-  { ad: 'Gece Kartalı', govde: '#2b3138', guverte: '#2b2725', serit: '#c9a227', susleme: '#d9b23a', direk: '#1b1b1d', yelken: '#1f2c33', amblem: '#e8b64a', amblem2: '#d0412f' },
-  { ad: 'Kraliyet', govde: '#efe9dc', guverte: '#3e3a38', serit: '#2c4f8a', susleme: '#d8b44a', direk: '#3d2f24', yelken: '#2f5aa8', amblem: '#f2d27a', amblem2: '#f2d27a' },
-  { ad: 'Kızıl Fırtına', govde: '#3a1d18', guverte: '#3d241c', serit: '#d6a43a', susleme: '#d6a43a', direk: '#1b1b1d', yelken: '#a3271f', amblem: '#151515', amblem2: '#f0c05a' }
+  { ad: 'Klasik Meşe', govde: '#6a3c1d', guverte: '#54321a', serit: '#946a38', susleme: '#b88b4a', direk: '#362112', yelken: '#dfd5be', amblem: '#4a3520', amblem2: '#6b4d2e' }
 ];
 const govdeDokusu = k => doku(1024, 256, g => {
   g.fillStyle = k.govde; g.fillRect(0, 0, 1024, 256);
@@ -63,8 +60,8 @@ export const M = {
   siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
   altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
   kahve: new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: .75 }),
-  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: 1, side: THREE.DoubleSide }),
-  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: 1, side: THREE.DoubleSide }),
+  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: 1, side: THREE.DoubleSide, alphaTest: .42 }),
+  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xdfd5be, roughness: 1, side: THREE.DoubleSide }),
   demir: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .45, metalness: .6 }),
   delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
   celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
@@ -338,19 +335,35 @@ function floatYelkenDokusu(esya) {
         g.fillStyle = gr; g.fillRect(ix - ir, iy - ir, ir * 2, ir * 2);
       }
     }
-    // %75 üstü: gülle delikleri ve alt kenarda yıpranmış yırtık görünümü
-    if (f >= .75) {
-      const delik = Math.floor((f - .70) * 18);
+    // %65 üstü: GERÇEK şeffaf gülle delikleri ve alt kenarda yırtık çentikler (içinden deniz/gökyüzü görünür!)
+    if (f >= .65) {
+      const delik = Math.floor((f - .60) * 22);
       for (let i = 0; i < delik; i++) {
-        const dx = 65 + rnd() * 380, dy = 70 + rnd() * 365, dr = 8 + rnd() * 14;
-        g.fillStyle = 'rgba(18,12,7,.88)'; g.beginPath(); g.arc(dx, dy, dr, 0, 6.283); g.fill();
-        g.strokeStyle = 'rgba(72,48,26,.7)'; g.lineWidth = 3; g.stroke();
+        const dx = 60 + rnd() * 390, dy = 65 + rnd() * 370, dr = 9 + rnd() * 16;
+        g.save();
+        g.strokeStyle = 'rgba(38,24,12,.85)'; g.lineWidth = 6;
+        g.beginPath(); g.arc(dx, dy, dr + 2, 0, 6.283); g.stroke();
+        g.globalCompositeOperation = 'destination-out';
+        g.fillStyle = '#000';
+        g.beginPath(); g.arc(dx, dy, dr, 0, 6.283); g.fill();
+        g.restore();
       }
+      // Alt etekte yırtık üçgen çentikler
+      const yirtik = Math.floor((f - .60) * 16);
+      g.save();
+      g.globalCompositeOperation = 'destination-out';
+      g.fillStyle = '#000';
+      for (let i = 0; i < yirtik; i++) {
+        const yx = 30 + rnd() * 450, yw = 18 + rnd() * 34, yh = 24 + rnd() * 52;
+        g.beginPath(); g.moveTo(yx - yw / 2, 512); g.lineTo(yx, 512 - yh); g.lineTo(yx + yw / 2, 512); g.closePath(); g.fill();
+      }
+      g.restore();
     }
-    // Kenar halatı / %0–10'da çift altın dikişli şerit
-    g.fillStyle = f < .10 ? '#f0c862' : 'rgba(62,44,26,.68)';
-    g.fillRect(0, 0, 512, 10); g.fillRect(0, 502, 512, 10); g.fillRect(0, 0, 8, 512); g.fillRect(504, 0, 8, 512);
-    if (f < .10) { g.strokeStyle = 'rgba(255,245,195,.85)'; g.lineWidth = 2; g.strokeRect(16, 16, 480, 480); }
+    // Kenar halatı / %0–10'da çift altın dikişli parlak şerit
+    g.fillStyle = f < .10 ? '#f5cf64' : 'rgba(62,44,26,.68)';
+    g.fillRect(0, 0, 512, 10); g.fillRect(0, 0, 8, 512); g.fillRect(504, 0, 8, 512);
+    if (f < .65) g.fillRect(0, 502, 512, 10);
+    if (f < .10) { g.strokeStyle = 'rgba(255,248,205,.92)'; g.lineWidth = 3; g.strokeRect(16, 16, 480, 480); }
   });
 }
 
@@ -360,16 +373,17 @@ export function yelkenFloatUygula(esya) {
   const d = floatYelkenDokusu(esya);
   if (M.yelken.map) M.yelken.map.dispose();
   M.yelken.map = M.yelken.emissiveMap = d;
-  // %0–10 parlak ipek ışıltısı → %55+ tamamen mat, ışıltısız sönük çuval bezi
-  const parlaklik = f < .10 ? .34 : f < .30 ? .16 : f < .55 ? .06 : f < .80 ? .015 : 0;
-  M.yelken.roughness = f < .10 ? .34 : Math.min(1, .82 + f * .18);
-  M.yelken.metalness = f < .10 ? .22 : 0;
+  // %0–10 parlak ipek ışıltısı → %45+ tamamen mat, ışıltısız sönük çuval bezi
+  const parlaklik = f < .10 ? .36 : f < .28 ? .14 : f < .45 ? .04 : 0;
+  M.yelken.roughness = f < .10 ? .30 : Math.min(1, .84 + f * .16);
+  M.yelken.metalness = f < .10 ? .24 : 0;
   M.yelken.emissive.set(0xffffff);
   M.yelken.emissiveIntensity = parlaklik;
   M.yelken.needsUpdate = true;
+  // Ön flok & arka randa yelkenleri de aynı yıpranmış tona ve matlığa düşer (asla cırtlak parlamaz!)
   M.yelkenDuz.color.set(renk);
-  M.yelkenDuz.emissive.set(renk);
-  M.yelkenDuz.emissiveIntensity = parlaklik * .85;
+  M.yelkenDuz.emissive.set(f < .20 ? renk : '#000000');
+  M.yelkenDuz.emissiveIntensity = f < .10 ? .22 : f < .20 ? .08 : 0;
   M.yelkenDuz.roughness = M.yelken.roughness;
   M.yelkenDuz.needsUpdate = true;
 }

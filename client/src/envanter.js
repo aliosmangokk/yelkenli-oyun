@@ -26,10 +26,11 @@ export const YELKEN_SERILERI = [
   { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f2ede2', amblem: '#232830', amblem2: '#c99b32', desen: 'pusula' }
 ];
 
-// 2) GÖVDE BOYALARI (yan borda + güverte + süsleme + direk uyumlu)
+// 2) GÖVDE BOYALARI (klasik kahverengi meşe ile başlar; diğerleri denizden kazanılır!)
 export const GOVDE_BOYALARI = [
-  { id: 'lacivert',  ad: 'Kraliyet Laciverti', govde: '#1c2c4a', guverte: '#2b3648', serit: '#e0b341', susleme: '#f0c85c', direk: '#241c16' },
+  { id: 'mese',      ad: 'Klasik Meşe',        govde: '#6a3c1d', guverte: '#54321a', serit: '#946a38', susleme: '#b88b4a', direk: '#362112' },
   { id: 'maun',      ad: 'Koyu Maun & Altın',  govde: '#5a3118', guverte: '#4a2a18', serit: '#d8a638', susleme: '#e5b842', direk: '#2b1a0e' },
+  { id: 'lacivert',  ad: 'Kraliyet Laciverti', govde: '#1c2c4a', guverte: '#2b3648', serit: '#e0b341', susleme: '#f0c85c', direk: '#241c16' },
   { id: 'komur',     ad: 'Kömür Siyahı',       govde: '#1e2228', guverte: '#24272c', serit: '#cfa132', susleme: '#e8b948', direk: '#141518' },
   { id: 'fildisi_g', ad: 'Fildişi & Gümüş',    govde: '#e8e2d5', guverte: '#7c7870', serit: '#7c8b99', susleme: '#d4dce4', direk: '#4a3829' },
   { id: 'kizil_g',   ad: 'Kızıl Meşe',         govde: '#4a1b16', guverte: '#45221d', serit: '#d8a43a', susleme: '#e8b74c', direk: '#1c1514' },
@@ -103,7 +104,7 @@ export function esyaOzetMetin(e) {
   }
   if (e.tip === 'yelken') {
     const k = floatKademe(e.float);
-    const hiz = ((e.hizYuzde || 2.5) * (1 - (e.float ?? .2) * .15)).toFixed(1);
+    const hiz = ((e.hizYuzde || 2.5) * (1 - (e.float ?? .5) * .45)).toFixed(1);
     return `${e.etiket || 'Altın Yelken'} · Hız +%${hiz} · Float %${k.yuzde} (${k.ad})`;
   }
   if (e.tip === 'zipkin') {
@@ -174,8 +175,8 @@ export function esyaIkonSVG(esya) {
   </svg>`;
 }
 
-const KAYIT_ANAHTAR = 'yelkenli_envanter_v4';
-const KUTU_SAYISI = 28; // Büyütülmüş 72x72 ferah kutular
+const KAYIT_ANAHTAR = 'yelkenli_envanter_v5';
+const KUTU_SAYISI = 28; // Büyütülmüş 94x94 ferah kutular
 
 function govdeTamamla(e) {
   if (!e || e.tip !== 'govde' || e.guverte) return e;
@@ -212,31 +213,19 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     sagToplar: Array(10).fill(null),
     onToplar:  Array(5).fill(null),
     yelkenler: Array(5).fill(null),
-    govde: govdeOlustur('lacivert'),
+    govde: govdeOlustur('mese'),
     zipkin: zipkinUret(1)
   };
 
   function varsayilanYukle() {
-    // Başlangıç gemisi: Sol 4 Altın top, Sağ 4 Altın top, Ön 2 Altın top, 1 Altın Yelken
-    takili.solToplar = [topUret(1), topUret(1), topUret(1), topUret(1), null, null, null, null, null, null];
-    takili.sagToplar = [topUret(1), topUret(1), topUret(1), topUret(1), null, null, null, null, null, null];
-    takili.onToplar  = [topUret(1), topUret(1), null, null, null];
-    takili.yelkenler = [yelkenOlustur('fildisi', .06, 101, 1), null, null, null, null];
-    takili.govde = govdeOlustur('lacivert');
+    // GERÇEK SIFIRDAN BAŞLANGIÇ: Sade kahverengi ahşap gemi, yıpranmış tek temel keten yelken, 5 temel Altın top, boş çanta!
+    takili.solToplar = [topUret(1), topUret(1), null, null, null, null, null, null, null, null];
+    takili.sagToplar = [topUret(1), topUret(1), null, null, null, null, null, null, null, null];
+    takili.onToplar  = [topUret(1), null, null, null, null];
+    takili.yelkenler = [yelkenOlustur('fildisi', .74, 101, 1), null, null, null, null];
+    takili.govde = govdeOlustur('mese');
     takili.zipkin = zipkinUret(1);
-
-    // Çantada Altın & İnci top ve yelkenlerin farkını anında test edecek sade başlangıç ganimeti
-    kutular[0]  = topUret(1);
-    kutular[1]  = topUret(1);
-    kutular[2]  = topUret(1, null, Math.random, true); // Şanslı özellikli Altın Top
-    kutular[3]  = topUret(2, null, Math.random, true); // Şanslı özellikli İnci Top
-    kutular[4]  = topUret(2);                          // İnci Top
-    kutular[5]  = yelkenOlustur('zumrut', .04, 777, 2);   // İnci Yelken (+%5 hız)
-    kutular[6]  = yelkenOlustur('kizil', .18, 256, 1);    // Altın Yelken (+%2.5 hız)
-    kutular[7]  = yelkenOlustur('kraliyet', .44, 888, 1); // Altın Yelken
-    kutular[8]  = govdeOlustur('komur');
-    kutular[9]  = govdeOlustur('maun');
-    kutular[10] = zipkinUret(2);
+    kutular = Array(KUTU_SAYISI).fill(null);
   }
 
   function yukle() {
@@ -250,7 +239,7 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
           sagToplar: Array.from({ length: 10 }, (_, i) => esyaDuzelt(ham.takili.sagToplar[i])),
           onToplar:  Array.from({ length: 5 },  (_, i) => esyaDuzelt(ham.takili.onToplar[i])),
           yelkenler: Array.from({ length: 5 },  (_, i) => esyaDuzelt(ham.takili.yelkenler[i])),
-          govde: govdeTamamla(ham.takili.govde || govdeOlustur('lacivert')),
+          govde: govdeTamamla(ham.takili.govde || govdeOlustur('mese')),
           zipkin: ham.takili.zipkin || zipkinUret(1)
         };
         kaydet();
@@ -264,8 +253,11 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
     try { localStorage.setItem(KAYIT_ANAHTAR, JSON.stringify({ kutular, takili })); } catch {}
   }
 
+  // Gemide görünen yelken: takılı yelkenler arasında en iyi (en yüksek seviye & en düşük float) yelken!
   function anaYelkenAl() {
-    return takili.yelkenler.find(Boolean) || yelkenOlustur('fildisi', .1, 101, 1);
+    const dolular = takili.yelkenler.filter(Boolean);
+    if (!dolular.length) return yelkenOlustur('fildisi', .85, 101, 1);
+    return dolular.slice().sort((a, b) => esyaPuan(b) - esyaPuan(a))[0];
   }
 
   function statlariBildir(ilk = false) {
@@ -329,15 +321,15 @@ export function envanterKur({ yelkenTakildi, govdeTakildi, bordalarDegisti, zipk
         <div class="tt-ipucu">Sol(10), Sağ(10) veya Ön(5) yuvaya sürükle</div>`;
     } else if (esya.tip === 'yelken') {
       const k = floatKademe(esya.float), c = floatRenk(esya.temelRenk, esya.float);
-      const gercekHiz = ((esya.hizYuzde || 1.5) * (1 - (esya.float ?? .2) * .15)).toFixed(2);
+      const gercekHiz = ((esya.hizYuzde || 2.5) * (1 - (esya.float ?? .5) * .45)).toFixed(2);
       tooltip.innerHTML = `
         <div class="tt-baslik"><span class="tt-renk" style="background:${c}"></span><b style="color:${esya.renkKod || k.renk}">${esya.ad}</b></div>
-        <div class="tt-kademe" style="color:${k.renk}">${esya.etiket || 'Sv.1'} · ${k.ad} · #${esya.tohum}</div>
+        <div class="tt-kademe" style="color:${k.renk}">${esya.etiket || 'Altın Yelken'} · ${k.ad} · #${esya.tohum}</div>
         <div class="tt-satir"><span>Hız Bonusu</span><b>+%${gercekHiz}</b></div>
         <div class="tt-satir"><span>Yıpranma (Float)</span><b>%${k.yuzde} (${esya.float.toFixed(3)})</b></div>
         <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
         <div class="env-float-bar"><div class="env-float-pin" style="left:${k.yuzde}%"></div></div>
-        <div class="tt-ipucu">5 Yelken yuvasından birine sürükle (1. yuva görünümü verir)</div>`;
+        <div class="tt-ipucu">5 Yelken yuvasından birine sürükle · En iyi yelken geminde görünür</div>`;
     } else if (esya.tip === 'govde') {
       tooltip.innerHTML = `
         <div class="tt-baslik"><span class="tt-renk" style="background:${esya.govde};border-color:${esya.serit}"></span><b style="color:#ffd885">${esya.ad}</b></div>

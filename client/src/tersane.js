@@ -6,7 +6,7 @@ import {
 
 // Faz 1 & Faz 3 + 5-Seviye Altın→İnci Denge Mağazası:
 // Tersane (Altın→İnci sıralı Toplar/Yelken/Zıpkın/Cephane & Satış), 5'li Float Trade-Up, Kontrat Görevleri, Oyuncu Pazarı & Liderlik.
-const PROFIL_ANAHTAR = 'yelkenli_profil_v1';
+const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
 const GOREV_HAVUZU = [
   { id: 'korsan3', tip: 'korsan', ad: 'Korsan Temizliği', aciklama: '3 Korsan gemisi batır', hedef: 3, altin: 220, inci: 2, xp: 120 },
@@ -33,12 +33,12 @@ const EFSANE_LIDERLER = [
 export function profilKur({ bildir, sesSeviye }) {
   let p = {
     ad: 'Kaptan',
-    altin: 360,
-    inci: 5,
+    altin: 80,
+    inci: 0,
     seviye: 1,
     xp: 0,
     batirilan: 0,
-    cephane: { zincir: 24, alev: 18, fici: 5 },
+    cephane: { zincir: 0, alev: 0, fici: 0 },
     gorevler: [
       { ...GOREV_HAVUZU[0], ilerleme: 0 },
       { ...GOREV_HAVUZU[1], ilerleme: 0 },

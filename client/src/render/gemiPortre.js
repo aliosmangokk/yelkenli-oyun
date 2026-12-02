@@ -17,15 +17,15 @@ export function portreKur(R, anaGrup, hedefCanvas) {
 
   // Altında sakin derin deniz plakası (liman/halka karmaşası yok!)
   const su = new THREE.Mesh(
-    new THREE.CircleGeometry(36, 36),
+    new THREE.CircleGeometry(64, 40),
     new THREE.MeshStandardMaterial({ color: 0x184e5e, roughness: .42, metalness: .12 })
   );
   su.rotation.x = -Math.PI / 2; su.position.y = -.35; sahne.add(su);
 
-  // Sabit 3/4 kahraman açısı kamerası
-  const cam = new THREE.PerspectiveCamera(32, W / H, .5, 200);
-  cam.position.set(17.5, 13.5, 21.5);
-  cam.lookAt(.4, 6.2, 0);
+  // Sabit 3/4 kahraman açısı kamerası — geminin tamamı (en üst bayraktan pruva/kıça kadar) kutuya rahatça sığar!
+  const cam = new THREE.PerspectiveCamera(31, W / H, .5, 220);
+  cam.position.set(24.5, 17.2, 33.5);
+  cam.lookAt(.6, 7.6, 0);
 
   const tampon = new Uint8Array(W * H * 4);
   const g2d = hedefCanvas.getContext('2d');
