@@ -74,21 +74,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   border:2px solid #8a7350;outline:2px solid #0e0b08;
   box-shadow:0 10px 28px rgba(0,0,0,.78),inset 0 0 0 1px #0d0a07,inset 0 1px 0 rgba(226,196,138,.25);z-index:10}
 
-/* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü) & Kilitli Hedef Can Baremi (Üst Orta) ---- */
-#oyuncu-can-hud{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:488px;pointer-events:none;z-index:10;
-  padding:6px 10px 7px;border-radius:3px;
+/* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü) & Kilitli Hedef Can Baremi (Sol Taraf) ---- */
+#oyuncu-can-hud{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:544px;pointer-events:none;z-index:10;
+  padding:8px 12px 9px;border-radius:3px;
   background:linear-gradient(180deg,rgba(32,26,20,.94),rgba(14,11,9,.96));
-  border:1.5px solid #8c7450;outline:1.5px solid #0b0907;
+  border:2px solid #8c7450;outline:1.5px solid #0b0907;
   box-shadow:0 8px 24px rgba(0,0,0,.78),inset 0 1px 0 rgba(235,205,148,.22)}
 #oyuncu-can-hud.kritik{border-color:#d94a38;box-shadow:0 0 22px rgba(225,55,40,.55),0 8px 24px rgba(0,0,0,.85)}
-.aaa-bar-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font:700 11.5px/1 var(--serif);letter-spacing:1px;color:#ebd7ae;text-shadow:0 1px 3px #000}
+.aaa-bar-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font:700 13.5px/1 var(--serif);letter-spacing:1.1px;color:#ebd7ae;text-shadow:0 1px 3px #000}
 .aaa-bar-ust .aaa-durum{display:flex;align-items:center;gap:8px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.3px}
-.aaa-rozet{padding:2px 6px;border-radius:2px;font:700 9.5px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;display:none}
+.aaa-rozet{padding:2.5px 7px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;display:none}
 .aaa-rozet.kalkan{background:rgba(40,145,175,.35);border:1px solid #6be6ff;color:#b8f6ff}
 .aaa-rozet.tamir{background:rgba(34,135,88,.35);border:1px solid #6effb8;color:#c2ffe0}
 .aaa-rozet.hiz{background:rgba(168,54,32,.38);border:1px solid #ff9470;color:#ffd0be}
 .aaa-rozet.acik{display:inline-block}
-.aaa-oluk{position:relative;height:15px;border-radius:1px;overflow:hidden;
+.aaa-oluk{position:relative;height:20px;border-radius:1px;overflow:hidden;
   background:linear-gradient(180deg,#080706,#161310 55%,#0c0a08);
   border:1.5px solid #7d6644;box-shadow:inset 0 2px 6px rgba(0,0,0,.92)}
 .aaa-iz{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(180deg,#fff5d6,#f0b342 58%,#b8561a);transition:width .18s linear}
@@ -100,23 +100,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .aaa-dolgu.dusman{background:linear-gradient(180deg,#ff7d6b 0%,#cc2b21 42%,#821510 86%,#470906 100%)}
 .aaa-parilti{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 48%)}
 .aaa-segmentler{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1.5px),rgba(8,6,4,.72) calc(20% - 1.5px),rgba(8,6,4,.72) 20%)}
-.aaa-alt-serit{position:relative;height:4px;margin-top:4px;border-radius:1px;overflow:hidden;background:rgba(8,6,4,.8);border:1px solid rgba(130,108,74,.45)}
+.aaa-alt-serit{position:relative;height:6px;margin-top:5px;border-radius:1px;overflow:hidden;background:rgba(8,6,4,.8);border:1px solid rgba(130,108,74,.45)}
 .aaa-alt-dolgu{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#4be8ff,#a8f8ff,#35b2e6);transition:width .08s linear}
 .aaa-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 
 /* ---- Sol Taraf Hedef & Saldıranlar Listesi (Q/W/E/R Altında Alt Alta Hizalı) ---- */
-#hedef-listesi{position:fixed;top:184px;left:14px;width:296px;display:flex;flex-direction:column;gap:8px;z-index:10;pointer-events:none}
-.hedef-kart{pointer-events:auto;cursor:pointer;padding:7px 10px 8px;border-radius:3px;
+#hedef-listesi{position:fixed;top:184px;left:14px;width:348px;display:flex;flex-direction:column;gap:9px;z-index:10;pointer-events:none}
+.hedef-kart{pointer-events:auto;cursor:pointer;padding:9px 12px 10px;border-radius:3px;
   background:linear-gradient(180deg,rgba(32,18,16,.92),rgba(14,9,8,.95));
-  border:1.5px solid #8a5a3a;outline:1.5px solid #0b0806;
+  border:2px solid #8a5a3a;outline:1.5px solid #0b0806;
   box-shadow:0 8px 20px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,204,135,.18);
   transition:border-color .14s,transform .12s,box-shadow .14s}
 .hedef-kart:hover{border-color:#e8c47a;transform:translateX(2px)}
 .hedef-kart.kilitli{border-color:#e8c26e;box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 16px rgba(235,180,80,.28),inset 0 1px 0 rgba(255,224,150,.3)}
 .hedef-kart.saldiran{border-color:#c94a38}
-.hedef-kart .aaa-bar-ust{margin-bottom:4px;font-size:11px;color:#ffdca2}
-.hedef-kart .aaa-oluk{height:11px;border-color:#8c633b}
-.hedef-etiket{display:inline-block;padding:1.5px 5px;margin-right:5px;border-radius:2px;font:700 8.5px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;vertical-align:middle}
+.hedef-kart .aaa-bar-ust{margin-bottom:5px;font-size:12.5px;color:#ffdca2}
+.hedef-kart .aaa-oluk{height:15px;border-color:#8c633b}
+.hedef-etiket{display:inline-block;padding:2px 6px;margin-right:6px;border-radius:2px;font:700 9.5px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;vertical-align:middle}
 .hedef-etiket.kilit{background:rgba(215,165,65,.28);border:1px solid #f0cb78;color:#ffe6a8}
 .hedef-etiket.saldiri{background:rgba(190,45,32,.36);border:1px solid #ff7d6b;color:#ffc4ba}
 .alt-kutu{position:relative;width:54px;height:54px;border-radius:2px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
