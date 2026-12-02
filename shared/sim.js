@@ -3,19 +3,21 @@
 // Konum düzlemi x/z; gemi yönü h radyan, ileri yön (cos h, -sin h).
 
 export const AYAR = {
-  hasar: 7,                 // gülle başına hasar
+  hasar: 7,                 // gülle başına hasar (Q/E borda)
+  ortaHasar: 10,            // W ağır salvo gülle başına hasar
   kalkanSure: 5,            // kalkan açık kalma süresi (sn)
   kalkanBekleme: 15,        // kalkan bekleme süresi (sn)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
-  menzilMax: 95,            // en uzak atış mesafesi (W işareti bunun ötesindeyse gülle bu mesafeye düşer)
-  kilitMenzil: 115,         // W hedef kilidi bu mesafenin dışına çıkınca bozulur (ileride top menziline bağlanacak)
-  kilitYaricap: 14,         // W basıldığında fare düşmana bu kadar yakınsa düşmana kilitlenir
+  menzilMax: 95,            // en uzak atış mesafesi (işaret bunun ötesindeyse gülle bu mesafeye düşer)
+  kilitMenzil: 115,         // hedef kilidi bu mesafenin dışına çıkınca bozulur (ileride top menziline bağlanacak)
+  kilitYaricap: 14,         // fare düşmana bu kadar yakınsa düşmana kilitlenir
   solBekleme: 2,            // Q: sol borda bekleme süresi (sn) — ileride topun kalitesine göre değişecek
+  ortaBekleme: 3.5,         // W: ağır merkez salvo bekleme süresi (sn) — her yöne ateş eder
   sagBekleme: 2.5,          // E: sağ borda bekleme süresi (sn)
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 22.44,          // sabit seyir hızı (rüzgâr yok; 20.4'ten %10 artırıldı)
-  donus: 2.04,              // dönüş hızı çarpanı (2.4'ten %15 yavaş); keskin dönüşte gemi yavaşlar → dar dönüş çapı
+  azamiHiz: 23.56,          // sabit seyir hızı (rüzgâr yok; 22.44'ten %5 artırıldı)
+  donus: 2.14,              // dönüş hızı çarpanı (2.04'ten %5 artırıldı); keskin dönüşte gemi yavaşlar → dar dönüş çapı
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   kritikOran: .5,           // bir salvonun en az bu oranı aynı düşmana isabet ederse KRİTİK ATIŞ
   kritikBonus: .4           // kritik atışta salvo hasarına eklenen oran (ileride yeteneklerle artacak)
@@ -135,7 +137,7 @@ const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz,
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
-  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, sagCd: 0 }, o);
+  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0 }, o);
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
@@ -158,19 +160,20 @@ export function oyuncuSur(s, hedef0, dt) {
   s.x = nx; s.z = nz;
 }
 
-export function kalkanAdim(s, dt) { if (s.shCd > 0) s.shCd -= dt; if (s.sh > 0) s.sh -= dt; if (s.solCd > 0) s.solCd -= dt; if (s.sagCd > 0) s.sagCd -= dt; }
+export function kalkanAdim(s, dt) { if (s.shCd > 0) s.shCd -= dt; if (s.sh > 0) s.sh -= dt; if (s.solCd > 0) s.solCd -= dt; if (s.ortaCd > 0) s.ortaCd -= dt; if (s.sagCd > 0) s.sagCd -= dt; }
 // Hedef geminin hangi bordasında? 1 = sağ (sancak), -1 = sol (iskele). Gemi doğuya (h=0) bakarken sağı +z'dir.
 export const bordaYonu = (s, x, z) => Math.sign((x - s.x) * Math.sin(s.h) + (z - s.z) * Math.cos(s.h)) || 1;
-// Borda atışı: yan = -1 sol (Q) / 1 sağ (E). Hedef o bordada değilse ya da top dolmadıysa sebebini döndürür.
+// Silah atışı: yan = -1 sol borda (Q), 0 ağır merkez salvo (W, her yöne), 1 sağ borda (E).
 export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0) {
   if (s.hp <= 0) return { hata: 'batik' };
-  const cd = yan < 0 ? 'solCd' : 'sagCd';
+  const cd = yan < 0 ? 'solCd' : yan > 0 ? 'sagCd' : 'ortaCd';
   if (s[cd] > 0) return { hata: 'dolmadi', kalan: s[cd] };
-  if (bordaYonu(s, tx, tz) !== yan) return { hata: 'yanlisBorda' };
+  if (yan !== 0 && bordaYonu(s, tx, tz) !== yan) return { hata: 'yanlisBorda' };
   let dx = tx - s.x, dz = tz - s.z; const d = Math.hypot(dx, dz) || 1;
   if (d > AYAR.menzilMax) { tx = s.x + dx / d * AYAR.menzilMax; tz = s.z + dz / d * AYAR.menzilMax; } // menzil dışı: en uzağa düşer
-  s[cd] = yan < 0 ? AYAR.solBekleme : AYAR.sagBekleme;
-  return { gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid), tx, tz };
+  s[cd] = yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme;
+  const agir = yan === 0;
+  return { gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir), tx, tz };
 }
 export function kalkanAc(s) {
   if (s.hp > 0 && s.shCd <= 0) { s.sh = AYAR.kalkanSure; s.shCd = AYAR.kalkanBekleme; return true; }
@@ -180,17 +183,20 @@ export function kalkanAc(s) {
 export const yayYuksekligi = r => 3 + r * .15;
 const gs = rnd => (rnd() + rnd() + rnd() - 1.5) * 1.4;
 
-// Salvo: 4–6 gülle, bordanın farklı noktalarından, hedef çevresine dağınık. Yükseklikleri çizim tarafı ekler.
-export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0) {
-  const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = 4 + Math.floor(rnd() * 3), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
+// Salvo: Q/E için 4–6 dağınık borda güllesi; W (agir=true) için 3 adet sıkı ve ağır merkez güllesi.
+export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agir = false) {
+  const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = agir ? 3 : 4 + Math.floor(rnd() * 3), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
-  const sl = 1.2 + rr * .07, sa = .8 + rr * .06, out = [];
+  const dar = agir ? .58 : 1, sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar, out = [];
   for (let i = 0; i < n; i++) {
-    const off = (i / (n - 1) - .5) * 9 + (rnd() - .5), a = gs(rnd) * sa, l = gs(rnd) * sl;
+    const off = agir ? (i - 1) * 1.6 : (i / (n - 1) - .5) * 9 + (rnd() - .5);
+    const a = gs(rnd) * sa, l = gs(rnd) * sl;
     out.push({
-      ox: x0 + hx * off + sx * sg * 2.3, oz: z0 + hz * off + sz * sg * 2.3,
+      ox: agir ? x0 + hx * 5 + sx * off : x0 + hx * off + sx * sg * 2.3,
+      oz: agir ? z0 + hz * 5 + sz * off : z0 + hz * off + sz * sg * 2.3,
       px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
-      h: yayYuksekligi(rr) * (.88 + rnd() * .24), t: -rnd() * .35, ft: AYAR.ucusSure * (.93 + rnd() * .14), dx, dz, sahip, sid, cikti: false
+      h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
+      ft: AYAR.ucusSure * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid, hasar: agir ? AYAR.ortaHasar : AYAR.hasar, agir, cikti: false
     });
   }
   return out;
@@ -209,12 +215,12 @@ export function gulleAdim(balls, dt) {
 }
 
 // Gemiye isabet: 0 = ıska, 1 = hasar, 2 = kalkana çarptı.
-export function isabet(s, px, pz) {
+export function isabet(s, px, pz, dmg = AYAR.hasar) {
   if (s.hp <= 0) return 0;
   const dx = px - s.x, dz = pz - s.z, c = Math.cos(s.h), sn = Math.sin(s.h);
   if (Math.abs(dx * c - dz * sn) < 9 && Math.abs(dx * sn + dz * c) < 3.8) {
     if (s.sh > 0) return 2;
-    s.hp = Math.max(0, s.hp - AYAR.hasar);
+    s.hp = Math.max(0, s.hp - dmg);
     if (s.hp === 0) { s.dead = 0; s.sh = 0; }
     return 1;
   }

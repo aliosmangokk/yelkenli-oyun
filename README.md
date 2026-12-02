@@ -9,8 +9,9 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 
 ## Kontroller
 - **Sağ tık:** Gidilecek noktayı seç; gemi oraya gider, varınca durur. Sağ tuşu basılı tutup sürüklersen hedef de kayar.
-- **W:** Farenin olduğu noktayı işaretler; farenin altında düşman gemisi varsa doğrudan **o düşmana kilitlenir** ve takip eder. Hedef `AYAR.kilitMenzil` (115 birim) dışına çıkınca kilit otomatik bozulur.
+- **Sol tık:** Düşman gemisinin üstüne tıklarsan **o düşmana kilitlenir** ve takip eder; boş denize tıklarsan o noktayı işaretler. Hedef `AYAR.kilitMenzil` (115 birim) dışına çıkınca kilit otomatik bozulur.
 - **Q:** Sol borda anında salvo atışı (`AYAR.solBekleme` = 2 sn bekleme).
+- **W:** Ağır merkez salvo (3'lü sıkı ve yüksek hasarlı, **her yöne** ateş eder; `AYAR.ortaBekleme` = 3,5 sn).
 - **E:** Sağ borda anında salvo atışı (`AYAR.sagBekleme` = 2,5 sn bekleme).
 - **R:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
 - **Kritik atış:** Bir salvonun en az yarısı aynı düşmana isabet ederse o salvo %40 fazla vurur; özel patlama ve "KRİTİK ATIŞ!" yazısı çıkar (`AYAR.kritikOran`, `AYAR.kritikBonus`).
@@ -20,7 +21,7 @@ Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.1
 - **M:** Savaş seslerini açar/kapatır.
 
 ## Oyunda olanlar
-- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 22,44), ~0,3 sn'de tam hıza çıkar ve durur.
+- **Hareket:** Rüzgâr yok; gemi her yöne sabit hızla gider (`AYAR.azamiHiz` = 23,56, `AYAR.donus` = 2,14), ~0,3 sn'de tam hıza çıkar ve durur.
 - **Adalar (2.5D görseller):** `adalar/` klasöründeki hazır ada resimleri (Büyük Kale Limanı, Fener Limanı, Korsan Koyu ve 4 orman adası) sabit kamera açısına uygun katman olarak denize yerleşir; gemiler adaların üstünde çizilir. Konum ve çarpışma yarıçapı `shared/sim.js` → `ADALAR`, görsel boyutu `client/src/render/dunya.js` → `ADA_GORSEL`. Yeni ada eklemek: resmi `adalar/` klasörüne koy, iki listeye birer satır ekle.
 - **Başlangıç limanı:** Büyük Kale Limanı. Gemi limanın iç havuzundan başlar; çevresi güvenli bölge (`LIMAN`).
 - **Ana gemi kaplamaları:** Beyaz Yelken (başlangıç), Gece Kartalı, Kraliyet, Kızıl Fırtına. Gövde, şerit, süsleme, direk, yelken ve amblem renkleri `client/src/render/gemi.js` içindeki `KAPLAMALAR` listesinde; yeni kaplama eklemek için listeye bir satır eklemek yeterli.

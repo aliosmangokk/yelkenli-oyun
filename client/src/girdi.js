@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-// Fare ve klavye: sağ tık = gidilecek yer, W = farenin olduğu yere atış işareti, Q = sol borda ateş, E = sağ borda ateş,
-// R = kalkan, C = yakın bakış, K = kaplama (deneme), M = ses. (LoL tarzı: işaretle → ateşle; basılı tutma yok.)
+// Fare ve klavye: sağ tık = gidilecek yer, sol tık = düşmana kilitle, Q = sol borda ateş, W = ağır merkez ateş,
+// E = sağ borda ateş, R = kalkan, C = yakın bakış, K = kaplama (deneme), M = ses.
 // Online sürümde bu girdiler sunucuya "komut" olarak gönderilecek; şimdilik doğrudan yerel oyuna gidiyor.
 export function girdiKur(cv, kamera, olaylar) {
   const ray = new THREE.Raycaster(), zemin = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(0, .3);
@@ -12,15 +12,17 @@ export function girdiKur(cv, kamera, olaylar) {
   cv.addEventListener('mouseenter', () => cv.focus({ preventScroll: true }));
   cv.addEventListener('mousedown', e => {
     cv.focus({ preventScroll: true });
-    if (e.button === 2) { durum.sagBasili = true; ndcAyarla(e); zemineIsin(); olaylar.hedef(durum.fare.clone()); }
+    ndcAyarla(e); zemineIsin();
+    if (e.button === 2) { durum.sagBasili = true; olaylar.hedef(durum.fare.clone()); }
+    if (e.button === 0) { olaylar.kilitle(durum.fare.clone()); }
   });
   addEventListener('mouseup', e => { if (e.button === 2) durum.sagBasili = false; });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (e.repeat) return;
-    if (e.code === 'KeyW') { zemineIsin(); olaylar.isaretle(durum.fare.clone()); }
-    if (e.code === 'KeyQ') { e.preventDefault(); olaylar.ates(-1); }
-    if (e.code === 'KeyE') olaylar.ates(1);
+    if (e.code === 'KeyQ') { e.preventDefault(); zemineIsin(); olaylar.ates(-1, durum.fare.clone()); }
+    if (e.code === 'KeyW') { e.preventDefault(); zemineIsin(); olaylar.ates(0, durum.fare.clone()); }
+    if (e.code === 'KeyE') { e.preventDefault(); zemineIsin(); olaylar.ates(1, durum.fare.clone()); }
     if (e.code === 'KeyR') olaylar.kalkan();
     if (e.code === 'KeyC') olaylar.yakinlik();
     if (e.code === 'KeyK') olaylar.kaplama();

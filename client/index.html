@@ -7,9 +7,40 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #wrap{position:fixed;inset:0}
-#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;pointer-events:none;color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-#ust .kutu{background:rgba(10,25,40,.55);padding:6px 12px;border-radius:8px}
+#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6);z-index:8}
+#ust .kutu{background:rgba(10,22,36,.58);border:1px solid rgba(255,220,160,.15);backdrop-filter:blur(6px);padding:5px 11px;border-radius:8px}
 #ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
+#yetenekler{position:fixed;top:56px;left:14px;display:flex;gap:12px;pointer-events:none;z-index:9}
+.yet{position:relative;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.yet-kutu{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;
+  background:radial-gradient(circle at 30% 22%,rgba(54,44,34,.92),rgba(14,20,28,.96) 72%);
+  border:1.5px solid rgba(226,184,104,.72);
+  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,190,.35),inset 0 -8px 16px rgba(0,0,0,.65),0 0 14px rgba(235,172,72,.22);
+  transition:transform .12s cubic-bezier(.2,.9,.3,1),border-color .2s,box-shadow .2s}
+.yet.agir .yet-kutu{border-color:rgba(245,126,72,.82);box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,205,160,.4),inset 0 -8px 16px rgba(0,0,0,.65),0 0 16px rgba(245,100,45,.28)}
+.yet.kalkan .yet-kutu{border-color:rgba(95,225,180,.72);box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(180,255,230,.35),inset 0 -8px 16px rgba(0,0,0,.65),0 0 14px rgba(70,220,175,.22)}
+.yet-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:10px;box-sizing:border-box;filter:drop-shadow(0 2px 5px rgba(0,0,0,.85));transition:filter .2s,opacity .2s}
+.yet-yay{position:absolute;inset:0;opacity:0;background:conic-gradient(from 0deg,rgba(4,9,16,.84) 0deg,rgba(4,9,16,.84) var(--p,0deg),rgba(255,200,110,.55) calc(var(--p,0deg) + 2deg),transparent calc(var(--p,0deg) + 6deg));transition:opacity .12s}
+.yet-sure{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 20px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums;color:#fff6e2;text-shadow:0 2px 8px #000,0 0 12px rgba(0,0,0,.95);opacity:0;transform:scale(.9);transition:opacity .12s,transform .12s}
+.yet-tus{position:absolute;left:4px;bottom:4px;min-width:19px;height:19px;padding:0 4px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#3d3022,#1a140e);border:1px solid rgba(235,190,110,.65);
+  font:800 11px/1 -apple-system,sans-serif;color:#ffe6b5;text-shadow:0 1px 2px #000;box-shadow:0 2px 5px rgba(0,0,0,.7);z-index:3}
+.yet-ad{font:700 10px/1 -apple-system,sans-serif;letter-spacing:.9px;color:rgba(245,232,205,.86);text-shadow:0 1px 3px rgba(0,0,0,.9);text-transform:uppercase}
+.yet.doluyor .yet-kutu{border-color:rgba(130,148,166,.35);box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 14px rgba(0,0,0,.75)}
+.yet.doluyor .yet-kutu svg{filter:saturate(.25) brightness(.55) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.yet.doluyor .yet-yay{opacity:1}
+.yet.doluyor .yet-sure{opacity:1;transform:scale(1)}
+.yet.aktif .yet-kutu{border-color:#78ffd0;box-shadow:0 0 22px rgba(72,245,185,.7),inset 0 0 16px rgba(80,255,200,.35);animation:aktifNabiz .9s infinite alternate}
+.yet.aktif .yet-sure{opacity:1;transform:scale(1);color:#a8ffe4}
+.yet.vurdu .yet-kutu{animation:yetTepme .24s cubic-bezier(.15,.9,.25,1)}
+.yet.hazir-parla .yet-kutu{animation:yetHazir .52s ease-out}
+.yet.hazir-parla::after{content:"";position:absolute;top:0;left:1px;width:64px;height:64px;border-radius:12px;border:2px solid #ffd98a;animation:yetHalka .52s ease-out forwards;pointer-events:none}
+.yet.agir.hazir-parla::after{border-color:#ff8954}
+.yet.kalkan.hazir-parla::after{border-color:#74ffd0}
+@keyframes yetTepme{0%{transform:scale(.88)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes yetHazir{0%{filter:brightness(2);box-shadow:0 0 28px rgba(255,215,120,.95)}100%{filter:brightness(1)}}
+@keyframes yetHalka{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.36)}}
+@keyframes aktifNabiz{from{box-shadow:0 0 14px rgba(72,245,185,.5)}to{box-shadow:0 0 26px rgba(120,255,215,.9)}}
 #wa{display:inline-block}
 .yon-ok{position:fixed;display:none;width:44px;height:44px;pointer-events:none;z-index:5}
 .yon-ok::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border-left:18px solid #ff9a3c;border-top:11px solid transparent;border-bottom:11px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -25,15 +56,72 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 <body>
 <div id="wrap"></div>
 <div id="ust">
-<span class="kutu">Sağ tık: gidilecek yer</span>
-<span class="kutu">W: hedefi işaretle / kilitle</span>
-<span class="kutu">Q: sol borda ateş</span>
-<span class="kutu">E: sağ borda ateş</span>
-<span class="kutu">R: kalkan</span>
-<span class="kutu">C: yakın bakış</span>
-<span class="kutu">K: kaplama</span>
-<span class="kutu">M: ses</span>
-<span class="kutu sag"><span id="hud">Can 100 · Kalkan hazır · Hız 0.0 knot · Batırılan 0</span></span>
+<span class="kutu">Sağ tık: hareket · Sol tık: kilitle</span>
+<span class="kutu">C: yakın bakış · K: kaplama · M: ses</span>
+<span class="kutu sag"><span id="hud">Can 100 · Hız 0.0 knot · Batırılan 0</span></span>
+</div>
+<div id="yetenekler">
+  <div class="yet" id="sk-q">
+    <div class="yet-kutu">
+      <svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="gq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe09e"/><stop offset="55%" stop-color="#c98b3a"/><stop offset="100%" stop-color="#5d3816"/></linearGradient></defs>
+        <path d="M12 18 L34 14 L36 22 L13 24 Z" fill="url(#gq)" stroke="#231407" stroke-width="1.5"/>
+        <path d="M10 30 L32 27 L34 35 L11 36 Z" fill="url(#gq)" stroke="#231407" stroke-width="1.5"/>
+        <circle cx="35" cy="18" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
+        <circle cx="33" cy="31" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
+        <path d="M9 15 L3 12 M9 20 L2 21 M8 27 L3 25 M8 33 L2 35" stroke="#ffbe55" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="yet-yay"></div>
+      <div class="yet-sure"></div>
+      <span class="yet-tus">Q</span>
+    </div>
+    <span class="yet-ad">Sol Borda</span>
+  </div>
+  <div class="yet agir" id="sk-w">
+    <div class="yet-kutu">
+      <svg viewBox="0 0 48 48" fill="none">
+        <defs><radialGradient id="gw" cx="38%" cy="35%" r="60%"><stop offset="0%" stop-color="#fff4c8"/><stop offset="35%" stop-color="#ff8a3d"/><stop offset="72%" stop-color="#9e2412"/><stop offset="100%" stop-color="#2a0a06"/></radialGradient></defs>
+        <circle cx="24" cy="24" r="16" stroke="#ff9a52" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>
+        <path d="M24 4 V11 M24 37 V44 M4 24 H11 M37 24 H44" stroke="#ffd28a" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="10.5" fill="url(#gw)" stroke="#260c06" stroke-width="1.6"/>
+        <circle cx="20.5" cy="20.5" r="2.6" fill="#fff8dc" opacity=".85"/>
+      </svg>
+      <div class="yet-yay"></div>
+      <div class="yet-sure"></div>
+      <span class="yet-tus">W</span>
+    </div>
+    <span class="yet-ad">Ağır Salvo</span>
+  </div>
+  <div class="yet" id="sk-e">
+    <div class="yet-kutu">
+      <svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="ge" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe09e"/><stop offset="55%" stop-color="#c98b3a"/><stop offset="100%" stop-color="#5d3816"/></linearGradient></defs>
+        <path d="M36 18 L14 14 L12 22 L35 24 Z" fill="url(#ge)" stroke="#231407" stroke-width="1.5"/>
+        <path d="M38 30 L16 27 L14 35 L37 36 Z" fill="url(#ge)" stroke="#231407" stroke-width="1.5"/>
+        <circle cx="13" cy="18" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
+        <circle cx="15" cy="31" r="3.2" fill="#e6b15c" stroke="#231407" stroke-width="1.2"/>
+        <path d="M39 15 L45 12 M39 20 L46 21 M40 27 L45 25 M40 33 L46 35" stroke="#ffbe55" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div class="yet-yay"></div>
+      <div class="yet-sure"></div>
+      <span class="yet-tus">E</span>
+    </div>
+    <span class="yet-ad">Sağ Borda</span>
+  </div>
+  <div class="yet kalkan" id="sk-r">
+    <div class="yet-kutu">
+      <svg viewBox="0 0 48 48" fill="none">
+        <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b8ffea"/><stop offset="50%" stop-color="#38b896"/><stop offset="100%" stop-color="#12423a"/></linearGradient></defs>
+        <path d="M24 6 L38 11 V23 C38 32 32 38.5 24 42 C16 38.5 10 32 10 23 V11 Z" fill="url(#gr)" stroke="#0d2622" stroke-width="1.8"/>
+        <path d="M24 11 L33 14.5 V22.5 C33 29 29 34 24 36.8 C19 34 15 29 15 22.5 V14.5 Z" stroke="#e4fff6" stroke-width="1.3" opacity=".65"/>
+        <path d="M24 15 V33 M17 22 H31" stroke="#eafff8" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+      </svg>
+      <div class="yet-yay"></div>
+      <div class="yet-sure"></div>
+      <span class="yet-tus">R</span>
+    </div>
+    <span class="yet-ad">Kalkan</span>
+  </div>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body>
