@@ -3,14 +3,14 @@ import { floatRenk } from './render/gemi.js';
 
 // 1) YELKEN SERİLERİ — her serinin kendine has uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
-  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#1fb05c', amblem: '#f7d872', amblem2: '#ffffff', desen: 'pusula' },
-  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#c82b22', amblem: '#f5e6c8', amblem2: '#1a1512', desen: 'kurukafa' },
-  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#2864c8', amblem: '#f6d269', amblem2: '#ffffff', desen: 'tac' },
-  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#e0a524', amblem: '#2a180a', amblem2: '#fff2c2', desen: 'gunes' },
-  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#222d3a', amblem: '#f0be52', amblem2: '#d94534', desen: 'kurukafa' },
-  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#7c34bd', amblem: '#ffe082', amblem2: '#ffffff', desen: 'simsek' },
-  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1ca6a6', amblem: '#fff5d8', amblem2: '#143038', desen: 'capa' },
-  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f2ede2', amblem: '#232830', amblem2: '#c99b32', desen: 'pusula' }
+  { id: 'zumrut',   ad: 'Zümrüt Yeşili',   temelRenk: '#247546', amblem: '#e2bf66', amblem2: '#f2e8cf', desen: 'pusula' },
+  { id: 'kizil',    ad: 'Kızıl Korsan',    temelRenk: '#8f261e', amblem: '#e8d8b8', amblem2: '#1a1512', desen: 'kurukafa' },
+  { id: 'kraliyet', ad: 'Kraliyet Mavisi', temelRenk: '#234c8a', amblem: '#e0bc62', amblem2: '#f0e6d0', desen: 'tac' },
+  { id: 'altin',    ad: 'Altın Güneş',     temelRenk: '#b88524', amblem: '#24160a', amblem2: '#f2dfb0', desen: 'gunes' },
+  { id: 'gece',     ad: 'Gece Kartalı',    temelRenk: '#202830', amblem: '#d9ac4c', amblem2: '#a83428', desen: 'kurukafa' },
+  { id: 'mor',      ad: 'Fırtına Moru',    temelRenk: '#5d2b8a', amblem: '#e5c878', amblem2: '#f0e8d8', desen: 'simsek' },
+  { id: 'turkuaz',  ad: 'Lagün Turkuazı',  temelRenk: '#1c7478', amblem: '#ede0c0', amblem2: '#14262c', desen: 'capa' },
+  { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#dfd7c6', amblem: '#24272c', amblem2: '#b08632', desen: 'pusula' }
 ];
 
 // 2) GÖVDE BOYALARI
@@ -115,7 +115,7 @@ function esyaIkonSVG(esya) {
   </svg>`;
 }
 
-const KAYIT_ANAHTAR = 'yelkenli_envanter_v3';
+const KAYIT_ANAHTAR = 'yelkenli_envanter_v4';
 const KUTU_SAYISI = 30; // 5x6 Metin2 ızgarası
 
 export function envanterKur({ yelkenTakildi, govdeTakildi, topTakildi, zipkinTakildi, sesDusen, ganimetBildir, canvasEl }) {

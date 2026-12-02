@@ -107,9 +107,10 @@ export function efektlerKur(S) {
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tex: DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
     namlu(o, dx, dz) {
-      for (let i = 0; i < 6; i++) puf(o.x + dx * 1.5, o.y, o.z + dz * 1.5, dx * (2 + R() * 3) + (R() - .5) * 2, .8 + R(), dz * (2 + R() * 3) + (R() - .5) * 2, 0xd6d3cc, .7 + R() * .5, 1.4, 0, 1.8);
-      for (let i = 0; i < 3; i++) puf(o.x + dx * 2, o.y, o.z + dz * 2, dx * 6, .5, dz * 6, i ? 0xffb347 : 0xffd27a, .7, .16, 0, 1);
-      puf2({ x: o.x + dx * 1.8, y: o.y + .2, z: o.z + dz * 1.8, vx: dx * 4, vz: dz * 4, tex: ATES[(R() * 3) | 0], c: 0xfff2c0, s: 1.9, s2: 3.4, L: .2, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      // Ağır, gerçekçi koyu barut dumanı + keskin turuncu namlu alevi (plastik/çocuksu efekt yok)
+      for (let i = 0; i < 6; i++) puf2({ x: o.x + dx * (1.2 + R() * 1.4), y: o.y + R() * .4, z: o.z + dz * (1.2 + R() * 1.4), vx: dx * (1.8 + R() * 2.8) + (R() - .5) * 1.6, vy: .7 + R() * 1.1, vz: dz * (1.8 + R() * 2.8) + (R() - .5) * 1.6, tex: DUMAN, c: 0xc8c2b8, c2: 0x3b3835, s: 1.4 + R() * .7, s2: 4.2 + R() * 1.6, L: 1.8 + R() * .6, o: .78, rot: R() * 6.28, vr: (R() - .5) * .6 });
+      for (let i = 0; i < 3; i++) puf(o.x + dx * 2, o.y, o.z + dz * 2, dx * 6, .4, dz * 6, i ? 0xff9a38 : 0xffe2a4, .65, .14, 0, .8);
+      puf2({ x: o.x + dx * 1.9, y: o.y + .2, z: o.z + dz * 1.9, vx: dx * 3.8, vz: dz * 3.8, tex: ATES[(R() * 3) | 0], c: 0xffe6a8, s: 2.0, s2: 3.6, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
     },
     // Pirate Storm tarzı patlama: kabaran ateş topu kümesi, beyaz parlama, dönerek uçan tahta kıymıkları, ardından yükselen kara duman.
     patlama(p, t, b = 1.5) {
@@ -190,30 +191,81 @@ export function efektlerKur(S) {
   return e;
 }
 
-// Geminin üstünde duran can çubuğu.
+// İnce, koyu demir ve antik pirinç çerçeveli olgun savaş can çubuğu.
 export function canCubugu(S, iyiRenk) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 16;
-  const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false })); s.scale.set(12, 1.5, 1); s.renderOrder = 10; S.add(s);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 24;
+  const t = new THREE.CanvasTexture(c), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false })); s.scale.set(11.5, 1.08, 1); s.renderOrder = 10; S.add(s);
   let son = -1;
-  const ciz = v => { if (v === son) return; son = v; const g = c.getContext('2d'); g.clearRect(0, 0, 128, 16); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, 128, 16); g.fillStyle = v > .5 ? iyiRenk : v > .25 ? '#f0b43c' : '#e2483d'; g.fillRect(2, 2, 124 * v, 12); t.needsUpdate = true; };
+  const ciz = v => {
+    const k = Math.max(0, Math.min(1, v));
+    if (Math.abs(k - son) < .004) return; son = k;
+    const g = c.getContext('2d'); g.clearRect(0, 0, 256, 24);
+    // Dış koyu demir + ince antik pirinç kenar
+    g.fillStyle = 'rgba(10,12,15,.88)'; g.fillRect(0, 2, 256, 20);
+    g.strokeStyle = 'rgba(196,158,92,.72)'; g.lineWidth = 2; g.strokeRect(1, 3, 254, 18);
+    // Dolgu (olgun degrade — neon parlaklık yok)
+    const dolgu = k > .45 ? iyiRenk : k > .22 ? '#b88332' : '#962b22';
+    const w = Math.round(246 * k);
+    if (w > 0) {
+      const gr = g.createLinearGradient(0, 5, 0, 19);
+      gr.addColorStop(0, dolgu); gr.addColorStop(1, 'rgba(0,0,0,.45)');
+      g.fillStyle = dolgu; g.fillRect(5, 6, w, 12);
+      g.fillStyle = 'rgba(255,245,220,.16)'; g.fillRect(5, 6, w, 4);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(5, 14, w, 4);
+    }
+    // %25 bölme çizgileri
+    g.fillStyle = 'rgba(0,0,0,.55)';
+    for (let x = 64; x < 250; x += 64) g.fillRect(x, 6, 2, 12);
+    t.needsUpdate = true;
+  };
   ciz(1); return { s, ciz };
 }
 
-// Gemiyi saran saydam kalkan balonu (kenarları parlayan).
+// Tarihi deniz savaşı kalkanı: bilim-kurgu cam balonu yerine su üstünde dönen antik pirinç/demir koruma halkası + hafif savunma halesi.
+function kalkanHalkaDokusu(renkHex) {
+  return doku(512, 512, g => {
+    const cx = 256, cy = 256;
+    const gr = g.createRadialGradient(cx, cy, 130, cx, cy, 246);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.72, 'rgba(0,0,0,0)');
+    gr.addColorStop(.86, renkHex + '55'); gr.addColorStop(.95, renkHex + 'cc'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = renkHex; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 224, 0, 6.283); g.stroke();
+    g.globalAlpha = .75; g.lineWidth = 2.5; g.setLineDash([18, 12]); g.beginPath(); g.arc(cx, cy, 206, 0, 6.283); g.stroke();
+    g.setLineDash([]);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      g.beginPath(); g.arc(cx + Math.cos(a) * 224, cy + Math.sin(a) * 224, 7, 0, 6.283); g.stroke();
+    }
+  });
+}
+const KALKAN_ALTIN = kalkanHalkaDokusu('#e0b96a');
+const KALKAN_KIZIL = kalkanHalkaDokusu('#c94d3c');
+const kalkanGeo = new THREE.PlaneGeometry(29, 29);
+
 export function kalkanBalonu(S, renk) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(renk) }, t: { value: 0 }, a: { value: 0 } },
-    vertexShader: `varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `uniform vec3 c;uniform float t;uniform float a;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);float b=.5+.5*sin(t*4.+vN.y*9.+vN.x*5.);gl_FragColor=vec4(c*(.5+f*1.6),clamp((.06+f*.7)*a*(.8+.2*b),0.,1.));}`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
-  }));
-  m.scale.set(12.5, 8, 6.8); m.visible = false; m.renderOrder = 6; S.add(m);
+  const kizil = renk === 0xff4a3a || renk === 0xb84032;
+  const g = new THREE.Group();
+  const halkaMat = new THREE.MeshBasicMaterial({ map: kizil ? KALKAN_KIZIL : KALKAN_ALTIN, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const halka = new THREE.Mesh(kalkanGeo, halkaMat); halka.rotation.x = -Math.PI / 2; g.add(halka);
+  // İnce alçak su çizgisi parıltı çemberi (neon küre yok!)
+  const kemerMat = new THREE.MeshBasicMaterial({ color: kizil ? 0xc94d3c : 0xe4c278, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const kemer = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 13.0, 2.2, 48, 1, true), kemerMat);
+  kemer.position.y = 1.1; g.add(kemer);
+  g.visible = false; g.renderOrder = 6; S.add(g);
+  let a = 0, darbe = 0;
   return {
-    m,
-    vur() { m.material.uniforms.a.value = 2.2; },
+    m: g,
+    vur() { darbe = 1; },
     guncelle(s, h0, t, dt) {
-      const u = m.material.uniforms; u.a.value += ((s.sh > 0 ? 1 : 0) - u.a.value) * Math.min(1, dt * 4); u.t.value = t;
-      m.visible = u.a.value > .02; m.position.set(s.x, h0 + 3, s.z); m.rotation.y = s.h;
+      a += ((s.sh > 0 ? 1 : 0) - a) * Math.min(1, dt * 5);
+      if (darbe > 0) darbe = Math.max(0, darbe - dt * 3.5);
+      g.visible = a > .02;
+      if (!g.visible) return;
+      g.position.set(s.x, h0 + .85, s.z);
+      halka.rotation.z = t * .45;
+      const nabiz = .85 + .15 * Math.sin(t * 4);
+      halkaMat.opacity = Math.min(1, a * (.78 * nabiz + darbe * .5));
+      kemerMat.opacity = Math.min(.55, a * (.18 * nabiz + darbe * .35));
     }
   };
 }

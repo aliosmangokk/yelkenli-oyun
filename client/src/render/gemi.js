@@ -7,26 +7,33 @@ import { dalga } from '../../../shared/sim.js';
 export const guverteY = x => 1.6 + .3 * (x / 8) ** 2;
 
 const kahveYan = doku(1024, 256, g => {
-  g.fillStyle = '#6e3a19'; g.fillRect(0, 0, 1024, 256);
-  for (let y = 0; y < 256; y += 11) { g.fillStyle = y % 22 ? 'rgba(0,0,0,.2)' : 'rgba(255,200,140,.07)'; g.fillRect(0, y, 1024, 2); }
-  g.fillStyle = '#e0a922'; g.fillRect(0, 0, 1024, 12); g.fillRect(0, 56, 1024, 8); g.fillRect(0, 122, 1024, 7);
-  for (let x = 40; x < 1000; x += 74) { g.fillStyle = '#e0a922'; g.fillRect(x, 76, 26, 26); g.fillStyle = '#17110c'; g.fillRect(x + 5, 81, 16, 16); }
-  g.fillStyle = '#331a0b'; g.fillRect(0, 185, 1024, 71);
+  g.fillStyle = '#472a16'; g.fillRect(0, 0, 1024, 256);
+  for (let y = 0; y < 256; y += 11) { g.fillStyle = y % 22 ? 'rgba(0,0,0,.28)' : 'rgba(220,175,120,.06)'; g.fillRect(0, y, 1024, 2); }
+  for (let i = 0; i < 220; i++) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 24) * 11, 2, 11); }
+  g.fillStyle = '#a37b36'; g.fillRect(0, 0, 1024, 10); g.fillRect(0, 56, 1024, 7); g.fillRect(0, 122, 1024, 6);
+  for (let x = 40; x < 1000; x += 74) { g.fillStyle = '#8f692c'; g.fillRect(x, 76, 26, 26); g.fillStyle = '#120d09'; g.fillRect(x + 4, 80, 18, 18); }
+  const su = g.createLinearGradient(0, 140, 0, 256); su.addColorStop(0, 'rgba(0,0,0,0)'); su.addColorStop(1, 'rgba(8,6,4,.75)');
+  g.fillStyle = su; g.fillRect(0, 140, 1024, 116);
 });
 // ---- kaplamalar: ana geminin renkleri. İleride seviye atladıkça açılacak. ----
 export const KAPLAMALAR = [
-  { ad: 'Beyaz Yelken', govde: '#ece8df', serit: '#8f9aa6', susleme: '#c3cad2', direk: '#5a4636', yelken: '#f5f2ea', amblem: '#23262b', amblem2: '#23262b' },
-  { ad: 'Gece Kartalı', govde: '#2b3138', serit: '#c9a227', susleme: '#d9b23a', direk: '#1b1b1d', yelken: '#1f2c33', amblem: '#e8b64a', amblem2: '#d0412f' },
-  { ad: 'Kraliyet', govde: '#efe9dc', serit: '#2c4f8a', susleme: '#d8b44a', direk: '#3d2f24', yelken: '#2f5aa8', amblem: '#f2d27a', amblem2: '#f2d27a' },
-  { ad: 'Kızıl Fırtına', govde: '#3a1d18', serit: '#d6a43a', susleme: '#d6a43a', direk: '#1b1b1d', yelken: '#a3271f', amblem: '#151515', amblem2: '#f0c05a' }
+  { ad: 'Beyaz Yelken', govde: '#3a2b1d', serit: '#b48a3e', susleme: '#b88f42', direk: '#2a1d13', yelken: '#e5dfd1', amblem: '#23262b', amblem2: '#23262b' },
+  { ad: 'Gece Kartalı', govde: '#1f242a', serit: '#b58d38', susleme: '#c29942', direk: '#161618', yelken: '#1f2c33', amblem: '#d4a644', amblem2: '#9e3224' },
+  { ad: 'Kraliyet', govde: '#23324a', serit: '#bd9640', susleme: '#c79f4a', direk: '#2c2017', yelken: '#244a84', amblem: '#dec06e', amblem2: '#dec06e' },
+  { ad: 'Kızıl Fırtına', govde: '#381b16', serit: '#b58838', susleme: '#bf9240', direk: '#191413', yelken: '#82221c', amblem: '#151515', amblem2: '#d9ab50' }
 ];
 const govdeDokusu = k => doku(1024, 256, g => {
   g.fillStyle = k.govde; g.fillRect(0, 0, 1024, 256);
-  for (let y = 0; y < 256; y += 10) { g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, y, 1024, 2); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, y + 2, 1024, 1); }
-  for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 26) * 10, 2, 10); }
-  g.fillStyle = k.serit; g.fillRect(0, 0, 1024, 9); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 9, 1024, 2);
-  g.fillStyle = k.serit; g.fillRect(0, 18, 1024, 4); g.fillRect(0, 98, 1024, 6);
-  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 110, 1024, 146);
+  // Eskitilmiş meşe kalas çizgileri ve doğal ahşap damarları
+  for (let y = 0; y < 256; y += 10) { g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(0, y, 1024, 2); g.fillStyle = 'rgba(255,235,200,.05)'; g.fillRect(0, y + 2, 1024, 1); }
+  for (let i = 0; i < 240; i++) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(Math.random() * 1024, Math.floor(Math.random() * 26) * 10, 2, 10); }
+  // Antik pirinç / boyalı şeritler + koyu top kapağı çerçeveleri
+  g.fillStyle = k.serit; g.fillRect(0, 0, 1024, 8); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 8, 1024, 3);
+  g.fillStyle = k.serit; g.fillRect(0, 18, 1024, 4); g.fillRect(0, 96, 1024, 5);
+  for (let x = 44; x < 990; x += 78) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, 60, 24, 22); g.strokeStyle = k.serit; g.lineWidth = 2; g.strokeRect(x, 60, 24, 22); }
+  // Islak koyu su hattı gölgesi (gerçek ahşap gemi ağırlığı)
+  const su = g.createLinearGradient(0, 105, 0, 256); su.addColorStop(0, 'rgba(0,0,0,.18)'); su.addColorStop(.35, 'rgba(6,5,4,.58)'); su.addColorStop(1, 'rgba(4,4,4,.84)');
+  g.fillStyle = su; g.fillRect(0, 105, 1024, 151);
 });
 // Yelken dokusu: kumaş şeritleri, dikiş izleri, kenar halatı, hafif gölgeli ve kirli dokuma; ortada pusula yıldızı amblemi.
 const yelkenDokusu = k => doku(512, 512, g => {
@@ -51,18 +58,18 @@ const guverte = doku(512, 256, g => {
 });
 
 export const M = {
-  yan: new THREE.MeshStandardMaterial({ map: govdeDokusu(KAPLAMALAR[0]), roughness: .55, metalness: .1 }),
-  kahveYan: new THREE.MeshStandardMaterial({ map: kahveYan, roughness: .6, metalness: .05 }),
-  guverte: new THREE.MeshStandardMaterial({ map: guverte, roughness: .85 }),
-  koyu: new THREE.MeshStandardMaterial({ color: 0x2a160a, roughness: .9 }),
-  siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
-  altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
-  kahve: new THREE.MeshStandardMaterial({ color: 0x5a2f14, roughness: .7 }),
-  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: 1, side: THREE.DoubleSide }),
-  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xf5f2ea, roughness: 1, side: THREE.DoubleSide }),
-  demir: new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: .45, metalness: .6 }),
-  delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
-  celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
+  yan: new THREE.MeshStandardMaterial({ map: govdeDokusu(KAPLAMALAR[0]), roughness: .72, metalness: .08 }),
+  kahveYan: new THREE.MeshStandardMaterial({ map: kahveYan, roughness: .78, metalness: .04 }),
+  guverte: new THREE.MeshStandardMaterial({ map: guverte, roughness: .9 }),
+  koyu: new THREE.MeshStandardMaterial({ color: 0x1c1108, roughness: .92 }),
+  siyah: new THREE.MeshStandardMaterial({ color: 0x1a1715, roughness: .68 }),
+  altin: new THREE.MeshStandardMaterial({ color: 0xb88b3a, roughness: .42, metalness: .62 }), // eskitilmiş antik pirinç (parlak sarı plastik değil)
+  kahve: new THREE.MeshStandardMaterial({ color: 0x452612, roughness: .78 }),
+  yelken: new THREE.MeshStandardMaterial({ map: yelkenDokusu(KAPLAMALAR[0]), roughness: .92, side: THREE.DoubleSide }),
+  yelkenDuz: new THREE.MeshStandardMaterial({ color: 0xe6dfd0, roughness: .92, side: THREE.DoubleSide }),
+  demir: new THREE.MeshStandardMaterial({ color: 0x25282c, roughness: .5, metalness: .65 }),
+  delik: new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 1 }),
+  celik: new THREE.MeshStandardMaterial({ color: 0x30363c, roughness: .62, metalness: .28 })
 };
 
 function yelkenGeo(wt, wb, h) {
@@ -217,16 +224,19 @@ function floatYelkenDokusu(esya) {
   const yamaSayi = f < .10 ? 0 : f < .30 ? 1 : f < .55 ? 2 : f < .80 ? 4 : 6;
   return doku(512, 512, g => {
     g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
-    // Kumaş panelleri & dikiş izleri
+    // Gerçek dokuma keten kumaş (çapraz iplik + doğal kumaş kıvrım gölgesi — düz plastik görünüm yok)
     for (let x = 0; x < 512; x += 42) {
-      g.fillStyle = (x / 42) % 2 ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.045)';
-      g.fillRect(x, 0, 42, 512);
-      g.fillStyle = f < .10 ? 'rgba(255,226,138,.28)' : `rgba(58,40,22,${.14 + f * .22})`;
+      const kvr = g.createLinearGradient(x, 0, x + 42, 0);
+      kvr.addColorStop(0, 'rgba(0,0,0,.14)'); kvr.addColorStop(.45, 'rgba(255,245,220,.05)'); kvr.addColorStop(1, 'rgba(0,0,0,.12)');
+      g.fillStyle = kvr; g.fillRect(x, 0, 42, 512);
+      g.fillStyle = f < .10 ? 'rgba(222,190,112,.30)' : `rgba(42,28,14,${.22 + f * .22})`;
       g.fillRect(x, 0, 2, 512);
     }
-    // Kumaş dokuma taneciği
-    for (let i = 0; i < 1200; i++) {
-      g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.028 + f * .045})` : 'rgba(255,255,255,.032)';
+    // Yatay & dikey ince keten iplik dokusu
+    g.fillStyle = 'rgba(0,0,0,.045)';
+    for (let y = 0; y < 512; y += 4) g.fillRect(0, y, 512, 1);
+    for (let i = 0; i < 1800; i++) {
+      g.fillStyle = rnd() < .55 ? `rgba(0,0,0,${.04 + f * .05})` : 'rgba(255,245,220,.035)';
       g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
     }
     // %0-10: ipek parıltısı
