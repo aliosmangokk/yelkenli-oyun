@@ -1,0 +1,52 @@
+# Yelkenli Oyun
+
+Tarayıcıda çalışan, 2.5D görünümlü yelkenli gemi savaşı. Three.js 0.128 + Vite. Altyapı ileride online (çok oyunculu) oynanacak şekilde kuruldu.
+
+## Nasıl açılır
+- **`Oyunu Başlat.command`** dosyasına çift tıkla. İlk açılışta kütüphaneler bir kere kurulur, sonra geliştirme sunucusu açılır ve oyun tarayıcıda başlar (http://localhost:5173).
+- Kod değiştikçe sayfa kendiliğinden yenilenir. Kapatmak için Terminal penceresini kapat.
+- Terminalden: `npm run dev` (geliştirme), `npm run build` (yayına hazır sürüm `dist/` klasörüne).
+
+## Kontroller
+- **Sağ tık:** Gidilecek noktayı seç; gemi oraya gider, varınca durur. Sağ tuşu basılı tutup sürüklersen hedef de kayar.
+- **Q basılı tut:** Fare yönünde menzil uzar (10 → 95 birim, yaklaşık 2 sn).
+- **Q bırak:** 4–6 güllelik dağınık salvo atılır; her gülle yaklaşık 1.5 sn'de düşer.
+- **E:** Kalkan; 5 sn boyunca hasar almazsın, 15 sn'de bir kullanılır.
+- **C:** Yakın bakış kamerasını açar/kapatır.
+
+## Oyunda olanlar
+- Gri çelik gövdeli, altın lumbozlu, üç direkli fırkateyn. Yelkenler açılıp toplanır, dalgada sallanır, kıçtan iz bırakır.
+- Turkuaz deniz (rüzgâr köpüğü, sığlık, kıyı köpüğü), suya düşen gölgeler, bulutlar, parlama ve renk düzeltme.
+- 3 düşman gemisi: dolaşır, menzildeysen salvo atar, canı azalınca kırmızı kalkan açar. Batınca 8 sn sonra uzakta yeniden çıkar.
+- Can 100, isabet başına 7 hasar. Hasar alan gemide alev ve duman çıkar. Sen batarsan 7 sn sonra yeniden çıkarsın.
+- Kasabalı liman adası, iskele, deniz feneri, demirli tekneler, kayalar.
+
+## Klasör yapısı
+| Yer | Ne |
+|---|---|
+| `shared/sim.js` | **Oyun mantığı**: hareket, salvo, isabet, kalkan, düşman yapay zekâsı, denge ayarları (`AYAR`). Çizimden bağımsız; online sürümde sunucu da bunu kullanacak. |
+| `client/index.html` | Oyun sayfası ve üst bilgi şeridi |
+| `client/src/main.js` | Oyun döngüsü: mantığı çalıştırır, sonucu çizdirir |
+| `client/src/girdi.js` | Fare ve klavye |
+| `client/src/render/` | Çizim: `sahne` (kamera, ışık, efekt), `deniz`, `gemi`, `dunya` (adalar, bulutlar), `efektler` (alev, su, kalkan, can çubuğu), `isaretler` (nişan, halkalar), `model` (3D model yükleyici) |
+| `client/public/modeller/` | 3D model dosyaları |
+| `server/` | (sonraki adım) online oyun sunucusu |
+| `eski-surumler/` | Geliştirme sırasındaki ara sürümler; `9-tek-dosya/` modüllere bölünmeden önceki son hâl |
+
+## Denge ayarları
+`shared/sim.js` dosyasının başındaki `AYAR`: hasar, kalkan süresi/bekleme, düşman atış aralığı, menzil ve dolma hızı, gülle uçuş süresi, dirilme süreleri, azami hız.
+
+## 3D gemi modeli ekleme
+1. Model dosyasını `client/public/modeller/` klasörüne `gemi.glb`, `gemi.fbx` ya da `gemi.obj` adıyla koy; dokular aynı klasörde dursun. Satın aldığın zip'i olduğu gibi bırakırsan açıp yerleştirmeyi Claude yapar.
+2. Oyun modeli kendisi 18 birim uzunluğa ölçekler, ortalar ve suya oturtur. Düşmanlar aynı modelin koyulaştırılmış hâlini kullanır.
+3. Ayarlar `client/src/render/model.js` içindeki `MODEL` satırında: `donme` (ters/yan duruyorsa 90/180/270), `suHatti`, `uzunluk`.
+4. Modelden beklenenler: tercihen `.glb`, 100 bin üçgenden az, dokular 1–2K, lisansı oyunda kullanıma izin veren.
+
+## Yol haritası
+1. ✅ Kod modüllere bölündü, oyun mantığı çizimden ayrıldı.
+2. Oyun içeriği (önce bu): yetenek ağacı, gemi sınıfları ve modelleri, top çeşitleri, güverte, oyun derinliği.
+3. Online sunucu: Node.js + Colyseus (içerik oturunca).
+4. Yayın: oyun sayfası Cloudflare Pages/Netlify, sunucu Fly.io/VPS, kod GitHub'da.
+
+## Notlar
+- Oyunun adı, gemileri ve dünyası özgün olmalı; başka oyunların varlıkları ve görünümü kopyalanmaz.

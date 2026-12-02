@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelkenli Oyun</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#wrap{position:fixed;inset:0}
+#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;pointer-events:none;color:#fff;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#ust .kutu{background:rgba(10,25,40,.55);padding:6px 12px;border-radius:8px}
+#ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
+#wa{display:inline-block}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="ust">
+<span class="kutu">Sağ tık: gidilecek yer</span>
+<span class="kutu">Q basılı: menzil uzar · bırak: ateş</span>
+<span class="kutu">E: kalkan</span>
+<span class="kutu">C: yakın bakış</span>
+<span class="kutu sag"><span id="hud">Can 100 · Kalkan hazır · Hız 0.0 knot · Batırılan 0</span> · rüzgâr <span id="wa">↑</span></span>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
