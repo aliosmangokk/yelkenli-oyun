@@ -118,6 +118,13 @@ export function sesKur() {
       if (!hazir('isaret', .05)) return; const t = ctx.currentTime;
       gurultu_(ana, t, { tip: 'bandpass', fr: 1100, q: 5, tepe: .12, a: .001, sure: .05 });
     },
+    // CoD tarzı isabet tıkı: çok kısa, kuru ve keskin dokunsal tık (oyuncaksı ton yok).
+    vurusTik(kritik = false) {
+      if (!hazir('vurusTik', .045)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { tip: 'bandpass', fr: kritik ? 2400 : 1950, frBitis: 1200, q: 2.2, tepe: kritik ? .42 : .3, a: .0006, sure: kritik ? .045 : .028 });
+      bas(ana, t, { fr: kritik ? 260 : 210, frBitis: 95, tepe: kritik ? .28 : .18, a: .0008, sure: .028 });
+      if (kritik) gurultu_(ana, t + .035, { tip: 'bandpass', fr: 2900, frBitis: 1600, q: 2.5, tepe: .35, a: .0006, sure: .055 });
+    },
     // Batan gemi: derin gürleme, gıcırdayan gövde, köpüren su.
     batma(s = 1) {
       if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .6, bozuk: true });

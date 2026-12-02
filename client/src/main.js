@@ -94,6 +94,23 @@ function bordaAtesi(yan, hx, hz) {
 }
 // Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
 let salvoNo = 0; const salvolar = new Map();
+// CoD2 tarzı isabet çaprazı (hitmarker): isabet noktasında (ekran dışındaysa ekran ortasında) net 4 köşe X parlaması.
+const hmVec = new THREE.Vector3();
+function vurusCross(x, y, z, tip = 'normal') {
+  hmVec.set(x, y, z).project(C);
+  const ekranda = Math.abs(hmVec.x) < .96 && Math.abs(hmVec.y) < .96 && hmVec.z < 1;
+  const sx = ekranda ? (hmVec.x + 1) / 2 * innerWidth : innerWidth / 2;
+  const sy = ekranda ? (1 - hmVec.y) / 2 * innerHeight : innerHeight / 2;
+  const boy = tip === 'kritik' ? 56 : tip === 'kalkan' ? 32 : 36;
+  const renk = tip === 'kritik' ? '#ff3b2f' : tip === 'kalkan' ? '#7fe8ff' : '#ffffff';
+  const kalin = tip === 'kritik' ? 3.8 : 2.8;
+  const el = document.createElement('div');
+  el.className = 'vurus-cross' + (tip !== 'normal' ? ' ' + tip : '');
+  el.style.left = sx + 'px'; el.style.top = sy + 'px';
+  el.innerHTML = `<svg width="${boy}" height="${boy}" viewBox="0 0 36 36" fill="none"><g stroke="${renk}" stroke-width="${kalin}" stroke-linecap="square"><line x1="5" y1="5" x2="13" y2="13"/><line x1="31" y1="5" x2="23" y2="13"/><line x1="5" y1="31" x2="13" y2="23"/><line x1="31" y1="31" x2="23" y2="23"/></g></svg>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), tip === 'kritik' ? 400 : 280);
+}
 function batti(d) { batirilan++; fx.gemiPatlamasi(d.mesh, T); ses.batma(sesG(d.s.x, d.s.z)); }
 function salvoBitti(S0) {
   let enIyi = null, en = 0; S0.vurus.forEach((k, d) => { if (k > en) { en = k; enIyi = d; } });
@@ -101,6 +118,7 @@ function salvoBitti(S0) {
   const ek = Math.round(en * AYAR.hasar * AYAR.kritikBonus), s = enIyi.s, p = enIyi.mesh.position;
   const zatenBatti = s.hp <= 0, bitti = hasarVer(s, ek); enIyi.can.ciz(s.hp / 100);
   fx.kritik(p, T); fx.kritikYazi(en * AYAR.hasar + ek, p.x, p.y + 36, p.z); fx.parla(enIyi.mesh, .2); sarsit(1.1, .35); ses.kritik();
+  vurusCross(p.x, p.y + 5, p.z, 'kritik'); ses.vurusTik(true);
   if (bitti && !zatenBatti) batti(enIyi);
 }
 
@@ -171,7 +189,19 @@ function adim(dt) {
     S.remove(gulleMesh.get(B)); gulleMesh.delete(B);
     const p = p3.set(B.px, B.py, B.pz); let r = 0;
     if (B.sahip === 'p') {
-      for (const d of dusmanlar) { r = isabet(d.s, p.x, p.z); if (r) { if (r === 2) d.kalkan.vur(); else { d.can.ciz(d.s.hp / 100); fx.parla(d.mesh); if (d.s.hp === 0) batti(d); const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1); } break; } }
+      for (const d of dusmanlar) {
+        r = isabet(d.s, p.x, p.z);
+        if (r) {
+          if (r === 2) { d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan'); }
+          else {
+            d.can.ciz(d.s.hp / 100); fx.parla(d.mesh);
+            vurusCross(p.x, p.y + 4, p.z, 'normal'); ses.vurusTik(false);
+            if (d.s.hp === 0) batti(d);
+            const S0 = salvolar.get(B.sid); if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
+          }
+          break;
+        }
+      }
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
       r = isabet(oyuncu, p.x, p.z);

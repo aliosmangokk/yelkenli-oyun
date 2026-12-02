@@ -16,6 +16,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .yon-ok span{position:absolute;left:0;top:50%;margin-top:-10px;width:24px;text-align:center;font:600 11px/20px -apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 .yon-ok.tehlike::before{border-left-color:#ff3b30;animation:yanip .7s infinite alternate}
 @keyframes yanip{from{opacity:1}to{opacity:.45}}
+.vurus-cross{position:fixed;pointer-events:none;z-index:12;transform:translate(-50%,-50%);animation:vurusPop .26s cubic-bezier(.15,.9,.25,1) forwards;filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.vurus-cross.kritik{animation-duration:.38s;filter:drop-shadow(0 0 6px rgba(255,60,20,.9)) drop-shadow(0 0 2px #000)}
+.vurus-cross.kalkan{animation-duration:.22s;filter:drop-shadow(0 0 4px rgba(100,220,255,.85)) drop-shadow(0 0 2px #000)}
+@keyframes vurusPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}55%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
 </style>
 </head>
 <body>
