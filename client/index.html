@@ -434,7 +434,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .h-yazi{position:fixed;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;
   font:900 28px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.5px;
   color:#fff8e4;text-shadow:0 3px 0 #1a0c04,-2px -2px 0 #1a0c04,2px -2px 0 #1a0c04,-2px 2px 0 #1a0c04,2px 2px 0 #1a0c04,0 6px 14px rgba(0,0,0,.95);
-  animation:hasarUcus 1.15s cubic-bezier(.16,.84,.34,1) forwards}
+  animation:hasarUcus 1.44s cubic-bezier(.16,.84,.34,1) forwards}
 .h-yazi.alinan{font-size:24px;color:#ff6e62}
 .h-yazi.odul{font:900 30px/1 var(--serif);color:#8cf2ff;text-shadow:0 3px 0 #08202c,0 0 18px rgba(100,235,255,.75),0 5px 14px #000}
 .h-yazi.sifa{font-size:22px;color:#6effb8}
@@ -445,43 +445,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   78%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-145%) scale(1)}
   100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-190%) scale(.9)}
 }
-/* KRİTİK VURUŞ: Dev darbe oturması + sarsılma + şok halkası + ateş-altın degrade */
+/* KRİTİK VURUŞ: Yazısız, sade & tok kırmızı-turuncu dev sayı + yanında korsan kurukafa sembolü (%25 daha yavaş akıcı zıplama!) */
 .h-yazi.kritik{
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  animation:kritikDarbe 1.65s cubic-bezier(.15,.88,.28,1) forwards;z-index:26
+  display:inline-flex;align-items:center;gap:7px;
+  animation:kritikDarbe 2.06s cubic-bezier(.15,.88,.28,1) forwards;z-index:26
 }
 .h-kritik-halka{
-  position:absolute;left:50%;top:55%;width:34px;height:34px;border-radius:50%;
-  border:4px solid #ffd859;box-shadow:0 0 24px #ff7b1c,inset 0 0 16px #fff2a8;
-  transform:translate(-50%,-50%);animation:kritikHalka .52s ease-out forwards;pointer-events:none
+  position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;
+  border:4px solid #ff6a28;box-shadow:0 0 22px #ff3b14,inset 0 0 14px #ffb866;
+  transform:translate(-50%,-50%);animation:kritikHalka .65s ease-out forwards;pointer-events:none
 }
-.h-kritik-etiket{
-  font:900 15px/1 var(--serif);letter-spacing:2.4px;color:#fff6cc;text-transform:uppercase;
-  padding:3px 10px;border-radius:2px;background:linear-gradient(180deg,#d93814,#7a1406);
-  border:1.5px solid #ffe072;box-shadow:0 0 16px rgba(255,115,24,.9),0 3px 8px #000
+.h-kritik-kafa{
+  width:34px;height:34px;flex-shrink:0;
+  filter:drop-shadow(0 3px 0 #2b0700) drop-shadow(0 0 10px rgba(255,72,24,.9)) drop-shadow(0 5px 12px rgba(0,0,0,.95))
 }
 .h-kritik-sayi{
-  font:900 52px/.95 "Arial Black",Impact,-apple-system,sans-serif;letter-spacing:-1px;
-  background:linear-gradient(180deg,#fffef0 0%,#ffe152 42%,#ff7a14 82%,#d9260a 100%);
+  font:900 46px/1 "Arial Black",Impact,-apple-system,sans-serif;letter-spacing:-1px;
+  background:linear-gradient(180deg,#ffba52 0%,#ff5e1a 48%,#d91c0b 100%);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 3px 0 #3a0c00) drop-shadow(0 0 16px rgba(255,130,20,.95)) drop-shadow(0 8px 18px rgba(0,0,0,.95))
-}
-.h-kritik-ek{
-  font:800 13px/1 -apple-system,sans-serif;color:#ffe694;
-  text-shadow:0 2px 4px #000,0 0 8px rgba(255,140,30,.9)
+  filter:drop-shadow(0 3px 0 #2e0700) drop-shadow(0 0 14px rgba(255,75,20,.9)) drop-shadow(0 7px 16px rgba(0,0,0,.95))
 }
 @keyframes kritikDarbe{
-  0%{opacity:0;transform:translate(-50%,-20%) scale(2.7) rotate(-6deg)}
-  11%{opacity:1;transform:translate(-50%,-55%) scale(.86) rotate(4deg)}
-  18%{opacity:1;transform:translate(calc(-50% + 5px),-60%) scale(1.18) rotate(-3deg)}
-  24%{opacity:1;transform:translate(calc(-50% - 4px),-64%) scale(.96) rotate(2deg)}
-  31%{opacity:1;transform:translate(-50%,-68%) scale(1.04) rotate(0deg)}
-  75%{opacity:1;transform:translate(-50%,-115%) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-165%) scale(.88)}
+  0%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-15%) scale(2.1) rotate(-5deg)}
+  13%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-65%) scale(.90) rotate(3deg)}
+  22%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-82%) scale(1.16) rotate(-2deg)}
+  33%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-95%) scale(1.02) rotate(0deg)}
+  78%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-155%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-205%) scale(.9)}
 }
 @keyframes kritikHalka{
   0%{opacity:1;transform:translate(-50%,-50%) scale(.4);border-width:6px}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(4.2);border-width:1px}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(3.8);border-width:1px}
 }
 #ganimet-toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
   padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;

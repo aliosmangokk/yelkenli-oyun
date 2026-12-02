@@ -754,14 +754,21 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null, ek = '' } = 
   el.style.setProperty('--dx', Math.round((Math.random() - .5) * 44) + 'px');
 
   if (tip === 'kritik') {
-    el.innerHTML = `<span class="h-kritik-halka"></span><span class="h-kritik-etiket">⚡ KRİTİK!</span><span class="h-kritik-sayi">${metin}</span>${ek ? `<span class="h-kritik-ek">${ek}</span>` : ''}`;
+    const kafaSVG = `<svg class="h-kritik-kafa" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4 C10.5 4 6 9.2 6 15.8 C6 20 8 23 11 24.8 L11.6 30.2 C11.8 31.4 12.8 32 14 32 H22 C23.2 32 24.2 31.4 24.4 30.2 L25 24.8 C28 23 30 20 30 15.8 C30 9.2 25.5 4 18 4 Z" fill="#ff6a24" stroke="#fff0c2" stroke-width="2"/>
+      <ellipse cx="13.2" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
+      <ellipse cx="22.8" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
+      <path d="M18 20 L16.2 23.6 H19.8 Z" fill="#210600"/>
+      <path d="M14.2 27.5 V31.5 M18 27.5 V31.5 M21.8 27.5 V31.5" stroke="#210600" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+    el.innerHTML = `<span class="h-kritik-halka"></span>${kafaSVG}<span class="h-kritik-sayi">${metin}</span>`;
     hasarKatman.appendChild(el);
-    setTimeout(() => el.remove(), 1700);
+    setTimeout(() => el.remove(), 2120);
   } else {
     el.textContent = metin;
     if (renk) el.style.color = renk;
     hasarKatman.appendChild(el);
-    setTimeout(() => el.remove(), 1200);
+    setTimeout(() => el.remove(), 1500);
   }
 }
 function vurusCross(x, y, z, tip = 'normal') {
