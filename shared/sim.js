@@ -141,12 +141,20 @@ const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz,
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function yeniGemi(o = {}) {
-  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0, hasarCarpan: 1, dolumCarpan: 1, zipkinGuc: 0 }, o);
+  return Object.assign({ x: 0, z: 0, h: 0, v: 0, turn: 0, open: .4, roll: 0, hp: 100, dead: 0, sh: 0, shCd: 0, solCd: 0, ortaCd: 0, sagCd: 0, tamir: 0, tamirCd: 0, hasarCarpan: 1, dolumCarpan: 1, zipkinGuc: 0, saldiriSure: 0 }, o);
+}
+
+// Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %85, %25-50 %68, %0-25 %50 (toplamda %50 azalma).
+export function canHizCarpani(hp) {
+  if (hp >= 75) return 1;
+  if (hp >= 50) return .85;
+  if (hp >= 25) return .68;
+  return .50;
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
 export function oyuncuSur(s, hedef0, dt) {
-  const MAX = AYAR.azamiHiz; // sabit hız
+  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp); // can düştükçe kademeli %50'ye kadar yavaşlar
   const hedef = hedef0 && s.hp > 0 ? yolTakip(s, hedef0.x, hedef0.z, dt) : (s.yolH = null, null); // adaların çevresinden dolaşan yol
   const go = !!hedef && s.hp > 0;
   if (go) {
@@ -207,11 +215,12 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
   const dar = agir ? .58 : 1, sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar, out = [];
   for (let i = 0; i < n; i++) {
-    const off = agir ? (i - 1) * 1.6 : (i / (n - 1) - .5) * 9 + (rnd() - .5);
+    const off = agir ? (i - 1) * 1.4 : (i / (n - 1) - .5) * 8.2 + (rnd() - .5) * .6;
     const a = gs(rnd) * sa, l = gs(rnd) * sl;
     out.push({
-      ox: agir ? x0 + hx * 5 + sx * off : x0 + hx * off + sx * sg * 2.3,
-      oz: agir ? z0 + hz * 5 + sz * off : z0 + hz * off + sz * sg * 2.3,
+      ox: agir ? x0 + hx * 5.2 + sx * off : x0 + hx * off + sx * sg * 3.15,
+      oz: agir ? z0 + hz * 5.2 + sz * off : z0 + hz * off + sz * sg * 3.15,
+      off, sg,
       px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
       h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
       ft: AYAR.ucusSure * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid, hasar: Math.round((agir ? AYAR.ortaHasar : AYAR.hasar) * hasarCarpan), agir, cikti: false
@@ -253,12 +262,13 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
     if (!adaya(nx, nz, 14) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
   }
   if (!bulundu) { E.x = 0; E.z = 0; }
-  Object.assign(E, { hp: 100, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
+  Object.assign(E, { hp: 100, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
 
 // Düşman yapay zekâsı: dolaş, menzildeysen ateş et, canı azalınca kalkan aç. Salvo isterse döndürür.
 export function dusmanAdim(E, p, dt, rnd = Math.random) {
-  if (E.hp <= 0) { E.dead += dt; if (E.dead > AYAR.dusmanDirilme) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
+  if (E.hp <= 0) { E.saldiriSure = 0; E.dead += dt; if (E.dead > AYAR.dusmanDirilme) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
+  if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   E.wt -= dt;
   if (E.wt <= 0 || Math.hypot(E.wx - E.x, E.wz - E.z) < 9) {
     let secildi = false;
@@ -281,7 +291,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const el = (.6 + donusHizi * Math.min(1, Math.abs(da))) * dt;
   E.h += Math.max(-el, Math.min(el, da));
   const keskin = Math.abs(da) > 1.3; // keskin dönüşte yerinde dön, burnu kıyıya sokma
-  const hedefHiz = !w ? 0 : keskin ? .8 : 5.5 * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2);
+  const hedefHiz = (!w ? 0 : keskin ? .8 : 5.5 * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp);
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);
   const [ex, ez] = kaydir(E, E.x + Math.cos(E.h) * E.v * dt, E.z - Math.sin(E.h) * E.v * dt);
   E.x = ex; E.z = ez;
@@ -294,10 +304,11 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     if (E.fitil <= 0) {
       E.fitil = 0; if (!uygun) { E.cd = 1; return null; }
       const [a0, a1] = AYAR.dusmanAtisAraligi; E.cd = a0 + rnd() * (a1 - a0);
+      E.saldiriSure = 12; // 12 sn boyunca sol taraftaki "bize ateş edenler" listesinde görünür
       const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
       return salvo(E.x, E.z, E.h, p.x + Math.cos(p.h) * ld + (rnd() - .5) * 8, p.z - Math.sin(p.h) * ld + (rnd() - .5) * 8, 'e', rnd);
     }
-  } else if (E.cd <= 0 && uygun) { E.fitil = AYAR.fitilSure; E.fitilBasladi = true; }
+  } else if (E.cd <= 0 && uygun) { E.fitil = AYAR.fitilSure; E.fitilBasladi = true; E.saldiriSure = 12; }
   return null;
 }
 

@@ -117,15 +117,15 @@ export function efektlerKur(S) {
     },
     namlu(o, dx, dz, agir = false) {
       const m = agir ? 1.45 : 1;
-      puf2({ x: o.x + dx * 2.0, y: o.y + .2, z: o.z + dz * 2.0, vx: dx * 3, vz: dz * 3, tex: yumusakDoku, c: 0xfff8dc, s: 2.2 * m, s2: 5.2 * m, L: .14, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 2.1, y: o.y + .2, z: o.z + dz * 2.1, vx: dx * 4.8, vz: dz * 4.8, tex: ATES[(R() * 3) | 0], c: 0xffdc88, c2: 0xc84214, s: 2.4 * m, s2: 4.8 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .7, y: o.y + .2, z: o.z + dz * .7, vx: dx * 3.5, vz: dz * 3.5, tex: yumusakDoku, c: 0xfff8dc, s: 2.0 * m, s2: 4.8 * m, L: .14, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .9, y: o.y + .2, z: o.z + dz * .9, vx: dx * 5.2, vz: dz * 5.2, tex: ATES[(R() * 3) | 0], c: 0xffdc88, c2: 0xc84214, s: 2.2 * m, s2: 4.5 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
       const ks = agir ? 12 : 7;
       for (let i = 0; i < ks; i++) {
         const sp = (8 + R() * 12) * m;
-        puf2({ x: o.x + dx * 1.8, y: o.y + .2, z: o.z + dz * 1.8, vx: dx * sp + (R() - .5) * 6, vy: 1.5 + R() * 4.5, vz: dz * sp + (R() - .5) * 6, c: i % 2 ? 0xffe48a : 0xff7b28, s: (.22 + R() * .16) * m, L: .45 + R() * .3, g: .9, add: true, egri: 0, ust: true });
+        puf2({ x: o.x + dx * .6, y: o.y + .2, z: o.z + dz * .6, vx: dx * sp + (R() - .5) * 6, vy: 1.5 + R() * 4.5, vz: dz * sp + (R() - .5) * 6, c: i % 2 ? 0xffe48a : 0xff7b28, s: (.22 + R() * .16) * m, L: .45 + R() * .3, g: .9, add: true, egri: 0, ust: true });
       }
       for (let i = 0; i < (agir ? 9 : 6); i++) {
-        puf2({ x: o.x + dx * (1.2 + R() * 1.8), y: o.y + R() * .4, z: o.z + dz * (1.2 + R() * 1.8), vx: dx * (2.4 + R() * 3.8) + (R() - .5) * 2.2, vy: .8 + R() * 1.4, vz: dz * (2.4 + R() * 3.8) + (R() - .5) * 2.2, tex: DUMAN, c: 0xd8cfc2, c2: 0x3b3733, s: (1.5 + R() * .8) * m, s2: (4.8 + R() * 2.0) * m, L: 1.9 + R() * .7, o: .82, rot: R() * 6.28, vr: (R() - .5) * .7 });
+        puf2({ x: o.x + dx * (.5 + R() * 1.4), y: o.y + R() * .4, z: o.z + dz * (.5 + R() * 1.4), vx: dx * (2.6 + R() * 4.0) + (R() - .5) * 2.0, vy: .8 + R() * 1.4, vz: dz * (2.6 + R() * 4.0) + (R() - .5) * 2.0, tex: DUMAN, c: 0xd8cfc2, c2: 0x3b3733, s: (1.5 + R() * .8) * m, s2: (4.8 + R() * 2.0) * m, L: 1.9 + R() * .7, o: .82, rot: R() * 6.28, vr: (R() - .5) * .7 });
       }
     },
     // Sinematik heyecanlı isabet patlaması: parlak şok parlaması, güçlü alev topu, kıvılcım sağanağı, dönen tahta kıymıkları, şok halkası ve kara duman.

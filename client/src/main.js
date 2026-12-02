@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AYAR, LIMAN, limanda, dalga, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
+import { AYAR, LIMAN, limanda, dalga, yeniGemi, canHizCarpani, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, yayYuksekligi, hasarVer } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula } from './render/gemi.js';
@@ -44,9 +44,9 @@ const gulleler = [], gulleMesh = new Map();
 const gulleG = new THREE.SphereGeometry(.43, 10, 8), gulleM = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 });
 const yayNoktasi = (o, p, h, k, out) => out.set(o.x + (p.x - o.x) * k, o.y + (p.y - o.y) * k + 4 * h * k * (1 - k), o.z + (p.z - o.z) * k);
 let T = 0, fr = 0;
-function gulleEkle(liste, y0) {
+function gulleEkle(liste, y0, kaynak = null) {
   for (const B of liste) {
-    B.oy = y0; B.py = dalga(B.px, B.pz, T) + .2;
+    B.oy = y0; B.py = dalga(B.px, B.pz, T) + .2; B.kaynak = kaynak;
     const m = new THREE.Mesh(gulleG, gulleM); m.castShadow = true; m.visible = false; m.position.set(B.ox, y0, B.oz);
     if (B.agir) m.scale.setScalar(1.32);
     S.add(m);
@@ -168,18 +168,53 @@ function yetGuncelle() {
   }
 }
 
-// ---- AAA Oyuncu Ana Can Baremi (Alt Orta) & Kilitli Hedef Baremi (Üst Orta) ----
+// ---- AAA Oyuncu Ana Can Baremi (Alt Orta) & Sol Taraf Hedef / Saldıranlar Listesi ----
 const oyCanHud = document.getElementById('oyuncu-can-hud');
 const oyHpEl = document.getElementById('oy-hp'), oyDolgu = document.getElementById('oy-dolgu'), oyIz = document.getElementById('oy-iz');
 const oyAltDolgu = document.getElementById('oy-alt-dolgu');
+const oyRozetHiz = document.getElementById('oy-rozet-hiz');
 const oyRozetKalkan = document.getElementById('oy-rozet-kalkan'), oyRozetTamir = document.getElementById('oy-rozet-tamir');
-const hdfCanHud = document.getElementById('hedef-can-hud');
-const hdfAdEl = document.getElementById('hdf-ad'), hdfMesafeEl = document.getElementById('hdf-mesafe'), hdfHpEl = document.getElementById('hdf-hp');
-const hdfDolgu = document.getElementById('hdf-dolgu'), hdfIz = document.getElementById('hdf-iz');
+const hedefListesiEl = document.getElementById('hedef-listesi');
 let oyHayalet = 100, oyBekle = 0, oySonHp = 100;
-let hdfHayalet = 100, hdfBekle = 0, hdfSonHp = 100, sonKilit = null;
+
+// Her düşman için sol tarafta alt alta dizilebilen kalıcı AAA hedef kartı (sıfır DOM titremesi)
+const dusmanKartlar = new Map();
+function hedefKartiAl(d) {
+  let k = dusmanKartlar.get(d);
+  if (k) return k;
+  const el = document.createElement('div');
+  el.className = 'hedef-kart';
+  el.innerHTML = `
+    <div class="aaa-bar-ust">
+      <span><span class="hedef-etiket"></span><span class="hk-ad">${d.ad}</span></span>
+      <span class="aaa-durum"><span class="hk-mesafe">0 m</span><b class="hk-hp">100 / 100</b></span>
+    </div>
+    <div class="aaa-oluk">
+      <div class="aaa-iz"></div>
+      <div class="aaa-dolgu dusman"></div>
+      <div class="aaa-parilti"></div>
+      <div class="aaa-segmentler"></div>
+    </div>`;
+  el.addEventListener('click', () => {
+    if (d.s.hp > 0 && Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) <= AYAR.kilitMenzil) {
+      isaretDusman = d; isaretP = null; ses.isaret();
+    }
+  });
+  k = {
+    el,
+    etiket: el.querySelector('.hedef-etiket'),
+    mesafe: el.querySelector('.hk-mesafe'),
+    hpEl: el.querySelector('.hk-hp'),
+    dolgu: el.querySelector('.aaa-dolgu'),
+    iz: el.querySelector('.aaa-iz'),
+    hayalet: d.s.hp, bekle: 0, sonHp: d.s.hp
+  };
+  dusmanKartlar.set(d, k);
+  return k;
+}
+
 function aaaCanHudGuncelle(dt) {
-  // Oyuncu HUD barı
+  // 1) Oyuncu HUD barı + cana bağlı hız kaybı rozeti
   const hp = Math.max(0, Math.min(100, oyuncu.hp));
   if (hp < oySonHp - .1) oyBekle = .28;
   oySonHp = hp;
@@ -192,6 +227,9 @@ function aaaCanHudGuncelle(dt) {
   oyDolgu.classList.toggle('orta', hp <= 50 && hp > 26);
   oyDolgu.classList.toggle('dusuk', hp <= 26);
   oyCanHud.classList.toggle('kritik', hp > 0 && hp <= 26);
+  const hizKayip = Math.round((1 - canHizCarpani(hp)) * 100);
+  oyRozetHiz.classList.toggle('acik', hp > 0 && hizKayip > 0);
+  if (hizKayip > 0) oyRozetHiz.textContent = `Hız -%${hizKayip}`;
   const kalkanAktif = oyuncu.sh > 0, tamirAktif = oyuncu.tamir > 0;
   oyRozetKalkan.classList.toggle('acik', kalkanAktif);
   oyRozetTamir.classList.toggle('acik', tamirAktif);
@@ -207,24 +245,38 @@ function aaaCanHudGuncelle(dt) {
     oyAltDolgu.style.width = '0%';
   }
 
-  // Kilitli hedef HUD barı
-  const kilit = isaretDusman && isaretDusman.s.hp > 0 ? isaretDusman : null;
-  hdfCanHud.classList.toggle('acik', !!kilit);
-  if (kilit) {
-    const khp = Math.max(0, Math.min(100, kilit.s.hp));
-    if (kilit !== sonKilit) { sonKilit = kilit; hdfHayalet = khp; hdfSonHp = khp; hdfBekle = 0; }
-    else if (khp < hdfSonHp - .1) hdfBekle = .28;
-    hdfSonHp = khp;
-    if (hdfHayalet < khp) hdfHayalet = khp;
-    if (hdfBekle > 0) hdfBekle = Math.max(0, hdfBekle - dt);
-    else if (hdfHayalet > khp) hdfHayalet = Math.max(khp, hdfHayalet - dt * 48);
-    const uz = Math.round(Math.hypot(kilit.s.x - oyuncu.x, kilit.s.z - oyuncu.z));
-    hdfAdEl.textContent = kilit.ad || 'KORSAN GEMİSİ';
-    hdfMesafeEl.textContent = `${uz} m`;
-    hdfHpEl.textContent = `${Math.ceil(khp)} / 100`;
-    hdfDolgu.style.width = khp.toFixed(2) + '%';
-    hdfIz.style.width = hdfHayalet.toFixed(2) + '%';
-  } else sonKilit = null;
+  // 2) Sol taraf alt alta hedef listesi: en üstte kilitli hedef, hemen altında bize ateş edenler
+  const sirali = [];
+  if (isaretDusman && isaretDusman.s.hp > 0) sirali.push(isaretDusman);
+  for (const d of dusmanlar) {
+    if (d.s.hp > 0 && d.s.saldiriSure > 0 && !sirali.includes(d)) sirali.push(d);
+  }
+  const aktifSet = new Set(sirali);
+  // Artık listede olmayan kartları kaldır
+  for (const [d, k] of dusmanKartlar) {
+    if (!aktifSet.has(d) && k.el.parentNode) k.el.remove();
+  }
+  // Aktif kartları doğru sırada güncelle ve sol sütuna yerleştir
+  sirali.forEach((d, idx) => {
+    const k = hedefKartiAl(d);
+    const khp = Math.max(0, Math.min(100, d.s.hp));
+    if (khp < k.sonHp - .1) k.bekle = .28;
+    k.sonHp = khp;
+    if (k.hayalet < khp) k.hayalet = khp;
+    if (k.bekle > 0) k.bekle = Math.max(0, k.bekle - dt);
+    else if (k.hayalet > khp) k.hayalet = Math.max(khp, k.hayalet - dt * 48);
+
+    const kilit = d === isaretDusman, saldiran = d.s.saldiriSure > 0;
+    k.el.classList.toggle('kilitli', kilit);
+    k.el.classList.toggle('saldiran', !kilit && saldiran);
+    k.etiket.className = 'hedef-etiket ' + (kilit ? 'kilit' : 'saldiri');
+    k.etiket.textContent = kilit ? (saldiran ? 'KİLİTLİ · ATEŞ' : 'KİLİTLİ') : 'ATEŞ EDİYOR';
+    k.mesafe.textContent = Math.round(Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z)) + ' m';
+    k.hpEl.textContent = `${Math.ceil(khp)} / 100`;
+    k.dolgu.style.width = khp.toFixed(2) + '%';
+    k.iz.style.width = k.hayalet.toFixed(2) + '%';
+    if (hedefListesiEl.children[idx] !== k.el) hedefListesiEl.insertBefore(k.el, hedefListesiEl.children[idx] || null);
+  });
 }
 
 // ---- girdi ----
@@ -283,7 +335,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
   }
   yetVur(yan < 0 ? 'q' : yan > 0 ? 'e' : 'w');
   sarsit(yan === 0 ? .32 : .15, yan === 0 ? .16 : .1);
-  salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: Math.round((yan === 0 ? AYAR.ortaHasar : AYAR.hasar) * (oyuncu.hasarCarpan || 1)) }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2);
+  salvoNo = sid; salvolar.set(sid, { n: r.gulleler.length, inen: 0, vurus: new Map(), hasar: Math.round((yan === 0 ? AYAR.ortaHasar : AYAR.hasar) * (oyuncu.hasarCarpan || 1)) }); gulleEkle(r.gulleler, ana.grup.position.y + 2.2, { s: oyuncu, mesh: ana.grup });
   return true;
 }
 // Salvo takibi: aynı salvonun güllelerinin en az yarısı aynı düşmana isabet ederse KRİTİK ATIŞ (%40 ek hasar).
@@ -379,7 +431,26 @@ function adim(dt) {
 
   // gülleler
   const { cikan, inen } = gulleAdim(gulleler, dt);
-  cikan.forEach(B => { gulleMesh.get(B).visible = true; fx.namlu(o3.set(B.ox, B.oy, B.oz), B.dx, B.dz, !!B.agir); const v = sesG(B.ox, B.oz); ses.top(v, !!B.agir); });
+  cikan.forEach(B => {
+    let ndx = B.dx, ndz = B.dz;
+    // Gülle ateşlendiği anda geminin o anki güncel konumunun tam dış borda kenarından çıkar (asla güverte ortasından değil!)
+    if (B.kaynak && B.kaynak.s.hp > 0) {
+      const ks = B.kaynak.s, hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
+      const sg = B.sg || 1, off = B.off || 0;
+      if (B.agir) {
+        B.ox = ks.x + hx * 5.2 + sx * off;
+        B.oz = ks.z + hz * 5.2 + sz * off;
+      } else {
+        B.ox = ks.x + hx * off + sx * sg * 3.15;
+        B.oz = ks.z + hz * off + sz * sg * 3.15;
+        ndx = sx * sg; ndz = sz * sg; // namlu alevi/dumanı doğrudan dış bordadan dışarı fışkırır
+      }
+      B.oy = B.kaynak.mesh.position.y + 2.2;
+    }
+    const gm = gulleMesh.get(B); gm.position.set(B.ox, B.oy, B.oz); gm.visible = true;
+    fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir);
+    const v = sesG(B.ox, B.oz); ses.top(v, !!B.agir);
+  });
   gulleler.forEach(B => {
     if (B.t < 0) return; const m = gulleMesh.get(B);
     const ax = m.position.x, ay = m.position.y, az = m.position.z, ilk = !B.izVar; B.izVar = true;
@@ -415,12 +486,12 @@ function adim(dt) {
   // düşmanlar
   for (const d of dusmanlar) {
     const s = d.s, istek = dusmanAdim(s, oyuncu, dt);
-    if (istek) gulleEkle(istek, d.mesh.position.y + 2.2);
+    if (istek) gulleEkle(istek, d.mesh.position.y + 2.2, d);
     if (s.dirildi) { s.dirildi = false; d.can.ciz(1); }
     if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
-    if (s.fitil > 0 && s.hp > 0) { // oyuncuya bakan bordadaki top ağızlarında fitil kıvılcımı
+    if (s.fitil > 0 && s.hp > 0) { // oyuncuya bakan dış bordadaki top ağızlarında fitil kıvılcımı
       const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), sg = Math.sign((oyuncu.x - s.x) * sx + (oyuncu.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
-      for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 9; fx.fitil(s.x + hx * off + sx * sg * 3, d.mesh.position.y + 2.6, s.z + hz * off + sz * sg * 3, k); }
+      for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 8.2; fx.fitil(s.x + hx * off + sx * sg * 3.2, d.mesh.position.y + 2.4, s.z + hz * off + sz * sg * 3.2, k); }
     }
     if (s.hp > 0 && s.v > .8 && fr % 3 === 0) fx.iz(s.x - Math.cos(s.h) * 7.5 + (Math.random() - .5) * 1.6, s.z + Math.sin(s.h) * 7.5 + (Math.random() - .5) * 1.6, 0, 0, 2, 1, .24, 2.4);
     if (s.hp > 0 || s.dead < 4) fx.yangin(d.mesh, s.hp, dt);
