@@ -168,42 +168,94 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .grup-btn-satir{display:flex;gap:6px;margin-top:6px}
 .grup-btn-satir .grup-btn{flex:1;padding:6px 8px;font-size:11px;text-align:center}
 
-/* ---- Jilet Gibi Net 2D Ekran-Uzayı Gemi & NPC İsim Plakaları (0 WebGL Bulanıklığı, 0 GPU Stutter!) ---- */
+/* ---- Jilet Gibi Net 2D İsim + AAA Oyma Pirinç & Demir Can Baremi (Darbe Flaşı, Gecikmeli Hasar İzi, 5 Segment, Arma Madalyonu) ---- */
 #isim-katman{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
 .gemi-etiket{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);will-change:transform;
-  display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap;margin-left:0}
-.ge-kutu{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:4px 8px 5px;border-radius:5px;background:rgba(7,11,16,.84);
-  border:1.5px solid rgba(215,186,126,.72);box-shadow:0 4px 14px rgba(0,0,0,.85)}
-.ge-kutu.oyuncu{border-color:rgba(110,235,175,.85)}
-.ge-kutu.uzak{border-color:rgba(94,240,255,.85)}
-.ge-kutu.grup{border-color:#4eff9c;background:rgba(6,24,18,.88);box-shadow:0 4px 16px rgba(0,0,0,.88),0 0 10px rgba(78,255,156,.3)}
-.ge-kutu.dusman{border-color:rgba(235,96,76,.85)}
-.ge-kutu.boss{border-color:#ffd056;background:rgba(28,12,8,.90);box-shadow:0 4px 18px rgba(0,0,0,.9),0 0 12px rgba(255,190,60,.35)}
-.ge-kutu.kilitli{border-color:#ffe484;box-shadow:0 4px 18px rgba(0,0,0,.92),0 0 14px rgba(255,214,96,.55)}
-.ge-ust{display:flex;align-items:center;gap:6px;font:800 12.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  letter-spacing:.35px;color:#fff8e4;text-shadow:0 1.5px 3px #000,0 0 2px #000}
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap}
+.ge-kutu{position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:stretch;
+  padding:2px 8px 3px;transition:transform .14s cubic-bezier(.2,.9,.3,1)}
+.ge-kutu.kilitli{transform:translate(-50%,-100%) scale(1.08)}
+.ge-kutu.kilitli::before,.ge-kutu.kilitli::after{content:"";position:absolute;top:2px;bottom:2px;width:6px;
+  border:2px solid #ffdc8a;filter:drop-shadow(0 0 6px rgba(245,190,90,.92))}
+.ge-kutu.kilitli::before{left:0;border-right:none}
+.ge-kutu.kilitli::after{right:0;border-left:none}
+.ge-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 6px 3px 20px;padding:2.5px 7px;
+  border-radius:4px;background:linear-gradient(90deg,rgba(6,10,14,.78),rgba(6,10,14,.62) 55%,rgba(6,10,14,.78));
+  font:800 12px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.35px;
+  color:#fff7dc;text-shadow:0 1.5px 3px #000,0 0 2px #000}
 .ge-kutu.uzak .ge-ust{color:#c4faff}
 .ge-kutu.grup .ge-ust{color:#9effca}
-.ge-kutu.dusman .ge-ust{color:#ffe4d8}
-.ge-kutu.boss .ge-ust{color:#ffe27a;font-size:13.5px}
-.ge-rozet{padding:1.5px 4.5px;border-radius:3px;font:800 9.5px/1 -apple-system,sans-serif;letter-spacing:.4px;
+.ge-kutu.dusman .ge-ust{color:#f7edd6}
+.ge-kutu.boss .ge-ust{color:#ffe27a;font-size:13px}
+.ge-kutu.kilitli .ge-ust{color:#ffe396}
+.ge-ust-sol{display:flex;align-items:center;gap:5px;min-width:0}
+.ge-rozet{padding:1.5px 4.5px;border-radius:3px;font:800 9px/1 -apple-system,sans-serif;letter-spacing:.4px;
   background:#1c7a4e;color:#e0fff0;border:1px solid #6effb8;display:none}
 .ge-kutu.grup .ge-rozet{display:inline-block}
-.ge-hp-yazi{font:800 11px/1 -apple-system,sans-serif;color:#ffffff;opacity:.92;font-variant-numeric:tabular-nums}
-.ge-bar{position:relative;width:136px;height:7px;border-radius:2px;overflow:hidden;background:#0a0b0d;border:1px solid rgba(255,255,255,.22)}
-.ge-kutu.boss .ge-bar{width:176px;height:8.5px}
-.ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;background:#f0b84a}
-.ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(180deg,#70f0ae,#22a86b 65%,#126942)}
-.ge-kutu.dusman .ge-bar-dolgu,.ge-kutu.boss .ge-bar-dolgu{background:linear-gradient(180deg,#ff7f6e,#cc2a20 65%,#7a140e)}
-.ge-kutu.uzak .ge-bar-dolgu{background:linear-gradient(180deg,#72f0ff,#26a6d0 65%,#146080)}
-.ge-kutu.grup .ge-bar-dolgu{background:linear-gradient(180deg,#7cffb8,#28c474 65%,#137a46)}
-.ge-bar-dolgu.orta{background:linear-gradient(180deg,#ffe080,#d89624 65%,#8a5510)}
-.ge-bar-dolgu.dusuk{background:linear-gradient(180deg,#ff8a75,#dc3528 65%,#7d140e)}
-.ge-alt-bar{width:136px;height:3px;border-radius:1px;overflow:hidden;background:rgba(0,0,0,.6);display:none}
+.ge-hp-yazi{font:800 11.5px/1 -apple-system,sans-serif;color:#ffffff;font-variant-numeric:tabular-nums;margin-left:auto}
+.ge-kutu.kritik .ge-hp-yazi{color:#ff9685}
+
+/* AAA Demir & Antik Pirinç Can Baremi Satırı */
+.ge-bar-satir{position:relative;display:flex;align-items:center}
+.ge-madalyon{position:relative;z-index:3;width:24px;height:24px;border-radius:50%;flex-shrink:0;margin-right:-7px;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 34%,#2a5a52 0%,#0b1c1a 100%);
+  border:2px solid #cfa968;outline:1.5px solid #080604;
+  box-shadow:0 2px 6px rgba(0,0,0,.9),inset 0 1px 2px rgba(255,232,175,.38)}
+.ge-kutu.dusman .ge-madalyon,.ge-kutu.boss .ge-madalyon{background:radial-gradient(circle at 50% 34%,#66241d 0%,#180908 100%)}
+.ge-kutu.uzak .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1d5a6e 0%,#091b22 100%)}
+.ge-kutu.grup .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1e6a46 0%,#082016 100%);border-color:#6effb8}
+.ge-kutu.kilitli .ge-madalyon{border-color:#ffe39a;box-shadow:0 0 8px rgba(255,214,96,.65),0 2px 6px rgba(0,0,0,.9)}
+.ge-madalyon svg{width:13px;height:13px;display:block}
+
+.ge-bar-cerceve{position:relative;padding:2px;border-radius:2px;
+  background:linear-gradient(180deg,#d8bc82 0%,#8e7449 48%,#3e3222 100%);
+  border:1.5px solid #060504;box-shadow:0 3px 10px rgba(0,0,0,.92)}
+.ge-kutu.kilitli .ge-bar-cerceve{background:linear-gradient(180deg,#ffe29c 0%,#c8923a 50%,#5c3c16 100%);
+  box-shadow:0 0 12px rgba(245,190,90,.48),0 3px 10px rgba(0,0,0,.92)}
+.ge-kutu.kritik .ge-bar-cerceve{background:linear-gradient(180deg,#ff6a50 0%,#a8261c 55%,#4a120e 100%);
+  animation:geKritikNabiz .7s ease-in-out infinite alternate}
+@keyframes geKritikNabiz{from{box-shadow:0 0 6px rgba(230,55,40,.45),0 3px 10px rgba(0,0,0,.9)}to{box-shadow:0 0 14px rgba(255,85,60,.88),0 3px 10px rgba(0,0,0,.9)}}
+
+.ge-bar{position:relative;width:154px;height:12px;overflow:hidden;
+  background:linear-gradient(180deg,#0a0908 0%,#171411 50%,#0e0c0a 100%);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.95)}
+.ge-kutu.boss .ge-bar{width:196px;height:14px}
+.ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;
+  background:linear-gradient(180deg,#fff7dc 0%,#f2b84b 55%,#b85a1c 100%)}
+.ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;
+  background:linear-gradient(180deg,#72f0b0 0%,#28b878 38%,#14784d 82%,#0b4a30 100%)}
+.ge-kutu.dusman .ge-bar-dolgu,.ge-kutu.boss .ge-bar-dolgu{
+  background:linear-gradient(180deg,#ff7866 0%,#cc2c22 38%,#851610 82%,#4a0b08 100%)}
+.ge-kutu.dusman.kritik .ge-bar-dolgu,.ge-kutu.boss.kritik .ge-bar-dolgu{
+  background:linear-gradient(180deg,#ffaa7a 0%,#e62e1e 40%,#8a120a 85%,#450704 100%)}
+.ge-kutu.uzak .ge-bar-dolgu{background:linear-gradient(180deg,#76f2ff 0%,#28a8d4 40%,#146282 84%,#0a384c 100%)}
+.ge-kutu.grup .ge-bar-dolgu{background:linear-gradient(180deg,#7cffb8 0%,#28c474 40%,#137a46 84%,#094526 100%)}
+.ge-bar-dolgu.orta{background:linear-gradient(180deg,#ffe082 0%,#e2a12b 42%,#9e6214 85%,#5e3608 100%)}
+.ge-bar-dolgu.dusuk{background:linear-gradient(180deg,#ff8e7a 0%,#dc3528 40%,#8f1912 85%,#4f0c08 100%)}
+.ge-bar-dolgu::after{content:"";position:absolute;inset:0 0 52% 0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 100%)}
+.ge-bar-dolgu.uc::before{content:"";position:absolute;top:0;right:0;bottom:0;width:2px;
+  background:rgba(255,248,225,.88);box-shadow:0 0 4px rgba(255,248,225,.75)}
+.ge-bar-tamir{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(130,255,195,0) 0%,rgba(170,255,215,.6) 50%,rgba(130,255,195,0) 100%);
+  background-size:60% 100%;background-repeat:no-repeat}
+.ge-kutu.tamir .ge-bar-tamir{opacity:1;animation:geTamirAkis 1.15s linear infinite}
+@keyframes geTamirAkis{from{background-position:-80% 0}to{background-position:180% 0}}
+.ge-bar-seg{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - .5px),rgba(225,198,142,.26) calc(20% - .5px),rgba(225,198,142,.26) 20%)}
+.ge-bar-centik{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:4;
+  border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid #e2c588}
+.ge-bar-flas{position:absolute;inset:-1px;pointer-events:none;z-index:5;background:rgba(255,250,230,1);opacity:0}
+.ge-percin{width:0;height:0;margin-left:1px;flex-shrink:0;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5.5px solid #d4b578;
+  filter:drop-shadow(0 1px 2px #000)}
+
+.ge-alt-bar{margin:3px 7px 0 21px;height:4px;border-radius:1px;overflow:hidden;
+  background:rgba(8,6,4,.88);border:1px solid rgba(130,108,74,.45);display:none}
 .ge-alt-bar.acik{display:block}
-.ge-alt-dolgu{height:100%;width:0%;background:#60ecff}
-.ge-alt-dolgu.tamir{background:#6effb8}
+.ge-alt-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#5ef0ff,#9bf7ff,#36b5e8)}
+.ge-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 
 .hedef-kart{pointer-events:auto;cursor:pointer;padding:6px 10px 7px;border-radius:3px;
   background:linear-gradient(180deg,rgba(32,18,16,.92),rgba(14,9,8,.95));

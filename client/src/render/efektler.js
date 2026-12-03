@@ -579,12 +579,29 @@ export function canCubugu(_S, ayar = {}) {
 
   const katman = _canKatman || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
   const el = typeof document !== 'undefined' ? document.createElement('div') : null;
-  let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, altBarEl = null, altDolguEl = null;
+  let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, flasEl = null, altBarEl = null, altDolguEl = null;
+  const dostArma = tip === 'oyuncu' || tip === 'uzak';
+  const armaSvg = dostArma
+    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.7,8.5 22,12 14.7,15.5 12,23 9.3,15.5 2,12 9.3,8.5" fill="#f0d8a2"/><circle cx="12" cy="12" r="2.7" fill="#15302c"/></svg>`
+    : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#f0d8a2" stroke-width="2.4" stroke-linecap="round"/><path d="M5 15l4 4M19 15l-4 4" stroke="#f0d8a2" stroke-width="2.6" stroke-linecap="round"/></svg>`;
   if (el && katman) {
     el.className = 'gemi-etiket';
     el.innerHTML = `<div class="ge-kutu ${tip}">
-      <div class="ge-ust"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span><span class="ge-hp-yazi"></span></div>
-      <div class="ge-bar"><div class="ge-bar-iz"></div><div class="ge-bar-dolgu"></div></div>
+      <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
+      <div class="ge-bar-satir">
+        <div class="ge-madalyon">${armaSvg}</div>
+        <div class="ge-bar-cerceve">
+          <div class="ge-bar-centik"></div>
+          <div class="ge-bar">
+            <div class="ge-bar-iz"></div>
+            <div class="ge-bar-dolgu"></div>
+            <div class="ge-bar-tamir"></div>
+            <div class="ge-bar-seg"></div>
+            <div class="ge-bar-flas"></div>
+          </div>
+        </div>
+        <div class="ge-percin"></div>
+      </div>
       <div class="ge-alt-bar"><div class="ge-alt-dolgu"></div></div>
     </div>`;
     katman.appendChild(el);
@@ -593,28 +610,34 @@ export function canCubugu(_S, ayar = {}) {
     hpEl = el.querySelector('.ge-hp-yazi');
     izEl = el.querySelector('.ge-bar-iz');
     dolguEl = el.querySelector('.ge-bar-dolgu');
+    flasEl = el.querySelector('.ge-bar-flas');
     altBarEl = el.querySelector('.ge-alt-bar');
     altDolguEl = el.querySelector('.ge-alt-dolgu');
     adEl.textContent = ad;
-    hpEl.textContent = `${maxCan}/${maxCan}`;
+    hpEl.textContent = `${maxCan} / ${maxCan}`;
   }
 
-  let hp = 1, hayalet = 1, bekle = 0;
-  let sonHpYazi = '', sonKilit = false, sonGorunur = true;
+  let hp = 1, hayalet = 1, bekle = 0, parla = 0;
+  let sonHpYazi = '', sonKilit = false, sonGorunur = true, sonKritik = false, sonTamir = false;
 
   function barGuncelle(kalkanOran, tamirAktif, kilitli) {
     if (!el) return;
     const v = Math.max(0, Math.min(1, hp));
     const h = Math.max(v, Math.min(1, hayalet));
-    const pct = (v * 100).toFixed(1) + '%';
-    const izPct = (h * 100).toFixed(1) + '%';
+    const pct = (v * 100).toFixed(2) + '%';
+    const izPct = (h * 100).toFixed(2) + '%';
     dolguEl.style.width = pct;
+    dolguEl.classList.toggle('uc', v > .005 && v < .995);
     izEl.style.width = izPct;
+    flasEl.style.opacity = parla > .01 ? (parla * .74).toFixed(3) : '0';
     if (tip === 'oyuncu' || grupta) {
       dolguEl.classList.toggle('orta', v <= .5 && v > .26);
       dolguEl.classList.toggle('dusuk', v <= .26);
     }
-    const yazi = `${Math.ceil(v * maxCan)}/${maxCan}`;
+    const kritik = v > 0 && v <= .26;
+    if (kritik !== sonKritik) { sonKritik = kritik; kutuEl.classList.toggle('kritik', kritik); }
+    if (tamirAktif !== sonTamir) { sonTamir = tamirAktif; kutuEl.classList.toggle('tamir', tamirAktif); }
+    const yazi = `${Math.ceil(v * maxCan)} / ${maxCan}`;
     if (yazi !== sonHpYazi) { sonHpYazi = yazi; hpEl.textContent = yazi; }
     if (kilitli !== sonKilit) { sonKilit = kilitli; kutuEl.classList.toggle('kilitli', kilitli); }
     const altAcik = kalkanOran > .005 || tamirAktif;
@@ -624,13 +647,13 @@ export function canCubugu(_S, ayar = {}) {
       altDolguEl.style.width = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
     } else if (tamirAktif) {
       altDolguEl.classList.add('tamir');
-      altDolguEl.style.width = pct;
+      altDolguEl.style.width = '100%';
     }
   }
 
   const ciz = v => {
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) bekle = .26;
+    if (yeni < hp - .001) { bekle = .28; parla = 1; }
     else if (yeni > hp + .001) hayalet = Math.max(hayalet, yeni);
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
@@ -640,11 +663,12 @@ export function canCubugu(_S, ayar = {}) {
   function guncelle(v, dt, durum = {}) {
     if (!el) return;
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) bekle = .26;
+    if (yeni < hp - .001) { bekle = .28; parla = 1; }
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
     if (bekle > 0) bekle = Math.max(0, bekle - dt);
-    else if (hayalet > hp) hayalet = Math.max(hp, hayalet - dt * .55);
+    else if (hayalet > hp) hayalet = Math.max(hp, hayalet - dt * .48);
+    if (parla > 0) parla = Math.max(0, parla - dt * 4.5);
 
     if (!s.visible || !_canKamera) {
       if (sonGorunur) { el.style.display = 'none'; sonGorunur = false; }
