@@ -138,6 +138,13 @@ function sandikTopla(idx) {
 }
 
 const gemiPortre = portreKur(R, ana.grup, document.getElementById('gemi-portre-cv'));
+let aktifArmaOpt = null;
+let aktifArmaAnahtar = 'klasik';
+function portreAyar() {
+  return aktifArmaOpt && (aktifArmaOpt.yelkenOlcek || 1) > 1.15
+    ? { camPos: [30, 19.5, 43], camLook: [.8, 10.6, 0] }
+    : undefined;
+}
 
 // ---- Envanter & Ekipman ----
 const env = envanterKur({
@@ -165,7 +172,7 @@ const env = envanterKur({
   floatVitrinResimUret: (yelkenler, siyahBoya) => gemiPortre.floatVitriniUret(yelkenler, siyahBoya, (b, y) => {
     govdeBoyaUygula(b || env.takili.govde);
     yelkenFloatUygula(y || env.takili.yelken);
-  }),
+  }, portreAyar()),
   bordalarDegisti(stat, ilk) {
     oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
     oyuncu.hizYuzde = stat.hizYuzde;
@@ -251,13 +258,6 @@ function agDurumGuncelle() {
 }
 
 // ---- Gemi Modelleri için Atmosferik 3D Stüdyo İkon/Vitrin Portreleri (özel DNA armaları dahil!) ----
-let aktifArmaOpt = null;
-let aktifArmaAnahtar = 'klasik';
-function portreAyar() {
-  return aktifArmaOpt && (aktifArmaOpt.yelkenOlcek || 1) > 1.15
-    ? { camPos: [30, 19.5, 43], camLook: [.8, 10.6, 0] }
-    : undefined;
-}
 function gemiKatalogTazele() {
   return gemiPortre.katalogUret(
     (boya, yelken) => {
@@ -298,6 +298,7 @@ function gemiModeliUygula(model, ilk = false) {
   oyuncuG.can.ciz(oyuncu.hp / oyuncu.maxHp);
   env.gemiKapasiteAyarla(model, ilk);
   gemiPortre.guncelle(portreAyar());
+  env.vitrinYenile();
 }
 
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
@@ -376,9 +377,6 @@ document.getElementById('adm-top-inci')?.addEventListener('click', () => {
   env.toplariFulle(2); const k = env.aktifKap;
   ganimetBildir(`⚙ Admin: ${k.sol + k.sag + k.on} İnci Top fullendi (${k.gemiAd})!`, '#7dd8ff');
 });
-document.getElementById('adm-yelken')?.addEventListener('click', () => {
-  env.yelkenleriFulle(2, .02); ganimetBildir('⚙ Admin: 5/5 Yeni İnci Yelken (%2 Float) takıldı!', '#6effb8');
-});
 document.getElementById('adm-boss')?.addEventListener('click', () => {
   if (!bossDusman) return;
   bossSayac = 0;
@@ -390,7 +388,7 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
 });
 document.getElementById('adm-float-vitrin')?.addEventListener('click', () => {
   tersane.acKapa(false);
-  env.floatVitrinAc();
+  env.floatVitrinAc('tumu');
 });
 document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 80; profil.veri.inci = 0; profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
@@ -715,7 +713,7 @@ function hedefKilitle(p, sessiz = false) {
     }
     isaretDusman = d; isaretP = null;
     if (!sessiz) {
-      bildirim = d.s.tip === 'kraken' ? 'Kraken kilitlendi — 4 (Zıpkın) 3× hasar verir!' : d.ad + ' kilitlendi';
+      bildirim = d.ad + ' kilitlendi';
       bildirimSure = 1.6; ses.isaret();
     }
     return true;
@@ -734,7 +732,7 @@ const girdi = girdiKur(cv, C, {
   tersane: () => { env.acKapa(false); tersane.acKapa(); },
   envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); },
   muhimmat: tur => muhimmatSec(tur),
-  zipkin: fareP => zipkinAt(fareP),
+  zipkin: () => {},
   hiz: () => hizBaslat(),
   fici: () => ficiAt(),
   tamir: () => tamirBaslat(),

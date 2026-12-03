@@ -146,8 +146,8 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     return katalog;
   }
 
-  // 5 Kademeli Kırmızı Yelken Float Vitrini: siyah gövdeli gerçek 3D gemiyi her kademe için canlı fotoğraflar!
-  function floatVitriniUret(yelkenListesi, siyahBoya, uygulaCb) {
+  // 5 Kademeli Yelken Float Vitrini: oyuncunun AKTİF gemisini her Float kademesi için canlı fotoğraflar!
+  function floatVitriniUret(yelkenListesi, siyahBoya, uygulaCb, ekOpt = null) {
     const tmpCv = document.createElement('canvas');
     tmpCv.width = W; tmpCv.height = H;
     const tCtx = tmpCv.getContext('2d');
@@ -155,13 +155,13 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     const sonuclar = [];
     const opt = {
       bg: 0x0e1c24, su: 0x154452, l1: 0xfff4df, l1i: 1.62, l2: 0x8ad0e8, l2i: .68,
-      camPos: [24.2, 16.5, 32.8], camLook: [.5, 7.6, 0], rotY: .24, olcek: 1.02,
+      camPos: ekOpt?.camPos || [24.2, 16.5, 32.8], camLook: ekOpt?.camLook || [.5, 7.6, 0], rotY: .26, olcek: 1.02,
       ufuk: 'rgba(255,222,160,.22)', ufuk2: 'rgba(65,155,175,.08)', ux: .55, uy: .30, vinyet: 'rgba(6,8,10,.56)'
     };
     for (const y of yelkenListesi) {
       uygulaCb?.(siyahBoya, y);
       cizKare(tCtx, tImg, opt);
-      sonuclar.push(tmpCv.toDataURL('image/jpeg', .90));
+      sonuclar.push(tmpCv.toDataURL('image/jpeg', .88));
     }
     uygulaCb?.(null, null); // mevcut gövde & yelkene geri dön
     return sonuclar;

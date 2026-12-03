@@ -264,47 +264,49 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .env-float-bar{position:relative;height:6px;margin-top:5px;border-radius:1px;background:linear-gradient(90deg,#3bf095 0%,#78d8ff 18%,#d4dbe2 42%,#d4994f 72%,#8f5b38 100%);border:1px solid #000}
 .env-float-pin{position:absolute;top:-3px;width:4px;height:10px;margin-left:-2px;background:#fff;box-shadow:0 0 4px #000}
 
-/* ---- 5 Kademeli Kırmızı Yelken Float Vitrini (Envanter İçi Gerçek 3D Siyah Gövdeli Gemi Karşılaştırması) ---- */
-#env-sekmeler button.vitrin-btn{border-color:#c94a3c;color:#ffd0c4;background:linear-gradient(180deg,#3d1714,#1c0a08)}
-#env-sekmeler button.vitrin-btn:hover,#env-sekmeler button.vitrin-btn.aktif{background:linear-gradient(180deg,#7a2018,#3c0e0a);border-color:#ff7b5c;color:#fff5ea;box-shadow:0 0 12px rgba(255,80,50,.4)}
-#env-float-vitrin{display:none;flex:1;flex-direction:column;gap:12px;padding:14px 16px;overflow-y:auto;
-  background:radial-gradient(circle at 50% 25%,rgba(28,36,44,.94),rgba(11,10,9,.98))}
+/* ---- Yarım Boy Dikey Float Yelken Kartları (Yelken Sekmesi — Dikeyde 2 Sıra Sığar!) ---- */
+#env-float-vitrin{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding:12px 14px;overflow-y:auto;
+  background:radial-gradient(circle at 50% 25%,rgba(24,30,36,.92),rgba(11,10,9,.98))}
 #env-float-vitrin.acik{display:flex}
 .fv-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding-bottom:10px;border-bottom:1px solid rgba(181,148,92,.35)}
-.fv-baslik b{display:block;font:700 15px/1.2 var(--serif);letter-spacing:.7px;color:#f7e4bc}
-.fv-baslik small{font:500 11.5px/1.3 -apple-system,sans-serif;color:#bca988}
-.fv-araclar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fv-btn{padding:6px 11px;border-radius:2px;border:1px solid #7d6644;background:linear-gradient(180deg,#282018,#14100b);
-  color:#e4d0a6;font:700 10.5px/1 var(--serif);letter-spacing:.4px;cursor:pointer;transition:all .14s}
+  padding-bottom:8px;border-bottom:1px solid rgba(181,148,92,.35);flex-shrink:0}
+.fv-baslik > b{display:block;font:700 13.5px/1.2 var(--serif);letter-spacing:.6px;color:#f7e4bc}
+.fv-baslik small{font:500 11px/1.25 -apple-system,sans-serif;color:#bca988}
+.fv-baslik small b{color:#ffe4a8;font-weight:700}
+.fv-araclar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fv-btn{padding:5.5px 10px;border-radius:2px;border:1px solid #7d6644;background:linear-gradient(180deg,#282018,#14100b);
+  color:#e4d0a6;font:700 10px/1 var(--serif);letter-spacing:.4px;cursor:pointer;transition:all .14s}
 .fv-btn:hover{border-color:#f5d27a;color:#fff}
 .fv-btn.aktif{background:linear-gradient(180deg,#6b221a,#36100c);border-color:#ff8060;color:#fff4ea}
 .fv-btn.altin{border-color:#c99a40;background:linear-gradient(180deg,#4a3618,#241a0b);color:#ffe8a4}
-.fv-izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:1;align-items:stretch}
+.fv-izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-content:start}
 .fv-kart{display:flex;flex-direction:column;border-radius:4px;overflow:hidden;cursor:pointer;
   background:linear-gradient(180deg,#1d1914,#0f0c09);
-  border:2px solid #594a34;box-shadow:0 8px 22px rgba(0,0,0,.72);
+  border:1.5px solid #594a34;box-shadow:0 6px 16px rgba(0,0,0,.68);
   transition:transform .14s,border-color .14s,box-shadow .14s}
-.fv-kart:hover{transform:translateY(-3px);border-color:#f0ca78;box-shadow:0 12px 26px rgba(0,0,0,.85),0 0 18px rgba(240,185,80,.28)}
-.fv-kart.secili{border-color:#ff7854;box-shadow:0 0 22px rgba(255,95,55,.48),inset 0 0 0 1px rgba(255,190,130,.35)}
-.fv-kart-ust{padding:8px 9px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;
-  background:linear-gradient(180deg,rgba(36,28,20,.95),rgba(18,14,11,.92));border-bottom:1px solid rgba(158,130,86,.28)}
-.fv-kademe-ad{font:700 11.5px/1.15 var(--serif);letter-spacing:.3px}
-.fv-yuzde{font:800 12px/1 -apple-system,sans-serif;padding:2px 6px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid currentColor;font-variant-numeric:tabular-nums}
-.fv-gorsel-alan{position:relative;aspect-ratio:560/440;background:#0c171e;overflow:hidden;border-bottom:1px solid rgba(158,130,86,.28)}
+.fv-kart:hover{transform:translateY(-2px);border-color:#f0ca78;box-shadow:0 10px 22px rgba(0,0,0,.85),0 0 14px rgba(240,185,80,.26)}
+.fv-kart.secili{border-color:#ff7854;box-shadow:0 0 18px rgba(255,95,55,.46),inset 0 0 0 1px rgba(255,190,130,.32)}
+.fv-kart-ust{padding:6px 8px 5px;display:flex;align-items:center;justify-content:space-between;gap:5px;
+  background:linear-gradient(180deg,rgba(36,28,20,.95),rgba(18,14,11,.92));border-bottom:1px solid rgba(158,130,86,.26)}
+.fv-kademe-ad{font:700 10.5px/1.1 var(--serif);letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-yuzde{font:800 10.5px/1 -apple-system,sans-serif;padding:2px 5px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid currentColor;font-variant-numeric:tabular-nums;flex-shrink:0}
+/* Yarım boy çift görsel şeridi: solda 3D gemi, sağda yakın Float yelken dokusu (toplam 104px yükseklik!) */
+.fv-cift-gorsel{position:relative;display:grid;grid-template-columns:1.15fr .85fr;height:104px;background:#0c171e;border-bottom:1px solid rgba(158,130,86,.26)}
+.fv-gorsel-sol{position:relative;overflow:hidden;border-right:1px solid rgba(158,130,86,.22);background:#0c171e}
 .fv-3d{width:100%;height:100%;object-fit:cover;display:block}
-.fv-2d-serit{display:flex;align-items:center;justify-content:center;padding:8px;background:radial-gradient(circle at 50% 50%,#1b232a,#0d1014);border-bottom:1px solid rgba(158,130,86,.24)}
-.fv-2d-kutu{width:96px;height:96px;border-radius:3px;overflow:hidden;
-  background:radial-gradient(circle,#222d36,#0b1014);border:1.5px solid #c9a662;box-shadow:0 4px 12px rgba(0,0,0,.85)}
-.fv-2d{width:100%;height:100%;object-fit:contain;display:block}
-.fv-aralik{position:absolute;left:6px;top:6px;padding:2px 6px;border-radius:2px;background:rgba(8,6,5,.78);
-  border:1px solid rgba(205,172,110,.45);font:700 9.5px/1 -apple-system,sans-serif;color:#ebd8b2}
-.fv-govde{padding:8px 9px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
-.fv-aciklama{font:500 11px/1.38 -apple-system,sans-serif;color:#d0c0a2;flex:1}
-.fv-stat{display:flex;justify-content:space-between;font:700 10.5px/1 -apple-system,sans-serif;color:#a8e8c0;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
-.fv-tak-btn{width:100%;padding:7px 6px;border-radius:2px;border:1px solid #8a7048;
+.fv-gorsel-sag{display:flex;align-items:center;justify-content:center;padding:5px;background:radial-gradient(circle,#1c252d,#0b0f13)}
+.fv-2d-kutu{width:100%;height:100%;border-radius:2px;overflow:hidden;border:1px solid rgba(201,166,98,.75);box-shadow:0 2px 8px rgba(0,0,0,.78)}
+.fv-2d{width:100%;height:100%;object-fit:cover;display:block}
+.fv-aralik{position:absolute;left:4px;top:4px;padding:2px 5px;border-radius:2px;background:rgba(8,6,5,.82);
+  border:1px solid rgba(205,172,110,.45);font:700 8.5px/1 -apple-system,sans-serif;color:#ebd8b2}
+.fv-paket-etiket{position:absolute;left:4px;bottom:4px;padding:1.5px 5px;border-radius:2px;background:rgba(10,8,6,.82);
+  border:1px solid rgba(255,212,120,.35);font:700 8.5px/1 -apple-system,sans-serif;color:#ffe6b4}
+.fv-govde{padding:6px 8px 7px;display:flex;flex-direction:column;gap:5px}
+.fv-aciklama{font:600 9.5px/1.2 -apple-system,sans-serif;color:#cbbba0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-stat{display:flex;justify-content:space-between;font:700 9.5px/1 -apple-system,sans-serif;color:#a8e8c0;padding-top:3px;border-top:1px solid rgba(255,255,255,.08)}
+.fv-tak-btn{width:100%;padding:5.5px 5px;border-radius:2px;border:1px solid #8a7048;
   background:linear-gradient(180deg,#302418,#18120c);color:#f2dcb0;
-  font:700 10.5px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:all .12s}
+  font:700 9.5px/1 var(--serif);letter-spacing:.55px;text-transform:uppercase;cursor:pointer;transition:all .12s}
 .fv-kart:hover .fv-tak-btn{border-color:#ffd878;background:linear-gradient(180deg,#593b1a,#2c1c0b);color:#fff}
 .fv-kart.secili .fv-tak-btn{border-color:#ff8c66;background:linear-gradient(180deg,#7a2618,#3d110a);color:#fff5ea}
 @media (max-width:1180px){.fv-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -578,7 +580,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 <div id="wrap"></div>
 <div id="hasar-katman"></div>
 <div id="ust">
-<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-6: silah/yetenek · Z: Envanter · B: Satın Al</span>
+<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-3: Gülle · 5-6: Rüzgâr/Mayın · Z: Envanter · B: Satın Al</span>
 <span class="kutu" id="ekonomi-kutu">
   <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
   <span>Altın <b id="ui-altin">250</b></span>
@@ -683,9 +685,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <button class="adm-btn inci" id="adm-inci">+500 İnci</button>
       <button class="adm-btn altin" id="adm-top-altin">25 Altın Top</button>
       <button class="adm-btn inci" id="adm-top-inci">25 İnci Top</button>
-      <button class="adm-btn inci" id="adm-yelken">5 İnci Yelken</button>
-      <button class="adm-btn tehlike" id="adm-boss">☠ Boss Çağır</button>
-      <button class="adm-btn tam tehlike" id="adm-float-vitrin">★ 3 Yelken Paketi &amp; Float Vitrini</button>
+      <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır</button>
+      <button class="adm-btn tam altin" id="adm-float-vitrin">★ 3 Yelken Paketi &amp; Float</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
     </div>
   </div>
@@ -744,17 +745,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <path d="M20 7 C24 12 26 15 24 20 C22 17 20 18 19 22 C16 18 15 13 20 7 Z" fill="#ffd26a" stroke="#ff6a1a" stroke-width="1.1"/>
     </svg>
     <span class="alt-etiket">Alev</span>
-  </div>
-  <div class="alt-kutu" id="alt-zipkin" title="4: Zıpkın Atışı (Kraken'e 3× hasar + Sandık çeker!)">
-    <span class="alt-no">4</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <line x1="9" y1="30" x2="29" y2="10" stroke="#c8e6ff" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M32 7 L28 17 L25 14 L22 11 Z" fill="#5cb8ff" stroke="#e6f4ff" stroke-width="1.2"/>
-      <path d="M9 31 Q14 33 17 28" stroke="#d8b470" stroke-width="1.6" fill="none"/>
-    </svg>
-    <div class="yet-yay"></div>
-    <div class="yet-sure"></div>
-    <span class="alt-etiket">Zıpkın</span>
   </div>
   <div class="alt-kutu ruzgar" id="alt-hiz" title="5: Rüzgâr Patlaması (6 sn +%38 hız)">
     <span class="alt-no">5</span>
@@ -827,7 +817,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <p>Kaptan adını belirle, yelkenini aç. Korsanları, Dev Amiral Kalyonunu ve Kraken'i avla; arkadaşlarınla aynı denizde buluş!</p>
     <input id="kaptan-ad-input" type="text" maxlength="18" placeholder="Kaptan Adın (örn. Barbaros)">
     <button id="denize-acil-btn">⚓ Denize Açıl</button>
-    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Kalkan · 1-6: Mühimmat &amp; Zıpkın · Z: Envanter · B: Satın Al</div>
+    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Kalkan · 1-3: Mühimmat · Z: Envanter · B: Satın Al</div>
   </div>
 </div>
 
@@ -836,26 +826,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   <div class="env-ust">
     <div class="env-ust-sol"><b>Gemi &amp; Envanter</b><small>[Z]</small></div>
     <div id="env-sekmeler">
-      <button class="aktif" data-filtre="tumu">Tümü</button>
-      <button data-filtre="yelken">Yelken</button>
-      <button data-filtre="govde">Gövde</button>
+      <button class="aktif" data-filtre="yelken">Yelken</button>
       <button data-filtre="top">Toplar</button>
-      <button data-filtre="zipkin">Zıpkın</button>
-      <button class="vitrin-btn" data-filtre="floatvitrin">★ Yelken &amp; Float Vitrini</button>
     </div>
     <button id="env-kapat" title="Kapat (Z / ESC)">✕</button>
   </div>
   <div class="env-govde">
     <div class="env-sol">
-      <div id="gemi-portre-kutu" title="Eşyayı buraya sürükleyerek otomatik takabilirsin">
+      <div id="gemi-portre-kutu" title="Aktif Sancak Gemin">
         <canvas id="gemi-portre-cv" width="560" height="440"></canvas>
-        <div class="portre-etiket">Sancak Gemisi</div>
+        <div class="portre-etiket" id="portre-gemi-ad">Sancak Gemisi</div>
       </div>
       <div class="borda-grup" id="slot-yelkenler"></div>
-      <div class="ekip-ikili">
-        <div class="ekip-yuva" id="slot-govde"></div>
-        <div class="ekip-yuva" id="slot-zipkin"></div>
-      </div>
       <div id="env-statlar"></div>
     </div>
     <div class="env-ana">

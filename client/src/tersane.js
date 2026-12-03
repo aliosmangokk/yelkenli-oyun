@@ -11,17 +11,15 @@ const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
 const GOREV_HAVUZU = [
   { id: 'korsan3', tip: 'korsan', ad: 'Korsan Temizliği', aciklama: '3 Korsan gemisi batır', hedef: 3, altin: 220, inci: 2, xp: 120 },
-  { id: 'kraken1', tip: 'kraken', ad: 'Kraken Avcısı', aciklama: 'Zıpkın ile 1 Derin Deniz Krakeni avla', hedef: 1, altin: 280, inci: 4, xp: 180 },
+  { id: 'kraken1', tip: 'kraken', ad: 'Kraken Avcısı', aciklama: '1 Derin Deniz Krakeni avla', hedef: 1, altin: 280, inci: 4, xp: 180 },
   { id: 'boss1',   tip: 'boss',   ad: 'Amiral Kellesi', aciklama: 'Dev Amiral Kalyonunu (Boss) batır', hedef: 1, altin: 480, inci: 7, xp: 300 },
   { id: 'tuccar2', tip: 'tuccar', ad: 'Tüccar Baskını', aciklama: '2 Tüccar Şalopasını yağmala', hedef: 2, altin: 210, inci: 2, xp: 110 },
   { id: 'sandik4', tip: 'sandik', ad: 'Hazine Toplayıcı', aciklama: 'Denizden 4 ganimet sandığı topla', hedef: 4, altin: 180, inci: 3, xp: 100 }
 ];
 
 const VARSAYILAN_PAZAR = [
-  { id: 'yerel_1', saticiId: 'npc', saticiAd: 'Kaptan Barbaros', fiyat: 320, esya: yelkenOlustur('zumrut', .03, 511, 2) },
   { id: 'yerel_2', saticiId: 'npc', saticiAd: 'Kızıl Tersane', fiyat: 180, esya: topOlustur(1, null, Math.random, true) },
-  { id: 'yerel_3', saticiId: 'npc', saticiAd: 'Amiral Demirhanesi', fiyat: 360, esya: topOlustur(2, null, Math.random, true) },
-  { id: 'yerel_4', saticiId: 'npc', saticiAd: 'Kraken Avcıları', fiyat: 310, esya: zipkinOlustur(3) }
+  { id: 'yerel_3', saticiId: 'npc', saticiAd: 'Amiral Demirhanesi', fiyat: 360, esya: topOlustur(2, null, Math.random, true) }
 ];
 
 const EFSANE_LIDERLER = [
@@ -261,7 +259,6 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti, vitri
           <button class="${magazaAlt === 'toplar' ? 'aktif' : ''}" data-malt="toplar">Toplar (Altın / İnci)</button>
           <button class="${magazaAlt === 'yelken' ? 'aktif' : ''}" data-malt="yelken">★ Yelken Paketleri (500 İnci)</button>
           <button class="${magazaAlt === 'gemiler' ? 'aktif' : ''}" data-malt="gemiler">Gemi Modelleri</button>
-          <button class="${magazaAlt === 'zipkin' ? 'aktif' : ''}" data-malt="zipkin">Zıpkın</button>
           <button class="${magazaAlt === 'ikmal' ? 'aktif' : ''}" data-malt="ikmal">Cephane &amp; Eşya Sat</button>
         </div>`;
 
