@@ -15,7 +15,7 @@ import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
 
-export const OYUN_SURUM = '3.3.1';
+export const OYUN_SURUM = '3.3.2';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -592,13 +592,18 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const hedefId = typeof veri.hedefId === 'string' ? veri.hedefId : '';
     const hedefTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : veri.hedefTip === 'npc' ? 'npc' : '';
 
-    // Kilitli hedef varsa sunucu kendi yetkili konumunu kullanır!
+    // Kilitli hedef varsa sunucu kendi yetkili konumunu + hareket öngörüsünü (velocity lead) kullanır!
+    let kilitTip = '';
+    let kilitId = '';
+    const leadS = AYAR.ucusSure * 0.85;
     if (hedefId && hedefTip === 'npc') {
       const n = this.npcSim.find(x => x.tanim.id === hedefId && x.s.hp > 0);
       if (n) {
-        tx = n.s.x;
-        tz = n.s.z;
+        tx = n.s.x + Math.cos(n.s.h) * (n.s.v || 0) * leadS;
+        tz = n.s.z - Math.sin(n.s.h) * (n.s.v || 0) * leadS;
         kilitli = true;
+        kilitTip = 'npc';
+        kilitId = n.tanim.id;
       }
     } else if (hedefId && hedefTip === 'oyuncu') {
       const hOy = this.oyuncuSim.get(hedefId);
@@ -611,9 +616,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
           oy.client.send('atis_red', { hata: 'limanPvp' });
           return;
         }
-        tx = hOy.s.x;
-        tz = hOy.s.z;
+        tx = hOy.s.x + Math.cos(hOy.s.h) * (hOy.s.v || 0) * leadS;
+        tz = hOy.s.z - Math.sin(hOy.s.h) * (hOy.s.v || 0) * leadS;
         kilitli = true;
+        kilitTip = 'oyuncu';
+        kilitId = hOy.id;
       }
     }
 
@@ -650,6 +657,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     for (const B of gulleler) {
       B.aticiTip = 'oyuncu';
       B.aticiId = oy.id;
+      B.kilitli = !!(kilitTip && kilitId);
+      B.hedefTip = kilitTip;
+      B.hedefId = kilitId;
       this.mermiler.push(B);
     }
 
@@ -657,6 +667,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.aoiYayinla(oy.s.x, oy.s.z, 'ates', {
       aticiTip: 'oyuncu',
       aticiId: oy.id,
+      hedefTip: kilitTip,
+      hedefId: kilitId,
       yan: gercekYan,
       sid,
       x: r2(oy.s.x),
@@ -671,6 +683,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         oz: r2(B.oz),
         px: r2(B.px),
         pz: r2(B.pz),
+        sapX: r2(B.sapX || 0),
+        sapZ: r2(B.sapZ || 0),
         h: r2(B.h),
         t: r3(B.t),
         ft: r3(B.ft),
@@ -709,6 +723,17 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
   private npcBatti(npc: NpcSim, sonVuranId: string | null) {
     const t = npc.tanim;
+    // Batan NPC'nin kalan fitil, alev DoT ve havadaki tüm mermilerini ANINDA temizle (battıktan sonra asla hasar vermez!)
+    npc.s.fitil = 0;
+    npc.s.yanmaSure = 0;
+    npc.s.yanmaTik = 0;
+    npc.s.sonYanma = 0;
+    npc.s.yavasSure = 0;
+    for (let i = this.mermiler.length - 1; i >= 0; i--) {
+      if (this.mermiler[i].aticiTip === 'npc' && this.mermiler[i].aticiId === t.id) {
+        this.mermiler.splice(i, 1);
+      }
+    }
     const kademeInci = t.inciKademe ? kademeliInciDusur() : { miktar: 0, jackpot: false };
     const dusenInci = (t.inci || 0) + kademeInci.miktar;
     const nadir = t.tip === 'boss' || dusenInci > 0;
@@ -1027,7 +1052,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const oncekiHp = s.hp;
         const yanma = kalkanAdim(s, dt);
         limanTamirAdim(s, dt);
-        if (yanma > 0) {
+        if (yanma > 0 && oncekiHp > 0) {
           this.aoiYayinla(s.x, s.z, 'vurus', {
             hedefTip: 'oyuncu',
             hedefId: oy.id,
@@ -1042,8 +1067,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
             x: r2(s.x),
             z: r2(s.z)
           }, [oy.id]);
-          if (s.hp <= 0 && oncekiHp > 0) {
+          if (s.hp <= 0) {
             oy.hedef = null;
+            s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0;
             this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(s.x), z: r2(s.z) }, [oy.id]);
           }
         }
@@ -1071,7 +1097,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
       const oncekiHp = n.s.hp;
       const atis = dusmanAdim(n.s, hedefO, dt);
-      if (n.s.sonYanma > 0) {
+      if (n.s.sonYanma > 0 && oncekiHp > 0) {
         this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
           hedefTip: 'npc',
           hedefId: n.tanim.id,
@@ -1086,7 +1112,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           x: r2(n.s.x),
           z: r2(n.s.z)
         });
-        if (n.s.hp <= 0 && oncekiHp > 0) this.npcBatti(n, null);
+        if (n.s.hp <= 0) this.npcBatti(n, null);
       }
       if (n.s.dirildi) {
         n.s.dirildi = false;
@@ -1137,6 +1163,26 @@ export class DenizOdasi extends Room<DenizDurumu> {
     for (const B of inen) {
       if (B.aticiTip === 'oyuncu') {
         const atici = this.oyuncuSim.get(B.aticiId);
+        // Kilitli hareketli hedef (PvP / NPC) takibi: gemiler hareket ederken ıskalamayı önler;
+        // topun gerçek isabet zarı (Altın %60 / İnci %75 → B.vurur) aynen korunur!
+        if (B.kilitli && B.hedefId) {
+          const kilitHedef = B.hedefTip === 'oyuncu'
+            ? this.oyuncuSim.get(B.hedefId)?.s
+            : B.hedefTip === 'npc'
+              ? this.npcById.get(B.hedefId)?.s
+              : null;
+          if (kilitHedef && kilitHedef.hp > 0) {
+            if (B.vurur !== false) {
+              // İsabet zarı tuttu: hareket eden geminin canlı güvertesine otur!
+              B.px = kilitHedef.x + clamp(B.sapX || 0, -2.6, 2.6);
+              B.pz = kilitHedef.z + clamp(B.sapZ || 0, -2.6, 2.6);
+            } else {
+              // Iska zarı: hareket eden geminin hemen yanına suya sıçra!
+              B.px = kilitHedef.x + (B.sapX || 7);
+              B.pz = kilitHedef.z + (B.sapZ || 7);
+            }
+          }
+        }
         const kritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
         const kritikEk = kritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
         const vurusDmg = Math.max(1, Math.round(hasarSapma(B.hasar || AYAR.hasar) * (1 + kritikEk)));
@@ -1250,7 +1296,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }
         }
       } else {
-        // NPC mermisi: açık denizdeki oyunculara isabet kontrolü
+        // NPC mermisi: batan NPC'nin havadaki mermisi asla hasar vermez!
+        const aticiNpc = this.npcById.get(B.aticiId);
+        if (!aticiNpc || aticiNpc.s.hp <= 0) continue;
         const dmg = hasarSapma(B.hasar || AYAR.hasar);
         const muh = B.muhimmat || 'demir';
         for (const oy of canliOyuncular) {

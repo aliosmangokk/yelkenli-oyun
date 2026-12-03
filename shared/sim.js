@@ -257,13 +257,17 @@ export function hizAc(s) {
   if (s.hp > 0 && s.hizCd <= 0) { s.hizSure = AYAR.hizSure; s.hizCd = AYAR.hizBekleme; return true; }
   return false;
 }
-// Liman güvenli bölgesine girildiğinde gemi otomatik olarak tamir olur.
+// Liman güvenli bölgesine girildiğinde gemi otomatik olarak tamir olur ve yangın söner.
 export function limanTamirAdim(s, dt) {
   const maxHp = s.maxHp || 100;
-  if (s.hp > 0 && s.hp < maxHp && limanda(s.x, s.z)) {
-    s.hp = Math.min(maxHp, s.hp + AYAR.limanTamirHiz * dt);
-    s.limanTamir = true;
-    return true;
+  if (limanda(s.x, s.z)) {
+    s.yanmaSure = 0;
+    s.yanmaTik = 0;
+    if (s.hp > 0 && s.hp < maxHp) {
+      s.hp = Math.min(maxHp, s.hp + AYAR.limanTamirHiz * dt);
+      s.limanTamir = true;
+      return true;
+    }
   }
   s.limanTamir = false;
   return false;
@@ -328,9 +332,9 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
   const bazHasar = stat?.gulleHasar ?? Math.round((agir ? AYAR.ortaHasar : AYAR.hasar) * hasarCarpan);
   for (let i = 0; i < n; i++) {
     const off = agir ? (i - (n - 1) / 2) * 1.1 : (i / Math.max(1, n - 1) - .5) * 8.2 + (rnd() - .5) * .6;
-    let a, l;
+    let a, l, vururMu = true;
     if (isabetOran !== null) {
-      const vururMu = rnd() * 100 < isabetOran;
+      vururMu = rnd() * 100 < isabetOran;
       if (vururMu) {
         const sl = (.75 + rr * .025) * dar, sa = (.55 + rr * .02) * dar;
         a = gs(rnd) * sa; l = gs(rnd) * sl;
@@ -344,11 +348,13 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       const sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar;
       a = gs(rnd) * sa; l = gs(rnd) * sl;
     }
+    const sapX = dx * a - dz * l, sapZ = dz * a + dx * l;
     out.push({
       ox: agir ? x0 + hx * 5.2 + sx * off : x0 + hx * off + sx * sg * 3.15,
       oz: agir ? z0 + hz * 5.2 + sz * off : z0 + hz * off + sz * sg * 3.15,
       off, sg, muhimmat,
-      px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
+      px: tx + sapX, pz: tz + sapZ,
+      sapX, sapZ, vurur: vururMu,
       h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
       ft: AYAR.ucusSure * (.85 + .15 * Math.min(1, rr / AYAR.menzilMax)) * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid,
       hasar: bazHasar,
@@ -391,7 +397,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
         // Zırh delme oranı kalkan arkasından sızan delici hasar verir (max %9 → dengeli!)
         const delici = Math.max(1, Math.round(dmg * (zirhDelme / 100) * 2.2));
         s.hp = Math.max(0, s.hp - delici);
-        if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; }
+        if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; }
       }
       return 2;
     }
@@ -400,9 +406,12 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
     const delmeBonus = 1 + (zirhDelme / 100);
     const gercekDmg = s.tip === 'kraken' ? Math.max(2, Math.round(dmg * krakenCarpan)) : Math.round(dmg * delmeBonus);
     s.hp = Math.max(0, s.hp - gercekDmg);
-    if (muhimmat === 'zincir') s.yavasSure = Math.max(s.yavasSure || 0, 5.0);
-    if (muhimmat === 'alev') s.yanmaSure = Math.max(s.yanmaSure || 0, 4.2);
-    if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; }
+    if (s.hp === 0) {
+      s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0;
+    } else {
+      if (muhimmat === 'zincir') s.yavasSure = Math.max(s.yavasSure || 0, 5.0);
+      if (muhimmat === 'alev') s.yanmaSure = Math.max(s.yanmaSure || 0, 4.2);
+    }
     return 1;
   }
   return 0;
@@ -424,10 +433,12 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
 
 // Düşman yapay zekâsı: Normal NPC'ler 1'er gülle sıkar; Büyük NPC'ler (Büyük Kalyon / Kraken) saniyede 1 "tak-tak" sıkar; Boss 10'da 1 çağrılır!
 export function dusmanAdim(E, p, dt, rnd = Math.random) {
+  // Her tikin başında sonYanma sıfırlanır: batan NPC'de eski alev tikinin sonsuz tekrarlanması önlenir!
+  E.sonYanma = 0;
   // Boss kendi kendine dirilmez: yalnızca 10 NPC batırıldığında main.js tarafından çağrılır!
-  if (E.tip === 'boss' && E.hp <= 0) { E.saldiriSure = 0; E.dead += dt; return null; }
+  if (E.tip === 'boss' && E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; return null; }
   const dirilSure = E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme;
-  if (E.hp <= 0) { E.saldiriSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
+  if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
   if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   E.wt -= dt;
   if (E.wt <= 0 || Math.hypot(E.wx - E.x, E.wz - E.z) < 9) {
@@ -504,8 +515,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
 // Oyuncu battıysa süre sayar; dirilince true döner (çağıran düşmanları uzağa taşır).
 export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
+  p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0;
   p.dead += dt;
-  if (p.dead > AYAR.oyuncuDirilme) { p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.yanmaSure = 0; p.yavasSure = 0; return true; }
+  if (p.dead > AYAR.oyuncuDirilme) { p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
   return false;
 }
 
@@ -513,6 +525,6 @@ export function oyuncuOlumAdim(p, dt) {
 export function hasarVer(s, miktar) {
   if (s.hp <= 0) return false;
   s.hp = Math.max(0, s.hp - miktar);
-  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; return true; }
+  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
   return false;
 }

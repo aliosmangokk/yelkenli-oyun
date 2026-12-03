@@ -515,6 +515,9 @@ ag = agKur({
 
     const liste = (m.gulleler || []).map(g => ({
       ox: g.ox, oz: g.oz, px: g.px, pz: g.pz,
+      sapX: g.sapX || 0, sapZ: g.sapZ || 0,
+      hedefTip: m.hedefTip || '',
+      hedefId: m.hedefId || '',
       h: g.h, t: g.t, ft: g.ft, dx: g.dx, dz: g.dz,
       off: g.off || 0, sg: g.sg || 1,
       muhimmat: m.muhimmat || 'demir',
@@ -601,8 +604,12 @@ ag = agKur({
         oyuncuG.kalkan.vur();
         if (m.hasar > 0) hasarEkrana(`DELİCİ -${m.hasar}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
       } else if (m.hasar > 0) {
-        if (m.muhimmat === 'zincir') oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 5.0);
-        if (m.muhimmat === 'alev') oyuncu.yanmaSure = Math.max(oyuncu.yanmaSure || 0, 4.2);
+        if (oyuncu.hp > 0) {
+          if (m.muhimmat === 'zincir') oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 5.0);
+          if (m.muhimmat === 'alev') oyuncu.yanmaSure = Math.max(oyuncu.yanmaSure || 0, 4.2);
+        } else {
+          oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0;
+        }
         const etiket = m.yanma ? `🔥 -${m.hasar}` : m.kritik ? `KRİTİK -${m.hasar}` : `-${m.hasar}`;
         hasarEkrana(etiket, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
         fx.parla(ana.grup);
@@ -644,7 +651,7 @@ ag = agKur({
     if (m.hedefTip === 'npc') {
       const d = dusmanById.get(m.hedefId);
       if (d) {
-        d.s.hp = 0; d.s.dead = 0;
+        d.s.hp = 0; d.s.dead = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.fitil = 0;
         if (isaretDusman === d) isaretDusman = null;
         const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
         if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
@@ -661,7 +668,7 @@ ag = agKur({
     }
 
     if (m.hedefTip === 'oyuncu' && m.hedefId === ag.id) {
-      oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0;
+      oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0;
       hedef = null; isaretP = null; isaretDusman = null;
       fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1);
       sarsit(1.2, .45); ses.batma(1);
@@ -2021,10 +2028,15 @@ function adim(dt) {
   const animYaricapKare = animYaricap * animYaricap;
   const gorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
 
-  // gülleler (Zero-GC 120-gülle havuzu + 3 InstancedMesh draw call + ekran dışı culling!)
+  // gülleler (Zero-GC 120-gülle havuzu + 3 InstancedMesh draw call + kilitli hareketli hedef takibi + ekran dışı culling!)
+  const hedefKonumBul = (tip, id) => {
+    if (tip === 'oyuncu') return id === ag.id ? oyuncu : uzakOyuncular.get(id)?.s;
+    if (tip === 'npc') return dusmanById.get(id)?.s;
+    return null;
+  };
   const { cikan, inen } = gulleHavuz.adim(dt, gorunurTest, (B, ax, ay, az, nx, ny, nz) => {
     fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir);
-  });
+  }, hedefKonumBul);
   for (let ci = 0; ci < cikan.length; ci++) {
     const B = cikan[ci];
     let ndx = B.dx, ndz = B.dz;
@@ -2218,6 +2230,8 @@ function adim(dt) {
       }
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
     } else {
+      // Batan düşmanın havadaki mermisi asla hasar vermez!
+      if (B.kaynak && B.kaynak.s && B.kaynak.s.hp <= 0) { fx.sicrama(p); return; }
       // Düşman atışlarında da ±%15 hasar sapması + oyuncunun aldığı hasar kırmızı net görünür!
       const oncekiOy = oyuncu.hp;
       const dusmanDmg = hasarSapma(B.hasar || AYAR.hasar);

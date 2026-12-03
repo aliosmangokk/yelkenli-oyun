@@ -58,7 +58,11 @@ export function gulleHavuzKur(S) {
       kritikSans: 0,
       canCalma: 0,
       zirhDelme: 0,
-      kaynak: null
+      kaynak: null,
+      hedefTip: '',
+      hedefId: '',
+      sapX: 0,
+      sapZ: 0
     };
     bosYigin[i] = GULLE_HAVUZ_BOY - 1 - i;
   }
@@ -115,10 +119,14 @@ export function gulleHavuzKur(S) {
     B.canCalma = veri.canCalma || 0;
     B.zirhDelme = veri.zirhDelme || 0;
     B.kaynak = kaynak;
+    B.hedefTip = veri.hedefTip || '';
+    B.hedefId = veri.hedefId || '';
+    B.sapX = veri.sapX || 0;
+    B.sapZ = veri.sapZ || 0;
     return B;
   }
 
-  function adim(dt, gorunurTest, izCb) {
+  function adim(dt, gorunurTest, izCb, hedefBul = null) {
     cikan.length = 0;
     inen.length = 0;
     const sayac = [0, 0, 0];
@@ -130,6 +138,15 @@ export function gulleHavuzKur(S) {
       B.t += dt;
       if (B.t < 0) continue;
 
+      // Kilitli hareketli hedef (PvP/NPC) uçuş sırasında canlı takip edilir → görsel gülle hedefe tam oturur!
+      if (hedefBul && B.hedefId && B.hedefTip) {
+        const hs = hedefBul(B.hedefTip, B.hedefId);
+        if (hs && hs.hp > 0) {
+          B.px = hs.x + B.sapX;
+          B.pz = hs.z + B.sapZ;
+        }
+      }
+
       if (!B.cikti) {
         B.cikti = true;
         cikan.push(B);
@@ -139,6 +156,8 @@ export function gulleHavuzKur(S) {
         inen.push(B);
         B.aktif = false;
         B.kaynak = null;
+        B.hedefTip = '';
+        B.hedefId = '';
         aktifListe[a] = aktifListe[--aktifSayi];
         bosYigin[bosUst++] = idx;
         continue;
