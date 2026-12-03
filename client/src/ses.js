@@ -234,6 +234,36 @@ export function sesKur() {
         o.connect(g); g.connect(ana); o.start(t + i * .09); o.stop(t + i * .09 + .7);
       });
     },
+    // Gemi seyir & dönüş ahşap gıcırtısı: sıcak meşe gövde & halat esneme sesi (0 ses dosyası, hafif, organik aralıklarla).
+    gemiGicirti(hizOran = .5, donusOran = 0) {
+      const aralik = donusOran > .15 ? r(2.6, 4.4) : r(4.0, 7.2);
+      if (hizOran < .18 || !hazir('gicirti', aralik)) return;
+      const t = ctx.currentTime;
+      const siddet = Math.min(1, .28 + hizOran * .42 + donusOran * .45);
+      const sure = r(.42, .88);
+      const tabanFr = r(105, 165);
+      // 1) Düşük-orta meşe gövde esneme rezonansı (ağır ahşap iniltisi)
+      const k1 = ctx.createBufferSource(); k1.buffer = koyuGurultu; k1.playbackRate.value = r(.55, .85);
+      const bp1 = ctx.createBiquadFilter(); bp1.type = 'bandpass'; bp1.Q.value = r(9, 15);
+      bp1.frequency.setValueAtTime(tabanFr, t);
+      bp1.frequency.exponentialRampToValueAtTime(tabanFr * r(.68, 1.38), t + sure * .55);
+      bp1.frequency.exponentialRampToValueAtTime(tabanFr * r(.75, 1.1), t + sure);
+      const g1 = ctx.createGain();
+      zarf(g1, t, sure * .28, .13 * siddet, sure);
+      k1.connect(bp1); bp1.connect(g1); g1.connect(ana);
+      k1.start(t, Math.random() * 1.5); k1.stop(t + sure + .08);
+
+      // 2) Üst ahşap kalas & halat sürtünme tınısı (gerçekçi ince gıcırtı)
+      const k2 = ctx.createBufferSource(); k2.buffer = gurultu; k2.playbackRate.value = r(.4, .7);
+      const bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.Q.value = r(14, 22);
+      const ustFr = tabanFr * r(2.7, 3.6);
+      bp2.frequency.setValueAtTime(ustFr, t + .04);
+      bp2.frequency.exponentialRampToValueAtTime(ustFr * r(.72, 1.24), t + sure * .85);
+      const g2 = ctx.createGain();
+      zarf(g2, t + .04, sure * .22, .048 * siddet, sure * .85);
+      k2.connect(bp2); bp2.connect(g2); g2.connect(ana);
+      k2.start(t + .04, Math.random() * 1.5); k2.stop(t + sure + .08);
+    },
     // 2-B Batan gemi: dev cephanelik infilakı + enkaz parçalanması + derinden yankılanan ağır pirinç batış çanı!
     batma(s = 1) {
       if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .95, sert: true });

@@ -37,7 +37,8 @@ const httpServer = http.createServer((req, res) => {
       engine: 'colyseus',
       tickHz: TICK_HZ,
       surum: OYUN_SURUM,
-      oyuncular: DenizOdasi.aktifOyuncuSayisi
+      oyuncular: DenizOdasi.aktifOyuncuSayisi,
+      aoiTasarrufYuzde: DenizOdasi.aoiTasarrufYuzde
     }));
     return;
   }

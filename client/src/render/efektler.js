@@ -2,14 +2,42 @@ import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { yumusakDoku, doku } from './doku.js';
 import { guverteY } from './gemi.js';
+import { KAMERA_DONUS } from './sahne.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
+// InstancedMesh Batching + Zero-GC Havuz Mimarisi:
+//  - 700 parçacık → 1 atlas + en fazla 3 InstancedMesh draw call (eski: 700 Sprite draw call)
+//  - 420 su köpüğü/şok halkası → 1 atlas + en fazla 2 InstancedMesh draw call (eski: 420 Mesh draw call)
+//  - 10 kırık direk → sabit Zero-GC havuz (eski: her batışta new CylinderGeometry)
 const SICAK = new Set([0xffb347, 0xff6a2a, 0xffd27a, 0x7fe8ff]);
 const tmp = new THREE.Vector3();
 
-// ---- patlama dokuları (bir kez çizilir) ----
-// Ateş topu: üst üste binen karnabahar kümeleri; beyaz-sarı çekirdek, turuncu gövde, kahve is lekeleri.
-const atesDoku = tohum => doku(128, 128, g => {
+// ---- Parçacık Atlası (512×256 · 4×2 kare, her biri 128×128) ----
+const T_YUMUSAK = 0;
+const T_ATES0 = 1;
+const T_ATES1 = 2;
+const T_ATES2 = 3;
+const T_DUMAN = 4;
+const T_HALKA = 5;
+const T_KIYMIK = 6;
+
+const ATLAS_PAD_U = 2 / 512;
+const ATLAS_PAD_V = 2 / 256;
+const ATLAS_TILE_UV = Array.from({ length: 8 }, (_, idx) => {
+  const col = idx & 3;
+  const row = idx >> 2; // 0 = üst satır (v: 0.5..1.0), 1 = alt satır (v: 0.0..0.5)
+  return [
+    col * 0.25 + ATLAS_PAD_U,
+    (1 - row) * 0.5 + ATLAS_PAD_V,
+    0.25 - ATLAS_PAD_U * 2,
+    0.5 - ATLAS_PAD_V * 2
+  ];
+});
+
+function atesCiz(g, ox, oy, tohum) {
+  g.save();
+  g.beginPath(); g.rect(ox, oy, 128, 128); g.clip();
+  g.translate(ox, oy);
   let s = tohum; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 11; i++) {
     const a = r() * 6.283, d = r() * 30, x = 64 + Math.cos(a) * d, y = 66 + Math.sin(a) * d * .85, rad = 20 + r() * 20;
@@ -17,37 +45,68 @@ const atesDoku = tohum => doku(128, 128, g => {
     gr.addColorStop(0, 'rgba(255,253,235,1)'); gr.addColorStop(.35, 'rgba(255,214,110,1)'); gr.addColorStop(.7, 'rgba(240,130,40,.95)'); gr.addColorStop(1, 'rgba(160,60,20,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
   }
-  for (let i = 0; i < 5; i++) { const x = 30 + r() * 68, y = 30 + r() * 68, rad = 6 + r() * 12, gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(90,45,15,.55)'); gr.addColorStop(1, 'rgba(90,45,15,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  for (let i = 0; i < 5; i++) {
+    const x = 30 + r() * 68, y = 30 + r() * 68, rad = 6 + r() * 12;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(90,45,15,.55)'); gr.addColorStop(1, 'rgba(90,45,15,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  g.restore();
+}
+
+const PARCACIK_ATLAS = doku(512, 256, g => {
+  // 0: Yumuşak dairesel parıltı (yumusakDoku eşdeğeri)
+  {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 60);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(.45, 'rgba(255,255,255,.55)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  // 1..3: Ateş topu varyasyonları
+  atesCiz(g, 128, 0, 11);
+  atesCiz(g, 256, 0, 37);
+  atesCiz(g, 384, 0, 91);
+  // 4: Duman (alt satır col 0)
+  {
+    g.save(); g.beginPath(); g.rect(0, 128, 128, 128); g.clip(); g.translate(0, 128);
+    let s = 53; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 12; i++) {
+      const a = r() * 6.283, d = r() * 28, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 18 + r() * 22;
+      const gr = g.createRadialGradient(x, y - rad * .2, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(245,245,245,.75)'); gr.addColorStop(.6, 'rgba(200,200,200,.45)'); gr.addColorStop(1, 'rgba(160,160,160,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill();
+    }
+    g.restore();
+  }
+  // 5: Taktik duman halkası (alt satır col 1)
+  {
+    g.save(); g.translate(128, 128);
+    const gr = g.createRadialGradient(64, 64, 24, 64, 64, 60);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(.48, 'rgba(240,244,248,.12)');
+    gr.addColorStop(.72, 'rgba(246,248,250,.72)');
+    gr.addColorStop(.86, 'rgba(232,238,244,.38)');
+    gr.addColorStop(1, 'rgba(220,228,236,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.restore();
+  }
+  // 6: Tahta kıymığı (alt satır col 2 — tam 128×128 içine orantılı yerleştirilir)
+  {
+    g.save(); g.translate(256, 128);
+    g.fillStyle = '#7a5230';
+    g.beginPath(); g.moveTo(4, 38); g.lineTo(116, 26); g.lineTo(124, 64); g.lineTo(112, 102); g.lineTo(8, 94); g.lineTo(2, 70); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(8, 64, 104, 12);
+    g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(8, 36, 100, 10);
+    g.restore();
+  }
 });
-const ATES = [atesDoku(11), atesDoku(37), atesDoku(91)];
-// Duman: koyu, kabarık, yumuşak kenarlı bulut.
-const DUMAN = doku(128, 128, g => { for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, d = Math.random() * 28, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 18 + Math.random() * 22, gr = g.createRadialGradient(x, y - rad * .2, 0, x, y, rad); gr.addColorStop(0, 'rgba(245,245,245,.75)'); gr.addColorStop(.6, 'rgba(200,200,200,.45)'); gr.addColorStop(1, 'rgba(160,160,160,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 6.283); g.fill(); } });
-// Tahta kıymığı: uzun, kırık uçlu kalas parçası.
-const KIYMIK = doku(64, 16, g => { g.fillStyle = '#7a5230'; g.beginPath(); g.moveTo(2, 5); g.lineTo(58, 3); g.lineTo(63, 8); g.lineTo(56, 13); g.lineTo(4, 12); g.lineTo(0, 9); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(4, 8, 52, 1.5); g.fillStyle = 'rgba(255,220,170,.25)'; g.fillRect(4, 4.5, 50, 1.2); });
-// 1-C: Şeffaf, hızla dağılan taktik duman halkası (ekranı kapatmaz!)
-const HALKA_DUMAN = doku(128, 128, g => {
-  const gr = g.createRadialGradient(64, 64, 24, 64, 64, 60);
-  gr.addColorStop(0, 'rgba(255,255,255,0)');
-  gr.addColorStop(.48, 'rgba(240,244,248,.12)');
-  gr.addColorStop(.72, 'rgba(246,248,250,.72)');
-  gr.addColorStop(.86, 'rgba(232,238,244,.38)');
-  gr.addColorStop(1, 'rgba(220,228,236,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-});
-// 2-B: Suda genişleyen keskin şok dalgası & dönen köpük girdabı halkası
-const SOK_HALKA = doku(128, 128, g => {
-  const gr = g.createRadialGradient(64, 64, 38, 64, 64, 62);
-  gr.addColorStop(0, 'rgba(255,255,255,0)');
-  gr.addColorStop(.55, 'rgba(255,248,230,.12)');
-  gr.addColorStop(.78, 'rgba(255,255,255,.95)');
-  gr.addColorStop(.91, 'rgba(255,240,200,.45)');
-  gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-});
+PARCACIK_ATLAS.minFilter = THREE.LinearFilter;
+PARCACIK_ATLAS.magFilter = THREE.LinearFilter;
+
 // Sürekli 3D Kurdele Arka İz Dokusu (derin okyanus V-dalga kabarması + belirgin parlak lagün köpük şeritleri!)
 const KURDELE_DOKU = doku(128, 128, g => {
   g.clearRect(0, 0, 128, 128);
-  // Yatay (U: 0..1 şerit eni boyunca): belirgin parlak dış V dalga sırtları + ortada katmanlı köpük izi!
   const enGr = g.createLinearGradient(0, 0, 128, 0);
   enGr.addColorStop(0,   'rgba(130, 228, 240, 0)');
   enGr.addColorStop(.10, 'rgba(235, 252, 255, .98)');
@@ -60,7 +119,6 @@ const KURDELE_DOKU = doku(128, 128, g => {
   enGr.addColorStop(1,   'rgba(130, 228, 240, 0)');
   g.fillStyle = enGr;
   g.fillRect(0, 0, 128, 128);
-  // Doğal parlak köpük dalgacıkları (derinlik ve hareket hissi!)
   for (let i = 0; i < 95; i++) {
     const x = 10 + Math.random() * 108, y = Math.random() * 128, r = 2 + Math.random() * 6;
     g.fillStyle = i % 3 === 0 ? 'rgba(255, 255, 255, .44)' : 'rgba(210, 248, 255, .32)';
@@ -70,7 +128,45 @@ const KURDELE_DOKU = doku(128, 128, g => {
 KURDELE_DOKU.wrapS = THREE.ClampToEdgeWrapping;
 KURDELE_DOKU.wrapT = THREE.RepeatWrapping;
 
-// Su-Gemi ilişkisi: gövdenin suyla temas ettiği su hattında ince, şeffaf lagün köpük yakası (waterline collar)
+// ---- Su Köpüğü & Şok Halkası Atlası (256×256 · 2×2 kare) ----
+const K_YUMUSAK = 0;
+const K_SERIT = 1;
+const K_SOK = 2;
+const KOPUK_PAD = 2 / 256;
+const KOPUK_TILE_UV = [
+  [0 + KOPUK_PAD,   0.5 + KOPUK_PAD, 0.5 - KOPUK_PAD * 2, 0.5 - KOPUK_PAD * 2], // 0: yumusak
+  [0.5 + KOPUK_PAD, 0.5 + KOPUK_PAD, 0.5 - KOPUK_PAD * 2, 0.5 - KOPUK_PAD * 2], // 1: kurdele serit
+  [0 + KOPUK_PAD,   0 + KOPUK_PAD,   0.5 - KOPUK_PAD * 2, 0.5 - KOPUK_PAD * 2]  // 2: sok halka
+];
+
+const KOPUK_ATLAS = doku(256, 256, g => {
+  // 0: Yumuşak köpük
+  {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 60);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(.45, 'rgba(255,255,255,.55)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  }
+  // 1: Kurdele şerit
+  if (KURDELE_DOKU.image) g.drawImage(KURDELE_DOKU.image, 128, 0, 128, 128);
+  // 2: Suda genişleyen keskin şok dalgası & dönen köpük girdabı halkası
+  {
+    g.save(); g.translate(0, 128);
+    const gr = g.createRadialGradient(64, 64, 38, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(.55, 'rgba(255,248,230,.12)');
+    gr.addColorStop(.78, 'rgba(255,255,255,.95)');
+    gr.addColorStop(.91, 'rgba(255,240,200,.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.restore();
+  }
+});
+KOPUK_ATLAS.minFilter = THREE.LinearFilter;
+KOPUK_ATLAS.magFilter = THREE.LinearFilter;
+
+// Su-Gemi ilişkisi: gövdenin suyla temas ettiği su hattında ince, şeffaf lagün köpük yakası
 const SU_HATTI = doku(256, 128, g => {
   g.clearRect(0, 0, 256, 128);
   g.save();
@@ -91,51 +187,151 @@ const SU_HATTI = doku(256, 128, g => {
   g.restore();
 });
 
+// Paylaşımlı InstancedMesh Atlas Shader'ı (Three.js r128 uyumlu)
+function instancedAtlasBatch(S, { atlas, kapasite, yatay = false, blending = THREE.NormalBlending, depthTest = true, renderOrder = 4 }) {
+  const geo = new THREE.PlaneGeometry(1, 1);
+  if (yatay) geo.rotateX(-Math.PI / 2);
+  const aColor = new Float32Array(kapasite * 3);
+  const aAlpha = new Float32Array(kapasite);
+  const aTile = new Float32Array(kapasite * 4);
+  const colAttr = new THREE.InstancedBufferAttribute(aColor, 3);
+  const alpAttr = new THREE.InstancedBufferAttribute(aAlpha, 1);
+  const tilAttr = new THREE.InstancedBufferAttribute(aTile, 4);
+  colAttr.setUsage(THREE.DynamicDrawUsage);
+  alpAttr.setUsage(THREE.DynamicDrawUsage);
+  tilAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aColor', colAttr);
+  geo.setAttribute('aAlpha', alpAttr);
+  geo.setAttribute('aTile', tilAttr);
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: atlas } },
+    vertexShader: `
+      attribute vec3 aColor;
+      attribute float aAlpha;
+      attribute vec4 aTile;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        vUv = uv * aTile.zw + aTile.xy;
+        vColor = aColor;
+        vAlpha = aAlpha;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        float a = tex.a * vAlpha;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(tex.rgb * vColor, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest,
+    blending,
+    side: THREE.DoubleSide
+  });
+
+  const mesh = new THREE.InstancedMesh(geo, mat, kapasite);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = renderOrder;
+  mesh.count = 0;
+  S.add(mesh);
+
+  return { mesh, aColor, aAlpha, aTile, colAttr, alpAttr, tilAttr, sayac: 0, onceki: 0 };
+}
+
 export function efektlerKur(S) {
-  // Parçacık havuzu: sabit sayıda sprite önceden yaratılır ve yeniden kullanılır (her efekt için yeni nesne/malzeme yok).
-  const HAVUZ = 700, pts = []; let pi = 0;
-  for (let i = 0; i < HAVUZ; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: yumusakDoku, transparent: true, depthWrite: false })); m.visible = false; m.renderOrder = 4; S.add(m); pts.push({ m, l: 0 }); }
+  // 1) Parçacık Havuzu (700 slot → 3 InstancedMesh draw call, 0 Sprite/Material yaratımı!)
+  const HAVUZ = 700;
+  const pts = new Array(HAVUZ);
+  let pi = 0;
+  for (let i = 0; i < HAVUZ; i++) {
+    pts[i] = {
+      l: 0, L: 1,
+      x: 0, y: 0, z: 0,
+      vx: 0, vy: 0, vz: 0,
+      s: 1, s2: 0, gr: 0, g: 0, o: 1,
+      c1: 0xffffff, c2: null,
+      rot: 0, vr: 0, egri: 0, oran: 1,
+      tile: T_YUMUSAK, kova: 0
+    };
+  }
+  const pKovalar = [
+    instancedAtlasBatch(S, { atlas: PARCACIK_ATLAS, kapasite: HAVUZ, blending: THREE.NormalBlending, depthTest: true, renderOrder: 4 }),
+    instancedAtlasBatch(S, { atlas: PARCACIK_ATLAS, kapasite: HAVUZ, blending: THREE.AdditiveBlending, depthTest: true, renderOrder: 4 }),
+    instancedAtlasBatch(S, { atlas: PARCACIK_ATLAS, kapasite: HAVUZ, blending: THREE.AdditiveBlending, depthTest: false, renderOrder: 5 })
+  ];
+
   // x,y,z konum · vx,vy,vz hız · c renk · s boy · L ömür · g yerçekimi · gr büyüme · add ışıltılı karışım
   function puf(x, y, z, vx, vy, vz, c, s, L, g, gr, add) {
-    const ad = add || SICAK.has(c), P = pts[pi++ % HAVUZ], mt = P.m.material;
-    mt.color.set(c); mt.blending = ad ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = .9; mt.depthTest = true;
-    P.m.position.set(x, y, z); P.m.scale.setScalar(s * 2); P.m.visible = true;
-    mt.map = yumusakDoku; mt.rotation = 0; P.m.scale.y = s * 2;
-    Object.assign(P, { vx, vy, vz, s: s * 2, l: L, L, g, gr, o: ad ? 1 : .85, s2: 0, c2: null, vr: 0, egri: 0, oran: 1 });
+    const ad = add || SICAK.has(c);
+    const P = pts[pi++ % HAVUZ];
+    P.x = x; P.y = y; P.z = z;
+    P.vx = vx; P.vy = vy; P.vz = vz;
+    P.s = s * 2; P.s2 = 0; P.l = L; P.L = L;
+    P.g = g; P.gr = gr; P.o = ad ? 1 : .85;
+    P.c1 = c; P.c2 = null;
+    P.rot = 0; P.vr = 0; P.egri = 0; P.oran = 1;
+    P.tile = T_YUMUSAK;
+    P.kova = ad ? 1 : 0;
   }
-  // Gelişmiş parçacık: doku, renk geçişi (c→c2), hızlı kabarıp yavaş büyüme (s→s2), dönüş (vr), "tut sonra sön" saydamlık (egri=1).
-  const c1 = new THREE.Color(), c2 = new THREE.Color();
-  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tex = yumusakDoku, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1, ust = false }) {
-    const P = pts[pi++ % HAVUZ], mt = P.m.material; mt.depthTest = !ust; // ust: gemi/yelken arkasında kalmasın
-    mt.map = tex; mt.color.set(c); mt.rotation = rot; mt.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending; mt.opacity = o;
-    P.m.position.set(x, y, z); P.m.scale.set(s * oran, s, 1); P.m.visible = true;
-    Object.assign(P, { vx, vy, vz, s, s2, l: L, L, g, gr: 0, o, c1: c, c2: cc2, vr, egri, oran });
+
+  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tile = T_YUMUSAK, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1, ust = false }) {
+    const P = pts[pi++ % HAVUZ];
+    P.x = x; P.y = y; P.z = z;
+    P.vx = vx; P.vy = vy; P.vz = vz;
+    P.s = s; P.s2 = s2; P.l = L; P.L = L;
+    P.g = g; P.gr = 0; P.o = o;
+    P.c1 = c; P.c2 = cc2;
+    P.rot = rot; P.vr = vr; P.egri = egri; P.oran = oran;
+    P.tile = tile;
+    P.kova = ust ? 2 : (add ? 1 : 0);
   }
-  const FG = new THREE.PlaneGeometry(1, 1); FG.rotateX(-Math.PI / 2); const kopuk = []; let ki = 0;
-  for (let i = 0; i < 420; i++) { const m = new THREE.Mesh(FG, new THREE.MeshBasicMaterial({ map: yumusakDoku, transparent: true, depthWrite: false, opacity: 0 })); m.visible = false; m.renderOrder = 2; S.add(m); kopuk.push({ m, l: 0, L: 1, vx: 0, vz: 0, s: 1, sx: 1, sz: 1, o: .45, b: 1.6, vr: 0 }); }
+
+  // 2) Su Köpüğü & Şok Halkası Havuzu (420 slot → 2 InstancedMesh draw call!)
+  const KOPUK_HAVUZ = 420;
+  const kopuk = new Array(KOPUK_HAVUZ);
+  let ki = 0;
+  for (let i = 0; i < KOPUK_HAVUZ; i++) {
+    kopuk[i] = { l: 0, L: 1, x: 0, z: 0, vx: 0, vz: 0, s: 1, sx: 1, sz: 1, o: .45, b: 1.6, rot: 0, vr: 0, c: 0xffffff, tile: K_YUMUSAK, kova: 0 };
+  }
+  const kKovalar = [
+    instancedAtlasBatch(S, { atlas: KOPUK_ATLAS, kapasite: KOPUK_HAVUZ, yatay: true, blending: THREE.NormalBlending, depthTest: true, renderOrder: 2 }),
+    instancedAtlasBatch(S, { atlas: KOPUK_ATLAS, kapasite: KOPUK_HAVUZ, yatay: true, blending: THREE.AdditiveBlending, depthTest: true, renderOrder: 2 })
+  ];
+
   function iz(x, z, vx, vz, s, L, o = .45, b = 1.6) {
-    const f = kopuk[ki++ % kopuk.length];
-    f.m.material.map = yumusakDoku; f.m.material.color.set(0xffffff); f.m.material.blending = THREE.NormalBlending;
-    f.m.position.set(x, 0, z); f.m.rotation.y = 0;
-    Object.assign(f, { vx, vz, s, sx: 1, sz: 1, l: L, L, o, b, vr: 0 }); f.m.visible = true;
+    const f = kopuk[ki++ % KOPUK_HAVUZ];
+    f.x = x; f.z = z; f.vx = vx; f.vz = vz;
+    f.s = s; f.sx = 1; f.sz = 1; f.l = L; f.L = L; f.o = o; f.b = b;
+    f.rot = 0; f.vr = 0; f.c = 0xffffff; f.tile = K_YUMUSAK; f.kova = 0;
   }
-  // 3-B Stilize Lagün Köpük Şeridi (yönlü, keskin parlak turkuaz-beyaz şerit!)
+  // 3-B Stilize Lagün Köpük Şeridi
   function izSerit(x, z, aci, vx, vz, boy = 4.2, en = 1.6, L = 1.45, o = .78, renk = 0xe8feff, b = .85) {
-    const f = kopuk[ki++ % kopuk.length];
-    f.m.material.map = KURDELE_DOKU; f.m.material.color.set(renk); f.m.material.blending = THREE.NormalBlending;
-    f.m.position.set(x, 0, z); f.m.rotation.y = aci;
-    Object.assign(f, { vx, vz, s: 1, sx: boy, sz: en, l: L, L, o, b, vr: 0 }); f.m.visible = true;
+    const f = kopuk[ki++ % KOPUK_HAVUZ];
+    f.x = x; f.z = z; f.vx = vx; f.vz = vz;
+    f.s = 1; f.sx = boy; f.sz = en; f.l = L; f.L = L; f.o = o; f.b = b;
+    f.rot = aci; f.vr = 0; f.c = renk; f.tile = K_SERIT; f.kova = 0;
   }
   // 2-B Suda Genişleyen Şok Halkası / Dönen Girdap Halkası
   function suHalkasi(x, z, basBoy, buyume, L, o = .9, renk = 0xffdf96, add = true, vr = 0) {
-    const f = kopuk[ki++ % kopuk.length];
-    f.m.material.map = SOK_HALKA; f.m.material.color.set(renk); f.m.material.blending = add ? THREE.AdditiveBlending : THREE.NormalBlending;
-    f.m.position.set(x, 0, z); f.m.rotation.y = R() * 6.283;
-    Object.assign(f, { vx: 0, vz: 0, s: basBoy, sx: 1, sz: 1, l: L, L, o, b: buyume, vr }); f.m.visible = true;
+    const f = kopuk[ki++ % KOPUK_HAVUZ];
+    f.x = x; f.z = z; f.vx = 0; f.vz = 0;
+    f.s = basBoy; f.sx = 1; f.sz = 1; f.l = L; f.L = L; f.o = o; f.b = buyume;
+    f.rot = R() * 6.283; f.vr = vr; f.c = renk; f.tile = K_SOK; f.kova = add ? 1 : 0;
   }
 
-  // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Three.js r128 uyumlu ShaderMaterial + per-vertex alpha — asla kopmaz, asla dalganın altında kaybolmaz!)
-  function kurdeleOlustur(N = 44, bazOp = .62) {
+  // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Zero-GC halka tamponlu, %50 kısaltılmış & tüm gemilerde ortak!)
+  function kurdeleOlustur(N = 22, bazOp = .80) {
     const pos = new Float32Array(N * 2 * 3);
     const uv = new Float32Array(N * 2 * 2);
     const alpha = new Float32Array(N * 2);
@@ -185,59 +381,71 @@ export function efektlerKur(S) {
     });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false; mesh.renderOrder = 3; S.add(mesh);
-    return { N, pos, alpha, uv, geo, mat, mesh, bazOp, noktalar: [], toplamDist: 0 };
+    // Önceden ayrılmış düğüm havuzu (her karede { ...bas } üretilmez!)
+    const dugum = Array.from({ length: N }, () => ({ x: 0, z: 0, sx: 0, sz: 1, yas: 0, hiz: 0, olcek: 1, dist: 0 }));
+    return { N, pos, alpha, uv, geo, mat, mesh, bazOp, dugum, len: 0, toplamDist: 0 };
   }
   const kurdeleler = new WeakMap();
+  function kurdeleGizle(s) {
+    const K = kurdeleler.get(s);
+    if (K) { K.mesh.visible = false; K.len = 0; }
+  }
   function kurdeleGuncelle(s, t, dt, olcek, _oyuncuMu) {
-    // Ana gemi ve NPC gemileri birebir aynı, derin ve temiz kıç deniz izini kullanır!
     let K = kurdeleler.get(s);
-    if (!K) { K = kurdeleOlustur(42, .80); kurdeleler.set(s, K); }
+    if (!K) { K = kurdeleOlustur(22, .80); kurdeleler.set(s, K); }
     const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
     const kx = s.x - c * 6.4 * olcek, kz = s.z - sn * 6.4 * olcek;
-    const omur = 2.95;
-    const hizOran = Math.min(1.3, (s.v || 0) / 12);
+    const omur = 1.48; // %50 daha kısa & hafif iz (tüm oyuncu ve NPC gemilerinde birebir aynı!)
+    const maxMesafe = 24 * olcek;
+    const hizOran = Math.min(1.15, (s.v || 0) / 14);
 
-    // Gemi dirilip uzağa ışınlandıysa eski kurdeleyi sıfırla (ekranı kesen çizgi olmasın!)
-    if (K.noktalar.length && Math.hypot(kx - K.noktalar[0].x, kz - K.noktalar[0].z) > 35) {
-      K.noktalar.length = 0;
+    if (K.len > 0 && Math.hypot(kx - K.dugum[0].x, kz - K.dugum[0].z) > 35) {
+      K.len = 0;
     }
 
-    // Mevcut noktaları yaşlandır
-    for (let i = K.noktalar.length - 1; i >= 0; i--) {
-      K.noktalar[i].yas += dt;
-      if (K.noktalar[i].yas > omur) K.noktalar.pop();
+    for (let i = K.len - 1; i >= 0; i--) {
+      K.dugum[i].yas += dt;
+      if (K.dugum[i].yas > omur || (K.toplamDist - K.dugum[i].dist) > maxMesafe) K.len = i;
     }
-    // Gemi hareket ederken baş noktayı sürekli kıça yapıştır + belirli mesafede yeni düğüm ekle (sıfır boşluk!)
+
     if (s.hp > 0 && s.v > .3) {
-      if (!K.noktalar.length) {
+      if (K.len === 0) {
         K.toplamDist = 0;
-        const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: 0 };
-        K.noktalar.unshift(bas, { ...bas, x: kx - c * .6, z: kz - sn * .6, yas: .03, dist: -.6 });
+        const d0 = K.dugum[0], d1 = K.dugum[1];
+        d0.x = kx; d0.z = kz; d0.sx = sx; d0.sz = sz; d0.yas = 0; d0.hiz = hizOran; d0.olcek = olcek; d0.dist = 0;
+        d1.x = kx - c * .6; d1.z = kz - sn * .6; d1.sx = sx; d1.sz = sz; d1.yas = .03; d1.hiz = hizOran; d1.olcek = olcek; d1.dist = -.6;
+        K.len = 2;
       } else {
-        const ikinci = K.noktalar[1] || K.noktalar[0];
+        const ikinci = K.dugum[Math.min(1, K.len - 1)];
         const d = Math.hypot(kx - ikinci.x, kz - ikinci.z);
         K.toplamDist = ikinci.dist + d;
-        const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: K.toplamDist };
-        K.noktalar[0] = bas;
+        const bas = K.dugum[0];
+        bas.x = kx; bas.z = kz; bas.sx = sx; bas.sz = sz; bas.yas = 0; bas.hiz = hizOran; bas.olcek = olcek; bas.dist = K.toplamDist;
         if (d >= 1.52) {
-          K.noktalar.unshift({ ...bas });
-          if (K.noktalar.length > K.N) K.noktalar.pop();
+          const yeniLen = Math.min(K.N, K.len + 1);
+          // Kuyruk düğümünü başa kaydır (0 yeni nesne!)
+          const son = K.dugum[yeniLen - 1];
+          for (let i = yeniLen - 1; i >= 1; i--) K.dugum[i] = K.dugum[i - 1];
+          son.x = kx; son.z = kz; son.sx = sx; son.sz = sz; son.yas = 0; son.hiz = hizOran; son.olcek = olcek; son.dist = K.toplamDist;
+          K.dugum[0] = son;
+          K.len = yeniLen;
         }
       }
     }
 
-    const len = K.noktalar.length;
+    const len = K.len;
     if (len < 2) { K.mesh.visible = false; return; }
     K.mesh.visible = true;
 
-    const ruzgar = s.hizSure > 0;
-    K.mat.uniforms.uColor.value.setRGB(ruzgar ? .84 : .78, ruzgar ? 1.0 : .97, 1.0);
+    // Oyuncu ve NPC gemilerinde birebir aynı temiz lagün izi
+    K.mat.uniforms.uColor.value.setRGB(.78, .97, 1.0);
     for (let i = 0; i < K.N; i++) {
-      const p = K.noktalar[Math.min(i, len - 1)];
-      const k = Math.min(1, p.yas / omur);
+      const p = K.dugum[i < len ? i : len - 1];
+      const kYas = p.yas / omur;
+      const kMes = (K.toplamDist - p.dist) / maxMesafe;
+      const k = Math.min(1, Math.max(kYas, kMes));
       const gorunur = i < len ? 1 : 0;
-      // Kıçta gövde enine uyumlu belirgin başlangıç (1.25), kuyruğa doğru derin lagün V-açılımı
-      const yariEn = (1.25 + k * 3.25 * (.62 + p.hiz * .50)) * p.olcek;
+      const yariEn = (1.22 + k * 2.45 * (.62 + p.hiz * .45)) * p.olcek;
       const lx = p.x - p.sx * yariEn, lz = p.z - p.sz * yariEn;
       const rx = p.x + p.sx * yariEn, rz = p.z + p.sz * yariEn;
       const ly = dalga(lx, lz, t) + .46, ry = dalga(rx, rz, t) + .46;
@@ -245,7 +453,6 @@ export function efektlerKur(S) {
       K.pos[pi3] = lx; K.pos[pi3 + 1] = ly; K.pos[pi3 + 2] = lz;
       K.pos[pi3 + 3] = rx; K.pos[pi3 + 4] = ry; K.pos[pi3 + 5] = rz;
 
-      // Başta yumuşak giriş, ortada derin ve belirgin sürekli köpük izi, sonda pürüzsüz erime!
       const giris = i === 0 ? .36 : Math.min(1, i / 1.8);
       const a = gorunur * giris * Math.pow(1 - k, 1.18) * K.bazOp * Math.min(1, .55 + p.hiz * .60);
       K.alpha[i * 2] = a;
@@ -259,34 +466,54 @@ export function efektlerKur(S) {
     K.geo.attributes.uv.needsUpdate = true;
   }
 
-  // Oyuncu gemisinin suyla temas ettiği su hattı köpük yakası (gemiyi suyun içine gerçekçi oturtur!)
+  // Su hattı köpük yakası (korundu)
   const suHattiMat = new THREE.MeshBasicMaterial({ map: SU_HATTI, transparent: true, opacity: .38, depthWrite: false, color: 0x8be4ee });
   const suHattiMesh = new THREE.Mesh(new THREE.PlaneGeometry(17.8, 6.2), suHattiMat);
   suHattiMesh.geometry.rotateX(-Math.PI / 2);
   suHattiMesh.renderOrder = 3; suHattiMesh.visible = false; S.add(suHattiMesh);
 
-  // 2-B: Kırılıp yana devrilen 3D ahşap direk & seren parçaları (geçici enkaz listesi)
+  // 3) Kırılıp yana devrilen 3D direkler: Zero-GC 10-slot havuz + paylaşımlı geometriler!
   const direkMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: .85 });
   const yirtikYelMat = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: .95, side: THREE.DoubleSide });
+  const direkGeo = new THREE.CylinderGeometry(.18, .28, 12.5, 7);
+  const serenGeo = new THREE.CylinderGeometry(.11, .11, 6.8, 6);
+  const bezGeo = new THREE.PlaneGeometry(5.6, 4.2);
+  const ENKAZ_HAVUZ = 10;
   const enkaz3D = [];
-  function kirikDirekFirlat(x, y, z, h, olcek = 1) {
+  let enkazIdx = 0;
+  for (let i = 0; i < ENKAZ_HAVUZ; i++) {
     const g = new THREE.Group();
-    const direk = new THREE.Mesh(new THREE.CylinderGeometry(.18 * olcek, .28 * olcek, 12.5 * olcek, 7), direkMat);
-    direk.position.y = 6.2 * olcek; g.add(direk);
-    const seren = new THREE.Mesh(new THREE.CylinderGeometry(.11 * olcek, .11 * olcek, 6.8 * olcek, 6), direkMat);
-    seren.rotation.x = Math.PI / 2; seren.position.y = 9.2 * olcek; g.add(seren);
-    const bez = new THREE.Mesh(new THREE.PlaneGeometry(5.6 * olcek, 4.2 * olcek), yirtikYelMat);
-    bez.rotation.y = Math.PI / 2; bez.position.set(.2, 7.1 * olcek, 0); g.add(bez);
-    g.position.set(x, y + 1.8, z);
-    g.rotation.y = h;
+    const direk = new THREE.Mesh(direkGeo, direkMat); direk.position.y = 6.2; g.add(direk);
+    const seren = new THREE.Mesh(serenGeo, direkMat); seren.rotation.x = Math.PI / 2; seren.position.y = 9.2; g.add(seren);
+    const bez = new THREE.Mesh(bezGeo, yirtikYelMat); bez.rotation.y = Math.PI / 2; bez.position.set(.2, 7.1, 0); g.add(bez);
+    g.visible = false;
     S.add(g);
-    const yon = R() < .5 ? 1 : -1;
-    enkaz3D.push({ g, t: 0, maxT: 4.4, yon, olcek, suyaVurdu: false, vx: (R() - .5) * 3.5, vz: (R() - .5) * 3.5 });
+    enkaz3D.push({ g, aktif: false, t: 0, maxT: 4.4, yon: 1, olcek: 1, suyaVurdu: false, vx: 0, vz: 0 });
+  }
+  function kirikDirekFirlat(x, y, z, h, olcek = 1) {
+    const d = enkaz3D[enkazIdx++ % ENKAZ_HAVUZ];
+    d.aktif = true; d.t = 0; d.maxT = 4.4;
+    d.yon = R() < .5 ? 1 : -1;
+    d.olcek = olcek; d.suyaVurdu = false;
+    d.vx = (R() - .5) * 3.5; d.vz = (R() - .5) * 3.5;
+    d.g.scale.setScalar(olcek);
+    d.g.position.set(x, y + 1.8, z);
+    d.g.rotation.set(0, h, 0);
+    d.g.visible = true;
   }
 
   const R = Math.random;
   const zamanli = [], yazilar = [], parlayan = [];
-  // İsabet parlaması: geminin ağlarının üstüne aynı şekilde, eklemeli beyaz bir katman (ilk isabette bir kez kurulur).
+  const c1 = new THREE.Color(), c2 = new THREE.Color();
+  const _m4 = new THREE.Matrix4();
+  const _pos = new THREE.Vector3();
+  const _scl = new THREE.Vector3();
+  const _q = new THREE.Quaternion();
+  const _qRot = new THREE.Quaternion();
+  const _zAxis = new THREE.Vector3(0, 0, 1);
+  const _yAxis = new THREE.Vector3(0, 1, 0);
+
+  // İsabet parlaması: geminin ağlarının üstüne eklemeli beyaz katman (ilk isabette bir kez kurulur).
   function parla(grup, sure = .12) {
     let P = grup.userData.parlama;
     if (!P) {
@@ -298,10 +525,9 @@ export function efektlerKur(S) {
     }
     P.l = P.L = sure; if (!parlayan.includes(P)) parlayan.push(P);
   }
-  // KRİTİK yazısı: altın ışın patlaması, parlayan degrade harfler, altında hasar; "pat" diye büyüyüp oturur, sonra süzülüp söner.
   function kritikYazi(hasar, x, y, z) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), cx = 512, cy = 220;
-    for (let i = 0; i < 18; i++) { // ışın patlaması
+    for (let i = 0; i < 18; i++) {
       const a = i / 18 * 6.283 + .08, a1 = a - .07, a2 = a + .07, r = i % 2 ? 330 : 250;
       const gr = g.createRadialGradient(cx, cy, 20, cx, cy, r); gr.addColorStop(0, 'rgba(255,240,170,.7)'); gr.addColorStop(1, 'rgba(255,170,40,0)');
       g.fillStyle = gr; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r * .62); g.lineTo(cx + Math.cos(a2) * r, cy + Math.sin(a2) * r * .62); g.closePath(); g.fill();
@@ -319,7 +545,6 @@ export function efektlerKur(S) {
     const t = new THREE.CanvasTexture(c), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
     m.position.set(x, y, z); m.renderOrder = 13; m.scale.set(1, .5, 1); S.add(m); yazilar.push({ m, l: 1.7, L: 1.7, pop: true, w: 44 });
   }
-  // Havada yükselip sönen yazı (ör. KRİTİK ATIŞ).
   function yazi(metin, x, y, z, renk, boy = 1) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
     g.font = '900 64px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -327,7 +552,6 @@ export function efektlerKur(S) {
     const t = new THREE.CanvasTexture(c), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false }));
     m.scale.set(26 * boy, 6.5 * boy, 1); m.position.set(x, y, z); m.renderOrder = 12; S.add(m); yazilar.push({ m, l: 1.8, L: 1.8 });
   }
-  // Net, yüksek görünürlüklü yüzen hasar & kritik hasar rakamı (geniş 512×144 tuval, asla kesilmez!)
   function hasarYazi(metin, x, y, z, renk = '#fff6dc', boy = 1, kritik = false) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 144; const g = c.getContext('2d');
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
@@ -359,69 +583,70 @@ export function efektlerKur(S) {
     const sure = kritik ? 1.65 : 1.25;
     yazilar.push({ m, l: sure, L: sure, kucuk: true, pop: kritik, w, h });
   }
+
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
-    puf, iz, izSerit, suHalkasi,
-    // Kesintisiz 3D kurdele kıç izi (ana gemi ve NPC gemileri birebir aynı temiz deniz izini bırakır!)
+    puf, iz, izSerit, suHalkasi, kurdeleGizle,
+    get istatistik() {
+      return {
+        parcacikDrawCalls: pKovalar.reduce((s, b) => s + (b.mesh.count > 0 ? 1 : 0), 0),
+        parcacikAktif: pKovalar.reduce((s, b) => s + b.mesh.count, 0),
+        kopukDrawCalls: kKovalar.reduce((s, b) => s + (b.mesh.count > 0 ? 1 : 0), 0),
+        kopukAktif: kKovalar.reduce((s, b) => s + b.mesh.count, 0)
+      };
+    },
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60) {
       const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : 1);
       suHattiMesh.visible = false;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
     },
-    // 1-C: Keskin, parlak altın-beyaz tracer izi (kalabalık savaşta kristal netliğinde!)
+    // 1-C: Keskin, parlak altın-beyaz tracer izi
     gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
       const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(8, Math.round(L / .85)));
       for (let i = 1; i <= n; i++) {
         const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
         if (agir) {
-          puf2({ x, y, z, vy: .45, tex: ATES[(R() * 3) | 0], c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
+          puf2({ x, y, z, vy: .45, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
           if (R() < .35) puf2({ x, y, z, vx: (R() - .5) * 2.0, vy: .9 + R() * 1.6, vz: (R() - .5) * 2.0, c: 0xffb84a, s: .22, L: .35, g: .6, add: true, egri: 0 });
         } else {
-          // 1-C net altın tracer parıltısı + ince hızla sönen iz
           puf2({ x, y, z, vy: .25, c: dusman ? 0xff9270 : 0xffe096, c2: dusman ? 0x9e5042 : 0xc8b48e, s: .36, s2: .72, L: .28 + R() * .08, o: .82, add: true, egri: 0 });
         }
       }
     },
-    // Düşmanın ateşten önceki fitil parlaması: bordadaki top ağızlarında kabaran turuncu kıvılcımlar (k: 0→1 ilerleme).
     fitil(px, py, pz, k) {
       puf2({ x: px + (R() - .5) * .4, y: py + R() * .3, z: pz + (R() - .5) * .4, c: k > .65 ? 0xfff4c0 : 0xffa53a, s: .7 + k * 1.3, L: .09 + R() * .05, add: true, egri: 0, ust: true });
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
-      if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tex: DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
+      if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
-    // 1-C Net & Temiz Taktik Namlu Efekti: keskin altın flaş + hızla dağılan şeffaf duman halkaları (kalabalık savaşta ekranı kapatmaz!)
     namlu(o, dx, dz, agir = false) {
       const m = agir ? 1.35 : 1;
-      // 1) Keskin parlak altın-beyaz namlu parıltısı
-      puf2({ x: o.x + dx * .75, y: o.y + .25, z: o.z + dz * .75, vx: dx * 3.2, vz: dz * 3.2, tex: yumusakDoku, c: 0xfff8de, s: 1.9 * m, s2: 4.4 * m, L: .13, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * .95, y: o.y + .25, z: o.z + dz * .95, vx: dx * 4.8, vz: dz * 4.8, tex: ATES[(R() * 3) | 0], c: 0xffe288, c2: 0xd65a18, s: 1.9 * m, s2: 3.6 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      // 2) 1-C Şeffaf, ileri fırlayıp hızla dağılan duman halkaları (2–3 adet, 0.55–0.75 sn!)
+      puf2({ x: o.x + dx * .75, y: o.y + .25, z: o.z + dz * .75, vx: dx * 3.2, vz: dz * 3.2, tile: T_YUMUSAK, c: 0xfff8de, s: 1.9 * m, s2: 4.4 * m, L: .13, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .95, y: o.y + .25, z: o.z + dz * .95, vx: dx * 4.8, vz: dz * 4.8, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe288, c2: 0xd65a18, s: 1.9 * m, s2: 3.6 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
       for (let i = 0; i < (agir ? 3 : 2); i++) {
         const sp = (4.8 + i * 2.8) * m;
         puf2({ x: o.x + dx * (.9 + i * .7), y: o.y + .2 + i * .15, z: o.z + dz * (.9 + i * .7), vx: dx * sp, vy: .5 + i * .3, vz: dz * sp,
-          tex: HALKA_DUMAN, c: 0xf4f6f8, c2: 0x9aa4ad, s: (1.2 + i * .4) * m, s2: (4.6 + i * 1.4) * m, L: .55 + i * .12, o: .68, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
+          tile: T_HALKA, c: 0xf4f6f8, c2: 0x9aa4ad, s: (1.2 + i * .4) * m, s2: (4.6 + i * 1.4) * m, L: .55 + i * .12, o: .68, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
       }
-      // 3) Net altın kıvılcımlar
       for (let i = 0; i < (agir ? 7 : 4); i++) {
         const sp = (9 + R() * 10) * m;
         puf2({ x: o.x + dx * .6, y: o.y + .2, z: o.z + dz * .6, vx: dx * sp + (R() - .5) * 4.5, vy: 1.4 + R() * 3.5, vz: dz * sp + (R() - .5) * 4.5, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0, ust: true });
       }
     },
-    // Sinematik heyecanlı isabet patlaması: parlak şok parlaması, güçlü alev topu, kıvılcım sağanağı, dönen tahta kıymıkları, şok halkası ve kara duman.
     patlama(p, t, b = 1.65) {
       const y = dalga(p.x, p.z, t) + 2.2;
-      puf2({ x: p.x, y: y + .6, z: p.z, tex: yumusakDoku, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
+      puf2({ x: p.x, y: y + .6, z: p.z, tile: T_YUMUSAK, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
       const n = 5 + Math.floor(R() * 2);
       for (let i = 0; i < n; i++) {
         const a = R() * 6.283, d = (.6 + R() * 1.7) * b;
         puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.6 * b, z: p.z + Math.sin(a) * d, vx: Math.cos(a) * 2.2, vy: 1.5 + R() * 1.4, vz: Math.sin(a) * 2.2,
-          tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0x6e2e12, s: (2.8 + R()) * b, s2: (6.2 + R() * 2.2) * b, L: 1.05 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .9 });
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xffffff, c2: 0x6e2e12, s: (2.8 + R()) * b, s2: (6.2 + R() * 2.2) * b, L: 1.05 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .9 });
       }
-      for (let i = 0; i < 3; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .9, z: p.z + (R() - .5) * b, tex: ATES[(R() * 3) | 0], c: 0xffdf8c, s: 2.5 * b, s2: 5.4 * b, L: .42, add: true, rot: R() * 6.28, ust: true });
+      for (let i = 0; i < 3; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .9, z: p.z + (R() - .5) * b, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffdf8c, s: 2.5 * b, s2: 5.4 * b, L: .42, add: true, rot: R() * 6.28, ust: true });
       for (let i = 0; i < 5; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1.1, z: p.z + (R() - .5) * 2 * b, vx: (R() - .5) * 1.8, vy: 2.8 + R() * 2.2, vz: (R() - .5) * 1.8,
-        tex: DUMAN, c: 0x6e5e4e, c2: 0x24201c, s: 2.7 * b, s2: (7.8 + R() * 2.5) * b, L: 2.5 + R() * .8, o: .84, rot: R() * 6.28, vr: (R() - .5) * .45 });
+        tile: T_DUMAN, c: 0x6e5e4e, c2: 0x24201c, s: 2.7 * b, s2: (7.8 + R() * 2.5) * b, L: 2.5 + R() * .8, o: .84, rot: R() * 6.28, vr: (R() - .5) * .45 });
       for (let i = 0; i < 18; i++) {
         const a = R() * 6.283, sp = (6 + R() * 11) * Math.sqrt(b);
-        puf2({ x: p.x, y: y + .8, z: p.z, vx: Math.cos(a) * sp, vy: 8 + R() * 10, vz: Math.sin(a) * sp, tex: KIYMIK, c: 0xffffff, s: (.24 + R() * .3) * b, oran: 4.6,
+        puf2({ x: p.x, y: y + .8, z: p.z, vx: Math.cos(a) * sp, vy: 8 + R() * 10, vz: Math.sin(a) * sp, tile: T_KIYMIK, c: 0xffffff, s: (.24 + R() * .3) * b, oran: 4.6,
           L: 1.1 + R() * .5, g: 1.15, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1 });
       }
       for (let i = 0; i < 14; i++) {
@@ -430,7 +655,6 @@ export function efektlerKur(S) {
       }
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; iz(p.x + Math.cos(a) * 1.5, p.z + Math.sin(a) * 1.5, Math.cos(a) * 6.5, Math.sin(a) * 6.5, 1.8, .9, .45, 1.8); }
     },
-    // Kritik atış: beyaz-mavi şok dalgası, büyük ateş topu, havaya fırlayan kıvılcımlar.
     kritik(p, t) {
       const y = dalga(p.x, p.z, t) + 2.5;
       for (let i = 0; i < 3; i++) puf(p.x, y + 1, p.z, 0, .5, 0, i ? 0xbfe8ff : 0xffffff, 3 + i * 1.5, .35 + i * .12, 0, 4, true);
@@ -438,43 +662,36 @@ export function efektlerKur(S) {
       e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
-    // 2-B: Dev Cephanelik İnfilakı — gökyüzüne yükselen dev ateş topu, genişleyen şok dalgası, kırılıp yana devrilen 3D direk, yanan enkaz ve dönen köpük girdabı!
     gemiPatlamasi(mesh, t, olcek = 1) {
       const m = olcek || 1;
       const w0 = mesh.position;
       const y0 = dalga(w0.x, w0.z, t) + 2.4;
 
-      // 1) Anlık dev cephanelik çekirdek flaşı & yükselen mantar ateş topu!
-      puf2({ x: w0.x, y: y0 + 2.5, z: w0.z, tex: yumusakDoku, c: 0xfffce8, s: 8 * m, s2: 24 * m, L: .32, add: true, egri: 0, ust: true });
+      puf2({ x: w0.x, y: y0 + 2.5, z: w0.z, tile: T_YUMUSAK, c: 0xfffce8, s: 8 * m, s2: 24 * m, L: .32, add: true, egri: 0, ust: true });
       for (let i = 0; i < 12; i++) {
         const a = R() * 6.283, d = (1 + R() * 3.8) * m;
         puf2({ x: w0.x + Math.cos(a) * d, y: y0 + R() * 3.5 * m, z: w0.z + Math.sin(a) * d,
           vx: Math.cos(a) * (3 + R() * 3), vy: (4.2 + R() * 5.2) * m, vz: Math.sin(a) * (3 + R() * 3),
-          tex: ATES[(R() * 3) | 0], c: 0xfff0b2, c2: 0x6e2008, s: (4.2 + R() * 2.2) * m, s2: (11.5 + R() * 4.5) * m,
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0b2, c2: 0x6e2008, s: (4.2 + R() * 2.2) * m, s2: (11.5 + R() * 4.5) * m,
           L: 1.45 + R() * .65, rot: R() * 6.28, vr: (R() - .5) * 1.1, ust: i < 5 });
       }
-      // Yükselen kara duman sütunu
       for (let i = 0; i < 10; i++) {
         const a = R() * 6.283, d = R() * 3.5 * m;
         puf2({ x: w0.x + Math.cos(a) * d, y: y0 + 2 + R() * 3, z: w0.z + Math.sin(a) * d,
           vx: Math.cos(a) * 1.8, vy: (5.0 + R() * 3.5) * m, vz: Math.sin(a) * 1.8,
-          tex: DUMAN, c: 0x4e3c2e, c2: 0x161310, s: 4.5 * m, s2: (14 + R() * 5) * m, L: 3.1 + R() * 1.1, o: .84, rot: R() * 6.28, vr: (R() - .5) * .5 });
+          tile: T_DUMAN, c: 0x4e3c2e, c2: 0x161310, s: 4.5 * m, s2: (14 + R() * 5) * m, L: 3.1 + R() * 1.1, o: .84, rot: R() * 6.28, vr: (R() - .5) * .5 });
       }
-      // 2) Suda hızla genişleyen çift şok dalgası halkası (altın-turuncu + beyaz köpük)
       suHalkasi(w0.x, w0.z, 6 * m, 6.2, 1.15, .95, 0xffcb78, true, .4);
       suHalkasi(w0.x, w0.z, 4 * m, 5.2, 1.55, .82, 0xe8fbff, false, -.3);
-      // 3) Dönen batış köpük girdabı (batış boyunca gemiyi yutan beyaz girdap halkaları!)
       for (let k = 0; k < 3; k++) {
         zamanli.push({ k: .25 + k * .55, f: () => suHalkasi(w0.x, w0.z, (9 + k * 2.5) * m, 1.35, 2.2, .65, 0xd8fbff, false, 1.8) });
       }
-      // 4) Kırılıp yana devrilen gerçek 3D ahşap direk & seren!
       kirikDirekFirlat(w0.x, y0 - 1.5, w0.z, mesh.rotation.y || 0, m);
-      // 5) 360° uçuşan tahta kıymıkları + yanan kor enkaz parçaları!
       for (let i = 0; i < 30; i++) {
         const a = R() * 6.283, sp = (8 + R() * 15) * Math.sqrt(m);
         puf2({ x: w0.x + (R() - .5) * 4, y: y0 + 1.5, z: w0.z + (R() - .5) * 4,
           vx: Math.cos(a) * sp, vy: 11 + R() * 13, vz: Math.sin(a) * sp,
-          tex: KIYMIK, c: i % 3 === 0 ? 0xffb868 : 0xffffff, s: (.30 + R() * .34) * m, oran: 4.8,
+          tile: T_KIYMIK, c: i % 3 === 0 ? 0xffb868 : 0xffffff, s: (.30 + R() * .34) * m, oran: 4.8,
           L: 1.5 + R() * .7, g: 1.25, rot: R() * 6.28, vr: (R() - .5) * 22, egri: 1 });
       }
       for (let i = 0; i < 24; i++) {
@@ -482,7 +699,6 @@ export function efektlerKur(S) {
         puf2({ x: w0.x, y: y0 + 2, z: w0.z, vx: Math.cos(a) * sp, vy: 10 + R() * 14, vz: Math.sin(a) * sp,
           c: i % 2 ? 0xffe88c : 0xff6a1a, s: (.48 + R() * .32) * m, L: .95 + R() * .65, g: 1.05, add: true, egri: 0, ust: true });
       }
-      // 6) Artçı cephanelik patlamaları
       [[.32, 4], [.74, -5], [1.18, 1]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
         const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .6, (R() - .5) * 2.5));
         e.patlama({ x: w.x, y: w.y, z: w.z }, tt, (2.2 + R() * .6) * m);
@@ -490,55 +706,162 @@ export function efektlerKur(S) {
       } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
+    // Zero-GC Sinematik Su Sıçraması: dikey beyaz-turkuaz su sütunu + parlak damlacık tacı + genişleyen çift köpük şok halkası (0 yeni nesne!)
     sicrama(p) {
-      for (let i = 0; i < 7; i++) puf(p.x + (R() - .5) * .6, p.y + .3, p.z + (R() - .5) * .6, (R() - .5) * .6, 9 + R() * 7, (R() - .5) * .6, 0xffffff, .55 + R() * .3, 1.1, .75, 1.3);
-      for (let i = 0; i < 10; i++) { const a = R() * 6.283, sp = 1.5 + R() * 3; puf(p.x, p.y + .3, p.z, Math.cos(a) * sp, 4 + R() * 5, Math.sin(a) * sp, 0xeefcff, .3 + R() * .2, 1, 1, .2); }
-      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; iz(p.x + Math.cos(a) * .8, p.z + Math.sin(a) * .8, Math.cos(a) * 4.5, Math.sin(a) * 4.5, 1.8, 1.8); }
+      // 1) Merkez fışkıran yüksek su sütunu (6 parçacık, InstancedMesh havuzundan)
+      for (let i = 0; i < 6; i++) {
+        const a = R() * 6.283, d = R() * .75;
+        puf2({
+          x: p.x + Math.cos(a) * d, y: p.y + .35, z: p.z + Math.sin(a) * d,
+          vx: Math.cos(a) * (.4 + R() * 1.1), vy: 11.5 + R() * 9.5, vz: Math.sin(a) * (.4 + R() * 1.1),
+          tile: T_YUMUSAK, c: i < 3 ? 0xffffff : 0xc8f6ff, c2: 0x9ce8f5,
+          s: 1.05 + R() * .65, s2: 2.7 + R() * 1.3, L: .78 + R() * .34, g: 1.08, o: .92, egri: 1
+        });
+      }
+      // 2) Dışa serpilen parlak su damlacıkları (9 parçacık)
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * 6.283 + R() * .4, sp = 2.6 + R() * 4.2;
+        puf2({
+          x: p.x + Math.cos(a) * .5, y: p.y + .5, z: p.z + Math.sin(a) * .5,
+          vx: Math.cos(a) * sp, vy: 6.2 + R() * 6.5, vz: Math.sin(a) * sp,
+          tile: T_YUMUSAK, c: i % 2 ? 0xffffff : 0xdbfaff,
+          s: .52 + R() * .34, s2: .85, L: .65 + R() * .32, g: 1.25, o: .88, egri: 0
+        });
+      }
+      // 3) Suda genişleyen keskin çift şok köpük halkası + 6 yayılan köpük parçası (0 GC)
+      suHalkasi(p.x, p.z, 2.6, 3.8, .92, .90, 0xeefcff, false, .35);
+      suHalkasi(p.x, p.z, 1.5, 2.4, 1.25, .62, 0xa8efff, false, -.25);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * 6.283 + R() * .3;
+        iz(p.x + Math.cos(a) * 1.0, p.z + Math.sin(a) * 1.0, Math.cos(a) * 4.8, Math.sin(a) * 4.8, 1.9, 1.35, .58, 1.5);
+      }
     },
-    // Hasarlı gemide güverte alevi ve duman (can < 60).
     yangin(mesh, hp, dt) {
-      if (hp >= 60) return; const k = hp <= 0 ? 3 : hp < 30 ? 2 : 1; // hp<=0: batarken yoğun yangın
-      if (R() < dt * 16 * k) { const rx = (R() - .5) * 10, rz = (R() - .5) * 2.5, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + .5, rz)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5) * .6, vy: 2.5 + R() * 2.5, vz: (R() - .5) * .6, tex: ATES[(R() * 3) | 0], c: 0xffffff, c2: 0xa04a1a, s: .9 + R() * .5, s2: .4, L: .6, rot: R() * 6.28, vr: (R() - .5) * 2 }); }
-      if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), tex: DUMAN, c: k > 1 ? 0x3a3430 : 0x7a7068, c2: 0x222020, s: 1.4 + R() * .6, s2: 4.5 + R() * 1.5, L: 2.4, o: .75, rot: R() * 6.28, vr: (R() - .5) * .5 }); }
+      if (hp >= 60) return; const k = hp <= 0 ? 3 : hp < 30 ? 2 : 1;
+      if (R() < dt * 16 * k) { const rx = (R() - .5) * 10, rz = (R() - .5) * 2.5, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + .5, rz)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5) * .6, vy: 2.5 + R() * 2.5, vz: (R() - .5) * .6, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffffff, c2: 0xa04a1a, s: .9 + R() * .5, s2: .4, L: .6, rot: R() * 6.28, vr: (R() - .5) * 2 }); }
+      if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), tile: T_DUMAN, c: k > 1 ? 0x3a3430 : 0x7a7068, c2: 0x222020, s: 1.4 + R() * .6, s2: 4.5 + R() * 1.5, L: 2.4, o: .75, rot: R() * 6.28, vr: (R() - .5) * .5 }); }
     },
-    guncelle(dt, t) {
+    guncelle(dt, t, gorunurTest = null) {
       for (let i = parlayan.length - 1; i >= 0; i--) { const P = parlayan[i]; P.l -= dt; const o = Math.max(0, P.l / P.L) * .85; P.mat.opacity = o; P.mat.visible = o > 0; if (P.l <= 0) parlayan.splice(i, 1); }
       for (let i = zamanli.length - 1; i >= 0; i--) { const z = zamanli[i]; z.k -= dt; if (z.k <= 0) { z.f(t); zamanli.splice(i, 1); } }
       for (let i = yazilar.length - 1; i >= 0; i--) {
         const Y = yazilar[i]; Y.l -= dt; if (Y.l <= 0) { S.remove(Y.m); Y.m.material.map.dispose(); Y.m.material.dispose(); yazilar.splice(i, 1); continue; }
         const k = Y.l / Y.L;
-        if (Y.pop) { // pat diye büyü (0.12 sn), otur, hafif titre, sonra yüksel ve sön
-          const t = Y.L - Y.l, b = t < .12 ? .35 + 1.1 * (t / .12) : t < .26 ? 1.45 - .45 * ((t - .12) / .14) : 1 + (t - .26) * .05;
+        if (Y.pop) {
+          const tt = Y.L - Y.l, b = tt < .12 ? .35 + 1.1 * (tt / .12) : tt < .26 ? 1.45 - .45 * ((tt - .12) / .14) : 1 + (tt - .26) * .05;
           const hh = Y.h || Y.w * .5;
-          Y.m.scale.set(Y.w * b, hh * b, 1); Y.m.material.rotation = t < .35 ? Math.sin(t * 55) * .025 * (1 - t / .35) : 0;
-          Y.m.position.y += dt * (t > .4 ? 8.5 : 3.5); Y.m.material.opacity = Math.min(1, k * 2.8);
+          Y.m.scale.set(Y.w * b, hh * b, 1); Y.m.material.rotation = tt < .35 ? Math.sin(tt * 55) * .025 * (1 - tt / .35) : 0;
+          Y.m.position.y += dt * (tt > .4 ? 8.5 : 3.5); Y.m.material.opacity = Math.min(1, k * 2.8);
         } else if (Y.kucuk) {
           Y.m.position.y += dt * 8.5; Y.m.material.opacity = Math.min(1, k * 2.4);
           const b = 1 + (1 - k) * .12; Y.m.scale.set(Y.w * b, Y.h * b, 1);
         } else { Y.m.position.y += dt * 6; Y.m.material.opacity = Math.min(1, k * 2.5); const b = 1 + (1 - k) * .25; Y.m.scale.set(26 * b, 6.5 * b, 1); }
       }
+
+      // 1) Parçacık InstancedMesh Batch güncellemesi (3 kova → max 3 draw call!)
+      pKovalar[0].sayac = pKovalar[1].sayac = pKovalar[2].sayac = 0;
       for (let i = 0; i < HAVUZ; i++) {
-        const P = pts[i]; if (P.l <= 0) continue; P.l -= dt;
-        if (P.l <= 0) { P.m.visible = false; continue; }
-        const k = P.l / P.L; P.vy -= P.g * 14 * dt; P.m.position.x += P.vx * dt; P.m.position.y += P.vy * dt; P.m.position.z += P.vz * dt; P.vx *= .97; P.vz *= .97;
+        const P = pts[i];
+        if (P.l <= 0) continue;
+        P.l -= dt;
+        if (P.l <= 0) continue;
+        P.vy -= P.g * 14 * dt;
+        P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
+        P.vx *= .97; P.vz *= .97;
+        if (P.vr) P.rot += P.vr * dt;
+
+        // Görünür alan dışındaki parçacıklar GPU'ya yüklenmez
+        if (gorunurTest && !gorunurTest(P.x, P.z)) continue;
+
+        const k = P.l / P.L;
         const sc = P.s2 ? P.s + (P.s2 - P.s) * (1 - k * k * k) : Math.max(.01, P.s * (1 + (1 - k) * P.gr));
-        P.m.scale.set(sc * P.oran, sc, 1); const mt = P.m.material;
-        mt.opacity = P.o * (P.egri ? Math.min(1, k * 2.2) : k);
-        if (P.vr) mt.rotation += P.vr * dt;
-        if (P.c2 !== null) { c1.set(P.c1); c2.set(P.c2); mt.color.copy(c1).lerp(c2, Math.min(1, Math.max(0, (1 - k) - .3) * 1.9)); } // önce sıcak beyaz-sarı, sonra kahve is
+        const alpha = P.o * (P.egri ? Math.min(1, k * 2.2) : k);
+        if (alpha <= .004) continue;
+
+        const b = pKovalar[P.kova];
+        const idx = b.sayac++;
+        _pos.set(P.x, P.y, P.z);
+        if (P.rot) { _qRot.setFromAxisAngle(_zAxis, P.rot); _q.copy(KAMERA_DONUS).multiply(_qRot); }
+        else _q.copy(KAMERA_DONUS);
+        _scl.set(sc * P.oran, sc, 1);
+        _m4.compose(_pos, _q, _scl);
+        b.mesh.setMatrixAt(idx, _m4);
+
+        c1.setHex(P.c1);
+        if (P.c2 !== null) {
+          c2.setHex(P.c2);
+          c1.lerp(c2, Math.min(1, Math.max(0, (1 - k) - .3) * 1.9));
+        }
+        const i3 = idx * 3;
+        b.aColor[i3] = c1.r; b.aColor[i3 + 1] = c1.g; b.aColor[i3 + 2] = c1.b;
+        b.aAlpha[idx] = alpha;
+        const uv = ATLAS_TILE_UV[P.tile];
+        const i4 = idx * 4;
+        b.aTile[i4] = uv[0]; b.aTile[i4 + 1] = uv[1]; b.aTile[i4 + 2] = uv[2]; b.aTile[i4 + 3] = uv[3];
       }
-      kopuk.forEach(f => {
-        if (!f.m.visible) return; f.l -= dt; if (f.l <= 0) { f.m.visible = false; return; }
-        const k = f.l / f.L; f.m.position.x += f.vx * dt; f.m.position.z += f.vz * dt; f.m.position.y = dalga(f.m.position.x, f.m.position.z, t) + .30;
+      for (let k = 0; k < 3; k++) {
+        const b = pKovalar[k];
+        b.mesh.count = b.sayac;
+        if (b.sayac > 0 || b.onceki > 0) {
+          b.mesh.instanceMatrix.needsUpdate = true;
+          b.colAttr.needsUpdate = true;
+          b.alpAttr.needsUpdate = true;
+          b.tilAttr.needsUpdate = true;
+          b.onceki = b.sayac;
+        }
+      }
+
+      // 2) Su Köpüğü & Şok Halkası InstancedMesh Batch güncellemesi (2 kova → max 2 draw call!)
+      kKovalar[0].sayac = kKovalar[1].sayac = 0;
+      for (let i = 0; i < KOPUK_HAVUZ; i++) {
+        const f = kopuk[i];
+        if (f.l <= 0) continue;
+        f.l -= dt;
+        if (f.l <= 0) continue;
+        f.x += f.vx * dt; f.z += f.vz * dt;
+        if (f.vr) f.rot += f.vr * dt;
+
+        if (gorunurTest && !gorunurTest(f.x, f.z)) continue;
+
+        const k = f.l / f.L;
+        const alpha = f.o * k;
+        if (alpha <= .004) continue;
+
+        const b = kKovalar[f.kova];
+        const idx = b.sayac++;
         const sc = f.s * (1 + (1 - k) * f.b);
-        f.m.scale.set(sc * (f.sx || 1), 1, sc * (f.sz || 1));
-        if (f.vr) f.m.rotation.y += f.vr * dt;
-        f.m.material.opacity = f.o * k;
-      });
-      // 2-B: Kırılıp yana devrilen 3D direk animasyonu
-      for (let i = enkaz3D.length - 1; i >= 0; i--) {
-        const d = enkaz3D[i]; d.t += dt;
-        if (d.t >= d.maxT) { S.remove(d.g); enkaz3D.splice(i, 1); continue; }
+        _pos.set(f.x, dalga(f.x, f.z, t) + .30, f.z);
+        _q.setFromAxisAngle(_yAxis, f.rot);
+        _scl.set(sc * f.sx, 1, sc * f.sz);
+        _m4.compose(_pos, _q, _scl);
+        b.mesh.setMatrixAt(idx, _m4);
+
+        c1.setHex(f.c);
+        const i3 = idx * 3;
+        b.aColor[i3] = c1.r; b.aColor[i3 + 1] = c1.g; b.aColor[i3 + 2] = c1.b;
+        b.aAlpha[idx] = alpha;
+        const uv = KOPUK_TILE_UV[f.tile];
+        const i4 = idx * 4;
+        b.aTile[i4] = uv[0]; b.aTile[i4 + 1] = uv[1]; b.aTile[i4 + 2] = uv[2]; b.aTile[i4 + 3] = uv[3];
+      }
+      for (let k = 0; k < 2; k++) {
+        const b = kKovalar[k];
+        b.mesh.count = b.sayac;
+        if (b.sayac > 0 || b.onceki > 0) {
+          b.mesh.instanceMatrix.needsUpdate = true;
+          b.colAttr.needsUpdate = true;
+          b.alpAttr.needsUpdate = true;
+          b.tilAttr.needsUpdate = true;
+          b.onceki = b.sayac;
+        }
+      }
+
+      // 3) Kırılıp yana devrilen 3D direk havuzu
+      for (let i = 0; i < ENKAZ_HAVUZ; i++) {
+        const d = enkaz3D[i];
+        if (!d.aktif) continue;
+        d.t += dt;
+        if (d.t >= d.maxT) { d.aktif = false; d.g.visible = false; continue; }
         const dev = Math.min(1, d.t / 1.05);
         d.g.rotation.x = d.yon * (dev * dev) * (Math.PI * .52);
         d.g.position.x += d.vx * dt * Math.max(.1, 1 - d.t * .35);
@@ -705,9 +1028,10 @@ export function canCubugu(_S, ayar = {}) {
   return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, sil };
 }
 
-// Gemiyi saran saydam kalkan balonu (kenarları parlayan).
+// Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).
+const KALKAN_GEO = new THREE.SphereGeometry(1, 24, 16);
 export function kalkanBalonu(S, renk) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({
+  const m = new THREE.Mesh(KALKAN_GEO, new THREE.ShaderMaterial({
     uniforms: { c: { value: new THREE.Color(renk) }, t: { value: 0 }, a: { value: 0 } },
     vertexShader: `varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform vec3 c;uniform float t;uniform float a;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);float b=.5+.5*sin(t*4.+vN.y*9.+vN.x*5.);gl_FragColor=vec4(c*(.5+f*1.6),clamp((.06+f*.7)*a*(.8+.2*b),0.,1.));}`,

@@ -186,47 +186,53 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
   return m;
 }
 
-// Suda yüzen altın parlayan ganimet sandığı (+ yukarı uzanan ince ışık sütunu)
+// Suda yüzen altın parlayan ganimet sandığı (+ paylaşımlı geometriler → 0 geometri tekrarı!)
 const SANDIK_AHSAP = new THREE.MeshStandardMaterial({ color: 0x6b3e1a, roughness: .7 });
 const SANDIK_ALTIN = new THREE.MeshStandardMaterial({ color: 0xffd25a, emissive: 0xd9921a, emissiveIntensity: .65, roughness: .3, metalness: .65 });
+const SANDIK_KUTU_G = new THREE.BoxGeometry(2.6, 1.7, 1.9);
+const SANDIK_BANT_G = new THREE.BoxGeometry(2.72, .32, 2.02);
+const SANDIK_KILIT_G = new THREE.BoxGeometry(.48, .52, 2.08);
+const SANDIK_SUTUN_NORMAL_G = new THREE.CylinderGeometry(.25, 1.25, 11, 10, 1, true);
+const SANDIK_SUTUN_NADIR_G = new THREE.CylinderGeometry(.25, 1.25, 16, 10, 1, true);
+const SANDIK_HALKA_G = new THREE.RingGeometry(2.1, 2.6, 20);
+const SANDIK_SUTUN_NORMAL_M = new THREE.MeshBasicMaterial({ color: 0xffd566, transparent: true, opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const SANDIK_SUTUN_NADIR_M = new THREE.MeshBasicMaterial({ color: 0x5effb8, transparent: true, opacity: .38, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const SANDIK_HALKA_NORMAL_M = new THREE.MeshBasicMaterial({ color: 0xffd566, transparent: true, opacity: .65, side: THREE.DoubleSide, depthWrite: false });
+const SANDIK_HALKA_NADIR_M = new THREE.MeshBasicMaterial({ color: 0x5effb8, transparent: true, opacity: .65, side: THREE.DoubleSide, depthWrite: false });
+
 export function sandikYap(nadir = false) {
   const g = new THREE.Group();
-  const kutu = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.7, 1.9), SANDIK_AHSAP);
+  const kutu = new THREE.Mesh(SANDIK_KUTU_G, SANDIK_AHSAP);
   kutu.position.y = .85; kutu.castShadow = true; g.add(kutu);
-  const bant = new THREE.Mesh(new THREE.BoxGeometry(2.72, .32, 2.02), SANDIK_ALTIN);
+  const bant = new THREE.Mesh(SANDIK_BANT_G, SANDIK_ALTIN);
   bant.position.y = 1.25; g.add(bant);
-  const kilit = new THREE.Mesh(new THREE.BoxGeometry(.48, .52, 2.08), SANDIK_ALTIN);
+  const kilit = new THREE.Mesh(SANDIK_KILIT_G, SANDIK_ALTIN);
   kilit.position.y = 1.05; g.add(kilit);
 
-  // Uzaktan görülen altın/zümrüt ışık sütunu
-  const isikRenk = nadir ? 0x5effb8 : 0xffd566;
-  const sutun = new THREE.Mesh(
-    new THREE.CylinderGeometry(.25, 1.25, nadir ? 16 : 11, 10, 1, true),
-    new THREE.MeshBasicMaterial({ color: isikRenk, transparent: true, opacity: nadir ? .38 : .26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
-  );
+  const sutun = new THREE.Mesh(nadir ? SANDIK_SUTUN_NADIR_G : SANDIK_SUTUN_NORMAL_G, nadir ? SANDIK_SUTUN_NADIR_M : SANDIK_SUTUN_NORMAL_M);
   sutun.position.y = nadir ? 8.5 : 6;
   g.add(sutun);
 
-  const halka = new THREE.Mesh(
-    new THREE.RingGeometry(2.1, 2.6, 20),
-    new THREE.MeshBasicMaterial({ color: isikRenk, transparent: true, opacity: .65, side: THREE.DoubleSide, depthWrite: false })
-  );
+  const halka = new THREE.Mesh(SANDIK_HALKA_G, nadir ? SANDIK_HALKA_NADIR_M : SANDIK_HALKA_NORMAL_M);
   halka.rotation.x = -Math.PI / 2; halka.position.y = .3; g.add(halka);
   g.userData.sutun = sutun; g.userData.halka = halka;
   return g;
 }
 
-// 6: Suda yüzen Barut Fıçısı (Deniz Mayını)
+// 6: Suda yüzen Barut Fıçısı (Deniz Mayını — paylaşımlı geometriler)
 const FICI_GOVDE = new THREE.MeshStandardMaterial({ color: 0x3b1e12, roughness: .75 });
 const FICI_KIZIL = new THREE.MeshStandardMaterial({ color: 0xd93224, emissive: 0x6b1008, emissiveIntensity: .55, roughness: .4 });
+const FICI_GOV_G = new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10);
+const FICI_SERIT_G = new THREE.CylinderGeometry(1.16, 1.16, .48, 10);
+const FICI_HALKA_G = new THREE.RingGeometry(8.6, 9.2, 28);
 export function ficiYap() {
   const g = new THREE.Group();
-  const gov = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.2, 10), FICI_GOVDE);
+  const gov = new THREE.Mesh(FICI_GOV_G, FICI_GOVDE);
   gov.position.y = .7; gov.castShadow = true; g.add(gov);
-  const serit = new THREE.Mesh(new THREE.CylinderGeometry(1.16, 1.16, .48, 10), FICI_KIZIL);
+  const serit = new THREE.Mesh(FICI_SERIT_G, FICI_KIZIL);
   serit.position.y = .95; g.add(serit);
   const tehlike = new THREE.Mesh(
-    new THREE.RingGeometry(8.6, 9.2, 28),
+    FICI_HALKA_G,
     new THREE.MeshBasicMaterial({ color: 0xff5a3a, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false })
   );
   tehlike.rotation.x = -Math.PI / 2; tehlike.position.y = .25; g.add(tehlike);
@@ -234,40 +240,65 @@ export function ficiYap() {
   return g;
 }
 
-// 4: 3D Zıpkın & Halat efekti havuzu
+// 4: 3D Zıpkın & Halat efekti — sabit 12-slot Zero-GC havuz!
 export function zipkinEfektKur(S) {
-  const aktif = [];
+  const HAVUZ = 12;
   const mizrakG = new THREE.CylinderGeometry(.08, .18, 4.4, 6);
   mizrakG.rotateX(Math.PI / 2);
   const mizrakM = new THREE.MeshStandardMaterial({ color: 0xe6f0ff, emissive: 0x45a8ff, emissiveIntensity: .6, metalness: .7, roughness: .25 });
-  const ipM = new THREE.LineBasicMaterial({ color: 0xf2d9a0, transparent: true, opacity: .88 });
+  const slotlar = [];
+  let idx = 0;
+
+  for (let i = 0; i < HAVUZ; i++) {
+    const m = new THREE.Mesh(mizrakG, mizrakM);
+    m.visible = false;
+    S.add(m);
+    const posArr = new Float32Array(6);
+    const ipG = new THREE.BufferGeometry();
+    ipG.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    const ipM = new THREE.LineBasicMaterial({ color: 0xf2d9a0, transparent: true, opacity: .88 });
+    const ip = new THREE.Line(ipG, ipM);
+    ip.visible = false;
+    ip.frustumCulled = false;
+    S.add(ip);
+    slotlar.push({ m, ip, posArr, aktif: false, ox: 0, oy: 0, oz: 0, tx: 0, ty: 0, tz: 0, t: 0, L: .48 });
+  }
 
   function firlat(ox, oy, oz, tx, ty, tz) {
-    const m = new THREE.Mesh(mizrakG, mizrakM);
-    m.position.set(ox, oy, oz);
-    m.lookAt(tx, ty, tz);
-    S.add(m);
-    const ipG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(ox, oy, oz), new THREE.Vector3(ox, oy, oz)]);
-    const ip = new THREE.Line(ipG, ipM.clone());
-    S.add(ip);
-    aktif.push({ m, ip, ox, oy, oz, tx, ty, tz, t: 0, L: .48 });
+    const z = slotlar[idx++ % HAVUZ];
+    z.aktif = true;
+    z.ox = ox; z.oy = oy; z.oz = oz;
+    z.tx = tx; z.ty = ty; z.tz = tz;
+    z.t = 0; z.L = .48;
+    z.m.position.set(ox, oy, oz);
+    z.m.lookAt(tx, ty, tz);
+    z.m.visible = true;
+    z.posArr[0] = ox; z.posArr[1] = oy; z.posArr[2] = oz;
+    z.posArr[3] = ox; z.posArr[4] = oy; z.posArr[5] = oz;
+    z.ip.geometry.attributes.position.needsUpdate = true;
+    z.ip.material.opacity = .88;
+    z.ip.visible = true;
   }
 
   function guncelle(dt) {
-    for (let i = aktif.length - 1; i >= 0; i--) {
-      const z = aktif[i]; z.t += dt;
+    for (let i = 0; i < HAVUZ; i++) {
+      const z = slotlar[i];
+      if (!z.aktif) continue;
+      z.t += dt;
+      if (z.t >= z.L) {
+        z.aktif = false;
+        z.m.visible = false;
+        z.ip.visible = false;
+        continue;
+      }
       const k = Math.min(1, z.t / .22);
       const x = z.ox + (z.tx - z.ox) * k, y = z.oy + (z.ty - z.oy) * k + Math.sin(k * Math.PI) * 2.2, zz = z.oz + (z.tz - z.oz) * k;
       z.m.position.set(x, y, zz);
-      const pos = z.ip.geometry.attributes.position;
-      pos.setXYZ(1, x, y, zz); pos.needsUpdate = true;
+      z.posArr[3] = x; z.posArr[4] = y; z.posArr[5] = zz;
+      z.ip.geometry.attributes.position.needsUpdate = true;
       if (z.t > .25) {
         const sol = Math.max(0, 1 - (z.t - .25) / (z.L - .25));
         z.ip.material.opacity = sol * .88;
-      }
-      if (z.t >= z.L) {
-        S.remove(z.m); S.remove(z.ip); z.ip.geometry.dispose(); z.ip.material.dispose();
-        aktif.splice(i, 1);
       }
     }
   }

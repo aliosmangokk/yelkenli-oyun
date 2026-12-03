@@ -1,33 +1,16 @@
 import { Client } from 'colyseus.js';
 
-// Faz 3+4 (v3.0.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya & Anlık PvP Köprüsü.
+// Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.1.0';
+export const ISTEMCI_SURUM = '3.2.0';
 
-function kaptanOzetCikar(k, id) {
+function kaptanProfilCikar(k, id) {
   return {
     id: k.id || id,
     ad: k.ad || 'Kaptan',
     seviye: k.seviye || 1,
     batirilan: k.batirilan || 0,
-    x: k.x ?? -4,
-    z: k.z ?? -93,
-    h: k.h ?? -1.89,
-    v: k.v || 0,
-    hp: k.hp ?? 100,
     maxHp: k.maxHp || 100,
-    sh: k.sh || 0,
-    shCd: k.shCd || 0,
-    solCd: k.solCd || 0,
-    ortaCd: k.ortaCd || 0,
-    sagCd: k.sagCd || 0,
-    tamir: k.tamir || 0,
-    tamirCd: k.tamirCd || 0,
-    hizSure: k.hizSure || 0,
-    hizCd: k.hizCd || 0,
-    ficiCd: k.ficiCd || 0,
-    dead: k.dead || 0,
-    limanTamir: !!k.limanTamir,
     gemiModeli: k.gemiModeli || 'salopa',
     yelken: k.yelken || '#dfd4bc',
     yelkenPaket: k.yelkenPaket || '',
@@ -37,31 +20,17 @@ function kaptanOzetCikar(k, id) {
   };
 }
 
-function npcOzetCikar(n, id) {
-  return {
-    id: n.id || id,
-    ad: n.ad || '',
-    tip: n.tip || 'korsan',
-    x: n.x ?? 0,
-    z: n.z ?? 0,
-    h: n.h ?? 0,
-    v: n.v || 0,
-    hp: n.hp ?? 0,
-    maxHp: n.maxHp || 100,
-    sh: n.sh || 0,
-    dead: n.dead || 0,
-    fitil: n.fitil || 0
-  };
-}
-
 export function agKur({
   baslangicSecenek,
   surumGeldi,
   bossSayacGeldi,
   benGuncellendi,
+  oyuncuProfilGuncellendi,
   oyuncuGuncellendi,
+  oyuncuAoiCikti,
   oyuncuAyrildi,
   npcGuncellendi,
+  npcAoiCikti,
   sandikEklendi,
   sandikSilindi,
   ficiEklendi,
@@ -88,6 +57,12 @@ export function agKur({
   let baglaniyor = false;
   let sonRotaZaman = 0;
 
+  // Küresel kaptan profilleri (düşük frekanslı — ad, gemi, yelken, grup)
+  const profiller = new Map();
+  // AOI aktif kümesi
+  const aoiOyuncuSet = new Set();
+  const aoiNpcSet = new Set();
+
   function urlBul() {
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     if (location.port === '5173') return `ws://${location.hostname}:8080`;
@@ -105,27 +80,31 @@ export function agKur({
       benimId = r.sessionId;
       bagli = true;
       baglaniyor = false;
+      profiller.clear();
+      aoiOyuncuSet.clear();
+      aoiNpcSet.clear();
 
-      // Oda durum şeması dinleyicileri (20 Hz ikili delta senkronu)
       r.state.listen('surum', v => { if (v) surumGeldi?.(v); });
       r.state.listen('bossSayac', v => { if (typeof v === 'number') bossSayacGeldi?.(v); });
 
+      // Düşük frekanslı kaptan profilleri (giriş/çıkış/gemi/yelken/grup)
       r.state.oyuncular.onAdd((k, id) => {
         const bildir = () => {
-          const ozet = kaptanOzetCikar(k, id);
-          if (id === benimId) benGuncellendi?.(ozet);
-          else oyuncuGuncellendi?.(ozet);
+          const p = kaptanProfilCikar(k, id);
+          profiller.set(id, p);
+          if (id === benimId) {
+            benGuncellendi?.({ ...p, sadeceProfil: true });
+          } else {
+            oyuncuProfilGuncellendi?.(p);
+          }
         };
         bildir();
         k.onChange(bildir);
       });
       r.state.oyuncular.onRemove((_k, id) => {
+        profiller.delete(id);
+        aoiOyuncuSet.delete(id);
         if (id !== benimId) oyuncuAyrildi?.(id);
-      });
-
-      r.state.npcler.onAdd((n, id) => {
-        npcGuncellendi?.(npcOzetCikar(n, id), true);
-        n.onChange(() => npcGuncellendi?.(npcOzetCikar(n, id), false));
       });
 
       r.state.sandiklar.onAdd((sd, id) => {
@@ -148,7 +127,78 @@ export function agKur({
       });
       r.state.ficilar.onRemove((_f, id) => ficiSilindi?.(id));
 
-      // Olay yayınları (tüm atış, vuruş, batma ve ödüller!)
+      // 20 Hz Uzamsal Izgara AOI Kanalı (yalnız kendi gemin + 380m içindeki gemiler & NPC'ler!)
+      r.onMessage('aoi', m => {
+        if (!m) return;
+        // Kendi gemi durumu
+        if (m.b) {
+          const b = m.b;
+          const p = profiller.get(benimId) || {};
+          benGuncellendi?.({
+            id: benimId,
+            ad: p.ad || 'Kaptan',
+            grupId: p.grupId || '',
+            x: b[0], z: b[1], h: b[2], v: b[3],
+            hp: b[4], maxHp: b[5],
+            sh: b[6], shCd: b[7],
+            solCd: b[8], ortaCd: b[9], sagCd: b[10],
+            tamir: b[11], tamirCd: b[12],
+            hizSure: b[13], hizCd: b[14], ficiCd: b[15],
+            dead: b[16], limanTamir: !!b[17]
+          });
+        }
+        // AOI içindeki diğer oyuncular (380m ön-hazırlama ile sıfır gecikmeli giriş!)
+        if (m.o) {
+          for (let i = 0; i < m.o.length; i++) {
+            const o = m.o[i];
+            const oid = o[0];
+            const ilkGiris = !aoiOyuncuSet.has(oid);
+            aoiOyuncuSet.add(oid);
+            const p = profiller.get(oid) || { id: oid, ad: 'Kaptan', gemiModeli: 'salopa', maxHp: 100 };
+            oyuncuGuncellendi?.({
+              ...p,
+              id: oid,
+              x: o[1], z: o[2], h: o[3], v: o[4],
+              hp: o[5], sh: o[6], dead: o[7],
+              aoiAktif: true,
+              ilkGiris
+            });
+          }
+        }
+        // AOI dışına çıkan oyuncular (450m histerezis sonrası uyku moduna alınır)
+        if (m.oc) {
+          for (let i = 0; i < m.oc.length; i++) {
+            const oid = m.oc[i];
+            aoiOyuncuSet.delete(oid);
+            oyuncuAoiCikti?.(oid);
+          }
+        }
+        // AOI içindeki NPC'ler
+        if (m.n) {
+          for (let i = 0; i < m.n.length; i++) {
+            const n = m.n[i];
+            const nid = n[0];
+            const ilkGiris = !aoiNpcSet.has(nid);
+            aoiNpcSet.add(nid);
+            npcGuncellendi?.({
+              id: nid,
+              x: n[1], z: n[2], h: n[3], v: n[4],
+              hp: n[5], sh: n[6], dead: n[7], fitil: n[8],
+              aoiAktif: true
+            }, ilkGiris);
+          }
+        }
+        // AOI dışına çıkan NPC'ler
+        if (m.nc) {
+          for (let i = 0; i < m.nc.length; i++) {
+            const nid = m.nc[i];
+            aoiNpcSet.delete(nid);
+            npcAoiCikti?.(nid);
+          }
+        }
+      });
+
+      // Olay yayınları (AOI-filtreli atış, vuruş, batma, mayın + küresel duyurular)
       r.onMessage('ates', m => atesGeldi?.(m));
       r.onMessage('vurus', m => vurusGeldi?.(m));
       r.onMessage('batma', m => batmaGeldi?.(m));
@@ -163,11 +213,17 @@ export function agKur({
       r.onMessage('grup_davet_geldi', m => grupDavetGeldi?.(m));
       r.onMessage('grup_bilgi', m => grupBilgiGeldi?.(m));
 
+      // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
+      r.send('aoi_hazir', {});
+
       r.onLeave(() => {
         const onceki = bagli;
         bagli = false;
         room = null;
         benimId = null;
+        profiller.clear();
+        aoiOyuncuSet.clear();
+        aoiNpcSet.clear();
         if (onceki) durumDegisti?.(false);
       });
       r.onError(() => { /* Bağlantı hatası onLeave ile yönetilir */ });
@@ -191,7 +247,7 @@ export function agKur({
   function rotaYolla(x, z, zorla = false) {
     if (!bagli) return;
     const simdi = performance.now();
-    if (!zorla && simdi - sonRotaZaman < 45) return; // ~22 Hz tavan (sağ tık basılı sürüklemede ideal)
+    if (!zorla && simdi - sonRotaZaman < 45) return;
     sonRotaZaman = simdi;
     gonder('rota', { x: +x.toFixed(2), z: +z.toFixed(2) });
   }
@@ -207,6 +263,8 @@ export function agKur({
   return {
     get bagli() { return bagli; },
     get id() { return benimId; },
+    get aoiOyuncuSayisi() { return aoiOyuncuSet.size; },
+    get toplamOyuncuSayisi() { return profiller.size || 1; },
     rotaYolla,
     rotaDurYolla,
     ekipmanYolla: veri => gonder('ekipman', veri),

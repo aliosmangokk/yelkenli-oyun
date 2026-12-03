@@ -72,21 +72,65 @@ export function dunyaKur(S, deniz) {
   });
 
   const bulutDoku = doku(256, 256, g => { for (let i = 0; i < 16; i++) { const x = 50 + Math.random() * 156, y = 70 + Math.random() * 116, r = 28 + Math.random() * 48, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
+  // InstancedMesh Batching: 12 bulut + 12 gölge = 24 draw call yerine 2 draw call!
+  const BULUT_SAYI = 12;
+  const bulutGeo = new THREE.PlaneGeometry(1, 1);
+  bulutGeo.rotateX(-Math.PI / 2);
+  const bulutInst = new THREE.InstancedMesh(
+    bulutGeo,
+    new THREE.MeshBasicMaterial({ map: bulutDoku, transparent: true, depthWrite: false, opacity: .32, fog: false }),
+    BULUT_SAYI
+  );
+  bulutInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  bulutInst.frustumCulled = false;
+  bulutInst.renderOrder = 8;
+  const golgeInst = new THREE.InstancedMesh(
+    bulutGeo,
+    new THREE.MeshBasicMaterial({ map: bulutDoku, color: 0x000000, transparent: true, depthWrite: false, opacity: .12 }),
+    BULUT_SAYI
+  );
+  golgeInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  golgeInst.frustumCulled = false;
+  S.add(bulutInst, golgeInst);
+
   const bulutlar = [];
-  for (let i = 0; i < 12; i++) {
-    const sx = 40 + Math.random() * 45, sz = 30 + Math.random() * 30, y = 30 + Math.random() * 8;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bulutDoku, transparent: true, depthWrite: false, opacity: .32, fog: false })); m.rotation.x = -Math.PI / 2; m.scale.set(sx, sz, 1); m.renderOrder = 8;
-    const sd = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bulutDoku, color: 0x000000, transparent: true, depthWrite: false, opacity: .12 })); sd.rotation.x = -Math.PI / 2; sd.scale.set(sx, sz, 1);
-    S.add(m, sd); bulutlar.push({ m, sd, x: (Math.random() - .5) * 600, z: (Math.random() - .5) * 600, y });
+  for (let i = 0; i < BULUT_SAYI; i++) {
+    bulutlar.push({
+      x: (Math.random() - .5) * 600,
+      z: (Math.random() - .5) * 600,
+      y: 30 + Math.random() * 8,
+      sx: 40 + Math.random() * 45,
+      sz: 30 + Math.random() * 30
+    });
   }
+  const _bm = new THREE.Matrix4();
+  const _be = _bm.elements;
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
+  const gunesOranX = GUNES.x / GUNES.y, gunesOranZ = GUNES.z / GUNES.y;
   return {
-    guncelle(t, dt, px, pz, kamera) {
-      bulutlar.forEach(c => {
+    guncelle(t, dt, px, pz, kamera, sisYaricap = 360) {
+      // Ekran & sis menzili dışındaki adaları gizle (GPU fill-rate tasarrufu)
+      for (let i = 0; i < adalar.length; i++) {
+        const m = adalar[i];
+        const a = ADA_GORSEL[i % ADA_GORSEL.length];
+        const dist = Math.hypot(m.position.x - px, m.position.z - pz);
+        m.visible = dist < sisYaricap + a.genislik * 0.85;
+      }
+      for (let i = 0; i < BULUT_SAYI; i++) {
+        const c = bulutlar[i];
         c.x += cwx * dt; c.z += cwz * dt;
-        if (c.x - px > 300) c.x -= 600; if (c.x - px < -300) c.x += 600; if (c.z - pz > 300) c.z -= 600; if (c.z - pz < -300) c.z += 600;
-        c.m.position.set(c.x, c.y, c.z); c.sd.position.set(c.x - GUNES.x / GUNES.y * c.y, .5, c.z - GUNES.z / GUNES.y * c.y);
-      });
+        if (c.x - px > 300) c.x -= 600; if (c.x - px < -300) c.x += 600;
+        if (c.z - pz > 300) c.z -= 600; if (c.z - pz < -300) c.z += 600;
+        _be[0] = c.sx; _be[1] = 0; _be[2] = 0; _be[3] = 0;
+        _be[4] = 0; _be[5] = 1; _be[6] = 0; _be[7] = 0;
+        _be[8] = 0; _be[9] = 0; _be[10] = c.sz; _be[11] = 0;
+        _be[12] = c.x; _be[13] = c.y; _be[14] = c.z; _be[15] = 1;
+        bulutInst.setMatrixAt(i, _bm);
+        _be[12] = c.x - gunesOranX * c.y; _be[13] = .5; _be[14] = c.z - gunesOranZ * c.y;
+        golgeInst.setMatrixAt(i, _bm);
+      }
+      bulutInst.instanceMatrix.needsUpdate = true;
+      golgeInst.instanceMatrix.needsUpdate = true;
     }
   };
 }

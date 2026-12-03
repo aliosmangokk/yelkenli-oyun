@@ -11,8 +11,11 @@ import { sunucuKaraKur } from '../../../shared/adaMaskeleri.js';
 import {
   DenizDurumu, KaptanSchema, NpcSchema, SandikSchema, FiciSchema
 } from '../schema/DenizDurumu.js';
+import {
+  UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
+} from '../aoi.js';
 
-export const OYUN_SURUM = '3.1.0';
+export const OYUN_SURUM = '3.2.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -53,6 +56,17 @@ interface OyuncuSim {
   hedef: { x: number; z: number } | null;
   s: any;
   schema: KaptanSchema;
+  // AOI (İlgi Alanı) durumu — kişi başı O(1) amortize bellek & CPU!
+  slot: number;
+  aoiOyuncular: Set<string>;
+  aoiNpcler: Set<string>;
+  sonAoiX: number;
+  sonAoiZ: number;
+  sonImza: string;
+  sonBenImza: string;
+  paket: any[];
+  degisti: boolean;
+  benZorla: boolean;
 }
 
 interface NpcSim {
@@ -60,6 +74,9 @@ interface NpcSim {
   s: any;
   schema: NpcSchema;
   vuranlar: Set<string>;
+  sonImza: string;
+  paket: any[];
+  degisti: boolean;
 }
 
 interface SandikSim {
@@ -132,14 +149,24 @@ function varsayilanBordalar(model: any) {
 
 export class DenizOdasi extends Room<DenizDurumu> {
   static aktifOyuncuSayisi = 0;
+  static aoiTasarrufYuzde = 0;
 
   private oyuncuSim = new Map<string, OyuncuSim>();
   private npcSim: NpcSim[] = [];
+  private npcById = new Map<string, NpcSim>();
   private bossNpc: NpcSim | null = null;
   private sandikSim: SandikSim[] = [];
   private ficilarSim: FiciSim[] = [];
   private mermiler: any[] = [];
   private gruplar = new Map<string, Set<string>>();
+  private oyuncuIzgara = new UzamsalIzgara();
+  private npcIzgara = new UzamsalIzgara();
+  private tmpAoiSet = new Set<string>();
+  private tmpOlaySet = new Set<string>();
+  private tickSayac = 0;
+  private slotSeq = 0;
+  private aoiPotansiyel = 0;
+  private aoiGonderilen = 0;
   private grupSeq = 1;
   private salvoSeq = 1;
   private sandikSeq = 1;
@@ -172,9 +199,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
       schema.ad = tanim.ad;
       schema.tip = tanim.tip;
       schema.maxHp = tanim.maxHp;
-      this.npcSchemaYaz(schema, s);
       this.state.npcler.set(tanim.id, schema);
-      return { tanim, s, schema, vuranlar: new Set<string>() };
+      const nSim: NpcSim = {
+        tanim,
+        s,
+        schema,
+        vuranlar: new Set<string>(),
+        sonImza: '',
+        paket: [tanim.id, r2(s.x), r2(s.z), r3(s.h), r2(s.v), Math.max(0, Math.round(s.hp)), 0, r2(s.dead || 0), 0],
+        degisti: true
+      };
+      this.npcById.set(tanim.id, nSim);
+      this.npcIzgara.guncelle(tanim.id, s.x, s.z);
+      return nSim;
     });
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
@@ -269,6 +306,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (oy && oy.grupId) this.gruptanCikar(oy);
     });
 
+    this.onMessage('aoi_hazir', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      oy.benZorla = true;
+      this.oyuncuPaketHazirla(oy);
+      this.tekOyuncuAoiGonder(oy, true);
+    });
+
     // 20 Hz sunucu simülasyon döngüsü (50 ms sabit adım)
     this.setSimulationInterval((dtMs) => {
       this.adim(Math.min(0.1, dtMs / 1000));
@@ -303,12 +348,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
     schema.ad = String(options?.ad || 'Kaptan').trim().slice(0, 20) || 'Kaptan';
     schema.seviye = clamp(Math.round(Number(options?.seviye) || 1), 1, 999);
     schema.batirilan = clamp(Math.round(Number(options?.batirilan) || 0), 0, 99999);
+    schema.maxHp = Math.max(50, Math.round(s.maxHp || 100));
     schema.gemiModeli = model.id;
     schema.yelken = String(options?.yelken || '#dfd4bc').slice(0, 16);
     schema.yelkenPaket = String(options?.yelkenPaket || '').slice(0, 24);
     schema.yelkenFloat = clamp(Number(options?.yelkenFloat ?? 0.22), 0, 1);
     schema.govde = String(options?.govde || '#6a3c1d').slice(0, 16);
-    this.kaptanSchemaYaz(schema, s);
 
     const oy: OyuncuSim = {
       id,
@@ -324,7 +369,17 @@ export class DenizOdasi extends Room<DenizDurumu> {
       grupId: '',
       hedef: null,
       s,
-      schema
+      schema,
+      slot: (this.slotSeq++) % 5,
+      aoiOyuncular: new Set<string>(),
+      aoiNpcler: new Set<string>(),
+      sonAoiX: s.x,
+      sonAoiZ: s.z,
+      sonImza: '',
+      sonBenImza: '',
+      paket: [id, r2(s.x), r2(s.z), r3(s.h), r2(s.v), Math.max(0, Math.round(s.hp)), 0, 0],
+      degisti: true,
+      benZorla: true
     };
 
     if (options && (options.bordalar || options.yelkenSpec)) {
@@ -332,15 +387,22 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     this.oyuncuSim.set(id, oy);
+    this.oyuncuIzgara.guncelle(id, s.x, s.z);
     this.state.oyuncular.set(id, schema);
     DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
+    this.oyuncuPaketHazirla(oy);
   }
 
   onLeave(client: Client) {
-    const oy = this.oyuncuSim.get(client.sessionId);
+    const id = client.sessionId;
+    const oy = this.oyuncuSim.get(id);
     if (oy && oy.grupId) this.gruptanCikar(oy);
-    this.oyuncuSim.delete(client.sessionId);
-    this.state.oyuncular.delete(client.sessionId);
+    this.oyuncuIzgara.sil(id);
+    this.oyuncuSim.delete(id);
+    this.state.oyuncular.delete(id);
+    for (const diger of this.oyuncuSim.values()) {
+      diger.aoiOyuncular.delete(id);
+    }
     DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
   }
 
@@ -448,6 +510,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       };
     }
 
+    oy.benZorla = true;
     this.kaptanSchemaYaz(oy.schema, oy.s);
   }
 
@@ -455,16 +518,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (tur === 'kalkan') {
       if (kalkanAc(oy.s)) {
         oy.client.send('yetenek_ok', { tur: 'kalkan' });
+        oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     } else if (tur === 'hiz') {
       if (hizAc(oy.s)) {
         oy.client.send('yetenek_ok', { tur: 'hiz' });
+        oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     } else if (tur === 'tamir') {
       if (tamirAc(oy.s)) {
         oy.client.send('yetenek_ok', { tur: 'tamir' });
+        oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     } else if (tur === 'fici') {
@@ -488,6 +554,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           schema: fSchema
         });
         oy.client.send('yetenek_ok', { tur: 'fici', id: fid });
+        oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     }
@@ -562,8 +629,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.mermiler.push(B);
     }
 
-    // TÜM ODA OYUNCULARINA ANLIK SALVO YAYINI (NPC atışı, PvP atışı veya açık deniz — herkes birebir görür!)
-    this.broadcast('ates', {
+    // AOI-Sınırlı Salvo Yayını: yalnız olayın 380m çevresindeki kaptanlara gider (ağ trafiği %70+ düşer!)
+    this.aoiYayinla(oy.s.x, oy.s.z, 'ates', {
       aticiTip: 'oyuncu',
       aticiId: oy.id,
       yan: gercekYan,
@@ -589,8 +656,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
         sg: B.sg,
         agir: !!B.agir
       }))
-    });
+    }, [oy.id, hedefId]);
 
+    oy.benZorla = true;
     this.kaptanSchemaYaz(oy.schema, oy.s);
   }
 
@@ -664,7 +732,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    this.broadcast('batma', {
+    this.aoiYayinla(npc.s.x, npc.s.z, 'batma', {
       hedefTip: 'npc',
       hedefId: t.id,
       ad: t.ad,
@@ -673,46 +741,224 @@ export class DenizOdasi extends Room<DenizDurumu> {
       z: r2(npc.s.z),
       sonVuranId,
       bossSayac: this.state.bossSayac
-    });
+    }, sonVuranId ? [sonVuranId] : undefined);
     npc.vuranlar.clear();
   }
 
   private kaptanSchemaYaz(sc: KaptanSchema, s: any) {
-    sc.x = r2(s.x);
-    sc.z = r2(s.z);
-    sc.h = r3(s.h);
-    sc.v = r2(s.v);
-    sc.hp = Math.max(0, Math.round(s.hp));
-    sc.maxHp = Math.max(50, Math.round(s.maxHp || 100));
-    sc.sh = r2(Math.max(0, s.sh || 0));
-    sc.shCd = r2(Math.max(0, s.shCd || 0));
-    sc.solCd = r2(Math.max(0, s.solCd || 0));
-    sc.ortaCd = r2(Math.max(0, s.ortaCd || 0));
-    sc.sagCd = r2(Math.max(0, s.sagCd || 0));
-    sc.tamir = r2(Math.max(0, s.tamir || 0));
-    sc.tamirCd = r2(Math.max(0, s.tamirCd || 0));
-    sc.hizSure = r2(Math.max(0, s.hizSure || 0));
-    sc.hizCd = r2(Math.max(0, s.hizCd || 0));
-    sc.ficiCd = r2(Math.max(0, s.ficiCd || 0));
-    sc.dead = r2(Math.max(0, s.dead || 0));
-    sc.limanTamir = !!s.limanTamir;
+    const mhp = Math.max(50, Math.round(s.maxHp || 100));
+    if (sc.maxHp !== mhp) sc.maxHp = mhp;
   }
 
   private npcSchemaYaz(sc: NpcSchema, s: any) {
-    sc.x = r2(s.x);
-    sc.z = r2(s.z);
-    sc.h = r3(s.h);
-    sc.v = r2(s.v);
-    sc.hp = Math.max(0, Math.round(s.hp));
-    sc.maxHp = Math.max(50, Math.round(s.maxHp || 100));
-    sc.sh = r2(Math.max(0, s.sh || 0));
-    sc.dead = r2(Math.max(0, s.dead || 0));
-    sc.fitil = r2(Math.max(0, s.fitil || 0));
+    const mhp = Math.max(50, Math.round(s.maxHp || 100));
+    if (sc.maxHp !== mhp) sc.maxHp = mhp;
+  }
+
+  // O(1) Uzamsal Izgara üzerinden sadece olayın yakınındaki (380m) oyunculara paket yayınlar!
+  private aoiYayinla(x: number, z: number, tip: string, veri: any, zorunluIds?: (string | null | undefined)[]) {
+    const alicilar = this.oyuncuIzgara.yakinindakiler(x, z, AOI_OLAY, this.tmpOlaySet);
+    if (zorunluIds) {
+      for (const zid of zorunluIds) {
+        if (zid && this.oyuncuSim.has(zid)) alicilar.add(zid);
+      }
+    }
+    const toplam = this.oyuncuSim.size;
+    if (toplam > 1) {
+      this.aoiPotansiyel += toplam;
+      this.aoiGonderilen += alicilar.size;
+    }
+    for (const pid of alicilar) {
+      const oy = this.oyuncuSim.get(pid);
+      if (oy) oy.client.send(tip, veri);
+    }
+  }
+
+  // Her hareketli oyuncu için kompakt 20Hz paketini tik başına YALNIZ 1 KEZ hazırla (izleyici başına sıfır tekrar hesap!)
+  private oyuncuPaketHazirla(oy: OyuncuSim) {
+    const s = oy.s;
+    const x = r2(s.x), z = r2(s.z), h = r3(s.h), v = r2(s.v);
+    const hp = Math.max(0, Math.round(s.hp));
+    const sh = r2(Math.max(0, s.sh || 0));
+    const dead = r2(Math.max(0, s.dead || 0));
+    const imza = `${x}|${z}|${h}|${v}|${hp}|${sh}|${dead}`;
+    if (imza !== oy.sonImza) {
+      oy.sonImza = imza;
+      oy.paket = [oy.id, x, z, h, v, hp, sh, dead];
+      oy.degisti = true;
+    } else {
+      oy.degisti = false;
+    }
+    this.oyuncuIzgara.guncelle(oy.id, s.x, s.z);
+  }
+
+  private npcPaketHazirla(n: NpcSim) {
+    const s = n.s;
+    const x = r2(s.x), z = r2(s.z), h = r3(s.h), v = r2(s.v);
+    const hp = Math.max(0, Math.round(s.hp));
+    const sh = r2(Math.max(0, s.sh || 0));
+    const dead = r2(Math.max(0, s.dead || 0));
+    const fitil = r2(Math.max(0, s.fitil || 0));
+    const imza = `${x}|${z}|${h}|${v}|${hp}|${sh}|${dead}|${fitil}`;
+    if (imza !== n.sonImza) {
+      n.sonImza = imza;
+      n.paket = [n.tanim.id, x, z, h, v, hp, sh, dead, fitil];
+      n.degisti = true;
+    } else {
+      n.degisti = false;
+    }
+    this.npcIzgara.guncelle(n.tanim.id, s.x, s.z);
+  }
+
+  private benPaketYap(oy: OyuncuSim): any[] | null {
+    const s = oy.s;
+    const x = r2(s.x), z = r2(s.z), h = r3(s.h), v = r2(s.v);
+    const hp = Math.max(0, Math.round(s.hp));
+    const maxHp = Math.max(50, Math.round(s.maxHp || 100));
+    const sh = r2(Math.max(0, s.sh || 0));
+    const shCd = r2(Math.max(0, s.shCd || 0));
+    const solCd = r2(Math.max(0, s.solCd || 0));
+    const ortaCd = r2(Math.max(0, s.ortaCd || 0));
+    const sagCd = r2(Math.max(0, s.sagCd || 0));
+    const tamir = r2(Math.max(0, s.tamir || 0));
+    const tamirCd = r2(Math.max(0, s.tamirCd || 0));
+    const hizSure = r2(Math.max(0, s.hizSure || 0));
+    const hizCd = r2(Math.max(0, s.hizCd || 0));
+    const ficiCd = r2(Math.max(0, s.ficiCd || 0));
+    const dead = r2(Math.max(0, s.dead || 0));
+    const limanTamir = s.limanTamir ? 1 : 0;
+    const imza = `${x}|${z}|${h}|${v}|${hp}|${maxHp}|${sh}|${shCd}|${solCd}|${ortaCd}|${sagCd}|${tamir}|${tamirCd}|${hizSure}|${hizCd}|${ficiCd}|${dead}|${limanTamir}`;
+    if (!oy.benZorla && imza === oy.sonBenImza) return null;
+    oy.sonBenImza = imza;
+    oy.benZorla = false;
+    return [x, z, h, v, hp, maxHp, sh, shCd, solCd, ortaCd, sagCd, tamir, tamirCd, hizSure, hizCd, ficiCd, dead, limanTamir];
+  }
+
+  // Tek oyuncu için Uzamsal Izgara AOI yenileme + histerezis giriş/çıkış + kompakt delta paketi
+  private tekOyuncuAoiGonder(oy: OyuncuSim, zorlaYenile: boolean) {
+    const oyGuncel: any[][] = [];
+    const oyCik: string[] = [];
+    const npcGuncel: any[][] = [];
+    const npcCik: string[] = [];
+
+    const hareketKare = (oy.s.x - oy.sonAoiX) ** 2 + (oy.s.z - oy.sonAoiZ) ** 2;
+    const aoiYenile = zorlaYenile || hareketKare >= 24 * 24 || ((this.tickSayac + oy.slot) % 5 === 0);
+
+    if (aoiYenile) {
+      oy.sonAoiX = oy.s.x;
+      oy.sonAoiZ = oy.s.z;
+
+      // 1) Yakındaki diğer kaptanlar (380m ön-hazırlama giriş + grup üyeleri daima görünür)
+      const adayOy = this.oyuncuIzgara.yakinindakiler(oy.s.x, oy.s.z, AOI_GIR, this.tmpAoiSet);
+      if (oy.grupId) {
+        const uyeler = this.gruplar.get(oy.grupId);
+        if (uyeler) {
+          for (const uid of uyeler) if (uid !== oy.id) adayOy.add(uid);
+        }
+      }
+      // Giriş (yeni girenler hemen anlık konumla gönderilir → 110m önceden hazır, 0ms gecikme!)
+      for (const pid of adayOy) {
+        if (pid === oy.id) continue;
+        if (!oy.aoiOyuncular.has(pid)) {
+          oy.aoiOyuncular.add(pid);
+          const diger = this.oyuncuSim.get(pid);
+          if (diger) oyGuncel.push(diger.paket);
+        }
+      }
+      // Çıkış (450m histerezis sınırı aşılınca bırakılır → sınırda titreme yok!)
+      for (const pid of oy.aoiOyuncular) {
+        if (adayOy.has(pid)) continue;
+        const diger = this.oyuncuSim.get(pid);
+        if (!diger) {
+          oy.aoiOyuncular.delete(pid);
+          oyCik.push(pid);
+          continue;
+        }
+        const d2 = (diger.s.x - oy.s.x) ** 2 + (diger.s.z - oy.s.z) ** 2;
+        if (d2 > AOI_CIK_KARE) {
+          oy.aoiOyuncular.delete(pid);
+          oyCik.push(pid);
+        }
+      }
+
+      // 2) Yakındaki NPC'ler (aktif Boss harita genelinde takip edilebilir)
+      const adayNpc = this.npcIzgara.yakinindakiler(oy.s.x, oy.s.z, AOI_GIR, this.tmpAoiSet);
+      if (this.bossNpc && this.bossNpc.s.hp > 0) adayNpc.add(this.bossNpc.tanim.id);
+      for (const nid of adayNpc) {
+        if (!oy.aoiNpcler.has(nid)) {
+          oy.aoiNpcler.add(nid);
+          const n = this.npcById.get(nid);
+          if (n) npcGuncel.push(n.paket);
+        }
+      }
+      for (const nid of oy.aoiNpcler) {
+        if (adayNpc.has(nid)) continue;
+        const n = this.npcById.get(nid);
+        if (!n) {
+          oy.aoiNpcler.delete(nid);
+          npcCik.push(nid);
+          continue;
+        }
+        const d2 = (n.s.x - oy.s.x) ** 2 + (n.s.z - oy.s.z) ** 2;
+        if (d2 > AOI_CIK_KARE) {
+          oy.aoiNpcler.delete(nid);
+          npcCik.push(nid);
+        }
+      }
+    }
+
+    // Zaten AOI içinde olup bu tikte değişen varlıkları tek kopyayla ekle
+    const yeniOyIdler = oyGuncel.length ? new Set(oyGuncel.map(p => p[0])) : null;
+    for (const pid of oy.aoiOyuncular) {
+      if (yeniOyIdler?.has(pid)) continue;
+      const diger = this.oyuncuSim.get(pid);
+      if (diger && (zorlaYenile || diger.degisti)) oyGuncel.push(diger.paket);
+    }
+    const yeniNpcIdler = npcGuncel.length ? new Set(npcGuncel.map(p => p[0])) : null;
+    for (const nid of oy.aoiNpcler) {
+      if (yeniNpcIdler?.has(nid)) continue;
+      const n = this.npcById.get(nid);
+      if (n && (zorlaYenile || n.degisti)) npcGuncel.push(n.paket);
+    }
+
+    const ben = this.benPaketYap(oy);
+    const toplamDiger = Math.max(0, this.oyuncuSim.size - 1);
+    if (toplamDiger > 0) {
+      this.aoiPotansiyel += toplamDiger;
+      this.aoiGonderilen += oy.aoiOyuncular.size;
+    }
+
+    if (!ben && !oyGuncel.length && !oyCik.length && !npcGuncel.length && !npcCik.length) return;
+    const msg: any = {};
+    if (ben) msg.b = ben;
+    if (oyGuncel.length) msg.o = oyGuncel;
+    if (oyCik.length) msg.oc = oyCik;
+    if (npcGuncel.length) msg.n = npcGuncel;
+    if (npcCik.length) msg.nc = npcCik;
+    oy.client.send('aoi', msg);
+  }
+
+  private aoiSenkronla() {
+    for (const oy of this.oyuncuSim.values()) this.oyuncuPaketHazirla(oy);
+    for (const n of this.npcSim) this.npcPaketHazirla(n);
+    for (const oy of this.oyuncuSim.values()) this.tekOyuncuAoiGonder(oy, false);
+
+    if (this.tickSayac % 20 === 0) {
+      if (this.aoiPotansiyel > 0) {
+        const oran = Math.max(0, Math.min(100, Math.round((1 - this.aoiGonderilen / this.aoiPotansiyel) * 100)));
+        DenizOdasi.aoiTasarrufYuzde = oran;
+      } else {
+        DenizOdasi.aoiTasarrufYuzde = 0;
+      }
+      this.aoiPotansiyel = 0;
+      this.aoiGonderilen = 0;
+    }
   }
 
   // ---- 20 Hz Sunucu-Yetkili Simülasyon Adımı ----
   private adim(dt: number) {
     if (this.oyuncuSim.size === 0) return;
+    this.tickSayac++;
 
     // 1) Oyuncu hareket, cooldown, yanma, tamir ve dirilme
     const canliOyuncular: OyuncuSim[] = [];
@@ -723,6 +969,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         s.z = LIMAN.baslangic.z;
         s.h = LIMAN.baslangic.h;
         oy.hedef = null;
+        oy.benZorla = true;
       }
       if (s.hp > 0) {
         if (oy.hedef && Math.hypot(oy.hedef.x - s.x, oy.hedef.z - s.z) < 6) {
@@ -733,7 +980,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const yanma = kalkanAdim(s, dt);
         limanTamirAdim(s, dt);
         if (yanma > 0) {
-          this.broadcast('vurus', {
+          this.aoiYayinla(s.x, s.z, 'vurus', {
             hedefTip: 'oyuncu',
             hedefId: oy.id,
             saldiranId: null,
@@ -746,10 +993,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
             maxHp: Math.round(s.maxHp || 100),
             x: r2(s.x),
             z: r2(s.z)
-          });
+          }, [oy.id]);
           if (s.hp <= 0 && oncekiHp > 0) {
             oy.hedef = null;
-            this.broadcast('batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(s.x), z: r2(s.z) });
+            this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(s.x), z: r2(s.z) }, [oy.id]);
           }
         }
         if (s.hp > 0) canliOyuncular.push(oy);
@@ -777,7 +1024,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const oncekiHp = n.s.hp;
       const atis = dusmanAdim(n.s, hedefO, dt);
       if (n.s.sonYanma > 0) {
-        this.broadcast('vurus', {
+        this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
           hedefTip: 'npc',
           hedefId: n.tanim.id,
           saldiranId: null,
@@ -806,7 +1053,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           this.mermiler.push(B);
         }
         const g0 = atis[0];
-        this.broadcast('ates', {
+        this.aoiYayinla(n.s.x, n.s.z, 'ates', {
           aticiTip: 'npc',
           aticiId: n.tanim.id,
           hedefId: hedefOyuncuId,
@@ -832,7 +1079,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             sg: B.sg,
             agir: !!B.agir
           }))
-        });
+        }, [hedefOyuncuId]);
       }
       this.npcSchemaYaz(n.schema, n.s);
     }
@@ -868,7 +1115,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }
 
           this.npcSchemaYaz(n.schema, n.s);
-          this.broadcast('vurus', {
+          this.aoiYayinla(B.px, B.pz, 'vurus', {
             hedefTip: 'npc',
             hedefId: n.tanim.id,
             saldiranId: B.aticiId,
@@ -882,7 +1129,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             z: r2(B.pz),
             sid: B.sid,
             sifa: r2(sifa)
-          });
+          }, [B.aticiId]);
 
           if (n.s.hp <= 0 && onceki > 0) {
             this.npcBatti(n, B.aticiId);
@@ -908,7 +1155,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             }
 
             this.kaptanSchemaYaz(hOy.schema, hOy.s);
-            this.broadcast('vurus', {
+            this.aoiYayinla(B.px, B.pz, 'vurus', {
               hedefTip: 'oyuncu',
               hedefId: hOy.id,
               hedefAd: hOy.ad,
@@ -924,14 +1171,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
               z: r2(B.pz),
               sid: B.sid,
               sifa: r2(sifa)
-            });
+            }, [atici.id, hOy.id]);
 
             if (hOy.s.hp <= 0 && onceki > 0) {
               hOy.hedef = null;
               atici.batirilan++;
               atici.schema.batirilan = atici.batirilan;
               atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad });
-              this.broadcast('batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) });
+              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
               this.broadcast('pvp_duyuru', { katilId: atici.id, katilAd: atici.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
             }
             break;
@@ -948,7 +1195,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           if (!r) continue;
           const gercek = Math.max(0, Math.round(onceki - oy.s.hp));
           this.kaptanSchemaYaz(oy.schema, oy.s);
-          this.broadcast('vurus', {
+          this.aoiYayinla(B.px, B.pz, 'vurus', {
             hedefTip: 'oyuncu',
             hedefId: oy.id,
             saldiranTip: 'npc',
@@ -961,10 +1208,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
             maxHp: Math.round(oy.s.maxHp || 100),
             x: r2(B.px),
             z: r2(B.pz)
-          });
+          }, [oy.id]);
           if (oy.s.hp <= 0 && onceki > 0) {
             oy.hedef = null;
-            this.broadcast('batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) });
+            this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
           }
           break;
         }
@@ -987,12 +1234,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const bitti = hasarVer(n.s, dmg);
             n.vuranlar.add(f.sahipId);
             this.npcSchemaYaz(n.schema, n.s);
-            this.broadcast('vurus', {
+            this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
               hedefTip: 'npc', hedefId: n.tanim.id, saldiranId: f.sahipId,
               hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
               yeniHp: Math.max(0, Math.round(n.s.hp)), maxHp: n.tanim.maxHp,
               x: r2(n.s.x), z: r2(n.s.z)
-            });
+            }, [f.sahipId]);
             if (bitti && onceki > 0) this.npcBatti(n, f.sahipId);
           }
         }
@@ -1007,13 +1254,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const bitti = hasarVer(hOy.s, dmg);
             this.kaptanSchemaYaz(hOy.schema, hOy.s);
             const sahip = this.oyuncuSim.get(f.sahipId);
-            this.broadcast('vurus', {
+            this.aoiYayinla(hOy.s.x, hOy.s.z, 'vurus', {
               hedefTip: 'oyuncu', hedefId: hOy.id, hedefAd: hOy.ad,
               saldiranId: f.sahipId, saldiranAd: sahip?.ad || 'Kaptan',
               hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
               yeniHp: Math.max(0, Math.round(hOy.s.hp)), maxHp: Math.round(hOy.s.maxHp || 100),
               x: r2(hOy.s.x), z: r2(hOy.s.z)
-            });
+            }, [f.sahipId, hOy.id]);
             if (bitti && onceki > 0) {
               hOy.hedef = null;
               if (sahip) {
@@ -1022,13 +1269,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
                 sahip.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad });
                 this.broadcast('pvp_duyuru', { katilId: sahip.id, katilAd: sahip.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
               }
-              this.broadcast('batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) });
+              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [f.sahipId, hOy.id]);
             }
           }
         }
       }
       if (patladi || f.omur <= 0) {
-        if (patladi) this.broadcast('fici_patla', { id: f.id, x: r2(f.x), z: r2(f.z) });
+        if (patladi) this.aoiYayinla(f.x, f.z, 'fici_patla', { id: f.id, x: r2(f.x), z: r2(f.z) }, [f.sahipId]);
         this.ficilarSim.splice(i, 1);
         this.state.ficilar.delete(f.id);
       }
@@ -1048,7 +1295,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (toplayan) {
         this.sandikSim.splice(i, 1);
         this.state.sandiklar.delete(sd.id);
-        // Toplayan gruptaysa gruptaki TÜM üyelere ödül eşit bölünür (Altın / XP / İnci ÷ üye sayısı)!
         const odulluler = new Set<string>();
         let grupBol = 1;
         if (toplayan.grupId && this.gruplar.has(toplayan.grupId)) {
@@ -1085,5 +1331,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.state.sandiklar.delete(sd.id);
       }
     }
+
+    // 6) Uzamsal Izgara AOI 20Hz Senkronu (tek seferlik paketleme + kişi başı O(yerel) dağıtım)
+    this.aoiSenkronla();
   }
 }

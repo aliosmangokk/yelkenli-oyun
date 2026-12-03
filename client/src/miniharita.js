@@ -21,7 +21,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     if (tiklandi) tiklandi(pxToDunya(px, py));
   });
 
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240 }) {
     g.clearRect(0, 0, W, H);
 
     // Antik deniz haritası koyu lagün-parşömen fonu
@@ -99,9 +99,10 @@ export function miniharitaKur({ canvas, tiklandi }) {
       }
     }
 
-    // Çevrimiçi diğer gerçek kaptanlar (grup üyesi zümrüt yeşili, diğerleri turkuaz)
+    // Çevrimiçi diğer gerçek kaptanlar (grup üyesi zümrüt yeşili, AOI içindekiler turkuaz; AOI dışındakiler sis içinde gizli!)
     if (uzakOyuncular) {
       for (const u of uzakOyuncular.values()) {
+        if (!u.aoiAktif && !u.ayniGrup) continue;
         if ((u.s?.hp ?? 1) <= 0) continue;
         const [ux, uy] = dunyaToPx(u.s ? u.s.x : u.x, u.s ? u.s.z : u.z);
         g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff';
@@ -110,8 +111,17 @@ export function miniharitaKur({ canvas, tiklandi }) {
       }
     }
 
-    // Oyuncu gemisi (yön oku)
+    // Oyuncunun aktif görüş / sis ufuk çemberi
     const [ox, oy] = dunyaToPx(oyuncu.x, oyuncu.z);
+    const sisPx = Math.max(12, (gorusYaricap / YARICAP) * (W / 2 - 8));
+    g.save();
+    g.setLineDash([4, 4]);
+    g.strokeStyle = 'rgba(155,232,245,.30)';
+    g.lineWidth = 1;
+    g.beginPath(); g.arc(ox, oy, sisPx, 0, 6.283); g.stroke();
+    g.restore();
+
+    // Oyuncu gemisi (yön oku)
     g.save(); g.translate(ox, oy); g.rotate(-oyuncu.h);
     g.fillStyle = '#7affb8'; g.strokeStyle = '#081810'; g.lineWidth = 1.3;
     g.beginPath(); g.moveTo(6.5, 0); g.lineTo(-4.5, -4); g.lineTo(-2.5, 0); g.lineTo(-4.5, 4); g.closePath();
