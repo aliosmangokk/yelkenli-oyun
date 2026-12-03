@@ -2,9 +2,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
-// Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + parlama + renk düzeltme).
+// Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + tek geçiş CAS netleştirme + renk düzeltme).
 export const SIS = new THREE.Color(0x3a9fbd);
 // Güneş hafif sol-önden vurur: yelkenlerin kameraya bakan yüzü doğrudan sıcak güneş ışığı alır, renkler ve kıvrımlar patlar.
 export const GUNES = new THREE.Vector3(-.52, .80, .42).normalize();
@@ -15,9 +14,9 @@ const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0
 export const KAMERA_DONUS = _k.quaternion.clone();
 export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu = 2048 }) {
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoyu = 1024 }) {
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina ekranda 1:1 netlik (maks 2x)
+  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina dengesi (1.5x + 4x MSAA + CAS = %44 daha az GPU yükü, jilet gibi netlik!)
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   kap.appendChild(R.domElement);
@@ -33,15 +32,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
-  // Kenar yumuşatma: WebGL2'de tam çözünürlüklü 4x donanımsal MSAA + sıfır FPS maliyetli tek geçiş CAS keskinleştirme!
+  // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)
   const hedef = R.capabilities.isWebGL2
-    ? new THREE.WebGLMultisampleRenderTarget(genislik() * dpr, yukseklik() * dpr, { format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
+    ? new THREE.WebGLMultisampleRenderTarget(Math.round(genislik() * dpr), Math.round(yukseklik() * dpr), { format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
     : undefined;
   if (hedef) hedef.samples = 4;
   const kompozitor = new EffectComposer(R, hedef);
   kompozitor.setPixelRatio(dpr);
   kompozitor.addPass(new RenderPass(S, C));
-  kompozitor.addPass(new UnrealBloomPass(new THREE.Vector2(genislik() / 2, yukseklik() / 2), .24, .38, .92));
   const renkGecis = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1 / (genislik() * dpr), 1 / (yukseklik() * dpr)) } },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

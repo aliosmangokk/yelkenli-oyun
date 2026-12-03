@@ -9,7 +9,7 @@ const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.
 const bosDoku = new THREE.DataTexture(new Uint8Array(4), 1, 1); bosDoku.needsUpdate = true;
 
 export function denizKur(S) {
-  const OG = new THREE.PlaneGeometry(1400, 1400, 220, 220); OG.rotateX(-Math.PI / 2);
+  const OG = new THREE.PlaneGeometry(1400, 1400, 140, 140); OG.rotateX(-Math.PI / 2);
   const U = {
     t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES },
     kSag: { value: KAMERA_SAG }, kYuk: { value: KAMERA_YUKARI },
@@ -26,29 +26,38 @@ ${Array.from({ length: ADA_SAYISI }, (_, i) => `uniform sampler2D mk${i};`).join
 varying vec3 vW;varying vec3 vN;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 vec2 adaUV(vec2 p,vec2 c,vec3 b){vec3 d=vec3(p.x-c.x,0.,p.y-c.y);vec2 uv=vec2(dot(d,kSag)/b.x+.5,dot(d,kYuk)/b.y+.5);if(b.z>.5)uv.x=1.-uv.x;return uv;}
 vec3 ornek(sampler2D tx,vec2 uv){return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;}
-void main(){vec2 p=vW.xz;vec2 q=vec2(p.x*.62-p.y*.78,p.x*.78+p.y*.62);
+void main(){vec2 p=vW.xz;
 vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b; // raf: geniş kumlu sığlık · kum: kıyıya yakın · kiyi: keskin kıyı çizgisi
-float b=fbm(p*.009+vec2(t*.006,0.)),b2=fbm(p*.03-vec2(0.,t*.01)),n3=fbm(p*1.4-vec2(t*.18,t*.05));
+float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
 vec3 col;vec3 kumRenk=vec3(.84,.82,.64);float parilti=.06;
-// Koyu Lagün (kullanıcının nihai seçimi, 3 Ara): koyu turkuaz zemin + yavaşça kıvrılan ağ (kostik) çizgileri
+// Koyu Lagün: koyu turkuaz zemin + yavaşça kıvrılan ağ (kostik) çizgileri
 col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
-{vec2 cq=p*.13+vec2(t*.11,t*.07);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.4)),8.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.3)),8.);
-col+=vec3(.13,.18,.17)*ca*.42;}col*=.97+.05*n3;vec3 sigRenk=vec3(.20,.58,.62);
-// --- Windward tarzı kıyı: geniş kumlu raf, suyun altından görünen kum, kıyı köpüğü, ıslak kum ---
-float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum); // geniş ve yumuşak: koyu denizden sığlığa sert sıçrama yok
-vec3 dipKum=kumRenk*(.84+.3*fbm(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+fbm(p*.09)*5.)); // dipteki dalgalı kum
-vec3 sigSu=mix(sigRenk,dipKum*vec3(.78,1.,.96),pow(r2,1.3)*.9);   // sığ su: kum rengini taşıyan berrak turkuaz
-col=mix(col,sigSu,r1*.88);
-vec2 cq=p*.16+vec2(t*.12,t*.08);float ca=pow(1.-abs(sin(fbm(cq)*7.+t*.35)),12.)+pow(1.-abs(sin(fbm(cq*1.3+5.)*7.-t*.28)),12.);
-col+=vec3(.12,.16,.14)*ca*r1*.35;                         // sığlıkta ışık oyunları
-float bant=smoothstep(.02,.16,kiyi)*(1.-smoothstep(.34,.5,kiyi));
-float kopuk=bant*(.55+.45*sin(t*1.3-kiyi*18.+fbm(p*.35)*6.))*smoothstep(.3,.62,fbm(p*.45+vec2(t*.08,0.)));
-col=mix(col,vec3(.9,.96,.95),kopuk*.4);                  // kıyıya vuran köpük
-col=mix(col,kumRenk*.95,smoothstep(.4,.62,kiyi)*.8);      // ıslak kum (adanın yumuşak kenarının altı)
+vec2 cq=p*.13+vec2(t*.11,t*.07);
+float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
+float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
+col+=vec3(.13,.18,.17)*ca*.40;
+col*=.97+.05*n3;
+// --- Sığlık & Kıyı: YALNIZ ada çevresinde (raf > 0.01) hesaplanır → açık denizde 0 ekstra FBM yükü! ---
+if(raf>.01){
+  vec3 sigRenk=vec3(.20,.58,.62);
+  float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum);
+  vec3 dipKum=kumRenk*(.84+.3*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.78,1.,.96),pow(r2,1.3)*.9);
+  col=mix(col,sigSu,r1*.88);
+  col+=vec3(.12,.16,.14)*ca*r1*.26;
+}
+if(kiyi>.015){
+  float bant=smoothstep(.02,.16,kiyi)*(1.-smoothstep(.34,.5,kiyi));
+  if(bant>.005){
+    float kopuk=bant*(.55+.45*sin(t*1.3-kiyi*18.+vn(p*.35)*6.))*smoothstep(.3,.62,vn(p*.45+vec2(t*.08,0.)));
+    col=mix(col,vec3(.9,.96,.95),kopuk*.4);
+  }
+  col=mix(col,kumRenk*.95,smoothstep(.4,.62,kiyi)*.8);
+}
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*parilti;
 gl_FragColor=vec4(col,1.);}`
@@ -61,7 +70,7 @@ gl_FragColor=vec4(col,1.);}`
     // Ada i'nin kıyı maskelerini ve zemine eşleme bilgisini verir.
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) { U['mk' + i].value = kiyi; U.ac.value[i].set(x, z); U.ab.value[i].set(en, boy, ayna ? 1 : 0); },
     guncelle(t, kamera, x, z) {
-      const k = 1400 / 220; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
+      const k = 1400 / 140; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
       U.t.value = t; U.cam.value.copy(kamera.position); golge.position.set(x, .42, z);
     }
   };

@@ -571,15 +571,14 @@ export function canCubugu(S, ayar = {}) {
   const ad = opt.ad || (tip === 'oyuncu' ? 'SANCAK GEMİSİ' : 'KORSAN GEMİSİ');
   const maxCan = opt.maxCan || 100;
 
-  const W = 512, H = 120, HD = 2;
-  const c = document.createElement('canvas'); c.width = W * HD; c.height = H * HD;
+  const W = 512, H = 120, HD = 1.5;
+  const c = document.createElement('canvas'); c.width = Math.round(W * HD); c.height = Math.round(H * HD);
   const g = c.getContext('2d');
   g.scale(HD, HD);
   const t = new THREE.CanvasTexture(c);
-  t.generateMipmaps = true;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
   t.magFilter = THREE.LinearFilter;
-  t.anisotropy = 8;
   const mat = new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false });
   const s = new THREE.Sprite(mat);
   const bazW = tip === 'oyuncu' ? 31.5 : 29.5, bazH = bazW * (H / W);
@@ -587,7 +586,7 @@ export function canCubugu(S, ayar = {}) {
   s.renderOrder = 11;
   S.add(s);
 
-  let hp = 1, hayalet = 1, bekle = 0, parla = 0;
+  let hp = 1, hayalet = 1, bekle = 0, parla = 0, animSaat = 0;
   let sonDurum = '';
 
   function cizTuval(kalkanOran, tamirAktif, kilitli, zaman) {
@@ -813,9 +812,12 @@ export function canCubugu(S, ayar = {}) {
 
     const kritik = hp > 0 && hp <= .26;
     const animasyonlu = hayalet > hp + .002 || parla > .01 || kritik || tamirAktif;
-    const imza = `${Math.round(hp * 200)}|${Math.round(kalkanOran * 100)}|${tamirAktif ? 1 : 0}|${kilitli ? 1 : 0}`;
-    if (animasyonlu || imza !== sonDurum) {
+    const imza = `${Math.round(hp * 200)}|${Math.round(kalkanOran * 40)}|${tamirAktif ? 1 : 0}|${kilitli ? 1 : 0}`;
+    animSaat += dt;
+    // Durum değiştiğinde ANINDA çiz; devam eden animasyonlarda 16 FPS throttle ile CPU/GPU yükünü %75 azalt!
+    if (imza !== sonDurum || (animasyonlu && animSaat >= .062)) {
       sonDurum = imza;
+      animSaat = 0;
       cizTuval(kalkanOran, tamirAktif, kilitli, zaman);
     }
   }

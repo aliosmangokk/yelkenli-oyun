@@ -1168,22 +1168,21 @@ function adim(dt) {
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
-  if (fr % 2 === 0) {
-    yonOklari();
-    miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T });
-  }
+  if (fr % 2 === 0) yonOklari();
+  if (fr % 4 === 0) miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T });
   if (bildirimSure > 0) bildirimSure -= dt;
+  fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .08;
   if (fr % 8 === 0) {
     bossSayacUiGuncelle();
     const limanDurum = oyuncu.limanTamir ? 'Limanda · Otomatik tamir... · ' : limanda(oyuncu.x, oyuncu.z) ? 'Limanda (güvenli) · ' : '';
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
-      ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + profil.veri.batirilan
+      ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + profil.veri.batirilan + ' · ' + Math.round(fpsOrt) + ' FPS'
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
   }
   ciz();
 }
 
-let durakli = false;
+let durakli = false, fpsOrt = 60;
 function dongu() { const dt = Math.min(saat.getDelta(), .05); if (!durakli) adim(dt); requestAnimationFrame(dongu); }
 dongu();
 
