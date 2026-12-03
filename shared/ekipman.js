@@ -39,47 +39,47 @@ export const YELKEN_SEVIYELER = [
 export const GEMI_MODELLERI = [
   {
     id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi',
-    para: 'altin', fiyat: 0, maxHp: 100, olcek: 0.96, govdeUzunluk: 0.92,
+    para: 'altin', fiyat: 0, maxHp: 120, olcek: 0.96, govdeUzunluk: 0.92,
     solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
     hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
     renkKod: '#d8b478', kaliteSinif: 1,
     armaDna: { direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0 },
     dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
-    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
+    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 120 Can · Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
   },
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi',
-    para: 'altin', fiyat: 2400, maxHp: 145, olcek: 1.06, govdeUzunluk: 1.00,
+    para: 'altin', fiyat: 2400, maxHp: 180, olcek: 1.06, govdeUzunluk: 1.00,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 5, donusEk: 8, hasarC: 1.05, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
     armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0 },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
-    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. Toplam 15 top yuvası (6+6+3).'
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 180 Can · 15 top yuvası (6+6+3).'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu',
-    para: 'inci', fiyat: 175, maxHp: 195, olcek: 1.18, govdeUzunluk: 1.04,
+    para: 'inci', fiyat: 175, maxHp: 260, olcek: 1.18, govdeUzunluk: 1.04,
     solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
     hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
     armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0 },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
-    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. Toplam 20 top yuvası (8+8+4).'
+    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 260 Can · 20 top yuvası (8+8+4).'
   },
   {
     id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Sv.4 · Ağır Savaş Fırkateyni',
-    para: 'inci', fiyat: 375, maxHp: 250, olcek: 1.28, govdeUzunluk: 1.08,
+    para: 'inci', fiyat: 375, maxHp: 350, olcek: 1.28, govdeUzunluk: 1.08,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
     armaDna: { direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.15, kavis: 1.08, egimDeg: 0 },
     dnaOzet: '3 Direk · 2 Kat (6 Yelken) · Çift Flok · Altın Flamalar',
-    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 250 Can · 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
+    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 350 Can · 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
   },
   {
     id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Sv.5 · Ana Elit Öncesi Kalyon',
-    para: 'inci', fiyat: 450, maxHp: 295, olcek: 1.34, govdeUzunluk: 1.20,
+    para: 'inci', fiyat: 450, maxHp: 440, olcek: 1.34, govdeUzunluk: 1.20,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 9, donusEk: 12, hasarC: 1.18, menzilEk: 12,
     renkKod: '#ffb84d', kaliteSinif: 5,
@@ -88,7 +88,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20
     },
     dnaOzet: '4 Direk · 2 Kat (8 Doğu Yelpaze) · +1 Sıra Uzun Gövde · Burun Yelkenli',
-    aciklama: 'Ana elit gemi öncesi zirve savaş gemisi! 1 sıra daha uzatılmış iri gövde (×1.34 · %20 uzun), 4 direk × 2 kat altın bambu çıtalı Doğu Yelpaze yelkenleri ve burun yelkeni · 295 Can · 25 Top · +%18 Hasar · +12m Menzil.'
+    aciklama: 'Ana elit gemi öncesi zirve savaş gemisi! 1 sıra daha uzatılmış iri gövde (×1.34 · %20 uzun), 4 direk × 2 kat altın bambu çıtalı Doğu Yelpaze yelkenleri ve burun yelkeni · 440 Can · 25 Top · +%18 Hasar · +12m Menzil.'
   }
 ];
 

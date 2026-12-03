@@ -2,26 +2,30 @@ import * as THREE from 'three';
 import { ADALAR, karaAyarla, karaYenile } from '../../../shared/sim.js';
 import { doku } from './doku.js';
 import { GUNES, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
-import kaleLimani from '../../../adalar/ada_buyuk_kale_limani_seffaf.png';
-import fenerLimani from '../../../adalar/ada_fener_limani_seffaf.png';
-import korsanKoyu from '../../../adalar/ada_korsan_koyu_seffaf.png';
-import orman1 from '../../../adalar/orman_1.webp';
-import orman2 from '../../../adalar/orman_2.webp';
-import orman3 from '../../../adalar/orman_3.webp';
-import orman4 from '../../../adalar/orman_4.webp';
+import ada01Imparatorluk from '../../../adalar/ada_01_imparatorluk_limani.webp';
+import ada02GunesBurcu from '../../../adalar/ada_02_gunes_burcu_limani.webp';
+import ada03Armada from '../../../adalar/ada_03_armada_limani.webp';
+import ada04Kurukafa from '../../../adalar/ada_04_kurukafa_koyu.webp';
+import ada05BatikKalyon from '../../../adalar/ada_05_batik_kalyon_adasi.webp';
+import ada06Volkan from '../../../adalar/ada_06_volkan_dovme_adasi.webp';
+import ada07GunesTapinagi from '../../../adalar/ada_07_gunes_tapinagi_adasi.webp';
+import ada08YelDegirmeni from '../../../adalar/ada_08_yel_degirmeni_adasi.webp';
+import ada09KrakenDisi from '../../../adalar/ada_09_kraken_disi_adasi.webp';
+import ada10AltinSelale from '../../../adalar/ada_10_altin_selale_adasi.webp';
 
-// 2.5D adalar: sabit kamera açısına uygun çizilmiş hazır ada görselleri (proje kökündeki adalar/ klasörü).
-// Her ada kameraya dönük bir düzlemde durur; denizden sonra, gemilerden önce, yumuşak kenarlı (alfa karışımlı) çizilir.
-// Boyut: binalar gemiye oranlı olsun diye iki kez küçültüldü (3 Ara: %35, sonra %38) — ada ekranın küçük bir kısmını kaplar.
-// Kıyı ve çarpışma: görselin saydamlık siluetinden üretilir (deniz sığlığı/kum geçişi + kara testi).
+// 2.5D adalar: sıcak Akdeniz/Karayip izometrik temalı 3.04× Dev Kale Limanı + 9 Sinematik Kale/Korsan Adası!
+// Her ada kameraya dönük düzlemde durur; sığlık/kum geçişi ve piksel-doğru çarpışma görselin saydamlık siluetinden üretilir.
 const ADA_GORSEL = [
-  { url: kaleLimani, genislik: 121, en: 1248, boy: 912 },               // 0: başlangıç limanı
-  { url: fenerLimani, genislik: 97, en: 988, boy: 815 },
-  { url: orman1, genislik: 76, en: 1600, boy: 1002 },                   // Windward tarzı yemyeşil orman adaları (Flow, 3 Ara)
-  { url: orman2, genislik: 81, en: 1600, boy: 973 },
-  { url: orman3, genislik: 83, en: 1600, boy: 951 },
-  { url: orman4, genislik: 83, en: 1600, boy: 961 },
-  { url: korsanKoyu, genislik: 103, en: 1074, boy: 805 }
+  { url: ada01Imparatorluk, genislik: 480, en: 1162, boy: 852 }, // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (480m · 57.6m kapı!)
+  { url: ada02GunesBurcu,   genislik: 285, en: 1164, boy: 880 }, // 1: 02 — Güneş Burcu Tersane Kalesi
+  { url: ada03Armada,       genislik: 295, en: 1158, boy: 879 }, // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
+  { url: ada04Kurukafa,     genislik: 200, en: 1152, boy: 858 }, // 3: 04 — Kuru Kafa Mağarası Korsan İni
+  { url: ada05BatikKalyon,  genislik: 195, en: 1106, boy: 874 }, // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
+  { url: ada06Volkan,       genislik: 210, en: 1152, boy: 853 }, // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
+  { url: ada07GunesTapinagi,genislik: 198, en: 1021, boy: 828 }, // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
+  { url: ada08YelDegirmeni, genislik: 178, en: 1004, boy: 909 }, // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
+  { url: ada09KrakenDisi,   genislik: 190, en: 1080, boy: 828 }, // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
+  { url: ada10AltinSelale,  genislik: 202, en: 1152, boy: 860 }  // 9: 10 — Altın Şelale & Gizli Hazine Koyu
 ];
 
 const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)

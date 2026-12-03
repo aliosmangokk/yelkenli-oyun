@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.2.0';
+export const ISTEMCI_SURUM = '3.3.0';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -10,7 +10,9 @@ function kaptanProfilCikar(k, id) {
     ad: k.ad || 'Kaptan',
     seviye: k.seviye || 1,
     batirilan: k.batirilan || 0,
-    maxHp: k.maxHp || 100,
+    pvpSkor: k.pvpSkor || 0,
+    bossHasar: k.bossHasar || 0,
+    maxHp: k.maxHp || 120,
     gemiModeli: k.gemiModeli || 'salopa',
     yelken: k.yelken || '#dfd4bc',
     yelkenPaket: k.yelkenPaket || '',
@@ -265,6 +267,7 @@ export function agKur({
     get id() { return benimId; },
     get aoiOyuncuSayisi() { return aoiOyuncuSet.size; },
     get toplamOyuncuSayisi() { return profiller.size || 1; },
+    get profiller() { return [...profiller.values()]; },
     rotaYolla,
     rotaDurYolla,
     ekipmanYolla: veri => gonder('ekipman', veri),

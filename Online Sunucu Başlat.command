@@ -11,4 +11,4 @@ echo "   Arkadaşlarına ücretsiz link atmak için yeni bir Terminal açıp şu
 echo "   cloudflared tunnel --url http://localhost:8080"
 echo ""
 (sleep 1 && open "http://localhost:8080") &
-node server/index.js
+node server/dist/index.js

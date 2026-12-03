@@ -6,7 +6,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   if (!canvas) return { ciz() {} };
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  const YARICAP = 195; // Yarıya indirilmiş kompakt & aksiyon dolu harita yarıçapı (merkez: 0,0)
+  const YARICAP = 620; // 480m Dev İmparatorluk Limanı + 9 Sinematik Ada takımadası harita yarıçapı (1240m×1240m!)
 
   const dunyaToPx = (x, z) => [W / 2 + (x / YARICAP) * (W / 2 - 8), H / 2 + (z / YARICAP) * (H / 2 - 8)];
   const pxToDunya = (px, py) => ({
@@ -37,15 +37,15 @@ export function miniharitaKur({ canvas, tiklandi }) {
     g.arc(W / 2, H / 2, W * .28, 0, 6.283);
     g.stroke();
 
-    // Adalar
+    // Adalar (0: Altın Hilal Başkent, 1-2: Kale Limanları, 3-9: Hikâyeli Korsan Adaları)
     ADALAR.forEach(([ax, az, ar], idx) => {
       const [px, py] = dunyaToPx(ax, az);
       const pr = Math.max(4, (ar / YARICAP) * (W / 2 - 8));
       g.beginPath(); g.arc(px, py, pr, 0, 6.283);
-      g.fillStyle = idx === 0 ? '#3a5838' : '#4a4332';
+      g.fillStyle = idx === 0 ? '#3d6342' : (idx === 1 || idx === 2) ? '#5a5038' : idx === 5 ? '#5c3528' : '#4a4332';
       g.fill();
-      g.strokeStyle = idx === 0 ? '#8ae09c' : 'rgba(216,188,130,.55)';
-      g.lineWidth = idx === 0 ? 1.5 : 1;
+      g.strokeStyle = idx === 0 ? '#8ae09c' : (idx === 1 || idx === 2) ? '#f0cf82' : idx === 5 ? '#ff8b4a' : 'rgba(216,188,130,.55)';
+      g.lineWidth = idx === 0 ? 1.8 : (idx === 1 || idx === 2) ? 1.3 : 1;
       g.stroke();
     });
 

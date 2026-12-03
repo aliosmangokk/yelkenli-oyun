@@ -130,7 +130,7 @@ export function profilKur({ bildir, sesSeviye }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc, ekonomiGuncelle, gemiPortreleri = {} }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {} }) {
   const modal = document.getElementById('tersane-panel');
   const icerik = document.getElementById('ter-icerik');
   const kapatBtn = document.getElementById('ter-kapat');
@@ -236,12 +236,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
             <small style="color:#a8f0c0"><b>Ağır Savaş 25İ</b> · <b>Sıradan 50İ</b> · <b>Açık Deniz 80İ</b> (~200 Orta NPC) · <b>Tuz Görmemiş 120İ</b> (24 İnci Top · ~300 NPC) · <b>Tersane Çıkışı 250İ</b></small>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="ter-btn altin" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile %0.01–%95.00 rastgele Float çek! (%5 Efsanevi <10% şansı)">🎲 Şans (45İ)</button>
             <button class="ter-btn inci" data-paketbak="${pkt.id}">${acikSayi > 0 ? 'Kademe Seç / Al' : 'Kademeleri Gör (25–250İ)'}</button>
           </div>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Kademeli Float Yelkenler</b> — Yeni başlayan bir kaptan tüm kademelere tek seferde ulaşamaz; <b>her Float derecesi ayrı satın alınır</b>. Fareyle üzerine gelerek 5 asılı sancağı anında önizle, seçmek veya satın almak için kademeleri aç!</div>
+        <div class="ter-ust-not"><b>★ Kademeli Float Yelkenler &amp; 🎲 Şans Çekilişi</b> — İstersen sabit kademe al (25–250 İnci), istersen <b>45 İnci'ye Şans Çekilişi</b> açarak <b>%0.01 – %9.99 Efsanevi Temiz Sancak</b> yakalayıp sunucu rekoru kır!</div>
         <div class="ter-liste">${paketSatirlar}</div>`;
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
@@ -254,6 +255,29 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
       icerik.querySelectorAll('[data-paketbak]').forEach(b => b.addEventListener('click', () => {
         env.tooltipGizle?.();
         vitrinAc?.(b.dataset.paketbak);
+      }));
+      icerik.querySelectorAll('[data-sanscek]').forEach(b => b.addEventListener('click', () => {
+        const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === b.dataset.sanscek);
+        if (!pkt) return;
+        if (v.inci < 45) { bildir('Yetersiz İnci! Şans Çekilişi için 45 İnci gerekir.', '#ff8a7a'); return; }
+        env.tooltipGizle?.();
+        profil.inciEkle(-45);
+        // Kademeli ondalıklı Float zar atışı (%0.01 – %95.00; %5 Efsanevi <10% şansı!)
+        const r = Math.random();
+        let yuzde;
+        if (r < 0.05)      yuzde = 0.01 + Math.random() * 9.98;   // %0.01 – %9.99 (Efsanevi Tersane Çıkışı!)
+        else if (r < 0.20) yuzde = 10.0 + Math.random() * 14.99;  // %10.00 – %24.99 (Tuz Görmemiş)
+        else if (r < 0.48) yuzde = 25.0 + Math.random() * 24.99;  // %25.00 – %49.99 (Açık Deniz)
+        else if (r < 0.80) yuzde = 50.0 + Math.random() * 24.99;  // %50.00 – %74.99 (Sıradan)
+        else               yuzde = 75.0 + Math.random() * 20.0;   // %75.00 – %95.00 (Ağır Savaş)
+        const floatDeger = Math.round(yuzde * 100) / 10000; // 0.0001..0.9500
+        const kademeIdx = yuzde < 10 ? 4 : yuzde < 25 ? 3 : yuzde < 50 ? 2 : yuzde < 75 ? 1 : 0;
+        const anahtar = `${pkt.id}:${kademeIdx}`;
+        if (!v.sahipYelkenKademeler.includes(anahtar)) v.sahipYelkenKademeler.push(anahtar);
+        profil.kaydet();
+        ekonomiGuncelle?.();
+        ciz();
+        sansCekilisAc?.({ pkt, floatDeger, yuzde, kademeIdx, efsanevi: yuzde < 10 });
       }));
     } else if (sekme === 'toplar') {
       const satirlar = TOP_SEVIYELER.map(s => {

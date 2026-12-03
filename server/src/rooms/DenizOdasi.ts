@@ -15,7 +15,7 @@ import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
 
-export const OYUN_SURUM = '3.2.0';
+export const OYUN_SURUM = '3.3.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -25,21 +25,34 @@ interface NpcTanim {
   ad: string;
   tip: string;
   maxHp: number;
+  bazHasar: number;
   olcek: number;
   altin: number;
   xp: number;
   inci: number;
-  inciSans: number;
+  inciKademe: boolean;
 }
 
-// NPC sayısı yarıya düşürüldü: 2 aktif NPC + beklemedeki Sv.5 Amiral Boss!
+// Dengeli NPC Kadrosu: Küçük (Sv.1) + Orta (Sv.3) + Büyük (Sv.4) + Beklemedeki Sv.5 Amiral Boss
+// Orta & Büyük NPC'ler %8 ihtimalle 2–20 kademeli İnci düşürür (15–20 Jackpot ~300 NPC'de 1!)
 const NPC_TANIM: NpcTanim[] = [
-  { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 75, olcek: 0.86, altin: 45, xp: 28, inci: 0, inciSans: 0 },
-  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10, altin: 135, xp: 75, inci: 0, inciSans: 0.55 },
-  { id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 420, olcek: 1.42, altin: 380, xp: 260, inci: 1, inciSans: 0 }
+  { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 90, bazHasar: 7, olcek: 0.86, altin: 45, xp: 28, inci: 0, inciKademe: false },
+  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, bazHasar: 12, olcek: 1.12, altin: 140, xp: 78, inci: 0, inciKademe: true },
+  { id: 'npc_2', sv: 4, ad: 'SV.4 AĞIR KORSAN FIRKATEYNİ', tip: 'buyuk', maxHp: 340, bazHasar: 16, olcek: 1.24, altin: 215, xp: 128, inci: 0, inciKademe: true },
+  { id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 620, bazHasar: 21, olcek: 1.42, altin: 420, xp: 280, inci: 2, inciKademe: false }
 ];
 
-const REFERANS_MERKEZ = { id: '', x: 0, z: 12, v: 0, h: 0, hp: 100 };
+// Orta & Büyük NPC'ler için %8 ihtimalle kademeli 2–20 İnci düşümü (15–20 İnci Jackpot: 0.08 * 0.0417 ≈ 1/300 NPC!)
+function kademeliInciDusur(): { miktar: number; jackpot: boolean } {
+  if (Math.random() >= 0.08) return { miktar: 0, jackpot: false };
+  const r = Math.random();
+  if (r < 0.0417) return { miktar: 15 + Math.floor(Math.random() * 6), jackpot: true }; // 15..20 (~1/300 NPC)
+  if (r < 0.14)   return { miktar: 11 + Math.floor(Math.random() * 4), jackpot: false }; // 11..14
+  if (r < 0.40)   return { miktar: 6 + Math.floor(Math.random() * 5), jackpot: false };  // 6..10
+  return { miktar: 2 + Math.floor(Math.random() * 4), jackpot: false };                  // 2..5
+}
+
+const REFERANS_MERKEZ = { id: '', x: 25, z: -20, v: 0, h: 0, hp: 100 };
 
 interface OyuncuSim {
   id: string;
@@ -47,12 +60,17 @@ interface OyuncuSim {
   ad: string;
   seviye: number;
   batirilan: number;
+  pvpSkor: number;
+  bossHasar: number;
   gemiModeli: string;
   yelken: string;
   yelkenPaket: string;
   yelkenFloat: number;
   govde: string;
   grupId: string;
+  limanIcinde: boolean;
+  korumaSure: number;
+  sonKesilenler: Map<string, number[]>;
   hedef: { x: number; z: number } | null;
   s: any;
   schema: KaptanSchema;
@@ -186,6 +204,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         ph: i * 1.35,
         tip: tanim.tip,
         maxHp: tanim.maxHp,
+        bazHasar: tanim.bazHasar,
         hp: tanim.tip === 'boss' ? 0 : tanim.maxHp,
         gemiOlcek: tanim.olcek
       });
@@ -361,12 +380,17 @@ export class DenizOdasi extends Room<DenizDurumu> {
       ad: schema.ad,
       seviye: schema.seviye,
       batirilan: schema.batirilan,
+      pvpSkor: 0,
+      bossHasar: 0,
       gemiModeli: schema.gemiModeli,
       yelken: schema.yelken,
       yelkenPaket: schema.yelkenPaket,
       yelkenFloat: schema.yelkenFloat,
       govde: schema.govde,
       grupId: '',
+      limanIcinde: true,
+      korumaSure: 8,
+      sonKesilenler: new Map<string, number[]>(),
       hedef: null,
       s,
       schema,
@@ -665,6 +689,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private bossCagir(tetikleyenAd: string | null) {
     if (!this.bossNpc || this.bossNpc.s.hp > 0) return false;
     this.state.bossSayac = 0;
+    for (const oy of this.oyuncuSim.values()) {
+      oy.bossHasar = 0;
+      oy.schema.bossHasar = 0;
+    }
     const canliOy = [...this.oyuncuSim.values()].find(o => o.s.hp > 0);
     dusmanYerlestir(this.bossNpc.s, canliOy ? canliOy.s : REFERANS_MERKEZ, false);
     this.bossNpc.vuranlar.clear();
@@ -681,8 +709,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
   private npcBatti(npc: NpcSim, sonVuranId: string | null) {
     const t = npc.tanim;
-    const dusenInci = (t.inci || 0) + (t.inciSans && Math.random() < t.inciSans ? 1 : 0);
+    const kademeInci = t.inciKademe ? kademeliInciDusur() : { miktar: 0, jackpot: false };
+    const dusenInci = (t.inci || 0) + kademeInci.miktar;
     const nadir = t.tip === 'boss' || dusenInci > 0;
+    if (kademeInci.jackpot) {
+      const sonVuran = sonVuranId ? this.oyuncuSim.get(sonVuranId) : null;
+      this.broadcast('grup_bilgi', {
+        mesaj: `💎 EFSANEVİ İNCİ ŞANSI! ${sonVuran ? sonVuran.ad : 'Bir kaptan'} ${t.ad}'ndan tam +${kademeInci.miktar} İNCİ düşürdü!`
+      });
+    }
     const sid = 'sd_' + (this.sandikSeq++);
     const sd: SandikSim = {
       id: sid,
@@ -969,6 +1004,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         s.z = LIMAN.baslangic.z;
         s.h = LIMAN.baslangic.h;
         oy.hedef = null;
+        oy.limanIcinde = true;
+        oy.korumaSure = 8;
         oy.benZorla = true;
       }
       if (s.hp > 0) {
@@ -976,6 +1013,17 @@ export class DenizOdasi extends Room<DenizDurumu> {
           oy.hedef = null;
         }
         oyuncuSur(s, oy.hedef, dt);
+        const simdiLimanda = limanda(s.x, s.z);
+        if (simdiLimanda) {
+          oy.limanIcinde = true;
+          oy.korumaSure = 8;
+        } else if (oy.limanIcinde) {
+          oy.limanIcinde = false;
+          oy.korumaSure = 8;
+          oy.client.send('grup_bilgi', { mesaj: '🛡️ Açık denize çıktın — 8 sn PvP geçiş koruması aktif!' });
+        } else if (oy.korumaSure > 0) {
+          oy.korumaSure = Math.max(0, oy.korumaSure - dt);
+        }
         const oncekiHp = s.hp;
         const yanma = kalkanAdim(s, dt);
         limanTamirAdim(s, dt);
@@ -1106,6 +1154,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
           const gercek = Math.max(0, Math.round(onceki - n.s.hp));
           n.s.saldiriSure = 12;
           if (B.aticiId) n.vuranlar.add(B.aticiId);
+          if (n.tanim.tip === 'boss' && atici && gercek > 0) {
+            atici.bossHasar += gercek;
+            atici.schema.bossHasar = Math.min(65535, Math.round(atici.bossHasar));
+          }
 
           let sifa = 0;
           if (r === 1 && atici && B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
@@ -1137,11 +1189,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
           break;
         }
 
-        // 3b) Açık deniz PvP isabet kontrolü (grup arkadaşlarına dost ateşi kapalı!)
+        // 3b) Açık deniz PvP isabet kontrolü (grup arkadaşlarına dost ateşi kapalı, 8 sn liman çıkış koruması + anti-spawn-camp ödül azalması!)
         if (!vurdu && atici && !limanda(atici.s.x, atici.s.z)) {
           for (const hOy of canliOyuncular) {
             if (hOy.id === atici.id || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
             if (atici.grupId && atici.grupId === hOy.grupId) continue;
+            if (hOy.korumaSure > 0) continue; // 8 sn liman çıkış PvP koruması
+            if (atici.korumaSure > 0) atici.korumaSure = 0; // Başka oyuncuya ateş edenin koruması kalkar
             const onceki = hOy.s.hp;
             const r = isabet(hOy.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
             if (!r) continue;
@@ -1176,8 +1230,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
             if (hOy.s.hp <= 0 && onceki > 0) {
               hOy.hedef = null;
               atici.batirilan++;
+              atici.pvpSkor++;
               atici.schema.batirilan = atici.batirilan;
-              atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad });
+              atici.schema.pvpSkor = atici.pvpSkor;
+              // Son 5 dakikada aynı oyuncuyu arka arkaya kesince ödül azalması (%100 → %50 → %15 → %0)
+              const simdiMs = Date.now();
+              const gecmis = (atici.sonKesilenler.get(hOy.id) || []).filter(ts => simdiMs - ts < 300000);
+              const tekrar = gecmis.length;
+              gecmis.push(simdiMs);
+              atici.sonKesilenler.set(hOy.id, gecmis);
+              const odulOran = tekrar === 0 ? 1 : tekrar === 1 ? 0.5 : tekrar === 2 ? 0.15 : 0;
+              const altinOdul = Math.round(140 * odulOran);
+              const xpOdul = Math.round(90 * odulOran);
+              atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad, odulOran, altinOdul, xpOdul, tekrar });
               this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
               this.broadcast('pvp_duyuru', { katilId: atici.id, katilAd: atici.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
             }

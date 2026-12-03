@@ -44,15 +44,26 @@ export function hasarSapma(baz, rnd = Math.random) {
   return Math.max(1, Math.round(baz * (1 - s + rnd() * (s * 2))));
 }
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
-// Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
-// (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)
-export const ADALAR = [[0, -95, 48], [115, 22, 38], [-115, 42, 31], [22, 128, 32], [-128, -68, 33], [130, -72, 33], [148, 145, 41]];
-// Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
+// Adalar: x, z, yaklaşık çarpışma yarıçapı (asıl piksel-doğru çarpışma adaMaskeleri.js + dunya.js siluetinden gelir).
+// 0: 3.04× Altın Hilal İmparatorluk Kale Limanı (Başlangıç Başkenti) · 1–2: Bölgesel Kaleler · 3–9: 7 Hikâyeli Korsan Adası
+export const ADALAR = [
+  [0, -280, 192],    // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (480m Dev Başkent — Sv.5 Doğu Fırkateyn / Sv.6 rahat çıkış!)
+  [480, -180, 118],  // 1: 02 — Güneş Burcu Tersane Kalesi
+  [-485, -170, 122], // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
+  [-295, 225, 82],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
+  [285, 210, 80],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
+  [465, 390, 86],    // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
+  [-450, 385, 82],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
+  [255, 25, 74],     // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
+  [-240, 65, 78],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
+  [15, 390, 82]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
+];
+// Başlangıç limanı: 480m Altın Hilal İmparatorluk Limanı — 41.9m açık havuz payı, 57.6m ikiz kapı kanalı (en büyük gemi bile rahatça çıkar!)
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: -4, z: -93, h: -1.89 },         // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
-  duvarlar: [],                                    // (eski kodla çizilen dalgakıranlar kaldırıldı)
-  guvenli: { x: -6, z: -80, r: 32 }                // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
+  baslangic: { x: 12, z: -208, h: -1.323 },         // 41.9m açık su paylı derin iç havuz merkezi, burnu ikiz kapıdan açık denize dönük
+  duvarlar: [],
+  guvenli: { x: 22, z: -172, r: 108 }               // dev iç havuz + 57.6m geniş ikiz deniz kapısı kanalı: PvP'siz güvenli tamir bölgesi
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -399,14 +410,14 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
 
 export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   let bulundu = false;
-  const minR = E.tip === 'boss' ? 80 : E.tip === 'kraken' ? 72 : ilk ? 48 : 62;
-  for (let k = 0; k < 48; k++) {
-    const a = rnd() * 6.283, r = minR + rnd() * (45 + k * 2.2);
-    const nx = Math.max(-170, Math.min(170, p.x + Math.cos(a) * r));
-    const nz = Math.max(-160, Math.min(170, p.z + Math.sin(a) * r));
+  const minR = E.tip === 'boss' ? 95 : E.tip === 'kraken' ? 82 : ilk ? 68 : 74;
+  for (let k = 0; k < 56; k++) {
+    const a = rnd() * 6.283, r = minR + rnd() * (65 + k * 3.5);
+    const nx = Math.max(-520, Math.min(520, p.x + Math.cos(a) * r));
+    const nz = Math.max(-440, Math.min(520, p.z + Math.sin(a) * r));
     if (!adaya(nx, nz, 18) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
   }
-  if (!bulundu) { E.x = 24; E.z = 24; }
+  if (!bulundu) { E.x = 30; E.z = 10; }
   const maxHp = E.maxHp || 100;
   Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
@@ -422,14 +433,14 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   if (E.wt <= 0 || Math.hypot(E.wx - E.x, E.wz - E.z) < 9) {
     let secildi = false;
     const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
-    for (let k = 0; k < 24; k++) {
+    for (let k = 0; k < 28; k++) {
       const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
-      const r = kaciyor ? 95 + rnd() * 55 : (E.tip === 'boss' || E.tip === 'buyuk' ? 70 : 45) + rnd() * (45 + k * 3);
-      const wx = Math.max(-175, Math.min(175, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
-      const wz = Math.max(-165, Math.min(175, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
+      const r = kaciyor ? 115 + rnd() * 65 : (E.tip === 'boss' || E.tip === 'buyuk' ? 85 : 60) + rnd() * (65 + k * 4);
+      const wx = Math.max(-520, Math.min(520, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
+      const wz = Math.max(-440, Math.min(520, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
       if (!adaya(wx, wz, 16) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
     }
-    if (!secildi) { E.wx = 40; E.wz = 40; }
+    if (!secildi) { E.wx = 30; E.wz = 20; }
     E.wt = kaciyor ? 3.5 : 6 + rnd() * 4;
   }
   const onKiyi = adaya(E.x + Math.cos(E.h) * 11, E.z - Math.sin(E.h) * 11, 6);
@@ -467,19 +478,20 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       E.saldiriSure = 12;
       const ld = p.v * AYAR.ucusSure * (.5 + rnd() * .5);
       const tx = p.x + Math.cos(p.h) * ld + (rnd() - .5) * 6, tz = p.z - Math.sin(p.h) * ld + (rnd() - .5) * 6;
+      const npcStat = E.bazHasar ? { hasar: E.bazHasar, kritik: 0, canCalma: 0, zirhDelme: 0 } : null;
       if (E.tip === 'boss') {
         // Boss: saniyede 1 tok, ağır alevli tek gülle (temiz ama tehlikeli!)
         E.cd = 1.05;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, 1.55, 'alev', 1);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, 1.55, 'alev', 1, npcStat);
       }
       if (E.tip === 'buyuk' || E.tip === 'kraken') {
         // Büyük NPC'ler: tam saniyede 1 "tak - tak" tekli ritmik atış!
         E.cd = 1.0;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.25, 'demir', 1);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.25, 'demir', 1, npcStat);
       }
       // Normal NPC'ler: 1'er tane tok tekli atış (asla ekranı gülleyle boğmaz!)
-      E.cd = E.tip === 'tuccar' ? 5.5 : 3.2 + rnd() * 1.4;
-      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.8, 'demir', 1);
+      E.cd = E.tip === 'tuccar' ? 5.5 : 3.0 + rnd() * 1.3;
+      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1.8, 'demir', 1, npcStat);
     }
   } else if (E.cd <= 0 && uygun) {
     E.fitil = seriBuyuk ? .2 : AYAR.fitilSure;

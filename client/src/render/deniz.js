@@ -3,7 +3,7 @@ import { GUNES, KAMERA_SAG, KAMERA_YUKARI, SIS } from './sahne.js';
 
 // 2.5D deniz + AOI Görüş Sınırı & Atmosferik Ufuk Sisi (ekran dışı bölgeler yumuşak deniz sisine karışır).
 // Kıyı geçişi: her ada görselinin bulanık siluet maskesi zemine eşlenir → sığlık ve kum, adanın gerçek şeklini izler.
-export const ADA_SAYISI = 8; // deniz maskesi en fazla bu kadar adayı taşır
+export const ADA_SAYISI = 10; // 3.04× Dev Kale Limanı + 9 sinematik korsan/kale adası kıyı maskesi!
 const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.y*.17+t*1.4+p.x*.05)+.15*sin((p.x+p.y)*.31+t*2.)+.08*sin((p.x-p.y)*.55+t*2.6));}`;
 const bosDoku = new THREE.DataTexture(new Uint8Array(4), 1, 1); bosDoku.needsUpdate = true;
 

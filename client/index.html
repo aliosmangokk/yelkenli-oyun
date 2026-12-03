@@ -780,6 +780,58 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
   transition:opacity .25s,transform .25s}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---- TAB Canlı Skor Tablosu & Sunucu Şöhreti ---- */
+#skor-tablo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
+  background:rgba(4,7,11,.56);backdrop-filter:blur(4px);pointer-events:none}
+#skor-tablo.acik{display:flex;pointer-events:auto}
+.sk-kutu{width:min(760px,92vw);max-height:80vh;display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:6px;
+  background:linear-gradient(180deg,rgba(26,20,14,.97),rgba(11,9,7,.98));
+  border:2px solid #b8965c;outline:2px solid #080604;
+  box-shadow:0 22px 60px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,232,175,.28)}
+.sk-baslik{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(184,150,92,.35);padding-bottom:8px}
+.sk-baslik b{font:800 16px/1 var(--serif);letter-spacing:1.1px;color:#ffe4a0;text-transform:uppercase}
+.sk-baslik small{font:600 11px/1 -apple-system,sans-serif;color:#b8aa90}
+.sk-onur{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sk-kart{padding:10px 12px;border-radius:4px;background:rgba(255,255,255,.035);border:1px solid rgba(184,150,92,.32)}
+.sk-kart-bas{font:800 10.5px/1 var(--serif);letter-spacing:.8px;color:#e8c47a;text-transform:uppercase;margin-bottom:6px}
+.sk-sancak-deger{font:800 13.5px/1.3 -apple-system,sans-serif;color:#fff6dc}
+.sk-sancak-deger span{color:#72ffb8}
+.sk-boss-satir{display:flex;align-items:center;justify-content:space-between;font:700 11.5px/1.35 -apple-system,sans-serif;color:#f5e6cc;padding:2px 0}
+.sk-boss-satir b{color:#ffcf6e;font-variant-numeric:tabular-nums}
+.sk-tablo-sar{overflow:auto;max-height:42vh;border-radius:4px;border:1px solid rgba(184,150,92,.25)}
+.sk-tablo{width:100%;border-collapse:collapse;font:600 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#efe3cc}
+.sk-tablo th{text-align:left;padding:7px 10px;background:rgba(184,150,92,.14);color:#ffdca0;font:800 10.5px/1 var(--serif);letter-spacing:.7px;text-transform:uppercase;position:sticky;top:0}
+.sk-tablo td{padding:7px 10px;border-top:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+.sk-tablo tr.ben td{background:rgba(78,255,156,.09);color:#e4ffef;font-weight:800}
+.sk-tablo tr.rekor td{background:rgba(255,212,96,.08)}
+.sk-rozet-grup{display:inline-block;padding:1px 5px;margin-left:5px;border-radius:3px;font:800 9px/1.2 sans-serif;background:#1c7a4e;color:#d8ffec;border:1px solid #6effb8}
+.sk-rozet-tac{display:inline-block;padding:1px 5px;margin-left:5px;border-radius:3px;font:800 9px/1.2 sans-serif;background:rgba(255,204,72,.22);color:#ffe48a;border:1px solid #ffd258}
+
+/* ---- Sinematik Float Yelken Şans Çekilişi Modalı ---- */
+#sancak-sans-modal{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;
+  background:rgba(3,5,9,.78);backdrop-filter:blur(6px)}
+#sancak-sans-modal.acik{display:flex}
+.ss-kutu{width:min(440px,92vw);padding:22px 24px 20px;border-radius:8px;text-align:center;
+  background:radial-gradient(ellipse at 50% 24%,rgba(54,39,22,.98),rgba(13,10,8,.99) 76%);
+  border:2px solid #cfa968;outline:2px solid #080604;
+  box-shadow:0 26px 70px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,235,180,.32)}
+.ss-kutu.efsanevi{border-color:#ffe066;box-shadow:0 0 42px rgba(255,204,72,.55),0 26px 70px rgba(0,0,0,.95)}
+.ss-baslik{font:800 13px/1.1 var(--serif);letter-spacing:1.4px;color:#e8c47a;text-transform:uppercase;margin-bottom:12px}
+.ss-gorsel-sar{position:relative;width:164px;height:164px;margin:0 auto 12px;border-radius:8px;overflow:hidden;
+  background:radial-gradient(circle,#221a12,#0b0907);border:2px solid #a88852;box-shadow:0 10px 28px rgba(0,0,0,.85)}
+.ss-gorsel-sar img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+.ss-kutu.efsanevi .ss-gorsel-sar{border-color:#ffe47a;box-shadow:0 0 28px rgba(255,212,84,.65)}
+.ss-float-sayac{font:900 38px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.5px;
+  color:#fff6dc;text-shadow:0 3px 12px rgba(0,0,0,.95);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.ss-kutu.efsanevi .ss-float-sayac{color:#ffe470;text-shadow:0 0 18px rgba(255,200,60,.85),0 3px 10px #000}
+.ss-kademe-ad{font:800 14px/1.2 var(--serif);letter-spacing:.7px;color:#9eeeff;margin-bottom:6px;min-height:18px}
+.ss-not{font:600 11.5px/1.35 -apple-system,sans-serif;color:#cbbda4;min-height:32px;margin-bottom:14px}
+.ss-butonlar{display:flex;gap:10px;justify-content:center}
+.ss-butonlar button{flex:1;padding:9px 14px;border-radius:4px;font:800 12px/1 var(--serif);letter-spacing:.6px;cursor:pointer;text-transform:uppercase}
+.ss-btn-tak{background:linear-gradient(180deg,#2a8a5e,#144d33);border:1.5px solid #6effb8;color:#e6fff2}
+.ss-btn-tak:hover{background:#34a570}
+.ss-btn-kapat{background:linear-gradient(180deg,#3d3020,#1c150e);border:1.5px solid #9c7e4e;color:#f2dfbc}
+.ss-btn-kapat:hover{background:#52402b}
 </style>
 </head>
 <body>
@@ -1099,6 +1151,45 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
         <div id="env-izgara"></div>
       </div>
       <div id="env-float-vitrin"></div>
+    </div>
+  </div>
+</div>
+
+<div id="skor-tablo">
+  <div class="sk-kutu">
+    <div class="sk-baslik">
+      <b>⚓ Denizde Şöhret &amp; Çevrimiçi Kaptanlar</b>
+      <small>[TAB] Kapatmak için bırak</small>
+    </div>
+    <div class="sk-onur">
+      <div class="sk-kart">
+        <div class="sk-kart-bas">🏆 Denizin En Temiz Sancağı</div>
+        <div class="sk-sancak-deger" id="sk-en-temiz">Henüz özel sancak takan yok</div>
+      </div>
+      <div class="sk-kart">
+        <div class="sk-kart-bas">☠ Dünya Boss'u En Çok Hasar (İlk 3)</div>
+        <div id="sk-boss-top3"><div class="sk-boss-satir">Henüz Boss hasarı yok</div></div>
+      </div>
+    </div>
+    <div class="sk-tablo-sar">
+      <table class="sk-tablo">
+        <thead><tr><th>Kaptan</th><th>Sv.</th><th>Gemi</th><th>Sancak Float</th><th>Skor / PvP</th></tr></thead>
+        <tbody id="sk-govde"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="sancak-sans-modal">
+  <div class="ss-kutu" id="ss-kutu">
+    <div class="ss-baslik" id="ss-baslik">🎲 Sancak Float Çekilişi</div>
+    <div class="ss-gorsel-sar"><img id="ss-img" alt="Sancak"></div>
+    <div class="ss-float-sayac" id="ss-sayac">%--.--</div>
+    <div class="ss-kademe-ad" id="ss-kademe">Zar atılıyor...</div>
+    <div class="ss-not" id="ss-not">Efsanevi %0.01 – %9.99 temiz sancak şansı!</div>
+    <div class="ss-butonlar">
+      <button class="ss-btn-tak" id="ss-tak" style="display:none">⚓ Hemen Tak</button>
+      <button class="ss-btn-kapat" id="ss-kapat" style="display:none">Kapat</button>
     </div>
   </div>
 </div>

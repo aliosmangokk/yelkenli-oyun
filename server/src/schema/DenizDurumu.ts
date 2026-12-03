@@ -7,7 +7,9 @@ export class KaptanSchema extends Schema {
   @type('string') ad: string = 'Kaptan';
   @type('uint16') seviye: number = 1;
   @type('uint16') batirilan: number = 0;
-  @type('uint16') maxHp: number = 100;
+  @type('uint16') pvpSkor: number = 0;
+  @type('uint16') bossHasar: number = 0;
+  @type('uint16') maxHp: number = 120;
 
   @type('string') gemiModeli: string = 'salopa';
   @type('string') yelken: string = '#dfd4bc';
@@ -44,7 +46,7 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.2.0';
+  @type('string') surum: string = '3.3.0';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;
 

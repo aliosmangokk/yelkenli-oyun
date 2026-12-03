@@ -124,24 +124,29 @@ export function sesKur() {
   return {
     get acik() { return acik; },
     ac(v) { acik = v; if (ana) ana.gain.value = v ? .92 : 0; },
-    // Sinematik donanma topu: fiziksel şok cephesi + demir namlu yumruğu + ağır kahverengi gök gürültüsü + ahşap geri tepme + deniz yankısı.
+    // Sinematik donanma topu: göğüs vuran alt-bas namlu şoku + dökme demir namlu çınlaması + keskin barut çatlaması + denizde yuvarlanan gürleme + ahşap geri tepme.
     top(s = 1, agir = false) {
       if (s < .04 || !hazir('top', agir ? .04 : .055)) return;
       const t = ctx.currentTime + r(0, .01);
-      const z = zincir(s, { yankiPay: agir ? .85 : .65, sert: true });
-      const k = agir ? 1.25 : 1;
-      // 1) Şok dalgası darbesi (namludan çıkan ilk patlama kütlesi)
-      darbe(z, t, { hiz: agir ? r(.62, .74) : r(.82, 1.02), tepe: 1.25 * k, fr: agir ? 1600 : 2100 });
-      // 2) Kısa göğüs vuruşu (110 ms, sentetik kuyruk yok)
-      yumruk(z, t, { fr: agir ? r(72, 84) : r(88, 104), frBitis: agir ? 26 : 32, tepe: 1.05 * k, sure: agir ? .14 : .10 });
-      // 3) Kuru barut çatlaması (çok kısa, hışırtı bırakmadan)
-      gurultu_(z, t, { tip: 'bandpass', fr: r(950, 1450), q: .9, tepe: .85 * k, a: .0008, sure: .048 });
-      // 4) Ana top gürlemesi (koyu kahverengi gürültü — film patlaması gövdesi)
-      gurultu_(z, t + .004, { buf: koyuGurultu, fr: agir ? r(420, 560) : r(520, 680), frBitis: 58, q: .5, tepe: 1.35 * k, a: .006, sure: agir ? r(1.35, 1.75) : r(.95, 1.3), hiz: agir ? r(.38, .48) : r(.5, .64) });
-      // 5) Alt bas hava basıncı dalgası (kaotik sub-bas, denizde yuvarlanan gürleme)
-      gurultu_(z, t + .018, { buf: koyuGurultu, fr: agir ? 130 : 165, frBitis: 38, q: .7, tepe: 1.2 * k, a: .015, sure: agir ? 2.1 : 1.55, hiz: agir ? .28 : .35 });
-      // 6) Yakındaki geminin ahşap güverte geri tepmesi
-      if (s > .75) gurultu_(z, t + .03, { buf: koyuGurultu, tip: 'bandpass', fr: r(180, 260), q: 2.4, tepe: .42 * k, a: .005, sure: .18 });
+      const z = zincir(s, { yankiPay: agir ? .92 : .72, sert: true });
+      const k = agir ? 1.32 : 1.08;
+      // 1) Şok dalgası darbesi (namludan çıkan ilk yüksek basınç kütlesi)
+      darbe(z, t, { hiz: agir ? r(.58, .70) : r(.78, .98), tepe: 1.42 * k, fr: agir ? 1800 : 2400 });
+      // 2) Derin göğüs vuruşu (sub-bas namlu itişi + ana vuruş)
+      yumruk(z, t, { fr: agir ? r(64, 76) : r(82, 98), frBitis: agir ? 22 : 28, tepe: 1.25 * k, sure: agir ? .16 : .115 });
+      yumruk(z, t + .004, { fr: agir ? 48 : 58, frBitis: 21, tepe: .85 * k, sure: agir ? .22 : .15 });
+      // 3) Keskin süpersonik barut çatlaması + dökme demir namlu tınısı (atışı gerçekten hissettirir!)
+      gurultu_(z, t, { tip: 'bandpass', fr: r(1350, 2100), q: 1.05, tepe: 1.05 * k, a: .0006, sure: .052 });
+      if (s > .35) gurultu_(z, t + .002, { tip: 'bandpass', fr: agir ? r(480, 620) : r(620, 820), frBitis: agir ? 310 : 420, q: 5.5, tepe: .36 * k, a: .001, sure: .095 });
+      // 4) Ana top gürlemesi (koyu kahverengi gürültü — ağır donanma patlaması gövdesi)
+      gurultu_(z, t + .004, { buf: koyuGurultu, fr: agir ? r(440, 580) : r(560, 720), frBitis: 54, q: .5, tepe: 1.48 * k, a: .005, sure: agir ? r(1.45, 1.85) : r(1.05, 1.4), hiz: agir ? r(.36, .46) : r(.48, .62) });
+      // 5) Alt bas hava basıncı dalgası (denizde yuvarlanan ağır gök gürültüsü)
+      gurultu_(z, t + .018, { buf: koyuGurultu, fr: agir ? 128 : 162, frBitis: 34, q: .7, tepe: 1.32 * k, a: .014, sure: agir ? 2.25 : 1.65, hiz: agir ? .26 : .34 });
+      // 6) Yakındaki geminin ahşap güverte & kundak geri tepmesi
+      if (s > .72) {
+        gurultu_(z, t + .026, { buf: koyuGurultu, tip: 'bandpass', fr: r(175, 255), q: 2.6, tepe: .52 * k, a: .004, sure: .2 });
+        citirti(z, t + .035, 3, .08, { fr: 980, q: 3.2, tepe: .16, sure: .03 });
+      }
     },
     islik() { },
     // Suya düşen gülle: derin su darbesi + serpilen köpük.
@@ -160,14 +165,28 @@ export function sesKur() {
       gurultu_(z, t + .01, { tip: 'bandpass', fr: r(420, 620), frBitis: 210, q: 2.2, tepe: .65, a: .002, sure: .28 }); // kırılan kalın kalas
       citirti(z, t + .02, 14, .42, { fr: 1550, q: 2.2, tepe: .32 });
     },
-    // Kritik: cephanelik patlaması gibi devasa basınç dalgası + uzun gök gürültüsü + yağan enkaz.
+    // Kritik: keskin zırh-yaran çelik/altın vuruş çınlaması + dev basınç şoku + cephanelik gök gürültüsü + yağan enkaz!
     kritik() {
-      if (!hazir('kritik', .2)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .95, sert: true });
-      darbe(z, t, { hiz: .55, tepe: 1.4, fr: 1700 });
-      yumruk(z, t, { fr: 68, frBitis: 24, tepe: 1.25, sure: .16 });
-      gurultu_(z, t, { buf: koyuGurultu, fr: 950, frBitis: 52, q: .45, tepe: 1.45, a: .004, sure: 2.3, hiz: .42 });
-      gurultu_(z, t + .06, { buf: koyuGurultu, fr: 180, frBitis: 32, q: .7, tepe: 1.35, a: .03, sure: 2.8, hiz: .26 });
-      citirti(z, t + .12, 28, 1.2, { fr: 1350, q: 2, tepe: .26, sure: .04 });
+      if (!hazir('kritik', .18)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .95, sert: true });
+      // 1) İlk 0 ms zırh-yaran keskin altın-çelik darbe parlaması (gök gürültüsünün içinden jilet gibi sıyrılır!)
+      const parlakZ = zincir(1, { yankiPay: .55 });
+      [587.3, 880, 1174.6].forEach((fr, idx) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = idx === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(fr * 1.03, t);
+        o.frequency.exponentialRampToValueAtTime(fr * .99, t + .38);
+        zarf(g, t, .003, (.28 / (idx + 1)), .46 - idx * .07);
+        o.connect(g); g.connect(parlakZ); o.start(t); o.stop(t + .52);
+      });
+      gurultu_(parlakZ, t, { tip: 'bandpass', fr: 3100, frBitis: 1400, q: 2.2, tepe: .68, a: .0008, sure: .075 });
+      // 2) Göğüs titreten devasa şok dalgası & sub-bas cephanelik infilakı
+      darbe(z, t, { hiz: .52, tepe: 1.55, fr: 2000 });
+      yumruk(z, t, { fr: 66, frBitis: 21, tepe: 1.4, sure: .19 });
+      yumruk(z, t + .018, { fr: 46, frBitis: 19, tepe: 1.05, sure: .26 });
+      gurultu_(z, t, { buf: koyuGurultu, fr: 1050, frBitis: 48, q: .45, tepe: 1.55, a: .004, sure: 2.4, hiz: .4 });
+      gurultu_(z, t + .05, { buf: koyuGurultu, fr: 185, frBitis: 30, q: .7, tepe: 1.45, a: .025, sure: 2.9, hiz: .25 });
+      // 3) Kırılan kalaslar ve yağan kıymık/enkaz
+      citirti(z, t + .09, 30, 1.15, { fr: 1450, q: 2.1, tepe: .30, sure: .04 });
     },
     // Kalkana çarpan gülle: boğuk, sert darbe.
     kalkan() {
@@ -180,6 +199,41 @@ export function sesKur() {
       if (s < .08 || !hazir('fitil', .1)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .15 });
       citirti(z, t, 22, .45, { fr: 3500, q: 1.5, tepe: .2, sure: .012 });
       gurultu_(z, t, { tip: 'highpass', fr: 4000, tepe: .05, a: .3, sure: .46 });
+    },
+    // Antik pirinç / ahşap arayüz tıklama sesi (hafif, tok, asla yormaz).
+    tik() {
+      if (!hazir('tik', .04)) return; const t = ctx.currentTime;
+      gurultu_(ana, t, { tip: 'bandpass', fr: r(1450, 1850), frBitis: 820, q: 3.2, tepe: .16, a: .001, sure: .032 });
+      yumruk(ana, t, { fr: 210, frBitis: 115, tepe: .12, sure: .022 });
+    },
+    // Eşya / Mühimmat / Panel etkileşim sesleri (demir, zincir, alev, top, panel, kapat, hata).
+    esyaSec(tur = 'tik') {
+      if (!hazir('esya_' + tur, .045)) return; const t = ctx.currentTime;
+      if (tur === 'demir') {
+        // Ağır dökme demir gülle tıkırtısı
+        yumruk(ana, t, { fr: 155, frBitis: 68, tepe: .32, sure: .06 });
+        gurultu_(ana, t, { tip: 'bandpass', fr: 980, frBitis: 520, q: 4.5, tepe: .24, a: .001, sure: .075 });
+      } else if (tur === 'zincir') {
+        // Metalik zincir şıkırtısı
+        [0, .035, .075].forEach((g, i) => gurultu_(ana, t + g, { tip: 'bandpass', fr: 2600 + i * 420, frBitis: 1800, q: 5.5, tepe: .22 - i * .03, a: .001, sure: .065 }));
+      } else if (tur === 'alev') {
+        // Alevli gülle fitil parlaması + hafif alev vınlaması
+        gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 680, frBitis: 1450, q: 1.3, tepe: .30, a: .012, sure: .18, hiz: .95 });
+        citirti(ana, t, 5, .14, { fr: 3200, q: 2.2, tepe: .16, sure: .02 });
+      } else if (tur === 'panel') {
+        // Ahşap sandık / tersane kapağı açılma sesi
+        gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 420, frBitis: 840, q: 1.4, tepe: .22, a: .01, sure: .12, hiz: .85 });
+        yumruk(ana, t + .02, { fr: 170, frBitis: 95, tepe: .18, sure: .045 });
+      } else if (tur === 'kapat') {
+        // Yumuşak ahşap mandal kapanışı
+        gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 620, frBitis: 260, q: 1.8, tepe: .18, a: .004, sure: .08 });
+      } else if (tur === 'hata') {
+        // Yetersiz altın / kilitli yuva / bekleme süresi boğuk ahşap tıkı
+        yumruk(ana, t, { fr: 115, frBitis: 58, tepe: .26, sure: .075 });
+        yumruk(ana, t + .07, { fr: 95, frBitis: 48, tepe: .22, sure: .085 });
+      } else {
+        this.tik();
+      }
     },
     // Hedef kilidi: kısa, tok mekanik tık.
     isaret() {
