@@ -24,7 +24,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
 
   const S = new THREE.Scene(); S.background = SIS;
   const C = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-  let gorus = 148; // ekranın dikeyde gösterdiği dünya yüksekliği (büyüdükçe daha geniş alan)
+  let gorus = 185; // ekranın dikeyde gösterdiği dünya yüksekliği (185m varsayılan, 250m'ye kadar uzaklaşabilir)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
   S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));

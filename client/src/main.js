@@ -663,7 +663,7 @@ function aaaCanHudGuncelle(dt) {
 }
 
 // ---- girdi ----
-const UZAK = 142, YAKIN = 52;
+const UZAK = 185, YAKIN = 85;
 let hedef = null, yakinlik = UZAK;
 let isaretP = null, isaretDusman = null;
 const nisanP = new THREE.Vector3();
@@ -699,8 +699,8 @@ function hedefKilitle(p, sessiz = false) {
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   kilitle: p => hedefKilitle(p, false),
-  yakinlik: () => { yakinlik = yakinlik > 80 ? YAKIN : UZAK; },
-  zoom: dy => { yakinlik = Math.max(42, Math.min(185, yakinlik + (dy > 0 ? 10 : -10))); },
+  yakinlik: () => { yakinlik = yakinlik > 125 ? YAKIN : UZAK; },
+  zoom: dy => { yakinlik = Math.max(65, Math.min(250, yakinlik + (dy > 0 ? 12 : -12))); },
   kalkan: () => { if (kalkanAc(oyuncu)) yetVur('r'); },
   envanter: () => { tersane.acKapa(false); env.acKapa(); },
   tersane: () => { env.acKapa(false); tersane.acKapa(); },
