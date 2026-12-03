@@ -858,7 +858,9 @@ function cizFloatYelkenTuval(g, esya) {
 }
 
 export function floatYelkenDokusu(esya) {
-  return doku(512, 512, g => cizFloatYelkenTuval(g, esya));
+  const t = doku(512, 512, g => cizFloatYelkenTuval(g, esya));
+  t.anisotropy = 8;
+  return t;
 }
 
 export function floatYelkenOnizlemeURL(esya) {

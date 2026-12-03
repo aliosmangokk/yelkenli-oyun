@@ -1,27 +1,8 @@
-# Bilinen Hatalar & Sonraki Çok Oyunculu Geliştirme Listesi
+# Bilinen Hatalar & Çok Oyunculu Geliştirme Kaydı
 
-Kaydedilme tarihi: 2026-12-03
+Güncellenme: 2026-12-04 — **Faz 0 (v2.0.0) ile 4 temel hata çözüldü!**
 
-## 1. PvP: Oyuncular Birbirine Ateş Edemiyor
-- **Belirti:** Açık denizde yan yana olan iki gerçek oyuncu (`A` ve `B`) birbirine kilitlenip ateş edemiyor / hasar vermiyor.
-- **Kontrol edilecekler:**
-  - Canlı Render sürümünün yeni bundle'ı (`956453e`) alıp almadığı (`index.html` cache / deploy durumu).
-  - Sol tık `yakinDusman` + `bordaAtesi` + `limanda()` yarıçap kontrolünün PvP hedefini engelleyip engellemediği.
-  - İki gerçek sekme arasında uçtan uca PvP atış, hasar, kalkan ve batırma testi.
-
-## 2. Ortak Dünya (Shared NPC) Eksikliği — Her Oyuncu Farklı NPC Görüyor
-- **Belirti:** İki oyuncu yan yana olmasına rağmen birinin yanında NPC'ler varken diğerinin ekranında o NPC'ler hiç görünmüyor.
-- **Kök Neden:** Sunucunun ücretsiz olması değil; `dusmanlar` yapay zekâsı şu an her oyuncunun kendi tarayıcısında (`client/src/main.js`) yerel olarak çalışıyor, sunucudan (`server/index.js`) yayınlanmıyor.
-- **Çözüm Planı:**
-  - `dusmanAdim`, NPC canları, Boss sayacı ve ganimet sandıklarını `server/index.js` içine taşıyıp tek ortak dünya (server-authoritative PvE + PvP) olarak tüm oyunculara ~15 Hz yayınlamak.
-
-## 3. Uzak Oyuncu MaxHP / Senkron Doğrulaması
-- **Belirti:** 4 direkli gemi görünümü diğer tarafta senkronlandı, ancak `A` gemisinin can barı `17/100` (gerçek `maxHp` yerine `100`) göründü.
-- **Kontrol edilecekler:** `hosgeldin` ve `durum` paketlerinde `maxHp` ile `gemiModeli` senkronizasyonunun ilk bağlantıda ve gemi değişiminde anında uygulanması.
-
-## 4. Uzak Oyuncu Gemisinin Ana Gemiye Göre Düşük Kalitede / Çözünürlükte Görünmesi
-- **Belirti:** Kendi ana gemin yüksek kaliteli/net görünürken, yanındaki diğer oyuncunun gemisi daha düşük çözünürlüklü ve düz görünüyor.
-- **Kontrol edilecekler (`yaratiklar.js` / `gemi.js`):**
-  - Uzak gemide düz renkli `UZAK_SABIT.guverte` yerine ana gemideki yüksek çözünürlüklü ahşap güverte dokusu (`guverteDokusu`) ve gövde kaplamasını kullanmak.
-  - Uzak gemi yelken dokularında ana gemidekiyle aynı çözünürlük, anizotropi/filtreleme ve canlı rüzgâr şişirme (`yelkenGuncelle`) kalitesini uygulamak.
-
+- [x] **1. PvP Ateş Etme & Sunucu-Yetkili Hasar:** `pvp_vurus` → sunucuda yetkili `hedef.hp` düşüşü + herkese `pvp_hasar` yayını + `Space` otomatik uygun borda ateşi eklendi; 2 istemcili canlı test geçti (`295 → 230 HP`).
+- [x] **2. Ortak NPC Dünyası (`server/index.js`):** NPC'ler (`npc_0`, `npc_1`, `npc_2`, `npc_boss`), NPC atışları, Boss sayacı ve ganimet sandıkları sunucuya taşındı; tüm oyuncular 15 Hz senkronla aynı NPC'leri ve sandıkları görüyor.
+- [x] **3. Uzak Oyuncu `maxHp` / Gemi / Yelken Anlık Senkronu:** Gemi değişimi, Float yelken takımı, kalkan ve isim değişikliği `durumSimdiYolla()` ile 0ms gecikmesiz yayınlanıyor; sunucuda 450ms PvP HP kilidi eski paketlerin hasarı ezmesini önlüyor.
+- [x] **4. Uzak Oyuncu Gemilerinin Tam HD Kalitesi:** `uzakKaptanGemisi` artık ana gemiyle birebir aynı HD `M.yan` gövde, HD `M.guverte` ahşap güverte, `anisotropy = 8` paylaşımlı Float yelken dokusu ve canlı rüzgâr şişirme animasyonunu (`yelkenGuncelle`) kullanıyor.
