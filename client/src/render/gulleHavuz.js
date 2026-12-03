@@ -126,7 +126,31 @@ export function gulleHavuzKur(S) {
     return B;
   }
 
+  // Batan gemi/NPC'nin havadaki görsel güllelerini ANINDA temizler (ölü NPC'den gülle uçmaz!)
+  function kaynakTemizle(kaynak) {
+    if (!kaynak) return 0;
+    let silinen = 0;
+    for (let a = aktifSayi - 1; a >= 0; a--) {
+      const idx = aktifListe[a];
+      const B = slotlar[idx];
+      if (B.kaynak === kaynak) {
+        B.aktif = false;
+        B.kaynak = null;
+        B.hedefTip = '';
+        B.hedefId = '';
+        aktifListe[a] = aktifListe[--aktifSayi];
+        bosYigin[bosUst++] = idx;
+        silinen++;
+      }
+    }
+    return silinen;
+  }
+
   function adim(dt, gorunurTest, izCb, hedefBul = null) {
+    // Önceki karede inenlerin referanslarını şimdi boşalt (main.js aynı karede B.kaynak'ı okuyabilsin!)
+    for (let i = 0; i < inen.length; i++) {
+      inen[i].kaynak = null;
+    }
     cikan.length = 0;
     inen.length = 0;
     const sayac = [0, 0, 0];
@@ -155,7 +179,6 @@ export function gulleHavuzKur(S) {
       if (B.t >= B.ft) {
         inen.push(B);
         B.aktif = false;
-        B.kaynak = null;
         B.hedefTip = '';
         B.hedefId = '';
         aktifListe[a] = aktifListe[--aktifSayi];
@@ -200,6 +223,7 @@ export function gulleHavuzKur(S) {
   return {
     ekle,
     adim,
+    kaynakTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
     get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0); },

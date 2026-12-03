@@ -506,11 +506,10 @@ ag = agKur({
       }
     } else if (m.aticiTip === 'npc') {
       const d = dusmanById.get(m.aticiId);
-      if (d) {
-        kaynak = d;
-        y0 = d.mesh.position.y + 2.2;
-        if (m.hedefId === ag.id) d.s.saldiriSure = 12;
-      }
+      if (!d || d.s.hp <= 0) return;
+      kaynak = d;
+      y0 = d.mesh.position.y + 2.2;
+      if (m.hedefId === ag.id) d.s.saldiriSure = 12;
     }
 
     const liste = (m.gulleler || []).map(g => ({
@@ -552,6 +551,7 @@ ag = agKur({
     if (m.hedefTip === 'npc') {
       const d = dusmanById.get(m.hedefId);
       if (!d) return;
+      if (m.yanma && d.s.hp <= 0 && m.yeniHp <= 0) return;
       d.s.hp = m.yeniHp;
       d.can.ciz(m.yeniHp / (m.maxHp || d.s.maxHp));
       if (m.kalkan) d.kalkan.vur();
@@ -652,6 +652,7 @@ ag = agKur({
       const d = dusmanById.get(m.hedefId);
       if (d) {
         d.s.hp = 0; d.s.dead = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.fitil = 0;
+        gulleHavuz.kaynakTemizle(d);
         if (isaretDusman === d) isaretDusman = null;
         const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
         if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
@@ -1852,6 +1853,8 @@ function vurusCross(x, y, z, tip = 'normal') {
 }
 
 function batti(d) {
+  d.s.hp = 0; d.s.sh = 0; d.s.fitil = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.yavasSure = 0;
+  gulleHavuz.kaynakTemizle(d);
   profil.veri.batirilan++;
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   profil.kaydet();
@@ -2331,7 +2334,7 @@ function adim(dt) {
         hasarEkrana(`🔥 -${s.sonYanma}`, s.x, d.mesh.position.y + 16, s.z, { renk: '#ff8a38' });
         if (s.hp === 0 && onceki > 0) batti(d);
       }
-      if (istek) gulleEkle(istek, d.mesh.position.y + 2.2, d);
+      if (s.hp > 0 && istek) gulleEkle(istek, d.mesh.position.y + 2.2, d);
       if (s.dirildi) { s.dirildi = false; d.can.ciz(1); }
       if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     }

@@ -472,6 +472,11 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.x = ex; E.z = ez;
   const yanma = kalkanAdim(E, dt);
   E.sonYanma = yanma;
+  // Alev yakması bu tikte NPC'yi batırdıysa kalkan açamaz ve asla ateş edemez!
+  if (E.hp <= 0) {
+    E.fitil = 0; E.saldiriSure = 0; E.sh = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0;
+    return null;
+  }
   if (E.tip !== 'kraken' && E.tip !== 'tuccar' && E.hp < E.maxHp * .55 && E.shCd <= 0 && rnd() < dt * .25) {
     E.sh = AYAR.kalkanSure; E.shCd = AYAR.kalkanBekleme * 1.5;
   }
