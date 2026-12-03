@@ -188,12 +188,13 @@ export function efektlerKur(S) {
     return { N, pos, alpha, uv, geo, mat, mesh, bazOp, noktalar: [], toplamDist: 0 };
   }
   const kurdeleler = new WeakMap();
-  function kurdeleGuncelle(s, t, dt, olcek, oyuncuMu) {
+  function kurdeleGuncelle(s, t, dt, olcek, _oyuncuMu) {
+    // Ana gemi ve NPC gemileri birebir aynı, derin ve temiz kıç deniz izini kullanır!
     let K = kurdeleler.get(s);
-    if (!K) { K = kurdeleOlustur(oyuncuMu ? 52 : 42, oyuncuMu ? .86 : .78); kurdeleler.set(s, K); }
+    if (!K) { K = kurdeleOlustur(42, .80); kurdeleler.set(s, K); }
     const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
     const kx = s.x - c * 6.4 * olcek, kz = s.z - sn * 6.4 * olcek;
-    const omur = oyuncuMu ? 3.2 : 2.9;
+    const omur = 2.95;
     const hizOran = Math.min(1.3, (s.v || 0) / 12);
 
     // Gemi dirilip uzağa ışınlandıysa eski kurdeleyi sıfırla (ekranı kesen çizgi olmasın!)
@@ -218,7 +219,7 @@ export function efektlerKur(S) {
         K.toplamDist = ikinci.dist + d;
         const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: K.toplamDist };
         K.noktalar[0] = bas;
-        if (d >= (oyuncuMu ? 1.35 : 1.55)) {
+        if (d >= 1.52) {
           K.noktalar.unshift({ ...bas });
           if (K.noktalar.length > K.N) K.noktalar.pop();
         }
@@ -361,20 +362,10 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
     puf, iz, izSerit, suHalkasi,
-    // Kesintisiz 3D kurdele kıç izi + su hattı etkileşimi (asla kopmaz, bir var bir yok olmaz!)
+    // Kesintisiz 3D kurdele kıç izi (ana gemi ve NPC gemileri birebir aynı temiz deniz izini bırakır!)
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60) {
-      const olcek = s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.22 : (s.gemiOlcek || 1);
-      if (oyuncuMu) {
-        suHattiMesh.visible = s.hp > 0;
-        if (s.hp > 0) {
-          const nefes = 1 + .035 * Math.sin(t * 3.8);
-          const hizGen = 1 + Math.min(.14, (s.v || 0) * .007);
-          suHattiMesh.position.set(s.x, h0 + .28, s.z);
-          suHattiMesh.rotation.y = s.h;
-          suHattiMesh.scale.set(olcek * nefes * hizGen, 1, olcek * nefes * hizGen);
-          suHattiMat.opacity = .32 + Math.min(.24, (s.v || 0) * .014);
-        }
-      }
+      const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : 1);
+      suHattiMesh.visible = false;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
     },
     // 1-C: Keskin, parlak altın-beyaz tracer izi (kalabalık savaşta kristal netliğinde!)
@@ -570,10 +561,10 @@ export function canCubugu(S, ayar = {}) {
     ? { tip: ayar === '#4fb3e8' ? 'oyuncu' : 'dusman', ad: ayar === '#4fb3e8' ? 'SANCAK GEMİSİ' : 'KORSAN FIRKATEYNİ' }
     : ayar;
   const tip = opt.tip || 'dusman';
-  const ad = opt.ad || (tip === 'oyuncu' ? 'SANCAK GEMİSİ' : 'KORSAN GEMİSİ');
+  let ad = (opt.ad || (tip === 'oyuncu' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
   let maxCan = opt.maxCan || 100;
 
-  const W = 512, H = 120, HD = 1.5;
+  const W = 520, H = 132, HD = 2;
   const c = document.createElement('canvas'); c.width = Math.round(W * HD); c.height = Math.round(H * HD);
   const g = c.getContext('2d');
   g.scale(HD, HD);
@@ -583,7 +574,7 @@ export function canCubugu(S, ayar = {}) {
   t.magFilter = THREE.LinearFilter;
   const mat = new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false });
   const s = new THREE.Sprite(mat);
-  const bazW = tip === 'oyuncu' ? 31.5 : 29.5, bazH = bazW * (H / W);
+  const bazW = tip === 'oyuncu' ? 36.5 : 33.5, bazH = bazW * (H / W);
   s.scale.set(bazW, bazH, 1);
   s.renderOrder = 11;
   S.add(s);
@@ -599,38 +590,58 @@ export function canCubugu(S, ayar = {}) {
     const nabiz = kritik ? .5 + .5 * Math.sin(zaman * 9) : 0;
 
     // Kilitli düşman dış aura & nişangâh köşeleri
-    const bx = 74, by = 46, bw = 410, bh = 36;
+    const bx = 74, by = 54, bw = 416, bh = 36;
     if (kilitli) {
       g.save();
       g.shadowColor = 'rgba(245,190,90,.92)'; g.shadowBlur = 14;
       g.strokeStyle = '#ffdc8a'; g.lineWidth = 4.5;
       // Sol-sağ keskin hedef köşeleri
       g.beginPath();
-      g.moveTo(16, 26); g.lineTo(6, 26); g.lineTo(6, 98); g.lineTo(16, 98);
-      g.moveTo(W - 16, 26); g.lineTo(W - 6, 26); g.lineTo(W - 6, 98); g.lineTo(W - 16, 98);
+      g.moveTo(16, 26); g.lineTo(6, 26); g.lineTo(6, 106); g.lineTo(16, 106);
+      g.moveTo(W - 16, 26); g.lineTo(W - 6, 26); g.lineTo(W - 6, 106); g.lineTo(W - 16, 106);
       g.stroke();
       g.restore();
     }
 
-    // ---- ÜST ŞERİT: Gemi Adı + Sayısal HP (2× HD süper net konturlu tipografi) ----
+    // ---- ÜST ŞERİT: 2× Retina Net Korsan Adı + Sayısal HP (270m kamerada jilet gibi okunur!) ----
     g.save();
     g.lineJoin = 'round';
+    g.miterLimit = 2;
     g.textBaseline = 'alphabetic';
-    g.font = '700 26px "Cinzel", Georgia, "Times New Roman", serif';
-    g.textAlign = 'left';
-    g.lineWidth = 5; g.strokeStyle = 'rgba(8,6,4,.96)';
-    g.strokeText(ad, bx + 2, by - 11);
-    g.fillStyle = tip === 'oyuncu' ? '#fff0cc' : kilitli ? '#ffe296' : '#f4e6c8';
-    g.fillText(ad, bx + 2, by - 11);
 
-    g.font = '800 27px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    // Yazı arkasında hafif koyu okuma şeridi (turkuaz deniz üstünde %100 kontrast sağlar!)
+    const ustGr = g.createLinearGradient(bx - 6, 0, bx + bw + 6, 0);
+    ustGr.addColorStop(0, 'rgba(6,10,14,.74)');
+    ustGr.addColorStop(.55, 'rgba(6,10,14,.62)');
+    ustGr.addColorStop(1, 'rgba(6,10,14,.74)');
+    g.fillStyle = ustGr;
+    g.beginPath();
+    g.roundRect(bx - 4, by - 42, bw + 8, 34, 6);
+    g.fill();
+
+    // Korsan / Gemi Adı (kalın, dengeli punto — uzun isimler otomatik sığar!)
+    g.font = tip === 'oyuncu'
+      ? '800 28px -apple-system, BlinkMacSystemFont, "Segoe UI", "Trebuchet MS", sans-serif'
+      : '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "Trebuchet MS", sans-serif';
+    g.textAlign = 'left';
+    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+    g.lineWidth = 6.5; g.strokeStyle = 'rgba(5,4,3,.98)';
+    g.strokeText(ad, bx + 6, by - 14, bw - 144);
+    g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.fillStyle = tip === 'oyuncu' ? '#fff7dc' : kilitli ? '#ffe396' : '#f7edd6';
+    g.fillText(ad, bx + 6, by - 14, bw - 144);
+
+    // Sayısal Can Değeri
+    g.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     g.textAlign = 'right';
     const hpSayi = Math.ceil(v * maxCan);
     const hpYazi = `${hpSayi} / ${maxCan}`;
-    g.lineWidth = 5.2; g.strokeStyle = 'rgba(8,6,4,.98)';
-    g.strokeText(hpYazi, bx + bw - 2, by - 11);
+    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+    g.lineWidth = 6; g.strokeStyle = 'rgba(5,4,3,.98)';
+    g.strokeText(hpYazi, bx + bw - 6, by - 14);
+    g.shadowBlur = 0; g.shadowOffsetY = 0;
     g.fillStyle = kritik ? '#ff9685' : '#ffffff';
-    g.fillText(hpYazi, bx + bw - 2, by - 11);
+    g.fillText(hpYazi, bx + bw - 6, by - 14);
     g.restore();
 
     // ---- ANA ÇUBUK ARKA PLAN & OYMA DEMİR ÇERÇEVE ----
@@ -824,9 +835,17 @@ export function canCubugu(S, ayar = {}) {
     }
   }
 
-  const maxCanAyarla = n => { maxCan = Math.max(1, Math.round(n || 100)); sonDurum = ''; };
+  const maxCanAyarla = n => { maxCan = Math.max(1, Math.round(n || 100)); sonDurum = ''; cizTuval(0, false, false, 0); };
+  const adAyarla = yeniAd => {
+    const temiz = String(yeniAd || '').trim();
+    const guncel = (temiz || (tip === 'oyuncu' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
+    if (guncel === ad) return;
+    ad = guncel;
+    sonDurum = '';
+    cizTuval(0, false, false, 0);
+  };
   cizTuval(0, false, false, 0);
-  return { s, ciz, guncelle, maxCanAyarla };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla };
 }
 
 // Gemiyi saran saydam kalkan balonu (kenarları parlayan).

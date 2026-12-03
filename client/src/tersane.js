@@ -13,8 +13,8 @@ const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 export function profilKur({ bildir, sesSeviye }) {
   let p = {
     ad: 'Kaptan',
-    altin: 80,
-    inci: 0,
+    altin: 10000,
+    inci: 10000,
     seviye: 1,
     xp: 0,
     batirilan: 0,
@@ -23,11 +23,15 @@ export function profilKur({ bildir, sesSeviye }) {
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
     cephane: { zincir: 0, alev: 0, fici: 0 },
-    gorevler: []
+    gorevler: [],
+    davetOduluAlindi: false
   };
+  let davetHosgeldin = false;
+  let kayitVardi = false;
   try {
     const ham = JSON.parse(localStorage.getItem(PROFIL_ANAHTAR) || 'null');
     if (ham && typeof ham.altin === 'number') {
+      kayitVardi = true;
       p = { ...p, ...ham, cephane: { ...p.cephane, ...(ham.cephane || {}) } };
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
       if (!Array.isArray(p.sahipYelkenPaketleri)) p.sahipYelkenPaketleri = [];
@@ -37,6 +41,16 @@ export function profilKur({ bildir, sesSeviye }) {
   } catch {}
 
   const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
+
+  // Yeni katılan veya davet linkiyle (?davet=1) gelen arkadaşlar 10.000 Altın & 10.000 İnci ile başlar!
+  const davetParam = typeof location !== 'undefined' && new URLSearchParams(location.search).has('davet');
+  if (!kayitVardi || (davetParam && !p.davetOduluAlindi)) {
+    p.altin = Math.max(p.altin, 10000);
+    p.inci = Math.max(p.inci, 10000);
+    p.davetOduluAlindi = true;
+    davetHosgeldin = true;
+    kaydet();
+  }
 
   function xpEkle(miktar) {
     p.xp += miktar;
@@ -104,6 +118,7 @@ export function profilKur({ bildir, sesSeviye }) {
 
   return {
     get veri() { return p; },
+    get davetHosgeldin() { return davetHosgeldin; },
     kaydet,
     adAyarla(ad) { p.ad = (ad || 'Kaptan').trim().slice(0, 18) || 'Kaptan'; kaydet(); },
     altinEkle(n) { p.altin = Math.max(0, Math.round(p.altin + n)); kaydet(); },

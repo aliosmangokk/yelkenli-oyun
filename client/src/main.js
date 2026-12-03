@@ -59,7 +59,7 @@ const profil = profilKur({ bildir: ganimetBildir, sesSeviye: () => ses.seviye() 
 
 const oyuncuG = {
   halka: gemiHalkasi(S, 0x6be38a, 0x3bbf5a),
-  can: canCubugu(S, { tip: 'oyuncu', ad: (profil.veri.ad || 'SANCAK GEMİSİ').toUpperCase(), maxCan: 100 }),
+  can: canCubugu(S, { tip: 'oyuncu', ad: (profil.veri.ad || 'Kaptan').toLocaleUpperCase('tr-TR'), maxCan: 100 }),
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
@@ -239,12 +239,16 @@ const ag = agKur({
     if (!u) {
       const mesh = uzakKaptanGemisi(ana, { yelken: o.yelken, govde: o.govde });
       S.add(mesh);
-      const can = canCubugu(S, { tip: 'oyuncu', ad: (o.ad || 'KAPTAN').toUpperCase(), maxCan: 100 });
-      u = { id: o.id, ad: o.ad, x: o.x, z: o.z, h: o.h, tx: o.x, tz: o.z, th: o.h, hp: o.hp, yelken: o.yelken, mesh, can };
+      const can = canCubugu(S, { tip: 'oyuncu', ad: (o.ad || 'Kaptan').toLocaleUpperCase('tr-TR'), maxCan: o.maxHp || 100 });
+      u = { id: o.id, ad: o.ad, x: o.x, z: o.z, h: o.h, tx: o.x, tz: o.z, th: o.h, v: 0, hp: o.hp, maxHp: o.maxHp || 100, yelken: o.yelken, mesh, can };
       uzakOyuncular.set(o.id, u);
       ganimetBildir(`⚓ ${o.ad || 'Bir Kaptan'} denize katıldı!`, '#78f0ff');
     } else {
       u.tx = o.x; u.tz = o.z; u.th = o.h; u.hp = o.hp;
+      if (o.ad && o.ad !== u.ad) {
+        u.ad = o.ad;
+        u.can.adAyarla(o.ad);
+      }
       if (o.yelken && o.yelken !== u.yelken && u.mesh.userData.yelkenMat) {
         u.yelken = o.yelken;
         u.mesh.userData.yelkenMat.color.set(o.yelken);
@@ -351,11 +355,13 @@ yelkenGorselleriHazir(() => {
 
 function ekonomiUiGuncelle() {
   const v = profil.veri;
+  const guncelAd = (v.ad || 'Kaptan').toLocaleUpperCase('tr-TR');
   if (uiSeviye) uiSeviye.textContent = `Sv.${v.seviye} ${rutbeAdi(v.seviye)}`;
   if (uiXpDolgu) uiXpDolgu.style.width = Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
   if (uiAltin) uiAltin.textContent = String(v.altin);
   if (uiInci) uiInci.textContent = String(v.inci);
-  if (oyKaptanAd) oyKaptanAd.textContent = (v.ad || 'SANCAK GEMİSİ').toUpperCase();
+  if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
+  oyuncuG.can.adAyarla?.(guncelAd);
   const sz = document.getElementById('stok-zincir'), sa = document.getElementById('stok-alev'), sf = document.getElementById('stok-fici');
   if (sz) sz.textContent = String(v.cephane.zincir || 0);
   if (sa) sa.textContent = String(v.cephane.alev || 0);
@@ -371,9 +377,13 @@ if (kaptanAdInput) kaptanAdInput.value = profil.veri.ad !== 'Kaptan' ? profil.ve
 function oyunaGir() {
   const ad = kaptanAdInput?.value?.trim();
   if (ad) profil.adAyarla(ad);
+  oyuncuG.can.adAyarla?.(profil.veri.ad || 'Kaptan');
   ekonomiUiGuncelle();
   girisEkran?.classList.add('gizli');
   cv.focus({ preventScroll: true });
+  if (profil.davetHosgeldin) {
+    ganimetBildir(`⚓ Hoş Geldin ${profil.veri.ad}! Başlangıç hazinen: 10.000 Altın & 10.000 İnci`, '#8ceeff');
+  }
 }
 denizeAcilBtn?.addEventListener('click', oyunaGir);
 kaptanAdInput?.addEventListener('keydown', e => { if (e.key === 'Enter') oyunaGir(); });
@@ -1224,16 +1234,19 @@ function adim(dt) {
     d.kalkan.guncelle(s, eh, T, dt);
   }
 
-  // Çevrimiçi gerçek kaptanlar (pürüzsüz interpolasyon)
+  // Çevrimiçi gerçek kaptanlar (pürüzsüz interpolasyon + kıç deniz izi!)
   for (const u of uzakOyuncular.values()) {
+    const eskiX = u.x, eskiZ = u.z;
     u.x += (u.tx - u.x) * Math.min(1, dt * 8);
     u.z += (u.tz - u.z) * Math.min(1, dt * 8);
+    u.v = Math.min(18, Math.hypot(u.x - eskiX, u.z - eskiZ) / Math.max(.008, dt));
     const dh = Math.atan2(Math.sin(u.th - u.h), Math.cos(u.th - u.h));
     u.h += dh * Math.min(1, dt * 8);
-    const uh = gemiPoz(u.mesh, u, T, false);
+    const uh = gemiPoz(u.mesh, u, T, false, dt);
+    fx.gemiSuIzi(u, uh, T, fr, false, dt);
     u.can.s.visible = u.hp > 0;
     u.can.s.position.set(u.x, uh + 24.5, u.z);
-    u.can.guncelle(u.hp / 100, dt, { t: T });
+    u.can.guncelle(u.hp / (u.maxHp || 100), dt, { t: T });
   }
   ag.durumYolla({
     ad: profil.veri.ad, seviye: profil.veri.seviye, batirilan: profil.veri.batirilan, altin: profil.veri.altin,
