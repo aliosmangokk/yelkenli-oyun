@@ -147,7 +147,11 @@ server.on('upgrade', (req, soket) => {
   );
 
   const id = 'k_' + crypto.randomBytes(4).toString('hex');
-  const kaptan = { id, soket, ad: 'Kaptan', seviye: 1, batirilan: 0, altin: 0, x: -4, z: -173, h: -1.89, hp: 100, yelken: '#f2ede2', govde: '#1c2c4a' };
+  const kaptan = {
+    id, soket, ad: 'Kaptan', seviye: 1, batirilan: 0, altin: 0,
+    x: -4, z: -173, h: -1.89, hp: 100, maxHp: 100, sh: 0,
+    gemiModeli: 'salopa', yelken: '#dfd4bc', yelkenPaket: '', yelkenFloat: 0.22, govde: '#6a3c1d'
+  };
   oyuncular.set(id, kaptan);
 
   // Hoş geldin + mevcut denizdeki diğer kaptanlar + pazar + liderlik
@@ -179,12 +183,49 @@ server.on('upgrade', (req, soket) => {
         kaptan.batirilan = Number(veri.batirilan) || 0;
         kaptan.altin = Number(veri.altin) || 0;
         kaptan.x = Number(veri.x) || 0; kaptan.z = Number(veri.z) || 0; kaptan.h = Number(veri.h) || 0;
-        kaptan.hp = Number(veri.hp) || 0;
+        kaptan.hp = Math.max(0, Number(veri.hp) || 0);
+        kaptan.maxHp = Math.max(50, Math.min(2000, Number(veri.maxHp) || 100));
+        kaptan.sh = Math.max(0, Number(veri.sh) || 0);
+        if (veri.gemiModeli) kaptan.gemiModeli = String(veri.gemiModeli).slice(0, 24);
         if (veri.yelken) kaptan.yelken = String(veri.yelken).slice(0, 16);
+        if (veri.yelkenPaket !== undefined) kaptan.yelkenPaket = String(veri.yelkenPaket || '').slice(0, 24);
+        if (veri.yelkenFloat !== undefined) kaptan.yelkenFloat = Math.max(0, Math.min(1, Number(veri.yelkenFloat) || 0));
         if (veri.govde) kaptan.govde = String(veri.govde).slice(0, 16);
-        herkeseYay({ tip: 'oyuncu', oyuncu: { id, ad: kaptan.ad, seviye: kaptan.seviye, batirilan: kaptan.batirilan, x: kaptan.x, z: kaptan.z, h: kaptan.h, hp: kaptan.hp, yelken: kaptan.yelken, govde: kaptan.govde } }, id);
+        herkeseYay({
+          tip: 'oyuncu',
+          oyuncu: {
+            id, ad: kaptan.ad, seviye: kaptan.seviye, batirilan: kaptan.batirilan,
+            x: kaptan.x, z: kaptan.z, h: kaptan.h, hp: kaptan.hp, maxHp: kaptan.maxHp, sh: kaptan.sh,
+            gemiModeli: kaptan.gemiModeli, yelken: kaptan.yelken, yelkenPaket: kaptan.yelkenPaket,
+            yelkenFloat: kaptan.yelkenFloat, govde: kaptan.govde
+          }
+        }, id);
       } else if (veri.tip === 'ates') {
-        herkeseYay({ tip: 'ates', id, x: veri.x, z: veri.z, tx: veri.tx, tz: veri.tz, agir: !!veri.agir }, id);
+        herkeseYay({
+          tip: 'ates', id,
+          x: Number(veri.x) || 0, z: Number(veri.z) || 0,
+          tx: Number(veri.tx) || 0, tz: Number(veri.tz) || 0,
+          agir: !!veri.agir, muhimmat: String(veri.muhimmat || 'demir').slice(0, 12)
+        }, id);
+      } else if (veri.tip === 'pvp_hasar' && veri.hedefId) {
+        const hedef = oyuncular.get(String(veri.hedefId));
+        if (hedef && hedef.id !== id && !hedef.soket.destroyed) {
+          gonder(hedef.soket, {
+            tip: 'pvp_hasar',
+            saldiranId: id,
+            saldiranAd: kaptan.ad,
+            hasar: Math.max(1, Math.min(300, Math.round(Number(veri.hasar) || 0))),
+            kritik: !!veri.kritik,
+            muhimmat: String(veri.muhimmat || 'demir').slice(0, 12),
+            zirhDelme: Math.max(0, Math.min(25, Number(veri.zirhDelme) || 0))
+          });
+        }
+      } else if (veri.tip === 'pvp_batti' && veri.katilId) {
+        const katil = oyuncular.get(String(veri.katilId));
+        if (katil && !katil.soket.destroyed) {
+          gonder(katil.soket, { tip: 'pvp_zafer', kurbanId: id, kurbanAd: kaptan.ad });
+        }
+        herkeseYay({ tip: 'pvp_duyuru', katilAd: katil?.ad || 'Bir Kaptan', kurbanAd: kaptan.ad }, null);
       } else if (veri.tip === 'pazar_ekle' && veri.esya && veri.fiyat > 0) {
         const ilan = { id: 'il_' + (++ilanNo), saticiId: id, saticiAd: kaptan.ad, fiyat: Math.max(10, Math.round(veri.fiyat)), esya: veri.esya };
         pazarIlanlari.unshift(ilan);

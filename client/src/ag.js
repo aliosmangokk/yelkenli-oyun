@@ -1,6 +1,6 @@
 // Faz 3: Gerçek Çok Oyunculu WebSocket İstemci Köprüsü.
 // Aynı host/port üzerinden (arkadaşlara atılan ücretsiz linkle tek tıkla) bağlanır; sunucu kapalıysa sessizce tek oyunculuda devam eder.
-export function agKur({ oyuncuGuncellendi, oyuncuAyrildi, uzakAtes, pazarGuncellendi, liderlikGuncellendi, pazarAlindi, pazarSatildi, durumDegisti }) {
+export function agKur({ oyuncuGuncellendi, oyuncuAyrildi, uzakAtes, pvpHasarGeldi, pvpZafer, pvpDuyuru, pazarGuncellendi, liderlikGuncellendi, pazarAlindi, pazarSatildi, durumDegisti }) {
   let ws = null, benimId = null, bagli = false, sonGonder = 0;
 
   function urlBul() {
@@ -31,6 +31,12 @@ export function agKur({ oyuncuGuncellendi, oyuncuAyrildi, uzakAtes, pazarGuncell
         oyuncuAyrildi?.(m.id);
       } else if (m.tip === 'ates') {
         uzakAtes?.(m);
+      } else if (m.tip === 'pvp_hasar') {
+        pvpHasarGeldi?.(m);
+      } else if (m.tip === 'pvp_zafer') {
+        pvpZafer?.(m);
+      } else if (m.tip === 'pvp_duyuru') {
+        pvpDuyuru?.(m);
       } else if (m.tip === 'pazar') {
         pazarGuncellendi?.(m.pazar || []);
       } else if (m.tip === 'liderlik') {
@@ -71,6 +77,8 @@ export function agKur({ oyuncuGuncellendi, oyuncuAyrildi, uzakAtes, pazarGuncell
     get id() { return benimId; },
     durumYolla,
     atesYolla: veri => gonder({ tip: 'ates', ...veri }),
+    pvpHasarYolla: veri => gonder({ tip: 'pvp_hasar', ...veri }),
+    pvpBattiYolla: katilId => gonder({ tip: 'pvp_batti', katilId }),
     pazarEkle: (esya, fiyat) => gonder({ tip: 'pazar_ekle', esya, fiyat }),
     pazarAl: ilanId => gonder({ tip: 'pazar_al', ilanId })
   };

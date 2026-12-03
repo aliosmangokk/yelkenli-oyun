@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
-import { dusmanGemisi } from './gemi.js';
+import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
+import { dusmanGemisi, gemiYap, M, floatYelkenDokusu, floatRenk } from './gemi.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
 
@@ -67,16 +68,81 @@ export function bossGemisi(ana, stil = {}) {
   return m;
 }
 
-// Çevrimiçi gerçek oyuncu gemisi (sunucudan gelen yelken/gövde rengiyle)
-export function uzakKaptanGemisi(ana, renkler = {}) {
-  const ym = new THREE.MeshStandardMaterial({ color: renkler.yelken || '#1ca6a6', roughness: .65, side: THREE.DoubleSide, emissive: renkler.yelken || '#1ca6a6', emissiveIntensity: .12 });
-  const bm = new THREE.MeshStandardMaterial({ color: '#5ef0ff', side: THREE.DoubleSide, roughness: .7 });
-  const m = dusmanGemisi(ana, { yelken: renkler.yelken || '#1ca6a6', bayrak: '#5ef0ff' });
+// Çevrimiçi gerçek oyuncu gemisi: kendi gerçek gemi modeli (1→4 direk, ölçek, uzun gövde) + gerçek Float/özel yelken dokusu!
+const UZAK_PAKET_RENK = {
+  kizil_korsan: { temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
+  zumrut_kraken: { temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
+  obsidyen_anka: { temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' }
+};
+const UZAK_SABIT = {
+  altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
+  siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
+  guverte: new THREE.MeshStandardMaterial({ color: 0x463222, roughness: .9 }),
+  kahve: new THREE.MeshStandardMaterial({ color: 0x352417, roughness: .8 }),
+  bayrak: new THREE.MeshStandardMaterial({ color: 0x5ef0ff, side: THREE.DoubleSide, roughness: .7 })
+};
+
+export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
+  const ym = mesh?.userData?.yelkenMat;
+  const yd = mesh?.userData?.yelkenDuzMat;
+  if (!ym || !yd) return;
+  const pktId = opt.yelkenPaket || '';
+  const f = Math.max(0, Math.min(1, opt.yelkenFloat ?? .22));
+  const pkt = UZAK_PAKET_RENK[pktId];
+  if (pkt) {
+    const esya = { gorselId: pktId, ...pkt, float: f, tohum: 701 + Math.round(f * 10) };
+    const d = floatYelkenDokusu(esya);
+    if (ym.map) ym.map.dispose();
+    ym.map = ym.emissiveMap = d;
+    ym.color.set(0xffffff);
+    const parlak = f < .10 ? .36 : f < .28 ? .14 : f < .45 ? .04 : 0;
+    ym.roughness = f < .10 ? .30 : Math.min(1, .84 + f * .16);
+    ym.metalness = f < .10 ? .24 : 0;
+    ym.emissive.set(0xffffff);
+    ym.emissiveIntensity = parlak;
+    ym.alphaTest = .42;
+    ym.needsUpdate = true;
+    const renk = floatRenk(pkt.temelRenk, f);
+    yd.color.set(renk);
+    yd.emissive.set(f < .20 ? renk : '#000000');
+    yd.emissiveIntensity = f < .10 ? .22 : f < .20 ? .08 : 0;
+    yd.roughness = ym.roughness;
+    yd.needsUpdate = true;
+  } else {
+    if (ym.map) { ym.map.dispose(); ym.map = ym.emissiveMap = null; }
+    ym.color.set(opt.yelken || '#dfd4bc');
+    ym.roughness = .92; ym.metalness = 0;
+    ym.emissive.set(0x000000); ym.emissiveIntensity = 0;
+    ym.alphaTest = 0;
+    ym.needsUpdate = true;
+    yd.color.set(opt.yelken || '#dfd4bc');
+    yd.emissive.set(0x000000); yd.emissiveIntensity = 0;
+    yd.roughness = .92;
+    yd.needsUpdate = true;
+  }
+}
+
+export function uzakKaptanGemisi(_ana, opt = {}) {
+  const model = GEMI_MODELLERI.find(x => x.id === opt.gemiModeli) || GEMI_MODELLERI[0];
+  const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1 };
+  const kaynak = gemiYap(armaOpt);
+  const m = kaynak.grup;
+  const ym = new THREE.MeshStandardMaterial({ color: 0xdfd4bc, roughness: .9, side: THREE.DoubleSide });
+  const yd = new THREE.MeshStandardMaterial({ color: 0xdfd4bc, roughness: .9, side: THREE.DoubleSide });
   m.traverse(o => {
-    if (o.geometry === ana.bayrakG) o.material = bm;
-    else if (o.material && o.material.side === THREE.DoubleSide && o.geometry !== ana.bayrakG) o.material = ym;
+    if (!o.isMesh) return;
+    if (o.geometry === kaynak.bayrakG) o.material = UZAK_SABIT.bayrak;
+    else if (o.material === M.yelken) { o.material = ym; }
+    else if (o.material === M.yelkenDuz) { o.material = yd; }
+    else if (o.material === M.altin) o.material = UZAK_SABIT.altin;
+    else if (o.material === M.siyah) o.material = UZAK_SABIT.siyah;
+    else if (o.material === M.kahve) o.material = UZAK_SABIT.kahve;
+    else if (Array.isArray(o.material)) o.material = [M.kahveYan, M.kahveYan, UZAK_SABIT.guverte, M.koyu, M.kahveYan, M.kahveYan];
   });
+  m.scale.setScalar(model.olcek || 1);
   m.userData.yelkenMat = ym;
+  m.userData.yelkenDuzMat = yd;
+  uzakKaptanYelkenGuncelle(m, opt);
   return m;
 }
 

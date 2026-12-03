@@ -857,7 +857,7 @@ function cizFloatYelkenTuval(g, esya) {
   }
 }
 
-function floatYelkenDokusu(esya) {
+export function floatYelkenDokusu(esya) {
   return doku(512, 512, g => cizFloatYelkenTuval(g, esya));
 }
 

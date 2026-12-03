@@ -102,8 +102,9 @@ export function miniharitaKur({ canvas, tiklandi }) {
     // Çevrimiçi diğer gerçek kaptanlar (parlak turkuaz)
     if (uzakOyuncular) {
       for (const u of uzakOyuncular.values()) {
-        const [ux, uy] = dunyaToPx(u.x, u.z);
-        g.fillStyle = '#5ef0ff'; g.beginPath(); g.arc(ux, uy, 3.6, 0, 6.283); g.fill();
+        if ((u.s?.hp ?? 1) <= 0) continue;
+        const [ux, uy] = dunyaToPx(u.s ? u.s.x : u.x, u.s ? u.s.z : u.z);
+        g.fillStyle = '#5ef0ff'; g.beginPath(); g.arc(ux, uy, 3.8, 0, 6.283); g.fill();
         g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.stroke();
       }
     }
