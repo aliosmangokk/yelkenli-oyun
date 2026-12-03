@@ -7,7 +7,7 @@ import {
 } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula } from './render/gemi.js';
+import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { krakenYap, krakenPoz, bossGemisi, uzakKaptanGemisi, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
@@ -141,6 +141,8 @@ const gemiPortre = portreKur(R, ana.grup, document.getElementById('gemi-portre-c
 
 // ---- Envanter & Ekipman ----
 const env = envanterKur({
+  profil,
+  ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
   yelkenTakildi(esya, ilk) {
     yelkenFloatUygula(esya);
     if (!ilk) {
@@ -276,9 +278,17 @@ function gemiModeliUygula(model, ilk = false) {
 tersane = tersaneKur({
   profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.ganimet(),
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); },
+  vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
+  ekonomiGuncelle: () => ekonomiUiGuncelle(),
   gemiPortreleri: gemiKatalogPortreleri
 });
 gemiModeliUygula(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0], true);
+// Özel sanat eseri yelken görselleri (Kızıl Korsan, Zümrüt Kraken, Obsidyen Anka) yüklendiğinde 3D gemi & vitrini tazele
+yelkenGorselleriHazir(() => {
+  yelkenFloatUygula(env.takili.yelken);
+  gemiPortre.guncelle();
+  env.vitrinYenile();
+});
 
 function ekonomiUiGuncelle() {
   const v = profil.veri;

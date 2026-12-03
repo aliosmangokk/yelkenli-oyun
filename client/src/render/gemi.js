@@ -2,6 +2,32 @@ import * as THREE from 'three';
 import { doku } from './doku.js';
 import { birlestir } from './birlestir.js';
 import { dalga } from '../../../shared/sim.js';
+import kizilKorsanUrl from '../assets/yelkenler/kizil_korsan.webp';
+import zumrutKrakenUrl from '../assets/yelkenler/zumrut_kraken.webp';
+import obsidyenAnkaUrl from '../assets/yelkenler/obsidyen_anka.webp';
+
+export const YELKEN_GORSEL_URL = {
+  kizil_korsan: kizilKorsanUrl,
+  zumrut_kraken: zumrutKrakenUrl,
+  obsidyen_anka: obsidyenAnkaUrl
+};
+const YELKEN_IMG = {};
+const yukleDinleyiciler = [];
+let yuklenenSayi = 0;
+const toplamGorsel = Object.keys(YELKEN_GORSEL_URL).length;
+for (const [id, url] of Object.entries(YELKEN_GORSEL_URL)) {
+  const img = new Image();
+  img.onload = () => {
+    yuklenenSayi++;
+    if (yuklenenSayi >= toplamGorsel) yukleDinleyiciler.forEach(fn => fn());
+  };
+  img.src = url;
+  YELKEN_IMG[id] = img;
+}
+export function yelkenGorselleriHazir(fn) {
+  if (yuklenenSayi >= toplamGorsel) fn();
+  else yukleDinleyiciler.push(fn);
+}
 
 // Kodla çizilen fırkateyn: gri çelik gövde, altın lumbozlar, üç direk, kare yelkenler, mahmuzlu pruva.
 export const guverteY = x => 1.6 + .3 * (x / 8) ** 2;
@@ -257,30 +283,64 @@ function cizFloatYelkenTuval(g, esya) {
   let s = (esya.tohum || 137) * 9301 + 49297;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const yamaSayi = f < .10 ? 0 : f < .30 ? 1 : f < .55 ? 2 : f < .80 ? 4 : 6;
+  const ozelImg = esya.gorselId ? YELKEN_IMG[esya.gorselId] : null;
+  const ozelHazir = !!(ozelImg && ozelImg.complete && ozelImg.naturalWidth > 0);
 
   g.clearRect(0, 0, 512, 512);
-  g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
 
-  // Kumaş panelleri & dikiş izleri
-  for (let x = 0; x < 512; x += 42) {
-    g.fillStyle = (x / 42) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.045)';
-    g.fillRect(x, 0, 42, 512);
-    g.fillStyle = f < .10 ? 'rgba(255,226,138,.24)' : `rgba(48,32,16,${.15 + f * .24})`;
-    g.fillRect(x, 0, 2, 512);
-  }
-  // Kumaş dokuma taneciği
-  for (let i = 0; i < 1300; i++) {
-    g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.03 + f * .055})` : 'rgba(255,255,255,.03)';
-    g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
-  }
+  if (ozelHazir) {
+    // GERÇEK SANAT ESERİ + 5 KADEMELİ FLOAT DÖNÜŞÜMÜ (%0 parlak ipek → %92 yamalı kahverengi çuval & gülle delikleri!)
+    g.save();
+    if (f < .10) g.filter = 'saturate(1.14) contrast(1.06) brightness(1.05)';
+    else if (f < .30) g.filter = 'saturate(0.72) sepia(0.16) contrast(0.98) brightness(0.95)';
+    else if (f < .55) g.filter = 'saturate(0.42) sepia(0.46) contrast(0.92) brightness(0.86)';
+    else if (f < .80) g.filter = 'saturate(0.20) sepia(0.76) contrast(0.86) brightness(0.76)';
+    else g.filter = 'saturate(0.08) sepia(0.96) contrast(0.82) brightness(0.68)';
+    g.drawImage(ozelImg, 0, 0, 512, 512);
+    g.filter = 'none';
+    g.restore();
 
-  // %0–10 Tersane Çıkışı: zengin ipek parıltı kıvrımları
-  if (f < .10) {
-    const sh = g.createLinearGradient(0, 0, 512, 512);
-    sh.addColorStop(0, 'rgba(255,255,245,.28)'); sh.addColorStop(.32, 'rgba(255,255,255,.02)');
-    sh.addColorStop(.52, 'rgba(255,242,200,.22)'); sh.addColorStop(.75, 'rgba(0,0,0,.06)');
-    sh.addColorStop(1, 'rgba(255,232,155,.18)');
-    g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
+    // Yüksek floatlarda soluk eski bez / kahverengi çuval örtüsü (tasarım altından kademeli solarak görünür)
+    if (f >= .30) {
+      const ortuOp = f < .55 ? .30 : f < .80 ? .54 : .70;
+      g.fillStyle = `rgba(116, 86, 56, ${ortuOp})`;
+      g.fillRect(0, 0, 512, 512);
+      // Kaba çuval dokusu taneciği
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = rnd() < .5 ? `rgba(25,14,6,${.04 + f * .06})` : 'rgba(220,195,155,.04)';
+        g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
+      }
+    }
+    if (f < .10) {
+      const sh = g.createLinearGradient(0, 0, 512, 512);
+      sh.addColorStop(0, 'rgba(255,252,235,.18)'); sh.addColorStop(.45, 'rgba(255,255,255,0)');
+      sh.addColorStop(.62, 'rgba(255,240,190,.14)'); sh.addColorStop(1, 'rgba(255,230,150,.10)');
+      g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
+    }
+  } else {
+    g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
+
+    // Kumaş panelleri & dikiş izleri
+    for (let x = 0; x < 512; x += 42) {
+      g.fillStyle = (x / 42) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.045)';
+      g.fillRect(x, 0, 42, 512);
+      g.fillStyle = f < .10 ? 'rgba(255,226,138,.24)' : `rgba(48,32,16,${.15 + f * .24})`;
+      g.fillRect(x, 0, 2, 512);
+    }
+    // Kumaş dokuma taneciği
+    for (let i = 0; i < 1300; i++) {
+      g.fillStyle = rnd() < .5 ? `rgba(0,0,0,${.03 + f * .055})` : 'rgba(255,255,255,.03)';
+      g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
+    }
+
+    // %0–10 Tersane Çıkışı: zengin ipek parıltı kıvrımları
+    if (f < .10) {
+      const sh = g.createLinearGradient(0, 0, 512, 512);
+      sh.addColorStop(0, 'rgba(255,255,245,.28)'); sh.addColorStop(.32, 'rgba(255,255,255,.02)');
+      sh.addColorStop(.52, 'rgba(255,242,200,.22)'); sh.addColorStop(.75, 'rgba(0,0,0,.06)');
+      sh.addColorStop(1, 'rgba(255,232,155,.18)');
+      g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
+    }
   }
 
   // %10–35 Tuz Görmemiş: alt ve yan kenarlarda gerçekçi ince beyaz deniz tuzu izleri
@@ -299,10 +359,11 @@ function cizFloatYelkenTuval(g, esya) {
 
   // Kenar gölgesi (yüksek floatta belirgin kirlenme)
   const kenar = g.createRadialGradient(256, 235, 110, 256, 256, 375);
-  kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(38,22,10,${.16 + f * .52})`);
+  kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(38,22,10,${(ozelHazir ? .08 : .16) + f * .50})`);
   g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
 
-  // Büyük, yüksek kontrastlı yelken arması (yüksek floatta kademeli solar/silinir!)
+  // Büyük, yüksek kontrastlı prosedürel yelken arması (yalnızca özel görsel yoksa çizilir!)
+  if (!ozelHazir) {
   g.save(); g.translate(256, 256);
   const armaOp = f < .10 ? .98 : f < .30 ? .88 : f < .55 ? .68 : f < .80 ? .38 : .18;
   g.globalAlpha = armaOp;
@@ -364,6 +425,7 @@ function cizFloatYelkenTuval(g, esya) {
     }
   }
   g.restore();
+  } // (!ozelHazir sonu)
 
   // Yüzde dilimine göre belirgin dikişli çuval/bez yamaları (resimdeki yerlere benzer doğal dağılım)
   const sabitYama = [
@@ -441,15 +503,17 @@ function cizFloatYelkenTuval(g, esya) {
     g.restore();
   }
 
-  // Kenar halatı / %0–10'da çift altın dikişli parlak kraliyet şeridi
-  if (f < .10) {
-    g.strokeStyle = '#f5d26b'; g.lineWidth = 9; g.strokeRect(5, 5, 502, 502);
-    g.setLineDash([10, 6]); g.strokeStyle = 'rgba(255,248,200,.95)'; g.lineWidth = 3; g.strokeRect(18, 18, 476, 476);
-    g.setLineDash([]);
-  } else {
-    g.fillStyle = 'rgba(54,38,22,.65)';
-    g.fillRect(0, 0, 512, 9); g.fillRect(0, 0, 7, 512); g.fillRect(505, 0, 7, 512);
-    if (f < .78) g.fillRect(0, 503, 512, 9);
+  // Kenar halatı / %0–10'da çift altın dikişli parlak kraliyet şeridi (özel sanat eserlerinde kendi altın çerçevesi korunur!)
+  if (!ozelHazir) {
+    if (f < .10) {
+      g.strokeStyle = '#f5d26b'; g.lineWidth = 9; g.strokeRect(5, 5, 502, 502);
+      g.setLineDash([10, 6]); g.strokeStyle = 'rgba(255,248,200,.95)'; g.lineWidth = 3; g.strokeRect(18, 18, 476, 476);
+      g.setLineDash([]);
+    } else {
+      g.fillStyle = 'rgba(54,38,22,.65)';
+      g.fillRect(0, 0, 512, 9); g.fillRect(0, 0, 7, 512); g.fillRect(505, 0, 7, 512);
+      if (f < .78) g.fillRect(0, 503, 512, 9);
+    }
   }
 }
 

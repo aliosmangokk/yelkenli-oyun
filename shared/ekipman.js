@@ -151,15 +151,18 @@ export function topStatYenile(t) {
     };
   }
   if (t.tip === 'yelken') {
-    const inciMi = t.para === 'inci' || (t.sv || 1) >= 3;
+    if (t.gorselId) {
+      return { ...t, sv: 3, para: 'inci', hizYuzde: 25, donusYuzde: 25, renkKod: t.renkKod || '#ffcf70', etiket: 'Özel Paket' };
+    }
+    const inciMi = t.para === 'inci' || (t.sv || 1) >= 2;
     const ySv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
     const seriAd = (t.ad || 'Yelken').replace(/^(Keten|Branda|İpek|Kasırga|Efsane|Altın|İnci)\s+/i, '');
     return {
       ...t,
       sv: ySv.sv,
       para: ySv.para,
-      hizYuzde: ySv.hizYuzde,
-      donusYuzde: ySv.donusYuzde,
+      hizYuzde: inciMi ? 20 : 10,
+      donusYuzde: inciMi ? 20 : 10,
       renkKod: ySv.renkKod,
       etiket: ySv.etiket,
       ad: `${ySv.ad} ${seriAd}`
@@ -210,30 +213,20 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   };
 }
 
-// 5 yelken yuvasından toplam hız bonusunu hesaplar (Float farkı gerçek anlamda hissedilir: %0 yeni = %100 verim, %100 yıpranmış = %55 verim!)
+// Tek aktif yelkenden hız bonusunu hesaplar (Float farkı gerçek anlamda hissedilir: %0 yeni = %100 verim, %100 yıpranmış = %55 verim!)
 export function yelkenHizHesapla(yelkenListesi) {
-  const liste = (yelkenListesi || []).filter(Boolean);
-  let toplam = 0;
-  for (const y of liste) {
-    const inciMi = y.para === 'inci' || (y.sv || 1) >= 2;
-    const sv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
-    const floatVerim = 1 - (y.float ?? .5) * .45;
-    toplam += sv.hizYuzde * floatVerim;
-  }
-  return +toplam.toFixed(1);
+  const y = Array.isArray(yelkenListesi) ? yelkenListesi.find(Boolean) : yelkenListesi;
+  if (!y) return 0;
+  const baz = y.gorselId ? 25 : (y.para === 'inci' || (y.sv || 1) >= 2) ? 20 : 10;
+  const floatVerim = 1 - (y.float ?? .5) * .45;
+  return +(baz * floatVerim).toFixed(1);
 }
 
-// 5 yelken yuvasından kendi etrafında dönüş hızı bonusunu hesaplar:
-// · 5 Altın Yelken → maks +%10.0 dönüş hızı (tane başı +%2.0)
-// · 5 İnci Yelken  → maks +%25.0 dönüş hızı (tane başı +%5.0)
+// Tek aktif yelkenden kendi etrafında dönüş hızı bonusunu hesaplar (Özel Paket: +%25 · İnci: +%20 · Altın: +%10)
 export function yelkenDonusHesapla(yelkenListesi) {
-  const liste = (yelkenListesi || []).filter(Boolean);
-  let toplam = 0;
-  for (const y of liste) {
-    const inciMi = y.para === 'inci' || (y.sv || 1) >= 2;
-    const sv = YELKEN_SEVIYELER[inciMi ? 1 : 0];
-    const floatVerim = 1 - (y.float ?? .5) * .35;
-    toplam += sv.donusYuzde * floatVerim;
-  }
-  return +Math.min(25, toplam).toFixed(1);
+  const y = Array.isArray(yelkenListesi) ? yelkenListesi.find(Boolean) : yelkenListesi;
+  if (!y) return 0;
+  const baz = y.gorselId ? 25 : (y.para === 'inci' || (y.sv || 1) >= 2) ? 20 : 10;
+  const floatVerim = 1 - (y.float ?? .5) * .35;
+  return +Math.min(25, baz * floatVerim).toFixed(1);
 }

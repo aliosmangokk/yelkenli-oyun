@@ -256,8 +256,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   border:1.5px solid #7a6546;outline:1px solid #0b0907;
   box-shadow:inset 0 0 10px rgba(0,0,0,.8);transition:border-color .14s,box-shadow .14s,background .14s}
 .ekip-yuva.hedef-ustu{border:2px solid #72ffb8;background:#19342a}
-.ekip-ikon.kucuk{width:38px;height:38px;flex-shrink:0;border-radius:2px;background:radial-gradient(circle at 50% 42%,#342a20,#110e0b 80%);border:1.5px solid #826b49;display:flex;align-items:center;justify-content:center}
-.ekip-ikon.kucuk svg{width:32px;height:32px}
+.ekip-ikon.kucuk{width:38px;height:38px;flex-shrink:0;border-radius:2px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#342a20,#110e0b 80%);border:1.5px solid #826b49;display:flex;align-items:center;justify-content:center}
+.ekip-ikon.kucuk svg,.ekip-ikon.kucuk img{width:34px;height:34px;object-fit:cover;display:block}
 .ekip-bilgi{flex:1;min-width:0}
 .ekip-etiket{font:700 8.5px/1 var(--serif);letter-spacing:.9px;color:#b5996c;margin-bottom:3px}
 .ekip-ad{font:700 11px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -685,7 +685,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <button class="adm-btn inci" id="adm-top-inci">25 İnci Top</button>
       <button class="adm-btn inci" id="adm-yelken">5 İnci Yelken</button>
       <button class="adm-btn tehlike" id="adm-boss">☠ Boss Çağır</button>
-      <button class="adm-btn tam tehlike" id="adm-float-vitrin">🔴 5'li Kırmızı Float Vitrini</button>
+      <button class="adm-btn tam tehlike" id="adm-float-vitrin">★ 3 Yelken Paketi &amp; Float Vitrini</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
     </div>
   </div>
@@ -841,7 +841,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <button data-filtre="govde">Gövde</button>
       <button data-filtre="top">Toplar</button>
       <button data-filtre="zipkin">Zıpkın</button>
-      <button class="vitrin-btn" data-filtre="floatvitrin">🔴 5'li Float Vitrini</button>
+      <button class="vitrin-btn" data-filtre="floatvitrin">★ Yelken &amp; Float Vitrini</button>
     </div>
     <button id="env-kapat" title="Kapat (Z / ESC)">✕</button>
   </div>
