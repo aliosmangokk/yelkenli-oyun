@@ -160,6 +160,10 @@ const env = envanterKur({
     }
   },
   portreGuncelle: () => gemiPortre.guncelle(),
+  floatVitrinResimUret: (yelkenler, siyahBoya) => gemiPortre.floatVitriniUret(yelkenler, siyahBoya, (b, y) => {
+    govdeBoyaUygula(b || env.takili.govde);
+    yelkenFloatUygula(y || env.takili.yelken);
+  }),
   bordalarDegisti(stat, ilk) {
     oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
     oyuncu.hizYuzde = stat.hizYuzde;
@@ -345,6 +349,10 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
   bossDusman.mesh.visible = true;
   bossSayacUiGuncelle(); ses.seviye();
   ganimetBildir('⚙ Admin: Dev Amiral Kalyonu (Boss) çağrıldı!', '#ff9642');
+});
+document.getElementById('adm-float-vitrin')?.addEventListener('click', () => {
+  tersane.acKapa(false);
+  env.floatVitrinAc();
 });
 document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 80; profil.veri.inci = 0; profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
