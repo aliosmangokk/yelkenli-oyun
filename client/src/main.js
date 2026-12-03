@@ -63,32 +63,60 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
-// ---- Düşman Ekosistemi: 3 Korsan + 1 Tüccar + 1 Büyük Kalyon (saniyede 1 tak-tak) + 1 Kraken + 10'da 1 Amiral Boss! ----
+// ---- 1. Seviyeden 5. Seviyeye Dengeli NPC Ekosistemi (Varsayılan Beyaz Keten Yelkenli + Kademeli Direk/Yelken Sayısı!) ----
+// Ekonomi Dengesi: Sv.3 Orta NPC ortalama 0.40 İnci (%40 şansla 1 İnci) →
+// • 200 Orta NPC ≈ 80 İnci (3. Açık Deniz yelkeni)
+// • 300 Orta NPC ≈ 120 İnci (= 24 İnci Top · 2. Tuz Görmemiş yelkeni)
 const DUSMAN_TANIM = [
-  { ad: 'KARA KORSAN',         tip: 'korsan', maxHp: 95,  yelken: 0x35312d, bayrak: 0xb3261e, altin: 50,  xp: 38,  inci: 0 },
-  { ad: 'KIZIL FİLO',          tip: 'korsan', maxHp: 100, yelken: 0x8a2a20, bayrak: 0x151515, altin: 55,  xp: 42,  inci: 0 },
-  { ad: 'KRALİYET FIRKATEYNİ', tip: 'korsan', maxHp: 105, yelken: 0x2f4060, bayrak: 0xd9a521, altin: 60,  xp: 45,  inci: 0 },
-  { ad: 'ALTIN TÜCCAR',        tip: 'tuccar', maxHp: 80,  yelken: 0xe6d3a3, bayrak: 0xf0b83c, altin: 130, xp: 50,  inci: 0 },
-  { ad: 'BÜYÜK KALYON',        tip: 'buyuk',  maxHp: 210, yelken: 0x452222, bayrak: 0xe07a24, altin: 150, xp: 95,  inci: 2 },
-  { ad: 'DERİN KRAKEN',        tip: 'kraken', maxHp: 240, altin: 190, xp: 145, inci: 3 },
-  { ad: 'AMİRAL KALYONU',      tip: 'boss',   maxHp: 380, yelken: 0x7d1414, bayrak: 0xf5c443, altin: 360, xp: 240, inci: 5 }
+  {
+    sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 75, olcek: .86,
+    yelken: 0xefe9dc, bayrak: 0xb3261e, altin: 45, xp: 28, inci: 0, inciSans: 0,
+    armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: .96, kavis: 1.05, govdeUzunluk: .92 }
+  },
+  {
+    sv: 2, ad: 'SV.2 HIZLI KORVET', tip: 'korsan', maxHp: 115, olcek: .98,
+    yelken: 0xefe9dc, bayrak: 0xc23828, altin: 80, xp: 45, inci: 0, inciSans: .20,
+    armaDna: { direkTip: '2', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'yok', yelkenOlcek: 1.04, kavis: 1.10, govdeUzunluk: 1.00 }
+  },
+  {
+    sv: 3, ad: 'SV.3 ORTA SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10,
+    yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 125, xp: 70, inci: 0, inciSans: .40,
+    armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
+  },
+  {
+    sv: 3, ad: 'SV.3 KORSAN KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10,
+    yelken: 0xefe9dc, bayrak: 0x2a486e, altin: 125, xp: 70, inci: 0, inciSans: .40,
+    armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
+  },
+  {
+    sv: 4, ad: 'SV.4 AĞIR FIRKATEYN', tip: 'buyuk', maxHp: 230, olcek: 1.24,
+    yelken: 0xefe9dc, bayrak: 0xe07a24, altin: 185, xp: 110, inci: 0, inciSans: .70,
+    armaDna: { direkTip: '3', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.18, kavis: 1.20, govdeUzunluk: 1.08 }
+  },
+  {
+    sv: 4, ad: 'DERİN KRAKEN', tip: 'kraken', maxHp: 240, olcek: 1.00,
+    altin: 190, xp: 145, inci: 1, inciSans: .50
+  },
+  {
+    sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 420, olcek: 1.42,
+    yelken: 0xefe9dc, bayrak: 0xf5c443, altin: 380, xp: 260, inci: 1, inciSans: 0,
+    armaDna: { direkTip: '4', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.24, kavis: 1.22, govdeUzunluk: 1.18 }
+  }
 ];
 const dusmanlar = DUSMAN_TANIM.map((t, i) => {
-  const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.tip === 'boss' ? 0 : t.maxHp });
+  const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.tip === 'boss' ? 0 : t.maxHp, gemiOlcek: t.olcek || 1 });
   dusmanYerlestir(s, oyuncu, true);
-  // Boss başlangıçta beklemede: 10 normal/büyük NPC batırılınca sahneye iner!
+  // Boss başlangıçta beklemede: 10 NPC batırılınca sahneye iner!
   if (t.tip === 'boss') { s.hp = 0; s.dead = 99; }
   const mesh = t.tip === 'kraken' ? krakenYap()
-    : t.tip === 'boss' ? bossGemisi(ana)
+    : t.tip === 'boss' ? bossGemisi(ana, t)
     : dusmanGemisi(ana, t);
-  if (t.tip === 'tuccar') mesh.scale.setScalar(.86);
-  if (t.tip === 'buyuk') mesh.scale.setScalar(1.24);
+  if (t.tip !== 'kraken' && t.tip !== 'boss' && t.olcek) mesh.scale.setScalar(t.olcek);
   if (t.tip === 'boss') mesh.visible = false;
   S.add(mesh);
-  const halkaRenk = t.tip === 'boss' ? 0xffb838 : t.tip === 'buyuk' ? 0xff7b38 : t.tip === 'kraken' ? 0xc56eff : t.tip === 'tuccar' ? 0xffd26a : 0xe2483d;
+  const halkaRenk = t.tip === 'boss' ? 0xffb838 : t.tip === 'buyuk' ? 0xff7b38 : t.tip === 'kraken' ? 0xc56eff : t.sv >= 3 ? 0xf0a848 : 0xe2483d;
   const halka = gemiHalkasi(S, halkaRenk);
-  if (t.tip === 'boss') halka.scale.setScalar(1.45);
-  else if (t.tip === 'buyuk') halka.scale.setScalar(1.2);
+  if (t.tip !== 'kraken' && t.olcek) halka.scale.setScalar(t.olcek);
   return {
     ad: t.ad, odul: t, s, mesh, halka,
     can: canCubugu(S, { tip: 'dusman', ad: t.ad, maxCan: t.maxHp }),
@@ -102,10 +130,10 @@ function bossSayacUiGuncelle() {
   if (!bossSayacEl) return;
   const aktif = bossDusman && bossDusman.s.hp > 0;
   bossSayacEl.classList.toggle('aktif', aktif);
-  bossSayacEl.textContent = aktif ? `☠ AMİRAL BOSS AKTİF! (${Math.ceil(bossDusman.s.hp)} HP)` : `☠ Boss: ${bossSayac} / 10`;
+  bossSayacEl.textContent = aktif ? `☠ SV.5 AMİRAL BOSS AKTİF! (${Math.ceil(bossDusman.s.hp)} HP)` : `☠ Boss: ${bossSayac} / 10`;
 }
 bossSayacUiGuncelle();
-modelYukle(ana.grup, dusmanlar.filter(d => d.s.tip === 'korsan' || d.s.tip === 'tuccar').map(d => d.mesh));
+modelYukle(ana.grup, []);
 
 // ---- Suda Yüzen Ganimet Sandıkları & Barut Fıçıları ----
 const sandiklar = []; // { x, z, mesh, altin, inci, xp, esya, nadir, omur, cekiliyor }
@@ -113,12 +141,13 @@ const ficilar = [];   // { x, z, mesh, omur, hazir, sahip }
 
 function sandikDusur(x, z, dusman) {
   const od = dusman.odul;
+  const dusenInci = (od.inci || 0) + (od.inciSans && Math.random() < od.inciSans ? 1 : 0);
   const esya = ganimetEsyaUret(dusman.s.tip);
-  const nadir = dusman.s.tip === 'boss' || dusman.s.tip === 'kraken' || (esya && esya.tip === 'yelken' && esya.float < .15);
+  const nadir = dusman.s.tip === 'boss' || dusman.s.tip === 'kraken' || dusenInci > 0 || (esya && esya.para === 'inci');
   const mesh = sandikYap(nadir);
   mesh.position.set(x, dalga(x, z, T) + .2, z);
   S.add(mesh);
-  sandiklar.push({ x, z, mesh, altin: od.altin, inci: od.inci, xp: od.xp, esya, nadir, omur: 65, cekiliyor: false });
+  sandiklar.push({ x, z, mesh, altin: od.altin, inci: dusenInci, xp: od.xp, esya, nadir, omur: 65, cekiliyor: false });
 }
 
 function sandikTopla(idx) {
@@ -143,9 +172,12 @@ hudIkonlariniUygula(R);
 let aktifArmaOpt = null;
 let aktifArmaAnahtar = 'klasik';
 function portreAyar() {
-  return aktifArmaOpt && (aktifArmaOpt.yelkenOlcek || 1) > 1.15
-    ? { gorus: 62, bakY: 7.8 }
-    : { gorus: 44, bakY: 4.8 };
+  const a = aktifArmaOpt || {};
+  if (a.direkTip === '4' || (a.govdeUzunluk || 1) >= 1.15) return { gorus: 68, bakY: 8.2 };
+  if ((a.kat || 1) >= 2 || (a.yelkenOlcek || 1) > 1.18) return { gorus: 54, bakY: 6.2 };
+  if (a.direkTip === '1') return { gorus: 40, bakY: 4.1 };
+  if (a.direkTip === '2') return { gorus: 43, bakY: 4.5 };
+  return { gorus: 47, bakY: 5.0 };
 }
 
 // ---- Envanter & Ekipman ----
@@ -283,8 +315,8 @@ function gemiModeliUygula(model, ilk = false) {
   oyuncu.gemiHasarC = model.hasarC || 1;
   oyuncu.gemiMenzilEk = model.menzilEk || 0;
   oyuncu.gemiOlcek = model.olcek || 1;
-  aktifArmaOpt = model.armaDna || null;
-  oyuncu.gemiArmaYuk = aktifArmaOpt ? Math.max(1, (aktifArmaOpt.yelkenOlcek || 1) * .90) : 1;
+  aktifArmaOpt = model.armaDna ? { ...model.armaDna, govdeUzunluk: model.govdeUzunluk || model.armaDna.govdeUzunluk || 1 } : null;
+  oyuncu.gemiArmaYuk = aktifArmaOpt ? Math.max(1, (aktifArmaOpt.yelkenOlcek || 1) * (aktifArmaOpt.kat >= 2 ? 1.02 : .90)) : 1;
   const yeniAnahtar = aktifArmaOpt ? JSON.stringify(aktifArmaOpt) : 'klasik';
   if (yeniAnahtar !== aktifArmaAnahtar) {
     aktifArmaAnahtar = yeniAnahtar;
@@ -390,6 +422,7 @@ document.getElementById('adm-float-vitrin')?.addEventListener('click', () => {
 });
 document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 80; profil.veri.inci = 0; profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
+  profil.veri.sahipYelkenPaketleri = []; profil.veri.sahipYelkenKademeler = [];
   profil.veri.cephane = { zincir: 0, alev: 0, fici: 0 }; profil.kaydet();
   gemiModeliUygula(GEMI_MODELLERI[0], true);
   env.sifirlaAdmin(); ekonomiUiGuncelle(); tersane.ciz();
@@ -888,18 +921,18 @@ function batti(d) {
   ses.batma(sesG(d.s.x, d.s.z));
   sandikDusur(d.s.x, d.s.z, d);
 
-  // Boss batırıldığında ANINDA +10 İnci (sandıktan gelen +5 İnci ile toplam 15 İnci!)
+  // Sv.5 Amiral Boss batırıldığında ANINDA +2 İnci (sandıktan gelen +1 İnci ile toplam 3 İnci garanti!)
   if (d.s.tip === 'boss') {
-    const bossInci = 10;
+    const bossInci = 2;
     profil.inciEkle(bossInci);
     ekonomiUiGuncelle(); tersane.ciz();
     hasarEkrana(`+${bossInci} İNCİ!`, d.s.x, d.mesh.position.y + 22, d.s.z, { tip: 'odul', renk: '#8ceeff' });
     bossSayacUiGuncelle();
-    ganimetBildir(`☠ AMİRAL BOSS BATIRILDI! Anında +${bossInci} İnci kazandın + sandıkta +${d.odul.inci} İnci ve İnci ekipman bekliyor!`, '#8ceeff');
+    ganimetBildir(`☠ SV.5 AMİRAL BOSS BATIRILDI! Anında +${bossInci} İnci kazandın + sandıkta +${d.odul.inci} İnci ve nadir İnci top bekliyor!`, '#8ceeff');
     return;
   }
 
-  // 10'da 1 Boss Sistemi: her 10 normal/büyük NPC batırıldığında Dev Amiral Boss sahneye iner!
+  // 10'da 1 Boss Sistemi: her 10 NPC batırıldığında Sv.5 Amiral Boss sahneye iner!
   if (bossDusman && bossDusman.s.hp <= 0) {
     bossSayac++;
     if (bossSayac >= 10) {
@@ -908,7 +941,7 @@ function batti(d) {
       bossDusman.can.ciz(1);
       bossDusman.mesh.visible = true;
       ses.seviye();
-      ganimetBildir('☠ 10/10 — DEV AMİRAL KALYONU (BOSS) DENİZE İNDİ! Batırınca +15 İnci kazan!', '#ff9642');
+      ganimetBildir('☠ 10/10 — SV.5 AMİRAL KALYONU (BOSS) DENİZE İNDİ! Batırınca +3 İnci garanti!', '#ff9642');
       bossSayacUiGuncelle();
       return;
     }
@@ -1186,7 +1219,7 @@ function adim(dt) {
     d.halka.position.set(s.x, eh + .75, s.z);
     d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: d === isaretDusman, t: T });
-    const bazHalka = s.tip === 'boss' ? 1.45 : s.tip === 'buyuk' ? 1.2 : 1;
+    const bazHalka = s.tip === 'kraken' ? 1 : (s.gemiOlcek || 1);
     d.halka.scale.setScalar(bazHalka * (d === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1));
     d.kalkan.guncelle(s, eh, T, dt);
   }

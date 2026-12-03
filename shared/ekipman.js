@@ -7,16 +7,16 @@ export const TOP_KATEGORILER = [
   {
     id: 'denge', ad: 'Donanma Topu', kisa: 'Top', stil: 'Dengeli ve güvenilir savaş topu',
     renk: '#85642e', kenar: '#f5d27a',
-    hasarC: 1.00, dolumC: 1.00, menzil: 95, isabet: 88, kritik: 12
+    hasarC: 1.00, dolumC: 1.00, menzil: 95, isabet: 60, kritik: 12
   }
 ];
 
 // 2 Top Seviyesi (İnci Top = Altın Top'un tam 1.7 katı hasar: 4.76 / 2.80 = 1.70!):
-// · Sv.1 Altın Top: 120 Altın · Hasar 2.80 · Menzil 50 m (yarım menzil) · Kritik %12.5 (+%30–%60 ek) · 3 top = 1 gülle
-// · Sv.2 İnci Top:  5 İnci    · Hasar 4.76 (1.7×) · Menzil 95 m (tam menzil) · Kritik %22.5 (+%30–%60 ek) · 2 top = 1 gülle
+// · Sv.1 Altın Top: 120 Altın · Hasar 2.80 · Menzil 50 m · İsabet %60 · Kritik %12.5 · 3 top = 1 gülle
+// · Sv.2 İnci Top:  5 İnci    · Hasar 4.76 (1.7×) · Menzil 95 m · İsabet %75 · Kritik %22.5 · 2 top = 1 gülle
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 2.80, dolum: 2.20, menzil: 50, isabet: 88, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.76, dolum: 2.05, menzil: 95, isabet: 93, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 2.80, dolum: 2.20, menzil: 50, isabet: 60, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.76, dolum: 2.05, menzil: 95, isabet: 75, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
 // Nadir şanslı özellikler (%6-%10 şansla topa eklenir; maksimum %9 cap ile dengeyi korur)
@@ -35,52 +35,60 @@ export const YELKEN_SEVIYELER = [
   { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
 ];
 
-// Pazar & Tersane Gemi Modelleri (Kademeli top kapasitesi: 10 → 15 → 20 → 25 · Büyük Fırkateyn = 75 İnci Top = 375 İnci!)
+// Tersane Gemi Modelleri (Kademeli direk/yelken & gövde büyümesi: 1 Direk → 2 Direk → 3 Direk → 3 Direk 2 Kat → 4 Direk Uzun Doğu Fırkateyn!)
 export const GEMI_MODELLERI = [
   {
-    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Başlangıç Gemisi',
-    para: 'altin', fiyat: 0, maxHp: 100, olcek: 1.00,
+    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi',
+    para: 'altin', fiyat: 0, maxHp: 100, olcek: 0.96, govdeUzunluk: 0.92,
     solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
     hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
     renkKod: '#d8b478', kaliteSinif: 1,
-    aciklama: 'Sade klasik kahverengi başlangıç gemisi. Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
+    armaDna: { direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0 },
+    dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
+    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
   },
   {
-    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Çevik Savaş Gemisi',
-    para: 'altin', fiyat: 2400, maxHp: 145, olcek: 1.08,
+    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi',
+    para: 'altin', fiyat: 2400, maxHp: 145, olcek: 1.06, govdeUzunluk: 1.00,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 5, donusEk: 8, hasarC: 1.05, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
-    aciklama: 'Hızlı manevra ve çevik dönüşler için orta sınıf savaş gemisi. Toplam 15 top yuvası (6+6+3).'
+    armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0 },
+    dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. Toplam 15 top yuvası (6+6+3).'
   },
   {
-    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Ağır İnci Kalyonu',
-    para: 'inci', fiyat: 175, maxHp: 195, olcek: 1.22,
+    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu',
+    para: 'inci', fiyat: 175, maxHp: 195, olcek: 1.18, govdeUzunluk: 1.04,
     solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
     hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
-    aciklama: '35 İnci Top değerinde kalın gövdeli, yüksek canlı ağır kalyon. Toplam 20 top yuvası (8+8+4).'
+    armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0 },
+    dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
+    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. Toplam 20 top yuvası (8+8+4).'
   },
   {
-    id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Efsane Sancak Gemisi',
-    para: 'inci', fiyat: 375, maxHp: 250, olcek: 1.38,
+    id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Sv.4 · Ağır Savaş Fırkateyni',
+    para: 'inci', fiyat: 375, maxHp: 250, olcek: 1.28, govdeUzunluk: 1.08,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
-    aciklama: '75 İnci Topa denk (375 İnci) efsanevi sancak gemisi · 250 Can · Tam 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
+    armaDna: { direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.15, kavis: 1.08, egimDeg: 0 },
+    dnaOzet: '3 Direk · 2 Kat (6 Yelken) · Çift Flok · Altın Flamalar',
+    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 250 Can · 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
   },
   {
-    id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Özel Yelpaze Kalyonu',
-    para: 'inci', fiyat: 450, maxHp: 275, olcek: 1.24,
+    id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Sv.5 · Ana Elit Öncesi Kalyon',
+    para: 'inci', fiyat: 450, maxHp: 295, olcek: 1.34, govdeUzunluk: 1.20,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 9, donusEk: 12, hasarC: 1.18, menzilEk: 12,
     renkKod: '#ffb84d', kaliteSinif: 5,
     armaDna: {
-      direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.40, kavis: 1.30, egimDeg: 6
+      direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20
     },
-    dnaOzet: '3 Direk · 2 Kat · Doğu Yelpaze ×1.40 · Burun Yelkenli · Altın Flamalar',
-    aciklama: 'Simülasyonda tasarlanan özel 3D Doğu Fırkateyni! Altın bambu çıtalı 2 katlı Doğu Yelpaze yelkenleri (×1.40 · 1.30× kavis · +6° eğim), burun yelkeni ve altın flamalar · 275 Can · 25 Top · +%18 Hasar · +12m Menzil.'
+    dnaOzet: '4 Direk · 2 Kat (8 Doğu Yelpaze) · +1 Sıra Uzun Gövde · Burun Yelkenli',
+    aciklama: 'Ana elit gemi öncesi zirve savaş gemisi! 1 sıra daha uzatılmış iri gövde (×1.34 · %20 uzun), 4 direk × 2 kat altın bambu çıtalı Doğu Yelpaze yelkenleri ve burun yelkeni · 295 Can · 25 Top · +%18 Hasar · +12m Menzil.'
   }
 ];
 

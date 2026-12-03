@@ -308,17 +308,31 @@ export function kalkanAc(s) {
 export const yayYuksekligi = r => 3 + r * .15;
 const gs = rnd => (rnd() + rnd() + rnd() - 1.5) * 1.4;
 
-// Salvo: Q/E borda (isabet oranına göre saçılma daralır!), W ön 5 top ağır salvo.
+// Salvo: Q/E borda (Altın Top %60, İnci Top %75 gerçek isabet oranıyla isabet veya yakın su sıçraması!), W ön ağır salvo.
 export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agir = false, hasarCarpan = 1, muhimmat = 'demir', adet = 0, stat = null) {
   const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = adet || (agir ? 3 : 4 + Math.floor(rnd() * 3)), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
-  // İsabet %75..99 → saçılma çarpanı 1.15..0.42 (Uzun Külverin jilet gibi saplar!)
-  const isabetC = stat?.isabet ? Math.max(.42, 1.45 - (stat.isabet / 100) * 1.02) : 1;
-  const dar = (agir ? .58 : 1) * isabetC, sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar, out = [];
+  const isabetOran = stat?.isabet ?? null;
+  const dar = agir ? .64 : 1, out = [];
   const bazHasar = stat?.gulleHasar ?? Math.round((agir ? AYAR.ortaHasar : AYAR.hasar) * hasarCarpan);
   for (let i = 0; i < n; i++) {
     const off = agir ? (i - (n - 1) / 2) * 1.1 : (i / Math.max(1, n - 1) - .5) * 8.2 + (rnd() - .5) * .6;
-    const a = gs(rnd) * sa, l = gs(rnd) * sl;
+    let a, l;
+    if (isabetOran !== null) {
+      const vururMu = rnd() * 100 < isabetOran;
+      if (vururMu) {
+        const sl = (.75 + rr * .025) * dar, sa = (.55 + rr * .02) * dar;
+        a = gs(rnd) * sa; l = gs(rnd) * sl;
+      } else {
+        // Iska gülle: hedef geminin hemen yanına suya düşüp net sıçrama bırakır!
+        const yonA = rnd() < .5 ? -1 : 1, yonL = rnd() < .5 ? -1 : 1;
+        a = yonA * (4.8 + rnd() * 4.2);
+        l = yonL * (6.2 + rnd() * 5.2);
+      }
+    } else {
+      const sl = (1.2 + rr * .07) * dar, sa = (.8 + rr * .06) * dar;
+      a = gs(rnd) * sa; l = gs(rnd) * sl;
+    }
     out.push({
       ox: agir ? x0 + hx * 5.2 + sx * off : x0 + hx * off + sx * sg * 3.15,
       oz: agir ? z0 + hz * 5.2 + sz * off : z0 + hz * off + sz * sg * 3.15,
@@ -356,7 +370,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   if (s.tip === 'kraken') {
     vurdu = Math.hypot(dx, dz) < 7.8;
   } else {
-    const olcek = s.tip === 'boss' ? 1.48 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : (s.gemiOlcek || 1);
+    const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : 1);
     const c = Math.cos(s.h), sn = Math.sin(s.h);
     vurdu = Math.abs(dx * c - dz * sn) < 9 * olcek && Math.abs(dx * sn + dz * c) < 3.8 * olcek;
   }

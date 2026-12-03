@@ -1,6 +1,6 @@
 import { seviyeGerek, rutbeAdi } from '../../shared/sim.js';
 import {
-  TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI,
+  TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur
 } from './envanter.js';
 import { YELKEN_GORSEL_URL } from './render/gemi.js';
@@ -21,6 +21,7 @@ export function profilKur({ bildir, sesSeviye }) {
     gemiModeli: 'salopa',
     sahipGemiler: ['salopa'],
     sahipYelkenPaketleri: [],
+    sahipYelkenKademeler: [],
     cephane: { zincir: 0, alev: 0, fici: 0 },
     gorevler: []
   };
@@ -30,6 +31,7 @@ export function profilKur({ bildir, sesSeviye }) {
       p = { ...p, ...ham, cephane: { ...p.cephane, ...(ham.cephane || {}) } };
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
       if (!Array.isArray(p.sahipYelkenPaketleri)) p.sahipYelkenPaketleri = [];
+      if (!Array.isArray(p.sahipYelkenKademeler)) p.sahipYelkenKademeler = [];
       if (!p.gemiModeli) p.gemiModeli = 'salopa';
     }
   } catch {}
@@ -86,6 +88,20 @@ export function profilKur({ bildir, sesSeviye }) {
     return { ok: true, paket: pkt };
   }
 
+  function yelkenKademeAl(paketId, idx, fiyat) {
+    const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === paketId);
+    const k = FLOAT_KADEMELER[idx];
+    if (!pkt || !k) return { ok: false, hata: 'Yelken kademesi bulunamadı' };
+    const anahtar = `${paketId}:${idx}`;
+    if (p.sahipYelkenKademeler.includes(anahtar)) return { ok: true, paket: pkt, kademe: k, zaten: true };
+    const ucret = fiyat ?? k.fiyat;
+    if (p.inci < ucret) return { ok: false, hata: `Yetersiz İnci! (${ucret} İnci gerekli)` };
+    p.inci -= ucret;
+    p.sahipYelkenKademeler.push(anahtar);
+    kaydet();
+    return { ok: true, paket: pkt, kademe: k };
+  }
+
   return {
     get veri() { return p; },
     kaydet,
@@ -95,7 +111,7 @@ export function profilKur({ bildir, sesSeviye }) {
     xpEkle,
     gorevIlerlet() {},
     gorevOdulAl() { return false; },
-    gemiAl, gemiSec, yelkenPaketiAl
+    gemiAl, gemiSec, yelkenPaketiAl, yelkenKademeAl
   };
 }
 
@@ -191,29 +207,26 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         ciz();
       }));
     } else if (sekme === 'yelken') {
-      const sahipSet = new Set(v.sahipYelkenPaketleri || []);
+      const kademeSet = new Set(v.sahipYelkenKademeler || []);
       const paketSatirlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
-        const sahip = sahipSet.has(pkt.id);
-        const yetiyor = v.inci >= pkt.fiyat;
+        const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
-        return `<div class="ter-satir inci-kart" data-yp-hover="${pkt.id}" style="border-color:${sahip ? '#58d898' : pkt.renkKod}">
+        return `<div class="ter-satir inci-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
           <div class="ter-ikon kare-esya kalite-3" style="border-color:${pkt.renkKod}">
             <img src="${imgUrl}" alt="${pkt.ad}">
           </div>
           <div class="ter-bilgi">
-            <b style="color:${pkt.renkKod};font-size:14px">★ ${pkt.ad} ${sahip ? '<span style="color:#6effb8;font-size:11px">· SAHİPSİN</span>' : ''}</b>
+            <b style="color:${pkt.renkKod};font-size:14px">★ ${pkt.ad} <span style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'};font-size:11px">· ${acikSayi}/5 KADEME AÇIK</span></b>
             <small>${pkt.aciklama}</small>
-            <small style="color:#a8f0c0"><b>5 Float Kademesi Dahil (%4 · %22 · %44 · %68 · %92)</b> · Fareyle üzerine gelerek 5 Float aşınmasını anında gör!</small>
+            <small style="color:#a8f0c0"><b>Ağır Savaş 25İ</b> · <b>Sıradan 50İ</b> · <b>Açık Deniz 80İ</b> (~200 Orta NPC) · <b>Tuz Görmemiş 120İ</b> (24 İnci Top · ~300 NPC) · <b>Tersane Çıkışı 250İ</b></small>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
-            ${sahip
-              ? `<button class="ter-btn altin" data-paketbak="${pkt.id}">✓ Seç / Tak</button>`
-              : `<button class="ter-btn inci" data-paketal="${pkt.id}" ${yetiyor ? '' : 'disabled'}>Al (${pkt.fiyat} İnci)</button>`}
+            <button class="ter-btn inci" data-paketbak="${pkt.id}">${acikSayi > 0 ? 'Kademe Seç / Al' : 'Kademeleri Gör (25–250İ)'}</button>
           </div>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Özel Float Yelken Paketleri</b> — Herhangi bir yelken paketinin üzerine fareyle gelerek <b>5 Float aşınma derecesini yan yana</b> anında önizleyebilirsin.</div>
+        <div class="ter-ust-not"><b>★ Kademeli Float Yelkenler</b> — Yeni başlayan bir kaptan tüm kademelere tek seferde ulaşamaz; <b>her Float derecesi ayrı satın alınır</b>. Fareyle üzerine gelerek 5 asılı sancağı anında önizle, seçmek veya satın almak için kademeleri aç!</div>
         <div class="ter-liste">${paketSatirlar}</div>`;
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
@@ -223,17 +236,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         el.addEventListener('mousemove', e => env.yelkenPaketTooltipGoster?.(pkt, e));
         el.addEventListener('mouseleave', () => env.tooltipGizle?.());
       });
-      icerik.querySelectorAll('[data-paketal]').forEach(b => b.addEventListener('click', () => {
-        const id = b.dataset.paketal;
-        const sonuc = profil.yelkenPaketiAl(id);
-        if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
-        env.tooltipGizle?.();
-        sesSat?.();
-        ekonomiGuncelle?.();
-        env.paketTak?.(id, 0, false);
-        bildir(`★ ${sonuc.paket.ad} alındı ve gemine takıldı!`, sonuc.paket.renkKod);
-        ciz();
-      }));
       icerik.querySelectorAll('[data-paketbak]').forEach(b => b.addEventListener('click', () => {
         env.tooltipGizle?.();
         vitrinAc?.(b.dataset.paketbak);
@@ -249,13 +251,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
           <div class="ter-ikon kare-esya kalite-${s.kaliteSinif || (inciMi ? 3 : 2)}">${esyaIkonSVG(ornek)}</div>
           <div class="ter-bilgi">
             <b style="color:${s.renkKod};font-size:14px">${inciMi ? '★ ' : ''}${ornek.ad}</b>
-            <small>Hasar <b>${ornek.hasar}</b> · Dolum ${ornek.dolum}s · Menzil <b>${ornek.menzil}m</b> · İsabet %${ornek.isabet} · Kritik %${ornek.kritik} · ${gulleKural}</small>
+            <small>Hasar <b>${ornek.hasar}</b> · Dolum ${ornek.dolum}s · Menzil <b>${ornek.menzil}m</b> · İsabet <b>%${ornek.isabet}</b> · Kritik %${ornek.kritik} · ${gulleKural}</small>
           </div>
           <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>⚔ Savaş Topları</b> — Altın Top (50m menzil) ile başla, <b>İnci Top</b> (1.7× hasar, 95m tam menzil, %22.5 kritik) ile bordalarını güçlendir.</div>
+        <div class="ter-ust-not"><b>⚔ Savaş Topları</b> — Altın Top (<b>%60 isabet</b>, 50m menzil) ile başla, <b>İnci Top</b> (<b>%75 isabet</b>, 1.7× hasar, 95m tam menzil, %22.5 kritik) ile bordalarını güçlendir.</div>
         <div class="ter-liste">${satirlar}</div>`;
       hoverBagla();
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {

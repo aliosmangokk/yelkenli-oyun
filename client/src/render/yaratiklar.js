@@ -60,10 +60,10 @@ export function krakenPoz(mesh, s, t) {
   return h0;
 }
 
-// 1.52x devasa Amiral Boss Kalyonu
-export function bossGemisi(ana) {
-  const m = dusmanGemisi(ana, { yelken: 0x7d1414, bayrak: 0xf5c443 });
-  m.scale.setScalar(1.52);
+// Sv.5 Devasa Amiral Boss Kalyonu (4 direk · 2 kat beyaz varsayılan keten yelkenler!)
+export function bossGemisi(ana, stil = {}) {
+  const m = dusmanGemisi(ana, { yelken: 0xefe9dc, bayrak: 0xf5c443, ...stil });
+  m.scale.setScalar(stil.olcek || 1.42);
   return m;
 }
 

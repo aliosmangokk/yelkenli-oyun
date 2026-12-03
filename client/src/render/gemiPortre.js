@@ -123,29 +123,33 @@ export function portreKur(R, anaGrup, hedefCanvas) {
 
     const stiller = {
       salopa: {
-        gorus: 41, bakY: 4.2, rotY: -.78, olcek: 1.00, zaman: 3.1,
-        boya: { ...SADE_KAHVE_BOYA }, yelken: SADE_KETEN_YELKEN
+        gorus: 40, bakY: 4.1, rotY: -.78, olcek: 0.98, zaman: 3.1,
+        boya: { ...SADE_KAHVE_BOYA }, yelken: SADE_KETEN_YELKEN,
+        armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: 0.96, kavis: 1.05, egimDeg: 0, govdeUzunluk: 0.92 }
       },
       korvet: {
-        gorus: 43, bakY: 4.5, rotY: -.72, olcek: 1.08, zaman: 5.4,
+        gorus: 43, bakY: 4.5, rotY: -.74, olcek: 1.06, zaman: 5.4,
         boya: { govde: '#5e3318', guverte: '#4a2915', serit: '#cfa042', susleme: '#e5b84c', direk: '#2c190d' },
-        yelken: SADE_KETEN_YELKEN
+        yelken: SADE_KETEN_YELKEN,
+        armaDna: { direkTip: '2', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'yok', yelkenOlcek: 1.04, kavis: 1.12, egimDeg: 0, govdeUzunluk: 1.00 }
       },
       kalyon: {
-        gorus: 46, bakY: 5.0, rotY: -.82, olcek: 1.18, zaman: 7.8,
+        gorus: 47, bakY: 5.0, rotY: -.80, olcek: 1.14, zaman: 7.8,
         boya: { govde: '#552d15', guverte: '#422413', serit: '#d8a846', susleme: '#f0c45c', direk: '#27150a' },
-        yelken: SADE_KETEN_YELKEN
+        yelken: SADE_KETEN_YELKEN,
+        armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.12, kavis: 1.16, egimDeg: 0, govdeUzunluk: 1.04 }
       },
       buyuk_firkateyn: {
-        gorus: 50, bakY: 5.6, rotY: -.76, olcek: 1.32, zaman: 10.2,
+        gorus: 54, bakY: 6.2, rotY: -.76, olcek: 1.22, zaman: 10.2,
         boya: { govde: '#4d2612', guverte: '#3c1f10', serit: '#e6b842', susleme: '#ffd468', direk: '#221208' },
-        yelken: SADE_KETEN_YELKEN
+        yelken: SADE_KETEN_YELKEN,
+        armaDna: { direkTip: '3', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.22, kavis: 1.22, egimDeg: 2, govdeUzunluk: 1.08 }
       },
       dogu_firkateyn: {
-        gorus: 62, bakY: 7.8, rotY: -.74, olcek: 1.24, zaman: 12.6,
+        gorus: 68, bakY: 8.2, rotY: -.74, olcek: 1.24, zaman: 12.6,
         boya: { govde: '#582c14', guverte: '#452312', serit: '#eab846', susleme: '#ffd872', direk: '#26140a' },
         yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.40, kavis: 1.30, egimDeg: 6 }
+        armaDna: { direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20 }
       }
     };
 
