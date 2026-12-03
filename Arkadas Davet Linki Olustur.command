@@ -16,8 +16,8 @@ else
   echo "✓ Çok oyunculu sunucu zaten çalışıyor (http://localhost:8080)"
 fi
 
-echo "▶ Ücretsiz halka açık davet linki oluşturuluyor..."
-echo "  (Aşağıdaki https://... linkinin sonuna ?davet=1 ekleyerek veya doğrudan arkadaşlarına gönderebilirsin)"
-echo "  (Bu pencere açık kaldığı sürece arkadaşların aynı denizde seninle oynar!)"
+echo "▶ Hızlı Cloudflare davet linki oluşturuluyor..."
+echo "  (Aşağıda çıkan https://....trycloudflare.com adresinin sonuna /?davet=1 ekleyip arkadaşlarına gönderebilirsin)"
+echo "  (Bu pencere açık kaldığı sürece 5+ arkadaşın takılmadan aynı denizde oynar!)"
 echo ""
-ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=30 -R 80:localhost:8080 nokey@localhost.run
+/opt/homebrew/bin/cloudflared tunnel --url http://localhost:8080
