@@ -207,8 +207,8 @@ export function tersaneKur({ profil, env, ag, bildir, sesSat, gemiDegisti, vitri
       return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-gemi-hover="${m.id}">
         <div class="ter-ikon gemi-vitrin kalite-${m.kaliteSinif}">${ikonIcerik}</div>
         <div class="ter-bilgi">
-          <b style="color:${m.renkKod}">${m.id === 'buyuk_firkateyn' ? '★ ' : ''}${m.ad} · ${m.sinif}</b>
-          <small>Can <b>${m.maxHp}</b> · Top Kapasitesi <b style="color:#ffe082">${m.toplamKap} Top (${m.solKap}+${m.sagKap}+${m.onKap})</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · +${m.menzilEk}m Menzil` : ''}</small>
+          <b style="color:${m.renkKod}">${m.kaliteSinif >= 5 ? '★ ' : ''}${m.ad} · ${m.sinif}</b>
+          <small>Can <b>${m.maxHp}</b> · Top Kapasitesi <b style="color:#ffe082">${m.toplamKap} Top (${m.solKap}+${m.sagKap}+${m.onKap})</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · +${m.menzilEk}m Menzil` : ''}</small>${m.dnaOzet ? `<small style="color:#ffd89a">⚓ 3D Arma: ${m.dnaOzet}</small>` : ''}
         </div>
         ${btnHtml}
       </div>`;

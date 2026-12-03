@@ -87,13 +87,13 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     tuvalCtx.fillRect(0, 0, W, H);
   }
 
-  function guncelle() {
-    cizKare(g2d, imgData);
+  function guncelle(o) {
+    cizKare(g2d, imgData, o);
   }
 
-  // 4 Gemi Modeli için benzersiz atmosferik, derinlikli & merak uyandıran 3D stüdyo vitrin fotoğrafları üretir!
+  // Gemi Modelleri için benzersiz atmosferik, derinlikli & merak uyandıran 3D stüdyo vitrin fotoğrafları üretir!
   const katalog = {};
-  function katalogUret(gemiBoyaCb) {
+  function katalogUret(gemiBoyaCb, armaDegisCb) {
     const tmpCv = document.createElement('canvas');
     tmpCv.width = W; tmpCv.height = H;
     const tCtx = tmpCv.getContext('2d');
@@ -123,15 +123,26 @@ export function portreKur(R, anaGrup, hedefCanvas) {
         camPos: [21, 14.5, 29], camLook: [.7, 8.2, 0], rotY: .30, olcek: 1.14,
         ufuk: 'rgba(255,216,102,.46)', ufuk2: 'rgba(220,88,32,.18)', ux: .52, uy: .26, vinyet: 'rgba(10,4,2,.72)',
         boya: { govde: '#231618', guverte: '#322018', serit: '#ffd25a', susleme: '#ffe284', direk: '#160f0d' }
+      },
+      dogu_firkateyn: {
+        bg: 0x160c08, su: 0x102a34, l1: 0xffcf70, l1i: 1.95, l2: 0xff8442, l2i: .85,
+        camPos: [30, 19.5, 43], camLook: [.8, 10.8, 0], rotY: .34, olcek: 1.0,
+        ufuk: 'rgba(255,194,76,.48)', ufuk2: 'rgba(220,90,32,.20)', ux: .58, uy: .24, vinyet: 'rgba(8,4,2,.68)',
+        boya: { govde: '#121417', guverte: '#1b1e23', serit: '#d2a238', susleme: '#ebb94a', direk: '#0d0f12' },
+        yelken: { gorselId: 'obsidyen_anka', temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes', float: 0.04, tohum: 701 },
+        armaDna: { direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.40, kavis: 1.30, egimDeg: 6 }
       }
     };
 
     for (const [id, st] of Object.entries(stiller)) {
-      gemiBoyaCb?.(st.boya);
+      if (st.armaDna) armaDegisCb?.(st.armaDna);
+      else armaDegisCb?.(null);
+      gemiBoyaCb?.(st.boya, st.yelken || null);
       cizKare(tCtx, tImg, st);
       katalog[id] = tmpCv.toDataURL('image/jpeg', .88);
     }
-    gemiBoyaCb?.(null); // oyuncunun gerçek gövde boyasına geri dön!
+    armaDegisCb?.('__geri__');
+    gemiBoyaCb?.(null, null); // oyuncunun gerçek gövde & yelkenine geri dön!
     return katalog;
   }
 

@@ -68,6 +68,19 @@ export const GEMI_MODELLERI = [
     hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
     aciklama: '75 İnci Topa denk (375 İnci) efsanevi sancak gemisi · 250 Can · Tam 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
+  },
+  {
+    id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Özel Yelpaze Kalyonu',
+    para: 'inci', fiyat: 450, maxHp: 275, olcek: 1.24,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 9, donusEk: 12, hasarC: 1.18, menzilEk: 12,
+    renkKod: '#ffb84d', kaliteSinif: 5,
+    armaDna: {
+      direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.40, kavis: 1.30, egimDeg: 6
+    },
+    dnaOzet: '3 Direk · 2 Kat · Doğu Yelpaze ×1.40 · Burun Yelkenli · Altın Flamalar',
+    aciklama: 'Simülasyonda tasarlanan özel 3D Doğu Fırkateyni! Altın bambu çıtalı 2 katlı Doğu Yelpaze yelkenleri (×1.40 · 1.30× kavis · +6° eğim), burun yelkeni ve altın flamalar · 275 Can · 25 Top · +%18 Hasar · +12m Menzil.'
   }
 ];
 

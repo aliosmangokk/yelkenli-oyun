@@ -7,7 +7,7 @@ import {
 } from '../../shared/sim.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiYap, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir } from './render/gemi.js';
+import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { krakenYap, krakenPoz, bossGemisi, uzakKaptanGemisi, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
@@ -149,7 +149,7 @@ const env = envanterKur({
       ses.yelkenTak();
       bildirim = 'Yelken takıldı: ' + esya.ad + ' (%' + Math.round(esya.float * 100) + ')';
       bildirimSure = 2.2;
-      gemiPortre.guncelle();
+      gemiPortre.guncelle(portreAyar());
     }
   },
   govdeTakildi(boya, ilk) {
@@ -158,10 +158,10 @@ const env = envanterKur({
       ses.yelkenTak();
       bildirim = 'Gövde boyandı: ' + boya.ad;
       bildirimSure = 2.2;
-      gemiPortre.guncelle();
+      gemiPortre.guncelle(portreAyar());
     }
   },
-  portreGuncelle: () => gemiPortre.guncelle(),
+  portreGuncelle: () => gemiPortre.guncelle(portreAyar()),
   floatVitrinResimUret: (yelkenler, siyahBoya) => gemiPortre.floatVitriniUret(yelkenler, siyahBoya, (b, y) => {
     govdeBoyaUygula(b || env.takili.govde);
     yelkenFloatUygula(y || env.takili.yelken);
@@ -250,12 +250,30 @@ function agDurumGuncelle() {
   agDurumEl.textContent = ag.bagli ? `● Online (${uzakOyuncular.size + 1} Kaptan)` : 'Tek Oyunculu';
 }
 
-// ---- 4 Gemi Modeli için Atmosferik 3D Stüdyo İkon/Vitrin Portreleri (1 kez üretilir!) ----
-const gemiKatalogPortreleri = gemiPortre.katalogUret(boya => {
-  govdeBoyaUygula(boya || env.takili.govde);
-});
+// ---- Gemi Modelleri için Atmosferik 3D Stüdyo İkon/Vitrin Portreleri (özel DNA armaları dahil!) ----
+let aktifArmaOpt = null;
+let aktifArmaAnahtar = 'klasik';
+function portreAyar() {
+  return aktifArmaOpt && (aktifArmaOpt.yelkenOlcek || 1) > 1.15
+    ? { camPos: [30, 19.5, 43], camLook: [.8, 10.6, 0] }
+    : undefined;
+}
+function gemiKatalogTazele() {
+  return gemiPortre.katalogUret(
+    (boya, yelken) => {
+      govdeBoyaUygula(boya || env.takili.govde);
+      if (yelken) yelkenFloatUygula(yelken);
+      else if (env.takili.yelken) yelkenFloatUygula(env.takili.yelken);
+    },
+    dna => {
+      if (dna === '__geri__') gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
+      else gemiArmasiDegistir(ana, dna || { yelkenStil: 'klasik' });
+    }
+  );
+}
+const gemiKatalogPortreleri = gemiKatalogTazele();
 
-// ---- Gemi Modeli Uygulayıcı (Şalopa 10 Top → Korvet 15 → Kalyon 20 → Büyük Fırkateyn 25 Top!) ----
+// ---- Gemi Modeli Uygulayıcı (Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn DNA!) ----
 function gemiModeliUygula(model, ilk = false) {
   if (!model) return;
   const eskiMax = oyuncu.maxHp || 100;
@@ -267,11 +285,19 @@ function gemiModeliUygula(model, ilk = false) {
   oyuncu.gemiHasarC = model.hasarC || 1;
   oyuncu.gemiMenzilEk = model.menzilEk || 0;
   oyuncu.gemiOlcek = model.olcek || 1;
+  aktifArmaOpt = model.armaDna || null;
+  oyuncu.gemiArmaYuk = aktifArmaOpt ? Math.max(1, (aktifArmaOpt.yelkenOlcek || 1) * .90) : 1;
+  const yeniAnahtar = aktifArmaOpt ? JSON.stringify(aktifArmaOpt) : 'klasik';
+  if (yeniAnahtar !== aktifArmaAnahtar) {
+    aktifArmaAnahtar = yeniAnahtar;
+    gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
+  }
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
+  oyuncuG.can.maxCanAyarla?.(oyuncu.maxHp);
   oyuncuG.can.ciz(oyuncu.hp / oyuncu.maxHp);
   env.gemiKapasiteAyarla(model, ilk);
-  gemiPortre.guncelle();
+  gemiPortre.guncelle(portreAyar());
 }
 
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
@@ -283,11 +309,13 @@ tersane = tersaneKur({
   gemiPortreleri: gemiKatalogPortreleri
 });
 gemiModeliUygula(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0], true);
-// Özel sanat eseri yelken görselleri (Kızıl Korsan, Zümrüt Kraken, Obsidyen Anka) yüklendiğinde 3D gemi & vitrini tazele
+// Özel sanat eseri yelken görselleri (Kızıl Korsan, Zümrüt Kraken, Obsidyen Anka) yüklendiğinde 3D gemi, katalog & vitrini tazele
 yelkenGorselleriHazir(() => {
+  gemiKatalogTazele();
   yelkenFloatUygula(env.takili.yelken);
-  gemiPortre.guncelle();
+  gemiPortre.guncelle(portreAyar());
   env.vitrinYenile();
+  tersane?.ciz();
 });
 
 function ekonomiUiGuncelle() {
@@ -952,7 +980,7 @@ function adim(dt) {
   fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt);
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik;
-  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 24.5 * (oyuncu.gemiOlcek || 1), oyuncu.z);
+  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 24.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1), oyuncu.z);
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T);

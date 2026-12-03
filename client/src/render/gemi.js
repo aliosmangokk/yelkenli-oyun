@@ -490,6 +490,22 @@ export function gemiYap(opt = {}) {
   return { grup, govde, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
+// 4) CANLI ARMA DEĞİŞİMİ: Ana geminin sabit gövdesine dokunmadan sadece 3D yelken armasını 2ms'de değiştirir!
+export function gemiArmasiDegistir(gemi, opt = {}) {
+  if (!gemi || !gemi.grup) return gemi;
+  if (gemi.arma) {
+    gemi.grup.remove(gemi.arma);
+    gemi.arma.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  }
+  const yeni = yelkenArmasiYap(opt);
+  gemi.grup.add(yeni.grup);
+  gemi.arma = yeni.grup;
+  gemi.yelkenler = yeni.yelkenler;
+  gemi.bayrakG = yeni.bayrakG;
+  gemi.bayrak = yeni.bayrak;
+  return gemi;
+}
+
 // Gövde boyasını (yanlar + güverte + ambar kapakları + süslemeler + direkler) ana gemiye uygular.
 export function govdeBoyaUygula(boya) {
   if (M.yan.map) M.yan.map.dispose();

@@ -569,7 +569,7 @@ export function canCubugu(S, ayar = {}) {
     : ayar;
   const tip = opt.tip || 'dusman';
   const ad = opt.ad || (tip === 'oyuncu' ? 'SANCAK GEMİSİ' : 'KORSAN GEMİSİ');
-  const maxCan = opt.maxCan || 100;
+  let maxCan = opt.maxCan || 100;
 
   const W = 512, H = 120, HD = 1.5;
   const c = document.createElement('canvas'); c.width = Math.round(W * HD); c.height = Math.round(H * HD);
@@ -822,8 +822,9 @@ export function canCubugu(S, ayar = {}) {
     }
   }
 
+  const maxCanAyarla = n => { maxCan = Math.max(1, Math.round(n || 100)); sonDurum = ''; };
   cizTuval(0, false, false, 0);
-  return { s, ciz, guncelle };
+  return { s, ciz, guncelle, maxCanAyarla };
 }
 
 // Gemiyi saran saydam kalkan balonu (kenarları parlayan).
