@@ -179,13 +179,13 @@ export const seviyeGerek = lvl => Math.round(100 * Math.pow(1.35, Math.max(0, lv
 const RUTBELER = ['Miço', 'Denizci', 'Topçu Başı', 'Reis', 'Kaptan', 'Kıdemli Kaptan', 'Korsan Beyi', 'Filo Amirali', 'Efsane Amiral'];
 export const rutbeAdi = lvl => RUTBELER[Math.min(RUTBELER.length - 1, Math.floor((Math.max(1, lvl) - 1) / 2))];
 
-// Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %85, %25-50 %68, %0-25 %50 (toplamda %50 azalma).
+// Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %92, %25-50 %84, %0-25 %75 (maksimum %25 hız kaybı).
 export function canHizCarpani(hp, maxHp = 100) {
   const y = (hp / (maxHp || 100)) * 100;
   if (y >= 75) return 1;
-  if (y >= 50) return .85;
-  if (y >= 25) return .68;
-  return .50;
+  if (y >= 50) return .92;
+  if (y >= 25) return .84;
+  return .75;
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
