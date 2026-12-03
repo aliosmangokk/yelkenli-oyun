@@ -1,59 +1,137 @@
 import * as THREE from 'three';
 
-// Envanter sol üstündeki sabit 3/4 açılı Gemi Portresi + 4 Gemi Modeli için atmosferik 3D stüdyo ikon/vitrin üreticisi!
-// Her gemi sınıfı kendi dramatik atmosferi, ufuk ışığı, sis derinliği ve siluetiyle 1 kez (0 FPS maliyetle) fotoğraflanır.
+// AAA 3D Gemi Stüdyo Fotoğrafçısı:
+// Şeffaf WebGL gemi render'ını dramatik gün batımı / fırtına / altın ufuk gökyüzü, yansıyan dalgalar ve
+// alçak kahraman kamera açısıyla birleştirerek her gemiyi heybetli ve heyecan verici gösterir!
+// Katalogdaki tüm gemiler doğal kahverengi ahşap gövde + özel yelkensiz sade keten yelkenle fotoğraflanır.
 export function portreKur(R, anaGrup, hedefCanvas) {
   const W = hedefCanvas?.width || 560, H = hedefCanvas?.height || 440;
+  const KW = 760, KH = 440; // Geniş sinematik gemi vitrini çözünürlüğü!
   const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
+  const rtK = new THREE.WebGLRenderTarget(KW, KH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
+
   const sahne = new THREE.Scene();
-  sahne.background = new THREE.Color(0x11252e);
+  sahne.background = null; // Şeffaf fon → arkada zengin dramatik gökyüzü & okyanus tablosu!
 
-  const hemi = new THREE.HemisphereLight(0xf2f8ff, 0x1c3a44, 1.05); sahne.add(hemi);
-  const l1 = new THREE.DirectionalLight(0xfff1d6, 1.45); l1.position.set(-22, 28, 24); sahne.add(l1);
-  const l2 = new THREE.DirectionalLight(0x7cc8e0, .55); l2.position.set(24, 12, -18); sahne.add(l2);
+  const hemi = new THREE.HemisphereLight(0xfff5e4, 0x163442, 1.15); sahne.add(hemi);
+  const l1 = new THREE.DirectionalLight(0xffeed0, 1.85); l1.position.set(-20, 24, 28); sahne.add(l1);
+  const l2 = new THREE.DirectionalLight(0x70c6e8, .85); l2.position.set(28, 12, -20); sahne.add(l2);
+  const l3 = new THREE.DirectionalLight(0xffb458, .55); l3.position.set(6, 5, -30); sahne.add(l3); // Arka dramatik rim ışığı!
 
-  const suMat = new THREE.MeshStandardMaterial({ color: 0x184e5e, roughness: .42, metalness: .12 });
-  const su = new THREE.Mesh(new THREE.CircleGeometry(64, 40), suMat);
-  su.rotation.x = -Math.PI / 2; su.position.y = -.35; sahne.add(su);
-
-  // Sabit 3/4 kahraman açısı kamerası — geminin tamamı (en üst bayraktan pruva/kıça kadar) kutuya rahatça sığar!
-  const cam = new THREE.PerspectiveCamera(31, W / H, .5, 220);
-  cam.position.set(24.5, 17.2, 33.5);
-  cam.lookAt(.6, 7.6, 0);
-
+  const cam = new THREE.PerspectiveCamera(30, W / H, .5, 240);
   const tampon = new Uint8Array(W * H * 4);
-  const g2d = hedefCanvas?.getContext('2d');
-  const imgData = g2d ? g2d.createImageData(W, H) : null;
+  const tamponK = new Uint8Array(KW * KH * 4);
 
-  function cizKare(tuvalCtx, tuvalImgData, o = {}) {
-    if (!anaGrup || !tuvalCtx || !tuvalImgData) return;
+  const g2d = hedefCanvas?.getContext('2d');
+  const tmpGemiCv = document.createElement('canvas');
+  tmpGemiCv.width = W; tmpGemiCv.height = H;
+  const tmpGemiCtx = tmpGemiCv.getContext('2d');
+  const tmpGemiImg = tmpGemiCtx.createImageData(W, H);
+
+  const tmpKatCv = document.createElement('canvas');
+  tmpKatCv.width = KW; tmpKatCv.height = KH;
+  const tmpKatCtx = tmpKatCv.getContext('2d');
+  const tmpKatImg = tmpKatCtx.createImageData(KW, KH);
+
+  // Sinematik Gökyüzü, Güneş/Ay Huzmesi & Yansıyan Okyanus Fonunu Çizer (0 FPS yükü — 1 kez çizilir!)
+  function fonCiz(ctx, w, h, o = {}) {
+    const ufukY = h * (o.ufukY ?? .64);
+
+    // 1) Dramatik Gökyüzü Gradyanı
+    const gok = ctx.createLinearGradient(0, 0, 0, ufukY);
+    gok.addColorStop(0, o.gok1 || '#081520');
+    gok.addColorStop(.55, o.gok2 || '#143344');
+    gok.addColorStop(1, o.gok3 || '#2a5662');
+    ctx.fillStyle = gok;
+    ctx.fillRect(0, 0, w, ufukY + 2);
+
+    // 2) Ufuk Güneş / Fırtına Işık Patlaması + Işık Huzmeleri
+    const gx = w * (o.ux ?? .64), gy = ufukY * (o.uy ?? .82);
+    const pat = ctx.createRadialGradient(gx, gy, 6, gx, gy, w * .62);
+    pat.addColorStop(0, o.ufuk || 'rgba(255,214,132,.62)');
+    pat.addColorStop(.32, o.ufuk2 || 'rgba(225,138,62,.24)');
+    pat.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pat;
+    ctx.fillRect(0, 0, w, ufukY + 40);
+
+    // Volümetrik bulut katmanları (derinlik hissi!)
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const bx = w * (.12 + i * .16), by = ufukY * (.28 + (i % 3) * .18);
+      const br = w * (.18 + (i % 2) * .09);
+      const bGr = ctx.createRadialGradient(bx, by, 4, bx, by, br);
+      bGr.addColorStop(0, o.bulut || 'rgba(255,232,190,.10)');
+      bGr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bGr;
+      ctx.beginPath(); ctx.ellipse(bx, by, br, br * .34, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 3) Derin Okyanus Suyu Gradyanı
+    const deniz = ctx.createLinearGradient(0, ufukY, 0, h);
+    deniz.addColorStop(0, o.su1 || '#195668');
+    deniz.addColorStop(.45, o.su2 || '#0e3645');
+    deniz.addColorStop(1, o.su3 || '#061822');
+    ctx.fillStyle = deniz;
+    ctx.fillRect(0, ufukY, w, h - ufukY);
+
+    // 4) Ufuk Çizgisi Işıltısı & Suda Parlayan Altın/Gümüş Dalga Yansımaları
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const ufCizgi = ctx.createLinearGradient(0, ufukY - 3, 0, ufukY + 12);
+    ufCizgi.addColorStop(0, 'rgba(0,0,0,0)');
+    ufCizgi.addColorStop(.35, o.ufuk || 'rgba(255,220,145,.45)');
+    ufCizgi.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ufCizgi;
+    ctx.fillRect(0, ufukY - 3, w, 15);
+
+    // Su yüzeyinde perspektif dalga pırıltıları
+    for (let i = 0; i < 24; i++) {
+      const k = i / 24;
+      const y = ufukY + 4 + Math.pow(k, 1.45) * (h - ufukY - 12);
+      const gen = (18 + k * 95) * (.75 + (i % 3) * .25);
+      const x = gx + Math.sin(i * 2.1) * (24 + k * 140) - gen / 2;
+      ctx.fillStyle = o.yansima || `rgba(255,228,168,${(.24 - k * .14).toFixed(3)})`;
+      ctx.fillRect(x, y, gen, 1.2 + k * 2.2);
+    }
+    ctx.restore();
+  }
+
+  function cizKare(tuvalCtx, w, h, hedefRT, buf, gemiCv, gemiCtx, gemiImg, o = {}) {
+    if (!anaGrup || !tuvalCtx) return;
     const eskiParent = anaGrup.parent;
     const eskiPos = anaGrup.position.clone();
     const eskiRot = anaGrup.rotation.clone();
     const eskiScale = anaGrup.scale.clone();
     const eskiVis = anaGrup.visible;
 
-    sahne.background.setHex(o.bg ?? 0x11252e);
-    suMat.color.setHex(o.su ?? 0x184e5e);
-    l1.color.setHex(o.l1 ?? 0xfff1d6); l1.intensity = o.l1i ?? 1.45;
-    l2.color.setHex(o.l2 ?? 0x7cc8e0); l2.intensity = o.l2i ?? .55;
+    l1.color.setHex(o.l1 ?? 0xffeed0); l1.intensity = o.l1i ?? 1.85;
+    l2.color.setHex(o.l2 ?? 0x70c6e8); l2.intensity = o.l2i ?? .85;
+    l3.color.setHex(o.l3 ?? 0xffb458); l3.intensity = o.l3i ?? .55;
 
-    const cPos = o.camPos || [24.5, 17.2, 33.5];
-    const cLook = o.camLook || [.6, 7.6, 0];
+    cam.aspect = w / h;
+    cam.fov = o.fov ?? 29;
+    cam.updateProjectionMatrix();
+    const cPos = o.camPos || [24.5, 11.2, 31.5];
+    const cLook = o.camLook || [.5, 7.6, 0];
     cam.position.set(cPos[0], cPos[1], cPos[2]);
     cam.lookAt(cLook[0], cLook[1], cLook[2]);
 
     sahne.add(anaGrup);
     anaGrup.visible = true;
     anaGrup.position.set(0, 0, 0);
-    anaGrup.rotation.set(0, o.rotY ?? .24, 0);
+    anaGrup.rotation.set(0, o.rotY ?? .34, 0);
     anaGrup.scale.setScalar(o.olcek ?? 1);
 
     const eskiRT = R.getRenderTarget();
-    R.setRenderTarget(rt);
-    R.clear();
+    const eskiClear = R.getClearColor(new THREE.Color());
+    const eskiAlpha = R.getClearAlpha();
+    R.setRenderTarget(hedefRT);
+    R.setClearColor(0x000000, 0);
+    R.clear(true, true, true);
     R.render(sahne, cam);
-    R.readRenderTargetPixels(rt, 0, 0, W, H, tampon);
+    R.readRenderTargetPixels(hedefRT, 0, 0, w, h, buf);
+    R.setClearColor(eskiClear, eskiAlpha);
     R.setRenderTarget(eskiRT);
 
     if (eskiParent) eskiParent.add(anaGrup);
@@ -62,74 +140,108 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     anaGrup.scale.copy(eskiScale);
     anaGrup.visible = eskiVis;
 
-    const d = tuvalImgData.data;
-    for (let y = 0; y < H; y++) {
-      const srcRow = (H - 1 - y) * W * 4;
-      const dstRow = y * W * 4;
-      for (let x = 0; x < W * 4; x++) d[dstRow + x] = tampon[srcRow + x];
-    }
-    tuvalCtx.putImageData(tuvalImgData, 0, 0);
+    // 1) Arka plana sinematik gökyüzü + okyanus + ışık huzmesi çiz
+    fonCiz(tuvalCtx, w, h, o);
 
-    // Atmosferik derinlik: ufuk parıltısı + sinematik vinyet + gizemli ışık huzmesi
-    if (o.ufuk) {
-      tuvalCtx.save();
-      tuvalCtx.globalCompositeOperation = 'screen';
-      const uGr = tuvalCtx.createRadialGradient(W * (o.ux ?? .68), H * (o.uy ?? .34), 8, W * (o.ux ?? .68), H * (o.uy ?? .34), W * .52);
-      uGr.addColorStop(0, o.ufuk); uGr.addColorStop(.5, o.ufuk2 || 'rgba(0,0,0,0)'); uGr.addColorStop(1, 'rgba(0,0,0,0)');
-      tuvalCtx.fillStyle = uGr;
-      tuvalCtx.fillRect(0, 0, W, H);
-      tuvalCtx.restore();
+    // 2) Gemi gövdesinin altına yumuşak su gölgesi + pruva deniz köpüğü
+    const suAltY = h * (o.ufukY ?? .64) + h * .16;
+    const golge = tuvalCtx.createRadialGradient(w * .50, suAltY, 10, w * .50, suAltY, w * .34);
+    golge.addColorStop(0, 'rgba(3,10,14,.62)');
+    golge.addColorStop(.6, 'rgba(3,10,14,.24)');
+    golge.addColorStop(1, 'rgba(3,10,14,0)');
+    tuvalCtx.fillStyle = golge;
+    tuvalCtx.beginPath(); tuvalCtx.ellipse(w * .50, suAltY, w * .34, h * .09, 0, 0, Math.PI * 2); tuvalCtx.fill();
+
+    // 3) Şeffaf 3D gemiyi üstüne kusursuz kompozitle
+    const d = gemiImg.data;
+    for (let y = 0; y < h; y++) {
+      const srcRow = (h - 1 - y) * w * 4;
+      const dstRow = y * w * 4;
+      for (let x = 0; x < w * 4; x++) d[dstRow + x] = buf[srcRow + x];
     }
-    const gr = tuvalCtx.createRadialGradient(W / 2, H / 2, H * .30, W / 2, H / 2, W * .62);
+    gemiCtx.putImageData(gemiImg, 0, 0);
+    tuvalCtx.drawImage(gemiCv, 0, 0);
+
+    // 4) Pruva su hattında ince beyaz deniz sisi / sprey parıltısı + sinematik vinyet
+    tuvalCtx.save();
+    tuvalCtx.globalCompositeOperation = 'screen';
+    const sis = tuvalCtx.createRadialGradient(w * .52, suAltY + 4, 8, w * .52, suAltY + 4, w * .30);
+    sis.addColorStop(0, 'rgba(195,244,252,.18)');
+    sis.addColorStop(1, 'rgba(0,0,0,0)');
+    tuvalCtx.fillStyle = sis;
+    tuvalCtx.fillRect(0, suAltY - 35, w, 90);
+    tuvalCtx.restore();
+
+    const gr = tuvalCtx.createRadialGradient(w / 2, h * .46, h * .28, w / 2, h / 2, w * .64);
     gr.addColorStop(0, 'rgba(0,0,0,0)');
-    gr.addColorStop(1, o.vinyet || 'rgba(6,5,4,.68)');
+    gr.addColorStop(1, o.vinyet || 'rgba(5,4,3,.64)');
     tuvalCtx.fillStyle = gr;
-    tuvalCtx.fillRect(0, 0, W, H);
+    tuvalCtx.fillRect(0, 0, w, h);
   }
 
   function guncelle(o) {
-    cizKare(g2d, imgData, o);
+    cizKare(g2d, W, H, rt, tampon, tmpGemiCv, tmpGemiCtx, tmpGemiImg, {
+      gok1: '#0a1a26', gok2: '#183f50', gok3: '#326670',
+      su1: '#1a5c70', su2: '#0f3b4a', su3: '#071a24',
+      ufuk: 'rgba(255,216,144,.48)', ufuk2: 'rgba(180,120,65,.18)',
+      camPos: o?.camPos || [24.5, 11.6, 31.8], camLook: o?.camLook || [.5, 7.8, 0],
+      rotY: .34, ...(o || {})
+    });
   }
 
-  // Gemi Modelleri için benzersiz atmosferik, derinlikli & merak uyandıran 3D stüdyo vitrin fotoğrafları üretir!
+  // Tüm Gemi Modelleri: Doğal kahverengi ahşap gövde + özel yelkensiz sade keten yelkenle HEYBETLİ sinematik 3D portreler!
+  const SADE_KAHVE_BOYA = { govde: '#6a3c1d', guverte: '#54321a', serit: '#b88946', susleme: '#d4a652', direk: '#362112' };
+  const SADE_KETEN_YELKEN = {
+    temelRenk: '#dfd4bc', amblem: '#dfd4bc', amblem2: '#dfd4bc',
+    desen: 'sade', float: 0.22, tohum: 101
+  };
+
   const katalog = {};
   function katalogUret(gemiBoyaCb, armaDegisCb) {
     const tmpCv = document.createElement('canvas');
-    tmpCv.width = W; tmpCv.height = H;
+    tmpCv.width = KW; tmpCv.height = KH;
     const tCtx = tmpCv.getContext('2d');
-    const tImg = tCtx.createImageData(W, H);
 
     const stiller = {
       salopa: {
-        bg: 0x0f2730, su: 0x164a58, l1: 0xffe9c2, l1i: 1.35, l2: 0x6ab4c8, l2i: .5,
-        camPos: [26, 17, 36], camLook: [.4, 7.2, 0], rotY: .26, olcek: .92,
-        ufuk: 'rgba(255,214,140,.28)', ufuk2: 'rgba(95,180,195,.08)',
-        boya: { govde: '#6a3c1d', guverte: '#54321a', serit: '#946a38', susleme: '#b88b4a', direk: '#362112' }
+        gok1: '#091c28', gok2: '#174052', gok3: '#3c6e72', su1: '#1c5e70', su2: '#0f3b4a', su3: '#061a24',
+        ufuk: 'rgba(255,218,148,.48)', ufuk2: 'rgba(210,145,75,.16)', ux: .68, uy: .76, ufukY: .68,
+        l1: 0xffe9c2, l1i: 1.28, l2: 0x72c8e0, l2i: .62, l3: 0xffc878, l3i: .32,
+        camPos: [26.5, 12.2, 32.5], camLook: [.5, 5.2, 0], rotY: .36, olcek: .96, fov: 27,
+        boya: { ...SADE_KAHVE_BOYA }, yelken: SADE_KETEN_YELKEN
       },
       korvet: {
-        bg: 0x241612, su: 0x1e3844, l1: 0xffa858, l1i: 1.65, l2: 0x58a2c8, l2i: .6,
-        camPos: [24, 15.5, 32], camLook: [.8, 7.4, 0], rotY: .36, olcek: 1.0,
-        ufuk: 'rgba(255,148,66,.38)', ufuk2: 'rgba(180,72,36,.12)',
-        boya: { govde: '#4c2614', guverte: '#3e2012', serit: '#e0a938', susleme: '#f2c862', direk: '#231309' }
+        gok1: '#1c1014', gok2: '#42201b', gok3: '#8c4424', su1: '#2b4752', su2: '#152b36', su3: '#07121a',
+        ufuk: 'rgba(255,152,72,.58)', ufuk2: 'rgba(220,76,34,.22)', ux: .70, uy: .78, ufukY: .68,
+        l1: 0xffc88a, l1i: 1.35, l2: 0x64b0d4, l2i: .65, l3: 0xff8442, l3i: .38,
+        camPos: [25.0, 11.8, 30.8], camLook: [.7, 5.4, 0], rotY: .42, olcek: 1.02, fov: 27,
+        boya: { govde: '#6e3d1d', guverte: '#543018', serit: '#e0ae3e', susleme: '#f0c858', direk: '#301c0e' },
+        yelken: SADE_KETEN_YELKEN
       },
       kalyon: {
-        bg: 0x091628, su: 0x0d324c, l1: 0x9ce2ff, l1i: 1.55, l2: 0x4288c8, l2i: .9,
-        camPos: [22.5, 16, 30.5], camLook: [.5, 7.8, 0], rotY: .22, olcek: 1.08,
-        ufuk: 'rgba(110,224,255,.36)', ufuk2: 'rgba(42,110,195,.14)', ux: .32, uy: .28,
-        boya: { govde: '#182b48', guverte: '#24354c', serit: '#7ed8ff', susleme: '#bfe8ff', direk: '#141a24' }
+        gok1: '#071222', gok2: '#112a4a', gok3: '#244f72', su1: '#164a66', su2: '#0b2c40', su3: '#05121e',
+        ufuk: 'rgba(130,225,255,.52)', ufuk2: 'rgba(55,135,215,.22)', ux: .32, uy: .74, ufukY: .68,
+        yansima: 'rgba(155,230,255,.22)',
+        l1: 0xe6f4ff, l1i: 1.32, l2: 0x5ca8e6, l2i: .75, l3: 0x8ce2ff, l3i: .38,
+        camPos: [23.8, 11.4, 29.5], camLook: [.5, 5.8, 0], rotY: .34, olcek: 1.08, fov: 27,
+        boya: { govde: '#66381a', guverte: '#4d2b16', serit: '#dca848', susleme: '#f0c668', direk: '#2c190c' },
+        yelken: SADE_KETEN_YELKEN
       },
       buyuk_firkateyn: {
-        bg: 0x1a0e0a, su: 0x142c36, l1: 0xffd268, l1i: 1.85, l2: 0xff6e38, l2i: .75,
-        camPos: [21, 14.5, 29], camLook: [.7, 8.2, 0], rotY: .30, olcek: 1.14,
-        ufuk: 'rgba(255,216,102,.46)', ufuk2: 'rgba(220,88,32,.18)', ux: .52, uy: .26, vinyet: 'rgba(10,4,2,.72)',
-        boya: { govde: '#231618', guverte: '#322018', serit: '#ffd25a', susleme: '#ffe284', direk: '#160f0d' }
+        gok1: '#180d08', gok2: '#422214', gok3: '#965422', su1: '#244b58', su2: '#112c38', su3: '#061218',
+        ufuk: 'rgba(255,216,108,.62)', ufuk2: 'rgba(235,112,38,.26)', ux: .55, uy: .78, ufukY: .68,
+        l1: 0xffe2a4, l1i: 1.38, l2: 0xff9452, l2i: .65, l3: 0xffe49c, l3i: .42,
+        camPos: [23.2, 11.2, 29.0], camLook: [.6, 6.2, 0], rotY: .38, olcek: 1.12, fov: 27,
+        boya: { govde: '#623418', guverte: '#4a2814', serit: '#ebb948', susleme: '#ffd86e', direk: '#28150b' },
+        yelken: SADE_KETEN_YELKEN
       },
       dogu_firkateyn: {
-        bg: 0x160c08, su: 0x102a34, l1: 0xffcf70, l1i: 1.95, l2: 0xff8442, l2i: .85,
-        camPos: [30, 19.5, 43], camLook: [.8, 10.8, 0], rotY: .34, olcek: 1.0,
-        ufuk: 'rgba(255,194,76,.48)', ufuk2: 'rgba(220,90,32,.20)', ux: .58, uy: .24, vinyet: 'rgba(8,4,2,.68)',
-        boya: { govde: '#121417', guverte: '#1b1e23', serit: '#d2a238', susleme: '#ebb94a', direk: '#0d0f12' },
-        yelken: { gorselId: 'obsidyen_anka', temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes', float: 0.04, tohum: 701 },
+        gok1: '#1a0a08', gok2: '#4c1e12', gok3: '#b85a20', su1: '#264652', su2: '#122832', su3: '#061016',
+        ufuk: 'rgba(255,204,88,.66)', ufuk2: 'rgba(235,88,28,.28)', ux: .62, uy: .76, ufukY: .70,
+        l1: 0xffe0a6, l1i: 1.36, l2: 0xff924e, l2i: .66, l3: 0xffea9a, l3i: .38,
+        camPos: [34.0, 14.8, 45.0], camLook: [.8, 8.2, 0], rotY: .40, olcek: 1.04, fov: 28,
+        boya: { govde: '#6a381a', guverte: '#4e2a15', serit: '#edb948', susleme: '#ffdc74', direk: '#2a160b' },
+        yelken: SADE_KETEN_YELKEN,
         armaDna: { direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.40, kavis: 1.30, egimDeg: 6 }
       }
     };
@@ -137,33 +249,34 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     for (const [id, st] of Object.entries(stiller)) {
       if (st.armaDna) armaDegisCb?.(st.armaDna);
       else armaDegisCb?.(null);
-      gemiBoyaCb?.(st.boya, st.yelken || null);
-      cizKare(tCtx, tImg, st);
-      katalog[id] = tmpCv.toDataURL('image/jpeg', .88);
+      gemiBoyaCb?.(st.boya, st.yelken);
+      cizKare(tCtx, KW, KH, rtK, tamponK, tmpKatCv, tmpKatCtx, tmpKatImg, st);
+      katalog[id] = tmpCv.toDataURL('image/jpeg', .90);
     }
     armaDegisCb?.('__geri__');
-    gemiBoyaCb?.(null, null); // oyuncunun gerçek gövde & yelkenine geri dön!
+    gemiBoyaCb?.(null, null);
     return katalog;
   }
 
-  // 5 Kademeli Yelken Float Vitrini: oyuncunun AKTİF gemisini her Float kademesi için canlı fotoğraflar!
-  function floatVitriniUret(yelkenListesi, siyahBoya, uygulaCb, ekOpt = null) {
+  // Yelken sekmesindeki yarım boy dikey kartlar için: oyuncunun AKTİF gemisini her Float kademesi için canlı fotoğraflar!
+  function floatVitriniUret(yelkenListesi, govdeBoya, uygulaCb, ekOpt = null) {
     const tmpCv = document.createElement('canvas');
     tmpCv.width = W; tmpCv.height = H;
     const tCtx = tmpCv.getContext('2d');
-    const tImg = tCtx.createImageData(W, H);
     const sonuclar = [];
     const opt = {
-      bg: 0x0e1c24, su: 0x154452, l1: 0xfff4df, l1i: 1.62, l2: 0x8ad0e8, l2i: .68,
-      camPos: ekOpt?.camPos || [24.2, 16.5, 32.8], camLook: ekOpt?.camLook || [.5, 7.6, 0], rotY: .26, olcek: 1.02,
-      ufuk: 'rgba(255,222,160,.22)', ufuk2: 'rgba(65,155,175,.08)', ux: .55, uy: .30, vinyet: 'rgba(6,8,10,.56)'
+      gok1: '#0a1822', gok2: '#153848', gok3: '#2a5a66', su1: '#185468', su2: '#0d3444', su3: '#061620',
+      ufuk: 'rgba(255,222,150,.42)', ufuk2: 'rgba(90,175,195,.16)', ux: .58, uy: .78,
+      l1: 0xfff2dc, l1i: 1.85, l2: 0x8ad0e8, l2i: .82, l3: 0xffd088, l3i: .52,
+      camPos: ekOpt?.camPos || [24.2, 11.4, 31.8], camLook: ekOpt?.camLook || [.5, 7.6, 0], rotY: .34, olcek: 1.02,
+      vinyet: 'rgba(6,8,10,.52)'
     };
     for (const y of yelkenListesi) {
-      uygulaCb?.(siyahBoya, y);
-      cizKare(tCtx, tImg, opt);
+      uygulaCb?.(govdeBoya, y);
+      cizKare(tCtx, W, H, rt, tampon, tmpGemiCv, tmpGemiCtx, tmpGemiImg, opt);
       sonuclar.push(tmpCv.toDataURL('image/jpeg', .88));
     }
-    uygulaCb?.(null, null); // mevcut gövde & yelkene geri dön
+    uygulaCb?.(null, null);
     return sonuclar;
   }
 

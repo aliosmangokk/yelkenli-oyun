@@ -24,12 +24,12 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
 
   const S = new THREE.Scene(); S.background = SIS;
   const C = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-  let gorus = 185; // ekranın dikeyde gösterdiği dünya yüksekliği (185m varsayılan, 250m'ye kadar uzaklaşabilir)
+  let gorus = 270; // ekranın dikeyde gösterdiği dünya yüksekliği (270m sabit başlangıç)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
   S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
-  Object.assign(gunes.shadow.camera, { left: -165, right: 165, top: 165, bottom: -165, near: 1, far: 300 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
+  Object.assign(gunes.shadow.camera, { left: -215, right: 215, top: 215, bottom: -215, near: 1, far: 340 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
 
   // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)
@@ -72,7 +72,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
     yeniBak.set(x, 2, z).addScaledVector(KAMERA_SAG, sagKayma).addScaledVector(KAMERA_YUKARI, yukariKayma);
     bak.lerp(yeniBak, Math.min(1, dt * 5.5));
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
-    if (sars > 0) { sars -= dt; const g = sarsGuc * Math.max(0, sars) / .35; C.position.x += (Math.random() - .5) * 2 * g; C.position.z += (Math.random() - .5) * 2 * g; if (sars <= 0) sarsGuc = 0; }
+    if (sars > 0) {
+      sars -= dt;
+      const k = Math.max(0, sars) / .35;
+      const g = sarsGuc * (gorus / 145) * k;
+      C.position.addScaledVector(KAMERA_SAG, (Math.random() - .5) * 2.2 * g);
+      C.position.addScaledVector(KAMERA_YUKARI, (Math.random() - .5) * 1.8 * g);
+      if (sars <= 0) sarsGuc = 0;
+    }
     gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);
   }
   let sonBoyut = '';

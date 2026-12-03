@@ -353,10 +353,10 @@ const miniharita = miniharitaKur({
   canvas: document.getElementById('miniharita'),
   tiklandi: p => { if (oyuncu.hp > 0) { hedef = new THREE.Vector3(p.x, 0, p.z); ses.isaret(); } }
 });
-document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'tersane'));
-document.getElementById('btn-pazar')?.addEventListener('click', () => tersane.acKapa(true, 'pazar'));
-document.getElementById('btn-liderlik')?.addEventListener('click', () => tersane.acKapa(true, 'liderlik'));
-limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'tersane'));
+document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
+document.getElementById('btn-gemiler')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
+document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
+limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
 
 // ---- Sağ Taraf Admin Test Kontrolleri ----
 const adminPanel = document.getElementById('admin-panel');
@@ -689,7 +689,7 @@ function aaaCanHudGuncelle(dt) {
 }
 
 // ---- girdi ----
-const UZAK = 185, YAKIN = 85;
+const UZAK = 270, YAKIN = 120;
 let hedef = null, yakinlik = UZAK;
 let isaretP = null, isaretDusman = null;
 const nisanP = new THREE.Vector3();
@@ -725,8 +725,8 @@ function hedefKilitle(p, sessiz = false) {
 const girdi = girdiKur(cv, C, {
   hedef: p => { if (oyuncu.hp > 0) hedef = p; },
   kilitle: p => hedefKilitle(p, false),
-  yakinlik: () => { yakinlik = yakinlik > 125 ? YAKIN : UZAK; },
-  zoom: dy => { yakinlik = Math.max(65, Math.min(250, yakinlik + (dy > 0 ? 12 : -12))); },
+  yakinlik: () => { yakinlik = yakinlik > 190 ? YAKIN : UZAK; },
+  zoom: dy => { yakinlik = Math.max(80, Math.min(310, yakinlik + (dy > 0 ? 14 : -14))); },
   kalkan: () => { if (kalkanAc(oyuncu)) yetVur('r'); },
   envanter: () => { tersane.acKapa(false); env.acKapa(); },
   tersane: () => { env.acKapa(false); tersane.acKapa(); },
@@ -1071,7 +1071,10 @@ function adim(dt) {
             const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : B.muhimmat === 'zincir' ? '#86d8ff' : '#f7ebd0';
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
             if (tekKritik) {
-              fx.kritik(p, T); sarsit(.52, .22);
+              fx.kritik(p, T);
+              sarsit(.78, .26);
+              const krF = document.getElementById('kritik-flas');
+              if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
               if (!S0 || S0.kritikSes++ < 2) ses.kritik();
             }
             if (hasarMod === 'toplam' && S0) {

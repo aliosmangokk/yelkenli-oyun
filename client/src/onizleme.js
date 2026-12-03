@@ -56,7 +56,7 @@ const durum = {
   govdeOlcek: 1.14,  // Gövde sabit oturdu!
   paketId: PAKETLER.obsidyen_anka ? 'obsidyen_anka' : Object.keys(PAKETLER)[0],
   fl: 0.04,
-  zoom: 185,         // Oyun içi standart 185 m, 250 m'ye kadar uzaklaşabilir!
+  zoom: 270,         // Oyun içi standart 270 m!
   yaw: 0.52,
   otoDon: false,
   izAcik: true,
@@ -319,7 +319,7 @@ function uiGuncelle() {
   document.getElementById('v-yelken').textContent = '×' + durum.yelkenOlcek.toFixed(2);
   document.getElementById('v-kavis').textContent = durum.kavis.toFixed(2) + '×';
   document.getElementById('v-egim').textContent = (durum.egimDeg > 0 ? '+' : '') + durum.egimDeg + '°';
-  document.getElementById('v-zoom').textContent = durum.zoom + ' m' + (durum.zoom === 185 ? ' (Oyun İçi)' : '');
+  document.getElementById('v-zoom').textContent = durum.zoom + ' m' + (durum.zoom === 270 ? ' (Oyun İçi)' : '');
   document.getElementById('st-ad').textContent = ad;
   document.getElementById('st-kod').textContent = onayKoduMetni();
   document.getElementById('yeni-rozet').innerHTML =
@@ -390,7 +390,7 @@ window.addEventListener('pointermove', e => {
 window.addEventListener('pointerup', () => { surukle = false; });
 wrap.addEventListener('wheel', e => {
   e.preventDefault();
-  durum.zoom = Math.max(85, Math.min(250, Math.round(durum.zoom + (e.deltaY > 0 ? 10 : -10))));
+  durum.zoom = Math.max(85, Math.min(290, Math.round(durum.zoom + (e.deltaY > 0 ? 10 : -10))));
   slZ.value = durum.zoom;
   uiGuncelle();
 }, { passive: false });

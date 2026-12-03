@@ -227,13 +227,22 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   let aktifKap = { sol: 4, sag: 4, on: 2, gemiAd: 'Klasik Şalopa' };
   const grupKap = g => g === 'solToplar' ? aktifKap.sol : g === 'sagToplar' ? aktifKap.sag : g === 'onToplar' ? aktifKap.on : 1;
 
-  // 25 Top Yuvası (10 Sol + 10 Sağ + 5 Ön) + 1 Tek Aktif Yelken Seçimi (Gövde gemi modelinden gelir, Zıpkın kaldırıldı)
+  function sadeYelkenUret() {
+    return {
+      id: 'sade_keten', tip: 'yelken', seriId: 'sade', sv: 1, para: 'altin',
+      hizYuzde: 0, donusYuzde: 0, renkKod: '#e0d2b4', etiket: 'Standart',
+      ad: 'Sade Keten Yelken', temelRenk: '#dfd4bc', amblem: '#dfd4bc', amblem2: '#dfd4bc',
+      desen: 'sade', float: .22, tohum: 101
+    };
+  }
+
+  // 25 Top Yuvası (10 Sol + 10 Sağ + 5 Ön) + 1 Tek Aktif Yelken Seçimi (Doğal Kahverengi Meşe Gövde)
   let takili = {
     solToplar: Array(10).fill(null),
     sagToplar: Array(10).fill(null),
     onToplar:  Array(5).fill(null),
     yelkenler: [null],
-    govde: govdeOlustur('komur'),
+    govde: govdeOlustur('mese'),
     zipkin: zipkinUret(1)
   };
 
@@ -241,8 +250,8 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     takili.solToplar = [topUret(1), topUret(1), null, null, null, null, null, null, null, null];
     takili.sagToplar = [topUret(1), topUret(1), null, null, null, null, null, null, null, null];
     takili.onToplar  = [topUret(1), null, null, null, null];
-    takili.yelkenler = [paketYelkenUret('obsidyen_anka', 4)];
-    takili.govde = govdeOlustur('komur');
+    takili.yelkenler = [sadeYelkenUret()];
+    takili.govde = govdeOlustur('mese');
     takili.zipkin = zipkinUret(1);
     kutular = Array(KUTU_SAYISI).fill(null);
   }
@@ -257,9 +266,9 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
           const e = esyaDuzelt(ham.kutular[i]);
           return e && e.tip === 'top' ? e : null;
         });
-        const gvd = govdeOlustur('komur');
+        const gvd = govdeOlustur('mese');
         const eskiY = (ham.takili.yelkenler || []).map(esyaDuzelt).find(Boolean);
-        const tekYelken = (eskiY && eskiY.gorselId) ? eskiY : paketYelkenUret('obsidyen_anka', 4);
+        const tekYelken = (eskiY && eskiY.gorselId) ? eskiY : sadeYelkenUret();
         takili = {
           solToplar: Array.from({ length: 10 }, (_, i) => esyaDuzelt(ham.takili.solToplar[i])),
           sagToplar: Array.from({ length: 10 }, (_, i) => esyaDuzelt(ham.takili.sagToplar[i])),
@@ -302,7 +311,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   // Gemide görünen tek aktif yelken!
   function anaYelkenAl() {
     if (aktifGorunumYelken) return aktifGorunumYelken;
-    return takili.yelkenler.find(Boolean) || yelkenOlustur('fildisi', .74, 101, 1);
+    return takili.yelkenler.find(Boolean) || sadeYelkenUret();
   }
 
   function statlariBildir(ilk = false) {
@@ -720,23 +729,24 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
 
   function yuvalariCiz() {
     const st = statlariBildir(true);
-    miniYuvaDiz(solWrap, 'solToplar', 'SOL [Q]', takili.solToplar, `${st.sol.toplamHasar} · ${st.sol.menzil}m`, true, true);
-    miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ [E]', takili.sagToplar, `${st.sag.toplamHasar} · ${st.sag.menzil}m`, true, true);
-    miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]', takili.onToplar, `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true, false);
+    miniYuvaDiz(solWrap, 'solToplar', 'SOL BORDA [Q]', takili.solToplar, `Hasar ${st.sol.toplamHasar} · ${st.sol.menzil}m`, true, false);
+    miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]', takili.onToplar,  `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true, false);
+    miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ BORDA [E]', takili.sagToplar, `Hasar ${st.sag.toplamHasar} · ${st.sag.menzil}m`, true, false);
     const portreAdEl = document.getElementById('portre-gemi-ad');
     if (portreAdEl) portreAdEl.textContent = (aktifKap.gemiAd || 'SANCAK GEMİSİ').toUpperCase();
     if (yelkenWrap) {
       const y = anaYelkenAl();
       const fk = floatKademe(y.float);
+      const sadeMi = !y.gorselId;
       yelkenWrap.innerHTML = `
         <div class="borda-bas">
           <span><b>AKTİF YELKEN</b></span>
-          <span class="borda-stat">Hız +%${st.hizYuzde} · Dönüş +%${st.donusYuzde}</span>
+          <span class="borda-stat">${sadeMi ? 'Özel Yelken Takılı Değil' : `Hız +%${st.hizYuzde} · Dönüş +%${st.donusYuzde}`}</span>
         </div>
         <div class="ekip-yuva" id="tek-yelken-kart" style="cursor:pointer;border-color:${y.renkKod || '#8a7048'}">
           <div class="ekip-ikon kucuk">${esyaIkonSVG(y)}</div>
           <div class="ekip-bilgi">
-            <div class="ekip-etiket" style="color:${fk.renk}">FLOAT %${fk.yuzde} · ${fk.ad.toUpperCase()}</div>
+            <div class="ekip-etiket" style="color:${sadeMi ? '#c8b896' : fk.renk}">${sadeMi ? 'STANDART GEMİ YELKENİ' : `FLOAT %${fk.yuzde} · ${fk.ad.toUpperCase()}`}</div>
             <div class="ekip-ad" style="color:${y.renkKod || '#f7e4bc'}">${y.ad}</div>
           </div>
           <button class="doldur-btn" id="btn-yelken-vitrin-ac" style="flex-shrink:0">Değiştir</button>
@@ -747,7 +757,6 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       tekKart?.addEventListener('mousemove', e => tooltipGoster(y, e));
       tekKart?.addEventListener('mouseleave', tooltipGizle);
     }
-    kusbakisiGemiCiz();
 
     if (statBar) {
       const enCanCalma = Math.max(st.sol.canCalma, st.sag.canCalma, st.on.canCalma);
@@ -828,11 +837,9 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   }
 
   function paketTak(paketId, idx = 0, bildir = true) {
-    const secilen = paketYelkenUret(paketId, idx);
-    takili.govde = govdeOlustur('komur');
+    const secilen = paketId === '__sade__' ? sadeYelkenUret() : paketYelkenUret(paketId, idx);
     takili.yelkenler = [secilen];
     aktifGorunumYelken = secilen;
-    govdeTakildi(takili.govde, true);
     yelkenTakildi(secilen, !bildir);
     statlariBildir(true);
     kaydet();
@@ -842,9 +849,9 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
 
   function paketCacheAl(paketId) {
     if (!vitrinCache[paketId]) {
-      const siyahBoya = GOVDE_BOYALARI.find(b => b.id === 'komur') || GOVDE_BOYALARI[0];
+      const govdeBoya = takili.govde || govdeOlustur('mese');
       const yelkenler = FLOAT_KADEMELER.map((_, idx) => paketYelkenUret(paketId, idx));
-      const resimler3D = floatVitrinResimUret ? floatVitrinResimUret(yelkenler, siyahBoya) : [];
+      const resimler3D = floatVitrinResimUret ? floatVitrinResimUret(yelkenler, govdeBoya) : [];
       const resimler2D = yelkenler.map(y => floatYelkenOnizlemeURL(y));
       vitrinCache[paketId] = { yelkenler, resimler3D, resimler2D };
     }
@@ -912,18 +919,28 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
         : `<button class="fv-btn altin" id="fv-paket-al">★ Al (${tekPaket.fiyat} İnci)</button>`)
       : '';
 
+    const sadeBtn = mevcutY?.gorselId
+      ? `<button class="fv-btn" id="fv-sade-tak" title="Özel yelkeni çıkarıp geminin sade keten yelkenine dön">✕ Yelkeni Çıkar</button>`
+      : '';
+
     floatVitrinEl.innerHTML = `
       <div class="fv-ust">
         <div class="fv-baslik">
           <b style="color:${tekPaket ? tekPaket.renkKod : '#f7e4bc'}">${tekPaket ? tekPaket.ad : 'Yelken & Float Koleksiyonu'} · ${aktifKap.gemiAd}</b>
-          <small>Seçtiğin Float yelkeni doğrudan mevcut <b>${aktifKap.gemiAd}</b> gemi gövdene takılır</small>
+          <small>Seçtiğin Float yelkeni mevcut <b>${aktifKap.gemiAd}</b> gemine takılır · İstediğinde sade yelkene dönebilirsin</small>
         </div>
         <div class="fv-araclar">
           ${paketButonlar}
           ${satinAlBtn}
+          ${sadeBtn}
         </div>
       </div>
       <div class="fv-izgara">${kartlar}</div>`;
+
+    floatVitrinEl.querySelector('#fv-sade-tak')?.addEventListener('click', () => {
+      paketTak('__sade__', 0, true);
+      floatVitriniCiz();
+    });
 
     floatVitrinEl.querySelectorAll('[data-fv-paket]').forEach(btn => btn.addEventListener('click', () => {
       vitrinPaketId = btn.dataset.fvPaket;
@@ -978,75 +995,67 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     const enIyiTop = enIyiTopPuani();
     const minTop = enZayifTakiliPuan('top');
 
-    // Çantada sadece kaliteli Toplar (en iyiden en düşüğe)
+    // Yelken kartlarıyla birebir aynı sade, ferah kare-ikonlu Top Kartları (karışık boş ızgara yerine!)
     const doluSirali = kutular
       .map((e, i) => ({ e, i }))
       .filter(x => x.e && x.e.tip === 'top')
       .sort((a, b) => esyaPuan(b.e) - esyaPuan(a.e));
-    const boslar = kutular.map((e, i) => (!e ? i : -1)).filter(i => i >= 0).slice(0, Math.max(0, 14 - doluSirali.length));
-    const gosterListe = [...doluSirali.map(x => x.i), ...boslar];
 
-    gosterListe.forEach(i => {
-      const esya = i >= 0 ? kutular[i] : null;
-      const sv = esya ? (esya.sv || 1) : 0;
-      const kalite = !esya ? 0 : (esya.para === 'inci' || sv >= 2 ? 3 : 2);
-      const puan = esyaPuan(esya);
-      const enIyiMi = esya && enIyiTop > 0 && puan >= enIyiTop - 5;
-      const dahaIyiMi = esya && puan > minTop;
-      const hucre = document.createElement('div');
-      hucre.className = 'env-kutu' + (esya ? ` dolu kalite-${kalite}` : '') + (enIyiMi ? ' en-iyi' : '');
-      if (esya) {
-        hucre.draggable = true;
-        const yildizlar = (esya.para === 'inci' || sv >= 2) ? 'İNCİ' : 'ALTIN';
-        const altYazi = esya.menzil + 'm';
-        const enIyiRozet = enIyiMi
-          ? `<span class="en-iyi-yildiz" title="En İyi Top!">★</span>`
-          : esya.ozellik
-          ? `<span class="nadir-yildiz" style="color:${esya.ozellik.renk}" title="Nadir Özellik: ${esya.ozellik.ad}">✦</span>`
-          : '';
-        const ustOk = dahaIyiMi ? `<span class="yukselt-ok" title="Mevcut takılı olandan daha güçlü!">▲</span>` : '';
-
-        hucre.innerHTML = `
-          <span class="env-yildiz-sira" style="color:${esya.renkKod || '#e8cfa0'}">${ustOk}${yildizlar}</span>
-          ${enIyiRozet}
-          ${esyaIkonSVG(esya)}
-          <span class="env-alt-etiket">${altYazi}</span>`;
-        hucre.addEventListener('dragstart', e => {
+    if (!doluSirali.length) {
+      izgara.innerHTML = `<div class="top-canta-bos">Çantada bekleyen yedek top yok. <b>Mağaza [B] → Toplar</b> sekmesinden yeni top alabilir veya yukarıdaki borda yuvalarına çift tıklayarak top çıkarabilirsin.</div>`;
+    } else {
+      doluSirali.forEach(({ e: esya, i }) => {
+        const sv = esya.sv || 1;
+        const inciMi = esya.para === 'inci' || sv >= 2;
+        const kalite = inciMi ? 3 : 2;
+        const puan = esyaPuan(esya);
+        const enIyiMi = enIyiTop > 0 && puan >= enIyiTop - 5;
+        const dahaIyiMi = puan > minTop;
+        const kart = document.createElement('div');
+        kart.className = `top-canta-kart${inciMi ? ' inci' : ''}${enIyiMi ? ' en-iyi' : ''}`;
+        kart.draggable = true;
+        kart.innerHTML = `
+          <div class="tc-ikon kalite-${kalite}">
+            ${enIyiMi ? '<span class="mini-yildiz">★</span>' : esya.ozellik ? `<span class="mini-nadir" style="color:${esya.ozellik.renk}">✦</span>` : ''}
+            ${esyaIkonSVG(esya)}
+          </div>
+          <div class="tc-bilgi">
+            <div class="tc-ust">
+              <b style="color:${esya.renkKod || '#f0d8a0'}">${dahaIyiMi ? '▲ ' : ''}${esya.ad}</b>
+              <span class="tc-rozet">${esya.menzil}m</span>
+            </div>
+            <div class="tc-stat">Hasar <b>${esya.hasar}</b> · Dolum ${esya.dolum}s · Kritik %${esya.kritik}</div>
+            ${esya.ozellik ? `<div class="tc-ozellik" style="color:${esya.ozellik.renk}">✦ ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>` : ''}
+          </div>
+          <button class="tc-tak-btn" type="button">Tak</button>`;
+        kart.querySelector('.tc-tak-btn')?.addEventListener('click', e => { e.stopPropagation(); otomatikTak(i); });
+        kart.addEventListener('dragstart', e => {
           suruklenen = { kaynak: 'canta', idx: i, esya };
-          hucre.classList.add('surukleniyor');
+          kart.classList.add('surukleniyor');
           e.dataTransfer.effectAllowed = 'move';
           vitrin?.classList.add('hedef-hazir'); tooltipGizle();
         });
-        hucre.addEventListener('dragend', () => {
-          suruklenen = null; hucre.classList.remove('surukleniyor');
+        kart.addEventListener('dragend', () => {
+          suruklenen = null; kart.classList.remove('surukleniyor');
           vitrin?.classList.remove('hedef-hazir', 'hedef-ustu');
         });
-        hucre.addEventListener('mouseenter', e => tooltipGoster(esya, e));
-        hucre.addEventListener('mousemove', e => tooltipGoster(esya, e));
-        hucre.addEventListener('mouseleave', tooltipGizle);
-        hucre.addEventListener('dblclick', () => otomatikTak(i));
-      }
-      if (i >= 0) {
-        hucre.addEventListener('dragover', e => { if (suruklenen) { e.preventDefault(); hucre.classList.add('kutu-ustu'); } });
-        hucre.addEventListener('dragleave', () => hucre.classList.remove('kutu-ustu'));
-        hucre.addEventListener('drop', e => {
-          e.preventDefault(); hucre.classList.remove('kutu-ustu');
-          if (!suruklenen) return;
-          if (suruklenen.kaynak === 'canta' && suruklenen.idx !== i) {
-            const tmp = kutular[i]; kutular[i] = kutular[suruklenen.idx]; kutular[suruklenen.idx] = tmp;
-            kaydet(); ciz();
-          } else if (suruklenen.kaynak === 'yuva') {
-            if (!kutular[i]) {
-              kutular[i] = takili[suruklenen.grup][suruklenen.idx];
-              takili[suruklenen.grup][suruklenen.idx] = null;
-              statlariBildir(false); kaydet(); ciz();
-            }
-          }
-          suruklenen = null;
-        });
-      }
-      izgara.appendChild(hucre);
-    });
+        kart.addEventListener('mouseenter', e => tooltipGoster(esya, e));
+        kart.addEventListener('mousemove', e => tooltipGoster(esya, e));
+        kart.addEventListener('mouseleave', tooltipGizle);
+        kart.addEventListener('dblclick', () => otomatikTak(i));
+        izgara.appendChild(kart);
+      });
+    }
+    if (altTepsiEl && !altTepsiEl.dataset.dropBagli) {
+      altTepsiEl.dataset.dropBagli = '1';
+      altTepsiEl.addEventListener('dragover', e => { if (suruklenen?.kaynak === 'yuva') { e.preventDefault(); altTepsiEl.classList.add('hedef-ustu'); } });
+      altTepsiEl.addEventListener('dragleave', () => altTepsiEl.classList.remove('hedef-ustu'));
+      altTepsiEl.addEventListener('drop', e => {
+        e.preventDefault(); altTepsiEl.classList.remove('hedef-ustu');
+        if (suruklenen?.kaynak === 'yuva') yuvadanCikar(suruklenen.grup, suruklenen.idx);
+        suruklenen = null;
+      });
+    }
     if (yeniRozet) {
       yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis);
       yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none';
@@ -1171,9 +1180,6 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     if (paketId === 'tumu' || (paketId && OZEL_YELKEN_PAKETLERI.some(p => p.id === paketId))) vitrinPaketId = paketId;
     aktifFiltre = 'yelken';
     sekmeler.forEach(b => b.classList.toggle('aktif', b.dataset.filtre === 'yelken'));
-    takili.govde = govdeOlustur('komur');
-    govdeTakildi(takili.govde, true);
-    kaydet();
     acKapa(true);
   }
 

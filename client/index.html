@@ -97,18 +97,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   100%{opacity:0;transform:translate(-50%,-50%) scale(1.10)}
 }
 
-/* ---- Aşağıda 8 Kutulu Oyma Demir & Antik Pirinç Alt Bar (En Sağ: Tamir) ---- */
-#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:7px 9px;border-radius:3px;
-  background:linear-gradient(180deg,#221c16,#100d0a);
-  border:2px solid #8a7350;outline:2px solid #0e0b08;
-  box-shadow:0 10px 28px rgba(0,0,0,.78),inset 0 0 0 1px #0d0a07,inset 0 1px 0 rgba(226,196,138,.25);z-index:10}
+/* ---- Kritik Vuruş Sinematik Ekran Kenarı Nabzı (Hafif Sarsılma ile Senkron!) ---- */
+#kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,90,30,0) 56%,rgba(255,112,38,.26) 86%,rgba(220,38,16,.44) 100%)}
+#kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
+@keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
-/* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü — Kompakt & Zarif) ---- */
-#oyuncu-can-hud{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);width:420px;pointer-events:none;z-index:10;
-  padding:5px 9px 6px;border-radius:3px;
-  background:linear-gradient(180deg,rgba(32,26,20,.94),rgba(14,11,9,.96));
-  border:1.5px solid #8c7450;outline:1.5px solid #0b0907;
-  box-shadow:0 6px 18px rgba(0,0,0,.74),inset 0 1px 0 rgba(235,205,148,.22)}
+/* ---- Aşağıda Kare-Çerçeveli Antik Pirinç & Ceviz Alt Bar (Yelken İkon Diliyle %100 Uyumlu!) ---- */
+#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;padding:8px 11px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(32,26,19,.96),rgba(13,10,8,.98));
+  border:2px solid #967b50;outline:2px solid #090705;
+  box-shadow:0 14px 34px rgba(0,0,0,.86),inset 0 1px 0 rgba(255,228,168,.28),inset 0 -2px 0 rgba(0,0,0,.75);z-index:10}
+
+/* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü — Uyumlu Genişlik) ---- */
+#oyuncu-can-hud{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);width:486px;pointer-events:none;z-index:10;
+  padding:6px 11px 7px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(32,26,19,.95),rgba(13,10,8,.97));
+  border:1.5px solid #967b50;outline:1.5px solid #090705;
+  box-shadow:0 8px 22px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,228,168,.24)}
 #oyuncu-can-hud.kritik{border-color:#d94a38;box-shadow:0 0 18px rgba(225,55,40,.55),0 6px 18px rgba(0,0,0,.85)}
 .aaa-bar-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;font:700 10.5px/1 var(--serif);letter-spacing:.9px;color:#ebd7ae;text-shadow:0 1px 2px #000}
 .aaa-bar-ust .aaa-durum{display:flex;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
@@ -148,26 +154,35 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .hedef-etiket{display:inline-block;padding:1.5px 5px;margin-right:5px;border-radius:2px;font:700 8.5px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;vertical-align:middle}
 .hedef-etiket.kilit{background:rgba(215,165,65,.28);border:1px solid #f0cb78;color:#ffe6a8}
 .hedef-etiket.saldiri{background:rgba(190,45,32,.36);border:1px solid #ff7d6b;color:#ffc4ba}
-.alt-kutu{position:relative;width:54px;height:54px;border-radius:2px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
-  background:radial-gradient(circle at 50% 42%,#31271e,#15110d 78%);
-  border:1.5px solid #7d6746;
-  box-shadow:inset 0 0 10px rgba(0,0,0,.86),0 2px 5px rgba(0,0,0,.6);
-  transition:transform .12s,border-color .16s,box-shadow .16s}
-.alt-kutu:hover{border-color:#d8ba7c;transform:translateY(-2px)}
-.alt-kutu.bos{cursor:default;opacity:.72}
-.alt-kutu.bos:hover{transform:none;border-color:#7d6746}
-.alt-kutu.secili{border-color:#e2c27e;box-shadow:0 0 10px rgba(226,194,126,.35),inset 0 0 10px rgba(226,194,126,.18)}
-.alt-kutu.tamir{background:radial-gradient(circle at 50% 42%,#244237,#101c18 78%);border-color:#7ea88e}
-.alt-kutu.tamir.aktif{border-color:#98ffc8;box-shadow:0 0 18px rgba(90,235,165,.7),inset 0 0 12px rgba(90,235,165,.3);animation:aktifNabiz .8s infinite alternate}
+.alt-kutu{position:relative;width:62px;height:64px;border-radius:4px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 38%,#2e251c 0%,#18130e 65%,#0c0907 100%);
+  border:2px solid #7d6644;
+  box-shadow:inset 0 0 0 1.5px rgba(240,204,128,.16),inset 0 3px 12px rgba(0,0,0,.85),0 4px 10px rgba(0,0,0,.68);
+  transition:transform .14s cubic-bezier(.2,.9,.3,1),border-color .16s,box-shadow .16s}
+.alt-kutu::before{content:"";position:absolute;inset:3px;border-radius:2px;border:1px solid rgba(216,184,118,.22);pointer-events:none;z-index:2}
+.alt-kutu:hover{border-color:#f0ce7c;transform:translateY(-3px);box-shadow:inset 0 0 0 1.5px rgba(255,226,154,.35),0 8px 18px rgba(0,0,0,.85),0 0 14px rgba(240,196,104,.28)}
+.alt-kutu.secili{border-color:#ffd878;background:radial-gradient(circle at 50% 38%,#4d3920 0%,#24190d 68%,#100b06 100%);
+  box-shadow:0 0 16px rgba(255,210,104,.5),inset 0 0 0 1.5px rgba(255,232,168,.55),inset 0 0 14px rgba(255,196,88,.24)}
+.alt-kutu.tamir{background:radial-gradient(circle at 50% 38%,#1d4234 0%,#0f221b 68%,#08110e 100%);border-color:#5ea882}
+.alt-kutu.tamir.aktif{border-color:#98ffc8;box-shadow:0 0 18px rgba(90,235,165,.72),inset 0 0 12px rgba(90,235,165,.32);animation:aktifNabiz .8s infinite alternate}
+.alt-kutu.ruzgar{background:radial-gradient(circle at 50% 38%,#183b4c 0%,#0d202b 68%,#071118 100%);border-color:#5c9eb8}
 .alt-kutu.doluyor{border-color:#4c4338}
 .alt-kutu.doluyor svg{filter:saturate(.2) brightness(.45)}
 .alt-kutu.doluyor .yet-yay{opacity:1}
 .alt-kutu.doluyor .yet-sure,.alt-kutu.aktif .yet-sure{opacity:1;transform:scale(1);font-size:17px}
-.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:8px;box-sizing:border-box;filter:drop-shadow(0 2px 4px #000)}
-.alt-no{position:absolute;left:3px;top:2px;font:700 10.5px/1 var(--serif);color:#d8c298;text-shadow:0 1px 2px #000;z-index:3}
-.alt-etiket{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:700 8.5px/1 var(--serif);letter-spacing:.4px;color:rgba(232,216,184,.88);text-shadow:0 1px 2px #000;z-index:3}
-#alt-env-rozet{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:2px;display:none;align-items:center;justify-content:center;
-  background:#9e2820;border:1px solid #e6c680;color:#fff;font:800 10px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(220,60,40,.8);z-index:4}
+.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:7px 9px 15px;box-sizing:border-box;filter:drop-shadow(0 3px 5px rgba(0,0,0,.95))}
+.alt-no{position:absolute;left:4px;top:4px;min-width:14px;height:14px;padding:0 3px;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(10,8,6,.86);border:1px solid rgba(196,162,102,.52);
+  font:700 9.5px/1 var(--serif);color:#f0d8a2;z-index:4}
+.alt-etiket{position:absolute;left:2px;right:2px;bottom:3px;text-align:center;
+  font:700 8.5px/1 var(--serif);letter-spacing:.45px;color:#f2e2be;text-transform:uppercase;
+  text-shadow:0 1px 2px #000,0 0 4px #000;z-index:3}
+.alt-stok{position:absolute;top:4px;right:4px;padding:1px 4px;border-radius:2px;
+  background:rgba(10,8,6,.86);border:1px solid rgba(255,214,120,.35);
+  font:800 9px/1.1 -apple-system,sans-serif;color:#ffe69e;z-index:4;font-variant-numeric:tabular-nums}
+#alt-env-rozet{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:2px;display:none;align-items:center;justify-content:center;
+  background:#a6281f;border:1px solid #f0ce7c;color:#fff;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(220,60,40,.85);z-index:5}
 
 /* ---- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) — Oyma Demir & Antik Pirinç ---- */
 #env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:16;
@@ -215,23 +230,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .portre-alt-ipucu{position:absolute;left:8px;right:8px;bottom:7px;text-align:center;padding:3px 6px;border-radius:2px;background:rgba(12,10,8,.78);
   font:600 9.5px/1.2 -apple-system,sans-serif;color:rgba(225,210,180,.82);pointer-events:none}
 
-/* Sağ Üst: Kuş Bakışı (Yukarıdan) 10 Sol + 10 Sağ + 5 Ön Top Yerleşim Şeması */
-#kusbakisi-alan{flex:1;min-height:0;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:auto;position:relative}
-#kusbakisi-ust{width:min(360px,100%)}
-#kusbakisi-orta{width:100%;max-width:760px;display:grid;grid-template-columns:1fr 196px 1fr;gap:12px;align-items:center}
-#kusbakisi-gemi{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:4px 0}
-#kusbakisi-gemi svg{width:176px;height:282px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.85))}
-.kb-yon{font:700 9.5px/1 var(--serif);letter-spacing:1.4px;color:rgba(226,204,158,.7);text-transform:uppercase}
-
-.borda-grup{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:3px;background:rgba(14,11,9,.88);border:1.5px solid rgba(140,115,76,.55);box-shadow:0 6px 16px rgba(0,0,0,.5)}
-.borda-bas{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 10px/1 var(--serif);color:#e8cfa0}
-.borda-bas small{color:#a89674;font-family:-apple-system,sans-serif}
-.borda-stat{display:flex;align-items:center;gap:6px;font:600 10px/1 -apple-system,sans-serif;color:#cbb894;font-variant-numeric:tabular-nums}
-.doldur-btn{padding:2.5px 6px;border-radius:2px;border:1px solid #967c54;background:#2a2016;color:#ffe29c;font:700 9px/1 var(--serif);cursor:pointer;text-transform:uppercase}
-.doldur-btn:hover{background:#523d22;color:#fff}
-.mini-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.mini-izgara.dikey{grid-template-columns:repeat(2,52px);justify-content:center;gap:5px}
-.mini-yuva{position:relative;aspect-ratio:1/1;min-height:48px;border-radius:3px;box-sizing:border-box;overflow:hidden;
+/* Sağ Üst: Sade & Ferah 3 Borda Kartı (Yelken Kartlarıyla Birebir Aynı Tasarım Dili!) */
+#kusbakisi-alan{flex-shrink:0;padding:12px 14px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.borda-grup{display:flex;flex-direction:column;gap:7px;padding:9px 10px;border-radius:4px;
+  background:linear-gradient(180deg,#1d1914,#0f0c09);border:1.5px solid #6e5a3e;box-shadow:0 6px 16px rgba(0,0,0,.62)}
+.borda-bas{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:5px;border-bottom:1px solid rgba(160,132,86,.26);font:700 10.5px/1 var(--serif);color:#f2dca8}
+.borda-bas small{color:#a89674;font-family:-apple-system,sans-serif;font-weight:600}
+.borda-stat{display:flex;align-items:center;gap:5px;font:600 9.5px/1 -apple-system,sans-serif;color:#b8e6c8;font-variant-numeric:tabular-nums}
+.doldur-btn{padding:3px 7px;border-radius:2px;border:1px solid #b59254;background:linear-gradient(180deg,#3d2e1b,#1e160d);color:#ffe4a0;font:700 9px/1 var(--serif);cursor:pointer;text-transform:uppercase}
+.doldur-btn:hover{background:#5c4424;color:#fff;border-color:#ffe08a}
+.mini-izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.mini-yuva{position:relative;aspect-ratio:1/1;min-height:44px;border-radius:3px;box-sizing:border-box;overflow:hidden;
   background:radial-gradient(circle at 50% 42%,#1c1813,#0d0b09);
   border:1.5px solid #4c3f2e;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);
   display:flex;align-items:center;justify-content:center;transition:border-color .12s,transform .1s}
@@ -311,21 +320,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .fv-kart.secili .fv-tak-btn{border-color:#ff8c66;background:linear-gradient(180deg,#7a2618,#3d110a);color:#fff5ea}
 @media (max-width:1180px){.fv-izgara{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Alt Tepsi: Büyütülmüş 94×94 Sade Envanter Kutuları veya Tasarım Atölyesi */
-#env-alt-tepsi{flex-shrink:0;height:224px;padding:10px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
-  background:linear-gradient(180deg,#1a1510,#0f0c09);border-top:2px solid #826b49}
-#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,94px);grid-auto-rows:94px;gap:9px;padding:10px 12px;border-radius:3px;justify-content:start;
-  background:#0b0907;border:1.5px solid #6e5a3e;box-shadow:inset 0 2px 14px rgba(0,0,0,.92)}
-.env-kutu{position:relative;width:94px;height:94px;border-radius:3px;box-sizing:border-box;overflow:hidden;
-  background:radial-gradient(circle at 50% 42%,#1a1612,#0e0c09);
-  border:2px solid #423728;
-  box-shadow:inset 0 2px 8px rgba(0,0,0,.88);transition:border-color .12s,transform .12s,box-shadow .12s;
-  display:flex;align-items:center;justify-content:center}
-.env-kutu.dolu{cursor:grab}
-.env-kutu.dolu:hover{border-color:#ffe69c !important;transform:scale(1.06);z-index:3;box-shadow:0 0 18px rgba(255,216,110,.55)}
-.env-kutu.surukleniyor{opacity:.35}
-.env-kutu.kutu-ustu{border-color:#6bffb5 !important;background:#1f3d2f !important}
-.env-kutu svg,.env-kutu .top-ikon-img{width:84%;height:84%;object-fit:contain;pointer-events:none;margin-top:4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.88))}
+/* Alt Tepsi: Kare-İkonlu Sade Top Cephaneliği Kartları (Yelken Kart Diliyle Birebir!) */
+#env-alt-tepsi{flex:1;min-height:0;padding:10px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+  background:linear-gradient(180deg,#15120e,#0c0a08);border-top:2px solid #826b49}
+#env-alt-tepsi.hedef-ustu{box-shadow:inset 0 0 24px rgba(114,255,184,.28);border-top-color:#72ffb8}
+#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:8px;align-content:start}
+.top-canta-kart{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:4px;cursor:grab;
+  background:linear-gradient(180deg,#1e1914,#100d0a);border:1.5px solid #6e593d;
+  box-shadow:0 5px 14px rgba(0,0,0,.62);transition:border-color .13s,transform .12s,box-shadow .13s}
+.top-canta-kart.inci{border-color:#4b8cb8}
+.top-canta-kart:hover{border-color:#f2ce7e;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.8)}
+.top-canta-kart.surukleniyor{opacity:.38}
+.tc-ikon{position:relative;width:58px;height:58px;flex-shrink:0;border-radius:4px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;border:2px solid #8c724a}
+.tc-ikon img{width:86%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))}
+.tc-bilgi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tc-ust{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 11.5px/1.15 var(--serif)}
+.tc-rozet{padding:2px 5px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(205,172,110,.45);font:700 9.5px/1 -apple-system,sans-serif;color:#ffe4a0}
+.tc-stat{font:600 10px/1.2 -apple-system,sans-serif;color:#cbbba0}
+.tc-stat b{color:#fff2d0}
+.tc-ozellik{font:700 9.5px/1.15 -apple-system,sans-serif}
+.tc-tak-btn{padding:6px 11px;border-radius:2px;border:1px solid #b89252;background:linear-gradient(180deg,#4a361a,#24190c);
+  color:#fff0c6;font:700 10px/1 var(--serif);text-transform:uppercase;cursor:pointer;flex-shrink:0}
+.tc-tak-btn:hover{border-color:#ffe49c;background:linear-gradient(180deg,#6e4e22,#34240e);color:#fff}
+.top-canta-bos{grid-column:1 / -1;padding:24px;text-align:center;color:rgba(218,204,178,.72);font:500 12px/1.5 -apple-system,sans-serif;
+  background:rgba(12,10,8,.6);border:1px dashed rgba(158,130,86,.35);border-radius:4px}
 .env-yildiz-sira{position:absolute;left:5px;top:3px;font:800 10px/1 -apple-system,sans-serif;letter-spacing:-.5px;text-shadow:0 1px 3px #000,0 0 4px #000;pointer-events:none;z-index:3;display:flex;align-items:center;gap:2px}
 .yukselt-ok{color:#5effa8;font-size:10px;text-shadow:0 0 5px rgba(90,255,165,.9),0 1px 2px #000}
 .en-iyi-yildiz{position:absolute;top:2px;right:4px;font-size:17px;line-height:1;color:#ffe259;text-shadow:0 0 10px #ff9a00,0 0 4px #fff2a6,0 1px 2px #000;pointer-events:none;z-index:4;animation:aktifNabiz 1.2s infinite alternate}
@@ -353,10 +372,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #tas-sifirla{padding:5px 10px;border-radius:2px;border:1px solid #9e5a46;background:linear-gradient(180deg,#3d201a,#1f100d);color:#ffd2c2;font:700 10px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
 #tas-sifirla:hover{background:#7a281d;color:#fff}
 
-/* ---- Alt Bar Stok Sayacı ---- */
-.alt-stok{position:absolute;top:2px;right:3px;font:800 9.5px/1 -apple-system,sans-serif;color:#ffe29c;text-shadow:0 1px 2px #000;z-index:4;font-variant-numeric:tabular-nums}
-.alt-kutu.secili{border-color:#f2d282;box-shadow:0 0 12px rgba(242,210,130,.55),inset 0 0 12px rgba(242,210,130,.22)}
-.alt-kutu.ruzgar.aktif{border-color:#78f0ff;box-shadow:0 0 16px rgba(90,235,255,.75)}
+/* ---- Alt Bar Rüzgâr Aktif ---- */
+.alt-kutu.ruzgar.aktif{border-color:#78f0ff;box-shadow:0 0 18px rgba(90,235,255,.78)}
 
 /* ---- Sağ Üst Antik Deniz Haritası / Mini-Harita & Ekonomi ---- */
 #miniharita-kutu{position:fixed;top:48px;right:14px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -406,8 +423,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .adm-btn.tam{grid-column:1 / -1}
 .adm-btn.tehlike{border-color:#9e4a3c;color:#ffaba0;background:linear-gradient(180deg,#3a1915,#1b0b09)}
 
-/* ---- Limana Demirle [F] Parlayan Buton ---- */
-#liman-btn{position:fixed;left:50%;bottom:148px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:11;
+/* ---- Limana Demirle [B] Parlayan Buton ---- */
+#liman-btn{position:fixed;left:50%;bottom:160px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:11;
   padding:8px 20px;border-radius:3px;cursor:pointer;
   background:linear-gradient(180deg,#3d5232,#1c2b17);border:2px solid #88e09c;outline:1.5px solid #0b0907;
   color:#e8ffec;font:700 12.5px/1 var(--serif);letter-spacing:1.2px;text-transform:uppercase;
@@ -423,14 +440,59 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #xp-bar{width:68px;height:6px;background:#0b0907;border:1px solid #7d6644;border-radius:1px;overflow:hidden}
 #xp-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#d89e2c,#ffe28a);transition:width .25s}
 
-/* ---- Liman Tersanesi / Trade-Up / Görevler / Pazar / Liderlik Modalı ---- */
+/* ---- Liman Tersanesi & Heybetli Gemi Vitrini Modalı [B] ---- */
 #tersane-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:18;
-  width:min(940px,92vw);height:min(620px,82vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
-  background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(12,10,8,.99));
-  border:2px solid #967c54;outline:2px solid #0d0a07;
-  box-shadow:0 0 0 9999px rgba(6,8,11,.62),0 24px 65px rgba(0,0,0,.92);
+  width:min(1120px,94vw);height:min(720px,88vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
+  background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
+  border:2px solid #967c54;outline:2px solid #090705;
+  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 26px 70px rgba(0,0,0,.95);
   transition:opacity .18s,transform .18s}
 #tersane-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.ter-ust-not{padding:8px 12px;margin-bottom:12px;border-radius:3px;background:rgba(12,9,7,.78);border:1px solid rgba(180,148,92,.38);
+  font:500 11.5px/1.4 -apple-system,sans-serif;color:#d6c6a6}
+.ter-ust-not b{color:#ffe4a0}
+.ter-ikon.kare-esya{width:76px;height:76px;padding:4px;border-radius:4px;box-sizing:border-box}
+.ter-ikon.kare-esya img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+/* Heybetli 2 Sütunlu Sinematik Gemi Vitrin Kartları */
+.gemi-vitrin-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.gemi-vitrin-izgara{grid-template-columns:1fr}}
+.gemi-hero-kart{display:flex;flex-direction:column;border-radius:5px;overflow:hidden;
+  background:linear-gradient(180deg,#1f1913,#0f0c09);border:2px solid #6e5a3e;
+  box-shadow:0 12px 28px rgba(0,0,0,.78);transition:transform .16s,border-color .16s,box-shadow .16s}
+.gemi-hero-kart:hover{transform:translateY(-3px);border-color:var(--renk,#f0cf80);box-shadow:0 16px 34px rgba(0,0,0,.9),0 0 22px rgba(240,185,80,.24)}
+.gemi-hero-kart.efsane{border-color:#b88d3a;box-shadow:0 12px 32px rgba(0,0,0,.85),0 0 20px rgba(255,190,70,.2)}
+.gemi-hero-kart.aktif{border-color:#68e8a4;box-shadow:0 0 24px rgba(104,232,164,.3)}
+.gh-vitrin{position:relative;height:208px;background:#0a1820;overflow:hidden;border-bottom:2px solid rgba(180,148,92,.42)}
+.gh-vitrin img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.gemi-hero-kart:hover .gh-vitrin img{transform:scale(1.05)}
+.gh-vitrin-golge{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,4,.28) 0%,rgba(6,5,4,0) 28%,rgba(8,6,5,0) 68%,rgba(8,6,5,.86) 100%);pointer-events:none}
+.gh-sinif{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:2px;
+  background:rgba(10,8,6,.82);border:1px solid rgba(235,198,120,.58);
+  font:700 10px/1 var(--serif);letter-spacing:.7px;color:#ffe6a8;text-transform:uppercase}
+.gh-rozet{position:absolute;right:10px;top:10px;padding:4px 10px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.5px}
+.gh-rozet.aktif{background:#184a32;border:1px solid #72ffb8;color:#c8ffe2}
+.gh-rozet.sahip{background:#3a2d18;border:1px solid #e5c274;color:#fff0c0}
+.gh-rozet.altin{background:#473414;border:1px solid #f0c868;color:#ffe89c}
+.gh-rozet.inci{background:#123852;border:1px solid #7dd8ff;color:#ccf2ff}
+.gh-baslik-alt{position:absolute;left:12px;right:12px;bottom:9px}
+.gh-baslik-alt b{display:block;font:900 19px/1.1 var(--serif);letter-spacing:.7px;text-shadow:0 2px 8px #000}
+.gh-baslik-alt small{display:block;margin-top:3px;font:600 10.5px/1.2 -apple-system,sans-serif;color:#d8c8aa;text-shadow:0 1px 4px #000}
+.gh-govde{padding:11px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.gh-statlar{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.gh-stat div:first-child{display:flex;justify-content:space-between;font:600 10.5px/1.2 -apple-system,sans-serif;color:#cbbba0;margin-bottom:3px}
+.gh-stat b{color:#fff2d0;font-variant-numeric:tabular-nums}
+.gh-bar{height:5px;border-radius:1px;background:#0a0806;border:1px solid rgba(158,130,86,.35);overflow:hidden}
+.gh-bar div{height:100%;border-radius:1px}
+.gh-arma{padding:5px 8px;border-radius:2px;background:rgba(46,32,16,.65);border:1px solid rgba(240,192,96,.4);font:600 10.5px/1.3 -apple-system,sans-serif;color:#ffdca0}
+.gh-aciklama{font:500 11px/1.4 -apple-system,sans-serif;color:#bfb094;flex:1}
+.gh-btn{width:100%;padding:9px 10px;border-radius:3px;border:1.5px solid #8c724a;cursor:pointer;
+  font:700 11.5px/1 var(--serif);letter-spacing:.9px;text-transform:uppercase;transition:all .14s}
+.gh-btn.altin{background:linear-gradient(180deg,#6e4d1e,#34220b);border-color:#f0c868;color:#fff3cf}
+.gh-btn.inci{background:linear-gradient(180deg,#1b5478,#0d2c42);border-color:#78d8ff;color:#e4f8ff}
+.gh-btn.kusan{background:linear-gradient(180deg,#4a381d,#22180c);border-color:#d8b468;color:#fff0c2}
+.gh-btn.aktif{background:linear-gradient(180deg,#183f2c,#0d2419);border-color:#5ed698;color:#98ffd0;cursor:default}
+.gh-btn:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+.gh-btn:disabled:not(.aktif){opacity:.45;cursor:not-allowed}
 #ter-sekmeler{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex:1}
 #ter-sekmeler button{padding:7px 12px;border-radius:2px;border:1.5px solid #6e593d;background:linear-gradient(180deg,#241d16,#130f0c);color:#cbb68f;font:700 11px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
 #ter-sekmeler button:hover{color:#fff;border-color:#d8ba7c}
@@ -578,6 +640,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 </head>
 <body>
 <div id="wrap"></div>
+<div id="kritik-flas"></div>
 <div id="hasar-katman"></div>
 <div id="ust">
 <span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-3: Gülle · 5-6: Rüzgâr/Mayın · Z: Envanter · B: Satın Al</span>
@@ -665,9 +728,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <canvas id="miniharita" width="176" height="176" title="Haritaya tıklayarak doğrudan rota çizebilirsin"></canvas>
   </div>
   <div class="mh-alt">
-    <button class="mh-btn" id="btn-tersane" title="Satın Alma, Tersane & Gemi Modelleri (B)">Mağaza [B]</button>
-    <button class="mh-btn" id="btn-pazar" title="Oyuncu Pazarı & Gemi Modelleri">Pazar</button>
-    <button class="mh-btn" id="btn-liderlik" title="Kaptanlar Liderlik Tablosu">Lider</button>
+    <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>
+    <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
   </div>
   <div id="boss-sayac">☠ Boss: 0 / 10</div>
   <div id="ag-durum">Tek Oyunculu</div>
@@ -715,43 +777,69 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   <div class="aaa-alt-serit"><div class="aaa-alt-dolgu" id="oy-alt-dolgu"></div></div>
 </div>
 
-<!-- Aşağıda 8 Kutulu Oyma Demir & Pirinç Alt Bar (Tamamlandı!) -->
+<!-- Aşağıda Kare-Çerçeveli Antik Pirinç & Ceviz Alt Bar -->
 <div id="alt-bar">
   <div class="alt-kutu secili" id="alt-demir" title="1: Standart Demir Gülle (Sınırsız)">
     <span class="alt-no">1</span>
     <span class="alt-stok">∞</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <defs><radialGradient id="ag1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#c4b8a2"/><stop offset="55%" stop-color="#4e473e"/><stop offset="100%" stop-color="#14110e"/></radialGradient></defs>
-      <circle cx="20" cy="19" r="9.5" fill="url(#ag1)" stroke="#8a7452" stroke-width="1.2"/>
-      <circle cx="16.5" cy="15.5" r="2.2" fill="#f0e4cc" opacity=".65"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <defs>
+        <radialGradient id="ag-demir" cx="34%" cy="30%" r="68%">
+          <stop offset="0%" stop-color="#ebe0c8"/>
+          <stop offset="32%" stop-color="#8a7d6c"/>
+          <stop offset="72%" stop-color="#332e29"/>
+          <stop offset="100%" stop-color="#110e0c"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
+      <circle cx="22" cy="22" r="12" fill="url(#ag-demir)" stroke="#c2a062" stroke-width="1.3"/>
+      <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
     </svg>
     <span class="alt-etiket">Demir</span>
   </div>
   <div class="alt-kutu" id="alt-zincir" title="2: Zincirli Gülle (Hedefi 5 sn %42 yavaşlatır)">
     <span class="alt-no">2</span>
     <span class="alt-stok" id="stok-zincir">0</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <circle cx="12" cy="22" r="5.5" fill="#465260" stroke="#a6c4df" stroke-width="1.4"/>
-      <circle cx="28" cy="16" r="5.5" fill="#465260" stroke="#a6c4df" stroke-width="1.4"/>
-      <path d="M16 20 L24 18" stroke="#d8c08e" stroke-width="2.2" stroke-dasharray="2.5 2"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <defs>
+        <radialGradient id="ag-zin" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#d8f0ff"/>
+          <stop offset="48%" stop-color="#527696"/>
+          <stop offset="100%" stop-color="#182534"/>
+        </radialGradient>
+      </defs>
+      <path d="M16 25 L28 19" stroke="#f0ce80" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 2.5"/>
+      <circle cx="13" cy="26.5" r="7" fill="url(#ag-zin)" stroke="#9ed4f5" stroke-width="1.3"/>
+      <circle cx="31" cy="17.5" r="7" fill="url(#ag-zin)" stroke="#9ed4f5" stroke-width="1.3"/>
+      <circle cx="11" cy="24" r="2" fill="#fff" opacity=".6"/>
+      <circle cx="29" cy="15" r="2" fill="#fff" opacity=".6"/>
     </svg>
     <span class="alt-etiket">Zincir</span>
   </div>
   <div class="alt-kutu" id="alt-alev" title="3: Alevli Gülle (+%30 hasar + 4 sn yakma)">
     <span class="alt-no">3</span>
     <span class="alt-stok" id="stok-alev">0</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <circle cx="20" cy="21" r="8" fill="#5e2012" stroke="#ff9642" stroke-width="1.5"/>
-      <path d="M20 7 C24 12 26 15 24 20 C22 17 20 18 19 22 C16 18 15 13 20 7 Z" fill="#ffd26a" stroke="#ff6a1a" stroke-width="1.1"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <defs>
+        <radialGradient id="ag-alev" cx="50%" cy="62%" r="58%">
+          <stop offset="0%" stop-color="#fff4a8"/>
+          <stop offset="45%" stop-color="#ff8c28"/>
+          <stop offset="85%" stop-color="#b8240e"/>
+          <stop offset="100%" stop-color="#400a04"/>
+        </radialGradient>
+      </defs>
+      <circle cx="22" cy="26" r="9.5" fill="#3a120a" stroke="#ff9c48" stroke-width="1.4"/>
+      <path d="M22 6 C28 13 32 18 30 26 C29 31 26 35 22 35 C18 35 14 31 14 25 C14 19 18 13 22 6 Z" fill="url(#ag-alev)" stroke="#ffd678" stroke-width="1"/>
+      <path d="M22 15 C25 19 26 23 24.5 27.5 C23.5 29.5 20.5 29.5 19.5 27.5 C18 24 19 19 22 15 Z" fill="#fff7c8"/>
     </svg>
     <span class="alt-etiket">Alev</span>
   </div>
   <div class="alt-kutu ruzgar" id="alt-hiz" title="5: Rüzgâr Patlaması (6 sn +%38 hız)">
     <span class="alt-no">5</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <path d="M8 16 H25 C28 16 29 12 26 11 C24 10 22 12 23 13" stroke="#9beeff" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M6 21 H29 C32 21 33 25 30 26 C28 27 26 25 27 24" stroke="#d4f6ff" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M10 26 H22" stroke="#78c8e8" stroke-width="2" stroke-linecap="round"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M7 17 H27 C31.5 17 33 11.5 28.5 10.5 C25.5 9.8 23.5 12 24.5 13.8" stroke="#9ef2ff" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M6 23.5 H31.5 C36 23.5 37 29.5 32.5 30.5 C29.5 31.2 27.5 29 28.5 27.2" stroke="#e4fbff" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M10 30 H23" stroke="#6cc8e8" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
@@ -760,32 +848,43 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   <div class="alt-kutu" id="alt-fici" title="6: Barut Fıçısı / Deniz Mayını (54 alan hasarı)">
     <span class="alt-no">6</span>
     <span class="alt-stok" id="stok-fici">0</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <rect x="13" y="11" width="14" height="18" rx="3" fill="#5e331b" stroke="#d8a85e" stroke-width="1.5"/>
-      <path d="M13 16 H27 M13 24 H27" stroke="#e2483d" stroke-width="2.2"/>
-      <circle cx="20" cy="9" r="2.2" fill="#ffd86b"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <defs>
+        <linearGradient id="ag-fici" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3a1c0d"/><stop offset="45%" stop-color="#844924"/><stop offset="100%" stop-color="#2c1408"/>
+        </linearGradient>
+      </defs>
+      <path d="M15 13 Q22 11 29 13 Q32 23 29 33 Q22 35 15 33 Q12 23 15 13 Z" fill="url(#ag-fici)" stroke="#dfb464" stroke-width="1.4"/>
+      <path d="M13.5 19 H30.5 M13.5 27 H30.5" stroke="#d93b2e" stroke-width="2.6"/>
+      <path d="M22 12 Q24 8 27 7" stroke="#e8cfa0" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="28" cy="7" r="3" fill="#ffe678"/><circle cx="28" cy="7" r="1.4" fill="#fff"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
-  <div class="alt-kutu" id="alt-env" title="Envanter & Tasarım Atölyesi (Z)">
+  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken & Toplar (Z)">
     <span class="alt-no">Z</span>
     <span id="alt-env-rozet">0</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <rect x="7" y="13" width="26" height="17" rx="1.5" fill="#5e3e22" stroke="#d4b67c" stroke-width="1.5"/>
-      <path d="M7 18 H33" stroke="#d4b67c" stroke-width="1.5"/>
-      <rect x="17" y="15.5" width="6" height="5.5" rx="1" fill="#e8cfa0" stroke="#1e150c" stroke-width="1.1"/>
-      <path d="M12 13 V10 C12 8.5 14 7.5 20 7.5 C26 7.5 28 8.5 28 10 V13" stroke="#bfa068" stroke-width="1.7"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <defs>
+        <linearGradient id="ag-sandik" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8c5a2c"/><stop offset="100%" stop-color="#3d2410"/>
+        </linearGradient>
+      </defs>
+      <rect x="8" y="15" width="28" height="19" rx="2.5" fill="url(#ag-sandik)" stroke="#ebd08c" stroke-width="1.6"/>
+      <path d="M8 21.5 H36" stroke="#ebd08c" stroke-width="2"/>
+      <rect x="18.5" y="18.5" width="7" height="7" rx="1.2" fill="#ffe296" stroke="#241508" stroke-width="1.3"/>
+      <path d="M14 15 V11.5 C14 9.5 16.5 8.5 22 8.5 C27.5 8.5 30 9.5 30 11.5 V15" stroke="#d4b26e" stroke-width="2"/>
     </svg>
     <span class="alt-etiket">Envanter</span>
   </div>
   <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8)">
     <span class="alt-no">8</span>
-    <svg viewBox="0 0 40 40" fill="none">
-      <path d="M12 29 L24 17 M21 12 L28 19 L25 22 L18 15 Z" stroke="#d8e8c8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M22 10 L30 18 L27 21 L19 13 Z" fill="#8eb896" stroke="#122018" stroke-width="1.2"/>
-      <path d="M10 13 H16 M13 10 V16" stroke="#c8f0d4" stroke-width="2" stroke-linecap="round"/>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M12 32 L26 18" stroke="#e4f2d8" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M23 11 L33 21 L29 25 L19 15 Z" fill="#7ce6b0" stroke="#0d261a" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M11 15 H19 M15 11 V19" stroke="#a8ffd2" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
@@ -793,16 +892,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
 </div>
 
-<!-- Liman Tersanesi · Satın Alma · Trade-Up · Görevler · Oyuncu Pazarı & Gemi Modelleri (B) -->
+<!-- Liman Tersanesi & Heybetli Gemi Vitrini [B] -->
 <div id="tersane-panel">
   <div class="env-ust">
-    <div class="env-ust-sol"><b>Satın Al &amp; Pazar</b><small>[B]</small></div>
+    <div class="env-ust-sol"><b>Tersane &amp; Mağaza</b><small>[B]</small></div>
     <div id="ter-sekmeler">
-      <button class="aktif" data-sekme="tersane">Tersane &amp; Satış</button>
-      <button data-sekme="tradeup">5'li Float Yükselt</button>
-      <button data-sekme="gorevler">Görevler</button>
-      <button data-sekme="pazar">Pazar &amp; Gemiler</button>
-      <button data-sekme="liderlik">Liderlik</button>
+      <button class="aktif" data-sekme="gemiler">⚓ Gemiler</button>
+      <button data-sekme="yelken">★ Yelkenler</button>
+      <button data-sekme="toplar">⚔ Toplar</button>
+      <button data-sekme="ikmal">İkmal &amp; Satış</button>
     </div>
     <button id="ter-kapat" class="ter-btn" title="Kapat (B / ESC)">✕</button>
   </div>
@@ -842,14 +940,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     </div>
     <div class="env-ana">
       <div id="kusbakisi-alan">
-        <div id="kusbakisi-ust">
-          <div class="borda-grup" id="slot-on-toplar"></div>
-        </div>
-        <div id="kusbakisi-orta">
-          <div class="borda-grup" id="slot-sol-toplar"></div>
-          <div id="kusbakisi-gemi"></div>
-          <div class="borda-grup" id="slot-sag-toplar"></div>
-        </div>
+        <div class="borda-grup" id="slot-sol-toplar"></div>
+        <div class="borda-grup" id="slot-on-toplar"></div>
+        <div class="borda-grup" id="slot-sag-toplar"></div>
       </div>
       <div id="env-alt-tepsi">
         <div id="env-izgara"></div>

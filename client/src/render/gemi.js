@@ -688,7 +688,9 @@ function cizFloatYelkenTuval(g, esya) {
     g.save(); g.strokeStyle = 'rgba(15,10,5,.65)'; g.lineWidth = 22; fn('stroke'); g.restore();
     fn('fill');
   };
-  if (desen === 'kurukafa') {
+  if (desen === 'sade') {
+    // Özel yelkensiz sade keten gemi yelkeni (arma yok)
+  } else if (desen === 'kurukafa') {
     g.lineWidth = 24;
     g.beginPath(); g.moveTo(-145, -110); g.lineTo(145, 130); g.moveTo(145, -110); g.lineTo(-145, 130); g.stroke();
     kontur(m => { g.beginPath(); g.arc(0, -18, 92, Math.PI * .82, Math.PI * 2.18); g.lineTo(54, 92); g.lineTo(-54, 92); g.closePath(); g[m](); });
