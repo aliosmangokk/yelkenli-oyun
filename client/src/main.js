@@ -984,6 +984,16 @@ function gemiModeliUygula(model, ilk = false) {
   }
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
+  if (model.varsayilanYelken && !ilk) {
+    const vy = model.varsayilanYelken;
+    const yeniYelken = { ...(env.takili.yelken || {}), paketId: vy.paketId, gorselId: vy.gorselId, ad: model.ad, float: vy.float };
+    env.takili.yelken = yeniYelken;
+    yelkenFloatUygula(yeniYelken);
+    if (!profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:0`)) {
+      profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:0`);
+      profil.kaydet();
+    }
+  }
   oyuncuG.can.maxCanAyarla?.(oyuncu.maxHp);
   oyuncuG.can.ciz(oyuncu.hp / oyuncu.maxHp);
   env.gemiKapasiteAyarla(model, ilk);

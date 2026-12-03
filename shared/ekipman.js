@@ -89,6 +89,20 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: '4 Direk · 2 Kat (8 Doğu Yelpaze) · +1 Sıra Uzun Gövde · Burun Yelkenli',
     aciklama: 'Ana elit gemi öncesi zirve savaş gemisi! 1 sıra daha uzatılmış iri gövde (×1.34 · %20 uzun), 4 direk × 2 kat altın bambu çıtalı Doğu Yelpaze yelkenleri ve burun yelkeni · 440 Can · 25 Top · +%18 Hasar · +12m Menzil.'
+  },
+  {
+    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Efsanevi Elit Amiral Gemisi',
+    para: 'inci', fiyat: 650, maxHp: 520, olcek: 1.36, govdeUzunluk: 1.24,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 12, hasarC: 1.22, menzilEk: 14,
+    renkKod: '#ffe066', kaliteSinif: 5,
+    varsayilanYelken: { paketId: 'sancak_amiral', gorselId: 'sancak_amiral', float: 0.04 },
+    armaDna: {
+      direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
+    },
+    dnaOzet: '4 Direk · 1 Kat Kalkan Kesim (×1.48 · Kavis 1.65) · Üçlü Flok · Altın Fenerli Direkler',
+    aciklama: 'Yedi denizin zirve Sancak Amiral Gemisi! 4 direkli dev kalkan kesim yelkenler, üçlü flok pruva, altın fenerli direk tepeleri ve özel %4 Tersane Çıkışı Amiral Sancağı · 520 Can · 25 Top · +%22 Hasar · +14m Menzil.'
   }
 ];
 

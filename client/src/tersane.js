@@ -271,7 +271,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         else if (r < 0.80) yuzde = 50.0 + Math.random() * 24.99;  // %50.00 – %74.99 (Sıradan)
         else               yuzde = 75.0 + Math.random() * 20.0;   // %75.00 – %95.00 (Ağır Savaş)
         const floatDeger = Math.round(yuzde * 100) / 10000; // 0.0001..0.9500
-        const kademeIdx = yuzde < 10 ? 4 : yuzde < 25 ? 3 : yuzde < 50 ? 2 : yuzde < 75 ? 1 : 0;
+        const kademeIdx = yuzde < 10 ? 0 : yuzde < 25 ? 1 : yuzde < 50 ? 2 : yuzde < 75 ? 3 : 4;
         const anahtar = `${pkt.id}:${kademeIdx}`;
         if (!v.sahipYelkenKademeler.includes(anahtar)) v.sahipYelkenKademeler.push(anahtar);
         profil.kaydet();

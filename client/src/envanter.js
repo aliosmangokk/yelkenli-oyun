@@ -103,6 +103,22 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'gunes',
     renkKod: '#ffd264',
     aciklama: 'Kraliyet siyahı ipek yelken, alevli altın Anka arması ve oyma altın çerçeve. Her Float kademesi ayrı satın alınır.'
+  },
+  {
+    id: 'sancak_amiral',
+    ad: 'Sancak Amiral',
+    kisaAd: '👑 Sancak Amiral',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'sancak_amiral',
+    temelRenk: '#2a1d14',
+    amblem: '#f2ca68',
+    amblem2: '#fff2be',
+    desen: 'tac',
+    renkKod: '#ffe066',
+    aciklama: 'Sancak Amiral Gemisi’nin efsanevi özel sancağı (%4 Tersane Çıkışı doku). Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
 
