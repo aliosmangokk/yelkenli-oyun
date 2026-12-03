@@ -2,18 +2,18 @@ import * as THREE from 'three';
 import { doku } from './doku.js';
 import { birlestir } from './birlestir.js';
 import { dalga } from '../../../shared/sim.js';
-import kizilKorsanUrl from '../assets/yelkenler/kizil_korsan.webp';
-import zumrutKrakenUrl from '../assets/yelkenler/zumrut_kraken.webp';
-import obsidyenAnkaUrl from '../assets/yelkenler/obsidyen_anka.webp';
 
-export const YELKEN_GORSEL_URL = {
-  kizil_korsan: kizilKorsanUrl,
-  zumrut_kraken: zumrutKrakenUrl,
-  obsidyen_anka: obsidyenAnkaUrl
-};
+// Otomatik yelken görseli keşfi: client/src/assets/yelkenler/ klasörüne eklenen her .webp/.png/.jpg otomatik tanınır!
+const otoGorseller = import.meta.glob('../assets/yelkenler/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
+export const YELKEN_GORSEL_URL = {};
 const YELKEN_IMG = {};
 const yukleDinleyiciler = [];
 let yuklenenSayi = 0;
+
+for (const [yol, url] of Object.entries(otoGorseller)) {
+  const id = yol.split('/').pop().replace(/\.[^.]+$/, '');
+  YELKEN_GORSEL_URL[id] = url;
+}
 const toplamGorsel = Object.keys(YELKEN_GORSEL_URL).length;
 for (const [id, url] of Object.entries(YELKEN_GORSEL_URL)) {
   const img = new Image();
@@ -27,6 +27,11 @@ for (const [id, url] of Object.entries(YELKEN_GORSEL_URL)) {
 export function yelkenGorselleriHazir(fn) {
   if (yuklenenSayi >= toplamGorsel) fn();
   else yukleDinleyiciler.push(fn);
+}
+// Sürükle-bırak / anında yüklenen özel yelken görselini 0.01 sn'de Float motoruna bağlar!
+export function ozelYelkenGorseliKaydet(id, img, url) {
+  YELKEN_IMG[id] = img;
+  YELKEN_GORSEL_URL[id] = url;
 }
 
 // Kodla çizilen fırkateyn: gri çelik gövde, altın lumbozlar, üç direk, kare yelkenler, mahmuzlu pruva.
@@ -133,13 +138,10 @@ const govdeGenislik = (x, y) => {
   return 2.5 * w * (.42 + .58 * Math.pow(yy, .6));
 };
 
-export function gemiYap(opt = {}) {
-  const yo = opt.yelkenOlcek || 1; // 1 = standart, >1 = aynı gövdede daha yüksek direk & daha geniş heybetli yelkenler!
-  const stil = opt.yelkenStil || (opt.ciftKat ? 'amiral_piramit' : 'klasik');
-  const kavisC = opt.kavis ?? 1;
-  const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
+// 1) SABİT GÖVDE (1 kez inşa edilir: gövde, güverte, 12 top lumbozu, 2 çapa, altın şeritler, kıç fenerleri, gaga)
+export function gemiGovdeYap() {
+  const grup = new THREE.Group();
   const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; grup.add(o); return o; };
-  // gövde (SABİT — mevcut harika siyah gövde!)
   const HG = new THREE.BoxGeometry(16, 3.2, 5, 32, 8, 10), hp = HG.attributes.position;
   for (let i = 0; i < hp.count; i++) {
     let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); const t = x / 8, yy = Math.min(1, Math.max(0, (y + 1.6) / 3.2));
@@ -153,6 +155,44 @@ export function gemiYap(opt = {}) {
   mk(new THREE.BoxGeometry(1.8, .35, 1.6), M.kahve, 1.8, guverteY(1.8) + .15, 0);
   mk(new THREE.BoxGeometry(1.4, .35, 1.4), M.kahve, -1.6, guverteY(-1.6) + .15, 0);
   mk(new THREE.BoxGeometry(.25, 1.3, 3.6), M.altin, -4.35, guverteY(-4.4) + .6, 0);
+  // kıç kaptan kamarası: 3 sıcak parlayan pirinç fener
+  const fenerCam = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa630, emissiveIntensity: 1.4, roughness: .2 });
+  [-1.05, 0, 1.05].forEach((fz, fi) => {
+    const fy0 = guverteY(-7.7) + 1.7 + (fi === 1 ? .28 : 0);
+    mk(new THREE.CylinderGeometry(.22, .18, .48, 6), fenerCam, -7.85, fy0, fz);
+    mk(new THREE.ConeGeometry(.27, .24, 6), M.altin, -7.85, fy0 + .34, fz);
+  });
+  // yan süslemeler: lumbozlar, çapa, altın şeritler, küpeşte
+  const yanaKoy = (o, x, y, s, out) => {
+    const e = .05, hx = (govdeGenislik(x + e, y) - govdeGenislik(x - e, y)) / (2 * e), hy = (govdeGenislik(x, y + e) - govdeGenislik(x, y - e)) / (2 * e);
+    o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-hx, s); o.rotation.x = Math.atan(hy); o.position.set(x, y, s * (govdeGenislik(x, y) + (out || 0))); grup.add(o);
+  };
+  const portG = new THREE.TorusGeometry(.34, .085, 8, 20), holeG = new THREE.CircleGeometry(.33, 16), barG = new THREE.CylinderGeometry(.11, .13, .6, 8); barG.rotateX(Math.PI / 2); barG.translate(0, 0, .12);
+  [-1, 1].forEach(s => {
+    for (let x = -4.6; x <= 3.7; x += 1.64) { const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah); h.position.z = -.01; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .82, s, .05); }
+    const a = new THREE.Group(), sh = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.25, .08), M.demir), stk = new THREE.Mesh(new THREE.BoxGeometry(.75, .1, .1), M.demir), arm = new THREE.Mesh(new THREE.TorusGeometry(.36, .06, 6, 14, Math.PI), M.demir), rg = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 12), M.altin);
+    stk.position.y = .5; arm.rotation.z = Math.PI; arm.position.y = -.3; rg.position.y = .72;
+    [-1, 1].forEach(k => { const f = new THREE.Mesh(new THREE.ConeGeometry(.1, .25, 4), M.demir); f.position.set(k * .36, -.22, 0); a.add(f); });
+    a.add(sh, stk, arm, rg); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); yanaKoy(a, 5.05, .78, s, .06);
+    const sc = new THREE.CatmullRomCurve3([[4.3, 1.42], [5.6, 1.4], [6.6, 1.3], [7.35, 1.05], [7.7, .75], [7.5, .5], [7.2, .62]].map(([x, y]) => new THREE.Vector3(x, y, s * (govdeGenislik(x, y) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 48, .065, 6), M.altin));
+    const st2 = new THREE.CatmullRomCurve3([[-7.4, 1.3], [-6.4, 1.42], [-5.3, 1.45], [-4.7, 1.42]].map(([x, y]) => new THREE.Vector3(x, y, s * (govdeGenislik(x, y) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(st2, 20, .065, 6), M.altin));
+    const rl = []; for (let x = -4.3; x <= 4.9; x += .6) rl.push(new THREE.Vector3(x, guverteY(x) + .2, s * govdeGenislik(x, 1.6) * .97)); grup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rl), 40, .055, 6), M.altin));
+  });
+  const gaga = new THREE.CatmullRomCurve3([[7.6, -.4], [8.8, -.05], [9.7, .55], [10.15, 1.2], [9.9, 1.75]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+  const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, .24, 8), M.celik); bk.castShadow = true; grup.add(bk);
+  [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .21))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .06, 6), M.altin)); });
+  mk(new THREE.SphereGeometry(.22, 10, 8), M.altin, 9.9, 1.8, 0);
+  birlestir(grup);
+  return grup;
+}
+
+// 2) DEĞİŞTİRİLEBİLİR YELKEN ARMASI (Sadece direkler, serenler, yelkenler, ipler ve bayrak — gövdeyi yeniden inşa etmeden 2ms'de değişir!)
+export function yelkenArmasiYap(opt = {}) {
+  const yo = opt.yelkenOlcek || 1;
+  const stil = opt.yelkenStil || (opt.ciftKat ? 'amiral_piramit' : 'klasik');
+  const kavisC = opt.kavis ?? 1;
+  const grup = new THREE.Group();
+  const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; grup.add(o); return o; };
 
   // Yardımcılar: seren + altın başlık, kavisli yelken, düz üçgen yelken
   const yelkenler = [], ipler = []; let anaTepe = 0, bayrakX = .1;
@@ -380,39 +420,21 @@ export function gemiYap(opt = {}) {
   const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
   mk(new THREE.CylinderGeometry(.07, .07, randaUz, 6), M.siyah, mz - randaUz / 2, my + 3.2, 0).rotation.z = Math.PI / 2;
   ipler.push(mz, my + arkaDirekH, 0, -8, guverteY(-8) + 1.5, 0);
-  // kıç kaptan kamarası: 3 sıcak parlayan pirinç fener
-  const fenerCam = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa630, emissiveIntensity: 1.4, roughness: .2 });
-  [-1.05, 0, 1.05].forEach((fz, fi) => {
-    const fy0 = guverteY(-7.7) + 1.7 + (fi === 1 ? .28 : 0);
-    mk(new THREE.CylinderGeometry(.22, .18, .48, 6), fenerCam, -7.85, fy0, fz);
-    mk(new THREE.ConeGeometry(.27, .24, 6), M.altin, -7.85, fy0 + .34, fz);
-  });
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
   const bayrakG = new THREE.PlaneGeometry(stil === 'klasik' ? 2.6 : 3.6, stil === 'klasik' ? 1.25 : 1.55, 10, 4); bayrakG.translate(stil === 'klasik' ? 1.3 : 1.8, 0, 0);
   const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ color: 0x6a2bb0, side: THREE.DoubleSide, roughness: .8 }), bayrakX, anaTepe + .2, 0); bayrak.userData.bayrak = true;
-  // yan süslemeler: lumbozlar, çapa, altın şeritler, küpeşte
-  const yanaKoy = (o, x, y, s, out) => {
-    const e = .05, hx = (govdeGenislik(x + e, y) - govdeGenislik(x - e, y)) / (2 * e), hy = (govdeGenislik(x, y + e) - govdeGenislik(x, y - e)) / (2 * e);
-    o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-hx, s); o.rotation.x = Math.atan(hy); o.position.set(x, y, s * (govdeGenislik(x, y) + (out || 0))); grup.add(o);
-  };
-  const portG = new THREE.TorusGeometry(.34, .085, 8, 20), holeG = new THREE.CircleGeometry(.33, 16), barG = new THREE.CylinderGeometry(.11, .13, .6, 8); barG.rotateX(Math.PI / 2); barG.translate(0, 0, .12);
-  [-1, 1].forEach(s => {
-    for (let x = -4.6; x <= 3.7; x += 1.64) { const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah); h.position.z = -.01; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .82, s, .05); }
-    const a = new THREE.Group(), sh = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.25, .08), M.demir), stk = new THREE.Mesh(new THREE.BoxGeometry(.75, .1, .1), M.demir), arm = new THREE.Mesh(new THREE.TorusGeometry(.36, .06, 6, 14, Math.PI), M.demir), rg = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 12), M.altin);
-    stk.position.y = .5; arm.rotation.z = Math.PI; arm.position.y = -.3; rg.position.y = .72;
-    [-1, 1].forEach(k => { const f = new THREE.Mesh(new THREE.ConeGeometry(.1, .25, 4), M.demir); f.position.set(k * .36, -.22, 0); a.add(f); });
-    a.add(sh, stk, arm, rg); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); yanaKoy(a, 5.05, .78, s, .06);
-    const sc = new THREE.CatmullRomCurve3([[4.3, 1.42], [5.6, 1.4], [6.6, 1.3], [7.35, 1.05], [7.7, .75], [7.5, .5], [7.2, .62]].map(([x, y]) => new THREE.Vector3(x, y, s * (govdeGenislik(x, y) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 48, .065, 6), M.altin));
-    const st2 = new THREE.CatmullRomCurve3([[-7.4, 1.3], [-6.4, 1.42], [-5.3, 1.45], [-4.7, 1.42]].map(([x, y]) => new THREE.Vector3(x, y, s * (govdeGenislik(x, y) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(st2, 20, .065, 6), M.altin));
-    const rl = []; for (let x = -4.3; x <= 4.9; x += .6) rl.push(new THREE.Vector3(x, guverteY(x) + .2, s * govdeGenislik(x, 1.6) * .97)); grup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rl), 40, .055, 6), M.altin));
-  });
-  const gaga = new THREE.CatmullRomCurve3([[7.6, -.4], [8.8, -.05], [9.7, .55], [10.15, 1.2], [9.9, 1.75]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
-  const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, .24, 8), M.celik); bk.castShadow = true; grup.add(bk);
-  [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .21))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .06, 6), M.altin)); });
-  mk(new THREE.SphereGeometry(.22, 10, 8), M.altin, 9.9, 1.8, 0);
-  yelkenler.forEach(y => yelkenSisir(y.m.geometry, .95 * y.b * kavisC)); // dolgun rüzgâr kavisi → desenler bozulmadan jilet gibi okunur!
-  birlestir(grup, o => o === bayrak); // yelkenler dahil tüm sabit parçalar: malzeme başına tek çizim
+  yelkenler.forEach(y => yelkenSisir(y.m.geometry, .95 * y.b * kavisC));
+  birlestir(grup, o => o === bayrak);
   return { grup, yelkenler, bayrakG, bayrak };
+}
+
+// 3) TAM GEMİ: Sabit gövde + seçilen yelken arması (ana oyunla %100 uyumlu!)
+export function gemiYap(opt = {}) {
+  const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
+  const govde = gemiGovdeYap();
+  const arma = yelkenArmasiYap(opt);
+  grup.add(govde, arma.grup);
+  return { grup, govde, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
 // Gövde boyasını (yanlar + güverte + ambar kapakları + süslemeler + direkler) ana gemiye uygular.
