@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yelkenli Oyun · Birebir 3D Tasarım Önizleme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --serif:"Cinzel",Georgia,"Times New Roman",serif;
+  --yazi:#efe2c4;
+}
+html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--yazi)}
+#wrap{position:fixed;inset:0;cursor:grab}
+#wrap:active{cursor:grabbing}
+
+/* Sol üst bilgi rozetleri */
+#etiketler{position:fixed;top:14px;left:14px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:10}
+.rozet{padding:7px 13px;border-radius:3px;font:700 12px/1.2 var(--serif);letter-spacing:.6px;
+  background:linear-gradient(180deg,rgba(26,21,16,.90),rgba(13,11,9,.94));
+  border:1.5px solid #967c52;box-shadow:0 6px 18px rgba(0,0,0,.62)}
+.rozet.yeni{border-color:#ff8458;color:#ffe6b4;background:linear-gradient(180deg,rgba(48,20,14,.92),rgba(20,9,7,.95))}
+.rozet small{display:block;margin-top:3px;font:500 11px/1.2 -apple-system,sans-serif;color:#cbbba0;letter-spacing:0}
+
+/* Sağ kontrol paneli (Oyma Demir & Pirinç Tema) */
+#panel{position:fixed;top:14px;right:14px;bottom:14px;width:308px;z-index:12;
+  display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box;overflow-y:auto;
+  border-radius:4px;background:linear-gradient(180deg,rgba(24,19,15,.94),rgba(12,10,8,.96));
+  border:2px solid #8c734e;outline:2px solid #090705;box-shadow:0 16px 40px rgba(0,0,0,.82)}
+#panel h1{margin:0;font:700 14.5px/1.2 var(--serif);letter-spacing:1px;color:#f5dda6;text-transform:uppercase;border-bottom:1px solid rgba(180,148,92,.35);padding-bottom:8px}
+.bolum{display:flex;flex-direction:column;gap:6px;padding-bottom:9px;border-bottom:1px solid rgba(160,132,86,.24)}
+.bolum:last-child{border-bottom:none;padding-bottom:0}
+.bolum-ad{font:700 10.5px/1 var(--serif);letter-spacing:.9px;color:#cbb282;text-transform:uppercase}
+
+.btn-grup{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.btn-grup.tek{grid-template-columns:1fr}
+.btn{padding:7px 6px;border-radius:2px;border:1px solid #6e593c;background:linear-gradient(180deg,#282018,#14100b);
+  color:#e2cea6;font:700 10.5px/1.2 -apple-system,sans-serif;cursor:pointer;text-align:center;transition:all .12s}
+.btn:hover{border-color:#f0ce7c;color:#fff}
+.btn.aktif{border-color:#ff8458;background:linear-gradient(180deg,#6e2218,#360f0a);color:#fff4e8;box-shadow:0 0 10px rgba(255,95,55,.32)}
+
+.surgu{display:flex;flex-direction:column;gap:4px}
+.surgu-ust{display:flex;justify-content:space-between;font-size:11.5px;color:#d8c8aa}
+.surgu-ust b{color:#ffe4a0;font-variant-numeric:tabular-nums}
+input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer}
+
+.float-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.float-bar .btn{padding:5px 2px;font-size:10px}
+
+.secenek-satir{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#e4d4b8;cursor:pointer;user-select:none}
+.secenek-satir input{width:16px;height:16px;accent-color:#e0a442;cursor:pointer}
+
+#ozet{padding:9px 10px;border-radius:3px;background:rgba(8,6,5,.78);border:1px solid rgba(180,148,92,.45);font-size:11.5px;line-height:1.45}
+#ozet b{color:#ffe49c}
+.ipucu{font-size:11px;color:#b2a286;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+
+<div id="etiketler">
+  <div class="rozet">
+    SOL: MEVCUT BÜYÜK FIRKATEYN (1.14×)
+    <small>Oyundaki mevcut siyah gövdeli fırkateyn · Referans ölçek</small>
+  </div>
+  <div class="rozet yeni" id="yeni-rozet">
+    SAĞ: YENİ BÜYÜK GEMİ · Gövde 1.32× · Yelken Ek ×1.18
+    <small>Birebir oyun motoru · Aynı Koyu Lagün denizi &amp; 55° 2.5D kamera</small>
+  </div>
+</div>
+
+<div id="panel">
+  <h1>⚓ 3D Tasarım Önizleme</h1>
+
+  <div class="bolum">
+    <div class="bolum-ad">Hazır Seçenekler (A / B / C)</div>
+    <div class="btn-grup tek" id="preset-bar">
+      <button class="btn" data-preset="a">A · Dengeli Kalyon (Gövde 1.24× · Yelken ×1.14)</button>
+      <button class="btn aktif" data-preset="b">B · Dev Savaş Gemisi (Gövde 1.32× · Yelken ×1.20)</button>
+      <button class="btn" data-preset="c">C · İmparatorluk Amiral (Gövde 1.42× · Yelken ×1.28)</button>
+    </div>
+  </div>
+
+  <div class="bolum">
+    <div class="bolum-ad">Ölçek &amp; Yelken Ayarı (Canlı 3D)</div>
+    <label class="surgu">
+      <div class="surgu-ust"><span>Gövde Büyüklüğü</span><b id="v-govde">1.32×</b></div>
+      <input id="sl-govde" type="range" min="1.14" max="1.56" step="0.02" value="1.32">
+    </label>
+    <label class="surgu">
+      <div class="surgu-ust"><span>Ekstra Yelken &amp; Direk Büyüklüğü</span><b id="v-yelken">×1.20</b></div>
+      <input id="sl-yelken" type="range" min="1.00" max="1.45" step="0.02" value="1.20">
+    </label>
+    <label class="secenek-satir">
+      <span>2 Katlı (Üst Gabya) Yelken</span>
+      <input id="cb-cift" type="checkbox">
+    </label>
+  </div>
+
+  <div class="bolum">
+    <div class="bolum-ad">Yelken Paketi &amp; Float Kademesi</div>
+    <div class="btn-grup" id="paket-bar">
+      <button class="btn aktif" data-paket="kizil_korsan">☠ Kızıl</button>
+      <button class="btn" data-paket="zumrut_kraken">🧭 Zümrüt</button>
+      <button class="btn" data-paket="obsidyen_anka">🔥 Anka</button>
+    </div>
+    <div class="float-bar" id="float-bar">
+      <button class="btn aktif" data-fl="0.04">%4</button>
+      <button class="btn" data-fl="0.22">%22</button>
+      <button class="btn" data-fl="0.44">%44</button>
+      <button class="btn" data-fl="0.68">%68</button>
+      <button class="btn" data-fl="0.92">%92</button>
+    </div>
+  </div>
+
+  <div class="bolum">
+    <div class="bolum-ad">Kamera &amp; Seyir</div>
+    <label class="surgu">
+      <div class="surgu-ust"><span>Kamera Mesafesi</span><b id="v-zoom">142 m (Oyun İçi)</b></div>
+      <input id="sl-zoom" type="range" min="72" max="175" step="2" value="142">
+    </label>
+    <label class="secenek-satir">
+      <span>Gemileri Yavaş Döndür (360°)</span>
+      <input id="cb-don" type="checkbox">
+    </label>
+    <label class="secenek-satir">
+      <span>Arka Lagün Su İzi</span>
+      <input id="cb-iz" type="checkbox" checked>
+    </label>
+  </div>
+
+  <div id="ozet">
+    Toplam Yelken Etkisi: <b id="st-toplam">1.58×</b><br>
+    Mevcut Fırkateyn'e Göre: <b id="st-fark">+%16 Gövde · +%39 Yelken</b><br>
+    Onay Kodu: <b id="st-kod">Gövde 1.32× · Yelken ×1.20</b>
+  </div>
+  <div class="ipucu">Fareyle sürükleyerek gemileri çevirebilirsin · Tekerlek: Zoom</div>
+</div>
+
+<script type="module" src="/src/onizleme.js"></script>
+</body>
+</html>
