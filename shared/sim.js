@@ -30,7 +30,7 @@ export const AYAR = {
   sagBekleme: 2.5,          // E: sağ borda bekleme süresi (sn)
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 20.03,          // sabit seyir hızı (23.56'dan %15 azaltıldı)
+  azamiHiz: 22.53,          // sabit seyir hızı (20.03'ten +%12.5 artırıldı)
   donus: 1.48,              // dönüş hızı çarpanı (1.74'ten %15 daha azaltıldı → ağırbaşlı gemi dönüşü)
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   hasarSapma: .15,          // her vuruşta ±%15 rastgele hasar sapması (0.85× – 1.15×)
@@ -339,7 +339,7 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       off, sg, muhimmat,
       px: tx + dx * a - dz * l, pz: tz + dz * a + dx * l,
       h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
-      ft: AYAR.ucusSure * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid,
+      ft: AYAR.ucusSure * (.85 + .15 * Math.min(1, rr / AYAR.menzilMax)) * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid,
       hasar: bazHasar,
       kritikSans: stat?.kritik || 0,
       canCalma: stat?.canCalma || 0,
