@@ -6,7 +6,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   if (!canvas) return { ciz() {} };
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  const YARICAP = 620; // 480m Dev İmparatorluk Limanı + 9 Sinematik Ada takımadası harita yarıçapı (1240m×1240m!)
+  const YARICAP = 380; // %50 kompakt 10 adalı takımada harita yarıçapı (ferah deniz koridorları!)
 
   const dunyaToPx = (x, z) => [W / 2 + (x / YARICAP) * (W / 2 - 8), H / 2 + (z / YARICAP) * (H / 2 - 8)];
   const pxToDunya = (px, py) => ({

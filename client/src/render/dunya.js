@@ -16,16 +16,16 @@ import ada10AltinSelale from '../../../adalar/ada_10_altin_selale_adasi.webp';
 // 2.5D adalar: sıcak Akdeniz/Karayip izometrik temalı 3.04× Dev Kale Limanı + 9 Sinematik Kale/Korsan Adası!
 // Her ada kameraya dönük düzlemde durur; sığlık/kum geçişi ve piksel-doğru çarpışma görselin saydamlık siluetinden üretilir.
 const ADA_GORSEL = [
-  { url: ada01Imparatorluk, genislik: 480, en: 1162, boy: 852 }, // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (480m · 57.6m kapı!)
-  { url: ada02GunesBurcu,   genislik: 285, en: 1164, boy: 880 }, // 1: 02 — Güneş Burcu Tersane Kalesi
-  { url: ada03Armada,       genislik: 295, en: 1158, boy: 879 }, // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
-  { url: ada04Kurukafa,     genislik: 200, en: 1152, boy: 858 }, // 3: 04 — Kuru Kafa Mağarası Korsan İni
-  { url: ada05BatikKalyon,  genislik: 195, en: 1106, boy: 874 }, // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
-  { url: ada06Volkan,       genislik: 210, en: 1152, boy: 853 }, // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
-  { url: ada07GunesTapinagi,genislik: 198, en: 1021, boy: 828 }, // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
-  { url: ada08YelDegirmeni, genislik: 178, en: 1004, boy: 909 }, // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
-  { url: ada09KrakenDisi,   genislik: 190, en: 1080, boy: 828 }, // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
-  { url: ada10AltinSelale,  genislik: 202, en: 1152, boy: 860 }  // 9: 10 — Altın Şelale & Gizli Hazine Koyu
+  { url: ada01Imparatorluk, genislik: 248, en: 1162, boy: 852 }, // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (%50 kompakt · 29.8m kapı)
+  { url: ada02GunesBurcu,   genislik: 142, en: 1164, boy: 880 }, // 1: 02 — Güneş Burcu Tersane Kalesi
+  { url: ada03Armada,       genislik: 148, en: 1158, boy: 879 }, // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
+  { url: ada04Kurukafa,     genislik: 100, en: 1152, boy: 858 }, // 3: 04 — Kuru Kafa Mağarası Korsan İni
+  { url: ada05BatikKalyon,  genislik:  98, en: 1106, boy: 874 }, // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
+  { url: ada06Volkan,       genislik: 105, en: 1152, boy: 853 }, // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
+  { url: ada07GunesTapinagi,genislik:  99, en: 1021, boy: 828 }, // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
+  { url: ada08YelDegirmeni, genislik:  89, en: 1004, boy: 909 }, // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
+  { url: ada09KrakenDisi,   genislik:  95, en: 1080, boy: 828 }, // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
+  { url: ada10AltinSelale,  genislik: 101, en: 1152, boy: 860 }  // 9: 10 — Altın Şelale & Gizli Hazine Koyu
 ];
 
 const MPAY = .3; // maske kenar payı (geniş sığlık rafı için)

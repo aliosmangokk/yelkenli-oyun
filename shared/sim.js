@@ -47,23 +47,23 @@ export function hasarSapma(baz, rnd = Math.random) {
 // Adalar: x, z, yaklaşık çarpışma yarıçapı (asıl piksel-doğru çarpışma adaMaskeleri.js + dunya.js siluetinden gelir).
 // 0: 3.04× Altın Hilal İmparatorluk Kale Limanı (Başlangıç Başkenti) · 1–2: Bölgesel Kaleler · 3–9: 7 Hikâyeli Korsan Adası
 export const ADALAR = [
-  [0, -280, 192],    // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (480m Dev Başkent — Sv.5 Doğu Fırkateyn / Sv.6 rahat çıkış!)
-  [480, -180, 118],  // 1: 02 — Güneş Burcu Tersane Kalesi
-  [-485, -170, 122], // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
-  [-295, 225, 82],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
-  [285, 210, 80],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
-  [465, 390, 86],    // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
-  [-450, 385, 82],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
-  [255, 25, 74],     // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
-  [-240, 65, 78],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
-  [15, 390, 82]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
+  [0, -175, 98],     // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (248m · %50 kompakt · 29.8m kapı!)
+  [285, -110, 58],   // 1: 02 — Güneş Burcu Tersane Kalesi
+  [-290, -105, 60],  // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
+  [-195, 145, 42],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
+  [190, 140, 40],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
+  [315, 265, 44],    // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
+  [-305, 260, 42],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
+  [165, 15, 38],     // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
+  [-160, 35, 40],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
+  [10, 260, 42]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
 ];
-// Başlangıç limanı: 480m Altın Hilal İmparatorluk Limanı — 41.9m açık havuz payı, 57.6m ikiz kapı kanalı (en büyük gemi bile rahatça çıkar!)
+// Başlangıç limanı: 248m kompakt Altın Hilal İmparatorluk Limanı — 21.7m havuz payı, 29.8m ikiz kapı kanalı
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: 12, z: -208, h: -1.323 },         // 41.9m açık su paylı derin iç havuz merkezi, burnu ikiz kapıdan açık denize dönük
+  baslangic: { x: 6, z: -138, h: -1.323 },
   duvarlar: [],
-  guvenli: { x: 22, z: -172, r: 108 }               // dev iç havuz + 57.6m geniş ikiz deniz kapısı kanalı: PvP'siz güvenli tamir bölgesi
+  guvenli: { x: 12, z: -116, r: 58 }
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -413,8 +413,8 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   const minR = E.tip === 'boss' ? 95 : E.tip === 'kraken' ? 82 : ilk ? 68 : 74;
   for (let k = 0; k < 56; k++) {
     const a = rnd() * 6.283, r = minR + rnd() * (65 + k * 3.5);
-    const nx = Math.max(-520, Math.min(520, p.x + Math.cos(a) * r));
-    const nz = Math.max(-440, Math.min(520, p.z + Math.sin(a) * r));
+    const nx = Math.max(-330, Math.min(330, p.x + Math.cos(a) * r));
+    const nz = Math.max(-290, Math.min(330, p.z + Math.sin(a) * r));
     if (!adaya(nx, nz, 18) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
   }
   if (!bulundu) { E.x = 30; E.z = 10; }
@@ -436,8 +436,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     for (let k = 0; k < 28; k++) {
       const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
       const r = kaciyor ? 115 + rnd() * 65 : (E.tip === 'boss' || E.tip === 'buyuk' ? 85 : 60) + rnd() * (65 + k * 4);
-      const wx = Math.max(-520, Math.min(520, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
-      const wz = Math.max(-440, Math.min(520, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
+      const wx = Math.max(-330, Math.min(330, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
+      const wz = Math.max(-290, Math.min(330, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
       if (!adaya(wx, wz, 16) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
     }
     if (!secildi) { E.wx = 30; E.wz = 20; }
