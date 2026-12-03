@@ -131,76 +131,51 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
     };
 
     if (sekme === 'gemiler') {
-      const kartlar = GEMI_MODELLERI.map(m => {
+      const satirlar = GEMI_MODELLERI.map(m => {
         const sahip = (v.sahipGemiler || ['salopa']).includes(m.id);
         const aktif = (v.gemiModeli || 'salopa') === m.id;
         const inciMi = m.para === 'inci';
         const yetiyor = inciMi ? v.inci >= m.fiyat : v.altin >= m.fiyat;
         const fiyatYazi = m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat} İnci` : `${m.fiyat} Altın`;
-        const durumRozet = aktif
-          ? `<span class="gh-rozet aktif">✓ AKTİF GEMİ</span>`
-          : sahip
-          ? `<span class="gh-rozet sahip">✓ SAHİPSİN</span>`
-          : `<span class="gh-rozet ${inciMi ? 'inci' : 'altin'}">${fiyatYazi}</span>`;
         const btnHtml = aktif
-          ? `<button class="gh-btn aktif" disabled>✓ Şu An Denizde Kuşanılı</button>`
+          ? `<button class="ter-btn" disabled style="border-color:#58d898;color:#8cffc4">✓ Aktif Gemi</button>`
           : sahip
-          ? `<button class="gh-btn kusan" data-gemisec="${m.id}">⚓ Bu Gemiyi Kuşan</button>`
-          : `<button class="gh-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>★ Satın Al (${fiyatYazi})</button>`;
+          ? `<button class="ter-btn altin" data-gemisec="${m.id}">⚓ Kuşan</button>`
+          : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>`;
 
-        const canPct = Math.min(100, Math.round((m.maxHp / 275) * 100));
-        const topPct = Math.min(100, Math.round((m.toplamKap / 25) * 100));
-        const gucPct = Math.min(100, Math.round((((m.hasarC || 1) - 1) / .20) * 65 + ((m.menzilEk || 0) / 14) * 35 + 22));
-        const hizPct = Math.min(100, Math.round(((m.hizEk || 0) / 10) * 55 + ((m.donusEk || 0) / 14) * 45 + 28));
         const imgUrl = gemiPortreleri[m.id] || '';
         const efsane = m.kaliteSinif >= 5;
 
-        return `<div class="gemi-hero-kart${aktif ? ' aktif' : ''}${efsane ? ' efsane' : ''}" style="--renk:${m.renkKod}">
-          <div class="gh-vitrin">
+        return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}${aktif ? ' ben' : ''}" data-gemi-hover="${m.id}" style="border-color:${aktif ? '#58d898' : efsane ? m.renkKod : ''}">
+          <div class="ter-ikon kare-esya gemi-25d kalite-${m.kaliteSinif}" style="border-color:${m.renkKod}">
             ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : ''}
-            <div class="gh-vitrin-golge"></div>
-            <span class="gh-sinif">${efsane ? '★ ' : ''}${m.sinif}</span>
-            ${durumRozet}
-            <div class="gh-baslik-alt">
-              <b style="color:${m.renkKod}">${m.ad}</b>
-              <small>Doğal Kahverengi Meşe Gövde · Boyut ×${m.olcek.toFixed(2)} · Sade Keten Yelkenle Teslim</small>
-            </div>
           </div>
-          <div class="gh-govde">
-            <div class="gh-statlar">
-              <div class="gh-stat">
-                <div><span>Gövde Canı</span><b>${m.maxHp} HP</b></div>
-                <div class="gh-bar"><div style="width:${canPct}%;background:linear-gradient(90deg,#28b574,#72ffb8)"></div></div>
-              </div>
-              <div class="gh-stat">
-                <div><span>Top Kapasitesi</span><b>${m.toplamKap} Top (${m.solKap}+${m.sagKap}+${m.onKap})</b></div>
-                <div class="gh-bar"><div style="width:${topPct}%;background:linear-gradient(90deg,#d89e2c,#ffe28a)"></div></div>
-              </div>
-              <div class="gh-stat">
-                <div><span>Ateş Gücü &amp; Menzil</span><b>${m.hasarC > 1 ? `+%${Math.round((m.hasarC - 1) * 100)}` : 'Standart'}${m.menzilEk ? ` · +${m.menzilEk}m` : ''}</b></div>
-                <div class="gh-bar"><div style="width:${gucPct}%;background:linear-gradient(90deg,#d95238,#ff9a68)"></div></div>
-              </div>
-              <div class="gh-stat">
-                <div><span>Hız &amp; Manevra</span><b>+${m.hizEk || 0}% Hız · +${m.donusEk || 0}% Dönüş</b></div>
-                <div class="gh-bar"><div style="width:${hizPct}%;background:linear-gradient(90deg,#3aa6dc,#8ceeff)"></div></div>
-              </div>
-            </div>
-            ${m.dnaOzet ? `<div class="gh-arma">⚓ 3D Arma Mimarisi: <b>${m.dnaOzet}</b></div>` : ''}
-            <div class="gh-aciklama">${m.aciklama}</div>
-            ${btnHtml}
+          <div class="ter-bilgi">
+            <b style="color:${m.renkKod};font-size:14.5px">${efsane ? '★ ' : ''}${m.ad} · ${m.sinif} ${aktif ? '<span style="color:#6effb8;font-size:11px">· AKTİF</span>' : sahip ? '<span style="color:#ffd885;font-size:11px">· SAHİPSİN</span>' : ''}</b>
+            <small>Can <b>${m.maxHp}</b> · Top Kapasitesi <b style="color:#ffe082">${m.toplamKap} Top (${m.solKap}+${m.sagKap}+${m.onKap})</b> · Boyut ×${m.olcek.toFixed(2)}${m.hasarC > 1 ? ` · Hasar +%${Math.round((m.hasarC - 1) * 100)}` : ''}${m.menzilEk ? ` · +${m.menzilEk}m Menzil` : ''}</small>
+            ${m.dnaOzet ? `<small style="color:#ffd89a">⚓ 3D Arma: ${m.dnaOzet}</small>` : `<small>${m.aciklama}</small>`}
           </div>
+          ${btnHtml}
         </div>`;
       }).join('');
 
       icerik.innerHTML = `
         <div class="ter-ust-not">
-          <b>⚓ Tersane Gemi Vitrini</b> — Her gemi doğal <b>kahverengi meşe gövde</b> ve <b>sade yelkensiz donanımla</b> teslim edilir. Satın aldığın özel Float yelkenlerini Envanterden <b>[Z]</b> dilediğin gemiye takıp çıkarabilirsin.
+          <b>⚓ Tersane Gemi Modelleri</b> — Gemilerin üzerine fareyle gelerek <b>yüksek çözünürlüklü 2.5D oyun içi görünümünü</b> yakından inceleyebilirsin. Her gemi doğal kahverengi meşe gövde &amp; sade keten yelkenle teslim edilir.
         </div>
-        <div class="gemi-vitrin-izgara">${kartlar}</div>`;
+        <div class="ter-liste">${satirlar}</div>`;
 
+      icerik.querySelectorAll('[data-gemi-hover]').forEach(el => {
+        const m = GEMI_MODELLERI.find(x => x.id === el.dataset.gemiHover);
+        if (!m) return;
+        el.addEventListener('mouseenter', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
+        el.addEventListener('mousemove', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
+        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
+      });
       icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
         const sonuc = profil.gemiAl(b.dataset.gemial);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
+        env.tooltipGizle?.();
         gemiDegisti?.(sonuc.model, false);
         sesSat?.();
         bildir(`Yeni Gemi Alındı & Kuşanıldı: ${sonuc.model.ad} (${sonuc.model.maxHp} Can · ${sonuc.model.toplamKap} Top)!`, sonuc.model.renkKod);
@@ -208,6 +183,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
       }));
       icerik.querySelectorAll('[data-gemisec]').forEach(b => b.addEventListener('click', () => {
         if (!profil.gemiSec(b.dataset.gemisec)) return;
+        env.tooltipGizle?.();
         const m = GEMI_MODELLERI.find(x => x.id === b.dataset.gemisec);
         if (m) gemiDegisti?.(m, false);
         sesSat?.();
@@ -220,17 +196,16 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         const sahip = sahipSet.has(pkt.id);
         const yetiyor = v.inci >= pkt.fiyat;
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
-        return `<div class="ter-satir inci-kart" style="border-color:${sahip ? '#58d898' : pkt.renkKod}">
+        return `<div class="ter-satir inci-kart" data-yp-hover="${pkt.id}" style="border-color:${sahip ? '#58d898' : pkt.renkKod}">
           <div class="ter-ikon kare-esya kalite-3" style="border-color:${pkt.renkKod}">
             <img src="${imgUrl}" alt="${pkt.ad}">
           </div>
           <div class="ter-bilgi">
             <b style="color:${pkt.renkKod};font-size:14px">★ ${pkt.ad} ${sahip ? '<span style="color:#6effb8;font-size:11px">· SAHİPSİN</span>' : ''}</b>
             <small>${pkt.aciklama}</small>
-            <small style="color:#a8f0c0"><b>5 Float Kademesi Dahil (%4 · %22 · %44 · %68 · %92)</b> · Tüm Gemi Gövdelerine Takılır · Hız +%25 · Dönüş +%25</small>
+            <small style="color:#a8f0c0"><b>5 Float Kademesi Dahil (%4 · %22 · %44 · %68 · %92)</b> · Fareyle üzerine gelerek 5 Float aşınmasını anında gör!</small>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
-            <button class="ter-btn" data-paketbak="${pkt.id}">👁 5 Float Gör</button>
             ${sahip
               ? `<button class="ter-btn altin" data-paketbak="${pkt.id}">✓ Seç / Tak</button>`
               : `<button class="ter-btn inci" data-paketal="${pkt.id}" ${yetiyor ? '' : 'disabled'}>Al (${pkt.fiyat} İnci)</button>`}
@@ -238,13 +213,21 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Özel Float Yelken Paketleri</b> — Satın aldığın yelken paketinin <b>5 Float kademesi</b> Envanterindeki <b>[Z] Yelken</b> sekmesinde açılır ve mevcut gemine tek tıkla takılır.</div>
+        <div class="ter-ust-not"><b>★ Özel Float Yelken Paketleri</b> — Herhangi bir yelken paketinin üzerine fareyle gelerek <b>5 Float aşınma derecesini yan yana</b> anında önizleyebilirsin.</div>
         <div class="ter-liste">${paketSatirlar}</div>`;
 
+      icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
+        const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === el.dataset.ypHover);
+        if (!pkt) return;
+        el.addEventListener('mouseenter', e => env.yelkenPaketTooltipGoster?.(pkt, e));
+        el.addEventListener('mousemove', e => env.yelkenPaketTooltipGoster?.(pkt, e));
+        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
+      });
       icerik.querySelectorAll('[data-paketal]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.paketal;
         const sonuc = profil.yelkenPaketiAl(id);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
+        env.tooltipGizle?.();
         sesSat?.();
         ekonomiGuncelle?.();
         env.paketTak?.(id, 0, false);
@@ -252,6 +235,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
         ciz();
       }));
       icerik.querySelectorAll('[data-paketbak]').forEach(b => b.addEventListener('click', () => {
+        env.tooltipGizle?.();
         vitrinAc?.(b.dataset.paketbak);
       }));
     } else if (sekme === 'toplar') {

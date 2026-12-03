@@ -9,6 +9,7 @@ import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
+import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, uzakKaptanGemisi, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, kalkanBalonu } from './render/efektler.js';
@@ -138,12 +139,13 @@ function sandikTopla(idx) {
 }
 
 const gemiPortre = portreKur(R, ana.grup, document.getElementById('gemi-portre-cv'));
+hudIkonlariniUygula(R);
 let aktifArmaOpt = null;
 let aktifArmaAnahtar = 'klasik';
 function portreAyar() {
   return aktifArmaOpt && (aktifArmaOpt.yelkenOlcek || 1) > 1.15
-    ? { camPos: [30, 19.5, 43], camLook: [.8, 10.6, 0] }
-    : undefined;
+    ? { gorus: 62, bakY: 7.8 }
+    : { gorus: 44, bakY: 4.8 };
 }
 
 // ---- Envanter & Ekipman ----
@@ -169,10 +171,6 @@ const env = envanterKur({
     }
   },
   portreGuncelle: () => gemiPortre.guncelle(portreAyar()),
-  floatVitrinResimUret: (yelkenler, siyahBoya) => gemiPortre.floatVitriniUret(yelkenler, siyahBoya, (b, y) => {
-    govdeBoyaUygula(b || env.takili.govde);
-    yelkenFloatUygula(y || env.takili.yelken);
-  }, portreAyar()),
   bordalarDegisti(stat, ilk) {
     oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
     oyuncu.hizYuzde = stat.hizYuzde;

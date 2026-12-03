@@ -44,24 +44,26 @@ const SOK_HALKA = doku(128, 128, g => {
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 });
-// Sürekli 3D Kurdele Arka İz Dokusu (asla kopmaz, deniz rengiyle uyumlu lagün köpük + iki kenar V şeridi!)
+// Sürekli 3D Kurdele Arka İz Dokusu (derin okyanus V-dalga kabarması + belirgin parlak lagün köpük şeritleri!)
 const KURDELE_DOKU = doku(128, 128, g => {
   g.clearRect(0, 0, 128, 128);
-  // Yatay (U: 0..1 şerit eni boyunca): ortada yumuşak lagün köpüğü, kenarlarda belirgin zarif V dalga çizgileri
+  // Yatay (U: 0..1 şerit eni boyunca): belirgin parlak dış V dalga sırtları + ortada katmanlı köpük izi!
   const enGr = g.createLinearGradient(0, 0, 128, 0);
-  enGr.addColorStop(0,   'rgba(110, 218, 232, 0)');
-  enGr.addColorStop(.14, 'rgba(185, 244, 252, .85)');
-  enGr.addColorStop(.24, 'rgba(135, 224, 236, .42)');
-  enGr.addColorStop(.50, 'rgba(175, 240, 248, .58)');
-  enGr.addColorStop(.76, 'rgba(135, 224, 236, .42)');
-  enGr.addColorStop(.86, 'rgba(185, 244, 252, .85)');
-  enGr.addColorStop(1,   'rgba(110, 218, 232, 0)');
+  enGr.addColorStop(0,   'rgba(130, 228, 240, 0)');
+  enGr.addColorStop(.10, 'rgba(235, 252, 255, .98)');
+  enGr.addColorStop(.19, 'rgba(170, 240, 250, .72)');
+  enGr.addColorStop(.32, 'rgba(125, 218, 232, .44)');
+  enGr.addColorStop(.50, 'rgba(215, 250, 255, .78)');
+  enGr.addColorStop(.68, 'rgba(125, 218, 232, .44)');
+  enGr.addColorStop(.81, 'rgba(170, 240, 250, .72)');
+  enGr.addColorStop(.90, 'rgba(235, 252, 255, .98)');
+  enGr.addColorStop(1,   'rgba(130, 228, 240, 0)');
   g.fillStyle = enGr;
   g.fillRect(0, 0, 128, 128);
-  // Hafif doğal köpük dokusu (dikeyde kusursuz tekrarlanır)
-  for (let i = 0; i < 65; i++) {
-    const x = 14 + Math.random() * 100, y = Math.random() * 128, r = 2 + Math.random() * 5;
-    g.fillStyle = 'rgba(235, 253, 255, .28)';
+  // Doğal parlak köpük dalgacıkları (derinlik ve hareket hissi!)
+  for (let i = 0; i < 95; i++) {
+    const x = 10 + Math.random() * 108, y = Math.random() * 128, r = 2 + Math.random() * 6;
+    g.fillStyle = i % 3 === 0 ? 'rgba(255, 255, 255, .44)' : 'rgba(210, 248, 255, .32)';
     g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
   }
 });
@@ -188,11 +190,11 @@ export function efektlerKur(S) {
   const kurdeleler = new WeakMap();
   function kurdeleGuncelle(s, t, dt, olcek, oyuncuMu) {
     let K = kurdeleler.get(s);
-    if (!K) { K = kurdeleOlustur(oyuncuMu ? 46 : 26, oyuncuMu ? .72 : .46); kurdeleler.set(s, K); }
+    if (!K) { K = kurdeleOlustur(oyuncuMu ? 52 : 42, oyuncuMu ? .86 : .78); kurdeleler.set(s, K); }
     const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
-    const kx = s.x - c * 6.6 * olcek, kz = s.z - sn * 6.6 * olcek;
-    const omur = oyuncuMu ? 2.5 : 1.7;
-    const hizOran = Math.min(1.25, (s.v || 0) / 14);
+    const kx = s.x - c * 6.4 * olcek, kz = s.z - sn * 6.4 * olcek;
+    const omur = oyuncuMu ? 3.2 : 2.9;
+    const hizOran = Math.min(1.3, (s.v || 0) / 12);
 
     // Gemi dirilip uzağa ışınlandıysa eski kurdeleyi sıfırla (ekranı kesen çizgi olmasın!)
     if (K.noktalar.length && Math.hypot(kx - K.noktalar[0].x, kz - K.noktalar[0].z) > 35) {
@@ -205,7 +207,7 @@ export function efektlerKur(S) {
       if (K.noktalar[i].yas > omur) K.noktalar.pop();
     }
     // Gemi hareket ederken baş noktayı sürekli kıça yapıştır + belirli mesafede yeni düğüm ekle (sıfır boşluk!)
-    if (s.hp > 0 && s.v > .35) {
+    if (s.hp > 0 && s.v > .3) {
       if (!K.noktalar.length) {
         K.toplamDist = 0;
         const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: 0 };
@@ -216,7 +218,7 @@ export function efektlerKur(S) {
         K.toplamDist = ikinci.dist + d;
         const bas = { x: kx, z: kz, sx, sz, yas: 0, hiz: hizOran, olcek, dist: K.toplamDist };
         K.noktalar[0] = bas;
-        if (d >= (oyuncuMu ? 1.45 : 2.1)) {
+        if (d >= (oyuncuMu ? 1.35 : 1.55)) {
           K.noktalar.unshift({ ...bas });
           if (K.noktalar.length > K.N) K.noktalar.pop();
         }
@@ -228,23 +230,23 @@ export function efektlerKur(S) {
     K.mesh.visible = true;
 
     const ruzgar = s.hizSure > 0;
-    K.mat.uniforms.uColor.value.setRGB(ruzgar ? .76 : .66, ruzgar ? .98 : .94, 1.0);
+    K.mat.uniforms.uColor.value.setRGB(ruzgar ? .84 : .78, ruzgar ? 1.0 : .97, 1.0);
     for (let i = 0; i < K.N; i++) {
       const p = K.noktalar[Math.min(i, len - 1)];
       const k = Math.min(1, p.yas / omur);
       const gorunur = i < len ? 1 : 0;
-      // Kıçta gövde enine uyumlu ince başlangıç (1.05), kuyruğa doğru zarif lagün V-açılımı
-      const yariEn = (1.05 + k * 2.55 * (.58 + p.hiz * .52)) * p.olcek;
+      // Kıçta gövde enine uyumlu belirgin başlangıç (1.25), kuyruğa doğru derin lagün V-açılımı
+      const yariEn = (1.25 + k * 3.25 * (.62 + p.hiz * .50)) * p.olcek;
       const lx = p.x - p.sx * yariEn, lz = p.z - p.sz * yariEn;
       const rx = p.x + p.sx * yariEn, rz = p.z + p.sz * yariEn;
-      const ly = dalga(lx, lz, t) + .42, ry = dalga(rx, rz, t) + .42;
+      const ly = dalga(lx, lz, t) + .46, ry = dalga(rx, rz, t) + .46;
       const pi3 = i * 6;
       K.pos[pi3] = lx; K.pos[pi3 + 1] = ly; K.pos[pi3 + 2] = lz;
       K.pos[pi3 + 3] = rx; K.pos[pi3 + 4] = ry; K.pos[pi3 + 5] = rz;
 
-      // Başta yumuşak giriş, ortada net sürekli lagün izi, sonda pürüzsüz erime!
-      const giris = i === 0 ? .26 : Math.min(1, i / 2.2);
-      const a = gorunur * giris * Math.pow(1 - k, 1.38) * K.bazOp * Math.min(1, .38 + p.hiz * .72);
+      // Başta yumuşak giriş, ortada derin ve belirgin sürekli köpük izi, sonda pürüzsüz erime!
+      const giris = i === 0 ? .36 : Math.min(1, i / 1.8);
+      const a = gorunur * giris * Math.pow(1 - k, 1.18) * K.bazOp * Math.min(1, .55 + p.hiz * .60);
       K.alpha[i * 2] = a;
       K.alpha[i * 2 + 1] = a;
       const vCoord = p.dist * .15;
