@@ -12,7 +12,7 @@ import {
   DenizDurumu, KaptanSchema, NpcSchema, SandikSchema, FiciSchema
 } from '../schema/DenizDurumu.js';
 
-export const OYUN_SURUM = '3.0.0';
+export const OYUN_SURUM = '3.1.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -29,14 +29,14 @@ interface NpcTanim {
   inciSans: number;
 }
 
+// NPC sayısı yarıya düşürüldü: 2 aktif NPC + beklemedeki Sv.5 Amiral Boss!
 const NPC_TANIM: NpcTanim[] = [
   { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 75, olcek: 0.86, altin: 45, xp: 28, inci: 0, inciSans: 0 },
-  { id: 'npc_1', sv: 3, ad: 'SV.3 ORTA SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10, altin: 125, xp: 70, inci: 0, inciSans: 0.40 },
-  { id: 'npc_2', sv: 4, ad: 'SV.4 AĞIR FIRKATEYN', tip: 'buyuk', maxHp: 230, olcek: 1.24, altin: 185, xp: 110, inci: 0, inciSans: 0.70 },
+  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10, altin: 135, xp: 75, inci: 0, inciSans: 0.55 },
   { id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 420, olcek: 1.42, altin: 380, xp: 260, inci: 1, inciSans: 0 }
 ];
 
-const REFERANS_MERKEZ = { id: '', x: 0, z: -40, v: 0, h: 0, hp: 100 };
+const REFERANS_MERKEZ = { id: '', x: 0, z: 12, v: 0, h: 0, hp: 100 };
 
 interface OyuncuSim {
   id: string;
@@ -49,6 +49,7 @@ interface OyuncuSim {
   yelkenPaket: string;
   yelkenFloat: number;
   govde: string;
+  grupId: string;
   hedef: { x: number; z: number } | null;
   s: any;
   schema: KaptanSchema;
@@ -138,6 +139,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private sandikSim: SandikSim[] = [];
   private ficilarSim: FiciSim[] = [];
   private mermiler: any[] = [];
+  private gruplar = new Map<string, Set<string>>();
+  private grupSeq = 1;
   private salvoSeq = 1;
   private sandikSeq = 1;
   private ficiSeq = 1;
@@ -212,6 +215,60 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.bossCagir(oy?.ad || null);
     });
 
+    // ---- Grup Daveti & Eşit Ödül Bölüşüm Sistemi ----
+    this.onMessage('grup_davet', (client, veri: any) => {
+      const gonderen = this.oyuncuSim.get(client.sessionId);
+      const hedefId = String(veri?.hedefId || '');
+      const hedef = this.oyuncuSim.get(hedefId);
+      if (!gonderen || !hedef || hedef.id === gonderen.id) return;
+      if (gonderen.grupId && gonderen.grupId === hedef.grupId) {
+        gonderen.client.send('grup_bilgi', { mesaj: `${hedef.ad} zaten grubunda!` });
+        return;
+      }
+      const mevcutGrup = gonderen.grupId ? this.gruplar.get(gonderen.grupId) : null;
+      if (mevcutGrup && mevcutGrup.size >= 5) {
+        gonderen.client.send('grup_bilgi', { mesaj: 'Grup dolu! (En fazla 5 kaptan)' });
+        return;
+      }
+      hedef.client.send('grup_davet_geldi', { gonderenId: gonderen.id, gonderenAd: gonderen.ad });
+      gonderen.client.send('grup_bilgi', { mesaj: `🤝 ${hedef.ad} kaptanına grup daveti gönderildi!` });
+    });
+
+    this.onMessage('grup_cevap', (client, veri: any) => {
+      const alan = this.oyuncuSim.get(client.sessionId);
+      const gonderen = this.oyuncuSim.get(String(veri?.gonderenId || ''));
+      if (!alan || !gonderen || alan.id === gonderen.id) return;
+      if (!veri?.kabul) {
+        gonderen.client.send('grup_bilgi', { mesaj: `${alan.ad} grup davetini reddetti.` });
+        return;
+      }
+      if (alan.grupId) this.gruptanCikar(alan);
+      let gid = gonderen.grupId;
+      if (!gid || !this.gruplar.has(gid)) {
+        gid = 'grp_' + (this.grupSeq++);
+        this.gruplar.set(gid, new Set([gonderen.id]));
+        gonderen.grupId = gid;
+        gonderen.schema.grupId = gid;
+      }
+      const uyeler = this.gruplar.get(gid)!;
+      if (uyeler.size >= 5) {
+        alan.client.send('grup_bilgi', { mesaj: 'Grup dolmuş (maksimum 5 üye).' });
+        return;
+      }
+      uyeler.add(alan.id);
+      alan.grupId = gid;
+      alan.schema.grupId = gid;
+      for (const uid of uyeler) {
+        const u = this.oyuncuSim.get(uid);
+        if (u) u.client.send('grup_bilgi', { mesaj: `🤝 ${alan.ad} gruba katıldı! (${uyeler.size} Kaptan · NPC ödülleri eşit bölünür)` });
+      }
+    });
+
+    this.onMessage('grup_ayril', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (oy && oy.grupId) this.gruptanCikar(oy);
+    });
+
     // 20 Hz sunucu simülasyon döngüsü (50 ms sabit adım)
     this.setSimulationInterval((dtMs) => {
       this.adim(Math.min(0.1, dtMs / 1000));
@@ -264,6 +321,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       yelkenPaket: schema.yelkenPaket,
       yelkenFloat: schema.yelkenFloat,
       govde: schema.govde,
+      grupId: '',
       hedef: null,
       s,
       schema
@@ -279,9 +337,37 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
 
   onLeave(client: Client) {
+    const oy = this.oyuncuSim.get(client.sessionId);
+    if (oy && oy.grupId) this.gruptanCikar(oy);
     this.oyuncuSim.delete(client.sessionId);
     this.state.oyuncular.delete(client.sessionId);
     DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
+  }
+
+  private gruptanCikar(oy: OyuncuSim) {
+    const gid = oy.grupId;
+    if (!gid) return;
+    oy.grupId = '';
+    oy.schema.grupId = '';
+    const uyeler = this.gruplar.get(gid);
+    if (!uyeler) return;
+    uyeler.delete(oy.id);
+    if (uyeler.size <= 1) {
+      for (const kalanId of uyeler) {
+        const kalan = this.oyuncuSim.get(kalanId);
+        if (kalan) {
+          kalan.grupId = '';
+          kalan.schema.grupId = '';
+          kalan.client.send('grup_bilgi', { mesaj: `${oy.ad} gruptan ayrıldı · Grup dağıldı.` });
+        }
+      }
+      this.gruplar.delete(gid);
+    } else {
+      for (const kalanId of uyeler) {
+        const kalan = this.oyuncuSim.get(kalanId);
+        if (kalan) kalan.client.send('grup_bilgi', { mesaj: `${oy.ad} gruptan ayrıldı (${uyeler.size} Kaptan kaldı).` });
+      }
+    }
   }
 
   onDispose() {
@@ -426,6 +512,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } else if (hedefId && hedefTip === 'oyuncu') {
       const hOy = this.oyuncuSim.get(hedefId);
       if (hOy && hOy.id !== oy.id && hOy.s.hp > 0) {
+        if (oy.grupId && oy.grupId === hOy.grupId) {
+          oy.client.send('atis_red', { hata: 'grupDost' });
+          return;
+        }
         if (limanda(oy.s.x, oy.s.z) || limanda(hOy.s.x, hOy.s.z)) {
           oy.client.send('atis_red', { hata: 'limanPvp' });
           return;
@@ -553,9 +643,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.state.sandiklar.set(sd.id, sdSchema);
 
     if (t.tip === 'boss') {
-      for (const vid of sd.vuranlar) {
+      // Boss anlık +2 İnci ödülü: grup üyelerine eşit bölünür!
+      const aliciSet = new Set<string>(sd.vuranlar);
+      for (const vid of [...aliciSet]) {
         const k = this.oyuncuSim.get(vid);
-        if (k) k.client.send('boss_odul', { inci: 2, ad: t.ad });
+        if (k?.grupId && this.gruplar.has(k.grupId)) {
+          for (const uid of this.gruplar.get(k.grupId)!) aliciSet.add(uid);
+        }
+      }
+      const n = Math.max(1, aliciSet.size);
+      const payInci = Math.max(1, Math.round(2 / n));
+      for (const vid of aliciSet) {
+        const k = this.oyuncuSim.get(vid);
+        if (k) k.client.send('boss_odul', { inci: payInci, ad: t.ad, grupPay: n > 1 ? n : 0 });
       }
     } else if (this.bossNpc && this.bossNpc.s.hp <= 0) {
       this.state.bossSayac = Math.min(10, this.state.bossSayac + 1);
@@ -790,10 +890,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
           break;
         }
 
-        // 3b) Açık deniz PvP isabet kontrolü
+        // 3b) Açık deniz PvP isabet kontrolü (grup arkadaşlarına dost ateşi kapalı!)
         if (!vurdu && atici && !limanda(atici.s.x, atici.s.z)) {
           for (const hOy of canliOyuncular) {
             if (hOy.id === atici.id || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
+            if (atici.grupId && atici.grupId === hOy.grupId) continue;
             const onceki = hOy.s.hp;
             const r = isabet(hOy.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
             if (!r) continue;
@@ -897,6 +998,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
         for (const hOy of canliOyuncular) {
           if (hOy.id === f.sahipId || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
+          const sahipKontrol = this.oyuncuSim.get(f.sahipId);
+          if (sahipKontrol?.grupId && sahipKontrol.grupId === hOy.grupId) continue;
           if (Math.hypot(hOy.s.x - f.x, hOy.s.z - f.z) < AYAR.ficiYaricap) {
             patladi = true;
             const onceki = hOy.s.hp;
@@ -945,20 +1048,35 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (toplayan) {
         this.sandikSim.splice(i, 1);
         this.state.sandiklar.delete(sd.id);
-        const odulluler = new Set(sd.vuranlar);
-        odulluler.add(toplayan.id);
+        // Toplayan gruptaysa gruptaki TÜM üyelere ödül eşit bölünür (Altın / XP / İnci ÷ üye sayısı)!
+        const odulluler = new Set<string>();
+        let grupBol = 1;
+        if (toplayan.grupId && this.gruplar.has(toplayan.grupId)) {
+          const uyeler = [...this.gruplar.get(toplayan.grupId)!].filter(uid => this.oyuncuSim.has(uid));
+          grupBol = Math.max(1, uyeler.length);
+          for (const uid of uyeler) odulluler.add(uid);
+        } else {
+          odulluler.add(toplayan.id);
+        }
+        const payAltin = Math.max(1, Math.round(sd.altin / grupBol));
+        const payXp = Math.max(1, Math.round(sd.xp / grupBol));
+        const payInciBaz = sd.inci > 0 ? Math.floor(sd.inci / grupBol) : 0;
+        let kalanInci = sd.inci > 0 ? (sd.inci - payInciBaz * grupBol) : 0;
+
         for (const oid of odulluler) {
           const k = this.oyuncuSim.get(oid);
-          if (k) {
-            k.client.send('sandik_odul', {
-              id: sd.id,
-              altin: sd.altin,
-              inci: sd.inci,
-              xp: sd.xp,
-              npcTip: sd.npcTip,
-              toplayanAd: toplayan.ad
-            });
-          }
+          if (!k) continue;
+          const kisiInci = payInciBaz + (kalanInci > 0 ? 1 : 0);
+          if (kalanInci > 0) kalanInci--;
+          k.client.send('sandik_odul', {
+            id: sd.id,
+            altin: payAltin,
+            inci: kisiInci,
+            xp: payXp,
+            npcTip: sd.npcTip,
+            toplayanAd: toplayan.ad,
+            grupUyeSayisi: grupBol > 1 ? grupBol : 0
+          });
         }
         continue;
       }

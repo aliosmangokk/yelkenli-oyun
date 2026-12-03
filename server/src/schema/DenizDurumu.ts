@@ -7,7 +7,7 @@ export class KaptanSchema extends Schema {
   @type('uint16') batirilan: number = 0;
 
   @type('float32') x: number = -4;
-  @type('float32') z: number = -173;
+  @type('float32') z: number = -93;
   @type('float32') h: number = -1.89;
   @type('float32') v: number = 0;
 
@@ -31,6 +31,7 @@ export class KaptanSchema extends Schema {
   @type('string') yelkenPaket: string = '';
   @type('float32') yelkenFloat: number = 0.22;
   @type('string') govde: string = '#6a3c1d';
+  @type('string') grupId: string = '';
 }
 
 export class NpcSchema extends Schema {

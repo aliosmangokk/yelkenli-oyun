@@ -139,8 +139,72 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .aaa-alt-dolgu{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#4be8ff,#a8f8ff,#35b2e6);transition:width .08s linear}
 .aaa-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 
-/* ---- Sol Taraf Hedef & Saldıranlar Listesi (Q/W/E/R Altında Alt Alta Hizalı) ---- */
-#hedef-listesi{position:fixed;top:184px;left:14px;width:288px;display:flex;flex-direction:column;gap:7px;z-index:10;pointer-events:none}
+/* ---- Sol Taraf Grup & Hedef Paneli (Q/W/E/R Altında Alt Alta Hizalı) ---- */
+#sol-panel{position:fixed;top:184px;left:14px;width:292px;display:flex;flex-direction:column;gap:8px;z-index:11;pointer-events:none}
+#grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.grup-kart{pointer-events:auto;padding:8px 10px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(18,28,26,.94),rgba(10,14,14,.96));
+  border:1.5px solid #5a8c76;outline:1.5px solid #080b0a;
+  box-shadow:0 8px 20px rgba(0,0,0,.78),inset 0 1px 0 rgba(160,255,215,.18)}
+.grup-kart.davet{border-color:#ffd875;background:linear-gradient(180deg,rgba(42,30,14,.96),rgba(18,12,7,.98));
+  box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 18px rgba(255,204,90,.3)}
+.grup-baslik{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;
+  font:800 11px/1.1 var(--serif);letter-spacing:.7px;color:#b8ffe0;text-transform:uppercase}
+.grup-kart.davet .grup-baslik{color:#ffe69a}
+.grup-alt-not{font:600 10px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a8c8be;margin-bottom:6px}
+.grup-satir{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:3px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(150,210,190,.16);margin-bottom:4px;
+  font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eefaf6}
+.grup-satir:last-child{margin-bottom:0}
+.grup-satir-ad{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grup-nokta{width:7px;height:7px;border-radius:50%;background:#4eff9c;box-shadow:0 0 6px #4eff9c;flex-shrink:0}
+.grup-nokta.acik{background:#5ef0ff;box-shadow:0 0 6px #5ef0ff}
+.grup-btn{padding:4px 8px;border-radius:3px;border:1px solid #68c89c;background:linear-gradient(180deg,#1f5c43,#103425);
+  color:#d8ffec;font:700 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;flex-shrink:0;transition:all .12s}
+.grup-btn:hover{background:#2a7a59;color:#fff;border-color:#98ffd0}
+.grup-btn.red{border-color:#c85a4a;background:linear-gradient(180deg,#5e221b,#32100c);color:#ffd2c8}
+.grup-btn.red:hover{background:#802d24;color:#fff}
+.grup-btn.kucuk{padding:2.5px 6px;font-size:9.5px}
+.grup-btn-satir{display:flex;gap:6px;margin-top:6px}
+.grup-btn-satir .grup-btn{flex:1;padding:6px 8px;font-size:11px;text-align:center}
+
+/* ---- Jilet Gibi Net 2D Ekran-Uzayı Gemi & NPC İsim Plakaları (0 WebGL Bulanıklığı, 0 GPU Stutter!) ---- */
+#isim-katman{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.gemi-etiket{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);will-change:transform;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap;margin-left:0}
+.ge-kutu{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:4px 8px 5px;border-radius:5px;background:rgba(7,11,16,.84);
+  border:1.5px solid rgba(215,186,126,.72);box-shadow:0 4px 14px rgba(0,0,0,.85)}
+.ge-kutu.oyuncu{border-color:rgba(110,235,175,.85)}
+.ge-kutu.uzak{border-color:rgba(94,240,255,.85)}
+.ge-kutu.grup{border-color:#4eff9c;background:rgba(6,24,18,.88);box-shadow:0 4px 16px rgba(0,0,0,.88),0 0 10px rgba(78,255,156,.3)}
+.ge-kutu.dusman{border-color:rgba(235,96,76,.85)}
+.ge-kutu.boss{border-color:#ffd056;background:rgba(28,12,8,.90);box-shadow:0 4px 18px rgba(0,0,0,.9),0 0 12px rgba(255,190,60,.35)}
+.ge-kutu.kilitli{border-color:#ffe484;box-shadow:0 4px 18px rgba(0,0,0,.92),0 0 14px rgba(255,214,96,.55)}
+.ge-ust{display:flex;align-items:center;gap:6px;font:800 12.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.35px;color:#fff8e4;text-shadow:0 1.5px 3px #000,0 0 2px #000}
+.ge-kutu.uzak .ge-ust{color:#c4faff}
+.ge-kutu.grup .ge-ust{color:#9effca}
+.ge-kutu.dusman .ge-ust{color:#ffe4d8}
+.ge-kutu.boss .ge-ust{color:#ffe27a;font-size:13.5px}
+.ge-rozet{padding:1.5px 4.5px;border-radius:3px;font:800 9.5px/1 -apple-system,sans-serif;letter-spacing:.4px;
+  background:#1c7a4e;color:#e0fff0;border:1px solid #6effb8;display:none}
+.ge-kutu.grup .ge-rozet{display:inline-block}
+.ge-hp-yazi{font:800 11px/1 -apple-system,sans-serif;color:#ffffff;opacity:.92;font-variant-numeric:tabular-nums}
+.ge-bar{position:relative;width:136px;height:7px;border-radius:2px;overflow:hidden;background:#0a0b0d;border:1px solid rgba(255,255,255,.22)}
+.ge-kutu.boss .ge-bar{width:176px;height:8.5px}
+.ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;background:#f0b84a}
+.ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(180deg,#70f0ae,#22a86b 65%,#126942)}
+.ge-kutu.dusman .ge-bar-dolgu,.ge-kutu.boss .ge-bar-dolgu{background:linear-gradient(180deg,#ff7f6e,#cc2a20 65%,#7a140e)}
+.ge-kutu.uzak .ge-bar-dolgu{background:linear-gradient(180deg,#72f0ff,#26a6d0 65%,#146080)}
+.ge-kutu.grup .ge-bar-dolgu{background:linear-gradient(180deg,#7cffb8,#28c474 65%,#137a46)}
+.ge-bar-dolgu.orta{background:linear-gradient(180deg,#ffe080,#d89624 65%,#8a5510)}
+.ge-bar-dolgu.dusuk{background:linear-gradient(180deg,#ff8a75,#dc3528 65%,#7d140e)}
+.ge-alt-bar{width:136px;height:3px;border-radius:1px;overflow:hidden;background:rgba(0,0,0,.6);display:none}
+.ge-alt-bar.acik{display:block}
+.ge-alt-dolgu{height:100%;width:0%;background:#60ecff}
+.ge-alt-dolgu.tamir{background:#6effb8}
+
 .hedef-kart{pointer-events:auto;cursor:pointer;padding:6px 10px 7px;border-radius:3px;
   background:linear-gradient(180deg,rgba(32,18,16,.92),rgba(14,9,8,.95));
   border:1.5px solid #8a5a3a;outline:1.5px solid #0b0806;
@@ -745,8 +809,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   </div>
 </div>
 
-<!-- Sol Taraf Hedef & Bize Ateş Edenler Listesi (Alt Alta Hizalı) -->
-<div id="hedef-listesi"></div>
+<!-- Jilet Gibi Net 2D Gemi & NPC İsim Plakaları Katmanı -->
+<div id="isim-katman"></div>
+
+<!-- Sol Taraf Grup Daveti + Hedef & Bize Ateş Edenler Paneli -->
+<div id="sol-panel">
+  <div id="grup-davet-kutu"></div>
+  <div id="grup-panel"></div>
+  <div id="hedef-listesi"></div>
+</div>
 
 <div id="ganimet-toast"></div>
 

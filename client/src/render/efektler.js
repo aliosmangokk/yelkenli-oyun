@@ -554,298 +554,131 @@ export function efektlerKur(S) {
   return e;
 }
 
-// AAA Deniz Savaşı Can Baremi: oyma demir & antik pirinç çerçeve, gecikmeli hasar izi (damage trail),
-// 5 segmentli ölçek çentikleri, gemi adı & sayısal can, entegre kalkan/tamir alt şeridi, hedef kilit vurgusu.
-export function canCubugu(S, ayar = {}) {
+// Jilet gibi net 2D Ekran-Uzayı İsim & Can Plakası (WebGL Sprite bulanıklığı yok, 0 CanvasTexture yüklemesi → daha yüksek FPS!)
+let _canKamera = null;
+let _canKatman = null;
+const _canProj = new THREE.Vector3();
+
+export function canCubuguKameraAyarla(kamera, katmanEl = null) {
+  _canKamera = kamera;
+  _canKatman = katmanEl || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
+}
+
+export function canCubugu(_S, ayar = {}) {
   const opt = typeof ayar === 'string'
     ? { tip: ayar === '#4fb3e8' ? 'oyuncu' : 'dusman', ad: ayar === '#4fb3e8' ? 'SANCAK GEMİSİ' : 'KORSAN FIRKATEYNİ' }
     : ayar;
-  const tip = opt.tip || 'dusman';
-  let ad = (opt.ad || (tip === 'oyuncu' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
+  const tip = opt.tip || 'dusman'; // 'oyuncu' | 'uzak' | 'dusman' | 'boss'
+  let ad = (opt.ad || (tip === 'oyuncu' || tip === 'uzak' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
   let maxCan = opt.maxCan || 100;
+  let grupta = false;
 
-  const W = 520, H = 132, HD = 2;
-  const c = document.createElement('canvas'); c.width = Math.round(W * HD); c.height = Math.round(H * HD);
-  const g = c.getContext('2d');
-  g.scale(HD, HD);
-  const t = new THREE.CanvasTexture(c);
-  t.generateMipmaps = false;
-  t.minFilter = THREE.LinearFilter;
-  t.magFilter = THREE.LinearFilter;
-  const mat = new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, fog: false });
-  const s = new THREE.Sprite(mat);
-  const bazW = tip === 'oyuncu' ? 36.5 : 33.5, bazH = bazW * (H / W);
-  s.scale.set(bazW, bazH, 1);
-  s.renderOrder = 11;
-  S.add(s);
+  // Eski s.position.set(...) ve s.visible API'sini %100 koruyan sıfır-GPU vekil düğüm
+  const s = new THREE.Object3D();
+  s.visible = true;
 
-  let hp = 1, hayalet = 1, bekle = 0, parla = 0, animSaat = 0;
-  let sonDurum = '';
+  const katman = _canKatman || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
+  const el = typeof document !== 'undefined' ? document.createElement('div') : null;
+  let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, altBarEl = null, altDolguEl = null;
+  if (el && katman) {
+    el.className = 'gemi-etiket';
+    el.innerHTML = `<div class="ge-kutu ${tip}">
+      <div class="ge-ust"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span><span class="ge-hp-yazi"></span></div>
+      <div class="ge-bar"><div class="ge-bar-iz"></div><div class="ge-bar-dolgu"></div></div>
+      <div class="ge-alt-bar"><div class="ge-alt-dolgu"></div></div>
+    </div>`;
+    katman.appendChild(el);
+    kutuEl = el.firstElementChild;
+    adEl = el.querySelector('.ge-ad');
+    hpEl = el.querySelector('.ge-hp-yazi');
+    izEl = el.querySelector('.ge-bar-iz');
+    dolguEl = el.querySelector('.ge-bar-dolgu');
+    altBarEl = el.querySelector('.ge-alt-bar');
+    altDolguEl = el.querySelector('.ge-alt-dolgu');
+    adEl.textContent = ad;
+    hpEl.textContent = `${maxCan}/${maxCan}`;
+  }
 
-  function cizTuval(kalkanOran, tamirAktif, kilitli, zaman) {
-    g.clearRect(0, 0, W, H);
+  let hp = 1, hayalet = 1, bekle = 0;
+  let sonHpYazi = '', sonKilit = false, sonGorunur = true;
+
+  function barGuncelle(kalkanOran, tamirAktif, kilitli) {
+    if (!el) return;
     const v = Math.max(0, Math.min(1, hp));
     const h = Math.max(v, Math.min(1, hayalet));
-    const kritik = v > 0 && v <= .26;
-    const nabiz = kritik ? .5 + .5 * Math.sin(zaman * 9) : 0;
-
-    // Kilitli düşman dış aura & nişangâh köşeleri
-    const bx = 74, by = 54, bw = 416, bh = 36;
-    if (kilitli) {
-      g.save();
-      g.shadowColor = 'rgba(245,190,90,.92)'; g.shadowBlur = 14;
-      g.strokeStyle = '#ffdc8a'; g.lineWidth = 4.5;
-      // Sol-sağ keskin hedef köşeleri
-      g.beginPath();
-      g.moveTo(16, 26); g.lineTo(6, 26); g.lineTo(6, 106); g.lineTo(16, 106);
-      g.moveTo(W - 16, 26); g.lineTo(W - 6, 26); g.lineTo(W - 6, 106); g.lineTo(W - 16, 106);
-      g.stroke();
-      g.restore();
+    const pct = (v * 100).toFixed(1) + '%';
+    const izPct = (h * 100).toFixed(1) + '%';
+    dolguEl.style.width = pct;
+    izEl.style.width = izPct;
+    if (tip === 'oyuncu' || grupta) {
+      dolguEl.classList.toggle('orta', v <= .5 && v > .26);
+      dolguEl.classList.toggle('dusuk', v <= .26);
     }
-
-    // ---- ÜST ŞERİT: 2× Retina Net Korsan Adı + Sayısal HP (270m kamerada jilet gibi okunur!) ----
-    g.save();
-    g.lineJoin = 'round';
-    g.miterLimit = 2;
-    g.textBaseline = 'alphabetic';
-
-    // Yazı arkasında hafif koyu okuma şeridi (turkuaz deniz üstünde %100 kontrast sağlar!)
-    const ustGr = g.createLinearGradient(bx - 6, 0, bx + bw + 6, 0);
-    ustGr.addColorStop(0, 'rgba(6,10,14,.74)');
-    ustGr.addColorStop(.55, 'rgba(6,10,14,.62)');
-    ustGr.addColorStop(1, 'rgba(6,10,14,.74)');
-    g.fillStyle = ustGr;
-    g.beginPath();
-    g.roundRect(bx - 4, by - 42, bw + 8, 34, 6);
-    g.fill();
-
-    // Korsan / Gemi Adı (kalın, dengeli punto — uzun isimler otomatik sığar!)
-    g.font = tip === 'oyuncu'
-      ? '800 28px -apple-system, BlinkMacSystemFont, "Segoe UI", "Trebuchet MS", sans-serif'
-      : '800 24px -apple-system, BlinkMacSystemFont, "Segoe UI", "Trebuchet MS", sans-serif';
-    g.textAlign = 'left';
-    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
-    g.lineWidth = 6.5; g.strokeStyle = 'rgba(5,4,3,.98)';
-    g.strokeText(ad, bx + 6, by - 14, bw - 144);
-    g.shadowBlur = 0; g.shadowOffsetY = 0;
-    g.fillStyle = tip === 'oyuncu' ? '#fff7dc' : kilitli ? '#ffe396' : '#f7edd6';
-    g.fillText(ad, bx + 6, by - 14, bw - 144);
-
-    // Sayısal Can Değeri
-    g.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    g.textAlign = 'right';
-    const hpSayi = Math.ceil(v * maxCan);
-    const hpYazi = `${hpSayi} / ${maxCan}`;
-    g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
-    g.lineWidth = 6; g.strokeStyle = 'rgba(5,4,3,.98)';
-    g.strokeText(hpYazi, bx + bw - 6, by - 14);
-    g.shadowBlur = 0; g.shadowOffsetY = 0;
-    g.fillStyle = kritik ? '#ff9685' : '#ffffff';
-    g.fillText(hpYazi, bx + bw - 6, by - 14);
-    g.restore();
-
-    // ---- ANA ÇUBUK ARKA PLAN & OYMA DEMİR ÇERÇEVE ----
-    // Dış gölge
-    g.save();
-    g.fillStyle = 'rgba(4,3,2,.95)';
-    g.fillRect(bx - 6, by - 6, bw + 12, bh + 12);
-
-    // Oksitlenmiş antik pirinç çift çerçeve
-    const cerceveGr = g.createLinearGradient(0, by - 4, 0, by + bh + 4);
-    if (kilitli) {
-      cerceveGr.addColorStop(0, '#ffe29c'); cerceveGr.addColorStop(.5, '#c8923a'); cerceveGr.addColorStop(1, '#5c3c16');
-    } else if (kritik) {
-      cerceveGr.addColorStop(0, `rgb(${Math.round(210 + nabiz * 45)},${Math.round(90 - nabiz * 30)},${Math.round(65 - nabiz * 20)})`);
-      cerceveGr.addColorStop(1, '#4a1814');
-    } else {
-      cerceveGr.addColorStop(0, '#d8bc82'); cerceveGr.addColorStop(.45, '#8e7449'); cerceveGr.addColorStop(1, '#3e3222');
+    const yazi = `${Math.ceil(v * maxCan)}/${maxCan}`;
+    if (yazi !== sonHpYazi) { sonHpYazi = yazi; hpEl.textContent = yazi; }
+    if (kilitli !== sonKilit) { sonKilit = kilitli; kutuEl.classList.toggle('kilitli', kilitli); }
+    const altAcik = kalkanOran > .005 || tamirAktif;
+    altBarEl.classList.toggle('acik', altAcik);
+    if (kalkanOran > .005) {
+      altDolguEl.classList.remove('tamir');
+      altDolguEl.style.width = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
+    } else if (tamirAktif) {
+      altDolguEl.classList.add('tamir');
+      altDolguEl.style.width = pct;
     }
-    g.fillStyle = cerceveGr;
-    g.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
-
-    // İç derin oluk
-    const oluk = g.createLinearGradient(0, by, 0, by + bh);
-    oluk.addColorStop(0, '#0a0908'); oluk.addColorStop(.5, '#171411'); oluk.addColorStop(1, '#0e0c0a');
-    g.fillStyle = oluk;
-    g.fillRect(bx, by, bw, bh);
-
-    // 1) Gecikmeli Hasar İzi (Beyaz-Altın Eriyen Bant)
-    if (h > v + .003) {
-      const izGr = g.createLinearGradient(0, by, 0, by + bh);
-      izGr.addColorStop(0, '#fff7dc'); izGr.addColorStop(.55, '#f2b84b'); izGr.addColorStop(1, '#b85a1c');
-      g.fillStyle = izGr;
-      g.fillRect(bx, by, bw * h, bh);
-    }
-
-    // 2) Ana Can Dolgusu (Çok katmanlı metalik degrade)
-    if (v > 0) {
-      const dolgu = g.createLinearGradient(0, by, 0, by + bh);
-      if (tip === 'oyuncu') {
-        if (v > .5) { dolgu.addColorStop(0, '#72f0b0'); dolgu.addColorStop(.38, '#28b878'); dolgu.addColorStop(.82, '#14784d'); dolgu.addColorStop(1, '#0b4a30'); }
-        else if (v > .26) { dolgu.addColorStop(0, '#ffe082'); dolgu.addColorStop(.42, '#e2a12b'); dolgu.addColorStop(.85, '#9e6214'); dolgu.addColorStop(1, '#5e3608'); }
-        else { dolgu.addColorStop(0, '#ff8e7a'); dolgu.addColorStop(.4, '#dc3528'); dolgu.addColorStop(.85, '#8f1912'); dolgu.addColorStop(1, '#4f0c08'); }
-      } else {
-        if (v > .26) { dolgu.addColorStop(0, '#ff7866'); dolgu.addColorStop(.38, '#cc2c22'); dolgu.addColorStop(.82, '#851610'); dolgu.addColorStop(1, '#4a0b08'); }
-        else { dolgu.addColorStop(0, '#ffaa7a'); dolgu.addColorStop(.4, '#e62e1e'); dolgu.addColorStop(.85, '#8a120a'); dolgu.addColorStop(1, '#450704'); }
-      }
-      g.fillStyle = dolgu;
-      g.fillRect(bx, by, bw * v, bh);
-
-      // Üst ince parlak cam/metal yansıması
-      const cam = g.createLinearGradient(0, by, 0, by + bh * .48);
-      cam.addColorStop(0, 'rgba(255,255,255,.38)'); cam.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = cam;
-      g.fillRect(bx, by, bw * v, bh * .48);
-
-      // Canın bittiği uçta parlak keskin ışık çizgisi
-      if (v < .995) {
-        g.fillStyle = 'rgba(255,248,225,.82)';
-        g.fillRect(bx + bw * v - 2, by, 2.2, bh);
-      }
-    }
-
-    // 3) Tamir Aktifken Zümrüt Yenilenme Parıltısı
-    if (tamirAktif && v > 0) {
-      const kay = ((zaman * 180) % (bw + 90)) - 45;
-      const tGr = g.createLinearGradient(bx + kay - 40, 0, bx + kay + 40, 0);
-      tGr.addColorStop(0, 'rgba(130,255,195,0)'); tGr.addColorStop(.5, 'rgba(170,255,215,.55)'); tGr.addColorStop(1, 'rgba(130,255,195,0)');
-      g.fillStyle = tGr;
-      g.fillRect(bx, by, bw * v, bh);
-    }
-
-    // 4) 5 Segmentli Ölçek Çentikleri (%20, %40, %60, %80 — %50 ana çentik vurgulu)
-    for (let i = 1; i < 5; i++) {
-      const x = bx + (bw * i) / 5;
-      g.fillStyle = 'rgba(8,6,4,.72)';
-      g.fillRect(x - 1, by, 2, bh);
-      g.fillStyle = 'rgba(225,198,142,.22)';
-      g.fillRect(x + 1, by, 1, bh * .65);
-    }
-    // Orta %50 küçük pirinç üçgen çentik
-    const mx = bx + bw * .5;
-    g.fillStyle = '#d8bc82';
-    g.beginPath(); g.moveTo(mx - 4, by - 3); g.lineTo(mx + 4, by - 3); g.lineTo(mx, by + 3); g.closePath(); g.fill();
-
-    // 5) Darbe Parlaması (İsabet anında beyaz flaş)
-    if (parla > .01) {
-      g.fillStyle = `rgba(255,250,230,${(parla * .68).toFixed(3)})`;
-      g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-    }
-
-    // 6) Alt Entegre İkinci Şerit (Kalkan Süresi veya Tamir Durumu)
-    const sy = by + bh + 6, sh = 7;
-    if (kalkanOran > .005 || tamirAktif) {
-      g.fillStyle = 'rgba(8,6,4,.85)';
-      g.fillRect(bx - 2, sy - 1, bw + 4, sh + 2);
-      if (kalkanOran > .005) {
-        const kGr = g.createLinearGradient(bx, 0, bx + bw, 0);
-        kGr.addColorStop(0, '#5ef0ff'); kGr.addColorStop(.5, '#9bf7ff'); kGr.addColorStop(1, '#36b5e8');
-        g.fillStyle = kGr;
-        g.fillRect(bx, sy, bw * Math.min(1, kalkanOran), sh);
-      } else if (tamirAktif) {
-        const a = .55 + .45 * Math.sin(zaman * 7);
-        g.fillStyle = `rgba(110,255,180,${a.toFixed(2)})`;
-        g.fillRect(bx, sy, bw, sh);
-      }
-    }
-
-    // ---- SOL UÇ: OYMA ANTİK PİRİNÇ ARMA MADALYONU ----
-    const cx = 42, cy = by + bh / 2, r = 28;
-    // Dış koyu gölge & pirinç halka
-    g.beginPath(); g.arc(cx, cy, r + 3, 0, 6.283); g.fillStyle = '#0a0806'; g.fill();
-    const halkaGr = g.createLinearGradient(cx, cy - r, cx, cy + r);
-    halkaGr.addColorStop(0, kilitli ? '#ffe39a' : '#dfbe7e'); halkaGr.addColorStop(.5, '#8c7042'); halkaGr.addColorStop(1, '#3b2e1c');
-    g.beginPath(); g.arc(cx, cy, r + 1, 0, 6.283); g.fillStyle = halkaGr; g.fill();
-    // İç koyu yağlıboya fon
-    const icGr = g.createRadialGradient(cx, cy - 5, 2, cx, cy, r - 3);
-    if (tip === 'oyuncu') { icGr.addColorStop(0, '#2a5a52'); icGr.addColorStop(1, '#0b1c1a'); }
-    else { icGr.addColorStop(0, '#5e231d'); icGr.addColorStop(1, '#180908'); }
-    g.beginPath(); g.arc(cx, cy, r - 3, 0, 6.283); g.fillStyle = icGr; g.fill();
-
-    // Arma ikonu: Oyuncu = Altın Pusula/Taç · Düşman = Çapraz Kılıç/Korsan Arması
-    g.strokeStyle = '#f0d8a2'; g.fillStyle = '#f0d8a2'; g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
-    if (tip === 'oyuncu') {
-      // Kraliyet / Kaptan Yıldız-Pusula
-      g.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4 - Math.PI / 2, rr = i % 2 === 0 ? 12 : 4.5;
-        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
-        i === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
-      }
-      g.closePath(); g.fill();
-      g.beginPath(); g.arc(cx, cy, 3, 0, 6.283); g.fillStyle = '#15302c'; g.fill();
-    } else {
-      // Çapraz korsan kılıçları
-      g.beginPath();
-      g.moveTo(cx - 10, cy - 10); g.lineTo(cx + 10, cy + 10);
-      g.moveTo(cx + 10, cy - 10); g.lineTo(cx - 10, cy + 10);
-      g.stroke();
-      g.lineWidth = 2.6;
-      g.beginPath();
-      g.moveTo(cx - 10, cy + 5); g.lineTo(cx - 5, cy + 10);
-      g.moveTo(cx + 10, cy + 5); g.lineTo(cx + 5, cy + 10);
-      g.stroke();
-    }
-
-    // Sağ uç süsleme perçini
-    g.fillStyle = '#d4b578';
-    g.beginPath(); g.moveTo(bx + bw + 3, by + bh / 2 - 5); g.lineTo(bx + bw + 10, by + bh / 2); g.lineTo(bx + bw + 3, by + bh / 2 + 5); g.closePath(); g.fill();
-    g.restore();
-
-    t.needsUpdate = true;
   }
 
   const ciz = v => {
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) { bekle = .28; parla = 1; }
-    else if (yeni > hp + .001) { hayalet = Math.max(hayalet, yeni); }
+    if (yeni < hp - .001) bekle = .26;
+    else if (yeni > hp + .001) hayalet = Math.max(hayalet, yeni);
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
-    cizTuval(0, false, false, 0);
-    sonDurum = '';
+    barGuncelle(0, false, sonKilit);
   };
 
   function guncelle(v, dt, durum = {}) {
+    if (!el) return;
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) { bekle = .28; parla = 1; }
+    if (yeni < hp - .001) bekle = .26;
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
     if (bekle > 0) bekle = Math.max(0, bekle - dt);
-    else if (hayalet > hp) hayalet = Math.max(hp, hayalet - dt * .48);
-    if (parla > 0) parla = Math.max(0, parla - dt * 4.5);
+    else if (hayalet > hp) hayalet = Math.max(hp, hayalet - dt * .55);
 
-    const kalkanOran = durum.kalkanOran || 0;
-    const tamirAktif = !!durum.tamirAktif;
-    const kilitli = !!durum.kilitli;
-    const zaman = durum.t || 0;
-
-    // Kilitli düşman barı hafifçe öne çıksın
-    const olcek = kilitli ? 1.12 : 1;
-    s.scale.set(bazW * olcek, bazH * olcek, 1);
-
-    const kritik = hp > 0 && hp <= .26;
-    const animasyonlu = hayalet > hp + .002 || parla > .01 || kritik || tamirAktif;
-    const imza = `${Math.round(hp * 200)}|${Math.round(kalkanOran * 40)}|${tamirAktif ? 1 : 0}|${kilitli ? 1 : 0}`;
-    animSaat += dt;
-    // Durum değiştiğinde ANINDA çiz; devam eden animasyonlarda 16 FPS throttle ile CPU/GPU yükünü %75 azalt!
-    if (imza !== sonDurum || (animasyonlu && animSaat >= .062)) {
-      sonDurum = imza;
-      animSaat = 0;
-      cizTuval(kalkanOran, tamirAktif, kilitli, zaman);
+    if (!s.visible || !_canKamera) {
+      if (sonGorunur) { el.style.display = 'none'; sonGorunur = false; }
+      return;
     }
+
+    _canProj.copy(s.position).project(_canKamera);
+    const ekranda = _canProj.z < 1 && Math.abs(_canProj.x) < 1.15 && Math.abs(_canProj.y) < 1.15;
+    if (!ekranda) {
+      if (sonGorunur) { el.style.display = 'none'; sonGorunur = false; }
+      return;
+    }
+    if (!sonGorunur) { el.style.display = 'flex'; sonGorunur = true; }
+    const sx = ((_canProj.x + 1) * 0.5 * innerWidth);
+    const sy = ((1 - _canProj.y) * 0.5 * innerHeight);
+    el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    barGuncelle(durum.kalkanOran || 0, !!durum.tamirAktif, !!durum.kilitli);
   }
 
-  const maxCanAyarla = n => { maxCan = Math.max(1, Math.round(n || 100)); sonDurum = ''; cizTuval(0, false, false, 0); };
+  const maxCanAyarla = n => { maxCan = Math.max(1, Math.round(n || 100)); sonHpYazi = ''; barGuncelle(0, false, sonKilit); };
   const adAyarla = yeniAd => {
     const temiz = String(yeniAd || '').trim();
-    const guncel = (temiz || (tip === 'oyuncu' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
+    const guncel = (temiz || (tip === 'oyuncu' || tip === 'uzak' ? 'KAPTAN' : 'KORSAN GEMİSİ')).toLocaleUpperCase('tr-TR');
     if (guncel === ad) return;
     ad = guncel;
-    sonDurum = '';
-    cizTuval(0, false, false, 0);
+    if (adEl) adEl.textContent = ad;
   };
-  cizTuval(0, false, false, 0);
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla };
+  const grupAyarla = aktif => {
+    grupta = !!aktif;
+    if (kutuEl) kutuEl.classList.toggle('grup', grupta);
+  };
+  const sil = () => { if (el && el.parentNode) el.remove(); };
+
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (kenarları parlayan).

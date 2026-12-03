@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.0.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya & Anlık PvP Köprüsü.
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.0.0';
+export const ISTEMCI_SURUM = '3.1.0';
 
 function kaptanOzetCikar(k, id) {
   return {
@@ -11,7 +11,7 @@ function kaptanOzetCikar(k, id) {
     seviye: k.seviye || 1,
     batirilan: k.batirilan || 0,
     x: k.x ?? -4,
-    z: k.z ?? -173,
+    z: k.z ?? -93,
     h: k.h ?? -1.89,
     v: k.v || 0,
     hp: k.hp ?? 100,
@@ -32,7 +32,8 @@ function kaptanOzetCikar(k, id) {
     yelken: k.yelken || '#dfd4bc',
     yelkenPaket: k.yelkenPaket || '',
     yelkenFloat: k.yelkenFloat ?? 0.22,
-    govde: k.govde || '#6a3c1d'
+    govde: k.govde || '#6a3c1d',
+    grupId: k.grupId || ''
   };
 }
 
@@ -77,6 +78,8 @@ export function agKur({
   pvpZafer,
   pvpDuyuru,
   ficiPatlaGeldi,
+  grupDavetGeldi,
+  grupBilgiGeldi,
   durumDegisti
 }) {
   let room = null;
@@ -157,6 +160,8 @@ export function agKur({
       r.onMessage('pvp_zafer', m => pvpZafer?.(m));
       r.onMessage('pvp_duyuru', m => pvpDuyuru?.(m));
       r.onMessage('fici_patla', m => ficiPatlaGeldi?.(m));
+      r.onMessage('grup_davet_geldi', m => grupDavetGeldi?.(m));
+      r.onMessage('grup_bilgi', m => grupBilgiGeldi?.(m));
 
       r.onLeave(() => {
         const onceki = bagli;
@@ -207,6 +212,9 @@ export function agKur({
     ekipmanYolla: veri => gonder('ekipman', veri),
     atesYolla: veri => gonder('ates', veri),
     yetenekYolla: tur => gonder('yetenek', { tur }),
-    bossCagirYolla: () => gonder('boss_cagir', {})
+    bossCagirYolla: () => gonder('boss_cagir', {}),
+    grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
+    grupCevapYolla: (gonderenId, kabul) => gonder('grup_cevap', { gonderenId, kabul: !!kabul }),
+    grupAyrilYolla: () => gonder('grup_ayril', {})
   };
 }

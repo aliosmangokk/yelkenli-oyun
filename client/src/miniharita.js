@@ -6,7 +6,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   if (!canvas) return { ciz() {} };
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  const YARICAP = 380; // Haritanın kapsadığı dünya yarıçapı (merkez: 0,0)
+  const YARICAP = 195; // Yarıya indirilmiş kompakt & aksiyon dolu harita yarıçapı (merkez: 0,0)
 
   const dunyaToPx = (x, z) => [W / 2 + (x / YARICAP) * (W / 2 - 8), H / 2 + (z / YARICAP) * (H / 2 - 8)];
   const pxToDunya = (px, py) => ({
@@ -99,12 +99,13 @@ export function miniharitaKur({ canvas, tiklandi }) {
       }
     }
 
-    // Çevrimiçi diğer gerçek kaptanlar (parlak turkuaz)
+    // Çevrimiçi diğer gerçek kaptanlar (grup üyesi zümrüt yeşili, diğerleri turkuaz)
     if (uzakOyuncular) {
       for (const u of uzakOyuncular.values()) {
         if ((u.s?.hp ?? 1) <= 0) continue;
         const [ux, uy] = dunyaToPx(u.s ? u.s.x : u.x, u.s ? u.s.z : u.z);
-        g.fillStyle = '#5ef0ff'; g.beginPath(); g.arc(ux, uy, 3.8, 0, 6.283); g.fill();
+        g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff';
+        g.beginPath(); g.arc(ux, uy, u.ayniGrup ? 4.4 : 3.8, 0, 6.283); g.fill();
         g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.stroke();
       }
     }

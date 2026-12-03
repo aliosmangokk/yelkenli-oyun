@@ -46,13 +46,13 @@ export function hasarSapma(baz, rnd = Math.random) {
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, çarpışma yarıçapı. 2.5D ada görselleri (client) bu konumlara yerleşir. İndeks 0 başlangıç limanı (Büyük Kale Limanı).
 // (Görsel boyutları ev/gemi oranına göre 1,7x büyütüldü. Yarıçap yalnız kaba tahmin; asıl çarpışma ada siluetinden gelir: karaAyarla.)
-export const ADALAR = [[0, -175, 48], [215, 40, 38], [-215, 80, 31], [40, 245, 32], [-245, -130, 33], [250, -140, 33], [300, 300, 41]]; // 3 Ara (2): binalar gemiye göre hâlâ büyüktü → görseller %38 daha küçültüldü // 3 Ara: binalar gemiye oranlı olsun diye %35 küçültüldü
+export const ADALAR = [[0, -95, 48], [115, 22, 38], [-115, 42, 31], [22, 128, 32], [-128, -68, 33], [130, -72, 33], [148, 145, 41]];
 // Başlangıç limanı: gemi kale limanının önünden, burnu açık denize dönük başlar. Çevresi güvenli bölge.
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: -4, z: -173, h: -1.89 },        // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
+  baslangic: { x: -4, z: -93, h: -1.89 },         // kale limanının iç havuzu, burnu güneybatıdaki çıkış kanalına dönük
   duvarlar: [],                                    // (eski kodla çizilen dalgakıranlar kaldırıldı)
-  guvenli: { x: -6, z: -160, r: 32 }              // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
+  guvenli: { x: -6, z: -80, r: 32 }                // havuz + çıkış kanalı: içinde düşmanlar ateş etmez
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -399,13 +399,14 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
 
 export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   let bulundu = false;
-  const minR = E.tip === 'boss' ? 125 : E.tip === 'kraken' ? 110 : ilk ? 70 : 100;
+  const minR = E.tip === 'boss' ? 80 : E.tip === 'kraken' ? 72 : ilk ? 48 : 62;
   for (let k = 0; k < 48; k++) {
-    const a = rnd() * 6.283, r = minR + rnd() * (60 + k * 3);
-    const nx = p.x + Math.cos(a) * r, nz = p.z + Math.sin(a) * r;
+    const a = rnd() * 6.283, r = minR + rnd() * (45 + k * 2.2);
+    const nx = Math.max(-170, Math.min(170, p.x + Math.cos(a) * r));
+    const nz = Math.max(-160, Math.min(170, p.z + Math.sin(a) * r));
     if (!adaya(nx, nz, 18) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
   }
-  if (!bulundu) { E.x = 60; E.z = 60; }
+  if (!bulundu) { E.x = 24; E.z = 24; }
   const maxHp = E.maxHp || 100;
   Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 3 + rnd() * 4, wx: E.x, wz: E.z });
 }
@@ -424,7 +425,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     for (let k = 0; k < 24; k++) {
       const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
       const r = kaciyor ? 95 + rnd() * 55 : (E.tip === 'boss' || E.tip === 'buyuk' ? 70 : 45) + rnd() * (45 + k * 3);
-      const wx = (kaciyor ? E.x : p.x) + Math.cos(a) * r, wz = (kaciyor ? E.z : p.z) + Math.sin(a) * r;
+      const wx = Math.max(-175, Math.min(175, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
+      const wz = Math.max(-165, Math.min(175, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
       if (!adaya(wx, wz, 16) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
     }
     if (!secildi) { E.wx = 40; E.wz = 40; }
