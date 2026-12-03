@@ -74,28 +74,14 @@ const DUSMAN_TANIM = [
     armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: .96, kavis: 1.05, govdeUzunluk: .92 }
   },
   {
-    sv: 2, ad: 'SV.2 HIZLI KORVET', tip: 'korsan', maxHp: 115, olcek: .98,
-    yelken: 0xefe9dc, bayrak: 0xc23828, altin: 80, xp: 45, inci: 0, inciSans: .20,
-    armaDna: { direkTip: '2', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'yok', yelkenOlcek: 1.04, kavis: 1.10, govdeUzunluk: 1.00 }
-  },
-  {
     sv: 3, ad: 'SV.3 ORTA SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10,
     yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 125, xp: 70, inci: 0, inciSans: .40,
-    armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
-  },
-  {
-    sv: 3, ad: 'SV.3 KORSAN KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10,
-    yelken: 0xefe9dc, bayrak: 0x2a486e, altin: 125, xp: 70, inci: 0, inciSans: .40,
     armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
   },
   {
     sv: 4, ad: 'SV.4 AĞIR FIRKATEYN', tip: 'buyuk', maxHp: 230, olcek: 1.24,
     yelken: 0xefe9dc, bayrak: 0xe07a24, altin: 185, xp: 110, inci: 0, inciSans: .70,
     armaDna: { direkTip: '3', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.18, kavis: 1.20, govdeUzunluk: 1.08 }
-  },
-  {
-    sv: 4, ad: 'DERİN KRAKEN', tip: 'kraken', maxHp: 240, olcek: 1.00,
-    altin: 190, xp: 145, inci: 1, inciSans: .50
   },
   {
     sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 420, olcek: 1.42,
