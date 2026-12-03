@@ -1,19 +1,27 @@
 {
   "name": "yelkenli-oyun",
   "private": true,
-  "version": "0.2.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --open",
-    "build": "vite build",
+    "build:client": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build": "npm run build:client && npm run build:server",
     "preview": "vite preview --open",
-    "server": "node server/index.js",
-    "start": "vite build && node server/index.js"
+    "server": "node server/dist/index.js",
+    "start": "npm run build && npm run server"
   },
   "dependencies": {
+    "@colyseus/core": "^0.15.57",
+    "@colyseus/schema": "^2.0.37",
+    "@colyseus/ws-transport": "^0.15.3",
+    "colyseus.js": "^0.15.28",
     "three": "0.128.0"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^5.9.3",
     "vite": "6.4.6"
   }
 }

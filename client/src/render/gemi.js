@@ -82,9 +82,20 @@ const guverteDokusu = (renk = '#4c3828') => doku(512, 256, g => {
   for (let i = 0; i < 85; i++) { g.fillStyle = 'rgba(0,0,0,.24)'; g.fillRect(Math.random() * 512, Math.floor(Math.random() * 16) * 16, 2, 16); }
 });
 const guverte = guverteDokusu('#4c3828');
+guverte.anisotropy = 8;
+const anaGovdeBaslangic = govdeDokusu(KAPLAMALAR[0]);
+anaGovdeBaslangic.anisotropy = 8;
+
+// Uzak oyuncular ve NPC gemileri için yerel boyamadan izole, her zaman HD anizotropik meşe gövde & güverte!
+const hdMeseGovdeDoku = govdeDokusu(KAPLAMALAR[0]);
+hdMeseGovdeDoku.anisotropy = 8;
+const hdMeseGuverteDoku = guverteDokusu(KAPLAMALAR[0].guverte);
+hdMeseGuverteDoku.anisotropy = 8;
+export const HD_MESE_GOVDE = new THREE.MeshStandardMaterial({ map: hdMeseGovdeDoku, roughness: .55, metalness: .1 });
+export const HD_MESE_GUVERTE = new THREE.MeshStandardMaterial({ map: hdMeseGuverteDoku, roughness: .88 });
 
 export const M = {
-  yan: new THREE.MeshStandardMaterial({ map: govdeDokusu(KAPLAMALAR[0]), roughness: .55, metalness: .1 }),
+  yan: new THREE.MeshStandardMaterial({ map: anaGovdeBaslangic, roughness: .55, metalness: .1 }),
   kahveYan: new THREE.MeshStandardMaterial({ map: kahveYan, roughness: .6, metalness: .05 }),
   guverte: new THREE.MeshStandardMaterial({ map: guverte, roughness: .88 }),
   koyu: new THREE.MeshStandardMaterial({ color: 0x2a160a, roughness: .9 }),
@@ -534,10 +545,10 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
 // Gövde boyasını (yanlar + güverte + ambar kapakları + süslemeler + direkler) ana gemiye uygular.
 export function govdeBoyaUygula(boya) {
   if (M.yan.map) M.yan.map.dispose();
-  M.yan.map = govdeDokusu(boya); M.yan.needsUpdate = true;
+  M.yan.map = govdeDokusu(boya); M.yan.map.anisotropy = 8; M.yan.needsUpdate = true;
   const guvRenk = boya.guverte || boya.govde || '#4c3828';
   if (M.guverte.map && M.guverte.map !== guverte) M.guverte.map.dispose();
-  M.guverte.map = guverteDokusu(guvRenk); M.guverte.needsUpdate = true;
+  M.guverte.map = guverteDokusu(guvRenk); M.guverte.map.anisotropy = 8; M.guverte.needsUpdate = true;
   M.kahve.color.set(guvRenk).multiplyScalar(.72);
   M.altin.color.set(boya.susleme);
   M.siyah.color.set(boya.direk);
@@ -891,10 +902,10 @@ export function yelkenFloatUygula(esya) {
   M.yelkenDuz.needsUpdate = true;
 }
 
-const SABIT = {
+export const SABIT = {
   altin: new THREE.MeshStandardMaterial({ color: 0xe0a920, roughness: .35, metalness: .55 }),
   siyah: new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: .55 }),
-  guverte: new THREE.MeshStandardMaterial({ map: guverteDokusu('#463222'), roughness: .9 }),
+  guverte: HD_MESE_GUVERTE,
   kahve: new THREE.MeshStandardMaterial({ color: 0x352417, roughness: .8 })
 };
 function sabitle(e, yelkenMat, kaplamaMat) {
@@ -907,13 +918,13 @@ function sabitle(e, yelkenMat, kaplamaMat) {
   });
 }
 
-// Düşman gemisi: kademeli direk/yelken mimarisi + doğal kahverengi gövde + varsayılan beyaz keten yelkenler!
+// Düşman gemisi: kademeli direk/yelken mimarisi + izole HD meşe gövde + varsayılan beyaz keten yelkenler!
 export function dusmanGemisi(ana, stil) {
   const ym = new THREE.MeshStandardMaterial({ color: stil.yelken ?? 0xefe9dc, roughness: .88, side: THREE.DoubleSide, emissive: 0x0a0a0a });
   const bm = new THREE.MeshStandardMaterial({ color: stil.bayrak ?? 0xb3261e, side: THREE.DoubleSide, roughness: .8 });
   const kaynak = stil.armaDna ? gemiYap(stil.armaDna) : ana;
   const e = stil.armaDna ? kaynak.grup : ana.grup.clone();
-  sabitle(e, ym, M.kahveYan);
+  sabitle(e, ym, HD_MESE_GOVDE);
   e.traverse(o => {
     if (o.material === ym && o.geometry.userData.base) yelkenSisir(o.geometry, 2);
     else if (o.geometry === kaynak.bayrakG) o.material = bm;

@@ -30,7 +30,7 @@ export const AYAR = {
   sagBekleme: 2.5,          // E: sağ borda bekleme süresi (sn)
   ucusSure: 1.04,           // gülle uçuş süresi (sn) — 1.5 → 1.3 (%15) → 1.04 (%25 daha hızlı)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 22.53,          // sabit seyir hızı (20.03'ten +%12.5 artırıldı)
+  azamiHiz: 25.91,          // sabit seyir hızı (22.53'ten +%15 artırıldı — tüm gemiler için)
   donus: 1.48,              // dönüş hızı çarpanı (1.74'ten %15 daha azaltıldı → ağırbaşlı gemi dönüşü)
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (kaçma/kalkan fırsatı)
   hasarSapma: .15,          // her vuruşta ±%15 rastgele hasar sapması (0.85× – 1.15×)
@@ -179,13 +179,13 @@ export const seviyeGerek = lvl => Math.round(100 * Math.pow(1.35, Math.max(0, lv
 const RUTBELER = ['Miço', 'Denizci', 'Topçu Başı', 'Reis', 'Kaptan', 'Kıdemli Kaptan', 'Korsan Beyi', 'Filo Amirali', 'Efsane Amiral'];
 export const rutbeAdi = lvl => RUTBELER[Math.min(RUTBELER.length - 1, Math.floor((Math.max(1, lvl) - 1) / 2))];
 
-// Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %92, %25-50 %84, %0-25 %75 (maksimum %25 hız kaybı).
+// Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %94, %25-50 %87, %0-25 %80 (maksimum %20 hız kaybı).
 export function canHizCarpani(hp, maxHp = 100) {
   const y = (hp / (maxHp || 100)) * 100;
   if (y >= 75) return 1;
-  if (y >= 50) return .92;
-  if (y >= 25) return .84;
-  return .75;
+  if (y >= 50) return .94;
+  if (y >= 25) return .87;
+  return .80;
 }
 
 // Oyuncu gemisini hedefe (veya null) göre bir adım ilerletir.
@@ -440,7 +440,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const el = (.6 + donusHizi * Math.min(1, Math.abs(da))) * dt;
   E.h += Math.max(-el, Math.min(el, da));
   const keskin = Math.abs(da) > 1.3;
-  const bazHiz = E.tip === 'tuccar' ? 7.8 : E.tip === 'boss' ? 4.4 : E.tip === 'buyuk' ? 4.9 : E.tip === 'kraken' ? 5.2 : 5.5;
+  const bazHiz = E.tip === 'tuccar' ? 8.97 : E.tip === 'boss' ? 5.06 : E.tip === 'buyuk' ? 5.64 : E.tip === 'kraken' ? 5.98 : 6.32;
   const yavas = E.yavasSure > 0 ? .55 : 1;
   const hedefHiz = (!w ? 0 : keskin ? .8 : bazHiz * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp, E.maxHp) * yavas;
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);

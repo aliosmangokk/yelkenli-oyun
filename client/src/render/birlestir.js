@@ -17,13 +17,15 @@ export function birlestir(kok, haric = () => false) {
     if (!g.attributes.uv) g.setAttribute('uv', BOS_UV(g.attributes.position.count));
     g.applyMatrix4(m4.multiplyMatrices(ters, o.matrixWorld));
     if (!kovalar.has(o.material)) kovalar.set(o.material, []);
-    kovalar.get(o.material).push(g); kaldir.push(o);
+    kovalar.get(o.material).push({ g, cShadow: !!o.castShadow, rShadow: !!o.receiveShadow }); kaldir.push(o);
   });
   kaldir.forEach(o => o.parent.remove(o));
   kovalar.forEach((liste, mat) => {
-    const m = new THREE.Mesh(mergeBufferGeometries(liste, false), mat);
-    m.castShadow = m.receiveShadow = true; kok.add(m);
-    liste.forEach(g => g.dispose());
+    const m = new THREE.Mesh(mergeBufferGeometries(liste.map(x => x.g), false), mat);
+    m.castShadow = liste.some(x => x.cShadow);
+    m.receiveShadow = liste.some(x => x.rShadow);
+    kok.add(m);
+    liste.forEach(x => x.g.dispose());
   });
   return kok;
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
-import { dusmanGemisi, gemiYap, M, floatYelkenDokusu, floatRenk } from './gemi.js';
+import { dusmanGemisi, gemiYap, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk } from './gemi.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
 
@@ -134,25 +134,54 @@ export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
   }
 }
 
+// 1 Seferlik HD Gemi Prototip Havuzu: Her gemi modeli (Şalopa → Doğu Fırkateyn) yalnızca 1 kez üretilir,
+// diğer tüm çevrimiçi kaptanlar aynı GPU geometrilerini <0.1 ms içinde klonlayarak sıfır kasmayla doğar!
+const GEMI_PROTOTIP_HAVUZU = new Map();
+function gemiPrototipAl(model) {
+  let proto = GEMI_PROTOTIP_HAVUZU.get(model.id);
+  if (!proto) {
+    const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1 };
+    proto = gemiYap(armaOpt);
+    GEMI_PROTOTIP_HAVUZU.set(model.id, proto);
+  }
+  return proto;
+}
+
 export function uzakKaptanGemisi(_ana, opt = {}) {
   const model = GEMI_MODELLERI.find(x => x.id === opt.gemiModeli) || GEMI_MODELLERI[0];
-  const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1 };
-  const kaynak = gemiYap(armaOpt);
-  const m = kaynak.grup;
-  // Ana gemiyle birebir aynı HD gövde (M.yan) & HD ahşap güverte (M.guverte) & altın süslemeler korunur —
-  // yalnızca yelken materyalleri oyuncuya özel kopyalanır, böylece kendi yelkeninle çakışmaz!
+  const proto = gemiPrototipAl(model);
+  const m = proto.grup.clone();
+  // İzole HD meşe gövde & güverte + paylaşımlı GPU geometrileri + oyuncuya özel Float yelken materyalleri!
   const ym = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide, alphaTest: .42 });
   const yd = new THREE.MeshStandardMaterial({ color: 0xdfd4bc, roughness: .9, side: THREE.DoubleSide });
+  let bayrakMesh = null, bayrakGeo = null;
   m.traverse(o => {
     if (!o.isMesh) return;
-    if (o.geometry === kaynak.bayrakG) o.material = UZAK_BAYRAK;
-    else if (o.material === M.yelken) o.material = ym;
-    else if (o.material === M.yelkenDuz) o.material = yd;
+    if (o.userData?.bayrak) {
+      o.geometry = o.geometry.clone(); // Her kaptanın bayrağı bağımsız dalgalanır
+      o.material = UZAK_BAYRAK;
+      bayrakMesh = o;
+      bayrakGeo = o.geometry;
+    } else if (o.material === M.yelken) {
+      o.material = ym;
+      o.receiveShadow = false;
+    } else if (o.material === M.yelkenDuz) {
+      o.material = yd;
+      o.receiveShadow = false;
+    } else if (o.material === M.altin) {
+      o.material = SABIT.altin;
+    } else if (o.material === M.siyah) {
+      o.material = SABIT.siyah;
+    } else if (o.material === M.kahve) {
+      o.material = SABIT.kahve;
+    } else if (Array.isArray(o.material)) {
+      o.material = [HD_MESE_GOVDE, HD_MESE_GOVDE, HD_MESE_GUVERTE, M.koyu, HD_MESE_GOVDE, HD_MESE_GOVDE];
+    }
   });
   m.scale.setScalar(model.olcek || 1);
   m.userData.yelkenMat = ym;
   m.userData.yelkenDuzMat = yd;
-  m.userData.gemiObj = kaynak;
+  m.userData.gemiObj = bayrakMesh && bayrakGeo ? { bayrak: bayrakMesh, bayrakG: bayrakGeo } : null;
   uzakKaptanYelkenGuncelle(m, opt);
   return m;
 }

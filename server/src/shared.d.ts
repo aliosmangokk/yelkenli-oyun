@@ -1,0 +1,145 @@
+// Ambient TypeScript declarations for shared ESM simulation modules.
+
+declare module "*shared/sim.js" {
+  export const AYAR: {
+    hasar: number;
+    ortaHasar: number;
+    kalkanSure: number;
+    kalkanBekleme: number;
+    tamirSure: number;
+    tamirMiktar: number;
+    tamirBekleme: number;
+    limanTamirHiz: number;
+    hizSure: number;
+    hizBekleme: number;
+    hizCarpan: number;
+    zipkinBekleme: number;
+    zipkinMenzil: number;
+    ficiBekleme: number;
+    ficiHasar: number;
+    ficiYaricap: number;
+    ficiOmur: number;
+    yelkenDusmeSansi: number;
+    dusmanAtisAraligi: number[];
+    menzilMax: number;
+    kilitMenzil: number;
+    kilitYaricap: number;
+    solBekleme: number;
+    ortaBekleme: number;
+    sagBekleme: number;
+    ucusSure: number;
+    oyuncuDirilme: number;
+    dusmanDirilme: number;
+    azamiHiz: number;
+    donus: number;
+    fitilSure: number;
+    hasarSapma: number;
+    kritikBonusMin: number;
+    kritikBonusMax: number;
+  };
+  export const ADALAR: number[][];
+  export const LIMAN: {
+    ada: number;
+    baslangic: { x: number; z: number; h: number };
+    duvarlar: any[];
+    guvenli: { x: number; z: number; r: number };
+  };
+  export function hasarSapma(baz: number, rnd?: () => number): number;
+  export function limanda(x: number, z: number): boolean;
+  export function karada(x: number, z: number, pay?: number): boolean;
+  export function karaAyarla(fn: (x: number, z: number, pay: number) => boolean): void;
+  export function yeniGemi(o?: Record<string, any>): any;
+  export function canHizCarpani(hp: number, maxHp?: number): number;
+  export function oyuncuSur(s: any, hedef: { x: number; z: number } | null, dt: number): void;
+  export function kalkanAdim(s: any, dt: number): number;
+  export function kalkanAc(s: any): boolean;
+  export function tamirAc(s: any): boolean;
+  export function hizAc(s: any): boolean;
+  export function limanTamirAdim(s: any, dt: number): boolean;
+  export function ficiBirak(s: any): { x: number; z: number; omur: number; hazir: number; sahip: string } | null;
+  export function bordaYonu(s: any, x: number, z: number): number;
+  export function bordaAtis(
+    s: any,
+    yan: number,
+    tx: number,
+    tz: number,
+    rnd?: () => number,
+    sid?: number,
+    muhimmat?: string,
+    kilitli?: boolean
+  ): any;
+  export function salvo(
+    x0: number,
+    z0: number,
+    h0: number,
+    tx: number,
+    tz: number,
+    sahip: string,
+    rnd?: () => number,
+    sid?: number,
+    agir?: boolean,
+    hasarCarpan?: number,
+    muhimmat?: string,
+    adet?: number,
+    stat?: any
+  ): any[];
+  export function gulleAdim(balls: any[], dt: number): { cikan: any[]; inen: any[] };
+  export function isabet(
+    s: any,
+    px: number,
+    pz: number,
+    dmg?: number,
+    muhimmat?: string,
+    zirhDelme?: number
+  ): number;
+  export function dusmanYerlestir(E: any, p: any, ilk: boolean, rnd?: () => number): void;
+  export function dusmanAdim(E: any, p: any, dt: number, rnd?: () => number): any[] | null;
+  export function oyuncuOlumAdim(p: any, dt: number): boolean;
+  export function hasarVer(s: any, miktar: number): boolean;
+}
+
+declare module "*shared/ekipman.js" {
+  export const TOP_SEVIYELER: Array<{
+    sv: number;
+    para: string;
+    fiyat: number;
+    ad: string;
+    hasar: number;
+    dolum: number;
+    menzil: number;
+    isabet: number;
+    kritik: number;
+    sans: number;
+    renkKod: string;
+    etiket: string;
+    kaliteSinif: number;
+  }>;
+  export const GEMI_MODELLERI: Array<{
+    id: string;
+    ad: string;
+    sinif: string;
+    para: string;
+    fiyat: number;
+    maxHp: number;
+    olcek: number;
+    govdeUzunluk?: number;
+    solKap: number;
+    sagKap: number;
+    onKap: number;
+    toplamKap: number;
+    hizEk: number;
+    donusEk: number;
+    hasarC: number;
+    menzilEk: number;
+    renkKod: string;
+    kaliteSinif: number;
+    armaDna?: Record<string, any>;
+  }>;
+  export function bordaStatHesapla(liste: any[], kapasite?: number): any;
+  export function yelkenHizHesapla(yelkenListesi: any): number;
+  export function yelkenDonusHesapla(yelkenListesi: any): number;
+}
+
+declare module "*shared/adaMaskeleri.js" {
+  export function sunucuKaraKur(): void;
+}
