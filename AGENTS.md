@@ -1,0 +1,60 @@
+---
+description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mimari, hikâye, savaş kuralları, performans standartları ve Git/Render çalışma kuralları.
+---
+
+# Yelkenli Oyun — Proje Hafızası ve Kalıcı Kurallar
+
+## 1. Proje Özeti & Canlı Ortam
+- **Mimari:** 2.5D/3D çok oyunculu denizcilik RPG/MMO — `Three.js 0.128` + `Vite 6` + `Colyseus 0.15` (TypeScript, 20 Hz sunucu-yetkili simülasyon + Uzamsal AOI).
+- **GitHub:** `https://github.com/aliosmangokk/yelkenli-oyun` (`main` dalı, güncel sürüm: `v3.7.0`).
+- **Canlı Sunucu (Render Frankfurt):** `https://yelkenli-oyun.onrender.com/?davet=1` (Service ID: `srv-dc8ofkui0phs73dcbkq0`).
+- **Derleme & Çalıştırma:**
+  - `npm run build` → Vite istemci (`dist/`) + TypeScript sunucu (`server/dist/`).
+  - `npm run start` → Derle ve Colyseus sunucusunu başlat.
+  - `npm run dev` → İstemci geliştirme sunucusu (`client/index.html` + `client/onizleme.html`).
+- **Canlı Yayın Akışı:** Değişiklikleri `npm run build` ve simülasyon testiyle doğrula → yalnızca ilgili dosyaları `git add` ile ekle → `origin main` push → Render panelinde **Manual Deploy → Deploy latest commit** → canlı URL'de `0` konsol hatası doğrulaması.
+
+## 2. Evren & Hikâye Yapısı (*Batık İmparatorluk*)
+- **Başlangıç Başkenti:** **Demir Taç Tersanesi** (`Ada 0`, güvenli liman havuzu, doğuş: `x: 6, z: -233`, güvenli yarıçap `r: 58`).
+- **3 Korsan Ailesi & Ada Kaleleri (`shared/aileler.js`):**
+  1. **Kara Lotus Hanedanı (`lotus`, Ada 2 — `[-450, -165]`):**
+     - Kullanıcının 4 gemilik özel JSON tasarımı: `govdeTip: "okyanus_hukumdari"`, boya `obsidyen_kor` (`#141214 / #241a18 / #d65a28 / #ff8a48`, `bitis: "zirhli"`), özel yelken `kara_lotus.webp` (`float: 0.04`).
+     - 4 kademeli filo: **SV.2 Kül Lotusu Gözcüsü** (`hp: 80, hasar: 6, olcek: 1.40`) → **SV.3 Kor Lotus Akıncısı** (`hp: 120, hasar: 8, olcek: 1.10`) → **SV.4 Gölge Lotus Korveti** (`hp: 170, hasar: 10, olcek: 1.44`) → **SV.6 Kara Lotus Hükümdarı** (`hp: 220, hasar: 12, olcek: 1.52`).
+  2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
+  3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
+- **Aile Savunma, Sınır & Nam Kuralları:**
+  - Tüm haritada aynı anda **maksimum 20 NPC (`MAX_TOPLAM_NPC = 20`)** bulunur.
+  - Gemiler haritaya rastgele dağılmaz; her aile kendi ada kalesinin devriye ve takip sınırına (`takipMaxR`) sıkı bağlıdır.
+  - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
+  - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.
+  - Aileler arası sınır çatışmaları belirli aralıklarla kontrollü dozda gerçekleşir.
+
+## 3. Savaş, Menzil, İsabet & Hata Korumaları
+- **Menzil & İsabet (`shared/ekipman.js`, `shared/sim.js`):**
+  - **Altın Top:** `menzil: 82`, `isabet: 80` (**%20 sapma**).
+  - **İnci Top:** `menzil: 108`, `isabet: 80` (**%20 sapma**).
+  - İsabet zarı (%80) tuttuğunda mermi doğrudan güverte içine sıkı oturur (`[-2.1, 2.1]`), ıska (%20) suya düşer.
+- **Yarım Menzil Yakın Çatışma Bonusu:**
+  - Hedef mevcut topların maksimum menzilinin yarısı ve içindeyse (`d <= menzil * 0.5`): **+%25 kritik isabet şansı** ve **+%15 kritik hasar (`kritikHasarC = 1.15`)** uygulanır; nişan yayı kor turuncusu yanar.
+- **Batık Gemi / Batık NPC Sıfır Hasar Kuralı (`server/src/rooms/DenizOdasi.ts`, `client/src/render/gulleHavuz.js`):**
+  - Bir oyuncu veya NPC battığı anda havadaki tüm mermileri ve hedeflerde bıraktığı alev yanması (DoT) `mermiVeYanmaTemizle` ile anında silinir.
+  - Simülasyon adımında mermi/mayın vuruşları NPC yapay zekâsından **önce** işlenir; ölü saldırgan mermileri sunucu ve istemcide çift kilitlidir.
+  - Zıpkın atışı sunucu-yetkilidir (`zipkin` mesajı); istemci çevrimiçi modda yerel NPC ölümü uygulamaz.
+- **Yelken Float Sırası:** Tersane Çıkmışı en net/temiz, Tuz Görmemiş bir kademe altında yer alır (görsel ve oyun içi sıralama ters çevrilmez).
+
+## 4. Harita & Ada Kuralları
+- **Takımada Genişliği:** `YARICAP = 600` (`shared/sim.js`, `client/src/miniharita.js`); komşu adalar arası en az `215m–490m` açık deniz koridoru.
+- `shared/adaMaskeleri.js`, ada merkez koordinatlarını doğrudan `ADALAR` dizisinden okur.
+- **Ada Görselleri:** Mevcut `.webp` ada görselleri kullanıcının açık onayı olmadan değiştirilmez.
+
+## 5. Performans Standartları (Değişmez)
+- **Hedef:** 120+ FPS, sıfır takılma, Zero-GC nesne havuzları (pool), tek seferlik önbellekli 3D prototipler ve materyaller.
+- Sunucu tarafı 20 Hz + Uzamsal Izgara AOI; gereksiz per-frame `new THREE.*` veya büyük broadcast paketleri ekleme.
+
+## 6. Çalışma Tarzı & Git Güvenliği
+- **Önizleme & Seçenek Alışkanlığı (KRİTİK):** Büyük görsel, tasarım, ada, gemi veya mekanik değişikliklerinde tek taraflı uygulama yapma; **önce önizleme hazırla ve kullanıcıya seçenekler sun**, onay/seçim sonrası uygula.
+- **Dil:** Kısa, net, doğrudan Türkçe cevaplar; referans verilen dosyalar tıklanabilir `file://` bağlantılarıyla verilir.
+- **Git Güvenliği:**
+  - **Asla `git add -A` kullanma** — yalnızca üzerinde çalışılan dosyaları tek tek stage et.
+  - Proje içindeki eski/takipsiz deneme dosyalarını (`client/boya-tezgahi.html`, `client/public/modeller/`, `client/src/boyaTezgahi.js`, `client/src/render/renkliGemi.js`, `secenekler/ada_konseptleri/`, `varliklar/`) izinsiz stage etme.
+  - **Korunan Etiket ve Dallara Asla Dokunma:** `v-canli-lagun`, `yedek-canli-lagun`, `v-faz-oncesi`, `yedek-faz-oncesi`.
