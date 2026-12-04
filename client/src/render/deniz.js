@@ -134,6 +134,10 @@ void main(){
   sisPerde.frustumCulled = false;
   S.add(sisPerde);
 
+  // Gerçek 3D gemi & yelken gölgelerini suya düşüren saydam düzlem (sinematik 3D derinlik!)
+  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .52 }));
+  golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
+
   return {
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) { U['mk' + i].value = kiyi; U.ac.value[i].set(x, z); U.ab.value[i].set(en, boy, ayna ? 1 : 0); },
     guncelle(t, kamera, x, z, sisBas = 195, sisBit = 300) {
@@ -142,6 +146,7 @@ void main(){
       U.uOyuncu.value.set(x, z); U.uSisBas.value = sisBas; U.uSisBit.value = sisBit;
       sisUniform.t.value = t; sisUniform.uOyuncu.value.set(x, z); sisUniform.uSisBas.value = sisBas; sisUniform.uSisBit.value = sisBit;
       sisPerde.position.set(x, 26, z);
+      golge.position.set(x, .42, z);
     }
   };
 }

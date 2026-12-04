@@ -785,40 +785,23 @@ export function yelkenArmasiYap(opt = {}) {
     }
   }
 
-  // Pruva / Cıvadra & Flok Sistemi (Tek / Çift / 3'lü / Burun Yelkenli)
-  // Ön kare yelkenin öne doğru şişme mesafesini hesaba katarak üçgen flokların asla kare yelkenle üst üste binmemesini sağlar!
+  // Pruva / Cıvadra & Flok Sistemi (Orijinal v3.11 klasik oranları — Kraliyet Avcı Clipper silueti!)
   const on = tepeNoktalar[0], arka = tepeNoktalar[tepeNoktalar.length - 1];
-  const onSisPay = 1.65 + Math.max(0, (yo - 1) * 1.85) + Math.max(0, (kavisC - 1) * 0.72);
-  const civBoy = (direkTip === '1' ? 5.6 : pruva === 'tek' ? 7.2 : pruva === 'uclu' ? 9.4 : 8.8) * Math.min(1.46, 1 + (yo - 1) * .64);
-  const bd = new THREE.Vector3(Math.cos(.27), Math.sin(.27), 0), bb = new THREE.Vector3(7.25 * uC, gy(7.25 * uC) + .52, 0);
+  const civBoy = (direkTip === '1' ? 5.2 : pruva === 'tek' ? 6.8 : pruva === 'uclu' ? 9.0 : 8.2) * Math.min(1.42, 1 + (yo - 1) * .62);
+  const bd = new THREE.Vector3(Math.cos(.28), Math.sin(.28), 0), bb = new THREE.Vector3(7.1 * uC, gy(7.1 * uC) + .45, 0);
   const uc = bb.clone().addScaledVector(bd, civBoy);
   const bs = mk(new THREE.CylinderGeometry(.09, .16, civBoy, 8), M.siyah, 0, 0, 0);
-  bs.position.copy(bb).addScaledVector(bd, civBoy / 2); bs.rotation.z = -(Math.PI / 2 - .27);
+  bs.position.copy(bb).addScaledVector(bd, civBoy / 2); bs.rotation.z = -(Math.PI / 2 - .28);
 
-  // Üçgen flokların arka kenarı ön yelkenin şişkinliğinin tamamen önünde biter (0 iç içe geçme!)
-  const floklar = pruva === 'tek'
-    ? [[.98, .78, .28]]
-    : pruva === 'burun'
-    ? [[.98, .86, .46], [.68, .62, .22]]
-    : pruva === 'uclu'
-    ? [[.98, .88, .58], [.74, .70, .38], [.50, .52, .20]]
-    : [[.98, .84, .48], [.66, .62, .24]];
-  const flokArkaMinX = Math.max(bb.x + .45, on.bx + onSisPay);
-  floklar.forEach(([kUst, hy, kAlt]) => {
-    const pUc = bb.clone().addScaledVector(bd, civBoy * kUst);
-    const pAlt = bb.clone().addScaledVector(bd, civBoy * kAlt);
-    const tepeX = Math.max(flokArkaMinX, on.bx + .55 - Math.sin(egimRad) * on.h * hy);
-    const tepeY = on.by + Math.cos(egimRad) * on.h * hy;
-    const arkaAltX = Math.max(flokArkaMinX, pAlt.x);
-    const arkaAltY = Math.max(pAlt.y + .42, on.by + 2.35);
-    ucgen(pUc.toArray(), [tepeX, tepeY, 0], [arkaAltX, arkaAltY, 0]);
+  const floklar = pruva === 'tek' ? [[1.0, .82]] : pruva === 'uclu' ? [[.98, .90], [.70, .72], [.44, .52]] : [[.98, .88], [.60, .62]];
+  floklar.forEach(([k, hy], fi) => {
+    const pU = bb.clone().addScaledVector(bd, civBoy * k);
+    ucgen(pU.toArray(), [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0], [on.bx + .9 - fi * .2, on.by + 2.3, 0]);
   });
   if (pruva === 'burun') {
-    const spP = bb.clone().addScaledVector(bd, civBoy * .62);
-    const spGen = Math.min(5.2, 4.05 * yo);
-    const spYuk = Math.min(3.4, 2.65 * yo);
-    serenEkle(grup, spP.x, spP.y - .18, spGen + .8, .085, true);
-    yelkenEkle(grup, spP.x + .24, spP.y - .22, spGen, spGen * .88, spYuk, .85, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
+    const spP = bb.clone().addScaledVector(bd, civBoy * .58);
+    serenEkle(grup, spP.x, spP.y - .15, 5.2 * yo, .08, true);
+    yelkenEkle(grup, spP.x + .25, spP.y - .2, 4.6 * yo, 4.2 * yo, 3.2 * yo, .95, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
   }
 
   // Direk tepeleri arası gerdirme halatları
@@ -827,25 +810,22 @@ export function yelkenArmasiYap(opt = {}) {
     ipler.push(tepeNoktalar[i].x, tepeNoktalar[i].y, 0, tepeNoktalar[i + 1].x, tepeNoktalar[i + 1].y, 0);
   }
 
-  // Arka randa yelkeni (arka direk yelkeniyle çakışmayan, temiz trapez kesimli ve dengeli kavisli randa)
+  // Arka randa yelkeni (orijinal v3.11 UV dokulu & kavisli yüksek çözünürlüklü randa)
   const mz = arka.bx, my = arka.by;
-  const randaBasX = mz - .58;
-  const randaUst = Math.min(arka.h * (direkTip === '1' ? .58 : .70), 8.2 * yo);
-  const randaUz = (direkTip === '1' ? 3.5 : klasikMi ? 4.2 : 4.9) * Math.min(1.26, 1 + (yo - 1) * .38);
+  const randaUst = Math.min(arka.h * (direkTip === '1' ? .62 : .76), 9.2 * yo), randaUz = (direkTip === '1' ? 3.8 : klasikMi ? 4.6 : 5.6) * Math.min(1.35, 1 + (yo - 1) * .5);
   const sp = new THREE.PlaneGeometry(1, 1, 6, 6), spPos = sp.attributes.position;
   for (let i = 0; i < spPos.count; i++) {
     const tu = spPos.getX(i) + .5, tv = spPos.getY(i) + .5; // tu: 0 direk → 1 kıç, tv: 0 alt → 1 üst
-    const xP = randaBasX * (1 - tu) + (randaBasX - randaUz * (1 - tv * .16)) * tu;
-    const altY = (my + 2.55) * (1 - tu) + (my + 3.15) * tu;
-    const ustY = (my + randaUst) * (1 - tu) + (my + randaUst * .78) * tu;
+    const xP = (mz - .2) * (1 - tu) + (mz - randaUz) * tu;
+    const altY = (my + 2.4) * (1 - tu) + (my + 3.2) * tu;
+    const ustY = (my + randaUst) * (1 - tu) + (my + randaUst * .72) * tu;
     const yP = altY * (1 - tv) + ustY * tv;
-    const zP = Math.sin(tu * Math.PI) * Math.sin(tv * Math.PI) * .24 * Math.min(1.25, kavisC);
+    const zP = Math.sin(tu * Math.PI) * Math.sin(tv * Math.PI) * .48 * kavisC;
     spPos.setXYZ(i, xP, yP, zP);
   }
   sp.computeVertexNormals();
   const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
-  mk(new THREE.CylinderGeometry(.065, .065, randaUz, 6), M.siyah, randaBasX - randaUz / 2, my + 2.85, 0).rotation.z = Math.PI / 2;
-  mk(new THREE.CylinderGeometry(.055, .055, randaUz * .84, 6), M.siyah, randaBasX - randaUz * .42, my + randaUst * .89, 0).rotation.z = Math.PI / 2 + .22;
+  mk(new THREE.CylinderGeometry(.07, .07, randaUz, 6), M.siyah, mz - randaUz / 2, my + 3.2, 0).rotation.z = Math.PI / 2;
   ipler.push(arka.x, arka.y, 0, -8 * uC, gy(-8 * uC) + 1.5, 0);
 
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
@@ -857,30 +837,12 @@ export function yelkenArmasiYap(opt = {}) {
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
-// Sıfır GPU maliyetli sabit yumuşak gemi su gölgesi (tüm gemiler tek doku + tek materyal + tek düzlem geometrisini paylaşır!)
-const SABIT_GOLGE_GEO = new THREE.PlaneGeometry(1, 1);
-SABIT_GOLGE_GEO.rotateX(-Math.PI / 2);
-const SABIT_GOLGE_DOKU = doku(128, 128, g => {
-  const gr = g.createRadialGradient(64, 64, 8, 64, 64, 60);
-  gr.addColorStop(0, 'rgba(5,18,26,0.52)');
-  gr.addColorStop(0.55, 'rgba(6,22,32,0.30)');
-  gr.addColorStop(1, 'rgba(6,22,32,0)');
-  g.fillStyle = gr;
-  g.fillRect(0, 0, 128, 128);
-});
-const SABIT_GOLGE_MAT = new THREE.MeshBasicMaterial({
-  map: SABIT_GOLGE_DOKU,
-  transparent: true,
-  depthWrite: false,
-  opacity: 0.92
-});
-export function sabitGolgeYap(uC = 1) {
-  const m = new THREE.Mesh(SABIT_GOLGE_GEO, SABIT_GOLGE_MAT);
-  m.scale.set(22 * uC, 1, 11.5 * Math.max(0.95, uC * 0.92));
-  m.position.set(1.4 * uC, 0.35, -1.6);
-  m.renderOrder = -1;
-  m.userData.sabitGolge = true;
-  return m;
+// Gerçek 3D directional gölgeler aktif olduğundan sabit leke düzlemi boş grup döndürür (geriye dönük uyumluluk korunur)
+export function sabitGolgeYap() {
+  const g = new THREE.Group();
+  g.visible = false;
+  g.userData.sabitGolge = true;
+  return g;
 }
 
 // 3) TAM GEMİ: Gövde (20 özgün gövde tipi + uzunlukC destekli) + seçilen yelken arması + sabit sıfır-maliyetli gölge

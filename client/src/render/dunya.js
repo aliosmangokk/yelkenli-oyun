@@ -94,15 +94,14 @@ void main(){
   if (c.a < 0.025) discard;
   vec3 col = c.rgb;
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  // 1) Göz yormayan doygunluk & kontrast uyumu: adalar tek bir yumuşak ressam paletinde toplanır, gemiler ön planda net ayrışır
-  col = mix(vec3(luma), col, 0.78);
-  col = (col - 0.5) * 0.89 + 0.5;
-  // 2) Gölgelere derin deniz turkuazı ortam yansıması (tüm adalarda ortak atmosfer)
-  float golgeK = (1.0 - smoothstep(0.14, 0.70, luma)) * 0.28;
-  col = mix(col, uLagun * (0.54 + luma * 0.60), golgeK);
-  // 3) Aydınlık yüzeylerde yumuşak sıcak güneş birliği (ortak ışık sıcaklığı)
-  float aydinK = smoothstep(0.45, 0.92, luma) * 0.14;
-  col = mix(col, col * uGunes * 1.02, aydinK);
+  // 1) Doğal sinematik ada uyumu: renkleri soldurmadan gölgeleri deniz turkuazına, ışıkları sıcak Akdeniz güneşine bağlar
+  col = mix(vec3(luma), col, 0.94);
+  // 2) Gölgelere derin deniz turkuazı ortam yansıması (çiğ yapıştırma hissini kırar)
+  float golgeK = (1.0 - smoothstep(0.16, 0.70, luma)) * 0.18;
+  col = mix(col, uLagun * (0.58 + luma * 0.58), golgeK);
+  // 3) Aydınlık yüzeylerde yumuşak sıcak güneş birliği
+  float aydinK = smoothstep(0.48, 0.92, luma) * 0.10;
+  col = mix(col, col * uGunes * 1.03, aydinK);
   if (uVolkan > 0.5) {
     float kizil = smoothstep(0.32, 0.78, c.r - c.b * 0.85);
     col += vec3(0.11, 0.035, 0.0) * kizil;

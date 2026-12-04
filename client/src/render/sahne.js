@@ -14,12 +14,14 @@ const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0
 export const KAMERA_DONUS = _k.quaternion.clone();
 export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.4, golgeBoyu = 1024 }) {
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina dengesi (1.35x + 4x MSAA + CAS = yüksek netlik, minimum GPU ısınması!)
+  const dpr = Math.min(devicePixelRatio || 1, pikselOrani);
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
-  // Gerçek zamanlı ağır 1024×1024 shadowMap kapatıldı: gemiler sıfır GPU maliyetli sabit gölge düzlemi kullanır (~%40 GPU tasarrufu!)
-  R.shadowMap.enabled = false;
+  // Gerçek 3D sinematik gemi & yelken gölgeleri (2 karede bir yenilenir → %50 GPU tasarrufu + tam 3D derinlik!)
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  R.shadowMap.autoUpdate = false;
+  R.shadowMap.needsUpdate = true;
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
@@ -28,12 +30,10 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
   let gorus = 270; // ekranın dikeyde gösterdiği dünya yüksekliği (270m sabit başlangıç)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
-  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x1c4558, .88));
-  const gunes = new THREE.DirectionalLight(0xfff0d4, 1.48); gunes.castShadow = false;
-  // Sıfır gölge maliyetli arka kenar ışığı (Rim Light): zırhlı gövde ve çift kat yelkenlere 3D derinlik & heykelsi netlik katar!
-  const kenarIsik = new THREE.DirectionalLight(0x88cde6, .42);
-  kenarIsik.position.set(GUNES.x * -80, 48, GUNES.z * -80);
-  S.add(gunes, gunes.target, kenarIsik);
+  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
+  Object.assign(gunes.shadow.camera, { left: -215, right: 215, top: 215, bottom: -215, near: 1, far: 340 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
+  S.add(gunes, gunes.target);
 
   // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)
   const hedef = R.capabilities.isWebGL2
@@ -55,12 +55,10 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
         vec3 e=texture2D(tDiffuse,vUv+vec2(uTexel.x,0.)).rgb;
         vec3 w=texture2D(tDiffuse,vUv-vec2(uTexel.x,0.)).rgb;
         vec3 ort=(n+s+e+w)*.25;
-        vec3 x=c+(c-ort)*.28;
-        float l=dot(x,vec3(.299,.587,.114));
-        x=mix(vec3(l),x,1.18);
-        x=(x-.5)*1.08+.5;
-        x*=vec3(1.03,1.,.96);
-        x*=mix(.74,1.,smoothstep(.96,.36,length(vUv-.5)));
+        vec3 x=c+(c-ort)*.22;
+        // Yapay kontrast/doygunluk patlatması kaldırıldı: doğal sinematik sıcaklık & yumuşak kenar vinyeti
+        x*=vec3(1.015,1.,.985);
+        x*=mix(.82,1.,smoothstep(.98,.38,length(vUv-.5)));
         gl_FragColor=vec4(clamp(x,0.,1.),1.);
       }`
   });
@@ -85,7 +83,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
     }
     gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);
   }
-  let sonBoyut = '';
+  let sonBoyut = '', golgeKare = 0;
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
@@ -96,6 +94,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
       kompozitor.setPixelRatio(dpr); kompozitor.setSize(w, h);
       renkGecis.uniforms.uTexel.value.set(1 / (w * dpr), 1 / (h * dpr));
     }
+    if ((golgeKare++ & 1) === 0) R.shadowMap.needsUpdate = true;
     kompozitor.render();
   }
   return { R, S, C, cv, kameraTakip, ciz, sarsit };

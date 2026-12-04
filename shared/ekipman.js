@@ -82,20 +82,20 @@ export const GEMI_MODELLERI = [
   // <<<ANA_ELIT_BASLANGIC>>>
   {
     id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi',
-    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.30, govdeUzunluk: 1.28,
+    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: OBSIDYEN_KOR_BOYA,
     armaDna: {
-      govdeTip: 'okyanus_hukumdari',
+      govdeTip: 'volkan_dovme',
       boya: OBSIDYEN_KOR_BOYA,
-      direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
+      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
-    dnaOzet: '3 Direk · 2 Kat · Obsidyen & Kor Zırhlı Gövde · Beyaz Pamuk Yelken (SV.1)',
-    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; 10 Seviye Elit Yelkenlerin kilidini açar · 680 Can · 25 Top · +%40 Hasar.'
+    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
+    aciklama: 'Zirve Ana Elit Gemi! Klasik Kraliyet Avcı Clipper silueti, sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir · 680 Can · 25 Top · +%40 Hasar.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
