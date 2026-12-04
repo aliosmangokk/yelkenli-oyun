@@ -87,8 +87,8 @@ export const GEMI_MODELLERI = [
       direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
       pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20
     },
-    dnaOzet: '4 Direk · 2 Kat (8 Doğu Yelpaze) · +1 Sıra Uzun Gövde · Burun Yelkenli',
-    aciklama: 'Ana elit gemi öncesi zirve savaş gemisi! 1 sıra daha uzatılmış iri gövde (×1.34 · %20 uzun), 4 direk × 2 kat altın bambu çıtalı Doğu Yelpaze yelkenleri ve burun yelkeni · 440 Can · 25 Top · +%18 Hasar · +12m Menzil.'
+    dnaOzet: '4 Direk · Çift Kat Doğu Yelpaze Yelkeni · Pruva Yelkenli',
+    aciklama: 'Uzun gövdeli, dört direkli çift kat yelpaze yelkenli ve pruva yelkenli seçkin savaş gemisi. 440 Can · 25 Top · +%18 Hasar · +12m Menzil.'
   },
   {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Efsanevi Elit Amiral Gemisi',
@@ -101,8 +101,8 @@ export const GEMI_MODELLERI = [
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
-    dnaOzet: '4 Direk · 1 Kat Kalkan Kesim (×1.48 · Kavis 1.65) · Üçlü Flok · Altın Fenerli Direkler',
-    aciklama: 'Yedi denizin zirve Sancak Amiral Gemisi! 4 direkli dev kalkan kesim yelkenler, üçlü flok pruva, altın fenerli direk tepeleri ve özel %4 Tersane Çıkışı Amiral Sancağı · 520 Can · 25 Top · +%22 Hasar · +14m Menzil.'
+    dnaOzet: '4 Direk · Kalkan Kesim Sancaklar · Üçlü Flok · Altın Fenerler',
+    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerli direkleriyle donanmalara hükmeder · 520 Can · 25 Top · +%22 Hasar · +14m Menzil.'
   },
   {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Efsanevi Hayalet Amiral',
@@ -116,11 +116,11 @@ export const GEMI_MODELLERI = [
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.14
     },
-    dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim (×1.48 · Kavis 1.65) · Üçlü Flok · Altın Fenerli',
-    aciklama: 'Gümüşi Sis Hayaleti kalyon gövdesi üstünde 4 direkli dev kalkan kesim yelkenler, üçlü flok ve özel %4 Tersane Çıkışı Hayalet Amiral sancağı · 560 Can · 25 Top · +%24 Hasar · +15m Menzil.'
+    dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
+    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve sis içinden süzülen özel amiral sancağıyla açık denizlerin korkulu rüyası · 560 Can · 25 Top · +%24 Hasar · +15m Menzil.'
   },
   {
-    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Elit Volkanik Avcı Clipper',
+    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Elit Volkanik Avcı',
     para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
@@ -131,11 +131,11 @@ export const GEMI_MODELLERI = [
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
-    dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Obsidyen Dövme Zırhlı gövde üzerinde 3 eğik direkli ultra çevik Kraliyet Avcı Clipper! Burun yelkeni, İmparator Tacı direkleri ve %4 özel sancağı · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
+    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran ultra çevik savaş gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
   },
   {
-    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon Avcı Clipper',
+    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon Avcı',
     para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
@@ -146,11 +146,11 @@ export const GEMI_MODELLERI = [
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
-    dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Kraliyet Avcı Clipper II — özel %4 Tersane Çıkışı koleksiyon sancağıyla donatılmış hızlı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
+    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
   },
   {
-    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon Avcı Clipper',
+    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon Avcı',
     para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
@@ -161,8 +161,8 @@ export const GEMI_MODELLERI = [
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
-    dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Kraliyet Avcı Clipper III — özel %4 Tersane Çıkışı koleksiyon sancağıyla donatılmış hızlı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
+    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
   }
 ];
 

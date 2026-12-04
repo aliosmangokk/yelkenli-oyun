@@ -2,14 +2,15 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yelkenli Oyun · Sonsuz 3D Gemi Oluşturma Simülasyonu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yelkenli Oyun · 3D Gemi &amp; NPC Ailesi Üretim Atölyesi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pirata+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --serif:"Cinzel",Georgia,"Times New Roman",serif;
+  --korsan:"Pirata One","Cinzel",Georgia,serif;
   --yazi:#efe2c4;
 }
 html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--yazi)}
@@ -21,55 +22,55 @@ html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-a
   background:rgba(8,18,26,.78);backdrop-filter:blur(4px);border:4px dashed #ffd470;pointer-events:none}
 #drop-overlay.aktif{display:flex}
 #drop-overlay div{padding:18px 28px;border-radius:6px;background:rgba(16,12,9,.94);border:2px solid #f0c869;
-  font:700 18px/1.3 var(--serif);color:#fff0cc;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.85)}
+  font:400 22px/1.3 var(--korsan);letter-spacing:.7px;color:#fff0cc;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.85)}
 #drop-overlay small{display:block;margin-top:6px;font:500 12px/1.3 -apple-system,sans-serif;color:#cbbba0}
 
 #etiketler{position:fixed;top:14px;left:14px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:10;max-width:440px}
-.rozet{padding:7px 13px;border-radius:3px;font:700 12px/1.2 var(--serif);letter-spacing:.6px;
+.rozet{padding:7px 13px;border-radius:3px;font:400 16px/1.2 var(--korsan);letter-spacing:.7px;
   background:linear-gradient(180deg,rgba(26,21,16,.90),rgba(13,11,9,.94));
   border:1.5px solid #967c52;box-shadow:0 6px 18px rgba(0,0,0,.62)}
 .rozet.yeni{border-color:#ff8458;color:#ffe6b4;background:linear-gradient(180deg,rgba(48,20,14,.92),rgba(20,9,7,.95))}
+.rozet.npc-rozet{border-color:#58d898;color:#d6ffea;background:linear-gradient(180deg,rgba(14,44,32,.92),rgba(8,22,16,.95));display:none}
+.rozet.npc-rozet.acik{display:block}
 .rozet small{display:block;margin-top:3px;font:500 11px/1.25 -apple-system,sans-serif;color:#cbbba0;letter-spacing:0}
 
-#panel{position:fixed;top:14px;right:14px;bottom:14px;width:348px;z-index:12;
-  display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;overflow-y:auto;
-  border-radius:4px;background:linear-gradient(180deg,rgba(24,19,15,.94),rgba(12,10,8,.96));
-  border:2px solid #8c734e;outline:2px solid #090705;box-shadow:0 16px 40px rgba(0,0,0,.82)}
-#panel::-webkit-scrollbar{width:6px}
-#panel::-webkit-scrollbar-thumb{background:#6e593c;border-radius:3px}
-#panel h1{margin:0;font:700 13.5px/1.2 var(--serif);letter-spacing:.9px;color:#f5dda6;text-transform:uppercase;
-  border-bottom:1px solid rgba(180,148,92,.35);padding-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+/* Derli toplu 4 sekmeli sağ atölye paneli */
+#panel{position:fixed;top:14px;right:14px;bottom:14px;width:368px;z-index:12;
+  display:flex;flex-direction:column;gap:8px;padding:12px;box-sizing:border-box;
+  border-radius:4px;background:linear-gradient(180deg,rgba(24,19,15,.95),rgba(12,10,8,.97));
+  border:2px solid #8c734e;outline:2px solid #090705;box-shadow:0 16px 40px rgba(0,0,0,.84)}
+#panel h1{margin:0;font:400 20px/1.1 var(--korsan);letter-spacing:.9px;color:#f5dda6;
+  border-bottom:1px solid rgba(180,148,92,.35);padding-bottom:7px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
 #panel h1 span{font:700 10px/1 -apple-system,sans-serif;color:#72ffb8;letter-spacing:.3px}
+
+/* Üst Sekme Çubuğu */
+.sekme-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex-shrink:0}
+.sekme-btn{padding:7px 4px;border-radius:3px;border:1px solid #6e593d;background:linear-gradient(180deg,#251e16,#120e0a);
+  color:#d6c096;font:700 10.5px/1.1 var(--serif);letter-spacing:.35px;cursor:pointer;text-align:center;transition:all .12s}
+.sekme-btn:hover{border-color:#f0ce7c;color:#fff}
+.sekme-btn.aktif{border-color:#f0b84b;background:linear-gradient(180deg,#6e3312,#361608);color:#fff4d2;box-shadow:0 0 10px rgba(240,170,60,.3)}
+.sekme-btn.npc-aktif{border-color:#58d898;background:linear-gradient(180deg,#1a5e40,#0c2f20);color:#dcffef}
+
+.sekme-icerik{display:none;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.sekme-icerik.aktif{display:flex}
+.sekme-icerik::-webkit-scrollbar{width:6px}
+.sekme-icerik::-webkit-scrollbar-thumb{background:#6e593c;border-radius:3px}
 
 .bolum{display:flex;flex-direction:column;gap:5px;padding-bottom:8px;border-bottom:1px solid rgba(160,132,86,.24)}
 .bolum:last-child{border-bottom:none;padding-bottom:0}
-.bolum-ad{font:700 9.5px/1 var(--serif);letter-spacing:.85px;color:#cbb282;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.bolum-ad{font:700 9.5px/1 var(--serif);letter-spacing:.8px;color:#cbb282;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
 .bolum-ad span.alt{font:600 9.5px/1 -apple-system,sans-serif;color:#8ee4b8;text-transform:none;letter-spacing:0}
 
-/* Ana Yaratıcı Üretim Çubuğu */
 .aksiyon-bar{display:grid;grid-template-columns:1fr auto;gap:5px}
-.btn-ana{padding:9px 10px;border-radius:3px;border:1.5px solid #f0b84b;cursor:pointer;
+.btn-ana{padding:8px 10px;border-radius:3px;border:1.5px solid #f0b84b;cursor:pointer;
   background:linear-gradient(180deg,#7a3914,#421808);color:#fff3d0;
-  font:700 11.5px/1.15 var(--serif);letter-spacing:.6px;text-align:center;
-  box-shadow:0 0 14px rgba(240,164,56,.28);transition:all .14s}
-.btn-ana:hover{border-color:#ffe79e;background:linear-gradient(180deg,#9a4a1a,#58210b);color:#fff;transform:translateY(-1px)}
-.btn-ana:active{transform:translateY(0)}
-.btn-fav{padding:9px 11px;border-radius:3px;border:1.5px solid #967c52;cursor:pointer;
-  background:linear-gradient(180deg,#302618,#18120b);color:#ffe49c;font:700 11px/1.15 -apple-system,sans-serif;transition:all .12s}
-.btn-fav:hover{border-color:#ffd878;background:linear-gradient(180deg,#4a3a22,#241c10);color:#fff}
+  font:400 15px/1.1 var(--korsan);letter-spacing:.7px;text-align:center;
+  box-shadow:0 0 12px rgba(240,164,56,.26);transition:all .14s}
+.btn-ana:hover{border-color:#ffe79e;background:linear-gradient(180deg,#9a4a1a,#58210b);color:#fff}
+.btn-fav{padding:8px 10px;border-radius:3px;border:1.5px solid #967c52;cursor:pointer;
+  background:linear-gradient(180deg,#302618,#18120b);color:#ffe49c;font:700 11px/1.1 -apple-system,sans-serif}
+.btn-fav:hover{border-color:#ffd878;color:#fff}
 
-/* Favori gemiler şeridi */
-#fav-liste{display:flex;flex-wrap:wrap;gap:4px}
-#fav-liste:empty{display:none}
-.fav-cip{display:inline-flex;align-items:center;gap:4px;padding:3.5px 6px 3.5px 8px;border-radius:2px;
-  border:1px solid #7d6642;background:rgba(42,32,20,.88);color:#f2ddae;font:600 10px/1.1 -apple-system,sans-serif;cursor:pointer;max-width:100%}
-.fav-cip:hover{border-color:#ffd878;color:#fff}
-.fav-cip.aktif{border-color:#ff8458;background:#591d14;color:#fff}
-.fav-cip .sil{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:2px;
-  color:#d0a888;font-size:11px;line-height:1}
-.fav-cip .sil:hover{background:rgba(255,90,60,.35);color:#fff}
-
-/* Modüler DNA Seçici Grupları */
 .dna-satir{display:flex;flex-direction:column;gap:3px}
 .dna-etiket{font:600 10px/1 -apple-system,sans-serif;color:#bca988;display:flex;justify-content:space-between}
 .btn-grup{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -81,9 +82,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-a
 .btn:hover{border-color:#f0ce7c;color:#fff}
 .btn.aktif{border-color:#ff8458;background:linear-gradient(180deg,#6e2218,#360f0a);color:#fff4e8;box-shadow:0 0 8px rgba(255,95,55,.32)}
 
-/* Hızlı sürükle-bırak yelken yükleme kutusu */
+/* Gövde Paleti & Özel Boya Stüdyosu */
+.palet-izgara{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.palet-btn{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:3px;border:1px solid #6a5539;
+  background:linear-gradient(180deg,#241d15,#120e0a);color:#ead7b0;font:700 10px/1.1 -apple-system,sans-serif;cursor:pointer;text-align:left}
+.palet-btn:hover{border-color:#ffd878;color:#fff}
+.palet-btn.aktif{border-color:#ff9458;background:linear-gradient(180deg,#522014,#280e08);color:#fff}
+.palet-renk{width:22px;height:14px;border-radius:2px;border:1px solid rgba(255,255,255,.35);flex-shrink:0}
+.renk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.renk-kutu{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 3px;border-radius:3px;
+  background:rgba(12,9,7,.75);border:1px solid rgba(158,130,86,.35);font-size:9px;color:#cbb894}
+.renk-kutu input[type="color"]{width:100%;height:22px;border:none;border-radius:2px;background:none;cursor:pointer;padding:0}
+
+#govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:175px;overflow-y:auto;padding-right:2px}
+#govde-bar .btn{text-align:left;padding:5px 6px;line-height:1.25;font-size:9.5px}
+#govde-bar .btn small{display:block;font:500 8.5px/1.15 -apple-system,sans-serif;color:#b8aa90;margin-top:1px}
+#govde-bar .btn.aktif small{color:#ffe49c}
+
 #yukle-kutu{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:3px;cursor:pointer;
-  border:1.5px dashed #b89558;background:rgba(44,32,18,.52);color:#ffe4a4;font:700 10.5px/1.2 -apple-system,sans-serif;transition:all .14s}
+  border:1.5px dashed #b89558;background:rgba(44,32,18,.52);color:#ffe4a4;font:700 10.5px/1.2 -apple-system,sans-serif}
 #yukle-kutu:hover{border-color:#ffd878;background:rgba(76,52,24,.72);color:#fff}
 #yukle-input{display:none}
 
@@ -91,187 +108,264 @@ html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-a
 .surgu-ust{display:flex;justify-content:space-between;font-size:10.5px;color:#d8c8aa}
 .surgu-ust b{color:#ffe4a0;font-variant-numeric:tabular-nums}
 input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
-
 .float-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .float-bar .btn{padding:4.5px 2px;font-size:10px}
-#govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:190px;overflow-y:auto;padding-right:2px}
-#govde-bar .btn{text-align:left;padding:5px 6px;line-height:1.25;font-size:9.5px}
-#govde-bar .btn small{display:block;font:500 8.5px/1.15 -apple-system,sans-serif;color:#b8aa90;margin-top:1px}
-#govde-bar .btn.aktif small{color:#ffe49c}
-.yelken-ekle-kutu{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding-top:7px;border-top:1px dashed rgba(180,148,92,.35)}
-.yelken-ekle-satir{display:flex;gap:5px}
-.yelken-ekle-satir input{flex:1;min-width:0;padding:6px 7px;border-radius:3px;border:1px solid #7d6744;background:rgba(10,8,6,.85);color:#fff2d2;font:600 11px/1 -apple-system,sans-serif;outline:none}
-.yelken-ekle-satir input:focus{border-color:#ffd875}
-#btn-yelken-ekle{padding:6px 9px;border-radius:3px;border:1.5px solid #58d898;background:linear-gradient(180deg,#1e6e48,#0e3a25);color:#e2fff0;font:800 10px/1 var(--serif);letter-spacing:.5px;cursor:pointer;white-space:nowrap}
-#btn-yelken-ekle:hover{border-color:#98ffd0;background:#26885a}
-#ozel-yelken-liste{display:flex;flex-wrap:wrap;gap:4px}
-.oy-cip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:3px;background:rgba(30,90,62,.35);border:1px solid rgba(110,235,175,.45);color:#d8ffec;font:600 9.5px/1 -apple-system,sans-serif}
-.oy-cip button{border:none;background:none;color:#ff9484;font:800 11px/1 sans-serif;cursor:pointer;padding:0 2px}
 
-.secenek-satir{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#e4d4b8;cursor:pointer;user-select:none}
+.satir-input{display:flex;gap:5px}
+.satir-input input,.satir-input select{flex:1;min-width:0;padding:6px 7px;border-radius:3px;border:1px solid #7d6744;
+  background:rgba(10,8,6,.88);color:#fff2d2;font:600 11px/1.1 -apple-system,sans-serif;outline:none}
+.satir-input input:focus,.satir-input select:focus{border-color:#ffd875}
+.btn-yesil{padding:7px 10px;border-radius:3px;border:1.5px solid #58d898;background:linear-gradient(180deg,#1e6e48,#0e3a25);
+  color:#e2fff0;font:700 10.5px/1 var(--serif);letter-spacing:.45px;cursor:pointer;white-space:nowrap}
+.btn-yesil:hover{border-color:#98ffd0;background:#26885a}
+.btn-altin{padding:7px 10px;border-radius:3px;border:1.5px solid #ffd56b;background:linear-gradient(180deg,#7a5216,#382208);
+  color:#fff2cc;font:700 10.5px/1 var(--serif);letter-spacing:.45px;cursor:pointer;white-space:nowrap}
+.btn-altin:hover{border-color:#fff0a8;background:#96651b}
+
+/* NPC Ailesi 1–10 Slot Şeridi */
+.npc-slot-izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.npc-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:6px 3px;border-radius:3px;border:1.5px solid #4e4232;background:rgba(16,13,10,.9);
+  color:#9c8d74;font:700 9.5px/1.1 -apple-system,sans-serif;cursor:pointer;min-height:44px;transition:all .12s}
+.npc-slot:hover{border-color:#e8c468;color:#fff}
+.npc-slot.dolu{border-color:#58b888;background:linear-gradient(180deg,rgba(24,62,44,.82),rgba(12,30,22,.92));color:#d8ffec}
+.npc-slot.aktif-slot{border-color:#ffd466;box-shadow:0 0 12px rgba(255,204,80,.42);color:#fff4cc}
+.npc-slot small{font:600 8px/1 -apple-system,sans-serif;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.npc-slot .slot-sil{position:absolute;top:1px;right:2px;font-size:10px;color:#ff9484;opacity:.85;padding:0 2px}
+.npc-slot .slot-sil:hover{color:#fff}
+.npc-stat-satir{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.npc-stat-kutu{display:flex;flex-direction:column;gap:2px;font-size:9.5px;color:#bca988}
+.npc-stat-kutu input,.npc-stat-kutu select{padding:5px 6px;border-radius:3px;border:1px solid #6e593c;background:#0e0b08;color:#fff0cc;font:600 10.5px/1 -apple-system,sans-serif}
+.npc-kart-not{padding:7px 8px;border-radius:3px;background:rgba(18,38,30,.65);border:1px solid rgba(90,215,152,.38);font-size:10.5px;line-height:1.4;color:#d6f5e6}
+
+#fav-liste,#ozel-yelken-liste,#ozel-gemi-liste{display:flex;flex-wrap:wrap;gap:4px}
+.fav-cip,.oy-cip{display:inline-flex;align-items:center;gap:4px;padding:3.5px 6px;border-radius:3px;
+  border:1px solid #7d6642;background:rgba(42,32,20,.88);color:#f2ddae;font:600 9.5px/1.1 -apple-system,sans-serif;cursor:pointer}
+.oy-cip{background:rgba(30,90,62,.35);border-color:rgba(110,235,175,.45);color:#d8ffec}
+.fav-cip.aktif{border-color:#ff8458;background:#591d14;color:#fff}
+.fav-cip .sil,.oy-cip button{border:none;background:none;color:#ff9484;font:800 11px/1 sans-serif;cursor:pointer;padding:0 2px}
+
+.secenek-satir{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#e4d4b8;cursor:pointer}
 .secenek-satir input{width:14px;height:14px;accent-color:#e0a442;cursor:pointer}
 
-#ozet{padding:8px 9px;border-radius:3px;background:rgba(8,6,5,.8);border:1px solid rgba(180,148,92,.45);font-size:10.5px;line-height:1.45}
+#ozet{padding:7px 9px;border-radius:3px;background:rgba(8,6,5,.82);border:1px solid rgba(180,148,92,.45);font-size:10px;line-height:1.4;flex-shrink:0}
 #ozet b{color:#ffe49c}
-#st-kod{display:block;margin-top:2px;font:600 9.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9de8ff;word-break:break-all}
-#btn-kopyala{width:100%;margin-top:6px;padding:7px;border-radius:2px;border:1.5px solid #c99a40;
-  background:linear-gradient(180deg,#523b18,#261a0a);color:#fff0c4;font:700 10px/1 var(--serif);letter-spacing:.7px;cursor:pointer}
-#btn-kopyala:hover{border-color:#ffe49c;background:linear-gradient(180deg,#6e4e1e,#34240d)}
-.ipucu{font-size:10px;color:#b2a286;text-align:center}
+#st-kod{display:block;margin-top:2px;font:600 9px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;color:#9de8ff;word-break:break-all}
+.ipucu{font-size:9.5px;color:#b2a286;text-align:center;flex-shrink:0}
 </style>
 </head>
 <body>
 <div id="wrap"></div>
-<div id="drop-overlay"><div>📷 Yelken Fotoğrafını Buraya Bırak<small>0.01 sn'de 3D Siyah Gemiye + 5 Float Kademesine Uygulanır!</small></div></div>
+<div id="drop-overlay"><div>📷 Yelken Görselini Buraya Bırak<small>Anında 3D Gemiye + SV.1–SV.5 Float Skalasına Uygulanır!</small></div></div>
 
 <div id="etiketler">
   <div class="rozet">
-    SOL: MEVCUT BÜYÜK FIRKATEYN (Sabit Gövde 1.14×)
-    <small>Referans yelken sistemi · Birebir oyun içi görünüm</small>
+    SOL: REFERANS FIRKATEYN
+    <small>Oyun içi standart boyut karşılaştırması</small>
   </div>
   <div class="rozet yeni" id="yeni-rozet">
-    SAĞ: EJDER KANATLI AMİRAL GEMİSİ · Yelken ×1.32
-    <small>7 Genli Sonsuz DNA Motoru · Sabit siyah gövde üstünde 2ms swap</small>
+    SAĞ: ATÖLYE TASARIMI
+    <small>Gövde, boya ve arma anında güncellenir</small>
+  </div>
+  <div class="rozet npc-rozet" id="npc-rozet">
+    ☠ AKTİF NPC AİLESİ
+    <small>Slot seçip gemi tasarla ve aileye ekle</small>
   </div>
 </div>
 
 <div id="panel">
-  <h1>⚓ Sonsuz Gemi Atölyesi <span id="fps-rozet">120 FPS</span></h1>
+  <h1>⚓ Gemi &amp; NPC Atölyesi <span id="fps-rozet">60 FPS</span></h1>
 
-  <div class="bolum">
-    <div class="bolum-ad">
-      <span>⚓ Kayıtlı Gemi Şablonların</span>
-      <span class="alt">Oyundaki 6 Gemi</span>
-    </div>
-    <div class="btn-grup iki" id="sablon-bar"></div>
+  <div class="sekme-bar" id="sekme-bar">
+    <button class="sekme-btn aktif" data-sekme="govde">🪵 Gövde</button>
+    <button class="sekme-btn" data-sekme="yelken">⛵ Yelken</button>
+    <button class="sekme-btn" data-sekme="npc">☠ NPC Ailesi</button>
+    <button class="sekme-btn" data-sekme="tersane">⚓ Tersane</button>
   </div>
 
-  <div class="bolum">
-    <div class="bolum-ad">
-      <span>🪵 Gövdeler (20 Özgün Model)</span>
-      <span class="alt" id="govde-ozet-etiket">Net &amp; Titremesiz</span>
+  <!-- SEKME 1: GÖVDE & YARATICI BOYA STÜDYOSU -->
+  <div class="sekme-icerik aktif" data-panel="govde">
+    <div class="bolum">
+      <div class="bolum-ad"><span>🎨 Seçkin Gövde Paletleri</span><span class="alt">8 Hazır Tema</span></div>
+      <div class="palet-izgara" id="palet-bar"></div>
     </div>
-    <div id="govde-bar"></div>
-  </div>
 
-  <div class="bolum">
-    <div class="bolum-ad">
-      <span>Sonsuz Uyumlu Şablon Üretici</span>
-      <span class="alt">46.000+ kombinasyon</span>
-    </div>
-    <div class="aksiyon-bar">
-      <button class="btn-ana" id="btn-rastgele" title="Boşluk (Space) tuşuyla da basabilirsin!">🎲 Rastgele Uyumlu Gemi Üret</button>
-      <button class="btn-fav" id="btn-favori" title="Mevcut gemiyi favorilere kaydet">★ Kaydet</button>
-    </div>
-    <div id="fav-liste"></div>
-    <div class="yelken-ekle-kutu">
-      <div class="dna-etiket"><span>⚓ Bu Gemiyi Doğrudan Oyuna (Tersaneye) Ekle</span></div>
-      <div class="yelken-ekle-satir">
-        <input id="gemi-ad-input" type="text" maxlength="24" placeholder="Gemi Adı (örn. Kara Hayalet)">
-        <button id="btn-gemi-ekle" style="padding:6px 9px;border-radius:3px;border:1.5px solid #ffd56b;background:linear-gradient(180deg,#7a5216,#382208);color:#fff2cc;font:800 10px/1 var(--serif);letter-spacing:.5px;cursor:pointer;white-space:nowrap" title="Mevcut gövde + yelken + DNA ile doğrudan Tersane > Gemiler vitrinine ekler">+ Gemi Ekle</button>
+    <div class="bolum">
+      <div class="bolum-ad"><span>✨ Yüzey Bitişi &amp; Özel Renkler</span><span class="alt" id="bitis-etiket">Parlak Lake</span></div>
+      <div class="btn-grup" id="bitis-bar">
+        <button class="btn" data-bitis="eskitme">Eskitme Ahşap</button>
+        <button class="btn aktif" data-bitis="lake">Parlak Lake</button>
+        <button class="btn" data-bitis="zirhli">Zırhlı Metalik</button>
       </div>
-      <div id="ozel-gemi-liste" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+      <div class="renk-grid">
+        <label class="renk-kutu"><span>Gövde</span><input type="color" id="c-govde" value="#16171c"></label>
+        <label class="renk-kutu"><span>Güverte</span><input type="color" id="c-guverte" value="#2b241d"></label>
+        <label class="renk-kutu"><span>Şerit</span><input type="color" id="c-serit" value="#e5ba4c"></label>
+        <label class="renk-kutu"><span>Altın</span><input type="color" id="c-susleme" value="#f8d676"></label>
+        <label class="renk-kutu"><span>Direk</span><input type="color" id="c-direk" value="#111216"></label>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>🪵 Gövde Mimari Şekli (21 Model)</span><span class="alt" id="govde-ozet-etiket">Abanoz &amp; Altın</span></div>
+      <div id="govde-bar"></div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>📐 Gövde Ölçeği</span><span class="alt">Küçük Bot → Dev Boss</span></div>
+      <label class="surgu">
+        <div class="surgu-ust"><span>Gemi Boyutu</span><b id="v-govde">1.14×</b></div>
+        <input id="sl-govde" type="range" min="0.78" max="1.60" step="0.02" value="1.14">
+      </label>
     </div>
   </div>
 
-  <div class="bolum">
-    <div class="bolum-ad"><span>7 Genli Modüler 3D Yelken DNA'sı</span><span class="alt" id="dna-ozet-etiket">2ms swap</span></div>
-
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>1 · Direk Dizilimi</span></div>
-      <div class="btn-grup iki" id="dna-direkTip"></div>
+  <!-- SEKME 2: YELKEN & ARMA SİSTEMİ -->
+  <div class="sekme-icerik" data-panel="yelken">
+    <div class="bolum">
+      <div class="aksiyon-bar">
+        <button class="btn-ana" id="btn-rastgele" title="Boşluk (Space) tuşuyla da çalışır">🎲 Rastgele Uyumlu Arma Üret</button>
+        <button class="btn-fav" id="btn-favori">★ Kaydet</button>
+      </div>
     </div>
 
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>2 · Yelken Katmanı</span></div>
-      <div class="btn-grup" id="dna-kat"></div>
+    <div class="bolum">
+      <div class="bolum-ad"><span>⛵ Yelken &amp; Direk Tasarımı</span><span class="alt" id="dna-ozet-etiket">Hazır</span></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>1 · Direk Sayısı</span></div><div class="btn-grup iki" id="dna-direkTip"></div></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>2 · Yelken Katmanı</span></div><div class="btn-grup" id="dna-kat"></div></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>3 · Yelken Kesim Formu</span></div><div class="btn-grup" id="dna-kesim"></div></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>4 · Yan Kanatlar</span></div><div class="btn-grup iki" id="dna-yanKanat"></div></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>5 · Ön Flok &amp; Pruva (HD)</span></div><div class="btn-grup iki" id="dna-pruva"></div></div>
+      <div class="dna-satir"><div class="dna-etiket"><span>6 · Direk Tepesi Süsü</span></div><div class="btn-grup iki" id="dna-tepe"></div></div>
     </div>
 
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>3 · 3D Yelken Kesim Formu (6 Silüet)</span></div>
-      <div class="btn-grup" id="dna-kesim"></div>
+    <div class="bolum">
+      <div class="bolum-ad"><span>💨 Oranlar &amp; Rüzgâr Kavisi</span></div>
+      <label class="surgu">
+        <div class="surgu-ust"><span>Yelken Büyüklüğü</span><b id="v-yelken">×1.32</b></div>
+        <input id="sl-yelken" type="range" min="0.85" max="1.75" step="0.02" value="1.32">
+      </label>
+      <label class="surgu">
+        <div class="surgu-ust"><span>Rüzgâr Şişkinliği</span><b id="v-kavis">1.12×</b></div>
+        <input id="sl-kavis" type="range" min="0.65" max="1.65" step="0.05" value="1.12">
+      </label>
+      <label class="surgu">
+        <div class="surgu-ust"><span>Direk Eğimi</span><b id="v-egim">0°</b></div>
+        <input id="sl-egim" type="range" min="-14" max="6" step="1" value="0">
+      </label>
     </div>
 
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>4 · Yan Hız Kanatları &amp; Ara Yelkenler</span></div>
-      <div class="btn-grup iki" id="dna-yanKanat"></div>
-    </div>
-
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>5 · Pruva &amp; Flok Arması</span></div>
-      <div class="btn-grup iki" id="dna-pruva"></div>
-    </div>
-
-    <div class="dna-satir">
-      <div class="dna-etiket"><span>6 · Direk Tepesi &amp; İmparatorluk Süsü</span></div>
-      <div class="btn-grup iki" id="dna-tepe"></div>
-    </div>
-  </div>
-
-  <div class="bolum">
-    <div class="bolum-ad">7 · Oranlar, Rüzgâr Kavisi &amp; Direk Eğimi</div>
-    <label class="surgu">
-      <div class="surgu-ust"><span>Yelken &amp; Direk Büyüklüğü</span><b id="v-yelken">×1.32</b></div>
-      <input id="sl-yelken" type="range" min="1.00" max="1.75" step="0.02" value="1.32">
-    </label>
-    <label class="surgu">
-      <div class="surgu-ust"><span>Rüzgâr Kavisi / Şişkinlik</span><b id="v-kavis">1.12×</b></div>
-      <input id="sl-kavis" type="range" min="0.65" max="1.65" step="0.05" value="1.12">
-    </label>
-    <label class="surgu">
-      <div class="surgu-ust"><span>Direk Eğimi (Clipper / Dik)</span><b id="v-egim">0°</b></div>
-      <input id="sl-egim" type="range" min="-14" max="6" step="1" value="0">
-    </label>
-    <label class="surgu">
-      <div class="surgu-ust"><span>Gövde Büyüklüğü (Sabit 1.14×)</span><b id="v-govde">1.14×</b></div>
-      <input id="sl-govde" type="range" min="1.14" max="1.56" step="0.02" value="1.14">
-    </label>
-  </div>
-
-  <div class="bolum">
-    <div class="bolum-ad"><span>Anında Yelken Görseli &amp; Float</span><span class="alt">0.01 sn</span></div>
-    <label id="yukle-kutu" for="yukle-input">📷 Foto Seç veya Ekrana Sürükle-Bırak</label>
-    <input id="yukle-input" type="file" accept="image/*" multiple>
-    <div class="btn-grup" id="paket-bar"></div>
-    <div class="float-bar" id="float-bar">
-      <button class="btn aktif" data-fl="0.04">%4</button>
-      <button class="btn" data-fl="0.22">%22</button>
-      <button class="btn" data-fl="0.44">%44</button>
-      <button class="btn" data-fl="0.68">%68</button>
-      <button class="btn" data-fl="0.92">%92</button>
-    </div>
-    <div class="yelken-ekle-kutu">
-      <div class="dna-etiket"><span>★ Sadece Yelken Üret (Satılan Yelkenlere Düşer)</span></div>
-      <div class="yelken-ekle-satir">
-        <input id="yelken-ad-input" type="text" maxlength="24" placeholder="Yelken Adı (örn. Gece Kartalı)">
-        <button id="btn-yelken-ekle" title="Seçili yelken görselini sadece Mağaza > Satılan Yelkenler kısmına ekler">+ Yelken Ekle</button>
+    <div class="bolum">
+      <div class="bolum-ad"><span>🖼️ Sancak Dokusu &amp; SV.1 → SV.5 Float</span></div>
+      <label id="yukle-kutu" for="yukle-input">📷 Sancak Görseli Seç veya Sürükle-Bırak</label>
+      <input id="yukle-input" type="file" accept="image/*" multiple>
+      <div class="btn-grup" id="paket-bar"></div>
+      <div class="float-bar" id="float-bar">
+        <button class="btn" data-fl="0.92">SV.1</button>
+        <button class="btn" data-fl="0.68">SV.2</button>
+        <button class="btn" data-fl="0.44">SV.3</button>
+        <button class="btn" data-fl="0.22">SV.4</button>
+        <button class="btn aktif" data-fl="0.04">SV.5</button>
+      </div>
+      <div class="satir-input" style="margin-top:4px">
+        <input id="yelken-ad-input" type="text" maxlength="24" placeholder="Yelken Adı (Mağaza için)">
+        <button class="btn-yesil" id="btn-yelken-ekle">+ Mağazaya Ekle</button>
       </div>
       <div id="ozel-yelken-liste"></div>
     </div>
   </div>
 
-  <div class="bolum">
-    <div class="bolum-ad">Kamera (270 m Oyun İçi) &amp; Seyir</div>
-    <label class="surgu">
-      <div class="surgu-ust"><span>Kamera Mesafesi</span><b id="v-zoom">270 m (Oyun İçi)</b></div>
-      <input id="sl-zoom" type="range" min="85" max="290" step="2" value="270">
-    </label>
-    <label class="secenek-satir">
-      <span>Gemileri Yavaş Döndür (360°)</span>
-      <input id="cb-don" type="checkbox">
-    </label>
-    <label class="secenek-satir">
-      <span>Arka Lagün Su İzi</span>
-      <input id="cb-iz" type="checkbox" checked>
-    </label>
+  <!-- SEKME 3: NPC AİLESİ OLUŞTURUCU (1–10 GEMİ SLOT SİSTEMİ) -->
+  <div class="sekme-icerik" data-panel="npc">
+    <div class="bolum">
+      <div class="bolum-ad"><span>☠ NPC Ailesi Oluştur &amp; Yönet</span><span class="alt" id="npc-sayac">0/10 Gemi</span></div>
+      <div class="satir-input">
+        <input id="npc-aile-ad" type="text" maxlength="32" placeholder="Aile Adı (örn. Lotusun Soysuzları)">
+        <button class="btn-yesil" id="btn-npc-yeni">+ Oluştur</button>
+      </div>
+      <div class="satir-input">
+        <select id="npc-aile-sec"></select>
+        <button class="btn" id="btn-npc-aile-sil" title="Seçili NPC ailesini sil" style="padding:5px 8px;color:#ff9484">Sil</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>📋 Aile Filosu (En Fazla 10 Gemi)</span><span class="alt" id="npc-slot-etiket">Slot 1 Seçili</span></div>
+      <div class="npc-slot-izgara" id="npc-slot-bar"></div>
+      <div class="npc-kart-not" id="npc-adim-not">
+        <b>Slot 1</b> için gemiyi Gövde ve Yelken sekmelerinden tasarla, aşağıdan adını/rolünü belirle ve <b>"NPC Ailesine Ekle"</b> butonuna bas. Otomatik olarak 2. slota geçecektir!
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>⚔ Aktif Slot Gemi Bilgisi</span><span class="alt" id="npc-oto-oner">Küçükten Büyüğe</span></div>
+      <div class="satir-input">
+        <input id="npc-gemi-ad" type="text" maxlength="26" placeholder="Gemi Adı (örn. Lotus Gözcüsü)">
+        <button class="btn" id="btn-npc-boyut-oner" title="Bu slot için önerilen küçükten büyüğe gemi boyutunu uygula">⚡ Önerilen Boyut</button>
+      </div>
+      <div class="npc-stat-satir">
+        <label class="npc-stat-kutu"><span>Rol</span>
+          <select id="npc-rol">
+            <option value="gozcu">Gözcü</option>
+            <option value="korsan">Korsan</option>
+            <option value="buyuk">Ağır Fırkateyn</option>
+            <option value="tuccar">Tüccar</option>
+            <option value="boss">Amiral Boss</option>
+          </select>
+        </label>
+        <label class="npc-stat-kutu"><span>Can (HP)</span><input id="npc-hp" type="number" min="40" max="5000" step="10" value="90"></label>
+        <label class="npc-stat-kutu"><span>Top Hasarı</span><input id="npc-hasar" type="number" min="3" max="120" step="1" value="8"></label>
+      </div>
+      <button class="btn-ana" id="btn-npc-slota-ekle" style="margin-top:4px;border-color:#58d898;background:linear-gradient(180deg,#1c6e46,#0d3622)">＋ NPC Ailesine Ekle (Slot 1)</button>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>🗺️ Harita Otomasyonu İçin Dışa Aktar</span></div>
+      <div class="btn-grup iki">
+        <button class="btn-altin" id="btn-npc-json-kopyala">📋 Aile JSON Kopyala</button>
+        <button class="btn-yesil" id="btn-npc-json-indir">💾 .json İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 4: TERSANE, ŞABLONLAR & KAMERA -->
+  <div class="sekme-icerik" data-panel="tersane">
+    <div class="bolum">
+      <div class="bolum-ad"><span>⚓ Oyundaki Gemi Şablonları</span></div>
+      <div class="btn-grup iki" id="sablon-bar"></div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>🏗️ Oyuna (Tersaneye) Ekle</span></div>
+      <div class="satir-input">
+        <input id="gemi-ad-input" type="text" maxlength="24" placeholder="Gemi Adı (örn. Kara Hayalet)">
+        <button class="btn-altin" id="btn-gemi-ekle">+ Gemi Ekle</button>
+      </div>
+      <div id="ozel-gemi-liste"></div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>★ Kayıtlı Favoriler</span></div>
+      <div id="fav-liste"></div>
+    </div>
+
+    <div class="bolum">
+      <div class="bolum-ad"><span>🎥 Kamera &amp; Deniz</span></div>
+      <label class="surgu">
+        <div class="surgu-ust"><span>Kamera Mesafesi</span><b id="v-zoom">250 m</b></div>
+        <input id="sl-zoom" type="range" min="85" max="290" step="2" value="250">
+      </label>
+      <label class="secenek-satir"><span>Gemileri Yavaş Döndür (360°)</span><input id="cb-don" type="checkbox"></label>
+      <label class="secenek-satir"><span>Arka Lagün Su İzi</span><input id="cb-iz" type="checkbox" checked></label>
+    </div>
   </div>
 
   <div id="ozet">
     Sınıf: <b id="st-ad">Ejder Kanatlı Kalyon</b>
     <span id="st-kod">DNA[...]</span>
-    <button id="btn-kopyala">📋 Onay Kodunu Kopyala (Oyuna Ekle İçin)</button>
+    <button class="btn-altin" id="btn-kopyala" style="width:100%;margin-top:5px">📋 Tasarım Kodunu Kopyala</button>
   </div>
-  <div class="ipucu">Boşluk (Space): Yeni uyumlu gemi · Fareyle sürükle: 360° · Tekerlek: 85–250 m</div>
+  <div class="ipucu">Space: Rastgele Arma · Sürükle: 360° · Tekerlek: Yakınlaş</div>
 </div>
 
 <script type="module" src="/src/onizleme.js"></script>

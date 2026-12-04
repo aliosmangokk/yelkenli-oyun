@@ -398,12 +398,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #env-float-vitrin.acik{display:flex}
 .fv-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding-bottom:8px;border-bottom:1px solid rgba(181,148,92,.35);flex-shrink:0}
-.fv-baslik > b{display:block;font:700 13.5px/1.2 var(--serif);letter-spacing:.6px;color:#f7e4bc}
+.fv-baslik > b{display:block;font:400 20px/1.15 var(--korsan);letter-spacing:.9px;color:#f7e4bc;text-shadow:0 2px 6px rgba(0,0,0,.85)}
 .fv-baslik small{font:500 11px/1.25 -apple-system,sans-serif;color:#bca988}
 .fv-baslik small b{color:#ffe4a8;font-weight:700}
 .fv-araclar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .fv-btn{padding:5.5px 10px;border-radius:2px;border:1px solid #7d6644;background:linear-gradient(180deg,#282018,#14100b);
-  color:#e4d0a6;font:700 10px/1 var(--serif);letter-spacing:.4px;cursor:pointer;transition:all .14s}
+  color:#e4d0a6;font:700 10.5px/1 var(--serif);letter-spacing:.45px;cursor:pointer;transition:all .14s}
 .fv-btn:hover{border-color:#f5d27a;color:#fff}
 .fv-btn.aktif{background:linear-gradient(180deg,#6b221a,#36100c);border-color:#ff8060;color:#fff4ea}
 .fv-btn.altin{border-color:#c99a40;background:linear-gradient(180deg,#4a3618,#241a0b);color:#ffe8a4}
@@ -413,12 +413,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   border:1.5px solid #594a34;box-shadow:0 6px 16px rgba(0,0,0,.68);
   transition:transform .14s,border-color .14s,box-shadow .14s}
 .fv-kart:hover{transform:translateY(-2px);border-color:#f0ca78;box-shadow:0 10px 22px rgba(0,0,0,.85),0 0 14px rgba(240,185,80,.26)}
-.fv-kart.secili{border-color:#ff7854;box-shadow:0 0 18px rgba(255,95,55,.46),inset 0 0 0 1px rgba(255,190,130,.32)}
+.fv-kart.secili{border-color:#ff9458;box-shadow:0 0 20px rgba(255,130,65,.52),inset 0 0 0 1px rgba(255,212,140,.42)}
+.fv-kart.siradaki-kademe{border-color:#d4a64a;box-shadow:0 6px 18px rgba(0,0,0,.78),0 0 14px rgba(235,185,78,.28)}
+.fv-kart.kilitli-kademe:not(.siradaki-kademe){opacity:.88}
 .fv-kart-ust{padding:6px 8px 5px;display:flex;align-items:center;justify-content:space-between;gap:5px;
   background:linear-gradient(180deg,rgba(36,28,20,.95),rgba(18,14,11,.92));border-bottom:1px solid rgba(158,130,86,.26)}
-.fv-kademe-ad{font:700 10.5px/1.1 var(--serif);letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fv-yuzde{font:800 10.5px/1 -apple-system,sans-serif;padding:2px 5px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid currentColor;font-variant-numeric:tabular-nums;flex-shrink:0}
-/* Asılı Ahşap Serenli 5-Float Yelken Sancağı Kartları (Görseldeki Sancak Skalası + 2 Cümle Hikâye!) */
+.fv-kademe-ad{font:400 15.5px/1.05 var(--korsan);letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fv-yuzde{font:800 10px/1 var(--serif);padding:2.5px 6px;border-radius:2px;background:rgba(0,0,0,.62);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}
+/* Asılı Ahşap Serenli SV.1 → SV.5 Yelken Sancağı Kartları + Kilitli Seviye Zincir/Kilit Katmanı */
 .fv-izgara.sancak-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:1;align-items:stretch}
 .fv-sancak-sahne{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 10px 10px;
   background:radial-gradient(circle at 50% 42%,#1c2731 0%,#10161c 68%,#090c10 100%);
@@ -434,21 +436,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .fv-sancak.mini .fv-halkalar span{width:7px;height:7px}
 .fv-kumas{width:94%;aspect-ratio:3/4;border-radius:2px 2px 5px 5px;overflow:hidden;position:relative;
   box-shadow:0 10px 22px rgba(0,0,0,.85),inset 0 0 12px rgba(0,0,0,.35);border:1px solid rgba(185,152,96,.38)}
-.fv-kumas img{width:100%;height:100%;object-fit:cover;display:block}
+.fv-kumas img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s}
+.fv-kart.kilitli-kademe .fv-kumas img{filter:brightness(.44) saturate(.72) contrast(1.06)}
+.fv-kart.siradaki-kademe .fv-kumas img{filter:brightness(.58) saturate(.85)}
+.fv-kilit-katman{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(8,10,14,.18) 0%,rgba(5,7,10,.64) 100%)}
+.fv-kilit-katman svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.92))}
+.fv-kart.siradaki-kademe .fv-kilit-katman svg{filter:drop-shadow(0 0 10px rgba(245,198,92,.58)) drop-shadow(0 4px 10px rgba(0,0,0,.92))}
 .fv-govde{padding:8px 9px 9px;display:flex;flex-direction:column;gap:6px;flex:1}
 .fv-hikaye{font:500 10px/1.38 -apple-system,sans-serif;color:#d6c6a6;flex:1}
 .fv-fiyat-not{display:flex;flex-direction:column;gap:1px;padding:4px 6px;border-radius:2px;background:rgba(12,24,34,.75);border:1px solid rgba(110,200,245,.28)}
 .fv-fiyat-not b{font:800 10.5px/1.1 -apple-system,sans-serif;color:#8ceeff}
 .fv-fiyat-not span{font:600 8.8px/1.2 -apple-system,sans-serif;color:#a8c8dc}
 .fv-stat{display:flex;justify-content:space-between;font:700 9.5px/1 -apple-system,sans-serif;color:#a8e8c0;padding-top:4px;border-top:1px solid rgba(255,255,255,.08)}
-.fv-tak-btn{width:100%;padding:6.5px 5px;border-radius:2px;border:1px solid #8a7048;
+.fv-tak-btn{width:100%;padding:7px 5px;border-radius:2px;border:1px solid #8a7048;
   background:linear-gradient(180deg,#302418,#18120c);color:#f2dcb0;
-  font:700 9.5px/1 var(--serif);letter-spacing:.55px;text-transform:uppercase;cursor:pointer;transition:all .12s}
-.fv-tak-btn.satin-al{border-color:#56b8e8;background:linear-gradient(180deg,#1a425e,#0d2232);color:#cceeff}
-.fv-tak-btn.kilitli{border-color:#4b433a;background:linear-gradient(180deg,#1d1a17,#100e0c);color:#8f8578}
-.fv-kart:hover .fv-tak-btn{border-color:#ffd878;background:linear-gradient(180deg,#593b1a,#2c1c0b);color:#fff}
-.fv-kart:hover .fv-tak-btn.satin-al{border-color:#8ceeff;background:linear-gradient(180deg,#245c82,#12324a);color:#fff}
+  font:400 13px/1 var(--korsan);letter-spacing:.7px;cursor:pointer;transition:all .12s}
+.fv-tak-btn.satin-al{border-color:#e8b954;background:linear-gradient(180deg,#5c3c14,#2d1b08);color:#fff2cc;box-shadow:0 0 10px rgba(235,180,72,.26)}
+.fv-tak-btn.kilitli{border-color:#4b433a;background:linear-gradient(180deg,#1d1a17,#100e0c);color:#8f8578;cursor:not-allowed}
+.fv-kart:hover .fv-tak-btn:not(.kilitli){border-color:#ffd878;background:linear-gradient(180deg,#593b1a,#2c1c0b);color:#fff}
+.fv-kart:hover .fv-tak-btn.satin-al{border-color:#ffe598;background:linear-gradient(180deg,#7c521c,#3c250b);color:#fff}
 .fv-kart.secili .fv-tak-btn{border-color:#ff8c66;background:linear-gradient(180deg,#7a2618,#3d110a);color:#fff5ea}
+.tt-baslik b,.ter-bilgi > b,.tc-ust b{font-family:var(--korsan);letter-spacing:.6px;font-weight:400;font-size:16px !important}
 @media (max-width:860px){.fv-izgara,.fv-izgara.sancak-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Alt Tepsi: Kare-İkonlu Sade Top Cephaneliği Kartları (Yelken Kart Diliyle Birebir!) */

@@ -1,6 +1,6 @@
 import { seviyeGerek, rutbeAdi } from '../../shared/sim.js';
 import {
-  TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER,
+  TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur
 } from './envanter.js';
 import { YELKEN_GORSEL_URL } from './render/gemi.js';
@@ -105,9 +105,16 @@ export function profilKur({ bildir, sesSeviye }) {
   function yelkenKademeAl(paketId, idx, fiyat) {
     const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === paketId);
     const k = FLOAT_KADEMELER[idx];
-    if (!pkt || !k) return { ok: false, hata: 'Yelken kademesi bulunamadı' };
+    if (!pkt || !k) return { ok: false, hata: 'Yelken seviyesi bulunamadı' };
     const anahtar = `${paketId}:${idx}`;
     if (p.sahipYelkenKademeler.includes(anahtar)) return { ok: true, paket: pkt, kademe: k, zaten: true };
+    // Kademeli seviye kilidi: SV.2..SV.5 açmak için bir önceki seviye açık olmalıdır!
+    if (k.sv > 1) {
+      const oncekiIdx = FLOAT_SIRA[k.sv - 2];
+      if (!p.sahipYelkenKademeler.includes(`${paketId}:${oncekiIdx}`)) {
+        return { ok: false, hata: `Önce SV.${k.sv - 1} seviyesini açmalısın!` };
+      }
+    }
     const ucret = fiyat ?? k.fiyat;
     if (p.inci < ucret) return { ok: false, hata: `Yetersiz İnci! (${ucret} İnci gerekli)` };
     p.inci -= ucret;
@@ -223,26 +230,31 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
       }));
     } else if (sekme === 'yelken') {
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
+      const sv1Idx = FLOAT_SIRA[0];
+      const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
       const paketSatirlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
+        const anaBtn = acikSayi > 0
+          ? `<button class="ter-btn inci" data-paketbak="${pkt.id}">Seviye Yükselt (SV.${acikSayi}/5)</button>`
+          : `<button class="ter-btn inci" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>⚓ Yelkeni Satın Al (SV.1 · ${sv1Fiyat}İ)</button>`;
         return `<div class="ter-satir inci-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
           <div class="ter-ikon kare-esya kalite-3" style="border-color:${pkt.renkKod}">
             <img src="${imgUrl}" alt="${pkt.ad}">
           </div>
           <div class="ter-bilgi">
-            <b style="color:${pkt.renkKod};font-size:14px">★ ${pkt.ad} <span style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'};font-size:11px">· ${acikSayi}/5 KADEME AÇIK</span></b>
+            <b style="color:${pkt.renkKod};font-size:16px">★ ${pkt.ad} <span style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'};font-size:11px;font-family:-apple-system,sans-serif">· SV.${acikSayi}/5 AÇIK</span></b>
             <small>${pkt.aciklama}</small>
-            <small style="color:#a8f0c0"><b>Ağır Savaş 25İ</b> · <b>Sıradan 50İ</b> · <b>Açık Deniz 80İ</b> (~200 Orta NPC) · <b>Tuz Görmemiş 120İ</b> (24 İnci Top · ~300 NPC) · <b>Tersane Çıkışı 250İ</b></small>
+            <small style="color:#a8f0c0"><b>SV.1 (25İ)</b> → <b>SV.2 (50İ)</b> → <b>SV.3 (80İ)</b> → <b>SV.4 (120İ)</b> → <b>SV.5 (250İ)</b> · Kademeli Seviye Gelişimi</small>
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0">
-            <button class="ter-btn altin" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile %0.01–%95.00 rastgele Float çek! (%5 Efsanevi <10% şansı)">🎲 Şans (45İ)</button>
-            <button class="ter-btn inci" data-paketbak="${pkt.id}">${acikSayi > 0 ? 'Kademe Seç / Al' : 'Kademeleri Gör (25–250İ)'}</button>
+            <button class="ter-btn altin" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile şansını dene, nadir yüksek seviye sancak kazan!">🎲 Şans (45İ)</button>
+            ${anaBtn}
           </div>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Kademeli Float Yelkenler &amp; 🎲 Şans Çekilişi</b> — İstersen sabit kademe al (25–250 İnci), istersen <b>45 İnci'ye Şans Çekilişi</b> açarak <b>%0.01 – %9.99 Efsanevi Temiz Sancak</b> yakalayıp sunucu rekoru kır!</div>
+        <div class="ter-ust-not"><b>★ Kademeli Yelken Gelişimi (SV.1 → SV.5)</b> — Bir yelkeni satın aldığında <b>SV.1</b> ile başlarsın, ardından <b>SV.2 → SV.5</b> seviyelerini teker teker açarak sancağını kusursuz ipek haline getirirsin.</div>
         <div class="ter-liste">${paketSatirlar}</div>`;
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
@@ -255,6 +267,17 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
       icerik.querySelectorAll('[data-paketbak]').forEach(b => b.addEventListener('click', () => {
         env.tooltipGizle?.();
         vitrinAc?.(b.dataset.paketbak);
+      }));
+      icerik.querySelectorAll('[data-sv1al]').forEach(b => b.addEventListener('click', () => {
+        const pid = b.dataset.sv1al;
+        const sonuc = profil.yelkenKademeAl(pid, sv1Idx, sv1Fiyat);
+        if (!sonuc.ok) { bildir(sonuc.hata, '#ff8a7a'); return; }
+        sesSat?.();
+        ekonomiGuncelle?.();
+        env.paketTak?.(pid, sv1Idx, false);
+        bildir(`⚓ ${sonuc.paket.ad} satın alındı (SV.1 açık)! Seviyeleri sırayla yükseltebilirsin.`, sonuc.paket.renkKod);
+        ciz();
+        vitrinAc?.(pid);
       }));
       icerik.querySelectorAll('[data-sanscek]').forEach(b => b.addEventListener('click', () => {
         const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === b.dataset.sanscek);
