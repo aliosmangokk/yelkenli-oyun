@@ -91,20 +91,21 @@ export const GEMI_MODELLERI = [
     aciklama: 'Uzun gövdeli, dört direkli çift kat yelpaze yelkenli ve pruva yelkenli seçkin savaş gemisi. 600 Can · 25 Top · +%32 Hasar · +12m Menzil.'
   },
   {
-    id: 'elit_gemi', ad: 'ELİT GEMİ', sinif: 'Sv.6 · Ana Elit Savaş Gemisi',
-    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.20, govdeUzunluk: 1.20,
+    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ (Elit Sv.1)', sinif: 'Sv.6 · Ana Elit Savaş Gemisi',
+    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.30, govdeUzunluk: 1.28,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
     renkKod: '#ffe278', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'elit_gemi', gorselId: 'elit_gemi', float: 0.04 },
+    varsayilanYelken: { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.04 },
+    boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#000000', serit: '#ffffff', susleme: '#000000', direk: '#14100d' },
     armaDna: {
-      govdeTip: 'altin_hilal',
-      boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#dcd8cf', serit: '#000000', susleme: '#2a2a2e', direk: '#141416' },
-      direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'sade', yelkenOlcek: 1.63, kavis: 1.05, egimDeg: 0, govdeUzunluk: 1.20
+      govdeTip: 'okyanus_hukumdari',
+      boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#000000', serit: '#ffffff', susleme: '#000000', direk: '#14100d' },
+      direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
     },
-    dnaOzet: 'Altın Hilal Zırhlı Gövde (Beyaz/Siyah) · 2 Direk Dev Düz Yelken (×1.63) · Burun Yelkenli',
-    aciklama: 'Zırhlı beyaz-siyah Altın Hilal gövdesi ve özel dokulu dev elit yelkenleriyle hem yüksek hız hem ezici ateş gücü · 680 Can · 25 Top · +%14 Hız · +%40 Hasar · +14m Menzil.'
+    dnaOzet: '3 Direk · 2 Kat · 3 Katlı Başyapıt (Elit Sv.1)',
+    aciklama: 'Zırhlı beyaz-siyah 3 direkli çift katlı Ana Elit Gemi! Gövde rengini [B] Gövde sekmesinden, sancağını ★ Elit Yelkenler sekmesinden özelleştirebilirsin · 680 Can · 25 Top · +%40 Hasar.'
   },
   {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,

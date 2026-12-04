@@ -32,6 +32,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-a
 .rozet.yeni{border-color:#ff8458;color:#ffe6b4;background:linear-gradient(180deg,rgba(48,20,14,.92),rgba(20,9,7,.95))}
 .rozet.npc-rozet{border-color:#58d898;color:#d6ffea;background:linear-gradient(180deg,rgba(14,44,32,.92),rgba(8,22,16,.95));display:none}
 .rozet.npc-rozet.acik{display:block}
+.rozet.elit-rozet{border-color:#ffd56b;color:#fff4cc;background:linear-gradient(180deg,rgba(72,44,12,.94),rgba(28,16,5,.96));display:none}
+.rozet.elit-rozet.acik{display:block}
 .rozet small{display:block;margin-top:3px;font:500 11px/1.25 -apple-system,sans-serif;color:#cbbba0;letter-spacing:0}
 
 /* Derli toplu 4 sekmeli sağ atölye paneli */
@@ -171,6 +173,10 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
     ☠ AKTİF NPC AİLESİ
     <small>Slot seçip gemi tasarla ve aileye ekle</small>
   </div>
+  <div class="rozet elit-rozet" id="elit-rozet">
+    👑 ANA ELİT GEMİ TASARIMI
+    <small>Gövde, renk ve armayı ayarla → Kaydet veya JSON kopyala</small>
+  </div>
 </div>
 
 <div id="panel">
@@ -185,8 +191,20 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
 
   <!-- SEKME 1: GÖVDE & YARATICI BOYA STÜDYOSU -->
   <div class="sekme-icerik aktif" data-panel="govde">
+    <div class="bolum" style="background:rgba(92,56,14,.28);border:1px solid rgba(255,213,107,.45);border-radius:4px;padding:7px">
+      <div class="bolum-ad"><span style="color:#ffe49c">👑 Ana Elit Gemi Tasarımı</span><span class="alt" id="elit-mod-durum" style="color:#ffd56b">Hazır</span></div>
+      <div class="btn-grup iki">
+        <button class="btn-altin" id="btn-ana-elit-mod" style="padding:6px 8px;font-size:10px">👑 Ana Elit Tasarımı Yap</button>
+        <button class="btn-yesil" id="btn-ana-elit-kaydet" style="padding:6px 8px;font-size:10px">💾 Ana Elit Kaydet</button>
+      </div>
+      <div class="btn-grup iki" style="margin-top:3px">
+        <button class="btn" id="btn-ana-elit-json" style="font-size:9.5px">📋 Ana Elit JSON Kopyala</button>
+        <button class="btn" id="btn-ana-elit-sifirla" style="font-size:9.5px;color:#ffb4a4">↺ Varsayılana Dön</button>
+      </div>
+    </div>
+
     <div class="bolum">
-      <div class="bolum-ad"><span>🎨 Seçkin Gövde Paletleri</span><span class="alt">8 Hazır Tema</span></div>
+      <div class="bolum-ad"><span>🎨 Seçkin Gövde Paletleri</span><span class="alt">9 Hazır Tema</span></div>
       <div class="palet-izgara" id="palet-bar"></div>
     </div>
 
@@ -339,8 +357,20 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
       <div class="bolum-ad"><span>🏗️ Oyuna (Tersaneye) Ekle</span></div>
       <div class="satir-input">
         <input id="gemi-ad-input" type="text" maxlength="24" placeholder="Gemi Adı (örn. Kara Hayalet)">
-        <button class="btn-altin" id="btn-gemi-ekle">+ Gemi Ekle</button>
+        <select id="gemi-elit-sv" style="flex:0 0 88px" title="Elit Tasarım Seviyesi">
+          <option value="1">Elit Sv.1</option>
+          <option value="2">Elit Sv.2</option>
+          <option value="3">Elit Sv.3</option>
+          <option value="4">Elit Sv.4</option>
+          <option value="5">Elit Sv.5</option>
+          <option value="6">Elit Sv.6</option>
+          <option value="7">Elit Sv.7</option>
+          <option value="8">Elit Sv.8</option>
+          <option value="9">Elit Sv.9</option>
+          <option value="10">Elit Sv.10</option>
+        </select>
       </div>
+      <button class="btn-altin" id="btn-gemi-ekle" style="width:100%">+ Elit Tasarım Olarak Ekle</button>
       <div id="ozel-gemi-liste"></div>
     </div>
 
@@ -356,7 +386,8 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
         <input id="sl-zoom" type="range" min="85" max="290" step="2" value="250">
       </label>
       <label class="secenek-satir"><span>Gemileri Yavaş Döndür (360°)</span><input id="cb-don" type="checkbox"></label>
-      <label class="secenek-satir"><span>Arka Lagün Su İzi</span><input id="cb-iz" type="checkbox" checked></label>
+      <label class="secenek-satir"><span>Arka Lagün Su İzi</span><input id="cb-iz" type="checkbox"></label>
+      <label class="secenek-satir"><span>⚡ Eko Performans Modu (30 FPS)</span><input id="cb-eko" type="checkbox" checked></label>
     </div>
   </div>
 

@@ -10,14 +10,15 @@ import {
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { efektlerKur } from './render/efektler.js';
 
-// 3D GEMİ & NPC AİLESİ ÜRETİM ATÖLYESİ (4 Sekmeli Derli Toplu Stüdyo + Yaratıcı Gövde Boyama + 1–10 Slot NPC Ailesi!)
+// 3D GEMİ & NPC AİLESİ ÜRETİM ATÖLYESİ (Eko Performanslı + Ana Elit Gemi Tasarımcısı + 1–10 Slot NPC Ailesi!)
 const wrap = document.getElementById('wrap');
-const { S, C, kameraTakip, ciz } = sahneKur(wrap, { genislik: () => innerWidth, yukseklik: () => innerHeight, pikselOrani: 2, golgeBoyu: 2048 });
+const { S, C, kameraTakip, ciz } = sahneKur(wrap, { genislik: () => innerWidth, yukseklik: () => innerHeight, pikselOrani: 1.25, golgeBoyu: 1024 });
 const deniz = denizKur(S);
 const fx = efektlerKur(S);
 
 const OZEL_YELKEN_STORAGE = 'yelkenli_ozel_yelkenler_v1';
 const OZEL_GEMI_STORAGE = 'yelkenli_ozel_gemiler_v1';
+const ANA_ELIT_STORAGE = 'yelkenli_ana_elit_tasarim_v1';
 const NPC_AILE_STORAGE = 'yelkenli_npc_aileleri_v1';
 const FAV_KEY = 'yelkenli_favori_gemiler_v1';
 
@@ -29,7 +30,8 @@ const BILINEN_META = {
   sis_hayaleti_amiral:  { etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' },
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
-  kraliyet_avci_3:      { etiket: '⚔ Avcı III',  temelRenk: '#1c2630', amblem: '#8ee6ff', amblem2: '#ffffff', desen: 'tac' }
+  kraliyet_avci_3:      { etiket: '⚔ Avcı III',  temelRenk: '#1c2630', amblem: '#8ee6ff', amblem2: '#ffffff', desen: 'tac' },
+  ana_elit_1:           { etiket: '⚓ Elit Sv.1', temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula' }
 };
 
 const PAKETLER = {};
@@ -66,7 +68,9 @@ const durum = {
   zoom: 250,
   yaw: 0.52,
   otoDon: false,
-  izAcik: true,
+  izAcik: false,
+  ekoMod: true,
+  anaElitMod: false,
   aktifFavId: null,
   aktifSablonId: null
 };
@@ -134,10 +138,25 @@ function baskinRenkBul(img) {
   } catch { return '#2a221c'; }
 }
 
-function gorunumUygula() {
+function boyaUygula() {
   govdeBoyaUygula(durum.boya);
+}
+function yelkenUygula() {
   const p = PAKETLER[durum.paketId] || Object.values(PAKETLER)[0];
   if (p) yelkenFloatUygula({ ...p, float: durum.fl, tohum: 701 });
+}
+function gorunumUygula() {
+  boyaUygula();
+  yelkenUygula();
+}
+let armaRaf = 0;
+function armaPlanla() {
+  if (armaRaf) return;
+  armaRaf = requestAnimationFrame(() => {
+    armaRaf = 0;
+    sagArmaYenile();
+    uiGuncelle();
+  });
 }
 
 // ---- Üst 4 Sekme Geçişi ----
@@ -167,19 +186,20 @@ function boyaKontrolleriniEsitle() {
   const be = document.getElementById('bitis-etiket');
   if (be) be.textContent = bitis === 'lake' ? 'Parlak Lake' : bitis === 'zirhli' ? 'Zırhlı Metalik' : 'Eskitme Ahşap';
 }
+let boyaRaf = 0;
 for (const [k, inp] of Object.entries(cInputs)) {
   inp?.addEventListener('input', () => {
     durum.boya = { ...durum.boya, [k]: inp.value };
-    durum.paletId = null;
-    paletBarCiz();
-    gorunumUygula();
-    uiGuncelle();
+    if (durum.paletId !== null) { durum.paletId = null; paletBarCiz(); }
+    if (!boyaRaf) {
+      boyaRaf = requestAnimationFrame(() => { boyaRaf = 0; boyaUygula(); uiGuncelle(); });
+    }
   });
 }
 document.querySelectorAll('#bitis-bar .btn').forEach(b => b.addEventListener('click', () => {
   durum.boya = { ...durum.boya, bitis: b.dataset.bitis };
   boyaKontrolleriniEsitle();
-  gorunumUygula();
+  boyaUygula();
   uiGuncelle();
 }));
 
@@ -199,10 +219,96 @@ function paletBarCiz() {
     durum.boya = { ...p };
     paletBarCiz();
     boyaKontrolleriniEsitle();
-    gorunumUygula();
+    boyaUygula();
     uiGuncelle();
   }));
 }
+
+// ---- ANA ELİT GEMİ TASARIMI MODU ----
+const elitRozetEl = document.getElementById('elit-rozet');
+const elitModDurumEl = document.getElementById('elit-mod-durum');
+function anaElitKayitOku() {
+  try { return JSON.parse(localStorage.getItem(ANA_ELIT_STORAGE) || 'null'); } catch { return null; }
+}
+function anaElitExportObj() {
+  const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  return {
+    id: 'elit_gemi',
+    ad: 'ELİT GEMİ (Elit Sv.1)',
+    anaElit: true,
+    olcek: +durum.govdeOlcek.toFixed(2),
+    govdeUzunluk: gt.boyC,
+    boya: { ...durum.boya },
+    armaDna: {
+      govdeTip: gt.id,
+      direkTip: durum.direkTip,
+      kat: durum.kat,
+      kesim: durum.kesim,
+      yanKanat: durum.yanKanat,
+      pruva: durum.pruva,
+      tepe: durum.tepe,
+      yelkenOlcek: +durum.yelkenOlcek.toFixed(2),
+      kavis: +durum.kavis.toFixed(2),
+      egimDeg: durum.egimDeg,
+      govdeUzunluk: gt.boyC
+    },
+    dnaOzet: `${durum.direkTip} Direk · ${durum.kat} Kat · ${gt.sinif}`
+  };
+}
+function anaElitModAc() {
+  durum.anaElitMod = true;
+  elitRozetEl?.classList.add('acik');
+  const kayit = anaElitKayitOku();
+  const bazModel = GEMI_MODELLERI.find(x => x.id === 'elit_gemi' || x.anaElit) || GEMI_MODELLERI[5] || GEMI_MODELLERI[0];
+  const kaynak = kayit || bazModel;
+  const dna = kaynak?.armaDna || {};
+  const gtId = dna.govdeTip || 'okyanus_hukumdari';
+  const gt = GOVDE_TIPLERI.find(g => g.id === gtId) || GOVDE_TIPLERI[0];
+  Object.assign(durum, {
+    aktifSablonId: 'elit_gemi',
+    aktifFavId: null,
+    govdeTip: gtId,
+    boya: kaynak?.boya ? { bitis: 'lake', ...kaynak.boya } : { bitis: 'lake', ...gt.boya },
+    paletId: null,
+    direkTip: dna.direkTip || '4',
+    kat: dna.kat || 2,
+    kesim: dna.kesim || 'yelpaze',
+    yanKanat: dna.yanKanat || 'yok',
+    pruva: dna.pruva || 'burun',
+    tepe: dna.tepe || 'flama',
+    yelkenOlcek: dna.yelkenOlcek || 1.38,
+    kavis: dna.kavis || 1.30,
+    egimDeg: dna.egimDeg ?? 6,
+    govdeOlcek: kaynak?.olcek || 1.34
+  });
+  sagKapsayici.scale.setScalar(durum.govdeOlcek);
+  sSag.gemiOlcek = durum.govdeOlcek;
+  surguleriEsitle(); boyaKontrolleriniEsitle(); paletBarCiz(); sablonBarCiz(); govdeBarCiz();
+  dnaAktifGuncelle(); sagGovdeYenile(); sagArmaYenile(); boyaUygula(); uiGuncelle();
+  if (elitModDurumEl) elitModDurumEl.textContent = kayit ? 'Özel Kayıt Yüklü' : 'Düzenleniyor';
+}
+document.getElementById('btn-ana-elit-mod')?.addEventListener('click', anaElitModAc);
+document.getElementById('btn-ana-elit-kaydet')?.addEventListener('click', e => {
+  const veri = anaElitExportObj();
+  try { localStorage.setItem(ANA_ELIT_STORAGE, JSON.stringify(veri)); } catch {}
+  durum.anaElitMod = true;
+  elitRozetEl?.classList.add('acik');
+  if (elitModDurumEl) elitModDurumEl.textContent = '✓ Oyuna Kaydedildi';
+  const btn = e.currentTarget;
+  btn.textContent = '✓ Kaydedildi!';
+  setTimeout(() => { btn.textContent = '💾 Ana Elit Kaydet'; }, 1600);
+});
+document.getElementById('btn-ana-elit-json')?.addEventListener('click', e => {
+  navigator.clipboard?.writeText(JSON.stringify(anaElitExportObj(), null, 2)).catch(() => {});
+  const btn = e.currentTarget;
+  btn.textContent = '✓ JSON Kopyalandı!';
+  setTimeout(() => { btn.textContent = '📋 Ana Elit JSON Kopyala'; }, 1600);
+});
+document.getElementById('btn-ana-elit-sifirla')?.addEventListener('click', () => {
+  try { localStorage.removeItem(ANA_ELIT_STORAGE); } catch {}
+  if (elitModDurumEl) elitModDurumEl.textContent = 'Varsayılan';
+  anaElitModAc();
+});
 
 const govdeBar = document.getElementById('govde-bar');
 function govdeBarCiz() {
@@ -587,6 +693,7 @@ yelkenEkleBtn?.addEventListener('click', () => {
 });
 
 const gemiAdInput = document.getElementById('gemi-ad-input');
+const gemiElitSvSelect = document.getElementById('gemi-elit-sv');
 const gemiEkleBtn = document.getElementById('btn-gemi-ekle');
 const ozelGemiListeEl = document.getElementById('ozel-gemi-liste');
 const ozelGemileriOku = () => { try { const a = JSON.parse(localStorage.getItem(OZEL_GEMI_STORAGE) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
@@ -594,7 +701,7 @@ const ozelGemileriYaz = arr => { try { localStorage.setItem(OZEL_GEMI_STORAGE, J
 function ozelGemiListeCiz() {
   if (!ozelGemiListeEl) return;
   ozelGemiListeEl.innerHTML = ozelGemileriOku().map(g =>
-    `<span class="oy-cip" style="border-color:rgba(255,213,107,.55);background:rgba(110,74,20,.38);color:#fff0c4">⚓ ${g.ad}<button data-ogsil="${g.id}">×</button></span>`
+    `<span class="oy-cip" style="border-color:rgba(255,213,107,.55);background:rgba(110,74,20,.38);color:#fff0c4">👑 ${g.elitSv ? `Sv.${g.elitSv} · ` : ''}${g.ad}<button data-ogsil="${g.id}">×</button></span>`
   ).join('');
   ozelGemiListeEl.querySelectorAll('[data-ogsil]').forEach(b => b.addEventListener('click', () => {
     ozelGemileriYaz(ozelGemileriOku().filter(x => x.id !== b.dataset.ogsil));
@@ -604,24 +711,29 @@ function ozelGemiListeCiz() {
 gemiEkleBtn?.addEventListener('click', () => {
   const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
   const ad = (gemiAdInput?.value || '').trim() || sinifAdiHesapla(durum);
+  const elitSv = Math.max(1, Math.min(10, Number(gemiElitSvSelect?.value || 1)));
   const p = PAKETLER[durum.paketId], srcUrl = p ? YELKEN_GORSEL_URL[p.gorselId] : null;
   const kaydetGemi = (yelkenDataUrl, yelkenId) => {
     const liste = ozelGemileriOku();
     liste.push({
-      id: 'ozel_gemi_' + Date.now().toString(36), ad, sinif: `Özel Tersane · ${gt.sinif}`,
-      para: 'inci', fiyat: 450, maxHp: 520, olcek: durum.govdeOlcek, govdeUzunluk: gt.boyC,
-      solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25, hizEk: 10, donusEk: 12, hasarC: 1.20, menzilEk: 13,
+      id: 'ozel_gemi_' + Date.now().toString(36), ad,
+      kategori: 'elit', elitSv,
+      sinif: `Elit Sv.${elitSv} · Özel Elit Tasarım`,
+      para: 'inci', fiyat: 450 + elitSv * 35, maxHp: 480 + elitSv * 18, olcek: durum.govdeOlcek, govdeUzunluk: gt.boyC,
+      solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+      hizEk: 9 + Math.floor(elitSv * 0.8), donusEk: 11 + Math.floor(elitSv * 0.6),
+      hasarC: +(1.18 + elitSv * 0.012).toFixed(2), menzilEk: 11 + elitSv,
       renkKod: '#ffe066', kaliteSinif: 5, boya: { ...durum.boya },
       yelkenDataUrl: yelkenDataUrl || null,
       varsayilanYelken: yelkenId ? { paketId: yelkenId, gorselId: yelkenId, float: durum.fl } : null,
       armaDna: { govdeTip: gt.id, direkTip: durum.direkTip, kat: durum.kat, kesim: durum.kesim, yanKanat: durum.yanKanat, pruva: durum.pruva, tepe: durum.tepe, yelkenOlcek: durum.yelkenOlcek, kavis: durum.kavis, egimDeg: durum.egimDeg, govdeUzunluk: gt.boyC },
       dnaOzet: `${durum.direkTip} Direk · ${gt.sinif}`,
-      aciklama: `${ad} — Özel tersane tasarımı savaş gemisi · 520 Can · 25 Top.`
+      aciklama: `${ad} — Elit Sv.${elitSv} özel tasarım · 25 Top.`
     });
     ozelGemileriYaz(liste); ozelGemiListeCiz();
     if (gemiAdInput) gemiAdInput.value = '';
     gemiEkleBtn.textContent = '✓ Eklendi!';
-    setTimeout(() => { gemiEkleBtn.textContent = '+ Gemi Ekle'; }, 1500);
+    setTimeout(() => { gemiEkleBtn.textContent = '+ Elit Tasarım Olarak Ekle'; }, 1500);
   };
   if (srcUrl && p) {
     const img = new Image(); img.crossOrigin = 'anonymous';
@@ -753,6 +865,7 @@ const slE = document.getElementById('sl-egim');
 const slZ = document.getElementById('sl-zoom');
 const cbDon = document.getElementById('cb-don');
 const cbIz = document.getElementById('cb-iz');
+const cbEko = document.getElementById('cb-eko');
 
 function surguleriEsitle() {
   slY.value = durum.yelkenOlcek; slK.value = durum.kavis; slE.value = durum.egimDeg; slG.value = durum.govdeOlcek; slZ.value = durum.zoom;
@@ -794,14 +907,15 @@ document.getElementById('btn-kopyala')?.addEventListener('click', e => {
 });
 
 slG.addEventListener('input', () => { durum.govdeOlcek = +slG.value; sSag.gemiOlcek = durum.govdeOlcek; sagKapsayici.scale.setScalar(durum.govdeOlcek); uiGuncelle(); });
-slY.addEventListener('input', () => { durum.yelkenOlcek = +slY.value; sagArmaYenile(); uiGuncelle(); });
-slK.addEventListener('input', () => { durum.kavis = +slK.value; sagArmaYenile(); uiGuncelle(); });
-slE.addEventListener('input', () => { durum.egimDeg = +slE.value; sagArmaYenile(); uiGuncelle(); });
+slY.addEventListener('input', () => { durum.yelkenOlcek = +slY.value; armaPlanla(); });
+slK.addEventListener('input', () => { durum.kavis = +slK.value; armaPlanla(); });
+slE.addEventListener('input', () => { durum.egimDeg = +slE.value; armaPlanla(); });
 slZ.addEventListener('input', () => { durum.zoom = +slZ.value; uiGuncelle(); });
 cbDon.addEventListener('change', () => { durum.otoDon = cbDon.checked; });
 cbIz.addEventListener('change', () => { durum.izAcik = cbIz.checked; });
+cbEko?.addEventListener('change', () => { durum.ekoMod = cbEko.checked; });
 document.querySelectorAll('#float-bar .btn').forEach(btn => btn.addEventListener('click', () => {
-  durum.fl = +btn.dataset.fl; floatBarAktifGuncelle(); gorunumUygula(); uiGuncelle();
+  durum.fl = +btn.dataset.fl; floatBarAktifGuncelle(); yelkenUygula(); uiGuncelle();
 }));
 
 window.addEventListener('keydown', e => {
@@ -838,14 +952,19 @@ slotOnerisiniUygula(0, false);
 npcAileUiCiz();
 uiGuncelle();
 
-const saat = new THREE.Clock();
-let T = 0, fr = 0, seyirX = 0, seyirZ = 0, fpsOrt = 60;
+let T = 0, fr = 0, seyirX = 0, seyirZ = 0, fpsOrt = 30, sonKareMs = 0, donguRaf = 0;
 const fpsRozet = document.getElementById('fps-rozet');
-function dongu() {
-  const dt = Math.min(saat.getDelta(), .05);
+function dongu(simdi) {
+  donguRaf = 0;
+  if (document.hidden) return;
+  donguRaf = requestAnimationFrame(dongu);
+  const minAralik = durum.ekoMod ? (surukle ? 1000 / 45 : 1000 / 30) : (1000 / 60);
+  if (sonKareMs && (simdi - sonKareMs) < minAralik - 1) return;
+  const dt = Math.min((simdi - (sonKareMs || simdi)) / 1000, .05) || 0.016;
+  sonKareMs = simdi;
   T += dt; fr++;
-  fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .08;
-  if (fr % 15 === 0 && fpsRozet) fpsRozet.textContent = `${Math.round(fpsOrt)} FPS`;
+  fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .12;
+  if (fr % 12 === 0 && fpsRozet) fpsRozet.textContent = `${Math.round(fpsOrt)} FPS${durum.ekoMod ? ' · Eko' : ''}`;
   if (durum.otoDon) durum.yaw += dt * 0.45;
   const hiz = durum.izAcik ? 10.5 : 0;
   seyirX += Math.cos(durum.yaw) * hiz * dt;
@@ -856,11 +975,16 @@ function dongu() {
   const hSag = gemiPoz(sagKapsayici, sSag, T, false, dt);
   yelkenGuncelle(solGemi, sSol, T, fr);
   if (sagArma) yelkenGuncelle(sagArma, sSag, T, fr);
-  if (durum.izAcik) { fx.gemiSuIzi(sSol, hSol, T, fr, false, dt); fx.gemiSuIzi(sSag, hSag, T, fr, false, dt); }
-  fx.guncelle(dt, T);
+  if (durum.izAcik) {
+    fx.gemiSuIzi(sSol, hSol, T, fr, false, dt);
+    fx.gemiSuIzi(sSag, hSag, T, fr, false, dt);
+    fx.guncelle(dt, T);
+  }
   deniz.guncelle(T, C, seyirX, seyirZ);
   kameraTakip(seyirX + 10, seyirZ + 2, durum.zoom, dt, 0, 0);
   ciz();
-  requestAnimationFrame(dongu);
 }
-dongu();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !donguRaf) { sonKareMs = 0; donguRaf = requestAnimationFrame(dongu); }
+});
+donguRaf = requestAnimationFrame(dongu);

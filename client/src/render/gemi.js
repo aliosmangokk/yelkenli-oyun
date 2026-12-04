@@ -56,6 +56,7 @@ export const GOVDE_PALETLERI = [
   { id: 'kuzey_celigi',   ad: 'Fırtına Çeliği',    bitis: 'zirhli',  govde: '#1e2c3b', guverte: '#343c46', serit: '#b8cad8', susleme: '#dce8f2', direk: '#141b24' },
   { id: 'kizil_ejder',    ad: 'Kızıl Lake',        bitis: 'lake',    govde: '#661618', guverte: '#4d2a18', serit: '#eab844', susleme: '#fad168', direk: '#280e0c' },
   { id: 'fildisi_safir',  ad: 'Fildişi & Safir',   bitis: 'lake',    govde: '#d8ccb4', guverte: '#684729', serit: '#224c80', susleme: '#e5bc54', direk: '#3d2817' },
+  { id: 'elit_beyaz',     ad: 'Elit İnci Beyazı',  bitis: 'lake',    govde: '#eceae4', guverte: '#a8875e', serit: '#e5ba4c', susleme: '#fff0a8', direk: '#d8d2c5' },
   { id: 'obsidyen_kor',   ad: 'Obsidyen & Kor',    bitis: 'zirhli',  govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }
 ];
 export const govdeDokusu = k => doku(1024, 256, g => {

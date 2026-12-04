@@ -207,8 +207,39 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'tac',
     renkKod: '#ffe278',
     aciklama: 'ELİT GEMİ’nin %4 Tersane Çıkışı özel 4K donanma sancağı.'
+  },
+  {
+    id: 'ana_elit_1',
+    ad: 'Ana Elit Sancağı (Sv.1)',
+    kisaAd: '⚓ Elit Sv.1',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'ana_elit_1',
+    temelRenk: '#dde4ea',
+    amblem: '#1f4f82',
+    amblem2: '#ffffff',
+    desen: 'pusula',
+    renkKod: '#d8e8f8',
+    aciklama: '1. Seviye Ana Elit Gemi’nin özel mavi çapalı beyaz sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
+
+// Gemi Atölyesi'nden "Ana Elit Kaydet" ile kaydedilen özel Ana Elit Gemi tasarımını anında oyuna uygula!
+try {
+  const anaElit = JSON.parse(localStorage.getItem('yelkenli_ana_elit_tasarim_v1') || 'null');
+  if (anaElit && anaElit.armaDna) {
+    const hedef = GEMI_MODELLERI.find(m => m.id === 'elit_gemi' || m.anaElit);
+    if (hedef) {
+      if (anaElit.olcek) hedef.olcek = anaElit.olcek;
+      if (anaElit.govdeUzunluk) hedef.govdeUzunluk = anaElit.govdeUzunluk;
+      if (anaElit.boya) { hedef.boya = { ...anaElit.boya }; hedef.armaDna = { ...anaElit.armaDna, boya: { ...anaElit.boya } }; }
+      else hedef.armaDna = { ...anaElit.armaDna };
+      if (anaElit.dnaOzet) hedef.dnaOzet = anaElit.dnaOzet;
+    }
+  }
+} catch {}
 
 // Gemi Atölyesi'nden "+ Gemi Ekle" ile eklenen özel gemileri otomatik olarak Tersane > Gemiler vitrinine yükle!
 try {

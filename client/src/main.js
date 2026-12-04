@@ -1146,6 +1146,8 @@ function gemiModeliUygula(model, ilk = false) {
     aktifArmaAnahtar = yeniAnahtar;
     gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
   }
+  const aktifBoya = profil.veri.govdeBoya || model.boya || model.armaDna?.boya;
+  if (aktifBoya) govdeBoyaUygula(aktifBoya);
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
   if (model.varsayilanYelken && !ilk) {
@@ -1350,6 +1352,7 @@ ssKapatBtn?.addEventListener('click', () => {
 tersane = tersaneKur({
   profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.ganimet(),
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); },
+  govdeDegisti: b => { if (b) govdeBoyaUygula(b); gemiPortre.guncelle(portreAyar()); env.vitrinYenile(); },
   vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
   sansCekilisAc: sonuc => sancakSansAc(sonuc),
   ekonomiGuncelle: () => ekonomiUiGuncelle(),
