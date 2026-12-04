@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
-import { dusmanGemisi, gemiYap, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk } from './gemi.js';
+import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
+import {
+  dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, govdeDokusu, guverteDokusu,
+  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk
+} from './gemi.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
 
@@ -66,6 +70,114 @@ export function bossGemisi(ana, stil = {}) {
   const m = dusmanGemisi(ana, { yelken: 0xefe9dc, bayrak: 0xf5c443, ...stil });
   m.scale.setScalar(stil.olcek || 1.42);
   return m;
+}
+
+// ---- Zero-GC 1 Seferlik Korsan Ailesi Gemi Prototip & İzole Materyal Havuzu ----
+// Her aile ve kademe için 3D geometri ve doku YALNIZCA 1 KEZ üretilir; dinamik doğuşlarda <0.1ms clone() yapılır
+// ve yerel oyuncunun M.yan / M.yelken materyallerine ASLA dokunulmaz!
+const AILE_MAT_HAVUZU = new Map();
+const AILE_PROTO_HAVUZU = new Map();
+
+function aileMateryalAl(aile, gt) {
+  const anahtar = `${aile.id}:${gt?.id || 'varsayilan'}`;
+  let set = AILE_MAT_HAVUZU.get(anahtar);
+  if (set) return set;
+
+  let kaplamaMat = HD_MESE_GOVDE;
+  let guverteMat = HD_MESE_GUVERTE;
+  let altinMat = SABIT.altin;
+  if (gt?.boya) {
+    const gd = govdeDokusu(gt.boya);
+    gd.anisotropy = 8;
+    kaplamaMat = new THREE.MeshStandardMaterial({
+      map: gd,
+      roughness: gt.boya.bitis === 'lake' ? .38 : .52,
+      metalness: gt.boya.bitis === 'zirhli' ? .32 : .12
+    });
+    kaplamaMat.polygonOffset = true;
+    kaplamaMat.polygonOffsetFactor = 1;
+    kaplamaMat.polygonOffsetUnits = 1;
+    const guvD = guverteDokusu(gt.boya.guverte || gt.boya.govde || '#4c3828');
+    guvD.anisotropy = 8;
+    guverteMat = new THREE.MeshStandardMaterial({ map: guvD, roughness: .88 });
+    guverteMat.polygonOffset = true;
+    guverteMat.polygonOffsetFactor = 1;
+    guverteMat.polygonOffsetUnits = 1;
+    altinMat = new THREE.MeshStandardMaterial({
+      color: gt.boya.susleme || '#e0a920',
+      roughness: .35,
+      metalness: .58
+    });
+  }
+
+  const yelkenMat = new THREE.MeshStandardMaterial({
+    color: aile.yelkenRenk ?? 0xefe9dc,
+    roughness: .82,
+    side: THREE.DoubleSide,
+    emissive: aile.yelkenKoyu || '#1a120a',
+    emissiveIntensity: .14
+  });
+  const bayrakMat = new THREE.MeshStandardMaterial({
+    color: aile.bayrakRenk ?? 0xc82820,
+    emissive: aile.bayrakRenk ?? 0xc82820,
+    emissiveIntensity: .22,
+    side: THREE.DoubleSide,
+    roughness: .68
+  });
+
+  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat };
+  AILE_MAT_HAVUZU.set(anahtar, set);
+  return set;
+}
+
+export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
+  const aile = aileBul(aileId);
+  const kt = aileKademeBul(aileId, kademe);
+  if (!aile || !kt) {
+    const yedek = dusmanGemisi(ana, { yelken: 0xefe9dc, bayrak: 0xb3261e });
+    yedek.scale.setScalar(olcek || 1);
+    return yedek;
+  }
+
+  const protoAnahtar = `${aile.id}:${kt.kademe}`;
+  let proto = AILE_PROTO_HAVUZU.get(protoAnahtar);
+  if (!proto) {
+    const armaDna = kt.armaDna || {};
+    const gt = GOVDE_TIPLERI.find(g => g.id === (armaDna.govdeTip || aile.govdeTip)) || GOVDE_TIPLERI[0];
+    const uC = gt ? gt.boyC : 1;
+    const grup = new THREE.Group();
+    grup.rotation.order = 'YXZ';
+    const govde = gemiGovdeYap(uC, gt);
+    const arma = yelkenArmasiYap({ ...armaDna, govdeUzunluk: uC });
+    grup.add(govde, arma.grup);
+
+    const mat = aileMateryalAl(aile, gt);
+    grup.traverse(o => {
+      if (!o.isMesh) return;
+      if (o.geometry === arma.bayrakG || o.userData?.bayrak) {
+        o.material = mat.bayrakMat;
+      } else if (o.material === M.yelken || o.material === M.yelkenDuz) {
+        if (o.geometry.userData?.base) yelkenSisir(o.geometry, 2);
+        o.material = mat.yelkenMat;
+        o.receiveShadow = false;
+      } else if (o.material === M.altin) {
+        o.material = mat.altinMat;
+      } else if (o.material === M.siyah) {
+        o.material = SABIT.siyah;
+      } else if (o.material === M.kahve) {
+        o.material = SABIT.kahve;
+      } else if (Array.isArray(o.material)) {
+        o.material = [mat.kaplamaMat, mat.kaplamaMat, mat.guverteMat, M.koyu, mat.kaplamaMat, mat.kaplamaMat];
+      }
+    });
+    proto = grup;
+    AILE_PROTO_HAVUZU.set(protoAnahtar, proto);
+  }
+
+  const klon = proto.clone();
+  klon.rotation.order = 'YXZ';
+  klon.scale.setScalar(olcek || kt.olcek || 1);
+  return klon;
 }
 
 // Çevrimiçi gerçek oyuncu gemisi: ANA GEMİYLE %100 AYNI HD GÖVDE, HD AHŞAP GÜVERTE, ANİZOTROPİK FLOAT YELKEN & CANLI RÜZGÂR ANİMASYONU!

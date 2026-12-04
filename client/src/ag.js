@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.5.0';
+export const ISTEMCI_SURUM = '3.6.0';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -12,6 +12,7 @@ function kaptanProfilCikar(k, id) {
     batirilan: k.batirilan || 0,
     pvpSkor: k.pvpSkor || 0,
     bossHasar: k.bossHasar || 0,
+    korsanNami: k.korsanNami || 0,
     maxHp: k.maxHp || 120,
     gemiModeli: k.gemiModeli || 'salopa',
     yelken: k.yelken || '#dfd4bc',
@@ -31,8 +32,13 @@ export function agKur({
   oyuncuGuncellendi,
   oyuncuAoiCikti,
   oyuncuAyrildi,
+  npcEklendi,
+  npcSilindi,
   npcGuncellendi,
   npcAoiCikti,
+  npcDogduGeldi,
+  namGuncelleGeldi,
+  namDuyuruGeldi,
   sandikEklendi,
   sandikSilindi,
   ficiEklendi,
@@ -107,6 +113,28 @@ export function agKur({
         profiller.delete(id);
         aoiOyuncuSet.delete(id);
         if (id !== benimId) oyuncuAyrildi?.(id);
+      });
+
+      // Dinamik Korsan Ailesi / Kale / Sınır Çatışması NPC şema senkronu (en fazla 20 gemi!)
+      r.state.npcler.onAdd((n, id) => {
+        const bildir = () => {
+          npcEklendi?.({
+            id: n.id || id,
+            ad: n.ad || 'KORSAN GEMİSİ',
+            tip: n.tip || 'korsan',
+            maxHp: n.maxHp || 100,
+            aileId: n.aileId || '',
+            kademe: n.kademe || 1,
+            sv: n.sv || 1,
+            olcek: n.olcek || 1
+          });
+        };
+        bildir();
+        n.onChange(bildir);
+      });
+      r.state.npcler.onRemove((_n, id) => {
+        aoiNpcSet.delete(id);
+        npcSilindi?.(id);
       });
 
       r.state.sandiklar.onAdd((sd, id) => {
@@ -214,6 +242,9 @@ export function agKur({
       r.onMessage('fici_patla', m => ficiPatlaGeldi?.(m));
       r.onMessage('grup_davet_geldi', m => grupDavetGeldi?.(m));
       r.onMessage('grup_bilgi', m => grupBilgiGeldi?.(m));
+      r.onMessage('npc_dogdu', m => npcDogduGeldi?.(m));
+      r.onMessage('nam_guncelle', m => namGuncelleGeldi?.(m));
+      r.onMessage('nam_duyuru', m => namDuyuruGeldi?.(m));
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});

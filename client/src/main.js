@@ -5,12 +5,16 @@ import {
   salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma
 } from '../../shared/sim.js';
+import {
+  MAX_TOPLAM_NPC, KORSAN_AILELERI, BASLANGIC_LIMAN_ADI,
+  aileBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul
+} from '../../shared/aileler.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
-import { krakenYap, krakenPoz, bossGemisi, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
+import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -28,6 +32,7 @@ const hud = document.getElementById('hud');
 const uiSeviye = document.getElementById('ui-seviye'), uiXpDolgu = document.getElementById('xp-dolgu');
 const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci');
 const oyKaptanAd = document.getElementById('oy-kaptan-ad');
+const uiBolgeNam = document.getElementById('ui-bolge-nam');
 const limanBtn = document.getElementById('liman-btn');
 const agDurumEl = document.getElementById('ag-durum');
 
@@ -66,44 +71,90 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
-// ---- Yarıya İndirilmiş Dengeli NPC Ekosistemi: 2 Aktif NPC + Beklemedeki Sv.5 Amiral Boss ----
+// ---- Batık İmparatorluk NPC Ekosistemi: 2 Başlangıç Korsanı + 3 Aile Kalesi Nöbetçileri + Beklemedeki Boss ----
+// Sunucuya bağlanınca Colyseus dinamik NPC şeması (en fazla 20 gemi) yetkili olur!
 const DUSMAN_TANIM = [
   {
-    id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 75, olcek: .86,
+    id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 90, olcek: .86,
     yelken: 0xefe9dc, bayrak: 0xb3261e, altin: 45, xp: 28, inci: 0, inciSans: 0,
+    evX: 0, evZ: 5, minMenzil: 42, maxMenzil: 122, takipMax: 155,
     armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: .96, kavis: 1.05, govdeUzunluk: .92 }
   },
   {
-    id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 165, olcek: 1.10,
-    yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 135, xp: 75, inci: 0, inciSans: .55,
+    id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, olcek: 1.12,
+    yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 140, xp: 78, inci: 0, inciSans: .55,
+    evX: 0, evZ: 5, minMenzil: 55, maxMenzil: 132, takipMax: 158,
     armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
   },
   {
-    id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 420, olcek: 1.42,
-    yelken: 0xefe9dc, bayrak: 0xf5c443, altin: 380, xp: 260, inci: 1, inciSans: 0,
+    id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 620, olcek: 1.42,
+    yelken: 0xefe9dc, bayrak: 0xf5c443, altin: 420, xp: 280, inci: 2, inciSans: 0,
     armaDna: { direkTip: '4', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.24, kavis: 1.22, govdeUzunluk: 1.18 }
-  }
+  },
+  ...KORSAN_AILELERI.flatMap(aile => {
+    const k1 = aile.kademeler[0];
+    return [0, 1].map(i => ({
+      id: `offline_${aile.id}_${i}`,
+      offlineOnly: true,
+      aileId: aile.id,
+      kademe: 1,
+      sv: k1.sv,
+      ad: k1.ad,
+      tip: k1.tip,
+      maxHp: k1.maxHp,
+      bazHasar: k1.bazHasar,
+      olcek: k1.olcek,
+      altin: k1.altin,
+      xp: k1.xp,
+      inci: k1.inci,
+      inciSans: k1.inciKademe ? 0.08 : 0,
+      muhimmat: k1.muhimmat,
+      evX: aile.merkezX,
+      evZ: aile.merkezZ,
+      minMenzil: aile.devriyeMinR,
+      maxMenzil: aile.devriyeMaxR,
+      takipMax: aile.takipMaxR
+    }));
+  })
 ];
-const dusmanlar = DUSMAN_TANIM.map((t, i) => {
-  const s = yeniGemi({ ph: i * 1.35, tip: t.tip, maxHp: t.maxHp, hp: t.tip === 'boss' ? 0 : t.maxHp, gemiOlcek: t.olcek || 1 });
+
+function npcNesneKur(t, ph = 0) {
+  const aile = t.aileId ? aileBul(t.aileId) : null;
+  const s = yeniGemi({
+    ph,
+    tip: t.tip || 'korsan',
+    maxHp: t.maxHp || 100,
+    bazHasar: t.bazHasar || 0,
+    hp: t.tip === 'boss' ? 0 : (t.maxHp || 100),
+    gemiOlcek: t.olcek || 1,
+    muhimmat: t.muhimmat || (t.tip === 'boss' ? 'alev' : 'demir'),
+    evX: t.evX,
+    evZ: t.evZ,
+    minMenzil: t.minMenzil,
+    maxMenzil: t.maxMenzil,
+    takipMax: t.takipMax
+  });
   dusmanYerlestir(s, oyuncu, true);
-  // Boss başlangıçta beklemede: 10 NPC batırılınca sahneye iner!
   if (t.tip === 'boss') { s.hp = 0; s.dead = 99; }
   const mesh = t.tip === 'kraken' ? krakenYap()
     : t.tip === 'boss' ? bossGemisi(ana, t)
+    : aile ? aileNpcGemisi(ana, aile.id, t.kademe || 1, t.olcek || 1)
     : dusmanGemisi(ana, t);
-  if (t.tip !== 'kraken' && t.tip !== 'boss' && t.olcek) mesh.scale.setScalar(t.olcek);
+  if (!aile && t.tip !== 'kraken' && t.tip !== 'boss' && t.olcek) mesh.scale.setScalar(t.olcek);
   if (t.tip === 'boss') mesh.visible = false;
   S.add(mesh);
-  const halkaRenk = t.tip === 'boss' ? 0xffb838 : t.tip === 'buyuk' ? 0xff7b38 : t.tip === 'kraken' ? 0xc56eff : t.sv >= 3 ? 0xf0a848 : 0xe2483d;
+  const halkaRenk = aile ? aile.halkaRenk : t.tip === 'boss' ? 0xffb838 : t.tip === 'buyuk' ? 0xff7b38 : t.tip === 'kraken' ? 0xc56eff : (t.sv || 1) >= 3 ? 0xf0a848 : 0xe2483d;
   const halka = gemiHalkasi(S, halkaRenk);
   if (t.tip !== 'kraken' && t.olcek) halka.scale.setScalar(t.olcek);
   return {
-    id: t.id, ad: t.ad, odul: t, s, tx: s.x, tz: s.z, th: s.h, tv: 0, aoiAktif: true, mesh, halka,
-    can: canCubugu(S, { tip: t.tip === 'boss' ? 'boss' : 'dusman', ad: t.ad, maxCan: t.maxHp }),
-    kalkan: kalkanBalonu(S, t.tip === 'boss' ? 0xffb838 : 0xff4a3a)
+    id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, offlineOnly: !!t.offlineOnly,
+    odul: t, s, tx: s.x, tz: s.z, th: s.h, tv: 0, aoiAktif: true, mesh, halka,
+    can: canCubugu(S, { tip: t.tip === 'boss' ? 'boss' : 'dusman', ad: t.ad, maxCan: t.maxHp || 100 }),
+    kalkan: kalkanBalonu(S, aile ? aile.halkaRenk : t.tip === 'boss' ? 0xffb838 : 0xff4a3a)
   };
-});
+}
+
+const dusmanlar = DUSMAN_TANIM.map((t, i) => npcNesneKur(t, i * 1.35));
 const dusmanById = new Map(dusmanlar.map(d => [d.id, d]));
 const bossDusman = dusmanlar.find(d => d.s.tip === 'boss');
 const bossSayacEl = document.getElementById('boss-sayac');
@@ -237,6 +288,57 @@ function sunucuFiciEkle(f) {
   ficilar.push({ sunucuId: f.id, x: f.x, z: f.z, omur: AYAR.ficiOmur, hazir: f.hazir ?? 1, sahip: f.sahipId, mesh });
 }
 
+function sunucuNpcEkle(sn) {
+  if (!sn || !sn.id) return null;
+  let d = dusmanById.get(sn.id);
+  if (d) {
+    if (sn.ad && sn.ad !== d.ad) { d.ad = sn.ad; d.can.adAyarla?.(sn.ad); }
+    if (sn.maxHp && sn.maxHp !== d.s.maxHp) { d.s.maxHp = sn.maxHp; d.can.maxCanAyarla?.(sn.maxHp); }
+    if (sn.aileId !== undefined) d.aileId = sn.aileId || '';
+    if (sn.kademe !== undefined) d.kademe = sn.kademe || 1;
+    return d;
+  }
+  d = npcNesneKur({
+    id: sn.id,
+    ad: sn.ad || 'KORSAN GEMİSİ',
+    tip: sn.tip || 'korsan',
+    maxHp: sn.maxHp || 100,
+    aileId: sn.aileId || '',
+    kademe: sn.kademe || 1,
+    sv: sn.sv || 1,
+    olcek: sn.olcek || 1
+  }, dusmanlar.length * 1.13);
+  d.aoiAktif = false;
+  d.mesh.visible = false;
+  d.halka.visible = false;
+  d.can.s.visible = false;
+  d.kalkan.m.visible = false;
+  dusmanlar.push(d);
+  dusmanById.set(d.id, d);
+  return d;
+}
+
+function sunucuNpcSil(id) {
+  const d = dusmanById.get(id);
+  if (!d) return;
+  if (isaretDusman === d) isaretDusman = null;
+  fx.kurdeleGizle(d.s);
+  gulleHavuz.kaynakTemizle(d);
+  d.can.sil?.();
+  const kart = dusmanKartlar.get(d);
+  if (kart) {
+    if (kart.el.parentNode) kart.el.remove();
+    dusmanKartlar.delete(d);
+  }
+  S.remove(d.mesh);
+  S.remove(d.halka);
+  S.remove(d.can.s);
+  S.remove(d.kalkan.m);
+  dusmanById.delete(id);
+  const idx = dusmanlar.indexOf(d);
+  if (idx >= 0) dusmanlar.splice(idx, 1);
+}
+
 function sunucuNpcUygula(sn, aninda = false) {
   const d = dusmanById.get(sn.id);
   if (!d) return;
@@ -270,6 +372,8 @@ function ekipmanPaketi() {
     ad: profil.veri.ad,
     seviye: profil.veri.seviye,
     batirilan: profil.veri.batirilan,
+    korsanNami: profil.veri.korsanNami || 0,
+    aileKesilen: profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     gemiModeli: profil.veri.gemiModeli || 'salopa',
     yelken: aktifYel?.temelRenk || '#dfd4bc',
     yelkenPaket: aktifYel?.gorselId || '',
@@ -437,8 +541,44 @@ ag = agKur({
       grupDurumYenile();
     }
   },
+  npcEklendi(sn) {
+    sunucuNpcEkle(sn);
+  },
+  npcSilindi(id) {
+    sunucuNpcSil(id);
+  },
   npcGuncellendi(sn, aninda) {
     sunucuNpcUygula(sn, aninda);
+  },
+  npcDogduGeldi(m) {
+    if (!m) return;
+    const d = dusmanById.get(m.id);
+    if (d) {
+      d.s.x = m.x; d.s.z = m.z; d.tx = m.x; d.tz = m.z;
+      d.s.dogusT = 1.0;
+      d.can.ciz(1);
+    }
+    const u = Math.hypot((m.x || 0) - oyuncu.x, (m.z || 0) - oyuncu.z);
+    if (u < 290) {
+      fx.gemiDogus(m.x, m.z, m.renk || 0x3ef5a8, m.olcek || 1, T);
+      ses.npcDogus(sesG(m.x, m.z), (m.kademe || 1) >= 3);
+    }
+  },
+  namGuncelleGeldi(m) {
+    if (!m) return;
+    profil.veri.korsanNami = m.korsanNami || 0;
+    if (m.aileId) {
+      profil.veri.aileKesilen = profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 };
+      profil.veri.aileKesilen[m.aileId] = m.kesilen || 0;
+    }
+    profil.kaydet();
+    if (m.yildizAtladi) {
+      ses.seviye();
+      ganimetBildir(`☠ ${m.aileAd}: ${m.dusmanlikYildiz} ${m.dusmanlikAd} oldun! (+%${(m.dusmanlikSeviye || 0) * 10} Altın ganimet bonusu · Nam: ${m.korsanNami})`, '#ff9468');
+    }
+  },
+  namDuyuruGeldi(m) {
+    if (m?.mesaj) ganimetBildir(m.mesaj, m.renk || '#ffd56b');
   },
   npcAoiCikti(id) {
     const d = dusmanById.get(id);
@@ -920,7 +1060,10 @@ ag = agKur({
   },
   durumDegisti(bagli) {
     if (bagli) {
-      // Çevrimdışı yerel sandık & fıçıları temizle (sunucu şeması yetkili)
+      // Çevrimdışı yerel sandık, fıçı ve offline-only kale nöbetçilerini temizle (sunucu şeması yetkili)
+      for (let i = dusmanlar.length - 1; i >= 0; i--) {
+        if (dusmanlar[i].offlineOnly) sunucuNpcSil(dusmanlar[i].id);
+      }
       for (let i = sandiklar.length - 1; i >= 0; i--) {
         if (!sandiklar[i].sunucuId) { S.remove(sandiklar[i].mesh); sandiklar.splice(i, 1); }
       }
@@ -1031,6 +1174,7 @@ function skorTabloCiz() {
         yelkenFloat: env.takili.yelken?.float ?? 0.22,
         grupId: benimGrupId || '',
         batirilan: profil.veri.batirilan || 0,
+        korsanNami: profil.veri.korsanNami || 0,
         pvpSkor: 0,
         bossHasar: 0
       }];
@@ -1078,6 +1222,7 @@ function skorTabloCiz() {
       <td>Sv.${k.seviye}</td>
       <td>${gemiAd}</td>
       <td>${floatYazi}</td>
+      <td style="color:#ffb870">☠ ${k.korsanNami || 0}</td>
       <td>${k.batirilan || 0} / ${k.pvpSkor || 0} PvP</td>
     </tr>`;
   }).join('');
@@ -1857,6 +2002,11 @@ function batti(d) {
   d.s.hp = 0; d.s.sh = 0; d.s.fitil = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.yavasSure = 0;
   gulleHavuz.kaynakTemizle(d);
   profil.veri.batirilan++;
+  if (d.aileId) {
+    profil.veri.aileKesilen = profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 };
+    profil.veri.aileKesilen[d.aileId] = (profil.veri.aileKesilen[d.aileId] || 0) + 1;
+    profil.veri.korsanNami = (profil.veri.korsanNami || 0) + (d.kademe || 1) * 2;
+  }
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   profil.kaydet();
   ekonomiUiGuncelle();
@@ -1912,23 +2062,26 @@ function salvoBitti(S0) {
   return S0;
 }
 
-// ---- ekran dışındaki düşmanlara yön okları ----
-const oklar = dusmanlar.map(() => { const el = document.createElement('div'); el.className = 'yon-ok'; el.innerHTML = '<span></span>'; document.body.appendChild(el); return el; });
+// ---- ekran dışındaki düşmanlara yön okları (MAX_TOPLAM_NPC = 20 sabit Zero-GC DOM havuzu!) ----
+const oklar = Array.from({ length: MAX_TOPLAM_NPC }, () => { const el = document.createElement('div'); el.className = 'yon-ok'; el.innerHTML = '<span></span>'; document.body.appendChild(el); return el; });
 const ndc3 = new THREE.Vector3();
 function yonOklari() {
-  dusmanlar.forEach((d, i) => {
-    const el = oklar[i], s = d.s, uz = Math.hypot(s.x - oyuncu.x, s.z - oyuncu.z);
+  for (let i = 0; i < oklar.length; i++) {
+    const el = oklar[i];
+    const d = dusmanlar[i];
+    if (!d) { el.style.display = 'none'; continue; }
+    const s = d.s, uz = Math.hypot(s.x - oyuncu.x, s.z - oyuncu.z);
     ndc3.set(s.x, 2, s.z).project(C);
     const ekranda = Math.abs(ndc3.x) < .95 && Math.abs(ndc3.y) < .9 && ndc3.z < 1;
-    if (s.hp <= 0 || ekranda || uz > 200) { el.style.display = 'none'; return; }
+    if (s.hp <= 0 || ekranda || uz > 200) { el.style.display = 'none'; continue; }
     let x = ndc3.x, y = ndc3.y; if (ndc3.z > 1) { x = -x; y = -y; }
     const k = Math.max(Math.abs(x) / .9, Math.abs(y) / .82, 1e-6); x /= k; y /= k;
     const W = innerWidth, H = innerHeight, aci = Math.atan2(-y, x);
     el.style.display = 'block'; el.style.left = ((x + 1) / 2 * W) + 'px'; el.style.top = ((1 - y) / 2 * H) + 'px';
     el.style.transform = 'translate(-50%,-50%) rotate(' + aci + 'rad)';
     el.firstChild.textContent = Math.round(uz); el.firstChild.style.transform = 'rotate(' + (-aci) + 'rad)';
-    el.classList.toggle('tehlike', uz < AYAR.menzilMax || s.tip === 'boss');
-  });
+    el.classList.toggle('tehlike', uz < AYAR.menzilMax || s.tip === 'boss' || (d.kademe || 1) >= 3);
+  }
 }
 
 // ---- oyun döngüsü ----
@@ -2419,7 +2572,23 @@ function adim(dt) {
   if (fr % 8 === 0) {
     bossSayacUiGuncelle();
     if (benimGrupId && fr % 24 === 0) grupPanelCiz();
-    const limanDurum = oyuncu.limanTamir ? '⚓ Güvenli Liman · Tamir... · ' : limanda(oyuncu.x, oyuncu.z) ? '⚓ Güvenli Liman · ' : '⚔ Açık Deniz (PvP) · ';
+    const bolge = bolgeBilgisiBul(oyuncu.x, oyuncu.z, limanda);
+    if (uiBolgeNam) {
+      const nam = profil.veri.korsanNami || 0;
+      if (bolge.tip === 'liman') {
+        uiBolgeNam.textContent = `⚓ ${BASLANGIC_LIMAN_ADI} · ☠ Nam ${nam} (${korsanNamiUnvan(nam)})`;
+        uiBolgeNam.style.borderColor = 'rgba(114,255,184,.55)';
+      } else if (bolge.tip === 'aile' && bolge.aile) {
+        const kes = (profil.veri.aileKesilen?.[bolge.aile.id]) || 0;
+        const dus = aileDusmanlikBilgi(kes);
+        uiBolgeNam.textContent = `🏯 ${bolge.aile.ad} · ${dus.yildiz ? dus.yildiz + ' ' : ''}${dus.ad} · ☠ Nam ${nam}`;
+        uiBolgeNam.style.borderColor = bolge.aile.renkHex;
+      } else {
+        uiBolgeNam.textContent = `⚔ Açık Deniz · ☠ Nam ${nam} (${korsanNamiUnvan(nam)})`;
+        uiBolgeNam.style.borderColor = 'rgba(158,130,86,.58)';
+      }
+    }
+    const limanDurum = oyuncu.limanTamir ? `⚓ ${BASLANGIC_LIMAN_ADI} · Tamir... · ` : limanda(oyuncu.x, oyuncu.z) ? `⚓ ${BASLANGIC_LIMAN_ADI} · ` : '⚔ Açık Deniz (PvP) · ';
     hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
       ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + profil.veri.batirilan + ' · ' + Math.round(fpsOrt) + ' FPS'
       : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';

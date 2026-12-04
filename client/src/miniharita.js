@@ -1,4 +1,5 @@
 import { ADALAR, LIMAN } from '../../shared/sim.js';
+import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
 
 // Faz 1: Sağ üstte Antik Deniz Haritası / Radar (adalar, liman çapa, düşmanlar, Boss, Kraken, sandıklar, çevrimiçi kaptanlar).
 // Tıklayınca gemin doğrudan tıklanan koordinata A* rota çizer!
@@ -37,25 +38,44 @@ export function miniharitaKur({ canvas, tiklandi }) {
     g.arc(W / 2, H / 2, W * .28, 0, 6.283);
     g.stroke();
 
-    // Adalar (0: Altın Hilal Başkent, 1-2: Kale Limanları, 3-9: Hikâyeli Korsan Adaları)
+    // Adalar (0: Demir Taç Tersanesi Başkent, 1-2 & 5: Korsan Aile Kaleleri, diğerleri: Hikâyeli Adalar)
     ADALAR.forEach(([ax, az, ar], idx) => {
       const [px, py] = dunyaToPx(ax, az);
       const pr = Math.max(4, (ar / YARICAP) * (W / 2 - 8));
+      const kaleAile = KORSAN_AILELERI.find(a => a.adaIdx === idx);
       g.beginPath(); g.arc(px, py, pr, 0, 6.283);
-      g.fillStyle = idx === 0 ? '#3d6342' : (idx === 1 || idx === 2) ? '#5a5038' : idx === 5 ? '#5c3528' : '#4a4332';
+      g.fillStyle = idx === 0 ? '#3d6342' : kaleAile ? '#4a3428' : '#4a4332';
       g.fill();
-      g.strokeStyle = idx === 0 ? '#8ae09c' : (idx === 1 || idx === 2) ? '#f0cf82' : idx === 5 ? '#ff8b4a' : 'rgba(216,188,130,.55)';
-      g.lineWidth = idx === 0 ? 1.8 : (idx === 1 || idx === 2) ? 1.3 : 1;
+      g.strokeStyle = idx === 0 ? '#8ae09c' : kaleAile ? kaleAile.renkHex : 'rgba(216,188,130,.55)';
+      g.lineWidth = idx === 0 ? 1.8 : kaleAile ? 1.5 : 1;
       g.stroke();
     });
 
-    // Güvenli Liman işareti (yeşil halka + L)
+    // 3 Korsan Ailesi Kale Hakimiyet Halkaları (kesikli bölge sınırı + aile harfi)
+    for (const aile of KORSAN_AILELERI) {
+      const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
+      const frPx = Math.max(10, (aile.devriyeMaxR / YARICAP) * (W / 2 - 8));
+      g.save();
+      g.setLineDash([3, 3]);
+      g.strokeStyle = aile.renkHex;
+      g.globalAlpha = .38;
+      g.lineWidth = 1.1;
+      g.beginPath(); g.arc(fx, fy, frPx, 0, 6.283); g.stroke();
+      g.restore();
+      g.fillStyle = aile.renkHex;
+      g.font = '700 8px Georgia,serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(aile.harf || 'K', fx, fy + .5);
+    }
+
+    // Güvenli Liman işareti — Demir Taç Tersanesi (yeşil halka + D)
     const [lx, ly] = dunyaToPx(LIMAN.guvenli.x, LIMAN.guvenli.z);
     g.beginPath(); g.arc(lx, ly, 7.5, 0, 6.283);
     g.fillStyle = 'rgba(72,225,140,.22)'; g.fill();
     g.strokeStyle = '#6effb0'; g.lineWidth = 1.4; g.stroke();
     g.fillStyle = '#c8ffe0'; g.font = '700 8px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('L', lx, ly + .5);
+    g.fillText('D', lx, ly + .5);
 
     // Hedef rota çizgisi
     if (hedef) {
@@ -79,13 +99,19 @@ export function miniharitaKur({ canvas, tiklandi }) {
       g.fillStyle = '#ff6b4a'; g.fillRect(fx - 1.5, fy - 1.5, 3, 3);
     }
 
-    // Düşmanlar (Korsan kırmızı, Tüccar turuncu, Boss büyük altın-kızıl, Kraken mor)
+    // Düşmanlar (Korsan Aileleri kendi tema renginde, Boss büyük altın-kızıl, bağımsız korsan kırmızı)
     for (const d of dusmanlar) {
       if (d.s.hp <= 0) continue;
       const [dx, dy] = dunyaToPx(d.s.x, d.s.z);
+      const aile = d.aileId ? aileBul(d.aileId) : null;
       if (d.s.tip === 'boss') {
         g.fillStyle = '#ff3b2f'; g.beginPath(); g.arc(dx, dy, 5, 0, 6.283); g.fill();
         g.strokeStyle = '#ffe07a'; g.lineWidth = 1.6; g.stroke();
+      } else if (aile) {
+        const buyuk = (d.kademe || 1) >= 3 || d.s.tip === 'buyuk';
+        g.fillStyle = aile.renkHex;
+        g.beginPath(); g.arc(dx, dy, buyuk ? 4.3 : 3.3, 0, 6.283); g.fill();
+        if (buyuk) { g.strokeStyle = '#fff1c4'; g.lineWidth = 1.1; g.stroke(); }
       } else if (d.s.tip === 'kraken') {
         g.fillStyle = '#c56eff'; g.beginPath(); g.arc(dx, dy, 4, 0, 6.283); g.fill();
         g.strokeStyle = '#f5d0ff'; g.lineWidth = 1; g.stroke();

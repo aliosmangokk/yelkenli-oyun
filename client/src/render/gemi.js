@@ -58,7 +58,7 @@ export const GOVDE_PALETLERI = [
   { id: 'fildisi_safir',  ad: 'Fildişi & Safir',   bitis: 'lake',    govde: '#d8ccb4', guverte: '#684729', serit: '#224c80', susleme: '#e5bc54', direk: '#3d2817' },
   { id: 'obsidyen_kor',   ad: 'Obsidyen & Kor',    bitis: 'zirhli',  govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }
 ];
-const govdeDokusu = k => doku(1024, 256, g => {
+export const govdeDokusu = k => doku(1024, 256, g => {
   const bitis = k.bitis || 'eskitme';
   // Zengin derinlikli gövde gradyanı (düz tek renk yerine üstten alta doğal ışık geçişi)
   const bg = g.createLinearGradient(0, 0, 0, 256);
@@ -166,7 +166,7 @@ const yelkenDokusu = k => doku(512, 512, g => {
   g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
   g.restore();
 });
-const guverteDokusu = (renk = '#4c3828') => doku(512, 256, g => {
+export const guverteDokusu = (renk = '#4c3828') => doku(512, 256, g => {
   g.fillStyle = renk; g.fillRect(0, 0, 512, 256);
   for (let y = 0; y < 256; y += 16) {
     g.fillStyle = (y / 16) % 2 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.045)';
@@ -1263,12 +1263,23 @@ function sabitle(e, yelkenMat, kaplamaMat) {
 export function dusmanGemisi(ana, stil) {
   const ym = new THREE.MeshStandardMaterial({ color: stil.yelken ?? 0xefe9dc, roughness: .88, side: THREE.DoubleSide, emissive: 0x0a0a0a });
   const bm = new THREE.MeshStandardMaterial({ color: stil.bayrak ?? 0xb3261e, side: THREE.DoubleSide, roughness: .8 });
-  const kaynak = stil.armaDna ? gemiYap(stil.armaDna) : ana;
-  const e = stil.armaDna ? kaynak.grup : ana.grup.clone();
+  let e, bayrakG = ana.bayrakG;
+  if (stil.armaDna) {
+    const gt = stil.armaDna.govdeTip ? GOVDE_TIPLERI.find(g => g.id === stil.armaDna.govdeTip) : null;
+    const uC = gt ? gt.boyC : (stil.armaDna.govdeUzunluk || 1);
+    const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
+    const govde = gemiGovdeYap(uC, gt);
+    const arma = yelkenArmasiYap({ ...stil.armaDna, govdeUzunluk: uC });
+    grup.add(govde, arma.grup);
+    e = grup;
+    bayrakG = arma.bayrakG;
+  } else {
+    e = ana.grup.clone();
+  }
   sabitle(e, ym, HD_MESE_GOVDE);
   e.traverse(o => {
     if (o.material === ym && o.geometry.userData.base) yelkenSisir(o.geometry, 2);
-    else if (o.geometry === kaynak.bayrakG) o.material = bm;
+    else if (o.geometry === bayrakG || o.userData?.bayrak) o.material = bm;
   });
   return e;
 }
@@ -1329,9 +1340,18 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   if (s.roll === undefined || Number.isNaN(s.roll)) s.roll = hedefRoll;
   else s.roll += (hedefRoll - s.roll) * Math.min(1, step * (oyuncu ? 4.6 : 4.2));
 
-  mesh.position.set(s.x, s.suY - sk * 1.4, s.z);
+  // Dinamik kale gemisi doğuş yükselişi (1.0 sn → 0): dalgaların içinden pürüzsüz yükseliş!
+  let dogusY = 0, dogusPitch = 0;
+  if (s.dogusT > 0) {
+    s.dogusT = Math.max(0, s.dogusT - step);
+    const e2 = s.dogusT * s.dogusT;
+    dogusY = -4.6 * e2;
+    dogusPitch = 0.20 * e2;
+  }
+
+  mesh.position.set(s.x, s.suY - sk * 1.4 + dogusY, s.z);
   mesh.rotation.y = s.h;
-  mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0);
+  mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0) + dogusPitch;
   mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
   mesh.visible = sk < 5;
   return hOrt;

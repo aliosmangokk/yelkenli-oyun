@@ -18,6 +18,8 @@ export function profilKur({ bildir, sesSeviye }) {
     seviye: 1,
     xp: 0,
     batirilan: 0,
+    korsanNami: 0,
+    aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     gemiModeli: 'salopa',
     sahipGemiler: ['salopa'],
     sahipYelkenPaketleri: [],
@@ -32,7 +34,13 @@ export function profilKur({ bildir, sesSeviye }) {
     const ham = JSON.parse(localStorage.getItem(PROFIL_ANAHTAR) || 'null');
     if (ham && typeof ham.altin === 'number') {
       kayitVardi = true;
-      p = { ...p, ...ham, cephane: { ...p.cephane, ...(ham.cephane || {}) } };
+      p = {
+        ...p,
+        ...ham,
+        cephane: { ...p.cephane, ...(ham.cephane || {}) },
+        aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(ham.aileKesilen || {}) }
+      };
+      if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
       if (!Array.isArray(p.sahipYelkenPaketleri)) p.sahipYelkenPaketleri = [];
       if (!Array.isArray(p.sahipYelkenKademeler)) p.sahipYelkenKademeler = [];

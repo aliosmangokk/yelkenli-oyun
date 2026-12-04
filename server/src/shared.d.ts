@@ -143,3 +143,64 @@ declare module "*shared/ekipman.js" {
 declare module "*shared/adaMaskeleri.js" {
   export function sunucuKaraKur(): void;
 }
+
+declare module "*shared/aileler.js" {
+  export const EVREN_ADI: string;
+  export const BASLANGIC_LIMAN_ADI: string;
+  export const MAX_TOPLAM_NPC: number;
+  export interface AileKademeTanim {
+    kademe: number;
+    sv: number;
+    ad: string;
+    tip: string;
+    maxHp: number;
+    bazHasar: number;
+    olcek: number;
+    altin: number;
+    xp: number;
+    inci: number;
+    inciKademe: boolean;
+    muhimmat: string;
+    armaDna: Record<string, any>;
+  }
+  export interface KorsanAilesiTanim {
+    id: string;
+    ad: string;
+    kisaAd: string;
+    harf: string;
+    adaIdx: number;
+    merkezX: number;
+    merkezZ: number;
+    devriyeMinR: number;
+    devriyeMaxR: number;
+    takipMaxR: number;
+    alarmMenzil: number[];
+    renkHex: string;
+    yelkenRenk: number;
+    yelkenKoyu: string;
+    bayrakRenk: number;
+    dogusRenk: number;
+    halkaRenk: number;
+    govdeTip: string;
+    kademeler: AileKademeTanim[];
+  }
+  export const KORSAN_AILELERI: KorsanAilesiTanim[];
+  export const AILE_BY_ID: Record<string, KorsanAilesiTanim>;
+  export function aileBul(aileId?: string): KorsanAilesiTanim | null;
+  export function aileKademeBul(aileId?: string, kademe?: number): AileKademeTanim | null;
+  export function aileDusmanlikBilgi(kesilen?: number): {
+    seviye: number;
+    yildiz: string;
+    ad: string;
+    bonusCarpan: number;
+  };
+  export function korsanNamiUnvan(nam?: number): string;
+  export function bolgeBilgisiBul(x: number, z: number, limandaFn?: (x: number, z: number) => boolean): {
+    tip: string;
+    ad: string;
+    altAd: string;
+    renkHex: string;
+    aile: KorsanAilesiTanim | null;
+    mesafe: number;
+  };
+}

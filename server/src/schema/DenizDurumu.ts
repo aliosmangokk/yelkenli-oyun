@@ -9,6 +9,7 @@ export class KaptanSchema extends Schema {
   @type('uint16') batirilan: number = 0;
   @type('uint16') pvpSkor: number = 0;
   @type('uint16') bossHasar: number = 0;
+  @type('uint16') korsanNami: number = 0;
   @type('uint16') maxHp: number = 120;
 
   @type('string') gemiModeli: string = 'salopa';
@@ -24,6 +25,10 @@ export class NpcSchema extends Schema {
   @type('string') ad: string = '';
   @type('string') tip: string = 'korsan';
   @type('uint16') maxHp: number = 100;
+  @type('string') aileId: string = '';
+  @type('uint8') kademe: number = 1;
+  @type('uint8') sv: number = 1;
+  @type('float32') olcek: number = 1;
 }
 
 export class SandikSchema extends Schema {
@@ -46,7 +51,7 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.5.0';
+  @type('string') surum: string = '3.6.0';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;
 

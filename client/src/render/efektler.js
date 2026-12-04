@@ -706,6 +706,39 @@ export function efektlerKur(S) {
       } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
+    // Zero-GC Kale Gemisi Doğuş Efekti: aile renginde çift su şok halkası + yükselen sis & kor sütunu (0 yeni nesne!)
+    gemiDogus(x, z, renkHex = 0x3ef5a8, olcek = 1, t = 0) {
+      const m = olcek || 1;
+      const y0 = dalga(x, z, t) + .8;
+      // 1) Aile renginde parlak çift şok halkası + beyaz köpük dalgası
+      suHalkasi(x, z, 5.5 * m, 5.8, 1.35, .95, renkHex, true, .85);
+      suHalkasi(x, z, 3.2 * m, 4.4, 1.65, .78, 0xe8fbff, false, -.45);
+      // 2) Denizden yükselen gizemli sis / su sütunu (12 parçacık)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * 6.283 + R() * .35, r0 = (2.0 + R() * 3.8) * m;
+        puf2({
+          x: x + Math.cos(a) * r0, y: y0 + R() * 1.6, z: z + Math.sin(a) * r0,
+          vx: Math.cos(a) * (1.2 + R() * 1.4), vy: 4.5 + R() * 4.5, vz: Math.sin(a) * (1.2 + R() * 1.4),
+          tile: T_DUMAN, c: 0xdff8ff, c2: renkHex,
+          s: (2.2 + R() * 1.3) * m, s2: (5.8 + R() * 2.2) * m, L: 1.35 + R() * .55, o: .62, rot: R() * 6.28, vr: (R() - .5) * .8
+        });
+      }
+      // 3) Yukarı süzülen aile rengi ışık/kor kıvılcımları (16 parçacık, additive)
+      for (let i = 0; i < 16; i++) {
+        const a = R() * 6.283, r0 = (1.5 + R() * 5.2) * m;
+        puf2({
+          x: x + Math.cos(a) * r0, y: y0 + .6 + R() * 2.5, z: z + Math.sin(a) * r0,
+          vx: Math.cos(a) * (1.8 + R() * 2.4), vy: 6.5 + R() * 7.5, vz: Math.sin(a) * (1.8 + R() * 2.4),
+          tile: T_YUMUSAK, c: i % 3 === 0 ? 0xffffff : renkHex,
+          s: (.55 + R() * .48) * m, s2: .12, L: .85 + R() * .55, add: true, egri: 0, ust: true
+        });
+      }
+      // 4) Etrafta dağılan 8 köpük halkası izi
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * 6.283;
+        iz(x + Math.cos(a) * 3.5 * m, z + Math.sin(a) * 3.5 * m, Math.cos(a) * 5.5, Math.sin(a) * 5.5, 2.3 * m, 1.4, .65, 1.7);
+      }
+    },
     // Zero-GC Sinematik Su Sıçraması: dikey beyaz-turkuaz su sütunu + parlak damlacık tacı + genişleyen çift köpük şok halkası (0 yeni nesne!)
     sicrama(p) {
       // 1) Merkez fışkıran yüksek su sütunu (6 parçacık, InstancedMesh havuzundan)

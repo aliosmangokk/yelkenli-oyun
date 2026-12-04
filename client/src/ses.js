@@ -318,6 +318,26 @@ export function sesKur() {
       k2.connect(bp2); bp2.connect(g2); g2.connect(ana);
       k2.start(t + .04, Math.random() * 1.5); k2.stop(t + sure + .08);
     },
+    // Kale gemisi doğuşu / takviye sesi: derin deniz kabarması + savaş borusu / kale çanı rezonansı.
+    npcDogus(s = 1, buyuk = false) {
+      if (s < .06 || !hazir('npcDogus', .24)) return;
+      const t = ctx.currentTime, z = zincir(Math.max(.35, s), { yankiPay: .85 });
+      // 1) Dalga yarılması & su kabarması
+      gurultu_(z, t, { buf: koyuGurultu, fr: 480, frBitis: 160, q: .8, tepe: .65, a: .04, sure: .9, hiz: .72 });
+      yumruk(z, t + .04, { fr: buyuk ? 68 : 88, frBitis: 32, tepe: buyuk ? .85 : .55, sure: .18 });
+      // 2) Derin pirinç savaş borusu / kale alarm akoru
+      const notalar = buyuk ? [146.8, 220, 293.6] : [196, 293.6];
+      notalar.forEach((fr, i) => {
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = i === 0 ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(fr * .97, t + .06);
+        o.frequency.exponentialRampToValueAtTime(fr, t + .32);
+        f.type = 'lowpass'; f.frequency.setValueAtTime(buyuk ? 620 : 880, t + .06);
+        zarf(g, t + .06, .09, (buyuk ? .24 : .16) / (i + 1), buyuk ? 1.55 : 1.05);
+        o.connect(f); f.connect(g); g.connect(z);
+        o.start(t + .06); o.stop(t + (buyuk ? 1.68 : 1.18));
+      });
+    },
     // 2-B Batan gemi: dev cephanelik infilakı + enkaz parçalanması + derinden yankılanan ağır pirinç batış çanı!
     batma(s = 1) {
       if (!hazir('batma', .3)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .95, sert: true });
