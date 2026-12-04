@@ -94,6 +94,19 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
 
 .float-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .float-bar .btn{padding:4.5px 2px;font-size:10px}
+#govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:190px;overflow-y:auto;padding-right:2px}
+#govde-bar .btn{text-align:left;padding:5px 6px;line-height:1.25;font-size:9.5px}
+#govde-bar .btn small{display:block;font:500 8.5px/1.15 -apple-system,sans-serif;color:#b8aa90;margin-top:1px}
+#govde-bar .btn.aktif small{color:#ffe49c}
+.yelken-ekle-kutu{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding-top:7px;border-top:1px dashed rgba(180,148,92,.35)}
+.yelken-ekle-satir{display:flex;gap:5px}
+.yelken-ekle-satir input{flex:1;min-width:0;padding:6px 7px;border-radius:3px;border:1px solid #7d6744;background:rgba(10,8,6,.85);color:#fff2d2;font:600 11px/1 -apple-system,sans-serif;outline:none}
+.yelken-ekle-satir input:focus{border-color:#ffd875}
+#btn-yelken-ekle{padding:6px 9px;border-radius:3px;border:1.5px solid #58d898;background:linear-gradient(180deg,#1e6e48,#0e3a25);color:#e2fff0;font:800 10px/1 var(--serif);letter-spacing:.5px;cursor:pointer;white-space:nowrap}
+#btn-yelken-ekle:hover{border-color:#98ffd0;background:#26885a}
+#ozel-yelken-liste{display:flex;flex-wrap:wrap;gap:4px}
+.oy-cip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:3px;background:rgba(30,90,62,.35);border:1px solid rgba(110,235,175,.45);color:#d8ffec;font:600 9.5px/1 -apple-system,sans-serif}
+.oy-cip button{border:none;background:none;color:#ff9484;font:800 11px/1 sans-serif;cursor:pointer;padding:0 2px}
 
 .secenek-satir{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#e4d4b8;cursor:pointer;user-select:none}
 .secenek-satir input{width:14px;height:14px;accent-color:#e0a442;cursor:pointer}
@@ -124,6 +137,22 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
 
 <div id="panel">
   <h1>⚓ Sonsuz Gemi Atölyesi <span id="fps-rozet">120 FPS</span></h1>
+
+  <div class="bolum">
+    <div class="bolum-ad">
+      <span>⚓ Kayıtlı Gemi Şablonların</span>
+      <span class="alt">Oyundaki 6 Gemi</span>
+    </div>
+    <div class="btn-grup iki" id="sablon-bar"></div>
+  </div>
+
+  <div class="bolum">
+    <div class="bolum-ad">
+      <span>🪵 Gövdeler (20 Özgün Model)</span>
+      <span class="alt" id="govde-ozet-etiket">Net &amp; Titremesiz</span>
+    </div>
+    <div id="govde-bar"></div>
+  </div>
 
   <div class="bolum">
     <div class="bolum-ad">
@@ -202,6 +231,14 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
       <button class="btn" data-fl="0.44">%44</button>
       <button class="btn" data-fl="0.68">%68</button>
       <button class="btn" data-fl="0.92">%92</button>
+    </div>
+    <div class="yelken-ekle-kutu">
+      <div class="dna-etiket"><span>★ Sadece Yelken Üret (Satılan Yelkenlere Düşer)</span></div>
+      <div class="yelken-ekle-satir">
+        <input id="yelken-ad-input" type="text" maxlength="24" placeholder="Yelken Adı (örn. Gece Kartalı)">
+        <button id="btn-yelken-ekle" title="Seçili yelken görselini sadece Mağaza > Satılan Yelkenler kısmına ekler">+ Yelken Ekle</button>
+      </div>
+      <div id="ozel-yelken-liste"></div>
     </div>
   </div>
 

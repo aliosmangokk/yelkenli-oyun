@@ -3,7 +3,7 @@ import {
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
   topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
 } from '../../shared/ekipman.js';
-import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL } from './render/gemi.js';
+import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_sv1.png';
 import topSv2Img from './assets/toplar/top_sv2.png';
 import topSv3Img from './assets/toplar/top_sv3.png';
@@ -121,6 +121,35 @@ export const OZEL_YELKEN_PAKETLERI = [
     aciklama: 'Sancak Amiral Gemisi’nin efsanevi özel sancağı (%4 Tersane Çıkışı doku). Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
+
+// Gemi Atölyesi'nden "Sadece Yelken Ekle" ile yayınlanan yelkenleri otomatik olarak SADECE Satılan Yelkenler vitrinine yükle!
+try {
+  const ozelYelkenler = JSON.parse(localStorage.getItem('yelkenli_ozel_yelkenler_v1') || '[]');
+  if (Array.isArray(ozelYelkenler)) {
+    for (const y of ozelYelkenler) {
+      if (!y?.id || !y?.dataUrl) continue;
+      const img = new Image();
+      img.src = y.dataUrl;
+      ozelYelkenGorseliKaydet(y.id, img, y.dataUrl);
+      OZEL_YELKEN_PAKETLERI.push({
+        id: y.id,
+        ad: y.ad || 'Özel Sancak',
+        kisaAd: y.kisaAd || ('★ ' + (y.ad || 'Özel Sancak')),
+        fiyat: 120,
+        minFiyat: 25,
+        maxFiyat: 250,
+        para: 'inci',
+        gorselId: y.id,
+        temelRenk: y.temelRenk || '#382a20',
+        amblem: '#f0cf6a',
+        amblem2: '#fff2b0',
+        desen: 'pusula',
+        renkKod: y.renkKod || '#ffd875',
+        aciklama: y.aciklama || 'Gemi Atölyesi’nde üretilmiş özel koleksiyon sancağı.'
+      });
+    }
+  }
+} catch {}
 
 // 2) GÖVDE BOYALARI (klasik kahverengi meşe ile başlar; diğerleri denizden kazanılır!)
 export const GOVDE_BOYALARI = [

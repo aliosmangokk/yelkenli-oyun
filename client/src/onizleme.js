@@ -5,25 +5,24 @@ import {
   gemiYap, gemiGovdeYap, yelkenArmasiYap, gemiPoz, yelkenGuncelle,
   govdeBoyaUygula, yelkenFloatUygula, yelkenGorselleriHazir,
   YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet,
-  YELKEN_DNA_SECENEKLER, uyumluDnaUret
+  YELKEN_DNA_SECENEKLER, uyumluDnaUret, GOVDE_TIPLERI
 } from './render/gemi.js';
+import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { efektlerKur } from './render/efektler.js';
 
-// SONSUZ 3D GEMİ OLUŞTURMA SİMÜLASYONU (7 Genli Modüler Yelken DNA Motoru):
-// 1) Sabit siyah gövde (1.14×) 1 kez inşa edilir — tüm 46.000+ kombinasyon sadece hafif yelken armasını 2ms'de swap eder!
-// 2) "Rastgele Uyumlu Gemi Üret" estetik oran kurallarıyla %100 uyumlu sınırsız gemi şablonu üretir!
-// 3) Beğenilen şablonlar tarayıcıda Favorilere kaydedilip tek tıkla kıyaslanabilir ve Onay Kodu kopyalanabilir!
-// 4) Kamera mesafesi birebir oyun içi gibi 185 m'den başlar ve 250 m'ye kadar uzaklaşır!
+// SONSUZ 3D GEMİ OLUŞTURMA SİMÜLASYONU (20 Özgün Gövde + 7 Genli Yelken DNA + Sadece Yelken Mağaza Yayını):
 const wrap = document.getElementById('wrap');
-const { S, C, kameraTakip, ciz } = sahneKur(wrap, { genislik: () => innerWidth, yukseklik: () => innerHeight });
+// 2× Retina piksel oranı + 2048px gölge + 4× MSAA → sıfır kenar titremesi, jilet gibi net gövdeler!
+const { S, C, kameraTakip, ciz } = sahneKur(wrap, { genislik: () => innerWidth, yukseklik: () => innerHeight, pikselOrani: 2, golgeBoyu: 2048 });
 const deniz = denizKur(S);
 const fx = efektlerKur(S);
 
-const SIYAH_BOYA = { id: 'komur', ad: 'Kömür Siyahı', govde: '#121417', guverte: '#1b1e23', serit: '#d2a238', susleme: '#ebb94a', direk: '#0d0f12' };
+const OZEL_YELKEN_STORAGE = 'yelkenli_ozel_yelkenler_v1';
 const BILINEN_META = {
   kizil_korsan:  { etiket: '☠ Kızıl',  temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
   zumrut_kraken: { etiket: '🧭 Zümrüt', temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
-  obsidyen_anka: { etiket: '🔥 Anka',   temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' }
+  obsidyen_anka: { etiket: '🔥 Anka',   temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
+  sancak_amiral: { etiket: '👑 Amiral', temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' }
 };
 
 // Klasörden otomatik keşfedilen tüm yelkenleri kaydet (+ sürükle-bırak edilenler de buraya eklenir!)
@@ -43,7 +42,8 @@ function sinifAdiHesapla(d) {
 }
 
 const durum = {
-  // 7 Genli DNA başlangıç (İmparatorluk Ejder Kalyonu)
+  // 20 Özgün Gövde + 7 Genli DNA başlangıç
+  govdeTip: 'altin_amiral',
   direkTip: '3',
   kat: 3,
   kesim: 'kemer',
@@ -53,14 +53,15 @@ const durum = {
   yelkenOlcek: 1.32,
   kavis: 1.12,
   egimDeg: 0,
-  govdeOlcek: 1.14,  // Gövde sabit oturdu!
+  govdeOlcek: 1.14,
   paketId: PAKETLER.obsidyen_anka ? 'obsidyen_anka' : Object.keys(PAKETLER)[0],
   fl: 0.04,
-  zoom: 270,         // Oyun içi standart 270 m!
+  zoom: 270,
   yaw: 0.52,
   otoDon: false,
   izAcik: true,
-  aktifFavId: null
+  aktifFavId: null,
+  aktifSablonId: null
 };
 
 // Sol referans gemisi (1 kez kurulur, asla değişmez)
@@ -68,12 +69,11 @@ const solGemi = gemiYap({ yelkenStil: 'klasik', yelkenOlcek: 1 });
 solGemi.grup.scale.setScalar(1.14);
 S.add(solGemi.grup);
 
-// Sağ tasarım gemisi: GÖVDE 1 KEZ OLUŞTURULUR, SADECE YELKEN ARMASI 2ms'DE DEĞİŞİR!
+// Sağ tasarım gemisi: 20 Özgün Gövde & 7 Genli Yelken Arması 2ms'de swap edilir!
 const sagKapsayici = new THREE.Group();
 sagKapsayici.rotation.order = 'YXZ';
 sagKapsayici.scale.setScalar(durum.govdeOlcek);
-const sagSabitGovde = gemiGovdeYap();
-sagKapsayici.add(sagSabitGovde);
+let sagSabitGovde = null;
 S.add(sagKapsayici);
 
 let sagArma = null;
@@ -81,8 +81,21 @@ function grupTemizle(g) {
   if (!g) return;
   g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
 }
+function sagGovdeYenile() {
+  const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  if (sagSabitGovde) {
+    sagKapsayici.remove(sagSabitGovde);
+    grupTemizle(sagSabitGovde);
+  }
+  sagSabitGovde = gemiGovdeYap(gt.boyC, gt);
+  sagKapsayici.add(sagSabitGovde);
+  govdeBoyaUygula(gt.boya);
+  const el = document.getElementById('govde-ozet-etiket');
+  if (el) el.textContent = gt.sinif;
+}
 function sagArmaYenile() {
   const t0 = performance.now();
+  const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
   if (sagArma) {
     sagKapsayici.remove(sagArma.grup);
     grupTemizle(sagArma.grup);
@@ -96,13 +109,15 @@ function sagArmaYenile() {
     tepe: durum.tepe,
     yelkenOlcek: durum.yelkenOlcek,
     kavis: durum.kavis,
-    egimDeg: durum.egimDeg
+    egimDeg: durum.egimDeg,
+    govdeUzunluk: gt.boyC
   });
   sagKapsayici.add(sagArma.grup);
   const ms = Math.max(0.2, performance.now() - t0).toFixed(1);
   const el = document.getElementById('dna-ozet-etiket');
   if (el) el.textContent = `${ms} ms swap`;
 }
+sagGovdeYenile();
 
 // Yüklenen bir görselin baskın ana rengini 1ms'de çıkar (ön flok & arka randa otomatik uyum sağlar!)
 function baskinRenkBul(img) {
@@ -122,10 +137,156 @@ function baskinRenkBul(img) {
 }
 
 function gorunumUygula() {
-  govdeBoyaUygula(SIYAH_BOYA);
+  const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  govdeBoyaUygula(gt.boya);
   const p = PAKETLER[durum.paketId] || Object.values(PAKETLER)[0];
   if (p) yelkenFloatUygula({ ...p, float: durum.fl, tohum: 701 });
 }
+
+// 1) Oyundaki Kayıtlı 6 Gemi Şablonu (Tek tıkla birebir yüklenir!)
+const SABLON_GOVDE_MAP = {
+  salopa: 'klasik_mese',
+  korvet: 'firtina_avcisi',
+  kalyon: 'kraliyet_kalyonu',
+  buyuk_firkateyn: 'armada_zirhli',
+  dogu_firkateyn: 'dogu_cunk',
+  sancak_amiral: 'altin_amiral'
+};
+const sablonBar = document.getElementById('sablon-bar');
+function sablonBarCiz() {
+  if (!sablonBar) return;
+  sablonBar.innerHTML = GEMI_MODELLERI.map(m =>
+    `<button class="btn${durum.aktifSablonId === m.id ? ' aktif' : ''}" data-sablon="${m.id}" title="${m.sinif}">${m.ad}</button>`
+  ).join('');
+  sablonBar.querySelectorAll('[data-sablon]').forEach(btn => btn.addEventListener('click', () => {
+    const m = GEMI_MODELLERI.find(x => x.id === btn.dataset.sablon);
+    if (!m) return;
+    const dna = m.armaDna || {};
+    Object.assign(durum, {
+      aktifSablonId: m.id,
+      aktifFavId: null,
+      govdeTip: SABLON_GOVDE_MAP[m.id] || 'klasik_mese',
+      direkTip: dna.direkTip || '3',
+      kat: dna.kat || 1,
+      kesim: dna.kesim || 'duz',
+      yanKanat: dna.yanKanat || 'yok',
+      pruva: dna.pruva || 'tek',
+      tepe: dna.tepe || 'sade',
+      yelkenOlcek: dna.yelkenOlcek || 1,
+      kavis: dna.kavis || 1,
+      egimDeg: dna.egimDeg || 0,
+      govdeOlcek: Math.max(0.96, m.olcek || 1.14)
+    });
+    if (m.varsayilanYelken && PAKETLER[m.varsayilanYelken.paketId]) {
+      durum.paketId = m.varsayilanYelken.paketId;
+      durum.fl = m.varsayilanYelken.float ?? 0.04;
+    }
+    sagKapsayici.scale.setScalar(durum.govdeOlcek);
+    sSag.gemiOlcek = durum.govdeOlcek;
+    surguleriEsitle();
+    sablonBarCiz();
+    govdeBarCiz();
+    dnaAktifGuncelle();
+    paketBarCiz();
+    floatBarAktifGuncelle();
+    sagGovdeYenile();
+    sagArmaYenile();
+    gorunumUygula();
+    uiGuncelle();
+  }));
+}
+
+// 2) 20 Özgün Gövde Seçici
+const govdeBar = document.getElementById('govde-bar');
+function govdeBarCiz() {
+  if (!govdeBar) return;
+  govdeBar.innerHTML = GOVDE_TIPLERI.map(g =>
+    `<button class="btn${durum.govdeTip === g.id ? ' aktif' : ''}" data-govde="${g.id}">${g.ad}<small>${g.sinif}</small></button>`
+  ).join('');
+  govdeBar.querySelectorAll('[data-govde]').forEach(btn => btn.addEventListener('click', () => {
+    durum.govdeTip = btn.dataset.govde;
+    durum.aktifSablonId = null;
+    govdeBarCiz();
+    sablonBarCiz();
+    sagGovdeYenile();
+    sagArmaYenile();
+    gorunumUygula();
+    uiGuncelle();
+  }));
+}
+
+// 3) Sadece Yelken Üret → Mağaza > Satılan Yelkenler Kataloğuna Ekle (localStorage)
+const yelkenAdInput = document.getElementById('yelken-ad-input');
+const yelkenEkleBtn = document.getElementById('btn-yelken-ekle');
+const ozelYelkenListeEl = document.getElementById('ozel-yelken-liste');
+
+function ozelYelkenleriOku() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(OZEL_YELKEN_STORAGE) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function ozelYelkenleriYaz(arr) {
+  try { localStorage.setItem(OZEL_YELKEN_STORAGE, JSON.stringify(arr)); } catch {}
+}
+function ozelYelkenListeCiz() {
+  if (!ozelYelkenListeEl) return;
+  const arr = ozelYelkenleriOku();
+  ozelYelkenListeEl.innerHTML = arr.map(y =>
+    `<span class="oy-cip">★ ${y.ad}<button data-oysil="${y.id}" title="Satılan Yelkenlerden Kaldır">×</button></span>`
+  ).join('');
+  ozelYelkenListeEl.querySelectorAll('[data-oysil]').forEach(b => b.addEventListener('click', () => {
+    const kalan = ozelYelkenleriOku().filter(x => x.id !== b.dataset.oysil);
+    ozelYelkenleriYaz(kalan);
+    ozelYelkenListeCiz();
+  }));
+}
+// Daha önce eklenen özel yelkenleri stüdyoya da geri yükle
+for (const y of ozelYelkenleriOku()) {
+  if (!PAKETLER[y.id] && y.dataUrl) {
+    const img = new Image();
+    img.src = y.dataUrl;
+    ozelYelkenGorseliKaydet(y.id, img, y.dataUrl);
+    PAKETLER[y.id] = { gorselId: y.id, etiket: '★ ' + y.ad.slice(0, 10), temelRenk: y.temelRenk || '#382a20', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'pusula', dosyaAd: y.ad };
+  }
+}
+yelkenEkleBtn?.addEventListener('click', () => {
+  const p = PAKETLER[durum.paketId];
+  const srcUrl = p ? YELKEN_GORSEL_URL[p.gorselId] : null;
+  if (!p || !srcUrl) return;
+  const ad = (yelkenAdInput?.value || '').trim() || (p.dosyaAd ? p.dosyaAd.replace(/\.[^.]+$/, '') : p.etiket.replace(/^[^A-Za-zÇĞİÖŞÜçğıöşü0-9]+/, '').trim()) || 'Özel Sancak';
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const maxKenar = 512;
+    const oran = Math.min(1, maxKenar / Math.max(img.width || 1, img.height || 1));
+    c.width = Math.max(64, Math.round((img.width || 512) * oran));
+    c.height = Math.max(64, Math.round((img.height || 512) * oran));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/webp', 0.84);
+    const id = 'sat_yelken_' + Date.now().toString(36);
+    const liste = ozelYelkenleriOku();
+    liste.push({
+      id,
+      ad,
+      kisaAd: '★ ' + ad,
+      dataUrl,
+      temelRenk: p.temelRenk || baskinRenkBul(img),
+      renkKod: '#ffd875',
+      aciklama: `${ad} — Gemi Atölyesi'nde üretilmiş özel koleksiyon sancağı. Sadece Satılan Yelkenler vitrininde!`
+    });
+    ozelYelkenleriYaz(liste);
+    ozelYelkenListeCiz();
+    if (yelkenAdInput) yelkenAdInput.value = '';
+    yelkenEkleBtn.textContent = '✓ Mağazaya Eklendi!';
+    setTimeout(() => { yelkenEkleBtn.textContent = '+ Yelken Ekle'; }, 1600);
+  };
+  img.src = srcUrl;
+});
+sablonBarCiz();
+govdeBarCiz();
+ozelYelkenListeCiz();
 
 // 6 Modüler DNA buton grubunu otomatik oluştur!
 const DNA_ANAHTARLAR = ['direkTip', 'kat', 'kesim', 'yanKanat', 'pruva', 'tepe'];
@@ -306,7 +467,7 @@ function surguleriEsitle() {
 function onayKoduMetni() {
   const p = PAKETLER[durum.paketId];
   const yAd = p?.dosyaAd || durum.paketId;
-  return `DNA[d=${durum.direkTip}|kat=${durum.kat}|kes=${durum.kesim}|kan=${durum.yanKanat}|pru=${durum.pruva}|tep=${durum.tepe}|y=${durum.yelkenOlcek.toFixed(2)}|k=${durum.kavis.toFixed(2)}|e=${durum.egimDeg}|g=${durum.govdeOlcek.toFixed(2)}|t=${yAd}|fl=${Math.round(durum.fl * 100)}%]`;
+  return `DNA[gt=${durum.govdeTip}|d=${durum.direkTip}|kat=${durum.kat}|kes=${durum.kesim}|kan=${durum.yanKanat}|pru=${durum.pruva}|tep=${durum.tepe}|y=${durum.yelkenOlcek.toFixed(2)}|k=${durum.kavis.toFixed(2)}|e=${durum.egimDeg}|g=${durum.govdeOlcek.toFixed(2)}|t=${yAd}|fl=${Math.round(durum.fl * 100)}%]`;
 }
 
 function secenekAd(key, val) {

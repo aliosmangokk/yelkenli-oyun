@@ -159,64 +159,151 @@ function yelkenGeo(wt, wb, h, sekil = 'duz', kanatYon = 0) {
   g.userData.base = base; return g;
 }
 
-const govdeGenislik = (x, y, uC = 1) => {
+// 20 Özgün, Yüksek Kaliteli 3D Gemi Gövdesi (Kenar titremesi olmadan net siluet, gerçekçi ahşap/metal paleti)
+export const GOVDE_TIPLERI = [
+  { id: 'klasik_mese',     ad: '1 · Klasik Meşe Fırkateyn',  sinif: 'Dengeli Savaş',  boyC: 1.00, enC: 1.00, kicYuk: 1.30, basYuk: 0.55, gagaTip: 'kavis',  ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#6a3c1d', guverte: '#54321a', serit: '#c89b44', susleme: '#dfb258', direk: '#362112' } },
+  { id: 'akdeniz_kadirga', ad: '2 · Akdeniz Kadırgası',      sinif: 'Hızlı Mahmuz',   boyC: 1.18, enC: 0.86, kicYuk: 0.72, basYuk: 0.30, gagaTip: 'mahmuz', ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#5c2418', guverte: '#4b2a19', serit: '#d8a43e', susleme: '#e6b856', direk: '#2c170d' } },
+  { id: 'kraliyet_kalyonu',ad: '3 · Kraliyet Kalyonu',       sinif: 'Yüksek Kasara',  boyC: 1.08, enC: 1.08, kicYuk: 1.92, basYuk: 0.75, gagaTip: 'uzun',   ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#3a2214', guverte: '#4a311e', serit: '#e2b74a', susleme: '#f2ca62', direk: '#24140a' } },
+  { id: 'korsan_cevik',    ad: '4 · Karayip Korsan Şalopası',sinif: 'Katranlı Çevik', boyC: 0.92, enC: 0.92, kicYuk: 0.95, basYuk: 0.45, gagaTip: 'mahmuz', ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#231d19', guverte: '#352920', serit: '#8f754a', susleme: '#a88c5c', direk: '#181310' } },
+  { id: 'osmanli_cektiri', ad: '5 · Osmanlı Çektirmesi',     sinif: 'Zümrüt-Altın',   boyC: 1.14, enC: 0.92, kicYuk: 1.25, basYuk: 0.50, gagaTip: 'uzun',   ciftSira: false, kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#184034', guverte: '#4c321d', serit: '#e0b852', susleme: '#f0ca68', direk: '#26180e' } },
+  { id: 'kuzey_drakkar',   ad: '6 · Kuzey Savaş Teknesi',    sinif: 'Kalkan Bordalı', boyC: 1.12, enC: 0.90, kicYuk: 0.85, basYuk: 0.88, gagaTip: 'ejder',  ciftSira: false, kicBalkon: false, kalkanBorda: true,  bakirKarina: false, boya: { govde: '#3e2d20', guverte: '#4e3927', serit: '#b4bcc4', susleme: '#cfd6dc', direk: '#2a1d13' } },
+  { id: 'dogu_cunk',       ad: '7 · Doğu Ejder Cunku',       sinif: 'Kızıl Lake',     boyC: 1.18, enC: 1.10, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'ejder',  ciftSira: false, kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#6e1918', guverte: '#542c1a', serit: '#e8b642', susleme: '#f5cc60', direk: '#2e100d' } },
+  { id: 'armada_zirhli',   ad: '8 · İspanyol Armada Zırhlısı',sinif: 'Çift Top Güverte',boyC: 1.12, enC: 1.12, kicYuk: 2.05, basYuk: 0.92, gagaTip: 'kalkan', ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#4a2614', guverte: '#5c381f', serit: '#d49a38', susleme: '#e6b24c', direk: '#2a150b' } },
+  { id: 'venedik_ticaret', ad: '9 · Venedik Ticaret Kalyonu',sinif: 'Geniş Ambar',    boyC: 1.04, enC: 1.14, kicYuk: 1.55, basYuk: 0.65, gagaTip: 'kavis',  ciftSira: false, kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#7a4826', guverte: '#684426', serit: '#e8d4a2', susleme: '#e6be64', direk: '#3e2412' } },
+  { id: 'firtina_avcisi',  ad: '10 · Fırtına Avcısı Korvet', sinif: 'Lacivert Çelik', boyC: 1.10, enC: 0.88, kicYuk: 0.95, basYuk: 0.42, gagaTip: 'mahmuz', ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#1c2b3d', guverte: '#343c46', serit: '#c4d2de', susleme: '#dce6f0', direk: '#121a24' } },
+  { id: 'altin_amiral',    ad: '11 · Altın Sancak Amiral',   sinif: 'Abanoz & Altın', boyC: 1.24, enC: 1.06, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun',   ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#131519', guverte: '#242220', serit: '#e5b949', susleme: '#f7d16c', direk: '#0e1014' } },
+  { id: 'bakir_karina',    ad: '12 · Bakır Zırhlı Fırkateyn',sinif: 'Bakır Karina',   boyC: 1.08, enC: 1.02, kicYuk: 1.40, basYuk: 0.60, gagaTip: 'kalkan', ciftSira: true,  kicBalkon: false, kalkanBorda: false, bakirKarina: true,  boya: { govde: '#5a2e1c', guverte: '#4a2e1d', serit: '#cf8250', susleme: '#e29864', direk: '#2c180f' } },
+  { id: 'sis_hayaleti',    ad: '13 · Sis Hayaleti Kalyon',   sinif: 'Gümüşi Meşe',    boyC: 1.14, enC: 0.98, kicYuk: 1.68, basYuk: 0.68, gagaTip: 'uzun',   ciftSira: false, kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#4a5256', guverte: '#3b4246', serit: '#aeb8be', susleme: '#c8d2d8', direk: '#2a3034' } },
+  { id: 'kizil_barbaros',  ad: '14 · Kızıl Barbaros',        sinif: 'Bordo Savaşçı',  boyC: 1.16, enC: 0.98, kicYuk: 1.48, basYuk: 0.58, gagaTip: 'mahmuz', ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#59151a', guverte: '#3c2118', serit: '#dca940', susleme: '#eec05a', direk: '#220b0d' } },
+  { id: 'liman_muhafizi',  ad: '15 · İmparatorluk Muhafızı', sinif: 'Fildişi & Lacivert', boyC: 1.12, enC: 1.06, kicYuk: 1.72, basYuk: 0.72, gagaTip: 'kavis', ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#1b2c44', guverte: '#543c24', serit: '#ede0be', susleme: '#e5be62', direk: '#1c2430' } },
+  { id: 'volkan_dovme',    ad: '16 · Obsidyen Dövme Zırhlı', sinif: 'Yanık Meşe',     boyC: 1.10, enC: 1.08, kicYuk: 1.50, basYuk: 0.74, gagaTip: 'kalkan', ciftSira: true,  kicBalkon: false, kalkanBorda: false, bakirKarina: true,  boya: { govde: '#181414', guverte: '#241c1a', serit: '#c86032', susleme: '#e07a48', direk: '#110e0e' } },
+  { id: 'zumrut_kesif',    ad: '17 · Zümrüt Keşif Brigantini',sinif: 'Hızlı Keşif',   boyC: 1.04, enC: 0.88, kicYuk: 1.02, basYuk: 0.44, gagaTip: 'uzun',   ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#1b4738', guverte: '#4a3622', serit: '#d4b468', susleme: '#e6c87c', direk: '#1a2822' } },
+  { id: 'altin_hilal',     ad: '18 · Altın Hilal Sancaktarı',sinif: 'Saray Ahşabı',   boyC: 1.20, enC: 1.04, kicYuk: 1.78, basYuk: 0.66, gagaTip: 'ejder',  ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#82562a', guverte: '#664322', serit: '#f0ca64', susleme: '#ffe082', direk: '#3d2612' } },
+  { id: 'demir_kiran',     ad: '19 · Demirkıran Ağır Kalyon',sinif: 'Çelik Mahmuz',   boyC: 1.15, enC: 1.12, kicYuk: 1.62, basYuk: 0.84, gagaTip: 'mahmuz', ciftSira: true,  kicBalkon: false, kalkanBorda: true,  bakirKarina: true,  boya: { govde: '#2c241e', guverte: '#3e3228', serit: '#9ca8b4', susleme: '#bcc8d4', direk: '#1a1512' } },
+  { id: 'okyanus_hukumdari',ad: '20 · Okyanus Hükümdarı (1. Sınıf)', sinif: '3 Katlı Başyapıt', boyC: 1.28, enC: 1.14, kicYuk: 2.18, basYuk: 0.94, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: true, boya: { govde: '#161412', guverte: '#422c1a', serit: '#ecc254', susleme: '#ffe07a', direk: '#14100d' } }
+];
+
+const govdeGenislik = (x, y, uC = 1, enC = 1) => {
   const t = x / (8 * uC), yy = Math.min(1, Math.max(0, (y + 1.6) / 3.2));
   let w = t > .15 ? Math.cos((t - .15) / .85 * Math.PI / 2) * .94 + .06 : 1; if (t < -.8) w *= 1 - (-.8 - t) * .7;
-  return 2.5 * w * (.42 + .58 * Math.pow(yy, .6));
+  return 2.5 * enC * w * (.42 + .58 * Math.pow(yy, .6));
 };
 
-// 1) SABİT GÖVDE (uzunlukC ile 1 sıra daha uzun gövde + ekstra top lumbozları desteklenir!)
-export function gemiGovdeYap(uzunlukC = 1) {
-  const uC = Math.max(.85, Math.min(1.35, uzunlukC || 1));
+// 1) SABİT GÖVDE (20 özgün gövde tipi + sıfır Z-fighting / sıfır kenar titremesi!)
+export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
+  const gt = typeof govdeTipId === 'string'
+    ? (GOVDE_TIPLERI.find(g => g.id === govdeTipId) || GOVDE_TIPLERI[0])
+    : (govdeTipId && typeof govdeTipId === 'object' ? govdeTipId : null);
+  const uC = Math.max(.85, Math.min(1.35, gt ? gt.boyC : (uzunlukC || 1)));
+  const enC = gt ? gt.enC : 1;
+  const kicYuk = gt ? gt.kicYuk : 1.3;
+  const basYuk = gt ? gt.basYuk : 0.55;
+  const gagaTip = gt ? gt.gagaTip : 'kavis';
+  const ciftSira = gt ? !!gt.ciftSira : false;
+  const kicBalkon = gt ? !!gt.kicBalkon : false;
+  const kalkanBorda = gt ? !!gt.kalkanBorda : false;
+  const bakirKarina = gt ? !!gt.bakirKarina : false;
+
   const gy = x => 1.6 + .3 * (x / (8 * uC)) ** 2;
   const grup = new THREE.Group();
   const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; grup.add(o); return o; };
-  const HG = new THREE.BoxGeometry(16 * uC, 3.2, 5, 36, 8, 10), hp = HG.attributes.position;
+  const HG = new THREE.BoxGeometry(16 * uC, 3.2, 5 * enC, 40, 10, 12), hp = HG.attributes.position;
   for (let i = 0; i < hp.count; i++) {
     let x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); const t = x / (8 * uC), yy = Math.min(1, Math.max(0, (y + 1.6) / 3.2));
     let w = t > .15 ? Math.cos((t - .15) / .85 * Math.PI / 2) * .94 + .06 : 1; if (t < -.8) w *= 1 - (-.8 - t) * .7; w *= .42 + .58 * Math.pow(yy, .6);
-    if (yy > .99) { y += .3 * t * t; if (t < -.55) y += 1.3; if (t > .62) y += .55; }
+    if (yy > .99) { y += .3 * t * t; if (t < -.55) y += kicYuk; if (t > .62) y += basYuk; }
     if (yy < .01) { if (t > .4) y += (t - .4) * 2.4; if (t < -.7) y += (-.7 - t) * 1.6; }
     hp.setXYZ(i, x, y, z * w);
   }
   HG.computeVertexNormals();
+  // Sıfır Z-fighting: ana gövdeyi hafif polygonOffset ile geriye al → şeritler/lumbozlar asla titremez!
+  M.yan.polygonOffset = true; M.yan.polygonOffsetFactor = 1; M.yan.polygonOffsetUnits = 1;
+  M.guverte.polygonOffset = true; M.guverte.polygonOffsetFactor = 1; M.guverte.polygonOffsetUnits = 1;
   const govde = new THREE.Mesh(HG, [M.yan, M.yan, M.guverte, M.koyu, M.yan, M.yan]); govde.castShadow = govde.receiveShadow = true; govde.userData.govde = true; grup.add(govde);
-  mk(new THREE.BoxGeometry(1.8 * uC, .35, 1.6), M.kahve, 1.8 * uC, gy(1.8 * uC) + .15, 0);
-  mk(new THREE.BoxGeometry(1.4 * uC, .35, 1.4), M.kahve, -1.6 * uC, gy(-1.6 * uC) + .15, 0);
-  mk(new THREE.BoxGeometry(.25, 1.3, 3.6), M.altin, -4.35 * uC, gy(-4.4 * uC) + .6, 0);
-  // kıç kaptan kamarası: 3 sıcak parlayan pirinç fener
+
+  // Güverte kapakları ve kasara bölmesi
+  mk(new THREE.BoxGeometry(1.8 * uC, .36, 1.6 * enC), M.kahve, 1.8 * uC, gy(1.8 * uC) + .18, 0);
+  mk(new THREE.BoxGeometry(1.4 * uC, .36, 1.4 * enC), M.kahve, -1.6 * uC, gy(-1.6 * uC) + .18, 0);
+  mk(new THREE.BoxGeometry(.28, Math.max(1.0, kicYuk), 3.6 * enC), M.altin, -4.35 * uC, gy(-4.4 * uC) + kicYuk * .46, 0);
+
+  // Kıç kaptan kamarası balkon çıkıntısı (ağır kalyon/amiral gövdelerinde)
+  if (kicBalkon) {
+    mk(new THREE.BoxGeometry(.85, .72, 3.1 * enC), M.kahve, -7.75 * uC, gy(-7.5 * uC) + kicYuk * .72, 0);
+    mk(new THREE.BoxGeometry(.95, .14, 3.35 * enC), M.altin, -7.82 * uC, gy(-7.5 * uC) + kicYuk * .72 + .40, 0);
+    mk(new THREE.BoxGeometry(.95, .14, 3.35 * enC), M.altin, -7.82 * uC, gy(-7.5 * uC) + kicYuk * .72 - .38, 0);
+  }
+
+  // Kıç kaptan kamarası: 3 sıcak parlayan pirinç fener
   const fenerCam = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa630, emissiveIntensity: 1.4, roughness: .2 });
-  [-1.05, 0, 1.05].forEach((fz, fi) => {
-    const fy0 = gy(-7.7 * uC) + 1.7 + (fi === 1 ? .28 : 0);
-    mk(new THREE.CylinderGeometry(.22, .18, .48, 6), fenerCam, -7.85 * uC, fy0, fz);
-    mk(new THREE.ConeGeometry(.27, .24, 6), M.altin, -7.85 * uC, fy0 + .34, fz);
+  [-1.05 * enC, 0, 1.05 * enC].forEach((fz, fi) => {
+    const fy0 = gy(-7.7 * uC) + kicYuk + .42 + (fi === 1 ? .28 : 0);
+    mk(new THREE.CylinderGeometry(.22, .18, .48, 8), fenerCam, -7.92 * uC, fy0, fz);
+    mk(new THREE.ConeGeometry(.27, .24, 8), M.altin, -7.92 * uC, fy0 + .34, fz);
   });
-  // yan süslemeler: lumbozlar (uzun gövdede +1 ekstra top sırası!), çapa, altın şeritler, küpeşte
+
+  // Bakır zırhlı karina şeridi (su hattı boyunca net oksitli bakır kuşağı)
+  const bakirMat = bakirKarina ? new THREE.MeshStandardMaterial({ color: 0xb8683a, roughness: .38, metalness: .68 }) : null;
+
+  // Yan süslemeler: lumbozlar, çapa, altın şeritler, küpeşte (out >= 0.08 → sıfır kenar titremesi!)
   const yanaKoy = (o, x, y, s, out) => {
-    const e = .05, hx = (govdeGenislik(x + e, y, uC) - govdeGenislik(x - e, y, uC)) / (2 * e), hy = (govdeGenislik(x, y + e, uC) - govdeGenislik(x, y - e, uC)) / (2 * e);
-    o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-hx, s); o.rotation.x = Math.atan(hy); o.position.set(x, y, s * (govdeGenislik(x, y, uC) + (out || 0))); grup.add(o);
+    const e = .05, hx = (govdeGenislik(x + e, y, uC, enC) - govdeGenislik(x - e, y, uC, enC)) / (2 * e), hy = (govdeGenislik(x, y + e, uC, enC) - govdeGenislik(x, y - e, uC, enC)) / (2 * e);
+    o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-hx, s); o.rotation.x = Math.atan(hy); o.position.set(x, y, s * (govdeGenislik(x, y, uC, enC) + (out || 0))); grup.add(o);
   };
-  const portG = new THREE.TorusGeometry(.34, .085, 8, 20), holeG = new THREE.CircleGeometry(.33, 16), barG = new THREE.CylinderGeometry(.11, .13, .6, 8); barG.rotateX(Math.PI / 2); barG.translate(0, 0, .12);
+  const portG = new THREE.TorusGeometry(.34, .085, 8, 20), holeG = new THREE.CircleGeometry(.32, 16), barG = new THREE.CylinderGeometry(.11, .13, .6, 8); barG.rotateX(Math.PI / 2); barG.translate(0, 0, .14);
+  const kalkanG = kalkanBorda ? new THREE.CylinderGeometry(.48, .48, .08, 14) : null;
+  if (kalkanG) kalkanG.rotateX(Math.PI / 2);
   const topAdet = uC >= 1.15 ? 7 : uC <= .94 ? 5 : 6;
   const xBas = -4.6 * uC, xBit = 3.7 * uC;
   [-1, 1].forEach(s => {
     for (let ti = 0; ti < topAdet; ti++) {
       const x = xBas + (xBit - xBas) * (ti / Math.max(1, topAdet - 1));
       const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah);
-      h.position.z = -.01; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .82, s, .05);
+      h.position.z = .01; r.position.z = .025; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .86, s, .08);
+      if (ciftSira && ti > 0 && ti < topAdet - 1) {
+        const g2 = new THREE.Group(), r2 = new THREE.Mesh(portG, M.altin), h2 = new THREE.Mesh(holeG, M.delik), b2 = new THREE.Mesh(barG, M.siyah);
+        g2.scale.setScalar(.84); h2.position.z = .01; r2.position.z = .025; g2.add(r2, h2, b2); yanaKoy(g2, x, .06, s, .08);
+      }
+      if (kalkanBorda && kalkanG) {
+        const km = new THREE.Mesh(kalkanG, ti % 2 === 0 ? M.altin : M.celik);
+        yanaKoy(km, x, 1.56, s, .10);
+      }
     }
     const a = new THREE.Group(), sh = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.25, .08), M.demir), stk = new THREE.Mesh(new THREE.BoxGeometry(.75, .1, .1), M.demir), arm = new THREE.Mesh(new THREE.TorusGeometry(.36, .06, 6, 14, Math.PI), M.demir), rg = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 12), M.altin);
     stk.position.y = .5; arm.rotation.z = Math.PI; arm.position.y = -.3; rg.position.y = .72;
     [-1, 1].forEach(k => { const f = new THREE.Mesh(new THREE.ConeGeometry(.1, .25, 4), M.demir); f.position.set(k * .36, -.22, 0); a.add(f); });
-    a.add(sh, stk, arm, rg); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); yanaKoy(a, 5.05 * uC, .78, s, .06);
-    const sc = new THREE.CatmullRomCurve3([[4.3, 1.42], [5.6, 1.4], [6.6, 1.3], [7.35, 1.05], [7.7, .75], [7.5, .5], [7.2, .62]].map(([x, y]) => new THREE.Vector3(x * uC, y, s * (govdeGenislik(x * uC, y, uC) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 48, .065, 6), M.altin));
-    const st2 = new THREE.CatmullRomCurve3([[-7.4, 1.3], [-6.4, 1.42], [-5.3, 1.45], [-4.7, 1.42]].map(([x, y]) => new THREE.Vector3(x * uC, y, s * (govdeGenislik(x * uC, y, uC) + .05)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(st2, 20, .065, 6), M.altin));
-    const rl = []; for (let x = -4.3 * uC; x <= 4.9 * uC; x += .6) rl.push(new THREE.Vector3(x, gy(x) + .2, s * govdeGenislik(x, 1.6, uC) * .97)); grup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rl), 40, .055, 6), M.altin));
+    a.add(sh, stk, arm, rg); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); yanaKoy(a, 5.05 * uC, .78, s, .10);
+    const sc = new THREE.CatmullRomCurve3([[4.3, 1.42], [5.6, 1.4], [6.6, 1.3], [7.35, 1.05], [7.7, .75], [7.5, .5], [7.2, .62]].map(([x, y]) => new THREE.Vector3(x * uC, y, s * (govdeGenislik(x * uC, y, uC, enC) + .09)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 48, .068, 6), M.altin));
+    const st2 = new THREE.CatmullRomCurve3([[-7.4, 1.3], [-6.4, 1.42], [-5.3, 1.45], [-4.7, 1.42]].map(([x, y]) => new THREE.Vector3(x * uC, y, s * (govdeGenislik(x * uC, y, uC, enC) + .09)))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(st2, 20, .068, 6), M.altin));
+    const rl = []; for (let x = -4.3 * uC; x <= 4.9 * uC; x += .6) rl.push(new THREE.Vector3(x, gy(x) + .24, s * (govdeGenislik(x, 1.6, uC, enC) + .04))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rl), 40, .06, 6), M.altin));
+    if (bakirMat) {
+      const kb = []; for (let x = -6.8 * uC; x <= 6.8 * uC; x += .8) kb.push(new THREE.Vector3(x, -.52, s * (govdeGenislik(x, -.52, uC, enC) + .09)));
+      grup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kb), 36, .16, 6), bakirMat));
+    }
   });
-  const gaga = new THREE.CatmullRomCurve3([[7.6, -.4], [8.8, -.05], [9.7, .55], [10.15, 1.2], [9.9, 1.75]].map(([x, y]) => new THREE.Vector3(x * uC, y, 0)));
-  const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, .24, 8), M.celik); bk.castShadow = true; grup.add(bk);
-  [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .21))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .06, 6), M.altin)); });
-  mk(new THREE.SphereGeometry(.22, 10, 8), M.altin, 9.9 * uC, 1.8, 0);
+
+  // 5 Özgün Pruva / Mahmuz Stili (kavis | mahmuz | uzun | kalkan | ejder)
+  const gagaNoktalar = gagaTip === 'mahmuz'
+    ? [[7.5, -.45], [9.2, -.28], [10.8, -.08], [11.6, .18]]
+    : gagaTip === 'uzun'
+      ? [[7.6, -.35], [9.1, .08], [10.4, .82], [11.2, 1.62], [10.85, 2.25]]
+      : gagaTip === 'ejder'
+        ? [[7.6, -.2], [8.7, .38], [9.4, 1.32], [9.65, 2.38], [9.15, 2.75]]
+        : gagaTip === 'kalkan'
+          ? [[7.6, -.4], [8.9, .05], [9.7, .65], [10.0, 1.35]]
+          : [[7.6, -.4], [8.8, -.05], [9.7, .55], [10.15, 1.2], [9.9, 1.75]];
+  const gaga = new THREE.CatmullRomCurve3(gagaNoktalar.map(([x, y]) => new THREE.Vector3(x * uC, y, 0)));
+  const bk = new THREE.Mesh(new THREE.TubeGeometry(gaga, 30, gagaTip === 'mahmuz' ? .30 : .24, 8), gagaTip === 'mahmuz' ? M.demir : M.celik); bk.castShadow = true; grup.add(bk);
+  [-1, 1].forEach(s => { const c = new THREE.CatmullRomCurve3(gaga.points.map(p => new THREE.Vector3(p.x, p.y, s * .23))); grup.add(new THREE.Mesh(new THREE.TubeGeometry(c, 30, .062, 6), M.altin)); });
+  const sonP = gagaNoktalar[gagaNoktalar.length - 1];
+  if (gagaTip === 'mahmuz') {
+    const ucKoni = mk(new THREE.ConeGeometry(.34, 1.35, 8), M.demir, (sonP[0] + .45) * uC, sonP[1] + .06, 0);
+    ucKoni.rotation.z = -Math.PI / 2 + .12;
+  } else if (gagaTip === 'kalkan') {
+    mk(new THREE.BoxGeometry(.42, 1.35, 1.15 * enC), M.altin, (sonP[0] - .2) * uC, sonP[1] - .25, 0);
+    mk(new THREE.SphereGeometry(.26, 10, 8), M.altin, sonP[0] * uC, sonP[1] + .15, 0);
+  } else {
+    mk(new THREE.SphereGeometry(.24, 10, 8), M.altin, sonP[0] * uC, sonP[1] + .06, 0);
+  }
   birlestir(grup);
   return grup;
 }
