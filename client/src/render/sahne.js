@@ -28,9 +28,12 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
   let gorus = 270; // ekranın dikeyde gösterdiği dünya yüksekliği (270m sabit başlangıç)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
-  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
-  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = false;
-  S.add(gunes, gunes.target);
+  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x1c4558, .88));
+  const gunes = new THREE.DirectionalLight(0xfff0d4, 1.48); gunes.castShadow = false;
+  // Sıfır gölge maliyetli arka kenar ışığı (Rim Light): zırhlı gövde ve çift kat yelkenlere 3D derinlik & heykelsi netlik katar!
+  const kenarIsik = new THREE.DirectionalLight(0x88cde6, .42);
+  kenarIsik.position.set(GUNES.x * -80, 48, GUNES.z * -80);
+  S.add(gunes, gunes.target, kenarIsik);
 
   // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)
   const hedef = R.capabilities.isWebGL2

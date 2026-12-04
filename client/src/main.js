@@ -1146,7 +1146,7 @@ function gemiModeliUygula(model, ilk = false) {
     aktifArmaAnahtar = yeniAnahtar;
     gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
   }
-  const aktifBoya = profil.veri.govdeBoya || model.boya || model.armaDna?.boya;
+  const aktifBoya = model.boya || model.armaDna?.boya;
   if (aktifBoya) govdeBoyaUygula(aktifBoya);
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);

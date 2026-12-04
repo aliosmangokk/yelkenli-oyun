@@ -135,7 +135,7 @@ export function sunucuKaraKur() {
   karaAyarla((x, z, pay) => {
     for (let i = 0; i < veri.length; i++) {
       const A = veri[i];
-      const r = (pay || 0) + (A.adaIdx === 0 ? 1.1 : 2.3);
+      const r = (pay || 0) + (A.adaIdx === 0 ? 3.4 : 2.6);
       if (Math.abs(x - A.x) > A.en * 0.65 + r || Math.abs(z - A.z) > A.boy * 0.65 + r) continue;
       if (karaMi(A, x, z)) return true;
       if (r > 0) {

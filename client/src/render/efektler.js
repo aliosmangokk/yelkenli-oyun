@@ -394,12 +394,15 @@ export function efektlerKur(S) {
     let K = kurdeleler.get(s);
     if (!K) { K = kurdeleOlustur(22, .80); kurdeleler.set(s, K); }
     const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
-    const kx = s.x - c * 6.4 * olcek, kz = s.z - sn * 6.4 * olcek;
-    const omur = 1.48; // %50 daha kısa & hafif iz (tüm oyuncu ve NPC gemilerinde birebir aynı!)
-    const maxMesafe = 24 * olcek;
-    const hizOran = Math.min(1.15, (s.v || 0) / 14);
+    const kx = s.x - c * 7.2 * olcek, kz = s.z - sn * 7.2 * olcek;
+    const omur = 1.55;
+    const maxMesafe = 26 * olcek;
+    const gercekHiz = K.sonKx !== undefined ? Math.hypot(kx - K.sonKx, kz - K.sonKz) / Math.max(0.008, dt) : 0;
+    K.sonKx = kx; K.sonKz = kz;
+    const etkinHiz = Math.max(s.v || 0, gercekHiz);
+    const hizOran = Math.min(1.18, etkinHiz / 13.5);
 
-    if (K.len > 0 && Math.hypot(kx - K.dugum[0].x, kz - K.dugum[0].z) > 35) {
+    if (K.len > 0 && Math.hypot(kx - K.dugum[0].x, kz - K.dugum[0].z) > 38) {
       K.len = 0;
     }
 
@@ -408,7 +411,7 @@ export function efektlerKur(S) {
       if (K.dugum[i].yas > omur || (K.toplamDist - K.dugum[i].dist) > maxMesafe) K.len = i;
     }
 
-    if (s.hp > 0 && s.v > .3) {
+    if (s.hp > 0 && etkinHiz > .28) {
       if (K.len === 0) {
         K.toplamDist = 0;
         const d0 = K.dugum[0], d1 = K.dugum[1];

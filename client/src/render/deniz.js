@@ -50,21 +50,21 @@ vec2 pg=p-gKay;
 float adaGolge=0.;${Array.from({ length: ADA_SAYISI }, (_, i) => `adaGolge=max(adaGolge,adaOrnek(mk${i},pg,ac[${i}],ab[${i}]).g);`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b;
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.86,.82,.64);float parilti=.040;
-col=mix(vec3(.082,.35,.46),vec3(.132,.45,.54),smoothstep(.3,.7,b));
+vec3 col;vec3 kumRenk=vec3(.88,.84,.65);float parilti=.065;
+col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
 vec2 cq=p*.13+vec2(t*.11,t*.07);
 float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
 float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
-col+=vec3(.11,.16,.16)*ca*.30;
-col*=.97+.04*n3;
-// 1) Göz Yormayan Dengeli Sığ Su & Turkuaz Kıyı Geçişi
+col+=vec3(.13,.18,.17)*ca*.40;
+col*=.97+.05*n3;
+// 1) Canlı Sığ Su & Turkuaz Kıyı Geçişi (geniş turkuaz resif + ışıldayan dip kumu)
 if(raf>.008){
-  vec3 sigRenk=vec3(.15,.59,.62);
+  vec3 sigRenk=vec3(.16,.66,.68);
   float r1=pow(smoothstep(0.,.52,raf),1.45), r2=smoothstep(.04,.58,kum);
-  vec3 dipKum=kumRenk*(.86+.26*vn(p*.22))*(.95+.05*sin(dot(p,vec2(.33,.21))+b*5.));
-  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,.96,.92),pow(r2,1.25)*.88);
-  col=mix(col,sigSu,r1*.88);
-  col+=vec3(.13,.19,.17)*ca*r1*.28;
+  vec3 dipKum=kumRenk*(.86+.28*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,1.,.96),pow(r2,1.25)*.92);
+  col=mix(col,sigSu,r1*.92);
+  col+=vec3(.16,.22,.19)*ca*r1*.38;
 }
 // 2) Güneş Açılı Derin Su Gölgesi (Drop Shadow + kıyı temas AO'su)
 float disGolge=smoothstep(.12,.68,adaGolge)*(1.-smoothstep(.38,.72,kiyi));

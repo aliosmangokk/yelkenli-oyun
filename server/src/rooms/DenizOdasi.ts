@@ -1107,16 +1107,27 @@ export class DenizOdasi extends Room<DenizDurumu> {
         else if (alarm >= 2 && ortaSay < 2) secKademe = ortaKademe;
         else if (alarm >= 1 && canliKale.length >= 2) secKademe = Math.min(2, maxKademe);
 
+        // Riske göre savunmacı gemiler kendi adalarının hemen kıyısından ve DOĞRUDAN AGRESİF olarak doğar!
         const dogusAci = enYakinOy
           ? Math.atan2(enYakinOy.s.z - aile.merkezZ, enYakinOy.s.x - aile.merkezX)
           : undefined;
         const yeni = this.aileNpcUret(aile.id, secKademe, {
           gecici: true,
-          minMenzil: aile.devriyeMinR,
-          maxMenzil: Math.min(aile.devriyeMaxR, aile.devriyeMinR + 34),
+          evX: aile.merkezX,
+          evZ: aile.merkezZ,
+          minMenzil: Math.max(46, aile.devriyeMinR - 14),
+          maxMenzil: aile.devriyeMinR + 12,
           dogusAci
         });
         if (yeni) {
+          yeni.s.saldiriSure = 36;
+          yeni.s.cd = 1.4;
+          if (enYakinOy) {
+            yeni.s.h = Math.atan2(-(enYakinOy.s.z - yeni.s.z), enYakinOy.s.x - yeni.s.x);
+            yeni.s.wx = enYakinOy.s.x;
+            yeni.s.wz = enYakinOy.s.z;
+            yeni.s.v = 11;
+          }
           kd.uretimBekleme = 4.5;
           if (alarm >= 2 && simdi - kd.sonAlarmDuyuruMs > 18000) {
             kd.sonAlarmDuyuruMs = simdi;

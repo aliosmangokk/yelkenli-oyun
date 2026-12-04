@@ -799,7 +799,7 @@ export function yelkenArmasiYap(opt = {}) {
   const floklar = pruva === 'tek'
     ? [[.98, .78, .28]]
     : pruva === 'burun'
-    ? [[.98, .82, .34]]
+    ? [[.98, .86, .46], [.68, .62, .22]]
     : pruva === 'uclu'
     ? [[.98, .88, .58], [.74, .70, .38], [.50, .52, .20]]
     : [[.98, .84, .48], [.66, .62, .24]];
@@ -814,11 +814,11 @@ export function yelkenArmasiYap(opt = {}) {
     ucgen(pUc.toArray(), [tepeX, tepeY, 0], [arkaAltX, arkaAltY, 0]);
   });
   if (pruva === 'burun') {
-    const spP = bb.clone().addScaledVector(bd, civBoy * .64);
-    const spGen = Math.min(4.8, 3.35 * yo);
-    const spYuk = Math.min(3.1, 2.25 * yo);
-    serenEkle(grup, spP.x, spP.y - .18, spGen + .7, .075, true);
-    yelkenEkle(grup, spP.x + .22, spP.y - .22, spGen, spGen * .88, spYuk, .72, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
+    const spP = bb.clone().addScaledVector(bd, civBoy * .62);
+    const spGen = Math.min(5.2, 4.05 * yo);
+    const spYuk = Math.min(3.4, 2.65 * yo);
+    serenEkle(grup, spP.x, spP.y - .18, spGen + .8, .085, true);
+    yelkenEkle(grup, spP.x + .24, spP.y - .22, spGen, spGen * .88, spYuk, .85, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
   }
 
   // Direk tepeleri arası gerdirme halatları
@@ -1400,17 +1400,26 @@ export function modernNpcPrototipAl(tipId = 'korvet') {
   return proto;
 }
 
-// Düşman gemisi: 6'lı modern prototip havuzundan paylaşır (0 yeni geometri üretimi, sadece önbellekli yelken & bayrak materyali takar!)
+// Genel NPC'ler için koyu eskitme gövde & SV.2 Tuz Görmemiş dokulu yelken materyali (parlamayan gerçekçi kumaş!)
+const NPC_KOYU_GOVDE = new THREE.MeshStandardMaterial({
+  map: govdeDokusu({ bitis: 'eskitme', govde: '#221812', guverte: '#2e2017', serit: '#96723c', susleme: '#b88f4c', direk: '#140e0a' }),
+  roughness: .64, metalness: .12
+});
+NPC_KOYU_GOVDE.polygonOffset = true; NPC_KOYU_GOVDE.polygonOffsetFactor = 1; NPC_KOYU_GOVDE.polygonOffsetUnits = 1;
+
+// Düşman gemisi: 6'lı modern prototip havuzundan paylaşır (0 yeni geometri üretimi, koyu gövde + SV.2 dokulu yelken!)
 export function dusmanGemisi(ana, stil = {}) {
   const sv = stil.sv || 1;
   const protoTip = stil.protoTip
     || (stil.tip === 'boss' ? 'elit' : stil.tip === 'buyuk' ? (sv >= 6 ? 'amiral' : 'avci') : sv >= 4 ? 'kalyon' : sv >= 2 ? 'korvet' : 'salopa');
-  const yRenk = stil.yelken ?? 0xefe9dc;
+  const yRenk = stil.yelken ?? 0xd8cdb8;
   const bRenk = stil.bayrak ?? 0xb3261e;
-  let ym = NPC_YELKEN_MAT_CACHE.get(yRenk);
+  const yHex = typeof yRenk === 'number' ? '#' + yRenk.toString(16).padStart(6, '0') : String(yRenk);
+  let ym = NPC_YELKEN_MAT_CACHE.get(yHex);
   if (!ym) {
-    ym = new THREE.MeshStandardMaterial({ color: yRenk, roughness: .86, side: THREE.DoubleSide, emissive: 0x0a0a0a });
-    NPC_YELKEN_MAT_CACHE.set(yRenk, ym);
+    const yd = floatYelkenDokusu({ temelRenk: yHex, amblem: '#2a1810', amblem2: '#e2c484', desen: 'kurukafa', float: 0.22, tohum: 702 });
+    ym = new THREE.MeshStandardMaterial({ map: yd, color: 0xffffff, roughness: .88, metalness: 0, side: THREE.DoubleSide });
+    NPC_YELKEN_MAT_CACHE.set(yHex, ym);
   }
   let bm = NPC_BAYRAK_MAT_CACHE.get(bRenk);
   if (!bm) {
@@ -1427,7 +1436,7 @@ export function dusmanGemisi(ana, stil = {}) {
     else if (rol === 'altin') o.material = SABIT.altin;
     else if (rol === 'siyah') o.material = SABIT.siyah;
     else if (rol === 'kahve') o.material = SABIT.kahve;
-    else if (rol === 'govde') o.material = [HD_MESE_GOVDE, HD_MESE_GOVDE, SABIT.guverte, M.koyu, HD_MESE_GOVDE, HD_MESE_GOVDE];
+    else if (rol === 'govde') o.material = [NPC_KOYU_GOVDE, NPC_KOYU_GOVDE, SABIT.guverte, M.koyu, NPC_KOYU_GOVDE, NPC_KOYU_GOVDE];
   });
   return e;
 }

@@ -467,12 +467,15 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
       if (!adaya(nx, nz, 15) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
     }
     if (!bulundu) {
-      // Güvenli yedek: kalenin harita merkezine bakan açık deniz yönü
+      // Güvenli yedek: kendi adası çevresinde 12 açıda açık deniz ara (asla harita ortasına düşme!)
       const aMerkez = Math.atan2(-E.evZ, -E.evX);
-      for (let r = minR; r <= maxR + 30; r += 10) {
-        const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(aMerkez) * r));
-        const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(aMerkez) * r));
-        if (!adaya(nx, nz, 12) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
+      for (let r = minR; r <= maxR + 40 && !bulundu; r += 10) {
+        for (let ai = 0; ai < 12; ai++) {
+          const a = aMerkez + (ai * Math.PI * 2) / 12;
+          const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
+          const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
+          if (!adaya(nx, nz, 12) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
+        }
       }
     }
   } else {

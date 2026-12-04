@@ -47,9 +47,9 @@ function maskeler(img) {
   const bg = birlesik.getContext('2d'), out = bg.createImageData(W, H);
   for (let i = 0; i < W * H; i++) { out.data[i * 4] = kat[0].data[i * 4 + 3]; out.data[i * 4 + 1] = kat[1].data[i * 4 + 3]; out.data[i * 4 + 2] = kat[2].data[i * 4 + 3]; out.data[i * 4 + 3] = 255; }
   bg.putImageData(out, 0, 0); const kiyi = tx(birlesik);
-  const kc = kucult(200), d = kc.getContext('2d').getImageData(0, 0, kc.width, kc.height).data, kara = new Uint8Array(kc.width * kc.height);
-  // Görsel kıyı kenarıyla (alpha ~0.18) birebir uyumlu eşik → gemi asla adanın kayalık/kumsal piksellerinin üstüne çıkamaz!
-  for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 48 ? 1 : 0;
+  const kc = kucult(240), d = kc.getContext('2d').getImageData(0, 0, kc.width, kc.height).data, kara = new Uint8Array(kc.width * kc.height);
+  // Görsel kıyı kenarı & liman giriş kuleleriyle birebir uyumlu eşik (alpha > 26) → gemi kulelerin üstüne binmez!
+  for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 26 ? 1 : 0;
   return { kiyi, kara, kw: kc.width, kh: kc.height };
 }
 
@@ -63,7 +63,7 @@ export function dunyaKur(S, deniz) {
   karaAyarla((x, z, pay) => {
     for (let i = 0; i < karaVeri.length; i++) {
       const A = karaVeri[i];
-      const r = (pay || 0) + (A.adaIdx === 0 ? 1.1 : 2.3);
+      const r = (pay || 0) + (A.adaIdx === 0 ? 3.4 : 2.6);
       if (Math.abs(x - A.x) > A.en * 0.65 + r || Math.abs(z - A.z) > A.boy * 0.65 + r) continue;
       if (karaMi(A, x, z)) return true;
       if (r > 0) {

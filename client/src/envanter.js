@@ -54,6 +54,7 @@ function sancakKilitHTML() {
 }
 
 // 10 Seviyeli Elit Gemi Yelken Koleksiyonu (1. Seviye Beyaz Pamuk → 10. Seviye Efsanevi · Adım adım açılır · Elit Gemi şartı!)
+// <<<ELIT_YELKENLER_BASLANGIC>>>
 export const OZEL_YELKEN_PAKETLERI = [
   {
     id: 'ana_elit_1', elitSira: 1,
@@ -146,6 +147,7 @@ export const OZEL_YELKEN_PAKETLERI = [
     aciklama: '10. Seviye Zirve Elit Yelken — Yedi denizin mutlak hükümdarlarına özel en nadir efsanevi sancak.'
   }
 ];
+// <<<ELIT_YELKENLER_BITIS>>>
 
 // Gemi Atölyesi'nden "Ana Elit Kaydet" ile kaydedilen özel Ana Elit Gemi tasarımını anında oyuna uygula!
 try {
@@ -595,25 +597,39 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   function yelkenPaketTooltipGoster(paket, e) {
     if (!paket) { tooltipGizle(); return; }
     const { resimler2D } = paketCacheAl(paket.id);
-    const serit = FLOAT_KADEMELER.map((k, idx) => {
+    const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
+    const elitGemiVar = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
+    const serit = FLOAT_SIRA.map(idx => {
+      const k = FLOAT_KADEMELER[idx];
       const fk = floatKademe(k.f);
-      return `<div class="tt-sancak-kol">
+      const acik = kademeSet.has(`${paket.id}:${idx}`);
+      const zincirHtml = acik
+        ? ''
+        : `<div class="fv-kilit-katman"><img src="${kilitZincirImg}" alt="Kilitli" draggable="false"></div>`;
+      return `<div class="tt-sancak-kol" style="opacity:${acik ? '1' : '.82'}">
         <div class="fv-sancak mini">
           <div class="fv-seren"></div>
           <div class="fv-halkalar"><span></span><span></span><span></span><span></span></div>
-          <div class="fv-kumas"><img src="${resimler2D[idx]}" alt="${k.ad}"></div>
+          <div class="fv-kumas" style="position:relative">
+            <img src="${resimler2D[idx]}" alt="${k.ad}" style="${acik ? '' : 'filter:brightness(.55) saturate(.55)'}">
+            ${zincirHtml}
+          </div>
         </div>
-        <b style="color:${fk.renk}">%${fk.yuzde}</b>
+        <b style="color:${acik ? '#6effb8' : fk.renk}">${acik ? '✓ AÇIK' : `SV.${k.sv}`}</b>
         <small>${k.ad}</small>
-        <span style="font:700 9.5px/1 -apple-system,sans-serif;color:#8ceeff">${k.fiyat} İnci</span>
+        <span style="font:700 9.5px/1 -apple-system,sans-serif;color:${acik ? '#6effb8' : '#8ceeff'}">${acik ? 'Sahipsin' : `${k.fiyat} İnci`}</span>
       </div>`;
     }).join('');
+    const kilitNot = !elitGemiVar
+      ? `<div style="margin-top:6px;padding:5px 8px;border-radius:3px;background:rgba(98,22,18,.88);border:1px solid #ff7864;color:#ffe4c8;font-size:11px;font-weight:700">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</div>`
+      : '';
     tooltip.innerHTML = `
       <div class="tt-baslik" style="justify-content:space-between;margin-bottom:6px">
-        <b style="color:${paket.renkKod}">★ ${paket.ad} · 5 Kademeli Float Yelken Skalası</b>
-        <span style="font:700 11px/1 -apple-system,sans-serif;color:#8ceeff">25 – 250 İnci (Kademeli)</span>
+        <b style="color:${paket.renkKod}">★ ${paket.ad} · 3 Kademeli Float Yelken Skalası</b>
+        <span style="font:700 11px/1 -apple-system,sans-serif;color:#8ceeff">80 – 250 İnci (Kademeli)</span>
       </div>
       <div class="tt-sancak-serit">${serit}</div>
+      ${kilitNot}
       <div class="tt-aciklama" style="margin-top:8px">${paket.aciklama}</div>`;
     tooltipKonumla(e, 'genis-yelken');
   }

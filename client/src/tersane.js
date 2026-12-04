@@ -228,7 +228,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
 
       icerik.innerHTML = `
         <div class="ter-ust-not">
-          <b>⚓ Tersane Gemi Ağacı</b> — Şalopa → Korvet → Kalyon → <b>★ ELİT GEMİ</b>. Tüm gemiler <b>Katran &amp; Bakır</b> gövde ve <b>Beyaz Pamuk Yelken (SV.1)</b> ile teslim edilir.
+          <b>⚓ Tersane Gemi Ağacı</b> — Şalopa → Korvet → Kalyon → <b>★ ELİT GEMİ</b>. Tüm gemiler sabit <b>Obsidyen &amp; Kor</b> zırhlı gövde ve <b>Beyaz Pamuk Yelken (SV.1)</b> ile teslim edilir.
         </div>
         <div class="ter-liste">${satirlar}</div>${kolHtml}`;
 
@@ -257,69 +257,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         bildir(`Gemi değiştirildi: ${m?.ad} (${m?.toplamKap} Top Kapasitesi)`, m?.renkKod || '#ffd56b');
         ciz();
       }));
-    } else if (sekme === 'govde') {
-      const elitAktif = (v.gemiModeli || 'salopa') === 'elit_gemi';
-      const varsPaletId = elitAktif ? 'obsidyen_kor' : 'katran_bakir';
-      const katranVars = GOVDE_PALETLERI.find(x => x.id === varsPaletId) || GOVDE_PALETLERI[0];
-      const aktifBoya = v.govdeBoya || katranVars;
-      const aktifBitis = aktifBoya.bitis || (elitAktif ? 'zirhli' : 'eskitme');
-      const paletKartlar = GOVDE_PALETLERI.map(p => {
-        const secili = (v.govdeBoya?.id || varsPaletId) === p.id;
-        return `<div class="ter-satir${secili ? ' ben' : ''}" style="border-color:${secili ? '#58d898' : ''}">
-          <div class="ter-ikon kare-esya" style="width:52px;height:52px;background:linear-gradient(135deg,${p.govde} 52%,${p.serit} 52%,${p.serit} 76%,${p.susleme} 76%);border-color:${p.serit}"></div>
-          <div class="ter-bilgi">
-            <b style="color:${p.susleme};font-size:14.5px">${p.ad} ${secili ? '<span style="color:#6effb8;font-size:11px">· AKTİF</span>' : ''}</b>
-            <small>Bitiş: <b>${p.bitis === 'zirhli' ? 'Zırhlı Metalik' : p.bitis === 'lake' ? 'Parlak Lake' : 'Eskitme Ahşap'}</b> · Gövde ${p.govde} · Şerit ${p.serit}</small>
-          </div>
-          <button class="ter-btn ${secili ? '' : 'altin'}" data-palet-sec="${p.id}" ${secili ? 'disabled style="border-color:#58d898;color:#8cffc4"' : ''}>${secili ? '✓ Uygulandı' : '🎨 Uygula'}</button>
-        </div>`;
-      }).join('');
-
-      icerik.innerHTML = `
-        <div class="ter-ust-not"><b>🎨 Gövde Boyası &amp; Yüzey Bitişi</b> — Geminin gövde rengini, yüzey parlaklığını ve detay renklerini anında değiştir. Seçtiğin boya geminde kalıcı olarak kaydedilir.</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:10px;border-radius:4px;background:rgba(16,12,9,.78);border:1px solid rgba(180,148,92,.4)">
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <span style="font-size:11px;color:#cbb68f;font-weight:700">YÜZEY:</span>
-            ${[['eskitme','Eskitme Ahşap'],['lake','Parlak Lake'],['zirhli','Zırhlı Metalik']].map(([id,ad]) =>
-              `<button class="ter-btn${aktifBitis === id ? ' altin' : ''}" data-bitis-sec="${id}" style="padding:5px 9px;font-size:11px">${ad}</button>`
-            ).join('')}
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            ${[['govde','Gövde'],['guverte','Güverte'],['serit','Şerit'],['susleme','Altın'],['direk','Direk']].map(([k,ad]) =>
-              `<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#e4d4b8;cursor:pointer">${ad}<input type="color" data-boya-renk="${k}" value="${aktifBoya[k] || '#222222'}" style="width:26px;height:22px;border:1px solid #8c734e;border-radius:2px;background:none;cursor:pointer;padding:0"></label>`
-            ).join('')}
-            <button class="ter-btn" data-boya-sifirla style="padding:5px 9px;font-size:11px;color:#ffb4a4">↺ Sıfırla</button>
-          </div>
-        </div>
-        <div class="ter-liste">${paletKartlar}</div>`;
-
-      icerik.querySelectorAll('[data-palet-sec]').forEach(b => b.addEventListener('click', () => {
-        const p = GOVDE_PALETLERI.find(x => x.id === b.dataset.paletSec);
-        if (!p) return;
-        profil.govdeBoyaAyarla(p);
-        govdeDegisti?.(p);
-        sesSat?.();
-        bildir(`🎨 Gövde boyası uygulandı: ${p.ad}`, p.susleme || '#ffd56b');
-        ciz();
-      }));
-      icerik.querySelectorAll('[data-bitis-sec]').forEach(b => b.addEventListener('click', () => {
-        const yeni = { ...(v.govdeBoya || GOVDE_PALETLERI[0]), id: null, bitis: b.dataset.bitisSec };
-        profil.govdeBoyaAyarla(yeni);
-        govdeDegisti?.(yeni);
-        ciz();
-      }));
-      icerik.querySelectorAll('[data-boya-renk]').forEach(inp => inp.addEventListener('input', () => {
-        const yeni = { ...(v.govdeBoya || GOVDE_PALETLERI[0]), id: null, [inp.dataset.boyaRenk]: inp.value };
-        profil.govdeBoyaAyarla(yeni);
-        govdeDegisti?.(yeni);
-      }));
-      icerik.querySelector('[data-boya-sifirla]')?.addEventListener('click', () => {
-        profil.govdeBoyaAyarla(null);
-        const m = GEMI_MODELLERI.find(x => x.id === (v.gemiModeli || 'salopa'));
-        govdeDegisti?.(m?.boya || m?.armaDna?.boya || GOVDE_PALETLERI[0]);
-        bildir('Gövde boyası varsayılana sıfırlandı.', '#d8c8aa');
-        ciz();
-      });
     } else if (sekme === 'yelken') {
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
       const elitGemiVar = (v.sahipGemiler || []).includes('elit_gemi');

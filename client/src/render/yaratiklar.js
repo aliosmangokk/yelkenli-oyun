@@ -78,10 +78,21 @@ export function bossGemisi(ana, stil = {}) {
 const AILE_MAT_HAVUZU = new Map();
 const AILE_PROTO_HAVUZU = new Map();
 
+const AILE_KOYU_BOYA = {
+  lotus:     { id: 'lotus_koyu',     bitis: 'zirhli',  govde: '#0e0c0f', guverte: '#1b1312', serit: '#b84a20', susleme: '#e0763c', direk: '#09080a' },
+  uzak_dogu: { id: 'uzak_dogu_koyu', bitis: 'eskitme', govde: '#23130e', guverte: '#2e1d14', serit: '#b8882e', susleme: '#d8a846', direk: '#140b08' },
+  kizilbas:  { id: 'kizilbas_koyu',  bitis: 'zirhli',  govde: '#1d0d0e', guverte: '#261414', serit: '#9e2620', susleme: '#d24438', direk: '#110909' }
+};
+const AILE_YELKEN_DESEN = {
+  lotus:     { temelRenk: '#241d1c', amblem: '#d65a28', amblem2: '#ff9c54', desen: 'gunes',    tohum: 701 },
+  uzak_dogu: { temelRenk: '#c8a870', amblem: '#8c2016', amblem2: '#f0cc78', desen: 'pusula',   tohum: 702 },
+  kizilbas:  { temelRenk: '#8f2420', amblem: '#e8c474', amblem2: '#2a0909', desen: 'kurukafa', tohum: 703 }
+};
+
 function aileMateryalAl(aile, gt, kt) {
-  const boya = kt?.boya || aile.boya || gt?.boya || null;
+  const boya = AILE_KOYU_BOYA[aile.id] || kt?.boya || aile.boya || gt?.boya || null;
   const yelkenOpt = kt?.yelken || null;
-  const anahtar = `${aile.id}:${gt?.id || 'v'}:${boya?.id || 'b'}:${yelkenOpt?.paketId || 'duz'}`;
+  const anahtar = `${aile.id}:${gt?.id || 'v'}:${boya?.id || 'b'}:${yelkenOpt?.paketId || 'sv2'}`;
   let set = AILE_MAT_HAVUZU.get(anahtar);
   if (set) return set;
 
@@ -93,66 +104,54 @@ function aileMateryalAl(aile, gt, kt) {
     gd.anisotropy = 8;
     kaplamaMat = new THREE.MeshStandardMaterial({
       map: gd,
-      roughness: boya.bitis === 'lake' ? .38 : boya.bitis === 'zirhli' ? .42 : .52,
-      metalness: boya.bitis === 'zirhli' ? .34 : .12
+      roughness: boya.bitis === 'zirhli' ? .46 : .62,
+      metalness: boya.bitis === 'zirhli' ? .28 : .10
     });
     kaplamaMat.polygonOffset = true;
     kaplamaMat.polygonOffsetFactor = 1;
     kaplamaMat.polygonOffsetUnits = 1;
-    const guvD = guverteDokusu(boya.guverte || boya.govde || '#4c3828');
+    const guvD = guverteDokusu(boya.guverte || boya.govde || '#261b14');
     guvD.anisotropy = 8;
-    guverteMat = new THREE.MeshStandardMaterial({ map: guvD, roughness: .88 });
+    guverteMat = new THREE.MeshStandardMaterial({ map: guvD, roughness: .90 });
     guverteMat.polygonOffset = true;
     guverteMat.polygonOffsetFactor = 1;
     guverteMat.polygonOffsetUnits = 1;
     altinMat = new THREE.MeshStandardMaterial({
-      color: boya.susleme || '#e0a920',
-      roughness: .35,
-      metalness: boya.bitis === 'zirhli' ? .68 : .58
+      color: boya.susleme || '#c89432',
+      roughness: .40,
+      metalness: boya.bitis === 'zirhli' ? .55 : .45
     });
   }
 
-  let yelkenMat;
-  if (yelkenOpt?.paketId) {
-    const f = yelkenOpt.float ?? 0.04;
-    const yd = floatYelkenDokusu({
-      gorselId: yelkenOpt.paketId,
-      temelRenk: boya?.govde || '#141214',
-      amblem: boya?.susleme || '#ff8a48',
-      amblem2: '#ffe29a',
-      desen: 'gunes',
-      float: f,
-      tohum: 701
-    });
-    yelkenMat = new THREE.MeshStandardMaterial({
-      map: yd,
-      emissiveMap: yd,
-      color: 0xffffff,
-      emissive: 0xffffff,
-      emissiveIntensity: f < .10 ? .16 : .06,
-      roughness: f < .10 ? .56 : .82,
-      metalness: f < .10 ? .08 : 0,
-      side: THREE.DoubleSide,
-      alphaTest: .42
-    });
-  } else {
-    yelkenMat = new THREE.MeshStandardMaterial({
-      color: aile.yelkenRenk ?? 0xefe9dc,
-      roughness: .82,
-      side: THREE.DoubleSide,
-      emissive: aile.yelkenKoyu || '#1a120a',
-      emissiveIntensity: .14
-    });
-  }
+  // Tüm NPC yelkenleri hep SV.2 Tuz Görmemiş (float: 0.22) dokulu kumaş — dümdüz parlak renk yok, oyuncu gemileri gibi gerçekçi!
+  const f = 0.22;
+  const ydMeta = AILE_YELKEN_DESEN[aile.id] || { temelRenk: '#b8a88e', amblem: '#3a2414', amblem2: '#e2c484', desen: 'kurukafa', tohum: 704 };
+  const yd = floatYelkenDokusu({
+    gorselId: yelkenOpt?.paketId || null,
+    temelRenk: ydMeta.temelRenk,
+    amblem: ydMeta.amblem,
+    amblem2: ydMeta.amblem2,
+    desen: ydMeta.desen,
+    float: f,
+    tohum: ydMeta.tohum
+  });
+  const yelkenMat = new THREE.MeshStandardMaterial({
+    map: yd,
+    color: 0xffffff,
+    emissive: 0x000000,
+    emissiveIntensity: 0,
+    roughness: .88,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    alphaTest: .42
+  });
   const bayrakMat = new THREE.MeshStandardMaterial({
     color: aile.bayrakRenk ?? 0xc82820,
-    emissive: aile.bayrakRenk ?? 0xc82820,
-    emissiveIntensity: .22,
     side: THREE.DoubleSide,
-    roughness: .68
+    roughness: .78
   });
 
-  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya };
+  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya, ydMeta };
   AILE_MAT_HAVUZU.set(anahtar, set);
   return set;
 }
@@ -160,18 +159,18 @@ function aileMateryalAl(aile, gt, kt) {
 export function aileYelkenleriniTazele() {
   for (const set of AILE_MAT_HAVUZU.values()) {
     if (!set.yelkenOpt?.paketId) continue;
-    const f = set.yelkenOpt.float ?? 0.04;
+    const f = 0.22;
     if (set.yelkenMat.map) set.yelkenMat.map.dispose();
     const yd = floatYelkenDokusu({
       gorselId: set.yelkenOpt.paketId,
-      temelRenk: set.boya?.govde || '#141214',
-      amblem: set.boya?.susleme || '#ff8a48',
-      amblem2: '#ffe29a',
-      desen: 'gunes',
+      temelRenk: set.ydMeta?.temelRenk || '#241d1c',
+      amblem: set.ydMeta?.amblem || '#d65a28',
+      amblem2: set.ydMeta?.amblem2 || '#ffe29a',
+      desen: set.ydMeta?.desen || 'gunes',
       float: f,
-      tohum: 701
+      tohum: set.ydMeta?.tohum || 701
     });
-    set.yelkenMat.map = set.yelkenMat.emissiveMap = yd;
+    set.yelkenMat.map = yd;
     set.yelkenMat.needsUpdate = true;
   }
 }
