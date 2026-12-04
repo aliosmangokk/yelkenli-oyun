@@ -754,7 +754,8 @@ export function kaplamaUygula(k) {
 // Renk hex → 5 kademeli Float yüzdesine göre:
 // %0-10: parlak canlı ipek · %10-30: hafif matlaşmış · %30-55: soluk paslı/eski bez · %55-80: kahverengimsi soluk bez · %80-100: sıradan kahverengi çuval bezi.
 export function floatRenk(hex, f) {
-  const n = parseInt(hex.replace('#', ''), 16);
+  const safeHex = (typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex)) ? hex : '#dfd4bc';
+  const n = parseInt(safeHex.slice(1), 16);
   let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   if (f < .10) {
     // %0–10 Tersane Çıkışı: ekstra canlı, mücevher gibi parlak ipek
