@@ -96,6 +96,7 @@ export function profilKur({ bildir, sesSeviye }) {
     else p.altin -= m.fiyat;
     p.sahipGemiler.push(id);
     p.gemiModeli = id;
+    p.govdeBoya = null; // Yeni alınan her gemi varsayılan Katran & Bakır gövde ile başlar
     kaydet();
     return { ok: true, model: m };
   }
@@ -190,7 +191,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
           ? `<button class="ter-btn" disabled style="border-color:#58d898;color:#8cffc4">✓ Aktif Gemi</button>`
           : sahip
           ? `<button class="ter-btn altin" data-gemisec="${m.id}">⚓ Kuşan</button>`
-          : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>`;
+          : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Satın Al (${fiyatYazi})</button>`;
 
         const imgUrl = gemiPortreleri[m.id] || '';
         const efsane = m.kaliteSinif >= 5;
@@ -217,7 +218,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
 
       icerik.innerHTML = `
         <div class="ter-ust-not">
-          <b>⚓ Tersane Gemi Ağacı</b> — Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn → <b>★ ELİT GEMİ</b>. Gemilerin üzerine fareyle gelerek 2.5D yakın önizlemesini inceleyebilirsin.
+          <b>⚓ Tersane Gemi Ağacı</b> — Şalopa → Korvet → Kalyon → <b>★ ELİT GEMİ</b>. Tüm gemiler <b>Katran &amp; Bakır</b> gövde ve <b>Beyaz Pamuk Yelken (SV.1)</b> ile teslim edilir.
         </div>
         <div class="ter-liste">${satirlar}</div>${kolHtml}`;
 
@@ -247,10 +248,11 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         ciz();
       }));
     } else if (sekme === 'govde') {
-      const aktifBoya = v.govdeBoya || GOVDE_PALETLERI[0];
-      const aktifBitis = aktifBoya.bitis || 'lake';
+      const katranVars = GOVDE_PALETLERI.find(x => x.id === 'katran_bakir') || GOVDE_PALETLERI[0];
+      const aktifBoya = v.govdeBoya || katranVars;
+      const aktifBitis = aktifBoya.bitis || 'eskitme';
       const paletKartlar = GOVDE_PALETLERI.map(p => {
-        const secili = v.govdeBoya?.id === p.id;
+        const secili = (v.govdeBoya?.id || 'katran_bakir') === p.id;
         return `<div class="ter-satir${secili ? ' ben' : ''}" style="border-color:${secili ? '#58d898' : ''}">
           <div class="ter-ikon kare-esya" style="width:52px;height:52px;background:linear-gradient(135deg,${p.govde} 52%,${p.serit} 52%,${p.serit} 76%,${p.susleme} 76%);border-color:${p.serit}"></div>
           <div class="ter-bilgi">
@@ -314,25 +316,24 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
         const anaBtn = acikSayi > 0
-          ? `<button class="ter-btn inci yk-btn" data-paketbak="${pkt.id}">Yükselt (${acikSayi}/5)</button>`
-          : `<button class="ter-btn inci yk-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Al (${sv1Fiyat}İ)</button>`;
+          ? `<button class="ter-btn inci yk-btn" data-paketbak="${pkt.id}">Yükselt (${acikSayi}/3)</button>`
+          : `<button class="ter-btn inci yk-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Satın Al (${sv1Fiyat}İ)</button>`;
         return `<div class="yelken-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
           <div class="yk-sol" style="border-color:${pkt.renkKod}">
             <img src="${imgUrl}" alt="${pkt.ad}" draggable="false">
-            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">SV.${acikSayi}/5</span>
+            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">SV.${acikSayi}/3</span>
           </div>
           <div class="yk-sag">
             <b style="color:${pkt.renkKod}" title="${pkt.ad}">${pkt.kisaAd || pkt.ad}</b>
-            <small>SV.1→5 · 25–250İ</small>
+            <small>SV.1→3 · 80–250İ</small>
             <div class="yk-btnler">
               ${anaBtn}
-              <button class="ter-btn altin yk-btn" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile şansını dene">🎲 45İ</button>
             </div>
           </div>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Yelken Vitrini (SV.1 → SV.5)</b> — Kompakt 2-kare kartlar; detay bilgi için üzerine gel. Satın alınca <b>SV.1</b> açılır, kademeli olarak <b>SV.5</b>'e yükseltebilirsin.</div>
+        <div class="ter-ust-not"><b>★ Elit Yelkenler (SV.1 → SV.3)</b> — Her yelken <b>SV.1 Açık Deniz</b> ile açılır; <b>SV.2 Tuz Görmemiş</b> ve <b>SV.3 Tersane Çıkışı</b> seviyelerine yükseltilir.</div>
         <div class="yelken-izgara">${paketKartlar}</div>`;
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
@@ -393,7 +394,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
             <b style="color:${s.renkKod};font-size:14px">${inciMi ? '★ ' : ''}${ornek.ad}</b>
             <small>Hasar <b>${ornek.hasar}</b> · Dolum ${ornek.dolum}s · Menzil <b>${ornek.menzil}m</b> · İsabet <b>%${ornek.isabet}</b> · Kritik %${ornek.kritik} · ${gulleKural}</small>
           </div>
-          <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Al (${fiyatYazi})</button>
+          <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al (${fiyatYazi})</button>
         </div>`;
       }).join('');
       icerik.innerHTML = `

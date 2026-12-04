@@ -1150,13 +1150,13 @@ function gemiModeliUygula(model, ilk = false) {
   if (aktifBoya) govdeBoyaUygula(aktifBoya);
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
-  if (model.varsayilanYelken && !ilk) {
+  if (model.varsayilanYelken && (!ilk || !env.takili.yelken?.gorselId)) {
     const vy = model.varsayilanYelken;
-    const yeniYelken = { ...(env.takili.yelken || {}), paketId: vy.paketId, gorselId: vy.gorselId, ad: model.ad, float: vy.float };
+    const yeniYelken = { ...(env.takili.yelken || {}), paketId: vy.paketId, gorselId: vy.gorselId, ad: 'Beyaz Pamuk Yelken', float: vy.float };
     env.takili.yelken = yeniYelken;
     yelkenFloatUygula(yeniYelken);
-    if (!profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:0`)) {
-      profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:0`);
+    if (!profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
+      profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:2`);
       profil.kaydet();
     }
   }

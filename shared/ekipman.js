@@ -35,7 +35,13 @@ export const YELKEN_SEVIYELER = [
   { sv: 2, para: 'inci',  fiyat: 4,  ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
 ];
 
-// Tersane Gemi Modelleri (Kademeli direk/yelken & gövde büyümesi: 1 Direk → 2 Direk → 3 Direk → 3 Direk 2 Kat → 4 Direk Uzun Doğu Fırkateyn!)
+const KATRAN_BAKIR_BOYA = {
+  id: 'katran_bakir', ad: 'Katran & Bakır', bitis: 'eskitme',
+  govde: '#231c18', guverte: '#3a2c21', serit: '#c97848', susleme: '#df9462', direk: '#171210'
+};
+const BEYAZ_PAMUK_SV1 = { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.44 };
+
+// Tersane Gemi Modelleri (4 net basamak: Şalopa → Korvet → Kalyon → ELİT GEMİ · Varsayılan gövde: Katran & Bakır · Varsayılan yelken: Beyaz Pamuk SV.1)
 export const GEMI_MODELLERI = [
   {
     id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi',
@@ -43,7 +49,9 @@ export const GEMI_MODELLERI = [
     solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
     hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
     renkKod: '#d8b478', kaliteSinif: 1,
-    armaDna: { direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
+    armaDna: { direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0, boya: KATRAN_BAKIR_BOYA },
     dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
     aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 120 Can · Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
   },
@@ -53,7 +61,9 @@ export const GEMI_MODELLERI = [
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 5, donusEk: 8, hasarC: 1.08, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
-    armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
+    armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0, boya: KATRAN_BAKIR_BOYA },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
     aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 200 Can · 15 top yuvası (6+6+3) · +%8 Hasar.'
   },
@@ -63,49 +73,28 @@ export const GEMI_MODELLERI = [
     solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
     hizEk: 2, donusEk: 4, hasarC: 1.16, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
-    armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
+    armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0, boya: KATRAN_BAKIR_BOYA },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
     aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 320 Can · 20 top yuvası (8+8+4) · +%16 Hasar.'
   },
   {
-    id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Sv.4 · Ağır Savaş Fırkateyni',
-    para: 'inci', fiyat: 220, maxHp: 460, olcek: 1.28, govdeUzunluk: 1.08,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 6, donusEk: 10, hasarC: 1.24, menzilEk: 10,
-    renkKod: '#ffd56b', kaliteSinif: 5,
-    armaDna: { direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.15, kavis: 1.08, egimDeg: 0 },
-    dnaOzet: '3 Direk · 2 Kat (6 Yelken) · Çift Flok · Altın Flamalar',
-    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 460 Can · 25 top yuvası (10+10+5) · +%24 Hasar · +10m Menzil.'
-  },
-  {
-    id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Sv.5 · Ana Elit Öncesi Kalyon',
-    para: 'inci', fiyat: 320, maxHp: 600, olcek: 1.34, govdeUzunluk: 1.20,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 9, donusEk: 12, hasarC: 1.32, menzilEk: 12,
-    renkKod: '#ffb84d', kaliteSinif: 5,
-    armaDna: {
-      direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20
-    },
-    dnaOzet: '4 Direk · Çift Kat Doğu Yelpaze Yelkeni · Pruva Yelkenli',
-    aciklama: 'Uzun gövdeli, dört direkli çift kat yelpaze yelkenli ve pruva yelkenli seçkin savaş gemisi. 600 Can · 25 Top · +%32 Hasar · +12m Menzil.'
-  },
-  {
-    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ (Elit Sv.1)', sinif: 'Sv.6 · Ana Elit Savaş Gemisi',
+    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi',
     para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.30, govdeUzunluk: 1.28,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
     renkKod: '#ffe278', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.04 },
-    boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#000000', serit: '#ffffff', susleme: '#000000', direk: '#14100d' },
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
+    boya: KATRAN_BAKIR_BOYA,
     armaDna: {
       govdeTip: 'okyanus_hukumdari',
-      boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#000000', serit: '#ffffff', susleme: '#000000', direk: '#14100d' },
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
     },
-    dnaOzet: '3 Direk · 2 Kat · 3 Katlı Başyapıt (Elit Sv.1)',
-    aciklama: 'Zırhlı beyaz-siyah 3 direkli çift katlı Ana Elit Gemi! Gövde rengini [B] Gövde sekmesinden, sancağını ★ Elit Yelkenler sekmesinden özelleştirebilirsin · 680 Can · 25 Top · +%40 Hasar.'
+    dnaOzet: '3 Direk · 2 Kat · Beyaz Pamuk Yelken (SV.1) · Katran & Bakır Gövde',
+    aciklama: 'Zirve Ana Elit Gemi! Katran & Bakır gövde ve Beyaz Pamuk Yelken (SV.1) ile teslim edilir; gövde rengini [B] Gövde’den, sancağını ★ Elit Yelkenler’den özelleştirebilirsin · 680 Can · 25 Top · +%40 Hasar.'
   },
   {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
@@ -113,8 +102,10 @@ export const GEMI_MODELLERI = [
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 10, donusEk: 12, hasarC: 1.36, menzilEk: 14,
     renkKod: '#ffe066', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'sancak_amiral', gorselId: 'sancak_amiral', float: 0.04 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
@@ -127,9 +118,11 @@ export const GEMI_MODELLERI = [
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 11, donusEk: 13, hasarC: 1.38, menzilEk: 15,
     renkKod: '#b8e8ff', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'sis_hayaleti_amiral', gorselId: 'sis_hayaleti_amiral', float: 0.04 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'sis_hayaleti',
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.14
     },
@@ -142,9 +135,11 @@ export const GEMI_MODELLERI = [
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#ff945c', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'kraliyet_avci_clipper', gorselId: 'kraliyet_avci_clipper', float: 0.04 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
@@ -157,9 +152,11 @@ export const GEMI_MODELLERI = [
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#ffd264', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'kraliyet_avci_2', gorselId: 'kraliyet_avci_2', float: 0.04 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
@@ -172,9 +169,11 @@ export const GEMI_MODELLERI = [
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#8ee6ff', kaliteSinif: 5,
-    varsayilanYelken: { paketId: 'kraliyet_avci_3', gorselId: 'kraliyet_avci_3', float: 0.04 },
+    boya: KATRAN_BAKIR_BOYA,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
+      boya: KATRAN_BAKIR_BOYA,
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },

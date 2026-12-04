@@ -27,36 +27,26 @@ export const YELKEN_SERILERI = [
   { id: 'fildisi',  ad: 'Fildişi İpek',    temelRenk: '#f2ede2', amblem: '#232830', amblem2: '#c99b32', desen: 'pusula' }
 ];
 
-// 1.5) ÖZEL SANAT ESERİ YELKEN KOLEKSİYONU (SV.1 → SV.5 Soldan Sağa Kademeli Seviye Açma: 25 → 50 → 80 → 120 → 250 İnci!)
-// Not: idx (0..4) eski kayıtlarla tam uyumluluk için korunur; görsel sıralama FLOAT_SIRA ile SV.1 (sol) → SV.5 (sağ) şeklindedir.
+// 1.5) ÖZEL SANAT ESERİ YELKEN KOLEKSİYONU (3 Seviyeli Float Sistemi: SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı!)
+// Not: idx (0..2) eski kayıtlarla uyumludur; Tersane Çıkışı (0.04) en temiz, Tuz Görmemiş (0.22) orta, Açık Deniz (0.44) giriş seviyesidir.
 export const FLOAT_KADEMELER = [
   {
-    idx: 0, sv: 5, aralik: 'SV.5 · Efsanevi', f: .04, tohum: 701, ad: 'Tersane Çıkışı',
+    idx: 0, sv: 3, aralik: 'SV.3 · Efsanevi', f: .04, tohum: 701, ad: 'Tersane Çıkışı',
     fiyat: 250, ekonomiNot: 'Son Seviye · Kusursuz İpek',
     aciklama: 'Kraliyet tersanesinin en özenli ipek kumaşlarından dokunmuş, güneşte altın gibi parlayan kusursuz bir sancak. Yedi denizde yalnızca en kudretli kaptanların direğinde dalgalanır.'
   },
   {
-    idx: 1, sv: 4, aralik: 'SV.4 · Seçkin', f: .22, tohum: 702, ad: 'Tuz Görmemiş',
-    fiyat: 120, ekonomiNot: '4. Seviye Yükseltme',
+    idx: 1, sv: 2, aralik: 'SV.2 · Seçkin', f: .22, tohum: 702, ad: 'Tuz Görmemiş',
+    fiyat: 120, ekonomiNot: '2. Seviye Yükseltme',
     aciklama: 'İlk açık deniz seferinden zaferle dönmüş, kenarlarında hafif deniz tuzu ve tek bir usta dikişi taşıyan seçkin kumaş. Rengi hâlâ dipdiri, arması ufuktan düşmana korku salar.'
   },
   {
-    idx: 2, sv: 3, aralik: 'SV.3 · Denizci', f: .44, tohum: 703, ad: 'Açık Deniz',
-    fiyat: 80, ekonomiNot: '3. Seviye Yükseltme',
-    aciklama: 'Nice fırtınalar ve top düelloları atlatmış, usta yelkencilerin elinden geçme sağlam yamalı açık deniz bezi. Güçlü rüzgârlarda kendini kanıtlamış güvenilir bir sancak.'
-  },
-  {
-    idx: 3, sv: 2, aralik: 'SV.2 · Emektar', f: .68, tohum: 704, ad: 'Yıpranmış',
-    fiyat: 50, ekonomiNot: '2. Seviye Yükseltme',
-    aciklama: 'Barut isi ve tuzlu rüzgârla eskimiş, kalın yamalarla ayakta tutulan yorgun bir savaş yelkeni. Gösterişten uzak ama hâlâ fırtınaya göğüs geren emektar bir bez.'
-  },
-  {
-    idx: 4, sv: 1, aralik: 'SV.1 · Başlangıç', f: .92, tohum: 705, ad: 'Savaş Eskisi',
-    fiyat: 25, ekonomiNot: 'İlk Seviye · Yelkeni Açar',
-    aciklama: 'Gülle izleri ve kalın çuval yamalarıyla kaplı, nice savaştan sağ çıkmış kadim bir korsan ganimeti. Yelkeni satın aldığında bu seviye hemen açılır.'
+    idx: 2, sv: 1, aralik: 'SV.1 · Denizci', f: .44, tohum: 703, ad: 'Açık Deniz',
+    fiyat: 80, ekonomiNot: 'İlk Seviye · Yelkeni Açar',
+    aciklama: 'Nice fırtınalar ve top düelloları atlatmış, usta yelkencilerin elinden geçme sağlam açık deniz bezi. Yelkeni satın aldığında bu seviye hemen açılır.'
   }
 ];
-export const FLOAT_SIRA = [4, 3, 2, 1, 0]; // Soldan sağa: SV.1 → SV.2 → SV.3 → SV.4 → SV.5
+export const FLOAT_SIRA = [2, 1, 0]; // Soldan sağa: SV.1 (Açık Deniz) → SV.2 (Tuz Görmemiş) → SV.3 (Tersane Çıkışı)
 
 // Mevcut dikey asılı sancak üzerinde TÜM kilitli seviyelerde (SV.2–SV.5) birebir aynı tutarlı demir zincir + pirinç kilit katmanı!
 function sancakKilitHTML() {
@@ -210,10 +200,10 @@ export const OZEL_YELKEN_PAKETLERI = [
   },
   {
     id: 'ana_elit_1',
-    ad: 'Ana Elit Sancağı (Sv.1)',
-    kisaAd: '⚓ Elit Sv.1',
-    fiyat: 120,
-    minFiyat: 25,
+    ad: 'Beyaz Pamuk Yelken',
+    kisaAd: '⚓ Beyaz Pamuk',
+    fiyat: 80,
+    minFiyat: 80,
     maxFiyat: 250,
     para: 'inci',
     gorselId: 'ana_elit_1',
@@ -222,7 +212,7 @@ export const OZEL_YELKEN_PAKETLERI = [
     amblem2: '#ffffff',
     desen: 'pusula',
     renkKod: '#d8e8f8',
-    aciklama: '1. Seviye Ana Elit Gemi’nin özel mavi çapalı beyaz sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+    aciklama: 'Tüm gemilerin varsayılan Beyaz Pamuk Yelkeni (SV.1 Açık Deniz). SV.2 Tuz Görmemiş ve SV.3 Tersane Çıkışı seviyelerine yükseltilebilir.'
   }
 ];
 
@@ -1100,7 +1090,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     const paketButonlar = OZEL_YELKEN_PAKETLERI.map(p => {
       const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${p.id}:${i}`)).length;
       return `<button class="fv-btn${p.id === paket.id ? ' aktif' : ''}" data-fv-paket="${p.id}">
-        ${p.kisaAd} <span style="opacity:.9;margin-left:4px;color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">${acikSayi}/5</span>
+        ${p.kisaAd} <span style="opacity:.9;margin-left:4px;color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">${acikSayi}/3</span>
       </button>`;
     }).join('');
 
@@ -1147,7 +1137,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
             </div>
           </div>
           <div class="fv-govde">
-            <div class="env-float-bar" style="margin:0"><div class="env-float-pin" style="left:${Math.round((k.sv - 1) * 25)}%"></div></div>
+            <div class="env-float-bar" style="margin:0"><div class="env-float-pin" style="left:${Math.round((k.sv - 1) * 50)}%"></div></div>
             <div class="fv-hikaye">${k.aciklama}</div>
             <div class="fv-fiyat-not"><b>${sahipMi ? '✓ Seviye Açık' : `${k.fiyat} İnci`}</b><span>${k.ekonomiNot}</span></div>
             <div class="fv-stat"><span>Hız +%${hiz}</span><span>Dönüş +%${donus}</span></div>
@@ -1163,7 +1153,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     floatVitrinEl.innerHTML = `
       <div class="fv-ust">
         <div class="fv-baslik">
-          <b style="color:${paket.renkKod}">${paket.ad} · SV.1 → SV.5 Yelken Gelişimi</b>
+          <b style="color:${paket.renkKod}">${paket.ad} · SV.1 → SV.3 Yelken Gelişimi</b>
           <small>Yelkeni aldığında <b>SV.1</b> hemen açılır; sonraki seviyeler kademeli olarak açılır · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
         </div>
         <div class="fv-araclar">

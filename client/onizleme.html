@@ -274,16 +274,14 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
     </div>
 
     <div class="bolum">
-      <div class="bolum-ad"><span>🖼️ Sancak Dokusu &amp; SV.1 → SV.5 Float</span></div>
+      <div class="bolum-ad"><span>🖼️ Sancak Dokusu &amp; SV.1 → SV.3 Float</span></div>
       <label id="yukle-kutu" for="yukle-input">📷 Sancak Görseli Seç veya Sürükle-Bırak</label>
       <input id="yukle-input" type="file" accept="image/*" multiple>
       <div class="btn-grup" id="paket-bar"></div>
-      <div class="float-bar" id="float-bar">
-        <button class="btn" data-fl="0.92">SV.1</button>
-        <button class="btn" data-fl="0.68">SV.2</button>
-        <button class="btn" data-fl="0.44">SV.3</button>
-        <button class="btn" data-fl="0.22">SV.4</button>
-        <button class="btn aktif" data-fl="0.04">SV.5</button>
+      <div class="float-bar" id="float-bar" style="grid-template-columns:repeat(3,1fr)">
+        <button class="btn" data-fl="0.44">SV.1 · Açık Deniz</button>
+        <button class="btn" data-fl="0.22">SV.2 · Tuzsuz</button>
+        <button class="btn aktif" data-fl="0.04">SV.3 · Tersane</button>
       </div>
       <div class="satir-input" style="margin-top:4px">
         <input id="yelken-ad-input" type="text" maxlength="24" placeholder="Yelken Adı (Mağaza için)">

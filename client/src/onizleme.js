@@ -31,7 +31,7 @@ const BILINEN_META = {
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
   kraliyet_avci_3:      { etiket: '⚔ Avcı III',  temelRenk: '#1c2630', amblem: '#8ee6ff', amblem2: '#ffffff', desen: 'tac' },
-  ana_elit_1:           { etiket: '⚓ Elit Sv.1', temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula' }
+  ana_elit_1:           { etiket: '⚓ Beyaz Pamuk', temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula' }
 };
 
 const PAKETLER = {};
