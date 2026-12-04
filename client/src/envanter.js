@@ -1083,10 +1083,10 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       const btnSinif = seciliMi ? '' : sahipMi ? ' acik' : (siradakiMi && yetiyor) ? ' satin-al' : ' kilitli';
       const kilitKatman = sahipMi ? '' : sancakKilitHTML();
       return `
-        <div class="fv-kart sancak-kart${seciliMi ? ' secili' : ''}${sahipMi ? '' : ' kilitli-kademe'}${siradakiMi ? ' siradaki-kademe' : ''}" data-fv-pid="${paket.id}" data-fv-idx="${idx}">
+        <div class="fv-kart sancak-kart${seciliMi ? ' secili' : ''}${sahipMi ? ' acik-kademe' : ' kilitli-kademe'}${siradakiMi ? ' siradaki-kademe' : ''}" data-fv-pid="${paket.id}" data-fv-idx="${idx}">
           <div class="fv-kart-ust">
             <span class="fv-kademe-ad" style="color:${fk.renk}">SV.${k.sv} · ${k.ad}</span>
-            <span class="fv-yuzde" style="color:${fk.renk}">${sahipMi ? 'AÇIK' : `SV.${k.sv}`}</span>
+            <span class="fv-yuzde" style="color:${fk.renk}">${seciliMi ? '★ TAKILI' : sahipMi ? '✓ AÇIK' : `SV.${k.sv}`}</span>
           </div>
           <div class="fv-sancak-sahne">
             <span class="fv-aralik">${k.aralik}</span>

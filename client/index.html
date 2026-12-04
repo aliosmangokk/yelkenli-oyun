@@ -408,23 +408,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .fv-btn.aktif{background:linear-gradient(180deg,#6b221a,#36100c);border-color:#ff8060;color:#fff4ea}
 .fv-btn.altin{border-color:#c99a40;background:linear-gradient(180deg,#4a3618,#241a0b);color:#ffe8a4}
 .fv-izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;align-content:start}
-.fv-kart{display:flex;flex-direction:column;border-radius:4px;overflow:hidden;cursor:pointer;
+.fv-kart{display:flex;flex-direction:column;border-radius:4px;overflow:hidden;cursor:pointer;position:relative;
   background:linear-gradient(180deg,#1d1914,#0f0c09);
-  border:1.5px solid #594a34;box-shadow:0 6px 16px rgba(0,0,0,.68);
+  border:1.5px solid #4e4232;box-shadow:0 6px 16px rgba(0,0,0,.68);
   transition:transform .14s,border-color .14s,box-shadow .14s}
 .fv-kart:hover{transform:translateY(-2px);border-color:#f0ca78;box-shadow:0 10px 22px rgba(0,0,0,.85),0 0 14px rgba(240,185,80,.26)}
-.fv-kart.secili{border-color:#ff9458;box-shadow:0 0 20px rgba(255,130,65,.52),inset 0 0 0 1px rgba(255,212,140,.42)}
-.fv-kart.siradaki-kademe{border-color:#d4a64a;box-shadow:0 6px 18px rgba(0,0,0,.78),0 0 14px rgba(235,185,78,.28)}
-.fv-kart.kilitli-kademe:not(.siradaki-kademe){opacity:.88}
+/* Açılmış / Satın Alınmış Seviyeler: 18. yy Antika Pirinç & Altın Çift Çerçeve + Sıcak Parıltı! */
+.fv-kart.acik-kademe{
+  border:2px solid #d4a94e;
+  background:linear-gradient(180deg,#282015 0%,#16110b 65%,#110d08 100%);
+  box-shadow:0 8px 22px rgba(0,0,0,.82),0 0 14px rgba(218,170,74,.26),inset 0 0 0 1px rgba(255,232,165,.36),inset 0 1px 14px rgba(232,188,92,.14)}
+.fv-kart.acik-kademe::before,.fv-kart.acik-kademe::after{content:"";position:absolute;width:8px;height:8px;pointer-events:none;z-index:4;
+  border:2px solid #ffe49c;opacity:.88}
+.fv-kart.acik-kademe::before{top:3px;left:3px;border-right:none;border-bottom:none}
+.fv-kart.acik-kademe::after{bottom:3px;right:3px;border-left:none;border-top:none}
+.fv-kart.acik-kademe .fv-kumas{border:1.5px solid rgba(242,202,110,.78);box-shadow:0 10px 24px rgba(0,0,0,.86),0 0 14px rgba(240,192,88,.24)}
+.fv-kart.acik-kademe .fv-kart-ust{background:linear-gradient(180deg,rgba(78,56,24,.94),rgba(34,24,12,.95));border-bottom-color:rgba(225,184,96,.55)}
+.fv-kart.secili{border:2px solid #ff9c54;box-shadow:0 0 22px rgba(255,136,64,.55),inset 0 0 0 1px rgba(255,222,155,.52)}
+.fv-kart.siradaki-kademe{border-color:#b89248;box-shadow:0 6px 18px rgba(0,0,0,.78),0 0 12px rgba(215,172,78,.22)}
+.fv-kart.kilitli-kademe:not(.siradaki-kademe){opacity:.84;border-color:#3a342c}
 .fv-kart-ust{padding:6px 8px 5px;display:flex;align-items:center;justify-content:space-between;gap:5px;
   background:linear-gradient(180deg,rgba(36,28,20,.95),rgba(18,14,11,.92));border-bottom:1px solid rgba(158,130,86,.26)}
 .fv-kademe-ad{font:400 15.5px/1.05 var(--korsan);letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fv-yuzde{font:800 10px/1 var(--serif);padding:2.5px 6px;border-radius:2px;background:rgba(0,0,0,.62);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}
-/* Asılı Ahşap Serenli SV.1 → SV.5 Yelken Sancağı Kartları + Kilitli Seviye Zincir/Kilit Katmanı */
+.fv-yuzde{font:800 9.5px/1 var(--serif);padding:2.5px 6px;border-radius:2px;background:rgba(0,0,0,.62);border:1px solid currentColor;letter-spacing:.4px;flex-shrink:0}
+.fv-kart.acik-kademe .fv-yuzde{background:linear-gradient(180deg,#225c3c,#103220);color:#98ffd0 !important;border-color:#68e8a8}
+.fv-kart.secili .fv-yuzde{background:linear-gradient(180deg,#8c3416,#481608);color:#ffe8a4 !important;border-color:#ffb868}
+/* Asılı Ahşap Serenli SV.1 → SV.5 Yelken Sancağı Kartları + Kilitli Sisli/Soluk Katman */
 .fv-izgara.sancak-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;flex:1;align-items:stretch}
 .fv-sancak-sahne{position:relative;display:flex;align-items:center;justify-content:center;padding:12px 10px 10px;
   background:radial-gradient(circle at 50% 42%,#1c2731 0%,#10161c 68%,#090c10 100%);
   border-bottom:1px solid rgba(158,130,86,.26)}
+.fv-kart.acik-kademe .fv-sancak-sahne{background:radial-gradient(circle at 50% 42%,#2e271a 0%,#17130d 70%,#0d0a07 100%)}
 .fv-sancak{position:relative;width:100%;max-width:126px;display:flex;flex-direction:column;align-items:center}
 .fv-sancak.mini{max-width:110px}
 .fv-seren{width:108%;height:7px;border-radius:3px;
@@ -437,12 +451,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .fv-kumas{width:94%;aspect-ratio:3/4;border-radius:2px 2px 5px 5px;overflow:hidden;position:relative;
   box-shadow:0 10px 22px rgba(0,0,0,.85),inset 0 0 12px rgba(0,0,0,.35);border:1px solid rgba(185,152,96,.38)}
 .fv-kumas > img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s}
-.fv-kart.kilitli-kademe .fv-kumas > img{filter:brightness(.50) saturate(.78) contrast(1.04)}
-.fv-kart.siradaki-kademe .fv-kumas > img{filter:brightness(.62) saturate(.88)}
+/* Kilitli seviyelerde kumaş belirgin şekilde daha soluk & sisli; üstündeki zincir+kilit jilet gibi net! */
+.fv-kart.kilitli-kademe .fv-kumas > img{filter:brightness(.42) saturate(.28) contrast(.90) blur(.65px)}
+.fv-kart.siradaki-kademe .fv-kumas > img{filter:brightness(.50) saturate(.40) contrast(.94) blur(.35px)}
 .fv-kilit-katman{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%,rgba(8,10,14,.14) 0%,rgba(5,7,10,.56) 100%)}
-.fv-kilit-katman img{width:106%;height:106%;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.92))}
-.fv-kart.siradaki-kademe .fv-kilit-katman img{filter:drop-shadow(0 0 10px rgba(245,198,92,.48)) drop-shadow(0 4px 10px rgba(0,0,0,.92))}
+  background:radial-gradient(circle at 50% 45%,rgba(28,42,54,.36) 0%,rgba(12,18,26,.64) 100%)}
+.fv-kilit-katman img{width:106%;height:106%;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.94))}
+.fv-kart.siradaki-kademe .fv-kilit-katman img{filter:drop-shadow(0 0 10px rgba(245,198,92,.46)) drop-shadow(0 4px 10px rgba(0,0,0,.94))}
 .fv-govde{padding:8px 9px 9px;display:flex;flex-direction:column;gap:6px;flex:1}
 .fv-hikaye{font:500 10px/1.38 -apple-system,sans-serif;color:#d6c6a6;flex:1}
 .fv-fiyat-not{display:flex;flex-direction:column;gap:1px;padding:4px 6px;border-radius:2px;background:rgba(12,24,34,.75);border:1px solid rgba(110,200,245,.28)}

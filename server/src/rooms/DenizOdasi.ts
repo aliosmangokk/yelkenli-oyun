@@ -15,7 +15,7 @@ import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
 
-export const OYUN_SURUM = '3.4.0';
+export const OYUN_SURUM = '3.5.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 

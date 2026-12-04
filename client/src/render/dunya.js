@@ -59,21 +59,156 @@ export function dunyaKur(S, deniz) {
   const uvBul = (A, x, z) => { v.set(x - A.x, 0, z - A.z); let u = v.dot(KAMERA_SAG) / A.en + .5; const w = v.dot(KAMERA_YUKARI) / A.boy + .5; if (A.ayna) u = 1 - u; return [u, w]; };
   const karaMi = (A, x, z) => { const [u, w] = uvBul(A, x, z); if (u < 0 || u > 1 || w < 0 || w > 1) return false; const ix = Math.min(A.kw - 1, (u * A.kw) | 0), iy = Math.min(A.kh - 1, ((1 - w) * A.kh) | 0); return A.kara[iy * A.kw + ix] === 1; };
   karaAyarla((x, z, pay) => karaVeri.some(A => karaMi(A, x, z) || (pay > 0 && (karaMi(A, x + pay, z) || karaMi(A, x - pay, z) || karaMi(A, x, z + pay) || karaMi(A, x, z - pay)))));
+  // 4) Hafif Lagün Renk Uyumlama (Color Grading) + Yumuşak Kıyı Kenar Geçişli Sinematik Ada Shader'ı
+  const adaMatYap = (tex, volkanMi = false) => new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: { value: tex },
+      uLagun: { value: new THREE.Color(0x145e72) },
+      uVolkan: { value: volkanMi ? 1.0 : 0.0 }
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform float uVolkan;
+varying vec2 vUv;
+void main(){
+  vec4 c = texture2D(uTex, vUv);
+  if (c.a < 0.025) discard;
+  // Gölgelere %12 lagün mavisi atmosfer yansıması (çiğ yapıştırma hissini kırar), aydınlık taşlara sıcak güneş dengesi
+  float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+  float golgeK = (1.0 - smoothstep(0.18, 0.72, luma)) * 0.14;
+  vec3 col = mix(c.rgb, uLagun * (0.62 + luma * 0.55), golgeK);
+  // Hafif sıcak güneş parıltısı + volkan adasında lav kızıllığı vurgusu
+  col *= vec3(1.015, 1.005, 0.985);
+  if (uVolkan > 0.5) {
+    float kizil = smoothstep(0.32, 0.78, c.r - c.b * 0.85);
+    col += vec3(0.14, 0.04, 0.0) * kizil;
+  }
+  // Kıyı kenarında yumuşak alpha yumuşatma (sert piksel kesimi yok!)
+  float kenarA = smoothstep(0.025, 0.24, c.a);
+  float kiyiTint = (1.0 - smoothstep(0.20, 0.65, c.a)) * 0.18;
+  col = mix(col, vec3(0.28, 0.66, 0.68), kiyiTint);
+  gl_FragColor = vec4(col, kenarA);
+}`,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+
   ADALAR.forEach(([x, z], i) => {
     const a = ADA_GORSEL[i % ADA_GORSEL.length], boy = a.genislik * a.boy / a.en;
-    const mat = new THREE.MeshBasicMaterial({ alphaTest: .02, depthTest: false, depthWrite: false, side: THREE.DoubleSide, fog: false,
-      blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }); // opak sırada ama yumuşak kenarlı
     const tex = yukleyici.load(a.url, t => {
       const M = maskeler(t.image);
       deniz.adaMaskesi(i, M.kiyi, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
       karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh }); karaYenile();
     });
-    tex.anisotropy = 8; mat.map = tex;
+    tex.anisotropy = 8;
+    const mat = adaMatYap(tex, i === 5);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
     if (a.ayna) m.scale.x = -1;
     m.position.set(x, 0, z); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1; // denizden sonra, gemilerden önce
     S.add(m); adalar.push(m);
   });
+
+  // ---- 3) Canlı 3D Ada Mikro Detayları (InstancedMesh: Fener Işıkları + Uçan Martılar + Liman/Volkan Dumanı = Toplam 3 Draw Call!) ----
+  const fenerDoku = doku(64, 64, g => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,248,200,1)');
+    gr.addColorStop(0.28, 'rgba(255,186,74,0.82)');
+    gr.addColorStop(0.62, 'rgba(255,122,36,0.26)');
+    gr.addColorStop(1, 'rgba(255,90,20,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  const martiDoku = doku(64, 64, g => {
+    g.strokeStyle = 'rgba(252,250,242,0.95)';
+    g.lineWidth = 4.5; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(8, 36); g.quadraticCurveTo(20, 18, 32, 32); g.quadraticCurveTo(44, 18, 56, 36); g.stroke();
+  });
+  const dumanDoku = doku(64, 64, g => {
+    const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+    gr.addColorStop(0, 'rgba(218,214,205,0.46)');
+    gr.addColorStop(0.55, 'rgba(170,174,178,0.20)');
+    gr.addColorStop(1, 'rgba(150,158,165,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+
+  const fenerler = [];
+  const martilar = [];
+  const dumanlar = [];
+  ADALAR.forEach(([ax, az], i) => {
+    const a = ADA_GORSEL[i % ADA_GORSEL.length];
+    const r = a.genislik * 0.28;
+    // Fenerler: Ana kale limanında 8 sıcak liman feneri, diğer adalarda 3'er fener/meşale
+    const fSay = i === 0 ? 8 : 3;
+    for (let k = 0; k < fSay; k++) {
+      const aci = (k / fSay) * Math.PI * 2 + i * 0.7;
+      const uzak = i === 0 ? r * (0.72 + (k % 2) * 0.28) : r * (0.45 + (k % 2) * 0.35);
+      fenerler.push({
+        x: ax + Math.cos(aci) * uzak,
+        z: az + Math.sin(aci) * uzak,
+        y: 2.8 + (k % 3) * 1.4,
+        boy: i === 5 ? 9.5 : i === 0 ? 6.8 : 5.4,
+        faz: i * 1.9 + k * 2.3,
+        hiz: 2.2 + (k % 3) * 0.7
+      });
+    }
+    // Martılar: Her ada üstünde süzülen 3'er deniz kuşu
+    for (let k = 0; k < 3; k++) {
+      martilar.push({
+        ax, az,
+        yaricap: a.genislik * (0.28 + k * 0.14),
+        aci: i * 1.4 + k * 2.1,
+        hiz: (0.26 + k * 0.08) * (k % 2 ? 1 : -1),
+        yuk: 14 + k * 4.2,
+        boy: 3.1 + (k % 2) * 0.7
+      });
+    }
+    // Baca & Volkan Dumanı: Limanlar (0, 1, 2) + Volkan Adası (5)
+    if (i === 0 || i === 1 || i === 2 || i === 5) {
+      const dSay = i === 5 ? 10 : i === 0 ? 8 : 5;
+      for (let k = 0; k < dSay; k++) {
+        dumanlar.push({
+          ox: ax + (i === 0 ? -18 : 0) + (k % 3 - 1) * 5,
+          oz: az + (i === 0 ? -14 : 0) + (k % 2 - 0.5) * 4,
+          faz: k / dSay,
+          omur: i === 5 ? 5.2 : 6.4,
+          maxBoy: i === 5 ? 24 : 13,
+          yuk: i === 5 ? 26 : 16
+        });
+      }
+    }
+  });
+
+  const billGeo = new THREE.PlaneGeometry(1, 1);
+  const fenerInst = new THREE.InstancedMesh(
+    billGeo,
+    new THREE.MeshBasicMaterial({ map: fenerDoku, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.78, fog: false }),
+    fenerler.length
+  );
+  fenerInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  fenerInst.frustumCulled = false;
+  fenerInst.renderOrder = 2;
+
+  const martiGeo = new THREE.PlaneGeometry(1, 1);
+  martiGeo.rotateX(-Math.PI / 2);
+  const martiInst = new THREE.InstancedMesh(
+    martiGeo,
+    new THREE.MeshBasicMaterial({ map: martiDoku, transparent: true, depthWrite: false, opacity: 0.85, fog: false }),
+    martilar.length
+  );
+  martiInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  martiInst.frustumCulled = false;
+  martiInst.renderOrder = 6;
+
+  const dumanInst = new THREE.InstancedMesh(
+    billGeo,
+    new THREE.MeshBasicMaterial({ map: dumanDoku, transparent: true, depthWrite: false, depthTest: false, opacity: 0.42, fog: false }),
+    dumanlar.length
+  );
+  dumanInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  dumanInst.frustumCulled = false;
+  dumanInst.renderOrder = 3;
+
+  S.add(fenerInst, martiInst, dumanInst);
 
   const bulutDoku = doku(256, 256, g => { for (let i = 0; i < 16; i++) { const x = 50 + Math.random() * 156, y = 70 + Math.random() * 116, r = 28 + Math.random() * 48, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
   // InstancedMesh Batching: 12 bulut + 12 gölge = 24 draw call yerine 2 draw call!
@@ -109,10 +244,16 @@ export function dunyaKur(S, deniz) {
   }
   const _bm = new THREE.Matrix4();
   const _be = _bm.elements;
+  const _pos = new THREE.Vector3();
+  const _scl = new THREE.Vector3();
+  const _q = new THREE.Quaternion();
+  const _e = new THREE.Euler();
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   const gunesOranX = GUNES.x / GUNES.y, gunesOranZ = GUNES.z / GUNES.y;
   return {
     guncelle(t, dt, px, pz, kamera, sisYaricap = 360) {
+      const gorR = sisYaricap + 90;
+      const gorRKare = gorR * gorR;
       // Ekran & sis menzili dışındaki adaları gizle (GPU fill-rate tasarrufu)
       for (let i = 0; i < adalar.length; i++) {
         const m = adalar[i];
@@ -120,6 +261,62 @@ export function dunyaKur(S, deniz) {
         const dist = Math.hypot(m.position.x - px, m.position.z - pz);
         m.visible = dist < sisYaricap + a.genislik * 0.85;
       }
+
+      // 3D Fener Işıkları (sıcak nabız parıltısı — sadece ekrana yakın olanlar çizilir!)
+      let fnSay = 0;
+      for (let i = 0; i < fenerler.length; i++) {
+        const f = fenerler[i];
+        const dx = f.x - px, dz = f.z - pz;
+        if (dx * dx + dz * dz > gorRKare) continue;
+        const nabiz = 0.84 + 0.16 * Math.sin(t * f.hiz + f.faz) + 0.06 * Math.sin(t * f.hiz * 2.7 + f.faz);
+        const s = f.boy * nabiz;
+        _pos.set(f.x, f.y, f.z);
+        _scl.set(s, s, 1);
+        _bm.compose(_pos, KAMERA_DONUS, _scl);
+        fenerInst.setMatrixAt(fnSay++, _bm);
+      }
+      fenerInst.count = fnSay;
+      fenerInst.instanceMatrix.needsUpdate = true;
+
+      // Uçan Deniz Martıları (adalar üstünde süzülen V-kanatlı martılar)
+      let mSay = 0;
+      for (let i = 0; i < martilar.length; i++) {
+        const g = martilar[i];
+        const dx0 = g.ax - px, dz0 = g.az - pz;
+        if (dx0 * dx0 + dz0 * dz0 > gorRKare) continue;
+        const aci = g.aci + t * g.hiz;
+        const mx = g.ax + Math.cos(aci) * g.yaricap;
+        const mz = g.az + Math.sin(aci) * g.yaricap;
+        const my = g.yuk + Math.sin(t * 2.1 + i) * 1.1;
+        const yon = -aci + (g.hiz > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+        const kanat = 0.82 + 0.22 * Math.sin(t * 7.5 + i * 1.7);
+        _pos.set(mx, my, mz);
+        _e.set(0, yon, 0);
+        _q.setFromEuler(_e);
+        _scl.set(g.boy, 1, g.boy * kanat);
+        _bm.compose(_pos, _q, _scl);
+        martiInst.setMatrixAt(mSay++, _bm);
+      }
+      martiInst.count = mSay;
+      martiInst.instanceMatrix.needsUpdate = true;
+
+      // Liman & Volkan Dumanları (yavaş yükselen rüzgârla dağılan hafif duman)
+      let dSay = 0;
+      for (let i = 0; i < dumanlar.length; i++) {
+        const d = dumanlar[i];
+        const dx = d.ox - px, dz = d.oz - pz;
+        if (dx * dx + dz * dz > gorRKare) continue;
+        const k = (t / d.omur + d.faz) % 1;
+        const s = (0.28 + k * 0.92) * d.maxBoy * (1 - Math.pow(k, 3) * 0.72);
+        if (s < 0.8) continue;
+        _pos.set(d.ox + k * 9.5 + Math.sin(t * 0.8 + i) * 1.6, 3.5 + k * d.yuk, d.oz - k * 6.0);
+        _scl.set(s, s, 1);
+        _bm.compose(_pos, KAMERA_DONUS, _scl);
+        dumanInst.setMatrixAt(dSay++, _bm);
+      }
+      dumanInst.count = dSay;
+      dumanInst.instanceMatrix.needsUpdate = true;
+
       for (let i = 0; i < BULUT_SAYI; i++) {
         const c = bulutlar[i];
         c.x += cwx * dt; c.z += cwz * dt;

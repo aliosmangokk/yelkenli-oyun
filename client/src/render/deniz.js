@@ -36,30 +36,46 @@ vec2 adaUV(vec2 p,vec2 c,vec3 b){vec3 d=vec3(p.x-c.x,0.,p.y-c.y);vec2 uv=vec2(do
 vec3 ornek(sampler2D tx,vec2 uv){return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;}
 void main(){vec2 p=vW.xz;
 vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
+// Güneşin ters yönüne düşen yumuşak derin ada su gölgesi + kıyı temas AO'su (sıfır ekstra doku!)
+vec2 gKay=-normalize(sun.xz)*9.5;
+vec2 pg=p-gKay;
+float adaGolge=0.;${Array.from({ length: ADA_SAYISI }, (_, i) => `adaGolge=max(adaGolge,ornek(mk${i},adaUV(pg,ac[${i}],ab[${i}])).g);`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b;
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.84,.82,.64);float parilti=.06;
+vec3 col;vec3 kumRenk=vec3(.88,.84,.65);float parilti=.065;
 col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
 vec2 cq=p*.13+vec2(t*.11,t*.07);
 float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
 float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
 col+=vec3(.13,.18,.17)*ca*.40;
 col*=.97+.05*n3;
-if(raf>.01){
-  vec3 sigRenk=vec3(.20,.58,.62);
-  float r1=pow(smoothstep(0.,.55,raf),1.6), r2=smoothstep(.05,.6,kum);
-  vec3 dipKum=kumRenk*(.84+.3*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
-  vec3 sigSu=mix(sigRenk,dipKum*vec3(.78,1.,.96),pow(r2,1.3)*.9);
-  col=mix(col,sigSu,r1*.88);
-  col+=vec3(.12,.16,.14)*ca*r1*.26;
+// 1) Canlı Sığ Su & Turkuaz Kıyı Geçişi (geniş turkuaz resif + ışıldayan dip kumu)
+if(raf>.008){
+  vec3 sigRenk=vec3(.16,.66,.68);
+  float r1=pow(smoothstep(0.,.52,raf),1.45), r2=smoothstep(.04,.58,kum);
+  vec3 dipKum=kumRenk*(.86+.28*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,1.,.96),pow(r2,1.25)*.92);
+  col=mix(col,sigSu,r1*.92);
+  col+=vec3(.16,.22,.19)*ca*r1*.38;
 }
-if(kiyi>.015){
-  float bant=smoothstep(.02,.16,kiyi)*(1.-smoothstep(.34,.5,kiyi));
-  if(bant>.005){
-    float kopuk=bant*(.55+.45*sin(t*1.3-kiyi*18.+vn(p*.35)*6.))*smoothstep(.3,.62,vn(p*.45+vec2(t*.08,0.)));
-    col=mix(col,vec3(.9,.96,.95),kopuk*.4);
-  }
-  col=mix(col,kumRenk*.95,smoothstep(.4,.62,kiyi)*.8);
+// 2) Güneş Açılı Derin Su Gölgesi (Drop Shadow + kıyı temas AO'su)
+float disGolge=smoothstep(.12,.68,adaGolge)*(1.-smoothstep(.38,.72,kiyi));
+if(disGolge>.005){
+  col=mix(col,vec3(.025,.13,.20),disGolge*.48);
+}
+// 3) Dalgayla Nefes Alan Çift Katmanlı Beyaz Kıyı Köpük Şeridi
+if(kiyi>.012){
+  float nefes=sin(t*1.45+vn(p*.12)*4.5)*.05;
+  float kDalga=kiyi+nefes;
+  float disBant=smoothstep(.02,.15,kDalga)*(1.-smoothstep(.26,.44,kDalga));
+  float icBant=smoothstep(.24,.38,kDalga)*(1.-smoothstep(.52,.68,kDalga));
+  float kopukDesen=smoothstep(.24,.64,vn(p*.42+vec2(t*.09,-t*.04)));
+  float kopuk1=disBant*(.55+.45*sin(t*1.8-kDalga*22.+vn(p*.32)*5.))*kopukDesen;
+  float kopuk2=icBant*(.65+.35*cos(t*1.5-kDalga*16.+vn(p*.28)*4.))*(.55+.45*kopukDesen);
+  col=mix(col,vec3(.95,.99,1.),clamp(kopuk1*.68+kopuk2*.58,0.,.84));
+  // Islak kıyı kumu & temas gölgesi
+  col=mix(col,kumRenk*.86,smoothstep(.42,.66,kiyi)*.78);
+  col=mix(col,vec3(.04,.14,.18),smoothstep(.60,.88,kiyi)*.32);
 }
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*parilti;
