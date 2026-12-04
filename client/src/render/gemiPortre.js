@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { denizKur } from './deniz.js';
 import { GUNES, KAMERA_YON } from './sahne.js';
+import { GOVDE_TIPLERI } from './gemi.js';
 
 // Birebir Oyun İçi 2.5D Ortografik (55°) Koyu Lagün Denizi Gemi Stüdyosu!
 // Gemi Oluşturma Simülasyonu ve ana oyunla 1:1 aynı deniz shader'ı, kostik halkalar, gerçek güneş gölgesi ve 2.5D açı —
@@ -115,51 +116,47 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   };
 
   const katalog = {};
-  function katalogUret(gemiBoyaCb, armaDegisCb) {
+  function katalogUret(gemiBoyaCb, armaDegisCb, modeller = []) {
     const tmpCv = document.createElement('canvas');
     tmpCv.width = KW; tmpCv.height = KH;
     const tCtx = tmpCv.getContext('2d');
     const tImg = tCtx.createImageData(KW, KH);
 
-    const stiller = {
-      salopa: {
-        gorus: 40, bakY: 4.1, rotY: -.78, olcek: 0.98, zaman: 3.1,
-        boya: { ...SADE_KAHVE_BOYA }, yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: 0.96, kavis: 1.05, egimDeg: 0, govdeUzunluk: 0.92 }
-      },
-      korvet: {
-        gorus: 43, bakY: 4.5, rotY: -.74, olcek: 1.06, zaman: 5.4,
-        boya: { govde: '#5e3318', guverte: '#4a2915', serit: '#cfa042', susleme: '#e5b84c', direk: '#2c190d' },
-        yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '2', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'yok', yelkenOlcek: 1.04, kavis: 1.12, egimDeg: 0, govdeUzunluk: 1.00 }
-      },
-      kalyon: {
-        gorus: 47, bakY: 5.0, rotY: -.80, olcek: 1.14, zaman: 7.8,
-        boya: { govde: '#552d15', guverte: '#422413', serit: '#d8a846', susleme: '#f0c45c', direk: '#27150a' },
-        yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.12, kavis: 1.16, egimDeg: 0, govdeUzunluk: 1.04 }
-      },
-      buyuk_firkateyn: {
-        gorus: 54, bakY: 6.2, rotY: -.76, olcek: 1.22, zaman: 10.2,
-        boya: { govde: '#4d2612', guverte: '#3c1f10', serit: '#e6b842', susleme: '#ffd468', direk: '#221208' },
-        yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '3', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.22, kavis: 1.22, egimDeg: 2, govdeUzunluk: 1.08 }
-      },
-      dogu_firkateyn: {
-        gorus: 68, bakY: 8.2, rotY: -.74, olcek: 1.24, zaman: 12.6,
-        boya: { govde: '#582c14', guverte: '#452312', serit: '#eab846', susleme: '#ffd872', direk: '#26140a' },
-        yelken: SADE_KETEN_YELKEN,
-        armaDna: { direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20 }
-      }
+    const temelStiller = {
+      salopa: { gorus: 40, bakY: 4.1, rotY: -.78, olcek: 0.98, zaman: 3.1, boya: { ...SADE_KAHVE_BOYA } },
+      korvet: { gorus: 43, bakY: 4.5, rotY: -.74, olcek: 1.06, zaman: 5.4, boya: { govde: '#5e3318', guverte: '#4a2915', serit: '#cfa042', susleme: '#e5b84c', direk: '#2c190d' } },
+      kalyon: { gorus: 47, bakY: 5.0, rotY: -.80, olcek: 1.14, zaman: 7.8, boya: { govde: '#552d15', guverte: '#422413', serit: '#d8a846', susleme: '#f0c45c', direk: '#27150a' } },
+      buyuk_firkateyn: { gorus: 54, bakY: 6.2, rotY: -.76, olcek: 1.22, zaman: 10.2, boya: { govde: '#4d2612', guverte: '#3c1f10', serit: '#e6b842', susleme: '#ffd468', direk: '#221208' } },
+      dogu_firkateyn: { gorus: 68, bakY: 8.2, rotY: -.74, olcek: 1.24, zaman: 12.6, boya: { govde: '#582c14', guverte: '#452312', serit: '#eab846', susleme: '#ffd872', direk: '#26140a' } }
     };
 
-    for (const [id, st] of Object.entries(stiller)) {
-      if (st.armaDna) armaDegisCb?.(st.armaDna);
-      else armaDegisCb?.(null);
-      gemiBoyaCb?.(st.boya, st.yelken);
+    const liste = Array.isArray(modeller) && modeller.length ? modeller : Object.keys(temelStiller).map(id => ({ id }));
+    liste.forEach((m, idx) => {
+      const baz = temelStiller[m.id];
+      const dna = m.armaDna ? { ...m.armaDna, govdeUzunluk: m.govdeUzunluk || m.armaDna.govdeUzunluk || 1 } : null;
+      const gt = dna?.govdeTip ? GOVDE_TIPLERI.find(g => g.id === dna.govdeTip) : null;
+      const yOlcek = dna?.yelkenOlcek || 1;
+      const mOlcek = Math.min(1.26, m.olcek || baz?.olcek || 1.16);
+      const st = baz
+        ? { ...baz, armaDna: dna }
+        : {
+            gorus: Math.round(52 + (yOlcek - 1) * 34 + (mOlcek - 1) * 20),
+            bakY: +(6.2 + (yOlcek - 1) * 4.4).toFixed(1),
+            rotY: -.76,
+            olcek: mOlcek,
+            zaman: 4.2 + idx * 1.9,
+            boya: gt?.boya || { govde: '#2a221c', guverte: '#3a2d22', serit: '#e6b846', susleme: '#ffd872', direk: '#1c1612' },
+            armaDna: dna
+          };
+      const yelken = m.varsayilanYelken
+        ? { paketId: m.varsayilanYelken.paketId, gorselId: m.varsayilanYelken.gorselId, float: m.varsayilanYelken.float ?? 0.04, tohum: 701 }
+        : SADE_KETEN_YELKEN;
+
+      armaDegisCb?.(st.armaDna || null);
+      gemiBoyaCb?.(st.boya, yelken);
       cizKare(tCtx, tImg, KW, KH, rtK, tamponK, st);
-      katalog[id] = tmpCv.toDataURL('image/jpeg', .92);
-    }
+      katalog[m.id] = tmpCv.toDataURL('image/jpeg', .92);
+    });
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
     return katalog;

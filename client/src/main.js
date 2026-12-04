@@ -966,7 +966,8 @@ function gemiKatalogTazele() {
     dna => {
       if (dna === '__geri__') gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
       else gemiArmasiDegistir(ana, dna || { yelkenStil: 'klasik' });
-    }
+    },
+    GEMI_MODELLERI
   );
 }
 const gemiKatalogPortreleri = gemiKatalogTazele();
