@@ -18,7 +18,7 @@ import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
 
-export const OYUN_SURUM = '3.6.0';
+export const OYUN_SURUM = '3.7.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -50,15 +50,15 @@ interface NpcTanim {
 // Sakin başlangıç bağımsız korsanları (Demir Taç Tersanesi güneyi) + Beklemedeki Sv.5 Amiral Boss
 // 3 Korsan Ailesinin kalelerinde ayrıca 2'şer Kademe-1 nöbetçi başlar → Sakin deniz toplam 8 canlı gemi (Sert üst sınır: MAX_TOPLAM_NPC = 20!)
 const NPC_TANIM: NpcTanim[] = [
-  { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 90, bazHasar: 7, olcek: 0.86, altin: 45, xp: 28, inci: 0, inciKademe: false, evX: 0, evZ: 5, minMenzil: 42, maxMenzil: 122, takipMax: 155 },
-  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, bazHasar: 12, olcek: 1.12, altin: 140, xp: 78, inci: 0, inciKademe: true, evX: 0, evZ: 5, minMenzil: 55, maxMenzil: 132, takipMax: 158 },
+  { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 90, bazHasar: 7, olcek: 0.86, altin: 45, xp: 28, inci: 0, inciKademe: false, evX: 0, evZ: -75, minMenzil: 48, maxMenzil: 138, takipMax: 175 },
+  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, bazHasar: 12, olcek: 1.12, altin: 140, xp: 78, inci: 0, inciKademe: true, evX: 0, evZ: -75, minMenzil: 60, maxMenzil: 148, takipMax: 180 },
   { id: 'npc_boss', sv: 5, ad: 'SV.5 AMİRAL KALYONU', tip: 'boss', maxHp: 620, bazHasar: 21, olcek: 1.42, altin: 420, xp: 280, inci: 2, inciKademe: false }
 ];
 
 const CATISMA_NOKTALARI = [
-  { x: 5, z: 76 },
-  { x: -18, z: -18 },
-  { x: 42, z: 32 }
+  { x: 0, z: 120 },
+  { x: -40, z: -40 },
+  { x: 70, z: 60 }
 ];
 const CATISMA_CIFTLERI: [string, string][] = [
   ['lotus', 'uzak_dogu'],
@@ -335,6 +335,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || oy.s.hp <= 0) return;
       this.yetenekIsle(oy, String(veri.tur || ''));
+    });
+
+    this.onMessage('zipkin', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy || !veri || oy.s.hp <= 0) return;
+      this.zipkinIsle(oy, veri);
     });
 
     this.onMessage('boss_cagir', (client) => {
@@ -920,13 +926,79 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private dinamikNpcSil(npc: NpcSim) {
-    const id = npc.tanim.id;
+  // Batan gemi veya NPC'nin havadaki TÜM mermilerini ve hedefler üzerinde bıraktığı alev (yanma DoT) hasarını ANINDA temizler!
+  private mermiVeYanmaTemizle(batanTip: 'oyuncu' | 'npc', batanId: string) {
     for (let i = this.mermiler.length - 1; i >= 0; i--) {
-      if (this.mermiler[i].aticiTip === 'npc' && this.mermiler[i].aticiId === id) {
+      if (this.mermiler[i].aticiTip === batanTip && this.mermiler[i].aticiId === batanId) {
         this.mermiler.splice(i, 1);
       }
     }
+    for (const oy of this.oyuncuSim.values()) {
+      if (oy.s.yanmaKaynakId === batanId) {
+        oy.s.yanmaSure = 0;
+        oy.s.yanmaTik = 0;
+        oy.s.yanmaKaynakId = '';
+      }
+    }
+    for (const n of this.npcSim) {
+      if (n.s.yanmaKaynakId === batanId) {
+        n.s.yanmaSure = 0;
+        n.s.yanmaTik = 0;
+        n.s.sonYanma = 0;
+        n.s.yanmaKaynakId = '';
+      }
+    }
+  }
+
+  private zipkinIsle(oy: OyuncuSim, veri: any) {
+    if (oy.s.hp <= 0 || oy.s.zipkinCd > 0) return;
+    const hedefId = String(veri.hedefId || '');
+    const hedefTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : 'npc';
+    const guc = clamp(Number(veri.guc) || 20, 15, 36);
+    const kritikSans = clamp(Number(veri.kritik) || 5, 0, 25);
+    const zirhDelme = clamp(Number(veri.zirhDelme) || 0, 0, 10);
+    if (hedefTip !== 'npc') return;
+    const n = this.npcById.get(hedefId);
+    if (!n || n.s.hp <= 0) return;
+    const dist = Math.hypot(n.s.x - oy.s.x, n.s.z - oy.s.z);
+    if (dist > 106) return;
+
+    oy.s.zipkinCd = AYAR.zipkinBekleme;
+    const krakenMi = n.tanim.tip === 'kraken';
+    const kritikMi = Math.random() * 100 < kritikSans;
+    const delmeC = 1 + zirhDelme / 100;
+    const kritikEk = kritikMi ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
+    const bazZipkin = (krakenMi ? guc * 3 : guc * 1.15) * (1 + kritikEk) * delmeC;
+    const dmg = hasarSapma(bazZipkin);
+    const onceki = n.s.hp;
+    const bitti = hasarVer(n.s, dmg);
+    n.s.saldiriSure = 12;
+    n.vuranlar.add(oy.id);
+    if (n.tanim.tip === 'boss' && dmg > 0) {
+      oy.bossHasar += Math.min(onceki, dmg);
+      oy.schema.bossHasar = Math.min(65535, Math.round(oy.bossHasar));
+    }
+    this.npcSchemaYaz(n.schema, n.s);
+    this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
+      hedefTip: 'npc',
+      hedefId: n.tanim.id,
+      saldiranId: oy.id,
+      hasar: Math.max(1, Math.round(onceki - n.s.hp)),
+      kritik: kritikMi,
+      zipkin: true,
+      kalkan: false,
+      muhimmat: 'demir',
+      yeniHp: Math.max(0, Math.round(n.s.hp)),
+      maxHp: n.tanim.maxHp,
+      x: r2(n.s.x),
+      z: r2(n.s.z)
+    }, [oy.id]);
+    if (bitti && onceki > 0) this.npcBatti(n, oy.id);
+  }
+
+  private dinamikNpcSil(npc: NpcSim) {
+    const id = npc.tanim.id;
+    this.mermiVeYanmaTemizle('npc', id);
     const idx = this.npcSim.indexOf(npc);
     if (idx >= 0) this.npcSim.splice(idx, 1);
     this.npcById.delete(id);
@@ -1020,12 +1092,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       kd.sakinSure = 0;
       const hedefSayi = alarm === 3 ? 5 : alarm === 2 ? 4 : 3;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
-        const k3Var = canliKale.some(n => (n.tanim.kademe || 1) >= 3);
-        const k2Say = canliKale.filter(n => (n.tanim.kademe || 1) === 2).length;
+        const maxKademe = aile.kademeler.length;
+        const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
+        const ortaKademe = Math.max(2, maxKademe - 1);
+        const ortaSay = canliKale.filter(n => (n.tanim.kademe || 1) === ortaKademe).length;
         let secKademe = 1;
-        if (alarm >= 3 && !k3Var) secKademe = 3;
-        else if (alarm >= 2 && k2Say < 2) secKademe = 2;
-        else if (alarm === 1 && canliKale.length >= 2) secKademe = 2;
+        if (alarm >= 3 && !ustVar) secKademe = maxKademe;
+        else if (alarm >= 2 && ortaSay < 2) secKademe = ortaKademe;
+        else if (alarm >= 1 && canliKale.length >= 2) secKademe = Math.min(2, maxKademe);
 
         const dogusAci = enYakinOy
           ? Math.atan2(enYakinOy.s.z - aile.merkezZ, enYakinOy.s.x - aile.merkezX)
@@ -1040,7 +1114,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           kd.uretimBekleme = 4.5;
           if (alarm >= 2 && simdi - kd.sonAlarmDuyuruMs > 18000) {
             kd.sonAlarmDuyuruMs = simdi;
-            const mesaj = secKademe >= 3
+            const mesaj = secKademe >= maxKademe
               ? `🏯 ${aile.ad} KALESİ KIRMIZI ALARMDA! ${yeni.tanim.ad} savunmaya indirildi!`
               : `🏯 ${aile.ad} kalesi takviye çıkardı: ${yeni.tanim.ad} denize açıldı!`;
             this.aoiYayinla(aile.merkezX, aile.merkezZ, 'grup_bilgi', { mesaj });
@@ -1169,11 +1243,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     npc.s.yanmaTik = 0;
     npc.s.sonYanma = 0;
     npc.s.yavasSure = 0;
-    for (let i = this.mermiler.length - 1; i >= 0; i--) {
-      if (this.mermiler[i].aticiTip === 'npc' && this.mermiler[i].aticiId === t.id) {
-        this.mermiler.splice(i, 1);
-      }
-    }
+    this.mermiVeYanmaTemizle('npc', t.id);
 
     const vuranSet = new Set<string>(npc.vuranlar);
     if (sonVuranId) vuranSet.add(sonVuranId);
@@ -1577,7 +1647,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }, [oy.id]);
           if (s.hp <= 0) {
             oy.hedef = null;
-            s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0;
+            s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0; s.yanmaKaynakId = '';
+            this.mermiVeYanmaTemizle('oyuncu', oy.id);
             this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(s.x), z: r2(s.z) }, [oy.id]);
           }
         }
@@ -1592,9 +1663,292 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.aileCatismaAdim();
     }
 
-    // 2) Ortak NPC yapay zekâsı ve atışları
-    const acikDeniz = canliOyuncular.filter(o => !limanda(o.s.x, o.s.z));
-    const adaylar = acikDeniz.length ? acikDeniz : canliOyuncular;
+    // 2) ÖNCE Sunucu-yetkili mermi uçuşu ve isabet/hasar hesaplaması (bu tikte batan NPC/oyuncu aynı tikte ateş edemez!)
+    const { inen } = gulleAdim(this.mermiler, dt);
+    if (inen.length > 1) {
+      inen.sort((a: any, b: any) => (a.aticiTip === 'oyuncu' ? 0 : 1) - (b.aticiTip === 'oyuncu' ? 0 : 1));
+    }
+    for (const B of inen) {
+      if (B.aticiTip === 'oyuncu') {
+        const atici = this.oyuncuSim.get(B.aticiId);
+        // Batmış oyuncu gemisinin havadaki mermisi ASLA hasar vermez!
+        if (!atici || atici.s.hp <= 0 || atici.s.dead > 0) continue;
+        // Kilitli hareketli hedef (PvP / NPC) takibi: %80 isabet (%20 sapma) zarı aynen korunur!
+        if (B.kilitli && B.hedefId) {
+          const kilitHedef = B.hedefTip === 'oyuncu'
+            ? this.oyuncuSim.get(B.hedefId)?.s
+            : B.hedefTip === 'npc'
+              ? this.npcById.get(B.hedefId)?.s
+              : null;
+          if (kilitHedef && kilitHedef.hp > 0) {
+            if (B.vurur !== false) {
+              B.px = kilitHedef.x + clamp(B.sapX || 0, -2.2, 2.2);
+              B.pz = kilitHedef.z + clamp(B.sapZ || 0, -2.2, 2.2);
+            } else {
+              B.px = kilitHedef.x + (B.sapX || 7);
+              B.pz = kilitHedef.z + (B.sapZ || 7);
+            }
+          }
+        }
+        const kritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
+        const kritikEk = kritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
+        const yakinKritikC = (kritik && B.yakinMenzil) ? (B.kritikHasarC || 1.15) : 1;
+        const vurusDmg = Math.max(1, Math.round(hasarSapma(B.hasar || AYAR.hasar) * (1 + kritikEk) * yakinKritikC));
+        const zirhDelme = B.zirhDelme || 0;
+        const muh = B.muhimmat || 'demir';
+        let vurdu = false;
+
+        // 2a) NPC isabet kontrolü
+        for (const n of this.npcSim) {
+          if (n.s.hp <= 0) continue;
+          const onceki = n.s.hp;
+          const r = isabet(n.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
+          if (!r) continue;
+          vurdu = true;
+          if (r === 1 && muh === 'alev' && n.s.hp > 0) n.s.yanmaKaynakId = B.aticiId;
+          const gercek = Math.max(0, Math.round(onceki - n.s.hp));
+          n.s.saldiriSure = 12;
+          if (B.aticiId) n.vuranlar.add(B.aticiId);
+          if (n.tanim.tip === 'boss' && gercek > 0) {
+            atici.bossHasar += gercek;
+            atici.schema.bossHasar = Math.min(65535, Math.round(atici.bossHasar));
+          }
+
+          let sifa = 0;
+          if (r === 1 && B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
+            sifa = Math.max(0.6, gercek * (B.canCalma / 100));
+            atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
+            this.kaptanSchemaYaz(atici.schema, atici.s);
+          }
+
+          this.npcSchemaYaz(n.schema, n.s);
+          this.aoiYayinla(B.px, B.pz, 'vurus', {
+            hedefTip: 'npc',
+            hedefId: n.tanim.id,
+            saldiranId: B.aticiId,
+            hasar: gercek,
+            kritik,
+            yakinKritik: !!(kritik && B.yakinMenzil),
+            kalkan: r === 2,
+            muhimmat: muh,
+            yeniHp: Math.max(0, Math.round(n.s.hp)),
+            maxHp: n.tanim.maxHp,
+            x: r2(B.px),
+            z: r2(B.pz),
+            sid: B.sid,
+            sifa: r2(sifa)
+          }, [B.aticiId]);
+
+          if (n.s.hp <= 0 && onceki > 0) {
+            this.npcBatti(n, B.aticiId);
+          }
+          break;
+        }
+
+        // 2b) Açık deniz PvP isabet kontrolü
+        if (!vurdu && !limanda(atici.s.x, atici.s.z)) {
+          for (const hOy of canliOyuncular) {
+            if (hOy.id === atici.id || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
+            if (atici.grupId && atici.grupId === hOy.grupId) continue;
+            if (hOy.korumaSure > 0) continue;
+            if (atici.korumaSure > 0) atici.korumaSure = 0;
+            const onceki = hOy.s.hp;
+            const r = isabet(hOy.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
+            if (!r) continue;
+            if (r === 1 && muh === 'alev' && hOy.s.hp > 0) hOy.s.yanmaKaynakId = atici.id;
+            const gercek = Math.max(0, Math.round(onceki - hOy.s.hp));
+
+            let sifa = 0;
+            if (r === 1 && B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
+              sifa = Math.max(0.6, gercek * (B.canCalma / 100));
+              atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
+              this.kaptanSchemaYaz(atici.schema, atici.s);
+            }
+
+            this.kaptanSchemaYaz(hOy.schema, hOy.s);
+            this.aoiYayinla(B.px, B.pz, 'vurus', {
+              hedefTip: 'oyuncu',
+              hedefId: hOy.id,
+              hedefAd: hOy.ad,
+              saldiranId: atici.id,
+              saldiranAd: atici.ad,
+              hasar: gercek,
+              kritik,
+              yakinKritik: !!(kritik && B.yakinMenzil),
+              kalkan: r === 2,
+              muhimmat: muh,
+              yeniHp: Math.max(0, Math.round(hOy.s.hp)),
+              maxHp: Math.round(hOy.s.maxHp || 100),
+              x: r2(B.px),
+              z: r2(B.pz),
+              sid: B.sid,
+              sifa: r2(sifa)
+            }, [atici.id, hOy.id]);
+
+            if (hOy.s.hp <= 0 && onceki > 0) {
+              hOy.hedef = null;
+              hOy.s.sh = 0; hOy.s.yanmaSure = 0; hOy.s.yanmaTik = 0; hOy.s.yavasSure = 0; hOy.s.yanmaKaynakId = '';
+              this.mermiVeYanmaTemizle('oyuncu', hOy.id);
+              atici.batirilan++;
+              atici.pvpSkor++;
+              atici.schema.batirilan = atici.batirilan;
+              atici.schema.pvpSkor = atici.pvpSkor;
+              const simdiMs = Date.now();
+              const gecmis = (atici.sonKesilenler.get(hOy.id) || []).filter(ts => simdiMs - ts < 300000);
+              const tekrar = gecmis.length;
+              gecmis.push(simdiMs);
+              atici.sonKesilenler.set(hOy.id, gecmis);
+              const odulOran = tekrar === 0 ? 1 : tekrar === 1 ? 0.5 : tekrar === 2 ? 0.15 : 0;
+              const altinOdul = Math.round(140 * odulOran);
+              const xpOdul = Math.round(90 * odulOran);
+              atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad, odulOran, altinOdul, xpOdul, tekrar });
+              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
+              this.broadcast('pvp_duyuru', { katilId: atici.id, katilAd: atici.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
+            }
+            break;
+          }
+        }
+      } else {
+        // NPC mermisi: batan NPC'nin havadaki mermisi ASLA hasar vermez!
+        const aticiNpc = this.npcById.get(B.aticiId);
+        if (!aticiNpc || aticiNpc.s.hp <= 0 || aticiNpc.s.dead > 0) continue;
+        const dmg = hasarSapma(B.hasar || AYAR.hasar);
+        const muh = B.muhimmat || 'demir';
+        let vurdu = false;
+
+        if (aticiNpc.rakipNpcId) {
+          const rakip = this.npcById.get(aticiNpc.rakipNpcId);
+          if (rakip && rakip.s.hp > 0) {
+            const onceki = rakip.s.hp;
+            const r = isabet(rakip.s, B.px, B.pz, dmg, muh, 0);
+            if (r) {
+              vurdu = true;
+              if (r === 1 && muh === 'alev' && rakip.s.hp > 0) rakip.s.yanmaKaynakId = B.aticiId;
+              const gercek = Math.max(0, Math.round(onceki - rakip.s.hp));
+              this.npcSchemaYaz(rakip.schema, rakip.s);
+              this.aoiYayinla(B.px, B.pz, 'vurus', {
+                hedefTip: 'npc',
+                hedefId: rakip.tanim.id,
+                saldiranTip: 'npc',
+                saldiranId: B.aticiId,
+                hasar: gercek,
+                kritik: false,
+                kalkan: r === 2,
+                muhimmat: muh,
+                yeniHp: Math.max(0, Math.round(rakip.s.hp)),
+                maxHp: rakip.tanim.maxHp,
+                x: r2(B.px),
+                z: r2(B.pz)
+              });
+              if (rakip.s.hp <= 0 && onceki > 0) this.npcBatti(rakip, null);
+            }
+          }
+        }
+
+        if (!vurdu) {
+          for (const oy of canliOyuncular) {
+            if (oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) continue;
+            const onceki = oy.s.hp;
+            const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0);
+            if (!r) continue;
+            if (r === 1 && muh === 'alev' && oy.s.hp > 0) oy.s.yanmaKaynakId = B.aticiId;
+            const gercek = Math.max(0, Math.round(onceki - oy.s.hp));
+            this.kaptanSchemaYaz(oy.schema, oy.s);
+            this.aoiYayinla(B.px, B.pz, 'vurus', {
+              hedefTip: 'oyuncu',
+              hedefId: oy.id,
+              saldiranTip: 'npc',
+              saldiranId: B.aticiId,
+              hasar: gercek,
+              kritik: false,
+              kalkan: r === 2,
+              muhimmat: muh,
+              yeniHp: Math.max(0, Math.round(oy.s.hp)),
+              maxHp: Math.round(oy.s.maxHp || 100),
+              x: r2(B.px),
+              z: r2(B.pz)
+            }, [oy.id]);
+            if (oy.s.hp <= 0 && onceki > 0) {
+              oy.hedef = null;
+              oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
+              this.mermiVeYanmaTemizle('oyuncu', oy.id);
+              this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // 3) Sunucu-yetkili barut fıçıları (deniz mayınları)
+    for (let i = this.ficilarSim.length - 1; i >= 0; i--) {
+      const f = this.ficilarSim[i];
+      f.omur -= dt;
+      f.hazir = Math.max(0, f.hazir - dt);
+      f.schema.hazir = r2(f.hazir);
+      let patladi = false;
+      if (f.hazir <= 0) {
+        for (const n of this.npcSim) {
+          if (n.s.hp > 0 && Math.hypot(n.s.x - f.x, n.s.z - f.z) < AYAR.ficiYaricap + (n.tanim.tip === 'boss' ? 4 : 0)) {
+            patladi = true;
+            const onceki = n.s.hp;
+            const dmg = hasarSapma(AYAR.ficiHasar);
+            const bitti = hasarVer(n.s, dmg);
+            n.vuranlar.add(f.sahipId);
+            this.npcSchemaYaz(n.schema, n.s);
+            this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
+              hedefTip: 'npc', hedefId: n.tanim.id, saldiranId: f.sahipId,
+              hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
+              yeniHp: Math.max(0, Math.round(n.s.hp)), maxHp: n.tanim.maxHp,
+              x: r2(n.s.x), z: r2(n.s.z)
+            }, [f.sahipId]);
+            if (bitti && onceki > 0) this.npcBatti(n, f.sahipId);
+          }
+        }
+        for (const hOy of canliOyuncular) {
+          if (hOy.id === f.sahipId || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
+          const sahipKontrol = this.oyuncuSim.get(f.sahipId);
+          if (sahipKontrol?.grupId && sahipKontrol.grupId === hOy.grupId) continue;
+          if (Math.hypot(hOy.s.x - f.x, hOy.s.z - f.z) < AYAR.ficiYaricap) {
+            patladi = true;
+            const onceki = hOy.s.hp;
+            const dmg = hasarSapma(AYAR.ficiHasar);
+            const bitti = hasarVer(hOy.s, dmg);
+            this.kaptanSchemaYaz(hOy.schema, hOy.s);
+            const sahip = this.oyuncuSim.get(f.sahipId);
+            this.aoiYayinla(hOy.s.x, hOy.s.z, 'vurus', {
+              hedefTip: 'oyuncu', hedefId: hOy.id, hedefAd: hOy.ad,
+              saldiranId: f.sahipId, saldiranAd: sahip?.ad || 'Kaptan',
+              hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
+              yeniHp: Math.max(0, Math.round(hOy.s.hp)), maxHp: Math.round(hOy.s.maxHp || 100),
+              x: r2(hOy.s.x), z: r2(hOy.s.z)
+            }, [f.sahipId, hOy.id]);
+            if (bitti && onceki > 0) {
+              hOy.hedef = null;
+              hOy.s.sh = 0; hOy.s.yanmaSure = 0; hOy.s.yanmaTik = 0; hOy.s.yavasSure = 0; hOy.s.yanmaKaynakId = '';
+              this.mermiVeYanmaTemizle('oyuncu', hOy.id);
+              if (sahip) {
+                sahip.batirilan++;
+                sahip.schema.batirilan = sahip.batirilan;
+                sahip.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad });
+                this.broadcast('pvp_duyuru', { katilId: sahip.id, katilAd: sahip.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
+              }
+              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [f.sahipId, hOy.id]);
+            }
+          }
+        }
+      }
+      if (patladi || f.omur <= 0) {
+        if (patladi) this.aoiYayinla(f.x, f.z, 'fici_patla', { id: f.id, x: r2(f.x), z: r2(f.z) }, [f.sahipId]);
+        this.ficilarSim.splice(i, 1);
+        this.state.ficilar.delete(f.id);
+      }
+    }
+
+    // 4) Ortak NPC yapay zekâsı ve atışları (yalnız hâlâ canlı olan NPC'ler hareket & ateş eder!)
+    const canliKalan = canliOyuncular.filter(o => o.s.hp > 0);
+    const acikDeniz = canliKalan.filter(o => !limanda(o.s.x, o.s.z));
+    const adaylar = acikDeniz.length ? acikDeniz : canliKalan;
 
     for (const n of this.npcSim) {
       let hedefO: any = REFERANS_MERKEZ;
@@ -1602,7 +1956,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
       let hedefId = '';
       let enD = 1e9;
 
-      // Sınır çatışması gemisi: kendisine ateş eden oyuncu yoksa rakip aile gemisine kilitlenir!
       const rakipNpc = n.rakipNpcId ? this.npcById.get(n.rakipNpcId) : null;
       if (rakipNpc && rakipNpc.s.hp > 0 && n.vuranlar.size === 0) {
         hedefO = rakipNpc.s;
@@ -1685,281 +2038,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }, hedefTip === 'oyuncu' ? [hedefId] : undefined);
       }
       this.npcSchemaYaz(n.schema, n.s);
-    }
-
-    // 3) Sunucu-yetkili mermi uçuşu ve isabet/hasar hesaplaması
-    // Önce oyuncu mermileri işlenir, ardından NPC mermileri: aynı tikte batırılan NPC'nin mermisi asla hasar veremez!
-    const { inen } = gulleAdim(this.mermiler, dt);
-    if (inen.length > 1) {
-      inen.sort((a: any, b: any) => (a.aticiTip === 'oyuncu' ? 0 : 1) - (b.aticiTip === 'oyuncu' ? 0 : 1));
-    }
-    for (const B of inen) {
-      if (B.aticiTip === 'oyuncu') {
-        const atici = this.oyuncuSim.get(B.aticiId);
-        // Kilitli hareketli hedef (PvP / NPC) takibi: gemiler hareket ederken ıskalamayı önler;
-        // topun gerçek isabet zarı (Altın %60 / İnci %75 → B.vurur) aynen korunur!
-        if (B.kilitli && B.hedefId) {
-          const kilitHedef = B.hedefTip === 'oyuncu'
-            ? this.oyuncuSim.get(B.hedefId)?.s
-            : B.hedefTip === 'npc'
-              ? this.npcById.get(B.hedefId)?.s
-              : null;
-          if (kilitHedef && kilitHedef.hp > 0) {
-            if (B.vurur !== false) {
-              // İsabet zarı tuttu: hareket eden geminin canlı güvertesine otur!
-              B.px = kilitHedef.x + clamp(B.sapX || 0, -2.6, 2.6);
-              B.pz = kilitHedef.z + clamp(B.sapZ || 0, -2.6, 2.6);
-            } else {
-              // Iska zarı: hareket eden geminin hemen yanına suya sıçra!
-              B.px = kilitHedef.x + (B.sapX || 7);
-              B.pz = kilitHedef.z + (B.sapZ || 7);
-            }
-          }
-        }
-        const kritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
-        const kritikEk = kritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
-        const vurusDmg = Math.max(1, Math.round(hasarSapma(B.hasar || AYAR.hasar) * (1 + kritikEk)));
-        const zirhDelme = B.zirhDelme || 0;
-        const muh = B.muhimmat || 'demir';
-        let vurdu = false;
-
-        // 3a) NPC isabet kontrolü
-        for (const n of this.npcSim) {
-          if (n.s.hp <= 0) continue;
-          const onceki = n.s.hp;
-          const r = isabet(n.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
-          if (!r) continue;
-          vurdu = true;
-          const gercek = Math.max(0, Math.round(onceki - n.s.hp));
-          n.s.saldiriSure = 12;
-          if (B.aticiId) n.vuranlar.add(B.aticiId);
-          if (n.tanim.tip === 'boss' && atici && gercek > 0) {
-            atici.bossHasar += gercek;
-            atici.schema.bossHasar = Math.min(65535, Math.round(atici.bossHasar));
-          }
-
-          let sifa = 0;
-          if (r === 1 && atici && B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
-            sifa = Math.max(0.6, gercek * (B.canCalma / 100));
-            atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
-            this.kaptanSchemaYaz(atici.schema, atici.s);
-          }
-
-          this.npcSchemaYaz(n.schema, n.s);
-          this.aoiYayinla(B.px, B.pz, 'vurus', {
-            hedefTip: 'npc',
-            hedefId: n.tanim.id,
-            saldiranId: B.aticiId,
-            hasar: gercek,
-            kritik,
-            kalkan: r === 2,
-            muhimmat: muh,
-            yeniHp: Math.max(0, Math.round(n.s.hp)),
-            maxHp: n.tanim.maxHp,
-            x: r2(B.px),
-            z: r2(B.pz),
-            sid: B.sid,
-            sifa: r2(sifa)
-          }, [B.aticiId]);
-
-          if (n.s.hp <= 0 && onceki > 0) {
-            this.npcBatti(n, B.aticiId);
-          }
-          break;
-        }
-
-        // 3b) Açık deniz PvP isabet kontrolü (grup arkadaşlarına dost ateşi kapalı, 8 sn liman çıkış koruması + anti-spawn-camp ödül azalması!)
-        if (!vurdu && atici && !limanda(atici.s.x, atici.s.z)) {
-          for (const hOy of canliOyuncular) {
-            if (hOy.id === atici.id || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
-            if (atici.grupId && atici.grupId === hOy.grupId) continue;
-            if (hOy.korumaSure > 0) continue; // 8 sn liman çıkış PvP koruması
-            if (atici.korumaSure > 0) atici.korumaSure = 0; // Başka oyuncuya ateş edenin koruması kalkar
-            const onceki = hOy.s.hp;
-            const r = isabet(hOy.s, B.px, B.pz, vurusDmg, muh, zirhDelme);
-            if (!r) continue;
-            const gercek = Math.max(0, Math.round(onceki - hOy.s.hp));
-
-            let sifa = 0;
-            if (r === 1 && B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
-              sifa = Math.max(0.6, gercek * (B.canCalma / 100));
-              atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
-              this.kaptanSchemaYaz(atici.schema, atici.s);
-            }
-
-            this.kaptanSchemaYaz(hOy.schema, hOy.s);
-            this.aoiYayinla(B.px, B.pz, 'vurus', {
-              hedefTip: 'oyuncu',
-              hedefId: hOy.id,
-              hedefAd: hOy.ad,
-              saldiranId: atici.id,
-              saldiranAd: atici.ad,
-              hasar: gercek,
-              kritik,
-              kalkan: r === 2,
-              muhimmat: muh,
-              yeniHp: Math.max(0, Math.round(hOy.s.hp)),
-              maxHp: Math.round(hOy.s.maxHp || 100),
-              x: r2(B.px),
-              z: r2(B.pz),
-              sid: B.sid,
-              sifa: r2(sifa)
-            }, [atici.id, hOy.id]);
-
-            if (hOy.s.hp <= 0 && onceki > 0) {
-              hOy.hedef = null;
-              hOy.s.sh = 0; hOy.s.yanmaSure = 0; hOy.s.yanmaTik = 0; hOy.s.yavasSure = 0;
-              atici.batirilan++;
-              atici.pvpSkor++;
-              atici.schema.batirilan = atici.batirilan;
-              atici.schema.pvpSkor = atici.pvpSkor;
-              // Son 5 dakikada aynı oyuncuyu arka arkaya kesince ödül azalması (%100 → %50 → %15 → %0)
-              const simdiMs = Date.now();
-              const gecmis = (atici.sonKesilenler.get(hOy.id) || []).filter(ts => simdiMs - ts < 300000);
-              const tekrar = gecmis.length;
-              gecmis.push(simdiMs);
-              atici.sonKesilenler.set(hOy.id, gecmis);
-              const odulOran = tekrar === 0 ? 1 : tekrar === 1 ? 0.5 : tekrar === 2 ? 0.15 : 0;
-              const altinOdul = Math.round(140 * odulOran);
-              const xpOdul = Math.round(90 * odulOran);
-              atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad, odulOran, altinOdul, xpOdul, tekrar });
-              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
-              this.broadcast('pvp_duyuru', { katilId: atici.id, katilAd: atici.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
-            }
-            break;
-          }
-        }
-      } else {
-        // NPC mermisi: batan NPC'nin havadaki mermisi asla hasar vermez!
-        const aticiNpc = this.npcById.get(B.aticiId);
-        if (!aticiNpc || aticiNpc.s.hp <= 0) continue;
-        const dmg = hasarSapma(B.hasar || AYAR.hasar);
-        const muh = B.muhimmat || 'demir';
-        let vurdu = false;
-
-        // Aileler arası sınır çatışması: rakip aile NPC'sine gerçek top isabeti!
-        if (aticiNpc.rakipNpcId) {
-          const rakip = this.npcById.get(aticiNpc.rakipNpcId);
-          if (rakip && rakip.s.hp > 0) {
-            const onceki = rakip.s.hp;
-            const r = isabet(rakip.s, B.px, B.pz, dmg, muh, 0);
-            if (r) {
-              vurdu = true;
-              const gercek = Math.max(0, Math.round(onceki - rakip.s.hp));
-              this.npcSchemaYaz(rakip.schema, rakip.s);
-              this.aoiYayinla(B.px, B.pz, 'vurus', {
-                hedefTip: 'npc',
-                hedefId: rakip.tanim.id,
-                saldiranTip: 'npc',
-                saldiranId: B.aticiId,
-                hasar: gercek,
-                kritik: false,
-                kalkan: r === 2,
-                muhimmat: muh,
-                yeniHp: Math.max(0, Math.round(rakip.s.hp)),
-                maxHp: rakip.tanim.maxHp,
-                x: r2(B.px),
-                z: r2(B.pz)
-              });
-              if (rakip.s.hp <= 0 && onceki > 0) this.npcBatti(rakip, null);
-            }
-          }
-        }
-
-        if (!vurdu) {
-          for (const oy of canliOyuncular) {
-            if (oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) continue;
-            const onceki = oy.s.hp;
-            const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0);
-            if (!r) continue;
-            const gercek = Math.max(0, Math.round(onceki - oy.s.hp));
-            this.kaptanSchemaYaz(oy.schema, oy.s);
-            this.aoiYayinla(B.px, B.pz, 'vurus', {
-              hedefTip: 'oyuncu',
-              hedefId: oy.id,
-              saldiranTip: 'npc',
-              saldiranId: B.aticiId,
-              hasar: gercek,
-              kritik: false,
-              kalkan: r === 2,
-              muhimmat: muh,
-              yeniHp: Math.max(0, Math.round(oy.s.hp)),
-              maxHp: Math.round(oy.s.maxHp || 100),
-              x: r2(B.px),
-              z: r2(B.pz)
-            }, [oy.id]);
-            if (oy.s.hp <= 0 && onceki > 0) {
-              oy.hedef = null;
-              oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0;
-              this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
-            }
-            break;
-          }
-        }
-      }
-    }
-
-    // 4) Sunucu-yetkili barut fıçıları (deniz mayınları)
-    for (let i = this.ficilarSim.length - 1; i >= 0; i--) {
-      const f = this.ficilarSim[i];
-      f.omur -= dt;
-      f.hazir = Math.max(0, f.hazir - dt);
-      f.schema.hazir = r2(f.hazir);
-      let patladi = false;
-      if (f.hazir <= 0) {
-        for (const n of this.npcSim) {
-          if (n.s.hp > 0 && Math.hypot(n.s.x - f.x, n.s.z - f.z) < AYAR.ficiYaricap + (n.tanim.tip === 'boss' ? 4 : 0)) {
-            patladi = true;
-            const onceki = n.s.hp;
-            const dmg = hasarSapma(AYAR.ficiHasar);
-            const bitti = hasarVer(n.s, dmg);
-            n.vuranlar.add(f.sahipId);
-            this.npcSchemaYaz(n.schema, n.s);
-            this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
-              hedefTip: 'npc', hedefId: n.tanim.id, saldiranId: f.sahipId,
-              hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
-              yeniHp: Math.max(0, Math.round(n.s.hp)), maxHp: n.tanim.maxHp,
-              x: r2(n.s.x), z: r2(n.s.z)
-            }, [f.sahipId]);
-            if (bitti && onceki > 0) this.npcBatti(n, f.sahipId);
-          }
-        }
-        for (const hOy of canliOyuncular) {
-          if (hOy.id === f.sahipId || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
-          const sahipKontrol = this.oyuncuSim.get(f.sahipId);
-          if (sahipKontrol?.grupId && sahipKontrol.grupId === hOy.grupId) continue;
-          if (Math.hypot(hOy.s.x - f.x, hOy.s.z - f.z) < AYAR.ficiYaricap) {
-            patladi = true;
-            const onceki = hOy.s.hp;
-            const dmg = hasarSapma(AYAR.ficiHasar);
-            const bitti = hasarVer(hOy.s, dmg);
-            this.kaptanSchemaYaz(hOy.schema, hOy.s);
-            const sahip = this.oyuncuSim.get(f.sahipId);
-            this.aoiYayinla(hOy.s.x, hOy.s.z, 'vurus', {
-              hedefTip: 'oyuncu', hedefId: hOy.id, hedefAd: hOy.ad,
-              saldiranId: f.sahipId, saldiranAd: sahip?.ad || 'Kaptan',
-              hasar: dmg, kritik: false, mayin: true, kalkan: false, muhimmat: 'alev',
-              yeniHp: Math.max(0, Math.round(hOy.s.hp)), maxHp: Math.round(hOy.s.maxHp || 100),
-              x: r2(hOy.s.x), z: r2(hOy.s.z)
-            }, [f.sahipId, hOy.id]);
-            if (bitti && onceki > 0) {
-              hOy.hedef = null;
-              if (sahip) {
-                sahip.batirilan++;
-                sahip.schema.batirilan = sahip.batirilan;
-                sahip.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad });
-                this.broadcast('pvp_duyuru', { katilId: sahip.id, katilAd: sahip.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
-              }
-              this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [f.sahipId, hOy.id]);
-            }
-          }
-        }
-      }
-      if (patladi || f.omur <= 0) {
-        if (patladi) this.aoiYayinla(f.x, f.z, 'fici_patla', { id: f.id, x: r2(f.x), z: r2(f.z) }, [f.sahipId]);
-        this.ficilarSim.splice(i, 1);
-        this.state.ficilar.delete(f.id);
-      }
     }
 
     // 5) Yüzen ganimet sandıkları toplama ve ömür

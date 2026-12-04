@@ -14,7 +14,7 @@ import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
-import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
+import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -77,13 +77,13 @@ const DUSMAN_TANIM = [
   {
     id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 90, olcek: .86,
     yelken: 0xefe9dc, bayrak: 0xb3261e, altin: 45, xp: 28, inci: 0, inciSans: 0,
-    evX: 0, evZ: 5, minMenzil: 42, maxMenzil: 122, takipMax: 155,
+    evX: 0, evZ: -75, minMenzil: 48, maxMenzil: 138, takipMax: 175,
     armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: .96, kavis: 1.05, govdeUzunluk: .92 }
   },
   {
     id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, olcek: 1.12,
     yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 140, xp: 78, inci: 0, inciSans: .55,
-    evX: 0, evZ: 5, minMenzil: 55, maxMenzil: 132, takipMax: 158,
+    evX: 0, evZ: -75, minMenzil: 60, maxMenzil: 148, takipMax: 180,
     armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
   },
   {
@@ -637,13 +637,12 @@ ag = agKur({
       }
     } else if (m.aticiTip === 'oyuncu') {
       const u = uzakOyuncular.get(m.aticiId);
-      if (u) {
-        kaynak = u;
-        y0 = u.mesh.position.y + 2.2;
-        if (m.yan < 0) u.s.recoilRollV = (u.s.recoilRollV || 0) + 2.1;
-        else if (m.yan > 0) u.s.recoilRollV = (u.s.recoilRollV || 0) - 2.1;
-        else u.s.recoilPitchV = (u.s.recoilPitchV || 0) + 1.5;
-      }
+      if (!u || u.s.hp <= 0) return;
+      kaynak = u;
+      y0 = u.mesh.position.y + 2.2;
+      if (m.yan < 0) u.s.recoilRollV = (u.s.recoilRollV || 0) + 2.1;
+      else if (m.yan > 0) u.s.recoilRollV = (u.s.recoilRollV || 0) - 2.1;
+      else u.s.recoilPitchV = (u.s.recoilPitchV || 0) + 1.5;
     } else if (m.aticiTip === 'npc') {
       const d = dusmanById.get(m.aticiId);
       if (!d || d.s.hp <= 0) return;
@@ -655,6 +654,7 @@ ag = agKur({
     const liste = (m.gulleler || []).map(g => ({
       ox: g.ox, oz: g.oz, px: g.px, pz: g.pz,
       sapX: g.sapX || 0, sapZ: g.sapZ || 0,
+      aticiId: m.aticiId || '',
       hedefTip: m.hedefTip || '',
       hedefId: m.hedefId || '',
       h: g.h, t: g.t, ft: g.ft, dx: g.dx, dz: g.dz,
@@ -716,9 +716,9 @@ ag = agKur({
             k.dmg += m.hasar; if (m.kritik) k.kritik = true; k.yaziY = yaziY;
             if (m.yeniHp <= 0) salvoHasarBas(S0, d);
           } else if (m.hasar > 0) {
-            const etiket = m.mayin ? `MAYIN -${m.hasar}` : `-${m.hasar}`;
+            const etiket = m.mayin ? `MAYIN -${m.hasar}` : m.zipkin ? `ZIPKIN -${m.hasar}` : `-${m.hasar}`;
             if (m.kritik) hasarEkrana(etiket, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik' });
-            else hasarEkrana(etiket, d.s.x, yaziY, d.s.z, { renk: hRenk });
+            else hasarEkrana(etiket, d.s.x, yaziY, d.s.z, { renk: m.zipkin ? '#9eefff' : hRenk });
           }
           vurusCross(px, py + 2.5, pz, m.kritik || m.mayin ? 'kritik' : 'normal');
           ses.vurusTik(!!m.kritik);
@@ -733,8 +733,13 @@ ag = agKur({
     }
 
     if (benYedim) {
+      if (m.saldiranTip === 'npc' && m.saldiranId) {
+        const saldiranNpc = dusmanById.get(m.saldiranId);
+        if (saldiranNpc && saldiranNpc.s.hp <= 0 && !m.yanma) return;
+      }
       if (m.saldiranId && m.saldiranTip !== 'npc') {
         const saldiran = uzakOyuncular.get(m.saldiranId);
+        if (saldiran && saldiran.s.hp <= 0 && !m.yanma) return;
         if (saldiran) saldiran.s.saldiriSure = 12;
       }
       const maxHp = m.maxHp || oyuncu.maxHp || 100;
@@ -746,9 +751,9 @@ ag = agKur({
       } else if (m.hasar > 0) {
         if (oyuncu.hp > 0) {
           if (m.muhimmat === 'zincir') oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 5.0);
-          if (m.muhimmat === 'alev') oyuncu.yanmaSure = Math.max(oyuncu.yanmaSure || 0, 4.2);
+          if (m.muhimmat === 'alev') { oyuncu.yanmaSure = Math.max(oyuncu.yanmaSure || 0, 4.2); oyuncu.yanmaKaynakId = m.saldiranId || ''; }
         } else {
-          oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0;
+          oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0; oyuncu.yanmaKaynakId = '';
         }
         const etiket = m.yanma ? `🔥 -${m.hasar}` : m.kritik ? `KRİTİK -${m.hasar}` : `-${m.hasar}`;
         hasarEkrana(etiket, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
@@ -788,6 +793,10 @@ ag = agKur({
     }
   },
   batmaGeldi(m) {
+    if (oyuncu.yanmaKaynakId && oyuncu.yanmaKaynakId === m.hedefId) {
+      oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yanmaKaynakId = '';
+    }
+    if (m.hedefId) gulleHavuz.aticiTemizle(m.hedefId);
     if (m.hedefTip === 'npc') {
       const d = dusmanById.get(m.hedefId);
       if (d) {
@@ -809,7 +818,7 @@ ag = agKur({
     }
 
     if (m.hedefTip === 'oyuncu' && m.hedefId === ag.id) {
-      oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0;
+      oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0; oyuncu.yanmaKaynakId = '';
       hedef = null; isaretP = null; isaretDusman = null;
       fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1);
       sarsit(1.2, .45); ses.batma(1);
@@ -820,6 +829,7 @@ ag = agKur({
     const u = uzakOyuncular.get(m.hedefId);
     if (u) {
       u.s.hp = 0; u.s.dead = 0;
+      gulleHavuz.kaynakTemizle(u);
       if (isaretDusman === u) isaretDusman = null;
       fx.gemiPatlamasi(u.mesh, T, u.s.gemiOlcek || 1);
       if (m.katilId === ag.id) vurusCross(u.s.x, u.mesh.position.y + 6, u.s.z, 'kill');
@@ -1347,6 +1357,7 @@ gemiModeliUygula(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GE
 // Özel sanat eseri yelken görselleri (Kızıl Korsan, Zümrüt Kraken, Obsidyen Anka) yüklendiğinde 3D gemi, katalog & vitrini tazele
 yelkenGorselleriHazir(() => {
   uzakYelkenOnbellegiTemizle();
+  aileYelkenleriniTazele();
   gemiKatalogTazele();
   yelkenFloatUygula(env.takili.yelken);
   uzakOyuncular.forEach(u => uzakKaptanYelkenGuncelle(u.mesh, u));
@@ -1580,6 +1591,16 @@ function zipkinAt(fareP) {
     oyuncu.zipkinCd = zDolum;
     ses.zipkin();
     zipkinFx.firlat(oyuncu.x, ana.grup.position.y + 3.2, oyuncu.z, hedefD.s.x, hedefD.mesh.position.y + 2.5, hedefD.s.z);
+    if (ag.bagli) {
+      ag.zipkinYolla({
+        hedefId: hedefD.id,
+        hedefTip: hedefD.pvp ? 'oyuncu' : 'npc',
+        guc: oyuncu.zipkinGuc || 20,
+        kritik: oyuncu.zipkinKritik || 5,
+        zirhDelme: oyuncu.zipkinZirhDelme || 0
+      });
+      return;
+    }
     const guc = oyuncu.zipkinGuc || 20;
     const krakenMi = hedefD.s.tip === 'kraken';
     const kritikMi = Math.random() * 100 < (oyuncu.zipkinKritik || 5);
@@ -2173,8 +2194,9 @@ function adim(dt) {
     const dx = aktifIsaret.x - oyuncu.x, dz = aktifIsaret.z - oyuncu.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, bMenzil);
     nisanP.set(oyuncu.x + dx / d * k, 0, oyuncu.z + dz / d * k); nisanP.y = dalga(nisanP.x, nisanP.z, T) + .2;
     const hazir = (yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0;
+    const yakinKritikBolge = hazir && d <= bMenzil * 0.5;
     o3.set(oyuncu.x + Math.sin(oyuncu.h) * yan * 2.4, ana.grup.position.y + 3, oyuncu.z + Math.cos(oyuncu.h) * yan * 2.4);
-    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
+    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
   } else isaret.nisanGoster(false);
 
   // ---- Dinamik Görünür Ekran & Sis Sınırı (yalnız ekrandaki kısım animasyon işler, dışı sisli/kapalı!) ----
@@ -2244,8 +2266,9 @@ function adim(dt) {
         if (d.s.hp <= 0) continue;
         const tekKritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
         const kritikEkOran = tekKritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
+        const yakinKritikC = (tekKritik && B.yakinMenzil) ? (B.kritikHasarC || 1.15) : 1;
         const sapmaliBaz = hasarSapma(B.hasar || AYAR.hasar);
-        const vurusDmg = Math.max(1, Math.round(sapmaliBaz * (1 + kritikEkOran)));
+        const vurusDmg = Math.max(1, Math.round(sapmaliBaz * (1 + kritikEkOran) * yakinKritikC));
 
         if (ag.bagli) {
           // Sunucu-yetkili ortak NPC vuruşu: çarpışmayı kontrol et, sunucuya gönder, anlık his ver!

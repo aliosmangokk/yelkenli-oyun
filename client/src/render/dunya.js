@@ -235,8 +235,8 @@ void main(){
   const bulutlar = [];
   for (let i = 0; i < BULUT_SAYI; i++) {
     bulutlar.push({
-      x: (Math.random() - .5) * 600,
-      z: (Math.random() - .5) * 600,
+      x: (Math.random() - .5) * 1050,
+      z: (Math.random() - .5) * 1050,
       y: 30 + Math.random() * 8,
       sx: 40 + Math.random() * 45,
       sz: 30 + Math.random() * 30

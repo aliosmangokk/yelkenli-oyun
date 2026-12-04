@@ -1,6 +1,6 @@
 // Sunucu-taraflı piksel-doğru ada siluet maskeleri (client/src/render/dunya.js ile birebir eşleşir)
 // Otomatik üretildi: 10 ada × 200px genişlik 1-bit alfa maskesi (alpha > 150) + kamera izdüşüm vektörleri.
-import { karaAyarla } from './sim.js';
+import { karaAyarla, ADALAR } from './sim.js';
 
 const SAG_X = -0.9778024140774095;
 const SAG_Z = 0.20952908873087345;
@@ -115,8 +115,8 @@ function b64Coz(b64) {
 export function sunucuKaraKur() {
   if (kuruldu) return;
   kuruldu = true;
-  const veri = HAM_MASKELER.map(m => ({
-    x: m.x, z: m.z, en: m.en, boy: m.boy, kw: m.kw, kh: m.kh, bits: b64Coz(m.b64)
+  const veri = HAM_MASKELER.map((m, i) => ({
+    x: ADALAR[i]?.[0] ?? m.x, z: ADALAR[i]?.[1] ?? m.z, en: m.en, boy: m.boy, kw: m.kw, kh: m.kh, bits: b64Coz(m.b64)
   }));
 
   const karaMi = (A, x, z) => {

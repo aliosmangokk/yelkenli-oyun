@@ -59,6 +59,7 @@ export function gulleHavuzKur(S) {
       canCalma: 0,
       zirhDelme: 0,
       kaynak: null,
+      aticiId: '',
       hedefTip: '',
       hedefId: '',
       sapX: 0,
@@ -119,6 +120,7 @@ export function gulleHavuzKur(S) {
     B.canCalma = veri.canCalma || 0;
     B.zirhDelme = veri.zirhDelme || 0;
     B.kaynak = kaynak;
+    B.aticiId = veri.aticiId || '';
     B.hedefTip = veri.hedefTip || '';
     B.hedefId = veri.hedefId || '';
     B.sapX = veri.sapX || 0;
@@ -136,6 +138,27 @@ export function gulleHavuzKur(S) {
       if (B.kaynak === kaynak) {
         B.aktif = false;
         B.kaynak = null;
+        B.aticiId = '';
+        B.hedefTip = '';
+        B.hedefId = '';
+        aktifListe[a] = aktifListe[--aktifSayi];
+        bosYigin[bosUst++] = idx;
+        silinen++;
+      }
+    }
+    return silinen;
+  }
+
+  function aticiTemizle(id) {
+    if (!id) return 0;
+    let silinen = 0;
+    for (let a = aktifSayi - 1; a >= 0; a--) {
+      const idx = aktifListe[a];
+      const B = slotlar[idx];
+      if (B.aticiId === id) {
+        B.aktif = false;
+        B.kaynak = null;
+        B.aticiId = '';
         B.hedefTip = '';
         B.hedefId = '';
         aktifListe[a] = aktifListe[--aktifSayi];
@@ -224,6 +247,7 @@ export function gulleHavuzKur(S) {
     ekle,
     adim,
     kaynakTemizle,
+    aticiTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
     get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0); },

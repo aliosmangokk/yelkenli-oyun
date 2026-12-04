@@ -78,45 +78,72 @@ export function bossGemisi(ana, stil = {}) {
 const AILE_MAT_HAVUZU = new Map();
 const AILE_PROTO_HAVUZU = new Map();
 
-function aileMateryalAl(aile, gt) {
-  const anahtar = `${aile.id}:${gt?.id || 'varsayilan'}`;
+function aileMateryalAl(aile, gt, kt) {
+  const boya = kt?.boya || aile.boya || gt?.boya || null;
+  const yelkenOpt = kt?.yelken || null;
+  const anahtar = `${aile.id}:${gt?.id || 'v'}:${boya?.id || 'b'}:${yelkenOpt?.paketId || 'duz'}`;
   let set = AILE_MAT_HAVUZU.get(anahtar);
   if (set) return set;
 
   let kaplamaMat = HD_MESE_GOVDE;
   let guverteMat = HD_MESE_GUVERTE;
   let altinMat = SABIT.altin;
-  if (gt?.boya) {
-    const gd = govdeDokusu(gt.boya);
+  if (boya) {
+    const gd = govdeDokusu(boya);
     gd.anisotropy = 8;
     kaplamaMat = new THREE.MeshStandardMaterial({
       map: gd,
-      roughness: gt.boya.bitis === 'lake' ? .38 : .52,
-      metalness: gt.boya.bitis === 'zirhli' ? .32 : .12
+      roughness: boya.bitis === 'lake' ? .38 : boya.bitis === 'zirhli' ? .42 : .52,
+      metalness: boya.bitis === 'zirhli' ? .34 : .12
     });
     kaplamaMat.polygonOffset = true;
     kaplamaMat.polygonOffsetFactor = 1;
     kaplamaMat.polygonOffsetUnits = 1;
-    const guvD = guverteDokusu(gt.boya.guverte || gt.boya.govde || '#4c3828');
+    const guvD = guverteDokusu(boya.guverte || boya.govde || '#4c3828');
     guvD.anisotropy = 8;
     guverteMat = new THREE.MeshStandardMaterial({ map: guvD, roughness: .88 });
     guverteMat.polygonOffset = true;
     guverteMat.polygonOffsetFactor = 1;
     guverteMat.polygonOffsetUnits = 1;
     altinMat = new THREE.MeshStandardMaterial({
-      color: gt.boya.susleme || '#e0a920',
+      color: boya.susleme || '#e0a920',
       roughness: .35,
-      metalness: .58
+      metalness: boya.bitis === 'zirhli' ? .68 : .58
     });
   }
 
-  const yelkenMat = new THREE.MeshStandardMaterial({
-    color: aile.yelkenRenk ?? 0xefe9dc,
-    roughness: .82,
-    side: THREE.DoubleSide,
-    emissive: aile.yelkenKoyu || '#1a120a',
-    emissiveIntensity: .14
-  });
+  let yelkenMat;
+  if (yelkenOpt?.paketId) {
+    const f = yelkenOpt.float ?? 0.04;
+    const yd = floatYelkenDokusu({
+      gorselId: yelkenOpt.paketId,
+      temelRenk: boya?.govde || '#141214',
+      amblem: boya?.susleme || '#ff8a48',
+      amblem2: '#ffe29a',
+      desen: 'gunes',
+      float: f,
+      tohum: 701
+    });
+    yelkenMat = new THREE.MeshStandardMaterial({
+      map: yd,
+      emissiveMap: yd,
+      color: 0xffffff,
+      emissive: 0xffffff,
+      emissiveIntensity: f < .10 ? .16 : .06,
+      roughness: f < .10 ? .56 : .82,
+      metalness: f < .10 ? .08 : 0,
+      side: THREE.DoubleSide,
+      alphaTest: .42
+    });
+  } else {
+    yelkenMat = new THREE.MeshStandardMaterial({
+      color: aile.yelkenRenk ?? 0xefe9dc,
+      roughness: .82,
+      side: THREE.DoubleSide,
+      emissive: aile.yelkenKoyu || '#1a120a',
+      emissiveIntensity: .14
+    });
+  }
   const bayrakMat = new THREE.MeshStandardMaterial({
     color: aile.bayrakRenk ?? 0xc82820,
     emissive: aile.bayrakRenk ?? 0xc82820,
@@ -125,9 +152,28 @@ function aileMateryalAl(aile, gt) {
     roughness: .68
   });
 
-  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat };
+  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya };
   AILE_MAT_HAVUZU.set(anahtar, set);
   return set;
+}
+
+export function aileYelkenleriniTazele() {
+  for (const set of AILE_MAT_HAVUZU.values()) {
+    if (!set.yelkenOpt?.paketId) continue;
+    const f = set.yelkenOpt.float ?? 0.04;
+    if (set.yelkenMat.map) set.yelkenMat.map.dispose();
+    const yd = floatYelkenDokusu({
+      gorselId: set.yelkenOpt.paketId,
+      temelRenk: set.boya?.govde || '#141214',
+      amblem: set.boya?.susleme || '#ff8a48',
+      amblem2: '#ffe29a',
+      desen: 'gunes',
+      float: f,
+      tohum: 701
+    });
+    set.yelkenMat.map = set.yelkenMat.emissiveMap = yd;
+    set.yelkenMat.needsUpdate = true;
+  }
 }
 
 export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
@@ -151,7 +197,7 @@ export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
     const arma = yelkenArmasiYap({ ...armaDna, govdeUzunluk: uC });
     grup.add(govde, arma.grup);
 
-    const mat = aileMateryalAl(aile, gt);
+    const mat = aileMateryalAl(aile, gt, kt);
     grup.traverse(o => {
       if (!o.isMesh) return;
       if (o.geometry === arma.bayrakG || o.userData?.bayrak) {

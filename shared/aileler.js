@@ -1,45 +1,87 @@
 // Batık İmparatorluk (Seçenek 4) — Yaşayan Korsan Aileleri & Ada Kale Savunma Kayıt Defteri.
 // Modüler yapı: İleride NPC Ailesi Simülatörü'nden çıkacak özel temalar doğrudan KORSAN_AILELERI dizisine takılabilir.
+import { ADALAR } from './sim.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
 export const MAX_TOPLAM_NPC = 20;
 
+const KARA_LOTUS_BOYA = {
+  id: 'obsidyen_kor',
+  ad: 'Obsidyen & Kor',
+  bitis: 'zirhli',
+  govde: '#141214',
+  guverte: '#241a18',
+  serit: '#d65a28',
+  susleme: '#ff8a48',
+  direk: '#0e0c0d'
+};
+
 export const KORSAN_AILELERI = [
   {
     id: 'lotus',
-    ad: 'Lotusun Koruyucuları',
-    kisaAd: 'Lotus',
+    ad: 'Kara Lotus Hanedanı',
+    kisaAd: 'Kara Lotus',
     harf: 'L',
     adaIdx: 2,
-    merkezX: -290,
-    merkezZ: -105,
-    devriyeMinR: 68,
-    devriyeMaxR: 136,
-    takipMaxR: 155,
-    alarmMenzil: [148, 108, 76],
-    renkHex: '#2de09b',
-    yelkenRenk: 0xcff7e3,
-    yelkenKoyu: '#167a52',
-    bayrakRenk: 0x1fd18a,
-    dogusRenk: 0x3ef5a8,
-    halkaRenk: 0x2de09b,
-    govdeTip: 'osmanli_cektiri',
+    merkezX: ADALAR[2][0],
+    merkezZ: ADALAR[2][1],
+    devriyeMinR: 74,
+    devriyeMaxR: 165,
+    takipMaxR: 190,
+    alarmMenzil: [178, 132, 92],
+    renkHex: '#ff7a38',
+    yelkenRenk: 0x241d1c,
+    yelkenKoyu: '#d65a28',
+    bayrakRenk: 0xff6e30,
+    dogusRenk: 0xff7a38,
+    halkaRenk: 0xff6e30,
+    govdeTip: 'okyanus_hukumdari',
+    boya: KARA_LOTUS_BOYA,
     kademeler: [
       {
-        kademe: 1, sv: 2, ad: 'SV.2 LOTUS GÖZCÜSÜ', tip: 'korsan',
-        maxHp: 135, bazHasar: 9, olcek: 0.94, altin: 85, xp: 52, inci: 0, inciKademe: false, muhimmat: 'demir',
-        armaDna: { govdeTip: 'zumrut_kesif', direkTip: '2', kat: 1, kesim: 'latin', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.02, kavis: 1.12 }
+        kademe: 1, sv: 2, ad: 'SV.2 KÜL LOTUSU GÖZCÜSÜ', rol: 'gozcu', tip: 'korsan',
+        maxHp: 80, bazHasar: 6, olcek: 1.40, altin: 95, xp: 58, inci: 0, inciKademe: false, muhimmat: 'demir',
+        boya: KARA_LOTUS_BOYA,
+        yelken: { paketId: 'kara_lotus', float: 0.04 },
+        armaDna: {
+          govdeTip: 'okyanus_hukumdari', direkTip: '2', kat: 2, kesim: 'kemer',
+          yanKanat: 'ara', pruva: 'uclu', tepe: 'imparator',
+          yelkenOlcek: 1.27, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
+        }
       },
       {
-        kademe: 2, sv: 3, ad: 'SV.3 LOTUS MUHAFIZI', tip: 'korsan',
-        maxHp: 235, bazHasar: 13, olcek: 1.12, altin: 160, xp: 92, inci: 0, inciKademe: true, muhimmat: 'zincir',
-        armaDna: { govdeTip: 'osmanli_cektiri', direkTip: '3', kat: 1, kesim: 'kemer', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.12, kavis: 1.16 }
+        kademe: 2, sv: 3, ad: 'SV.3 KOR LOTUS AKINCISI', rol: 'korsan', tip: 'korsan',
+        maxHp: 120, bazHasar: 8, olcek: 1.10, altin: 155, xp: 92, inci: 0, inciKademe: true, muhimmat: 'demir',
+        boya: KARA_LOTUS_BOYA,
+        yelken: { paketId: 'kara_lotus', float: 0.04 },
+        armaDna: {
+          govdeTip: 'okyanus_hukumdari', direkTip: '2', kat: 1, kesim: 'yelpaze',
+          yanKanat: 'yok', pruva: 'burun', tepe: 'flama',
+          yelkenOlcek: 1.43, kavis: 1.33, egimDeg: -1, govdeUzunluk: 1.28
+        }
       },
       {
-        kademe: 3, sv: 5, ad: 'SV.5 LOTUS BAŞRAHİBİ', tip: 'buyuk',
-        maxHp: 420, bazHasar: 18, olcek: 1.28, altin: 295, xp: 175, inci: 1, inciKademe: true, muhimmat: 'zincir',
-        armaDna: { govdeTip: 'osmanli_cektiri', direkTip: '3egik', kat: 2, kesim: 'kemer', yanKanat: 'ust', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.22, kavis: 1.20 }
+        kademe: 3, sv: 4, ad: 'SV.4 GÖLGE LOTUS KORVETİ', rol: 'korsan', tip: 'korsan',
+        maxHp: 170, bazHasar: 10, olcek: 1.44, altin: 235, xp: 145, inci: 0, inciKademe: true, muhimmat: 'zincir',
+        boya: KARA_LOTUS_BOYA,
+        yelken: { paketId: 'kara_lotus', float: 0.04 },
+        armaDna: {
+          govdeTip: 'okyanus_hukumdari', direkTip: '3', kat: 2, kesim: 'latin',
+          yanKanat: 'ara', pruva: 'burun', tepe: 'flama',
+          yelkenOlcek: 1.22, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
+        }
+      },
+      {
+        kademe: 4, sv: 6, ad: 'SV.6 KARA LOTUS HÜKÜMDARI', rol: 'korsan', tip: 'buyuk',
+        maxHp: 220, bazHasar: 12, olcek: 1.52, altin: 340, xp: 210, inci: 1, inciKademe: true, muhimmat: 'alev',
+        boya: KARA_LOTUS_BOYA,
+        yelken: { paketId: 'kara_lotus', float: 0.04 },
+        armaDna: {
+          govdeTip: 'okyanus_hukumdari', direkTip: '3', kat: 1, kesim: 'duz',
+          yanKanat: 'ara', pruva: 'cift', tepe: 'sade',
+          yelkenOlcek: 1.63, kavis: 1.25, egimDeg: 6, govdeUzunluk: 1.28
+        }
       }
     ]
   },
@@ -49,18 +91,18 @@ export const KORSAN_AILELERI = [
     kisaAd: 'Uzak Doğu',
     harf: 'U',
     adaIdx: 1,
-    merkezX: 285,
-    merkezZ: -110,
-    devriyeMinR: 66,
-    devriyeMaxR: 136,
-    takipMaxR: 155,
-    alarmMenzil: [148, 108, 76],
-    renkHex: '#ff8533',
+    merkezX: ADALAR[1][0],
+    merkezZ: ADALAR[1][1],
+    devriyeMinR: 72,
+    devriyeMaxR: 165,
+    takipMaxR: 190,
+    alarmMenzil: [178, 132, 92],
+    renkHex: '#f5b841',
     yelkenRenk: 0xf7dca6,
     yelkenKoyu: '#9e2418',
-    bayrakRenk: 0xff5722,
-    dogusRenk: 0xff8c38,
-    halkaRenk: 0xff7b2e,
+    bayrakRenk: 0xff9822,
+    dogusRenk: 0xffb838,
+    halkaRenk: 0xf5b841,
     govdeTip: 'dogu_cunk',
     kademeler: [
       {
@@ -86,12 +128,12 @@ export const KORSAN_AILELERI = [
     kisaAd: 'Kızılbaşlar',
     harf: 'K',
     adaIdx: 5,
-    merkezX: 315,
-    merkezZ: 265,
-    devriyeMinR: 54,
-    devriyeMaxR: 130,
-    takipMaxR: 148,
-    alarmMenzil: [144, 104, 72],
+    merkezX: ADALAR[5][0],
+    merkezZ: ADALAR[5][1],
+    devriyeMinR: 60,
+    devriyeMaxR: 155,
+    takipMaxR: 180,
+    alarmMenzil: [170, 125, 86],
     renkHex: '#ff3b3b',
     yelkenRenk: 0xd9443b,
     yelkenKoyu: '#3d0909',

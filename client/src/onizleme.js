@@ -456,6 +456,7 @@ npcEkleBtn?.addEventListener('click', () => {
     },
     yelken: {
       paketId: durum.paketId,
+      dosyaAd: PAKETLER[durum.paketId]?.dosyaAd || null,
       float: durum.fl
     }
   };

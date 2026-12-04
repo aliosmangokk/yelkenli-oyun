@@ -152,6 +152,7 @@ declare module "*shared/aileler.js" {
     kademe: number;
     sv: number;
     ad: string;
+    rol?: string;
     tip: string;
     maxHp: number;
     bazHasar: number;
@@ -161,6 +162,8 @@ declare module "*shared/aileler.js" {
     inci: number;
     inciKademe: boolean;
     muhimmat: string;
+    boya?: Record<string, any>;
+    yelken?: { paketId: string; float: number };
     armaDna: Record<string, any>;
   }
   export interface KorsanAilesiTanim {
@@ -182,6 +185,7 @@ declare module "*shared/aileler.js" {
     dogusRenk: number;
     halkaRenk: number;
     govdeTip: string;
+    boya?: Record<string, any>;
     kademeler: AileKademeTanim[];
   }
   export const KORSAN_AILELERI: KorsanAilesiTanim[];

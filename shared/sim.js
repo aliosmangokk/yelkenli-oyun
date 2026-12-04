@@ -22,8 +22,8 @@ export const AYAR = {
   ficiOmur: 32,             // 6: suda kalma süresi (sn)
   yelkenDusmeSansi: .65,    // düşman batırıldığında ekipman düşme olasılığı (%65)
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
-  menzilMax: 95,            // referans menzil çemberi (toplar kendi menzil değerini kullanır)
-  kilitMenzil: 135,         // hedef kilidi bu mesafenin dışına çıkınca bozulur
+  menzilMax: 96,            // referans menzil çemberi (toplar kendi menzil değerini kullanır)
+  kilitMenzil: 150,         // hedef kilidi bu mesafenin dışına çıkınca bozulur
   kilitYaricap: 14,         // fare düşmana bu kadar yakınsa düşmana kilitlenir
   solBekleme: 2,            // Q: sol borda bekleme süresi (sn) — ileride topun kalitesine göre değişecek
   ortaBekleme: 3.5,         // W: ağır merkez salvo bekleme süresi (sn) — her yöne ateş eder
@@ -45,25 +45,25 @@ export function hasarSapma(baz, rnd = Math.random) {
 }
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
 // Adalar: x, z, yaklaşık çarpışma yarıçapı (asıl piksel-doğru çarpışma adaMaskeleri.js + dunya.js siluetinden gelir).
-// 0: 3.04× Altın Hilal İmparatorluk Kale Limanı (Başlangıç Başkenti) · 1–2: Bölgesel Kaleler · 3–9: 7 Hikâyeli Korsan Adası
+// Genişletilmiş Takımada (YARICAP = 600): Her ada arasında 215m–490m ferah açık deniz koridoru!
 export const ADALAR = [
-  [0, -175, 98],     // 0: 01 — Altın Hilal İmparatorluk Kale Limanı (248m · %50 kompakt · 29.8m kapı!)
-  [285, -110, 58],   // 1: 02 — Güneş Burcu Tersane Kalesi
-  [-290, -105, 60],  // 2: 03 — Kızıl Kuleli Akdeniz Armada Limanı
-  [-195, 145, 42],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
-  [190, 140, 40],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
-  [315, 265, 44],    // 5: 06 — Sönmeyen Volkan & Obsidyen Top Dökümhanesi
-  [-305, 260, 42],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
-  [165, 15, 38],     // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
-  [-160, 35, 40],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
-  [10, 260, 42]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
+  [0, -270, 98],     // 0: 01 — Demir Taç Tersanesi (Başlangıç Başkenti · dz = -95 kaydırıldı)
+  [445, -170, 58],   // 1: 02 — Uzak Doğu Tarikatı Kalesi
+  [-450, -165, 60],  // 2: 03 — Kara Lotus Hanedanı Kalesi
+  [-310, 225, 42],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
+  [300, 215, 40],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
+  [475, 390, 44],    // 5: 06 — Kara Kanlı Kızılbaşlar Volkan Kalesi
+  [-475, 395, 42],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
+  [245, 0, 38],      // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
+  [-245, 20, 40],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
+  [15, 410, 42]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
 ];
-// Başlangıç limanı: 248m kompakt Altın Hilal İmparatorluk Limanı — 21.7m havuz payı, 29.8m ikiz kapı kanalı
+// Başlangıç limanı: Demir Taç Tersanesi (Ada 0 ile birebir dz = -95 kaydırılmış havuz & kapı kanalı!)
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: 6, z: -138, h: -1.323 },
+  baslangic: { x: 6, z: -233, h: -1.323 },
   duvarlar: [],
-  guvenli: { x: 12, z: -116, r: 58 }
+  guvenli: { x: 12, z: -211, r: 58 }
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -296,6 +296,7 @@ export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat =
   if (kilitli && d > menzil + 3) {
     return { hata: 'menzilDisi', mesafe: Math.round(d), menzil, borda: bordaAd };
   }
+  const yakinMenzil = d <= menzil * 0.5; // Mevcut topların maks menzilinin yarısı ve içi: +%25 kritik şans & +%15 kritik hasar!
   if (d > menzil) { tx = s.x + dx / d * menzil; tz = s.z + dz / d * menzil; }
 
   const muhCarpan = (muhimmat === 'alev' ? 1.3 : muhimmat === 'zincir' ? .88 : 1) * (s.gemiHasarC || 1);
@@ -304,16 +305,24 @@ export function bordaAtis(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat =
     s[cd] = bs.dolum;
     const gulleler = salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir, 1, muhimmat, bs.gulleSayi, {
       gulleHasar: Math.max(2, Math.round(bs.gulleHasar * muhCarpan)),
-      isabet: bs.isabet,
+      isabet: bs.isabet ?? 80,
       kritik: bs.kritik,
       canCalma: bs.canCalma,
-      zirhDelme: bs.zirhDelme
+      zirhDelme: bs.zirhDelme,
+      yakinMenzil
     });
-    return { gulleler, tx, tz, menzil };
+    return { gulleler, tx, tz, menzil, yakinMenzil };
   }
   const dc = s.dolumCarpan || 1, hc = (s.hasarCarpan || 1) * muhCarpan;
   s[cd] = (yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme) * dc;
-  return { gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir, hc, muhimmat), tx, tz, menzil };
+  return {
+    gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir, hc, muhimmat, 0, {
+      isabet: 80,
+      kritik: 12.5,
+      yakinMenzil
+    }),
+    tx, tz, menzil, yakinMenzil
+  };
 }
 export function kalkanAc(s) {
   if (s.hp > 0 && s.shCd <= 0) { s.sh = AYAR.kalkanSure; s.shCd = AYAR.kalkanBekleme; return true; }
@@ -323,23 +332,27 @@ export function kalkanAc(s) {
 export const yayYuksekligi = r => 3 + r * .15;
 const gs = rnd => (rnd() + rnd() + rnd() - 1.5) * 1.4;
 
-// Salvo: Q/E borda (Altın Top %60, İnci Top %75 gerçek isabet oranıyla isabet veya yakın su sıçraması!), W ön ağır salvo.
+// Salvo: %80 gerçek isabet oranı (%20 sapma!), yarım menzil içinde +%25 kritik şansı & +%15 kritik hasarı!
 export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agir = false, hasarCarpan = 1, muhimmat = 'demir', adet = 0, stat = null) {
   const rr = Math.max(1, Math.hypot(tx - x0, tz - z0)), n = adet || (agir ? 3 : 4 + Math.floor(rnd() * 3)), dx = (tx - x0) / rr, dz = (tz - z0) / rr;
   const hx = Math.cos(h0), hz = -Math.sin(h0), sx = Math.sin(h0), sz = Math.cos(h0), sg = Math.sign(dx * sx + dz * sz) || 1;
-  const isabetOran = stat?.isabet ?? null;
+  const isabetOran = stat?.isabet ?? (sahip === 'p' ? 80 : null);
+  const yakinMenzil = !!stat?.yakinMenzil;
   const dar = agir ? .64 : 1, out = [];
   const bazHasar = stat?.gulleHasar ?? Math.round((agir ? AYAR.ortaHasar : AYAR.hasar) * hasarCarpan);
+  const bazKritik = stat?.kritik || 0;
   for (let i = 0; i < n; i++) {
     const off = agir ? (i - (n - 1) / 2) * 1.1 : (i / Math.max(1, n - 1) - .5) * 8.2 + (rnd() - .5) * .6;
     let a, l, vururMu = true;
     if (isabetOran !== null) {
       vururMu = rnd() * 100 < isabetOran;
       if (vururMu) {
-        const sl = (.75 + rr * .025) * dar, sa = (.55 + rr * .02) * dar;
-        a = gs(rnd) * sa; l = gs(rnd) * sl;
+        // İsabet zarı (%80) tuttu: güverte genişliği içinde sıkı oturum → gövdeden sekme/ıska yok!
+        const sl = (.55 + rr * .014) * dar, sa = (.42 + rr * .012) * dar;
+        a = Math.max(-2.1, Math.min(2.1, gs(rnd) * sa));
+        l = Math.max(-2.1, Math.min(2.1, gs(rnd) * sl));
       } else {
-        // Iska gülle: hedef geminin hemen yanına suya düşüp net sıçrama bırakır!
+        // %20 Sapma (ıska): hedef geminin hemen yanına suya düşüp net sıçrama bırakır!
         const yonA = rnd() < .5 ? -1 : 1, yonL = rnd() < .5 ? -1 : 1;
         a = yonA * (4.8 + rnd() * 4.2);
         l = yonL * (6.2 + rnd() * 5.2);
@@ -358,7 +371,9 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
       ft: AYAR.ucusSure * (.85 + .15 * Math.min(1, rr / AYAR.menzilMax)) * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid,
       hasar: bazHasar,
-      kritikSans: stat?.kritik || 0,
+      kritikSans: bazKritik + (yakinMenzil ? 25 : 0),
+      kritikHasarC: yakinMenzil ? 1.15 : 1.0,
+      yakinMenzil,
       canCalma: stat?.canCalma || 0,
       zirhDelme: stat?.zirhDelme || 0,
       agir: agir || muhimmat === 'alev', cikti: false
@@ -427,16 +442,16 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
     for (let k = 0; k < 72; k++) {
       const a = bazAci !== null && k < 28 ? bazAci + (rnd() - .5) * 1.4 : rnd() * 6.283;
       const r = minR + rnd() * (maxR - minR);
-      const nx = Math.max(-352, Math.min(352, E.evX + Math.cos(a) * r));
-      const nz = Math.max(-352, Math.min(352, E.evZ + Math.sin(a) * r));
+      const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
+      const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
       if (!adaya(nx, nz, 15) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
     }
     if (!bulundu) {
       // Güvenli yedek: kalenin harita merkezine bakan açık deniz yönü
       const aMerkez = Math.atan2(-E.evZ, -E.evX);
       for (let r = minR; r <= maxR + 30; r += 10) {
-        const nx = Math.max(-352, Math.min(352, E.evX + Math.cos(aMerkez) * r));
-        const nz = Math.max(-352, Math.min(352, E.evZ + Math.sin(aMerkez) * r));
+        const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(aMerkez) * r));
+        const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(aMerkez) * r));
         if (!adaya(nx, nz, 12) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
       }
     }
@@ -444,8 +459,8 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
     const minR = E.tip === 'boss' ? 95 : E.tip === 'kraken' ? 82 : ilk ? 68 : 74;
     for (let k = 0; k < 56; k++) {
       const a = rnd() * 6.283, r = minR + rnd() * (65 + k * 3.5);
-      const nx = Math.max(-352, Math.min(352, p.x + Math.cos(a) * r));
-      const nz = Math.max(-352, Math.min(352, p.z + Math.sin(a) * r));
+      const nx = Math.max(-575, Math.min(575, p.x + Math.cos(a) * r));
+      const nz = Math.max(-575, Math.min(575, p.z + Math.sin(a) * r));
       if (!adaya(nx, nz, 18) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
     }
   }
@@ -490,21 +505,21 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
           // Bölge içi hedefe borda açısıyla yaklaş ama asla kale halkasını aşma!
           const a = rnd() * 6.283;
           const r = 34 + rnd() * 34;
-          wx = Math.max(-352, Math.min(352, p.x + Math.cos(a) * r));
-          wz = Math.max(-352, Math.min(352, p.z + Math.sin(a) * r));
+          wx = Math.max(-575, Math.min(575, p.x + Math.cos(a) * r));
+          wz = Math.max(-575, Math.min(575, p.z + Math.sin(a) * r));
           if (Math.hypot(wx - E.evX, wz - E.evZ) > maxR) continue;
         } else {
           const a = rnd() * 6.283;
           const r = minR + rnd() * (maxR - minR);
-          wx = Math.max(-352, Math.min(352, E.evX + Math.cos(a) * r));
-          wz = Math.max(-352, Math.min(352, E.evZ + Math.sin(a) * r));
+          wx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
+          wz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
         }
         if (!adaya(wx, wz, 15) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
       }
       if (!secildi) {
         const aMerkez = Math.atan2(-E.evZ, -E.evX);
-        E.wx = Math.max(-352, Math.min(352, E.evX + Math.cos(aMerkez) * (minR + 18)));
-        E.wz = Math.max(-352, Math.min(352, E.evZ + Math.sin(aMerkez) * (minR + 18)));
+        E.wx = Math.max(-575, Math.min(575, E.evX + Math.cos(aMerkez) * (minR + 18)));
+        E.wz = Math.max(-575, Math.min(575, E.evZ + Math.sin(aMerkez) * (minR + 18)));
       }
       E.wt = tasmaAsildi ? 4.0 : 5.5 + rnd() * 4;
     } else {
@@ -512,8 +527,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       for (let k = 0; k < 28; k++) {
         const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
         const r = kaciyor ? 115 + rnd() * 65 : (E.tip === 'boss' || E.tip === 'buyuk' ? 85 : 60) + rnd() * (65 + k * 4);
-        const wx = Math.max(-352, Math.min(352, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
-        const wz = Math.max(-352, Math.min(352, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
+        const wx = Math.max(-575, Math.min(575, (kaciyor ? E.x : p.x) + Math.cos(a) * r));
+        const wz = Math.max(-575, Math.min(575, (kaciyor ? E.z : p.z) + Math.sin(a) * r));
         if (!adaya(wx, wz, 16) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
       }
       if (!secildi) { E.wx = 30; E.wz = 20; }
