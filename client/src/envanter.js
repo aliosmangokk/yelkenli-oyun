@@ -9,6 +9,7 @@ import topSv2Img from './assets/toplar/top_sv2.png';
 import topSv3Img from './assets/toplar/top_sv3.png';
 import topSv4Img from './assets/toplar/top_sv4.png';
 import topSv5Img from './assets/toplar/top_sv5.png';
+import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
@@ -57,49 +58,9 @@ export const FLOAT_KADEMELER = [
 ];
 export const FLOAT_SIRA = [4, 3, 2, 1, 0]; // Soldan sağa: SV.1 → SV.2 → SV.3 → SV.4 → SV.5
 
-// Mevcut dikey asılı sancak üzerine çapraz gemi zincirleri + kademeli pirinç/altın/taçlı kilit katmanı!
-function sancakKilitSVG(sv, siradakiMi) {
-  const zincirRenk = sv >= 5 ? '#c9983c' : sv === 4 ? '#9e7d44' : '#4a525c';
-  const zincirPar = sv >= 5 ? '#ffe394' : sv === 4 ? '#dfbe78' : '#85909e';
-  const kilitGovde = sv >= 5 ? '#e5b540' : sv === 4 ? '#c4963e' : sv === 3 ? '#9a7540' : '#a8844c';
-  const kilitKenar = sv >= 5 ? '#fff0a8' : sv === 4 ? '#f2d080' : '#d6b472';
-  const tac = sv >= 5
-    ? `<path d="M46 72 L49 58 L56 64 L60 54 L64 64 L71 58 L74 72 Z" fill="url(#kl_${sv})" stroke="#2a1604" stroke-width="1.8" stroke-linejoin="round"/>
-       <circle cx="60" cy="53" r="2.2" fill="#fff4bd"/><circle cx="49" cy="57" r="1.8" fill="#ffe28a"/><circle cx="71" cy="57" r="1.8" fill="#ffe28a"/>`
-    : '';
-  const halka = siradakiMi
-    ? `<circle cx="60" cy="86" r="30" fill="none" stroke="#ffd870" stroke-width="2.6" opacity=".92"/>
-       <circle cx="60" cy="86" r="34" fill="none" stroke="#ffbe42" stroke-width="1.2" stroke-dasharray="4 4" opacity=".65"/>`
-    : '';
-  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="kl_${sv}" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${kilitKenar}"/>
-        <stop offset="52%" stop-color="${kilitGovde}"/>
-        <stop offset="100%" stop-color="#3c260e"/>
-      </linearGradient>
-    </defs>
-    <g stroke="#0c0e12" stroke-width="8" stroke-linecap="round" opacity=".88">
-      <line x1="-6" y1="22" x2="126" y2="148"/>
-      <line x1="126" y1="22" x2="-6" y2="148"/>
-    </g>
-    <g stroke="${zincirRenk}" stroke-width="5" stroke-dasharray="9 6" stroke-linecap="round">
-      <line x1="-6" y1="22" x2="126" y2="148"/>
-      <line x1="126" y1="22" x2="-6" y2="148"/>
-    </g>
-    <g stroke="${zincirPar}" stroke-width="1.6" stroke-dasharray="5 10" stroke-linecap="round" opacity=".78">
-      <line x1="-6" y1="21" x2="126" y2="147"/>
-      <line x1="126" y1="21" x2="-6" y2="147"/>
-    </g>
-    ${halka}
-    <path d="M48 77 V67 C48 59 72 59 72 67 V77" fill="none" stroke="#181008" stroke-width="7.5" stroke-linecap="round"/>
-    <path d="M48 77 V67 C48 59 72 59 72 67 V77" fill="none" stroke="${kilitKenar}" stroke-width="4.2" stroke-linecap="round"/>
-    ${tac}
-    <rect x="42" y="75" width="36" height="31" rx="7" fill="url(#kl_${sv})" stroke="#1d1106" stroke-width="2.2"/>
-    <rect x="45.5" y="78.5" width="29" height="24" rx="4.5" fill="none" stroke="rgba(255,244,205,.38)" stroke-width="1.1"/>
-    <circle cx="60" cy="87.5" r="4.2" fill="#140c06"/>
-    <path d="M58 90 L56.8 98.5 H63.2 L62 90 Z" fill="#140c06"/>
-  </svg>`;
+// Mevcut dikey asılı sancak üzerinde TÜM kilitli seviyelerde (SV.2–SV.5) birebir aynı tutarlı demir zincir + pirinç kilit katmanı!
+function sancakKilitHTML() {
+  return `<div class="fv-kilit-katman"><img src="${kilitZincirImg}" alt="Kilitli" draggable="false"></div>`;
 }
 
 export const OZEL_YELKEN_PAKETLERI = [
@@ -1120,7 +1081,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
         ? `🔓 SV.${k.sv} Aç (${k.fiyat}İ)`
         : `🔒 ${k.fiyat} İnci Gerekli`;
       const btnSinif = seciliMi ? '' : sahipMi ? ' acik' : (siradakiMi && yetiyor) ? ' satin-al' : ' kilitli';
-      const kilitKatman = sahipMi ? '' : `<div class="fv-kilit-katman">${sancakKilitSVG(k.sv, siradakiMi)}</div>`;
+      const kilitKatman = sahipMi ? '' : sancakKilitHTML();
       return `
         <div class="fv-kart sancak-kart${seciliMi ? ' secili' : ''}${sahipMi ? '' : ' kilitli-kademe'}${siradakiMi ? ' siradaki-kademe' : ''}" data-fv-pid="${paket.id}" data-fv-idx="${idx}">
           <div class="fv-kart-ust">

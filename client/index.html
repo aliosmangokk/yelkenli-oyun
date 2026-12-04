@@ -436,13 +436,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .fv-sancak.mini .fv-halkalar span{width:7px;height:7px}
 .fv-kumas{width:94%;aspect-ratio:3/4;border-radius:2px 2px 5px 5px;overflow:hidden;position:relative;
   box-shadow:0 10px 22px rgba(0,0,0,.85),inset 0 0 12px rgba(0,0,0,.35);border:1px solid rgba(185,152,96,.38)}
-.fv-kumas img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s}
-.fv-kart.kilitli-kademe .fv-kumas img{filter:brightness(.44) saturate(.72) contrast(1.06)}
-.fv-kart.siradaki-kademe .fv-kumas img{filter:brightness(.58) saturate(.85)}
+.fv-kumas > img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .2s}
+.fv-kart.kilitli-kademe .fv-kumas > img{filter:brightness(.50) saturate(.78) contrast(1.04)}
+.fv-kart.siradaki-kademe .fv-kumas > img{filter:brightness(.62) saturate(.88)}
 .fv-kilit-katman{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%,rgba(8,10,14,.18) 0%,rgba(5,7,10,.64) 100%)}
-.fv-kilit-katman svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.92))}
-.fv-kart.siradaki-kademe .fv-kilit-katman svg{filter:drop-shadow(0 0 10px rgba(245,198,92,.58)) drop-shadow(0 4px 10px rgba(0,0,0,.92))}
+  background:radial-gradient(circle at 50% 50%,rgba(8,10,14,.14) 0%,rgba(5,7,10,.56) 100%)}
+.fv-kilit-katman img{width:106%;height:106%;object-fit:contain;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.92))}
+.fv-kart.siradaki-kademe .fv-kilit-katman img{filter:drop-shadow(0 0 10px rgba(245,198,92,.48)) drop-shadow(0 4px 10px rgba(0,0,0,.92))}
 .fv-govde{padding:8px 9px 9px;display:flex;flex-direction:column;gap:6px;flex:1}
 .fv-hikaye{font:500 10px/1.38 -apple-system,sans-serif;color:#d6c6a6;flex:1}
 .fv-fiyat-not{display:flex;flex-direction:column;gap:1px;padding:4px 6px;border-radius:2px;background:rgba(12,24,34,.75);border:1px solid rgba(110,200,245,.28)}
