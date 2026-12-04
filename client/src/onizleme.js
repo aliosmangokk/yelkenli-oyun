@@ -31,7 +31,15 @@ const BILINEN_META = {
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
   kraliyet_avci_3:      { etiket: '⚔ Avcı III',  temelRenk: '#1c2630', amblem: '#8ee6ff', amblem2: '#ffffff', desen: 'tac' },
-  ana_elit_1:           { etiket: '⚓ Beyaz Pamuk', temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula' }
+  ana_elit_1:           { etiket: '1 · Beyaz Pamuk',   temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula' },
+  elit_sv2:             { etiket: '2 · Altın Çapa',    temelRenk: '#6b4e24', amblem: '#e6e0d4', amblem2: '#f5d27a', desen: 'pusula' },
+  elit_gemi:            { etiket: '4 · Elit Sancak',   temelRenk: '#f0ece2', amblem: '#1c1c20', amblem2: '#ffe278', desen: 'tac' },
+  elit_sv5:             { etiket: '5 · Fırtına',       temelRenk: '#1f2836', amblem: '#8ce6ff', amblem2: '#ffffff', desen: 'simsek' },
+  elit_sv6:             { etiket: '6 · Kafatası Kr.',  temelRenk: '#1c2426', amblem: '#d8c492', amblem2: '#7effc0', desen: 'kurukafa' },
+  elit_sv7:             { etiket: '7 · Kan Çukuru',    temelRenk: '#6e1014', amblem: '#ff6448', amblem2: '#ffd4a0', desen: 'kurukafa' },
+  elit_sv8:             { etiket: '8 · Zehirli Cal.',  temelRenk: '#18381c', amblem: '#9cff4a', amblem2: '#e4ff9e', desen: 'kurukafa' },
+  kara_lotus:           { etiket: '9 · Kara Lotus',    temelRenk: '#1a1414', amblem: '#ff7a38', amblem2: '#ffd088', desen: 'gunes' },
+  elit_sv10:            { etiket: '10 · Efsane SV.10', temelRenk: '#1a1524', amblem: '#ffe266', amblem2: '#fff6c8', desen: 'tac' }
 };
 
 const PAKETLER = {};

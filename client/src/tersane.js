@@ -1,6 +1,6 @@
 import { seviyeGerek, rutbeAdi } from '../../shared/sim.js';
 import {
-  TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
+  kilitZincirImg, TOP_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
@@ -118,7 +118,17 @@ export function profilKur({ bildir, sesSeviye }) {
     if (!pkt || !k) return { ok: false, hata: 'Yelken seviyesi bulunamadı' };
     const anahtar = `${paketId}:${idx}`;
     if (p.sahipYelkenKademeler.includes(anahtar)) return { ok: true, paket: pkt, kademe: k, zaten: true };
-    // Kademeli seviye kilidi: SV.2..SV.5 açmak için bir önceki seviye açık olmalıdır!
+    if (!(p.sahipGemiler || []).includes('elit_gemi')) {
+      return { ok: false, hata: 'Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!' };
+    }
+    if (pkt.elitSira && pkt.elitSira > 1) {
+      const oncekiPkt = OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1);
+      const oncekiAcik = !oncekiPkt || FLOAT_KADEMELER.some((_, i) => p.sahipYelkenKademeler.includes(`${oncekiPkt.id}:${i}`));
+      if (!oncekiAcik) {
+        return { ok: false, hata: `Önce ${pkt.elitSira - 1}. Seviye (${oncekiPkt.ad}) yelkenini açmalısın!` };
+      }
+    }
+    // Kademeli seviye kilidi: SV.2..SV.3 açmak için bir önceki seviye açık olmalıdır!
     if (k.sv > 1) {
       const oncekiIdx = FLOAT_SIRA[k.sv - 2];
       if (!p.sahipYelkenKademeler.includes(`${paketId}:${oncekiIdx}`)) {
@@ -310,31 +320,54 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
       });
     } else if (sekme === 'yelken') {
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
+      const elitGemiVar = (v.sahipGemiler || []).includes('elit_gemi');
       const sv1Idx = FLOAT_SIRA[0];
       const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
+      const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
       const paketKartlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
+        const oncekiPkt = pkt.elitSira > 1 ? OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1) : null;
+        const siraAcik = elitGemiVar && (!oncekiPkt || paketAcikMi(oncekiPkt));
+        const zincirli = !elitGemiVar || (!siraAcik && acikSayi === 0);
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
-        const anaBtn = acikSayi > 0
+        const anaBtn = !elitGemiVar
+          ? `<button class="ter-btn yk-btn" data-elit-kilit="1" style="border-color:#a84838;color:#ffb4a4">⛓️ Kilitli</button>`
+          : acikSayi > 0
           ? `<button class="ter-btn inci yk-btn" data-paketbak="${pkt.id}">Yükselt (${acikSayi}/3)</button>`
+          : !siraAcik
+          ? `<button class="ter-btn yk-btn" data-sira-kilit="${pkt.elitSira - 1}" style="border-color:#7d6644;color:#cbb68f">⛓️ Önce ${pkt.elitSira - 1}. Sv</button>`
           : `<button class="ter-btn inci yk-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Satın Al (${sv1Fiyat}İ)</button>`;
-        return `<div class="yelken-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
-          <div class="yk-sol" style="border-color:${pkt.renkKod}">
+        const zincirKatman = zincirli
+          ? `<img src="${kilitZincirImg}" alt="Kilitli" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.92">`
+          : '';
+        return `<div class="yelken-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : zincirli ? '#5a3a30' : pkt.renkKod};opacity:${zincirli ? '.84' : '1'}">
+          <div class="yk-sol" style="position:relative;border-color:${pkt.renkKod}">
             <img src="${imgUrl}" alt="${pkt.ad}" draggable="false">
-            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">SV.${acikSayi}/3</span>
+            ${zincirKatman}
+            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : zincirli ? '#ff9c88' : '#8ceeff'}">${acikSayi > 0 ? `SV.${acikSayi}/3` : `${pkt.elitSira}. SV`}</span>
           </div>
           <div class="yk-sag">
             <b style="color:${pkt.renkKod}" title="${pkt.ad}">${pkt.kisaAd || pkt.ad}</b>
-            <small>SV.1→3 · 80–250İ</small>
+            <small>${!elitGemiVar ? '⛓️ Elit Gemi Gerekli' : `SV.1→3 · 80–250İ`}</small>
             <div class="yk-btnler">
               ${anaBtn}
             </div>
           </div>
         </div>`;
       }).join('');
+      const ustUyari = !elitGemiVar
+        ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak 10 Seviye Elit Yelkenlerin zincirlerini kır.</div>`
+        : `<div class="ter-ust-not"><b>★ 10 Seviye Elit Yelkenler (SV.1 → SV.3)</b> — 1. Seviye Beyaz Pamuk’tan 10. Seviye İmparator Efsanesi’ne kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Elit Yelkenler (SV.1 → SV.3)</b> — Her yelken <b>SV.1 Açık Deniz</b> ile açılır; <b>SV.2 Tuz Görmemiş</b> ve <b>SV.3 Tersane Çıkışı</b> seviyelerine yükseltilir.</div>
+        ${ustUyari}
         <div class="yelken-izgara">${paketKartlar}</div>`;
+
+      icerik.querySelectorAll('[data-elit-kilit]').forEach(b => b.addEventListener('click', () => {
+        bildir('⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!', '#ff8470');
+      }));
+      icerik.querySelectorAll('[data-sira-kilit]').forEach(b => b.addEventListener('click', () => {
+        bildir(`⛓️ Önce ${b.dataset.siraKilit}. Seviye Elit Yelkeni açmalısın!`, '#ffd27a');
+      }));
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
         const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === el.dataset.ypHover);

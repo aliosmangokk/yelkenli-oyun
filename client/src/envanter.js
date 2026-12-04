@@ -13,7 +13,7 @@ import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla };
+export { kilitZincirImg, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -53,166 +53,97 @@ function sancakKilitHTML() {
   return `<div class="fv-kilit-katman"><img src="${kilitZincirImg}" alt="Kilitli" draggable="false"></div>`;
 }
 
+// 10 Seviyeli Elit Gemi Yelken Koleksiyonu (1. Seviye Beyaz Pamuk → 10. Seviye Efsanevi · Adım adım açılır · Elit Gemi şartı!)
 export const OZEL_YELKEN_PAKETLERI = [
   {
-    id: 'kizil_korsan',
-    ad: 'Kızıl Korsan',
-    kisaAd: '☠ Kızıl Korsan',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'kizil_korsan',
-    temelRenk: '#85161e',
-    amblem: '#e8c45e',
-    amblem2: '#fff2b0',
-    desen: 'kurukafa',
-    renkKod: '#ff7864',
-    aciklama: 'Koyu kızıl kadife ipek yelken, ortada altın kurukafa & çapraz palalar. Her Float kademesi ayrı satın alınır.'
-  },
-  {
-    id: 'zumrut_kraken',
-    ad: 'Zümrüt Kraken',
-    kisaAd: '🧭 Zümrüt Kraken',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'zumrut_kraken',
-    temelRenk: '#0e6036',
-    amblem: '#e6c35a',
-    amblem2: '#fff0b2',
-    desen: 'pusula',
-    renkKod: '#5effb0',
-    aciklama: 'Zengin zümrüt ipek yelken, Kraken dokunaçlı altın pusula yıldızı. Her Float kademesi ayrı satın alınır.'
-  },
-  {
-    id: 'obsidyen_anka',
-    ad: 'Obsidyen Anka',
-    kisaAd: '🔥 Obsidyen Anka',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'obsidyen_anka',
-    temelRenk: '#171b22',
-    amblem: '#ffbe2e',
-    amblem2: '#ffe98a',
-    desen: 'gunes',
-    renkKod: '#ffd264',
-    aciklama: 'Kraliyet siyahı ipek yelken, alevli altın Anka arması ve oyma altın çerçeve. Her Float kademesi ayrı satın alınır.'
-  },
-  {
-    id: 'sancak_amiral',
-    ad: 'Sancak Amiral',
-    kisaAd: '👑 Sancak Amiral',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'sancak_amiral',
-    temelRenk: '#2a1d14',
-    amblem: '#f2ca68',
-    amblem2: '#fff2be',
-    desen: 'tac',
-    renkKod: '#ffe066',
-    aciklama: 'Sancak Amiral Gemisi’nin efsanevi özel sancağı (%4 Tersane Çıkışı doku). Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
-  },
-  {
-    id: 'sis_hayaleti_amiral',
-    ad: 'Sis Hayaleti Amiral',
-    kisaAd: '👻 Sis Hayaleti',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'sis_hayaleti_amiral',
-    temelRenk: '#263038',
-    amblem: '#c8e6f5',
-    amblem2: '#ffffff',
-    desen: 'tac',
-    renkKod: '#b8e8ff',
-    aciklama: 'Sis Hayaleti Amiral Gemisi’nin %4 Tersane Çıkışı efsanevi sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
-  },
-  {
-    id: 'kraliyet_avci_clipper',
-    ad: 'Kraliyet Avcı Clipper',
-    kisaAd: '⚔ Kraliyet Avcı',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'kraliyet_avci_clipper',
-    temelRenk: '#261816',
-    amblem: '#ff9c54',
-    amblem2: '#ffe4b8',
-    desen: 'tac',
-    renkKod: '#ff945c',
-    aciklama: 'Kraliyet Avcı Clipper’ın %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
-  },
-  {
-    id: 'kraliyet_avci_2',
-    ad: 'Kraliyet Avcı Sancağı II',
-    kisaAd: '⚔ Avcı Sancak II',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'kraliyet_avci_2',
-    temelRenk: '#2a1c14',
-    amblem: '#ffd264',
-    amblem2: '#fff4cc',
-    desen: 'tac',
-    renkKod: '#ffd264',
-    aciklama: 'Kraliyet Avcı Clipper II’nin %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
-  },
-  {
-    id: 'kraliyet_avci_3',
-    ad: 'Kraliyet Avcı Sancağı III',
-    kisaAd: '⚔ Avcı Sancak III',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'kraliyet_avci_3',
-    temelRenk: '#1c2630',
-    amblem: '#8ee6ff',
-    amblem2: '#ffffff',
-    desen: 'tac',
-    renkKod: '#8ee6ff',
-    aciklama: 'Kraliyet Avcı Clipper III’ün %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
-  },
-  {
-    id: 'elit_gemi',
-    ad: 'ELİT GEMİ Sancağı',
-    kisaAd: '★ ELİT Sancak',
-    fiyat: 120,
-    minFiyat: 25,
-    maxFiyat: 250,
-    para: 'inci',
-    gorselId: 'elit_gemi',
-    temelRenk: '#f0ece2',
-    amblem: '#1c1c20',
-    amblem2: '#ffe278',
-    desen: 'tac',
-    renkKod: '#ffe278',
-    aciklama: 'ELİT GEMİ’nin %4 Tersane Çıkışı özel 4K donanma sancağı.'
-  },
-  {
-    id: 'ana_elit_1',
-    ad: 'Beyaz Pamuk Yelken',
-    kisaAd: '⚓ Beyaz Pamuk',
-    fiyat: 80,
-    minFiyat: 80,
-    maxFiyat: 250,
-    para: 'inci',
+    id: 'ana_elit_1', elitSira: 1,
+    ad: 'Beyaz Pamuk Yelken', kisaAd: '1 · Beyaz Pamuk',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'ana_elit_1',
-    temelRenk: '#dde4ea',
-    amblem: '#1f4f82',
-    amblem2: '#ffffff',
-    desen: 'pusula',
+    temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula',
     renkKod: '#d8e8f8',
-    aciklama: 'Tüm gemilerin varsayılan Beyaz Pamuk Yelkeni (SV.1 Açık Deniz). SV.2 Tuz Görmemiş ve SV.3 Tersane Çıkışı seviyelerine yükseltilebilir.'
+    aciklama: '1. Seviye Elit Yelken — Tüm gemilerin giriş sancağı. SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı.'
+  },
+  {
+    id: 'elit_sv2', elitSira: 2,
+    ad: 'Altın Çapa Yelken', kisaAd: '2 · Altın Çapa',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv2',
+    temelRenk: '#6b4e24', amblem: '#e6e0d4', amblem2: '#f5d27a', desen: 'pusula',
+    renkKod: '#f0c868',
+    aciklama: '2. Seviye Elit Yelken — Eskitme altın deri çerçeveli, parlak gümüş çapa işlemeli seçkin donanma yelkeni.'
+  },
+  {
+    id: 'zumrut_kraken', elitSira: 3,
+    ad: 'Zümrüt Kraken', kisaAd: '3 · Zümrüt Kraken',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'zumrut_kraken',
+    temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula',
+    renkKod: '#5effb0',
+    aciklama: '3. Seviye Elit Yelken — Zümrüt denizlerin derinliklerinden yükselen Kraken armalı ipek sancak.'
+  },
+  {
+    id: 'elit_gemi', elitSira: 4,
+    ad: 'Elit Sancak', kisaAd: '4 · Elit Sancak',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_gemi',
+    temelRenk: '#f0ece2', amblem: '#1c1c20', amblem2: '#ffe278', desen: 'tac',
+    renkKod: '#ffe278',
+    aciklama: '4. Seviye Elit Yelken — Kraliyet elit donanmasının nişanı olan yüksek detaylı 4K amiral sancağı.'
+  },
+  {
+    id: 'elit_sv5', elitSira: 5,
+    ad: 'Fırtına Muhafızı', kisaAd: '5 · Fırtına Muhafızı',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv5',
+    temelRenk: '#1f2836', amblem: '#8ce6ff', amblem2: '#ffffff', desen: 'simsek',
+    renkKod: '#8ee6ff',
+    aciklama: '5. Seviye Elit Yelken — Fırtına dalgalarını yaran seçkin kaptanların orta kademe savaş sancağı.'
+  },
+  {
+    id: 'elit_sv6', elitSira: 6,
+    ad: 'Kafatası Kraken', kisaAd: '6 · Kafatası Kraken',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv6',
+    temelRenk: '#1c2426', amblem: '#d8c492', amblem2: '#7effc0', desen: 'kurukafa',
+    renkKod: '#76e8c8',
+    aciklama: '6. Seviye Elit Yelken — Kraken dokunaçlarıyla sarılı kurukafa arması, açık denizlerin korkulu rüyası.'
+  },
+  {
+    id: 'elit_sv7', elitSira: 7,
+    ad: 'Kırmızı Kan Çukuru', kisaAd: '7 · Kan Çukuru',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv7',
+    temelRenk: '#6e1014', amblem: '#ff6448', amblem2: '#ffd4a0', desen: 'kurukafa',
+    renkKod: '#ff5e52',
+    aciklama: '7. Seviye Elit Yelken — Kızıl kanlı savaşların ateşinde dövülmüş, düşmana dehşet saçan kudretli sancak.'
+  },
+  {
+    id: 'elit_sv8', elitSira: 8,
+    ad: 'Kaptan Zehirli Calico', kisaAd: '8 · Zehirli Calico',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv8',
+    temelRenk: '#18381c', amblem: '#9cff4a', amblem2: '#e4ff9e', desen: 'kurukafa',
+    renkKod: '#9cff58',
+    aciklama: '8. Seviye Elit Yelken — Efsanevi Kaptan Zehirli Calico’nun zümrüt zehir işlemeli lanetli korsan sancağı.'
+  },
+  {
+    id: 'kara_lotus', elitSira: 9,
+    ad: 'Kara Lotus', kisaAd: '9 · Kara Lotus',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'kara_lotus',
+    temelRenk: '#1a1414', amblem: '#ff7a38', amblem2: '#ffd088', desen: 'gunes',
+    renkKod: '#ff8a48',
+    aciklama: '9. Seviye Elit Yelken — Kara Lotus Hanedanı’nın obsidyen ve kor alevli hükümdar sancağı.'
+  },
+  {
+    id: 'elit_sv10', elitSira: 10,
+    ad: 'İmparator Efsanesi', kisaAd: '10 · Efsane SV.10',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv10',
+    temelRenk: '#1a1524', amblem: '#ffe266', amblem2: '#fff6c8', desen: 'tac',
+    renkKod: '#ffe878',
+    aciklama: '10. Seviye Zirve Elit Yelken — Yedi denizin mutlak hükümdarlarına özel en nadir efsanevi sancak.'
   }
 ];
 
@@ -424,7 +355,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   const slotZipkin = document.getElementById('slot-zipkin');
 
   let acik = false, okunmamis = 0, suruklenen = null, aktifFiltre = 'yelken';
-  let vitrinPaketId = 'kizil_korsan';
+  let vitrinPaketId = 'ana_elit_1';
   let vitrinCache = {}; // { paketId: { resimler2D: [...], yelkenler: [...] } }
   let aktifGorunumYelken = null;
   let kutular = Array(KUTU_SAYISI).fill(null);
@@ -1082,18 +1013,37 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     if (!floatVitrinEl) return;
     const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
     const bakiyeInci = profil?.veri?.inci || 0;
+    const elitGemiVar = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
     const paket = OZEL_YELKEN_PAKETLERI.find(x => x.id === vitrinPaketId) || OZEL_YELKEN_PAKETLERI[0];
     vitrinPaketId = paket.id;
     const { yelkenler, resimler2D } = paketCacheAl(paket.id);
     const mevcutY = anaYelkenAl();
 
+    const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
+    const paketSiraAcikMi = p => {
+      if (!elitGemiVar) return false;
+      if (!p.elitSira || p.elitSira <= 1) return true;
+      const onceki = OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === p.elitSira - 1);
+      return !onceki || paketAcikMi(onceki);
+    };
+
     const paketButonlar = OZEL_YELKEN_PAKETLERI.map(p => {
       const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${p.id}:${i}`)).length;
-      return `<button class="fv-btn${p.id === paket.id ? ' aktif' : ''}" data-fv-paket="${p.id}">
-        ${p.kisaAd} <span style="opacity:.9;margin-left:4px;color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">${acikSayi}/3</span>
+      const kilitli = !paketSiraAcikMi(p) && acikSayi === 0;
+      const imgUrl = YELKEN_GORSEL_URL[p.gorselId] || '';
+      return `<button class="fv-btn${p.id === paket.id ? ' aktif' : ''}" data-fv-paket="${p.id}" style="position:relative;display:flex;align-items:center;gap:6px;padding:4px 7px;border-color:${p.id === paket.id ? p.renkKod : kilitli ? '#4a3d2d' : '#7d6644'};opacity:${kilitli ? '.75' : '1'}">
+        <span style="position:relative;width:24px;height:24px;border-radius:2px;overflow:hidden;border:1px solid ${p.renkKod};flex-shrink:0;background:#110d0a">
+          ${imgUrl ? `<img src="${imgUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : ''}
+          ${kilitli ? `<img src="${kilitZincirImg}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92">` : ''}
+        </span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0">
+          <b style="font-size:10.5px;color:${p.renkKod};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px">${p.kisaAd}</b>
+          <small style="font-size:9px;color:${acikSayi > 0 ? '#6effb8' : kilitli ? '#ff9c88' : '#8ceeff'}">${acikSayi > 0 ? `SV.${acikSayi}/3` : !elitGemiVar ? '⛓️ Elit Gemi' : kilitli ? `🔒 ${p.elitSira - 1}. Sv` : 'Açılabilir'}</small>
+        </span>
       </button>`;
     }).join('');
 
+    const buPaketAcikSira = paketSiraAcikMi(paket);
     const kartlar = FLOAT_SIRA.map(idx => {
       const k = FLOAT_KADEMELER[idx];
       const y = yelkenler[idx];
@@ -1102,7 +1052,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       const donus = (y.donusYuzde * (1 - k.f * .35)).toFixed(1);
       const sahipMi = kademeSet.has(`${paket.id}:${idx}`);
       const oncekiIdx = k.sv > 1 ? FLOAT_SIRA[k.sv - 2] : -1;
-      const oncekiAcikMi = k.sv === 1 || kademeSet.has(`${paket.id}:${oncekiIdx}`);
+      const oncekiAcikMi = buPaketAcikSira && (k.sv === 1 || kademeSet.has(`${paket.id}:${oncekiIdx}`));
       const siradakiMi = !sahipMi && oncekiAcikMi;
       const yetiyor = bakiyeInci >= k.fiyat;
       const seciliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
@@ -1110,12 +1060,16 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
         ? '✓ Gemide Takılı'
         : sahipMi
         ? 'Gemiye Tak'
+        : !elitGemiVar
+        ? '⛓️ Elit Gemi Gerekli'
+        : !buPaketAcikSira
+        ? `⛓️ Önce ${paket.elitSira - 1}. Seviye Yelkeni Aç`
         : !oncekiAcikMi
         ? `🔒 Önce SV.${k.sv - 1} Aç`
         : k.sv === 1
         ? `⚓ Satın Al · SV.1 (${k.fiyat}İ)`
         : yetiyor
-        ? `🔓 SV.${k.sv} Aç (${k.fiyat}İ)`
+        ? `🔓 SV.${k.sv} Satın Al (${k.fiyat}İ)`
         : `🔒 ${k.fiyat} İnci Gerekli`;
       const btnSinif = seciliMi ? '' : sahipMi ? ' acik' : (siradakiMi && yetiyor) ? ' satin-al' : ' kilitli';
       const kilitKatman = sahipMi ? '' : sancakKilitHTML();
@@ -1146,19 +1100,19 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
         </div>`;
     }).join('');
 
-    const sadeBtn = mevcutY?.gorselId
-      ? `<button class="fv-btn" id="fv-sade-tak" title="Özel yelkeni çıkarıp geminin sade keten yelkenine dön">✕ Yelkeni Çıkar</button>`
+    const elitUyari = !elitGemiVar
+      ? `<div style="margin-bottom:8px;padding:8px 12px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 12px/1.35 var(--serif);letter-spacing:.35px;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak 10 Seviye Elit Yelkenlerin kilidini aç.</div>`
       : '';
 
     floatVitrinEl.innerHTML = `
-      <div class="fv-ust">
-        <div class="fv-baslik">
-          <b style="color:${paket.renkKod}">${paket.ad} · SV.1 → SV.3 Yelken Gelişimi</b>
-          <small>Yelkeni aldığında <b>SV.1</b> hemen açılır; sonraki seviyeler kademeli olarak açılır · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
+      ${elitUyari}
+      <div class="fv-ust" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div class="fv-baslik" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <b style="color:${paket.renkKod}">${paket.elitSira}. Seviye · ${paket.ad} (SV.1 → SV.3)</b>
+          <small>10 Seviye Elit Yelken Koleksiyonu · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
         </div>
-        <div class="fv-araclar">
+        <div class="fv-araclar" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%">
           ${paketButonlar}
-          ${sadeBtn}
         </div>
       </div>
       <div class="fv-izgara sancak-5">${kartlar}</div>`;
