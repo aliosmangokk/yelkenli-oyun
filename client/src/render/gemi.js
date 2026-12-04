@@ -828,18 +828,18 @@ function cizFloatYelkenTuval(g, esya) {
   g.clearRect(0, 0, 512, 512);
 
   if (ozelHazir) {
-    // GERÇEK SANAT ESERİ + 5 KADEMELİ FLOAT DÖNÜŞÜMÜ (%0 parlak ipek → %92 yamalı kahverengi çuval & gülle delikleri!)
+    // GERÇEK SANAT ESERİ + 5 KADEMELİ FLOAT DÖNÜŞÜMÜ (%0–10 Tersane Çıkışı: en net, canlı ve kusursuz → %92 yamalı çuval!)
     g.save();
-    if (f < .10) g.filter = 'saturate(1.14) contrast(1.06) brightness(1.05)';
-    else if (f < .30) g.filter = 'saturate(0.76) sepia(0.14) contrast(0.98) brightness(0.96)';
-    else if (f < .55) g.filter = 'saturate(0.58) sepia(0.28) contrast(0.94) brightness(0.90)';
+    if (f < .10) g.filter = 'saturate(1.18) contrast(1.08) brightness(1.02)';
+    else if (f < .30) g.filter = 'saturate(0.72) sepia(0.20) contrast(0.95) brightness(0.91)';
+    else if (f < .55) g.filter = 'saturate(0.54) sepia(0.32) contrast(0.92) brightness(0.86)';
     else if (f < .80) g.filter = 'saturate(0.20) sepia(0.76) contrast(0.86) brightness(0.76)';
     else g.filter = 'saturate(0.08) sepia(0.96) contrast(0.82) brightness(0.68)';
     g.drawImage(ozelImg, 0, 0, 512, 512);
     g.filter = 'none';
     g.restore();
 
-    // Yüksek floatlarda soluk eski bez / kahverengi çuval örtüsü (Açık Deniz'de renk daha seçilebilir ama hâlâ sönük!)
+    // Yüksek floatlarda soluk eski bez / kahverengi çuval örtüsü (Tersane Çıkışı'nda sıfır sis, %100 saf sanat eseri!)
     if (f >= .30) {
       const ortuOp = f < .55 ? .18 : f < .80 ? .54 : .70;
       g.fillStyle = `rgba(116, 86, 56, ${ortuOp})`;
@@ -849,12 +849,6 @@ function cizFloatYelkenTuval(g, esya) {
         g.fillStyle = rnd() < .5 ? `rgba(25,14,6,${.04 + f * .06})` : 'rgba(220,195,155,.04)';
         g.fillRect(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 1);
       }
-    }
-    if (f < .10) {
-      const sh = g.createLinearGradient(0, 0, 512, 512);
-      sh.addColorStop(0, 'rgba(255,252,235,.18)'); sh.addColorStop(.45, 'rgba(255,255,255,0)');
-      sh.addColorStop(.62, 'rgba(255,240,190,.14)'); sh.addColorStop(1, 'rgba(255,230,150,.10)');
-      g.fillStyle = sh; g.fillRect(0, 0, 512, 512);
     }
   } else {
     g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
@@ -896,10 +890,12 @@ function cizFloatYelkenTuval(g, esya) {
     g.fillStyle = sagTuz; g.fillRect(474, 0, 38, 512);
   }
 
-  // Kenar gölgesi (yüksek floatta belirgin kirlenme)
-  const kenar = g.createRadialGradient(256, 235, 110, 256, 256, 375);
-  kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(38,22,10,${(ozelHazir ? .08 : .16) + f * .50})`);
-  g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
+  // Kenar gölgesi (Tersane Çıkışı'nda sıfır karartma; %10+ kademelerde kademeli kirlenme)
+  if (f >= .10) {
+    const kenar = g.createRadialGradient(256, 235, 110, 256, 256, 375);
+    kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, `rgba(38,22,10,${(ozelHazir ? .08 : .16) + f * .50})`);
+    g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
+  }
 
   // Büyük, yüksek kontrastlı prosedürel yelken arması (yalnızca özel görsel yoksa çizilir!)
   if (!ozelHazir) {
@@ -1077,10 +1073,10 @@ export function yelkenFloatUygula(esya) {
   const d = floatYelkenDokusu(esya);
   if (M.yelken.map) M.yelken.map.dispose();
   M.yelken.map = M.yelken.emissiveMap = d;
-  // %0–10 parlak ipek ışıltısı → %45+ tamamen mat, ışıltısız sönük çuval bezi
-  const parlaklik = f < .10 ? .36 : f < .28 ? .14 : f < .45 ? .04 : 0;
-  M.yelken.roughness = f < .10 ? .30 : Math.min(1, .84 + f * .16);
-  M.yelken.metalness = f < .10 ? .24 : 0;
+  // %0–10 Tersane Çıkışı: jilet gibi net, patlamayan zengin ipek ışıltısı → %45+ tamamen mat sönük bez
+  const parlaklik = f < .10 ? .16 : f < .28 ? .07 : f < .45 ? .02 : 0;
+  M.yelken.roughness = f < .10 ? .56 : Math.min(1, .84 + f * .16);
+  M.yelken.metalness = f < .10 ? .08 : 0;
   M.yelken.emissive.set(0xffffff);
   M.yelken.emissiveIntensity = parlaklik;
   M.yelken.needsUpdate = true;
