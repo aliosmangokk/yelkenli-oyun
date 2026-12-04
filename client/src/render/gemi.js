@@ -842,7 +842,8 @@ export function gemiYap(opt = {}) {
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const uC = gt ? gt.boyC : (opt.govdeUzunluk || 1);
   const govde = gemiGovdeYap(uC, gt);
-  if (gt?.boya) govdeBoyaUygula(gt.boya);
+  if (opt.boya) govdeBoyaUygula(opt.boya);
+  else if (gt?.boya) govdeBoyaUygula(gt.boya);
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
   grup.add(govde, arma.grup);
   return { grup, govde, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
@@ -863,13 +864,16 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.govdeUzunluk = yeniUz;
     gemi.govdeTip = yeniTip;
     gemi.grup.add(gemi.govde);
-    if (gt?.boya) govdeBoyaUygula(gt.boya);
+    if (opt.boya) govdeBoyaUygula(opt.boya);
+    else if (gt?.boya) govdeBoyaUygula(gt.boya);
+  } else if (opt.boya) {
+    govdeBoyaUygula(opt.boya);
   }
   if (gemi.arma) {
     gemi.grup.remove(gemi.arma);
     gemi.arma.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
-  const yeni = yelkenArmasiYap(opt);
+  const yeni = yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz });
   gemi.grup.add(yeni.grup);
   gemi.arma = yeni.grup;
   gemi.yelkenler = yeni.yelkenler;

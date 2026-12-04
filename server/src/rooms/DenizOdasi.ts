@@ -18,7 +18,7 @@ import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
 
-export const OYUN_SURUM = '3.7.0';
+export const OYUN_SURUM = '3.8.0';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -174,7 +174,7 @@ function topListesiDogrula(liste: any, kap: number) {
     const ekMenzil = t.ozellik?.id === 'ekMenzil' ? clamp(Number(t.ozellik.deger) || 0, 0, 9) : 0;
     const ekKritik = t.ozellik?.id === 'ekKritik' ? clamp(Number(t.ozellik.deger) || 0, 0, 7) : 0;
     const canCalma = clamp(Number(t.canCalma) || (t.ozellik?.id === 'canCalma' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
-    const zirhDelme = clamp(Number(t.zirhDelme) || (t.ozellik?.id === 'zirhDelme' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
+    const zirhDelme = 0;
     out.push({
       sv: baz.sv,
       para: baz.para,
@@ -732,15 +732,21 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const istekYan = Number(veri.yan);
     const sid = ++this.salvoSeq;
 
+    const hedefGemi = kilitTip === 'npc'
+      ? this.npcById.get(kilitId)?.s || null
+      : kilitTip === 'oyuncu'
+        ? this.oyuncuSim.get(kilitId)?.s || null
+        : null;
+
     let gercekYan = istekYan;
     let sonuc: any;
     if (istekYan === 99) {
       // Space (otomatik borda): önce hedef tarafındaki bordayı dene, dolmadıysa pruva (0) dene!
       const birincil = bordaYonu(oy.s, tx, tz);
       gercekYan = birincil;
-      sonuc = bordaAtis(oy.s, birincil, tx, tz, Math.random, sid, muh, kilitli);
+      sonuc = bordaAtis(oy.s, birincil, tx, tz, Math.random, sid, muh, kilitli, hedefGemi);
       if (sonuc.hata && sonuc.hata !== 'menzilDisi') {
-        const ikincil = bordaAtis(oy.s, 0, tx, tz, Math.random, sid, muh, kilitli);
+        const ikincil = bordaAtis(oy.s, 0, tx, tz, Math.random, sid, muh, kilitli, hedefGemi);
         if (!ikincil.hata) {
           gercekYan = 0;
           sonuc = ikincil;
@@ -748,7 +754,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     } else {
       gercekYan = istekYan < 0 ? -1 : istekYan > 0 ? 1 : 0;
-      sonuc = bordaAtis(oy.s, gercekYan, tx, tz, Math.random, sid, muh, kilitli);
+      sonuc = bordaAtis(oy.s, gercekYan, tx, tz, Math.random, sid, muh, kilitli, hedefGemi);
     }
 
     if (sonuc.hata) {
@@ -956,7 +962,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const hedefTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : 'npc';
     const guc = clamp(Number(veri.guc) || 20, 15, 36);
     const kritikSans = clamp(Number(veri.kritik) || 5, 0, 25);
-    const zirhDelme = clamp(Number(veri.zirhDelme) || 0, 0, 10);
+    const zirhDelme = 0;
     if (hedefTip !== 'npc') return;
     const n = this.npcById.get(hedefId);
     if (!n || n.s.hp <= 0) return;

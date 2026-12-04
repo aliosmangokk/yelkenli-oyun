@@ -11,19 +11,18 @@ export const TOP_KATEGORILER = [
   }
 ];
 
-// 2 Top Seviyesi (İnci Top = Altın Top'un tam 1.7 katı hasar: 4.76 / 2.80 = 1.70!):
-// · Sv.1 Altın Top: 120 Altın · Hasar 2.80 · Menzil 82 m · İsabet %80 (%20 sapma) · Kritik %12.5 · 3 top = 1 gülle
-// · Sv.2 İnci Top:  5 İnci    · Hasar 4.76 (1.7×) · Menzil 108 m · İsabet %80 (%20 sapma) · Kritik %22.5 · 2 top = 1 gülle
+// 2 Top Seviyesi (100 atışta kritik + isabet dahil tam 1.60× hasar farkı!):
+// · Sv.1 Altın Top: 80 Altın · Hasar 3.00 · Dolum 2.00 sn · Menzil 82 m  · İsabet %80 · Kritik %12.5 · 3 top = 1 gülle
+// · Sv.2 İnci Top:  4 İnci   · Hasar 4.50 · Dolum 4.00 sn · Menzil 108 m · İsabet %80 · Kritik %28.0 · 2 top = 1 gülle
 // · Yarım menzil yakın savaş bonusu (<= %50 maks menzil): +%25 kritik şansı & +%15 kritik hasarı!
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın Top', hasar: 2.80, dolum: 2.20, menzil: 82,  isabet: 80, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci Top',  hasar: 4.76, dolum: 2.05, menzil: 108, isabet: 80, kritik: 22.5, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 80, ad: 'Altın Top', hasar: 3.00, dolum: 2.00, menzil: 82,  isabet: 80, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 4,  ad: 'İnci Top',  hasar: 4.50, dolum: 4.00, menzil: 108, isabet: 80, kritik: 28.0, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
-// Nadir şanslı özellikler (%6-%10 şansla topa eklenir; maksimum %9 cap ile dengeyi korur)
+// Nadir şanslı özellikler (%6-%10 şansla topa eklenir; zırh sistemi henüz olmadığı için Zırh Delme kapalı)
 export const TOP_OZELLIKLER = [
   { id: 'canCalma',  ad: 'Can Çalma',    birim: '%',        min: 3, max: 9, renk: '#6effb8' },
-  { id: 'zirhDelme', ad: 'Zırh Delme',   birim: '%',        min: 3, max: 9, renk: '#ff9668' },
   { id: 'ekKritik',  ad: 'Keskin Nişan', birim: '% Kritik', min: 3, max: 7, renk: '#e2a2ff' },
   { id: 'ekMenzil',  ad: 'Uzun Namlu',   birim: ' m',       min: 4, max: 9, renk: '#8ce6ff' }
 ];
@@ -32,8 +31,8 @@ export const TOP_OZELLIKLER = [
 // · Altın Yelken: Hız +%2.5 (5 yuva = +%12.5) · Dönüş Hızı +%2.0 (5 yuva = +%10.0)
 // · İnci Yelken:  Hız +%5.0 (5 yuva = +%25.0) · Dönüş Hızı +%5.0 (5 yuva = +%25.0)
 export const YELKEN_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 120, ad: 'Altın', hizYuzde: 2.5, donusYuzde: 2.0, renkKod: '#f0c878', etiket: 'Altın Yelken', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 5,   ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 80, ad: 'Altın', hizYuzde: 2.5, donusYuzde: 2.0, renkKod: '#f0c878', etiket: 'Altın Yelken', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 4,  ad: 'İnci',  hizYuzde: 5.0, donusYuzde: 5.0, renkKod: '#7dd8ff', etiket: 'İnci Yelken',  kaliteSinif: 3 }
 ];
 
 // Tersane Gemi Modelleri (Kademeli direk/yelken & gövde büyümesi: 1 Direk → 2 Direk → 3 Direk → 3 Direk 2 Kat → 4 Direk Uzun Doğu Fırkateyn!)
@@ -50,52 +49,68 @@ export const GEMI_MODELLERI = [
   },
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi',
-    para: 'altin', fiyat: 2400, maxHp: 180, olcek: 1.06, govdeUzunluk: 1.00,
+    para: 'altin', fiyat: 1200, maxHp: 200, olcek: 1.06, govdeUzunluk: 1.00,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
-    hizEk: 5, donusEk: 8, hasarC: 1.05, menzilEk: 4,
+    hizEk: 5, donusEk: 8, hasarC: 1.08, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
     armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0 },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
-    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 180 Can · 15 top yuvası (6+6+3).'
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 200 Can · 15 top yuvası (6+6+3) · +%8 Hasar.'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu',
-    para: 'inci', fiyat: 175, maxHp: 260, olcek: 1.18, govdeUzunluk: 1.04,
+    para: 'inci', fiyat: 90, maxHp: 320, olcek: 1.18, govdeUzunluk: 1.04,
     solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
-    hizEk: 2, donusEk: 4, hasarC: 1.10, menzilEk: 7,
+    hizEk: 2, donusEk: 4, hasarC: 1.16, menzilEk: 7,
     renkKod: '#7dd8ff', kaliteSinif: 3,
     armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0 },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
-    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 260 Can · 20 top yuvası (8+8+4).'
+    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 320 Can · 20 top yuvası (8+8+4) · +%16 Hasar.'
   },
   {
     id: 'buyuk_firkateyn', ad: 'Büyük Fırkateyn', sinif: 'Sv.4 · Ağır Savaş Fırkateyni',
-    para: 'inci', fiyat: 375, maxHp: 350, olcek: 1.28, govdeUzunluk: 1.08,
+    para: 'inci', fiyat: 220, maxHp: 460, olcek: 1.28, govdeUzunluk: 1.08,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 6, donusEk: 10, hasarC: 1.15, menzilEk: 10,
+    hizEk: 6, donusEk: 10, hasarC: 1.24, menzilEk: 10,
     renkKod: '#ffd56b', kaliteSinif: 5,
     armaDna: { direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.15, kavis: 1.08, egimDeg: 0 },
     dnaOzet: '3 Direk · 2 Kat (6 Yelken) · Çift Flok · Altın Flamalar',
-    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 350 Can · 25 top yuvası (10+10+5) · +%15 Hasar · +10m Menzil.'
+    aciklama: '3 direk × 2 katlı (6 yelken) ağır donanma fırkateyni · 460 Can · 25 top yuvası (10+10+5) · +%24 Hasar · +10m Menzil.'
   },
   {
     id: 'dogu_firkateyn', ad: 'Doğu Fırkateyn', sinif: 'Sv.5 · Ana Elit Öncesi Kalyon',
-    para: 'inci', fiyat: 450, maxHp: 440, olcek: 1.34, govdeUzunluk: 1.20,
+    para: 'inci', fiyat: 320, maxHp: 600, olcek: 1.34, govdeUzunluk: 1.20,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 9, donusEk: 12, hasarC: 1.18, menzilEk: 12,
+    hizEk: 9, donusEk: 12, hasarC: 1.32, menzilEk: 12,
     renkKod: '#ffb84d', kaliteSinif: 5,
     armaDna: {
       direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'yok',
       pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.38, kavis: 1.30, egimDeg: 6, govdeUzunluk: 1.20
     },
     dnaOzet: '4 Direk · Çift Kat Doğu Yelpaze Yelkeni · Pruva Yelkenli',
-    aciklama: 'Uzun gövdeli, dört direkli çift kat yelpaze yelkenli ve pruva yelkenli seçkin savaş gemisi. 440 Can · 25 Top · +%18 Hasar · +12m Menzil.'
+    aciklama: 'Uzun gövdeli, dört direkli çift kat yelpaze yelkenli ve pruva yelkenli seçkin savaş gemisi. 600 Can · 25 Top · +%32 Hasar · +12m Menzil.'
   },
   {
-    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Efsanevi Elit Amiral Gemisi',
-    para: 'inci', fiyat: 650, maxHp: 520, olcek: 1.36, govdeUzunluk: 1.24,
+    id: 'elit_gemi', ad: 'ELİT GEMİ', sinif: 'Sv.6 · Ana Elit Savaş Gemisi',
+    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.20, govdeUzunluk: 1.20,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 12, hasarC: 1.22, menzilEk: 14,
+    hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
+    renkKod: '#ffe278', kaliteSinif: 5,
+    varsayilanYelken: { paketId: 'elit_gemi', gorselId: 'elit_gemi', float: 0.04 },
+    armaDna: {
+      govdeTip: 'altin_hilal',
+      boya: { id: 'elit_zirhli', ad: 'Beyaz & Siyah Zırhlı', bitis: 'zirhli', govde: '#ffffff', guverte: '#dcd8cf', serit: '#000000', susleme: '#2a2a2e', direk: '#141416' },
+      direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'sade', yelkenOlcek: 1.63, kavis: 1.05, egimDeg: 0, govdeUzunluk: 1.20
+    },
+    dnaOzet: 'Altın Hilal Zırhlı Gövde (Beyaz/Siyah) · 2 Direk Dev Düz Yelken (×1.63) · Burun Yelkenli',
+    aciklama: 'Zırhlı beyaz-siyah Altın Hilal gövdesi ve özel dokulu dev elit yelkenleriyle hem yüksek hız hem ezici ateş gücü · 680 Can · 25 Top · +%14 Hız · +%40 Hasar · +14m Menzil.'
+  },
+  {
+    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
+    para: 'inci', fiyat: 480, maxHp: 640, olcek: 1.36, govdeUzunluk: 1.24,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 12, hasarC: 1.36, menzilEk: 14,
     renkKod: '#ffe066', kaliteSinif: 5,
     varsayilanYelken: { paketId: 'sancak_amiral', gorselId: 'sancak_amiral', float: 0.04 },
     armaDna: {
@@ -103,13 +118,13 @@ export const GEMI_MODELLERI = [
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
     dnaOzet: '4 Direk · Kalkan Kesim Sancaklar · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerli direkleriyle donanmalara hükmeder · 520 Can · 25 Top · +%22 Hasar · +14m Menzil.'
+    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerli direkleriyle donanmalara hükmeder · 640 Can · 25 Top · +%36 Hasar · +14m Menzil.'
   },
   {
-    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Efsanevi Hayalet Amiral',
-    para: 'inci', fiyat: 750, maxHp: 560, olcek: 1.36, govdeUzunluk: 1.14,
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true,
+    para: 'inci', fiyat: 540, maxHp: 660, olcek: 1.36, govdeUzunluk: 1.14,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 11, donusEk: 13, hasarC: 1.24, menzilEk: 15,
+    hizEk: 11, donusEk: 13, hasarC: 1.38, menzilEk: 15,
     renkKod: '#b8e8ff', kaliteSinif: 5,
     varsayilanYelken: { paketId: 'sis_hayaleti_amiral', gorselId: 'sis_hayaleti_amiral', float: 0.04 },
     armaDna: {
@@ -118,13 +133,13 @@ export const GEMI_MODELLERI = [
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.14
     },
     dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve sis içinden süzülen özel amiral sancağıyla açık denizlerin korkulu rüyası · 560 Can · 25 Top · +%24 Hasar · +15m Menzil.'
+    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve sis içinden süzülen özel amiral sancağıyla açık denizlerin korkulu rüyası · 660 Can · 25 Top · +%38 Hasar · +15m Menzil.'
   },
   {
-    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Elit Volkanik Avcı',
-    para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
+    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
+    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#ff945c', kaliteSinif: 5,
     varsayilanYelken: { paketId: 'kraliyet_avci_clipper', gorselId: 'kraliyet_avci_clipper', float: 0.04 },
     armaDna: {
@@ -133,13 +148,13 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran ultra çevik savaş gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran ultra çevik savaş gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
   },
   {
-    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon Avcı',
-    para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
+    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
+    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#ffd264', kaliteSinif: 5,
     varsayilanYelken: { paketId: 'kraliyet_avci_2', gorselId: 'kraliyet_avci_2', float: 0.04 },
     armaDna: {
@@ -148,13 +163,13 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
   },
   {
-    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon Avcı',
-    para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
+    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
+    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
     renkKod: '#8ee6ff', kaliteSinif: 5,
     varsayilanYelken: { paketId: 'kraliyet_avci_3', gorselId: 'kraliyet_avci_3', float: 0.04 },
     armaDna: {
@@ -163,7 +178,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
   }
 ];
 
@@ -243,7 +258,9 @@ export function topStatYenile(t) {
       dolum: s.dolum,
       menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
       isabet: s.isabet,
-      kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1)
+      kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1),
+      zirhDelme: 0,
+      ozellik: t.ozellik?.id === 'zirhDelme' ? null : t.ozellik
     };
   }
   if (t.tip === 'yelken') {

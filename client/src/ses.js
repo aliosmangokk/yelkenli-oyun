@@ -1,7 +1,25 @@
 // Sinematik savaş sesi motoru: ses dosyası yok, Web Audio ile fiziksel patlama dalgası + koyu kahverengi gürültü + açık deniz gök gürültüsü yankısı sentezlenir.
 // Çizgi film / sentetik "sine sweep" tonları yok; göğüste hissedilen gerçek top basıncı ve tok barut şoku üretir. M tuşu açar/kapatır.
 export function sesKur() {
-  let ctx = null, ana = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
+  let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
+  let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 1.0;
+  try {
+    const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
+    if (kayit && typeof kayit === 'object') {
+      if (typeof kayit.acik === 'boolean') acik = kayit.acik;
+      if (typeof kayit.ana === 'number') anaSeviye = Math.max(0, Math.min(1, kayit.ana));
+      if (typeof kayit.efekt === 'number') efektSeviye = Math.max(0, Math.min(1, kayit.efekt));
+      if (typeof kayit.ortam === 'number') ortamSeviye = Math.max(0, Math.min(1, kayit.ortam));
+    }
+  } catch {}
+  const sesKaydet = () => {
+    try { localStorage.setItem('yelkenli_ses_v1', JSON.stringify({ acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye })); } catch {}
+  };
+  const kazancUygula = () => {
+    if (ana) ana.gain.value = acik ? anaSeviye : 0;
+    if (efektGain) efektGain.gain.value = efektSeviye;
+    if (ortamGain) ortamGain.gain.value = ortamSeviye;
+  };
   const son = new Map();
 
   function baslat() {
@@ -10,7 +28,9 @@ export function sesKur() {
     ctx = new AC();
     // Sadece zirveyi tutan yumuşak limiter (patlama yumruğunu ezmeden korur).
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .18;
-    ana = ctx.createGain(); ana.gain.value = acik ? .92 : 0; ana.connect(comp); comp.connect(ctx.destination);
+    ana = ctx.createGain(); ana.gain.value = acik ? anaSeviye : 0; ana.connect(comp); comp.connect(ctx.destination);
+    efektGain = ctx.createGain(); efektGain.gain.value = efektSeviye; efektGain.connect(ana);
+    ortamGain = ctx.createGain(); ortamGain.gain.value = ortamSeviye; ortamGain.connect(ana);
     const sr = ctx.sampleRate;
 
     // 1. Beyaz gürültü (çatırtı / su / fitil için)
@@ -60,7 +80,7 @@ export function sesKur() {
       }
     }
     yanki = ctx.createConvolver(); yanki.buffer = ir;
-    const yg = ctx.createGain(); yg.gain.value = .72; yanki.connect(yg); yg.connect(ana);
+    const yg = ctx.createGain(); yg.gain.value = .72; yanki.connect(yg); yg.connect(efektGain);
 
     // 5. Doygunluk eğrileri (yumuşak sıcak + sert barut şoku)
     doygun = new Float32Array(1024);
@@ -80,7 +100,7 @@ export function sesKur() {
     const g = ctx.createGain(); g.gain.value = .22 + .78 * s;
     let giris = f;
     if (bozuk || sert) { const w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = '2x'; w.connect(f); giris = w; }
-    f.connect(g); g.connect(ana);
+    f.connect(g); g.connect(efektGain);
     const ys = ctx.createGain(); ys.gain.value = yankiPay * (1.25 - .45 * s); g.connect(ys); ys.connect(yanki);
     return giris;
   }
@@ -118,12 +138,20 @@ export function sesKur() {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
     const g = ctx.createGain(); g.gain.value = .075;
     const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .08; lg.gain.value = .04; lfo.connect(lg); lg.connect(g.gain);
-    k.connect(f); f.connect(g); g.connect(ana); k.start(); lfo.start();
+    k.connect(f); f.connect(g); g.connect(ortamGain); k.start(); lfo.start();
   }
 
   return {
     get acik() { return acik; },
-    ac(v) { acik = v; if (ana) ana.gain.value = v ? .92 : 0; },
+    get ayarlar() { return { acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye }; },
+    ac(v) { acik = !!v; kazancUygula(); sesKaydet(); },
+    seviyeAyarla({ ana: a, efekt: e, ortam: o } = {}) {
+      if (typeof a === 'number') anaSeviye = Math.max(0, Math.min(1, a));
+      if (typeof e === 'number') efektSeviye = Math.max(0, Math.min(1, e));
+      if (typeof o === 'number') ortamSeviye = Math.max(0, Math.min(1, o));
+      kazancUygula();
+      sesKaydet();
+    },
     // Sinematik donanma topu: göğüs vuran alt-bas namlu şoku + dökme demir namlu çınlaması + keskin barut çatlaması + denizde yuvarlanan gürleme + ahşap geri tepme.
     top(s = 1, agir = false) {
       if (s < .04 || !hazir('top', agir ? .04 : .055)) return;

@@ -523,6 +523,9 @@ ag = agKur({
       oyuncuG.can.maxCanAyarla?.(maxHp);
     }
     oyuncu.hp = Math.max(0, Math.min(maxHp, o.hp));
+    if (!ilkSenk && oncekiHp > 0 && (o.tamir > 0 || oyuncu.tamir > 0) && oyuncu.hp - oncekiHp >= 5) {
+      hasarEkrana(`+${Math.round(oyuncu.hp - oncekiHp)}`, oyuncu.x, ana.grup.position.y + 17, oyuncu.z, { tip: 'sifa' });
+    }
     oyuncu.sh = o.sh || 0;
     oyuncu.shCd = o.shCd || 0;
     oyuncu.solCd = o.solCd || 0;
@@ -701,7 +704,6 @@ ag = agKur({
       if (benVurdum) {
         if (m.kalkan) {
           vurusCross(px, py + 2.5, pz, 'kalkan');
-          if (m.hasar > 0) hasarEkrana(`DELİCİ -${m.hasar}`, d.s.x, yaziY, d.s.z, { renk: '#ff9c6e' });
         } else {
           const S0 = m.sid ? salvolar.get(m.sid) : null;
           if (m.kritik) {
@@ -1936,6 +1938,50 @@ function hasarModAyarla(mod, bildir = false) {
 ayarTekliBtn?.addEventListener('click', () => hasarModAyarla('tekli', true));
 ayarToplamBtn?.addEventListener('click', () => hasarModAyarla('toplam', true));
 hasarModAyarla(hasarMod, false);
+
+// ---- ⚙ Ayarlar Paneli (Ses Seviyeleri, Sessiz, Hasar Gösterimi, Kamera) ----
+const ayarlarPanel = document.getElementById('ayarlar-panel');
+const btnAyarlar = document.getElementById('btn-ayarlar');
+const ayKapat = document.getElementById('ay-kapat');
+const ayAna = document.getElementById('ay-ana'), ayAnaVal = document.getElementById('ay-ana-val');
+const ayEfekt = document.getElementById('ay-efekt'), ayEfektVal = document.getElementById('ay-efekt-val');
+const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getElementById('ay-ortam-val');
+const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
+const ayHasarTekli = document.getElementById('ay-hasar-tekli'), ayHasarToplam = document.getElementById('ay-hasar-toplam');
+const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
+
+function ayarlarUiGuncelle() {
+  const s = ses.ayarlar || { acik: ses.acik, ana: 0.92, efekt: 1, ortam: 1 };
+  const aY = Math.round(s.ana * 100), eY = Math.round(s.efekt * 100), oY = Math.round(s.ortam * 100);
+  if (ayAna) ayAna.value = String(aY); if (ayAnaVal) ayAnaVal.textContent = `%${aY}`;
+  if (ayEfekt) ayEfekt.value = String(eY); if (ayEfektVal) ayEfektVal.textContent = `%${eY}`;
+  if (ayOrtam) ayOrtam.value = String(oY); if (ayOrtamVal) ayOrtamVal.textContent = `%${oY}`;
+  aySesAcik?.classList.toggle('aktif', !!s.acik);
+  aySesKapali?.classList.toggle('aktif', !s.acik);
+  ayHasarTekli?.classList.toggle('aktif', hasarMod === 'tekli');
+  ayHasarToplam?.classList.toggle('aktif', hasarMod === 'toplam');
+  ayKamUzak?.classList.toggle('aktif', yakinlik > 190);
+  ayKamYakin?.classList.toggle('aktif', yakinlik <= 190);
+}
+function ayarlarAcKapa(zorla) {
+  if (!ayarlarPanel) return;
+  const ac = typeof zorla === 'boolean' ? zorla : !ayarlarPanel.classList.contains('acik');
+  ayarlarPanel.classList.toggle('acik', ac);
+  if (ac) ayarlarUiGuncelle();
+}
+btnAyarlar?.addEventListener('click', () => ayarlarAcKapa());
+ayKapat?.addEventListener('click', () => ayarlarAcKapa(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && ayarlarPanel?.classList.contains('acik')) ayarlarAcKapa(false); });
+ayAna?.addEventListener('input', () => { ses.seviyeAyarla({ ana: Number(ayAna.value) / 100 }); ayarlarUiGuncelle(); });
+ayEfekt?.addEventListener('input', () => { ses.seviyeAyarla({ efekt: Number(ayEfekt.value) / 100 }); ayarlarUiGuncelle(); });
+ayOrtam?.addEventListener('input', () => { ses.seviyeAyarla({ ortam: Number(ayOrtam.value) / 100 }); ayarlarUiGuncelle(); });
+aySesAcik?.addEventListener('click', () => { ses.ac(true); ayarlarUiGuncelle(); });
+aySesKapali?.addEventListener('click', () => { ses.ac(false); ayarlarUiGuncelle(); });
+ayHasarTekli?.addEventListener('click', () => { hasarModAyarla('tekli', true); ayarlarUiGuncelle(); });
+ayHasarToplam?.addEventListener('click', () => { hasarModAyarla('toplam', true); ayarlarUiGuncelle(); });
+ayKamUzak?.addEventListener('click', () => { yakinlik = UZAK; ayarlarUiGuncelle(); });
+ayKamYakin?.addEventListener('click', () => { yakinlik = YAKIN; ayarlarUiGuncelle(); });
+ayarlarUiGuncelle();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
 let hasarSira = 0, sonHasarZaman = 0;

@@ -177,7 +177,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
     };
 
     if (sekme === 'gemiler') {
-      const satirlar = GEMI_MODELLERI.map(m => {
+      const satirCiz = m => {
         const sahip = (v.sahipGemiler || ['salopa']).includes(m.id);
         const aktif = (v.gemiModeli || 'salopa') === m.id;
         const inciMi = m.para === 'inci';
@@ -203,13 +203,20 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
           </div>
           ${btnHtml}
         </div>`;
-      }).join('');
+      };
+
+      const anaGemiler = GEMI_MODELLERI.filter(m => !m.koleksiyon);
+      const kolGemiler = GEMI_MODELLERI.filter(m => m.koleksiyon);
+      const satirlar = anaGemiler.map(satirCiz).join('');
+      const kolHtml = kolGemiler.length
+        ? `<details style="margin-top:12px"><summary style="cursor:pointer;padding:8px 10px;border-radius:3px;background:rgba(16,12,9,.82);border:1px solid #6e5a3e;color:#e5c57e;font:700 11.5px/1 var(--serif);letter-spacing:.6px">★ Özel Koleksiyon Gemileri (${kolGemiler.length})</summary><div class="ter-liste" style="margin-top:8px">${kolGemiler.map(satirCiz).join('')}</div></details>`
+        : '';
 
       icerik.innerHTML = `
         <div class="ter-ust-not">
-          <b>⚓ Tersane Gemi Modelleri</b> — Gemilerin üzerine fareyle gelerek <b>yüksek çözünürlüklü 2.5D oyun içi görünümünü</b> yakından inceleyebilirsin. Her gemi doğal kahverengi meşe gövde &amp; sade keten yelkenle teslim edilir.
+          <b>⚓ Tersane Gemi Ağacı</b> — Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn → <b>★ ELİT GEMİ</b>. Gemilerin üzerine fareyle gelerek 2.5D yakın önizlemesini inceleyebilirsin.
         </div>
-        <div class="ter-liste">${satirlar}</div>`;
+        <div class="ter-liste">${satirlar}</div>${kolHtml}`;
 
       icerik.querySelectorAll('[data-gemi-hover]').forEach(el => {
         const m = GEMI_MODELLERI.find(x => x.id === el.dataset.gemiHover);
@@ -240,30 +247,30 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, vitrinAc,
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
       const sv1Idx = FLOAT_SIRA[0];
       const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
-      const paketSatirlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
+      const paketKartlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
         const anaBtn = acikSayi > 0
-          ? `<button class="ter-btn inci" data-paketbak="${pkt.id}">Seviye Yükselt (SV.${acikSayi}/5)</button>`
-          : `<button class="ter-btn inci" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>⚓ Yelkeni Satın Al (SV.1 · ${sv1Fiyat}İ)</button>`;
-        return `<div class="ter-satir inci-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
-          <div class="ter-ikon kare-esya kalite-3" style="border-color:${pkt.renkKod}">
-            <img src="${imgUrl}" alt="${pkt.ad}">
+          ? `<button class="ter-btn inci yk-btn" data-paketbak="${pkt.id}">Yükselt (${acikSayi}/5)</button>`
+          : `<button class="ter-btn inci yk-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Al (${sv1Fiyat}İ)</button>`;
+        return `<div class="yelken-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : pkt.renkKod}">
+          <div class="yk-sol" style="border-color:${pkt.renkKod}">
+            <img src="${imgUrl}" alt="${pkt.ad}" draggable="false">
+            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'}">SV.${acikSayi}/5</span>
           </div>
-          <div class="ter-bilgi">
-            <b style="color:${pkt.renkKod};font-size:16px">★ ${pkt.ad} <span style="color:${acikSayi > 0 ? '#6effb8' : '#8ceeff'};font-size:11px;font-family:-apple-system,sans-serif">· SV.${acikSayi}/5 AÇIK</span></b>
-            <small>${pkt.aciklama}</small>
-            <small style="color:#a8f0c0"><b>SV.1 (25İ)</b> → <b>SV.2 (50İ)</b> → <b>SV.3 (80İ)</b> → <b>SV.4 (120İ)</b> → <b>SV.5 (250İ)</b> · Kademeli Seviye Gelişimi</small>
-          </div>
-          <div style="display:flex;gap:6px;flex-shrink:0">
-            <button class="ter-btn altin" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile şansını dene, nadir yüksek seviye sancak kazan!">🎲 Şans (45İ)</button>
-            ${anaBtn}
+          <div class="yk-sag">
+            <b style="color:${pkt.renkKod}" title="${pkt.ad}">${pkt.kisaAd || pkt.ad}</b>
+            <small>SV.1→5 · 25–250İ</small>
+            <div class="yk-btnler">
+              ${anaBtn}
+              <button class="ter-btn altin yk-btn" data-sanscek="${pkt.id}" ${v.inci >= 45 ? '' : 'disabled'} title="45 İnci ile şansını dene">🎲 45İ</button>
+            </div>
           </div>
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>★ Kademeli Yelken Gelişimi (SV.1 → SV.5)</b> — Bir yelkeni satın aldığında <b>SV.1</b> ile başlarsın, ardından <b>SV.2 → SV.5</b> seviyelerini teker teker açarak sancağını kusursuz ipek haline getirirsin.</div>
-        <div class="ter-liste">${paketSatirlar}</div>`;
+        <div class="ter-ust-not"><b>★ Yelken Vitrini (SV.1 → SV.5)</b> — Kompakt 2-kare kartlar; detay bilgi için üzerine gel. Satın alınca <b>SV.1</b> açılır, kademeli olarak <b>SV.5</b>'e yükseltebilirsin.</div>
+        <div class="yelken-izgara">${paketKartlar}</div>`;
 
       icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
         const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === el.dataset.ypHover);

@@ -856,6 +856,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .ss-btn-tak:hover{background:#34a570}
 .ss-btn-kapat{background:linear-gradient(180deg,#3d3020,#1c150e);border:1.5px solid #9c7e4e;color:#f2dfbc}
 .ss-btn-kapat:hover{background:#52402b}
+/* Kompakt 2-Kare Yelken Kartları (Satırda 3 kart yan yana) */
+.yelken-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.yelken-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.yelken-izgara{grid-template-columns:1fr}}
+.yelken-kart{display:grid;grid-template-columns:92px 1fr;gap:9px;padding:7px;border-radius:4px;
+  background:linear-gradient(180deg,#201a14,#120f0c);border:1.5px solid #4a8ab5;
+  align-items:stretch;transition:transform .14s,box-shadow .14s,border-color .14s}
+.yelken-kart:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.72)}
+.yk-sol{position:relative;width:92px;height:92px;border-radius:3px;overflow:hidden;border:2px solid #756042;
+  background:radial-gradient(circle at 50% 45%,#221c16,#0d0b09);flex-shrink:0}
+.yk-sol img{width:100%;height:100%;object-fit:cover;display:block}
+.yk-sv{position:absolute;left:4px;bottom:4px;padding:2px 5px;border-radius:2px;background:rgba(8,6,5,.86);
+  border:1px solid rgba(205,172,110,.45);font:800 9px/1 -apple-system,sans-serif}
+.yk-sag{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.yk-sag b{font:700 13px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk-sag small{font:600 9.5px/1.15 -apple-system,sans-serif;color:#a8f0c0}
+.yk-btnler{display:flex;flex-direction:column;gap:4px}
+.yk-btn{width:100%;padding:5px 7px !important;font-size:10px !important;text-align:center}
+/* Ayarlar Butonu & Modal */
+#btn-ayarlar{pointer-events:auto;cursor:pointer;padding:4px 10px;border-radius:3px;
+  border:1.5px solid #967c54;background:linear-gradient(180deg,#2a2118,#15110d);
+  color:#ffe2a0;font:700 11.5px/1.2 var(--serif);letter-spacing:.4px}
+#btn-ayarlar:hover{border-color:#f0cf84;color:#fff;background:linear-gradient(180deg,#4a3822,#241b11)}
+#ayarlar-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:48;
+  width:min(440px,92vw);border-radius:4px;overflow:hidden;color:var(--yazi);
+  background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
+  border:2px solid #967c54;outline:2px solid #090705;
+  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 22px 60px rgba(0,0,0,.95);transition:opacity .16s,transform .16s}
+#ayarlar-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.ay-ic{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ay-satir{display:flex;flex-direction:column;gap:5px}
+.ay-satir-ust{display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--serif);color:#f0dec0}
+.ay-satir-ust b{color:#ffe082;font-family:-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.ay-satir input[type="range"]{width:100%;accent-color:#e5b84c;cursor:pointer}
+.ay-btn-grup{display:flex;gap:8px}
+.ay-btn-grup button{flex:1;padding:7px 10px;border-radius:3px;border:1.5px solid #6e593d;background:#1a1510;
+  color:#cbb68f;font:700 11px/1 var(--serif);cursor:pointer}
+.ay-btn-grup button.aktif{background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e}
 </style>
 </head>
 <body>
@@ -959,6 +997,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>
     <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
   </div>
+  <button class="mh-btn" id="btn-ayarlar" style="width:100%" title="Ses ve Oyun Ayarları">⚙ Oyun &amp; Ses Ayarları</button>
   <div id="boss-sayac">☠ Boss: 0 / 10</div>
   <div id="ag-durum">Tek Oyunculu</div>
   <div id="ayar-kutu">
@@ -1121,6 +1160,48 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 </div>
 
 <!-- Liman Tersanesi & Heybetli Gemi Vitrini [B] -->
+<div id="ayarlar-panel">
+  <div class="env-ust">
+    <div class="env-ust-sol"><b>⚙ Oyun &amp; Ses Ayarları</b></div>
+    <button id="ay-kapat" class="ter-btn" title="Kapat (ESC)">✕</button>
+  </div>
+  <div class="ay-ic">
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>🔊 Ana Ses Seviyesi</span><b id="ay-ana-val">%92</b></div>
+      <input id="ay-ana" type="range" min="0" max="100" value="92">
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>💥 Savaş &amp; Top Efektleri</span><b id="ay-efekt-val">%100</b></div>
+      <input id="ay-efekt" type="range" min="0" max="100" value="100">
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>🌊 Deniz Ortam Sesi</span><b id="ay-ortam-val">%100</b></div>
+      <input id="ay-ortam" type="range" min="0" max="100" value="100">
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>🔇 Ses Durumu (Kısayol: M)</span></div>
+      <div class="ay-btn-grup">
+        <button id="ay-ses-acik" class="aktif">Ses Açık</button>
+        <button id="ay-ses-kapali">Sessiz</button>
+      </div>
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>⚔ Hasar Gösterimi</span></div>
+      <div class="ay-btn-grup">
+        <button id="ay-hasar-tekli" class="aktif">Tek Tek</button>
+        <button id="ay-hasar-toplam">Salvo Toplamı</button>
+      </div>
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>🎥 Kamera Bakışı (Kısayol: C)</span></div>
+      <div class="ay-btn-grup">
+        <button id="ay-kam-uzak" class="aktif">Uzak Bakış</button>
+        <button id="ay-kam-yakin">Yakın Bakış</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="tersane-panel">
   <div class="env-ust">
     <div class="env-ust-sol"><b>Tersane &amp; Mağaza</b><small>[B]</small></div>

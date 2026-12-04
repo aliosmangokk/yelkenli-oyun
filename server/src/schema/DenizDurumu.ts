@@ -51,7 +51,7 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.7.0';
+  @type('string') surum: string = '3.8.0';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;
 

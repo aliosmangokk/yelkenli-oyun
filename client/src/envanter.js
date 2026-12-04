@@ -191,6 +191,22 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'tac',
     renkKod: '#8ee6ff',
     aciklama: 'Kraliyet Avcı Clipper III’ün %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+  },
+  {
+    id: 'elit_gemi',
+    ad: 'ELİT GEMİ Sancağı',
+    kisaAd: '★ ELİT Sancak',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'elit_gemi',
+    temelRenk: '#f0ece2',
+    amblem: '#1c1c20',
+    amblem2: '#ffe278',
+    desen: 'tac',
+    renkKod: '#ffe278',
+    aciklama: 'ELİT GEMİ’nin %4 Tersane Çıkışı özel 4K donanma sancağı.'
   }
 ];
 

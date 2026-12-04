@@ -66,7 +66,8 @@ declare module "*shared/sim.js" {
     rnd?: () => number,
     sid?: number,
     muhimmat?: string,
-    kilitli?: boolean
+    kilitli?: boolean,
+    hedefGemi?: any
   ): any;
   export function salvo(
     x0: number,
@@ -84,6 +85,8 @@ declare module "*shared/sim.js" {
     stat?: any
   ): any[];
   export function gulleAdim(balls: any[], dt: number): { cikan: any[]; inen: any[] };
+  export function manevraKacinmaYuzde(hedef: any, rnd?: () => number): number;
+  export function sabitAtisIsabet(bazIsabet?: number, atici?: any, hedef?: any, rnd?: () => number): number;
   export function isabet(
     s: any,
     px: number,

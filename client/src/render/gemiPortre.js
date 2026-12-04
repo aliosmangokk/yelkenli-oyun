@@ -145,7 +145,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
             rotY: -.76,
             olcek: mOlcek,
             zaman: 4.2 + idx * 1.9,
-            boya: gt?.boya || { govde: '#2a221c', guverte: '#3a2d22', serit: '#e6b846', susleme: '#ffd872', direk: '#1c1612' },
+            boya: dna?.boya || gt?.boya || { govde: '#2a221c', guverte: '#3a2d22', serit: '#e6b846', susleme: '#ffd872', direk: '#1c1612' },
             armaDna: dna
           };
       const yelken = m.varsayilanYelken
