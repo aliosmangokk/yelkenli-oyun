@@ -151,6 +151,38 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'tac',
     renkKod: '#ff945c',
     aciklama: 'Kraliyet Avcı Clipper’ın %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+  },
+  {
+    id: 'kraliyet_avci_2',
+    ad: 'Kraliyet Avcı Sancağı II',
+    kisaAd: '⚔ Avcı Sancak II',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'kraliyet_avci_2',
+    temelRenk: '#2a1c14',
+    amblem: '#ffd264',
+    amblem2: '#fff4cc',
+    desen: 'tac',
+    renkKod: '#ffd264',
+    aciklama: 'Kraliyet Avcı Clipper II’nin %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+  },
+  {
+    id: 'kraliyet_avci_3',
+    ad: 'Kraliyet Avcı Sancağı III',
+    kisaAd: '⚔ Avcı Sancak III',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'kraliyet_avci_3',
+    temelRenk: '#1c2630',
+    amblem: '#8ee6ff',
+    amblem2: '#ffffff',
+    desen: 'tac',
+    renkKod: '#8ee6ff',
+    aciklama: 'Kraliyet Avcı Clipper III’ün %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
 

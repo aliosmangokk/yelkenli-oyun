@@ -133,6 +133,36 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
     aciklama: 'Obsidyen Dövme Zırhlı gövde üzerinde 3 eğik direkli ultra çevik Kraliyet Avcı Clipper! Burun yelkeni, İmparator Tacı direkleri ve %4 özel sancağı · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+  },
+  {
+    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon Avcı Clipper',
+    para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
+    renkKod: '#ffd264', kaliteSinif: 5,
+    varsayilanYelken: { paketId: 'kraliyet_avci_2', gorselId: 'kraliyet_avci_2', float: 0.04 },
+    armaDna: {
+      govdeTip: 'volkan_dovme',
+      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+    },
+    dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
+    aciklama: 'Kraliyet Avcı Clipper II — özel %4 Tersane Çıkışı koleksiyon sancağıyla donatılmış hızlı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
+  },
+  {
+    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon Avcı Clipper',
+    para: 'inci', fiyat: 680, maxHp: 500, olcek: 1.22, govdeUzunluk: 1.10,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 14, donusEk: 15, hasarC: 1.22, menzilEk: 14,
+    renkKod: '#8ee6ff', kaliteSinif: 5,
+    varsayilanYelken: { paketId: 'kraliyet_avci_3', gorselId: 'kraliyet_avci_3', float: 0.04 },
+    armaDna: {
+      govdeTip: 'volkan_dovme',
+      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+    },
+    dnaOzet: 'Obsidyen Dövme Gövde · 3 Eğik Direk 2 Kat (×1.35) · Burun Yelkenli · İmparator Tacı',
+    aciklama: 'Kraliyet Avcı Clipper III — özel %4 Tersane Çıkışı koleksiyon sancağıyla donatılmış hızlı volkanik avcı gemisi · 500 Can · 25 Top · +%14 Hız · +%22 Hasar.'
   }
 ];
 
