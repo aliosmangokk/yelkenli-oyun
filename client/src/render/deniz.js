@@ -8,7 +8,8 @@ const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.
 const bosDoku = new THREE.DataTexture(new Uint8Array(4), 1, 1); bosDoku.needsUpdate = true;
 
 export function denizKur(S) {
-  const OG = new THREE.PlaneGeometry(1400, 1400, 140, 140); OG.rotateX(-Math.PI / 2);
+  // 920×920 (88×88) → aynı dalga çözünürlüğü (~10.4m/hücre), %60 daha az üçgen/vertex, sıfır görsel kayıp!
+  const OG = new THREE.PlaneGeometry(920, 920, 88, 88); OG.rotateX(-Math.PI / 2);
   const U = {
     t: { value: 0 }, cam: { value: new THREE.Vector3() }, sun: { value: GUNES },
     kSag: { value: KAMERA_SAG }, kYuk: { value: KAMERA_YUKARI },
@@ -33,30 +34,37 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 vec2 adaUV(vec2 p,vec2 c,vec3 b){vec3 d=vec3(p.x-c.x,0.,p.y-c.y);vec2 uv=vec2(dot(d,kSag)/b.x+.5,dot(d,kYuk)/b.y+.5);if(b.z>.5)uv.x=1.-uv.x;return uv;}
-vec3 ornek(sampler2D tx,vec2 uv){return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;}
+// Hızlı AABB ön-eleme: açık deniz piksellerinde 20 ada maskesi doku okumasını tamamen atlar (0 görsel fark, dev GPU kazancı!)
+vec3 adaOrnek(sampler2D tx,vec2 p,vec2 c,vec3 b){
+  vec2 d=abs(p-c);
+  float r=max(b.x,b.y)*.72;
+  if(d.x>r||d.y>r)return vec3(0.);
+  vec2 uv=adaUV(p,c,b);
+  return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;
+}
 void main(){vec2 p=vW.xz;
-vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,ornek(mk${i},adaUV(p,ac[${i}],ab[${i}])));`).join('')}
+vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,adaOrnek(mk${i},p,ac[${i}],ab[${i}]));`).join('')}
 // Güneşin ters yönüne düşen yumuşak derin ada su gölgesi + kıyı temas AO'su (sıfır ekstra doku!)
 vec2 gKay=-normalize(sun.xz)*9.5;
 vec2 pg=p-gKay;
-float adaGolge=0.;${Array.from({ length: ADA_SAYISI }, (_, i) => `adaGolge=max(adaGolge,ornek(mk${i},adaUV(pg,ac[${i}],ab[${i}])).g);`).join('')}
+float adaGolge=0.;${Array.from({ length: ADA_SAYISI }, (_, i) => `adaGolge=max(adaGolge,adaOrnek(mk${i},pg,ac[${i}],ab[${i}]).g);`).join('')}
 float raf=m.r,kum=m.g,kiyi=m.b;
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.88,.84,.65);float parilti=.065;
-col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
+vec3 col;vec3 kumRenk=vec3(.86,.82,.64);float parilti=.040;
+col=mix(vec3(.082,.35,.46),vec3(.132,.45,.54),smoothstep(.3,.7,b));
 vec2 cq=p*.13+vec2(t*.11,t*.07);
 float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
 float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
-col+=vec3(.13,.18,.17)*ca*.40;
-col*=.97+.05*n3;
-// 1) Canlı Sığ Su & Turkuaz Kıyı Geçişi (geniş turkuaz resif + ışıldayan dip kumu)
+col+=vec3(.11,.16,.16)*ca*.30;
+col*=.97+.04*n3;
+// 1) Göz Yormayan Dengeli Sığ Su & Turkuaz Kıyı Geçişi
 if(raf>.008){
-  vec3 sigRenk=vec3(.16,.66,.68);
+  vec3 sigRenk=vec3(.15,.59,.62);
   float r1=pow(smoothstep(0.,.52,raf),1.45), r2=smoothstep(.04,.58,kum);
-  vec3 dipKum=kumRenk*(.86+.28*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
-  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,1.,.96),pow(r2,1.25)*.92);
-  col=mix(col,sigSu,r1*.92);
-  col+=vec3(.16,.22,.19)*ca*r1*.38;
+  vec3 dipKum=kumRenk*(.86+.26*vn(p*.22))*(.95+.05*sin(dot(p,vec2(.33,.21))+b*5.));
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,.96,.92),pow(r2,1.25)*.88);
+  col=mix(col,sigSu,r1*.88);
+  col+=vec3(.13,.19,.17)*ca*r1*.28;
 }
 // 2) Güneş Açılı Derin Su Gölgesi (Drop Shadow + kıyı temas AO'su)
 float disGolge=smoothstep(.12,.68,adaGolge)*(1.-smoothstep(.38,.72,kiyi));
@@ -91,8 +99,8 @@ gl_FragColor=vec4(col,1.);}`
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz);
 
   // Ekran/AOI çevresinde adaları ve gemileri yumuşakça örten atmosferik deniz sisi halkası (y = 26)
-  // Merkezde %0 saydam (tam net), ufuk sınırında yumuşak deniz sisi → alana giren gemiler sisten pürüzsüz çıkar!
-  const sisGeo = new THREE.PlaneGeometry(1100, 1100); sisGeo.rotateX(-Math.PI / 2);
+  // RingGeometry: ekranın orta %70'inde gereksiz şeffaf overdraw & discard yapmaz!
+  const sisGeo = new THREE.RingGeometry(184, 620, 48, 1); sisGeo.rotateX(-Math.PI / 2);
   const sisUniform = {
     t: { value: 0 },
     uOyuncu: { value: new THREE.Vector2(0, 0) },
@@ -126,19 +134,14 @@ void main(){
   sisPerde.frustumCulled = false;
   S.add(sisPerde);
 
-  // Gemi gölgelerini suya düşüren saydam düzlem.
-  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .55 }));
-  golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
-
   return {
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) { U['mk' + i].value = kiyi; U.ac.value[i].set(x, z); U.ab.value[i].set(en, boy, ayna ? 1 : 0); },
     guncelle(t, kamera, x, z, sisBas = 195, sisBit = 300) {
-      const k = 1400 / 140; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
+      const k = 920 / 88; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
       U.t.value = t; U.cam.value.copy(kamera.position);
       U.uOyuncu.value.set(x, z); U.uSisBas.value = sisBas; U.uSisBit.value = sisBit;
       sisUniform.t.value = t; sisUniform.uOyuncu.value.set(x, z); sisUniform.uSisBas.value = sisBas; sisUniform.uSisBit.value = sisBit;
       sisPerde.position.set(x, 26, z);
-      golge.position.set(x, .42, z);
     }
   };
 }

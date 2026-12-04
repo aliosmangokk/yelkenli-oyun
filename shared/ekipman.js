@@ -39,6 +39,10 @@ const KATRAN_BAKIR_BOYA = {
   id: 'katran_bakir', ad: 'Katran & Bakır', bitis: 'eskitme',
   govde: '#231c18', guverte: '#3a2c21', serit: '#c97848', susleme: '#df9462', direk: '#171210'
 };
+const OBSIDYEN_KOR_BOYA = {
+  id: 'obsidyen_kor', ad: 'Obsidyen & Kor', bitis: 'zirhli',
+  govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d'
+};
 const BEYAZ_PAMUK_SV1 = { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.44 };
 
 // Tersane Gemi Modelleri (4 net basamak: Şalopa → Korvet → Kalyon → ELİT GEMİ · Varsayılan gövde: Katran & Bakır · Varsayılan yelken: Beyaz Pamuk SV.1)
@@ -86,15 +90,15 @@ export const GEMI_MODELLERI = [
     hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    boya: KATRAN_BAKIR_BOYA,
+    boya: OBSIDYEN_KOR_BOYA,
     armaDna: {
       govdeTip: 'okyanus_hukumdari',
-      boya: KATRAN_BAKIR_BOYA,
+      boya: OBSIDYEN_KOR_BOYA,
       direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28
     },
-    dnaOzet: '3 Direk · 2 Kat · Beyaz Pamuk Yelken (SV.1) · Katran & Bakır Gövde',
-    aciklama: 'Zirve Ana Elit Gemi! Katran & Bakır gövde ve Beyaz Pamuk Yelken (SV.1) ile teslim edilir; gövde rengini [B] Gövde’den, sancağını ★ Elit Yelkenler’den özelleştirebilirsin · 680 Can · 25 Top · +%40 Hasar.'
+    dnaOzet: '3 Direk · 2 Kat · Obsidyen & Kor Zırhlı Gövde · Beyaz Pamuk Yelken (SV.1)',
+    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; 10 Seviye Elit Yelkenlerin kilidini açar · 680 Can · 25 Top · +%40 Hasar.'
   },
   {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,

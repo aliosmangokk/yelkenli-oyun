@@ -48,7 +48,8 @@ function maskeler(img) {
   for (let i = 0; i < W * H; i++) { out.data[i * 4] = kat[0].data[i * 4 + 3]; out.data[i * 4 + 1] = kat[1].data[i * 4 + 3]; out.data[i * 4 + 2] = kat[2].data[i * 4 + 3]; out.data[i * 4 + 3] = 255; }
   bg.putImageData(out, 0, 0); const kiyi = tx(birlesik);
   const kc = kucult(200), d = kc.getContext('2d').getImageData(0, 0, kc.width, kc.height).data, kara = new Uint8Array(kc.width * kc.height);
-  for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 150 ? 1 : 0;
+  // Görsel kıyı kenarıyla (alpha ~0.18) birebir uyumlu eşik → gemi asla adanın kayalık/kumsal piksellerinin üstüne çıkamaz!
+  for (let i = 0; i < kara.length; i++) kara[i] = d[i * 4 + 3] > 48 ? 1 : 0;
   return { kiyi, kara, kw: kc.width, kh: kc.height };
 }
 
@@ -58,35 +59,59 @@ export function dunyaKur(S, deniz) {
   // Zemin noktası → ada görselinin uv'si (kamera ekran eksenleri boyunca izdüşüm).
   const uvBul = (A, x, z) => { v.set(x - A.x, 0, z - A.z); let u = v.dot(KAMERA_SAG) / A.en + .5; const w = v.dot(KAMERA_YUKARI) / A.boy + .5; if (A.ayna) u = 1 - u; return [u, w]; };
   const karaMi = (A, x, z) => { const [u, w] = uvBul(A, x, z); if (u < 0 || u > 1 || w < 0 || w > 1) return false; const ix = Math.min(A.kw - 1, (u * A.kw) | 0), iy = Math.min(A.kh - 1, ((1 - w) * A.kh) | 0); return A.kara[iy * A.kw + ix] === 1; };
-  karaAyarla((x, z, pay) => karaVeri.some(A => karaMi(A, x, z) || (pay > 0 && (karaMi(A, x + pay, z) || karaMi(A, x - pay, z) || karaMi(A, x, z + pay) || karaMi(A, x, z - pay)))));
-  // 4) Hafif Lagün Renk Uyumlama (Color Grading) + Yumuşak Kıyı Kenar Geçişli Sinematik Ada Shader'ı
+  // 8 yönlü dairesel kıyı çarpışma kontrolü + görsel gövde payı: gemiler asla ada piksellerinin üstüne binmez / iç içe geçmez!
+  karaAyarla((x, z, pay) => {
+    for (let i = 0; i < karaVeri.length; i++) {
+      const A = karaVeri[i];
+      const r = (pay || 0) + (A.adaIdx === 0 ? 1.1 : 2.3);
+      if (Math.abs(x - A.x) > A.en * 0.65 + r || Math.abs(z - A.z) > A.boy * 0.65 + r) continue;
+      if (karaMi(A, x, z)) return true;
+      if (r > 0) {
+        const d = r * 0.7071;
+        if (
+          karaMi(A, x + r, z) || karaMi(A, x - r, z) || karaMi(A, x, z + r) || karaMi(A, x, z - r) ||
+          karaMi(A, x + d, z + d) || karaMi(A, x - d, z + d) || karaMi(A, x + d, z - d) || karaMi(A, x - d, z - d)
+        ) return true;
+      }
+    }
+    return false;
+  });
+  // 4) Grafiksel Bütünlük Shader'ı (Palette Cohesion & Figure-Ground Separation):
+  // Tüm 10 adayı aynı okyanus turkuazı gölge & sıcak Akdeniz güneşi renk skalasında birleştirir;
+  // adaların aşırı doygunluğunu ve kontrastını hafifçe dengeler → oyuncu ve NPC gemileri odak noktası olarak parlar!
   const adaMatYap = (tex, volkanMi = false) => new THREE.ShaderMaterial({
     uniforms: {
       uTex: { value: tex },
-      uLagun: { value: new THREE.Color(0x145e72) },
+      uLagun: { value: new THREE.Color(0x135266) },
+      uGunes: { value: new THREE.Color(0xf6e9ce) },
       uVolkan: { value: volkanMi ? 1.0 : 0.0 }
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform float uVolkan;
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uVolkan;
 varying vec2 vUv;
 void main(){
   vec4 c = texture2D(uTex, vUv);
   if (c.a < 0.025) discard;
-  // Gölgelere %12 lagün mavisi atmosfer yansıması (çiğ yapıştırma hissini kırar), aydınlık taşlara sıcak güneş dengesi
-  float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-  float golgeK = (1.0 - smoothstep(0.18, 0.72, luma)) * 0.14;
-  vec3 col = mix(c.rgb, uLagun * (0.62 + luma * 0.55), golgeK);
-  // Hafif sıcak güneş parıltısı + volkan adasında lav kızıllığı vurgusu
-  col *= vec3(1.015, 1.005, 0.985);
+  vec3 col = c.rgb;
+  float luma = dot(col, vec3(0.299, 0.587, 0.114));
+  // 1) Göz yormayan doygunluk & kontrast uyumu: adalar tek bir yumuşak ressam paletinde toplanır, gemiler ön planda net ayrışır
+  col = mix(vec3(luma), col, 0.78);
+  col = (col - 0.5) * 0.89 + 0.5;
+  // 2) Gölgelere derin deniz turkuazı ortam yansıması (tüm adalarda ortak atmosfer)
+  float golgeK = (1.0 - smoothstep(0.14, 0.70, luma)) * 0.28;
+  col = mix(col, uLagun * (0.54 + luma * 0.60), golgeK);
+  // 3) Aydınlık yüzeylerde yumuşak sıcak güneş birliği (ortak ışık sıcaklığı)
+  float aydinK = smoothstep(0.45, 0.92, luma) * 0.14;
+  col = mix(col, col * uGunes * 1.02, aydinK);
   if (uVolkan > 0.5) {
     float kizil = smoothstep(0.32, 0.78, c.r - c.b * 0.85);
-    col += vec3(0.14, 0.04, 0.0) * kizil;
+    col += vec3(0.11, 0.035, 0.0) * kizil;
   }
-  // Kıyı kenarında yumuşak alpha yumuşatma (sert piksel kesimi yok!)
+  // 4) Kıyı kenarında yumuşak alpha & sığ su geçişi (sert piksel kesimi yok!)
   float kenarA = smoothstep(0.025, 0.24, c.a);
-  float kiyiTint = (1.0 - smoothstep(0.20, 0.65, c.a)) * 0.18;
-  col = mix(col, vec3(0.28, 0.66, 0.68), kiyiTint);
-  gl_FragColor = vec4(col, kenarA);
+  float kiyiTint = (1.0 - smoothstep(0.18, 0.66, c.a)) * 0.22;
+  col = mix(col, vec3(0.24, 0.62, 0.66), kiyiTint);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
 }`,
     transparent: true,
     depthTest: false,
@@ -99,7 +124,7 @@ void main(){
     const tex = yukleyici.load(a.url, t => {
       const M = maskeler(t.image);
       deniz.adaMaskesi(i, M.kiyi, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
-      karaVeri.push({ x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh }); karaYenile();
+      karaVeri.push({ adaIdx: i, x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh }); karaYenile();
     });
     tex.anisotropy = 8;
     const mat = adaMatYap(tex, i === 5);

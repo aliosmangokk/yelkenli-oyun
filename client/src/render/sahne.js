@@ -14,11 +14,12 @@ const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0
 export const KAMERA_DONUS = _k.quaternion.clone();
 export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoyu = 1024 }) {
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.35 }) {
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina dengesi (1.5x + 4x MSAA + CAS = %44 daha az GPU yükü, jilet gibi netlik!)
+  const dpr = Math.min(devicePixelRatio || 1, pikselOrani); // Retina dengesi (1.35x + 4x MSAA + CAS = yüksek netlik, minimum GPU ısınması!)
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Gerçek zamanlı ağır 1024×1024 shadowMap kapatıldı: gemiler sıfır GPU maliyetli sabit gölge düzlemi kullanır (~%40 GPU tasarrufu!)
+  R.shadowMap.enabled = false;
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
@@ -28,8 +29,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.5, golgeBoy
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
   S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95));
-  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
-  Object.assign(gunes.shadow.camera, { left: -215, right: 215, top: 215, bottom: -215, near: 1, far: 340 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = false;
   S.add(gunes, gunes.target);
 
   // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)

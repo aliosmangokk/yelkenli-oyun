@@ -1152,7 +1152,18 @@ function gemiModeliUygula(model, ilk = false) {
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
   if (model.varsayilanYelken && (!ilk || !env.takili.yelken?.gorselId)) {
     const vy = model.varsayilanYelken;
-    const yeniYelken = { ...(env.takili.yelken || {}), paketId: vy.paketId, gorselId: vy.gorselId, ad: 'Beyaz Pamuk Yelken', float: vy.float };
+    const pkt = OZEL_YELKEN_PAKETLERI.find(p => p.id === vy.paketId);
+    const yeniYelken = {
+      ...(env.takili.yelken || {}),
+      paketId: vy.paketId,
+      gorselId: vy.gorselId,
+      ad: pkt?.ad || 'Beyaz Pamuk Yelken',
+      temelRenk: pkt?.temelRenk || '#dde4ea',
+      amblem: pkt?.amblem || '#1f4f82',
+      amblem2: pkt?.amblem2 || '#ffffff',
+      desen: pkt?.desen || 'pusula',
+      float: vy.float
+    };
     env.takili.yelken = yeniYelken;
     yelkenFloatUygula(yeniYelken);
     if (!profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
@@ -2668,9 +2679,18 @@ function adim(dt) {
   ciz();
 }
 
-let durakli = false, fpsOrt = 60;
-function dongu() { const dt = Math.min(saat.getDelta(), .05); if (!durakli) adim(dt); requestAnimationFrame(dongu); }
-dongu();
+let durakli = false, fpsOrt = 60, donguRaf = 0;
+function dongu() {
+  donguRaf = 0;
+  if (document.hidden) return; // Sekme arka plandayken GPU/CPU tüketimini sıfırla
+  donguRaf = requestAnimationFrame(dongu);
+  const dt = Math.min(saat.getDelta(), .05);
+  if (!durakli) adim(dt);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !donguRaf) { saat.getDelta(); donguRaf = requestAnimationFrame(dongu); }
+});
+donguRaf = requestAnimationFrame(dongu);
 
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
 window.oyun = {

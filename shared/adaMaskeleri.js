@@ -116,7 +116,7 @@ export function sunucuKaraKur() {
   if (kuruldu) return;
   kuruldu = true;
   const veri = HAM_MASKELER.map((m, i) => ({
-    x: ADALAR[i]?.[0] ?? m.x, z: ADALAR[i]?.[1] ?? m.z, en: m.en, boy: m.boy, kw: m.kw, kh: m.kh, bits: b64Coz(m.b64)
+    adaIdx: i, x: ADALAR[i]?.[0] ?? m.x, z: ADALAR[i]?.[1] ?? m.z, en: m.en, boy: m.boy, kw: m.kw, kh: m.kh, bits: b64Coz(m.b64)
   }));
 
   const karaMi = (A, x, z) => {
@@ -131,15 +131,21 @@ export function sunucuKaraKur() {
     return ((A.bits[idx >> 3] >> (idx & 7)) & 1) === 1;
   };
 
-  karaAyarla((x, z, pay) =>
-    veri.some(A =>
-      karaMi(A, x, z) ||
-      (pay > 0 && (
-        karaMi(A, x + pay, z) ||
-        karaMi(A, x - pay, z) ||
-        karaMi(A, x, z + pay) ||
-        karaMi(A, x, z - pay)
-      ))
-    )
-  );
+  // İstemciyle birebir 8 yönlü dairesel kıyı tamponu + hızlı AABB ön-eleme (hem NPC hem oyuncu asla adaya geçmez!)
+  karaAyarla((x, z, pay) => {
+    for (let i = 0; i < veri.length; i++) {
+      const A = veri[i];
+      const r = (pay || 0) + (A.adaIdx === 0 ? 1.1 : 2.3);
+      if (Math.abs(x - A.x) > A.en * 0.65 + r || Math.abs(z - A.z) > A.boy * 0.65 + r) continue;
+      if (karaMi(A, x, z)) return true;
+      if (r > 0) {
+        const d = r * 0.7071;
+        if (
+          karaMi(A, x + r, z) || karaMi(A, x - r, z) || karaMi(A, x, z + r) || karaMi(A, x, z - r) ||
+          karaMi(A, x + d, z + d) || karaMi(A, x - d, z + d) || karaMi(A, x + d, z - d) || karaMi(A, x - d, z - d)
+        ) return true;
+      }
+    }
+    return false;
+  });
 }

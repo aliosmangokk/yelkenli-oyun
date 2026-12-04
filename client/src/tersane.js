@@ -258,11 +258,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         ciz();
       }));
     } else if (sekme === 'govde') {
-      const katranVars = GOVDE_PALETLERI.find(x => x.id === 'katran_bakir') || GOVDE_PALETLERI[0];
+      const elitAktif = (v.gemiModeli || 'salopa') === 'elit_gemi';
+      const varsPaletId = elitAktif ? 'obsidyen_kor' : 'katran_bakir';
+      const katranVars = GOVDE_PALETLERI.find(x => x.id === varsPaletId) || GOVDE_PALETLERI[0];
       const aktifBoya = v.govdeBoya || katranVars;
-      const aktifBitis = aktifBoya.bitis || 'eskitme';
+      const aktifBitis = aktifBoya.bitis || (elitAktif ? 'zirhli' : 'eskitme');
       const paletKartlar = GOVDE_PALETLERI.map(p => {
-        const secili = (v.govdeBoya?.id || 'katran_bakir') === p.id;
+        const secili = (v.govdeBoya?.id || varsPaletId) === p.id;
         return `<div class="ter-satir${secili ? ' ben' : ''}" style="border-color:${secili ? '#58d898' : ''}">
           <div class="ter-ikon kare-esya" style="width:52px;height:52px;background:linear-gradient(135deg,${p.govde} 52%,${p.serit} 52%,${p.serit} 76%,${p.susleme} 76%);border-color:${p.serit}"></div>
           <div class="ter-bilgi">

@@ -786,22 +786,39 @@ export function yelkenArmasiYap(opt = {}) {
   }
 
   // Pruva / Cıvadra & Flok Sistemi (Tek / Çift / 3'lü / Burun Yelkenli)
+  // Ön kare yelkenin öne doğru şişme mesafesini hesaba katarak üçgen flokların asla kare yelkenle üst üste binmemesini sağlar!
   const on = tepeNoktalar[0], arka = tepeNoktalar[tepeNoktalar.length - 1];
-  const civBoy = (direkTip === '1' ? 5.2 : pruva === 'tek' ? 6.8 : pruva === 'uclu' ? 9.0 : 8.2) * Math.min(1.42, 1 + (yo - 1) * .62);
-  const bd = new THREE.Vector3(Math.cos(.28), Math.sin(.28), 0), bb = new THREE.Vector3(7.1 * uC, gy(7.1 * uC) + .45, 0);
+  const onSisPay = 1.65 + Math.max(0, (yo - 1) * 1.85) + Math.max(0, (kavisC - 1) * 0.72);
+  const civBoy = (direkTip === '1' ? 5.6 : pruva === 'tek' ? 7.2 : pruva === 'uclu' ? 9.4 : 8.8) * Math.min(1.46, 1 + (yo - 1) * .64);
+  const bd = new THREE.Vector3(Math.cos(.27), Math.sin(.27), 0), bb = new THREE.Vector3(7.25 * uC, gy(7.25 * uC) + .52, 0);
   const uc = bb.clone().addScaledVector(bd, civBoy);
   const bs = mk(new THREE.CylinderGeometry(.09, .16, civBoy, 8), M.siyah, 0, 0, 0);
-  bs.position.copy(bb).addScaledVector(bd, civBoy / 2); bs.rotation.z = -(Math.PI / 2 - .28);
+  bs.position.copy(bb).addScaledVector(bd, civBoy / 2); bs.rotation.z = -(Math.PI / 2 - .27);
 
-  const floklar = pruva === 'tek' ? [[1.0, .82]] : pruva === 'uclu' ? [[.98, .90], [.70, .72], [.44, .52]] : [[.98, .88], [.60, .62]];
-  floklar.forEach(([k, hy], fi) => {
-    const pU = bb.clone().addScaledVector(bd, civBoy * k);
-    ucgen(pU.toArray(), [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0], [on.bx + .9 - fi * .2, on.by + 2.3, 0]);
+  // Üçgen flokların arka kenarı ön yelkenin şişkinliğinin tamamen önünde biter (0 iç içe geçme!)
+  const floklar = pruva === 'tek'
+    ? [[.98, .78, .28]]
+    : pruva === 'burun'
+    ? [[.98, .82, .34]]
+    : pruva === 'uclu'
+    ? [[.98, .88, .58], [.74, .70, .38], [.50, .52, .20]]
+    : [[.98, .84, .48], [.66, .62, .24]];
+  const flokArkaMinX = Math.max(bb.x + .45, on.bx + onSisPay);
+  floklar.forEach(([kUst, hy, kAlt]) => {
+    const pUc = bb.clone().addScaledVector(bd, civBoy * kUst);
+    const pAlt = bb.clone().addScaledVector(bd, civBoy * kAlt);
+    const tepeX = Math.max(flokArkaMinX, on.bx + .55 - Math.sin(egimRad) * on.h * hy);
+    const tepeY = on.by + Math.cos(egimRad) * on.h * hy;
+    const arkaAltX = Math.max(flokArkaMinX, pAlt.x);
+    const arkaAltY = Math.max(pAlt.y + .42, on.by + 2.35);
+    ucgen(pUc.toArray(), [tepeX, tepeY, 0], [arkaAltX, arkaAltY, 0]);
   });
   if (pruva === 'burun') {
-    const spP = bb.clone().addScaledVector(bd, civBoy * .58);
-    serenEkle(grup, spP.x, spP.y - .15, 5.2 * yo, .08, true);
-    yelkenEkle(grup, spP.x + .25, spP.y - .2, 4.6 * yo, 4.2 * yo, 3.2 * yo, .95, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
+    const spP = bb.clone().addScaledVector(bd, civBoy * .64);
+    const spGen = Math.min(4.8, 3.35 * yo);
+    const spYuk = Math.min(3.1, 2.25 * yo);
+    serenEkle(grup, spP.x, spP.y - .18, spGen + .7, .075, true);
+    yelkenEkle(grup, spP.x + .22, spP.y - .22, spGen, spGen * .88, spYuk, .72, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
   }
 
   // Direk tepeleri arası gerdirme halatları
@@ -810,22 +827,25 @@ export function yelkenArmasiYap(opt = {}) {
     ipler.push(tepeNoktalar[i].x, tepeNoktalar[i].y, 0, tepeNoktalar[i + 1].x, tepeNoktalar[i + 1].y, 0);
   }
 
-  // Arka randa yelkeni (UV dokulu & kavisli yüksek çözünürlüklü randa)
+  // Arka randa yelkeni (arka direk yelkeniyle çakışmayan, temiz trapez kesimli ve dengeli kavisli randa)
   const mz = arka.bx, my = arka.by;
-  const randaUst = Math.min(arka.h * (direkTip === '1' ? .62 : .76), 9.2 * yo), randaUz = (direkTip === '1' ? 3.8 : klasikMi ? 4.6 : 5.6) * Math.min(1.35, 1 + (yo - 1) * .5);
+  const randaBasX = mz - .58;
+  const randaUst = Math.min(arka.h * (direkTip === '1' ? .58 : .70), 8.2 * yo);
+  const randaUz = (direkTip === '1' ? 3.5 : klasikMi ? 4.2 : 4.9) * Math.min(1.26, 1 + (yo - 1) * .38);
   const sp = new THREE.PlaneGeometry(1, 1, 6, 6), spPos = sp.attributes.position;
   for (let i = 0; i < spPos.count; i++) {
     const tu = spPos.getX(i) + .5, tv = spPos.getY(i) + .5; // tu: 0 direk → 1 kıç, tv: 0 alt → 1 üst
-    const xP = (mz - .2) * (1 - tu) + (mz - randaUz) * tu;
-    const altY = (my + 2.4) * (1 - tu) + (my + 3.2) * tu;
-    const ustY = (my + randaUst) * (1 - tu) + (my + randaUst * .72) * tu;
+    const xP = randaBasX * (1 - tu) + (randaBasX - randaUz * (1 - tv * .16)) * tu;
+    const altY = (my + 2.55) * (1 - tu) + (my + 3.15) * tu;
+    const ustY = (my + randaUst) * (1 - tu) + (my + randaUst * .78) * tu;
     const yP = altY * (1 - tv) + ustY * tv;
-    const zP = Math.sin(tu * Math.PI) * Math.sin(tv * Math.PI) * .48 * kavisC;
+    const zP = Math.sin(tu * Math.PI) * Math.sin(tv * Math.PI) * .24 * Math.min(1.25, kavisC);
     spPos.setXYZ(i, xP, yP, zP);
   }
   sp.computeVertexNormals();
   const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
-  mk(new THREE.CylinderGeometry(.07, .07, randaUz, 6), M.siyah, mz - randaUz / 2, my + 3.2, 0).rotation.z = Math.PI / 2;
+  mk(new THREE.CylinderGeometry(.065, .065, randaUz, 6), M.siyah, randaBasX - randaUz / 2, my + 2.85, 0).rotation.z = Math.PI / 2;
+  mk(new THREE.CylinderGeometry(.055, .055, randaUz * .84, 6), M.siyah, randaBasX - randaUz * .42, my + randaUst * .89, 0).rotation.z = Math.PI / 2 + .22;
   ipler.push(arka.x, arka.y, 0, -8 * uC, gy(-8 * uC) + 1.5, 0);
 
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
@@ -837,7 +857,33 @@ export function yelkenArmasiYap(opt = {}) {
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
-// 3) TAM GEMİ: Gövde (20 özgün gövde tipi + uzunlukC destekli) + seçilen yelken arması
+// Sıfır GPU maliyetli sabit yumuşak gemi su gölgesi (tüm gemiler tek doku + tek materyal + tek düzlem geometrisini paylaşır!)
+const SABIT_GOLGE_GEO = new THREE.PlaneGeometry(1, 1);
+SABIT_GOLGE_GEO.rotateX(-Math.PI / 2);
+const SABIT_GOLGE_DOKU = doku(128, 128, g => {
+  const gr = g.createRadialGradient(64, 64, 8, 64, 64, 60);
+  gr.addColorStop(0, 'rgba(5,18,26,0.52)');
+  gr.addColorStop(0.55, 'rgba(6,22,32,0.30)');
+  gr.addColorStop(1, 'rgba(6,22,32,0)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+});
+const SABIT_GOLGE_MAT = new THREE.MeshBasicMaterial({
+  map: SABIT_GOLGE_DOKU,
+  transparent: true,
+  depthWrite: false,
+  opacity: 0.92
+});
+export function sabitGolgeYap(uC = 1) {
+  const m = new THREE.Mesh(SABIT_GOLGE_GEO, SABIT_GOLGE_MAT);
+  m.scale.set(22 * uC, 1, 11.5 * Math.max(0.95, uC * 0.92));
+  m.position.set(1.4 * uC, 0.35, -1.6);
+  m.renderOrder = -1;
+  m.userData.sabitGolge = true;
+  return m;
+}
+
+// 3) TAM GEMİ: Gövde (20 özgün gövde tipi + uzunlukC destekli) + seçilen yelken arması + sabit sıfır-maliyetli gölge
 export function gemiYap(opt = {}) {
   const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
@@ -846,8 +892,9 @@ export function gemiYap(opt = {}) {
   if (opt.boya) govdeBoyaUygula(opt.boya);
   else if (gt?.boya) govdeBoyaUygula(gt.boya);
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
-  grup.add(govde, arma.grup);
-  return { grup, govde, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
+  const golge = sabitGolgeYap(uC);
+  grup.add(govde, arma.grup, golge);
+  return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
 // 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde tipi veya uzunluğu değişirse 3D gövdeyi de yeniler, yoksa sadece armayı 2ms'de swap eder!
@@ -865,6 +912,10 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.govdeUzunluk = yeniUz;
     gemi.govdeTip = yeniTip;
     gemi.grup.add(gemi.govde);
+    if (gemi.golge) {
+      gemi.golge.scale.set(22 * yeniUz, 1, 11.5 * Math.max(0.95, yeniUz * 0.92));
+      gemi.golge.position.set(1.4 * yeniUz, 0.35, -1.6);
+    }
     if (opt.boya) govdeBoyaUygula(opt.boya);
     else if (gt?.boya) govdeBoyaUygula(gt.boya);
   } else if (opt.boya) {
@@ -1225,25 +1276,69 @@ export function floatYelkenOnizlemeURL(esya) {
   return cv.toDataURL('image/png');
 }
 
-// Envanterden seçilen/sürüklenen yelkeni ana geminin tüm yelkenlerine uygular.
+// Özel 1:1 yelken görselinin kenar/zemin kumaş rengini bir kez örnekler (ön üçgen flok & arka randa her zaman tam uyumlu olsun!)
+const gorselBaskinRenkCache = new Map();
+function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
+  if (!gorselId) return yedek;
+  if (gorselBaskinRenkCache.has(gorselId)) return gorselBaskinRenkCache.get(gorselId);
+  const img = YELKEN_IMG[gorselId];
+  if (!img || !img.complete || !img.naturalWidth) return yedek;
+  try {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data;
+    let r = 0, gg = 0, b = 0, n = 0;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (x >= 4 && x <= 11 && y >= 4 && y <= 11) continue; // orta amblem hariç kumaş rengi
+      const i = (y * 16 + x) * 4;
+      r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+    }
+    const h = v => Math.max(0, Math.min(255, Math.round(v / (n || 1)))).toString(16).padStart(2, '0');
+    const hex = '#' + h(r) + h(gg) + h(b);
+    gorselBaskinRenkCache.set(gorselId, hex);
+    return hex;
+  } catch { return yedek; }
+}
+
+// Yelken & flok dokularını tek seferlik önbellekte tut (yelken değiştirirken 0 ms geçiş & 0 GC baskısı!)
+const yelkenDokuCache = new Map();
+const flokDokuCache = new Map();
+
+// Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
 export function yelkenFloatUygula(esya) {
-  const f = esya.float ?? 0, renk = floatRenk(esya.temelRenk, f);
-  const d = floatYelkenDokusu(esya);
-  if (M.yelken.map) M.yelken.map.dispose();
+  if (!esya) return;
+  const f = esya.float ?? 0;
+  const temelHex = esya.gorselId ? gorselKumasRengi(esya.gorselId, esya.temelRenk || '#dfd5be') : (esya.temelRenk || '#dfd5be');
+  const renk = floatRenk(temelHex, f);
+  const fKod = Math.round(f * 100);
+  const ozelHazir = !!(esya.gorselId && YELKEN_IMG[esya.gorselId]?.complete && YELKEN_IMG[esya.gorselId]?.naturalWidth > 0);
+  const yKey = `${esya.gorselId || temelHex}:${esya.desen || ''}:${esya.tohum || 137}:${fKod}:${ozelHazir ? 1 : 0}`;
+  let d = yelkenDokuCache.get(yKey);
+  if (!d) {
+    d = floatYelkenDokusu({ ...esya, temelRenk: temelHex });
+    if (yelkenDokuCache.size > 36) { const ilk = yelkenDokuCache.keys().next().value; yelkenDokuCache.get(ilk)?.dispose(); yelkenDokuCache.delete(ilk); }
+    yelkenDokuCache.set(yKey, d);
+  }
   M.yelken.map = M.yelken.emissiveMap = d;
-  // %0–10 Tersane Çıkışı: jilet gibi net, patlamayan zengin ipek ışıltısı → %45+ tamamen mat sönük bez
   const parlaklik = f < .10 ? .16 : f < .28 ? .07 : f < .45 ? .02 : 0;
   M.yelken.roughness = f < .10 ? .56 : Math.min(1, .84 + f * .16);
   M.yelken.metalness = f < .10 ? .08 : 0;
   M.yelken.emissive.set(0xffffff);
   M.yelken.emissiveIntensity = parlaklik;
   M.yelken.needsUpdate = true;
-  // Ön üçgen flok & arka randa yelkenleri de 512×512 yüksek çözünürlüklü dokuma keten + Float aşınmasıyla eşleşir!
-  if (M.yelkenDuz.map) M.yelkenDuz.map.dispose();
-  M.yelkenDuz.map = flokDokusu(renk, f);
+
+  // Ön üçgen flok & arka randa yelkenleri de aktif yelkenin gerçek kumaş rengi + Float aşınmasıyla %100 senkron güncellenir!
+  const fKey = `${renk}:${fKod}`;
+  let fd = flokDokuCache.get(fKey);
+  if (!fd) {
+    fd = flokDokusu(renk, f);
+    if (flokDokuCache.size > 36) { const ilk = flokDokuCache.keys().next().value; flokDokuCache.get(ilk)?.dispose(); flokDokuCache.delete(ilk); }
+    flokDokuCache.set(fKey, fd);
+  }
+  M.yelkenDuz.map = fd;
   M.yelkenDuz.color.set(0xffffff);
   M.yelkenDuz.emissive.set(f < .20 ? renk : '#000000');
-  M.yelkenDuz.emissiveIntensity = f < .10 ? .18 : f < .20 ? .07 : 0;
+  M.yelkenDuz.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
   M.yelkenDuz.roughness = M.yelken.roughness;
   M.yelkenDuz.needsUpdate = true;
 }
@@ -1264,27 +1359,75 @@ function sabitle(e, yelkenMat, kaplamaMat) {
   });
 }
 
-// Düşman gemisi: kademeli direk/yelken mimarisi + izole HD meşe gövde + varsayılan beyaz keten yelkenler!
-export function dusmanGemisi(ana, stil) {
-  const ym = new THREE.MeshStandardMaterial({ color: stil.yelken ?? 0xefe9dc, roughness: .88, side: THREE.DoubleSide, emissive: 0x0a0a0a });
-  const bm = new THREE.MeshStandardMaterial({ color: stil.bayrak ?? 0xb3261e, side: THREE.DoubleSide, roughness: .8 });
-  let e, bayrakG = ana.bayrakG;
-  if (stil.armaDna) {
-    const gt = stil.armaDna.govdeTip ? GOVDE_TIPLERI.find(g => g.id === stil.armaDna.govdeTip) : null;
-    const uC = gt ? gt.boyC : (stil.armaDna.govdeUzunluk || 1);
+// 6 Çeşit Güncel Modern NPC Gemi Prototipi Havuzu (Oyun boyunca YALNIZCA 1 KEZ üretilir; tüm NPC'ler bu 6 modern geometriyi paylaşır!)
+const MODERN_NPC_SABLONLAR = {
+  salopa:  { govdeTip: 'klasik_mese',       direkTip: '1',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'tek',   tepe: 'sade',      yelkenOlcek: 0.96, kavis: 1.02, egimDeg: 0, govdeUzunluk: 0.94 },
+  korvet:  { govdeTip: 'firtina_avcisi',    direkTip: '2',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'tek',   tepe: 'flama',     yelkenOlcek: 1.04, kavis: 1.05, egimDeg: 0, govdeUzunluk: 1.02 },
+  kalyon:  { govdeTip: 'kraliyet_kalyonu',  direkTip: '3',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'cift',  tepe: 'flama',     yelkenOlcek: 1.10, kavis: 1.08, egimDeg: 0, govdeUzunluk: 1.08 },
+  avci:    { govdeTip: 'volkan_dovme',      direkTip: '3egik', kat: 2, kesim: 'duz',     yanKanat: 'yok', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 6, govdeUzunluk: 1.10 },
+  amiral:  { govdeTip: 'altin_amiral',      direkTip: '4',     kat: 1, kesim: 'kalkan',  yanKanat: 'yok', pruva: 'uclu',  tepe: 'fener',     yelkenOlcek: 1.44, kavis: 1.45, egimDeg: 6, govdeUzunluk: 1.24 },
+  elit:    { govdeTip: 'okyanus_hukumdari', direkTip: '3',     kat: 2, kesim: 'duz',     yanKanat: 'yok', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28 }
+};
+const MODERN_NPC_PROTO_CACHE = new Map();
+const NPC_YELKEN_MAT_CACHE = new Map();
+const NPC_BAYRAK_MAT_CACHE = new Map();
+
+export function modernNpcPrototipAl(tipId = 'korvet') {
+  const anahtar = MODERN_NPC_SABLONLAR[tipId] ? tipId : 'korvet';
+  let proto = MODERN_NPC_PROTO_CACHE.get(anahtar);
+  if (!proto) {
+    const s = MODERN_NPC_SABLONLAR[anahtar];
+    const gt = GOVDE_TIPLERI.find(g => g.id === s.govdeTip) || GOVDE_TIPLERI[0];
+    const uC = gt ? gt.boyC : s.govdeUzunluk;
     const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
     const govde = gemiGovdeYap(uC, gt);
-    const arma = yelkenArmasiYap({ ...stil.armaDna, govdeUzunluk: uC });
-    grup.add(govde, arma.grup);
-    e = grup;
-    bayrakG = arma.bayrakG;
-  } else {
-    e = ana.grup.clone();
+    const arma = yelkenArmasiYap({ ...s, govdeUzunluk: uC });
+    const golge = sabitGolgeYap(uC);
+    grup.add(govde, arma.grup, golge);
+    grup.traverse(o => {
+      if (!o.isMesh || o.userData?.sabitGolge) return;
+      if (o.geometry === arma.bayrakG || o.userData?.bayrak) o.userData.rol = 'bayrak';
+      else if (o.material === M.yelken) o.userData.rol = 'yelken';
+      else if (o.material === M.yelkenDuz) o.userData.rol = 'yelkenDuz';
+      else if (o.material === M.altin) o.userData.rol = 'altin';
+      else if (o.material === M.siyah) o.userData.rol = 'siyah';
+      else if (o.material === M.kahve) o.userData.rol = 'kahve';
+      else if (Array.isArray(o.material)) o.userData.rol = 'govde';
+    });
+    proto = grup;
+    MODERN_NPC_PROTO_CACHE.set(anahtar, proto);
   }
-  sabitle(e, ym, HD_MESE_GOVDE);
+  return proto;
+}
+
+// Düşman gemisi: 6'lı modern prototip havuzundan paylaşır (0 yeni geometri üretimi, sadece önbellekli yelken & bayrak materyali takar!)
+export function dusmanGemisi(ana, stil = {}) {
+  const sv = stil.sv || 1;
+  const protoTip = stil.protoTip
+    || (stil.tip === 'boss' ? 'elit' : stil.tip === 'buyuk' ? (sv >= 6 ? 'amiral' : 'avci') : sv >= 4 ? 'kalyon' : sv >= 2 ? 'korvet' : 'salopa');
+  const yRenk = stil.yelken ?? 0xefe9dc;
+  const bRenk = stil.bayrak ?? 0xb3261e;
+  let ym = NPC_YELKEN_MAT_CACHE.get(yRenk);
+  if (!ym) {
+    ym = new THREE.MeshStandardMaterial({ color: yRenk, roughness: .86, side: THREE.DoubleSide, emissive: 0x0a0a0a });
+    NPC_YELKEN_MAT_CACHE.set(yRenk, ym);
+  }
+  let bm = NPC_BAYRAK_MAT_CACHE.get(bRenk);
+  if (!bm) {
+    bm = new THREE.MeshStandardMaterial({ color: bRenk, side: THREE.DoubleSide, roughness: .78 });
+    NPC_BAYRAK_MAT_CACHE.set(bRenk, bm);
+  }
+  const e = modernNpcPrototipAl(protoTip).clone();
+  e.rotation.order = 'YXZ';
   e.traverse(o => {
-    if (o.material === ym && o.geometry.userData.base) yelkenSisir(o.geometry, 2);
-    else if (o.geometry === bayrakG || o.userData?.bayrak) o.material = bm;
+    if (!o.isMesh || o.userData?.sabitGolge) return;
+    const rol = o.userData?.rol;
+    if (rol === 'yelken' || rol === 'yelkenDuz') o.material = ym;
+    else if (rol === 'bayrak') o.material = bm;
+    else if (rol === 'altin') o.material = SABIT.altin;
+    else if (rol === 'siyah') o.material = SABIT.siyah;
+    else if (rol === 'kahve') o.material = SABIT.kahve;
+    else if (rol === 'govde') o.material = [HD_MESE_GOVDE, HD_MESE_GOVDE, SABIT.guverte, M.koyu, HD_MESE_GOVDE, HD_MESE_GOVDE];
   });
   return e;
 }
@@ -1369,6 +1512,7 @@ export function yelkenSisir(geo, bl) {
   p.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
 }
 export function yelkenGuncelle(ana, s, t, fr) {
+  if (fr & 1) return; // Her 2 karede bir bayrak dalgalanması → CPU vertex upload %50 azalır, görsel akıcılık aynı
   const fp = ana.bayrakG.attributes.position;
   for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 2.6 - t * 7) * .18 * x); }
   fp.needsUpdate = true; ana.bayrak.rotation.y = Math.PI; // bayrak kıça doğru dalgalanır

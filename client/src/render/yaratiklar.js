@@ -3,7 +3,7 @@ import { dalga } from '../../../shared/sim.js';
 import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
-  dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, govdeDokusu, guverteDokusu,
+  dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
   GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk
 } from './gemi.js';
 
@@ -176,6 +176,15 @@ export function aileYelkenleriniTazele() {
   }
 }
 
+// Aile & kademeyi 6'lı modern gemi prototip havuzuna (salopa/korvet/kalyon/avci/amiral/elit) eşler — 0 ekstra geometri!
+function ailePrototipSec(aileId, kt) {
+  const k = kt?.kademe || 1;
+  if (aileId === 'lotus') return ['salopa', 'korvet', 'avci', 'elit'][Math.min(3, k - 1)];
+  if (aileId === 'uzak_dogu') return ['korvet', 'kalyon', 'amiral'][Math.min(2, k - 1)];
+  if (aileId === 'kizilbas') return ['kalyon', 'avci', 'elit'][Math.min(2, k - 1)];
+  return ['salopa', 'korvet', 'kalyon', 'avci', 'amiral', 'elit'][Math.min(5, k - 1)];
+}
+
 export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
   const aile = aileBul(aileId);
   const kt = aileKademeBul(aileId, kademe);
@@ -185,34 +194,31 @@ export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
     return yedek;
   }
 
-  const protoAnahtar = `${aile.id}:${kt.kademe}`;
+  const protoTip = ailePrototipSec(aile.id, kt);
+  const protoAnahtar = `${aile.id}:${kt.kademe}:${protoTip}`;
   let proto = AILE_PROTO_HAVUZU.get(protoAnahtar);
   if (!proto) {
     const armaDna = kt.armaDna || {};
     const gt = GOVDE_TIPLERI.find(g => g.id === (armaDna.govdeTip || aile.govdeTip)) || GOVDE_TIPLERI[0];
-    const uC = gt ? gt.boyC : 1;
-    const grup = new THREE.Group();
+    // Paylaşımlı 6 modern prototipten klonla (GPU BufferGeometry %100 paylaşılır, sadece aile yelken & gövde materyali giydirilir!)
+    const grup = modernNpcPrototipAl(protoTip).clone();
     grup.rotation.order = 'YXZ';
-    const govde = gemiGovdeYap(uC, gt);
-    const arma = yelkenArmasiYap({ ...armaDna, govdeUzunluk: uC });
-    grup.add(govde, arma.grup);
 
     const mat = aileMateryalAl(aile, gt, kt);
     grup.traverse(o => {
-      if (!o.isMesh) return;
-      if (o.geometry === arma.bayrakG || o.userData?.bayrak) {
+      if (!o.isMesh || o.userData?.sabitGolge) return;
+      const rol = o.userData?.rol;
+      if (rol === 'bayrak') {
         o.material = mat.bayrakMat;
-      } else if (o.material === M.yelken || o.material === M.yelkenDuz) {
-        if (o.geometry.userData?.base) yelkenSisir(o.geometry, 2);
+      } else if (rol === 'yelken' || rol === 'yelkenDuz') {
         o.material = mat.yelkenMat;
-        o.receiveShadow = false;
-      } else if (o.material === M.altin) {
+      } else if (rol === 'altin') {
         o.material = mat.altinMat;
-      } else if (o.material === M.siyah) {
+      } else if (rol === 'siyah') {
         o.material = SABIT.siyah;
-      } else if (o.material === M.kahve) {
+      } else if (rol === 'kahve') {
         o.material = SABIT.kahve;
-      } else if (Array.isArray(o.material)) {
+      } else if (rol === 'govde') {
         o.material = [mat.kaplamaMat, mat.kaplamaMat, mat.guverteMat, M.koyu, mat.kaplamaMat, mat.kaplamaMat];
       }
     });
