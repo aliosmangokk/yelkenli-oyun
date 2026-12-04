@@ -23,8 +23,9 @@ const BILINEN_META = {
   kizil_korsan:       { etiket: '☠ Kızıl',    temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
   zumrut_kraken:      { etiket: '🧭 Zümrüt',   temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
   obsidyen_anka:      { etiket: '🔥 Anka',     temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
-  sancak_amiral:      { etiket: '👑 Amiral',   temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' },
-  sis_hayaleti_amiral:{ etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' }
+  sancak_amiral:        { etiket: '👑 Amiral',   temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' },
+  sis_hayaleti_amiral:  { etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' },
+  kraliyet_avci_clipper:{ etiket: '⚔ Avcı',      temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' }
 };
 
 // Klasörden otomatik keşfedilen tüm yelkenleri kaydet (+ sürükle-bırak edilenler de buraya eklenir!)
@@ -152,7 +153,9 @@ const SABLON_GOVDE_MAP = {
   kalyon: 'kraliyet_kalyonu',
   buyuk_firkateyn: 'armada_zirhli',
   dogu_firkateyn: 'dogu_cunk',
-  sancak_amiral: 'altin_amiral'
+  sancak_amiral: 'altin_amiral',
+  sis_hayaleti_amiral: 'sis_hayaleti',
+  kraliyet_avci_clipper: 'volkan_dovme'
 };
 const sablonBar = document.getElementById('sablon-bar');
 function sablonBarCiz() {

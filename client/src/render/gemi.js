@@ -180,7 +180,8 @@ export const GOVDE_TIPLERI = [
   { id: 'zumrut_kesif',    ad: '17 · Zümrüt Keşif Brigantini',sinif: 'Hızlı Keşif',   boyC: 1.04, enC: 0.88, kicYuk: 1.02, basYuk: 0.44, gagaTip: 'uzun',   ciftSira: false, kicBalkon: false, kalkanBorda: false, bakirKarina: false, boya: { govde: '#1b4738', guverte: '#4a3622', serit: '#d4b468', susleme: '#e6c87c', direk: '#1a2822' } },
   { id: 'altin_hilal',     ad: '18 · Altın Hilal Sancaktarı',sinif: 'Saray Ahşabı',   boyC: 1.20, enC: 1.04, kicYuk: 1.78, basYuk: 0.66, gagaTip: 'ejder',  ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#82562a', guverte: '#664322', serit: '#f0ca64', susleme: '#ffe082', direk: '#3d2612' } },
   { id: 'demir_kiran',     ad: '19 · Demirkıran Ağır Kalyon',sinif: 'Çelik Mahmuz',   boyC: 1.15, enC: 1.12, kicYuk: 1.62, basYuk: 0.84, gagaTip: 'mahmuz', ciftSira: true,  kicBalkon: false, kalkanBorda: true,  bakirKarina: true,  boya: { govde: '#2c241e', guverte: '#3e3228', serit: '#9ca8b4', susleme: '#bcc8d4', direk: '#1a1512' } },
-  { id: 'okyanus_hukumdari',ad: '20 · Okyanus Hükümdarı (1. Sınıf)', sinif: '3 Katlı Başyapıt', boyC: 1.28, enC: 1.14, kicYuk: 2.18, basYuk: 0.94, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: true, boya: { govde: '#161412', guverte: '#422c1a', serit: '#ecc254', susleme: '#ffe07a', direk: '#14100d' } }
+  { id: 'okyanus_hukumdari',ad: '20 · Okyanus Hükümdarı (1. Sınıf)', sinif: '3 Katlı Başyapıt', boyC: 1.28, enC: 1.14, kicYuk: 2.18, basYuk: 0.94, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: true, boya: { govde: '#161412', guverte: '#422c1a', serit: '#ecc254', susleme: '#ffe07a', direk: '#14100d' } },
+  { id: 'pirate_storm',     ad: '21 · Pirate Storm Zırhlı Amiral', sinif: 'İri Çift Top · Zırhlı Pruva', boyC: 1.26, enC: 1.16, kicYuk: 2.65, basYuk: 1.45, gagaTip: 'altin_ejder', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, iriTop: true, boya: { govde: '#1c2026', guverte: '#2b2824', serit: '#e8b944', susleme: '#ffd45e', direk: '#13161b' } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
@@ -203,6 +204,7 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
   const kicBalkon = gt ? !!gt.kicBalkon : false;
   const kalkanBorda = gt ? !!gt.kalkanBorda : false;
   const bakirKarina = gt ? !!gt.bakirKarina : false;
+  const iriTop = gt ? !!gt.iriTop : false;
 
   const gy = x => 1.6 + .3 * (x / (8 * uC)) ** 2;
   const grup = new THREE.Group();
@@ -233,6 +235,99 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
     mk(new THREE.BoxGeometry(.95, .14, 3.35 * enC), M.altin, -7.82 * uC, gy(-7.5 * uC) + kicYuk * .72 - .38, 0);
   }
 
+  // PIRATE STORM ZIRHLI AMİRAL ÖZEL 3D MİMARİ: Heybetli kıç kalesi + taç dikenleri + zırhlı yan top sponsonları + İRİ ÇİFT SIRA TOP NAMLULARI + Altın Ejder Pruvası!
+  if (iriTop) {
+    const celikTopMat = new THREE.MeshStandardMaterial({ color: 0x3a424c, roughness: .28, metalness: .82 });
+    const agizMat = new THREE.MeshStandardMaterial({ color: 0x090a0c, roughness: .9 });
+    const altinZirhMat = new THREE.MeshStandardMaterial({ color: 0xebb83c, roughness: .24, metalness: .78 });
+    const camParlakMat = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa024, emissiveIntensity: 1.35, roughness: .18 });
+
+    // 1) Yüksek Kıç Kalesi, Gotik Kemerli Pencere & Altın Taç Dikenleri
+    mk(new THREE.BoxGeometry(3.2 * uC, 2.1, 4.4 * enC), M.koyu, -6.2 * uC, gy(-6.2 * uC) + kicYuk * .78, 0);
+    mk(new THREE.BoxGeometry(3.4 * uC, .24, 4.7 * enC), altinZirhMat, -6.2 * uC, gy(-6.2 * uC) + kicYuk * .78 + 1.05, 0);
+    [-1.1 * enC, 0, 1.1 * enC].forEach(wz => {
+      mk(new THREE.BoxGeometry(.22, 1.15, .68), camParlakMat, -4.55 * uC, gy(-4.6 * uC) + kicYuk * .82, wz);
+    });
+    for (let ti = 0; ti < 5; ti++) {
+      const tx = (-7.5 + ti * .65) * uC;
+      [-1, 1].forEach(s => {
+        const dik = mk(new THREE.ConeGeometry(.24, .92, 6), altinZirhMat, tx, gy(tx) + kicYuk + .62, s * 2.28 * enC);
+        dik.rotation.z = .28;
+      });
+    }
+
+    // 2) Yan Zırhlı Top Bataryası Sponsonları & İRİ, Dışa Taşan Çift Sıra Top Namluları (270m'den bile cam gibi net!)
+    const namluGovdeG = new THREE.CylinderGeometry(.24, .34, 1.45, 12); namluGovdeG.rotateX(Math.PI / 2); namluGovdeG.translate(0, 0, .52);
+    const namluAgizG = new THREE.TorusGeometry(.27, .075, 8, 16); namluAgizG.translate(0, 0, 1.24);
+    const namluHalkaG = new THREE.TorusGeometry(.32, .06, 8, 16); namluHalkaG.translate(0, 0, .58);
+    const namluDelikG = new THREE.CircleGeometry(.22, 12); namluDelikG.translate(0, 0, 1.27);
+    const iriTopYap = (olcek = 1) => {
+      const tg = new THREE.Group();
+      const b = new THREE.Mesh(namluGovdeG, celikTopMat); b.castShadow = true;
+      const a = new THREE.Mesh(namluAgizG, celikTopMat);
+      const h = new THREE.Mesh(namluHalkaG, altinZirhMat);
+      const d = new THREE.Mesh(namluDelikG, agizMat);
+      tg.add(b, a, h, d);
+      tg.scale.setScalar(olcek);
+      return tg;
+    };
+
+    const yanaIri = (o, x, y, s, out = .12) => {
+      const e = .05, hx = (govdeGenislik(x + e, y, uC, enC) - govdeGenislik(x - e, y, uC, enC)) / (2 * e);
+      o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-hx, s);
+      o.position.set(x, y, s * (govdeGenislik(x, y, uC, enC) + out));
+      grup.add(o);
+    };
+
+    [-1, 1].forEach(s => {
+      // Orta yan zırhlı sponson çıkıntısı
+      mk(new THREE.BoxGeometry(6.8 * uC, 1.85, .75), M.koyu, -.4 * uC, .55, s * (govdeGenislik(0, .55, uC, enC) + .12));
+      mk(new THREE.BoxGeometry(7.1 * uC, .20, .86), altinZirhMat, -.4 * uC, 1.52, s * (govdeGenislik(0, 1.4, uC, enC) + .14));
+      mk(new THREE.BoxGeometry(7.1 * uC, .18, .84), altinZirhMat, -.4 * uC, -.38, s * (govdeGenislik(0, -.3, uC, enC) + .12));
+
+      // Üst sıra 5 İRİ top + Alt sıra 5 İRİ top (birebir Pirate Storm geniş borda bataryası!)
+      for (let i = 0; i < 5; i++) {
+        const x = (-3.0 + i * 1.32) * uC;
+        yanaIri(iriTopYap(1.08), x, 1.12, s, .32);
+        yanaIri(iriTopYap(1.02), x, .08, s, .28);
+      }
+      // Kıç kasarasında 2 ağır kıç topu
+      yanaIri(iriTopYap(1.12), -5.6 * uC, 2.05, s, .24);
+      yanaIri(iriTopYap(1.12), -6.8 * uC, 2.20, s, .24);
+      // Ön burun tarafında 3 iri baş-kovalayıcı top
+      [3.4, 4.6, 5.7].forEach(bx => {
+        yanaIri(iriTopYap(.92), bx * uC, .88, s, .18);
+      });
+    });
+
+    // 3) Altın Ejder / Anka Zırhlı Pruva Heykeli (tüm burnu saran heybetli altın kabartma!)
+    for (let pi = 0; pi < 5; pi++) {
+      const px = (6.8 + pi * .82) * uC;
+      const py = .45 + pi * .42;
+      const pw = (1.65 - pi * .24) * enC;
+      const levha = mk(new THREE.BoxGeometry(1.15 * uC, .46, pw), altinZirhMat, px, py, 0);
+      levha.rotation.z = .36;
+    }
+    // İleri kıvrılan çift altın ejder boynuzu / kanat zırhı
+    [-1, 1].forEach(s => {
+      const boynuz = new THREE.CatmullRomCurve3([
+        [5.6, 1.55, s * 1.45 * enC],
+        [7.4, 1.85, s * 1.05 * enC],
+        [9.2, 2.15, s * .65 * enC],
+        [10.8, 2.75, s * .25 * enC],
+        [11.7, 3.35, s * .08 * enC]
+      ].map(([x, y, z]) => new THREE.Vector3(x * uC, y, z)));
+      const bm = new THREE.Mesh(new THREE.TubeGeometry(boynuz, 28, .28, 8), altinZirhMat);
+      bm.castShadow = true; grup.add(bm);
+      // Yan altın yele dikenleri
+      for (let k = 0; k < 4; k++) {
+        const yele = mk(new THREE.ConeGeometry(.24, 1.25, 6), altinZirhMat, (7.6 + k * .65) * uC, .65 + k * .48, s * (.85 - k * .14) * enC);
+        yele.rotation.z = -1.15;
+        yele.rotation.y = s * .35;
+      }
+    });
+  }
+
   // Kıç kaptan kamarası: 3 sıcak parlayan pirinç fener
   const fenerCam = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffa630, emissiveIntensity: 1.4, roughness: .2 });
   [-1.05 * enC, 0, 1.05 * enC].forEach((fz, fi) => {
@@ -255,17 +350,19 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
   const topAdet = uC >= 1.15 ? 7 : uC <= .94 ? 5 : 6;
   const xBas = -4.6 * uC, xBit = 3.7 * uC;
   [-1, 1].forEach(s => {
-    for (let ti = 0; ti < topAdet; ti++) {
-      const x = xBas + (xBit - xBas) * (ti / Math.max(1, topAdet - 1));
-      const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah);
-      h.position.z = .01; r.position.z = .025; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .86, s, .08);
-      if (ciftSira && ti > 0 && ti < topAdet - 1) {
-        const g2 = new THREE.Group(), r2 = new THREE.Mesh(portG, M.altin), h2 = new THREE.Mesh(holeG, M.delik), b2 = new THREE.Mesh(barG, M.siyah);
-        g2.scale.setScalar(.84); h2.position.z = .01; r2.position.z = .025; g2.add(r2, h2, b2); yanaKoy(g2, x, .06, s, .08);
-      }
-      if (kalkanBorda && kalkanG) {
-        const km = new THREE.Mesh(kalkanG, ti % 2 === 0 ? M.altin : M.celik);
-        yanaKoy(km, x, 1.56, s, .10);
+    if (!iriTop) {
+      for (let ti = 0; ti < topAdet; ti++) {
+        const x = xBas + (xBit - xBas) * (ti / Math.max(1, topAdet - 1));
+        const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah);
+        h.position.z = .01; r.position.z = .025; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .86, s, .08);
+        if (ciftSira && ti > 0 && ti < topAdet - 1) {
+          const g2 = new THREE.Group(), r2 = new THREE.Mesh(portG, M.altin), h2 = new THREE.Mesh(holeG, M.delik), b2 = new THREE.Mesh(barG, M.siyah);
+          g2.scale.setScalar(.84); h2.position.z = .01; r2.position.z = .025; g2.add(r2, h2, b2); yanaKoy(g2, x, .06, s, .08);
+        }
+        if (kalkanBorda && kalkanG) {
+          const km = new THREE.Mesh(kalkanG, ti % 2 === 0 ? M.altin : M.celik);
+          yanaKoy(km, x, 1.56, s, .10);
+        }
       }
     }
     const a = new THREE.Group(), sh = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.25, .08), M.demir), stk = new THREE.Mesh(new THREE.BoxGeometry(.75, .1, .1), M.demir), arm = new THREE.Mesh(new THREE.TorusGeometry(.36, .06, 6, 14, Math.PI), M.demir), rg = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 12), M.altin);

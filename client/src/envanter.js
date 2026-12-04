@@ -135,6 +135,22 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'tac',
     renkKod: '#b8e8ff',
     aciklama: 'Sis Hayaleti Amiral Gemisi’nin %4 Tersane Çıkışı efsanevi sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+  },
+  {
+    id: 'kraliyet_avci_clipper',
+    ad: 'Kraliyet Avcı Clipper',
+    kisaAd: '⚔ Kraliyet Avcı',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'kraliyet_avci_clipper',
+    temelRenk: '#261816',
+    amblem: '#ff9c54',
+    amblem2: '#ffe4b8',
+    desen: 'tac',
+    renkKod: '#ff945c',
+    aciklama: 'Kraliyet Avcı Clipper’ın %4 Tersane Çıkışı özel sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
 
