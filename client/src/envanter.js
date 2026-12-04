@@ -119,8 +119,40 @@ export const OZEL_YELKEN_PAKETLERI = [
     desen: 'tac',
     renkKod: '#ffe066',
     aciklama: 'Sancak Amiral Gemisi’nin efsanevi özel sancağı (%4 Tersane Çıkışı doku). Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
+  },
+  {
+    id: 'sis_hayaleti_amiral',
+    ad: 'Sis Hayaleti Amiral',
+    kisaAd: '👻 Sis Hayaleti',
+    fiyat: 120,
+    minFiyat: 25,
+    maxFiyat: 250,
+    para: 'inci',
+    gorselId: 'sis_hayaleti_amiral',
+    temelRenk: '#263038',
+    amblem: '#c8e6f5',
+    amblem2: '#ffffff',
+    desen: 'tac',
+    renkKod: '#b8e8ff',
+    aciklama: 'Sis Hayaleti Amiral Gemisi’nin %4 Tersane Çıkışı efsanevi sancağı. Her Float kademesi ayrı satın alınır veya Şans Çekilişi ile kazanılır.'
   }
 ];
+
+// Gemi Atölyesi'nden "+ Gemi Ekle" ile eklenen özel gemileri otomatik olarak Tersane > Gemiler vitrinine yükle!
+try {
+  const ozelGemiler = JSON.parse(localStorage.getItem('yelkenli_ozel_gemiler_v1') || '[]');
+  if (Array.isArray(ozelGemiler)) {
+    for (const g of ozelGemiler) {
+      if (!g?.id || GEMI_MODELLERI.some(m => m.id === g.id)) continue;
+      if (g.yelkenDataUrl && g.varsayilanYelken?.gorselId) {
+        const img = new Image();
+        img.src = g.yelkenDataUrl;
+        ozelYelkenGorseliKaydet(g.varsayilanYelken.gorselId, img, g.yelkenDataUrl);
+      }
+      GEMI_MODELLERI.push(g);
+    }
+  }
+} catch {}
 
 // Gemi Atölyesi'nden "Sadece Yelken Ekle" ile yayınlanan yelkenleri otomatik olarak SADECE Satılan Yelkenler vitrinine yükle!
 try {

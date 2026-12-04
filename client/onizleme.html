@@ -164,6 +164,14 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
       <button class="btn-fav" id="btn-favori" title="Mevcut gemiyi favorilere kaydet">★ Kaydet</button>
     </div>
     <div id="fav-liste"></div>
+    <div class="yelken-ekle-kutu">
+      <div class="dna-etiket"><span>⚓ Bu Gemiyi Doğrudan Oyuna (Tersaneye) Ekle</span></div>
+      <div class="yelken-ekle-satir">
+        <input id="gemi-ad-input" type="text" maxlength="24" placeholder="Gemi Adı (örn. Kara Hayalet)">
+        <button id="btn-gemi-ekle" style="padding:6px 9px;border-radius:3px;border:1.5px solid #ffd56b;background:linear-gradient(180deg,#7a5216,#382208);color:#fff2cc;font:800 10px/1 var(--serif);letter-spacing:.5px;cursor:pointer;white-space:nowrap" title="Mevcut gövde + yelken + DNA ile doğrudan Tersane > Gemiler vitrinine ekler">+ Gemi Ekle</button>
+      </div>
+      <div id="ozel-gemi-liste" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+    </div>
   </div>
 
   <div class="bolum">

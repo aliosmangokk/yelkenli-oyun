@@ -103,6 +103,21 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: '4 Direk · 1 Kat Kalkan Kesim (×1.48 · Kavis 1.65) · Üçlü Flok · Altın Fenerli Direkler',
     aciklama: 'Yedi denizin zirve Sancak Amiral Gemisi! 4 direkli dev kalkan kesim yelkenler, üçlü flok pruva, altın fenerli direk tepeleri ve özel %4 Tersane Çıkışı Amiral Sancağı · 520 Can · 25 Top · +%22 Hasar · +14m Menzil.'
+  },
+  {
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Efsanevi Hayalet Amiral',
+    para: 'inci', fiyat: 750, maxHp: 560, olcek: 1.36, govdeUzunluk: 1.14,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 11, donusEk: 13, hasarC: 1.24, menzilEk: 15,
+    renkKod: '#b8e8ff', kaliteSinif: 5,
+    varsayilanYelken: { paketId: 'sis_hayaleti_amiral', gorselId: 'sis_hayaleti_amiral', float: 0.04 },
+    armaDna: {
+      govdeTip: 'sis_hayaleti',
+      direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.14
+    },
+    dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim (×1.48 · Kavis 1.65) · Üçlü Flok · Altın Fenerli',
+    aciklama: 'Gümüşi Sis Hayaleti kalyon gövdesi üstünde 4 direkli dev kalkan kesim yelkenler, üçlü flok ve özel %4 Tersane Çıkışı Hayalet Amiral sancağı · 560 Can · 25 Top · +%24 Hasar · +15m Menzil.'
   }
 ];
 

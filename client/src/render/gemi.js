@@ -593,28 +593,34 @@ export function yelkenArmasiYap(opt = {}) {
   return { grup, yelkenler, bayrakG, bayrak };
 }
 
-// 3) TAM GEMİ: Gövde (uzunlukC destekli) + seçilen yelken arması
+// 3) TAM GEMİ: Gövde (20 özgün gövde tipi + uzunlukC destekli) + seçilen yelken arması
 export function gemiYap(opt = {}) {
   const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
-  const uC = opt.govdeUzunluk || 1;
-  const govde = gemiGovdeYap(uC);
-  const arma = yelkenArmasiYap(opt);
+  const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
+  const uC = gt ? gt.boyC : (opt.govdeUzunluk || 1);
+  const govde = gemiGovdeYap(uC, gt);
+  if (gt?.boya) govdeBoyaUygula(gt.boya);
+  const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
   grup.add(govde, arma.grup);
-  return { grup, govde, govdeUzunluk: uC, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
+  return { grup, govde, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
-// 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde uzunluğu değişirse gövdeyi de yeniler, yoksa sadece 3D armayı 2ms'de swap eder!
+// 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde tipi veya uzunluğu değişirse 3D gövdeyi de yeniler, yoksa sadece armayı 2ms'de swap eder!
 export function gemiArmasiDegistir(gemi, opt = {}) {
   if (!gemi || !gemi.grup) return gemi;
-  const yeniUz = opt.govdeUzunluk || 1;
-  if (Math.abs((gemi.govdeUzunluk || 1) - yeniUz) > .01) {
+  const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
+  const yeniUz = gt ? gt.boyC : (opt.govdeUzunluk || 1);
+  const yeniTip = opt.govdeTip || null;
+  if (Math.abs((gemi.govdeUzunluk || 1) - yeniUz) > .01 || (gemi.govdeTip || null) !== yeniTip) {
     if (gemi.govde) {
       gemi.grup.remove(gemi.govde);
       gemi.govde.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     }
-    gemi.govde = gemiGovdeYap(yeniUz);
+    gemi.govde = gemiGovdeYap(yeniUz, gt);
     gemi.govdeUzunluk = yeniUz;
+    gemi.govdeTip = yeniTip;
     gemi.grup.add(gemi.govde);
+    if (gt?.boya) govdeBoyaUygula(gt.boya);
   }
   if (gemi.arma) {
     gemi.grup.remove(gemi.arma);

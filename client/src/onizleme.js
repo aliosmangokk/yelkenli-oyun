@@ -18,11 +18,13 @@ const deniz = denizKur(S);
 const fx = efektlerKur(S);
 
 const OZEL_YELKEN_STORAGE = 'yelkenli_ozel_yelkenler_v1';
+const OZEL_GEMI_STORAGE = 'yelkenli_ozel_gemiler_v1';
 const BILINEN_META = {
-  kizil_korsan:  { etiket: '☠ Kızıl',  temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
-  zumrut_kraken: { etiket: '🧭 Zümrüt', temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
-  obsidyen_anka: { etiket: '🔥 Anka',   temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
-  sancak_amiral: { etiket: '👑 Amiral', temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' }
+  kizil_korsan:       { etiket: '☠ Kızıl',    temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
+  zumrut_kraken:      { etiket: '🧭 Zümrüt',   temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
+  obsidyen_anka:      { etiket: '🔥 Anka',     temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
+  sancak_amiral:      { etiket: '👑 Amiral',   temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' },
+  sis_hayaleti_amiral:{ etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' }
 };
 
 // Klasörden otomatik keşfedilen tüm yelkenleri kaydet (+ sürükle-bırak edilenler de buraya eklenir!)
@@ -287,6 +289,96 @@ yelkenEkleBtn?.addEventListener('click', () => {
 sablonBarCiz();
 govdeBarCiz();
 ozelYelkenListeCiz();
+
+// 4) "+ Gemi Ekle" → Mevcut 3D gemiyi (gövde + 7 gen DNA + özel yelken) anında Tersane > Gemiler vitrinine ekler!
+const gemiAdInput = document.getElementById('gemi-ad-input');
+const gemiEkleBtn = document.getElementById('btn-gemi-ekle');
+const ozelGemiListeEl = document.getElementById('ozel-gemi-liste');
+
+function ozelGemileriOku() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(OZEL_GEMI_STORAGE) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function ozelGemileriYaz(arr) {
+  try { localStorage.setItem(OZEL_GEMI_STORAGE, JSON.stringify(arr)); } catch {}
+}
+function ozelGemiListeCiz() {
+  if (!ozelGemiListeEl) return;
+  const arr = ozelGemileriOku();
+  ozelGemiListeEl.innerHTML = arr.map(g =>
+    `<span class="oy-cip" style="border-color:rgba(255,213,107,.55);background:rgba(110,74,20,.38);color:#fff0c4">⚓ ${g.ad}<button data-ogsil="${g.id}" title="Tersaneden Kaldır">×</button></span>`
+  ).join('');
+  ozelGemiListeEl.querySelectorAll('[data-ogsil]').forEach(b => b.addEventListener('click', () => {
+    ozelGemileriYaz(ozelGemileriOku().filter(x => x.id !== b.dataset.ogsil));
+    ozelGemiListeCiz();
+  }));
+}
+gemiEkleBtn?.addEventListener('click', () => {
+  const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  const ad = (gemiAdInput?.value || '').trim() || sinifAdiHesapla(durum);
+  const p = PAKETLER[durum.paketId];
+  const srcUrl = p ? YELKEN_GORSEL_URL[p.gorselId] : null;
+  const kaydetGemi = (yelkenDataUrl, yelkenId) => {
+    const id = 'ozel_gemi_' + Date.now().toString(36);
+    const liste = ozelGemileriOku();
+    liste.push({
+      id,
+      ad,
+      sinif: `Özel Atölye · ${gt.sinif}`,
+      para: 'inci',
+      fiyat: 450,
+      maxHp: 520,
+      olcek: durum.govdeOlcek,
+      govdeUzunluk: gt.boyC,
+      solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+      hizEk: 10, donusEk: 12, hasarC: 1.20, menzilEk: 13,
+      renkKod: '#ffe066',
+      kaliteSinif: 5,
+      yelkenDataUrl: yelkenDataUrl || null,
+      varsayilanYelken: yelkenId ? { paketId: yelkenId, gorselId: yelkenId, float: durum.fl } : null,
+      armaDna: {
+        govdeTip: gt.id,
+        direkTip: durum.direkTip,
+        kat: durum.kat,
+        kesim: durum.kesim,
+        yanKanat: durum.yanKanat,
+        pruva: durum.pruva,
+        tepe: durum.tepe,
+        yelkenOlcek: durum.yelkenOlcek,
+        kavis: durum.kavis,
+        egimDeg: durum.egimDeg,
+        govdeUzunluk: gt.boyC
+      },
+      dnaOzet: `${gt.ad.replace(/^\d+\s*·\s*/, '')} · ${durum.direkTip} Direk · ${durum.kesim} · %${Math.round(durum.fl * 100)} Float`,
+      aciklama: `${ad} — Gemi Atölyesi'nde üretilmiş özel savaş gemisi · 520 Can · 25 Top.`
+    });
+    ozelGemileriYaz(liste);
+    ozelGemiListeCiz();
+    if (gemiAdInput) gemiAdInput.value = '';
+    gemiEkleBtn.textContent = '✓ Tersaneye Eklendi!';
+    setTimeout(() => { gemiEkleBtn.textContent = '+ Gemi Ekle'; }, 1600);
+  };
+  if (srcUrl && p) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const oran = Math.min(1, 512 / Math.max(img.width || 1, img.height || 1));
+      c.width = Math.max(64, Math.round((img.width || 512) * oran));
+      c.height = Math.max(64, Math.round((img.height || 512) * oran));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const yId = 'og_y_' + Date.now().toString(36);
+      kaydetGemi(c.toDataURL('image/webp', 0.84), yId);
+    };
+    img.onerror = () => kaydetGemi(null, null);
+    img.src = srcUrl;
+  } else {
+    kaydetGemi(null, null);
+  }
+});
+ozelGemiListeCiz();
 
 // 6 Modüler DNA buton grubunu otomatik oluştur!
 const DNA_ANAHTARLAR = ['direkTip', 'kat', 'kesim', 'yanKanat', 'pruva', 'tepe'];
