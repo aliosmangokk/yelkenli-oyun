@@ -1,0 +1,28 @@
+{
+  "haritaId": "map1",
+  "ad": "Map 1 — Batık İmparatorluk (4K Tropikal Takımada)",
+  "cozunurluk": "4K (Real-ESRGAN x4plus)",
+  "yaricap": 600,
+  "denizAyar": {
+    "derin1": "#0f758a",
+    "derin2": "#21919e",
+    "sigRenk": "#30a8a6",
+    "disGolge": 0.16,
+    "mpay": 0.60,
+    "blurPx": 6,
+    "limanTabanOlcek": 250
+  },
+  "adalar": [
+    { "id": "liman1_demir_tac", "rol": "baslangic_limani", "ad": "Demir Taç Başkenti (V3-B · Taş Köprülü 4K)", "dosya": "/map1/liman1_demir_tac.webp", "en": 3423, "boy": 2128, "genislik": 375, "x": -10, "z": -385 },
+    { "id": "liman2_kara_falez", "rol": "ana_liman", "ad": "Kara Falez Ticaret Limanı (V2 · 4K)", "dosya": "/map1/liman2_kara_falez.webp", "en": 3536, "boy": 1796, "genislik": 288, "x": -375, "z": -20 },
+    { "id": "liman3_fener_kalesi", "rol": "ana_liman", "ad": "Güney Fener Kalesi Limanı (4K)", "dosya": "/map1/liman3_fener_kalesi.webp", "en": 3566, "boy": 1954, "genislik": 260, "x": 355, "z": 315 },
+    { "id": "ada4_ikiz_zirve", "rol": "kucuk_ada", "ad": "İkiz Zirve Gözetleme Adası (4K)", "dosya": "/map1/ada4_ikiz_zirve.webp", "en": 3235, "boy": 1994, "genislik": 215, "x": 340, "z": -250 },
+    { "id": "ada5_zumrut_koyu", "rol": "kucuk_ada", "ad": "Zümrüt Kemer Koyu (4K)", "dosya": "/map1/ada5_zumrut_koyu.webp", "en": 3152, "boy": 1801, "genislik": 210, "x": -310, "z": 340 },
+    { "id": "ada6_yel_degirmeni", "rol": "kucuk_ada", "ad": "Rüzgârlı Yel Değirmeni (4K)", "dosya": "/map1/ada6_yel_degirmeni.webp", "en": 3260, "boy": 1859, "genislik": 220, "x": 415, "z": 30 }
+  ],
+  "arsiv": {
+    "demirTacV2A": "/test-adalar/arsiv/demir_tac_v2a_onayli.webp",
+    "surluSehirV2B": "/test-adalar/arsiv/surlu_sehir_v2b_referans.webp",
+    "demirTacV3A": "/test-adalar/arsiv/demir_tac_v3a_arsiv.webp"
+  }
+}

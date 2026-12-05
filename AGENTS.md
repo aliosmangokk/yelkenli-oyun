@@ -47,6 +47,11 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 - **Takımada Genişliği:** `YARICAP = 600` (`shared/sim.js`, `client/src/miniharita.js`); komşu adalar arası en az `215m–490m` açık deniz koridoru.
 - `shared/adaMaskeleri.js`, ada merkez koordinatlarını doğrudan `ADALAR` dizisinden okur.
 - **Ada Görselleri:** Mevcut `.webp` ada görselleri kullanıcının açık onayı olmadan değiştirilmez.
+- **Kilitlenen 2.5D Tropikal Ada & Deniz Standardı (Onaylandı):**
+  - Stil: Pirate Storm × Windward × AoE4 (sıcak altın kumsal, eğik palmiyeler + kaktüs + sıcak gölgeler, mavi kiremitli taş kale & kahverengi ahşap liman evleri, ahşap iskeleler, doğal girintili yarımada/koy şekilleri).
+  - Kıyı & Deniz Uyumu: `deniz.js` tropikal turkuaz (`#0f758a` ↔ `#21919e`, `sigRenk: #30a8a6`, `disGolge * 0.16`) + `scripts/ada_seffaf_isle.py` (kuru kumsal %100 net, dış boyalı turkuaz suya `28px` yumuşak erime) + `MPAY = 0.60`, `blurPx = 6px`, liman taban ölçeği `250m` (`Demir Taç 375m`, `Kara Falez 288m`, `Fener Kalesi 260m`).
+  - Demir Taç Başkent Dili (Seçenek 3 → V3-B Onaylandı): Batı kayalık burunda yanan taş fener + dar turkuaz kanalı aşan çok kemerli taş köprü + kemerli şehir kapısı, kıvrımlı taş rıhtım duvarı + 5 ahşap iskele, yelken bezi çadırları, dumanlı taş demirci, kumsalda kızakta yarım ahşap gemi + ahşap tersane vinci + marangozhaneler ve arkaya/yukarı doğru kademeli yükselen 20+ evli şehir + tepe mavi çatılı surlu kale.
+  - **Map 1 Kilitli Paket (`client/public/map1/map1.json`):** Başlangıç Limanı `liman1_demir_tac.webp` (V3-B) · 2. Liman `liman2_kara_falez.webp` (Kara Falez V2) · 3. Liman `liman3_fener_kalesi.webp` + 3 doğal küçük/boğaz adası (`ada4`, `ada5`, `ada6`). Arşiv: `V2-A`, `V2-B (Surlu Şehirler)`, `V3-A` (`client/public/test-adalar/arsiv/`).
 
 ## 5. Performans Standartları (Değişmez)
 - **Hedef:** 120+ FPS, sıfır takılma, Zero-GC nesne havuzları (pool), tek seferlik önbellekli 3D prototipler ve materyaller.

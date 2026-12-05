@@ -14,7 +14,7 @@ const _k = new THREE.Object3D(); _k.position.copy(KAMERA_YON); _k.lookAt(0, 0, 0
 export const KAMERA_DONUS = _k.quaternion.clone();
 export const KAMERA_SAG = new THREE.Vector3(1, 0, 0).applyQuaternion(KAMERA_DONUS), KAMERA_YUKARI = new THREE.Vector3(0, 1, 0).applyQuaternion(KAMERA_DONUS);
 
-export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.2, golgeBoyu = 768 }) {
+export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.65, golgeBoyu = 768 }) {
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const dpr = Math.min(devicePixelRatio || 1, pikselOrani);
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());

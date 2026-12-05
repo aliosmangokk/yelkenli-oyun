@@ -3,7 +3,7 @@ import { GUNES, KAMERA_SAG, KAMERA_YUKARI, SIS } from './sahne.js';
 
 // 2.5D deniz + AOI Görüş Sınırı & Atmosferik Ufuk Sisi (ekran dışı bölgeler yumuşak deniz sisine karışır).
 // Kıyı geçişi: her ada görselinin bulanık siluet maskesi zemine eşlenir → sığlık ve kum, adanın gerçek şeklini izler.
-export const ADA_SAYISI = 10; // 3.04× Dev Kale Limanı + 9 sinematik korsan/kale adası kıyı maskesi!
+export const ADA_SAYISI = 6; // Map 1 (4K): 3 Ana Liman + 3 Doğal Boğaz Adası kıyı maskesi!
 const dalgaGLSL = `float h(vec2 p){return .45*(.35*sin(p.x*.12+t*1.1)+.25*sin(p.y*.17+t*1.4+p.x*.05)+.15*sin((p.x+p.y)*.31+t*2.)+.08*sin((p.x-p.y)*.55+t*2.6));}`;
 const bosDoku = new THREE.DataTexture(new Uint8Array(4), 1, 1); bosDoku.needsUpdate = true;
 
@@ -16,7 +16,7 @@ export function denizKur(S) {
     uOyuncu: { value: new THREE.Vector2(0, 0) },
     uSisBas: { value: 195 },
     uSisBit: { value: 300 },
-    uSisRenk: { value: SIS.clone().lerp(new THREE.Color(0xcceef4), 0.28) },
+    uSisRenk: { value: SIS.clone().lerp(new THREE.Color(0x9ce8ec), 0.36) },
     ac: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector2(9e4, 9e4)) }, ab: { value: Array.from({ length: ADA_SAYISI }, () => new THREE.Vector3(1, 1, 0)) }
   };
   for (let i = 0; i < ADA_SAYISI; i++) U['mk' + i] = { value: bosDoku };
@@ -53,40 +53,40 @@ vec3 m=mg.rgb;
 float adaGolge=mg.a;
 float raf=m.r,kum=m.g,kiyi=m.b;
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
-vec3 col;vec3 kumRenk=vec3(.88,.84,.65);float parilti=.065;
-col=mix(vec3(.09,.39,.51),vec3(.15,.51,.60),smoothstep(.3,.7,b));
+vec3 col;vec3 kumRenk=vec3(.90,.85,.66);float parilti=.065;
+// Adaların kıyı turkuazıyla %100 uyumlu tropikal Karayip-turkuaz açık deniz paleti (#0f758a ↔ #21919e)
+col=mix(vec3(.06,.46,.54),vec3(.13,.57,.62),smoothstep(.28,.72,b));
 vec2 cq=p*.13+vec2(t*.11,t*.07);
 float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
 float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
-col+=vec3(.13,.18,.17)*ca*.40;
+col+=vec3(.11,.19,.18)*ca*.34;
 col*=.97+.05*n3;
-// 1) Canlı Sığ Su & Turkuaz Kıyı Geçişi (geniş turkuaz resif + ışıldayan dip kumu)
-if(raf>.008){
-  vec3 sigRenk=vec3(.16,.66,.68);
-  float r1=pow(smoothstep(0.,.52,raf),1.45), r2=smoothstep(.04,.58,kum);
-  vec3 dipKum=kumRenk*(.86+.28*vn(p*.22))*(.94+.06*sin(dot(p,vec2(.33,.21))+b*5.));
-  vec3 sigSu=mix(sigRenk,dipKum*vec3(.76,1.,.96),pow(r2,1.25)*.92);
-  col=mix(col,sigSu,r1*.92);
-  col+=vec3(.16,.22,.19)*ca*r1*.38;
+// 1) Adanın kıyı turkuazına sıfır dikişle bağlanan geniş tropikal sığlık geçişi
+if(raf>.006){
+  vec3 sigRenk=vec3(.19,.66,.65);
+  float r1=pow(smoothstep(0.,.60,raf),1.15), r2=smoothstep(.05,.62,kum);
+  vec3 dipKum=kumRenk*(.88+.24*vn(p*.22))*(.95+.05*sin(dot(p,vec2(.33,.21))+b*5.));
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.74,1.,.94),pow(r2,1.25)*.78);
+  col=mix(col,sigSu,r1*.90);
+  col+=vec3(.14,.23,.20)*ca*r1*.34;
 }
-// 2) Güneş Açılı Derin Su Gölgesi (Drop Shadow + kıyı temas AO'su)
-float disGolge=smoothstep(.12,.68,adaGolge)*(1.-smoothstep(.38,.72,kiyi));
+// 2) Yumuşak tropikal derinlik gölgesi (kıyı etrafında koyu çerçeve yapmaz!)
+float disGolge=smoothstep(.16,.72,adaGolge)*(1.-smoothstep(.40,.74,kiyi));
 if(disGolge>.005){
-  col=mix(col,vec3(.025,.13,.20),disGolge*.48);
+  col=mix(col,vec3(.04,.28,.35),disGolge*.16);
 }
-// 3) Dalgayla Nefes Alan Çift Katmanlı Beyaz Kıyı Köpük Şeridi
-if(kiyi>.012){
-  float nefes=sin(t*1.45+vn(p*.12)*4.5)*.05;
+// 3) Kıyıyla uyumlu yumuşak nefes alan beyaz köpük şeridi
+if(kiyi>.015){
+  float nefes=sin(t*1.45+vn(p*.12)*4.5)*.045;
   float kDalga=kiyi+nefes;
-  float disBant=smoothstep(.02,.15,kDalga)*(1.-smoothstep(.26,.44,kDalga));
-  float icBant=smoothstep(.24,.38,kDalga)*(1.-smoothstep(.52,.68,kDalga));
-  float kopukDesen=smoothstep(.24,.64,vn(p*.42+vec2(t*.09,-t*.04)));
+  float disBant=smoothstep(.04,.18,kDalga)*(1.-smoothstep(.28,.46,kDalga));
+  float icBant=smoothstep(.26,.40,kDalga)*(1.-smoothstep(.54,.70,kDalga));
+  float kopukDesen=smoothstep(.26,.66,vn(p*.42+vec2(t*.09,-t*.04)));
   float kopuk1=disBant*(.55+.45*sin(t*1.8-kDalga*22.+vn(p*.32)*5.))*kopukDesen;
   float kopuk2=icBant*(.65+.35*cos(t*1.5-kDalga*16.+vn(p*.28)*4.))*(.55+.45*kopukDesen);
-  col=mix(col,vec3(.95,.99,1.),clamp(kopuk1*.68+kopuk2*.58,0.,.84));
-  // Islak kıyı kumu & temas gölgesi
-  col=mix(col,kumRenk*.86,smoothstep(.42,.66,kiyi)*.78);
-  col=mix(col,vec3(.04,.14,.18),smoothstep(.60,.88,kiyi)*.32);
+  col=mix(col,vec3(.94,.99,1.),clamp(kopuk1*.44+kopuk2*.38,0.,.68));
+  // Islak kıyı kumu geçişi
+  col=mix(col,kumRenk*.88,smoothstep(.46,.70,kiyi)*.55);
 }
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.28);
@@ -103,6 +103,7 @@ if(sisK>.001){
 }
 gl_FragColor=vec4(col,1.);}`
   });
+  OM.depthWrite = false;
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz);
 
   // Ekran/AOI çevresinde adaları ve gemileri yumuşakça örten atmosferik deniz sisi halkası (y = 26)

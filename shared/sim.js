@@ -51,26 +51,22 @@ export function hasarSapma(baz, rnd = Math.random) {
   return Math.max(1, Math.round(baz * (1 - s + rnd() * (s * 2))));
 }
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
-// Adalar: x, z, yaklaşık çarpışma yarıçapı (asıl piksel-doğru çarpışma adaMaskeleri.js + dunya.js siluetinden gelir).
-// Genişletilmiş Takımada (YARICAP = 600): Her ada arasında 215m–490m ferah açık deniz koridoru!
+// Adalar: Map 1 (4K Tropikal Takımada · 3 Ana Liman + 3 Doğal Boğaz Adası · YARICAP = 600)
+// Asıl piksel-doğru çarpışma shared/adaMaskeleri.js + client/src/render/dunya.js siluetlerinden gelir.
 export const ADALAR = [
-  [0, -270, 98],     // 0: 01 — Demir Taç Tersanesi (Başlangıç Başkenti · dz = -95 kaydırıldı)
-  [445, -170, 58],   // 1: 02 — Uzak Doğu Tarikatı Kalesi
-  [-450, -165, 60],  // 2: 03 — Kara Lotus Hanedanı Kalesi
-  [-310, 225, 42],   // 3: 04 — Kuru Kafa Mağarası Korsan İni
-  [300, 215, 40],    // 4: 05 — Batık Kalyon İskeleti & Ganimet Koyu
-  [475, 390, 44],    // 5: 06 — Kara Kanlı Kızılbaşlar Volkan Kalesi
-  [-475, 395, 42],   // 6: 07 — Batık Güneş Tapınağı & Zümrüt Orman
-  [245, 0, 38],      // 7: 08 — Yel Değirmeni & Baharat Ticaret Adası
-  [-245, 20, 40],    // 8: 09 — Kraken Dişi Kayalıkları & Gözetleme Kulesi
-  [15, 410, 42]      // 9: 10 — Altın Şelale & Gizli Hazine Koyu
+  [-10, -370, 145],  // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K · 375m)
+  [360, -235,  92],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 225m)
+  [-385, -35, 115],  // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K · 288m)
+  [-315, 340,  86],  // 3: Zümrüt Kemer Koyu (4K · 215m)
+  [415,   35,  88],  // 4: Rüzgârlı Yel Değirmeni (4K · 220m)
+  [365,  325, 108]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K · 260m)
 ];
-// Başlangıç limanı: Demir Taç Tersanesi (Ada 0 ile birebir dz = -95 kaydırılmış havuz & kapı kanalı!)
+// Başlangıç limanı: Demir Taç Başkenti (V3-B 5 iskeleli turkuaz koyunun tam ortası — >=28m açık su!)
 export const LIMAN = {
   ada: 0,
-  baslangic: { x: 6, z: -233, h: -1.323 },
+  baslangic: { x: 5, z: -255, h: -1.42 },
   duvarlar: [],
-  guvenli: { x: 12, z: -211, r: 58 }
+  guvenli: { x: 5, z: -250, r: 72 }
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
