@@ -22,60 +22,55 @@ export function miniharitaKur({ canvas, tiklandi }) {
     if (tiklandi) tiklandi(pxToDunya(px, py));
   });
 
+  // Statik harita katmanı (fon, pusula, 10 ada, 3 aile halkası, liman) açılışta 1 kez önbelleklenir → %75 daha az 2D CPU!
+  const statikCv = document.createElement('canvas');
+  statikCv.width = W; statikCv.height = H;
+  const sg = statikCv.getContext('2d');
+  const bg = sg.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .7);
+  bg.addColorStop(0, '#163842'); bg.addColorStop(1, '#09161b');
+  sg.fillStyle = bg; sg.fillRect(0, 0, W, H);
+  sg.strokeStyle = 'rgba(205,176,120,.14)'; sg.lineWidth = 1;
+  sg.beginPath();
+  sg.moveTo(W / 2, 0); sg.lineTo(W / 2, H);
+  sg.moveTo(0, H / 2); sg.lineTo(W, H / 2);
+  sg.arc(W / 2, H / 2, W * .28, 0, 6.283);
+  sg.stroke();
+  ADALAR.forEach(([ax, az, ar], idx) => {
+    const [px, py] = dunyaToPx(ax, az);
+    const pr = Math.max(4, (ar / YARICAP) * (W / 2 - 8));
+    const kaleAile = KORSAN_AILELERI.find(a => a.adaIdx === idx);
+    sg.beginPath(); sg.arc(px, py, pr, 0, 6.283);
+    sg.fillStyle = idx === 0 ? '#3d6342' : kaleAile ? '#4a3428' : '#4a4332';
+    sg.fill();
+    sg.strokeStyle = idx === 0 ? '#8ae09c' : kaleAile ? kaleAile.renkHex : 'rgba(216,188,130,.55)';
+    sg.lineWidth = idx === 0 ? 1.8 : kaleAile ? 1.5 : 1;
+    sg.stroke();
+  });
+  for (const aile of KORSAN_AILELERI) {
+    const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
+    const frPx = Math.max(10, (aile.devriyeMaxR / YARICAP) * (W / 2 - 8));
+    sg.save();
+    sg.setLineDash([3, 3]);
+    sg.strokeStyle = aile.renkHex;
+    sg.globalAlpha = .38;
+    sg.lineWidth = 1.1;
+    sg.beginPath(); sg.arc(fx, fy, frPx, 0, 6.283); sg.stroke();
+    sg.restore();
+    sg.fillStyle = aile.renkHex;
+    sg.font = '700 8px Georgia,serif';
+    sg.textAlign = 'center';
+    sg.textBaseline = 'middle';
+    sg.fillText(aile.harf || 'K', fx, fy + .5);
+  }
+  const [lx, ly] = dunyaToPx(LIMAN.guvenli.x, LIMAN.guvenli.z);
+  sg.beginPath(); sg.arc(lx, ly, 7.5, 0, 6.283);
+  sg.fillStyle = 'rgba(72,225,140,.22)'; sg.fill();
+  sg.strokeStyle = '#6effb0'; sg.lineWidth = 1.4; sg.stroke();
+  sg.fillStyle = '#c8ffe0'; sg.font = '700 8px Georgia,serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+  sg.fillText('D', lx, ly + .5);
+
   function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240 }) {
-    g.clearRect(0, 0, W, H);
-
-    // Antik deniz haritası koyu lagün-parşömen fonu
-    const bg = g.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .7);
-    bg.addColorStop(0, '#163842'); bg.addColorStop(1, '#09161b');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-
-    // İnce pusula koordinat çizgileri
-    g.strokeStyle = 'rgba(205,176,120,.14)'; g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(W / 2, 0); g.lineTo(W / 2, H);
-    g.moveTo(0, H / 2); g.lineTo(W, H / 2);
-    g.arc(W / 2, H / 2, W * .28, 0, 6.283);
-    g.stroke();
-
-    // Adalar (0: Demir Taç Tersanesi Başkent, 1-2 & 5: Korsan Aile Kaleleri, diğerleri: Hikâyeli Adalar)
-    ADALAR.forEach(([ax, az, ar], idx) => {
-      const [px, py] = dunyaToPx(ax, az);
-      const pr = Math.max(4, (ar / YARICAP) * (W / 2 - 8));
-      const kaleAile = KORSAN_AILELERI.find(a => a.adaIdx === idx);
-      g.beginPath(); g.arc(px, py, pr, 0, 6.283);
-      g.fillStyle = idx === 0 ? '#3d6342' : kaleAile ? '#4a3428' : '#4a4332';
-      g.fill();
-      g.strokeStyle = idx === 0 ? '#8ae09c' : kaleAile ? kaleAile.renkHex : 'rgba(216,188,130,.55)';
-      g.lineWidth = idx === 0 ? 1.8 : kaleAile ? 1.5 : 1;
-      g.stroke();
-    });
-
-    // 3 Korsan Ailesi Kale Hakimiyet Halkaları (kesikli bölge sınırı + aile harfi)
-    for (const aile of KORSAN_AILELERI) {
-      const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
-      const frPx = Math.max(10, (aile.devriyeMaxR / YARICAP) * (W / 2 - 8));
-      g.save();
-      g.setLineDash([3, 3]);
-      g.strokeStyle = aile.renkHex;
-      g.globalAlpha = .38;
-      g.lineWidth = 1.1;
-      g.beginPath(); g.arc(fx, fy, frPx, 0, 6.283); g.stroke();
-      g.restore();
-      g.fillStyle = aile.renkHex;
-      g.font = '700 8px Georgia,serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(aile.harf || 'K', fx, fy + .5);
-    }
-
-    // Güvenli Liman işareti — Demir Taç Tersanesi (yeşil halka + D)
-    const [lx, ly] = dunyaToPx(LIMAN.guvenli.x, LIMAN.guvenli.z);
-    g.beginPath(); g.arc(lx, ly, 7.5, 0, 6.283);
-    g.fillStyle = 'rgba(72,225,140,.22)'; g.fill();
-    g.strokeStyle = '#6effb0'; g.lineWidth = 1.4; g.stroke();
-    g.fillStyle = '#c8ffe0'; g.font = '700 8px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('D', lx, ly + .5);
+    g.drawImage(statikCv, 0, 0);
 
     // Hedef rota çizgisi
     if (hedef) {

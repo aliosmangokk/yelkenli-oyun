@@ -291,71 +291,72 @@ void main(){
   const _e = new THREE.Euler();
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   const gunesOranX = GUNES.x / GUNES.y, gunesOranZ = GUNES.z / GUNES.y;
+  let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
   return {
     guncelle(t, dt, px, pz, kamera, sisYaricap = 360) {
       const gorR = sisYaricap + 90;
       const gorRKare = gorR * gorR;
-      // Ekran & sis menzili dışındaki adaları gizle (GPU fill-rate tasarrufu)
+      // Ekran & sis menzili dışındaki adaları gizle (karesel mesafe → sıfır sqrt!)
       for (let i = 0; i < adalar.length; i++) {
         const m = adalar[i];
         const a = ADA_GORSEL[i % ADA_GORSEL.length];
-        const dist = Math.hypot(m.position.x - px, m.position.z - pz);
-        m.visible = dist < sisYaricap + a.genislik * 0.85;
+        const dx = m.position.x - px, dz = m.position.z - pz, lim = sisYaricap + a.genislik * 0.85;
+        m.visible = (dx * dx + dz * dz) < lim * lim;
       }
-      // 3D Fener Işıkları (sıcak nabız parıltısı — sadece ekrana yakın olanlar çizilir!)
-      let fnSay = 0;
-      for (let i = 0; i < fenerler.length; i++) {
-        const f = fenerler[i];
-        const dx = f.x - px, dz = f.z - pz;
-        if (dx * dx + dz * dz > gorRKare) continue;
-        const nabiz = 0.84 + 0.16 * Math.sin(t * f.hiz + f.faz) + 0.06 * Math.sin(t * f.hiz * 2.7 + f.faz);
-        const s = f.boy * nabiz;
-        _pos.set(f.x, f.y, f.z);
-        _scl.set(s, s, 1);
-        _bm.compose(_pos, KAMERA_DONUS, _scl);
-        fenerInst.setMatrixAt(fnSay++, _bm);
-      }
-      fenerInst.count = fnSay;
-      fenerInst.instanceMatrix.needsUpdate = true;
+      // Yavaş ortam detayları (fener, martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
+      if ((mikroKare++ & 1) === 0) {
+        let fnSay = 0;
+        for (let i = 0; i < fenerler.length; i++) {
+          const f = fenerler[i];
+          const dx = f.x - px, dz = f.z - pz;
+          if (dx * dx + dz * dz > gorRKare) continue;
+          const nabiz = 0.84 + 0.16 * Math.sin(t * f.hiz + f.faz) + 0.06 * Math.sin(t * f.hiz * 2.7 + f.faz);
+          const s = f.boy * nabiz;
+          _pos.set(f.x, f.y, f.z);
+          _scl.set(s, s, 1);
+          _bm.compose(_pos, KAMERA_DONUS, _scl);
+          fenerInst.setMatrixAt(fnSay++, _bm);
+        }
+        fenerInst.count = fnSay;
+        if (fnSay > 0 || oncekiFn > 0) { fenerInst.instanceMatrix.needsUpdate = true; oncekiFn = fnSay; }
 
-      // Uçan Deniz Martıları (adalar üstünde süzülen V-kanatlı martılar)
-      let mSay = 0;
-      for (let i = 0; i < martilar.length; i++) {
-        const g = martilar[i];
-        const dx0 = g.ax - px, dz0 = g.az - pz;
-        if (dx0 * dx0 + dz0 * dz0 > gorRKare) continue;
-        const aci = g.aci + t * g.hiz;
-        const mx = g.ax + Math.cos(aci) * g.yaricap;
-        const mz = g.az + Math.sin(aci) * g.yaricap;
-        const my = g.yuk + Math.sin(t * 2.1 + i) * 1.1;
-        const yon = -aci + (g.hiz > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
-        const kanat = 0.82 + 0.22 * Math.sin(t * 7.5 + i * 1.7);
-        _pos.set(mx, my, mz);
-        _e.set(0, yon, 0);
-        _q.setFromEuler(_e);
-        _scl.set(g.boy, 1, g.boy * kanat);
-        _bm.compose(_pos, _q, _scl);
-        martiInst.setMatrixAt(mSay++, _bm);
-      }
-      martiInst.count = mSay;
-      martiInst.instanceMatrix.needsUpdate = true;
+        let mSay = 0;
+        for (let i = 0; i < martilar.length; i++) {
+          const g = martilar[i];
+          const dx0 = g.ax - px, dz0 = g.az - pz;
+          if (dx0 * dx0 + dz0 * dz0 > gorRKare) continue;
+          const aci = g.aci + t * g.hiz;
+          const mx = g.ax + Math.cos(aci) * g.yaricap;
+          const mz = g.az + Math.sin(aci) * g.yaricap;
+          const my = g.yuk + Math.sin(t * 2.1 + i) * 1.1;
+          const yon = -aci + (g.hiz > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+          const kanat = 0.82 + 0.22 * Math.sin(t * 7.5 + i * 1.7);
+          _pos.set(mx, my, mz);
+          _e.set(0, yon, 0);
+          _q.setFromEuler(_e);
+          _scl.set(g.boy, 1, g.boy * kanat);
+          _bm.compose(_pos, _q, _scl);
+          martiInst.setMatrixAt(mSay++, _bm);
+        }
+        martiInst.count = mSay;
+        if (mSay > 0 || oncekiMarti > 0) { martiInst.instanceMatrix.needsUpdate = true; oncekiMarti = mSay; }
 
-      // Liman & Volkan Dumanları (yavaş yükselen rüzgârla dağılan hafif duman)
-      let dSay = 0;
-      for (let i = 0; i < dumanlar.length; i++) {
-        const d = dumanlar[i];
-        const dx = d.ox - px, dz = d.oz - pz;
-        if (dx * dx + dz * dz > gorRKare) continue;
-        const k = (t / d.omur + d.faz) % 1;
-        const s = (0.28 + k * 0.92) * d.maxBoy * (1 - Math.pow(k, 3) * 0.72);
-        if (s < 0.8) continue;
-        _pos.set(d.ox + k * 9.5 + Math.sin(t * 0.8 + i) * 1.6, 3.5 + k * d.yuk, d.oz - k * 6.0);
-        _scl.set(s, s, 1);
-        _bm.compose(_pos, KAMERA_DONUS, _scl);
-        dumanInst.setMatrixAt(dSay++, _bm);
+        let dSay = 0;
+        for (let i = 0; i < dumanlar.length; i++) {
+          const d = dumanlar[i];
+          const dx = d.ox - px, dz = d.oz - pz;
+          if (dx * dx + dz * dz > gorRKare) continue;
+          const k = (t / d.omur + d.faz) % 1;
+          const s = (0.28 + k * 0.92) * d.maxBoy * (1 - Math.pow(k, 3) * 0.72);
+          if (s < 0.8) continue;
+          _pos.set(d.ox + k * 9.5 + Math.sin(t * 0.8 + i) * 1.6, 3.5 + k * d.yuk, d.oz - k * 6.0);
+          _scl.set(s, s, 1);
+          _bm.compose(_pos, KAMERA_DONUS, _scl);
+          dumanInst.setMatrixAt(dSay++, _bm);
+        }
+        dumanInst.count = dSay;
+        if (dSay > 0 || oncekiDuman > 0) { dumanInst.instanceMatrix.needsUpdate = true; oncekiDuman = dSay; }
       }
-      dumanInst.count = dSay;
-      dumanInst.instanceMatrix.needsUpdate = true;
 
       for (let i = 0; i < BULUT_SAYI; i++) {
         const c = bulutlar[i];

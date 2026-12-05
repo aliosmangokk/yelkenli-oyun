@@ -962,6 +962,11 @@ export function efektlerKur(S) {
 let _canKamera = null;
 let _canKatman = null;
 const _canProj = new THREE.Vector3();
+let _canVpW = typeof innerWidth === 'number' ? innerWidth : 1280;
+let _canVpH = typeof innerHeight === 'number' ? innerHeight : 720;
+if (typeof addEventListener === 'function') {
+  addEventListener('resize', () => { _canVpW = innerWidth; _canVpH = innerHeight; });
+}
 
 export function canCubuguKameraAyarla(kamera, katmanEl = null) {
   _canKamera = kamera;
@@ -1023,22 +1028,26 @@ export function canCubugu(_S, ayar = {}) {
 
   let hp = 1, hayalet = 1, bekle = 0, parla = 0, darbeT = 0;
   let sonHpYazi = '', sonKilit = false, sonGorunur = true, sonKritik = false, sonTamir = false, sonDarbe = false;
+  let sonPct = '', sonIzPct = '', sonUc = false, sonOp = '0', sonOrta = false, sonDusuk = false, sonAltAcik = false, sonAltTamir = false, sonAltW = '', sonTr = '';
 
   function barGuncelle(kalkanOran, tamirAktif, kilitli) {
     if (!el) return;
     const v = Math.max(0, Math.min(1, hp));
     const h = Math.max(v, Math.min(1, hayalet));
     const pct = (v * 100).toFixed(2) + '%';
+    if (pct !== sonPct) { sonPct = pct; dolguEl.style.width = pct; }
+    const uc = v > .005 && v < .995;
+    if (uc !== sonUc) { sonUc = uc; dolguEl.classList.toggle('uc', uc); }
     const izPct = (h * 100).toFixed(2) + '%';
-    dolguEl.style.width = pct;
-    dolguEl.classList.toggle('uc', v > .005 && v < .995);
-    izEl.style.width = izPct;
-    flasEl.style.opacity = parla > .01 ? (Math.pow(parla, .75) * .96).toFixed(3) : '0';
+    if (izPct !== sonIzPct) { sonIzPct = izPct; izEl.style.width = izPct; }
+    const op = parla > .01 ? (Math.pow(parla, .75) * .96).toFixed(3) : '0';
+    if (op !== sonOp) { sonOp = op; flasEl.style.opacity = op; }
     const darbeAktif = darbeT > .01;
     if (darbeAktif !== sonDarbe) { sonDarbe = darbeAktif; kutuEl.classList.toggle('darbe', darbeAktif); }
     if (tip === 'oyuncu' || grupta) {
-      dolguEl.classList.toggle('orta', v <= .5 && v > .26);
-      dolguEl.classList.toggle('dusuk', v <= .26);
+      const orta = v <= .5 && v > .26, dusuk = v <= .26;
+      if (orta !== sonOrta) { sonOrta = orta; dolguEl.classList.toggle('orta', orta); }
+      if (dusuk !== sonDusuk) { sonDusuk = dusuk; dolguEl.classList.toggle('dusuk', dusuk); }
     }
     const kritik = v > 0 && v <= .26;
     if (kritik !== sonKritik) { sonKritik = kritik; kutuEl.classList.toggle('kritik', kritik); }
@@ -1047,13 +1056,14 @@ export function canCubugu(_S, ayar = {}) {
     if (yazi !== sonHpYazi) { sonHpYazi = yazi; hpEl.textContent = yazi; }
     if (kilitli !== sonKilit) { sonKilit = kilitli; kutuEl.classList.toggle('kilitli', kilitli); }
     const altAcik = kalkanOran > .005 || tamirAktif;
-    altBarEl.classList.toggle('acik', altAcik);
+    if (altAcik !== sonAltAcik) { sonAltAcik = altAcik; altBarEl.classList.toggle('acik', altAcik); }
     if (kalkanOran > .005) {
-      altDolguEl.classList.remove('tamir');
-      altDolguEl.style.width = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
+      if (sonAltTamir) { sonAltTamir = false; altDolguEl.classList.remove('tamir'); }
+      const aw = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
+      if (aw !== sonAltW) { sonAltW = aw; altDolguEl.style.width = aw; }
     } else if (tamirAktif) {
-      altDolguEl.classList.add('tamir');
-      altDolguEl.style.width = '100%';
+      if (!sonAltTamir) { sonAltTamir = true; altDolguEl.classList.add('tamir'); }
+      if ('100%' !== sonAltW) { sonAltW = '100%'; altDolguEl.style.width = '100%'; }
     }
   }
 
@@ -1092,9 +1102,10 @@ export function canCubugu(_S, ayar = {}) {
       return;
     }
     if (!sonGorunur) { el.style.display = 'flex'; sonGorunur = true; }
-    const sx = ((_canProj.x + 1) * 0.5 * innerWidth);
-    const sy = ((1 - _canProj.y) * 0.5 * innerHeight);
-    el.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    const sx = ((_canProj.x + 1) * 0.5 * _canVpW);
+    const sy = ((1 - _canProj.y) * 0.5 * _canVpH);
+    const tr = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    if (tr !== sonTr) { sonTr = tr; el.style.transform = tr; }
     barGuncelle(durum.kalkanOran || 0, !!durum.tamirAktif, !!durum.kilitli);
   }
 

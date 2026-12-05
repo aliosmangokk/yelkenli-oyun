@@ -264,6 +264,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private npcIzgara = new UzamsalIzgara();
   private tmpAoiSet = new Set<string>();
   private tmpOlaySet = new Set<string>();
+  private tmpVurusSet = new Set<string>();
+  private tmpYeniIdSet = new Set<string>();
   private tickSayac = 0;
   private slotSeq = 0;
   private aoiPotansiyel = 0;
@@ -281,7 +283,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   onCreate() {
     DenizOdasi.aktifOdalar.add(this);
     sunucuKaraKur();
-    this.maxClients = 40;
+    this.maxClients = 100;
     this.setState(new DenizDurumu());
     this.state.surum = OYUN_SURUM;
     this.state.tickHz = TICK_HZ;
@@ -1815,18 +1817,34 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    // Zaten AOI içinde olup bu tikte değişen varlıkları tek kopyayla ekle
-    const yeniOyIdler = oyGuncel.length ? new Set(oyGuncel.map(p => p[0])) : null;
-    for (const pid of oy.aoiOyuncular) {
-      if (yeniOyIdler?.has(pid)) continue;
-      const diger = this.oyuncuSim.get(pid);
-      if (diger && (zorlaYenile || diger.degisti)) oyGuncel.push(diger.paket);
+    // Zaten AOI içinde olup bu tikte değişen varlıkları tek kopyayla ekle (Zero-GC tekrar kullanılan Set)
+    if (oyGuncel.length) {
+      this.tmpYeniIdSet.clear();
+      for (let i = 0; i < oyGuncel.length; i++) this.tmpYeniIdSet.add(oyGuncel[i][0]);
+      for (const pid of oy.aoiOyuncular) {
+        if (this.tmpYeniIdSet.has(pid)) continue;
+        const diger = this.oyuncuSim.get(pid);
+        if (diger && (zorlaYenile || diger.degisti)) oyGuncel.push(diger.paket);
+      }
+    } else {
+      for (const pid of oy.aoiOyuncular) {
+        const diger = this.oyuncuSim.get(pid);
+        if (diger && (zorlaYenile || diger.degisti)) oyGuncel.push(diger.paket);
+      }
     }
-    const yeniNpcIdler = npcGuncel.length ? new Set(npcGuncel.map(p => p[0])) : null;
-    for (const nid of oy.aoiNpcler) {
-      if (yeniNpcIdler?.has(nid)) continue;
-      const n = this.npcById.get(nid);
-      if (n && (zorlaYenile || n.degisti)) npcGuncel.push(n.paket);
+    if (npcGuncel.length) {
+      this.tmpYeniIdSet.clear();
+      for (let i = 0; i < npcGuncel.length; i++) this.tmpYeniIdSet.add(npcGuncel[i][0]);
+      for (const nid of oy.aoiNpcler) {
+        if (this.tmpYeniIdSet.has(nid)) continue;
+        const n = this.npcById.get(nid);
+        if (n && (zorlaYenile || n.degisti)) npcGuncel.push(n.paket);
+      }
+    } else {
+      for (const nid of oy.aoiNpcler) {
+        const n = this.npcById.get(nid);
+        if (n && (zorlaYenile || n.degisti)) npcGuncel.push(n.paket);
+      }
     }
 
     const ben = this.benPaketYap(oy);
@@ -2028,13 +2046,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
           break;
         }
 
-        // 2b) Açık deniz PvP isabet kontrolü
+        // 2b) Açık deniz PvP isabet kontrolü (O(1) Uzamsal Izgara — 100 oyuncuda tüm odayı taramaz!)
         if (!vurdu && !limanda(atici.s.x, atici.s.z)) {
-          for (const hOy of canliOyuncular) {
-            if (hOy.id === atici.id || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
+          const yakinOyIds = this.oyuncuIzgara.yakinindakiler(B.px, B.pz, 22, this.tmpVurusSet);
+          for (const hId of yakinOyIds) {
+            if (hId === atici.id) continue;
+            const hOy = this.oyuncuSim.get(hId);
+            if (!hOy || hOy.s.hp <= 0 || limanda(hOy.s.x, hOy.s.z)) continue;
             if (atici.grupId && atici.grupId === hOy.grupId) continue;
             if (hOy.korumaSure > 0) continue;
-            if (atici.korumaSure > 0) atici.korumaSure = 0;
             const onceki = hOy.s.hp;
             let pvpDmg = vurusDmg;
             if (atici.s.fermanHedef === hOy.id && (atici.s.fermanIsaretSure || 0) > 0) {
@@ -2049,6 +2069,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             }
             const r = isabet(hOy.s, B.px, B.pz, pvpDmg, muh, zirhDelme);
             if (!r) continue;
+            if (atici.korumaSure > 0) atici.korumaSure = 0;
             const gercek = Math.max(0, Math.round(onceki - hOy.s.hp));
             // PvP vuruşta 20 sn Korsan Gazabı & diğer Mühür tetikleyicileri!
             this.skillVurusTetikle(atici, hOy.id, hOy.s, B.yan ?? 0, false, true);
@@ -2127,8 +2148,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
 
         if (!vurdu) {
-          for (const oy of canliOyuncular) {
-            if (oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) continue;
+          const yakinOyIds = this.oyuncuIzgara.yakinindakiler(B.px, B.pz, 22, this.tmpVurusSet);
+          for (const oId of yakinOyIds) {
+            const oy = this.oyuncuSim.get(oId);
+            if (!oy || oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) continue;
             const onceki = oy.s.hp;
             const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0);
             if (!r) continue;
