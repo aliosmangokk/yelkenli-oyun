@@ -2,7 +2,7 @@
 // Çizgi film / sentetik "sine sweep" tonları yok; göğüste hissedilen gerçek top basıncı ve tok barut şoku üretir. M tuşu açar/kapatır.
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
-  let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 1.0;
+  let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
     if (kayit && typeof kayit === 'object') {
@@ -18,7 +18,7 @@ export function sesKur() {
   const kazancUygula = () => {
     if (ana) ana.gain.value = acik ? anaSeviye : 0;
     if (efektGain) efektGain.gain.value = efektSeviye;
-    if (ortamGain) ortamGain.gain.value = ortamSeviye;
+    if (ortamGain) ortamGain.gain.value = 0; // Arka plan deniz uğultusu kapalı (yalnızca savaş/arayüz efektleri)
   };
   const son = new Map();
 
@@ -90,7 +90,7 @@ export function sesKur() {
       doygun[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
       sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
     }
-    denizUgultusu();
+    // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
   ['pointerdown', 'keydown'].forEach(o => addEventListener(o, baslat, { passive: true }));
 
