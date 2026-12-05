@@ -58,6 +58,7 @@ export function agKur({
   ficiPatlaGeldi,
   grupDavetGeldi,
   grupBilgiGeldi,
+  npcSeslenGeldi,
   canliGuncelleGeldi,
   durumDegisti
 }) {
@@ -249,6 +250,7 @@ export function agKur({
       r.onMessage('grup_davet_geldi', m => grupDavetGeldi?.(m));
       r.onMessage('grup_bilgi', m => grupBilgiGeldi?.(m));
       r.onMessage('npc_dogdu', m => npcDogduGeldi?.(m));
+      r.onMessage('npc_seslen', m => npcSeslenGeldi?.(m));
       r.onMessage('nam_guncelle', m => namGuncelleGeldi?.(m));
       r.onMessage('nam_duyuru', m => namDuyuruGeldi?.(m));
       r.onMessage('canli_guncelle', m => canliGuncelleGeldi?.(m));

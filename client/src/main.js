@@ -9,7 +9,7 @@ import {
   MAX_TOPLAM_NPC, KORSAN_AILELERI, BASLANGIC_LIMAN_ADI,
   aileBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul
 } from '../../shared/aileler.js';
-import { sahneKur } from './render/sahne.js';
+import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
@@ -262,7 +262,7 @@ const env = envanterKur({
       bildirimSure = 2.2;
     }
   },
-  sesDusen: () => ses.ganimet(),
+  sesDusen: () => ses.satinAl(),
   ganimetBildir,
   canvasEl: cv
 });
@@ -962,6 +962,9 @@ ag = agKur({
     if (m?.mesaj) ganimetBildir(m.mesaj, '#72ffb8');
     grupDurumYenile();
   },
+  npcSeslenGeldi(m) {
+    if (m?.npcId && m?.metin) npcBalonGoster(m.npcId, m.metin, m.renk || '#d4a756', m.sure || 3.4);
+  },
   canliGuncelleGeldi(m) {
     canliOzellestirmeIsle(m, true);
   },
@@ -1555,7 +1558,7 @@ oyuncu.sk = skiller.statAl();
 
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
 tersane = tersaneKur({
-  profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.ganimet(),
+  profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.satinAl(),
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); },
   govdeDegisti: b => { if (b) govdeBoyaUygula(b); portreTazeleIstek(); env.vitrinYenile(); },
   vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
@@ -1685,6 +1688,68 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
 });
 
 // ---- gülleler: Zero-GC 120-gülle havuzu + InstancedMesh Batching (en fazla 3 draw call!) ----
+// ---- B4: Antik Pirinç NPC Tehdit / Teyakkuz Konuşma Balonu Havuzu (Zero-GC, 10 yeniden kullanılan DOM) ----
+const _balonProj = new THREE.Vector3();
+const _balonKatman = document.getElementById('isim-katman');
+const _balonHavuz = Array.from({ length: 10 }, () => {
+  const el = document.createElement('div');
+  el.className = 'npc-balon';
+  el.innerHTML = '<div class="npc-balon-ic"></div>';
+  _balonKatman?.appendChild(el);
+  return { el, ic: el.firstElementChild, npcId: '', sure: 0, renk: '#d4a756', tr: '' };
+});
+function npcBalonGoster(npcId, metin, renk = '#d4a756', sure = 3.4) {
+  if (!npcId || !metin || !_balonKatman) return;
+  let slot = _balonHavuz.find(b => b.npcId === npcId && b.sure > 0)
+    || _balonHavuz.find(b => b.sure <= 0)
+    || _balonHavuz.reduce((a, b) => (a.sure < b.sure ? a : b));
+  slot.npcId = npcId;
+  slot.sure = sure;
+  slot.renk = renk;
+  slot.ic.textContent = metin;
+  slot.ic.style.setProperty('--b-renk', renk);
+  slot.el.classList.add('acik');
+}
+function npcBalonlarGuncelle(dt) {
+  const gizle = env.acik || tersane.acik || skiller.acik;
+  const vpW = innerWidth || 1, vpH = innerHeight || 1;
+  for (let i = 0; i < _balonHavuz.length; i++) {
+    const b = _balonHavuz[i];
+    if (b.sure <= 0) continue;
+    b.sure -= dt;
+    const d = dusmanById.get(b.npcId);
+    if (b.sure <= 0 || !d || d.s.hp <= 0 || gizle) {
+      if (b.sure <= 0 || !d || d.s.hp <= 0) { b.sure = 0; b.npcId = ''; }
+      b.el.classList.remove('acik');
+      continue;
+    }
+    const yuk = (d.s.tip === 'boss' ? 28 : d.s.tip === 'buyuk' ? 25 : 22) + 6.5;
+    _balonProj.set(
+      d.s.x + KAMERA_YUKARI.x * yuk,
+      d.mesh.position.y + 2.5 + KAMERA_YUKARI.y * yuk,
+      d.s.z + KAMERA_YUKARI.z * yuk
+    ).project(C);
+    if (_balonProj.z >= 1 || Math.abs(_balonProj.x) > 1.12 || Math.abs(_balonProj.y) > 1.12) {
+      b.el.classList.remove('acik');
+      continue;
+    }
+    const sx = (_balonProj.x + 1) * 0.5 * vpW;
+    const sy = (1 - _balonProj.y) * 0.5 * vpH;
+    const tr = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    if (tr !== b.tr) { b.tr = tr; b.el.style.transform = tr; }
+    b.el.classList.add('acik');
+  }
+}
+
+// Can barını kameranın tam dikey ekseni (KAMERA_YUKARI) boyunca oturtur → 0px yatay kayma!
+function canBariOturt(canObj, x, y0, z, yuk) {
+  canObj.s.position.set(
+    x + KAMERA_YUKARI.x * yuk,
+    y0 + 2.5 + KAMERA_YUKARI.y * yuk,
+    z + KAMERA_YUKARI.z * yuk
+  );
+}
+
 const gulleHavuz = gulleHavuzKur(S);
 const yayNoktasi = (o, p, h, k, out) => out.set(o.x + (p.x - o.x) * k, o.y + (p.y - o.y) * k + 4 * h * k * (1 - k), o.z + (p.z - o.z) * k);
 
@@ -2075,6 +2140,7 @@ const girdi = girdiKur(cv, C, {
   hedef: p => {
     if (oyuncu.hp > 0) {
       hedef = p;
+      isaret.hedefTikla(T);
       if (ag.bagli) ag.rotaYolla(p.x, p.z, true);
     }
   },
@@ -2495,13 +2561,16 @@ function adim(dt) {
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true, dt); yelkenGuncelle(ana, oyuncu, T, fr);
   fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt, ana.grup.userData?.boyC || 1);
-  if (oyuncu.hp > 0 && oyuncu.v > 3.5) ses.gemiGicirti(oyuncu.v / AYAR.azamiHiz, Math.abs(oyuncu.donusHizi || 0));
+  const hizOran = oyuncu.hp > 0 ? Math.min(1, Math.abs(oyuncu.v || 0) / AYAR.azamiHiz) : 0;
+  if (fr % 6 === 0) ses.ortamGuncelle(hizOran);
+  if (oyuncu.hp > 0 && oyuncu.v > 2.2) ses.gemiGicirti(hizOran, Math.abs(oyuncu.donusHizi || 0));
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik;
-  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z); oyuncuG.can.s.position.set(oyuncu.x, h0 + 24.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1), oyuncu.z);
+  oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
+  canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
-  isaret.hedefGoster(hedef, T);
+  isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Limana yanaşınca "Limana Demirle [F]" butonu görünür
   limanBtn?.classList.toggle('acik', oyuncu.hp > 0 && limanda(oyuncu.x, oyuncu.z) && !env.acik && !tersane.acik);
@@ -2888,12 +2957,15 @@ function adim(dt) {
     if (s.tip !== 'kraken' && canliVeyaBatik) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
     if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt, d.mesh.userData?.boyC || 1);
-    d.halka.visible = d.can.s.visible = s.hp > 0 && !env.acik && !tersane.acik;
+    const kilitBu = d === isaretDusman;
+    d.halka.visible = s.hp > 0 && !kilitBu && !env.acik && !tersane.acik;
+    d.can.s.visible = s.hp > 0 && !env.acik && !tersane.acik;
     d.halka.position.set(s.x, eh + .75, s.z);
-    d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);
-    d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: d === isaretDusman, t: T });
+    canBariOturt(d.can, s.x, eh, s.z, s.tip === 'boss' ? 24 : s.tip === 'buyuk' ? 21 : s.tip === 'kraken' ? 13.5 : 18);
+    d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitBu, t: T });
     const bazHalka = s.tip === 'kraken' ? 1 : (s.gemiOlcek || 1);
-    d.halka.scale.setScalar(bazHalka * (d === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1));
+    d.halka.scale.setScalar(bazHalka);
+    if (kilitBu) isaret.kilitGoster(d, eh, T);
     d.kalkan.guncelle(s, eh, T, dt);
   }
 
@@ -2930,13 +3002,18 @@ function adim(dt) {
     if (u.mesh.userData.gemiObj) yelkenGuncelle(u.mesh.userData.gemiObj, s, T, fr);
     fx.gemiSuIzi(s, uh, T, fr, false, dt, u.mesh.userData?.boyC || 1);
     u.mesh.visible = true;
-    u.halka.visible = u.can.s.visible = canli && !env.acik && !tersane.acik;
+    const kilitOy = u === isaretDusman;
+    u.halka.visible = canli && !kilitOy && !env.acik && !tersane.acik;
+    u.can.s.visible = canli && !env.acik && !tersane.acik;
     u.halka.position.set(s.x, uh + .75, s.z);
-    u.halka.scale.setScalar((s.gemiOlcek || 1) * (u === isaretDusman ? 1.15 + .1 * Math.sin(T * 8) : 1));
-    u.can.s.position.set(s.x, uh + 24.5 * (s.gemiOlcek || 1) * (u.armaYuk || 1), s.z);
-    u.can.guncelle(s.hp / (s.maxHp || 100), dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: u === isaretDusman, t: T });
+    u.halka.scale.setScalar(s.gemiOlcek || 1);
+    canBariOturt(u.can, s.x, uh, s.z, 17.5 * (s.gemiOlcek || 1) * (u.armaYuk || 1));
+    u.can.guncelle(s.hp / (s.maxHp || 100), dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitOy, t: T });
+    if (kilitOy) isaret.kilitGoster(u, uh, T);
     u.kalkan.guncelle(s, uh, T, dt);
   }
+  if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
+  npcBalonlarGuncelle(dt);
 
   // dünya, efektler, kamera, mini-harita
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit); deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
