@@ -118,6 +118,7 @@ declare module "*shared/ekipman.js" {
     menzil: number;
     isabet: number;
     kritik: number;
+    zirhDelmeBaz?: number;
     sans: number;
     renkKod: string;
     etiket: string;
@@ -146,6 +147,9 @@ declare module "*shared/ekipman.js" {
     kaliteSinif: number;
     armaDna?: Record<string, any>;
   }>;
+  export const MAX_BORDA_SLOT: number;
+  export const GUVERTE_KADEMELER: Array<Record<string, any>>;
+  export function guverteBonusHesapla(guverteler?: any): { solEk: number; sagEk: number; topEk: number; hpYuzde: number; duzeltilmis: number[] };
   export function bordaStatHesapla(liste: any[], kapasite?: number): any;
   export function yelkenHizHesapla(yelkenListesi: any): number;
   export function yelkenDonusHesapla(yelkenListesi: any): number;
@@ -174,6 +178,7 @@ declare module "*shared/aileler.js" {
     xp: number;
     inci: number;
     inciKademe: string | boolean;
+    gulleIkmal?: number;
     muhimmat: string;
     boya?: Record<string, any>;
     yelken?: { paketId: string; float: number };

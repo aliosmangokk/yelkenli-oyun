@@ -5,7 +5,7 @@ import {
   dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma
 } from '../../../shared/sim.js';
 import {
-  GEMI_MODELLERI, TOP_SEVIYELER, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
+  GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
 } from '../../../shared/ekipman.js';
 import { sunucuKaraKur } from '../../../shared/adaMaskeleri.js';
 import {
@@ -41,6 +41,7 @@ interface NpcTanim {
   xp: number;
   inci: number;
   inciKademe: string | boolean;
+  gulleIkmal?: number;
   aileId?: string;
   kademe?: number;
   muhimmat?: string;
@@ -112,41 +113,28 @@ function sinirNoktasiHesapla(aileA: any, aileB: any, sizmaTaraf: -1 | 0 | 1 = 0)
   return { x: rx, z: rz };
 }
 
-// Kilitli İnci Ekonomisi (75 İnci = 1 İnci Top):
-// · 'orta' (Sv.3–Sv.4): ~35 gemi = 75 İnci (beklenen değer ~2.15 İnci/gemi + 1/200 Jackpot!)
-// · 'yuksek' (Sv.5–Sv.6): ~16 gemi = 75 İnci (beklenen değer ~4.80 İnci/gemi)
-// · 'sancakbeyi' (Sv.7): ~10 gemi = 75 İnci (beklenen değer ~7.50 İnci/gemi)
+// Çekirdek Ekonomi İnci & Ganimet Dağılımı (Etkinliksiz · Enflasyonsuz Net Eğri):
+// · 'yok' (Gözcü SV.2): 0 İnci (saf Altın + +12 Gülle)
+// · 'akinci' (Akıncı SV.3–4): %35 şansla 2–4 İnci (+18 Gülle)
+// · 'korvet' (Korvet/Kalyon SV.4–5): Garanti 6–10 İnci (+25 Gülle)
+// · 'amiral' (Sancak Gemisi SV.6–7): Garanti 20–30 İnci (+40 Gülle)
 function kademeliInciDusur(kademe: string | boolean, ekSans = 0): { miktar: number; jackpot: boolean } {
-  if (!kademe) return { miktar: 0, jackpot: false };
-  const tur = kademe === true ? 'orta' : String(kademe);
+  if (!kademe || kademe === 'yok' || kademe === 'dusuk') return { miktar: 0, jackpot: false };
+  const tur = kademe === true ? 'akinci' : String(kademe);
   const r = Math.random();
-  if (tur === 'dusuk') {
-    if (r < 0.06 + ekSans * 0.5) return { miktar: 1 + Math.floor(Math.random() * 2), jackpot: false };
-    return { miktar: 0, jackpot: false };
-  }
-  if (tur === 'orta') {
+  if (tur === 'akinci' || tur === 'orta') {
     const p = Math.max(0, r - ekSans);
-    if (p < 0.005) return { miktar: 25 + Math.floor(Math.random() * 11), jackpot: true }; // 25..35 (1/200 Jackpot!)
-    if (p < 0.030) return { miktar: 12 + Math.floor(Math.random() * 5), jackpot: false }; // 12..16
-    if (p < 0.130) return { miktar: 6 + Math.floor(Math.random() * 5), jackpot: false };  // 6..10
-    if (p < 0.350) return { miktar: 3 + Math.floor(Math.random() * 3), jackpot: false };  // 3..5
+    if (p < 0.005) return { miktar: 12 + Math.floor(Math.random() * 5), jackpot: true }; // %0.5 şansla 12–16 nadir inci kesesi
+    if (p < 0.35) return { miktar: 2 + Math.floor(Math.random() * 3), jackpot: false };   // %35 şansla 2–4 İnci
     return { miktar: 0, jackpot: false };
   }
-  if (tur === 'yuksek') {
-    const p = Math.max(0, r - ekSans);
-    if (p < 0.010) return { miktar: 30 + Math.floor(Math.random() * 11), jackpot: true }; // 30..40 Jackpot
-    if (p < 0.080) return { miktar: 14 + Math.floor(Math.random() * 5), jackpot: false }; // 14..18
-    if (p < 0.280) return { miktar: 8 + Math.floor(Math.random() * 5), jackpot: false };  // 8..12
-    if (p < 0.550) return { miktar: 4 + Math.floor(Math.random() * 4), jackpot: false };  // 4..7
-    return { miktar: 0, jackpot: false };
+  if (tur === 'korvet' || tur === 'yuksek') {
+    const ek = r < ekSans ? 2 : 0;
+    return { miktar: 6 + Math.floor(Math.random() * 5) + ek, jackpot: false }; // Garanti 6–10 (+2) İnci
   }
-  // sancakbeyi (Sv.7)
-  const p = Math.max(0, r - ekSans);
-  if (p < 0.015) return { miktar: 35 + Math.floor(Math.random() * 16), jackpot: true }; // 35..50 Jackpot
-  if (p < 0.150) return { miktar: 16 + Math.floor(Math.random() * 7), jackpot: false }; // 16..22
-  if (p < 0.420) return { miktar: 9 + Math.floor(Math.random() * 5), jackpot: false };  // 9..13
-  if (p < 0.700) return { miktar: 5 + Math.floor(Math.random() * 4), jackpot: false };  // 5..8
-  return { miktar: 0, jackpot: false };
+  // 'amiral' / 'sancakbeyi' (SV.6–SV.7 Sancak Gemisi)
+  const ek = r < ekSans ? 4 : 0;
+  return { miktar: 20 + Math.floor(Math.random() * 11) + ek, jackpot: false }; // Garanti 20–30 (+4) İnci
 }
 
 const REFERANS_MERKEZ = { id: '', x: 25, z: -20, v: 0, h: 0, hp: 100 };
@@ -162,6 +150,7 @@ interface OyuncuSim {
   korsanNami: number;
   aileKesilen: Record<string, number>;
   skiller: Record<string, number>;
+  guverteler: number[];
   gemiModeli: string;
   yelken: string;
   yelkenPaket: string;
@@ -218,6 +207,7 @@ interface SandikSim {
   z: number;
   altin: number;
   inci: number;
+  gulle: number;
   xp: number;
   nadir: boolean;
   omur: number;
@@ -239,19 +229,22 @@ const r2 = (n: number) => Math.round((n || 0) * 100) / 100;
 const r3 = (n: number) => Math.round((n || 0) * 1000) / 1000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-// İstemciden gelen top listesini sunucu kurallarına göre doğrular (hile koruması)
+// İstemciden gelen top listesini 3 kademeli sisteme (Demir=1, Altın=2, İnci=3) göre doğrular (hile koruması)
 function topListesiDogrula(liste: any, kap: number) {
   if (!Array.isArray(liste)) return [];
   const out: any[] = [];
   for (let i = 0; i < Math.min(liste.length, kap); i++) {
     const t = liste[i];
     if (!t || typeof t !== 'object') continue;
-    const inciMi = t.para === 'inci' || Number(t.sv) >= 2;
-    const baz = TOP_SEVIYELER[inciMi ? 1 : 0];
+    const sv = Number(t.sv) || 1;
+    const inciMi = t.para === 'inci' || sv >= 3;
+    const altinMi = !inciMi && (sv === 2 || t.ad === 'Altın Top');
+    const baz = TOP_SEVIYELER[inciMi ? 2 : altinMi ? 1 : 0];
     const ekMenzil = t.ozellik?.id === 'ekMenzil' ? clamp(Number(t.ozellik.deger) || 0, 0, 9) : 0;
     const ekKritik = t.ozellik?.id === 'ekKritik' ? clamp(Number(t.ozellik.deger) || 0, 0, 7) : 0;
     const canCalma = clamp(Number(t.canCalma) || (t.ozellik?.id === 'canCalma' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
-    const zirhDelme = clamp(Number(t.zirhDelme) || (t.ozellik?.id === 'zirhDelme' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
+    const ozZirh = t.ozellik?.id === 'zirhDelme' ? clamp(Number(t.ozellik.deger) || 0, 0, 6) : 0;
+    const zirhDelme = clamp((baz.zirhDelmeBaz || 0) + ozZirh, 0, 14);
     out.push({
       sv: baz.sv,
       para: baz.para,
@@ -582,8 +575,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     const ilkMaxKp = kaptanlikPuaniHesapla(schema.seviye, aileKesilen);
     const ilkSkiller = skillAgaciDogrula(options?.skiller, ilkMaxKp, schema.seviye);
+    const ilkGuv = guverteBonusHesapla(options?.guverteler);
     s.sk = skillStatHesapla(ilkSkiller);
-    s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + (s.sk.maxHpYuzde || 0) / 100));
+    s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde) / 100));
     s.hp = s.maxHp;
     schema.maxHp = s.maxHp;
     schema.muhur = s.sk.muhur || '';
@@ -599,6 +593,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       korsanNami: schema.korsanNami,
       aileKesilen,
       skiller: ilkSkiller,
+      guverteler: ilkGuv.duzeltilmis,
       gemiModeli: schema.gemiModeli,
       yelken: schema.yelken,
       yelkenPaket: schema.yelkenPaket,
@@ -718,8 +713,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.s.sk = skillStatHesapla(oy.skiller);
       oy.schema.muhur = oy.s.sk.muhur || '';
     }
+    if (veri.guverteler !== undefined) {
+      oy.guverteler = guverteBonusHesapla(veri.guverteler).duzeltilmis;
+    }
+    const guv = guverteBonusHesapla(oy.guverteler);
     const sk = oy.s.sk || skillStatHesapla(oy.skiller);
-    const yeniMaxHp = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + (sk.maxHpYuzde || 0) / 100));
+    const yeniMaxHp = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + ((sk.maxHpYuzde || 0) + guv.hpYuzde) / 100));
     const eskiMaxHp = oy.s.maxHp || 165;
     if (yeniMaxHp !== eskiMaxHp) {
       oy.s.maxHp = yeniMaxHp;
@@ -758,12 +757,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (veri.bordalar && typeof veri.bordalar === 'object') {
-      const sol = topListesiDogrula(veri.bordalar.sol, model.solKap);
-      const sag = topListesiDogrula(veri.bordalar.sag, model.sagKap);
+      const solKap = model.solKap + guv.solEk;
+      const sagKap = model.sagKap + guv.sagEk;
+      const sol = topListesiDogrula(veri.bordalar.sol, solKap);
+      const sag = topListesiDogrula(veri.bordalar.sag, sagKap);
       const on = topListesiDogrula(veri.bordalar.on, model.onKap);
       oy.s.bordaStat = {
-        sol: bordaStatHesapla(sol, model.solKap),
-        sag: bordaStatHesapla(sag, model.sagKap),
+        sol: bordaStatHesapla(sol, solKap),
+        sag: bordaStatHesapla(sag, sagKap),
         on: bordaStatHesapla(on, model.onKap)
       };
     }
@@ -1017,6 +1018,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       xp: kt.xp,
       inci: kt.inci,
       inciKademe: kt.inciKademe,
+      gulleIkmal: kt.gulleIkmal || 12,
       aileId: aile.id,
       kademe: kt.kademe,
       muhimmat: 'demir',
@@ -1312,9 +1314,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
     gecmis.push(simdiMs);
     atici.sonKesilenler.set(hOy.id, gecmis);
     const odulOran = tekrar === 0 ? 1 : tekrar === 1 ? 0.5 : tekrar === 2 ? 0.15 : 0;
-    const altinOdul = Math.round(280 * odulOran);
-    const xpOdul = Math.round(160 * odulOran);
-    atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad, odulOran, altinOdul, xpOdul, tekrar });
+    const altinOdul = Math.round(550 * odulOran);
+    const bazInci = clamp(10 + Math.floor(Math.max(0, (hOy.s.maxHp || 165) - 165) / 35) + Math.floor((hOy.korsanNami || 0) / 25), 10, 25);
+    const inciOdul = tekrar === 0 ? bazInci : tekrar === 1 ? Math.round(bazInci * 0.5) : 0;
+    const xpOdul = Math.round(180 * odulOran);
+    atici.client.send('pvp_zafer', { kurbanId: hOy.id, kurbanAd: hOy.ad, odulOran, altinOdul, inciOdul, xpOdul, tekrar });
     this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
     this.broadcast('pvp_duyuru', { katilId: atici.id, katilAd: atici.ad, kurbanId: hOy.id, kurbanAd: hOy.ad });
   }
@@ -1758,7 +1762,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const zipkinAltinC = (sonVurusZipkin && sonVuranSk.zipkinSonVurusAltin) ? (1 + sonVuranSk.zipkinSonVurusAltin) : 1;
     const fermanAltinC = sonVuranSk.muhur === 'IV-6' ? (1 + (sonVuranOy?.s?.fermanIstif || 0) * 0.05) : 1;
     const temelAltinC = sonVuranSk.altinCarpan || 1;
-    const altinMiktar = Math.max(10, Math.round(t.altin * (oyuncuKatildi ? dusmanlikBonus * zipkinAltinC * fermanAltinC * temelAltinC : 0.6)));
+    const dogalSapma = 0.85 + Math.random() * 0.30;
+    const altinMiktar = Math.max(20, Math.round(t.altin * dogalSapma * (oyuncuKatildi ? dusmanlikBonus * zipkinAltinC * fermanAltinC * temelAltinC : 0.6)));
+    const gulleMiktar = oyuncuKatildi ? (t.gulleIkmal || 12) : 6;
     const sid = 'sd_' + (this.sandikSeq++);
     const sd: SandikSim = {
       id: sid,
@@ -1766,6 +1772,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       z: npc.s.z,
       altin: altinMiktar,
       inci: dusenInci,
+      gulle: gulleMiktar,
       xp: oyuncuKatildi ? t.xp : Math.round(t.xp * 0.5),
       nadir,
       omur: 65,
@@ -2603,6 +2610,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           odulluler.add(toplayan.id);
         }
         const payAltin = Math.max(1, Math.round(sd.altin / grupBol));
+        const payGulle = Math.max(2, Math.round((sd.gulle || 12) / grupBol));
         const payXp = Math.max(1, Math.round(sd.xp / grupBol));
         const payInciBaz = sd.inci > 0 ? Math.floor(sd.inci / grupBol) : 0;
         let kalanInci = sd.inci > 0 ? (sd.inci - payInciBaz * grupBol) : 0;
@@ -2616,6 +2624,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             id: sd.id,
             altin: payAltin,
             inci: kisiInci,
+            gulle: payGulle,
             xp: payXp,
             npcTip: sd.npcTip,
             toplayanAd: toplayan.ad,

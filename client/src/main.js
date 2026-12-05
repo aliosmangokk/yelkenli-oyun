@@ -21,7 +21,7 @@ import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
-import { envanterKur, ganimetEsyaUret, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula } from './envanter.js';
+import { envanterKur, ganimetEsyaUret, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
@@ -178,12 +178,14 @@ function sandikTopla(idx) {
   sandiklar.splice(idx, 1);
   profil.altinEkle(s.altin);
   if (s.inci > 0) profil.inciEkle(s.inci);
+  const gulleEk = s.gulle || 12;
+  profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + gulleEk;
   profil.xpEkle(s.xp);
   profil.gorevIlerlet('sandik', 1);
   ses.ganimet();
-  hasarEkrana(`+${s.altin} Altın${s.inci ? ` · +${s.inci} İnci` : ''}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'odul', renk: '#ffe07a' });
+  hasarEkrana(`+${s.altin} Altın${s.inci ? ` · +${s.inci} İnci` : ''} · +${gulleEk} Gülle`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'odul', renk: '#ffe07a' });
   if (s.esya) env.esyaEkle(s.esya, false);
-  else ganimetBildir(`Hazine Toplandı: +${s.altin} Altın${s.inci ? `, +${s.inci} İnci` : ''}, +${s.xp} XP`, '#ffd56b');
+  else ganimetBildir(`Hazine Toplandı: +${s.altin} Altın${s.inci ? `, +${s.inci} İnci` : ''}, +${gulleEk} Gülle, +${s.xp} XP`, '#ffd56b');
   ekonomiUiGuncelle();
   tersane.ciz();
 }
@@ -232,7 +234,7 @@ const env = envanterKur({
     oyuncu.donusYuzde = stat.donusYuzde || 0;
     if (!ilk) {
       ses.yelkenTak();
-      bildirim = `Borda güncellendi · Sol ${stat.sol.adet}/10 · Sağ ${stat.sag.adet}/10 · Ön ${stat.on.adet}/5 · Hız +%${stat.hizYuzde} · Dönüş +%${oyuncu.donusYuzde}`;
+      bildirim = `Borda güncellendi · Sol ${stat.sol.adet}/${stat.sol.kapasite} · Sağ ${stat.sag.adet}/${stat.sag.kapasite} · Ön ${stat.on.adet}/${stat.on.kapasite} · Hız +%${stat.hizYuzde}`;
       bildirimSure = 2.4;
       durumSimdiYolla();
     }
@@ -362,6 +364,7 @@ function topOzet(t) {
   return {
     sv: t.sv || 1,
     para: t.para || 'altin',
+    ad: t.ad || '',
     canCalma: t.canCalma || 0,
     zirhDelme: t.zirhDelme || 0,
     ozellik: t.ozellik ? { id: t.ozellik.id, deger: t.ozellik.deger } : null
@@ -378,6 +381,7 @@ function ekipmanPaketi() {
     korsanNami: profil.veri.korsanNami || 0,
     aileKesilen: profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     skiller: profil.veri.skiller || { '0': 1 },
+    guverteler: profil.veri.guverteler || [0, 0],
     gemiModeli: profil.veri.gemiModeli || 'salopa',
     yelken: aktifYel?.temelRenk || '#dfd4bc',
     yelkenPaket: aktifYel?.gorselId || '',
@@ -945,13 +949,18 @@ ag = agKur({
   sandikOdulGeldi(m) {
     profil.altinEkle(m.altin || 0);
     if (m.inci > 0) profil.inciEkle(m.inci);
+    const gulleEk = Math.max(0, Number(m.gulle) || 0);
+    if (gulleEk > 0) {
+      profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + gulleEk;
+      profil.kaydet();
+    }
     profil.xpEkle(m.xp || 0);
     ses.ganimet();
-    hasarEkrana(`+${m.altin} Altın${m.inci ? ` · +${m.inci} İnci` : ''}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'odul', renk: '#ffe07a' });
+    hasarEkrana(`+${m.altin} Altın${m.inci ? ` · +${m.inci} İnci` : ''}${gulleEk ? ` · +${gulleEk} Gülle` : ''}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'odul', renk: '#ffe07a' });
     const esya = ganimetEsyaUret(m.npcTip || 'korsan');
     if (esya) env.esyaEkle(esya, false);
     const grupEtiket = m.grupUyeSayisi ? `🤝 Grup Payı (1/${m.grupUyeSayisi} · ${m.toplayanAd || 'Grup'})` : `Hazine Toplandı (${m.toplayanAd || 'Kaptan'})`;
-    ganimetBildir(`${grupEtiket}: +${m.altin} Altın${m.inci ? `, +${m.inci} İnci` : ''}, +${m.xp} XP`, m.grupUyeSayisi ? '#72ffb8' : '#ffd56b');
+    ganimetBildir(`${grupEtiket}: +${m.altin} Altın${m.inci ? `, +${m.inci} İnci` : ''}${gulleEk ? `, +${gulleEk} Gülle` : ''}, +${m.xp} XP`, m.grupUyeSayisi ? '#72ffb8' : '#ffd56b');
     ekonomiUiGuncelle(); tersane?.ciz();
   },
   grupDavetGeldi(m) {
@@ -1114,10 +1123,10 @@ ag = agKur({
     agDurumGuncelle();
   },
   pvpZafer(m) {
-    const altin = typeof m.altinOdul === 'number' ? m.altinOdul : 140;
-    const xp = typeof m.xpOdul === 'number' ? m.xpOdul : 90;
+    const altin = typeof m.altinOdul === 'number' ? m.altinOdul : 550;
+    const xp = typeof m.xpOdul === 'number' ? m.xpOdul : 180;
     const oran = typeof m.odulOran === 'number' ? m.odulOran : 1;
-    const inci = oran >= 0.5 ? (oran >= 1 ? 2 : 1) : 0;
+    const inci = typeof m.inciOdul === 'number' ? m.inciOdul : (oran >= 0.5 ? (oran >= 1 ? 10 : 5) : 0);
     if (altin > 0) profil.altinEkle(altin);
     if (inci > 0) profil.inciEkle(inci);
     if (xp > 0) profil.xpEkle(xp);
@@ -1126,8 +1135,11 @@ ag = agKur({
     ekonomiUiGuncelle();
     tersane?.ciz();
     ses.seviye();
+    if (altin > 0 || inci > 0) {
+      hasarEkrana(`+${altin} Altın${inci ? ` · +${inci} İNCİ` : ''}`, oyuncu.x, ana.grup.position.y + 20, oyuncu.z, { tip: 'odul', renk: '#8ceeff' });
+    }
     const not = oran < 1
-      ? (oran === 0 ? ' · Aynı hedef (ödül yok)' : ` · Tekrar hedef (%${Math.round(oran * 100)} ödül)`)
+      ? (oran === 0 ? ' · Aynı hedef (5 dk koruma)' : ` · Tekrar hedef (%${Math.round(oran * 100)} ödül)`)
       : '';
     ganimetBildir(`⚔ PVP ZAFERİ! ${m.kurbanAd || 'Rakip Kaptan'} batırıldı (+${altin} Altın${inci ? `, +${inci} İnci` : ''}, +${xp} XP${not})`, '#72ffb8');
   },
@@ -1223,9 +1235,10 @@ glbGovdeHazirDinle(() => {
 function gemiModeliUygula(model, ilk = false, opt = {}) {
   if (!model) return;
   const sk = oyuncu.sk || skillStatHesapla(profil.veri.skiller);
+  const guv = guverteBonusHesapla(profil.veri.guverteler);
   oyuncu.sk = sk;
   const eskiMax = oyuncu.maxHp || 165;
-  const yeniMax = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + (sk.maxHpYuzde || 0) / 100));
+  const yeniMax = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + ((sk.maxHpYuzde || 0) + guv.hpYuzde) / 100));
   oyuncu.maxHp = yeniMax;
   oyuncu.zirh = model.zirh || 0;
   if (ilk) oyuncu.hp = yeniMax;
@@ -1544,7 +1557,8 @@ skiller = skillerKur({
     oyuncu.sk = stat;
     const m = GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0];
     const eskiMax = oyuncu.maxHp || 165;
-    const yeniMax = Math.round((m.maxHp + (stat.maxHpEk || 0)) * (1 + (stat.maxHpYuzde || 0) / 100));
+    const guv = guverteBonusHesapla(profil.veri.guverteler);
+    const yeniMax = Math.round((m.maxHp + (stat.maxHpEk || 0)) * (1 + ((stat.maxHpYuzde || 0) + guv.hpYuzde) / 100));
     if (yeniMax !== eskiMax) {
       oyuncu.maxHp = yeniMax;
       if (oyuncu.hp > 0) oyuncu.hp = Math.min(yeniMax, oyuncu.hp + Math.max(0, yeniMax - eskiMax));
@@ -1561,6 +1575,20 @@ oyuncu.sk = skiller.statAl();
 tersane = tersaneKur({
   profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.satinAl(),
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); },
+  guverteDegisti: () => {
+    const m = GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0];
+    gemiModeliUygula(m, false);
+    ekonomiUiGuncelle();
+    durumSimdiYolla();
+  },
+  zipkinDegisti: z => {
+    if (!z) return;
+    oyuncu.zipkinGuc = z.zipkinGuc;
+    oyuncu.zipkinMenzil = z.menzil || AYAR.zipkinMenzil;
+    oyuncu.zipkinDolumC = z.dolumC || 1;
+    oyuncu.zipkinKritik = z.kritik || 5;
+    oyuncu.zipkinZirhDelme = z.zirhDelme || 0;
+  },
   govdeDegisti: b => { if (b) govdeBoyaUygula(b); portreTazeleIstek(); env.vitrinYenile(); },
   vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
   sansCekilisAc: sonuc => sancakSansAc(sonuc),
