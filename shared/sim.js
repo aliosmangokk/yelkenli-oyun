@@ -659,9 +659,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
   if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
 
-  // Sıkı Bölge Tasması (Strict Leash): Aile gemileri asla haritanın her tarafına dağılmaz!
+  // Sıkı Bölge Tasması (Strict Leash): Aile gemileri asla haritanın her tarafına dağılmaz (rakip kilidinde 500m'ye kadar saldırır!)
   const bolgeli = Number.isFinite(E.evX) && Number.isFinite(E.evZ);
-  const takipMax = E.takipMax || 155;
+  const takipMax = E.rakipKilit ? Math.max(E.takipMax || 155, 500) : (E.takipMax || 155);
   const evUzak = bolgeli ? Math.hypot(E.x - E.evX, E.z - E.evZ) : 0;
   const hedefEvUzak = bolgeli && p ? Math.hypot(p.x - E.evX, p.z - E.evZ) : 0;
   const tasmaAsildi = bolgeli && evUzak > takipMax;
@@ -673,9 +673,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     let secildi = false;
     if (bolgeli) {
       const minR = E.minMenzil || 56;
-      const maxR = Math.max(minR + 12, E.maxMenzil || 132);
+      const maxR = Math.max(minR + 12, E.rakipKilit ? Math.max(E.maxMenzil || 132, 500) : (E.maxMenzil || 132));
       const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
-      const bordaYakin = !tasmaAsildi && hedefBolgede && p && p.hp > 0 && !limanda(p.x, p.z) && ed < 118;
+      const bordaYakin = !tasmaAsildi && hedefBolgede && p && p.hp > 0 && !limanda(p.x, p.z) && ed < (E.rakipKilit ? 500 : 118);
       for (let k = 0; k < 32; k++) {
         let wx, wz;
         if (bordaYakin && k < 14) {

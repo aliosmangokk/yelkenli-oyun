@@ -370,7 +370,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
-    // 2) 3 Korsan Ailesinin Kalıcı Filosu (3× ölçekli: 2 Kale Nöbetçisi + 2 Sınır Akıncısı + 1 Ağır Savaş Gemisi / aile = 15 kalıcı gemi!)
+    // 2) 3 Korsan Ailesinin Kalıcı Filosu (aile başı 10 kalıcı gemi = 30 kalıcı savaş gemisi: 4 Nöbetçi + 4 Sınır Akıncısı + 2 Ağır Sancak Gemisi!)
     for (const aile of KORSAN_AILELERI) {
       this.kaleDurum.set(aile.id, {
         alarm: 0,
@@ -381,28 +381,37 @@ export class DenizOdasi extends Room<DenizDurumu> {
         sonSeslenMs: 0,
         hakimiyet: 10
       });
-      for (let k = 0; k < 2; k++) {
-        this.aileNpcUret(aile.id, 1, { gecici: false, sessiz: true });
+      for (let k = 0; k < 4; k++) {
+        this.aileNpcUret(aile.id, 1, {
+          gecici: false,
+          sessiz: true,
+          dogusAci: (k / 4) * Math.PI * 2
+        });
       }
-      // 2 Kalıcı sınır akıncısı (Kademe 2) — haritanın sınır koridorlarında aktif devriye & çatışma
-      for (let k = 0; k < 2; k++) {
+      // 4 Kalıcı sınır akıncısı (Kademe 2) — sınır koridorlarında 500m rakip algılamalı aktif devriye & çatışma
+      for (let k = 0; k < 4; k++) {
         this.aileNpcUret(aile.id, 2, {
           gecici: false,
           sessiz: true,
           minMenzil: Math.max(92, aile.devriyeMaxR - 36),
           maxMenzil: aile.takipMaxR,
-          takipMax: aile.takipMaxR + 75,
-          dogusAci: k * Math.PI + 0.6
+          takipMax: 500,
+          dogusAci: (k / 4) * Math.PI * 2 + 0.4
         });
       }
-      // 1 Kalıcı ağır savaş gemisi (Kademe 3/4 · Float SV.3 Tersane Çıkışı yelkenli sancak gemisi!)
-      this.aileNpcUret(aile.id, Math.min(aile.kademeler.length, 3), {
-        gecici: false,
-        sessiz: true,
-        minMenzil: aile.devriyeMinR + 10,
-        maxMenzil: aile.devriyeMaxR,
-        takipMax: aile.takipMaxR + 55
-      });
+      // 2 Kalıcı ağır savaş gemisi (Kademe 3 & en üst kademe · Float SV.3 Tersane Çıkışı yelkenli sancak gemileri!)
+      const ustKd = aile.kademeler.length;
+      const ortaKd = Math.max(2, ustKd - 1);
+      for (const [idx, kd] of [ortaKd, ustKd].entries()) {
+        this.aileNpcUret(aile.id, kd, {
+          gecici: false,
+          sessiz: true,
+          minMenzil: aile.devriyeMinR + 10,
+          maxMenzil: aile.devriyeMaxR,
+          takipMax: 500,
+          dogusAci: idx * Math.PI + 0.9
+        });
+      }
     }
 
     // İstemci mesajları (tüm kararlar ve hesaplar yalnız sunucuda!)
@@ -1422,8 +1431,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
       }
 
-      // Zorlu Ada Savunma Eşikleri (3× filo ölçeği): Alarm 1 → 5 gemi, Alarm 2 → 7 gemi, Alarm 3 → 9 gemi!
-      const hedefSayi = alarm === 3 ? 9 : alarm === 2 ? 7 : 5;
+      // Zorlu Ada Savunma Eşikleri (10 kalıcı filo + takviye): Alarm 1 → 10 gemi, Alarm 2 → 12 gemi, Alarm 3 → 14 gemi!
+      const hedefSayi = alarm === 3 ? 14 : alarm === 2 ? 12 : 10;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
         const maxKademe = aile.kademeler.length;
         const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
@@ -1485,7 +1494,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   // · Hakimiyette geriye düşen taraf üretim hızını artırır ve üst kademe (daha güçlü) gemi sürer!
   private aileCatismaAdim() {
     const simdi = Date.now();
-    // 1) Karşılaşan rakip aile gemileri haritanın her sınırında otomatik düelloya girer (245m geniş algılama!)
+    // 1) Karşılaşan rakip aile gemileri 500m kale algılama menzilinde otomatik düelloya girer!
     const canliAileler = this.npcSim.filter(n => n.s.hp > 0 && !!n.tanim.aileId);
     for (let i = 0; i < canliAileler.length; i++) {
       const a = canliAileler[i];
@@ -1493,7 +1502,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const eskiR = a.rakipNpcId ? this.npcById.get(a.rakipNpcId) : null;
       if (eskiR && eskiR.s.hp > 0) continue;
       a.rakipNpcId = '';
-      let enYakin: NpcSim | null = null, enD = 245;
+      let enYakin: NpcSim | null = null, enD = 500;
       for (let j = 0; j < canliAileler.length; j++) {
         const b = canliAileler[j];
         if (b.tanim.aileId === a.tanim.aileId) continue;
@@ -1502,7 +1511,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
       if (enYakin) {
         a.rakipNpcId = enYakin.tanim.id;
-        a.s.saldiriSure = Math.max(a.s.saldiriSure || 0, 32);
+        a.s.saldiriSure = Math.max(a.s.saldiriSure || 0, 36);
+        a.s.wx = enYakin.s.x;
+        a.s.wz = enYakin.s.z;
+        a.s.wt = 2.0;
       }
     }
 
@@ -2447,7 +2459,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       let enD = 1e9;
 
       const rakipNpc = n.rakipNpcId ? this.npcById.get(n.rakipNpcId) : null;
-      if (rakipNpc && rakipNpc.s.hp > 0 && n.vuranlar.size === 0) {
+      const rakipAktif = !!(rakipNpc && rakipNpc.s.hp > 0 && n.vuranlar.size === 0);
+      n.s.rakipKilit = rakipAktif;
+      if (rakipAktif && rakipNpc) {
         hedefO = rakipNpc.s;
         hedefTip = 'npc';
         hedefId = rakipNpc.tanim.id;
