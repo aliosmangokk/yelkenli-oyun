@@ -78,6 +78,8 @@ const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
 };
 const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) => parcaUzaklik(x, z, c[i], p) < 1.6 + pay));
 export const limanda = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
+// NPC'lerin başlangıç limanının kapısına yığılmasını önleyen dış tampon halka (118m)
+const limanTampon = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < 118;
 
 export function dalga(x, z, t) {
   return .45 * (.35 * Math.sin(x * .12 + t * 1.1) + .25 * Math.sin(z * .17 + t * 1.4 + x * .05) + .15 * Math.sin((x + z) * .31 + t * 2) + .08 * Math.sin((x - z) * .55 + t * 2.6));
@@ -705,7 +707,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
           wx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
           wz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
         }
-        if (!adaya(wx, wz, 15) && !limanda(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
+        if (!adaya(wx, wz, 15) && !limanTampon(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
       }
       if (!secildi) {
         const aMerkez = Math.atan2(-E.evZ, -E.evX);

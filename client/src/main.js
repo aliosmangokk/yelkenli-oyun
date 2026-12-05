@@ -73,26 +73,9 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
-// ---- Batık İmparatorluk NPC Ekosistemi: 2 Başlangıç Korsanı + 3 Aile Kalesi Nöbetçileri + Beklemedeki Boss ----
-// Sunucuya bağlanınca Colyseus dinamik NPC şeması (en fazla 20 gemi) yetkili olur!
+// ---- Batık İmparatorluk NPC Ekosistemi: Haritada YALNIZCA 3 Korsan Ailesi (bağımsız NPC yok!) ----
+// Sunucuya bağlanınca Colyseus dinamik NPC şeması yetkili olur; çevrimdışı yedek yalnız 3 ailedir.
 const DUSMAN_TANIM = [
-  {
-    id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 100, zirh: 0, olcek: .86,
-    yelken: 0xefe9dc, bayrak: 0xb3261e, altin: 100, xp: 40, inci: 0, inciSans: 0.06,
-    evX: 0, evZ: -75, minMenzil: 48, maxMenzil: 138, takipMax: 175,
-    armaDna: { direkTip: '1', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'yok', tepe: 'yok', yelkenOlcek: .96, kavis: 1.05, govdeUzunluk: .92 }
-  },
-  {
-    id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, zirh: 2, olcek: 1.12,
-    yelken: 0xefe9dc, bayrak: 0xd98a21, altin: 226, xp: 120, inci: 0, inciSans: .35,
-    evX: 0, evZ: -75, minMenzil: 60, maxMenzil: 148, takipMax: 180,
-    armaDna: { direkTip: '3', kat: 1, kesim: 'kare', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.15, govdeUzunluk: 1.04 }
-  },
-  {
-    id: 'npc_boss', sv: 8, ad: 'SV.8 İMPARATORLUK AMİRAL BOSS', tip: 'boss', maxHp: 4500, zirh: 12, olcek: 1.48,
-    yelken: 0xefe9dc, bayrak: 0xf5c443, altin: 3200, xp: 1500, inci: 0, inciSans: 0,
-    armaDna: { direkTip: '4', kat: 2, kesim: 'kare', yanKanat: 'yok', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.24, kavis: 1.22, govdeUzunluk: 1.18 }
-  },
   ...KORSAN_AILELERI.flatMap(aile => {
     const k1 = aile.kademeler[0];
     return [0, 1].map(i => ({
@@ -111,6 +94,10 @@ const DUSMAN_TANIM = [
       inci: k1.inci,
       inciSans: k1.inciKademe ? 0.08 : 0,
       muhimmat: k1.muhimmat,
+      dogusX: aile.merkezX,
+      dogusZ: aile.merkezZ,
+      dogusMinR: Math.max(54, aile.devriyeMinR - 6),
+      dogusMaxR: aile.devriyeMinR + 18,
       evX: aile.merkezX,
       evZ: aile.merkezZ,
       minMenzil: aile.devriyeMinR,

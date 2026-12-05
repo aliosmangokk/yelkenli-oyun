@@ -103,7 +103,13 @@ function sinirNoktasiHesapla(aileA: any, aileB: any, sizmaTaraf: -1 | 0 | 1 = 0)
     z = (aSinirZ + bSinirZ) * 0.5;
   }
   const yan = (Math.random() - 0.5) * 70;
-  return { x: x - uz * yan, z: z + ux * yan };
+  let rx = x - uz * yan;
+  let rz = z + ux * yan;
+  // Başlangıç limanı (Demir Taç Tersanesi) önünden uzak tut: sınır çatışması liman kapısına yığılmaz!
+  if (Math.hypot(rx - LIMAN.guvenli.x, rz - LIMAN.guvenli.z) < 180) {
+    rz = Math.max(rz, 15);
+  }
+  return { x: rx, z: rz };
 }
 
 // Kilitli İnci Ekonomisi (75 İnci = 1 İnci Top):
