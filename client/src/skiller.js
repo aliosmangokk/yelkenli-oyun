@@ -5,19 +5,23 @@ import {
 } from '../../shared/skiller.js';
 import { skillIkonHTML } from './render/skillIkon.js';
 
-// [K] Batık İmparatorluk — 25 Yeteneklik Kaptanlık & Sancak Kodeksi Arayüzü
+const PUSULA_YILDIZ_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" class="sk-yildiz-svg"><path d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4L12 1z" fill="currentColor"/><path d="M5 4l5 5M19 4l-5 5M5 18l5-5M19 18l-5-5" stroke="#fff3c8" stroke-width="1.2"/></svg>`;
+
+// [K] Batık İmparatorluk — Sinematik Stil A Yetenek Ağacı (4 Doktrin · Adım Adım · Mühür Sistemi)
 export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }) {
   const modal = document.getElementById('skill-panel');
   const kapatBtn = document.getElementById('sk-kapat');
   const kpSayacEl = document.getElementById('sk-kp-sayac');
   const muhurEl = document.getElementById('sk-muhur-bilgi');
   const respecBtn = document.getElementById('sk-respec');
+  const kokBtn = document.getElementById('sk-kok-btn');
   const govdeEl = document.getElementById('skill-agac-govde');
   const detayEl = document.getElementById('sk-detay');
   const rozetEl = document.getElementById('alt-skill-rozet');
 
   let acik = false;
-  let seciliId = 'I-3';
+  let aktifDalId = 'volkan';
+  let seciliId = 'I-1';
 
   function skillerAl() {
     const v = profil.veri;
@@ -26,42 +30,39 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     return v.skiller;
   }
 
-  function toplamKpAl() {
+  function toplamMuhurAl() {
     const v = profil.veri;
     return kaptanlikPuaniHesapla(v.seviye || 1, v.aileKesilen);
   }
 
-  function kalanKpAl() {
-    return Math.max(0, toplamKpAl() - harcananKp(skillerAl()));
+  function kalanMuhurAl() {
+    return Math.max(0, toplamMuhurAl() - harcananKp(skillerAl()));
   }
 
-  function puanEklenebilir(id) {
-    if (id === '0') return false;
+  function kilitSebebi(id) {
+    if (id === '0') return 'Sv.1 otomatik açık';
     const s = SKILL_BY_ID[id];
-    if (!s) return false;
+    if (!s) return 'Geçersiz yetenek';
     const sk = skillerAl();
     const cur = sk[id] || 0;
-    if (cur >= s.max) return false;
-    if (kalanKpAl() <= 0) return false;
-    if (dalPuanHesapla(sk, s.dal, s.kademe - 1) < KADEME_SART[s.kademe]) return false;
+    if (cur >= s.max) return 'Maksimum seviyede';
+    const onceki = dalPuanHesapla(sk, s.dal, s.kademe - 1);
+    const gerek = KADEME_SART[s.kademe];
+    if (onceki < gerek) return `Bu dalda ${gerek} Mühür harca (${onceki}/${gerek})`;
     if (s.muhur) {
-      if ((profil.veri.seviye || 1) < 15) return false;
+      const sv = profil.veri.seviye || 1;
+      if (sv < 15) return `Kaptan Sv.15 gerekli (şu an Sv.${sv})`;
       const mevcut = aktifMuhurBul(sk);
-      if (mevcut && mevcut !== id) return false;
+      if (mevcut && mevcut !== id) return 'Başka bir Efsanevi Mühür açık';
     }
-    return true;
+    if (kalanMuhurAl() <= 0) return 'Harcanacak Mühür yok (Seviye atla veya ★★★ Ferman kazan)';
+    return null;
   }
 
   function puanVer(id) {
-    if (!puanEklenebilir(id)) {
-      const s = SKILL_BY_ID[id];
-      if (s?.muhur && (profil.veri.seviye || 1) < 15) {
-        bildir?.('★ Efsanevi Mühür açmak için en az Kaptan Sv.15 olmalısın!', '#ffd27a');
-      } else if (s?.muhur && aktifMuhurBul(skillerAl())) {
-        bildir?.('★ Tüm ağaçta yalnızca 1 adet Efsanevi Mühür kuşanılabilir!', '#ffd27a');
-      } else if (kalanKpAl() <= 0) {
-        bildir?.('Harcanacak Kaptanlık Puanı (KP) yok — seviye atla veya Aile Ölüm Fermanı (★★★) kazan!', '#ffd27a');
-      }
+    const sebep = kilitSebebi(id);
+    if (sebep) {
+      bildir?.(`🔒 ${sebep}`, '#ffd27a');
       return false;
     }
     const sk = skillerAl();
@@ -81,7 +82,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     }
     const sk = skillerAl();
     if (harcananKp(sk) <= 0) {
-      bildir?.('Sıfırlanacak harcanmış puan yok.', '#ffd27a');
+      bildir?.('Sıfırlanacak harcanmış Mühür yok.', '#ffd27a');
       return;
     }
     const ucretsiz = (profil.veri.seviye || 1) <= RESPEC_UCRETSIZ_SV;
@@ -102,34 +103,67 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
   }
 
   function rozetGuncelle() {
-    const k = kalanKpAl();
+    const k = kalanMuhurAl();
     if (rozetEl) {
       rozetEl.textContent = String(k);
       rozetEl.style.display = k > 0 ? 'flex' : 'none';
     }
   }
 
+  function madalyonIc(s, dal, boyut, parlak) {
+    const imgSrc = dal ? dal.img : '/skill-ikon/kafa.webp';
+    const renk = dal ? dal.renk : '#ffe28a';
+    const svgBoy = Math.round(boyut * 0.44);
+    return `
+      <img src="${imgSrc}" alt="" class="sk-mad-img${parlak ? ' parlak' : ''}" loading="lazy">
+      <span class="sk-mad-golge${parlak ? ' parlak' : ''}"></span>
+      <span class="sk-mad-svg">${skillIkonHTML(s.id, parlak ? '#fff7dc' : renk, svgBoy)}</span>`;
+  }
+
   function detayCiz() {
     if (!detayEl) return;
     const s = SKILL_BY_ID[seciliId] || MERKEZ_SKILL;
     const dal = SKILL_DALLARI.find(d => d.id === s.dal);
-    const renk = dal ? dal.renk : '#ffe278';
+    const renk = dal ? dal.renk : '#ffe28a';
     const sk = skillerAl();
     const r = sk[s.id] || 0;
-    const idx = Math.max(0, r - 1);
-    const aciklama = s.ozet.replace('{v}', `${s.degerler[idx]} (${s.degerler.join(' → ')})`);
-    const ekleOk = puanEklenebilir(s.id);
+    const sebep = kilitSebebi(s.id);
+    const btnMetin = r === 0 ? 'Kilidi Aç' : r < s.max ? 'Yükselt' : 'Tamamlandı';
+
+    const kademeTaslar = (s.degerler || []).map((txt, i) => {
+      const no = i + 1;
+      const acildi = r >= no;
+      const siradaki = r + 1 === no;
+      const cls = acildi ? 'acik' : siradaki ? 'siradaki' : '';
+      return `<div class="sk-tas ${cls}"><b>${acildi ? '✓' : siradaki ? '▶' : ''} Sv.${no}:</b> ${txt}</div>`;
+    }).join('');
+
     detayEl.innerHTML = `
-      <div class="sk-det-sol">
-        <div class="sk-det-ikon" style="border-color:${renk}">${skillIkonHTML(s.id, renk, 28)}</div>
-        <div>
-          <div class="sk-det-bas"><b style="color:${renk}">${s.ad}</b> <span>[${r}/${s.max}] · ${dal ? dal.ad : 'Merkez Kök'}</span></div>
-          <div class="sk-det-ozet">${aciklama}</div>
-          <div class="sk-det-hikaye">"${s.hikaye}"</div>
+      <div class="sk-det-arma">${PUSULA_YILDIZ_SVG}</div>
+      <div class="sk-det-ic">
+        <div class="sk-madalyon buyuk aktif" style="--dal-renk:${renk}">
+          ${madalyonIc(s, dal, 76, true)}
         </div>
-      </div>
-      ${s.id !== '0' ? `<button class="ter-btn altin" id="sk-det-ver" ${ekleOk ? '' : 'disabled'}>+ Puan Ver (1 KP)</button>` : '<span class="sk-kok-not">Sv.1 Otomatik Açık</span>'}
-    `;
+        <div class="sk-det-orta">
+          <div class="sk-det-bas">
+            <b style="color:${renk}">${s.ad}</b>
+            <span class="sk-det-sv">Seviye ${r} / ${s.max}</span>
+            <span class="sk-det-dal">${dal ? `${dal.roma}. ${dal.ad}` : 'Başlangıç Yemini'}</span>
+          </div>
+          <div class="sk-det-ozet">${s.ozet}</div>
+          <div class="sk-tas-satir">${kademeTaslar}</div>
+        </div>
+        <div class="sk-det-sag">
+          ${s.id === '0'
+            ? `<div class="sk-kok-not">✓ Sv.1 Otomatik Aktif</div>`
+            : `
+              <div class="sk-det-sart${sebep ? ' kilit' : ''}">
+                ${!sebep ? `<span>Gerekli:</span> ${PUSULA_YILDIZ_SVG} <b>1 Mühür</b>` : `<span>🔒 ${sebep}</span>`}
+              </div>
+              <button type="button" class="sk-unlock-btn" id="sk-det-ver" ${sebep ? 'disabled' : ''}>${btnMetin}</button>`}
+        </div>
+      </div>`;
+
     detayEl.querySelector('#sk-det-ver')?.addEventListener('click', () => puanVer(s.id));
   }
 
@@ -138,122 +172,123 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     if (!acik || !govdeEl) return;
     const v = profil.veri;
     const sk = skillerAl();
-    const topKp = toplamKpAl();
-    const kalan = kalanKpAl();
+    const topM = toplamMuhurAl();
+    const kalan = kalanMuhurAl();
     const muhurId = aktifMuhurBul(sk);
     const muhurSkill = muhurId ? SKILL_BY_ID[muhurId] : null;
-    const stat = skillStatHesapla(sk);
+    const dal = SKILL_DALLARI.find(d => d.id === aktifDalId) || SKILL_DALLARI[0];
 
     if (kpSayacEl) {
-      kpSayacEl.innerHTML = `Kalan KP: <b style="color:#ffe48a">${kalan}</b> / ${topKp} <small style="color:#a9997c">(Maks ${MAX_KP} · Sv.2–20 + 3 Aile ★★★)</small> · Zırh <b>+%${stat.zirh}</b> · Delme <b>%${stat.zirhDelme}</b> · Can Çalma <b>%${stat.canCalma}</b>`;
+      kpSayacEl.innerHTML = `${PUSULA_YILDIZ_SVG}<div><small>Kalan Mühür</small><b>${kalan} <span>/ ${topM}</span></b></div>`;
     }
     if (muhurEl) {
       muhurEl.innerHTML = muhurSkill
-        ? `Aktif Mühür: <b style="color:#ffe278">${muhurSkill.ad}</b>`
-        : `Efsanevi Mühür: <span style="color:#a89a80">Seçilmedi (Sv.15 &amp; 11 KP)</span>`;
+        ? `Efsanevi Mühür: <b>★ ${muhurSkill.ad}</b>`
+        : `Efsanevi Mühür: <span>Seçilmedi</span>`;
     }
     if (respecBtn) {
       const ucretsiz = (v.seviye || 1) <= RESPEC_UCRETSIZ_SV;
       respecBtn.textContent = ucretsiz ? '↺ Sıfırla (Ücretsiz)' : `↺ Sıfırla (${RESPEC_UCRET_ALTIN} Altın)`;
     }
 
-    const dalKartlar = SKILL_DALLARI.map(dal => {
-      const dalKp = dalPuanHesapla(sk, dal.id, 4);
-      const k1Acik = true;
-      const k2Acik = dalPuanHesapla(sk, dal.id, 1) >= KADEME_SART[2];
-      const k3Acik = dalPuanHesapla(sk, dal.id, 2) >= KADEME_SART[3];
-      const k4Acik = dalPuanHesapla(sk, dal.id, 3) >= KADEME_SART[4] && (v.seviye || 1) >= 15;
-      const k1Dolu = dalPuanHesapla(sk, dal.id, 1) > 0;
-      const k2Dolu = dalPuanHesapla(sk, dal.id, 2) - dalPuanHesapla(sk, dal.id, 1) > 0;
-      const k3Dolu = dalPuanHesapla(sk, dal.id, 3) - dalPuanHesapla(sk, dal.id, 2) > 0;
-      const k4Dolu = dalPuanHesapla(sk, dal.id, 4) - dalPuanHesapla(sk, dal.id, 3) > 0;
-
-      const hat = (aktif, acik) => aktif
-        ? `stroke="${dal.renk}" stroke-width="2.6" opacity="0.95"`
-        : acik
-        ? `stroke="#c9a662" stroke-width="1.8" opacity="0.55"`
-        : `stroke="#5a4c38" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.35"`;
-
-      const dugumYap = (s, acikMi) => {
-        const r = sk[s.id] || 0;
-        const kilitliMuhur = s.muhur && muhurId && muhurId !== s.id;
-        const acilabilir = acikMi && !kilitliMuhur && r < s.max && kalan > 0;
-        const sinif = `sk-node${r > 0 ? ' aktif' : ''}${acilabilir ? ' acik-yol' : ''}${(!acikMi || kilitliMuhur) && r === 0 ? ' kilitli' : ''}${seciliId === s.id ? ' secili' : ''}${s.muhur ? ' muhur' : ''}`;
-        return `
-          <button type="button" class="${sinif}" data-sk-id="${s.id}" style="--dal-renk:${dal.renk}">
-            <div class="sk-madalyon">
-              ${skillIkonHTML(s.id, r > 0 ? dal.renk : acikMi ? '#d8be88' : '#7a6c56', s.muhur ? 28 : 24)}
-              <span class="sk-rutbe-hap">${kilitliMuhur ? '🔒' : `${r}/${s.max}`}</span>
-            </div>
-            <div class="sk-node-ad">${s.ad}</div>
-          </button>
-        `;
-      };
-
-      const k1 = dal.skiller.filter(s => s.kademe === 1);
-      const k2 = dal.skiller.filter(s => s.kademe === 2);
-      const k3 = dal.skiller.filter(s => s.kademe === 3);
-      const k4 = dal.skiller.filter(s => s.kademe === 4);
-
+    const sekmeler = SKILL_DALLARI.map(d => {
+      const aktif = d.id === dal.id;
+      const dM = dalPuanHesapla(sk, d.id, 4);
       return `
-        <div class="sk-dal-kol" style="--dal-renk:${dal.renk}">
-          <svg class="sk-dal-svg" viewBox="0 0 240 440" preserveAspectRatio="none">
-            <!-- K1 (sol/sağ) -> K2 (sol/sağ) -->
-            <path d="M 65 102 L 65 204 M 175 102 L 175 204 M 65 148 Q 120 158 175 148" fill="none" ${hat(k2Dolu, k2Acik)}/>
-            <!-- K2 (sol/sağ) -> K3 (orta) -->
-            <path d="M 65 212 Q 65 268 120 296 M 175 212 Q 175 268 120 296" fill="none" ${hat(k3Dolu, k3Acik)}/>
-            <!-- K3 (orta) -> K4 Efsanevi Mühür -->
-            <path d="M 120 318 L 120 392" fill="none" ${hat(k4Dolu, k4Acik)}/>
-          </svg>
-          <div class="sk-dal-bas">
-            <div>
-              <small style="color:${dal.renk}">${dal.roma}. DOKTRİN</small>
-              <b>${dal.ad}</b>
-            </div>
-            <div class="sk-dal-kp">${dalKp} KP</div>
-          </div>
-          <div class="sk-kat-satir">
-            <span class="sk-kat-etiket">K1 · Başlangıç</span>
-            ${k1.map(s => dugumYap(s, k1Acik)).join('')}
-          </div>
-          <div class="sk-kat-satir">
-            <span class="sk-kat-etiket">K2 · ${KADEME_SART[2]} KP</span>
-            ${k2.map(s => dugumYap(s, k2Acik)).join('')}
-          </div>
-          <div class="sk-kat-satir">
-            <span class="sk-kat-etiket">K3 · ${KADEME_SART[3]} KP</span>
-            ${k3.map(s => dugumYap(s, k3Acik)).join('')}
-          </div>
-          <div class="sk-kat-satir">
-            <span class="sk-kat-etiket">K4 · 11 KP + Sv.15</span>
-            ${k4.map(s => dugumYap(s, k4Acik)).join('')}
-          </div>
-        </div>
-      `;
+        <button type="button" class="sk-tab${aktif ? ' aktif' : ''}" data-dal="${d.id}" style="--dal-renk:${d.renk}">
+          <span class="sk-tab-img"><img src="${d.img}" alt="" loading="lazy"></span>
+          <span class="sk-tab-yazi">
+            <small style="color:${d.renk}">${d.roma}. ${d.rol || ''}</small>
+            <b>${d.ad}</b>
+          </span>
+          <span class="sk-tab-sayac">${dM} Mühür</span>
+        </button>`;
     }).join('');
 
-    govdeEl.innerHTML = `
-      <div class="sk-agac-sahne">
-        <div class="sk-kok-satir">
-          <button type="button" class="sk-kok-btn" data-sk-id="0">
-            ${skillIkonHTML('0', '#ffe278', 24)}
-            <div>
-              <b>★ ${MERKEZ_SKILL.ad} (1/1)</b>
-              <small>${MERKEZ_SKILL.degerler[0]} · 4 Korsan Doktrinine Dallanır</small>
+    const adimlar = [
+      { kad: 1, baslik: 'ADIM 1', alt: 'Başlangıç · Açık', sart: 0 },
+      { kad: 2, baslik: 'ADIM 2', alt: `${KADEME_SART[2]} Mühür`, sart: KADEME_SART[2] },
+      { kad: 3, baslik: 'ADIM 3', alt: `${KADEME_SART[3]} Mühür`, sart: KADEME_SART[3] },
+      { kad: 4, baslik: 'ADIM 4 · MÜHÜR', alt: `${KADEME_SART[4]} Mühür + Sv.15`, sart: KADEME_SART[4] }
+    ];
+
+    const adimHtml = adimlar.map((adim, idx) => {
+      const list = dal.skiller.filter(s => s.kademe === adim.kad);
+      const onceki = dalPuanHesapla(sk, dal.id, adim.kad - 1);
+      const adimAcik = onceki >= adim.sart && (adim.kad < 4 || (v.seviye || 1) >= 15);
+
+      const dugumler = list.map(s => {
+        const r = sk[s.id] || 0;
+        const sebep = kilitSebebi(s.id);
+        const isAktif = r > 0;
+        const isSel = seciliId === s.id;
+        const size = s.muhur ? 82 : 66;
+        const pips = Array.from({ length: s.max }, (_, i) =>
+          `<span class="sk-pip${i < r ? ' dolu' : ''}"></span>`
+        ).join('');
+        return `
+          <button type="button" class="sk-node${isAktif ? ' aktif' : ''}${isSel ? ' secili' : ''}${!adimAcik && !isAktif ? ' kilitli' : ''}${s.muhur ? ' muhur' : ''}" data-sk-id="${s.id}" style="--dal-renk:${dal.renk}">
+            <div class="sk-madalyon${isAktif ? ' aktif' : ''}${isSel ? ' secili' : ''}${s.muhur ? ' muhur' : ''}" style="width:${size}px;height:${size}px;--dal-renk:${dal.renk}">
+              ${madalyonIc(s, dal, size, isAktif || !sebep)}
+              ${!adimAcik && !isAktif ? '<span class="sk-kilit-rozet">🔒</span>' : ''}
             </div>
-          </button>
+            <div class="sk-pips">${pips}</div>
+            <div class="sk-node-ad">${s.ad}</div>
+            <div class="sk-node-kisa">${s.kisa || ''}</div>
+          </button>`;
+      }).join('');
+
+      const bag = idx < 3 ? (() => {
+        const snr = adimlar[idx + 1];
+        const snrOnc = dalPuanHesapla(sk, dal.id, snr.kad - 1);
+        const snrAcik = snrOnc >= snr.sart && (snr.kad < 4 || (v.seviye || 1) >= 15);
+        return `
+          <div class="sk-bag${snrAcik ? ' acik' : ''}" style="--dal-renk:${dal.renk}">
+            <span class="sk-bag-hat"></span>
+            <small>${snrAcik ? '✓' : `${snrOnc}/${snr.sart}`}</small>
+          </div>`;
+      })() : '';
+
+      return `
+        <div class="sk-adim-kutu${adimAcik ? ' acik' : ''}" style="--dal-renk:${dal.renk}">
+          <div class="sk-adim-ust">
+            <b style="color:${adimAcik ? dal.renk : '#8c7a5f'}">${adim.baslik}</b>
+            <span class="${adimAcik ? 'acik' : ''}">${adimAcik ? 'Açık' : adim.alt}</span>
+          </div>
+          <div class="sk-adim-dugumler">${dugumler}</div>
+        </div>${bag}`;
+    }).join('');
+
+    const dalHarcanan = dalPuanHesapla(sk, dal.id, 4);
+    govdeEl.innerHTML = `
+      <div class="sk-tabs-bar">${sekmeler}</div>
+      <div class="sk-sahne-kart" style="--dal-renk:${dal.renk}">
+        <div class="sk-dal-ozet-bar">
+          <div>
+            <span class="sk-dal-etiket" style="border-color:${dal.renk};color:${dal.renk}">${dal.roma}. AĞAÇ</span>
+            <b>${dal.ad}</b>
+            <small>${dal.altAd || ''}</small>
+          </div>
+          <span class="sk-dal-harc">Harcanan: <b style="color:${dal.renk}">${dalHarcanan} / 11 Mühür</b></span>
         </div>
-        <div class="sk-dallar-satir">${dalKartlar}</div>
+        <div class="sk-adim-satir">${adimHtml}</div>
       </div>`;
+
+    govdeEl.querySelectorAll('[data-dal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        aktifDalId = btn.dataset.dal;
+        const yeniDal = SKILL_DALLARI.find(x => x.id === aktifDalId);
+        if (yeniDal && (!SKILL_BY_ID[seciliId] || SKILL_BY_ID[seciliId].dal !== aktifDalId)) {
+          seciliId = yeniDal.skiller[0].id;
+        }
+        ciz();
+      });
+    });
 
     govdeEl.querySelectorAll('[data-sk-id]').forEach(btn => {
       const id = btn.dataset.skId;
-      btn.addEventListener('mouseenter', () => { seciliId = id; detayCiz(); });
-      btn.addEventListener('click', () => {
-        seciliId = id;
-        if (id !== '0') puanVer(id);
-        detayCiz();
-      });
+      btn.addEventListener('click', () => { seciliId = id; ciz(); });
+      btn.addEventListener('dblclick', () => { seciliId = id; puanVer(id); });
     });
 
     detayCiz();
@@ -261,6 +296,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
 
   kapatBtn?.addEventListener('click', () => acKapa(false));
   respecBtn?.addEventListener('click', sifirla);
+  kokBtn?.addEventListener('click', () => { seciliId = '0'; detayCiz(); });
 
   function acKapa(zorla) {
     acik = typeof zorla === 'boolean' ? zorla : !acik;

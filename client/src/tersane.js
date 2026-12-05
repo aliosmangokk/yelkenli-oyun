@@ -78,7 +78,7 @@ export function profilKur({ bildir, sesSeviye }) {
     kaydet();
     if (atladi) {
       sesSeviye?.();
-      const kpNot = p.seviye <= 20 ? ` · +${kazanilanSv} Kaptanlık Puanı [K]!` : '';
+      const kpNot = p.seviye <= 20 ? ` · +${kazanilanSv} Mühür [K]!` : '';
       bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
     }
   }

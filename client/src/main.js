@@ -31,7 +31,7 @@ import { skillStatHesapla } from '../../shared/skiller.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
-const uiSeviye = document.getElementById('ui-seviye'), uiXpDolgu = document.getElementById('xp-dolgu');
+const uiSeviye = document.getElementById('ui-seviye'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
 const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci');
 const oyKaptanAd = document.getElementById('oy-kaptan-ad');
 const uiBolgeNam = document.getElementById('ui-bolge-nam');
@@ -1557,7 +1557,9 @@ function ekonomiUiGuncelle() {
   const v = profil.veri;
   const guncelAd = (v.ad || 'Kaptan').toLocaleUpperCase('tr-TR');
   if (uiSeviye) uiSeviye.textContent = `Sv.${v.seviye} ${rutbeAdi(v.seviye)}`;
-  if (uiXpDolgu) uiXpDolgu.style.width = Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
+  const xpYuzde = Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
+  if (uiXpDolgu) uiXpDolgu.style.width = xpYuzde;
+  if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
   if (uiAltin) uiAltin.textContent = String(v.altin);
   if (uiInci) uiInci.textContent = String(v.inci);
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
@@ -1622,7 +1624,7 @@ document.getElementById('adm-sv20')?.addEventListener('click', () => {
   profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + 500;
   profil.kaydet();
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); durumSimdiYolla(); ses.seviye();
-  ganimetBildir('⚙ Admin: Sv.20 (19 KP) ve +500 Gülle eklendi! [K] ile dağıt.', '#ffe278');
+  ganimetBildir('⚙ Admin: Sv.20 (19 Mühür) ve +500 Gülle eklendi! [K] ile dağıt.', '#ffe278');
 });
 document.getElementById('adm-top-altin')?.addEventListener('click', () => {
   env.toplariFulle(1); const k = env.aktifKap;
@@ -1706,6 +1708,7 @@ altKutu.zincir?.addEventListener('click', () => muhimmatSec('zincir'));
 altKutu.alev?.addEventListener('click', () => muhimmatSec('alev'));
 document.getElementById('alt-env')?.addEventListener('click', () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(); ses.esyaSec(env.acik ? 'panel' : 'kapat'); });
 document.getElementById('alt-skill')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
+document.getElementById('alt-magaza')?.addEventListener('click', () => { env.acKapa(false); skiller.acKapa(false); tersane.acKapa(); ses.esyaSec(tersane.acik ? 'panel' : 'kapat'); });
 
 // Tüm arayüz butonları, envanter eşyaları, tersane sekmeleri ve boya/yelken kartları için sıfır-yük dokunsal tıklama sesi
 document.addEventListener('click', ev => {

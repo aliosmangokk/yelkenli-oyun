@@ -67,7 +67,7 @@ export const GEMI_MODELLERI = [
       direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0
     },
     dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
-    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 120 Can · Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
+    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 165 Can · 0 Zırh · 10 top yuvası (4 Sol · 4 Sağ · 2 Ön) · +%8 Hız.'
   },
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi', gerekSv: 5,
@@ -92,7 +92,7 @@ export const GEMI_MODELLERI = [
       direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0
     },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
-    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 200 Can · 15 top yuvası (6+6+3) · +%8 Hasar.'
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 265 Can · 3 Zırh · 15 top yuvası (6+6+3) · +%6 Hasar · Sv.5.'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu', gerekSv: 12,
@@ -117,7 +117,7 @@ export const GEMI_MODELLERI = [
       direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0
     },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
-    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 320 Can · 20 top yuvası (8+8+4) · +%16 Hasar.'
+    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 410 Can · 6 Zırh · 20 top yuvası (8+8+4) · +%14 Hasar · +8m Menzil · Sv.12.'
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
@@ -145,7 +145,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Zirve Ana Elit Gemi! Klasik Kraliyet Avcı Clipper silueti, sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir · 680 Can · 25 Top · +%40 Hasar.'
+    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 9 Zırh · 25 Top · +%22 Hasar · +12m Menzil · Sv.18.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
@@ -172,7 +172,7 @@ export const GEMI_MODELLERI = [
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.26
     },
     dnaOzet: '4 Direk · Kalkan Kesim Sancaklar · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerli direkleriyle donanmalara hükmeder · 640 Can · 25 Top · +%36 Hasar · +14m Menzil.'
+    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerleriyle donanmalara hükmeder · 580 Can · 10 Zırh · 25 Top · +%22 Hasar · +13m Menzil · Sv.18.'
   },
   {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
@@ -199,7 +199,7 @@ export const GEMI_MODELLERI = [
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
     dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve sis içinden süzülen özel amiral sancağıyla açık denizlerin korkulu rüyası · 660 Can · 25 Top · +%38 Hasar · +15m Menzil.'
+    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 550 Can · 8 Zırh · 25 Top · +%23 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
@@ -226,7 +226,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran ultra çevik savaş gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
+    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran çevik savaş gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
   },
   {
     id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
@@ -253,7 +253,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
+    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
   },
   {
     id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
@@ -280,7 +280,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
+    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
   }
 ];
 
