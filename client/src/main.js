@@ -761,18 +761,16 @@ ag = agKur({
           if (m.kritik) {
             fx.kritik(p, T); sarsit(.78, .26);
             const krF = document.getElementById('kritik-flas');
-            if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
+            if (krF) { krF.classList.remove('vur'); requestAnimationFrame(() => krF.classList.add('vur')); }
             if (!S0 || S0.kritikSes++ < 2) ses.kritik();
           }
-          if (hasarMod === 'toplam' && S0 && !m.mayin) {
-            let k = S0.toplam.get(d);
-            if (!k) { k = { dmg: 0, kritik: false, renk: hRenk, yaziY, gosterildi: false }; S0.toplam.set(d, k); }
-            k.dmg += m.hasar; if (m.kritik) k.kritik = true; k.yaziY = yaziY;
-            if (m.yeniHp <= 0) salvoHasarBas(S0, d);
+          if (m.mayin || m.zipkin || m.yanma) {
+            if (m.hasar > 0) {
+              const etiket = m.mayin ? `MAYIN -${m.hasar}` : m.zipkin ? `ZIPKIN -${m.hasar}` : `🔥 -${m.hasar}`;
+              hasarEkrana(etiket, d.s.x, m.kritik ? yaziY + 3 : yaziY, d.s.z, m.kritik ? { tip: 'kritik' } : { renk: m.zipkin ? '#9eefff' : hRenk });
+            }
           } else if (m.hasar > 0) {
-            const etiket = m.mayin ? `MAYIN -${m.hasar}` : m.zipkin ? `ZIPKIN -${m.hasar}` : `-${m.hasar}`;
-            if (m.kritik) hasarEkrana(etiket, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik' });
-            else hasarEkrana(etiket, d.s.x, yaziY, d.s.z, { renk: m.zipkin ? '#9eefff' : hRenk });
+            topluHasarEkle(`ben|npc|${m.hedefId}|${m.sid || 0}`, d.s.x, yaziY, d.s.z, m.hasar, { kritik: !!m.kritik, renk: hRenk, hemen: m.yeniHp <= 0 });
           }
           vurusCross(px, py + 2.5, pz, m.kritik || m.mayin ? 'kritik' : 'normal');
           ses.vurusTik(!!m.kritik);
@@ -780,8 +778,7 @@ ag = agKur({
         }
       } else if (m.hasar > 0) {
         if (m.yanma) hasarEkrana(`🔥 -${m.hasar}`, d.s.x, yaziY, d.s.z, { renk: '#ff8a38' });
-        else if (m.kritik) hasarEkrana(`-${m.hasar}`, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik' });
-        else hasarEkrana(`-${m.hasar}`, d.s.x, yaziY, d.s.z, { renk: '#d8e8ff' });
+        else topluHasarEkle(`${m.saldiranId || 'd'}|npc|${m.hedefId}|${m.sid || 0}`, d.s.x, yaziY, d.s.z, m.hasar, { kritik: !!m.kritik, renk: '#d8e8ff', hemen: m.yeniHp <= 0 });
       }
       return;
     }
@@ -801,7 +798,7 @@ ag = agKur({
       oyuncuG.can.ciz(oyuncu.hp / maxHp);
       if (m.kalkan) {
         oyuncuG.kalkan.vur();
-        if (m.hasar > 0) hasarEkrana(`DELİCİ -${m.hasar}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
+        if (m.hasar > 0) topluHasarEkle(`${m.saldiranId || 'x'}|benK|${m.sid || 0}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, m.hasar, { tip: 'alinan', onEk: 'DELİCİ ', hemen: oyuncu.hp <= 0 });
       } else if (m.hasar > 0) {
         if (oyuncu.hp > 0) {
           if (m.muhimmat === 'zincir') oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 5.0);
@@ -809,8 +806,8 @@ ag = agKur({
         } else {
           oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0; oyuncu.yanmaKaynakId = '';
         }
-        const etiket = m.yanma ? `🔥 -${m.hasar}` : m.kritik ? `KRİTİK -${m.hasar}` : `-${m.hasar}`;
-        hasarEkrana(etiket, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
+        if (m.yanma) hasarEkrana(`🔥 -${m.hasar}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
+        else topluHasarEkle(`${m.saldiranId || 'x'}|ben|${m.sid || 0}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, m.hasar, { tip: 'alinan', kritik: !!m.kritik, hemen: oyuncu.hp <= 0 });
         fx.parla(ana.grup);
         sarsit(m.kritik ? .55 : .25, .18);
       }
@@ -827,23 +824,26 @@ ag = agKur({
     if (benVurdum) {
       if (m.kalkan) {
         vurusCross(px, py + 2.5, pz, 'kalkan');
-        if (m.hasar > 0) hasarEkrana(`DELİCİ -${m.hasar}`, u.s.x, yaziY, u.s.z, { renk: '#ff9c6e' });
+        if (m.hasar > 0) topluHasarEkle(`ben|oyK|${m.hedefId}|${m.sid || 0}`, u.s.x, yaziY, u.s.z, m.hasar, { renk: '#ff9c6e', onEk: 'DELİCİ ', hemen: m.yeniHp <= 0 });
       } else {
         if (m.kritik) {
           fx.kritik(p, T); sarsit(.78, .26);
           const krF = document.getElementById('kritik-flas');
-          if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
+          if (krF) { krF.classList.remove('vur'); requestAnimationFrame(() => krF.classList.add('vur')); }
           ses.kritik();
-          hasarEkrana(`-${m.hasar}`, u.s.x, yaziY + 3, u.s.z, { tip: 'kritik' });
+        }
+        if (m.mayin) {
+          if (m.hasar > 0) hasarEkrana(`MAYIN -${m.hasar}`, u.s.x, yaziY, u.s.z, { renk: hRenk });
         } else if (m.hasar > 0) {
-          hasarEkrana(m.mayin ? `MAYIN -${m.hasar}` : `-${m.hasar}`, u.s.x, yaziY, u.s.z, { renk: hRenk });
+          topluHasarEkle(`ben|oy|${m.hedefId}|${m.sid || 0}`, u.s.x, yaziY, u.s.z, m.hasar, { kritik: !!m.kritik, renk: hRenk, hemen: m.yeniHp <= 0 });
         }
         vurusCross(px, py + 2.5, pz, m.kritik || m.mayin ? 'kritik' : 'normal');
         ses.vurusTik(!!m.kritik);
         if (m.sifa >= 1) hasarEkrana(`+${Math.round(m.sifa)}`, oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { tip: 'sifa' });
       }
     } else if (m.hasar > 0) {
-      hasarEkrana(m.yanma ? `🔥 -${m.hasar}` : `-${m.hasar}`, u.s.x, yaziY, u.s.z, m.kritik ? { tip: 'kritik' } : { renk: '#ffd0c0' });
+      if (m.yanma) hasarEkrana(`🔥 -${m.hasar}`, u.s.x, yaziY, u.s.z, { renk: '#ff8a38' });
+      else topluHasarEkle(`${m.saldiranId || 'd'}|oy|${m.hedefId}|${m.sid || 0}`, u.s.x, yaziY, u.s.z, m.hasar, { kritik: !!m.kritik, renk: '#ffd0c0', hemen: m.yeniHp <= 0 });
     }
   },
   batmaGeldi(m) {
@@ -1921,7 +1921,6 @@ function hedefKartiAl(d) {
   el.innerHTML = `
     <div class="aaa-bar-ust" style="margin-bottom:0">
       <span><span class="hedef-etiket"></span><span class="hk-ad">${d.ad}</span></span>
-      <span class="aaa-durum"><span class="hk-mesafe">0 m</span></span>
     </div>${d.pvp ? `<div style="margin-top:4px;display:flex;justify-content:flex-end"><button class="grup-btn kucuk hk-davet">🤝 Grup Daveti</button></div>` : ''}`;
   el.querySelector('.hk-davet')?.addEventListener('click', ev => {
     ev.stopPropagation();
@@ -1933,8 +1932,8 @@ function hedefKartiAl(d) {
     }
   });
   k = {
-    el, etiket: el.querySelector('.hedef-etiket'), mesafe: el.querySelector('.hk-mesafe'),
-    sonKilit: null, sonSaldiran: null, sonEtiket: '', sonMesafe: '', sonDisarda: null
+    el, etiket: el.querySelector('.hedef-etiket'),
+    sonKilit: null, sonSaldiran: null, sonEtiket: ''
   };
   dusmanKartlar.set(d, k);
   return k;
@@ -2025,13 +2024,6 @@ function aaaCanHudGuncelle(dt) {
       const et = kilit ? (d.pvp ? 'PVP · KİLİTLİ' : d.s.tip === 'boss' ? 'BOSS' : d.s.tip === 'kraken' ? 'KRAKEN' : saldiran ? 'KİLİTLİ · ATEŞ' : 'KİLİTLİ') : (d.pvp ? 'PVP SALDIRI' : 'ATEŞ EDİYOR');
       if (et !== k.sonEtiket) { k.sonEtiket = et; k.etiket.textContent = et; }
     }
-    const mesafe = Math.round(Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z));
-    const yanM = bordaYonu(oyuncu, d.s.x, d.s.z);
-    const bMenz = (oyuncu.bordaStat ? (yanM < 0 ? oyuncu.bordaStat.sol.menzil : oyuncu.bordaStat.sag.menzil) : AYAR.menzilMax) + (oyuncu.gemiMenzilEk || 0);
-    const disarda = mesafe > bMenz + 3;
-    const mStr = disarda ? `${mesafe} m · Menzil Dışı` : `${mesafe} m`;
-    if (mStr !== k.sonMesafe) { k.sonMesafe = mStr; k.mesafe.textContent = mStr; }
-    if (disarda !== k.sonDisarda) { k.sonDisarda = disarda; k.mesafe.style.color = disarda ? '#ff8070' : '#a8f0c0'; }
     if (hedefListesiEl.children[idx] !== k.el) hedefListesiEl.insertBefore(k.el, hedefListesiEl.children[idx] || null);
   }
 }
@@ -2171,25 +2163,34 @@ function bordaAtesi(yan, hx, hz, fareP) {
 }
 
 let salvoNo = 0; const salvolar = new Map();
-// ---- Hasar Gösterimi Ayarı ('tekli': her gülle ayrı | 'toplam': Q/W/E salvo toplamı) ----
-let hasarMod = localStorage.getItem('yelkenli_hasar_mod') === 'toplam' ? 'toplam' : 'tekli';
-const ayarTekliBtn = document.getElementById('ayar-hasar-tekli');
-const ayarToplamBtn = document.getElementById('ayar-hasar-toplam');
-function hasarModAyarla(mod, bildir = false) {
-  hasarMod = mod === 'toplam' ? 'toplam' : 'tekli';
-  localStorage.setItem('yelkenli_hasar_mod', hasarMod);
-  ayarTekliBtn?.classList.toggle('aktif', hasarMod === 'tekli');
-  ayarToplamBtn?.classList.toggle('aktif', hasarMod === 'toplam');
-  if (bildir) {
-    bildirim = hasarMod === 'toplam' ? 'Hasar Gösterimi: Salvo Toplamı (Q / W / E)' : 'Hasar Gösterimi: Tek Tek Gülleler';
-    bildirimSure = 1.6;
-  }
+// Tüm oyuncular ve NPC'ler için kalıcı Toplu Salvo Hasar Gösterimi (tek tek gülle spami kaldırıldı!)
+const hasarMod = 'toplam';
+const topluHasarKuyruk = new Map();
+function topluHasarBas(key) {
+  const k = topluHasarKuyruk.get(key);
+  if (!k) return;
+  clearTimeout(k.tm);
+  topluHasarKuyruk.delete(key);
+  if (k.dmg <= 0) return;
+  const onEk = k.onEk || (k.tip === 'alinan' && k.kritik ? 'KRİTİK ' : '');
+  const tip = k.tip || (k.kritik ? 'kritik' : 'normal');
+  hasarEkrana(`${onEk}-${k.dmg}`, k.x, k.kritik ? k.y + 3 : k.y, k.z, { tip, renk: k.renk });
 }
-ayarTekliBtn?.addEventListener('click', () => hasarModAyarla('tekli', true));
-ayarToplamBtn?.addEventListener('click', () => hasarModAyarla('toplam', true));
-hasarModAyarla(hasarMod, false);
+function topluHasarEkle(key, x, y, z, dmg, opt = {}) {
+  let k = topluHasarKuyruk.get(key);
+  if (!k) {
+    k = { x, y, z, dmg: 0, kritik: false, tip: opt.tip || '', renk: opt.renk || null, onEk: opt.onEk || '', tm: 0 };
+    topluHasarKuyruk.set(key, k);
+  }
+  k.x = x; k.y = y; k.z = z;
+  k.dmg += dmg;
+  if (opt.kritik) k.kritik = true;
+  if (opt.hemen) { topluHasarBas(key); return; }
+  clearTimeout(k.tm);
+  k.tm = setTimeout(() => topluHasarBas(key), 185);
+}
 
-// ---- ⚙ Ayarlar Paneli (Ses Seviyeleri, Sessiz, Hasar Gösterimi, Kamera) ----
+// ---- ⚙ Ayarlar Paneli (Ses Seviyeleri, Sessiz, Kamera, FPS) ----
 const ayarlarPanel = document.getElementById('ayarlar-panel');
 const btnAyarlar = document.getElementById('btn-ayarlar');
 const ayKapat = document.getElementById('ay-kapat');
@@ -2197,7 +2198,6 @@ const ayAna = document.getElementById('ay-ana'), ayAnaVal = document.getElementB
 const ayEfekt = document.getElementById('ay-efekt'), ayEfektVal = document.getElementById('ay-efekt-val');
 const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getElementById('ay-ortam-val');
 const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
-const ayHasarTekli = document.getElementById('ay-hasar-tekli'), ayHasarToplam = document.getElementById('ay-hasar-toplam');
 const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
 const ayFpsSerin = document.getElementById('ay-fps-serin'), ayFpsTam = document.getElementById('ay-fps-tam');
 // Varsayılan Tam Hız (120+ FPS); istenirse Ayarlardan Serin (60 FPS) moduna alınabilir!
@@ -2211,8 +2211,6 @@ function ayarlarUiGuncelle() {
   if (ayOrtam) ayOrtam.value = String(oY); if (ayOrtamVal) ayOrtamVal.textContent = `%${oY}`;
   aySesAcik?.classList.toggle('aktif', !!s.acik);
   aySesKapali?.classList.toggle('aktif', !s.acik);
-  ayHasarTekli?.classList.toggle('aktif', hasarMod === 'tekli');
-  ayHasarToplam?.classList.toggle('aktif', hasarMod === 'toplam');
   ayKamUzak?.classList.toggle('aktif', yakinlik > 190);
   ayKamYakin?.classList.toggle('aktif', yakinlik <= 190);
   ayFpsSerin?.classList.toggle('aktif', fpsMod === 'serin');
@@ -2232,8 +2230,6 @@ ayEfekt?.addEventListener('input', () => { ses.seviyeAyarla({ efekt: Number(ayEf
 ayOrtam?.addEventListener('input', () => { ses.seviyeAyarla({ ortam: Number(ayOrtam.value) / 100 }); ayarlarUiGuncelle(); });
 aySesAcik?.addEventListener('click', () => { ses.ac(true); ayarlarUiGuncelle(); });
 aySesKapali?.addEventListener('click', () => { ses.ac(false); ayarlarUiGuncelle(); });
-ayHasarTekli?.addEventListener('click', () => { hasarModAyarla('tekli', true); ayarlarUiGuncelle(); });
-ayHasarToplam?.addEventListener('click', () => { hasarModAyarla('toplam', true); ayarlarUiGuncelle(); });
 ayKamUzak?.addEventListener('click', () => { yakinlik = UZAK; ayarlarUiGuncelle(); });
 ayKamYakin?.addEventListener('click', () => { yakinlik = YAKIN; ayarlarUiGuncelle(); });
 ayFpsSerin?.addEventListener('click', () => { fpsMod = 'serin'; localStorage.setItem('yelkenli_fps_mod', 'serin'); ayarlarUiGuncelle(); ganimetBildir('🔋 Serin Mod (60 FPS) aktif — düşük GPU ısısı!', '#72ffb8'); });
@@ -2732,16 +2728,14 @@ function adim(dt) {
           } else {
             r = 1;
             fx.parla(u.mesh);
+            const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : B.muhimmat === 'zincir' ? '#86d8ff' : '#f7ebd0';
             if (tekKritik) {
               fx.kritik(p, T); sarsit(.78, .26);
               const krF = document.getElementById('kritik-flas');
-              if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
+              if (krF) { krF.classList.remove('vur'); requestAnimationFrame(() => krF.classList.add('vur')); }
               ses.kritik();
-              hasarEkrana(`-${vurusDmg}`, u.s.x, yaziY + 3, u.s.z, { tip: 'kritik' });
-            } else {
-              const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : B.muhimmat === 'zincir' ? '#86d8ff' : '#f7ebd0';
-              hasarEkrana(`-${vurusDmg}`, u.s.x, yaziY, u.s.z, { renk: hRenk });
             }
+            topluHasarEkle(`ben|pvp|${u.id}|${B.sid || 0}`, u.s.x, yaziY, u.s.z, vurusDmg, { kritik: tekKritik, renk: hRenk });
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             const oyMax = oyuncu.maxHp || 100;
             if (B.canCalma > 0 && oyuncu.hp > 0 && oyuncu.hp < oyMax) {
@@ -2764,7 +2758,7 @@ function adim(dt) {
       if (r === 2) oyuncuG.kalkan.vur();
       else if (r === 1) {
         const alinan = Math.max(1, Math.round(oncekiOy - oyuncu.hp));
-        hasarEkrana(`-${alinan}`, oyuncu.x, ana.grup.position.y + 17, oyuncu.z, { tip: 'alinan' });
+        topluHasarEkle(`${B.kaynak?.id || 'npc'}|benOff|${B.sid || 0}`, oyuncu.x, ana.grup.position.y + 17, oyuncu.z, alinan, { tip: 'alinan', hemen: oyuncu.hp <= 0 });
         oyuncuG.can.ciz(oyuncu.hp / (oyuncu.maxHp || 100)); fx.parla(ana.grup);
         if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
       }

@@ -274,43 +274,49 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
       const sv1Idx = FLOAT_SIRA[0];
       const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
       const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
-      const paketKartlar = OZEL_YELKEN_PAKETLERI.map(pkt => {
+      const paketKartlar = OZEL_YELKEN_PAKETLERI.map((pkt, gi) => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
+        const acik = acikSayi > 0;
         const oncekiPkt = pkt.elitSira > 1 ? OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1) : null;
         const siraAcik = elitGemiVar && (!oncekiPkt || paketAcikMi(oncekiPkt));
-        const zincirli = !elitGemiVar || (!siraAcik && acikSayi === 0);
-        const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId];
+        const zincirli = !elitGemiVar || (!siraAcik && !acik);
+        const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId] || '';
+        const durumTxt = acik ? `SV.${acikSayi}/3` : siraAcik ? `${sv1Fiyat}İ` : 'Kilitli';
+        const durumCls = acik ? 'acik' : siraAcik ? 'al' : '';
+        const pips = [1, 2, 3].map(no => `<span class="ylk-pip${acikSayi >= no ? ' dolu' : ''}"></span>`).join('');
         const anaBtn = !elitGemiVar
-          ? `<button class="ter-btn yk-btn" data-elit-kilit="1" style="border-color:#a84838;color:#ffb4a4">⛓️ Kilitli</button>`
-          : acikSayi > 0
-          ? `<button class="ter-btn inci yk-btn" data-paketbak="${pkt.id}">Yükselt (${acikSayi}/3)</button>`
+          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-elit-kilit="1" disabled>⛓️ Elit Gemi</button>`
+          : acik
+          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-paketbak="${pkt.id}">Yükselt / Kuşan</button>`
           : !siraAcik
-          ? `<button class="ter-btn yk-btn" data-sira-kilit="${pkt.elitSira - 1}" style="border-color:#7d6644;color:#cbb68f">⛓️ Önce ${pkt.elitSira - 1}. Sv</button>`
-          : `<button class="ter-btn inci yk-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Satın Al (${sv1Fiyat}İ)</button>`;
-        const zincirKatman = zincirli
-          ? `<img src="${kilitZincirImg}" alt="Kilitli" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:.92">`
-          : '';
-        return `<div class="yelken-kart" data-yp-hover="${pkt.id}" style="border-color:${acikSayi > 0 ? '#58d898' : zincirli ? '#5a3a30' : pkt.renkKod};opacity:${zincirli ? '.84' : '1'}">
-          <div class="yk-sol" style="position:relative;border-color:${pkt.renkKod}">
-            <img src="${imgUrl}" alt="${pkt.ad}" draggable="false">
-            ${zincirKatman}
-            <span class="yk-sv" style="color:${acikSayi > 0 ? '#6effb8' : zincirli ? '#ff9c88' : '#8ceeff'}">${acikSayi > 0 ? `SV.${acikSayi}/3` : `${pkt.elitSira}. SV`}</span>
+          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-sira-kilit="${pkt.elitSira - 1}" disabled>🔒 Önce SV.${pkt.elitSira - 1}</button>`
+          : `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Kilidi Aç (${sv1Fiyat}İ)</button>`;
+        const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
+          const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
+          const snrAcik = paketAcikMi(snr) || (elitGemiVar && acik);
+          return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${paketAcikMi(snr) ? '✓' : '→'}</small></div>`;
+        })() : '';
+        return `<div class="ylk-kart${zincirli ? ' kilitli' : ''}" data-yp-hover="${pkt.id}" style="--renk:${pkt.renkKod};width:166px">
+          <div class="ylk-kart-ust">
+            <b style="color:${acik || siraAcik ? pkt.renkKod : '#8c7a5f'}">SV.${pkt.elitSira}</b>
+            <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
-          <div class="yk-sag">
-            <b style="color:${pkt.renkKod}" title="${pkt.ad}">${pkt.kisaAd || pkt.ad}</b>
-            <small>${!elitGemiVar ? '⛓️ Elit Gemi Gerekli' : `SV.1→3 · 80–250İ`}</small>
-            <div class="yk-btnler">
-              ${anaBtn}
-            </div>
+          <div class="ylk-kare">
+            ${imgUrl ? `<img src="${imgUrl}" alt="${pkt.ad}" draggable="false" style="${acik ? '' : 'filter:grayscale(45%) brightness(.65)'}">` : ''}
+            ${zincirli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
-        </div>`;
+          <div class="ylk-pips">${pips}</div>
+          <div class="ylk-ad">${pkt.ad}</div>
+          <div class="ylk-alt">${!elitGemiVar ? 'Elit Gemi Gerekli' : 'SV.1 → SV.3 Float'}</div>
+          ${anaBtn}
+        </div>${bag}`;
       }).join('');
       const ustUyari = !elitGemiVar
         ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
-        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler (SV.1 → SV.3)</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
+        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler (Soldan Sağa · SV.1 → SV.3)</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
-        <div class="yelken-izgara">${paketKartlar}</div>`;
+        <div class="ylk-track" style="padding:12px 4px">${paketKartlar}</div>`;
 
       icerik.querySelectorAll('[data-elit-kilit]').forEach(b => b.addEventListener('click', () => {
         bildir('⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!', '#ff8470');

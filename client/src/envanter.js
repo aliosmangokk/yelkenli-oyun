@@ -442,7 +442,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   const slotZipkin = document.getElementById('slot-zipkin');
 
   let acik = false, okunmamis = 0, suruklenen = null, aktifFiltre = 'yelken';
-  let vitrinPaketId = 'ana_elit_1';
+  let vitrinPaketId = 'ana_elit_1', vitrinFloatIdx = null, ylkFiltre = 'all';
   let vitrinCache = {}; // { paketId: { resimler2D: [...], yelkenler: [...] } }
   let aktifGorunumYelken = null;
   let kutular = Array(KUTU_SAYISI).fill(null);
@@ -1119,6 +1119,8 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     vitrinPaketId = paket.id;
     const { yelkenler, resimler2D } = paketCacheAl(paket.id);
     const mevcutY = anaYelkenAl();
+    const sv1Idx = FLOAT_SIRA[0];
+    const sv1Fiyat = FLOAT_KADEMELER[sv1Idx]?.fiyat ?? 250;
 
     const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
     const paketSiraAcikMi = p => {
@@ -1128,133 +1130,199 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       return !onceki || paketAcikMi(onceki);
     };
 
-    const paketButonlar = OZEL_YELKEN_PAKETLERI.map(p => {
+    // Seçili paket için en mantıklı varsayılan Float kademesini belirle (sıradaki yükseltme veya en yüksek açık)
+    const buPaketAcikSira = paketSiraAcikMi(paket);
+    if (vitrinFloatIdx === null || !FLOAT_KADEMELER[vitrinFloatIdx]) {
+      const siradakiIdx = FLOAT_SIRA.find((idx, sira) => {
+        if (kademeSet.has(`${paket.id}:${idx}`)) return false;
+        return buPaketAcikSira && (sira === 0 || kademeSet.has(`${paket.id}:${FLOAT_SIRA[sira - 1]}`));
+      });
+      const enYuksekAcik = [...FLOAT_SIRA].reverse().find(idx => kademeSet.has(`${paket.id}:${idx}`));
+      vitrinFloatIdx = siradakiIdx ?? enYuksekAcik ?? sv1Idx;
+    }
+
+    const gorunenPaketler = OZEL_YELKEN_PAKETLERI.filter(p =>
+      ylkFiltre === '1-5' ? p.elitSira <= 5 : ylkFiltre === '6-10' ? p.elitSira >= 6 : true
+    );
+
+    const trackHTML = gorunenPaketler.map((p, gi) => {
       const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${p.id}:${i}`)).length;
-      const kilitli = !paketSiraAcikMi(p) && acikSayi === 0;
+      const siraAcik = paketSiraAcikMi(p);
+      const kilitli = !elitGemiVar || (!siraAcik && acikSayi === 0);
+      const takiliMi = mevcutY?.gorselId === p.gorselId;
+      const seciliMi = p.id === paket.id;
       const imgUrl = YELKEN_GORSEL_URL[p.gorselId] || '';
-      return `<button class="fv-btn${p.id === paket.id ? ' aktif' : ''}" data-fv-paket="${p.id}" style="position:relative;display:flex;align-items:center;gap:6px;padding:4px 7px;border-color:${p.id === paket.id ? p.renkKod : kilitli ? '#4a3d2d' : '#7d6644'};opacity:${kilitli ? '.75' : '1'}">
-        <span style="position:relative;width:24px;height:24px;border-radius:2px;overflow:hidden;border:1px solid ${p.renkKod};flex-shrink:0;background:#110d0a">
-          ${imgUrl ? `<img src="${imgUrl}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : ''}
-          ${kilitli ? `<img src="${kilitZincirImg}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92">` : ''}
-        </span>
-        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0">
-          <b style="font-size:10.5px;color:${p.renkKod};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px">${p.kisaAd}</b>
-          <small style="font-size:9px;color:${acikSayi > 0 ? '#6effb8' : kilitli ? '#ff9c88' : '#8ceeff'}">${acikSayi > 0 ? `SV.${acikSayi}/3` : !elitGemiVar ? '⛓️ Elit Gemi' : kilitli ? `🔒 ${p.elitSira - 1}. Sv` : 'Açılabilir'}</small>
-        </span>
+      const durumTxt = takiliMi ? 'Takılı' : acikSayi > 0 ? `SV.${acikSayi}/3` : siraAcik ? `${sv1Fiyat}İ` : 'Kilitli';
+      const durumCls = takiliMi ? 'takili' : acikSayi > 0 ? 'acik' : siraAcik ? 'al' : '';
+      const pips = [1, 2, 3].map(no => `<span class="ylk-pip${acikSayi >= no ? ' dolu' : ''}"></span>`).join('');
+      const enYuksekIdx = [...FLOAT_SIRA].reverse().find(i => kademeSet.has(`${p.id}:${i}`));
+      const altYazi = takiliMi
+        ? `★ ${FLOAT_KADEMELER[enYuksekIdx ?? sv1Idx]?.ad || 'Takılı'}`
+        : acikSayi > 0
+        ? (FLOAT_KADEMELER[enYuksekIdx]?.ad || `SV.${acikSayi}/3`)
+        : !elitGemiVar
+        ? 'Elit Gemi Gerekli'
+        : siraAcik
+        ? `Açılabilir · ${sv1Fiyat}İ`
+        : `Önce SV.${p.elitSira - 1}`;
+
+      const bag = gi < gorunenPaketler.length - 1 ? (() => {
+        const snr = gorunenPaketler[gi + 1];
+        const snrAcik = paketAcikMi(snr) || (elitGemiVar && acikSayi > 0);
+        return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${p.renkKod}"><span class="ylk-bag-hat"></span><small>${paketAcikMi(snr) ? '✓' : '→'}</small></div>`;
+      })() : '';
+
+      return `<button type="button" class="ylk-kart${seciliMi ? ' secili' : ''}${takiliMi ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-ylk-paket="${p.id}" style="--renk:${p.renkKod}">
+        <div class="ylk-kart-ust">
+          <b style="color:${acikSayi > 0 || siraAcik ? p.renkKod : '#8c7a5f'}">SV.${p.elitSira}</b>
+          <span class="ylk-durum ${durumCls}">${durumTxt}</span>
+        </div>
+        <div class="ylk-kare">
+          ${imgUrl ? `<img src="${imgUrl}" alt="${p.ad}" draggable="false" style="${acikSayi > 0 ? '' : 'filter:grayscale(45%) brightness(.68)'}">` : ''}
+          ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
+        </div>
+        <div class="ylk-pips">${pips}</div>
+        <div class="ylk-ad">${p.ad}</div>
+        <div class="ylk-alt">${altYazi}</div>
+      </button>${bag}`;
+    }).join('');
+
+    // Alt detay çubuğu için seçili Float kademesi verileri
+    const secIdx = vitrinFloatIdx;
+    const secK = FLOAT_KADEMELER[secIdx] || FLOAT_KADEMELER[sv1Idx];
+    const secY = yelkenler[secIdx] || yelkenler[sv1Idx];
+    const secFk = floatKademe(secK.f);
+    const secHiz = (secY.hizYuzde * (1 - secK.f * .45)).toFixed(1);
+    const secDonus = (secY.donusYuzde * (1 - secK.f * .35)).toFixed(1);
+    const secSahipMi = kademeSet.has(`${paket.id}:${secIdx}`);
+    const secOncekiIdx = secK.sv > 1 ? FLOAT_SIRA[secK.sv - 2] : -1;
+    const secOncekiAcikMi = buPaketAcikSira && (secK.sv === 1 || kademeSet.has(`${paket.id}:${secOncekiIdx}`));
+    const secSiradakiMi = !secSahipMi && secOncekiAcikMi;
+    const secYetiyor = bakiyeInci >= secK.fiyat;
+    const secTakiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - secK.f) < .015;
+
+    const flButonlar = FLOAT_SIRA.map(idx => {
+      const k = FLOAT_KADEMELER[idx];
+      const sahipMi = kademeSet.has(`${paket.id}:${idx}`);
+      const oncIdx = k.sv > 1 ? FLOAT_SIRA[k.sv - 2] : -1;
+      const siradakiMi = !sahipMi && buPaketAcikSira && (k.sv === 1 || kademeSet.has(`${paket.id}:${oncIdx}`));
+      const takiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
+      const durum = takiliMi ? '★ Takılı' : sahipMi ? '✓ Açık' : `${k.fiyat}İ`;
+      return `<button type="button" class="ylk-fl-btn${sahipMi ? ' acik' : siradakiMi ? ' siradaki' : ''}${idx === secIdx ? ' secili' : ''}" data-ylk-fl="${idx}">
+        <b style="display:block;color:${sahipMi ? '#8ef0ba' : siradakiMi ? '#ffe28a' : '#c8b494'}">SV.${k.sv} · ${k.ad}</b>
+        <span style="font-size:9.5px;opacity:.9">${k.aralik} · ${durum}</span>
       </button>`;
     }).join('');
 
-    const buPaketAcikSira = paketSiraAcikMi(paket);
-    const kartlar = FLOAT_SIRA.map(idx => {
-      const k = FLOAT_KADEMELER[idx];
-      const y = yelkenler[idx];
-      const fk = floatKademe(k.f);
-      const hiz = (y.hizYuzde * (1 - k.f * .45)).toFixed(1);
-      const donus = (y.donusYuzde * (1 - k.f * .35)).toFixed(1);
-      const sahipMi = kademeSet.has(`${paket.id}:${idx}`);
-      const oncekiIdx = k.sv > 1 ? FLOAT_SIRA[k.sv - 2] : -1;
-      const oncekiAcikMi = buPaketAcikSira && (k.sv === 1 || kademeSet.has(`${paket.id}:${oncekiIdx}`));
-      const siradakiMi = !sahipMi && oncekiAcikMi;
-      const yetiyor = bakiyeInci >= k.fiyat;
-      const seciliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
-      const btnMetin = seciliMi
-        ? '✓ Gemide Takılı'
-        : sahipMi
-        ? 'Gemiye Tak'
-        : !elitGemiVar
-        ? '⛓️ Elit Gemi Gerekli'
-        : !buPaketAcikSira
-        ? `⛓️ Önce ${paket.elitSira - 1}. Seviye Yelkeni Aç`
-        : !oncekiAcikMi
-        ? `🔒 Önce SV.${k.sv - 1} Aç`
-        : k.sv === 1
-        ? `⚓ Satın Al · SV.1 (${k.fiyat}İ)`
-        : yetiyor
-        ? `🔓 SV.${k.sv} Satın Al (${k.fiyat}İ)`
-        : `🔒 ${k.fiyat} İnci Gerekli`;
-      const btnSinif = seciliMi ? '' : sahipMi ? ' acik' : (siradakiMi && yetiyor) ? ' satin-al' : ' kilitli';
-      const kilitKatman = sahipMi ? '' : sancakKilitHTML();
-      return `
-        <div class="fv-kart sancak-kart${seciliMi ? ' secili' : ''}${sahipMi ? ' acik-kademe' : ' kilitli-kademe'}${siradakiMi ? ' siradaki-kademe' : ''}" data-fv-pid="${paket.id}" data-fv-idx="${idx}">
-          <div class="fv-kart-ust">
-            <span class="fv-kademe-ad" style="color:${fk.renk}">SV.${k.sv} · ${k.ad}</span>
-            <span class="fv-yuzde" style="color:${fk.renk}">${seciliMi ? '★ TAKILI' : sahipMi ? '✓ AÇIK' : `SV.${k.sv}`}</span>
-          </div>
-          <div class="fv-sancak-sahne">
-            <span class="fv-aralik">${k.aralik}</span>
-            <div class="fv-sancak">
-              <div class="fv-seren"></div>
-              <div class="fv-halkalar"><span></span><span></span><span></span><span></span></div>
-              <div class="fv-kumas">
-                <img src="${resimler2D[idx]}" alt="${k.ad}" draggable="false">
-                ${kilitKatman}
-              </div>
-            </div>
-          </div>
-          <div class="fv-govde">
-            <div class="env-float-bar" style="margin:0"><div class="env-float-pin" style="left:${Math.round((k.sv - 1) * 50)}%"></div></div>
-            <div class="fv-hikaye">${k.aciklama}</div>
-            <div class="fv-fiyat-not"><b>${sahipMi ? '✓ Seviye Açık' : `${k.fiyat} İnci`}</b><span>${k.ekonomiNot}</span></div>
-            <div class="fv-stat"><span>Hız +%${hiz}</span><span>Dönüş +%${donus}</span></div>
-            <button class="fv-tak-btn${btnSinif}">${btnMetin}</button>
-          </div>
-        </div>`;
-    }).join('');
+    const sartHTML = !elitGemiVar
+      ? `<div class="ylk-detay-sart kilit">⛓️ Elit Gemi Gerekli</div>`
+      : !buPaketAcikSira
+      ? `<div class="ylk-detay-sart kilit">🔒 Önce SV.${paket.elitSira - 1} Yelkeni Aç</div>`
+      : secTakiliMi
+      ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Gemide Aktif</div>`
+      : secSahipMi
+      ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Kademe Açık</div>`
+      : !secOncekiAcikMi
+      ? `<div class="ylk-detay-sart kilit">🔒 Önce SV.${secK.sv - 1} Aç</div>`
+      : `<div class="ylk-detay-sart">Gereken: <b style="color:#8ceeff">${secK.fiyat} İnci</b></div>`;
+
+    const aksMetin = secTakiliMi
+      ? '✓ Gemide Takılı'
+      : secSahipMi
+      ? 'Gemiye Tak'
+      : !elitGemiVar
+      ? '⛓️ Elit Gemi'
+      : !buPaketAcikSira
+      ? `🔒 SV.${paket.elitSira - 1} Gerekli`
+      : !secOncekiAcikMi
+      ? `🔒 Önce SV.${secK.sv - 1}`
+      : secYetiyor
+      ? `SV.${secK.sv} Satın Al (${secK.fiyat}İ)`
+      : `🔒 ${secK.fiyat} İnci Gerekli`;
+    const aksPasif = secTakiliMi || (!secSahipMi && !(secSiradakiMi && secYetiyor));
 
     const elitUyari = !elitGemiVar
-      ? `<div style="margin-bottom:8px;padding:8px 12px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 12px/1.35 var(--serif);letter-spacing:.35px;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
+      ? `<div style="margin-bottom:6px;padding:7px 10px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 11.5px/1.35 var(--serif);text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
       : '';
 
     floatVitrinEl.innerHTML = `
       ${elitUyari}
-      <div class="fv-ust" style="flex-direction:column;align-items:stretch;gap:8px">
-        <div class="fv-baslik" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-          <b style="color:${paket.renkKod}">${paket.elitSira}. Seviye · ${paket.ad} (SV.1 → SV.3)</b>
-          <small>${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelken Koleksiyonu · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
+      <div class="ylk-ust">
+        <div class="ylk-ust-sol">
+          <span class="ylk-etiket">${OZEL_YELKEN_PAKETLERI.length} SEVİYE · SOLDAN SAĞA</span>
+          <span>İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b style="color:#ffe4a8">${aktifKap.gemiAd}</b></span>
         </div>
-        <div class="fv-araclar" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%">
-          ${paketButonlar}
+        <div class="ylk-filtreler">
+          <button type="button" class="ylk-filtre-btn${ylkFiltre === 'all' ? ' aktif' : ''}" data-ylk-filtre="all">Tümü (1–10)</button>
+          <button type="button" class="ylk-filtre-btn${ylkFiltre === '1-5' ? ' aktif' : ''}" data-ylk-filtre="1-5">1–5</button>
+          <button type="button" class="ylk-filtre-btn${ylkFiltre === '6-10' ? ' aktif' : ''}" data-ylk-filtre="6-10">6–10</button>
         </div>
       </div>
-      <div class="fv-izgara sancak-5">${kartlar}</div>`;
+      <div class="ylk-track">${trackHTML}</div>
+      <div class="ylk-detay" style="--renk:${paket.renkKod}">
+        <div class="ylk-detay-kare"><img src="${resimler2D[secIdx]}" alt="${paket.ad}" draggable="false"></div>
+        <div class="ylk-detay-orta">
+          <div class="ylk-detay-bas">
+            <b style="color:${paket.renkKod}">${paket.ad}</b>
+            <span class="ylk-etiket" style="border-color:${paket.renkKod};color:${paket.renkKod}">SV.${paket.elitSira}</span>
+            <span style="font:700 11px/1 -apple-system,sans-serif;color:${secFk.renk}">SV.${secK.sv} · ${secK.ad} (${secK.aralik})</span>
+          </div>
+          <div class="ylk-detay-ozet">Hız <b style="color:#8ef0ba">+%${secHiz}</b> · Dönüş <b style="color:#ffe28a">+%${secDonus}</b> · ${secK.aciklama}</div>
+          <div class="ylk-fl-satir">${flButonlar}</div>
+        </div>
+        <div class="ylk-detay-sag">
+          ${sartHTML}
+          <button type="button" id="ylk-aks-btn" class="ylk-aks-btn"${aksPasif ? ' disabled' : ''}>${aksMetin}</button>
+        </div>
+      </div>`;
 
-    floatVitrinEl.querySelector('#fv-sade-tak')?.addEventListener('click', () => {
-      paketTak('__sade__', 0, true);
-      floatVitriniCiz();
-    });
-    floatVitrinEl.querySelectorAll('[data-fv-paket]').forEach(btn => btn.addEventListener('click', () => {
-      vitrinPaketId = btn.dataset.fvPaket;
+    floatVitrinEl.querySelectorAll('[data-ylk-filtre]').forEach(btn => btn.addEventListener('click', () => {
+      ylkFiltre = btn.dataset.ylkFiltre;
       floatVitriniCiz();
     }));
 
-    floatVitrinEl.querySelectorAll('.fv-kart').forEach(kart => kart.addEventListener('click', () => {
-      const pid = kart.dataset.fvPid;
-      const idx = Number(kart.dataset.fvIdx);
-      const p = OZEL_YELKEN_PAKETLERI.find(x => x.id === pid);
-      const k = FLOAT_KADEMELER[idx];
-      if (!p || !k) return;
-      const anahtar = `${pid}:${idx}`;
+    floatVitrinEl.querySelectorAll('[data-ylk-paket]').forEach(btn => btn.addEventListener('click', () => {
+      vitrinPaketId = btn.dataset.ylkPaket;
+      vitrinFloatIdx = null;
+      floatVitriniCiz();
+    }));
+
+    floatVitrinEl.querySelectorAll('[data-ylk-fl]').forEach(btn => btn.addEventListener('click', () => {
+      vitrinFloatIdx = Number(btn.dataset.ylkFl);
+      floatVitriniCiz();
+    }));
+
+    floatVitrinEl.querySelector('#ylk-aks-btn')?.addEventListener('click', () => {
+      const anahtar = `${paket.id}:${secIdx}`;
       if (kademeSet.has(anahtar)) {
-        paketTak(pid, idx, true);
+        paketTak(paket.id, secIdx, true);
         floatVitriniCiz();
       } else if (profil?.yelkenKademeAl) {
-        const oncekiIdx = k.sv > 1 ? FLOAT_SIRA[k.sv - 2] : -1;
-        if (k.sv > 1 && !kademeSet.has(`${pid}:${oncekiIdx}`)) {
-          ganimetBildir(`🔒 ${p.ad} SV.${k.sv} kilitli! Önce SV.${k.sv - 1} seviyesini açmalısın.`, '#ffd27a');
+        if (!elitGemiVar) {
+          ganimetBildir('⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!', '#ff8470');
           return;
         }
-        const sonuc = profil.yelkenKademeAl(pid, idx, k.fiyat);
+        if (!buPaketAcikSira) {
+          ganimetBildir(`🔒 Önce ${paket.elitSira - 1}. Seviye Elit Yelkeni açmalısın!`, '#ffd27a');
+          return;
+        }
+        if (secK.sv > 1 && !kademeSet.has(`${paket.id}:${secOncekiIdx}`)) {
+          ganimetBildir(`🔒 ${paket.ad} SV.${secK.sv} kilitli! Önce SV.${secK.sv - 1} seviyesini açmalısın.`, '#ffd27a');
+          return;
+        }
+        const sonuc = profil.yelkenKademeAl(paket.id, secIdx, secK.fiyat);
         if (!sonuc.ok) {
-          ganimetBildir(sonuc.hata || `${p.ad} · SV.${k.sv} için ${k.fiyat} İnci gerekli!`, '#8ceeff');
+          ganimetBildir(sonuc.hata || `${paket.ad} · SV.${secK.sv} için ${secK.fiyat} İnci gerekli!`, '#8ceeff');
           return;
         }
         sesDusen?.();
         ekonomiGuncelle?.();
-        paketTak(pid, idx, false);
-        ganimetBildir(`★ ${p.ad} · SV.${k.sv} (${k.ad}) açıldı ve ${aktifKap.gemiAd} gemine takıldı!`, p.renkKod);
+        paketTak(paket.id, secIdx, false);
+        ganimetBildir(`★ ${paket.ad} · SV.${secK.sv} (${secK.ad}) açıldı ve ${aktifKap.gemiAd} gemine takıldı!`, paket.renkKod);
+        vitrinFloatIdx = null;
         floatVitriniCiz();
       }
-    }));
+    });
   }
 
   // ---- 3 Renkli Ana Elit Gemi Gövde Boyası Sekmesi (Yalnızca ELİT GEMİ için!) ----
@@ -1583,7 +1651,11 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   }
 
   function floatVitrinAc(paketId = null) {
-    if (paketId === 'tumu' || (paketId && OZEL_YELKEN_PAKETLERI.some(p => p.id === paketId))) vitrinPaketId = paketId;
+    if (paketId === 'tumu' || (paketId && OZEL_YELKEN_PAKETLERI.some(p => p.id === paketId))) {
+      vitrinPaketId = paketId;
+      vitrinFloatIdx = null;
+      ylkFiltre = 'all';
+    }
     aktifFiltre = 'yelken';
     sekmeler.forEach(b => b.classList.toggle('aktif', b.dataset.filtre === 'yelken'));
     acKapa(true);
