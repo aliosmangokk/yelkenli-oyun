@@ -29,16 +29,15 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'KeyR') olaylar.kalkan();
     if (e.code === 'KeyZ') olaylar.envanter();
     if (e.code === 'KeyB') olaylar.tersane?.();
+    if (e.code === 'KeyK') olaylar.skiller?.();
     if (e.code === 'Escape') olaylar.envanterKapat();
     if (e.code === 'Digit1') olaylar.muhimmat?.('demir');
-    if (e.code === 'Digit2') olaylar.muhimmat?.('zincir');
-    if (e.code === 'Digit3') olaylar.muhimmat?.('alev');
     if (e.code === 'Digit4') { zemineIsin(); olaylar.zipkin?.(durum.fare.clone()); }
     if (e.code === 'Digit5') olaylar.hiz?.();
     if (e.code === 'Digit6') olaylar.fici?.();
     if (e.code === 'Digit8') olaylar.tamir();
     if (e.code === 'KeyC') olaylar.yakinlik();
-    if (e.code === 'KeyK') olaylar.kaplama();
+    if (e.code === 'KeyN') olaylar.kaplama();
     if (e.code === 'KeyM') olaylar.ses();
   });
   return { durum, guncelle: zemineIsin };

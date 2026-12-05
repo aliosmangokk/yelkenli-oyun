@@ -126,7 +126,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .aaa-oluk{position:relative;height:11px;border-radius:1px;overflow:hidden;
   background:linear-gradient(180deg,#080706,#161310 55%,#0c0a08);
   border:1px solid #7d6644;box-shadow:inset 0 2px 5px rgba(0,0,0,.92)}
-.aaa-iz{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(180deg,#fff5d6,#f0b342 58%,#b8561a);transition:width .18s linear}
+.aaa-iz{position:absolute;inset:0 auto 0 0;width:100%;
+  background:linear-gradient(180deg,#fffbe6 0%,#ffd85a 46%,#ff8c24 100%);
+  box-shadow:0 0 10px rgba(255,212,82,.85)}
+.aaa-flas{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;
+  background:linear-gradient(180deg,rgba(255,253,235,1) 0%,rgba(255,222,110,.92) 100%);
+  box-shadow:0 0 14px rgba(255,232,140,.9)}
 .aaa-dolgu{position:absolute;inset:0 auto 0 0;width:100%;
   background:linear-gradient(180deg,#70f0ae 0%,#26b574 42%,#14754b 85%,#0b472d 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:width .09s ease-out}
@@ -222,7 +227,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   box-shadow:inset 0 2px 4px rgba(0,0,0,.95)}
 .ge-kutu.boss .ge-bar{width:196px;height:14px}
 .ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;
-  background:linear-gradient(180deg,#fff7dc 0%,#f2b84b 55%,#b85a1c 100%)}
+  background:linear-gradient(180deg,#fffce8 0%,#ffd95c 48%,#ff8c22 100%);
+  box-shadow:0 0 10px rgba(255,214,82,.92)}
 .ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;
   background:linear-gradient(180deg,#72f0b0 0%,#28b878 38%,#14784d 82%,#0b4a30 100%)}
 .ge-kutu.dusman .ge-bar-dolgu,.ge-kutu.boss .ge-bar-dolgu{
@@ -246,7 +252,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - .5px),rgba(225,198,142,.26) calc(20% - .5px),rgba(225,198,142,.26) 20%)}
 .ge-bar-centik{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:4;
   border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid #e2c588}
-.ge-bar-flas{position:absolute;inset:-1px;pointer-events:none;z-index:5;background:rgba(255,250,230,1);opacity:0}
+.ge-bar-flas{position:absolute;inset:-1px;pointer-events:none;z-index:5;
+  background:linear-gradient(180deg,rgba(255,254,242,1) 0%,rgba(255,224,116,.95) 100%);
+  box-shadow:0 0 14px rgba(255,230,130,.95);opacity:0}
+.ge-kutu.darbe .ge-bar-cerceve{box-shadow:0 0 16px rgba(255,216,96,.92),0 3px 10px rgba(0,0,0,.92)}
+.ge-kutu.darbe{transform:translate(-50%,-100%) scale(1.07)}
+.ge-kutu.kilitli.darbe{transform:translate(-50%,-100%) scale(1.13)}
 .ge-percin{width:0;height:0;margin-left:1px;flex-shrink:0;
   border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5.5px solid #d4b578;
   filter:drop-shadow(0 1px 2px #000)}
@@ -894,6 +905,76 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 .ay-btn-grup button{flex:1;padding:7px 10px;border-radius:3px;border:1.5px solid #6e593d;background:#1a1510;
   color:#cbb68f;font:700 11px/1 var(--serif);cursor:pointer}
 .ay-btn-grup button.aktif{background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e}
+
+/* ---- Canlı Savaş İçi Buff & İstif İkon Şeridi (Can Barının Hemen Üstü) ---- */
+#buff-serit{position:fixed;left:50%;bottom:154px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;pointer-events:none;z-index:11}
+.buff-kutu{position:relative;width:42px;height:42px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(28,22,16,.95),rgba(10,8,6,.98));
+  border:1.5px solid var(--b-renk,#d4b67c);outline:1.5px solid #080604;
+  box-shadow:0 6px 16px rgba(0,0,0,.82),0 0 12px rgba(255,190,90,.22)}
+.buff-sure{font:800 9.5px/1 -apple-system,sans-serif;color:#fff4d8;text-shadow:0 1px 2px #000;margin-top:2px;font-variant-numeric:tabular-nums}
+.buff-istif{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:3px;display:flex;align-items:center;justify-content:center;
+  background:#1c140e;border:1.5px solid var(--b-renk,#ffd878);color:#fff6dc;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.9)}
+#alt-skill-rozet{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:2px;display:none;align-items:center;justify-content:center;
+  background:#227a48;border:1px solid #9effca;color:#fff;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(78,255,156,.85);z-index:6}
+
+/* ---- [K] 25 Yeteneklik Gerçek Dallanan Kaptanlık & Sancak Ağacı Modalı ---- */
+#skill-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:19;
+  width:min(1180px,95vw);height:min(780px,90vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
+  background:radial-gradient(ellipse at 50% 18%,#211b14 0%,#120e0a 56%,#090705 100%);
+  border:2px solid #967c54;outline:2px solid #090705;
+  box-shadow:0 0 0 9999px rgba(6,8,11,.74),0 24px 68px rgba(0,0,0,.94);transition:opacity .16s ease,transform .16s ease}
+#skill-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.sk-ust-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 16px;flex-shrink:0;
+  background:rgba(12,10,8,.92);border-bottom:1px solid rgba(158,130,86,.35);font:600 12px/1.2 -apple-system,sans-serif}
+#skill-agac-govde{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 14px;position:relative}
+.sk-agac-sahne{position:relative;width:100%;min-height:530px;display:flex;flex-direction:column;align-items:center}
+.sk-agac-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sk-kok-satir{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+.sk-kok-btn{position:relative;display:flex;align-items:center;gap:10px;padding:7px 16px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#3d2e17,#1a1209);border:2px solid #ffe07a;color:#fff4d2;
+  box-shadow:0 0 22px rgba(255,210,96,.38),0 6px 16px rgba(0,0,0,.85)}
+.sk-kok-btn b{font:700 12.5px/1 var(--serif);letter-spacing:.6px;color:#ffe69a}
+.sk-kok-btn small{display:block;font:600 10px/1.15 -apple-system,sans-serif;color:#d6c298;margin-top:2px}
+.sk-dallar-satir{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:960px){.sk-dallar-satir{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sk-dal-kol{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:12px 10px 14px;border-radius:6px;
+  background:linear-gradient(180deg,rgba(28,22,16,.78),rgba(12,9,7,.88));
+  border:1.5px solid rgba(158,130,86,.32);box-shadow:inset 0 0 24px rgba(0,0,0,.65)}
+.sk-dal-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sk-dal-bas{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px solid rgba(158,130,86,.28)}
+.sk-dal-bas small{display:block;font:800 9px/1 var(--serif);letter-spacing:.9px}
+.sk-dal-bas b{display:block;font:700 13px/1.15 var(--serif);color:#fff2d0;margin-top:2px}
+.sk-dal-kp{padding:4px 7px;border-radius:3px;background:rgba(0,0,0,.65);border:1px solid rgba(212,182,124,.45);font:800 10.5px/1 -apple-system,sans-serif;color:#ffe49c;flex-shrink:0}
+.sk-kat-satir{position:relative;z-index:2;width:100%;display:flex;align-items:flex-start;justify-content:space-around;gap:8px}
+.sk-kat-etiket{position:absolute;left:4px;top:-11px;font:700 8.5px/1 var(--serif);letter-spacing:.6px;color:rgba(195,175,140,.6);pointer-events:none;text-transform:uppercase}
+.sk-node{position:relative;width:112px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:none;background:transparent;color:var(--yazi);cursor:pointer;transition:transform .13s}
+.sk-node:hover{transform:translateY(-2px)}
+.sk-node.kilitli{opacity:.48}
+.sk-madalyon{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 30%,#2c2319,#110d09 78%);
+  border:2px solid #6b5940;outline:2px solid #090705;
+  box-shadow:0 6px 16px rgba(0,0,0,.85),inset 0 1px 4px rgba(255,232,175,.16);transition:all .15s}
+.sk-node.acik-yol .sk-madalyon{border-color:#c9a662;box-shadow:0 0 12px rgba(212,175,95,.25),0 6px 16px rgba(0,0,0,.85)}
+.sk-node.aktif .sk-madalyon{border-color:var(--dal-renk,#ffe07a);background:radial-gradient(circle at 40% 30%,#3b2d1d,#140f0a 80%);
+  box-shadow:0 0 18px color-mix(in srgb,var(--dal-renk,#ffe07a) 55%,transparent),0 6px 16px rgba(0,0,0,.9)}
+.sk-node.secili .sk-madalyon{outline:2px solid #ffe48a}
+.sk-node.muhur .sk-madalyon{width:64px;height:64px;border-width:2.5px}
+.sk-rutbe-hap{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:999px;
+  background:#120e0a;border:1.5px solid #8a7350;font:800 9.5px/1 -apple-system,sans-serif;color:#f5e2ba;white-space:nowrap}
+.sk-node.aktif .sk-rutbe-hap{border-color:var(--dal-renk,#ffe07a);color:#fff;background:#1f160e}
+.sk-node-ad{margin-top:5px;font:700 10.5px/1.15 -apple-system,sans-serif;text-align:center;color:#f5e8cc;text-shadow:0 1px 3px #000}
+.sk-node.muhur .sk-node-ad{font:700 11px/1.15 var(--serif);color:#ffe49c}
+#sk-detay{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px;flex-shrink:0;
+  background:linear-gradient(180deg,#201a14,#120e0b);border-top:2px solid #8a7350}
+.sk-det-sol{display:flex;align-items:center;gap:12px;min-width:0}
+.sk-det-ikon{width:46px;height:46px;border-radius:4px;background:#0e0b09;border:2px solid #c9a662;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sk-det-bas{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.sk-det-bas b{font:700 14px/1 var(--serif)}
+.sk-det-bas span{font:600 11px/1 -apple-system,sans-serif;color:#baa88a}
+.sk-det-ozet{font:600 11.5px/1.3 -apple-system,sans-serif;color:#f4e6ca}
+.sk-det-hikaye{font:italic 10.5px/1.25 Georgia,serif;color:#a89678;margin-top:2px}
+.sk-kok-not{font:700 11px/1 var(--serif);color:#72ffb8;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -901,11 +982,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 <div id="kritik-flas"></div>
 <div id="hasar-katman"></div>
 <div id="ust">
-<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · 1-3: Gülle · 5-6: Rüzgâr/Mayın · Z: Envanter · B: Satın Al</span>
+<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · Q/W/E/R: Borda &amp; Siper · 4: Zıpkın · 5-6: Rüzgâr/Mayın · Z: Envanter · K: Yetenekler · B: Mağaza</span>
 <span class="kutu" id="ekonomi-kutu">
   <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
   <span>Altın <b id="ui-altin">250</b></span>
-  <span class="inci">İnci <b id="ui-inci">2</b></span>
+  <span class="inci">İnci <b id="ui-inci">0</b></span>
 </span>
 <span class="kutu" id="ui-bolge-nam" style="border-color:rgba(114,255,184,.48)">⚓ Demir Taç Tersanesi · ☠ Nam 0</span>
 <span class="kutu sag"><span id="hud">Can 100 · Hız 0.0 knot · Batırılan 0</span></span>
@@ -997,8 +1078,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>
     <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
   </div>
+  <button class="mh-btn" id="btn-skiller" style="width:100%;border-color:#e5c57e;color:#ffe69a;background:linear-gradient(180deg,#4a361a,#22170a)" title="25 Yeteneklik Kaptanlık Kodeksi (K)">★ Yetenek Ağacı [K]</button>
   <button class="mh-btn" id="btn-ayarlar" style="width:100%" title="Ses ve Oyun Ayarları">⚙ Oyun &amp; Ses Ayarları</button>
-  <div id="boss-sayac">☠ Boss: 0 / 10</div>
+  <div id="boss-sayac">☠ Boss: 0 / 25</div>
   <div id="ag-durum">Tek Oyunculu</div>
   <div id="ayar-kutu">
     <div class="ayar-baslik">⚙ Hasar Gösterimi</div>
@@ -1011,11 +1093,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <button id="admin-toggle">⚙ Admin Test</button>
     <div id="admin-panel" class="acik">
       <button class="adm-btn altin" id="adm-altin">+10.000 Altın</button>
-      <button class="adm-btn inci" id="adm-inci">+500 İnci</button>
+      <button class="adm-btn inci" id="adm-inci">+1.000 İnci</button>
       <button class="adm-btn altin" id="adm-top-altin">25 Altın Top</button>
       <button class="adm-btn inci" id="adm-top-inci">25 İnci Top</button>
-      <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır</button>
-      <button class="adm-btn tam altin" id="adm-float-vitrin">★ 3 Yelken Paketi &amp; Float</button>
+      <button class="adm-btn tam altin" id="adm-sv20">★ Sv.20 + 19 KP &amp; +500 Gülle</button>
+      <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır (4.500 HP)</button>
+      <button class="adm-btn tam altin" id="adm-float-vitrin">★ Yelken Vitrini &amp; Float</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
     </div>
   </div>
@@ -1023,6 +1106,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
 <button id="liman-btn">⚓ Demir Taç Tersanesi &amp; Mağaza [B]</button>
+
+<!-- Canlı Savaş İçi Buff & İstif İkonları (Korsan Gazabı 20s, Dokuz Kuyruk, Son Sancak vb.) -->
+<div id="buff-serit"></div>
 
 <!-- Alt Barın Üstünde Oyuncu Ana AAA Can Baremi -->
 <div id="oyuncu-can-hud">
@@ -1044,11 +1130,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   <div class="aaa-alt-serit"><div class="aaa-alt-dolgu" id="oy-alt-dolgu"></div></div>
 </div>
 
-<!-- Aşağıda Kare-Çerçeveli Antik Pirinç & Ceviz Alt Bar -->
+<!-- Aşağıda Kare-Çerçeveli Antik Pirinç & Ceviz Alt Bar (Tek Gülle + Zıpkın + Yetenekler [K]) -->
 <div id="alt-bar">
-  <div class="alt-kutu secili" id="alt-demir" title="1: Standart Demir Gülle (Sınırsız)">
+  <div class="alt-kutu secili" id="alt-demir" title="1: Standart Demir Gülle (Gülle başı 2 Altın · Mağazadan [B] ikmal yapılır)">
     <span class="alt-no">1</span>
-    <span class="alt-stok">∞</span>
+    <span class="alt-stok" id="stok-demir">120</span>
     <svg viewBox="0 0 44 44" fill="none">
       <defs>
         <radialGradient id="ag-demir" cx="34%" cy="30%" r="68%">
@@ -1062,44 +1148,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <circle cx="22" cy="22" r="12" fill="url(#ag-demir)" stroke="#c2a062" stroke-width="1.3"/>
       <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
     </svg>
-    <span class="alt-etiket">Demir</span>
+    <span class="alt-etiket">Gülle</span>
   </div>
-  <div class="alt-kutu" id="alt-zincir" title="2: Zincirli Gülle (Hedefi 5 sn %42 yavaşlatır)">
-    <span class="alt-no">2</span>
-    <span class="alt-stok" id="stok-zincir">0</span>
+  <div class="alt-kutu" id="alt-zipkin" title="4: Leviathan Zıpkını (Kilitli hedefe yüksek delici darbe · Son vuruş ekstra Altın!)">
+    <span class="alt-no">4</span>
     <svg viewBox="0 0 44 44" fill="none">
-      <defs>
-        <radialGradient id="ag-zin" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#d8f0ff"/>
-          <stop offset="48%" stop-color="#527696"/>
-          <stop offset="100%" stop-color="#182534"/>
-        </radialGradient>
-      </defs>
-      <path d="M16 25 L28 19" stroke="#f0ce80" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 2.5"/>
-      <circle cx="13" cy="26.5" r="7" fill="url(#ag-zin)" stroke="#9ed4f5" stroke-width="1.3"/>
-      <circle cx="31" cy="17.5" r="7" fill="url(#ag-zin)" stroke="#9ed4f5" stroke-width="1.3"/>
-      <circle cx="11" cy="24" r="2" fill="#fff" opacity=".6"/>
-      <circle cx="29" cy="15" r="2" fill="#fff" opacity=".6"/>
+      <path d="M11 33 L32 12" stroke="#9ee8ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M24 12 H32 V20" stroke="#e4fbff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M21 17 L27 23" stroke="#f0c878" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="12" cy="32" r="2.6" fill="#c9a058"/>
     </svg>
-    <span class="alt-etiket">Zincir</span>
-  </div>
-  <div class="alt-kutu" id="alt-alev" title="3: Alevli Gülle (+%30 hasar + 4 sn yakma)">
-    <span class="alt-no">3</span>
-    <span class="alt-stok" id="stok-alev">0</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <defs>
-        <radialGradient id="ag-alev" cx="50%" cy="62%" r="58%">
-          <stop offset="0%" stop-color="#fff4a8"/>
-          <stop offset="45%" stop-color="#ff8c28"/>
-          <stop offset="85%" stop-color="#b8240e"/>
-          <stop offset="100%" stop-color="#400a04"/>
-        </radialGradient>
-      </defs>
-      <circle cx="22" cy="26" r="9.5" fill="#3a120a" stroke="#ff9c48" stroke-width="1.4"/>
-      <path d="M22 6 C28 13 32 18 30 26 C29 31 26 35 22 35 C18 35 14 31 14 25 C14 19 18 13 22 6 Z" fill="url(#ag-alev)" stroke="#ffd678" stroke-width="1"/>
-      <path d="M22 15 C25 19 26 23 24.5 27.5 C23.5 29.5 20.5 29.5 19.5 27.5 C18 24 19 19 22 15 Z" fill="#fff7c8"/>
-    </svg>
-    <span class="alt-etiket">Alev</span>
+    <div class="yet-yay"></div>
+    <div class="yet-sure"></div>
+    <span class="alt-etiket">Zıpkın</span>
   </div>
   <div class="alt-kutu ruzgar" id="alt-hiz" title="5: Rüzgâr Patlaması (6 sn +%38 hız)">
     <span class="alt-no">5</span>
@@ -1112,9 +1173,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <div class="yet-sure"></div>
     <span class="alt-etiket">Rüzgâr</span>
   </div>
-  <div class="alt-kutu" id="alt-fici" title="6: Barut Fıçısı / Deniz Mayını (54 alan hasarı)">
+  <div class="alt-kutu" id="alt-fici" title="6: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
     <span class="alt-no">6</span>
-    <span class="alt-stok" id="stok-fici">0</span>
+    <span class="alt-stok" id="stok-fici">2</span>
     <svg viewBox="0 0 44 44" fill="none">
       <defs>
         <linearGradient id="ag-fici" x1="0" y1="0" x2="1" y2="0">
@@ -1130,7 +1191,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
-  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken & Toplar (Z)">
+  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken &amp; Toplar (Z)">
     <span class="alt-no">Z</span>
     <span id="alt-env-rozet">0</span>
     <svg viewBox="0 0 44 44" fill="none">
@@ -1146,7 +1207,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
     </svg>
     <span class="alt-etiket">Envanter</span>
   </div>
-  <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8)">
+  <div class="alt-kutu" id="alt-skill" style="border-color:#d8b460" title="25 Yeteneklik Kaptanlık Kodeksi (K)">
+    <span class="alt-no">K</span>
+    <span id="alt-skill-rozet">0</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M22 7 L34 12 V22 C34 29.5 28.5 35 22 38 C15.5 35 10 29.5 10 22 V12 Z" fill="#2c1d10" stroke="#f0cf80" stroke-width="1.8"/>
+      <path d="M22 13 L25 19 L31 20 L26.5 24 L28 30 L22 27 L16 30 L17.5 24 L13 20 L19 19 Z" fill="#ffe07a" stroke="#4a2e10" stroke-width="1"/>
+    </svg>
+    <span class="alt-etiket">Yetenek</span>
+  </div>
+  <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8 — Savaş dışı hızlı, çatışmada kademeli)">
     <span class="alt-no">8</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M12 32 L26 18" stroke="#e4f2d8" stroke-width="3.2" stroke-linecap="round"/>
@@ -1221,10 +1291,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 <div id="giris-ekran">
   <div class="giris-kart">
     <h1>Batık İmparatorluk</h1>
-    <p><b>Demir Taç Tersanesi</b>'nden yelken aç! <b>Kara Lotus Hanedanı</b>, <b>Uzak Doğu Tarikatı</b> ve <b>Kara Kanlı Kızılbaşlar</b> kalelerini bas, korsan namını denizlere yay! Başlangıç hazinen: <b>10.000 Altın</b> &amp; <b>10.000 İnci</b>.</p>
+    <p><b>Demir Taç Tersanesi</b>'nden yelken aç! <b>Kara Lotus Hanedanı</b>, <b>Uzak Doğu Tarikatı</b> ve <b>Kara Kanlı Kızılbaşlar</b> kalelerini bas, <b>25 Yeteneklik Kaptanlık Kodeksi [K]</b> ile kendi savaş stilini kur! Başlangıç ikmalin: <b>250 Altın</b> &amp; <b>120 Gülle</b>.</p>
     <input id="kaptan-ad-input" type="text" maxlength="18" placeholder="Korsan Adın (örn. Barbaros)">
     <button id="denize-acil-btn">⚓ Denize Açıl</button>
-    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Kalkan · 1-3: Mühimmat · Z: Envanter · B: Satın Al</div>
+    <div class="giris-ipucu">Sağ Tık: Seyir · Sol Tık: Kilitle · Q/W/E/R: Borda &amp; Siper · 4: Zıpkın · K: Yetenekler · Z: Envanter · B: Mağaza</div>
   </div>
 </div>
 
@@ -1298,6 +1368,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
       <button class="ss-btn-kapat" id="ss-kapat" style="display:none">Kapat</button>
     </div>
   </div>
+</div>
+
+<!-- [K] 25 Yeteneklik Kaptanlık & Sancak Kodeksi -->
+<div id="skill-panel">
+  <div class="env-ust">
+    <div class="env-ust-sol"><b>★ Kaptanlık &amp; Sancak Kodeksi (25 Yetenek)</b><small>[K]</small></div>
+    <button id="sk-respec" class="ter-btn" title="Yalnızca Demir Taç Limanı içinde sıfırlanabilir">↺ Sıfırla</button>
+    <button id="sk-kapat" class="ter-btn" title="Kapat (K / ESC)">✕</button>
+  </div>
+  <div class="sk-ust-bar">
+    <div id="sk-kp-sayac">Kalan KP: <b>0</b> / 0</div>
+    <div id="sk-muhur-bilgi">Efsanevi Mühür: Seçilmedi</div>
+  </div>
+  <div id="skill-agac-govde"></div>
+  <div id="sk-detay"></div>
 </div>
 
 <div id="env-tooltip"></div>

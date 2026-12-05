@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.8.0';
+export const ISTEMCI_SURUM = '3.9.0';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -13,13 +13,14 @@ function kaptanProfilCikar(k, id) {
     pvpSkor: k.pvpSkor || 0,
     bossHasar: k.bossHasar || 0,
     korsanNami: k.korsanNami || 0,
-    maxHp: k.maxHp || 120,
+    maxHp: k.maxHp || 165,
     gemiModeli: k.gemiModeli || 'salopa',
     yelken: k.yelken || '#dfd4bc',
     yelkenPaket: k.yelkenPaket || '',
     yelkenFloat: k.yelkenFloat ?? 0.22,
     govde: k.govde || '#6a3c1d',
-    grupId: k.grupId || ''
+    grupId: k.grupId || '',
+    muhur: k.muhur || ''
   };
 }
 
@@ -174,7 +175,11 @@ export function agKur({
             solCd: b[8], ortaCd: b[9], sagCd: b[10],
             tamir: b[11], tamirCd: b[12],
             hizSure: b[13], hizCd: b[14], ficiCd: b[15],
-            dead: b[16], limanTamir: !!b[17]
+            dead: b[16], limanTamir: !!b[17],
+            gazapIstif: b[18] || 0, gazapSure: b[19] || 0,
+            firtinaSure: b[20] || 0, sonSancakSure: b[21] || 0,
+            fermanIstif: b[22] || 0, armadaHazir: !!b[23],
+            zipkinCd: b[24] || 0
           });
         }
         // AOI içindeki diğer oyuncular (380m ön-hazırlama ile sıfır gecikmeli giriş!)

@@ -6,6 +6,9 @@ declare module "*shared/sim.js" {
     ortaHasar: number;
     kalkanSure: number;
     kalkanBekleme: number;
+    kalkanSiperPencere: number;
+    kalkanAzaltma: number;
+    kalkanSiperAzaltma: number;
     tamirSure: number;
     tamirMiktar: number;
     tamirBekleme: number;
@@ -17,8 +20,10 @@ declare module "*shared/sim.js" {
     zipkinMenzil: number;
     ficiBekleme: number;
     ficiHasar: number;
+    ficiYuzdeHp: number;
     ficiYaricap: number;
     ficiOmur: number;
+    gulleFiyat: number;
     yelkenDusmeSansi: number;
     dusmanAtisAraligi: number[];
     menzilMax: number;
@@ -123,7 +128,9 @@ declare module "*shared/ekipman.js" {
     sinif: string;
     para: string;
     fiyat: number;
+    gerekSv?: number;
     maxHp: number;
+    zirh?: number;
     olcek: number;
     govdeUzunluk?: number;
     solKap: number;
@@ -158,12 +165,13 @@ declare module "*shared/aileler.js" {
     rol?: string;
     tip: string;
     maxHp: number;
+    zirh?: number;
     bazHasar: number;
     olcek: number;
     altin: number;
     xp: number;
     inci: number;
-    inciKademe: boolean;
+    inciKademe: string | boolean;
     muhimmat: string;
     boya?: Record<string, any>;
     yelken?: { paketId: string; float: number };
@@ -210,4 +218,14 @@ declare module "*shared/aileler.js" {
     aile: KorsanAilesiTanim | null;
     mesafe: number;
   };
+}
+
+declare module "*shared/skiller.js" {
+  export const MAX_KP: number;
+  export const RESPEC_UCRETSIZ_SV: number;
+  export const RESPEC_UCRET_ALTIN: number;
+  export const KADEME_SART: Record<number, number>;
+  export function kaptanlikPuaniHesapla(seviye?: number, aileKesilen?: Record<string, number> | null): number;
+  export function skillAgaciDogrula(ham: any, maxPuan?: number, seviye?: number): Record<string, number>;
+  export function skillStatHesapla(skiller?: Record<string, number>): Record<string, any>;
 }

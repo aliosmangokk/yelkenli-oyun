@@ -18,6 +18,7 @@ export class KaptanSchema extends Schema {
   @type('float32') yelkenFloat: number = 0.22;
   @type('string') govde: string = '#6a3c1d';
   @type('string') grupId: string = '';
+  @type('string') muhur: string = '';
 }
 
 export class NpcSchema extends Schema {

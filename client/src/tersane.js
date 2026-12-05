@@ -13,19 +13,20 @@ const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 export function profilKur({ bildir, sesSeviye }) {
   let p = {
     ad: 'Kaptan',
-    altin: 10000,
-    inci: 10000,
+    altin: 250,
+    inci: 0,
     seviye: 1,
     xp: 0,
     batirilan: 0,
     korsanNami: 0,
     aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
+    skiller: { '0': 1 },
     gemiModeli: 'salopa',
     govdeBoya: null,
     sahipGemiler: ['salopa'],
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
-    cephane: { zincir: 0, alev: 0, fici: 0 },
+    cephane: { demir: 120, fici: 2 },
     gorevler: [],
     davetOduluAlindi: false
   };
@@ -38,10 +39,12 @@ export function profilKur({ bildir, sesSeviye }) {
       p = {
         ...p,
         ...ham,
-        cephane: { ...p.cephane, ...(ham.cephane || {}) },
-        aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(ham.aileKesilen || {}) }
+        cephane: { demir: 120, fici: 2, ...(ham.cephane || {}) },
+        aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(ham.aileKesilen || {}) },
+        skiller: { '0': 1, ...(ham.skiller || {}) }
       };
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
+      if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
       if (!Array.isArray(p.sahipYelkenPaketleri)) p.sahipYelkenPaketleri = [];
       if (!Array.isArray(p.sahipYelkenKademeler)) p.sahipYelkenKademeler = [];
@@ -51,12 +54,11 @@ export function profilKur({ bildir, sesSeviye }) {
 
   const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
 
-  // Yeni katılan veya davet linkiyle (?davet=1) gelen arkadaşlar 10.000 Altın & 10.000 İnci ile başlar!
-  const davetParam = typeof location !== 'undefined' && new URLSearchParams(location.search).has('davet');
-  if (!kayitVardi || (davetParam && !p.davetOduluAlindi)) {
-    p.altin = Math.max(p.altin, 10000);
-    p.inci = Math.max(p.inci, 10000);
-    p.davetOduluAlindi = true;
+  if (!kayitVardi) {
+    p.altin = 250;
+    p.inci = 0;
+    p.cephane = { demir: 120, fici: 2 };
+    p.skiller = { '0': 1 };
     davetHosgeldin = true;
     kaydet();
   }
@@ -64,17 +66,20 @@ export function profilKur({ bildir, sesSeviye }) {
   function xpEkle(miktar) {
     p.xp += miktar;
     let atladi = false;
+    let kazanilanSv = 0;
     while (p.xp >= seviyeGerek(p.seviye)) {
       p.xp -= seviyeGerek(p.seviye);
       p.seviye++;
-      p.altin += 100 * p.seviye;
-      p.inci += 2;
+      kazanilanSv++;
+      p.altin += 120 * p.seviye;
+      p.inci += 3;
       atladi = true;
     }
     kaydet();
     if (atladi) {
       sesSeviye?.();
-      bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${100 * p.seviye} Altın, +2 İnci)`, '#72ffb8');
+      const kpNot = p.seviye <= 20 ? ` · +${kazanilanSv} Kaptanlık Puanı [K]!` : '';
+      bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
     }
   }
 
@@ -89,6 +94,9 @@ export function profilKur({ bildir, sesSeviye }) {
     const m = GEMI_MODELLERI.find(x => x.id === id);
     if (!m) return { ok: false, hata: 'Gemi bulunamadı' };
     if (p.sahipGemiler.includes(id)) { gemiSec(id); return { ok: true, model: m, zaten: true }; }
+    if ((m.gerekSv || 1) > (p.seviye || 1)) {
+      return { ok: false, hata: `Bu gemi için en az Kaptan Sv.${m.gerekSv} olmalısın!` };
+    }
     if (m.para === 'inci' ? p.inci < m.fiyat : p.altin < m.fiyat) {
       return { ok: false, hata: m.para === 'inci' ? `Yetersiz İnci! (${m.fiyat} İnci gerekli)` : `Yetersiz Altın! (${m.fiyat} Altın gerekli)` };
     }
@@ -195,12 +203,15 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         const sahip = (v.sahipGemiler || ['salopa']).includes(m.id);
         const aktif = (v.gemiModeli || 'salopa') === m.id;
         const inciMi = m.para === 'inci';
-        const yetiyor = inciMi ? v.inci >= m.fiyat : v.altin >= m.fiyat;
+        const svYeter = (v.seviye || 1) >= (m.gerekSv || 1);
+        const yetiyor = svYeter && (inciMi ? v.inci >= m.fiyat : v.altin >= m.fiyat);
         const fiyatYazi = m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat} İnci` : `${m.fiyat} Altın`;
         const btnHtml = aktif
           ? `<button class="ter-btn" disabled style="border-color:#58d898;color:#8cffc4">✓ Aktif Gemi</button>`
           : sahip
           ? `<button class="ter-btn altin" data-gemisec="${m.id}">⚓ Kuşan</button>`
+          : !svYeter
+          ? `<button class="ter-btn" disabled style="border-color:#8a5a3a;color:#e0b88a">🔒 Sv.${m.gerekSv} Gerekli</button>`
           : `<button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-gemial="${m.id}" ${yetiyor ? '' : 'disabled'}>Satın Al (${fiyatYazi})</button>`;
 
         const imgUrl = gemiPortreleri[m.id] || '';
@@ -370,7 +381,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>⚔ Savaş Topları</b> — Altın Top (<b>%60 isabet</b>, 50m menzil) ile başla, <b>İnci Top</b> (<b>%75 isabet</b>, 1.7× hasar, 95m tam menzil, %22.5 kritik) ile bordalarını güçlendir.</div>
+        <div class="ter-ust-not"><b>⚔ Savaş Topları</b> — <b>Altın Top</b> (600 Altın · 84m · Hasar 3.0 · 2.4s) ile filonu kur, <b>İnci Top</b> (75 İnci · 104m · Hasar 4.2 · 2.6s · %22 Kritik) ile 1.35× DPS ve +%40 gülle verimine geç!</div>
         <div class="ter-liste">${satirlar}</div>`;
       hoverBagla();
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
@@ -395,10 +406,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
 
       icerik.innerHTML = `<div class="ter-iki">
         <div class="ter-kol">
-          <div class="env-bolum-ad">Cephane &amp; İkmal</div>
-          <div class="ter-satir"><div class="ter-bilgi"><b>Zincirli Gülle (×20)</b><small>Hedefi 5 sn %42 yavaşlatır · Stok: ${v.cephane.zincir}</small></div><button class="ter-btn altin" data-al="zincir" data-adet="20" data-fiyat="45">45 Altın</button></div>
-          <div class="ter-satir"><div class="ter-bilgi"><b>Alevli Gülle (×20)</b><small>+%30 hasar + 4 sn yakma · Stok: ${v.cephane.alev}</small></div><button class="ter-btn altin" data-al="alev" data-adet="20" data-fiyat="75">75 Altın</button></div>
-          <div class="ter-satir"><div class="ter-bilgi"><b>Barut Fıçısı / Mayın (×5)</b><small>Suya bırakılır, 54 alan hasarı · Stok: ${v.cephane.fici}</small></div><button class="ter-btn altin" data-al="fici" data-adet="5" data-fiyat="60">60 Altın</button></div>
+          <div class="env-bolum-ad">Cephane &amp; İkmal (Tek Standart Gülle)</div>
+          <div class="ter-satir"><div class="ter-bilgi"><b>Standart Demir Gülle (×100)</b><small>Gülle başı 2 Altın · Her ateşlenen top 1 gülle tüketir · Stok: <b>${v.cephane.demir || 0}</b></small></div><button class="ter-btn altin" data-al="demir" data-adet="100" data-fiyat="200">200 Altın</button></div>
+          <div class="ter-satir"><div class="ter-bilgi"><b>Standart Demir Gülle Sandığı (×500)</b><small>Uzun kale baskınları için toplu ikmal · Stok: <b>${v.cephane.demir || 0}</b></small></div><button class="ter-btn altin" data-al="demir" data-adet="500" data-fiyat="1000">1.000 Altın</button></div>
+          <div class="ter-satir"><div class="ter-bilgi"><b>Barut Fıçısı / Mayın (×5)</b><small>Suya bırakılır, 38 + %10 Hedef Canı alan hasarı · Stok: <b>${v.cephane.fici || 0}</b></small></div><button class="ter-btn altin" data-al="fici" data-adet="5" data-fiyat="120">120 Altın</button></div>
         </div>
         <div class="ter-kol">
           <div class="env-bolum-ad">Çantadan Fazla Top Sat</div>

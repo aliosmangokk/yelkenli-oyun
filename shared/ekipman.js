@@ -11,18 +11,19 @@ export const TOP_KATEGORILER = [
   }
 ];
 
-// 2 Top Seviyesi (100 atışta kritik + isabet dahil tam 1.60× hasar farkı!):
-// · Sv.1 Altın Top: 80 Altın · Hasar 3.00 · Dolum 2.00 sn · Menzil 82 m  · İsabet %80 · Kritik %12.5 · 3 top = 1 gülle
-// · Sv.2 İnci Top:  4 İnci   · Hasar 4.50 · Dolum 4.00 sn · Menzil 108 m · İsabet %80 · Kritik %28.0 · 2 top = 1 gülle
+// 2 Top Seviyesi (Kilitli Ekonomi & 1.35× Net Sürdürülebilir DPS Farkı):
+// · Sv.1 Altın Top: 600 Altın (12× Sv.3 net kâr) · Hasar 3.00 · Dolum 2.40 sn · Menzil 84 m  · İsabet %80 · Kritik %12.0 · 3 top = 1 gülle
+// · Sv.2 İnci Top:  75 İnci  (~35 Orta NPC)      · Hasar 4.20 · Dolum 2.60 sn · Menzil 104 m · İsabet %80 · Kritik %22.0 · 2 top = 1 gülle
 // · Yarım menzil yakın savaş bonusu (<= %50 maks menzil): +%25 kritik şansı & +%15 kritik hasarı!
 export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 80, ad: 'Altın Top', hasar: 3.00, dolum: 2.00, menzil: 82,  isabet: 80, kritik: 12.5, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 2, para: 'inci',  fiyat: 4,  ad: 'İnci Top',  hasar: 4.50, dolum: 4.00, menzil: 108, isabet: 80, kritik: 28.0, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 600, ad: 'Altın Top', hasar: 3.00, dolum: 2.40, menzil: 84,  isabet: 80, kritik: 12.0, sans: .06, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 2, para: 'inci',  fiyat: 75,  ad: 'İnci Top',  hasar: 4.20, dolum: 2.60, menzil: 104, isabet: 80, kritik: 22.0, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
-// Nadir şanslı özellikler (%6-%10 şansla topa eklenir; zırh sistemi henüz olmadığı için Zırh Delme kapalı)
+// Nadir şanslı özellikler (%6-%10 şansla topa eklenir; Can Çalma ve Zırh Delme küresel tavanı %9!)
 export const TOP_OZELLIKLER = [
-  { id: 'canCalma',  ad: 'Can Çalma',    birim: '%',        min: 3, max: 9, renk: '#6effb8' },
+  { id: 'canCalma',  ad: 'Can Çalma',    birim: '%',        min: 2, max: 6, renk: '#6effb8' },
+  { id: 'zirhDelme', ad: 'Zırh Delme',   birim: '%',        min: 2, max: 6, renk: '#ff9668' },
   { id: 'ekKritik',  ad: 'Keskin Nişan', birim: '% Kritik', min: 3, max: 7, renk: '#e2a2ff' },
   { id: 'ekMenzil',  ad: 'Uzun Namlu',   birim: ' m',       min: 4, max: 9, renk: '#8ce6ff' }
 ];
@@ -44,140 +45,239 @@ const BEYAZ_PAMUK_SV1 = { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 
 // Tersane Gemi Modelleri (4 net basamak: Şalopa → Korvet → Kalyon → ELİT GEMİ · Tüm gemiler sabit Obsidyen & Kor zırhlı gövde + Beyaz Pamuk SV.1)
 export const GEMI_MODELLERI = [
   {
-    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi',
-    para: 'altin', fiyat: 0, maxHp: 120, olcek: 0.96, govdeUzunluk: 0.92,
+    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi', gerekSv: 1,
+    para: 'altin', fiyat: 0, maxHp: 165, zirh: 0, olcek: 0.96, govdeUzunluk: 0.92,
     solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
-    hizEk: 0, donusEk: 0, hasarC: 1.00, menzilEk: 0,
+    hizEk: 8, donusEk: 12, hasarC: 1.00, menzilEk: 0,
     renkKod: '#d8b478', kaliteSinif: 1,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: { direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0, boya: OBSIDYEN_KOR_BOYA },
+    armaDna: {
+      boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/obsidyen_korvet.glb',
+        hedefBoy: 16.4,
+        donmeY: 90,
+        suY: -1.32,
+        kaymaX: 0.2,
+        enOlcek: 0.68,
+        yukOlcek: 0.86,
+        tema: 'orijinal'
+      },
+      direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0
+    },
     dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
     aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 120 Can · Toplam 10 top yuvası (4 Sol · 4 Sağ · 2 Ön).'
   },
   {
-    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi',
-    para: 'altin', fiyat: 1200, maxHp: 200, olcek: 1.06, govdeUzunluk: 1.00,
+    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi', gerekSv: 5,
+    para: 'altin', fiyat: 3600, maxHp: 265, zirh: 3, olcek: 1.06, govdeUzunluk: 1.00,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
-    hizEk: 5, donusEk: 8, hasarC: 1.08, menzilEk: 4,
+    hizEk: 10, donusEk: 14, hasarC: 1.06, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: { direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0, boya: OBSIDYEN_KOR_BOYA },
+    armaDna: {
+      boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/obsidyen_korvet.glb',
+        hedefBoy: 18.6,
+        donmeY: 90,
+        suY: -1.36,
+        kaymaX: 0.2,
+        enOlcek: 0.66,
+        yukOlcek: 0.86,
+        tema: 'orijinal'
+      },
+      direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0
+    },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
     aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 200 Can · 15 top yuvası (6+6+3) · +%8 Hasar.'
   },
   {
-    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu',
-    para: 'inci', fiyat: 90, maxHp: 320, olcek: 1.18, govdeUzunluk: 1.04,
+    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu', gerekSv: 12,
+    para: 'inci', fiyat: 450, maxHp: 410, zirh: 6, olcek: 1.18, govdeUzunluk: 1.04,
     solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
-    hizEk: 2, donusEk: 4, hasarC: 1.16, menzilEk: 7,
+    hizEk: 4, donusEk: 5, hasarC: 1.14, menzilEk: 8,
     renkKod: '#7dd8ff', kaliteSinif: 3,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: { direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0, boya: OBSIDYEN_KOR_BOYA },
+    armaDna: {
+      boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/obsidyen_amiral.glb',
+        hedefBoy: 20.8,
+        donmeY: 90,
+        suY: -1.32,
+        kaymaX: 0.15,
+        enOlcek: 0.78,
+        yukOlcek: 0.90,
+        tema: 'orijinal'
+      },
+      direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0
+    },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
     aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 320 Can · 20 top yuvası (8+8+4) · +%16 Hasar.'
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
-    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi',
-    para: 'inci', fiyat: 420, maxHp: 680, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
+    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
+    hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: OBSIDYEN_KOR_BOYA,
     armaDna: {
       govdeTip: 'volkan_dovme',
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 24.2,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.92,
+        yukOlcek: 0.96,
+        tema: 'orijinal'
+      },
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
     aciklama: 'Zirve Ana Elit Gemi! Klasik Kraliyet Avcı Clipper silueti, sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir · 680 Can · 25 Top · +%40 Hasar.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
-    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
-    para: 'inci', fiyat: 480, maxHp: 640, olcek: 1.36, govdeUzunluk: 1.24,
+    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 12, hasarC: 1.36, menzilEk: 14,
+    hizEk: 7, donusEk: 8, hasarC: 1.22, menzilEk: 13,
     renkKod: '#ffe066', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 25.8,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.90,
+        yukOlcek: 0.96,
+        tema: 'kraliyet'
+      },
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.26
     },
     dnaOzet: '4 Direk · Kalkan Kesim Sancaklar · Üçlü Flok · Altın Fenerler',
     aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerli direkleriyle donanmalara hükmeder · 640 Can · 25 Top · +%36 Hasar · +14m Menzil.'
   },
   {
-    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true,
-    para: 'inci', fiyat: 540, maxHp: 660, olcek: 1.36, govdeUzunluk: 1.14,
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2200, maxHp: 550, zirh: 8, olcek: 1.32, govdeUzunluk: 1.24,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 11, donusEk: 13, hasarC: 1.38, menzilEk: 15,
+    hizEk: 10, donusEk: 11, hasarC: 1.23, menzilEk: 14,
     renkKod: '#b8e8ff', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'sis_hayaleti',
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 25.6,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.88,
+        yukOlcek: 0.96,
+        tema: 'orijinal'
+      },
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.14
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
     dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
     aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve sis içinden süzülen özel amiral sancağıyla açık denizlerin korkulu rüyası · 660 Can · 25 Top · +%38 Hasar · +15m Menzil.'
   },
   {
-    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
-    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
+    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
     renkKod: '#ff945c', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 24.4,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.90,
+        yukOlcek: 0.96,
+        tema: 'orijinal'
+      },
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran ultra çevik savaş gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
   },
   {
-    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
-    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
+    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
     renkKod: '#ffd264', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 24.4,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.90,
+        yukOlcek: 0.96,
+        tema: 'kraliyet'
+      },
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
   },
   {
-    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true,
-    para: 'inci', fiyat: 480, maxHp: 620, olcek: 1.22, govdeUzunluk: 1.10,
+    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.34, menzilEk: 14,
+    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
     renkKod: '#8ee6ff', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     armaDna: {
       govdeTip: 'volkan_dovme',
       boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 24.4,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.90,
+        yukOlcek: 0.96,
+        tema: 'zumrut'
+      },
       direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.10
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 620 Can · 25 Top · +%14 Hız · +%34 Hasar.'
@@ -261,8 +361,9 @@ export function topStatYenile(t) {
       menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
       isabet: s.isabet,
       kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1),
-      zirhDelme: 0,
-      ozellik: t.ozellik?.id === 'zirhDelme' ? null : t.ozellik
+      canCalma: t.ozellik?.id === 'canCalma' ? Math.min(9, t.ozellik.deger) : (t.canCalma || 0),
+      zirhDelme: t.ozellik?.id === 'zirhDelme' ? Math.min(9, t.ozellik.deger) : (t.zirhDelme || 0),
+      ozellik: t.ozellik || null
     };
   }
   if (t.tip === 'yelken') {
@@ -312,14 +413,14 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const inciSayi = toplar.filter(t => t.para === 'inci' || (t.sv || 1) >= 2).length;
   const altinSayi = toplar.length - inciSayi;
   const gulleSayi = Math.max(1, Math.round(altinSayi / 3 + inciSayi / 2));
-  const yogunluk = kapasite <= 5 ? 1.25 : 1.0;
+  const yogunluk = kapasite <= 5 ? 1.20 : 1.0;
   const gulleHasar = Math.max(3, Math.round((toplamHasar * yogunluk) / gulleSayi));
 
   return {
     adet, kapasite,
     toplamHasar: Math.round(toplamHasar * yogunluk),
     gulleSayi, gulleHasar,
-    dolum: +(kapasite <= 5 ? ortDolum * 1.38 : ortDolum).toFixed(2),
+    dolum: +(kapasite <= 5 ? ortDolum * 1.35 : ortDolum).toFixed(2),
     menzil: ortMenzil,
     isabet: ortIsabet,
     kritik: ortKritik,

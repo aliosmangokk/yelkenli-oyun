@@ -32,17 +32,17 @@ export const YELKEN_SERILERI = [
 export const FLOAT_KADEMELER = [
   {
     idx: 0, sv: 3, aralik: 'SV.3 · Efsanevi', f: .04, tohum: 701, ad: 'Tersane Çıkışı',
-    fiyat: 250, ekonomiNot: 'Son Seviye · Kusursuz İpek',
+    fiyat: 850, ekonomiNot: 'Son Seviye · Kusursuz İpek',
     aciklama: 'Kraliyet tersanesinin en özenli ipek kumaşlarından dokunmuş, güneşte altın gibi parlayan kusursuz bir sancak. Yedi denizde yalnızca en kudretli kaptanların direğinde dalgalanır.'
   },
   {
     idx: 1, sv: 2, aralik: 'SV.2 · Seçkin', f: .22, tohum: 702, ad: 'Tuz Görmemiş',
-    fiyat: 120, ekonomiNot: '2. Seviye Yükseltme',
+    fiyat: 450, ekonomiNot: '2. Seviye Yükseltme',
     aciklama: 'İlk açık deniz seferinden zaferle dönmüş, kenarlarında hafif deniz tuzu ve tek bir usta dikişi taşıyan seçkin kumaş. Rengi hâlâ dipdiri, arması ufuktan düşmana korku salar.'
   },
   {
     idx: 2, sv: 1, aralik: 'SV.1 · Denizci', f: .44, tohum: 703, ad: 'Açık Deniz',
-    fiyat: 80, ekonomiNot: 'İlk Seviye · Yelkeni Açar',
+    fiyat: 250, ekonomiNot: 'İlk Seviye · Yelkeni Açar',
     aciklama: 'Nice fırtınalar ve top düelloları atlatmış, usta yelkencilerin elinden geçme sağlam açık deniz bezi. Yelkeni satın aldığında bu seviye hemen açılır.'
   }
 ];
@@ -258,7 +258,7 @@ export function esyaDegeri(e) {
     return Math.round((inciMi ? 180 : 75) * flC);
   }
   if (e.tip === 'govde') return 110;
-  if (e.tip === 'top') return Math.round((inciMi ? 190 : 70) * (e.ozellik ? 1.55 : 1));
+  if (e.tip === 'top') return Math.round((inciMi ? 900 : 300) * (e.ozellik ? 1.45 : 1));
   if (e.tip === 'zipkin') return Math.round(48 * (e.sv || 1));
   return 40;
 }
