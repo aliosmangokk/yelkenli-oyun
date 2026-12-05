@@ -268,8 +268,8 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
   const gercekYuk = sz.y * olcek * yukOlcek;
   const glbBoyC = +(gercekBoy / 16.2).toFixed(3);
   const glbEnC = +(gercekYariEn / 2.52).toFixed(3);
-  const glbTopY = +(suY + gercekYuk * 0.57).toFixed(2);
-  const glbPruvaX = +(gercekBoy * 0.44 + kaymaX).toFixed(2);
+  const glbTopY = +(suY + gercekYuk * 0.44).toFixed(2);
+  const glbPruvaX = +(gercekBoy * 0.43 + kaymaX).toFixed(2);
   govdeGrup.userData.glbKaynakUrl = url;
   govdeGrup.userData.glbTema = tema;
   govdeGrup.userData.boyC = glbBoyC;
@@ -1144,7 +1144,7 @@ export function yelkenArmasiYap(opt = {}) {
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x111111 })));
   const bayrakBoy = tepe === 'imparator' ? 4.2 : klasikMi ? 2.6 : 3.4;
   const bayrakG = new THREE.PlaneGeometry(bayrakBoy, klasikMi ? 1.25 : 1.5, 10, 4); bayrakG.translate(bayrakBoy / 2, 0, 0);
-  const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ color: tepe === 'imparator' ? 0xd93026 : 0x6a2bb0, side: THREE.DoubleSide, roughness: .75 }), bayrakX, anaTepe + .2, 0); bayrak.userData.bayrak = true;
+  const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ color: 0x1b1512, side: THREE.DoubleSide, roughness: .78 }), bayrakX, anaTepe + .2, 0); bayrak.userData.bayrak = true;
   yelkenler.forEach(y => yelkenSisir(y.m.geometry, .95 * y.b * kavisC));
   birlestir(grup, o => o === bayrak);
   return { grup, yelkenler, bayrakG, bayrak };

@@ -23,8 +23,8 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
   3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
 - **Aile Savunma, Sınır & Nam Kuralları:**
-  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Her korsan ailesi için sert üst sınır **maksimum 16 canlı NPC (`MAX_AILE_NPC = 16`, toplam `MAX_TOPLAM_NPC = 48`)** olarak kilitlidir.
-  - Tüm aile gemileri (kalıcı filo, savunma ve sınır çatışması) **yalnızca kendi ana ada limanından** doğar ve denize açılır; savaşlarda `50–70m` doğal borda mesafesini koruyarak ve gemi-gemi kaçınma fiziğiyle (`gemiAyirAdim`) birbirinin içine girmeden manevra yapar.
+  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Oyun temelde **PvP odaklı** olduğundan haritada normalde **toplam 8–9 aktif NPC** (aile başı `3` kalıcı gemi: `1` Gözcü + `1` Akıncı + `1` Sancak Gemisi; kırmızı alarmda en fazla `+1` muhafız, `MAX_AILE_NPC = 4`, `MAX_TOPLAM_NPC = 10`) bulunur.
+  - Tüm aile gemileri yalnızca **kendi ana ada limanından** doğar, kalesinin etrafında dairesel hikâye devriyesi atar, yalnızca kendi ailesinin bayrak/yelken armasını taşır ve savaşlarda `58–76m` borda yörüngesi + `gemiAyirAdim` (`24m` fiziksel, `54m` pruva kaçınması) ile birbirinin içine girmeden manevra yapar. Sınır düelloları ekstra gemi üretmeden mevcut Akıncı gemileri arasında `1v1` gerçekleşir.
   - Gemiler haritaya rastgele dağılmaz; her aile kendi ada kalesinin devriye ve takip sınırına (`takipMaxR`) sıkı bağlıdır.
   - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
   - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.

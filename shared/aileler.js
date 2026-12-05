@@ -4,8 +4,9 @@ import { ADALAR } from './sim.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
-export const MAX_AILE_NPC = 16;
-export const MAX_TOPLAM_NPC = 48;
+// PvP odaklı sakin açık deniz dengesi: aile başı 3 kalıcı gemi (toplam 8–9 aktif NPC, kuşatmada tavan 10; aile başı sert tavan 4)
+export const MAX_AILE_NPC = 4;
+export const MAX_TOPLAM_NPC = 10;
 
 const KARA_LOTUS_BOYA = {
   id: 'obsidyen_kor',
@@ -46,10 +47,10 @@ export const KORSAN_AILELERI = [
     boya: KARA_LOTUS_BOYA,
     kademeler: [
       {
-        kademe: 1, sv: 2, ad: 'SV.2 KÜL LOTUSU GÖZCÜSÜ', rol: 'gozcu', tip: 'korsan',
+        kademe: 1, sv: 2, ad: 'Kül Lotusu Gözcüsü', rol: 'gozcu', tip: 'korsan',
         maxHp: 130, zirh: 0, bazHasar: 7, olcek: 1.40, altin: 130, xp: 65, inci: 0, inciKademe: 'dusuk', muhimmat: 'demir',
         boya: KARA_LOTUS_BOYA,
-        yelken: { paketId: 'kara_lotus', float: 0.26 },
+        yelken: { paketId: 'kara_lotus', float: 0.24 },
         armaDna: {
           govdeTip: 'okyanus_hukumdari', direkTip: '2', kat: 2, kesim: 'kemer',
           yanKanat: 'ara', pruva: 'uclu', tepe: 'imparator',
@@ -57,10 +58,10 @@ export const KORSAN_AILELERI = [
         }
       },
       {
-        kademe: 2, sv: 3, ad: 'SV.3 KOR LOTUS AKINCISI', rol: 'korsan', tip: 'korsan',
+        kademe: 2, sv: 3, ad: 'Kor Lotus Akıncısı', rol: 'akinci', tip: 'korsan',
         maxHp: 220, zirh: 2, bazHasar: 10, olcek: 1.10, altin: 226, xp: 120, inci: 0, inciKademe: 'orta', muhimmat: 'demir',
         boya: KARA_LOTUS_BOYA,
-        yelken: { paketId: 'kara_lotus', float: 0.16 },
+        yelken: { paketId: 'kara_lotus', float: 0.14 },
         armaDna: {
           govdeTip: 'okyanus_hukumdari', direkTip: '2', kat: 1, kesim: 'yelpaze',
           yanKanat: 'yok', pruva: 'burun', tepe: 'flama',
@@ -68,7 +69,7 @@ export const KORSAN_AILELERI = [
         }
       },
       {
-        kademe: 3, sv: 4, ad: 'SV.4 GÖLGE LOTUS KORVETİ', rol: 'korsan', tip: 'korsan',
+        kademe: 3, sv: 4, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
         maxHp: 300, zirh: 4, bazHasar: 13, olcek: 1.44, altin: 320, xp: 180, inci: 0, inciKademe: 'orta', muhimmat: 'demir',
         boya: KARA_LOTUS_BOYA,
         yelken: { paketId: 'kara_lotus', float: 0.04 },
@@ -79,7 +80,7 @@ export const KORSAN_AILELERI = [
         }
       },
       {
-        kademe: 4, sv: 6, ad: 'SV.6 KARA LOTUS HÜKÜMDARI', rol: 'korsan', tip: 'buyuk',
+        kademe: 4, sv: 6, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
         maxHp: 460, zirh: 6, bazHasar: 17, olcek: 1.52, altin: 515, xp: 300, inci: 0, inciKademe: 'yuksek', muhimmat: 'demir',
         boya: KARA_LOTUS_BOYA,
         yelken: { paketId: 'kara_lotus', float: 0.03 },
@@ -117,21 +118,21 @@ export const KORSAN_AILELERI = [
     govdeTip: 'dogu_cunk',
     kademeler: [
       {
-        kademe: 1, sv: 3, ad: 'SV.3 TARİKAT DEVRİYESİ', tip: 'korsan',
+        kademe: 1, sv: 3, ad: 'Uzak Doğu Devriyesi', rol: 'gozcu', tip: 'korsan',
         maxHp: 220, zirh: 2, bazHasar: 11, olcek: 0.98, altin: 226, xp: 120, inci: 0, inciKademe: 'orta', muhimmat: 'demir',
-        yelken: { paketId: 'kraliyet_avci_2', float: 0.22 },
+        yelken: { paketId: null, float: 0.22 },
         armaDna: { govdeTip: 'dogu_cunk', direkTip: '2', kat: 1, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.05, kavis: 0.95 }
       },
       {
-        kademe: 2, sv: 4, ad: 'SV.4 TARİKAT ATEŞ CUNKU', tip: 'buyuk',
+        kademe: 2, sv: 4, ad: 'Tarikat Ateş Cunku', rol: 'akinci', tip: 'buyuk',
         maxHp: 310, zirh: 4, bazHasar: 15, olcek: 1.16, altin: 335, xp: 195, inci: 0, inciKademe: 'orta', muhimmat: 'demir',
-        yelken: { paketId: 'sancak_amiral', float: 0.04 },
+        yelken: { paketId: null, float: 0.04 },
         armaDna: { govdeTip: 'dogu_cunk', direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.18, kavis: 0.95 }
       },
       {
-        kademe: 3, sv: 6, ad: 'SV.6 KIZIL EJDER AMİRALİ', tip: 'buyuk',
+        kademe: 3, sv: 6, ad: 'Kızıl Ejder Amirali', rol: 'amiral', tip: 'buyuk',
         maxHp: 490, zirh: 7, bazHasar: 20, olcek: 1.32, altin: 550, xp: 330, inci: 0, inciKademe: 'yuksek', muhimmat: 'demir',
-        yelken: { paketId: 'sancak_amiral', float: 0.03 },
+        yelken: { paketId: null, float: 0.03 },
         armaDna: { govdeTip: 'dogu_cunk', direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.28, kavis: 0.98 }
       }
     ]
@@ -162,21 +163,21 @@ export const KORSAN_AILELERI = [
     govdeTip: 'pirate_storm',
     kademeler: [
       {
-        kademe: 1, sv: 4, ad: 'SV.4 KIZILBAŞ AKINCISI', tip: 'korsan',
+        kademe: 1, sv: 4, ad: 'Kızılbaş Akıncısı', rol: 'gozcu', tip: 'korsan',
         maxHp: 300, zirh: 4, bazHasar: 14, olcek: 1.04, altin: 320, xp: 180, inci: 0, inciKademe: 'orta', muhimmat: 'demir',
-        yelken: { paketId: 'kizil_korsan', float: 0.18 },
+        yelken: { paketId: null, float: 0.18 },
         armaDna: { govdeTip: 'kizil_barbaros', direkTip: '3', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.08, kavis: 1.15 }
       },
       {
-        kademe: 2, sv: 5, ad: 'SV.5 KARA KAN ZIRHLISI', tip: 'buyuk',
+        kademe: 2, sv: 5, ad: 'Kara Kan Zırhlısı', rol: 'akinci', tip: 'buyuk',
         maxHp: 460, zirh: 7, bazHasar: 18, olcek: 1.20, altin: 515, xp: 300, inci: 0, inciKademe: 'yuksek', muhimmat: 'demir',
-        yelken: { paketId: 'kizil_korsan', float: 0.04 },
+        yelken: { paketId: null, float: 0.04 },
         armaDna: { govdeTip: 'pirate_storm', direkTip: '3egik', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.20, kavis: 1.18 }
       },
       {
-        kademe: 3, sv: 7, ad: 'SV.7 KARA KANLI SANCAKBEYİ', tip: 'buyuk',
+        kademe: 3, sv: 7, ad: 'Kara Kanlı Sancakbeyi', rol: 'amiral', tip: 'buyuk',
         maxHp: 680, zirh: 9, bazHasar: 24, olcek: 1.38, altin: 805, xp: 480, inci: 0, inciKademe: 'sancakbeyi', muhimmat: 'demir',
-        yelken: { paketId: 'obsidyen_anka', float: 0.03 },
+        yelken: { paketId: null, float: 0.03 },
         armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }
       }
     ]

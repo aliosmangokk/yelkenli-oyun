@@ -83,7 +83,47 @@ export function bossGemisi(ana, stil = {}) {
   return m;
 }
 
-// ---- Zero-GC 1 Seferlik Korsan Ailesi Gemi Prototip & İzole Materyal Havuzu ----
+// 1 Seferlik Özgün Korsan Ailesi Sancak/Bayrak Dokusu (yalnız 3 ailenin kendi armalı bayrağı — yabancı bayrak yok!)
+const AILE_BAYRAK_CACHE = new Map();
+function aileBayrakMatAl(aile) {
+  let mat = AILE_BAYRAK_CACHE.get(aile.id);
+  if (mat) return mat;
+  if (typeof document !== 'undefined') {
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 64;
+    const g = cv.getContext('2d');
+    if (aile.id === 'lotus') {
+      g.fillStyle = '#181214'; g.fillRect(0, 0, 128, 64);
+      g.strokeStyle = '#ff7a38'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
+      g.fillStyle = '#ff8a48';
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.beginPath(); g.ellipse(58 + Math.cos(a) * 11, 32 + Math.sin(a) * 11, 9, 4, a, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#181214'; g.beginPath(); g.arc(58, 32, 5, 0, Math.PI * 2); g.fill();
+    } else if (aile.id === 'uzak_dogu') {
+      g.fillStyle = '#6e1914'; g.fillRect(0, 0, 128, 64);
+      g.strokeStyle = '#f5b841'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
+      g.fillStyle = '#ffd468';
+      g.beginPath(); g.arc(58, 32, 16, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#6e1914'; g.beginPath(); g.arc(58, 32, 7, 0, Math.PI * 2); g.fill();
+    } else {
+      // kizilbas
+      g.fillStyle = '#821212'; g.fillRect(0, 0, 128, 64);
+      g.strokeStyle = '#e8c474'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
+      g.strokeStyle = '#f2d488'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(40, 16); g.lineTo(76, 48); g.moveTo(76, 16); g.lineTo(40, 48); g.stroke();
+      g.fillStyle = '#f2d488'; g.beginPath(); g.arc(58, 30, 10, 0, Math.PI * 2); g.fill();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = 4;
+    mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .75 });
+  } else {
+    mat = new THREE.MeshStandardMaterial({ color: aile.bayrakRenk ?? 0xc82820, side: THREE.DoubleSide, roughness: .78 });
+  }
+  AILE_BAYRAK_CACHE.set(aile.id, mat);
+  return mat;
+}
 // Her aile ve kademe için 3D geometri ve doku YALNIZCA 1 KEZ üretilir; dinamik doğuşlarda <0.1ms clone() yapılır
 // ve yerel oyuncunun M.yan / M.yelken materyallerine ASLA dokunulmaz!
 const AILE_MAT_HAVUZU = new Map();
@@ -159,11 +199,7 @@ function aileMateryalAl(aile, gt, kt) {
     side: THREE.DoubleSide,
     alphaTest: .42
   });
-  const bayrakMat = new THREE.MeshStandardMaterial({
-    color: aile.bayrakRenk ?? 0xc82820,
-    side: THREE.DoubleSide,
-    roughness: .78
-  });
+  const bayrakMat = aileBayrakMatAl(aile);
 
   set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya, ydMeta, float: f };
   AILE_MAT_HAVUZU.set(anahtar, set);
@@ -257,7 +293,7 @@ const UZAK_PAKET_RENK = {
   zumrut_kraken: { temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
   obsidyen_anka: { temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' }
 };
-const UZAK_BAYRAK = new THREE.MeshStandardMaterial({ color: 0x5ef0ff, side: THREE.DoubleSide, roughness: .65, emissive: 0x164a5c, emissiveIntensity: .35 });
+const UZAK_BAYRAK = new THREE.MeshStandardMaterial({ color: 0x1e1814, side: THREE.DoubleSide, roughness: .78 });
 // Paylaşımlı Float Doku Önbelleği: Aynı yelkeni takan 10 kaptan tek GPU dokusunu paylaşır (0 takılma, 0 ekstra VRAM!)
 const UZAK_YELKEN_DOKU_CACHE = new Map();
 

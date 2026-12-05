@@ -7,7 +7,7 @@ import {
 } from '../../shared/sim.js';
 import {
   MAX_TOPLAM_NPC, KORSAN_AILELERI, BASLANGIC_LIMAN_ADI,
-  aileBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul
+  aileBul, aileKademeBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul
 } from '../../shared/aileler.js';
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
@@ -277,11 +277,25 @@ function sunucuFiciEkle(f) {
   ficilar.push({ sunucuId: f.id, x: f.x, z: f.z, omur: AYAR.ficiOmur, hazir: f.hazir ?? 1, sahip: f.sahipId, mesh });
 }
 
+function temizGemiAdi(hamAd, aileId = '', kademe = 1) {
+  const kAd = aileId ? (aileKademeBul(aileId, kademe)?.ad || '') : '';
+  const baz = String(hamAd || '').trim();
+  const secilen = (!baz || baz === 'KORSAN GEMİSİ' || /^SV\.?\s*\d+$/i.test(baz)) ? (kAd || baz || 'Korsan Gemisi') : baz;
+  return secilen.replace(/^SV\.?\s*\d+\s*[·\-:]?\s*/i, '').trim() || 'Korsan Gemisi';
+}
+
 function sunucuNpcEkle(sn) {
   if (!sn || !sn.id) return null;
+  const tamAd = temizGemiAdi(sn.ad, sn.aileId, sn.kademe || 1);
   let d = dusmanById.get(sn.id);
   if (d) {
-    if (sn.ad && sn.ad !== d.ad) { d.ad = sn.ad; d.can.adAyarla?.(sn.ad); }
+    if (tamAd && tamAd !== d.ad) {
+      d.ad = tamAd;
+      d.can.adAyarla?.(tamAd);
+      const kart = dusmanKartlar.get(d);
+      const hkAd = kart?.el?.querySelector?.('.hk-ad');
+      if (hkAd) hkAd.textContent = tamAd;
+    }
     if (sn.maxHp && sn.maxHp !== d.s.maxHp) { d.s.maxHp = sn.maxHp; d.can.maxCanAyarla?.(sn.maxHp); }
     if (sn.aileId !== undefined) d.aileId = sn.aileId || '';
     if (sn.kademe !== undefined) d.kademe = sn.kademe || 1;
@@ -289,7 +303,7 @@ function sunucuNpcEkle(sn) {
   }
   d = npcNesneKur({
     id: sn.id,
-    ad: sn.ad || 'KORSAN GEMİSİ',
+    ad: tamAd,
     tip: sn.tip || 'korsan',
     maxHp: sn.maxHp || 100,
     aileId: sn.aileId || '',
@@ -2597,45 +2611,65 @@ function adim(dt) {
     if (tip === 'npc') return dusmanById.get(id)?.s;
     return null;
   };
+  // 3D GLB gövde üzerindeki gerçek top lumbuzu kalibrasyonu (ilk kare çizilmeden önce çalışır → 0 kayma!)
+  const glbVeriAl = km => {
+    if (!km) return null;
+    if (km.children) {
+      for (let i = 0; i < km.children.length; i++) {
+        const ch = km.children[i];
+        if (ch?.userData?.glbKaynakUrl) return ch.userData;
+      }
+    }
+    return km.userData || null;
+  };
+  const gulleNamluKalibre = B => {
+    if (!B.kaynak || !B.kaynak.s || B.kaynak.s.hp <= 0) return;
+    const ks = B.kaynak.s, km = B.kaynak.mesh;
+    const hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
+    const sg = B.sg || 1, off = Math.max(-3.1, Math.min(3.1, B.off || 0));
+    const olcek = ks.gemiOlcek || km?.scale?.x || 1;
+    const gd = glbVeriAl(km);
+    const boyC = gd?.boyC || km?.userData?.boyC || 1.0;
+    const enC = gd?.enC || km?.userData?.enC || 1.0;
+    const topY = gd?.topY ?? 1.05;
+    const pruvaX = gd?.pruvaX ?? (6.4 * boyC);
+    const tabanY = km ? km.position.y : 0;
+    if (B.agir && ks.tip !== 'boss') {
+      B.ox = ks.x + hx * (pruvaX * 0.92 * olcek) + sx * (off * 0.45 * olcek);
+      B.oz = ks.z + hz * (pruvaX * 0.92 * olcek) + sz * (off * 0.45 * olcek);
+      B.oy = tabanY + (topY + 0.35) * olcek;
+      B._ndx = hx; B._ndz = hz;
+    } else if (ks.tip === 'kraken') {
+      B.ox = ks.x + B.dx * 3.5; B.oz = ks.z + B.dz * 3.5;
+      B.oy = tabanY + 2.2;
+      B._ndx = B.dx; B._ndz = B.dz;
+    } else {
+      const boyOff = off * 0.72 * boyC * olcek;
+      const tX = Math.max(-0.58, Math.min(0.52, (off * 0.72) / 7.6));
+      const wProf = tX > 0.15 ? Math.cos((tX - 0.15) / 0.85 * Math.PI / 2) * 0.94 + 0.06 : 1;
+      const kenarMesafe = (2.36 * enC * wProf) * olcek;
+      const rollEgim = (ks.roll || 0) * sg * -0.85;
+      B.ox = ks.x + hx * boyOff + sx * sg * kenarMesafe;
+      B.oz = ks.z + hz * boyOff + sz * sg * kenarMesafe;
+      B.oy = tabanY + Math.max(0.45, topY + rollEgim) * olcek;
+      B._ndx = sx * sg; B._ndz = sz * sg;
+    }
+    B._olcek = olcek;
+    B._gvx = hx * (ks.v || 0);
+    B._gvz = hz * (ks.v || 0);
+    if (B.sahip === 'e' && ks.tip !== 'kraken') {
+      const guc = ks.tip === 'boss' ? 1.4 : ks.tip === 'buyuk' ? 1.7 : 1.95;
+      ks.recoilRollV = (ks.recoilRollV || 0) - sg * guc;
+    }
+    B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
+  };
   const { cikan, inen } = gulleHavuz.adim(dt, gorunurTest, (B, ax, ay, az, nx, ny, nz) => {
     fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir);
-  }, hedefKonumBul);
+  }, hedefKonumBul, gulleNamluKalibre);
   for (let ci = 0; ci < cikan.length; ci++) {
     const B = cikan[ci];
-    let ndx = B.dx, ndz = B.dz, gvx = 0, gvz = 0, olcek = 1;
-    if (B.kaynak && B.kaynak.s.hp > 0) {
-      const ks = B.kaynak.s, km = B.kaynak.mesh;
-      const hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
-      const sg = B.sg || 1, off = B.off || 0;
-      olcek = ks.gemiOlcek || km.scale.x || 1;
-      const boyC = km.userData?.boyC || 1.0;
-      const enC = km.userData?.enC || 1.0;
-      gvx = hx * (ks.v || 0);
-      gvz = hz * (ks.v || 0);
-      if (B.agir && ks.tip !== 'boss') {
-        B.ox = ks.x + hx * (6.7 * boyC * olcek) + sx * (off * .68 * olcek);
-        B.oz = ks.z + hz * (6.7 * boyC * olcek) + sz * (off * .68 * olcek);
-        B.oy = km.position.y + 2.05 * olcek;
-      } else if (ks.tip === 'kraken') {
-        B.ox = ks.x + B.dx * 3.5; B.oz = ks.z + B.dz * 3.5;
-        B.oy = km.position.y + 2.2;
-      } else {
-        // Gövdenin gerçek en/boy profiline milimetrik kilitli top lumbuzu hizalaması!
-        const boyOff = off * boyC * olcek * .84;
-        const tX = Math.max(-.78, Math.min(.62, (off * .84) / 7.8));
-        const wProf = tX > .15 ? Math.cos((tX - .15) / .85 * Math.PI / 2) * .94 + .06 : 1;
-        const kenarMesafe = (2.52 * enC * wProf + .38) * olcek;
-        B.ox = ks.x + hx * boyOff + sx * sg * kenarMesafe;
-        B.oz = ks.z + hz * boyOff + sz * sg * kenarMesafe;
-        B.oy = km.position.y + 1.48 * olcek;
-        ndx = sx * sg; ndz = sz * sg;
-      }
-      if (B.sahip === 'e' && ks.tip !== 'kraken') {
-        const guc = ks.tip === 'boss' ? 1.4 : ks.tip === 'buyuk' ? 1.7 : 1.95;
-        ks.recoilRollV = (ks.recoilRollV || 0) - sg * guc;
-      }
-      B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
-    }
+    const ndx = B._ndx ?? B.dx, ndz = B._ndz ?? B.dz;
+    const gvx = B._gvx || 0, gvz = B._gvz || 0, olcek = B._olcek || 1;
     if (gorunurTest(B.ox, B.oz)) {
       fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek);
       namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, B.agir ? 3.2 : 2.2, .14);

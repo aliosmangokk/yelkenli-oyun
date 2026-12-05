@@ -169,7 +169,7 @@ export function gulleHavuzKur(S) {
     return silinen;
   }
 
-  function adim(dt, gorunurTest, izCb, hedefBul = null) {
+  function adim(dt, gorunurTest, izCb, hedefBul = null, cikisCb = null) {
     // Önceki karede inenlerin referanslarını şimdi boşalt (main.js aynı karede B.kaynak'ı okuyabilsin!)
     for (let i = 0; i < inen.length; i++) {
       inen[i].kaynak = null;
@@ -196,6 +196,8 @@ export function gulleHavuzKur(S) {
 
       if (!B.cikti) {
         B.cikti = true;
+        // İlk görünür kare çizilmeden HEMEN ÖNCE geminin anlık 3D GLB top lumbuzuna kilitle (eski suda zıplama/kayma sıfır!)
+        if (cikisCb) cikisCb(B);
         cikan.push(B);
       }
 

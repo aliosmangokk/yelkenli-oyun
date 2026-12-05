@@ -206,10 +206,10 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     }).join('');
 
     const adimlar = [
-      { kad: 1, baslik: 'ADIM 1', alt: 'Başlangıç · Açık', sart: 0 },
+      { kad: 1, baslik: 'ADIM 1', alt: 'Başlangıç', sart: 0 },
       { kad: 2, baslik: 'ADIM 2', alt: `${KADEME_SART[2]} Mühür`, sart: KADEME_SART[2] },
       { kad: 3, baslik: 'ADIM 3', alt: `${KADEME_SART[3]} Mühür`, sart: KADEME_SART[3] },
-      { kad: 4, baslik: 'ADIM 4 · MÜHÜR', alt: `${KADEME_SART[4]} Mühür + Sv.15`, sart: KADEME_SART[4] }
+      { kad: 4, baslik: 'MÜHÜR', alt: `${KADEME_SART[4]} Mühür · Sv.15`, sart: KADEME_SART[4] }
     ];
 
     const adimHtml = adimlar.map((adim, idx) => {
@@ -222,7 +222,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
         const sebep = kilitSebebi(s.id);
         const isAktif = r > 0;
         const isSel = seciliId === s.id;
-        const size = s.muhur ? 82 : 66;
+        const size = s.muhur ? 74 : 60;
         const pips = Array.from({ length: s.max }, (_, i) =>
           `<span class="sk-pip${i < r ? ' dolu' : ''}"></span>`
         ).join('');
