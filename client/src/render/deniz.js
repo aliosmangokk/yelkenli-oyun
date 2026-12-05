@@ -34,20 +34,23 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 vec2 adaUV(vec2 p,vec2 c,vec3 b){vec3 d=vec3(p.x-c.x,0.,p.y-c.y);vec2 uv=vec2(dot(d,kSag)/b.x+.5,dot(d,kYuk)/b.y+.5);if(b.z>.5)uv.x=1.-uv.x;return uv;}
-// Hızlı AABB ön-eleme: açık deniz piksellerinde 20 ada maskesi doku okumasını tamamen atlar (0 görsel fark, dev GPU kazancı!)
-vec3 adaOrnek(sampler2D tx,vec2 p,vec2 c,vec3 b){
+// Tek geçişli birleşik ada maskesi + gölge örneklemesi: açık deniz piksellerinde AABB sayısını yarıya indirir!
+vec4 adaOrnekCift(sampler2D tx,vec2 p,vec2 pg,vec2 c,vec3 b){
   vec2 d=abs(p-c);
-  float r=max(b.x,b.y)*.72;
-  if(d.x>r||d.y>r)return vec3(0.);
+  float r=max(b.x,b.y)*.72+12.;
+  if(d.x>r||d.y>r)return vec4(0.);
   vec2 uv=adaUV(p,c,b);
-  return (uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;
+  vec3 m=(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?vec3(0.):texture2D(tx,uv).rgb;
+  vec2 uvg=adaUV(pg,c,b);
+  float g=(uvg.x<0.||uvg.x>1.||uvg.y<0.||uvg.y>1.)?0.:texture2D(tx,uvg).g;
+  return vec4(m,g);
 }
 void main(){vec2 p=vW.xz;
-vec3 m=vec3(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `m=max(m,adaOrnek(mk${i},p,ac[${i}],ab[${i}]));`).join('')}
-// Güneşin ters yönüne düşen yumuşak derin ada su gölgesi + kıyı temas AO'su (sıfır ekstra doku!)
 vec2 gKay=-normalize(sun.xz)*9.5;
 vec2 pg=p-gKay;
-float adaGolge=0.;${Array.from({ length: ADA_SAYISI }, (_, i) => `adaGolge=max(adaGolge,adaOrnek(mk${i},pg,ac[${i}],ab[${i}]).g);`).join('')}
+vec4 mg=vec4(0.);${Array.from({ length: ADA_SAYISI }, (_, i) => `mg=max(mg,adaOrnekCift(mk${i},p,pg,ac[${i}],ab[${i}]));`).join('')}
+vec3 m=mg.rgb;
+float adaGolge=mg.a;
 float raf=m.r,kum=m.g,kiyi=m.b;
 float b=fbm(p*.009+vec2(t*.006,0.)),b2=vn(p*.03-vec2(0.,t*.01)),n3=vn(p*1.4-vec2(t*.18,t*.05));
 vec3 col;vec3 kumRenk=vec3(.88,.84,.65);float parilti=.065;

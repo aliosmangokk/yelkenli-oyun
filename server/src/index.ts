@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { DenizOdasi, OYUN_SURUM, TICK_HZ } from './rooms/DenizOdasi.js';
+import {
+  canliOzellestirmeAl, canliAnaElitKaydet, canliAnaElitSifirla,
+  canliElitYelkenKaydet, canliYelkenDosyaYolu
+} from './canliOzellestirme.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIZIN = path.resolve(__dirname, '../../dist');
@@ -20,16 +24,111 @@ const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.json': 'application/json; charset=utf-8',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.glb': 'model/gltf-binary'
 };
 
 const SIKISTIRILIR = new Set(['.html', '.js', '.css', '.svg', '.json']);
 const gzipOnbellek = new Map<string, Buffer>();
 
+function jsonBodyOku(req: http.IncomingMessage, maxBayt = 3 * 1024 * 1024): Promise<any> {
+  return new Promise((ok, err) => {
+    const parcalar: Buffer[] = [];
+    let toplam = 0;
+    req.on('data', (c: Buffer) => {
+      toplam += c.length;
+      if (toplam > maxBayt) { err(new Error('İstek gövdesi çok büyük')); req.destroy(); return; }
+      parcalar.push(c);
+    });
+    req.on('end', () => {
+      try { ok(JSON.parse(Buffer.concat(parcalar).toString('utf8') || '{}')); }
+      catch (e) { err(e); }
+    });
+    req.on('error', err);
+  });
+}
+
+function jsonYanit(res: http.ServerResponse, kod: number, veri: any) {
+  res.writeHead(kod, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Atolye-Anahtar'
+  });
+  res.end(JSON.stringify(veri));
+}
+
+function atolyeYetkiKontrol(req: http.IncomingMessage, res: http.ServerResponse): boolean {
+  const beklenen = (process.env.ATOLYE_ANAHTAR || '').trim();
+  if (!beklenen) return true; // shortcut: ATOLYE_ANAHTAR env tanımlanmazsa açık kalır; Render panelinden env girerek kilitle
+  const baslik = String(req.headers['x-atolye-anahtar'] || '');
+  const sorgu = new URL(req.url || '/', 'http://localhost').searchParams.get('anahtar') || '';
+  if (baslik === beklenen || sorgu === beklenen) return true;
+  jsonYanit(res, 401, { ok: false, hata: 'Yetkisiz atölye isteği (ATOLYE_ANAHTAR gerekli)' });
+  return false;
+}
+
 // HTTP Statik Sunucu (dist/ — gzip sıkıştırmalı & önbellekli hızlı dağıtım)
 // Colyseus /matchmake/* isteklerini otomatik olarak önce yakalar, gerisi buradan sunulur.
 const httpServer = http.createServer((req, res) => {
   const u = (req.url || '/').split('?')[0];
+
+  if (req.method === 'OPTIONS' && (u.startsWith('/api/canli-'))) {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Atolye-Anahtar'
+    });
+    res.end();
+    return;
+  }
+
+  // ---- Canlı Online Özelleştirme API (Ana Elit Gemi + Elit Yelken Seviyeleri → Tüm Online Oyunculara Anında Dağıtım!) ----
+  if (u === '/api/canli-ozellestirme' && req.method === 'GET') {
+    jsonYanit(res, 200, { ok: true, ...canliOzellestirmeAl() });
+    return;
+  }
+  if (u === '/api/canli-ozellestirme/ana-elit' && req.method === 'POST') {
+    if (!atolyeYetkiKontrol(req, res)) return;
+    jsonBodyOku(req).then(d => {
+      const guncel = canliAnaElitKaydet(d);
+      DenizOdasi.canliOzellestirmeYayinla(guncel);
+      jsonYanit(res, 200, { ok: true, oyuncular: DenizOdasi.aktifOyuncuSayisi, ...guncel });
+    }).catch(e => jsonYanit(res, 400, { ok: false, hata: String(e?.message || e) }));
+    return;
+  }
+  if (u === '/api/canli-ozellestirme/ana-elit-sifirla' && req.method === 'POST') {
+    if (!atolyeYetkiKontrol(req, res)) return;
+    const guncel = canliAnaElitSifirla();
+    DenizOdasi.canliOzellestirmeYayinla(guncel);
+    jsonYanit(res, 200, { ok: true, oyuncular: DenizOdasi.aktifOyuncuSayisi, ...guncel });
+    return;
+  }
+  if (u === '/api/canli-ozellestirme/yelken' && req.method === 'POST') {
+    if (!atolyeYetkiKontrol(req, res)) return;
+    jsonBodyOku(req).then(d => {
+      const r = canliElitYelkenKaydet(d);
+      if (!r.ok || !r.durum) { jsonYanit(res, 400, { ok: false, hata: r.hata || 'Kaydedilemedi' }); return; }
+      DenizOdasi.canliOzellestirmeYayinla(r.durum);
+      jsonYanit(res, 200, { ok: true, oyuncular: DenizOdasi.aktifOyuncuSayisi, gorselUrl: r.gorselUrl, ...r.durum });
+    }).catch(e => jsonYanit(res, 400, { ok: false, hata: String(e?.message || e) }));
+    return;
+  }
+  if (u.startsWith('/api/canli-yelken/') && req.method === 'GET') {
+    const dosyaAd = u.slice('/api/canli-yelken/'.length);
+    const yol = canliYelkenDosyaYolu(dosyaAd);
+    if (!yol) { res.writeHead(404); res.end('Bulunamadı'); return; }
+    const ext = path.extname(yol).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'image/webp',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Access-Control-Allow-Origin': '*'
+    });
+    fs.createReadStream(yol).pipe(res);
+    return;
+  }
+
   if (u === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({

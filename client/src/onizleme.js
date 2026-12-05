@@ -8,6 +8,7 @@ import {
   YELKEN_DNA_SECENEKLER, uyumluDnaUret, GOVDE_TIPLERI, GOVDE_PALETLERI
 } from './render/gemi.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
+import { OZEL_YELKEN_PAKETLERI, canliOzellestirmeUygula } from './envanter.js';
 import { efektlerKur } from './render/efektler.js';
 
 // 3D GEMİ & NPC AİLESİ ÜRETİM ATÖLYESİ (Eko Performanslı + Ana Elit Gemi Tasarımcısı + 1–10 Slot NPC Ailesi!)
@@ -21,6 +22,18 @@ const OZEL_GEMI_STORAGE = 'yelkenli_ozel_gemiler_v1';
 const ANA_ELIT_STORAGE = 'yelkenli_ana_elit_tasarim_v1';
 const NPC_AILE_STORAGE = 'yelkenli_npc_aileleri_v1';
 const FAV_KEY = 'yelkenli_favori_gemiler_v1';
+const CANLI_KANAL = (() => { try { return new BroadcastChannel('yelkenli_canli_ozellestirme'); } catch { return null; } })();
+
+function toastGoster(mesaj, hata = false) {
+  const el = document.getElementById('oniz-toast');
+  if (!el) return;
+  el.textContent = mesaj;
+  el.style.borderColor = hata ? '#ff7864' : '#58d898';
+  el.style.background = hata ? 'rgba(64,16,12,.96)' : 'rgba(12,42,26,.96)';
+  el.style.display = 'block';
+  clearTimeout(el._tm);
+  el._tm = setTimeout(() => { el.style.display = 'none'; }, 4200);
+}
 
 const BILINEN_META = {
   kizil_korsan:         { etiket: '☠ Kızıl',    temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
@@ -240,71 +253,124 @@ function anaElitKayitOku() {
 }
 function anaElitExportObj() {
   const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  const armaDna = {
+    govdeTip: gt.id,
+    direkTip: durum.direkTip,
+    kat: durum.kat,
+    kesim: durum.kesim,
+    yanKanat: durum.yanKanat,
+    pruva: durum.pruva,
+    tepe: durum.tepe,
+    yelkenOlcek: +durum.yelkenOlcek.toFixed(2),
+    kavis: +durum.kavis.toFixed(2),
+    egimDeg: durum.egimDeg,
+    govdeUzunluk: gt.boyC
+  };
   return {
     id: 'elit_gemi',
-    ad: 'ELİT GEMİ (Elit Sv.1)',
+    ad: 'ELİT GEMİ',
     anaElit: true,
     olcek: +durum.govdeOlcek.toFixed(2),
     govdeUzunluk: gt.boyC,
     boya: { ...durum.boya },
-    armaDna: {
-      govdeTip: gt.id,
-      direkTip: durum.direkTip,
-      kat: durum.kat,
-      kesim: durum.kesim,
-      yanKanat: durum.yanKanat,
-      pruva: durum.pruva,
-      tepe: durum.tepe,
-      yelkenOlcek: +durum.yelkenOlcek.toFixed(2),
-      kavis: +durum.kavis.toFixed(2),
-      egimDeg: durum.egimDeg,
-      govdeUzunluk: gt.boyC
-    },
+    armaDna,
     dnaOzet: `${durum.direkTip} Direk · ${durum.kat} Kat · ${gt.sinif}`
   };
 }
 function anaElitModAc() {
   durum.anaElitMod = true;
   elitRozetEl?.classList.add('acik');
+  const bazModel = GEMI_MODELLERI.find(x => x.id === 'elit_gemi' || x.anaElit) || GEMI_MODELLERI[3] || GEMI_MODELLERI[0];
   const kayit = anaElitKayitOku();
-  const bazModel = GEMI_MODELLERI.find(x => x.id === 'elit_gemi' || x.anaElit) || GEMI_MODELLERI[5] || GEMI_MODELLERI[0];
-  const kaynak = kayit || bazModel;
+  const kaynak = bazModel?.armaDna ? bazModel : (kayit || bazModel);
   const dna = kaynak?.armaDna || {};
-  const gtId = dna.govdeTip || 'okyanus_hukumdari';
+  const gtId = dna.govdeTip || 'volkan_dovme';
   const gt = GOVDE_TIPLERI.find(g => g.id === gtId) || GOVDE_TIPLERI[0];
   Object.assign(durum, {
     aktifSablonId: 'elit_gemi',
     aktifFavId: null,
     govdeTip: gtId,
-    boya: kaynak?.boya ? { bitis: 'lake', ...kaynak.boya } : { bitis: 'lake', ...gt.boya },
+    boya: kaynak?.boya ? { bitis: 'zirhli', ...kaynak.boya } : { bitis: 'zirhli', ...gt.boya },
     paletId: null,
-    direkTip: dna.direkTip || '4',
+    direkTip: dna.direkTip || '3egik',
     kat: dna.kat || 2,
-    kesim: dna.kesim || 'yelpaze',
+    kesim: dna.kesim || 'duz',
     yanKanat: dna.yanKanat || 'yok',
     pruva: dna.pruva || 'burun',
-    tepe: dna.tepe || 'flama',
-    yelkenOlcek: dna.yelkenOlcek || 1.38,
-    kavis: dna.kavis || 1.30,
+    tepe: dna.tepe || 'imparator',
+    yelkenOlcek: dna.yelkenOlcek || 1.35,
+    kavis: dna.kavis || 0.80,
     egimDeg: dna.egimDeg ?? 6,
-    govdeOlcek: kaynak?.olcek || 1.34
+    govdeOlcek: kaynak?.olcek || 1.22
   });
   sagKapsayici.scale.setScalar(durum.govdeOlcek);
   sSag.gemiOlcek = durum.govdeOlcek;
   surguleriEsitle(); boyaKontrolleriniEsitle(); paletBarCiz(); sablonBarCiz(); govdeBarCiz();
   dnaAktifGuncelle(); sagGovdeYenile(); sagArmaYenile(); boyaUygula(); uiGuncelle();
-  if (elitModDurumEl) elitModDurumEl.textContent = kayit ? 'Özel Kayıt Yüklü' : 'Düzenleniyor';
+  if (elitModDurumEl) elitModDurumEl.textContent = 'ELİT GEMİ Yüklü';
 }
 document.getElementById('btn-ana-elit-mod')?.addEventListener('click', anaElitModAc);
-document.getElementById('btn-ana-elit-kaydet')?.addEventListener('click', e => {
+document.getElementById('btn-ana-elit-kaydet')?.addEventListener('click', async e => {
   const veri = anaElitExportObj();
   try { localStorage.setItem(ANA_ELIT_STORAGE, JSON.stringify(veri)); } catch {}
   durum.anaElitMod = true;
   elitRozetEl?.classList.add('acik');
-  if (elitModDurumEl) elitModDurumEl.textContent = '✓ Oyuna Kaydedildi';
   const btn = e.currentTarget;
-  btn.textContent = '✓ Kaydedildi!';
-  setTimeout(() => { btn.textContent = '💾 Ana Elit Kaydet'; }, 1600);
+  btn.disabled = true;
+  btn.textContent = '⏳ Dağıtılıyor...';
+  let onlineOk = false, dosyaOk = false, oyuncuSay = 0;
+
+  // 1) Online Colyseus Sunucusuna gönder → tüm bağlı kaptanlara anında dağıt!
+  try {
+    const r = await fetch('/api/canli-ozellestirme/ana-elit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(veri)
+    });
+    const j = await r.json();
+    if (j.ok) {
+      onlineOk = true;
+      oyuncuSay = j.oyuncular || 0;
+      CANLI_KANAL?.postMessage(j);
+    }
+  } catch {}
+
+  // 2) Geliştirme ortamındaysa doğrudan shared/ekipman.js kaynak dosyasına da yaz!
+  try {
+    const r2 = await fetch('/api/atolye/ana-elit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(veri)
+    });
+    const j2 = await r2.json();
+    if (j2.ok) dosyaOk = true;
+  } catch {}
+
+  if (!onlineOk) {
+    CANLI_KANAL?.postMessage({
+      surum: Date.now(),
+      anaElit: veri,
+      sonMesaj: '👑 Ana Elit Gemi şekli güncellendi!'
+    });
+  }
+
+  canliOzellestirmeUygula({ anaElit: veri });
+  const ozet = onlineOk
+    ? `✓ Online Dağıtıldı (${oyuncuSay} Kaptan)${dosyaOk ? ' + Kod' : ''}`
+    : dosyaOk
+    ? '✓ Koda Kaydedildi (Sunucu kapalı)'
+    : '✓ Yerel Tarayıcıya Aktarıldı';
+  if (elitModDurumEl) elitModDurumEl.textContent = ozet;
+  toastGoster(
+    onlineOk
+      ? `👑 Ana Elit Gemi şekli güncellendi ve online sunucuda herkese dağıtıldı! (${oyuncuSay} aktif kaptan${dosyaOk ? ' · shared/ekipman.js yazıldı' : ''})`
+      : dosyaOk
+      ? '👑 Ana Elit Gemi shared/ekipman.js içine kaydedildi ve açık oyun sekmelerine aktarıldı! (Online dağıtım için npm run server açık olmalı)'
+      : '👑 Ana Elit Gemi yerel tarayıcıda güncellendi.'
+  );
+  btn.textContent = '✓ Dağıtıldı!';
+  btn.disabled = false;
+  setTimeout(() => { btn.textContent = '🚀 Güncelle & Dağıt'; }, 1800);
 });
 document.getElementById('btn-ana-elit-json')?.addEventListener('click', e => {
   navigator.clipboard?.writeText(JSON.stringify(anaElitExportObj(), null, 2)).catch(() => {});
@@ -312,9 +378,18 @@ document.getElementById('btn-ana-elit-json')?.addEventListener('click', e => {
   btn.textContent = '✓ JSON Kopyalandı!';
   setTimeout(() => { btn.textContent = '📋 Ana Elit JSON Kopyala'; }, 1600);
 });
-document.getElementById('btn-ana-elit-sifirla')?.addEventListener('click', () => {
+document.getElementById('btn-ana-elit-sifirla')?.addEventListener('click', async () => {
   try { localStorage.removeItem(ANA_ELIT_STORAGE); } catch {}
+  try {
+    const r = await fetch('/api/canli-ozellestirme/ana-elit-sifirla', { method: 'POST' });
+    const j = await r.json();
+    if (j.ok) CANLI_KANAL?.postMessage(j);
+  } catch {
+    CANLI_KANAL?.postMessage({ surum: Date.now(), anaElit: null, sonMesaj: '↺ Ana Elit Gemi varsayılana döndürüldü!' });
+  }
+  canliOzellestirmeUygula({ anaElit: null });
   if (elitModDurumEl) elitModDurumEl.textContent = 'Varsayılan';
+  toastGoster('↺ Ana Elit Gemi varsayılan tasarımına döndürüldü ve dağıtıldı!');
   anaElitModAc();
 });
 
@@ -656,18 +731,124 @@ function sablonBarCiz() {
   }));
 }
 
-// Özel Yelken & Gemi Mağaza Ekleme
+// ---- ELİT YELKEN SEVİYELERİ (GEÇMİŞE DÖNÜK GÜNCELLE + N+1 YENİ SEVİYE → DİREKT OYUNA & ONLİNE SUNUCUYA DAĞITIM!) ----
 const yelkenAdInput = document.getElementById('yelken-ad-input');
+const yelkenRenkInput = document.getElementById('yelken-renk-input');
+const yelkenAciklamaInput = document.getElementById('yelken-aciklama-input');
+const cbYelkenGorselUygula = document.getElementById('cb-yelken-gorsel-uygula');
 const yelkenEkleBtn = document.getElementById('btn-yelken-ekle');
+const elitSvIzgara = document.getElementById('elit-sv-izgara');
+const elitSvToplamEl = document.getElementById('elit-sv-toplam');
+const elitSvYeniBtn = document.getElementById('btn-elit-sv-yeni');
+const elitSvBaslikEl = document.getElementById('elit-sv-baslik');
+const elitSvKodEl = document.getElementById('elit-sv-kod');
 const ozelYelkenListeEl = document.getElementById('ozel-yelken-liste');
+
 const ozelYelkenleriOku = () => { try { const a = JSON.parse(localStorage.getItem(OZEL_YELKEN_STORAGE) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
 const ozelYelkenleriYaz = arr => { try { localStorage.setItem(OZEL_YELKEN_STORAGE, JSON.stringify(arr)); } catch {} };
+
+// Elit Seviyeler çalışma kopyası (1..N · sunucudan canlı veri gelince otomatik eşitlenir)
+let elitYelkenListe = OZEL_YELKEN_PAKETLERI
+  .filter(p => !String(p.id || '').startsWith('sat_yelken_'))
+  .map((p, i) => ({ ...p, elitSira: p.elitSira || (i + 1) }));
+let elitSvMod = 'mevcut'; // 'mevcut' | 'yeni'
+let elitSeciliSira = elitYelkenListe[0]?.elitSira || 1;
+
+function gorselWebpCevir(srcUrl) {
+  return new Promise((ok, red) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+      ok({ dataUrl: c.toDataURL('image/webp', 0.85), temelRenk: baskinRenkBul(img) });
+    };
+    img.onerror = () => red(new Error('Görsel okunamadı'));
+    img.src = srcUrl;
+  });
+}
+
+function elitSvFormDoldur(gemiyeGiy = false) {
+  const sonrakiNo = elitYelkenListe.length + 1;
+  if (elitSvToplamEl) elitSvToplamEl.textContent = `${elitYelkenListe.length} Seviye`;
+  if (elitSvYeniBtn) elitSvYeniBtn.textContent = `＋ ${sonrakiNo}. Seviye Yeni Elit Yelken Oluştur`;
+
+  if (elitSvMod === 'yeni') {
+    if (elitSvBaslikEl) elitSvBaslikEl.textContent = `＋ ${sonrakiNo}. Seviye Yeni Elit Yelken`;
+    if (elitSvKodEl) elitSvKodEl.textContent = `elit_sv${sonrakiNo}.webp`;
+    if (yelkenAdInput && !yelkenAdInput.value.trim()) yelkenAdInput.value = '';
+    if (yelkenRenkInput) yelkenRenkInput.value = '#ffe278';
+    if (yelkenAciklamaInput) yelkenAciklamaInput.value = `${sonrakiNo}. Seviye Elit Yelken — Özel koleksiyon sancağı.`;
+    if (yelkenEkleBtn) yelkenEkleBtn.textContent = `🚀 ${sonrakiNo}. Elit Seviyeyi Ekle (Online Dağıt)`;
+  } else {
+    const p = elitYelkenListe.find(x => x.elitSira === elitSeciliSira) || elitYelkenListe[0];
+    if (!p) return;
+    elitSeciliSira = p.elitSira;
+    if (elitSvBaslikEl) elitSvBaslikEl.textContent = `✏️ ${p.elitSira}. Elit Seviyeyi Güncelle`;
+    if (elitSvKodEl) elitSvKodEl.textContent = `${p.gorselId}.webp`;
+    if (yelkenAdInput) yelkenAdInput.value = p.ad || '';
+    if (yelkenRenkInput) yelkenRenkInput.value = p.renkKod || '#ffe278';
+    if (yelkenAciklamaInput) yelkenAciklamaInput.value = p.aciklama || '';
+    if (yelkenEkleBtn) yelkenEkleBtn.textContent = `🚀 ${p.elitSira}. Elit Seviyeyi Güncelle (Online Dağıt)`;
+    if (gemiyeGiy && PAKETLER[p.gorselId]) {
+      durum.paketId = p.gorselId;
+      paketBarCiz();
+      yelkenUygula();
+      uiGuncelle();
+    }
+  }
+}
+
+function elitSvIzgaraCiz() {
+  if (!elitSvIzgara) return;
+  elitSvIzgara.innerHTML = elitYelkenListe.map(p => {
+    const url = p.gorselUrl || YELKEN_GORSEL_URL[p.gorselId] || '';
+    const aktif = elitSvMod === 'mevcut' && elitSeciliSira === p.elitSira;
+    return `<button class="elit-sv-kart${aktif ? ' aktif' : ''}" data-elitsira="${p.elitSira}" title="${p.elitSira}. Seviye · ${p.ad} (Seçip geçmişe dönük güncelleyebilirsin)">
+      <img src="${url}" alt="">
+      <div style="min-width:0;flex:1">
+        <b style="color:${p.renkKod || '#ffe278'}">${p.elitSira}. ${p.ad}</b>
+        <small>${p.gorselId}.webp</small>
+      </div>
+    </button>`;
+  }).join('');
+  elitSvIzgara.querySelectorAll('[data-elitsira]').forEach(btn => btn.addEventListener('click', () => {
+    elitSvMod = 'mevcut';
+    elitSeciliSira = Number(btn.dataset.elitsira);
+    elitSvIzgaraCiz();
+    elitSvFormDoldur(true);
+  }));
+}
+
+elitSvYeniBtn?.addEventListener('click', () => {
+  elitSvMod = 'yeni';
+  elitSvIzgaraCiz();
+  elitSvFormDoldur(false);
+  yelkenAdInput?.focus();
+});
+
 function ozelYelkenListeCiz() {
   if (!ozelYelkenListeEl) return;
-  ozelYelkenListeEl.innerHTML = ozelYelkenleriOku().map(y =>
-    `<span class="oy-cip">★ ${y.ad}<button data-oysil="${y.id}">×</button></span>`
+  const kayitlar = ozelYelkenleriOku();
+  if (!kayitlar.length) { ozelYelkenListeEl.innerHTML = ''; return; }
+  ozelYelkenListeEl.innerHTML = `<div style="width:100%;font-size:9px;color:#b8c8bc;margin-top:2px">Önceki yerel yüklemeler (tıkla → 3D gemiye al &amp; Elit Seviye olarak yayınla):</div>` + kayitlar.map(y =>
+    `<span class="oy-cip" data-oysec="${y.id}" title="Tıkla: 3D gemiye giy ve Elit Seviye formuna al">★ ${y.ad}<button data-oysil="${y.id}" title="Yerel listeden kaldır">×</button></span>`
   ).join('');
-  ozelYelkenListeEl.querySelectorAll('[data-oysil]').forEach(b => b.addEventListener('click', () => {
+  ozelYelkenListeEl.querySelectorAll('[data-oysec]').forEach(el => el.addEventListener('click', ev => {
+    if (ev.target?.dataset?.oysil) return;
+    const y = ozelYelkenleriOku().find(x => x.id === el.dataset.oysec);
+    if (!y) return;
+    if (PAKETLER[y.id]) {
+      durum.paketId = y.id;
+      paketBarCiz(); yelkenUygula(); uiGuncelle();
+    }
+    if (yelkenAdInput) yelkenAdInput.value = y.ad || '';
+    if (cbYelkenGorselUygula) cbYelkenGorselUygula.checked = true;
+    toastGoster(`⛵ "${y.ad}" 3D gemiye alındı! Yukarıdan bir Elit Seviye (veya +Yeni Seviye) seçip "Elit Seviyeyi Güncelle" butonuna bas.`);
+  }));
+  ozelYelkenListeEl.querySelectorAll('[data-oysil]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
     ozelYelkenleriYaz(ozelYelkenleriOku().filter(x => x.id !== b.dataset.oysil));
     ozelYelkenListeCiz();
   }));
@@ -679,25 +860,139 @@ for (const y of ozelYelkenleriOku()) {
     PAKETLER[y.id] = { gorselId: y.id, etiket: '★ ' + y.ad.slice(0, 10), temelRenk: y.temelRenk || '#382a20', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'pusula', dosyaAd: y.ad };
   }
 }
-yelkenEkleBtn?.addEventListener('click', () => {
-  const p = PAKETLER[durum.paketId], srcUrl = p ? YELKEN_GORSEL_URL[p.gorselId] : null;
-  if (!p || !srcUrl) return;
-  const ad = (yelkenAdInput?.value || '').trim() || 'Özel Sancak';
-  const img = new Image(); img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    const c = document.createElement('canvas');
-    const oran = Math.min(1, 512 / Math.max(img.width || 1, img.height || 1));
-    c.width = Math.max(64, Math.round((img.width || 512) * oran));
-    c.height = Math.max(64, Math.round((img.height || 512) * oran));
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const liste = ozelYelkenleriOku();
-    liste.push({ id: 'sat_yelken_' + Date.now().toString(36), ad, kisaAd: '★ ' + ad, dataUrl: c.toDataURL('image/webp', 0.84), temelRenk: p.temelRenk || baskinRenkBul(img), renkKod: '#ffd875', aciklama: `${ad} — Özel koleksiyon sancağı.` });
-    ozelYelkenleriYaz(liste); ozelYelkenListeCiz();
-    if (yelkenAdInput) yelkenAdInput.value = '';
-    yelkenEkleBtn.textContent = '✓ Eklendi!';
-    setTimeout(() => { yelkenEkleBtn.textContent = '+ Mağazaya Ekle'; }, 1500);
+
+yelkenEkleBtn?.addEventListener('click', async () => {
+  const ad = (yelkenAdInput?.value || '').trim();
+  const renkKod = yelkenRenkInput?.value || '#ffe278';
+  const aciklama = (yelkenAciklamaInput?.value || '').trim();
+  const aktifPkt = PAKETLER[durum.paketId];
+  const aktifSrcUrl = aktifPkt ? YELKEN_GORSEL_URL[aktifPkt.gorselId] : null;
+  const gorselDegissinMi = elitSvMod === 'yeni' || !!cbYelkenGorselUygula?.checked;
+
+  let webpDataUrl = null;
+  let baskinRenk = aktifPkt?.temelRenk || '#241e18';
+  if (gorselDegissinMi) {
+    if (!aktifSrcUrl) {
+      toastGoster('Önce bir sancak görseli seç veya ekrana sürükle-bırak!', true);
+      return;
+    }
+    try {
+      const sonuc = await gorselWebpCevir(aktifSrcUrl);
+      webpDataUrl = sonuc.dataUrl;
+      baskinRenk = sonuc.temelRenk || baskinRenk;
+    } catch {
+      toastGoster('Seçili sancak görseli WebP formatına çevrilemedi!', true);
+      return;
+    }
+  }
+
+  let hedefId, hedefSira, hedefAd;
+  if (elitSvMod === 'yeni') {
+    hedefSira = elitYelkenListe.length + 1;
+    hedefId = `elit_sv${hedefSira}`;
+    hedefAd = ad || `${hedefSira}. Seviye Elit Yelken`;
+    elitYelkenListe.push({
+      id: hedefId, elitSira: hedefSira, ad: hedefAd, kisaAd: `${hedefSira} · ${hedefAd.slice(0, 14)}`,
+      fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci', gorselId: hedefId,
+      temelRenk: baskinRenk, amblem: renkKod, amblem2: '#ffffff', desen: 'tac',
+      renkKod, aciklama: aciklama || `${hedefSira}. Seviye Elit Yelken.`
+    });
+    elitSvMod = 'mevcut';
+    elitSeciliSira = hedefSira;
+  } else {
+    const p = elitYelkenListe.find(x => x.elitSira === elitSeciliSira);
+    if (!p) return;
+    hedefId = p.gorselId;
+    hedefSira = p.elitSira;
+    if (ad) { p.ad = ad; p.kisaAd = `${p.elitSira} · ${ad.slice(0, 14)}`; }
+    hedefAd = p.ad;
+    p.renkKod = renkKod;
+    if (aciklama) p.aciklama = aciklama;
+    if (gorselDegissinMi) p.temelRenk = baskinRenk;
+  }
+
+  yelkenEkleBtn.disabled = true;
+  yelkenEkleBtn.textContent = '⏳ Güncelleniyor & Dağıtılıyor...';
+  const payload = {
+    liste: elitYelkenListe,
+    yeniGorselId: webpDataUrl ? hedefId : null,
+    imageDataUrl: webpDataUrl,
+    degisenSira: hedefSira,
+    degisenAd: hedefAd
   };
-  img.src = srcUrl;
+
+  let onlineOk = false, dosyaOk = false, oyuncuSay = 0;
+
+  // 1) Online sunucuya yaz + tüm bağlı kaptanlara anında broadcast et!
+  try {
+    const r = await fetch('/api/canli-ozellestirme/yelken', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (j.ok) {
+      onlineOk = true;
+      oyuncuSay = j.oyuncular || 0;
+      if (Array.isArray(j.elitYelkenler)) elitYelkenListe = j.elitYelkenler.map(x => ({ ...x }));
+      CANLI_KANAL?.postMessage(j);
+    }
+  } catch {}
+
+  // 2) Geliştirme ortamındaysa doğrudan assets/yelkenler/*.webp ve client/src/envanter.js içine yaz!
+  try {
+    const r2 = await fetch('/api/atolye/yelken', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const j2 = await r2.json();
+    if (j2.ok) dosyaOk = true;
+  } catch {}
+
+  if (webpDataUrl) {
+    const img = new Image(); img.src = webpDataUrl;
+    ozelYelkenGorseliKaydet(hedefId, img, webpDataUrl);
+    PAKETLER[hedefId] = {
+      gorselId: hedefId,
+      etiket: `${hedefSira} · ${hedefAd.slice(0, 11)}`,
+      temelRenk: baskinRenk, amblem: renkKod, amblem2: '#ffffff', desen: 'tac'
+    };
+    durum.paketId = hedefId;
+  } else if (PAKETLER[hedefId]) {
+    PAKETLER[hedefId].etiket = `${hedefSira} · ${hedefAd.slice(0, 11)}`;
+  }
+
+  if (!onlineOk) {
+    const yerelListe = elitYelkenListe.map(p => (p.gorselId === hedefId && webpDataUrl) ? { ...p, dataUrl: webpDataUrl } : p);
+    CANLI_KANAL?.postMessage({
+      surum: Date.now(),
+      elitYelkenler: yerelListe,
+      sonMesaj: `⛵ ${hedefSira}. Seviye Elit Yelken güncellendi: ${hedefAd}!`
+    });
+  }
+
+  // Eğer önceki yerel listede aynı isimle eklenmiş eski kayıt varsa çakışmayı temizle
+  const kalanYerel = ozelYelkenleriOku().filter(x => (x.ad || '').toLowerCase() !== hedefAd.toLowerCase());
+  if (kalanYerel.length !== ozelYelkenleriOku().length) {
+    ozelYelkenleriYaz(kalanYerel);
+    ozelYelkenListeCiz();
+  }
+
+  paketBarCiz();
+  elitSvIzgaraCiz();
+  elitSvFormDoldur(false);
+  yelkenUygula();
+  uiGuncelle();
+
+  toastGoster(
+    onlineOk
+      ? `⛵ ${hedefSira}. Seviye (${hedefAd}) güncellendi ve online sunucuda herkese dağıtıldı! (${oyuncuSay} aktif kaptan${dosyaOk ? ' · koda işlendi' : ''})`
+      : dosyaOk
+      ? `⛵ ${hedefSira}. Seviye (${hedefAd}) koda & assets klasörüne yazıldı ve açık oyun sekmelerine aktarıldı!`
+      : `⛵ ${hedefSira}. Seviye (${hedefAd}) açık oyun sekmelerine aktarıldı! (Kalıcı yazım için npm run dev veya npm run server açık olmalı)`
+  );
+  yelkenEkleBtn.disabled = false;
 });
 
 const gemiAdInput = document.getElementById('gemi-ad-input');
@@ -949,16 +1244,49 @@ sablonBarCiz();
 govdeBarCiz();
 ozelYelkenListeCiz();
 ozelGemiListeCiz();
+elitSvIzgaraCiz();
+elitSvFormDoldur(false);
 dnaBarlariCiz();
 paketBarCiz();
 favoriListeCiz();
 sagGovdeYenile();
 sagArmaYenile();
 gorunumUygula();
-yelkenGorselleriHazir(() => gorunumUygula());
+yelkenGorselleriHazir(() => { gorunumUygula(); elitSvIzgaraCiz(); });
 slotOnerisiniUygula(0, false);
 npcAileUiCiz();
 uiGuncelle();
+
+// Sunucuda daha önce yayınlanmış canlı Ana Elit & Elit Yelken Seviyelerini otomatik çek
+fetch('/api/canli-ozellestirme', { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    if (!d || !d.ok) return;
+    if (d.anaElit) canliOzellestirmeUygula({ anaElit: d.anaElit });
+    if (Array.isArray(d.elitYelkenler) && d.elitYelkenler.length) {
+      elitYelkenListe = d.elitYelkenler.map(x => ({ ...x }));
+      canliOzellestirmeUygula({ elitYelkenler: d.elitYelkenler }, () => {
+        for (const p of elitYelkenListe) {
+          if (p.gorselUrl) {
+            PAKETLER[p.gorselId] = {
+              gorselId: p.gorselId,
+              etiket: `${p.elitSira} · ${p.ad.slice(0, 11)}`,
+              temelRenk: p.temelRenk || '#241e18',
+              amblem: p.amblem || '#ffe278',
+              amblem2: p.amblem2 || '#ffffff',
+              desen: p.desen || 'tac'
+            };
+          }
+        }
+        paketBarCiz();
+        elitSvIzgaraCiz();
+        yelkenUygula();
+      });
+      elitSvIzgaraCiz();
+      elitSvFormDoldur(false);
+    }
+  })
+  .catch(() => {});
 
 let T = 0, fr = 0, seyirX = 0, seyirZ = 0, fpsOrt = 30, sonKareMs = 0, donguRaf = 0;
 const fpsRozet = document.getElementById('fps-rozet');

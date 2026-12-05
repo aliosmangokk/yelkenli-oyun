@@ -914,10 +914,10 @@ export function govdeBoyaUygula(boya) {
   if (M.guverte.map && M.guverte.map !== guverte) M.guverte.map.dispose();
   M.guverte.map = guverteDokusu(guvRenk); M.guverte.map.anisotropy = 8; M.guverte.needsUpdate = true;
   M.kahve.color.set(guvRenk).multiplyScalar(.72);
-  M.altin.color.set(boya.susleme);
+  M.altin.color.set(boya.susleme || boya.serit || '#e5ba4c');
   M.altin.metalness = bitis === 'zirhli' ? .72 : .58;
   M.altin.roughness = bitis === 'lake' ? .28 : .35;
-  M.siyah.color.set(boya.direk);
+  M.siyah.color.set(boya.direk || '#141214');
 }
 
 // Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).

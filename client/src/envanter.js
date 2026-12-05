@@ -149,6 +149,102 @@ export const OZEL_YELKEN_PAKETLERI = [
 ];
 // <<<ELIT_YELKENLER_BITIS>>>
 
+// Ana Elit Gemi'nin başlangıç varsayılan tasarım kopyası (sıfırlama ve canlı güncelleme için)
+const VARSAYILAN_ANA_ELIT = (() => {
+  const m = GEMI_MODELLERI.find(x => x.id === 'elit_gemi' || x.anaElit);
+  if (!m) return null;
+  return {
+    olcek: m.olcek,
+    govdeUzunluk: m.govdeUzunluk,
+    boya: m.boya ? JSON.parse(JSON.stringify(m.boya)) : null,
+    armaDna: m.armaDna ? JSON.parse(JSON.stringify(m.armaDna)) : null,
+    dnaOzet: m.dnaOzet || ''
+  };
+})();
+
+export function anaElitCanliUygula(veri) {
+  const m = GEMI_MODELLERI.find(x => x.id === 'elit_gemi' || x.anaElit);
+  if (!m) return false;
+  const kaynak = veri || VARSAYILAN_ANA_ELIT;
+  if (!kaynak) return false;
+  if (typeof kaynak.olcek === 'number' && Number.isFinite(kaynak.olcek)) m.olcek = +kaynak.olcek.toFixed(2);
+  if (typeof kaynak.govdeUzunluk === 'number' && Number.isFinite(kaynak.govdeUzunluk)) m.govdeUzunluk = +kaynak.govdeUzunluk.toFixed(2);
+  if (kaynak.boya && typeof kaynak.boya === 'object') m.boya = { ...kaynak.boya };
+  if (kaynak.armaDna && typeof kaynak.armaDna === 'object') {
+    m.armaDna = { ...kaynak.armaDna, boya: m.boya || kaynak.armaDna.boya };
+    if (m.govdeUzunluk && !m.armaDna.govdeUzunluk) m.armaDna.govdeUzunluk = m.govdeUzunluk;
+  }
+  if (typeof kaynak.dnaOzet === 'string' && kaynak.dnaOzet.trim()) m.dnaOzet = kaynak.dnaOzet;
+  return true;
+}
+
+export function canliOzellestirmeUygula(veri, gorselYuklendiCb = null) {
+  if (!veri || typeof veri !== 'object') return { anaDegisti: false, yelkenDegisti: false };
+  let anaDegisti = false;
+  let yelkenDegisti = false;
+
+  if ('anaElit' in veri) {
+    anaDegisti = anaElitCanliUygula(veri.anaElit);
+  }
+
+  if (Array.isArray(veri.elitYelkenler) && veri.elitYelkenler.length) {
+    const yeniListe = veri.elitYelkenler.map((p, idx) => {
+      const sira = Math.max(1, Number(p?.elitSira) || (idx + 1));
+      const gid = p?.gorselId || p?.id || `elit_sv${sira}`;
+      return {
+        id: p?.id || gid,
+        elitSira: sira,
+        ad: p?.ad || `${sira}. Seviye Elit Yelken`,
+        kisaAd: p?.kisaAd || `${sira} · ${String(p?.ad || 'Elit').slice(0, 14)}`,
+        fiyat: Number(p?.fiyat) || 80,
+        minFiyat: Number(p?.minFiyat) || 80,
+        maxFiyat: Number(p?.maxFiyat) || 250,
+        para: 'inci',
+        gorselId: gid,
+        temelRenk: p?.temelRenk || '#241e18',
+        amblem: p?.amblem || '#ffe278',
+        amblem2: p?.amblem2 || '#ffffff',
+        desen: p?.desen || 'tac',
+        renkKod: p?.renkKod || '#ffe278',
+        aciklama: p?.aciklama || `${sira}. Seviye Elit Yelken.`,
+        ...(p?.gorselUrl ? { gorselUrl: p.gorselUrl, gorselSurum: p.gorselSurum || 0 } : {})
+      };
+    });
+    OZEL_YELKEN_PAKETLERI.length = 0;
+    OZEL_YELKEN_PAKETLERI.push(...yeniListe);
+    yelkenDegisti = true;
+
+    let bekleyen = 0;
+    for (const p of yeniListe) {
+      const src = p.gorselUrl || p.dataUrl;
+      if (!src) continue;
+      if (YELKEN_GORSEL_URL[p.gorselId] === src) continue;
+      bekleyen++;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ozelYelkenGorseliKaydet(p.gorselId, img, src);
+        bekleyen--;
+        if (bekleyen <= 0) gorselYuklendiCb?.();
+      };
+      img.onerror = () => {
+        bekleyen--;
+        if (bekleyen <= 0) gorselYuklendiCb?.();
+      };
+      img.src = src;
+      ozelYelkenGorseliKaydet(p.gorselId, img, src);
+    }
+    if (bekleyen === 0) gorselYuklendiCb?.();
+  }
+  return { anaDegisti, yelkenDegisti };
+}
+
+// Çevrimdışı/yerel fallback: Atölye'den kaydedilen Ana Elit tasarımı varsa başlangıçta uygula (sunucu canlı verisi gelince üzerine yazar!)
+try {
+  const yerelAnaElit = JSON.parse(localStorage.getItem('yelkenli_ana_elit_tasarim_v1') || 'null');
+  if (yerelAnaElit && yerelAnaElit.armaDna) anaElitCanliUygula(yerelAnaElit);
+} catch {}
+
 // Gemi Atölyesi'nden "+ Gemi Ekle" ile eklenen özel gemileri otomatik olarak Tersane > Gemiler vitrinine yükle!
 try {
   const ozelGemiler = JSON.parse(localStorage.getItem('yelkenli_ozel_gemiler_v1') || '[]');
@@ -165,21 +261,24 @@ try {
   }
 } catch {}
 
-// Gemi Atölyesi'nden "Sadece Yelken Ekle" ile yayınlanan yelkenleri otomatik olarak SADECE Satılan Yelkenler vitrinine yükle!
+// Eski yerel yelken kayıtları varsa geçerli elitSira numarasıyla ekle (sunucu canlı listesi gelince güncellenir)
 try {
   const ozelYelkenler = JSON.parse(localStorage.getItem('yelkenli_ozel_yelkenler_v1') || '[]');
   if (Array.isArray(ozelYelkenler)) {
     for (const y of ozelYelkenler) {
       if (!y?.id || !y?.dataUrl) continue;
+      if (OZEL_YELKEN_PAKETLERI.some(p => p.id === y.id)) continue;
       const img = new Image();
       img.src = y.dataUrl;
       ozelYelkenGorseliKaydet(y.id, img, y.dataUrl);
+      const sira = OZEL_YELKEN_PAKETLERI.length + 1;
       OZEL_YELKEN_PAKETLERI.push({
         id: y.id,
+        elitSira: sira,
         ad: y.ad || 'Özel Sancak',
-        kisaAd: y.kisaAd || ('★ ' + (y.ad || 'Özel Sancak')),
-        fiyat: 120,
-        minFiyat: 25,
+        kisaAd: `${sira} · ${String(y.ad || 'Özel').slice(0, 14)}`,
+        fiyat: 80,
+        minFiyat: 80,
         maxFiyat: 250,
         para: 'inci',
         gorselId: y.id,
@@ -323,6 +422,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
   const floatVitrinEl = document.getElementById('env-float-vitrin');
+  const govdeBoyaEl = document.getElementById('env-govde-boya');
   const kusbakisiAlanEl = document.getElementById('kusbakisi-alan');
   const altTepsiEl = document.getElementById('env-alt-tepsi');
   const vitrinIpucu = document.getElementById('vitrin-alt-ipucu');
@@ -1102,7 +1202,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     }).join('');
 
     const elitUyari = !elitGemiVar
-      ? `<div style="margin-bottom:8px;padding:8px 12px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 12px/1.35 var(--serif);letter-spacing:.35px;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak 10 Seviye Elit Yelkenlerin kilidini aç.</div>`
+      ? `<div style="margin-bottom:8px;padding:8px 12px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 12px/1.35 var(--serif);letter-spacing:.35px;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
       : '';
 
     floatVitrinEl.innerHTML = `
@@ -1110,7 +1210,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       <div class="fv-ust" style="flex-direction:column;align-items:stretch;gap:8px">
         <div class="fv-baslik" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
           <b style="color:${paket.renkKod}">${paket.elitSira}. Seviye · ${paket.ad} (SV.1 → SV.3)</b>
-          <small>10 Seviye Elit Yelken Koleksiyonu · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
+          <small>${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelken Koleksiyonu · İnci: <b style="color:#8ceeff">${bakiyeInci}</b> · Gemi: <b>${aktifKap.gemiAd}</b></small>
         </div>
         <div class="fv-araclar" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%">
           ${paketButonlar}
@@ -1157,17 +1257,143 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     }));
   }
 
+  // ---- 3 Renkli Ana Elit Gemi Gövde Boyası Sekmesi (Yalnızca ELİT GEMİ için!) ----
+  let boyaPortreTm = 0;
+  function elitVarsayilanBoyaAl() {
+    const elitModel = GEMI_MODELLERI.find(m => m.id === 'elit_gemi' || m.anaElit);
+    const baz = elitModel?.boya || elitModel?.armaDna?.boya || {
+      id: 'obsidyen_kor', ad: 'Obsidyen & Kor', bitis: 'zirhli',
+      govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d'
+    };
+    return {
+      bitis: baz.bitis || 'zirhli',
+      govde: baz.govde || '#141214',
+      guverte: baz.guverte || '#241a18',
+      serit: baz.serit || '#d65a28',
+      susleme: baz.susleme || baz.serit || '#ff8a48',
+      direk: baz.direk || '#0e0c0d'
+    };
+  }
+
+  function govdeBoyasiCiz() {
+    if (!govdeBoyaEl) return;
+    const elitAktif = (profil?.veri?.gemiModeli || 'salopa') === 'elit_gemi';
+    const elitSahip = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
+    const vars = elitVarsayilanBoyaAl();
+    const mevcut = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };
+    const bitis = mevcut.bitis || 'zirhli';
+    const bitisAd = bitis === 'lake' ? 'Parlak Lake' : bitis === 'zirhli' ? 'Zırhlı Metalik' : 'Eskitme Ahşap';
+    const dis = elitAktif ? '' : 'disabled';
+
+    const kilitBanner = !elitAktif
+      ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için geçerlidir.${elitSahip ? ' Tersane [B] → Gemiler sekmesinden <b>ELİT GEMİ</b> kuşanarak boyamayı açabilirsin.' : ' Önce Tersane [B] → Gemiler sekmesinden <b>ELİT GEMİ</b> satın alıp kuşanmalısın.'}</div>`
+      : '';
+
+    govdeBoyaEl.innerHTML = `
+      <div class="egb-baslik">
+        <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gövde Boyası</b>
+        <small id="egb-bitis-etiket">${elitAktif ? bitisAd : 'Kilitli · Sadece ELİT GEMİ'}</small>
+      </div>
+      ${kilitBanner}
+      <div class="egb-bitis-bar">
+        <button type="button" class="egb-bitis-btn${bitis === 'eskitme' ? ' aktif' : ''}" data-egb-bitis="eskitme" ${dis}>Eskitme Ahşap</button>
+        <button type="button" class="egb-bitis-btn${bitis === 'lake' ? ' aktif' : ''}" data-egb-bitis="lake" ${dis}>Parlak Lake</button>
+        <button type="button" class="egb-bitis-btn${bitis === 'zirhli' ? ' aktif' : ''}" data-egb-bitis="zirhli" ${dis}>Zırhlı Metalik</button>
+      </div>
+      <div class="egb-renk-grid">
+        <label class="egb-renk-kutu">
+          <span>Gövde</span>
+          <input type="color" id="egb-c-govde" value="${mevcut.govde}" ${dis}>
+          <small id="egb-h-govde">${mevcut.govde.toUpperCase()}</small>
+        </label>
+        <label class="egb-renk-kutu">
+          <span>Güverte</span>
+          <input type="color" id="egb-c-guverte" value="${mevcut.guverte}" ${dis}>
+          <small id="egb-h-guverte">${mevcut.guverte.toUpperCase()}</small>
+        </label>
+        <label class="egb-renk-kutu">
+          <span>Şerit &amp; Altın</span>
+          <input type="color" id="egb-c-serit" value="${mevcut.serit}" ${dis}>
+          <small id="egb-h-serit">${mevcut.serit.toUpperCase()}</small>
+        </label>
+      </div>
+      <div class="egb-alt">
+        <span>🎨 Renk seçerken Ana ELİT GEMİ gövdesi 3D olarak anında boyanır ve otomatik kaydedilir.</span>
+        <button type="button" class="egb-sifirla" id="egb-sifirla" ${dis}>↺ Varsayılana Dön</button>
+      </div>`;
+
+    if (!elitAktif) return;
+
+    const uygulaElitBoya = (yeniBoya, portreAninda = false) => {
+      const temiz = {
+        id: 'elit_ozel',
+        ad: 'Özel Elit Boya',
+        bitis: yeniBoya.bitis || 'zirhli',
+        govde: yeniBoya.govde || vars.govde,
+        guverte: yeniBoya.guverte || vars.guverte,
+        serit: yeniBoya.serit || vars.serit,
+        susleme: yeniBoya.serit || vars.susleme,
+        direk: vars.direk || '#0e0c0d'
+      };
+      if (profil?.veri) {
+        profil.veri.elitGovdeBoya = temiz;
+        profil.kaydet?.();
+      }
+      govdeTakildi(temiz, true);
+      clearTimeout(boyaPortreTm);
+      if (portreAninda) portreGuncelle?.();
+      else boyaPortreTm = setTimeout(() => portreGuncelle?.(), 110);
+    };
+
+    govdeBoyaEl.querySelectorAll('[data-egb-bitis]').forEach(btn => btn.addEventListener('click', () => {
+      const b = btn.dataset.egbBitis;
+      const guncel = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}), bitis: b };
+      uygulaElitBoya(guncel, true);
+      govdeBoyasiCiz();
+    }));
+
+    const baglaRenk = (inpId, hexId, alan) => {
+      const inp = govdeBoyaEl.querySelector('#' + inpId);
+      const hex = govdeBoyaEl.querySelector('#' + hexId);
+      inp?.addEventListener('input', () => {
+        if (hex) hex.textContent = inp.value.toUpperCase();
+        const guncel = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}), [alan]: inp.value };
+        if (alan === 'serit') guncel.susleme = inp.value;
+        uygulaElitBoya(guncel, false);
+      });
+    };
+    baglaRenk('egb-c-govde', 'egb-h-govde', 'govde');
+    baglaRenk('egb-c-guverte', 'egb-h-guverte', 'guverte');
+    baglaRenk('egb-c-serit', 'egb-h-serit', 'serit');
+
+    govdeBoyaEl.querySelector('#egb-sifirla')?.addEventListener('click', () => {
+      if (profil?.veri) {
+        profil.veri.elitGovdeBoya = null;
+        profil.kaydet?.();
+      }
+      govdeTakildi({ ...vars, id: 'obsidyen_kor', ad: 'Obsidyen & Kor' }, false);
+      govdeBoyasiCiz();
+    });
+  }
+
   function ciz() {
     yuvalariCiz();
     const yelkenMod = aktifFiltre === 'yelken' || aktifFiltre === 'floatvitrin';
     const topMod = aktifFiltre === 'top';
+    const govdeMod = aktifFiltre === 'govde';
     // Topların yerleşim şeması YALNIZCA "Toplar" sekmesinde gösterilir!
     if (kusbakisiAlanEl) kusbakisiAlanEl.style.display = topMod ? '' : 'none';
     if (altTepsiEl) altTepsiEl.style.display = topMod ? '' : 'none';
     if (floatVitrinEl) floatVitrinEl.classList.toggle('acik', yelkenMod);
+    if (govdeBoyaEl) govdeBoyaEl.classList.toggle('acik', govdeMod);
     if (izgara) izgara.style.display = topMod ? 'grid' : 'none';
     if (yelkenMod) {
       if (acik) floatVitriniCiz();
+      if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
+      return;
+    }
+    if (govdeMod) {
+      if (acik) govdeBoyasiCiz();
       if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
       return;
     }

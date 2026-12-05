@@ -4,8 +4,9 @@ import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
-  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk
+  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk, YELKEN_GORSEL_URL
 } from './gemi.js';
+import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
 
@@ -263,9 +264,13 @@ export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
   if (!ym || !yd) return;
   const pktId = opt.yelkenPaket || '';
   const f = Math.max(0, Math.min(1, opt.yelkenFloat ?? .22));
-  const pkt = UZAK_PAKET_RENK[pktId];
-  if (pkt) {
-    const d = uzakFloatDokuAl(pktId, pkt, f);
+  const elitPkt = pktId ? OZEL_YELKEN_PAKETLERI.find(p => p.id === pktId || p.gorselId === pktId) : null;
+  const pkt = elitPkt
+    ? { temelRenk: elitPkt.temelRenk || '#241e18', amblem: elitPkt.amblem || '#ffe278', amblem2: elitPkt.amblem2 || '#ffffff', desen: elitPkt.desen || 'tac' }
+    : UZAK_PAKET_RENK[pktId] || (pktId && YELKEN_GORSEL_URL[pktId] ? { temelRenk: opt.yelken || '#241e18', amblem: '#ffe278', amblem2: '#ffffff', desen: 'tac' } : null);
+  const gorselId = elitPkt?.gorselId || pktId;
+  if (pkt && gorselId) {
+    const d = uzakFloatDokuAl(gorselId, pkt, f);
     ym.map = ym.emissiveMap = d;
     ym.color.set(0xffffff);
     const parlak = f < .10 ? .36 : f < .28 ? .14 : f < .45 ? .04 : 0;

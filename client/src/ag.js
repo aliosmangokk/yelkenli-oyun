@@ -58,6 +58,7 @@ export function agKur({
   ficiPatlaGeldi,
   grupDavetGeldi,
   grupBilgiGeldi,
+  canliGuncelleGeldi,
   durumDegisti
 }) {
   let room = null;
@@ -250,6 +251,7 @@ export function agKur({
       r.onMessage('npc_dogdu', m => npcDogduGeldi?.(m));
       r.onMessage('nam_guncelle', m => namGuncelleGeldi?.(m));
       r.onMessage('nam_duyuru', m => namDuyuruGeldi?.(m));
+      r.onMessage('canli_guncelle', m => canliGuncelleGeldi?.(m));
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});

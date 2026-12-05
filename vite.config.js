@@ -42,16 +42,16 @@ function atolyeOtomasyonPlugin() {
           const arma = { ...(d.armaDna || {}), boya };
           const blok = `${bas}
   {
-    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi',
-    para: 'inci', fiyat: 420, maxHp: 680, olcek: ${Number(d.olcek || 1.3).toFixed(2)}, govdeUzunluk: ${Number(d.govdeUzunluk || 1.28).toFixed(2)},
+    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
+    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: ${Number(d.olcek || 1.22).toFixed(2)}, govdeUzunluk: ${Number(d.govdeUzunluk || 1.18).toFixed(2)},
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 14, donusEk: 15, hasarC: 1.40, menzilEk: 14,
+    hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: ${JSON.stringify(boya)},
     armaDna: ${JSON.stringify(arma)},
     dnaOzet: ${JSON.stringify(d.dnaOzet || 'Elit Gemi Özel Tasarım')},
-    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 680 Can · 25 Top · +%40 Hasar.'
+    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 25 Top · +%22 Hasar.'
   },
   ${bit}`;
 
@@ -82,7 +82,11 @@ function atolyeOtomasyonPlugin() {
             const bit = '// <<<ELIT_YELKENLER_BITIS>>>';
             const i1 = metin.indexOf(bas), i2 = metin.indexOf(bit);
             if (i1 < 0 || i2 < 0) return jsonYanit(res, 500, { ok: false, hata: 'envanter.js işaretçisi bulunamadı' });
-            const satirlar = liste.map(p => `  ${JSON.stringify(p)}`).join(',\n');
+            const temizListe = liste.map(p => {
+              const { gorselUrl, gorselSurum, ...rest } = p || {};
+              return rest;
+            });
+            const satirlar = temizListe.map(p => `  ${JSON.stringify(p)}`).join(',\n');
             const blok = `${bas}\nexport const OZEL_YELKEN_PAKETLERI = [\n${satirlar}\n];\n${bit}`;
             const yeniMetin = metin.slice(0, i1) + blok + metin.slice(i2 + bit.length);
             fs.writeFileSync(envanterYol, yeniMetin, 'utf8');
@@ -101,7 +105,14 @@ export default defineConfig({
   root: 'client',
   publicDir: 'public',
   plugins: [atolyeOtomasyonPlugin()],
-  server: { port: 5173, fs: { allow: ['..'] } },
+  server: {
+    port: 5173,
+    fs: { allow: ['..'] },
+    proxy: {
+      '/api/canli-ozellestirme': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      '/api/canli-yelken': { target: 'http://127.0.0.1:8080', changeOrigin: true }
+    }
+  },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

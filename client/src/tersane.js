@@ -167,7 +167,7 @@ export function profilKur({ bildir, sesSeviye }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {} }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, onAcildi = null }) {
   const modal = document.getElementById('tersane-panel');
   const icerik = document.getElementById('ter-icerik');
   const kapatBtn = document.getElementById('ter-kapat');
@@ -306,8 +306,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         </div>`;
       }).join('');
       const ustUyari = !elitGemiVar
-        ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak 10 Seviye Elit Yelkenlerin zincirlerini kır.</div>`
-        : `<div class="ter-ust-not"><b>★ 10 Seviye Elit Yelkenler (SV.1 → SV.3)</b> — 1. Seviye Beyaz Pamuk’tan 10. Seviye İmparator Efsanesi’ne kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
+        ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
+        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler (SV.1 → SV.3)</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
         <div class="yelken-izgara">${paketKartlar}</div>`;
@@ -450,7 +450,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
     const hedefAcik = typeof zorla === 'boolean' ? zorla : !acik;
     acik = hedefAcik;
     modal?.classList.toggle('acik', acik);
-    if (acik) ciz();
+    if (acik) { ciz(); onAcildi?.(); }
     else env.tooltipGizle?.();
   }
 

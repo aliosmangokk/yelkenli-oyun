@@ -118,18 +118,35 @@ void main(){
     side: THREE.DoubleSide
   });
 
+  // Ada maskelerini kare başına 1 ada işleyerek açılıştaki takılmayı sıfırla (Ada 0 başlangıç limanı öncelikli!)
+  const maskeKuyruk = [];
+  let maskeRaf = 0;
+  function maskeKuyrukIsle() {
+    maskeRaf = 0;
+    const is = maskeKuyruk.shift();
+    if (is) {
+      const M = maskeler(is.img);
+      deniz.adaMaskesi(is.i, M.kiyi, is.x, is.z, is.gen * (1 + 2 * MPAY), is.boy + 2 * MPAY * is.gen, is.ayna);
+      karaVeri.push({ adaIdx: is.i, x: is.x, z: is.z, en: is.gen, boy: is.boy, ayna: is.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+      karaYenile();
+    }
+    if (maskeKuyruk.length) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
+  }
+
   ADALAR.forEach(([x, z], i) => {
     const a = ADA_GORSEL[i % ADA_GORSEL.length], boy = a.genislik * a.boy / a.en;
     const tex = yukleyici.load(a.url, t => {
-      const M = maskeler(t.image);
-      deniz.adaMaskesi(i, M.kiyi, x, z, a.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * a.genislik, !!a.ayna);
-      karaVeri.push({ adaIdx: i, x, z, en: a.genislik, boy, ayna: !!a.ayna, kara: M.kara, kw: M.kw, kh: M.kh }); karaYenile();
+      const oge = { i, x, z, gen: a.genislik, boy, ayna: !!a.ayna, img: t.image };
+      if (i === 0) maskeKuyruk.unshift(oge);
+      else maskeKuyruk.push(oge);
+      if (!maskeRaf) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
     });
     tex.anisotropy = 8;
     const mat = adaMatYap(tex, i === 5);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
     if (a.ayna) m.scale.x = -1;
     m.position.set(x, 0, z); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1; // denizden sonra, gemilerden önce
+    m.visible = i === 0;
     S.add(m); adalar.push(m);
   });
 
@@ -285,7 +302,6 @@ void main(){
         const dist = Math.hypot(m.position.x - px, m.position.z - pz);
         m.visible = dist < sisYaricap + a.genislik * 0.85;
       }
-
       // 3D Fener Işıkları (sıcak nabız parıltısı — sadece ekrana yakın olanlar çizilir!)
       let fnSay = 0;
       for (let i = 0; i < fenerler.length; i++) {

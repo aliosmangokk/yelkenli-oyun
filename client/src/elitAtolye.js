@@ -8,7 +8,9 @@ import {
   YELKEN_DNA_SECENEKLER, GOVDE_TIPLERI
 } from './render/gemi.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
-import { OZEL_YELKEN_PAKETLERI } from './envanter.js';
+import { OZEL_YELKEN_PAKETLERI, canliOzellestirmeUygula } from './envanter.js';
+
+const CANLI_KANAL = (() => { try { return new BroadcastChannel('yelkenli_canli_ozellestirme'); } catch { return null; } })();
 
 // 👑 ANA ELİT GEMİ & ELİT YELKEN OTOMASYON STÜDYOSU (Eko 30 FPS · Tek Tuşla Koda & Assets Klasörüne Direkt Yazım!)
 const wrap = document.getElementById('wrap');
@@ -158,32 +160,41 @@ slY.addEventListener('input', () => { durum.yelkenOlcek = +slY.value; surguYazi(
 slK.addEventListener('input', () => { durum.kavis = +slK.value; surguYazi(); armaPlanla(); });
 slE.addEventListener('input', () => { durum.egimDeg = +slE.value; surguYazi(); armaPlanla(); });
 
-// Tek Tuşla Ana Elit Gemi'yi shared/ekipman.js dosyasına yaz!
+// Tek Tuşla Ana Elit Gemi'yi online sunucuda herkese dağıt & shared/ekipman.js dosyasına yaz!
 document.getElementById('btn-ana-yaz')?.addEventListener('click', async e => {
   const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
+  const armaDna = {
+    govdeTip: gt.id, direkTip: durum.direkTip, kat: durum.kat, kesim: durum.kesim,
+    yanKanat: durum.yanKanat, pruva: durum.pruva, tepe: durum.tepe,
+    yelkenOlcek: +durum.yelkenOlcek.toFixed(2), kavis: +durum.kavis.toFixed(2),
+    egimDeg: durum.egimDeg, govdeUzunluk: gt.boyC
+  };
   const payload = {
     olcek: +durum.olcek.toFixed(2),
     govdeUzunluk: gt.boyC,
     boya: { ...durum.boya },
-    armaDna: {
-      govdeTip: gt.id, direkTip: durum.direkTip, kat: durum.kat, kesim: durum.kesim,
-      yanKanat: durum.yanKanat, pruva: durum.pruva, tepe: durum.tepe,
-      yelkenOlcek: +durum.yelkenOlcek.toFixed(2), kavis: +durum.kavis.toFixed(2),
-      egimDeg: durum.egimDeg, govdeUzunluk: gt.boyC
-    },
+    armaDna,
     dnaOzet: `${durum.direkTip} Direk · ${durum.kat} Kat · ${gt.sinif}`
   };
   try { localStorage.setItem('yelkenli_ana_elit_tasarim_v1', JSON.stringify(payload)); } catch {}
   const btn = e.currentTarget;
   btn.disabled = true;
+  let onlineOk = false, dosyaOk = false, oyuncuSay = 0;
   try {
-    const r = await fetch('/api/atolye/ana-elit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const r = await fetch('/api/canli-ozellestirme/ana-elit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const j = await r.json();
-    if (j.ok) toast('✓ ELİT GEMİ doğrudan shared/ekipman.js içine kaydedildi! Ana oyunda anında aktif.');
-    else toast('Hata: ' + (j.hata || 'Kaydedilemedi'), true);
-  } catch {
-    toast('✓ Yerel önizlemeye kaydedildi (Kalıcı dosya yazımı için npm run dev ile açın).');
-  }
+    if (j.ok) { onlineOk = true; oyuncuSay = j.oyuncular || 0; CANLI_KANAL?.postMessage(j); }
+  } catch {}
+  try {
+    const r2 = await fetch('/api/atolye/ana-elit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const j2 = await r2.json();
+    if (j2.ok) dosyaOk = true;
+  } catch {}
+  if (!onlineOk) CANLI_KANAL?.postMessage({ surum: Date.now(), anaElit: payload, sonMesaj: '👑 Ana Elit Gemi şekli güncellendi!' });
+  canliOzellestirmeUygula({ anaElit: payload });
+  if (onlineOk) toast(`✓ ELİT GEMİ güncellendi ve online sunucuda herkese dağıtıldı! (${oyuncuSay} kaptan${dosyaOk ? ' · shared/ekipman.js yazıldı' : ''})`);
+  else if (dosyaOk) toast('✓ ELİT GEMİ shared/ekipman.js içine kaydedildi ve açık sekmelere aktarıldı!');
+  else toast('✓ Yerel önizlemeye kaydedildi.');
   btn.disabled = false;
 });
 
@@ -339,29 +350,42 @@ document.getElementById('btn-yelken-kaydet')?.addEventListener('click', async e 
   }
 
   const btn = e.currentTarget; btn.disabled = true;
+  const guncelPkt = paketListe.find(x => x.elitSira === seciliSira);
+  const bodyObj = {
+    liste: paketListe,
+    yeniGorselId: yuklenenWebpDataUrl ? hedefId : null,
+    imageDataUrl: yuklenenWebpDataUrl,
+    degisenSira: seciliSira,
+    degisenAd: guncelPkt?.ad || ''
+  };
+  let onlineOk = false, dosyaOk = false, oyuncuSay = 0;
+  try {
+    const r1 = await fetch('/api/canli-ozellestirme/yelken', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) });
+    const j1 = await r1.json();
+    if (j1.ok) { onlineOk = true; oyuncuSay = j1.oyuncular || 0; CANLI_KANAL?.postMessage(j1); }
+  } catch {}
   try {
     const r = await fetch('/api/atolye/yelken', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        liste: paketListe,
-        yeniGorselId: yuklenenWebpDataUrl ? hedefId : null,
-        imageDataUrl: yuklenenWebpDataUrl
-      })
+      body: JSON.stringify(bodyObj)
     });
     const j = await r.json();
-    if (j.ok) {
-      if (yuklenenWebpDataUrl) {
-        const img = new Image(); img.src = yuklenenWebpDataUrl;
-        ozelYelkenGorseliKaydet(hedefId, img, yuklenenWebpDataUrl);
-      }
-      yuklenenWebpDataUrl = null;
-      svListesiCiz(); formuDoldur();
-      toast(`✓ ${seciliSira}. Seviye Elit Yelken (${hedefId}.webp) doğrudan oyuna yazıldı!`);
-    } else toast('Hata: ' + (j.hata || 'Kaydedilemedi'), true);
-  } catch {
-    toast('Dosya yazımı için npm run dev (localhost:5173) üzerinden açın.', true);
+    if (j.ok) dosyaOk = true;
+  } catch {}
+
+  if (yuklenenWebpDataUrl) {
+    const img = new Image(); img.src = yuklenenWebpDataUrl;
+    ozelYelkenGorseliKaydet(hedefId, img, yuklenenWebpDataUrl);
   }
+  if (!onlineOk) {
+    CANLI_KANAL?.postMessage({ surum: Date.now(), elitYelkenler: paketListe, sonMesaj: `⛵ ${seciliSira}. Seviye Elit Yelken güncellendi!` });
+  }
+  yuklenenWebpDataUrl = null;
+  svListesiCiz(); formuDoldur();
+  if (onlineOk) toast(`✓ ${seciliSira}. Seviye Elit Yelken (${hedefId}.webp) güncellendi ve online dağıtıldı! (${oyuncuSay} kaptan${dosyaOk ? ' · koda yazıldı' : ''})`);
+  else if (dosyaOk) toast(`✓ ${seciliSira}. Seviye Elit Yelken (${hedefId}.webp) doğrudan oyuna yazıldı!`);
+  else toast('✓ Açık oyun sekmelerine aktarıldı (Online dağıtım için sunucu açık olmalı).');
   btn.disabled = false;
 });
 

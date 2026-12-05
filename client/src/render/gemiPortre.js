@@ -8,7 +8,7 @@ import { GOVDE_TIPLERI } from './gemi.js';
 // sadece daha yakından ve yüksek çözünürlükte (840×540) çekilir!
 export function portreKur(R, anaGrup, hedefCanvas) {
   const W = hedefCanvas?.width || 560, H = hedefCanvas?.height || 440;
-  const KW = 840, KH = 540; // Yüksek çözünürlüklü 2.5D oyun içi gemi önizlemesi!
+  const KW = 512, KH = 330; // Hızlı 0-takılmalı 2.5D oyun içi gemi kartı önizlemesi!
   const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
   const rtK = new THREE.WebGLRenderTarget(KW, KH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
 
@@ -19,7 +19,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .98); sahne.add(hemi);
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.42);
   gunes.castShadow = true;
-  gunes.shadow.mapSize.set(1024, 1024);
+  gunes.shadow.mapSize.set(512, 512);
   Object.assign(gunes.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 180 });
   gunes.shadow.bias = -.0004;
   gunes.shadow.normalBias = .03;
@@ -116,51 +116,75 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   };
 
   const katalog = {};
-  function katalogUret(gemiBoyaCb, armaDegisCb, modeller = []) {
-    const tmpCv = document.createElement('canvas');
-    tmpCv.width = KW; tmpCv.height = KH;
-    const tCtx = tmpCv.getContext('2d');
-    const tImg = tCtx.createImageData(KW, KH);
+  const tmpCv = document.createElement('canvas');
+  tmpCv.width = KW; tmpCv.height = KH;
+  const tCtx = tmpCv.getContext('2d');
+  const tImg = tCtx.createImageData(KW, KH);
 
-    const temelStiller = {
-      salopa: { gorus: 40, bakY: 4.1, rotY: -.78, olcek: 0.98, zaman: 3.1, boya: { ...SADE_KAHVE_BOYA } },
-      korvet: { gorus: 43, bakY: 4.5, rotY: -.74, olcek: 1.06, zaman: 5.4, boya: { govde: '#5e3318', guverte: '#4a2915', serit: '#cfa042', susleme: '#e5b84c', direk: '#2c190d' } },
-      kalyon: { gorus: 47, bakY: 5.0, rotY: -.80, olcek: 1.14, zaman: 7.8, boya: { govde: '#552d15', guverte: '#422413', serit: '#d8a846', susleme: '#f0c45c', direk: '#27150a' } },
-      buyuk_firkateyn: { gorus: 54, bakY: 6.2, rotY: -.76, olcek: 1.22, zaman: 10.2, boya: { govde: '#4d2612', guverte: '#3c1f10', serit: '#e6b842', susleme: '#ffd468', direk: '#221208' } },
-      dogu_firkateyn: { gorus: 68, bakY: 8.2, rotY: -.74, olcek: 1.24, zaman: 12.6, boya: { govde: '#582c14', guverte: '#452312', serit: '#eab846', susleme: '#ffd872', direk: '#26140a' } }
-    };
+  const temelStiller = {
+    salopa: { gorus: 40, bakY: 4.1, rotY: -.78, olcek: 0.98, zaman: 3.1, boya: { ...SADE_KAHVE_BOYA } },
+    korvet: { gorus: 43, bakY: 4.5, rotY: -.74, olcek: 1.06, zaman: 5.4, boya: { govde: '#5e3318', guverte: '#4a2915', serit: '#cfa042', susleme: '#e5b84c', direk: '#2c190d' } },
+    kalyon: { gorus: 47, bakY: 5.0, rotY: -.80, olcek: 1.14, zaman: 7.8, boya: { govde: '#552d15', guverte: '#422413', serit: '#d8a846', susleme: '#f0c45c', direk: '#27150a' } },
+    buyuk_firkateyn: { gorus: 54, bakY: 6.2, rotY: -.76, olcek: 1.22, zaman: 10.2, boya: { govde: '#4d2612', guverte: '#3c1f10', serit: '#e6b842', susleme: '#ffd468', direk: '#221208' } },
+    dogu_firkateyn: { gorus: 68, bakY: 8.2, rotY: -.74, olcek: 1.24, zaman: 12.6, boya: { govde: '#582c14', guverte: '#452312', serit: '#eab846', susleme: '#ffd872', direk: '#26140a' } }
+  };
 
-    const liste = Array.isArray(modeller) && modeller.length ? modeller : Object.keys(temelStiller).map(id => ({ id }));
-    liste.forEach((m, idx) => {
-      const baz = temelStiller[m.id];
-      const dna = m.armaDna ? { ...m.armaDna, govdeUzunluk: m.govdeUzunluk || m.armaDna.govdeUzunluk || 1 } : null;
-      const gt = dna?.govdeTip ? GOVDE_TIPLERI.find(g => g.id === dna.govdeTip) : null;
-      const yOlcek = dna?.yelkenOlcek || 1;
-      const mOlcek = Math.min(1.26, m.olcek || baz?.olcek || 1.16);
-      const st = baz
-        ? { ...baz, armaDna: dna }
-        : {
-            gorus: Math.round(52 + (yOlcek - 1) * 34 + (mOlcek - 1) * 20),
-            bakY: +(6.2 + (yOlcek - 1) * 4.4).toFixed(1),
-            rotY: -.76,
-            olcek: mOlcek,
-            zaman: 4.2 + idx * 1.9,
-            boya: dna?.boya || gt?.boya || { govde: '#2a221c', guverte: '#3a2d22', serit: '#e6b846', susleme: '#ffd872', direk: '#1c1612' },
-            armaDna: dna
-          };
-      const yelken = m.varsayilanYelken
-        ? { temelRenk: '#2a1d14', amblem: '#f0cf6a', amblem2: '#fff2b0', desen: 'tac', paketId: m.varsayilanYelken.paketId, gorselId: m.varsayilanYelken.gorselId, float: m.varsayilanYelken.float ?? 0.04, tohum: 701 }
-        : SADE_KETEN_YELKEN;
+  function tekModelCek(m, idx, gemiBoyaCb, armaDegisCb) {
+    const baz = temelStiller[m.id];
+    const dna = m.armaDna ? { ...m.armaDna, govdeUzunluk: m.govdeUzunluk || m.armaDna.govdeUzunluk || 1 } : null;
+    const gt = dna?.govdeTip ? GOVDE_TIPLERI.find(g => g.id === dna.govdeTip) : null;
+    const yOlcek = dna?.yelkenOlcek || 1;
+    const mOlcek = Math.min(1.26, m.olcek || baz?.olcek || 1.16);
+    const st = baz
+      ? { ...baz, armaDna: dna }
+      : {
+          gorus: Math.round(52 + (yOlcek - 1) * 34 + (mOlcek - 1) * 20),
+          bakY: +(6.2 + (yOlcek - 1) * 4.4).toFixed(1),
+          rotY: -.76,
+          olcek: mOlcek,
+          zaman: 4.2 + idx * 1.9,
+          boya: m.boya || dna?.boya || gt?.boya || { govde: '#2a221c', guverte: '#3a2d22', serit: '#e6b846', susleme: '#ffd872', direk: '#1c1612' },
+          armaDna: dna
+        };
+    const yelken = m.varsayilanYelken
+      ? { temelRenk: '#2a1d14', amblem: '#f0cf6a', amblem2: '#fff2b0', desen: 'tac', paketId: m.varsayilanYelken.paketId, gorselId: m.varsayilanYelken.gorselId, float: m.varsayilanYelken.float ?? 0.04, tohum: 701 }
+      : SADE_KETEN_YELKEN;
 
-      armaDegisCb?.(st.armaDna || null);
-      gemiBoyaCb?.(st.boya, yelken);
-      cizKare(tCtx, tImg, KW, KH, rtK, tamponK, st);
-      katalog[m.id] = tmpCv.toDataURL('image/jpeg', .92);
-    });
+    armaDegisCb?.(st.armaDna || null);
+    gemiBoyaCb?.(st.boya, yelken);
+    cizKare(tCtx, tImg, KW, KH, rtK, tamponK, st);
+    katalog[m.id] = tmpCv.toDataURL('image/jpeg', .88);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
+  }
+
+  let kademeRaf = 0;
+  let kademeToken = 0;
+  // Kare başına 1 gemi çekerek sıfır takılmayla Tersane kataloğunu doldurur!
+  function katalogUretKademeli(gemiBoyaCb, armaDegisCb, modeller = [], herAdimCb = null, bittiCb = null) {
+    if (kademeRaf) { cancelAnimationFrame(kademeRaf); kademeRaf = 0; }
+    const token = ++kademeToken;
+    const liste = Array.isArray(modeller) && modeller.length ? modeller.slice() : Object.keys(temelStiller).map(id => ({ id }));
+    let i = 0;
+    const adim = () => {
+      kademeRaf = 0;
+      if (token !== kademeToken) return;
+      if (i >= liste.length) { bittiCb?.(katalog); return; }
+      tekModelCek(liste[i], i, gemiBoyaCb, armaDegisCb);
+      i++;
+      herAdimCb?.(katalog, i, liste.length);
+      if (i < liste.length) kademeRaf = requestAnimationFrame(adim);
+      else bittiCb?.(katalog);
+    };
+    kademeRaf = requestAnimationFrame(adim);
     return katalog;
   }
 
-  return { guncelle, katalogUret, katalog };
+  function katalogUret(gemiBoyaCb, armaDegisCb, modeller = []) {
+    const liste = Array.isArray(modeller) && modeller.length ? modeller : Object.keys(temelStiller).map(id => ({ id }));
+    liste.forEach((m, idx) => tekModelCek(m, idx, gemiBoyaCb, armaDegisCb));
+    return katalog;
+  }
+
+  return { guncelle, katalogUret, katalogUretKademeli, katalog };
 }

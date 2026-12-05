@@ -410,16 +410,18 @@ export function efektlerKur(S) {
       K.dugum[i].yas += dt;
       if (K.dugum[i].yas > omur || (K.toplamDist - K.dugum[i].dist) > maxMesafe) K.len = i;
     }
+    // Tek düğüm kaldığında (dur-kalk / liman / savaş beklemesi sonrası) K.len=1 dead-lock'unu önle!
+    if (K.len < 2) K.len = 0;
 
     if (s.hp > 0 && etkinHiz > .28) {
-      if (K.len === 0) {
+      if (K.len < 2) {
         K.toplamDist = 0;
         const d0 = K.dugum[0], d1 = K.dugum[1];
         d0.x = kx; d0.z = kz; d0.sx = sx; d0.sz = sz; d0.yas = 0; d0.hiz = hizOran; d0.olcek = olcek; d0.dist = 0;
         d1.x = kx - c * .6; d1.z = kz - sn * .6; d1.sx = sx; d1.sz = sz; d1.yas = .03; d1.hiz = hizOran; d1.olcek = olcek; d1.dist = -.6;
         K.len = 2;
       } else {
-        const ikinci = K.dugum[Math.min(1, K.len - 1)];
+        const ikinci = K.dugum[1];
         const d = Math.hypot(kx - ikinci.x, kz - ikinci.z);
         K.toplamDist = ikinci.dist + d;
         const bas = K.dugum[0];
@@ -600,7 +602,18 @@ export function efektlerKur(S) {
     },
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60, boyC = 1) {
       const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : 1);
-      suHattiMesh.visible = false;
+      if (oyuncuMu) {
+        if (s.hp > 0) {
+          const nefes = 1 + Math.sin(t * 2.4) * .035;
+          suHattiMesh.visible = true;
+          suHattiMesh.position.set(s.x, h0 + .32, s.z);
+          suHattiMesh.rotation.y = s.h;
+          suHattiMesh.scale.set(olcek * boyC * 1.05 * nefes, 1, olcek * 1.04 * nefes);
+          suHattiMat.opacity = .30 + Math.min(.24, (s.v || 0) * .018);
+        } else {
+          suHattiMesh.visible = false;
+        }
+      }
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
       // Sinematik Pruva Köpüğü (Bow Spray — Zero-GC, 0 ekstra draw call): geminin burnu suyu yararken yanlara ince beyaz köpük & serpinti açar!
       if (s.hp > 0 && (s.v || 0) > 2.2) {
@@ -1008,8 +1021,8 @@ export function canCubugu(_S, ayar = {}) {
     hpEl.textContent = `${maxCan} / ${maxCan}`;
   }
 
-  let hp = 1, hayalet = 1, bekle = 0, parla = 0;
-  let sonHpYazi = '', sonKilit = false, sonGorunur = true, sonKritik = false, sonTamir = false;
+  let hp = 1, hayalet = 1, bekle = 0, parla = 0, darbeT = 0;
+  let sonHpYazi = '', sonKilit = false, sonGorunur = true, sonKritik = false, sonTamir = false, sonDarbe = false;
 
   function barGuncelle(kalkanOran, tamirAktif, kilitli) {
     if (!el) return;
@@ -1020,7 +1033,9 @@ export function canCubugu(_S, ayar = {}) {
     dolguEl.style.width = pct;
     dolguEl.classList.toggle('uc', v > .005 && v < .995);
     izEl.style.width = izPct;
-    flasEl.style.opacity = parla > .01 ? (parla * .74).toFixed(3) : '0';
+    flasEl.style.opacity = parla > .01 ? (Math.pow(parla, .75) * .96).toFixed(3) : '0';
+    const darbeAktif = darbeT > .01;
+    if (darbeAktif !== sonDarbe) { sonDarbe = darbeAktif; kutuEl.classList.toggle('darbe', darbeAktif); }
     if (tip === 'oyuncu' || grupta) {
       dolguEl.classList.toggle('orta', v <= .5 && v > .26);
       dolguEl.classList.toggle('dusuk', v <= .26);
@@ -1044,7 +1059,7 @@ export function canCubugu(_S, ayar = {}) {
 
   const ciz = v => {
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) { bekle = .28; parla = 1; }
+    if (yeni < hp - .001) { bekle = .10; parla = 1; darbeT = .15; }
     else if (yeni > hp + .001) hayalet = Math.max(hayalet, yeni);
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
@@ -1054,12 +1069,16 @@ export function canCubugu(_S, ayar = {}) {
   function guncelle(v, dt, durum = {}) {
     if (!el) return;
     const yeni = Math.max(0, Math.min(1, v));
-    if (yeni < hp - .001) { bekle = .28; parla = 1; }
+    if (yeni < hp - .001) { bekle = .10; parla = 1; darbeT = .15; }
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
     if (bekle > 0) bekle = Math.max(0, bekle - dt);
-    else if (hayalet > hp) hayalet = Math.max(hp, hayalet - dt * .48);
-    if (parla > 0) parla = Math.max(0, parla - dt * 4.5);
+    else if (hayalet > hp) {
+      const fark = hayalet - hp;
+      hayalet = Math.max(hp, hayalet - dt * (1.05 + fark * 2.8));
+    }
+    if (parla > 0) parla = Math.max(0, parla - dt * 3.5);
+    if (darbeT > 0) darbeT = Math.max(0, darbeT - dt);
 
     if (!s.visible || !_canKamera) {
       if (sonGorunur) { el.style.display = 'none'; sonGorunur = false; }

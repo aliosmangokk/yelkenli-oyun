@@ -20,6 +20,9 @@ import {
 import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
 } from '../aoi.js';
+import {
+  canliOzellestirmeAl, canliOzellestirmeVarMi
+} from '../canliOzellestirme.js';
 
 export const OYUN_SURUM = '3.9.0';
 export const TICK_HZ = 20;
@@ -239,6 +242,15 @@ function varsayilanBordalar(model: any) {
 export class DenizOdasi extends Room<DenizDurumu> {
   static aktifOyuncuSayisi = 0;
   static aoiTasarrufYuzde = 0;
+  static aktifOdalar = new Set<DenizOdasi>();
+
+  static canliOzellestirmeYayinla(veri: any) {
+    for (const oda of DenizOdasi.aktifOdalar) {
+      try {
+        oda.broadcast('canli_guncelle', veri);
+      } catch {}
+    }
+  }
 
   private oyuncuSim = new Map<string, OyuncuSim>();
   private npcSim: NpcSim[] = [];
@@ -267,6 +279,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private aktifCatisma: { id: string; aId: string; bId: string; baslangicMs: number } | null = null;
 
   onCreate() {
+    DenizOdasi.aktifOdalar.add(this);
     sunucuKaraKur();
     this.maxClients = 40;
     this.setState(new DenizDurumu());
@@ -546,6 +559,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.state.oyuncular.set(id, schema);
     DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
     this.oyuncuPaketHazirla(oy);
+    if (canliOzellestirmeVarMi()) {
+      client.send('canli_guncelle', canliOzellestirmeAl());
+    }
   }
 
   onLeave(client: Client) {
@@ -588,6 +604,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
 
   onDispose() {
+    DenizOdasi.aktifOdalar.delete(this);
     DenizOdasi.aktifOyuncuSayisi = 0;
   }
 
