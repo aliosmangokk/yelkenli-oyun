@@ -11,7 +11,7 @@ import {
 } from '../../shared/aileler.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL } from './render/gemi.js';
+import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
@@ -1210,6 +1210,10 @@ function katalogKirliIsaretle() {
   katalogKirli = true;
   if (tersane?.acik) gemiKatalogTazele();
 }
+glbGovdeHazirDinle(() => {
+  portreTazeleIstek();
+  katalogKirliIsaretle();
+});
 
 // ---- Gemi Modeli Uygulayıcı (Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn DNA!) ----
 function gemiModeliUygula(model, ilk = false, opt = {}) {

@@ -1,7 +1,304 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { doku } from './doku.js';
 import { birlestir } from './birlestir.js';
 import { dalga } from '../../../shared/sim.js';
+
+// ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
+const GLB_LOADER = new GLTFLoader();
+const GLB_GOVDE_CACHE = new Map();       // url -> Promise<THREE.Group>
+const GLB_PROTO_SENKRON = new Map();     // url -> THREE.Group (0ms senkron klon!)
+const GLB_MAT_CACHE = new Map();         // anahtar -> THREE.Material[] (Zero-GC paylaşımlı 3 materyal)
+const GLB_BILDIRILDI_URL = new Set();
+const glbDinleyiciler = [];
+let aktifAnaGlb = null;
+let aktifAnaBoya = null;
+export function glbGovdeHazirDinle(fn) { if (typeof fn === 'function') glbDinleyiciler.push(fn); }
+
+const GLB_TEMA_BOYALAR = {
+  kraliyet: { bitis: 'lake',   govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
+  zumrut:   { bitis: 'zirhli', govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
+  lotus:    { bitis: 'zirhli', govde: '#18141c', guverte: '#342422', serit: '#e0602c', susleme: '#ff8e48' },
+  kizilbas: { bitis: 'zirhli', govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' }
+};
+
+function glbRenkKalibre(hex, minL = 0.14, boost = 1.18) {
+  const c = new THREE.Color(typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#241e1a');
+  // 55° kamerada envMap yokken çok koyu renklerin siyaha çökmesini önle, detayları koru!
+  c.r = Math.min(1.35, Math.max(minL, c.r * boost));
+  c.g = Math.min(1.35, Math.max(minL, c.g * boost));
+  c.b = Math.min(1.35, Math.max(minL, c.b * boost));
+  return c;
+}
+
+// 1 seferlik: GLB dokusundan gri tonlu detay haritası + piksel örnekleyici üretir (ahşap/perçin netliğini %100 korur!)
+function glbDetayHaritasiAl(kaynakDoku) {
+  const img = kaynakDoku?.image;
+  if (!img || !img.width || !img.height || typeof document === 'undefined') return { detayTex: null, ornek: null };
+  const sw = 256, sh = 256;
+  const sCv = document.createElement('canvas'); sCv.width = sw; sCv.height = sh;
+  const sCtx = sCv.getContext('2d');
+  sCtx.drawImage(img, 0, 0, sw, sh);
+  const sRaw = sCtx.getImageData(0, 0, sw, sh).data;
+
+  const dw = Math.min(512, img.width), dh = Math.min(512, img.height);
+  const dCv = document.createElement('canvas'); dCv.width = dw; dCv.height = dh;
+  const dCtx = dCv.getContext('2d');
+  dCtx.drawImage(img, 0, 0, dw, dh);
+  const dImg = dCtx.getImageData(0, 0, dw, dh), dd = dImg.data;
+  for (let i = 0; i < dd.length; i += 4) {
+    const lum = (dd[i] * .299 + dd[i + 1] * .587 + dd[i + 2] * .114) / 255;
+    // Ahşap damar & perçin kontrastını koruyup [0.46..1.00] bandına normalize et → her renkle temiz çarpılır!
+    const v = Math.max(0, Math.min(255, Math.round((0.46 + Math.min(1, lum * 1.48) * 0.54) * 255)));
+    dd[i] = dd[i + 1] = dd[i + 2] = v;
+  }
+  dCtx.putImageData(dImg, 0, 0);
+  const detayTex = new THREE.CanvasTexture(dCv);
+  detayTex.encoding = kaynakDoku.encoding || THREE.sRGBEncoding;
+  detayTex.flipY = kaynakDoku.flipY;
+  detayTex.wrapS = kaynakDoku.wrapS;
+  detayTex.wrapT = kaynakDoku.wrapT;
+  detayTex.anisotropy = 8;
+  detayTex.needsUpdate = true;
+
+  const ornek = (u, v) => {
+    const uu = ((u % 1) + 1) % 1;
+    const vv = ((v % 1) + 1) % 1;
+    const px = Math.min(sw - 1, (uu * sw) | 0);
+    const py = Math.min(sh - 1, ((kaynakDoku.flipY ? (1 - vv) : vv) * sh) | 0);
+    const k = (py * sw + px) * 4;
+    return [sRaw[k] / 255, sRaw[k + 1] / 255, sRaw[k + 2] / 255];
+  };
+  return { detayTex, ornek };
+}
+
+// 1 seferlik: GLB mesh'ini 3 gerçek materyal grubuna ayırır → [0: Gövde, 1: Güverte, 2: Altın Süsleme] (3 Draw Call!)
+function glbUcGrubaAyir(kok) {
+  kok.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(kok);
+  const sz = box.getSize(new THREE.Vector3());
+  const cen = box.getCenter(new THREE.Vector3());
+  const uzunZ = sz.z >= sz.x;
+  const yariEn = Math.max(0.01, (uzunZ ? sz.x : sz.z) * 0.5);
+  const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), nrm = new THREE.Vector3();
+
+  kok.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    o.userData.glbPaylasimli = true;
+    const srcMat = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!srcMat) return;
+    if (typeof srcMat.metalness === 'number') srcMat.metalness = Math.min(.22, srcMat.metalness * .32);
+    if (typeof srcMat.roughness === 'number') srcMat.roughness = Math.max(.44, Math.min(.78, srcMat.roughness));
+    if (srcMat.color) srcMat.color.setRGB(1.24, 1.20, 1.16);
+    if (srcMat.map) srcMat.map.anisotropy = 8;
+    srcMat.needsUpdate = true;
+
+    const { detayTex, ornek } = glbDetayHaritasiAl(srcMat.map);
+    o.userData.glbOrijinalMat = srcMat;
+    o.userData.glbDetayTex = detayTex;
+
+    const geo = o.geometry;
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    if (!pos) return;
+    const idx = geo.index;
+    const triSay = idx ? (idx.count / 3) : (pos.count / 3);
+    const g0 = [], g1 = [], g2 = [];
+    const matW = o.matrixWorld;
+
+    for (let t = 0; t < triSay; t++) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3;
+      const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      v0.fromBufferAttribute(pos, i0).applyMatrix4(matW);
+      v1.fromBufferAttribute(pos, i1).applyMatrix4(matW);
+      v2.fromBufferAttribute(pos, i2).applyMatrix4(matW);
+      e1.subVectors(v1, v0); e2.subVectors(v2, v0);
+      nrm.crossVectors(e1, e2).normalize();
+      const cy = (v0.y + v1.y + v2.y) / 3;
+      const yNorm = (cy - box.min.y) / Math.max(0.01, sz.y);
+      const cs = uzunZ ? ((v0.x + v1.x + v2.x) / 3 - cen.x) : ((v0.z + v1.z + v2.z) / 3 - cen.z);
+      const latOran = Math.abs(cs) / yariEn;
+
+      let grup = 0; // 0: Gövde
+      if (ornek && uv) {
+        const uC = (uv.getX(i0) + uv.getX(i1) + uv.getX(i2)) / 3;
+        const vC = (uv.getY(i0) + uv.getY(i1) + uv.getY(i2)) / 3;
+        const [r, g, b] = ornek(uC, vC);
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const sat = mx > .001 ? (mx - mn) / mx : 0;
+        if ((r - b) > 0.11 && sat > 0.22 && mx > 0.22) grup = 2; // 2: Altın Süsleme & Şerit
+      }
+      if (grup === 0 && nrm.y >= 0.54 && yNorm >= 0.45 && yNorm <= 0.91 && latOran <= 0.78) {
+        grup = 1; // 1: Güverte
+      }
+      if (grup === 2) g2.push(i0, i1, i2);
+      else if (grup === 1) g1.push(i0, i1, i2);
+      else g0.push(i0, i1, i2);
+    }
+
+    const toplamIdx = g0.length + g1.length + g2.length;
+    const arr = pos.count > 65535 ? new Uint32Array(toplamIdx) : new Uint16Array(toplamIdx);
+    arr.set(g0, 0);
+    arr.set(g1, g0.length);
+    arr.set(g2, g0.length + g1.length);
+    geo.setIndex(new THREE.BufferAttribute(arr, 1));
+    geo.clearGroups();
+    geo.addGroup(0, g0.length, 0);
+    geo.addGroup(g0.length, g1.length, 1);
+    geo.addGroup(g0.length + g1.length, g2.length, 2);
+    o.userData.glbUcGrup = true;
+    o.material = [srcMat, srcMat, srcMat];
+  });
+}
+
+function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
+  if (!boyaObj || (!boyaObj.govde && !boyaObj.guverte && !boyaObj.susleme && !boyaObj.serit)) {
+    return [srcMat, srcMat, srcMat];
+  }
+  const bitis = boyaObj.bitis || 'zirhli';
+  const gHex = boyaObj.govde || '#141214';
+  const dHex = boyaObj.guverte || '#2c1e16';
+  const sHex = boyaObj.susleme || boyaObj.serit || '#e5ba4c';
+  const anahtar = `${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${sHex}`;
+  let uclu = GLB_MAT_CACHE.get(anahtar);
+  if (uclu) return uclu;
+
+  const rGov = bitis === 'lake' ? .36 : bitis === 'zirhli' ? .46 : .66;
+  const mGov = bitis === 'zirhli' ? .26 : bitis === 'lake' ? .14 : .06;
+  const tabanYap = (renkHex, minL, boost, r, m, emK = 0) => {
+    const mat = srcMat.clone();
+    if (detayTex) mat.map = detayTex;
+    mat.color = glbRenkKalibre(renkHex, minL, boost);
+    mat.roughness = r;
+    mat.metalness = m;
+    if (emK > 0) {
+      mat.emissive = new THREE.Color(renkHex);
+      mat.emissiveIntensity = emK;
+    } else {
+      mat.emissive = new THREE.Color(0x000000);
+      mat.emissiveIntensity = 0;
+    }
+    mat.needsUpdate = true;
+    return mat;
+  };
+  uclu = [
+    tabanYap(gHex, 0.14, 1.22, rGov, mGov, 0),
+    tabanYap(dHex, 0.22, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0),
+    tabanYap(sHex, 0.28, 1.26, bitis === 'lake' ? .28 : .36, bitis === 'zirhli' ? .44 : .32, 0.12)
+  ];
+  // Bellek tavanı: çok sık renk sürüklerken önbellek şişmesin
+  if (GLB_MAT_CACHE.size > 48) {
+    const ilkKey = GLB_MAT_CACHE.keys().next().value;
+    const eski = GLB_MAT_CACHE.get(ilkKey);
+    eski?.forEach(x => { if (x !== srcMat) x.dispose(); });
+    GLB_MAT_CACHE.delete(ilkKey);
+  }
+  GLB_MAT_CACHE.set(anahtar, uclu);
+  return uclu;
+}
+
+export function glbBoyaUygula(govdeGrup, boyaObj) {
+  if (!govdeGrup) return;
+  const url = govdeGrup.userData?.glbKaynakUrl;
+  if (!url) return;
+  const ozelMi = !!(boyaObj && boyaObj.id === 'elit_ozel');
+  const temaId = govdeGrup.userData?.glbTema || 'orijinal';
+  const hedefBoya = ozelMi ? boyaObj : (GLB_TEMA_BOYALAR[temaId] || null);
+  govdeGrup.traverse(o => {
+    if (!o.isMesh || !o.userData?.glbOrijinalMat) return;
+    o.material = hedefBoya
+      ? glbUcMateryalAl(url, o.userData.glbOrijinalMat, o.userData.glbDetayTex, hedefBoya)
+      : [o.userData.glbOrijinalMat, o.userData.glbOrijinalMat, o.userData.glbOrijinalMat];
+  });
+}
+
+function glbSahneAl(url) {
+  let p = GLB_GOVDE_CACHE.get(url);
+  if (!p) {
+    p = new Promise((resolve, reject) => {
+      GLB_LOADER.load(url, gltf => {
+        const kok = gltf.scene || gltf.scenes?.[0];
+        if (!kok) return reject(new Error('GLB sahnesi boş'));
+        glbUcGrubaAyir(kok);
+        GLB_PROTO_SENKRON.set(url, kok);
+        resolve(kok);
+      }, undefined, reject);
+    });
+    GLB_GOVDE_CACHE.set(url, p);
+  }
+  return p;
+}
+
+function glbPrototipiTak(govdeGrup, proto, glbOpt) {
+  const { url, hedefBoy = 21.5, donmeY = 0, suY = -0.35, kaymaX = 0, enOlcek = 1, yukOlcek = 1, tema = 'orijinal', boya = null } = glbOpt;
+  // Önceki GLB sarmalayıcı varsa temizle
+  for (let i = govdeGrup.children.length - 1; i >= 0; i--) {
+    if (govdeGrup.children[i].userData?.glbModel) govdeGrup.remove(govdeGrup.children[i]);
+  }
+  const m = proto.clone(true);
+  const sar = new THREE.Group();
+  sar.userData.glbModel = true;
+  m.rotation.y = (donmeY * Math.PI) / 180;
+  m.updateMatrixWorld(true);
+  const b1 = new THREE.Box3().setFromObject(m);
+  const sz = b1.getSize(new THREE.Vector3());
+  const c1 = b1.getCenter(new THREE.Vector3());
+  const olcek = hedefBoy / Math.max(0.01, sz.x);
+  m.scale.set(olcek, olcek * yukOlcek, olcek * enOlcek);
+  m.position.set(-c1.x * olcek + kaymaX, suY - b1.min.y * olcek * yukOlcek, -c1.z * olcek * enOlcek);
+  sar.add(m);
+
+  const gercekBoy = sz.x * olcek;
+  const gercekYariEn = (sz.z * olcek * enOlcek) * 0.5;
+  const gercekYuk = sz.y * olcek * yukOlcek;
+  const glbBoyC = +(gercekBoy / 16.2).toFixed(3);
+  const glbEnC = +(gercekYariEn / 2.52).toFixed(3);
+  const glbTopY = +(suY + gercekYuk * 0.57).toFixed(2);
+  const glbPruvaX = +(gercekBoy * 0.44 + kaymaX).toFixed(2);
+  govdeGrup.userData.glbKaynakUrl = url;
+  govdeGrup.userData.glbTema = tema;
+  govdeGrup.userData.boyC = glbBoyC;
+  govdeGrup.userData.enC = glbEnC;
+  govdeGrup.userData.topY = glbTopY;
+  govdeGrup.userData.pruvaX = glbPruvaX;
+  if (govdeGrup.parent) {
+    govdeGrup.parent.userData.boyC = glbBoyC;
+    govdeGrup.parent.userData.enC = glbEnC;
+    govdeGrup.parent.userData.topY = glbTopY;
+    govdeGrup.parent.userData.pruvaX = glbPruvaX;
+  }
+
+  govdeGrup.children.forEach(ch => { if (!ch.userData?.glbModel) ch.visible = false; });
+  govdeGrup.add(sar);
+  glbBoyaUygula(govdeGrup, boya || (govdeGrup === aktifAnaGlb ? aktifAnaBoya : null));
+}
+
+export function glbGovdeYerlestir(govdeGrup, glbOpt) {
+  if (!glbOpt || !glbOpt.url) return;
+  const { url } = glbOpt;
+  const hedefImza = `${url}:${glbOpt.tema || 'orijinal'}`;
+  govdeGrup.userData.glbUrl = hedefImza;
+  govdeGrup.userData.glbKaynakUrl = url;
+  govdeGrup.userData.glbTema = glbOpt.tema || 'orijinal';
+  const hazir = GLB_PROTO_SENKRON.get(url);
+  if (hazir) {
+    glbPrototipiTak(govdeGrup, hazir, glbOpt);
+    return;
+  }
+  glbSahneAl(url).then(proto => {
+    if (govdeGrup.userData.glbUrl !== hedefImza) return;
+    glbPrototipiTak(govdeGrup, proto, glbOpt);
+    if (!GLB_BILDIRILDI_URL.has(url)) {
+      GLB_BILDIRILDI_URL.add(url);
+      glbDinleyiciler.forEach(fn => { try { fn(url); } catch {} });
+    }
+  }).catch(err => {
+    console.warn('GLB gövde yüklenemedi, kod gövde kullanılıyor:', url, err);
+  });
+}
 
 // Otomatik yelken görseli keşfi: client/src/assets/yelkenler/ klasörüne eklenen her .webp/.png/.jpg otomatik tanınır!
 const otoGorseller = import.meta.glob('../assets/yelkenler/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
@@ -276,7 +573,9 @@ export const GOVDE_TIPLERI = [
   { id: 'altin_hilal',     ad: '18 · Altın Hilal Sancaktarı',sinif: 'Saray Ahşabı',   boyC: 1.20, enC: 1.04, kicYuk: 1.78, basYuk: 0.66, gagaTip: 'ejder',  ciftSira: true,  kicBalkon: true,  kalkanBorda: false, bakirKarina: false, boya: { govde: '#82562a', guverte: '#664322', serit: '#f0ca64', susleme: '#ffe082', direk: '#3d2612' } },
   { id: 'demir_kiran',     ad: '19 · Demirkıran Ağır Kalyon',sinif: 'Çelik Mahmuz',   boyC: 1.15, enC: 1.12, kicYuk: 1.62, basYuk: 0.84, gagaTip: 'mahmuz', ciftSira: true,  kicBalkon: false, kalkanBorda: true,  bakirKarina: true,  boya: { govde: '#2c241e', guverte: '#3e3228', serit: '#9ca8b4', susleme: '#bcc8d4', direk: '#1a1512' } },
   { id: 'okyanus_hukumdari',ad: '20 · Okyanus Hükümdarı (1. Sınıf)', sinif: '3 Katlı Başyapıt', boyC: 1.28, enC: 1.14, kicYuk: 2.18, basYuk: 0.94, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: true, boya: { govde: '#161412', guverte: '#422c1a', serit: '#ecc254', susleme: '#ffe07a', direk: '#14100d' } },
-  { id: 'pirate_storm',     ad: '21 · Pirate Storm Zırhlı Amiral', sinif: 'İri Çift Top · Zırhlı Pruva', boyC: 1.26, enC: 1.16, kicYuk: 2.65, basYuk: 1.45, gagaTip: 'altin_ejder', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, iriTop: true, boya: { govde: '#1c2026', guverte: '#2b2824', serit: '#e8b944', susleme: '#ffd45e', direk: '#13161b' } }
+  { id: 'pirate_storm',     ad: '21 · Pirate Storm Zırhlı Amiral', sinif: 'İri Çift Top · Zırhlı Pruva', boyC: 1.26, enC: 1.16, kicYuk: 2.65, basYuk: 1.45, gagaTip: 'altin_ejder', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, iriTop: true, boya: { govde: '#1c2026', guverte: '#2b2824', serit: '#e8b944', susleme: '#ffd45e', direk: '#13161b' } },
+  { id: 'elit_uzun_3d',     ad: '22 · ★ Elit Uzun Amiral (3D GLB)', sinif: '3 Materyal · 4.5k Üçgen', boyC: 1.22, enC: 1.08, kicYuk: 1.45, basYuk: 0.65, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }, glbGovde: { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 24.2, donmeY: 90, suY: -1.68, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96, tema: 'orijinal' } },
+  { id: 'elit_tek_kalip_3d',ad: '23 · ★ Klasik Elit Tek Kalıp (3D Tripo)', sinif: '3 Materyal · 3.8k Üçgen', boyC: 1.18, enC: 1.08, kicYuk: 1.50, basYuk: 0.74, gagaTip: 'kalkan', ciftSira: true, kicBalkon: false, kalkanBorda: false, bakirKarina: true, boya: { govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }, glbGovde: { url: '/modeller3d/elit_tek_kalip.glb', hedefBoy: 23.6, donmeY: 90, suY: -1.45, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96, tema: 'orijinal' } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
@@ -847,39 +1146,55 @@ export function sabitGolgeYap() {
   return g;
 }
 
-// 3) TAM GEMİ: Gövde (20 özgün gövde tipi + uzunlukC destekli) + seçilen yelken arması + sabit sıfır-maliyetli gölge
+// 3) TAM GEMİ: Gövde (3D GLB 3-materyalli tek kalıp + 20 özgün prosedürel gövde tipi) + yelken arması + gölge
 export function gemiYap(opt = {}) {
   const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const uC = gt ? gt.boyC : (opt.govdeUzunluk || 1);
+  const glbOpt = opt.glbGovde || gt?.glbGovde || null;
   const govde = gemiGovdeYap(uC, gt);
   grup.userData.boyC = uC;
   grup.userData.enC = gt ? gt.enC : 1;
-  if (opt.boya) govdeBoyaUygula(opt.boya);
-  else if (gt?.boya) govdeBoyaUygula(gt.boya);
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
   const golge = sabitGolgeYap(uC);
   grup.add(govde, arma.grup, golge);
-  return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
+  if (glbOpt) {
+    aktifAnaGlb = govde;
+    glbGovdeYerlestir(govde, glbOpt);
+  } else {
+    aktifAnaGlb = null;
+  }
+  if (opt.boya) govdeBoyaUygula(opt.boya);
+  else if (gt?.boya) govdeBoyaUygula(gt.boya);
+  return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, glbUrl: glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
-// 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde tipi veya uzunluğu değişirse 3D gövdeyi de yeniler, yoksa sadece armayı 2ms'de swap eder!
+// 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde tipi, uzunluğu veya 3D GLB değişirse yeniler, yoksa sadece armayı 2ms'de swap eder!
 export function gemiArmasiDegistir(gemi, opt = {}) {
   if (!gemi || !gemi.grup) return gemi;
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const yeniUz = gt ? gt.boyC : (opt.govdeUzunluk || 1);
   const yeniTip = opt.govdeTip || null;
-  if (Math.abs((gemi.govdeUzunluk || 1) - yeniUz) > .01 || (gemi.govdeTip || null) !== yeniTip) {
+  const glbOpt = opt.glbGovde || gt?.glbGovde || null;
+  const yeniGlbUrl = glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null;
+  if (Math.abs((gemi.govdeUzunluk || 1) - yeniUz) > .01 || (gemi.govdeTip || null) !== yeniTip || (gemi.glbUrl || null) !== yeniGlbUrl) {
     if (gemi.govde) {
       gemi.grup.remove(gemi.govde);
-      gemi.govde.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+      gemi.govde.traverse(o => { if (o.geometry && !o.userData?.glbPaylasimli) o.geometry.dispose(); });
     }
     gemi.govde = gemiGovdeYap(yeniUz, gt);
     gemi.govdeUzunluk = yeniUz;
     gemi.govdeTip = yeniTip;
+    gemi.glbUrl = yeniGlbUrl;
     gemi.grup.userData.boyC = yeniUz;
     gemi.grup.userData.enC = gt ? gt.enC : 1;
     gemi.grup.add(gemi.govde);
+    if (glbOpt) {
+      aktifAnaGlb = gemi.govde;
+      glbGovdeYerlestir(gemi.govde, glbOpt);
+    } else {
+      aktifAnaGlb = null;
+    }
     if (gemi.golge) {
       gemi.golge.scale.set(22 * yeniUz, 1, 11.5 * Math.max(0.95, yeniUz * 0.92));
       gemi.golge.position.set(1.4 * yeniUz, 0.35, -1.6);
@@ -902,8 +1217,9 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
   return gemi;
 }
 
-// Gövde boyasını (yanlar + güverte + ambar kapakları + süslemeler + direkler + yüzey bitişi) ana gemiye uygular.
+// Gövde boyasını (yanlar + güverte + süslemeler + direkler + bitiş) hem prosedürel hem 3-materyalli 3D GLB gemiye 0ms'de uygular!
 export function govdeBoyaUygula(boya) {
+  aktifAnaBoya = boya || null;
   if (M.yan.map) M.yan.map.dispose();
   M.yan.map = govdeDokusu(boya); M.yan.map.anisotropy = 8;
   const bitis = boya.bitis || 'eskitme';
@@ -918,6 +1234,7 @@ export function govdeBoyaUygula(boya) {
   M.altin.metalness = bitis === 'zirhli' ? .72 : .58;
   M.altin.roughness = bitis === 'lake' ? .28 : .35;
   M.siyah.color.set(boya.direk || '#141214');
+  if (aktifAnaGlb) glbBoyaUygula(aktifAnaGlb, boya);
 }
 
 // Kaplamayı ana gemiye uygular (diğer gemiler etkilenmez).

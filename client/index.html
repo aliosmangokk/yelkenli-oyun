@@ -1019,7 +1019,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   background:linear-gradient(180deg,#e7a740 0%,#b56c1a 48%,#7a3e0b 100%);border:1.5px solid #ffe08c;
   text-shadow:0 1px 3px rgba(0,0,0,.85);box-shadow:inset 0 1px 1px rgba(255,248,214,.65),0 0 16px rgba(242,162,48,.35),0 4px 10px rgba(0,0,0,.72)}
 .ylk-aks-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.ylk-aks-btn.inci{background:linear-gradient(180deg,#2a78a8 0%,#164c72 52%,#0c2b44 100%);border-color:#8ee6ff;box-shadow:inset 0 1px 1px rgba(210,248,255,.55),0 0 16px rgba(96,210,255,.35),0 4px 10px rgba(0,0,0,.72)}
 .ylk-aks-btn:disabled{background:linear-gradient(180deg,#2b231b,#19140f);border-color:#5a4a35;color:#8b7b62;box-shadow:none;cursor:not-allowed}
+.gemi-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 10px;margin:6px 0}
+@media (max-width:760px){.gemi-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gemi-stat-satir{display:flex;justify-content:space-between;font:600 10px/1.15 -apple-system,sans-serif;color:#cbb894;margin-bottom:3px}
+.gemi-stat-satir b{color:#fff3d2;font-variant-numeric:tabular-nums}
+.gemi-stat-bar{height:5px;border-radius:2px;background:rgba(0,0,0,.72);border:1px solid rgba(142,112,66,.35);overflow:hidden}
+.gemi-stat-bar div{height:100%;border-radius:2px}
 
 /* ---- [K] Sinematik Stil A Yetenek Ağacı (Oyma Ahşap, Antik Pirinç, Boyalı Madalyon & Adım Adım Akış) ---- */
 #skill-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:19;
