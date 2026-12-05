@@ -319,13 +319,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
         seciliGemiId = btn.dataset.gemiSec;
         ciz();
       }));
-      icerik.querySelectorAll('[data-gemi-hover]').forEach(el => {
-        const m = GEMI_MODELLERI.find(x => x.id === el.dataset.gemiHover);
-        if (!m) return;
-        el.addEventListener('mouseenter', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
-        el.addEventListener('mousemove', e => env.gemiTooltipGoster?.(m, gemiPortreleri[m.id], e));
-        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
-      });
       icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
         const sonuc = profil.gemiAl(b.dataset.gemial);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }

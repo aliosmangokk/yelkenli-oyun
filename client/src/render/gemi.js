@@ -9,6 +9,7 @@ const GLB_LOADER = new GLTFLoader();
 const GLB_GOVDE_CACHE = new Map();       // url -> Promise<THREE.Group>
 const GLB_PROTO_SENKRON = new Map();     // url -> THREE.Group (0ms senkron klon!)
 const GLB_MAT_CACHE = new Map();         // anahtar -> THREE.Material[] (Zero-GC paylaşımlı 3 materyal)
+const GLB_MESH_META = new Map();         // geometry.uuid -> { srcMat, detayTex } (proto.clone JSON serileştirmesinden bağımsız!)
 const GLB_BILDIRILDI_URL = new Set();
 const glbDinleyiciler = [];
 let aktifAnaGlb = null;
@@ -97,10 +98,8 @@ function glbUcGrubaAyir(kok) {
     srcMat.needsUpdate = true;
 
     const { detayTex, ornek } = glbDetayHaritasiAl(srcMat.map);
-    o.userData.glbOrijinalMat = srcMat;
-    o.userData.glbDetayTex = detayTex;
-
     const geo = o.geometry;
+    GLB_MESH_META.set(geo.uuid, { srcMat, detayTex });
     const pos = geo.attributes.position, uv = geo.attributes.uv;
     if (!pos) return;
     const idx = geo.index;
@@ -208,10 +207,12 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
   const temaId = govdeGrup.userData?.glbTema || 'orijinal';
   const hedefBoya = ozelMi ? boyaObj : (GLB_TEMA_BOYALAR[temaId] || null);
   govdeGrup.traverse(o => {
-    if (!o.isMesh || !o.userData?.glbOrijinalMat) return;
+    if (!o.isMesh || !o.geometry) return;
+    const meta = GLB_MESH_META.get(o.geometry.uuid);
+    if (!meta) return;
     o.material = hedefBoya
-      ? glbUcMateryalAl(url, o.userData.glbOrijinalMat, o.userData.glbDetayTex, hedefBoya)
-      : [o.userData.glbOrijinalMat, o.userData.glbOrijinalMat, o.userData.glbOrijinalMat];
+      ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya)
+      : [meta.srcMat, meta.srcMat, meta.srcMat];
   });
 }
 
