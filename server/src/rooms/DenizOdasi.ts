@@ -2,7 +2,7 @@ import { Room, Client } from '@colyseus/core';
 import {
   AYAR, LIMAN, limanda, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, bordaYonu, gulleAdim, isabet,
-  dusmanYerlestir, dusmanAdim, oyuncuOlumAdim, hasarVer, hasarSapma
+  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma
 } from '../../../shared/sim.js';
 import {
   GEMI_MODELLERI, TOP_SEVIYELER, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
@@ -54,12 +54,19 @@ interface NpcTanim {
   takipMax?: number;
 }
 
-// Sakin başlangıç bağımsız korsanları (Demir Taç Tersanesi güneyi) + Beklemedeki SV.8 Amiral Boss (4.500 HP · 3–5 İnci Top!)
-const NPC_TANIM: NpcTanim[] = [
-  { id: 'npc_0', sv: 1, ad: 'SV.1 ŞALOPA KORSANI', tip: 'korsan', maxHp: 100, zirh: 0, bazHasar: 7, olcek: 0.86, altin: 100, xp: 40, inci: 0, inciKademe: 'dusuk', evX: 0, evZ: -75, minMenzil: 48, maxMenzil: 138, takipMax: 175 },
-  { id: 'npc_1', sv: 3, ad: 'SV.3 SAVAŞ KALYONU', tip: 'korsan', maxHp: 220, zirh: 2, bazHasar: 11, olcek: 1.12, altin: 226, xp: 120, inci: 0, inciKademe: 'orta', evX: 0, evZ: -75, minMenzil: 60, maxMenzil: 148, takipMax: 180 },
-  { id: 'npc_boss', sv: 8, ad: 'SV.8 İMPARATORLUK AMİRAL BOSS', tip: 'boss', maxHp: 4500, zirh: 12, bazHasar: 26, olcek: 1.48, altin: 3200, xp: 1500, inci: 0, inciKademe: '' }
-];
+// Yalnızca 3 Korsan Ailesi (Kara Lotus · Uzak Doğu Tarikatı · Kara Kanlı Kızılbaşlar) — haritada başka bağımsız NPC yok!
+const NPC_TANIM: NpcTanim[] = [];
+
+// Hedefin üstüne binmek yerine 54m ideal borda mesafesinde teğetsel manevra noktası seçer
+function bordaNokta(kaynak: any, hedef: any, mesafe = 56) {
+  const aci = Math.atan2(kaynak.z - hedef.z, kaynak.x - hedef.x);
+  const yon = ((kaynak.ph || 0) % 2) < 1 ? 1 : -1;
+  const a = aci + yon * 0.72;
+  return {
+    x: Math.max(-575, Math.min(575, hedef.x + Math.cos(a) * mesafe)),
+    z: Math.max(-575, Math.min(575, hedef.z + Math.sin(a) * mesafe))
+  };
+}
 
 const BOSS_TETIK_SAYI = 25;
 
@@ -294,6 +301,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private tmpOlaySet = new Set<string>();
   private tmpVurusSet = new Set<string>();
   private tmpYeniIdSet = new Set<string>();
+  private tmpNpcStates: any[] = [];
+  private tmpOyStates: any[] = [];
   private tickSayac = 0;
   private slotSeq = 0;
   private aoiPotansiyel = 0;
@@ -1028,6 +1037,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       hp: tanim.maxHp,
       gemiOlcek: tanim.olcek,
       muhimmat: 'demir',
+      // Her gemi istisnasız kendi ailesinin ANA LİMANINDAN doğar (haritanın ortasından doğuş yasak!)
+      dogusX: aile.merkezX,
+      dogusZ: aile.merkezZ,
+      dogusMinR: Math.max(54, aile.devriyeMinR - 6),
+      dogusMaxR: aile.devriyeMinR + 18,
       evX,
       evZ,
       minMenzil,
@@ -1426,8 +1440,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
           siradaki.sonSeslenMs = simdi;
           siradaki.rakipNpcId = ''; // Kale savunması her şeyden öncelikli!
           siradaki.s.saldiriSure = Math.max(siradaki.s.saldiriSure || 0, 42);
-          siradaki.s.wx = enYakinOy.s.x;
-          siradaki.s.wz = enYakinOy.s.z;
+          const bn = bordaNokta(siradaki.s, enYakinOy.s, 54);
+          siradaki.s.wx = bn.x;
+          siradaki.s.wz = bn.z;
+          siradaki.s.wt = 2.6;
           siradaki.s.v = Math.max(siradaki.s.v || 0, 12);
           const sozGrup = (aile as any).sozler?.[Math.min(2, Math.max(0, alarm - 1))] || ['Hrrrrr... Sularımızdan çık!'];
           const metin = sozGrup[Math.floor(Math.random() * sozGrup.length)];
@@ -1471,9 +1487,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
           yeni.s.cd = 1.2;
           yeni.sonSeslenMs = simdi;
           if (enYakinOy) {
-            yeni.s.h = Math.atan2(-(enYakinOy.s.z - yeni.s.z), enYakinOy.s.x - yeni.s.x);
-            yeni.s.wx = enYakinOy.s.x;
-            yeni.s.wz = enYakinOy.s.z;
+            const bn = bordaNokta(yeni.s, enYakinOy.s, 56);
+            yeni.s.h = Math.atan2(-(bn.z - yeni.s.z), bn.x - yeni.s.x);
+            yeni.s.wx = bn.x;
+            yeni.s.wz = bn.z;
+            yeni.s.wt = 2.8;
             yeni.s.v = 12.5;
             const sozGrup = (aile as any).sozler?.[Math.min(2, Math.max(0, alarm - 1))] || ['Hrrrrr... Batırın şunu!'];
             const metin = sozGrup[Math.floor(Math.random() * sozGrup.length)];
@@ -1522,9 +1540,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (enYakin) {
         a.rakipNpcId = enYakin.tanim.id;
         a.s.saldiriSure = Math.max(a.s.saldiriSure || 0, 36);
-        a.s.wx = enYakin.s.x;
-        a.s.wz = enYakin.s.z;
-        a.s.wt = 2.0;
+        const bn = bordaNokta(a.s, enYakin.s, 58);
+        a.s.wx = bn.x;
+        a.s.wz = bn.z;
+        a.s.wt = 2.6;
       }
     }
 
@@ -1575,31 +1594,44 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const cid = 'cat_' + (this.npcSeq++);
     const aFilo: NpcSim[] = [];
     const bFilo: NpcSim[] = [];
+    // Sınır filoları KENDİ ANA LİMANLARINDAN (rakip sınıra dönük) doğup sular boyunca cepheye yelken açar!
+    const aciA1 = Math.atan2(nokta.z - a1.merkezZ, nokta.x - a1.merkezX);
+    const aciA2 = Math.atan2(nokta.z - a2.merkezZ, nokta.x - a2.merkezX);
     for (const [idx, kd] of [kademe1A, kademe1B].entries()) {
       const g = this.aileNpcUret(a1.id, kd, {
         gecici: true,
         evX: nokta.x,
         evZ: nokta.z,
-        minMenzil: 24,
-        maxMenzil: 85,
-        takipMax: 165,
-        dogusAci: Math.PI + (idx === 0 ? -0.35 : 0.35),
+        minMenzil: 42,
+        maxMenzil: 110,
+        takipMax: 500,
+        dogusAci: aciA1 + (idx === 0 ? -0.28 : 0.28),
         catismaId: cid
       });
-      if (g) aFilo.push(g);
+      if (g) {
+        g.s.wx = nokta.x + (idx === 0 ? -24 : 24);
+        g.s.wz = nokta.z + (idx === 0 ? -24 : 24);
+        g.s.wt = 4.5;
+        aFilo.push(g);
+      }
     }
     for (const [idx, kd] of [kademe2A, kademe2B].entries()) {
       const g = this.aileNpcUret(a2.id, kd, {
         gecici: true,
         evX: nokta.x,
         evZ: nokta.z,
-        minMenzil: 24,
-        maxMenzil: 85,
-        takipMax: 165,
-        dogusAci: idx === 0 ? -0.35 : 0.35,
+        minMenzil: 42,
+        maxMenzil: 110,
+        takipMax: 500,
+        dogusAci: aciA2 + (idx === 0 ? -0.28 : 0.28),
         catismaId: cid
       });
-      if (g) bFilo.push(g);
+      if (g) {
+        g.s.wx = nokta.x + (idx === 0 ? 24 : -24);
+        g.s.wz = nokta.z + (idx === 0 ? 24 : -24);
+        g.s.wt = 4.5;
+        bFilo.push(g);
+      }
     }
     if (!aFilo.length || !bFilo.length) {
       for (const g of [...aFilo, ...bFilo]) this.dinamikNpcSil(g);
@@ -2561,6 +2593,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }, hedefTip === 'oyuncu' ? [hedefId] : undefined);
       }
       this.npcSchemaYaz(n.schema, n.s);
+    }
+
+    // 4b) Doğal Gemi-Gemi Çarpışma Kaçınması & Mesafe Koruma (Zero-GC: gemiler asla iç içe geçmez / dolanmaz!)
+    this.tmpNpcStates.length = 0;
+    for (let i = 0; i < this.npcSim.length; i++) this.tmpNpcStates.push(this.npcSim[i].s);
+    this.tmpOyStates.length = 0;
+    for (let i = 0; i < canliKalan.length; i++) this.tmpOyStates.push(canliKalan[i].s);
+    gemiAyirAdim(this.tmpNpcStates, this.tmpOyStates, dt);
+    for (const n of this.npcSim) {
+      if (n.s.hp > 0) {
+        this.npcIzgara.guncelle(n.tanim.id, n.s.x, n.s.z);
+        this.npcSchemaYaz(n.schema, n.s);
+      }
     }
 
     // 5) Yüzen ganimet sandıkları toplama ve ömür

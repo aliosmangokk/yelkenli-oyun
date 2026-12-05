@@ -608,26 +608,30 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
 
 export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   let bulundu = false;
-  const bolgeli = Number.isFinite(E.evX) && Number.isFinite(E.evZ);
+  // Her aile gemisi her zaman KENDİ ANA LİMANINDAN (dogusX/dogusZ) doğar, asla haritanın ortasından doğmaz!
+  const dogusVar = Number.isFinite(E.dogusX) && Number.isFinite(E.dogusZ);
+  const bolgeli = dogusVar || (Number.isFinite(E.evX) && Number.isFinite(E.evZ));
   if (bolgeli) {
-    const minR = E.minMenzil || 56;
-    const maxR = Math.max(minR + 12, E.maxMenzil || 135);
+    const cX = dogusVar ? E.dogusX : E.evX;
+    const cZ = dogusVar ? E.dogusZ : E.evZ;
+    const minR = dogusVar ? (E.dogusMinR || 58) : (E.minMenzil || 56);
+    const maxR = Math.max(minR + 10, dogusVar ? (E.dogusMaxR || (minR + 22)) : (E.maxMenzil || 135));
     const bazAci = Number.isFinite(E.dogusAci) ? E.dogusAci : null;
     for (let k = 0; k < 72; k++) {
       const a = bazAci !== null && k < 28 ? bazAci + (rnd() - .5) * 1.4 : rnd() * 6.283;
       const r = minR + rnd() * (maxR - minR);
-      const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
-      const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
+      const nx = Math.max(-575, Math.min(575, cX + Math.cos(a) * r));
+      const nz = Math.max(-575, Math.min(575, cZ + Math.sin(a) * r));
       if (!adaya(nx, nz, 15) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
     }
     if (!bulundu) {
       // Güvenli yedek: kendi adası çevresinde 12 açıda açık deniz ara (asla harita ortasına düşme!)
-      const aMerkez = Math.atan2(-E.evZ, -E.evX);
+      const aMerkez = Math.atan2(-cZ, -cX);
       for (let r = minR; r <= maxR + 40 && !bulundu; r += 10) {
         for (let ai = 0; ai < 12; ai++) {
           const a = aMerkez + (ai * Math.PI * 2) / 12;
-          const nx = Math.max(-575, Math.min(575, E.evX + Math.cos(a) * r));
-          const nz = Math.max(-575, Math.min(575, E.evZ + Math.sin(a) * r));
+          const nx = Math.max(-575, Math.min(575, cX + Math.cos(a) * r));
+          const nz = Math.max(-575, Math.min(575, cZ + Math.sin(a) * r));
           if (!adaya(nx, nz, 12) && !limanda(nx, nz)) { E.x = nx; E.z = nz; bulundu = true; break; }
         }
       }
@@ -643,7 +647,8 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   }
   if (!bulundu) { E.x = 30; E.z = 10; }
   const maxHp = E.maxHp || 100;
-  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: rnd() * 6.28, cd: 2.5 + rnd() * 3.5, wx: E.x, wz: E.z });
+  const cikisH = dogusVar ? Math.atan2(-(E.z - E.dogusZ), E.x - E.dogusX) : rnd() * 6.28;
+  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, takildi: 0, yol: null, yolH: null, h: cikisH, cd: 2.5 + rnd() * 3.5, wx: E.x, wz: E.z });
 }
 
 // Düşman yapay zekâsı: Normal NPC'ler 1'er gülle sıkar; Büyük NPC'ler (Büyük Kalyon / Kraken / Aile Amirali) saniyede 1 "tak-tak" sıkar; Boss 10'da 1 çağrılır!
@@ -668,20 +673,29 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const hedefBolgede = !bolgeli || (!!p && p.hp > 0 && hedefEvUzak <= takipMax + 15);
 
   E.wt -= dt;
+  const edNow = p && p.hp > 0 ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
+  // Hedefe 38m'den fazla yaklaştıysa üstüne binmek yerine hemen geniş borda açısıyla açıl!
+  const cokYakin = edNow < 38 && p && p.hp > 0 && !limanda(p.x, p.z);
+  if (cokYakin && E.wt > 0.45) E.wt = 0.45;
   const hedefCokUzak = tasmaAsildi && Math.hypot((E.wx ?? E.evX) - E.evX, (E.wz ?? E.evZ) - E.evZ) > (E.maxMenzil || 132);
   if (E.wt <= 0 || hedefCokUzak || Math.hypot(E.wx - E.x, E.wz - E.z) < 9) {
     let secildi = false;
     if (bolgeli) {
       const minR = E.minMenzil || 56;
       const maxR = Math.max(minR + 12, E.rakipKilit ? Math.max(E.maxMenzil || 132, 500) : (E.maxMenzil || 132));
-      const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
-      const bordaYakin = !tasmaAsildi && hedefBolgede && p && p.hp > 0 && !limanda(p.x, p.z) && ed < (E.rakipKilit ? 500 : 118);
+      const ed = edNow;
+      const bordaYakin = !tasmaAsildi && hedefBolgede && p && p.hp > 0 && !limanda(p.x, p.z) && ed < (E.rakipKilit ? 500 : 128);
+      const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
+      const hedefAci = p ? Math.atan2(E.z - p.z, E.x - p.x) : 0;
       for (let k = 0; k < 32; k++) {
         let wx, wz;
-        if (bordaYakin && k < 14) {
-          // Bölge içi hedefe borda açısıyla yaklaş ama asla kale halkasını aşma!
-          const a = rnd() * 6.283;
-          const r = 34 + rnd() * 34;
+        if (bordaYakin && k < 18) {
+          // Doğal deniz savaşı manevrası: hedefe asla yapışmaz, 50–70m ideal top menzilinden teğetsel borda çizer!
+          const aciSapma = k < 10
+            ? yorungeYon * (0.58 + rnd() * 0.48)
+            : -yorungeYon * (0.58 + rnd() * 0.48);
+          const a = hedefAci + aciSapma;
+          const r = (cokYakin ? 56 : 50) + rnd() * 20;
           wx = Math.max(-575, Math.min(575, p.x + Math.cos(a) * r));
           wz = Math.max(-575, Math.min(575, p.z + Math.sin(a) * r));
           if (Math.hypot(wx - E.evX, wz - E.evZ) > maxR) continue;
@@ -698,7 +712,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
         E.wx = Math.max(-575, Math.min(575, E.evX + Math.cos(aMerkez) * (minR + 18)));
         E.wz = Math.max(-575, Math.min(575, E.evZ + Math.sin(aMerkez) * (minR + 18)));
       }
-      E.wt = tasmaAsildi ? 4.0 : 5.5 + rnd() * 4;
+      E.wt = cokYakin ? 2.4 : tasmaAsildi ? 4.0 : 3.6 + rnd() * 2.8;
     } else {
       const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
       for (let k = 0; k < 28; k++) {
@@ -800,4 +814,59 @@ export function hasarVer(s, miktar) {
   s.hp = Math.max(0, s.hp - miktar);
   if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
   return false;
+}
+
+// Gemi-Gemi Doğal Kaçınma & Gövde Ayırma (Zero-GC): NPC'ler birbirinin içine girmez, 36m'den yumuşakça yan açılır!
+export function gemiAyirAdim(npcler, oyuncular, dt) {
+  const nLen = npcler.length;
+  for (let i = 0; i < nLen; i++) {
+    const a = npcler[i];
+    if (!a || a.hp <= 0) continue;
+    const oA = a.gemiOlcek || 1;
+    for (let j = i + 1; j < nLen; j++) {
+      const b = npcler[j];
+      if (!b || b.hp <= 0) continue;
+      const dx = a.x - b.x;
+      const dz = a.z - b.z;
+      const minMes = 15.5 * ((oA + (b.gemiOlcek || 1)) * 0.5);
+      const kacinMes = minMes * 2.05;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= kacinMes * kacinMes) continue;
+      const d = Math.sqrt(d2);
+      const ux = d > 0.05 ? dx / d : Math.cos((a.ph || i) * 1.7);
+      const uz = d > 0.05 ? dz / d : Math.sin((a.ph || i) * 1.7);
+      // 1) Gövde temas koruması: birbirinin içine asla girmez, yumuşakça ayrılır!
+      if (d < minMes) {
+        const it = Math.min(2.6, (minMes - d) * 0.42);
+        const [ax, az] = kaydir(a, a.x + ux * it, a.z + uz * it);
+        const [bx, bz] = kaydir(b, b.x - ux * it, b.z - uz * it);
+        a.x = ax; a.z = az;
+        b.x = bx; b.z = bz;
+      }
+      // 2) Doğal manevra kaçınması: yaklaşan gemiler pruvalarını yumuşakça dışa kırar!
+      const guc = (1 - d / kacinMes) * 1.55 * dt;
+      const aciA = Math.atan2(-uz, ux);
+      const aciB = Math.atan2(uz, -ux);
+      a.h += aciFark(aciA - a.h) * guc;
+      b.h += aciFark(aciB - b.h) * guc;
+      if (d < minMes * 1.35 && a.wt > 0.6) a.wt = 0.6;
+      if (d < minMes * 1.35 && b.wt > 0.6) b.wt = 0.6;
+    }
+    // Oyuncu gemisiyle de gövde içi geçişi önle (yalnız NPC kenara açılır)
+    for (let k = 0; k < oyuncular.length; k++) {
+      const p = oyuncular[k];
+      if (!p || p.hp <= 0 || limanda(p.x, p.z)) continue;
+      const dx = a.x - p.x;
+      const dz = a.z - p.z;
+      const minMes = 16.5 * ((oA + (p.gemiOlcek || 1)) * 0.5);
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= minMes * minMes) continue;
+      const d = Math.sqrt(d2);
+      const ux = d > 0.05 ? dx / d : Math.cos(a.ph || 0);
+      const uz = d > 0.05 ? dz / d : Math.sin(a.ph || 0);
+      const it = Math.min(2.4, (minMes - d) * 0.55);
+      const [ax, az] = kaydir(a, a.x + ux * it, a.z + uz * it);
+      a.x = ax; a.z = az;
+    }
+  }
 }

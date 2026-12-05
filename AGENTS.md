@@ -23,7 +23,8 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
   3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
 - **Aile Savunma, Sınır & Nam Kuralları:**
-  - Her korsan ailesi için sert üst sınır **maksimum 16 canlı NPC (`MAX_AILE_NPC = 16`, toplam `MAX_TOPLAM_NPC = 51`)** olarak kilitlidir (aile başı 6 kalıcı + maks 4 aktif sınır çatışması + kale alarm takviyeleri; mevcutlar batmadan yeni yığılma yapmaz).
+  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Her korsan ailesi için sert üst sınır **maksimum 16 canlı NPC (`MAX_AILE_NPC = 16`, toplam `MAX_TOPLAM_NPC = 48`)** olarak kilitlidir.
+  - Tüm aile gemileri (kalıcı filo, savunma ve sınır çatışması) **yalnızca kendi ana ada limanından** doğar ve denize açılır; savaşlarda `50–70m` doğal borda mesafesini koruyarak ve gemi-gemi kaçınma fiziğiyle (`gemiAyirAdim`) birbirinin içine girmeden manevra yapar.
   - Gemiler haritaya rastgele dağılmaz; her aile kendi ada kalesinin devriye ve takip sınırına (`takipMaxR`) sıkı bağlıdır.
   - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
   - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.

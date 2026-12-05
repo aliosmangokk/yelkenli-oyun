@@ -102,6 +102,7 @@ declare module "*shared/sim.js" {
   ): number;
   export function dusmanYerlestir(E: any, p: any, ilk: boolean, rnd?: () => number): void;
   export function dusmanAdim(E: any, p: any, dt: number, rnd?: () => number): any[] | null;
+  export function gemiAyirAdim(npcler: any[], oyuncular: any[], dt: number): void;
   export function oyuncuOlumAdim(p: any, dt: number): boolean;
   export function hasarVer(s: any, miktar: number): boolean;
 }
