@@ -608,18 +608,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
 #boss-sayac{padding:4px 9px;border-radius:2px;font:700 10.5px/1 var(--serif);letter-spacing:.6px;color:#f2d294;
   background:linear-gradient(180deg,rgba(42,22,18,.92),rgba(18,10,8,.94));border:1px solid #96643e;text-align:center}
 #boss-sayac.aktif{color:#ffe89c;border-color:#ff6a4a;box-shadow:0 0 14px rgba(255,85,55,.45);animation:aktifNabiz .9s infinite alternate}
-/* Sağ Taraf Oyuncu Ayarları (Hasar Gösterim Modu: Tek Tek / Salvo Toplamı) */
-#ayar-kutu{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:2px;
-  padding:6px;border-radius:3px;box-sizing:border-box;
-  background:rgba(14,11,9,.92);border:1.5px solid #8a7048;box-shadow:0 6px 18px rgba(0,0,0,.72)}
-.ayar-baslik{font:700 9.5px/1 var(--serif);letter-spacing:.9px;text-transform:uppercase;color:#d6bc88;text-align:center;margin-bottom:2px}
-.ayar-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.ayar-btn{padding:5px 4px;border-radius:2px;border:1px solid #5c4b34;background:linear-gradient(180deg,#221b14,#120e0a);
-  color:#bda884;font:700 9.5px/1.15 -apple-system,sans-serif;cursor:pointer;text-align:center;transition:all .14s}
-.ayar-btn:hover{border-color:#d8b878;color:#fff4dc}
-.ayar-btn.aktif{border-color:#f2ce7e;color:#fff7e0;
-  background:linear-gradient(180deg,#523b1e,#2b1d0d);
-  box-shadow:inset 0 0 8px rgba(245,204,110,.32),0 0 8px rgba(240,192,90,.28)}
 
 /* Sağ Taraf Admin Test Paneli (Açılır / Kapanır) */
 #admin-kutu{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
@@ -1284,13 +1272,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-a
   <button class="mh-btn" id="btn-ayarlar" style="width:100%" title="Ses ve Oyun Ayarları">⚙ Oyun &amp; Ses Ayarları</button>
   <div id="boss-sayac">☠ Boss: 0 / 25</div>
   <div id="ag-durum">Tek Oyunculu</div>
-  <div id="ayar-kutu">
-    <div class="ayar-baslik">⚙ Hasar Gösterimi</div>
-    <div class="ayar-seg">
-      <button class="ayar-btn aktif" id="ayar-hasar-tekli" title="Her isabet eden güllenin hasarını tek tek gösterir">Tek Tek</button>
-      <button class="ayar-btn" id="ayar-hasar-toplam" title="Q / W / E salvosunun toplam isabet hasarını tek sayı olarak gösterir">Toplam</button>
-    </div>
-  </div>
   <div id="admin-kutu">
     <button id="admin-toggle">⚙ Admin Test</button>
     <div id="admin-panel" class="acik">
