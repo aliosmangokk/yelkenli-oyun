@@ -4,7 +4,8 @@ import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
-  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk, YELKEN_GORSEL_URL
+  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk,
+  YELKEN_GORSEL_URL, glbGovdeYerlestir, NPC_GLB_HARITA
 } from './gemi.js';
 import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
 
@@ -66,10 +67,19 @@ export function krakenPoz(mesh, s, t) {
   return h0;
 }
 
-// Sv.5 Devasa Amiral Boss Kalyonu (4 direk · 2 kat beyaz varsayılan keten yelkenler!)
+// Sv.8 Devasa Amiral Boss Kalyonu (3D GLB Kraliyet Amiral Gövde + Float SV.3 Tersane Çıkışı Sancak Amiral Yelkeni!)
 export function bossGemisi(ana, stil = {}) {
-  const m = dusmanGemisi(ana, { yelken: 0xefe9dc, bayrak: 0xf5c443, ...stil });
-  m.scale.setScalar(stil.olcek || 1.42);
+  const m = dusmanGemisi(ana, {
+    tip: 'boss',
+    sv: 8,
+    yelken: 0xf4ecd8,
+    bayrak: 0xf5c443,
+    gorselId: 'sancak_amiral',
+    float: 0.02,
+    glbTema: 'kraliyet',
+    ...stil
+  });
+  m.scale.setScalar(stil.olcek || 1.48);
   return m;
 }
 
@@ -93,7 +103,9 @@ const AILE_YELKEN_DESEN = {
 function aileMateryalAl(aile, gt, kt) {
   const boya = AILE_KOYU_BOYA[aile.id] || kt?.boya || aile.boya || gt?.boya || null;
   const yelkenOpt = kt?.yelken || null;
-  const anahtar = `${aile.id}:${gt?.id || 'v'}:${boya?.id || 'b'}:${yelkenOpt?.paketId || 'sv2'}`;
+  const yuksekMi = (kt?.sv || 1) >= 5 || kt?.tip === 'buyuk' || (kt?.kademe || 1) >= 3;
+  const f = typeof yelkenOpt?.float === 'number' ? yelkenOpt.float : (yuksekMi ? 0.04 : 0.22);
+  const anahtar = `${aile.id}:${gt?.id || 'v'}:${boya?.id || 'b'}:${yelkenOpt?.paketId || 'sv2'}:${Math.round(f * 100)}`;
   let set = AILE_MAT_HAVUZU.get(anahtar);
   if (set) return set;
 
@@ -124,8 +136,7 @@ function aileMateryalAl(aile, gt, kt) {
     });
   }
 
-  // Tüm NPC yelkenleri hep SV.2 Tuz Görmemiş (float: 0.22) dokulu kumaş — dümdüz parlak renk yok, oyuncu gemileri gibi gerçekçi!
-  const f = 0.22;
+  // Yüksek seviye ve büyük aile gemileri Float SV.3 Tersane Çıkışı (0.04), alt kademeler Tuz Görmemiş (0.16–0.28) kumaş!
   const ydMeta = AILE_YELKEN_DESEN[aile.id] || { temelRenk: '#b8a88e', amblem: '#3a2414', amblem2: '#e2c484', desen: 'kurukafa', tohum: 704 };
   const yd = floatYelkenDokusu({
     gorselId: yelkenOpt?.paketId || null,
@@ -136,13 +147,15 @@ function aileMateryalAl(aile, gt, kt) {
     float: f,
     tohum: ydMeta.tohum
   });
+  const tersaneMi = f < 0.10;
   const yelkenMat = new THREE.MeshStandardMaterial({
     map: yd,
+    emissiveMap: tersaneMi ? yd : null,
     color: 0xffffff,
-    emissive: 0x000000,
-    emissiveIntensity: 0,
-    roughness: .88,
-    metalness: 0,
+    emissive: tersaneMi ? 0xffffff : 0x000000,
+    emissiveIntensity: tersaneMi ? 0.14 : 0,
+    roughness: tersaneMi ? 0.56 : 0.88,
+    metalness: tersaneMi ? 0.08 : 0,
     side: THREE.DoubleSide,
     alphaTest: .42
   });
@@ -152,7 +165,7 @@ function aileMateryalAl(aile, gt, kt) {
     roughness: .78
   });
 
-  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya, ydMeta };
+  set = { kaplamaMat, guverteMat, altinMat, yelkenMat, bayrakMat, yelkenOpt, boya, ydMeta, float: f };
   AILE_MAT_HAVUZU.set(anahtar, set);
   return set;
 }
@@ -160,7 +173,7 @@ function aileMateryalAl(aile, gt, kt) {
 export function aileYelkenleriniTazele() {
   for (const set of AILE_MAT_HAVUZU.values()) {
     if (!set.yelkenOpt?.paketId) continue;
-    const f = 0.22;
+    const f = typeof set.float === 'number' ? set.float : 0.22;
     if (set.yelkenMat.map) set.yelkenMat.map.dispose();
     const yd = floatYelkenDokusu({
       gorselId: set.yelkenOpt.paketId,
@@ -172,6 +185,7 @@ export function aileYelkenleriniTazele() {
       tohum: set.ydMeta?.tohum || 701
     });
     set.yelkenMat.map = yd;
+    if (f < 0.10) set.yelkenMat.emissiveMap = yd;
     set.yelkenMat.needsUpdate = true;
   }
 }
@@ -228,6 +242,11 @@ export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
 
   const klon = proto.clone();
   klon.rotation.order = 'YXZ';
+  const govde = klon.children.find(c => c.userData?.npcGovde);
+  const glbCfg = NPC_GLB_HARITA[protoTip] || NPC_GLB_HARITA.korvet;
+  if (govde && glbCfg) {
+    glbGovdeYerlestir(govde, { ...glbCfg, tema: aile.id });
+  }
   klon.scale.setScalar(olcek || kt.olcek || 1);
   return klon;
 }

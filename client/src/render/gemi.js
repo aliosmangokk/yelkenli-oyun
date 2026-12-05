@@ -17,10 +17,21 @@ let aktifAnaBoya = null;
 export function glbGovdeHazirDinle(fn) { if (typeof fn === 'function') glbDinleyiciler.push(fn); }
 
 const GLB_TEMA_BOYALAR = {
-  kraliyet: { bitis: 'lake',   govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
-  zumrut:   { bitis: 'zirhli', govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
-  lotus:    { bitis: 'zirhli', govde: '#18141c', guverte: '#342422', serit: '#e0602c', susleme: '#ff8e48' },
-  kizilbas: { bitis: 'zirhli', govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' }
+  kraliyet:  { bitis: 'lake',    govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
+  zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
+  lotus:     { bitis: 'zirhli',  govde: '#18141c', guverte: '#342422', serit: '#e0602c', susleme: '#ff8e48' },
+  uzak_dogu: { bitis: 'eskitme', govde: '#4a1814', guverte: '#4a2e1a', serit: '#e8b642', susleme: '#ffd468' },
+  kizilbas:  { bitis: 'zirhli',  govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' },
+  korsan:    { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
+};
+
+export const NPC_GLB_HARITA = {
+  salopa: { url: '/modeller3d/obsidyen_korvet.glb',  hedefBoy: 16.4, donmeY: 90, suY: -1.32, kaymaX: 0.20, enOlcek: 0.68, yukOlcek: 0.86 },
+  korvet: { url: '/modeller3d/obsidyen_korvet.glb',  hedefBoy: 18.6, donmeY: 90, suY: -1.36, kaymaX: 0.20, enOlcek: 0.66, yukOlcek: 0.86 },
+  kalyon: { url: '/modeller3d/obsidyen_amiral.glb',  hedefBoy: 20.8, donmeY: 90, suY: -1.32, kaymaX: 0.15, enOlcek: 0.78, yukOlcek: 0.90 },
+  avci:   { url: '/modeller3d/obsidyen_amiral.glb',  hedefBoy: 21.8, donmeY: 90, suY: -1.34, kaymaX: 0.15, enOlcek: 0.80, yukOlcek: 0.92 },
+  amiral: { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 23.6, donmeY: 90, suY: -1.66, kaymaX: 0.15, enOlcek: 0.90, yukOlcek: 0.95 },
+  elit:   { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 24.4, donmeY: 90, suY: -1.68, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96 }
 };
 
 function glbRenkKalibre(hex, minL = 0.14, boost = 1.18) {
@@ -1667,6 +1678,7 @@ export function modernNpcPrototipAl(tipId = 'korvet') {
     const uC = gt ? gt.boyC : s.govdeUzunluk;
     const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
     const govde = gemiGovdeYap(uC, gt);
+    govde.userData.npcGovde = true;
     grup.userData.boyC = uC;
     grup.userData.enC = gt ? gt.enC : 1;
     const arma = yelkenArmasiYap({ ...s, govdeUzunluk: uC });
@@ -1695,7 +1707,7 @@ const NPC_KOYU_GOVDE = new THREE.MeshStandardMaterial({
 });
 NPC_KOYU_GOVDE.polygonOffset = true; NPC_KOYU_GOVDE.polygonOffsetFactor = 1; NPC_KOYU_GOVDE.polygonOffsetUnits = 1;
 
-// Düşman gemisi: 6'lı modern prototip havuzundan paylaşır (0 yeni geometri üretimi, koyu gövde + SV.2 dokulu yelken!)
+// Düşman gemisi: 3D GLB 3-materyalli tek kalıp gövde (3 Draw Call) + yüksek seviyelerde Float SV.3 Tersane Çıkışı yelken!
 export function dusmanGemisi(ana, stil = {}) {
   const sv = stil.sv || 1;
   const protoTip = stil.protoTip
@@ -1703,11 +1715,25 @@ export function dusmanGemisi(ana, stil = {}) {
   const yRenk = stil.yelken ?? 0xd8cdb8;
   const bRenk = stil.bayrak ?? 0xb3261e;
   const yHex = typeof yRenk === 'number' ? '#' + yRenk.toString(16).padStart(6, '0') : String(yRenk);
-  let ym = NPC_YELKEN_MAT_CACHE.get(yHex);
+  const f = typeof stil.float === 'number' ? stil.float : ((stil.tip === 'boss' || stil.tip === 'buyuk' || sv >= 5) ? 0.04 : 0.22);
+  const gorselId = stil.gorselId || (stil.tip === 'boss' ? 'sancak_amiral' : null);
+  const yKey = `${yHex}:${gorselId || ''}:${Math.round(f * 100)}`;
+  let ym = NPC_YELKEN_MAT_CACHE.get(yKey);
   if (!ym) {
-    const yd = floatYelkenDokusu({ temelRenk: yHex, amblem: '#2a1810', amblem2: '#e2c484', desen: 'kurukafa', float: 0.22, tohum: 702 });
-    ym = new THREE.MeshStandardMaterial({ map: yd, color: 0xffffff, roughness: .88, metalness: 0, side: THREE.DoubleSide });
-    NPC_YELKEN_MAT_CACHE.set(yHex, ym);
+    const yd = floatYelkenDokusu({ gorselId, temelRenk: yHex, amblem: '#2a1810', amblem2: '#e2c484', desen: 'kurukafa', float: f, tohum: 702 });
+    const tersaneMi = f < 0.10;
+    ym = new THREE.MeshStandardMaterial({
+      map: yd,
+      emissiveMap: tersaneMi ? yd : null,
+      color: 0xffffff,
+      emissive: tersaneMi ? 0xffffff : 0x000000,
+      emissiveIntensity: tersaneMi ? 0.14 : 0,
+      roughness: tersaneMi ? 0.56 : 0.88,
+      metalness: tersaneMi ? 0.08 : 0,
+      side: THREE.DoubleSide,
+      alphaTest: 0.42
+    });
+    NPC_YELKEN_MAT_CACHE.set(yKey, ym);
   }
   let bm = NPC_BAYRAK_MAT_CACHE.get(bRenk);
   if (!bm) {
@@ -1726,6 +1752,11 @@ export function dusmanGemisi(ana, stil = {}) {
     else if (rol === 'kahve') o.material = SABIT.kahve;
     else if (rol === 'govde') o.material = [NPC_KOYU_GOVDE, NPC_KOYU_GOVDE, SABIT.guverte, M.koyu, NPC_KOYU_GOVDE, NPC_KOYU_GOVDE];
   });
+  const govde = e.children.find(c => c.userData?.npcGovde);
+  const glbCfg = NPC_GLB_HARITA[protoTip] || NPC_GLB_HARITA.korvet;
+  if (govde && glbCfg) {
+    glbGovdeYerlestir(govde, { ...glbCfg, tema: stil.glbTema || (stil.tip === 'boss' ? 'kraliyet' : 'korsan') });
+  }
   return e;
 }
 

@@ -751,9 +751,14 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     if (E.fitil <= 0) {
       E.fitil = 0; if (!uygun) { E.cd = .6; return null; }
       E.saldiriSure = 12;
-      const ld = (p.v || 0) * AYAR.ucusSure * (.5 + rnd() * .5);
-      const tx = p.x + Math.cos(p.h || 0) * ld + (rnd() - .5) * 6, tz = p.z - Math.sin(p.h || 0) * ld + (rnd() - .5) * 6;
-      const npcIsabet = sabitAtisIsabet(80, E, p, rnd);
+      const sv = E.sv || 1;
+      const yuksekSv = sv >= 6 || E.tip === 'boss';
+      const ld = (p.v || 0) * AYAR.ucusSure * (yuksekSv ? 0.96 : (.5 + rnd() * .5));
+      const sapma = yuksekSv ? 0.7 : 6;
+      const tx = p.x + Math.cos(p.h || 0) * ld + (rnd() - .5) * sapma;
+      const tz = p.z - Math.sin(p.h || 0) * ld + (rnd() - .5) * sapma;
+      // SV.6+ ve Boss NPC'ler oyuncuya karşı elit nişancı (%95–%98 isabet, ıskalamaz!)
+      const npcIsabet = yuksekSv ? (sv >= 7 || E.tip === 'boss' ? 98 : 95) : sabitAtisIsabet(80, E, p, rnd);
       const npcStat = E.bazHasar
         ? { gulleHasar: E.bazHasar, hasar: E.bazHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
         : { isabet: npcIsabet };

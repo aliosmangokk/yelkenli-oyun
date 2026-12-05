@@ -304,9 +304,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private ficiSeq = 1;
   private npcSeq = 1;
   private kaleDurum = new Map<string, KaleDurum>();
-  private catismaSayac = 30;
+  private catismaSayac = 8;
   private catismaCiftIdx = 0;
-  private aktifCatisma: { id: string; aId: string; bId: string; baslangicMs: number } | null = null;
+  private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
 
   onCreate() {
     DenizOdasi.aktifOdalar.add(this);
@@ -321,6 +321,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.npcSim = NPC_TANIM.map((tanim, i) => {
       const s = yeniGemi({
         ph: i * 1.35,
+        sv: tanim.sv || 1,
         tip: tanim.tip,
         maxHp: tanim.maxHp,
         zirh: tanim.zirh || 0,
@@ -369,7 +370,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
-    // 2) 3 Korsan Ailesinin Kalıcı Filosu (sürekli doğup kaybolmaz; 2 Kale Nöbetçisi + 1 Sınır Öncüsü / aile = 9 kalıcı filo gemisi!)
+    // 2) 3 Korsan Ailesinin Kalıcı Filosu (3× ölçekli: 2 Kale Nöbetçisi + 2 Sınır Akıncısı + 1 Ağır Savaş Gemisi / aile = 15 kalıcı gemi!)
     for (const aile of KORSAN_AILELERI) {
       this.kaleDurum.set(aile.id, {
         alarm: 0,
@@ -383,13 +384,24 @@ export class DenizOdasi extends Room<DenizDurumu> {
       for (let k = 0; k < 2; k++) {
         this.aileNpcUret(aile.id, 1, { gecici: false, sessiz: true });
       }
-      // Kalıcı sınır öncüsü (Kademe 2) — haritanın sınır koridorlarında devriye ve çatışma yürütür
-      this.aileNpcUret(aile.id, 2, {
+      // 2 Kalıcı sınır akıncısı (Kademe 2) — haritanın sınır koridorlarında aktif devriye & çatışma
+      for (let k = 0; k < 2; k++) {
+        this.aileNpcUret(aile.id, 2, {
+          gecici: false,
+          sessiz: true,
+          minMenzil: Math.max(92, aile.devriyeMaxR - 36),
+          maxMenzil: aile.takipMaxR,
+          takipMax: aile.takipMaxR + 75,
+          dogusAci: k * Math.PI + 0.6
+        });
+      }
+      // 1 Kalıcı ağır savaş gemisi (Kademe 3/4 · Float SV.3 Tersane Çıkışı yelkenli sancak gemisi!)
+      this.aileNpcUret(aile.id, Math.min(aile.kademeler.length, 3), {
         gecici: false,
         sessiz: true,
-        minMenzil: Math.max(90, aile.devriyeMaxR - 35),
-        maxMenzil: aile.takipMaxR,
-        takipMax: aile.takipMaxR + 65
+        minMenzil: aile.devriyeMinR + 10,
+        maxMenzil: aile.devriyeMaxR,
+        takipMax: aile.takipMaxR + 55
       });
     }
 
@@ -989,6 +1001,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     const s = yeniGemi({
       ph: (this.npcSeq * 1.17) % 6.283,
+      sv: tanim.sv || 1,
       tip: tanim.tip,
       maxHp: tanim.maxHp,
       zirh: tanim.zirh || 0,
@@ -1409,8 +1422,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
       }
 
-      // Zorlu Ada Savunma Eşikleri: Alarm 1 → 4 gemi, Alarm 2 → 5 gemi, Alarm 3 → 6 gemi (3 aile için de geçerli!)
-      const hedefSayi = alarm === 3 ? 6 : alarm === 2 ? 5 : 4;
+      // Zorlu Ada Savunma Eşikleri (3× filo ölçeği): Alarm 1 → 5 gemi, Alarm 2 → 7 gemi, Alarm 3 → 9 gemi!
+      const hedefSayi = alarm === 3 ? 9 : alarm === 2 ? 7 : 5;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
         const maxKademe = aile.kademeler.length;
         const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
@@ -1472,7 +1485,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   // · Hakimiyette geriye düşen taraf üretim hızını artırır ve üst kademe (daha güçlü) gemi sürer!
   private aileCatismaAdim() {
     const simdi = Date.now();
-    // 1) Karşılaşan rakip aile gemileri haritanın her sınırında otomatik düelloya girer (oyuncu saldırmıyorsa)
+    // 1) Karşılaşan rakip aile gemileri haritanın her sınırında otomatik düelloya girer (245m geniş algılama!)
     const canliAileler = this.npcSim.filter(n => n.s.hp > 0 && !!n.tanim.aileId);
     for (let i = 0; i < canliAileler.length; i++) {
       const a = canliAileler[i];
@@ -1480,7 +1493,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const eskiR = a.rakipNpcId ? this.npcById.get(a.rakipNpcId) : null;
       if (eskiR && eskiR.s.hp > 0) continue;
       a.rakipNpcId = '';
-      let enYakin: NpcSim | null = null, enD = 185;
+      let enYakin: NpcSim | null = null, enD = 245;
       for (let j = 0; j < canliAileler.length; j++) {
         const b = canliAileler[j];
         if (b.tanim.aileId === a.tanim.aileId) continue;
@@ -1489,28 +1502,28 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
       if (enYakin) {
         a.rakipNpcId = enYakin.tanim.id;
-        a.s.saldiriSure = Math.max(a.s.saldiriSure || 0, 28);
+        a.s.saldiriSure = Math.max(a.s.saldiriSure || 0, 32);
       }
     }
 
-    // 2) Aktif sınır çatışması kaydını yalnız ikisi de battığında temizle (ASLA yaşayan gemiyi silme!)
-    if (this.aktifCatisma) {
-      const a = this.npcById.get(this.aktifCatisma.aId);
-      const b = this.npcById.get(this.aktifCatisma.bId);
-      const aCanli = !!a && a.s.hp > 0;
-      const bCanli = !!b && b.s.hp > 0;
-      if (!aCanli && !bCanli) {
-        this.aktifCatisma = null;
-      } else {
-        return;
+    // 2) Biten sınır çatışmalarını yalnız tüm gemiler battığında temizle (3 sınır cephesinde eşzamanlı 2v2 savaş!)
+    for (let i = this.aktifCatismalar.length - 1; i >= 0; i--) {
+      const c = this.aktifCatismalar[i];
+      const aCanli = c.aIds.some(id => (this.npcById.get(id)?.s.hp || 0) > 0);
+      const bCanli = c.bIds.some(id => (this.npcById.get(id)?.s.hp || 0) > 0);
+      if (!aCanli || !bCanli) {
+        // Savaş bittiğinde hayatta kalanlar doğal devriye/çatışmaya devam eder; cephe slotu açılır!
+        if (!aCanli && !bCanli) this.aktifCatismalar.splice(i, 1);
+        else if (simdi - c.baslangicMs > 35000) this.aktifCatismalar.splice(i, 1);
       }
     }
 
+    if (this.aktifCatismalar.length >= 3) return;
     if (this.oyuncuSim.size === 0) return;
     this.catismaSayac -= 1;
     if (this.catismaSayac > 0) return;
 
-    // Hakimiyet puanına göre geride kalan aile daha hızlı ve daha üst seviye akın başlatır!
+    // Hakimiyet puanına göre geride kalan aile daha hızlı ve daha üst seviye 2v2 filo sürer!
     const cift = CATISMA_CIFTLERI[this.catismaCiftIdx % CATISMA_CIFTLERI.length];
     this.catismaCiftIdx++;
     const a1 = aileBul(cift[0]);
@@ -1520,56 +1533,73 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const hak1 = this.kaleDurum.get(a1.id)?.hakimiyet ?? 10;
     const hak2 = this.kaleDurum.get(a2.id)?.hakimiyet ?? 10;
     const fark = hak1 - hak2;
-    // Önde olan taraf rakip alana %20'ye kadar sızar; geride kalan taraf üst kademe gemiyle karşı taarruz yapar!
     const sizmaTaraf: -1 | 0 | 1 = fark >= 2 ? 1 : fark <= -2 ? -1 : (this.catismaCiftIdx % 2 === 0 ? 1 : -1);
     const nokta = sinirNoktasiHesapla(a1, a2, sizmaTaraf);
 
-    const kademe1 = Math.min(a1.kademeler.length, hak1 < hak2 ? 3 : 2);
-    const kademe2 = Math.min(a2.kademeler.length, hak2 < hak1 ? 3 : 2);
+    const kademe1A = Math.min(a1.kademeler.length, hak1 < hak2 ? a1.kademeler.length : 3);
+    const kademe1B = Math.min(a1.kademeler.length, hak1 < hak2 ? 3 : 2);
+    const kademe2A = Math.min(a2.kademeler.length, hak2 < hak1 ? a2.kademeler.length : 3);
+    const kademe2B = Math.min(a2.kademeler.length, hak2 < hak1 ? 3 : 2);
     const sertlesmeVar = Math.abs(fark) >= 2;
-    this.catismaSayac = sertlesmeVar ? 22 : 32;
+    this.catismaSayac = sertlesmeVar ? 12 : 18;
 
-    if (this.canliNpcSayisi() > MAX_TOPLAM_NPC - 2) return;
+    if (this.canliNpcSayisi() > MAX_TOPLAM_NPC - 4) return;
 
     const cid = 'cat_' + (this.npcSeq++);
-    const gA = this.aileNpcUret(a1.id, kademe1, {
-      gecici: true,
-      evX: nokta.x,
-      evZ: nokta.z,
-      minMenzil: 24,
-      maxMenzil: 78,
-      takipMax: 145,
-      dogusAci: Math.PI,
-      catismaId: cid
-    });
-    const gB = this.aileNpcUret(a2.id, kademe2, {
-      gecici: true,
-      evX: nokta.x,
-      evZ: nokta.z,
-      minMenzil: 24,
-      maxMenzil: 78,
-      takipMax: 145,
-      dogusAci: 0,
-      catismaId: cid
-    });
-    if (!gA || !gB) {
-      if (gA) this.dinamikNpcSil(gA);
-      if (gB) this.dinamikNpcSil(gB);
+    const aFilo: NpcSim[] = [];
+    const bFilo: NpcSim[] = [];
+    for (const [idx, kd] of [kademe1A, kademe1B].entries()) {
+      const g = this.aileNpcUret(a1.id, kd, {
+        gecici: true,
+        evX: nokta.x,
+        evZ: nokta.z,
+        minMenzil: 24,
+        maxMenzil: 85,
+        takipMax: 165,
+        dogusAci: Math.PI + (idx === 0 ? -0.35 : 0.35),
+        catismaId: cid
+      });
+      if (g) aFilo.push(g);
+    }
+    for (const [idx, kd] of [kademe2A, kademe2B].entries()) {
+      const g = this.aileNpcUret(a2.id, kd, {
+        gecici: true,
+        evX: nokta.x,
+        evZ: nokta.z,
+        minMenzil: 24,
+        maxMenzil: 85,
+        takipMax: 165,
+        dogusAci: idx === 0 ? -0.35 : 0.35,
+        catismaId: cid
+      });
+      if (g) bFilo.push(g);
+    }
+    if (!aFilo.length || !bFilo.length) {
+      for (const g of [...aFilo, ...bFilo]) this.dinamikNpcSil(g);
       return;
     }
-    gA.rakipNpcId = gB.tanim.id;
-    gB.rakipNpcId = gA.tanim.id;
-    gA.s.saldiriSure = 60;
-    gB.s.saldiriSure = 60;
-    this.aktifCatisma = { id: cid, aId: gA.tanim.id, bId: gB.tanim.id, baslangicMs: simdi };
+    for (let i = 0; i < aFilo.length; i++) {
+      aFilo[i].rakipNpcId = bFilo[i % bFilo.length].tanim.id;
+      aFilo[i].s.saldiriSure = 65;
+    }
+    for (let i = 0; i < bFilo.length; i++) {
+      bFilo[i].rakipNpcId = aFilo[i % aFilo.length].tanim.id;
+      bFilo[i].s.saldiriSure = 65;
+    }
+    this.aktifCatismalar.push({
+      id: cid,
+      aIds: aFilo.map(g => g.tanim.id),
+      bIds: bFilo.map(g => g.tanim.id),
+      baslangicMs: simdi
+    });
 
     const sizmaNot = sizmaTaraf === 1
-      ? `${a1.kisaAd}, ${a2.kisaAd} sınırına %20 sızdı`
-      : `${a2.kisaAd}, ${a1.kisaAd} sınırına %20 sızdı`;
+      ? `${a1.kisaAd}, ${a2.kisaAd} sınırına %20 sızdı (${aFilo.length}v${bFilo.length})`
+      : `${a2.kisaAd}, ${a1.kisaAd} sınırına %20 sızdı (${bFilo.length}v${aFilo.length})`;
     const gerideNot = hak1 < hak2
-      ? ` · ${a1.kisaAd} ağır ${gA.tanim.ad} sürdü!`
+      ? ` · ${a1.kisaAd} ağır ${aFilo[0].tanim.ad} sürdü!`
       : hak2 < hak1
-      ? ` · ${a2.kisaAd} ağır ${gB.tanim.ad} sürdü!`
+      ? ` · ${a2.kisaAd} ağır ${bFilo[0].tanim.ad} sürdü!`
       : '';
     this.broadcast('grup_bilgi', {
       mesaj: `⚔ Sınır Savaşı! ${sizmaNot}${gerideNot}`
@@ -2295,6 +2325,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
 
         if (!vurdu) {
+          // SV.6+ ve Boss NPC'lerin kilitli atışları hareket eden oyuncuyu takip eder → ıskalamaz!
+          if (B.kilitli && B.hedefTip === 'oyuncu' && B.hedefId) {
+            const hOy = this.oyuncuSim.get(B.hedefId);
+            if (hOy && hOy.s.hp > 0 && !limanda(hOy.s.x, hOy.s.z)) {
+              if (B.vurur !== false) {
+                B.px = hOy.s.x + clamp(B.sapX || 0, -2.0, 2.0);
+                B.pz = hOy.s.z + clamp(B.sapZ || 0, -2.0, 2.0);
+              } else {
+                B.px = hOy.s.x + (B.sapX || 7);
+                B.pz = hOy.s.z + (B.sapZ || 7);
+              }
+            }
+          }
           const yakinOyIds = this.oyuncuIzgara.yakinindakiler(B.px, B.pz, 22, this.tmpVurusSet);
           for (const oId of yakinOyIds) {
             const oy = this.oyuncuSim.get(oId);
@@ -2446,11 +2489,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
       if (n.s.hp > 0 && atis && atis.length && hedefId) {
         const sid = ++this.salvoSeq;
+        const elitKilit = hedefTip === 'oyuncu' && ((n.tanim.sv || 1) >= 6 || n.tanim.tip === 'boss');
         for (const B of atis) {
           B.aticiTip = 'npc';
           B.aticiId = n.tanim.id;
           B.hedefTip = hedefTip;
           B.hedefId = hedefId;
+          B.kilitli = elitKilit;
           B.sid = sid;
           this.mermiler.push(B);
         }
@@ -2473,6 +2518,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
             oz: r2(B.oz),
             px: r2(B.px),
             pz: r2(B.pz),
+            sapX: elitKilit ? r2(B.vurur !== false ? clamp(B.sapX || 0, -2.0, 2.0) : (B.sapX || 7)) : 0,
+            sapZ: elitKilit ? r2(B.vurur !== false ? clamp(B.sapZ || 0, -2.0, 2.0) : (B.sapZ || 7)) : 0,
             h: r2(B.h),
             t: r3(B.t),
             ft: r3(B.ft),

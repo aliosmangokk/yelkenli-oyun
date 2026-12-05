@@ -23,7 +23,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
   3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
 - **Aile Savunma, Sınır & Nam Kuralları:**
-  - Tüm haritada aynı anda **maksimum 20 NPC (`MAX_TOPLAM_NPC = 20`)** bulunur.
+  - Tüm haritada aynı anda **maksimum 42 NPC (`MAX_TOPLAM_NPC = 42`)** bulunur (3× filo ölçeği + 3 cephede eşzamanlı 2v2 sınır savaşları).
   - Gemiler haritaya rastgele dağılmaz; her aile kendi ada kalesinin devriye ve takip sınırına (`takipMaxR`) sıkı bağlıdır.
   - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
   - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.
