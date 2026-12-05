@@ -18,10 +18,9 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.4, golgeBoy
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const dpr = Math.min(devicePixelRatio || 1, pikselOrani);
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
-  // Gerçek 3D sinematik gemi & yelken gölgeleri (2 karede bir yenilenir → %50 GPU tasarrufu + tam 3D derinlik!)
+  // Gerçek 3D sinematik gemi & yelken gölgeleri (texel-snapped → sıfır kenar titremesi, her karede yağ gibi takip!)
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  R.shadowMap.autoUpdate = false;
-  R.shadowMap.needsUpdate = true;
+  R.shadowMap.autoUpdate = true;
   kap.appendChild(R.domElement);
   const cv = R.domElement; cv.tabIndex = 0; cv.style.outline = 'none'; cv.style.display = 'block';
 
@@ -34,6 +33,22 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.4, golgeBoy
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38); gunes.castShadow = true; gunes.shadow.mapSize.set(golgeBoyu, golgeBoyu);
   Object.assign(gunes.shadow.camera, { left: -215, right: 215, top: 215, bottom: -215, near: 1, far: 340 }); gunes.shadow.bias = -.0004; gunes.shadow.normalBias = .03;
   S.add(gunes, gunes.target);
+
+  // Paylaşımlı Zero-GC Anlık Namlu Işığı (1 adet PointLight — top ateşlendiğinde yelken altını & suyu 0.15sn sıcak turuncu parlatır!)
+  const namluIsik = new THREE.PointLight(0xff9e38, 0, 56, 1.65);
+  namluIsik.position.set(0, -100, 0);
+  S.add(namluIsik);
+  let namluIsikT = 0, namluIsikMax = .15, namluIsikGuc = 0;
+  function namluIsigiYak(x, y, z, guc = 2.4, sure = .15) {
+    // Daha güçlü veya güncel patlama ışığı anında devralır (0 GC, 1 ışık)
+    if (guc >= namluIsikGuc * (namluIsikT / Math.max(.01, namluIsikMax)) * .7) {
+      namluIsik.position.set(x, y, z);
+      namluIsikGuc = Math.min(4.2, guc);
+      namluIsikMax = sure;
+      namluIsikT = sure;
+      namluIsik.intensity = namluIsikGuc;
+    }
+  }
 
   // Yüksek performanslı kenar yumuşatma: 4x donanımsal MSAA + tek geçiş CAS keskinleştirme (ağır 10-geçişli Bloom kaldırıldı!)
   const hedef = R.capabilities.isWebGL2
@@ -65,25 +80,63 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.4, golgeBoy
   kompozitor.addPass(renkGecis);
 
   const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
-  let sars = 0, sarsGuc = 0; // kritikte hafif ekran sarsıntısı
-  const sarsit = (guc = 1.1, sure = .35) => { sarsGuc = Math.max(sarsGuc, guc); sars = Math.max(sars, sure); };
-  // Kamera oyuncuyu sabit açıdan takip eder; hedefGorus değişince yumuşakça yakınlaşır/uzaklaşır. sagKayma: envanter açıkken gemiyi sol vitrine alır.
-  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0) {
-    if (Math.abs(hedefGorus - gorus) > .05) { gorus += (hedefGorus - gorus) * Math.min(1, dt * 4.5); boyutla(); }
-    yeniBak.set(x, 2, z).addScaledVector(KAMERA_SAG, sagKayma).addScaledVector(KAMERA_YUKARI, yukariKayma);
-    bak.lerp(yeniBak, Math.min(1, dt * 5.5));
+  const ileriBak = new THREE.Vector3(), hedefIleri = new THREE.Vector3();
+  let sars = 0, sarsSure = .35, sarsGuc = 0, sarsFaz = 0; // sinematik darbe sarsıntısı (trauma shake)
+  let bakHazir = false;
+  const sarsit = (guc = 1.1, sure = .35) => {
+    sarsGuc = Math.max(sarsGuc, guc);
+    sars = Math.max(sars, sure);
+    sarsSure = Math.max(sarsSure, sure, .12);
+  };
+  const golgeTexel = 430 / Math.max(256, golgeBoyu);
+  // Kadife Kamera: kare hızından bağımsız üstel yumuşatma + gidiş yönüne hafif ileri bakış + sinematik darbe + texel-snapped gölge!
+  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0, vx = 0, vz = 0) {
+    const step = Math.min(.05, dt || 1 / 60);
+    if (Math.abs(hedefGorus - gorus) > .04) {
+      gorus += (hedefGorus - gorus) * (1 - Math.exp(-5.8 * step));
+      boyutla();
+    }
+    // Gidiş yönüne çok zarif ileri bakış (maks ~9.5m) — menü/vitrin açıkken (sagKayma != 0) sıfırlanır
+    if (sagKayma === 0 && yukariKayma === 0) {
+      const hiz = Math.hypot(vx, vz);
+      const ileri = Math.min(9.5, hiz * .58);
+      if (hiz > .35) hedefIleri.set((vx / hiz) * ileri, 0, (vz / hiz) * ileri);
+      else hedefIleri.set(0, 0, 0);
+    } else {
+      hedefIleri.set(0, 0, 0);
+    }
+    ileriBak.lerp(hedefIleri, 1 - Math.exp(-2.3 * step));
+    yeniBak.set(x + ileriBak.x, 2, z + ileriBak.z).addScaledVector(KAMERA_SAG, sagKayma).addScaledVector(KAMERA_YUKARI, yukariKayma);
+    if (!bakHazir) { bak.copy(yeniBak); bakHazir = true; }
+    else bak.lerp(yeniBak, 1 - Math.exp(-7.4 * step));
+
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
     if (sars > 0) {
-      sars -= dt;
-      const k = Math.max(0, sars) / .35;
-      const g = sarsGuc * (gorus / 145) * k;
-      C.position.addScaledVector(KAMERA_SAG, (Math.random() - .5) * 2.2 * g);
-      C.position.addScaledVector(KAMERA_YUKARI, (Math.random() - .5) * 1.8 * g);
-      if (sars <= 0) sarsGuc = 0;
+      sars = Math.max(0, sars - step);
+      sarsFaz += step;
+      const k = sars / Math.max(.12, sarsSure);
+      const darbe = k * k; // karesel yumuşak sönüm — dijital titreme yok!
+      const g = sarsGuc * (gorus / 145) * darbe;
+      const ox = (Math.sin(sarsFaz * 42) * .68 + Math.cos(sarsFaz * 67 + 1.3) * .32) * 1.45 * g;
+      const oy = (Math.cos(sarsFaz * 37 + .7) * .65 + Math.sin(sarsFaz * 59) * .35) * 1.15 * g;
+      C.position.addScaledVector(KAMERA_SAG, ox);
+      C.position.addScaledVector(KAMERA_YUKARI, oy);
+      if (sars <= 0) { sarsGuc = 0; sarsSure = .35; }
     }
-    gunes.position.set(x + GUNES.x * 100, GUNES.y * 100, z + GUNES.z * 100); gunes.target.position.set(x, 0, z);
+    // Anlık namlu ışığı sönümlemesi
+    if (namluIsikT > 0) {
+      namluIsikT = Math.max(0, namluIsikT - step);
+      const lk = namluIsikT / Math.max(.01, namluIsikMax);
+      namluIsik.intensity = namluIsikGuc * lk * lk;
+      if (namluIsikT <= 0) { namluIsik.intensity = 0; namluIsikGuc = 0; }
+    }
+    // Texel-snapped güneş gölge kamerası: gemi hareket ederken gölge kenarlarında sıfır titreme/shimmer!
+    const gx = Math.round(bak.x / golgeTexel) * golgeTexel;
+    const gz = Math.round(bak.z / golgeTexel) * golgeTexel;
+    gunes.position.set(gx + GUNES.x * 100, GUNES.y * 100, gz + GUNES.z * 100);
+    gunes.target.position.set(gx, 0, gz);
   }
-  let sonBoyut = '', golgeKare = 0;
+  let sonBoyut = '';
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
@@ -94,8 +147,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.4, golgeBoy
       kompozitor.setPixelRatio(dpr); kompozitor.setSize(w, h);
       renkGecis.uniforms.uTexel.value.set(1 / (w * dpr), 1 / (h * dpr));
     }
-    if ((golgeKare++ & 1) === 0) R.shadowMap.needsUpdate = true;
     kompozitor.render();
   }
-  return { R, S, C, cv, kameraTakip, ciz, sarsit };
+  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak };
 }

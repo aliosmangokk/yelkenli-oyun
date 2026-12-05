@@ -217,9 +217,11 @@ export function oyuncuSur(s, hedef0, dt) {
       tr = Math.max(-lim, Math.min(lim, da));
       hedefHiz = MAX * Math.max(.3, 1 - Math.abs(da) / Math.PI * 1.4);
     }
-    s.h += tr; s.turn += (tr / dt - s.turn) * .1;
+    s.h += tr;
+    const tYum = 1 - Math.exp(-6.5 * dt);
+    s.turn += (tr / Math.max(0.004, dt) - s.turn) * tYum;
     s.v += Math.max(-MAX * 3 * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
-  } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= .95; }
+  } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= Math.exp(-3.4 * dt); }
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6);
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt);
   s.x = nx; s.z = nz;
@@ -399,7 +401,7 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       off, sg, muhimmat,
       px: tx + sapX, pz: tz + sapZ,
       sapX, sapZ, vurur: vururMu,
-      h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -rnd() * (agir ? .14 : .35),
+      h: yayYuksekligi(rr) * (agir ? 1.05 : .88 + rnd() * .24), t: -(i * (agir ? .038 : .046) + rnd() * .018),
       ft: AYAR.ucusSure * (.85 + .15 * Math.min(1, rr / AYAR.menzilMax)) * (agir ? .92 : .93 + rnd() * .14), dx, dz, sahip, sid,
       hasar: bazHasar,
       kritikSans: bazKritik + (yakinMenzil ? 25 : 0),
@@ -566,7 +568,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const da = w ? aciFark(Math.atan2(-(w.z - E.z), w.x - E.x) - E.h) : 0;
   const donusHizi = E.kacis ? 2.4 : E.tip === 'boss' ? 1.05 : E.tip === 'buyuk' ? 1.2 : 1.5;
   const el = (.6 + donusHizi * Math.min(1, Math.abs(da))) * dt;
-  E.h += Math.max(-el, Math.min(el, da));
+  const tr = Math.max(-el, Math.min(el, da));
+  E.h += tr;
+  E.turn = (E.turn || 0) + (tr / Math.max(0.004, dt) - (E.turn || 0)) * (1 - Math.exp(-6 * dt));
   const keskin = Math.abs(da) > 1.3;
   const bazHiz = E.tip === 'tuccar' ? 8.97 : E.tip === 'boss' ? 5.06 : E.tip === 'buyuk' ? 5.64 : E.tip === 'kraken' ? 5.98 : 6.32;
   const yavas = E.yavasSure > 0 ? .55 : 1;

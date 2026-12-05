@@ -303,6 +303,8 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
 
   const gy = x => 1.6 + .3 * (x / (8 * uC)) ** 2;
   const grup = new THREE.Group();
+  grup.userData.boyC = uC;
+  grup.userData.enC = enC;
   const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; grup.add(o); return o; };
   const HG = new THREE.BoxGeometry(16 * uC, 3.2, 5 * enC, 40, 10, 12), hp = HG.attributes.position;
   for (let i = 0; i < hp.count; i++) {
@@ -851,6 +853,8 @@ export function gemiYap(opt = {}) {
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const uC = gt ? gt.boyC : (opt.govdeUzunluk || 1);
   const govde = gemiGovdeYap(uC, gt);
+  grup.userData.boyC = uC;
+  grup.userData.enC = gt ? gt.enC : 1;
   if (opt.boya) govdeBoyaUygula(opt.boya);
   else if (gt?.boya) govdeBoyaUygula(gt.boya);
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
@@ -873,6 +877,8 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.govde = gemiGovdeYap(yeniUz, gt);
     gemi.govdeUzunluk = yeniUz;
     gemi.govdeTip = yeniTip;
+    gemi.grup.userData.boyC = yeniUz;
+    gemi.grup.userData.enC = gt ? gt.enC : 1;
     gemi.grup.add(gemi.govde);
     if (gemi.golge) {
       gemi.golge.scale.set(22 * yeniUz, 1, 11.5 * Math.max(0.95, yeniUz * 0.92));
@@ -1343,6 +1349,8 @@ export function modernNpcPrototipAl(tipId = 'korvet') {
     const uC = gt ? gt.boyC : s.govdeUzunluk;
     const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
     const govde = gemiGovdeYap(uC, gt);
+    grup.userData.boyC = uC;
+    grup.userData.enC = gt ? gt.enC : 1;
     const arma = yelkenArmasiYap({ ...s, govdeUzunluk: uC });
     const golge = sabitGolgeYap(uC);
     grup.add(govde, arma.grup, golge);
@@ -1442,22 +1450,25 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   const dalgaNefes = Math.sin(t * (1.85 + hizOran * .55) + (s.ph || 0)) * (.15 + hizOran * .07);
   const suCekimi = .78 * olcek + hizOran * .18;
   const hedefY = hOrt * .86 - suCekimi + dalgaNefes;
+  const yYum = 1 - Math.exp(-6.5 * step);
   if (s.suY === undefined || Number.isNaN(s.suY)) s.suY = hedefY;
-  else s.suY += (hedefY - s.suY) * Math.min(1, step * 6.2);
+  else s.suY += (hedefY - s.suY) * yYum;
 
   // Dalga eğimine yumuşak pitch (baş-kıç vurma) + hızlanınca hafif burun kalkışı
   const hizPruva = hizOran * .048 + Math.sin(t * 2.4 + (s.ph || 0)) * (.016 + hizOran * .014);
   const hedefPitch = Math.atan((hf - hb) / (L * 2)) * 1.18 + hizPruva;
+  const pYum = 1 - Math.exp(-5.6 * step);
   if (s.pitch === undefined || Number.isNaN(s.pitch)) s.pitch = hedefPitch;
-  else s.pitch += (hedefPitch - s.pitch) * Math.min(1, step * 5.4);
+  else s.pitch += (hedefPitch - s.pitch) * pYum;
 
-  // Gerçek yan dalga yalpalaması + dönüşte kontrollü, gerçekçi yan yatış (asla aşırı devrilmez!)
+  // Gerçek yan dalga yalpalaması + hem oyuncu hem NPC'de dönüşte gerçekçi yan yatış!
   const dalgaRoll = -Math.atan((hs1 - hs2) / (W * 2)) * .48;
-  const hamDonus = oyuncu ? (s.turn || 0) * (.052 + hizOran * .038) : .032 * Math.sin(t * 1.35 + (s.ph || 0));
+  const hamDonus = (s.turn || 0) * (.052 + hizOran * .038) + (oyuncu ? 0 : .02 * Math.sin(t * 1.35 + (s.ph || 0)));
   const donusYatis = Math.max(-.13, Math.min(.13, hamDonus));
   const hedefRoll = Math.max(-.19, Math.min(.19, dalgaRoll + donusYatis));
+  const rYum = 1 - Math.exp(-(oyuncu ? 5.0 : 4.6) * step);
   if (s.roll === undefined || Number.isNaN(s.roll)) s.roll = hedefRoll;
-  else s.roll += (hedefRoll - s.roll) * Math.min(1, step * (oyuncu ? 4.6 : 4.2));
+  else s.roll += (hedefRoll - s.roll) * rYum;
 
   // Dinamik kale gemisi doğuş yükselişi (1.0 sn → 0): dalgaların içinden pürüzsüz yükseliş!
   let dogusY = 0, dogusPitch = 0;

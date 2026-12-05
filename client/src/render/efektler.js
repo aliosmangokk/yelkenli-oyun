@@ -598,10 +598,39 @@ export function efektlerKur(S) {
         kopukAktif: kKovalar.reduce((s, b) => s + b.mesh.count, 0)
       };
     },
-    gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60) {
+    gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60, boyC = 1) {
       const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : 1);
       suHattiMesh.visible = false;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
+      // Sinematik Pruva Köpüğü (Bow Spray — Zero-GC, 0 ekstra draw call): geminin burnu suyu yararken yanlara ince beyaz köpük & serpinti açar!
+      if (s.hp > 0 && (s.v || 0) > 2.2) {
+        const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
+        const hizK = Math.min(1.25, (s.v || 0) / 14);
+        const aralik = oyuncuMu ? (hizK > .65 ? 2 : 3) : (hizK > .65 ? 4 : 6);
+        if ((fr + ((s.ph || 0) * 10 | 0)) % aralik === 0) {
+          const pruvaUzak = 6.75 * boyC * olcek;
+          const bx = s.x + c * pruvaUzak, bz = s.z + sn * pruvaUzak;
+          for (let yan = -1; yan <= 1; yan += 2) {
+            const yx = bx + sx * yan * (.95 * olcek), yz = bz + sz * yan * (.95 * olcek);
+            const dvx = sx * yan * (2.2 + hizK * 2.4) - c * (1.2 + hizK * 1.4);
+            const dvz = sz * yan * (2.2 + hizK * 2.4) - sn * (1.2 + hizK * 1.4);
+            iz(yx, yz, dvx, dvz, (1.15 + hizK * .7) * olcek, .52 + hizK * .22, .34 + hizK * .16, 1.35);
+          }
+          if (oyuncuMu && hizK > .48 && R() < .55) {
+            const yan = R() < .5 ? -1 : 1;
+            puf2({
+              x: bx + sx * yan * (.8 * olcek),
+              y: h0 + .55,
+              z: bz + sz * yan * (.8 * olcek),
+              vx: sx * yan * (3.2 + R() * 2.4) + c * (s.v * .35),
+              vy: 1.5 + R() * 1.6 * hizK,
+              vz: sz * yan * (3.2 + R() * 2.4) + sn * (s.v * .35),
+              tile: T_YUMUSAK, c: 0xf0fcff, s: (.48 + R() * .32) * olcek, s2: (1.05 + R() * .4) * olcek,
+              L: .34 + R() * .16, g: .85, o: .52, egri: 0
+            });
+          }
+        }
+      }
     },
     // 1-C: Keskin, parlak altın-beyaz tracer izi
     gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
@@ -621,31 +650,34 @@ export function efektlerKur(S) {
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
-    namlu(o, dx, dz, agir = false) {
-      const m = agir ? 1.35 : 1;
-      puf2({ x: o.x + dx * .75, y: o.y + .25, z: o.z + dz * .75, vx: dx * 3.2, vz: dz * 3.2, tile: T_YUMUSAK, c: 0xfff8de, s: 1.9 * m, s2: 4.4 * m, L: .13, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * .95, y: o.y + .25, z: o.z + dz * .95, vx: dx * 4.8, vz: dz * 4.8, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe288, c2: 0xd65a18, s: 1.9 * m, s2: 3.6 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
+    namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1) {
+      const m = (agir ? 1.32 : 1) * Math.max(.86, Math.min(1.32, olcek));
+      // Geminin anlık hızının %48'i namlu alevi & dumanına miras verilir → hareketli gemide patlama bordadan kopup kaymaz!
+      const mvx = gemiVx * .48, mvz = gemiVz * .48;
+      puf2({ x: o.x + dx * .32, y: o.y + .18, z: o.z + dz * .32, vx: mvx + dx * 3.0, vz: mvz + dz * 3.0, tile: T_YUMUSAK, c: 0xfff8de, s: 1.85 * m, s2: 4.2 * m, L: .13, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .52, y: o.y + .20, z: o.z + dz * .52, vx: mvx + dx * 4.5, vz: mvz + dz * 4.5, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe288, c2: 0xd65a18, s: 1.85 * m, s2: 3.5 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
       for (let i = 0; i < (agir ? 3 : 2); i++) {
-        const sp = (4.8 + i * 2.8) * m;
-        puf2({ x: o.x + dx * (.9 + i * .7), y: o.y + .2 + i * .15, z: o.z + dz * (.9 + i * .7), vx: dx * sp, vy: .5 + i * .3, vz: dz * sp,
-          tile: T_HALKA, c: 0xf4f6f8, c2: 0x9aa4ad, s: (1.2 + i * .4) * m, s2: (4.6 + i * 1.4) * m, L: .55 + i * .12, o: .68, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
+        const sp = (4.6 + i * 2.6) * m;
+        puf2({ x: o.x + dx * (.48 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.48 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
+          tile: T_HALKA, c: 0xf4f6f8, c2: 0x9aa4ad, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .55 + i * .12, o: .66, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
       }
       for (let i = 0; i < (agir ? 7 : 4); i++) {
-        const sp = (9 + R() * 10) * m;
-        puf2({ x: o.x + dx * .6, y: o.y + .2, z: o.z + dz * .6, vx: dx * sp + (R() - .5) * 4.5, vy: 1.4 + R() * 3.5, vz: dz * sp + (R() - .5) * 4.5, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0, ust: true });
+        const sp = (8.8 + R() * 9.5) * m;
+        puf2({ x: o.x + dx * .35, y: o.y + .16, z: o.z + dz * .35, vx: mvx * .6 + dx * sp + (R() - .5) * 4.2, vy: 1.4 + R() * 3.4, vz: mvz * .6 + dz * sp + (R() - .5) * 4.2, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0, ust: true });
       }
     },
-    patlama(p, t, b = 1.65) {
+    patlama(p, t, b = 1.65, vx = 0, vz = 0) {
       const y = dalga(p.x, p.z, t) + 2.2;
-      puf2({ x: p.x, y: y + .6, z: p.z, tile: T_YUMUSAK, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
+      const mvx = vx * .35, mvz = vz * .35;
+      puf2({ x: p.x, y: y + .6, z: p.z, vx: mvx, vz: mvz, tile: T_YUMUSAK, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
       const n = 5 + Math.floor(R() * 2);
       for (let i = 0; i < n; i++) {
         const a = R() * 6.283, d = (.6 + R() * 1.7) * b;
-        puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.6 * b, z: p.z + Math.sin(a) * d, vx: Math.cos(a) * 2.2, vy: 1.5 + R() * 1.4, vz: Math.sin(a) * 2.2,
+        puf2({ x: p.x + Math.cos(a) * d, y: y + R() * 1.6 * b, z: p.z + Math.sin(a) * d, vx: mvx + Math.cos(a) * 2.2, vy: 1.5 + R() * 1.4, vz: mvz + Math.sin(a) * 2.2,
           tile: T_ATES0 + ((R() * 3) | 0), c: 0xffffff, c2: 0x6e2e12, s: (2.8 + R()) * b, s2: (6.2 + R() * 2.2) * b, L: 1.05 + R() * .4, rot: R() * 6.28, vr: (R() - .5) * .9 });
       }
-      for (let i = 0; i < 3; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .9, z: p.z + (R() - .5) * b, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffdf8c, s: 2.5 * b, s2: 5.4 * b, L: .42, add: true, rot: R() * 6.28, ust: true });
-      for (let i = 0; i < 5; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1.1, z: p.z + (R() - .5) * 2 * b, vx: (R() - .5) * 1.8, vy: 2.8 + R() * 2.2, vz: (R() - .5) * 1.8,
+      for (let i = 0; i < 3; i++) puf2({ x: p.x + (R() - .5) * b, y: y + .9, z: p.z + (R() - .5) * b, vx: mvx, vz: mvz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffdf8c, s: 2.5 * b, s2: 5.4 * b, L: .42, add: true, rot: R() * 6.28, ust: true });
+      for (let i = 0; i < 5; i++) puf2({ x: p.x + (R() - .5) * 2 * b, y: y + 1.1, z: p.z + (R() - .5) * 2 * b, vx: mvx * .6 + (R() - .5) * 1.8, vy: 2.8 + R() * 2.2, vz: mvz * .6 + (R() - .5) * 1.8,
         tile: T_DUMAN, c: 0x6e5e4e, c2: 0x24201c, s: 2.7 * b, s2: (7.8 + R() * 2.5) * b, L: 2.5 + R() * .8, o: .84, rot: R() * 6.28, vr: (R() - .5) * .45 });
       for (let i = 0; i < 18; i++) {
         const a = R() * 6.283, sp = (6 + R() * 11) * Math.sqrt(b);

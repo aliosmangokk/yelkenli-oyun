@@ -86,7 +86,11 @@ if(kiyi>.012){
   col=mix(col,vec3(.04,.14,.18),smoothstep(.60,.88,kiyi)*.32);
 }
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
-vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.25);col+=pow(max(dot(reflect(-sun,nn),v),0.),70.)*vec3(1.,.97,.9)*parilti;
+vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.28);
+float spec=pow(max(dot(reflect(-sun,nn),v),0.),58.);
+float g1=vn(p*.82+vec2(t*.36,-t*.22))-.5,g2=vn(p*.90-vec2(t*.25,t*.30))-.5;
+float glint=pow(max(dot(reflect(-sun,normalize(vN+vec3(g1,0.,g2)*.52)),v),0.),120.);
+col+=(spec*.095+glint*.20)*vec3(1.,.97,.89);
 // Radyal ufuk & görüş sınırı sisi: uzak bölgeler yumuşak deniz sisine erir
 float uzak=length(p-uOyuncu);
 float sisK=smoothstep(uSisBas,uSisBit,uzak);

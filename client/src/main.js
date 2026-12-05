@@ -38,7 +38,7 @@ const agDurumEl = document.getElementById('ag-durum');
 
 const ses = sesKur();
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
-const { R, S, C, cv, kameraTakip, ciz, sarsit } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
+const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
@@ -650,8 +650,15 @@ ag = agKur({
       const d = dusmanById.get(m.aticiId);
       if (!d || d.s.hp <= 0) return;
       kaynak = d;
-      y0 = d.mesh.position.y + 2.2;
+      y0 = d.mesh.position.y + 1.55 * (d.s.gemiOlcek || 1);
       if (m.hedefId === ag.id) d.s.saldiriSure = 12;
+      // NPC geri tepmesi: ateş ettikleri bordaya göre tok yan yatma (büyük gemide ağır, küçükte çevik!)
+      if (d.s.tip !== 'kraken') {
+        const ilkG = m.gulleler?.[0];
+        const sg = ilkG?.sg || 1;
+        const guc = d.s.tip === 'boss' ? 1.55 : d.s.tip === 'buyuk' ? 1.85 : 2.15;
+        d.s.recoilRollV = (d.s.recoilRollV || 0) - sg * guc;
+      }
     }
 
     const liste = (m.gulleler || []).map(g => ({
@@ -672,7 +679,26 @@ ag = agKur({
     if (liste.length) gulleEkle(liste, y0, kaynak);
   },
   vurusGeldi(m) {
-    const px = m.x ?? 0, pz = m.z ?? 0;
+    let px = m.x ?? 0, pz = m.z ?? 0;
+    // Hedef gemi 20 Hz gecikmesinde ilerlediyse patlamayı hedefin anlık gövde üstüne sıkı hizala (boşlukta patlama yok!)
+    let hedefS = null;
+    if (m.hedefTip === 'npc') hedefS = dusmanById.get(m.hedefId)?.s || null;
+    else if (m.hedefTip === 'oyuncu') hedefS = (m.hedefId === ag.id) ? oyuncu : (uzakOyuncular.get(m.hedefId)?.s || null);
+    let hvx = 0, hvz = 0;
+    if (hedefS && hedefS.hp > 0) {
+      const olcek = hedefS.gemiOlcek || 1;
+      const dx = px - hedefS.x, dz = pz - hedefS.z;
+      const dist = Math.hypot(dx, dz);
+      const maxSap = 2.6 * olcek;
+      if (dist > maxSap) {
+        const c = Math.cos(hedefS.h), sn = -Math.sin(hedefS.h);
+        const k = maxSap / dist;
+        px = hedefS.x + dx * k + c * (.4 * olcek);
+        pz = hedefS.z + dz * k + sn * (.4 * olcek);
+      }
+      hvx = Math.cos(hedefS.h) * (hedefS.v || 0);
+      hvz = -Math.sin(hedefS.h) * (hedefS.v || 0);
+    }
     const py = dalga(px, pz, T) + 1.8;
     sonVuruslar.push({ x: px, z: pz, t: T });
     if (sonVuruslar.length > 32) sonVuruslar.shift();
@@ -683,7 +709,8 @@ ag = agKur({
       fx.kalkanKivilcim(p, T);
       ses.kalkan();
     } else if (!m.yanma) {
-      fx.patlama(p, T);
+      fx.patlama(p, T, m.kritik ? 1.85 : 1.65, hvx, hvz);
+      namluIsigiYak(px, py + 1.8, pz, m.kritik ? 3.2 : 1.8, .15);
       ses.isabet(sv);
     }
 
@@ -2226,7 +2253,7 @@ function adim(dt) {
     fx.puf(oyuncu.x - Math.cos(oyuncu.h) * 6, ana.grup.position.y + 4, oyuncu.z + Math.sin(oyuncu.h) * 6, (Math.random() - .5) * 2, 1, (Math.random() - .5) * 2, 0x9beeff, .55, .45, 0, 1.4, true);
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true, dt); yelkenGuncelle(ana, oyuncu, T, fr);
-  fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt);
+  fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt, ana.grup.userData?.boyC || 1);
   if (oyuncu.hp > 0 && oyuncu.v > 3.5) ses.gemiGicirti(oyuncu.v / AYAR.azamiHiz, Math.abs(oyuncu.donusHizi || 0));
   oyuncuG.halka.visible = oyuncu.hp > 0;
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik;
@@ -2278,26 +2305,43 @@ function adim(dt) {
   }, hedefKonumBul);
   for (let ci = 0; ci < cikan.length; ci++) {
     const B = cikan[ci];
-    let ndx = B.dx, ndz = B.dz;
+    let ndx = B.dx, ndz = B.dz, gvx = 0, gvz = 0, olcek = 1;
     if (B.kaynak && B.kaynak.s.hp > 0) {
-      const ks = B.kaynak.s, hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
+      const ks = B.kaynak.s, km = B.kaynak.mesh;
+      const hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
       const sg = B.sg || 1, off = B.off || 0;
-      const kenarMesafe = ks.tip === 'boss' ? 4.6 : ks.tip === 'buyuk' ? 3.9 : 3.15;
+      olcek = ks.gemiOlcek || km.scale.x || 1;
+      const boyC = km.userData?.boyC || 1.0;
+      const enC = km.userData?.enC || 1.0;
+      gvx = hx * (ks.v || 0);
+      gvz = hz * (ks.v || 0);
       if (B.agir && ks.tip !== 'boss') {
-        B.ox = ks.x + hx * 5.2 + sx * off;
-        B.oz = ks.z + hz * 5.2 + sz * off;
+        B.ox = ks.x + hx * (6.7 * boyC * olcek) + sx * (off * .68 * olcek);
+        B.oz = ks.z + hz * (6.7 * boyC * olcek) + sz * (off * .68 * olcek);
+        B.oy = km.position.y + 2.05 * olcek;
       } else if (ks.tip === 'kraken') {
         B.ox = ks.x + B.dx * 3.5; B.oz = ks.z + B.dz * 3.5;
+        B.oy = km.position.y + 2.2;
       } else {
-        B.ox = ks.x + hx * off + sx * sg * kenarMesafe;
-        B.oz = ks.z + hz * off + sz * sg * kenarMesafe;
+        // Gövdenin gerçek en/boy profiline milimetrik kilitli top lumbuzu hizalaması!
+        const boyOff = off * boyC * olcek * .84;
+        const tX = Math.max(-.78, Math.min(.62, (off * .84) / 7.8));
+        const wProf = tX > .15 ? Math.cos((tX - .15) / .85 * Math.PI / 2) * .94 + .06 : 1;
+        const kenarMesafe = (2.52 * enC * wProf + .38) * olcek;
+        B.ox = ks.x + hx * boyOff + sx * sg * kenarMesafe;
+        B.oz = ks.z + hz * boyOff + sz * sg * kenarMesafe;
+        B.oy = km.position.y + 1.48 * olcek;
         ndx = sx * sg; ndz = sz * sg;
       }
-      B.oy = B.kaynak.mesh.position.y + 2.2;
+      if (B.sahip === 'e' && ks.tip !== 'kraken') {
+        const guc = ks.tip === 'boss' ? 1.4 : ks.tip === 'buyuk' ? 1.7 : 1.95;
+        ks.recoilRollV = (ks.recoilRollV || 0) - sg * guc;
+      }
       B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
     }
     if (gorunurTest(B.ox, B.oz)) {
-      fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir);
+      fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek);
+      namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, B.agir ? 3.2 : 2.2, .14);
       const v = sesG(B.ox, B.oz); if (v > .02) ses.top(v, !!B.agir);
     }
   }
@@ -2484,7 +2528,9 @@ function adim(dt) {
         if (oyuncu.hp === 0) { hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
       }
     }
-    r === 1 ? fx.patlama(p, T) : r === 2 ? fx.kalkanKivilcim(p, T) : fx.sicrama(p);
+    if (r === 1) { fx.patlama(p, T); namluIsigiYak(p.x, p.y + 1.8, p.z, 2.0, .14); }
+    else if (r === 2) fx.kalkanKivilcim(p, T);
+    else fx.sicrama(p);
     const sv = sesG(p.x, p.z); r === 1 ? ses.isabet(sv) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8);
   });
 
@@ -2543,7 +2589,8 @@ function adim(dt) {
   }
 
   // düşmanlar (Online AOI + Ekran İçi Tam Animasyon / Dışı Sıfır Animasyon + Sıfır Gecikmeli Ön-Hazırlama!)
-  const sunucuK = 1 - Math.exp(-14 * dt);
+  const sunucuK = 1 - Math.exp(-11.5 * dt);
+  const turnK = 1 - Math.exp(-6.0 * dt);
   for (const d of dusmanlar) {
     const s = d.s;
     if (ag.bagli) {
@@ -2557,12 +2604,14 @@ function adim(dt) {
       }
       if (s.saldiriSure > 0) s.saldiriSure = Math.max(0, s.saldiriSure - dt);
       if (s.hp > 0) {
-        d.tx += Math.cos(d.th) * (d.tv || 0) * dt * .35;
-        d.tz -= Math.sin(d.th) * (d.tv || 0) * dt * .35;
+        d.tx += Math.cos(d.th) * (d.tv || 0) * dt * .68;
+        d.tz -= Math.sin(d.th) * (d.tv || 0) * dt * .68;
         s.x += (d.tx - s.x) * sunucuK;
         s.z += (d.tz - s.z) * sunucuK;
         const dh = Math.atan2(Math.sin(d.th - s.h), Math.cos(d.th - s.h));
-        s.h += dh * sunucuK;
+        const dStep = dh * sunucuK;
+        s.h += dStep;
+        s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
         s.v += ((d.tv || 0) - s.v) * sunucuK;
       }
     } else {
@@ -2589,12 +2638,17 @@ function adim(dt) {
     d.mesh.visible = true;
     if (s.fitil > 0 && s.hp > 0 && s.tip !== 'kraken') {
       const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), sg = Math.sign((oyuncu.x - s.x) * sx + (oyuncu.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
-      const km = s.tip === 'boss' ? 4.6 : s.tip === 'buyuk' ? 3.9 : 3.2;
-      for (let j = 0; j < 5; j++) { const off = (j / 4 - .5) * 8.2; fx.fitil(s.x + hx * off + sx * sg * km, d.mesh.position.y + 2.4, s.z + hz * off + sz * sg * km, k); }
+      const olcek = s.gemiOlcek || d.mesh.scale.x || 1;
+      const boyC = d.mesh.userData?.boyC || 1.0, enC = d.mesh.userData?.enC || 1.0;
+      const km = (2.52 * enC + .36) * olcek;
+      for (let j = 0; j < 5; j++) {
+        const off = (j / 4 - .5) * 7.2 * boyC * olcek;
+        fx.fitil(s.x + hx * off + sx * sg * km, d.mesh.position.y + 1.65 * olcek, s.z + hz * off + sz * sg * km, k);
+      }
     }
     if (s.tip !== 'kraken' && canliVeyaBatik) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
-    if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt);
+    if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt, d.mesh.userData?.boyC || 1);
     d.halka.visible = d.can.s.visible = s.hp > 0 && !env.acik && !tersane.acik;
     d.halka.position.set(s.x, eh + .75, s.z);
     d.can.s.position.set(s.x, eh + (s.tip === 'boss' ? 32 : s.tip === 'buyuk' ? 28 : s.tip === 'kraken' ? 17 : 24.5), s.z);
@@ -2605,18 +2659,20 @@ function adim(dt) {
   }
 
   // Çevrimiçi gerçek kaptanlar (380m AOI ön-hazırlama → sis sınırından 0ms gecikmesiz çıkış; ekran dışı 0 animasyon!)
-  const oyK = 1 - Math.exp(-14 * dt);
+  const oyK = 1 - Math.exp(-11.5 * dt);
   for (const u of uzakOyuncular.values()) {
     if (!u.aoiAktif) continue;
     const s = u.s;
     if (s.saldiriSure > 0) s.saldiriSure = Math.max(0, s.saldiriSure - dt);
     if (s.hp > 0) {
-      u.tx += Math.cos(u.th) * (u.tv || 0) * dt * .35;
-      u.tz -= Math.sin(u.th) * (u.tv || 0) * dt * .35;
+      u.tx += Math.cos(u.th) * (u.tv || 0) * dt * .68;
+      u.tz -= Math.sin(u.th) * (u.tv || 0) * dt * .68;
       s.x += (u.tx - s.x) * oyK;
       s.z += (u.tz - s.z) * oyK;
       const dh = Math.atan2(Math.sin(u.th - s.h), Math.cos(u.th - s.h));
-      s.h += dh * oyK;
+      const dStep = dh * oyK;
+      s.h += dStep;
+      s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
       s.v += ((u.tv || 0) - s.v) * oyK;
     }
     const canli = s.hp > 0;
@@ -2633,7 +2689,7 @@ function adim(dt) {
     if (canli) s.open += ((s.v > 1.2 ? 1 : .45) - (s.open ?? .5)) * Math.min(1, dt * 2.4);
     const uh = gemiPoz(u.mesh, s, T, false, dt);
     if (u.mesh.userData.gemiObj) yelkenGuncelle(u.mesh.userData.gemiObj, s, T, fr);
-    fx.gemiSuIzi(s, uh, T, fr, false, dt);
+    fx.gemiSuIzi(s, uh, T, fr, false, dt, u.mesh.userData?.boyC || 1);
     u.mesh.visible = true;
     u.halka.visible = u.can.s.visible = canli && !env.acik && !tersane.acik;
     u.halka.position.set(s.x, uh + .75, s.z);
@@ -2645,7 +2701,9 @@ function adim(dt) {
 
   // dünya, efektler, kamera, mini-harita
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit); deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0);
+  const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
+  const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
