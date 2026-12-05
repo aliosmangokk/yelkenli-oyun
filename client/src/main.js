@@ -2102,9 +2102,58 @@ function aaaCanHudGuncelle(dt) {
 
 // ---- girdi ----
 const UZAK = 270, YAKIN = 120;
+const wrapEl = document.getElementById('wrap');
 let hedef = null, yakinlik = UZAK;
 let isaretP = null, isaretDusman = null;
-const nisanP = new THREE.Vector3();
+let ustundekiDusman = null, otoSaldiriHedef = null, otoSaldiriRotaZaman = 0, otoSaldiriAtisZaman = 0;
+const nisanP = new THREE.Vector3(), otoHedefP = new THREE.Vector3();
+
+function fareAltindakiDusman(p) {
+  if (!p) return null;
+  let enYakin = null, enD = Infinity;
+  for (let i = 0; i < dusmanlar.length; i++) {
+    const d = dusmanlar[i];
+    if (d.s.hp <= 0 || d.aoiAktif === false) continue;
+    const olcek = d.s.gemiOlcek || 1;
+    const r = Math.max(11.5, 9.8 * olcek);
+    const dx = d.s.x - p.x;
+    const dz1 = d.s.z - p.z;
+    const dz2 = (d.s.z - 2.4 * olcek) - p.z;
+    const dist = Math.min(Math.hypot(dx, dz1), Math.hypot(dx, dz2));
+    if (dist < r && dist < enD) { enD = dist; enYakin = d; }
+  }
+  if (!limanda(oyuncu.x, oyuncu.z)) {
+    for (const u of uzakOyuncular.values()) {
+      if (u.s.hp <= 0 || u.aoiAktif === false || limanda(u.s.x, u.s.z)) continue;
+      if (benimGrupId && u.grupId && u.grupId === benimGrupId) continue;
+      const olcek = u.s.gemiOlcek || 1;
+      const r = Math.max(11.5, 9.8 * olcek);
+      const dx = u.s.x - p.x;
+      const dz1 = u.s.z - p.z;
+      const dz2 = (u.s.z - 2.4 * olcek) - p.z;
+      const dist = Math.min(Math.hypot(dx, dz1), Math.hypot(dx, dz2));
+      if (dist < r && dist < enD) { enD = dist; enYakin = u; }
+    }
+  }
+  return enYakin;
+}
+
+function otomatikAtesHazirMi(hedefS) {
+  if (!hedefS || oyuncu.hp <= 0 || (profil.veri.cephane.demir || 0) <= 0) return 0;
+  const dx = hedefS.x - oyuncu.x, dz = hedefS.z - oyuncu.z, d = Math.hypot(dx, dz) || 1;
+  const yan = bordaYonu(oyuncu, hedefS.x, hedefS.z);
+  const bsYan = oyuncu.bordaStat ? (yan < 0 ? oyuncu.bordaStat.sol : oyuncu.bordaStat.sag) : null;
+  const pusuEk = (oyuncu.sk?.pusuMenzil > 0 && (oyuncu.sonAtisSure ?? 99) >= 8) ? oyuncu.sk.pusuMenzil : 0;
+  const yanMenzil = (bsYan ? bsYan.menzil : AYAR.menzilMax) + (oyuncu.gemiMenzilEk || 0) + pusuEk;
+  const yanCd = yan < 0 ? oyuncu.solCd : oyuncu.sagCd;
+  if ((!bsYan || bsYan.adet > 0) && yanCd <= 0 && d <= yanMenzil) return yan;
+  const bsOn = oyuncu.bordaStat ? oyuncu.bordaStat.on : null;
+  const onMenzil = (bsOn ? bsOn.menzil : AYAR.menzilMax) + (oyuncu.gemiMenzilEk || 0) + pusuEk;
+  const hedefAci = Math.atan2(-dz, dx);
+  const pruvaFark = Math.abs(Math.atan2(Math.sin(hedefAci - oyuncu.h), Math.cos(hedefAci - oyuncu.h)));
+  if ((!bsOn || bsOn.adet > 0) && oyuncu.ortaCd <= 0 && d <= onMenzil && pruvaFark <= 1.30) return 2;
+  return 0;
+}
 
 function yakinDusman(p) {
   let enYakin = null, enD = AYAR.kilitYaricap + 6;
@@ -2141,11 +2190,30 @@ function hedefKilitle(p, sessiz = false) {
 
 const girdi = girdiKur(cv, C, {
   hedef: p => {
-    if (oyuncu.hp > 0) {
-      hedef = p;
-      isaret.hedefTikla(T);
-      if (ag.bagli) ag.rotaYolla(p.x, p.z, true);
+    if (oyuncu.hp <= 0) return 'iptal';
+    const vurulan = fareAltindakiDusman(p);
+    if (vurulan) {
+      if (Math.hypot(vurulan.s.x - oyuncu.x, vurulan.s.z - oyuncu.z) <= AYAR.kilitMenzil) {
+        isaretDusman = vurulan;
+        isaretP = null;
+      }
+      otoSaldiriHedef = vurulan;
+      otoSaldiriRotaZaman = 0;
+      if (hedef) { hedef = null; if (ag.bagli) ag.rotaDurYolla(); }
+      vurusCross(vurulan.s.x, (vurulan.mesh?.position.y || 0) + 4.5, vurulan.s.z, 'kritik');
+      ses.isaret();
+      const hazirKod = otomatikAtesHazirMi(vurulan.s);
+      if (hazirKod !== 0) {
+        bordaAtesi(ag.bagli ? 99 : (hazirKod === 2 ? 0 : hazirKod), vurulan.s.x, vurulan.s.z, p);
+        otoSaldiriAtisZaman = T;
+      }
+      return 'saldiri';
     }
+    otoSaldiriHedef = null;
+    hedef = p;
+    isaret.hedefTikla(T);
+    if (ag.bagli) ag.rotaYolla(p.x, p.z, true);
+    return 'hareket';
   },
   kilitle: p => hedefKilitle(p, false),
   yakinlik: () => { yakinlik = yakinlik > 190 ? YAKIN : UZAK; },
@@ -2507,6 +2575,63 @@ const saat = new THREE.Clock(), o3 = new THREE.Vector3(), p3 = new THREE.Vector3
 function adim(dt) {
   T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
+
+  // LoL tarzı düşman üstü hitmarker imleci (Zero-GC)
+  const yeniUst = oyuncu.hp > 0 && !env.acik && !tersane.acik && !skiller.acik ? fareAltindakiDusman(fare) : null;
+  if (yeniUst !== ustundekiDusman) {
+    ustundekiDusman = yeniUst;
+    wrapEl?.classList.toggle('saldiri-imlec', !!ustundekiDusman);
+  }
+
+  // LoL tarzı sağ-tık otomatik saldırı & borda yaklaşım döngüsü
+  if (girdi.durum.sagBasili || oyuncu.hp <= 0) otoSaldiriHedef = null;
+  if (otoSaldiriHedef) {
+    const hs = otoSaldiriHedef.s;
+    const gecersiz = !hs || hs.hp <= 0 || otoSaldiriHedef.aoiAktif === false
+      || (otoSaldiriHedef.pvp && (limanda(oyuncu.x, oyuncu.z) || limanda(hs.x, hs.z) || (benimGrupId && otoSaldiriHedef.grupId === benimGrupId)));
+    if (gecersiz) {
+      if (hedef === otoHedefP) { hedef = null; if (ag.bagli) ag.rotaDurYolla(); }
+      otoSaldiriHedef = null;
+    } else {
+      const dx = hs.x - oyuncu.x, dz = hs.z - oyuncu.z, d = Math.hypot(dx, dz) || 1;
+      if (d <= AYAR.kilitMenzil) { isaretDusman = otoSaldiriHedef; isaretP = null; }
+      const yan = bordaYonu(oyuncu, hs.x, hs.z);
+      const bsYan = oyuncu.bordaStat ? (yan < 0 ? oyuncu.bordaStat.sol : oyuncu.bordaStat.sag) : null;
+      const yedekMenzil = oyuncu.bordaStat?.sol?.adet > 0 ? oyuncu.bordaStat.sol.menzil
+        : oyuncu.bordaStat?.sag?.adet > 0 ? oyuncu.bordaStat.sag.menzil
+        : oyuncu.bordaStat?.on?.adet > 0 ? oyuncu.bordaStat.on.menzil : AYAR.menzilMax;
+      const bMenzil = (bsYan && bsYan.adet > 0 ? bsYan.menzil : yedekMenzil) + (oyuncu.gemiMenzilEk || 0);
+      if (T - otoSaldiriAtisZaman > 0.18) {
+        const hazirKod = otomatikAtesHazirMi(hs);
+        if (hazirKod !== 0) {
+          bordaAtesi(ag.bagli ? 99 : (hazirKod === 2 ? 0 : hazirKod), hs.x, hs.z, null);
+          otoSaldiriAtisZaman = T;
+        }
+      }
+      if (d > bMenzil * 0.92) {
+        const yaklasR = Math.max(36, bMenzil * 0.78);
+        const aci = Math.atan2(dz, dx) + yan * 0.42;
+        otoHedefP.set(hs.x - Math.cos(aci) * yaklasR, 0, hs.z - Math.sin(aci) * yaklasR);
+        hedef = otoHedefP;
+        if (ag.bagli && T - otoSaldiriRotaZaman > 0.22) {
+          ag.rotaYolla(otoHedefP.x, otoHedefP.z, false);
+          otoSaldiriRotaZaman = T;
+        }
+      } else if (bsYan && bsYan.adet === 0 && (yan < 0 ? oyuncu.bordaStat?.sag?.adet : oyuncu.bordaStat?.sol?.adet) > 0) {
+        // Sadece karşı bordada top varsa gemiyi teğet çevirerek o bordayı hedefe döndür
+        const cevirAci = oyuncu.h + yan * 1.15;
+        otoHedefP.set(oyuncu.x + Math.cos(cevirAci) * 34, 0, oyuncu.z - Math.sin(cevirAci) * 34);
+        hedef = otoHedefP;
+        if (ag.bagli && T - otoSaldiriRotaZaman > 0.28) {
+          ag.rotaYolla(otoHedefP.x, otoHedefP.z, false);
+          otoSaldiriRotaZaman = T;
+        }
+      } else if (hedef === otoHedefP) {
+        hedef = null;
+        if (ag.bagli) ag.rotaDurYolla();
+      }
+    }
+  }
 
   // oyuncu (Online modda 0-ms yerel tahmin + 20 Hz yumuşak sunucu doğrulaması!)
   if (ag.bagli) {
@@ -2987,7 +3112,7 @@ function adim(dt) {
     canBariOturt(d.can, s.x, eh, s.z, s.tip === 'boss' ? 24 : s.tip === 'buyuk' ? 21 : s.tip === 'kraken' ? 13.5 : 18);
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitBu, t: T });
     const bazHalka = s.tip === 'kraken' ? 1 : (s.gemiOlcek || 1);
-    d.halka.scale.setScalar(bazHalka);
+    d.halka.scale.setScalar(bazHalka * (d === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));
     if (kilitBu) isaret.kilitGoster(d, eh, T);
     d.kalkan.guncelle(s, eh, T, dt);
   }
@@ -3029,7 +3154,7 @@ function adim(dt) {
     u.halka.visible = canli && !kilitOy && !env.acik && !tersane.acik;
     u.can.s.visible = canli && !env.acik && !tersane.acik;
     u.halka.position.set(s.x, uh + .75, s.z);
-    u.halka.scale.setScalar(s.gemiOlcek || 1);
+    u.halka.scale.setScalar((s.gemiOlcek || 1) * (u === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));
     canBariOturt(u.can, s.x, uh, s.z, 17.5 * (s.gemiOlcek || 1) * (u.armaYuk || 1));
     u.can.guncelle(s.hp / (s.maxHp || 100), dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitOy, t: T });
     if (kilitOy) isaret.kilitGoster(u, uh, T);

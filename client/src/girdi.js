@@ -13,7 +13,10 @@ export function girdiKur(cv, kamera, olaylar) {
   cv.addEventListener('mousedown', e => {
     cv.focus({ preventScroll: true });
     ndcAyarla(e); zemineIsin();
-    if (e.button === 2) { durum.sagBasili = true; olaylar.hedef(durum.fare.clone()); }
+    if (e.button === 2) {
+      const sonuc = olaylar.hedef(durum.fare.clone());
+      durum.sagBasili = sonuc !== 'saldiri';
+    }
     if (e.button === 0) { olaylar.kilitle(durum.fare.clone()); }
   });
   addEventListener('mouseup', e => { if (e.button === 2) durum.sagBasili = false; });
