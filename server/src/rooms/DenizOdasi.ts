@@ -370,7 +370,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
-    // 2) 3 Korsan Ailesinin Kalıcı Filosu (aile başı 10 kalıcı gemi = 30 kalıcı savaş gemisi: 4 Nöbetçi + 4 Sınır Akıncısı + 2 Ağır Sancak Gemisi!)
+    // 2) 3 Korsan Ailesinin Kalıcı Filosu (aile başı 6 kalıcı gemi = 18 kalıcı savaş gemisi: 2 Nöbetçi + 2 Sınır Akıncısı + 2 Ağır Sancak Gemisi!)
     for (const aile of KORSAN_AILELERI) {
       this.kaleDurum.set(aile.id, {
         alarm: 0,
@@ -381,22 +381,22 @@ export class DenizOdasi extends Room<DenizDurumu> {
         sonSeslenMs: 0,
         hakimiyet: 10
       });
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 2; k++) {
         this.aileNpcUret(aile.id, 1, {
           gecici: false,
           sessiz: true,
-          dogusAci: (k / 4) * Math.PI * 2
+          dogusAci: k * Math.PI
         });
       }
-      // 4 Kalıcı sınır akıncısı (Kademe 2) — sınır koridorlarında 500m rakip algılamalı aktif devriye & çatışma
-      for (let k = 0; k < 4; k++) {
+      // 2 Kalıcı sınır akıncısı (Kademe 2) — sınır koridorlarında 500m rakip algılamalı aktif devriye & çatışma
+      for (let k = 0; k < 2; k++) {
         this.aileNpcUret(aile.id, 2, {
           gecici: false,
           sessiz: true,
           minMenzil: Math.max(92, aile.devriyeMaxR - 36),
           maxMenzil: aile.takipMaxR,
           takipMax: 500,
-          dogusAci: (k / 4) * Math.PI * 2 + 0.4
+          dogusAci: k * Math.PI + 0.8
         });
       }
       // 2 Kalıcı ağır savaş gemisi (Kademe 3 & en üst kademe · Float SV.3 Tersane Çıkışı yelkenli sancak gemileri!)
@@ -409,7 +409,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           minMenzil: aile.devriyeMinR + 10,
           maxMenzil: aile.devriyeMaxR,
           takipMax: 500,
-          dogusAci: idx * Math.PI + 0.9
+          dogusAci: idx * Math.PI + 1.5
         });
       }
     }
@@ -1431,8 +1431,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
       }
 
-      // Zorlu Ada Savunma Eşikleri (10 kalıcı filo + takviye): Alarm 1 → 10 gemi, Alarm 2 → 12 gemi, Alarm 3 → 14 gemi!
-      const hedefSayi = alarm === 3 ? 14 : alarm === 2 ? 12 : 10;
+      // Zorlu Ada Savunma Eşikleri (6 kalıcı filo + takviye): Alarm 1 → 6 gemi, Alarm 2 → 7 gemi, Alarm 3 → 9 gemi!
+      const hedefSayi = alarm === 3 ? 9 : alarm === 2 ? 7 : 6;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
         const maxKademe = aile.kademeler.length;
         const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
@@ -1530,7 +1530,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    if (this.aktifCatismalar.length >= 3) return;
+    if (this.aktifCatismalar.length >= 2) return;
     if (this.oyuncuSim.size === 0) return;
     this.catismaSayac -= 1;
     if (this.catismaSayac > 0) return;
@@ -1553,7 +1553,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const kademe2A = Math.min(a2.kademeler.length, hak2 < hak1 ? a2.kademeler.length : 3);
     const kademe2B = Math.min(a2.kademeler.length, hak2 < hak1 ? 3 : 2);
     const sertlesmeVar = Math.abs(fark) >= 2;
-    this.catismaSayac = sertlesmeVar ? 12 : 18;
+    this.catismaSayac = sertlesmeVar ? 18 : 26;
 
     if (this.canliNpcSayisi() > MAX_TOPLAM_NPC - 4) return;
 

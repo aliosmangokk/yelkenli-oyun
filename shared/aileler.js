@@ -4,7 +4,7 @@ import { ADALAR } from './sim.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
-export const MAX_TOPLAM_NPC = 60;
+export const MAX_TOPLAM_NPC = 36;
 
 const KARA_LOTUS_BOYA = {
   id: 'obsidyen_kor',
