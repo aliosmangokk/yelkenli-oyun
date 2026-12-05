@@ -19,7 +19,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 - **3 Korsan Ailesi & Ada Kaleleri (`shared/aileler.js`):**
   1. **Kara Lotus Hanedanı (`lotus`, Ada 2 — `[-450, -165]`):**
      - Kullanıcının 4 gemilik özel JSON tasarımı: `govdeTip: "okyanus_hukumdari"`, boya `obsidyen_kor` (`#141214 / #241a18 / #d65a28 / #ff8a48`, `bitis: "zirhli"`), özel yelken `kara_lotus.webp` (`float: 0.04`).
-     - 4 kademeli filo: **SV.2 Kül Lotusu Gözcüsü** (`hp: 80, hasar: 6, olcek: 1.40`) → **SV.3 Kor Lotus Akıncısı** (`hp: 120, hasar: 8, olcek: 1.10`) → **SV.4 Gölge Lotus Korveti** (`hp: 170, hasar: 10, olcek: 1.44`) → **SV.6 Kara Lotus Hükümdarı** (`hp: 220, hasar: 12, olcek: 1.52`).
+     - 4 kademeli filo: **SV.2 Kül Lotusu Gözcüsü** (`maxHp: 130, bazHasar: 7, olcek: 1.40`) → **SV.3 Kor Lotus Akıncısı** (`maxHp: 220, bazHasar: 10, olcek: 1.10`) → **SV.4 Gölge Lotus Korveti** (`maxHp: 300, bazHasar: 13, olcek: 1.44`) → **SV.6 Kara Lotus Hükümdarı** (`maxHp: 460, bazHasar: 17, olcek: 1.52`) — `1d0f01e` dengesiyle; alarm kademesi canı çarpmaz.
   2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
   3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
 - **Aile Savunma, Sınır & Nam Kuralları:**

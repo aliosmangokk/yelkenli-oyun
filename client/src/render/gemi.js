@@ -1170,14 +1170,19 @@ export function gemiYap(opt = {}) {
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
   const golge = sabitGolgeYap(uC);
   grup.add(govde, arma.grup, golge);
-  if (glbOpt) {
-    aktifAnaGlb = govde;
-    glbGovdeYerlestir(govde, glbOpt);
+  if (opt.prototip) {
+    // Uzak kaptan prototipi: oyuncunun kendi gemisinin global boyasına / aktif GLB gövdesine DOKUNMAZ
+    if (glbOpt) glbGovdeYerlestir(govde, glbOpt);
   } else {
-    aktifAnaGlb = null;
+    if (glbOpt) {
+      aktifAnaGlb = govde;
+      glbGovdeYerlestir(govde, glbOpt);
+    } else {
+      aktifAnaGlb = null;
+    }
+    if (opt.boya) govdeBoyaUygula(opt.boya);
+    else if (gt?.boya) govdeBoyaUygula(gt.boya);
   }
-  if (opt.boya) govdeBoyaUygula(opt.boya);
-  else if (gt?.boya) govdeBoyaUygula(gt.boya);
   return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, glbUrl: glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 

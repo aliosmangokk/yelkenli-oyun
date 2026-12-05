@@ -17,6 +17,7 @@ export class KaptanSchema extends Schema {
   @type('string') yelkenPaket: string = '';
   @type('float32') yelkenFloat: number = 0.22;
   @type('string') govde: string = '#6a3c1d';
+  @type('string') govdeBoya: string = ''; // Elit 3 renkli gövde boyası: "bitis|#govde|#guverte|#serit"
   @type('string') grupId: string = '';
   @type('string') muhur: string = '';
 }

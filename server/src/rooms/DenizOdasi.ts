@@ -156,6 +156,7 @@ interface OyuncuSim {
   yelkenPaket: string;
   yelkenFloat: number;
   govde: string;
+  govdeBoya: string;
   grupId: string;
   limanIcinde: boolean;
   korumaSure: number;
@@ -228,6 +229,9 @@ interface FiciSim {
 const r2 = (n: number) => Math.round((n || 0) * 100) / 100;
 const r3 = (n: number) => Math.round((n || 0) * 1000) / 1000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+// Elit gövde boyası yalnızca "bitis|#rrggbb|#rrggbb|#rrggbb" biçiminde kabul edilir (diğer her şey boş → varsayılan boya)
+const GOVDE_BOYA_RE = /^(eskitme|lake|zirhli)(\|#[0-9a-fA-F]{6}){3}$/;
+const govdeBoyaDogrula = (v: any) => (typeof v === 'string' && GOVDE_BOYA_RE.test(v) ? v : '');
 
 // İstemciden gelen top listesini 3 kademeli sisteme (Demir=1, Altın=2, İnci=3) göre doğrular (hile koruması)
 function topListesiDogrula(liste: any, kap: number) {
@@ -565,6 +569,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     schema.yelkenPaket = String(options?.yelkenPaket || '').slice(0, 24);
     schema.yelkenFloat = clamp(Number(options?.yelkenFloat ?? 0.22), 0, 1);
     schema.govde = String(options?.govde || '#6a3c1d').slice(0, 16);
+    schema.govdeBoya = govdeBoyaDogrula(options?.govdeBoya);
 
     const aileKesilen: Record<string, number> = { lotus: 0, uzak_dogu: 0, kizilbas: 0 };
     if (options?.aileKesilen && typeof options.aileKesilen === 'object') {
@@ -599,6 +604,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       yelkenPaket: schema.yelkenPaket,
       yelkenFloat: schema.yelkenFloat,
       govde: schema.govde,
+      govdeBoya: schema.govdeBoya,
       grupId: '',
       limanIcinde: true,
       korumaSure: 8,
@@ -743,6 +749,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (typeof veri.govde === 'string') {
       oy.govde = veri.govde.slice(0, 16);
       oy.schema.govde = oy.govde;
+    }
+    if (veri.govdeBoya !== undefined) {
+      oy.govdeBoya = govdeBoyaDogrula(veri.govdeBoya);
+      oy.schema.govdeBoya = oy.govdeBoya;
     }
 
     if (veri.yelkenSpec && typeof veri.yelkenSpec === 'object') {

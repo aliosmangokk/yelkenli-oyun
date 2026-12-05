@@ -19,6 +19,7 @@ function kaptanProfilCikar(k, id) {
     yelkenPaket: k.yelkenPaket || '',
     yelkenFloat: k.yelkenFloat ?? 0.22,
     govde: k.govde || '#6a3c1d',
+    govdeBoya: k.govdeBoya || '',
     grupId: k.grupId || '',
     muhur: k.muhur || ''
   };

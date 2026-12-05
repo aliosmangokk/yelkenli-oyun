@@ -14,7 +14,7 @@ import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
-import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
+import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -204,6 +204,7 @@ function portreAyar() {
 }
 
 // ---- Envanter & Ekipman ----
+let boyaAgTm = 0;
 const env = envanterKur({
   profil,
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
@@ -219,6 +220,9 @@ const env = envanterKur({
   },
   govdeTakildi(boya, ilk) {
     govdeBoyaUygula(boya);
+    // Elit boya renk seçicisi her kaydırmada tetiklenir → ağa 350ms sonra tek paket gider (diğer kaptanlar da aynı rengi görür)
+    clearTimeout(boyaAgTm);
+    boyaAgTm = setTimeout(durumSimdiYolla, 350);
     if (!ilk) {
       ses.yelkenTak();
       bildirim = 'Gövde boyandı: ' + boya.ad;
@@ -371,6 +375,16 @@ function topOzet(t) {
   };
 }
 
+// Elit 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit" (Elit Gemi değilse / varsayılansa boş)
+function elitBoyaKodu() {
+  const b = profil.veri.elitGovdeBoya;
+  if ((profil.veri.gemiModeli || 'salopa') !== 'elit_gemi' || !b) return '';
+  const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
+  const g = hex(b.govde), d = hex(b.guverte), s = hex(b.serit || b.susleme);
+  if (!g || !d || !s) return '';
+  return `${['eskitme', 'lake', 'zirhli'].includes(b.bitis) ? b.bitis : 'zirhli'}|${g}|${d}|${s}`;
+}
+
 function ekipmanPaketi() {
   const tk = env?.takili || {};
   const aktifYel = tk.yelken;
@@ -387,6 +401,7 @@ function ekipmanPaketi() {
     yelkenPaket: aktifYel?.gorselId || '',
     yelkenFloat: aktifYel?.float ?? .22,
     govde: tk.govde?.govde || '#6a3c1d',
+    govdeBoya: elitBoyaKodu(),
     yelkenSpec: aktifYel ? {
       gorselId: aktifYel.gorselId || '',
       para: aktifYel.para || 'altin',
@@ -1007,6 +1022,7 @@ ag = agKur({
         tx: s.x, tz: s.z, th: s.h, tv: 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
         yelkenPaket: o.yelkenPaket || '', yelkenFloat: o.yelkenFloat ?? .22,
+        govdeBoya: o.govdeBoya || '',
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
@@ -1039,6 +1055,7 @@ ag = agKur({
         u.yelkenPaket = o.yelkenPaket || '';
         u.yelkenFloat = o.yelkenFloat ?? .22;
         u.yelken = o.yelken || '#dfd4bc';
+        u.govdeBoya = o.govdeBoya || '';
       } else if (
         (o.yelkenPaket ?? '') !== u.yelkenPaket ||
         Math.abs((o.yelkenFloat ?? .22) - u.yelkenFloat) > .02 ||
@@ -1048,6 +1065,10 @@ ag = agKur({
         u.yelkenFloat = o.yelkenFloat ?? .22;
         u.yelken = o.yelken || '#dfd4bc';
         uzakKaptanYelkenGuncelle(u.mesh, o);
+      }
+      if ((o.govdeBoya || '') !== (u.govdeBoya || '')) {
+        u.govdeBoya = o.govdeBoya || '';
+        uzakKaptanBoyaGuncelle(u.mesh, u);
       }
     }
     agDurumGuncelle();
@@ -1078,6 +1099,7 @@ ag = agKur({
         tx: o.x, tz: o.z, th: o.h, tv: o.v || 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
         yelkenPaket: o.yelkenPaket || '', yelkenFloat: o.yelkenFloat ?? .22,
+        govdeBoya: o.govdeBoya || '',
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
@@ -1334,7 +1356,8 @@ function canliOzellestirmeIsle(veri, bildir = false) {
           gemiModeli: u.gemiModeli,
           yelken: u.yelken,
           yelkenPaket: u.yelkenPaket,
-          yelkenFloat: u.yelkenFloat
+          yelkenFloat: u.yelkenFloat,
+          govdeBoya: u.govdeBoya
         });
         u.mesh.visible = oncekiGor;
         S.add(u.mesh);

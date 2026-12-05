@@ -363,7 +363,7 @@ const GEMI_PROTOTIP_HAVUZU = new Map();
 function gemiPrototipAl(model) {
   let proto = GEMI_PROTOTIP_HAVUZU.get(model.id);
   if (!proto) {
-    const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1 };
+    const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1, prototip: true };
     proto = gemiYap(armaOpt);
     GEMI_PROTOTIP_HAVUZU.set(model.id, proto);
   }
@@ -405,8 +405,31 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
   m.userData.yelkenMat = ym;
   m.userData.yelkenDuzMat = yd;
   m.userData.gemiObj = bayrakMesh && bayrakGeo ? { bayrak: bayrakMesh, bayrakG: bayrakGeo } : null;
+  m.userData.modelId = model.id;
   uzakKaptanYelkenGuncelle(m, opt);
+  uzakKaptanBoyaGuncelle(m, opt);
   return m;
+}
+
+// "bitis|#govde|#guverte|#serit" → Elit 3 renkli gövde boya nesnesi (geçersizse null = varsayılan boya)
+export function govdeBoyaCoz(kod) {
+  if (typeof kod !== 'string' || !kod) return null;
+  const [bitis, govde, guverte, serit] = kod.split('|');
+  if (!/^#[0-9a-fA-F]{6}$/.test(govde || '') || !/^#[0-9a-fA-F]{6}$/.test(guverte || '') || !/^#[0-9a-fA-F]{6}$/.test(serit || '')) return null;
+  return { id: 'elit_ozel', ad: 'Özel Elit Boya', bitis: bitis || 'zirhli', govde, guverte, serit, susleme: serit, direk: '#0e0c0d' };
+}
+
+// Uzak kaptanın 3D GLB gövdesini kendi gemisinde gördüğü boyayla (Elit özel boya veya modelin varsayılanı) birebir boyar.
+// GLB henüz yüklenmediyse yüklenince bu klona takılır; materyaller renk anahtarlı önbellekten paylaşılır (0 ekstra GPU materyali).
+export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
+  const model = GEMI_MODELLERI.find(x => x.id === (mesh?.userData?.modelId || opt.gemiModeli));
+  const glbOpt = model?.armaDna?.glbGovde;
+  if (!glbOpt) return;
+  let govde = null;
+  mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });
+  if (!govde) return;
+  const boya = model.id === 'elit_gemi' ? govdeBoyaCoz(opt.govdeBoya) : null;
+  glbGovdeYerlestir(govde, { ...glbOpt, boya });
 }
 
 // Suda yüzen altın parlayan ganimet sandığı (+ paylaşımlı geometriler → 0 geometri tekrarı!)
