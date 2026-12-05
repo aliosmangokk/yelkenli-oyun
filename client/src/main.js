@@ -1724,18 +1724,20 @@ function npcBalonlarGuncelle(dt) {
       b.el.classList.remove('acik');
       continue;
     }
-    const yuk = (d.s.tip === 'boss' ? 28 : d.s.tip === 'buyuk' ? 25 : 22) + 6.5;
+    // İsim + Can bareminin (.ge-kutu ~44px sabit ekran yüksekliği) tam ekran piksel üstüne kilitle → her zoom'da 0 çakışma!
+    const bazYuk = d.s.tip === 'boss' ? 24 : d.s.tip === 'buyuk' ? 21 : d.s.tip === 'kraken' ? 13.5 : 18;
     _balonProj.set(
-      d.s.x + KAMERA_YUKARI.x * yuk,
-      d.mesh.position.y + 2.5 + KAMERA_YUKARI.y * yuk,
-      d.s.z + KAMERA_YUKARI.z * yuk
+      d.s.x + KAMERA_YUKARI.x * bazYuk,
+      d.mesh.position.y + 2.5 + KAMERA_YUKARI.y * bazYuk,
+      d.s.z + KAMERA_YUKARI.z * bazYuk
     ).project(C);
     if (_balonProj.z >= 1 || Math.abs(_balonProj.x) > 1.12 || Math.abs(_balonProj.y) > 1.12) {
       b.el.classList.remove('acik');
       continue;
     }
+    const kilitEk = d === isaretDusman ? 6 : 0;
     const sx = (_balonProj.x + 1) * 0.5 * vpW;
-    const sy = (1 - _balonProj.y) * 0.5 * vpH;
+    const sy = Math.max(48, (1 - _balonProj.y) * 0.5 * vpH - (54 + kilitEk));
     const tr = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
     if (tr !== b.tr) { b.tr = tr; b.el.style.transform = tr; }
     b.el.classList.add('acik');
