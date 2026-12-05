@@ -54,6 +54,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 ## 6. Çalışma Tarzı & Git Güvenliği
 - **Önizleme & Seçenek Alışkanlığı (KRİTİK):** Büyük görsel, tasarım, ada, gemi veya mekanik değişikliklerinde tek taraflı uygulama yapma; **önce önizleme hazırla ve kullanıcıya seçenekler sun**, onay/seçim sonrası uygula.
 - **Dil:** Kısa, net, doğrudan Türkçe cevaplar; referans verilen dosyalar tıklanabilir `file://` bağlantılarıyla verilir.
+- **Tasarım Dili — `V1 Arayüz`:** Yetenek Ağacı `[K]`, Yelken Sistemi `[Z]`/`[B]` ve Tersane Gemi Sistemi `[B]` için kalıcı standart — oyma ahşap + antik pirinç çerçeve, `--v1-serif` (`Georgia`) Title Case başlıklar, `-apple-system` net gövde metni, soldan sağa kare/madalyon `ADIM` kartları, ışıklı seviye noktaları, bağlantı okları ve altta barok pirinç (`.ylk-detay` / `#sk-detay`) detay/aksiyon bandı.
 - **Git Güvenliği:**
   - **Asla `git add -A` kullanma** — yalnızca üzerinde çalışılan dosyaları tek tek stage et.
   - Proje içindeki eski/takipsiz deneme dosyalarını (`client/boya-tezgahi.html`, `client/public/modeller/`, `client/src/boyaTezgahi.js`, `client/src/render/renkliGemi.js`, `secenekler/ada_konseptleri/`, `varliklar/`) izinsiz stage etme.

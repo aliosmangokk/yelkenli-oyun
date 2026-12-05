@@ -227,14 +227,14 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
           return `<div class="ylk-bag${acikHat ? ' acik' : ''}" style="--renk:${m.renkKod}"><span class="ylk-bag-hat"></span><small>${sahipSet.has(snr.id) ? '✓' : '→'}</small></div>`;
         })() : '';
 
-        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${aktif ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-gemi-sec="${m.id}" data-gemi-hover="${m.id}" style="--renk:${m.renkKod};width:176px">
+        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${aktif ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
           <div class="ylk-kart-ust">
             <b style="color:${m.renkKod}">${gemiGrup === 'ana' ? `ADIM ${gi + 1}` : `KOLEKSİYON ${gi + 1}`}</b>
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
-          <div class="ylk-kare" style="width:110px;height:110px;background:radial-gradient(circle at 50% 38%,#163340,#081218)">
-            ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false" style="object-fit:cover">` : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 11px/1 var(--serif);color:${m.renkKod}">⚓</span>`}
-            ${m.anaElit ? `<span style="position:absolute;left:4px;top:4px;padding:1px 5px;border-radius:3px;background:rgba(0,0,0,.82);border:1px solid #ffe278;font:800 8.5px/1.1 -apple-system,sans-serif;color:#ffe278">★ ELİT</span>` : ''}
+          <div class="ylk-kare" style="background:radial-gradient(circle at 50% 38%,#163340,#081218)">
+            ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false" style="object-fit:cover">` : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 13px/1 var(--v1-serif);color:${m.renkKod}">⚓</span>`}
+            ${m.anaElit ? `<span style="position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.84);border:1px solid #ffe278;font:800 9px/1.1 -apple-system,sans-serif;color:#ffe278">★ ELİT</span>` : ''}
             ${kilitli ? `<span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
           <div class="ylk-pips">${pips}</div>
@@ -285,9 +285,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
             ${kolGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kol' ? ' aktif' : ''}" data-gemi-grup="kol">★ Özel Koleksiyon (${kolGemiler.length})</button>` : ''}
           </div>
         </div>
-        <div class="ylk-track" style="padding:12px 4px">${kartlar}</div>
-        <div class="ylk-detay" style="--renk:${g.renkKod};margin-top:8px">
-          <div class="ylk-detay-kare" style="width:94px;height:94px;background:radial-gradient(circle at 50% 38%,#163340,#081218)">
+        <div class="ylk-track gemi-track">${kartlar}</div>
+        <div class="ylk-detay gemi-detay" style="--renk:${g.renkKod};margin-top:10px">
+          <span class="ylk-det-arma">✦</span>
+          <div class="ylk-detay-kare" style="background:radial-gradient(circle at 50% 38%,#163340,#081218)">
             ${gImg ? `<img src="${gImg}" alt="${g.ad}" draggable="false" style="object-fit:cover">` : ''}
           </div>
           <div class="ylk-detay-orta">
@@ -393,14 +394,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, govdeDegi
       icerik.querySelectorAll('[data-sira-kilit]').forEach(b => b.addEventListener('click', () => {
         bildir(`⛓️ Önce ${b.dataset.siraKilit}. Seviye Elit Yelkeni açmalısın!`, '#ffd27a');
       }));
-
-      icerik.querySelectorAll('[data-yp-hover]').forEach(el => {
-        const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === el.dataset.ypHover);
-        if (!pkt) return;
-        el.addEventListener('mouseenter', e => env.yelkenPaketTooltipGoster?.(pkt, e));
-        el.addEventListener('mousemove', e => env.yelkenPaketTooltipGoster?.(pkt, e));
-        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
-      });
       icerik.querySelectorAll('[data-paketbak]').forEach(b => b.addEventListener('click', () => {
         env.tooltipGizle?.();
         vitrinAc?.(b.dataset.paketbak);

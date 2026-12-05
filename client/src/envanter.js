@@ -1242,7 +1242,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     const aksPasif = secTakiliMi || (!secSahipMi && !(secSiradakiMi && secYetiyor));
 
     const elitUyari = !elitGemiVar
-      ? `<div style="margin-bottom:6px;padding:7px 10px;border-radius:4px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:700 11.5px/1.35 var(--serif);text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın! Tersane [B] üzerinden ELİT GEMİ alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
+      ? `<div style="margin-bottom:6px;padding:7px 11px;border-radius:5px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:600 11.5px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın. Tersane <b>[B]</b> üzerinden <b>ELİT GEMİ</b> alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
       : '';
 
     floatVitrinEl.innerHTML = `
@@ -1260,6 +1260,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
       </div>
       <div class="ylk-track">${trackHTML}</div>
       <div class="ylk-detay" style="--renk:${paket.renkKod}">
+        <span class="ylk-det-arma">✦</span>
         <div class="ylk-detay-kare"><img src="${resimler2D[secIdx]}" alt="${paket.ad}" draggable="false"></div>
         <div class="ylk-detay-orta">
           <div class="ylk-detay-bas">
