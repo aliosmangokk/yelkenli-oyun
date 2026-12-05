@@ -157,6 +157,7 @@ declare module "*shared/adaMaskeleri.js" {
 declare module "*shared/aileler.js" {
   export const EVREN_ADI: string;
   export const BASLANGIC_LIMAN_ADI: string;
+  export const MAX_AILE_NPC: number;
   export const MAX_TOPLAM_NPC: number;
   export interface AileKademeTanim {
     kademe: number;

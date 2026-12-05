@@ -12,7 +12,7 @@ import {
   DenizDurumu, KaptanSchema, NpcSchema, SandikSchema, FiciSchema
 } from '../schema/DenizDurumu.js';
 import {
-  MAX_TOPLAM_NPC, KORSAN_AILELERI, aileBul, aileDusmanlikBilgi, korsanNamiUnvan
+  MAX_AILE_NPC, MAX_TOPLAM_NPC, KORSAN_AILELERI, aileBul, aileDusmanlikBilgi, korsanNamiUnvan
 } from '../../../shared/aileler.js';
 import {
   kaptanlikPuaniHesapla, skillAgaciDogrula, skillStatHesapla
@@ -955,6 +955,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return say;
   }
 
+  private canliAileNpcSayisi(aileId: string): number {
+    let say = 0;
+    for (let i = 0; i < this.npcSim.length; i++) {
+      const n = this.npcSim[i];
+      if (n.s.hp > 0 && n.tanim.aileId === aileId) say++;
+    }
+    return say;
+  }
+
   private aileNpcUret(
     aileId: string,
     kademe: number,
@@ -971,6 +980,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } = {}
   ): NpcSim | null {
     if (this.canliNpcSayisi() >= MAX_TOPLAM_NPC) return null;
+    if (this.canliAileNpcSayisi(aileId) >= MAX_AILE_NPC) return null;
     const aile = aileBul(aileId);
     if (!aile) return null;
     const kdIdx = clamp(Math.round(kademe) - 1, 0, aile.kademeler.length - 1);
@@ -1362,8 +1372,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const uretimHizC = gerideMi ? 0.60 : 1.0;
 
       // Kalıcı filo gemisi batmışsa (sürekli kaybolmaz, yalnız batınca) kaleden efektli yeniden doğur!
-      if (kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
-        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (gerideMi ? 6.5 : 10));
+      if (kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
+        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (gerideMi ? 9.5 : 14));
         if (oluKalici) {
           dusmanYerlestir(oluKalici.s, REFERANS_MERKEZ, false);
           oluKalici.vuranlar.clear();
@@ -1382,7 +1392,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             olcek: oluKalici.tanim.olcek,
             catisma: false
           });
-          kd.uretimBekleme = Math.max(2, Math.round(3.5 * uretimHizC));
+          kd.uretimBekleme = Math.max(4, Math.round(6.5 * uretimHizC));
           continue;
         }
       }
@@ -1431,9 +1441,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
       }
 
-      // Zorlu Ada Savunma Eşikleri (6 kalıcı filo + takviye): Alarm 1 → 6 gemi, Alarm 2 → 7 gemi, Alarm 3 → 9 gemi!
+      // Zorlu Ada Savunma Eşikleri (aile başı sert MAX_AILE_NPC = 16 sınırı içinde): Alarm 1 → 6, Alarm 2 → 7, Alarm 3 → 9!
       const hedefSayi = alarm === 3 ? 9 : alarm === 2 ? 7 : 6;
-      if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC) {
+      if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
         const maxKademe = aile.kademeler.length;
         const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
         const ortaKademe = Math.max(2, maxKademe - 1);
@@ -1475,7 +1485,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
               sure: 3.6
             }, [enYakinOy.id]);
           }
-          kd.uretimBekleme = Math.max(2, Math.round(4.0 * uretimHizC));
+          kd.uretimBekleme = Math.max(4, Math.round(7.0 * uretimHizC));
           if (alarm >= 2 && simdi - kd.sonAlarmDuyuruMs > 18000) {
             kd.sonAlarmDuyuruMs = simdi;
             const mesaj = secKademe >= maxKademe
@@ -1553,8 +1563,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const kademe2A = Math.min(a2.kademeler.length, hak2 < hak1 ? a2.kademeler.length : 3);
     const kademe2B = Math.min(a2.kademeler.length, hak2 < hak1 ? 3 : 2);
     const sertlesmeVar = Math.abs(fark) >= 2;
-    this.catismaSayac = sertlesmeVar ? 18 : 26;
+    this.catismaSayac = sertlesmeVar ? 28 : 40;
 
+    // Sürekli yığılmayı önle: her ailenin canlı çatışma takviyesi en fazla 4 gemi ve aile toplamı <= MAX_AILE_NPC (16)!
+    const a1Catisma = this.npcSim.filter(n => n.s.hp > 0 && n.tanim.aileId === a1.id && !!n.catismaId).length;
+    const a2Catisma = this.npcSim.filter(n => n.s.hp > 0 && n.tanim.aileId === a2.id && !!n.catismaId).length;
+    if (a1Catisma >= 4 || a2Catisma >= 4) return;
+    if (this.canliAileNpcSayisi(a1.id) > MAX_AILE_NPC - 2 || this.canliAileNpcSayisi(a2.id) > MAX_AILE_NPC - 2) return;
     if (this.canliNpcSayisi() > MAX_TOPLAM_NPC - 4) return;
 
     const cid = 'cat_' + (this.npcSeq++);
