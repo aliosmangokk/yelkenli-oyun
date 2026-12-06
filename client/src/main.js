@@ -1904,10 +1904,12 @@ haritaHudGuncelle(aktifHaritaId);
 let dunyaAtlas = null;
 function haritaGecis(hedefHaritaId) {
   const yeniId = hedefHaritaId === 'map2' ? 'map2' : 'map1';
+  if (yeniId === aktifHaritaId) return;
   if (yeniId === 'map2' && !profil.kuzeyAcikMi(testKuzeyAcik)) {
     ganimetBildir('🔒 Donmuş Kuzey Fiyordu kilitli! Önce 3 Korsan Ailesi Sancak Gemisinden Kuzey Haritası parçalarını topla ([M]).', '#ff9b7a');
     return;
   }
+  const bagliydi = !!ag?.bagli;
   aktifHaritaId = yeniId;
   haritaHudGuncelle(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
@@ -1917,9 +1919,11 @@ function haritaGecis(hedefHaritaId) {
   miniharita.haritaYenile(aktifHaritaId);
   tipiAktif = (aktifHaritaId === 'map2' && testOlayParam === 'tipi');
   auroraAktif = (aktifHaritaId === 'map2' && testOlayParam === 'geceyarisi');
+  bossSayac = 0;
+  bossSayacUiGuncelle();
   dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
 
-  // Gemiyi yeni haritanın güvenli limanına yerleştir & eski haritanın geçici hedeflerini sıfırla
+  // Gemiyi yeni haritanın güvenli limanına yerleştir & eski haritanın geçici hedeflerini/varlıklarını anında sıfırla
   oyuncu.x = LIMAN.baslangic.x;
   oyuncu.z = LIMAN.baslangic.z;
   oyuncu.h = LIMAN.baslangic.h;
@@ -1928,18 +1932,35 @@ function haritaGecis(hedefHaritaId) {
   otoSaldiriHedef = null;
   isaretDusman = null;
   gecitBeklemeT = 4;
+  sunucuBen.x = oyuncu.x;
+  sunucuBen.z = oyuncu.z;
+  sunucuBen.h = oyuncu.h;
+  sunucuBen.v = 0;
   sunucuBen.hazir = false;
+  fx.kurdeleGizle(oyuncu);
+  ana.grup.position.set(oyuncu.x, 0, oyuncu.z);
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, 10, 0, 0, 0, 0);
   if (limanBtn) limanBtn.textContent = `⚓ ${hCfg.limanAd} & Mağaza [B]`;
 
-  // Çevrimdışı modda eski haritanın NPC'lerini temizleyip yeni haritanın kendi ayrı NPC sistemini kur!
-  if (!ag?.bagli) {
-    for (let i = dusmanlar.length - 1; i >= 0; i--) {
-      const d = dusmanlar[i];
-      S.remove(d.mesh); S.remove(d.halka); d.can?.sil?.(); d.kalkan?.sil?.();
-      fx.kurdeleGizle(d.s);
-      dusmanById.delete(d.id);
-    }
-    dusmanlar.length = 0;
+  // Eski haritanın tüm NPC, uzak oyuncu, sandık ve fıçılarını online/offline fark etmeden anında temizle
+  for (let i = dusmanlar.length - 1; i >= 0; i--) {
+    const d = dusmanlar[i];
+    S.remove(d.mesh); S.remove(d.halka); d.can?.sil?.(); d.kalkan?.sil?.();
+    fx.kurdeleGizle(d.s);
+    dusmanById.delete(d.id);
+  }
+  dusmanlar.length = 0;
+  for (const [, u] of uzakOyuncular) {
+    S.remove(u.mesh); S.remove(u.halka); u.can?.sil?.(); u.kalkan?.sil?.();
+    fx.kurdeleGizle(u.s);
+  }
+  uzakOyuncular.clear();
+  for (let i = sandiklar.length - 1; i >= 0; i--) S.remove(sandiklar[i].mesh);
+  sandiklar.length = 0;
+  for (let i = ficilar.length - 1; i >= 0; i--) S.remove(ficilar[i].mesh);
+  ficilar.length = 0;
+
+  if (!bagliydi) {
     haritaNpcTanimlari(aktifHaritaId).forEach((t, i) => {
       const n = npcNesneKur(t, i * 1.35);
       dusmanlar.push(n);
@@ -1948,7 +1969,7 @@ function haritaGecis(hedefHaritaId) {
     aileYelkenleriniTazele();
   }
 
-  // Colyseus harita odasına geç (çevrimiçiyse anında yeni harita odasına bağlanır)
+  // Colyseus harita odasına 0ms eski-paket kesintisiyle anında geç
   ag?.haritaDegistir?.();
   if (aktifHaritaId === 'map2') {
     ses.saatKulesiCani();

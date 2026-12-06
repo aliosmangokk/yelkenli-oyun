@@ -72,6 +72,7 @@ export function agKur({
   let bagli = false;
   let baglaniyor = false;
   let sonRotaZaman = 0;
+  let odaNesil = 0;
 
   // Küresel kaptan profilleri (düşük frekanslı — ad, gemi, yelken, grup)
   const profiller = new Map();
@@ -88,10 +89,16 @@ export function agKur({
   async function baglan() {
     if (bagli || baglaniyor) return;
     baglaniyor = true;
+    const nesil = ++odaNesil;
     try {
       const client = new Client(urlBul());
       const sec = typeof baslangicSecenek === 'function' ? baslangicSecenek() : {};
       const r = await client.joinOrCreate('deniz', sec);
+      if (nesil !== odaNesil) {
+        try { r.leave(); } catch {}
+        return;
+      }
+      const gecerliMi = () => nesil === odaNesil;
       room = r;
       benimId = r.sessionId;
       bagli = true;
@@ -100,14 +107,17 @@ export function agKur({
       aoiOyuncuSet.clear();
       aoiNpcSet.clear();
 
-      r.state.listen('surum', v => { if (v) surumGeldi?.(v); });
-      r.state.listen('bossSayac', v => { if (typeof v === 'number') bossSayacGeldi?.(v); });
-      const kuzeyBildir = () => kuzeyDurumGeldi?.({
-        harita: r.state.harita || 'map1',
-        tipiAktif: !!r.state.tipiAktif,
-        auroraAktif: !!r.state.auroraAktif,
-        buzTaciSahip: r.state.buzTaciSahip || ''
-      });
+      r.state.listen('surum', v => { if (gecerliMi() && v) surumGeldi?.(v); });
+      r.state.listen('bossSayac', v => { if (gecerliMi() && typeof v === 'number') bossSayacGeldi?.(v); });
+      const kuzeyBildir = () => {
+        if (!gecerliMi()) return;
+        kuzeyDurumGeldi?.({
+          harita: r.state.harita || 'map1',
+          tipiAktif: !!r.state.tipiAktif,
+          auroraAktif: !!r.state.auroraAktif,
+          buzTaciSahip: r.state.buzTaciSahip || ''
+        });
+      };
       r.state.listen('tipiAktif', kuzeyBildir);
       r.state.listen('auroraAktif', kuzeyBildir);
       r.state.listen('buzTaciSahip', kuzeyBildir);
@@ -116,6 +126,7 @@ export function agKur({
       // Düşük frekanslı kaptan profilleri (giriş/çıkış/gemi/yelken/grup)
       r.state.oyuncular.onAdd((k, id) => {
         const bildir = () => {
+          if (!gecerliMi()) return;
           const p = kaptanProfilCikar(k, id);
           profiller.set(id, p);
           if (id === benimId) {
@@ -128,6 +139,7 @@ export function agKur({
         k.onChange(bildir);
       });
       r.state.oyuncular.onRemove((_k, id) => {
+        if (!gecerliMi()) return;
         profiller.delete(id);
         aoiOyuncuSet.delete(id);
         if (id !== benimId) oyuncuAyrildi?.(id);
@@ -136,6 +148,7 @@ export function agKur({
       // Dinamik Korsan Ailesi / Kale / Sınır Çatışması NPC şema senkronu (en fazla 20 gemi!)
       r.state.npcler.onAdd((n, id) => {
         const bildir = () => {
+          if (!gecerliMi()) return;
           npcEklendi?.({
             id: n.id || id,
             ad: n.ad || 'KORSAN GEMİSİ',
@@ -151,11 +164,13 @@ export function agKur({
         n.onChange(bildir);
       });
       r.state.npcler.onRemove((_n, id) => {
+        if (!gecerliMi()) return;
         aoiNpcSet.delete(id);
         npcSilindi?.(id);
       });
 
       r.state.sandiklar.onAdd((sd, id) => {
+        if (!gecerliMi()) return;
         sandikEklendi?.({
           id: sd.id || id,
           x: sd.x,
@@ -167,17 +182,18 @@ export function agKur({
           npcTip: sd.npcTip || 'korsan'
         });
       });
-      r.state.sandiklar.onRemove((_sd, id) => sandikSilindi?.(id));
+      r.state.sandiklar.onRemove((_sd, id) => { if (gecerliMi()) sandikSilindi?.(id); });
 
       r.state.ficilar.onAdd((f, id) => {
+        if (!gecerliMi()) return;
         ficiEklendi?.({ id: f.id || id, x: f.x, z: f.z, sahipId: f.sahipId, hazir: f.hazir });
-        f.onChange(() => ficiGuncellendi?.({ id: f.id || id, x: f.x, z: f.z, sahipId: f.sahipId, hazir: f.hazir }));
+        f.onChange(() => { if (gecerliMi()) ficiGuncellendi?.({ id: f.id || id, x: f.x, z: f.z, sahipId: f.sahipId, hazir: f.hazir }); });
       });
-      r.state.ficilar.onRemove((_f, id) => ficiSilindi?.(id));
+      r.state.ficilar.onRemove((_f, id) => { if (gecerliMi()) ficiSilindi?.(id); });
 
       // 20 Hz Uzamsal Izgara AOI Kanalı (yalnız kendi gemin + 380m içindeki gemiler & NPC'ler!)
       r.onMessage('aoi', m => {
-        if (!m) return;
+        if (!gecerliMi() || !m) return;
         // Kendi gemi durumu
         if (m.b) {
           const b = m.b;
@@ -252,31 +268,32 @@ export function agKur({
       });
 
       // Olay yayınları (AOI-filtreli atış, vuruş, batma, mayın + küresel duyurular)
-      r.onMessage('ates', m => atesGeldi?.(m));
-      r.onMessage('vurus', m => vurusGeldi?.(m));
-      r.onMessage('batma', m => batmaGeldi?.(m));
-      r.onMessage('atis_red', m => atisRedGeldi?.(m));
-      r.onMessage('yetenek_ok', m => yetenekOkGeldi?.(m));
-      r.onMessage('boss_geldi', m => bossGeldi?.(m));
-      r.onMessage('boss_odul', m => bossOdulGeldi?.(m));
-      r.onMessage('sandik_odul', m => sandikOdulGeldi?.(m));
-      r.onMessage('pvp_zafer', m => pvpZafer?.(m));
-      r.onMessage('pvp_duyuru', m => pvpDuyuru?.(m));
-      r.onMessage('fici_patla', m => ficiPatlaGeldi?.(m));
-      r.onMessage('grup_davet_geldi', m => grupDavetGeldi?.(m));
-      r.onMessage('grup_bilgi', m => grupBilgiGeldi?.(m));
-      r.onMessage('npc_dogdu', m => npcDogduGeldi?.(m));
-      r.onMessage('npc_seslen', m => npcSeslenGeldi?.(m));
-      r.onMessage('nam_guncelle', m => namGuncelleGeldi?.(m));
-      r.onMessage('nam_duyuru', m => namDuyuruGeldi?.(m));
-      r.onMessage('canli_guncelle', m => canliGuncelleGeldi?.(m));
-      r.onMessage('harita_parca', m => haritaParcaGeldi?.(m));
-      r.onMessage('kuzey_olay', m => kuzeyOlayGeldi?.(m));
+      r.onMessage('ates', m => { if (gecerliMi()) atesGeldi?.(m); });
+      r.onMessage('vurus', m => { if (gecerliMi()) vurusGeldi?.(m); });
+      r.onMessage('batma', m => { if (gecerliMi()) batmaGeldi?.(m); });
+      r.onMessage('atis_red', m => { if (gecerliMi()) atisRedGeldi?.(m); });
+      r.onMessage('yetenek_ok', m => { if (gecerliMi()) yetenekOkGeldi?.(m); });
+      r.onMessage('boss_geldi', m => { if (gecerliMi()) bossGeldi?.(m); });
+      r.onMessage('boss_odul', m => { if (gecerliMi()) bossOdulGeldi?.(m); });
+      r.onMessage('sandik_odul', m => { if (gecerliMi()) sandikOdulGeldi?.(m); });
+      r.onMessage('pvp_zafer', m => { if (gecerliMi()) pvpZafer?.(m); });
+      r.onMessage('pvp_duyuru', m => { if (gecerliMi()) pvpDuyuru?.(m); });
+      r.onMessage('fici_patla', m => { if (gecerliMi()) ficiPatlaGeldi?.(m); });
+      r.onMessage('grup_davet_geldi', m => { if (gecerliMi()) grupDavetGeldi?.(m); });
+      r.onMessage('grup_bilgi', m => { if (gecerliMi()) grupBilgiGeldi?.(m); });
+      r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
+      r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
+      r.onMessage('nam_guncelle', m => { if (gecerliMi()) namGuncelleGeldi?.(m); });
+      r.onMessage('nam_duyuru', m => { if (gecerliMi()) namDuyuruGeldi?.(m); });
+      r.onMessage('canli_guncelle', m => { if (gecerliMi()) canliGuncelleGeldi?.(m); });
+      r.onMessage('harita_parca', m => { if (gecerliMi()) haritaParcaGeldi?.(m); });
+      r.onMessage('kuzey_olay', m => { if (gecerliMi()) kuzeyOlayGeldi?.(m); });
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});
 
       r.onLeave(() => {
+        if (!gecerliMi()) return;
         const onceki = bagli;
         bagli = false;
         room = null;
@@ -290,6 +307,7 @@ export function agKur({
 
       durumDegisti?.(true);
     } catch {
+      if (nesil !== odaNesil) return;
       baglaniyor = false;
       bagli = false;
       room = null;
@@ -317,14 +335,21 @@ export function agKur({
     gonder('rota', { dur: true });
   }
 
-  async function haritaDegistir() {
-    try { if (room) await room.leave(); } catch {}
+  function haritaDegistir() {
+    // Eski odadan gelen TÜM AOI/konum/onLeave paketlerini 0ms'de sustur (eski konuma geri ışınlama ve donmayı önler!)
+    odaNesil++;
+    const eski = room;
     room = null;
+    benimId = null;
     bagli = false;
     baglaniyor = false;
     profiller.clear();
     aoiOyuncuSet.clear();
     aoiNpcSet.clear();
+    if (eski) {
+      try { eski.removeAllListeners?.(); } catch {}
+      try { eski.leave(); } catch {}
+    }
     baglan();
   }
 
