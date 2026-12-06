@@ -2661,6 +2661,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
             if (!r) continue;
             if (r === 1 && muh === 'alev' && oy.s.hp > 0) oy.s.yanmaKaynakId = B.aticiId;
             const gercek = Math.max(0, Math.round(onceki - oy.s.hp));
+            // Boss %20 Can Çalma fazı aktifse verdiği hasarın %20'sini can olarak çeker!
+            if (aticiNpc.tanim.tip === 'boss' && (aticiNpc.s.bossCanCalmaSure || 0) > 0 && gercek > 0 && aticiNpc.s.hp > 0 && aticiNpc.s.hp < aticiNpc.s.maxHp) {
+              const bossSifa = Math.max(1, Math.round(gercek * 0.20));
+              aticiNpc.s.hp = Math.min(aticiNpc.s.maxHp, aticiNpc.s.hp + bossSifa);
+              this.npcSchemaYaz(aticiNpc.schema, aticiNpc.s);
+            }
             this.kaptanSchemaYaz(oy.schema, oy.s);
             this.aoiYayinla(B.px, B.pz, 'vurus', {
               hedefTip: 'oyuncu',
@@ -2792,6 +2798,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
       const oncekiHp = n.s.hp;
       const atis = dusmanAdim(n.s, hedefO, dt);
+      if (n.tanim.tip === 'boss' && n.s.bossFazTetik) {
+        const yuzde = n.s.bossFazTetik;
+        n.s.bossFazTetik = 0;
+        this.broadcast('kuzey_olay', {
+          tip: 'boss_can_calma',
+          mesaj: `🩸 ${n.tanim.ad.toLocaleUpperCase('tr-TR')} %${yuzde} CANA İNDİ — 30 SN BOYUNCA %20 CAN ÇALMA AKTİF!`
+        });
+      }
       if (n.s.sonYanma > 0 && oncekiHp > 0) {
         this.aoiYayinla(n.s.x, n.s.z, 'vurus', {
           hedefTip: 'npc',

@@ -273,6 +273,7 @@ export function yeniGemi(o = {}) {
     hizSure: 0, hizCd: 0, zipkinCd: 0, ficiCd: 0,
     yavasSure: 0, yanmaSure: 0, yanmaTik: 0,
     sonHasarSure: 99, sonAtisSure: 99,
+    bossCanCalmaSure: 0, bossCanCalmaEsik: 3, bossFazTetik: 0,
     sonBordaYan: 0, sonBordaSure: 0,
     gazapIstif: 0, gazapSure: 0,
     sonSancakSure: 0, sonSancakCd: 0,
@@ -760,6 +761,20 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const dirilSure = E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme;
   if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
   if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
+  if (E.tip === 'boss') {
+    E.sonHasarSure = Math.min(99, (E.sonHasarSure ?? 99) + dt);
+    if (E.bossCanCalmaSure > 0) E.bossCanCalmaSure = Math.max(0, E.bossCanCalmaSure - dt);
+    // Saldırı almazsa (10 sn savaş dışı) saniyede %2.5 pasif tamir
+    if (E.sonHasarSure >= 10 && E.hp > 0 && E.hp < E.maxHp) {
+      E.hp = Math.min(E.maxHp, E.hp + E.maxHp * 0.025 * dt);
+    }
+    // Her %25 can azalmasında (%75, %50, %25) 30 saniye boyunca %20 Can Çalma fazı açılır!
+    const hpOran = E.hp / Math.max(1, E.maxHp);
+    const esik = E.bossCanCalmaEsik ?? 3;
+    if (esik >= 3 && hpOran <= 0.75) { E.bossCanCalmaEsik = 2; E.bossCanCalmaSure = 30; E.bossFazTetik = 75; }
+    else if (esik >= 2 && hpOran <= 0.50) { E.bossCanCalmaEsik = 1; E.bossCanCalmaSure = 30; E.bossFazTetik = 50; }
+    else if (esik >= 1 && hpOran <= 0.25) { E.bossCanCalmaEsik = 0; E.bossCanCalmaSure = 30; E.bossFazTetik = 25; }
+  }
 
   // Sıkı Bölge Tasması: Map 1 aile gemileri kendi kalesini korur; Map 2 serbestGez NPC'leri tüm 1.200m×1.200m haritada gezer!
   const sinirNpc = HARITA_YARI - 14;
@@ -922,7 +937,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.sh = 0;
   E.cd -= dt;
   const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
-  const menzil = E.tip === 'boss' ? 110 : E.tip === 'buyuk' ? AYAR.menzilMax : E.tip === 'kraken' ? 62 : AYAR.menzilMax - 5;
+  const menzil = E.tip === 'boss' ? 160 : E.tip === 'buyuk' ? AYAR.menzilMax : E.tip === 'kraken' ? 62 : AYAR.menzilMax - 5;
   const uygun = !tasmaAsildi && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed < menzil && ed > 14;
   if (E.tip === 'tuccar' && E.hp >= E.maxHp) return null;
 

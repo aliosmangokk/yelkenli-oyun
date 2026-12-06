@@ -1076,6 +1076,8 @@ ag = agKur({
       if (m.mesaj) ganimetBildir(m.mesaj, '#8ef5d4');
     } else if (m.tip === 'tasarim_kazan') {
       if (m.mesaj) ganimetBildir(m.mesaj, '#8ef5ff');
+    } else if (m.tip === 'boss_can_calma') {
+      if (m.mesaj) ganimetBildir(m.mesaj, '#ff7888');
     } else if (m.tip === 'geceyarisi_bit') {
       auroraAktif = false;
       dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: false });
