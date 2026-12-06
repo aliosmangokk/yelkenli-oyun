@@ -160,11 +160,11 @@ export function profilKur({ bildir, sesSeviye }) {
         return { ok: false, hata: `Önce ${pkt.elitSira - 1}. Seviye (${oncekiPkt.ad}) yelkenini açmalısın!` };
       }
     }
-    // Kademeli seviye kilidi: SV.2..SV.3 açmak için bir önceki seviye açık olmalıdır!
+    // Kademeli float kilidi: Tuz Görmüş / Tersaneden Yeni Çıkmış açmak için önceki kademe açık olmalıdır!
     if (k.sv > 1) {
       const oncekiIdx = FLOAT_SIRA[k.sv - 2];
       if (!p.sahipYelkenKademeler.includes(`${paketId}:${oncekiIdx}`)) {
-        return { ok: false, hata: `Önce SV.${k.sv - 1} seviyesini açmalısın!` };
+        return { ok: false, hata: `Önce ${FLOAT_KADEMELER[oncekiIdx]?.ad || 'önceki'} kademesini açmalısın!` };
       }
     }
     const ucret = fiyat ?? k.fiyat;
@@ -290,7 +290,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function bakiyeCiz() {
     const v = profil.veri;
-    if (bakiyeEl) bakiyeEl.innerHTML = `<span>Altın <b>${v.altin}</b></span><span>İnci <b style="color:#8ce8ff">${v.inci}</b></span><span>Sv.${v.seviye} <b>${rutbeAdi(v.seviye)}</b></span>`;
+    if (bakiyeEl) bakiyeEl.innerHTML = `<span class="ter-bak-item">Altın <b>${v.altin.toLocaleString('tr-TR')}</b></span><span class="ter-bak-item">İnci <b class="inci">${v.inci.toLocaleString('tr-TR')}</b></span><span class="ter-bak-item">${v.seviye}. Seviye <b>${rutbeAdi(v.seviye)}</b></span>`;
   }
 
   function ciz() {
@@ -508,24 +508,30 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const siraAcik = elitGemiVar && (!oncekiPkt || paketAcikMi(oncekiPkt));
         const zincirli = !elitGemiVar || (!siraAcik && !acik);
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId] || '';
-        const durumTxt = acik ? `SV.${acikSayi}/3` : siraAcik ? `${sv1Fiyat}İ` : 'Kilitli';
+        const durumTxt = acik ? `${acikSayi}/3` : siraAcik ? `${sv1Fiyat} İnci` : 'Kilitli';
         const durumCls = acik ? 'acik' : siraAcik ? 'al' : '';
         const pips = [1, 2, 3].map(no => `<span class="ylk-pip${acikSayi >= no ? ' dolu' : ''}"></span>`).join('');
-        const anaBtn = !elitGemiVar
-          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-elit-kilit="1" disabled>⛓️ Elit Gemi</button>`
+        const enYuksekIdx = [...FLOAT_SIRA].reverse().find(i => kademeSet.has(`${pkt.id}:${i}`));
+        const altBilgi = !elitGemiVar
+          ? 'Elit Gemi Gerekli'
           : acik
-          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-paketbak="${pkt.id}">Yükselt / Kuşan</button>`
+          ? (FLOAT_KADEMELER[enYuksekIdx]?.ad || 'Yıpranmış')
+          : 'Yıpranmış → Yeni Çıkmış';
+        const anaBtn = !elitGemiVar
+          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-elit-kilit="1" disabled>⛓️ Elit Gemi</button>`
+          : acik
+          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-paketbak="${pkt.id}">Yükselt / Kuşan</button>`
           : !siraAcik
-          ? `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-sira-kilit="${pkt.elitSira - 1}" disabled>🔒 Önce SV.${pkt.elitSira - 1}</button>`
-          : `<button type="button" class="ylk-aks-btn" style="padding:6px 8px;font-size:11px;margin-top:8px" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Kilidi Aç (${sv1Fiyat}İ)</button>`;
+          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-sira-kilit="${pkt.elitSira - 1}" disabled>🔒 Önce ${pkt.elitSira - 1}. Seviye</button>`
+          : `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Kilidi Aç (${sv1Fiyat} İnci)</button>`;
         const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
           const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
           const snrAcik = paketAcikMi(snr) || (elitGemiVar && acik);
           return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${paketAcikMi(snr) ? '✓' : '→'}</small></div>`;
         })() : '';
-        return `<div class="ylk-kart${zincirli ? ' kilitli' : ''}" data-yp-hover="${pkt.id}" style="--renk:${pkt.renkKod};width:166px">
+        return `<div class="ylk-kart${zincirli ? ' kilitli' : ''}" data-yp-hover="${pkt.id}" style="--renk:${pkt.renkKod}">
           <div class="ylk-kart-ust">
-            <b style="color:${acik || siraAcik ? pkt.renkKod : '#8c7a5f'}">SV.${pkt.elitSira}</b>
+            <b style="color:${acik || siraAcik ? pkt.renkKod : '#8c7a5f'}">${pkt.elitSira}. Seviye</b>
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
           <div class="ylk-kare">
@@ -534,13 +540,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           </div>
           <div class="ylk-pips">${pips}</div>
           <div class="ylk-ad">${pkt.ad}</div>
-          <div class="ylk-alt">${!elitGemiVar ? 'Elit Gemi Gerekli' : 'SV.1 → SV.3 Float'}</div>
+          <div class="ylk-alt">${altBilgi}</div>
           ${anaBtn}
         </div>${bag}`;
       }).join('');
       const ustUyari = !elitGemiVar
         ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
-        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler (Soldan Sağa · SV.1 → SV.3)</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>SV.1 Açık Deniz → SV.2 Tuz Görmemiş → SV.3 Tersane Çıkışı</b> olarak gelişir.</div>`;
+        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış</b> olarak gelişir.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
         <div class="ylk-track" style="padding:12px 4px">${paketKartlar}</div>`;
@@ -562,7 +568,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         sesSat?.();
         ekonomiGuncelle?.();
         env.paketTak?.(pid, sv1Idx, false);
-        bildir(`⚓ ${sonuc.paket.ad} satın alındı (SV.1 açık)! Seviyeleri sırayla yükseltebilirsin.`, sonuc.paket.renkKod);
+        bildir(`⚓ ${sonuc.paket.ad} satın alındı (${FLOAT_KADEMELER[sv1Idx].ad} açık)! Kademeleri sırayla yükseltebilirsin.`, sonuc.paket.renkKod);
         ciz();
         vitrinAc?.(pid);
       }));
