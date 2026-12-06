@@ -1887,6 +1887,7 @@ function haritaGecis(hedefHaritaId) {
     ganimetBildir('⚓ 1. DURAK: Demir Taç Suları\'na döndün', '#ffd878');
   }
   tersane?.ciz?.();
+  if (typeof adaOlcekYenile === 'function') adaOlcekYenile();
 }
 
 dunyaAtlas = dunyaHaritasiKur({
@@ -1989,6 +1990,103 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
 document.getElementById('adm-float-vitrin')?.addEventListener('click', () => {
   tersane.acKapa(false);
   env.floatVitrinAc('tumu');
+});
+
+// ---- Admin Ada Ölçekleyici (Teker teker ada seç, metre bazlı büyüt/küçült, kaydet → yapıştırılabilir kod üret!) ----
+const aoPanel = document.getElementById('ada-olcek-panel');
+const aoListe = document.getElementById('ao-liste');
+const aoBaslik = document.getElementById('ao-baslik');
+const aoGenIn = document.getElementById('ao-gen');
+const aoXIn = document.getElementById('ao-x');
+const aoZIn = document.getElementById('ao-z');
+const aoBoyutTxt = document.getElementById('ao-boyut-txt');
+const aoKonumTxt = document.getElementById('ao-konum-txt');
+const aoKodEl = document.getElementById('ao-kod');
+const aoIlkDurum = new Map();
+let aoSeciliIdx = 0;
+
+function aoIlkKaydet(hid) {
+  if (aoIlkDurum.has(hid)) return;
+  aoIlkDurum.set(hid, dunya.adaListesiAl().map(a => ({ genislik: a.genislik, x: a.x, z: a.z })));
+}
+function aoKisaAd(kodAd, idx) {
+  return `${idx}·${kodAd.replace(/^(liman\d_|ada\d_)/, '').replace(/_/g, ' ')}`;
+}
+function adaOlcekYenile() {
+  if (!aoPanel) return;
+  aoIlkKaydet(aktifHaritaId);
+  const liste = dunya.adaListesiAl();
+  if (aoSeciliIdx >= liste.length) aoSeciliIdx = 0;
+  if (aoBaslik) aoBaslik.textContent = `🏝️ Ada Ölçekleyici (${aktifHaritaId.toUpperCase()})`;
+  if (aoListe) {
+    aoListe.innerHTML = liste.map(a => `
+      <button type="button" class="ao-ada-btn${a.idx === aoSeciliIdx ? ' secili' : ''}" data-ao-idx="${a.idx}" title="${a.kodAd} (${a.genislik}m × ${a.boyMetre}m)">
+        ${aoKisaAd(a.kodAd, a.idx)} <b>${a.genislik}m</b>
+      </button>`).join('');
+    aoListe.querySelectorAll('[data-ao-idx]').forEach(b => b.addEventListener('click', () => {
+      aoSeciliIdx = Number(b.dataset.aoIdx);
+      adaOlcekYenile();
+    }));
+  }
+  const sec = liste[aoSeciliIdx];
+  if (sec) {
+    if (aoGenIn) aoGenIn.value = String(sec.genislik);
+    if (aoXIn) aoXIn.value = String(sec.x);
+    if (aoZIn) aoZIn.value = String(sec.z);
+    if (aoBoyutTxt) aoBoyutTxt.textContent = `${sec.genislik}m × ${sec.boyMetre}m`;
+    if (aoKonumTxt) aoKonumTxt.textContent = `x: ${sec.x}, z: ${sec.z}`;
+  }
+}
+function aoUygula(yeniGen, yeniX, yeniZ) {
+  dunya.adaOlcekAyarla(aoSeciliIdx, yeniGen, yeniX, yeniZ);
+  miniharita.statikTazele?.();
+  adaOlcekYenile();
+}
+aoGenIn?.addEventListener('input', () => aoUygula(Number(aoGenIn.value), Number(aoXIn.value), Number(aoZIn.value)));
+aoXIn?.addEventListener('input', () => aoUygula(Number(aoGenIn.value), Number(aoXIn.value), Number(aoZIn.value)));
+aoZIn?.addEventListener('input', () => aoUygula(Number(aoGenIn.value), Number(aoXIn.value), Number(aoZIn.value)));
+aoPanel?.querySelectorAll('[data-ao-d]').forEach(b => b.addEventListener('click', () => {
+  const d = Number(b.dataset.aoD);
+  aoUygula(Number(aoGenIn.value) + d, Number(aoXIn.value), Number(aoZIn.value));
+}));
+document.getElementById('ao-isinlan')?.addEventListener('click', () => {
+  const sec = dunya.adaListesiAl()[aoSeciliIdx];
+  if (!sec) return;
+  const mes = Math.round(sec.genislik * 0.42 + 45);
+  const tx = Math.max(-560, Math.min(560, sec.x));
+  const tz = Math.max(-560, Math.min(560, sec.z + (sec.z > 200 ? -mes : mes)));
+  oyuncu.x = tx; oyuncu.z = tz; oyuncu.v = 0; hedef = null;
+  if (ag.bagli) ag.rotaDurYolla();
+  ganimetBildir(`📍 ${aoKisaAd(sec.kodAd, sec.idx)} kıyısına geçildi (${sec.genislik}m)`, '#8eeaff');
+});
+document.getElementById('ao-sifirla')?.addEventListener('click', () => {
+  const ilk = aoIlkDurum.get(aktifHaritaId)?.[aoSeciliIdx];
+  if (!ilk) return;
+  aoUygula(ilk.genislik, ilk.x, ilk.z);
+  ganimetBildir('↺ Seçili ada ilk boyutuna sıfırlandı.', '#ffd878');
+});
+document.getElementById('ao-kaydet')?.addEventListener('click', () => {
+  const liste = dunya.adaListesiAl();
+  const kodObj = {
+    harita: aktifHaritaId,
+    adalar: liste.map(a => ({ idx: a.idx, ad: a.kodAd, genislik: a.genislik, boyMetre: a.boyMetre, x: a.x, z: a.z }))
+  };
+  const kod = JSON.stringify(kodObj, null, 2);
+  if (aoKodEl) {
+    aoKodEl.value = kod;
+    aoKodEl.classList.add('acik');
+    aoKodEl.focus();
+    aoKodEl.select();
+  }
+  navigator.clipboard?.writeText(kod).catch(() => {});
+  ses.esyaSec('sec');
+  ganimetBildir('📋 Güncel ada boyut kodu kopyalandı! Sohbete yapıştırıp gönderebilirsin.', '#72ffb8');
+});
+document.getElementById('ao-kapat')?.addEventListener('click', () => aoPanel?.classList.remove('acik'));
+document.getElementById('adm-ada-olcek')?.addEventListener('click', () => {
+  adaOlcekYenile();
+  aoPanel?.classList.toggle('acik');
+  ses.esyaSec('panel');
 });
 document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 250; profil.veri.inci = 0; profil.veri.seviye = 1; profil.veri.xp = 0;
@@ -3059,12 +3157,17 @@ function adim(dt) {
     isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
   } else isaret.nisanGoster(false);
 
-  // ---- Dinamik Görünür Ekran & Sis Sınırı (Tipi fırtınasında görüş halkası daralır!) ----
+  // ---- Dinamik Görünür Ekran & Sis Sınırı (Map 2'de normal zamanda da sinematik kış sisi; Tipi'de daha da yoğunlaşır!) ----
   const ekranYariEn = yakinlik * (innerWidth / Math.max(1, innerHeight)) * 0.5;
   const hamSisBas = Math.max(175, Math.min(255, ekranYariEn * 0.80));
-  const tipiDaralt = (aktifHaritaId === 'map2' && tipiAktif);
-  const sisBas = tipiDaralt ? Math.max(92, hamSisBas * 0.54) : hamSisBas;
-  const sisBit = sisBas + (tipiDaralt ? 66 : 95);
+  const map2Mi = aktifHaritaId === 'map2';
+  const tipiDaralt = (map2Mi && tipiAktif);
+  const sisBas = tipiDaralt
+    ? Math.max(82, hamSisBas * 0.50)
+    : map2Mi
+      ? Math.max(104, hamSisBas * 0.62)
+      : hamSisBas;
+  const sisBit = sisBas + (tipiDaralt ? 118 : map2Mi ? 124 : 105);
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const gorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;

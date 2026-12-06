@@ -106,9 +106,9 @@ gl_FragColor=vec4(col,1.);}`
   OM.depthWrite = false;
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz);
 
-  // Ekran/AOI çevresinde adaları ve gemileri yumuşakça örten atmosferik deniz sisi halkası (y = 26)
-  // RingGeometry: ekranın orta %70'inde gereksiz şeffaf overdraw & discard yapmaz!
-  const sisGeo = new THREE.RingGeometry(184, 620, 48, 1); sisGeo.rotateX(-Math.PI / 2);
+  // Ekran/AOI çevresinde adaları ve gemileri yumuşakça örten sinematik atmosferik deniz/tipi sisi (y = 26)
+  // İç yarıçap 52m: Tipi fırtınasında görüş daraldığında keskin geometri kenarı oluşmaz, organik sis dalgalanır!
+  const sisGeo = new THREE.RingGeometry(52, 680, 64, 1); sisGeo.rotateX(-Math.PI / 2);
   const sisUniform = {
     t: { value: 0 },
     uOyuncu: { value: new THREE.Vector2(0, 0) },
@@ -125,12 +125,18 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
   vec2 p=vW.xz;
-  float r=length(p-uOyuncu);
+  float n1=vn(p*.011+vec2(t*.045,-t*.028));
+  float n2=vn(p*.026-vec2(t*.022,t*.038));
+  float n3=vn(p*.052+vec2(t*.015,t*.020));
+  float bulut=n1*.55+n2*.32+n3*.13;
+  // Organik kıvrımlı sis sınırı (keskin yuvarlak halka yerine akan sinematik bulut perdesi!)
+  float r=length(p-uOyuncu)+(n1-.5)*46.0+(n2-.5)*22.0;
   float s=smoothstep(uSisBas,uSisBit,r);
-  if(s<.004) discard;
-  float n=vn(p*.014+vec2(t*.04,-t*.025))*0.6+vn(p*.031-vec2(t*.02,t*.035))*0.4;
-  float a=clamp(s*(.52+.32*n),0.,.84);
-  gl_FragColor=vec4(uRenk*(.92+.12*n),a);
+  if(s<.003) discard;
+  float sYum=s*s*(3.0-2.0*s);
+  float a=clamp(sYum*(.34+.46*bulut),0.,.82);
+  vec3 col=mix(uRenk*.86,uRenk*1.08,bulut);
+  gl_FragColor=vec4(col,a);
 }`,
     transparent: true,
     depthWrite: false,

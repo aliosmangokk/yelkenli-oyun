@@ -44,21 +44,21 @@ export const KUZEY_FILO_AILE = {
   kademeler: [
     {
       kademe: 1, sv: 5, ad: 'Buzul Gözcüsü', rol: 'gozcu', tip: 'korsan',
-      maxHp: 260, zirh: 3, bazHasar: 13, olcek: 1.12, altin: 520, xp: 170, inci: 0, inciKademe: 'akinci', gulleIkmal: 20, muhimmat: 'demir',
+      maxHp: 260, zirh: 3, bazHasar: 13, olcek: 1.12, altin: 520, xp: 170, inci: 0, inciKademe: 'akinci', gulleIkmal: 20, muhimmat: 'kar',
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.14 },
       armaDna: { govdeTip: 'okyanus_hukumdari', direkTip: '2', kat: 2, kesim: 'kemer', yanKanat: 'ara', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.18, kavis: 1.25 }
     },
     {
       kademe: 2, sv: 6, ad: 'Ayaz Akıncısı', rol: 'akinci', tip: 'buyuk',
-      maxHp: 380, zirh: 5, bazHasar: 17, olcek: 1.24, altin: 980, xp: 260, inci: 0, inciKademe: 'korvet', gulleIkmal: 28, muhimmat: 'demir',
+      maxHp: 380, zirh: 5, bazHasar: 17, olcek: 1.24, altin: 980, xp: 260, inci: 0, inciKademe: 'korvet', gulleIkmal: 28, muhimmat: 'kar',
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.08 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '3', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.24, kavis: 1.22 }
     },
     {
       kademe: 3, sv: 7, ad: 'Fiyort Muhafızı', rol: 'muhafiz', tip: 'buyuk',
-      maxHp: 520, zirh: 7, bazHasar: 21, olcek: 1.36, altin: 1650, xp: 380, inci: 0, inciKademe: 'korvet', gulleIkmal: 35, muhimmat: 'demir',
+      maxHp: 520, zirh: 7, bazHasar: 21, olcek: 1.36, altin: 1650, xp: 380, inci: 0, inciKademe: 'korvet', gulleIkmal: 35, muhimmat: 'kar',
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.03 },
       armaDna: { govdeTip: 'okyanus_hukumdari', direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'tam', pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.34, kavis: 1.30 }

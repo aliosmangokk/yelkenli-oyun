@@ -1224,8 +1224,37 @@ input[type="text"],textarea{cursor:text !important}
 #kuzey-aurora-katman{background:radial-gradient(ellipse 90% 42% at 50% 0%,rgba(74,242,196,.30) 0%,rgba(78,186,255,.18) 42%,rgba(124,96,245,.10) 70%,transparent 100%);mix-blend-mode:screen}
 #kuzey-aurora-katman.aktif{opacity:1;animation:auroraDalga 7s ease-in-out infinite alternate}
 @keyframes auroraDalga{0%{filter:hue-rotate(-8deg) brightness(1)}100%{filter:hue-rotate(16deg) brightness(1.18)}}
-#kuzey-tipi-katman{background:radial-gradient(circle at 50% 50%,rgba(210,240,255,0) 42%,rgba(166,216,238,.28) 78%,rgba(128,186,216,.52) 100%)}
-#kuzey-tipi-katman.aktif{opacity:1}
+#kuzey-tipi-katman{background:
+  radial-gradient(ellipse 82% 76% at 50% 50%,rgba(210,240,255,0) 26%,rgba(176,220,240,.14) 56%,rgba(142,196,222,.34) 80%,rgba(104,160,188,.54) 100%),
+  radial-gradient(ellipse 64% 48% at 18% 22%,rgba(196,232,248,.16) 0%,transparent 72%),
+  radial-gradient(ellipse 68% 52% at 84% 78%,rgba(186,226,246,.18) 0%,transparent 72%)}
+#kuzey-tipi-katman.aktif{opacity:1;animation:tipiNefes 6s ease-in-out infinite alternate}
+@keyframes tipiNefes{0%{filter:brightness(.98)}100%{filter:brightness(1.06)}}
+/* Admin Ada Ölçekleyici (Sol alt yüzer kalibrasyon paneli — canlı 3D adayı anlık büyüt/küçült & kod üret) */
+#ada-olcek-panel{position:fixed;left:14px;bottom:14px;z-index:55;width:316px;display:none;flex-direction:column;gap:8px;padding:11px 12px;border-radius:7px;
+  border:2px solid #b89250;outline:2px solid #090705;background:linear-gradient(180deg,rgba(26,20,14,.96),rgba(12,9,7,.98));
+  box-shadow:0 16px 40px rgba(0,0,0,.88);color:#f0e0be;font:500 11.5px/1.3 -apple-system,sans-serif}
+#ada-olcek-panel.acik{display:flex}
+.ao-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(214,174,98,.3);padding-bottom:6px}
+.ao-ust b{font:700 13px/1 var(--v1-serif);color:#ffe294;letter-spacing:.3px}
+.ao-kapat{width:24px;height:24px;border-radius:3px;border:1px solid #8a6c3c;background:#241a11;color:#f3d89c;cursor:pointer;font-weight:700}
+.ao-liste{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ao-ada-btn{padding:5px 6px;border-radius:3px;border:1px solid #6b5638;background:#1a140e;color:#decba6;font:600 10.5px/1.2 -apple-system,sans-serif;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ao-ada-btn:hover{border-color:#e8c474;color:#fff}
+.ao-ada-btn.secili{border-color:#7ce6ff;background:#143040;color:#fff}
+.ao-satir{display:flex;flex-direction:column;gap:4px}
+.ao-satir-ust{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#d6c49e}
+.ao-satir-ust b{color:#ffe494;font-family:monospace;font-size:12px}
+.ao-satir input[type="range"]{width:100%;accent-color:#f0c05a;cursor:pointer}
+.ao-ince{display:flex;gap:4px}
+.ao-ince button{flex:1;padding:4px 0;border-radius:3px;border:1px solid #78603c;background:#221a12;color:#f2dfb6;font:700 10.5px/1 monospace;cursor:pointer}
+.ao-ince button:hover{border-color:#ffd87c;color:#fff}
+.ao-aks{display:flex;gap:5px}
+.ao-aks button{flex:1;padding:6px 8px;border-radius:3px;border:1px solid #b58d46;background:linear-gradient(180deg,#443118,#22170a);color:#ffebb5;font:700 11px/1 var(--v1-serif);cursor:pointer}
+.ao-aks button.mavi{border-color:#56a8cc;background:linear-gradient(180deg,#183a4e,#0d202c);color:#b8f0ff}
+.ao-aks button:hover{filter:brightness(1.14)}
+#ao-kod{width:100%;height:96px;box-sizing:border-box;resize:vertical;padding:6px 7px;border-radius:4px;border:1px solid #6a5434;background:#0a0806;color:#9ef2d0;font:500 10.5px/1.35 monospace;display:none}
+#ao-kod.acik{display:block}
 .kuzey-modal{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;background:rgba(4,9,14,.78);backdrop-filter:blur(4px);padding:16px}
 .kuzey-modal.acik{display:flex}
 .kuzey-cerceve{width:min(960px,96vw);max-height:90vh;overflow-y:auto;border-radius:8px;border:2px solid #b89452;background:linear-gradient(180deg,#1c1610 0%,#100c09 100%);box-shadow:0 22px 60px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,228,164,.16);padding:16px 18px;color:#efe2c4}
@@ -1511,6 +1540,7 @@ input[type="text"],textarea{cursor:text !important}
       <button class="adm-btn tam altin" id="adm-sv20">★ Sv.20 + 19 KP &amp; +500 Gülle</button>
       <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır (4.500 HP)</button>
       <button class="adm-btn tam inci" id="adm-kuzey">❄️ 2. Durak: Donmuş Kuzey (Test)</button>
+      <button class="adm-btn tam altin" id="adm-ada-olcek">🏝️ Ada Ölçekleyici (Canlı Boyut)</button>
       <button class="adm-btn tam altin" id="adm-float-vitrin">★ Yelken Vitrini &amp; Float</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
     </div>
@@ -1519,6 +1549,40 @@ input[type="text"],textarea{cursor:text !important}
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
 <button id="liman-btn">⚓ Demir Taç Tersanesi &amp; Mağaza [B]</button>
+
+<!-- Admin Ada Ölçekleyici (Teker teker ada seç, metre bazlı büyüt/küçült, kaydet & kodu kopyala) -->
+<div id="ada-olcek-panel">
+  <div class="ao-ust">
+    <b id="ao-baslik">🏝️ Ada Ölçekleyici</b>
+    <button type="button" class="ao-kapat" id="ao-kapat">✕</button>
+  </div>
+  <div class="ao-liste" id="ao-liste"></div>
+  <div class="ao-satir">
+    <div class="ao-satir-ust"><span>Genişlik × Yükseklik</span><b id="ao-boyut-txt">370m × 203m</b></div>
+    <input type="range" id="ao-gen" min="100" max="560" step="1" value="370">
+    <div class="ao-ince">
+      <button type="button" data-ao-d="-20">-20m</button>
+      <button type="button" data-ao-d="-5">-5m</button>
+      <button type="button" data-ao-d="-1">-1m</button>
+      <button type="button" data-ao-d="1">+1m</button>
+      <button type="button" data-ao-d="5">+5m</button>
+      <button type="button" data-ao-d="20">+20m</button>
+    </div>
+  </div>
+  <div class="ao-satir">
+    <div class="ao-satir-ust"><span>Konum (X / Z)</span><b id="ao-konum-txt">-5, -380</b></div>
+    <div style="display:flex;gap:6px">
+      <input type="range" id="ao-x" min="-520" max="520" step="5" value="0" title="X koordinatı">
+      <input type="range" id="ao-z" min="-520" max="520" step="5" value="0" title="Z koordinatı">
+    </div>
+  </div>
+  <div class="ao-aks">
+    <button type="button" class="mavi" id="ao-isinlan">📍 Adaya Git</button>
+    <button type="button" id="ao-sifirla">↺ Sıfırla</button>
+    <button type="button" id="ao-kaydet">📋 Kaydet &amp; Kod</button>
+  </div>
+  <textarea id="ao-kod" readonly spellcheck="false"></textarea>
+</div>
 
 <!-- Canlı Savaş İçi Buff & İstif İkonları (Korsan Gazabı 20s, Dokuz Kuyruk, Son Sancak vb.) -->
 <div id="buff-serit"></div>

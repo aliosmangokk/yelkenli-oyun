@@ -362,7 +362,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         bazHasar: tanim.bazHasar,
         hp: tanim.tip === 'boss' ? 0 : tanim.maxHp,
         gemiOlcek: tanim.olcek,
-        muhimmat: 'demir',
+        muhimmat: tanim.muhimmat || 'demir',
         evX: tanim.evX,
         evZ: tanim.evZ,
         minMenzil: tanim.minMenzil,

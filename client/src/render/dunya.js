@@ -150,8 +150,14 @@ void main(){
     if (is && is.nesil === yuklemeNesil) {
       is.img._karli = !!is.karli;
       const M = maskeler(is.img);
-      deniz.adaMaskesi(is.i, M.kiyi, is.x, is.z, is.gen * (1 + 2 * MPAY), is.boy + 2 * MPAY * is.gen, is.ayna);
-      karaVeri.push({ adaIdx: is.i, x: is.x, z: is.z, en: is.gen, boy: is.boy, ayna: is.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+      const mMesh = adalar[is.i];
+      if (mMesh?.userData) mMesh.userData.kiyiTex = M.kiyi;
+      const guncelGen = mMesh?.userData?.genislik ?? is.gen;
+      const guncelBoy = guncelGen * (mMesh?.userData?.oran ?? (is.boy / is.gen));
+      const guncelX = mMesh?.userData?.wx ?? is.x;
+      const guncelZ = mMesh?.userData?.wz ?? is.z;
+      deniz.adaMaskesi(is.i, M.kiyi, guncelX, guncelZ, guncelGen * (1 + 2 * MPAY), guncelBoy + 2 * MPAY * guncelGen, is.ayna);
+      karaVeri.push({ adaIdx: is.i, x: guncelX, z: guncelZ, en: guncelGen, boy: guncelBoy, ayna: is.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
       karaYenile(aktifHaritaId);
     }
     if (maskeKuyruk.length) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
@@ -188,7 +194,7 @@ void main(){
       const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
       if (a.ayna) m.scale.x = -1;
       m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1;
-      m.userData = { wx: x, wz: z, genislik: a.genislik };
+      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null };
       m.visible = i === 0;
       adaGrup.add(m); adalar.push(m);
     });
@@ -464,6 +470,42 @@ void main(){
       karPoints.visible = !!haritaCfg.karYagisi;
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+    },
+    adaListesiAl() {
+      return haritaCfg.adalar.map(([x, z, r], i) => {
+        const a = haritaCfg.adaGorsel[i % haritaCfg.adaGorsel.length];
+        const m = adalar[i];
+        const gen = Math.round(m?.userData?.genislik ?? a.genislik);
+        const boyM = Math.round(gen * a.boy / a.en);
+        const adParca = String(a.url || '').split('/').pop().replace(/\.webp$/i, '');
+        return { idx: i, url: a.url, kodAd: adParca, genislik: gen, boyMetre: boyM, en: a.en, boy: a.boy, x: Math.round(x), z: Math.round(z), r: Math.round(r) };
+      });
+    },
+    adaOlcekAyarla(adaIdx, yeniGenislik, yeniX = null, yeniZ = null) {
+      const m = adalar[adaIdx];
+      const a = haritaCfg.adaGorsel[adaIdx];
+      const d = haritaCfg.adalar[adaIdx];
+      if (!m || !a || !d) return false;
+      const gen = Math.max(80, Math.min(600, Math.round(Number(yeniGenislik) || a.genislik)));
+      const x = yeniX !== null && Number.isFinite(Number(yeniX)) ? Math.round(Number(yeniX)) : d[0];
+      const z = yeniZ !== null && Number.isFinite(Number(yeniZ)) ? Math.round(Number(yeniZ)) : d[1];
+      const oran = a.boy / a.en;
+      const boyM = gen * oran;
+      a.genislik = gen;
+      d[0] = x; d[1] = z;
+      if (ADALAR[adaIdx]) { ADALAR[adaIdx][0] = x; ADALAR[adaIdx][1] = z; }
+      const ud = m.userData;
+      ud.wx = x; ud.wz = z; ud.genislik = gen;
+      const olc = gen / (ud.bazGenislik || gen);
+      m.scale.set((ud.ayna ? -1 : 1) * olc, olc, 1);
+      m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95);
+      if (ud.kiyiTex) {
+        deniz.adaMaskesi(adaIdx, ud.kiyiTex, x, z, gen * (1 + 2 * MPAY), boyM + 2 * MPAY * gen, ud.ayna);
+      }
+      const kv = karaVeri.find(k => k.adaIdx === adaIdx);
+      if (kv) { kv.x = x; kv.z = z; kv.en = gen; kv.boy = boyM; }
+      karaYenile(aktifHaritaId);
+      return true;
     },
     guncelle(t, dt, px, pz, kamera, sisYaricap = 360, ortam = null) {
       sinirMat.uniforms.uT.value = t;

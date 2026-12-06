@@ -241,13 +241,14 @@ export function miniharitaKur({ canvas, tiklandi }) {
     const ox = mx(oyuncu.x), oy = my(oyuncu.z);
     const gorPx = Math.max(12 * K, (etkinR / YARICAP) * R);
 
-    // Tipi Fırtınası sırasında mini haritayı kısıtlayan buzlu sis perdesi (uzak adalar ve gemiler kaybolur!)
+    // Tipi Fırtınası sırasında mini haritayı yumuşakça örten sinematik buzlu sis perdesi
     if (tipiAktif) {
       g.save();
-      const fg = g.createRadialGradient(ox, oy, gorPx * 0.45, ox, oy, gorPx * 1.45);
-      fg.addColorStop(0, 'rgba(205, 238, 252, 0.04)');
-      fg.addColorStop(0.62, 'rgba(170, 218, 238, 0.68)');
-      fg.addColorStop(1, 'rgba(120, 172, 198, 0.93)');
+      const fg = g.createRadialGradient(ox, oy, gorPx * 0.25, ox, oy, gorPx * 1.95);
+      fg.addColorStop(0, 'rgba(205, 238, 252, 0)');
+      fg.addColorStop(0.38, 'rgba(182, 224, 242, 0.24)');
+      fg.addColorStop(0.72, 'rgba(148, 198, 222, 0.62)');
+      fg.addColorStop(1, 'rgba(112, 164, 190, 0.86)');
       g.fillStyle = fg;
       g.fillRect(0, 0, W, H);
       g.restore();
@@ -267,5 +268,5 @@ export function miniharitaKur({ canvas, tiklandi }) {
     g.restore();
   }
 
-  return { ciz, haritaYenile: adaGorselYukle };
+  return { ciz, haritaYenile: adaGorselYukle, statikTazele: statikCiz };
 }

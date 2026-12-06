@@ -651,8 +651,8 @@ export function efektlerKur(S) {
       for (let i = 1; i <= n; i++) {
         const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
         if (karMi) {
-          puf2({ x, y, z, vy: .18, tile: T_YUMUSAK, c: 0xffffff, c2: 0xd4f0ff, s: agir ? .92 : .64, s2: agir ? 1.65 : 1.18, L: .32 + R() * .10, o: .86, add: false, egri: 0 });
-          if (R() < .42) puf2({ x, y, z, vx: (R() - .5) * 2.2, vy: .4 + R() * 1.1, vz: (R() - .5) * 2.2, tile: T_YUMUSAK, c: 0xffffff, c2: 0xe6f6ff, s: .28, s2: .52, L: .34, g: .45, o: .82, add: true, egri: 0 });
+          puf2({ x, y, z, vy: .18, tile: T_YUMUSAK, c: 0xffffff, c2: 0xd4f0ff, s: agir ? 1.12 : .78, s2: agir ? 1.95 : 1.42, L: .34 + R() * .10, o: .88, add: false, egri: 0 });
+          if (R() < .48) puf2({ x, y, z, vx: (R() - .5) * 2.5, vy: .45 + R() * 1.2, vz: (R() - .5) * 2.5, tile: T_YUMUSAK, c: 0xffffff, c2: 0xe6f6ff, s: .34, s2: .62, L: .36, g: .45, o: .84, add: true, egri: 0 });
         } else if (agir) {
           puf2({ x, y, z, vy: .45, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
           if (R() < .35) puf2({ x, y, z, vx: (R() - .5) * 2.0, vy: .9 + R() * 1.6, vz: (R() - .5) * 2.0, c: 0xffb84a, s: .22, L: .35, g: .6, add: true, egri: 0 });

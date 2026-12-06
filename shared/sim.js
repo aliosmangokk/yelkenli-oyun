@@ -928,7 +928,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       const npcStat = E.bazHasar
         ? { gulleHasar: E.bazHasar, hasar: E.bazHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
         : { isabet: npcIsabet };
-      const atisMuh = 'demir';
+      const atisMuh = E.muhimmat === 'kar' ? 'kar' : 'demir';
       if (E.tip === 'boss') {
         // Boss: saniyede 1 tok, ağır tek gülle
         E.cd = 1.05;
