@@ -1,6 +1,7 @@
 import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
 import { haritaBul } from '../../shared/haritalar.js';
+import { adaYukle } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
 
 // V1 Arayüz · Oyma Ahşap & Barok Pirinç Mini Harita
@@ -43,12 +44,13 @@ export function miniharitaKur({ canvas, tiklandi }) {
   function adaGorselYukle(hid) {
     aktifHaritaId = hid === 'map2' ? 'map2' : 'map1';
     const hCfg = haritaBul(aktifHaritaId);
-    adaImg = hCfg.adalar.map((_, i) => {
+    const liste = adaImg = hCfg.adalar.map(() => null);
+    liste.forEach((_, i) => {
       const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
-      const img = new Image();
-      img.onload = statikCiz;
-      img.src = a.url;
-      return img;
+      adaYukle(a.url, !!a.karli).then(M => {
+        liste[i] = M.kucuk;
+        if (liste === adaImg) statikCiz();
+      }, () => {});
     });
     statikCiz();
   }
@@ -92,7 +94,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     hCfg.adalar.forEach(([ax, az, ar], i) => {
       const img = adaImg[i];
       const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
-      if (!img || !img.complete || !img.naturalWidth) {
+      if (!img) {
         const [px, py] = dunyaToPx(ax, az);
         sg.beginPath(); sg.arc(px, py, Math.max(4 * K, (ar / YARICAP) * R), 0, 6.283);
         sg.fillStyle = aktifHaritaId === 'map2' ? '#b8d7e6' : '#4a4332'; sg.fill();
@@ -102,7 +104,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
       const [o0, o1] = dunyaToPx(...uvDunya(A, 0, 1));
       const [r0, r1] = dunyaToPx(...uvDunya(A, 1, 1));
       const [b0, b1] = dunyaToPx(...uvDunya(A, 0, 0));
-      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const iw = img.width, ih = img.height;
       sg.save();
       sg.setTransform((r0 - o0) / iw, (r1 - o1) / iw, (b0 - o0) / ih, (b1 - o1) / ih, o0, o1);
       sg.shadowColor = 'rgba(0,0,0,.55)'; sg.shadowBlur = 40;

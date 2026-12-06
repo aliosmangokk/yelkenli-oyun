@@ -154,6 +154,7 @@ void main(){
 
   return {
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) { U['mk' + i].value = kiyi; U.ac.value[i].set(x, z); U.ab.value[i].set(en, boy, ayna ? 1 : 0); },
+    adaMaskesiSil(i) { U['mk' + i].value = bosDoku; U.ac.value[i].set(9e4, 9e4); },
     guncelle(t, kamera, x, z, sisBas = 195, sisBit = 300) {
       const k = 920 / 88; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
       U.t.value = t; U.cam.value.copy(kamera.position);

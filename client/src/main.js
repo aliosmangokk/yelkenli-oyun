@@ -20,6 +20,7 @@ import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
+import { buzEtkiKur } from './buzEtki.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
@@ -62,9 +63,10 @@ const ses = sesKur();
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
 const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
+const buzEtki = buzEtkiKur(document.getElementById('oyuncu-can-hud'));
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
-const dunya = dunyaKur(S, deniz, aktifHaritaId);
+const dunya = dunyaKur(S, deniz, aktifHaritaId, R);
 const fx = efektlerKur(S);
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
@@ -271,7 +273,7 @@ const env = envanterKur({
 
 // ---- Faz 3+4 (v3.0.0): 20 Hz Colyseus Sunucu-Yetkili Ortak Dünya & Anlık PvP! ----
 const uzakOyuncular = new Map(); // id -> { id, ad, pvp: true, s, tx, tz, th, tv, gemiModeli, yelken, yelkenPaket, yelkenFloat, armaYuk, mesh, halka, can, kalkan }
-const sunucuBen = { x: LIMAN.baslangic.x, z: LIMAN.baslangic.z, h: LIMAN.baslangic.h, v: 0, hazir: false };
+const sunucuBen = { x: LIMAN.baslangic.x, z: LIMAN.baslangic.z, h: LIMAN.baslangic.h, v: 0, yas: 0, hazir: false };
 const sonVuruslar = []; // { x, z, t } — isabet eden görsel mermilerde çift su sıçramasını önler
 let tersane = null;
 let skiller = null;
@@ -557,7 +559,7 @@ ag = agKur({
     }
     const oncekiHp = oyuncu.hp;
     const ilkSenk = !sunucuBen.hazir;
-    sunucuBen.x = o.x; sunucuBen.z = o.z; sunucuBen.h = o.h; sunucuBen.v = o.v || 0; sunucuBen.hazir = true;
+    sunucuBen.x = o.x; sunucuBen.z = o.z; sunucuBen.h = o.h; sunucuBen.v = o.v || 0; sunucuBen.yas = 0; sunucuBen.hazir = true;
 
     const uzak = Math.hypot(o.x - oyuncu.x, o.z - oyuncu.z);
     if (ilkSenk || uzak > 26 || (oncekiHp <= 0 && o.hp > 0)) {
@@ -593,6 +595,12 @@ ag = agKur({
     oyuncu.fermanIstif = o.fermanIstif || 0;
     oyuncu.armadaHazir = !!o.armadaHazir;
     if (typeof o.zipkinCd === 'number') oyuncu.zipkinCd = o.zipkinCd;
+    // Hızı etkileyen sayaçlar sunucudan gelir → yerel tahmin ile sunucu hızı ayrışmaz (geri çekilme titremesi olmaz)
+    if (typeof o.yavasSure === 'number') {
+      oyuncu.yavasSure = o.yavasSure;
+      oyuncu.sonHasarSure = o.sonHasarSure;
+      oyuncu.sonAtisSure = o.sonAtisSure;
+    }
     oyuncuG.can.ciz(oyuncu.hp / maxHp);
     if ((o.grupId || '') !== benimGrupId) {
       benimGrupId = o.grupId || '';
@@ -834,7 +842,7 @@ ag = agKur({
         if (m.hasar > 0) topluHasarEkle(`${m.saldiranId || 'x'}|benK|${m.sid || 0}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, m.hasar, { tip: 'alinan', onEk: 'DELİCİ ', hemen: oyuncu.hp <= 0 });
       } else if (m.hasar > 0) {
         if (oyuncu.hp > 0) {
-          if (m.muhimmat === 'zincir') oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 5.0);
+          if (m.muhimmat === 'kar' && m.saldiranTip !== 'npc') { oyuncu.yavasSure = Math.max(oyuncu.yavasSure || 0, 3.6); oyuncu.buzYavas = true; }
           if (m.muhimmat === 'alev') { oyuncu.yanmaSure = Math.max(oyuncu.yanmaSure || 0, 4.2); oyuncu.yanmaKaynakId = m.saldiranId || ''; }
         } else {
           oyuncu.yanmaSure = 0; oyuncu.yanmaTik = 0; oyuncu.yavasSure = 0; oyuncu.yanmaKaynakId = '';
@@ -3131,13 +3139,20 @@ function adim(dt) {
     }
     oyuncuSur(oyuncu, hedef, dt);
     if (sunucuBen.hazir) {
+      // 20 Hz paketler arasında sunucu konumunu kendi hızıyla ilerlet → düzeltme basamak basamak değil, akıcı
+      if (sunucuBen.yas < .2) {
+        sunucuBen.yas += dt;
+        sunucuBen.x += Math.cos(sunucuBen.h) * sunucuBen.v * dt;
+        sunucuBen.z -= Math.sin(sunucuBen.h) * sunucuBen.v * dt;
+      }
       const hataD = Math.hypot(sunucuBen.x - oyuncu.x, sunucuBen.z - oyuncu.z);
       if (hataD > 26) {
         oyuncu.x = sunucuBen.x; oyuncu.z = sunucuBen.z; oyuncu.h = sunucuBen.h; oyuncu.v = sunucuBen.v;
       } else if (hataD > .35) {
         const uzlasK = 1 - Math.exp(-6.5 * dt);
-        oyuncu.x += (sunucuBen.x - oyuncu.x) * uzlasK;
-        oyuncu.z += (sunucuBen.z - oyuncu.z) * uzlasK;
+        const konumK = uzlasK * (1 - .35 / hataD); // eşikte sıfırdan başlar, aç-kapa titremesi yapmaz
+        oyuncu.x += (sunucuBen.x - oyuncu.x) * konumK;
+        oyuncu.z += (sunucuBen.z - oyuncu.z) * konumK;
         const dh = Math.atan2(Math.sin(sunucuBen.h - oyuncu.h), Math.cos(sunucuBen.h - oyuncu.h));
         oyuncu.h += dh * uzlasK;
         oyuncu.v += (sunucuBen.v - oyuncu.v) * uzlasK;
@@ -3156,6 +3171,8 @@ function adim(dt) {
     if (oyuncu.ficiCd > 0) oyuncu.ficiCd = Math.max(0, oyuncu.ficiCd - dt);
     if (oyuncu.zipkinCd > 0) oyuncu.zipkinCd = Math.max(0, oyuncu.zipkinCd - dt);
     if (oyuncu.yavasSure > 0) oyuncu.yavasSure = Math.max(0, oyuncu.yavasSure - dt);
+    oyuncu.sonHasarSure = Math.min(99, (oyuncu.sonHasarSure ?? 99) + dt);
+    oyuncu.sonAtisSure = Math.min(99, (oyuncu.sonAtisSure ?? 99) + dt);
     if (oyuncu.hp <= 0) oyuncu.dead += dt;
   } else {
     if (oyuncu.hp <= 0 && oncekiOyuncuCanli) {
@@ -3180,6 +3197,9 @@ function adim(dt) {
     fx.puf(oyuncu.x - Math.cos(oyuncu.h) * 6, ana.grup.position.y + 4, oyuncu.z + Math.sin(oyuncu.h) * 6, (Math.random() - .5) * 2, 1, (Math.random() - .5) * 2, 0x9beeff, .55, .45, 0, 1.4, true);
   }
   const h0 = gemiPoz(ana.grup, oyuncu, T, true, dt); yelkenGuncelle(ana, oyuncu, T, fr);
+  if (oyuncu.buzYavas && oyuncu.yavasSure > 0 && fr % 3 === 0) {
+    fx.puf(oyuncu.x + (Math.random() - .5) * 13, h0 + 1.5 + Math.random() * 3, oyuncu.z + (Math.random() - .5) * 9, (Math.random() - .5) * 1.2, .8, (Math.random() - .5) * 1.2, 0xd6f4ff, .5, .7, 0, 1.3, true);
+  }
   fx.gemiSuIzi(oyuncu, h0, T, fr, true, dt, ana.grup.userData?.boyC || 1);
   const hizOran = oyuncu.hp > 0 ? Math.min(1, Math.abs(oyuncu.v || 0) / AYAR.azamiHiz) : 0;
   if (fr % 6 === 0) ses.ortamGuncelle(hizOran);
@@ -3481,7 +3501,7 @@ function adim(dt) {
       // Düşman atışlarında da ±%15 hasar sapması + oyuncunun aldığı hasar kırmızı net görünür!
       const oncekiOy = oyuncu.hp;
       const dusmanDmg = hasarSapma(B.hasar || AYAR.hasar);
-      r = isabet(oyuncu, p.x, p.z, dusmanDmg, B.muhimmat);
+      r = isabet(oyuncu, p.x, p.z, dusmanDmg, B.muhimmat, 0, false);
       if (r === 2) oyuncuG.kalkan.vur();
       else if (r === 1) {
         const alinan = Math.max(1, Math.round(oncekiOy - oyuncu.hp));
@@ -3683,6 +3703,7 @@ function adim(dt) {
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);
+  buzEtki(oyuncu);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();

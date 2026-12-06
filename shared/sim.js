@@ -643,7 +643,8 @@ export function gulleAdim(balls, dt) {
 }
 
 // Gemiye / canavara isabet: 0 = ıska, 1 = hasar, 2 = kalkan sönümledi (%65 veya Kusursuz Siper %85!).
-export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0) {
+// yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez.
+export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true) {
   if (s.hp <= 0) return 0;
   const dx = px - s.x, dz = pz - s.z;
   let vurdu = false;
@@ -684,7 +685,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
     const bazNet = dmg * karBonus * (1 - efZirh) * guvEngelC * sonSancakC;
     const gercekDmg = s.tip === 'kraken' ? Math.max(2, Math.round(bazNet * .65)) : Math.max(1, Math.round(bazNet));
     s.hp = Math.max(0, s.hp - gercekDmg);
-    if (s.hp > 0 && muhimmat === 'kar') {
+    if (s.hp > 0 && muhimmat === 'kar' && yavaslat) {
       s.yavasSure = Math.max(s.yavasSure || 0, 3.6);
     }
     if (s.hp === 0) {

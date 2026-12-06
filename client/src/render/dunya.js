@@ -3,76 +3,14 @@ import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, simHaritaSec } from '../..
 import { haritaBul } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
+import { MPAY } from './adaMaske.js';
+import { adaYukle } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
 export const ADA_GORSEL = haritaBul('map1').adaGorsel;
 
-const MPAY = 0.60; // Kilitlenen tropikal sığlık payı
-const BLUR_PX = 6; // Kilitlenen keskin-yumuşak kıyı sığlık bulanıklığı (256px maskede)
-
-// Gerçek 256px Gaussian blur sığlık maskesi (R: geniş raf, G: orta kum, B: keskin kıyı) + piksel-doğru kuru kara ızgarası.
-function maskeler(img) {
-  const W = 256;
-  const oran = img.height / img.width;
-  const iw = W / (1 + 2 * MPAY);
-  const ih = iw * oran;
-  const p = iw * MPAY;
-  const H = Math.max(2, Math.round(ih + 2 * p));
-
-  const bulanikCiz = (px) => {
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const g = c.getContext('2d');
-    g.imageSmoothingQuality = 'high';
-    if (px > 0) g.filter = `blur(${px}px)`;
-    g.drawImage(img, p, p, iw, ih);
-    g.filter = 'none';
-    return g.getImageData(0, 0, W, H);
-  };
-
-  const kat = [bulanikCiz(BLUR_PX), bulanikCiz(Math.max(3, Math.round(BLUR_PX * 0.45))), bulanikCiz(2.5)];
-  const birlesik = document.createElement('canvas');
-  birlesik.width = W;
-  birlesik.height = H;
-  const bg = birlesik.getContext('2d');
-  const out = bg.createImageData(W, H);
-  for (let i = 0; i < W * H; i++) {
-    out.data[i * 4]     = kat[0].data[i * 4 + 3];
-    out.data[i * 4 + 1] = kat[1].data[i * 4 + 3];
-    out.data[i * 4 + 2] = kat[2].data[i * 4 + 3];
-    out.data[i * 4 + 3] = 255;
-  }
-  bg.putImageData(out, 0, 0);
-  const kiyi = new THREE.CanvasTexture(birlesik);
-  kiyi.generateMipmaps = false;
-  kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
-  kiyi.wrapS = kiyi.wrapT = THREE.ClampToEdgeWrapping;
-
-  const kw = 240, kh = Math.max(2, Math.round(kw * oran));
-  const kc = document.createElement('canvas');
-  kc.width = kw;
-  kc.height = kh;
-  const kg = kc.getContext('2d');
-  kg.imageSmoothingQuality = 'high';
-  kg.drawImage(img, 0, 0, kw, kh);
-  const d = kg.getImageData(0, 0, kw, kh).data;
-  const kara = new Uint8Array(kw * kh);
-  // shared/adaMaskeleri.js ile birebir kuru-kara kuralı (tropikal + kar-dostu eşik): dış şeffaf su yüzülebilir, kara kesin katı!
-  const karli = !!img._karli;
-  for (let i = 0; i < kara.length; i++) {
-    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
-    const acikSu = karli
-      ? (b > r + 24 && g > r + 18 && a < 245)
-      : (b > r + 14 && g > r + 10 && a < 245);
-    kara[i] = (a > 120 && !acikSu) ? 1 : 0;
-  }
-  return { kiyi, kara, kw, kh };
-}
-
-export function dunyaKur(S, deniz, ilkHaritaId = 'map1') {
-  const yukleyici = new THREE.TextureLoader();
+export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
   let aktifHaritaId = ilkHaritaId === 'map2' ? 'map2' : 'map1';
   let haritaCfg = haritaBul(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
@@ -140,27 +78,35 @@ void main(){
     side: THREE.DoubleSide
   });
 
-  // Ada maskelerini kare başına 1 ada işleyerek açılıştaki takılmayı sıfırla (Ada 0 başlangıç limanı öncelikli!)
-  const maskeKuyruk = [];
-  let maskeRaf = 0;
+  // Arka planda hazırlanan adaları kare başına 1 tane ekrana al (Ada 0 başlangıç limanı öncelikli!)
+  const adaKuyruk = [];
+  let adaRaf = 0;
   let yuklemeNesil = 1;
-  function maskeKuyrukIsle() {
-    maskeRaf = 0;
-    const is = maskeKuyruk.shift();
+  function adaKuyrukIsle() {
+    adaRaf = 0;
+    const is = adaKuyruk.shift();
     if (is && is.nesil === yuklemeNesil) {
-      is.img._karli = !!is.karli;
-      const M = maskeler(is.img);
-      const mMesh = adalar[is.i];
-      if (mMesh?.userData) mMesh.userData.kiyiTex = M.kiyi;
-      const guncelGen = mMesh?.userData?.genislik ?? is.gen;
-      const guncelBoy = guncelGen * (mMesh?.userData?.oran ?? (is.boy / is.gen));
-      const guncelX = mMesh?.userData?.wx ?? is.x;
-      const guncelZ = mMesh?.userData?.wz ?? is.z;
-      deniz.adaMaskesi(is.i, M.kiyi, guncelX, guncelZ, guncelGen * (1 + 2 * MPAY), guncelBoy + 2 * MPAY * guncelGen, is.ayna);
-      karaVeri.push({ adaIdx: is.i, x: guncelX, z: guncelZ, en: guncelGen, boy: guncelBoy, ayna: is.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+      const { i, ayna, M } = is;
+      const mMesh = adalar[i], ud = mMesh.userData;
+      const tex = new THREE.Texture(M.img);
+      tex.flipY = false; // ImageBitmap çevrilemez; dikey çevirme düzlemin uv'sinde yapılır
+      tex.anisotropy = 8;
+      tex.onUpdate = () => { M.img.close?.(); tex.onUpdate = null; }; // GPU'ya geçince RAM kopyasını bırak
+      tex.needsUpdate = true;
+      mMesh.material.uniforms.uTex.value = tex;
+      R?.initTexture(tex);
+      ud.hazir = true;
+      const kiyi = new THREE.DataTexture(M.kiyi, M.W, M.H, THREE.RGBAFormat);
+      kiyi.flipY = true;
+      kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
+      kiyi.needsUpdate = true;
+      ud.kiyiTex = kiyi;
+      const boy = ud.genislik * ud.oran;
+      deniz.adaMaskesi(i, kiyi, ud.wx, ud.wz, ud.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * ud.genislik, ayna);
+      karaVeri.push({ adaIdx: i, x: ud.wx, z: ud.wz, en: ud.genislik, boy, ayna, kara: M.kara, kw: M.kw, kh: M.kh });
       karaYenile(aktifHaritaId);
     }
-    if (maskeKuyruk.length) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
+    if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
   }
 
   function adalariYukle(hid) {
@@ -171,31 +117,34 @@ void main(){
     oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
     simHaritaSec(aktifHaritaId);
     karaAyarla(karaTestFn, aktifHaritaId);
-    maskeKuyruk.length = 0;
     karaVeri.length = 0;
-    while (adaGrup.children.length) {
-      const m = adaGrup.children.pop();
-      m.geometry?.dispose?.();
-      m.material?.dispose?.();
-    }
+    // Eski haritanın adalarını GPU belleğinden de sil (harita başına ~240 MB 4K doku)
+    adalar.forEach((m, i) => {
+      adaGrup.remove(m);
+      deniz.adaMaskesiSil(i);
+      m.userData.kiyiTex?.dispose();
+      m.material.uniforms.uTex.value?.dispose();
+      m.geometry.dispose();
+      m.material.dispose();
+    });
     adalar.length = 0;
     const gorseller = haritaCfg.adaGorsel;
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
-      const tex = yukleyici.load(a.url, t => {
-        if (nesil !== yuklemeNesil) return;
-        const oge = { nesil, i, x, z, gen: a.genislik, boy, ayna: !!a.ayna, karli: !!a.karli, img: t.image };
-        if (i === 0) maskeKuyruk.unshift(oge);
-        else maskeKuyruk.push(oge);
-        if (!maskeRaf) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
-      });
-      tex.anisotropy = 8;
-      const mat = adaMatYap(tex, !!a.karli);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
+      adaYukle(a.url, !!a.karli).then(M => {
+        const oge = { nesil, i, ayna: !!a.ayna, M };
+        if (i === 0) adaKuyruk.unshift(oge);
+        else adaKuyruk.push(oge);
+        if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);
+      }, e => console.warn('Ada görseli yüklenemedi:', a.url, e));
+      const mat = adaMatYap(null, !!a.karli);
+      const geo = new THREE.PlaneGeometry(a.genislik, boy), uv = geo.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k));
+      const m = new THREE.Mesh(geo, mat);
       if (a.ayna) m.scale.x = -1;
       m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1;
-      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null };
-      m.visible = i === 0;
+      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null, hazir: false };
+      m.visible = false;
       adaGrup.add(m); adalar.push(m);
     });
   }
@@ -516,7 +465,7 @@ void main(){
         const m = adalar[i];
         const gen = m.userData?.genislik || 240;
         const dx = (m.userData?.wx ?? m.position.x) - px, dz = (m.userData?.wz ?? m.position.z) - pz, lim = sisYaricap + gen * 0.9;
-        m.visible = (dx * dx + dz * dz) < lim * lim;
+        m.visible = m.userData.hazir && (dx * dx + dz * dz) < lim * lim;
       }
       // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!)
       const karAktif = !!haritaCfg.karYagisi;

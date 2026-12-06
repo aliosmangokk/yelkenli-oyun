@@ -2152,11 +2152,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const fermanIstif = s.fermanIstif || 0;
     const armadaHazir = s.armadaHazir ? 1 : 0;
     const zipkinCd = r2(Math.max(0, s.zipkinCd || 0));
-    const imza = `${x}|${z}|${h}|${v}|${hp}|${maxHp}|${sh}|${shCd}|${solCd}|${ortaCd}|${sagCd}|${tamir}|${tamirCd}|${hizSure}|${hizCd}|${ficiCd}|${dead}|${limanTamir}|${gazapIstif}|${Math.ceil(gazapSure)}|${Math.ceil(firtinaSure)}|${Math.ceil(sonSancakSure)}|${fermanIstif}|${armadaHazir}|${zipkinCd}`;
+    // Hızı etkileyen savaş sayaçları: istemci tahmini sunucuyla aynı hızda kalsın (8 sn'den sonra sabit → boşta ek paket yok)
+    const yavasSure = r2(Math.max(0, s.yavasSure || 0));
+    const sonHasarSure = r2(Math.min(8, s.sonHasarSure ?? 8));
+    const sonAtisSure = r2(Math.min(8, s.sonAtisSure ?? 8));
+    const imza = `${x}|${z}|${h}|${v}|${hp}|${maxHp}|${sh}|${shCd}|${solCd}|${ortaCd}|${sagCd}|${tamir}|${tamirCd}|${hizSure}|${hizCd}|${ficiCd}|${dead}|${limanTamir}|${gazapIstif}|${Math.ceil(gazapSure)}|${Math.ceil(firtinaSure)}|${Math.ceil(sonSancakSure)}|${fermanIstif}|${armadaHazir}|${zipkinCd}|${yavasSure > 0 ? 1 : 0}`;
     if (!oy.benZorla && imza === oy.sonBenImza) return null;
     oy.sonBenImza = imza;
     oy.benZorla = false;
-    return [x, z, h, v, hp, maxHp, sh, shCd, solCd, ortaCd, sagCd, tamir, tamirCd, hizSure, hizCd, ficiCd, dead, limanTamir, gazapIstif, gazapSure, firtinaSure, sonSancakSure, fermanIstif, armadaHazir, zipkinCd];
+    return [x, z, h, v, hp, maxHp, sh, shCd, solCd, ortaCd, sagCd, tamir, tamirCd, hizSure, hizCd, ficiCd, dead, limanTamir, gazapIstif, gazapSure, firtinaSure, sonSancakSure, fermanIstif, armadaHazir, zipkinCd, yavasSure, sonHasarSure, sonAtisSure];
   }
 
   // Tek oyuncu için Uzamsal Izgara AOI yenileme + histerezis giriş/çıkış + kompakt delta paketi
@@ -2609,7 +2613,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const oy = this.oyuncuSim.get(oId);
             if (!oy || oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) continue;
             const onceki = oy.s.hp;
-            const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0);
+            const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0, false);
             if (!r) continue;
             if (r === 1 && muh === 'alev' && oy.s.hp > 0) oy.s.yanmaKaynakId = B.aticiId;
             const gercek = Math.max(0, Math.round(onceki - oy.s.hp));

@@ -239,6 +239,21 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- Jilet Gibi Net 2D İsim + AAA Oyma Pirinç & Demir Can Baremi (Darbe Flaşı, Gecikmeli Hasar İzi, 5 Segment, Arma Madalyonu) ---- */
 #isim-katman{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+/* Rakip Kar Güllesi yavaşlatması: can barının sağında buz tutmuş çapa */
+#buz-etki{position:absolute;left:calc(100% + 10px);top:50%;width:42px;height:42px;margin-top:-21px;box-sizing:border-box;overflow:hidden;border-radius:3px;background:#070b10;
+  border:2px solid #a68144;outline:2px solid #090705;box-shadow:0 4px 12px rgba(0,0,0,.85);visibility:hidden}
+#buz-etki.acik{visibility:visible;animation:beGel .25s ease-out}
+@keyframes beGel{from{opacity:0;transform:scale(1.3)}}
+#buz-etki img{display:block;width:100%;height:100%;object-fit:cover}
+#buz-etki::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(126,228,255,.55),inset 0 0 10px rgba(126,228,255,.6)}
+#buz-etki.acik::after{animation:beNabiz .9s ease-in-out infinite alternate}
+@keyframes beNabiz{from{opacity:.3}}
+.be-yay{position:absolute;inset:0;background:conic-gradient(rgba(5,9,14,.5) var(--p,0deg),rgba(126,228,255,.8) calc(var(--p,0deg) + 2deg),transparent calc(var(--p,0deg) + 7deg))}
+.be-kar{position:absolute;left:0;top:-100%;width:100%;height:200%;background:
+  radial-gradient(circle,#f1fbff 0 .8px,transparent 1.4px) 4px 5px/21px 24px,
+  radial-gradient(circle,rgba(200,240,255,.85) 0 .6px,transparent 1.1px) 14px 16px/21px 24px}
+#buz-etki.acik .be-kar{animation:beKar 2.4s linear infinite}
+@keyframes beKar{to{transform:translateY(24px)}}
 .gemi-etiket{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);will-change:transform;
   display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap}
 /* B4 — Antik Pirinç NPC Tehdit / Teyakkuz Konuşma Balonu (Zero-GC Havuz) */

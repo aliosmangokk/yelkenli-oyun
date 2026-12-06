@@ -103,7 +103,8 @@ declare module "*shared/sim.js" {
     pz: number,
     dmg?: number,
     muhimmat?: string,
-    zirhDelme?: number
+    zirhDelme?: number,
+    yavaslat?: boolean
   ): number;
   export function dusmanYerlestir(E: any, p: any, ilk: boolean, rnd?: () => number): void;
   export function dusmanAdim(E: any, p: any, dt: number, rnd?: () => number): any[] | null;
