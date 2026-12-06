@@ -641,7 +641,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           <aside class="guv-ozet-panel">
             <div class="guv-ozet-bas">
               <b>Toplam Kazanım</b>
-              <span class="ylk-durum acik">${guv.kuruluSayi}/10</span>
+              <span class="ylk-durum acik">${guv.kuruluSayi}/${GUVERTE_SAYISI}</span>
             </div>
             <div class="guv-ozet-satir"><span>Top Yeri</span><b style="color:#ffe28a">+${guv.topEk}</b></div>
             <div class="guv-ozet-alt">(${guv.solEk} Sol · ${guv.sagEk} Sağ)</div>

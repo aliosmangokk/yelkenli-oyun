@@ -1192,25 +1192,28 @@ input[type="text"],textarea{cursor:text !important}
 .guv-fiyat.inci{color:#8ceeff}
 .guv-sec-stat{font:500 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd0b2;font-variant-numeric:tabular-nums}
 .guv-sec-stat b{color:#fff6dc;font-weight:700}
-.guv-duzen{display:grid;grid-template-columns:minmax(0,1fr) 226px;gap:14px;align-items:start}
-.guv-sol{min-width:0;display:flex;flex-direction:column;gap:10px}
-.ylk-track.guv-track{padding:4px 2px 6px;gap:9px}
-.ylk-kart.guv-kart{padding:9px 9px 10px}
-.ylk-kart.guv-kart .ylk-kart-ust{margin-bottom:8px;padding-bottom:5px}
-.ylk-detay-kare.guv-det-kare{width:76px;height:76px}
-.guv-btn-satir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.guv-btn-satir .ylk-aks-btn.ylk-kart-btn{margin-top:0;padding:8px 10px;font-size:12px}
-.guv-ozet-panel{padding:13px 14px;border-radius:6px;display:flex;flex-direction:column;gap:9px;
+.guv-duzen{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:16px;align-items:start}
+.guv-sol{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ylk-track.guv-track{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 2px 6px;gap:12px}
+.ylk-kart.guv-kart{padding:11px 11px 13px}
+.ylk-kart.guv-kart .ylk-kart-ust{margin-bottom:10px;padding-bottom:6px}
+.ylk-kart.guv-kart .ylk-kare{width:116px;height:116px}
+.ylk-detay.guv-detay{padding:15px 18px;gap:16px}
+.ylk-detay-kare.guv-det-kare{width:86px;height:86px}
+.guv-btn-satir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guv-btn-satir .ylk-aks-btn.ylk-kart-btn{margin-top:0;padding:9px 12px;font-size:12.5px}
+.guv-ozet-panel{padding:16px 16px;border-radius:6px;display:flex;flex-direction:column;gap:11px;
   background:linear-gradient(180deg,rgba(26,18,12,.94),rgba(12,8,6,.98));
   border:1.5px solid #a68144;box-shadow:inset 0 1px 0 rgba(255,228,158,.28),0 10px 24px rgba(0,0,0,.78)}
-.guv-ozet-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid rgba(154,120,66,.4)}
-.guv-ozet-bas b{font:700 14px/1.15 var(--v1-serif);color:#ffe4a0}
-.guv-ozet-satir{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:600 12.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d6c5a3}
-.guv-ozet-satir b{font:700 13.5px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-.guv-ozet-alt{margin-top:-6px;text-align:right;font:600 11px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a89678;font-variant-numeric:tabular-nums}
-.guv-ozet-ipucu{margin-top:4px;padding-top:8px;border-top:1px solid rgba(154,120,66,.28);font:500 11px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a89678}
+.guv-ozet-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid rgba(154,120,66,.4)}
+.guv-ozet-bas b{font:700 14.5px/1.15 var(--v1-serif);color:#ffe4a0}
+.guv-ozet-satir{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d6c5a3}
+.guv-ozet-satir b{font:700 14px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.guv-ozet-alt{margin-top:-7px;text-align:right;font:600 11.5px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a89678;font-variant-numeric:tabular-nums}
+.guv-ozet-ipucu{margin-top:5px;padding-top:9px;border-top:1px solid rgba(154,120,66,.28);font:500 11.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a89678}
 @media (max-width:860px){.guv-duzen{grid-template-columns:1fr}.guv-btn-satir{grid-template-columns:1fr}}
 @media (max-width:720px){.ylk-fl-satir,.guv-secenekler{grid-template-columns:1fr}}
+@media (max-width:640px){.ylk-track.guv-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Envanter [Z] dar sütununda .ylk-detay alt aksiyon şeridini kırmadan hizala */
 #env-float-vitrin .ylk-detay{flex-wrap:wrap;gap:12px;padding:13px 15px}
 #env-float-vitrin .ylk-detay-orta{min-width:240px}

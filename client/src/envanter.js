@@ -817,7 +817,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     tooltipKonumla(e);
   }
   function kilitTooltipGoster(grup, idx, e) {
-    const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte [B]' : idx < 8 ? 'Savaş Kalyonu veya 🛡 Ek Güverte [B]' : idx < 10 ? '★ ELİT GEMİ (25 Top) veya 🛡 Ek Güverte' : '🛡 10 Seviye Ek Güverte [B] (+10/+20 Borda)';
+    const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte [B]' : idx < 8 ? 'Savaş Kalyonu veya 🛡 Ek Güverte [B]' : idx < 10 ? '★ ELİT GEMİ (25 Top) veya 🛡 Ek Güverte' : '🛡 8 Seviye Ek Güverte [B] (+8/+16 Borda)';
     const gerekenOn = idx < 3 ? 'Hızlı Korvet (3 Ön)' : idx < 4 ? 'Savaş Kalyonu (4 Ön)' : '★ ELİT GEMİ (5 Ön)';
     tooltip.innerHTML = `
       <div class="tt-baslik"><b style="color:#ffd878">🔒 Kilitli Top Yuvası</b></div>

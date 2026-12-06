@@ -2,13 +2,13 @@ import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
 
 // Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + Güverte G1 Sistemi)
 // · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 74m) → Altın Top (Sv.2 · 1.400 Altın · 82m) → İnci Top (Sv.3 · 45 İnci · 108m · +%8 Zırh Delme)
-// · 10 Seviyeli Ek Güverte Sistemi (Adım Adım 1 → 10):
+// · 8 Seviyeli Ek Güverte Sistemi (Adım Adım 1 → 8):
 //   · Ahşap Güverte (Altın): +1 Sol / +1 Sağ Top · +%1 Hız · +%2 Gövde Canı · %0.5 Hasar Engelleme
 //   · İnci Güverte (İnci):   +2 Sol / +2 Sağ Top · +%2 Hız · +%4 Gövde Canı · %1.25 Hasar Engelleme
-// · Maksimum 65 Top Yuvası (30 Sol + 30 Sağ + 5 Ön) · %4–%10 şanslı nadir özellikler
+// · Maksimum 57 Top Yuvası (26 Sol + 26 Sağ + 5 Ön) · %4–%10 şanslı nadir özellikler
 
 export const MAX_BORDA_SLOT = 30;
-export const GUVERTE_SAYISI = 10;
+export const GUVERTE_SAYISI = 8;
 export const GUVERTE_DAYANIKLILIK = { 1: 20, 2: 60 };
 
 export const GUVERTE_KADEMELER = [
