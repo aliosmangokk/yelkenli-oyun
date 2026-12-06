@@ -2,7 +2,8 @@ import { AYAR } from '../../shared/sim.js';
 import {
   MAX_BORDA_SLOT, GUVERTE_KADEMELER, guverteBonusHesapla,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
-  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
+  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla,
+  elitSinifGemiMi, elitGemiyeSahipMi
 } from '../../shared/ekipman.js';
 import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_sv1.png';
@@ -14,7 +15,7 @@ import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, MAX_BORDA_SLOT, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla };
+export { kilitZincirImg, MAX_BORDA_SLOT, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -699,7 +700,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     if (!paket) { tooltipGizle(); return; }
     const { resimler2D } = paketCacheAl(paket.id);
     const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
-    const elitGemiVar = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
+    const elitGemiVar = elitGemiyeSahipMi(profil?.veri?.sahipGemiler);
     const serit = FLOAT_SIRA.map(idx => {
       const k = FLOAT_KADEMELER[idx];
       const fk = floatKademe(k.f);
@@ -1137,7 +1138,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     if (!floatVitrinEl) return;
     const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
     const bakiyeInci = profil?.veri?.inci || 0;
-    const elitGemiVar = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
+    const elitGemiVar = elitGemiyeSahipMi(profil?.veri?.sahipGemiler);
     const paket = OZEL_YELKEN_PAKETLERI.find(x => x.id === vitrinPaketId) || OZEL_YELKEN_PAKETLERI[0];
     vitrinPaketId = paket.id;
     const { yelkenler, resimler2D } = paketCacheAl(paket.id);

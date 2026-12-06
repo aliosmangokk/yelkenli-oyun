@@ -1392,15 +1392,13 @@ input[type="text"],textarea{cursor:text !important}
 <div id="wrap"></div>
 <div id="kritik-flas"></div>
 <div id="hasar-katman"></div>
-<div id="ust">
-<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · Q/W/E/R: Borda &amp; Siper · 4: Zıpkın · 5-6: Rüzgâr/Mayın · Z: Envanter · K: Yetenekler · B: Mağaza · M: Dünya Haritası</span>
+<div id="ust" style="justify-content:center">
 <span class="kutu" id="ekonomi-kutu">
   <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
   <span>Altın <b id="ui-altin">250</b></span>
   <span class="inci">İnci <b id="ui-inci">0</b></span>
 </span>
-<span class="kutu" id="ui-bolge-nam" style="border-color:rgba(114,255,184,.48)">⚓ Demir Taç Tersanesi · ☠ Nam 0</span>
-<span class="kutu sag"><span id="hud">Can 100 · Hız 0.0 knot · Batırılan 0</span></span>
+<span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>
 </div>
 
 <!-- Sol Üst Yetenek Sistemi (Oyma Demir & Antik Pirinç + Altında Ayrı Serif Tuş Kutuları) -->
@@ -1483,12 +1481,12 @@ input[type="text"],textarea{cursor:text !important}
 <!-- Sağ Üst Antik Deniz Haritası (Mini-Harita / Radar) & Online Durum -->
 <div id="miniharita-kutu">
   <div class="mh-cerceve">
-    <span class="mh-baslik">Batık İmparatorluk</span>
+    <span class="mh-baslik" id="mh-baslik">Batık İmparatorluk</span>
     <span class="mh-percin" style="top:2px;left:2px"></span><span class="mh-percin" style="top:2px;right:2px"></span>
     <span class="mh-percin" style="bottom:2px;left:2px"></span><span class="mh-percin" style="bottom:2px;right:2px"></span>
     <canvas id="miniharita" width="392" height="392" title="Haritaya tıklayarak doğrudan rota çizebilirsin"></canvas>
   </div>
-  <div class="mh-bant">
+  <div class="mh-bant" id="mh-aile-bant">
     <span class="mh-aile"><i style="background:#ff7a38">L</i>Lotus</span>
     <span class="mh-aile"><i style="background:#f5b841">U</i>Doğu</span>
     <span class="mh-aile"><i style="background:#ff3b3b">K</i>Kızılbaş</span>
@@ -1504,7 +1502,8 @@ input[type="text"],textarea{cursor:text !important}
   <div id="ag-durum">Tek Oyunculu</div>
   <div id="admin-kutu">
     <button id="admin-toggle">⚙ Admin Test</button>
-    <div id="admin-panel" class="acik">
+    <div id="admin-panel">
+      <button class="adm-btn tam altin" id="adm-fulle" style="border-color:#ffd86b;background:linear-gradient(180deg,#5a3e16,#291b09);color:#fff2b8">⚡ Tüm Eşyaları Fulle</button>
       <button class="adm-btn altin" id="adm-altin">+10.000 Altın</button>
       <button class="adm-btn inci" id="adm-inci">+1.000 İnci</button>
       <button class="adm-btn altin" id="adm-top-altin">25 Altın Top</button>

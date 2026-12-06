@@ -36,6 +36,9 @@ import { skillStatHesapla } from '../../shared/skiller.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
+const hudKutu = document.getElementById('hud-kutu');
+const mhAileBant = document.getElementById('mh-aile-bant');
+const mhBaslikEl = document.getElementById('mh-baslik');
 const uiSeviye = document.getElementById('ui-seviye'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
 const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci');
 const oyKaptanAd = document.getElementById('oy-kaptan-ad');
@@ -1819,6 +1822,13 @@ document.getElementById('btn-skiller')?.addEventListener('click', () => { tersan
 document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
 limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
 
+function haritaHudGuncelle(hid) {
+  const map2 = hid === 'map2';
+  if (mhAileBant) mhAileBant.style.display = map2 ? 'none' : 'flex';
+  if (mhBaslikEl) mhBaslikEl.textContent = map2 ? 'Donmuş Kuzey' : 'Batık İmparatorluk';
+}
+haritaHudGuncelle(aktifHaritaId);
+
 // ---- [M] Büyük Dünya Haritası, İlk Giriş Hikâye Penceresi & Harita Geçiş Motoru ----
 let dunyaAtlas = null;
 function haritaGecis(hedefHaritaId) {
@@ -1828,6 +1838,7 @@ function haritaGecis(hedefHaritaId) {
     return;
   }
   aktifHaritaId = yeniId;
+  haritaHudGuncelle(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
   profil.haritaAyarla(aktifHaritaId);
   const hCfg = haritaBul(aktifHaritaId);
@@ -1917,9 +1928,31 @@ if (aktifHaritaId === 'map2') {
   if (testOlayParam === 'geceyarisi') setTimeout(() => { if (ag?.bagli) ag.kuzeyTestOlayYolla('geceyarisi'); }, 1500);
 }
 
-// ---- Sağ Taraf Admin Test Kontrolleri ----
+// ---- Sağ Taraf Admin Test Kontrolleri (Tek buton → açılır/kapanır menü) ----
 const adminPanel = document.getElementById('admin-panel');
 document.getElementById('admin-toggle')?.addEventListener('click', () => adminPanel?.classList.toggle('acik'));
+document.getElementById('adm-fulle')?.addEventListener('click', () => {
+  const v = profil.veri;
+  v.altin = Math.max(v.altin || 0, 500000);
+  v.inci = Math.max(v.inci || 0, 50000);
+  v.seviye = Math.max(20, v.seviye || 1);
+  v.sahipGemiler = Array.from(new Set([...(v.sahipGemiler || []), ...GEMI_MODELLERI.map(g => g.id)]));
+  const kademeSet = new Set(v.sahipYelkenKademeler || []);
+  for (const pkt of OZEL_YELKEN_PAKETLERI) {
+    FLOAT_KADEMELER.forEach((_, idx) => kademeSet.add(`${pkt.id}:${idx}`));
+  }
+  v.sahipYelkenKademeler = Array.from(kademeSet);
+  v.sahipZipkinSv = 5;
+  v.cephane.demir = Math.max(v.cephane.demir || 0, 2000);
+  v.cephane.kar = Math.max(v.cephane.kar || 0, 2000);
+  v.cephane.fici = Math.max(v.cephane.fici || 0, 50);
+  HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
+  profil.kaydet();
+  env.toplariFulle(2);
+  ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
+  ses.seviye();
+  ganimetBildir('⚡ Admin: Tüm Gemiler, Elit Yelkenler, 25 İnci Top, Zıpkın, Altın/İnci & Kar Güllesi FULLENDİ!', '#ffe88a');
+});
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
   ganimetBildir('⚙ Admin: +10.000 Altın eklendi!', '#ffe07a');
@@ -3554,10 +3587,15 @@ function adim(dt) {
       if (uiBolgeNam.dataset.txt !== bTxt) { uiBolgeNam.dataset.txt = bTxt; uiBolgeNam.textContent = bTxt; }
       if (uiBolgeNam.dataset.renk !== bRenk) { uiBolgeNam.dataset.renk = bRenk; uiBolgeNam.style.borderColor = bRenk; }
     }
-    const limanDurum = oyuncu.limanTamir ? `⚓ ${BASLANGIC_LIMAN_ADI} · Tamir... · ` : limanda(oyuncu.x, oyuncu.z) ? `⚓ ${BASLANGIC_LIMAN_ADI} · ` : '⚔ Açık Deniz (PvP) · ';
-    hud.textContent = bildirimSure > 0 ? bildirim : oyuncu.hp > 0
-      ? limanDurum + 'Can ' + Math.round(oyuncu.hp) + ' · Hız ' + (oyuncu.v * 1.2).toFixed(1) + ' knot · Batırılan ' + profil.veri.batirilan + ' · ' + Math.round(fpsOrt) + ' FPS'
-      : 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden';
+    if (hud && hudKutu) {
+      const uyariTxt = bildirimSure > 0
+        ? bildirim
+        : oyuncu.hp <= 0
+          ? 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden'
+          : '';
+      hudKutu.style.display = uyariTxt ? '' : 'none';
+      if (uyariTxt && hud.textContent !== uyariTxt) hud.textContent = uyariTxt;
+    }
   }
   ciz();
 }

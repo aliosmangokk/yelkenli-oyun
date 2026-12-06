@@ -3,7 +3,7 @@ import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import {
   kilitZincirImg, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
-  esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret
+  esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret, elitGemiyeSahipMi
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 
@@ -150,8 +150,8 @@ export function profilKur({ bildir, sesSeviye }) {
     if (!pkt || !k) return { ok: false, hata: 'Yelken seviyesi bulunamadı' };
     const anahtar = `${paketId}:${idx}`;
     if (p.sahipYelkenKademeler.includes(anahtar)) return { ok: true, paket: pkt, kademe: k, zaten: true };
-    if (!(p.sahipGemiler || []).includes('elit_gemi')) {
-      return { ok: false, hata: 'Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!' };
+    if (!elitGemiyeSahipMi(p.sahipGemiler)) {
+      return { ok: false, hata: 'Elit veya Özel Koleksiyon Gemi olmadan bu değerli Hazinelere sahip olamazsın!' };
     }
     if (pkt.elitSira && pkt.elitSira > 1) {
       const oncekiPkt = OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1);
@@ -497,7 +497,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }));
     } else if (sekme === 'yelken') {
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
-      const elitGemiVar = (v.sahipGemiler || []).includes('elit_gemi');
+      const elitGemiVar = elitGemiyeSahipMi(v.sahipGemiler);
       const sv1Idx = FLOAT_SIRA[0];
       const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
       const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));

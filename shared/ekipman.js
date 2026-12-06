@@ -486,3 +486,16 @@ export function yelkenDonusHesapla(yelkenListesi) {
   const floatVerim = 1 - (y.float ?? .5) * .35;
   return +Math.min(25, baz * floatVerim).toFixed(1);
 }
+
+// Ana ELİT GEMİ + tüm Özel Koleksiyon & Kuzey Özel gemileri Elit Gemi kategorisindedir (Elit Yelken takabilir!)
+export function elitSinifGemiMi(gemiVeyaId) {
+  const m = typeof gemiVeyaId === 'string'
+    ? GEMI_MODELLERI.find(g => g.id === gemiVeyaId)
+    : gemiVeyaId;
+  if (!m) return false;
+  return !!(m.id === 'elit_gemi' || m.anaElit || m.koleksiyon || m.kuzeyOzel);
+}
+
+export function elitGemiyeSahipMi(sahipGemiler = []) {
+  return (sahipGemiler || []).some(id => elitSinifGemiMi(id));
+}
