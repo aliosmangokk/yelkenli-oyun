@@ -88,11 +88,16 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
     - Karikatürize/mobil dış çizgili ikonlar **asla** üretilmez; tüm eşya ikonları (`256×256` WebP, 1:1 tam kare dolgu, sıfır metin) oyunun koyu gerçekçi PBR diliyle üretilir: ıslak koyu meşe/abanoz kalaslar, dövme demir/bronz/gümüş metal patina ve koyu obsidyen (`#090c12`) üzerinde yüksek kontrastlı renkli ışık (Altın/Ahşap eşyalarda sıcak altın-kehribar `#ffbe48`, İnci eşyalarda parlak turkuaz-sedef `#7ee4ff`).
     - **Kilitli Referans İkonlar:**
       - **Güverteler (`client/src/assets/guverte/`):** `guverte_inci.webp` (Seçenek 8 — içeriden turkuaz-inci ışıklı zırhlı lumboz & ıslak güverte kalaslarında top silueti) + `guverte_ahsap.webp` (birebir aynı açı ve siluetin sıcak altın-gün ışığı/fener yansımalı eşi).
-      - **3 Kademeli Top Seti (`client/src/assets/toplar/`, satın almada tam `78×78px` dolgu, 3'ü de aynı sağ-yukarı namlu yönünde & net kalibre hiyerarşisiyle):**
+      - **3 Kademeli Top Seti (`client/src/assets/toplar/`, satın almada tam `78×78px` dolgu):**
         - `top_demir.webp` (SV.1 Demir Top — ince/küçük kalibre sade dökme demir, sıfır parlama),
         - `top_altin.webp` (SV.2 Altın Top — orta kalibre mütevazi mat eskitme bronz/altın, loş sıcak ışık),
-        - `top_inci.webp` (SV.3 İnci Top / `İnci C` — iri heybetli kalibre, oymalı gümüş şeritler ve turkuaz-inci ışıklı namlu/sis).
-    - *Neden:* `100×100px` kutucukta tek bakışta net okunurluk, `toplar/` + `hud/` + `skill-ikon/` paketleriyle %100 görsel bütünlük ve karanlık korsan atmosferini güçlendiren heyecan verici sinematik kontrast sağlar.
+        - `top_inci.webp` (SV.3 İnci Top / `İnci C` — **ANA REFERANS İKON**; iri heybetli kalibre, oymalı gümüş şeritler ve turkuaz-inci ışıklı namlu/sis).
+    - **Kilitli `İnci Top` (`top_inci.webp`) Ana Tasarım Dili (Gelecek Tüm Top / Silah / Ekipman Serileri İçin Zorunlu Şablon):**
+      - **Referans Dosya:** `client/src/assets/toplar/top_inci.webp` — yeni her top/silah veya kademeli ekipman ikonu üretilirken doğrudan görsel referans olarak bağlanır.
+      - **Yön & Duruş (Değişmez):** Kundak/kuyruk **sol-altta**, namlu/uç **sağ-yukarı (`~32–35°` diyagonal 3/4 kahraman açısı)** bakar; hafif alttan yukarı bakan (*low-angle heroic*) kamera ile ağırlık ve heybet verilir. Aynı serideki tüm kademeler **istisnasız aynı yön, aynı açı ve aynı zemin hizasında** üretilir.
+      - **Kadraj & Zemin:** 1:1 tam kare (`256×256` WebP, `object-fit: cover`, sıfır metin/çerçeve), nesne karenin ~%85'ini doldurur. Alt %25'te ışık rengini keskin yansıtan **ıslak koyu abanoz/meşe güverte kalasları**, üst/arka planda saf obsidyen karanlık (`#070b10`) ve nesne gerisinde yumuşak atmosferik sis bulunur.
+      - **Kalibre & Işık Hiyerarşisi:** Alt kademe ince kalibre + ham mat metal + sıfır parlama; orta kademe orta kalibre + mütevazi eskitme patina + karanlık namlu + kısık yansıma; zirve/özel kademe (`İnci Top` ve gelecek harita topları) iri heybetli kalibre + kabartma metal şerit + namlu içi ve şeritlerden taşan keskin tema ışığı (İnci: `#7ee4ff`) + ıslak tahta yansıması taşır.
+    - *Neden:* `54×54px`, `78×78px` ve `100×100px` kutucuklarda yön karmaşası olmadan tek bakışta net okunurluk, kademeler arası hissedilir kalibre/prestij sıçraması ve tüm oyun ikon paketleriyle %100 AAA görsel bütünlük sağlar.
 - **Git Güvenliği:**
   - **Asla `git add -A` kullanma** — yalnızca üzerinde çalışılan dosyaları tek tek stage et.
   - Proje içindeki eski/takipsiz deneme dosyalarını (`client/boya-tezgahi.html`, `client/public/modeller/`, `client/src/boyaTezgahi.js`, `client/src/render/renkliGemi.js`, `secenekler/ada_konseptleri/`, `varliklar/`) izinsiz stage etme.
