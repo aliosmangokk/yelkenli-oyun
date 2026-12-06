@@ -78,6 +78,8 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         ? `<span class="atlas-badge ok">✓ Alındı</span>`
         : g.tamam
         ? `<button type="button" class="ylk-aks-btn" data-kgorev-al="${g.id}">Ödülü Al</button>`
+        : g.kabul === false
+        ? `<span class="atlas-badge">📜 Magnus'tan Al</span>`
         : `<span class="atlas-badge">${g.ilerleme || 0} / ${g.hedef}</span>`;
       return `
         <div class="atlas-gorev">

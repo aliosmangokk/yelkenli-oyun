@@ -36,7 +36,7 @@ export function profilKur({ bildir, sesSeviye }) {
     haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false },
     kuzeyGirisGoruldu: false,
     buzTaci: false,
-    kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false })),
+    kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
     davetOduluAlindi: false
   };
   let davetHosgeldin = false;
@@ -57,6 +57,8 @@ export function profilKur({ bildir, sesSeviye }) {
         const eskiMap = new Map((Array.isArray(ham.kuzeyGorevler) ? ham.kuzeyGorevler : []).map(g => [g.id, g]));
         p.kuzeyGorevler = KUZEY_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, ...(eskiMap.get(s.id) || {}) }));
       }
+      // Eski kayıtlar: ilerlemesi olan görev zaten kabul edilmiş sayılır (Magnus Eisenbart'tan önce görevler kendiliğinden ilerliyordu)
+      for (const g of p.kuzeyGorevler) if (typeof g.kabul !== 'boolean') g.kabul = !!(g.tamam || g.alindi || (g.ilerleme || 0) > 0);
       if (p.aktifHarita !== 'map2') p.aktifHarita = 'map1';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
@@ -202,7 +204,7 @@ export function profilKur({ bildir, sesSeviye }) {
       const yeni = !p.buzTaci;
       p.buzTaci = true;
       for (const g of (p.kuzeyGorevler || [])) {
-        if (g.tip === 'buz_taci' && !g.tamam) { g.ilerleme = g.hedef; g.tamam = true; }
+        if (g.tip === 'buz_taci' && !g.tamam) { g.ilerleme = g.hedef; g.tamam = true; g.kabul = true; }
       }
       kaydet();
       return yeni;
@@ -210,15 +212,27 @@ export function profilKur({ bildir, sesSeviye }) {
     gorevIlerlet(tip, miktar = 1) {
       let degisti = false;
       for (const g of (p.kuzeyGorevler || [])) {
-        if (g.tip !== tip || g.tamam) continue;
+        if (g.tip !== tip || g.tamam || !g.kabul) continue;
         g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
         if (g.ilerleme >= g.hedef) {
           g.tamam = true;
-          bildir?.(`📜 KUZEY GÖREVİ TAMAMLANDI: ${g.ad} ([M] üzerinden ödülü al!)`, '#8ef5d4');
+          bildir?.(`📜 KUZEY GÖREVİ TAMAMLANDI: ${g.ad} · Ödülünü almak için iskeledeki Magnus Eisenbart'a dön!`, '#8ef5d4');
         }
         degisti = true;
       }
       if (degisti) kaydet();
+    },
+    // Görev vericinin sıradaki emri: ödülü alınmamış ilk görev (görevler sırayla verilir)
+    kuzeyAktifGorev() {
+      return (p.kuzeyGorevler || []).find(g => !g.alindi) || null;
+    },
+    gorevKabul(id) {
+      const g = this.kuzeyAktifGorev();
+      if (!g || g.id !== id || g.kabul) return false;
+      g.kabul = true;
+      kaydet();
+      bildir?.(`📜 Emir alındı: ${g.ad}`, '#8ee4ff');
+      return true;
     },
     gorevOdulAl(id) {
       const g = (p.kuzeyGorevler || []).find(x => x.id === id);

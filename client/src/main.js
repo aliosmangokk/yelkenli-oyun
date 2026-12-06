@@ -30,6 +30,7 @@ import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
+import { gorevVericiKur } from './gorevVerici.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 
@@ -1889,6 +1890,17 @@ dunyaAtlas = dunyaHaritasiKur({
     if (tip === 'geceyarisi') { auroraAktif = !auroraAktif; ses.saatKulesiCani(); dunyaAtlas.kuzeyDurumAyarla({ auroraAktif }); ganimetBildir('🔔 SAAT KULESİ GECE YARISINI VURDU! Kuzey Işıkları parladı — Donmuş Filo uyanıyor!', '#8ef5d4'); }
   }
 });
+// ---- Map 2 Görev Verici: Magnus Eisenbart (iskelede "!" işareti → mühürlü emir penceresi) ----
+const gorevVerici = gorevVericiKur({
+  profil,
+  kamera: C,
+  aktifHaritaAl: () => aktifHaritaId,
+  oyuncuAl: () => oyuncu,
+  panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik,
+  bildir: ganimetBildir,
+  ses,
+  onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); }
+});
 document.getElementById('btn-atlas')?.addEventListener('click', () => {
   env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
   dunyaAtlas.acKapa();
@@ -3454,6 +3466,7 @@ function adim(dt) {
   }
   if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
   npcBalonlarGuncelle(dt);
+  gorevVerici.guncelle();
 
   // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü
   const gecitAcik = profil.kuzeyAcikMi(testKuzeyAcik);

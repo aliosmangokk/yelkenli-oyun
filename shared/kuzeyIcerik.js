@@ -113,6 +113,44 @@ export const KUZEY_GOREV_SABLON = [
   { id: 'kuzey_buz_taci', tip: 'buz_taci',    ad: 'Buz Tacı\'nı Ele Geçir (TSİ 00:00 Boss)', hedef: 1, altin: 5000, xp: 1500, inci: 45 }
 ];
 
+// Buzul Kraliyet Tersanesi görev vericisi: Map 2 görevlerini iskelede sırayla, mühürlü emir olarak verir.
+// Her harita kendi görev vericisini aynı şablonla tanımlar (ad, unvan, iskele konumu, görev başına mektup).
+export const KUZEY_GOREV_VERICI = {
+  id: 'magnus',
+  ad: 'Magnus Eisenbart',
+  unvan: 'Buzul Tersanesi Liman Reisi',
+  imza: 'M. Eisenbart',
+  konum: { x: 3, z: -324 },
+  konusmaR: 150,
+  hitap: 'Demir Taç\'tan gelen kaptana,',
+  mektuplar: {
+    kuzey_devriye: {
+      baslik: 'Fiyort Ağzındaki Kurtlar',
+      metin: 'Kuzeyde kral yok, yalnız kış var. Buzul devriyeleri erzak yolumuzu kesiyor. Beşini dibe gönder; o zaman sana bu sularda kime güvenebileceğini yazarım.',
+      tamam: 'Beşi de buzun altında. Limandaki tayfalar adını fısıldamaya başladı kaptan. Gel, ödülünü al.'
+    },
+    kuzey_tipi: {
+      baslik: 'Beyaz Karanlık',
+      metin: 'Tipi bastırınca pusulalar çıldırır, gözler kör olur. Kaptanlarımın yarısı o beyaz karanlıkta kayboldu. Bir tipiyi baştan sona atlat; kuzeyde ancak buna denizci derler.',
+      tamam: 'Tipiden sağ çıktın. Artık sana denizci diyebilirim. Gel, ödülünü al.'
+    },
+    kuzey_hayalet: {
+      baslik: 'Buzdaki Hayaletler',
+      metin: 'Kuzey ışıkları göğü yardığında İmparatorluğun Donmuş Filosu uyanır. Onlar bir zamanlar senin başkentinin gemileriydi. İkisini buza geri göm; sonra sana tacın nerede yattığını anlatırım.',
+      tamam: 'Hayaletler yine buzun altında. Söz verdiğim gibi: tacın diğer yarısı Amiral Gemisinin kamarasında. Gel, ödülünü al.'
+    },
+    kuzey_buz_taci: {
+      baslik: 'Buz Tacı',
+      metin: 'Saat kulesi gece yarısını vurduğunda Amiral Gemisi buzu kırıp çıkar. Tacın diğer yarısı onun kamarasında. Demir Taç ile Buz Tacı yeniden birleşsin kaptan; bu günü kırk yıldır bekliyorum.',
+      tamam: 'Buz Tacı senin. Kırk yıllık bekleyişim bitti. Kuzey artık senin adını anıyor. Gel, son ödülünü al.'
+    }
+  },
+  bitis: {
+    baslik: 'Kuzeyin Dostu',
+    metin: 'Verdiğim bütün emirleri yerine getirdin. Bu limanın kapısı sana her zaman açık kaptan. Şimdi rüzgâr güneyden Viking davullarının sesini getiriyor; yakında yeniden konuşacağız.'
+  }
+};
+
 // Buzul Kraliyet Tersanesi'ne özgü Elit Gemi & Özel Yelken şablonları
 // (Oyuncu Map 2 — Buzul Kraliyet Tersanesi'ndeyken Tersane [B] ekranında açılır; ileride kendi JSON tasarımlarınla birebir değiştirilebilir!)
 export const KUZEY_OZEL_GEMILER = [

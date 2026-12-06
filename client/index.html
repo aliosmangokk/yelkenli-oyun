@@ -1236,6 +1236,68 @@ input[type="text"],textarea{cursor:text !important}
 .kuzey-ust-sag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .kuzey-kapat{width:30px;height:30px;border-radius:4px;border:1px solid #8a6c3c;background:#241a11;color:#f3d89c;font:700 14px/1 sans-serif;cursor:pointer}
 .kuzey-kapat:hover{border-color:#ffd87c;color:#fff}
+/* ---- Görev Verici (Map 2 · Magnus Eisenbart): iskele işareti + C+D 2 mühürlü emir penceresi ---- */
+.gv-isaret{position:absolute;left:0;top:0;display:none;pointer-events:none;will-change:transform}
+.gv-isaret.acik{display:block}
+.gv-halka{position:absolute;left:-30px;top:-10px;width:60px;height:20px;border-radius:50%;border:2px solid rgba(142,228,255,.9);box-shadow:0 0 16px #8ee4ff,inset 0 0 10px rgba(142,228,255,.6)}
+.gv-halka.gv-h2{left:-44px;top:-16px;width:88px;height:32px;opacity:.35;animation:gvNabiz 2.4s ease-out infinite}
+@keyframes gvNabiz{0%{transform:scale(.7);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.gv-madalyon{position:absolute;left:-25px;top:-84px;width:50px;height:50px;border-radius:50%;pointer-events:auto;cursor:pointer;background:radial-gradient(circle at 40% 35%,#24394a,#0b141c);border:3px solid #f5d88e;box-shadow:0 0 0 2px #0b141c,0 0 0 4px #7fd4ee,0 0 24px rgba(142,228,255,.75);font:900 28px/44px var(--v1-serif,Georgia),serif;color:#f5d88e;text-shadow:0 0 10px rgba(245,216,142,.9);padding:0;animation:gvSuzul 2.6s ease-in-out infinite}
+.gv-madalyon:after{content:"";position:absolute;bottom:-13px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:9px solid #f5d88e}
+.gv-madalyon:hover{filter:brightness(1.2)}
+.gv-isaret[data-durum="suruyor"] .gv-madalyon{color:#9fe6ff;font-size:22px;border-color:#8ee4ff;animation:none}
+.gv-isaret[data-durum="bitti"] .gv-madalyon{font-size:24px;animation:none}
+@keyframes gvSuzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.gv-ipucu{position:absolute;left:36px;top:-118px;width:280px;display:none;gap:10px;align-items:center;background:linear-gradient(180deg,#132029,#0a1118);border:2px solid #7fd4ee;border-radius:7px;box-shadow:0 14px 40px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,228,164,.14);padding:10px 11px}
+.gv-madalyon:hover+.gv-ipucu{display:flex}
+.gv-isaret.gv-alt .gv-ipucu{top:8px}
+.gv-mini{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #f5d88e;box-shadow:0 0 0 2px #0a1118,0 0 0 3px #7fd4ee}
+.gv-mini svg{width:58px;height:58px;display:block}
+.gv-ipucu b{display:block;font:700 15px/1.15 var(--v1-serif,Georgia),serif;color:#f5d88e}
+.gv-ipucu i{display:block;font:600 11px/1.3 -apple-system,sans-serif;color:#9fb8c6;font-style:normal;margin:2px 0 6px}
+.gv-rozet{display:inline-block;font:700 9.5px/1 -apple-system,sans-serif;letter-spacing:.8px;color:#05090d;background:#8ee4ff;padding:4px 6px;border-radius:3px}
+.gv-tik{display:block;margin-top:5px;font:600 11px/1 -apple-system,sans-serif;color:#f3d89c}
+.gv-modal{z-index:70}
+.gv-pencere.kuzey-cerceve{position:relative;overflow:visible;width:min(900px,96vw);border-color:#7fd4ee;background:linear-gradient(180deg,#121c25 0%,#0a1017 100%);box-shadow:0 26px 70px rgba(0,0,0,.9),0 0 30px rgba(127,212,238,.18),inset 0 0 0 1px rgba(255,228,164,.16);padding:20px 22px 18px}
+.gv-x{position:absolute;right:-13px;top:-13px;z-index:2;border-radius:50%;width:30px;height:30px;box-shadow:0 0 0 2px #0a1017,0 4px 12px rgba(0,0,0,.7)}
+.gv-ust{display:flex;gap:20px;align-items:flex-start}
+.gv-sol{width:200px;flex:none;text-align:center}
+.gv-madalyon-b{position:relative;width:200px;height:200px}
+.gv-daire{position:absolute;inset:13px;border-radius:50%;overflow:hidden;border:4px solid #f5d88e;box-shadow:0 0 0 3px #0a1017,0 0 0 6px #7fd4ee,0 0 28px rgba(142,228,255,.4)}
+.gv-daire svg{width:100%;height:125%;display:block;margin-top:-4%}
+.gv-kristal{position:absolute;inset:0;width:100%;height:100%}
+.gv-ad{margin-top:10px}
+.gv-ad b{display:block;font:700 17px/1.1 var(--v1-serif,Georgia),serif;color:#f5d88e}
+.gv-ad span{display:block;font:italic 12px/1.3 var(--v1-serif,Georgia),serif;color:#a9bccb;margin-top:3px}
+.gv-guven{margin-top:10px;display:flex;align-items:center;gap:7px;justify-content:center;font:600 11px/1 -apple-system,sans-serif;color:#a9bccb}
+.gv-pip{width:9px;height:9px;border-radius:50%;background:#1f2e38;border:1px solid #4a6474}
+.gv-pip.on{background:#8ee4ff;border-color:#c9f4ff;box-shadow:0 0 8px #8ee4ff}
+.gv-parsomen{position:relative;flex:1;min-width:0;background:radial-gradient(ellipse at 30% 20%,#efe0bc,#d9c194 60%,#bfa06c);color:#2b1d0c;border-radius:4px;padding:18px 24px 16px;box-shadow:inset 0 0 40px rgba(110,72,24,.55),0 10px 26px rgba(0,0,0,.6);clip-path:polygon(0 2%,3% 0,20% 1%,40% 0,60% 1.2%,80% 0,97% 1%,100% 3%,99.4% 30%,100% 60%,99.2% 90%,100% 98%,96% 100%,70% 99%,45% 100%,20% 99%,2% 100%,0 97%,.7% 60%,0 30%)}
+.gv-kas{font:700 10.5px/1 -apple-system,sans-serif;letter-spacing:1.3px;color:#6b4a16}
+.gv-parsomen h4{margin:5px 0 8px;font:700 22px/1.1 var(--v1-serif,Georgia),serif;color:#3b230a}
+.gv-parsomen p{margin:0 0 7px;font:italic 15px/1.55 var(--v1-serif,Georgia),serif;color:#2e200e}
+.gv-emir{margin-top:10px;border-top:1px dashed rgba(80,50,15,.5);padding-top:9px}
+.gv-bas{font:700 10.5px/1 -apple-system,sans-serif;letter-spacing:1.2px;color:#6b4a16;margin-bottom:7px}
+.gv-satir{display:flex;align-items:center;gap:9px;font:600 13.5px/1.3 -apple-system,sans-serif;color:#2e200e;margin:5px 0}
+.gv-kutu{width:15px;height:15px;border:2px solid #6b4a16;border-radius:3px;flex:none;position:relative}
+.gv-satir.ok .gv-kutu{background:#2f7f5a;border-color:#2f7f5a}
+.gv-satir.ok .gv-kutu:after{content:"✓";position:absolute;left:1px;top:-3px;color:#fff;font:900 12px/1 sans-serif}
+.gv-say{margin-left:auto;font:700 12px/1 -apple-system,sans-serif;color:#6b3a10}
+.gv-bar{height:5px;border-radius:3px;background:rgba(80,50,15,.25);margin:2px 0 0 24px;overflow:hidden}
+.gv-bar i{display:block;height:100%;background:linear-gradient(90deg,#2a6f9a,#7fd4ee)}
+.gv-oduller{display:flex;gap:7px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.gv-b{font:700 10.5px/1 -apple-system,sans-serif;letter-spacing:1.2px;color:#6b4a16;margin-right:2px}
+.gv-odul{display:flex;align-items:center;gap:6px;padding:5px 9px 5px 5px;border-radius:5px;background:linear-gradient(180deg,#3a2c18,#1f170c);border:1px solid #c9a55a;box-shadow:0 2px 6px rgba(60,35,8,.45);font:700 12.5px/1 -apple-system,sans-serif;color:#f3e2b8}
+.gv-ik{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;background:#0b141c;border:1px solid #5b4a2c;color:#f5d88e}
+.gv-ik.gv-inci{color:#cfeeff}
+.gv-imza{margin:6px 84px 0 0;text-align:right;font:italic 20px/1 'Snell Roundhand','Brush Script MT',cursive;color:#3b230a}
+.gv-muhur{position:absolute;right:22px;bottom:14px;width:64px;height:64px}
+.gv-dugmeler{display:flex;gap:10px;margin-top:14px}
+.gv-btn{flex:1;padding:12px 14px;border-radius:5px;cursor:pointer;font:700 16px/1 var(--v1-serif,Georgia),serif;color:#fff;background:linear-gradient(180deg,#2f7fae,#174c6e);border:2px solid #8ee4ff;box-shadow:0 0 18px rgba(142,228,255,.3),inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 2px #000}
+.gv-btn:hover{filter:brightness(1.12)}
+.gv-btn.altin{background:linear-gradient(180deg,#b8862e,#6e4c14);border-color:#f5d88e;box-shadow:0 0 18px rgba(245,216,142,.35)}
+.gv-btn.ikincil{flex:.55;background:linear-gradient(180deg,#2a2015,#17110b);border-color:#8a6c3c;color:#f3d89c;box-shadow:none}
+@media (max-width:720px){.gv-ust{flex-direction:column;align-items:center}.gv-parsomen{width:100%}}
 .atlas-govde{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
 @media(max-width:760px){.atlas-govde{grid-template-columns:1fr}}
 .atlas-harita{position:relative;min-height:360px;border-radius:6px;border:1.5px solid rgba(214,174,98,.48);overflow:hidden;background:radial-gradient(circle at 58% 36%,#14485c 0%,#0d2d3d 55%,#071620 100%)}
