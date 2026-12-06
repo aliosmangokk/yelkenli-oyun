@@ -21,8 +21,9 @@ const GLB_TEMA_BOYALAR = {
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
   lotus:     { bitis: 'zirhli',  govde: '#18141c', guverte: '#342422', serit: '#e0602c', susleme: '#ff8e48' },
   uzak_dogu: { bitis: 'eskitme', govde: '#4a1814', guverte: '#4a2e1a', serit: '#e8b642', susleme: '#ffd468' },
-  kizilbas:  { bitis: 'zirhli',  govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' },
-  korsan:    { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
+  kizilbas:   { bitis: 'zirhli',  govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' },
+  kuzey_filo: { bitis: 'zirhli',  govde: '#6d7e8d', guverte: '#8a9aa8', serit: '#b8d6e6', susleme: '#e0f2fc' },
+  korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
 };
 
 export const NPC_GLB_HARITA = {

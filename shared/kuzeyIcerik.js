@@ -3,13 +3,13 @@
 
 export const KUZEY_BOYA_BUZUL = {
   id: 'buzul_celik',
-  ad: 'Buzul Çeliği & Ayaz',
+  ad: 'Buz Grisi & Donmuş Çelik',
   bitis: 'zirhli',
-  govde: '#1c2b38',
-  guverte: '#2e4050',
-  serit: '#6fd4f2',
-  susleme: '#d8f6ff',
-  direk: '#131d26'
+  govde: '#6d7e8d',
+  guverte: '#8a9aa8',
+  serit: '#b8d6e6',
+  susleme: '#e0f2fc',
+  direk: '#465462'
 };
 
 export const KUZEY_BOYA_HAYALET = {

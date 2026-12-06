@@ -978,7 +978,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       h: r3(oy.s.h),
       tx: r2(sonuc.tx),
       tz: r2(sonuc.tz),
-      muhimmat: 'demir',
+      muhimmat: muh,
       agir: gercekYan === 0,
       gulleTuketim: sonuc.gulleTuketim ?? 0,
       tasarruf: !!sonuc.tasarruf,
