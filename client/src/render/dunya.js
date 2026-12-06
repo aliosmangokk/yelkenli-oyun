@@ -112,7 +112,7 @@ void main(){
   if (c.a < 0.02) discard;
   vec3 col = c.rgb;
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(vec3(luma), col, 0.96);
+  col = mix(vec3(luma), col, 1.10); // ada doygunluğu 1.10 (yalnızca 6 ada, deniz/gemiler değişmez)
   float golgeK = (1.0 - smoothstep(0.16, 0.68, luma)) * 0.12;
   col = mix(col, uLagun * (0.62 + luma * 0.55), golgeK);
   float aydinK = smoothstep(0.48, 0.92, luma) * 0.08;
