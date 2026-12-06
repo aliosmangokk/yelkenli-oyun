@@ -2,8 +2,8 @@ import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import {
-  kilitZincirImg, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
-  esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret, elitGemiyeSahipMi
+  kilitZincirImg, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
+  esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 
@@ -23,7 +23,7 @@ export function profilKur({ bildir, sesSeviye }) {
     korsanNami: 0,
     aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     skiller: { '0': 1 },
-    guverteler: [0, 0],
+    guverteler: Array(GUVERTE_SAYISI).fill(0),
     sahipZipkinSv: 1,
     gemiModeli: 'salopa',
     govdeBoya: null,
@@ -76,7 +76,7 @@ export function profilKur({ bildir, sesSeviye }) {
   if (!kayitVardi) {
     p.altin = 450;
     p.inci = 0;
-    p.guverteler = [0, 0];
+    p.guverteler = Array(GUVERTE_SAYISI).fill(0);
     p.sahipZipkinSv = 1;
     p.cephane = { demir: 150, fici: 2 };
     p.skiller = { '0': 1 };
@@ -153,12 +153,11 @@ export function profilKur({ bildir, sesSeviye }) {
     if (!elitGemiyeSahipMi(p.sahipGemiler)) {
       return { ok: false, hata: 'Elit veya Özel Koleksiyon Gemi olmadan bu değerli Hazinelere sahip olamazsın!' };
     }
-    if (pkt.elitSira && pkt.elitSira > 1) {
-      const oncekiPkt = OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1);
-      const oncekiAcik = !oncekiPkt || FLOAT_KADEMELER.some((_, i) => p.sahipYelkenKademeler.includes(`${oncekiPkt.id}:${i}`));
-      if (!oncekiAcik) {
-        return { ok: false, hata: `Önce ${pkt.elitSira - 1}. Seviye (${oncekiPkt.ad}) yelkenini açmalısın!` };
-      }
+    const kademeSet = new Set(p.sahipYelkenKademeler || []);
+    if (!elitYelkenSiraAcikMi(pkt, kademeSet, elitGemiyeSahipMi(p.sahipGemiler))) {
+      const idxPkt = OZEL_YELKEN_PAKETLERI.findIndex(x => x.id === pkt.id);
+      const oncekiPkt = idxPkt > 0 ? OZEL_YELKEN_PAKETLERI[idxPkt - 1] : null;
+      return { ok: false, hata: `Önce ${oncekiPkt ? `${oncekiPkt.elitSira}. Seviye (${oncekiPkt.ad})` : 'önceki'} yelkenini 3/3 (Tersaneden Yeni Çıkmış) tamamlamalısın!` };
     }
     // Kademeli float kilidi: Tuz Görmüş / Tersaneden Yeni Çıkmış açmak için önceki kademe açık olmalıdır!
     if (k.sv > 1) {
@@ -247,20 +246,24 @@ export function profilKur({ bildir, sesSeviye }) {
     },
     gemiAl, gemiSec,
     guverteAl(slotIdx, hedefSv) {
-      const idx = slotIdx === 1 ? 1 : 0;
+      const idx = Math.floor(Number(slotIdx));
+      if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) return { ok: false, hata: 'Geçersiz güverte yuvası' };
       const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;
+      if (idx > 0 && mevcut[idx - 1] < 1) {
+        return { ok: false, hata: `Önce ${idx}. Seviye Güverteyi kurmalısın!` };
+      }
       const k = GUVERTE_KADEMELER.find(x => x.sv === hedefSv);
       if (!k) return { ok: false, hata: 'Güverte bulunamadı' };
-      if (mevcut[idx] >= hedefSv) return { ok: false, hata: 'Bu güverte yuvası zaten eşit veya üst kademede!' };
+      if (mevcut[idx] >= hedefSv) return { ok: false, hata: 'Bu güverte zaten eşit veya üst kademede!' };
       if (k.para === 'inci' ? p.inci < k.fiyat : p.altin < k.fiyat) {
-        return { ok: false, hata: k.para === 'inci' ? `Yetersiz İnci! (${k.fiyat} İnci gerekli)` : `Yetersiz Altın! (${k.fiyat.toLocaleString('tr-TR')} Altın gerekli)` };
+        return { ok: false, hata: k.para === 'inci' ? `Yetersiz İnci! (${k.fiyat.toLocaleString('tr-TR')} İnci gerekli)` : `Yetersiz Altın! (${k.fiyat.toLocaleString('tr-TR')} Altın gerekli)` };
       }
       if (k.para === 'inci') p.inci -= k.fiyat;
       else p.altin -= k.fiyat;
       mevcut[idx] = hedefSv;
       p.guverteler = mevcut;
       kaydet();
-      return { ok: true, kademe: k, guverteler: mevcut };
+      return { ok: true, slotIdx: idx, kademe: k, guverteler: mevcut };
     },
     zipkinAl(sv) {
       const z = ZIPKIN_SEVIYELER.find(x => x.sv === sv);
@@ -286,7 +289,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
   const kapatBtn = document.getElementById('ter-kapat');
   const bakiyeEl = document.getElementById('ter-bakiye');
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
-  let acik = false, sekme = 'gemiler', gemiGrup = 'ana', seciliGemiId = null;
+  let acik = false, sekme = 'gemiler', gemiGrup = 'ana', seciliGemiId = null, seciliGuverteIdx = null;
 
   function bakiyeCiz() {
     const v = profil.veri;
@@ -456,43 +459,124 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }));
     } else if (sekme === 'guverte') {
       const guv = guverteBonusHesapla(v.guverteler);
-      const ahsapK = GUVERTE_KADEMELER[0], elitK = GUVERTE_KADEMELER[1];
-      const yuvaKart = (slotIdx, baslik, altBaslik) => {
-        const sv = guv.duzeltilmis[slotIdx];
-        const mevcutAd = sv === 2 ? elitK.ad : sv === 1 ? ahsapK.ad : 'Boş Güverte Yuvası';
-        const mevcutRenk = sv === 2 ? elitK.renkKod : sv === 1 ? ahsapK.renkKod : '#9e8e74';
-        const bonusTxt = sv === 2 ? '+4 Top Yuvası (+2 Sol · +2 Sağ) · +%6 Gövde Canı' : sv === 1 ? '+2 Top Yuvası (+1 Sol · +1 Sağ)' : 'Henüz ek güverte kurulmadı';
-        return `<div class="ter-satir${sv === 2 ? ' inci-kart' : ''}" style="flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div>
-              <div style="font:700 11px/1 var(--serif);letter-spacing:.7px;color:#b89c6c">${baslik} · ${altBaslik}</div>
-              <b style="font:700 15px/1.3 var(--v1-serif);color:${mevcutRenk}">${sv === 2 ? '★ ' : sv === 1 ? '🛡 ' : ''}${mevcutAd}</b>
-              <div style="font-size:12px;color:#c9d8e2;margin-top:2px">${bonusTxt}</div>
+      const ahsapK = GUVERTE_KADEMELER[0], inciK = GUVERTE_KADEMELER[1];
+      const siradakiBos = guv.duzeltilmis.findIndex(x => x === 0);
+      if (seciliGuverteIdx === null || seciliGuverteIdx < 0 || seciliGuverteIdx >= GUVERTE_SAYISI) {
+        seciliGuverteIdx = siradakiBos >= 0 ? siradakiBos : GUVERTE_SAYISI - 1;
+      }
+      const guverteSVG = (sv, kilitli) => {
+        const c = sv === 2 ? '#8ceeff' : sv === 1 ? '#f0c878' : kilitli ? '#6e5e46' : '#c8a464';
+        const bg = sv === 2
+          ? 'radial-gradient(circle at 50% 35%,rgba(44,122,160,.45),rgba(10,18,26,.95))'
+          : sv === 1
+          ? 'radial-gradient(circle at 50% 35%,rgba(148,96,36,.42),rgba(18,12,8,.95))'
+          : 'radial-gradient(circle at 50% 35%,rgba(54,40,26,.35),rgba(12,9,7,.96))';
+        return `<div class="guv-svg-wrap" style="background:${bg}">
+          <svg viewBox="0 0 64 64" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 38 L54 38 L47 50 L17 50 Z" fill="${sv === 2 ? 'rgba(120,224,255,.16)' : sv === 1 ? 'rgba(240,198,116,.14)' : 'rgba(200,164,100,.06)'}"/>
+            <path d="M14 28 L50 28 L54 38 L10 38 Z"/>
+            <line x1="22" y1="28" x2="20" y2="50"/><line x1="32" y1="28" x2="32" y2="50"/><line x1="42" y1="28" x2="44" y2="50"/>
+            <circle cx="20" cy="33" r="2.2" fill="${c}"/><circle cx="32" cy="33" r="2.2" fill="${c}"/><circle cx="44" cy="33" r="2.2" fill="${c}"/>
+            ${sv === 2 ? `<path d="M32 10 L35 17 L42 18 L37 22 L38 26 L32 23 L26 26 L27 22 L22 18 L29 17 Z" fill="rgba(140,238,255,.35)"/>` : `<path d="M22 22 L42 22 M27 16 L37 16 M32 12 L32 28"/>`}
+          </svg>
+        </div>`;
+      };
+      const kartlar = guv.duzeltilmis.map((sv, idx) => {
+        const siraAcik = idx === 0 || guv.duzeltilmis[idx - 1] >= 1;
+        const kilitli = !siraAcik && sv === 0;
+        const secili = seciliGuverteIdx === idx;
+        const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : siraAcik ? '#e2c488' : '#7b6b52';
+        const durumTxt = sv === 2 ? 'İnci' : sv === 1 ? 'Ahşap' : siraAcik ? 'Açılabilir' : 'Kilitli';
+        const durumCls = sv === 2 ? 'takili' : sv === 1 ? 'acik' : siraAcik ? 'al' : '';
+        const pips = `<span class="ylk-pip${sv >= 1 ? ' dolu' : ''}"></span><span class="ylk-pip${sv >= 2 ? ' dolu inci' : ''}"></span>`;
+        const altStat = sv === 2
+          ? '+2/+2 Top · +%2 Hız · +%4 Can · %1.25'
+          : sv === 1
+          ? '+1/+1 Top · +%1 Hız · +%2 Can · %0.5'
+          : kilitli
+          ? `Önce ${idx}. Seviye`
+          : 'Ahşap veya İnci Seç';
+        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-guv-sec="${idx}" style="--renk:${renk}">
+          <div class="ylk-kart-ust">
+            <b style="color:${renk}">${idx + 1}. Seviye</b>
+            <span class="ylk-durum ${durumCls}">${durumTxt}</span>
+          </div>
+          <div class="ylk-kare">
+            ${guverteSVG(sv, kilitli)}
+            ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
+          </div>
+          <div class="ylk-pips">${pips}</div>
+          <div class="ylk-ad">${idx + 1}. Güverte</div>
+          <div class="ylk-alt">${altStat}</div>
+        </button>`;
+      }).join('');
+
+      const sIdx = seciliGuverteIdx;
+      const sSv = guv.duzeltilmis[sIdx];
+      const sAcik = sIdx === 0 || guv.duzeltilmis[sIdx - 1] >= 1;
+      const sRenk = sSv === 2 ? inciK.renkKod : sSv === 1 ? ahsapK.renkKod : '#e2c488';
+      const sDurumAd = sSv === 2 ? 'İnci Güverte (Zirve)' : sSv === 1 ? 'Ahşap Güverte Kurulu' : sAcik ? 'Kuruluma Hazır' : `Kilitli · Önce ${sIdx}. Seviye Güverteyi Kur`;
+      const ahsapPasif = !sAcik || sSv >= 1 || v.altin < ahsapK.fiyat;
+      const inciPasif = !sAcik || sSv >= 2 || v.inci < inciK.fiyat;
+
+      icerik.innerHTML = `
+        <div class="ter-ust-not">
+          <b>🛡 10 Seviye Ek Güverte Sistemi (${guv.kuruluSayi}/10 Kurulu)</b> — 1. Seviyeden 10. Seviyeye kadar sırayla kurulur.
+          Aktif Toplam: <b style="color:#ffe28a">+${guv.solEk} Sol / +${guv.sagEk} Sağ Top</b>
+          · <b style="color:#8ef0ba">+%${guv.hizYuzde} Hız</b>
+          · <b style="color:#ffd89a">+%${guv.hpYuzde} Gövde Canı</b>
+          · <b style="color:#8ceeff">%${guv.hasarEngel} Hasar Engelleme</b>
+        </div>
+        <div class="ylk-track" style="padding:10px 4px">${kartlar}</div>
+        <div class="ylk-detay guv-detay" style="--renk:${sRenk};margin-top:8px">
+          <span class="ylk-det-arma">✦</span>
+          <div class="ylk-detay-kare">${guverteSVG(sSv, !sAcik && sSv === 0)}</div>
+          <div class="ylk-detay-orta">
+            <div class="ylk-detay-bas">
+              <b style="color:${sRenk}">${sIdx + 1}. Güverte</b>
+              <span class="ylk-etiket" style="border-color:${sRenk};color:${sRenk}">${sIdx + 1}. Seviye</span>
+              <span class="ylk-kumas-rozet" style="border-color:${sRenk};color:${sRenk}">${sDurumAd}</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${sv === 0 ? `<button class="ter-btn altin" data-guv-slot="${slotIdx}" data-guv-sv="1" ${v.altin >= ahsapK.fiyat ? '' : 'disabled'}>Ahşap Kur (${ahsapK.fiyat.toLocaleString('tr-TR')} Altın · +2 Top)</button>` : ''}
-              ${sv < 2 ? `<button class="ter-btn inci" data-guv-slot="${slotIdx}" data-guv-sv="2" ${v.inci >= elitK.fiyat ? '' : 'disabled'}>${sv === 1 ? 'Elit\'e Yükselt' : 'Elit Güverte Kur'} (${elitK.fiyat} İnci · +4 Top · +%6 Can)</button>` : `<button class="ter-btn" disabled style="border-color:#5ed698;color:#8ef0ba">✓ Son Kademe</button>`}
+            <div class="guv-secenekler">
+              <div class="guv-sec-kart${sSv === 1 ? ' aktif' : ''}">
+                <div class="guv-sec-ust">
+                  <b style="color:${ahsapK.renkKod}">${ahsapK.ad}</b>
+                  <span class="guv-fiyat altin">${ahsapK.fiyat.toLocaleString('tr-TR')} Altın</span>
+                </div>
+                <div class="guv-sec-stat">Borda <b>+1 Top</b> · Hız <b>+%1</b> · Gövde Canı <b>+%2</b> · Hasar Engel <b>%0.5</b></div>
+                <button type="button" class="ylk-aks-btn ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="1" ${ahsapPasif ? 'disabled' : ''}>
+                  ${sSv >= 2 ? '✓ Üst Kademe Kurulu' : sSv === 1 ? '✓ Ahşap Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Seviye` : `Ahşap Güverte Al (${ahsapK.fiyat.toLocaleString('tr-TR')} Altın)`}
+                </button>
+              </div>
+              <div class="guv-sec-kart inci${sSv === 2 ? ' aktif' : ''}">
+                <div class="guv-sec-ust">
+                  <b style="color:${inciK.renkKod}">★ ${inciK.ad}</b>
+                  <span class="guv-fiyat inci">${inciK.fiyat.toLocaleString('tr-TR')} İnci</span>
+                </div>
+                <div class="guv-sec-stat">Borda <b>+2 Top</b> · Hız <b>+%2</b> · Gövde Canı <b>+%4</b> · Hasar Engel <b>%1.25</b></div>
+                <button type="button" class="ylk-aks-btn inci ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="2" ${inciPasif ? 'disabled' : ''}>
+                  ${sSv === 2 ? '★ İnci Güverte Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Seviye` : sSv === 1 ? `İnci Güverteye Yükselt (${inciK.fiyat.toLocaleString('tr-TR')} İnci)` : `İnci Güverte Al (${inciK.fiyat.toLocaleString('tr-TR')} İnci)`}
+                </button>
+              </div>
             </div>
           </div>
         </div>`;
-      };
-      icerik.innerHTML = `
-        <div class="ter-ust-not"><b>🛡 Ek Güverte Sistemi (Güverte G1)</b> — Gemine en fazla <b>2 Ek Güverte</b> kurabilirsin. Aktif Bonusun: <b style="color:#ffe28a">+${guv.topEk} Top Yuvası</b> (+${guv.solEk} Sol · +${guv.sagEk} Sağ)${guv.hpYuzde > 0 ? ` · <b style="color:#72ffb8">+%${guv.hpYuzde} Gövde Canı</b>` : ''}.</div>
-        <div class="ter-liste" style="gap:10px">
-          ${yuvaKart(0, 'GÜVERTE YUVASI 1', 'ÜST TOP GÜVERTESİ')}
-          ${yuvaKart(1, 'GÜVERTE YUVASI 2', 'TAKVİYELİ ALT GÜVERTE')}
-        </div>
-        <div class="ter-iki" style="margin-top:12px">
-          <div class="ter-satir"><div class="ter-bilgi"><b style="color:${ahsapK.renkKod}">${ahsapK.ad} (${ahsapK.fiyat.toLocaleString('tr-TR')} Altın)</b><small>${ahsapK.aciklama}</small></div></div>
-          <div class="ter-satir inci-kart"><div class="ter-bilgi"><b style="color:${elitK.renkKod}">★ ${elitK.ad} (${elitK.fiyat} İnci)</b><small>${elitK.aciklama}</small></div></div>
-        </div>`;
+      icerik.querySelectorAll('[data-guv-sec]').forEach(b => b.addEventListener('click', () => {
+        seciliGuverteIdx = Number(b.dataset.guvSec);
+        ciz();
+      }));
       icerik.querySelectorAll('[data-guv-slot]').forEach(b => b.addEventListener('click', () => {
-        const sonuc = profil.guverteAl(Number(b.dataset.guvSlot), Number(b.dataset.guvSv));
+        const slotIdx = Number(b.dataset.guvSlot);
+        const hedefSv = Number(b.dataset.guvSv);
+        const sonuc = profil.guverteAl(slotIdx, hedefSv);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
         sesSat?.();
         guverteDegisti?.(sonuc.guverteler);
         ekonomiGuncelle?.();
-        bildir(`🛡 ${sonuc.kademe.ad} kuruldu! (+${sonuc.kademe.topEk} Top Yuvası${sonuc.kademe.hpYuzde ? `, +%${sonuc.kademe.hpYuzde} Can` : ''})`, sonuc.kademe.renkKod);
+        const sonraki = sonuc.guverteler.findIndex(x => x === 0);
+        if (sonraki >= 0 && hedefSv === 2) seciliGuverteIdx = sonraki;
+        else if (sonraki >= 0 && slotIdx + 1 < GUVERTE_SAYISI && sonuc.guverteler[slotIdx + 1] === 0) seciliGuverteIdx = slotIdx + 1;
+        bildir(`🛡 ${slotIdx + 1}. Seviye ${sonuc.kademe.ad} kuruldu! (+${sonuc.kademe.solEk}/+${sonuc.kademe.sagEk} Top · +%${sonuc.kademe.hizYuzde} Hız · +%${sonuc.kademe.hpYuzde} Can · %${sonuc.kademe.hasarEngel} Engel)`, sonuc.kademe.renkKod);
         ciz();
       }));
     } else if (sekme === 'yelken') {
@@ -500,12 +584,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const elitGemiVar = elitGemiyeSahipMi(v.sahipGemiler);
       const sv1Idx = FLOAT_SIRA[0];
       const sv1Fiyat = FLOAT_KADEMELER[sv1Idx].fiyat;
-      const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
       const paketKartlar = OZEL_YELKEN_PAKETLERI.map((pkt, gi) => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const acik = acikSayi > 0;
-        const oncekiPkt = pkt.elitSira > 1 ? OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === pkt.elitSira - 1) : null;
-        const siraAcik = elitGemiVar && (!oncekiPkt || paketAcikMi(oncekiPkt));
+        const siraAcik = elitYelkenSiraAcikMi(pkt, kademeSet, elitGemiVar);
         const zincirli = !elitGemiVar || (!siraAcik && !acik);
         const imgUrl = YELKEN_GORSEL_URL[pkt.gorselId] || '';
         const durumTxt = acik ? `${acikSayi}/3` : siraAcik ? `${sv1Fiyat} İnci` : 'Kilitli';
@@ -516,7 +598,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           ? 'Elit Gemi Gerekli'
           : acik
           ? (FLOAT_KADEMELER[enYuksekIdx]?.ad || 'Yıpranmış')
-          : 'Yıpranmış → Yeni Çıkmış';
+          : siraAcik
+          ? 'Yıpranmış → Yeni Çıkmış'
+          : `Önce ${pkt.elitSira - 1}. Seviye (3/3)`;
         const anaBtn = !elitGemiVar
           ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-elit-kilit="1" disabled>⛓️ Elit Gemi</button>`
           : acik
@@ -526,8 +610,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           : `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-sv1al="${pkt.id}" ${v.inci >= sv1Fiyat ? '' : 'disabled'}>Kilidi Aç (${sv1Fiyat} İnci)</button>`;
         const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
           const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
-          const snrAcik = paketAcikMi(snr) || (elitGemiVar && acik);
-          return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${paketAcikMi(snr) ? '✓' : '→'}</small></div>`;
+          const snrAcik = elitYelkenSiraAcikMi(snr, kademeSet, elitGemiVar);
+          return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${elitYelkenTamMi(pkt, kademeSet) ? '✓' : '→'}</small></div>`;
         })() : '';
         return `<div class="ylk-kart${zincirli ? ' kilitli' : ''}" data-yp-hover="${pkt.id}" style="--renk:${pkt.renkKod}">
           <div class="ylk-kart-ust">
@@ -546,7 +630,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }).join('');
       const ustUyari = !elitGemiVar
         ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
-        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — 1. Seviyeden ${OZEL_YELKEN_PAKETLERI.length}. Seviyeye kadar adım adım açılır. Her yelken <b>Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış</b> olarak gelişir.</div>`;
+        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — Her yelkeni <b>Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış (3/3)</b> tamamladıkça sıradaki seviye açılır.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
         <div class="ylk-track" style="padding:12px 4px">${paketKartlar}</div>`;

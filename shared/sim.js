@@ -283,6 +283,7 @@ export function yeniGemi(o = {}) {
     sk: null,
     hasarCarpan: 1, dolumCarpan: 1, hizYuzde: 0, donusYuzde: 0,
     gemiHizEk: 0, gemiDonusEk: 0, gemiHasarC: 1, gemiMenzilEk: 0, gemiOlcek: 1,
+    guverteHizEk: 0, guverteHasarEngel: 0,
     zipkinGuc: 20, zipkinMenzil: 88, zipkinDolumC: 1, zipkinKritik: 5, zipkinZirhDelme: 0,
     bordaStat: null,
     saldiriSure: 0, tip: 'korsan', muhimmat: 'demir'
@@ -320,7 +321,7 @@ export function oyuncuSur(s, hedef0, dt) {
       if (Math.hypot(s.x - a[0], s.z - a[1]) <= a[2] + 38) { kiyiDonus = sk.kiyiDonus; break; }
     }
   }
-  const yelkenBonus = 1 + ((s.hizYuzde || 0) + (s.gemiHizEk || 0) + savasDisiEk + firtinaHiz + fermanHiz) / 100;
+  const yelkenBonus = 1 + ((s.hizYuzde || 0) + (s.gemiHizEk || 0) + (s.guverteHizEk || 0) + savasDisiEk + firtinaHiz + fermanHiz) / 100;
   const donusBonus = 1 + ((s.donusYuzde || 0) + (s.gemiDonusEk || 0) + (sk?.donusYuzde || 0) + (s.hizSure > 0 ? (sk?.hizDonusEk || 0) : 0) + ((s.firtinaSure || 0) > 0 ? 30 : 0) + kiyiDonus) / 100;
   const yavas = s.yavasSure > 0 ? .68 : 1;
   const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas;
@@ -658,6 +659,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
     const toplamZirh = (s.zirh || 0) + (s.sk?.zirh || 0);
     const delme = Math.min(9, Math.max(0, zirhDelme || 0));
     const efZirh = Math.max(0, toplamZirh - delme) / 100;
+    const guvEngelC = 1 - Math.min(35, Math.max(0, s.guverteHasarEngel || 0)) / 100;
     const sonSancakC = (s.sonSancakSure || 0) > 0 && s.sk?.sonSancakAzalt ? (1 - s.sk.sonSancakAzalt) : 1;
 
     if (s.sh > 0) {
@@ -672,14 +674,14 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
         s.siperDepo = Math.min(35, (s.siperDepo || 0) + emilen * s.sk.siperYansit);
         s.siperDepoSure = 5.0;
       }
-      const kalkanDmg = Math.max(1, Math.round(dmg * (1 - azalt) * (1 - efZirh) * sonSancakC));
+      const kalkanDmg = Math.max(1, Math.round(dmg * (1 - azalt) * (1 - efZirh) * guvEngelC * sonSancakC));
       s.hp = Math.max(0, s.hp - kalkanDmg);
       if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; }
       return 2;
     }
 
     const karBonus = muhimmat === 'kar' ? 1.15 : 1;
-    const bazNet = dmg * karBonus * (1 - efZirh) * sonSancakC;
+    const bazNet = dmg * karBonus * (1 - efZirh) * guvEngelC * sonSancakC;
     const gercekDmg = s.tip === 'kraken' ? Math.max(2, Math.round(bazNet * .65)) : Math.max(1, Math.round(bazNet));
     s.hp = Math.max(0, s.hp - gercekDmg);
     if (s.hp > 0 && muhimmat === 'kar') {

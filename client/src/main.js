@@ -24,7 +24,7 @@ import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
-import { envanterKur, ganimetEsyaUret, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi } from './envanter.js';
+import { envanterKur, ganimetEsyaUret, GUVERTE_SAYISI, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
@@ -405,7 +405,7 @@ function ekipmanPaketi() {
     korsanNami: profil.veri.korsanNami || 0,
     aileKesilen: profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     skiller: profil.veri.skiller || { '0': 1 },
-    guverteler: profil.veri.guverteler || [0, 0],
+    guverteler: profil.veri.guverteler || Array(GUVERTE_SAYISI).fill(0),
     gemiModeli: profil.veri.gemiModeli || 'salopa',
     yelken: aktifYel?.temelRenk || '#dfd4bc',
     yelkenPaket: aktifYel?.gorselId || '',
@@ -1339,6 +1339,8 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
   oyuncu.gemiHasarC = model.hasarC || 1;
   oyuncu.gemiMenzilEk = model.menzilEk || 0;
   oyuncu.gemiOlcek = model.olcek || 1;
+  oyuncu.guverteHizEk = guv.hizYuzde || 0;
+  oyuncu.guverteHasarEngel = guv.hasarEngel || 0;
   aktifArmaOpt = model.armaDna ? { ...model.armaDna, govdeUzunluk: model.govdeUzunluk || model.armaDna.govdeUzunluk || 1 } : null;
   oyuncu.gemiArmaYuk = aktifArmaOpt ? Math.max(1, (aktifArmaOpt.yelkenOlcek || 1) * (aktifArmaOpt.kat >= 2 ? 1.02 : .90)) : 1;
   const yeniAnahtar = aktifArmaOpt ? JSON.stringify(aktifArmaOpt) : 'klasik';
@@ -1368,7 +1370,7 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
     };
     env.takili.yelken = yeniYelken;
     yelkenFloatUygula(yeniYelken);
-    if (!profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
+    if (elitSinifGemiMi(model) && !profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
       profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:2`);
       profil.kaydet();
     }
@@ -1943,16 +1945,19 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
     FLOAT_KADEMELER.forEach((_, idx) => kademeSet.add(`${pkt.id}:${idx}`));
   }
   v.sahipYelkenKademeler = Array.from(kademeSet);
+  v.guverteler = Array(GUVERTE_SAYISI).fill(2);
   v.sahipZipkinSv = 5;
   v.cephane.demir = Math.max(v.cephane.demir || 0, 2000);
   v.cephane.kar = Math.max(v.cephane.kar || 0, 2000);
   v.cephane.fici = Math.max(v.cephane.fici || 0, 50);
   HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
   profil.kaydet();
+  const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
+  gemiModeliUygula(aktM, false, { yelkenKoru: true });
   env.toplariFulle(2);
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
   ses.seviye();
-  ganimetBildir('⚡ Admin: Tüm Gemiler, Elit Yelkenler, 25 İnci Top, Zıpkın, Altın/İnci & Kar Güllesi FULLENDİ!', '#ffe88a');
+  ganimetBildir('⚡ Admin: Tüm Gemiler, 10 İnci Güverte, Elit Yelkenler, İnci Toplar, Zıpkın, Altın/İnci & Kar Güllesi FULLENDİ!', '#ffe88a');
 });
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
@@ -2092,6 +2097,7 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 250; profil.veri.inci = 0; profil.veri.seviye = 1; profil.veri.xp = 0;
   profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
   profil.veri.sahipYelkenPaketleri = []; profil.veri.sahipYelkenKademeler = [];
+  profil.veri.guverteler = Array(GUVERTE_SAYISI).fill(0);
   profil.veri.skiller = { '0': 1 };
   profil.veri.cephane = { demir: 120, fici: 2 }; profil.kaydet();
   oyuncu.sk = skiller.statAl();

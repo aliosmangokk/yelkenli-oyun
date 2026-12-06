@@ -1,6 +1,6 @@
 import { AYAR } from '../../shared/sim.js';
 import {
-  MAX_BORDA_SLOT, GUVERTE_KADEMELER, guverteBonusHesapla,
+  MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
   topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla,
   elitSinifGemiMi, elitGemiyeSahipMi
@@ -15,7 +15,7 @@ import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, MAX_BORDA_SLOT, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
+export { kilitZincirImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -49,6 +49,24 @@ export const FLOAT_KADEMELER = [
   }
 ];
 export const FLOAT_SIRA = [2, 1, 0]; // Soldan sağa: Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış
+
+// Tek yetkili adım adım Elit Yelken kilit kuralı:
+// Bir sonraki seviyeyi açmak için önceki TÜM seviyelerin 3 kademesi (Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış) tamamlanmış olmalıdır!
+export function elitYelkenTamMi(paket, kademeSet) {
+  if (!paket || !kademeSet) return false;
+  return FLOAT_KADEMELER.every((_, i) => kademeSet.has(`${paket.id}:${i}`));
+}
+
+export function elitYelkenSiraAcikMi(paket, kademeSet, elitGemiVar) {
+  if (!elitGemiVar || !paket) return false;
+  const idx = OZEL_YELKEN_PAKETLERI.findIndex(x => x.id === paket.id);
+  if (idx < 0) return false;
+  if (idx === 0) return true;
+  for (let i = 0; i < idx; i++) {
+    if (!elitYelkenTamMi(OZEL_YELKEN_PAKETLERI[i], kademeSet)) return false;
+  }
+  return true;
+}
 
 // Mevcut dikey asılı sancak üzerinde TÜM kilitli seviyelerde (SV.2–SV.5) birebir aynı tutarlı demir zincir + pirinç kilit katmanı!
 function sancakKilitHTML() {
@@ -736,7 +754,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     tooltipKonumla(e, 'genis-yelken');
   }
   function kilitTooltipGoster(grup, idx, e) {
-    const gereken = idx < 6 ? 'Hızlı Korvet veya Ahşap Ek Güverte' : idx < 8 ? 'Savaş Kalyonu veya Ek Güverte' : idx < 10 ? '★ ELİT GEMİ (25 Top)' : '🛡 Ek Güverte [B] (+4/+8 Top)';
+    const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte [B]' : idx < 8 ? 'Savaş Kalyonu veya 🛡 Ek Güverte [B]' : idx < 10 ? '★ ELİT GEMİ (25 Top) veya 🛡 Ek Güverte' : '🛡 10 Seviye Ek Güverte [B] (+10/+20 Borda)';
     const gerekenOn = idx < 3 ? 'Hızlı Korvet (3 Ön)' : idx < 4 ? 'Savaş Kalyonu (4 Ön)' : '★ ELİT GEMİ (5 Ön)';
     tooltip.innerHTML = `
       <div class="tt-baslik"><b style="color:#ffd878">🔒 Kilitli Top Yuvası</b></div>
@@ -888,7 +906,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       <div class="mini-izgara${dikey ? ' dikey' : ''}"></div>`;
     kap.querySelector('[data-doldur]')?.addEventListener('click', () => bordaDoldur(grup));
     const izg = kap.querySelector('.mini-izgara');
-    liste.forEach((esya, idx) => {
+    const gosterLimit = grup === 'onToplar' || grup === 'yelkenler'
+      ? liste.length
+      : Math.min(liste.length, Math.max(acikLimit + (acikLimit < liste.length ? 2 : 0), 10));
+    liste.slice(0, gosterLimit).forEach((esya, idx) => {
       const kilitli = idx >= acikLimit;
       const cell = document.createElement('div');
       if (kilitli) {
@@ -1037,13 +1058,15 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     }
 
     if (statBar) {
+      const guv = guverteBonusHesapla(profil?.veri?.guverteler);
       const enCanCalma = Math.max(st.sol.canCalma, st.sag.canCalma, st.on.canCalma);
       const enZirh = Math.max(st.sol.zirhDelme, st.sag.zirhDelme, st.on.zirhDelme);
+      const toplamHiz = +(st.hizYuzde + (guv.hizYuzde || 0)).toFixed(1);
       statBar.innerHTML = `
         <div><span>İsabet / Kritik</span><b>%${st.sol.isabet} / %${st.sol.kritik}</b></div>
-        <div><span>Hız / Dönüş</span><b>+%${st.hizYuzde} / +%${st.donusYuzde}</b></div>
-        <div><span>Can Çalma</span><b>%${enCanCalma}</b></div>
-        <div><span>Zırh Delme</span><b>%${enZirh}</b></div>`;
+        <div><span>Hız / Dönüş</span><b>+%${toplamHiz} / +%${st.donusYuzde}</b></div>
+        <div><span>Can Çalma / Z.Delme</span><b>%${enCanCalma} / %${enZirh}</b></div>
+        <div><span>Güverte Hasar Engel</span><b style="color:#7ee4ff">%${guv.hasarEngel}</b></div>`;
     }
   }
 
@@ -1115,6 +1138,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   }
 
   function paketTak(paketId, idx = 0, bildir = true) {
+    if (paketId !== '__sade__') {
+      const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
+      if (!kademeSet.has(`${paketId}:${idx}`)) return false;
+    }
     const secilen = paketId === '__sade__' ? sadeYelkenUret() : paketYelkenUret(paketId, idx);
     takili.yelkenler = [secilen];
     aktifGorunumYelken = secilen;
@@ -1123,6 +1150,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     kaydet();
     yuvalariCiz();
     portreGuncelle?.();
+    return true;
   }
 
   function paketCacheAl(paketId) {
@@ -1147,12 +1175,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     const sv1Fiyat = FLOAT_KADEMELER[sv1Idx]?.fiyat ?? 250;
 
     const paketAcikMi = p => FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`));
-    const paketSiraAcikMi = p => {
-      if (!elitGemiVar) return false;
-      if (!p.elitSira || p.elitSira <= 1) return true;
-      const onceki = OZEL_YELKEN_PAKETLERI.find(x => x.elitSira === p.elitSira - 1);
-      return !onceki || paketAcikMi(onceki);
-    };
+    const paketSiraAcikMi = p => elitYelkenSiraAcikMi(p, kademeSet, elitGemiVar);
 
     // Seçili paket için en mantıklı varsayılan Float kademesini belirle (sıradaki yükseltme veya en yüksek açık)
     const buPaketAcikSira = paketSiraAcikMi(paket);
@@ -1188,7 +1211,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         ? 'Elit Gemi Gerekli'
         : siraAcik
         ? `Açılabilir · ${sv1Fiyat} İnci`
-        : `Önce ${p.elitSira - 1}. Seviye`;
+        : `Önce ${p.elitSira - 1}. Seviye (3/3)`;
 
       const bag = gi < gorunenPaketler.length - 1 ? (() => {
         const snr = gorunenPaketler[gi + 1];
@@ -1242,7 +1265,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     const sartHTML = !elitGemiVar
       ? `<div class="ylk-detay-sart kilit">⛓️ Elit Gemi Gerekli</div>`
       : !buPaketAcikSira
-      ? `<div class="ylk-detay-sart kilit">🔒 Önce ${paket.elitSira - 1}. Seviye Yelkeni Aç</div>`
+      ? `<div class="ylk-detay-sart kilit">🔒 Önce ${paket.elitSira - 1}. Seviyeyi Tamamla (3/3)</div>`
       : secTakiliMi
       ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Gemide Aktif</div>`
       : secSahipMi
@@ -1710,8 +1733,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   // Admin Test yardımcıları: aktif geminin tüm açık top yuvalarını ve 5 yelkeni tek tıkla fulle!
   function toplariFulle(sv = 2) {
-    takili.solToplar = Array.from({ length: 10 }, (_, i) => i < aktifKap.sol ? topUret(sv) : null);
-    takili.sagToplar = Array.from({ length: 10 }, (_, i) => i < aktifKap.sag ? topUret(sv) : null);
+    takili.solToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sol ? topUret(sv) : null);
+    takili.sagToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sag ? topUret(sv) : null);
     takili.onToplar  = Array.from({ length: 5 },  (_, i) => i < aktifKap.on  ? topUret(sv) : null);
     statlariBildir(false); kaydet(); ciz();
   }

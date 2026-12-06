@@ -8,7 +8,7 @@ import { HARITALAR, HARITA_PARCALARI, gecerliHaritaId } from '../../../shared/ha
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
 import {
-  GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
+  MAX_BORDA_SLOT, GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
 } from '../../../shared/ekipman.js';
 import { sunucuKaraKur } from '../../../shared/adaMaskeleri.js';
 import {
@@ -617,6 +617,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const ilkSkiller = skillAgaciDogrula(options?.skiller, ilkMaxKp, schema.seviye);
     const ilkGuv = guverteBonusHesapla(options?.guverteler);
     s.sk = skillStatHesapla(ilkSkiller);
+    s.guverteHizEk = ilkGuv.hizYuzde;
+    s.guverteHasarEngel = ilkGuv.hasarEngel;
     s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde) / 100));
     s.hp = s.maxHp;
     schema.maxHp = s.maxHp;
@@ -758,6 +760,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.guverteler = guverteBonusHesapla(veri.guverteler).duzeltilmis;
     }
     const guv = guverteBonusHesapla(oy.guverteler);
+    oy.s.guverteHizEk = guv.hizYuzde;
+    oy.s.guverteHasarEngel = guv.hasarEngel;
     const sk = oy.s.sk || skillStatHesapla(oy.skiller);
     const yeniMaxHp = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + ((sk.maxHpYuzde || 0) + guv.hpYuzde) / 100));
     const eskiMaxHp = oy.s.maxHp || 165;
@@ -802,8 +806,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (veri.bordalar && typeof veri.bordalar === 'object') {
-      const solKap = model.solKap + guv.solEk;
-      const sagKap = model.sagKap + guv.sagEk;
+      const solKap = Math.min(MAX_BORDA_SLOT, model.solKap + guv.solEk);
+      const sagKap = Math.min(MAX_BORDA_SLOT, model.sagKap + guv.sagEk);
       const sol = topListesiDogrula(veri.bordalar.sol, solKap);
       const sag = topListesiDogrula(veri.bordalar.sag, sagKap);
       const on = topListesiDogrula(veri.bordalar.on, model.onKap);

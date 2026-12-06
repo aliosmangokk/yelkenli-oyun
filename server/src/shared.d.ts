@@ -153,8 +153,14 @@ declare module "*shared/ekipman.js" {
     armaDna?: Record<string, any>;
   }>;
   export const MAX_BORDA_SLOT: number;
+  export const GUVERTE_SAYISI: number;
   export const GUVERTE_KADEMELER: Array<Record<string, any>>;
-  export function guverteBonusHesapla(guverteler?: any): { solEk: number; sagEk: number; topEk: number; hpYuzde: number; duzeltilmis: number[] };
+  export function guverteBonusHesapla(guverteler?: any): {
+    solEk: number; sagEk: number; topEk: number;
+    hizYuzde: number; hpYuzde: number; hasarEngel: number;
+    kuruluSayi: number; ahsapSayi: number; inciSayi: number;
+    duzeltilmis: number[];
+  };
   export function bordaStatHesapla(liste: any[], kapasite?: number): any;
   export function yelkenHizHesapla(yelkenListesi: any): number;
   export function yelkenDonusHesapla(yelkenListesi: any): number;

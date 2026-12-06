@@ -2,41 +2,58 @@ import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
 
 // Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + Güverte G1 Sistemi)
 // · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 74m) → Altın Top (Sv.2 · 1.400 Altın · 82m) → İnci Top (Sv.3 · 45 İnci · 108m · +%8 Zırh Delme)
-// · Güverte G1 Sistemi: 2 Yükseltilebilir Ek Güverte Yuvası (Ahşap 8.000 Altın +2 Top · Elit 180 İnci +4 Top + %6 Can)
-// · Maksimum 33 Top Yuvası (14 Sol + 14 Sağ + 5 Ön) · %4–%10 şanslı nadir özellikler
+// · 10 Seviyeli Ek Güverte Sistemi (Adım Adım 1 → 10):
+//   · Ahşap Güverte (Altın): +1 Sol / +1 Sağ Top · +%1 Hız · +%2 Gövde Canı · %0.5 Hasar Engelleme
+//   · İnci Güverte (İnci):   +2 Sol / +2 Sağ Top · +%2 Hız · +%4 Gövde Canı · %1.25 Hasar Engelleme
+// · Maksimum 65 Top Yuvası (30 Sol + 30 Sağ + 5 Ön) · %4–%10 şanslı nadir özellikler
 
-export const MAX_BORDA_SLOT = 14;
+export const MAX_BORDA_SLOT = 30;
+export const GUVERTE_SAYISI = 10;
 
 export const GUVERTE_KADEMELER = [
   {
-    sv: 1, id: 'ahsap', ad: 'Ahşap Ek Güverte', para: 'altin', fiyat: 8000,
-    solEk: 1, sagEk: 1, topEk: 2, hpYuzde: 0, renkKod: '#e2b874', kaliteSinif: 2,
-    aciklama: 'Geminin sancak ve iskele bordasına +1\'er (+2 toplam) ekstra top yuvası ekler. Yeni/orta oyuncular için ana Altın güç sıçramasıdır.'
+    sv: 1, id: 'ahsap', ad: 'Ahşap Güverte', para: 'altin', fiyat: 4500,
+    solEk: 1, sagEk: 1, topEk: 2, hizYuzde: 1, hpYuzde: 2, hasarEngel: 0.5,
+    renkKod: '#e2b874', kaliteSinif: 2,
+    aciklama: 'Güverte başı borda +1 top (+1 Sol · +1 Sağ), +%1 Hız, +%2 Gövde Canı ve %0.5 Hasar Engelleme sağlar.'
   },
   {
-    sv: 2, id: 'elit', ad: 'Abanoz & Fildişi Elit Güverte', para: 'inci', fiyat: 180,
-    solEk: 2, sagEk: 2, topEk: 4, hpYuzde: 6, renkKod: '#7ee4ff', kaliteSinif: 4,
-    aciklama: 'Sancak ve iskeleye +2\'şer (+4 toplam) top yuvası ve +%6 maksimum Gövde Canı kazandırır. 2 yuvada toplam +8 Top ve +%12 Can!'
+    sv: 2, id: 'inci', ad: 'İnci Güverte', para: 'inci', fiyat: 120,
+    solEk: 2, sagEk: 2, topEk: 4, hizYuzde: 2, hpYuzde: 4, hasarEngel: 1.25,
+    renkKod: '#7ee4ff', kaliteSinif: 4,
+    aciklama: 'Güverte başı borda +2 top (+2 Sol · +2 Sağ), +%2 Hız, +%4 Gövde Canı ve %1.25 Hasar Engelleme sağlar.'
   }
 ];
 
 export function guverteBonusHesapla(guverteler) {
-  const ham = Array.isArray(guverteler) ? guverteler : [0, 0];
-  const duzeltilmis = [
-    Math.max(0, Math.min(2, Math.floor(Number(ham[0]) || 0))),
-    Math.max(0, Math.min(2, Math.floor(Number(ham[1]) || 0)))
-  ];
-  let solEk = 0, sagEk = 0, topEk = 0, hpYuzde = 0;
-  for (let i = 0; i < 2; i++) {
-    const k = GUVERTE_KADEMELER.find(x => x.sv === duzeltilmis[i]);
+  const ham = Array.isArray(guverteler) ? guverteler : [];
+  const duzeltilmis = Array.from({ length: GUVERTE_SAYISI }, (_, i) =>
+    Math.max(0, Math.min(2, Math.floor(Number(ham[i]) || 0)))
+  );
+  // Sıralı bütünlük: önceki güverte kurulmadan sonraki güverte açık olamaz
+  for (let i = 1; i < GUVERTE_SAYISI; i++) {
+    if (duzeltilmis[i - 1] < 1) duzeltilmis[i] = 0;
+  }
+  let solEk = 0, sagEk = 0, topEk = 0, hizYuzde = 0, hpYuzde = 0, hasarEngel = 0;
+  let kuruluSayi = 0, ahsapSayi = 0, inciSayi = 0;
+  for (let i = 0; i < GUVERTE_SAYISI; i++) {
+    const sv = duzeltilmis[i];
+    if (sv < 1) continue;
+    const k = GUVERTE_KADEMELER.find(x => x.sv === sv);
     if (k) {
       solEk += k.solEk;
       sagEk += k.sagEk;
       topEk += k.topEk;
+      hizYuzde += k.hizYuzde;
       hpYuzde += k.hpYuzde;
+      hasarEngel += k.hasarEngel;
+      kuruluSayi++;
+      if (sv === 1) ahsapSayi++;
+      else if (sv === 2) inciSayi++;
     }
   }
-  return { solEk, sagEk, topEk, hpYuzde, duzeltilmis };
+  hasarEngel = +hasarEngel.toFixed(2);
+  return { solEk, sagEk, topEk, hizYuzde, hpYuzde, hasarEngel, kuruluSayi, ahsapSayi, inciSayi, duzeltilmis };
 }
 
 export const TOP_KATEGORILER = [
@@ -452,7 +469,7 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   // Her 3 Demir/Altın top için 1 gülle · Her 2 İnci top için 1 gülle (toplam hasar aynen korunur!)
   const inciSayi = toplar.filter(t => t.para === 'inci' || (t.sv || 1) >= 3).length;
   const altinSayi = toplar.length - inciSayi;
-  const gulleSayi = Math.max(1, Math.round(altinSayi / 3 + inciSayi / 2));
+  const gulleSayi = Math.max(1, Math.min(8, Math.round(altinSayi / 3 + inciSayi / 2)));
   const yogunluk = kapasite <= 5 ? 1.20 : 1.0;
   const gulleHasar = Math.max(3, Math.round((toplamHasar * yogunluk) / gulleSayi));
 
