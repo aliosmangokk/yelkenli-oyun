@@ -228,9 +228,9 @@ const env = envanterKur({
   },
   govdeTakildi(boya, ilk) {
     govdeBoyaUygula(boya);
-    // Elit boya renk seçicisi her kaydırmada tetiklenir → ağa 350ms sonra tek paket gider (diğer kaptanlar da aynı rengi görür)
+    // Gövde boyası değişiminde ağa 180ms sonra tek paket gider (tüm çevrimiçi kaptanlar aynı rengi anında görür)
     clearTimeout(boyaAgTm);
-    boyaAgTm = setTimeout(durumSimdiYolla, 350);
+    boyaAgTm = setTimeout(durumSimdiYolla, 180);
     if (!ilk) {
       ses.yelkenTak();
       bildirim = 'Gövde boyandı: ' + boya.ad;
@@ -1087,7 +1087,7 @@ ag = agKur({
         gemiOlcek: model.olcek || 1, saldiriSure: 0, dead: 0
       };
       u = {
-        id: o.id, ad: o.ad || 'Kaptan', pvp: true, grupId: o.grupId || '', ayniGrup: false,
+        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvp: true, grupId: o.grupId || '', ayniGrup: false,
         aoiAktif: false, s,
         tx: s.x, tz: s.z, th: s.h, tv: 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
@@ -1107,9 +1107,11 @@ ag = agKur({
         u.s.maxHp = maxHp;
         u.can.maxCanAyarla?.(maxHp);
       }
-      if (o.ad && o.ad !== u.ad) {
-        u.ad = o.ad;
-        u.can.adAyarla(o.ad);
+      if ((o.ad && o.ad !== u.ad) || ((o.muhur || '') !== (u.muhur || ''))) {
+        if (o.ad) u.ad = o.ad;
+        u.muhur = o.muhur || '';
+        const mTag = u.muhur && MUHUR_ROZET[u.muhur] ? `${MUHUR_ROZET[u.muhur].simge} ` : '';
+        u.can.adAyarla(mTag + (u.ad || 'Kaptan').toLocaleUpperCase('tr-TR'));
         grupPanelCiz();
       }
       if (o.gemiModeli && o.gemiModeli !== u.gemiModeli) {
@@ -1128,7 +1130,7 @@ ag = agKur({
         u.govdeBoya = o.govdeBoya || '';
       } else if (
         (o.yelkenPaket ?? '') !== u.yelkenPaket ||
-        Math.abs((o.yelkenFloat ?? .22) - u.yelkenFloat) > .02 ||
+        Math.abs((o.yelkenFloat ?? .22) - u.yelkenFloat) > .005 ||
         (o.yelken && o.yelken !== u.yelken)
       ) {
         u.yelkenPaket = o.yelkenPaket || '';
@@ -1164,7 +1166,7 @@ ag = agKur({
         gemiOlcek: model.olcek || 1, saldiriSure: 0, dead: o.dead || 0
       };
       u = {
-        id: o.id, ad: o.ad || 'Kaptan', pvp: true, grupId: o.grupId || '', ayniGrup: false,
+        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvp: true, grupId: o.grupId || '', ayniGrup: false,
         aoiAktif: true, s,
         tx: o.x, tz: o.z, th: o.h, tv: o.v || 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
@@ -1703,7 +1705,7 @@ tersane = tersaneKur({
     oyuncu.zipkinKritik = z.kritik || 5;
     oyuncu.zipkinZirhDelme = z.zirhDelme || 0;
   },
-  govdeDegisti: b => { if (b) govdeBoyaUygula(b); portreTazeleIstek(); env.vitrinYenile(); },
+  govdeDegisti: b => { if (b) govdeBoyaUygula(b); portreTazeleIstek(); env.vitrinYenile(); durumSimdiYolla(); },
   vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
   sansCekilisAc: sonuc => sancakSansAc(sonuc),
   ekonomiGuncelle: () => ekonomiUiGuncelle(),

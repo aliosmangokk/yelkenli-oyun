@@ -375,13 +375,67 @@ function gemiPrototipAl(model) {
   return proto;
 }
 
+// Paylaşımlı Prosedürel Gövde Boya Önbelleği: Hem model varsayılan boyası (Kuzey İmparatoru vb.) hem de
+// oyuncunun özel 3 renkli gövde boyası tüm uzak kaptan gemilerinde yerel gemiyle %100 birebir çizilir (Zero-GC!).
+const UZAK_PROSEDUR_BOYA_CACHE = new Map();
+function uzakProsedurBoyaSetAl(boya) {
+  if (!boya) {
+    return {
+      yan: HD_MESE_GOVDE,
+      guverte: HD_MESE_GUVERTE,
+      altin: SABIT.altin,
+      siyah: SABIT.siyah,
+      kahve: SABIT.kahve
+    };
+  }
+  const bitis = boya.bitis || 'eskitme';
+  const gov = (boya.govde || '#6a3c1d').toLowerCase();
+  const guv = (boya.guverte || gov).toLowerCase();
+  const ser = (boya.susleme || boya.serit || '#e5ba4c').toLowerCase();
+  const dir = (boya.direk || '#141214').toLowerCase();
+  const anahtar = `${bitis}|${gov}|${guv}|${ser}|${dir}`;
+  let set = UZAK_PROSEDUR_BOYA_CACHE.get(anahtar);
+  if (set) return set;
+
+  const gd = govdeDokusu({ ...boya, bitis, govde: gov, guverte: guv, serit: ser, susleme: ser, direk: dir });
+  gd.anisotropy = 8;
+  const yan = new THREE.MeshStandardMaterial({
+    map: gd,
+    roughness: bitis === 'lake' ? .38 : bitis === 'zirhli' ? .42 : .62,
+    metalness: bitis === 'zirhli' ? .34 : bitis === 'lake' ? .14 : .06
+  });
+  yan.polygonOffset = true;
+  yan.polygonOffsetFactor = 1;
+  yan.polygonOffsetUnits = 1;
+
+  const guvD = guverteDokusu(guv);
+  guvD.anisotropy = 8;
+  const guverte = new THREE.MeshStandardMaterial({ map: guvD, roughness: .90 });
+  guverte.polygonOffset = true;
+  guverte.polygonOffsetFactor = 1;
+  guverte.polygonOffsetUnits = 1;
+
+  const kahve = new THREE.MeshStandardMaterial({ color: new THREE.Color(guv).multiplyScalar(.72), roughness: .82 });
+  const altin = new THREE.MeshStandardMaterial({
+    color: ser,
+    metalness: bitis === 'zirhli' ? .72 : .58,
+    roughness: bitis === 'lake' ? .28 : .35
+  });
+  const siyah = new THREE.MeshStandardMaterial({ color: dir, roughness: .65 });
+
+  set = { yan, guverte, altin, siyah, kahve };
+  UZAK_PROSEDUR_BOYA_CACHE.set(anahtar, set);
+  return set;
+}
+
 export function uzakKaptanGemisi(_ana, opt = {}) {
   const model = GEMI_MODELLERI.find(x => x.id === opt.gemiModeli) || GEMI_MODELLERI[0];
   const proto = gemiPrototipAl(model);
   const m = proto.grup.clone();
-  // İzole HD meşe gövde & güverte + paylaşımlı GPU geometrileri + oyuncuya özel Float yelken materyalleri!
+  // İzole gövde/direk/süsleme slotları + paylaşımlı GPU geometrileri + oyuncuya özel Float yelken materyalleri!
   const ym = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, side: THREE.DoubleSide, alphaTest: .42 });
   const yd = new THREE.MeshStandardMaterial({ color: 0xdfd4bc, roughness: .9, side: THREE.DoubleSide });
+  const boyaSlotlari = { govdeler: [], yanlar: [], guverteler: [], altinlar: [], siyahlar: [], kahveler: [] };
   let bayrakMesh = null, bayrakGeo = null;
   m.traverse(o => {
     if (!o.isMesh) return;
@@ -398,17 +452,28 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
       o.receiveShadow = false;
     } else if (o.material === M.altin) {
       o.material = SABIT.altin;
+      boyaSlotlari.altinlar.push(o);
     } else if (o.material === M.siyah) {
       o.material = SABIT.siyah;
+      boyaSlotlari.siyahlar.push(o);
     } else if (o.material === M.kahve) {
       o.material = SABIT.kahve;
+      boyaSlotlari.kahveler.push(o);
+    } else if (o.material === M.yan) {
+      o.material = HD_MESE_GOVDE;
+      boyaSlotlari.yanlar.push(o);
+    } else if (o.material === M.guverte) {
+      o.material = HD_MESE_GUVERTE;
+      boyaSlotlari.guverteler.push(o);
     } else if (Array.isArray(o.material)) {
       o.material = [HD_MESE_GOVDE, HD_MESE_GOVDE, HD_MESE_GUVERTE, M.koyu, HD_MESE_GOVDE, HD_MESE_GOVDE];
+      boyaSlotlari.govdeler.push(o);
     }
   });
   m.scale.setScalar(model.olcek || 1);
   m.userData.yelkenMat = ym;
   m.userData.yelkenDuzMat = yd;
+  m.userData.boyaSlotlari = boyaSlotlari;
   m.userData.gemiObj = bayrakMesh && bayrakGeo ? { bayrak: bayrakMesh, bayrakG: bayrakGeo } : null;
   m.userData.modelId = model.id;
   uzakKaptanYelkenGuncelle(m, opt);
@@ -424,17 +489,33 @@ export function govdeBoyaCoz(kod) {
   return { id: 'elit_ozel', ad: 'Özel Elit Boya', bitis: bitis || 'zirhli', govde, guverte, serit, susleme: serit, direk: '#0e0c0d' };
 }
 
-// Uzak kaptanın 3D GLB gövdesini kendi gemisinde gördüğü boyayla (Elit özel boya veya modelin varsayılanı) birebir boyar.
-// GLB henüz yüklenmediyse yüklenince bu klona takılır; materyaller renk anahtarlı önbellekten paylaşılır (0 ekstra GPU materyali).
+// Uzak kaptanın hem 3D GLB hem prosedürel gövdesini (Kuzey İmparatoru, Kuzey Kalyonu, Elit Gemi vb.)
+// kendi gemisinde gördüğü özel boya veya modelin varsayılan boyasıyla birebir boyar.
 export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   const model = GEMI_MODELLERI.find(x => x.id === (mesh?.userData?.modelId || opt.gemiModeli));
+  const ozelBoya = govdeBoyaCoz(opt.govdeBoya);
+  const varsayilanBoya = model?.boya || model?.armaDna?.boya || null;
+  const etkinBoya = ozelBoya || varsayilanBoya;
+
+  // 1) Prosedürel gövde, güverte, şerit, direk ve süsleme materyalleri
+  const slot = mesh?.userData?.boyaSlotlari;
+  if (slot) {
+    const set = uzakProsedurBoyaSetAl(etkinBoya);
+    for (const g of slot.govdeler) g.material = [set.yan, set.yan, set.guverte, M.koyu, set.yan, set.yan];
+    for (const y of slot.yanlar) y.material = set.yan;
+    for (const d of slot.guverteler) d.material = set.guverte;
+    for (const a of slot.altinlar) a.material = set.altin;
+    for (const s of slot.siyahlar) s.material = set.siyah;
+    for (const k of slot.kahveler) k.material = set.kahve;
+  }
+
+  // 2) 3D GLB gövde varsa aynı boyayı GLB'ye de uygula
   const glbOpt = model?.armaDna?.glbGovde;
-  if (!glbOpt) return;
-  let govde = null;
-  mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });
-  if (!govde) return;
-  const boya = elitSinifGemiMi(model) ? govdeBoyaCoz(opt.govdeBoya) : null;
-  glbGovdeYerlestir(govde, { ...glbOpt, boya });
+  if (glbOpt) {
+    let govde = null;
+    mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });
+    if (govde) glbGovdeYerlestir(govde, { ...glbOpt, boya: ozelBoya });
+  }
 }
 
 // Suda yüzen altın parlayan ganimet sandığı (+ paylaşımlı geometriler → 0 geometri tekrarı!)

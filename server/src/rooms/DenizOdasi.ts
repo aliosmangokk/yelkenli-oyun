@@ -600,7 +600,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     schema.maxHp = Math.max(50, Math.round(s.maxHp || 100));
     schema.gemiModeli = model.id;
     schema.yelken = String(options?.yelken || '#dfd4bc').slice(0, 16);
-    schema.yelkenPaket = String(options?.yelkenPaket || '').slice(0, 24);
+    schema.yelkenPaket = String(options?.yelkenPaket || '').slice(0, 40);
     schema.yelkenFloat = clamp(Number(options?.yelkenFloat ?? 0.22), 0, 1);
     schema.govde = String(options?.govde || '#6a3c1d').slice(0, 16);
     schema.govdeBoya = govdeBoyaDogrula(options?.govdeBoya);
@@ -778,7 +778,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.schema.yelken = oy.yelken;
     }
     if (veri.yelkenPaket !== undefined) {
-      oy.yelkenPaket = String(veri.yelkenPaket || '').slice(0, 24);
+      oy.yelkenPaket = String(veri.yelkenPaket || '').slice(0, 40);
       oy.schema.yelkenPaket = oy.yelkenPaket;
     }
     if (veri.yelkenFloat !== undefined) {
