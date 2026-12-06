@@ -129,8 +129,13 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
   // Dinamik katman: dizi üretmeyen (Zero-GC) satır içi dönüşüm
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
+  let gx = 0, gz = 0, gR2 = 0;
+  const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
   function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240 }) {
     g.drawImage(statikCv, 0, 0);
+    // Yalnız ekranda görülen alan (görüş çemberi) çizilir: sunucunun ön-hazırlık bandındaki (≈450m) görünmeyen gemiler,
+    // limanında yeniden doğan batık gemiler vb. haritada "hayalet" olarak görünmez. Grup üyeleri her zaman görünür.
+    gx = oyuncu.x; gz = oyuncu.z; gR2 = gorusYaricap * gorusYaricap;
 
     // Hedef rota çizgisi
     if (hedef) {
@@ -143,6 +148,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     // Yüzen ganimet sandıkları (nabız atan altın / zümrüt)
     g.globalAlpha = .6 + .4 * Math.sin(t * 6);
     for (const s of sandiklar) {
+      if (!gorulur(s.x, s.z)) continue;
       g.fillStyle = s.nadir ? '#6effbe' : '#ffd65c';
       g.beginPath(); g.arc(mx(s.x), my(s.z), 3 * K, 0, 6.283); g.fill();
     }
@@ -150,12 +156,13 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Barut fıçıları
     for (const f of ficilar) {
+      if (!gorulur(f.x, f.z)) continue;
       g.fillStyle = '#ff6b4a'; g.fillRect(mx(f.x) - 1.5 * K, my(f.z) - 1.5 * K, 3 * K, 3 * K);
     }
 
     // Düşmanlar: yalnız görüş alanındakiler (AOI dışındakiler sunucudan konum almaz → sahte küme çizilmez!)
     for (const d of dusmanlar) {
-      if (d.s.hp <= 0 || d.aoiAktif === false) continue;
+      if (d.s.hp <= 0 || d.aoiAktif === false || !gorulur(d.s.x, d.s.z)) continue;
       const dx = mx(d.s.x), dy = my(d.s.z);
       const aile = d.aileId ? aileBul(d.aileId) : null;
       g.beginPath();
@@ -179,7 +186,9 @@ export function miniharitaKur({ canvas, tiklandi }) {
       for (const u of uzakOyuncular.values()) {
         if (!u.aoiAktif && !u.ayniGrup) continue;
         if ((u.s?.hp ?? 1) <= 0) continue;
-        const ux = mx(u.s ? u.s.x : u.x), uy = my(u.s ? u.s.z : u.z);
+        const uwx = u.s ? u.s.x : u.x, uwz = u.s ? u.s.z : u.z;
+        if (!u.ayniGrup && !gorulur(uwx, uwz)) continue;
+        const ux = mx(uwx), uy = my(uwz);
         g.beginPath(); g.arc(ux, uy, (u.ayniGrup ? 4.2 : 3.6) * K, 0, 6.283);
         g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff'; g.fill();
         g.strokeStyle = '#ffffff'; g.lineWidth = 1 * K; g.stroke();
