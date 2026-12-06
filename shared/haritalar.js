@@ -97,7 +97,7 @@ export const HARITALAR = {
     tipiDestek: true,
     auroraDestek: true,
     adalar: [
-      [-5,  -380, 118], // 0: Buzul Kraliyet Tersanesi (Tek Ana Liman · 370m)
+      [-5,  -380, 118], // 0: Buzul Kraliyet Tersanesi (Tek Ana Liman · 365m)
       [-375, -35,  96], // 1: Karlı Kale & Köprülü Deniz Feneri (285m)
       [360,  310,  94], // 2: Kuzey Kereste & Değirmen Köyü (270m)
       [355, -245,  88], // 3: Gözcü Hisarı & Balıkçı Koyu (255m)
@@ -105,7 +105,7 @@ export const HARITALAR = {
       [420,   35,  80]  // 5: Buzul Zirve Gözetleme Adası (225m)
     ],
     adaGorsel: [
-      { url: '/map2/liman1_buzul_tersanesi.webp',  genislik: 370, en: 3706, boy: 2035, ayna: true, karli: true },
+      { url: '/map2/liman1_buzul_tersanesi.webp',  genislik: 365, en: 3706, boy: 2035, ayna: true, karli: true },
       { url: '/map2/ada2_karli_kale_fener.webp',   genislik: 285, en: 3713, boy: 1883, ayna: true, karli: true },
       { url: '/map2/ada3_kereste_degirmen.webp',   genislik: 270, en: 3478, boy: 2039, ayna: true, karli: true },
       { url: '/map2/ada4_gozcu_hisar_balikci.webp',genislik: 255, en: 3229, boy: 2010, ayna: true, karli: true },

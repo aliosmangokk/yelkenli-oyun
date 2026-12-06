@@ -3,8 +3,8 @@ export const HAM_MASKELER_MAP2 = [
   {
     "x": -5,
     "z": -380,
-    "en": 370,
-    "boy": 203.1705,
+    "en": 365,
+    "boy": 200.425,
     "ayna": true,
     "kw": 240,
     "kh": 132,

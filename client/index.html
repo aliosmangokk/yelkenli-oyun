@@ -28,13 +28,30 @@ button:disabled,.kilitli{cursor:not-allowed !important}
 input[type="text"],textarea{cursor:text !important}
 #wrap{position:fixed;inset:0}
 
-/* ---- Üst Bilgi Şeridi (Oyma Demir & Antik Pirinç Tema) ---- */
-#ust{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none;color:var(--yazi);font-size:12.5px;text-shadow:0 1px 2px #000;z-index:8}
-#ust .kutu{background:linear-gradient(180deg,rgba(26,21,16,.88),rgba(13,11,9,.94));border:1px solid rgba(158,130,86,.58);box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),0 4px 12px rgba(0,0,0,.55);padding:5px 11px;border-radius:2px}
+/* ---- Sol Üst AoE2 Tarzı Oyma Ahşap & Antik Pirinç Kaynak / Seviye Barı (Seçenek A) ---- */
+#ust{position:fixed;top:12px;left:14px;right:14px;display:flex;gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;pointer-events:none;color:var(--yazi);font-size:12.5px;text-shadow:0 1px 2px #000;z-index:11}
+#ust .kutu{background:linear-gradient(180deg,rgba(26,21,16,.9),rgba(13,11,9,.95));border:1.5px solid rgba(166,130,68,.72);box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),0 6px 16px rgba(0,0,0,.68);padding:5px 11px;border-radius:3px}
 #ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
+#ekonomi-kutu.aoe-bar{display:inline-flex;align-items:center;padding:0;gap:0;overflow:hidden;border-radius:3px;
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2e2216 0%,#19120c 58%,#0e0a06 100%);
+  border:2px solid #a68144;outline:2px solid #090705;
+  box-shadow:0 10px 26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,228,162,.32)}
+.aoe-bolme{display:flex;align-items:center;gap:8px;padding:6px 13px;border-right:1px solid rgba(166,129,68,.38)}
+.aoe-bolme:last-child{border-right:none}
+.aoe-ikon{width:24px;height:24px;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 40% 35%,#3d2e1c,#140e08);border:1px solid #9e7a40;box-shadow:inset 0 0 6px rgba(0,0,0,.85)}
+.aoe-ikon.inci{background:radial-gradient(circle at 40% 35%,#1c3d4f,#09151d);border-color:#5eaec8}
+.aoe-etiket{font:600 9px/1 var(--serif);color:#b8a07a;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:2px}
+.aoe-deger{font:700 13.5px/1 var(--serif);color:#ffe8a8;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.aoe-deger.inci{color:#9ceeff}
+.aoe-sv{display:flex;flex-direction:column;gap:4px;min-width:128px}
+.aoe-sv-ust{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11.5px/1 var(--serif);color:#f6dfaa}
+.aoe-sv-ust small{font:600 10px/1 var(--serif);color:#cbb58b}
+.aoe-bar #xp-bar{width:100%;height:5px;border-radius:1px;background:#090705;border:1px solid #6e5530;overflow:hidden;display:block}
+.aoe-bar #xp-dolgu{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0);box-shadow:0 0 6px rgba(255,212,96,.75);transition:width .25s ease}
 
-/* ---- Sol Üst Yetenek Sistemi (Gönderdiğin Görseldeki Oyma Demir & Altında Ayrı Serif Tuş Kutusu Teması) ---- */
-#yetenekler{position:fixed;top:52px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
+/* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · Q / W / E) ---- */
+#yetenekler{position:fixed;top:68px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
 .yet{position:relative;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .yet-kutu{position:relative;width:66px;height:66px;border-radius:2px;overflow:hidden;box-sizing:border-box;
   border:2px solid #8a7350;
@@ -174,7 +191,7 @@ input[type="text"],textarea{cursor:text !important}
 .aaa-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 
 /* ---- Sol Taraf Grup & Hedef Paneli (Q/W/E/R Altında Alt Alta Hizalı) ---- */
-#sol-panel{position:fixed;top:184px;left:14px;width:292px;display:flex;flex-direction:column;gap:8px;z-index:11;pointer-events:none}
+#sol-panel{position:fixed;top:194px;left:14px;width:292px;display:flex;flex-direction:column;gap:8px;z-index:11;pointer-events:none}
 #grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .grup-kart{pointer-events:auto;padding:8px 10px;border-radius:4px;
   background:linear-gradient(180deg,rgba(18,28,26,.94),rgba(10,14,14,.96));
@@ -320,30 +337,29 @@ input[type="text"],textarea{cursor:text !important}
 .hedef-etiket{display:inline-block;padding:1.5px 5px;margin-right:5px;border-radius:2px;font:700 8.5px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;vertical-align:middle}
 .hedef-etiket.kilit{background:rgba(215,165,65,.28);border:1px solid #f0cb78;color:#ffe6a8}
 .hedef-etiket.saldiri{background:rgba(190,45,32,.36);border:1px solid #ff7d6b;color:#ffc4ba}
-.alt-kutu{position:relative;width:62px;height:62px;border-radius:4px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
-  background:radial-gradient(circle at 50% 35%,#1b140d,#0b0806 82%);
-  border:2px solid #8c6d3f;
-  box-shadow:inset 0 0 0 1px rgba(255,222,148,.22),inset 0 4px 10px rgba(0,0,0,.85),0 5px 12px rgba(0,0,0,.86);
-  transition:transform .14s cubic-bezier(.2,.9,.3,1),border-color .16s,box-shadow .16s}
+.alt-kutu{position:relative;width:64px;height:64px;border-radius:3px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;
+  background:radial-gradient(circle at 50% 42%,#3a2e22 0%,#1d1610 58%,#0b0806 100%);
+  border:2px solid #8a7350;outline:1.5px solid #0d0a07;
+  box-shadow:inset 0 0 0 1.5px #1c1610,inset 0 0 14px rgba(0,0,0,.86),0 6px 14px rgba(0,0,0,.85);
+  transition:transform .13s cubic-bezier(.2,.9,.3,1),border-color .15s,box-shadow .15s}
 .alt-kutu::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
-  background:linear-gradient(180deg,rgba(6,5,4,.58) 0%,rgba(6,5,4,0) 32%,rgba(6,5,4,0) 64%,rgba(6,5,4,.88) 100%);
-  box-shadow:inset 0 0 0 1px rgba(242,206,128,.18)}
-.alt-kutu:hover{border-color:#f5d27a;transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.92),0 0 16px rgba(240,192,94,.36)}
-.alt-kutu.secili{border-color:#ffd878;box-shadow:0 0 18px rgba(255,204,88,.62),inset 0 0 0 1.5px rgba(255,235,175,.6)}
-.alt-kutu.tamir{border-color:#5ea882}
-.alt-kutu.tamir.aktif{border-color:#98ffc8;box-shadow:0 0 20px rgba(90,235,165,.78);animation:aktifNabiz .8s infinite alternate}
-.alt-kutu.ruzgar{border-color:#5c9eb8}
+  background:linear-gradient(180deg,rgba(6,5,4,.42) 0%,rgba(6,5,4,0) 28%,rgba(6,5,4,0) 64%,rgba(6,5,4,.84) 100%);
+  box-shadow:inset 0 0 0 1px rgba(242,206,128,.16)}
+.alt-kutu:hover{border-color:#f5d27a;transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.92),0 0 16px rgba(240,192,94,.36),inset 0 0 12px rgba(240,192,94,.16)}
+.alt-kutu.secili{border-color:#ffd878;box-shadow:0 0 18px rgba(255,204,88,.58),inset 0 0 0 1px rgba(255,235,175,.55)}
+.alt-kutu.tamir.aktif,.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
 .alt-kutu.doluyor{border-color:#4c4338}
 .alt-kutu.doluyor img.alt-resim,.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.42)}
 .alt-kutu.doluyor .yet-yay{opacity:1;z-index:3}
 .alt-kutu.doluyor .yet-sure,.alt-kutu.aktif .yet-sure{opacity:1;transform:scale(1);font-size:17px;z-index:4}
 .alt-kutu img.alt-resim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s ease,filter .18s ease}
 .alt-kutu:hover img.alt-resim{transform:scale(1.08);filter:brightness(1.12)}
-.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:8px 10px 16px;box-sizing:border-box}
-.alt-no{position:absolute;left:3px;top:3px;min-width:14px;height:14px;padding:0 3px;border-radius:2px;
+.alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:9px 11px 17px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
+.alt-no{position:absolute;left:3px;top:3px;min-width:15px;height:15px;padding:0 3px;border-radius:2px;
   display:flex;align-items:center;justify-content:center;
-  background:rgba(8,6,4,.88);border:1px solid rgba(210,176,108,.6);
-  font:700 9.5px/1 var(--serif);color:#f5dfa8;z-index:5}
+  background:linear-gradient(180deg,#2a2118,#120e0a);border:1px solid rgba(210,176,108,.68);
+  font:700 9.5px/1 var(--serif);color:#f6e1ad;z-index:5}
+.alt-yukari-ok{position:absolute;left:21px;top:4px;z-index:5;font:700 7.5px/1 sans-serif;color:#f5d588;opacity:.92;pointer-events:none;text-shadow:0 1px 2px #000}
 .alt-etiket{position:absolute;left:2px;right:2px;bottom:3px;text-align:center;
   font:700 8.5px/1 var(--serif);letter-spacing:.5px;color:#f5e6c4;text-transform:uppercase;
   text-shadow:0 1px 2px #000,0 0 5px #000;z-index:5}
@@ -1383,14 +1399,13 @@ input[type="text"],textarea{cursor:text !important}
 .alt-yukari-ok{position:absolute;right:4px;top:3px;z-index:5;font:700 8px/1 sans-serif;color:#f5d588;opacity:.85;pointer-events:none;text-shadow:0 1px 2px #000}
 #gulle-secici-yukari{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:none;flex-direction:column-reverse;align-items:center;gap:6px;z-index:60;padding:6px;border-radius:6px;border:2px solid #9c7944;outline:2px solid #090705;background:linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);box-shadow:0 12px 28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,222,148,.2)}
 #gulle-secici-yukari.acik{display:flex}
-.gulle-sec-btn{position:relative;width:62px;height:62px;padding:0;border-radius:4px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;background:radial-gradient(circle at 50% 35%,#1b140d,#0b0806 82%);border:2px solid #8c6d3f;box-shadow:inset 0 0 0 1px rgba(255,222,148,.22),inset 0 4px 10px rgba(0,0,0,.85),0 5px 12px rgba(0,0,0,.86);transition:transform .14s cubic-bezier(.2,.9,.3,1),border-color .16s,box-shadow .16s}
-.gulle-sec-btn::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(6,5,4,.58) 0%,rgba(6,5,4,0) 32%,rgba(6,5,4,0) 64%,rgba(6,5,4,.88) 100%);box-shadow:inset 0 0 0 1px rgba(242,206,128,.18)}
+.gulle-sec-btn{position:relative;width:64px;height:64px;padding:0;border-radius:3px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,#3a2e22 0%,#1d1610 58%,#0b0806 100%);border:2px solid #8a7350;outline:1.5px solid #0d0a07;box-shadow:inset 0 0 0 1.5px #1c1610,inset 0 0 14px rgba(0,0,0,.86),0 6px 14px rgba(0,0,0,.85);transition:transform .13s cubic-bezier(.2,.9,.3,1),border-color .15s,box-shadow .15s}
+.gulle-sec-btn::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(6,5,4,.42) 0%,rgba(6,5,4,0) 28%,rgba(6,5,4,0) 64%,rgba(6,5,4,.84) 100%);box-shadow:inset 0 0 0 1px rgba(242,206,128,.16)}
 .gulle-sec-btn:hover:not(:disabled){border-color:#f5d27a;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.9),0 0 14px rgba(240,192,94,.36)}
 .gulle-sec-btn.aktif{border-color:#ffd878;box-shadow:0 0 16px rgba(255,204,88,.6),inset 0 0 0 1.5px rgba(255,235,175,.6)}
-.gulle-sec-btn.kar{background:radial-gradient(circle at 50% 35%,#132d3d,#08131c 82%);border-color:#4c94b0}
 .gulle-sec-btn.kar.aktif{border-color:#7ce4ff;box-shadow:0 0 18px rgba(100,224,255,.68),inset 0 0 0 1.5px rgba(176,244,255,.62)}
 .gulle-sec-btn:disabled{opacity:.38;filter:saturate(.25);cursor:not-allowed}
-.gulle-sec-btn svg{position:absolute;inset:0;width:100%;height:100%;padding:8px 10px 16px;box-sizing:border-box}
+.gulle-sec-btn svg{position:absolute;inset:0;width:100%;height:100%;padding:9px 11px 17px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
 .gulle-sec-btn .alt-stok{z-index:5}
 .gulle-sec-btn .alt-etiket{z-index:5}
 
@@ -1421,12 +1436,34 @@ input[type="text"],textarea{cursor:text !important}
 <div id="wrap"></div>
 <div id="kritik-flas"></div>
 <div id="hasar-katman"></div>
-<div id="ust" style="justify-content:center">
-<span class="kutu" id="ekonomi-kutu">
-  <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
-  <span>Altın <b id="ui-altin">250</b></span>
-  <span class="inci">İnci <b id="ui-inci">0</b></span>
-</span>
+<div id="ust">
+<div class="aoe-bar" id="ekonomi-kutu">
+  <div class="aoe-bolme">
+    <div class="aoe-sv">
+      <div class="aoe-sv-ust"><span id="ui-seviye">Sv.1</span><small id="ui-rutbe">Miço</small></div>
+      <span id="xp-bar"><span id="xp-dolgu"></span></span>
+    </div>
+  </div>
+  <div class="aoe-bolme">
+    <div class="aoe-ikon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/>
+        <circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/>
+        <path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div><span class="aoe-etiket">Altın</span><span class="aoe-deger" id="ui-altin">250</span></div>
+  </div>
+  <div class="aoe-bolme">
+    <div class="aoe-ikon inci">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/>
+        <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
+      </svg>
+    </div>
+    <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci" id="ui-inci">0</span></div>
+  </div>
+</div>
 <span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>
 </div>
 
@@ -1478,20 +1515,6 @@ input[type="text"],textarea{cursor:text !important}
     </div>
     <div class="yet-tus-alt">E</div>
     <span class="yet-ad">Sağ Borda</span>
-  </div>
-  <div class="yet kalkan" id="sk-r">
-    <div class="yet-kutu">
-      <svg viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="14" stroke="#b5946e" stroke-width="1.5" opacity=".75"/>
-        <path d="M24 7 V41 M7 24 H41" stroke="#b5946e" stroke-width="1.2" opacity=".65"/>
-        <path d="M24 10 L35 14.5 V24 C35 31 30 36 24 39 C18 36 13 31 13 24 V14.5 Z" fill="#3a231c" stroke="#e2c898" stroke-width="1.8"/>
-        <path d="M17 32 L32 16" stroke="#e8cfa0" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-      <div class="yet-yay"></div>
-      <div class="yet-sure"></div>
-    </div>
-    <div class="yet-tus-alt">R</div>
-    <span class="yet-ad">Kalkan</span>
   </div>
 </div>
 
@@ -1657,95 +1680,43 @@ input[type="text"],textarea{cursor:text !important}
   </svg>
 
   <div class="alt-slotlar">
-  <div class="alt-slot-sarma" id="alt-demir-sarma">
-    <div id="gulle-secici-yukari"></div>
-    <div class="alt-kutu secili" id="alt-demir" title="1: Gülle Seçici (Tıkla → Elindeki gülleleri yukarıdan seç!)">
-      <span class="alt-no">1</span>
-      <span class="alt-yukari-ok">▲</span>
-      <span class="alt-stok" id="stok-demir">120</span>
-      <svg viewBox="0 0 44 44" fill="none">
-        <defs>
-          <radialGradient id="ag-demir" cx="34%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#ebe0c8"/>
-            <stop offset="32%" stop-color="#8a7d6c"/>
-            <stop offset="72%" stop-color="#332e29"/>
-            <stop offset="100%" stop-color="#110e0c"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
-        <circle cx="22" cy="22" r="12" fill="url(#ag-demir)" stroke="#c2a062" stroke-width="1.3"/>
-        <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
-      </svg>
-      <span class="alt-etiket">Gülle</span>
-    </div>
-  </div>
-  <div class="alt-kutu" id="alt-zipkin" title="4: Leviathan Zıpkını (Kilitli hedefe yüksek delici darbe · Son vuruş ekstra Altın!)">
-    <span class="alt-no">4</span>
+  <!-- 1: KALKAN [1] -->
+  <div class="alt-kutu" id="alt-kalkan" title="1: Savunma Kalkanı (%65 hasar azaltma · İlk 0.75 sn Kusursuz Siper %85)">
+    <span class="alt-no">1</span>
     <svg viewBox="0 0 44 44" fill="none">
-      <path d="M11 33 L32 12" stroke="#9ee8ff" stroke-width="2.8" stroke-linecap="round"/>
-      <path d="M24 12 H32 V20" stroke="#e4fbff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M21 17 L27 23" stroke="#f0c878" stroke-width="2.2" stroke-linecap="round"/>
-      <circle cx="12" cy="32" r="2.6" fill="#c9a058"/>
+      <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="22" cy="20" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
-    <span class="alt-etiket">Zıpkın</span>
+    <span class="alt-etiket">Kalkan</span>
   </div>
-  <div class="alt-kutu ruzgar" id="alt-hiz" title="5: Rüzgâr Patlaması (6 sn +%38 hız)">
-    <span class="alt-no">5</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <path d="M7 17 H27 C31.5 17 33 11.5 28.5 10.5 C25.5 9.8 23.5 12 24.5 13.8" stroke="#9ef2ff" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M6 23.5 H31.5 C36 23.5 37 29.5 32.5 30.5 C29.5 31.2 27.5 29 28.5 27.2" stroke="#e4fbff" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M10 30 H23" stroke="#6cc8e8" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>
-    <div class="yet-yay"></div>
-    <div class="yet-sure"></div>
-    <span class="alt-etiket">Rüzgâr</span>
-  </div>
-  <div class="alt-kutu" id="alt-fici" title="6: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
-    <span class="alt-no">6</span>
+  <!-- 2: MAYIN [2] -->
+  <div class="alt-kutu" id="alt-fici" title="2: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
+    <span class="alt-no">2</span>
     <span class="alt-stok" id="stok-fici">2</span>
     <svg viewBox="0 0 44 44" fill="none">
-      <defs>
-        <linearGradient id="ag-fici" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#3a1c0d"/><stop offset="45%" stop-color="#844924"/><stop offset="100%" stop-color="#2c1408"/>
-        </linearGradient>
-      </defs>
-      <path d="M15 13 Q22 11 29 13 Q32 23 29 33 Q22 35 15 33 Q12 23 15 13 Z" fill="url(#ag-fici)" stroke="#dfb464" stroke-width="1.4"/>
-      <path d="M13.5 19 H30.5 M13.5 27 H30.5" stroke="#d93b2e" stroke-width="2.6"/>
-      <path d="M22 12 Q24 8 27 7" stroke="#e8cfa0" stroke-width="1.6" stroke-linecap="round"/>
-      <circle cx="28" cy="7" r="3" fill="#ffe678"/><circle cx="28" cy="7" r="1.4" fill="#fff"/>
+      <circle cx="22" cy="23" r="9.5" stroke="#f2cf7e" stroke-width="2.2"/>
+      <path d="M22 9 V13.5 M22 32.5 V37 M8 23 H12.5 M31.5 23 H36 M12.5 13.5 L15.5 16.5 M28.5 29.5 L31.5 32.5 M31.5 13.5 L28.5 16.5 M15.5 29.5 L12.5 32.5" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="22" cy="23" r="3" stroke="#ffe49c" stroke-width="1.8"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
-  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken, Toplar &amp; Gövde Boyası (Z)">
-    <span class="alt-no">Z</span>
-    <span id="alt-env-rozet">0</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <defs>
-        <linearGradient id="ag-sandik" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#8c5a2c"/><stop offset="100%" stop-color="#3d2410"/>
-        </linearGradient>
-      </defs>
-      <rect x="8" y="15" width="28" height="19" rx="2.5" fill="url(#ag-sandik)" stroke="#ebd08c" stroke-width="1.6"/>
-      <path d="M8 21.5 H36" stroke="#ebd08c" stroke-width="2"/>
-      <rect x="18.5" y="18.5" width="7" height="7" rx="1.2" fill="#ffe296" stroke="#241508" stroke-width="1.3"/>
-      <path d="M14 15 V11.5 C14 9.5 16.5 8.5 22 8.5 C27.5 8.5 30 9.5 30 11.5 V15" stroke="#d4b26e" stroke-width="2"/>
-    </svg>
-    <span class="alt-etiket">Envanter</span>
-  </div>
-  <div class="alt-kutu" id="alt-skill" style="border-color:#d8b460" title="Yetenek Ağacı &amp; Mühürler (K)">
+  <!-- 3: YETENEK [K] -->
+  <div class="alt-kutu" id="alt-skill" title="Yetenek Ağacı &amp; Mühürler (K)">
     <span class="alt-no">K</span>
     <span id="alt-skill-rozet">0</span>
     <svg viewBox="0 0 44 44" fill="none">
-      <path d="M22 7 L34 12 V22 C34 29.5 28.5 35 22 38 C15.5 35 10 29.5 10 22 V12 Z" fill="#2c1d10" stroke="#f0cf80" stroke-width="1.8"/>
-      <path d="M22 13 L25 19 L31 20 L26.5 24 L28 30 L22 27 L16 30 L17.5 24 L13 20 L19 19 Z" fill="#ffe07a" stroke="#4a2e10" stroke-width="1"/>
+      <path d="M22 7 L26 16.5 L36 17.5 L28.5 24 L30.8 34 L22 28.8 L13.2 34 L15.5 24 L8 17.5 L18 16.5 Z" stroke="#f2cf7e" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="22" cy="22" r="2.6" stroke="#ffe49c" stroke-width="1.7"/>
     </svg>
     <span class="alt-etiket">Yetenek</span>
   </div>
-  <div class="alt-kutu" id="alt-magaza" title="Demir Taç Tersanesi &amp; Mağaza (B)">
+  <!-- 4: TERSANE [B] (Orijinal Altın Çapa İkonu Korundu!) -->
+  <div class="alt-kutu" id="alt-magaza" title="Tersane &amp; Mağaza (B)">
     <span class="alt-no">B</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
@@ -1755,12 +1726,40 @@ input[type="text"],textarea{cursor:text !important}
     </svg>
     <span class="alt-etiket">Tersane</span>
   </div>
-  <div class="alt-kutu tamir" id="alt-tamir" title="Gemi Tamiri (8 — Savaş dışı hızlı, çatışmada kademeli)">
-    <span class="alt-no">8</span>
+  <!-- 5: ENVANTER [Z] -->
+  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken, Toplar, Gülleler &amp; Gövde Boyası (Z)">
+    <span class="alt-no">Z</span>
+    <span id="alt-env-rozet">0</span>
     <svg viewBox="0 0 44 44" fill="none">
-      <path d="M12 32 L26 18" stroke="#e4f2d8" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M23 11 L33 21 L29 25 L19 15 Z" fill="#7ce6b0" stroke="#0d261a" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M11 15 H19 M15 11 V19" stroke="#a8ffd2" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="8.5" y="15" width="27" height="19" rx="2.5" stroke="#f2cf7e" stroke-width="2.2"/>
+      <path d="M8.5 21.5 H35.5" stroke="#e4ba64" stroke-width="2"/>
+      <path d="M14.5 15 V11.5 C14.5 9.5 17 8.5 22 8.5 C27 8.5 29.5 9.5 29.5 11.5 V15" stroke="#e4ba64" stroke-width="2.1"/>
+      <rect x="19" y="19" width="6" height="6" rx="1" stroke="#ffe49c" stroke-width="1.8"/>
+    </svg>
+    <span class="alt-etiket">Envanter</span>
+  </div>
+  <!-- 6: GÜLLE [6] (Yukarı Açılır Gülle Seçici!) -->
+  <div class="alt-slot-sarma" id="alt-demir-sarma">
+    <div id="gulle-secici-yukari"></div>
+    <div class="alt-kutu secili" id="alt-demir" title="6: Gülle Seçici (Tıkla → Elindeki gülleleri yukarıdan seç!)">
+      <span class="alt-no">6</span>
+      <span class="alt-yukari-ok">▲</span>
+      <span class="alt-stok" id="stok-demir">120</span>
+      <svg viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+        <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <span class="alt-etiket">Gülle</span>
+    </div>
+  </div>
+  <!-- 7: TAMİR [R] -->
+  <div class="alt-kutu tamir" id="alt-tamir" title="R: Gemi Tamiri (Savaş dışı hızlı, çatışmada kademeli)">
+    <span class="alt-no">R</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M12 33 L26 19" stroke="#f2cf7e" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M22 11 L33 22 L29 26 L18 15 Z" stroke="#ffe49c" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M10.5 15.5 H17.5 M14 12 V19" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
     </svg>
     <div class="yet-yay"></div>
     <div class="yet-sure"></div>

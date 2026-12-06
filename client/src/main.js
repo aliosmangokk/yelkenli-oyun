@@ -39,7 +39,7 @@ const hud = document.getElementById('hud');
 const hudKutu = document.getElementById('hud-kutu');
 const mhAileBant = document.getElementById('mh-aile-bant');
 const mhBaslikEl = document.getElementById('mh-baslik');
-const uiSeviye = document.getElementById('ui-seviye'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
+const uiSeviye = document.getElementById('ui-seviye'), uiRutbe = document.getElementById('ui-rutbe'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
 const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci');
 const oyKaptanAd = document.getElementById('oy-kaptan-ad');
 const uiBolgeNam = document.getElementById('ui-bolge-nam');
@@ -185,7 +185,7 @@ function sandikTopla(idx) {
 }
 
 const gemiPortre = portreKur(R, ana.grup, document.getElementById('gemi-portre-cv'));
-hudIkonlariniUygula(R);
+// Alt bar artık Tersane stili saf altın çizgi SVG ikonları kullanır (eski renkli 3D/WebP kaplamaları basılmaz!)
 let aktifArmaOpt = null;
 let aktifArmaAnahtar = 'klasik';
 function portreAyar() {
@@ -1701,12 +1701,13 @@ yelkenGorselleriHazir(() => {
 function ekonomiUiGuncelle() {
   const v = profil.veri;
   const guncelAd = (v.ad || 'Kaptan').toLocaleUpperCase('tr-TR');
-  if (uiSeviye) uiSeviye.textContent = `Sv.${v.seviye} ${rutbeAdi(v.seviye)}`;
+  if (uiSeviye) uiSeviye.textContent = `Sv.${v.seviye}`;
+  if (uiRutbe) uiRutbe.textContent = rutbeAdi(v.seviye);
   const xpYuzde = Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
   if (uiXpDolgu) uiXpDolgu.style.width = xpYuzde;
   if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
-  if (uiAltin) uiAltin.textContent = String(v.altin);
-  if (uiInci) uiInci.textContent = String(v.inci);
+  if (uiAltin) uiAltin.textContent = Number(v.altin || 0).toLocaleString('tr-TR');
+  if (uiInci) uiInci.textContent = Number(v.inci || 0).toLocaleString('tr-TR');
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
   oyuncuG.can.adAyarla?.(guncelAd);
   const sd = document.getElementById('stok-demir'), sf = document.getElementById('stok-fici');
@@ -1729,21 +1730,17 @@ function ekonomiUiGuncelle() {
   skiller?.rozetGuncelle?.();
 }
 
-// ---- Alt Bar 1. Slottaki Gülle Kutucuğu → Yukarı Yönlü 62×62px Gülle Kutuları ----
+// ---- Alt Bar 6. Slottaki Gülle Kutucuğu → Yukarı Yönlü 64×64px Saf Altın/Buz Çizgi Kutuları ----
 const gulleSeciciEl = document.getElementById('gulle-secici-yukari');
 const GULLE_SVG = {
   demir: `<svg viewBox="0 0 44 44" fill="none">
-    <defs><radialGradient id="gs-demir" cx="34%" cy="30%" r="68%"><stop offset="0%" stop-color="#ebe0c8"/><stop offset="32%" stop-color="#8a7d6c"/><stop offset="72%" stop-color="#332e29"/><stop offset="100%" stop-color="#110e0c"/></radialGradient></defs>
-    <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
-    <circle cx="22" cy="22" r="12" fill="url(#gs-demir)" stroke="#c2a062" stroke-width="1.3"/>
-    <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
+    <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+    <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
   </svg>`,
   kar: `<svg viewBox="0 0 44 44" fill="none">
-    <defs><radialGradient id="gs-kar" cx="34%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="36%" stop-color="#b6f1ff"/><stop offset="74%" stop-color="#3ca4c8"/><stop offset="100%" stop-color="#123f58"/></radialGradient></defs>
-    <ellipse cx="22" cy="35" rx="12" ry="3.2" fill="rgba(40,190,240,.32)"/>
-    <circle cx="22" cy="21.5" r="13" fill="url(#gs-kar)" stroke="#9cf2ff" stroke-width="1.4"/>
-    <path d="M22 12.5v18M14.2 17l15.6 9M29.8 17l-15.6 9" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".82"/>
-    <ellipse cx="17" cy="15.5" rx="3.8" ry="2.2" transform="rotate(-28 17 15.5)" fill="#ffffff" opacity=".88"/>
+    <circle cx="22" cy="23" r="11.5" stroke="#9beeff" stroke-width="2.2"/>
+    <path d="M22 14 V32 M14.2 18.5 L29.8 27.5 M29.8 18.5 L14.2 27.5" stroke="#e4fbff" stroke-width="1.9" stroke-linecap="round"/>
   </svg>`
 };
 function gulleSeciciCiz() {
@@ -2175,17 +2172,18 @@ function gulleEkle(liste, y0, kaynak = null) {
   }
 }
 
-// ---- Sol Üst Yetenekler + Alt 8 Kutulu Bar ----
+// ---- Sol Üst Yetenekler (Q/W/E) + Alt 7 Kutulu Bar ----
 const yetUI = ['q', 'w', 'e', 'r'].reduce((acc, k) => {
   const el = document.getElementById('sk-' + k);
-  acc[k] = { el, yay: el.querySelector('.yet-yay'), sure: el.querySelector('.yet-sure'), oncekiDoluyor: false };
+  acc[k] = el ? { el, yay: el.querySelector('.yet-yay'), sure: el.querySelector('.yet-sure'), oncekiDoluyor: false } : null;
   return acc;
 }, {});
 function yetVur(k) {
-  const u = yetUI[k]; if (!u) return;
+  const u = yetUI[k]; if (!u || !u.el) return;
   u.el.classList.remove('vurdu'); void u.el.offsetWidth; u.el.classList.add('vurdu');
 }
 const altKutu = {
+  kalkan: document.getElementById('alt-kalkan'),
   demir: document.getElementById('alt-demir'),
   zincir: document.getElementById('alt-zincir'),
   alev: document.getElementById('alt-alev'),
@@ -2194,6 +2192,10 @@ const altKutu = {
   fici: document.getElementById('alt-fici'),
   tamir: document.getElementById('alt-tamir')
 };
+altKutu.kalkan?.addEventListener('click', () => {
+  if (ag.bagli) { if (oyuncu.hp > 0 && oyuncu.shCd <= 0) ag.yetenekYolla('kalkan'); return; }
+  if (kalkanAc(oyuncu)) ses.esyaSec('sec');
+});
 function muhimmatSec(tur) {
   if (tur !== 'demir' && (profil.veri.cephane[tur] || 0) <= 0) {
     ses.esyaSec('hata');
@@ -2373,12 +2375,11 @@ function yetSlotGuncelle(u, cd, max, aktif) {
 
 function yetGuncelle() {
   const bs = oyuncu.bordaStat;
-  yetSlotGuncelle(yetUI.q, oyuncu.solCd, bs?.sol?.dolum || AYAR.solBekleme, 0);
-  yetSlotGuncelle(yetUI.w, oyuncu.ortaCd, bs?.on?.dolum || AYAR.ortaBekleme, 0);
-  yetSlotGuncelle(yetUI.e, oyuncu.sagCd, bs?.sag?.dolum || AYAR.sagBekleme, 0);
-  yetSlotGuncelle(yetUI.r, oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh);
-  altSlotCdGuncelle(altKutu.zipkin, oyuncu.zipkinCd, AYAR.zipkinBekleme * (oyuncu.zipkinDolumC || 1), 0);
-  altSlotCdGuncelle(altKutu.hiz, oyuncu.hizCd, AYAR.hizBekleme, oyuncu.hizSure);
+  if (yetUI.q) yetSlotGuncelle(yetUI.q, oyuncu.solCd, bs?.sol?.dolum || AYAR.solBekleme, 0);
+  if (yetUI.w) yetSlotGuncelle(yetUI.w, oyuncu.ortaCd, bs?.on?.dolum || AYAR.ortaBekleme, 0);
+  if (yetUI.e) yetSlotGuncelle(yetUI.e, oyuncu.sagCd, bs?.sag?.dolum || AYAR.sagBekleme, 0);
+  if (yetUI.r) yetSlotGuncelle(yetUI.r, oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh);
+  altSlotCdGuncelle(altKutu.kalkan, oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh);
   altSlotCdGuncelle(altKutu.fici, oyuncu.ficiCd, AYAR.ficiBekleme, 0);
   altSlotCdGuncelle(altKutu.tamir, oyuncu.tamirCd, AYAR.tamirBekleme, oyuncu.tamir);
 }
@@ -2641,6 +2642,23 @@ const girdi = girdiKur(cv, C, {
   skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); skiller.acKapa(); },
   dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
   envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); },
+  gulleDegistir: () => {
+    const karVar = (profil.veri.cephane.kar || 0) > 0;
+    if (oyuncu.muhimmat === 'demir' && karVar) {
+      oyuncu.muhimmat = 'kar';
+      ekonomiUiGuncelle();
+      ses.esyaSec('sec');
+      ganimetBildir(`❄️ Kar Güllesi kuşanıldı (Stok: ${profil.veri.cephane.kar})`, '#8eeaff');
+    } else if (oyuncu.muhimmat === 'kar') {
+      oyuncu.muhimmat = 'demir';
+      ekonomiUiGuncelle();
+      ses.esyaSec('sec');
+      ganimetBildir(`● Standart Demir Gülle kuşanıldı (Stok: ${profil.veri.cephane.demir || 0})`, '#ffe088');
+    } else {
+      gulleSeciciCiz();
+      gulleSeciciEl?.classList.toggle('acik');
+    }
+  },
   muhimmat: tur => {
     if (tur === 'kar') {
       if ((profil.veri.cephane.kar || 0) <= 0) {
