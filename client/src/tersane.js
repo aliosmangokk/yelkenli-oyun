@@ -2,7 +2,7 @@ import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import {
-  kilitZincirImg, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
+  kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
@@ -464,29 +464,22 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       if (seciliGuverteIdx === null || seciliGuverteIdx < 0 || seciliGuverteIdx >= GUVERTE_SAYISI) {
         seciliGuverteIdx = siradakiBos >= 0 ? siradakiBos : GUVERTE_SAYISI - 1;
       }
-      const guverteSVG = (sv, kilitli) => {
-        const c = sv === 2 ? '#8ceeff' : sv === 1 ? '#f0c878' : kilitli ? '#6e5e46' : '#c8a464';
-        const bg = sv === 2
-          ? 'radial-gradient(circle at 50% 35%,rgba(44,122,160,.45),rgba(10,18,26,.95))'
-          : sv === 1
-          ? 'radial-gradient(circle at 50% 35%,rgba(148,96,36,.42),rgba(18,12,8,.95))'
-          : 'radial-gradient(circle at 50% 35%,rgba(54,40,26,.35),rgba(12,9,7,.96))';
-        return `<div class="guv-svg-wrap" style="background:${bg}">
-          <svg viewBox="0 0 64 64" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10 38 L54 38 L47 50 L17 50 Z" fill="${sv === 2 ? 'rgba(120,224,255,.16)' : sv === 1 ? 'rgba(240,198,116,.14)' : 'rgba(200,164,100,.06)'}"/>
-            <path d="M14 28 L50 28 L54 38 L10 38 Z"/>
-            <line x1="22" y1="28" x2="20" y2="50"/><line x1="32" y1="28" x2="32" y2="50"/><line x1="42" y1="28" x2="44" y2="50"/>
-            <circle cx="20" cy="33" r="2.2" fill="${c}"/><circle cx="32" cy="33" r="2.2" fill="${c}"/><circle cx="44" cy="33" r="2.2" fill="${c}"/>
-            ${sv === 2 ? `<path d="M32 10 L35 17 L42 18 L37 22 L38 26 L32 23 L26 26 L27 22 L22 18 L29 17 Z" fill="rgba(140,238,255,.35)"/>` : `<path d="M22 22 L42 22 M27 16 L37 16 M32 12 L32 28"/>`}
-          </svg>
-        </div>`;
+      const guverteGorsel = (sv, kilitli) => {
+        const src = sv === 2 ? guverteInciImg : guverteAhsapImg;
+        const alt = sv === 2 ? 'İnci Güverte' : 'Ahşap Güverte';
+        const stil = kilitli
+          ? 'filter:grayscale(62%) brightness(.46)'
+          : sv === 0
+          ? 'filter:saturate(.72) brightness(.74)'
+          : '';
+        return `<img src="${src}" alt="${alt}" draggable="false"${stil ? ` style="${stil}"` : ''}>`;
       };
       const kartlar = guv.duzeltilmis.map((sv, idx) => {
         const siraAcik = idx === 0 || guv.duzeltilmis[idx - 1] >= 1;
         const kilitli = !siraAcik && sv === 0;
         const secili = seciliGuverteIdx === idx;
         const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : siraAcik ? '#e2c488' : '#7b6b52';
-        const durumTxt = sv === 2 ? 'İnci' : sv === 1 ? 'Ahşap' : siraAcik ? 'Açılabilir' : 'Kilitli';
+        const durumTxt = sv === 2 ? 'İnci' : sv === 1 ? 'Ahşap' : siraAcik ? 'Açık' : 'Kilitli';
         const durumCls = sv === 2 ? 'takili' : sv === 1 ? 'acik' : siraAcik ? 'al' : '';
         const pips = `<span class="ylk-pip${sv >= 1 ? ' dolu' : ''}"></span><span class="ylk-pip${sv >= 2 ? ' dolu inci' : ''}"></span>`;
         const altStat = sv === 2
@@ -502,7 +495,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
           <div class="ylk-kare">
-            ${guverteSVG(sv, kilitli)}
+            ${guverteGorsel(sv, kilitli)}
             ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
           <div class="ylk-pips">${pips}</div>
@@ -530,7 +523,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         <div class="ylk-track" style="padding:10px 4px">${kartlar}</div>
         <div class="ylk-detay guv-detay" style="--renk:${sRenk};margin-top:8px">
           <span class="ylk-det-arma">✦</span>
-          <div class="ylk-detay-kare">${guverteSVG(sSv, !sAcik && sSv === 0)}</div>
+          <div class="ylk-detay-kare">${guverteGorsel(sSv, !sAcik && sSv === 0)}</div>
           <div class="ylk-detay-orta">
             <div class="ylk-detay-bas">
               <b style="color:${sRenk}">${sIdx + 1}. Güverte</b>

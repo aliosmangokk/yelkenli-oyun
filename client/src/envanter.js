@@ -8,14 +8,16 @@ import {
 import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_sv1.png';
 import topSv2Img from './assets/toplar/top_sv2.png';
-import topSv3Img from './assets/toplar/top_sv3.png';
+import topSv3Img from './assets/toplar/top_inci.webp';
 import topSv4Img from './assets/toplar/top_sv4.png';
 import topSv5Img from './assets/toplar/top_sv5.png';
+import guverteAhsapImg from './assets/guverte/guverte_ahsap.webp';
+import guverteInciImg from './assets/guverte/guverte_inci.webp';
 import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
+export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -427,8 +429,9 @@ export function esyaIkonSVG(esya) {
   }
   if (esya.tip === 'top') {
     const sv = esya.sv || 1;
-    const img = (esya.para === 'inci' || sv >= 3) ? topSv3Img : sv === 2 ? topSv2Img : topSv1Img;
-    return `<img class="top-ikon-img" src="${img}" alt="${esya.ad}" draggable="false">`;
+    const inciMi = esya.para === 'inci' || sv >= 3;
+    const img = inciMi ? topSv3Img : sv === 2 ? topSv2Img : topSv1Img;
+    return `<img class="top-ikon-img" src="${img}" alt="${esya.ad}" draggable="false"${inciMi ? ' style="width:100%;height:100%;object-fit:cover;border-radius:3px"' : ''}>`;
   }
   return '';
 }
