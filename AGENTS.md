@@ -48,12 +48,19 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   - **Sıkı Adım Adım Kilit (`elitYelkenSiraAcikMi` / `elitYelkenTamMi`):** Bir sonraki Elit Yelken seviyesini (`2.–10. Seviye`) açmak için önceki **tüm** seviyelerin 3 float kademesi (`3/3`, `Tersaneden Yeni Çıkmış`) tamamlanmış olmalıdır; `yelkenKademeAl` ve `paketTak` çift kilitlidir. *Neden:* Elit Gemi alan oyuncuların ara seviyeleri atlayıp doğrudan 10. seviyeye geçmesini engellemek için.
   - **Özel Koleksiyon & Kuzey Özel Gemiler (`elitSinifGemiMi` / `elitGemiyeSahipMi`):** Ana Elit Gemi ile aynı kategoridedir — Elit Yelken takabilir ve `[Z] → 🎨 Gövde Boyası` ile 3 renkli gövde boyasını online senkronlu kullanabilir. *Neden:* Koleksiyon/özel gemi alanların elit kozmetik haklarını korumak için.
   - **Online Elit Yelken Ön Flok & Arka Randa Eşitlemesi:** Uzak gemilerde (`uzakKaptanYelkenGuncelle`) ön dik ve arka yelkenler (`M.yelkenDuz`) yerel gemiyle birebir aynı baskın kumaş rengi (`gorselKumasRengi`), önbellekli kumaş dokusu (`flokDokusuAl`) ve yüzey/parıltı (`roughness: .56`, `metalness: .08`) değerleriyle çizilir. *Neden:* Uzak gemilerde `yd.map = null` ve statik `temelRenk` kaldığından farklı oyuncular aynı yelkeni farklı tonda görüyordu.
-- **10 Seviyeli Ek Güverte Sistemi (`shared/ekipman.js`, `shared/sim.js`, `server/src/rooms/DenizOdasi.ts`, `client/src/tersane.js`):**
+- **10 Seviyeli Ek Güverte Sistemi (`shared/ekipman.js`, `shared/sim.js`, `server/src/rooms/DenizOdasi.ts`, `client/src/tersane.js`, `client/src/main.js`):**
   - `GUVERTE_SAYISI = 10`, `MAX_BORDA_SLOT = 30` (Elit Gemi `10+10+5` + 10 İnci Güverte `+20/+20` = `65` top; salvo başı görsel mermi sayısı havuz güvenliği için max `8`, toplam hasar %100 korunur).
-  - 1. Seviyeden 10. Seviyeye sırayla kurulur (`5×2` V1 grid); her yuvada 2 seçenek vardır:
-    - **Ahşap Güverte (`4.500 Altın`):** Borda `+1` top (`+1 Sol / +1 Sağ`), `+%1` hız, `+%2` gövde canı, `%0.5` hasar engelleme (10/10'da `+10/+10 Top · +%10 Hız · +%20 Can · %5 Engel`).
-    - **İnci Güverte (`120 İnci`, Ahşaptan yükseltilebilir):** Borda `+2` top (`+2 Sol / +2 Sağ`), `+%2` hız, `+%4` gövde canı, `%1.25` hasar engelleme (10/10'da `+20/+20 Top · +%20 Hız · +%40 Can · %12.5 Engel`).
-  - `guverteHizEk` (`gemiAdim`) ve `guverteHasarEngel` (`isabet`) hem yerel simülasyonda hem 20 Hz Colyseus sunucusunda senkron çalışır. *Neden:* 2 yuvalı eski yapı yerine Elit Yelkenlerle birebir aynı 10 kademeli V1 ilerleme ve uzun vadeli Altın/İnci hedefi kurmak için.
+  - `5×2` V1 ızgarada (`1. Güverte`–`10. Güverte`, `.ylk-pips` noktaları yok) her yuvada 2 seçenek vardır:
+    - **Ahşap Güverte (`4.500 Altın`, `20 Batma`):** Borda `+1` top (`+1 Sol / +1 Sağ`), `+%1` hız, `+%2` gövde canı, `%0.5` hasar engelleme.
+    - **İnci Güverte (`120 İnci`, `60 Batma`, Ahşaptan yükseltilebilir):** Borda `+2` top (`+2 Sol / +2 Sağ`), `+%2` hız, `+%4` gövde canı, `%1.25` hasar engelleme.
+  - **Batma Dayanıklılığı & Bağımsız Yuvalar (`GUVERTE_DAYANIKLILIK`, `guverteCanlar`, `guverteBatmaAzalt`, `guverteSat`):** Her oyuncu batışında (çevrimiçi & çevrimdışı, `oyuncuBattiGuverteIsle`) kurulu güverteler `-1` düşer, `0`'a inen güverte otomatik batar. Kurulu güverteler birbirinden bağımsızdır (ön sıradaki yuva satılsa/batsa bile sonraki güverteler silinmez); boşa çıkan fazla toplar `fazlaToplariCantaAt()` ile güvenle çantaya alınır. Her kurulu güverte kalan dayanıklılığına orantılı iadeyle **`Güverteyi Sat`** ile satılabilir.
+  - **Sade Güverte Arayüzü:** `İnci Kurulu`, `Ahşap Kurulu`, `Üst Kademe` metinleri yasaktır. Satılan/boş yuvalar karartılmış siyah-beyaz zemin + **zincir katmanı (`⛓️`)** ve **`Kapalı`** etiketiyle gösterilir (kurulu Ahşap `20/20` ile karışmaz). Sağda yalnızca **`Toplam Kazanım`** paneli, altta **`X / 20`** veya **`X / 60 batmaya karşı dayanıklıdır.`** metni ve aksiyon butonları yer alır; tekli güverte statları hover tooltip ile gösterilir.
+  - `guverteHizEk` (`gemiAdim`) ve `guverteHasarEngel` (`isabet`) hem yerel simülasyonda hem 20 Hz Colyseus sunucusunda senkron çalışır.
+- **Envanter `[Z] → Toplar` (`78×78px` İstifli 3-Bölmeli Borda Sistemi — `client/src/envanter.js`, `client/index.html`):**
+  - Üstte 3 eşit bölme: **`Sol Borda`**, **`Orta Borda`**, **`Sağ Borda`** (başlıkta yalnızca borda adı + en sağda V1 `dolu / kapasite` rozeti; `[Q]/[W]/[E]`, `Hasar/Menzil` ve `Doldur` kalabalığı yok), altta **`Çanta Deposu`** (`cantaBosSlotAl` dinamik genişler, 65+ top taşmaz).
+  - Aynı tip toplar yan yana tekrar etmez; tek **`78×78px`** tam kare PBR ikonun sağ alt köşesinde adet rozeti (`.istif-sayi`) yazar.
+  - Kontroller: **Sağ tık** 1 adet çıkarır/takar (`Shift + Sağ tık` tüm istif); **Sol tık sürükle-bırak** (Çanta ↔ Borda, Borda ↔ Borda) birden fazla top taşırken V1 **Miktar Seçici** (`#top-aktar-modal`: kaydırıcı + `1 / Yarısı / Tümü`) açar (`Shift + Sürükle` doğrudan taşır).
+  - **Top Önizleme Tooltip & Punto Standardı:** `148×148px` büyük kare ikon, V1 `Georgia` + `-apple-system` puntoları (eski `--korsan` gotik fontu kullanılmaz), **`Top Başı Hasar`** (sapma yüzdesi yazılmaz), **`İsabet Yüzdesi`**, **`Kritik İsabet Olasılığı`** ve **`Kritik Hasar`** ayrı satırlarda gösterilir; `2 Top = 1 Gülle` ve `Sol tık sürükle...` ipucu satırları kaldırılmıştır. `[B]` ve `[Z]` bakiye barı AoE2 sade stilde yalnızca `Altın` ve `İnci` gösterir (`3. Seviye Denizci` gösterilmez).
 
 ## 4. Harita & Ada Kuralları
 - **Takımada Genişliği (Kare Harita Sınırı — Sabit):** **`1.200m × 1.200m`** (`HARITA_YARI = 600`, `x ∈ [-600, +600]`, `z ∈ [-600, +600]`) — tüm mevcut ve gelecek haritalar aynı kare kenar uzunluğuyla ve 3D görsel deniz sınır çizgisiyle üretilir.
@@ -78,6 +85,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 
 ## 6. Çalışma Tarzı & Git Güvenliği
 - **Önizleme & Seçenek Alışkanlığı (KRİTİK):** Büyük görsel, tasarım, ada, gemi veya mekanik değişikliklerinde tek taraflı uygulama yapma; **önce önizleme hazırla ve kullanıcıya seçenekler sun**, onay/seçim sonrası uygula.
+- **Hızlı İterasyon Akışı (KRİTİK):** Küçük arayüz/tasarım düzeltmelerini önce yerelde (`http://localhost:5173`, anlık Vite HMR) seri uygula; kullanıcı "canlıya al / yükle" dediğinde tek hamlede `npm run build` → seçili `git add` → `origin main` push → Render canlı yayın yap (küçük rötuşlarda gereksiz tarayıcı ekran görüntüsü ve tekrarlı Render beklemesi yapma).
 - **Dil:** Kısa, net, doğrudan Türkçe cevaplar; referans verilen dosyalar tıklanabilir `file://` bağlantılarıyla verilir.
 - **Tasarım Dili — `V1 Arayüz`, HUD & Punto Kararlılığı:**
   - Yetenek Ağacı `[K]`, Elit Yelkenler `[Z]`/`[B]`, 10 Seviye Güverteler `[B]` ve Tersane Gemiler `[B]` için kalıcı standart: oyma ahşap + antik pirinç çerçeve, `--v1-serif` (`Georgia`) Title Case başlıklar, `-apple-system` net gövde metni, altta barok pirinç detay/aksiyon bandı (`.ylk-detay` / `#sk-detay`).
@@ -87,9 +95,9 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   - **Onaylı Eşya İkon Tasarım Dili (Sinematik Koyu 3D PBR — Gelecek Tüm İtemler İçin Standart):**
     - Karikatürize/mobil dış çizgili ikonlar **asla** üretilmez; tüm eşya ikonları (`256×256` WebP, 1:1 tam kare dolgu, sıfır metin) oyunun koyu gerçekçi PBR diliyle üretilir: ıslak koyu meşe/abanoz kalaslar, dövme demir/bronz/gümüş metal patina ve koyu obsidyen (`#090c12`) üzerinde yüksek kontrastlı renkli ışık (Altın/Ahşap eşyalarda sıcak altın-kehribar `#ffbe48`, İnci eşyalarda parlak turkuaz-sedef `#7ee4ff`).
     - **Kilitli Referans İkonlar:**
-      - **Güverteler (`client/src/assets/guverte/`):** `guverte_inci.webp` (Seçenek 8 — içeriden turkuaz-inci ışıklı zırhlı lumboz & ıslak güverte kalaslarında top silueti) + `guverte_ahsap.webp` (birebir aynı açı ve siluetin sıcak altın-gün ışığı/fener yansımalı eşi).
-      - **3 Kademeli Top Seti (`client/src/assets/toplar/`, satın almada tam `78×78px` dolgu):**
-        - `top_demir.webp` (SV.1 Demir Top — ince/küçük kalibre sade dökme demir, sıfır parlama),
+      - **Güverteler (`client/src/assets/guverte/`):** `guverte_inci.webp` (Seçenek 8 — içeriden turkuaz-inci ışıklı heybetli zırhlı lumboz & ıslak güverte kalasları) + `guverte_ahsap.webp` (birebir aynı açı ve siluetin kasıtlı olarak daha sönük/mütevazı, küçük toplu, kısık loş ışıklı eşi — İnci Güverte belirgin şekilde hedef/ihtişam ürünü kalır).
+      - **3 Kademeli Top Seti (`client/src/assets/toplar/`, satın almada ve envanterde tam `78×78px` dolgu):**
+        - `top_demir.webp` (SV.1 Demir Top — başlangıç 4-libre küçük/mütevazı kalibre ham dökme demir, sıfır parlama),
         - `top_altin.webp` (SV.2 Altın Top — orta kalibre mütevazi mat eskitme bronz/altın, loş sıcak ışık),
         - `top_inci.webp` (SV.3 İnci Top / `İnci C` — **ANA REFERANS İKON**; iri heybetli kalibre, oymalı gümüş şeritler ve turkuaz-inci ışıklı namlu/sis).
     - **Kilitli `İnci Top` (`top_inci.webp`) Ana Tasarım Dili (Gelecek Tüm Top / Silah / Ekipman Serileri İçin Zorunlu Şablon):**
