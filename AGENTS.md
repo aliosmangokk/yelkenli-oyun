@@ -88,7 +88,10 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
     - Karikatürize/mobil dış çizgili ikonlar **asla** üretilmez; tüm eşya ikonları (`256×256` WebP, 1:1 tam kare dolgu, sıfır metin) oyunun koyu gerçekçi PBR diliyle üretilir: ıslak koyu meşe/abanoz kalaslar, dövme demir/bronz/gümüş metal patina ve koyu obsidyen (`#090c12`) üzerinde yüksek kontrastlı renkli ışık (Altın/Ahşap eşyalarda sıcak altın-kehribar `#ffbe48`, İnci eşyalarda parlak turkuaz-sedef `#7ee4ff`).
     - **Kilitli Referans İkonlar:**
       - **Güverteler (`client/src/assets/guverte/`):** `guverte_inci.webp` (Seçenek 8 — içeriden turkuaz-inci ışıklı zırhlı lumboz & ıslak güverte kalaslarında top silueti) + `guverte_ahsap.webp` (birebir aynı açı ve siluetin sıcak altın-gün ışığı/fener yansımalı eşi).
-      - **İnci Top (`client/src/assets/toplar/top_inci.webp`):** Seçenek 6 — paralel çift koyu çelik-gümüş bantlı top, parlayan sedef şeritli zırhlı güverte ve inci parıltılı gülle yığını.
+      - **3 Kademeli Top Seti (`client/src/assets/toplar/`, satın almada tam `78×78px` dolgu, 3'ü de aynı sağ-yukarı namlu yönünde & net kalibre hiyerarşisiyle):**
+        - `top_demir.webp` (SV.1 Demir Top — ince/küçük kalibre sade dökme demir, sıfır parlama),
+        - `top_altin.webp` (SV.2 Altın Top — orta kalibre mütevazi mat eskitme bronz/altın, loş sıcak ışık),
+        - `top_inci.webp` (SV.3 İnci Top / `İnci C` — iri heybetli kalibre, oymalı gümüş şeritler ve turkuaz-inci ışıklı namlu/sis).
     - *Neden:* `100×100px` kutucukta tek bakışta net okunurluk, `toplar/` + `hud/` + `skill-ikon/` paketleriyle %100 görsel bütünlük ve karanlık korsan atmosferini güçlendiren heyecan verici sinematik kontrast sağlar.
 - **Git Güvenliği:**
   - **Asla `git add -A` kullanma** — yalnızca üzerinde çalışılan dosyaları tek tek stage et.

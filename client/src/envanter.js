@@ -6,8 +6,8 @@ import {
   elitSinifGemiMi, elitGemiyeSahipMi
 } from '../../shared/ekipman.js';
 import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
-import topSv1Img from './assets/toplar/top_sv1.png';
-import topSv2Img from './assets/toplar/top_sv2.png';
+import topSv1Img from './assets/toplar/top_demir.webp';
+import topSv2Img from './assets/toplar/top_altin.webp';
 import topSv3Img from './assets/toplar/top_inci.webp';
 import topSv4Img from './assets/toplar/top_sv4.png';
 import topSv5Img from './assets/toplar/top_sv5.png';
@@ -429,9 +429,8 @@ export function esyaIkonSVG(esya) {
   }
   if (esya.tip === 'top') {
     const sv = esya.sv || 1;
-    const inciMi = esya.para === 'inci' || sv >= 3;
-    const img = inciMi ? topSv3Img : sv === 2 ? topSv2Img : topSv1Img;
-    return `<img class="top-ikon-img" src="${img}" alt="${esya.ad}" draggable="false"${inciMi ? ' style="width:100%;height:100%;object-fit:cover;border-radius:3px"' : ''}>`;
+    const img = (esya.para === 'inci' || sv >= 3) ? topSv3Img : sv === 2 ? topSv2Img : topSv1Img;
+    return `<img class="top-ikon-img" src="${img}" alt="${esya.ad}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:3px">`;
   }
   return '';
 }

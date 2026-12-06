@@ -432,7 +432,8 @@ input[type="text"],textarea{cursor:text !important}
 .mini-yuva.dolu{cursor:grab}
 .mini-yuva.dolu:hover{border-color:#ffe49c !important;transform:scale(1.07);z-index:2}
 .mini-yuva.hedef-ustu{border:2px solid #72ffb8 !important;background:#19342a;box-shadow:0 0 12px rgba(114,255,184,.5)}
-.mini-yuva svg,.mini-yuva .top-ikon-img{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.mini-yuva svg{width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.mini-yuva .top-ikon-img{width:100%;height:100%;object-fit:cover;pointer-events:none;display:block}
 .mini-etiket{position:absolute;right:2px;bottom:1px;font:800 8.5px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}
 .mini-yildiz{position:absolute;top:1px;right:2px;font-size:12px;line-height:1;color:#ffe259;text-shadow:0 0 6px #ff9d00,0 1px 2px #000;pointer-events:none;z-index:3}
 .mini-nadir{position:absolute;top:1px;right:3px;font-size:10px;line-height:1;text-shadow:0 0 5px currentColor,0 1px 2px #000;pointer-events:none;z-index:3}
@@ -699,9 +700,9 @@ input[type="text"],textarea{cursor:text !important}
 .ter-ust-not{padding:9px 13px;margin-bottom:12px;border-radius:4px;background:rgba(12,9,7,.82);border:1px solid rgba(180,148,92,.42);
   font:500 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd0b2}
 .ter-ust-not b{color:#ffe4a0;font-weight:700}
-.ter-ikon.kare-esya{width:78px;height:78px;padding:4px;border-radius:4px;box-sizing:border-box}
+.ter-ikon.kare-esya{width:78px;height:78px;padding:0;border-radius:4px;box-sizing:border-box;overflow:hidden}
 .ter-ikon.kare-esya.gemi-25d{width:98px;height:78px;padding:3px}
-.ter-ikon.kare-esya img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.ter-ikon.kare-esya img{width:100%;height:100%;object-fit:cover;border-radius:2px;display:block}
 .fv-aralik{position:absolute;left:6px;top:6px;padding:2px 6px;border-radius:2px;background:rgba(8,6,5,.82);
   border:1px solid rgba(205,172,110,.45);font:700 8.5px/1 -apple-system,sans-serif;color:#ebd8b2;z-index:3}
 /* Heybetli 2 Sütunlu Sinematik Gemi Vitrin Kartları */
@@ -760,8 +761,9 @@ input[type="text"],textarea{cursor:text !important}
 .ter-satir{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:2px;background:linear-gradient(180deg,#201a14,#120f0c);border:1.5px solid #6e5a3e}
 .ter-satir.ben{border-color:#72ffb8;background:linear-gradient(180deg,#1a3025,#101c16)}
 .ter-satir.gorev.hazir{border-color:#ffd56b;box-shadow:0 0 12px rgba(255,213,107,.25)}
-.ter-ikon{width:76px;height:76px;flex-shrink:0;border-radius:3px;background:radial-gradient(circle at 50% 45%,#221c16,#0d0b09);border:2px solid #756042;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.ter-ikon svg,.ter-ikon .top-ikon-img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.ter-ikon{width:78px;height:78px;flex-shrink:0;border-radius:4px;background:radial-gradient(circle at 50% 45%,#221c16,#0d0b09);border:2px solid #756042;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ter-ikon svg{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.ter-ikon .top-ikon-img{width:100%;height:100%;object-fit:cover;display:block}
 .ter-ikon.gemi-vitrin{width:116px;height:76px;border-width:2px;box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 4px 12px rgba(0,0,0,.6)}
 .ter-ikon.gemi-vitrin img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
 .ter-satir:hover .ter-ikon.gemi-vitrin img{transform:scale(1.07)}
