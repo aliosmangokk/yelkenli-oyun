@@ -1002,12 +1002,18 @@ export function canCubugu(_S, ayar = {}) {
     : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#f0d8a2" stroke-width="2.4" stroke-linecap="round"/><path d="M5 15l4 4M19 15l-4 4" stroke="#f0d8a2" stroke-width="2.6" stroke-linecap="round"/></svg>`;
   if (el && katman) {
     el.className = 'gemi-etiket';
-    el.innerHTML = `<div class="ge-kutu ${tip}">
-      <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
-      <div class="ge-bar-satir">
-        <div class="ge-madalyon">${armaSvg}</div>
+    if (tip === 'boss') {
+      const simge = opt.bossId === 'donmus_amiral_boss' ? '👑' : '☠️';
+      const kemerYazi = opt.unvan || '❄️ BOSS';
+      const kanatSvg = `<svg viewBox="0 0 28 52" aria-hidden="true"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#18242e" stroke="#8ad4ec" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0d151b" stroke="#c69a50" stroke-width="1.2"/></svg>`;
+      const armaKalkanSvg = `<svg viewBox="0 0 56 56" width="46" height="46" aria-hidden="true"><polygon points="28,2 44,10 54,28 44,46 28,54 12,46 2,28 12,10" fill="#14232e" stroke="#8ad4ec" stroke-width="2.5"/><polygon points="28,7 40,13 48,28 40,43 28,49 16,43 8,28 16,13" fill="#0c151c" stroke="#d8b062" stroke-width="1.4"/><text x="28" y="34" text-anchor="middle" font-size="20">${simge}</text></svg>`;
+      el.innerHTML = `<div class="ge-kutu boss ge-c1">
+        <span class="ge-c1-kanat sol">${kanatSvg}</span>
+        <span class="ge-c1-kanat sag">${kanatSvg}</span>
+        <div class="ge-c1-kemer">${kemerYazi}</div>
+        <div class="ge-c1-arma">${armaKalkanSvg}</div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
         <div class="ge-bar-cerceve">
-          <div class="ge-bar-centik"></div>
           <div class="ge-bar">
             <div class="ge-bar-iz"></div>
             <div class="ge-bar-dolgu"></div>
@@ -1016,10 +1022,28 @@ export function canCubugu(_S, ayar = {}) {
             <div class="ge-bar-flas"></div>
           </div>
         </div>
-        <div class="ge-percin"></div>
-      </div>
-      <div class="ge-alt-bar"><div class="ge-alt-dolgu"></div></div>
-    </div>`;
+        <div class="ge-alt-bar"><div class="ge-alt-dolgu"></div></div>
+      </div>`;
+    } else {
+      el.innerHTML = `<div class="ge-kutu ${tip}">
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
+        <div class="ge-bar-satir">
+          <div class="ge-madalyon">${armaSvg}</div>
+          <div class="ge-bar-cerceve">
+            <div class="ge-bar-centik"></div>
+            <div class="ge-bar">
+              <div class="ge-bar-iz"></div>
+              <div class="ge-bar-dolgu"></div>
+              <div class="ge-bar-tamir"></div>
+              <div class="ge-bar-seg"></div>
+              <div class="ge-bar-flas"></div>
+            </div>
+          </div>
+          <div class="ge-percin"></div>
+        </div>
+        <div class="ge-alt-bar"><div class="ge-alt-dolgu"></div></div>
+      </div>`;
+    }
     katman.appendChild(el);
     kutuEl = el.firstElementChild;
     adEl = el.querySelector('.ge-ad');
@@ -1030,7 +1054,7 @@ export function canCubugu(_S, ayar = {}) {
     altBarEl = el.querySelector('.ge-alt-bar');
     altDolguEl = el.querySelector('.ge-alt-dolgu');
     adEl.textContent = ad;
-    hpEl.textContent = `${maxCan} / ${maxCan}`;
+    hpEl.textContent = tip === 'boss' ? `${maxCan.toLocaleString('tr-TR')} / ${maxCan.toLocaleString('tr-TR')}` : `${maxCan} / ${maxCan}`;
   }
 
   let hp = 1, hayalet = 1, bekle = 0, parla = 0, darbeT = 0;
@@ -1059,7 +1083,9 @@ export function canCubugu(_S, ayar = {}) {
     const kritik = v > 0 && v <= .26;
     if (kritik !== sonKritik) { sonKritik = kritik; kutuEl.classList.toggle('kritik', kritik); }
     if (tamirAktif !== sonTamir) { sonTamir = tamirAktif; kutuEl.classList.toggle('tamir', tamirAktif); }
-    const yazi = `${Math.ceil(v * maxCan)} / ${maxCan}`;
+    const yazi = tip === 'boss'
+      ? `${Math.ceil(v * maxCan).toLocaleString('tr-TR')} / ${maxCan.toLocaleString('tr-TR')}`
+      : `${Math.ceil(v * maxCan)} / ${maxCan}`;
     if (yazi !== sonHpYazi) { sonHpYazi = yazi; hpEl.textContent = yazi; }
     if (kilitli !== sonKilit) { sonKilit = kilitli; kutuEl.classList.toggle('kilitli', kilitli); }
     const altAcik = kalkanOran > .005 || tamirAktif;

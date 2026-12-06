@@ -1087,13 +1087,21 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     const sv = esya.sv || 1;
     const kalite = esya.para === 'inci' || sv >= 3 ? 3 : sv === 2 ? 2 : 1;
     const kutu = document.createElement('div');
-    kutu.className = `top-istif-kutu kalite-${kalite}`;
+    const yeniMi = kaynak === 'canta' && profil?.yeniMi?.('toplar', istif.anahtar);
+    kutu.className = `top-istif-kutu kalite-${kalite}${yeniMi ? ' yeni-parilti' : ''}`;
     kutu.draggable = true;
     const nadirRozet = esya.ozellik
       ? `<span class="istif-nadir" style="color:${esya.ozellik.renk}" title="Nadir: ${esya.ozellik.ad}">✦</span>`
       : '';
-    kutu.innerHTML = `${esyaIkonSVG(esya)}${nadirRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
-    kutu.addEventListener('mouseenter', e => tooltipGoster(esya, e, istif.adet));
+    const yeniRozet = yeniMi ? `<span class="yeni-rozet">YENİ</span>` : '';
+    kutu.innerHTML = `${esyaIkonSVG(esya)}${yeniRozet}${nadirRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
+    const yeniTemizle = () => {
+      if (kaynak === 'canta' && profil?.yeniGoruldu?.('toplar', istif.anahtar)) {
+        kutu.classList.remove('yeni-parilti');
+        kutu.querySelector('.yeni-rozet')?.remove();
+      }
+    };
+    kutu.addEventListener('mouseenter', e => { yeniTemizle(); tooltipGoster(esya, e, istif.adet); });
     kutu.addEventListener('mousemove', e => tooltipGoster(esya, e, istif.adet));
     kutu.addEventListener('mouseleave', tooltipGizle);
     kutu.addEventListener('dragstart', e => {
@@ -1472,13 +1480,15 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${p.renkKod}"><span class="ylk-bag-hat"></span><small>${paketAcikMi(snr) ? '✓' : '→'}</small></div>`;
       })() : '';
 
-      return `<button type="button" class="ylk-kart${seciliMi ? ' secili' : ''}${takiliMi ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-ylk-paket="${p.id}" style="--renk:${p.renkKod}">
+      const yeniYlk = profil?.yeniMi?.('yelkenler', p.id);
+      return `<button type="button" class="ylk-kart${seciliMi ? ' secili' : ''}${takiliMi ? ' takili' : ''}${kilitli ? ' kilitli' : ''}${yeniYlk ? ' yeni-parilti' : ''}" data-ylk-paket="${p.id}" style="--renk:${p.renkKod}">
         <div class="ylk-kart-ust">
           <b style="color:${acikSayi > 0 || siraAcik ? p.renkKod : '#8c7a5f'}">${p.elitSira}. Seviye</b>
           <span class="ylk-durum ${durumCls}">${durumTxt}</span>
         </div>
         <div class="ylk-kare">
           ${imgUrl ? `<img src="${imgUrl}" alt="${p.ad}" draggable="false" style="${acikSayi > 0 ? '' : 'filter:grayscale(45%) brightness(.68)'}">` : ''}
+          ${yeniYlk ? `<span class="yeni-rozet">YENİ</span>` : ''}
           ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
         </div>
         <div class="ylk-pips">${pips}</div>
@@ -1587,11 +1597,21 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       floatVitriniCiz();
     }));
 
-    floatVitrinEl.querySelectorAll('[data-ylk-paket]').forEach(btn => btn.addEventListener('click', () => {
-      vitrinPaketId = btn.dataset.ylkPaket;
-      vitrinFloatIdx = null;
-      floatVitriniCiz();
-    }));
+    floatVitrinEl.querySelectorAll('[data-ylk-paket]').forEach(btn => {
+      const pid = btn.dataset.ylkPaket;
+      btn.addEventListener('mouseenter', () => {
+        if (profil?.yeniGoruldu?.('yelkenler', pid)) {
+          btn.classList.remove('yeni-parilti');
+          btn.querySelector('.yeni-rozet')?.remove();
+        }
+      });
+      btn.addEventListener('click', () => {
+        profil?.yeniGoruldu?.('yelkenler', pid);
+        vitrinPaketId = pid;
+        vitrinFloatIdx = null;
+        floatVitriniCiz();
+      });
+    });
 
     floatVitrinEl.querySelectorAll('[data-ylk-fl]').forEach(btn => btn.addEventListener('click', () => {
       vitrinFloatIdx = Number(btn.dataset.ylkFl);
@@ -1938,6 +1958,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     }
     kutular[bos] = temiz;
     koleksiyonAcEsya(temiz); koleksiyonKaydet();
+    if (!sessiz) {
+      if (temiz.tip === 'top') profil?.yeniIsaretle?.('toplar', topIstifAnahtari(temiz));
+      else if (temiz.tip === 'yelken') profil?.yeniIsaretle?.('yelkenler', temiz.paketId || temiz.gorselId || temiz.id);
+    }
     if (!acik) okunmamis++;
     kaydet(); ciz();
     if (!sessiz) {

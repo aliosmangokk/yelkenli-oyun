@@ -29,6 +29,7 @@ export function profilKur({ bildir, sesSeviye }) {
     gemiModeli: 'salopa',
     govdeBoya: null,
     sahipGemiler: ['salopa'],
+    yeniGorulmemis: { toplar: [], gemiler: [], yelkenler: [] },
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
     cephane: { demir: 150, kar: 0, fici: 2 },
@@ -64,6 +65,10 @@ export function profilKur({ bildir, sesSeviye }) {
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
+      if (!p.yeniGorulmemis || typeof p.yeniGorulmemis !== 'object') p.yeniGorulmemis = { toplar: [], gemiler: [], yelkenler: [] };
+      for (const k of ['toplar', 'gemiler', 'yelkenler']) {
+        if (!Array.isArray(p.yeniGorulmemis[k])) p.yeniGorulmemis[k] = [];
+      }
       if (!Array.isArray(p.sahipYelkenPaketleri)) p.sahipYelkenPaketleri = [];
       if (!Array.isArray(p.sahipYelkenKademeler)) p.sahipYelkenKademeler = [];
       p.guverteler = guverteBonusHesapla(p.guverteler).duzeltilmis;
@@ -107,6 +112,26 @@ export function profilKur({ bildir, sesSeviye }) {
     }
   }
 
+  function yeniIsaretle(grup, anahtar) {
+    if (!anahtar || !p.yeniGorulmemis?.[grup]) return;
+    if (!p.yeniGorulmemis[grup].includes(anahtar)) {
+      p.yeniGorulmemis[grup].push(anahtar);
+      kaydet();
+    }
+  }
+  function yeniMi(grup, anahtar) {
+    return !!(anahtar && p.yeniGorulmemis?.[grup]?.includes(anahtar));
+  }
+  function yeniGoruldu(grup, anahtar) {
+    const arr = p.yeniGorulmemis?.[grup];
+    if (!arr || !anahtar) return false;
+    const i = arr.indexOf(anahtar);
+    if (i < 0) return false;
+    arr.splice(i, 1);
+    kaydet();
+    return true;
+  }
+
   function gemiSec(id) {
     if (!p.sahipGemiler.includes(id)) return false;
     p.gemiModeli = id;
@@ -135,6 +160,7 @@ export function profilKur({ bildir, sesSeviye }) {
     p.sahipGemiler.push(id);
     p.gemiModeli = id;
     p.govdeBoya = null; // Yeni alınan her gemi varsayılan Katran & Bakır gövde ile başlar
+    yeniIsaretle('gemiler', id);
     kaydet();
     return { ok: true, model: m };
   }
@@ -144,6 +170,7 @@ export function profilKur({ bildir, sesSeviye }) {
     if (!m) return { ok: false };
     if (p.sahipGemiler.includes(id)) return { ok: true, zaten: true, model: m };
     p.sahipGemiler.push(id);
+    yeniIsaretle('gemiler', id);
     kaydet();
     return { ok: true, yeni: true, model: m };
   }
@@ -155,6 +182,7 @@ export function profilKur({ bildir, sesSeviye }) {
     if (p.inci < pkt.fiyat) return { ok: false, hata: `Yetersiz İnci! (${pkt.fiyat} İnci gerekli)` };
     p.inci -= pkt.fiyat;
     p.sahipYelkenPaketleri.push(id);
+    yeniIsaretle('yelkenler', id);
     kaydet();
     return { ok: true, paket: pkt };
   }
@@ -185,6 +213,7 @@ export function profilKur({ bildir, sesSeviye }) {
     if (p.inci < ucret) return { ok: false, hata: `Yetersiz İnci! (${ucret} İnci gerekli)` };
     p.inci -= ucret;
     p.sahipYelkenKademeler.push(anahtar);
+    yeniIsaretle('yelkenler', paketId);
     kaydet();
     return { ok: true, paket: pkt, kademe: k };
   }
@@ -259,7 +288,7 @@ export function profilKur({ bildir, sesSeviye }) {
       bildir?.(`✓ ${g.ad} ödülü alındı (+${g.altin} Altın, +${g.inci} İnci, +${g.xp} XP)`, '#ffd874');
       return true;
     },
-    gemiAl, gemiSec, gemiHediyeAc,
+    gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,
     guverteAl(slotIdx, hedefSv) {
       const idx = Math.floor(Number(slotIdx));
       if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) return { ok: false, hata: 'Geçersiz güverte yuvası' };
@@ -442,14 +471,15 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           return `<div class="ylk-bag${acikHat ? ' acik' : ''}" style="--renk:${m.renkKod}"><span class="ylk-bag-hat"></span><small>${sahipSet.has(snr.id) ? '✓' : '→'}</small></div>`;
         })() : '';
 
-        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${aktif ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
+        const yeniGemi = profil.yeniMi?.('gemiler', m.id);
+        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${aktif ? ' takili' : ''}${kilitli ? ' kilitli' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
           <div class="ylk-kart-ust">
             <b style="color:${m.renkKod}">${gemiGrup === 'ana' ? `ADIM ${gi + 1}` : `KOLEKSİYON ${gi + 1}`}</b>
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
           <div class="ylk-kare" style="background:radial-gradient(circle at 50% 38%,#163340,#081218)">
             ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false" style="object-fit:cover">` : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 13px/1 var(--v1-serif);color:${m.renkKod}">⚓</span>`}
-            ${m.anaElit ? `<span style="position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.84);border:1px solid #ffe278;font:800 9px/1.1 -apple-system,sans-serif;color:#ffe278">★ ELİT</span>` : ''}
+            ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : (m.anaElit ? `<span style="position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.84);border:1px solid #ffe278;font:800 9px/1.1 -apple-system,sans-serif;color:#ffe278">★ ELİT</span>` : '')}
             ${kilitli ? `<span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
           <div class="ylk-pips">${pips}</div>
@@ -536,10 +566,20 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         seciliGemiId = null;
         ciz();
       }));
-      icerik.querySelectorAll('[data-gemi-sec]').forEach(btn => btn.addEventListener('click', () => {
-        seciliGemiId = btn.dataset.gemiSec;
-        ciz();
-      }));
+      icerik.querySelectorAll('[data-gemi-sec]').forEach(btn => {
+        const gid = btn.dataset.gemiSec;
+        btn.addEventListener('mouseenter', () => {
+          if (profil.yeniGoruldu?.('gemiler', gid)) {
+            btn.classList.remove('yeni-parilti');
+            btn.querySelector('.yeni-rozet')?.remove();
+          }
+        });
+        btn.addEventListener('click', () => {
+          profil.yeniGoruldu?.('gemiler', gid);
+          seciliGemiId = gid;
+          ciz();
+        });
+      });
       icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
         const sonuc = profil.gemiAl(b.dataset.gemial);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }

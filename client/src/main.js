@@ -138,7 +138,15 @@ function npcNesneKur(t, ph = 0) {
   return {
     id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, offlineOnly: true,
     odul: t, s, tx: s.x, tz: s.z, th: s.h, tv: 0, aoiAktif: true, mesh, halka,
-    can: canCubugu(S, { tip: t.tip === 'boss' ? 'boss' : 'dusman', ad: t.ad, maxCan: t.maxHp || 100 }),
+    can: canCubugu(S, {
+      tip: t.tip === 'boss' ? 'boss' : 'dusman',
+      ad: t.ad,
+      maxCan: t.maxHp || 100,
+      bossId: t.id || '',
+      unvan: t.id === 'donmus_amiral_boss' ? '👑 SV.9 GECE YARISI BÜYÜK BOSS'
+        : t.id === 'karli_fiyort_boss' ? '❄️ SV.8 KARLI BOSS'
+        : (t.tip === 'boss' ? `☠️ SV.${t.sv || 8} AMİRAL BOSS` : '')
+    }),
     kalkan: kalkanBalonu(S, aile ? aile.halkaRenk : t.tip === 'boss' ? 0xffb838 : 0xff4a3a)
   };
 }
@@ -3691,7 +3699,7 @@ function adim(dt) {
     d.halka.visible = s.hp > 0 && !kilitBu && !env.acik && !tersane.acik;
     d.can.s.visible = s.hp > 0 && !env.acik && !tersane.acik;
     d.halka.position.set(s.x, eh + .75, s.z);
-    canBariOturt(d.can, s.x, eh, s.z, s.tip === 'boss' ? 24 : s.tip === 'buyuk' ? 21 : s.tip === 'kraken' ? 13.5 : 18);
+    canBariOturt(d.can, s.x, eh, s.z, s.tip === 'boss' ? 22 * (s.gemiOlcek || 1.5) : s.tip === 'buyuk' ? 21 : s.tip === 'kraken' ? 13.5 : 18);
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitBu, t: T });
     const bazHalka = s.tip === 'kraken' ? 1 : (s.gemiOlcek || 1);
     d.halka.scale.setScalar(bazHalka * (d === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));

@@ -347,6 +347,46 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu.darbe .ge-bar-cerceve{box-shadow:0 0 16px rgba(255,216,96,.92),0 3px 10px rgba(0,0,0,.92)}
 .ge-kutu.darbe{transform:translate(-50%,-100%) scale(1.07)}
 .ge-kutu.kilitli.darbe{transform:translate(-50%,-100%) scale(1.13)}
+/* C1 · İmparatorluk Buzul Zırhı & Çift Kanatlı Kalkan (Boss 3D Can Barı — Mavili Tema) */
+.ge-kutu.boss.ge-c1{
+  width:294px;padding:9px 16px 10px 46px;border-radius:4px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 14px,rgba(0,0,0,.12) 14px 16px),
+    linear-gradient(180deg,#23313d 0%,#131b22 52%,#0a0e12 100%);
+  border:2px solid #8ad4ec;
+  box-shadow:inset 0 1px 0 rgba(220,250,255,.55),inset 0 -2px 5px rgba(0,0,0,.85),
+    0 0 0 2px #070b0e,0 0 0 3.5px rgba(176,136,68,.55),0 0 24px rgba(96,210,255,.32),0 10px 24px rgba(0,0,0,.92);
+}
+.ge-kutu.boss.ge-c1.kilitli::before,.ge-kutu.boss.ge-c1.kilitli::after{display:none}
+.ge-c1-kanat{position:absolute;top:50%;transform:translateY(-50%);width:22px;height:44px;pointer-events:none}
+.ge-c1-kanat svg{width:100%;height:100%;display:block}
+.ge-c1-kanat.sol{left:-20px}.ge-c1-kanat.sag{right:-20px;transform:translateY(-50%) scaleX(-1)}
+.ge-c1-kemer{
+  position:absolute;left:50%;top:-11px;transform:translateX(-50%);
+  padding:2px 10px;border-radius:3px;white-space:nowrap;
+  background:linear-gradient(180deg,#3a2714,#1a1109);border:1.5px solid #e6be6c;color:#ffe6a2;
+  font:800 8.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:1px;text-transform:uppercase;
+  box-shadow:0 3px 9px rgba(0,0,0,.9);
+}
+.ge-c1-arma{
+  position:absolute;left:-13px;top:50%;transform:translateY(-50%);
+  width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.95));pointer-events:none;
+}
+.ge-kutu.boss.ge-c1 .ge-ust{margin-top:2px;margin-bottom:5px;padding:0;gap:6px}
+.ge-kutu.boss.ge-c1 .ge-ad{font:700 12.5px/1.1 var(--v1-serif,Georgia,serif);color:#f0faff;text-shadow:0 2px 4px #000;letter-spacing:.2px;text-transform:none}
+.ge-kutu.boss.ge-c1 .ge-hp-yazi{font:700 10.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#9ce8ff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.ge-kutu.boss.ge-c1 .ge-bar-cerceve{padding:0;border-radius:3px;background:#060a0e;border:1.5px solid #69a4be;box-shadow:inset 0 2px 6px #000}
+.ge-kutu.boss.ge-c1 .ge-bar{width:100%;height:12px;border-radius:2px;background:#060a0e}
+.ge-kutu.boss.ge-c1 .ge-bar-dolgu{
+  background:linear-gradient(180deg,#6ce0ff 0%,#2292be 52%,#0e4a6b 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(230,252,255,.75),0 0 12px rgba(90,218,255,.55);
+}
+.ge-kutu.boss.ge-c1 .ge-bar-seg{
+  background:repeating-linear-gradient(90deg,transparent 0 24%,rgba(0,0,0,.42) 24% 25%) !important;
+  opacity:1 !important;
+}
+.ge-kutu.boss.ge-c1.kilitli{border-color:#ffe39a;box-shadow:inset 0 1px 0 rgba(255,240,190,.6),0 0 0 2px #070b0e,0 0 28px rgba(120,225,255,.55),0 12px 26px rgba(0,0,0,.95)}
 .ge-percin{width:0;height:0;margin-left:1px;flex-shrink:0;
   border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5.5px solid #d4b578;
   filter:drop-shadow(0 1px 2px #000)}
@@ -1133,6 +1173,13 @@ input[type="text"],textarea{cursor:text !important}
 .ylk-kare img{width:100%;height:100%;object-fit:cover;display:block}
 .ylk-kare .ylk-zincir,.ylk-detay-kare .ylk-zincir{position:absolute;inset:0;opacity:.88;pointer-events:none}
 .ylk-kare-kilit{position:absolute;top:4px;right:4px;font-size:10px;background:rgba(0,0,0,.82);padding:1px 4px;border-radius:3px;border:1px solid #7a6039}
+/* Tarz 1 · Antik Pirinç Mühür + Nefes Parıltısı (Yeni alınan / düşen eşya rozeti — bir kez görünce silinir) */
+@keyframes pirincNefes{0%,100%{box-shadow:0 0 0 1.5px #ffd978,0 0 12px rgba(255,204,88,.45)}50%{box-shadow:0 0 0 1.5px #fff2be,0 0 18px rgba(255,214,108,.78)}}
+.yeni-parilti{border-color:#ffd978 !important;animation:pirincNefes 2.2s ease-in-out infinite}
+.yeni-rozet{position:absolute;left:4px;top:4px;z-index:5;padding:2px 6px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(180deg,#d8962c,#7d470d);border:1px solid #ffe79e;color:#fff9e4;
+  font:800 9.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.6px;
+  text-shadow:0 1px 2px #000;box-shadow:0 2px 6px rgba(0,0,0,.88)}
 .ylk-pips{position:relative;z-index:2;margin-top:-7px;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#130d08;border:1px solid #8e7042}
 .ylk-pip{width:8px;height:8px;border-radius:50%;background:#1a130c;border:1px solid #7b6340}
 .ylk-pip.dolu{background:#ffe27a;border-color:#fff7d0;box-shadow:0 0 6px #ffbe42}
