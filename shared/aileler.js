@@ -1,6 +1,8 @@
 // Batık İmparatorluk (Seçenek 4) — Yaşayan Korsan Aileleri & Ada Kale Savunma Kayıt Defteri.
 // Modüler yapı: İleride NPC Ailesi Simülatörü'nden çıkacak özel temalar doğrudan KORSAN_AILELERI dizisine takılabilir.
-import { ADALAR } from './sim.js';
+import { ADALAR, aktifHaritaAl } from './sim.js';
+import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
+import { haritaBul } from './haritalar.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
@@ -190,7 +192,7 @@ export const KORSAN_AILELERI = [
   }
 ];
 
-export const AILE_BY_ID = Object.fromEntries(KORSAN_AILELERI.map(a => [a.id, a]));
+export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE].map(a => [a.id, a]));
 
 export function aileBul(aileId) {
   return (aileId && AILE_BY_ID[aileId]) || null;
@@ -220,9 +222,18 @@ export function korsanNamiUnvan(nam = 0) {
   return 'Tanınmayan Kaptan';
 }
 
-export function bolgeBilgisiBul(x, z, limandaFn) {
+export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
+  const hid = haritaId || aktifHaritaAl();
+  const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : '#72ffb8', aile: null, mesafe: 0 };
+  }
+  if (hid === 'map2') {
+    const dMerkez = Math.hypot(x, z);
+    if (dMerkez < 165) {
+      return { tip: 'acik', ad: 'Buzul Çemberi · Fiyort Merkezi', altAd: 'TSİ 00:00 Donmuş Filo Alanı', renkHex: '#84e8ff', aile: null, mesafe: dMerkez };
+    }
+    return { tip: 'acik', ad: 'Donmuş Kuzey Fiyordu', altAd: 'Kuzey Suları · PvP Serbest', renkHex: '#9cebff', aile: null, mesafe: dMerkez };
   }
   let enYakin = null;
   let enD = 1e9;

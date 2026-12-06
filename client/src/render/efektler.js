@@ -645,12 +645,15 @@ export function efektlerKur(S) {
         }
       }
     },
-    // 1-C: Keskin, parlak altın-beyaz tracer izi
-    gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false) {
+    // 1-C: Keskin, parlak altın-beyaz tracer izi (Kar Güllesi için bembeyaz kar tozu & buz kristali izi!)
+    gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false, karMi = false) {
       const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(8, Math.round(L / .85)));
       for (let i = 1; i <= n; i++) {
         const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
-        if (agir) {
+        if (karMi) {
+          puf2({ x, y, z, vy: .18, tile: T_YUMUSAK, c: 0xffffff, c2: 0xd4f0ff, s: agir ? .92 : .64, s2: agir ? 1.65 : 1.18, L: .32 + R() * .10, o: .86, add: false, egri: 0 });
+          if (R() < .42) puf2({ x, y, z, vx: (R() - .5) * 2.2, vy: .4 + R() * 1.1, vz: (R() - .5) * 2.2, tile: T_YUMUSAK, c: 0xffffff, c2: 0xe6f6ff, s: .28, s2: .52, L: .34, g: .45, o: .82, add: true, egri: 0 });
+        } else if (agir) {
           puf2({ x, y, z, vy: .45, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
           if (R() < .35) puf2({ x, y, z, vx: (R() - .5) * 2.0, vy: .9 + R() * 1.6, vz: (R() - .5) * 2.0, c: 0xffb84a, s: .22, L: .35, g: .6, add: true, egri: 0 });
         } else {

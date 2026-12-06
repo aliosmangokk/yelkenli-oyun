@@ -426,6 +426,28 @@ export function sesKur() {
         zarf(g, t + .24, .012, .22 / (idx + 1), 2.5 - idx * .35);
         o.connect(g); g.connect(canZ); o.start(t + .24); o.stop(t + 2.65);
       });
+    },
+    // Donmuş Kuzey Fiyordu — Gece Yarısı Saat Kulesi Çanı (3 derin tunç çan vuruşu)
+    saatKulesiCani() {
+      if (!hazir('saat_can', 1.2)) return;
+      const t = ctx.currentTime, z = zincir(0.95, { yankiPay: 0.95 });
+      for (let v = 0; v < 3; v++) {
+        const t0 = t + v * 1.15;
+        [130.8, 261.6, 392.0, 523.2].forEach((fr, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = idx === 0 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(fr, t0);
+          o.frequency.exponentialRampToValueAtTime(fr * 0.992, t0 + 2.2);
+          zarf(g, t0, 0.015, 0.24 / (idx + 1), 2.1 - idx * 0.28);
+          o.connect(g); g.connect(z); o.start(t0); o.stop(t0 + 2.25);
+        });
+      }
+    },
+    // Donmuş Kuzey Fiyordu — Tipi Rüzgâr Uğultusu
+    tipiRuzgar() {
+      if (!hazir('tipi_ruzgar', 2.0)) return;
+      const t = ctx.currentTime, z = zincir(0.75, { yankiPay: 0.7 });
+      gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 520, frBitis: 240, q: 2.2, tepe: 0.55, a: 0.35, sure: 2.4, hiz: 0.45 });
     }
   };
 }

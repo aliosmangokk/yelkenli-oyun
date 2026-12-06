@@ -1,6 +1,8 @@
 // Sunucu-taraflı piksel-doğru ada siluet maskeleri (Map 1 · 4K · client/src/render/dunya.js ile birebir eşleşir)
 // Otomatik üretildi: 6 adet 4K ada × 240px 1-bit kuru-kara maskesi + ayna/kamera izdüşüm vektörleri.
-import { karaAyarla, ADALAR } from './sim.js';
+import { karaAyarla } from './sim.js';
+import { HARITALAR } from './haritalar.js';
+import { HAM_MASKELER_MAP2 } from './adaMaskeleriMap2.js';
 
 const SAG_X = -0.9778024140774095;
 const SAG_Z = 0.20952908873087345;
@@ -71,6 +73,7 @@ const HAM_MASKELER = [
 ];
 
 let kuruldu = false;
+const onbellekTest = new Map();
 
 function b64Coz(b64) {
   if (typeof Buffer !== 'undefined') {
@@ -82,13 +85,12 @@ function b64Coz(b64) {
   return out;
 }
 
-export function sunucuKaraKur() {
-  if (kuruldu) return;
-  kuruldu = true;
-  const veri = HAM_MASKELER.map((m, i) => ({
+function haritaKaraFnUret(hamListe, haritaId) {
+  const adalar = HARITALAR[haritaId]?.adalar || [];
+  const veri = hamListe.map((m, i) => ({
     adaIdx: i,
-    x: ADALAR[i]?.[0] ?? m.x,
-    z: ADALAR[i]?.[1] ?? m.z,
+    x: adalar[i]?.[0] ?? m.x,
+    z: adalar[i]?.[1] ?? m.z,
     en: m.en,
     boy: m.boy,
     ayna: !!m.ayna,
@@ -110,8 +112,7 @@ export function sunucuKaraKur() {
     return ((A.bits[idx >> 3] >> (idx & 7)) & 1) === 1;
   };
 
-  // İstemciyle birebir 8 yönlü dairesel kıyı tamponu + hızlı AABB ön-eleme (gemiler asla adaya binmez!)
-  karaAyarla((x, z, pay) => {
+  return (x, z, pay) => {
     for (let i = 0; i < veri.length; i++) {
       const A = veri[i];
       const r = (pay || 0) + (A.adaIdx === 0 ? 4.2 : 3.4);
@@ -126,5 +127,21 @@ export function sunucuKaraKur() {
       }
     }
     return false;
-  });
+  };
+}
+
+export function haritaKaraTestiAl(haritaId = 'map1') {
+  const hid = haritaId === 'map2' ? 'map2' : 'map1';
+  if (!onbellekTest.has(hid)) {
+    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : HAM_MASKELER;
+    onbellekTest.set(hid, haritaKaraFnUret(ham, hid));
+  }
+  return onbellekTest.get(hid);
+}
+
+export function sunucuKaraKur() {
+  if (kuruldu) return;
+  kuruldu = true;
+  karaAyarla(haritaKaraTestiAl('map1'), 'map1');
+  karaAyarla(haritaKaraTestiAl('map2'), 'map2');
 }

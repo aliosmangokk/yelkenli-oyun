@@ -46,7 +46,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 - **Yelken Float Sırası:** Tersane Çıkmışı en net/temiz, Tuz Görmemiş bir kademe altında yer alır (görsel ve oyun içi sıralama ters çevrilmez).
 
 ## 4. Harita & Ada Kuralları
-- **Takımada Genişliği:** `YARICAP = 600` (`shared/sim.js`, `client/src/miniharita.js`); komşu adalar arası en az `215m–490m` açık deniz koridoru.
+- **Takımada Genişliği (Kare Harita Sınırı — Sabit):** **`1.200m × 1.200m`** (`HARITA_YARI = 600`, `x ∈ [-600, +600]`, `z ∈ [-600, +600]`) — tüm mevcut ve gelecek haritalar aynı kare kenar uzunluğuyla ve 3D görsel deniz sınır çizgisiyle üretilir.
 - `shared/adaMaskeleri.js`, ada merkez koordinatlarını doğrudan `ADALAR` dizisinden okur.
 - **Ada Görselleri:** Mevcut `.webp` ada görselleri kullanıcının açık onayı olmadan değiştirilmez.
 - **Kilitlenen 2.5D Tropikal Ada & Deniz Standardı (Onaylandı):**
@@ -54,6 +54,10 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   - Kıyı & Deniz Uyumu: `deniz.js` tropikal turkuaz (`#0f758a` ↔ `#21919e`, `sigRenk: #30a8a6`, `disGolge * 0.16`) + `scripts/ada_seffaf_isle.py` (kuru kumsal %100 net, dış boyalı turkuaz suya `28px` yumuşak erime) + `MPAY = 0.60`, `blurPx = 6px`, liman taban ölçeği `225m` (`Demir Taç 287m`, `Kara Falez 259m`, `Fener Kalesi 234m`).
   - Demir Taç Başkent Dili (Seçenek 3 → V3-B Onaylandı): Batı kayalık burunda yanan taş fener + dar turkuaz kanalı aşan çok kemerli taş köprü + kemerli şehir kapısı, kıvrımlı taş rıhtım duvarı + 5 ahşap iskele, yelken bezi çadırları, dumanlı taş demirci, kumsalda kızakta yarım ahşap gemi + ahşap tersane vinci + marangozhaneler ve arkaya/yukarı doğru kademeli yükselen 20+ evli şehir + tepe mavi çatılı surlu kale.
   - **Map 1 Kilitli Paket (`client/public/map1/map1.json`):** Başlangıç Limanı `liman1_demir_tac.webp` (V3-B) · 2. Liman `liman2_kara_falez.webp` (Kara Falez V2) · 3. Liman `liman3_fener_kalesi.webp` + 3 doğal küçük/boğaz adası (`ada4`, `ada5`, `ada6`). Arşiv: `V2-A`, `V2-B (Surlu Şehirler)`, `V3-A` (`client/public/test-adalar/arsiv/`).
+  - **Map 2 Kilitli Paket (`client/public/map2/map2.json` — *Donmuş Kuzey Fiyordu*):** Yerelde 4K Upscayl (`upscayl-standard-4x`) + `scripts/ada_seffaf_isle_kar.py` — Tek Ana Liman `liman1_buzul_tersanesi.webp` (3706×2035) + 5 gerçekçi karlı ada (`ada2_karli_kale_fener`, `ada3_kereste_degirmen`, `ada4_gozcu_hisar_balikci`, `ada5_kis_pazari`, `ada6_buzul_zirve`).
+  - **Ada Shader & Kar Standardı:** Map 1 ve Map 2 ada doygunluğu sabit **`1.12`** (Map 3 ve sonrası `1.15`); tüm adalar her zaman yerelde **4K Upscayl** yüklenir. Map 2 kar yağışı **`620` tanecik sabit**, doğal 6 kollu kristal doku, **boyut `5.6` (Tipi `6.4`), opaklık `0.96` (Tipi `1.0`)**, **rüzgârla savrulmasız**.
+  - **Map 2 Ayrı Agresif NPC & Kar Güllesi:** Her haritanın NPC sistemi ayrıdır (`shared/npcHarita.js`). Map 2'de liman koruma kalkanı yoktur; `10+2+2+2+2 = 18` NPC tüm `1.200m × 1.200m` kare haritada serbest gezer, görüş alanına girince agresif ateş eder ve hepsi 4K 1:1 `kuzey_flama.webp` yelkeniyle gezer. Alt bar Slot 1 `GÜLLE` kutusundan yukarı açılan seçici + Envanter `[Z]` → `Gülleler` sekmesiyle **Kar Güllesi** (`+%50` büyük mermi + `+%15` buz hasarı + yavaşlatma) seçilir.
+  - **Kalıcı 7 Duraklı Harita Üretim Standardı (`docs/HARITA_URETIM_STILI.md`):** Bundan sonraki tüm haritalar (3. Viking Fiyordları → 4. Akdeniz → 5. Baharat Yolu → 6. Uzak Doğu → 7. Final) yerelde 4K Upscayl, veri-odaklı `mapN.json` paketi, ada başına görev verici, haritaya özel yeni gülle/gemi/yelken, farklı saatlerde benzersiz koleksiyon düşüren Boss'lar (`%33` en çok hasar / `%25` son vuruş / `%5` eşik yedeği, max 2 kazanan; Float birleştirme `3×SV.1 → SV.2`, `8×SV.1 → Zirve`) standardıyla üretilir.
 
 ## 5. Performans Standartları (Değişmez)
 - **Hedef:** 120+ FPS, sıfır takılma, Zero-GC nesne havuzları (pool), tek seferlik önbellekli 3D prototipler ve materyaller.

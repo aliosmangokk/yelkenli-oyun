@@ -1,18 +1,12 @@
 import * as THREE from 'three';
-import { ADALAR, karaAyarla, karaYenile } from '../../../shared/sim.js';
+import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, simHaritaSec } from '../../../shared/sim.js';
+import { haritaBul } from '../../../shared/haritalar.js';
+import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
-// Map 1 — 4K Tropikal Takımada (3 Ana Liman + 3 Doğal Boğaz Adası · 225m taban ölçek · Real-ESRGAN 4K)
-// Her ada kameraya dönük düzlemde durur; MPAY=0.60 / 6px Gaussian sığlık ve piksel-doğru kuru-kara çarpışma üretilir.
-export const ADA_GORSEL = [
-  { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true }, // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K)
-  { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true }, // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K)
-  { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true }, // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K)
-  { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true }, // 3: Zümrüt Kemer Koyu (4K)
-  { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true }, // 4: Rüzgârlı Yel Değirmeni (4K)
-  { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }  // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K)
-];
+// Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
+export const ADA_GORSEL = haritaBul('map1').adaGorsel;
 
 const MPAY = 0.60; // Kilitlenen tropikal sığlık payı
 const BLUR_PX = 6; // Kilitlenen keskin-yumuşak kıyı sığlık bulanıklığı (256px maskede)
@@ -65,23 +59,38 @@ function maskeler(img) {
   kg.drawImage(img, 0, 0, kw, kh);
   const d = kg.getImageData(0, 0, kw, kh).data;
   const kara = new Uint8Array(kw * kh);
-  // shared/adaMaskeleri.js ile birebir kuru-kara kuralı: dış şeffaf turkuaz su yüzülebilir, kum/kaya/kale/iskele kesin kara!
+  // shared/adaMaskeleri.js ile birebir kuru-kara kuralı (tropikal + kar-dostu eşik): dış şeffaf su yüzülebilir, kara kesin katı!
+  const karli = !!img._karli;
   for (let i = 0; i < kara.length; i++) {
     const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
-    const acikSu = (b > r + 14 && g > r + 10 && a < 245);
+    const acikSu = karli
+      ? (b > r + 24 && g > r + 18 && a < 245)
+      : (b > r + 14 && g > r + 10 && a < 245);
     kara[i] = (a > 120 && !acikSu) ? 1 : 0;
   }
   return { kiyi, kara, kw, kh };
 }
 
-export function dunyaKur(S, deniz) {
-  const yukleyici = new THREE.TextureLoader(), adalar = [], karaVeri = [];
+export function dunyaKur(S, deniz, ilkHaritaId = 'map1') {
+  const yukleyici = new THREE.TextureLoader();
+  let aktifHaritaId = ilkHaritaId === 'map2' ? 'map2' : 'map1';
+  let haritaCfg = haritaBul(aktifHaritaId);
+  simHaritaSec(aktifHaritaId);
+  const adalar = [], karaVeri = [];
+  const adaGrup = new THREE.Group();
+  S.add(adaGrup);
   const v = new THREE.Vector3();
   // Zemin noktası → ada görselinin uv'si (kamera ekran eksenleri boyunca izdüşüm).
   const uvBul = (A, x, z) => { v.set(x - A.x, 0, z - A.z); let u = v.dot(KAMERA_SAG) / A.en + .5; const w = v.dot(KAMERA_YUKARI) / A.boy + .5; if (A.ayna) u = 1 - u; return [u, w]; };
   const karaMi = (A, x, z) => { const [u, w] = uvBul(A, x, z); if (u < 0 || u > 1 || w < 0 || w > 1) return false; const ix = Math.min(A.kw - 1, (u * A.kw) | 0), iy = Math.min(A.kh - 1, ((1 - w) * A.kh) | 0); return A.kara[iy * A.kw + ix] === 1; };
-  // 8 yönlü dairesel kıyı çarpışma kontrolü + görsel gövde payı: gemiler asla ada piksellerinin üstüne binmez / iç içe geçmez!
-  karaAyarla((x, z, pay) => {
+  // 8 yönlü dairesel kıyı çarpışma kontrolü + görsel gövde payı:
+  // 4K ada görselleri henüz yüklenirken dahi ön-hesaplı 240px kara maskesi (adaMaskeleri.js) anında devrede olur —
+  // böylece NPC'ler asla ilk karede adanın içine doğmaz veya adadan geçmez!
+  let oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
+  const karaTestFn = (x, z, pay) => {
+    if (karaVeri.length < haritaCfg.adalar.length && oncedenKaraFn) {
+      return oncedenKaraFn(x, z, pay);
+    }
     for (let i = 0; i < karaVeri.length; i++) {
       const A = karaVeri[i];
       const r = (pay || 0) + (A.adaIdx === 0 ? 4.2 : 3.4);
@@ -96,30 +105,33 @@ export function dunyaKur(S, deniz) {
       }
     }
     return false;
-  });
-  // Kilitli 4K Tropikal Ada Shader'ı: dış turkuaz alfa kenarı yeni deniz.js rengine sıfır dikişle erir, gemiler depthTest:true ile her zaman önde kalır!
-  const adaMatYap = (tex) => new THREE.ShaderMaterial({
+  };
+  karaAyarla(karaTestFn, aktifHaritaId);
+
+  // Tropikal & Karlı Ada Shader'ı (Map 1 & Map 2 sabit 1.12; Map 3+ 1.15)
+  const adaMatYap = (tex, karli = false) => new THREE.ShaderMaterial({
     uniforms: {
       uTex: { value: tex },
-      uLagun: { value: new THREE.Color(0x147b89) },
-      uGunes: { value: new THREE.Color(0xf6ead0) }
+      uLagun: { value: new THREE.Color(karli ? 0x0f6e80 : 0x147b89) },
+      uGunes: { value: new THREE.Color(karli ? 0xf6faff : 0xf6ead0) },
+      uDoygun: { value: haritaCfg.doygunluk ?? 1.12 }
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes;
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun;
 varying vec2 vUv;
 void main(){
   vec4 c = texture2D(uTex, vUv);
   if (c.a < 0.02) discard;
   vec3 col = c.rgb;
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(vec3(luma), col, 1.10); // ada doygunluğu 1.10 (yalnızca 6 ada, deniz/gemiler değişmez)
-  float golgeK = (1.0 - smoothstep(0.16, 0.68, luma)) * 0.12;
+  col = mix(vec3(luma), col, uDoygun);
+  float golgeK = (1.0 - smoothstep(0.16, 0.68, luma)) * 0.11;
   col = mix(col, uLagun * (0.62 + luma * 0.55), golgeK);
-  float aydinK = smoothstep(0.48, 0.92, luma) * 0.08;
+  float aydinK = smoothstep(0.48, 0.92, luma) * 0.07;
   col = mix(col, col * uGunes * 1.02, aydinK);
   float kenarA = smoothstep(0.02, 0.42, c.a);
-  float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.48;
-  col = mix(col, vec3(0.11, 0.54, 0.60), kiyiTint);
+  float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.47;
+  col = mix(col, vec3(0.10, 0.53, 0.60), kiyiTint);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
 }`,
     transparent: true,
@@ -131,35 +143,57 @@ void main(){
   // Ada maskelerini kare başına 1 ada işleyerek açılıştaki takılmayı sıfırla (Ada 0 başlangıç limanı öncelikli!)
   const maskeKuyruk = [];
   let maskeRaf = 0;
+  let yuklemeNesil = 1;
   function maskeKuyrukIsle() {
     maskeRaf = 0;
     const is = maskeKuyruk.shift();
-    if (is) {
+    if (is && is.nesil === yuklemeNesil) {
+      is.img._karli = !!is.karli;
       const M = maskeler(is.img);
       deniz.adaMaskesi(is.i, M.kiyi, is.x, is.z, is.gen * (1 + 2 * MPAY), is.boy + 2 * MPAY * is.gen, is.ayna);
       karaVeri.push({ adaIdx: is.i, x: is.x, z: is.z, en: is.gen, boy: is.boy, ayna: is.ayna, kara: M.kara, kw: M.kw, kh: M.kh });
-      karaYenile();
+      karaYenile(aktifHaritaId);
     }
     if (maskeKuyruk.length) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
   }
 
-  ADALAR.forEach(([x, z], i) => {
-    const a = ADA_GORSEL[i % ADA_GORSEL.length], boy = a.genislik * a.boy / a.en;
-    const tex = yukleyici.load(a.url, t => {
-      const oge = { i, x, z, gen: a.genislik, boy, ayna: !!a.ayna, img: t.image };
-      if (i === 0) maskeKuyruk.unshift(oge);
-      else maskeKuyruk.push(oge);
-      if (!maskeRaf) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
+  function adalariYukle(hid) {
+    yuklemeNesil++;
+    const nesil = yuklemeNesil;
+    aktifHaritaId = hid === 'map2' ? 'map2' : 'map1';
+    haritaCfg = haritaBul(aktifHaritaId);
+    oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
+    simHaritaSec(aktifHaritaId);
+    karaAyarla(karaTestFn, aktifHaritaId);
+    maskeKuyruk.length = 0;
+    karaVeri.length = 0;
+    while (adaGrup.children.length) {
+      const m = adaGrup.children.pop();
+      m.geometry?.dispose?.();
+      m.material?.dispose?.();
+    }
+    adalar.length = 0;
+    const gorseller = haritaCfg.adaGorsel;
+    haritaCfg.adalar.forEach(([x, z], i) => {
+      const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
+      const tex = yukleyici.load(a.url, t => {
+        if (nesil !== yuklemeNesil) return;
+        const oge = { nesil, i, x, z, gen: a.genislik, boy, ayna: !!a.ayna, karli: !!a.karli, img: t.image };
+        if (i === 0) maskeKuyruk.unshift(oge);
+        else maskeKuyruk.push(oge);
+        if (!maskeRaf) maskeRaf = requestAnimationFrame(maskeKuyrukIsle);
+      });
+      tex.anisotropy = 8;
+      const mat = adaMatYap(tex, !!a.karli);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
+      if (a.ayna) m.scale.x = -1;
+      m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1;
+      m.userData = { wx: x, wz: z, genislik: a.genislik };
+      m.visible = i === 0;
+      adaGrup.add(m); adalar.push(m);
     });
-    tex.anisotropy = 8;
-    const mat = adaMatYap(tex);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, boy), mat);
-    if (a.ayna) m.scale.x = -1;
-    m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1; // gemiler depthTest:true ile HER ZAMAN önde kalır!
-    m.userData = { wx: x, wz: z };
-    m.visible = i === 0;
-    S.add(m); adalar.push(m);
-  });
+  }
+  adalariYukle(aktifHaritaId);
 
   // ---- 3) Canlı 3D Ada Mikro Detayları (InstancedMesh: Fener Işıkları + Uçan Martılar + Liman/Volkan Dumanı = Toplam 3 Draw Call!) ----
   const fenerDoku = doku(64, 64, g => {
@@ -302,17 +336,180 @@ void main(){
   const _e = new THREE.Euler();
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   const gunesOranX = GUNES.x / GUNES.y, gunesOranZ = GUNES.z / GUNES.y;
+
+  // ---- 4) Map 2 Kış Atmosferi: Zero-GC Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, 6 kollu kristal doku, rüzgârla savrulma yok!) + 3D Buz Geçidi ----
+  const KAR_SAYI = 620;
+  const karPos = new Float32Array(KAR_SAYI * 3);
+  const karHiz = new Float32Array(KAR_SAYI * 2);
+  for (let i = 0; i < KAR_SAYI; i++) {
+    karPos[i * 3]     = (Math.random() - 0.5) * 440;
+    karPos[i * 3 + 1] = Math.random() * 130 + 4;
+    karPos[i * 3 + 2] = (Math.random() - 0.5) * 440;
+    karHiz[i * 2]     = 14 + Math.random() * 15;
+    karHiz[i * 2 + 1] = Math.random() * Math.PI * 2;
+  }
+  // Doğal 6 kollu kristal kar tanesi dokusu (yuvarlak top gibi değil, size 4.0 ölçeğinde net okunur!)
+  const karDoku = doku(64, 64, g => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 24);
+    gr.addColorStop(0, 'rgba(255,255,255,0.96)');
+    gr.addColorStop(0.35, 'rgba(242,250,255,0.62)');
+    gr.addColorStop(0.72, 'rgba(220,242,255,0.16)');
+    gr.addColorStop(1, 'rgba(205,238,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    g.save();
+    g.translate(32, 32);
+    g.strokeStyle = 'rgba(255,255,255,0.95)';
+    g.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      g.rotate(Math.PI / 3);
+      g.lineWidth = 3.6;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24); g.stroke();
+      g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(0, -13); g.lineTo(-7, -19); g.moveTo(0, -13); g.lineTo(7, -19); g.stroke();
+    }
+    g.restore();
+  });
+  const karGeo = new THREE.BufferGeometry();
+  karGeo.setAttribute('position', new THREE.BufferAttribute(karPos, 3));
+  const karMat = new THREE.PointsMaterial({ map: karDoku, color: 0xf4fbff, size: 5.6, transparent: true, opacity: 0.96, depthWrite: false, fog: false });
+  const karPoints = new THREE.Points(karGeo, karMat);
+  karPoints.renderOrder = 9;
+  karPoints.frustumCulled = false;
+  karPoints.visible = !!haritaCfg.karYagisi;
+  S.add(karPoints);
+
+  // ---- 5) Oyun İçi Görsel Kare Harita Sınır Çizgisi (1.200m × 1.200m · ±600m · 1 Draw Call, Zero-GC!) ----
+  const sinirMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uYari: { value: HARITA_YARI },
+      uT: { value: 0 },
+      uRenk: { value: new THREE.Color(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072) },
+      uDisRenk: { value: new THREE.Color(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b) }
+    },
+    vertexShader: `varying vec2 vW;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vW = wp.xz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`,
+    fragmentShader: `uniform float uYari;
+uniform float uT;
+uniform vec3 uRenk;
+uniform vec3 uDisRenk;
+varying vec2 vW;
+void main(){
+  float dMax = max(abs(vW.x), abs(vW.y));
+  float fark = dMax - uYari; // < 0 içerisi, > 0 dışarısı
+  if (fark < -16.0) discard;
+
+  // Kenar boyunca ilerleyen koordinat (kesikli çizgi ve şamandıra noktaları için)
+  float kenar = abs(vW.x) >= abs(vW.y) ? vW.y : vW.x;
+
+  // 1) Ana net sınır çizgisi (tam ±600m üzerinde)
+  float anaCizgi = smoothstep(2.2, 0.45, abs(fark));
+  // 2) İçeride yavaş kayan kesikli denizcilik hattı (-5.5m içeride)
+  float kesikFaz = fract((kenar + uT * 10.0) / 28.0);
+  float kesik = smoothstep(0.06, 0.14, kesikFaz) * (1.0 - smoothstep(0.56, 0.64, kesikFaz));
+  float icCizgi = smoothstep(1.3, 0.25, abs(fark + 5.5)) * kesik * 0.72;
+  // 3) Her 80m'de ve 4 köşede parlayan yön işareti
+  float noktaUzak = abs(mod(kenar + 40.0, 80.0) - 40.0);
+  float samandira = smoothstep(4.2, 1.0, length(vec2(fark, noktaUzak)));
+  // 4) İç kenar yumuşak uyarı parıltısı
+  float icParilti = smoothstep(-15.0, 0.0, fark) * step(fark, 0.0) * 0.14;
+  // 5) Dışarıda yasak bölge koyu su perdesi + ince diyagonal tarama
+  float dis = smoothstep(0.0, 4.0, fark);
+  float tarama = 0.5 + 0.5 * sin((vW.x + vW.y) * 0.24 - uT * 1.4);
+  float disTarama = dis * smoothstep(0.65, 0.95, tarama) * smoothstep(90.0, 0.0, fark) * 0.14;
+
+  vec3 col = mix(uDisRenk, uRenk, clamp(anaCizgi + icCizgi + samandira + icParilti, 0.0, 1.0));
+  col += vec3(0.28) * samandira;
+  float alpha = clamp(dis * 0.42 + disTarama + anaCizgi * 0.92 + icCizgi + samandira * 0.95 + icParilti, 0.0, 0.96);
+  if (alpha < 0.01) discard;
+  gl_FragColor = vec4(col, alpha);
+}`,
+    transparent: true,
+    depthWrite: false,
+    fog: false
+  });
+  const sinirGeo = new THREE.PlaneGeometry((HARITA_YARI + 320) * 2, (HARITA_YARI + 320) * 2);
+  sinirGeo.rotateX(-Math.PI / 2);
+  const sinirMesh = new THREE.Mesh(sinirGeo, sinirMat);
+  sinirMesh.position.y = 0.68;
+  sinirMesh.renderOrder = 3;
+  sinirMesh.frustumCulled = false;
+  S.add(sinirMesh);
+
+  // 3D Buz Geçidi / Güney Geçidi Portal Halkası (yalnız Map 1 geçit açıldığında veya Map 2 güney ucunda görünür)
+  const gecitDoku = doku(128, 128, g => {
+    const gr = g.createRadialGradient(64, 64, 24, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(130,240,255,0.08)');
+    gr.addColorStop(0.62, 'rgba(120,235,255,0.58)');
+    gr.addColorStop(0.84, 'rgba(255,222,132,0.85)');
+    gr.addColorStop(1, 'rgba(120,235,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = 'rgba(235,252,255,0.92)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(64, 64, 48, 0, Math.PI * 2); g.stroke();
+  });
+  const gecitGeo = new THREE.PlaneGeometry(54, 54);
+  gecitGeo.rotateX(-Math.PI / 2);
+  const gecitMesh = new THREE.Mesh(gecitGeo, new THREE.MeshBasicMaterial({ map: gecitDoku, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85, fog: false }));
+  gecitMesh.renderOrder = 4;
+  gecitMesh.visible = false;
+  S.add(gecitMesh);
+
   let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
   return {
-    guncelle(t, dt, px, pz, kamera, sisYaricap = 360) {
+    haritaDegistir(yeniHaritaId) {
+      adalariYukle(yeniHaritaId);
+      karPoints.visible = !!haritaCfg.karYagisi;
+      sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
+      sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+    },
+    guncelle(t, dt, px, pz, kamera, sisYaricap = 360, ortam = null) {
+      sinirMat.uniforms.uT.value = t;
       const gorR = sisYaricap + 90;
       const gorRKare = gorR * gorR;
       // Ekran & sis menzili dışındaki adaları gizle (gerçek dünya koordinatı üzerinden!)
       for (let i = 0; i < adalar.length; i++) {
         const m = adalar[i];
-        const a = ADA_GORSEL[i % ADA_GORSEL.length];
-        const dx = (m.userData?.wx ?? m.position.x) - px, dz = (m.userData?.wz ?? m.position.z) - pz, lim = sisYaricap + a.genislik * 0.9;
+        const gen = m.userData?.genislik || 240;
+        const dx = (m.userData?.wx ?? m.position.x) - px, dz = (m.userData?.wz ?? m.position.z) - pz, lim = sisYaricap + gen * 0.9;
         m.visible = (dx * dx + dz * dz) < lim * lim;
+      }
+      // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!)
+      const karAktif = !!haritaCfg.karYagisi;
+      karPoints.visible = karAktif;
+      if (karAktif) {
+        const tipi = !!ortam?.tipiAktif;
+        karMat.size = tipi ? 6.4 : 5.6;
+        karMat.opacity = tipi ? 1.0 : 0.96;
+        const dusC = tipi ? 1.45 : 1.0;
+        const arr = karGeo.attributes.position.array;
+        for (let i = 0; i < KAR_SAYI; i++) {
+          const i3 = i * 3;
+          arr[i3 + 1] -= karHiz[i * 2] * dusC * dt;
+          if (arr[i3 + 1] < 1) {
+            arr[i3]     = px + (Math.random() - 0.5) * 420;
+            arr[i3 + 1] = 120 + Math.random() * 35;
+            arr[i3 + 2] = pz + (Math.random() - 0.5) * 420;
+          } else {
+            if (arr[i3] - px > 220) arr[i3] -= 440;
+            else if (arr[i3] - px < -220) arr[i3] += 440;
+            if (arr[i3 + 2] - pz > 220) arr[i3 + 2] -= 440;
+            else if (arr[i3 + 2] - pz < -220) arr[i3 + 2] += 440;
+          }
+        }
+        karGeo.attributes.position.needsUpdate = true;
+      }
+      // 3D Buz Geçidi Portalı
+      const bg = haritaCfg.buzGecidi;
+      const gecitGoster = !!bg && (aktifHaritaId === 'map2' || !!ortam?.gecitAcik);
+      gecitMesh.visible = gecitGoster;
+      if (gecitGoster) {
+        gecitMesh.position.set(bg.x, 1.2, bg.z);
+        gecitMesh.rotation.y = t * 0.55;
+        const sc = 0.94 + 0.08 * Math.sin(t * 2.6);
+        gecitMesh.scale.set(sc, 1, sc);
       }
       // Yavaş ortam detayları (fener, martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
       if ((mikroKare++ & 1) === 0) {

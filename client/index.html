@@ -1219,6 +1219,111 @@ input[type="text"],textarea{cursor:text !important}
 .sk-unlock-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);box-shadow:inset 0 1px 2px rgba(255,250,220,.8),0 0 24px rgba(255,186,74,.65),0 6px 14px rgba(0,0,0,.78)}
 .sk-unlock-btn:disabled{background:linear-gradient(180deg,#2b231b,#19140f);border-color:#5a4a35;color:#8b7b62;box-shadow:none;cursor:not-allowed}
 .sk-kok-not{font:700 12px/1 var(--v1-serif);color:#72ffb8}
+/* ---- Map 2: Donmuş Kuzey Fiyordu · [M] Dünya Haritası (V1 Arayüz), Hikâye, Tipi & Kuzey Işıkları ---- */
+#kuzey-aurora-katman,#kuzey-tipi-katman{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;z-index:2}
+#kuzey-aurora-katman{background:radial-gradient(ellipse 90% 42% at 50% 0%,rgba(74,242,196,.30) 0%,rgba(78,186,255,.18) 42%,rgba(124,96,245,.10) 70%,transparent 100%);mix-blend-mode:screen}
+#kuzey-aurora-katman.aktif{opacity:1;animation:auroraDalga 7s ease-in-out infinite alternate}
+@keyframes auroraDalga{0%{filter:hue-rotate(-8deg) brightness(1)}100%{filter:hue-rotate(16deg) brightness(1.18)}}
+#kuzey-tipi-katman{background:radial-gradient(circle at 50% 50%,rgba(210,240,255,0) 42%,rgba(166,216,238,.28) 78%,rgba(128,186,216,.52) 100%)}
+#kuzey-tipi-katman.aktif{opacity:1}
+.kuzey-modal{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;background:rgba(4,9,14,.78);backdrop-filter:blur(4px);padding:16px}
+.kuzey-modal.acik{display:flex}
+.kuzey-cerceve{width:min(960px,96vw);max-height:90vh;overflow-y:auto;border-radius:8px;border:2px solid #b89452;background:linear-gradient(180deg,#1c1610 0%,#100c09 100%);box-shadow:0 22px 60px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,228,164,.16);padding:16px 18px;color:#efe2c4}
+.kuzey-cerceve.hikaye{width:min(680px,94vw);border-color:#7fd4ee;background:linear-gradient(180deg,#121c25 0%,#0a1017 100%)}
+.kuzey-ust{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(214,174,98,.3);padding-bottom:10px;margin-bottom:12px}
+.kuzey-ust h2{margin:2px 0 0;font:700 20px/1.2 var(--v1-serif);color:#f5d88e}
+.kuzey-eyebrow{font:700 10.5px/1 -apple-system,sans-serif;letter-spacing:1.2px;color:#8ee4ff}
+.kuzey-ust-sag{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kuzey-kapat{width:30px;height:30px;border-radius:4px;border:1px solid #8a6c3c;background:#241a11;color:#f3d89c;font:700 14px/1 sans-serif;cursor:pointer}
+.kuzey-kapat:hover{border-color:#ffd87c;color:#fff}
+.atlas-govde{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+@media(max-width:760px){.atlas-govde{grid-template-columns:1fr}}
+.atlas-harita{position:relative;min-height:360px;border-radius:6px;border:1.5px solid rgba(214,174,98,.48);overflow:hidden;background:radial-gradient(circle at 58% 36%,#14485c 0%,#0d2d3d 55%,#071620 100%)}
+.atlas-pusula-bg{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 46px,rgba(240,210,145,.07) 46px 47px),conic-gradient(from 0deg at 50% 50%,rgba(240,210,145,.06) 0 2deg,transparent 2deg 45deg,rgba(240,210,145,.06) 45deg 47deg,transparent 47deg 90deg);pointer-events:none}
+.atlas-rota-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas-rota-yol{fill:none;stroke:rgba(210,178,118,.38);stroke-width:.7;stroke-dasharray:2 2}
+.atlas-rota-yol.acik{stroke:#7ce8ff;stroke-width:1.05;filter:drop-shadow(0 0 3px #5ae2ff)}
+.atlas-rota-yol.sisli{stroke:rgba(160,185,205,.24)}
+.atlas-durak{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;border:1.5px solid #c9a156;background:rgba(16,13,10,.9);color:#f6e8c8;cursor:pointer;text-align:left;transition:transform .14s,border-color .14s,box-shadow .14s}
+.atlas-durak:hover:not(.kilitli):not(.bilinmeyen){transform:translate(-50%,-50%) scale(1.04);border-color:#ffe084;box-shadow:0 0 18px rgba(255,212,108,.35)}
+.atlas-durak.aktif{border-color:#72ffb8;box-shadow:0 0 20px rgba(114,255,184,.35)}
+.atlas-durak.kuzey{border-color:#7adfff;background:rgba(11,24,34,.92)}
+.atlas-durak.kilitli{opacity:.76;border-color:#5a6e7c;cursor:not-allowed}
+.atlas-durak.bilinmeyen{opacity:.52;border-style:dashed;border-color:#687b88;cursor:default}
+.atlas-pin{font-size:18px;line-height:1}
+.atlas-etiket b{display:block;font:700 12px/1.2 var(--v1-serif);color:#f6df9d}
+.atlas-etiket small{display:block;font:500 10.5px/1.25 -apple-system,sans-serif;color:#b8d0de;margin-top:2px}
+.atlas-tsi-kutu{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-radius:5px;background:rgba(7,15,22,.88);border:1px solid rgba(132,222,250,.36);font-size:11px;color:#c7e5f2}
+.atlas-tsi-kutu b em{font-style:normal;color:#8ef5d4}
+.atlas-yan{display:flex;flex-direction:column;gap:10px}
+.atlas-kutu{padding:10px 12px;border-radius:6px;border:1px solid rgba(214,174,98,.28);background:rgba(255,244,218,.04)}
+.atlas-kutu-bas{font:700 11px/1.2 -apple-system,sans-serif;letter-spacing:.7px;color:#f1cf82;margin-bottom:8px}
+.atlas-parca-liste{display:flex;flex-direction:column;gap:6px}
+.atlas-parca{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:5px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.28)}
+.atlas-parca.tamam{border-color:var(--renk);background:rgba(114,255,184,.08)}
+.atlas-parca-no{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--v1-serif);border:1.5px solid var(--renk);color:var(--renk);flex-shrink:0}
+.atlas-parca b{display:block;font:600 12px/1.2 -apple-system,sans-serif;color:#f5e8cc}
+.atlas-parca small{display:block;font:400 10.5px/1.25 -apple-system,sans-serif;color:#b7aa8e;margin-top:1px}
+.atlas-metin{font:400 12px/1.45 -apple-system,sans-serif;color:#d6ccb4;margin:0 0 8px}
+.atlas-durum-satir{display:flex;justify-content:space-between;font-size:12px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.atlas-aksiyonlar{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.atlas-gorev-liste{display:flex;flex-direction:column;gap:8px}
+.atlas-gorev{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;border:1px solid rgba(132,222,250,.28);background:rgba(14,28,38,.72)}
+.atlas-gorev-sol{flex:1}
+.atlas-gorev-sol b{display:block;font:700 13px/1.25 var(--v1-serif);color:#f3dd9e}
+.atlas-gorev-sol small{display:block;font:500 11px/1.3 -apple-system,sans-serif;color:#bfd5e2;margin-top:2px}
+.atlas-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.atlas-bar div{height:100%;background:linear-gradient(90deg,#52c8ec,#8ef5d4)}
+.atlas-badge{display:inline-block;padding:4px 9px;border-radius:4px;font:700 11px/1 -apple-system,sans-serif;background:rgba(255,255,255,.08);color:#cfe4f0}
+.atlas-badge.ok{background:rgba(114,255,184,.16);color:#8ef5d4}
+.atlas-test-serit{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(132,222,250,.3);font-size:11.5px;color:#9de8ff;flex-wrap:wrap}
+.hikaye-alinti{background:rgba(6,13,20,.65);border-left:3px solid #7ddfff;border-radius:4px;padding:12px 14px;margin-bottom:12px;font:400 13.5px/1.6 var(--v1-serif);color:#e6f2fa}
+.hikaye-alinti p{margin:0 0 9px}.hikaye-alinti p:last-child{margin-bottom:0}
+.hikaye-kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:640px){.hikaye-kartlar{grid-template-columns:1fr}}
+.hikaye-kart{padding:10px;border-radius:5px;border:1px solid rgba(132,222,250,.28);background:rgba(255,255,255,.04);text-align:center}
+.hikaye-kart span{font-size:20px;display:block;margin-bottom:4px}
+.hikaye-kart b{display:block;font:700 12px/1.2 var(--v1-serif);color:#f5db94;margin-bottom:3px}
+.hikaye-kart small{font:400 11px/1.35 -apple-system,sans-serif;color:#bed6e4}
+.hikaye-alt{display:flex;justify-content:center}
+/* Alt Bar Slot 1 Gülle Yukarı Açılan Seçici Kutucuklar (.alt-kutu overflow:hidden dışına alındı!) */
+.alt-slot-sarma{position:relative;display:inline-flex;align-items:center}
+#alt-demir.kar-aktif{border-color:#7ce4ff!important;background:radial-gradient(circle at 50% 35%,#133142,#091620 82%)!important;box-shadow:0 0 16px rgba(100,224,255,.65),inset 0 0 12px rgba(96,216,255,.32)!important}
+.alt-yukari-ok{position:absolute;right:4px;top:3px;z-index:5;font:700 8px/1 sans-serif;color:#f5d588;opacity:.85;pointer-events:none;text-shadow:0 1px 2px #000}
+#gulle-secici-yukari{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);display:none;flex-direction:column-reverse;align-items:center;gap:6px;z-index:60;padding:6px;border-radius:6px;border:2px solid #9c7944;outline:2px solid #090705;background:linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);box-shadow:0 12px 28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,222,148,.2)}
+#gulle-secici-yukari.acik{display:flex}
+.gulle-sec-btn{position:relative;width:62px;height:62px;padding:0;border-radius:4px;overflow:hidden;cursor:pointer;user-select:none;box-sizing:border-box;background:radial-gradient(circle at 50% 35%,#1b140d,#0b0806 82%);border:2px solid #8c6d3f;box-shadow:inset 0 0 0 1px rgba(255,222,148,.22),inset 0 4px 10px rgba(0,0,0,.85),0 5px 12px rgba(0,0,0,.86);transition:transform .14s cubic-bezier(.2,.9,.3,1),border-color .16s,box-shadow .16s}
+.gulle-sec-btn::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(6,5,4,.58) 0%,rgba(6,5,4,0) 32%,rgba(6,5,4,0) 64%,rgba(6,5,4,.88) 100%);box-shadow:inset 0 0 0 1px rgba(242,206,128,.18)}
+.gulle-sec-btn:hover:not(:disabled){border-color:#f5d27a;transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.9),0 0 14px rgba(240,192,94,.36)}
+.gulle-sec-btn.aktif{border-color:#ffd878;box-shadow:0 0 16px rgba(255,204,88,.6),inset 0 0 0 1.5px rgba(255,235,175,.6)}
+.gulle-sec-btn.kar{background:radial-gradient(circle at 50% 35%,#132d3d,#08131c 82%);border-color:#4c94b0}
+.gulle-sec-btn.kar.aktif{border-color:#7ce4ff;box-shadow:0 0 18px rgba(100,224,255,.68),inset 0 0 0 1.5px rgba(176,244,255,.62)}
+.gulle-sec-btn:disabled{opacity:.38;filter:saturate(.25);cursor:not-allowed}
+.gulle-sec-btn svg{position:absolute;inset:0;width:100%;height:100%;padding:8px 10px 16px;box-sizing:border-box}
+.gulle-sec-btn .alt-stok{z-index:5}
+.gulle-sec-btn .alt-etiket{z-index:5}
+
+/* Envanter [Z] → Gülleler Sekmesi (V1 Arayüz) */
+#env-gulle-alan{display:none;flex-direction:column;gap:12px;padding:16px;overflow-y:auto;height:100%;box-sizing:border-box}
+#env-gulle-alan.acik{display:flex}
+.eg-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.eg-kart{display:flex;flex-direction:column;gap:8px;padding:13px 14px;border-radius:5px;border:1.5px solid #7c623d;background:linear-gradient(180deg,#241b13,#120d09);box-shadow:inset 0 1px 0 rgba(255,228,166,.16),0 6px 16px rgba(0,0,0,.48)}
+.eg-kart.kar{border-color:rgba(124,226,255,.52);background:linear-gradient(180deg,#142836,#0b161f)}
+.eg-kart.aktif{border-color:#ffd878;box-shadow:0 0 16px rgba(255,212,116,.32),inset 0 0 0 1px rgba(255,234,178,.3)}
+.eg-kart.kar.aktif{border-color:#82ecff;box-shadow:0 0 18px rgba(120,232,255,.38),inset 0 0 0 1px rgba(176,244,255,.3)}
+.eg-ust{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eg-ust b{font:700 14px/1.2 var(--serif);color:#f6dfaa}
+.eg-kart.kar .eg-ust b{color:#a8f0ff}
+.eg-stok{padding:3px 8px;border-radius:3px;border:1px solid rgba(226,188,116,.45);background:rgba(8,6,4,.75);font:700 12px/1 monospace;color:#ffd97c}
+.eg-kart.kar .eg-stok{border-color:rgba(130,232,255,.5);color:#92eeff}
+.eg-aciklama{font:400 12px/1.45 -apple-system,sans-serif;color:#d6c6a8}
+.eg-kart.kar .eg-aciklama{color:#c4e2f0}
+.eg-alt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+.eg-ipucu{font:600 11px/1.2 -apple-system,sans-serif;color:#a89674}
+.eg-btn{padding:6px 12px;border-radius:3px;border:1px solid #c69f56;background:linear-gradient(180deg,#4a361d,#271c0e);color:#ffebb8;font:700 11.5px/1 var(--serif);letter-spacing:.4px;cursor:pointer}
+.eg-btn:hover:not(:disabled){border-color:#ffe296;color:#fff}
+.eg-btn.secili{border-color:#68e4a8;background:linear-gradient(180deg,#1c4230,#0f261b);color:#a8ffd2}
+.eg-btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -1226,7 +1331,7 @@ input[type="text"],textarea{cursor:text !important}
 <div id="kritik-flas"></div>
 <div id="hasar-katman"></div>
 <div id="ust">
-<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · Q/W/E/R: Borda &amp; Siper · 4: Zıpkın · 5-6: Rüzgâr/Mayın · Z: Envanter · K: Yetenekler · B: Mağaza</span>
+<span class="kutu">Sağ tık: hareket · Sol tık: kilitle · Q/W/E/R: Borda &amp; Siper · 4: Zıpkın · 5-6: Rüzgâr/Mayın · Z: Envanter · K: Yetenekler · B: Mağaza · M: Dünya Haritası</span>
 <span class="kutu" id="ekonomi-kutu">
   <span id="xp-sarma"><b id="ui-seviye">Sv.1 Miço</b><span id="xp-bar"><span id="xp-dolgu"></span></span></span>
   <span>Altın <b id="ui-altin">250</b></span>
@@ -1330,6 +1435,7 @@ input[type="text"],textarea{cursor:text !important}
     <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>
     <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
   </div>
+  <button class="mh-btn" id="btn-atlas" style="width:100%;border-color:#7adfff;color:#d6f6ff;background:linear-gradient(180deg,#16384b,#0b1e2a)" title="Büyük Dünya Haritası & Kuzey Seferi (M)">🧭 Dünya Haritası [M]</button>
   <button class="mh-btn" id="btn-skiller" style="width:100%;border-color:#e5c57e;color:#ffe69a;background:linear-gradient(180deg,#4a361a,#22170a)" title="25 Yeteneklik Kaptanlık Kodeksi (K)">★ Yetenek Ağacı [K]</button>
   <button class="mh-btn" id="btn-ayarlar" style="width:100%" title="Ses ve Oyun Ayarları">⚙ Oyun &amp; Ses Ayarları</button>
   <div id="boss-sayac">☠ Boss: 0 / 25</div>
@@ -1343,6 +1449,7 @@ input[type="text"],textarea{cursor:text !important}
       <button class="adm-btn inci" id="adm-top-inci">25 İnci Top</button>
       <button class="adm-btn tam altin" id="adm-sv20">★ Sv.20 + 19 KP &amp; +500 Gülle</button>
       <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır (4.500 HP)</button>
+      <button class="adm-btn tam inci" id="adm-kuzey">❄️ 2. Durak: Donmuş Kuzey (Test)</button>
       <button class="adm-btn tam altin" id="adm-float-vitrin">★ Yelken Vitrini &amp; Float</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
     </div>
@@ -1425,23 +1532,27 @@ input[type="text"],textarea{cursor:text !important}
   </svg>
 
   <div class="alt-slotlar">
-  <div class="alt-kutu secili" id="alt-demir" title="1: Standart Demir Gülle (Gülle başı 2 Altın · Mağazadan [B] ikmal yapılır)">
-    <span class="alt-no">1</span>
-    <span class="alt-stok" id="stok-demir">120</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <defs>
-        <radialGradient id="ag-demir" cx="34%" cy="30%" r="68%">
-          <stop offset="0%" stop-color="#ebe0c8"/>
-          <stop offset="32%" stop-color="#8a7d6c"/>
-          <stop offset="72%" stop-color="#332e29"/>
-          <stop offset="100%" stop-color="#110e0c"/>
-        </radialGradient>
-      </defs>
-      <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
-      <circle cx="22" cy="22" r="12" fill="url(#ag-demir)" stroke="#c2a062" stroke-width="1.3"/>
-      <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
-    </svg>
-    <span class="alt-etiket">Gülle</span>
+  <div class="alt-slot-sarma" id="alt-demir-sarma">
+    <div id="gulle-secici-yukari"></div>
+    <div class="alt-kutu secili" id="alt-demir" title="1: Gülle Seçici (Tıkla → Elindeki gülleleri yukarıdan seç!)">
+      <span class="alt-no">1</span>
+      <span class="alt-yukari-ok">▲</span>
+      <span class="alt-stok" id="stok-demir">120</span>
+      <svg viewBox="0 0 44 44" fill="none">
+        <defs>
+          <radialGradient id="ag-demir" cx="34%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ebe0c8"/>
+            <stop offset="32%" stop-color="#8a7d6c"/>
+            <stop offset="72%" stop-color="#332e29"/>
+            <stop offset="100%" stop-color="#110e0c"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
+        <circle cx="22" cy="22" r="12" fill="url(#ag-demir)" stroke="#c2a062" stroke-width="1.3"/>
+        <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
+      </svg>
+      <span class="alt-etiket">Gülle</span>
+    </div>
   </div>
   <div class="alt-kutu" id="alt-zipkin" title="4: Leviathan Zıpkını (Kilitli hedefe yüksek delici darbe · Son vuruş ekstra Altın!)">
     <span class="alt-no">4</span>
@@ -1611,6 +1722,7 @@ input[type="text"],textarea{cursor:text !important}
     <div id="env-sekmeler">
       <button class="aktif" data-filtre="yelken">Yelken</button>
       <button data-filtre="top">Toplar</button>
+      <button data-filtre="gulle">💣 Gülleler</button>
       <button class="tasarim-btn" data-filtre="govde">🎨 Gövde Boyası</button>
     </div>
     <button id="env-kapat" title="Kapat (Z / ESC)">✕</button>
@@ -1634,6 +1746,7 @@ input[type="text"],textarea{cursor:text !important}
         <div id="env-izgara"></div>
       </div>
       <div id="env-float-vitrin"></div>
+      <div id="env-gulle-alan"></div>
       <div id="env-govde-boya"></div>
     </div>
   </div>

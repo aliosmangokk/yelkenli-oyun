@@ -423,11 +423,12 @@ function govdeTamamla(e) {
   return { ...e, guverte: ref ? ref.guverte : e.govde };
 }
 
-export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, ganimetBildir, canvasEl }) {
+export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
   const floatVitrinEl = document.getElementById('env-float-vitrin');
+  const gulleAlanEl = document.getElementById('env-gulle-alan');
   const govdeBoyaEl = document.getElementById('env-govde-boya');
   const kusbakisiAlanEl = document.getElementById('kusbakisi-alan');
   const altTepsiEl = document.getElementById('env-alt-tepsi');
@@ -1467,19 +1468,73 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     });
   }
 
+  function gullelerCiz() {
+    if (!gulleAlanEl) return;
+    const c = profil?.veri?.cephane || {};
+    const aktif = (aktifMuhimmatAl?.() === 'kar') ? 'kar' : 'demir';
+    const kartlar = [
+      {
+        id: 'demir',
+        ad: '● Standart Demir Gülle',
+        stok: c.demir || 0,
+        cls: '',
+        aciklama: 'Her denizde kullanılan standart ağır demir gülle. Mağaza [B] → İkmal veya NPC sandıklarından elde edilir.',
+        ipucu: 'Kısayol: [1] veya Alt Bar 1. Slot'
+      },
+      {
+        id: 'kar',
+        ad: '❄️ Kar Güllesi (Don Güllesi)',
+        stok: c.kar || 0,
+        cls: 'kar',
+        aciklama: 'Normal gülleden +%50 daha büyük buzlu gülle! İsabette +%15 ayaz hasarı verir ve hedefi 3.6 sn yavaşlatır.',
+        ipucu: 'Kısayol: [2] veya Alt Bar 1. Slot ▲'
+      }
+    ];
+    gulleAlanEl.innerHTML = `
+      <div class="env-bolum-ad">Cephane &amp; Gülle Seçimi (Tıkla → Aktif Top Mühimmatını Değiştir)</div>
+      <div class="eg-liste">
+        ${kartlar.map(k => {
+          const secili = aktif === k.id;
+          const kapali = k.id !== 'demir' && k.stok <= 0;
+          return `<div class="eg-kart ${k.cls}${secili ? ' aktif' : ''}">
+            <div class="eg-ust"><b>${k.ad}</b><span class="eg-stok">Stok: ${k.stok}</span></div>
+            <div class="eg-aciklama">${k.aciklama}</div>
+            <div class="eg-alt">
+              <span class="eg-ipucu">${k.ipucu}</span>
+              <button type="button" class="eg-btn${secili ? ' secili' : ''}" data-env-muh="${k.id}" ${kapali ? 'disabled' : ''}>${secili ? '✓ Kuşanıldı' : kapali ? 'Stok Yok' : 'Kuşan'}</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    gulleAlanEl.querySelectorAll('[data-env-muh]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tur = btn.dataset.envMuh;
+        muhimmatSec?.(tur);
+        gullelerCiz();
+      });
+    });
+  }
+
   function ciz() {
     yuvalariCiz();
     const yelkenMod = aktifFiltre === 'yelken' || aktifFiltre === 'floatvitrin';
     const topMod = aktifFiltre === 'top';
+    const gulleMod = aktifFiltre === 'gulle';
     const govdeMod = aktifFiltre === 'govde';
     // Topların yerleşim şeması YALNIZCA "Toplar" sekmesinde gösterilir!
     if (kusbakisiAlanEl) kusbakisiAlanEl.style.display = topMod ? '' : 'none';
     if (altTepsiEl) altTepsiEl.style.display = topMod ? '' : 'none';
     if (floatVitrinEl) floatVitrinEl.classList.toggle('acik', yelkenMod);
+    if (gulleAlanEl) gulleAlanEl.classList.toggle('acik', gulleMod);
     if (govdeBoyaEl) govdeBoyaEl.classList.toggle('acik', govdeMod);
     if (izgara) izgara.style.display = topMod ? 'grid' : 'none';
     if (yelkenMod) {
       if (acik) floatVitriniCiz();
+      if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
+      return;
+    }
+    if (gulleMod) {
+      if (acik) gullelerCiz();
       if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
       return;
     }
@@ -1694,7 +1749,7 @@ export function envanterKur({ profil, ekonomiGuncelle, yelkenTakildi, govdeTakil
     get acik() { return acik; },
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
     get aktifKap() { return aktifKap; },
-    acKapa, floatVitrinAc, paketTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
+    acKapa, ciz, floatVitrinAc, paketTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
     gemiKapasiteAyarla, toplariFulle, yelkenleriFulle, sifirlaAdmin,
     tooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
     kutular: () => kutular

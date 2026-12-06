@@ -21,7 +21,8 @@ function kaptanProfilCikar(k, id) {
     govde: k.govde || '#6a3c1d',
     govdeBoya: k.govdeBoya || '',
     grupId: k.grupId || '',
-    muhur: k.muhur || ''
+    muhur: k.muhur || '',
+    buzTaci: !!k.buzTaci
   };
 }
 
@@ -61,6 +62,9 @@ export function agKur({
   grupBilgiGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
+  haritaParcaGeldi,
+  kuzeyOlayGeldi,
+  kuzeyDurumGeldi,
   durumDegisti
 }) {
   let room = null;
@@ -98,6 +102,16 @@ export function agKur({
 
       r.state.listen('surum', v => { if (v) surumGeldi?.(v); });
       r.state.listen('bossSayac', v => { if (typeof v === 'number') bossSayacGeldi?.(v); });
+      const kuzeyBildir = () => kuzeyDurumGeldi?.({
+        harita: r.state.harita || 'map1',
+        tipiAktif: !!r.state.tipiAktif,
+        auroraAktif: !!r.state.auroraAktif,
+        buzTaciSahip: r.state.buzTaciSahip || ''
+      });
+      r.state.listen('tipiAktif', kuzeyBildir);
+      r.state.listen('auroraAktif', kuzeyBildir);
+      r.state.listen('buzTaciSahip', kuzeyBildir);
+      r.state.listen('harita', kuzeyBildir);
 
       // Düşük frekanslı kaptan profilleri (giriş/çıkış/gemi/yelken/grup)
       r.state.oyuncular.onAdd((k, id) => {
@@ -255,6 +269,8 @@ export function agKur({
       r.onMessage('nam_guncelle', m => namGuncelleGeldi?.(m));
       r.onMessage('nam_duyuru', m => namDuyuruGeldi?.(m));
       r.onMessage('canli_guncelle', m => canliGuncelleGeldi?.(m));
+      r.onMessage('harita_parca', m => haritaParcaGeldi?.(m));
+      r.onMessage('kuzey_olay', m => kuzeyOlayGeldi?.(m));
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});
@@ -300,6 +316,17 @@ export function agKur({
     gonder('rota', { dur: true });
   }
 
+  async function haritaDegistir() {
+    try { if (room) await room.leave(); } catch {}
+    room = null;
+    bagli = false;
+    baglaniyor = false;
+    profiller.clear();
+    aoiOyuncuSet.clear();
+    aoiNpcSet.clear();
+    baglan();
+  }
+
   baglan();
   setInterval(() => { if (!bagli && !baglaniyor) baglan(); }, 5000);
 
@@ -311,6 +338,8 @@ export function agKur({
     get profiller() { return [...profiller.values()]; },
     rotaYolla,
     rotaDurYolla,
+    haritaDegistir,
+    kuzeyTestOlayYolla: tip => gonder('kuzey_test_olay', { tip }),
     ekipmanYolla: veri => gonder('ekipman', veri),
     atesYolla: veri => gonder('ates', veri),
     yetenekYolla: tur => gonder('yetenek', { tur }),

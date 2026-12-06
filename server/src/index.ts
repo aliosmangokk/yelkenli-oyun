@@ -200,7 +200,7 @@ const gameServer = new Server({
   })
 });
 
-gameServer.define('deniz', DenizOdasi);
+gameServer.define('deniz', DenizOdasi).filterBy(['harita']);
 
 gameServer.listen(PORT, '0.0.0.0').then(() => {
   console.log(`\n⚓ Yelkenli Oyun Colyseus (TypeScript) Sunucusu v${OYUN_SURUM} hazır! (${TICK_HZ} Hz)`);

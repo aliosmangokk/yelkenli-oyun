@@ -1,4 +1,6 @@
-import { seviyeGerek, rutbeAdi } from '../../shared/sim.js';
+import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
+import { HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import {
   kilitZincirImg, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret
@@ -28,8 +30,13 @@ export function profilKur({ bildir, sesSeviye }) {
     sahipGemiler: ['salopa'],
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
-    cephane: { demir: 150, fici: 2 },
+    cephane: { demir: 150, kar: 0, fici: 2 },
     gorevler: [],
+    aktifHarita: 'map1',
+    haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false },
+    kuzeyGirisGoruldu: false,
+    buzTaci: false,
+    kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false })),
     davetOduluAlindi: false
   };
   let davetHosgeldin = false;
@@ -41,10 +48,16 @@ export function profilKur({ bildir, sesSeviye }) {
       p = {
         ...p,
         ...ham,
-        cephane: { demir: 120, fici: 2, ...(ham.cephane || {}) },
+        cephane: { demir: 120, kar: 0, fici: 2, ...(ham.cephane || {}) },
         aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(ham.aileKesilen || {}) },
+        haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false, ...(ham.haritaParcalari || {}) },
         skiller: { '0': 1, ...(ham.skiller || {}) }
       };
+      if (!Array.isArray(p.kuzeyGorevler) || p.kuzeyGorevler.length !== KUZEY_GOREV_SABLON.length) {
+        const eskiMap = new Map((Array.isArray(ham.kuzeyGorevler) ? ham.kuzeyGorevler : []).map(g => [g.id, g]));
+        p.kuzeyGorevler = KUZEY_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, ...(eskiMap.get(s.id) || {}) }));
+      }
+      if (p.aktifHarita !== 'map2') p.aktifHarita = 'map1';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
@@ -100,6 +113,9 @@ export function profilKur({ bildir, sesSeviye }) {
     const m = GEMI_MODELLERI.find(x => x.id === id);
     if (!m) return { ok: false, hata: 'Gemi bulunamadı' };
     if (p.sahipGemiler.includes(id)) { gemiSec(id); return { ok: true, model: m, zaten: true }; }
+    if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
+      return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
+    }
     if ((m.gerekSv || 1) > (p.seviye || 1)) {
       return { ok: false, hata: `Bu gemi için en az Kaptan Sv.${m.gerekSv} olmalısın!` };
     }
@@ -165,8 +181,56 @@ export function profilKur({ bildir, sesSeviye }) {
     altinEkle(n) { p.altin = Math.max(0, Math.round(p.altin + n)); kaydet(); },
     inciEkle(n) { p.inci = Math.max(0, Math.round(p.inci + n)); kaydet(); },
     xpEkle,
-    gorevIlerlet() {},
-    gorevOdulAl() { return false; },
+    haritaAyarla(hid) { p.aktifHarita = hid === 'map2' ? 'map2' : 'map1'; kaydet(); },
+    kuzeyGirisIsaretle() { p.kuzeyGirisGoruldu = true; kaydet(); },
+    kuzeyAcikMi(testKuzey = false) {
+      if (testKuzey) return true;
+      const hp = p.haritaParcalari || {};
+      return HARITA_PARCALARI.every(x => !!hp[x.id]);
+    },
+    haritaParcaEkle(parcaId) {
+      if (!p.haritaParcalari) p.haritaParcalari = { lotus: false, uzak_dogu: false, kizilbas: false };
+      if (!Object.prototype.hasOwnProperty.call(p.haritaParcalari, parcaId)) return { yeni: false, toplam: 0, tamAcildi: false };
+      const onceki = !!p.haritaParcalari[parcaId];
+      p.haritaParcalari[parcaId] = true;
+      const toplam = HARITA_PARCALARI.filter(x => !!p.haritaParcalari[x.id]).length;
+      const tamAcildi = !onceki && toplam >= HARITA_PARCALARI.length;
+      kaydet();
+      return { yeni: !onceki, toplam, tamAcildi };
+    },
+    buzTaciKazan() {
+      const yeni = !p.buzTaci;
+      p.buzTaci = true;
+      for (const g of (p.kuzeyGorevler || [])) {
+        if (g.tip === 'buz_taci' && !g.tamam) { g.ilerleme = g.hedef; g.tamam = true; }
+      }
+      kaydet();
+      return yeni;
+    },
+    gorevIlerlet(tip, miktar = 1) {
+      let degisti = false;
+      for (const g of (p.kuzeyGorevler || [])) {
+        if (g.tip !== tip || g.tamam) continue;
+        g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
+        if (g.ilerleme >= g.hedef) {
+          g.tamam = true;
+          bildir?.(`📜 KUZEY GÖREVİ TAMAMLANDI: ${g.ad} ([M] üzerinden ödülü al!)`, '#8ef5d4');
+        }
+        degisti = true;
+      }
+      if (degisti) kaydet();
+    },
+    gorevOdulAl(id) {
+      const g = (p.kuzeyGorevler || []).find(x => x.id === id);
+      if (!g || !g.tamam || g.alindi) return false;
+      g.alindi = true;
+      p.altin += g.altin || 0;
+      p.inci += g.inci || 0;
+      xpEkle(g.xp || 0);
+      kaydet();
+      bildir?.(`✓ ${g.ad} ödülü alındı (+${g.altin} Altın, +${g.inci} İnci, +${g.xp} XP)`, '#ffd874');
+      return true;
+    },
     gemiAl, gemiSec,
     guverteAl(slotIdx, hedefSv) {
       const idx = slotIdx === 1 ? 1 : 0;
@@ -234,11 +298,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     };
 
     if (sekme === 'gemiler') {
-      const anaGemiler = GEMI_MODELLERI.filter(m => !m.koleksiyon);
+      const anaGemiler = GEMI_MODELLERI.filter(m => !m.koleksiyon && !m.kuzeyOzel);
       const kolGemiler = GEMI_MODELLERI.filter(m => m.koleksiyon);
+      const kuzeyGemiler = GEMI_MODELLERI.filter(m => m.kuzeyOzel);
+      const map2de = aktifHaritaAl() === 'map2';
       const aktifGemiId = v.gemiModeli || 'salopa';
       const sahipSet = new Set(v.sahipGemiler || ['salopa']);
-      const liste = (gemiGrup === 'kol' && kolGemiler.length) ? kolGemiler : anaGemiler;
+      const liste = (gemiGrup === 'kol' && kolGemiler.length) ? kolGemiler : (gemiGrup === 'kuzey' && kuzeyGemiler.length) ? kuzeyGemiler : anaGemiler;
       if (!seciliGemiId || !liste.some(m => m.id === seciliGemiId)) {
         seciliGemiId = liste.some(m => m.id === aktifGemiId) ? aktifGemiId : liste[0]?.id;
       }
@@ -318,6 +384,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           <div class="ylk-filtreler">
             <button type="button" class="ylk-filtre-btn${gemiGrup === 'ana' ? ' aktif' : ''}" data-gemi-grup="ana">⚓ Ana Filo (${anaGemiler.length})</button>
             ${kolGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kol' ? ' aktif' : ''}" data-gemi-grup="kol">★ Özel Koleksiyon (${kolGemiler.length})</button>` : ''}
+            ${kuzeyGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kuzey' ? ' aktif' : ''}" data-gemi-grup="kuzey">❄️ Kuzey Tersanesi (${kuzeyGemiler.length})${map2de ? '' : ' 🔒'}</button>` : ''}
           </div>
         </div>
         <div class="ylk-track gemi-track">${kartlar}</div>
@@ -564,6 +631,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           <div class="env-bolum-ad">Cephane &amp; İkmal (Standart Gülle)</div>
           <div class="ter-satir"><div class="ter-bilgi"><b>Standart Demir Gülle (×100)</b><small>Gülle başı 2 Altın · NPC sandıklarından da gülle düşer · Stok: <b>${v.cephane.demir || 0}</b></small></div><button class="ter-btn altin" data-al="demir" data-adet="100" data-fiyat="200">200 Altın</button></div>
           <div class="ter-satir"><div class="ter-bilgi"><b>Standart Demir Gülle Sandığı (×500)</b><small>Uzun kale baskınları için toplu ikmal · Stok: <b>${v.cephane.demir || 0}</b></small></div><button class="ter-btn altin" data-al="demir" data-adet="500" data-fiyat="1000">1.000 Altın</button></div>
+          <div class="ter-satir" style="border-color:rgba(130,226,255,.35)"><div class="ter-bilgi"><b style="color:#8eeaff">❄️ Kar Güllesi / Don Güllesi (×100) [2]</b><small>+%15 Buz Hasarı + 3.6 sn yavaşlatma · ${aktifHaritaAl() === 'map2' ? 'Buzul Kraliyet Tersanesi Özel' : '2. Durak · Donmuş Kuzey\'de açılır'} · Stok: <b>${v.cephane.kar || 0}</b></small></div><button class="ter-btn inci" data-al="kar" data-adet="100" data-fiyat="350" ${aktifHaritaAl() === 'map2' ? '' : 'disabled'}>${aktifHaritaAl() === 'map2' ? '350 Altın' : '🔒 2. Durak'}</button></div>
           <div class="ter-satir"><div class="ter-bilgi"><b>Barut Fıçısı / Mayın (×5)</b><small>Suya bırakılır, 38 + %10 Hedef Canı alan hasarı · Stok: <b>${v.cephane.fici || 0}</b></small></div><button class="ter-btn altin" data-al="fici" data-adet="5" data-fiyat="120">120 Altın</button></div>
           <div class="env-bolum-ad" style="margin-top:8px">Zıpkın Yükseltmeleri [4]</div>
           <div class="ter-liste">${zipkinKartlar}</div>
@@ -576,11 +644,12 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       hoverBagla();
       icerik.querySelectorAll('[data-al]').forEach(b => b.addEventListener('click', () => {
         const tur = b.dataset.al, adet = Number(b.dataset.adet), fiyat = Number(b.dataset.fiyat);
+        if (tur === 'kar' && aktifHaritaAl() !== 'map2') { bildir('❄️ Kar Güllesi yalnızca 2. Durak · Donmuş Kuzey Fiyordu\'nda alınabilir!', '#8eeaff'); return; }
         if (v.altin < fiyat) { bildir('Yeterli altının yok!', '#ff7866'); return; }
         profil.altinEkle(-fiyat);
         v.cephane[tur] = (v.cephane[tur] || 0) + adet;
         profil.kaydet(); sesSat?.(); ekonomiGuncelle?.();
-        bildir(`+${adet} cephane alındı!`, '#72ffb8'); ciz();
+        bildir(tur === 'kar' ? `❄️ +${adet} Kar Güllesi alındı! [2] tuşuyla kuşanabilirsin.` : `+${adet} cephane alındı!`, tur === 'kar' ? '#8eeaff' : '#72ffb8'); ciz();
       }));
       icerik.querySelectorAll('[data-zipal]').forEach(b => b.addEventListener('click', () => {
         const sonuc = profil.zipkinAl(Number(b.dataset.zipal));

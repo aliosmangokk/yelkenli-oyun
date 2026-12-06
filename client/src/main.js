@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import {
-  AYAR, LIMAN, limanda, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi,
+  AYAR, LIMAN, HARITA_YARI, limanda, limanYakinMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, limanTamirAdim, hizAc, ficiBirak,
   salvo, bordaAtis, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim,
-  oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma
+  oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl
 } from '../../shared/sim.js';
+import { haritaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
+import { haritaNpcTanimlari } from '../../shared/npcHarita.js';
 import {
   MAX_TOPLAM_NPC, KORSAN_AILELERI, BASLANGIC_LIMAN_ADI,
   aileBul, aileKademeBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul
@@ -26,6 +29,7 @@ import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
+import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 
@@ -38,13 +42,24 @@ const uiBolgeNam = document.getElementById('ui-bolge-nam');
 const limanBtn = document.getElementById('liman-btn');
 const agDurumEl = document.getElementById('ag-durum');
 
+const urlParams = new URLSearchParams(location.search);
+const testHaritaParam = urlParams.get('harita') === 'map2' ? 'map2' : null;
+const testKuzeyAcik = urlParams.get('kuzeyAcik') === '1' || testHaritaParam === 'map2' || urlParams.has('olay');
+const testOlayParam = urlParams.get('olay') || '';
+let aktifHaritaId = testHaritaParam || 'map1';
+simHaritaSec(aktifHaritaId);
+let tipiAktif = testOlayParam === 'tipi';
+let auroraAktif = testOlayParam === 'geceyarisi';
+let buzTaciSahipAd = '';
+let gecitBeklemeT = 0;
+
 const ses = sesKur();
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
 const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
-const dunya = dunyaKur(S, deniz);
+const dunya = dunyaKur(S, deniz, aktifHaritaId);
 const fx = efektlerKur(S);
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
@@ -73,40 +88,7 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 
-// ---- Batık İmparatorluk NPC Ekosistemi: Haritada YALNIZCA 3 Korsan Ailesi (bağımsız NPC yok!) ----
-// Sunucuya bağlanınca Colyseus dinamik NPC şeması yetkili olur; çevrimdışı yedek yalnız 3 ailedir.
-const DUSMAN_TANIM = [
-  ...KORSAN_AILELERI.flatMap(aile => {
-    const k1 = aile.kademeler[0];
-    return [0, 1].map(i => ({
-      id: `offline_${aile.id}_${i}`,
-      offlineOnly: true,
-      aileId: aile.id,
-      kademe: 1,
-      sv: k1.sv,
-      ad: k1.ad,
-      tip: k1.tip,
-      maxHp: k1.maxHp,
-      bazHasar: k1.bazHasar,
-      olcek: k1.olcek,
-      altin: k1.altin,
-      xp: k1.xp,
-      inci: k1.inci,
-      inciSans: k1.inciKademe ? 0.08 : 0,
-      muhimmat: k1.muhimmat,
-      dogusX: aile.merkezX,
-      dogusZ: aile.merkezZ,
-      dogusMinR: Math.max(54, aile.devriyeMinR - 6),
-      dogusMaxR: aile.devriyeMinR + 18,
-      evX: aile.merkezX,
-      evZ: aile.merkezZ,
-      minMenzil: aile.devriyeMinR,
-      maxMenzil: aile.devriyeMaxR,
-      takipMax: aile.takipMaxR
-    }));
-  })
-];
-
+// ---- Harita-Bazlı Ayrı NPC Ekosistemi (Map 1: 3 Aile · Map 2: 10+2+2+2+2=18 agresif kuzey_flama NPC!) ----
 function npcNesneKur(t, ph = 0) {
   const aile = t.aileId ? aileBul(t.aileId) : null;
   const s = yeniGemi({
@@ -117,6 +99,14 @@ function npcNesneKur(t, ph = 0) {
     hp: t.tip === 'boss' ? 0 : (t.maxHp || 100),
     gemiOlcek: t.olcek || 1,
     muhimmat: t.muhimmat || (t.tip === 'boss' ? 'alev' : 'demir'),
+    aileId: t.aileId || '',
+    kademe: t.kademe || 1,
+    serbestGez: !!t.serbestGez,
+    agresifGorus: t.agresifGorus || 155,
+    dogusX: t.dogusX,
+    dogusZ: t.dogusZ,
+    dogusMinR: t.dogusMinR,
+    dogusMaxR: t.dogusMaxR,
     evX: t.evX,
     evZ: t.evZ,
     minMenzil: t.minMenzil,
@@ -136,14 +126,14 @@ function npcNesneKur(t, ph = 0) {
   const halka = gemiHalkasi(S, halkaRenk);
   if (t.tip !== 'kraken' && t.olcek) halka.scale.setScalar(t.olcek);
   return {
-    id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, offlineOnly: !!t.offlineOnly,
+    id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, offlineOnly: true,
     odul: t, s, tx: s.x, tz: s.z, th: s.h, tv: 0, aoiAktif: true, mesh, halka,
     can: canCubugu(S, { tip: t.tip === 'boss' ? 'boss' : 'dusman', ad: t.ad, maxCan: t.maxHp || 100 }),
     kalkan: kalkanBalonu(S, aile ? aile.halkaRenk : t.tip === 'boss' ? 0xffb838 : 0xff4a3a)
   };
 }
 
-const dusmanlar = DUSMAN_TANIM.map((t, i) => npcNesneKur(t, i * 1.35));
+const dusmanlar = haritaNpcTanimlari(aktifHaritaId).map((t, i) => npcNesneKur(t, i * 1.35));
 const dusmanById = new Map(dusmanlar.map(d => [d.id, d]));
 const bossDusman = dusmanlar.find(d => d.s.tip === 'boss');
 const bossSayacEl = document.getElementById('boss-sayac');
@@ -208,6 +198,17 @@ let boyaAgTm = 0;
 const env = envanterKur({
   profil,
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
+  aktifMuhimmatAl: () => oyuncu.muhimmat,
+  muhimmatSec: tur => {
+    if (tur === 'kar' && (profil.veri.cephane.kar || 0) <= 0) {
+      ganimetBildir('❄️ Kar Güllen yok! Buzul Kraliyet Tersanesi [B] → İkmal bölümünden alabilirsin.', '#8eeaff');
+      return;
+    }
+    oyuncu.muhimmat = tur === 'kar' ? 'kar' : 'demir';
+    ekonomiUiGuncelle();
+    ses.esyaSec('sec');
+    ganimetBildir(oyuncu.muhimmat === 'kar' ? `❄️ Kar Güllesi kuşanıldı (+%50 Boyut · +%15 Buz Hasarı · Yavaşlatma)` : `● Standart Demir Gülle kuşanıldı`, oyuncu.muhimmat === 'kar' ? '#8eeaff' : '#ffe088');
+  },
   yelkenTakildi(esya, ilk) {
     yelkenFloatUygula(esya);
     if (!ilk) {
@@ -389,6 +390,8 @@ function ekipmanPaketi() {
   const tk = env?.takili || {};
   const aktifYel = tk.yelken;
   return {
+    harita: aktifHaritaId,
+    buzTaci: !!profil.veri.buzTaci,
     ad: profil.veri.ad,
     seviye: profil.veri.seviye,
     batirilan: profil.veri.batirilan,
@@ -672,7 +675,8 @@ ag = agKur({
       y0 = ana.grup.position.y + 2.2;
       const tuketim = typeof m.gulleTuketim === 'number' ? m.gulleTuketim : (m.gulleler?.length || 1);
       if (tuketim > 0) {
-        profil.veri.cephane.demir = Math.max(0, (profil.veri.cephane.demir || 0) - tuketim);
+        const mTur = m.muhimmat === 'kar' ? 'kar' : 'demir';
+        profil.veri.cephane[mTur] = Math.max(0, (profil.veri.cephane[mTur] || 0) - tuketim);
         profil.kaydet(); ekonomiUiGuncelle();
       }
       yetVur(m.yan < 0 ? 'q' : m.yan > 0 ? 'e' : 'w');
@@ -882,6 +886,11 @@ ag = agKur({
         else fx.gemiPatlamasi(d.mesh, T, patOlcek);
         if (m.sonVuranId === ag.id) {
           profil.veri.batirilan++; profil.kaydet(); ekonomiUiGuncelle();
+          if (aktifHaritaId === 'map2') {
+            profil.gorevIlerlet('kuzey_batir', 1);
+            if (String(m.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1);
+            dunyaAtlas?.yenile?.();
+          }
           vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
           sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
         }
@@ -954,11 +963,64 @@ ag = agKur({
     ganimetBildir(m.mesaj || '☠ SV.5 AMİRAL KALYONU (BOSS) DENİZE İNDİ!', '#ff9642');
   },
   bossOdulGeldi(m) {
+    if (m.buzTaci) {
+      profil.buzTaciKazan();
+      dunyaAtlas?.yenile?.();
+      ganimetBildir(`👑 BUZ TACI KAZANILDI! ${m.buzHukumdari ? 'En yüksek hasarla Donmuş Kuzey\'in Hükümdarı oldun!' : 'Kalıcı Buz Tacı başarımı profiline işlendi!'}`, '#8ef5d4');
+    }
     if (m.inci > 0) {
       profil.inciEkle(m.inci); ekonomiUiGuncelle(); tersane?.ciz();
       hasarEkrana(`+${m.inci} İNCİ!`, oyuncu.x, ana.grup.position.y + 22, oyuncu.z, { tip: 'odul', renk: '#8ceeff' });
       const payNot = m.hasarYuzde ? ` (%${m.hasarYuzde} Hasar · #${m.sira || 1})` : '';
       ganimetBildir(`☠ ${m.ad || 'AMİRAL BOSS'} BATIRILDI${payNot}! +${m.inci} İnci kazandın!`, '#8ceeff');
+    }
+  },
+  haritaParcaGeldi(m) {
+    if (!m?.parcaId) return;
+    const res = profil.haritaParcaEkle(m.parcaId);
+    dunyaAtlas?.yenile?.();
+    if (res.tamAcildi) {
+      ses.saatKulesiCani();
+      ganimetBildir('🗺️ KUZEY HARİTASI TAMAMLANDI (3/3)! Haritanın kuzeyinde BUZ GEÇİDİ açıldı — [M] ile Donmuş Kuzey Fiyordu\'na yelken aç!', '#8ef5ff');
+    } else if (res.yeni) {
+      ses.seviye();
+      ganimetBildir(`🗺️ ${m.ad || 'Kuzey Haritası Parçası'} ele geçirildi! (${res.toplam}/3 · [M] Dünya Haritası)`, '#ffe07a');
+    }
+  },
+  kuzeyDurumGeldi(d) {
+    if (!d) return;
+    tipiAktif = !!d.tipiAktif;
+    auroraAktif = !!d.auroraAktif;
+    buzTaciSahipAd = d.buzTaciSahip || '';
+    dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
+  },
+  kuzeyOlayGeldi(m) {
+    if (!m) return;
+    if (m.tip === 'tipi_basla') {
+      tipiAktif = true;
+      ses.tipiRuzgar();
+      dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif: true });
+      if (m.mesaj) ganimetBildir(m.mesaj, '#9ee8ff');
+    } else if (m.tip === 'tipi_bit') {
+      tipiAktif = false;
+      dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif: false });
+      if (m.mesaj) ganimetBildir(m.mesaj, '#bfefff');
+    } else if (m.tip === 'tipi_hayatta') {
+      profil.gorevIlerlet('tipi_hayatta', 1);
+      dunyaAtlas?.yenile?.();
+    } else if (m.tip === 'geceyarisi') {
+      auroraAktif = true;
+      ses.saatKulesiCani();
+      dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: true });
+      if (m.mesaj) ganimetBildir(m.mesaj, '#8ef5d4');
+    } else if (m.tip === 'geceyarisi_bit') {
+      auroraAktif = false;
+      dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: false });
+      if (m.mesaj) ganimetBildir(m.mesaj, '#9ec4d8');
+    } else if (m.tip === 'buz_taci_zafer') {
+      if (m.kazanan) buzTaciSahipAd = m.kazanan;
+      dunyaAtlas?.kuzeyDurumAyarla({ buzTaciSahip: buzTaciSahipAd });
+      if (m.mesaj) ganimetBildir(m.mesaj, '#ffe588');
     }
   },
   sandikOdulGeldi(m) {
@@ -1573,7 +1635,7 @@ ssKapatBtn?.addEventListener('click', () => {
 // ---- [K] 25 Yeteneklik Kaptanlık & Sancak Kodeksi ----
 skiller = skillerKur({
   profil,
-  limandaMi: () => limanda(oyuncu.x, oyuncu.z),
+  limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z),
   bildir: ganimetBildir,
   sesTik: () => ses.tik(),
   skillerDegisti: (_sk, stat) => {
@@ -1644,11 +1706,78 @@ function ekonomiUiGuncelle() {
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
   oyuncuG.can.adAyarla?.(guncelAd);
   const sd = document.getElementById('stok-demir'), sf = document.getElementById('stok-fici');
-  if (sd) sd.textContent = String(v.cephane.demir || 0);
+  const aktifMuh = oyuncu.muhimmat === 'kar' ? 'kar' : 'demir';
+  if (sd) sd.textContent = String(v.cephane[aktifMuh] || 0);
   if (sf) sf.textContent = String(v.cephane.fici || 0);
+  const altDemirEl = document.getElementById('alt-demir');
+  if (altDemirEl) {
+    altDemirEl.classList.toggle('kar-aktif', aktifMuh === 'kar');
+    const lbl = altDemirEl.querySelector('.alt-etiket');
+    if (lbl) lbl.textContent = aktifMuh === 'kar' ? '❄️ Kar' : 'Gülle';
+    const mevcutSvg = altDemirEl.querySelector('svg');
+    if (mevcutSvg && typeof GULLE_SVG === 'object' && altDemirEl.dataset.muhSvg !== aktifMuh) {
+      altDemirEl.dataset.muhSvg = aktifMuh;
+      mevcutSvg.outerHTML = GULLE_SVG[aktifMuh];
+    }
+  }
+  if (typeof gulleSeciciCiz === 'function') gulleSeciciCiz();
+  if (env?.acik) env.ciz?.();
   skiller?.rozetGuncelle?.();
 }
+
+// ---- Alt Bar 1. Slottaki Gülle Kutucuğu → Yukarı Yönlü 62×62px Gülle Kutuları ----
+const gulleSeciciEl = document.getElementById('gulle-secici-yukari');
+const GULLE_SVG = {
+  demir: `<svg viewBox="0 0 44 44" fill="none">
+    <defs><radialGradient id="gs-demir" cx="34%" cy="30%" r="68%"><stop offset="0%" stop-color="#ebe0c8"/><stop offset="32%" stop-color="#8a7d6c"/><stop offset="72%" stop-color="#332e29"/><stop offset="100%" stop-color="#110e0c"/></radialGradient></defs>
+    <ellipse cx="22" cy="35" rx="11" ry="3" fill="rgba(0,0,0,.6)"/>
+    <circle cx="22" cy="22" r="12" fill="url(#gs-demir)" stroke="#c2a062" stroke-width="1.3"/>
+    <ellipse cx="17.5" cy="16.5" rx="3.8" ry="2.3" transform="rotate(-28 17.5 16.5)" fill="#fff7e2" opacity=".7"/>
+  </svg>`,
+  kar: `<svg viewBox="0 0 44 44" fill="none">
+    <defs><radialGradient id="gs-kar" cx="34%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="36%" stop-color="#b6f1ff"/><stop offset="74%" stop-color="#3ca4c8"/><stop offset="100%" stop-color="#123f58"/></radialGradient></defs>
+    <ellipse cx="22" cy="35" rx="12" ry="3.2" fill="rgba(40,190,240,.32)"/>
+    <circle cx="22" cy="21.5" r="13" fill="url(#gs-kar)" stroke="#9cf2ff" stroke-width="1.4"/>
+    <path d="M22 12.5v18M14.2 17l15.6 9M29.8 17l-15.6 9" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".82"/>
+    <ellipse cx="17" cy="15.5" rx="3.8" ry="2.2" transform="rotate(-28 17 15.5)" fill="#ffffff" opacity=".88"/>
+  </svg>`
+};
+function gulleSeciciCiz() {
+  if (!gulleSeciciEl) return;
+  const c = profil.veri.cephane || {};
+  const aktif = oyuncu.muhimmat === 'kar' ? 'kar' : 'demir';
+  const turler = [
+    { id: 'demir', etiket: 'Demir', stok: c.demir || 0, cls: '', ipucu: 'Standart Demir Gülle [1]' },
+    { id: 'kar',   etiket: '❄️ Kar', stok: c.kar || 0, cls: 'kar', ipucu: 'Kar Güllesi [2] · +%50 Boyut · +%15 Buz Hasarı · 3.6 sn Yavaşlatma' }
+  ];
+  gulleSeciciEl.innerHTML = turler.map(t => `
+    <button type="button" class="gulle-sec-btn ${t.cls}${aktif === t.id ? ' aktif' : ''}" data-muh-sec="${t.id}" title="${t.ipucu}" ${t.stok <= 0 && t.id !== 'demir' ? 'disabled' : ''}>
+      <span class="alt-stok">${t.stok}</span>
+      ${GULLE_SVG[t.id]}
+      <span class="alt-etiket">${t.etiket}</span>
+    </button>`).join('');
+  gulleSeciciEl.querySelectorAll('[data-muh-sec]').forEach(b => {
+    b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const tur = b.dataset.muhSec;
+      if (tur === 'kar' && (profil.veri.cephane.kar || 0) <= 0) return;
+      oyuncu.muhimmat = tur;
+      gulleSeciciEl.classList.remove('acik');
+      ekonomiUiGuncelle();
+      ses.esyaSec('sec');
+      ganimetBildir(tur === 'kar' ? `❄️ Kar Güllesi seçildi (+%50 Boyut · +%15 Buz Hasarı · Yavaşlatma)` : `● Standart Demir Gülle seçildi`, tur === 'kar' ? '#8eeaff' : '#ffe088');
+    });
+  });
+}
 ekonomiUiGuncelle();
+document.getElementById('alt-demir')?.addEventListener('click', ev => {
+  ev.stopPropagation();
+  gulleSeciciCiz();
+  gulleSeciciEl?.classList.toggle('acik');
+});
+addEventListener('click', ev => {
+  if (!ev.target.closest('#alt-demir-sarma')) gulleSeciciEl?.classList.remove('acik');
+});
 
 // ---- Sinematik Kaptan Giriş Ekranı ----
 const girisEkran = document.getElementById('giris-ekran');
@@ -1663,8 +1792,10 @@ function oyunaGir() {
   durumSimdiYolla();
   girisEkran?.classList.add('gizli');
   cv.focus({ preventScroll: true });
-  if (profil.davetHosgeldin) {
-    ganimetBildir(`⚓ Hoş Geldin ${profil.veri.ad}! Başlangıç ikmalin: 250 Altın & 120 Demir Gülle · [K] Kaptanlık Kodeksi`, '#8ceeff');
+  if (aktifHaritaId === 'map2' && !profil.veri.kuzeyGirisGoruldu) {
+    setTimeout(() => dunyaAtlas?.hikayeAc(false), 450);
+  } else if (profil.davetHosgeldin) {
+    ganimetBildir(`⚓ Hoş Geldin ${profil.veri.ad}! Başlangıç ikmalin: 250 Altın & 120 Demir Gülle · [K] Kaptanlık Kodeksi · [M] Dünya Haritası`, '#8ceeff');
   }
 }
 denizeAcilBtn?.addEventListener('click', oyunaGir);
@@ -1683,9 +1814,96 @@ const miniharita = miniharitaKur({
 });
 document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
 document.getElementById('btn-gemiler')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
-document.getElementById('btn-skiller')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
+document.getElementById('btn-skiller')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); dunyaAtlas.kapat(); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
 document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
 limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
+
+// ---- [M] Büyük Dünya Haritası, İlk Giriş Hikâye Penceresi & Harita Geçiş Motoru ----
+let dunyaAtlas = null;
+function haritaGecis(hedefHaritaId) {
+  const yeniId = hedefHaritaId === 'map2' ? 'map2' : 'map1';
+  if (yeniId === 'map2' && !profil.kuzeyAcikMi(testKuzeyAcik)) {
+    ganimetBildir('🔒 Donmuş Kuzey Fiyordu kilitli! Önce 3 Korsan Ailesi Sancak Gemisinden Kuzey Haritası parçalarını topla ([M]).', '#ff9b7a');
+    return;
+  }
+  aktifHaritaId = yeniId;
+  simHaritaSec(aktifHaritaId);
+  profil.haritaAyarla(aktifHaritaId);
+  const hCfg = haritaBul(aktifHaritaId);
+  dunya.haritaDegistir(aktifHaritaId);
+  miniharita.haritaYenile(aktifHaritaId);
+  tipiAktif = (aktifHaritaId === 'map2' && testOlayParam === 'tipi');
+  auroraAktif = (aktifHaritaId === 'map2' && testOlayParam === 'geceyarisi');
+  dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
+
+  // Gemiyi yeni haritanın güvenli limanına yerleştir & eski haritanın geçici hedeflerini sıfırla
+  oyuncu.x = LIMAN.baslangic.x;
+  oyuncu.z = LIMAN.baslangic.z;
+  oyuncu.h = LIMAN.baslangic.h;
+  oyuncu.v = 0;
+  hedef = null;
+  otoSaldiriHedef = null;
+  isaretDusman = null;
+  gecitBeklemeT = 4;
+  sunucuBen.hazir = false;
+  if (limanBtn) limanBtn.textContent = `⚓ ${hCfg.limanAd} & Mağaza [B]`;
+
+  // Çevrimdışı modda eski haritanın NPC'lerini temizleyip yeni haritanın kendi ayrı NPC sistemini kur!
+  if (!ag?.bagli) {
+    for (let i = dusmanlar.length - 1; i >= 0; i--) {
+      const d = dusmanlar[i];
+      S.remove(d.mesh); S.remove(d.halka); d.can?.sil?.(); d.kalkan?.sil?.();
+      fx.kurdeleGizle(d.s);
+      dusmanById.delete(d.id);
+    }
+    dusmanlar.length = 0;
+    haritaNpcTanimlari(aktifHaritaId).forEach((t, i) => {
+      const n = npcNesneKur(t, i * 1.35);
+      dusmanlar.push(n);
+      dusmanById.set(n.id, n);
+    });
+    aileYelkenleriniTazele();
+  }
+
+  // Colyseus harita odasına geç (çevrimiçiyse anında yeni harita odasına bağlanır)
+  ag?.haritaDegistir?.();
+  if (aktifHaritaId === 'map2') {
+    ses.saatKulesiCani();
+    ganimetBildir('❄️ 2. DURAK: Donmuş Kuzey Fiyordu\'na ulaştın · Buzul Kraliyet Tersanesi', '#8ef0ff');
+    if (!profil.veri.kuzeyGirisGoruldu) setTimeout(() => dunyaAtlas?.hikayeAc(false), 650);
+  } else {
+    ganimetBildir('⚓ 1. DURAK: Demir Taç Suları\'na döndün', '#ffd878');
+  }
+  tersane?.ciz?.();
+}
+
+dunyaAtlas = dunyaHaritasiKur({
+  profil,
+  aktifHaritaAl: () => aktifHaritaId,
+  testKuzeyAcik,
+  onHaritaSec: haritaGecis,
+  onKuzeyGorevAl: id => { profil.gorevOdulAl(id); ekonomiUiGuncelle(); tersane?.ciz(); },
+  onTestOlay: tip => {
+    if (ag?.bagli) { ag.kuzeyTestOlayYolla(tip); return; }
+    if (tip === 'tipi') { tipiAktif = !tipiAktif; ses.tipiRuzgar(); dunyaAtlas.kuzeyDurumAyarla({ tipiAktif }); ganimetBildir(tipiAktif ? '🌨️ TİPİ BASTIRDI! Görüş daraldı, mini harita sis altında!' : '❄️ Tipi dindi.', '#9ee8ff'); }
+    if (tip === 'geceyarisi') { auroraAktif = !auroraAktif; ses.saatKulesiCani(); dunyaAtlas.kuzeyDurumAyarla({ auroraAktif }); ganimetBildir('🔔 SAAT KULESİ GECE YARISINI VURDU! Kuzey Işıkları parladı — Donmuş Filo uyanıyor!', '#8ef5d4'); }
+  }
+});
+document.getElementById('btn-atlas')?.addEventListener('click', () => {
+  env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
+  dunyaAtlas.acKapa();
+  ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat');
+});
+document.getElementById('adm-kuzey')?.addEventListener('click', () => {
+  HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
+  haritaGecis(aktifHaritaId === 'map2' ? 'map1' : 'map2');
+});
+if (aktifHaritaId === 'map2') {
+  if (limanBtn) limanBtn.textContent = `⚓ ${haritaBul('map2').limanAd} & Mağaza [B]`;
+  dunyaAtlas.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
+  if (testOlayParam === 'tipi') setTimeout(() => { if (ag?.bagli) ag.kuzeyTestOlayYolla('tipi'); }, 1500);
+  if (testOlayParam === 'geceyarisi') setTimeout(() => { if (ag?.bagli) ag.kuzeyTestOlayYolla('geceyarisi'); }, 1500);
+}
 
 // ---- Sağ Taraf Admin Test Kontrolleri ----
 const adminPanel = document.getElementById('admin-panel');
@@ -1846,7 +2064,7 @@ function muhimmatSec(tur) {
   bildirim = 'Mühimmat: ' + (tur === 'demir' ? 'Demir Gülle' : tur === 'zincir' ? 'Zincirli Gülle (Yavaşlatır)' : 'Alevli Gülle (Yakma +30%)');
   bildirimSure = 1.5;
 }
-altKutu.demir?.addEventListener('click', () => muhimmatSec('demir'));
+// Slot 1 (#alt-demir) yukarı açılan Gülle Seçici menüsünü yönetir (demir / kar)
 altKutu.zincir?.addEventListener('click', () => muhimmatSec('zincir'));
 altKutu.alev?.addEventListener('click', () => muhimmatSec('alev'));
 document.getElementById('alt-env')?.addEventListener('click', () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(); ses.esyaSec(env.acik ? 'panel' : 'kapat'); });
@@ -2261,6 +2479,8 @@ const girdi = girdiKur(cv, C, {
       return 'saldiri';
     }
     otoSaldiriHedef = null;
+    p.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, p.x));
+    p.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, p.z));
     hedef = p;
     isaret.hedefTikla(T);
     if (ag.bagli) ag.rotaYolla(p.x, p.z, true);
@@ -2273,11 +2493,26 @@ const girdi = girdiKur(cv, C, {
     if (ag.bagli) { if (oyuncu.hp > 0 && oyuncu.shCd <= 0) ag.yetenekYolla('kalkan'); return; }
     if (kalkanAc(oyuncu)) yetVur('r');
   },
-  envanter: () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(); },
-  tersane: () => { env.acKapa(false); skiller.acKapa(false); tersane.acKapa(); },
-  skiller: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(); },
-  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); },
-  muhimmat: () => { oyuncu.muhimmat = 'demir'; },
+  envanter: () => { tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); env.acKapa(); },
+  tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); tersane.acKapa(); },
+  skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); skiller.acKapa(); },
+  dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
+  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); },
+  muhimmat: tur => {
+    if (tur === 'kar') {
+      if ((profil.veri.cephane.kar || 0) <= 0) {
+        ganimetBildir('❄️ Kar Güllen yok! Buzul Kraliyet Tersanesi [B] → İkmal bölümünden alabilirsin.', '#8eeaff');
+        return;
+      }
+      oyuncu.muhimmat = 'kar';
+      ekonomiUiGuncelle();
+      ganimetBildir(`❄️ Kar Güllesi kuşanıldı (+%50 Boyut · +%15 Buz Hasarı + Yavaşlatma · Stok: ${profil.veri.cephane.kar})`, '#8eeaff');
+      return;
+    }
+    oyuncu.muhimmat = 'demir';
+    ekonomiUiGuncelle();
+    ganimetBildir(`● Standart Demir Gülle kuşanıldı (Stok: ${profil.veri.cephane.demir || 0})`, '#ffe088');
+  },
   zipkin: p => zipkinAt(p),
   hiz: () => hizBaslat(),
   fici: () => ficiAt(),
@@ -2302,10 +2537,14 @@ function bordaAtesi(yan, hx, hz, fareP) {
   const p = kilit || isaretP || fareP || girdi.durum.fare;
   if (!p && (hx === undefined || hz === undefined)) return false;
   const tx = kilit ? kilit.x : (hx ?? p.x), tz = kilit ? kilit.z : (hz ?? p.z);
-  const muh = 'demir';
-  oyuncu.muhimmat = 'demir';
-  if ((profil.veri.cephane.demir || 0) <= 0) {
-    bildirim = 'Güllen bitti! Mağazadan [B] ikmal yap veya Demir Taç Limanı\'na dön (Ücretsiz Acil İkmal).';
+  let muh = oyuncu.muhimmat === 'kar' ? 'kar' : 'demir';
+  if (muh === 'kar' && (profil.veri.cephane.kar || 0) <= 0) {
+    muh = 'demir';
+    oyuncu.muhimmat = 'demir';
+    ganimetBildir('❄️ Kar Güllen tükendi — Standart Demir Gülle\'ye geçildi.', '#bfefff');
+  }
+  if ((profil.veri.cephane[muh] || 0) <= 0) {
+    bildirim = 'Güllen bitti! Mağazadan [B] ikmal yap veya güvenli limana dön (Ücretsiz Acil İkmal).';
     bildirimSure = 2.2;
     return false;
   }
@@ -2339,7 +2578,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
   }
   const tuketim = typeof r.gulleTuketim === 'number' ? r.gulleTuketim : (r.gulleler?.length || 1);
   if (tuketim > 0) {
-    profil.veri.cephane.demir = Math.max(0, (profil.veri.cephane.demir || 0) - tuketim);
+    profil.veri.cephane[muh] = Math.max(0, (profil.veri.cephane[muh] || 0) - tuketim);
     profil.kaydet(); ekonomiUiGuncelle();
   }
   yetVur(yan < 0 ? 'q' : yan > 0 ? 'e' : 'w');
@@ -2752,7 +2991,7 @@ function adim(dt) {
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Limana yanaşınca "Limana Demirle [F]" butonu görünür
-  limanBtn?.classList.toggle('acik', oyuncu.hp > 0 && limanda(oyuncu.x, oyuncu.z) && !env.acik && !tersane.acik);
+  limanBtn?.classList.toggle('acik', oyuncu.hp > 0 && limanYakinMi(oyuncu.x, oyuncu.z) && !env.acik && !tersane.acik);
 
   // atış işareti / hedef kilidi
   if (isaretDusman) {
@@ -2775,10 +3014,12 @@ function adim(dt) {
     isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
   } else isaret.nisanGoster(false);
 
-  // ---- Dinamik Görünür Ekran & Sis Sınırı (yalnız ekrandaki kısım animasyon işler, dışı sisli/kapalı!) ----
+  // ---- Dinamik Görünür Ekran & Sis Sınırı (Tipi fırtınasında görüş halkası daralır!) ----
   const ekranYariEn = yakinlik * (innerWidth / Math.max(1, innerHeight)) * 0.5;
-  const sisBas = Math.max(175, Math.min(255, ekranYariEn * 0.80));
-  const sisBit = sisBas + 95;
+  const hamSisBas = Math.max(175, Math.min(255, ekranYariEn * 0.80));
+  const tipiDaralt = (aktifHaritaId === 'map2' && tipiAktif);
+  const sisBas = tipiDaralt ? Math.max(92, hamSisBas * 0.54) : hamSisBas;
+  const sisBit = sisBas + (tipiDaralt ? 66 : 95);
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const gorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
@@ -2842,7 +3083,7 @@ function adim(dt) {
     B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
   };
   const { cikan, inen } = gulleHavuz.adim(dt, gorunurTest, (B, ax, ay, az, nx, ny, nz) => {
-    fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir);
+    fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir, B.muhimmat === 'kar');
   }, hedefKonumBul, gulleNamluKalibre);
   for (let ci = 0; ci < cikan.length; ci++) {
     const B = cikan[ci];
@@ -3214,8 +3455,18 @@ function adim(dt) {
   if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
   npcBalonlarGuncelle(dt);
 
-  // dünya, efektler, kamera, mini-harita
-  fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt); dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit); deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
+  // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü
+  const gecitAcik = profil.kuzeyAcikMi(testKuzeyAcik);
+  if (gecitBeklemeT > 0) gecitBeklemeT = Math.max(0, gecitBeklemeT - dt);
+  else if (oyuncu.hp > 0) {
+    const bg = haritaBul(aktifHaritaId).buzGecidi;
+    if (bg && (aktifHaritaId === 'map2' || gecitAcik) && Math.hypot(oyuncu.x - bg.x, oyuncu.z - bg.z) < (bg.r || 32)) {
+      haritaGecis(bg.hedefHarita);
+    }
+  }
+  fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt);
+  dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);
@@ -3223,7 +3474,7 @@ function adim(dt) {
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
   // Mini harita: yalnız istemcide, zaten gelen AOI verisinden çizilir (sunucuya 0 paket). FPS'ten bağımsız 10 Hz; sekme gizliyken çizmez.
-  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T, gorusYaricap: sisBas }); }
+  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T, gorusYaricap: sisBas, tipiAktif: tipiDaralt, gecitAcik }); }
   if (bildirimSure > 0) bildirimSure -= dt;
   fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .08;
   if (fr % 8 === 0) {

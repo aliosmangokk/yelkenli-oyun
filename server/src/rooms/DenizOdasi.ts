@@ -1,9 +1,12 @@
 import { Room, Client } from '@colyseus/core';
 import {
-  AYAR, LIMAN, limanda, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
+  AYAR, LIMAN, HARITA_YARI, limanda, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, bordaYonu, gulleAdim, isabet,
-  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C
+  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec
 } from '../../../shared/sim.js';
+import { HARITALAR, HARITA_PARCALARI, gecerliHaritaId } from '../../../shared/haritalar.js';
+import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
+import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
 import {
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
 } from '../../../shared/ekipman.js';
@@ -64,8 +67,8 @@ function bordaNokta(kaynak: any, hedef: any, mesafe = 56) {
   const yon = ((kaynak.ph || 0) % 2) < 1 ? 1 : -1;
   const a = aci + yon * 0.72;
   return {
-    x: Math.max(-575, Math.min(575, hedef.x + Math.cos(a) * mesafe)),
-    z: Math.max(-575, Math.min(575, hedef.z + Math.sin(a) * mesafe))
+    x: Math.max(-(HARITA_YARI - 12), Math.min(HARITA_YARI - 12, hedef.x + Math.cos(a) * mesafe)),
+    z: Math.max(-(HARITA_YARI - 12), Math.min(HARITA_YARI - 12, hedef.z + Math.sin(a) * mesafe))
   };
 }
 
@@ -330,13 +333,21 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
+  private haritaId: 'map1' | 'map2' = 'map1';
+  private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
+  private tipiKalan = 0;
+  private sonGeceYarisiGun = '';
+  private geceYarisiKalan = 0;
 
-  onCreate() {
+  onCreate(options: any = {}) {
     DenizOdasi.aktifOdalar.add(this);
     sunucuKaraKur();
+    this.haritaId = gecerliHaritaId(options?.harita);
+    simHaritaSec(this.haritaId);
     this.maxClients = 100;
     this.setState(new DenizDurumu());
     this.state.surum = OYUN_SURUM;
+    this.state.harita = this.haritaId;
     this.state.tickHz = TICK_HZ;
     this.patchRate = TICK_MS; // 50 ms → 20 Hz binary delta sync
 
@@ -393,62 +404,51 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
-    // 2) Hikâyeli Aile Filosu (aile başı 5 kalıcı gemi = toplam 15 aktif gemi: 1 Gözcü + 2 Akıncı + 1 Muhafız + 1 Sancak Gemisi!)
-    for (const aile of KORSAN_AILELERI) {
-      this.kaleDurum.set(aile.id, {
-        alarm: 0,
-        sakinSure: 0,
-        uretimBekleme: 3,
-        sonSaldiriMs: 0,
-        sonAlarmDuyuruMs: 0,
-        sonSeslenMs: 0,
-        hakimiyet: 10
-      });
-      // 1) Kale Gözcüsü (Kademe 1) — kendi adası etrafında sakin iç halka devriyesi
-      filoRol(this.aileNpcUret(aile.id, 1, {
-        gecici: false,
-        sessiz: true,
-        minMenzil: aile.devriyeMinR + 6,
-        maxMenzil: aile.devriyeMinR + 52,
-        takipMax: aile.takipMaxR,
-        dogusAci: 0.2
-      }), 'gozcu');
-      // 2) Sınır Akıncısı (Kademe 2) — kendi adası dış halkasında gezer, zamanı gelince 1v1 sınır düellosuna çıkar
-      filoRol(this.aileNpcUret(aile.id, 2, {
-        gecici: false,
-        sessiz: true,
-        minMenzil: Math.max(96, aile.devriyeMaxR - 48),
-        maxMenzil: aile.devriyeMaxR,
-        takipMax: aile.takipMaxR + 30,
-        dogusAci: 2.3
-      }), 'akinci');
-      // 3) Ağır Sancak Gemisi (En üst kademe) — ada kalesinin gururu, kendi sularından asla ayrılmaz
-      filoRol(this.aileNpcUret(aile.id, aile.kademeler.length, {
-        gecici: false,
-        sessiz: true,
-        minMenzil: aile.devriyeMinR + 18,
-        maxMenzil: aile.devriyeMaxR - 14,
-        takipMax: aile.takipMaxR,
-        dogusAci: 4.4
-      }), 'sancak');
-      // 4–5) İkinci devriye halkası: +1 Akıncı, +1 Muhafız (limandan çıkıp ilk üçlünün arasındaki halkaya yayılır)
-      filoRol(this.aileNpcUret(aile.id, Math.min(2, aile.kademeler.length), {
-        gecici: false,
-        sessiz: true,
-        minMenzil: Math.max(96, aile.devriyeMaxR - 48),
-        maxMenzil: aile.devriyeMaxR,
-        takipMax: aile.takipMaxR + 30,
-        dogusAci: 3.35
-      }), 'akinci');
-      filoRol(this.aileNpcUret(aile.id, Math.max(2, aile.kademeler.length - 1), {
-        gecici: false,
-        sessiz: true,
-        minMenzil: aile.devriyeMinR + 18,
-        maxMenzil: aile.devriyeMaxR - 14,
-        takipMax: aile.takipMaxR,
-        dogusAci: 5.45
-      }), 'muhafiz');
+    // 2) Harita-bazlı NPC Filosu
+    if (this.haritaId === 'map1') {
+      // Map 1: 3 Korsan Ailesi (aile başı 5 kalıcı gemi = 15 aktif gemi)
+      for (const aile of KORSAN_AILELERI) {
+        this.kaleDurum.set(aile.id, {
+          alarm: 0,
+          sakinSure: 0,
+          uretimBekleme: 3,
+          sonSaldiriMs: 0,
+          sonAlarmDuyuruMs: 0,
+          sonSeslenMs: 0,
+          hakimiyet: 10
+        });
+        filoRol(this.aileNpcUret(aile.id, 1, {
+          gecici: false, sessiz: true,
+          minMenzil: aile.devriyeMinR + 6, maxMenzil: aile.devriyeMinR + 52, takipMax: aile.takipMaxR, dogusAci: 0.2
+        }), 'gozcu');
+        filoRol(this.aileNpcUret(aile.id, 2, {
+          gecici: false, sessiz: true,
+          minMenzil: Math.max(96, aile.devriyeMaxR - 48), maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR + 30, dogusAci: 2.3
+        }), 'akinci');
+        filoRol(this.aileNpcUret(aile.id, aile.kademeler.length, {
+          gecici: false, sessiz: true,
+          minMenzil: aile.devriyeMinR + 18, maxMenzil: aile.devriyeMaxR - 14, takipMax: aile.takipMaxR, dogusAci: 4.4
+        }), 'sancak');
+        filoRol(this.aileNpcUret(aile.id, Math.min(2, aile.kademeler.length), {
+          gecici: false, sessiz: true,
+          minMenzil: Math.max(96, aile.devriyeMaxR - 48), maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR + 30, dogusAci: 3.35
+        }), 'akinci');
+        filoRol(this.aileNpcUret(aile.id, Math.max(2, aile.kademeler.length - 1), {
+          gecici: false, sessiz: true,
+          minMenzil: aile.devriyeMinR + 18, maxMenzil: aile.devriyeMaxR - 14, takipMax: aile.takipMaxR, dogusAci: 5.45
+        }), 'muhafiz');
+      }
+    } else {
+      // Map 2 (Donmuş Kuzey Fiyordu): Kuzey Buzul Devriyesi (5 karlı ada çevresinde 12 kalıcı gemi)
+      this.kuzeyDevriyeKur();
     }
+
+    this.onMessage('kuzey_test_olay', (_client, veri: any) => {
+      if (this.haritaId !== 'map2') return;
+      simHaritaSec('map2');
+      if (veri?.tip === 'tipi') this.tipiBaslat(65);
+      if (veri?.tip === 'geceyarisi') this.geceYarisiBaslat(true);
+    });
 
     // İstemci mesajları (tüm kararlar ve hesaplar yalnız sunucuda!)
     this.onMessage('rota', (client, veri: any) => {
@@ -459,8 +459,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         return;
       }
       oy.hedef = {
-        x: clamp(Number(veri.x), -1400, 1400),
-        z: clamp(Number(veri.z), -1400, 1400)
+        x: clamp(Number(veri.x), -HARITA_YARI, HARITA_YARI),
+        z: clamp(Number(veri.z), -HARITA_YARI, HARITA_YARI)
       };
     });
 
@@ -471,25 +471,30 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
 
     this.onMessage('ates', (client, veri: any) => {
+      simHaritaSec(this.haritaId);
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || typeof veri !== 'object') return;
       this.atesIsle(oy, veri);
     });
 
     this.onMessage('yetenek', (client, veri: any) => {
+      simHaritaSec(this.haritaId);
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || oy.s.hp <= 0) return;
       this.yetenekIsle(oy, String(veri.tur || ''));
     });
 
     this.onMessage('zipkin', (client, veri: any) => {
+      simHaritaSec(this.haritaId);
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || oy.s.hp <= 0) return;
       this.zipkinIsle(oy, veri);
     });
 
     this.onMessage('boss_cagir', (client) => {
+      simHaritaSec(this.haritaId);
       const oy = this.oyuncuSim.get(client.sessionId);
+      if (this.haritaId === 'map2') { this.geceYarisiBaslat(true); return; }
       this.bossCagir(oy?.ad || null);
     });
 
@@ -562,6 +567,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
 
   onJoin(client: Client, options: any = {}) {
+    simHaritaSec(this.haritaId);
     const id = client.sessionId;
     const model = GEMI_MODELLERI.find(m => m.id === options?.gemiModeli) || GEMI_MODELLERI[0];
     // Aynı noktada üst üste binmeyi önlemek için liman içinde ufak doğal dağılım
@@ -598,6 +604,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     schema.yelkenFloat = clamp(Number(options?.yelkenFloat ?? 0.22), 0, 1);
     schema.govde = String(options?.govde || '#6a3c1d').slice(0, 16);
     schema.govdeBoya = govdeBoyaDogrula(options?.govdeBoya);
+    schema.buzTaci = !!options?.buzTaci;
 
     const aileKesilen: Record<string, number> = { lotus: 0, uzak_dogu: 0, kizilbas: 0 };
     if (options?.aileKesilen && typeof options.aileKesilen === 'object') {
@@ -914,7 +921,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (!Number.isFinite(tx) || !Number.isFinite(tz)) return;
-    const muh = 'demir';
+    const muh = veri.muhimmat === 'kar' ? 'kar' : 'demir';
     const istekYan = Number(veri.yan);
     const sid = ++this.salvoSeq;
 
@@ -1912,6 +1919,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
           yildizAtladi: yeniDus.seviye > oncekiDus.seviye
         });
 
+        // Map 1: Korsan Ailesi Sancak Gemisi batırılınca ilgili Kuzey Haritası parçası verilir!
+        if (this.haritaId === 'map1') {
+          const parca = HARITA_PARCALARI.find(p => p.id === t.aileId && (t.kademe || 1) >= p.kademe);
+          if (parca) {
+            oy.client.send('harita_parca', {
+              parcaId: parca.id,
+              parcaNo: parca.parcaNo,
+              ad: parca.ad,
+              sancakGemisi: t.ad
+            });
+          }
+        }
+
         if (yeniDus.seviye > oncekiDus.seviye && yeniDus.seviye >= 2) {
           this.broadcast('nam_duyuru', {
             mesaj: `☠ KORSAN NAMI YAYILDI! ${oy.ad}, ${aile?.ad || t.aileId} için ${yeniDus.yildiz} ${yeniDus.ad} ilan edildi!`,
@@ -1986,12 +2006,23 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (t.tip === 'boss') {
-      // Hasar-bazlı Boss İnci dağıtımı: Toplam 300 taban + 85 sıralama/son vuruş primi = 225–375 İnci (3–5 İnci Top!)
       const hasarlilar = [...this.oyuncuSim.values()]
         .filter(k => (k.bossHasar || 0) > 0)
         .sort((a, b) => b.bossHasar - a.bossHasar);
       const toplamHasar = Math.max(1, hasarlilar.reduce((acc, k) => acc + k.bossHasar, 0));
       const siraPrim = [40, 20, 10];
+      const kuzeyBossMu = this.haritaId === 'map2' && t.id === DONMUS_FILO_REF.boss.id;
+      if (kuzeyBossMu && hasarlilar.length) {
+        const hukumdar = hasarlilar[0];
+        this.state.buzTaciSahip = hukumdar.ad;
+        for (const o of this.oyuncuSim.values()) o.schema.buzTaci = (o.id === hukumdar.id);
+        this.broadcast('kuzey_olay', {
+          tip: 'buz_taci_zafer',
+          kazanan: hukumdar.ad,
+          mesaj: `👑 BUZ TACI ELE GEÇİRİLDİ! ${hukumdar.ad}, ${t.ad}'ni devirip Donmuş Kuzey Fiyordu'nun Buz Hükümdarı oldu!`
+        });
+        this.geceYarisiKalan = Math.min(this.geceYarisiKalan, 12);
+      }
       hasarlilar.forEach((k, idx) => {
         const pay = Math.max(15, Math.round(300 * (k.bossHasar / toplamHasar)));
         const prim = (siraPrim[idx] || 0) + (k.id === sonVuranId ? 15 : 0);
@@ -2000,8 +2031,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
           inci: toplamInci,
           ad: t.ad,
           hasarYuzde: Math.round((k.bossHasar / toplamHasar) * 100),
-          sira: idx + 1
+          sira: idx + 1,
+          buzTaci: kuzeyBossMu && k.bossHasar >= (DONMUS_FILO_REF.boss.minKatkiHasar || 120),
+          buzHukumdari: kuzeyBossMu && idx === 0
         });
+        k.bossHasar = 0;
+        k.schema.bossHasar = 0;
       });
     } else if (oyuncuKatildi && this.bossNpc && this.bossNpc.s.hp <= 0) {
       this.state.bossSayac = Math.min(BOSS_TETIK_SAYI, this.state.bossSayac + 1);
@@ -2260,6 +2295,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   // ---- 20 Hz Sunucu-Yetkili Simülasyon Adımı ----
   private adim(dt: number) {
     if (this.oyuncuSim.size === 0) return;
+    simHaritaSec(this.haritaId);
     this.tickSayac++;
 
     // 1) Oyuncu hareket, cooldown, yanma, tamir ve dirilme
@@ -2321,11 +2357,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.kaptanSchemaYaz(oy.schema, s);
     }
 
-    // 1.5) Saniyede 1 kez: Kale aciliyet/yakınlık savunması + kontrollü aileler arası sınır çatışması!
+    // 1.5) Saniyede 1 kez: Map 1 aile savunma/çatışma veya Map 2 Kuzey Tipi & TSİ 00:00 Donmuş Filo olayları
     if (this.tickSayac % 20 === 0) {
-      this.kaleSavunmaAdim(canliOyuncular);
-      this.aileCatismaAdim();
-      this.aileDestekAdim();
+      if (this.haritaId === 'map2') {
+        this.kuzeyOlayAdim(canliOyuncular);
+      } else {
+        this.kaleSavunmaAdim(canliOyuncular);
+        this.aileCatismaAdim();
+        this.aileDestekAdim();
+      }
     }
 
     // 2) ÖNCE Sunucu-yetkili mermi uçuşu ve isabet/hasar hesaplaması (bu tikte batan NPC/oyuncu aynı tikte ateş edemez!)
@@ -2838,5 +2878,147 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     // 6) Uzamsal Izgara AOI 20Hz Senkronu (tek seferlik paketleme + kişi başı O(yerel) dağıtım)
     this.aoiSenkronla();
+  }
+
+  // ---- Map 2 (Donmuş Kuzey Fiyordu): Ayrı Agresif Serbest NPC Sistemi (10+2+2+2+2 = 18 NPC, liman korumasız!) ----
+  private kuzeyNpcEkle(tanim: any, evX: number, evZ: number, minR: number, maxR: number, aci: number, gecici = false) {
+    const dx = Number.isFinite(tanim.dogusX) ? tanim.dogusX : Math.max(-550, Math.min(550, evX + Math.cos(aci) * (minR + 18)));
+    const dz = Number.isFinite(tanim.dogusZ) ? tanim.dogusZ : Math.max(-550, Math.min(550, evZ + Math.sin(aci) * (minR + 18)));
+    const s = yeniGemi({
+      ph: aci,
+      sv: tanim.sv,
+      tip: tanim.tip,
+      maxHp: tanim.maxHp,
+      zirh: tanim.zirh || 0,
+      bazHasar: tanim.bazHasar,
+      hp: tanim.maxHp,
+      gemiOlcek: tanim.olcek,
+      muhimmat: tanim.muhimmat || 'demir',
+      aileId: tanim.aileId || 'kuzey_filo',
+      kademe: tanim.kademe || 1,
+      serbestGez: tanim.serbestGez !== false,
+      agresifGorus: tanim.agresifGorus || 165,
+      dogusX: dx, dogusZ: dz, dogusMinR: 10, dogusMaxR: 26
+    });
+    dusmanYerlestir(s, REFERANS_MERKEZ, true);
+    const schema = new NpcSchema();
+    schema.id = tanim.id;
+    schema.ad = tanim.ad;
+    schema.tip = tanim.tip;
+    schema.maxHp = tanim.maxHp;
+    schema.aileId = tanim.aileId || 'kuzey_filo';
+    schema.kademe = tanim.kademe || 1;
+    schema.sv = tanim.sv;
+    schema.olcek = tanim.olcek;
+    this.state.npcler.set(tanim.id, schema);
+    const nSim: NpcSim = {
+      tanim: { ...tanim, gecici },
+      s, schema,
+      vuranlar: new Set<string>(),
+      sonImza: '',
+      paket: [tanim.id, r2(s.x), r2(s.z), r3(s.h), r2(s.v), Math.max(0, Math.round(s.hp)), 0, 0, 0],
+      degisti: true, gecici, catismaId: '', rakipNpcId: '', olusturmaMs: Date.now(), sonSeslenMs: 0
+    };
+    this.npcSim.push(nSim);
+    this.npcById.set(tanim.id, nSim);
+    this.npcIzgara.guncelle(tanim.id, s.x, s.z);
+    return nSim;
+  }
+
+  private kuzeyDevriyeKur() {
+    // Map 2'nin tamamen ayrı NPC sistemi (shared/npcHarita.js → 10+2+2+2+2 = 18 agresif serbest NPC, tümü kuzey_flama!)
+    const tanimlar = haritaNpcTanimlari('map2');
+    tanimlar.forEach((t: any, idx: number) => {
+      const id = `${t.id}_${this.npcSeq++}`;
+      this.kuzeyNpcEkle({ ...t, id }, t.dogusX || 0, t.dogusZ || 0, 40, 220, idx * 1.15, false);
+    });
+  }
+
+  private tipiBaslat(sureSn = 75) {
+    this.tipiKalan = sureSn;
+    this.tipiSayac = 360;
+    this.state.tipiAktif = true;
+    this.broadcast('kuzey_olay', {
+      tip: 'tipi_basla',
+      sure: sureSn,
+      mesaj: '🌨️ TİPİ BASTIRDI! Görüş halkası daraldı, pusula sis altında — dikkatli seyret kaptan!'
+    });
+  }
+
+  private geceYarisiBaslat(zorla = false) {
+    const tsi = tsiSaatBilgi();
+    if (!zorla && this.sonGeceYarisiGun === tsi.gunAnahtar) return;
+    if (!zorla) this.sonGeceYarisiGun = tsi.gunAnahtar;
+    this.geceYarisiKalan = 20 * 60; // 20 dk gece yarısı seferi
+    this.state.auroraAktif = true;
+    this.broadcast('kuzey_olay', {
+      tip: 'geceyarisi',
+      mesaj: '🔔 SAAT KULESİ GECE YARISINI VURDU! Kuzey Işıkları parladı — Donmuş Filo ve İmparatorluğun Donmuş Amiral Gemisi buzu kırıp çıkıyor!'
+    });
+    // Eski gece yarısı boss'u yoksa doğur
+    const eskiBoss = this.npcById.get(DONMUS_FILO_REF.boss.id);
+    if (!eskiBoss || eskiBoss.s.hp <= 0) {
+      if (eskiBoss) {
+        this.npcSim = this.npcSim.filter(n => n.tanim.id !== eskiBoss.tanim.id);
+        this.npcById.delete(eskiBoss.tanim.id);
+        this.state.npcler.delete(eskiBoss.tanim.id);
+      }
+      const b = DONMUS_FILO_REF.boss;
+      this.kuzeyNpcEkle({
+        id: b.id, sv: b.sv, ad: b.ad, tip: 'boss',
+        maxHp: b.maxHp, zirh: b.zirh, bazHasar: b.bazHasar, olcek: b.olcek,
+        altin: b.altin, xp: b.xp, inci: b.inci, inciKademe: 'amiral',
+        gulleIkmal: b.gulleIkmal, aileId: 'kuzey_filo', kademe: 3, muhimmat: 'alev'
+      }, 0, 25, 35, 160, 0.8, true);
+    }
+    // 3 Hayalet Eşlikçi Korvet doğur
+    const e = DONMUS_FILO_REF.eslikci;
+    for (let i = 0; i < 3; i++) {
+      const id = `donmus_eslikci_${this.npcSeq++}`;
+      this.kuzeyNpcEkle({
+        id, sv: e.sv, ad: e.ad, tip: e.tip,
+        maxHp: e.maxHp, zirh: e.zirh, bazHasar: e.bazHasar, olcek: e.olcek,
+        altin: e.altin, xp: e.xp, inci: e.inci, inciKademe: 'korvet',
+        gulleIkmal: e.gulleIkmal, aileId: 'kuzey_filo', kademe: 3, muhimmat: e.muhimmat
+      }, 0, 25, 55, 175, i * 2.1 + 0.3, true);
+    }
+  }
+
+  private kuzeyOlayAdim(canliOyuncular: OyuncuSim[]) {
+    // 1) Periyodik Tipi (Kar Fırtınası)
+    if (this.tipiKalan > 0) {
+      this.tipiKalan--;
+      if (this.tipiKalan <= 0) {
+        this.state.tipiAktif = false;
+        this.broadcast('kuzey_olay', {
+          tip: 'tipi_bit',
+          mesaj: '❄️ Tipi dindi; fiyort suları yeniden berraklaşıyor.'
+        });
+        for (const oy of canliOyuncular) {
+          if (!limanda(oy.s.x, oy.s.z)) {
+            oy.client.send('kuzey_olay', { tip: 'tipi_hayatta' });
+          }
+        }
+      }
+    } else {
+      this.tipiSayac--;
+      if (this.tipiSayac <= 0) this.tipiBaslat(75);
+    }
+
+    // 2) TSİ 00:00 Saat Kulesi & Donmuş Filo kontrolü
+    const tsi = tsiSaatBilgi();
+    if (tsi.geceYarisiPenceresi && this.sonGeceYarisiGun !== tsi.gunAnahtar) {
+      this.geceYarisiBaslat(false);
+    }
+    if (this.geceYarisiKalan > 0) {
+      this.geceYarisiKalan--;
+      if (this.geceYarisiKalan <= 0) {
+        this.state.auroraAktif = false;
+        this.broadcast('kuzey_olay', {
+          tip: 'geceyarisi_bit',
+          mesaj: '🌌 Kuzey Işıkları söndü; Donmuş Filo yeniden buzların derinliğine çekildi.'
+        });
+      }
+    }
   }
 }

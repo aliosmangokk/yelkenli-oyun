@@ -2,6 +2,8 @@
 
 declare module "*shared/sim.js" {
   export const NPC_HIZ_C: number;
+  export const HARITA_YARI: number;
+  export function limanYakinMi(x: number, z: number): boolean;
   export const AYAR: {
     hasar: number;
     ortaHasar: number;
@@ -53,7 +55,9 @@ declare module "*shared/sim.js" {
   export function hasarSapma(baz: number, rnd?: () => number): number;
   export function limanda(x: number, z: number): boolean;
   export function karada(x: number, z: number, pay?: number): boolean;
-  export function karaAyarla(fn: (x: number, z: number, pay: number) => boolean): void;
+  export function karaAyarla(fn: (x: number, z: number, pay: number) => boolean, haritaId?: string): void;
+  export function simHaritaSec(haritaId?: string): string;
+  export function aktifHaritaAl(): string;
   export function yeniGemi(o?: Record<string, any>): any;
   export function canHizCarpani(hp: number, maxHp?: number): number;
   export function oyuncuSur(s: any, hedef: { x: number; z: number } | null, dt: number): void;
@@ -236,4 +240,29 @@ declare module "*shared/skiller.js" {
   export function kaptanlikPuaniHesapla(seviye?: number, aileKesilen?: Record<string, number> | null): number;
   export function skillAgaciDogrula(ham: any, maxPuan?: number, seviye?: number): Record<string, number>;
   export function skillStatHesapla(skiller?: Record<string, number>): Record<string, any>;
+}
+
+declare module "*shared/haritalar.js" {
+  export const HARITA_PARCALARI: Array<{ id: string; parcaNo: number; ad: string; kaynakAile: string; sancakGemisi: string; kademe: number; renkHex: string; ipucu: string }>;
+  export const HARITALAR: Record<string, any>;
+  export const HARITA_SIRASI: string[];
+  export function haritaBul(haritaId?: string): any;
+  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2';
+}
+
+declare module "*shared/kuzeyIcerik.js" {
+  export const KUZEY_FILO_AILE: any;
+  export const DONMUS_FILO_REF: any;
+  export const KUZEY_GOREV_SABLON: any[];
+  export const KUZEY_OZEL_GEMILER: any[];
+  export const KUZEY_OZEL_YELKENLER: any[];
+  export function tsiSaatBilgi(simdiMs?: number): {
+    saat: number; dk: number; sn: number; gunAnahtar: string;
+    kalanGeceYarisiSn: number; geceYarisiPenceresi: boolean; etiket: string;
+  };
+  export function sureBicimle(snToplam?: number): string;
+}
+
+declare module "*shared/npcHarita.js" {
+  export function haritaNpcTanimlari(haritaId?: string): any[];
 }

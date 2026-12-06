@@ -6,18 +6,20 @@ export const GULLE_HAVUZ_BOY = 120;
 const MUH_DEMIR = 0;
 const MUH_ZINCIR = 1;
 const MUH_ALEV = 2;
+const MUH_KAR = 3;
 
-const muhTipBul = m => (m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
+const muhTipBul = m => (m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
 
 export function gulleHavuzKur(S) {
   const geo = new THREE.SphereGeometry(.594, 12, 10); // +%20 büyütülmüş net gülle (.495 → .594)
   const matlar = [
     new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 }),
     new THREE.MeshStandardMaterial({ color: 0x7cb8e8, emissive: 0x1e4d7a, roughness: .35, metalness: .7 }),
-    new THREE.MeshStandardMaterial({ color: 0xff8c30, emissive: 0xff4510, emissiveIntensity: 1.2, roughness: .3 })
+    new THREE.MeshStandardMaterial({ color: 0xff8c30, emissive: 0xff4510, emissiveIntensity: 1.2, roughness: .3 }),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdcf0ff, emissiveIntensity: 0.42, roughness: .84, metalness: .0 })
   ];
 
-  // Her mühimmat türü için tek InstancedMesh (toplam en fazla 3 draw call!)
+  // Her mühimmat türü için tek InstancedMesh (4 tür = en fazla 4 draw call!)
   const gruplar = matlar.map(mat => {
     const im = new THREE.InstancedMesh(geo, mat, GULLE_HAVUZ_BOY);
     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -27,7 +29,7 @@ export function gulleHavuzKur(S) {
     S.add(im);
     return im;
   });
-  const oncekiSayi = new Int16Array(3);
+  const oncekiSayi = new Int16Array(4);
 
   // Sabit 120 slot — hiç yeni nesne (new Object / new Mesh) üretilmez!
   const slotlar = new Array(GULLE_HAVUZ_BOY);
@@ -176,7 +178,7 @@ export function gulleHavuzKur(S) {
     }
     cikan.length = 0;
     inen.length = 0;
-    const sayac = [0, 0, 0];
+    const sayac = [0, 0, 0, 0];
 
     // Geriye doğru tarayarak O(1) swap-remove yap
     for (let a = aktifSayi - 1; a >= 0; a--) {
@@ -221,7 +223,8 @@ export function gulleHavuzKur(S) {
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
-        const sc = B.agir ? 1.32 : 1;
+        // Kar Güllesi normal gülleden %50 daha büyük (1.50×)!
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.50 : 1);
         _me[0] = sc; _me[1] = 0;  _me[2] = 0;  _me[3] = 0;
         _me[4] = 0;  _me[5] = sc; _me[6] = 0;  _me[7] = 0;
         _me[8] = 0;  _me[9] = 0;  _me[10] = sc; _me[11] = 0;
@@ -233,7 +236,7 @@ export function gulleHavuzKur(S) {
       B.izVar = true;
     }
 
-    for (let tip = 0; tip < 3; tip++) {
+    for (let tip = 0; tip < 4; tip++) {
       const c = sayac[tip];
       gruplar[tip].count = c;
       if (c > 0 || oncekiSayi[tip] > 0) {
@@ -252,7 +255,7 @@ export function gulleHavuzKur(S) {
     aticiTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
-    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0); },
+    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0); },
     gruplar
   };
 }

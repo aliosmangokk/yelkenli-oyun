@@ -1,0 +1,101 @@
+{
+  "haritaId": "map2",
+  "ad": "Map 2 — Kuzey Buz Fiyordu (Karlı Durak · 6 Kilitli Ada)",
+  "durum": "KILITLI",
+  "cozunurluk": "4K (Upscayl upscayl-standard-4x)",
+  "yaricap": 600,
+  "tekLiman": true,
+  "denizAyar": {
+    "derin1": "#0f758a",
+    "derin2": "#21919e",
+    "sigRenk": "#30a8a6",
+    "disGolge": 0.16,
+    "mpay": 0.6,
+    "blurPx": 6,
+    "limanTabanOlcek": 250,
+    "karYagisi": true
+  },
+  "adalar": [
+    {
+      "id": "liman1_buzul_tersanesi",
+      "rol": "ana_liman",
+      "kilitli": true,
+      "ad": "Buzul Kraliyet Tersanesi (Tek Ana Liman)",
+      "dosya": "/map2/liman1_buzul_tersanesi.webp",
+      "en": 3706,
+      "boy": 2035,
+      "olcekC": 1.48,
+      "genislik": 370,
+      "x": -5,
+      "z": -380
+    },
+    {
+      "id": "ada2_karli_kale_fener",
+      "rol": "kale_adasi",
+      "kilitli": true,
+      "ad": "Karlı Kale & Köprülü Deniz Feneri",
+      "dosya": "/map2/ada2_karli_kale_fener.webp",
+      "en": 3713,
+      "boy": 1883,
+      "olcekC": 1.14,
+      "genislik": 285,
+      "x": -375,
+      "z": -35
+    },
+    {
+      "id": "ada3_kereste_degirmen",
+      "rol": "koy_adasi",
+      "kilitli": true,
+      "ad": "Kuzey Kereste & Değirmen Köyü",
+      "dosya": "/map2/ada3_kereste_degirmen.webp",
+      "en": 3478,
+      "boy": 2039,
+      "olcekC": 1.08,
+      "genislik": 270,
+      "x": 360,
+      "z": 310
+    },
+    {
+      "id": "ada4_gozcu_hisar_balikci",
+      "rol": "koy_adasi",
+      "kilitli": true,
+      "ad": "Gözcü Hisarı & Balıkçı Koyu",
+      "dosya": "/map2/ada4_gozcu_hisar_balikci.webp",
+      "en": 3229,
+      "boy": 2010,
+      "olcekC": 1.02,
+      "genislik": 255,
+      "x": 355,
+      "z": -245
+    },
+    {
+      "id": "ada5_kis_pazari",
+      "rol": "koy_adasi",
+      "kilitli": true,
+      "ad": "Karlı Kış Pazarı & Taş Köprülü Çift Ada",
+      "dosya": "/map2/ada5_kis_pazari.webp",
+      "en": 3474,
+      "boy": 1859,
+      "olcekC": 1.08,
+      "genislik": 270,
+      "x": -315,
+      "z": 330
+    },
+    {
+      "id": "ada6_buzul_zirve",
+      "rol": "dogal_ada",
+      "kilitli": true,
+      "ad": "Buzul Zirve Gözetleme Adası",
+      "dosya": "/map2/ada6_buzul_zirve.webp",
+      "en": 3617,
+      "boy": 2096,
+      "olcekC": 0.9,
+      "genislik": 225,
+      "x": 420,
+      "z": 35
+    }
+  ],
+  "arsiv": {
+    "denizKalesi5B": "/map2/arsiv/ada5b_deniz_kalesi_yedek.webp"
+  }
+}

@@ -74,7 +74,7 @@ export function bossGemisi(ana, stil = {}) {
     sv: 8,
     yelken: 0xf4ecd8,
     bayrak: 0xf5c443,
-    gorselId: 'sancak_amiral',
+    gorselId: stil.aileId === 'kuzey_filo' ? 'kuzey_flama' : 'sancak_amiral',
     float: 0.02,
     glbTema: 'kraliyet',
     ...stil
@@ -232,6 +232,7 @@ function ailePrototipSec(aileId, kt) {
   if (aileId === 'lotus') return ['salopa', 'korvet', 'avci', 'elit'][Math.min(3, k - 1)];
   if (aileId === 'uzak_dogu') return ['korvet', 'kalyon', 'amiral'][Math.min(2, k - 1)];
   if (aileId === 'kizilbas') return ['kalyon', 'avci', 'elit'][Math.min(2, k - 1)];
+  if (aileId === 'kuzey_filo') return ['korvet', 'kalyon', 'elit'][Math.min(2, k - 1)];
   return ['salopa', 'korvet', 'kalyon', 'avci', 'amiral', 'elit'][Math.min(5, k - 1)];
 }
 

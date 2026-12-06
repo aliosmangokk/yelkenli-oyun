@@ -20,6 +20,7 @@ export class KaptanSchema extends Schema {
   @type('string') govdeBoya: string = ''; // Elit 3 renkli gövde boyası: "bitis|#govde|#guverte|#serit"
   @type('string') grupId: string = '';
   @type('string') muhur: string = '';
+  @type('boolean') buzTaci: boolean = false;
 }
 
 export class NpcSchema extends Schema {
@@ -53,9 +54,13 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.8.0';
+  @type('string') surum: string = '3.9.0';
+  @type('string') harita: string = 'map1';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;
+  @type('boolean') tipiAktif: boolean = false;
+  @type('boolean') auroraAktif: boolean = false;
+  @type('string') buzTaciSahip: string = '';
 
   @type({ map: KaptanSchema }) oyuncular = new MapSchema<KaptanSchema>();
   @type({ map: NpcSchema }) npcler = new MapSchema<NpcSchema>();

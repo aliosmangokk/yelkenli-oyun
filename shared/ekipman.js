@@ -1,3 +1,5 @@
+import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
+
 // Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + Güverte G1 Sistemi)
 // · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 74m) → Altın Top (Sv.2 · 1.400 Altın · 82m) → İnci Top (Sv.3 · 45 İnci · 108m · +%8 Zırh Delme)
 // · Güverte G1 Sistemi: 2 Yükseltilebilir Ek Güverte Yuvası (Ahşap 8.000 Altın +2 Top · Elit 180 İnci +4 Top + %6 Can)
@@ -316,7 +318,8 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
-  }
+  },
+  ...KUZEY_OZEL_GEMILER
 ];
 
 // 5 Zıpkın Seviyesi (Yeni başlayanlar için Altın başlangıç yükseltmeleri + Elit İnci Zıpkınları)

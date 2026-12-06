@@ -1,7 +1,7 @@
-import { ADALAR, LIMAN } from '../../shared/sim.js';
+import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
+import { haritaBul } from '../../shared/haritalar.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
-import { ADA_GORSEL } from './render/dunya.js';
 
 // V1 Arayüz · Oyma Ahşap & Barok Pirinç Mini Harita
 // Gerçek 4K ada görselleri (oyundaki kamera izdüşümüyle birebir), aile devriye halkaları & mühürleri, canlı gemiler.
@@ -11,7 +11,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const K = W / 176; // 176px tabanlı tüm işaret boyutları HiDPI tuvale ölçeklenir
-  const YARICAP = 600;
+  const YARICAP = 600; // Kare harita sınırı: 1.200m × 1.200m (±600m)
   const R = W / 2 - 6 * K;
 
   const dunyaToPx = (x, z) => [W / 2 + (x / YARICAP) * R, H / 2 + (z / YARICAP) * R];
@@ -38,18 +38,30 @@ export function miniharitaKur({ canvas, tiklandi }) {
     return [A.x + (a * Yz - b * Sz) / det, A.z + (b * Sx - a * Yx) / det];
   };
 
-  const adaImg = ADALAR.map((_, i) => {
-    const a = ADA_GORSEL[i % ADA_GORSEL.length];
-    const img = new Image();
-    img.onload = statikCiz;
-    img.src = a.url;
-    return img;
-  });
+  let aktifHaritaId = aktifHaritaAl();
+  let adaImg = [];
+  function adaGorselYukle(hid) {
+    aktifHaritaId = hid === 'map2' ? 'map2' : 'map1';
+    const hCfg = haritaBul(aktifHaritaId);
+    adaImg = hCfg.adalar.map((_, i) => {
+      const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
+      const img = new Image();
+      img.onload = statikCiz;
+      img.src = a.url;
+      return img;
+    });
+    statikCiz();
+  }
 
   function statikCiz() {
-    // Derin turkuaz deniz + kenarda koyulaşan vinyet
+    const hCfg = haritaBul(aktifHaritaId);
+    // Derin turkuaz / buz-lacivert deniz + kenarda koyulaşan vinyet
     const bg = sg.createRadialGradient(W / 2, H / 2, 10 * K, W / 2, H / 2, W * .72);
-    bg.addColorStop(0, '#1f6f7e'); bg.addColorStop(.7, '#124a57'); bg.addColorStop(1, '#0a2a33');
+    if (aktifHaritaId === 'map2') {
+      bg.addColorStop(0, '#185b70'); bg.addColorStop(.7, '#0d3849'); bg.addColorStop(1, '#071f2a');
+    } else {
+      bg.addColorStop(0, '#1f6f7e'); bg.addColorStop(.7, '#124a57'); bg.addColorStop(1, '#0a2a33');
+    }
     sg.setTransform(1, 0, 0, 1, 0, 0);
     sg.fillStyle = bg; sg.fillRect(0, 0, W, H);
 
@@ -64,30 +76,32 @@ export function miniharitaKur({ canvas, tiklandi }) {
     sg.beginPath(); sg.arc(W / 2, H / 2, W * .28, 0, 6.283); sg.stroke();
     sg.beginPath(); sg.arc(W / 2, H / 2, W * .44, 0, 6.283); sg.stroke();
 
-    // Aile devriye halkaları (kesikli, aile renginde)
-    for (const aile of KORSAN_AILELERI) {
-      const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
-      sg.save();
-      sg.setLineDash([3 * K, 3 * K]);
-      sg.strokeStyle = aile.renkHex; sg.globalAlpha = .42; sg.lineWidth = 1.1 * K;
-      sg.beginPath(); sg.arc(fx, fy, (aile.devriyeMaxR / YARICAP) * R, 0, 6.283); sg.stroke();
-      sg.restore();
+    // Map 1: Aile devriye halkaları (Map 2'de yok!)
+    if (aktifHaritaId === 'map1') {
+      for (const aile of KORSAN_AILELERI) {
+        const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
+        sg.save();
+        sg.setLineDash([3 * K, 3 * K]);
+        sg.strokeStyle = aile.renkHex; sg.globalAlpha = .42; sg.lineWidth = 1.1 * K;
+        sg.beginPath(); sg.arc(fx, fy, (aile.devriyeMaxR / YARICAP) * R, 0, 6.283); sg.stroke();
+        sg.restore();
+      }
     }
 
-    // Gerçek 4K ada görselleri (oyundaki kamera açısı + ayna ile birebir aynı yön)
-    ADALAR.forEach(([ax, az, ar], i) => {
+    // Gerçek ada görselleri (oyundaki kamera açısı + ayna ile birebir aynı yön)
+    hCfg.adalar.forEach(([ax, az, ar], i) => {
       const img = adaImg[i];
-      const a = ADA_GORSEL[i % ADA_GORSEL.length];
-      if (!img.complete || !img.naturalWidth) {
+      const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
+      if (!img || !img.complete || !img.naturalWidth) {
         const [px, py] = dunyaToPx(ax, az);
         sg.beginPath(); sg.arc(px, py, Math.max(4 * K, (ar / YARICAP) * R), 0, 6.283);
-        sg.fillStyle = '#4a4332'; sg.fill();
+        sg.fillStyle = aktifHaritaId === 'map2' ? '#b8d7e6' : '#4a4332'; sg.fill();
         return;
       }
       const A = { x: ax, z: az, en: a.genislik, boy: a.genislik * a.boy / a.en, ayna: !!a.ayna };
-      const [o0, o1] = dunyaToPx(...uvDunya(A, 0, 1)); // görselin sol üstü
-      const [r0, r1] = dunyaToPx(...uvDunya(A, 1, 1)); // sağ üstü
-      const [b0, b1] = dunyaToPx(...uvDunya(A, 0, 0)); // sol altı
+      const [o0, o1] = dunyaToPx(...uvDunya(A, 0, 1));
+      const [r0, r1] = dunyaToPx(...uvDunya(A, 1, 1));
+      const [b0, b1] = dunyaToPx(...uvDunya(A, 0, 0));
       const iw = img.naturalWidth, ih = img.naturalHeight;
       sg.save();
       sg.setTransform((r0 - o0) / iw, (r1 - o1) / iw, (b0 - o0) / ih, (b1 - o1) / ih, o0, o1);
@@ -96,23 +110,33 @@ export function miniharitaKur({ canvas, tiklandi }) {
       sg.restore();
     });
 
-    // Başlangıç limanı güvenli bölgesi (zümrüt kesikli çember)
-    const [lx, ly] = dunyaToPx(LIMAN.guvenli.x, LIMAN.guvenli.z);
+    // Başlangıç limanı güvenli bölgesi (yalnız limanKoruma: true haritalarda!)
+    if (hCfg.limanKoruma !== false) {
+      const [lx, ly] = dunyaToPx(hCfg.liman.guvenli.x, hCfg.liman.guvenli.z);
+      sg.save();
+      sg.setLineDash([2.5 * K, 2.5 * K]);
+      sg.strokeStyle = '#6effb0'; sg.lineWidth = 1.1 * K;
+      sg.beginPath(); sg.arc(lx, ly, (hCfg.liman.guvenli.r / YARICAP) * R, 0, 6.283); sg.stroke();
+      sg.restore();
+    }
+    // Kare harita dış sınırı (1.200m × 1.200m · ±600m — net görünür çerçeve)
     sg.save();
-    sg.setLineDash([2.5 * K, 2.5 * K]);
-    sg.strokeStyle = '#6effb0'; sg.lineWidth = 1.1 * K;
-    sg.beginPath(); sg.arc(lx, ly, (LIMAN.guvenli.r / YARICAP) * R, 0, 6.283); sg.stroke();
+    sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : 'rgba(255,212,120,.65)';
+    sg.lineWidth = 1.6 * K;
+    sg.strokeRect(W / 2 - R, H / 2 - R, R * 2, R * 2);
     sg.restore();
 
-    // Aile kale mühürleri (koyu madalyon + aile renginde halka & harf)
-    for (const aile of KORSAN_AILELERI) {
-      const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
-      sg.beginPath(); sg.arc(fx, fy, 6.2 * K, 0, 6.283);
-      sg.fillStyle = '#140d07'; sg.fill();
-      sg.lineWidth = 1.5 * K; sg.strokeStyle = aile.renkHex; sg.stroke();
-      sg.fillStyle = aile.renkHex;
-      sg.font = `700 ${7.5 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
-      sg.fillText(aile.harf || 'K', fx, fy + .5 * K);
+    // Map 1: Aile kale mühürleri
+    if (aktifHaritaId === 'map1') {
+      for (const aile of KORSAN_AILELERI) {
+        const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
+        sg.beginPath(); sg.arc(fx, fy, 6.2 * K, 0, 6.283);
+        sg.fillStyle = '#140d07'; sg.fill();
+        sg.lineWidth = 1.5 * K; sg.strokeStyle = aile.renkHex; sg.stroke();
+        sg.fillStyle = aile.renkHex;
+        sg.font = `700 ${7.5 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+        sg.fillText(aile.harf || 'K', fx, fy + .5 * K);
+      }
     }
 
     // K / G / D / B pusula harfleri
@@ -125,17 +149,35 @@ export function miniharitaKur({ canvas, tiklandi }) {
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)');
     sg.fillStyle = v; sg.fillRect(0, 0, W, H);
   }
-  statikCiz();
+  adaGorselYukle(aktifHaritaId);
 
   // Dinamik katman: dizi üretmeyen (Zero-GC) satır içi dönüşüm
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240 }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
     g.drawImage(statikCv, 0, 0);
-    // Yalnız ekranda görülen alan (görüş çemberi) çizilir: sunucunun ön-hazırlık bandındaki (≈450m) görünmeyen gemiler,
-    // limanında yeniden doğan batık gemiler vb. haritada "hayalet" olarak görünmez. Grup üyeleri her zaman görünür.
-    gx = oyuncu.x; gz = oyuncu.z; gR2 = gorusYaricap * gorusYaricap;
+    const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
+    gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
+
+    // Buz Geçidi / Güney Geçidi işareti
+    const bg = haritaBul(aktifHaritaId).buzGecidi;
+    if (bg && (aktifHaritaId === 'map2' || gecitAcik)) {
+      const gxP = mx(bg.x), gyP = my(bg.z);
+      const nabiz = 4.6 + 1.4 * Math.sin(t * 4);
+      g.save();
+      g.fillStyle = 'rgba(130, 240, 255, 0.92)';
+      g.strokeStyle = '#ffe594';
+      g.lineWidth = 1.4 * K;
+      g.beginPath();
+      g.moveTo(gxP, gyP - nabiz * K);
+      g.lineTo(gxP + nabiz * K, gyP);
+      g.lineTo(gxP, gyP + nabiz * K);
+      g.lineTo(gxP - nabiz * K, gyP);
+      g.closePath();
+      g.fill(); g.stroke();
+      g.restore();
+    }
 
     // Hedef rota çizgisi
     if (hedef) {
@@ -197,10 +239,24 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Oyuncunun görüş / sis ufuk çemberi
     const ox = mx(oyuncu.x), oy = my(oyuncu.z);
+    const gorPx = Math.max(12 * K, (etkinR / YARICAP) * R);
+
+    // Tipi Fırtınası sırasında mini haritayı kısıtlayan buzlu sis perdesi (uzak adalar ve gemiler kaybolur!)
+    if (tipiAktif) {
+      g.save();
+      const fg = g.createRadialGradient(ox, oy, gorPx * 0.45, ox, oy, gorPx * 1.45);
+      fg.addColorStop(0, 'rgba(205, 238, 252, 0.04)');
+      fg.addColorStop(0.62, 'rgba(170, 218, 238, 0.68)');
+      fg.addColorStop(1, 'rgba(120, 172, 198, 0.93)');
+      g.fillStyle = fg;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+
     g.save();
     g.setLineDash([4 * K, 4 * K]);
-    g.strokeStyle = 'rgba(155,232,245,.40)'; g.lineWidth = 1 * K;
-    g.beginPath(); g.arc(ox, oy, Math.max(12 * K, (gorusYaricap / YARICAP) * R), 0, 6.283); g.stroke();
+    g.strokeStyle = tipiAktif ? 'rgba(215,245,255,.72)' : 'rgba(155,232,245,.40)'; g.lineWidth = 1 * K;
+    g.beginPath(); g.arc(ox, oy, gorPx, 0, 6.283); g.stroke();
     g.restore();
 
     // Oyuncu gemisi (yön oku)
@@ -211,5 +267,5 @@ export function miniharitaKur({ canvas, tiklandi }) {
     g.restore();
   }
 
-  return { ciz };
+  return { ciz, haritaYenile: adaGorselYukle };
 }

@@ -1,0 +1,155 @@
+// Batık İmparatorluk — Çoklu Harita & Durak Kayıt Defteri (Tek Kaynak)
+// Yeni duraklar (Map 3, Map 4...) doğrudan HARITALAR nesnesine eklenebilir.
+
+export const HARITA_PARCALARI = [
+  {
+    id: 'lotus',
+    parcaNo: 1,
+    ad: 'Kuzey Haritası · I. Parça',
+    kaynakAile: 'Kara Lotus Hanedanı',
+    sancakGemisi: 'Kara Lotus Hükümdarı',
+    kademe: 4,
+    renkHex: '#ff7a38',
+    ipucu: 'Batıdaki Kara Falez sularında Kara Lotus Hükümdarı\'nı batır.'
+  },
+  {
+    id: 'uzak_dogu',
+    parcaNo: 2,
+    ad: 'Kuzey Haritası · II. Parça',
+    kaynakAile: 'Uzak Doğu Tarikatı',
+    sancakGemisi: 'Kızıl Ejder Amirali',
+    kademe: 3,
+    renkHex: '#f5b841',
+    ipucu: 'Kuzeydoğudaki İkiz Zirve sularında Kızıl Ejder Amirali\'ni batır.'
+  },
+  {
+    id: 'kizilbas',
+    parcaNo: 3,
+    ad: 'Kuzey Haritası · III. Parça',
+    kaynakAile: 'Kara Kanlı Kızılbaşlar',
+    sancakGemisi: 'Kara Kanlı Sancakbeyi',
+    kademe: 3,
+    renkHex: '#ff3b3b',
+    ipucu: 'Güneydoğudaki Fener Kalesi sularında Kara Kanlı Sancakbeyi\'ni batır.'
+  }
+];
+
+export const HARITALAR = {
+  map1: {
+    id: 'map1',
+    durakNo: 1,
+    ad: 'Demir Taç Suları',
+    altBaslik: '1. Durak · Batık İmparatorluk',
+    limanAd: 'Demir Taç Tersanesi',
+    limanKoruma: true,
+    doygunluk: 1.12,
+    acik: true,
+    yaricap: 600,
+    kenarUzunluk: 1200,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    adalar: [
+      [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · 4K · 287m)
+      [360, -235,  83],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 203m)
+      [-385, -35, 104],  // 2: Kara Lotus Hanedanı (Kara Falez · 4K · 259m)
+      [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
+      [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
+      [365,  325,  97]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener · 4K · 234m)
+    ],
+    adaGorsel: [
+      { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true },
+      { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true },
+      { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true },
+      { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true },
+      { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true },
+      { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }
+    ],
+    liman: {
+      ada: 0,
+      baslangic: { x: 5, z: -255, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: 5, z: -250, r: 72 }
+    },
+    buzGecidi: {
+      hedefHarita: 'map2',
+      x: 0,
+      z: -545,
+      r: 34,
+      ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
+    },
+    atlasKonum: { x: 26, y: 66 }, // [M] Büyük Dünya Haritası yüzde koordinatı
+    aciklama: 'Batık İmparatorluk\'un güney takımadası. 3 korsan ailesinin sancak gemilerinde saklı Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
+  },
+
+  map2: {
+    id: 'map2',
+    durakNo: 2,
+    ad: 'Donmuş Kuzey Fiyordu',
+    altBaslik: '2. Durak · Buz Tacı\'nın Suları',
+    limanAd: 'Buzul Kraliyet Tersanesi',
+    limanKoruma: false,
+    doygunluk: 1.12,
+    acik: false, // 3 harita parçası birleşince açılır
+    yaricap: 600,
+    kenarUzunluk: 1200,
+    karYagisi: true,
+    tipiDestek: true,
+    auroraDestek: true,
+    adalar: [
+      [-5,  -380, 118], // 0: Buzul Kraliyet Tersanesi (Tek Ana Liman · 370m)
+      [-375, -35,  96], // 1: Karlı Kale & Köprülü Deniz Feneri (285m)
+      [360,  310,  94], // 2: Kuzey Kereste & Değirmen Köyü (270m)
+      [355, -245,  88], // 3: Gözcü Hisarı & Balıkçı Koyu (255m)
+      [-315, 330,  92], // 4: Karlı Kış Pazarı & Taş Köprülü Çift Ada (270m)
+      [420,   35,  80]  // 5: Buzul Zirve Gözetleme Adası (225m)
+    ],
+    adaGorsel: [
+      { url: '/map2/liman1_buzul_tersanesi.webp',  genislik: 370, en: 3706, boy: 2035, ayna: true, karli: true },
+      { url: '/map2/ada2_karli_kale_fener.webp',   genislik: 285, en: 3713, boy: 1883, ayna: true, karli: true },
+      { url: '/map2/ada3_kereste_degirmen.webp',   genislik: 270, en: 3478, boy: 2039, ayna: true, karli: true },
+      { url: '/map2/ada4_gozcu_hisar_balikci.webp',genislik: 255, en: 3229, boy: 2010, ayna: true, karli: true },
+      { url: '/map2/ada5_kis_pazari.webp',         genislik: 270, en: 3474, boy: 1859, ayna: true, karli: true },
+      { url: '/map2/ada6_buzul_zirve.webp',        genislik: 225, en: 3617, boy: 2096, ayna: true, karli: true }
+    ],
+    liman: {
+      ada: 0,
+      baslangic: { x: 12, z: -225, h: -1.48 },
+      duvarlar: [],
+      guvenli: { x: 12, z: -230, r: 74 }
+    },
+    buzGecidi: {
+      hedefHarita: 'map1',
+      x: 0,
+      z: 545,
+      r: 34,
+      ad: 'Güney Geçidi → Demir Taç Suları'
+    },
+    atlasKonum: { x: 64, y: 31 },
+    aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
+    girisHikaye: {
+      baslik: 'Donmuş Kuzey Fiyordu',
+      altBaslik: '2. Durak · Kayıp Tacın İzinde',
+      paragraflar: [
+        'Batık İmparatorluk batmadan önce son imparator, hazinesini ve tacının diğer yarısını kuzeye kaçırmıştı. Bizim başkentimizin adı Demir Taç; kayıp yarı ise Buz Tacı.',
+        'İmparatorluk filosu kuzey buzlarında donup kaldı ve o günden beri kimse geri dönemedi. Bir şeylerini mi kaybettin ki buraya geri döndün?',
+        'Gözünü saat kulesinden ayırma kaptan: tipi bastırdığında pusulan bulanır, görüş daralır. Ve TSİ gece yarısı 00:00\'da Kuzey Işıkları göğü yardığında, Donmuş Filo ile İmparatorluğun Amiral Gemisi buzu kırıp çıkar. Onu deviren, Buz Tacı\'na uzanır.'
+      ],
+      ipucuListe: [
+        { ikon: '⚓', baslik: 'Tek Güvenli Liman', metin: 'Buzul Kraliyet Tersanesi\'nde Kuzey\'e özgü gemi tasarımları ve yelkenler bulunur.' },
+        { ikon: '🌨️', baslik: 'Tipi Fırtınası', metin: 'Fırtına sırasında görüş halkası daralır, mini harita sisle kısıtlanır.' },
+        { ikon: '🌌', baslik: 'TSİ 00:00 · Donmuş Filo & Buz Tacı', metin: 'Saat kulesi gece yarısını vurduğunda Donmuş Filo ve Amiral Boss uyanır; yenen Buz Tacı\'nı kazanır.' }
+      ]
+    }
+  }
+};
+
+export const HARITA_SIRASI = ['map1', 'map2'];
+
+export function haritaBul(haritaId = 'map1') {
+  return HARITALAR[haritaId] || HARITALAR.map1;
+}
+
+export function gecerliHaritaId(haritaId) {
+  return haritaId === 'map2' ? 'map2' : 'map1';
+}
