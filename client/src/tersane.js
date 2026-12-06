@@ -553,33 +553,30 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }
       const guverteGorsel = (sv, kilitli) => {
         const src = sv === 2 ? guverteInciImg : guverteAhsapImg;
-        const alt = sv === 2 ? 'İnci Güverte' : 'Ahşap Güverte';
-        const stil = kilitli
-          ? 'filter:grayscale(62%) brightness(.46)'
-          : sv === 0
-          ? 'filter:saturate(.72) brightness(.74)'
-          : '';
-        return `<img src="${src}" alt="${alt}" draggable="false"${stil ? ` style="${stil}"` : ''}>`;
+        const alt = sv === 2 ? 'İnci Güverte' : sv === 1 ? 'Ahşap Güverte' : 'Kapalı Güverte';
+        if (sv === 0) {
+          return `<img src="${src}" alt="${alt}" draggable="false" style="filter:grayscale(100%) brightness(.22)"><img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false" style="opacity:${kilitli ? '.96' : '.78'}"><span class="ylk-kare-kilit">${kilitli ? '🔒' : '⛓️'}</span>`;
+        }
+        return `<img src="${src}" alt="${alt}" draggable="false">`;
       };
       const kartlar = guv.duzeltilmis.map((sv, idx) => {
         const siraAcik = idx === 0 || guv.duzeltilmis[idx - 1] >= 1 || idx <= enYuksekKurulu;
         const kilitli = !siraAcik && sv === 0;
         const secili = seciliGuverteIdx === idx;
-        const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : siraAcik ? '#e2c488' : '#7b6b52';
+        const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : '#8a7a60';
         const maxD = sv === 2 ? inciK.dayaniklilik : ahsapK.dayaniklilik;
         const kalan = sv >= 1 ? canlar[idx] : 0;
         const kritikAz = sv >= 1 && kalan <= 5;
-        const durumTxt = sv >= 1 ? `${kalan}/${maxD}` : siraAcik ? 'Açık' : 'Kilitli';
-        const durumCls = kritikAz ? 'tehlike' : sv === 2 ? 'takili' : sv === 1 ? 'acik' : siraAcik ? 'al' : '';
+        const durumTxt = sv >= 1 ? `${kalan}/${maxD}` : kilitli ? 'Kilitli' : 'Kapalı';
+        const durumCls = kritikAz ? 'tehlike' : sv === 2 ? 'takili' : sv === 1 ? 'acik' : '';
         const hoverAttr = sv >= 1 ? ` data-guv-hover="${sv}" data-guv-can="${kalan}"` : '';
-        return `<button type="button" class="ylk-kart guv-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-guv-sec="${idx}"${hoverAttr} style="--renk:${renk}">
+        return `<button type="button" class="ylk-kart guv-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${sv === 0 ? ' kilitli' : ''}" data-guv-sec="${idx}"${hoverAttr} style="--renk:${renk}">
           <div class="ylk-kart-ust">
             <b style="color:${renk}">${idx + 1}. Güverte</b>
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
           <div class="ylk-kare">
             ${guverteGorsel(sv, kilitli)}
-            ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
         </button>`;
       }).join('');
