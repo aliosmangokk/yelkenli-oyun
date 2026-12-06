@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { doku } from './doku.js';
 import { birlestir } from './birlestir.js';
+import { glbNamlulari } from './namlular.js';
 import { dalga } from '../../../shared/sim.js';
+import { AILE_GORUNUM } from '../../../shared/npc/index.js';
+import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTipleri.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
@@ -17,22 +20,10 @@ let aktifAnaBoya = null;
 export function glbGovdeHazirDinle(fn) { if (typeof fn === 'function') glbDinleyiciler.push(fn); }
 
 const GLB_TEMA_BOYALAR = {
+  ...Object.fromEntries(Object.entries(AILE_GORUNUM).map(([id, g]) => [id, g.glbBoya])),
   kraliyet:  { bitis: 'lake',    govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
-  lotus:     { bitis: 'zirhli',  govde: '#18141c', guverte: '#342422', serit: '#e0602c', susleme: '#ff8e48' },
-  uzak_dogu: { bitis: 'eskitme', govde: '#4a1814', guverte: '#4a2e1a', serit: '#e8b642', susleme: '#ffd468' },
-  kizilbas:   { bitis: 'zirhli',  govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' },
-  kuzey_filo: { bitis: 'zirhli',  govde: '#6d7e8d', guverte: '#8a9aa8', serit: '#b8d6e6', susleme: '#e0f2fc' },
   korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
-};
-
-export const NPC_GLB_HARITA = {
-  salopa: { url: '/modeller3d/obsidyen_korvet.glb',  hedefBoy: 16.4, donmeY: 90, suY: -1.32, kaymaX: 0.20, enOlcek: 0.68, yukOlcek: 0.86 },
-  korvet: { url: '/modeller3d/obsidyen_korvet.glb',  hedefBoy: 18.6, donmeY: 90, suY: -1.36, kaymaX: 0.20, enOlcek: 0.66, yukOlcek: 0.86 },
-  kalyon: { url: '/modeller3d/obsidyen_amiral.glb',  hedefBoy: 20.8, donmeY: 90, suY: -1.32, kaymaX: 0.15, enOlcek: 0.78, yukOlcek: 0.90 },
-  avci:   { url: '/modeller3d/obsidyen_amiral.glb',  hedefBoy: 21.8, donmeY: 90, suY: -1.34, kaymaX: 0.15, enOlcek: 0.80, yukOlcek: 0.92 },
-  amiral: { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 23.6, donmeY: 90, suY: -1.66, kaymaX: 0.15, enOlcek: 0.90, yukOlcek: 0.95 },
-  elit:   { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 24.4, donmeY: 90, suY: -1.68, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96 }
 };
 
 function glbRenkKalibre(hex, minL = 0.14, boost = 1.18) {
@@ -263,6 +254,8 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
   m.scale.set(olcek, olcek * yukOlcek, olcek * enOlcek);
   m.position.set(-c1.x * olcek + kaymaX, suY - b1.min.y * olcek * yukOlcek, -c1.z * olcek * enOlcek);
   sar.add(m);
+  m.updateMatrix();
+  govdeGrup.userData.namlular = glbNamlulari(url, m.matrix);
 
   const gercekBoy = sz.x * olcek;
   const gercekYariEn = (sz.z * olcek * enOlcek) * 0.5;
@@ -617,6 +610,9 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
   const grup = new THREE.Group();
   grup.userData.boyC = uC;
   grup.userData.enC = enC;
+  // Kodla çizilen gövdenin namlu uçları (GLB takılınca onun ölçülmüş namluları geçerli olur)
+  const namlular = grup.userData.namlular = { sag: [], sol: [], pruva: [7.6 * uC, gy(7.6 * uC) + basYuk + .3, 0] };
+  const namluEkle = (x, y, s, out) => (s > 0 ? namlular.sag : namlular.sol).push([x, y, s * (govdeGenislik(x, y, uC, enC) + out)]);
   const mk = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; grup.add(o); return o; };
   const HG = new THREE.BoxGeometry(16 * uC, 3.2, 5 * enC, 40, 10, 12), hp = HG.attributes.position;
   for (let i = 0; i < hp.count; i++) {
@@ -697,7 +693,7 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
       // Üst sıra 5 İRİ top + Alt sıra 5 İRİ top (birebir Pirate Storm geniş borda bataryası!)
       for (let i = 0; i < 5; i++) {
         const x = (-3.0 + i * 1.32) * uC;
-        yanaIri(iriTopYap(1.08), x, 1.12, s, .32);
+        yanaIri(iriTopYap(1.08), x, 1.12, s, .32); namluEkle(x, 1.12, s, 1.69);
         yanaIri(iriTopYap(1.02), x, .08, s, .28);
       }
       // Kıç kasarasında 2 ağır kıç topu
@@ -763,7 +759,7 @@ export function gemiGovdeYap(uzunlukC = 1, govdeTipId = null) {
       for (let ti = 0; ti < topAdet; ti++) {
         const x = xBas + (xBit - xBas) * (ti / Math.max(1, topAdet - 1));
         const g = new THREE.Group(), r = new THREE.Mesh(portG, M.altin), h = new THREE.Mesh(holeG, M.delik), b = new THREE.Mesh(barG, M.siyah);
-        h.position.z = .01; r.position.z = .025; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .86, s, .08);
+        h.position.z = .01; r.position.z = .025; r.castShadow = true; g.add(r, h, b); yanaKoy(g, x, .86, s, .08); namluEkle(x, .86, s, .52);
         if (ciftSira && ti > 0 && ti < topAdet - 1) {
           const g2 = new THREE.Group(), r2 = new THREE.Mesh(portG, M.altin), h2 = new THREE.Mesh(holeG, M.delik), b2 = new THREE.Mesh(barG, M.siyah);
           g2.scale.setScalar(.84); h2.position.z = .01; r2.position.z = .025; g2.add(r2, h2, b2); yanaKoy(g2, x, .06, s, .08);
@@ -1669,14 +1665,6 @@ function sabitle(e, yelkenMat, kaplamaMat) {
 }
 
 // 6 Çeşit Güncel Modern NPC Gemi Prototipi Havuzu (Oyun boyunca YALNIZCA 1 KEZ üretilir; tüm NPC'ler bu 6 modern geometriyi paylaşır!)
-const MODERN_NPC_SABLONLAR = {
-  salopa:  { govdeTip: 'klasik_mese',       direkTip: '1',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'tek',   tepe: 'sade',      yelkenOlcek: 0.96, kavis: 1.02, egimDeg: 0, govdeUzunluk: 0.94 },
-  korvet:  { govdeTip: 'firtina_avcisi',    direkTip: '2',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'tek',   tepe: 'flama',     yelkenOlcek: 1.04, kavis: 1.05, egimDeg: 0, govdeUzunluk: 1.02 },
-  kalyon:  { govdeTip: 'kraliyet_kalyonu',  direkTip: '3',     kat: 1, kesim: 'duz',     yanKanat: 'yok', pruva: 'cift',  tepe: 'flama',     yelkenOlcek: 1.10, kavis: 1.08, egimDeg: 0, govdeUzunluk: 1.08 },
-  avci:    { govdeTip: 'volkan_dovme',      direkTip: '3egik', kat: 2, kesim: 'duz',     yanKanat: 'yok', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 6, govdeUzunluk: 1.10 },
-  amiral:  { govdeTip: 'altin_amiral',      direkTip: '4',     kat: 1, kesim: 'kalkan',  yanKanat: 'yok', pruva: 'uclu',  tepe: 'fener',     yelkenOlcek: 1.44, kavis: 1.45, egimDeg: 6, govdeUzunluk: 1.24 },
-  elit:    { govdeTip: 'okyanus_hukumdari', direkTip: '3',     kat: 2, kesim: 'duz',     yanKanat: 'yok', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.49, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.28 }
-};
 const MODERN_NPC_PROTO_CACHE = new Map();
 const NPC_YELKEN_MAT_CACHE = new Map();
 const NPC_BAYRAK_MAT_CACHE = new Map();

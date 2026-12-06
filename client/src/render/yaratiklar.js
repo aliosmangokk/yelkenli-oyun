@@ -5,8 +5,10 @@ import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
   GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk,
-  gorselKumasRengi, flokDokusuAl, YELKEN_GORSEL_URL, glbGovdeYerlestir, NPC_GLB_HARITA
+  gorselKumasRengi, flokDokusuAl, YELKEN_GORSEL_URL, glbGovdeYerlestir
 } from './gemi.js';
+import { AILE_GORUNUM } from '../../../shared/npc/index.js';
+import { NPC_GLB_HARITA } from '../../../shared/npc/gemiTipleri.js';
 import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
@@ -92,29 +94,7 @@ function aileBayrakMatAl(aile) {
     const cv = document.createElement('canvas');
     cv.width = 128; cv.height = 64;
     const g = cv.getContext('2d');
-    if (aile.id === 'lotus') {
-      g.fillStyle = '#181214'; g.fillRect(0, 0, 128, 64);
-      g.strokeStyle = '#ff7a38'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
-      g.fillStyle = '#ff8a48';
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        g.beginPath(); g.ellipse(58 + Math.cos(a) * 11, 32 + Math.sin(a) * 11, 9, 4, a, 0, Math.PI * 2); g.fill();
-      }
-      g.fillStyle = '#181214'; g.beginPath(); g.arc(58, 32, 5, 0, Math.PI * 2); g.fill();
-    } else if (aile.id === 'uzak_dogu') {
-      g.fillStyle = '#6e1914'; g.fillRect(0, 0, 128, 64);
-      g.strokeStyle = '#f5b841'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
-      g.fillStyle = '#ffd468';
-      g.beginPath(); g.arc(58, 32, 16, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#6e1914'; g.beginPath(); g.arc(58, 32, 7, 0, Math.PI * 2); g.fill();
-    } else {
-      // kizilbas
-      g.fillStyle = '#821212'; g.fillRect(0, 0, 128, 64);
-      g.strokeStyle = '#e8c474'; g.lineWidth = 4; g.strokeRect(3, 3, 122, 58);
-      g.strokeStyle = '#f2d488'; g.lineWidth = 5;
-      g.beginPath(); g.moveTo(40, 16); g.lineTo(76, 48); g.moveTo(76, 16); g.lineTo(40, 48); g.stroke();
-      g.fillStyle = '#f2d488'; g.beginPath(); g.arc(58, 30, 10, 0, Math.PI * 2); g.fill();
-    }
+    (AILE_GORUNUM[aile.id] || AILE_GORUNUM.kizilbas).bayrakCiz(g);
     const tex = new THREE.CanvasTexture(cv);
     tex.anisotropy = 4;
     mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .75 });
@@ -129,19 +109,8 @@ function aileBayrakMatAl(aile) {
 const AILE_MAT_HAVUZU = new Map();
 const AILE_PROTO_HAVUZU = new Map();
 
-const AILE_KOYU_BOYA = {
-  lotus:     { id: 'lotus_koyu',     bitis: 'zirhli',  govde: '#0e0c0f', guverte: '#1b1312', serit: '#b84a20', susleme: '#e0763c', direk: '#09080a' },
-  uzak_dogu: { id: 'uzak_dogu_koyu', bitis: 'eskitme', govde: '#23130e', guverte: '#2e1d14', serit: '#b8882e', susleme: '#d8a846', direk: '#140b08' },
-  kizilbas:  { id: 'kizilbas_koyu',  bitis: 'zirhli',  govde: '#1d0d0e', guverte: '#261414', serit: '#9e2620', susleme: '#d24438', direk: '#110909' }
-};
-const AILE_YELKEN_DESEN = {
-  lotus:     { temelRenk: '#241d1c', amblem: '#d65a28', amblem2: '#ff9c54', desen: 'gunes',    tohum: 701 },
-  uzak_dogu: { temelRenk: '#c8a870', amblem: '#8c2016', amblem2: '#f0cc78', desen: 'pusula',   tohum: 702 },
-  kizilbas:  { temelRenk: '#8f2420', amblem: '#e8c474', amblem2: '#2a0909', desen: 'kurukafa', tohum: 703 }
-};
-
 function aileMateryalAl(aile, gt, kt) {
-  const boya = AILE_KOYU_BOYA[aile.id] || kt?.boya || aile.boya || gt?.boya || null;
+  const boya = AILE_GORUNUM[aile.id]?.koyuBoya || kt?.boya || aile.boya || gt?.boya || null;
   const yelkenOpt = kt?.yelken || null;
   const yuksekMi = (kt?.sv || 1) >= 5 || kt?.tip === 'buyuk' || (kt?.kademe || 1) >= 3;
   const f = typeof yelkenOpt?.float === 'number' ? yelkenOpt.float : (yuksekMi ? 0.04 : 0.22);
@@ -177,7 +146,7 @@ function aileMateryalAl(aile, gt, kt) {
   }
 
   // Yüksek seviye ve büyük aile gemileri Float SV.3 Tersane Çıkışı (0.04), alt kademeler Tuz Görmemiş (0.16–0.28) kumaş!
-  const ydMeta = AILE_YELKEN_DESEN[aile.id] || { temelRenk: '#b8a88e', amblem: '#3a2414', amblem2: '#e2c484', desen: 'kurukafa', tohum: 704 };
+  const ydMeta = AILE_GORUNUM[aile.id]?.yelkenDesen || { temelRenk: '#b8a88e', amblem: '#3a2414', amblem2: '#e2c484', desen: 'kurukafa', tohum: 704 };
   const yd = floatYelkenDokusu({
     gorselId: yelkenOpt?.paketId || null,
     temelRenk: ydMeta.temelRenk,
@@ -229,11 +198,8 @@ export function aileYelkenleriniTazele() {
 // Aile & kademeyi 6'lı modern gemi prototip havuzuna (salopa/korvet/kalyon/avci/amiral/elit) eşler — 0 ekstra geometri!
 function ailePrototipSec(aileId, kt) {
   const k = kt?.kademe || 1;
-  if (aileId === 'lotus') return ['salopa', 'korvet', 'avci', 'elit'][Math.min(3, k - 1)];
-  if (aileId === 'uzak_dogu') return ['korvet', 'kalyon', 'amiral'][Math.min(2, k - 1)];
-  if (aileId === 'kizilbas') return ['kalyon', 'avci', 'elit'][Math.min(2, k - 1)];
-  if (aileId === 'kuzey_filo') return ['korvet', 'kalyon', 'elit'][Math.min(2, k - 1)];
-  return ['salopa', 'korvet', 'kalyon', 'avci', 'amiral', 'elit'][Math.min(5, k - 1)];
+  const tipler = AILE_GORUNUM[aileId]?.gemiTipleri || ['salopa', 'korvet', 'kalyon', 'avci', 'amiral', 'elit'];
+  return tipler[Math.min(tipler.length, k) - 1];
 }
 
 export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {

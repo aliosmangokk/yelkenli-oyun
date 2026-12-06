@@ -174,7 +174,8 @@ export function gulleHavuzKur(S) {
   function adim(dt, gorunurTest, izCb, hedefBul = null, cikisCb = null) {
     // Önceki karede inenlerin referanslarını şimdi boşalt (main.js aynı karede B.kaynak'ı okuyabilsin!)
     for (let i = 0; i < inen.length; i++) {
-      inen[i].kaynak = null;
+      // Yuva bu arada yeni bir atışa verildiyse o atışın gemisini silme (yoksa alev gemiden kopuk çıkar)
+      if (!inen[i].aktif) inen[i].kaynak = null;
     }
     cikan.length = 0;
     inen.length = 0;

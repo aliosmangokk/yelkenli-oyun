@@ -15,6 +15,7 @@ import {
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
+import { namluUcu } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
@@ -708,6 +709,7 @@ ag = agKur({
       kaynak = d;
       y0 = d.mesh.position.y + 1.55 * (d.s.gemiOlcek || 1);
       if (m.hedefId === ag.id) d.s.saldiriSure = 12;
+      d.hedefTip = m.hedefTip || ''; d.hedefId = m.hedefId || '';
       // NPC geri tepmesi: ateş ettikleri bordaya göre tok yan yatma (büyük gemide ağır, küçükte çevik!)
       if (d.s.tip !== 'kraken') {
         const ilkG = m.gulleler?.[0];
@@ -3258,7 +3260,14 @@ function adim(dt) {
     const topY = gd?.topY ?? 1.05;
     const pruvaX = gd?.pruvaX ?? (6.4 * boyC);
     const tabanY = km ? km.position.y : 0;
-    if (B.agir && ks.tip !== 'boss') {
+    const pruvadan = B.agir && ks.tip !== 'boss';
+    // NPC tek gülle atar: fitili yanan toplardan birinden. Oyuncu salvosu bordadaki toplara sırayla dağılır.
+    const npcMi = B.sahip === 'e' || B.dusmanAtisi;
+    const oran = npcMi ? (B.kaynak.atesTopu ??= Math.random()) : off / 6 + .5;
+    if (ks.tip !== 'kraken' && namluUcu(km, ks, pruvadan ? 0 : sg, oran, off * 0.45, p3)) {
+      B.ox = p3.x; B.oy = p3.y; B.oz = p3.z;
+      B._ndx = pruvadan ? hx : sx * sg; B._ndz = pruvadan ? hz : sz * sg;
+    } else if (pruvadan) {
       B.ox = ks.x + hx * (pruvaX * 0.92 * olcek) + sx * (off * 0.45 * olcek);
       B.oz = ks.z + hz * (pruvaX * 0.92 * olcek) + sz * (off * 0.45 * olcek);
       B.oy = tabanY + (topY + 0.35) * olcek;
@@ -3590,15 +3599,13 @@ function adim(dt) {
 
     d.mesh.visible = true;
     if (s.fitil > 0 && s.hp > 0 && s.tip !== 'kraken') {
-      const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), sg = Math.sign((oyuncu.x - s.x) * sx + (oyuncu.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
-      const olcek = s.gemiOlcek || d.mesh.scale.x || 1;
-      const boyC = d.mesh.userData?.boyC || 1.0, enC = d.mesh.userData?.enC || 1.0;
-      const km = (2.52 * enC + .36) * olcek;
+      const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), hedef = (d.hedefId && hedefKonumBul(d.hedefTip, d.hedefId)) || oyuncu, sg = Math.sign((hedef.x - s.x) * sx + (hedef.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
+      // Fitiller borda boyunca 5 gerçek namluda yanar; gülle ve alev bu beşten birinden çıkar
+      if (!d.fitilYaniyor) { d.fitilYaniyor = true; d.atesTopu = Math.floor(Math.random() * 5) / 4; }
       for (let j = 0; j < 5; j++) {
-        const off = (j / 4 - .5) * 7.2 * boyC * olcek;
-        fx.fitil(s.x + hx * off + sx * sg * km, d.mesh.position.y + 1.65 * olcek, s.z + hz * off + sz * sg * km, k);
+        if (namluUcu(d.mesh, s, sg, j / 4, 0, p3)) fx.fitil(p3.x, p3.y, p3.z, k, hx * s.v, hz * s.v);
       }
-    }
+    } else d.fitilYaniyor = false;
     if (s.tip !== 'kraken' && canliVeyaBatik) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
     if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt, d.mesh.userData?.boyC || 1);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { yumusakDoku, doku } from './doku.js';
 import { guverteY } from './gemi.js';
-import { KAMERA_DONUS } from './sahne.js';
+import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
 // InstancedMesh Batching + Zero-GC Havuz Mimarisi:
@@ -259,6 +259,7 @@ export function efektlerKur(S) {
       l: 0, L: 1,
       x: 0, y: 0, z: 0,
       vx: 0, vy: 0, vz: 0,
+      tx: 0, tz: 0, // taşıyıcı geminin hızı (sürtünmesiz: parçacık gemiyle birlikte gider)
       s: 1, s2: 0, gr: 0, g: 0, o: 1,
       c1: 0xffffff, c2: null,
       rot: 0, vr: 0, egri: 0, oran: 1,
@@ -276,7 +277,7 @@ export function efektlerKur(S) {
     const ad = add || SICAK.has(c);
     const P = pts[pi++ % HAVUZ];
     P.x = x; P.y = y; P.z = z;
-    P.vx = vx; P.vy = vy; P.vz = vz;
+    P.vx = vx; P.vy = vy; P.vz = vz; P.tx = 0; P.tz = 0;
     P.s = s * 2; P.s2 = 0; P.l = L; P.L = L;
     P.g = g; P.gr = gr; P.o = ad ? 1 : .85;
     P.c1 = c; P.c2 = null;
@@ -285,10 +286,10 @@ export function efektlerKur(S) {
     P.kova = ad ? 1 : 0;
   }
 
-  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tile = T_YUMUSAK, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1, ust = false }) {
+  function puf2({ x, y, z, vx = 0, vy = 0, vz = 0, tile = T_YUMUSAK, c = 0xffffff, c2: cc2 = null, s = 1, s2 = 0, L = 1, g = 0, add = false, rot = 0, vr = 0, o = 1, egri = 1, oran = 1, ust = false, tx = 0, tz = 0 }) {
     const P = pts[pi++ % HAVUZ];
     P.x = x; P.y = y; P.z = z;
-    P.vx = vx; P.vy = vy; P.vz = vz;
+    P.vx = vx; P.vy = vy; P.vz = vz; P.tx = tx; P.tz = tz;
     P.s = s; P.s2 = s2; P.l = L; P.L = L;
     P.g = g; P.gr = 0; P.o = o;
     P.c1 = c; P.c2 = cc2;
@@ -661,17 +662,20 @@ export function efektlerKur(S) {
         }
       }
     },
-    fitil(px, py, pz, k) {
-      puf2({ x: px + (R() - .5) * .4, y: py + R() * .3, z: pz + (R() - .5) * .4, c: k > .65 ? 0xfff4c0 : 0xffa53a, s: .7 + k * 1.3, L: .09 + R() * .05, add: true, egri: 0, ust: true });
-      if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true });
+    fitil(px, py, pz, k, gemiVx = 0, gemiVz = 0) {
+      puf2({ x: px + (R() - .5) * .4, y: py + R() * .3, z: pz + (R() - .5) * .4, c: k > .65 ? 0xfff4c0 : 0xffa53a, s: .7 + k * 1.3, L: .09 + R() * .05, add: true, egri: 0, ust: true, tx: gemiVx, tz: gemiVz });
+      if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true, tx: gemiVx, tz: gemiVz });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
     namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1) {
       const m = (agir ? 1.32 : 1) * Math.max(.86, Math.min(1.32, olcek));
-      // Geminin anlık hızının %48'i namlu alevi & dumanına miras verilir → hareketli gemide patlama bordadan kopup kaymaz!
+      // Parlama ve alev geminin hızını aynen taşır (namluda kalır); duman ve kıvılcım geride süzülür.
       const mvx = gemiVx * .48, mvz = gemiVz * .48;
-      puf2({ x: o.x + dx * .32, y: o.y + .18, z: o.z + dz * .32, vx: mvx + dx * 3.0, vz: mvz + dz * 3.0, tile: T_YUMUSAK, c: 0xfff8de, s: 1.85 * m, s2: 4.2 * m, L: .13, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * .52, y: o.y + .20, z: o.z + dz * .52, vx: mvx + dx * 4.5, vz: mvz + dz * 4.5, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe288, c2: 0xd65a18, s: 1.85 * m, s2: 3.5 * m, L: .22, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      // Uzak bordadan ateşte alev yelkenin üstüne binmez, arkasında kalır. Kameraya doğru 1.6m kaydırma (ortografik: ekranda yeri değişmez)
+      // yakın bordada alevi küpeştenin kesmesini önler.
+      o.addScaledVector(KAMERA_YON, 1.6 * olcek);
+      puf2({ x: o.x + dx * .32, y: o.y + .18, z: o.z + dz * .32, vx: dx * 3.0, vz: dz * 3.0, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xfff8de, s: 1.85 * m, s2: 4.2 * m, L: .13, add: true, egri: 0 });
+      puf2({ x: o.x + dx * .52, y: o.y + .20, z: o.z + dz * .52, vx: dx * 4.5, vz: dz * 4.5, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe288, c2: 0xd65a18, s: 1.85 * m, s2: 3.5 * m, L: .22, add: true, rot: R() * 6.28, egri: 0 });
       for (let i = 0; i < (agir ? 3 : 2); i++) {
         const sp = (4.6 + i * 2.6) * m;
         puf2({ x: o.x + dx * (.48 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.48 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
@@ -679,7 +683,7 @@ export function efektlerKur(S) {
       }
       for (let i = 0; i < (agir ? 7 : 4); i++) {
         const sp = (8.8 + R() * 9.5) * m;
-        puf2({ x: o.x + dx * .35, y: o.y + .16, z: o.z + dz * .35, vx: mvx * .6 + dx * sp + (R() - .5) * 4.2, vy: 1.4 + R() * 3.4, vz: mvz * .6 + dz * sp + (R() - .5) * 4.2, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0, ust: true });
+        puf2({ x: o.x + dx * .35, y: o.y + .16, z: o.z + dz * .35, vx: mvx * .6 + dx * sp + (R() - .5) * 4.2, vy: 1.4 + R() * 3.4, vz: mvz * .6 + dz * sp + (R() - .5) * 4.2, c: i % 2 ? 0xffe896 : 0xff9a38, s: (.22 + R() * .12) * m, L: .38 + R() * .2, g: .95, add: true, egri: 0 });
       }
     },
     patlama(p, t, b = 1.65, vx = 0, vz = 0) {
@@ -850,7 +854,7 @@ export function efektlerKur(S) {
         P.l -= dt;
         if (P.l <= 0) continue;
         P.vy -= P.g * 14 * dt;
-        P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
+        P.x += (P.vx + P.tx) * dt; P.y += P.vy * dt; P.z += (P.vz + P.tz) * dt;
         P.vx *= .97; P.vz *= .97;
         if (P.vr) P.rot += P.vr * dt;
 
