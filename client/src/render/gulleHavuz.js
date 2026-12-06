@@ -224,8 +224,8 @@ export function gulleHavuzKur(S) {
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
-        // Kar Güllesi mevcuttan +%25 daha büyük (standart demir gülleden 1.88× büyük kar topu!)
-        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.88 : 1);
+        // Kar Güllesi (%10 küçültülmüş dengeli kar topu: 1.69×)
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : 1);
         _me[0] = sc; _me[1] = 0;  _me[2] = 0;  _me[3] = 0;
         _me[4] = 0;  _me[5] = sc; _me[6] = 0;  _me[7] = 0;
         _me[8] = 0;  _me[9] = 0;  _me[10] = sc; _me[11] = 0;
