@@ -54,12 +54,12 @@ export function hasarSapma(baz, rnd = Math.random) {
 // Adalar: Map 1 (4K Tropikal Takımada · 3 Ana Liman + 3 Doğal Boğaz Adası · YARICAP = 600)
 // Asıl piksel-doğru çarpışma shared/adaMaskeleri.js + client/src/render/dunya.js siluetlerinden gelir.
 export const ADALAR = [
-  [-10, -370, 145],  // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K · 375m)
-  [360, -235,  92],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 225m)
-  [-385, -35, 115],  // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K · 288m)
-  [-315, 340,  86],  // 3: Zümrüt Kemer Koyu (4K · 215m)
-  [415,   35,  88],  // 4: Rüzgârlı Yel Değirmeni (4K · 220m)
-  [365,  325, 108]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K · 260m)
+  [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K · 287m)
+  [360, -235,  83],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 203m)
+  [-385, -35, 104],  // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K · 259m)
+  [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
+  [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
+  [365,  325,  97]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K · 234m)
 ];
 // Başlangıç limanı: Demir Taç Başkenti (V3-B 5 iskeleli turkuaz koyunun tam ortası — >=28m açık su!)
 export const LIMAN = {

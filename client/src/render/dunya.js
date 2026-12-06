@@ -3,15 +3,15 @@ import { ADALAR, karaAyarla, karaYenile } from '../../../shared/sim.js';
 import { doku } from './doku.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
-// Map 1 — 4K Tropikal Takımada (3 Ana Liman + 3 Doğal Boğaz Adası · 250m taban ölçek · Real-ESRGAN 4K)
+// Map 1 — 4K Tropikal Takımada (3 Ana Liman + 3 Doğal Boğaz Adası · 225m taban ölçek · Real-ESRGAN 4K)
 // Her ada kameraya dönük düzlemde durur; MPAY=0.60 / 6px Gaussian sığlık ve piksel-doğru kuru-kara çarpışma üretilir.
 export const ADA_GORSEL = [
-  { url: '/map1/liman1_demir_tac.webp',    genislik: 375, en: 3423, boy: 2128, ayna: true }, // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K)
-  { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 225, en: 3235, boy: 1994, ayna: true }, // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K)
-  { url: '/map1/liman2_kara_falez.webp',   genislik: 288, en: 3536, boy: 1796, ayna: true }, // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K)
-  { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 215, en: 3152, boy: 1801, ayna: true }, // 3: Zümrüt Kemer Koyu (4K)
-  { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 220, en: 3260, boy: 1859, ayna: true }, // 4: Rüzgârlı Yel Değirmeni (4K)
-  { url: '/map1/liman3_fener_kalesi.webp', genislik: 260, en: 3566, boy: 1954, ayna: true }  // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K)
+  { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true }, // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K)
+  { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true }, // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K)
+  { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true }, // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K)
+  { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true }, // 3: Zümrüt Kemer Koyu (4K)
+  { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true }, // 4: Rüzgârlı Yel Değirmeni (4K)
+  { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }  // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K)
 ];
 
 const MPAY = 0.60; // Kilitlenen tropikal sığlık payı
