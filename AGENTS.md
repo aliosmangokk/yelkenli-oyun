@@ -23,8 +23,10 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
   3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
 - **Aile Savunma, Sınır & Nam Kuralları:**
-  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Oyun temelde **PvP odaklı** olduğundan haritada normalde **toplam 8–9 aktif NPC** (aile başı `3` kalıcı gemi: `1` Gözcü + `1` Akıncı + `1` Sancak Gemisi; kırmızı alarmda en fazla `+1` muhafız, `MAX_AILE_NPC = 4`, `MAX_TOPLAM_NPC = 10`) bulunur.
+  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Oyun temelde **PvP odaklı** olduğundan haritada normalde **toplam 15 aktif NPC** (aile başı `5` kalıcı gemi: `1` Gözcü + `2` Akıncı + `1` Muhafız + `1` Sancak Gemisi; kırmızı alarmda en fazla `+1` muhafız, `MAX_AILE_NPC = 6`, `MAX_TOPLAM_NPC = 18`) bulunur. Tüm aile gemileri adanın liman ağzından (`limanX/limanZ`, `shared/aileler.js`) doğar; oyuncu vurmayı bırakınca 7 sn sonra rakip aile gemisiyle savaşa geri döner.
   - Tüm aile gemileri yalnızca **kendi ana ada limanından** doğar, kalesinin etrafında dairesel hikâye devriyesi atar, yalnızca kendi ailesinin bayrak/yelken armasını taşır ve savaşlarda `58–76m` borda yörüngesi + `gemiAyirAdim` (`24m` fiziksel, `54m` pruva kaçınması) ile birbirinin içine girmeden manevra yapar. Sınır düelloları ekstra gemi üretmeden mevcut Akıncı gemileri arasında `1v1` gerçekleşir.
+  - **Filo Rolleri & Aile Dayanışması (`aileDestekAdim`, 1 Hz, 0 ağ paketi):** Her kalıcı gemi bir rol taşır (`gozcu`, `akinci`, `sancak`, `muhafiz`); Muhafız savaşta değilken Sancak Gemisi'ne `34–88m` refakat eder. Bir aile gemisi savaşınca (rakip aile NPC'si, yerel ya da çevrimiçi oyuncu) güç dengesi (`can × saniyelik hasar`, `170m`) hesaplanır: düşman %10 güçlüyse en yakın boşta aile gemisi yardıma koşar (savaş başına en fazla `2`, ailede en az `1` gemi kaleyi bekler, yalnız kendi `takipMax` alanı içi); yardımcı olmadan da dost taraf `1.6×` üstünse yardımcı devriyesine döner.
+  - **Takılma Bekçisi (`shared/sim.js`):** Devriye hedefi varılana kadar korunur (`wt = mesafe/9 + 3`, `5–28 sn`); gerçekte `<1.2 m/sn` ilerleyen gemi `2.5 sn` sonra yeni kaçış noktası seçer, kıyı tamponu `5m → 2m → 0.6m` gevşer; kaçınma dümeni gemiyi asla karaya çevirmez.
   - Gemiler haritaya rastgele dağılmaz; her aile kendi ada kalesinin devriye ve takip sınırına (`takipMaxR`) sıkı bağlıdır.
   - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
   - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.
@@ -56,6 +58,8 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 ## 5. Performans Standartları (Değişmez)
 - **Hedef:** 120+ FPS, sıfır takılma, Zero-GC nesne havuzları (pool), tek seferlik önbellekli 3D prototipler ve materyaller.
 - Sunucu tarafı 20 Hz + Uzamsal Izgara AOI; gereksiz per-frame `new THREE.*` veya büyük broadcast paketleri ekleme.
+
+- Mini harita yalnız istemcide, zaten gelen AOI verisinden çizilir (sunucuya 0 paket): FPS'ten bağımsız `10 Hz`, sekme gizliyken çizim yok, dinamik katman dizi üretmez.
 
 ## 6. Çalışma Tarzı & Git Güvenliği
 - **Önizleme & Seçenek Alışkanlığı (KRİTİK):** Büyük görsel, tasarım, ada, gemi veya mekanik değişikliklerinde tek taraflı uygulama yapma; **önce önizleme hazırla ve kullanıcıya seçenekler sun**, onay/seçim sonrası uygula.

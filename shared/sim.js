@@ -162,8 +162,10 @@ function kacisNoktasi(s) {
 }
 // Kıyıya sürtünce durmak yerine kıyı boyunca kayar.
 function kaydir(s, nx, nz) {
-  if (!adaya(nx, nz, 5)) { s.takildi = 0; return [nx, nz]; }
-  const ax = !adaya(nx, s.z, 5), az = !adaya(s.x, nz, 5);
+  // Uzun süre kıpırdayamayan NPC (durT) kıyı tamponunu 5m → 2m gevşetir: kumsala çakılı kalmaz, açık denize süzülür
+  const pay = (s.durT || 0) > 5 ? 0.6 : (s.durT || 0) > 2.5 ? 2 : 5;
+  if (!adaya(nx, nz, pay)) { s.takildi = 0; return [nx, nz]; }
+  const ax = !adaya(nx, s.z, pay), az = !adaya(s.x, nz, pay);
   s.takildi = (s.takildi || 0) + 1 / 30; s.v *= .9;
   if (ax && (!az || Math.abs(nx - s.x) >= Math.abs(nz - s.z))) return [nx, s.z];
   if (az) return [s.x, nz];
@@ -717,7 +719,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
         E.wx = Math.max(-575, Math.min(575, merkezX + Math.cos(aMerkez) * (minR + 20)));
         E.wz = Math.max(-575, Math.min(575, merkezZ + Math.sin(aMerkez) * (minR + 20)));
       }
-      E.wt = cokYakin ? 2.2 : tasmaAsildi ? 3.8 : 4.2 + rnd() * 2.6;
+      // Savaşta kısa, devriyede hedefe varış süresi kadar (yol uzunluğu / ~9 m/sn) — gemi yarı yolda dönüp yerinde saymaz
+      const wMes = Math.hypot(E.wx - E.x, E.wz - E.z);
+      E.wt = cokYakin ? 2.2 : bordaYakin ? 4.2 + rnd() * 2.6 : tasmaAsildi ? Math.max(3.8, Math.min(24, wMes / 9 + 3)) : Math.max(5, Math.min(Number.isFinite(E.gorevX) ? 6 : 28, wMes / 9 + 3)); // görev/eskort merkezi hareketliyse sık tazelenir
     } else {
       const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
       for (let k = 0; k < 28; k++) {
@@ -732,6 +736,10 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     }
   }
   const onKiyi = adaya(E.x + Math.cos(E.h) * 11, E.z - Math.sin(E.h) * 11, 6);
+  // Takılma bekçisi: 2.5 sn'den uzun süre ~durgun kalan gemi yolunu sıfırlar, yeni kaçış noktası ve yeni devriye hedefi seçer
+  // (durT gerçek yer değiştirmeden ölçülür: aşağıda kaydir sonrası güncellenir)
+  if (E.durT > 2.5 && !E.kacis) { E.kacis = kacisNoktasi(E); E.kacis.t = 2.2; E.yolH = null; E.wt = Math.min(E.wt, 2.2); }
+  if (E.durT > 6 && E.durT - dt <= 6) { E.devriyeAci = undefined; E.wt = 0; }
   if (!E.kacis && (E.takildi > .22 || onKiyi)) { E.kacis = kacisNoktasi(E); E.takildi = 0; }
   let w = null;
   if (E.kacis) { E.kacis.t -= dt; if (E.kacis.t <= 0 || Math.hypot(E.kacis.x - E.x, E.kacis.z - E.z) < 4) { E.kacis = null; E.yolH = null; E.wt = 0; } else w = E.kacis; }
@@ -748,6 +756,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const hedefHiz = (!w ? 0 : keskin ? .8 : bazHiz * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp, E.maxHp) * yavas;
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);
   const [ex, ez] = kaydir(E, E.x + Math.cos(E.h) * E.v * dt, E.z - Math.sin(E.h) * E.v * dt);
+  // Gerçekte ~1.2 m/sn'den yavaş ilerleyen gemi "durgun" sayılır (kıyı cebine sıkışma dahil)
+  E.durT = Math.hypot(ex - E.x, ez - E.z) < 1.2 * dt ? (E.durT || 0) + dt : 0;
   E.x = ex; E.z = ez;
   const yanma = kalkanAdim(E, dt);
   E.sonYanma = yanma;
@@ -852,8 +862,9 @@ export function gemiAyirAdim(npcler, oyuncular, dt) {
       const guc = (1 - d / kacinMes) * 1.85 * dt;
       const aciA = Math.atan2(-(uz + ux * 0.35), ux - uz * 0.35);
       const aciB = Math.atan2(-(-uz - ux * 0.35), -ux + uz * 0.35);
-      a.h += aciFark(aciA - a.h) * guc;
-      b.h += aciFark(aciB - b.h) * guc;
+      // Kaçınma dümeni yalnız açık suya kırar: kıyıya döndürüp iki gemiyi kumsala kilitlemez (kaçıştaki gemiye karışmaz)
+      if (!a.kacis && !adaya(a.x + Math.cos(aciA) * 14, a.z - Math.sin(aciA) * 14, 4)) a.h += aciFark(aciA - a.h) * guc;
+      if (!b.kacis && !adaya(b.x + Math.cos(aciB) * 14, b.z - Math.sin(aciB) * 14, 4)) b.h += aciFark(aciB - b.h) * guc;
       if (d < minMes * 1.45 && a.wt > 0.5) a.wt = 0.5;
       if (d < minMes * 1.45 && b.wt > 0.5) b.wt = 0.5;
     }

@@ -4,9 +4,9 @@ import { ADALAR } from './sim.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
-// PvP odaklı sakin açık deniz dengesi: aile başı 3 kalıcı gemi (toplam 8–9 aktif NPC, kuşatmada tavan 10; aile başı sert tavan 4)
-export const MAX_AILE_NPC = 4;
-export const MAX_TOPLAM_NPC = 10;
+// Açık deniz dengesi: aile başı 5 kalıcı gemi (toplam 15 aktif NPC, kuşatmada tavan 18; aile başı sert tavan 6)
+export const MAX_AILE_NPC = 6;
+export const MAX_TOPLAM_NPC = 18;
 
 const KARA_LOTUS_BOYA = {
   id: 'obsidyen_kor',
@@ -28,6 +28,8 @@ export const KORSAN_AILELERI = [
     adaIdx: 2,
     merkezX: ADALAR[2][0],
     merkezZ: ADALAR[2][1],
+    // Liman ağzı (dünya koordinatı · ada görselindeki koy ağzından kamera izdüşümüyle hesaplandı): Kara Falez koyu güneye açılır
+    limanX: -382, limanZ: 46,
     devriyeMinR: 138,
     devriyeMaxR: 215,
     takipMaxR: 245,
@@ -100,6 +102,8 @@ export const KORSAN_AILELERI = [
     adaIdx: 1,
     merkezX: ADALAR[1][0],
     merkezZ: ADALAR[1][1],
+    // İkiz Zirve koyu güneydoğuya açılır
+    limanX: 408, limanZ: -193,
     devriyeMinR: 112,
     devriyeMaxR: 195,
     takipMaxR: 225,
@@ -145,6 +149,8 @@ export const KORSAN_AILELERI = [
     adaIdx: 5,
     merkezX: ADALAR[5][0],
     merkezZ: ADALAR[5][1],
+    // Güney Fener Kalesi iskeleleri batıdaki lagüne açılır
+    limanX: 286, limanZ: 317,
     devriyeMinR: 128,
     devriyeMaxR: 205,
     takipMaxR: 235,

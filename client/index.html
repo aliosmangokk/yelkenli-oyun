@@ -611,11 +611,21 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- Sağ Üst Antik Deniz Haritası / Mini-Harita & Ekonomi ---- */
 #miniharita-kutu{position:fixed;top:48px;right:14px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.mh-cerceve{position:relative;padding:5px;border-radius:3px;
-  background:linear-gradient(180deg,#2a2219,#110e0b);
-  border:2px solid #8c7450;outline:2px solid #0b0907;
-  box-shadow:0 10px 26px rgba(0,0,0,.78),inset 0 1px 0 rgba(235,205,148,.22)}
-#miniharita{display:block;border-radius:2px;cursor:crosshair;border:1px solid #4a3d2a}
+.mh-cerceve{position:relative;padding:8px;margin-top:10px;border-radius:5px;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 7px),linear-gradient(180deg,#4a3420,#2a1c10 55%,#1a110a);
+  border:2px solid #b58d4b;
+  box-shadow:inset 0 1px 0 rgba(255,228,158,.48),0 12px 30px rgba(0,0,0,.9),0 0 0 2.5px #0e0906,0 0 0 4px rgba(168,130,68,.5)}
+#miniharita{display:block;width:196px;height:196px;cursor:crosshair;border:1.5px solid #0e0906;box-shadow:0 0 0 1px #8a6a33}
+.mh-percin{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff1c0,#c99a48 45%,#5a3c14);box-shadow:0 1px 2px #000}
+.mh-baslik{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:1;padding:4px 12px;border-radius:4px;white-space:nowrap;pointer-events:none;
+  font:700 11.5px/1 var(--v1-serif);color:#ffe7a2;text-shadow:0 1px 2px #000;
+  background:linear-gradient(180deg,#2c1d0f,#120b05);border:1.5px solid #d6ab5a;box-shadow:0 4px 10px rgba(0,0,0,.8)}
+.mh-bant{display:flex;gap:4px;justify-content:space-between;width:100%;box-sizing:border-box;padding:5px 7px;border-radius:4px;
+  background:linear-gradient(180deg,#21160e,#0b0705);border:1.5px solid #b58d4b;box-shadow:inset 0 1px 0 rgba(255,228,158,.35),0 4px 10px rgba(0,0,0,.6)}
+.mh-aile{display:flex;align-items:center;gap:4px;font:700 10.5px/1 var(--v1-serif);color:#f8ebd0;text-shadow:0 1px 2px #000}
+.mh-aile i{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 8px/1 var(--v1-serif);font-style:normal;color:#120b05;
+  box-shadow:0 0 0 1.5px #0e0906,0 0 0 2.5px #d6ab5a}
 .mh-alt{display:flex;gap:5px;width:100%}
 .mh-btn{flex:1;padding:5px 6px;border-radius:2px;border:1.5px solid #7d6746;background:linear-gradient(180deg,#241d16,#120e0b);
   color:#e4cfa2;font:700 10px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .12s;text-align:center}
@@ -1306,7 +1316,15 @@ input[type="text"],textarea{cursor:text !important}
 <!-- Sağ Üst Antik Deniz Haritası (Mini-Harita / Radar) & Online Durum -->
 <div id="miniharita-kutu">
   <div class="mh-cerceve">
-    <canvas id="miniharita" width="176" height="176" title="Haritaya tıklayarak doğrudan rota çizebilirsin"></canvas>
+    <span class="mh-baslik">Batık İmparatorluk</span>
+    <span class="mh-percin" style="top:2px;left:2px"></span><span class="mh-percin" style="top:2px;right:2px"></span>
+    <span class="mh-percin" style="bottom:2px;left:2px"></span><span class="mh-percin" style="bottom:2px;right:2px"></span>
+    <canvas id="miniharita" width="392" height="392" title="Haritaya tıklayarak doğrudan rota çizebilirsin"></canvas>
+  </div>
+  <div class="mh-bant">
+    <span class="mh-aile"><i style="background:#ff7a38">L</i>Lotus</span>
+    <span class="mh-aile"><i style="background:#f5b841">U</i>Doğu</span>
+    <span class="mh-aile"><i style="background:#ff3b3b">K</i>Kızılbaş</span>
   </div>
   <div class="mh-alt">
     <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>

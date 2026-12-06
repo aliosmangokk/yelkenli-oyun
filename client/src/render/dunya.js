@@ -5,7 +5,7 @@ import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sa
 
 // Map 1 — 4K Tropikal Takımada (3 Ana Liman + 3 Doğal Boğaz Adası · 250m taban ölçek · Real-ESRGAN 4K)
 // Her ada kameraya dönük düzlemde durur; MPAY=0.60 / 6px Gaussian sığlık ve piksel-doğru kuru-kara çarpışma üretilir.
-const ADA_GORSEL = [
+export const ADA_GORSEL = [
   { url: '/map1/liman1_demir_tac.webp',    genislik: 375, en: 3423, boy: 2128, ayna: true }, // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K)
   { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 225, en: 3235, boy: 1994, ayna: true }, // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K)
   { url: '/map1/liman2_kara_falez.webp',   genislik: 288, en: 3536, boy: 1796, ayna: true }, // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K)
