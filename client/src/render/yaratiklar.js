@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
-import { GEMI_MODELLERI } from '../../../shared/ekipman.js';
+import { GEMI_MODELLERI, elitSinifGemiMi } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
   GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk,
-  YELKEN_GORSEL_URL, glbGovdeYerlestir, NPC_GLB_HARITA
+  gorselKumasRengi, flokDokusuAl, YELKEN_GORSEL_URL, glbGovdeYerlestir, NPC_GLB_HARITA
 } from './gemi.js';
 import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
 
@@ -326,20 +326,23 @@ export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
     : UZAK_PAKET_RENK[pktId] || (pktId && YELKEN_GORSEL_URL[pktId] ? { temelRenk: opt.yelken || '#241e18', amblem: '#ffe278', amblem2: '#ffffff', desen: 'tac' } : null);
   const gorselId = elitPkt?.gorselId || pktId;
   if (pkt && gorselId) {
-    const d = uzakFloatDokuAl(gorselId, pkt, f);
+    // Ana gemideki yelkenFloatUygula ile %100 birebir aynı kumaş rengi, ön flok/arka randa dokusu ve parlaklık!
+    const temelHex = gorselKumasRengi(gorselId, pkt.temelRenk || '#dfd5be');
+    const d = uzakFloatDokuAl(gorselId, { ...pkt, temelRenk: temelHex }, f);
     ym.map = ym.emissiveMap = d;
     ym.color.set(0xffffff);
-    const parlak = f < .10 ? .36 : f < .28 ? .14 : f < .45 ? .04 : 0;
-    ym.roughness = f < .10 ? .30 : Math.min(1, .84 + f * .16);
-    ym.metalness = f < .10 ? .24 : 0;
+    const parlak = f < .10 ? .16 : f < .28 ? .07 : f < .45 ? .02 : 0;
+    ym.roughness = f < .10 ? .56 : Math.min(1, .84 + f * .16);
+    ym.metalness = f < .10 ? .08 : 0;
     ym.emissive.set(0xffffff);
     ym.emissiveIntensity = parlak;
     ym.alphaTest = .42;
     ym.needsUpdate = true;
-    const renk = floatRenk(pkt.temelRenk, f);
-    yd.color.set(renk);
+    const renk = floatRenk(temelHex, f);
+    yd.map = flokDokusuAl(renk, f);
+    yd.color.set(0xffffff);
     yd.emissive.set(f < .20 ? renk : '#000000');
-    yd.emissiveIntensity = f < .10 ? .22 : f < .20 ? .08 : 0;
+    yd.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
     yd.roughness = ym.roughness;
     yd.needsUpdate = true;
   } else {
@@ -351,7 +354,8 @@ export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
     ym.emissive.set(0x000000); ym.emissiveIntensity = 0;
     ym.alphaTest = .42;
     ym.needsUpdate = true;
-    yd.color.set('#dfd4bc');
+    yd.map = flokDokusuAl('#dfd4bc', .22);
+    yd.color.set(0xffffff);
     yd.emissive.set(0x000000); yd.emissiveIntensity = 0;
     yd.roughness = .92;
     yd.needsUpdate = true;
@@ -429,7 +433,7 @@ export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   let govde = null;
   mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });
   if (!govde) return;
-  const boya = model.id === 'elit_gemi' ? govdeBoyaCoz(opt.govdeBoya) : null;
+  const boya = elitSinifGemiMi(model) ? govdeBoyaCoz(opt.govdeBoya) : null;
   glbGovdeYerlestir(govde, { ...glbOpt, boya });
 }
 

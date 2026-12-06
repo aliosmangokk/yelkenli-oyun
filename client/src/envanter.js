@@ -1370,8 +1370,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function govdeBoyasiCiz() {
     if (!govdeBoyaEl) return;
-    const elitAktif = (profil?.veri?.gemiModeli || 'salopa') === 'elit_gemi';
-    const elitSahip = (profil?.veri?.sahipGemiler || []).includes('elit_gemi');
+    const elitAktif = elitSinifGemiMi(profil?.veri?.gemiModeli || 'salopa');
+    const elitSahip = elitGemiyeSahipMi(profil?.veri?.sahipGemiler);
     const vars = elitVarsayilanBoyaAl();
     const mevcut = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };
     const bitis = mevcut.bitis || 'zirhli';
@@ -1379,13 +1379,13 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     const dis = elitAktif ? '' : 'disabled';
 
     const kilitBanner = !elitAktif
-      ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için geçerlidir.${elitSahip ? ' Tersane [B] → Gemiler sekmesinden <b>ELİT GEMİ</b> kuşanarak boyamayı açabilirsin.' : ' Önce Tersane [B] → Gemiler sekmesinden <b>ELİT GEMİ</b> satın alıp kuşanmalısın.'}</div>`
+      ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama <b>ELİT GEMİ</b> ve tüm <b>Özel Koleksiyon / Kuzey Özel</b> gemileri için geçerlidir.${elitSahip ? ' Tersane [B] → Gemiler sekmesinden Elit veya Özel Koleksiyon gemini kuşanarak boyamayı açabilirsin.' : ' Önce Tersane [B] → Gemiler sekmesinden Elit veya Özel Koleksiyon gemisi satın alıp kuşanmalısın.'}</div>`
       : '';
 
     govdeBoyaEl.innerHTML = `
       <div class="egb-baslik">
-        <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gövde Boyası</b>
-        <small id="egb-bitis-etiket">${elitAktif ? bitisAd : 'Kilitli · Sadece ELİT GEMİ'}</small>
+        <b>✨ Yüzey Bitişi &amp; 3 Renkli Elit / Özel Koleksiyon Gövde Boyası</b>
+        <small id="egb-bitis-etiket">${elitAktif ? bitisAd : 'Kilitli · Elit & Özel Gemiler'}</small>
       </div>
       ${kilitBanner}
       <div class="egb-bitis-bar">

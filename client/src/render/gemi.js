@@ -1581,7 +1581,7 @@ export function floatYelkenOnizlemeURL(esya) {
 
 // Özel 1:1 yelken görselinin kenar/zemin kumaş rengini bir kez örnekler (ön üçgen flok & arka randa her zaman tam uyumlu olsun!)
 const gorselBaskinRenkCache = new Map();
-function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
+export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
   if (!gorselId) return yedek;
   if (gorselBaskinRenkCache.has(gorselId)) return gorselBaskinRenkCache.get(gorselId);
   const img = YELKEN_IMG[gorselId];
@@ -1631,19 +1631,25 @@ export function yelkenFloatUygula(esya) {
   M.yelken.needsUpdate = true;
 
   // Ön üçgen flok & arka randa yelkenleri de aktif yelkenin gerçek kumaş rengi + Float aşınmasıyla %100 senkron güncellenir!
-  const fKey = `${renk}:${fKod}`;
-  let fd = flokDokuCache.get(fKey);
-  if (!fd) {
-    fd = flokDokusu(renk, f);
-    if (flokDokuCache.size > 36) { const ilk = flokDokuCache.keys().next().value; flokDokuCache.get(ilk)?.dispose(); flokDokuCache.delete(ilk); }
-    flokDokuCache.set(fKey, fd);
-  }
+  const fd = flokDokusuAl(renk, f);
   M.yelkenDuz.map = fd;
   M.yelkenDuz.color.set(0xffffff);
   M.yelkenDuz.emissive.set(f < .20 ? renk : '#000000');
   M.yelkenDuz.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
   M.yelkenDuz.roughness = M.yelken.roughness;
   M.yelkenDuz.needsUpdate = true;
+}
+
+export function flokDokusuAl(renk, f = 0) {
+  const fKod = Math.round(f * 100);
+  const fKey = `${renk}:${fKod}`;
+  let fd = flokDokuCache.get(fKey);
+  if (!fd) {
+    fd = flokDokusu(renk, f);
+    if (flokDokuCache.size > 48) { const ilk = flokDokuCache.keys().next().value; flokDokuCache.get(ilk)?.dispose(); flokDokuCache.delete(ilk); }
+    flokDokuCache.set(fKey, fd);
+  }
+  return fd;
 }
 
 export const SABIT = {

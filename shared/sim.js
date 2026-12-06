@@ -846,8 +846,17 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
           wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.x + Math.cos(a) * r));
           wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.z + Math.sin(a) * r));
         } else if (E.serbestGez) {
-          wx = (rnd() * 2 - 1) * (HARITA_YARI - 35);
-          wz = (rnd() * 2 - 1) * (HARITA_YARI - 35);
+          // Haritanın ortasına yığılmayı önler: %78 kendi geniş deniz bölgesinde (köşeler/boğazlar/ada çevreleri), %22 tüm haritada serbest gezer!
+          const sinirG = HARITA_YARI - 35;
+          if (Number.isFinite(E.bolgeX) && Number.isFinite(E.bolgeZ) && (k < 20 && rnd() < 0.78)) {
+            const bAci = rnd() * 6.283;
+            const bR = 45 + rnd() * (E.bolgeR || 240);
+            wx = Math.max(-sinirG, Math.min(sinirG, E.bolgeX + Math.cos(bAci) * bR));
+            wz = Math.max(-sinirG, Math.min(sinirG, E.bolgeZ + Math.sin(bAci) * bR));
+          } else {
+            wx = (rnd() * 2 - 1) * sinirG;
+            wz = (rnd() * 2 - 1) * sinirG;
+          }
         } else {
           const a = kaciyor ? Math.atan2(E.z - p.z, E.x - p.x) + (rnd() - .5) * 1.2 : rnd() * 6.283;
           const r = kaciyor ? 115 + rnd() * 65 : (E.tip === 'boss' || E.tip === 'buyuk' ? 85 : 60) + rnd() * (65 + k * 4);
@@ -856,7 +865,10 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
         }
         if (!adaya(wx, wz, 22) && !limanda(wx, wz) && !limanNpcSinir(wx, wz)) { E.wx = wx; E.wz = wz; secildi = true; break; }
       }
-      if (!secildi) { E.wx = 30; E.wz = 20; }
+      if (!secildi) {
+        E.wx = Number.isFinite(E.bolgeX) ? E.bolgeX : 30;
+        E.wz = Number.isFinite(E.bolgeZ) ? E.bolgeZ : 20;
+      }
       const wMes = Math.hypot(E.wx - E.x, E.wz - E.z);
       E.wt = kaciyor ? 3.5 : agresifTakip ? 3.6 + rnd() * 2.0 : E.serbestGez ? Math.max(6, Math.min(26, wMes / 10 + 3)) : 6 + rnd() * 4;
     }

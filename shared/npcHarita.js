@@ -8,11 +8,22 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
     const adalar = HARITALAR.map2.adalar;
     const kademeler = KUZEY_FILO_AILE.kademeler;
     const liste = [];
-    // 10 açık deniz devriyesi (tüm 1.200m × 1.200m kare haritada serbest gezer, görüş alanına girince agresif ateş eder!)
-    for (let j = 0; j < 10; j++) {
+    // Map 2'nin 1.200m × 1.200m karesine doğal yayılan 10 açık deniz/köşe/boğaz devriyesi (ortada toplanmaz!)
+    const acikSektorler = [
+      [-430, -350, 220], // Kuzeybatı fiyort açığı
+      [-460,  150, 220], // Batı-güney açıkları
+      [-230,  465, 220], // Güneybatı geçidi
+      [   0,  450, 230], // Güney geçidi açıkları
+      [ 230,  465, 220], // Güneydoğu açıkları
+      [ 465,  185, 220], // Doğu-güney boğazı
+      [ 455, -130, 220], // Doğu-kuzey boğazı
+      [ 260, -455, 210], // Kuzeydoğu suları
+      [-190,  110, 230], // Batı orta boğaz
+      [ 195,   95, 230]  // Doğu orta boğaz
+    ];
+    for (let j = 0; j < acikSektorler.length; j++) {
+      const [sx, sz, sr] = acikSektorler[j];
       const kd = kademeler[j % 2];
-      const aci = (j / 10) * Math.PI * 2 + 0.18;
-      const r = 135 + (j % 3) * 120;
       liste.push({
         id: `m2_acik_${j}`,
         sv: kd.sv, ad: kd.ad, tip: kd.tip,
@@ -20,18 +31,20 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
         altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
         gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
         aileId: 'kuzey_filo', kademe: kd.kademe,
-        serbestGez: true, agresifGorus: 160,
-        dogusX: Math.max(-560, Math.min(560, Math.cos(aci) * r)),
-        dogusZ: Math.max(-560, Math.min(560, Math.sin(aci) * r)),
-        dogusMinR: 20, dogusMaxR: 60
+        serbestGez: true, agresifGorus: 165,
+        bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+        dogusX: sx, dogusZ: sz,
+        dogusMinR: 15, dogusMaxR: 75
       });
     }
-    // 4 karlı ada çevresinden doğup tüm haritada serbest & agresif gezen 2 + 2 + 2 + 2 = 8 gemi (toplam 18 NPC!)
+    // 4 dış karlı ada çevresinde & çevre koridorlarında serbest & agresif gezen 2 + 2 + 2 + 2 = 8 gemi (toplam 18 NPC!)
     for (let i = 1; i <= 4 && i < adalar.length; i++) {
       const [ax, az, ar] = adalar[i];
       for (let j = 0; j < 2; j++) {
         const kd = kademeler[j === 0 ? 1 : 2];
         const aci = j * Math.PI + i * 0.7;
+        const dx = Math.max(-555, Math.min(555, ax + Math.cos(aci) * (ar + 72)));
+        const dz = Math.max(-555, Math.min(555, az + Math.sin(aci) * (ar + 72)));
         liste.push({
           id: `m2_ada${i}_${j}`,
           sv: kd.sv, ad: kd.ad, tip: kd.tip,
@@ -40,9 +53,9 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
           gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
           aileId: 'kuzey_filo', kademe: kd.kademe,
           serbestGez: true, agresifGorus: 165,
-          dogusX: Math.max(-560, Math.min(560, ax + Math.cos(aci) * (ar + 68))),
-          dogusZ: Math.max(-560, Math.min(560, az + Math.sin(aci) * (ar + 68))),
-          dogusMinR: 20, dogusMaxR: 65
+          bolgeX: Math.round(ax * 0.88), bolgeZ: Math.round(az * 0.88), bolgeR: 255,
+          dogusX: dx, dogusZ: dz,
+          dogusMinR: 18, dogusMaxR: 65
         });
       }
     }

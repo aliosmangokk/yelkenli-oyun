@@ -24,7 +24,7 @@ import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
-import { envanterKur, ganimetEsyaUret, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula } from './envanter.js';
+import { envanterKur, ganimetEsyaUret, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
@@ -107,6 +107,9 @@ function npcNesneKur(t, ph = 0) {
     kademe: t.kademe || 1,
     serbestGez: !!t.serbestGez,
     agresifGorus: t.agresifGorus || 155,
+    bolgeX: t.bolgeX,
+    bolgeZ: t.bolgeZ,
+    bolgeR: t.bolgeR,
     dogusX: t.dogusX,
     dogusZ: t.dogusZ,
     dogusMinR: t.dogusMinR,
@@ -380,10 +383,10 @@ function topOzet(t) {
   };
 }
 
-// Elit 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit" (Elit Gemi değilse / varsayılansa boş)
+// Elit & Özel Koleksiyon 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit"
 function elitBoyaKodu() {
   const b = profil.veri.elitGovdeBoya;
-  if ((profil.veri.gemiModeli || 'salopa') !== 'elit_gemi' || !b) return '';
+  if (!elitSinifGemiMi(profil.veri.gemiModeli || 'salopa') || !b) return '';
   const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
   const g = hex(b.govde), d = hex(b.guverte), s = hex(b.serit || b.susleme);
   if (!g || !d || !s) return '';
@@ -1343,7 +1346,7 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
     aktifArmaAnahtar = yeniAnahtar;
     gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
   }
-  const aktifBoya = (model.id === 'elit_gemi' && profil.veri.elitGovdeBoya)
+  const aktifBoya = (elitSinifGemiMi(model) && profil.veri.elitGovdeBoya)
     ? profil.veri.elitGovdeBoya
     : (model.boya || model.armaDna?.boya);
   if (aktifBoya) govdeBoyaUygula(aktifBoya);

@@ -2898,6 +2898,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       kademe: tanim.kademe || 1,
       serbestGez: tanim.serbestGez !== false,
       agresifGorus: tanim.agresifGorus || 165,
+      bolgeX: tanim.bolgeX,
+      bolgeZ: tanim.bolgeZ,
+      bolgeR: tanim.bolgeR,
       dogusX: dx, dogusZ: dz, dogusMinR: 10, dogusMaxR: 26
     });
     dusmanYerlestir(s, REFERANS_MERKEZ, true);
