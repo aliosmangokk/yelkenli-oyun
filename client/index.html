@@ -192,6 +192,24 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- Sol Taraf Grup & Hedef Paneli (Q/W/E/R Altında Alt Alta Hizalı) ---- */
 #sol-panel{position:fixed;top:194px;left:14px;width:292px;display:flex;flex-direction:column;gap:8px;z-index:11;pointer-events:none}
+/* Görev takip kartı: kabul edilen emir, ödül alınana kadar burada durur; tıklamayı denize geçirir */
+#gorev-takip{display:none;align-items:center;gap:11px;margin-top:6px;padding:9px 11px;border-radius:3px;pointer-events:none;
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,rgba(46,34,22,.95),rgba(25,18,12,.96) 58%,rgba(14,10,6,.97));
+  border:2px solid #a68144;outline:2px solid #090705;box-shadow:0 8px 20px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,228,162,.32)}
+#gorev-takip.acik{display:flex;animation:gtGel .32s ease-out}
+@keyframes gtGel{from{opacity:0;transform:translateX(-18px)}}
+.gt-portre{width:46px;height:46px;flex-shrink:0;border-radius:50%;overflow:hidden;border:2px solid #7fd4ee;box-shadow:0 0 0 2px #0e0906,0 0 0 3px #a68144}
+.gt-portre svg{display:block;width:100%;height:100%}
+.gt-govde{flex:1;min-width:0}
+.gt-ust{display:flex;justify-content:space-between;align-items:baseline;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#8ee4ff}
+.gt-say{font-size:13px;color:#ffe8a8;font-variant-numeric:tabular-nums}
+.gt-ad{margin:3px 0 6px;font:700 13px/1.25 var(--v1-serif);color:#f6dfaa;text-shadow:0 1px 2px #000}
+.gt-bar{height:6px;border-radius:1px;overflow:hidden;background:#090705;border:1px solid #6e5530}
+.gt-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8fb8,#7fd4ee,#d6f6ff);transition:width .3s ease}
+.gt-alt{margin-top:5px;font:600 11px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb58b;font-variant-numeric:tabular-nums}
+#gorev-takip.tamam{border-color:#f0cf84}
+#gorev-takip.tamam .gt-ust,#gorev-takip.tamam .gt-alt{color:#ffe08a}
+#gorev-takip.tamam .gt-bar i{background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0)}
 #grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .grup-kart{pointer-events:auto;padding:8px 10px;border-radius:4px;
   background:linear-gradient(180deg,rgba(18,28,26,.94),rgba(10,14,14,.96));

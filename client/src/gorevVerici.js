@@ -105,6 +105,49 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   let acik = false;
 
   const gorevler = () => profil.veri.kuzeyGorevler || [];
+
+  // ---- Görev takip kartı: #sol-panel akışında durur, grup/hedef kartlarını aşağı iter (üst üste binmez) ----
+  const takip = document.createElement('div');
+  takip.id = 'gorev-takip';
+  takip.innerHTML = `
+    <div class="gt-portre">${portreHTML('58 62 124 124')}</div>
+    <div class="gt-govde">
+      <div class="gt-ust"><span class="gt-sira"></span><b class="gt-say"></b></div>
+      <div class="gt-ad"></div>
+      <div class="gt-bar"><i></i></div>
+      <div class="gt-alt"></div>
+    </div>`;
+  document.getElementById('sol-panel')?.prepend(takip);
+  const [gtSira, gtSay, gtAd, gtBar, gtAlt] = ['.gt-sira', '.gt-say', '.gt-ad', '.gt-bar i', '.gt-alt'].map(q => takip.querySelector(q));
+  const ilkAd = GV.ad.split(' ')[0];
+  let tkG = null, tkIl = -1, tkTamam = false, tkMesafe = -1;
+  function takipGuncelle() {
+    const a = aktifHaritaAl() === 'map2' ? profil.kuzeyAktifGorev() : null;
+    const g = a && a.kabul ? a : null;
+    if (!g) { if (tkG) { tkG = null; takip.classList.remove('acik'); } return; }
+    const il = Math.min(g.hedef, g.ilerleme || 0), tamam = !!g.tamam;
+    if (g !== tkG || il !== tkIl || tamam !== tkTamam) {
+      const ilerledi = g === tkG && il > tkIl;
+      const yeni = g !== tkG;
+      tkG = g; tkIl = il; tkTamam = tamam; tkMesafe = -1;
+      gtSira.textContent = tamam ? 'Görev Tamamlandı' : `Görev ${gorevler().indexOf(g) + 1} / ${gorevler().length}`;
+      gtSay.textContent = tamam ? '✓' : `${il} / ${g.hedef}`;
+      gtAd.textContent = g.ad;
+      gtBar.style.width = `${il / Math.max(1, g.hedef) * 100}%`;
+      if (!tamam) gtAlt.textContent = `${sayi(g.altin)} Altın · ${sayi(g.inci)} İnci · ${sayi(g.xp)} XP`;
+      takip.classList.toggle('tamam', tamam);
+      if (yeni) takip.classList.add('acik');
+      if (ilerledi) takip.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
+    }
+    if (tamam) { // ödül için dönüş mesafesi, 10 m adımlı
+      const o = oyuncuAl();
+      const m = Math.round(Math.hypot(o.x - GV.konum.x, o.z - GV.konum.z) / 10) * 10;
+      if (m !== tkMesafe) {
+        tkMesafe = m;
+        gtAlt.textContent = m <= GV.konusmaR ? `Ödülünü ${ilkAd}’tan al` : `${ilkAd}’a geri dön · ${m} m`;
+      }
+    }
+  }
   function durum() {
     const g = profil.kuzeyAktifGorev();
     if (!g) return { g: null, kod: 'bitti' };
@@ -204,6 +247,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   function gizle() { if (gorunur) { isaret.classList.remove('acik'); gorunur = false; } }
   function guncelle() {
     if ((++kare & 1) === 1) return;
+    if (kare % 12 === 0) takipGuncelle();
     if (aktifHaritaAl() !== 'map2' || panelAcikMi?.() || acik) { gizle(); return; }
     proj.set(GV.konum.x, 3, GV.konum.z).project(kamera);
     if (proj.z >= 1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05) { gizle(); return; }
