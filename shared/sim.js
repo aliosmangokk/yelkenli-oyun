@@ -174,6 +174,7 @@ function kaydir(s, nx, nz) {
 export const karada = (x, z, pay = 0) => adaya(x, z, pay);
 const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r + pay)) || duvara(x, z, Math.min(pay, 2.5));
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
+export const NPC_HIZ_C = 1.15;
 
 export function yeniGemi(o = {}) {
   const maxHp = o.maxHp || 165;
@@ -751,7 +752,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.h += tr;
   E.turn = (E.turn || 0) + (tr / Math.max(0.004, dt) - (E.turn || 0)) * (1 - Math.exp(-6 * dt));
   const keskin = Math.abs(da) > 1.3;
-  const bazHiz = E.tip === 'tuccar' ? 13.5 : E.tip === 'boss' ? 9.6 : E.tip === 'buyuk' ? 10.6 : E.tip === 'kraken' ? 11.2 : 11.8;
+  // NPC_HIZ_C: tüm NPC'ler +%15 hızlı (tip oranları korunur)
+  const bazHiz = NPC_HIZ_C * (E.tip === 'tuccar' ? 13.5 : E.tip === 'boss' ? 9.6 : E.tip === 'buyuk' ? 10.6 : E.tip === 'kraken' ? 11.2 : 11.8);
   const yavas = E.yavasSure > 0 ? .55 : 1;
   const hedefHiz = (!w ? 0 : keskin ? .8 : bazHiz * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp, E.maxHp) * yavas;
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);

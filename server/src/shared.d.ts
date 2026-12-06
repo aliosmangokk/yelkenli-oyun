@@ -1,6 +1,7 @@
 // Ambient TypeScript declarations for shared ESM simulation modules.
 
 declare module "*shared/sim.js" {
+  export const NPC_HIZ_C: number;
   export const AYAR: {
     hasar: number;
     ortaHasar: number;

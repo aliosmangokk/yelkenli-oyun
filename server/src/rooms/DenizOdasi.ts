@@ -2,7 +2,7 @@ import { Room, Client } from '@colyseus/core';
 import {
   AYAR, LIMAN, limanda, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, bordaYonu, gulleAdim, isabet,
-  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma
+  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C
 } from '../../../shared/sim.js';
 import {
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla
@@ -1495,7 +1495,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           siradaki.s.wx = bn.x;
           siradaki.s.wz = bn.z;
           siradaki.s.wt = 2.6;
-          siradaki.s.v = Math.max(siradaki.s.v || 0, 12);
+          siradaki.s.v = Math.max(siradaki.s.v || 0, 12 * NPC_HIZ_C);
           const sozGrup = (aile as any).sozler?.[Math.min(2, Math.max(0, alarm - 1))] || ['Hrrrrr... Sularımızdan çık!'];
           const metin = sozGrup[Math.floor(Math.random() * sozGrup.length)];
           this.aoiYayinla(siradaki.s.x, siradaki.s.z, 'npc_seslen', {
@@ -1543,7 +1543,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             yeni.s.wx = bn.x;
             yeni.s.wz = bn.z;
             yeni.s.wt = 2.8;
-            yeni.s.v = 12.5;
+            yeni.s.v = 12.5 * NPC_HIZ_C;
             const sozGrup = (aile as any).sozler?.[Math.min(2, Math.max(0, alarm - 1))] || ['Hrrrrr... Batırın şunu!'];
             const metin = sozGrup[Math.floor(Math.random() * sozGrup.length)];
             this.aoiYayinla(yeni.s.x, yeni.s.z, 'npc_seslen', {
