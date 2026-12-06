@@ -118,6 +118,9 @@ export function profilKur({ bildir, sesSeviye }) {
     const m = GEMI_MODELLERI.find(x => x.id === id);
     if (!m) return { ok: false, hata: 'Gemi bulunamadı' };
     if (p.sahipGemiler.includes(id)) { gemiSec(id); return { ok: true, model: m, zaten: true }; }
+    if (m.bossDrop) {
+      return { ok: false, hata: `Bu tasarım satın alınamaz — ${m.bossKaynak || 'Boss savaşından düşer'}!` };
+    }
     if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
       return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
     }
@@ -134,6 +137,15 @@ export function profilKur({ bildir, sesSeviye }) {
     p.govdeBoya = null; // Yeni alınan her gemi varsayılan Katran & Bakır gövde ile başlar
     kaydet();
     return { ok: true, model: m };
+  }
+
+  function gemiHediyeAc(id) {
+    const m = GEMI_MODELLERI.find(x => x.id === id);
+    if (!m) return { ok: false };
+    if (p.sahipGemiler.includes(id)) return { ok: true, zaten: true, model: m };
+    p.sahipGemiler.push(id);
+    kaydet();
+    return { ok: true, yeni: true, model: m };
   }
 
   function yelkenPaketiAl(id) {
@@ -247,7 +259,7 @@ export function profilKur({ bildir, sesSeviye }) {
       bildir?.(`✓ ${g.ad} ödülü alındı (+${g.altin} Altın, +${g.inci} İnci, +${g.xp} XP)`, '#ffd874');
       return true;
     },
-    gemiAl, gemiSec,
+    gemiAl, gemiSec, gemiHediyeAc,
     guverteAl(slotIdx, hedefSv) {
       const idx = Math.floor(Number(slotIdx));
       if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) return { ok: false, hata: 'Geçersiz güverte yuvası' };
@@ -417,9 +429,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const secili = seciliGemiId === m.id;
         const inciMi = m.para === 'inci';
         const svYeter = (v.seviye || 1) >= (m.gerekSv || 1);
-        const kilitli = !sahip && !svYeter;
-        const fiyatKisa = m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat}İ` : `${m.fiyat.toLocaleString('tr-TR')}A`;
-        const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : kilitli ? `Sv.${m.gerekSv}` : fiyatKisa;
+        const kilitli = !sahip && (m.bossDrop || !svYeter);
+        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat}İ` : `${m.fiyat.toLocaleString('tr-TR')}A`;
+        const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : m.bossDrop ? '❄️ Boss %66' : kilitli ? `Sv.${m.gerekSv}` : fiyatKisa;
         const durumCls = aktif ? 'takili' : sahip ? 'acik' : 'al';
         const imgUrl = gemiPortreleri[m.id] || '';
         const yildiz = Math.max(1, Math.min(5, m.kaliteSinif || 1));
@@ -465,6 +477,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Şu an denizde aktif</div>`
         : sahip
         ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Tersanede hazır</div>`
+        : g.bossDrop
+        ? `<div class="ylk-detay-sart" style="color:#8ceeff">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
         : !svYeter
         ? `<div class="ylk-detay-sart kilit">🔒 Sv.${g.gerekSv} Kaptan Gerekli</div>`
         : `<div class="ylk-detay-sart">Gereken: <b style="color:${inciMi ? '#8ceeff' : '#ffe28a'}">${fiyatYazi}</b></div>`;
@@ -473,6 +487,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<button type="button" class="ylk-aks-btn" disabled>✓ Aktif Gemi</button>`
         : sahip
         ? `<button type="button" class="ylk-aks-btn" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
+        : g.bossDrop
+        ? `<button type="button" class="ylk-aks-btn inci" disabled>❄️ Boss'tan Düşer (%66)</button>`
         : !svYeter
         ? `<button type="button" class="ylk-aks-btn" disabled>🔒 Sv.${g.gerekSv} Gerekli</button>`
         : `<button type="button" class="ylk-aks-btn${inciMi ? ' inci' : ''}" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al (${fiyatYazi})</button>`;

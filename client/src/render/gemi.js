@@ -21,6 +21,7 @@ export function glbGovdeHazirDinle(fn) { if (typeof fn === 'function') glbDinley
 
 const GLB_TEMA_BOYALAR = {
   ...Object.fromEntries(Object.entries(AILE_GORUNUM).map(([id, g]) => [id, g.glbBoya])),
+  donmus_amiral: { bitis: 'zirhli', govde: '#1c2329', guverte: '#323c45', serit: '#8eb2c6', susleme: '#cce4f0' },
   kraliyet:  { bitis: 'lake',    govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
   korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }

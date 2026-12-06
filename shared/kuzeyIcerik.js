@@ -2,8 +2,8 @@
 // Tüm statlar, gemi/yelken şablonları ve görevler ileride kolayca zenginleştirilebilecek şekilde tek merkezde tutulur.
 // Map 2 NPC gemileri: shared/npc/kuzeyFilo.js ve shared/npc/donmusFilo.js
 import { KUZEY_BOYA_BUZUL, KUZEY_FILO_AILE } from './npc/kuzeyFilo.js';
-import { KUZEY_BOYA_HAYALET, DONMUS_FILO_REF } from './npc/donmusFilo.js';
-export { KUZEY_BOYA_BUZUL, KUZEY_BOYA_HAYALET, KUZEY_FILO_AILE, DONMUS_FILO_REF };
+import { KUZEY_BOYA_HAYALET, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI } from './npc/donmusFilo.js';
+export { KUZEY_BOYA_BUZUL, KUZEY_BOYA_HAYALET, KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI };
 
 // Map 2'ye özgü görev şablonları (ileride kolayca genişletilebilir)
 export const KUZEY_GOREV_SABLON = [
@@ -133,6 +133,49 @@ export const KUZEY_OZEL_GEMILER = [
       boya: KUZEY_BOYA_HAYALET
     },
     aciklama: 'Donmuş Kuzey Fiyordu\'nun zirve elit gemisi! Buz Tacı seferine özel ağır borda · 610 Can · 27 Top · +%25 Hasar.'
+  },
+  {
+    id: 'buzul_fiyort_lordu',
+    kuzeyOzel: true,
+    bossDrop: true,
+    bossKaynak: 'Buzul Fiyort Lordu (Map 2 · %66 Şans)',
+    harita: 'map2',
+    ad: 'Buzul Fiyort Lordu',
+    sinif: 'Boss Tasarımı · Buz Grisi Zırhlı',
+    gerekSv: 1,
+    para: 'inci',
+    fiyat: 0,
+    maxHp: 580,
+    zirh: 9,
+    olcek: 1.24,
+    govdeUzunluk: 1.20,
+    solKap: 10,
+    sagKap: 10,
+    onKap: 5,
+    toplamKap: 25,
+    hizEk: 9,
+    donusEk: 9,
+    hasarC: 1.22,
+    menzilEk: 12,
+    renkKod: '#8be8ff',
+    kaliteSinif: 5,
+    boya: KUZEY_BOYA_BUZUL,
+    armaDna: {
+      govdeTip: 'okyanus_hukumdari',
+      glbGovde: { url: '/modeller3d/pirate_storm_amiral.glb', tema: 'kuzey_filo', olcek: 1.04, yOfset: 0.48 },
+      direkTip: '3',
+      kat: 2,
+      kesim: 'duz',
+      yanKanat: 'tam',
+      pruva: 'uclu',
+      tepe: 'imparator',
+      yelkenOlcek: 1.32,
+      kavis: 1.34,
+      egimDeg: 4,
+      govdeUzunluk: 1.20,
+      boya: KUZEY_BOYA_BUZUL
+    },
+    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 580 Can · 25 Top · 9 Zırh.'
   }
 ];
 

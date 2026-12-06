@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { AYAR, salvo, yeniGemi } from '../../shared/sim.js';
 import { AILE_BY_ID } from '../../shared/aileler.js';
-import { DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
+import { DONMUS_FILO_REF, KAR_BOSS_REF } from '../../shared/kuzeyIcerik.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiPoz, yelkenGorselleriHazir } from './render/gemi.js';
@@ -12,10 +12,19 @@ import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { namluUcu } from './render/namlular.js';
 
 const el = id => document.getElementById(id);
-const gemiler = Object.values(AILE_BY_ID).flatMap(a => a.kademeler.map(k => ({ ad: `${a.kisaAd} · ${k.ad}`, k, yap: () => aileNpcGemisi(null, a.id, k.kademe, k.olcek) })));
+const gemiler = Object.values(AILE_BY_ID).flatMap(a => a.kademeler.map(k => ({
+  id: `${a.id}_k${k.kademe}`,
+  ad: `${a.kisaAd} · ${k.ad}`,
+  k,
+  yap: () => aileNpcGemisi(null, a.id, k.kademe, k.olcek)
+})));
+const eslikci = DONMUS_FILO_REF.eslikci;
+gemiler.push({ id: 'donmus_hayalet_korvet', ad: `Donmuş Filo · ${eslikci.ad}`, k: eslikci, yap: () => aileNpcGemisi(null, 'kuzey_filo', 2, eslikci.olcek) });
+gemiler.push({ id: 'karli_fiyort_boss', ad: `Karlı Boss · ${KAR_BOSS_REF.ad}`, k: KAR_BOSS_REF, yap: () => bossGemisi(null, { ...KAR_BOSS_REF, aileId: 'kuzey_filo' }) });
 const boss = DONMUS_FILO_REF.boss;
-gemiler.push({ ad: `Donmuş Filo · ${boss.ad}`, k: boss, yap: () => bossGemisi(null, { ...boss, aileId: 'kuzey_filo' }) });
+gemiler.push({ id: 'donmus_amiral_boss', ad: `Gece 12 Boss · ${boss.ad}`, k: boss, yap: () => bossGemisi(null, { ...boss, aileId: 'kuzey_filo' }) });
 el('gemi').innerHTML = gemiler.map((g, i) => `<option value="${i}">${g.ad}</option>`).join('');
+window.__npcGemiler = gemiler.map((g, i) => ({ i, id: g.id, ad: g.ad }));
 
 const v3 = new THREE.Vector3();
 const yon = s => ({ hx: Math.cos(s.h), hz: -Math.sin(s.h), sx: Math.sin(s.h), sz: Math.cos(s.h) });
@@ -63,6 +72,16 @@ function sahne(kapId) {
       fx.guncelle(dt, T, null);
       deniz.guncelle(T, o.C, s.x, s.z, 400, 600);
       o.ciz();
+    },
+    indir(dosyaAdi) {
+      o.ciz();
+      const cv = o.R?.domElement || kap.querySelector('canvas');
+      if (!cv) return false;
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png');
+      a.download = dosyaAdi;
+      a.click();
+      return true;
     }
   };
 }
@@ -72,6 +91,15 @@ const sec = () => gosterim.kur(gemiler[+el('gemi').value]);
 el('gemi').onchange = sec;
 sec();
 yelkenGorselleriHazir(aileYelkenleriniTazele);
+window.__gemiSec = (id, yakin = 48) => {
+  const idx = gemiler.findIndex(g => g.id === id);
+  if (idx < 0) return false;
+  el('gemi').value = String(idx);
+  el('yakin').value = String(yakin);
+  sec();
+  return true;
+};
+window.__gemiIndir = dosyaAdi => gosterim.indir(dosyaAdi);
 
 let son = performance.now();
 requestAnimationFrame(function don(t) {

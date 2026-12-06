@@ -78,7 +78,7 @@ export function bossGemisi(ana, stil = {}) {
     bayrak: 0xf5c443,
     gorselId: stil.aileId === 'kuzey_filo' ? 'kuzey_flama' : 'sancak_amiral',
     float: 0.02,
-    glbTema: 'kraliyet',
+    glbTema: stil.id === 'donmus_amiral_boss' ? 'donmus_amiral' : (stil.aileId === 'kuzey_filo' ? 'kuzey_filo' : 'kraliyet'),
     ...stil
   });
   m.scale.setScalar(stil.olcek || 1.48);

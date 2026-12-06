@@ -262,6 +262,8 @@ declare module "*shared/haritalar.js" {
 declare module "*shared/kuzeyIcerik.js" {
   export const KUZEY_FILO_AILE: any;
   export const DONMUS_FILO_REF: any;
+  export const KAR_BOSS_REF: any;
+  export const KAR_BOSS_TETIK_SAYI: number;
   export const KUZEY_GOREV_SABLON: any[];
   export const KUZEY_OZEL_GEMILER: any[];
   export const KUZEY_OZEL_YELKENLER: any[];

@@ -37,11 +37,11 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
         dogusMinR: 15, dogusMaxR: 75
       });
     }
-    // 4 dış karlı ada çevresinde & çevre koridorlarında serbest & agresif gezen 2 + 2 + 2 + 2 = 8 gemi (toplam 18 NPC!)
-    for (let i = 1; i <= 4 && i < adalar.length; i++) {
+    // 5 dış karlı ada çevresinde & çevre koridorlarında serbest & agresif gezen 5 × 2 = 10 gemi (toplam 20 NPC!)
+    for (let i = 1; i <= 5 && i < adalar.length; i++) {
       const [ax, az, ar] = adalar[i];
       for (let j = 0; j < 2; j++) {
-        const kd = kademeler[j === 0 ? 1 : 2];
+        const kd = kademeler[j % kademeler.length];
         const aci = j * Math.PI + i * 0.7;
         const dx = Math.max(-555, Math.min(555, ax + Math.cos(aci) * (ar + 72)));
         const dz = Math.max(-555, Math.min(555, az + Math.sin(aci) * (ar + 72)));

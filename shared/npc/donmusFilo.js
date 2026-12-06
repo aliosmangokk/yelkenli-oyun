@@ -1,4 +1,4 @@
-// Donmuş İmparatorluk Filosu · Map 2 gece yarısı olayı
+// Donmuş İmparatorluk Filosu & Karlı Fiyort Boss · Map 2
 export const KUZEY_BOYA_HAYALET = {
   id: 'donmus_hayalet',
   ad: 'Donmuş İmparatorluk',
@@ -10,7 +10,34 @@ export const KUZEY_BOYA_HAYALET = {
   direk: '#0a1822'
 };
 
-// TSİ 00:00 Gece Yarısı Olayı: Donmuş Filo Hayalet Mürettebatı + İmparatorluğun Donmuş Amiral Gemisi (Buz Tacı Boss)
+// Map 2 NPC Kesme Sayacıyla Çıkan Karlı Orta Boss (25 Fiyort Muhafızı batırılınca haritanın rastgele yerinde iner!)
+// Güç: 25 × Sv.7 Fiyort Muhafızı (25 × 580 = 14.500 HP) · En çok hasar & son vuruşa %66 Buzul Fiyort Lordu tasarımı!
+export const KAR_BOSS_TETIK_SAYI = 25;
+export const KAR_BOSS_REF = {
+  id: 'karli_fiyort_boss',
+  sv: 8,
+  ad: 'Buzul Fiyort Lordu',
+  unvan: 'Karlı Fiyortların Hakimi',
+  tip: 'boss',
+  maxHp: 14500,
+  zirh: 11,
+  bazHasar: 36,
+  olcek: 1.58,
+  altin: 12500,
+  xp: 3200,
+  inci: 120,
+  inciHavuz: 480,
+  inciTavan: 600,
+  gulleIkmal: 200,
+  muhimmat: 'kar',
+  aileId: 'kuzey_filo',
+  kademe: 2,
+  tasarimId: 'buzul_fiyort_lordu',
+  tasarimAd: 'Buzul Fiyort Lordu',
+  tasarimSans: 0.66
+};
+
+// TSİ 00:00 Gece Yarısı Olayı: Donmuş Filo Hayalet Mürettebatı + En Büyük Boss (Buz Tacı Boss'u)
 export const DONMUS_FILO_REF = {
   id: 'donmus_filo',
   ad: 'Donmuş İmparatorluk Filosu',
@@ -19,15 +46,15 @@ export const DONMUS_FILO_REF = {
     sv: 8,
     ad: 'Donmuş Hayalet Korvet',
     tip: 'buyuk',
-    maxHp: 540,
-    zirh: 7,
-    bazHasar: 22,
+    maxHp: 680,
+    zirh: 8,
+    bazHasar: 24,
     olcek: 1.30,
-    altin: 1900,
-    xp: 460,
-    inci: 12,
-    gulleIkmal: 40,
-    muhimmat: 'alev'
+    altin: 2100,
+    xp: 520,
+    inci: 16,
+    gulleIkmal: 50,
+    muhimmat: 'kar'
   },
   boss: {
     id: 'donmus_amiral_boss',
@@ -35,16 +62,18 @@ export const DONMUS_FILO_REF = {
     ad: 'İmparatorluğun Donmuş Amiral Gemisi',
     unvan: 'Buz Tacı\'nın Muhafızı',
     tip: 'boss',
-    maxHp: 3200,
-    zirh: 9,
-    bazHasar: 28,
-    olcek: 1.72,
-    altin: 6500,
-    xp: 1800,
-    inci: 90,
-    gulleIkmal: 120,
-    muhimmat: 'alev',
+    maxHp: 20000,
+    zirh: 13,
+    bazHasar: 42,
+    olcek: 1.78,
+    altin: 18000,
+    xp: 4800,
+    inci: 180,
+    inciHavuz: 650,
+    inciTavan: 800,
+    gulleIkmal: 280,
+    muhimmat: 'kar',
     boya: KUZEY_BOYA_HAYALET,
-    minKatkiHasar: 180 // Buz Tacı kalıcı başarımı için gereken minimum boss hasarı
+    minKatkiHasar: 250 // Buz Tacı kalıcı başarımı için gereken minimum boss hasarı
   }
 };

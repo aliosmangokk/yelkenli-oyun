@@ -427,12 +427,13 @@ export function sesKur() {
         o.connect(g); g.connect(canZ); o.start(t + .24); o.stop(t + 2.65);
       });
     },
-    // Donmuş Kuzey Fiyordu — Gece Yarısı Saat Kulesi Çanı (3 derin tunç çan vuruşu)
-    saatKulesiCani() {
+    // Donmuş Kuzey Fiyordu & Boss Çıkışı — Saat Kulesi Çanı (varsayılan 5 derin tunç çan vuruşu)
+    saatKulesiCani(adet = 5) {
       if (!hazir('saat_can', 1.2)) return;
+      const vurus = Math.max(1, Math.min(8, Math.round(Number(adet) || 5)));
       const t = ctx.currentTime, z = zincir(0.95, { yankiPay: 0.95 });
-      for (let v = 0; v < 3; v++) {
-        const t0 = t + v * 1.15;
+      for (let v = 0; v < vurus; v++) {
+        const t0 = t + v * 1.05;
         [130.8, 261.6, 392.0, 523.2].forEach((fr, idx) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = idx === 0 ? 'triangle' : 'sine';

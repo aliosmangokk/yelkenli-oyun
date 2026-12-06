@@ -150,9 +150,21 @@ const bossSayacEl = document.getElementById('boss-sayac');
 let bossSayac = 0;
 function bossSayacUiGuncelle() {
   if (!bossSayacEl) return;
-  const aktif = bossDusman && bossDusman.s.hp > 0;
+  const canliBoss = dusmanlar.find(d => d.s.tip === 'boss' && d.s.hp > 0) || (bossDusman && bossDusman.s.hp > 0 ? bossDusman : null);
+  const aktif = !!canliBoss;
   bossSayacEl.classList.toggle('aktif', aktif);
-  bossSayacEl.textContent = aktif ? `☠ SV.8 AMİRAL BOSS AKTİF! (${Math.ceil(bossDusman.s.hp)} HP)` : `☠ Boss: ${bossSayac} / 25`;
+  if (aktif) {
+    const etiket = canliBoss.id === 'donmus_amiral_boss'
+      ? '👑 DONMUŞ AMİRAL BOSS AKTİF!'
+      : canliBoss.id === 'karli_fiyort_boss'
+      ? '❄️ BUZUL FİYORT LORDU AKTİF!'
+      : '☠ SV.8 AMİRAL BOSS AKTİF!';
+    bossSayacEl.textContent = `${etiket} (${Math.ceil(canliBoss.s.hp).toLocaleString('tr-TR')} HP)`;
+  } else {
+    bossSayacEl.textContent = aktifHaritaId === 'map2'
+      ? `❄️ Fiyort Lordu: ${bossSayac} / 25`
+      : `☠ Boss: ${bossSayac} / 25`;
+  }
 }
 bossSayacUiGuncelle();
 
@@ -977,7 +989,8 @@ ag = agKur({
   bossGeldi(m) {
     if (typeof m.bossSayac === 'number') bossSayac = m.bossSayac;
     if (bossDusman) { bossDusman.can.ciz(1); bossDusman.mesh.visible = true; }
-    bossSayacUiGuncelle(); ses.seviye();
+    bossSayacUiGuncelle();
+    ses.saatKulesiCani(5); // Boss çıktığında 5 derin çan vuruşu!
     ganimetBildir(m.mesaj || '☠ SV.5 AMİRAL KALYONU (BOSS) DENİZE İNDİ!', '#ff9642');
   },
   bossOdulGeldi(m) {
@@ -986,12 +999,33 @@ ag = agKur({
       dunyaAtlas?.yenile?.();
       ganimetBildir(`👑 BUZ TACI KAZANILDI! ${m.buzHukumdari ? 'En yüksek hasarla Donmuş Kuzey\'in Hükümdarı oldun!' : 'Kalıcı Buz Tacı başarımı profiline işlendi!'}`, '#8ef5d4');
     }
+    const ekParcalar = [];
+    if (m.altin > 0) { profil.altinEkle?.(m.altin); ekParcalar.push(`+${m.altin.toLocaleString('tr-TR')} Altın`); }
+    if (m.xp > 0) { profil.xpEkle?.(m.xp); ekParcalar.push(`+${m.xp.toLocaleString('tr-TR')} XP`); }
+    if (m.karGulle > 0) {
+      profil.veri.cephane.kar = (profil.veri.cephane.kar || 0) + m.karGulle;
+      profil.kaydet();
+      ekParcalar.push(`+${m.karGulle} Kar Güllesi`);
+    }
+    if (m.tasarimId) {
+      const ac = profil.gemiHediyeAc?.(m.tasarimId);
+      if (ac?.yeni) {
+        ses.seviye();
+        ganimetBildir(`🏆 TASARIM KAZANILDI (%66): "${m.tasarimAd || ac.model?.ad}" gemisi tersanene eklendi! ([B] → Kuzey Tersanesi)`, '#8ef5ff');
+      } else if (ac?.zaten) {
+        profil.inciEkle(120);
+        ekParcalar.push('+120 Telafi İnci');
+      }
+    }
     if (m.inci > 0) {
-      profil.inciEkle(m.inci); ekonomiUiGuncelle(); tersane?.ciz();
+      profil.inciEkle(m.inci);
       hasarEkrana(`+${m.inci} İNCİ!`, oyuncu.x, ana.grup.position.y + 22, oyuncu.z, { tip: 'odul', renk: '#8ceeff' });
       const payNot = m.hasarYuzde ? ` (%${m.hasarYuzde} Hasar · #${m.sira || 1})` : '';
-      ganimetBildir(`☠ ${m.ad || 'AMİRAL BOSS'} BATIRILDI${payNot}! +${m.inci} İnci kazandın!`, '#8ceeff');
+      const yanNot = ekParcalar.length ? ` · ${ekParcalar.join(' · ')}` : '';
+      ganimetBildir(`☠ ${m.ad || 'AMİRAL BOSS'} BATIRILDI${payNot}! +${m.inci} İnci${yanNot}`, '#8ceeff');
     }
+    ekonomiUiGuncelle();
+    tersane?.ciz();
   },
   haritaParcaGeldi(m) {
     if (!m?.parcaId) return;
@@ -1028,9 +1062,12 @@ ag = agKur({
       dunyaAtlas?.yenile?.();
     } else if (m.tip === 'geceyarisi') {
       auroraAktif = true;
-      ses.saatKulesiCani();
-      dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: true });
+      tipiAktif = true;
+      ses.saatKulesiCani(5); // Gece 12 Büyük Boss çıktığında 5 derin çan vuruşu!
+      dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: true, tipiAktif: true });
       if (m.mesaj) ganimetBildir(m.mesaj, '#8ef5d4');
+    } else if (m.tip === 'tasarim_kazan') {
+      if (m.mesaj) ganimetBildir(m.mesaj, '#8ef5ff');
     } else if (m.tip === 'geceyarisi_bit') {
       auroraAktif = false;
       dunyaAtlas?.kuzeyDurumAyarla({ auroraAktif: false });
