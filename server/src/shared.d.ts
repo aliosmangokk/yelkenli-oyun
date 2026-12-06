@@ -154,7 +154,9 @@ declare module "*shared/ekipman.js" {
   }>;
   export const MAX_BORDA_SLOT: number;
   export const GUVERTE_SAYISI: number;
+  export const GUVERTE_DAYANIKLILIK: Record<number, number>;
   export const GUVERTE_KADEMELER: Array<Record<string, any>>;
+  export function guverteCanlariDuzelt(guverteler?: any, guverteCanlar?: any): number[];
   export function guverteBonusHesapla(guverteler?: any): {
     solEk: number; sagEk: number; topEk: number;
     hizYuzde: number; hpYuzde: number; hasarEngel: number;

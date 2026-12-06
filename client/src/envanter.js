@@ -1,6 +1,6 @@
 import { AYAR } from '../../shared/sim.js';
 import {
-  MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla,
+  MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
   topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla,
   elitSinifGemiMi, elitGemiyeSahipMi
@@ -17,7 +17,7 @@ import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_KADEMELER, guverteBonusHesapla, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
+export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -512,7 +512,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       if (ham && Array.isArray(ham.kutular) && ham.takili?.solToplar && ham.takili?.yelkenler) {
         const esyaDuzelt = e => e ? topStatYenile(govdeTamamla(e)) : null;
         // Eski küçük vektör yelkenleri, gövde boyalarını ve zıpkınları çantadan temizle (çantada yalnızca kaliteli toplar kalır!)
-        kutular = Array.from({ length: KUTU_SAYISI }, (_, i) => {
+        const cantaUzunluk = Math.max(KUTU_SAYISI, ham.kutular.length);
+        kutular = Array.from({ length: cantaUzunluk }, (_, i) => {
           const e = esyaDuzelt(ham.kutular[i]);
           return e && e.tip === 'top' ? e : null;
         });
@@ -568,6 +569,30 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     return stat;
   }
 
+  function cantaBosSlotAl() {
+    const bos = kutular.findIndex(x => !x);
+    if (bos !== -1) return bos;
+    kutular.push(null);
+    return kutular.length - 1;
+  }
+
+  function fazlaToplariCantaAt() {
+    let tasinan = 0;
+    for (const grup of ['solToplar', 'sagToplar', 'onToplar']) {
+      const lim = grupKap(grup);
+      const liste = takili[grup] || [];
+      for (let i = lim; i < liste.length; i++) {
+        if (liste[i]) {
+          kutular[cantaBosSlotAl()] = liste[i];
+          liste[i] = null;
+          tasinan++;
+        }
+      }
+    }
+    if (tasinan > 0) kaydet();
+    return tasinan;
+  }
+
   function gemiKapasiteAyarla(model, ilk = false) {
     if (!model) return;
     const guv = guverteBonusHesapla(profil?.veri?.guverteler);
@@ -577,6 +602,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       on: model.onKap || 2,
       gemiAd: model.ad || 'Gemi'
     };
+    fazlaToplariCantaAt();
     statlariBildir(ilk);
     ciz();
   }
@@ -624,7 +650,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     tooltip.style.left = Math.max(10, x) + 'px';
     tooltip.style.top = Math.max(10, y) + 'px';
   }
-  function tooltipGoster(esya, e) {
+  function tooltipGoster(esya, e, adet = 1) {
     if (!esya) { tooltip.style.display = 'none'; return; }
     const kalite = esya.tip === 'top'
       ? (esya.para === 'inci' || (esya.sv || 1) >= 3 ? 3 : (esya.sv || 1) === 2 ? 2 : 1)
@@ -632,23 +658,34 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       : (esya.sv || 2);
     if (esya.tip === 'top') {
       const ozSatir = esya.ozellik
-        ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ NADİR ÖZELLİK: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
+        ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ Nadir Özellik: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
         : '';
+      const adetSatir = adet > 1
+        ? `<div class="tt-satir"><span>İstif Adedi</span><b style="color:#ffe28a">${adet}</b></div>`
+        : '';
+      const zirhSatir = esya.zirhDelmeBaz > 0
+        ? `<div class="tt-satir"><span>Zırh Delme</span><b style="color:#8ceeff">+%${esya.zirhDelmeBaz}</b></div>`
+        : '';
+      const krMin = Math.round((AYAR.kritikBonusMin || 0.3) * 100);
+      const krMax = Math.round((AYAR.kritikBonusMax || 0.6) * 100);
       tooltip.innerHTML = `
         <div class="tt-ust-esya top-vitrin">
           <div class="tt-buyuk-ikon top-buyuk kalite-${kalite}">${esyaIkonSVG(esya)}</div>
           <div>
             <div class="tt-baslik"><b style="color:${esya.renkKod}">${esya.ad}</b></div>
-            <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket} · ${esya.para === 'inci' ? '2 Top = 1 Gülle' : '3 Top = 1 Gülle'}</div>
+            <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket}</div>
           </div>
         </div>
-        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar} (±%15 sapma)</b></div>
+        ${adetSatir}
+        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar}</b></div>
         <div class="tt-satir"><span>Dolum Süresi</span><b>${esya.dolum} sn</b></div>
         <div class="tt-satir"><span>Atış Menzili</span><b>${esya.menzil} m</b></div>
-        <div class="tt-satir"><span>İsabet / Kritik</span><b>%${esya.isabet} / %${esya.kritik} (+%30–60 ek)</b></div>
+        <div class="tt-satir"><span>İsabet Yüzdesi</span><b>%${esya.isabet}</b></div>
+        <div class="tt-satir"><span>Kritik İsabet Olasılığı</span><b>%${esya.kritik}</b></div>
+        <div class="tt-satir"><span>Kritik Hasar</span><b style="color:#ffe28a">+%${krMin}–${krMax}</b></div>
+        ${zirhSatir}
         ${ozSatir}
-        <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya)} Altın</b></div>
-        <div class="tt-ipucu">Sol(${aktifKap.sol}), Sağ(${aktifKap.sag}) veya Ön(${aktifKap.on}) açık yuvaya sürükle · Çift tıkla tak</div>`;
+        <div class="tt-satir"><span>Satış Değeri</span><b>${esyaDegeri(esya).toLocaleString('tr-TR')} Altın</b></div>`;
     } else if (esya.tip === 'yelken') {
       const k = floatKademe(esya.float);
       const gercekHiz = ((esya.hizYuzde || 2.5) * (1 - (esya.float ?? .5) * .45)).toFixed(2);
@@ -755,12 +792,15 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       <div class="tt-aciklama" style="margin-top:8px">${paket.aciklama}</div>`;
     tooltipKonumla(e, 'genis-yelken');
   }
-  function guverteTooltipGoster(sv, e) {
+  function guverteTooltipGoster(sv, e, kalanCan = null) {
     const k = GUVERTE_KADEMELER.find(x => x.sv === Number(sv));
     if (!k) { tooltipGizle(); return; }
     const inciMi = k.sv === 2;
     const img = inciMi ? guverteInciImg : guverteAhsapImg;
     const fiyatTxt = inciMi ? `${k.fiyat.toLocaleString('tr-TR')} İnci` : `${k.fiyat.toLocaleString('tr-TR')} Altın`;
+    const maxD = k.dayaniklilik || (inciMi ? 60 : 20);
+    const dayTxt = (typeof kalanCan === 'number' && kalanCan > 0) ? `${kalanCan} / ${maxD} Batma` : `${maxD} Batma`;
+    const dayRenk = (typeof kalanCan === 'number' && kalanCan > 0 && kalanCan <= 5) ? '#ff9c82' : (inciMi ? '#8ceeff' : '#ffe28a');
     tooltip.innerHTML = `
       <div class="tt-ust-esya">
         <div class="tt-buyuk-ikon guv-buyuk" style="border-color:${k.renkKod}"><img src="${img}" alt="${k.ad}" style="width:100%;height:100%;object-fit:cover;filter:none"></div>
@@ -772,7 +812,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       <div class="tt-satir"><span>Top Yeri</span><b style="color:#ffe28a">+${k.topEk} (+${k.solEk} Sol · +${k.sagEk} Sağ)</b></div>
       <div class="tt-satir"><span>Hız</span><b style="color:#8ef0ba">+%${k.hizYuzde}</b></div>
       <div class="tt-satir"><span>Gövde Canı</span><b style="color:#ffd89a">+%${k.hpYuzde}</b></div>
-      <div class="tt-satir"><span>Hasar Engelleme</span><b style="color:#8ceeff">%${k.hasarEngel}</b></div>`;
+      <div class="tt-satir"><span>Hasar Engelleme</span><b style="color:#8ceeff">%${k.hasarEngel}</b></div>
+      <div class="tt-satir"><span>Batma Dayanıklılığı</span><b style="color:${dayRenk}">${dayTxt}</b></div>`;
     tooltipKonumla(e);
   }
   function kilitTooltipGoster(grup, idx, e) {
@@ -856,14 +897,231 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   function yuvadanCikar(grup, idx) {
     const esya = takili[grup]?.[idx];
     if (!esya) return false;
-    const bos = kutular.findIndex(x => !x);
-    if (bos === -1) { ganimetBildir('Çanta dolu!'); return false; }
+    const bos = cantaBosSlotAl();
     kutular[bos] = esya;
     takili[grup][idx] = null;
     if (grup === 'yelkenler') yelkenTakildi(anaYelkenAl(), false);
     statlariBildir(false);
     tooltipGizle(); kaydet(); ciz();
     return true;
+  }
+
+  // ---- 78×78 İstifli (Stacked) Top Sistemi & Miktar Seçici ----
+  function topIstifAnahtari(t) {
+    if (!t || t.tip !== 'top') return '';
+    return `${t.sv || 1}|${t.para || 'altin'}|${t.ozellik ? `${t.ozellik.id}:${t.ozellik.deger}` : 'sade'}`;
+  }
+  function toplariIstifle(liste, limit = liste.length) {
+    const harita = new Map();
+    const ust = Math.min(liste.length, limit);
+    for (let i = 0; i < ust; i++) {
+      const e = liste[i];
+      if (!e || e.tip !== 'top') continue;
+      const anahtar = topIstifAnahtari(e);
+      let g = harita.get(anahtar);
+      if (!g) {
+        g = { anahtar, ornek: e, indeksler: [], adet: 0, puan: esyaPuan(e) };
+        harita.set(anahtar, g);
+      }
+      g.indeksler.push(i);
+      g.adet++;
+    }
+    return Array.from(harita.values()).sort((a, b) => b.puan - a.puan);
+  }
+  function bosSlotSayisi(grup) {
+    const lim = grupKap(grup);
+    let bos = 0;
+    for (let i = 0; i < lim; i++) if (!takili[grup][i]) bos++;
+    return bos;
+  }
+  function toplamBosBordaSlot() {
+    return bosSlotSayisi('solToplar') + bosSlotSayisi('onToplar') + bosSlotSayisi('sagToplar');
+  }
+  function bordaAdKisa(grup) {
+    return grup === 'solToplar' ? 'Sol Borda' : grup === 'onToplar' ? 'Orta Borda' : grup === 'sagToplar' ? 'Sağ Borda' : 'Çanta';
+  }
+  function istifBordaTak(anahtar, hedefGrup, istenenAdet = 1) {
+    const cap = grupKap(hedefGrup);
+    let tasinan = 0;
+    const hedefSayi = Math.max(1, Math.floor(istenenAdet));
+    for (let ci = 0; ci < kutular.length && tasinan < hedefSayi; ci++) {
+      const e = kutular[ci];
+      if (!e || e.tip !== 'top' || topIstifAnahtari(e) !== anahtar) continue;
+      const bosIdx = takili[hedefGrup].slice(0, cap).findIndex(x => !x);
+      if (bosIdx < 0) break;
+      takili[hedefGrup][bosIdx] = e;
+      kutular[ci] = null;
+      tasinan++;
+    }
+    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    return tasinan;
+  }
+  function istifBordaCikar(kaynakGrup, anahtar, istenenAdet = 1) {
+    const cap = grupKap(kaynakGrup);
+    let tasinan = 0;
+    const hedefSayi = Math.max(1, Math.floor(istenenAdet));
+    for (let i = cap - 1; i >= 0 && tasinan < hedefSayi; i--) {
+      const e = takili[kaynakGrup][i];
+      if (!e || e.tip !== 'top' || topIstifAnahtari(e) !== anahtar) continue;
+      kutular[cantaBosSlotAl()] = e;
+      takili[kaynakGrup][i] = null;
+      tasinan++;
+    }
+    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); }
+    return tasinan;
+  }
+  function istifBordaTasi(kaynakGrup, hedefGrup, anahtar, istenenAdet = 1) {
+    if (kaynakGrup === hedefGrup) return 0;
+    const kCap = grupKap(kaynakGrup);
+    const hCap = grupKap(hedefGrup);
+    let tasinan = 0;
+    const hedefSayi = Math.max(1, Math.floor(istenenAdet));
+    for (let i = kCap - 1; i >= 0 && tasinan < hedefSayi; i--) {
+      const e = takili[kaynakGrup][i];
+      if (!e || e.tip !== 'top' || topIstifAnahtari(e) !== anahtar) continue;
+      const bosIdx = takili[hedefGrup].slice(0, hCap).findIndex(x => !x);
+      if (bosIdx < 0) break;
+      takili[hedefGrup][bosIdx] = e;
+      takili[kaynakGrup][i] = null;
+      tasinan++;
+    }
+    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    return tasinan;
+  }
+  function istifOtomatikTak(anahtar, istenenAdet = 1) {
+    let kalan = Math.max(1, Math.floor(istenenAdet));
+    let toplam = 0;
+    for (const grup of ['solToplar', 'onToplar', 'sagToplar']) {
+      if (kalan <= 0) break;
+      const cap = grupKap(grup);
+      for (let ci = 0; ci < kutular.length && kalan > 0; ci++) {
+        const e = kutular[ci];
+        if (!e || e.tip !== 'top' || topIstifAnahtari(e) !== anahtar) continue;
+        const bosIdx = takili[grup].slice(0, cap).findIndex(x => !x);
+        if (bosIdx < 0) break;
+        takili[grup][bosIdx] = e;
+        kutular[ci] = null;
+        toplam++;
+        kalan--;
+      }
+    }
+    if (toplam > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    else ganimetBildir('Tüm borda yuvaları dolu!', '#ff9b7a');
+    return toplam;
+  }
+
+  let aktarModalEl = null;
+  let aktarTusDinleyici = null;
+  function aktarModalKapat() {
+    if (aktarModalEl) aktarModalEl.classList.remove('acik');
+    if (aktarTusDinleyici) {
+      window.removeEventListener('keydown', aktarTusDinleyici);
+      aktarTusDinleyici = null;
+    }
+  }
+  function miktarSeciciAc({ esya, baslik, maxAdet, onayla }) {
+    const ust = Math.max(1, Math.floor(maxAdet));
+    if (ust <= 1) { onayla(1); return; }
+    if (!aktarModalEl) {
+      aktarModalEl = document.createElement('div');
+      aktarModalEl.id = 'top-aktar-modal';
+      document.body.appendChild(aktarModalEl);
+      aktarModalEl.addEventListener('click', ev => { if (ev.target === aktarModalEl) aktarModalKapat(); });
+    }
+    const sv = esya?.sv || 1;
+    const kalite = esya?.para === 'inci' || sv >= 3 ? 3 : sv === 2 ? 2 : 1;
+    const yari = Math.max(1, Math.floor(ust / 2));
+    aktarModalEl.innerHTML = `
+      <div class="tam-kutu">
+        <div class="tam-ust">
+          <div class="tam-ikon kalite-${kalite}">${esyaIkonSVG(esya)}</div>
+          <div class="tam-bas">
+            <b style="color:${esya?.renkKod || '#ffe4a0'}">${esya?.ad || 'Top'}</b>
+            <span>${baslik}</span>
+          </div>
+        </div>
+        <div class="tam-sayac-satir">
+          <span>Taşınacak Adet</span>
+          <b id="tam-deger">${ust} / ${ust}</b>
+        </div>
+        <input id="tam-kaydir" type="range" min="1" max="${ust}" value="${ust}">
+        <div class="tam-hizli">
+          <button type="button" data-tam-val="1">1</button>
+          ${ust > 2 ? `<button type="button" data-tam-val="${yari}">Yarısı (${yari})</button>` : ''}
+          <button type="button" data-tam-val="${ust}">Tümü (${ust})</button>
+        </div>
+        <div class="tam-alt">
+          <button type="button" class="tam-btn iptal" id="tam-iptal">İptal</button>
+          <button type="button" class="tam-btn onayla" id="tam-onayla">Taşı</button>
+        </div>
+      </div>`;
+    const kaydir = aktarModalEl.querySelector('#tam-kaydir');
+    const degerEl = aktarModalEl.querySelector('#tam-deger');
+    const guncelle = val => {
+      const n = Math.max(1, Math.min(ust, Number(val) || 1));
+      if (kaydir) kaydir.value = String(n);
+      if (degerEl) degerEl.textContent = `${n} / ${ust}`;
+    };
+    kaydir?.addEventListener('input', () => guncelle(kaydir.value));
+    aktarModalEl.querySelectorAll('[data-tam-val]').forEach(btn => {
+      btn.addEventListener('click', () => guncelle(btn.dataset.tamVal));
+    });
+    const yapOnayla = () => {
+      const secilen = Math.max(1, Math.min(ust, Number(kaydir?.value) || ust));
+      aktarModalKapat();
+      onayla(secilen);
+    };
+    aktarModalEl.querySelector('#tam-iptal')?.addEventListener('click', aktarModalKapat);
+    aktarModalEl.querySelector('#tam-onayla')?.addEventListener('click', yapOnayla);
+    if (aktarTusDinleyici) window.removeEventListener('keydown', aktarTusDinleyici);
+    aktarTusDinleyici = ev => {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); aktarModalKapat(); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); yapOnayla(); }
+    };
+    window.addEventListener('keydown', aktarTusDinleyici);
+    aktarModalEl.classList.add('acik');
+  }
+
+  function topIstifKutuKur(istif, { kaynak, grup = null }) {
+    const esya = istif.ornek;
+    const sv = esya.sv || 1;
+    const kalite = esya.para === 'inci' || sv >= 3 ? 3 : sv === 2 ? 2 : 1;
+    const kutu = document.createElement('div');
+    kutu.className = `top-istif-kutu kalite-${kalite}`;
+    kutu.draggable = true;
+    const nadirRozet = esya.ozellik
+      ? `<span class="istif-nadir" style="color:${esya.ozellik.renk}" title="Nadir: ${esya.ozellik.ad}">✦</span>`
+      : '';
+    kutu.innerHTML = `${esyaIkonSVG(esya)}${nadirRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
+    kutu.addEventListener('mouseenter', e => tooltipGoster(esya, e, istif.adet));
+    kutu.addEventListener('mousemove', e => tooltipGoster(esya, e, istif.adet));
+    kutu.addEventListener('mouseleave', tooltipGizle);
+    kutu.addEventListener('dragstart', e => {
+      suruklenen = { kaynak, grup, anahtar: istif.anahtar, esya, adet: istif.adet };
+      kutu.classList.add('surukleniyor');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', istif.anahtar); } catch {}
+      if (kaynak === 'canta') vitrin?.classList.add('hedef-hazir');
+      tooltipGizle();
+    });
+    kutu.addEventListener('dragend', () => {
+      suruklenen = null;
+      kutu.classList.remove('surukleniyor');
+      vitrin?.classList.remove('hedef-hazir', 'hedef-ustu');
+    });
+    kutu.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      if (kaynak === 'borda') {
+        istifBordaCikar(grup, istif.anahtar, e.shiftKey ? istif.adet : 1);
+      } else {
+        istifOtomatikTak(istif.anahtar, e.shiftKey ? istif.adet : 1);
+      }
+    });
+    kutu.addEventListener('dblclick', () => {
+      if (kaynak === 'borda') istifBordaCikar(grup, istif.anahtar, 1);
+      else istifOtomatikTak(istif.anahtar, 1);
+    });
+    return kutu;
   }
 
   // Bir bordadaki tüm açık boş yuvaları çantadaki toplarla hızlı doldur!
@@ -914,90 +1172,63 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     return 1e9;
   }
 
-  // ---- Mini Ekipman Yuvası Çizici (Kademeli Gemi Kapasitesi: açık + kilitli 🔒 yuvalar!) ----
-  function miniYuvaDiz(kap, grup, baslik, liste, statMetin, doldurButon = false, dikey = false) {
+  // ---- 78×78 İstifli Borda Çizici (Sol · Orta · Sağ) ----
+  function miniYuvaDiz(kap, grup, baslik, liste) {
     if (!kap) return;
     const acikLimit = grup === 'yelkenler' ? liste.length : grupKap(grup);
     const dolu = liste.slice(0, acikLimit).filter(Boolean).length;
-    const enIyiTop = grup !== 'yelkenler' ? enIyiTopPuani() : 0;
+    const istifler = toplariIstifle(liste, acikLimit);
     kap.innerHTML = `
       <div class="borda-bas">
-        <span><b>${baslik}</b> <small>(${dolu}/${acikLimit})</small></span>
-        <span class="borda-stat">${statMetin}${doldurButon && dolu < acikLimit ? `<button class="doldur-btn" data-doldur="${grup}">Doldur</button>` : ''}</span>
+        <b>${baslik}</b>
+        <span class="borda-kapasite${dolu >= acikLimit && acikLimit > 0 ? ' tam' : ''}">${dolu} / ${acikLimit}</span>
       </div>
-      <div class="mini-izgara${dikey ? ' dikey' : ''}"></div>`;
-    kap.querySelector('[data-doldur]')?.addEventListener('click', () => bordaDoldur(grup));
-    const izg = kap.querySelector('.mini-izgara');
-    const gosterLimit = grup === 'onToplar' || grup === 'yelkenler'
-      ? liste.length
-      : Math.min(liste.length, Math.max(acikLimit + (acikLimit < liste.length ? 2 : 0), 10));
-    liste.slice(0, gosterLimit).forEach((esya, idx) => {
-      const kilitli = idx >= acikLimit;
-      const cell = document.createElement('div');
-      if (kilitli) {
-        cell.className = 'mini-yuva kilitli';
-        cell.textContent = '🔒';
-        cell.addEventListener('mouseenter', e => kilitTooltipGoster(grup, idx, e));
-        cell.addEventListener('mousemove', e => kilitTooltipGoster(grup, idx, e));
-        cell.addEventListener('mouseleave', tooltipGizle);
-        izg.appendChild(cell);
-        return;
-      }
-      const sv = esya ? (esya.sv || 1) : 0;
-      const kalite = !esya ? 0
-        : esya.tip === 'top' ? (esya.para === 'inci' || sv >= 3 ? 3 : sv === 2 ? 2 : 1)
-        : esya.tip === 'yelken' ? (esya.para === 'inci' || sv >= 2 ? 3 : 2)
-        : sv;
-      const enIyiMi = esya && esya.tip === 'top' && enIyiTop > 0 && esyaPuan(esya) >= enIyiTop - 5;
-      cell.className = 'mini-yuva' + (esya ? ` dolu kalite-${kalite}` : '') + (enIyiMi ? ' en-iyi' : '');
-      if (esya) {
-        cell.draggable = true;
-        // Yalnızca gerçekten en iyi top(lar)da büyük parlak altın yıldız; nadir özellikli düşük seviyede küçük elmas
-        const rozet = enIyiMi
-          ? `<span class="mini-yildiz" title="En İyi Top!">★</span>`
-          : esya.ozellik
-          ? `<span class="mini-nadir" style="color:${esya.ozellik.renk}" title="Nadir: ${esya.ozellik.ad}">✦</span>`
-          : '';
-        const kisaEtiket = esya.tip === 'top'
-          ? (esya.para === 'inci' || sv >= 3 ? 'İnci' : sv === 2 ? 'Altın' : 'Demir')
-          : esya.tip === 'yelken' ? (esya.para === 'inci' || sv >= 2 ? 'İnci' : 'Altın') : `Sv.${sv}`;
-        cell.innerHTML = `${rozet}${esyaIkonSVG(esya)}<span class="mini-etiket" style="color:${esya.renkKod || '#f0d8a0'}">${kisaEtiket}</span>`;
-        cell.addEventListener('mouseenter', e => tooltipGoster(esya, e));
-        cell.addEventListener('mousemove', e => tooltipGoster(esya, e));
-        cell.addEventListener('mouseleave', tooltipGizle);
-        cell.addEventListener('dblclick', () => yuvadanCikar(grup, idx));
-        cell.addEventListener('contextmenu', e => { e.preventDefault(); yuvadanCikar(grup, idx); });
-        cell.addEventListener('dragstart', e => {
-          suruklenen = { kaynak: 'yuva', grup, idx, esya };
-          e.dataTransfer.effectAllowed = 'move';
-          tooltipGizle();
-        });
-        cell.addEventListener('dragend', () => { suruklenen = null; });
-      }
-      cell.addEventListener('dragover', e => {
-        if (!suruklenen) return;
-        const beklenenTip = grup === 'yelkenler' ? 'yelken' : 'top';
-        if (suruklenen.esya?.tip === beklenenTip) { e.preventDefault(); cell.classList.add('hedef-ustu'); }
+      <div class="borda-istif-alan"></div>`;
+    const alan = kap.querySelector('.borda-istif-alan');
+    if (!istifler.length) {
+      alan.innerHTML = `<div class="top-istif-bos">Boş</div>`;
+    } else {
+      istifler.forEach(istif => {
+        alan.appendChild(topIstifKutuKur(istif, { kaynak: 'borda', grup }));
       });
-      cell.addEventListener('dragleave', () => cell.classList.remove('hedef-ustu'));
-      cell.addEventListener('drop', e => {
-        e.preventDefault(); cell.classList.remove('hedef-ustu');
-        if (!suruklenen) return;
-        if (suruklenen.kaynak === 'canta') {
-          yuvayaTak(suruklenen.idx, grup, idx);
-        } else if (suruklenen.kaynak === 'yuva') {
-          const beklenenTip = grup === 'yelkenler' ? 'yelken' : 'top';
-          if (suruklenen.esya?.tip !== beklenenTip) return;
-          const tmp = takili[grup][idx];
-          takili[grup][idx] = takili[suruklenen.grup][suruklenen.idx];
-          takili[suruklenen.grup][suruklenen.idx] = tmp;
-          if (grup === 'yelkenler') yelkenTakildi(anaYelkenAl(), false);
-          statlariBildir(false); kaydet(); ciz();
-        }
+    }
+    if (!kap.dataset.bordaDropBagli) {
+      kap.dataset.bordaDropBagli = '1';
+      kap.addEventListener('dragover', e => {
+        if (!suruklenen || suruklenen.esya?.tip !== 'top') return;
+        if (suruklenen.kaynak === 'borda' && suruklenen.grup === grup) return;
+        e.preventDefault();
+        kap.classList.add('hedef-ustu');
+      });
+      kap.addEventListener('dragleave', e => {
+        if (!kap.contains(e.relatedTarget)) kap.classList.remove('hedef-ustu');
+      });
+      kap.addEventListener('drop', e => {
+        e.preventDefault();
+        kap.classList.remove('hedef-ustu');
+        const srk = suruklenen;
         suruklenen = null;
+        if (!srk || srk.esya?.tip !== 'top') return;
+        if (srk.kaynak === 'borda' && srk.grup === grup) return;
+        const bos = bosSlotSayisi(grup);
+        if (bos <= 0) { ganimetBildir(`${bordaAdKisa(grup)} dolu!`, '#ff9b7a'); return; }
+        const maxAktar = Math.min(srk.adet || 1, bos);
+        const uygula = n => {
+          if (srk.kaynak === 'canta') istifBordaTak(srk.anahtar, grup, n);
+          else if (srk.kaynak === 'borda') istifBordaTasi(srk.grup, grup, srk.anahtar, n);
+        };
+        if (maxAktar <= 1 || e.shiftKey) {
+          uygula(maxAktar);
+        } else {
+          miktarSeciciAc({
+            esya: srk.esya,
+            baslik: `${srk.kaynak === 'canta' ? 'Çanta' : bordaAdKisa(srk.grup)} → ${bordaAdKisa(grup)}`,
+            maxAdet: maxAktar,
+            onayla: uygula
+          });
+        }
       });
-      izg.appendChild(cell);
-    });
+    }
   }
 
   // ---- Kuş Bakışı (Yukarıdan) Gemi Silueti: seçili gövde/güverte rengiyle ve takılı top namlularıyla canlı çizilir! ----
@@ -1050,9 +1281,9 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function yuvalariCiz() {
     const st = statlariBildir(true);
-    miniYuvaDiz(solWrap, 'solToplar', 'SOL BORDA [Q]', takili.solToplar, `Hasar ${st.sol.toplamHasar} · ${st.sol.menzil}m`, true, false);
-    miniYuvaDiz(onWrap,  'onToplar',  'ÖN BORDA [W]', takili.onToplar,  `Hasar ${st.on.toplamHasar} · ${st.on.menzil}m`, true, false);
-    miniYuvaDiz(sagWrap, 'sagToplar', 'SAĞ BORDA [E]', takili.sagToplar, `Hasar ${st.sag.toplamHasar} · ${st.sag.menzil}m`, true, false);
+    miniYuvaDiz(solWrap, 'solToplar', 'Sol Borda',  takili.solToplar);
+    miniYuvaDiz(onWrap,  'onToplar',  'Orta Borda', takili.onToplar);
+    miniYuvaDiz(sagWrap, 'sagToplar', 'Sağ Borda',  takili.sagToplar);
     const portreAdEl = document.getElementById('portre-gemi-ad');
     if (portreAdEl) portreAdEl.textContent = (aktifKap.gemiAd || 'SANCAK GEMİSİ').toUpperCase();
     if (yelkenWrap) {
@@ -1578,7 +1809,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     if (floatVitrinEl) floatVitrinEl.classList.toggle('acik', yelkenMod);
     if (gulleAlanEl) gulleAlanEl.classList.toggle('acik', gulleMod);
     if (govdeBoyaEl) govdeBoyaEl.classList.toggle('acik', govdeMod);
-    if (izgara) izgara.style.display = topMod ? 'grid' : 'none';
+    if (izgara) izgara.style.display = topMod ? 'flex' : 'none';
     if (yelkenMod) {
       if (acik) floatVitriniCiz();
       if (yeniRozet) { yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis); yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none'; }
@@ -1595,68 +1826,50 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       return;
     }
     izgara.innerHTML = '';
-    const enIyiTop = enIyiTopPuani();
-    const minTop = enZayifTakiliPuan('top');
+    const cantaIstifler = toplariIstifle(kutular);
+    const toplamYedek = cantaIstifler.reduce((t, g) => t + g.adet, 0);
 
-    // Yelken kartlarıyla birebir aynı sade, ferah kare-ikonlu Top Kartları (karışık boş ızgara yerine!)
-    const doluSirali = kutular
-      .map((e, i) => ({ e, i }))
-      .filter(x => x.e && x.e.tip === 'top')
-      .sort((a, b) => esyaPuan(b.e) - esyaPuan(a.e));
+    let tepsiBas = altTepsiEl?.querySelector('.canta-tepsi-bas');
+    if (altTepsiEl && !tepsiBas) {
+      tepsiBas = document.createElement('div');
+      tepsiBas.className = 'canta-tepsi-bas';
+      altTepsiEl.insertBefore(tepsiBas, izgara);
+    }
+    if (tepsiBas) {
+      tepsiBas.innerHTML = `<b>Çanta Deposu</b><span class="borda-kapasite">${toplamYedek} Top</span>`;
+    }
 
-    if (!doluSirali.length) {
-      izgara.innerHTML = `<div class="top-canta-bos">Çantada bekleyen yedek top yok. <b>Mağaza [B] → Toplar</b> sekmesinden yeni top alabilir veya yukarıdaki borda yuvalarına çift tıklayarak top çıkarabilirsin.</div>`;
+    if (!cantaIstifler.length) {
+      izgara.innerHTML = `<div class="top-canta-bos">Çantada bekleyen yedek top yok. <b>Tersane [B] → Toplar</b> sekmesinden top alabilir veya bordadaki toplara sağ tıklayıp çıkarabilirsin.</div>`;
     } else {
-      doluSirali.forEach(({ e: esya, i }) => {
-        const sv = esya.sv || 1;
-        const inciMi = esya.para === 'inci' || sv >= 2;
-        const kalite = inciMi ? 3 : 2;
-        const puan = esyaPuan(esya);
-        const enIyiMi = enIyiTop > 0 && puan >= enIyiTop - 5;
-        const dahaIyiMi = puan > minTop;
-        const kart = document.createElement('div');
-        kart.className = `top-canta-kart${inciMi ? ' inci' : ''}${enIyiMi ? ' en-iyi' : ''}`;
-        kart.draggable = true;
-        kart.innerHTML = `
-          <div class="tc-ikon kalite-${kalite}">
-            ${enIyiMi ? '<span class="mini-yildiz">★</span>' : esya.ozellik ? `<span class="mini-nadir" style="color:${esya.ozellik.renk}">✦</span>` : ''}
-            ${esyaIkonSVG(esya)}
-          </div>
-          <div class="tc-bilgi">
-            <div class="tc-ust">
-              <b style="color:${esya.renkKod || '#f0d8a0'}">${dahaIyiMi ? '▲ ' : ''}${esya.ad}</b>
-              <span class="tc-rozet">${esya.menzil}m</span>
-            </div>
-            <div class="tc-stat">Hasar <b>${esya.hasar}</b> · Dolum ${esya.dolum}s · Kritik %${esya.kritik}</div>
-            ${esya.ozellik ? `<div class="tc-ozellik" style="color:${esya.ozellik.renk}">✦ ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>` : ''}
-          </div>
-          <button class="tc-tak-btn" type="button">Tak</button>`;
-        kart.querySelector('.tc-tak-btn')?.addEventListener('click', e => { e.stopPropagation(); otomatikTak(i); });
-        kart.addEventListener('dragstart', e => {
-          suruklenen = { kaynak: 'canta', idx: i, esya };
-          kart.classList.add('surukleniyor');
-          e.dataTransfer.effectAllowed = 'move';
-          vitrin?.classList.add('hedef-hazir'); tooltipGizle();
-        });
-        kart.addEventListener('dragend', () => {
-          suruklenen = null; kart.classList.remove('surukleniyor');
-          vitrin?.classList.remove('hedef-hazir', 'hedef-ustu');
-        });
-        kart.addEventListener('mouseenter', e => tooltipGoster(esya, e));
-        kart.addEventListener('mousemove', e => tooltipGoster(esya, e));
-        kart.addEventListener('mouseleave', tooltipGizle);
-        kart.addEventListener('dblclick', () => otomatikTak(i));
-        izgara.appendChild(kart);
+      cantaIstifler.forEach(istif => {
+        izgara.appendChild(topIstifKutuKur(istif, { kaynak: 'canta' }));
       });
     }
     if (altTepsiEl && !altTepsiEl.dataset.dropBagli) {
       altTepsiEl.dataset.dropBagli = '1';
-      altTepsiEl.addEventListener('dragover', e => { if (suruklenen?.kaynak === 'yuva') { e.preventDefault(); altTepsiEl.classList.add('hedef-ustu'); } });
-      altTepsiEl.addEventListener('dragleave', () => altTepsiEl.classList.remove('hedef-ustu'));
+      altTepsiEl.addEventListener('dragover', e => {
+        if (suruklenen?.kaynak === 'borda') { e.preventDefault(); altTepsiEl.classList.add('hedef-ustu'); }
+      });
+      altTepsiEl.addEventListener('dragleave', e => {
+        if (!altTepsiEl.contains(e.relatedTarget)) altTepsiEl.classList.remove('hedef-ustu');
+      });
       altTepsiEl.addEventListener('drop', e => {
         e.preventDefault(); altTepsiEl.classList.remove('hedef-ustu');
-        if (suruklenen?.kaynak === 'yuva') yuvadanCikar(suruklenen.grup, suruklenen.idx);
+        const srk = suruklenen;
         suruklenen = null;
+        if (srk?.kaynak !== 'borda') return;
+        const maxAktar = srk.adet || 1;
+        if (maxAktar <= 1 || e.shiftKey) {
+          istifBordaCikar(srk.grup, srk.anahtar, maxAktar);
+        } else {
+          miktarSeciciAc({
+            esya: srk.esya,
+            baslik: `${bordaAdKisa(srk.grup)} → Çanta`,
+            maxAdet: maxAktar,
+            onayla: n => istifBordaCikar(srk.grup, srk.anahtar, n)
+          });
+        }
       });
     }
     if (yeniRozet) {
@@ -1680,12 +1893,24 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     el.addEventListener('mouseleave', tooltipGizle);
   });
 
-  // 3D vitrin üzerine bırakma (otomatik uygun boş yuvaya takar!)
+  // 3D vitrin üzerine bırakma (otomatik uygun boş yuvalara takar!)
   [vitrin, canvasEl].filter(Boolean).forEach(hedefAlan => {
     hedefAlan.addEventListener('dragover', e => { if (suruklenen?.kaynak === 'canta') { e.preventDefault(); vitrin?.classList.add('hedef-ustu'); } });
     hedefAlan.addEventListener('dragleave', () => vitrin?.classList.remove('hedef-ustu'));
     hedefAlan.addEventListener('drop', e => {
-      if (suruklenen?.kaynak === 'canta') { e.preventDefault(); vitrin?.classList.remove('hedef-ustu', 'hedef-hazir'); otomatikTak(suruklenen.idx); suruklenen = null; }
+      if (suruklenen?.kaynak !== 'canta') return;
+      e.preventDefault(); vitrin?.classList.remove('hedef-ustu', 'hedef-hazir');
+      const srk = suruklenen;
+      suruklenen = null;
+      if (srk.anahtar) {
+        const bos = toplamBosBordaSlot();
+        if (bos <= 0) { ganimetBildir('Tüm borda yuvaları dolu!', '#ff9b7a'); return; }
+        const maxAktar = Math.min(srk.adet || 1, bos);
+        if (maxAktar <= 1 || e.shiftKey) istifOtomatikTak(srk.anahtar, maxAktar);
+        else miktarSeciciAc({ esya: srk.esya, baslik: 'Çanta → Açık Bordalar', maxAdet: maxAktar, onayla: n => istifOtomatikTak(srk.anahtar, n) });
+      } else if (typeof srk.idx === 'number') {
+        otomatikTak(srk.idx);
+      }
     });
   });
 
@@ -1699,18 +1924,18 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     acik = typeof zorla === 'boolean' ? zorla : !acik;
     panel.classList.toggle('acik', acik);
     if (acik) { okunmamis = 0; ciz(); portreGuncelle?.(); }
-    else tooltipGizle();
+    else { tooltipGizle(); aktarModalKapat(); }
   }
   kapatBtn.addEventListener('click', () => acKapa(false));
 
   function esyaEkle(yeni, sessiz = false) {
     if (!yeni) return false;
-    const bos = kutular.findIndex(x => !x);
+    const temiz = govdeTamamla(yeni);
+    const bos = temiz.tip === 'top' ? cantaBosSlotAl() : kutular.findIndex(x => !x);
     if (bos === -1) {
       if (!sessiz) ganimetBildir('Envanter dolu! Liman Tersanesinde [F] satabilir veya birleştirebilirsin.');
       return false;
     }
-    const temiz = govdeTamamla(yeni);
     kutular[bos] = temiz;
     koleksiyonAcEsya(temiz); koleksiyonKaydet();
     if (!acik) okunmamis++;
@@ -1801,7 +2026,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
     get aktifKap() { return aktifKap; },
     acKapa, ciz, floatVitrinAc, paketTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
-    gemiKapasiteAyarla, toplariFulle, yelkenleriFulle, sifirlaAdmin,
+    gemiKapasiteAyarla, fazlaToplariCantaAt, toplariFulle, yelkenleriFulle, sifirlaAdmin,
     tooltipGoster, guverteTooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
     kutular: () => kutular
   };

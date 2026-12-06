@@ -912,6 +912,7 @@ ag = agKur({
       hedef = null; isaretP = null; isaretDusman = null;
       fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1);
       sarsit(1.2, .45); ses.batma(1);
+      oyuncuBattiGuverteIsle();
       if (m.katilAd) ganimetBildir(`☠ ${m.katilAd} tarafından batırıldın!`, '#ff7866');
       return;
     }
@@ -1665,6 +1666,25 @@ skiller = skillerKur({
 });
 oyuncu.sk = skiller.statAl();
 
+let sonGuverteBatmaTs = 0;
+let oncekiOyuncuCanli = true;
+function oyuncuBattiGuverteIsle() {
+  const simdi = performance.now();
+  if (simdi - sonGuverteBatmaTs < 2500) return;
+  sonGuverteBatmaTs = simdi;
+  const sonuc = profil?.guverteBatmaAzalt?.();
+  if (!sonuc || !sonuc.azalanSayi) return;
+  if (sonuc.kirilanlar.length) {
+    const adlar = sonuc.kirilanlar.map(k => `${k.idx + 1}. ${k.ad}`).join(', ');
+    const aktM = GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0];
+    gemiModeliUygula(aktM, false, { yelkenKoru: true });
+    ekonomiUiGuncelle();
+    durumSimdiYolla();
+    ganimetBildir(`💥 Dayanıklılığı biten güverte battı: ${adlar}! Fazla toplar çantaya alındı.`, '#ff8a66');
+  }
+  if (tersane?.acik) tersane.ciz();
+}
+
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
 tersane = tersaneKur({
   profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.satinAl(),
@@ -1946,6 +1966,7 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   }
   v.sahipYelkenKademeler = Array.from(kademeSet);
   v.guverteler = Array(GUVERTE_SAYISI).fill(2);
+  v.guverteCanlar = Array(GUVERTE_SAYISI).fill(60);
   v.sahipZipkinSv = 5;
   v.cephane.demir = Math.max(v.cephane.demir || 0, 2000);
   v.cephane.kar = Math.max(v.cephane.kar || 0, 2000);
@@ -1954,7 +1975,7 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   profil.kaydet();
   const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
   gemiModeliUygula(aktM, false, { yelkenKoru: true });
-  env.toplariFulle(2);
+  env.toplariFulle(3);
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
   ses.seviye();
   ganimetBildir('⚡ Admin: Tüm Gemiler, 10 İnci Güverte, Elit Yelkenler, İnci Toplar, Zıpkın, Altın/İnci & Kar Güllesi FULLENDİ!', '#ffe88a');
@@ -2098,6 +2119,7 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
   profil.veri.sahipYelkenPaketleri = []; profil.veri.sahipYelkenKademeler = [];
   profil.veri.guverteler = Array(GUVERTE_SAYISI).fill(0);
+  profil.veri.guverteCanlar = Array(GUVERTE_SAYISI).fill(0);
   profil.veri.skiller = { '0': 1 };
   profil.veri.cephane = { demir: 120, fici: 2 }; profil.kaydet();
   oyuncu.sk = skiller.statAl();
@@ -3132,6 +3154,12 @@ function adim(dt) {
     if (oyuncu.yavasSure > 0) oyuncu.yavasSure = Math.max(0, oyuncu.yavasSure - dt);
     if (oyuncu.hp <= 0) oyuncu.dead += dt;
   } else {
+    if (oyuncu.hp <= 0 && oncekiOyuncuCanli) {
+      oncekiOyuncuCanli = false;
+      oyuncuBattiGuverteIsle();
+    } else if (oyuncu.hp > 0) {
+      oncekiOyuncuCanli = true;
+    }
     if (oyuncuOlumAdim(oyuncu, dt)) {
       Object.assign(oyuncu, LIMAN.baslangic); hedef = null; oyuncuG.can.ciz(1);
       dusmanlar.forEach(d => { if (d.s.tip !== 'boss') { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });

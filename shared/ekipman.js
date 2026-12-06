@@ -9,31 +9,42 @@ import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
 
 export const MAX_BORDA_SLOT = 30;
 export const GUVERTE_SAYISI = 10;
+export const GUVERTE_DAYANIKLILIK = { 1: 20, 2: 60 };
 
 export const GUVERTE_KADEMELER = [
   {
     sv: 1, id: 'ahsap', ad: 'Ahşap Güverte', para: 'altin', fiyat: 4500,
     solEk: 1, sagEk: 1, topEk: 2, hizYuzde: 1, hpYuzde: 2, hasarEngel: 0.5,
+    dayaniklilik: 20,
     renkKod: '#e2b874', kaliteSinif: 2,
-    aciklama: 'Güverte başı borda +1 top (+1 Sol · +1 Sağ), +%1 Hız, +%2 Gövde Canı ve %0.5 Hasar Engelleme sağlar.'
+    aciklama: 'Güverte başı borda +1 top (+1 Sol · +1 Sağ), +%1 Hız, +%2 Gövde Canı, %0.5 Hasar Engelleme sağlar ve 20 batmaya karşı dayanıklıdır.'
   },
   {
     sv: 2, id: 'inci', ad: 'İnci Güverte', para: 'inci', fiyat: 120,
     solEk: 2, sagEk: 2, topEk: 4, hizYuzde: 2, hpYuzde: 4, hasarEngel: 1.25,
+    dayaniklilik: 60,
     renkKod: '#7ee4ff', kaliteSinif: 4,
-    aciklama: 'Güverte başı borda +2 top (+2 Sol · +2 Sağ), +%2 Hız, +%4 Gövde Canı ve %1.25 Hasar Engelleme sağlar.'
+    aciklama: 'Güverte başı borda +2 top (+2 Sol · +2 Sağ), +%2 Hız, +%4 Gövde Canı, %1.25 Hasar Engelleme sağlar ve 60 batmaya karşı dayanıklıdır.'
   }
 ];
+
+export function guverteCanlariDuzelt(guverteler, guverteCanlar) {
+  const gHam = Array.isArray(guverteler) ? guverteler : [];
+  const cHam = Array.isArray(guverteCanlar) ? guverteCanlar : null;
+  return Array.from({ length: GUVERTE_SAYISI }, (_, i) => {
+    const sv = Math.max(0, Math.min(2, Math.floor(Number(gHam[i]) || 0)));
+    if (sv < 1) return 0;
+    const maxD = GUVERTE_DAYANIKLILIK[sv] || 20;
+    const mevcut = cHam ? Math.floor(Number(cHam[i]) || 0) : 0;
+    return mevcut > 0 ? Math.min(maxD, mevcut) : maxD;
+  });
+}
 
 export function guverteBonusHesapla(guverteler) {
   const ham = Array.isArray(guverteler) ? guverteler : [];
   const duzeltilmis = Array.from({ length: GUVERTE_SAYISI }, (_, i) =>
     Math.max(0, Math.min(2, Math.floor(Number(ham[i]) || 0)))
   );
-  // Sıralı bütünlük: önceki güverte kurulmadan sonraki güverte açık olamaz
-  for (let i = 1; i < GUVERTE_SAYISI; i++) {
-    if (duzeltilmis[i - 1] < 1) duzeltilmis[i] = 0;
-  }
   let solEk = 0, sagEk = 0, topEk = 0, hizYuzde = 0, hpYuzde = 0, hasarEngel = 0;
   let kuruluSayi = 0, ahsapSayi = 0, inciSayi = 0;
   for (let i = 0; i < GUVERTE_SAYISI; i++) {

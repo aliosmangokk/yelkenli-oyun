@@ -389,7 +389,7 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) — Oyma Demir & Antik Pirinç ---- */
 #env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:16;
-  width:min(1220px,94vw);height:min(745px,89vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
+  width:min(1260px,95vw);height:min(745px,89vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,#1a1510,#0d0b09);
   border:2px solid #967c54;outline:2px solid #0d0a07;
   box-shadow:0 0 0 9999px rgba(6,8,11,.66),0 24px 65px rgba(0,0,0,.92);
@@ -415,7 +415,7 @@ input[type="text"],textarea{cursor:text !important}
 #env-kapat:hover{background:#7a241c;border-color:#e6b87a;color:#fff}
 
 /* 2 Sütunlu Düzen: Sol (Sabit 3/4 Gemi Portresi + 5 Yelken + Gövde/Zıpkın) · Sağ (Üst: Kuş Bakışı 10/10/5 Top Planı · Alt: 94×94 Çanta / Tasarım) */
-.env-govde{flex:1;min-height:0;display:grid;grid-template-columns:342px 1fr}
+.env-govde{flex:1;min-height:0;display:grid;grid-template-columns:328px 1fr}
 .env-sol{display:flex;flex-direction:column;gap:8px;padding:11px 12px;overflow-y:auto;
   background:linear-gradient(180deg,#1b1611,#100d0a);border-right:2px solid #826b49}
 .env-ana{display:flex;flex-direction:column;min-height:0;min-width:0;background:radial-gradient(circle at 50% 35%,#1a2228 0%,#0f1316 58%,#0b0a08 100%)}
@@ -433,15 +433,67 @@ input[type="text"],textarea{cursor:text !important}
 .portre-alt-ipucu{position:absolute;left:8px;right:8px;bottom:7px;text-align:center;padding:3px 6px;border-radius:2px;background:rgba(12,10,8,.78);
   font:600 9.5px/1.2 -apple-system,sans-serif;color:rgba(225,210,180,.82);pointer-events:none}
 
-/* Sağ Üst: Sade & Ferah 3 Borda Kartı (Yelken Kartlarıyla Birebir Aynı Tasarım Dili!) */
-#kusbakisi-alan{flex-shrink:0;padding:12px 14px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
-.borda-grup{display:flex;flex-direction:column;gap:7px;padding:9px 10px;border-radius:4px;
-  background:linear-gradient(180deg,#1d1914,#0f0c09);border:1.5px solid #6e5a3e;box-shadow:0 6px 16px rgba(0,0,0,.62)}
-.borda-bas{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:5px;border-bottom:1px solid rgba(160,132,86,.26);font:700 10.5px/1 var(--serif);color:#f2dca8}
-.borda-bas small{color:#a89674;font-family:-apple-system,sans-serif;font-weight:600}
-.borda-stat{display:flex;align-items:center;gap:5px;font:600 9.5px/1 -apple-system,sans-serif;color:#b8e6c8;font-variant-numeric:tabular-nums}
-.doldur-btn{padding:3px 7px;border-radius:2px;border:1px solid #b59254;background:linear-gradient(180deg,#3d2e1b,#1e160d);color:#ffe4a0;font:700 9px/1 var(--serif);cursor:pointer;text-transform:uppercase}
+/* Sağ Üst: 3 Bölmeli (Sol · Orta · Sağ) 78×78 İstifli Borda Kartları */
+#kusbakisi-alan{flex-shrink:0;padding:12px 14px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.borda-grup{display:flex;flex-direction:column;gap:9px;padding:10px 11px;border-radius:5px;
+  background:linear-gradient(180deg,#1d1914,#0f0c09);border:1.5px solid #6e5a3e;box-shadow:0 6px 16px rgba(0,0,0,.62);
+  transition:border-color .14s,box-shadow .14s,background .14s}
+.borda-grup.hedef-ustu{border-color:#72ffb8 !important;background:linear-gradient(180deg,#192c24,#0d1914);box-shadow:0 0 18px rgba(114,255,184,.36),inset 0 0 16px rgba(114,255,184,.16)}
+.borda-bas{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:7px;border-bottom:1px solid rgba(160,132,86,.32);font:700 13.5px/1.15 var(--v1-serif);color:#f2dca8}
+.borda-bas b{font:700 13.5px/1.15 var(--v1-serif);color:#f2dca8;letter-spacing:.1px}
+.borda-kapasite{padding:2.5px 8px;border-radius:3px;background:rgba(10,8,6,.76);border:1px solid rgba(181,148,92,.58);color:#ffe4a0;
+  font:700 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.borda-kapasite.tam{border-color:rgba(114,255,184,.58);color:#8ef0ba;background:rgba(14,34,24,.78)}
+.borda-stat{display:flex;align-items:center;gap:6px;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#b8e6c8;font-variant-numeric:tabular-nums}
+.doldur-btn{padding:3.5px 8px;border-radius:3px;border:1px solid #b59254;background:linear-gradient(180deg,#3d2e1b,#1e160d);color:#ffe4a0;font:700 10.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
 .doldur-btn:hover{background:#5c4424;color:#fff;border-color:#ffe08a}
+.borda-istif-alan{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:84px}
+.top-istif-kutu{position:relative;width:78px;height:78px;flex-shrink:0;border-radius:6px;overflow:hidden;box-sizing:border-box;
+  background:#090c12;border:2px solid #6e5a3e;box-shadow:0 5px 14px rgba(0,0,0,.78);cursor:grab;
+  transition:transform .12s,border-color .13s,box-shadow .13s,opacity .12s}
+.top-istif-kutu:hover{transform:translateY(-2px) scale(1.03);border-color:#ffe49c !important;box-shadow:0 8px 18px rgba(0,0,0,.9),0 0 12px rgba(255,220,130,.28);z-index:2}
+.top-istif-kutu.surukleniyor{opacity:.38;cursor:grabbing}
+.top-istif-kutu .top-ikon-img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.top-istif-kutu svg{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.istif-sayi{position:absolute;right:4px;bottom:4px;min-width:20px;padding:2px 6px;border-radius:3px;text-align:center;pointer-events:none;z-index:3;
+  background:rgba(7,9,13,.88);border:1px solid rgba(226,196,136,.78);color:#fff6dc;
+  font:700 12px/1.05 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 6px rgba(0,0,0,.9)}
+.istif-sayi.inci{border-color:rgba(126,228,255,.88);color:#d8f8ff}
+.istif-nadir{position:absolute;left:4px;top:3px;font-size:12px;line-height:1;pointer-events:none;z-index:3;text-shadow:0 0 6px currentColor,0 1px 2px #000}
+.top-istif-bos{width:78px;height:78px;border-radius:6px;border:1.5px dashed rgba(148,120,76,.42);background:rgba(9,10,12,.48);
+  display:flex;align-items:center;justify-content:center;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#7e6f58;user-select:none}
+.canta-tepsi-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid rgba(156,126,78,.3)}
+.canta-tepsi-bas b{font:700 13px/1.1 var(--v1-serif);color:#f2dca8}
+.canta-tepsi-bas small{font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#b5a282;font-variant-numeric:tabular-nums}
+.canta-ipucu{font:500 11.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a89678}
+
+/* Miktar Seçici Modalı (Çoklu Top Sürükle-Bırak) */
+#top-aktar-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(4,7,11,.66);backdrop-filter:blur(2px)}
+#top-aktar-modal.acik{display:flex}
+.tam-kutu{width:min(336px,92vw);padding:15px 16px;border-radius:6px;display:flex;flex-direction:column;gap:11px;
+  background:linear-gradient(180deg,#251b12 0%,#140e09 58%,#0d0906 100%);
+  border:2px solid #b58d4b;box-shadow:0 18px 46px rgba(0,0,0,.92),0 0 0 2px #0c0805,inset 0 1px 0 rgba(255,228,158,.38)}
+.tam-ust{display:flex;align-items:center;gap:11px}
+.tam-ikon{width:54px;height:54px;flex-shrink:0;border-radius:5px;overflow:hidden;border:2px solid #8a7048;background:#090c12}
+.tam-ikon img,.tam-ikon svg{width:100%;height:100%;object-fit:cover;display:block}
+.tam-bas{min-width:0;display:flex;flex-direction:column;gap:3px}
+.tam-bas b{font:700 16px/1.15 var(--v1-serif)}
+.tam-bas span{font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb894}
+.tam-sayac-satir{display:flex;justify-content:space-between;align-items:baseline;font:600 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d6c5a3}
+.tam-sayac-satir b{font:700 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ffe49c;font-variant-numeric:tabular-nums}
+#tam-kaydir{width:100%;accent-color:#e5b34f;cursor:pointer}
+.tam-hizli{display:flex;gap:6px}
+.tam-hizli button{flex:1;padding:6px 8px;border-radius:4px;border:1px solid #7c633e;background:linear-gradient(180deg,#2b2015,#16100b);
+  color:#efe0be;font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.tam-hizli button:hover{border-color:#ffe08a;color:#fff}
+.tam-alt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.tam-btn{padding:8px 12px;border-radius:4px;cursor:pointer;font:700 13px/1.1 var(--v1-serif);border:1.5px solid #7c633e}
+.tam-btn.iptal{background:linear-gradient(180deg,#292018,#16110c);color:#cbb894}
+.tam-btn.iptal:hover{border-color:#d6ab5a;color:#fff}
+.tam-btn.onayla{background:linear-gradient(180deg,#e7a740 0%,#b56c1a 48%,#7a3e0b 100%);border-color:#ffe08c;color:#fff8e6;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.tam-btn.onayla:hover{filter:brightness(1.1)}
 .mini-izgara{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .mini-yuva{position:relative;aspect-ratio:1/1;min-height:44px;border-radius:3px;box-sizing:border-box;overflow:hidden;
   background:radial-gradient(circle at 50% 42%,#1c1813,#0d0b09);
@@ -557,7 +609,7 @@ input[type="text"],textarea{cursor:text !important}
 .fv-kart:hover .fv-tak-btn:not(.kilitli){border-color:#ffd878;background:linear-gradient(180deg,#593b1a,#2c1c0b);color:#fff}
 .fv-kart:hover .fv-tak-btn.satin-al{border-color:#ffe598;background:linear-gradient(180deg,#7c521c,#3c250b);color:#fff}
 .fv-kart.secili .fv-tak-btn{border-color:#ff8c66;background:linear-gradient(180deg,#7a2618,#3d110a);color:#fff5ea}
-.ter-bilgi > b,.tc-ust b{font-family:var(--korsan);letter-spacing:.6px;font-weight:400;font-size:16px !important}
+.ter-bilgi > b,.tc-ust b{font:700 14.5px/1.2 var(--v1-serif);letter-spacing:.1px}
 .tt-baslik b{font:700 17px/1.2 var(--v1-serif);letter-spacing:.15px}
 @media (max-width:860px){.fv-izgara,.fv-izgara.sancak-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
@@ -565,7 +617,7 @@ input[type="text"],textarea{cursor:text !important}
 #env-alt-tepsi{flex:1;min-height:0;padding:10px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
   background:linear-gradient(180deg,#15120e,#0c0a08);border-top:2px solid #826b49}
 #env-alt-tepsi.hedef-ustu{box-shadow:inset 0 0 24px rgba(114,255,184,.28);border-top-color:#72ffb8}
-#env-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:8px;align-content:start}
+#env-izgara{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
 .top-canta-kart{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:4px;cursor:grab;
   background:linear-gradient(180deg,#1e1914,#100d0a);border:1.5px solid #6e593d;
   box-shadow:0 5px 14px rgba(0,0,0,.62);transition:border-color .13s,transform .12s,box-shadow .13s}
@@ -795,8 +847,8 @@ input[type="text"],textarea{cursor:text !important}
 .ter-satir.inci-kart{border-color:#4a8ab5}
 .ter-btn.inci{border-color:#6bcfff;background:linear-gradient(180deg,#1a4460,#0e2638);color:#d6f4ff}
 .ter-bilgi{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.ter-bilgi b{font:700 12.5px/1.2 var(--serif);color:#f0dec0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ter-bilgi small{font:600 10.5px/1.2 -apple-system,sans-serif;color:rgba(215,200,174,.72)}
+.ter-bilgi b{font:700 14.5px/1.2 var(--v1-serif);color:#f0dec0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ter-bilgi small{font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:rgba(222,208,184,.82);font-variant-numeric:tabular-nums}
 .ter-btn{padding:6px 11px;border-radius:2px;border:1.5px solid #7d6746;background:linear-gradient(180deg,#2c231a,#16120e);color:#ecd8b0;font:700 10.5px/1 var(--serif);cursor:pointer;flex-shrink:0}
 .ter-btn:hover:not(:disabled){border-color:#f0cf84;color:#fff;background:linear-gradient(180deg,#4a3822,#241b11)}
 .ter-btn.altin{border-color:#d4ad5c;background:linear-gradient(180deg,#59411f,#2d200e);color:#fff0c0}
@@ -1118,6 +1170,13 @@ input[type="text"],textarea{cursor:text !important}
   text-shadow:0 1px 3px rgba(0,0,0,.85);box-shadow:inset 0 1px 1px rgba(255,248,214,.65),0 0 16px rgba(242,162,48,.35),0 4px 10px rgba(0,0,0,.72)}
 .ylk-aks-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
 .ylk-aks-btn.inci{background:linear-gradient(180deg,#2a78a8 0%,#164c72 52%,#0c2b44 100%);border-color:#8ee6ff;box-shadow:inset 0 1px 1px rgba(210,248,255,.55),0 0 16px rgba(96,210,255,.35),0 4px 10px rgba(0,0,0,.72)}
+.ylk-aks-btn.sat{background:linear-gradient(180deg,#7c2f24 0%,#4e1b14 54%,#2e0e0a 100%);border-color:#e28a72;color:#ffece4;box-shadow:inset 0 1px 1px rgba(255,214,196,.35),0 4px 10px rgba(0,0,0,.72)}
+.ylk-aks-btn.sat:hover:not(:disabled){border-color:#ffb098;filter:brightness(1.12)}
+.ylk-durum.tehlike{background:rgba(130,30,22,.82);border-color:#ff7e66;color:#ffd8cc}
+.guv-dayaniklilik{font:500 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd0b2;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.guv-dayaniklilik b{color:#ffe49c;font-weight:700}
+.guv-dayaniklilik.uyari,.guv-dayaniklilik.uyari b{color:#ff9c82}
+.guv-btn-satir.tek{grid-template-columns:minmax(220px,280px)}
 .ylk-aks-btn:disabled{background:linear-gradient(180deg,#2b231b,#19140f);border-color:#5a4a35;color:#8b7b62;box-shadow:none;cursor:not-allowed}
 .ylk-aks-btn.ylk-kart-btn{padding:6px 8px;font:700 12px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.15px;margin-top:8px;font-variant-numeric:tabular-nums}
 .guv-svg-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
