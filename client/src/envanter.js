@@ -635,8 +635,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ NADİR ÖZELLİK: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
         : '';
       tooltip.innerHTML = `
-        <div class="tt-ust-esya">
-          <div class="tt-buyuk-ikon kalite-${kalite}">${esyaIkonSVG(esya)}</div>
+        <div class="tt-ust-esya top-vitrin">
+          <div class="tt-buyuk-ikon top-buyuk kalite-${kalite}">${esyaIkonSVG(esya)}</div>
           <div>
             <div class="tt-baslik"><b style="color:${esya.renkKod}">${esya.ad}</b></div>
             <div class="tt-kademe" style="color:${esya.renkKod}">${esya.etiket} · ${esya.para === 'inci' ? '2 Top = 1 Gülle' : '3 Top = 1 Gülle'}</div>
@@ -754,6 +754,26 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       ${kilitNot}
       <div class="tt-aciklama" style="margin-top:8px">${paket.aciklama}</div>`;
     tooltipKonumla(e, 'genis-yelken');
+  }
+  function guverteTooltipGoster(sv, e) {
+    const k = GUVERTE_KADEMELER.find(x => x.sv === Number(sv));
+    if (!k) { tooltipGizle(); return; }
+    const inciMi = k.sv === 2;
+    const img = inciMi ? guverteInciImg : guverteAhsapImg;
+    const fiyatTxt = inciMi ? `${k.fiyat.toLocaleString('tr-TR')} İnci` : `${k.fiyat.toLocaleString('tr-TR')} Altın`;
+    tooltip.innerHTML = `
+      <div class="tt-ust-esya">
+        <div class="tt-buyuk-ikon guv-buyuk" style="border-color:${k.renkKod}"><img src="${img}" alt="${k.ad}" style="width:100%;height:100%;object-fit:cover;filter:none"></div>
+        <div>
+          <div class="tt-baslik"><b style="color:${k.renkKod}">${inciMi ? '★ ' : ''}${k.ad}</b></div>
+          <div class="tt-kademe" style="color:${inciMi ? '#8ceeff' : '#ffe08a'}">${fiyatTxt}</div>
+        </div>
+      </div>
+      <div class="tt-satir"><span>Top Yeri</span><b style="color:#ffe28a">+${k.topEk} (+${k.solEk} Sol · +${k.sagEk} Sağ)</b></div>
+      <div class="tt-satir"><span>Hız</span><b style="color:#8ef0ba">+%${k.hizYuzde}</b></div>
+      <div class="tt-satir"><span>Gövde Canı</span><b style="color:#ffd89a">+%${k.hpYuzde}</b></div>
+      <div class="tt-satir"><span>Hasar Engelleme</span><b style="color:#8ceeff">%${k.hasarEngel}</b></div>`;
+    tooltipKonumla(e);
   }
   function kilitTooltipGoster(grup, idx, e) {
     const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte [B]' : idx < 8 ? 'Savaş Kalyonu veya 🛡 Ek Güverte [B]' : idx < 10 ? '★ ELİT GEMİ (25 Top) veya 🛡 Ek Güverte' : '🛡 10 Seviye Ek Güverte [B] (+10/+20 Borda)';
@@ -1295,13 +1315,15 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       ? `<div style="margin-bottom:6px;padding:7px 11px;border-radius:5px;background:linear-gradient(90deg,rgba(98,22,18,.92),rgba(42,12,10,.94));border:1.5px solid #ff7864;color:#ffe4c8;font:600 12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center">⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın. Tersane <b>[B]</b> üzerinden <b>ELİT GEMİ</b> alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin kilidini aç.</div>`
       : '';
 
+    const bakiyeAltin = profil?.veri?.altin || 0;
     floatVitrinEl.innerHTML = `
       ${elitUyari}
       <div class="ylk-ust">
         <div class="ylk-ust-sol">
-          <span class="ylk-etiket">${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelken</span>
-          <span class="ylk-ust-bilgi">İnci: <b class="ylk-inci-deger">${bakiyeInci.toLocaleString('tr-TR')}</b></span>
-          <span class="ylk-ust-ayrac">·</span>
+          <div class="aoe-mini-bar">
+            <div class="aoe-bolme"><div class="aoe-ikon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/><path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/></svg></div><div><span class="aoe-etiket">Altın</span><span class="aoe-deger">${bakiyeAltin.toLocaleString('tr-TR')}</span></div></div>
+            <div class="aoe-bolme"><div class="aoe-ikon inci"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/><ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/></svg></div><div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci">${bakiyeInci.toLocaleString('tr-TR')}</span></div></div>
+          </div>
           <span class="ylk-ust-bilgi">Gemi: <b class="ylk-gemi-deger">${aktifKap.gemiAd}</b></span>
         </div>
         <div class="ylk-filtreler">
@@ -1780,7 +1802,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     get aktifKap() { return aktifKap; },
     acKapa, ciz, floatVitrinAc, paketTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
     gemiKapasiteAyarla, toplariFulle, yelkenleriFulle, sifirlaAdmin,
-    tooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
+    tooltipGoster, guverteTooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
     kutular: () => kutular
   };
 }

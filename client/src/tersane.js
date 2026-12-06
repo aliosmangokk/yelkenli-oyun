@@ -293,7 +293,28 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function bakiyeCiz() {
     const v = profil.veri;
-    if (bakiyeEl) bakiyeEl.innerHTML = `<span class="ter-bak-item">Altın <b>${v.altin.toLocaleString('tr-TR')}</b></span><span class="ter-bak-item">İnci <b class="inci">${v.inci.toLocaleString('tr-TR')}</b></span><span class="ter-bak-item">${v.seviye}. Seviye <b>${rutbeAdi(v.seviye)}</b></span>`;
+    if (bakiyeEl) bakiyeEl.innerHTML = `
+      <div class="aoe-mini-bar">
+        <div class="aoe-bolme">
+          <div class="aoe-ikon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/>
+              <circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/>
+              <path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div><span class="aoe-etiket">Altın</span><span class="aoe-deger">${v.altin.toLocaleString('tr-TR')}</span></div>
+        </div>
+        <div class="aoe-bolme">
+          <div class="aoe-ikon inci">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/>
+              <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
+            </svg>
+          </div>
+          <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci">${v.inci.toLocaleString('tr-TR')}</span></div>
+        </div>
+      </div>`;
   }
 
   function ciz() {
@@ -481,26 +502,16 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : siraAcik ? '#e2c488' : '#7b6b52';
         const durumTxt = sv === 2 ? 'İnci' : sv === 1 ? 'Ahşap' : siraAcik ? 'Açık' : 'Kilitli';
         const durumCls = sv === 2 ? 'takili' : sv === 1 ? 'acik' : siraAcik ? 'al' : '';
-        const pips = `<span class="ylk-pip${sv >= 1 ? ' dolu' : ''}"></span><span class="ylk-pip${sv >= 2 ? ' dolu inci' : ''}"></span>`;
-        const altStat = sv === 2
-          ? '+2/+2 Top · +%2 Hız · +%4 Can · %1.25'
-          : sv === 1
-          ? '+1/+1 Top · +%1 Hız · +%2 Can · %0.5'
-          : kilitli
-          ? `Önce ${idx}. Seviye`
-          : 'Ahşap veya İnci Seç';
-        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-guv-sec="${idx}" style="--renk:${renk}">
+        const hoverAttr = sv >= 1 ? ` data-guv-hover="${sv}"` : '';
+        return `<button type="button" class="ylk-kart guv-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${kilitli ? ' kilitli' : ''}" data-guv-sec="${idx}"${hoverAttr} style="--renk:${renk}">
           <div class="ylk-kart-ust">
-            <b style="color:${renk}">${idx + 1}. Seviye</b>
+            <b style="color:${renk}">${idx + 1}. Güverte</b>
             <span class="ylk-durum ${durumCls}">${durumTxt}</span>
           </div>
           <div class="ylk-kare">
             ${guverteGorsel(sv, kilitli)}
             ${kilitli ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
           </div>
-          <div class="ylk-pips">${pips}</div>
-          <div class="ylk-ad">${idx + 1}. Güverte</div>
-          <div class="ylk-alt">${altStat}</div>
         </button>`;
       }).join('');
 
@@ -508,68 +519,70 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const sSv = guv.duzeltilmis[sIdx];
       const sAcik = sIdx === 0 || guv.duzeltilmis[sIdx - 1] >= 1;
       const sRenk = sSv === 2 ? inciK.renkKod : sSv === 1 ? ahsapK.renkKod : '#e2c488';
-      const sDurumAd = sSv === 2 ? 'İnci Güverte (Zirve)' : sSv === 1 ? 'Ahşap Güverte Kurulu' : sAcik ? 'Kuruluma Hazır' : `Kilitli · Önce ${sIdx}. Seviye Güverteyi Kur`;
+      const sDurumAd = sSv === 2 ? 'İnci Kurulu' : sSv === 1 ? 'Ahşap Kurulu' : sAcik ? 'Kuruluma Hazır' : `Önce ${sIdx}. Güverte`;
       const ahsapPasif = !sAcik || sSv >= 1 || v.altin < ahsapK.fiyat;
       const inciPasif = !sAcik || sSv >= 2 || v.inci < inciK.fiyat;
 
       icerik.innerHTML = `
-        <div class="ter-ust-not">
-          <b>🛡 10 Seviye Ek Güverte Sistemi (${guv.kuruluSayi}/10 Kurulu)</b> — 1. Seviyeden 10. Seviyeye kadar sırayla kurulur.
-          Aktif Toplam: <b style="color:#ffe28a">+${guv.solEk} Sol / +${guv.sagEk} Sağ Top</b>
-          · <b style="color:#8ef0ba">+%${guv.hizYuzde} Hız</b>
-          · <b style="color:#ffd89a">+%${guv.hpYuzde} Gövde Canı</b>
-          · <b style="color:#8ceeff">%${guv.hasarEngel} Hasar Engelleme</b>
-        </div>
-        <div class="ylk-track" style="padding:10px 4px">${kartlar}</div>
-        <div class="ylk-detay guv-detay" style="--renk:${sRenk};margin-top:8px">
-          <span class="ylk-det-arma">✦</span>
-          <div class="ylk-detay-kare">${guverteGorsel(sSv, !sAcik && sSv === 0)}</div>
-          <div class="ylk-detay-orta">
-            <div class="ylk-detay-bas">
-              <b style="color:${sRenk}">${sIdx + 1}. Güverte</b>
-              <span class="ylk-etiket" style="border-color:${sRenk};color:${sRenk}">${sIdx + 1}. Seviye</span>
-              <span class="ylk-kumas-rozet" style="border-color:${sRenk};color:${sRenk}">${sDurumAd}</span>
-            </div>
-            <div class="guv-secenekler">
-              <div class="guv-sec-kart${sSv === 1 ? ' aktif' : ''}">
-                <div class="guv-sec-ust">
-                  <b style="color:${ahsapK.renkKod}">${ahsapK.ad}</b>
-                  <span class="guv-fiyat altin">${ahsapK.fiyat.toLocaleString('tr-TR')} Altın</span>
+        <div class="guv-duzen">
+          <div class="guv-sol">
+            <div class="ylk-track guv-track">${kartlar}</div>
+            <div class="ylk-detay guv-detay" style="--renk:${sRenk}">
+              <span class="ylk-det-arma">✦</span>
+              <div class="ylk-detay-kare guv-det-kare">${guverteGorsel(sSv, !sAcik && sSv === 0)}</div>
+              <div class="ylk-detay-orta">
+                <div class="ylk-detay-bas" style="margin-bottom:8px">
+                  <b style="color:${sRenk}">${sIdx + 1}. Güverte</b>
+                  <span class="ylk-kumas-rozet" style="border-color:${sRenk};color:${sRenk}">${sDurumAd}</span>
                 </div>
-                <div class="guv-sec-stat">Borda <b>+1 Top</b> · Hız <b>+%1</b> · Gövde Canı <b>+%2</b> · Hasar Engel <b>%0.5</b></div>
-                <button type="button" class="ylk-aks-btn ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="1" ${ahsapPasif ? 'disabled' : ''}>
-                  ${sSv >= 2 ? '✓ Üst Kademe Kurulu' : sSv === 1 ? '✓ Ahşap Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Seviye` : `Ahşap Güverte Al (${ahsapK.fiyat.toLocaleString('tr-TR')} Altın)`}
-                </button>
-              </div>
-              <div class="guv-sec-kart inci${sSv === 2 ? ' aktif' : ''}">
-                <div class="guv-sec-ust">
-                  <b style="color:${inciK.renkKod}">★ ${inciK.ad}</b>
-                  <span class="guv-fiyat inci">${inciK.fiyat.toLocaleString('tr-TR')} İnci</span>
+                <div class="guv-btn-satir">
+                  <button type="button" class="ylk-aks-btn ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="1" data-guv-hover="1" ${ahsapPasif ? 'disabled' : ''}>
+                    ${sSv >= 2 ? '✓ Üst Kademe' : sSv === 1 ? '✓ Ahşap Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Güverte` : `Ahşap Güverte Al (${ahsapK.fiyat.toLocaleString('tr-TR')} Altın)`}
+                  </button>
+                  <button type="button" class="ylk-aks-btn inci ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="2" data-guv-hover="2" ${inciPasif ? 'disabled' : ''}>
+                    ${sSv === 2 ? '★ İnci Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Güverte` : sSv === 1 ? `İnci Güverteye Yükselt (${inciK.fiyat.toLocaleString('tr-TR')} İnci)` : `İnci Güverte Al (${inciK.fiyat.toLocaleString('tr-TR')} İnci)`}
+                  </button>
                 </div>
-                <div class="guv-sec-stat">Borda <b>+2 Top</b> · Hız <b>+%2</b> · Gövde Canı <b>+%4</b> · Hasar Engel <b>%1.25</b></div>
-                <button type="button" class="ylk-aks-btn inci ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="2" ${inciPasif ? 'disabled' : ''}>
-                  ${sSv === 2 ? '★ İnci Güverte Kurulu' : !sAcik ? `🔒 Önce ${sIdx}. Seviye` : sSv === 1 ? `İnci Güverteye Yükselt (${inciK.fiyat.toLocaleString('tr-TR')} İnci)` : `İnci Güverte Al (${inciK.fiyat.toLocaleString('tr-TR')} İnci)`}
-                </button>
               </div>
             </div>
           </div>
+          <aside class="guv-ozet-panel">
+            <div class="guv-ozet-bas">
+              <b>Toplam Kazanım</b>
+              <span class="ylk-durum acik">${guv.kuruluSayi}/10</span>
+            </div>
+            <div class="guv-ozet-satir"><span>Top Yeri</span><b style="color:#ffe28a">+${guv.topEk}</b></div>
+            <div class="guv-ozet-alt">(${guv.solEk} Sol · ${guv.sagEk} Sağ)</div>
+            <div class="guv-ozet-satir"><span>Hız</span><b style="color:#8ef0ba">+%${guv.hizYuzde}</b></div>
+            <div class="guv-ozet-satir"><span>Gövde Canı</span><b style="color:#ffd89a">+%${guv.hpYuzde}</b></div>
+            <div class="guv-ozet-satir"><span>Hasar Engelleme</span><b style="color:#8ceeff">%${guv.hasarEngel}</b></div>
+            <div class="guv-ozet-ipucu">Detay için Ahşap veya İnci butonunun üzerine gel.</div>
+          </aside>
         </div>`;
       icerik.querySelectorAll('[data-guv-sec]').forEach(b => b.addEventListener('click', () => {
         seciliGuverteIdx = Number(b.dataset.guvSec);
+        env.tooltipGizle?.();
         ciz();
       }));
+      icerik.querySelectorAll('[data-guv-hover]').forEach(el => {
+        const hSv = Number(el.dataset.guvHover);
+        el.addEventListener('mouseenter', e => env.guverteTooltipGoster?.(hSv, e));
+        el.addEventListener('mousemove', e => env.guverteTooltipGoster?.(hSv, e));
+        el.addEventListener('mouseleave', () => env.tooltipGizle?.());
+      });
       icerik.querySelectorAll('[data-guv-slot]').forEach(b => b.addEventListener('click', () => {
         const slotIdx = Number(b.dataset.guvSlot);
         const hedefSv = Number(b.dataset.guvSv);
         const sonuc = profil.guverteAl(slotIdx, hedefSv);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
+        env.tooltipGizle?.();
         sesSat?.();
         guverteDegisti?.(sonuc.guverteler);
         ekonomiGuncelle?.();
         const sonraki = sonuc.guverteler.findIndex(x => x === 0);
         if (sonraki >= 0 && hedefSv === 2) seciliGuverteIdx = sonraki;
         else if (sonraki >= 0 && slotIdx + 1 < GUVERTE_SAYISI && sonuc.guverteler[slotIdx + 1] === 0) seciliGuverteIdx = slotIdx + 1;
-        bildir(`🛡 ${slotIdx + 1}. Seviye ${sonuc.kademe.ad} kuruldu! (+${sonuc.kademe.solEk}/+${sonuc.kademe.sagEk} Top · +%${sonuc.kademe.hizYuzde} Hız · +%${sonuc.kademe.hpYuzde} Can · %${sonuc.kademe.hasarEngel} Engel)`, sonuc.kademe.renkKod);
+        bildir(`🛡 ${slotIdx + 1}. Güverte (${sonuc.kademe.ad}) kuruldu!`, sonuc.kademe.renkKod);
         ciz();
       }));
     } else if (sekme === 'yelken') {
