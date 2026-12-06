@@ -922,7 +922,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.sh = 0;
   E.cd -= dt;
   const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
-  const menzil = E.tip === 'boss' ? AYAR.menzilMax + 8 : E.tip === 'buyuk' ? AYAR.menzilMax : E.tip === 'kraken' ? 62 : AYAR.menzilMax - 5;
+  const menzil = E.tip === 'boss' ? 110 : E.tip === 'buyuk' ? AYAR.menzilMax : E.tip === 'kraken' ? 62 : AYAR.menzilMax - 5;
   const uygun = !tasmaAsildi && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed < menzil && ed > 14;
   if (E.tip === 'tuccar' && E.hp >= E.maxHp) return null;
 

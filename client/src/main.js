@@ -144,7 +144,7 @@ function npcNesneKur(t, ph = 0) {
       maxCan: t.maxHp || 100,
       bossId: t.id || '',
       unvan: t.id === 'donmus_amiral_boss' ? '👑 SV.9 GECE YARISI BÜYÜK BOSS'
-        : t.id === 'karli_fiyort_boss' ? '❄️ SV.8 KARLI BOSS'
+        : t.id === 'karli_fiyort_boss' ? '❄️ SV.8 FİYORT HAKİMİ'
         : (t.tip === 'boss' ? `☠️ SV.${t.sv || 8} AMİRAL BOSS` : '')
     }),
     kalkan: kalkanBalonu(S, aile ? aile.halkaRenk : t.tip === 'boss' ? 0xffb838 : 0xff4a3a)

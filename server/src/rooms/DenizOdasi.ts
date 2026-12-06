@@ -3042,7 +3042,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bossSayac: 0,
       npcId: kb.id,
       mesaj: tetikleyenAd
-        ? `❄️ ${tetikleyenAd} KARLI BOSS'U ÇAĞIRDI: SV.${kb.sv} ${kb.ad.toLocaleUpperCase('tr-TR')} (${kb.maxHp.toLocaleString('tr-TR')} HP · %66 Tasarım Hediyesi!)`
+        ? `❄️ ${tetikleyenAd}, SV.${kb.sv} ${kb.ad.toLocaleUpperCase('tr-TR')}'NU ÇAĞIRDI! (${kb.maxHp.toLocaleString('tr-TR')} HP · %66 Tasarım Hediyesi!)`
         : `❄️ 25/25 FİYORT MUHAFIZI! SV.${kb.sv} ${kb.ad.toLocaleUpperCase('tr-TR')} FİYORTA İNDİ! (${kb.maxHp.toLocaleString('tr-TR')} HP · En çok hasar & son vuruşa %66 tasarım!)`
     });
     return true;
