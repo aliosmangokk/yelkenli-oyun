@@ -1,4 +1,10 @@
 import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
+import {
+  atisModuAl, atisModuSec, v2SpaceAktifMi,
+  V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi
+} from './atisMekanik.js';
+
+export { atisModuAl, v2SpaceAktifMi, V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi };
 
 // Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + Güverte G1 Sistemi)
 // · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 74m) → Altın Top (Sv.2 · 1.400 Altın · 82m) → İnci Top (Sv.3 · 45 İnci · 108m · +%8 Zırh Delme)
@@ -75,15 +81,18 @@ export const TOP_KATEGORILER = [
   }
 ];
 
-// 3 Kademeli Top Sistemi (AGENTS.md §3: Altın Top 82m/%80 · İnci Top 108m/%80 · Yarım menzil +%25 Kritik & +%15 Kritik Hasar):
-// · Sv.1 Demir Top: 350 Altın   · Hasar 2.50 · Dolum 2.80s · Menzil 74m  · İsabet %80 · Kritik %8  · 3 top = 1 gülle
-// · Sv.2 Altın Top: 1.400 Altın · Hasar 3.40 · Dolum 2.55s · Menzil 82m  · İsabet %80 · Kritik %14 · 3 top = 1 gülle
-// · Sv.3 İnci Top:  45 İnci     · Hasar 4.50 · Dolum 2.40s · Menzil 108m · İsabet %80 · Kritik %22 · +%8 Zırh Delme · 2 top = 1 gülle
-export const TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.50, dolum: 2.80, menzil: 74,  isabet: 80, kritik: 8.0,  zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
-  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 3.40, dolum: 2.55, menzil: 82,  isabet: 80, kritik: 14.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 3, para: 'inci',  fiyat: 45,   ad: 'İnci Top',  hasar: 4.50, dolum: 2.40, menzil: 108, isabet: 80, kritik: 22.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
-];
+// 3 Kademeli Top Sistemi (V2 Space Varsayılan · V1 QWE Arşivli — shared/atisMekanik.js):
+// · Sv.1 Demir Top: 350 Altın   · Hasar 2.20 · Dolum 4.00s · Menzil 70m  · İsabet %50 · ±%15 Sapma · Kritik %8
+// · Sv.2 Altın Top: 1.400 Altın · Hasar 2.60 · Dolum 3.00s · Menzil 90m  · İsabet %65 · ±%15 Sapma · Kritik %14
+// · Sv.3 İnci Top:  45 İnci     · Hasar 3.00 · Dolum 2.00s · Menzil 130m · İsabet %75 · ±%15 Sapma · Kritik %22 · +%8 Zırh Delme
+export const TOP_SEVIYELER = (v2SpaceAktifMi() ? V2_TOP_SEVIYELER : V1_TOP_SEVIYELER).map(s => ({ ...s }));
+
+export function ekipmanAtisModuUygula(mod = 'v2') {
+  const secilen = atisModuSec(mod);
+  const kaynak = secilen === 'v2' ? V2_TOP_SEVIYELER : V1_TOP_SEVIYELER;
+  TOP_SEVIYELER.splice(0, TOP_SEVIYELER.length, ...kaynak.map(s => ({ ...s })));
+  return secilen;
+}
 
 // Nadir şanslı özellikler (%6-%10 şansla topa eklenir; Can Çalma ve Zırh Delme küresel tavanı %9!)
 export const TOP_OZELLIKLER = [
@@ -382,7 +391,7 @@ export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzel
     kategori: 'denge',
     katAd: s.ad,
     katKisa: s.sv === 3 ? 'İnci' : s.sv === 2 ? 'Altın' : 'Demir',
-    stil: s.sv === 3 ? '108m tam menzil, yüksek hasar ve +%8 zırh delme' : s.sv === 2 ? '82m dengeli ana savaş borda topu' : 'Ekonomik başlangıç borda topu',
+    stil: s.sv === 3 ? `${s.menzil}m tam menzil, ${s.dolum} sn hızlı dolum ve +%8 zırh delme` : s.sv === 2 ? `${s.menzil}m dengeli savaş topu (${s.dolum} sn dolum)` : `${s.menzil}m ekonomik başlangıç topu (${s.dolum} sn dolum)`,
     ad: s.ad,
     renk: s.sv === 3 ? '#2c5b7c' : s.sv === 2 ? '#85642e' : '#57626e',
     kenar: s.renkKod,
@@ -392,6 +401,7 @@ export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzel
     dolum: s.dolum,
     menzil: s.menzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0),
     isabet: s.isabet,
+    sapma: s.sapma ?? 15,
     kritik: +(s.kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0)).toFixed(1),
     canCalma: ozellik?.id === 'canCalma' ? ozellik.deger : 0,
     zirhDelme: Math.min(14, (s.zirhDelmeBaz || 0) + (ozellik?.id === 'zirhDelme' ? ozellik.deger : 0)),
@@ -428,6 +438,7 @@ export function topStatYenile(t) {
       dolum: s.dolum,
       menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
       isabet: s.isabet,
+      sapma: s.sapma ?? 15,
       kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1),
       canCalma: t.ozellik?.id === 'canCalma' ? Math.min(9, t.ozellik.deger) : (t.canCalma || 0),
       zirhDelme: Math.min(14, (s.zirhDelmeBaz || 0) + (t.ozellik?.id === 'zirhDelme' ? Math.min(6, t.ozellik.deger) : 0)),
@@ -477,23 +488,114 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const zirhDelme = Math.min(14, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
 
   // Havadaki gülle kalabalığını önleyen kural:
-  // Her 3 Demir/Altın top için 1 gülle · Her 2 İnci top için 1 gülle (toplam hasar aynen korunur!)
+  // · V2 Space: Her 10 top için 1 görsel gülle (10→1, 20→2, ..., 60→6, 70→7)
+  // · V1 QWE:   Her 3 Demir/Altın top için 1 gülle · Her 2 İnci top için 1 gülle
   const inciSayi = toplar.filter(t => t.para === 'inci' || (t.sv || 1) >= 3).length;
   const altinSayi = toplar.length - inciSayi;
-  const gulleSayi = Math.max(1, Math.min(8, Math.round(altinSayi / 3 + inciSayi / 2)));
-  const yogunluk = kapasite <= 5 ? 1.20 : 1.0;
-  const gulleHasar = Math.max(3, Math.round((toplamHasar * yogunluk) / gulleSayi));
+  const gulleSayi = v2SpaceAktifMi()
+    ? v2GorselGulleSayisi(adet)
+    : Math.max(1, Math.min(8, Math.round(altinSayi / 3 + inciSayi / 2)));
+  const yogunluk = (!v2SpaceAktifMi() && kapasite <= 5) ? 1.20 : 1.0;
+  const gulleHasar = Math.max(2, Math.round((toplamHasar * yogunluk) / Math.max(1, gulleSayi)));
 
   return {
     adet, kapasite,
     toplamHasar: Math.round(toplamHasar * yogunluk),
     gulleSayi, gulleHasar,
-    dolum: +(kapasite <= 5 ? ortDolum * 1.35 : ortDolum).toFixed(2),
+    dolum: +((!v2SpaceAktifMi() && kapasite <= 5) ? ortDolum * 1.35 : ortDolum).toFixed(2),
     menzil: ortMenzil,
     isabet: ortIsabet,
     kritik: ortKritik,
     canCalma,
     zirhDelme
+  };
+}
+
+// V2 Space Mekaniği: Gemideki tüm takılı topları kademelerine (Demir=4s · Altın=3s · İnci=2s) göre ayrı döngülere ayırır!
+export function kademeStatHesapla(toplar, sv = 1) {
+  const baz = TOP_SEVIYELER[Math.max(0, Math.min(2, sv - 1))] || TOP_SEVIYELER[0];
+  const adet = toplar.length;
+  if (adet === 0) {
+    return {
+      sv: baz.sv, ad: baz.ad, adet: 0, toplamHasar: 0, gulleSayi: 0, gulleHasar: 0,
+      dolum: baz.dolum, menzil: baz.menzil, isabet: baz.isabet, sapma: 15, kritik: baz.kritik,
+      canCalma: 0, zirhDelme: baz.zirhDelmeBaz || 0
+    };
+  }
+  let toplamHasar = 0, topMenzil = 0, topKritik = 0, topCan = 0, maxCan = 0, topZirh = 0, maxZirh = 0;
+  for (let i = 0; i < adet; i++) {
+    const t = toplar[i];
+    toplamHasar += (t.hasar ?? baz.hasar);
+    topMenzil += (t.menzil ?? baz.menzil);
+    topKritik += (t.kritik ?? baz.kritik);
+    const c = t.canCalma || 0;
+    topCan += c;
+    if (c > maxCan) maxCan = c;
+    const z = t.zirhDelme ?? (baz.zirhDelmeBaz || 0);
+    topZirh += z;
+    if (z > maxZirh) maxZirh = z;
+  }
+  const gulleSayi = v2GorselGulleSayisi(adet);
+  const canCalma = Math.min(9, +(Math.max(topCan / adet, maxCan * 0.35)).toFixed(1));
+  const zirhDelme = Math.min(14, +(Math.max(topZirh / adet, maxZirh * 0.35)).toFixed(1));
+  return {
+    sv: baz.sv,
+    ad: baz.ad,
+    adet,
+    toplamHasar: +toplamHasar.toFixed(2),
+    gulleSayi,
+    gulleHasar: Math.max(2, Math.round(toplamHasar / Math.max(1, gulleSayi))),
+    dolum: baz.dolum,
+    menzil: Math.round(topMenzil / adet),
+    isabet: baz.isabet,
+    sapma: 15,
+    kritik: +(topKritik / adet).toFixed(1),
+    canCalma,
+    zirhDelme
+  };
+}
+
+export function topGruplariHesapla(solListe = [], onListe = [], sagListe = []) {
+  const dListe = [], aListe = [], iListe = [];
+  const ekle = liste => {
+    if (!Array.isArray(liste)) return;
+    for (let i = 0; i < liste.length; i++) {
+      const t = liste[i];
+      if (!t) continue;
+      if (t.para === 'inci' || (t.sv || 1) >= 3) iListe.push(t);
+      else if ((t.sv || 1) === 2 || t.ad === 'Altın Top') aListe.push(t);
+      else dListe.push(t);
+    }
+  };
+  ekle(solListe);
+  ekle(onListe);
+  ekle(sagListe);
+
+  const demir = kademeStatHesapla(dListe, 1);
+  const altin = kademeStatHesapla(aListe, 2);
+  const inci  = kademeStatHesapla(iListe, 3);
+  const toplamAdet = demir.adet + altin.adet + inci.adet;
+  const maxMenzil = inci.adet > 0 ? inci.menzil : altin.adet > 0 ? altin.menzil : demir.adet > 0 ? demir.menzil : TOP_SEVIYELER[0].menzil;
+  const minMenzil = demir.adet > 0 ? demir.menzil : altin.adet > 0 ? altin.menzil : inci.adet > 0 ? inci.menzil : TOP_SEVIYELER[0].menzil;
+  const ortIsabet = toplamAdet > 0
+    ? Math.round((demir.isabet * demir.adet + altin.isabet * altin.adet + inci.isabet * inci.adet) / toplamAdet)
+    : TOP_SEVIYELER[0].isabet;
+  const ortKritik = toplamAdet > 0
+    ? +((demir.kritik * demir.adet + altin.kritik * altin.adet + inci.kritik * inci.adet) / toplamAdet).toFixed(1)
+    : TOP_SEVIYELER[0].kritik;
+
+  return {
+    demir,
+    altin,
+    inci,
+    toplamAdet,
+    toplamGulleSayi: v2GorselGulleSayisi(toplamAdet),
+    maxMenzil,
+    minMenzil,
+    ortIsabet,
+    ortKritik,
+    canCalma: Math.max(demir.canCalma, altin.canCalma, inci.canCalma),
+    zirhDelme: Math.max(demir.zirhDelme, altin.zirhDelme, inci.zirhDelme)
   };
 }
 

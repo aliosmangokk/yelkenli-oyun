@@ -9,6 +9,7 @@ export class KaptanSchema extends Schema {
   @type('uint16') batirilan: number = 0;
   @type('uint16') pvpSkor: number = 0;
   @type('uint16') pvpSeri: number = 0;
+  @type('uint16') kralKatiliPuan: number = 0;
   @type('uint16') bossHasar: number = 0;
   @type('uint16') korsanNami: number = 0;
   @type('uint16') maxHp: number = 120;
@@ -21,6 +22,7 @@ export class KaptanSchema extends Schema {
   @type('string') govdeBoya: string = ''; // Elit 3 renkli gövde boyası: "bitis|#govde|#guverte|#serit"
   @type('string') grupId: string = '';
   @type('string') muhur: string = '';
+  @type('string') seciliRozet: string = '';
   @type('boolean') buzTaci: boolean = false;
 }
 
@@ -55,7 +57,7 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.9.1';
+  @type('string') surum: string = '3.9.3';
   @type('string') harita: string = 'map1';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;

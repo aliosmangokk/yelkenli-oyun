@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { v2SpaceAktifMi } from '../../shared/atisMekanik.js';
 
-// Fare ve klavye: sağ tık = gidilecek yer, sol tık = düşmana kilitle, Q = sol borda ateş, W = ağır merkez ateş,
-// E = sağ borda ateş, R = kalkan, C = yakın bakış, K = kaplama (deneme), M = ses.
-// Online sürümde bu girdiler sunucuya "komut" olarak gönderilecek; şimdilik doğrudan yerel oyuna gidiyor.
+// Fare ve klavye:
+// · V2 Space Mekaniği (Varsayılan): Space = Oto-Saldırı Aç/Kapa, Sağ tık = Serbest seyir (düşman üstünde saldırı başlatır, suda seyrederken saldırıyı kesmez!), Sol tık = Hedef seç.
+// · V1 QWE Mekaniği (Arşivli): Q = Sol borda, W = Ağır merkez, E = Sağ borda.
 export function girdiKur(cv, kamera, olaylar) {
   const ray = new THREE.Raycaster(), zemin = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(0, .3);
   const durum = { fare: new THREE.Vector3(), sagBasili: false };
@@ -25,10 +26,11 @@ export function girdiKur(cv, kamera, olaylar) {
   addEventListener('keydown', e => {
     if (e.repeat) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.code === 'KeyQ') { e.preventDefault(); zemineIsin(); olaylar.ates(-1, durum.fare.clone()); }
-    if (e.code === 'KeyW') { e.preventDefault(); zemineIsin(); olaylar.ates(0, durum.fare.clone()); }
-    if (e.code === 'KeyE') { e.preventDefault(); zemineIsin(); olaylar.ates(1, durum.fare.clone()); }
+    if (e.code === 'KeyQ') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(-1, durum.fare.clone()); else olaylar.qweIpucu?.(); }
+    if (e.code === 'KeyW') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(0, durum.fare.clone()); else olaylar.qweIpucu?.(); }
+    if (e.code === 'KeyE') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(1, durum.fare.clone()); else olaylar.qweIpucu?.(); }
     if (e.code === 'Space') { e.preventDefault(); zemineIsin(); olaylar.otomatikAtes?.(durum.fare.clone()); }
+    if (e.code === 'KeyX') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
     if (e.code === 'KeyR' || e.code === 'Digit8') olaylar.tamir();
     if (e.code === 'KeyZ') olaylar.envanter();
     if (e.code === 'KeyB') olaylar.tersane?.();
@@ -40,6 +42,7 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'KeyC') olaylar.yakinlik();
     if (e.code === 'KeyN') olaylar.kaplama();
     if (e.code === 'KeyM') olaylar.dunyaHaritasi?.();
+    if (e.code === 'Tab') { e.preventDefault(); olaylar.pvpTablo?.(); }
     if (e.code === 'KeyU') olaylar.ses();
   });
   return { durum, guncelle: zemineIsin };

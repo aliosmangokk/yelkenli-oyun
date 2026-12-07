@@ -3,6 +3,8 @@
 // · Maksimum 22 Kaptanlık Puanı (KP): Sv.2–20 arası 19 KP + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 KP)
 // · Tüm ağaçta yalnızca 1 adet Efsanevi Mühür (Kademe 4) açılabilir; Zırh Delme & Can Çalma küresel tavanı %9!
 
+import { v2SpaceAktifMi, V1_SKILL_YAMA, V2_SKILL_YAMA } from './atisMekanik.js';
+
 export const MAX_KP = 22;
 export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
@@ -31,9 +33,9 @@ export const SKILL_DALLARI = [
     img: '/skill-ikon/volkan.webp',
     skiller: [
       {
-        id: 'I-1', dal: 'volkan', kademe: 1, max: 3, ad: 'Barut Kurutma', kisa: 'Hızlı Borda Dolumu',
-        degerler: ['%2.5 hızlı dolum', '%5.0 hızlı dolum', '%7.5 hızlı dolum'],
-        ozet: 'Sol (Q) ve Sağ (E) borda toplarının yeniden dolma süresini kalıcı olarak kısaltır.',
+        id: 'I-1', dal: 'volkan', kademe: 1, max: 3, ad: 'Barut Kurutma', kisa: 'Hızlı Top Dolumu',
+        degerler: ['%3.0 hızlı dolum', '%6.0 hızlı dolum', '%9.0 hızlı dolum'],
+        ozet: 'Gemideki Demir (4 sn), Altın (3 sn) ve İnci (2 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.',
         hikaye: 'Volkan Dökümhanesi fırınlarında nemi alınmış saf kara barut.'
       },
       {
@@ -49,22 +51,22 @@ export const SKILL_DALLARI = [
         hikaye: 'Çatışma uzadıkça gaza gelen topçu mürettebatının amansız naraları.'
       },
       {
-        id: 'I-4', dal: 'volkan', kademe: 2, max: 3, ad: 'İkiz Borda Dansı', kisa: 'Q → E Çapraz Hasar',
-        degerler: ['+%6 İkinci Borda', '+%12 İkinci Borda', '+%18 İkinci Borda'],
-        ozet: 'Bir bordayı ateşledikten sonraki 4.5 sn içinde karşı bordayı ateşlersen ikinci atış ek hasar vurur.',
-        hikaye: 'S-Manevrasıyla iki bordayı art arda konuşturan kaptan ustalığı.'
+        id: 'I-4', dal: 'volkan', kademe: 2, max: 3, ad: 'Usta Topçu Nişanı', kisa: '+%9 Top İsabeti',
+        degerler: ['+%3 İsabet', '+%6 İsabet', '+%9 İsabet'],
+        ozet: 'Tüm top kademelerinin (Demir %50 · Altın %65 · İnci %75) taban isabet yüzdesini artırarak manevra yapan rakiplere karşı ıskayı azaltır.',
+        hikaye: 'Dalgalı denizde bile hedef güverteyi şaşmayan kıdemli nişancılar.'
       },
       {
         id: 'I-5', dal: 'volkan', kademe: 3, max: 2, ad: 'Yakın İnfaz Yatağı', kisa: 'Yakın Kritik & Kalkan Kır',
         degerler: ['+%6 Krit · 1 sn Gecikme', '+%12 Krit · 2 sn Gecikme'],
-        ozet: 'Yarım menzilde kritik hasarın artar; canı %30 altındaki hedeflere vurduğun kritikler rakibin Kalkan (R) dolumunu geciktirir.',
+        ozet: 'Yarım menzilde kritik hasarın artar; canı %30 altındaki hedeflere vurduğun kritikler rakibin Kalkan (1) dolumunu geciktirir.',
         hikaye: 'Burnunun dibinden rakibin barut mahzenine inen son darbe.'
       },
       {
-        id: 'I-6', dal: 'volkan', kademe: 4, max: 1, muhur: true, ad: 'VOLKAN KIYAMETİ', kisa: '3 Yönlü Kor Patlaması',
+        id: 'I-6', dal: 'volkan', kademe: 4, max: 1, muhur: true, ad: 'VOLKAN KIYAMETİ', kisa: '4 Salvo Kor Patlaması',
         degerler: ['26 + Hedefin %7 Maks. Canı Kor Patlaması (14 sn bekleme)'],
-        ozet: '7 sn içinde aynı hedefe 3 farklı silahla (Q + W + E veya Zıpkın) vurduğunda büyük Kor Patlaması patlatır (NPC tavan 90) ve borda dolumunu 1.5 sn kısaltır.',
-        hikaye: 'Efsanevi Mühür — Kusursuz üç yönlü borda ritminin yıkıcı imzası.'
+        ozet: '10 sn içinde aynı hedefe 4 top salvosu isabet ettirdiğinde büyük Kor Patlaması patlatır (NPC tavan 90) ve tüm top dolumlarını 0.8 sn ileri sarar.',
+        hikaye: 'Efsanevi Mühür — Aralıksız yaylım ritminin hedefi küle çeviren imzası.'
       }
     ]
   },
@@ -96,10 +98,10 @@ export const SKILL_DALLARI = [
         hikaye: 'Keskin dönüş yapan geminin güvertesini ıskalayan düşman gülleleri.'
       },
       {
-        id: 'II-4', dal: 'lotus', kademe: 2, max: 3, ad: 'Fırtına Nefesi', kisa: 'Güçlü Rüzgâr (5)',
-        degerler: ['-1.5 sn · +%10 Dönüş', '-3.0 sn · +%20 Dönüş', '-4.5 sn · +%30 Dönüş'],
-        ozet: 'Rüzgâr Patlaması (5) bekleme süresini kısaltır ve aktifken dümen dönüşünü hızlandırır.',
-        hikaye: 'Ani fırtına hamlesiyle rakibin kör noktasına süzülme.'
+        id: 'II-4', dal: 'lotus', kademe: 2, max: 3, ad: 'Savaş Manevrası', kisa: 'Çatışmada Hız & Dönüş',
+        degerler: ['+%3 Hız · +%5 Dönüş', '+%6 Hız · +%10 Dönüş', '+%9 Hız · +%15 Dönüş'],
+        ozet: 'Aktif çatışmadayken (son 5 sn içinde ateş ettiğinde veya hasar aldığında) geminin seyir hızını ve dümen kıvraklığını artırır.',
+        hikaye: 'Gülle yağmuru altında bile keskin manevrayla hedef kaçıran kaptan.'
       },
       {
         id: 'II-5', dal: 'lotus', kademe: 3, max: 2, ad: 'Sisten Kıyı Hayaleti', kisa: 'Pusu & Kıyı Çevikliği',
@@ -137,27 +139,27 @@ export const SKILL_DALLARI = [
         hikaye: 'Savaştıkça ayakta kalan korkusuz borda dövüşçüleri.'
       },
       {
-        id: 'III-3', dal: 'demir', kademe: 2, max: 3, ad: 'Kusursuz Siper Ustası', kisa: 'Kalkan (R) Karşı Darbe',
+        id: 'III-3', dal: 'demir', kademe: 2, max: 3, ad: 'Kusursuz Siper Ustası', kisa: 'Kalkan (1) Karşı Darbe',
         degerler: ['-1.5 sn · %10 Yansıtma', '-3.0 sn · %18 Yansıtma', '-4.5 sn · %25 Yansıtma'],
-        ozet: 'Kalkan (R) ilk 0.75 sn içinde hasar emerse dolumu kısalır ve emilen hasarın bir kısmı sonraki bordana eklenir (maks +35).',
+        ozet: 'Kalkan (1) ilk 0.75 sn içinde hasar emerse dolumu kısalır ve emilen hasarın bir kısmı sonraki top salvona eklenir (maks +35).',
         hikaye: 'Fitil parıltısını okuyup son anda siper alan usta kaptan.'
       },
       {
-        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Çatışma Tamiri (8)',
+        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Çatışma Tamiri (R)',
         degerler: ['-1.5 sn · +%15 Verim', '-3.0 sn · +%30 Verim', '-4.5 sn · +%45 Verim'],
-        ozet: 'Tamir (8) bekleme süresini kısaltır ve ateş altındayken bile tamir verimini korur.',
+        ozet: 'Tamir (R) bekleme süresini kısaltır ve ateş altındayken bile tamir verimini korur.',
         hikaye: 'Gülle yağmuru altında bile gövde gediklerini kapatan başmarangozlar.'
       },
       {
         id: 'III-5', dal: 'demir', kademe: 3, max: 2, ad: 'Son Sancak Direnişi', kisa: 'Düşük Canda Zırh',
         degerler: ['%18 Hasar Azaltma (3 sn)', '%32 Hasar Azaltma (3 sn)'],
-        ozet: 'Canın %30 altına indiğinde 3 sn boyunca gelen hasarı azaltır ve borda dolumlarını 1 sn hızlandırır (45 sn bekleme).',
+        ozet: 'Canın %30 altına indiğinde 3 sn boyunca gelen hasarı azaltır ve tüm top dolumlarını 0.8 sn hızlandırır (45 sn bekleme).',
         hikaye: 'Sancak gemisi batmanın eşiğindeyken uyanan demir irade.'
       },
       {
         id: 'III-6', dal: 'demir', kademe: 4, max: 1, muhur: true, ad: 'ÖLÜMSÜZ ARMADA', kisa: '4 sn Ek Darbe & Şifa',
         degerler: ['Maks. Canın %5\'i kadar ek darbe ve şifa (10 sn bekleme)'],
-        ozet: 'Aktif çatışmada her 4 saniyede bir sonraki bordan hedefin canını oyarken seni aynı oranda iyileştirir.',
+        ozet: 'Aktif çatışmada her 4 saniyede bir sonraki top salvon hedefin canını oyarken seni aynı oranda iyileştirir.',
         hikaye: 'Efsanevi Mühür — Uzun düellolarda rakibi yıpratarak ezen amiral sancağı.'
       }
     ]
@@ -186,7 +188,7 @@ export const SKILL_DALLARI = [
       {
         id: 'IV-3', dal: 'kurukafa', kademe: 2, max: 3, ad: 'Mayın Tuzakçısı', kisa: 'Geniş Yavaşlatan Mayın',
         degerler: ['+%8 Çap · Yavaşlatma', '+%16 Çap · Yavaşlatma', '+%24 Çap · Yavaşlatma'],
-        ozet: 'Barut Fıçısı (6) 0.5 sn içinde kurulur, patlama alanı büyür ve vurduğu hedefi 2.5 sn %25 yavaşlatır.',
+        ozet: 'Barut Fıçısı (2) 0.5 sn içinde kurulur, patlama alanı büyür ve vurduğu hedefi 2.5 sn %25 yavaşlatır.',
         hikaye: 'Kuru Kafa Mağarası boğazlarının sinsi mayın tuzakları.'
       },
       {
@@ -202,9 +204,9 @@ export const SKILL_DALLARI = [
         hikaye: 'Kalabalık savaşta bir gemiyi batırıp diğerine dönen zafer sarhoşluğu.'
       },
       {
-        id: 'IV-6', dal: 'kurukafa', kademe: 4, max: 1, muhur: true, ad: 'ALTIN ŞELALE FERMANI', kisa: '5 Mühür & Zıpkın İşareti',
-        degerler: ['Maks 5 Ferman (+%10 Hasar) · İşaretli hedefe +%18 gerçek darbe'],
-        ozet: 'Elit zaferlerde biriken 5 Ferman doluyken (+%10 Hasar, +%7.5 Hız, +%25 Ganimet) Zıpkın hedefi 2.5 sn işaretler: ilk bordan +%18 gerçek darbe vurur.',
+        id: 'IV-6', dal: 'kurukafa', kademe: 4, max: 1, muhur: true, ad: 'ALTIN ŞELALE FERMANI', kisa: '5 Mühür & Açılış Darbesi',
+        degerler: ['Maks 5 Ferman (+%10 Hasar) · Açılış salvosuna +%18 gerçek darbe'],
+        ozet: 'Elit zaferlerde biriken 5 Ferman doluyken (+%10 Hasar, +%7.5 Hız, +%25 Ganimet) 8 sn ateş etmeden sonraki ilk açılış salvon hedefe +%18 gerçek darbe vurur.',
         hikaye: 'Efsanevi Mühür — Altın Şelale mahzeninin mühürlü korsan fermanı.'
       }
     ]
@@ -213,6 +215,14 @@ export const SKILL_DALLARI = [
 
 export const SKILL_LISTE = [MERKEZ_SKILL, ...SKILL_DALLARI.flatMap(d => d.skiller)];
 export const SKILL_BY_ID = Object.fromEntries(SKILL_LISTE.map(s => [s.id, s]));
+
+export function skillAtisModuUygula(mod = 'v2') {
+  const yama = mod === 'v1' ? V1_SKILL_YAMA : V2_SKILL_YAMA;
+  for (const [id, veri] of Object.entries(yama)) {
+    const s = SKILL_BY_ID[id];
+    if (s && veri) Object.assign(s, veri);
+  }
+}
 
 // Kaptan seviyesi (Sv.2..20 = 19 KP) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (>=18 kesim = +1'er KP) = Maks 22 KP
 export function kaptanlikPuaniHesapla(seviye = 1, aileKesilen = null) {
@@ -298,6 +308,7 @@ export function skillStatHesapla(skiller = {}) {
   const rIV1 = g('IV-1'), rIV2 = g('IV-2'), rIV3 = g('IV-3'), rIV4 = g('IV-4'), rIV5 = g('IV-5'), rIV6 = g('IV-6');
 
   const muhur = rI6 ? 'I-6' : rII6 ? 'II-6' : rIII6 ? 'III-6' : rIV6 ? 'IV-6' : '';
+  const v2 = v2SpaceAktifMi();
 
   return {
     // Merkez Kök (0)
@@ -306,10 +317,11 @@ export function skillStatHesapla(skiller = {}) {
     namCarpan: 1.05 + rIV4 * 0.15,
 
     // Dal I: Kızıl Barut
-    dolumAzalt: rI1 * 0.025,                       // 0 .. 0.075
+    dolumAzalt: v2 ? rI1 * 0.03 : rI1 * 0.025,     // V2: %3/%6/%9 tüm toplar · V1: %2.5/%5/%7.5
     zirhDelme: Math.min(9, rI2 * 3),               // 0 / 3 / 6 / 9 (%)
     gazapKritikBasi: [0, 1.5, 2.5, 3.5][rI3],      // 20 sn, maks 5 istif (0 .. 17.5%)
-    ikizBordaHasar: rI4 * 0.06,                    // 0 .. 0.18
+    topIsabetEk: v2 ? rI4 * 3 : 0,                 // V2 I-4: +%3 / +%6 / +%9 Top İsabeti
+    ikizBordaHasar: v2 ? 0 : rI4 * 0.06,           // V1 I-4: +%6 / +%12 / +%18 Q→E Çapraz Hasar
     yakinKritikEk: rI5 * 0.06,                     // 0 .. 0.12
     infazKalkanGecikme: rI5 * 1.0,                 // 0 / 1 / 2 sn
 
@@ -317,8 +329,10 @@ export function skillStatHesapla(skiller = {}) {
     donusYuzde: rII1 * 4,                          // 0 .. 12
     savasDisiHiz: rII2 * 5,                        // 0 .. 15
     kacinmaTavan: 20 + rII3 * 3,                   // 20 / 23 / 26 / 29
-    hizCdAzalt: rII4 * 1.5,                        // 0 .. 4.5 sn
-    hizDonusEk: rII4 * 10,                         // 0 .. 30
+    catismaHizEk: v2 ? rII4 * 3 : 0,               // V2 II-4: +%3 / +%6 / +%9 Çatışma Hızı
+    catismaDonusEk: v2 ? rII4 * 5 : 0,             // V2 II-4: +%5 / +%10 / +%15 Çatışma Dönüşü
+    hizCdAzalt: rII4 * 1.5,                        // V1 II-4: 0 .. 4.5 sn
+    hizDonusEk: rII4 * 10,                         // V1 II-4: 0 .. 30
     pusuMenzil: [0, 10, 18][rII5],                 // 0 / 10 / 18 m
     pusuKritik: [0, 15, 30][rII5],                 // 0 / 15 / 30 %
     kiyiDonus: [0, 10, 18][rII5],                  // 0 / 10 / 18 %

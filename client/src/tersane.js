@@ -20,6 +20,14 @@ export function profilKur({ bildir, sesSeviye }) {
     seviye: 1,
     xp: 0,
     batirilan: 0,
+    pvpBatirilan: 0,
+    kralKatiliPuan: 0,
+    kralKatiliSikke: 0,
+    enIyiPvpSeri: 0,
+    kirilanLiderSayisi: 0,
+    sahipRozetler: [],
+    seciliRozet: '',
+    sahipCellatYelken: false,
     korsanNami: 0,
     aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     skiller: { '0': 1 },
@@ -32,7 +40,7 @@ export function profilKur({ bildir, sesSeviye }) {
     yeniGorulmemis: { toplar: [], gemiler: [], yelkenler: [] },
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
-    cephane: { demir: 150, kar: 0, fici: 2 },
+    cephane: { demir: 150, kar: 0, zincir: 0, fici: 2 },
     gorevler: [],
     aktifHarita: 'map1',
     haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false },
@@ -50,7 +58,7 @@ export function profilKur({ bildir, sesSeviye }) {
       p = {
         ...p,
         ...ham,
-        cephane: { demir: 120, kar: 0, fici: 2, ...(ham.cephane || {}) },
+        cephane: { demir: 120, kar: 0, zincir: 0, fici: 2, ...(ham.cephane || {}) },
         aileKesilen: { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(ham.aileKesilen || {}) },
         haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false, ...(ham.haritaParcalari || {}) },
         skiller: { '0': 1, ...(ham.skiller || {}) }
@@ -63,6 +71,15 @@ export function profilKur({ bildir, sesSeviye }) {
       for (const g of p.kuzeyGorevler) if (typeof g.kabul !== 'boolean') g.kabul = !!(g.tamam || g.alindi || (g.ilerleme || 0) > 0);
       if (p.aktifHarita !== 'map2') p.aktifHarita = 'map1';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
+      if (typeof p.pvpBatirilan !== 'number') p.pvpBatirilan = 0;
+      if (typeof p.kralKatiliPuan !== 'number') p.kralKatiliPuan = 0;
+      if (typeof p.kralKatiliSikke !== 'number') p.kralKatiliSikke = 0;
+      if (typeof p.enIyiPvpSeri !== 'number') p.enIyiPvpSeri = 0;
+      if (typeof p.kirilanLiderSayisi !== 'number') p.kirilanLiderSayisi = 0;
+      if (!Array.isArray(p.sahipRozetler)) p.sahipRozetler = [];
+      if (typeof p.seciliRozet !== 'string') p.seciliRozet = '';
+      if (typeof p.sahipCellatYelken !== 'boolean') p.sahipCellatYelken = false;
+      if (typeof p.cephane.zincir !== 'number') p.cephane.zincir = 0;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
       if (!p.yeniGorulmemis || typeof p.yeniGorulmemis !== 'object') p.yeniGorulmemis = { toplar: [], gemiler: [], yelkenler: [] };
@@ -384,6 +401,83 @@ export function profilKur({ bildir, sesSeviye }) {
       return { ok: true, zipkin: z };
     },
     govdeBoyaAyarla(boya) { p.govdeBoya = boya ? { ...boya } : null; kaydet(); },
+    sikkeEkle(n) {
+      const m = Math.max(0, Math.round(Number(n) || 0));
+      if (m <= 0) return;
+      p.kralKatiliSikke = (p.kralKatiliSikke || 0) + m;
+      p.kralKatiliPuan = (p.kralKatiliPuan || 0) + m;
+      kaydet();
+    },
+    pvpZaferKaydet({ aticiSeri = 0, kirilanSeri = 0, kazanilanSikke = 0 } = {}) {
+      p.pvpBatirilan = (p.pvpBatirilan || 0) + 1;
+      if (aticiSeri > (p.enIyiPvpSeri || 0)) p.enIyiPvpSeri = aticiSeri;
+      if (kirilanSeri >= 3) p.kirilanLiderSayisi = (p.kirilanLiderSayisi || 0) + 1;
+      const sk = Math.max(0, Math.round(Number(kazanilanSikke) || 0));
+      if (sk > 0) {
+        p.kralKatiliSikke = (p.kralKatiliSikke || 0) + sk;
+        p.kralKatiliPuan = (p.kralKatiliPuan || 0) + sk;
+      }
+      kaydet();
+    },
+    zincirGulleAl(fiyat = 8, adet = 60) {
+      if ((p.kralKatiliSikke || 0) < fiyat) {
+        return { ok: false, hata: `Yetersiz bakiye! (${fiyat} Kral Katili Sikkesi gerekli)` };
+      }
+      p.kralKatiliSikke -= fiyat;
+      p.cephane.zincir = (p.cephane.zincir || 0) + adet;
+      kaydet();
+      return { ok: true, adet };
+    },
+    percinKitiAl(fiyat = 12, ekDayaniklilik = 5) {
+      if ((p.kralKatiliSikke || 0) < fiyat) {
+        return { ok: false, hata: `Yetersiz bakiye! (${fiyat} Kral Katili Sikkesi gerekli)` };
+      }
+      const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;
+      const canlar = guverteCanlariDuzelt(mevcut, p.guverteCanlar);
+      let onarilan = 0;
+      for (let i = 0; i < GUVERTE_SAYISI; i++) {
+        const sv = mevcut[i];
+        if (sv < 1) continue;
+        const tavan = GUVERTE_DAYANIKLILIK[sv] || 20;
+        if (canlar[i] < tavan) {
+          canlar[i] = Math.min(tavan, canlar[i] + ekDayaniklilik);
+          onarilan++;
+        }
+      }
+      if (onarilan === 0) {
+        return { ok: false, hata: 'Tüm kurulu güvertelerin dayanıklılığı zaten tam (veya kurulu güverten yok).' };
+      }
+      p.kralKatiliSikke -= fiyat;
+      p.guverteCanlar = canlar;
+      kaydet();
+      return { ok: true, onarilan };
+    },
+    rozetSatinAl(rozetId, fiyat = 25) {
+      if (!Array.isArray(p.sahipRozetler)) p.sahipRozetler = [];
+      if (p.sahipRozetler.includes(rozetId)) {
+        p.seciliRozet = p.seciliRozet === rozetId ? '' : rozetId;
+        kaydet();
+        return { ok: true, zaten: true, takili: p.seciliRozet === rozetId };
+      }
+      if ((p.kralKatiliSikke || 0) < fiyat) {
+        return { ok: false, hata: `Yetersiz bakiye! (${fiyat} Kral Katili Sikkesi gerekli)` };
+      }
+      p.kralKatiliSikke -= fiyat;
+      p.sahipRozetler.push(rozetId);
+      p.seciliRozet = rozetId;
+      kaydet();
+      return { ok: true, takili: true };
+    },
+    cellatYelkenAl(fiyat = 60) {
+      if (p.sahipCellatYelken) return { ok: true, zaten: true };
+      if ((p.kralKatiliSikke || 0) < fiyat) {
+        return { ok: false, hata: `Yetersiz bakiye! (${fiyat} Kral Katili Sikkesi gerekli)` };
+      }
+      p.kralKatiliSikke -= fiyat;
+      p.sahipCellatYelken = true;
+      kaydet();
+      return { ok: true };
+    },
     yelkenPaketiAl, yelkenKademeAl
   };
 }
@@ -863,7 +957,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         </div>`;
       }).join('');
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>⚔ 3 Kademeli Savaş Topları</b> — Başlangıçta <b>Demir Top</b> (350 Altın · 74m) ile tüm yuvalarını doldur, ardından <b>Altın Top</b> (1.400 Altın · 82m) ve elit <b>İnci Top</b> (45 İnci · 108m · +%8 Zırh Delme) ile zirveye çık!</div>
+        <div class="ter-ust-not"><b>⚔ 3 Kademeli Savaş Topları</b> — Başlangıçta <b>Demir Top</b> (${TOP_SEVIYELER[0].fiyat} Altın · ${TOP_SEVIYELER[0].menzil}m · %${TOP_SEVIYELER[0].isabet} İsabet · ${TOP_SEVIYELER[0].dolum}s) ile yuvalarını doldur, ardından <b>Altın Top</b> (${TOP_SEVIYELER[1].fiyat.toLocaleString('tr-TR')} Altın · ${TOP_SEVIYELER[1].menzil}m · %${TOP_SEVIYELER[1].isabet} İsabet · ${TOP_SEVIYELER[1].dolum}s) ve elit <b>İnci Top</b> (${TOP_SEVIYELER[2].fiyat} İnci · ${TOP_SEVIYELER[2].menzil}m · %${TOP_SEVIYELER[2].isabet} İsabet · ${TOP_SEVIYELER[2].dolum}s · +%8 Zırh Delme) ile zirveye çık!</div>
         <div class="ter-liste">${satirlar}</div>`;
       hoverBagla();
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {

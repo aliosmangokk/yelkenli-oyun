@@ -993,6 +993,10 @@ const _PVP_SKULL_SVG = {
   2: _pvpKurukafaUret('#faf0d7', '#f0be59', '#ff2b22', true, false),
   3: _pvpKurukafaUret('#fff7e2', '#ffd86b', '#ff1919', true, true)
 };
+const _MADALYON_ROZET_SVG = {
+  kral_katili: `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="4,17 7,9.5 10.5,13 13.5,10 17,13 20,9.5 20,17" fill="#ffd46e" stroke="#220c06" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 3 L13.4 13.5 L12 21.5 L10.6 13.5 Z" fill="#ff3e30"/><path d="M8.5 8 L15.5 8" stroke="#ffe7a8" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  buz_taci: `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="3.5,17.5 6.5,8.5 10,13 12,5 14,13 17.5,8.5 20.5,17.5" fill="#9eeeff" stroke="#082436" stroke-width="1.2" stroke-linejoin="round"/><polygon points="12,8 13.5,13 12,16.5 10.5,13" fill="#ffffff"/></svg>`
+};
 
 export function canCubuguKameraAyarla(kamera, katmanEl = null) {
   _canKamera = kamera;
@@ -1015,7 +1019,7 @@ export function canCubugu(_S, ayar = {}) {
   const katman = _canKatman || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
   const el = typeof document !== 'undefined' ? document.createElement('div') : null;
   let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, flasEl = null, altBarEl = null, altDolguEl = null;
-  let pvpArmaEl = null, pvpSkullEl = null, pvpSayiEl = null, sonPvpSeri = 0, sonPvpKademe = 0;
+  let pvpArmaEl = null, pvpSkullEl = null, pvpSayiEl = null, madalyonEl = null, sonPvpSeri = 0, sonPvpKademe = 0, sonRozet = '';
   const dostArma = tip === 'oyuncu' || tip === 'uzak';
   const armaSvg = dostArma
     ? `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.7,8.5 22,12 14.7,15.5 12,23 9.3,15.5 2,12 9.3,8.5" fill="#f0d8a2"/><circle cx="12" cy="12" r="2.7" fill="#15302c"/></svg>`
@@ -1076,6 +1080,7 @@ export function canCubugu(_S, ayar = {}) {
     pvpArmaEl = el.querySelector('.ge-pvp-arma');
     pvpSkullEl = el.querySelector('.ge-pvp-skull');
     pvpSayiEl = el.querySelector('.ge-pvp-sayi');
+    madalyonEl = el.querySelector('.ge-madalyon');
     adEl.textContent = ad;
     hpEl.textContent = tip === 'boss' ? `${maxCan.toLocaleString('tr-TR')} / ${maxCan.toLocaleString('tr-TR')}` : `${maxCan} / ${maxCan}`;
   }
@@ -1198,9 +1203,17 @@ export function canCubugu(_S, ayar = {}) {
     if (pvpSayiEl) pvpSayiEl.textContent = `×${sayi}`;
     pvpArmaEl.classList.add('aktif');
   };
+  const rozetAyarla = rozetId => {
+    const r = String(rozetId || '');
+    if (r === sonRozet || !madalyonEl) return;
+    sonRozet = r;
+    madalyonEl.classList.toggle('rozet-kral-katili', r === 'kral_katili');
+    madalyonEl.classList.toggle('rozet-buz-taci', r === 'buz_taci');
+    madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
+  };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, sil };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).

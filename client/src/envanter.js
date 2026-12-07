@@ -2,8 +2,8 @@ import { AYAR } from '../../shared/sim.js';
 import {
   MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
-  topUret, topStatYenile, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla,
-  elitSinifGemiMi, elitGemiyeSahipMi
+  topUret, topStatYenile, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla,
+  elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi
 } from '../../shared/ekipman.js';
 import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_demir.webp';
@@ -17,7 +17,7 @@ import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi };
+export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -558,10 +558,14 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   }
 
   function statlariBildir(ilk = false) {
+    const solDilim = takili.solToplar.slice(0, aktifKap.sol);
+    const sagDilim = takili.sagToplar.slice(0, aktifKap.sag);
+    const onDilim  = takili.onToplar.slice(0, aktifKap.on);
     const stat = {
-      sol: bordaStatHesapla(takili.solToplar.slice(0, aktifKap.sol), aktifKap.sol),
-      sag: bordaStatHesapla(takili.sagToplar.slice(0, aktifKap.sag), aktifKap.sag),
-      on:  bordaStatHesapla(takili.onToplar.slice(0, aktifKap.on), aktifKap.on),
+      sol: bordaStatHesapla(solDilim, aktifKap.sol),
+      sag: bordaStatHesapla(sagDilim, aktifKap.sag),
+      on:  bordaStatHesapla(onDilim, aktifKap.on),
+      gruplar: topGruplariHesapla(solDilim, onDilim, sagDilim),
       hizYuzde: yelkenHizHesapla(takili.yelkenler),
       donusYuzde: yelkenDonusHesapla(takili.yelkenler)
     };
@@ -677,7 +681,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
           </div>
         </div>
         ${adetSatir}
-        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar}</b></div>
+        <div class="tt-satir"><span>Top Başı Hasar</span><b>${esya.hasar} (±%${esya.sapma ?? 15})</b></div>
         <div class="tt-satir"><span>Dolum Süresi</span><b>${esya.dolum} sn</b></div>
         <div class="tt-satir"><span>Atış Menzili</span><b>${esya.menzil} m</b></div>
         <div class="tt-satir"><span>İsabet Yüzdesi</span><b>%${esya.isabet}</b></div>
@@ -1320,11 +1324,14 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
     if (statBar) {
       const guv = guverteBonusHesapla(profil?.veri?.guverteler);
-      const enCanCalma = Math.max(st.sol.canCalma, st.sag.canCalma, st.on.canCalma);
-      const enZirh = Math.max(st.sol.zirhDelme, st.sag.zirhDelme, st.on.zirhDelme);
+      const gr = st.gruplar;
+      const enCanCalma = gr ? gr.canCalma : Math.max(st.sol.canCalma, st.sag.canCalma, st.on.canCalma);
+      const enZirh = gr ? gr.zirhDelme : Math.max(st.sol.zirhDelme, st.sag.zirhDelme, st.on.zirhDelme);
       const toplamHiz = +(st.hizYuzde + (guv.hizYuzde || 0)).toFixed(1);
+      const gIsabet = (v2SpaceAktifMi() && gr) ? gr.ortIsabet : st.sol.isabet;
+      const gKritik = (v2SpaceAktifMi() && gr) ? gr.ortKritik : st.sol.kritik;
       statBar.innerHTML = `
-        <div><span>İsabet / Kritik</span><b>%${st.sol.isabet} / %${st.sol.kritik}</b></div>
+        <div><span>İsabet / Kritik</span><b>%${gIsabet} / %${gKritik}</b></div>
         <div><span>Hız / Dönüş</span><b>+%${toplamHiz} / +%${st.donusYuzde}</b></div>
         <div><span>Can Çalma / Z.Delme</span><b>%${enCanCalma} / %${enZirh}</b></div>
         <div><span>Güverte Hasar Engel</span><b style="color:#7ee4ff">%${guv.hasarEngel}</b></div>`;
@@ -1773,7 +1780,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   function gullelerCiz() {
     if (!gulleAlanEl) return;
     const c = profil?.veri?.cephane || {};
-    const aktif = (aktifMuhimmatAl?.() === 'kar') ? 'kar' : 'demir';
+    const hamAktif = aktifMuhimmatAl?.();
+    const aktif = hamAktif === 'kar' ? 'kar' : hamAktif === 'zincir' ? 'zincir' : 'demir';
     const kartlar = [
       {
         id: 'demir',
@@ -1781,7 +1789,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         stok: c.demir || 0,
         cls: '',
         aciklama: 'Her denizde kullanılan standart ağır demir gülle. Mağaza [B] → İkmal veya NPC sandıklarından elde edilir.',
-        ipucu: 'Kısayol: [1] veya Alt Bar 1. Slot'
+        ipucu: 'Kısayol: [6] veya Alt Bar Gülle Slotu'
       },
       {
         id: 'kar',
@@ -1789,7 +1797,15 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         stok: c.kar || 0,
         cls: 'kar',
         aciklama: 'Normal gülleden +%50 daha büyük buzlu gülle! İsabette +%15 ayaz hasarı verir ve hedefi 3.6 sn yavaşlatır.',
-        ipucu: 'Kısayol: [2] veya Alt Bar 1. Slot ▲'
+        ipucu: 'Buzul Kraliyet Tersanesi & Kuzey Boss ödülü'
+      },
+      {
+        id: 'zincir',
+        ad: '⛓️ Zincir Güllesi (Yelken Kıran)',
+        stok: c.zincir || 0,
+        cls: 'zincir',
+        aciklama: 'Yalnızca Kral Katili Sikkesi ile alınır! +%8 taktik hasar verir ve kalkan açık olsa bile hedefi 4.4 sn yavaşlatır.',
+        ipucu: 'Gizli Koy Loncası (Karaborsa) özel mühimmatı'
       }
     ];
     gulleAlanEl.innerHTML = `
@@ -2045,11 +2061,47 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     else if (acik) yuvalariCiz();
   }
 
+  function cellatYelkenTak(kusan = true) {
+    if (!profil?.veri?.sahipCellatYelken) return false;
+    if (!kusan) {
+      return paketTak('__sade__', 0, true);
+    }
+    const secilen = {
+      id: 'cellat_sancagi_1',
+      tip: 'yelken',
+      seriId: 'cellat_sancagi',
+      gorselId: 'cellat_sancagi',
+      paketId: 'cellat_sancagi',
+      kademeIdx: 2,
+      sv: 3,
+      para: 'inci',
+      hizYuzde: 25,
+      donusYuzde: 25,
+      renkKod: '#ff4a3d',
+      etiket: 'Karaborsa Sancağı',
+      ad: 'Cellat Sancağı · Kral Katili',
+      temelRenk: '#1a0808',
+      amblem: '#ff3b2f',
+      amblem2: '#ffd478',
+      desen: 'kurukafa',
+      float: 0.04,
+      tohum: 777
+    };
+    takili.yelkenler = [secilen];
+    aktifGorunumYelken = secilen;
+    yelkenTakildi(secilen, false);
+    statlariBildir(true);
+    kaydet();
+    yuvalariCiz();
+    portreGuncelle?.();
+    return true;
+  }
+
   return {
     get acik() { return acik; },
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
     get aktifKap() { return aktifKap; },
-    acKapa, ciz, floatVitrinAc, paketTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
+    acKapa, ciz, floatVitrinAc, paketTak, cellatYelkenTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
     gemiKapasiteAyarla, fazlaToplariCantaAt, toplariFulle, yelkenleriFulle, sifirlaAdmin,
     tooltipGoster, guverteTooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
     kutular: () => kutular

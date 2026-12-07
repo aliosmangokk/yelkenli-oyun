@@ -50,18 +50,28 @@ input[type="text"],textarea{cursor:text !important}
 .aoe-bar #xp-bar{width:100%;height:5px;border-radius:1px;background:#090705;border:1px solid #6e5530;overflow:hidden;display:block}
 .aoe-bar #xp-dolgu{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0);box-shadow:0 0 6px rgba(255,212,96,.75);transition:width .25s ease}
 
-/* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · Q / W / E) ---- */
+/* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
 #yetenekler{position:fixed;top:68px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
 .yet{position:relative;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#sk-space{pointer-events:auto;cursor:var(--imlec-c3)}
 .yet-kutu{position:relative;width:66px;height:66px;border-radius:2px;overflow:hidden;box-sizing:border-box;
   border:2px solid #8a7350;
   outline:2px solid #120f0b;
   box-shadow:0 8px 20px rgba(0,0,0,.78),inset 0 0 0 2px #1c1610,inset 0 0 18px rgba(0,0,0,.88);
-  transition:transform .12s cubic-bezier(.2,.9,.3,1),border-color .2s,box-shadow .2s}
-#sk-q .yet-kutu{background:radial-gradient(circle at 50% 44%,#4a3e31 0%,#261e17 58%,#0e0b08 100%)}
-#sk-w .yet-kutu{background:radial-gradient(circle at 50% 44%,#2c5a5a 0%,#163235 58%,#091416 100%)}
-#sk-e .yet-kutu{background:radial-gradient(circle at 50% 44%,#593d24 0%,#2d1e12 58%,#100a06 100%)}
+  transition:transform .12s cubic-bezier(.2,.9,.3,1),border-color .2s,box-shadow .2s,opacity .2s}
+#sk-space .yet-kutu{background:radial-gradient(circle at 50% 44%,#622820 0%,#31130f 58%,#110706 100%);border-color:#b88848}
+#sk-q .yet-kutu{background:radial-gradient(circle at 50% 44%,#464d56 0%,#22272d 58%,#0c0e11 100%)}
+#sk-w .yet-kutu{background:radial-gradient(circle at 50% 44%,#5c4220 0%,#2e2010 58%,#100b06 100%)}
+#sk-e .yet-kutu{background:radial-gradient(circle at 50% 44%,#1f4f63 0%,#102a36 58%,#071218 100%)}
 #sk-r .yet-kutu{background:radial-gradient(circle at 50% 44%,#5c2622 0%,#301210 58%,#120706 100%)}
+.yet-adet{position:absolute;top:3px;right:4px;z-index:4;padding:1px 4px;border-radius:2px;
+  background:rgba(8,6,5,.86);border:1px solid rgba(212,182,124,.55);
+  font:700 10.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#ffe6aa;text-shadow:0 1px 2px #000;display:none}
+.yet.v2-top .yet-adet{display:block}
+.yet.bos-top{opacity:.42}
+.yet.bos-top .yet-adet{color:#9a9080;border-color:rgba(130,118,98,.35)}
+#sk-space .yet-tus-alt{width:auto;min-width:52px;padding:0 6px;font-size:11px;letter-spacing:.6px}
+#sk-space.aktif .yet-tus-alt{border-color:#ffd878;color:#fff0b8;background:linear-gradient(180deg,#593c14,#291a08)}
 .yet-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:7px;box-sizing:border-box;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95));transition:filter .2s,opacity .2s}
 .yet-yay{position:absolute;inset:0;opacity:0;background:conic-gradient(from 0deg,rgba(6,5,4,.86) 0deg,rgba(6,5,4,.86) var(--p,0deg),rgba(218,184,118,.6) calc(var(--p,0deg) + 2deg),transparent calc(var(--p,0deg) + 6deg));transition:opacity .12s}
 .yet-sure{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 21px/1 var(--serif);font-variant-numeric:tabular-nums;color:#f5e6c4;text-shadow:0 2px 6px #000,0 0 10px #000;opacity:0;transform:scale(.9);transition:opacity .12s,transform .12s}
@@ -324,6 +334,12 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu.uzak .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1d5a6e 0%,#091b22 100%)}
 .ge-kutu.grup .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1e6a46 0%,#082016 100%);border-color:#6effb8}
 .ge-kutu.kilitli .ge-madalyon{border-color:#ffe39a;box-shadow:0 0 8px rgba(255,214,96,.65),0 2px 6px rgba(0,0,0,.9)}
+.ge-madalyon.rozet-kral-katili{background:radial-gradient(circle at 50% 34%,#6e1913 0%,#1a0504 100%);border-color:#ffd06e;
+  box-shadow:0 0 9px rgba(255,82,54,.68),0 2px 6px rgba(0,0,0,.95)}
+.ge-madalyon.rozet-kral-katili svg{width:15px;height:15px}
+.ge-madalyon.rozet-buz-taci{background:radial-gradient(circle at 50% 34%,#1e6985 0%,#071924 100%);border-color:#96ecff;
+  box-shadow:0 0 9px rgba(126,228,255,.72),0 2px 6px rgba(0,0,0,.95)}
+.ge-madalyon.rozet-buz-taci svg{width:15px;height:15px}
 .ge-madalyon svg{width:13px;height:13px;display:block}
 
 .ge-bar-cerceve{position:relative;padding:2px;border-radius:2px;
@@ -1653,6 +1669,66 @@ input[type="text"],textarea{cursor:text !important}
 .eg-btn:hover:not(:disabled){border-color:#ffe296;color:#fff}
 .eg-btn.secili{border-color:#68e4a8;background:linear-gradient(180deg,#1c4230,#0f261b);color:#a8ffd2}
 .eg-btn:disabled{opacity:.45;cursor:not-allowed}
+/* ---- Gizli Koy Loncası (Kral Katili Sikkesi Karaborsası) & [Tab] Rekabet Tablosu (V1 Arayüz) ---- */
+.kkl-arka{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(4,7,10,.72);backdrop-filter:blur(3px)}
+.kkl-arka.acik{display:flex}
+.kkl-pencere{width:min(760px,96vw);max-height:88vh;overflow-y:auto;border-radius:6px;padding:16px 18px;
+  background:linear-gradient(180deg,#1d140f 0%,#100b08 100%);
+  border:2px solid #b58c4f;outline:2px solid #080604;
+  box-shadow:inset 0 1px 0 rgba(255,230,175,.28),0 18px 44px rgba(0,0,0,.92);color:#f3e7cf}
+.kkl-tablo-pencere{width:min(690px,96vw)}
+.kkl-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:12px;
+  border-bottom:1px solid rgba(212,170,102,.25)}
+.kkl-ust-sol{min-width:0;flex:1}
+.kkl-baslik{font:700 17px/1.25 var(--v1-serif,Georgia,serif);color:#ffe4a8;letter-spacing:.2px}
+.kkl-alt-baslik{margin-top:3px;font:500 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb898}
+.kkl-hikaye{margin:6px 0 0;font:italic 12px/1.48 Georgia,serif;color:#decba8}
+.kkl-ust-sag{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.kkl-bakiye{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:4px;
+  background:linear-gradient(90deg,rgba(62,15,12,.95),rgba(28,9,8,.95));border:1px solid #e3a554;
+  font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ffebc4;font-variant-numeric:tabular-nums}
+.kkl-kapat{width:30px;height:30px;border-radius:4px;cursor:pointer;background:#261912;border:1px solid #9c7844;
+  color:#f5deb3;font:700 13px/1 sans-serif}
+.kkl-kapat:hover{border-color:#ffe094;color:#fff}
+.kkl-izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media (max-width:640px){.kkl-izgara{grid-template-columns:1fr}}
+.kkl-kart{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:5px;
+  background:linear-gradient(180deg,rgba(40,26,19,.92) 0%,rgba(18,12,9,.96) 100%);
+  border:1px solid rgba(198,150,82,.42)}
+.kkl-kart:hover{border-color:#efc068}
+.kkl-ikon{flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.kkl-govde{min-width:0;flex:1}
+.kkl-kart-ad{font:700 13px/1.25 var(--v1-serif,Georgia,serif);color:#ffeaad}
+.kkl-kart-aciklama{margin-top:3px;font:400 12px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb898}
+.kkl-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;border-radius:4px;
+  flex-shrink:0;cursor:pointer;background:linear-gradient(180deg,#701d15 0%,#380c08 100%);
+  border:1px solid #e5a354;color:#ffeed2;font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums}
+.kkl-btn:hover:not(:disabled){border-color:#ffe39a;filter:brightness(1.08)}
+.kkl-btn.secili{background:linear-gradient(180deg,#1c6b45 0%,#0d3823 100%);border-color:#74f2b5;color:#e6fff2}
+.kkl-btn:disabled{opacity:.45;cursor:not-allowed}
+.kkl-sicil-serit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:560px){.kkl-sicil-serit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kkl-sicil-kutu{padding:8px 10px;border-radius:4px;background:rgba(28,18,13,.85);border:1px solid rgba(196,150,84,.32);
+  display:flex;flex-direction:column;gap:3px}
+.kkl-sicil-kutu span{font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#bfa987}
+.kkl-sicil-kutu b{font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ffe6ab;font-variant-numeric:tabular-nums}
+.kkl-tablo-sarma{margin-top:12px;overflow-x:auto;border-radius:4px;border:1px solid rgba(196,150,84,.28);background:rgba(10,7,5,.55)}
+.kkl-tablo{width:100%;border-collapse:collapse;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.kkl-tablo th{padding:8px 10px;text-align:left;font-weight:700;font-size:11px;color:#d6be96;border-bottom:1px solid rgba(196,150,84,.25);background:rgba(32,21,15,.75)}
+.kkl-tablo td{padding:8px 10px;color:#efe2c8;border-bottom:1px solid rgba(196,150,84,.12)}
+.kkl-tablo tr:last-child td{border-bottom:none}
+.kkl-tablo tr.benim td{background:rgba(218,162,74,.13);color:#fff2cc;font-weight:700}
+.kkl-tablo .sag{text-align:right}
+.kkl-tablo .vurgu{font-weight:700;color:#ffd984;font-size:13px}
+.kkl-isim-hucre{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kkl-sv{font-style:normal;font-size:11px;color:#b8a382}
+.kkl-etiket{padding:2px 6px;border-radius:3px;font:700 11px/1 -apple-system,sans-serif}
+.kkl-etiket.lider{background:rgba(120,20,16,.9);border:1px solid #f2b857;color:#ffeab5}
+.kkl-etiket.katil{background:rgba(74,18,28,.9);border:1px solid #ff7d6b;color:#ffded8}
+.kkl-alt-bilgi{margin-top:12px;padding-top:10px;border-top:1px solid rgba(212,170,102,.2);
+  font:400 12px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#c7b392}
 </style>
 </head>
 <body>
@@ -1690,10 +1766,25 @@ input[type="text"],textarea{cursor:text !important}
 <span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>
 </div>
 
-<!-- Sol Üst Yetenek Sistemi (Oyma Demir & Antik Pirinç + Altında Ayrı Serif Tuş Kutuları) -->
+<!-- Sol Üst Yetenek Sistemi (V2: SPACE Oto-Saldırı + Demir/Altın/İnci Reload Döngüsü · V1: Q/W/E) -->
 <div id="yetenekler">
+  <div class="yet" id="sk-space" title="SPACE: Saldırı Başlat · X: Saldırıyı Durdur">
+    <div class="yet-kutu">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="14" stroke="#f2cf7e" stroke-width="2" stroke-dasharray="6 4"/>
+        <circle cx="24" cy="24" r="6" fill="rgba(255,96,52,.22)" stroke="#ffe3a2" stroke-width="1.8"/>
+        <path d="M24 5 V15 M24 33 V43 M5 24 H15 M33 24 H43" stroke="#ffd884" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="2.3" fill="#fff2c6"/>
+      </svg>
+      <div class="yet-yay"></div>
+      <div class="yet-sure"></div>
+    </div>
+    <div class="yet-tus-alt" id="sk-space-tus">SPACE</div>
+    <span class="yet-ad" id="sk-space-ad">Saldırı</span>
+  </div>
   <div class="yet" id="sk-q">
     <div class="yet-kutu">
+      <span class="yet-adet" id="sk-q-adet">0</span>
       <svg viewBox="0 0 48 48" fill="none">
         <path d="M10 34 Q15 31 20 34 T30 34 T38 34" stroke="#b89f78" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M8 38 Q14 35 20 38 T32 38 T40 38" stroke="#857052" stroke-width="1.3" stroke-linecap="round"/>
@@ -1707,11 +1798,12 @@ input[type="text"],textarea{cursor:text !important}
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
     </div>
-    <div class="yet-tus-alt">Q</div>
-    <span class="yet-ad">Sol Borda</span>
+    <div class="yet-tus-alt" id="sk-q-tus">Q</div>
+    <span class="yet-ad" id="sk-q-ad">Sol Borda</span>
   </div>
   <div class="yet agir" id="sk-w">
     <div class="yet-kutu">
+      <span class="yet-adet" id="sk-w-adet">0</span>
       <svg viewBox="0 0 48 48" fill="none">
         <circle cx="24" cy="24" r="13" stroke="#cbb892" stroke-width="2.2"/>
         <circle cx="24" cy="24" r="5" fill="#182b2e" stroke="#e0cca0" stroke-width="1.8"/>
@@ -1721,11 +1813,12 @@ input[type="text"],textarea{cursor:text !important}
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
     </div>
-    <div class="yet-tus-alt">W</div>
-    <span class="yet-ad">Ağır Salvo</span>
+    <div class="yet-tus-alt" id="sk-w-tus">W</div>
+    <span class="yet-ad" id="sk-w-ad">Ağır Salvo</span>
   </div>
   <div class="yet" id="sk-e">
     <div class="yet-kutu">
+      <span class="yet-adet" id="sk-e-adet">0</span>
       <svg viewBox="0 0 48 48" fill="none">
         <path d="M11 11 L35 35" stroke="#e2cca0" stroke-width="3.2" stroke-linecap="round"/>
         <path d="M37 11 L13 35" stroke="#e2cca0" stroke-width="3.2" stroke-linecap="round"/>
@@ -1736,8 +1829,8 @@ input[type="text"],textarea{cursor:text !important}
       <div class="yet-yay"></div>
       <div class="yet-sure"></div>
     </div>
-    <div class="yet-tus-alt">E</div>
-    <span class="yet-ad">Sağ Borda</span>
+    <div class="yet-tus-alt" id="sk-e-tus">E</div>
+    <span class="yet-ad" id="sk-e-ad">Sağ Borda</span>
   </div>
 </div>
 
@@ -1771,6 +1864,7 @@ input[type="text"],textarea{cursor:text !important}
     <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
   </div>
   <button class="mh-btn" id="btn-atlas" style="width:100%;border-color:#7adfff;color:#d6f6ff;background:linear-gradient(180deg,#16384b,#0b1e2a)" title="Büyük Dünya Haritası & Kuzey Seferi (M)">🧭 Dünya Haritası [M]</button>
+  <button class="mh-btn" id="btn-kral-tablo" style="width:100%;border-color:#e38a6b;color:#ffe6d8;background:linear-gradient(180deg,#4a1914,#210a08)" title="Canlı PvP & Kral Katili Sıralaması (Tab)">🗡️ Kral Katili [Tab]</button>
   <button class="mh-btn" id="btn-skiller" style="width:100%;border-color:#e5c57e;color:#ffe69a;background:linear-gradient(180deg,#4a361a,#22170a)" title="25 Yeteneklik Kaptanlık Kodeksi (K)">★ Yetenek Ağacı [K]</button>
   <button class="mh-btn" id="btn-ayarlar" style="width:100%" title="Ses ve Oyun Ayarları">⚙ Oyun &amp; Ses Ayarları</button>
   <div id="boss-sayac">☠ Boss: 0 / 25</div>
@@ -1786,6 +1880,8 @@ input[type="text"],textarea{cursor:text !important}
       <button class="adm-btn tam altin" id="adm-sv20">★ Sv.20 + 19 KP &amp; +500 Gülle</button>
       <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır (4.500 HP)</button>
       <button class="adm-btn tam tehlike" id="adm-pvp-seri">☠ PvP Lider Arması Test</button>
+      <button class="adm-btn tam tehlike" id="adm-lonca">🗡️ Gizli Koy Loncası (Dükkan)</button>
+      <button class="adm-btn tam altin" id="adm-sikke">+50 Kral Katili Sikkesi</button>
       <button class="adm-btn tam inci" id="adm-kuzey">❄️ 2. Durak: Donmuş Kuzey (Test)</button>
       <button class="adm-btn tam altin" id="adm-ada-olcek">🏝️ Ada Ölçekleyici (Canlı Boyut)</button>
       <button class="adm-btn tam altin" id="adm-float-vitrin">★ Yelken Vitrini &amp; Float</button>

@@ -79,6 +79,29 @@ declare module "*shared/sim.js" {
     kilitli?: boolean,
     hedefGemi?: any
   ): any;
+  export function bordaAtisV1(
+    s: any,
+    yan: number,
+    tx: number,
+    tz: number,
+    rnd?: () => number,
+    sid?: number,
+    muhimmat?: string,
+    kilitli?: boolean,
+    hedefGemi?: any
+  ): any;
+  export function kademeSalvoAtis(
+    s: any,
+    kademeSv: number,
+    tx: number,
+    tz: number,
+    rnd?: () => number,
+    sid?: number,
+    muhimmat?: string,
+    kilitli?: boolean,
+    hedefGemi?: any
+  ): any;
+  export function gemiMaxTopMenzili(s: any): number;
   export function salvo(
     x0: number,
     z0: number,
@@ -165,6 +188,11 @@ declare module "*shared/ekipman.js" {
     duzeltilmis: number[];
   };
   export function bordaStatHesapla(liste: any[], kapasite?: number): any;
+  export function kademeStatHesapla(toplar: any[], sv?: number): any;
+  export function topGruplariHesapla(solListe?: any[], onListe?: any[], sagListe?: any[]): any;
+  export function v2SpaceAktifMi(): boolean;
+  export function atisModuAl(): 'v1' | 'v2';
+  export function ekipmanAtisModuUygula(mod?: 'v1' | 'v2'): 'v1' | 'v2';
   export function yelkenHizHesapla(yelkenListesi: any): number;
   export function yelkenDonusHesapla(yelkenListesi: any): number;
 }
@@ -249,6 +277,16 @@ declare module "*shared/skiller.js" {
   export function kaptanlikPuaniHesapla(seviye?: number, aileKesilen?: Record<string, number> | null): number;
   export function skillAgaciDogrula(ham: any, maxPuan?: number, seviye?: number): Record<string, number>;
   export function skillStatHesapla(skiller?: Record<string, number>): Record<string, any>;
+  export function skillAtisModuUygula(mod?: 'v1' | 'v2'): void;
+}
+
+declare module "*shared/atisMekanik.js" {
+  export const VARSAYILAN_ATIS_MODU: 'v1' | 'v2';
+  export function atisModuAl(): 'v1' | 'v2';
+  export function atisModuSec(mod?: 'v1' | 'v2'): 'v1' | 'v2';
+  export function v2SpaceAktifMi(): boolean;
+  export function v2GorselGulleSayisi(topAdet: number): number;
+  export function gulleCarpaniAl(muhimmat?: string): number;
 }
 
 declare module "*shared/haritalar.js" {
