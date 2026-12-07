@@ -27,7 +27,7 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 
-export const OYUN_SURUM = '3.9.6';
+export const OYUN_SURUM = '3.9.7';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -2120,8 +2120,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     npc.s.yavasSure = 0;
     this.mermiVeYanmaTemizle('npc', t.id);
 
+    const etkinSonVuranId = sonVuranId || (npc.sonOyuncuVuranId && this.oyuncuSim.has(npc.sonOyuncuVuranId) ? npc.sonOyuncuVuranId : null);
     const vuranSet = new Set<string>(npc.vuranlar);
-    if (sonVuranId) vuranSet.add(sonVuranId);
+    if (etkinSonVuranId) vuranSet.add(etkinSonVuranId);
     const oyuncuKatildi = vuranSet.size > 0;
 
     // Aile düşmanlığı & Korsan Namı güncellemesi (oyuncu katkısı varsa!)
@@ -2154,7 +2155,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         oy.korsanNami = Math.min(65535, oncekiNam + Math.max(1, Math.round(namKazanc * namC)));
         oy.schema.korsanNami = oy.korsanNami;
 
-        if (oid === sonVuranId) dusmanlikBonus = Math.max(dusmanlikBonus, yeniDus.bonusCarpan);
+        if (oid === etkinSonVuranId) dusmanlikBonus = Math.max(dusmanlikBonus, yeniDus.bonusCarpan);
 
         oy.client.send('nam_guncelle', {
           korsanNami: oy.korsanNami,
@@ -2200,13 +2201,16 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    const sonVuranOy = sonVuranId ? this.oyuncuSim.get(sonVuranId) : null;
+    const sonVuranOy = etkinSonVuranId ? this.oyuncuSim.get(etkinSonVuranId) : null;
+    if (sonVuranOy) {
+      sonVuranOy.batirilan = Math.min(65535, (sonVuranOy.batirilan || 0) + 1);
+      sonVuranOy.schema.batirilan = sonVuranOy.batirilan;
+    }
     const sonVuranSk = sonVuranOy?.s?.sk || {};
     const aileDusSv = (t.aileId && sonVuranOy) ? aileDusmanlikBilgi(sonVuranOy.aileKesilen[t.aileId] || 0).seviye : 0;
     const ekInciSans = (aileDusSv >= 2 ? (sonVuranSk.aileInciEk || 0) : 0) + (sonVuranSk.muhur === 'IV-6' ? (sonVuranOy?.s?.fermanIstif || 0) * 0.01 : 0);
     const kademeInci = t.inciKademe && oyuncuKatildi ? kademeliInciDusur(t.inciKademe, ekInciSans) : { miktar: 0, jackpot: false };
     const dusenInci = oyuncuKatildi ? (t.inci || 0) + kademeInci.miktar : 0;
-    const nadir = t.tip === 'boss' || dusenInci > 0;
     if (kademeInci.jackpot) {
       this.broadcast('grup_bilgi', {
         mesaj: `💎 EFSANEVİ İNCİ ŞANSI! ${sonVuranOy ? sonVuranOy.ad : 'Bir kaptan'} ${t.ad}'ndan tam +${kademeInci.miktar} İNCİ düşürdü!`
@@ -2218,32 +2222,56 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const dogalSapma = 0.85 + Math.random() * 0.30;
     const altinMiktar = Math.max(20, Math.round(t.altin * dogalSapma * (oyuncuKatildi ? dusmanlikBonus * zipkinAltinC * fermanAltinC * temelAltinC : 0.6)));
     const gulleMiktar = oyuncuKatildi ? (t.gulleIkmal || 12) : 6;
-    const sid = 'sd_' + (this.sandikSeq++);
-    const sd: SandikSim = {
-      id: sid,
-      x: npc.s.x,
-      z: npc.s.z,
-      altin: altinMiktar,
-      inci: dusenInci,
-      gulle: gulleMiktar,
-      xp: oyuncuKatildi ? t.xp : Math.round(t.xp * 0.5),
-      nadir,
-      omur: 65,
-      npcTip: t.tip,
-      vuranlar: vuranSet
-    };
-    this.sandikSim.push(sd);
 
-    const sdSchema = new SandikSchema();
-    sdSchema.id = sd.id;
-    sdSchema.x = r2(sd.x);
-    sdSchema.z = r2(sd.z);
-    sdSchema.altin = sd.altin;
-    sdSchema.inci = sd.inci;
-    sdSchema.xp = sd.xp;
-    sdSchema.nadir = sd.nadir;
-    sdSchema.npcTip = sd.npcTip;
-    this.state.sandiklar.set(sd.id, sdSchema);
+    // NPC batınca sandık bekletmeden ödülü katkıda bulunan kaptanlara (ve aktif grup üyelerine) anında dağıt!
+    if (oyuncuKatildi && t.tip !== 'boss') {
+      const odulluIdSet = new Set<string>();
+      if (etkinSonVuranId && this.oyuncuSim.has(etkinSonVuranId)) odulluIdSet.add(etkinSonVuranId);
+      for (const vid of vuranSet) {
+        if (this.oyuncuSim.has(vid)) odulluIdSet.add(vid);
+      }
+      for (const vid of [...odulluIdSet]) {
+        const k = this.oyuncuSim.get(vid);
+        if (k?.grupId && this.gruplar.has(k.grupId)) {
+          for (const uid of this.gruplar.get(k.grupId)!) {
+            if (this.oyuncuSim.has(uid)) odulluIdSet.add(uid);
+          }
+        }
+      }
+      const bol = Math.max(1, odulluIdSet.size);
+      const grupPayMi = bol > 1 && [...odulluIdSet].some(uid => !!this.oyuncuSim.get(uid)?.grupId);
+      const payAltin = Math.max(1, Math.round(altinMiktar / bol));
+      const payGulle = Math.max(2, Math.round(gulleMiktar / bol));
+      const payXp = Math.max(1, Math.round((t.xp || 30) / bol));
+      const payInciBaz = dusenInci > 0 ? Math.floor(dusenInci / bol) : 0;
+      let kalanInci = dusenInci > 0 ? (dusenInci - payInciBaz * bol) : 0;
+      const donmusMu = String(t.ad || '').includes('Donmuş') || String(t.id || '').startsWith('donmus_');
+
+      for (const oid of odulluIdSet) {
+        const k = this.oyuncuSim.get(oid);
+        if (!k) continue;
+        const kisiInci = payInciBaz + (kalanInci > 0 ? 1 : 0);
+        if (kalanInci > 0) kalanInci--;
+        k.client.send('npc_odul', {
+          npcId: t.id,
+          ad: t.ad,
+          npcTip: t.tip,
+          aileId: t.aileId || '',
+          sv: t.sv || 1,
+          x: r2(npc.s.x),
+          z: r2(npc.s.z),
+          altin: payAltin,
+          inci: kisiInci,
+          gulle: payGulle,
+          xp: payXp,
+          jackpot: !!kademeInci.jackpot,
+          sonVuran: k.id === etkinSonVuranId,
+          paySayisi: bol > 1 ? bol : 0,
+          grupPay: grupPayMi,
+          donmusFilo: donmusMu
+        });
+      }
+    }
 
     // IV-5 Zafer Yağması & IV-6 Altın Şelale Ferman istifi (Elit / Amiral / Boss batırılınca)
     const elitNpcMi = t.tip === 'boss' || t.tip === 'buyuk' || t.tip === 'kraken';
@@ -2270,7 +2298,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (karliBossMu && KAR_BOSS_REF.tasarimId && hasarlilar.length) {
         const adaylar = new Set<string>();
         adaylar.add(hasarlilar[0].id); // En çok hasarı vuran
-        if (sonVuranId && hasarlilar.some(k => k.id === sonVuranId)) adaylar.add(sonVuranId); // Son vuruşu yapan
+        if (etkinSonVuranId && hasarlilar.some(k => k.id === etkinSonVuranId)) adaylar.add(etkinSonVuranId); // Son vuruşu yapan
         for (const aid of adaylar) {
           if (Math.random() < (KAR_BOSS_REF.tasarimSans || 0.66)) tasarimKazananlar.add(aid);
         }
@@ -2296,7 +2324,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       hasarlilar.forEach((k, idx) => {
         const oran = k.bossHasar / toplamHasar;
         const pay = Math.max(karliBossMu ? 25 : 15, Math.round(inciHavuz * oran));
-        const prim = (siraPrim[idx] || 0) + (k.id === sonVuranId ? (karliBossMu ? 35 : 15) : 0);
+        const prim = (siraPrim[idx] || 0) + (k.id === etkinSonVuranId ? (karliBossMu ? 35 : 15) : 0);
         const toplamInci = Math.min(inciTavan, pay + prim);
         const altinOdul = altinHavuz > 0 ? Math.max(1200, Math.round(altinHavuz * oran)) : 0;
         const xpOdul = xpHavuz > 0 ? Math.max(350, Math.round(xpHavuz * oran)) : 0;
@@ -2344,10 +2372,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       aileId: t.aileId || '',
       x: r2(npc.s.x),
       z: r2(npc.s.z),
-      sonVuranId,
+      sonVuranId: etkinSonVuranId,
       bossSayac: this.state.bossSayac
-    }, sonVuranId ? [sonVuranId] : undefined);
+    }, vuranSet.size ? [...vuranSet] : undefined);
     npc.vuranlar.clear();
+    npc.sonOyuncuVuranId = '';
   }
 
   private kaptanSchemaYaz(sc: KaptanSchema, s: any) {
@@ -3081,7 +3110,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           x: r2(n.s.x),
           z: r2(n.s.z)
         });
-        if (n.s.hp <= 0) this.npcBatti(n, null);
+        if (n.s.hp <= 0) this.npcBatti(n, n.sonOyuncuVuranId || null);
       }
       if (n.s.dirildi) {
         n.s.dirildi = false;
