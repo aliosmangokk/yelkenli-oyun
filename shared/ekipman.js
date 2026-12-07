@@ -82,9 +82,9 @@ export const TOP_KATEGORILER = [
 ];
 
 // 3 Kademeli Top Sistemi (V2 Space Varsayılan · V1 QWE Arşivli — shared/atisMekanik.js):
-// · Sv.1 Demir Top: 350 Altın   · Hasar 2.20 · Dolum 4.00s · Menzil 70m  · İsabet %50 · ±%15 Sapma · Kritik %8
-// · Sv.2 Altın Top: 1.400 Altın · Hasar 2.60 · Dolum 3.00s · Menzil 90m  · İsabet %65 · ±%15 Sapma · Kritik %14
-// · Sv.3 İnci Top:  45 İnci     · Hasar 3.00 · Dolum 2.00s · Menzil 130m · İsabet %75 · ±%15 Sapma · Kritik %22 · +%8 Zırh Delme
+// · Sv.1 Demir Top: 350 Altın   · Hasar 2.20 · Dolum 5.00s · Menzil 70m  · İsabet %50 · ±%15 Sapma · Kritik %8
+// · Sv.2 Altın Top: 1.400 Altın · Hasar 2.60 · Dolum 4.00s · Menzil 90m  · İsabet %65 · ±%15 Sapma · Kritik %14
+// · Sv.3 İnci Top:  45 İnci     · Hasar 3.00 · Dolum 2.50s · Menzil 130m · İsabet %75 · ±%15 Sapma · Kritik %22 · +%8 Zırh Delme
 export const TOP_SEVIYELER = (v2SpaceAktifMi() ? V2_TOP_SEVIYELER : V1_TOP_SEVIYELER).map(s => ({ ...s }));
 
 export function ekipmanAtisModuUygula(mod = 'v2') {

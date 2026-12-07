@@ -585,9 +585,9 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
 // · Hasar ve isabet/kaçınma salvo bazında hesaplanır; gülle yalnızca hasar çarpanı (Demir ×1.0 · Kar ×1.15) ve görsel taşıyıcıdır!
 // ============================================================================
 const V2_YEDEK_KADEME = {
-  1: { sv: 1, ad: 'Demir Top', adet: 10, toplamHasar: 22.0, gulleSayi: 1, dolum: 4.0, menzil: 70, isabet: 50, kritik: 8.0, canCalma: 0, zirhDelme: 0 },
-  2: { sv: 2, ad: 'Altın Top', adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 3.0, menzil: 90, isabet: 65, kritik: 14.0, canCalma: 0, zirhDelme: 0 },
-  3: { sv: 3, ad: 'İnci Top',  adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 2.0, menzil: 130, isabet: 75, kritik: 22.0, canCalma: 0, zirhDelme: 8 }
+  1: { sv: 1, ad: 'Demir Top', adet: 10, toplamHasar: 22.0, gulleSayi: 1, dolum: 5.0, menzil: 70, isabet: 50, kritik: 8.0, canCalma: 0, zirhDelme: 0 },
+  2: { sv: 2, ad: 'Altın Top', adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 4.0, menzil: 90, isabet: 65, kritik: 14.0, canCalma: 0, zirhDelme: 0 },
+  3: { sv: 3, ad: 'İnci Top',  adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 2.5, menzil: 130, isabet: 75, kritik: 22.0, canCalma: 0, zirhDelme: 8 }
 };
 
 export function kademeCdAlani(kademeSv) {

@@ -22,13 +22,13 @@ export const V1_TOP_SEVIYELER = [
 ];
 
 // Aktif V2 (Seafight Space + Kademe Bazlı Reload Mekaniği) Top Tablosu:
-// · Demir Top: 4.0 sn dolum · 70 m menzil  · %50 İsabet · ±%15 Sapma
-// · Altın Top: 3.0 sn dolum · 90 m menzil  · %65 İsabet · ±%15 Sapma
-// · İnci Top:  2.0 sn dolum · 130 m menzil · %75 İsabet · ±%15 Sapma · +%8 Zırh Delme
+// · Demir Top: 5.0 sn dolum · 70 m menzil  · %50 İsabet · ±%15 Sapma
+// · Altın Top: 4.0 sn dolum · 90 m menzil  · %65 İsabet · ±%15 Sapma
+// · İnci Top:  2.5 sn dolum · 130 m menzil · %75 İsabet · ±%15 Sapma · +%8 Zırh Delme
 export const V2_TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.20, dolum: 4.00, menzil: 70,  isabet: 50, sapma: 15, kritik: 8.0,  zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
-  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 2.60, dolum: 3.00, menzil: 90,  isabet: 65, sapma: 15, kritik: 14.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 3, para: 'inci',  fiyat: 45,   ad: 'İnci Top',  hasar: 3.00, dolum: 2.00, menzil: 130, isabet: 75, sapma: 15, kritik: 22.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.20, dolum: 5.00, menzil: 70,  isabet: 50, sapma: 15, kritik: 8.0,  zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
+  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 2.60, dolum: 4.00, menzil: 90,  isabet: 65, sapma: 15, kritik: 14.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 3, para: 'inci',  fiyat: 45,   ad: 'İnci Top',  hasar: 3.00, dolum: 2.50, menzil: 130, isabet: 75, sapma: 15, kritik: 22.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
 // Mühimmat (Gülle) sadece hasar çarpanı ve özel etki taşıyıcısı olarak çalışır (isabet/sapma toptan ve manevradan gelir)
@@ -82,7 +82,7 @@ export const V2_SKILL_YAMA = {
     ad: 'Barut Kurutma',
     kisa: 'Hızlı Top Dolumu',
     degerler: ['%3.0 hızlı dolum', '%6.0 hızlı dolum', '%9.0 hızlı dolum'],
-    ozet: 'Gemideki Demir (4 sn), Altın (3 sn) ve İnci (2 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.'
+    ozet: 'Gemideki Demir (5 sn), Altın (4 sn) ve İnci (2.5 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.'
   },
   'I-4': {
     ad: 'Usta Topçu Nişanı',

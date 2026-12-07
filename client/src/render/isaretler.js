@@ -22,57 +22,64 @@ export function gemiHalkasi(S, renk, dolgu) {
   return g;
 }
 
-// S2 — Kızıl Korsan Kıskacı: keskin kesikli kızıl avcı çemberi + 4 içe kapanan kızıl köşe kıskacı (2 Draw Call · Zero-GC)
+// D — Sekizgen Avcı Mührü: dönen sekizgen çerçeve + 4 köşe L kilit braketi + Space açıkken dönen 2 kor izi (Zero-GC)
 function s2KilitOlustur() {
   const grup = new THREE.Group();
   grup.visible = false;
 
-  // 1) Keskin 2D-temiz kesikli kızıl çember (1 tek CanvasTexture)
-  const cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 256;
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0, 0, 256, 256);
-  ctx.save();
-  ctx.translate(128, 128);
-  ctx.strokeStyle = 'rgba(255, 68, 54, 0.92)';
-  ctx.lineWidth = 7;
-  ctx.setLineDash([20, 14]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 98, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = 'rgba(255, 118, 84, 0.40)';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(0, 0, 88, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-  const halkaTex = new THREE.CanvasTexture(cv);
-  halkaTex.anisotropy = 4;
-  const halkaMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(25.5, 25.5),
-    new THREE.MeshBasicMaterial({ map: halkaTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
-  );
-  halkaMesh.rotation.x = -Math.PI / 2;
-  grup.add(halkaMesh);
+  // 1) İç hafif mühür dolgusu (Seçili: altın hâle · Space Ateş Açık: kızıl hâle)
+  const dolguMat = new THREE.MeshBasicMaterial({
+    color: 0xffd166, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide
+  });
+  const dolguMesh = new THREE.Mesh(new THREE.CircleGeometry(11.1, 8), dolguMat);
+  dolguMesh.rotation.x = -Math.PI / 2;
+  dolguMesh.position.y = -0.02;
+  grup.add(dolguMesh);
 
-  // 2) 4 adet keskin içe kapanan kızıl köşe kıskacı (< >)
-  const kiskacMat = new THREE.MeshBasicMaterial({ color: 0xff4636, transparent: true, opacity: 0.96, depthWrite: false, side: THREE.DoubleSide });
-  const kolGeo = new THREE.PlaneGeometry(3.2, 0.72);
+  // 2) Dönen ana Sekizgen Avcı Çerçevesi
+  const sekizgenMat = new THREE.MeshBasicMaterial({
+    color: 0xffd166, transparent: true, opacity: 0.94, depthWrite: false, side: THREE.DoubleSide
+  });
+  const sekizgenMesh = new THREE.Mesh(new THREE.RingGeometry(11.25, 11.88, 8), sekizgenMat);
+  sekizgenMesh.rotation.x = -Math.PI / 2;
+  grup.add(sekizgenMesh);
+
+  // 3) 4 adet keskin beyaz L-köşe kilit braketi (tıklanınca dıştan içe kilitlenir)
+  const braketMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.96, depthWrite: false, side: THREE.DoubleSide
+  });
+  const kolGeo = new THREE.PlaneGeometry(2.35, 0.50);
   const kiskaclar = [];
   for (let i = 0; i < 4; i++) {
     const ang = i * Math.PI / 2 + Math.PI / 4;
     const kGrup = new THREE.Group();
     kGrup.rotation.y = -ang;
-    const a1 = new THREE.Mesh(kolGeo, kiskacMat);
-    a1.rotation.x = -Math.PI / 2; a1.rotation.z = 0.62; a1.position.set(0.7, 0.04, -1.0);
-    const a2 = new THREE.Mesh(kolGeo, kiskacMat);
-    a2.rotation.x = -Math.PI / 2; a2.rotation.z = -0.62; a2.position.set(0.7, 0.04, 1.0);
+    const a1 = new THREE.Mesh(kolGeo, braketMat);
+    a1.rotation.x = -Math.PI / 2; a1.rotation.z = Math.PI / 4; a1.position.set(-0.68, 0.05, -0.68);
+    const a2 = new THREE.Mesh(kolGeo, braketMat);
+    a2.rotation.x = -Math.PI / 2; a2.rotation.z = -Math.PI / 4; a2.position.set(-0.68, 0.05, 0.68);
     kGrup.add(a1, a2);
     grup.add(kGrup);
     kiskaclar.push({ g: kGrup, ang });
   }
-  return { grup, halkaMesh, kiskaclar };
+
+  // 4) Space Ateş Açıkken çember içinde dönen 2 parlak kor kıvılcım izi
+  const korGeo = new THREE.RingGeometry(10.35, 11.05, 28, 1, 0, 0.62);
+  const korMat = new THREE.MeshBasicMaterial({
+    color: 0xffae70, transparent: true, opacity: 0.95, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  const kor1 = new THREE.Mesh(korGeo, korMat);
+  kor1.rotation.x = -Math.PI / 2;
+  kor1.position.y = 0.03;
+  kor1.visible = false;
+  const kor2 = new THREE.Mesh(korGeo, korMat);
+  kor2.rotation.x = -Math.PI / 2;
+  kor2.position.y = 0.03;
+  kor2.visible = false;
+  grup.add(kor1, kor2);
+
+  return { grup, dolguMesh, dolguMat, sekizgenMesh, sekizgenMat, kiskaclar, braketMat, kor1, kor2 };
 }
 
 // M1 — Age of Empires 4 Altın Ok & Işık Sütunu (3D GLSL + Zero-GC Havuz!)
@@ -173,12 +180,19 @@ export function isaretlerKur(S) {
   );
   yay.frustumCulled = false; yay.visible = false; S.add(yay);
   const nisan = duz(new THREE.RingGeometry(2.2, 2.9, 40), 0xff7a4a, .9); nisan.visible = false; S.add(nisan);
-  const menzil = duz(new THREE.RingGeometry(AYAR.menzilMax - .5, AYAR.menzilMax, 160), 0xffffff, .2); menzil.visible = false; S.add(menzil);
+  const menzilGeo = new THREE.RingGeometry(AYAR.menzilMax - .55, AYAR.menzilMax, 160);
+  const menzil = duz(menzilGeo, 0xffffff, .24); menzil.visible = false; S.add(menzil);
+  // Karışık top diziliminde (ör. Altın 90m + İnci 130m) alt kademe menzillerini de gösteren 2 adet Zero-GC iç halka
+  const altMenzil1 = duz(menzilGeo, 0xf0c878, .20); altMenzil1.visible = false; S.add(altMenzil1);
+  const altMenzil2 = duz(menzilGeo, 0xcbd5e1, .18); altMenzil2.visible = false; S.add(altMenzil2);
   const v = new THREE.Vector3();
   let sonTikZaman = -10;
+  let sonKilitZaman = -10;
+  let sonKilitRef = null;
 
   return {
     hedefTikla(t) { sonTikZaman = t; },
+    kilitTikla(t) { sonKilitZaman = t; },
     hedefGoster(p, t, gemi = null) {
       const acik = !!p;
       m1.grup.visible = acik;
@@ -223,27 +237,57 @@ export function isaretlerKur(S) {
         for (let i = 0; i < m1.izler.length; i++) m1.izler[i].visible = false;
       }
     },
-    // S2 — Kızıl Korsan Kıskacı: kilitli düşman gemisi etrafında keskin kızıl halka + içe kapanan 4 kıskaç
-    kilitGoster(hedefObj, h0, t) {
+    // D — Sekizgen Avcı Mührü: Seçili (altın #ffd166) / Space Ateş Açık (kor kızıl #ff4438 + 2 dönen kor izi)
+    kilitGoster(hedefObj, h0, t, saldiriAktif = false) {
       if (!hedefObj || !hedefObj.s || hedefObj.s.hp <= 0) {
         s2.grup.visible = false;
+        sonKilitRef = null;
         return;
+      }
+      if (hedefObj !== sonKilitRef) {
+        sonKilitRef = hedefObj;
+        sonKilitZaman = t;
       }
       const s = hedefObj.s;
       const olcek = s.tip === 'kraken' ? 1.05 : (s.gemiOlcek || 1);
+      const anaRenk = saldiriAktif ? 0xff4438 : 0xffd166;
+      const yas = Math.max(0, t - sonKilitZaman);
+      const snap = Math.max(0, 1 - Math.min(1, yas / 0.28));
+
       s2.grup.visible = true;
       s2.grup.position.set(s.x, h0 + 0.85, s.z);
-      s2.grup.scale.setScalar(olcek);
-      s2.halkaMesh.rotation.z = -t * 0.45;
-      const cl = 10.6 + Math.abs(Math.sin(t * 3.4)) * 2.1;
+      s2.grup.scale.setScalar(olcek * (1 + snap * 0.18));
+
+      s2.sekizgenMat.color.setHex(anaRenk);
+      s2.dolguMat.color.setHex(anaRenk);
+      s2.dolguMat.opacity = saldiriAktif ? 0.16 : 0.07;
+
+      const rotAci = -t * (saldiriAktif ? 0.48 : 0.25);
+      s2.sekizgenMesh.rotation.z = rotAci;
+      s2.dolguMesh.rotation.z = rotAci;
+
+      const br = 9.35 + Math.sin(t * 4.0) * 0.38 + snap * 2.2;
       for (let i = 0; i < 4; i++) {
         const k = s2.kiskaclar[i];
-        k.g.position.set(Math.cos(k.ang) * cl, 0.1, Math.sin(k.ang) * cl);
+        k.g.position.set(Math.cos(k.ang) * br, 0.06, Math.sin(k.ang) * br);
+      }
+
+      s2.kor1.visible = saldiriAktif;
+      s2.kor2.visible = saldiriAktif;
+      if (saldiriAktif) {
+        const korAci = -t * 2.8;
+        s2.kor1.rotation.z = korAci;
+        s2.kor2.rotation.z = korAci + Math.PI;
       }
     },
     // o: çıkış noktası, p: düşme noktası, h: yay yüksekliği, bordaMenzil: takılı borda toplarının gerçek menzili
-    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a, bordaMenzil = AYAR.menzilMax) {
-      yay.visible = nisan.visible = menzil.visible = acik; if (!acik) return;
+    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a, bordaMenzil = AYAR.menzilMax, ustRenk = 0xffe4a8, ekM1 = 0, ekRenk1 = 0xf0c878, ekM2 = 0, ekRenk2 = 0xcbd5e1) {
+      yay.visible = nisan.visible = menzil.visible = acik;
+      if (!acik) {
+        altMenzil1.visible = false;
+        altMenzil2.visible = false;
+        return;
+      }
       yay.material.color.setHex(renk); nisan.material.color.setHex(renk === 0xffd27a ? 0xff7a4a : renk);
       const lp = yay.geometry.attributes.position;
       for (let i = 0; i < 32; i++) { yayNoktasi(o, p, h, i / 31, v); lp.setXYZ(i, v.x, v.y, v.z); }
@@ -251,8 +295,26 @@ export function isaretlerKur(S) {
       nisan.position.set(p.x, p.y + .15, p.z); nisan.scale.setScalar(1 + .1 * Math.sin(t * 10));
       menzil.position.set(gemi.x, h0 + .6, gemi.z);
       menzil.scale.setScalar(Math.max(.2, (bordaMenzil || AYAR.menzilMax) / AYAR.menzilMax));
-      menzil.material.color.setHex(renk === 0xff5a4a ? 0xff6a52 : 0xffe4a8);
-      menzil.material.opacity = renk === 0xff5a4a ? .42 : .26;
+      menzil.material.color.setHex(renk === 0xff5a4a ? 0xff6a52 : ustRenk);
+      menzil.material.opacity = renk === 0xff5a4a ? .42 : .30;
+
+      if (ekM1 > 0 && Math.abs(ekM1 - bordaMenzil) > 2) {
+        altMenzil1.visible = true;
+        altMenzil1.position.set(gemi.x, h0 + .58, gemi.z);
+        altMenzil1.scale.setScalar(Math.max(.2, ekM1 / AYAR.menzilMax));
+        altMenzil1.material.color.setHex(ekRenk1);
+      } else {
+        altMenzil1.visible = false;
+      }
+
+      if (ekM2 > 0 && Math.abs(ekM2 - bordaMenzil) > 2 && Math.abs(ekM2 - ekM1) > 2) {
+        altMenzil2.visible = true;
+        altMenzil2.position.set(gemi.x, h0 + .56, gemi.z);
+        altMenzil2.scale.setScalar(Math.max(.2, ekM2 / AYAR.menzilMax));
+        altMenzil2.material.color.setHex(ekRenk2);
+      } else {
+        altMenzil2.visible = false;
+      }
     }
   };
 }

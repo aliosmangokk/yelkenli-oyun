@@ -35,7 +35,7 @@ export const SKILL_DALLARI = [
       {
         id: 'I-1', dal: 'volkan', kademe: 1, max: 3, ad: 'Barut Kurutma', kisa: 'Hızlı Top Dolumu',
         degerler: ['%3.0 hızlı dolum', '%6.0 hızlı dolum', '%9.0 hızlı dolum'],
-        ozet: 'Gemideki Demir (4 sn), Altın (3 sn) ve İnci (2 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.',
+        ozet: 'Gemideki Demir (5 sn), Altın (4 sn) ve İnci (2.5 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.',
         hikaye: 'Volkan Dökümhanesi fırınlarında nemi alınmış saf kara barut.'
       },
       {

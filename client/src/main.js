@@ -302,12 +302,15 @@ const env = envanterKur({
   },
   portreGuncelle: () => { portreKirli = false; gemiPortre.guncelle(portreAyar()); },
   bordalarDegisti(stat, ilk) {
-    oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on };
+    oyuncu.bordaStat = { sol: stat.sol, sag: stat.sag, on: stat.on, gruplar: stat.gruplar };
     oyuncu.hizYuzde = stat.hizYuzde;
     oyuncu.donusYuzde = stat.donusYuzde || 0;
     if (!ilk) {
       ses.yelkenTak();
-      bildirim = `Borda güncellendi · Sol ${stat.sol.adet}/${stat.sol.kapasite} · Sağ ${stat.sag.adet}/${stat.sag.kapasite} · Ön ${stat.on.adet}/${stat.on.kapasite} · Hız +%${stat.hizYuzde}`;
+      const maxM = gemiMaxTopMenzili(oyuncu);
+      bildirim = v2SpaceAktifMi() && stat.gruplar
+        ? `Toplar güncellendi · ${stat.gruplar.toplamAdet} Top · Maks. Menzil ${maxM}m`
+        : `Borda güncellendi · Sol ${stat.sol.adet}/${stat.sol.kapasite} · Sağ ${stat.sag.adet}/${stat.sag.kapasite} · Ön ${stat.on.adet}/${stat.on.kapasite} · Hız +%${stat.hizYuzde}`;
       bildirimSure = 2.4;
       durumSimdiYolla();
     }
@@ -3017,6 +3020,7 @@ function spaceSaldiriBaslatHedefle(secilen, yaklas = false) {
   isaretP = null;
   spaceSaldiriAktif = true;
   otoYaklasimAktif = !!yaklas;
+  isaret.kilitTikla(T);
   yetVur('space');
   vurusCross(secilen.s.x, (secilen.mesh?.position.y || 0) + 4.5, secilen.s.z, 'kritik');
   ses.isaret();
@@ -3130,6 +3134,7 @@ function hedefKilitle(p, sessiz = false) {
   const d = fareAltindakiDusman(p) || yakinDusman(p);
   if (d) {
     isaretDusman = d; isaretP = null;
+    isaret.kilitTikla(T);
     if (!sessiz) {
       const mes = Math.round(Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z));
       const maxM = gemiMaxTopMenzili(oyuncu);
@@ -3803,8 +3808,19 @@ function adim(dt) {
       ? (((gr?.inci?.adet > 0 && oyuncu.sagCd <= 0) || (gr?.altin?.adet > 0 && oyuncu.ortaCd <= 0) || (gr?.demir?.adet > 0 && oyuncu.solCd <= 0)) || spaceSaldiriAktif)
       : ((yan < 0 ? oyuncu.solCd : oyuncu.sagCd) <= 0);
     const yakinKritikBolge = hazir && d <= bMenzil * 0.5;
+    const gemiEk = (oyuncu.gemiMenzilEk || 0) + ((oyuncu.sk?.pusuMenzil > 0 && (oyuncu.sonAtisSure ?? 99) >= 8) ? oyuncu.sk.pusuMenzil : 0);
+    const ustHalkaRenk = (v2SpaceAktifMi() && gr?.inci?.adet > 0) ? 0x7dd8ff : 0xffe4a8;
+    let ekM1 = 0, ekR1 = 0xf0c878, ekM2 = 0, ekR2 = 0xcbd5e1;
+    if (v2SpaceAktifMi() && gr) {
+      if (gr.inci?.adet > 0 && gr.altin?.adet > 0) {
+        ekM1 = gr.altin.menzil + gemiEk; ekR1 = 0xf0c878;
+        if (gr.demir?.adet > 0) { ekM2 = gr.demir.menzil + gemiEk; ekR2 = 0xcbd5e1; }
+      } else if ((gr.inci?.adet > 0 || gr.altin?.adet > 0) && gr.demir?.adet > 0) {
+        ekM1 = gr.demir.menzil + gemiEk; ekR1 = 0xcbd5e1;
+      }
+    }
     o3.set(oyuncu.x + Math.sin(oyuncu.h) * yan * 2.4, ana.grup.position.y + 3, oyuncu.z + Math.cos(oyuncu.h) * yan * 2.4);
-    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil);
+    isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil, ustHalkaRenk, ekM1, ekR1, ekM2, ekR2);
   } else isaret.nisanGoster(false);
 
   // ---- Dinamik Görünür Ekran & Sis Sınırı (Map 2'de normal zamanda da sinematik kış sisi; Tipi'de daha da yoğunlaşır!) ----
@@ -4208,7 +4224,7 @@ function adim(dt) {
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitBu, t: T });
     const bazHalka = s.tip === 'kraken' ? 1 : (s.gemiOlcek || 1);
     d.halka.scale.setScalar(bazHalka * (d === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));
-    if (kilitBu) isaret.kilitGoster(d, eh, T);
+    if (kilitBu) isaret.kilitGoster(d, eh, T, spaceSaldiriAktif || otoSaldiriHedef === d);
     d.kalkan.guncelle(s, eh, T, dt);
   }
 
@@ -4252,7 +4268,7 @@ function adim(dt) {
     u.halka.scale.setScalar((s.gemiOlcek || 1) * (u === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));
     canBariOturt(u.can, s.x, uh, s.z, 17.5 * (s.gemiOlcek || 1) * (u.armaYuk || 1));
     u.can.guncelle(s.hp / (s.maxHp || 100), dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitOy, t: T });
-    if (kilitOy) isaret.kilitGoster(u, uh, T);
+    if (kilitOy) isaret.kilitGoster(u, uh, T, spaceSaldiriAktif || otoSaldiriHedef === u);
     u.kalkan.guncelle(s, uh, T, dt);
   }
   if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
