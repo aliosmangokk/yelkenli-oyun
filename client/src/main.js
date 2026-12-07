@@ -2023,6 +2023,9 @@ function ekonomiUiGuncelle() {
   if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
   if (uiAltin) uiAltin.textContent = Number(v.altin || 0).toLocaleString('tr-TR');
   if (uiInci) uiInci.textContent = Number(v.inci || 0).toLocaleString('tr-TR');
+  const mkAltinEl = document.getElementById('mk-altin-val'), mkInciEl = document.getElementById('mk-inci-val');
+  if (mkAltinEl) mkAltinEl.textContent = Number(v.altin || 0).toLocaleString('tr-TR');
+  if (mkInciEl) mkInciEl.textContent = Number(v.inci || 0).toLocaleString('tr-TR');
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
   oyuncuG.can.adAyarla?.(guncelAd);
   const sd = document.getElementById('stok-demir'), sf = document.getElementById('stok-fici');
@@ -2142,11 +2145,40 @@ const miniharita = miniharitaKur({
     }
   }
 });
-document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
-document.getElementById('btn-gemiler')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
-document.getElementById('btn-skiller')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); dunyaAtlas.kapat(); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
-document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
-limanBtn?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
+const marketUstBtn = document.getElementById('market-ust-btn');
+const marketPanelEl = document.getElementById('market-panel');
+let marketAcik = false;
+function marketAcKapa(zorla) {
+  if (!marketPanelEl) return;
+  const ac = typeof zorla === 'boolean' ? zorla : !marketAcik;
+  marketAcik = ac;
+  marketPanelEl.classList.toggle('acik', ac);
+  marketUstBtn?.classList.toggle('aktif', ac);
+  if (ac) ekonomiUiGuncelle();
+}
+marketUstBtn?.addEventListener('click', () => {
+  const acilacak = !marketAcik;
+  if (acilacak) {
+    env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
+    dunyaAtlas?.kapat?.(); kralKatiliLonca?.kapat?.();
+    if (typeof ayarlarAcKapa === 'function') ayarlarAcKapa(false);
+  }
+  marketAcKapa(acilacak);
+  ses.esyaSec(marketAcik ? 'panel' : 'kapat');
+});
+document.getElementById('market-kapat')?.addEventListener('click', () => {
+  marketAcKapa(false);
+  ses.esyaSec('kapat');
+});
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && marketAcik) marketAcKapa(false);
+});
+
+document.getElementById('btn-tersane')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(true, 'gemiler'); });
+document.getElementById('btn-gemiler')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(true, 'gemiler'); });
+document.getElementById('btn-skiller')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(false); env.acKapa(false); dunyaAtlas.kapat(); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
+document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(true, 'yelken'); });
+limanBtn?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(true, 'gemiler'); });
 
 function haritaHudGuncelle(hid) {
   const map2 = hid === 'map2';
@@ -2258,7 +2290,7 @@ const gorevVerici = gorevVericiKur({
   kamera: C,
   aktifHaritaAl: () => aktifHaritaId,
   oyuncuAl: () => oyuncu,
-  panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik,
+  panelAcikMi: () => marketAcik || env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik,
   bildir: ganimetBildir,
   ses,
   onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); }
@@ -2272,7 +2304,7 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   benimPvpSeriAl: () => (yerelTestPvpSeri > 0 ? yerelTestPvpSeri : benimPvpSeri),
   oyuncuAl: () => oyuncu,
   kamera: C,
-  digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); },
+  digerPanelleriKapat: () => { marketAcKapa(false); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); },
   rozetDegisti: yeniRozet => {
     oyuncuG.can.rozetAyarla?.(yeniRozet || '');
     durumSimdiYolla();
@@ -2286,7 +2318,7 @@ document.getElementById('btn-kral-tablo')?.addEventListener('click', () => {
   ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat');
 });
 document.getElementById('btn-atlas')?.addEventListener('click', () => {
-  env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
+  marketAcKapa(false); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
   dunyaAtlas.acKapa();
   ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat');
 });
@@ -2662,9 +2694,9 @@ function muhimmatSec(tur) {
 // Slot 1 (#alt-demir) yukarı açılan Gülle Seçici menüsünü yönetir (demir / kar)
 altKutu.zincir?.addEventListener('click', () => muhimmatSec('zincir'));
 altKutu.alev?.addEventListener('click', () => muhimmatSec('alev'));
-document.getElementById('alt-env')?.addEventListener('click', () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(); ses.esyaSec(env.acik ? 'panel' : 'kapat'); });
-document.getElementById('alt-skill')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
-document.getElementById('alt-magaza')?.addEventListener('click', () => { env.acKapa(false); skiller.acKapa(false); tersane.acKapa(); ses.esyaSec(tersane.acik ? 'panel' : 'kapat'); });
+document.getElementById('alt-env')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(false); skiller.acKapa(false); env.acKapa(); ses.esyaSec(env.acik ? 'panel' : 'kapat'); });
+document.getElementById('alt-skill')?.addEventListener('click', () => { marketAcKapa(false); tersane.acKapa(false); env.acKapa(false); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
+document.getElementById('alt-magaza')?.addEventListener('click', () => { marketAcKapa(false); env.acKapa(false); skiller.acKapa(false); tersane.acKapa(); ses.esyaSec(tersane.acik ? 'panel' : 'kapat'); });
 
 // Tüm arayüz butonları, envanter eşyaları, tersane sekmeleri ve boya/yelken kartları için sıfır-yük dokunsal tıklama sesi
 document.addEventListener('click', ev => {
@@ -3307,12 +3339,12 @@ const girdi = girdiKur(cv, C, {
     if (ag.bagli) { if (oyuncu.hp > 0 && oyuncu.shCd <= 0) ag.yetenekYolla('kalkan'); return; }
     if (kalkanAc(oyuncu)) yetVur('r');
   },
-  envanter: () => { tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); env.acKapa(); },
-  tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); tersane.acKapa(); },
-  skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); skiller.acKapa(); },
-  dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
-  pvpTablo: () => { kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
-  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); },
+  envanter: () => { marketAcKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); env.acKapa(); },
+  tersane: () => { marketAcKapa(false); env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); tersane.acKapa(); },
+  skiller: () => { marketAcKapa(false); env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); skiller.acKapa(); },
+  dunyaHaritasi: () => { marketAcKapa(false); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
+  pvpTablo: () => { marketAcKapa(false); kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
+  envanterKapat: () => { marketAcKapa(false); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); },
   saldiriDurdur: () => {
     if (spaceSaldiriAktif) {
       yetVur('space');

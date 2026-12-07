@@ -23,7 +23,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#3a9fbd;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:var(--imlec-c3)}
 #wrap,#wrap canvas{cursor:var(--imlec-c3)}
 #wrap.saldiri-imlec,#wrap.saldiri-imlec canvas{cursor:var(--imlec-saldiri) !important}
-button,a,.alt-kutu,.hedef-kart,.ylk-kart,.sk-node,.sk-tab,.fv-kart,.tu-kart,.gh-btn,.ter-btn,.ylk-aks-btn,.sk-unlock-btn{cursor:var(--imlec-c3) !important}
+button,a,#market-ust-btn,.alt-kutu,.hedef-kart,.ylk-kart,.sk-node,.sk-tab,.fv-kart,.tu-kart,.gh-btn,.ter-btn,.ylk-aks-btn,.sk-unlock-btn{cursor:var(--imlec-c3) !important}
 button:disabled,.kilitli{cursor:not-allowed !important}
 input[type="text"],textarea{cursor:text !important}
 #wrap{position:fixed;inset:0}
@@ -49,6 +49,52 @@ input[type="text"],textarea{cursor:text !important}
 .aoe-sv-ust small{font:600 10px/1 var(--serif);color:#cbb58b}
 .aoe-bar #xp-bar{width:100%;height:5px;border-radius:1px;background:#090705;border:1px solid #6e5530;overflow:hidden;display:block}
 .aoe-bar #xp-dolgu{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0);box-shadow:0 0 6px rgba(255,212,96,.75);transition:width .25s ease}
+
+/* ---- Orta Üst Market Butonu (Seçenek D Oyma Maun × AoE 4 Hibrit · Bir Tık Büyük + C Terazi Logosu) ---- */
+#market-ust-btn{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15;
+  display:inline-flex;align-items:center;gap:14px;padding:7px 23px 7px 10px;border-radius:4px;
+  user-select:none;text-align:left;color:var(--yazi);
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#322416 0%,#1b130c 58%,#0e0a06 100%);
+  border:2px solid #c99e52;outline:2px solid #080604;
+  box-shadow:0 12px 30px rgba(0,0,0,.9),0 0 0 3px rgba(180,138,68,.25),inset 0 1px 0 rgba(255,232,170,.38);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1),border-color .18s,box-shadow .18s,filter .18s}
+#market-ust-btn:hover,#market-ust-btn.aktif{border-color:#ffe291;transform:translateX(-50%) translateY(-1px);
+  box-shadow:0 14px 34px rgba(0,0,0,.92),0 0 22px rgba(242,194,88,.4),0 0 0 3px rgba(226,178,92,.34),inset 0 1px 0 rgba(255,240,192,.58)}
+#market-ust-btn:active{transform:translateX(-50%) translateY(0) scale(.985)}
+#market-ust-btn .mk-ikon-kutu{width:52px;height:52px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#52391a 0%,#24180b 62%,#0e0904 100%);
+  border:1.5px solid #e6be6c;box-shadow:inset 0 0 12px rgba(0,0,0,.85),0 0 12px rgba(240,190,82,.24)}
+#market-ust-btn .mk-ikon-kutu svg{width:39px;height:39px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
+#market-ust-btn .mk-sag{display:flex;flex-direction:column;gap:3px}
+#market-ust-btn .mk-ust{font:700 11px/1 var(--serif);letter-spacing:1.2px;color:#cfb27c;text-transform:uppercase;text-shadow:0 1px 2px #000}
+#market-ust-btn .mk-ad{font:700 18px/1 var(--serif);letter-spacing:1.15px;color:#ffe8a8;text-shadow:0 2px 4px #000}
+
+/* ---- Market & Satın Alma Penceresi ---- */
+#market-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:19;
+  width:min(940px,94vw);height:min(640px,86vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
+  background:linear-gradient(180deg,rgba(26,20,14,.98),rgba(11,9,7,.99));
+  border:2px solid #b59154;outline:2px solid #090705;
+  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 26px 70px rgba(0,0,0,.95);
+  transition:opacity .18s,transform .18s}
+#market-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#market-bakiye{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;
+  background:rgba(12,9,6,.88);border-bottom:1px solid rgba(186,148,84,.32)}
+.mk-bak-sol{font:600 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb894}
+.mk-bak-sag{display:flex;align-items:center;gap:14px;font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.mk-bak-hap{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:3px;
+  background:rgba(22,16,10,.92);border:1px solid rgba(196,156,88,.45);color:#ffe6a3}
+.mk-bak-hap.inci{background:rgba(12,28,38,.92);border-color:rgba(110,204,236,.5);color:#9ceeff}
+#market-icerik{flex:1;overflow-y:auto;padding:22px;display:flex;align-items:center;justify-content:center}
+.mk-hazir-vitrin{max-width:520px;width:100%;padding:28px 26px;border-radius:5px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.022) 0 2px,transparent 2px 8px),linear-gradient(180deg,rgba(36,26,17,.94),rgba(15,11,7,.96));
+  border:1.5px solid rgba(204,162,90,.48);box-shadow:0 16px 40px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,232,174,.24)}
+.mk-hazir-arma{width:72px;height:72px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#52391a 0%,#24180b 62%,#0e0904 100%);
+  border:2px solid #e6be6c;box-shadow:0 8px 22px rgba(0,0,0,.85),0 0 18px rgba(240,190,82,.26)}
+.mk-hazir-arma svg{width:50px;height:50px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.95))}
+.mk-hazir-vitrin h3{font:700 17px/1.25 var(--serif);color:#ffe6a6;letter-spacing:.4px}
+.mk-hazir-vitrin p{font:500 12.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbbba0}
 
 /* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
 #yetenekler{position:fixed;top:68px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
@@ -1093,7 +1139,7 @@ input[type="text"],textarea{cursor:text !important}
   100%{opacity:0;transform:translate(-50%,-50%) scale(3.4);border-width:1px}
 }
 /* ---- V1 Batırılan Gemi & Hazine Ödül Kartı (Oyma Maun + Antik Pirinç) ---- */
-#zafer-odul-kart{position:fixed;top:52px;left:50%;transform:translateX(-50%) translateY(-12px) scale(.95);
+#zafer-odul-kart{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-12px) scale(.95);
   opacity:0;pointer-events:none;z-index:22;display:flex;align-items:center;gap:11px;
   padding:8px 15px 8px 11px;border-radius:4px;
   background:linear-gradient(180deg,rgba(38,28,18,.97) 0%,rgba(18,13,9,.98) 100%);
@@ -1126,12 +1172,12 @@ input[type="text"],textarea{cursor:text !important}
 .zok-hap.gulle{font-size:12px;color:#e8dcc4;border-color:rgba(182,156,112,.3)}
 .zok-hap.kar{font-size:12px;color:#aeeeff;border-color:rgba(130,224,255,.46);background:rgba(12,32,44,.55)}
 .zok-hap.sikke{color:#ffd27d;border-color:rgba(236,162,76,.58);background:rgba(52,24,12,.6)}
-#ganimet-toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
+#ganimet-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
   padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;
   background:linear-gradient(180deg,#2e2318,#14100b);
   border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
   transition:opacity .25s,transform .25s,top .22s ease}
-#zafer-odul-kart.goster + #ganimet-toast{top:116px}
+#zafer-odul-kart.goster + #ganimet-toast{top:150px}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
 /* ---- TAB Canlı Skor Tablosu & Sunucu Şöhreti ---- */
 #skor-tablo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
@@ -1826,6 +1872,31 @@ input[type="text"],textarea{cursor:text !important}
 <span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>
 </div>
 
+<!-- Orta Üst AoE 4 × Oyma Maun Market Butonu (Seçenek D · Bir Tık Büyük + C Terazi Logosu) -->
+<button type="button" id="market-ust-btn" title="Market &amp; Satın Alma">
+  <span class="mk-ikon-kutu">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mk-ust-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff4c8"/>
+          <stop offset="50%" stop-color="#e8b656"/>
+          <stop offset="100%" stop-color="#8c601e"/>
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="17.5" stroke="url(#mk-ust-g)" stroke-width="1.6" stroke-dasharray="4 2.5" opacity=".78"/>
+      <path d="M24 9 V37 M16 37 H32" stroke="url(#mk-ust-g)" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M11 16 C16 14.5 20 15.5 24 14 C28 15.5 32 14.5 37 16" stroke="url(#mk-ust-g)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M11 16 L7.5 25.5 H14.5 Z M37 16 L33.5 25.5 H40.5 Z" stroke="#ffe9ad" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M6.5 25.5 C6.5 28.5 15.5 28.5 15.5 25.5 Z M32.5 25.5 C32.5 28.5 41.5 28.5 41.5 25.5 Z" fill="url(#mk-ust-g)"/>
+      <circle cx="24" cy="13.5" r="3" fill="#7ee6ff" stroke="#fff3c4" stroke-width="1.3"/>
+    </svg>
+  </span>
+  <span class="mk-sag">
+    <span class="mk-ust">Satın Alma</span>
+    <span class="mk-ad">MARKET</span>
+  </span>
+</button>
+
 <!-- Sol Üst Yetenek Sistemi (V2: SPACE Oto-Saldırı + Demir/Altın/İnci Reload Döngüsü · V1: Q/W/E) -->
 <div id="yetenekler">
   <div class="yet" id="sk-space" title="SPACE: Saldırı Başlat · X: Saldırıyı Durdur">
@@ -2207,6 +2278,37 @@ input[type="text"],textarea{cursor:text !important}
   </div>
   <div id="ter-bakiye"></div>
   <div id="ter-icerik"></div>
+</div>
+
+<!-- Orta Üstten Açılan Market & Satın Alma Penceresi -->
+<div id="market-panel">
+  <div class="env-ust">
+    <div class="env-ust-sol"><b>Market &amp; Satın Alma</b></div>
+    <button id="market-kapat" class="ter-btn" title="Kapat (ESC)">✕</button>
+  </div>
+  <div id="market-bakiye">
+    <span class="mk-bak-sol">İmparatorluk Tedarik &amp; Özel Paket Satın Alma Merkezi</span>
+    <div class="mk-bak-sag">
+      <span class="mk-bak-hap"><span id="mk-altin-val">250</span> Altın</span>
+      <span class="mk-bak-hap inci"><span id="mk-inci-val">0</span> İnci</span>
+    </div>
+  </div>
+  <div id="market-icerik">
+    <div class="mk-hazir-vitrin">
+      <div class="mk-hazir-arma">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="17.5" stroke="#e8b656" stroke-width="1.6" stroke-dasharray="4 2.5" opacity=".78"/>
+          <path d="M24 9 V37 M16 37 H32" stroke="#f0c76e" stroke-width="2.3" stroke-linecap="round"/>
+          <path d="M11 16 C16 14.5 20 15.5 24 14 C28 15.5 32 14.5 37 16" stroke="#f0c76e" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M11 16 L7.5 25.5 H14.5 Z M37 16 L33.5 25.5 H40.5 Z" stroke="#ffe9ad" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M6.5 25.5 C6.5 28.5 15.5 28.5 15.5 25.5 Z M32.5 25.5 C32.5 28.5 41.5 28.5 41.5 25.5 Z" fill="#e8b656"/>
+          <circle cx="24" cy="13.5" r="3" fill="#7ee6ff" stroke="#fff3c4" stroke-width="1.3"/>
+        </svg>
+      </div>
+      <h3>İmparatorluk Market &amp; Satın Alma</h3>
+      <p>Özel İnci, Altın ve Kaptan Paketleri satın alma seçenekleri bu bölümde yer alacak.</p>
+    </div>
+  </div>
 </div>
 
 <!-- Sinematik Kaptan Giriş Ekranı -->
