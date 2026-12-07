@@ -1591,8 +1591,10 @@ export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       if (x >= 4 && x <= 11 && y >= 4 && y <= 11) continue; // orta amblem hariç kumaş rengi
       const i = (y * 16 + x) * 4;
+      if (d[i + 3] < 160) continue; // dış şeffaf kenar piksellerini atla
       r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
     }
+    if (!n) return yedek;
     const h = v => Math.max(0, Math.min(255, Math.round(v / (n || 1)))).toString(16).padStart(2, '0');
     const hex = '#' + h(r) + h(gg) + h(b);
     gorselBaskinRenkCache.set(gorselId, hex);

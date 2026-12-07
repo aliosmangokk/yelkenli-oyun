@@ -2,6 +2,7 @@
 // Liman/ada seçildiğinde yalnızca LONCA_KONUMLAR içine { x, z, ad, konusmaR } eklenmesi yeterlidir; dünya-içi iskele madalyonu otomatik aktif olur.
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
+import cellatSancagiImg from './assets/yelkenler/cellat_sancagi.webp';
 
 export const LONCA_KONUMLAR = {
   map1: null, // Liman seçildiğinde örn: { x: -305, z: 325, ad: 'Gizli Koy Loncası', konusmaR: 135 }
@@ -160,10 +161,10 @@ export function kralKatiliLoncaKur({
         </div>
 
         <div class="kkl-kart">
-          <div class="kkl-ikon">${CELLAT_YELKEN_SVG}</div>
+          <div class="kkl-ikon"><img src="${cellatSancagiImg}" alt="Cellat Sancağı" width="46" height="46" style="width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 5px #000)"></div>
           <div class="kkl-govde">
-            <div class="kkl-kart-ad">Cellat Sancağı (Özel Yelken)</div>
-            <div class="kkl-kart-aciklama">Altın veya İnci ile satılmaz; yalnız Kral Katili Sikkesi ile açılan obsidyen-kan sancağı (+%25 Hız &amp; Dönüş).</div>
+            <div class="kkl-kart-ad">Cellat Sancağı &amp; Zırhı</div>
+            <div class="kkl-kart-aciklama">Özel Kral Katili yelkeni + siyah, çelik grisi ve koyu kırmızı zırhlı gövde kaplaması (+%25 Hız &amp; Dönüş).</div>
           </div>
           <button type="button" class="kkl-btn${yelkenTakili ? ' secili' : ''}" data-kkl-aksiyon="yelken" ${!yelkenSahip && sikke < 60 ? 'disabled' : ''}>
             ${yelkenSahip ? `<span>${yelkenTakili ? '✓ Kuşanıldı' : 'Kuşan'}</span>` : `${SIKKE_IKON_SVG}<span>60 Sikke</span>`}

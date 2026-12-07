@@ -259,7 +259,7 @@ const UZAK_PAKET_RENK = {
   kizil_korsan: { temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
   zumrut_kraken: { temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
   obsidyen_anka: { temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
-  cellat_sancagi: { temelRenk: '#1a0808', amblem: '#ff3b2f', amblem2: '#ffd478', desen: 'kurukafa' }
+  cellat_sancagi: { temelRenk: '#540c10', amblem: '#ffd478', amblem2: '#ff3b2f', desen: 'kurukafa' }
 };
 const UZAK_BAYRAK = new THREE.MeshStandardMaterial({ color: 0x1e1814, side: THREE.DoubleSide, roughness: .78 });
 // Paylaşımlı Float Doku Önbelleği: Aynı yelkeni takan 10 kaptan tek GPU dokusunu paylaşır (0 takılma, 0 ekstra VRAM!)

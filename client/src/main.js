@@ -97,7 +97,24 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 oyuncuG.can.rozetAyarla?.(profil.veri.seciliRozet || '');
-const gecerliOyuncuMuh = m => (m === 'kar' ? 'kar' : m === 'zincir' ? 'zincir' : 'demir');
+const KRAL_KATILI_BOYA = {
+  id: 'kral_katili_zirh',
+  ad: 'Kral Katili Zırhı',
+  bitis: 'zirhli',
+  govde: '#16181d',
+  guverte: '#434852',
+  serit: '#7d1218',
+  susleme: '#9e1920',
+  direk: '#111216'
+};
+const cellatSancagiTakiliMi = (esya = env?.takili?.yelken) =>
+  esya?.gorselId === 'cellat_sancagi' || esya?.seriId === 'cellat_sancagi';
+
+function gecerliAnaGemiBoyasiAl(model, yelkenEsya = env?.takili?.yelken) {
+  if (cellatSancagiTakiliMi(yelkenEsya)) return KRAL_KATILI_BOYA;
+  if (elitSinifGemiMi(model) && profil.veri.elitGovdeBoya) return profil.veri.elitGovdeBoya;
+  return model?.boya || model?.armaDna?.boya || KAPLAMALAR[0];
+}
 
 // ---- Harita-Bazlı Ayrı NPC Ekosistemi (Map 1: 3 Aile · Map 2: 10+2+2+2+2=18 agresif kuzey_flama NPC!) ----
 function npcNesneKur(t, ph = 0) {
@@ -229,6 +246,7 @@ function portreAyar() {
 
 // ---- Envanter & Ekipman ----
 let boyaAgTm = 0;
+const gecerliOyuncuMuh = m => (m === 'kar' ? 'kar' : m === 'zincir' ? 'zincir' : 'demir');
 const env = envanterKur({
   profil,
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
@@ -258,6 +276,9 @@ const env = envanterKur({
   },
   yelkenTakildi(esya, ilk) {
     yelkenFloatUygula(esya);
+    const aktM = GEMI_MODELLERI.find(x => x.id === (profil.veri.gemiModeli || 'salopa')) || GEMI_MODELLERI[0];
+    const hedefBoya = gecerliAnaGemiBoyasiAl(aktM, esya);
+    if (hedefBoya) govdeBoyaUygula(hedefBoya);
     if (!ilk) {
       ses.yelkenTak();
       bildirim = 'Yelken takıldı: ' + esya.ad + ' (%' + Math.round(esya.float * 100) + ')';
@@ -425,6 +446,7 @@ function topOzet(t) {
 
 // Elit & Özel Koleksiyon 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit"
 function elitBoyaKodu() {
+  if (cellatSancagiTakiliMi()) return 'zirhli|#16181d|#434852|#7d1218';
   const b = profil.veri.elitGovdeBoya;
   if (!elitSinifGemiMi(profil.veri.gemiModeli || 'salopa') || !b) return '';
   const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
@@ -1504,9 +1526,7 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
     aktifArmaAnahtar = yeniAnahtar;
     gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
   }
-  const aktifBoya = (elitSinifGemiMi(model) && profil.veri.elitGovdeBoya)
-    ? profil.veri.elitGovdeBoya
-    : (model.boya || model.armaDna?.boya);
+  const aktifBoya = gecerliAnaGemiBoyasiAl(model);
   if (aktifBoya) govdeBoyaUygula(aktifBoya);
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
@@ -2712,15 +2732,15 @@ function yetGuncelle() {
     }
     if (yetUI.q) {
       yetKademeAdetGuncelle(yetUI.q, gr?.demir?.adet || 0);
-      yetSlotGuncelle(yetUI.q, oyuncu.solCd, (gr?.demir?.dolum || 4.0) * dolMod, 0);
+      yetSlotGuncelle(yetUI.q, oyuncu.solCd, (gr?.demir?.dolum || 5.0) * dolMod, 0);
     }
     if (yetUI.w) {
       yetKademeAdetGuncelle(yetUI.w, gr?.altin?.adet || 0);
-      yetSlotGuncelle(yetUI.w, oyuncu.ortaCd, (gr?.altin?.dolum || 3.0) * dolMod, 0);
+      yetSlotGuncelle(yetUI.w, oyuncu.ortaCd, (gr?.altin?.dolum || 4.0) * dolMod, 0);
     }
     if (yetUI.e) {
       yetKademeAdetGuncelle(yetUI.e, gr?.inci?.adet || 0);
-      yetSlotGuncelle(yetUI.e, oyuncu.sagCd, (gr?.inci?.dolum || 2.0) * dolMod, 0);
+      yetSlotGuncelle(yetUI.e, oyuncu.sagCd, (gr?.inci?.dolum || 2.5) * dolMod, 0);
     }
   } else {
     if (yetUI.q) yetSlotGuncelle(yetUI.q, oyuncu.solCd, bs?.sol?.dolum || AYAR.solBekleme, 0);
