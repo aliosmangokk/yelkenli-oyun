@@ -56,8 +56,12 @@ export function gulleHavuzKur(S) {
       sahip: 'p',
       dusmanAtisi: false,
       sid: 0,
+      kademeSv: 0,
       hasar: 7,
+      sapmaHazir: false,
       kritikSans: 0,
+      kritikHasarC: 1.15,
+      yakinMenzil: false,
       canCalma: 0,
       zirhDelme: 0,
       kaynak: null,
@@ -117,8 +121,12 @@ export function gulleHavuzKur(S) {
     B.sahip = veri.sahip || 'p';
     B.dusmanAtisi = !!veri.dusmanAtisi;
     B.sid = veri.sid || 0;
+    B.kademeSv = veri.kademeSv || 0;
     B.hasar = veri.hasar || 7;
+    B.sapmaHazir = !!veri.sapmaHazir;
     B.kritikSans = veri.kritikSans || 0;
+    B.kritikHasarC = veri.kritikHasarC || 1.15;
+    B.yakinMenzil = !!veri.yakinMenzil;
     B.canCalma = veri.canCalma || 0;
     B.zirhDelme = veri.zirhDelme || 0;
     B.kaynak = kaynak;

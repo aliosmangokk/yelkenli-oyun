@@ -27,7 +27,7 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 
-export const OYUN_SURUM = '3.9.5';
+export const OYUN_SURUM = '3.9.6';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -2742,8 +2742,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
           let sifa = 0;
           if (B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
-            sifa = Math.max(0.6, gercek * (Math.min(9, B.canCalma) / 100));
-            atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
+            const oncekiAticiHp = atici.s.hp;
+            atici.s.hp = Math.min(atici.s.maxHp, oncekiAticiHp + gercek * (Math.min(9, B.canCalma) / 100));
+            sifa = atici.s.hp - oncekiAticiHp;
             this.kaptanSchemaYaz(atici.schema, atici.s);
           }
 
@@ -2762,7 +2763,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
             x: r2(B.px),
             z: r2(B.pz),
             sid: B.sid,
-            sifa: r2(sifa)
+            kademeSv: B.kademeSv || 0,
+            sifa: r3(sifa)
           }, [B.aticiId]);
 
           if (n.s.hp <= 0 && onceki > 0) {
@@ -2804,8 +2806,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
             let sifa = 0;
             if (B.canCalma > 0 && atici.s.hp > 0 && atici.s.hp < atici.s.maxHp && gercek > 0) {
-              sifa = Math.max(0.6, gercek * (Math.min(9, B.canCalma) / 100));
-              atici.s.hp = Math.min(atici.s.maxHp, atici.s.hp + sifa);
+              const oncekiAticiHp = atici.s.hp;
+              atici.s.hp = Math.min(atici.s.maxHp, oncekiAticiHp + gercek * (Math.min(9, B.canCalma) / 100));
+              sifa = atici.s.hp - oncekiAticiHp;
               this.kaptanSchemaYaz(atici.schema, atici.s);
             }
 
@@ -2826,7 +2829,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
               x: r2(B.px),
               z: r2(B.pz),
               sid: B.sid,
-              sifa: r2(sifa)
+              kademeSv: B.kademeSv || 0,
+              sifa: r3(sifa)
             }, [atici.id, hOy.id]);
 
             if (hOy.s.hp <= 0 && onceki > 0) {
