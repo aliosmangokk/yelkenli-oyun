@@ -8,6 +8,7 @@ export class KaptanSchema extends Schema {
   @type('uint16') seviye: number = 1;
   @type('uint16') batirilan: number = 0;
   @type('uint16') pvpSkor: number = 0;
+  @type('uint16') pvpSeri: number = 0;
   @type('uint16') bossHasar: number = 0;
   @type('uint16') korsanNami: number = 0;
   @type('uint16') maxHp: number = 120;
@@ -54,13 +55,14 @@ export class FiciSchema extends Schema {
 }
 
 export class DenizDurumu extends Schema {
-  @type('string') surum: string = '3.9.0';
+  @type('string') surum: string = '3.9.1';
   @type('string') harita: string = 'map1';
   @type('uint8') tickHz: number = 20;
   @type('uint8') bossSayac: number = 0;
   @type('boolean') tipiAktif: boolean = false;
   @type('boolean') auroraAktif: boolean = false;
   @type('string') buzTaciSahip: string = '';
+  @type('string') pvpLiderId: string = '';
 
   @type({ map: KaptanSchema }) oyuncular = new MapSchema<KaptanSchema>();
   @type({ map: NpcSchema }) npcler = new MapSchema<NpcSchema>();

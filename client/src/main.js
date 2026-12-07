@@ -551,6 +551,21 @@ function grupPanelCiz() {
   });
 }
 
+let pvpLiderId = '';
+let benimPvpSeri = 0;
+let yerelTestPvpSeri = 0;
+
+function pvpLiderEtiketleriYenile() {
+  const kendiGosterilen = yerelTestPvpSeri > 0
+    ? yerelTestPvpSeri
+    : (ag?.bagli && pvpLiderId && pvpLiderId === ag.id && benimPvpSeri >= 1 ? benimPvpSeri : 0);
+  oyuncuG.can.pvpSeriAyarla?.(kendiGosterilen);
+  for (const [, u] of uzakOyuncular) {
+    const seri = (pvpLiderId && u.id === pvpLiderId && (u.pvpSeri || 0) >= 1) ? u.pvpSeri : 0;
+    u.can.pvpSeriAyarla?.(seri);
+  }
+}
+
 function durumSimdiYolla() { ag?.ekipmanYolla(ekipmanPaketi()); }
 
 ag = agKur({
@@ -574,6 +589,10 @@ ag = agKur({
       if ((o.grupId || '') !== benimGrupId) {
         benimGrupId = o.grupId || '';
         grupDurumYenile();
+      }
+      if ((o.pvpSeri || 0) !== benimPvpSeri) {
+        benimPvpSeri = o.pvpSeri || 0;
+        pvpLiderEtiketleriYenile();
       }
       return;
     }
@@ -1144,7 +1163,7 @@ ag = agKur({
         gemiOlcek: model.olcek || 1, saldiriSure: 0, dead: 0
       };
       u = {
-        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvp: true, grupId: o.grupId || '', ayniGrup: false,
+        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
         aoiAktif: false, s,
         tx: s.x, tz: s.z, th: s.h, tv: 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
@@ -1153,12 +1172,17 @@ ag = agKur({
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
+      pvpLiderEtiketleriYenile();
       grupDurumYenile();
       ganimetBildir(`⚓ ${u.ad} (${model.ad}) denize katıldı!`, '#78f0ff');
     } else {
       if ((o.grupId || '') !== (u.grupId || '')) {
         u.grupId = o.grupId || '';
         grupDurumYenile();
+      }
+      if ((o.pvpSeri || 0) !== (u.pvpSeri || 0)) {
+        u.pvpSeri = o.pvpSeri || 0;
+        pvpLiderEtiketleriYenile();
       }
       if (maxHp !== u.s.maxHp) {
         u.s.maxHp = maxHp;
@@ -1223,7 +1247,7 @@ ag = agKur({
         gemiOlcek: model.olcek || 1, saldiriSure: 0, dead: o.dead || 0
       };
       u = {
-        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvp: true, grupId: o.grupId || '', ayniGrup: false,
+        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
         aoiAktif: true, s,
         tx: o.x, tz: o.z, th: o.h, tv: o.v || 0,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
@@ -1232,6 +1256,7 @@ ag = agKur({
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
+      pvpLiderEtiketleriYenile();
       grupDurumYenile();
     } else {
       const yeniGiris = !u.aoiAktif || !!o.ilkGiris;
@@ -1292,12 +1317,24 @@ ag = agKur({
     const not = oran < 1
       ? (oran === 0 ? ' · Aynı hedef (5 dk koruma)' : ` · Tekrar hedef (%${Math.round(oran * 100)} ödül)`)
       : '';
-    ganimetBildir(`⚔ PVP ZAFERİ! ${m.kurbanAd || 'Rakip Kaptan'} batırıldı (+${altin} Altın${inci ? `, +${inci} İnci` : ''}, +${xp} XP${not})`, '#72ffb8');
+    const seriNot = m.aticiSeri >= 2 ? ` · ☠ ×${m.aticiSeri} Seri` : '';
+    const kelleNot = m.kirilanSeri >= 3 ? ` · 💀 ×${m.kirilanSeri} Seri Kırıldı!` : '';
+    ganimetBildir(`⚔ PVP ZAFERİ! ${m.kurbanAd || 'Rakip Kaptan'} batırıldı (+${altin} Altın${inci ? `, +${inci} İnci` : ''}, +${xp} XP${seriNot}${kelleNot}${not})`, '#72ffb8');
   },
   pvpDuyuru(m) {
     if (m.katilId !== ag.id && m.kurbanId !== ag.id) {
-      ganimetBildir(`⚔ PvP: ${m.katilAd}, ${m.kurbanAd} gemisini batırdı!`, '#ffd56b');
+      if (m.kirilanSeri >= 3) {
+        ganimetBildir(`💀 SERİ KIRILDI! ${m.katilAd}, ${m.kurbanAd} kaptanının ×${m.kirilanSeri} serisini denizin dibine gömdü!`, '#ff9468');
+      } else if (m.liderId === m.katilId && m.aticiSeri >= 3) {
+        ganimetBildir(`☠ DENİZ CELLADI: ${m.katilAd}, ${m.kurbanAd} gemisini batırdı! (Batmadan ×${m.aticiSeri})`, '#ffd56b');
+      } else {
+        ganimetBildir(`⚔ PvP: ${m.katilAd}, ${m.kurbanAd} gemisini batırdı!`, '#ffd56b');
+      }
     }
+  },
+  pvpLiderGeldi(liderId) {
+    pvpLiderId = liderId || '';
+    pvpLiderEtiketleriYenile();
   },
   durumDegisti(bagli) {
     if (bagli) {
@@ -1315,6 +1352,9 @@ ag = agKur({
     } else {
       sunucuBen.hazir = false;
       benimGrupId = '';
+      pvpLiderId = '';
+      benimPvpSeri = 0;
+      pvpLiderEtiketleriYenile();
       bekleyenDavet = null;
       grupDavetKutuCiz();
       for (const id of [...uzakOyuncular.keys()]) {
@@ -1965,6 +2005,9 @@ function haritaGecis(hedefHaritaId) {
     fx.kurdeleGizle(u.s);
   }
   uzakOyuncular.clear();
+  pvpLiderId = '';
+  benimPvpSeri = 0;
+  pvpLiderEtiketleriYenile();
   for (let i = sandiklar.length - 1; i >= 0; i--) S.remove(sandiklar[i].mesh);
   sandiklar.length = 0;
   for (let i = ficilar.length - 1; i >= 0; i--) S.remove(ficilar[i].mesh);
@@ -2092,6 +2135,18 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
   bossDusman.mesh.visible = true;
   bossSayacUiGuncelle(); ses.seviye();
   ganimetBildir('⚙ Admin: Dev Amiral Kalyonu (Boss) çağrıldı!', '#ff9642');
+});
+document.getElementById('adm-pvp-seri')?.addEventListener('click', () => {
+  const adimlar = [0, 3, 7, 12];
+  const idx = (adimlar.indexOf(yerelTestPvpSeri) + 1) % adimlar.length;
+  yerelTestPvpSeri = adimlar[idx];
+  pvpLiderEtiketleriYenile();
+  ses.isaret();
+  if (yerelTestPvpSeri > 0) {
+    ganimetBildir(`☠ Admin Görsel Test: PvP Lider Arması ×${yerelTestPvpSeri} aktif! (Tekrar basınca kademe değişir / kapanır)`, '#ffd56b');
+  } else {
+    ganimetBildir('⚙ Admin Görsel Test: PvP Lider Arması kapatıldı (canlı sunucu verisi aktif).', '#9ee8ff');
+  }
 });
 document.getElementById('adm-float-vitrin')?.addEventListener('click', () => {
   tersane.acKapa(false);

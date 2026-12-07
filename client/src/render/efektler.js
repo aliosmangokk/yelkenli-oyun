@@ -975,6 +975,25 @@ if (typeof addEventListener === 'function') {
   addEventListener('resize', () => { _canVpW = innerWidth; _canVpH = innerHeight; });
 }
 
+// Harita PvP Lideri — A Stili Taşan Zırhlı Plaka içi önbellekli 3 kademeli Kurukafa SVG'leri (Zero-GC)
+function _pvpKurukafaUret(kemik, metal, goz, boynuz, tac) {
+  return `<svg viewBox="0 0 34 34" width="26" height="26" aria-hidden="true">` +
+    `<path d="M3 29 L31 5 M31 29 L3 5" stroke="${metal}" stroke-width="3.2" stroke-linecap="round"/>` +
+    `<circle cx="4.5" cy="6.2" r="2" fill="${metal}"/><circle cx="29.5" cy="6.2" r="2" fill="${metal}"/>` +
+    (boynuz ? `<path d="M9 14 C4 12, 3 7, 7 5 C6.5 9, 8 10.5, 10.5 11.5 Z" fill="${metal}" stroke="#1c0905" stroke-width="1"/><path d="M25 14 C30 12, 31 7, 27 5 C27.5 9, 26 10.5, 23.5 11.5 Z" fill="${metal}" stroke="#1c0905" stroke-width="1"/>` : '') +
+    (tac ? `<polygon points="9.5,11 12,3.5 17,8 22,3.5 24.5,11" fill="#ffd866" stroke="#241005" stroke-width="1.4" stroke-linejoin="round"/><circle cx="17" cy="7.5" r="1.6" fill="#ff2419"/>` : '') +
+    `<path d="M9.5 16.5 C9.5 9.8, 24.5 9.8, 24.5 16.5 C24.5 20.6, 22.2 22.2, 21 25.5 L13 25.5 C11.8 22.2, 9.5 20.6, 9.5 16.5 Z" fill="${kemik}" stroke="#1a0805" stroke-width="1.7"/>` +
+    `<circle cx="14" cy="17" r="2.35" fill="${goz}"/><circle cx="20" cy="17" r="2.35" fill="${goz}"/>` +
+    `<circle cx="14.5" cy="16.5" r="0.7" fill="#fff3c4"/><circle cx="20.5" cy="16.5" r="0.7" fill="#fff3c4"/>` +
+    `<polygon points="17,19 18.4,21.5 15.6,21.5" fill="#1a0805"/>` +
+    `<path d="M14.6 22.6 L14.6 25.4 M17 22.6 L17 25.4 M19.4 22.6 L19.4 25.4" stroke="#1a0805" stroke-width="1.4"/></svg>`;
+}
+const _PVP_SKULL_SVG = {
+  1: _pvpKurukafaUret('#ece2cc', '#c79c5e', '#ff9838', false, false),
+  2: _pvpKurukafaUret('#faf0d7', '#f0be59', '#ff2b22', true, false),
+  3: _pvpKurukafaUret('#fff7e2', '#ffd86b', '#ff1919', true, true)
+};
+
 export function canCubuguKameraAyarla(kamera, katmanEl = null) {
   _canKamera = kamera;
   _canKatman = katmanEl || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
@@ -996,6 +1015,7 @@ export function canCubugu(_S, ayar = {}) {
   const katman = _canKatman || (typeof document !== 'undefined' ? document.getElementById('isim-katman') : null);
   const el = typeof document !== 'undefined' ? document.createElement('div') : null;
   let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, flasEl = null, altBarEl = null, altDolguEl = null;
+  let pvpArmaEl = null, pvpSkullEl = null, pvpSayiEl = null, sonPvpSeri = 0, sonPvpKademe = 0;
   const dostArma = tip === 'oyuncu' || tip === 'uzak';
   const armaSvg = dostArma
     ? `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.7,8.5 22,12 14.7,15.5 12,23 9.3,15.5 2,12 9.3,8.5" fill="#f0d8a2"/><circle cx="12" cy="12" r="2.7" fill="#15302c"/></svg>`
@@ -1026,7 +1046,7 @@ export function canCubugu(_S, ayar = {}) {
       </div>`;
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
-        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
           <div class="ge-bar-cerceve">
@@ -1053,6 +1073,9 @@ export function canCubugu(_S, ayar = {}) {
     flasEl = el.querySelector('.ge-bar-flas');
     altBarEl = el.querySelector('.ge-alt-bar');
     altDolguEl = el.querySelector('.ge-alt-dolgu');
+    pvpArmaEl = el.querySelector('.ge-pvp-arma');
+    pvpSkullEl = el.querySelector('.ge-pvp-skull');
+    pvpSayiEl = el.querySelector('.ge-pvp-sayi');
     adEl.textContent = ad;
     hpEl.textContent = tip === 'boss' ? `${maxCan.toLocaleString('tr-TR')} / ${maxCan.toLocaleString('tr-TR')}` : `${maxCan} / ${maxCan}`;
   }
@@ -1154,9 +1177,30 @@ export function canCubugu(_S, ayar = {}) {
     grupta = !!aktif;
     if (kutuEl) kutuEl.classList.toggle('grup', grupta);
   };
+  const pvpSeriAyarla = n => {
+    const sayi = Math.max(0, Math.floor(Number(n) || 0));
+    if (sayi === sonPvpSeri || !kutuEl || !pvpArmaEl) return;
+    sonPvpSeri = sayi;
+    if (sayi <= 0) {
+      sonPvpKademe = 0;
+      pvpArmaEl.classList.remove('aktif');
+      kutuEl.classList.remove('pvp-k1', 'pvp-k2', 'pvp-k3');
+      return;
+    }
+    const kademe = sayi >= 10 ? 3 : sayi >= 5 ? 2 : 1;
+    if (kademe !== sonPvpKademe) {
+      sonPvpKademe = kademe;
+      kutuEl.classList.toggle('pvp-k1', kademe === 1);
+      kutuEl.classList.toggle('pvp-k2', kademe === 2);
+      kutuEl.classList.toggle('pvp-k3', kademe === 3);
+      if (pvpSkullEl) pvpSkullEl.innerHTML = _PVP_SKULL_SVG[kademe];
+    }
+    if (pvpSayiEl) pvpSayiEl.textContent = `×${sayi}`;
+    pvpArmaEl.classList.add('aktif');
+  };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, sil };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).
