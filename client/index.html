@@ -51,16 +51,16 @@ input[type="text"],textarea{cursor:text !important}
 .aoe-bar #xp-dolgu{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0);box-shadow:0 0 6px rgba(255,212,96,.75);transition:width .25s ease}
 
 /* ---- Orta Üst Market Butonu (Seçenek D Oyma Maun × AoE 4 Hibrit · Bir Tık Büyük + C Terazi Logosu) ---- */
-#market-ust-btn{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15;
+#market-ust-btn{position:relative;white-space:nowrap;
   display:inline-flex;align-items:center;gap:14px;padding:7px 23px 7px 10px;border-radius:4px;
   user-select:none;text-align:left;color:var(--yazi);
   background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#322416 0%,#1b130c 58%,#0e0a06 100%);
   border:2px solid #c99e52;outline:2px solid #080604;
   box-shadow:0 12px 30px rgba(0,0,0,.9),0 0 0 3px rgba(180,138,68,.25),inset 0 1px 0 rgba(255,232,170,.38);
   transition:transform .16s cubic-bezier(.2,.9,.3,1),border-color .18s,box-shadow .18s,filter .18s}
-#market-ust-btn:hover,#market-ust-btn.aktif{border-color:#ffe291;transform:translateX(-50%) translateY(-1px);
+#market-ust-btn:hover,#market-ust-btn.aktif{border-color:#ffe291;
   box-shadow:0 14px 34px rgba(0,0,0,.92),0 0 22px rgba(242,194,88,.4),0 0 0 3px rgba(226,178,92,.34),inset 0 1px 0 rgba(255,240,192,.58)}
-#market-ust-btn:active{transform:translateX(-50%) translateY(0) scale(.985)}
+#market-ust-btn:active{transform:scale(.985)}
 #market-ust-btn .mk-ikon-kutu{width:52px;height:52px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#52391a 0%,#24180b 62%,#0e0904 100%);
   border:1.5px solid #e6be6c;box-shadow:inset 0 0 12px rgba(0,0,0,.85),0 0 12px rgba(240,190,82,.24)}
@@ -68,6 +68,28 @@ input[type="text"],textarea{cursor:text !important}
 #market-ust-btn .mk-sag{display:flex;flex-direction:column;gap:3px}
 #market-ust-btn .mk-ust{font:700 11px/1 var(--serif);letter-spacing:1.2px;color:#cfb27c;text-transform:uppercase;text-shadow:0 1px 2px #000}
 #market-ust-btn .mk-ad{font:700 18px/1 var(--serif);letter-spacing:1.15px;color:#ffe8a8;text-shadow:0 2px 4px #000}
+
+/* Market'in yanındaki küçük düğmeler: Market hep ekranın ortasında kalır, yanlar üst hizadan ona bitişir; aradaki 2px koyu dış çizgidir (Sıralama · Filo · MARKET · Depo · Yetenekler) */
+#ust-menu{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15}
+.um-yan{position:absolute;top:0;display:flex;gap:2px}
+.um-yan.sol{right:calc(100% + 2px)}
+.um-yan.sag{left:calc(100% + 2px)}
+.um-yan .um-btn{border-radius:0}
+.um-yan.sol .um-btn:first-child{border-radius:4px 0 0 4px}
+.um-yan.sag .um-btn:last-child{border-radius:0 4px 4px 0}
+#ust-menu #market-ust-btn{border-radius:0 0 4px 4px}
+.um-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 6px;border-radius:4px;user-select:none;white-space:nowrap;
+  font:700 13px/1 var(--serif);letter-spacing:.4px;color:#f0d79c;text-shadow:0 1px 3px #000;
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2c2014 0%,#19120b 58%,#0e0a06 100%);
+  border:2px solid #a07c42;outline:2px solid #080604;box-shadow:0 7px 18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,232,170,.26);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1),border-color .18s,box-shadow .18s,color .18s}
+.um-btn svg{width:32px;height:32px;padding:4px;box-sizing:border-box;flex-shrink:0;border-radius:3px;border:1px solid #a98646;
+  background:radial-gradient(circle at 50% 38%,#4a3418 0%,#21160a 62%,#0e0904 100%)}
+.um-btn:hover,.um-btn.aktif{border-color:#ffe291;color:#ffe8a8;box-shadow:0 9px 20px rgba(0,0,0,.85),0 0 14px rgba(242,194,88,.34),inset 0 1px 0 rgba(255,240,192,.45)}
+.um-btn:active{transform:scale(.985)}
+@media (max-width:1430px){.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
+@media (max-width:1320px){.um-btn{padding:0 4px;gap:0}.um-btn span{display:none}}
+@media (max-width:1080px){#ui-rutbe{display:none}.aoe-sv{min-width:64px}.um-btn{height:32px;padding:0 1px}.um-btn svg{width:24px;height:24px}}
 
 /* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
 #yetenekler{position:fixed;top:68px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
@@ -1840,6 +1862,24 @@ input[type="text"],textarea{cursor:text !important}
 </div>
 
 <!-- Orta Üst AoE 4 × Oyma Maun Market Butonu (Seçenek D · Bir Tık Büyük + C Terazi Logosu) -->
+<div id="ust-menu">
+  <div class="um-yan sol">
+    <button type="button" class="um-btn" id="um-siralama" title="Kral Katili &amp; PvP Sıralaması (Tab)" aria-label="Sıralama">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M16.5 36 V19 H27.5 V36 M16.5 25 H6.5 V36 H37.5 V29 H27.5" stroke="#e4ba64" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M15.5 14 L14 6.5 L18.5 9.5 L22 5 L25.5 9.5 L30 6.5 L28.5 14 Z" fill="#21160a" stroke="#ffe49c" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <span>Sıralama</span>
+    </button>
+    <button type="button" class="um-btn" id="um-filo" title="Filo" aria-label="Filo">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M6 6 L36 35 M38 6 L8 35" stroke="#e4ba64" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M31 38 L39 30 M13 38 L5 30" stroke="#ffe49c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 9 C25.5 11.5 29.5 12.5 33 12.5 V21 C33 28 28 32.5 22 35 C16 32.5 11 28 11 21 V12.5 C14.5 12.5 18.5 11.5 22 9 Z" fill="#21160a" stroke="#f2cf7e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Filo</span>
+    </button>
+  </div>
 <button type="button" id="market-ust-btn" title="Market &amp; Satın Alma">
   <span class="mk-ikon-kutu">
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -1863,6 +1903,24 @@ input[type="text"],textarea{cursor:text !important}
     <span class="mk-ad">MARKET</span>
   </span>
 </button>
+  <div class="um-yan sag">
+    <button type="button" class="um-btn" id="um-depo" title="Depo (Z)" aria-label="Depo">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M7 20 V15 C7 11 10 8.5 14 8.5 H30 C34 8.5 37 11 37 15 V20 M7 20 H37 V35 H7 Z" stroke="#f2cf7e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.5 9 V35 M30.5 9 V35" stroke="#e4ba64" stroke-width="1.8"/>
+        <rect x="18.5" y="17" width="7" height="8" rx="1" fill="#21160a" stroke="#ffe49c" stroke-width="1.9"/>
+      </svg>
+      <span>Depo</span>
+    </button>
+    <button type="button" class="um-btn" id="um-yetenek" title="Yetenekler (K)" aria-label="Yetenekler">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <path d="M22 7 L26 16.5 L36 17.5 L28.5 24 L30.8 34 L22 28.8 L13.2 34 L15.5 24 L8 17.5 L18 16.5 Z" stroke="#f2cf7e" stroke-width="2.3" stroke-linejoin="round"/>
+        <circle cx="22" cy="22" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
+      </svg>
+      <span>Yetenekler</span>
+    </button>
+  </div>
+</div>
 
 <!-- Sol Üst Yetenek Sistemi (V2: SPACE Oto-Saldırı + Demir/Altın/İnci Reload Döngüsü · V1: Q/W/E) -->
 <div id="yetenekler">

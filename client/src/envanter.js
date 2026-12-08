@@ -1981,6 +1981,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   function acKapa(zorla) {
     acik = typeof zorla === 'boolean' ? zorla : !acik;
     panel.classList.toggle('acik', acik);
+    document.getElementById('um-depo')?.classList.toggle('aktif', acik);
     if (acik) { okunmamis = 0; ciz(); portreGuncelle?.(); }
     else { tooltipGizle(); aktarModalKapat(); }
   }

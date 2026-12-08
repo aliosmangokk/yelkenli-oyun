@@ -301,6 +301,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
   function acKapa(zorla) {
     acik = typeof zorla === 'boolean' ? zorla : !acik;
     modal?.classList.toggle('acik', acik);
+    document.getElementById('um-yetenek')?.classList.toggle('aktif', acik);
     if (acik) ciz();
   }
 

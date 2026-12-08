@@ -2188,6 +2188,17 @@ document.getElementById('market-ust-btn')?.addEventListener('click', () => {
   tersane.acKapa();
   ses.esyaSec(tersane.acik ? 'panel' : 'kapat');
 });
+// Market'in yanındaki küçük düğmeler: Depo = envanter [Z], Yetenekler = yetenek ağacı [K]
+[['um-depo', env, skiller], ['um-yetenek', skiller, env]].forEach(([id, panel, diger]) => {
+  document.getElementById(id)?.addEventListener('click', () => {
+    tersane.acKapa(false); diger.acKapa(false);
+    dunyaAtlas?.kapat?.(); kralKatiliLonca?.kapat?.(); ayarlarAcKapa(false);
+    panel.acKapa();
+    ses.esyaSec(panel.acik ? 'panel' : 'kapat');
+  });
+});
+// Filo sistemi henüz oyunda yok; düğme yeri hazır, sistem gelince panelini açacak
+document.getElementById('um-filo')?.addEventListener('click', () => ganimetBildir('Filo sistemi yakında açılıyor'));
 
 document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'ikmal'));
 document.getElementById('btn-gemiler')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
@@ -2329,10 +2340,10 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   bildir: ganimetBildir,
   ses
 });
-document.getElementById('btn-kral-tablo')?.addEventListener('click', () => {
+['btn-kral-tablo', 'um-siralama'].forEach(id => document.getElementById(id)?.addEventListener('click', () => {
   kralKatiliLonca.tabloAcKapa();
   ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat');
-});
+}));
 document.getElementById('btn-atlas')?.addEventListener('click', () => {
   env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false);
   dunyaAtlas.acKapa();
