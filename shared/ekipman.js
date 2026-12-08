@@ -223,6 +223,36 @@ export const GEMI_MODELLERI = [
   },
   // <<<ANA_ELIT_BITIS>>>
   {
+    id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.24, govdeUzunluk: 1.22,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#ffd864', kaliteSinif: 5,
+    boya: { id: 'altin_kartal', ad: 'Altın & Siyah Lake', bitis: 'lake', govde: '#ad8310', guverte: '#2b241d', serit: '#000000', susleme: '#000000', direk: '#111111' },
+    varsayilanYelken: {
+      paketId: 'altin_kartal', gorselId: 'altin_kartal', ad: 'Altın Kartal Sancağı',
+      temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'kartal_amiral_3x',
+      boya: { id: 'altin_kartal', ad: 'Altın & Siyah Lake', bitis: 'lake', govde: '#ad8310', guverte: '#2b241d', serit: '#000000', susleme: '#000000', direk: '#111111' },
+      glbGovde: {
+        url: '/modeller3d/kartal_amiral_3x.glb',
+        hedefBoy: 32.4,
+        donmeY: 0,
+        suY: -2.95,
+        kaymaX: 3.15,
+        enOlcek: 0.96,
+        yukOlcek: 0.78,
+        tema: 'altin_kartal'
+      },
+      direkTip: '3yuksek', kat: 2, kesim: 'kuzgun', yanKanat: 'yok',
+      pruva: 'yok', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.22
+    },
+    dnaOzet: 'Altın Lake Gövde · 2.1× Kartal Pruva · 3 Yüksek Direk · Kuzgun Kanadı Yelken',
+    aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,

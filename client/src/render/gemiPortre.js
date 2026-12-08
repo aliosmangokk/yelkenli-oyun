@@ -147,7 +147,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
           armaDna: dna
         };
     const yelken = m.varsayilanYelken
-      ? { temelRenk: '#2a1d14', amblem: '#f0cf6a', amblem2: '#fff2b0', desen: 'tac', paketId: m.varsayilanYelken.paketId, gorselId: m.varsayilanYelken.gorselId, float: m.varsayilanYelken.float ?? 0.04, tohum: 701 }
+      ? { temelRenk: m.varsayilanYelken.temelRenk || '#2a1d14', amblem: m.varsayilanYelken.amblem || '#f0cf6a', amblem2: m.varsayilanYelken.amblem2 || '#fff2b0', desen: m.varsayilanYelken.desen || 'tac', paketId: m.varsayilanYelken.paketId, gorselId: m.varsayilanYelken.gorselId, float: m.varsayilanYelken.float ?? 0.04, tohum: 701 }
       : SADE_KETEN_YELKEN;
 
     armaDegisCb?.(st.armaDna || null);

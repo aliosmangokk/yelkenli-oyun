@@ -3,7 +3,7 @@ import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import {
   gemiYap, gemiGovdeYap, yelkenArmasiYap, gemiPoz, yelkenGuncelle,
-  govdeBoyaUygula, yelkenFloatUygula, yelkenGorselleriHazir,
+  govdeBoyaUygula, glbGovdeYerlestir, glbBoyaUygula, yelkenFloatUygula, yelkenGorselleriHazir,
   YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet,
   YELKEN_DNA_SECENEKLER, uyumluDnaUret, GOVDE_TIPLERI, GOVDE_PALETLERI
 } from './render/gemi.js';
@@ -40,6 +40,7 @@ const BILINEN_META = {
   zumrut_kraken:        { etiket: '🧭 Zümrüt',   temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
   obsidyen_anka:        { etiket: '🔥 Anka',     temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
   sancak_amiral:        { etiket: '👑 Amiral',   temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' },
+  altin_kartal:         { etiket: '🦅 Altın Kartal', temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac' },
   sis_hayaleti_amiral:  { etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' },
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
@@ -64,41 +65,47 @@ for (const id of Object.keys(YELKEN_GORSEL_URL)) {
 }
 
 function sinifAdiHesapla(d) {
-  const onEk = { duz: 'Kraliyet', kemer: 'Ejder', kirlancic: 'Fırtına', yelpaze: 'Doğu', latin: 'Barbaros', kalkan: 'Sancak' }[d.kesim] || 'Özel';
+  const onEk = { duz: 'Kraliyet', kuzgun: 'Kuzgun', kemer: 'Ejder', kirlancic: 'Fırtına', yarasa: 'Gölge', tac: 'İmparator', hilal_kesim: 'Hilal', yelpaze: 'Doğu', latin: 'Barbaros', kalkan: 'Sancak', viking: 'Kuzey' }[d.kesim] || 'Özel';
   const ortaEk = { yok: '', orta: ' Kanatlı', cift: ' Çift Kanatlı', ara: ' Rüzgâr' }[d.yanKanat] || '';
-  const sonEk = { '1': 'Şalopa', '2': 'Korvet', '3': d.kat === 3 ? 'Kalyon' : 'Fırkateyn', '3egik': 'Avcı Clipper', '4': 'Amiral Gemisi' }[d.direkTip] || 'Gemi';
+  const sonEk = { '1': 'Şalopa', '2': 'Korvet', '2egik': 'Avcı Şalopa', '3': d.kat === 3 ? 'Kalyon' : 'Fırkateyn', '3egik': 'Avcı Clipper', '3yuksek': 'Sancak Kalyonu', '4': 'Amiral Gemisi' }[d.direkTip] || 'Gemi';
   return `${onEk}${ortaEk} ${sonEk}`;
 }
 
+const urlParam = new URLSearchParams(location.search);
+const urlGovde = urlParam.get('govde');
+const seciliUrlGovde = (urlGovde && GOVDE_TIPLERI.some(g => g.id === urlGovde)) ? urlGovde : 'kartal_amiral_3x';
+
 const durum = {
-  govdeTip: 'altin_amiral',
+  govdeTip: seciliUrlGovde || 'altin_amiral',
   paletId: GOVDE_PALETLERI[0].id,
   boya: { ...GOVDE_PALETLERI[0] },
-  direkTip: '3',
-  kat: 3,
-  kesim: 'kemer',
-  yanKanat: 'orta',
-  pruva: 'cift',
-  tepe: 'imparator',
+  direkTip: seciliUrlGovde ? '3yuksek' : '3',
+  kat: seciliUrlGovde ? 2 : 3,
+  kesim: seciliUrlGovde ? 'kuzgun' : 'kemer',
+  yanKanat: seciliUrlGovde ? 'yok' : 'orta',
+  pruva: seciliUrlGovde ? 'yok' : 'cift',
+  tepe: seciliUrlGovde ? 'kartal' : 'imparator',
   yelkenOlcek: 1.32,
-  kavis: 1.12,
-  egimDeg: 0,
-  govdeOlcek: 1.14,
-  paketId: PAKETLER.obsidyen_anka ? 'obsidyen_anka' : Object.keys(PAKETLER)[0],
+  kavis: seciliUrlGovde ? 0.92 : 1.12,
+  egimDeg: seciliUrlGovde ? 4 : 0,
+  govdeOlcek: seciliUrlGovde ? 1.22 : 1.14,
+  paketId: seciliUrlGovde && PAKETLER.elit_gemi ? 'elit_gemi' : (PAKETLER.obsidyen_anka ? 'obsidyen_anka' : Object.keys(PAKETLER)[0]),
   fl: 0.04,
-  zoom: 250,
+  zoom: seciliUrlGovde ? 105 : 250,
   yaw: 0.52,
   otoDon: false,
-  izAcik: false,
-  ekoMod: true,
+  izAcik: Boolean(seciliUrlGovde),
+  ekoMod: false,
   anaElitMod: false,
   aktifFavId: null,
   aktifSablonId: null
 };
 
-// Sol referans gemisi
-const solGemi = gemiYap({ yelkenStil: 'klasik', yelkenOlcek: 1 });
-solGemi.grup.scale.setScalar(1.14);
+// Sol referans gemisi (URL'de yeni 3D gövde açıldıysa mevcut Ana Elit Gemi ile birebir yan yana kıyasla!)
+const solGemi = seciliUrlGovde
+  ? gemiYap({ govdeTip: 'elit_uzun_3d', direkTip: '3egik', kat: 2, kesim: 'duz', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, prototip: true })
+  : gemiYap({ yelkenStil: 'klasik', yelkenOlcek: 1 });
+solGemi.grup.scale.setScalar(seciliUrlGovde ? 1.22 : 1.14);
 S.add(solGemi.grup);
 
 // Sağ tasarım gemisi
@@ -111,13 +118,14 @@ S.add(sagKapsayici);
 
 function grupTemizle(g) {
   if (!g) return;
-  g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  g.traverse(o => { if (o.geometry && !o.userData?.glbPaylasimli) o.geometry.dispose(); });
 }
 function sagGovdeYenile() {
   const gt = GOVDE_TIPLERI.find(g => g.id === durum.govdeTip) || GOVDE_TIPLERI[0];
   if (sagSabitGovde) { sagKapsayici.remove(sagSabitGovde); grupTemizle(sagSabitGovde); }
   sagSabitGovde = gemiGovdeYap(gt.boyC, gt);
   sagKapsayici.add(sagSabitGovde);
+  if (gt.glbGovde) glbGovdeYerlestir(sagSabitGovde, gt.glbGovde);
   govdeBoyaUygula(durum.boya);
   const el = document.getElementById('govde-ozet-etiket');
   if (el) el.textContent = gt.sinif;
@@ -159,8 +167,13 @@ function baskinRenkBul(img) {
   } catch { return '#2a221c'; }
 }
 
-function boyaUygula() {
+let glbOzelBoyaAktif = false;
+function boyaUygula(kullaniciDegistirdi = false) {
   govdeBoyaUygula(durum.boya);
+  if (kullaniciDegistirdi) glbOzelBoyaAktif = true;
+  if (glbOzelBoyaAktif && sagSabitGovde?.userData?.glbKaynakUrl) {
+    glbBoyaUygula(sagSabitGovde, { ...durum.boya, id: 'elit_ozel' });
+  }
 }
 function yelkenUygula() {
   const p = PAKETLER[durum.paketId] || Object.values(PAKETLER)[0];
@@ -213,14 +226,14 @@ for (const [k, inp] of Object.entries(cInputs)) {
     durum.boya = { ...durum.boya, [k]: inp.value };
     if (durum.paletId !== null) { durum.paletId = null; paletBarCiz(); }
     if (!boyaRaf) {
-      boyaRaf = requestAnimationFrame(() => { boyaRaf = 0; boyaUygula(); uiGuncelle(); });
+      boyaRaf = requestAnimationFrame(() => { boyaRaf = 0; boyaUygula(true); uiGuncelle(); });
     }
   });
 }
 document.querySelectorAll('#bitis-bar .btn').forEach(b => b.addEventListener('click', () => {
   durum.boya = { ...durum.boya, bitis: b.dataset.bitis };
   boyaKontrolleriniEsitle();
-  boyaUygula();
+  boyaUygula(true);
   uiGuncelle();
 }));
 
@@ -240,7 +253,7 @@ function paletBarCiz() {
     durum.boya = { ...p };
     paletBarCiz();
     boyaKontrolleriniEsitle();
-    boyaUygula();
+    boyaUygula(true);
     uiGuncelle();
   }));
 }
@@ -393,16 +406,20 @@ document.getElementById('btn-ana-elit-sifirla')?.addEventListener('click', async
   anaElitModAc();
 });
 
+const tripoGovdeBar = document.getElementById('tripo-govde-bar');
+const tripoSayiEl = document.getElementById('tripo-sayi');
 const govdeBar = document.getElementById('govde-bar');
-function govdeBarCiz() {
-  if (!govdeBar) return;
-  govdeBar.innerHTML = GOVDE_TIPLERI.map(g =>
-    `<button class="btn${durum.govdeTip === g.id ? ' aktif' : ''}" data-govde="${g.id}">${g.ad}<small>${g.sinif}</small></button>`
-  ).join('');
-  govdeBar.querySelectorAll('[data-govde]').forEach(btn => btn.addEventListener('click', () => {
+document.getElementById('btn-tripo-orijinal')?.addEventListener('click', () => {
+  glbOzelBoyaAktif = false;
+  if (sagSabitGovde?.userData?.glbKaynakUrl) glbBoyaUygula(sagSabitGovde, null);
+  toastGoster('↺ Orijinal 2K Tripo PBR dokusuna dönüldü.');
+});
+function govdeButonlariBagla(kap, tripoMu = false) {
+  kap?.querySelectorAll('[data-govde]').forEach(btn => btn.addEventListener('click', () => {
     const gt = GOVDE_TIPLERI.find(x => x.id === btn.dataset.govde);
     durum.govdeTip = btn.dataset.govde;
     durum.aktifSablonId = null;
+    if (tripoMu) glbOzelBoyaAktif = false;
     if (gt?.boya && !durum.paletId) {
       durum.boya = { bitis: durum.boya.bitis || 'eskitme', ...gt.boya };
       boyaKontrolleriniEsitle();
@@ -414,6 +431,22 @@ function govdeBarCiz() {
     gorunumUygula();
     uiGuncelle();
   }));
+}
+function govdeBarCiz() {
+  const tripolar = GOVDE_TIPLERI.filter(g => g.glbGovde);
+  const kodlar = GOVDE_TIPLERI.filter(g => !g.glbGovde);
+  if (tripoSayiEl) tripoSayiEl.textContent = String(tripolar.length);
+  if (tripoGovdeBar) {
+    tripoGovdeBar.innerHTML = tripolar.map(g =>
+      `<button class="btn${durum.govdeTip === g.id ? ' aktif' : ''}" data-govde="${g.id}">${g.ad.replace(/^\d+\s*·\s*/, '')}<small>${g.sinif}</small></button>`
+    ).join('');
+    govdeButonlariBagla(tripoGovdeBar, true);
+  }
+  if (!govdeBar) return;
+  govdeBar.innerHTML = kodlar.map(g =>
+    `<button class="btn${durum.govdeTip === g.id ? ' aktif' : ''}" data-govde="${g.id}">${g.ad}<small>${g.sinif}</small></button>`
+  ).join('');
+  govdeButonlariBagla(govdeBar, false);
 }
 
 // ---- SEKME 3: NPC AİLESİ OLUŞTURUCU (1–10 SLOT KADEMELİ SİSTEM) ----
@@ -1252,6 +1285,9 @@ favoriListeCiz();
 sagGovdeYenile();
 sagArmaYenile();
 gorunumUygula();
+surguleriEsitle();
+if (cbIz) cbIz.checked = durum.izAcik;
+if (cbEko) cbEko.checked = durum.ekoMod;
 yelkenGorselleriHazir(() => { gorunumUygula(); elitSvIzgaraCiz(); });
 slotOnerisiniUygula(0, false);
 npcAileUiCiz();

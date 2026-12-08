@@ -96,7 +96,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#135064;font-family:-a
   background:rgba(12,9,7,.75);border:1px solid rgba(158,130,86,.35);font-size:9px;color:#cbb894}
 .renk-kutu input[type="color"]{width:100%;height:22px;border:none;border-radius:2px;background:none;cursor:pointer;padding:0}
 
-#govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:175px;overflow-y:auto;padding-right:2px}
+#tripo-govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:150px;overflow-y:auto;padding-right:2px}
+#tripo-govde-bar .btn{text-align:left;padding:5px 6px;line-height:1.25;font-size:9.5px;border-color:rgba(126,228,255,.42)}
+#tripo-govde-bar .btn small{display:block;font:500 8.5px/1.15 -apple-system,sans-serif;color:#a8cad8;margin-top:1px}
+#tripo-govde-bar .btn.aktif{border-color:#7ee4ff;background:linear-gradient(180deg,#1a4d66,#0c2838);color:#fff}
+#tripo-govde-bar .btn.aktif small{color:#c4f6ff}
+
+#govde-bar{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:155px;overflow-y:auto;padding-right:2px}
 #govde-bar .btn{text-align:left;padding:5px 6px;line-height:1.25;font-size:9.5px}
 #govde-bar .btn small{display:block;font:500 8.5px/1.15 -apple-system,sans-serif;color:#b8aa90;margin-top:1px}
 #govde-bar .btn.aktif small{color:#ffe49c}
@@ -215,6 +221,14 @@ input[type="range"]{width:100%;accent-color:#e0a442;cursor:pointer;margin:0}
         <button class="btn" id="btn-ana-elit-json" style="font-size:9.5px">📋 Ana Elit JSON Kopyala</button>
         <button class="btn" id="btn-ana-elit-sifirla" style="font-size:9.5px;color:#ffb4a4">↺ Varsayılana Dön</button>
       </div>
+    </div>
+
+    <div class="bolum" style="background:rgba(20,56,74,.34);border:1px solid rgba(126,228,255,.45);border-radius:4px;padding:7px">
+      <div class="bolum-ad">
+        <span style="color:#9eeeff">★ Tripo Gövdeler (<b id="tripo-sayi">0</b>)</span>
+        <button type="button" class="btn" id="btn-tripo-orijinal" style="padding:2px 6px;font-size:9px;color:#ffe49c">↺ Orijinal Doku</button>
+      </div>
+      <div id="tripo-govde-bar"></div>
     </div>
 
     <div class="bolum">

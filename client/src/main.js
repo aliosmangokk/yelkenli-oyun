@@ -1697,16 +1697,16 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
       ...(env.takili.yelken || {}),
       paketId: vy.paketId,
       gorselId: vy.gorselId,
-      ad: pkt?.ad || 'Beyaz Pamuk Yelken',
-      temelRenk: pkt?.temelRenk || '#dde4ea',
-      amblem: pkt?.amblem || '#1f4f82',
-      amblem2: pkt?.amblem2 || '#ffffff',
-      desen: pkt?.desen || 'pusula',
+      ad: pkt?.ad || vy.ad || 'Beyaz Pamuk Yelken',
+      temelRenk: pkt?.temelRenk || vy.temelRenk || '#dde4ea',
+      amblem: pkt?.amblem || vy.amblem || '#1f4f82',
+      amblem2: pkt?.amblem2 || vy.amblem2 || '#ffffff',
+      desen: pkt?.desen || vy.desen || 'pusula',
       float: vy.float
     };
     env.takili.yelken = yeniYelken;
     yelkenFloatUygula(yeniYelken);
-    if (elitSinifGemiMi(model) && !profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
+    if (pkt && elitSinifGemiMi(model) && !profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
       profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:2`);
       profil.kaydet();
     }
