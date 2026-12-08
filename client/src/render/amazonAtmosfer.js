@@ -31,34 +31,34 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   yagmurHat.frustumCulled = false;
   grup.add(yagmurHat);
 
-  // 2) Denize düşen gerçekçi ölçekli yağmur damlası halkaları (220 damla · 1 Draw Call · Zero-GC!)
+  // 2) Denize düşen küçük, net yağmur damlası izleri (340 minik halka · 1 Draw Call · Zero-GC!)
   const halkaCv = document.createElement('canvas');
   halkaCv.width = 128; halkaCv.height = 128;
   const hctx = halkaCv.getContext('2d');
-  const g1 = hctx.createRadialGradient(64, 64, 48, 64, 64, 59);
-  g1.addColorStop(0.0, 'rgba(225, 250, 255, 0)');
-  g1.addColorStop(0.50, 'rgba(230, 252, 255, 0.72)');
-  g1.addColorStop(1.0, 'rgba(225, 250, 255, 0)');
+  const g1 = hctx.createRadialGradient(64, 64, 46, 64, 64, 60);
+  g1.addColorStop(0.0, 'rgba(230, 252, 255, 0)');
+  g1.addColorStop(0.50, 'rgba(238, 254, 255, 0.92)');
+  g1.addColorStop(1.0, 'rgba(230, 252, 255, 0)');
   hctx.fillStyle = g1;
-  hctx.beginPath(); hctx.arc(64, 64, 59, 0, Math.PI * 2); hctx.fill();
-  const g2 = hctx.createRadialGradient(64, 64, 24, 64, 64, 33);
-  g2.addColorStop(0.0, 'rgba(205, 245, 252, 0)');
-  g2.addColorStop(0.5, 'rgba(215, 248, 255, 0.34)');
-  g2.addColorStop(1.0, 'rgba(205, 245, 252, 0)');
+  hctx.beginPath(); hctx.arc(64, 64, 60, 0, Math.PI * 2); hctx.fill();
+  const g2 = hctx.createRadialGradient(64, 64, 22, 64, 64, 34);
+  g2.addColorStop(0.0, 'rgba(215, 248, 255, 0)');
+  g2.addColorStop(0.5, 'rgba(228, 252, 255, 0.52)');
+  g2.addColorStop(1.0, 'rgba(215, 248, 255, 0)');
   hctx.fillStyle = g2;
-  hctx.beginPath(); hctx.arc(64, 64, 33, 0, Math.PI * 2); hctx.fill();
-  const g0 = hctx.createRadialGradient(64, 64, 0, 64, 64, 9);
-  g0.addColorStop(0.0, 'rgba(245, 253, 255, 0.65)');
-  g0.addColorStop(1.0, 'rgba(220, 248, 255, 0)');
+  hctx.beginPath(); hctx.arc(64, 64, 34, 0, Math.PI * 2); hctx.fill();
+  const g0 = hctx.createRadialGradient(64, 64, 0, 64, 64, 11);
+  g0.addColorStop(0.0, 'rgba(255, 255, 255, 0.88)');
+  g0.addColorStop(1.0, 'rgba(225, 250, 255, 0)');
   hctx.fillStyle = g0;
-  hctx.beginPath(); hctx.arc(64, 64, 9, 0, Math.PI * 2); hctx.fill();
+  hctx.beginPath(); hctx.arc(64, 64, 11, 0, Math.PI * 2); hctx.fill();
   const halkaDoku = new THREE.CanvasTexture(halkaCv);
 
-  const HALKA_SAYI = 220;
+  const HALKA_SAYI = 340;
   const halkaPlaneGeo = new THREE.PlaneGeometry(2, 2);
   halkaPlaneGeo.rotateX(-Math.PI / 2);
   const halkaMat = new THREE.MeshBasicMaterial({
-    map: halkaDoku, transparent: true, opacity: 0.30, depthWrite: false, side: THREE.DoubleSide
+    map: halkaDoku, transparent: true, opacity: 0.44, depthWrite: false, side: THREE.DoubleSide
   });
   const halkaMesh = new THREE.InstancedMesh(halkaPlaneGeo, halkaMat, HALKA_SAYI);
   halkaMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -67,11 +67,11 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   grup.add(halkaMesh);
 
   const halkaData = Array.from({ length: HALKA_SAYI }, () => ({
-    x: (Math.random() - 0.5) * 440,
-    z: (Math.random() - 0.5) * 440,
+    x: (Math.random() - 0.5) * 320,
+    z: (Math.random() - 0.5) * 320,
     t: Math.random(),
-    hiz: 1.35 + Math.random() * 1.15,
-    maxR: 1.15 + Math.random() * 1.45,
+    hiz: 1.55 + Math.random() * 1.25,
+    maxR: 0.48 + Math.random() * 0.68, // Küçük, zarif, sık su damlası izleri (0.25m → 1.35m)
     aktif: false
   }));
   const _hMat = new THREE.Matrix4();
@@ -85,9 +85,9 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   const bulutMat = new THREE.ShaderMaterial({
     uniforms: {
       uT: { value: 0 },
-      uYogunluk: { value: 0.52 },
+      uYogunluk: { value: 0.80 },
       uSimsek: { value: 0.0 },
-      uKararma: { value: 0.0 }
+      uKararma: { value: 0.42 }
     },
     vertexShader: `varying vec2 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float uT; uniform float uYogunluk; uniform float uSimsek; uniform float uKararma; varying vec2 vW; varying vec2 vUv;
@@ -502,12 +502,15 @@ void main(){
   let simsekSertMi = false;
   let gurultuGecikme = -1;
   let gurultuSiddet = 0.75;
-  let bulutKararma = 0;
+  let bulutKararma = 0.42;
   let damlaSesTimer = 0.1;
   let kusSesTimer = 2.8;
   let saganakDalgaT = 0;
+  let saganakSonrasiSisT = 0;
+  let sisOran = 0;
 
   return {
+    get sisOran() { return sisOran; },
     sesBaslat,
     guncelle(dt, t, odakX, odakZ, aktif, zoom = 1) {
       grup.visible = !!aktif;
@@ -519,13 +522,19 @@ void main(){
           yaprakGain.gain.setTargetAtTime(0, sesCtx.currentTime, 0.25);
         }
       }
-      if (!aktif) return;
+      if (!aktif) { sisOran = 0; return; }
 
-      // Doğal tropikal yağmur dalgalanması (hafif yağmur ↔ dönem dönem daha canlı sağanak bulut geçişi)
+      // Kara bulutlar ve yağmur HER ZAMAN aktif; periyodik sert sağanak dalgaları + sonrasında görüşü daraltan nemli yağmur sisi!
       saganakDalgaT += dt;
-      const saganak = Math.sin(saganakDalgaT * 0.045) > 0.55;
-      const hedefYog = saganak ? 0.82 : 0.52;
-      bulutMat.uniforms.uYogunluk.value += (hedefYog - bulutMat.uniforms.uYogunluk.value) * Math.min(1, dt * 1.2);
+      const saganak = Math.sin(saganakDalgaT * 0.055) > 0.35;
+      if (saganak) saganakSonrasiSisT = 16.0; // Sert yağmur bittikten sonra da 16 sn yoğun buhar/sis görüşü daraltır
+      else if (saganakSonrasiSisT > 0) saganakSonrasiSisT = Math.max(0, saganakSonrasiSisT - dt);
+
+      const hedefSis = saganak ? 0.65 : (saganakSonrasiSisT > 0 ? Math.min(1.0, saganakSonrasiSisT / 7.5) : 0.14);
+      sisOran += (hedefSis - sisOran) * Math.min(1, dt * 0.9);
+
+      const hedefYog = saganak ? 1.0 : 0.78;
+      bulutMat.uniforms.uYogunluk.value += (hedefYog - bulutMat.uniforms.uYogunluk.value) * Math.min(1, dt * 1.4);
       const yog = bulutMat.uniforms.uYogunluk.value;
 
       if (sesCtx && yagmurGain && yaprakGain && sesC > 0.005) {
@@ -591,21 +600,22 @@ void main(){
         b.golge.position.set(bx + 10, 0.55, bz + 10);
       }
 
-      // 3) Bulut gölgesi & çift darbeli şimşek
+      // 3) Sürekli koyu fırtına bulut gölgesi & çift darbeli şimşek
       bulutMat.uniforms.uT.value = t;
       bulutMesh.position.set(odakX, 34, odakZ);
-      bulutKararma = Math.max(0, bulutKararma - dt * 0.14);
+      const tabanKararma = saganak ? 0.68 : 0.42;
+      bulutKararma = Math.max(tabanKararma, bulutKararma - dt * 0.12);
       bulutMat.uniforms.uKararma.value = bulutKararma;
 
       simsekTimer -= dt;
       if (simsekTimer <= 0) {
-        simsekSertMi = Math.random() < (saganak ? 0.58 : 0.42);
+        simsekSertMi = Math.random() < (saganak ? 0.62 : 0.45);
         simsekParilti = simsekSertMi ? 1.4 : (saganak ? 0.95 : 0.72);
         simsekIkinci = simsekSertMi ? 0.13 : 0.18;
-        if (simsekSertMi) bulutKararma = 1.0;
-        gurultuSiddet = simsekSertMi ? 1.0 : (saganak ? 0.85 : 0.65);
-        gurultuGecikme = simsekSertMi ? 0.03 : 0.22;
-        simsekTimer = (saganak ? 6.0 : 9.0) + Math.random() * 6.5;
+        if (simsekSertMi) { bulutKararma = 1.0; saganakSonrasiSisT = Math.max(saganakSonrasiSisT, 11.0); }
+        gurultuSiddet = simsekSertMi ? 1.0 : (saganak ? 0.85 : 0.68);
+        gurultuGecikme = simsekSertMi ? 0.03 : 0.20;
+        simsekTimer = (saganak ? 5.5 : 8.5) + Math.random() * 6.0;
       }
       if (simsekIkinci > 0) {
         simsekIkinci -= dt;
@@ -614,19 +624,19 @@ void main(){
       simsekParilti = Math.max(0, simsekParilti - dt * (simsekSertMi ? 4.2 : 3.2));
       bulutMat.uniforms.uSimsek.value = simsekParilti;
 
-      // 4) Eğik yağmur çizgileri (Zero-GC)
+      // 4) Her zaman yağan eğik yağmur çizgileri (Zero-GC)
       const yayilim = Math.min(920, 380 * zoom);
-      const cizgiBoy = saganak ? 12.0 : 8.5;
-      const ruzgarX = saganak ? -2.3 : -1.3;
-      const ruzgarZ = saganak ? -1.5 : -0.8;
-      const aktifAdet = saganak ? 560 : 320;
+      const cizgiBoy = saganak ? 13.0 : 9.5;
+      const ruzgarX = saganak ? -2.5 : -1.5;
+      const ruzgarZ = saganak ? -1.6 : -0.9;
+      const aktifAdet = saganak ? 740 : 460;
       yagmurGeo.setDrawRange(0, aktifAdet * 2);
-      yagmurMat.opacity = (saganak ? 0.30 : 0.21) * Math.min(1, yog * 1.5);
+      yagmurMat.opacity = (saganak ? 0.36 : 0.26) * Math.min(1, yog * 1.25);
 
       const arr = yagmurGeo.attributes.position.array;
       for (let i = 0; i < aktifAdet; i++) {
         const i6 = i * 6;
-        const dy = yagmurHiz[i] * (saganak ? 1.12 : 0.88) * dt;
+        const dy = yagmurHiz[i] * (saganak ? 1.15 : 0.92) * dt;
         let x = arr[i6] + ruzgarX * dt * 13;
         let y = arr[i6 + 1] - dy;
         let z = arr[i6 + 2] + ruzgarZ * dt * 13;
@@ -640,12 +650,12 @@ void main(){
       }
       yagmurGeo.attributes.position.needsUpdate = true;
 
-      // 5) Deniz damla halkaları (yalnız açık su yüzeyinde!)
-      halkaMat.opacity = (saganak ? 0.34 : 0.26) * Math.min(1, yog * 1.4);
-      const halkaYayilim = Math.min(820, 320 * zoom);
+      // 5) Suda küçük küçük iz bırakan 340 minik yağmur damlası halkası (yalnız açık su yüzeyinde!)
+      halkaMat.opacity = saganak ? 0.54 : 0.42;
+      const halkaYayilim = Math.min(520, 220 * zoom);
       for (let i = 0; i < HALKA_SAYI; i++) {
         const d = halkaData[i];
-        d.t += dt * d.hiz * (saganak ? 1.25 : 0.95);
+        d.t += dt * d.hiz * (saganak ? 1.30 : 1.0);
         if (d.t >= 1.0) {
           d.t = 0;
           const hx = odakX + (Math.random() - 0.5) * halkaYayilim;
@@ -657,11 +667,11 @@ void main(){
           _hScale.set(0.001, 0.001, 0.001);
           _hPos.set(0, -50, 0);
         } else {
-          const r = 0.8 + Math.sin(d.t * Math.PI * 0.5) * d.maxR;
+          const r = 0.25 + Math.sin(d.t * Math.PI * 0.5) * d.maxR;
           const ince = Math.max(0.01, 1.0 - d.t);
-          _hScale.set(r, 1, r * (0.85 + ince * 0.15));
-          _hPos.set(d.x, 0.45 + (1 - ince) * 0.05, d.z);
-          if (d.t > 0.88) _hScale.multiplyScalar((1.0 - d.t) / 0.12);
+          _hScale.set(r, 1, r * (0.88 + ince * 0.12));
+          _hPos.set(d.x, 0.48 + (1 - ince) * 0.04, d.z);
+          if (d.t > 0.85) _hScale.multiplyScalar((1.0 - d.t) / 0.15);
         }
         _hMat.compose(_hPos, _hQuat, _hScale);
         halkaMesh.setMatrixAt(i, _hMat);

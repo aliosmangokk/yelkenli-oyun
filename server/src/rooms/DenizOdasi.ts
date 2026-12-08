@@ -31,7 +31,7 @@ import {
 } from '../filo.js';
 import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 
-export const OYUN_SURUM = '3.9.22';
+export const OYUN_SURUM = '3.9.23';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 

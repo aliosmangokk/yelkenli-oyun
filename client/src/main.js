@@ -4232,12 +4232,13 @@ function adim(dt) {
   const hamSisBas = Math.max(175, Math.min(255, ekranYariEn * 0.80));
   const map2Mi = aktifHaritaId === 'map2';
   const tipiDaralt = (map2Mi && tipiAktif);
+  const amazonSis = !map2Mi ? (amazonAtmosfer.sisOran || 0) : 0;
   const sisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
       ? Math.max(104, hamSisBas * 0.62)
-      : hamSisBas;
-  const sisBit = sisBas + (tipiDaralt ? 118 : map2Mi ? 124 : 105);
+      : Math.max(122, hamSisBas * (1 - amazonSis * 0.28));
+  const sisBit = sisBas + (tipiDaralt ? 118 : map2Mi ? 124 : Math.round(105 - amazonSis * 14));
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const gorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
