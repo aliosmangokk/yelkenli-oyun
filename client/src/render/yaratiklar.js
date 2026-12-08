@@ -247,8 +247,13 @@ export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
   klon.rotation.order = 'YXZ';
   const govde = klon.children.find(c => c.userData?.npcGovde);
   const glbCfg = NPC_GLB_HARITA[protoTip] || NPC_GLB_HARITA.korvet;
+  const kademeBoya = AILE_GORUNUM[aile.id]?.kademeGlbBoya?.[kt.kademe] || null;
   if (govde && glbCfg) {
-    glbGovdeYerlestir(govde, { ...glbCfg, tema: aile.id });
+    glbGovdeYerlestir(govde, {
+      ...glbCfg,
+      tema: kademeBoya ? `${aile.id}_k${kt.kademe}` : aile.id,
+      boya: kademeBoya ? { ...kademeBoya, id: 'elit_ozel' } : null
+    });
   }
   klon.scale.setScalar(olcek || kt.olcek || 1);
   return klon;

@@ -157,9 +157,9 @@ export const OZEL_YELKEN_PAKETLERI = [
     ad: 'Kara Lotus', kisaAd: '9 · Kara Lotus',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'kara_lotus',
-    temelRenk: '#1a1414', amblem: '#ff7a38', amblem2: '#ffd088', desen: 'gunes',
-    renkKod: '#ff8a48',
-    aciklama: '9. Seviye Elit Yelken — Kara Lotus Hanedanı’nın obsidyen ve kor alevli hükümdar sancağı.'
+    temelRenk: '#0e1013', amblem: '#dfe4ec', amblem2: '#ffffff', desen: 'gunes',
+    renkKod: '#d4dce8',
+    aciklama: '9. Seviye Elit Yelken — Kara Lotus Hanedanı’nın gece siyahı üzerine gümüş ışıklı lotus sancağı.'
   },
   {
     id: 'elit_sv10', elitSira: 10,

@@ -52,7 +52,7 @@ const BILINEN_META = {
   elit_sv6:             { etiket: '6 · Kafatası Kr.',  temelRenk: '#1c2426', amblem: '#d8c492', amblem2: '#7effc0', desen: 'kurukafa' },
   elit_sv7:             { etiket: '7 · Kan Çukuru',    temelRenk: '#6e1014', amblem: '#ff6448', amblem2: '#ffd4a0', desen: 'kurukafa' },
   elit_sv8:             { etiket: '8 · Zehirli Cal.',  temelRenk: '#18381c', amblem: '#9cff4a', amblem2: '#e4ff9e', desen: 'kurukafa' },
-  kara_lotus:           { etiket: '9 · Kara Lotus',    temelRenk: '#1a1414', amblem: '#ff7a38', amblem2: '#ffd088', desen: 'gunes' },
+  kara_lotus:           { etiket: '9 · Kara Lotus',    temelRenk: '#0e1013', amblem: '#dfe4ec', amblem2: '#ffffff', desen: 'gunes' },
   elit_sv10:            { etiket: '10 · Efsane SV.10', temelRenk: '#1a1524', amblem: '#ffe266', amblem2: '#fff6c8', desen: 'tac' }
 };
 

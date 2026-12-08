@@ -31,7 +31,7 @@ import {
 } from '../filo.js';
 import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 
-export const OYUN_SURUM = '3.9.19';
+export const OYUN_SURUM = '3.9.20';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -65,8 +65,44 @@ interface NpcTanim {
 // Yalnızca 2 Korsan Ailesi (Kara Lotus Hanedanı · Kara Kanlı Kızılbaşlar) — haritanın her yerinde gezip savaşırlar!
 const NPC_TANIM: NpcTanim[] = [];
 
-// Hedefin üstüne binmek yerine 54m ideal borda mesafesinde teğetsel manevra noktası seçer
-function bordaNokta(kaynak: any, hedef: any, mesafe = 56) {
+// Hat Savunması Noktası: gemiyi düşmanın ÜSTÜNE değil, düşmanla kendi ev tarafımız (evX, evZ) ARASINDAKI
+// borda hattına yerleştirir; aynı savaştaki dost gemileri birbirinin içine girmeden 46m aralıkla yan yana dizer!
+function hatSavunmaNoktasi(evX: number, evZ: number, dusX: number, dusZ: number, siraIdx = 0, toplam = 1, mesafe = 70) {
+  let ux = evX - dusX;
+  let uz = evZ - dusZ;
+  let d = Math.hypot(ux, uz);
+  if (d < 12) {
+    ux = evX || 1;
+    uz = evZ || 0;
+    d = Math.max(1, Math.hypot(ux, uz));
+  }
+  ux /= d; uz /= d;
+  // Dik hat ekseni (yan yana dizilim)
+  const px = -uz, pz = ux;
+  const slot = siraIdx - (toplam - 1) * 0.5;
+  const yan = slot * 46;
+  // Kanat gemileri hafifçe öne kavis alır (hilal hat savunması: düşmanı kendi tarafımıza sızdırmaz!)
+  const ileriKavis = Math.min(10, Math.abs(slot) * 4);
+  const sinir = HARITA_YARI - 24;
+  const dene = (mEk: number, yCarpan: number) => {
+    const x = clamp(dusX + ux * (mesafe - ileriKavis + mEk) + px * (yan * yCarpan), -sinir, sinir);
+    const z = clamp(dusZ + uz * (mesafe - ileriKavis + mEk) + pz * (yan * yCarpan), -sinir, sinir);
+    if (!karada(x, z, 22) && !limanda(x, z) && Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) > (LIMAN.guvenli.r || 72) + 32) {
+      return { x, z };
+    }
+    return null;
+  };
+  return dene(0, 1) || dene(14, 1) || dene(0, 0.5) || dene(24, 0.4) || dene(0, -0.6) || {
+    x: clamp(dusX + ux * mesafe, -sinir, sinir),
+    z: clamp(dusZ + uz * mesafe, -sinir, sinir)
+  };
+}
+
+// Hedefin üstüne binmek yerine kendi savunma tarafımızda 68m borda noktası seçer
+function bordaNokta(kaynak: any, hedef: any, mesafe = 68) {
+  if (Number.isFinite(kaynak.evX) && Number.isFinite(kaynak.evZ)) {
+    return hatSavunmaNoktasi(kaynak.evX, kaynak.evZ, hedef.x, hedef.z, 0, 1, mesafe);
+  }
   const aci = Math.atan2(kaynak.z - hedef.z, kaynak.x - hedef.x);
   const yon = ((kaynak.ph || 0) % 2) < 1 ? 1 : -1;
   const a = aci + yon * 0.72;
@@ -2111,6 +2147,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     n.destekDostId = undefined;
     n.destekHedefId = undefined;
     n.destekTip = undefined;
+    n.s.hatX = undefined;
+    n.s.hatZ = undefined;
     n.s.wt = 0;
   }
 
@@ -2218,17 +2256,63 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    // 4) Yardımcıları savaşa yönlendir: uzaktaysa düşmanın borda noktasına tam yelken açar, yakında AI borda manevrası yapar
+    // 4) Hat Savunması Formasyonu: her ailenin savaşan gemilerini aynı cephede grupla,
+    // düşmanla kendi bölgemiz arasına yan yana (46m aralıkla) diz — asla iç içe girmezler, düşmanı içeri sokmazlar!
     for (const n of this.npcSim) {
-      if (!n.destekDostId || n.s.hp <= 0) continue;
-      const t = n.destekTip === 'npc' ? this.npcById.get(n.destekHedefId || '')?.s : this.oyuncuSim.get(n.destekHedefId || '')?.s;
-      if (!t) continue;
-      n.s.saldiriSure = Math.max(n.s.saldiriSure || 0, 12);
-      if (Math.hypot(t.x - n.s.x, t.z - n.s.z) > 105) {
-        const bn = bordaNokta(n.s, t, 62);
-        n.s.wx = bn.x;
-        n.s.wz = bn.z;
-        n.s.wt = 1.2;
+      n.s.hatX = undefined;
+      n.s.hatZ = undefined;
+    }
+    for (const aile of KORSAN_AILELERI) {
+      const cepheler: Array<{ tx: number; tz: number; say: number; gemiler: NpcSim[] }> = [];
+      for (const n of this.npcSim) {
+        if (n.tanim.aileId !== aile.id || n.s.hp <= 0) continue;
+        let t: any = null;
+        if (n.destekDostId) {
+          t = n.destekTip === 'npc' ? this.npcById.get(n.destekHedefId || '')?.s : this.oyuncuSim.get(n.destekHedefId || '')?.s;
+        }
+        if (!t) {
+          const dus = this.npcDusmanBul(n, simdi);
+          if (dus) t = dus.s;
+        }
+        if (!t || (t.hp ?? 1) <= 0) continue;
+
+        let cephe = cepheler.find(c => Math.hypot(c.tx - t.x, c.tz - t.z) < 210);
+        if (!cephe) {
+          cephe = { tx: t.x, tz: t.z, say: 1, gemiler: [n] };
+          cepheler.push(cephe);
+        } else {
+          cephe.tx = (cephe.tx * cephe.say + t.x) / (cephe.say + 1);
+          cephe.tz = (cephe.tz * cephe.say + t.z) / (cephe.say + 1);
+          cephe.say++;
+          cephe.gemiler.push(n);
+        }
+      }
+
+      for (const cephe of cepheler) {
+        const g = cephe.gemiler;
+        let ux = aile.merkezX - cephe.tx;
+        let uz = aile.merkezZ - cephe.tz;
+        const ud = Math.max(1, Math.hypot(ux, uz));
+        ux /= ud; uz /= ud;
+        const px = -uz, pz = ux;
+        // Gemileri mevcut yanal konumlarına göre sırala → hat kurarken birbirlerinin önünden geçip çarpışmazlar!
+        g.sort((a, b) =>
+          ((a.s.x - cephe.tx) * px + (a.s.z - cephe.tz) * pz) -
+          ((b.s.x - cephe.tx) * px + (b.s.z - cephe.tz) * pz)
+        );
+        for (let i = 0; i < g.length; i++) {
+          const gemi = g[i];
+          const mes = (gemi.tanim.tip === 'buyuk' || gemi.rol === 'sancak') ? 74 : 68;
+          const hn = hatSavunmaNoktasi(aile.merkezX, aile.merkezZ, cephe.tx, cephe.tz, i, g.length, mes);
+          gemi.s.hatX = hn.x;
+          gemi.s.hatZ = hn.z;
+          if (gemi.destekDostId) gemi.s.saldiriSure = Math.max(gemi.s.saldiriSure || 0, 12);
+          if (Math.hypot(hn.x - gemi.s.x, hn.z - gemi.s.z) > 30) {
+            gemi.s.wx = hn.x;
+            gemi.s.wz = hn.z;
+            gemi.s.wt = 1.4;
+          }
+        }
       }
     }
   }

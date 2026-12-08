@@ -166,7 +166,9 @@ function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
   const gHex = boyaObj.govde || '#141214';
   const dHex = boyaObj.guverte || '#2c1e16';
   const sHex = boyaObj.susleme || boyaObj.serit || '#e5ba4c';
-  const anahtar = `${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${sHex}`;
+  const gMinL = typeof boyaObj.siyahMinL === 'number' ? boyaObj.siyahMinL : 0.14;
+  const dMinL = typeof boyaObj.siyahMinL === 'number' ? Math.min(0.14, boyaObj.siyahMinL + 0.05) : 0.22;
+  const anahtar = `${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${sHex}:${gMinL}`;
   let uclu = GLB_MAT_CACHE.get(anahtar);
   if (uclu) return uclu;
 
@@ -189,8 +191,8 @@ function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
     return mat;
   };
   uclu = [
-    tabanYap(gHex, 0.14, 1.22, rGov, mGov, 0),
-    tabanYap(dHex, 0.22, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0),
+    tabanYap(gHex, gMinL, 1.22, rGov, mGov, 0),
+    tabanYap(dHex, dMinL, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0),
     tabanYap(sHex, 0.28, 1.26, bitis === 'lake' ? .28 : .36, bitis === 'zirhli' ? .44 : .32, 0.12)
   ];
   // Bellek tavanı: çok sık renk sürüklerken önbellek şişmesin
@@ -683,7 +685,13 @@ export const GOVDE_TIPLERI = [
   { id: 'elit_tek_kalip_3d',ad: '23 · ★ Klasik Elit Tek Kalıp (3D Tripo)', sinif: '3 Materyal · 3.8k Üçgen', boyC: 1.18, enC: 1.08, kicYuk: 1.50, basYuk: 0.74, gagaTip: 'kalkan', ciftSira: true, kicBalkon: false, kalkanBorda: false, bakirKarina: true, boya: { govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }, glbGovde: { url: '/modeller3d/elit_tek_kalip.glb', hedefBoy: 23.6, donmeY: 90, suY: -1.45, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96, tema: 'orijinal' } },
   { id: 'kuzgun_amiral_3d', ad: '24 · ★ Kuzgun Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.5k Üçgen · Akıllı Ağ', boyC: 1.26, enC: 1.12, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kuzgun_amiral.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.42, kaymaX: 1.00, enOlcek: 1.16, yukOlcek: 0.94, tema: 'orijinal' } },
   { id: 'kartal_amiral_3d', ad: '25 · ★ Kartal Kafa Gemisi (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · Dev Kartal Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral.glb', hedefBoy: 28.4, donmeY: 0, suY: -2.95, kaymaX: 1.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' } },
-  { id: 'kartal_amiral_3x', ad: '26 · ★ Kartal Kafa (2.1× Heroic Kafa)', sinif: '3 Materyal · 8.8k Üçgen · 2.1× Heroic Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral_3x.glb', hedefBoy: 32.4, donmeY: 0, suY: -2.95, kaymaX: 3.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' } }
+  { id: 'kartal_amiral_3x', ad: '26 · ★ Kartal Kafa (2.1× Heroic Kafa)', sinif: '3 Materyal · 8.8k Üçgen · 2.1× Heroic Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral_3x.glb', hedefBoy: 32.4, donmeY: 0, suY: -2.95, kaymaX: 3.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' } },
+  { id: 'elit_uzun_pruva_3d', ad: '27 · ★ Elit Uzun Pruva (3D Tripo Quad)', sinif: '3 Materyal · 8.9k Üçgen · Uzun Mızrak Pruva', boyC: 1.26, enC: 1.08, kicYuk: 1.90, basYuk: 0.85, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/elit_uzun_pruva.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.75, kaymaX: 1.30, enOlcek: 0.98, yukOlcek: 0.80, tema: 'orijinal' } },
+  { id: 'dev_top_kalyon_1_3d', ad: '28 · ★ Dev Top Kalyon I (3D Tripo Quad)', sinif: '3 Materyal · 9.6k Üçgen · Ağır Dev Top', boyC: 1.22, enC: 1.14, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_kalyon_1.glb', hedefBoy: 28.6, donmeY: 0, suY: -2.45, kaymaX: 0.80, enOlcek: 0.88, yukOlcek: 0.86, tema: 'orijinal' } },
+  { id: 'dev_top_firkateyn_2_3d', ad: '29 · ★ Dev Top Fırkateyn II (3D Tripo Quad)', sinif: '3 Materyal · 9.4k Üçgen · Uzun Pruva & Top', boyC: 1.24, enC: 1.08, kicYuk: 1.75, basYuk: 0.70, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_firkateyn_2.glb', hedefBoy: 29.0, donmeY: 0, suY: -2.25, kaymaX: 1.15, enOlcek: 0.92, yukOlcek: 0.92, tema: 'orijinal' } },
+  { id: 'dev_top_avci_3_3d', ad: '30 · ★ Dev Top Avcı III (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · İnce Avcı Gövde', boyC: 1.26, enC: 1.04, kicYuk: 1.70, basYuk: 0.68, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_avci_3.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.35, kaymaX: 1.15, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' } },
+  { id: 'dev_top_amiral_4_3d', ad: '31 · ★ Dev Top Amiral IV (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Çelik Top Bataryası', boyC: 1.26, enC: 1.06, kicYuk: 1.80, basYuk: 0.76, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_amiral_4.glb', hedefBoy: 29.6, donmeY: 0, suY: -2.35, kaymaX: 1.25, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' } },
+  { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
