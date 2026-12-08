@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.9.13';
+export const ISTEMCI_SURUM = '3.9.14';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -25,7 +25,8 @@ function kaptanProfilCikar(k, id) {
     grupId: k.grupId || '',
     muhur: k.muhur || '',
     seciliRozet: k.seciliRozet || '',
-    buzTaci: !!k.buzTaci
+    buzTaci: !!k.buzTaci,
+    guverteler: k.guverteler || ''
   };
 }
 

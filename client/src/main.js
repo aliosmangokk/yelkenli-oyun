@@ -1432,6 +1432,7 @@ ag = agKur({
         uzakKaptanBoyaGuncelle(u.mesh, u);
       }
     }
+    u.can.guverteAyarla(Array.from(o.guverteler || '', Number));
     agDurumGuncelle();
   },
   oyuncuGuncellendi(o) {

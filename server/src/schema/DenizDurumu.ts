@@ -24,6 +24,7 @@ export class KaptanSchema extends Schema {
   @type('string') muhur: string = '';
   @type('string') seciliRozet: string = '';
   @type('boolean') buzTaci: boolean = false;
+  @type('string') guverteler: string = ''; // Takılı güverteler, yuva başına 0/1/2: "22110000"
 }
 
 export class NpcSchema extends Schema {

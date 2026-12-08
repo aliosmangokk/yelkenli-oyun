@@ -27,7 +27,7 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 
-export const OYUN_SURUM = '3.9.13';
+export const OYUN_SURUM = '3.9.14';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -637,6 +637,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const ilkSkiller = skillAgaciDogrula(options?.skiller, ilkMaxKp, schema.seviye);
     const ilkGuv = guverteBonusHesapla(options?.guverteler);
     s.sk = skillStatHesapla(ilkSkiller);
+    schema.guverteler = ilkGuv.duzeltilmis.join('');
     s.guverteHizEk = ilkGuv.hizYuzde;
     s.guverteHasarEngel = ilkGuv.hasarEngel;
     s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde) / 100));
@@ -785,6 +786,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     if (veri.guverteler !== undefined) {
       oy.guverteler = guverteBonusHesapla(veri.guverteler).duzeltilmis;
+      oy.schema.guverteler = oy.guverteler.join('');
     }
     const guv = guverteBonusHesapla(oy.guverteler);
     oy.s.guverteHizEk = guv.hizYuzde;
