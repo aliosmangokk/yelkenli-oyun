@@ -16,8 +16,9 @@ export function filoGirisBilgisi(profil) {
   return { filoKimlik: v.filoKimlik, filoKopya: v.filoKopya || null };
 }
 
-export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncelle, bildir, ses }) {
+export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriKapat, ekonomiGuncelle, onDurumDegisti, bildir, ses }) {
   let acik = false, filo = null, benNo = '', davet = null, davetZaman = 0, bekliyor = 0, hata = '', onay = '', sonImza = '';
+  const gonderilenDavetler = new Map(); // hedefId -> bitisMs
   const taslak = { ad: '', kisaltma: '', renk: FILO_RENKLERI[4][1] };
 
   const arka = document.createElement('div');
@@ -96,10 +97,37 @@ export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncell
   }
 
   // ---- Filo kadrosu ----
+  function davetGonderildiMi(hedefId) {
+    const bitis = gonderilenDavetler.get(hedefId) || 0;
+    if (bitis > Date.now()) return true;
+    if (bitis) gonderilenDavetler.delete(hedefId);
+    return false;
+  }
+  function davetEt(hedefId) {
+    const ag = agAl();
+    if (!ag?.bagli || !filo || filo.uyeler.length >= FILO_MAX_UYE || !hedefId || davetGonderildiMi(hedefId)) return false;
+    const ok = ag.filoDavetYolla(hedefId);
+    if (ok) {
+      gonderilenDavetler.set(hedefId, Date.now() + 15000);
+      setTimeout(() => {
+        if ((gonderilenDavetler.get(hedefId) || 0) <= Date.now()) {
+          gonderilenDavetler.delete(hedefId);
+          onDurumDegisti?.();
+          ciz();
+        }
+      }, 15200);
+      onDurumDegisti?.();
+      ciz();
+    }
+    return ok;
+  }
   function kadroCiz() {
     const reisMi = filo.reis === benNo, ag = agAl(), tek = filo.uyeler.length === 1;
-    const adaylar = ag?.bagli && filo.uyeler.length < FILO_MAX_UYE ? ag.profiller.filter(p => p.id !== ag.id && !p.filoKisaltma) : [];
-    const imza = JSON.stringify([filo, benNo, onay, !!ag?.bagli, adaylar.map(p => [p.id, p.ad, p.seviye])]);
+    const gorunurListe = typeof gorunurKaptanlarAl === 'function' ? gorunurKaptanlarAl() : [];
+    const adaylar = ag?.bagli && filo.uyeler.length < FILO_MAX_UYE
+      ? gorunurListe.filter(p => p.id !== ag.id && !p.filoKisaltma)
+      : [];
+    const imza = JSON.stringify([filo, benNo, onay, !!ag?.bagli, adaylar.map(p => [p.id, p.ad, p.seviye, Math.round(p.mesafe || 0), davetGonderildiMi(p.id)])]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = pencere.scrollTop;
@@ -119,9 +147,13 @@ export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncell
           <td><span class="fp-durum${u.cevrimici ? ' acik' : ''}">${u.cevrimici ? 'Denizde' : 'Çevrimdışı'}</span></td>
           ${reisMi && !tek ? `<td class="sag">${u.no === benNo ? '' : `<button type="button" class="grup-btn red" data-fp="cikar" data-v="${u.no}">${onay === u.no ? 'Emin misin?' : 'Çıkar'}</button>`}</td>` : ''}</tr>`).join('')}
       </tbody></table></div>
-      ${filo.uyeler.length >= FILO_MAX_UYE ? '' : `<div class="fp-etiket">Filoya Çağır</div>
-        <div class="fp-adaylar">${adaylar.length ? adaylar.map(p => `<div class="grup-satir"><span class="grup-satir-ad">${esc(p.ad)} <i class="kkl-sv">${Number(p.seviye) || 1}. Seviye</i></span><button type="button" class="grup-btn" data-fp="davet" data-v="${esc(p.id)}">Davet Et</button></div>`).join('')
-          : '<p class="fp-bos">Bu haritada filosuz kaptan yok. Davet için aynı haritada olmanız gerekir.</p>'}</div>`}
+      ${filo.uyeler.length >= FILO_MAX_UYE ? '' : `<div class="fp-etiket">Görünür Alandaki Kaptanları Davet Et</div>
+        <div class="fp-adaylar">${adaylar.length ? adaylar.map(p => {
+          const yollandi = davetGonderildiMi(p.id);
+          const mesTxt = Number.isFinite(p.mesafe) ? ` · ${Math.round(p.mesafe)}m` : '';
+          return `<div class="grup-satir"><span class="grup-satir-ad">${esc(p.ad)} <i class="kkl-sv">${Number(p.seviye) || 1}. Seviye${mesTxt}</i></span><button type="button" class="grup-btn" data-fp="davet" data-v="${esc(p.id)}"${yollandi ? ' disabled' : ''}>${yollandi ? 'Gönderildi' : '🛡 Davet Et'}</button></div>`;
+        }).join('')
+          : '<p class="fp-bos">Görünür alanda filosuz kaptan yok. Davet etmek için yakınına yelken aç.</p>'}</div>`}
       ${reisMi ? `<div class="fp-etiket">Arma Rengi</div>${renkler(filo.renk)}` : ''}
       <div class="fp-alt"><span class="${onay === 'ayril' ? 'hata' : ''}">${onay !== 'ayril' ? '' : tek ? 'Son üye sensin: ayrılırsan filo dağılır, Altın geri gelmez.' : reisMi ? 'Ayrılırsan Sancak Reisliği en eski üyeye geçer.' : 'Geri dönmek için yeniden davet gerekir.'}</span>
         <button type="button" class="kkl-btn" data-fp="ayril">${onay === 'ayril' ? 'Evet, Ayrıl' : 'Filodan Ayrıl'}</button></div>`;
@@ -150,7 +182,7 @@ export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncell
     onay = '';
     if (fp === 'kapat') { kapat(); ses?.esyaSec?.('kapat'); return; }
     if (fp === 'kabul' || fp === 'red') { ag?.filoCevapYolla(fp === 'kabul'); davetAyarla(null); return; }
-    if (fp === 'davet') { ag?.filoDavetYolla(v); b.disabled = true; return; }
+    if (fp === 'davet') { davetEt(v); return; }
     if (fp === 'renk') {
       if (filo) ag?.filoRenkYolla(v);
       else {
@@ -190,12 +222,17 @@ export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncell
 
   return {
     get acik() { return acik; },
+    get davetAcikMi() { return !!(filo && filo.uyeler.length < FILO_MAX_UYE && agAl()?.bagli); },
+    get filoKisaltma() { return filo?.kisaltma || ''; },
+    davetGonderildiMi,
+    davetEt,
     acKapa, kapat,
     durumGeldi(m) {
       const v = profil.veri;
       benNo = m.benNo || '';
       filo = m.filo || null;
       clearTimeout(bekliyor); bekliyor = 0;
+      gonderilenDavetler.clear();
       v.filoKopya = filo;
       // Bedel, sunucu filoyu gerçekten kurunca ve filo başına bir kez düşer: reddedilen ad para götürmez, kaybolan cevap bedava filo vermez
       const odenen = Array.isArray(v.filoOdenen) ? v.filoOdenen : [];
@@ -209,13 +246,14 @@ export function filoPanelKur({ profil, agAl, digerPanelleriKapat, ekonomiGuncell
       profil.kaydet();
       if (filo && davet) davetAyarla(null);
       else ciz();
+      onDurumDegisti?.();
     },
     bilgiGeldi(m) {
       clearTimeout(bekliyor); bekliyor = 0;
-      if (m.hata) hataGoster(m.hata);
+      if (m.hata) { gonderilenDavetler.clear(); onDurumDegisti?.(); hataGoster(m.hata); }
       else if (m.mesaj) bildir(m.mesaj, '#ffd56b');
     },
     davetGeldi(m) { ses?.isaret?.(); davetAyarla(m); },
-    baglantiDegisti(bagli) { if (!bagli) davetAyarla(null); else ciz(); }
+    baglantiDegisti(bagli) { if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); onDurumDegisti?.(); }
   };
 }

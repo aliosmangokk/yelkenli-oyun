@@ -127,7 +127,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                 <span class="atlas-pin">${kuzeyAcik ? '❄️' : '🔒'}</span>
                 <span class="atlas-etiket">
                   <b>2. Durak · Donmuş Kuzey Fiyordu</b>
-                  <small>${aktifId === 'map2' ? 'Şu an buradasın · Buzul Kraliyet Tersanesi' : kuzeyAcik ? 'Buz Geçidi Açık · Yelken Aç!' : `Kilitli · ${toplananSay}/3 Harita Parçası`}</small>
+                  <small>${aktifId === 'map2' ? 'Şu an buradasın · Buzul Kraliyet Tersanesi' : kuzeyAcik ? 'Buz Geçidi Açık · Yelken Aç!' : `Kilitli · ${toplananSay}/${HARITA_PARCALARI.length} Harita Parçası`}</small>
                 </span>
               </button>
 
@@ -148,7 +148,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
 
             <div class="atlas-yan">
               <div class="atlas-kutu">
-                <div class="atlas-kutu-bas">🗺️ KAYIP KUZEY HARİTASI (${toplananSay} / 3 PARÇA)</div>
+                <div class="atlas-kutu-bas">🗺️ KAYIP KUZEY HARİTASI (${toplananSay} / ${HARITA_PARCALARI.length} PARÇA)</div>
                 <div class="atlas-parca-liste">${parcaRozetler}</div>
               </div>
 
@@ -166,7 +166,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
 
               <div class="atlas-aksiyonlar">
                 ${aktifId === 'map1'
-                  ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="map2" ${kuzeyAcik ? '' : 'disabled'}>${kuzeyAcik ? '❄️ Buz Geçidi\'nden Kuzeye Yelken Aç' : `🔒 Önce 3 Sancak Parçasını Topla (${toplananSay}/3)`}</button>`
+                  ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="map2" ${kuzeyAcik ? '' : 'disabled'}>${kuzeyAcik ? '❄️ Buz Geçidi\'nden Kuzeye Yelken Aç' : `🔒 Önce ${HARITA_PARCALARI.length} Sancak Parçasını Topla (${toplananSay}/${HARITA_PARCALARI.length})`}</button>`
                   : `<button type="button" class="ylk-aks-btn" data-harita-git="map1">⚓ Demir Taç Suları\'na Dön (1. Durak)</button>`}
                 <button type="button" class="ylk-filtre-btn" data-hikaye-oku>📜 Kuzey Efsanesini Oku</button>
               </div>

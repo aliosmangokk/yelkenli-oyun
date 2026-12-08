@@ -62,21 +62,30 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
     return liste;
   }
 
-  // Map 1: 3 Korsan Ailesi (mevcut yapı korunur)
-  return KORSAN_AILELERI.flatMap(aile => {
-    const k1 = aile.kademeler[0];
-    return [0, 1].map(i => ({
-      id: `offline_${aile.id}_${i}`,
-      sv: k1.sv, ad: k1.ad, tip: k1.tip,
-      aileId: aile.id, kademe: 1,
-      maxHp: k1.maxHp, zirh: k1.zirh || 0, bazHasar: k1.bazHasar, olcek: k1.olcek,
-      altin: k1.altin, xp: k1.xp, inci: k1.inci || 0, inciKademe: k1.inciKademe || 'yok',
-      gulleIkmal: k1.gulleIkmal || 12, muhimmat: k1.muhimmat || 'demir',
-      offlineOnly: true,
-      dogusX: aile.merkezX, dogusZ: aile.merkezZ,
-      dogusMinR: Math.max(54, aile.devriyeMinR - 6), dogusMaxR: aile.devriyeMinR + 18,
-      evX: aile.merkezX, evZ: aile.merkezZ,
-      minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR
-    }));
+  // Map 1: Yalnız Kara Lotus & Kara Kanlı Kızılbaşlar (tüm haritada serbest gezen filolar)
+  const map1Sektorler = [
+    [-220, -100, 290], [0, 80, 310], [210, -80, 290],
+    [-160, 290, 280], [180, 260, 280], [0, 390, 280]
+  ];
+  return KORSAN_AILELERI.flatMap((aile, aIdx) => {
+    const kList = [0, 1, Math.min(2, aile.kademeler.length - 1), aile.kademeler.length - 1];
+    return kList.map((kdIdx, i) => {
+      const kd = aile.kademeler[kdIdx];
+      const [sx, sz, sr] = map1Sektorler[(i + aIdx * 3) % map1Sektorler.length];
+      return {
+        id: `offline_${aile.id}_${i}`,
+        sv: kd.sv, ad: kd.ad, tip: kd.tip,
+        aileId: aile.id, kademe: kd.kademe || (kdIdx + 1),
+        maxHp: kd.maxHp, zirh: kd.zirh || 0, bazHasar: kd.bazHasar, olcek: kd.olcek,
+        altin: kd.altin, xp: kd.xp, inci: kd.inci || 0, inciKademe: kd.inciKademe || 'yok',
+        gulleIkmal: kd.gulleIkmal || 12, muhimmat: kd.muhimmat || 'demir',
+        offlineOnly: true,
+        serbestGez: true, agresifGorus: 118, bolgeOran: 0.40,
+        bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+        dogusX: sx, dogusZ: sz, dogusMinR: 18, dogusMaxR: 95,
+        evX: aile.merkezX, evZ: aile.merkezZ,
+        minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR
+      };
+    });
   });
 }

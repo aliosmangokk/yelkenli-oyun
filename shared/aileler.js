@@ -6,8 +6,8 @@ import { MAP1_AILELERI } from './npc/index.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
-// Açık deniz dengesi: aile başı 5 kalıcı gemi (toplam 15 aktif NPC, kuşatmada tavan 18; aile başı sert tavan 6)
-export const MAX_AILE_NPC = 6;
+// Açık deniz dengesi: 2 aile × 7 kalıcı gemi = 14 aktif gezgin NPC, kırmızı alarmda tavan 18 (aile başı sert tavan 9)
+export const MAX_AILE_NPC = 9;
 export const MAX_TOPLAM_NPC = 18;
 
 // Aile tanımları shared/npc/ klasöründe; kale merkezi burada ada konumundan eklenir.

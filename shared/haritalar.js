@@ -10,27 +10,17 @@ export const HARITA_PARCALARI = [
     sancakGemisi: 'Kara Lotus Hükümdarı',
     kademe: 4,
     renkHex: '#ff7a38',
-    ipucu: 'Batıdaki Kara Falez sularında Kara Lotus Hükümdarı\'nı batır.'
-  },
-  {
-    id: 'uzak_dogu',
-    parcaNo: 2,
-    ad: 'Kuzey Haritası · II. Parça',
-    kaynakAile: 'Uzak Doğu Tarikatı',
-    sancakGemisi: 'Kızıl Ejder Amirali',
-    kademe: 3,
-    renkHex: '#f5b841',
-    ipucu: 'Kuzeydoğudaki İkiz Zirve sularında Kızıl Ejder Amirali\'ni batır.'
+    ipucu: 'Kara Lotus Hükümdarı\'nı batırarak I. parçayı ele geçir.'
   },
   {
     id: 'kizilbas',
-    parcaNo: 3,
-    ad: 'Kuzey Haritası · III. Parça',
+    parcaNo: 2,
+    ad: 'Kuzey Haritası · II. Parça',
     kaynakAile: 'Kara Kanlı Kızılbaşlar',
     sancakGemisi: 'Kara Kanlı Sancakbeyi',
     kademe: 3,
     renkHex: '#ff3b3b',
-    ipucu: 'Güneydoğudaki Fener Kalesi sularında Kara Kanlı Sancakbeyi\'ni batır.'
+    ipucu: 'Kara Kanlı Sancakbeyi\'ni batırarak II. parçayı ele geçir.'
   }
 ];
 
@@ -79,7 +69,7 @@ export const HARITALAR = {
       ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },
     atlasKonum: { x: 26, y: 66 }, // [M] Büyük Dünya Haritası yüzde koordinatı
-    aciklama: 'Batık İmparatorluk\'un güney takımadası. 3 korsan ailesinin sancak gemilerinde saklı Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
+    aciklama: 'Batık İmparatorluk\'un güney takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinden Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
   },
 
   map2: {

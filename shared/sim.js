@@ -1042,9 +1042,11 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       E.wt = cokYakin ? 2.2 : bordaYakin ? 4.2 + rnd() * 2.6 : tasmaAsildi ? Math.max(3.8, Math.min(24, wMes / 9 + 3)) : Math.max(5, Math.min(Number.isFinite(E.gorevX) ? 6 : 28, wMes / 9 + 3)); // görev/eskort merkezi hareketliyse sık tazelenir
     } else {
       const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
-      const gorusR = E.agresifGorus || 155;
+      const gorusR = E.rakipKilit ? Math.max(E.agresifGorus || 155, 290) : (E.agresifGorus || 155);
       const agresifTakip = !kaciyor && E.serbestGez && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
+      const gorevAktif = !agresifTakip && E.serbestGez && Number.isFinite(E.gorevX) && Number.isFinite(E.gorevZ);
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
+      const bolgeOran = Number.isFinite(E.bolgeOran) ? E.bolgeOran : 0.78;
       for (let k = 0; k < 28; k++) {
         let wx, wz;
         if (agresifTakip && k < 18) {
@@ -1052,10 +1054,15 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
           const r = (cokYakin ? 64 : 58) + rnd() * 18;
           wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.x + Math.cos(a) * r));
           wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.z + Math.sin(a) * r));
+        } else if (gorevAktif && k < 16) {
+          const gAci = rnd() * 6.283;
+          const gR = 36 + rnd() * 54;
+          wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, E.gorevX + Math.cos(gAci) * gR));
+          wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, E.gorevZ + Math.sin(gAci) * gR));
         } else if (E.serbestGez) {
-          // Haritanın ortasına yığılmayı önler: %78 kendi geniş deniz bölgesinde (köşeler/boğazlar/ada çevreleri), %22 tüm haritada serbest gezer!
+          // Haritanın her yerine doğal yayılım: geniş sektör + tüm 1.200m×1.200m açık deniz rotaları!
           const sinirG = HARITA_YARI - 35;
-          if (Number.isFinite(E.bolgeX) && Number.isFinite(E.bolgeZ) && (k < 20 && rnd() < 0.78)) {
+          if (Number.isFinite(E.bolgeX) && Number.isFinite(E.bolgeZ) && (k < 20 && rnd() < bolgeOran)) {
             const bAci = rnd() * 6.283;
             const bR = 45 + rnd() * (E.bolgeR || 240);
             wx = Math.max(-sinirG, Math.min(sinirG, E.bolgeX + Math.cos(bAci) * bR));
@@ -1077,7 +1084,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
         E.wz = Number.isFinite(E.bolgeZ) ? E.bolgeZ : 20;
       }
       const wMes = Math.hypot(E.wx - E.x, E.wz - E.z);
-      E.wt = kaciyor ? 3.5 : agresifTakip ? 3.6 + rnd() * 2.0 : E.serbestGez ? Math.max(6, Math.min(26, wMes / 10 + 3)) : 6 + rnd() * 4;
+      E.wt = kaciyor ? 3.5 : agresifTakip ? 3.6 + rnd() * 2.0 : gorevAktif ? Math.max(3.5, Math.min(8, wMes / 10 + 2)) : E.serbestGez ? Math.max(6, Math.min(24, wMes / 10 + 3)) : 6 + rnd() * 4;
     }
   }
   const nPay = npcKaraPay(E);

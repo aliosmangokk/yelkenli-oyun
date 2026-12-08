@@ -9,7 +9,8 @@ import { UZAK_DOGU, UZAK_DOGU_GORUNUM } from './uzakDogu.js';
 import { KIZILBAS, KIZILBAS_GORUNUM } from './kizilbas.js';
 import { KUZEY_FILO_GORUNUM } from './kuzeyFilo.js';
 
-export const MAP1_AILELERI = [LOTUS, UZAK_DOGU, KIZILBAS];
+// Map 1: Yalnızca Kara Lotus Hanedanı & Kara Kanlı Kızılbaşlar (tüm haritada gezen rakip filolar)
+export const MAP1_AILELERI = [LOTUS, KIZILBAS];
 export const AILE_GORUNUM = {
   lotus: LOTUS_GORUNUM,
   uzak_dogu: UZAK_DOGU_GORUNUM,
