@@ -1073,29 +1073,26 @@ input[type="text"],textarea{cursor:text !important}
   animation:sinematikHasar 1.38s cubic-bezier(.18,.84,.32,1) forwards}
 .h-yazi.alinan{font-size:25px;color:#f27668}
 .h-yazi.odul{font:700 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.2px;color:#ffd970;
-  text-shadow:0 2px 0 #140b03,0 0 14px rgba(255,196,72,.55),0 4px 10px rgba(0,0,0,.95);
-  animation:sinematikOdulUcus 1.9s cubic-bezier(.16,.84,.3,1) forwards;z-index:25}
-.h-odul-kapsul{display:inline-flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 13px 6px;border-radius:4px;
-  background:radial-gradient(ellipse at 50% 42%,rgba(34,24,13,.9) 0%,rgba(14,10,6,.82) 72%,rgba(8,6,4,.4) 100%);
-  border:1px solid rgba(226,184,102,.65);
-  box-shadow:0 8px 22px rgba(0,0,0,.82),0 0 18px rgba(255,190,72,.22),inset 0 1px 0 rgba(255,236,182,.3)}
-.h-odul-kapsul.inci{border-color:rgba(130,236,255,.78);
-  box-shadow:0 8px 24px rgba(0,0,0,.85),0 0 22px rgba(114,228,255,.32),inset 0 1px 0 rgba(205,248,255,.38)}
-.h-odul-ana{display:inline-flex;align-items:center;gap:10px;font:800 15px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-.h-odul-kalem{display:inline-flex;align-items:center;gap:4px}
-.h-odul-kalem svg{width:15px;height:15px;flex-shrink:0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.9))}
-.h-odul-altin{color:#ffe07d;text-shadow:0 1.5px 0 #1b1004,0 0 10px rgba(255,198,68,.55)}
-.h-odul-inci{color:#8cf0ff;text-shadow:0 1.5px 0 #061c26,0 0 12px rgba(116,236,255,.72)}
-.h-odul-sikke{color:#ffc86b;text-shadow:0 1.5px 0 #1f0e03,0 0 10px rgba(255,168,64,.55)}
-.h-odul-yan{font:700 11.5px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e7dac0;
-  font-variant-numeric:tabular-nums;letter-spacing:.15px;text-shadow:0 1px 3px rgba(0,0,0,.95)}
+  animation:sinematikOdulUcus 3.45s cubic-bezier(.16,.84,.28,1) forwards;z-index:25}
+.h-odul-s3{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(18,12,7,.86) 0%,rgba(12,9,5,.54) 58%,rgba(0,0,0,0) 100%);
+  white-space:nowrap}
+.h-odul-kese{width:34px;height:34px;flex-shrink:0;
+  filter:drop-shadow(0 3px 7px rgba(0,0,0,.92)) drop-shadow(0 0 10px rgba(255,196,72,.45))}
+.h-odul-metin{display:flex;flex-direction:column;gap:2px}
+.h-odul-ana{display:inline-flex;align-items:center;gap:10px;
+  font:800 17px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.h-odul-altin{color:#ffe078;text-shadow:0 2px 4px rgba(0,0,0,.95)}
+.h-odul-inci{color:#8cf0ff;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 10px rgba(114,232,255,.55)}
+.h-odul-sikke{color:#ffd27d;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 10px rgba(255,168,64,.5)}
+.h-odul-yan{font:600 12px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd2b7;
+  font-variant-numeric:tabular-nums;letter-spacing:.15px;text-shadow:0 1px 4px #000}
 @keyframes sinematikOdulUcus{
-  0%{opacity:0;transform:translate(-50%,-18%) scale(.76)}
-  15%{opacity:1;transform:translate(-50%,-62%) scale(1.06)}
-  30%{opacity:1;transform:translate(-50%,-76%) scale(1)}
-  78%{opacity:.96;transform:translate(-50%,-126%) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-158%) scale(.96)}
+  0%{opacity:0;transform:translate(-50%,-10%) scale(.80)}
+  10%{opacity:1;transform:translate(-50%,-56%) scale(1.06)}
+  20%{opacity:1;transform:translate(-50%,-70%) scale(1)}
+  78%{opacity:1;transform:translate(-50%,-124%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-156%) scale(.97)}
 }
 .h-yazi.sifa{font-size:24px;color:#78f5b8}
 @keyframes sinematikHasar{
@@ -1138,46 +1135,11 @@ input[type="text"],textarea{cursor:text !important}
   0%{opacity:.95;transform:translate(-50%,-50%) scale(.45);border-width:4px}
   100%{opacity:0;transform:translate(-50%,-50%) scale(3.4);border-width:1px}
 }
-/* ---- V1 Batırılan Gemi & Hazine Ödül Kartı (Oyma Maun + Antik Pirinç) ---- */
-#zafer-odul-kart{position:fixed;top:88px;left:50%;transform:translateX(-50%) translateY(-12px) scale(.95);
-  opacity:0;pointer-events:none;z-index:22;display:flex;align-items:center;gap:11px;
-  padding:8px 15px 8px 11px;border-radius:4px;
-  background:linear-gradient(180deg,rgba(38,28,18,.97) 0%,rgba(18,13,9,.98) 100%);
-  border:1.5px solid #caa258;outline:1.5px solid #090705;
-  box-shadow:0 12px 32px rgba(0,0,0,.86),0 0 22px rgba(235,182,78,.2),inset 0 1px 0 rgba(255,235,180,.32);
-  transition:opacity .22s ease,transform .24s cubic-bezier(.18,.88,.32,1.12)}
-#zafer-odul-kart.goster{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
-#zafer-odul-kart.nadir{border-color:#7ce8ff;
-  box-shadow:0 14px 36px rgba(0,0,0,.88),0 0 26px rgba(114,228,255,.32),inset 0 1px 0 rgba(212,250,255,.4)}
-.zok-ikon{width:34px;height:34px;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 42%,rgba(255,204,92,.24),rgba(18,12,7,.92));
-  border:1px solid rgba(216,174,96,.62);box-shadow:inset 0 0 10px rgba(0,0,0,.65)}
-#zafer-odul-kart.nadir .zok-ikon{background:radial-gradient(circle at 50% 42%,rgba(126,232,255,.28),rgba(10,18,24,.92));
-  border-color:rgba(126,232,255,.7)}
-.zok-ikon svg{width:22px;height:22px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
-.zok-icerik{display:flex;flex-direction:column;gap:4px;min-width:0}
-.zok-ust{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.zok-baslik{font:700 12.5px/1.15 var(--v1-serif,Georgia,serif);color:#f3ddb0;letter-spacing:.2px}
-.zok-etiket{padding:2px 6px;border-radius:2px;font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  background:rgba(255,214,120,.13);border:1px solid rgba(216,176,98,.42);color:#ebd08e}
-#zafer-odul-kart.nadir .zok-etiket{background:rgba(126,232,255,.14);border-color:rgba(126,232,255,.48);color:#9ef2ff}
-.zok-oduller{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.zok-hap{display:inline-flex;align-items:center;gap:4px;padding:2.5px 8px;border-radius:3px;
-  font:700 13px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;
-  background:rgba(10,8,5,.65);border:1px solid rgba(196,158,92,.36);color:#f7ebd2}
-.zok-hap svg{width:13px;height:13px;flex-shrink:0}
-.zok-hap.altin{color:#ffe07d;border-color:rgba(235,186,82,.55);background:rgba(48,34,12,.58)}
-.zok-hap.inci{color:#8cf0ff;border-color:rgba(124,232,255,.65);background:rgba(12,38,48,.66)}
-.zok-hap.xp{font-size:12px;color:#dfd2b7;border-color:rgba(182,156,112,.3)}
-.zok-hap.gulle{font-size:12px;color:#e8dcc4;border-color:rgba(182,156,112,.3)}
-.zok-hap.kar{font-size:12px;color:#aeeeff;border-color:rgba(130,224,255,.46);background:rgba(12,32,44,.55)}
-.zok-hap.sikke{color:#ffd27d;border-color:rgba(236,162,76,.58);background:rgba(52,24,12,.6)}
 #ganimet-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
   padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;
   background:linear-gradient(180deg,#2e2318,#14100b);
   border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
-  transition:opacity .25s,transform .25s,top .22s ease}
-#zafer-odul-kart.goster + #ganimet-toast{top:150px}
+  transition:opacity .25s,transform .25s}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
 /* ---- TAB Canlı Skor Tablosu & Sunucu Şöhreti ---- */
 #skor-tablo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
@@ -1975,7 +1937,6 @@ input[type="text"],textarea{cursor:text !important}
   <div id="hedef-listesi"></div>
 </div>
 
-<div id="zafer-odul-kart" aria-live="polite"></div>
 <div id="ganimet-toast"></div>
 
 <!-- Sağ Üst Antik Deniz Haritası (Mini-Harita / Radar) & Online Durum -->

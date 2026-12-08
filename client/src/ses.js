@@ -1,7 +1,13 @@
-// Sinematik savaş sesi motoru: ses dosyası yok, Web Audio ile fiziksel patlama dalgası + koyu kahverengi gürültü + açık deniz gök gürültüsü yankısı sentezlenir.
-// Çizgi film / sentetik "sine sweep" tonları yok; göğüste hissedilen gerçek top basıncı ve tok barut şoku üretir. M tuşu açar/kapatır.
+// Sinematik savaş & gerçek korsan foley sesi motoru: top/patlama fiziği + gerçek kayıt demir sandık mandalı, deri kese & dökme altın sikke ve tunç çan kayıtları.
+// Çizgi film / sentetik melodi tonları yok. M tuşu veya Ayarlar paneli açar/kapatır.
+const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
+const kaleCaniUrl = new URL('./assets/ses/kale_cani.mp3', import.meta.url).href;
+
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
+  let hazineHam = null, kaleCaniHam = null, hazineBuf = null, kaleCaniBuf = null;
+  fetch(hazineSandikUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
+  fetch(kaleCaniUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -90,6 +96,8 @@ export function sesKur() {
       doygun[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
       sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
     }
+    if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; }).catch(() => {});
+    if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
   ['pointerdown', 'keydown'].forEach(o => addEventListener(o, baslat, { passive: true }));
@@ -296,69 +304,44 @@ export function sesKur() {
         gurultu_(ana, t + g, { tip: 'bandpass', fr: 1500, q: 3, tepe: .22, a: .001, sure: .035 });
       });
     },
-    // Batırılan gemi / ganimet hazine sesi: tok meşe-pirinç sandık kilidi + dökülen gerçekçi altın sikkeler + sıcak zafer çan akoru!
+    // Batırılan gemi / ganimet hazine sesi (Ses 3: Gerçek kayıt Demir Sandık Mandalı + Deri Kese + Bol Altın — kısık/dengeli seviye!)
     hazine({ buyuk = false, gecikme = 0 } = {}) {
-      if (!hazir('hazine', .12)) return;
-      const t = ctx.currentTime + Math.max(0, Number(gecikme) || 0);
-      const z = zincir(.96, { yankiPay: buyuk ? .54 : .38 });
-      // 1) Ağır meşe hazine sandığı kapağı + pirinç kilit şaklaması
-      yumruk(z, t, { fr: 172, frBitis: 64, tepe: buyuk ? .64 : .52, sure: .11 });
-      gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 440, frBitis: 880, q: 1.8, tepe: .26, a: .004, sure: .11, hiz: .9 });
-      gurultu_(ana, t + .012, { tip: 'bandpass', fr: 2250, frBitis: 1320, q: 4.8, tepe: .28, a: .001, sure: .055 });
-      // 2) Kademeli dökülen ağır altın dublon / sikke şıngırtısı (çift metalik rezonans halkası — patlama gürültüsünün içinden net parlar!)
-      const sikkeN = buyuk ? 9 : 6;
-      const sikkeTaban = [2340, 2790, 3180, 2620, 3560, 4080, 3340, 4420, 4860];
-      for (let i = 0; i < sikkeN; i++) {
-        const dtS = .028 + i * (buyuk ? .038 : .042) + r(-.006, .009);
-        const f1 = sikkeTaban[i % sikkeTaban.length] * r(.97, 1.035);
-        const vol = (buyuk ? .165 : .14) * (1 - i * .055);
-        [f1, f1 * 2.13].forEach((fr, kIdx) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(fr * 1.018, t + dtS);
-          o.frequency.exponentialRampToValueAtTime(fr, t + dtS + .15);
-          zarf(g, t + dtS, .002, kIdx === 0 ? vol : vol * .42, kIdx === 0 ? .19 : .11);
-          o.connect(g); g.connect(z);
-          o.start(t + dtS); o.stop(t + dtS + .22);
-        });
-        gurultu_(ana, t + dtS, { tip: 'bandpass', fr: f1 * 1.15, q: 6.5, tepe: vol * .65, a: .0008, sure: .028 });
+      if (!acik) return;
+      const bekle = Math.max(0, Number(gecikme) || 0);
+      const seviye = buyuk ? 0.42 : 0.30; // Önizlemeye göre kulak yormayacak şekilde kısık ve dengeli
+      if (ctx && hazineBuf) {
+        if (!hazir('hazine', .10)) return;
+        const t = ctx.currentTime + bekle;
+        const k = ctx.createBufferSource();
+        k.buffer = hazineBuf;
+        k.playbackRate.value = buyuk ? r(0.96, 1.01) : r(0.98, 1.04);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(seviye, t);
+        k.connect(g);
+        g.connect(efektGain);
+        if (yanki) {
+          const ys = ctx.createGain();
+          ys.gain.value = buyuk ? 0.14 : 0.08;
+          g.connect(ys);
+          ys.connect(yanki);
+        }
+        k.start(t);
+        return;
       }
-      // 3) Sıcak antik pirinç hazine akoru (İnci / Boss / PvP ödülünde sedef-kristal üst oktav parıltısıyla!)
-      const akor = buyuk
-        ? [[587.33, .22, .68, 'triangle'], [739.99, .15, .74, 'sine'], [880.0, .18, .82, 'sine'], [1174.66, .15, .92, 'sine'], [1760.0, .10, .86, 'sine'], [2349.32, .075, .78, 'sine']]
-        : [[587.33, .19, .54, 'triangle'], [880.0, .15, .62, 'sine'], [1174.66, .12, .68, 'sine'], [1479.98, .07, .58, 'sine']];
-      akor.forEach(([fr, vol, sure, tip], idx) => {
-        const tg = t + .075 + idx * .026;
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = tip;
-        o.frequency.setValueAtTime(fr, tg);
-        zarf(g, tg, .009, vol, sure);
-        o.connect(g); g.connect(z);
-        o.start(tg); o.stop(tg + sure + .04);
-      });
+      setTimeout(() => {
+        if (!acik) return;
+        const a = new Audio(hazineSandikUrl);
+        a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * seviye));
+        a.play().catch(() => {});
+      }, Math.round(bekle * 1000));
     },
-    // Yeni ganimet düşme / altın toplama sesi: zengin hazine şıngırtısına yönlendirir.
+    // Yeni ganimet düşme / altın toplama sesi
     ganimet(buyuk = false) {
       this.hazine({ buyuk: !!buyuk, gecikme: 0 });
     },
-    // A1 — Yüksek hazlı satın alma sesi: tok hazine sandığı kilidi + 4 katmanlı altın sikke şıngırtısı + sıcak pirinç çan akoru!
+    // Satın alma sesi: sentetik melodi yerine gerçek demir sandık mandalı & altın sikke sesi
     satinAl() {
-      if (!hazir('satinAl', .10)) return; const t = ctx.currentTime;
-      const z = zincir(.92, { yankiPay: .42 });
-      yumruk(z, t, { fr: 155, frBitis: 58, tepe: .58, sure: .12 });
-      const ton = (f0, f1, sure, tip, vol, gec) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = tip;
-        o.frequency.setValueAtTime(f0, t + gec);
-        if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + gec + sure);
-        zarf(g, t + gec, .008, vol, sure);
-        o.connect(g); g.connect(z);
-        o.start(t + gec); o.stop(t + gec + sure + .03);
-      };
-      [2280, 2940, 3420, 4120].forEach((f, i) => ton(f, f * 1.03, .16, 'sine', .16, .035 + i * .04));
-      ton(587.3, 587.3, .55, 'triangle', .24, .14);
-      ton(880, 880, .64, 'sine', .18, .16);
-      ton(1174.6, 1174.6, .72, 'sine', .12, .18);
+      this.hazine({ buyuk: true, gecikme: 0 });
     },
     // Gemi hızına göre canlı rüzgâr + pruva su yarma atmosferini yumuşakça modüle eder
     ortamGuncelle(hizOran = 0) {
@@ -466,92 +449,48 @@ export function sesKur() {
         o.connect(g); g.connect(canZ); o.start(t + .24); o.stop(t + 2.65);
       });
     },
-    // Donmuş Kuzey Fiyordu & Boss Çıkışı — Gerilim Yükselten Çift Tunç Kale Çanı + Demir Tokmak + Derin Kuzey Savaş Borusu!
+    // Donmuş Kuzey Fiyordu & Boss Çıkışı — Gerçek Kayıt Ağır Dökme Tunç Kale Çanı (elektronik osilatörsüz!)
     saatKulesiCani(adet = 5) {
-      if (!hazir('saat_can', 1.2)) return;
-      const vurus = Math.max(1, Math.min(8, Math.round(Number(adet) || 5)));
-      const t = ctx.currentTime;
-      const canZ = zincir(0.98, { yankiPay: 1.05, bozuk: true });
-      const parlakZ = zincir(0.95, { yankiPay: 0.82 });
-
-      // Çift kule çanı dramatik alarm dizisi (D3 → A2 → D3 → F3 → Dev Çift Çan Finali D2+D3!)
-      const ezgi5 = [146.83, 110.0, 146.83, 174.61, 146.83];
-      const ezgi3 = [146.83, 110.0, 146.83];
-      const tabanDizi = vurus <= 3 ? ezgi3 : ezgi5;
-
-      // Gerçek dökme tunç katedral/kale çanı minör-üçlü inharmonik kısmi oranları (organik vuruşlu titreşim!)
-      const kismiler = [
-        { oran: 0.5,   vol: 0.24, sure: 3.1, tip: 'triangle' }, // Derin alt uğultu (Hum)
-        { oran: 1.0,   vol: 0.32, sure: 2.7, tip: 'triangle' }, // Ana vuruş tonu (Prime)
-        { oran: 1.189, vol: 0.21, sure: 2.25, tip: 'sine' },    // Tunç minör 3'lü (Tierce — gerçek çan karakteri!)
-        { oran: 1.498, vol: 0.15, sure: 1.85, tip: 'sine' },    // Beşli (Quint)
-        { oran: 2.0,   vol: 0.17, sure: 1.65, tip: 'sine' },    // Üst oktav (Nominal A)
-        { oran: 2.007, vol: 0.13, sure: 1.58, tip: 'sine' },    // İkiz oktav (doğal tunç dalgalanması / beating!)
-        { oran: 2.99,  vol: 0.085, sure: 0.95, tip: 'sine' },   // Keskin buzlu üst tını
-        { oran: 4.14,  vol: 0.055, sure: 0.52, tip: 'sine' }    // İlk metalik parlama
-      ];
-
-      let gecikme = 0;
-      for (let v = 0; v < vurus; v++) {
-        const sonMu = v === vurus - 1;
-        const t0 = t + gecikme;
-        // Her vuruşta hafif hızlanan ve şiddeti büyüyen gerilim ritmi!
-        gecikme += Math.max(0.66, 0.90 - v * 0.055);
-        const temelFr = tabanDizi[v % tabanDizi.length];
-        const siddet = (0.86 + (v / Math.max(1, vurus - 1)) * 0.28) * (sonMu ? 1.16 : 1.0);
-
-        // 1) Ağır dövme demir tokmak darbesi (tok göğüs basıncı + metalik çınlama!)
-        darbe(canZ, t0, { hiz: sonMu ? 0.62 : 0.76, tepe: 0.72 * siddet, fr: 2600 });
-        yumruk(canZ, t0, { fr: sonMu ? 62 : 76, frBitis: 26, tepe: 0.78 * siddet, sure: 0.15 });
-        gurultu_(parlakZ, t0, { tip: 'bandpass', fr: sonMu ? 1820 : 1620, frBitis: 920, q: 6.5, tepe: 0.42 * siddet, a: 0.0008, sure: 0.085 });
-        gurultu_(parlakZ, t0 + 0.004, { tip: 'bandpass', fr: 3180, frBitis: 1950, q: 8.0, tepe: 0.26 * siddet, a: 0.0006, sure: 0.055 });
-
-        // 2) Dökme tunç çan rezonansı
-        const uzatma = sonMu ? 1.42 : 1.0;
-        kismiler.forEach((p, idx) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = p.tip;
-          const fr = temelFr * p.oran;
-          o.frequency.setValueAtTime(fr * 1.006, t0);
-          o.frequency.exponentialRampToValueAtTime(fr * 0.994, t0 + p.sure * uzatma);
-          zarf(g, t0, idx < 2 ? 0.008 : 0.003, p.vol * siddet, p.sure * uzatma);
-          o.connect(g); g.connect(idx >= 5 ? parlakZ : canZ);
-          o.start(t0); o.stop(t0 + p.sure * uzatma + 0.06);
-        });
-
-        // Final vuruşta ikinci dev bas çan (D2 = 73.42 Hz + A3 = 220 Hz) aynı anda yankılanır!
-        if (sonMu && vurus >= 3) {
-          [73.42, 220.0, 261.63].forEach((ekFr, eIdx) => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = eIdx === 0 ? 'triangle' : 'sine';
-            o.frequency.setValueAtTime(ekFr, t0 + 0.01);
-            o.frequency.exponentialRampToValueAtTime(ekFr * 0.992, t0 + 3.6);
-            zarf(g, t0 + 0.01, 0.018, (0.24 / (eIdx + 1)) * siddet, 3.5 - eIdx * 0.45);
-            o.connect(g); g.connect(canZ);
-            o.start(t0 + 0.01); o.stop(t0 + 3.68);
-          });
+      if (!acik) return;
+      const vurus = Math.max(1, Math.min(6, Math.round(Number(adet) || 5)));
+      const hizDizi = vurus <= 3 ? [0.96, 0.86, 1.02] : [0.96, 0.86, 0.98, 1.05, 0.91, 0.96];
+      if (ctx && kaleCaniBuf) {
+        if (!hazir('saat_can', 1.2)) return;
+        const t = ctx.currentTime;
+        const z = zincir(0.95, { yankiPay: 0.72 });
+        let gecikme = 0;
+        for (let v = 0; v < vurus; v++) {
+          const sonMu = v === vurus - 1;
+          const t0 = t + gecikme;
+          gecikme += Math.max(0.68, 0.90 - v * 0.045);
+          const siddet = (0.52 + (v / Math.max(1, vurus - 1)) * 0.16) * (sonMu ? 1.12 : 1.0);
+          const k = ctx.createBufferSource();
+          k.buffer = kaleCaniBuf;
+          k.playbackRate.value = hizDizi[v % hizDizi.length];
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(siddet, t0);
+          k.connect(g);
+          g.connect(z);
+          k.start(t0);
+          yumruk(z, t0, { fr: sonMu ? 58 : 70, frBitis: 26, tepe: 0.45 * siddet, sure: 0.14 });
         }
+        // Alttan hafif gerçekçi fiyort ayaz rüzgârı kabarması
+        gurultu_(z, t + 0.05, { buf: koyuGurultu, tip: 'bandpass', fr: 280, frBitis: 520, q: 1.8, tepe: 0.22, a: 0.4, sure: Math.max(2.0, gecikme + 1.2), hiz: 0.48 });
+        return;
       }
-
-      // 3) Alttan kabaran ürpertici Kuzey Savaş Borusu (War-Horn) & buz fiyordu uğultusu!
-      const toplamSure = Math.max(2.2, gecikme + 1.85);
-      [73.42, 110.0, 146.83].forEach((hFr, hIdx) => {
-        if (vurus < 3 && hIdx === 1) return;
-        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-        o.type = hIdx === 0 ? 'sawtooth' : 'triangle';
-        o.frequency.setValueAtTime(hFr * 0.975, t + 0.05);
-        o.frequency.exponentialRampToValueAtTime(hFr, t + 0.55);
-        o.frequency.exponentialRampToValueAtTime(hFr * 0.988, t + toplamSure);
-        f.type = 'lowpass';
-        f.Q.value = 1.6;
-        f.frequency.setValueAtTime(140, t + 0.05);
-        f.frequency.exponentialRampToValueAtTime(560, t + toplamSure * 0.58);
-        f.frequency.exponentialRampToValueAtTime(175, t + toplamSure);
-        zarf(g, t + 0.05, Math.min(1.1, toplamSure * 0.42), (vurus >= 4 ? 0.19 : 0.13) / (hIdx + 1), toplamSure);
-        o.connect(f); f.connect(g); g.connect(canZ);
-        o.start(t + 0.05); o.stop(t + toplamSure + 0.08);
-      });
-      gurultu_(canZ, t + 0.08, { buf: koyuGurultu, tip: 'bandpass', fr: 310, frBitis: 640, q: 1.9, tepe: 0.24, a: 0.45, sure: toplamSure * 0.85, hiz: 0.52 });
+      let ms = 0;
+      for (let v = 0; v < vurus; v++) {
+        const gecMs = ms;
+        const oran = hizDizi[v % hizDizi.length];
+        ms += Math.max(680, 900 - v * 45);
+        setTimeout(() => {
+          if (!acik) return;
+          const a = new Audio(kaleCaniUrl);
+          a.playbackRate = oran;
+          a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * 0.58));
+          a.play().catch(() => {});
+        }, gecMs);
+      }
     },
     // Donmuş Kuzey Fiyordu — Tipi Rüzgâr Uğultusu
     tipiRuzgar() {
