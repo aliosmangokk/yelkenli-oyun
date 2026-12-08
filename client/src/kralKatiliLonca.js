@@ -187,21 +187,22 @@ export function kralKatiliLoncaKur({
     if (tur === 'zincir') {
       const r = profil.zincirGulleAl(8, 60);
       if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
-      ses?.ganimet?.();
+      ses?.satinAl?.();
       ekonomiGuncelle?.();
       bildir?.(`⛓️ +${r.adet} Zincir Gülle envanterine eklendi! (Alt Bar Gülle Slotu [6] ile kuşan)`, '#9ee8ff');
       loncaCiz();
     } else if (tur === 'percin') {
       const r = profil.percinKitiAl(12, 5);
       if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
-      ses?.tamir?.();
+      ses?.satinAl?.();
       ekonomiGuncelle?.();
       bildir?.(`🛡️ Güverte Perçin Kiti uygulandı: ${r.onarilan} kurulu güverteye +5 batma dayanıklılığı eklendi!`, '#72ffb8');
       loncaCiz();
     } else if (tur === 'rozet') {
       const r = profil.rozetSatinAl('kral_katili', 25);
       if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
-      ses?.seviye?.();
+      if (r.zaten) ses?.esyaSec?.('sec');
+      else ses?.satinAl?.();
       rozetDegisti?.(profil.veri.seciliRozet);
       bildir?.(
         r.zaten
@@ -216,7 +217,7 @@ export function kralKatiliLoncaKur({
         const r = profil.cellatYelkenAl(60);
         if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
         env?.cellatYelkenTak?.(true);
-        ses?.seviye?.();
+        ses?.satinAl?.();
         ekonomiGuncelle?.();
         bildir?.('🏴‍☠️ Cellat Sancağı açıldı ve gemine çekildi!', '#ff9468');
       } else {

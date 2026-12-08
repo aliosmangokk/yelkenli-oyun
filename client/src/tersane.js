@@ -964,7 +964,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const sv = Number(b.dataset.topal), s = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
         if (s.para === 'inci' ? v.inci < s.fiyat : v.altin < s.fiyat) return;
         const yeni = topOlustur(s.sv);
-        if (!env.esyaEkle(yeni, false)) return;
+        if (!env.esyaEkle(yeni, true)) return;
         s.para === 'inci' ? profil.inciEkle(-s.fiyat) : profil.altinEkle(-s.fiyat);
         sesSat?.(); ekonomiGuncelle?.(); ciz();
       }));

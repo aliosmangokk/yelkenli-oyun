@@ -234,7 +234,6 @@ function sandikTopla(idx) {
   profil.gorevIlerlet('sandik', 1);
   ses.hazine({ buyuk: s.inci > 0, gecikme: 0 });
   odulEkrana(s.x, dalga(s.x, s.z, T) + 12, s.z, { altin: s.altin, inci: s.inci, xp: s.xp, gulle: gulleEk });
-  if (s.esya) env.esyaEkle(s.esya, false);
   ekonomiUiGuncelle();
   tersane.ciz();
 }
@@ -336,6 +335,7 @@ const env = envanterKur({
     }
   },
   sesDusen: () => ses.satinAl(),
+  sesTak: () => ses.esyaSec('demir'),
   ganimetBildir,
   canvasEl: cv
 });
@@ -1146,8 +1146,6 @@ ag = agKur({
     } else {
       profil.gorevIlerlet(m.npcTip === 'buyuk' ? 'korsan' : (m.npcTip || 'korsan'), 1);
     }
-    const esya = ganimetEsyaUret(m.npcTip || 'korsan');
-    if (esya) env.esyaEkle(esya, false);
     const d = m.npcId ? dusmanById.get(m.npcId) : null;
     const ox = Number.isFinite(m.x) ? m.x : (d?.s?.x ?? oyuncu.x);
     const oz = Number.isFinite(m.z) ? m.z : (d?.s?.z ?? oyuncu.z);
@@ -1226,8 +1224,6 @@ ag = agKur({
     ses.hazine({ buyuk: inci > 0, gecikme: 0 });
     const grupEtiket = m.grupUyeSayisi ? `Grup 1/${m.grupUyeSayisi}` : '';
     odulEkrana(oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { altin, inci, xp, gulle: gulleEk, etiket: grupEtiket });
-    const esya = ganimetEsyaUret(m.npcTip || 'korsan');
-    if (esya) env.esyaEkle(esya, false);
     ekonomiUiGuncelle(); tersane?.ciz();
   },
   grupDavetGeldi(m) {
@@ -3696,8 +3692,6 @@ function batti(d) {
     if (String(d.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1);
     dunyaAtlas?.yenile?.();
   }
-  const esya = ganimetEsyaUret(d.s.tip);
-  if (esya) env.esyaEkle(esya, false);
   ses.hazine({ buyuk: inciKazanc > 0, gecikme: 0.14 });
   odulEkrana(d.s.x, d.mesh.position.y + 16, d.s.z, { altin: altinKazanc, inci: inciKazanc, xp: xpKazanc, gulle: gulleEk });
   ekonomiUiGuncelle();

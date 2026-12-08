@@ -444,7 +444,7 @@ function govdeTamamla(e) {
   return { ...e, guverte: ref ? ref.guverte : e.govde };
 }
 
-export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, ganimetBildir, canvasEl }) {
+export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, sesTak, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
@@ -957,7 +957,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       kutular[ci] = null;
       tasinan++;
     }
-    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); (sesTak || sesDusen)?.(); }
     return tasinan;
   }
   function istifBordaCikar(kaynakGrup, anahtar, istenenAdet = 1) {
@@ -989,7 +989,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       takili[kaynakGrup][i] = null;
       tasinan++;
     }
-    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    if (tasinan > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); (sesTak || sesDusen)?.(); }
     return tasinan;
   }
   function istifOtomatikTak(anahtar, istenenAdet = 1) {
@@ -1009,7 +1009,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         kalan--;
       }
     }
-    if (toplam > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); sesDusen?.(); }
+    if (toplam > 0) { statlariBildir(false); tooltipGizle(); kaydet(); ciz(); (sesTak || sesDusen)?.(); }
     else ganimetBildir('Tüm borda yuvaları dolu!', '#ff9b7a');
     return toplam;
   }
@@ -1155,7 +1155,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       kutular[enIdx] = null;
       eklenen++;
     }
-    if (eklenen > 0) { statlariBildir(false); kaydet(); ciz(); sesDusen?.(); }
+    if (eklenen > 0) { statlariBildir(false); kaydet(); ciz(); (sesTak || sesDusen)?.(); }
   }
 
   // ---- Kalite Puanı: hangi ürünün iyi hangisinin kötü olduğunu 0.2 sn'de göstermek için ----
@@ -1974,17 +1974,14 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     }
     kutular[bos] = temiz;
     koleksiyonAcEsya(temiz); koleksiyonKaydet();
-    if (!sessiz) {
-      if (temiz.tip === 'top') profil?.yeniIsaretle?.('toplar', topIstifAnahtari(temiz));
-      else if (temiz.tip === 'yelken') profil?.yeniIsaretle?.('yelkenler', temiz.paketId || temiz.gorselId || temiz.id);
-    }
+    if (temiz.tip === 'top') profil?.yeniIsaretle?.('toplar', topIstifAnahtari(temiz));
+    else if (temiz.tip === 'yelken') profil?.yeniIsaretle?.('yelkenler', temiz.paketId || temiz.gorselId || temiz.id);
     if (!acik) okunmamis++;
     kaydet(); ciz();
-    if (!sessiz) {
+    if (!sessiz && temiz.tip !== 'top') {
       sesDusen();
       let metin = `Alındı: ${temiz.ad}`, renk = temiz.renkKod || '#ffd885';
-      if (temiz.tip === 'top') metin = `Top: ${temiz.ad} (${temiz.etiket})${temiz.ozellik ? ' ★ ' + temiz.ozellik.ad + ' +' + temiz.ozellik.deger + temiz.ozellik.birim : ''}`;
-      else if (temiz.tip === 'yelken') { const k = floatKademe(temiz.float); metin = `Yelken: ${temiz.ad} · %${k.yuzde} (${k.ad})`; renk = k.renk; }
+      if (temiz.tip === 'yelken') { const k = floatKademe(temiz.float); metin = `Yelken: ${temiz.ad} · %${k.yuzde} (${k.ad})`; renk = k.renk; }
       ganimetBildir(metin, renk);
     }
     return true;

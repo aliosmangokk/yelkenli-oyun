@@ -2,12 +2,14 @@
 // Çizgi film / sentetik melodi tonları yok. M tuşu veya Ayarlar paneli açar/kapatır.
 const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
 const kaleCaniUrl = new URL('./assets/ses/kale_cani.mp3', import.meta.url).href;
+const satinalSikkeUrl = new URL('./assets/ses/satinal_sikke.mp3', import.meta.url).href;
 
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
-  let hazineHam = null, kaleCaniHam = null, hazineBuf = null, kaleCaniBuf = null;
+  let hazineHam = null, kaleCaniHam = null, satinalHam = null, hazineBuf = null, kaleCaniBuf = null, satinalBuf = null;
   fetch(hazineSandikUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
   fetch(kaleCaniUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
+  fetch(satinalSikkeUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -98,6 +100,7 @@ export function sesKur() {
     }
     if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; }).catch(() => {});
     if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
+    if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
   ['pointerdown', 'keydown'].forEach(o => addEventListener(o, baslat, { passive: true }));
@@ -339,9 +342,26 @@ export function sesKur() {
     ganimet(buyuk = false) {
       this.hazine({ buyuk: !!buyuk, gecikme: 0 });
     },
-    // Satın alma sesi: sentetik melodi yerine gerçek demir sandık mandalı & altın sikke sesi
+    // Satın alma sesi (Cash 4 — Kısa & Kuru Gerçek Altın Sikke "Çık-Şıng!" 0.40 sn, seri alımda hiç yormaz!)
     satinAl() {
-      this.hazine({ buyuk: true, gecikme: 0 });
+      if (!acik) return;
+      const seviye = 0.56;
+      if (ctx && satinalBuf) {
+        if (!hazir('satinAl', .045)) return;
+        const t = ctx.currentTime;
+        const k = ctx.createBufferSource();
+        k.buffer = satinalBuf;
+        k.playbackRate.value = r(0.985, 1.025);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(seviye, t);
+        k.connect(g);
+        g.connect(efektGain);
+        k.start(t);
+        return;
+      }
+      const a = new Audio(satinalSikkeUrl);
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * seviye));
+      a.play().catch(() => {});
     },
     // Gemi hızına göre canlı rüzgâr + pruva su yarma atmosferini yumuşakça modüle eder
     ortamGuncelle(hizOran = 0) {
