@@ -20,6 +20,7 @@ import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
+import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
 import { buzEtkiKur } from './buzEtki.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -71,6 +72,7 @@ const buzEtki = buzEtkiKur(document.getElementById('oyuncu-can-hud'));
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, deniz, aktifHaritaId, R);
+const amazonAtmosfer = amazonAtmosferKur(S, { sesAyarAl: () => ses.ayarlar || { acik: ses.acik, ana: 0.92, ortam: 1 } });
 const fx = efektlerKur(S);
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
@@ -4680,6 +4682,7 @@ function adim(dt) {
   }
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt);
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
+  amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1', yakinlik / UZAK);
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
