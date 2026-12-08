@@ -41,6 +41,8 @@ const BILINEN_META = {
   obsidyen_anka:        { etiket: '🔥 Anka',     temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
   sancak_amiral:        { etiket: '👑 Amiral',   temelRenk: '#2a1d14', amblem: '#f2ca68', amblem2: '#fff2be', desen: 'tac' },
   altin_kartal:         { etiket: '🦅 Altın Kartal', temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac' },
+  buz_ejderha:          { etiket: '❄ Buz Ejderha', temelRenk: '#102235', amblem: '#7ce8ff', amblem2: '#e2f8ff', desen: 'tac' },
+  lotus_ozel:           { etiket: '👁 Lotus Özel', temelRenk: '#0a3d42', amblem: '#2be4b8', amblem2: '#d8a64c', desen: 'pusula' },
   sis_hayaleti_amiral:  { etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' },
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
@@ -83,7 +85,7 @@ const durum = {
   kat: seciliUrlGovde ? 2 : 3,
   kesim: seciliUrlGovde ? 'kuzgun' : 'kemer',
   yanKanat: seciliUrlGovde ? 'yok' : 'orta',
-  pruva: seciliUrlGovde ? 'yok' : 'cift',
+  pruva: seciliUrlGovde ? 'cift' : 'cift',
   tepe: seciliUrlGovde ? 'kartal' : 'imparator',
   yelkenOlcek: 1.32,
   kavis: seciliUrlGovde ? 0.92 : 1.12,
@@ -144,7 +146,9 @@ function sagArmaYenile() {
     yelkenOlcek: durum.yelkenOlcek,
     kavis: durum.kavis,
     egimDeg: durum.egimDeg,
-    govdeUzunluk: gt.boyC
+    govdeUzunluk: gt.boyC,
+    govdeTip: gt.id,
+    arma: gt.arma
   });
   sagKapsayici.add(sagArma.grup);
   const el = document.getElementById('dna-ozet-etiket');

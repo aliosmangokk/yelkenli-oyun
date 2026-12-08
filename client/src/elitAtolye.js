@@ -71,7 +71,8 @@ function armaYenile() {
   armaObj = yelkenArmasiYap({
     direkTip: durum.direkTip, kat: durum.kat, kesim: durum.kesim, yanKanat: durum.yanKanat,
     pruva: durum.pruva, tepe: durum.tepe, yelkenOlcek: durum.yelkenOlcek,
-    kavis: durum.kavis, egimDeg: durum.egimDeg, govdeUzunluk: gt.boyC
+    kavis: durum.kavis, egimDeg: durum.egimDeg, govdeUzunluk: gt.boyC,
+    govdeTip: gt.id, arma: gt.arma
   });
   kapsayici.add(armaObj.grup);
 }
