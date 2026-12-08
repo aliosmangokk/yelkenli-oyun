@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Batık İmparatorluk · Unutulmuşların Adası (4K Harita Editörü &amp; Önizleme)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0d6b7d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3e8cf;
+      user-select: none;
+    }
+
+    #ust-bilgi {
+      position: fixed; top: 12px; left: 12px; z-index: 10; pointer-events: none;
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.9), rgba(12, 10, 8, 0.92));
+      border: 1.5px solid #a8864c; border-radius: 6px; padding: 9px 14px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    }
+    #ust-bilgi h1 { font-family: Georgia, serif; font-size: 16px; color: #f4d68c; }
+    #hud-stat { margin-top: 3px; font-size: 12px; color: #8fe8ff; font-variant-numeric: tabular-nums; }
+    #hud-kontrol { margin-top: 3px; font-size: 11px; color: #cfc2a4; }
+
+    #ust-aksiyon {
+      position: fixed; top: 90px; left: 12px; z-index: 12;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .vitrin-btn {
+      padding: 7px 13px; border-radius: 5px; border: 1.5px solid #c99d4a;
+      background: linear-gradient(180deg, #4b2a12, #251307);
+      color: #fff2cf; font-family: Georgia, serif; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55); transition: 0.14s;
+    }
+    .vitrin-btn:hover { border-color: #ffe094; color: #fff; }
+
+    #minimap-kutu {
+      position: fixed; bottom: 14px; left: 14px; z-index: 10;
+      background: linear-gradient(180deg, rgba(20, 16, 12, 0.92), rgba(10, 9, 8, 0.95));
+      border: 1.5px solid #a8864c; border-radius: 8px; padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    #minimap { display: block; border-radius: 4px; cursor: pointer; }
+    #minimap-alt { font-size: 11px; text-align: center; color: #e2d3b0; margin-top: 5px; }
+
+    #panel {
+      position: fixed; top: 12px; right: 12px; width: 344px; max-height: calc(100vh - 24px);
+      overflow-y: auto; z-index: 12;
+      display: flex; flex-direction: column; gap: 9px; padding: 12px;
+      background: linear-gradient(180deg, rgba(26, 20, 14, 0.94), rgba(13, 10, 8, 0.96));
+      border: 1.5px solid #a8864c; border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease;
+    }
+    #panel.gizli { transform: translateX(368px); }
+    #panel h2 {
+      font-family: Georgia, serif; font-size: 15px; color: #f4d68c;
+      border-bottom: 1px solid rgba(208, 169, 92, 0.3); padding-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bolum {
+      display: flex; flex-direction: column; gap: 6px;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(208, 169, 92, 0.18);
+    }
+    .bolum:last-child { border-bottom: none; padding-bottom: 0; }
+    .etiket {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+      color: #d6bc84; display: flex; justify-content: space-between; align-items: center;
+    }
+    .etiket span { color: #84e4ff; font-weight: 600; text-transform: none; font-variant-numeric: tabular-nums; }
+    .btn-grup { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .btn {
+      padding: 6px 6px; border-radius: 4px; border: 1px solid #725a3a;
+      background: linear-gradient(180deg, #2a2117, #16110b); color: #ebd9b4;
+      font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.12s;
+    }
+    .btn:hover { border-color: #f2cf7c; color: #fff; }
+    .btn.aktif { border-color: #f5b947; background: linear-gradient(180deg, #6e3512, #381707); color: #fff4d2; }
+    .btn.liman { border-color: #c89d47; color: #ffe9b0; grid-column: span 2; background: linear-gradient(180deg, #432c14, #201408); }
+    .btn.yesil { border-color: #4dc97a; color: #c9ffd8; background: linear-gradient(180deg, #164026, #0c2214); }
+    .btn.yesil:hover { border-color: #82ffad; color: #fff; }
+    select {
+      width: 100%; padding: 6px 8px; border-radius: 4px;
+      border: 1px solid #8c6e3f; background: #19130d; color: #f6e4bc;
+      font-size: 12px; cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: #e6b44c; cursor: pointer; }
+    #json-cikti {
+      width: 100%; height: 96px; resize: vertical;
+      background: #0d0b09; color: #9de8ff; border: 1px solid #6b5435;
+      border-radius: 4px; padding: 6px; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px; user-select: text;
+    }
+    .not {
+      font-size: 11.5px; line-height: 1.4; color: #e2d4b8;
+      background: rgba(208, 169, 92, 0.08); border: 1px solid rgba(208, 169, 92, 0.24);
+      border-radius: 4px; padding: 6px 8px;
+    }
+    #panel-ac {
+      position: fixed; top: 12px; right: 12px; z-index: 11; padding: 7px 11px;
+      border-radius: 4px; border: 1.5px solid #a8864c; background: rgba(18, 15, 12, 0.92);
+      color: #f4d68c; font-size: 12px; font-weight: 700; cursor: pointer; display: none;
+    }
+    #panel-ac.goster { display: block; }
+
+    /* 10 Ada 4K Vitrin Galerisi */
+    #galeri-modal {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(8, 11, 14, 0.94); backdrop-filter: blur(6px);
+      display: none; flex-direction: column; padding: 20px 26px; overflow-y: auto;
+    }
+    #galeri-modal.acik { display: flex; }
+    .galeri-ust {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1.5px solid rgba(208, 169, 92, 0.45); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .galeri-ust h2 { font-family: Georgia, serif; font-size: 19px; color: #f6dc95; }
+    .galeri-ust p { font-size: 12px; color: #cfc2a4; margin-top: 3px; }
+    .galeri-izgara {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px; width: 100%; max-width: 1520px; margin: 0 auto;
+    }
+    .ada-kart {
+      background: linear-gradient(180deg, #1d1610, #100c09);
+      border: 1.5px solid #8c6e3f; border-radius: 8px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .ada-kart-img-kutu {
+      position: relative; width: 100%; aspect-ratio: 21 / 10;
+      background: radial-gradient(circle at 50% 55%, #197b8b 0%, #0a495a 70%, #072f3b 100%);
+      display: flex; align-items: center; justify-content: center; padding: 8px;
+    }
+    .ada-kart-img-kutu img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .ada-rozet {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15, 11, 8, 0.88); border: 1px solid #b58d3d;
+      color: #ffe7a8; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+    }
+    .ada-kart-govde { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ada-kart-baslik { font-family: Georgia, serif; font-size: 13px; color: #f6dc95; }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+
+  <div id="ust-bilgi">
+    <h1>🌺 Unutulmuşların Adası · 4K Sürükle-Bırak Harita Editörü</h1>
+    <div id="hud-stat">Yükleniyor...</div>
+    <div id="hud-kontrol"><b>Sol Tık + Sürükle:</b> Adayı Tutup Taşı · <b>Sağ Tık / WASD:</b> Elit Gemi · <b>Tekerlek:</b> Zoom · <b>[G]</b> 10 Ada Galeri · <b>[H]</b> Panel</div>
+  </div>
+
+  <div id="ust-aksiyon">
+    <button class="vitrin-btn" id="btn-galeri-ac">🖼️ 15 Adet 4K LEGO &amp; Ada [G]</button>
+    <button class="vitrin-btn" id="btn-kamera-sabitle" style="border-color:#5fe08c;color:#d6ffe2">🎮 Oyun Kamerası (1:1 · 270m)</button>
+    <button class="vitrin-btn" id="btn-ses-toggle" style="border-color:#ffb84d;color:#fff0c4">🔊 Amazon Sesi: Aç</button>
+  </div>
+
+  <div id="minimap-kutu">
+    <canvas id="minimap" width="188" height="188"></canvas>
+    <div id="minimap-alt">Altın: Ana Başkent Limanı · Seçili: Parlak Çerçeve</div>
+  </div>
+
+  <button id="panel-ac">Paneli Aç [H]</button>
+
+  <aside id="panel">
+    <h2>Harita Editörü <button class="btn" id="panel-kapat" style="padding:3px 8px;font-size:11px">Gizle [H]</button></h2>
+
+    <div class="bolum">
+      <div class="etiket">Haritadaki Parçalar <span id="parca-sayi">2 Parça</span></div>
+      <div class="btn-grup" id="grp-yuva" style="max-height:132px;overflow-y:auto"></div>
+      <div class="btn-grup" style="margin-top:2px">
+        <button class="btn yesil" id="btn-parca-ekle">+ Yeni Parça Ekle</button>
+        <button class="btn" id="btn-cogalt">⎘ Seçiliyi Çoğalt</button>
+        <button class="btn" id="btn-sil" style="border-color:#c9584a;color:#ffccc4">🗑️ Seçiliyi Sil</button>
+        <button class="btn" id="btn-bosalt">🧹 Haritayı Boşalt</button>
+      </div>
+      <div class="btn-grup" style="margin-top:2px">
+        <button class="btn" id="btn-orta">🎮 Oyun Kamerası (1:1)</button>
+        <button class="btn" id="btn-kusbakisi">🗺️ Tüm 1200×1200m</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">✏️ Seçili Parça Ayarı <span id="secili-etiket">Parça 1</span></div>
+      <div class="etiket" style="margin-top:2px">4K Görsel Seç</div>
+      <select id="sel-ada-gorsel"></select>
+
+      <div class="etiket" style="margin-top:3px">Genişlik <span id="v-genislik">660 m</span></div>
+      <input type="range" id="r-genislik" min="80" max="900" step="5" value="660" />
+
+      <div class="etiket">Konum (Sol Tıkla Sürükle) <span id="v-konum">(-295, -510)</span></div>
+      <div class="btn-grup">
+        <button class="btn" id="btn-aynala">↔ Yatay Aynala</button>
+        <button class="btn" id="btn-gizle">👁️ Gizle / Göster</button>
+        <button class="btn" id="btn-one">↑ Öne Al</button>
+        <button class="btn" id="btn-arkaya">↓ Arkaya Al</button>
+      </div>
+      <button class="btn" id="btn-sifirla" style="margin-top:2px">↺ Kuzey Duvarı Başlangıcına Dön</button>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">📋 Harita JSON Çıktısı (Bana Yapıştır)</div>
+      <button class="btn yesil" id="btn-json-kopyala" style="padding:8px;font-size:12.5px">📋 JSON Kodunu Kopyala</button>
+      <textarea id="json-cikti" readonly></textarea>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">🌧️ Amazon Hava &amp; Yağmur Atmosferi</div>
+      <div class="btn-grup" id="grp-yagmur" style="grid-template-columns:repeat(3,1fr)">
+        <button class="btn" data-yagmur="gunes">☀️ Güneş</button>
+        <button class="btn aktif" data-yagmur="hafif">🌦️ Tropikal</button>
+        <button class="btn" data-yagmur="saganak">⛈️ Sağanak</button>
+      </div>
+      <div class="etiket" style="margin-top:2px">Görüş &amp; Ufuk Sisi</div>
+      <div class="btn-grup" id="grp-sis">
+        <button class="btn" data-sis="acik">Ufuk Sisi: Açık</button>
+        <button class="btn aktif" data-sis="kapali">Ufuk Sisi: Kapalı</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 10 Ada 4K Vitrin Galerisi -->
+  <section id="galeri-modal" aria-label="10 Ada 4K Galerisi">
+    <div class="galeri-ust">
+      <div>
+        <h2>🌺 İndirilen Tüm 10 Adet 4K Ada (Büyük Başkent Limanı + 9 Ada)</h2>
+        <p>Beğendiğin herhangi bir adanın altındaki <b>"Seçili Yuvaya Tak"</b> butonuna basarak anında haritaya alabilirsin.</p>
+      </div>
+      <button class="btn" id="btn-galeri-kapat" style="padding:7px 14px;font-size:13px">✕ Haritaya Dön [G]</button>
+    </div>
+    <div class="galeri-izgara" id="galeri-izgara"></div>
+  </section>
+
+  <script type="module" src="/src/unutulmuslarTest.js"></script>
+</body>
+</html>
