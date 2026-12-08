@@ -26,6 +26,7 @@ import { gulleHavuzKur } from './render/gulleHavuz.js';
 import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
+import karGulleImg from './assets/hud/kar.webp';
 import { barutImg, barutSeffafImg, envanterKur, ganimetEsyaUret, GUVERTE_SAYISI, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi, v2SpaceAktifMi, TOP_SEVIYELER } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
@@ -2034,10 +2035,10 @@ function ekonomiUiGuncelle() {
     altDemirEl.classList.toggle('kar-aktif', aktifMuh === 'kar');
     const lbl = altDemirEl.querySelector('.alt-etiket');
     if (lbl) lbl.textContent = aktifMuh === 'kar' ? '❄️ Kar' : aktifMuh === 'zincir' ? '⛓️ Zincir' : 'Gülle';
-    const mevcutSvg = altDemirEl.querySelector('svg');
-    if (mevcutSvg && typeof GULLE_SVG === 'object' && altDemirEl.dataset.muhSvg !== aktifMuh) {
-      altDemirEl.dataset.muhSvg = aktifMuh;
-      mevcutSvg.outerHTML = GULLE_SVG[aktifMuh];
+    const mevcutIkon = altDemirEl.querySelector('svg, img.alt-resim');
+    if (mevcutIkon && typeof GULLE_IKON === 'object' && altDemirEl.dataset.muhIkon !== aktifMuh) {
+      altDemirEl.dataset.muhIkon = aktifMuh;
+      mevcutIkon.outerHTML = GULLE_IKON[aktifMuh];
     }
   }
   if (typeof gulleSeciciCiz === 'function') gulleSeciciCiz();
@@ -2047,16 +2048,13 @@ function ekonomiUiGuncelle() {
 
 // ---- Alt Bar 6. Slottaki Gülle Kutucuğu → Yukarı Yönlü 64×64px Saf Altın/Buz/Zincir Çizgi Kutuları ----
 const gulleSeciciEl = document.getElementById('gulle-secici-yukari');
-const GULLE_SVG = {
+const GULLE_IKON = {
   demir: `<svg viewBox="0 0 44 44" fill="none">
     <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
     <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
     <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
   </svg>`,
-  kar: `<svg viewBox="0 0 44 44" fill="none">
-    <circle cx="22" cy="23" r="11.5" stroke="#9beeff" stroke-width="2.2"/>
-    <path d="M22 14 V32 M14.2 18.5 L29.8 27.5 M29.8 18.5 L14.2 27.5" stroke="#e4fbff" stroke-width="1.9" stroke-linecap="round"/>
-  </svg>`,
+  kar: `<img class="alt-resim" src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`,
   zincir: `<svg viewBox="0 0 44 44" fill="none">
     <circle cx="15.5" cy="26.5" r="7" stroke="#c8e4ff" stroke-width="2.2"/>
     <circle cx="28.5" cy="18.5" r="7" stroke="#c8e4ff" stroke-width="2.2"/>
@@ -2075,7 +2073,7 @@ function gulleSeciciCiz() {
   gulleSeciciEl.innerHTML = turler.map(t => `
     <button type="button" class="gulle-sec-btn ${t.cls}${aktif === t.id ? ' aktif' : ''}" data-muh-sec="${t.id}" title="${t.ipucu}" ${t.stok <= 0 && t.id !== 'demir' ? 'disabled' : ''}>
       <span class="alt-stok">${t.stok}</span>
-      ${GULLE_SVG[t.id]}
+      ${GULLE_IKON[t.id]}
       <span class="alt-etiket">${t.etiket}</span>
     </button>`).join('');
   gulleSeciciEl.querySelectorAll('[data-muh-sec]').forEach(b => {

@@ -7,6 +7,7 @@ import {
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 import demirGulleImg from './assets/hud/demir.webp';
+import karGulleImg from './assets/hud/kar.webp';
 import mayinIkonImg from './assets/hud/mayin.webp';
 
 // Sade & Heybetli Tersane / Mağaza [B]:
@@ -978,20 +979,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? !!kuzeyAcikKontrol()
         : (profil.kuzeyAcikMi() || !!v.kuzeyGirisGoruldu || aktifHaritaAl() === 'map2');
 
-      const karGulleSvg = `<svg viewBox="0 0 88 88" width="100%" height="100%" fill="none">
-        <defs>
-          <radialGradient id="kg-bg" cx="38%" cy="32%" r="64%">
-            <stop offset="0%" stop-color="#e8fcff"/>
-            <stop offset="42%" stop-color="#7cdfff"/>
-            <stop offset="82%" stop-color="#1e6288"/>
-            <stop offset="100%" stop-color="#0b2436"/>
-          </radialGradient>
-        </defs>
-        <circle cx="44" cy="46" r="27" fill="url(#kg-bg)" stroke="#c8f6ff" stroke-width="2.4"/>
-        <path d="M44 24 V68 M25 35 L63 57 M63 35 L25 57" stroke="#f2fdff" stroke-width="2.4" stroke-linecap="round" opacity=".88"/>
-        <circle cx="35" cy="36" r="5" fill="#ffffff" opacity=".65"/>
-      </svg>`;
-
       const ITEM_LISTE = [
         {
           id: 'demir',
@@ -1020,7 +1007,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           kilitNot: '2. Harita (Donmuş Kuzey) açıldığında tüm denizlerden alınır',
           kisa: '+1.000 Gülle · +%15 Buz Hasarı & 3.6 sn Yavaşlatma',
           detay: 'İsabette +%15 buz hasarı vurur ve hedef gemiyi 3.6 sn yavaşlatır. 2. Harita (Donmuş Kuzey) açıldıktan sonra her haritadan İnci ile 1.000\'er adet alınabilir.',
-          gorsel: `<div class="guv-svg-wrap" style="background:radial-gradient(circle at 50% 40%,#17394c,#071118)">${karGulleSvg}</div>`
+          gorsel: `<img src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`
         },
         {
           id: 'barut',
