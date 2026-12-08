@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filo Kısaltması Önizleme</title>
+<style>
+  :root{
+    --v1-serif:Georgia,"Times New Roman",serif;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --maun:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2d2014 0%,#17100a 60%,#0c0805 100%);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 22px 44px;background:#0b0d0f;color:#f3e5c8;font:500 13px/1.45 var(--ui)}
+  .kapsayici{max-width:1400px;margin:0 auto}
+  h1{margin:0 0 3px;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0}
+  .alt{margin:0 0 13px;color:#b9ad96}
+  #motor{position:fixed;left:-9999px;top:0;pointer-events:none}
+
+  .panel{position:sticky;top:8px;z-index:30;margin-bottom:16px;padding:11px 14px;border-radius:6px;background:var(--maun);
+    border:1.5px solid #a98344;outline:2px solid #080604;box-shadow:0 10px 26px rgba(0,0,0,.72);display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+  .grup-k{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .etiket{font:700 12px/1 var(--v1-serif);color:#ffe29a;margin-right:2px}
+  .panel input{width:150px;padding:7px 9px;border-radius:4px;border:1.5px solid rgba(196,154,82,.52);background:#0d0906;color:#fff1cf;font:600 13px/1.1 var(--ui)}
+  .btn{cursor:pointer;padding:8px 12px;border-radius:4px;font:700 12px/1.1 var(--ui);color:#f5e6c8;
+    background:linear-gradient(180deg,#2c2116,#17110b);border:1.5px solid rgba(196,154,82,.52)}
+  .btn:hover:not(:disabled){border-color:#ffd875}
+  .btn:focus-visible,.panel input:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+  .btn:disabled{opacity:.42;cursor:default}
+  .btn.aktif{background:linear-gradient(180deg,#4f3818,#281b0a);border-color:#ffd970;color:#fff5d6}
+  .btn.ana{color:#1b1105;background:linear-gradient(180deg,#ffd978,#d49b35);border-color:#fff0be}
+
+  .kart{border-radius:7px;overflow:hidden;background:#120e0a;border:1.5px solid rgba(188,152,88,.48)}
+  .sahne{position:relative;aspect-ratio:16/9.6;overflow:hidden;background:#1d7285;user-select:none}
+  .sahne > canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .katman{position:absolute;inset:0;isolation:isolate;overflow:hidden;pointer-events:none}
+  /* Oyunun plakası sayfa kutu modelinden etkilenmesin */
+  .katman .gemi-etiket,.katman .gemi-etiket *{box-sizing:content-box}
+</style>
+<!-- Oyunun gerçek isim plakası stilleri index.html'den buraya yüklenir -->
+<style id="oyun-plaka"></style>
+<style>
+  /* ---- Filo eklentisi ---- */
+  .kizilRakip .ge-kutu.rakipF .ge-ust{color:#ffd9ce}
+  .kizilRakip .ge-kutu.rakipF .ge-madalyon{background:radial-gradient(circle at 50% 34%,#66241d 0%,#180908 100%)}
+  .kizilRakip .ge-kutu.rakipF .ge-bar-dolgu{background:linear-gradient(180deg,#ff8e7a 0%,#dc3528 40%,#8f1912 85%,#4f0c08 100%)}
+  .ge-kutu.grup .ge-rozet{display:none} /* GRUP yazısının yerini kısaltma alır */
+  .fa{display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
+  /* Kurukafa isim satırının soluna, filo kalkanı sağına asılır; yer kaplamazlar, bar ve güverteler oynamaz.
+     Orta çizgileri ve dışa taşmaları (43px) aynıdır. Kalkan sivri olduğu için dolu kutuyla eşit görünsün diye daha büyük çizilir. */
+  .katman .filo-arma,.katman .ge-pvp-arma.aktif{position:absolute;bottom:15px;translate:0 50%;box-sizing:border-box;margin:0}
+  .katman .filo-arma{left:calc(100% - 18px);width:61px;height:42px}
+  .katman .ge-pvp-arma.aktif{right:calc(100% - 10px);width:53px;height:32px;padding:0;gap:1px;justify-content:center}
+  .filo-arma:empty{display:none}
+  .filo-arma .fa{width:100%;height:100%}
+  .katman .ge-kutu .ge-ust{position:relative;z-index:2;box-sizing:border-box;align-self:center;width:max-content;min-width:189px;border:0;
+    margin-inline:-193px -207px} /* eksi kenar boşluğu: uzun isim kutuyu genişletmez, iki yana eşit taşar */
+  .katman .ge-ust:has(.filo-arma:not(:empty)){padding-right:18px}
+  .katman .ge-kutu[class*="pvp-k"] .ge-ust{padding-left:18px}
+  .yakin{display:grid;grid-template-columns:1fr 1fr;background:radial-gradient(ellipse at 50% 0%,#1b242b,#090c10);border-top:1px solid rgba(196,154,82,.32)}
+  .yakin > div{display:flex;align-items:center;gap:15px;min-width:0;height:100px;padding:0 18px;font:700 17px/1.2 var(--v1-serif);color:#ffe9b8}
+  .yakin .fa{flex:none;width:124px;height:76px}
+  .renkler{display:flex;gap:4px}
+  .renk{width:22px;height:22px;padding:0;border-radius:4px;cursor:pointer;background:linear-gradient(160deg,color-mix(in srgb,var(--r),#fff 30%),var(--r) 45%,color-mix(in srgb,var(--r),#000 45%));border:1.5px solid #0a0705}
+  .renk.aktif{outline:2px solid #ffe7a2}
+  .renk:focus-visible{outline:2px solid #fff}
+  .panel input.kisa{width:56px;text-align:center}
+</style>
+</head>
+<body>
+<div id="motor"></div>
+<div class="kapsayici">
+  <h1>Filo Kısaltması: Kılıçlı Kalkan</h1>
+  <p class="alt">Plakalar oyundaki gerçek boyunda, altta kalkanın yakın planı var. Adı, kısaltmayı ve rengi üstten değiştir.</p>
+  <section class="panel">
+    <div class="grup-k"><span class="etiket">Filomuz</span><input id="i-biz" maxlength="20" value="Kara Martılar" aria-label="Filomuzun adı"><input class="kisa" id="k-biz" maxlength="3" value="KRM" aria-label="Filomuzun kısaltması"><div class="renkler" id="r-biz"></div></div>
+    <div class="grup-k"><span class="etiket">Rakip filo</span><input id="i-rakip" maxlength="20" value="Kızıl Yemin" aria-label="Rakip filonun adı"><input class="kisa" id="k-rakip" maxlength="3" value="KZY" aria-label="Rakip filonun kısaltması"><div class="renkler" id="r-rakip"></div></div>
+    <div class="grup-k" id="g-boy"><span class="etiket">Görünüm</span><button class="btn aktif" data-v="3">3'e 3</button><button class="btn" data-v="10">10'a 10</button></div>
+    <div class="grup-k" id="g-renk"><span class="etiket">Rakip can barı</span><button class="btn aktif" data-v="kizil">Kızıl</button><button class="btn" data-v="mavi">Bugünkü mavi</button></div>
+    <button class="btn aktif" id="b-detay" aria-pressed="true">Kurukafa ve Güverteler</button>
+    <button class="btn ana" id="b-savas">Savaşı Göster</button>
+  </section>
+  <article class="kart">
+    <div class="sahne" id="sahne"><canvas id="deniz"></canvas><div class="katman kizilRakip" id="katman"></div></div>
+    <div class="yakin"><div id="y-biz"></div><div id="y-rakip"></div></div>
+  </article>
+</div>
+<script type="module" src="./src/filoOnizleme.js"></script>
+</body>
+</html>
