@@ -88,40 +88,47 @@ void main(){
 
   // Arka planda hazırlanan adaları kare başına 1 tane ekrana al (Ada 0 başlangıç limanı öncelikli!)
   const adaKuyruk = [];
+  const urlDokuCache = new Map(); // Aynı 4K görseli paylaşan adalar (ör. Ada 3 & Ada 7) tek GPU dokusunu paylaşır → kapalı ImageBitmap siyahlığı 0!
   let adaRaf = 0;
   let yuklemeNesil = 1;
   function adaKuyrukIsle() {
     adaRaf = 0;
     const is = adaKuyruk.shift();
     if (is && is.nesil === yuklemeNesil) {
-      const { i, ayna, M, gecitler } = is;
+      const { i, ayna, M, gecitler, url } = is;
       const mMesh = adalar[i], ud = mMesh.userData;
-      const tex = new THREE.Texture(M.img);
-      tex.flipY = false; // ImageBitmap çevrilemez; dikey çevirme düzlemin uv'sinde yapılır
-      tex.anisotropy = 8;
-      tex.onUpdate = () => { M.img.close?.(); tex.onUpdate = null; }; // GPU'ya geçince RAM kopyasını bırak
-      tex.needsUpdate = true;
-      mMesh.material.uniforms.uTex.value = tex;
-      R?.initTexture(tex);
-      ud.hazir = true;
-      // Köprü altı geçit kanallarını kuru-kara çarpışma maskesinden aç (kemer ayakları katı kalır!)
-      if (Array.isArray(gecitler) && gecitler.length) {
-        for (const [u0, v0, u1, v1] of gecitler) {
-          const ix0 = Math.max(0, Math.floor(u0 * M.kw)), ix1 = Math.min(M.kw - 1, Math.ceil(u1 * M.kw));
-          const iy0 = Math.max(0, Math.floor(v0 * M.kh)), iy1 = Math.min(M.kh - 1, Math.ceil(v1 * M.kh));
-          for (let iy = iy0; iy <= iy1; iy++) {
-            for (let ix = ix0; ix <= ix1; ix++) M.kara[iy * M.kw + ix] = 0;
+      let kayit = urlDokuCache.get(url);
+      if (!kayit) {
+        const tex = new THREE.Texture(M.img);
+        tex.flipY = false; // ImageBitmap çevrilemez; dikey çevirme düzlemin uv'sinde yapılır
+        tex.anisotropy = 8;
+        tex.onUpdate = () => { M.img.close?.(); tex.onUpdate = null; }; // GPU'ya geçince RAM kopyasını bırak
+        tex.needsUpdate = true;
+        R?.initTexture(tex);
+        // Köprü altı geçit kanallarını kuru-kara çarpışma maskesinden aç (kemer ayakları katı kalır!)
+        const karaKopya = new Uint8Array(M.kara);
+        if (Array.isArray(gecitler) && gecitler.length) {
+          for (const [u0, v0, u1, v1] of gecitler) {
+            const ix0 = Math.max(0, Math.floor(u0 * M.kw)), ix1 = Math.min(M.kw - 1, Math.ceil(u1 * M.kw));
+            const iy0 = Math.max(0, Math.floor(v0 * M.kh)), iy1 = Math.min(M.kh - 1, Math.ceil(v1 * M.kh));
+            for (let iy = iy0; iy <= iy1; iy++) {
+              for (let ix = ix0; ix <= ix1; ix++) karaKopya[iy * M.kw + ix] = 0;
+            }
           }
         }
+        const kiyi = new THREE.DataTexture(M.kiyi, M.W, M.H, THREE.RGBAFormat);
+        kiyi.flipY = true;
+        kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
+        kiyi.needsUpdate = true;
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh };
+        urlDokuCache.set(url, kayit);
       }
-      const kiyi = new THREE.DataTexture(M.kiyi, M.W, M.H, THREE.RGBAFormat);
-      kiyi.flipY = true;
-      kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
-      kiyi.needsUpdate = true;
-      ud.kiyiTex = kiyi;
+      mMesh.material.uniforms.uTex.value = kayit.tex;
+      ud.hazir = true;
+      ud.kiyiTex = kayit.kiyi;
       const boy = ud.genislik * ud.oran;
-      deniz.adaMaskesi(i, kiyi, ud.wx, ud.wz, ud.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * ud.genislik, ayna);
-      karaVeri.push({ adaIdx: i, x: ud.wx, z: ud.wz, en: ud.genislik, boy, ayna, kara: M.kara, kw: M.kw, kh: M.kh });
+      deniz.adaMaskesi(i, kayit.kiyi, ud.wx, ud.wz, ud.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * ud.genislik, ayna);
+      karaVeri.push({ adaIdx: i, x: ud.wx, z: ud.wz, en: ud.genislik, boy, ayna, kara: kayit.kara, kw: kayit.kw, kh: kayit.kh });
       karaYenile(aktifHaritaId);
     }
     if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
@@ -137,12 +144,15 @@ void main(){
     simHaritaSec(aktifHaritaId);
     karaAyarla(karaTestFn, aktifHaritaId);
     karaVeri.length = 0;
-    // Eski haritanın adalarını (ve köprü üst katmanlarını) GPU belleğinden sil
+    // Eski haritanın adalarını (ve köprü üst katmanlarını) GPU belleğinden sil (paylaşımlı dokular 1 kez silinir)
+    const silinenTex = new Set();
     adalar.forEach((m, i) => {
       adaGrup.remove(m);
       deniz.adaMaskesiSil(i);
-      m.userData.kiyiTex?.dispose();
-      m.material.uniforms.uTex.value?.dispose();
+      if (m.userData.kiyiTex && !silinenTex.has(m.userData.kiyiTex)) { silinenTex.add(m.userData.kiyiTex); m.userData.kiyiTex.dispose(); }
+      const ut = m.material.uniforms.uTex.value;
+      if (ut && !silinenTex.has(ut)) { silinenTex.add(ut); ut.dispose(); }
+      m.material.uniforms.uTex.value = null;
       m.geometry.dispose();
       adaMatHavuz.push(m.material);
       const um = m.userData.ustMesh;
@@ -153,12 +163,13 @@ void main(){
         um.material.dispose();
       }
     });
+    urlDokuCache.clear();
     adalar.length = 0;
     const gorseller = haritaCfg.adaGorsel;
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
       adaYukle(a.url, !!a.karli).then(M => {
-        const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null };
+        const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null, url: a.url };
         if (i === 0) adaKuyruk.unshift(oge);
         else adaKuyruk.push(oge);
         if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);

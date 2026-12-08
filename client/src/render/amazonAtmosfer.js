@@ -346,153 +346,132 @@ void main(){
     }
   }
 
-  function damlaSesiCal(yogunluk = 0.55) {
+  function damlaSesiCal(yogunluk = 0.7) {
     if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
     const simdi = sesCtx.currentTime;
-    const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-    if (Math.random() < 0.62) {
-      const f0 = 780 + Math.random() * 1150;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(f0, simdi);
-      osc.frequency.exponentialRampToValueAtTime(f0 * (1.75 + Math.random() * 0.55), simdi + 0.022);
-      const vol = (0.009 + Math.random() * 0.015) * (0.7 + yogunluk * 0.6);
-      g.gain.setValueAtTime(0.0002, simdi);
-      g.gain.linearRampToValueAtTime(vol, simdi + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0002, simdi + 0.028);
-      osc.connect(g); g.connect(anaGain);
-      osc.start(simdi); osc.stop(simdi + 0.032);
-    } else {
-      const f0 = 1600 + Math.random() * 1400;
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f0, simdi);
-      osc.frequency.exponentialRampToValueAtTime(f0 * 0.42, simdi + 0.014);
-      const vol = (0.006 + Math.random() * 0.010) * (0.7 + yogunluk * 0.6);
-      g.gain.setValueAtTime(0.0002, simdi);
-      g.gain.linearRampToValueAtTime(vol, simdi + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.0002, simdi + 0.016);
-      osc.connect(g); g.connect(anaGain);
-      osc.start(simdi); osc.stop(simdi + 0.020);
+    const adet = Math.random() < (0.35 + yogunluk * 0.3) ? 2 : 1;
+    for (let k = 0; k < adet; k++) {
+      const t0 = simdi + k * (0.018 + Math.random() * 0.025);
+      const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
+      if (Math.random() < 0.68) {
+        // Sıcak, net "şıp / plop" su damlası kabarcığı
+        const f0 = 620 + Math.random() * 980;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, t0);
+        osc.frequency.exponentialRampToValueAtTime(f0 * (1.85 + Math.random() * 0.55), t0 + 0.026);
+        const vol = (0.036 + Math.random() * 0.032) * (0.75 + yogunluk * 0.55);
+        g.gain.setValueAtTime(0.0004, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.036);
+        osc.connect(g); g.connect(anaGain);
+        osc.start(t0); osc.stop(t0 + 0.040);
+      } else {
+        // Yaprağa / güverteye düşen net "pıt" damlası
+        const f0 = 1350 + Math.random() * 1250;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f0, t0);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.44, t0 + 0.018);
+        const vol = (0.024 + Math.random() * 0.024) * (0.75 + yogunluk * 0.55);
+        g.gain.setValueAtTime(0.0004, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.022);
+        osc.connect(g); g.connect(anaGain);
+        osc.start(t0); osc.stop(t0 + 0.026);
+      }
     }
   }
 
+  // 7 Farklı Kısa Tropikal Kuş Sesi (uzun öten / uluyan sesler tamamen kaldırıldı!)
+  let sonKusTip = -1;
   function amazonHayvanSesiCal() {
     if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
     const simdi = sesCtx.currentTime;
-    const r = Math.random();
-    const tip = r < 0.82 ? Math.floor(Math.random() * 8) : (r < 0.91 ? 8 : 9);
+    let tip = Math.floor(Math.random() * 7);
+    if (tip === sonKusTip) tip = (tip + 1 + Math.floor(Math.random() * 5)) % 7;
+    sonKusTip = tip;
 
     if (tip === 0) {
+      // 1) Kızıl Ara Papağanı kısa çift çağrı
       for (let k = 0; k < 2; k++) {
-        const t0 = simdi + k * 0.24;
+        const t0 = simdi + k * 0.20;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'sawtooth';
-        const bp = sesCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1520; bp.Q.value = 2.5;
-        const baz = 960 + Math.random() * 340;
+        const bp = sesCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1580; bp.Q.value = 2.6;
+        const baz = 980 + Math.random() * 320;
         osc.frequency.setValueAtTime(baz, t0);
-        osc.frequency.exponentialRampToValueAtTime(baz * 1.42, t0 + 0.08);
-        osc.frequency.exponentialRampToValueAtTime(baz * 0.72, t0 + 0.19);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.022, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.20);
+        osc.frequency.exponentialRampToValueAtTime(baz * 1.38, t0 + 0.065);
+        osc.frequency.exponentialRampToValueAtTime(baz * 0.78, t0 + 0.14);
+        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.024, t0 + 0.025); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.155);
         osc.connect(bp); bp.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.21);
+        osc.start(t0); osc.stop(t0 + 0.165);
       }
     } else if (tip === 1) {
-      [1720, 1460, 1210].forEach((f, i) => {
-        const t0 = simdi + i * 0.11;
+      // 2) Amazon Flüt Kuşu — kısa 3 notalı ıslık
+      [1740, 1490, 1240].forEach((f, i) => {
+        const t0 = simdi + i * 0.095;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.91, t0 + 0.11);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.017, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.125);
+        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.92, t0 + 0.09);
+        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.019, t0 + 0.018); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.105);
         osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.135);
+        osc.start(t0); osc.stop(t0 + 0.115);
       });
     } else if (tip === 2) {
-      for (let k = 0; k < 5; k++) {
-        const t0 = simdi + k * 0.062;
+      // 3) Tukan kısa ahşap trili
+      for (let k = 0; k < 4; k++) {
+        const t0 = simdi + k * 0.056;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(820 + k * 90, t0); osc.frequency.exponentialRampToValueAtTime(600 + k * 65, t0 + 0.048);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.055);
+        osc.frequency.setValueAtTime(840 + k * 85, t0); osc.frequency.exponentialRampToValueAtTime(620 + k * 60, t0 + 0.044);
+        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.020, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.050);
         osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.06);
+        osc.start(t0); osc.stop(t0 + 0.056);
       }
     } else if (tip === 3) {
+      // 4) Parlak Sinekkuşu 4'lü cıvıltısı
       [2450, 2950, 2600, 3250].forEach((f, i) => {
-        const t0 = simdi + i * 0.075;
+        const t0 = simdi + i * 0.068;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 1.18, t0 + 0.055);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.013, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.065);
+        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 1.16, t0 + 0.05);
+        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.015, t0 + 0.009); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.06);
         osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.07);
+        osc.start(t0); osc.stop(t0 + 0.066);
       });
     } else if (tip === 4) {
+      // 5) Tropikal Yalıçapkını kısa 3'lü "çik-çik-çik"
       [2280, 2540, 2120].forEach((f, i) => {
-        const t0 = simdi + i * 0.068;
+        const t0 = simdi + i * 0.062;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'triangle';
         const bp = sesCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2350; bp.Q.value = 2.4;
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.78, t0 + 0.042);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.016, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.048);
+        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.78, t0 + 0.04);
+        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.046);
         osc.connect(bp); bp.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.055);
+        osc.start(t0); osc.stop(t0 + 0.052);
       });
     } else if (tip === 5) {
-      [[1900, 0, 0.09], [2350, 0.10, 0.08], [2100, 0.19, 0.12], [2650, 0.32, 0.11]].forEach(([f, dt0, dur]) => {
+      // 6) Tropikal İspinoz neşeli kısa melodi
+      [[1920, 0, 0.075], [2380, 0.085, 0.07], [2140, 0.165, 0.095], [2680, 0.27, 0.09]].forEach(([f, dt0, dur]) => {
         const t0 = simdi + dt0;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.92, t0 + dur);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.015, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
+        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.93, t0 + dur);
+        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.017, t0 + 0.016); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
         osc.connect(g); g.connect(anaGain);
         osc.start(t0); osc.stop(t0 + dur + 0.01);
       });
-    } else if (tip === 6) {
-      [[720, 0, 0.14], [580, 0.22, 0.18]].forEach(([f, dt0, dur]) => {
-        const t0 = simdi + dt0;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.95, t0 + dur);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.020, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + dur + 0.02);
-      });
-    } else if (tip === 7) {
-      [[1420, 0, 0.08], [2180, 0.11, 0.11]].forEach(([f, dt0, dur]) => {
+    } else {
+      // 7) Orman Çıvgını / Ağaç Kurbağası kısa çift "ko-ki!"
+      [[1460, 0, 0.065], [2220, 0.095, 0.09]].forEach(([f, dt0, dur]) => {
         const t0 = simdi + dt0;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 1.12, t0 + dur);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.016, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
+        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
         osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + dur + 0.02);
+        osc.start(t0); osc.stop(t0 + dur + 0.015);
       });
-    } else if (tip === 8 && brownBuf) {
-      for (let k = 0; k < 2; k++) {
-        const t0 = simdi + k * 0.42;
-        const osc = sesCtx.createOscillator(), nSrc = sesCtx.createBufferSource();
-        nSrc.buffer = brownBuf;
-        const lp = sesCtx.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 185; lp.Q.value = 1.8;
-        const g = sesCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(94 - k * 10, t0);
-        osc.frequency.exponentialRampToValueAtTime(52, t0 + 0.34);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.055, t0 + 0.07); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.35);
-        osc.connect(lp); nSrc.connect(lp); lp.connect(g); g.connect(anaGain);
-        osc.start(t0); nSrc.start(t0); osc.stop(t0 + 0.36); nSrc.stop(t0 + 0.36);
-      }
-    } else {
-      const osc = sesCtx.createOscillator(), lfo = sesCtx.createOscillator(), lfoG = sesCtx.createGain();
-      const lp = sesCtx.createBiquadFilter(), g = sesCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(162, simdi);
-      osc.frequency.linearRampToValueAtTime(210, simdi + 0.45);
-      osc.frequency.linearRampToValueAtTime(138, simdi + 1.30);
-      lfo.frequency.value = 18; lfoG.gain.value = 13;
-      lfo.connect(lfoG); lfoG.connect(osc.frequency);
-      lp.type = 'bandpass'; lp.frequency.value = 330; lp.Q.value = 2.2;
-      g.gain.setValueAtTime(0.0005, simdi); g.gain.linearRampToValueAtTime(0.030, simdi + 0.32); g.gain.exponentialRampToValueAtTime(0.0005, simdi + 1.40);
-      osc.connect(lp); lp.connect(g); g.connect(anaGain);
-      osc.start(simdi); lfo.start(simdi); osc.stop(simdi + 1.45); lfo.stop(simdi + 1.45);
     }
   }
 
@@ -538,18 +517,19 @@ void main(){
       const yog = bulutMat.uniforms.uYogunluk.value;
 
       if (sesCtx && yagmurGain && yaprakGain && sesC > 0.005) {
-        yagmurGain.gain.setTargetAtTime(saganak ? 0.020 : 0.011, sesCtx.currentTime, 0.3);
-        yaprakGain.gain.setTargetAtTime(saganak ? 0.036 : 0.032, sesCtx.currentTime, 0.35);
+        // Belirgin ama yormayan tropikal yağmur sesi + yaprak rüzgârı + sık "şıp-şıp" su damlaları!
+        yagmurGain.gain.setTargetAtTime(saganak ? 0.095 : 0.055, sesCtx.currentTime, 0.3);
+        yaprakGain.gain.setTargetAtTime(saganak ? 0.042 : 0.034, sesCtx.currentTime, 0.35);
 
         damlaSesTimer -= dt;
         if (damlaSesTimer <= 0) {
-          damlaSesiCal(saganak ? 0.95 : 0.58);
-          damlaSesTimer = (saganak ? 0.05 : 0.095) + Math.random() * (saganak ? 0.07 : 0.13);
+          damlaSesiCal(saganak ? 1.0 : 0.72);
+          damlaSesTimer = (saganak ? 0.028 : 0.052) + Math.random() * (saganak ? 0.042 : 0.068);
         }
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();
-          kusSesTimer = 2.8 + Math.random() * 4.4;
+          kusSesTimer = 2.4 + Math.random() * 3.8;
         }
         if (gurultuGecikme > 0) {
           gurultuGecikme -= dt;
