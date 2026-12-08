@@ -228,6 +228,36 @@ export const GEMI_MODELLERI = [
     aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
+    id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#ffd864', kaliteSinif: 5,
+    boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
+    varsayilanYelken: {
+      paketId: 'altin_kartal_v2', gorselId: 'altin_kartal_v2', ad: 'Altın Kartal V2 Sancağı',
+      temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'elit_uzun_pruva_3d',
+      boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_pruva.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.75,
+        kaymaX: 1.30,
+        enOlcek: 0.98,
+        yukOlcek: 0.80,
+        tema: 'altin_kartal_v2'
+      },
+      direkTip: '3yuksek', kat: 2, kesim: 'kuzgun', yanKanat: 'yok',
+      pruva: 'cift', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Abanoz & Bronz Lake 3D Gövde · 3 Yüksek Direk Çift Kat · Kuzgun Kanadı Yelken · Yükselen Çift Flok',
+    aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
     id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.24, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
