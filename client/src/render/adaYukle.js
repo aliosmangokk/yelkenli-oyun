@@ -38,3 +38,8 @@ export function adaYukle(url, karli) {
   }
   return p;
 }
+
+// Diğer haritanın ada dosyalarını oyun sırasında arka planda indirir (yalnız işçi varsa)
+export function adaOnYukle(urller) {
+  isci?.postMessage({ onYukle: urller.map(u => new URL(u, location.href).href) });
+}

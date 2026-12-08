@@ -166,6 +166,20 @@ const httpServer = http.createServer((req, res) => {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Cache-Control': hashliAsset ? 'public, max-age=31536000, immutable' : 'no-cache, no-store, must-revalidate'
   };
+  // Ada görselleri, 3D modeller, sesler: tarayıcı saklar, her seferinde yalnız "değişti mi" diye sorar (304, 0 bayt).
+  // no-store iken her harita geçişinde ~7 MB ada yeniden iniyordu.
+  if (!hashliAsset && !SIKISTIRILIR.has(ext)) {
+    const st = fs.statSync(dosya);
+    const etag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
+    baslik['Cache-Control'] = 'no-cache';
+    baslik['ETag'] = etag;
+    if (String(req.headers['if-none-match'] || '').replace(/^W\//, '') === etag) {
+      res.writeHead(304, baslik);
+      res.end();
+      return;
+    }
+    baslik['Content-Length'] = st.size;
+  }
 
   const gzipIstiyor = SIKISTIRILIR.has(ext) && /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
   if (gzipIstiyor) {

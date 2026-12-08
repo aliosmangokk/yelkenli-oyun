@@ -4,7 +4,7 @@ import { haritaBul } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
 import { MPAY } from './adaMaske.js';
-import { adaYukle } from './adaYukle.js';
+import { adaYukle, adaOnYukle } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
@@ -78,6 +78,14 @@ void main(){
     side: THREE.DoubleSide
   });
 
+  const adaMatHavuz = [];
+  function adaMatAl(karli) {
+    const yeni = adaMatYap(null, karli), eski = adaMatHavuz.pop();
+    if (!eski) return yeni;
+    for (const ad in yeni.uniforms) eski.uniforms[ad].value = yeni.uniforms[ad].value;
+    return eski;
+  }
+
   // Arka planda hazırlanan adaları kare başına 1 tane ekrana al (Ada 0 başlangıç limanı öncelikli!)
   const adaKuyruk = [];
   let adaRaf = 0;
@@ -125,7 +133,7 @@ void main(){
       m.userData.kiyiTex?.dispose();
       m.material.uniforms.uTex.value?.dispose();
       m.geometry.dispose();
-      m.material.dispose();
+      adaMatHavuz.push(m.material); // silinirse shader programı da silinir, geçiş karesinde baştan derlenir
     });
     adalar.length = 0;
     const gorseller = haritaCfg.adaGorsel;
@@ -137,7 +145,7 @@ void main(){
         else adaKuyruk.push(oge);
         if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);
       }, e => console.warn('Ada görseli yüklenemedi:', a.url, e));
-      const mat = adaMatYap(null, !!a.karli);
+      const mat = adaMatAl(!!a.karli);
       const geo = new THREE.PlaneGeometry(a.genislik, boy), uv = geo.attributes.uv;
       for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k));
       const m = new THREE.Mesh(geo, mat);
@@ -414,6 +422,9 @@ void main(){
 
   let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
   return {
+    digerHaritayiOnYukle() {
+      adaOnYukle(haritaBul(aktifHaritaId === 'map2' ? 'map1' : 'map2').adaGorsel.map(a => a.url));
+    },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
       karPoints.visible = !!haritaCfg.karYagisi;
