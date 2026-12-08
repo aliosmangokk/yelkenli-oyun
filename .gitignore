@@ -5,3 +5,6 @@ server/dist/
 
 # Orman adası kaynak PNG (büyük); oyun .webp kullanır
 adalar/orman_*.png
+
+# Canlı filo kaydı (sunucu yazar)
+server/filolar.json*

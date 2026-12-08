@@ -35,6 +35,7 @@ import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
+import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 
@@ -708,10 +709,19 @@ function pvpLiderEtiketleriYenile() {
   }
 }
 
+const filoPanel = filoPanelKur({
+  profil,
+  agAl: () => ag,
+  digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); kralKatiliLonca.kapat(); ayarlarAcKapa(false); },
+  ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); },
+  bildir: ganimetBildir,
+  ses
+});
+
 function durumSimdiYolla() { ag?.ekipmanYolla(ekipmanPaketi()); }
 
 ag = agKur({
-  baslangicSecenek: () => ekipmanPaketi(),
+  baslangicSecenek: () => ({ ...ekipmanPaketi(), ...filoGirisBilgisi(profil) }),
   surumGeldi(v) {
     if (v && v !== ISTEMCI_SURUM) {
       ganimetBildir('⚠ Yeni oyun sürümü yayında! Lütfen sayfayı yenile (F5 / Cmd+R)', '#ffe066');
@@ -736,6 +746,7 @@ ag = agKur({
         benimPvpSeri = o.pvpSeri || 0;
         pvpLiderEtiketleriYenile();
       }
+      oyuncuG.can.filoAyarla(o.filoKisaltma, o.filoRenk);
       return;
     }
     const oncekiHp = oyuncu.hp;
@@ -1336,6 +1347,9 @@ ag = agKur({
     if (m?.mesaj) ganimetBildir(m.mesaj, '#72ffb8');
     grupDurumYenile();
   },
+  filoDurumGeldi: m => filoPanel.durumGeldi(m),
+  filoBilgiGeldi: m => filoPanel.bilgiGeldi(m),
+  filoDavetGeldi: m => filoPanel.davetGeldi(m),
   npcSeslenGeldi(m) {
     if (m?.npcId && m?.metin) npcBalonGoster(m.npcId, m.metin, m.renk || '#d4a756', m.sure || 3.4);
   },
@@ -1433,6 +1447,7 @@ ag = agKur({
       }
     }
     u.can.guverteAyarla(Array.from(o.guverteler || '', Number));
+    u.can.filoAyarla(o.filoKisaltma, o.filoRenk);
     agDurumGuncelle();
   },
   oyuncuGuncellendi(o) {
@@ -1449,6 +1464,7 @@ ag = agKur({
       const muhurTag = o.muhur && MUHUR_ROZET[o.muhur] ? `${MUHUR_ROZET[o.muhur].simge} ` : '';
       const can = canCubugu(S, { tip: 'uzak', ad: muhurTag + (o.ad || 'Kaptan').toLocaleUpperCase('tr-TR'), maxCan: maxHp });
       can.rozetAyarla?.(o.seciliRozet || '');
+      can.filoAyarla(o.filoKisaltma, o.filoRenk);
       const kalkan = kalkanBalonu(S, 0x55f0b0);
       const s = {
         tip: 'oyuncu_pvp', x: o.x, z: o.z, h: o.h, v: o.v || 0, open: .5,
@@ -1558,6 +1574,7 @@ ag = agKur({
     pvpLiderEtiketleriYenile();
   },
   durumDegisti(bagli) {
+    filoPanel.baglantiDegisti(bagli);
     if (bagli) {
       // Çevrimdışı yerel sandık, fıçı ve offline-only kale nöbetçilerini temizle (sunucu şeması yetkili)
       for (let i = dusmanlar.length - 1; i >= 0; i--) {
@@ -2197,8 +2214,10 @@ document.getElementById('market-ust-btn')?.addEventListener('click', () => {
     ses.esyaSec(panel.acik ? 'panel' : 'kapat');
   });
 });
-// Filo sistemi henüz oyunda yok; düğme yeri hazır, sistem gelince panelini açacak
-document.getElementById('um-filo')?.addEventListener('click', () => ganimetBildir('Filo sistemi yakında açılıyor'));
+document.getElementById('um-filo')?.addEventListener('click', () => {
+  filoPanel.acKapa();
+  ses.esyaSec(filoPanel.acik ? 'panel' : 'kapat');
+});
 
 document.getElementById('btn-tersane')?.addEventListener('click', () => tersane.acKapa(true, 'ikmal'));
 document.getElementById('btn-gemiler')?.addEventListener('click', () => tersane.acKapa(true, 'gemiler'));
@@ -2317,7 +2336,7 @@ const gorevVerici = gorevVericiKur({
   kamera: C,
   aktifHaritaAl: () => aktifHaritaId,
   oyuncuAl: () => oyuncu,
-  panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik,
+  panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik || filoPanel.acik,
   bildir: ganimetBildir,
   ses,
   onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); }
@@ -2331,7 +2350,7 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   benimPvpSeriAl: () => (yerelTestPvpSeri > 0 ? yerelTestPvpSeri : benimPvpSeri),
   oyuncuAl: () => oyuncu,
   kamera: C,
-  digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); },
+  digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); filoPanel.kapat(); },
   rozetDegisti: yeniRozet => {
     oyuncuG.can.rozetAyarla?.(yeniRozet || '');
     durumSimdiYolla();
@@ -3377,12 +3396,12 @@ const girdi = girdiKur(cv, C, {
     if (ag.bagli) { if (oyuncu.hp > 0 && oyuncu.shCd <= 0) ag.yetenekYolla('kalkan'); return; }
     if (kalkanAc(oyuncu)) yetVur('r');
   },
-  envanter: () => { tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); env.acKapa(); },
-  tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); tersane.acKapa(); },
-  skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); skiller.acKapa(); },
-  dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
+  envanter: () => { tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); env.acKapa(); },
+  tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); tersane.acKapa(); },
+  skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); skiller.acKapa(); },
+  dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
   pvpTablo: () => { kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
-  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); },
+  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); },
   saldiriDurdur: () => {
     if (spaceSaldiriAktif) {
       yetVur('space');

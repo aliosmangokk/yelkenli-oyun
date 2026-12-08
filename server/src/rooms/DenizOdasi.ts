@@ -26,8 +26,12 @@ import {
 import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
+import {
+  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoGiris, filoKur, filoRenkDegistir, filodanCikar, filoyaKatil, uyeNoUret
+} from '../filo.js';
+import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 
-export const OYUN_SURUM = '3.9.16';
+export const OYUN_SURUM = '3.9.17';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -165,6 +169,10 @@ interface OyuncuSim {
   govde: string;
   govdeBoya: string;
   grupId: string;
+  uyeNo: string; // Filo kaydındaki kalıcı numara (oturumdan bağımsız)
+  filoId: string;
+  filoHazir: boolean;
+  filoDavet: { filoId: string; gonderenNo: string; bitis: number } | null;
   limanIcinde: boolean;
   korumaSure: number;
   sonKesilenler: Map<string, number[]>;
@@ -309,6 +317,41 @@ export class DenizOdasi extends Room<DenizDurumu> {
       try {
         oda.broadcast('canli_guncelle', veri);
       } catch {}
+    }
+  }
+
+  private static *uyeBaglantilari(no: string) {
+    for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) if (no && oy.uyeNo === no) yield oy;
+  }
+
+  private static filoUygula(oy: OyuncuSim, f: Filo | null) {
+    oy.filoId = f?.id || '';
+    oy.schema.filoKisaltma = f?.kisaltma || '';
+    oy.schema.filoRenk = f?.renk || '';
+    oy.s.filoHasarC = f ? filoHasarCarpani(aktifUyeSay(f)) : 1;
+  }
+
+  /** Filo değişince çağrılır: her haritadaki üyelerin (ve az önce çıkanların) armasını, hasarını ve panelini yeniler. */
+  private static filoYayinla(f: Filo, mesaj = '') {
+    const ilgili: OyuncuSim[] = [];
+    const cevrimici = new Set<string>();
+    for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) {
+      const uye = f.uyeler.some(u => u.no === oy.uyeNo);
+      if (uye) cevrimici.add(oy.uyeNo);
+      if (uye || oy.filoId === f.id) ilgili.push(oy);
+    }
+    const bugunAktif = aktifUyeSay(f);
+    const gun = tsiSaatBilgi().gunAnahtar;
+    const filo = {
+      id: f.id, ad: f.ad, kisaltma: f.kisaltma, renk: f.renk, kurucu: f.kurucu, reis: f.reis, surum: f.surum, aktif: bugunAktif,
+      uyeler: f.uyeler.map(u => ({ no: u.no, ad: u.ad, aktif: u.gun === gun, cevrimici: cevrimici.has(u.no) }))
+    };
+    for (const oy of ilgili) {
+      const uye = cevrimici.has(oy.uyeNo);
+      DenizOdasi.filoUygula(oy, uye ? f : null);
+      if (!oy.filoHazir) continue;
+      oy.client.send('filo_durum', { benNo: oy.uyeNo, filo: uye ? filo : null });
+      if (mesaj) oy.client.send('filo_bilgi', { mesaj });
     }
   }
 
@@ -569,9 +612,79 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (oy && oy.grupId) this.gruptanCikar(oy);
     });
 
+    // ---- Filo: kayıt server/src/filo.ts'te, tüm haritalarda ortaktır ----
+    this.onMessage('filo_kur', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const { filo, hata } = filoKur(oy.uyeNo, oy.ad, veri);
+      if (!filo) { client.send('filo_bilgi', { hata }); return; }
+      oy.filoDavet = null;
+      DenizOdasi.filoYayinla(filo, `${filo.ad} filosu kuruldu!`);
+    });
+
+    this.onMessage('filo_davet', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      const hedef = this.oyuncuSim.get(String(veri?.hedefId || ''));
+      const filo = oy && filoBul(oy.uyeNo);
+      if (!oy || !hedef || !filo || hedef.id === oy.id) return;
+      const simdi = Date.now();
+      const hata = filo.uyeler.length >= FILO_MAX_UYE ? `Filo dolu (en fazla ${FILO_MAX_UYE} kaptan).`
+        : hedef.filoId ? `${hedef.ad} zaten bir filoda.`
+        : !hedef.uyeNo ? `${hedef.ad} şu an filoya katılamıyor.`
+        : hedef.filoDavet && hedef.filoDavet.bitis > simdi ? `${hedef.ad} kaptanının bekleyen bir daveti var.` : '';
+      if (hata) { client.send('filo_bilgi', { hata }); return; }
+      hedef.filoDavet = { filoId: filo.id, gonderenNo: oy.uyeNo, bitis: simdi + 60000 };
+      hedef.client.send('filo_davet_geldi', { gonderenAd: oy.ad, ad: filo.ad, kisaltma: filo.kisaltma, renk: filo.renk, uye: filo.uyeler.length });
+      client.send('filo_bilgi', { mesaj: `${hedef.ad} kaptanına filo daveti gönderildi.` });
+    });
+
+    this.onMessage('filo_cevap', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      const davet = oy?.filoDavet;
+      if (!oy || !davet) return;
+      oy.filoDavet = null;
+      if (!veri?.kabul) {
+        for (const g of DenizOdasi.uyeBaglantilari(davet.gonderenNo)) g.client.send('filo_bilgi', { mesaj: `${oy.ad} filo davetini reddetti.` });
+        return;
+      }
+      if (davet.bitis < Date.now()) { client.send('filo_bilgi', { hata: 'Davetin süresi dolmuş.' }); return; }
+      const { filo, hata } = filoyaKatil(davet.filoId, oy.uyeNo, oy.ad);
+      if (!filo) { client.send('filo_bilgi', { hata }); return; }
+      DenizOdasi.filoYayinla(filo, `${oy.ad} filoya katıldı!`);
+    });
+
+    this.onMessage('filo_ayril', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      const filo = oy && filodanCikar(oy.uyeNo);
+      if (oy && filo) DenizOdasi.filoYayinla(filo, filo.uyeler.length ? `${oy.ad} filodan ayrıldı.` : `${filo.ad} filosu dağıldı.`);
+    });
+
+    this.onMessage('filo_cikar', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      const filo = oy && filoBul(oy.uyeNo);
+      const uye = filo?.uyeler.find(u => u.no === veri?.uyeNo);
+      if (!oy || !filo || !uye || filo.reis !== oy.uyeNo || uye.no === oy.uyeNo) return;
+      filodanCikar(uye.no);
+      DenizOdasi.filoYayinla(filo, `${uye.ad} filodan çıkarıldı.`);
+    });
+
+    this.onMessage('filo_renk', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      const filo = oy && filoBul(oy.uyeNo);
+      if (!oy || !filo || filo.reis !== oy.uyeNo) return;
+      filoRenkDegistir(filo, veri?.renk);
+      DenizOdasi.filoYayinla(filo);
+    });
+
     this.onMessage('aoi_hazir', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy) return;
+      if (!oy.filoHazir) { // İstemci dinleyicilerini kurdu: ilk filo durumu şimdi gider
+        oy.filoHazir = true;
+        const filo = filoBul(oy.uyeNo);
+        if (filo) DenizOdasi.filoYayinla(filo);
+        else client.send('filo_durum', { benNo: oy.uyeNo, filo: null });
+      }
       oy.benZorla = true;
       this.oyuncuPaketHazirla(oy);
       this.tekOyuncuAoiGonder(oy, true);
@@ -669,6 +782,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
       govde: schema.govde,
       govdeBoya: schema.govdeBoya,
       grupId: '',
+      uyeNo: uyeNoUret(options?.filoKimlik),
+      filoId: '',
+      filoHazir: false,
+      filoDavet: null,
       limanIcinde: true,
       korumaSure: 8,
       sonKesilenler: new Map<string, number[]>(),
@@ -692,6 +809,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.ekipmanUygula(oy, options);
     }
 
+    const eskiFilo = filoBul(oy.uyeNo);
+    const filo = filoGiris(oy.uyeNo, oy.ad, options?.filoKopya);
+    if (eskiFilo && !filo) DenizOdasi.filoYayinla(eskiFilo);
+    DenizOdasi.filoUygula(oy, filo);
+
     this.oyuncuSim.set(id, oy);
     this.oyuncuIzgara.guncelle(id, s.x, s.z);
     this.state.oyuncular.set(id, schema);
@@ -714,6 +836,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     this.pvpLiderYenile();
     DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
+    const filo = oy && filoBul(oy.uyeNo);
+    if (filo) DenizOdasi.filoYayinla(filo);
   }
 
   private gruptanCikar(oy: OyuncuSim) {
@@ -2635,6 +2759,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (this.oyuncuSim.size === 0) return;
     simHaritaSec(this.haritaId);
     this.tickSayac++;
+    if (this.tickSayac % 600 === 0) { // 30 sn: gece yarısından sonra denizde kalan üyeler yeni günde de aktif sayılır
+      for (const oy of this.oyuncuSim.values()) if (oy.filoId && filoAktifIsaretle(oy.uyeNo)) DenizOdasi.filoYayinla(filoBul(oy.uyeNo)!);
+    }
 
     // 1) Oyuncu hareket, cooldown, yanma, tamir ve dirilme
     const canliOyuncular: OyuncuSim[] = [];

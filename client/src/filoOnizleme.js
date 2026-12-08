@@ -48,12 +48,10 @@ function gemiEkle(ad, yer, rakip, i) {
   s.ph = i * 1.7 + (rakip ? .8 : 0);
   canCubuguKameraAyarla(o3.C, katman);
   const can = canCubugu(null, { tip: !rakip && !i ? 'oyuncu' : 'uzak', ad, maxCan: model.maxHp });
-  const kok = katman.lastElementChild, arma = document.createElement('span');
+  const kok = katman.lastElementChild;
   can.grupAyarla(!rakip);
   kok.firstElementChild.classList.toggle('rakipF', rakip);
-  arma.className = 'filo-arma';
-  kok.querySelector('.ge-ust').append(arma);
-  return { ad, opt, mesh, s, yer, rakip, olcek: model.olcek || 1, kilitli: false, can, kok, arma };
+  return { ad, opt, mesh, s, yer, rakip, olcek: model.olcek || 1, kilitli: false, can, kok };
 }
 
 function sahneyiDiz() {
@@ -67,7 +65,7 @@ function adlariYaz() {
     const kisa = kisaltmaTemizle(el('k-' + t).value);
     const svg = kisa ? filoArma(kisa, D.renk[t]) : '', y = el('y-' + t), ad = document.createElement('span');
     ad.textContent = el('i-' + t).value.trim(); y.innerHTML = svg; y.append(ad);
-    for (const g of gemiler) if (g.rakip === (t === 'rakip')) g.arma.innerHTML = svg;
+    for (const g of gemiler) if (g.rakip === (t === 'rakip')) g.can.filoAyarla(kisa, D.renk[t]);
   }
 }
 for (const t of ['biz', 'rakip']) {

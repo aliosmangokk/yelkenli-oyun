@@ -263,7 +263,7 @@ input[type="text"],textarea{cursor:text !important}
 #gorev-takip.tamam{border-color:#f0cf84}
 #gorev-takip.tamam .gt-ust,#gorev-takip.tamam .gt-alt{color:#ffe08a}
 #gorev-takip.tamam .gt-bar i{background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0)}
-#grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
+#filo-davet-kutu,#grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .grup-kart{pointer-events:auto;padding:8px 10px;border-radius:4px;
   background:linear-gradient(180deg,rgba(18,28,26,.94),rgba(10,14,14,.96));
   border:1.5px solid #5a8c76;outline:1.5px solid #080b0a;
@@ -480,6 +480,19 @@ input[type="text"],textarea{cursor:text !important}
 .ge-alt-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#5ef0ff,#9bf7ff,#36b5e8)}
 .ge-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 /* Takılı güverteler: can barının altında 18px kareler (8 adet bar genişliğine sığar) */
+/* Kaptan plakası: kurukafa isim satırının soluna, filo kalkanı sağına asılır; yer kaplamazlar, bar ve güverteler oynamaz.
+   Orta çizgileri ve dışa taşmaları (43px) aynıdır. Kalkan sivri olduğu için dolu kutuyla eşit görünsün diye daha büyük çizilir. */
+.fa{display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
+.ge-kutu:is(.oyuncu,.uzak) .ge-ust{position:relative;z-index:2;box-sizing:border-box;align-self:center;width:max-content;min-width:189px;border:0;
+  margin-inline:-193px -207px} /* eksi kenar boşluğu: uzun isim kutuyu genişletmez, iki yana eşit taşar */
+.ge-ust .filo-arma,.ge-ust .ge-pvp-arma.aktif{position:absolute;bottom:15px;translate:0 50%;box-sizing:border-box;margin:0}
+.ge-ust .filo-arma{left:calc(100% - 18px);width:61px;height:42px}
+.ge-ust .filo-arma:empty{display:none}
+.ge-ust .filo-arma .fa{width:100%;height:100%}
+.ge-ust .ge-pvp-arma.aktif{right:calc(100% - 10px);width:53px;height:32px;padding:0;gap:1px;justify-content:center}
+.ge-kutu.filolu .ge-ust{padding-right:18px}
+.ge-kutu[class*="pvp-k"] .ge-ust{padding-left:18px}
+.ge-kutu.filolu .ge-rozet{display:none} /* GRUP yazısının yerini filo kalkanı alır; grup yeşil renginden yine belli olur */
 .ge-guverteler{display:flex;justify-content:center;gap:3px;margin:5px 7px 0 21px}
 .ge-guverteler:empty{display:none}
 .ge-guverteler img{display:block;flex:none;width:18px;height:18px;box-sizing:border-box;object-fit:cover;border-radius:2px;
@@ -1824,6 +1837,50 @@ input[type="text"],textarea{cursor:text !important}
 .kkl-etiket.katil{background:rgba(74,18,28,.9);border:1px solid #ff7d6b;color:#ffded8}
 .kkl-alt-bilgi{margin-top:12px;padding-top:10px;border-top:1px solid rgba(212,170,102,.2);
   font:400 12px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#c7b392}
+/* ---- Filo Paneli ---- */
+#filo-modal,#filo-davet-kutu{font:400 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#filo-modal .kkl-pencere{box-sizing:border-box}
+.fp-form{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;margin-top:14px}
+@media (max-width:560px){.fp-form{grid-template-columns:1fr}}
+.fp-onizleme{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 10px;border-radius:5px;text-align:center;
+  background:radial-gradient(ellipse at 50% 30%,#1b2a31,#090c10);border:1px solid rgba(198,150,82,.42)}
+.fp-onizleme .fa{width:148px;height:102px}
+.fp-onizleme .bos{opacity:.4}
+.fp-onizleme b{max-width:100%;overflow-wrap:anywhere;font:700 13px/1.25 var(--v1-serif,Georgia,serif);color:#ffe9b8}
+.fp-alanlar label,.fp-etiket{display:block;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d6be96}
+.fp-alanlar label{margin-bottom:12px}
+.fp-alanlar input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:9px 10px;border-radius:4px;border:1px solid #9c7844;background:#0d0906;color:#fff1cf;
+  font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.fp-alanlar #fp-kisa{width:92px;text-align:center;letter-spacing:1px}
+.fp-alanlar input::placeholder{color:#76674e}
+#filo-modal :is(input,button):focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+.kkl-tablo-sarma + .fp-etiket,.fp-adaylar + .fp-etiket{margin-top:14px}
+.fp-renkler{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.fp-renk{width:30px;height:30px;padding:0;border-radius:4px;cursor:pointer;border:1.5px solid #0a0705;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--r),#fff 30%),var(--r) 45%,color-mix(in srgb,var(--r),#000 45%))}
+.fp-renk.aktif{box-shadow:0 0 0 2px #100b08,0 0 0 4px #ffe7a2}
+.fp-kurallar{margin:14px 0 0;padding:0 0 0 17px;color:#cbb898}
+.fp-kurallar li + li{margin-top:4px}
+.fp-kurallar b{color:#ffe6ab}
+.fp-alt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(212,170,102,.2);
+  color:#e2cfa8;font-variant-numeric:tabular-nums}
+.fp-alt .hata{color:#ff9d8a}
+.fp-kur{padding:11px 18px}
+.fp-kimlik{display:flex;align-items:center;gap:14px;min-width:0}
+.fp-kimlik .fa{width:88px;height:60px}
+.fp-serit{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fp-durum{color:#9c8d73}
+.fp-durum.acik{color:#7df0b4}
+.fp-adaylar{max-height:150px;overflow-y:auto;margin-top:8px}
+.fp-bos{margin:0;color:#b8a382}
+#filo-modal .grup-btn{padding:6px 10px;font-size:11px}
+.grup-btn:disabled{opacity:.45;cursor:default}
+.fp-davet{display:flex;align-items:center;gap:12px}
+#filo-modal .fp-davet{margin-top:12px}
+.fp-davet > div{flex:1;min-width:0}
+.fp-davet-arma .fa{width:73px;height:50px}
+.fp-davet-ad{font:700 13px/1.25 var(--v1-serif,Georgia,serif);color:#ffe9b8}
+.fp-davet-not{margin-top:3px;font-size:11px;color:#dcc9a4}
 </style>
 </head>
 <body>
@@ -1995,6 +2052,7 @@ input[type="text"],textarea{cursor:text !important}
 
 <!-- Sol Taraf Grup Daveti + Hedef & Bize Ateş Edenler Paneli -->
 <div id="sol-panel">
+  <div id="filo-davet-kutu"></div>
   <div id="grup-davet-kutu"></div>
   <div id="grup-panel"></div>
   <div id="hedef-listesi"></div>

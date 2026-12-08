@@ -5,6 +5,8 @@ import { guverteY } from './gemi.js';
 import guverteAhsapImg from '../assets/guverte/guverte_ahsap.webp';
 import guverteInciImg from '../assets/guverte/guverte_inci.webp';
 import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
+import { filoArma } from '../filoArma.js';
+import { filoRenkDogrula, kisaltmaTemizle } from '../../../shared/filo.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
 // InstancedMesh Batching + Zero-GC Havuz Mimarisi:
@@ -1063,7 +1065,7 @@ export function canCubugu(_S, ayar = {}) {
       </div>`;
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
-        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
           <div class="ge-bar-cerceve">
@@ -1224,6 +1226,14 @@ export function canCubugu(_S, ayar = {}) {
     madalyonEl.classList.toggle('rozet-buz-taci', r === 'buz_taci');
     madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
   };
+  let sonFilo = '';
+  const filoAyarla = (kisaltma, renk) => {
+    const k = kisaltmaTemizle(kisaltma), r = filoRenkDogrula(renk), anahtar = k && k + r, yer = kutuEl?.querySelector('.filo-arma');
+    if (anahtar === sonFilo || !yer) return;
+    sonFilo = anahtar;
+    kutuEl.classList.toggle('filolu', !!k);
+    yer.innerHTML = k ? filoArma(k, r) : '';
+  };
   // Takılı güverteler can barının altında küçük kareler; etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar, gemiye binmez.
   let guverteEl = null, sonGuverte = '';
   const guverteAyarla = guverteler => {
@@ -1240,7 +1250,7 @@ export function canCubugu(_S, ayar = {}) {
   };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, guverteAyarla, sil };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, guverteAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).

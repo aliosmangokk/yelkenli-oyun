@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.9.16';
+export const ISTEMCI_SURUM = '3.9.17';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -26,7 +26,9 @@ function kaptanProfilCikar(k, id) {
     muhur: k.muhur || '',
     seciliRozet: k.seciliRozet || '',
     buzTaci: !!k.buzTaci,
-    guverteler: k.guverteler || ''
+    guverteler: k.guverteler || '',
+    filoKisaltma: k.filoKisaltma || '',
+    filoRenk: k.filoRenk || ''
   };
 }
 
@@ -66,6 +68,9 @@ export function agKur({
   ficiPatlaGeldi,
   grupDavetGeldi,
   grupBilgiGeldi,
+  filoDurumGeldi,
+  filoBilgiGeldi,
+  filoDavetGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
   haritaParcaGeldi,
@@ -290,6 +295,9 @@ export function agKur({
       r.onMessage('fici_patla', m => { if (gecerliMi()) ficiPatlaGeldi?.(m); });
       r.onMessage('grup_davet_geldi', m => { if (gecerliMi()) grupDavetGeldi?.(m); });
       r.onMessage('grup_bilgi', m => { if (gecerliMi()) grupBilgiGeldi?.(m); });
+      r.onMessage('filo_durum', m => { if (gecerliMi()) filoDurumGeldi?.(m); });
+      r.onMessage('filo_bilgi', m => { if (gecerliMi()) filoBilgiGeldi?.(m); });
+      r.onMessage('filo_davet_geldi', m => { if (gecerliMi()) filoDavetGeldi?.(m); });
       r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
       r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
       r.onMessage('nam_guncelle', m => { if (gecerliMi()) namGuncelleGeldi?.(m); });
@@ -383,6 +391,12 @@ export function agKur({
     bossCagirYolla: () => gonder('boss_cagir', {}),
     grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
     grupCevapYolla: (gonderenId, kabul) => gonder('grup_cevap', { gonderenId, kabul: !!kabul }),
-    grupAyrilYolla: () => gonder('grup_ayril', {})
+    grupAyrilYolla: () => gonder('grup_ayril', {}),
+    filoKurYolla: veri => gonder('filo_kur', veri),
+    filoDavetYolla: hedefId => gonder('filo_davet', { hedefId }),
+    filoCevapYolla: kabul => gonder('filo_cevap', { kabul }),
+    filoAyrilYolla: () => gonder('filo_ayril', {}),
+    filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
+    filoRenkYolla: renk => gonder('filo_renk', { renk })
   };
 }

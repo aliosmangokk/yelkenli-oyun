@@ -1,0 +1,148 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { FILO_MAX_UYE, filoAdTemizle, filoBilgiHatasi, filoRenkDogrula, kisaltmaTemizle } from '../../shared/filo.js';
+import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
+
+// Filolar tüm haritaların (odaların) ortak kaydıdır. Oyuncu hesabı olmadığı için üye, tarayıcısındaki gizli
+// anahtarın özetiyle tanınır. Render yeniden başlayınca diski sildiğinden her üyenin tarayıcısı filosunun son
+// kopyasını saklar; kayıt yoksa filo girişte bu kopyadan geri kurulur.
+// shortcut: kopyalar imzasızdır, kalıcı çözüm gerçek bir veritabanıdır.
+const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
+
+export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean }
+export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; uyeler: FiloUye[] }
+
+const filolar = new Map<string, Filo>();
+const uyeFilo = new Map<string, string>();
+const dagilan = new Set<string>(); // Dağıtılan filolar eski bir kopyadan yeniden canlanmasın
+const bugun = () => tsiSaatBilgi().gunAnahtar;
+const ayni = (a: string, b: string) => a.toLocaleLowerCase('tr-TR') === b.toLocaleLowerCase('tr-TR');
+
+try {
+  const kayit = JSON.parse(fs.readFileSync(DOSYA, 'utf8'));
+  for (const id of kayit.dagilan || []) dagilan.add(id);
+  for (const f of kayit.filolar || []) ekle(f);
+} catch (e: any) {
+  if (e?.code !== 'ENOENT') console.error('[filo] Kayıt okunamadı:', e?.message);
+}
+
+function ekle(f: Filo) {
+  filolar.set(f.id, f);
+  for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
+}
+
+let yazimBekliyor: NodeJS.Timeout | null = null;
+function kaydet() {
+  if (yazimBekliyor) return;
+  yazimBekliyor = setTimeout(() => {
+    yazimBekliyor = null;
+    const gecici = DOSYA + '.tmp';
+    const veri = JSON.stringify({ filolar: [...filolar.values()], dagilan: [...dagilan].slice(-2000) });
+    fs.promises.writeFile(gecici, veri).then(() => fs.promises.rename(gecici, DOSYA)).catch(e => console.error('[filo] Kayıt yazılamadı:', e?.message));
+  }, 500);
+}
+
+export const uyeNoUret = (kimlik: any): string =>
+  typeof kimlik === 'string' && /^[0-9a-f]{32}$/.test(kimlik) ? createHash('sha256').update(kimlik).digest('hex').slice(0, 16) : '';
+export const filoBul = (no: string): Filo | null => (no && filolar.get(uyeFilo.get(no) || '')) || null;
+export const filoIdBul = (id: string): Filo | null => filolar.get(id) || null;
+export const aktifUyeSay = (f: Filo): number => { const g = bugun(); return f.uyeler.filter(u => u.gun === g).length; };
+
+/** Üyenin kendi kopyası filoyu yalnız sunucuda yoksa (ya da kopyadan kurulmuş daha eski hâli varsa) geri getirir. */
+function kopyadanYukle(no: string, k: any) {
+  if (!k || typeof k !== 'object' || !/^f_[0-9a-f]{12}$/.test(String(k.id)) || dagilan.has(k.id)) return;
+  const mevcut = filolar.get(k.id);
+  const surum = Math.max(1, Math.min(1e6, Math.floor(Number(k.surum)) || 1));
+  if (mevcut && !(mevcut.geriYuklendi && surum > mevcut.surum && mevcut.uyeler.some(u => u.no === no))) return;
+  const ad = filoAdTemizle(k.ad), kisaltma = kisaltmaTemizle(k.kisaltma);
+  if (filoBilgiHatasi(ad, kisaltma) || !Array.isArray(k.uyeler)) return;
+  const uyeler: FiloUye[] = [];
+  for (const u of k.uyeler.slice(0, FILO_MAX_UYE)) {
+    const uno = String(u?.no || '');
+    const baska = uyeFilo.get(uno);
+    if (!/^[0-9a-f]{16}$/.test(uno) || uyeler.some(x => x.no === uno) || (baska && baska !== k.id)) continue;
+    const eski = mevcut?.uyeler.find(x => x.no === uno);
+    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli });
+  }
+  if (!uyeler.some(u => u.no === no)) return;
+  for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
+  const reis = uyeler.some(u => u.no === k.reis) ? k.reis : uyeler[0].no;
+  ekle({ id: k.id, ad, kisaltma, renk: filoRenkDogrula(k.renk), kurucu: String(k.kurucu || '').slice(0, 16), reis, surum, geriYuklendi: true, uyeler });
+}
+
+/** Girişte çağrılır: gerekirse kopyadan geri kurar, üyeyi bugün aktif sayar. */
+export function filoGiris(no: string, ad: string, kopya: any): Filo | null {
+  if (!no) return null;
+  if (!filoBul(no) || filoBul(no)!.id === kopya?.id) kopyadanYukle(no, kopya);
+  const f = filoBul(no);
+  const u = f?.uyeler.find(x => x.no === no);
+  if (!f || !u) return null;
+  // Başkasının kopyasında adı geçen kaptan, kendi kopyası da aynı filoyu göstermiyorsa üye sayılmaz
+  if (!u.onayli && kopya?.id !== f.id) { filodanCikar(no); return null; }
+  u.onayli = true;
+  u.ad = ad;
+  u.gun = bugun();
+  kaydet();
+  return f;
+}
+
+export function filoAktifIsaretle(no: string): boolean {
+  const u = filoBul(no)?.uyeler.find(x => x.no === no);
+  const g = bugun();
+  if (!u || u.gun === g) return false;
+  u.gun = g;
+  kaydet();
+  return true;
+}
+
+export function filoKur(no: string, kaptanAd: string, veri: any): { filo?: Filo; hata?: string } {
+  if (!no) return { hata: 'Filo kurmak için sayfayı yenile.' };
+  if (filoBul(no)) return { hata: 'Zaten bir filodasın.' };
+  const ad = filoAdTemizle(veri?.ad), kisaltma = kisaltmaTemizle(veri?.kisaltma);
+  const hata = filoBilgiHatasi(ad, kisaltma);
+  if (hata) return { hata };
+  for (const f of filolar.values()) {
+    if (ayni(f.ad, ad)) return { hata: `“${ad}” adında bir filo zaten var.` };
+    if (f.kisaltma === kisaltma) return { hata: `${kisaltma} kısaltması alınmış, başka bir tane seç.` };
+  }
+  const filo: Filo = {
+    id: 'f_' + randomBytes(6).toString('hex'), ad, kisaltma, renk: filoRenkDogrula(veri?.renk), kurucu: no, reis: no,
+    surum: 1, geriYuklendi: false, uyeler: [{ no, ad: kaptanAd, gun: bugun(), onayli: true }]
+  };
+  ekle(filo);
+  kaydet();
+  return { filo };
+}
+
+export function filoyaKatil(filoId: string, no: string, ad: string): { filo?: Filo; hata?: string } {
+  const filo = filolar.get(filoId);
+  if (!filo) return { hata: 'Bu filo dağılmış.' };
+  if (!no || filoBul(no)) return { hata: 'Zaten bir filodasın.' };
+  if (filo.uyeler.length >= FILO_MAX_UYE) return { hata: `Filo dolu (en fazla ${FILO_MAX_UYE} kaptan).` };
+  filo.uyeler.push({ no, ad, gun: bugun(), onayli: true });
+  filo.surum++;
+  uyeFilo.set(no, filo.id);
+  kaydet();
+  return { filo };
+}
+
+/** Ayrılma ve çıkarılma. Reis ayrılırsa sancak en eski üyeye geçer; son üye ayrılınca filo dağılır. */
+export function filodanCikar(no: string): Filo | null {
+  const f = filoBul(no);
+  if (!f) return null;
+  f.uyeler = f.uyeler.filter(u => u.no !== no);
+  uyeFilo.delete(no);
+  f.surum++;
+  if (!f.uyeler.length) { filolar.delete(f.id); dagilan.add(f.id); }
+  else if (f.reis === no) f.reis = f.uyeler[0].no;
+  kaydet();
+  return f;
+}
+
+export function filoRenkDegistir(f: Filo, renk: any) {
+  f.renk = filoRenkDogrula(renk);
+  f.surum++;
+  kaydet();
+}

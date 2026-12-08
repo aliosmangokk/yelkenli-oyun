@@ -1,12 +1,9 @@
-// Filo kısaltması arması (Kılıçlı Kalkan): tek renkten üretilen SVG. Şimdilik yalnız filo-onizleme.html kullanır.
-export const FILO_RENKLERI = [
-  ['Kızıl', '#d8392b'], ['Kor', '#ef7a26'], ['Altın', '#e2b035'], ['Zümrüt', '#2fae6b'],
-  ['Turkuaz', '#27b9cf'], ['Lacivert', '#3f6fe0'], ['Mor', '#8e55d8'], ['Gümüş', '#b9c6d0']
-];
-export const kisaltmaTemizle = s => String(s || '').replace(/[^\p{L}]/gu, '').slice(0, 3).toLocaleUpperCase('tr-TR');
+// Filo kısaltması arması (Kılıçlı Kalkan): tek renkten üretilen SVG. İsim plakası, filo paneli ve filo-onizleme.html kullanır.
+// `metin` kisaltmaTemizle'den, `renk` filoRenkDogrula'dan geçmiş olmalıdır; ikisi de SVG'ye olduğu gibi yazılır.
+export { FILO_RENKLERI, kisaltmaTemizle } from '../../shared/filo.js';
 
 const karistir = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
-let olcer = null;
+let olcer = null, sira = 0;
 function puntoBul(metin, enCok, genislik) {
   olcer ??= document.createElement('canvas').getContext('2d');
   olcer.font = `700 ${enCok}px Georgia`;
@@ -17,8 +14,9 @@ const gr = (id, duraklar, yon = 'x2="0" y2="1"') => `<linearGradient id="${id}" 
 const PIRINC = [[0, '#fff3c6'], [.28, '#d9a94f'], [.55, '#7a4c18'], [.78, '#c48e3d'], [1, '#4b2c0c']];
 const FILDISI = [[0, '#fffdf2'], [.5, '#ffe9b4'], [1, '#d9a85a']];
 
+// Her armanın renk geçişi kendi kimliğini taşır: ortak kimlikte, tanımın ilk kopyası gizli bir plakadaysa diğer armalar boyasız kalır
 export function filoArma(metin, renk) {
-  const k = `fa${renk.slice(1)}`, acik = karistir(renk, '#ffffff', .45), koyu = karistir(renk, '#05060a', .62), derin = karistir(renk, '#040508', .84);
+  const k = `fa${++sira}`, acik = karistir(renk, '#ffffff', .45), koyu = karistir(renk, '#05060a', .62), derin = karistir(renk, '#040508', .84);
   const yazi = (x, y, en, gen, ek) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${puntoBul(metin, en, gen).toFixed(1)}" ${ek}>${metin}</text>`;
   const kabartma = (x, y, en, gen) => yazi(x, y + 1.3, en, gen, 'fill="#000" fill-opacity=".75"') + yazi(x, y, en, gen, `fill="url(#${k}y)" stroke="#1a0d04" stroke-width=".9" paint-order="stroke"`);
   const kilic = `<path d="M3.500 2.500L9 4.500 51 35.500l-2.500 3.200L6 7.500z" fill="url(#${k}c)" stroke="#0a0c0f" stroke-width="1.100" stroke-linejoin="round"/><path d="M46.500 40.500l7-9" stroke="#1c0f04" stroke-width="4.400" stroke-linecap="round"/><path d="M46.500 40.500l7-9" stroke="#e0b059" stroke-width="2.500" stroke-linecap="round"/><path d="M51.500 37l5.500 4" stroke="#1c0f04" stroke-width="4.600" stroke-linecap="round"/><path d="M51.500 37l5.500 4" stroke="#8d5a22" stroke-width="2.800" stroke-linecap="round"/>`;

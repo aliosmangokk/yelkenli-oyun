@@ -287,7 +287,7 @@ export function yeniGemi(o = {}) {
     fermanIstif: 0, fermanHedef: '', fermanIsaretSure: 0,
     sk: null,
     hasarCarpan: 1, dolumCarpan: 1, hizYuzde: 0, donusYuzde: 0,
-    gemiHizEk: 0, gemiDonusEk: 0, gemiHasarC: 1, gemiMenzilEk: 0, gemiOlcek: 1,
+    gemiHizEk: 0, gemiDonusEk: 0, gemiHasarC: 1, filoHasarC: 1, gemiMenzilEk: 0, gemiOlcek: 1,
     guverteHizEk: 0, guverteHasarEngel: 0,
     zipkinGuc: 20, zipkinMenzil: 88, zipkinDolumC: 1, zipkinKritik: 5, zipkinZirhDelme: 0,
     bordaStat: null,
@@ -534,7 +534,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
 
   const barutlu = !!s.barutAktif;
   const barutC = barutlu ? (AYAR.barutHasarC || 1.10) : 1;
-  const muhCarpan = (s.gemiHasarC || 1) * ikizC * fermanC * barutC;
+  const muhCarpan = (s.gemiHasarC || 1) * (s.filoHasarC || 1) * ikizC * fermanC * barutC;
   const agir = yan === 0;
   const dolumMod = yan !== 0 ? (1 - (sk?.dolumAzalt || 0)) : 1;
   s.sonAtisSure = 0;
@@ -664,7 +664,7 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   const gazapKrit = (sk?.gazapKritikBasi || 0) * (s.gazapIstif || 0);
   const pusuKrit = pusuAktif ? (sk?.pusuKritik || 0) : 0;
   const yakinKritikHasarC = yakinMenzil ? (1.15 + (sk?.yakinKritikEk || 0)) : 1.0;
-  const muhCarpan = (s.gemiHasarC || 1) * fermanC * acilisC * barutC;
+  const muhCarpan = (s.gemiHasarC || 1) * (s.filoHasarC || 1) * fermanC * acilisC * barutC;
   s.sonAtisSure = 0;
 
   // Salvo bazlı isabet & manevra kaçınması hesabı (Demir %50 · Altın %65 · İnci %75 + I-4 + sabit +%8 - rakip kaçınma!)

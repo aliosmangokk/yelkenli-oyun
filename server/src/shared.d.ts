@@ -315,3 +315,13 @@ declare module "*shared/kuzeyIcerik.js" {
 declare module "*shared/npcHarita.js" {
   export function haritaNpcTanimlari(haritaId?: string): any[];
 }
+
+declare module "*shared/filo.js" {
+  export const FILO_BEDEL: number;
+  export const FILO_MAX_UYE: number;
+  export function kisaltmaTemizle(s: any): string;
+  export function filoAdTemizle(s: any): string;
+  export function filoRenkDogrula(r: any): string;
+  export function filoHasarCarpani(aktifUye: number): number;
+  export function filoBilgiHatasi(ad: string, kisaltma: string): string;
+}
