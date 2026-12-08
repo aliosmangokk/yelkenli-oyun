@@ -37,9 +37,9 @@ export function profilKur({ bildir, sesSeviye }) {
     guverteler: Array(GUVERTE_SAYISI).fill(0),
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
     sahipZipkinSv: 1,
-    gemiModeli: 'salopa',
+    gemiModeli: 'korvet',
     govdeBoya: null,
-    sahipGemiler: ['salopa'],
+    sahipGemiler: ['korvet'],
     yeniGorulmemis: { toplar: [], gemiler: [], yelkenler: [] },
     sahipYelkenPaketleri: [],
     sahipYelkenKademeler: [],
@@ -88,7 +88,10 @@ export function profilKur({ bildir, sesSeviye }) {
       if (typeof p.cephane.barut !== 'number') p.cephane.barut = 60;
       if (typeof p.barutAktif !== 'boolean') p.barutAktif = false;
       if ((p.cephane.barut || 0) <= 0) p.barutAktif = false;
-      if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['salopa'];
+      if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['korvet'];
+      // Klasik Şalopa kaldırıldı: eski kayıtlar otomatik Hızlı Korvet'e taşınır
+      p.sahipGemiler = [...new Set(p.sahipGemiler.map(id => id === 'salopa' ? 'korvet' : id))];
+      if (!p.sahipGemiler.includes('korvet')) p.sahipGemiler.unshift('korvet');
       if (!p.yeniGorulmemis || typeof p.yeniGorulmemis !== 'object') p.yeniGorulmemis = { toplar: [], gemiler: [], yelkenler: [] };
       for (const k of ['toplar', 'gemiler', 'yelkenler']) {
         if (!Array.isArray(p.yeniGorulmemis[k])) p.yeniGorulmemis[k] = [];
@@ -98,7 +101,7 @@ export function profilKur({ bildir, sesSeviye }) {
       p.guverteler = guverteBonusHesapla(p.guverteler).duzeltilmis;
       p.guverteCanlar = guverteCanlariDuzelt(p.guverteler, ham.guverteCanlar);
       if (typeof p.sahipZipkinSv !== 'number') p.sahipZipkinSv = 1;
-      if (!p.gemiModeli) p.gemiModeli = 'salopa';
+      if (!p.gemiModeli || p.gemiModeli === 'salopa') p.gemiModeli = 'korvet';
     }
   } catch {}
 
@@ -547,8 +550,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const kolGemiler = GEMI_MODELLERI.filter(m => m.koleksiyon);
       const kuzeyGemiler = GEMI_MODELLERI.filter(m => m.kuzeyOzel);
       const map2de = aktifHaritaAl() === 'map2';
-      const aktifGemiId = v.gemiModeli || 'salopa';
-      const sahipSet = new Set(v.sahipGemiler || ['salopa']);
+      const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli;
+      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id));
       const liste = (gemiGrup === 'kol' && kolGemiler.length) ? kolGemiler : (gemiGrup === 'kuzey' && kuzeyGemiler.length) ? kuzeyGemiler : anaGemiler;
       if (!seciliGemiId || !liste.some(m => m.id === seciliGemiId)) {
         seciliGemiId = liste.some(m => m.id === aktifGemiId) ? aktifGemiId : liste[0]?.id;

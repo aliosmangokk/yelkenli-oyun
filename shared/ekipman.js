@@ -116,36 +116,11 @@ const OBSIDYEN_KOR_BOYA = {
 };
 const BEYAZ_PAMUK_SV1 = { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.44 };
 
-// Tersane Gemi Modelleri (4 net basamak: Şalopa → Korvet → Kalyon → ELİT GEMİ · Tüm gemiler sabit Obsidyen & Kor zırhlı gövde + Beyaz Pamuk SV.1)
+// Tersane Gemi Modelleri (3 ana basamak: Korvet → Kalyon → ELİT GEMİ · Klasik Şalopa kaldırıldı · Tüm ana gemiler Obsidyen & Kor zırhlı gövde + Beyaz Pamuk SV.1)
 export const GEMI_MODELLERI = [
   {
-    id: 'salopa', ad: 'Klasik Şalopa', sinif: 'Sv.1 · Başlangıç Gemisi', gerekSv: 1,
-    para: 'altin', fiyat: 0, maxHp: 165, zirh: 0, olcek: 0.96, govdeUzunluk: 0.92,
-    solKap: 4, sagKap: 4, onKap: 2, toplamKap: 10,
-    hizEk: 8, donusEk: 12, hasarC: 1.00, menzilEk: 0,
-    renkKod: '#d8b478', kaliteSinif: 1,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/obsidyen_korvet.glb',
-        hedefBoy: 16.4,
-        donmeY: 90,
-        suY: -1.32,
-        kaymaX: 0.2,
-        enOlcek: 0.68,
-        yukOlcek: 0.86,
-        tema: 'orijinal'
-      },
-      direkTip: '1', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.00, egimDeg: 0
-    },
-    dnaOzet: '1 Direk · 1 Ana Yelken · Tek Flok',
-    aciklama: 'Tek direkli, sade ve çevik başlangıç şalopası. 165 Can · 0 Zırh · 10 top yuvası (4 Sol · 4 Sağ · 2 Ön) · +%8 Hız.'
-  },
-  {
-    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.2 · Çevik Savaş Gemisi', gerekSv: 5,
-    para: 'altin', fiyat: 3600, maxHp: 265, zirh: 3, olcek: 1.06, govdeUzunluk: 1.00,
+    id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.1 · Başlangıç Gemisi', gerekSv: 1,
+    para: 'altin', fiyat: 0, maxHp: 265, zirh: 3, olcek: 1.06, govdeUzunluk: 1.00,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 10, donusEk: 14, hasarC: 1.06, menzilEk: 4,
     renkKod: '#f0c878', kaliteSinif: 2,
@@ -166,7 +141,7 @@ export const GEMI_MODELLERI = [
       direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0
     },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
-    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için orta sınıf savaş korveti. 265 Can · 3 Zırh · 15 top yuvası (6+6+3) · +%6 Hasar · Sv.5.'
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için başlangıç savaş korveti. 265 Can · 3 Zırh · 15 top yuvası (6+6+3) · +%6 Hasar.'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu', gerekSv: 12,

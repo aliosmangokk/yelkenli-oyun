@@ -56,22 +56,14 @@ export function hasarSapma(baz, rnd = Math.random) {
   return Math.max(1, Math.round(baz * (1 - s + rnd() * (s * 2))));
 }
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
-// Adalar: Map 1 (4K Tropikal Takımada · 3 Ana Liman + 3 Doğal Boğaz Adası · YARICAP = 600)
+// Adalar & Başlangıç Limanı doğrudan HARITALAR.map1 (Unutulmuşların Adası · 12 adet 4K ada) üzerinden başlatılır.
 // Asıl piksel-doğru çarpışma shared/adaMaskeleri.js + client/src/render/dunya.js siluetlerinden gelir.
-export const ADALAR = [
-  [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · Taş Köprülü 4K · 287m)
-  [360, -235,  83],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 203m)
-  [-385, -35, 104],  // 2: Kara Lotus Hanedanı (Kara Falez Limanı · 4K · 259m)
-  [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
-  [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
-  [365,  325,  97]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener Limanı · 4K · 234m)
-];
-// Başlangıç limanı: Demir Taç Başkenti (V3-B 5 iskeleli turkuaz koyunun tam ortası — >=28m açık su!)
+export const ADALAR = HARITALAR.map1.adalar.map(a => [...a]);
 export const LIMAN = {
-  ada: 0,
-  baslangic: { x: 5, z: -255, h: -1.42 },
-  duvarlar: [],
-  guvenli: { x: 5, z: -250, r: 72 }
+  ada: HARITALAR.map1.liman.ada,
+  baslangic: { ...HARITALAR.map1.liman.baslangic },
+  duvarlar: HARITALAR.map1.liman.duvarlar || [],
+  guvenli: { ...HARITALAR.map1.liman.guvenli }
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -263,7 +255,7 @@ function kaydir(s, nx, nz, npcMi = false) {
 export const karada = (x, z, pay = 0) => adaya(x, z, pay);
 const adaya = (x, z, pay) => (karaFn ? karaFn(x, z, pay) : ADALAR.some(([ix, iz, r]) => Math.hypot(x - ix, z - iz) < r + pay)) || duvara(x, z, Math.min(pay, 2.5));
 const aciFark = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const NPC_HIZ_C = 1.15;
+export const NPC_HIZ_C = 1.3225;
 
 export function yeniGemi(o = {}) {
   const maxHp = o.maxHp || 165;
@@ -1175,23 +1167,28 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       const tz = p.z - Math.sin(p.h || 0) * ld + (rnd() - .5) * sapma;
       // SV.6+ ve Boss NPC'ler oyuncuya karşı elit nişancı (%95–%98 isabet, ıskalamaz!)
       const npcIsabet = yuksekSv ? (sv >= 7 || E.tip === 'boss' ? 98 : 95) : sabitAtisIsabet(80, E, p, rnd);
-      const npcStat = E.bazHasar
-        ? { gulleHasar: E.bazHasar, hasar: E.bazHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
-        : { isabet: npcIsabet };
       const atisMuh = E.muhimmat === 'kar' ? 'kar' : 'demir';
       if (E.tip === 'boss') {
-        // Boss: saniyede 1 tok, ağır tek gülle
+        // Boss: aynı şekilde kalır (saniyede 1 tok, ağır tek gülle)
+        const bossStat = E.bazHasar
+          ? { gulleHasar: E.bazHasar, hasar: E.bazHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
+          : { isabet: npcIsabet };
         E.cd = 1.05;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, npcStat ? 1 : 1.55, atisMuh, 1, npcStat);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, bossStat ? 1 : 1.55, atisMuh, 1, bossStat);
       }
+      // Seviye 3–5 havada 2 gülle, Seviye 6+ havada 3 gülle (SV.1–2 tek gülle · toplam salvo hasarı dengeli bölünür)
+      const gulleAdet = sv >= 6 ? 3 : sv >= 3 ? 2 : 1;
+      const topHasar = E.bazHasar ? Math.max(1, Math.floor(E.bazHasar / gulleAdet)) : 0;
+      const parcaArtik = E.bazHasar ? Math.max(0, E.bazHasar - topHasar * gulleAdet) : 0;
+      const npcStat = E.bazHasar
+        ? { gulleHasar: topHasar, parcaArtik, hasar: topHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
+        : { isabet: npcIsabet };
       if (E.tip === 'buyuk' || E.tip === 'kraken') {
-        // Büyük NPC'ler / Aile Amiralleri: tam saniyede 1 "tak - tak" tekli ritmik atış!
         E.cd = 1.1;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.25, atisMuh, 1, npcStat);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.25, atisMuh, gulleAdet, npcStat);
       }
-      // Normal NPC'ler: 1'er tane tok tekli atış (asla ekranı gülleyle boğmaz!)
       E.cd = E.tip === 'tuccar' ? 5.5 : 3.0 + rnd() * 1.3;
-      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.8, atisMuh, 1, npcStat);
+      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.8, atisMuh, gulleAdet, npcStat);
     }
   } else if (E.cd <= 0 && uygun) {
     E.fitil = seriBuyuk ? .2 : AYAR.fitilSure;

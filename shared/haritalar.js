@@ -28,11 +28,11 @@ export const HARITALAR = {
   map1: {
     id: 'map1',
     durakNo: 1,
-    ad: 'Demir Taç Suları',
+    ad: 'Unutulmuşların Adası',
     altBaslik: '1. Durak · Batık İmparatorluk',
-    limanAd: 'Demir Taç Tersanesi',
+    limanAd: 'Başkent Tersanesi',
     limanKoruma: true,
-    doygunluk: 1.12,
+    doygunluk: 1.15,
     acik: true,
     yaricap: 600,
     kenarUzunluk: 1200,
@@ -40,36 +40,48 @@ export const HARITALAR = {
     tipiDestek: false,
     auroraDestek: false,
     adalar: [
-      [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · 4K · 287m)
-      [360, -235,  83],  // 1: Uzak Doğu Tarikatı (İkiz Zirve · 4K · 203m)
-      [-385, -35, 104],  // 2: Kara Lotus Hanedanı (Kara Falez · 4K · 259m)
-      [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
-      [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
-      [365,  325,  97]   // 5: Kara Kanlı Kızılbaşlar (Güney Fener · 4K · 234m)
+      [-192, -421, 124], // 0: Başkent Tersanesi (Ana Liman · flow_l_kita · 4K · 425m)
+      [ 358, -397,  98], // 1: Obsidyen Boğaz & Asma Köprü (flow_07 · 4K · 325m)
+      [-345,  -45, 114], // 2: Kara Lotus Hanedanı (Aztek Güneş Piramidi · flow_01 · 4K · 385m)
+      [ -70,  410, 102], // 3: Güney Altın Güneş Rasathanesi (flow_09 · 4K · 345m)
+      [ 202, -162, 108], // 4: El Dorado Jaguar Şelalesi (flow_08 · 4K · 365m)
+      [-473,  446,  92], // 5: Kutsal Turkuaz Cenote (flow_04 · 4K · 285m)
+      [ -53,  100,  88], // 6: İnka Kavisli Teras & Kemer (flow_03 · 4K · 275m)
+      [ 296,  259, 100], // 7: Kara Kanlı Kızılbaşlar (Doğu Rasathane · flow_09 · 4K · 330m)
+      [-465, -265,  56], // 8: Yosunlu Kafatası Burnu (lego_kafatasi · 4K · 175m)
+      [ 475,   35,  54], // 9: Orman Şelale Kayası (lego_selale · 4K · 165m)
+      [-445,  215,  72], // 10: Uzun Bazalt Orman Sırtı (lego_sirt · 4K · 235m)
+      [ 475,  465,  60]  // 11: Cangıl Falez Kayası (lego_kaya · 4K · 185m)
     ],
     adaGorsel: [
-      { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true },
-      { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true },
-      { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true },
-      { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true },
-      { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true },
-      { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }
+      { url: '/unutulmuslar/flow4k/flow_l_kita.webp',   ustKatman: '/unutulmuslar/flow4k/flow_l_kita_kopru_ust.webp', gecitler: [[0.810, 0.55, 0.872, 0.79]], genislik: 425, en: 3765, boy: 1574, ayna: false },
+      { url: '/unutulmuslar/flow4k/flow_07.webp',       ustKatman: '/unutulmuslar/flow4k/flow_07_kopru_ust.webp',     gecitler: [[0.402, 0.22, 0.612, 0.49]], genislik: 325, en: 3685, boy: 1537, ayna: false },
+      { url: '/unutulmuslar/flow4k/flow_01.webp',       ustKatman: '/unutulmuslar/flow4k/flow_01_kopru_ust.webp',     gecitler: [[0.848, 0.51, 0.896, 0.74], [0.898, 0.57, 0.942, 0.78]], genislik: 385, en: 3777, boy: 1567, ayna: true },
+      { url: '/unutulmuslar/flow4k/flow_09.webp',       ustKatman: '/unutulmuslar/flow4k/flow_09_kopru_ust.webp',     gecitler: [[0.656, 0.39, 0.708, 0.65], [0.712, 0.42, 0.758, 0.67]], genislik: 345, en: 3778, boy: 1436, ayna: true },
+      { url: '/unutulmuslar/flow4k/flow_08.webp',       genislik: 365, en: 3709, boy: 1573, ayna: true },
+      { url: '/unutulmuslar/flow4k/flow_04.webp',       genislik: 285, en: 3693, boy: 2087, ayna: true },
+      { url: '/unutulmuslar/flow4k/flow_03.webp',       ustKatman: '/unutulmuslar/flow4k/flow_03_kopru_ust.webp',     gecitler: [[0.542, 0.20, 0.668, 0.50]], genislik: 275, en: 3696, boy: 2020, ayna: true },
+      { url: '/unutulmuslar/flow4k/flow_09.webp',       ustKatman: '/unutulmuslar/flow4k/flow_09_kopru_ust.webp',     gecitler: [[0.656, 0.39, 0.708, 0.65], [0.712, 0.42, 0.758, 0.67]], genislik: 330, en: 3778, boy: 1436, ayna: false },
+      { url: '/unutulmuslar/flow4k/lego_kafatasi.webp', genislik: 175, en: 2607, boy: 1530, ayna: false },
+      { url: '/unutulmuslar/flow4k/lego_selale.webp',   genislik: 165, en: 2103, boy: 1513, ayna: true },
+      { url: '/unutulmuslar/flow4k/lego_sirt.webp',     genislik: 235, en: 3729, boy: 1598, ayna: false },
+      { url: '/unutulmuslar/flow4k/lego_kaya.webp',     genislik: 185, en: 2782, boy: 1595, ayna: false }
     ],
     liman: {
       ada: 0,
-      baslangic: { x: 5, z: -255, h: -1.42 },
+      baslangic: { x: -153, z: -344, h: -0.92 },
       duvarlar: [],
-      guvenli: { x: 5, z: -250, r: 72 }
+      guvenli: { x: -153, z: -344, r: 74 }
     },
     buzGecidi: {
       hedefHarita: 'map2',
-      x: 0,
-      z: -545,
+      x: 90,
+      z: -530,
       r: 34,
       ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },
     atlasKonum: { x: 26, y: 66 }, // [M] Büyük Dünya Haritası yüzde koordinatı
-    aciklama: 'Batık İmparatorluk\'un güney takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinden Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
+    aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinden Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
   },
 
   map2: {
@@ -113,7 +125,7 @@ export const HARITALAR = {
       x: 0,
       z: 545,
       r: 34,
-      ad: 'Güney Geçidi → Demir Taç Suları'
+      ad: 'Güney Geçidi → Unutulmuşların Adası'
     },
     atlasKonum: { x: 64, y: 31 },
     aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
@@ -131,10 +143,51 @@ export const HARITALAR = {
         { ikon: '🌌', baslik: 'TSİ 00:00 · Donmuş Filo & Buz Tacı', metin: 'Saat kulesi gece yarısını vurduğunda Donmuş Filo ve Amiral Boss uyanır; yenen Buz Tacı\'nı kazanır.' }
       ]
     }
+  },
+
+  map3: {
+    id: 'map3',
+    durakNo: 3,
+    ad: 'Demir Taç Suları',
+    altBaslik: '3. Durak · Eski İmparatorluk Limanları',
+    limanAd: 'Demir Taç Tersanesi',
+    limanKoruma: true,
+    doygunluk: 1.12,
+    acik: false,
+    yaricap: 600,
+    kenarUzunluk: 1200,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    adalar: [
+      [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · 4K · 287m)
+      [360, -235,  83],  // 1: İkiz Zirve (4K · 203m)
+      [-385, -35, 104],  // 2: Kara Falez (4K · 259m)
+      [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
+      [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
+      [365,  325,  97]   // 5: Güney Fener Kalesi (4K · 234m)
+    ],
+    adaGorsel: [
+      { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true },
+      { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true },
+      { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true },
+      { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true },
+      { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true },
+      { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }
+    ],
+    liman: {
+      ada: 0,
+      baslangic: { x: 5, z: -255, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: 5, z: -250, r: 72 }
+    },
+    buzGecidi: null,
+    atlasKonum: { x: 87, y: 18 },
+    aciklama: 'Batık İmparatorluk\'un kadim Demir Taç Tersanesi ve tropikal kale suları (3. Durak — Yakında).'
   }
 };
 
-export const HARITA_SIRASI = ['map1', 'map2'];
+export const HARITA_SIRASI = ['map1', 'map2', 'map3'];
 
 export function haritaBul(haritaId = 'map1') {
   return HARITALAR[haritaId] || HARITALAR.map1;

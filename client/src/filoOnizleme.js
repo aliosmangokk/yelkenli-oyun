@@ -40,7 +40,7 @@ let gemiler = [], T = 0, kare = 0, merkez = 0;
 const filo = () => gemiler.filter(g => !g.rakip), rakipler = () => gemiler.filter(g => g.rakip);
 
 function gemiEkle(ad, yer, rakip, i) {
-  const model = GEMI_MODELLERI.find(m => m.id === (!rakip && !i ? 'sancak_amiral' : ['kalyon', 'korvet', 'salopa'][i % 3])) || GEMI_MODELLERI[0];
+  const model = GEMI_MODELLERI.find(m => m.id === (!rakip && !i ? 'sancak_amiral' : ['kalyon', 'korvet', 'elit_gemi'][i % 3])) || GEMI_MODELLERI[0];
   const opt = { gemiModeli: model.id, yelkenPaket: rakip ? 'kizil_korsan' : 'elit_gemi', yelkenFloat: .04 };
   const mesh = uzakKaptanGemisi(null, opt);
   o3.S.add(mesh);

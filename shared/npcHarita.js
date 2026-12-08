@@ -62,16 +62,17 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
     return liste;
   }
 
-  // Map 1: Yalnız Kara Lotus & Kara Kanlı Kızılbaşlar (tüm haritada serbest gezen filolar)
+  // Map 1 (Unutulmuşların Adası): Yalnız Kara Lotus & Kara Kanlı Kızılbaşlar (tüm haritada toplanmadan yayılan filolar)
   const map1Sektorler = [
-    [-220, -100, 290], [0, 80, 310], [210, -80, 290],
-    [-160, 290, 280], [180, 260, 280], [0, 390, 280]
+    [  75, -365, 210], [ 430, -195, 200], [-185, -225, 190], [-155,  -40, 200],
+    [ 105,  -20, 210], [ 390,  -70, 200], [-260,  200, 210], [ 110,  215, 200],
+    [ 150,  445, 200], [-255,  440, 200]
   ];
   return KORSAN_AILELERI.flatMap((aile, aIdx) => {
     const kList = [0, 1, Math.min(2, aile.kademeler.length - 1), aile.kademeler.length - 1];
     return kList.map((kdIdx, i) => {
       const kd = aile.kademeler[kdIdx];
-      const [sx, sz, sr] = map1Sektorler[(i + aIdx * 3) % map1Sektorler.length];
+      const [sx, sz, sr] = map1Sektorler[(i * 2 + aIdx) % map1Sektorler.length];
       return {
         id: `offline_${aile.id}_${i}`,
         sv: kd.sv, ad: kd.ad, tip: kd.tip,
@@ -80,9 +81,9 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
         altin: kd.altin, xp: kd.xp, inci: kd.inci || 0, inciKademe: kd.inciKademe || 'yok',
         gulleIkmal: kd.gulleIkmal || 12, muhimmat: kd.muhimmat || 'demir',
         offlineOnly: true,
-        serbestGez: true, agresifGorus: 118, bolgeOran: 0.40,
+        serbestGez: true, agresifGorus: 118, bolgeOran: 0.52,
         bolgeX: sx, bolgeZ: sz, bolgeR: sr,
-        dogusX: sx, dogusZ: sz, dogusMinR: 18, dogusMaxR: 95,
+        dogusX: sx, dogusZ: sz, dogusMinR: 12, dogusMaxR: 48,
         evX: aile.merkezX, evZ: aile.merkezZ,
         minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR
       };

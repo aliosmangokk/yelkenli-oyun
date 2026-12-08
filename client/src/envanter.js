@@ -1680,7 +1680,7 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function govdeBoyasiCiz() {
     if (!govdeBoyaEl) return;
-    const elitAktif = elitSinifGemiMi(profil?.veri?.gemiModeli || 'salopa');
+    const elitAktif = elitSinifGemiMi(profil?.veri?.gemiModeli || 'korvet');
     const elitSahip = elitGemiyeSahipMi(profil?.veri?.sahipGemiler);
     const vars = elitVarsayilanBoyaAl();
     const mevcut = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };

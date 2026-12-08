@@ -31,7 +31,7 @@ import {
 } from '../filo.js';
 import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 
-export const OYUN_SURUM = '3.9.20';
+export const OYUN_SURUM = '3.9.21';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -118,24 +118,35 @@ const BOSS_TETIK_SAYI = 25;
 const CATISMA_CIFTLERI: [string, string][] = [
   ['lotus', 'kizilbas']
 ];
-// Haritanın dört bir yanındaki açık deniz çatışma/devriye noktaları (Demir Taç güvenli limanı hariç!)
+// Unutulmuşların Adası (Map 1) — 12 adalı takımadada toplanmayı önleyen 10 piksel-doğrulanmış açık deniz sektörü!
 const MAP1_ACIK_SEKTORLER: [number, number, number][] = [
-  [-210, -85, 290],  // Batı-orta açık deniz
-  [   0,  40, 310],  // Harita orta boğazı
-  [ 210, -70, 290],  // Doğu-kuzey suları
-  [-175, 260, 290],  // Güneybatı geçidi
-  [ 165, 210, 290],  // Güneydoğu suları
-  [   0, 390, 280],  // Güney açık deniz
-  [ 310, -320, 260]  // Kuzeydoğu açık suları
+  [  75, -365, 210], // Kuzey açık deniz
+  [ 430, -195, 200], // Kuzeydoğu boğazı
+  [-185, -225, 190], // Kuzeybatı geçidi
+  [-155,  -40, 200], // Orta batı kanalı
+  [ 105,  -20, 210], // Merkez doğu denizi
+  [ 390,  -70, 200], // Doğu açık deniz
+  [-260,  200, 210], // Güneybatı geçidi
+  [ 110,  215, 200], // Güneydoğu kanalı
+  [ 150,  445, 200], // Güney açık deniz
+  [-255,  440, 200]  // Güneybatı dış açıkları
 ];
-function acikDenizCatismaNoktasi() {
-  for (let k = 0; k < 24; k++) {
+function acikDenizCatismaNoktasi(mevcutCepheler: Array<{ x: number; z: number }> = []) {
+  // Önce mevcut çatışmalardan en az 340m uzak sektörlerden seç → savaş tüm dünyaya dengeli yayılır, tek noktaya toplanmaz!
+  const karisik = [...MAP1_ACIK_SEKTORLER].sort(() => Math.random() - 0.5);
+  for (const [sx, sz] of karisik) {
+    if (mevcutCepheler.some(c => Math.hypot(c.x - sx, c.z - sz) < 340)) continue;
+    if (Math.hypot(sx - LIMAN.guvenli.x, sz - LIMAN.guvenli.z) < 155) continue;
+    if (!karada(sx, sz, 26)) return { x: sx, z: sz };
+  }
+  for (let k = 0; k < 28; k++) {
     const x = (Math.random() * 2 - 1) * (HARITA_YARI - 90);
-    const z = -420 + Math.random() * 880;
-    if (Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < 175) continue;
+    const z = -460 + Math.random() * 920;
+    if (Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < 165) continue;
+    if (mevcutCepheler.some(c => Math.hypot(c.x - x, c.z - z) < 300)) continue;
     if (!karada(x, z, 26)) return { x, z };
   }
-  return { x: 0, z: 95 };
+  return { x: 105, z: -20 };
 }
 
 // Çekirdek Ekonomi İnci & Ganimet Dağılımı (Etkinliksiz · Enflasyonsuz Net Eğri):
@@ -499,17 +510,18 @@ export class DenizOdasi extends Room<DenizDurumu> {
           { kademe: maxK, rol: 'sancak' }
         ];
         for (let i = 0; i < kadro.length; i++) {
-          const [sx, sz, sr] = MAP1_ACIK_SEKTORLER[(i + aIdx * 3) % MAP1_ACIK_SEKTORLER.length];
+          // Her gemiyi farklı bir sektöre dağıt (tek bölgede yığılma olmaz, tüm 12 adalı harita canlı kalır!)
+          const [sx, sz, sr] = MAP1_ACIK_SEKTORLER[(i * 2 + aIdx * 5) % MAP1_ACIK_SEKTORLER.length];
           filoRol(this.aileNpcUret(aile.id, kadro[i].kademe, {
             gecici: false,
             sessiz: true,
             serbestGez: true,
-            ilkSektorDogus: i < 5, // İlk açılışta 5 gemi açık denizde geziyor, 2'si kendi limanından çıkıyor (her yeniden doğuş kendi limanından!)
+            ilkSektorDogus: i < 6, // İlk açılışta 6 gemi dünya geneli sektörlerinde, 1'i kendi limanında doğar (yeniden doğuşlar limandan!)
             agresifGorus: 118,
             bolgeX: sx,
             bolgeZ: sz,
             bolgeR: sr,
-            bolgeOran: 0.40
+            bolgeOran: 0.52
           }), kadro[i].rol);
         }
       }
@@ -1426,8 +1438,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bolgeOran: opt.bolgeOran ?? 0.40,
       dogusX: sektorIlk ? opt.bolgeX : limanDogusX,
       dogusZ: sektorIlk ? opt.bolgeZ : limanDogusZ,
-      dogusMinR: sektorIlk ? 20 : (limanVar ? 8 : Math.max(54, aile.devriyeMinR - 6)),
-      dogusMaxR: sektorIlk ? 110 : (limanVar ? 34 : aile.devriyeMinR + 18),
+      dogusMinR: sektorIlk ? 12 : (limanVar ? 8 : Math.max(54, aile.devriyeMinR - 6)),
+      dogusMaxR: sektorIlk ? 55 : (limanVar ? 34 : aile.devriyeMinR + 18),
       evX,
       evZ,
       minMenzil,
@@ -2067,8 +2079,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    // Harita hep canlı kalsın: aynı anda en fazla 2 açık deniz akın buluşması (dost NPC'ler de yardıma koşar!)
-    if (this.aktifCatismalar.length >= 2) return;
+    // Haritanın farklı köşelerinde aynı anda en fazla 3 dağınık cephe (tek bölgede yığılmayı engeller!)
+    if (this.aktifCatismalar.length >= 3) return;
     if (this.oyuncuSim.size === 0) return;
     this.catismaSayac -= 1;
     if (this.catismaSayac > 0) return;
@@ -2080,18 +2092,29 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (!a1 || !a2) return;
 
     const mesgul = new Set<string>();
-    for (const c of this.aktifCatismalar) { for (const id of c.aIds) mesgul.add(id); for (const id of c.bIds) mesgul.add(id); }
+    const mevcutCepheler: Array<{ x: number; z: number }> = [];
+    for (const c of this.aktifCatismalar) {
+      for (const id of c.aIds) {
+        mesgul.add(id);
+        const g = this.npcById.get(id);
+        if (g && g.s.hp > 0) mevcutCepheler.push({ x: g.s.x, z: g.s.z });
+      }
+      for (const id of c.bIds) mesgul.add(id);
+    }
     const uygun1 = canliAileler.filter(n => n.tanim.aileId === a1.id && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id));
     const uygun2 = canliAileler.filter(n => n.tanim.aileId === a2.id && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id));
-    const akinci1 = uygun1.find(n => (n.tanim.kademe || 1) >= 2) || uygun1[0];
-    const akinci2 = uygun2.find(n => (n.tanim.kademe || 1) >= 2) || uygun2[0];
-    if (!akinci1 || !akinci2) {
+    if (!uygun1.length || !uygun2.length) {
       this.catismaSayac = 10;
       return;
     }
 
-    const nokta = acikDenizCatismaNoktasi();
-    this.catismaSayac = 20;
+    const nokta = acikDenizCatismaNoktasi(mevcutCepheler);
+    // Cepheye en yakın boşta gemileri seç → haritanın öbür ucundan koşup tek noktada yığılmazlar!
+    uygun1.sort((a, b) => Math.hypot(a.s.x - nokta.x, a.s.z - nokta.z) - Math.hypot(b.s.x - nokta.x, b.s.z - nokta.z));
+    uygun2.sort((a, b) => Math.hypot(a.s.x - nokta.x, a.s.z - nokta.z) - Math.hypot(b.s.x - nokta.x, b.s.z - nokta.z));
+    const akinci1 = uygun1[0];
+    const akinci2 = uygun2[0];
+    this.catismaSayac = 16;
 
     akinci1.s.gorevX = nokta.x;
     akinci1.s.gorevZ = nokta.z;
@@ -2214,12 +2237,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
           if ((fd && fd.id === dusman.id) || (!fd && !f.destekDostId && fMes < 120)) dostGuc += this.npcGuc(f);
         }
 
-        // İlk yardımcı denk/çekişmeli savaşta bile (dusGuc >= dostGuc * 0.80) yardıma fırlar; en fazla 3 yardımcı!
+        // Dengeli & dağınık dayanışma: her cepheye en fazla 2 yardımcı (3v3 hat savunması), uzak gemiler diğer bölgelerde kalır!
         const destekGerekli = (yardimcilar.length === 0 && dusGuc >= dostGuc * 0.80)
-          || (yardimcilar.length < 3 && dusGuc > dostGuc * 1.05);
+          || (yardimcilar.length < 2 && dusGuc > dostGuc * 1.10);
         if (destekGerekli) {
           const bos = boslar();
-          if (bos.length <= 1) continue; // En az 1 gemi haritanın başka bölgelerinde gezmeye devam eder
+          if (bos.length <= 2) continue; // En az 2 gemi diğer harita bölgelerinde gezip savaşmaya devam eder!
           let sec: NpcSim | null = null, secD = 1e9;
           for (const b of bos) {
             if (!b.s.serbestGez) {
@@ -2228,7 +2251,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
               if (Math.hypot(fx - evX, fz - evZ) > Math.max(b.tanim.takipMax || 165, 220)) continue;
             }
             const d = Math.hypot(b.s.x - fx, b.s.z - fz);
-            if (d < 480 && d < secD) { secD = d; sec = b; }
+            if (d < 360 && d < secD) { secD = d; sec = b; }
           }
           if (sec) {
             sec.destekDostId = dost.tanim.id;
@@ -2276,7 +2299,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
         if (!t || (t.hp ?? 1) <= 0) continue;
 
-        let cephe = cepheler.find(c => Math.hypot(c.tx - t.x, c.tz - t.z) < 210);
+        let cephe = cepheler.find(c => Math.hypot(c.tx - t.x, c.tz - t.z) < 180);
         if (!cephe) {
           cephe = { tx: t.x, tz: t.z, say: 1, gemiler: [n] };
           cepheler.push(cephe);

@@ -3,6 +3,7 @@
 import { karaAyarla } from './sim.js';
 import { HARITALAR } from './haritalar.js';
 import { HAM_MASKELER_MAP2 } from './adaMaskeleriMap2.js';
+import { HAM_MASKELER_UNUTULMUSLAR } from './adaMaskeleriUnutulmuslar.js';
 
 const SAG_X = -0.9778024140774095;
 const SAG_Z = 0.20952908873087345;
@@ -131,9 +132,9 @@ function haritaKaraFnUret(hamListe, haritaId) {
 }
 
 export function haritaKaraTestiAl(haritaId = 'map1') {
-  const hid = haritaId === 'map2' ? 'map2' : 'map1';
+  const hid = haritaId === 'map2' ? 'map2' : haritaId === 'map3' ? 'map3' : 'map1';
   if (!onbellekTest.has(hid)) {
-    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : HAM_MASKELER;
+    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : hid === 'map3' ? HAM_MASKELER : HAM_MASKELER_UNUTULMUSLAR;
     onbellekTest.set(hid, haritaKaraFnUret(ham, hid));
   }
   return onbellekTest.get(hid);
@@ -144,4 +145,5 @@ export function sunucuKaraKur() {
   kuruldu = true;
   karaAyarla(haritaKaraTestiAl('map1'), 'map1');
   karaAyarla(haritaKaraTestiAl('map2'), 'map2');
+  karaAyarla(haritaKaraTestiAl('map3'), 'map3');
 }

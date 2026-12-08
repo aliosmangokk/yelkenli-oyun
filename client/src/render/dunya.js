@@ -94,7 +94,7 @@ void main(){
     adaRaf = 0;
     const is = adaKuyruk.shift();
     if (is && is.nesil === yuklemeNesil) {
-      const { i, ayna, M } = is;
+      const { i, ayna, M, gecitler } = is;
       const mMesh = adalar[i], ud = mMesh.userData;
       const tex = new THREE.Texture(M.img);
       tex.flipY = false; // ImageBitmap çevrilemez; dikey çevirme düzlemin uv'sinde yapılır
@@ -104,6 +104,16 @@ void main(){
       mMesh.material.uniforms.uTex.value = tex;
       R?.initTexture(tex);
       ud.hazir = true;
+      // Köprü altı geçit kanallarını kuru-kara çarpışma maskesinden aç (kemer ayakları katı kalır!)
+      if (Array.isArray(gecitler) && gecitler.length) {
+        for (const [u0, v0, u1, v1] of gecitler) {
+          const ix0 = Math.max(0, Math.floor(u0 * M.kw)), ix1 = Math.min(M.kw - 1, Math.ceil(u1 * M.kw));
+          const iy0 = Math.max(0, Math.floor(v0 * M.kh)), iy1 = Math.min(M.kh - 1, Math.ceil(v1 * M.kh));
+          for (let iy = iy0; iy <= iy1; iy++) {
+            for (let ix = ix0; ix <= ix1; ix++) M.kara[iy * M.kw + ix] = 0;
+          }
+        }
+      }
       const kiyi = new THREE.DataTexture(M.kiyi, M.W, M.H, THREE.RGBAFormat);
       kiyi.flipY = true;
       kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
@@ -117,6 +127,7 @@ void main(){
     if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
   }
 
+  const ustTexYukleyici = new THREE.TextureLoader();
   function adalariYukle(hid) {
     yuklemeNesil++;
     const nesil = yuklemeNesil;
@@ -126,21 +137,28 @@ void main(){
     simHaritaSec(aktifHaritaId);
     karaAyarla(karaTestFn, aktifHaritaId);
     karaVeri.length = 0;
-    // Eski haritanın adalarını GPU belleğinden de sil (harita başına ~240 MB 4K doku)
+    // Eski haritanın adalarını (ve köprü üst katmanlarını) GPU belleğinden sil
     adalar.forEach((m, i) => {
       adaGrup.remove(m);
       deniz.adaMaskesiSil(i);
       m.userData.kiyiTex?.dispose();
       m.material.uniforms.uTex.value?.dispose();
       m.geometry.dispose();
-      adaMatHavuz.push(m.material); // silinirse shader programı da silinir, geçiş karesinde baştan derlenir
+      adaMatHavuz.push(m.material);
+      const um = m.userData.ustMesh;
+      if (um) {
+        adaGrup.remove(um);
+        um.material.uniforms.uTex.value?.dispose();
+        um.geometry.dispose();
+        um.material.dispose();
+      }
     });
     adalar.length = 0;
     const gorseller = haritaCfg.adaGorsel;
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
       adaYukle(a.url, !!a.karli).then(M => {
-        const oge = { nesil, i, ayna: !!a.ayna, M };
+        const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null };
         if (i === 0) adaKuyruk.unshift(oge);
         else adaKuyruk.push(oge);
         if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);
@@ -151,9 +169,27 @@ void main(){
       const m = new THREE.Mesh(geo, mat);
       if (a.ayna) m.scale.x = -1;
       m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1;
-      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null, hazir: false };
+      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null, hazir: false, ustMesh: null };
       m.visible = false;
       adaGrup.add(m); adalar.push(m);
+      // 2. Katman: Köprü kemerleri & asma köprüler geminin ÜSTÜNDE çizilir (gerçek altından geçme derinliği!)
+      if (a.ustKatman) {
+        ustTexYukleyici.load(a.ustKatman, ustTex => {
+          if (nesil !== yuklemeNesil) { ustTex.dispose(); return; }
+          ustTex.anisotropy = 8;
+          const ustMat = adaMatYap(ustTex, !!a.karli);
+          ustMat.depthTest = false;
+          const ustGeo = new THREE.PlaneGeometry(a.genislik, boy);
+          const um = new THREE.Mesh(ustGeo, ustMat);
+          if (a.ayna) um.scale.x = -1;
+          um.position.copy(m.position);
+          um.quaternion.copy(KAMERA_DONUS);
+          um.renderOrder = 10;
+          um.visible = m.visible;
+          m.userData.ustMesh = um;
+          adaGrup.add(um);
+        }, undefined, () => {});
+      }
     });
   }
   adalariYukle(aktifHaritaId);
@@ -459,6 +495,10 @@ void main(){
       const olc = gen / (ud.bazGenislik || gen);
       m.scale.set((ud.ayna ? -1 : 1) * olc, olc, 1);
       m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95);
+      if (ud.ustMesh) {
+        ud.ustMesh.scale.set((ud.ayna ? -1 : 1) * olc, olc, 1);
+        ud.ustMesh.position.copy(m.position);
+      }
       if (ud.kiyiTex) {
         deniz.adaMaskesi(adaIdx, ud.kiyiTex, x, z, gen * (1 + 2 * MPAY), boyM + 2 * MPAY * gen, ud.ayna);
       }
@@ -477,6 +517,7 @@ void main(){
         const gen = m.userData?.genislik || 240;
         const dx = (m.userData?.wx ?? m.position.x) - px, dz = (m.userData?.wz ?? m.position.z) - pz, lim = sisYaricap + gen * 0.9;
         m.visible = m.userData.hazir && (dx * dx + dz * dz) < lim * lim;
+        if (m.userData.ustMesh) m.userData.ustMesh.visible = m.visible;
       }
       // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!)
       const karAktif = !!haritaCfg.karYagisi;

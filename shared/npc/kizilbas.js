@@ -4,9 +4,9 @@ export const KIZILBAS = {
   ad: 'Kara Kanlı Kızılbaşlar',
   kisaAd: 'Kızılbaşlar',
   harf: 'K',
-  adaIdx: 5,
-  // Güney Fener Kalesi iskeleleri batıdaki lagüne açılır
-  limanX: 286, limanZ: 317,
+  adaIdx: 7,
+  // Unutulmuşların Adası · Ada 7 (Doğu Altın Güneş Rasathanesi [296, 259]) kuzeybatı açık su koyu (>=30m açık su)
+  limanX: 247, limanZ: 210,
   devriyeMinR: 128,
   devriyeMaxR: 205,
   takipMaxR: 235,
@@ -27,7 +27,7 @@ export const KIZILBAS = {
     {
       kademe: 1, sv: 4, ad: 'Kızılbaş Akıncısı', rol: 'gozcu', tip: 'korsan',
       maxHp: 300, zirh: 4, bazHasar: 14, olcek: 1.04, altin: 490, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
-      yelken: { paketId: null, float: 0.18 },
+      yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'kizil_barbaros', direkTip: '3', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.08, kavis: 1.15 }
     },
     {
@@ -39,7 +39,7 @@ export const KIZILBAS = {
     {
       kademe: 3, sv: 7, ad: 'Kara Kanlı Sancakbeyi', rol: 'amiral', tip: 'buyuk',
       maxHp: 680, zirh: 9, bazHasar: 24, olcek: 1.38, altin: 2500, xp: 480, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
-      yelken: { paketId: null, float: 0.03 },
+      yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }
     }
   ]

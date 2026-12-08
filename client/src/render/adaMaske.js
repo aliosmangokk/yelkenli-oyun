@@ -5,7 +5,7 @@ const BLUR_PX = 6; // Kilitlenen keskin-yumuşak kıyı sığlık bulanıklığ�
 const KUCUK_EN = 640;
 
 // R: geniş raf, G: orta kum, B: keskin kıyı (256px Gaussian blur) + piksel-doğru 240px kuru kara ızgarası.
-export function adaMaskeUret(img, karli, tuval) {
+export function adaMaskeUret(img, karli, tuval, esik238 = false) {
   const W = 256;
   const oran = img.height / img.width;
   const iw = W / (1 + 2 * MPAY);
@@ -35,13 +35,18 @@ export function adaMaskeUret(img, karli, tuval) {
   kg.drawImage(img, 0, 0, kw, kh);
   const d = kg.getImageData(0, 0, kw, kh).data;
   const kara = new Uint8Array(kw * kh);
-  // shared/adaMaskeleri.js ile birebir kuru-kara kuralı (tropikal + kar-dostu eşik): dış şeffaf su yüzülebilir, kara kesin katı!
+  // shared/adaMaskeleri.js ile birebir kuru-kara kuralı: dış şeffaf su yüzülebilir, kara kesin katı!
   for (let i = 0; i < kara.length; i++) {
     const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
-    const acikSu = karli
-      ? (b > r + 24 && g > r + 18 && a < 245)
-      : (b > r + 14 && g > r + 10 && a < 245);
-    kara[i] = (a > 120 && !acikSu) ? 1 : 0;
+    if (esik238) {
+      const acikSu = (b > r + 10 && g > r + 6 && a < 248);
+      kara[i] = (a >= 238 && !acikSu) ? 1 : 0;
+    } else {
+      const acikSu = karli
+        ? (b > r + 24 && g > r + 18 && a < 245)
+        : (b > r + 14 && g > r + 10 && a < 245);
+      kara[i] = (a > 120 && !acikSu) ? 1 : 0;
+    }
   }
 
   const kucuk = tuval(KUCUK_EN, Math.round(KUCUK_EN * oran));

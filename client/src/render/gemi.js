@@ -1976,7 +1976,7 @@ NPC_KOYU_GOVDE.polygonOffset = true; NPC_KOYU_GOVDE.polygonOffsetFactor = 1; NPC
 export function dusmanGemisi(ana, stil = {}) {
   const sv = stil.sv || 1;
   const protoTip = stil.protoTip
-    || (stil.tip === 'boss' ? 'elit' : stil.tip === 'buyuk' ? (sv >= 6 ? 'amiral' : 'avci') : sv >= 4 ? 'kalyon' : sv >= 2 ? 'korvet' : 'salopa');
+    || (stil.tip === 'boss' ? 'elit' : stil.tip === 'buyuk' ? (sv >= 6 ? 'amiral' : 'avci') : sv >= 4 ? 'kalyon' : 'korvet');
   const yRenk = stil.yelken ?? 0xd8cdb8;
   const bRenk = stil.bayrak ?? 0xb3261e;
   const yHex = typeof yRenk === 'number' ? '#' + yRenk.toString(16).padStart(6, '0') : String(yRenk);

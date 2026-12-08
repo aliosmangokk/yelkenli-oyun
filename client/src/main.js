@@ -340,7 +340,7 @@ const env = envanterKur({
   },
   yelkenTakildi(esya, ilk) {
     yelkenFloatUygula(esya);
-    const aktM = GEMI_MODELLERI.find(x => x.id === (profil.veri.gemiModeli || 'salopa')) || GEMI_MODELLERI[0];
+    const aktM = GEMI_MODELLERI.find(x => x.id === (profil.veri.gemiModeli || 'korvet')) || GEMI_MODELLERI[0];
     const hedefBoya = gecerliAnaGemiBoyasiAl(aktM, esya);
     if (hedefBoya) govdeBoyaUygula(hedefBoya);
     if (!ilk) {
@@ -548,7 +548,7 @@ function topOzet(t) {
 function elitBoyaKodu() {
   if (cellatSancagiTakiliMi()) return 'zirhli|#16181d|#434852|#7d1218';
   const b = profil.veri.elitGovdeBoya;
-  if (!elitSinifGemiMi(profil.veri.gemiModeli || 'salopa') || !b) return '';
+  if (!elitSinifGemiMi(profil.veri.gemiModeli || 'korvet') || !b) return '';
   const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
   const g = hex(b.govde), d = hex(b.guverte), s = hex(b.serit || b.susleme);
   if (!g || !d || !s) return '';
@@ -571,7 +571,7 @@ function ekipmanPaketi() {
     aileKesilen: profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 },
     skiller: profil.veri.skiller || { '0': 1 },
     guverteler: profil.veri.guverteler || Array(GUVERTE_SAYISI).fill(0),
-    gemiModeli: profil.veri.gemiModeli || 'salopa',
+    gemiModeli: profil.veri.gemiModeli || 'korvet',
     barutAktif: etkinBarutAktifMi(),
     yelken: aktifYel?.temelRenk || '#dfd4bc',
     yelkenPaket: aktifYel?.gorselId || '',
@@ -1863,7 +1863,7 @@ function skorTabloCiz() {
         id: ag.id || 'ben',
         ad: profil.veri.ad || 'Kaptan',
         seviye: profil.veri.seviye || 1,
-        gemiModeli: profil.veri.gemiModeli || 'salopa',
+        gemiModeli: profil.veri.gemiModeli || 'korvet',
         yelkenPaket: env.takili.yelken?.paketId || '',
         yelkenFloat: env.takili.yelken?.float ?? 0.22,
         grupId: benimGrupId || '',
@@ -2620,7 +2620,7 @@ document.getElementById('adm-ada-olcek')?.addEventListener('click', () => {
 });
 document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.altin = 250; profil.veri.inci = 0; profil.veri.seviye = 1; profil.veri.xp = 0;
-  profil.veri.gemiModeli = 'salopa'; profil.veri.sahipGemiler = ['salopa'];
+  profil.veri.gemiModeli = 'korvet'; profil.veri.sahipGemiler = ['korvet'];
   profil.veri.sahipYelkenPaketleri = []; profil.veri.sahipYelkenKademeler = [];
   profil.veri.guverteler = Array(GUVERTE_SAYISI).fill(0);
   profil.veri.guverteCanlar = Array(GUVERTE_SAYISI).fill(0);

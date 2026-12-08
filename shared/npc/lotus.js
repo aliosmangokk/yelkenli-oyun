@@ -28,8 +28,8 @@ export const LOTUS = {
   kisaAd: 'Kara Lotus',
   harf: 'L',
   adaIdx: 2,
-  // Liman ağzı (dünya koordinatı · ada görselindeki koy ağzından kamera izdüşümüyle hesaplandı): Kara Falez koyu güneye açılır
-  limanX: -382, limanZ: 46,
+  // Unutulmuşların Adası · Ada 2 (Aztek Güneş Piramidi [-345, -45]) doğu-güneydoğu açık su koyu (>=30m açık su)
+  limanX: -262, limanZ: 15,
   devriyeMinR: 138,
   devriyeMaxR: 215,
   takipMaxR: 245,
@@ -97,7 +97,7 @@ export const LOTUS = {
 
 // Yalnız istemcinin çizdiği görünüm (statlara etkisi yoktur)
 export const LOTUS_GORUNUM = {
-  gemiTipleri: ['salopa', 'korvet', 'avci', 'elit'], // kademe sırasıyla → gemiTipleri.js
+  gemiTipleri: ['korvet', 'kalyon', 'avci', 'elit'], // kademe sırasıyla → gemiTipleri.js
   glbBoya: KARA_LOTUS_GRI,
   kademeGlbBoya: {
     1: KARA_LOTUS_GRI,

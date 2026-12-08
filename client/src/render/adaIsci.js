@@ -25,7 +25,7 @@ onmessage = async ({ data: { id, url, karli, onYukle } }) => {
   }
   try {
     const img = await createImageBitmap(await dosyaAl(url), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-    const m = adaMaskeUret(img, karli, tuval);
+    const m = adaMaskeUret(img, karli, tuval, String(url || '').includes('/unutulmuslar/'));
     m.kucuk = m.kucuk.transferToImageBitmap();
     postMessage({ id, veri: { ...m, img } }, [img, m.kucuk, m.kiyi.buffer, m.kara.buffer]);
   } catch (e) {

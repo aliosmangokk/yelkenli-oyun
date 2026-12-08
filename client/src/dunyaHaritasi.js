@@ -118,8 +118,8 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               <button type="button" class="atlas-durak${aktifId === 'map1' ? ' aktif' : ''}" style="left:26%;top:68%" data-harita-git="map1">
                 <span class="atlas-pin">⚓</span>
                 <span class="atlas-etiket">
-                  <b>1. Durak · Demir Taç Suları</b>
-                  <small>${aktifId === 'map1' ? 'Şu an buradasın' : 'Demir Taç Tersanesi · Açık'}</small>
+                  <b>1. Durak · Unutulmuşların Adası</b>
+                  <small>${aktifId === 'map1' ? 'Şu an buradasın' : 'Başkent Tersanesi · Açık'}</small>
                 </span>
               </button>
 
@@ -134,7 +134,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               <div class="atlas-durak bilinmeyen" style="left:87%;top:18%">
                 <span class="atlas-pin">?</span>
                 <span class="atlas-etiket">
-                  <b>3. Durak · Bilinmeyen Sular</b>
+                  <b>3. Durak · Demir Taç Suları</b>
                   <small>Sisler ardında (Yakında)</small>
                 </span>
               </div>
@@ -167,7 +167,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               <div class="atlas-aksiyonlar">
                 ${aktifId === 'map1'
                   ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="map2" ${kuzeyAcik ? '' : 'disabled'}>${kuzeyAcik ? '❄️ Buz Geçidi\'nden Kuzeye Yelken Aç' : `🔒 Önce ${HARITA_PARCALARI.length} Sancak Parçasını Topla (${toplananSay}/${HARITA_PARCALARI.length})`}</button>`
-                  : `<button type="button" class="ylk-aks-btn" data-harita-git="map1">⚓ Demir Taç Suları\'na Dön (1. Durak)</button>`}
+                  : `<button type="button" class="ylk-aks-btn" data-harita-git="map1">⚓ Unutulmuşların Adası'na Dön (1. Durak)</button>`}
                 <button type="button" class="ylk-filtre-btn" data-hikaye-oku>📜 Kuzey Efsanesini Oku</button>
               </div>
             </div>

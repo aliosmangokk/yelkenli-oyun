@@ -195,10 +195,10 @@ export function aileYelkenleriniTazele() {
   }
 }
 
-// Aile & kademeyi 6'lı modern gemi prototip havuzuna (salopa/korvet/kalyon/avci/amiral/elit) eşler — 0 ekstra geometri!
+// Aile & kademeyi 5'li modern gemi prototip havuzuna (korvet/kalyon/avci/amiral/elit) eşler — 0 ekstra geometri!
 function ailePrototipSec(aileId, kt) {
   const k = kt?.kademe || 1;
-  const tipler = AILE_GORUNUM[aileId]?.gemiTipleri || ['salopa', 'korvet', 'kalyon', 'avci', 'amiral', 'elit'];
+  const tipler = AILE_GORUNUM[aileId]?.gemiTipleri || ['korvet', 'kalyon', 'avci', 'amiral', 'elit'];
   return tipler[Math.min(tipler.length, k) - 1];
 }
 

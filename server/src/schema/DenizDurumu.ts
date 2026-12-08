@@ -14,7 +14,7 @@ export class KaptanSchema extends Schema {
   @type('uint16') korsanNami: number = 0;
   @type('uint16') maxHp: number = 120;
 
-  @type('string') gemiModeli: string = 'salopa';
+  @type('string') gemiModeli: string = 'korvet';
   @type('string') yelken: string = '#dfd4bc';
   @type('string') yelkenPaket: string = '';
   @type('float32') yelkenFloat: number = 0.22;

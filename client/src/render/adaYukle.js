@@ -27,7 +27,7 @@ async function anaPencerede(url, karli) {
   const img = new Image();
   img.src = url;
   await img.decode();
-  return { ...adaMaskeUret(img, karli, (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h })), img };
+  return { ...adaMaskeUret(img, karli, (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), String(url || '').includes('/unutulmuslar/')), img };
 }
 
 export function adaYukle(url, karli) {
