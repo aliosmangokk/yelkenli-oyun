@@ -27,7 +27,7 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 
-export const OYUN_SURUM = '3.9.8';
+export const OYUN_SURUM = '3.9.9';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -641,6 +641,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     s.guverteHasarEngel = ilkGuv.hasarEngel;
     s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde) / 100));
     s.hp = s.maxHp;
+    s.barutAktif = !!options?.barutAktif;
     schema.maxHp = s.maxHp;
     schema.muhur = s.sk.muhur || '';
 
@@ -824,6 +825,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.seciliRozet = GECERLI_ROZETLER.has(rz) ? rz : '';
       oy.schema.seciliRozet = oy.seciliRozet;
     }
+    if (veri.barutAktif !== undefined) {
+      oy.s.barutAktif = !!veri.barutAktif;
+    }
 
     if (veri.yelkenSpec && typeof veri.yelkenSpec === 'object') {
       const ys = {
@@ -926,7 +930,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       tz: r2(sonuc.tz),
       muhimmat: muh,
       agir: gercekYan === 0 && !sonuc.kademeSv,
+      barutlu: !!sonuc.barutlu,
       gulleTuketim: sonuc.gulleTuketim ?? 0,
+      barutTuketim: sonuc.barutTuketim ?? 0,
       tasarruf: !!sonuc.tasarruf,
       gulleler: gulleler.map((B: any) => ({
         ox: r2(B.ox),
@@ -968,6 +974,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     oy.otoSaldiri.hedefTip = hTip;
     oy.otoSaldiri.hedefId = hId;
     oy.otoSaldiri.muhimmat = gecerliMuhimmat(veri.muhimmat);
+    if (veri.barutAktif !== undefined) {
+      oy.s.barutAktif = !!veri.barutAktif;
+    }
     if (v2SpaceAktifMi()) {
       this.oyuncuOtoSaldiriAdim(oy, true);
     }
@@ -1102,6 +1111,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (!Number.isFinite(tx) || !Number.isFinite(tz)) return;
+    if (veri.barutAktif !== undefined) {
+      oy.s.barutAktif = !!veri.barutAktif;
+    }
     const muh = gecerliMuhimmat(veri.muhimmat);
     const istekYan = Number(veri.yan);
     const sid = ++this.salvoSeq;
@@ -2787,6 +2799,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             yakinKritik: !!(kritik && B.yakinMenzil),
             kalkan: r === 2,
             muhimmat: muh,
+            barutlu: !!B.barutlu,
             yeniHp: Math.max(0, Math.round(n.s.hp)),
             maxHp: n.tanim.maxHp,
             x: r2(B.px),
@@ -2853,6 +2866,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
               yakinKritik: !!(kritik && B.yakinMenzil),
               kalkan: r === 2,
               muhimmat: muh,
+              barutlu: !!B.barutlu,
               yeniHp: Math.max(0, Math.round(hOy.s.hp)),
               maxHp: Math.round(hOy.s.maxHp || 165),
               x: r2(B.px),

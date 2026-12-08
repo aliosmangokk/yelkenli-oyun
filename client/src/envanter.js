@@ -14,10 +14,12 @@ import topSv5Img from './assets/toplar/top_sv5.png';
 import guverteAhsapImg from './assets/guverte/guverte_ahsap.webp';
 import guverteInciImg from './assets/guverte/guverte_inci.webp';
 import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
+import barutImg from './assets/barut.webp';
+import barutSeffafImg from './assets/barut_seffaf.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi };
+export { barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -444,7 +446,7 @@ function govdeTamamla(e) {
   return { ...e, guverte: ref ? ref.guverte : e.govde };
 }
 
-export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, sesTak, ganimetBildir, canvasEl }) {
+export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, barutAktifAl, barutDegistir, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, portreGuncelle, floatVitrinResimUret, sesDusen, sesTak, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
@@ -1780,6 +1782,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   function gullelerCiz() {
     if (!gulleAlanEl) return;
     const c = profil?.veri?.cephane || {};
+    const barutStok = c.barut || 0;
+    const barutAcik = !!(barutAktifAl ? barutAktifAl() : profil?.veri?.barutAktif) && barutStok > 0;
     const hamAktif = aktifMuhimmatAl?.();
     const aktif = hamAktif === 'kar' ? 'kar' : hamAktif === 'zincir' ? 'zincir' : 'demir';
     const kartlar = [
@@ -1809,6 +1813,20 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       }
     ];
     gulleAlanEl.innerHTML = `
+      <div class="env-bolum-ad">Kara Barut Takviyesi (Atış Efektini &amp; Hasarı +%10 Artırır)</div>
+      <div class="eg-kart barut${barutAcik ? ' aktif' : ''}" style="margin-bottom:4px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="eg-kart-ikon"><img src="${barutImg}" alt="Kara Barut"></div>
+          <div style="flex:1;min-width:0">
+            <div class="eg-ust"><b>Kara Barut [1]</b><span class="eg-stok">Stok: ${barutStok}</span></div>
+            <div class="eg-aciklama" style="margin-top:4px">Açıkken tüm top atışları <b>+%10 daha fazla</b> vurur, namlu alevi &amp; kor izi güçlenir ve hasarın yanında Barut simgesi görünür. Atış başına kullanılan gülle kadar barut harcar.</div>
+          </div>
+        </div>
+        <div class="eg-alt">
+          <span class="eg-ipucu">Kısayol: [1] veya Alt Bar 1. Kutu · Mağaza [B] → İkmal</span>
+          <button type="button" class="eg-btn${barutAcik ? ' secili' : ''}" id="btn-env-barut" ${barutStok <= 0 && !barutAcik ? 'disabled' : ''}>${barutAcik ? '🔥 Barut Açık (+%10)' : barutStok <= 0 ? 'Barut Yok' : 'Barutu Aç'}</button>
+        </div>
+      </div>
       <div class="env-bolum-ad">Cephane &amp; Gülle Seçimi (Tıkla → Aktif Top Mühimmatını Değiştir)</div>
       <div class="eg-liste">
         ${kartlar.map(k => {
@@ -1824,6 +1842,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
           </div>`;
         }).join('')}
       </div>`;
+    gulleAlanEl.querySelector('#btn-env-barut')?.addEventListener('click', () => {
+      barutDegistir?.();
+      gullelerCiz();
+    });
     gulleAlanEl.querySelectorAll('[data-env-muh]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tur = btn.dataset.envMuh;

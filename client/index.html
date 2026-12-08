@@ -69,33 +69,6 @@ input[type="text"],textarea{cursor:text !important}
 #market-ust-btn .mk-ust{font:700 11px/1 var(--serif);letter-spacing:1.2px;color:#cfb27c;text-transform:uppercase;text-shadow:0 1px 2px #000}
 #market-ust-btn .mk-ad{font:700 18px/1 var(--serif);letter-spacing:1.15px;color:#ffe8a8;text-shadow:0 2px 4px #000}
 
-/* ---- Market & Satın Alma Penceresi ---- */
-#market-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:19;
-  width:min(940px,94vw);height:min(640px,86vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
-  background:linear-gradient(180deg,rgba(26,20,14,.98),rgba(11,9,7,.99));
-  border:2px solid #b59154;outline:2px solid #090705;
-  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 26px 70px rgba(0,0,0,.95);
-  transition:opacity .18s,transform .18s}
-#market-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-#market-bakiye{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;
-  background:rgba(12,9,6,.88);border-bottom:1px solid rgba(186,148,84,.32)}
-.mk-bak-sol{font:600 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbb894}
-.mk-bak-sag{display:flex;align-items:center;gap:14px;font:700 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-.mk-bak-hap{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:3px;
-  background:rgba(22,16,10,.92);border:1px solid rgba(196,156,88,.45);color:#ffe6a3}
-.mk-bak-hap.inci{background:rgba(12,28,38,.92);border-color:rgba(110,204,236,.5);color:#9ceeff}
-#market-icerik{flex:1;overflow-y:auto;padding:22px;display:flex;align-items:center;justify-content:center}
-.mk-hazir-vitrin{max-width:520px;width:100%;padding:28px 26px;border-radius:5px;text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-  background:repeating-linear-gradient(2deg,rgba(255,212,142,.022) 0 2px,transparent 2px 8px),linear-gradient(180deg,rgba(36,26,17,.94),rgba(15,11,7,.96));
-  border:1.5px solid rgba(204,162,90,.48);box-shadow:0 16px 40px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,232,174,.24)}
-.mk-hazir-arma{width:72px;height:72px;border-radius:6px;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 38%,#52391a 0%,#24180b 62%,#0e0904 100%);
-  border:2px solid #e6be6c;box-shadow:0 8px 22px rgba(0,0,0,.85),0 0 18px rgba(240,190,82,.26)}
-.mk-hazir-arma svg{width:50px;height:50px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.95))}
-.mk-hazir-vitrin h3{font:700 17px/1.25 var(--serif);color:#ffe6a6;letter-spacing:.4px}
-.mk-hazir-vitrin p{font:500 12.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbbba0}
-
 /* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
 #yetenekler{position:fixed;top:68px;left:14px;display:flex;gap:11px;pointer-events:none;z-index:9}
 .yet{position:relative;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -225,6 +198,7 @@ input[type="text"],textarea{cursor:text !important}
 .aaa-rozet.kalkan{background:rgba(40,145,175,.35);border:1px solid #6be6ff;color:#b8f6ff}
 .aaa-rozet.tamir{background:rgba(34,135,88,.35);border:1px solid #6effb8;color:#c2ffe0}
 .aaa-rozet.hiz{background:rgba(168,54,32,.38);border:1px solid #ff9470;color:#ffd0be}
+.aaa-rozet.barut{background:linear-gradient(180deg,rgba(148,58,14,.62),rgba(68,22,6,.75));border:1px solid #ffad48;color:#ffe6b2;box-shadow:0 0 8px rgba(255,142,40,.4)}
 .aaa-rozet.acik{display:inline-block}
 .aaa-oluk{position:relative;height:11px;border-radius:1px;overflow:hidden;
   background:linear-gradient(180deg,#080706,#161310 55%,#0c0a08);
@@ -508,6 +482,12 @@ input[type="text"],textarea{cursor:text !important}
 .alt-kutu:hover{border-color:#f5d27a;transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.92),0 0 16px rgba(240,192,94,.36),inset 0 0 12px rgba(240,192,94,.16)}
 .alt-kutu.secili{border-color:#ffd878;box-shadow:0 0 18px rgba(255,204,88,.58),inset 0 0 0 1px rgba(255,235,175,.55)}
 .alt-kutu.tamir.aktif,.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
+.alt-kutu.barut img.alt-resim{filter:saturate(.45) brightness(.72);transition:transform .18s ease,filter .18s ease}
+.alt-kutu.barut:hover img.alt-resim{filter:saturate(.85) brightness(.95)}
+.alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);animation:barutNabiz .95s ease-in-out infinite alternate}
+.alt-kutu.barut.barut-acik img.alt-resim{filter:saturate(1.08) brightness(1.06)}
+.alt-kutu.barut.barut-acik .alt-etiket{color:#ffe5a8;text-shadow:0 0 6px rgba(255,146,36,.95),0 1px 2px #000}
+@keyframes barutNabiz{from{box-shadow:0 0 12px rgba(255,132,36,.52),inset 0 0 10px rgba(255,146,44,.26)}to{box-shadow:0 0 24px rgba(255,168,58,.92),inset 0 0 16px rgba(255,174,66,.46)}}
 .alt-kutu.doluyor{border-color:#4c4338}
 .alt-kutu.doluyor img.alt-resim,.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.42)}
 .alt-kutu.doluyor .yet-yay{opacity:1;z-index:3}
@@ -1067,10 +1047,14 @@ input[type="text"],textarea{cursor:text !important}
 /* ---- Korsan Temalı 18. yy Gravür Hasar & Kritik Gösterimi ---- */
 #hasar-katman{position:fixed;inset:0;pointer-events:none;z-index:24;overflow:hidden}
 .h-yazi{position:fixed;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;
+  display:inline-flex;align-items:center;gap:6px;
   font:400 28px/1 var(--korsan);letter-spacing:1.1px;font-variant-numeric:tabular-nums;
   color:#f7ebd0;
   text-shadow:0 2px 0 #160a05,-1.5px -1.5px 0 #160a05,1.5px -1.5px 0 #160a05,-1.5px 1.5px 0 #160a05,1.5px 1.5px 0 #160a05,0 5px 12px rgba(0,0,0,.94);
   animation:sinematikHasar 1.38s cubic-bezier(.18,.84,.32,1) forwards}
+.h-yazi.barutlu{color:#ffe296;text-shadow:0 2.5px 0 #1e0a02,-1.6px -1.6px 0 #1e0a02,1.6px -1.6px 0 #1e0a02,-1.6px 1.6px 0 #1e0a02,1.6px 1.6px 0 #1e0a02,0 0 16px rgba(255,142,36,.9),0 5px 12px rgba(0,0,0,.96)}
+.h-barut-ikon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 0 #180702) drop-shadow(0 0 10px rgba(255,136,28,.86)) drop-shadow(0 4px 8px rgba(0,0,0,.95))}
+.h-yazi.kritik .h-barut-ikon{width:42px;height:42px}
 .h-yazi.alinan{font-size:25px;color:#f27668}
 .h-yazi.odul{font:700 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.2px;color:#ffd970;
   animation:sinematikOdulUcus 3.45s cubic-bezier(.16,.84,.28,1) forwards;z-index:25}
@@ -1299,15 +1283,23 @@ input[type="text"],textarea{cursor:text !important}
 .ylk-bag.acik .ylk-bag-hat{border:none;background:linear-gradient(90deg,var(--renk,#ffbe52),#ffe28a);box-shadow:0 0 8px var(--renk,#ffbe52)}
 .ylk-bag small{font:800 10px/1 -apple-system,sans-serif;color:#7e6d53}
 .ylk-bag.acik small{color:#ffe28a}
-/* Tersane Gemi Kartları: Yelken sistemindeki ideal V1 Arayüz ölçeği (tam genişlik + büyük kare portre) */
-.ylk-track.gemi-track{gap:8px;padding:12px 4px 14px}
-.ylk-track.gemi-track .ylk-kart{flex:1 1 198px;min-width:190px;width:auto;padding:12px 11px 13px}
-.ylk-track.gemi-track .ylk-kare{width:136px;height:136px}
-.ylk-track.gemi-track .ylk-kare img{transform:scale(1.28)}
-.ylk-track.gemi-track .ylk-ad{font-size:14px;margin-top:9px}
+/* Tersane Gemi & İtem Kartları: 4 sütunlu dengeli V1 Arayüz ölçeği (512×330 yatay gemi portresi kırpılmadan tam oturur!) */
+.ter-v1-duzen{min-height:100%;display:flex;flex-direction:column;gap:10px}
+.ylk-track.gemi-track{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 2px;overflow:visible}
+@media (max-width:860px){.ylk-track.gemi-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ylk-track.gemi-track .ylk-kart{width:auto;min-width:0;padding:10px 10px 11px}
+.ylk-track.gemi-track .ylk-kare{width:100%;height:auto;aspect-ratio:512 / 330}
+.ylk-track.gemi-track .ylk-kare img{transform:none;object-fit:cover}
+.ylk-track.gemi-track .ylk-ad{font-size:13.5px;margin-top:8px}
 .ylk-track.gemi-track .ylk-alt{font-size:11px;margin-top:3px}
+.ylk-track.item-track{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 2px;overflow:visible}
+@media (max-width:860px){.ylk-track.item-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ylk-track.item-track .ylk-kart{width:auto;min-width:0;padding:11px 12px 12px}
+.ylk-track.item-track .ylk-kare{width:112px;height:112px}
+.ylk-track.item-track .ylk-ad{font-size:13.5px;margin-top:9px}
+.ylk-track.item-track .ylk-alt{font-size:11.5px;margin-top:4px;min-height:28px;display:flex;align-items:center;justify-content:center}
 /* V1 Arayüz Alt Barok Pirinç Detay & Aksiyon Çubuğu (Yetenek / Yelken / Tersane %100 Birleşik Dil!) */
-.ylk-detay{position:relative;margin-top:auto;padding:14px 18px;border-radius:6px;display:flex;align-items:center;gap:15px;
+.ylk-detay{position:relative;margin-top:auto;padding:13px 16px;border-radius:6px;display:flex;align-items:center;gap:15px;
   background:radial-gradient(ellipse at 10% 50%,rgba(255,165,64,.15),transparent 42%),linear-gradient(180deg,#21160e 0%,#120c08 60%,#0b0705 100%);
   border:2px solid #b58d4b;box-shadow:inset 0 1px 0 rgba(255,228,158,.48),inset 0 -1px 0 rgba(120,86,38,.45),0 12px 32px rgba(0,0,0,.9),0 0 0 2.5px #0e0906,0 0 0 4px rgba(168,130,68,.48)}
 .ylk-det-arma{position:absolute;left:50%;top:-13px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;
@@ -1315,8 +1307,8 @@ input[type="text"],textarea{cursor:text !important}
 .ylk-detay-kare{position:relative;width:88px;height:88px;border-radius:6px;overflow:hidden;flex-shrink:0;border:2.5px solid var(--renk,#ffe28a);background:#0d0907;
   box-shadow:0 0 16px color-mix(in srgb,var(--renk,#ffe28a) 40%,transparent)}
 .ylk-detay-kare img{width:100%;height:100%;object-fit:cover;display:block}
-.ylk-detay.gemi-detay .ylk-detay-kare{width:108px;height:108px}
-.ylk-detay.gemi-detay .ylk-detay-kare img{transform:scale(1.24)}
+.ylk-detay.gemi-detay .ylk-detay-kare{width:168px;height:108px}
+.ylk-detay.gemi-detay .ylk-detay-kare img{transform:none;object-fit:cover}
 .ylk-detay-orta{flex:1;min-width:0}
 .ylk-detay-bas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .ylk-detay-bas b{font:700 17px/1.15 var(--v1-serif);color:#ffe7a2;text-shadow:0 1px 3px #000}
@@ -1722,6 +1714,12 @@ input[type="text"],textarea{cursor:text !important}
 .eg-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .eg-kart{display:flex;flex-direction:column;gap:8px;padding:13px 14px;border-radius:5px;border:1.5px solid #7c623d;background:linear-gradient(180deg,#241b13,#120d09);box-shadow:inset 0 1px 0 rgba(255,228,166,.16),0 6px 16px rgba(0,0,0,.48)}
 .eg-kart.kar{border-color:rgba(124,226,255,.52);background:linear-gradient(180deg,#142836,#0b161f)}
+.eg-kart.barut{border-color:rgba(255,168,72,.52);background:linear-gradient(180deg,#2c190d,#150b06)}
+.eg-kart.barut.aktif{border-color:#ffc45c;box-shadow:0 0 18px rgba(255,152,48,.38),inset 0 0 0 1px rgba(255,220,148,.32)}
+.eg-kart.barut .eg-ust b{color:#ffd892}
+.eg-kart.barut .eg-stok{border-color:rgba(255,176,84,.55);color:#ffd27d}
+.eg-kart-ikon{width:52px;height:52px;flex-shrink:0;border-radius:4px;overflow:hidden;border:1.5px solid #9e7640;background:#070b10;box-shadow:0 4px 10px rgba(0,0,0,.75)}
+.eg-kart-ikon img{width:100%;height:100%;object-fit:cover;display:block}
 .eg-kart.aktif{border-color:#ffd878;box-shadow:0 0 16px rgba(255,212,116,.32),inset 0 0 0 1px rgba(255,234,178,.3)}
 .eg-kart.kar.aktif{border-color:#82ecff;box-shadow:0 0 18px rgba(120,232,255,.38),inset 0 0 0 1px rgba(176,244,255,.3)}
 .eg-ust{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1954,7 +1952,7 @@ input[type="text"],textarea{cursor:text !important}
   </div>
   <div class="mh-alt">
     <button class="mh-btn" id="btn-gemiler" title="Heybetli Gemi Vitrini & Satın Al (B)">⚓ Gemiler</button>
-    <button class="mh-btn" id="btn-tersane" title="Tersane & Mağaza (B)">Mağaza [B]</button>
+    <button class="mh-btn" id="btn-tersane" title="Tersane — Oyun İçi İtemler &amp; İkmal (B)">💣 İtemler [B]</button>
   </div>
   <button class="mh-btn" id="btn-atlas" style="width:100%;border-color:#7adfff;color:#d6f6ff;background:linear-gradient(180deg,#16384b,#0b1e2a)" title="Büyük Dünya Haritası & Kuzey Seferi (M)">🧭 Dünya Haritası [M]</button>
   <button class="mh-btn" id="btn-kral-tablo" style="width:100%;border-color:#e38a6b;color:#ffe6d8;background:linear-gradient(180deg,#4a1914,#210a08)" title="Canlı PvP & Kral Katili Sıralaması (Tab)">🗡️ Kral Katili [Tab]</button>
@@ -1984,7 +1982,7 @@ input[type="text"],textarea{cursor:text !important}
 </div>
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
-<button id="liman-btn">⚓ Demir Taç Tersanesi &amp; Mağaza [B]</button>
+<button id="liman-btn">⚓ Demir Taç Tersanesi [B]</button>
 
 <!-- Admin Ada Ölçekleyici (Teker teker ada seç, metre bazlı büyüt/küçült, kaydet & kodu kopyala) -->
 <div id="ada-olcek-panel">
@@ -2028,6 +2026,7 @@ input[type="text"],textarea{cursor:text !important}
   <div class="aaa-bar-ust">
     <span id="oy-kaptan-ad">SANCAK GEMİSİ</span>
     <span class="aaa-durum">
+      <span class="aaa-rozet barut" id="oy-rozet-barut">Barut +%10</span>
       <span class="aaa-rozet hiz" id="oy-rozet-hiz">Hız -%15</span>
       <span class="aaa-rozet kalkan" id="oy-rozet-kalkan">Kalkan</span>
       <span class="aaa-rozet tamir" id="oy-rozet-tamir">Tamir</span>
@@ -2093,9 +2092,16 @@ input[type="text"],textarea{cursor:text !important}
   </svg>
 
   <div class="alt-slotlar">
-  <!-- 1: KALKAN [1] -->
-  <div class="alt-kutu" id="alt-kalkan" title="1: Savunma Kalkanı (%65 hasar azaltma · İlk 0.75 sn Kusursuz Siper %85)">
+  <!-- 1: BARUT [1] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
+  <div class="alt-kutu barut" id="alt-barut" title="1: Kara Barut (Tıkla veya [1] → Aç/Kapat · Açıkken atışlar +%10 Barutlu Hasar vurur ve atış efektini güçlendirir)">
     <span class="alt-no">1</span>
+    <span class="alt-stok" id="stok-barut">60</span>
+    <img class="alt-resim" id="alt-barut-img" alt="Kara Barut">
+    <span class="alt-etiket">Barut</span>
+  </div>
+  <!-- 2: KALKAN [2] -->
+  <div class="alt-kutu" id="alt-kalkan" title="2: Savunma Kalkanı (%65 hasar azaltma · İlk 0.75 sn Kusursuz Siper %85)">
+    <span class="alt-no">2</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
@@ -2105,9 +2111,9 @@ input[type="text"],textarea{cursor:text !important}
     <div class="yet-sure"></div>
     <span class="alt-etiket">Kalkan</span>
   </div>
-  <!-- 2: MAYIN [2] -->
-  <div class="alt-kutu" id="alt-fici" title="2: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
-    <span class="alt-no">2</span>
+  <!-- 3: MAYIN [3] -->
+  <div class="alt-kutu" id="alt-fici" title="3: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
+    <span class="alt-no">3</span>
     <span class="alt-stok" id="stok-fici">2</span>
     <svg viewBox="0 0 44 44" fill="none">
       <circle cx="22" cy="23" r="9.5" stroke="#f2cf7e" stroke-width="2.2"/>
@@ -2129,7 +2135,7 @@ input[type="text"],textarea{cursor:text !important}
     <span class="alt-etiket">Yetenek</span>
   </div>
   <!-- 4: TERSANE [B] (Orijinal Altın Çapa İkonu Korundu!) -->
-  <div class="alt-kutu" id="alt-magaza" title="Tersane &amp; Mağaza (B)">
+  <div class="alt-kutu" id="alt-magaza" title="Tersane — Oyun İçi Gemiler, Güverteler, Toplar &amp; İtemler (B)">
     <span class="alt-no">B</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
@@ -2227,49 +2233,18 @@ input[type="text"],textarea{cursor:text !important}
 
 <div id="tersane-panel">
   <div class="env-ust">
-    <div class="env-ust-sol"><b>Tersane &amp; Mağaza</b><small>[B]</small></div>
+    <div class="env-ust-sol"><b>Market &amp; Tersane</b><small>[B]</small></div>
     <div id="ter-sekmeler">
       <button class="aktif" data-sekme="gemiler">⚓ Gemiler</button>
       <button data-sekme="guverte">🛡 Güverteler</button>
       <button data-sekme="yelken">★ Elit Yelkenler</button>
       <button data-sekme="toplar">⚔ Toplar</button>
-      <button data-sekme="ikmal">İkmal &amp; Satış</button>
+      <button data-sekme="ikmal">💣 İtemler</button>
     </div>
     <button id="ter-kapat" class="ter-btn" title="Kapat (B / ESC)">✕</button>
   </div>
   <div id="ter-bakiye"></div>
   <div id="ter-icerik"></div>
-</div>
-
-<!-- Orta Üstten Açılan Market & Satın Alma Penceresi -->
-<div id="market-panel">
-  <div class="env-ust">
-    <div class="env-ust-sol"><b>Market &amp; Satın Alma</b></div>
-    <button id="market-kapat" class="ter-btn" title="Kapat (ESC)">✕</button>
-  </div>
-  <div id="market-bakiye">
-    <span class="mk-bak-sol">İmparatorluk Tedarik &amp; Özel Paket Satın Alma Merkezi</span>
-    <div class="mk-bak-sag">
-      <span class="mk-bak-hap"><span id="mk-altin-val">250</span> Altın</span>
-      <span class="mk-bak-hap inci"><span id="mk-inci-val">0</span> İnci</span>
-    </div>
-  </div>
-  <div id="market-icerik">
-    <div class="mk-hazir-vitrin">
-      <div class="mk-hazir-arma">
-        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <circle cx="24" cy="24" r="17.5" stroke="#e8b656" stroke-width="1.6" stroke-dasharray="4 2.5" opacity=".78"/>
-          <path d="M24 9 V37 M16 37 H32" stroke="#f0c76e" stroke-width="2.3" stroke-linecap="round"/>
-          <path d="M11 16 C16 14.5 20 15.5 24 14 C28 15.5 32 14.5 37 16" stroke="#f0c76e" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M11 16 L7.5 25.5 H14.5 Z M37 16 L33.5 25.5 H40.5 Z" stroke="#ffe9ad" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M6.5 25.5 C6.5 28.5 15.5 28.5 15.5 25.5 Z M32.5 25.5 C32.5 28.5 41.5 28.5 41.5 25.5 Z" fill="#e8b656"/>
-          <circle cx="24" cy="13.5" r="3" fill="#7ee6ff" stroke="#fff3c4" stroke-width="1.3"/>
-        </svg>
-      </div>
-      <h3>İmparatorluk Market &amp; Satın Alma</h3>
-      <p>Özel İnci, Altın ve Kaptan Paketleri satın alma seçenekleri bu bölümde yer alacak.</p>
-    </div>
-  </div>
 </div>
 
 <!-- Sinematik Kaptan Giriş Ekranı -->

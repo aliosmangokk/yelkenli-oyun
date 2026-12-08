@@ -53,6 +53,7 @@ export function gulleHavuzKur(S) {
       muhimmat: 'demir',
       muhTip: MUH_DEMIR,
       agir: false,
+      barutlu: false,
       sahip: 'p',
       dusmanAtisi: false,
       sid: 0,
@@ -118,6 +119,7 @@ export function gulleHavuzKur(S) {
     B.muhimmat = veri.muhimmat || 'demir';
     B.muhTip = muhTipBul(B.muhimmat);
     B.agir = !!veri.agir;
+    B.barutlu = !!veri.barutlu;
     B.sahip = veri.sahip || 'p';
     B.dusmanAtisi = !!veri.dusmanAtisi;
     B.sid = veri.sid || 0;
@@ -232,8 +234,8 @@ export function gulleHavuzKur(S) {
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
-        // Normal gülle +%15 büyütüldü (1.15×); Kar Güllesi kendi kalibreli boyutunu (1.69×) korur
-        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : 1.15);
+        // Normal gülle +%15 büyütüldü (1.15×); Barutlu gülle biraz daha kalibreli (1.26×); Kar Güllesi kendi kalibreli boyutunu (1.69×) korur
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.barutlu ? 1.26 : 1.15);
         _me[0] = sc; _me[1] = 0;  _me[2] = 0;  _me[3] = 0;
         _me[4] = 0;  _me[5] = sc; _me[6] = 0;  _me[7] = 0;
         _me[8] = 0;  _me[9] = 0;  _me[10] = sc; _me[11] = 0;
