@@ -265,18 +265,12 @@ void main(){
       ySrc.connect(yLp); yLp.connect(yagmurGain); yagmurGain.connect(anaGain);
       ySrc.start();
 
-      // Palmiye ve yağmur ormanı yaprak hışırtısı (LFO rüzgâr dalgası)
+      // Palmiye ve yağmur ormanı yaprak hışırtısı (yumuşak sabit lowpass — sürekli ıslık/ötme yapan LFO bandpass yok)
       const oSrc = sesCtx.createBufferSource();
       oSrc.buffer = pinkBuf;
       oSrc.loop = true;
       const oFilt = sesCtx.createBiquadFilter();
-      oFilt.type = 'bandpass'; oFilt.frequency.value = 540; oFilt.Q.value = 1.4;
-      const lfo = sesCtx.createOscillator();
-      lfo.frequency.value = 0.16;
-      const lfoG = sesCtx.createGain();
-      lfoG.gain.value = 260;
-      lfo.connect(lfoG); lfoG.connect(oFilt.frequency);
-      lfo.start();
+      oFilt.type = 'lowpass'; oFilt.frequency.value = 620; oFilt.Q.value = 0.45;
       yaprakGain = sesCtx.createGain();
       yaprakGain.gain.value = 0.0;
       oSrc.connect(oFilt); oFilt.connect(yaprakGain); yaprakGain.connect(anaGain);
@@ -290,7 +284,8 @@ void main(){
   function sesCarpanAl() {
     const a = typeof sesAyarAl === 'function' ? sesAyarAl() : null;
     if (!a || !a.acik) return 0;
-    return Math.max(0, Math.min(1.2, (a.ana ?? 0.92) * (a.ortam ?? 1.0)));
+    const ortamC = (typeof a.ortam === 'number' && a.ortam > 0) ? a.ortam : 0.85;
+    return Math.max(0, Math.min(1.2, (a.ana ?? 0.92) * ortamC));
   }
 
   function gokGurultusuCal(siddet = 0.8, sert = false) {
@@ -391,19 +386,18 @@ void main(){
     sonKusTip = tip;
 
     if (tip === 0) {
-      // 1) Kızıl Ara Papağanı kısa çift çağrı
+      // 1) Yumuşak tropikal çift cıvıltı (sert testere dalgası kaldırıldı, çok kısa ve doğal)
       for (let k = 0; k < 2; k++) {
-        const t0 = simdi + k * 0.20;
+        const t0 = simdi + k * 0.14;
         const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sawtooth';
-        const bp = sesCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1580; bp.Q.value = 2.6;
-        const baz = 980 + Math.random() * 320;
+        osc.type = 'sine';
+        const baz = 1520 + Math.random() * 260;
         osc.frequency.setValueAtTime(baz, t0);
-        osc.frequency.exponentialRampToValueAtTime(baz * 1.38, t0 + 0.065);
-        osc.frequency.exponentialRampToValueAtTime(baz * 0.78, t0 + 0.14);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.024, t0 + 0.025); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.155);
-        osc.connect(bp); bp.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.165);
+        osc.frequency.exponentialRampToValueAtTime(baz * 1.24, t0 + 0.055);
+        osc.frequency.exponentialRampToValueAtTime(baz * 0.92, t0 + 0.11);
+        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.017, t0 + 0.014); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.12);
+        osc.connect(g); g.connect(anaGain);
+        osc.start(t0); osc.stop(t0 + 0.13);
       }
     } else if (tip === 1) {
       // 2) Amazon Flüt Kuşu — kısa 3 notalı ıslık
@@ -483,7 +477,7 @@ void main(){
   let gurultuSiddet = 0.75;
   let bulutKararma = 0.42;
   let damlaSesTimer = 0.1;
-  let kusSesTimer = 2.8;
+  let kusSesTimer = 6.5;
   let saganakDalgaT = 0;
   let saganakSonrasiSisT = 0;
   let sisOran = 0;
@@ -529,7 +523,7 @@ void main(){
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();
-          kusSesTimer = 2.4 + Math.random() * 3.8;
+          kusSesTimer = 9.0 + Math.random() * 11.0;
         }
         if (gurultuGecikme > 0) {
           gurultuGecikme -= dt;
