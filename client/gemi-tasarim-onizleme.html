@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 Özgün Gemi Tasarımı — Kabaca Önizleme & Google Flow Promptları</title>
+<style>
+  :root {
+    --bg: #0c1016;
+    --panel: #15120f;
+    --panel2: #1c1712;
+    --border: #7a5c30;
+    --gold: #e8be63;
+    --gold-soft: #cbb07a;
+    --text: #efe5cf;
+    --muted: #a99b80;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #152533 0%, #0b0e14 68%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  /* Üst Kontrol Çubuğu — V1 Ahşap & Pirinç Dili */
+  .ust-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(180deg, rgba(24,18,13,.97), rgba(16,12,9,.96));
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 8px 28px rgba(0,0,0,.55);
+    padding: 12px 20px;
+  }
+  .ust-satir {
+    max-width: 1540px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .baslik-blok h1 {
+    margin: 0; font: 700 20px/1.15 var(--serif); color: var(--gold); letter-spacing: .3px;
+  }
+  .baslik-blok p {
+    margin: 3px 0 0; font-size: 12px; color: var(--muted);
+  }
+  .kontroller {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .btn {
+    appearance: none; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 5px;
+    background: linear-gradient(180deg, #2a2016, #1a130d);
+    color: var(--text); font: 600 12px/1 var(--sans);
+    padding: 8px 12px; transition: .15s ease;
+  }
+  .btn:hover { border-color: var(--gold); color: #fff; background: linear-gradient(180deg, #3a2b1c, #231910); }
+  .btn.aktif {
+    border-color: var(--gold); color: #191208;
+    background: linear-gradient(180deg, #f3ce74, #c59132);
+    box-shadow: 0 0 12px rgba(232,190,99,.32);
+  }
+  .btn.turkuaz {
+    border-color: #4aa9bf; color: #dcf8ff;
+    background: linear-gradient(180deg, #174457, #0e2a38);
+  }
+  .btn.turkuaz:hover { border-color: #7ee4ff; background: linear-gradient(180deg, #1e5972, #12374a); }
+
+  /* İkinci Alt Çubuk: Filtreler + Canlı Oran Kaydırıcıları */
+  .alt-satir {
+    max-width: 1540px; margin: 10px auto 0; padding-top: 10px;
+    border-top: 1px solid rgba(122,92,48,.35);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .filtreler { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kaydiricilar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--gold-soft); }
+  .kaydirici-kutu { display: flex; align-items: center; gap: 6px; }
+  .kaydirici-kutu input[type=range] { width: 92px; accent-color: #e8be63; cursor: pointer; }
+  .kaydirici-kutu b { color: var(--gold); font-variant-numeric: tabular-nums; min-width: 34px; }
+
+  /* 20 Kart Izgarası */
+  .izgara {
+    max-width: 1540px; margin: 18px auto 44px; padding: 0 20px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(355px, 1fr)); gap: 16px;
+  }
+
+  .kart {
+    background: linear-gradient(180deg, #1a1510 0%, #120f0c 100%);
+    border: 1.5px solid rgba(138,105,54,.58);
+    border-radius: 9px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 10px 26px rgba(0,0,0,.45);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .kart:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 14px 32px rgba(0,0,0,.62);
+  }
+  .kart.favori {
+    border-color: #7ee4ff;
+    box-shadow: 0 0 0 1px rgba(126,228,255,.45), 0 12px 30px rgba(0,0,0,.55);
+  }
+
+  .sahne-sar {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #103242; overflow: hidden;
+    border-bottom: 1px solid rgba(138,105,54,.45);
+  }
+  .sahne-sar canvas { width: 100%; height: 100%; display: block; }
+
+  .no-rozet {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(14,11,8,.84); border: 1px solid rgba(232,190,99,.65);
+    color: var(--gold); font: 700 12px/1 var(--serif);
+    padding: 4px 8px; border-radius: 4px; font-variant-numeric: tabular-nums;
+  }
+  .etiket-rozet {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(12,18,24,.82); border: 1px solid rgba(170,196,214,.35);
+    color: #d6e9f5; font: 600 11px/1 var(--sans);
+    padding: 4px 8px; border-radius: 4px;
+  }
+  .oran-rozet {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(14,11,8,.82); border: 1px solid rgba(196,154,74,.42);
+    color: #f4d996; font: 600 11px/1 var(--sans);
+    padding: 4px 7px; border-radius: 4px; font-variant-numeric: tabular-nums;
+  }
+
+  .govde {
+    padding: 12px 14px 13px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+  }
+  .kart-ust {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .kart-ad {
+    margin: 0; font: 700 16px/1.2 var(--serif); color: var(--gold);
+  }
+  .kart-en {
+    font-size: 11px; color: #9c8f76; margin-top: 2px;
+  }
+  .palet { display: flex; gap: 4px; padding-top: 2px; }
+  .renk-nokta {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.35);
+  }
+  .ozet {
+    margin: 0; font-size: 12px; line-height: 1.45; color: #ddd2bc;
+    flex: 1;
+  }
+  .aksiyonlar {
+    display: flex; gap: 6px; margin-top: 2px;
+  }
+  .aksiyonlar .btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 11.5px; }
+  .aksiyonlar .btn.fav-btn { flex: 0 0 38px; padding: 7px 0; font-size: 13px; }
+  .aksiyonlar .btn.kopyalandi {
+    border-color: #6effb8; color: #0a2015;
+    background: linear-gradient(180deg, #86ffca, #3fd18b);
+  }
+
+  .prompt-kutu {
+    display: none;
+    margin-top: 4px; padding: 9px 10px;
+    background: #0d0b09; border: 1px solid rgba(138,105,54,.45); border-radius: 5px;
+    font: 400 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #d7c9ab; max-height: 170px; overflow-y: auto; white-space: pre-wrap;
+    user-select: all;
+  }
+  .prompt-kutu.acik { display: block; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: linear-gradient(180deg, #1d4a3a, #102b22);
+    border: 1px solid #6effb8; color: #e2fff1;
+    padding: 10px 16px; border-radius: 6px; font: 600 12.5px/1.2 var(--sans);
+    box-shadow: 0 10px 26px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease;
+  }
+  .toast.gorunur { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="ust-bar">
+  <div class="ust-satir">
+    <div class="baslik-blok">
+      <h1>⚓ 20 Özgün Gemi Tasarımı — Kabaca Önizleme &amp; Google Flow Promptları</h1>
+      <p>Yeni oran standardı: <b>Alçak/İnce Borda Duvarı</b> + <b>Devasa Çıkık Top Bataryaları (2.6×)</b> + <b>Uzun Öne Uzanan Pruva</b> · Her kartta tek tıkla 4K 16:9 Flow promptu</p>
+    </div>
+    <div class="kontroller">
+      <button class="btn aktif" id="mod-iso" type="button">3/4 İzometrik (Flow Açısı)</button>
+      <button class="btn" id="mod-oyun" type="button">55° Oyun Kamerası (Deniz)</button>
+      <button class="btn" id="mod-fon" type="button">Fon: Deniz</button>
+      <button class="btn turkuaz" id="btn-tum-kopyala" type="button">📋 Tüm 20 Promptu Kopyala</button>
+    </div>
+  </div>
+  <div class="alt-satir">
+    <div class="filtreler" id="filtre-bar"></div>
+    <div class="kaydiricilar">
+      <label class="kaydirici-kutu">
+        Top Boyutu
+        <input type="range" id="sl-top" min="1.2" max="3.0" step="0.1" value="2.5">
+        <b id="val-top">2.5×</b>
+      </label>
+      <label class="kaydirici-kutu">
+        Borda İnceliği
+        <input type="range" id="sl-borda" min="0.55" max="1.15" step="0.05" value="0.78">
+        <b id="val-borda">0.78×</b>
+      </label>
+      <label class="kaydirici-kutu">
+        Pruva Uzunluğu
+        <input type="range" id="sl-pruva" min="0.95" max="1.45" step="0.05" value="1.20">
+        <b id="val-pruva">1.20×</b>
+      </label>
+      <span id="fav-ozet" style="color:#7ee4ff;font-weight:600">★ Seçili: 0</span>
+    </div>
+  </div>
+</header>
+
+<main class="izgara" id="izgara"></main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { GEMI_TASARIMLARI, KATEGORILER, flowPromptUret } from './src/gemiTasarimVeri.js';
+
+const durum = {
+  kategori: 'tumu',
+  kamera: 'iso',      // 'iso' | 'oyun'
+  fon: 'deniz',       // 'deniz' | 'studyo'
+  topOlcek: 2.5,
+  bordaOlcek: 0.78,
+  pruvaOlcek: 1.20,
+  favoriler: new Set(JSON.parse(localStorage.getItem('gemi_20_fav') || '[]'))
+};
+
+const DENIZ_PALET = {
+  tropik:  ['#0f6d82', '#1b8e9a', '#2ba4ab'],
+  kuzey:   ['#173145', '#244b66', '#356683'],
+  akdeniz: ['#0e4975', '#17679e', '#2482ba'],
+  baharat: ['#174a59', '#256775', '#34838a'],
+  orman:   ['#0d4d4a', '#176e64', '#238c7c'],
+  gece:    ['#0d1c2b', '#162f45', '#21455e']
+};
+
+const izgaraEl = document.getElementById('izgara');
+const filtreBarEl = document.getElementById('filtre-bar');
+const toastEl = document.getElementById('toast');
+const favOzetEl = document.getElementById('fav-ozet');
+
+let toastTimer = null;
+function bildirim(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('gorunur');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('gorunur'), 2200);
+}
+
+async function panoyaKopyala(metin) {
+  try {
+    await navigator.clipboard.writeText(metin);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = metin; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    return true;
+  }
+}
+
+// ---- Yardımcı Çizim Fonksiyonları ----
+function hexKarart(hex, oran) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = Math.max(0, Math.min(255, Math.round(((n >> 16) & 255) * oran)));
+  const g = Math.max(0, Math.min(255, Math.round(((n >> 8) & 255) * oran)));
+  const b = Math.max(0, Math.min(255, Math.round((n & 255) * oran)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function zeminCiz(ctx, w, h, tema) {
+  if (durum.fon === 'studyo') {
+    const gr = ctx.createRadialGradient(w * 0.52, h * 0.48, 24, w * 0.5, h * 0.5, w * 0.72);
+    gr.addColorStop(0, '#cfd5dc');
+    gr.addColorStop(1, '#a9b1ba');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, w, h);
+    // Yumuşak zemin gölgesi
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,24,30,.18)';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.51, h * 0.75, w * 0.36, h * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  const [c1, c2, c3] = DENIZ_PALET[tema] || DENIZ_PALET.tropik;
+  const gr = ctx.createLinearGradient(0, 0, w, h);
+  gr.addColorStop(0, c1); gr.addColorStop(0.55, c2); gr.addColorStop(1, c3);
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, w, h);
+
+  // Stilize dalga çizgileri & su köpüğü
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.11)';
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 12; i++) {
+    const y = 18 + i * (h / 12);
+    const x = ((i * 73) % (w - 90)) + 12;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + 34, y - 5, x + 68, y);
+    ctx.stroke();
+  }
+  // Gemi etrafı köpük izi
+  ctx.strokeStyle = 'rgba(220,248,255,.22)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(w * 0.49, h * 0.62, w * 0.39, h * 0.16, -0.05, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---- Benzersiz Pruva Heykeli / Mahmuz Çizici (20 Farklı Tip) ----
+function pruvaFiguruCiz(ctx, g, x0, y0, uzun, yuk, ustten) {
+  const { sus, zirh, ic } = g.renk;
+  ctx.save();
+  ctx.translate(x0, y0);
+  if (ustten) ctx.scale(1, 0.78);
+
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Ortak yapısal uzun pruva gagası (ahşap + zırh + altın bordür)
+  ctx.fillStyle = zirh;
+  ctx.strokeStyle = sus;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-12, yuk * 0.24);
+  ctx.quadraticCurveTo(uzun * 0.48, yuk * 0.06, uzun, -yuk * 0.44);
+  ctx.lineTo(uzun * 0.90, -yuk * 0.60);
+  ctx.quadraticCurveTo(uzun * 0.42, -yuk * 0.22, -12, -yuk * 0.22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Altın pruva şerit kabartması
+  ctx.strokeStyle = hexKarart(sus, 1.15);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-4, 0);
+  ctx.quadraticCurveTo(uzun * 0.45, -yuk * 0.10, uzun * 0.92, -yuk * 0.48);
+  ctx.stroke();
+
+  const uX = uzun * 0.96, uY = -yuk * 0.50;
+  ctx.fillStyle = sus;
+  ctx.strokeStyle = '#181410';
+  ctx.lineWidth = 1.6;
+
+  switch (g.pruvaTip) {
+    case 'mizrak':
+    case 'imparator': {
+      // Jilet gibi uzun mızrak mahmuz (+ imparatorda altın taç)
+      ctx.beginPath();
+      ctx.moveTo(uX - 18, uY + 5);
+      ctx.lineTo(uX + 34, uY - 12);
+      ctx.lineTo(uX - 10, uY - 10);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (g.pruvaTip === 'imparator') {
+        ctx.fillStyle = '#ffdf78';
+        ctx.beginPath();
+        ctx.moveTo(uX - 24, uY - 6);
+        ctx.lineTo(uX - 18, uY - 22);
+        ctx.lineTo(uX - 11, uY - 12);
+        ctx.lineTo(uX - 4, uY - 25);
+        ctx.lineTo(uX + 3, uY - 10);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      break;
+    }
+    case 'aslan': {
+      // Taçlı kükreyen altın aslan büstü
+      ctx.beginPath();
+      ctx.arc(uX + 4, uY - 4, 15, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe07d';
+      ctx.beginPath();
+      ctx.moveTo(uX - 6, uY - 18); ctx.lineTo(uX - 2, uY - 29);
+      ctx.lineTo(uX + 4, uY - 20); ctx.lineTo(uX + 10, uY - 30);
+      ctx.lineTo(uX + 14, uY - 17); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'engerek': {
+      // Çatallı yılan dişi mahmuzu
+      ctx.fillStyle = zirh; ctx.strokeStyle = sus; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(uX - 12, uY + 2); ctx.lineTo(uX + 32, uY - 16);
+      ctx.lineTo(uX + 10, uY - 2); ctx.lineTo(uX + 28, uY + 8);
+      ctx.lineTo(uX - 14, uY + 8); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'cift_cene': {
+      // Zırhlı ikiz çene dişleri
+      ctx.beginPath();
+      ctx.moveTo(uX - 16, uY + 12); ctx.quadraticCurveTo(uX + 14, uY + 14, uX + 28, uY - 2);
+      ctx.lineTo(uX + 4, uY + 2); ctx.lineTo(uX + 24, uY - 18);
+      ctx.quadraticCurveTo(uX + 6, uY - 20, uX - 16, uY - 8);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'sahin':
+    case 'anka': {
+      // Kanatlı şahin / yükselen anka başı
+      ctx.beginPath();
+      ctx.moveTo(uX - 30, uY + 6);
+      ctx.quadraticCurveTo(uX - 8, uY - 26, uX + 24, uY - 18);
+      ctx.lineTo(uX + 8, uY - 6);
+      ctx.lineTo(uX + 18, uY + 2);
+      ctx.lineTo(uX - 20, uY + 12);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'gergedan': {
+      // Dev yukarı kıvrık gergedan boynuzu
+      ctx.fillStyle = '#535b66'; ctx.strokeStyle = sus; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(uX - 18, uY + 10);
+      ctx.quadraticCurveTo(uX + 16, uY + 6, uX + 26, uY - 30);
+      ctx.quadraticCurveTo(uX + 4, uY - 12, uX - 14, uY - 6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'akrep': {
+      // İkiz kıskaç + orta altın iğne
+      ctx.strokeStyle = sus; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(uX + 8, uY - 6, 16, -2.2, 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(uX + 8, uY + 6, 15, -0.7, 2.2); ctx.stroke();
+      ctx.fillStyle = '#ffcb57';
+      ctx.beginPath(); ctx.moveTo(uX - 6, uY - 2); ctx.lineTo(uX + 30, uY - 6); ctx.lineTo(uX - 6, uY + 4); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'kraken': {
+      // Kıvrılan demir & altın dokunaç sarmalları
+      ctx.strokeStyle = sus; ctx.lineWidth = 3.2;
+      for (const dy of [-10, 0, 10]) {
+        ctx.beginPath();
+        ctx.moveTo(uX - 24, uY + dy * 0.5);
+        ctx.bezierCurveTo(uX - 4, uY - 22 + dy, uX + 16, uY + 14 + dy, uX + 24, uY - 12 + dy * 0.7);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'kurt': {
+      // Uluyan kurt başı
+      ctx.fillStyle = '#c9d5e0'; ctx.strokeStyle = sus; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(uX - 16, uY + 6); ctx.lineTo(uX - 10, uY - 18);
+      ctx.lineTo(uX - 2, uY - 11); ctx.lineTo(uX + 24, uY - 14);
+      ctx.lineTo(uX + 14, uY - 1); ctx.lineTo(uX + 20, uY + 6);
+      ctx.lineTo(uX - 8, uY + 10); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'buzkiran': {
+      // Testereli dev buzkıran balta
+      ctx.fillStyle = '#6c7e8e'; ctx.strokeStyle = sus; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(uX - 20, uY + 16);
+      ctx.lineTo(uX + 22, uY + 12);
+      ctx.lineTo(uX + 14, uY + 2);
+      ctx.lineTo(uX + 26, uY - 6);
+      ctx.lineTo(uX + 12, uY - 14);
+      ctx.lineTo(uX + 24, uY - 26);
+      ctx.lineTo(uX - 18, uY - 10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'ejder':
+    case 'gunes_yilani':
+    case 'kaplumbaga_ejder': {
+      // Kıvrık yüksek boyunlu ejder / tüylü yılan başı
+      ctx.beginPath();
+      ctx.moveTo(uX - 16, uY + 8);
+      ctx.quadraticCurveTo(uX + 4, uY - 34, uX + 24, uY - 26);
+      ctx.lineTo(uX + 14, uY - 14);
+      ctx.lineTo(uX + 24, uY - 10);
+      ctx.lineTo(uX + 2, uY - 4);
+      ctx.lineTo(uX - 8, uY + 10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    case 'kadirga_mahmuz':
+    case 'hilal_dhow': {
+      // Çok uzun kılıç / hilal mahmuz gagası
+      ctx.beginPath();
+      ctx.moveTo(uX - 24, uY + 6);
+      ctx.lineTo(uX + 42, uY - 18);
+      ctx.lineTo(uX + 36, uY - 22);
+      ctx.lineTo(uX - 20, uY - 6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (g.pruvaTip === 'hilal_dhow') {
+        ctx.strokeStyle = '#ffdf75'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(uX + 34, uY - 24, 9, 0.5, 4.6); ctx.stroke();
+      }
+      break;
+    }
+    case 'lotus': {
+      // Açılan metal lotus yaprakları + orta bıçak
+      ctx.fillStyle = ic; ctx.strokeStyle = sus; ctx.lineWidth = 2;
+      for (const ang of [-0.55, 0, 0.55]) {
+        ctx.save(); ctx.translate(uX, uY - 4); ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(-8, 0); ctx.quadraticCurveTo(10, -10, 26, 0); ctx.quadraticCurveTo(10, 10, -8, 0);
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+      break;
+    }
+    case 'balta': {
+      // Çift yüzlü dev savaş baltası
+      ctx.fillStyle = '#5a5f68'; ctx.strokeStyle = sus; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(uX - 10, uY + 2);
+      ctx.lineTo(uX + 26, uY - 10);
+      ctx.quadraticCurveTo(uX + 32, uY - 28, uX + 10, uY - 26);
+      ctx.lineTo(uX + 14, uY - 8);
+      ctx.lineTo(uX + 20, uY + 12);
+      ctx.quadraticCurveTo(uX + 2, uY + 18, uX - 4, uY + 6);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      break;
+    }
+    default: {
+      // Kogge çıkıntılı ön tabya
+      ctx.fillStyle = zirh; ctx.strokeStyle = sus; ctx.lineWidth = 2;
+      ctx.fillRect(uX - 24, uY - 18, 34, 24);
+      ctx.strokeRect(uX - 24, uY - 18, 34, 24);
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+// ---- Benzersiz Kıç Kalesi Çizici ----
+function kicKalesiCiz(ctx, g, x0, y0, yuk, ustten) {
+  const { govde, zirh, sus } = g.renk;
+  ctx.save();
+  ctx.translate(x0, y0);
+  if (ustten) ctx.scale(1, 0.72);
+
+  const h = 34 * (g.kicTip === 'alcak_kuyruk' ? 0.55 : g.kicTip === 'imparator_saray' ? 1.38 : 1.0);
+  ctx.fillStyle = zirh;
+  ctx.strokeStyle = sus;
+  ctx.lineWidth = 2;
+
+  if (g.kicTip === 'akrep_kuyruk') {
+    // Öne kıvrılan akrep kuyruğu kulesi
+    ctx.beginPath();
+    ctx.moveTo(14, 12); ctx.quadraticCurveTo(-24, -14, -14, -46);
+    ctx.quadraticCurveTo(-4, -58, 18, -50);
+    ctx.lineTo(12, -38); ctx.quadraticCurveTo(-4, -42, -4, -16);
+    ctx.lineTo(24, 6); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd974';
+    ctx.beginPath(); ctx.arc(20, -45, 6, 0, Math.PI * 2); ctx.fill();
+  } else if (g.kicTip === 'pagoda_kic') {
+    // Kademeli kıvrık saçaklı pagoda kıçı
+    for (let k = 0; k < 2; k++) {
+      const yy = -12 - k * 17;
+      ctx.fillStyle = k === 0 ? govde : zirh;
+      ctx.fillRect(-16 + k * 4, yy, 36 - k * 6, 15);
+      ctx.strokeRect(-16 + k * 4, yy, 36 - k * 6, 15);
+      ctx.beginPath();
+      ctx.moveTo(-24 + k * 4, yy); ctx.quadraticCurveTo(2, yy - 6, 26 - k * 2, yy);
+      ctx.stroke();
+    }
+  } else if (g.kicTip === 'aztek_sunak') {
+    // Basamaklı Aztek/İnka taş-altın sunak
+    for (let k = 0; k < 3; k++) {
+      const ww = 42 - k * 10;
+      ctx.fillRect(-18 + k * 4, -8 - k * 11, ww, 11);
+      ctx.strokeRect(-18 + k * 4, -8 - k * 11, ww, 11);
+    }
+  } else if (g.kicTip === 'ejder_kuyruk') {
+    // Kıvrık Viking ejder kuyruğu
+    ctx.strokeStyle = sus; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(16, 4); ctx.quadraticCurveTo(-18, -8, -16, -34);
+    ctx.quadraticCurveTo(-12, -46, 2, -40);
+    ctx.stroke();
+  } else {
+    // Klasik / Kraliyet / Zırhlı / İmparatorluk kıç kalesi + fenerler
+    ctx.beginPath();
+    ctx.moveTo(-18, 12); ctx.lineTo(-24, -h); ctx.lineTo(26, -h + 5); ctx.lineTo(28, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Altın kıç pencere şeridi
+    ctx.fillStyle = 'rgba(255,222,130,.34)';
+    ctx.fillRect(-18, -h + 8, 38, 7);
+
+    const fenerSay = g.kicTip === 'imparator_saray' ? 5 : g.kicTip === 'tek_fener_zarif' ? 1 : g.kicTip === 'alcak_kuyruk' ? 2 : 3;
+    for (let i = 0; i < fenerSay; i++) {
+      const fx = -16 + (fenerSay === 1 ? 18 : (i / (fenerSay - 1)) * 34);
+      const fy = -h - 8 - (i === Math.floor(fenerSay / 2) ? 4 : 0);
+      ctx.fillStyle = '#ffe078';
+      ctx.strokeStyle = '#38250e';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// ---- Ana Gemi Çizici: 3/4 İzometrik & 55° Oyun Kamerası ----
+function gemiCiz(canvas, g) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = 520, h = 292;
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr; canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  zeminCiz(ctx, w, h, g.denizTema);
+
+  const cx = w * 0.45;
+  const cy = h * 0.56;
+  const boy = 235 * g.boyOran;
+  const yariBoy = boy * 0.5;
+  const pruvaU = 68 * g.pruvaUzunluk * durum.pruvaOlcek;
+  const topScale = durum.topOlcek;
+  const bordaH = 44 * g.bordaYuk * durum.bordaOlcek; // Alçak/ince borda!
+  const guvEn = (durum.kamera === 'oyun' ? 68 : 34) * g.enOran;
+
+  const { govde, zirh, guverte, sus, top, ic } = g.renk;
+
+  if (durum.kamera === 'oyun') {
+    // ===== 55° OYUN KAMERASI (ÜST-YAN BAKIŞ): İNCE GÖVDE + İKİ YANDAN FIŞKIRAN DEV TOPLAR =====
+    // Uzak taraf (üst borda) dev topları
+    const topSay = g.topAdet;
+    const topBoy = 13 * topScale;
+    const topKal = 3.2 * topScale;
+    const xBas = cx - yariBoy * 0.66;
+    const xBit = cx + yariBoy * 0.72;
+
+    for (let i = 0; i < topSay; i++) {
+      const t = topSay > 1 ? i / (topSay - 1) : 0.5;
+      const tx = xBas + t * (xBit - xBas);
+      const dar = 1 - Math.pow((t - 0.52) * 1.45, 2) * 0.28;
+      const ty = cy - guvEn * 0.5 * dar;
+
+      // Üst borda namlu (kuzeye taşan dev namlu!)
+      ctx.fillStyle = top;
+      ctx.strokeStyle = '#0e1014';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(tx - topKal * 0.5, ty - topBoy - 2, topKal, topBoy + 4, 2);
+      ctx.fill(); ctx.stroke();
+      // Namlu ucu altın/çelik çember
+      ctx.fillStyle = sus;
+      ctx.fillRect(tx - topKal * 0.58, ty - topBoy, topKal * 1.16, 3.2);
+    }
+
+    // Ana gövde silueti (ince akıcı gövde)
+    ctx.fillStyle = govde;
+    ctx.strokeStyle = sus;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy, cy - guvEn * 0.38);
+    ctx.quadraticCurveTo(cx, cy - guvEn * 0.58, cx + yariBoy * 0.88, cy - guvEn * 0.28);
+    ctx.lineTo(cx + yariBoy + 16, cy);
+    ctx.lineTo(cx + yariBoy * 0.88, cy + guvEn * 0.28);
+    ctx.quadraticCurveTo(cx, cy + guvEn * 0.58, cx - yariBoy, cy + guvEn * 0.38);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Temiz düz açık arduvaz gri orta güverte
+    ctx.fillStyle = guverte;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy * 0.84, cy - guvEn * 0.28);
+    ctx.quadraticCurveTo(cx, cy - guvEn * 0.43, cx + yariBoy * 0.78, cy - guvEn * 0.18);
+    ctx.lineTo(cx + yariBoy * 0.96, cy);
+    ctx.lineTo(cx + yariBoy * 0.78, cy + guvEn * 0.18);
+    ctx.quadraticCurveTo(cx, cy + guvEn * 0.43, cx - yariBoy * 0.84, cy + guvEn * 0.28);
+    ctx.closePath();
+    ctx.fill();
+
+    // Güverte tahta çizgileri
+    ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1;
+    for (let k = -3; k <= 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(cx - yariBoy * 0.72, cy + k * (guvEn * 0.095));
+      ctx.lineTo(cx + yariBoy * 0.72, cy + k * (guvEn * 0.065));
+      ctx.stroke();
+    }
+
+    // Yakın taraf (alt borda) DEV TOP BATARYASI + Kırmızı/Altın Mazgallar
+    for (let i = 0; i < topSay; i++) {
+      const t = topSay > 1 ? i / (topSay - 1) : 0.5;
+      const tx = xBas + t * (xBit - xBas);
+      const dar = 1 - Math.pow((t - 0.52) * 1.45, 2) * 0.28;
+      const ty = cy + guvEn * 0.5 * dar;
+
+      // İri kırmızı içli + altın çerçeveli yuva
+      const yuvaW = topKal * 1.55;
+      ctx.fillStyle = ic;
+      ctx.strokeStyle = sus;
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(tx - yuvaW * 0.5, ty - 7, yuvaW, 11);
+      ctx.strokeRect(tx - yuvaW * 0.5, ty - 7, yuvaW, 11);
+
+      // Devasa dışa fırlayan namlu
+      const gr = ctx.createLinearGradient(tx - topKal * 0.5, 0, tx + topKal * 0.5, 0);
+      gr.addColorStop(0, hexKarart(top, 0.72));
+      gr.addColorStop(0.45, hexKarart(top, 1.55));
+      gr.addColorStop(1, hexKarart(top, 0.65));
+      ctx.fillStyle = gr;
+      ctx.strokeStyle = '#0c0d10';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(tx - topKal * 0.5, ty - 2, topKal, topBoy + 4, 2);
+      ctx.fill(); ctx.stroke();
+
+      // Namlu halkaları
+      ctx.fillStyle = sus;
+      ctx.fillRect(tx - topKal * 0.56, ty + topBoy * 0.35, topKal * 1.12, 2.5);
+      ctx.fillRect(tx - topKal * 0.62, ty + topBoy - 2, topKal * 1.24, 3.4);
+    }
+
+    // Uzun Pruva + Kıç
+    pruvaFiguruCiz(ctx, g, cx + yariBoy + 6, cy + 4, pruvaU, 36, true);
+    kicKalesiCiz(ctx, g, cx - yariBoy + 10, cy + 8, bordaH, true);
+
+  } else {
+    // ===== 3/4 İZOMETRİK STÜDYO AÇISI (GOOGLE FLOW / TRIPO AÇISI) =====
+    // 1) Karşı kenardan hafifçe görünen üst top uçları
+    const topSay = g.topAdet;
+    const xBas = cx - yariBoy * 0.64;
+    const xBit = cx + yariBoy * 0.74;
+
+    // 2) Temiz düz açık güverte (üst şerit)
+    ctx.fillStyle = guverte;
+    ctx.strokeStyle = 'rgba(0,0,0,.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy + 6, cy - bordaH * 0.65);
+    ctx.quadraticCurveTo(cx, cy - bordaH * 0.92 - guvEn * 0.48, cx + yariBoy + 8, cy - bordaH * 0.56);
+    ctx.lineTo(cx + yariBoy - 6, cy - bordaH * 0.25);
+    ctx.quadraticCurveTo(cx, cy - bordaH * 0.32, cx - yariBoy + 8, cy - bordaH * 0.28);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 3) Alçak, ince, kaslı yan gövde duvarı (gemi kenarları şişman değil!)
+    const govGr = ctx.createLinearGradient(0, cy - bordaH * 0.5, 0, cy + bordaH * 0.85);
+    govGr.addColorStop(0, zirh);
+    govGr.addColorStop(0.55, govde);
+    govGr.addColorStop(1, hexKarart(govde, 0.55));
+    ctx.fillStyle = govGr;
+    ctx.strokeStyle = '#0c0d10';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy + 4, cy - bordaH * 0.42);
+    ctx.quadraticCurveTo(cx + 12, cy - bordaH * 0.26, cx + yariBoy + 12, cy - bordaH * 0.52);
+    ctx.lineTo(cx + yariBoy - 4, cy + bordaH * 0.58);
+    ctx.quadraticCurveTo(cx, cy + bordaH * 0.92, cx - yariBoy + 18, cy + bordaH * 0.64);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // İnce altın borda şerit çizgisi (gövdeyle top ayrımı)
+    ctx.strokeStyle = sus;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy + 6, cy - bordaH * 0.34);
+    ctx.quadraticCurveTo(cx + 10, cy - bordaH * 0.18, cx + yariBoy + 10, cy - bordaH * 0.44);
+    ctx.stroke();
+
+    // Alt perçinli zırh şeridi
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - yariBoy + 14, cy + bordaH * 0.42);
+    ctx.quadraticCurveTo(cx, cy + bordaH * 0.68, cx + yariBoy - 2, cy + bordaH * 0.38);
+    ctx.stroke();
+
+    // 4) DEVASA ÇIKIK TOP BATARYALARI (Borda duvarını domine eden ana odak!)
+    const portSize = 7.2 * Math.pow(topScale, 0.72);
+    const namluBoy = 15.5 * topScale;
+    const namluKal = 3.5 * topScale;
+
+    for (let i = 0; i < topSay; i++) {
+      const t = topSay > 1 ? i / (topSay - 1) : 0.5;
+      const tx = xBas + t * (xBit - xBas);
+      const yay = Math.sin(t * Math.PI) * 5;
+      const ciftKat = g.topStil === 'ikiz_havan' && i % 2 === 1 ? -portSize * 0.58 : 0;
+      const ty = cy + yay * 0.6 + ciftKat - 2;
+
+      // İri kırmızı içli + kalın altın çerçeveli top mazgalı
+      ctx.fillStyle = ic;
+      ctx.strokeStyle = sus;
+      ctx.lineWidth = 2.1;
+      if (g.topStil === 'yuvarlak_mazgal') {
+        ctx.beginPath(); ctx.arc(tx, ty, portSize * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillRect(tx - portSize * 0.62, ty - portSize * 0.58, portSize * 1.24, portSize * 1.16);
+        ctx.strokeRect(tx - portSize * 0.62, ty - portSize * 0.58, portSize * 1.24, portSize * 1.16);
+      }
+
+      // İsteğe bağlı zırhlı top kalkanı
+      if (g.topStil === 'kalkanli_dev') {
+        ctx.fillStyle = zirh;
+        ctx.strokeStyle = sus;
+        ctx.lineWidth = 1.3;
+        ctx.fillRect(tx - portSize * 0.72, ty - portSize * 0.85, portSize * 1.44, portSize * 0.34);
+        ctx.strokeRect(tx - portSize * 0.72, ty - portSize * 0.85, portSize * 1.44, portSize * 0.34);
+      }
+
+      // Aşağı-öne doğru 3/4 fırlayan DEVASA ağır top namlusu!
+      ctx.save();
+      ctx.translate(tx, ty + 1);
+      ctx.rotate(1.16); // 3/4 kameraya doğru dışa fırlayan açı
+      const nGr = ctx.createLinearGradient(0, -namluKal * 0.5, 0, namluKal * 0.5);
+      nGr.addColorStop(0, hexKarart(top, 1.8));
+      nGr.addColorStop(0.45, hexKarart(top, 1.15));
+      nGr.addColorStop(1, hexKarart(top, 0.5));
+      ctx.fillStyle = nGr;
+      ctx.strokeStyle = '#090b0e';
+      ctx.lineWidth = 1.5;
+
+      const boyCarpan = g.topStil === 'keskin_uzun' ? 1.18 : g.topStil === 'ikiz_havan' ? 0.88 : 1.0;
+      const kalCarpan = g.topStil === 'ikiz_havan' ? 1.22 : 1.0;
+      const nL = namluBoy * boyCarpan;
+      const nK = namluKal * kalCarpan;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -nK * 0.56);
+      ctx.lineTo(nL, -nK * 0.44);
+      ctx.lineTo(nL + 2.5, -nK * 0.58);
+      ctx.lineTo(nL + 2.5, nK * 0.58);
+      ctx.lineTo(nL, nK * 0.44);
+      ctx.lineTo(0, nK * 0.56);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Namlu üstü kalın antik altın bilezikler
+      ctx.fillStyle = sus;
+      ctx.fillRect(nL * 0.42, -nK * 0.54, 2.8, nK * 1.08);
+      ctx.fillRect(nL - 2, -nK * 0.62, 3.2, nK * 1.24);
+      // Koyu namlu ağzı deliği
+      ctx.fillStyle = '#08090c';
+      ctx.beginPath();
+      ctx.ellipse(nL + 2, 0, 1.8, nK * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 5) Kıç Kalesi & Uzun Öne Yükselen Pruva
+    kicKalesiCiz(ctx, g, cx - yariBoy + 12, cy - bordaH * 0.25, bordaH, false);
+    pruvaFiguruCiz(ctx, g, cx + yariBoy + 6, cy - bordaH * 0.20, pruvaU, 46, false);
+  }
+
+  ctx.restore();
+}
+
+// ---- Arayüz Oluşturma ----
+const kartKanvaslari = [];
+
+function filtreleriCiz() {
+  filtreBarEl.innerHTML = '';
+  for (const k of KATEGORILER) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn' + (durum.kategori === k.id ? ' aktif' : '');
+    b.textContent = k.ad;
+    b.onclick = () => { durum.kategori = k.id; filtreleriCiz(); kartlariCiz(); };
+    filtreBarEl.appendChild(b);
+  }
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'btn' + (durum.kategori === 'fav' ? ' aktif' : '');
+  favBtn.textContent = `★ Seçilenler (${durum.favoriler.size})`;
+  favBtn.onclick = () => { durum.kategori = 'fav'; filtreleriCiz(); kartlariCiz(); };
+  filtreBarEl.appendChild(favBtn);
+}
+
+function favOzetGuncelle() {
+  favOzetEl.textContent = `★ Seçili: ${durum.favoriler.size}`;
+  const btn = document.getElementById('btn-tum-kopyala');
+  btn.textContent = durum.favoriler.size > 0
+    ? `📋 Seçili ${durum.favoriler.size} Promptu Kopyala`
+    : '📋 Tüm 20 Promptu Kopyala';
+}
+
+function kartlariCiz() {
+  izgaraEl.innerHTML = '';
+  kartKanvaslari.length = 0;
+
+  const liste = GEMI_TASARIMLARI.filter(g => {
+    if (durum.kategori === 'tumu') return true;
+    if (durum.kategori === 'fav') return durum.favoriler.has(g.id);
+    return g.kategori === durum.kategori;
+  });
+
+  for (const g of liste) {
+    const promptMetin = flowPromptUret(g);
+    const favMi = durum.favoriler.has(g.id);
+    const kart = document.createElement('article');
+    kart.className = 'kart' + (favMi ? ' favori' : '');
+    kart.innerHTML = `
+      <div class="sahne-sar">
+        <canvas></canvas>
+        <span class="no-rozet">#${String(g.no).padStart(2, '0')}</span>
+        <span class="etiket-rozet">${g.etiket}</span>
+        <span class="oran-rozet">${g.topAdet}×2 Dev Top · Uzun Pruva</span>
+      </div>
+      <div class="govde">
+        <div class="kart-ust">
+          <div>
+            <h2 class="kart-ad">${g.ad}</h2>
+            <div class="kart-en">${g.enAd} · ${g.harita}</div>
+          </div>
+          <div class="palet" title="Gövde · Güverte · Altın/Süsleme">
+            <span class="renk-nokta" style="background:${g.renk.govde}"></span>
+            <span class="renk-nokta" style="background:${g.renk.guverte}"></span>
+            <span class="renk-nokta" style="background:${g.renk.sus}"></span>
+          </div>
+        </div>
+        <p class="ozet">${g.ozet}</p>
+        <div class="aksiyonlar">
+          <button type="button" class="btn kopya-btn">📋 Flow Promptu Kopyala</button>
+          <button type="button" class="btn gor-btn">👁 Prompt</button>
+          <button type="button" class="btn fav-btn ${favMi ? 'aktif' : ''}" title="Favori seç">${favMi ? '★' : '☆'}</button>
+        </div>
+        <div class="prompt-kutu">${promptMetin}</div>
+      </div>
+    `;
+
+    const cv = kart.querySelector('canvas');
+    kartKanvaslari.push({ cv, g });
+    gemiCiz(cv, g);
+
+    const kopyaBtn = kart.querySelector('.kopya-btn');
+    kopyaBtn.onclick = async () => {
+      await panoyaKopyala(promptMetin);
+      kopyaBtn.textContent = '✓ Kopyalandı';
+      kopyaBtn.classList.add('kopyalandi');
+      bildirim(`#${String(g.no).padStart(2, '0')} ${g.ad} Google Flow promptu kopyalandı!`);
+      setTimeout(() => {
+        kopyaBtn.textContent = '📋 Flow Promptu Kopyala';
+        kopyaBtn.classList.remove('kopyalandi');
+      }, 1500);
+    };
+
+    const gorBtn = kart.querySelector('.gor-btn');
+    const pKutu = kart.querySelector('.prompt-kutu');
+    gorBtn.onclick = () => {
+      const acik = pKutu.classList.toggle('acik');
+      gorBtn.classList.toggle('aktif', acik);
+    };
+
+    const favBtn = kart.querySelector('.fav-btn');
+    favBtn.onclick = () => {
+      if (durum.favoriler.has(g.id)) durum.favoriler.delete(g.id);
+      else durum.favoriler.add(g.id);
+      localStorage.setItem('gemi_20_fav', JSON.stringify([...durum.favoriler]));
+      const f = durum.favoriler.has(g.id);
+      kart.classList.toggle('favori', f);
+      favBtn.classList.toggle('aktif', f);
+      favBtn.textContent = f ? '★' : '☆';
+      favOzetGuncelle();
+      filtreleriCiz();
+    };
+
+    izgaraEl.appendChild(kart);
+  }
+}
+
+function tumunuYenidenCiz() {
+  for (const { cv, g } of kartKanvaslari) gemiCiz(cv, g);
+}
+
+// Üst kontroller
+document.getElementById('mod-iso').onclick = () => {
+  durum.kamera = 'iso';
+  document.getElementById('mod-iso').classList.add('aktif');
+  document.getElementById('mod-oyun').classList.remove('aktif');
+  tumunuYenidenCiz();
+};
+document.getElementById('mod-oyun').onclick = () => {
+  durum.kamera = 'oyun';
+  document.getElementById('mod-oyun').classList.add('aktif');
+  document.getElementById('mod-iso').classList.remove('aktif');
+  tumunuYenidenCiz();
+};
+document.getElementById('mod-fon').onclick = (e) => {
+  durum.fon = durum.fon === 'deniz' ? 'studyo' : 'deniz';
+  e.target.textContent = durum.fon === 'deniz' ? 'Fon: Deniz' : 'Fon: Stüdyo Gri';
+  tumunuYenidenCiz();
+};
+
+const slTop = document.getElementById('sl-top');
+const slBorda = document.getElementById('sl-borda');
+const slPruva = document.getElementById('sl-pruva');
+slTop.oninput = () => { durum.topOlcek = +slTop.value; document.getElementById('val-top').textContent = `${durum.topOlcek.toFixed(1)}×`; tumunuYenidenCiz(); };
+slBorda.oninput = () => { durum.bordaOlcek = +slBorda.value; document.getElementById('val-borda').textContent = `${durum.bordaOlcek.toFixed(2)}×`; tumunuYenidenCiz(); };
+slPruva.oninput = () => { durum.pruvaOlcek = +slPruva.value; document.getElementById('val-pruva').textContent = `${durum.pruvaOlcek.toFixed(2)}×`; tumunuYenidenCiz(); };
+
+document.getElementById('btn-tum-kopyala').onclick = async () => {
+  const hedef = durum.favoriler.size > 0
+    ? GEMI_TASARIMLARI.filter(g => durum.favoriler.has(g.id))
+    : GEMI_TASARIMLARI;
+  const paket = hedef.map(g => `### #${String(g.no).padStart(2, '0')} — ${g.ad} (${g.enAd})\n${flowPromptUret(g)}`).join('\n\n---\n\n');
+  await panoyaKopyala(paket);
+  bildirim(`${hedef.length} geminin Google Flow promptu panoya kopyalandı!`);
+};
+
+filtreleriCiz();
+favOzetGuncelle();
+kartlariCiz();
+</script>
+</body>
+</html>

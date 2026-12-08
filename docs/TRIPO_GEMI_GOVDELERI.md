@@ -67,6 +67,12 @@ Tüm Tripo gövdeleri `client/public/modeller3d/` altında saklanır, `client/sr
 - `kuzgun_amiral.glb` (`9.513` üçgen · `1.33 MB` · `Akıllı Ağ Quad` · `+%50` büyütülmüş kuzgun pruva)
 - `kartal_amiral.glb` (`8.831` üçgen · `1.33 MB` · `Akıllı Ağ Quad` · `1×` orijinal kartal pruva)
 - `kartal_amiral_3x.glb` (`8.831` üçgen · `1.33 MB` · `Akıllı Ağ Quad` · **`2.1×` altın oran kartal pruva — `Altın Kartal` Özel Koleksiyon aktif**)
+- `elit_uzun_pruva.glb` (`8.869` üçgen · `1.35 MB` · `Akıllı Ağ Quad` · uzun yükselen mızrak pruva · kaynak: `2c4bef32`)
+- `dev_top_kalyon_1.glb` (`9.553` üçgen · `1.33 MB` · `Akıllı Ağ Quad` · ağır dev top bataryalı kalyon · kaynak: `1a8c8937`)
+- `dev_top_firkateyn_2.glb` (`9.375` üçgen · `1.26 MB` · `Akıllı Ağ Quad` · uzun pruva + iri toplu fırkateyn · kaynak: `64c67926`)
+- `dev_top_avci_3.glb` (`8.814` üçgen · `1.26 MB` · `Akıllı Ağ Quad` · ince avcı gövde + uzun pruva · kaynak: `e171e17d`)
+- `dev_top_amiral_4.glb` (`9.296` üçgen · `1.25 MB` · `Akıllı Ağ Quad` · koyu zırhlı çelik dev top bataryası · kaynak: `8036a77a`)
+- `dev_top_sancak_5.glb` (`8.447` üçgen · `1.27 MB` · `Akıllı Ağ Quad` · görkemli altın sancak gövde + iri toplar · kaynak: `a752b824`)
 
 ## Kilitli Master Prompt Şablonu *(Nano Banana 3 / Google Flow 4K · 16:9)*
 
