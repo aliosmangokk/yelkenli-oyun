@@ -3489,7 +3489,7 @@ function topluHasarEkle(key, x, y, z, dmg, opt = {}) {
   if (opt.barutlu) k.barutlu = true;
   if (opt.hemen) { topluHasarBas(key); return; }
   clearTimeout(k.tm);
-  k.tm = setTimeout(() => topluHasarBas(key), 250);
+  k.tm = setTimeout(() => topluHasarBas(key), 185);
 }
 
 // Top kademesi salvosu bazlı Can Çalma gösterimi: gülle başına parça parça değil, her top kademesinin (İnci/Altın/Demir) karşı gemiye vurduğu toplam hasar üzerinden ayrı hesaplanır ve tek sayı basılır.

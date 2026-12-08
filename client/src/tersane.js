@@ -3,7 +3,7 @@ import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
-  esyaDegeri, esyaIkonSVG, esyaOzetMetin, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
+  esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 import demirGulleImg from './assets/hud/demir.webp';
@@ -528,7 +528,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     bakiyeCiz();
     if (!icerik) return;
     const v = profil.veri;
-    const kutular = env.kutular();
 
     const hoverEsyalar = new Map();
     const hoverKaydet = (anahtar, esya) => { hoverEsyalar.set(anahtar, esya); return anahtar; };
@@ -962,36 +961,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al (${fiyatYazi})</button>
         </div>`;
       }).join('');
-      const cantaTopGruplar = new Map();
-      kutular.forEach((e, i) => {
-        if (!e || e.tip !== 'top') return;
-        const k = `${e.sv || 1}|${e.ozellik?.id || ''}|${e.ozellik?.deger || 0}`;
-        let g = cantaTopGruplar.get(k);
-        if (!g) { g = { ornek: e, indeksler: [], toplamDeger: 0 }; cantaTopGruplar.set(k, g); }
-        g.indeksler.push(i);
-        g.toplamDeger += esyaDegeri(e);
-      });
-      const satilikTopHTML = cantaTopGruplar.size ? `
-        <div class="env-bolum-ad" style="margin-top:14px">Çantadaki Fazla Topları Sat</div>
-        <div class="ter-liste">${[...cantaTopGruplar.values()].map((g, gi) => {
-          const e = g.ornek;
-          const adet = g.indeksler.length;
-          const tekDeger = esyaDegeri(e);
-          const kalite = (e.para === 'inci' || (e.sv || 1) >= 3) ? 3 : (e.sv || 1) === 2 ? 2 : 1;
-          return `<div class="ter-satir" data-esya-hover="${hoverKaydet('sat_g_' + gi, e)}">
-            <div class="ter-ikon kare-esya kalite-${kalite}" style="position:relative">${esyaIkonSVG(e)}${adet > 1 ? `<span class="istif-sayi">×${adet}</span>` : ''}</div>
-            <div class="ter-bilgi"><b style="color:${e.renkKod || '#f0dec0'}">${e.ad}${adet > 1 ? ` (×${adet})` : ''}</b><small>${esyaOzetMetin(e)}</small></div>
-            <div style="display:flex;gap:6px;flex-shrink:0">
-              <button class="ter-btn altin" data-sat-tek="${g.indeksler[g.indeksler.length - 1]}">1 Sat (+${tekDeger.toLocaleString('tr-TR')} Altın)</button>
-              ${adet > 1 ? `<button class="ter-btn altin" data-sat-grup="${g.indeksler.join(',')}">Tümünü Sat (+${g.toplamDeger.toLocaleString('tr-TR')} Altın)</button>` : ''}
-            </div>
-          </div>`;
-        }).join('')}</div>` : '';
-
       icerik.innerHTML = `
         <div class="ter-ust-not"><b>⚔ 3 Kademeli Savaş Topları</b> — Başlangıçta <b>Demir Top</b> (${TOP_SEVIYELER[0].fiyat} Altın · ${TOP_SEVIYELER[0].menzil}m · %${TOP_SEVIYELER[0].isabet} İsabet · ${TOP_SEVIYELER[0].dolum}s) ile yuvalarını doldur, ardından <b>Altın Top</b> (${TOP_SEVIYELER[1].fiyat.toLocaleString('tr-TR')} Altın · ${TOP_SEVIYELER[1].menzil}m · %${TOP_SEVIYELER[1].isabet} İsabet · ${TOP_SEVIYELER[1].dolum}s) ve elit <b>İnci Top</b> (${TOP_SEVIYELER[2].fiyat} İnci · ${TOP_SEVIYELER[2].menzil}m · %${TOP_SEVIYELER[2].isabet} İsabet · ${TOP_SEVIYELER[2].dolum}s · +%8 Zırh Delme) ile zirveye çık!</div>
-        <div class="ter-liste">${satirlar}</div>
-        ${satilikTopHTML}`;
+        <div class="ter-liste">${satirlar}</div>`;
       hoverBagla();
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
         const sv = Number(b.dataset.topal), s = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
@@ -1000,24 +972,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         if (!env.esyaEkle(yeni, true)) return;
         s.para === 'inci' ? profil.inciEkle(-s.fiyat) : profil.altinEkle(-s.fiyat);
         sesSat?.(); ekonomiGuncelle?.(); ciz();
-      }));
-      icerik.querySelectorAll('[data-sat-tek]').forEach(b => b.addEventListener('click', () => {
-        const e = env.esyaCikar(Number(b.dataset.satTek));
-        if (!e) return;
-        const kazan = esyaDegeri(e);
-        profil.altinEkle(kazan); sesSat?.(); ekonomiGuncelle?.();
-        bildir(`${e.ad} satıldı (+${kazan.toLocaleString('tr-TR')} Altın)`, '#ffd56b'); ciz();
-      }));
-      icerik.querySelectorAll('[data-sat-grup]').forEach(b => b.addEventListener('click', () => {
-        const idxs = b.dataset.satGrup.split(',').map(Number).sort((a, z) => z - a);
-        let toplam = 0, say = 0, sonAd = 'Top';
-        for (const idx of idxs) {
-          const e = env.esyaCikar(idx);
-          if (e) { toplam += esyaDegeri(e); say++; sonAd = e.ad; }
-        }
-        if (!say) return;
-        profil.altinEkle(toplam); sesSat?.(); ekonomiGuncelle?.();
-        bildir(`${say}× ${sonAd} satıldı (+${toplam.toLocaleString('tr-TR')} Altın)`, '#ffd56b'); ciz();
       }));
     } else {
       const kuzeyAcildi = kuzeyAcikKontrol
