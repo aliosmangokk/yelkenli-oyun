@@ -27,7 +27,7 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 
-export const OYUN_SURUM = '3.9.12';
+export const OYUN_SURUM = '3.9.13';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 

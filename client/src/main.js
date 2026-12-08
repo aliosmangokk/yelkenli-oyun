@@ -1697,6 +1697,7 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
   }
   oyuncuG.can.maxCanAyarla?.(oyuncu.maxHp);
   oyuncuG.can.ciz(oyuncu.hp / oyuncu.maxHp);
+  oyuncuG.can.guverteAyarla(guv.duzeltilmis);
   env.gemiKapasiteAyarla(model, ilk);
   portreTazeleIstek();
   env.vitrinYenile();

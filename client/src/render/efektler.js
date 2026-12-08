@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { yumusakDoku, doku } from './doku.js';
 import { guverteY } from './gemi.js';
+import guverteAhsapImg from '../assets/guverte/guverte_ahsap.webp';
+import guverteInciImg from '../assets/guverte/guverte_inci.webp';
 import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
@@ -1222,9 +1224,23 @@ export function canCubugu(_S, ayar = {}) {
     madalyonEl.classList.toggle('rozet-buz-taci', r === 'buz_taci');
     madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
   };
+  // Takılı güverteler can barının altında küçük kareler; etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar, gemiye binmez.
+  let guverteEl = null, sonGuverte = '';
+  const guverteAyarla = guverteler => {
+    const takili = (Array.isArray(guverteler) ? guverteler : []).filter(sv => sv === 1 || sv === 2).sort(); // Altınla alınan (Ahşap) hep solda, İnci sağda
+    const anahtar = takili.join('');
+    if (anahtar === sonGuverte || !kutuEl) return;
+    sonGuverte = anahtar;
+    if (!guverteEl) {
+      guverteEl = document.createElement('div');
+      guverteEl.className = 'ge-guverteler';
+      kutuEl.appendChild(guverteEl);
+    }
+    guverteEl.innerHTML = takili.map(sv => `<img class="${sv === 2 ? 'inci' : 'ahsap'}" src="${sv === 2 ? guverteInciImg : guverteAhsapImg}" alt="">`).join('');
+  };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, sil };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, guverteAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).
