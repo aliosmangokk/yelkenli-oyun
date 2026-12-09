@@ -2147,19 +2147,11 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
     dogusPitch = 0.20 * e2;
   }
 
-  // Tüm gemi boylarında (küçük, büyük, Boss, oyuncu) eşit 2.0 sn sinematik batış:
-  // Büyük patlama parçaları havada süzülürken sonuna doğru gövde tamamen suya gömülüp kaybolur.
-  const BATMA_SURE = 2.0;
-  const batK = sk > 0 ? Math.min(1, sk / BATMA_SURE) : 0;
-  const batEase = batK * batK;
-  const batBoy = Math.max(olcek, mesh?.scale?.x || 1);
-  const batInis = batEase * 14.5 * batBoy;
-
-  mesh.position.set(s.x, s.suY - batInis + dogusY, s.z);
+  mesh.position.set(s.x, s.suY - sk * 1.4 + dogusY, s.z);
   mesh.rotation.y = s.h;
-  mesh.rotation.z = s.pitch + batK * .22 + (s.recoilPitch || 0) + dogusPitch;
-  mesh.rotation.x = s.roll + (s.recoilRoll || 0) + batEase * .62;
-  mesh.visible = sk < BATMA_SURE;
+  mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0) + dogusPitch;
+  mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
+  mesh.visible = sk < 5;
   return hOrt;
 }
 

@@ -733,89 +733,48 @@ export function efektlerKur(S) {
       e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
-    // Seçenek 4 — Alevli Enkaz & Kor Fırtınası (Sinematik +%55 büyük, geniş dağılım, tüm gemi boylarında kamera açısına net görünür, Zero-GC)
     gemiPatlamasi(mesh, t, olcek = 1) {
-      const gemiBoy = Math.max(olcek || 1, mesh?.scale?.x || 1);
-      const m = gemiBoy * 1.55;
-      const sm = Math.sqrt(m);
-      const wx = mesh.position.x, wz = mesh.position.z;
-      const y0 = dalga(wx, wz, t) + 2.6 * gemiBoy;
+      const m = olcek || 1;
+      const w0 = mesh.position;
+      const y0 = dalga(w0.x, w0.z, t) + 2.4;
 
-      // Ortografik kamerada KAMERA_YON boyunca ileri kaydırma: ekrandaki merkez pikselini bozmadan
-      // büyük gemi gövde/yelkenlerinin önüne çıkarır (büyük/küçük tüm gemilerde %100 görünür).
-      const camIleri = 13.5 * gemiBoy;
-      const cx = wx + KAMERA_YON.x * camIleri;
-      const cy = y0 + KAMERA_YON.y * camIleri;
-      const cz = wz + KAMERA_YON.z * camIleri;
-
-      // 1) Sinematik anlık çekirdek parlaması
-      puf2({ x: cx, y: cy + 1.2 * m, z: cz, tile: T_YUMUSAK, c: 0xfffce8, c2: 0xff7814, s: 7.5 * m, s2: 22 * m, L: .24, add: true, egri: 0, ust: true });
-
-      // 2) Geniş çift kor şok halkası + temiz batış köpük halkası (su yüzeyinde)
-      suHalkasi(wx, wz, 6.5 * m, 6.4, .58, 1.0, 0xff8c24, true, .8);
-      suHalkasi(wx, wz, 4.5 * m, 4.8, 1.0, .88, 0xffe494, true, -.5);
-      zamanli.push({ k: .36, f: () => suHalkasi(wx, wz, 5.8 * m, 3.4, 1.45, .68, 0xe0faff, false, .3) });
-
-      // 3) Sinematik yüksek kontrastlı ateş çekirdeği (12 parça, her zaman kamera önünde)
+      puf2({ x: w0.x, y: y0 + 2.5, z: w0.z, tile: T_YUMUSAK, c: 0xfffce8, s: 8 * m, s2: 24 * m, L: .32, add: true, egri: 0, ust: true });
       for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * 6.283 + R() * .35, d = (1.2 + R() * 2.6) * m;
-        puf2({
-          x: cx + Math.cos(a) * d, y: cy + R() * 2.2 * m, z: cz + Math.sin(a) * d,
-          vx: Math.cos(a) * (4.8 + R() * 5.2) * sm, vy: (5.2 + R() * 5.8) * sm, vz: Math.sin(a) * (4.8 + R() * 5.2) * sm,
-          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff2ad, c2: 0xc42204,
-          s: (3.6 + R() * 2.0) * m, s2: (8.6 + R() * 3.4) * m,
-          L: .58 + R() * .34, rot: R() * 6.28, vr: (R() - .5) * 1.4, add: true, ust: true
-        });
+        const a = R() * 6.283, d = (1 + R() * 3.8) * m;
+        puf2({ x: w0.x + Math.cos(a) * d, y: y0 + R() * 3.5 * m, z: w0.z + Math.sin(a) * d,
+          vx: Math.cos(a) * (3 + R() * 3), vy: (4.2 + R() * 5.2) * m, vz: Math.sin(a) * (3 + R() * 3),
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0b2, c2: 0x6e2008, s: (4.2 + R() * 2.2) * m, s2: (11.5 + R() * 4.5) * m,
+          L: 1.45 + R() * .65, rot: R() * 6.28, vr: (R() - .5) * 1.1, ust: i < 5 });
       }
-
-      // 4) 360° geniş yarıçaplı sinematik kor fırtınası (64 parlak kor kıvılcımı)
-      for (let i = 0; i < 64; i++) {
-        const a = R() * 6.283, sp = (22 + R() * 36) * sm;
-        puf2({
-          x: cx + (R() - .5) * 4.0 * m, y: cy + R() * 1.8 * m, z: cz + (R() - .5) * 4.0 * m,
-          vx: Math.cos(a) * sp, vy: 16 + R() * 24, vz: Math.sin(a) * sp,
-          c: i % 3 === 0 ? 0xfff8c4 : 0xff7a14, c2: 0xd41e00,
-          s: (1.25 + R() * 1.05) * m, s2: .24 * m, oran: 2.8,
-          L: 1.0 + R() * .85, g: .92, rot: a, add: true, egri: 0, ust: true
-        });
+      for (let i = 0; i < 10; i++) {
+        const a = R() * 6.283, d = R() * 3.5 * m;
+        puf2({ x: w0.x + Math.cos(a) * d, y: y0 + 2 + R() * 3, z: w0.z + Math.sin(a) * d,
+          vx: Math.cos(a) * 1.8, vy: (5.0 + R() * 3.5) * m, vz: Math.sin(a) * 1.8,
+          tile: T_DUMAN, c: 0x4e3c2e, c2: 0x161310, s: 4.5 * m, s2: (14 + R() * 5) * m, L: 3.1 + R() * 1.1, o: .84, rot: R() * 6.28, vr: (R() - .5) * .5 });
       }
-
-      // 5) Geniş alana savrulan yanan ahşap enkaz kalasları (34 parça — kamera önünde)
-      for (let i = 0; i < 34; i++) {
-        const a = R() * 6.283, sp = (16 + R() * 26) * sm;
-        puf2({
-          x: cx + (R() - .5) * 4.2 * m, y: cy + R() * 1.4 * m, z: cz + (R() - .5) * 4.2 * m,
-          vx: Math.cos(a) * sp, vy: 14 + R() * 18, vz: Math.sin(a) * sp,
-          tile: T_KIYMIK, c: i % 2 === 0 ? 0xff8828 : 0x8a5226, c2: 0x221008,
-          s: (.62 + R() * .52) * m, oran: 4.6,
-          L: 1.45 + R() * .65, g: 1.12, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1
-        });
+      suHalkasi(w0.x, w0.z, 6 * m, 6.2, 1.15, .95, 0xffcb78, true, .4);
+      suHalkasi(w0.x, w0.z, 4 * m, 5.2, 1.55, .82, 0xe8fbff, false, -.3);
+      for (let k = 0; k < 3; k++) {
+        zamanli.push({ k: .25 + k * .55, f: () => suHalkasi(w0.x, w0.z, (9 + k * 2.5) * m, 1.35, 2.2, .65, 0xd8fbff, false, 1.8) });
       }
-
-      // 6) Geniş yarıçapta suya düşen yanan parçaların cızırdayan buharı (10 nokta)
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * 6.283 + R() * .4, d = (13.0 + R() * 18.0) * m;
-        const bx = wx + Math.cos(a) * d, bz = wz + Math.sin(a) * d;
-        zamanli.push({ k: .50 + k * .08, f: tt => {
-          const by = dalga(bx, bz, tt) + .8;
-          puf2({
-            x: bx, y: by, z: bz, vx: (R() - .5) * 2.0, vy: 4.5 + R() * 3.0, vz: (R() - .5) * 2.0,
-            tile: T_DUMAN, c: 0xeefbff, c2: 0x70c4dc, s: 2.6 * m, s2: 7.2 * m, L: .75 + R() * .25, o: .62, rot: R() * 6.28
-          });
-          iz(bx, bz, Math.cos(a) * 3.2, Math.sin(a) * 3.2, 2.6 * m, 1.2, .58, 1.6);
-        } });
+      kirikDirekFirlat(w0.x, y0 - 1.5, w0.z, mesh.rotation.y || 0, m);
+      for (let i = 0; i < 30; i++) {
+        const a = R() * 6.283, sp = (8 + R() * 15) * Math.sqrt(m);
+        puf2({ x: w0.x + (R() - .5) * 4, y: y0 + 1.5, z: w0.z + (R() - .5) * 4,
+          vx: Math.cos(a) * sp, vy: 11 + R() * 13, vz: Math.sin(a) * sp,
+          tile: T_KIYMIK, c: i % 3 === 0 ? 0xffb868 : 0xffffff, s: (.30 + R() * .34) * m, oran: 4.8,
+          L: 1.5 + R() * .7, g: 1.25, rot: R() * 6.28, vr: (R() - .5) * 22, egri: 1 });
       }
-
-      // 7) İnce yükselen is şeridi (6 parça — düşük opaklık, sinematik ama görüşü kapatmaz)
-      for (let i = 0; i < 6; i++) {
-        const a = R() * 6.283, d = R() * 3.2 * m;
-        puf2({
-          x: cx + Math.cos(a) * d, y: cy + 1.8 * m + R() * 2.0 * m, z: cz + Math.sin(a) * d,
-          vx: Math.cos(a) * 1.8, vy: (5.2 + R() * 3.2) * sm, vz: Math.sin(a) * 1.8,
-          tile: T_DUMAN, c: 0x352a24, c2: 0x0f1216, s: 2.8 * m, s2: (8.4 + R() * 2.8) * m,
-          L: 1.65 + R() * .55, o: .42, rot: R() * 6.28, vr: (R() - .5) * .4
-        });
+      for (let i = 0; i < 24; i++) {
+        const a = R() * 6.283, sp = (9 + R() * 16) * Math.sqrt(m);
+        puf2({ x: w0.x, y: y0 + 2, z: w0.z, vx: Math.cos(a) * sp, vy: 10 + R() * 14, vz: Math.sin(a) * sp,
+          c: i % 2 ? 0xffe88c : 0xff6a1a, s: (.48 + R() * .32) * m, L: .95 + R() * .65, g: 1.05, add: true, egri: 0, ust: true });
       }
+      [[.32, 4], [.74, -5], [1.18, 1]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
+        const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .6, (R() - .5) * 2.5));
+        e.patlama({ x: w.x, y: w.y, z: w.z }, tt, (2.2 + R() * .6) * m);
+        suHalkasi(w.x, w.z, 4 * m, 3.8, .9, .75, 0xffd482, true, .2);
+      } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
     // Zero-GC Kale Gemisi Doğuş Efekti: aile renginde çift su şok halkası + yükselen sis & kor sütunu (0 yeni nesne!)
