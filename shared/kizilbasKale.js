@@ -132,6 +132,32 @@ export function kizilbasSeviyeBilgi(sv = 1) {
   return KIZILBAS_SEVIYELER[idx];
 }
 
+// Filo Fethi & Ücretli Ada Geliştirme Sabitleri (Altın)
+export const KIZILBAS_YONETIM_MENZIL = 310;
+export const KIZILBAS_YUKSELTME_BEDEL = { 1: 8000, 2: 16000, 3: 30000 }; // Sv.1→2, Sv.2→3, Sv.3→4
+export const KIZILBAS_TOP_BEDEL = [6000, 12000, 22000]; // Kule Güçlendirme: +15% hasar, -10% dolum / kademe (max 3)
+export const KIZILBAS_SUR_BEDEL = [5000, 10000, 18000]; // Sur Zırhı: +350 kalıcı kale canı / kademe (max 3)
+export const KIZILBAS_SUR_HP_EK = 350;
+
+export function kizilbasOnarimBedel(sv = 1) {
+  return 1500 + Math.max(1, Math.min(4, Math.round(Number(sv) || 1))) * 1000;
+}
+
+export function kizilbasEtkinStat(sv = 1, topSv = 0, surSv = 0) {
+  const baz = kizilbasSeviyeBilgi(sv);
+  const tSv = Math.max(0, Math.min(3, Math.round(Number(topSv) || 0)));
+  const sSv = Math.max(0, Math.min(3, Math.round(Number(surSv) || 0)));
+  if (baz.sv <= 0) return { ...baz, topSv: 0, surSv: 0 };
+  return {
+    ...baz,
+    topSv: tSv,
+    surSv: sSv,
+    maxHp: baz.maxHp + sSv * KIZILBAS_SUR_HP_EK,
+    hasar: Math.round(baz.hasar * (1 + tSv * 0.15)),
+    atisAralik: +(baz.atisAralik * Math.max(0.68, 1 - tSv * 0.10)).toFixed(2)
+  };
+}
+
 // Aktif seviyedeki kulelerden sıradaki namlu noktasını döndürür
 export function kizilbasKulePoz(sv = 1, sira = 0, merkez = KIZILBAS_MERKEZ) {
   const aktif = KIZILBAS_KULELER.filter(k => sv >= k.minSv);

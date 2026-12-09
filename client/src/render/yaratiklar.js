@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
-import { GEMI_MODELLERI, elitSinifGemiMi } from '../../../shared/ekipman.js';
+import { GEMI_MODELLERI, elitSinifGemiMi, govdeBoyanabilirMi } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
@@ -515,7 +515,7 @@ export function govdeBoyaCoz(kod) {
 // kendi gemisinde gördüğü özel boya veya modelin varsayılan boyasıyla birebir boyar.
 export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   const model = GEMI_MODELLERI.find(x => x.id === (mesh?.userData?.modelId || opt.gemiModeli));
-  const ozelBoya = govdeBoyaCoz(opt.govdeBoya);
+  const ozelBoya = govdeBoyanabilirMi(model) ? govdeBoyaCoz(opt.govdeBoya) : null;
   const varsayilanBoya = model?.boya || model?.armaDna?.boya || null;
   const etkinBoya = ozelBoya || varsayilanBoya;
 

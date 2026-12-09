@@ -3,7 +3,7 @@ import {
   MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
   topUret, topStatYenile, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla,
-  elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi
+  elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi
 } from '../../shared/ekipman.js';
 import { floatRenk, floatYelkenOnizlemeURL, YELKEN_GORSEL_URL, ozelYelkenGorseliKaydet } from './render/gemi.js';
 import topSv1Img from './assets/toplar/top_demir.webp';
@@ -19,7 +19,7 @@ import barutSeffafImg from './assets/barut_seffaf.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
 
-export { barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, v2SpaceAktifMi };
+export { barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi };
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -1680,22 +1680,31 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function govdeBoyasiCiz() {
     if (!govdeBoyaEl) return;
-    const elitAktif = elitSinifGemiMi(profil?.veri?.gemiModeli || 'korvet');
-    const elitSahip = elitGemiyeSahipMi(profil?.veri?.sahipGemiler);
-    const vars = elitVarsayilanBoyaAl();
-    const mevcut = { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };
+    const aktifModelId = profil?.veri?.gemiModeli || 'korvet';
+    const aktifModel = GEMI_MODELLERI.find(m => m.id === aktifModelId) || null;
+    const boyaAcik = govdeBoyanabilirMi(aktifModel);
+    const ozelTasarimAktif = !!(aktifModel && (aktifModel.koleksiyon || aktifModel.kuzeyOzel));
+    const elitSahip = (profil?.veri?.sahipGemiler || []).some(id => govdeBoyanabilirMi(id));
+    const vars = ozelTasarimAktif
+      ? { ...elitVarsayilanBoyaAl(), ...(aktifModel.boya || aktifModel.armaDna?.boya || {}) }
+      : elitVarsayilanBoyaAl();
+    const mevcut = ozelTasarimAktif
+      ? vars
+      : { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };
     const bitis = mevcut.bitis || 'zirhli';
     const bitisAd = bitis === 'lake' ? 'Parlak Lake' : bitis === 'zirhli' ? 'Zırhlı Metalik' : 'Eskitme Ahşap';
-    const dis = elitAktif ? '' : 'disabled';
+    const dis = boyaAcik ? '' : 'disabled';
 
-    const kilitBanner = !elitAktif
-      ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama <b>ELİT GEMİ</b> ve tüm <b>Özel Koleksiyon / Kuzey Özel</b> gemileri için geçerlidir.${elitSahip ? ' Tersane [B] → Gemiler sekmesinden Elit veya Özel Koleksiyon gemini kuşanarak boyamayı açabilirsin.' : ' Önce Tersane [B] → Gemiler sekmesinden Elit veya Özel Koleksiyon gemisi satın alıp kuşanmalısın.'}</div>`
-      : '';
+    const kilitBanner = ozelTasarimAktif
+      ? `<div class="egb-kilit">🔒 <b>${aktifModel.ad}</b> özel tasarım bir gemidir; özgün gövde rengi sabittir ve değiştirilemez. 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için açıktır.</div>`
+      : !boyaAcik
+        ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için geçerlidir.${elitSahip ? ' Tersane [B] → Gemiler sekmesinden Ana ELİT GEMİ\'yi kuşanarak boyamayı açabilirsin.' : ' Önce Tersane [B] → Gemiler sekmesinden Ana ELİT GEMİ satın alıp kuşanmalısın.'}</div>`
+        : '';
 
     govdeBoyaEl.innerHTML = `
       <div class="egb-baslik">
-        <b>✨ Yüzey Bitişi &amp; 3 Renkli Elit / Özel Koleksiyon Gövde Boyası</b>
-        <small id="egb-bitis-etiket">${elitAktif ? bitisAd : 'Kilitli · Elit & Özel Gemiler'}</small>
+        <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gemi Gövde Boyası</b>
+        <small id="egb-bitis-etiket">${boyaAcik ? bitisAd : (ozelTasarimAktif ? 'Kapalı · Özel Tasarım' : 'Kilitli · Yalnız Ana ELİT GEMİ')}</small>
       </div>
       ${kilitBanner}
       <div class="egb-bitis-bar">
@@ -1721,11 +1730,11 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         </label>
       </div>
       <div class="egb-alt">
-        <span>🎨 Renk seçerken Ana ELİT GEMİ gövdesi 3D olarak anında boyanır ve otomatik kaydedilir.</span>
+        <span>${ozelTasarimAktif ? '🔒 Özel tasarım gemiler kendi özgün gövde renklerini korur.' : '🎨 Renk seçerken Ana ELİT GEMİ gövdesi 3D olarak anında boyanır ve otomatik kaydedilir.'}</span>
         <button type="button" class="egb-sifirla" id="egb-sifirla" ${dis}>↺ Varsayılana Dön</button>
       </div>`;
 
-    if (!elitAktif) return;
+    if (!boyaAcik) return;
 
     const uygulaElitBoya = (yeniBoya, portreAninda = false) => {
       const temiz = {

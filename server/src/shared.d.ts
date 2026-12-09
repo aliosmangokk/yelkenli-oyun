@@ -367,6 +367,13 @@ declare module "*shared/kizilbasKale.js" {
   }>;
   export const KIZILBAS_SEVIYE_URLS: string[];
   export const KIZILBAS_KUSATMA_NOKTALARI: Array<{ x: number; z: number }>;
+  export const KIZILBAS_YONETIM_MENZIL: number;
+  export const KIZILBAS_YUKSELTME_BEDEL: Record<number, number>;
+  export const KIZILBAS_TOP_BEDEL: number[];
+  export const KIZILBAS_SUR_BEDEL: number[];
+  export const KIZILBAS_SUR_HP_EK: number;
+  export function kizilbasOnarimBedel(sv?: number): number;
+  export function kizilbasEtkinStat(sv?: number, topSv?: number, surSv?: number): typeof KIZILBAS_SEVIYELER[number] & { topSv: number; surSv: number };
   export function kizilbasUvDunya(u: number, v: number, y0?: number, merkez?: any): { x: number; y: number; z: number };
   export function kizilbasSeviyeBilgi(sv?: number): typeof KIZILBAS_SEVIYELER[number];
   export function kizilbasKulePoz(sv?: number, sira?: number, merkez?: any): { id: string; ad: string; u: number; v: number; y0: number; minSv: number; x: number; y: number; z: number };

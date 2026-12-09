@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.9.32';
+export const ISTEMCI_SURUM = '3.9.33';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -84,6 +84,7 @@ export function agKur({
   kuzeyDurumGeldi,
   kaleDurumGeldi,
   kaleOlayGeldi,
+  kaleGelistirSonucGeldi,
   durumDegisti
 }) {
   let room = null;
@@ -148,7 +149,13 @@ export function agKur({
           hp: r.state.kizilbasHp ?? 900,
           maxHp: r.state.kizilbasMaxHp ?? 900,
           ilerleme: r.state.kizilbasIlerleme ?? 0,
-          saldiriAltinda: !!r.state.kizilbasSaldiriAltinda
+          saldiriAltinda: !!r.state.kizilbasSaldiriAltinda,
+          sahipFiloId: r.state.kizilbasSahipFiloId || '',
+          sahipFiloAd: r.state.kizilbasSahipAd || '',
+          sahipFiloKisaltma: r.state.kizilbasSahipKisaltma || '',
+          sahipFiloRenk: r.state.kizilbasSahipRenk || '',
+          topSv: r.state.kizilbasTopSv ?? 0,
+          surSv: r.state.kizilbasSurSv ?? 0
         });
       };
       r.state.listen('kizilbasSv', kaleBildir);
@@ -156,6 +163,12 @@ export function agKur({
       r.state.listen('kizilbasMaxHp', kaleBildir);
       r.state.listen('kizilbasIlerleme', kaleBildir);
       r.state.listen('kizilbasSaldiriAltinda', kaleBildir);
+      r.state.listen('kizilbasSahipFiloId', kaleBildir);
+      r.state.listen('kizilbasSahipAd', kaleBildir);
+      r.state.listen('kizilbasSahipKisaltma', kaleBildir);
+      r.state.listen('kizilbasSahipRenk', kaleBildir);
+      r.state.listen('kizilbasTopSv', kaleBildir);
+      r.state.listen('kizilbasSurSv', kaleBildir);
       r.state.listen('pvpLiderId', v => { if (gecerliMi()) pvpLiderGeldi?.(v || ''); });
       pvpLiderGeldi?.(r.state.pvpLiderId || '');
 
@@ -337,6 +350,7 @@ export function agKur({
       r.onMessage('harita_parca', m => { if (gecerliMi()) haritaParcaGeldi?.(m); });
       r.onMessage('kuzey_olay', m => { if (gecerliMi()) kuzeyOlayGeldi?.(m); });
       r.onMessage('kale_olay', m => { if (gecerliMi()) kaleOlayGeldi?.(m); });
+      r.onMessage('kale_gelistir_sonuc', m => { if (gecerliMi()) kaleGelistirSonucGeldi?.(m); });
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});
@@ -433,6 +447,7 @@ export function agKur({
     balikBaslaYolla: sure => gonder('balik_basla', { sure }),
     balikDemirYolla: () => gonder('balik_demir', {}),
     balikAgYolla: kademe => gonder('balik_ag', { kademe }),
-    balikSatYolla: () => gonder('balik_sat', {})
+    balikSatYolla: () => gonder('balik_sat', {}),
+    kaleGelistirYolla: tur => gonder('kale_gelistir', { tur })
   };
 }

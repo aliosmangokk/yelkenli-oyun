@@ -8,6 +8,8 @@ import {
 import { haritaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import {
   KIZILBAS_ADA_IDX, KIZILBAS_KALE_ID, KIZILBAS_MERKEZ, KIZILBAS_LIMAN, KIZILBAS_KUSATMA_NOKTALARI,
+  KIZILBAS_YONETIM_MENZIL, KIZILBAS_YUKSELTME_BEDEL, KIZILBAS_TOP_BEDEL, KIZILBAS_SUR_BEDEL, KIZILBAS_SUR_HP_EK,
+  kizilbasOnarimBedel, kizilbasEtkinStat,
   kizilbasSeviyeBilgi, kizilbasKulePoz, kizilbasVurusNoktasi, kizilbasEtiketPoz, kizilbasKaledeMi
 } from '../../shared/kizilbasKale.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
@@ -32,7 +34,7 @@ import { isaretlerKur, gemiHalkasi } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
 import karGulleImg from './assets/hud/kar.webp';
-import { barutImg, barutSeffafImg, envanterKur, ganimetEsyaUret, GUVERTE_SAYISI, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi, v2SpaceAktifMi, TOP_SEVIYELER } from './envanter.js';
+import { barutImg, barutSeffafImg, envanterKur, ganimetEsyaUret, GUVERTE_SAYISI, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi, govdeBoyanabilirMi, v2SpaceAktifMi, TOP_SEVIYELER } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
 import { agKur, ISTEMCI_SURUM } from './ag.js';
@@ -102,7 +104,13 @@ const kizilbasKale = {
   baskinCd: 16,
   ikmalCd: 10,
   offTik: 0,
-  dumanTik: 0
+  dumanTik: 0,
+  sahipFiloId: '',
+  sahipFiloAd: '',
+  sahipFiloKisaltma: '',
+  sahipFiloRenk: '',
+  topSv: 0,
+  surSv: 0
 };
 const kizilbasKaleHedef = {
   id: KIZILBAS_KALE_ID,
@@ -127,6 +135,10 @@ function kizilbasKaleHedefTazele() {
   kizilbasKaleHedef.mesh.position.set(kizilbasKaleHedef.s.x, 6, kizilbasKaleHedef.s.z);
 }
 const kbEl = document.getElementById('kizilbas-kale-etiket');
+const kbSahipEl = document.getElementById('kb-sahip');
+const kbSahipKisaEl = document.getElementById('kb-sahip-kisa');
+const kbSahipAdEl = document.getElementById('kb-sahip-ad');
+const kbYonetIpucuEl = document.getElementById('kb-yonet-ipucu');
 const kbAdEl = document.getElementById('kb-ad');
 const kbSvEl = document.getElementById('kb-sv');
 const kbHpBarEl = document.getElementById('kb-hp-bar');
@@ -135,10 +147,158 @@ const kbHpYaziEl = document.getElementById('kb-hp-yazi');
 const kbIlSatirEl = document.getElementById('kb-il-satir');
 const kbIlYaziEl = document.getElementById('kb-il-yazi');
 const kbIlDolguEl = document.getElementById('kb-il-dolgu');
+const kaleYonetBtnEl = document.getElementById('kale-yonet-btn');
+const kaleYonetModalEl = document.getElementById('kale-yonetim-modal');
+const kyIcerikEl = document.getElementById('ky-icerik');
+const kyBaslikEl = document.getElementById('ky-baslik');
+const kyAltBaslikEl = document.getElementById('ky-alt-baslik');
+let kaleYonetimAcik = false;
+let kaleGelistirBekliyor = 0;
+
+function benimFiloBilgiAl() {
+  return filoPanel?.filo || profil?.veri?.filoKopya || null;
+}
+function kizilbasBenimFilomMu() {
+  const f = benimFiloBilgiAl();
+  return !!(kizilbasKale.sahipFiloId && f?.id && f.id === kizilbasKale.sahipFiloId);
+}
+function kaleYonetimKapat() {
+  kaleYonetimAcik = false;
+  if (kaleYonetModalEl) kaleYonetModalEl.classList.remove('acik');
+}
+function kaleYonetimCiz() {
+  if (!kyIcerikEl || !kaleYonetimAcik) return;
+  const st = kizilbasEtkinStat(kizilbasKale.sv, kizilbasKale.topSv, kizilbasKale.surSv);
+  const altin = Math.floor(Number(profil?.veri?.altin) || 0);
+  const mes = Math.round(Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z));
+  const menzilde = mes <= KIZILBAS_YONETIM_MENZIL;
+  const sahipMi = kizilbasBenimFilomMu();
+  const svBedel = kizilbasKale.sv < 4 ? (KIZILBAS_YUKSELTME_BEDEL[kizilbasKale.sv] || 30000) : 0;
+  const onarBedel = kizilbasOnarimBedel(kizilbasKale.sv);
+  const topBedel = kizilbasKale.topSv < 3 ? (KIZILBAS_TOP_BEDEL[kizilbasKale.topSv] || 22000) : 0;
+  const surBedel = kizilbasKale.surSv < 3 ? (KIZILBAS_SUR_BEDEL[kizilbasKale.surSv] || 18000) : 0;
+  const kuleSayi = kizilbasKale.sv >= 3 ? 3 : 2;
+  if (kyBaslikEl) kyBaslikEl.textContent = `🏰 [${kizilbasKale.sahipFiloKisaltma || 'FİLO'}] ${kizilbasKale.sahipFiloAd || 'Kızılbaş'} Adası`;
+  if (kyAltBaslikEl) kyAltBaslikEl.textContent = `Kızılbaş Adası · Seviye ${kizilbasKale.sv} · Altın karşılığı geliştirme`;
+
+  const btnDurum = (bedel, kosul, maxYazi) => {
+    if (!kosul) return { dis: true, yazi: maxYazi };
+    if (!sahipMi) return { dis: true, yazi: 'Yalnızca Sahip Filo' };
+    if (!menzilde) return { dis: true, yazi: `Adaya Yaklaş (${mes}m / ${KIZILBAS_YONETIM_MENZIL}m)` };
+    if (kaleGelistirBekliyor) return { dis: true, yazi: 'İşleniyor...' };
+    if (altin < bedel) return { dis: true, yazi: `${sayiFmt(bedel)} Altın (Yetersiz)` };
+    return { dis: false, yazi: `Geliştir · ${sayiFmt(bedel)} Altın` };
+  };
+  const bSv = btnDurum(svBedel, kizilbasKale.sv < 4, 'Maksimum (Sv.4)');
+  const bOnar = btnDurum(onarBedel, kizilbasKale.hp < kizilbasKale.maxHp, 'Surlar Tam Sağlam');
+  const bTop = btnDurum(topBedel, kizilbasKale.topSv < 3, 'Maksimum (3/3)');
+  const bSur = btnDurum(surBedel, kizilbasKale.surSv < 3, 'Maksimum (3/3)');
+  const escT = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  kyIcerikEl.innerHTML = `
+    <div class="ky-ozet">
+      <div>
+        <div class="ky-sahip-ad">🏴 [${escT(kizilbasKale.sahipFiloKisaltma)}] ${escT(kizilbasKale.sahipFiloAd)}</div>
+        <div class="ky-stat-satir">
+          <span>❤️ ${sayiFmt(kizilbasKale.hp)} / ${sayiFmt(kizilbasKale.maxHp)}</span>
+          <span>🗼 ${kuleSayi} Kule · ${st.topSayi} Top</span>
+          <span>💥 ${st.hasar} Hasar (${st.atisAralik}s)</span>
+          <span>🎯 ${st.menzil}m</span>
+        </div>
+      </div>
+      <div class="ky-bakiye">🪙 ${sayiFmt(altin)} Altın</div>
+    </div>
+    <div class="ky-grid">
+      <div class="ky-kart">
+        <div>
+          <div class="ky-kart-ust"><span class="ky-kart-ad">🏰 Kale Seviyesi</span><span class="ky-kart-sv">Sv.${kizilbasKale.sv} / 4</span></div>
+          <div class="ky-kart-acik">Yeni kale görünümü, daha yüksek sur canı, ekstra savunma kulesi ve Sv.3+ Alev Güllesi açar.</div>
+        </div>
+        <button type="button" class="ky-btn" data-ky="seviye" ${bSv.dis ? 'disabled' : ''}>${bSv.yazi}</button>
+      </div>
+      <div class="ky-kart">
+        <div>
+          <div class="ky-kart-ust"><span class="ky-kart-ad">🔨 Kale Onarımı</span><span class="ky-kart-sv">${Math.round((kizilbasKale.hp / Math.max(1, kizilbasKale.maxHp)) * 100)}%</span></div>
+          <div class="ky-kart-acik">Hasar gören tüm kale surlarını ve savunma kulelerini anında %100 cana onarır.</div>
+        </div>
+        <button type="button" class="ky-btn" data-ky="onar" ${bOnar.dis ? 'disabled' : ''}>${bOnar.dis ? bOnar.yazi : `Onar · ${sayiFmt(onarBedel)} Altın`}</button>
+      </div>
+      <div class="ky-kart">
+        <div>
+          <div class="ky-kart-ust"><span class="ky-kart-ad">💥 Kule Top Gücü</span><span class="ky-kart-sv">${kizilbasKale.topSv} / 3</span></div>
+          <div class="ky-kart-acik">Her kademede ada savunma kulelerine +%15 top hasarı ve -%10 daha hızlı atış dolumu kazandırır.</div>
+        </div>
+        <button type="button" class="ky-btn" data-ky="top" ${bTop.dis ? 'disabled' : ''}>${bTop.yazi}</button>
+      </div>
+      <div class="ky-kart">
+        <div>
+          <div class="ky-kart-ust"><span class="ky-kart-ad">🛡️ Sur Zırhı</span><span class="ky-kart-sv">${kizilbasKale.surSv} / 3</span></div>
+          <div class="ky-kart-acik">Her kademede adaya kalıcı +${KIZILBAS_SUR_HP_EK} maksimum kale canı ekleyip duvarları güçlendirir.</div>
+        </div>
+        <button type="button" class="ky-btn" data-ky="sur" ${bSur.dis ? 'disabled' : ''}>${bSur.yazi}</button>
+      </div>
+    </div>
+    <div class="ky-not">${menzilde ? '✅ Adanın liman menzilindesin — geliştirmeler tüm filo adına anında uygulanır ve kuleler filonu korur.' : `⚓ Geliştirme yapmak için adaya en az ${KIZILBAS_YONETIM_MENZIL}m yaklaş (şu an ${mes}m).`}</div>`;
+
+  kyIcerikEl.querySelectorAll('[data-ky]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tur = btn.dataset.ky;
+      if (!tur || kaleGelistirBekliyor || !kizilbasBenimFilomMu()) return;
+      const bedel = tur === 'seviye' ? svBedel : tur === 'onar' ? onarBedel : tur === 'top' ? topBedel : surBedel;
+      if (bedel <= 0 || (profil.veri.altin || 0) < bedel) { ses.esyaSec?.('hata'); return; }
+      if (ag.bagli) {
+        if (!ag.kaleGelistirYolla(tur)) return;
+        kaleGelistirBekliyor = setTimeout(() => { kaleGelistirBekliyor = 0; kaleYonetimCiz(); }, 5000);
+        kaleYonetimCiz();
+      } else {
+        // Çevrimdışı yerel test modu
+        const eskiMax = kizilbasKale.maxHp;
+        if (tur === 'seviye' && kizilbasKale.sv < 4) {
+          kizilbasKale.sv++;
+          const ySt = kizilbasEtkinStat(kizilbasKale.sv, kizilbasKale.topSv, kizilbasKale.surSv);
+          kizilbasKale.maxHp = ySt.maxHp;
+          kizilbasKale.hp = Math.min(kizilbasKale.maxHp, kizilbasKale.hp + Math.max(0, kizilbasKale.maxHp - eskiMax));
+          dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
+        } else if (tur === 'onar') {
+          kizilbasKale.hp = kizilbasKale.maxHp;
+        } else if (tur === 'top' && kizilbasKale.topSv < 3) {
+          kizilbasKale.topSv++;
+        } else if (tur === 'sur' && kizilbasKale.surSv < 3) {
+          kizilbasKale.surSv++;
+          const ySt = kizilbasEtkinStat(kizilbasKale.sv, kizilbasKale.topSv, kizilbasKale.surSv);
+          kizilbasKale.maxHp = ySt.maxHp;
+          kizilbasKale.hp = Math.min(kizilbasKale.maxHp, kizilbasKale.hp + Math.max(0, kizilbasKale.maxHp - eskiMax));
+        } else return;
+        profil.altinEkle(-bedel);
+        profil.kaydet();
+        ekonomiUiGuncelle();
+        kizilbasKaleHedefTazele();
+        ses.satinAl?.();
+        ganimetBildir('🏰 Ada geliştirmesi tamamlandı!', '#ffd478');
+        kaleYonetimCiz();
+      }
+    });
+  });
+}
+function kaleYonetimAc() {
+  if (aktifHaritaId !== 'map1' || kizilbasKale.sv <= 0 || !kizilbasBenimFilomMu()) return;
+  env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat();
+  kaleYonetimAcik = true;
+  if (kaleYonetModalEl) kaleYonetModalEl.classList.add('acik');
+  kaleYonetimCiz();
+}
+document.getElementById('ky-kapat')?.addEventListener('click', kaleYonetimKapat);
+kaleYonetModalEl?.addEventListener('click', e => { if (e.target === kaleYonetModalEl) kaleYonetimKapat(); });
+kaleYonetBtnEl?.addEventListener('click', () => kaleYonetimAc());
+
 const _kbProj = new THREE.Vector3();
 kbEl?.addEventListener('click', e => {
   e.stopPropagation();
   if (aktifHaritaId !== 'map1' || kizilbasKale.sv <= 0 || kizilbasKale.hp <= 0 || oyuncu.hp <= 0) return;
+  if (kizilbasBenimFilomMu()) {
+    kaleYonetimAc();
+    return;
+  }
   kizilbasKaleHedefTazele();
   isaretDusman = kizilbasKaleHedef;
   isaretP = null;
@@ -153,6 +313,7 @@ kbEl?.addEventListener('click', e => {
 let kbSonImza = '';
 function kizilbasKaleOfflineHasar(dmg, saldiranTip, saldiranId, px, pz) {
   if (aktifHaritaId !== 'map1' || kizilbasKale.sv <= 0 || kizilbasKale.hp <= 0) return;
+  if (saldiranTip === 'oyuncu' && kizilbasBenimFilomMu()) return;
   const onceki = kizilbasKale.hp;
   const gercek = Math.max(1, Math.round(dmg));
   kizilbasKale.hp = Math.max(0, kizilbasKale.hp - gercek);
@@ -162,13 +323,32 @@ function kizilbasKaleOfflineHasar(dmg, saldiranTip, saldiranId, px, pz) {
   hasarEkrana(`-${gercek}`, px, 14, pz, { renk: saldiranTip === 'oyuncu' ? '#ffe09a' : '#ffbfa0' });
   if (kizilbasKale.hp <= 0 && onceki > 0) {
     const oncekiSv = kizilbasKale.sv;
-    kizilbasKale.sv = 0;
-    kizilbasKale.hp = 0;
-    kizilbasKale.maxHp = 0;
+    const filo = saldiranTip === 'oyuncu' ? benimFiloBilgiAl() : null;
+    kizilbasKale.topSv = 0;
+    kizilbasKale.surSv = 0;
     kizilbasKale.ilerleme = 0;
     kizilbasKale.baskinCd = 42;
+    if (filo?.id) {
+      const sv1 = kizilbasEtkinStat(1, 0, 0);
+      kizilbasKale.sv = 1;
+      kizilbasKale.hp = sv1.maxHp;
+      kizilbasKale.maxHp = sv1.maxHp;
+      kizilbasKale.sahipFiloId = filo.id;
+      kizilbasKale.sahipFiloAd = filo.ad || 'Filo';
+      kizilbasKale.sahipFiloKisaltma = filo.kisaltma || 'FLO';
+      kizilbasKale.sahipFiloRenk = filo.renk || '#e2b035';
+      dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, 1);
+    } else {
+      kizilbasKale.sv = 0;
+      kizilbasKale.hp = 0;
+      kizilbasKale.maxHp = 0;
+      kizilbasKale.sahipFiloId = '';
+      kizilbasKale.sahipFiloAd = '';
+      kizilbasKale.sahipFiloKisaltma = '';
+      kizilbasKale.sahipFiloRenk = '';
+      dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, 0);
+    }
     kizilbasKaleHedefTazele();
-    dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, 0);
     if (isaretDusman === kizilbasKaleHedef) { isaretDusman = null; spaceSaldiriKapat(); }
     for (const d of dusmanlar) {
       if (d.baskinKale) { d.baskinKale = false; d.s.gorevX = undefined; d.s.gorevZ = undefined; }
@@ -181,7 +361,12 @@ function kizilbasKaleOfflineHasar(dmg, saldiranTip, saldiranId, px, pz) {
         if (sv > 0.04) ses.batma(sv);
       }, i * 240);
     }
-    ganimetBildir(`💥 ${saldiranTip === 'oyuncu' ? 'Sen' : 'Kara Lotus Filosu'}, Kızılbaş Kalesi'ni (Sv.${oncekiSv}) yerle bir etti!`, '#ff785c');
+    ganimetBildir(
+      filo?.id
+        ? `🏴 [${kizilbasKale.sahipFiloKisaltma}] ${kizilbasKale.sahipFiloAd} filosu Kızılbaş Adası'nı fethetti! Adadan geliştirme yapabilirsin!`
+        : `💥 ${saldiranTip === 'oyuncu' ? 'Sen' : 'Kara Lotus Filosu'}, Kızılbaş Kalesi'ni (Sv.${oncekiSv}) yerle bir etti!`,
+      filo?.id ? '#ffd870' : '#ff785c'
+    );
     if (saldiranTip === 'oyuncu') {
       profil.veri.altin += 900 + oncekiSv * 550;
       profil.xpEkle(260 + oncekiSv * 140);
@@ -205,6 +390,7 @@ function kizilbasKaleGuncelle(t, dt) {
       const canliKizil = dusmanlar.filter(d => d.aileId === 'kizilbas' && d.s.hp > 0);
       const canliLotus = dusmanlar.filter(d => d.aileId === 'lotus' && d.s.hp > 0);
 
+      if (!kizilbasKale.sahipFiloId) {
       for (const d of canliKizil) {
         if (!d.ikmalKale) continue;
         if (Math.hypot(d.s.x - KIZILBAS_LIMAN.x, d.s.z - KIZILBAS_LIMAN.z) <= 68) {
@@ -252,6 +438,7 @@ function kizilbasKaleGuncelle(t, dt) {
         if (Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z) < 380) ses.seviye();
         ganimetBildir(kizilbasKale.sv === 1 ? '🏰 Kızılbaş gemileri kalelerini yeniden inşa etti! (Sv.1)' : `🏰 Kızılbaş Kalesi Seviye ${kizilbasKale.sv}'e yükseldi!`, '#ffd478');
       }
+      } // end if (!kizilbasKale.sahipFiloId)
 
       // Kara Lotus kuşatma baskını
       const baskincilar = canliLotus.filter(d => d.baskinKale);
@@ -295,14 +482,15 @@ function kizilbasKaleGuncelle(t, dt) {
       // 3) Çevrimdışı Kızılbaş Kalesi Savunma Kuleleri Ateşi
       kizilbasKale.kuleCd -= dt;
       if (kizilbasKale.kuleCd <= 0) {
-        const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
+        const cfg = kizilbasEtkinStat(kizilbasKale.sv, kizilbasKale.topSv, kizilbasKale.surSv);
         let hedefTip = '', hedefId = '', hedefS = null, enD = cfg.menzil;
         for (const d of dusmanlar) {
-          if (d.aileId !== 'lotus' || d.s.hp <= 0) continue;
+          if (d.s.hp <= 0) continue;
+          if (!kizilbasKale.sahipFiloId && d.aileId !== 'lotus') continue;
           const dm = Math.hypot(d.s.x - KIZILBAS_MERKEZ.x, d.s.z - KIZILBAS_MERKEZ.z);
           if (dm <= enD) { enD = dm; hedefTip = 'npc'; hedefId = d.id; hedefS = d.s; }
         }
-        if (!hedefS && oyuncu.hp > 0 && !balikcilik.avda && !limanda(oyuncu.x, oyuncu.z)) {
+        if (!hedefS && !kizilbasBenimFilomMu() && oyuncu.hp > 0 && !balikcilik.avda && !limanda(oyuncu.x, oyuncu.z)) {
           const dm = Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z);
           if (dm <= cfg.menzil * 0.92) { hedefTip = 'oyuncu'; hedefId = 'ben'; hedefS = oyuncu; }
         }
@@ -346,7 +534,13 @@ function kizilbasKaleGuncelle(t, dt) {
     }
   }
 
-  // Dünya-uzayı Kale Seviye, Can & Yükseltme Etiketi (#kizilbas-kale-etiket)
+  // Dünya-uzayı Kale Seviye, Can, Filo Sahipliği & Yükseltme Etiketi (#kizilbas-kale-etiket)
+  const benimAda = kizilbasBenimFilomMu();
+  if (kaleYonetBtnEl) {
+    const yonetGoster = aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && benimAda && kaleMes <= KIZILBAS_YONETIM_MENZIL && !env.acik && !tersane.acik && !kaleYonetimAcik && oyuncu.hp > 0;
+    const hedefDisp = yonetGoster ? 'block' : 'none';
+    if (kaleYonetBtnEl.style.display !== hedefDisp) kaleYonetBtnEl.style.display = hedefDisp;
+  }
   if (!kbEl) return;
   const goster = !env.acik && !tersane.acik && kaleMes < 420;
   if (!goster) {
@@ -370,13 +564,28 @@ function kizilbasKaleGuncelle(t, dt) {
   kizilbasKaleHedefTazele();
 
   const kilit = isaretDusman === kizilbasKaleHedef;
-  const imza = `${kizilbasKale.sv}|${Math.round(kizilbasKale.hp)}|${Math.round(kizilbasKale.maxHp)}|${Math.round(kizilbasKale.ilerleme)}|${kizilbasKale.saldiriAltinda ? 1 : 0}|${kilit ? 1 : 0}`;
+  const imza = `${kizilbasKale.sv}|${Math.round(kizilbasKale.hp)}|${Math.round(kizilbasKale.maxHp)}|${Math.round(kizilbasKale.ilerleme)}|${kizilbasKale.saldiriAltinda ? 1 : 0}|${kilit ? 1 : 0}|${kizilbasKale.sahipFiloId}|${kizilbasKale.sahipFiloKisaltma}|${kizilbasKale.sahipFiloRenk}|${benimAda ? 1 : 0}|${kizilbasKale.topSv}|${kizilbasKale.surSv}`;
   if (imza !== kbSonImza) {
     kbSonImza = imza;
     const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
     kbEl.classList.toggle('yikik', kizilbasKale.sv === 0);
     kbEl.classList.toggle('saldiri', kizilbasKale.saldiriAltinda && kizilbasKale.sv > 0);
     kbEl.classList.toggle('kilitli', kilit);
+    kbEl.title = benimAda ? 'Tıklayarak filonun adasını geliştir' : "Tıklayarak Kızılbaş Kalesi'ni hedefle";
+    if (kbSahipEl) {
+      if (kizilbasKale.sv > 0 && kizilbasKale.sahipFiloId) {
+        kbSahipEl.style.display = 'flex';
+        kbSahipEl.style.borderColor = kizilbasKale.sahipFiloRenk || '#e2b035';
+        if (kbSahipKisaEl) {
+          kbSahipKisaEl.textContent = kizilbasKale.sahipFiloKisaltma || 'FLO';
+          kbSahipKisaEl.style.background = kizilbasKale.sahipFiloRenk || '#d8392b';
+        }
+        if (kbSahipAdEl) kbSahipAdEl.textContent = kizilbasKale.sahipFiloAd || 'Filo Adası';
+        if (kbYonetIpucuEl) kbYonetIpucuEl.textContent = benimAda ? '⚙ Geliştir' : '';
+      } else {
+        kbSahipEl.style.display = 'none';
+      }
+    }
     kbAdEl.textContent = kizilbasKale.sv === 0 ? '🔥 Kızılbaş Harabesi' : `🏯 ${cfg.ad.split('·')[0].trim()}`;
     kbSvEl.textContent = cfg.kisa;
     if (kizilbasKale.sv === 0) {
@@ -389,7 +598,11 @@ function kizilbasKaleGuncelle(t, dt) {
       const yuzde = Math.max(0, Math.min(100, (kizilbasKale.hp / Math.max(1, kizilbasKale.maxHp)) * 100));
       kbHpDolguEl.style.width = `${yuzde.toFixed(1)}%`;
       kbHpYaziEl.textContent = `${Math.round(kizilbasKale.hp)} / ${Math.round(kizilbasKale.maxHp)}`;
-      if (kizilbasKale.sv < 4) {
+      if (kizilbasKale.sahipFiloId) {
+        kbIlSatirEl.style.display = (kizilbasKale.topSv > 0 || kizilbasKale.surSv > 0) ? 'flex' : 'none';
+        kbIlYaziEl.textContent = `💥 Kule ${kizilbasKale.topSv}/3 · 🛡️ Sur ${kizilbasKale.surSv}/3`;
+        kbIlDolguEl.style.width = `${Math.round(((kizilbasKale.topSv + kizilbasKale.surSv) / 6) * 100)}%`;
+      } else if (kizilbasKale.sv < 4) {
         kbIlSatirEl.style.display = 'flex';
         kbIlYaziEl.textContent = `🔨 Sv.${kizilbasKale.sv + 1} %${Math.round(kizilbasKale.ilerleme)}`;
         kbIlDolguEl.style.width = `${Math.round(kizilbasKale.ilerleme)}%`;
@@ -495,8 +708,11 @@ const cellatSancagiTakiliMi = (esya = env?.takili?.yelken) =>
   esya?.gorselId === 'cellat_sancagi' || esya?.seriId === 'cellat_sancagi';
 
 function gecerliAnaGemiBoyasiAl(model, yelkenEsya = env?.takili?.yelken) {
+  if (model && (model.koleksiyon || model.kuzeyOzel)) {
+    return model.boya || model.armaDna?.boya || KAPLAMALAR[0];
+  }
   if (cellatSancagiTakiliMi(yelkenEsya)) return KRAL_KATILI_BOYA;
-  if (elitSinifGemiMi(model) && profil.veri.elitGovdeBoya) return profil.veri.elitGovdeBoya;
+  if (govdeBoyanabilirMi(model) && profil.veri.elitGovdeBoya) return profil.veri.elitGovdeBoya;
   return model?.boya || model?.armaDna?.boya || KAPLAMALAR[0];
 }
 
@@ -915,11 +1131,13 @@ function topOzet(t) {
   };
 }
 
-// Elit & Özel Koleksiyon 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit"
+// Ana ELİT GEMİ 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit" (Özel tasarımlarda kapalı!)
 function elitBoyaKodu() {
+  const aktifModelId = profil.veri.gemiModeli || 'korvet';
+  if (!govdeBoyanabilirMi(aktifModelId)) return '';
   if (cellatSancagiTakiliMi()) return 'zirhli|#16181d|#434852|#7d1218';
   const b = profil.veri.elitGovdeBoya;
-  if (!elitSinifGemiMi(profil.veri.gemiModeli || 'korvet') || !b) return '';
+  if (!b) return '';
   const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
   const g = hex(b.govde), d = hex(b.guverte), s = hex(b.serit || b.susleme);
   if (!g || !d || !s) return '';
@@ -1648,6 +1866,10 @@ ag = agKur({
     if (r.hata === 'grupDost') {
       bildirim = '🤝 Grup arkadaşına ateş edemezsin!';
       bildirimSure = 1.6;
+    } else if (r.hata === 'kaleDost') {
+      bildirim = '🏴 Kendi filonun adasına ateş edemezsin!';
+      bildirimSure = 1.8;
+      if (isaretDusman === kizilbasKaleHedef) isaretDusman = null;
     } else if (r.hata === 'limanPvp') {
       bildirim = '⚓ Liman içi güvenli bölge — PvP açık denizde açılır!';
       bildirimSure = 1.8;
@@ -1854,15 +2076,44 @@ ag = agKur({
     kizilbasKale.maxHp = Math.max(0, Number(d.maxHp) || 0);
     kizilbasKale.ilerleme = Math.max(0, Math.min(100, Number(d.ilerleme) || 0));
     kizilbasKale.saldiriAltinda = !!d.saldiriAltinda;
+    kizilbasKale.sahipFiloId = d.sahipFiloId || '';
+    kizilbasKale.sahipFiloAd = d.sahipFiloAd || '';
+    kizilbasKale.sahipFiloKisaltma = d.sahipFiloKisaltma || '';
+    kizilbasKale.sahipFiloRenk = d.sahipFiloRenk || '';
+    kizilbasKale.topSv = Math.max(0, Math.min(3, Math.round(Number(d.topSv) || 0)));
+    kizilbasKale.surSv = Math.max(0, Math.min(3, Math.round(Number(d.surSv) || 0)));
     kizilbasKaleHedefTazele();
     if (aktifHaritaId === 'map1' && (kizilbasKale.sv !== oncekiSv || !kizilbasKale.dokuHazir)) {
       kizilbasKale.dokuHazir = true;
       dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
     }
-    if (kizilbasKale.sv === 0 && isaretDusman === kizilbasKaleHedef) {
+    if ((kizilbasKale.sv === 0 || kizilbasBenimFilomMu()) && isaretDusman === kizilbasKaleHedef) {
       isaretDusman = null;
       spaceSaldiriKapat();
     }
+    if (kaleYonetimAcik) {
+      if (!kizilbasBenimFilomMu() || kizilbasKale.sv === 0) kaleYonetimKapat();
+      else kaleYonetimCiz();
+    }
+  },
+  kaleGelistirSonucGeldi(m) {
+    clearTimeout(kaleGelistirBekliyor);
+    kaleGelistirBekliyor = 0;
+    if (!m) return;
+    if (!m.ok) {
+      ses.esyaSec?.('hata');
+      if (m.hata) ganimetBildir(m.hata, '#ff8470');
+      kaleYonetimCiz();
+      return;
+    }
+    if (m.bedel > 0) {
+      profil.altinEkle(-Math.round(m.bedel));
+      profil.kaydet();
+      ekonomiUiGuncelle();
+    }
+    ses.satinAl?.();
+    if (m.mesaj) ganimetBildir(m.mesaj, '#ffd478');
+    kaleYonetimCiz();
   },
   kaleOlayGeldi(m) {
     if (!m || aktifHaritaId !== 'map1') return;
@@ -1871,12 +2122,22 @@ ag = agKur({
       kizilbasKale.hp = Math.max(0, Number(m.hp) || 0);
       kizilbasKale.maxHp = Math.max(0, Number(m.maxHp) || 0);
       kizilbasKale.ilerleme = Math.max(0, Math.min(100, Number(m.ilerleme) || 0));
+      if (typeof m.sahipFiloId === 'string') {
+        kizilbasKale.sahipFiloId = m.sahipFiloId;
+        kizilbasKale.sahipFiloAd = m.sahipFiloAd || '';
+        kizilbasKale.sahipFiloKisaltma = m.sahipFiloKisaltma || '';
+        kizilbasKale.sahipFiloRenk = m.sahipFiloRenk || '';
+      }
+      if (typeof m.topSv === 'number') kizilbasKale.topSv = Math.max(0, Math.min(3, m.topSv));
+      if (typeof m.surSv === 'number') kizilbasKale.surSv = Math.max(0, Math.min(3, m.surSv));
       kizilbasKaleHedefTazele();
       dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
     }
     const dMes = Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z);
-    if (m.tip === 'yikildi') {
-      if (isaretDusman === kizilbasKaleHedef) { isaretDusman = null; spaceSaldiriKapat(); }
+    if (m.tip === 'yikildi' || m.tip === 'fetih') {
+      if (isaretDusman === kizilbasKaleHedef && (m.tip === 'yikildi' || kizilbasBenimFilomMu())) {
+        isaretDusman = null; spaceSaldiriKapat();
+      }
       for (let i = 0; i < 4; i++) {
         const vn = kizilbasVurusNoktasi(i);
         setTimeout(() => {
@@ -1885,15 +2146,20 @@ ag = agKur({
           if (sv > 0.04) ses.batma(sv);
         }, i * 240);
       }
+      if (m.tip === 'fetih') {
+        fx.gemiDogus?.(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 0xffd264, 2.6);
+        if (dMes < 420) ses.seviye();
+      }
       if (dMes < 340) sarsit(1.05, 0.45);
-      if (m.mesaj) ganimetBildir(m.mesaj, '#ff785c');
-    } else if (m.tip === 'seviye' || m.tip === 'insa') {
+      if (m.mesaj) ganimetBildir(m.mesaj, m.tip === 'fetih' ? '#ffd870' : '#ff785c');
+    } else if (m.tip === 'seviye' || m.tip === 'insa' || m.tip === 'onarim') {
       fx.gemiDogus?.(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 0xffb84a, 2.4);
       if (dMes < 380) ses.seviye();
       if (m.mesaj) ganimetBildir(m.mesaj, '#ffd478');
     } else if (m.tip === 'baskin') {
       if (m.mesaj) ganimetBildir(m.mesaj, '#d4dce8');
     }
+    if (kaleYonetimAcik) kaleYonetimCiz();
   },
   canliGuncelleGeldi(m) {
     canliOzellestirmeIsle(m, true);
@@ -3863,7 +4129,7 @@ function fareAltindakiDusman(p) {
       if (dist < r && dist < enD) { enD = dist; enYakin = u; }
     }
   }
-  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0 && !kizilbasBenimFilomMu()) {
     if (kizilbasKaledeMi(p.x, p.z, kizilbasKale.sv)) {
       kizilbasKaleHedefTazele();
       enYakin = kizilbasKaleHedef;
@@ -3902,7 +4168,7 @@ function yakinDusman(p) {
     const dist = Math.hypot(u.s.x - p.x, u.s.z - p.z);
     if (dist < enD) { enD = dist; enYakin = u; }
   }
-  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0 && !kizilbasBenimFilomMu()) {
     if (kizilbasKaledeMi(p.x, p.z, kizilbasKale.sv)) {
       kizilbasKaleHedefTazele();
       enYakin = kizilbasKaleHedef;
@@ -3912,6 +4178,10 @@ function yakinDusman(p) {
 }
 function hedefKilitle(p, sessiz = false) {
   if (oyuncu.hp <= 0) return false;
+  if (!sessiz && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasBenimFilomMu() && kizilbasKaledeMi(p.x, p.z, kizilbasKale.sv)) {
+    kaleYonetimAc();
+    return true;
+  }
   const d = fareAltindakiDusman(p) || yakinDusman(p);
   if (d) {
     isaretDusman = d; isaretP = null;
@@ -3982,7 +4252,7 @@ const girdi = girdiKur(cv, C, {
   skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); balikcilik.kapat(); skiller.acKapa(); },
   dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); balikcilik.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
   pvpTablo: () => { kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
-  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); balikcilik.kapat(); },
+  envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); balikcilik.kapat(); kaleYonetimKapat(); },
   saldiriDurdur: () => {
     if (spaceSaldiriAktif) {
       yetVur('space');

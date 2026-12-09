@@ -275,14 +275,16 @@ export function miniharitaKur({ canvas, tiklandi }) {
           g.stroke();
           g.restore();
         }
+        const filoSahip = kizilbasKale.sv > 0 && kizilbasKale.sahipFiloKisaltma;
+        const sahipRenk = filoSahip ? (kizilbasKale.sahipFiloRenk || '#e2b035') : '#ff4838';
         g.save();
         g.beginPath(); g.arc(kx, ky, 7.2 * K, 0, 6.283);
         g.fillStyle = kizilbasKale.sv === 0 ? '#241312' : '#1b0908'; g.fill();
         g.lineWidth = 1.6 * K;
-        g.strokeStyle = kizilbasKale.sv === 0 ? '#8c6860' : '#ff4838'; g.stroke();
-        g.fillStyle = kizilbasKale.sv === 0 ? '#b89488' : '#ffd8b0';
-        g.font = `700 ${6.8 * K}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(kizilbasKale.sv === 0 ? '✕' : `K${kizilbasKale.sv}`, kx, ky + 0.4 * K);
+        g.strokeStyle = kizilbasKale.sv === 0 ? '#8c6860' : sahipRenk; g.stroke();
+        g.fillStyle = kizilbasKale.sv === 0 ? '#b89488' : (filoSahip ? '#fff2d0' : '#ffd8b0');
+        g.font = `700 ${(filoSahip ? 5.6 : 6.8) * K}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(kizilbasKale.sv === 0 ? '✕' : (filoSahip ? kizilbasKale.sahipFiloKisaltma : `K${kizilbasKale.sv}`), kx, ky + 0.4 * K);
         g.restore();
       }
     }

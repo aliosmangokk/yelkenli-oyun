@@ -754,3 +754,13 @@ export function elitSinifGemiMi(gemiVeyaId) {
 export function elitGemiyeSahipMi(sahipGemiler = []) {
   return (sahipGemiler || []).some(id => elitSinifGemiMi(id));
 }
+
+// 3 Renkli Gövde Boyama yalnızca Ana ELİT GEMİ için açıktır; Özel Koleksiyon / Özel Tasarım gemilerinde gövde rengi sabittir.
+export function govdeBoyanabilirMi(gemiVeyaId) {
+  const m = typeof gemiVeyaId === 'string'
+    ? GEMI_MODELLERI.find(g => g.id === gemiVeyaId)
+    : gemiVeyaId;
+  if (!m) return false;
+  if (m.koleksiyon || m.kuzeyOzel) return false;
+  return !!(m.id === 'elit_gemi' || m.anaElit);
+}

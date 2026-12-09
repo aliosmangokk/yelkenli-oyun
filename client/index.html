@@ -1984,6 +1984,28 @@ input[type="text"],textarea{cursor:text !important}
 .kb-il{margin-top:4px;display:flex;align-items:center;gap:6px;font:600 10.5px/1 -apple-system,sans-serif;color:#e8c78a}
 .kb-il-bar{flex:1;height:5px;border-radius:2px;background:rgba(12,8,6,.85);border:1px solid rgba(196,154,84,.36);overflow:hidden}
 .kb-il-dolgu{height:100%;background:linear-gradient(90deg,#c98628,#ffd268);transition:width .22s}
+.kb-sahip{display:none;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;padding:2px 6px;border-radius:3px;background:rgba(24,18,12,.85);border:1px solid rgba(226,176,53,.55);font:700 11px/1.2 -apple-system,sans-serif;color:#ffe6a8}
+.kb-sahip-tag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.kb-sahip-kisa{padding:1px 5px;border-radius:2px;color:#fff;font-size:10px;letter-spacing:.4px}
+.kb-yonet-ipucu{font:700 10px/1 -apple-system,sans-serif;color:#7cffb8;white-space:nowrap}
+#kale-yonet-btn{position:fixed;left:50%;bottom:218px;transform:translateX(-50%);z-index:13;display:none;padding:7px 16px;border-radius:6px;cursor:pointer;font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#fff2cc;background:linear-gradient(180deg,#5a3b14,#33200a);border:1.5px solid #e2b035;box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,224,142,.32);letter-spacing:.3px}
+#kale-yonet-btn:hover{filter:brightness(1.14)}
+/* Filo Ada Yönetimi & Geliştirme Modalı (V1 Barok Pirinç) */
+#kale-yonetim-modal .kkl-pencere{max-width:560px}
+.ky-ozet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-bottom:10px;border-radius:6px;background:rgba(16,10,7,.72);border:1px solid rgba(212,164,82,.42)}
+.ky-sahip-ad{font:700 15px/1.2 var(--v1-serif,Georgia,serif);color:#ffe4a0}
+.ky-stat-satir{margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;font:600 12px/1.2 -apple-system,sans-serif;color:#dcc8a4;font-variant-numeric:tabular-nums}
+.ky-bakiye{font:700 13px/1.2 -apple-system,sans-serif;color:#ffd875;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ky-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ky-kart{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:6px;background:linear-gradient(180deg,rgba(44,28,17,.88),rgba(26,16,10,.94));border:1px solid rgba(196,150,76,.46)}
+.ky-kart-ust{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ky-kart-ad{font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#ffe8b8}
+.ky-kart-sv{font:700 11px/1 -apple-system,sans-serif;padding:2px 6px;border-radius:3px;background:rgba(218,164,62,.2);border:1px solid rgba(218,164,62,.5);color:#ffd884}
+.ky-kart-acik{font:400 12px/1.35 -apple-system,sans-serif;color:#d6c29e}
+.ky-btn{width:100%;padding:7px 10px;border-radius:5px;cursor:pointer;font:700 12px/1.2 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#fff4d2;background:linear-gradient(180deg,#8a5a18,#56350c);border:1px solid #e0b048}
+.ky-btn:hover:not(:disabled){filter:brightness(1.14)}
+.ky-btn:disabled{opacity:.48;cursor:not-allowed}
+.ky-not{margin-top:8px;font:600 12px/1.3 -apple-system,sans-serif;color:#c9b48e;text-align:center}
 </style>
 </head>
 <body>
@@ -2586,9 +2608,23 @@ input[type="text"],textarea{cursor:text !important}
 
 <div id="env-tooltip"></div>
 <div id="kizilbas-kale-etiket" title="Tıklayarak Kızılbaş Kalesi'ni hedefle">
+  <div class="kb-sahip" id="kb-sahip"><span class="kb-sahip-tag"><span class="kb-sahip-kisa" id="kb-sahip-kisa"></span><span id="kb-sahip-ad"></span></span><span class="kb-yonet-ipucu" id="kb-yonet-ipucu"></span></div>
   <div class="kb-ust"><span class="kb-ad" id="kb-ad">Kızılbaş Limanı</span><span class="kb-sv" id="kb-sv">Sv.1</span></div>
   <div class="kb-bar" id="kb-hp-bar"><div class="kb-bar-dolgu" id="kb-hp-dolgu" style="width:100%"></div><span class="kb-bar-yazi" id="kb-hp-yazi">900 / 900</span></div>
   <div class="kb-il" id="kb-il-satir"><span id="kb-il-yazi">🔨 Yükseltme %0</span><div class="kb-il-bar"><div class="kb-il-dolgu" id="kb-il-dolgu" style="width:0%"></div></div></div>
+</div>
+<button type="button" id="kale-yonet-btn">🏰 Ada Geliştir</button>
+<div id="kale-yonetim-modal" class="kkl-arka">
+  <div class="kkl-pencere" role="dialog" aria-modal="true" aria-label="Ada Yönetimi">
+    <div class="kkl-ust">
+      <div class="kkl-ust-sol">
+        <div class="kkl-baslik" id="ky-baslik">🏰 Kızılbaş Adası Yönetimi</div>
+        <div class="kkl-alt-baslik" id="ky-alt-baslik">Fetheden filo adayı altın karşılığında geliştirebilir</div>
+      </div>
+      <div class="kkl-ust-sag"><button type="button" class="kkl-kapat" id="ky-kapat" aria-label="Kapat">✕</button></div>
+    </div>
+    <div id="ky-icerik"></div>
+  </div>
 </div>
 
 <script type="module" src="/src/main.js"></script>
