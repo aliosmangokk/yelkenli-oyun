@@ -228,6 +228,96 @@ export const GEMI_MODELLERI = [
     aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
+    id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#ffd864', kaliteSinif: 5,
+    boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
+    varsayilanYelken: {
+      paketId: 'altin_kartal_v2', gorselId: 'altin_kartal_v2', ad: 'Altın Kartal V2 Sancağı',
+      temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'elit_uzun_pruva_3d',
+      boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_pruva.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.75,
+        kaymaX: 1.30,
+        enOlcek: 0.98,
+        yukOlcek: 0.80,
+        tema: 'altin_kartal_v2'
+      },
+      direkTip: '3yuksek', kat: 2, kesim: 'kuzgun', yanKanat: 'yok',
+      pruva: 'cift', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Abanoz & Bronz Lake 3D Gövde · 3 Yüksek Direk Çift Kat · Kuzgun Kanadı Yelken · Yükselen Çift Flok',
+    aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
+    id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.24, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#7ce8ff', kaliteSinif: 5,
+    boya: { id: 'buz_ejderha', ad: 'Buzul Çeliği & Kristal', bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
+    varsayilanYelken: {
+      paketId: 'buz_ejderha', gorselId: 'buz_ejderha', ad: 'Buz Ejderha Sancağı',
+      temelRenk: '#102235', amblem: '#7ce8ff', amblem2: '#e2f8ff', desen: 'tac', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'elit_uzun_pruva_3d',
+      boya: { id: 'buz_ejderha', ad: 'Buzul Çeliği & Kristal', bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_pruva.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.75,
+        kaymaX: 1.30,
+        enOlcek: 0.98,
+        yukOlcek: 0.80,
+        tema: 'buz_ejderha'
+      },
+      direkTip: '3yuksek', kat: 2, kesim: 'kemer', yanKanat: 'yok',
+      pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.96, egimDeg: 5, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Buzul Çeliği 3D Gövde · Uzun Mızrak Pruva & Ön Flama · 3 Yüksek Direk · Ejder Kemeri Yelken',
+    aciklama: 'Buzul çeliği zırhlı uzun mızrak pruvalı 3D gövdesi, yükselen pruva flaması ve kristal Buz Ejderha sancağıyla kuzey denizlerinin efsanevi elit savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
+    id: 'lotus_ozel', ad: 'Lotus', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#34e8c4', kaliteSinif: 5,
+    boya: { id: 'lotus_ozel', ad: 'Obsidyen Zırhlı Siyah', bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
+    varsayilanYelken: {
+      paketId: 'lotus_ozel', gorselId: 'lotus_ozel', ad: 'Lotus Özel Sancağı',
+      temelRenk: '#0a3d42', amblem: '#2be4b8', amblem2: '#d8a64c', desen: 'pusula', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'elit_uzun_pruva_3d',
+      boya: { id: 'lotus_ozel', ad: 'Obsidyen Zırhlı Siyah', bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_pruva.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.75,
+        kaymaX: 1.30,
+        enOlcek: 0.98,
+        yukOlcek: 0.80,
+        tema: 'lotus_ozel'
+      },
+      direkTip: '3yuksek', kat: 1, kesim: 'tac', yanKanat: 'yok',
+      pruva: 'tek', tepe: 'imparator', yelkenOlcek: 1.50, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Obsidyen Zırhlı 3D Gövde · 3 Yüksek Direk · İmparator Tacı Yelken (×1.50) · Yükselen Tek Flok & Flama',
+    aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,

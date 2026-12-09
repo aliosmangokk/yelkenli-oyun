@@ -35,7 +35,7 @@ import {
   YANASMA, agKademeDogrula, ambarAdet, ambarDeger, ambarDogrula, ambarDok, avAdim, avEngeli, avKes, avKur, avYerleri, suruHavuzuKur
 } from '../../../shared/balik.js';
 
-export const OYUN_SURUM = '3.9.26';
+export const OYUN_SURUM = '3.9.30';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 

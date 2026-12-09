@@ -24,6 +24,9 @@ const GLB_TEMA_BOYALAR = {
   donmus_amiral: { bitis: 'zirhli', govde: '#1c2329', guverte: '#323c45', serit: '#8eb2c6', susleme: '#cce4f0' },
   kraliyet:  { bitis: 'lake',    govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
   altin_kartal: { bitis: 'lake', govde: '#ad8310', guverte: '#2b241d', serit: '#000000', susleme: '#000000', direk: '#111111' },
+  altin_kartal_v2: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
+  buz_ejderha:  { bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
+  lotus_ozel:   { bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
   korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
 };
@@ -683,15 +686,15 @@ export const GOVDE_TIPLERI = [
   { id: 'pirate_storm',     ad: '21 · Pirate Storm Zırhlı Amiral', sinif: 'İri Çift Top · Zırhlı Pruva', boyC: 1.26, enC: 1.16, kicYuk: 2.65, basYuk: 1.45, gagaTip: 'altin_ejder', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, iriTop: true, boya: { govde: '#1c2026', guverte: '#2b2824', serit: '#e8b944', susleme: '#ffd45e', direk: '#13161b' } },
   { id: 'elit_uzun_3d',     ad: '22 · ★ Elit Uzun Amiral (3D GLB)', sinif: '3 Materyal · 4.5k Üçgen', boyC: 1.22, enC: 1.08, kicYuk: 1.45, basYuk: 0.65, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }, glbGovde: { url: '/modeller3d/elit_uzun_amiral.glb', hedefBoy: 24.2, donmeY: 90, suY: -1.68, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96, tema: 'orijinal' } },
   { id: 'elit_tek_kalip_3d',ad: '23 · ★ Klasik Elit Tek Kalıp (3D Tripo)', sinif: '3 Materyal · 3.8k Üçgen', boyC: 1.18, enC: 1.08, kicYuk: 1.50, basYuk: 0.74, gagaTip: 'kalkan', ciftSira: true, kicBalkon: false, kalkanBorda: false, bakirKarina: true, boya: { govde: '#141214', guverte: '#241a18', serit: '#d65a28', susleme: '#ff8a48', direk: '#0e0c0d' }, glbGovde: { url: '/modeller3d/elit_tek_kalip.glb', hedefBoy: 23.6, donmeY: 90, suY: -1.45, kaymaX: 0.15, enOlcek: 0.92, yukOlcek: 0.96, tema: 'orijinal' } },
-  { id: 'kuzgun_amiral_3d', ad: '24 · ★ Kuzgun Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.5k Üçgen · Akıllı Ağ', boyC: 1.26, enC: 1.12, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kuzgun_amiral.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.42, kaymaX: 1.00, enOlcek: 1.16, yukOlcek: 0.94, tema: 'orijinal' } },
-  { id: 'kartal_amiral_3d', ad: '25 · ★ Kartal Kafa Gemisi (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · Dev Kartal Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral.glb', hedefBoy: 28.4, donmeY: 0, suY: -2.95, kaymaX: 1.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' } },
-  { id: 'kartal_amiral_3x', ad: '26 · ★ Kartal Kafa (2.1× Heroic Kafa)', sinif: '3 Materyal · 8.8k Üçgen · 2.1× Heroic Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral_3x.glb', hedefBoy: 32.4, donmeY: 0, suY: -2.95, kaymaX: 3.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' } },
-  { id: 'elit_uzun_pruva_3d', ad: '27 · ★ Elit Uzun Pruva (3D Tripo Quad)', sinif: '3 Materyal · 8.9k Üçgen · Uzun Mızrak Pruva', boyC: 1.26, enC: 1.08, kicYuk: 1.90, basYuk: 0.85, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/elit_uzun_pruva.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.75, kaymaX: 1.30, enOlcek: 0.98, yukOlcek: 0.80, tema: 'orijinal' } },
-  { id: 'dev_top_kalyon_1_3d', ad: '28 · ★ Dev Top Kalyon I (3D Tripo Quad)', sinif: '3 Materyal · 9.6k Üçgen · Ağır Dev Top', boyC: 1.22, enC: 1.14, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_kalyon_1.glb', hedefBoy: 28.6, donmeY: 0, suY: -2.45, kaymaX: 0.80, enOlcek: 0.88, yukOlcek: 0.86, tema: 'orijinal' } },
-  { id: 'dev_top_firkateyn_2_3d', ad: '29 · ★ Dev Top Fırkateyn II (3D Tripo Quad)', sinif: '3 Materyal · 9.4k Üçgen · Uzun Pruva & Top', boyC: 1.24, enC: 1.08, kicYuk: 1.75, basYuk: 0.70, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_firkateyn_2.glb', hedefBoy: 29.0, donmeY: 0, suY: -2.25, kaymaX: 1.15, enOlcek: 0.92, yukOlcek: 0.92, tema: 'orijinal' } },
-  { id: 'dev_top_avci_3_3d', ad: '30 · ★ Dev Top Avcı III (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · İnce Avcı Gövde', boyC: 1.26, enC: 1.04, kicYuk: 1.70, basYuk: 0.68, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_avci_3.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.35, kaymaX: 1.15, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' } },
-  { id: 'dev_top_amiral_4_3d', ad: '31 · ★ Dev Top Amiral IV (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Çelik Top Bataryası', boyC: 1.26, enC: 1.06, kicYuk: 1.80, basYuk: 0.76, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_amiral_4.glb', hedefBoy: 29.6, donmeY: 0, suY: -2.35, kaymaX: 1.25, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' } },
-  { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' } }
+  { id: 'kuzgun_amiral_3d', ad: '24 · ★ Kuzgun Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.5k Üçgen · Akıllı Ağ', boyC: 1.26, enC: 1.12, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kuzgun_amiral.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.42, kaymaX: 1.00, enOlcek: 1.16, yukOlcek: 0.94, tema: 'orijinal' }, arma: { guverteY: 2.45, bordaZ: 3.05, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.4, pruvaBasY: 3.35, kicX: -12.6, kicY: 4.8, randaAltEk: 1.2 } },
+  { id: 'kartal_amiral_3d', ad: '25 · ★ Kartal Kafa Gemisi (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · Dev Kartal Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral.glb', hedefBoy: 28.4, donmeY: 0, suY: -2.95, kaymaX: 1.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 2.85, direkKaymaX: 0.65, direkYayilim: 1.10, pruvaBasX: 11.2, pruvaBasY: 2.85, kicX: -12.2, kicY: 4.6, randaAltEk: 1.1 } },
+  { id: 'kartal_amiral_3x', ad: '26 · ★ Kartal Kafa (2.1× Heroic Kafa)', sinif: '3 Materyal · 8.8k Üçgen · 2.1× Heroic Pruva', boyC: 1.22, enC: 1.14, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/kartal_amiral_3x.glb', hedefBoy: 32.4, donmeY: 0, suY: -2.95, kaymaX: 3.15, enOlcek: 0.96, yukOlcek: 0.78, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 2.85, direkKaymaX: 0.65, direkYayilim: 1.10, pruvaBasX: 13.8, pruvaBasY: 3.65, civAci: 0.44, kicX: -12.2, kicY: 4.6, randaAltEk: 1.1 } },
+  { id: 'elit_uzun_pruva_3d', ad: '27 · ★ Elit Uzun Pruva (3D Tripo Quad)', sinif: '3 Materyal · 8.9k Üçgen · Uzun Mızrak Pruva', boyC: 1.26, enC: 1.08, kicYuk: 1.90, basYuk: 0.85, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/elit_uzun_pruva.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.75, kaymaX: 1.30, enOlcek: 0.98, yukOlcek: 0.80, tema: 'orijinal' }, arma: { guverteY: 2.35, bordaZ: 3.15, direkKaymaX: 0.85, direkYayilim: 1.12, pruvaBasX: 11.8, pruvaBasY: 3.35, kicX: -12.4, kicY: 5.0, randaAltEk: 1.2 } },
+  { id: 'dev_top_kalyon_1_3d', ad: '28 · ★ Dev Top Kalyon I (3D Tripo Quad)', sinif: '3 Materyal · 9.6k Üçgen · Ağır Dev Top', boyC: 1.22, enC: 1.14, kicYuk: 1.85, basYuk: 0.72, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_kalyon_1.glb', hedefBoy: 28.6, donmeY: 0, suY: -2.45, kaymaX: 0.80, enOlcek: 0.88, yukOlcek: 0.86, tema: 'orijinal' }, arma: { guverteY: 2.40, bordaZ: 3.65, direkKaymaX: 0.60, direkYayilim: 1.10, pruvaBasX: 11.2, pruvaBasY: 3.20, kicX: -12.5, kicY: 4.6, randaAltEk: 1.1 } },
+  { id: 'dev_top_firkateyn_2_3d', ad: '29 · ★ Dev Top Fırkateyn II (3D Tripo Quad)', sinif: '3 Materyal · 9.4k Üçgen · Uzun Pruva & Top', boyC: 1.24, enC: 1.08, kicYuk: 1.75, basYuk: 0.70, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_firkateyn_2.glb', hedefBoy: 29.0, donmeY: 0, suY: -2.25, kaymaX: 1.15, enOlcek: 0.92, yukOlcek: 0.92, tema: 'orijinal' }, arma: { guverteY: 2.15, bordaZ: 3.45, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.5, pruvaBasY: 2.95, kicX: -12.4, kicY: 4.5, randaAltEk: 1.0 } },
+  { id: 'dev_top_avci_3_3d', ad: '30 · ★ Dev Top Avcı III (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · İnce Avcı Gövde', boyC: 1.26, enC: 1.04, kicYuk: 1.70, basYuk: 0.68, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_avci_3.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.35, kaymaX: 1.15, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.95, bordaZ: 3.20, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.4, pruvaBasY: 2.55, kicX: -12.5, kicY: 4.5, randaAltEk: 1.0 } },
+  { id: 'dev_top_amiral_4_3d', ad: '31 · ★ Dev Top Amiral IV (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Çelik Top Bataryası', boyC: 1.26, enC: 1.06, kicYuk: 1.80, basYuk: 0.76, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_amiral_4.glb', hedefBoy: 29.6, donmeY: 0, suY: -2.35, kaymaX: 1.25, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 2.65, bordaZ: 3.20, direkKaymaX: 0.85, direkYayilim: 1.12, pruvaBasX: 12.0, pruvaBasY: 3.65, kicX: -12.6, kicY: 4.6, randaAltEk: 1.2 } },
+  { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 3.35, direkKaymaX: 0.80, direkYayilim: 1.14, pruvaBasX: 11.8, pruvaBasY: 2.85, kicX: -12.8, kicY: 5.0, randaAltEk: 1.2 } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
@@ -957,6 +960,7 @@ export const YELKEN_DNA_SECENEKLER = {
   ],
   pruva: [
     { id: 'yok', ad: 'Pruva Açık (Floksuz)' },
+    { id: 'flama', ad: 'Yükselen Pruva & Flama' },
     { id: 'kisa', ad: 'Kısa Yüksek Flok' },
     { id: 'hilal', ad: 'İkiz Kanat Flok' },
     { id: 'tek', ad: 'Tek Flok' },
@@ -1122,6 +1126,8 @@ export function yelkenArmasiYap(opt = {}) {
       mk(new THREE.CylinderGeometry(.04, .04, .42, 5), M.altin, Math.cos(a) * .93, y + .18, Math.sin(a) * .93, parent);
     }
   };
+  const gtArma = opt.arma || (opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip)?.arma : null) || null;
+  const bordaZ = gtArma?.bordaZ ?? 2.52;
   // Direğin iki yanına gerçek 3D trapez merdiven halatı (ratline shrouds) yerleştirir!
   const merdivenHalatEkle = (bx, by, tx, ty, hSepet) => {
     const ustY = by + (ty - by) * hSepet;
@@ -1129,7 +1135,7 @@ export function yelkenArmasiYap(opt = {}) {
     [-1, 1].forEach(s => {
       const g = new THREE.PlaneGeometry(1, 1, 1, 1), p = g.attributes.position;
       // 4 köşe: üst-ön, üst-arka (sepet altı dar) · alt-ön, alt-arka (borda kenarı geniş!)
-      const altZ = s * 2.52, ustZ = s * .54;
+      const altZ = s * bordaZ, ustZ = s * .54;
       const altY = by + .18;
       p.setXYZ(0, ustX + .32, ustY, ustZ);
       p.setXYZ(1, ustX - .38, ustY, ustZ);
@@ -1176,36 +1182,40 @@ export function yelkenArmasiYap(opt = {}) {
 
   // Direk dizilimleri (1 Direk Şalopa → 2 Direk/Eğik → 3 Direk/Yüksek → 4 Direk Dev!)
   const uC = Math.max(.85, Math.min(1.35, opt.govdeUzunluk || 1));
-  const gy = x => 1.6 + .3 * (x / (8 * uC)) ** 2;
+  const guvTabanY = gtArma?.guverteY ?? 1.6;
+  const dKayX = gtArma?.direkKaymaX ?? 0;
+  const dYay = gtArma?.direkYayilim ?? 1;
+  const gy = x => guvTabanY + .28 * ((x - dKayX) / (8 * uC * dYay)) ** 2;
+  const dx = x => x * uC * dYay + dKayX;
   const katCarp = kat === 3 ? 1.12 : kat === 2 ? 1.05 : 1.0;
   let direkler;
   if (direkTip === '1') {
     direkler = [
-      { x: .5 * uC, h: 14.2 * yo * katCarp, g: 7.2 * yo, ana: true }
+      { x: dx(.5), h: 14.2 * yo * katCarp, g: 7.2 * yo, ana: true }
     ];
   } else if (direkTip === '2' || direkTip === '2egik') {
     direkler = [
-      { x: 3.2 * uC,  h: (direkTip === '2egik' ? 16.4 : 15.8) * yo * katCarp, g: 7.8 * yo, ana: true },
-      { x: -3.4 * uC, h: (direkTip === '2egik' ? 14.2 : 13.4) * yo * katCarp, g: 6.4 * yo }
+      { x: dx(3.2),  h: (direkTip === '2egik' ? 16.4 : 15.8) * yo * katCarp, g: 7.8 * yo, ana: true },
+      { x: dx(-3.4), h: (direkTip === '2egik' ? 14.2 : 13.4) * yo * katCarp, g: 6.4 * yo }
     ];
   } else if (direkTip === '3yuksek') {
     direkler = [
-      { x: 4.3 * uC,  h: 13.0 * yo * katCarp, g: 6.2 * yo },
-      { x: .0 * uC,   h: 19.6 * yo * katCarp, g: 9.2 * yo, ana: true },
-      { x: -4.5 * uC, h: 12.2 * yo * katCarp, g: 5.4 * yo }
+      { x: dx(4.3),  h: 13.0 * yo * katCarp, g: 6.2 * yo },
+      { x: dx(.0),   h: 19.6 * yo * katCarp, g: 9.2 * yo, ana: true },
+      { x: dx(-4.5), h: 12.2 * yo * katCarp, g: 5.4 * yo }
     ];
   } else if (direkTip === '4') {
     direkler = [
-      { x: 5.5 * uC,  h: 13.6 * yo * katCarp, g: 5.9 * yo },
-      { x: 1.9 * uC,  h: 17.4 * yo * katCarp, g: 8.2 * yo, ana: true },
-      { x: -1.8 * uC, h: 16.2 * yo * katCarp, g: 7.5 * yo, sepet: true },
-      { x: -5.2 * uC, h: 12.2 * yo * katCarp, g: 5.4 * yo }
+      { x: dx(5.5),  h: 13.6 * yo * katCarp, g: 5.9 * yo },
+      { x: dx(1.9),  h: 17.4 * yo * katCarp, g: 8.2 * yo, ana: true },
+      { x: dx(-1.8), h: 16.2 * yo * katCarp, g: 7.5 * yo, sepet: true },
+      { x: dx(-5.2), h: 12.2 * yo * katCarp, g: 5.4 * yo }
     ];
   } else {
     direkler = [
-      { x: 4.8 * uC,  h: (klasikMi ? 13.0 : 14.0) * yo * katCarp, g: (klasikMi ? 6.0 : 6.8) * yo },
-      { x: .1 * uC,   h: (klasikMi ? 15.8 : 17.2) * yo * katCarp, g: (klasikMi ? 7.6 : 8.6) * yo, ana: true },
-      { x: -4.4 * uC, h: (klasikMi ? 11.4 : 12.4) * yo * katCarp, g: (klasikMi ? 4.8 : 5.6) * yo }
+      { x: dx(4.8),  h: (klasikMi ? 13.0 : 14.0) * yo * katCarp, g: (klasikMi ? 6.0 : 6.8) * yo },
+      { x: dx(.1),   h: (klasikMi ? 15.8 : 17.2) * yo * katCarp, g: (klasikMi ? 7.6 : 8.6) * yo, ana: true },
+      { x: dx(-4.4), h: (klasikMi ? 11.4 : 12.4) * yo * katCarp, g: (klasikMi ? 4.8 : 5.6) * yo }
     ];
   }
 
@@ -1293,45 +1303,74 @@ export function yelkenArmasiYap(opt = {}) {
     }
   }
 
-  // Pruva / Cıvadra & Flok Sistemi (Orijinal v3.11 klasik oranları — Kraliyet Avcı Clipper silueti!)
+  // Pruva / Cıvadra & Flok Sistemi (Geminin ucundan öne ve havaya doğru yükselen heybetli pruva direği + uç flama!)
   const on = tepeNoktalar[0], arka = tepeNoktalar[tepeNoktalar.length - 1];
+  const pruvaBasX = gtArma?.pruvaBasX ?? ((pruva === 'kisa' ? 6.4 : 7.1) * uC);
+  const pruvaBasY = gtArma?.pruvaBasY ?? (gy(7.1 * uC) + (pruva === 'kisa' ? .95 : .45));
   if (pruva === 'yok') {
     // Pruva Açık: cıvadra ve ön flok yok, pruva heykeli %100 güneş altında açıkta!
-    ipler.push(7.6 * uC, gy(7.6 * uC) + .55, 0, on.x, on.y, 0);
+    ipler.push(gtArma?.pruvaBasX ?? (7.6 * uC), gtArma?.pruvaBasY ?? (gy(7.6 * uC) + .55), 0, on.x, on.y, 0);
   } else {
-    const civAci = pruva === 'kisa' ? .46 : pruva === 'hilal' ? .36 : .28;
-    const civBoy = (pruva === 'kisa' ? 4.4 : pruva === 'hilal' ? 6.2 : direkTip === '1' ? 5.2 : pruva === 'tek' ? 6.8 : pruva === 'uclu' ? 9.0 : 8.2) * Math.min(1.42, 1 + (yo - 1) * .62);
+    const civAci = gtArma?.civAci ?? (pruva === 'kisa' ? .50 : pruva === 'hilal' ? .42 : pruva === 'flama' ? .44 : .40);
+    const civBoy = (pruva === 'kisa' ? 6.4 : pruva === 'hilal' ? 8.2 : pruva === 'flama' ? 9.6 : direkTip === '1' ? 6.8 : pruva === 'tek' ? 8.8 : pruva === 'uclu' ? 11.4 : 10.6) * Math.min(1.42, 1 + (yo - 1) * .58);
     const bd = new THREE.Vector3(Math.cos(civAci), Math.sin(civAci), 0);
-    const bb = new THREE.Vector3((pruva === 'kisa' ? 6.4 : 7.1) * uC, gy(7.1 * uC) + (pruva === 'kisa' ? .95 : .45), 0);
+    const bb = new THREE.Vector3(pruvaBasX, pruvaBasY, 0);
     const uc = bb.clone().addScaledVector(bd, civBoy);
-    const bs = mk(new THREE.CylinderGeometry(.09, .16, civBoy, 8), M.siyah, 0, 0, 0);
+    // Konik cıvadra direği + altın bilezikler + uç altın topuz!
+    const bs = mk(new THREE.CylinderGeometry(.085, .19, civBoy, 8), M.kahve, 0, 0, 0);
     bs.position.copy(bb).addScaledVector(bd, civBoy / 2); bs.rotation.z = -(Math.PI / 2 - civAci);
+    [.28, .62, .90].forEach(k => {
+      const pB = bb.clone().addScaledVector(bd, civBoy * k);
+      const rB = .19 - k * .10;
+      const bRing = mk(new THREE.CylinderGeometry(rB + .028, rB + .028, .18, 8), M.altin, pB.x, pB.y, 0);
+      bRing.rotation.z = -(Math.PI / 2 - civAci);
+    });
+    mk(new THREE.SphereGeometry(.16, 8, 6), M.altin, uc.x, uc.y, 0);
+
+    // Pruva Ucu Bayrak Direği (Jackstaff) & Çatal Kuyruklu Ön Flama!
+    const flamaDirekH = 2.55 * Math.min(1.25, yo);
+    const flamaKok = bb.clone().addScaledVector(bd, civBoy * .94);
+    mk(new THREE.CylinderGeometry(.035, .052, flamaDirekH, 6), M.kahve, flamaKok.x, flamaKok.y + flamaDirekH * .5, 0);
+    mk(new THREE.SphereGeometry(.10, 7, 5), M.altin, flamaKok.x, flamaKok.y + flamaDirekH + .05, 0);
+    const pFlamaBoy = 3.1 * Math.min(1.25, yo);
+    const pfg = new THREE.BufferGeometry();
+    pfg.setAttribute('position', new THREE.Float32BufferAttribute([
+      0, .38, 0,   -pFlamaBoy, .24, .16,   -pFlamaBoy * .64, .01, .06,
+      0, .38, 0,   -pFlamaBoy * .64, .01, .06,   0, -.38, 0,
+      0, -.38, 0,  -pFlamaBoy * .64, .01, .06,   -pFlamaBoy * .96, -.25, .14
+    ], 3));
+    pfg.computeVertexNormals();
+    const pFlama = new THREE.Mesh(pfg, tepe === 'ates' ? atesMat : flamaMat);
+    pFlama.position.set(flamaKok.x, flamaKok.y + flamaDirekH - .38, 0);
+    pFlama.castShadow = true;
+    grup.add(pFlama);
 
     if (pruva === 'kisa') {
       // Kısa Yüksek Flok: pruva heykelinin çok yukarısından başlar, ön tarafı kapatmaz!
-      const pU = bb.clone().addScaledVector(bd, civBoy * .96);
+      const pU = bb.clone().addScaledVector(bd, civBoy * .94);
       ucgen(pU.toArray(), [on.bx + .1 - Math.sin(egimRad) * on.h * .92, on.by + Math.cos(egimRad) * on.h * .92, 0], [on.bx + .6, on.by + 4.8, 0]);
     } else if (pruva === 'hilal') {
       // İkiz Kanat Flok: iki yana hafif açılan simetrik hızlı kanat flokları (ortadaki pruva heykeli açık kalır!)
-      const pU = bb.clone().addScaledVector(bd, civBoy * .94);
+      const pU = bb.clone().addScaledVector(bd, civBoy * .92);
       [-1, 1].forEach(s => {
-        ucgen([pU.x, pU.y, s * .38], [on.bx - Math.sin(egimRad) * on.h * .88, on.by + Math.cos(egimRad) * on.h * .88, s * .55], [on.bx + .7, on.by + 3.6, s * 1.45]);
+        ucgen([pU.x, pU.y, s * .38], [on.bx - Math.sin(egimRad) * on.h * .88, on.by + Math.cos(egimRad) * on.h * .88, s * .55], [on.bx + .7, on.by + 3.8, s * 1.45]);
       });
-    } else {
-      const floklar = pruva === 'tek' ? [[1.0, .82]] : pruva === 'uclu' ? [[.98, .90], [.70, .72], [.44, .52]] : [[.98, .88], [.60, .62]];
+    } else if (pruva !== 'flama') {
+      const floklar = pruva === 'tek' ? [[.94, .84]] : pruva === 'uclu' ? [[.94, .90], [.68, .72], [.44, .52]] : [[.94, .88], [.58, .64]];
       floklar.forEach(([k, hy], fi) => {
         const pU = bb.clone().addScaledVector(bd, civBoy * k);
-        ucgen(pU.toArray(), [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0], [on.bx + .9 - fi * .2, on.by + 2.3, 0]);
+        ucgen(pU.toArray(), [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0], [on.bx + .9 - fi * .2, on.by + 2.8, 0]);
       });
     }
     if (pruva === 'burun') {
-      const spP = bb.clone().addScaledVector(bd, civBoy * .58);
+      const spP = bb.clone().addScaledVector(bd, civBoy * .56);
       serenEkle(grup, spP.x, spP.y - .15, 5.2 * yo, .08, true);
       yelkenEkle(grup, spP.x + .25, spP.y - .2, 4.6 * yo, 4.2 * yo, 3.2 * yo, .95, kesim === 'kirlancic' ? 'kirlancic' : 'kemer');
     }
 
-    // Direk tepeleri arası gerdirme halatları
+    // Direk tepeleri arası gerdirme halatları + cıvadra alt destek halatı
     ipler.push(...uc.toArray(), on.x, on.y, 0);
+    ipler.push(flamaKok.x, flamaKok.y, 0, pruvaBasX + 1.2, Math.max(0.4, pruvaBasY - 1.6), 0);
   }
   for (let i = 0; i < tepeNoktalar.length - 1; i++) {
     ipler.push(tepeNoktalar[i].x, tepeNoktalar[i].y, 0, tepeNoktalar[i + 1].x, tepeNoktalar[i + 1].y, 0);
@@ -1339,13 +1378,14 @@ export function yelkenArmasiYap(opt = {}) {
 
   // Arka randa yelkeni: üst eğik gaff sereni + alt buma sereni + rüzgârla dolgun kavisli yüksek çözünürlüklü randa!
   const mz = arka.bx, my = arka.by;
+  const randaAltEk = gtArma?.randaAltEk ?? 0;
   const randaUst = Math.min(arka.h * (direkTip === '1' ? .64 : .76), 9.4 * yo), randaUz = (direkTip === '1' ? 4.0 : klasikMi ? 4.8 : 5.8) * Math.min(1.35, 1 + (yo - 1) * .5);
   const sp = new THREE.PlaneGeometry(1, 1, 10, 10), spPos = sp.attributes.position;
   for (let i = 0; i < spPos.count; i++) {
     const tu = spPos.getX(i) + .5, tv = spPos.getY(i) + .5; // tu: 0 direk → 1 kıç, tv: 0 alt → 1 üst
     const xP = (mz - .2) * (1 - tu) + (mz - randaUz) * tu;
-    const altY = (my + 2.4) * (1 - tu) + (my + 3.2) * tu;
-    const ustY = (my + randaUst * .84) * (1 - tu) + (my + randaUst * 1.04) * tu; // klasik yukarı kalkan gaff ucu!
+    const altY = (my + 2.4 + randaAltEk) * (1 - tu) + (my + 3.2 + randaAltEk) * tu;
+    const ustY = (my + randaUst * .84 + randaAltEk * .35) * (1 - tu) + (my + randaUst * 1.04 + randaAltEk * .35) * tu; // klasik yukarı kalkan gaff ucu!
     const yP = altY * (1 - tv) + ustY * tv;
     const zP = Math.sin(tu * Math.PI) * Math.sin(tv * Math.PI) * .72 * kavisC;
     spPos.setXYZ(i, xP, yP, zP);
@@ -1353,12 +1393,12 @@ export function yelkenArmasiYap(opt = {}) {
   sp.computeVertexNormals();
   const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
   // Alt buma sereni + üst eğik gaff sereni (altın uçlu)
-  mk(new THREE.CylinderGeometry(.075, .095, randaUz + .3, 7), M.kahve, mz - randaUz / 2, my + 2.8, 0).rotation.z = Math.PI / 2 - .14;
+  mk(new THREE.CylinderGeometry(.075, .095, randaUz + .3, 7), M.kahve, mz - randaUz / 2, my + 2.8 + randaAltEk, 0).rotation.z = Math.PI / 2 - .14;
   const gaffLen = Math.hypot(randaUz, randaUst * .22);
-  const gaff = mk(new THREE.CylinderGeometry(.065, .085, gaffLen + .25, 7), M.kahve, mz - randaUz / 2, my + randaUst * .94, 0);
+  const gaff = mk(new THREE.CylinderGeometry(.065, .085, gaffLen + .25, 7), M.kahve, mz - randaUz / 2, my + randaUst * .94 + randaAltEk * .35, 0);
   gaff.rotation.z = Math.PI / 2 + Math.atan2(randaUst * .22, randaUz);
-  ipler.push(arka.x, arka.y, 0, mz - randaUz, my + randaUst * 1.04, 0);
-  ipler.push(arka.x, arka.y, 0, -8 * uC, gy(-8 * uC) + 1.5, 0);
+  ipler.push(arka.x, arka.y, 0, mz - randaUz, my + randaUst * 1.04 + randaAltEk * .35, 0);
+  ipler.push(arka.x, arka.y, 0, gtArma?.kicX ?? (-8 * uC), gtArma?.kicY ?? (gy(-8 * uC) + 1.5), 0);
 
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(ipler, 3)); grup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x261c12 })));
   // AAA Çatal Kuyruklu (Swallowtail) Altın Bordürlü Savaş Sancağı!
@@ -1399,7 +1439,7 @@ export function gemiYap(opt = {}) {
   const govde = gemiGovdeYap(uC, gt);
   grup.userData.boyC = uC;
   grup.userData.enC = gt ? gt.enC : 1;
-  const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC });
+  const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC, arma: opt.arma || gt?.arma });
   const golge = sabitGolgeYap(uC);
   grup.add(govde, arma.grup, golge);
   if (opt.prototip) {
@@ -1457,7 +1497,7 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.grup.remove(gemi.arma);
     gemi.arma.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
-  const yeni = yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz });
+  const yeni = yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz, arma: opt.arma || gt?.arma });
   gemi.grup.add(yeni.grup);
   gemi.arma = yeni.grup;
   gemi.yelkenler = yeni.yelkenler;
@@ -1946,7 +1986,7 @@ export function modernNpcPrototipAl(tipId = 'korvet') {
     govde.userData.npcGovde = true;
     grup.userData.boyC = uC;
     grup.userData.enC = gt ? gt.enC : 1;
-    const arma = yelkenArmasiYap({ ...s, govdeUzunluk: uC });
+    const arma = yelkenArmasiYap({ ...s, govdeUzunluk: uC, arma: gt?.arma });
     const golge = sabitGolgeYap(uC);
     grup.add(govde, arma.grup, golge);
     grup.traverse(o => {
