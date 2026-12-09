@@ -171,30 +171,30 @@ export const GEMI_MODELLERI = [
   // <<<ANA_ELIT_BASLANGIC>>>
   {
     id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
-    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.26, govdeUzunluk: 1.24,
+    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    boya: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#000000', susleme: '#d52020', direk: '#c80909' },
+    boya: OBSIDYEN_KOR_BOYA,
     armaDna: {
-      govdeTip: 'altin_melek_3d',
-      boya: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#000000', susleme: '#d52020', direk: '#c80909' },
+      govdeTip: 'volkan_dovme',
+      boya: OBSIDYEN_KOR_BOYA,
       glbGovde: {
-        url: '/modeller3d/altin_melek_amiral.glb',
-        hedefBoy: 30.0,
-        donmeY: 0,
-        suY: -1.90,
-        kaymaX: 1.50,
-        enOlcek: 1.06,
-        yukOlcek: 0.90,
-        tema: 'ana_elit'
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 24.2,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.92,
+        yukOlcek: 0.96,
+        tema: 'orijinal'
       },
-      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'yok',
-      pruva: 'flama', tepe: 'kartal', yelkenOlcek: 1.49, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.24
+      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
-    dnaOzet: '3 Eğik Direk · 1 Kat Latin · Kanatlı Melek 3D Gövde · Abanoz & Kızıl Lake',
-    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 25 Top · +%22 Hasar.'
+    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
+    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 9 Zırh · 25 Top · +%22 Hasar · +12m Menzil · Sv.18.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
