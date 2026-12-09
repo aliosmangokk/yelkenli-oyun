@@ -733,80 +733,79 @@ export function efektlerKur(S) {
       e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
-    // Seçenek 4 — Alevli Enkaz & Kor Fırtınası (Zero-GC: keskin kor şok halkası + 360° kor yağmuru + yanan enkaz & suya düşünce buhar)
+    // Seçenek 4 — Alevli Enkaz & Kor Fırtınası (3D izometrik kamera ölçeğinde net & Zero-GC)
     gemiPatlamasi(mesh, t, olcek = 1) {
       const m = olcek || 1;
       const sm = Math.sqrt(m);
       const wx = mesh.position.x, wz = mesh.position.z;
-      const y0 = dalga(wx, wz, t) + 2.2;
+      const y0 = dalga(wx, wz, t) + 2.4;
 
-      // 1) Keskin anlık çekirdek parlaması (kısa ve net, ekranı beyazlatmaz)
-      puf2({ x: wx, y: y0 + 1.8, z: wz, tile: T_YUMUSAK, c: 0xfffce8, c2: 0xff7a18, s: 4.5 * m, s2: 13.5 * m, L: .18, add: true, egri: 0, ust: true });
+      // 1) Keskin anlık çekirdek parlaması (net altın-beyaz darbe, çamursuz)
+      puf2({ x: wx, y: y0 + 2.2, z: wz, tile: T_YUMUSAK, c: 0xfffce8, c2: 0xff7814, s: 6.5 * m, s2: 18 * m, L: .22, add: true, egri: 0, ust: true });
 
-      // 2) İnce keskin kor şok halkası + ikincil altın halka + batış köpüğü
-      suHalkasi(wx, wz, 3.2 * m, 4.6, .42, .92, 0xff9a36, true, .6);
-      suHalkasi(wx, wz, 2.4 * m, 3.2, .95, .68, 0xffe29e, true, -.35);
-      zamanli.push({ k: .45, f: () => suHalkasi(wx, wz, 3.8 * m, 2.2, 1.25, .52, 0xd8f8ff, false, .25) });
+      // 2) Çift keskin kor şok halkası + temiz batış köpük halkası
+      suHalkasi(wx, wz, 5.5 * m, 5.8, .55, 1.0, 0xff8c24, true, .8);
+      suHalkasi(wx, wz, 3.8 * m, 4.2, .95, .85, 0xffe494, true, -.5);
+      zamanli.push({ k: .38, f: () => suHalkasi(wx, wz, 5.0 * m, 2.8, 1.35, .65, 0xe0faff, false, .3) });
 
-      // 3) Kompakt ateş çekirdeği (8 parça — gemiyi bulanık buluta gömmez)
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * 6.283 + R() * .45, d = (.6 + R() * 1.6) * m;
+      // 3) Kompakt yüksek kontrastlı ateş çekirdeği (10 parça — bulanık dev bulut yok)
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * 6.283 + R() * .4, d = (.8 + R() * 2.0) * m;
         puf2({
-          x: wx + Math.cos(a) * d, y: y0 + .8 + R() * 1.8 * m, z: wz + Math.sin(a) * d,
-          vx: Math.cos(a) * (2.6 + R() * 3.2), vy: (4.0 + R() * 4.8) * m, vz: Math.sin(a) * (2.6 + R() * 3.2),
-          tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe694, c2: 0xb82406,
-          s: (2.2 + R() * 1.4) * m, s2: (5.5 + R() * 2.7) * m,
-          L: .52 + R() * .30, rot: R() * 6.28, vr: (R() - .5) * 1.2, add: true, ust: i < 4
+          x: wx + Math.cos(a) * d, y: y0 + 1.0 + R() * 2.0 * m, z: wz + Math.sin(a) * d,
+          vx: Math.cos(a) * (3.2 + R() * 3.8), vy: (4.8 + R() * 5.2) * m, vz: Math.sin(a) * (3.2 + R() * 3.8),
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0a6, c2: 0xc42204,
+          s: (3.2 + R() * 1.8) * m, s2: (7.5 + R() * 3.0) * m,
+          L: .55 + R() * .30, rot: R() * 6.28, vr: (R() - .5) * 1.3, add: true, ust: i < 5
         });
       }
 
-      // 4) 360° uzun kuyruklu kor fırtınası (44 kıvılcım)
-      for (let i = 0; i < 44; i++) {
-        const a = R() * 6.283, sp = (11 + R() * 19) * sm;
+      // 4) 360° BÜYÜK ve parlak kor fırtınası (56 kıvılcım — izometrik kameradan net görünür)
+      for (let i = 0; i < 56; i++) {
+        const a = R() * 6.283, sp = (14 + R() * 24) * sm;
         puf2({
-          x: wx + (R() - .5) * 2.8 * m, y: y0 + 1.4 + R() * 1.2, z: wz + (R() - .5) * 2.8 * m,
-          vx: Math.cos(a) * sp, vy: 10 + R() * 16, vz: Math.sin(a) * sp,
-          c: i % 3 === 0 ? 0xfff5be : 0xff8a24, c2: 0xcc2200,
-          s: (.34 + R() * .26) * m, s2: .10 * m, oran: 3.2,
-          L: .75 + R() * .65, g: .95, rot: a, add: true, egri: 0, ust: true
+          x: wx + (R() - .5) * 3.2 * m, y: y0 + 1.6 + R() * 1.5, z: wz + (R() - .5) * 3.2 * m,
+          vx: Math.cos(a) * sp, vy: 14 + R() * 20, vz: Math.sin(a) * sp,
+          c: i % 3 === 0 ? 0xfff8c4 : 0xff7a14, c2: 0xd41e00,
+          s: (1.15 + R() * .95) * m, s2: .22 * m, oran: 2.6,
+          L: .90 + R() * .75, g: .95, rot: a, add: true, egri: 0, ust: true
         });
       }
 
-      // 5) Kırık direk + yanan ahşap enkaz/kıymıklar (24 parça)
-      kirikDirekFirlat(wx, y0 - 1.2, wz, mesh.rotation.y || 0, m);
-      for (let i = 0; i < 24; i++) {
-        const a = R() * 6.283, sp = (8 + R() * 14) * sm;
+      // 5) Yanan ahşap enkaz kalasları (28 parça — eski kırık direk kaldırıldı)
+      for (let i = 0; i < 28; i++) {
+        const a = R() * 6.283, sp = (10 + R() * 17) * sm;
         puf2({
-          x: wx + (R() - .5) * 3.2 * m, y: y0 + 1.2, z: wz + (R() - .5) * 3.2 * m,
-          vx: Math.cos(a) * sp, vy: 10 + R() * 13, vz: Math.sin(a) * sp,
-          tile: T_KIYMIK, c: i % 2 === 0 ? 0xff8c32 : 0x8a5228, c2: 0x26140a,
-          s: (.26 + R() * .26) * m, oran: 4.8,
-          L: 1.2 + R() * .55, g: 1.2, rot: R() * 6.28, vr: (R() - .5) * 22, egri: 1
+          x: wx + (R() - .5) * 3.5 * m, y: y0 + 1.4, z: wz + (R() - .5) * 3.5 * m,
+          vx: Math.cos(a) * sp, vy: 12 + R() * 15, vz: Math.sin(a) * sp,
+          tile: T_KIYMIK, c: i % 2 === 0 ? 0xff8424 : 0x7a4822, c2: 0x221008,
+          s: (.55 + R() * .48) * m, oran: 4.5,
+          L: 1.35 + R() * .60, g: 1.15, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1
         });
       }
 
-      // 6) Suya düşen yanan parçaların cızırdayan buharı (6 nokta)
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * 6.283 + R() * .5, d = (6.5 + R() * 8.5) * m;
+      // 6) Suya düşen yanan parçaların cızırdayan buharı (8 nokta)
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * 6.283 + R() * .4, d = (8.0 + R() * 10.0) * m;
         const bx = wx + Math.cos(a) * d, bz = wz + Math.sin(a) * d;
-        zamanli.push({ k: .55 + k * .11, f: tt => {
-          const by = dalga(bx, bz, tt) + .5;
+        zamanli.push({ k: .50 + k * .09, f: tt => {
+          const by = dalga(bx, bz, tt) + .6;
           puf2({
-            x: bx, y: by, z: bz, vx: (R() - .5) * 1.4, vy: 3.2 + R() * 2.2, vz: (R() - .5) * 1.4,
-            tile: T_DUMAN, c: 0xe6f8ff, c2: 0x6ab4c8, s: 1.4 * m, s2: 4.2 * m, L: .55 + R() * .2, o: .48, rot: R() * 6.28
+            x: bx, y: by, z: bz, vx: (R() - .5) * 1.6, vy: 3.8 + R() * 2.5, vz: (R() - .5) * 1.6,
+            tile: T_DUMAN, c: 0xeefbff, c2: 0x70c4dc, s: 2.2 * m, s2: 6.0 * m, L: .70 + R() * .25, o: .62, rot: R() * 6.28
           });
-          iz(bx, bz, Math.cos(a) * 2.2, Math.sin(a) * 2.2, 1.6 * m, .9, .45, 1.1);
+          iz(bx, bz, Math.cos(a) * 2.6, Math.sin(a) * 2.6, 2.2 * m, 1.1, .55, 1.4);
         } });
       }
 
-      // 7) İnce yükselen is şeridi (6 parça — düşük opaklık, görüşü kapatmaz)
-      for (let i = 0; i < 6; i++) {
-        const a = R() * 6.283, d = R() * 2.2 * m;
+      // 7) İnce yükselen is şeridi (5 parça — düşük opaklık, görüşü kapatmaz)
+      for (let i = 0; i < 5; i++) {
+        const a = R() * 6.283, d = R() * 2.4 * m;
         puf2({
-          x: wx + Math.cos(a) * d, y: y0 + 2.2 + R() * 2.2, z: wz + Math.sin(a) * d,
-          vx: Math.cos(a) * 1.2, vy: (4.4 + R() * 2.8) * m, vz: Math.sin(a) * 1.2,
-          tile: T_DUMAN, c: 0x352a24, c2: 0x0f1216, s: 2.2 * m, s2: (6.8 + R() * 2.4) * m,
-          L: 1.65 + R() * .6, o: .52, rot: R() * 6.28, vr: (R() - .5) * .4
+          x: wx + Math.cos(a) * d, y: y0 + 2.4 + R() * 2.2, z: wz + Math.sin(a) * d,
+          vx: Math.cos(a) * 1.2, vy: (4.6 + R() * 2.8) * m, vz: Math.sin(a) * 1.2,
+          tile: T_DUMAN, c: 0x352a24, c2: 0x0f1216, s: 2.4 * m, s2: (7.2 + R() * 2.4) * m,
+          L: 1.55 + R() * .55, o: .42, rot: R() * 6.28, vr: (R() - .5) * .4
         });
       }
     },
