@@ -10,7 +10,8 @@
     "build": "npm run build:client && npm run build:server",
     "preview": "vite preview --open",
     "server": "node server/dist/index.js",
-    "start": "npm run build && npm run server"
+    "start": "npm run build && npm run server",
+    "canli": "bash scripts/canliya-al.sh"
   },
   "dependencies": {
     "@colyseus/core": "^0.15.57",

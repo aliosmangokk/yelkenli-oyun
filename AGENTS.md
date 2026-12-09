@@ -12,7 +12,7 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
   - `npm run build` → Vite istemci (`dist/`) + TypeScript sunucu (`server/dist/`).
   - `npm run start` → Derle ve Colyseus sunucusunu başlat.
   - `npm run dev` → İstemci geliştirme sunucusu (`client/index.html` + `client/onizleme.html`).
-- **Canlı Yayın Akışı:** Değişiklikleri `npm run build` ve simülasyon testiyle doğrula → yalnızca ilgili dosyaları `git add` ile ekle → `origin main` push → Render panelinde **Manual Deploy → Deploy latest commit** → canlı URL'de `0` konsol hatası doğrulaması.
+- **Canlı Yayın Akışı ("Canlıya Al" — en hızlı yol):** Değişiklikleri simülasyon testiyle doğrula → yalnızca ilgili dosyaları `git add` + `git commit` → **`npm run canli`** (`scripts/canliya-al.sh`: derler, `origin main` push eder, Render yayınını bekler, canlı paketi yerel `dist` paketiyle eşleştirip `✔ CANLIDA` yazar). Render'da Auto-Deploy `On Commit` açıktır; push yayını kendiliğinden başlatır, panelde **Manual Deploy'a basılmaz**. 90 sn içinde yayın başlamazsa betik `.env.render` içindeki `RENDER_DEPLOY_HOOK` adresini (gizli, `.gitignore`'da, asla commit edilmez/yazdırılmaz) tetikler. Son adım: canlı URL'de `0` konsol hatası ve **boş profille** (temiz `localStorage`) açılış kontrolü.
 
 ## 2. Evren & Hikâye Yapısı (*Batık İmparatorluk*)
 - **Başlangıç Başkenti:** **Demir Taç Tersanesi** (`Ada 0`, güvenli liman havuzu, doğuş: `x: 6, z: -233`, güvenli yarıçap `r: 58`).
