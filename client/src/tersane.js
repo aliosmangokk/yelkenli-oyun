@@ -1,6 +1,8 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
+import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
+import { agKademeDogrula, ambarDogrula } from '../../shared/balik.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
@@ -50,7 +52,10 @@ export function profilKur({ bildir, sesSeviye }) {
     haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false },
     kuzeyGirisGoruldu: false,
     buzTaci: false,
+    map1Gorevler: MAP1_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
     kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
+    ambar: ambarDogrula(null),
+    balikAg: 0,
     davetOduluAlindi: false
   };
   let davetHosgeldin = false;
@@ -67,6 +72,11 @@ export function profilKur({ bildir, sesSeviye }) {
         haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false, ...(ham.haritaParcalari || {}) },
         skiller: { '0': 1, ...(ham.skiller || {}) }
       };
+      if (!Array.isArray(p.map1Gorevler) || p.map1Gorevler.length !== MAP1_GOREV_SABLON.length) {
+        const eskiM1 = new Map((Array.isArray(ham.map1Gorevler) ? ham.map1Gorevler : []).map(g => [g.id, g]));
+        p.map1Gorevler = MAP1_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, kabul: false, ...(eskiM1.get(s.id) || {}) }));
+      }
+      for (const g of p.map1Gorevler) if (typeof g.kabul !== 'boolean') g.kabul = !!(g.tamam || g.alindi || (g.ilerleme || 0) > 0);
       if (!Array.isArray(p.kuzeyGorevler) || p.kuzeyGorevler.length !== KUZEY_GOREV_SABLON.length) {
         const eskiMap = new Map((Array.isArray(ham.kuzeyGorevler) ? ham.kuzeyGorevler : []).map(g => [g.id, g]));
         p.kuzeyGorevler = KUZEY_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, ...(eskiMap.get(s.id) || {}) }));
@@ -104,6 +114,8 @@ export function profilKur({ bildir, sesSeviye }) {
       if (!p.gemiModeli || p.gemiModeli === 'salopa') p.gemiModeli = 'korvet';
     }
   } catch {}
+  p.ambar = ambarDogrula(p.ambar);
+  p.balikAg = agKademeDogrula(p.balikAg);
 
   const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
 
@@ -268,6 +280,15 @@ export function profilKur({ bildir, sesSeviye }) {
       p.haritaParcalari[parcaId] = true;
       const toplam = HARITA_PARCALARI.filter(x => !!p.haritaParcalari[x.id]).length;
       const tamAcildi = !onceki && toplam >= HARITA_PARCALARI.length;
+      for (const g of (p.map1Gorevler || [])) {
+        if (g.tip === 'harita_parca' && g.kabul && !g.tamam) {
+          g.ilerleme = Math.min(g.hedef, toplam);
+          if (g.ilerleme >= g.hedef) {
+            g.tamam = true;
+            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · Ödülünü almak için iskeledeki Amiral Rodrigo'ya dön!`, '#ffe08a');
+          }
+        }
+      }
       kaydet();
       return { yeni: !onceki, toplam, tamAcildi };
     },
@@ -280,33 +301,55 @@ export function profilKur({ bildir, sesSeviye }) {
       kaydet();
       return yeni;
     },
-    gorevIlerlet(tip, miktar = 1) {
+    haritaGorevleri(hid = 'map1') {
+      return hid === 'map2' ? (p.kuzeyGorevler || []) : (p.map1Gorevler || []);
+    },
+    gorevIlerlet(tip, miktar = 1, hid = null) {
       let degisti = false;
-      for (const g of (p.kuzeyGorevler || [])) {
-        if (g.tip !== tip || g.tamam || !g.kabul) continue;
-        g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
-        if (g.ilerleme >= g.hedef) {
-          g.tamam = true;
-          bildir?.(`📜 KUZEY GÖREVİ TAMAMLANDI: ${g.ad} · Ödülünü almak için iskeledeki Magnus Eisenbart'a dön!`, '#8ef5d4');
+      const gruplar = hid === 'map1'
+        ? [[p.map1Gorevler || [], 'Amiral Rodrigo', '#ffe08a']]
+        : hid === 'map2'
+          ? [[p.kuzeyGorevler || [], 'Magnus Eisenbart', '#8ef5d4']]
+          : [[p.map1Gorevler || [], 'Amiral Rodrigo', '#ffe08a'], [p.kuzeyGorevler || [], 'Magnus Eisenbart', '#8ef5d4']];
+      for (const [liste, verenAd, renk] of gruplar) {
+        for (const g of liste) {
+          if (g.tip !== tip || g.tamam || !g.kabul) continue;
+          g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
+          if (g.ilerleme >= g.hedef) {
+            g.tamam = true;
+            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · Ödülünü almak için iskeledeki ${verenAd}'a dön!`, renk);
+          }
+          degisti = true;
         }
-        degisti = true;
       }
       if (degisti) kaydet();
     },
     // Görev vericinin sıradaki emri: ödülü alınmamış ilk görev (görevler sırayla verilir)
-    kuzeyAktifGorev() {
-      return (p.kuzeyGorevler || []).find(g => !g.alindi) || null;
+    aktifGorev(hid = 'map1') {
+      return this.haritaGorevleri(hid).find(g => !g.alindi) || null;
     },
-    gorevKabul(id) {
-      const g = this.kuzeyAktifGorev();
-      if (!g || g.id !== id || g.kabul) return false;
-      g.kabul = true;
-      kaydet();
-      bildir?.(`📜 Emir alındı: ${g.ad}`, '#8ee4ff');
-      return true;
+    kuzeyAktifGorev() {
+      return this.aktifGorev('map2');
+    },
+    gorevKabul(id, hid = null) {
+      const hList = hid ? [hid] : ['map1', 'map2'];
+      for (const h of hList) {
+        const g = this.aktifGorev(h);
+        if (!g || g.id !== id || g.kabul) continue;
+        g.kabul = true;
+        if (g.tip === 'harita_parca') {
+          const mevcut = HARITA_PARCALARI.filter(x => !!p.haritaParcalari?.[x.id]).length;
+          g.ilerleme = Math.min(g.hedef, mevcut);
+          if (g.ilerleme >= g.hedef) g.tamam = true;
+        }
+        kaydet();
+        bildir?.(`📜 Emir alındı: ${g.ad}`, h === 'map2' ? '#8ee4ff' : '#ffd874');
+        return true;
+      }
+      return false;
     },
     gorevOdulAl(id) {
-      const g = (p.kuzeyGorevler || []).find(x => x.id === id);
+      const g = (p.map1Gorevler || []).find(x => x.id === id) || (p.kuzeyGorevler || []).find(x => x.id === id);
       if (!g || !g.tamam || g.alindi) return false;
       g.alindi = true;
       p.altin += g.altin || 0;

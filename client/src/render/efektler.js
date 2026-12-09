@@ -7,6 +7,7 @@ import guverteInciImg from '../assets/guverte/guverte_inci.webp';
 import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 import { filoArma } from '../filoArma.js';
 import { filoRenkDogrula, kisaltmaTemizle } from '../../../shared/filo.js';
+import { npcRutbeBilgi } from '../../../shared/aileler.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
 // InstancedMesh Batching + Zero-GC Havuz Mimarisi:
@@ -1065,6 +1066,7 @@ export function canCubugu(_S, ayar = {}) {
       </div>`;
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
+        <div class="ge-npc-rutbe"></div>
         <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
@@ -1234,6 +1236,28 @@ export function canCubugu(_S, ayar = {}) {
     kutuEl.classList.toggle('filolu', !!k);
     yer.innerHTML = k ? filoArma(k, r) : '';
   };
+  let sonNpcRutbe = '';
+  const npcRutbeAyarla = (zafer = 0, rutbe = 0, aileId = '') => {
+    const z = Math.max(0, Math.floor(Number(zafer) || 0));
+    const r = Math.max(0, Math.min(3, Math.floor(Number(rutbe) || 0)));
+    const anahtar = `${z}:${r}:${aileId || ''}`;
+    if (anahtar === sonNpcRutbe || !kutuEl) return;
+    sonNpcRutbe = anahtar;
+    const rutbeEl = kutuEl.querySelector('.ge-npc-rutbe');
+    kutuEl.classList.toggle('npc-r0z', z === 1 && r === 0);
+    kutuEl.classList.toggle('npc-r1', r === 1);
+    kutuEl.classList.toggle('npc-r2', r === 2);
+    kutuEl.classList.toggle('npc-r3', r >= 3);
+    if (!rutbeEl) return;
+    if (z <= 0) {
+      rutbeEl.textContent = '';
+      rutbeEl.classList.remove('aktif');
+      return;
+    }
+    const rb = npcRutbeBilgi(z, aileId);
+    rutbeEl.textContent = rb.etiket;
+    rutbeEl.classList.add('aktif');
+  };
   // Takılı güverteler can barının altında küçük kareler; etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar, gemiye binmez.
   let guverteEl = null, sonGuverte = '';
   const guverteAyarla = guverteler => {
@@ -1250,7 +1274,7 @@ export function canCubugu(_S, ayar = {}) {
   };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, guverteAyarla, sil };
+  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).

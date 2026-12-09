@@ -85,24 +85,74 @@ export function bossGemisi(ana, stil = {}) {
   return m;
 }
 
-// 1 Seferlik Özgün Korsan Ailesi Sancak/Bayrak Dokusu (yalnız 3 ailenin kendi armalı bayrağı — yabancı bayrak yok!)
+// 1 Seferlik Özgün Korsan Ailesi Sancak/Bayrak Dokusu (rütbe 0 = normal, 1–3 = altın şeritli parlayan zafer sancağı!)
 const AILE_BAYRAK_CACHE = new Map();
-function aileBayrakMatAl(aile) {
-  let mat = AILE_BAYRAK_CACHE.get(aile.id);
+const RUTBE_ALTIN_MAT = [
+  null,
+  new THREE.MeshStandardMaterial({ color: 0xf0c868, emissive: 0xd88820, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.65 }),
+  new THREE.MeshStandardMaterial({ color: 0xffdc7c, emissive: 0xff8c28, emissiveIntensity: 0.62, roughness: 0.26, metalness: 0.72 }),
+  new THREE.MeshStandardMaterial({ color: 0xfff0a8, emissive: 0xff5a22, emissiveIntensity: 0.88, roughness: 0.22, metalness: 0.80 })
+];
+
+function aileBayrakMatAl(aile, rutbe = 0) {
+  const r = Math.max(0, Math.min(3, Math.floor(Number(rutbe) || 0)));
+  const anahtar = r > 0 ? `${aile.id}:r${r}` : aile.id;
+  let mat = AILE_BAYRAK_CACHE.get(anahtar);
   if (mat) return mat;
   if (typeof document !== 'undefined') {
     const cv = document.createElement('canvas');
     cv.width = 128; cv.height = 64;
     const g = cv.getContext('2d');
     (AILE_GORUNUM[aile.id] || AILE_GORUNUM.kizilbas).bayrakCiz(g);
+    if (r > 0) {
+      const cerceve = r >= 3 ? '#fff0a0' : r === 2 ? '#ffd264' : '#e6b85c';
+      g.strokeStyle = cerceve;
+      g.lineWidth = r >= 2 ? 6 : 4;
+      g.strokeRect(3, 3, 122, 58);
+      g.fillStyle = r >= 3 ? '#fff5be' : '#ffe07a';
+      g.font = 'bold 16px Georgia, serif';
+      g.textAlign = 'right';
+      g.textBaseline = 'top';
+      g.fillText('★'.repeat(r), 120, 6);
+    }
     const tex = new THREE.CanvasTexture(cv);
     tex.anisotropy = 4;
-    mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .75 });
+    mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: r > 0 ? tex : null,
+      emissive: r > 0 ? (r >= 3 ? 0xffaa44 : r === 2 ? 0xffc85a : 0xe8b85a) : 0x000000,
+      emissiveIntensity: r === 1 ? 0.36 : r === 2 ? 0.60 : r >= 3 ? 0.85 : 0,
+      side: THREE.DoubleSide,
+      roughness: r > 0 ? .52 : .75
+    });
   } else {
     mat = new THREE.MeshStandardMaterial({ color: aile.bayrakRenk ?? 0xc82820, side: THREE.DoubleSide, roughness: .78 });
   }
-  AILE_BAYRAK_CACHE.set(aile.id, mat);
+  AILE_BAYRAK_CACHE.set(anahtar, mat);
   return mat;
+}
+
+// Zafer rütbesine göre 3D gemideki bayrak ve altın süslemeleri önbellekli parlayan materyale geçirir (Zero-GC!).
+export function aileNpcRutbeGuncelle(mesh, aileId, rutbe = 0) {
+  if (!mesh || !aileId) return;
+  const aile = aileBul(aileId);
+  if (!aile) return;
+  const r = Math.max(0, Math.min(3, Math.floor(Number(rutbe) || 0)));
+  if (mesh.userData._sonRutbe === r && mesh.userData._sonRutbeAile === aileId) return;
+  mesh.userData._sonRutbe = r;
+  mesh.userData._sonRutbeAile = aileId;
+  const bayrakMat = aileBayrakMatAl(aile, r);
+  const altinMat = r > 0 ? RUTBE_ALTIN_MAT[r] : null;
+  mesh.traverse(o => {
+    if (!o.isMesh || o.userData?.sabitGolge) return;
+    const rol = o.userData?.rol;
+    if (rol === 'bayrak') {
+      o.material = bayrakMat;
+    } else if (rol === 'altin') {
+      if (!o.userData._bazAltinMat) o.userData._bazAltinMat = o.material;
+      o.material = altinMat || o.userData._bazAltinMat;
+    }
+  });
 }
 // Her aile ve kademe için 3D geometri ve doku YALNIZCA 1 KEZ üretilir; dinamik doğuşlarda <0.1ms clone() yapılır
 // ve yerel oyuncunun M.yan / M.yelken materyallerine ASLA dokunulmaz!

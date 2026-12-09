@@ -149,7 +149,7 @@ void main(){
   S.add(sisPerde);
 
   // Gerçek 3D gemi & yelken gölgelerini suya düşüren saydam düzlem (sinematik 3D derinlik!)
-  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .52 }));
+  const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .52, depthWrite: false }));
   golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
 
   return {

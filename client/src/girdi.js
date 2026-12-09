@@ -32,6 +32,7 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'Space') { e.preventDefault(); zemineIsin(); olaylar.otomatikAtes?.(durum.fare.clone()); }
     if (e.code === 'KeyX') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
     if (e.code === 'KeyR' || e.code === 'Digit8') olaylar.tamir();
+    if (e.code === 'KeyF') olaylar.balik?.();
     if (e.code === 'KeyZ') olaylar.envanter();
     if (e.code === 'KeyB') olaylar.tersane?.();
     if (e.code === 'KeyK') olaylar.skiller?.();

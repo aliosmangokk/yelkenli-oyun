@@ -157,7 +157,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
     g.drawImage(statikCv, 0, 0);
     const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
     gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
@@ -180,6 +180,16 @@ export function miniharitaKur({ canvas, tiklandi }) {
       g.fill(); g.stroke();
       g.restore();
     }
+
+    // Balık sürüleri: küçük balık işareti (avlanan sürü soluk)
+    g.fillStyle = '#eafcff'; g.strokeStyle = '#06222c'; g.lineWidth = 1 * K;
+    for (const s of suruler) {
+      const x = mx(s.x), y = my(s.z), b = 3.6 * K;
+      g.globalAlpha = s.kim ? .4 : 1;
+      g.beginPath(); g.ellipse(x - b * .2, y, b, b * .55, 0, 0, 6.283); g.moveTo(x + b * .55, y); g.lineTo(x + b * 1.5, y - b * .62); g.lineTo(x + b * 1.5, y + b * .62); g.closePath();
+      g.stroke(); g.fill();
+    }
+    g.globalAlpha = 1;
 
     // Hedef rota çizgisi
     if (hedef) {
@@ -215,8 +225,18 @@ export function miniharitaKur({ canvas, tiklandi }) {
         g.strokeStyle = '#ffe07a'; g.lineWidth = 1.6 * K; g.stroke();
       } else if (aile) {
         const buyuk = (d.kademe || 1) >= 3 || d.s.tip === 'buyuk';
-        g.arc(dx, dy, (buyuk ? 3.9 : 3.1) * K, 0, 6.283); g.fillStyle = aile.renkHex; g.fill();
-        g.lineWidth = (buyuk ? 1.3 : 1) * K; g.strokeStyle = buyuk ? '#fff1c4' : '#140d07'; g.stroke();
+        const rutbe = d.rutbe || 0;
+        const r = (buyuk ? 3.9 : 3.1) * K + (rutbe >= 2 ? 0.8 * K : rutbe >= 1 ? 0.4 * K : 0);
+        if (rutbe >= 1) {
+          g.beginPath();
+          g.arc(dx, dy, r + (rutbe >= 2 ? 2.4 : 1.7) * K, 0, 6.283);
+          g.strokeStyle = rutbe >= 3 ? '#ff9442' : '#ffe07a';
+          g.lineWidth = (rutbe >= 2 ? 1.5 : 1.1) * K;
+          g.stroke();
+          g.beginPath();
+        }
+        g.arc(dx, dy, r, 0, 6.283); g.fillStyle = aile.renkHex; g.fill();
+        g.lineWidth = (buyuk || rutbe >= 1 ? 1.3 : 1) * K; g.strokeStyle = (buyuk || rutbe >= 1) ? '#fff1c4' : '#140d07'; g.stroke();
       } else if (d.s.tip === 'kraken') {
         g.arc(dx, dy, 4 * K, 0, 6.283); g.fillStyle = '#c56eff'; g.fill();
         g.strokeStyle = '#f5d0ff'; g.lineWidth = 1 * K; g.stroke();

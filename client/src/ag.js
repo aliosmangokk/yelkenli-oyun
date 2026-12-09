@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.9.25';
+export const ISTEMCI_SURUM = '3.9.26';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -46,6 +46,7 @@ export function agKur({
   npcGuncellendi,
   npcAoiCikti,
   npcDogduGeldi,
+  npcTerfiGeldi,
   namGuncelleGeldi,
   namDuyuruGeldi,
   sandikEklendi,
@@ -71,6 +72,11 @@ export function agKur({
   filoDurumGeldi,
   filoBilgiGeldi,
   filoDavetGeldi,
+  balikAvGeldi,
+  balikUzakGeldi,
+  balikSurulerGeldi,
+  balikSatildiGeldi,
+  balikAmbarGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
   haritaParcaGeldi,
@@ -170,7 +176,9 @@ export function agKur({
             aileId: n.aileId || '',
             kademe: n.kademe || 1,
             sv: n.sv || 1,
-            olcek: n.olcek || 1
+            olcek: n.olcek || 1,
+            zafer: n.zafer || 0,
+            rutbe: n.rutbe || 0
           });
         };
         bildir();
@@ -298,7 +306,13 @@ export function agKur({
       r.onMessage('filo_durum', m => { if (gecerliMi()) filoDurumGeldi?.(m); });
       r.onMessage('filo_bilgi', m => { if (gecerliMi()) filoBilgiGeldi?.(m); });
       r.onMessage('filo_davet_geldi', m => { if (gecerliMi()) filoDavetGeldi?.(m); });
+      r.onMessage('balik_av', m => { if (gecerliMi()) balikAvGeldi?.(m); });
+      r.onMessage('balik_uzak', m => { if (gecerliMi()) balikUzakGeldi?.(m); });
+      r.onMessage('balik_suruler', m => { if (gecerliMi()) balikSurulerGeldi?.(m); });
+      r.onMessage('balik_satildi', m => { if (gecerliMi()) balikSatildiGeldi?.(m); });
+      r.onMessage('balik_ambar', m => { if (gecerliMi()) balikAmbarGeldi?.(m); });
       r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
+      r.onMessage('npc_terfi', m => { if (gecerliMi()) npcTerfiGeldi?.(m); });
       r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
       r.onMessage('nam_guncelle', m => { if (gecerliMi()) namGuncelleGeldi?.(m); });
       r.onMessage('nam_duyuru', m => { if (gecerliMi()) namDuyuruGeldi?.(m); });
@@ -397,6 +411,10 @@ export function agKur({
     filoCevapYolla: kabul => gonder('filo_cevap', { kabul }),
     filoAyrilYolla: () => gonder('filo_ayril', {}),
     filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
-    filoRenkYolla: renk => gonder('filo_renk', { renk })
+    filoRenkYolla: renk => gonder('filo_renk', { renk }),
+    balikBaslaYolla: sure => gonder('balik_basla', { sure }),
+    balikDemirYolla: () => gonder('balik_demir', {}),
+    balikAgYolla: kademe => gonder('balik_ag', { kademe }),
+    balikSatYolla: () => gonder('balik_sat', {})
   };
 }

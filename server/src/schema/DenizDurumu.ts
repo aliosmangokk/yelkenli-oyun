@@ -38,6 +38,8 @@ export class NpcSchema extends Schema {
   @type('uint8') kademe: number = 1;
   @type('uint8') sv: number = 1;
   @type('float32') olcek: number = 1;
+  @type('uint8') zafer: number = 0;
+  @type('uint8') rutbe: number = 0;
 }
 
 export class SandikSchema extends Schema {

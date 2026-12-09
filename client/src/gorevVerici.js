@@ -1,9 +1,23 @@
-// Görev Verici (Map 2 · Magnus Eisenbart): iskelede altın "!" / "?" işareti + C+D 2 mühürlü emir penceresi.
+// Görev Verici (Map 1 · Amiral Rodrigo de Solis & Map 2 · Magnus Eisenbart):
+// İskelede altın "!" / "?" işareti + mühürlü emir penceresi + #sol-panel görev takip kartı.
 // İşaret, zaten var olan #isim-katman DOM katmanında 2 karede bir ekrana yansıtılır (0 ağ paketi, kare başına 0 nesne).
 import * as THREE from 'three';
-import { KUZEY_GOREV_VERICI as GV } from '../../shared/kuzeyIcerik.js';
+import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
+import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 
-// Yer tutucu portre (Yaşlı Kurt yorumu); boyalı 4K portre gelince yalnız bu SVG değişir.
+const VERICI_BY_HARITA = {
+  map1: MAP1_GOREV_VERICI,
+  map2: {
+    simge: '❄',
+    bolgeAd: 'KUZEY GÖREVLERİ',
+    limanAd: 'Buzul Tersanesi',
+    unvanTamam: '♛ KUZEYİN DOSTU',
+    tema: 'map2',
+    ...KUZEY_GOREV_VERICI
+  }
+};
+
+// Her iki harita görev vericisinin portre sembolleri (#gvpPortre = Magnus, #gvpPortreM1 = Amiral Rodrigo)
 const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="gvpArka" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#1f3d52"/><stop offset=".6" stop-color="#0d1c28"/><stop offset="1" stop-color="#060c12"/></radialGradient>
 <linearGradient id="gvpAur1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4fffc0" stop-opacity="0"/><stop offset=".45" stop-color="#4fffc0" stop-opacity=".7"/><stop offset="1" stop-color="#3cc8ff" stop-opacity="0"/></linearGradient>
@@ -18,6 +32,14 @@ const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hid
 <radialGradient id="gvpFener" cx="100%" cy="55%" r="65%"><stop offset="0" stop-color="#ffb35c" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a30" stop-opacity="0"/></radialGradient>
 <radialGradient id="gvpKor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff5a10" stop-opacity="0"/></radialGradient>
 <radialGradient id="gvpVin" cx="50%" cy="45%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+
+<radialGradient id="gvpM1Arka" cx="52%" cy="32%" r="78%"><stop offset="0" stop-color="#1d5144"/><stop offset=".55" stop-color="#0e2a25"/><stop offset="1" stop-color="#061210"/></radialGradient>
+<linearGradient id="gvpM1Sis" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4c76b" stop-opacity="0"/><stop offset=".5" stop-color="#f4c76b" stop-opacity=".42"/><stop offset="1" stop-color="#52e5a8" stop-opacity="0"/></linearGradient>
+<linearGradient id="gvpM1Ceket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#193b34"/><stop offset="1" stop-color="#0a1917"/></linearGradient>
+<radialGradient id="gvpM1Ten" cx="58%" cy="38%" r="70%"><stop offset="0" stop-color="#e3ad84"/><stop offset=".62" stop-color="#bc7f56"/><stop offset="1" stop-color="#7a492c"/></radialGradient>
+<linearGradient id="gvpM1Sakal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c281c"/><stop offset=".65" stop-color="#24160e"/><stop offset="1" stop-color="#150c07"/></linearGradient>
+<linearGradient id="gvpM1Sapka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a221c"/><stop offset="1" stop-color="#100c09"/></linearGradient>
+
 <symbol id="gvpArkaS" viewBox="0 0 240 300">
 <rect width="240" height="300" fill="url(#gvpArka)"/>
 <path d="M-20 70 C 50 20, 120 90, 260 40 L 260 75 C 130 120, 60 50, -20 105Z" fill="url(#gvpAur1)" filter="url(#gvpBlur)"/>
@@ -72,16 +94,55 @@ const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hid
 <rect width="240" height="300" filter="url(#gvpDoku)" opacity=".5"/>
 <rect width="240" height="300" fill="url(#gvpVin)"/>
 </symbol>
-</defs></svg>`;
-const portreHTML = (vb = '0 0 240 300') => `<svg viewBox="${vb}" preserveAspectRatio="xMidYMin slice"><use href="#gvpPortre" width="240" height="300"/></svg>`;
 
-const MUHUR = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
-const KRISTAL = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#c9f4ff" stroke="#8ee4ff" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#f5d88e"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
+<symbol id="gvpPortreM1" viewBox="0 0 240 300">
+<rect width="240" height="300" fill="url(#gvpM1Arka)"/>
+<path d="M-20 82 C 50 38, 128 104, 260 54 L 260 92 C 134 134, 62 72, -20 116Z" fill="url(#gvpM1Sis)" filter="url(#gvpBlur)"/>
+<g stroke="#52e5a8" stroke-width="1.2" opacity=".25"><line x1="28" y1="18" x2="18" y2="62"/><line x1="56" y1="8" x2="46" y2="52"/><line x1="196" y1="22" x2="186" y2="68"/><line x1="218" y1="48" x2="208" y2="96"/></g>
+<path d="M10 300 C 16 248, 44 224, 94 210 L 146 210 C 196 224, 224 248, 230 300Z" fill="url(#gvpM1Ceket)"/>
+<path d="M98 212 L 120 260 L 142 212Z" fill="#e9dfc4"/>
+<path d="M92 212 L 116 266 L 106 276 L 82 222Z" fill="#25544a" stroke="#e4bc68" stroke-width="1.4"/>
+<path d="M148 212 L 124 266 L 134 276 L 158 222Z" fill="#25544a" stroke="#e4bc68" stroke-width="1.4"/>
+<path d="M28 242 C 44 226, 68 220, 86 220 L 82 236 C 64 238, 46 244, 34 256Z" fill="#b48536" stroke="#f8db8c" stroke-width="1.4"/>
+<path d="M212 242 C 196 226, 172 220, 154 220 L 158 236 C 176 238, 194 244, 206 256Z" fill="#b48536" stroke="#f8db8c" stroke-width="1.4"/>
+<g fill="#f5d484"><circle cx="120" cy="272" r="3.4"/><circle cx="120" cy="292" r="3.4"/></g>
+<path d="M102 186 L 138 186 L 140 212 L 100 212Z" fill="#8b5536"/>
+<ellipse cx="120" cy="142" rx="38" ry="47" fill="url(#gvpM1Ten)"/>
+<path d="M98 134 C 103 129, 110 129, 114 134 C 109 137, 102 137, 98 134Z" fill="#f3e9dc"/>
+<path d="M126 134 C 130 129, 137 129, 142 134 C 138 137, 131 137, 126 134Z" fill="#f3e9dc"/>
+<circle cx="106" cy="133.5" r="3.1" fill="#3a2819"/><circle cx="134" cy="133.5" r="3.1" fill="#3a2819"/>
+<circle cx="106" cy="133.5" r="1.4" fill="#0b0806"/><circle cx="134" cy="133.5" r="1.4" fill="#0b0806"/>
+<circle cx="107" cy="132.5" r=".8" fill="#fff"/><circle cx="135" cy="132.5" r=".8" fill="#fff"/>
+<path d="M92 125 C 100 119, 110 120, 116 125" stroke="#2c1b10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+<path d="M148 125 C 140 119, 130 120, 124 125" stroke="#2c1b10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+<path d="M120 135 C 117 147, 114 155, 114 160 C 117 164, 123 164, 126 160 C 125 153, 123 146, 120 135Z" fill="#b4724a"/>
+<path d="M84 152 C 84 178, 96 208, 120 218 C 144 208, 156 178, 156 152 C 148 168, 138 174, 120 174 C 102 174, 92 168, 84 152Z" fill="url(#gvpM1Sakal)"/>
+<path d="M98 171 C 106 161, 116 164, 120 168 C 124 164, 134 161, 142 171 C 146 177, 152 178, 156 175 C 148 184, 136 178, 120 173 C 104 178, 92 184, 84 175 C 88 178, 94 177, 98 171Z" fill="#311f15"/>
+<path d="M44 108 C 68 88, 92 66, 120 62 C 148 66, 172 88, 196 108 C 176 118, 154 114, 120 114 C 86 114, 64 118, 44 108Z" fill="url(#gvpM1Sapka)" stroke="#e4bc68" stroke-width="2.2"/>
+<path d="M74 112 C 92 104, 148 104, 166 112 L 160 120 C 142 114, 98 114, 80 120Z" fill="#1b433a" stroke="#f3cf7c" stroke-width="1.3"/>
+<g transform="translate(120 92)" stroke="#f5d88e" stroke-width="1.8" fill="none" stroke-linecap="round"><circle cx="0" cy="-6" r="2.6"/><path d="M0 -3 V8 M-5 2 H5 M-8 5 C-6 10, 6 10, 8 5"/></g>
+<rect width="240" height="300" fill="url(#gvpFener)" style="mix-blend-mode:screen" opacity=".82"/>
+<rect width="240" height="300" filter="url(#gvpDoku)" opacity=".45"/>
+<rect width="240" height="300" fill="url(#gvpVin)"/>
+</symbol>
+</defs></svg>`;
+
+const portreHTML = (hid, vb = '0 0 240 300') =>
+  `<svg viewBox="${vb}" preserveAspectRatio="xMidYMin slice"><use href="${hid === 'map2' ? '#gvpPortre' : '#gvpPortreM1'}" width="240" height="300"/></svg>`;
+
+const MUHUR_MAP2 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
+const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#8f241c"/><circle cx="39" cy="40" r="22" fill="none" stroke="#4d110c" stroke-width="2.5"/><g stroke="#ffe39c" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="39" cy="28" r="3"/><path d="M39 31 V52 M31 38 H47 M27 45 C30 54, 48 54, 51 45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#e27a66" stroke-width="2.5" fill="none" opacity=".65"/></svg>`;
+
+const KRISTAL_MAP2 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#c9f4ff" stroke="#8ee4ff" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#f5d88e"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
+const KRISTAL_MAP1 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#ffe29a" stroke="#52e5a8" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#52e5a8"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
 
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
 
 export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelAcikMi, bildir, ses, onOdul }) {
   document.body.insertAdjacentHTML('beforeend', PORTRE_SVG);
+
+  const vericiAl = () => VERICI_BY_HARITA[aktifHaritaAl()] || null;
+  const gorevler = hid => profil.haritaGorevleri(hid);
 
   // ---- Dünya içi işaret (madalyon + halka + isim kartı) ----
   const katman = document.getElementById('isim-katman') || document.body;
@@ -89,13 +150,16 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   isaret.className = 'gv-isaret';
   isaret.innerHTML = `
     <div class="gv-halka"></div><div class="gv-halka gv-h2"></div>
-    <button type="button" class="gv-madalyon" aria-label="${GV.ad}">!</button>
+    <button type="button" class="gv-madalyon" aria-label="Görev Verici">!</button>
     <div class="gv-ipucu">
-      <div class="gv-mini">${portreHTML('58 62 124 124')}</div>
-      <div><b>${GV.ad}</b><i>${GV.unvan}</i><span class="gv-rozet"></span><span class="gv-tik">🖱 Konuşmak için tıkla</span></div>
+      <div class="gv-mini"></div>
+      <div><b class="gv-ipucu-ad"></b><i class="gv-ipucu-unv"></i><span class="gv-rozet"></span><span class="gv-tik">🖱 Konuşmak için tıkla</span></div>
     </div>`;
   katman.appendChild(isaret);
   const madalyonEl = isaret.querySelector('.gv-madalyon');
+  const miniPortreEl = isaret.querySelector('.gv-mini');
+  const ipucuAdEl = isaret.querySelector('.gv-ipucu-ad');
+  const ipucuUnvEl = isaret.querySelector('.gv-ipucu-unv');
   const rozetEl = isaret.querySelector('.gv-rozet');
 
   // ---- Mühürlü emir penceresi ----
@@ -104,13 +168,11 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   document.body.appendChild(modal);
   let acik = false;
 
-  const gorevler = () => profil.veri.kuzeyGorevler || [];
-
   // ---- Görev takip kartı: #sol-panel akışında durur, grup/hedef kartlarını aşağı iter (üst üste binmez) ----
   const takip = document.createElement('div');
   takip.id = 'gorev-takip';
   takip.innerHTML = `
-    <div class="gt-portre">${portreHTML('58 62 124 124')}</div>
+    <div class="gt-portre"></div>
     <div class="gt-govde">
       <div class="gt-ust"><span class="gt-sira"></span><b class="gt-say"></b></div>
       <div class="gt-ad"></div>
@@ -118,19 +180,42 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       <div class="gt-alt"></div>
     </div>`;
   document.getElementById('sol-panel')?.prepend(takip);
+  const gtPortre = takip.querySelector('.gt-portre');
   const [gtSira, gtSay, gtAd, gtBar, gtAlt] = ['.gt-sira', '.gt-say', '.gt-ad', '.gt-bar i', '.gt-alt'].map(q => takip.querySelector(q));
-  const ilkAd = GV.ad.split(' ')[0];
+
+  let sonIsaretHarita = '', sonTakipHarita = '';
   let tkG = null, tkIl = -1, tkTamam = false, tkMesafe = -1;
+
+  function haritaGorunumuEslestir(hid, gv) {
+    if (sonIsaretHarita !== hid) {
+      sonIsaretHarita = hid;
+      isaret.classList.toggle('gv-map1', hid === 'map1');
+      madalyonEl.setAttribute('aria-label', gv.ad);
+      miniPortreEl.innerHTML = portreHTML(hid, '58 62 124 124');
+      ipucuAdEl.textContent = gv.ad;
+      ipucuUnvEl.textContent = gv.unvan;
+      sonKod = '';
+    }
+  }
+
   function takipGuncelle() {
-    const a = aktifHaritaAl() === 'map2' ? profil.kuzeyAktifGorev() : null;
+    const hid = aktifHaritaAl();
+    const gv = VERICI_BY_HARITA[hid];
+    const a = gv ? profil.aktifGorev(hid) : null;
     const g = a && a.kabul ? a : null;
     if (!g) { if (tkG) { tkG = null; takip.classList.remove('acik'); } return; }
+    if (sonTakipHarita !== hid) {
+      sonTakipHarita = hid;
+      takip.classList.toggle('gv-map1', hid === 'map1');
+      gtPortre.innerHTML = portreHTML(hid, '58 62 124 124');
+    }
+    const liste = gorevler(hid);
     const il = Math.min(g.hedef, g.ilerleme || 0), tamam = !!g.tamam;
     if (g !== tkG || il !== tkIl || tamam !== tkTamam) {
       const ilerledi = g === tkG && il > tkIl;
       const yeni = g !== tkG;
       tkG = g; tkIl = il; tkTamam = tamam; tkMesafe = -1;
-      gtSira.textContent = tamam ? 'Görev Tamamlandı' : `Görev ${gorevler().indexOf(g) + 1} / ${gorevler().length}`;
+      gtSira.textContent = tamam ? 'Görev Tamamlandı' : `Görev ${liste.indexOf(g) + 1} / ${liste.length}`;
       gtSay.textContent = tamam ? '✓' : `${il} / ${g.hedef}`;
       gtAd.textContent = g.ad;
       gtBar.style.width = `${il / Math.max(1, g.hedef) * 100}%`;
@@ -141,15 +226,17 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     }
     if (tamam) { // ödül için dönüş mesafesi, 10 m adımlı
       const o = oyuncuAl();
-      const m = Math.round(Math.hypot(o.x - GV.konum.x, o.z - GV.konum.z) / 10) * 10;
+      const ilkAd = gv.id === 'rodrigo' ? 'Amiral Rodrigo' : gv.ad.split(' ')[0];
+      const m = Math.round(Math.hypot(o.x - gv.konum.x, o.z - gv.konum.z) / 10) * 10;
       if (m !== tkMesafe) {
         tkMesafe = m;
-        gtAlt.textContent = m <= GV.konusmaR ? `Ödülünü ${ilkAd}’tan al` : `${ilkAd}’a geri dön · ${m} m`;
+        gtAlt.textContent = m <= gv.konusmaR ? `Ödülünü ${ilkAd}’dan al` : `${ilkAd}’ya geri dön · ${m} m`;
       }
     }
   }
-  function durum() {
-    const g = profil.kuzeyAktifGorev();
+
+  function durum(hid = aktifHaritaAl()) {
+    const g = profil.aktifGorev(hid);
     if (!g) return { g: null, kod: 'bitti' };
     if (g.tamam) return { g, kod: 'odul' };
     if (g.kabul) return { g, kod: 'suruyor' };
@@ -157,14 +244,19 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   }
 
   function ciz() {
-    const { g, kod } = durum();
-    const liste = gorevler();
+    const hid = aktifHaritaAl();
+    const gv = VERICI_BY_HARITA[hid];
+    if (!gv) return;
+    modal.classList.toggle('gv-map1', hid === 'map1');
+    const { g, kod } = durum(hid);
+    const liste = gorevler(hid);
     const n = liste.length, sira = g ? liste.indexOf(g) + 1 : n;
     const alinan = liste.filter(x => x.alindi).length;
     const pips = liste.map((x, i) => `<i class="gv-pip${i < alinan ? ' on' : ''}"></i>`).join('');
-    const m = g ? (GV.mektuplar[g.id] || { baslik: g.ad, metin: '' }) : GV.bitis;
+    const m = g ? (gv.mektuplar[g.id] || { baslik: g.ad, metin: '' }) : gv.bitis;
     const metin = kod === 'odul' ? (m.tamam || m.metin) : m.metin;
     const durumYazi = { yeni: 'YENİ EMİR', suruyor: 'SÜRÜYOR', odul: 'TAMAMLANDI', bitti: 'TÜM EMİRLER TAMAM' }[kod];
+    const donusAd = gv.id === 'rodrigo' ? 'Amiral Rodrigo’ya' : `${gv.ad.split(' ')[0]}’a`;
     let emir = '', dugmeler = '';
     if (g) {
       const il = Math.min(g.hedef, g.ilerleme || 0), pct = Math.round(il / Math.max(1, g.hedef) * 100), bitti = kod === 'odul';
@@ -172,7 +264,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
         <div class="gv-emir"><div class="gv-bas">EMİR</div>
           <div class="gv-satir${bitti ? ' ok' : ''}"><i class="gv-kutu"></i>${g.ad}<span class="gv-say">${il} / ${g.hedef}</span></div>
           <div class="gv-bar"><i style="width:${pct}%"></i></div>
-          <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${GV.ad.split(' ')[0]}’a geri dön</div>
+          <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${donusAd} geri dön</div>
         </div>
         <div class="gv-oduller"><span class="gv-b">ÖDÜL</span>
           <div class="gv-odul"><span class="gv-ik">🪙</span>${sayi(g.altin)} Altın</div>
@@ -187,23 +279,25 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     } else {
       dugmeler = `<button type="button" class="gv-btn" data-gv="kapat">⚓ Rüzgâr Güzel Essin</button>`;
     }
+    const kristal = hid === 'map2' ? KRISTAL_MAP2 : KRISTAL_MAP1;
+    const muhur = hid === 'map2' ? MUHUR_MAP2 : MUHUR_MAP1;
     modal.innerHTML = `
       <div class="kuzey-cerceve gv-pencere">
         <button type="button" class="kuzey-kapat gv-x" data-gv="kapat">✕</button>
         <div class="gv-ust">
           <div class="gv-sol">
-            <div class="gv-madalyon-b"><div class="gv-daire">${portreHTML()}</div>${KRISTAL}</div>
-            <div class="gv-ad"><b>${GV.ad}</b><span>${GV.unvan}</span></div>
+            <div class="gv-madalyon-b"><div class="gv-daire">${portreHTML(hid)}</div>${kristal}</div>
+            <div class="gv-ad"><b>${gv.ad}</b><span>${gv.unvan}</span></div>
             <div class="gv-guven"><span>Güven</span>${pips}</div>
           </div>
           <div class="gv-parsomen">
-            <div class="gv-kas">❄ ${g ? `GÖREV ${sira} / ${n}` : 'KUZEY GÖREVLERİ'} · ${durumYazi}</div>
+            <div class="gv-kas">${gv.simge} ${g ? `GÖREV ${sira} / ${n}` : gv.bolgeAd} · ${durumYazi}</div>
             <h4>${m.baslik}</h4>
-            <p class="gv-hitap">${GV.hitap}</p>
+            <p class="gv-hitap">${gv.hitap}</p>
             <p>${metin}</p>
             ${emir}
-            <div class="gv-imza">${GV.imza}</div>
-            ${MUHUR}
+            <div class="gv-imza">${gv.imza}</div>
+            ${muhur}
           </div>
         </div>
         <div class="gv-dugmeler">${dugmeler}</div>
@@ -211,10 +305,11 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   }
 
   function ac() {
-    if (aktifHaritaAl() !== 'map2') return;
+    const gv = vericiAl();
+    if (!gv) return;
     const o = oyuncuAl();
-    if (Math.hypot(o.x - GV.konum.x, o.z - GV.konum.z) > GV.konusmaR) {
-      bildir?.(`⚓ ${GV.ad} ile konuşmak için Buzul Tersanesi iskelesine yaklaş.`, '#8ee4ff');
+    if (Math.hypot(o.x - gv.konum.x, o.z - gv.konum.z) > gv.konusmaR) {
+      bildir?.(`⚓ ${gv.ad} ile konuşmak için ${gv.limanAd} iskelesine yaklaş.`, gv.tema === 'map1' ? '#ffe08a' : '#8ee4ff');
       ses?.esyaSec?.('hata');
       return;
     }
@@ -233,13 +328,17 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   modal.addEventListener('click', e => {
     const k = e.target.closest('[data-gv]')?.dataset.gv;
     if (e.target === modal || k === 'kapat') { kapat(); ses?.esyaSec?.('kapat'); return; }
-    const { g } = durum();
-    if (k === 'kabul' && g && profil.gorevKabul(g.id)) { kapat(); ses?.isaret?.(); }
-    if (k === 'odul' && g && profil.gorevOdulAl(g.id)) { onOdul?.(); ses?.esyaSec?.('panel'); ciz(); }
+    const hid = aktifHaritaAl();
+    const { g } = durum(hid);
+    if (k === 'kabul' && g && profil.gorevKabul(g.id, hid)) {
+      if (g.tamam) { ciz(); takipGuncelle(); } else { kapat(); takipGuncelle(); }
+      ses?.isaret?.();
+    }
+    if (k === 'odul' && g && profil.gorevOdulAl(g.id)) { onOdul?.(); ses?.esyaSec?.('panel'); ciz(); takipGuncelle(); }
   });
   addEventListener('keydown', e => { if (e.code === 'Escape') kapat(); });
 
-  // ---- Kare güncellemesi: yalnız Map 2'de, ekrandayken ve değiştiğinde DOM'a yazar ----
+  // ---- Kare güncellemesi: Map 1 ve Map 2'de ekrandayken ve değiştiğinde DOM'a yazar ----
   const proj = new THREE.Vector3();
   let gorunur = false, sonX = -1e9, sonY = -1e9, sonAlt = false, sonKod = '', sonG = null, sonIl = -1;
   let vpW = innerWidth, vpH = innerHeight, kare = 0;
@@ -248,8 +347,11 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   function guncelle() {
     if ((++kare & 1) === 1) return;
     if (kare % 12 === 0) takipGuncelle();
-    if (aktifHaritaAl() !== 'map2' || panelAcikMi?.() || acik) { gizle(); return; }
-    proj.set(GV.konum.x, 3, GV.konum.z).project(kamera);
+    const hid = aktifHaritaAl();
+    const gv = VERICI_BY_HARITA[hid];
+    if (!gv || panelAcikMi?.() || acik) { gizle(); return; }
+    haritaGorunumuEslestir(hid, gv);
+    proj.set(gv.konum.x, 3, gv.konum.z).project(kamera);
     if (proj.z >= 1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05) { gizle(); return; }
     const x = Math.round((proj.x + 1) * vpW), y = Math.round((1 - proj.y) * vpH); // yarım piksel adımlı
     if (x !== sonX || y !== sonY) {
@@ -258,15 +360,16 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       const alt = y * 0.5 < 190; // ekranın üstüne yakınsa isim kartı aşağı açılır (üst HUD ile çakışmaz)
       if (alt !== sonAlt) { sonAlt = alt; isaret.classList.toggle('gv-alt', alt); }
     }
-    const g = profil.kuzeyAktifGorev();
+    const g = profil.aktifGorev(hid);
     const kod = !g ? 'bitti' : g.tamam ? 'odul' : g.kabul ? 'suruyor' : 'yeni';
     const il = g ? (g.ilerleme || 0) : 0;
     if (kod !== sonKod || g !== sonG || il !== sonIl) {
       sonKod = kod; sonG = g; sonIl = il;
       madalyonEl.textContent = kod === 'yeni' ? '!' : kod === 'odul' ? '?' : kod === 'bitti' ? '♛' : '…';
       isaret.dataset.durum = kod;
-      const n = gorevler().length, sira = g ? gorevler().indexOf(g) + 1 : n;
-      rozetEl.textContent = kod === 'yeni' ? `❄ YENİ EMİR · ${sira}/${n}` : kod === 'odul' ? '🏆 ÖDÜL HAZIR' : kod === 'suruyor' ? `❄ GÖREV · ${il}/${g.hedef}` : '♛ KUZEYİN DOSTU';
+      const liste = gorevler(hid);
+      const n = liste.length, sira = g ? liste.indexOf(g) + 1 : n;
+      rozetEl.textContent = kod === 'yeni' ? `${gv.simge} YENİ EMİR · ${sira}/${n}` : kod === 'odul' ? '🏆 ÖDÜL HAZIR' : kod === 'suruyor' ? `${gv.simge} GÖREV · ${il}/${g.hedef}` : gv.unvanTamam;
     }
     if (!gorunur) { isaret.classList.add('acik'); gorunur = true; }
   }
