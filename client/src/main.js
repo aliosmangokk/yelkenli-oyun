@@ -841,6 +841,8 @@ function portreAyar() {
 // ---- Envanter & Ekipman ----
 let boyaAgTm = 0;
 const gecerliOyuncuMuh = m => (m === 'kar' ? 'kar' : m === 'zincir' ? 'zincir' : 'demir');
+// Açılışta ilk gemi kurulana kadar envanterin eski yelken kaydı hiçbir gemiye yazılmaz (envanterKur bunu erken çağırır).
+let gemiKuruldu = false;
 const env = envanterKur({
   profil,
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
@@ -2472,7 +2474,6 @@ glbGovdeHazirDinle(() => {
 
 // Her gemi kendi yelkenini hatırlar: gemi değişince ya da oyun açılınca yelken o gemiden gelir, önceki gemiden taşınmaz.
 // Açılışta ilk gemi kurulana kadar (gemiKuruldu=false) envanterin eski kaydı hiçbir gemiye yazılmaz.
-let gemiKuruldu = false;
 function gemiYelkeniHatirla(esya, modelId = profil.veri.gemiModeli) {
   if (!gemiKuruldu || !esya || !modelId) return;
   const kayit = { ...esya };
