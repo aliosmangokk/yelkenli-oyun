@@ -318,6 +318,36 @@ export const GEMI_MODELLERI = [
     aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
+    id: 'mor_kraken', ad: 'Mor Kraken', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.36, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#b46cff', kaliteSinif: 5,
+    boya: { id: 'mor_kraken', ad: 'Obsidyen & Mor Lake', bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+    varsayilanYelken: {
+      paketId: 'mor_kraken', gorselId: 'mor_kraken', ad: 'Mor Kraken Sancağı',
+      temelRenk: '#360d5c', amblem: '#9d42e8', amblem2: '#2ee89e', desen: 'pusula', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'dev_top_avci_3_3d',
+      boya: { id: 'mor_kraken', ad: 'Obsidyen & Mor Lake', bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+      glbGovde: {
+        url: '/modeller3d/dev_top_avci_3.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.35,
+        kaymaX: 1.15,
+        enOlcek: 0.94,
+        yukOlcek: 0.90,
+        tema: 'mor_kraken'
+      },
+      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'ara',
+      pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.42, kavis: 0.92, egimDeg: -9, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Obsidyen & Mor Lake 3D Avcı Gövde · 3 Eğik Direk · Akdeniz Latin + Ara Yelken · Yükselen Çift Flok',
+    aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,

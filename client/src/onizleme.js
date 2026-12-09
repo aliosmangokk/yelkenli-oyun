@@ -44,6 +44,7 @@ const BILINEN_META = {
   altin_kartal_v2:      { etiket: '🦅 Kartal V2',   temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac' },
   buz_ejderha:          { etiket: '❄ Buz Ejderha', temelRenk: '#102235', amblem: '#7ce8ff', amblem2: '#e2f8ff', desen: 'tac' },
   lotus_ozel:           { etiket: '👁 Lotus Özel', temelRenk: '#0a3d42', amblem: '#2be4b8', amblem2: '#d8a64c', desen: 'pusula' },
+  mor_kraken:           { etiket: '🐙 Mor Kraken', temelRenk: '#360d5c', amblem: '#9d42e8', amblem2: '#2ee89e', desen: 'pusula' },
   sis_hayaleti_amiral:  { etiket: '👻 Hayalet',  temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac' },
   kraliyet_avci_clipper:{ etiket: '⚔ Avcı I',    temelRenk: '#261816', amblem: '#ff9c54', amblem2: '#ffe4b8', desen: 'tac' },
   kraliyet_avci_2:      { etiket: '⚔ Avcı II',   temelRenk: '#2a1c14', amblem: '#ffd264', amblem2: '#fff4cc', desen: 'tac' },
