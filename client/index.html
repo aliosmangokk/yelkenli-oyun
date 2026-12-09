@@ -263,6 +263,9 @@ input[type="text"],textarea{cursor:text !important}
 #gorev-takip.tamam{border-color:#f0cf84}
 #gorev-takip.tamam .gt-ust,#gorev-takip.tamam .gt-alt{color:#ffe08a}
 #gorev-takip.tamam .gt-bar i{background:linear-gradient(90deg,#c9861f,#ffd866,#fff2b0)}
+#gorev-takip.gv-map1 .gt-portre{border-color:#52e5a8}
+#gorev-takip.gv-map1:not(.tamam) .gt-ust{color:#7ef2be}
+#gorev-takip.gv-map1:not(.tamam) .gt-bar i{background:linear-gradient(90deg,#1f8f66,#52e5a8,#c8ffdf)}
 #filo-davet-kutu,#grup-davet-kutu,#grup-panel,#hedef-listesi{display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .grup-kart{pointer-events:auto;padding:8px 10px;border-radius:4px;
   background:linear-gradient(180deg,rgba(18,28,26,.94),rgba(10,14,14,.96));
@@ -1685,6 +1688,18 @@ input[type="text"],textarea{cursor:text !important}
 .gv-btn:hover{filter:brightness(1.12)}
 .gv-btn.altin{background:linear-gradient(180deg,#b8862e,#6e4c14);border-color:#f5d88e;box-shadow:0 0 18px rgba(245,216,142,.35)}
 .gv-btn.ikincil{flex:.55;background:linear-gradient(180deg,#2a2015,#17110b);border-color:#8a6c3c;color:#f3d89c;box-shadow:none}
+/* Map 1 · Unutulmuşların Adası zümrüt-altın görev verici teması */
+.gv-isaret.gv-map1 .gv-halka{border-color:rgba(245,216,142,.92);box-shadow:0 0 16px #f0c464,inset 0 0 10px rgba(82,229,168,.55)}
+.gv-isaret.gv-map1 .gv-madalyon{background:radial-gradient(circle at 40% 35%,#1a4236,#091713);box-shadow:0 0 0 2px #091713,0 0 0 4px #52e5a8,0 0 24px rgba(240,196,100,.72)}
+.gv-isaret.gv-map1[data-durum="suruyor"] .gv-madalyon{color:#7ef2be;border-color:#52e5a8}
+.gv-isaret.gv-map1 .gv-ipucu{background:linear-gradient(180deg,#12241f,#08120f);border-color:#52e5a8}
+.gv-isaret.gv-map1 .gv-mini{box-shadow:0 0 0 2px #08120f,0 0 0 3px #52e5a8}
+.gv-isaret.gv-map1 .gv-rozet{background:#f0c464;color:#120d06}
+.gv-modal.gv-map1 .gv-pencere.kuzey-cerceve{border-color:#d8a956;background:linear-gradient(180deg,#12241f 0%,#08120f 100%);box-shadow:0 26px 70px rgba(0,0,0,.9),0 0 30px rgba(82,229,168,.16),inset 0 0 0 1px rgba(255,228,164,.18)}
+.gv-modal.gv-map1 .gv-daire{box-shadow:0 0 0 3px #08120f,0 0 0 6px #52e5a8,0 0 28px rgba(82,229,168,.38)}
+.gv-modal.gv-map1 .gv-pip.on{background:#52e5a8;border-color:#c8ffdf;box-shadow:0 0 8px #52e5a8}
+.gv-modal.gv-map1 .gv-bar i{background:linear-gradient(90deg,#1f8f66,#52e5a8)}
+.gv-modal.gv-map1 .gv-btn:not(.altin):not(.ikincil){background:linear-gradient(180deg,#1f7d5b,#114734);border-color:#52e5a8;box-shadow:0 0 18px rgba(82,229,168,.28),inset 0 1px 0 rgba(255,255,255,.25)}
 @media (max-width:720px){.gv-ust{flex-direction:column;align-items:center}.gv-parsomen{width:100%}}
 .atlas-govde{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
 @media(max-width:760px){.atlas-govde{grid-template-columns:1fr}}

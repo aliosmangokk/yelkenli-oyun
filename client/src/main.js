@@ -289,6 +289,7 @@ function sandikTopla(idx) {
   profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + gulleEk;
   profil.xpEkle(s.xp);
   profil.gorevIlerlet('sandik', 1);
+  dunyaAtlas?.yenile?.();
   ses.hazine({ buyuk: s.inci > 0, gecikme: 0 });
   odulEkrana(s.x, dalga(s.x, s.z, T) + 12, s.z, { altin: s.altin, inci: s.inci, xp: s.xp, gulle: gulleEk });
   ekonomiUiGuncelle();
@@ -1295,11 +1296,17 @@ ag = agKur({
     }
     if (xp > 0) profil.xpEkle(xp);
     if (aktifHaritaId === 'map2') {
-      profil.gorevIlerlet('kuzey_batir', 1);
-      if (m.donmusFilo) profil.gorevIlerlet('donmus_filo', 1);
+      profil.gorevIlerlet('kuzey_batir', 1, 'map2');
+      if (m.donmusFilo) profil.gorevIlerlet('donmus_filo', 1, 'map2');
       dunyaAtlas?.yenile?.();
     } else {
+      profil.gorevIlerlet('map1_batir', 1, 'map1');
+      if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
+      if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
+      const sancakMi = (Number(m.sv) || 0) >= 6 || /Hükümdar|Sancakbeyi/i.test(String(m.ad || ''));
+      if (sancakMi) profil.gorevIlerlet('sancak_batir', 1, 'map1');
       profil.gorevIlerlet(m.npcTip === 'buyuk' ? 'korsan' : (m.npcTip || 'korsan'), 1);
+      dunyaAtlas?.yenile?.();
     }
     const d = m.npcId ? dusmanById.get(m.npcId) : null;
     const ox = Number.isFinite(m.x) ? m.x : (d?.s?.x ?? oyuncu.x);
@@ -1378,6 +1385,8 @@ ag = agKur({
       profil.kaydet();
     }
     if (xp > 0) profil.xpEkle(xp);
+    profil.gorevIlerlet('sandik', 1);
+    dunyaAtlas?.yenile?.();
     ses.hazine({ buyuk: inci > 0, gecikme: 0 });
     const grupEtiket = m.grupUyeSayisi ? `Grup 1/${m.grupUyeSayisi}` : '';
     odulEkrana(oyuncu.x, ana.grup.position.y + 16, oyuncu.z, { altin, inci, xp, gulle: gulleEk, etiket: grupEtiket });
@@ -3909,8 +3918,15 @@ function batti(d) {
   profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + gulleEk;
   profil.xpEkle(xpKazanc);
   if (aktifHaritaId === 'map2') {
-    profil.gorevIlerlet('kuzey_batir', 1);
-    if (String(d.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1);
+    profil.gorevIlerlet('kuzey_batir', 1, 'map2');
+    if (String(d.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1, 'map2');
+    dunyaAtlas?.yenile?.();
+  } else {
+    profil.gorevIlerlet('map1_batir', 1, 'map1');
+    if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
+    if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
+    const sancakMi = (Number(d.s?.sv || d.sv) || 0) >= 6 || /Hükümdar|Sancakbeyi/i.test(String(d.ad || ''));
+    if (sancakMi) profil.gorevIlerlet('sancak_batir', 1, 'map1');
     dunyaAtlas?.yenile?.();
   }
   ses.hazine({ buyuk: inciKazanc > 0, gecikme: 0.14 });

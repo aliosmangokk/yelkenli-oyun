@@ -72,25 +72,27 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         </div>`;
     }).join('');
 
-    const gorevSatirlar = (v.kuzeyGorevler || []).map(g => {
+    const gorevSatirYap = (liste, verenAd) => (liste || []).map(g => {
       const pct = Math.min(100, Math.round(((g.ilerleme || 0) / Math.max(1, g.hedef)) * 100));
       const odulBtn = g.alindi
         ? `<span class="atlas-badge ok">✓ Alındı</span>`
         : g.tamam
         ? `<button type="button" class="ylk-aks-btn" data-kgorev-al="${g.id}">Ödülü Al</button>`
         : g.kabul === false
-        ? `<span class="atlas-badge">📜 Magnus'tan Al</span>`
+        ? `<span class="atlas-badge">📜 ${verenAd}'dan Al</span>`
         : `<span class="atlas-badge">${g.ilerleme || 0} / ${g.hedef}</span>`;
       return `
         <div class="atlas-gorev">
           <div class="atlas-gorev-sol">
             <b>${g.ad}</b>
-            <small>Ödül: <span style="color:#ffd874">${g.altin} Altın</span> · <span style="color:#8aeaff">${g.inci} İnci</span> · <span style="color:#9ef5bd">${g.xp} XP</span></small>
+            <small>Ödül: <span style="color:#ffd874">${g.altin.toLocaleString('tr-TR')} Altın</span> · <span style="color:#8aeaff">${g.inci} İnci</span> · <span style="color:#9ef5bd">${g.xp} XP</span></small>
             <div class="atlas-bar"><div style="width:${pct}%"></div></div>
           </div>
           <div class="atlas-gorev-sag">${odulBtn}</div>
         </div>`;
     }).join('');
+    const map1GorevSatirlar = gorevSatirYap(v.map1Gorevler, 'Amiral Rodrigo');
+    const gorevSatirlar = gorevSatirYap(v.kuzeyGorevler, 'Magnus');
 
     atlasModal.innerHTML = `
       <div class="kuzey-cerceve">
@@ -101,7 +103,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
           </div>
           <div class="kuzey-ust-sag">
             <button type="button" class="ylk-filtre-btn${aktifSekme === 'atlas' ? ' aktif' : ''}" data-atlas-sekme="atlas">🧭 Dünya Haritası</button>
-            <button type="button" class="ylk-filtre-btn${aktifSekme === 'gorevler' ? ' aktif' : ''}" data-atlas-sekme="gorevler">📜 Kuzey Görevleri &amp; Buz Tacı</button>
+            <button type="button" class="ylk-filtre-btn${aktifSekme === 'gorevler' ? ' aktif' : ''}" data-atlas-sekme="gorevler">📜 Görevler</button>
             <button type="button" class="kuzey-kapat" data-atlas-kapat>✕</button>
           </div>
         </div>
@@ -174,8 +176,17 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
           </div>
         ` : `
           <div class="atlas-gorev-alan">
-            <div class="atlas-kutu-bas" style="margin-bottom:8px">❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ</div>
-            <div class="atlas-gorev-liste">${gorevSatirlar}</div>
+            ${aktifId === 'map2' ? `
+              <div class="atlas-kutu-bas" style="margin-bottom:8px">❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EİSENBART)</div>
+              <div class="atlas-gorev-liste" style="margin-bottom:14px">${gorevSatirlar}</div>
+              <div class="atlas-kutu-bas" style="margin-bottom:8px">⚓ UNUTULMUŞLARIN ADASI GÖREVLERİ (1. DURAK · AMİRAL RODRİGO)</div>
+              <div class="atlas-gorev-liste">${map1GorevSatirlar}</div>
+            ` : `
+              <div class="atlas-kutu-bas" style="margin-bottom:8px">⚓ UNUTULMUŞLARIN ADASI GÖREVLERİ (1. DURAK · AMİRAL RODRİGO)</div>
+              <div class="atlas-gorev-liste" style="margin-bottom:14px">${map1GorevSatirlar}</div>
+              <div class="atlas-kutu-bas" style="margin-bottom:8px">❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EİSENBART)</div>
+              <div class="atlas-gorev-liste">${gorevSatirlar}</div>
+            `}
             ${aktifId === 'map2' && testKuzeyAcik ? `
               <div class="atlas-test-serit">
                 <span>🧪 Kuzey Olay Testi:</span>
