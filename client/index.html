@@ -180,7 +180,7 @@ input[type="text"],textarea{cursor:text !important}
 #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
 @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
-/* ---- Aşağıda 7 Kutulu Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
+/* ---- Aşağıda 4 Kutulu (1 Gülle · 2 Barut · 3 Mayın · 8 Tamir) Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
 #alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:18;
   display:flex;flex-direction:column;gap:5px;padding:9px 26px 9px 44px;border-radius:6px;
   background:
@@ -188,7 +188,7 @@ input[type="text"],textarea{cursor:text !important}
     linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);
   border:2px solid #9c7944;outline:2px solid #090705;
   box-shadow:0 16px 38px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.34),inset 0 -2px 8px rgba(0,0,0,.85),0 0 0 3.5px rgba(152,118,62,.35)}
-.alt-ust-oyma{position:absolute;left:54px;top:-11px;height:11px;width:176px;pointer-events:none;
+.alt-ust-oyma{position:absolute;left:50%;transform:translateX(-50%);top:-11px;height:11px;width:156px;pointer-events:none;
   background:linear-gradient(180deg,#342619,#1a120b);
   border:1.5px solid #9c7944;border-bottom:none;border-radius:4px 10px 0 0;
   box-shadow:inset 0 1px 0 rgba(255,226,158,.32);display:flex;align-items:center;justify-content:space-evenly;padding:0 14px;box-sizing:border-box}
@@ -206,7 +206,7 @@ input[type="text"],textarea{cursor:text !important}
   box-shadow:0 0 10px rgba(255,204,78,.85);transition:width .25s ease}
 
 /* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü — Uyumlu Oyma Ahşap & Pirinç) ---- */
-#oyuncu-can-hud{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:552px;pointer-events:none;z-index:10;
+#oyuncu-can-hud{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:368px;pointer-events:none;z-index:10;
   padding:6px 12px 7px;border-radius:5px;
   background:
     repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0,rgba(255,212,142,.024) 2px,transparent 2px,transparent 8px),
@@ -554,7 +554,9 @@ input[type="text"],textarea{cursor:text !important}
   box-shadow:inset 0 0 0 1px rgba(242,206,128,.16)}
 .alt-kutu:hover{border-color:#f5d27a;transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.92),0 0 16px rgba(240,192,94,.36),inset 0 0 12px rgba(240,192,94,.16)}
 .alt-kutu.secili{border-color:#ffd878;box-shadow:0 0 18px rgba(255,204,88,.58),inset 0 0 0 1px rgba(255,235,175,.55)}
-.alt-kutu.tamir.aktif,.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
+.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
+.alt-kutu.tamir.aktif{border-color:#6effb8;box-shadow:0 0 20px rgba(78,240,164,.82),inset 0 0 12px rgba(78,240,164,.35);animation:aktifNabiz .85s infinite alternate}
+.alt-kutu.tamir.aktif .alt-etiket{color:#c8ffe2;text-shadow:0 0 6px rgba(64,230,148,.95),0 1px 2px #000}
 .alt-kutu.barut img.alt-resim{filter:saturate(.45) brightness(.72);transition:transform .18s ease,filter .18s ease}
 .alt-kutu.barut:hover img.alt-resim{filter:saturate(.85) brightness(.95)}
 .alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);animation:barutNabiz .95s ease-in-out infinite alternate}
@@ -2372,24 +2374,27 @@ input[type="text"],textarea{cursor:text !important}
   </svg>
 
   <div class="alt-slotlar">
-  <!-- 1: BARUT [1] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
-  <div class="alt-kutu barut" id="alt-barut" title="1: Kara Barut (Tıkla veya [1] → Aç/Kapat · Açıkken atışlar +%10 Barutlu Hasar vurur ve atış efektini güçlendirir)">
-    <span class="alt-no">1</span>
+  <!-- 1: GÜLLE [1] (Yukarı Açılır Gülle Seçici!) -->
+  <div class="alt-slot-sarma" id="alt-demir-sarma">
+    <div id="gulle-secici-yukari"></div>
+    <div class="alt-kutu secili" id="alt-demir" title="1: Gülle Seçici (Tıkla veya [1] → Elindeki gülleleri seç!)">
+      <span class="alt-no">1</span>
+      <span class="alt-yukari-ok">▲</span>
+      <span class="alt-stok" id="stok-demir">120</span>
+      <svg viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+        <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <span class="alt-etiket">Gülle</span>
+    </div>
+  </div>
+  <!-- 2: BARUT [2] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
+  <div class="alt-kutu barut" id="alt-barut" title="2: Kara Barut (Tıkla veya [2] → Aç/Kapat · Açıkken atışlar +%10 Barutlu Hasar vurur ve atış efektini güçlendirir)">
+    <span class="alt-no">2</span>
     <span class="alt-stok" id="stok-barut">60</span>
     <img class="alt-resim" id="alt-barut-img" alt="Kara Barut">
     <span class="alt-etiket">Barut</span>
-  </div>
-  <!-- 2: KALKAN [2] -->
-  <div class="alt-kutu" id="alt-kalkan" title="2: Savunma Kalkanı (%65 hasar azaltma · İlk 0.75 sn Kusursuz Siper %85)">
-    <span class="alt-no">2</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
-      <circle cx="22" cy="20" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
-    </svg>
-    <div class="yet-yay"></div>
-    <div class="yet-sure"></div>
-    <span class="alt-etiket">Kalkan</span>
   </div>
   <!-- 3: MAYIN [3] -->
   <div class="alt-kutu" id="alt-fici" title="3: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
@@ -2404,57 +2409,9 @@ input[type="text"],textarea{cursor:text !important}
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
-  <!-- 3: YETENEK [K] -->
-  <div class="alt-kutu" id="alt-skill" title="Yetenek Ağacı &amp; Mühürler (K)">
-    <span class="alt-no">K</span>
-    <span id="alt-skill-rozet">0</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <path d="M22 7 L26 16.5 L36 17.5 L28.5 24 L30.8 34 L22 28.8 L13.2 34 L15.5 24 L8 17.5 L18 16.5 Z" stroke="#f2cf7e" stroke-width="2.1" stroke-linejoin="round"/>
-      <circle cx="22" cy="22" r="2.6" stroke="#ffe49c" stroke-width="1.7"/>
-    </svg>
-    <span class="alt-etiket">Yetenek</span>
-  </div>
-  <!-- 4: TERSANE [B] (Orijinal Altın Çapa İkonu Korundu!) -->
-  <div class="alt-kutu" id="alt-magaza" title="Tersane — Oyun İçi Gemiler, Güverteler, Toplar &amp; İtemler (B)">
-    <span class="alt-no">B</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="22" cy="11" r="3" fill="none" stroke="#ffe49c" stroke-width="1.8"/>
-      <path d="M12 24 C12 31, 17 35, 22 35 C27 35, 32 31, 32 24" stroke="#e4ba64" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M10 25 L13 22 L15 26 M34 25 L31 22 L29 26" stroke="#ffe49c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span class="alt-etiket">Tersane</span>
-  </div>
-  <!-- 5: ENVANTER [Z] -->
-  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken, Toplar, Gülleler &amp; Gövde Boyası (Z)">
-    <span class="alt-no">Z</span>
-    <span id="alt-env-rozet">0</span>
-    <svg viewBox="0 0 44 44" fill="none">
-      <rect x="8.5" y="15" width="27" height="19" rx="2.5" stroke="#f2cf7e" stroke-width="2.2"/>
-      <path d="M8.5 21.5 H35.5" stroke="#e4ba64" stroke-width="2"/>
-      <path d="M14.5 15 V11.5 C14.5 9.5 17 8.5 22 8.5 C27 8.5 29.5 9.5 29.5 11.5 V15" stroke="#e4ba64" stroke-width="2.1"/>
-      <rect x="19" y="19" width="6" height="6" rx="1" stroke="#ffe49c" stroke-width="1.8"/>
-    </svg>
-    <span class="alt-etiket">Envanter</span>
-  </div>
-  <!-- 6: GÜLLE [6] (Yukarı Açılır Gülle Seçici!) -->
-  <div class="alt-slot-sarma" id="alt-demir-sarma">
-    <div id="gulle-secici-yukari"></div>
-    <div class="alt-kutu secili" id="alt-demir" title="6: Gülle Seçici (Tıkla → Elindeki gülleleri yukarıdan seç!)">
-      <span class="alt-no">6</span>
-      <span class="alt-yukari-ok">▲</span>
-      <span class="alt-stok" id="stok-demir">120</span>
-      <svg viewBox="0 0 44 44" fill="none">
-        <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
-        <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
-      </svg>
-      <span class="alt-etiket">Gülle</span>
-    </div>
-  </div>
-  <!-- 7: TAMİR [R] -->
-  <div class="alt-kutu tamir" id="alt-tamir" title="R: Gemi Tamiri (Savaş dışı hızlı, çatışmada kademeli)">
-    <span class="alt-no">R</span>
+  <!-- 8: SÜREKLİ TAMİR [8] -->
+  <div class="alt-kutu tamir" id="alt-tamir" title="8: Sürekli Gemi Tamiri (Aç/Kapa · Can %100 dolana kadar sürer, hasar alınca veya ateş edince durur)">
+    <span class="alt-no">8</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M12 33 L26 19" stroke="#f2cf7e" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M22 11 L33 22 L29 26 L18 15 Z" stroke="#ffe49c" stroke-width="2.1" stroke-linejoin="round"/>

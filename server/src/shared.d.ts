@@ -64,6 +64,7 @@ declare module "*shared/sim.js" {
   export function kalkanAdim(s: any, dt: number): number;
   export function kalkanAc(s: any): boolean;
   export function tamirAc(s: any): boolean;
+  export function tamirKapat(s: any): boolean;
   export function hizAc(s: any): boolean;
   export function limanTamirAdim(s: any, dt: number): boolean;
   export function ficiBirak(s: any): { x: number; z: number; omur: number; hazir: number; sahip: string } | null;

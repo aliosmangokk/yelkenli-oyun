@@ -1,6 +1,6 @@
 import { Room, Client } from '@colyseus/core';
 import {
-  AYAR, LIMAN, HARITA_YARI, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
+  AYAR, LIMAN, HARITA_YARI, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet,
   dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi
 } from '../../../shared/sim.js';
@@ -1273,8 +1273,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     } else if (tur === 'tamir') {
-      if (tamirAc(oy.s)) {
-        oy.client.send('yetenek_ok', { tur: 'tamir' });
+      if ((oy.s.tamir || 0) > 0) {
+        tamirKapat(oy.s);
+        oy.client.send('yetenek_ok', { tur: 'tamir', aktif: false });
+        oy.benZorla = true;
+        this.kaptanSchemaYaz(oy.schema, oy.s);
+      } else if (tamirAc(oy.s)) {
+        oy.client.send('yetenek_ok', { tur: 'tamir', aktif: true });
         oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
@@ -1805,11 +1810,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const dist = Math.hypot(hOy.s.x - oy.s.x, hOy.s.z - oy.s.z);
       if (dist > Math.min(72, maxMenzil)) return;
       oy.s.zipkinCd = +(11.0 * (1 - (sk.zipkinCdAzalt || 0))).toFixed(2);
+      oy.s.sonAtisSure = 0;
+      tamirKapat(oy.s);
       const dmg = hasarSapma(guc * 0.65);
       const onceki = hOy.s.hp;
       const bitti = hasarVer(hOy.s, dmg);
       hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, 1.2);
       hOy.s.sonHasarSure = 0;
+      hOy.benZorla = true;
       if (sk.muhur === 'IV-6' && (oy.s.fermanIstif || 0) >= 5) {
         oy.s.fermanHedef = hOy.id;
         oy.s.fermanIsaretSure = 2.5;
@@ -1834,6 +1842,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (dist > maxMenzil) return;
 
     oy.s.zipkinCd = +(AYAR.zipkinBekleme * (1 - (sk.zipkinCdAzalt || 0))).toFixed(2);
+    oy.s.sonAtisSure = 0;
+    tamirKapat(oy.s);
     const krakenMi = n.tanim.tip === 'kraken';
     const kritikMi = Math.random() * 100 < kritikSans;
     const efZirh = Math.max(0, (n.s.zirh || 0) - zirhDelme) / 100;
@@ -4457,6 +4467,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const bazFici = AYAR.ficiHasar + Math.round((hOy.s.maxHp || 165) * (AYAR.ficiYuzdeHp || 0.10));
             const dmg = hasarSapma(bazFici);
             const bitti = hasarVer(hOy.s, dmg);
+            hOy.s.sonHasarSure = 0;
+            hOy.benZorla = true;
             if (fSk.ficiYavasSure > 0) hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, fSk.ficiYavasSure);
             this.kaptanSchemaYaz(hOy.schema, hOy.s);
             this.aoiYayinla(hOy.s.x, hOy.s.z, 'vurus', {

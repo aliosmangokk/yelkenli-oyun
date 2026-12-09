@@ -13,11 +13,11 @@ export const AYAR = {
   kalkanSiperPencere: 0.75, // ilk 0.75 sn "Kusursuz Siper": %85 hasar sönümleme!
   kalkanAzaltma: 0.65,      // normal kalkan hasar azaltma (%65)
   kalkanSiperAzaltma: 0.85, // kusursuz siper hasar azaltma (%85)
-  tamirSure: 7,             // 8: tamir süresi (sn)
+  tamirSure: 0,             // 8: sürekli tamir (süre sınırı yok; 1=açık, 0=kapalı)
   tamirTikAralik: 1.0,      // her 1 sn'de tamir tiki
-  tamirTikOran: 0.10,       // savaş dışı tik başına maxHp'nin %10'u (7 sn = %70)
+  tamirTikOran: 0.10,       // tik başına maxHp'nin %10'u (can %100 dolana kadar sürer)
   tamirMiktar: 100,         // eski uyumluluk alanı
-  tamirBekleme: 24,         // tamir bekleme süresi (sn)
+  tamirBekleme: 0,          // bekleme süresi yok (aç/kapa)
   limanTamirHiz: 18,        // liman içinde otomatik tamir hızı (can/sn)
   hizSure: 6,               // 5: rüzgâr patlaması süresi (sn)
   hizBekleme: 18,           // 5: rüzgâr patlaması dolum süresi (sn)
@@ -482,31 +482,38 @@ export function kalkanAdim(s, dt) {
   // Yanma kapalı (tek standart gülle), eski alanlar güvenli sıfırlanır
   s.yanmaSure = 0; s.yanmaTik = 0;
 
-  // 8: Kalafat Tamiri — Savaş dışı %10/sn hızlı tamir, çatışmada hasar alınca verim kesilir (ölümsüzlük engeli!)
+  // 8: Sürekli Kalafat Tamiri — Can %100 dolana kadar kesintisiz tamir eder; hasar alınca, ateş edince veya tekrar basınca durur.
   if (s.tamir > 0 && s.hp > 0) {
-    s.tamir = Math.max(0, s.tamir - dt);
-    s.tamirTik = (s.tamirTik || 0) + dt;
-    const aralik = AYAR.tamirTikAralik || 1.0;
-    while (s.tamirTik >= aralik && s.hp > 0) {
-      s.tamirTik -= aralik;
-      const maxHp = s.maxHp || 165;
-      const catismaAltinda = (s.sonHasarSure ?? 99) < 3.0;
-      const verim = catismaAltinda ? Math.min(0.80, 0.35 + (s.sk?.catismaTamirKoruma || 0)) : 1.0;
-      const miktar = Math.max(1, Math.round(maxHp * (AYAR.tamirTikOran || 0.10) * verim));
-      s.hp = Math.min(maxHp, s.hp + miktar);
+    const maxHp = s.maxHp || 165;
+    if (s.hp >= maxHp) {
+      s.tamir = 0; s.tamirTik = 0;
+    } else {
+      s.tamirTik = (s.tamirTik || 0) + dt;
+      const aralik = AYAR.tamirTikAralik || 1.0;
+      while (s.tamirTik >= aralik && s.hp > 0 && s.hp < maxHp) {
+        s.tamirTik -= aralik;
+        const miktar = Math.max(1, Math.round(maxHp * (AYAR.tamirTikOran || 0.10)));
+        s.hp = Math.min(maxHp, s.hp + miktar);
+      }
+      if (s.hp >= maxHp) { s.tamir = 0; s.tamirTik = 0; }
     }
-    if (s.tamir <= 0) s.tamirTik = 0;
   } else { s.tamir = 0; s.tamirTik = 0; }
   return 0;
 }
+export function tamirKapat(s) {
+  if (!s || !(s.tamir > 0)) return false;
+  s.tamir = 0;
+  s.tamirTik = 0;
+  return true;
+}
 export function tamirAc(s) {
-  if (s.hp > 0 && s.hp < (s.maxHp || 165) && s.tamirCd <= 0) {
-    s.tamir = AYAR.tamirSure;
-    s.tamirTik = 0;
-    s.tamirCd = Math.max(10, AYAR.tamirBekleme - (s.sk?.tamirCdAzalt || 0));
-    return true;
-  }
-  return false;
+  if (!s || s.hp <= 0) return false;
+  if (s.tamir > 0) { s.tamir = 0; s.tamirTik = 0; return false; }
+  if (s.hp >= (s.maxHp || 165)) return false;
+  s.tamir = 1;
+  s.tamirTik = 0;
+  s.tamirCd = 0;
+  return true;
 }
 export function hizAc(s) {
   if (s.hp > 0 && s.hizCd <= 0) {
@@ -616,6 +623,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
   const agir = yan === 0;
   const dolumMod = yan !== 0 ? (1 - (sk?.dolumAzalt || 0)) : 1;
   s.sonAtisSure = 0;
+  s.tamir = 0; s.tamirTik = 0;
   if (yan !== 0) { s.sonBordaYan = yan; s.sonBordaSure = 4.5; }
 
   const topAdet = bs ? bs.adet : 4;
@@ -744,6 +752,7 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   const yakinKritikHasarC = yakinMenzil ? (1.15 + (sk?.yakinKritikEk || 0)) : 1.0;
   const muhCarpan = (s.gemiHasarC || 1) * (s.filoHasarC || 1) * fermanC * acilisC * barutC;
   s.sonAtisSure = 0;
+  s.tamir = 0; s.tamirTik = 0;
 
   // Salvo bazlı isabet & manevra kaçınması hesabı (Demir %50 · Altın %65 · İnci %75 + I-4 + sabit +%8 - rakip kaçınma!)
   const etkinIsabet = sabitAtisIsabet(ks.isabet ?? 65, s, hedefGemi, rnd);
@@ -920,6 +929,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   }
   if (vurdu) {
     s.sonHasarSure = 0;
+    s.tamir = 0; s.tamirTik = 0;
     const toplamZirh = (s.zirh || 0) + (s.sk?.zirh || 0);
     const delme = Math.min(9, Math.max(0, zirhDelme || 0));
     const efZirh = Math.max(0, toplamZirh - delme) / 100;
@@ -1298,17 +1308,18 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
 // Oyuncu battıysa süre sayar; dirilince true döner (çağıran düşmanları uzağa taşır).
 export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
-  p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0; p.cikis = null;
+  p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.cikis = null;
   p.dead += dt;
-  if (p.dead > AYAR.oyuncuDirilme) { p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
+  if (p.dead > AYAR.oyuncuDirilme) { p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
   return false;
 }
 
 // Doğrudan ek hasar (kritik atış / zıpkın / barut fıçısı). Gemi batarsa true döner.
 export function hasarVer(s, miktar) {
   if (s.hp <= 0) return false;
+  if (miktar > 0) { s.tamir = 0; s.tamirTik = 0; }
   s.hp = Math.max(0, s.hp - miktar);
-  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
+  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.tamir = 0; s.tamirTik = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
   return false;
 }
 
