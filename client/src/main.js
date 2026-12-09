@@ -1817,7 +1817,7 @@ ag = agKur({
         d.s.hp = 0; d.s.dead = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.fitil = 0;
         gulleHavuz.kaynakTemizle(d);
         if (isaretDusman === d) { isaretDusman = null; spaceSaldiriKapat(); }
-        const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
+        const patOlcek = Math.max(d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1, d.mesh.scale?.x || 1, d.s.gemiOlcek || 1);
         if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
         else fx.gemiPatlamasi(d.mesh, T, patOlcek);
         if (m.sonVuranId === ag.id) {
@@ -4684,7 +4684,7 @@ function batti(d) {
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   profil.kaydet();
   ekonomiUiGuncelle();
-  const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
+  const patOlcek = Math.max(d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1, d.mesh.scale?.x || 1, d.s.gemiOlcek || 1);
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
   else fx.gemiPatlamasi(d.mesh, T, patOlcek);
   vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');

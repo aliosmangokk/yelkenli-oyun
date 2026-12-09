@@ -733,79 +733,87 @@ export function efektlerKur(S) {
       e.patlama(p, t, 2.1);
       for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
     },
-    // Seçenek 4 — Alevli Enkaz & Kor Fırtınası (3D izometrik kamera ölçeğinde net & Zero-GC)
+    // Seçenek 4 — Alevli Enkaz & Kor Fırtınası (Sinematik +%55 büyük, geniş dağılım, tüm gemi boylarında kamera açısına net görünür, Zero-GC)
     gemiPatlamasi(mesh, t, olcek = 1) {
-      const m = olcek || 1;
+      const gemiBoy = Math.max(olcek || 1, mesh?.scale?.x || 1);
+      const m = gemiBoy * 1.55;
       const sm = Math.sqrt(m);
       const wx = mesh.position.x, wz = mesh.position.z;
-      const y0 = dalga(wx, wz, t) + 2.4;
+      const y0 = dalga(wx, wz, t) + 2.6 * gemiBoy;
 
-      // 1) Keskin anlık çekirdek parlaması (net altın-beyaz darbe, çamursuz)
-      puf2({ x: wx, y: y0 + 2.2, z: wz, tile: T_YUMUSAK, c: 0xfffce8, c2: 0xff7814, s: 6.5 * m, s2: 18 * m, L: .22, add: true, egri: 0, ust: true });
+      // Ortografik kamerada KAMERA_YON boyunca ileri kaydırma: ekrandaki merkez pikselini bozmadan
+      // büyük gemi gövde/yelkenlerinin önüne çıkarır (büyük/küçük tüm gemilerde %100 görünür).
+      const camIleri = 13.5 * gemiBoy;
+      const cx = wx + KAMERA_YON.x * camIleri;
+      const cy = y0 + KAMERA_YON.y * camIleri;
+      const cz = wz + KAMERA_YON.z * camIleri;
 
-      // 2) Çift keskin kor şok halkası + temiz batış köpük halkası
-      suHalkasi(wx, wz, 5.5 * m, 5.8, .55, 1.0, 0xff8c24, true, .8);
-      suHalkasi(wx, wz, 3.8 * m, 4.2, .95, .85, 0xffe494, true, -.5);
-      zamanli.push({ k: .38, f: () => suHalkasi(wx, wz, 5.0 * m, 2.8, 1.35, .65, 0xe0faff, false, .3) });
+      // 1) Sinematik anlık çekirdek parlaması
+      puf2({ x: cx, y: cy + 1.2 * m, z: cz, tile: T_YUMUSAK, c: 0xfffce8, c2: 0xff7814, s: 7.5 * m, s2: 22 * m, L: .24, add: true, egri: 0, ust: true });
 
-      // 3) Kompakt yüksek kontrastlı ateş çekirdeği (10 parça — bulanık dev bulut yok)
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * 6.283 + R() * .4, d = (.8 + R() * 2.0) * m;
+      // 2) Geniş çift kor şok halkası + temiz batış köpük halkası (su yüzeyinde)
+      suHalkasi(wx, wz, 6.5 * m, 6.4, .58, 1.0, 0xff8c24, true, .8);
+      suHalkasi(wx, wz, 4.5 * m, 4.8, 1.0, .88, 0xffe494, true, -.5);
+      zamanli.push({ k: .36, f: () => suHalkasi(wx, wz, 5.8 * m, 3.4, 1.45, .68, 0xe0faff, false, .3) });
+
+      // 3) Sinematik yüksek kontrastlı ateş çekirdeği (12 parça, her zaman kamera önünde)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * 6.283 + R() * .35, d = (1.2 + R() * 2.6) * m;
         puf2({
-          x: wx + Math.cos(a) * d, y: y0 + 1.0 + R() * 2.0 * m, z: wz + Math.sin(a) * d,
-          vx: Math.cos(a) * (3.2 + R() * 3.8), vy: (4.8 + R() * 5.2) * m, vz: Math.sin(a) * (3.2 + R() * 3.8),
-          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0a6, c2: 0xc42204,
-          s: (3.2 + R() * 1.8) * m, s2: (7.5 + R() * 3.0) * m,
-          L: .55 + R() * .30, rot: R() * 6.28, vr: (R() - .5) * 1.3, add: true, ust: i < 5
+          x: cx + Math.cos(a) * d, y: cy + R() * 2.2 * m, z: cz + Math.sin(a) * d,
+          vx: Math.cos(a) * (4.8 + R() * 5.2) * sm, vy: (5.2 + R() * 5.8) * sm, vz: Math.sin(a) * (4.8 + R() * 5.2) * sm,
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff2ad, c2: 0xc42204,
+          s: (3.6 + R() * 2.0) * m, s2: (8.6 + R() * 3.4) * m,
+          L: .58 + R() * .34, rot: R() * 6.28, vr: (R() - .5) * 1.4, add: true, ust: true
         });
       }
 
-      // 4) 360° BÜYÜK ve parlak kor fırtınası (56 kıvılcım — izometrik kameradan net görünür)
-      for (let i = 0; i < 56; i++) {
-        const a = R() * 6.283, sp = (14 + R() * 24) * sm;
+      // 4) 360° geniş yarıçaplı sinematik kor fırtınası (64 parlak kor kıvılcımı)
+      for (let i = 0; i < 64; i++) {
+        const a = R() * 6.283, sp = (22 + R() * 36) * sm;
         puf2({
-          x: wx + (R() - .5) * 3.2 * m, y: y0 + 1.6 + R() * 1.5, z: wz + (R() - .5) * 3.2 * m,
-          vx: Math.cos(a) * sp, vy: 14 + R() * 20, vz: Math.sin(a) * sp,
+          x: cx + (R() - .5) * 4.0 * m, y: cy + R() * 1.8 * m, z: cz + (R() - .5) * 4.0 * m,
+          vx: Math.cos(a) * sp, vy: 16 + R() * 24, vz: Math.sin(a) * sp,
           c: i % 3 === 0 ? 0xfff8c4 : 0xff7a14, c2: 0xd41e00,
-          s: (1.15 + R() * .95) * m, s2: .22 * m, oran: 2.6,
-          L: .90 + R() * .75, g: .95, rot: a, add: true, egri: 0, ust: true
+          s: (1.25 + R() * 1.05) * m, s2: .24 * m, oran: 2.8,
+          L: 1.0 + R() * .85, g: .92, rot: a, add: true, egri: 0, ust: true
         });
       }
 
-      // 5) Yanan ahşap enkaz kalasları (28 parça — eski kırık direk kaldırıldı)
-      for (let i = 0; i < 28; i++) {
-        const a = R() * 6.283, sp = (10 + R() * 17) * sm;
+      // 5) Geniş alana savrulan yanan ahşap enkaz kalasları (34 parça — kamera önünde)
+      for (let i = 0; i < 34; i++) {
+        const a = R() * 6.283, sp = (16 + R() * 26) * sm;
         puf2({
-          x: wx + (R() - .5) * 3.5 * m, y: y0 + 1.4, z: wz + (R() - .5) * 3.5 * m,
-          vx: Math.cos(a) * sp, vy: 12 + R() * 15, vz: Math.sin(a) * sp,
-          tile: T_KIYMIK, c: i % 2 === 0 ? 0xff8424 : 0x7a4822, c2: 0x221008,
-          s: (.55 + R() * .48) * m, oran: 4.5,
-          L: 1.35 + R() * .60, g: 1.15, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1
+          x: cx + (R() - .5) * 4.2 * m, y: cy + R() * 1.4 * m, z: cz + (R() - .5) * 4.2 * m,
+          vx: Math.cos(a) * sp, vy: 14 + R() * 18, vz: Math.sin(a) * sp,
+          tile: T_KIYMIK, c: i % 2 === 0 ? 0xff8828 : 0x8a5226, c2: 0x221008,
+          s: (.62 + R() * .52) * m, oran: 4.6,
+          L: 1.45 + R() * .65, g: 1.12, rot: R() * 6.28, vr: (R() - .5) * 20, egri: 1
         });
       }
 
-      // 6) Suya düşen yanan parçaların cızırdayan buharı (8 nokta)
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * 6.283 + R() * .4, d = (8.0 + R() * 10.0) * m;
+      // 6) Geniş yarıçapta suya düşen yanan parçaların cızırdayan buharı (10 nokta)
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * 6.283 + R() * .4, d = (13.0 + R() * 18.0) * m;
         const bx = wx + Math.cos(a) * d, bz = wz + Math.sin(a) * d;
-        zamanli.push({ k: .50 + k * .09, f: tt => {
-          const by = dalga(bx, bz, tt) + .6;
+        zamanli.push({ k: .50 + k * .08, f: tt => {
+          const by = dalga(bx, bz, tt) + .8;
           puf2({
-            x: bx, y: by, z: bz, vx: (R() - .5) * 1.6, vy: 3.8 + R() * 2.5, vz: (R() - .5) * 1.6,
-            tile: T_DUMAN, c: 0xeefbff, c2: 0x70c4dc, s: 2.2 * m, s2: 6.0 * m, L: .70 + R() * .25, o: .62, rot: R() * 6.28
+            x: bx, y: by, z: bz, vx: (R() - .5) * 2.0, vy: 4.5 + R() * 3.0, vz: (R() - .5) * 2.0,
+            tile: T_DUMAN, c: 0xeefbff, c2: 0x70c4dc, s: 2.6 * m, s2: 7.2 * m, L: .75 + R() * .25, o: .62, rot: R() * 6.28
           });
-          iz(bx, bz, Math.cos(a) * 2.6, Math.sin(a) * 2.6, 2.2 * m, 1.1, .55, 1.4);
+          iz(bx, bz, Math.cos(a) * 3.2, Math.sin(a) * 3.2, 2.6 * m, 1.2, .58, 1.6);
         } });
       }
 
-      // 7) İnce yükselen is şeridi (5 parça — düşük opaklık, görüşü kapatmaz)
-      for (let i = 0; i < 5; i++) {
-        const a = R() * 6.283, d = R() * 2.4 * m;
+      // 7) İnce yükselen is şeridi (6 parça — düşük opaklık, sinematik ama görüşü kapatmaz)
+      for (let i = 0; i < 6; i++) {
+        const a = R() * 6.283, d = R() * 3.2 * m;
         puf2({
-          x: wx + Math.cos(a) * d, y: y0 + 2.4 + R() * 2.2, z: wz + Math.sin(a) * d,
-          vx: Math.cos(a) * 1.2, vy: (4.6 + R() * 2.8) * m, vz: Math.sin(a) * 1.2,
-          tile: T_DUMAN, c: 0x352a24, c2: 0x0f1216, s: 2.4 * m, s2: (7.2 + R() * 2.4) * m,
-          L: 1.55 + R() * .55, o: .42, rot: R() * 6.28, vr: (R() - .5) * .4
+          x: cx + Math.cos(a) * d, y: cy + 1.8 * m + R() * 2.0 * m, z: cz + Math.sin(a) * d,
+          vx: Math.cos(a) * 1.8, vy: (5.2 + R() * 3.2) * sm, vz: Math.sin(a) * 1.8,
+          tile: T_DUMAN, c: 0x352a24, c2: 0x0f1216, s: 2.8 * m, s2: (8.4 + R() * 2.8) * m,
+          L: 1.65 + R() * .55, o: .42, rot: R() * 6.28, vr: (R() - .5) * .4
         });
       }
     },
