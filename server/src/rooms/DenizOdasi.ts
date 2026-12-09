@@ -41,7 +41,7 @@ import {
   kizilbasSeviyeBilgi, kizilbasKulePoz, kizilbasVurusNoktasi
 } from '../../../shared/kizilbasKale.js';
 
-export const OYUN_SURUM = '3.9.40';
+export const OYUN_SURUM = '3.9.41';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 

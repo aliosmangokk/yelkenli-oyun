@@ -892,6 +892,25 @@ input[type="text"],textarea{cursor:text !important}
 /* ---- Alt Bar Rüzgâr Aktif ---- */
 .alt-kutu.ruzgar.aktif{border-color:#78f0ff;box-shadow:0 0 18px rgba(90,235,255,.78)}
 
+/* ---- Sağ Üst Performans Sayacı (FPS · RAM · CPU · GPU — Zero-GC 2 Hz) ---- */
+#perf-sayac{
+  position:fixed;top:10px;right:14px;z-index:15;
+  display:flex;align-items:center;gap:8px;
+  padding:5px 10px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(26,18,12,.92),rgba(11,8,6,.94));
+  border:1.5px solid #b58d4b;
+  box-shadow:inset 0 1px 0 rgba(255,228,158,.32),0 6px 16px rgba(0,0,0,.78);
+  font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;letter-spacing:.2px;
+  color:#f2e4c6;user-select:none;white-space:nowrap;
+}
+#perf-sayac .pf-item{display:flex;align-items:center;gap:3px}
+#perf-sayac .pf-etiket{color:#b69f76;font-weight:600;font-size:10px}
+#perf-sayac .pf-deger{color:#86f5b0;min-width:26px;text-align:right}
+#perf-sayac .pf-deger.orta{color:#ffd86b}
+#perf-sayac .pf-deger.yuksek{color:#ff7566}
+#perf-sayac .pf-ayrac{width:1px;height:11px;background:rgba(181,141,75,.35)}
+
 /* ---- Sağ Üst Antik Deniz Haritası / Mini-Harita & Ekonomi ---- */
 #miniharita-kutu{position:fixed;top:48px;right:14px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .mh-cerceve{position:relative;padding:8px;margin-top:10px;border-radius:5px;
@@ -2184,6 +2203,17 @@ input[type="text"],textarea{cursor:text !important}
 </div>
 
 <div id="ganimet-toast"></div>
+
+<!-- Sağ Üst Performans Sayacı (FPS · RAM · CPU · GPU) -->
+<div id="perf-sayac" title="Canlı Performans Monitörü (2 Hz)">
+  <span class="pf-item"><span class="pf-etiket">FPS</span><span class="pf-deger" id="pf-fps">--</span></span>
+  <span class="pf-ayrac"></span>
+  <span class="pf-item"><span class="pf-etiket">RAM</span><span class="pf-deger" id="pf-ram">--</span></span>
+  <span class="pf-ayrac"></span>
+  <span class="pf-item"><span class="pf-etiket">CPU</span><span class="pf-deger" id="pf-cpu">--</span></span>
+  <span class="pf-ayrac"></span>
+  <span class="pf-item"><span class="pf-etiket">GPU</span><span class="pf-deger" id="pf-gpu">--</span></span>
+</div>
 
 <!-- Sağ Üst Antik Deniz Haritası (Mini-Harita / Radar) & Online Durum -->
 <div id="miniharita-kutu">

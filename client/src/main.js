@@ -5697,7 +5697,71 @@ function adim(dt) {
       if (uyariTxt && hud.textContent !== uyariTxt) hud.textContent = uyariTxt;
     }
   }
+  const _gpuT0 = performance.now();
   ciz();
+  const _gpuT1 = performance.now();
+  _perfCizMs += (_gpuT1 - _gpuT0);
+}
+
+// Sağ üst performans sayacı (FPS · RAM · CPU · GPU — Zero-GC, 2 Hz DOM güncellemesi)
+const _pfKutu = document.getElementById('perf-sayac');
+const _pfFps = document.getElementById('pf-fps');
+const _pfRam = document.getElementById('pf-ram');
+const _pfCpu = document.getElementById('pf-cpu');
+const _pfGpu = document.getElementById('pf-gpu');
+const _glCtx = R.getContext ? R.getContext() : null;
+const _gpuExt = (_glCtx && typeof WebGL2RenderingContext !== 'undefined' && _glCtx instanceof WebGL2RenderingContext)
+  ? _glCtx.getExtension('EXT_disjoint_timer_query_webgl2') : null;
+let _gpuSorgu = null, _gpuAktif = false, _gpuDonanimMs = -1;
+let _perfKare = 0, _perfCpuMs = 0, _perfCizMs = 0, _perfSonMs = performance.now();
+
+function _pfRenk(el, seviye) {
+  if (!el) return;
+  const cls = seviye === 2 ? 'pf-deger yuksek' : seviye === 1 ? 'pf-deger orta' : 'pf-deger';
+  if (el.className !== cls) el.className = cls;
+}
+
+function _perfGuncelle(simdi) {
+  const gecen = simdi - _perfSonMs;
+  if (gecen < 500 || _perfKare <= 0) return;
+  const n = _perfKare;
+  const fps = Math.round((n * 1000) / gecen);
+  const kareButce = gecen / n;
+  const ortCpuMs = _perfCpuMs / n;
+  const ortCizMs = _perfCizMs / n;
+  const cpuYuzde = Math.min(100, Math.round((ortCpuMs / Math.max(1, kareButce)) * 100));
+  const gpuMs = _gpuDonanimMs >= 0 ? _gpuDonanimMs : ortCizMs;
+  const gpuYuzde = Math.min(100, Math.round((gpuMs / Math.max(1, kareButce)) * 100));
+
+  if (_pfFps) {
+    _pfFps.textContent = String(fps);
+    _pfRenk(_pfFps, fps < 35 ? 2 : fps < 58 ? 1 : 0);
+  }
+  let ramTxt = '—', ramSev = 0, ramDetay = 'Tarayıcı desteklemiyor';
+  const mem = performance && performance.memory;
+  if (mem && mem.usedJSHeapSize > 0) {
+    const mb = Math.round(mem.usedJSHeapSize / 1048576);
+    const limMb = mem.jsHeapSizeLimit ? Math.round(mem.jsHeapSizeLimit / 1048576) : 0;
+    const oran = limMb > 0 ? mb / limMb : 0;
+    ramTxt = `${mb}M`;
+    ramSev = oran > .75 || mb > 900 ? 2 : oran > .45 || mb > 500 ? 1 : 0;
+    ramDetay = limMb > 0 ? `${mb} / ${limMb} MB JS Heap` : `${mb} MB JS Heap`;
+  }
+  if (_pfRam) { _pfRam.textContent = ramTxt; _pfRenk(_pfRam, ramSev); }
+  if (_pfCpu) {
+    _pfCpu.textContent = `${cpuYuzde}%`;
+    _pfRenk(_pfCpu, cpuYuzde >= 80 ? 2 : cpuYuzde >= 45 ? 1 : 0);
+  }
+  if (_pfGpu) {
+    _pfGpu.textContent = `${gpuYuzde}%`;
+    _pfRenk(_pfGpu, gpuYuzde >= 80 ? 2 : gpuYuzde >= 45 ? 1 : 0);
+  }
+  if (_pfKutu) {
+    const dc = R.info?.render?.calls ?? 0;
+    const tri = R.info?.render?.triangles ?? 0;
+    _pfKutu.title = `FPS: ${fps} (${kareButce.toFixed(1)} ms/kare)\nRAM: ${ramDetay}\nCPU (JS): ${cpuYuzde}% (${ortCpuMs.toFixed(2)} ms)\nGPU (${_gpuDonanimMs >= 0 ? 'WebGL2 Timer' : 'Render'}): ${gpuYuzde}% (${gpuMs.toFixed(2)} ms · ${dc} DC · ${(tri / 1000).toFixed(1)}k tri)`;
+  }
+  _perfKare = 0; _perfCpuMs = 0; _perfCizMs = 0; _perfSonMs = simdi;
 }
 
 let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0;
@@ -5709,10 +5773,38 @@ function dongu(simdi) {
   const modalAcik = (girisEkran && !girisEkran.classList.contains('gizli')) || env.acik || tersane?.acik || skiller?.acik;
   const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : 0);
   if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 1.5) return;
-  sonKareMs = simdi || performance.now();
+  const tBas = performance.now();
+  sonKareMs = simdi || tBas;
   const dt = Math.min(saat.getDelta(), .05);
+
+  // WebGL2 donanım GPU zamanlayıcısı (destekleyen tarayıcılarda 0-GC gerçek GPU ms)
+  if (_gpuExt && _glCtx) {
+    if (_gpuSorgu) {
+      const hazir = _glCtx.getQueryParameter(_gpuSorgu, _glCtx.QUERY_RESULT_AVAILABLE);
+      const bozuk = _glCtx.getParameter(_gpuExt.GPU_DISJOINT_EXT);
+      if (hazir && !bozuk) {
+        _gpuDonanimMs = _glCtx.getQueryParameter(_gpuSorgu, _glCtx.QUERY_RESULT) / 1e6;
+      }
+      if (hazir || bozuk) { _glCtx.deleteQuery(_gpuSorgu); _gpuSorgu = null; }
+    }
+    if (!_gpuSorgu) {
+      _gpuSorgu = _glCtx.createQuery();
+      _glCtx.beginQuery(_gpuExt.TIME_ELAPSED_EXT, _gpuSorgu);
+      _gpuAktif = true;
+    }
+  }
+
   npcKuyrukIsle();
   if (!durakli) adim(dt);
+
+  if (_gpuAktif && _gpuExt && _glCtx) {
+    _glCtx.endQuery(_gpuExt.TIME_ELAPSED_EXT);
+    _gpuAktif = false;
+  }
+  const tBit = performance.now();
+  _perfKare++;
+  _perfCpuMs += (tBit - tBas);
+  _perfGuncelle(tBit);
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !donguRaf) { sonKareMs = 0; saat.getDelta(); donguRaf = requestAnimationFrame(dongu); }
