@@ -7,12 +7,15 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 ## 1. Proje Özeti & Canlı Ortam
 - **Mimari:** 2.5D/3D çok oyunculu denizcilik RPG/MMO — `Three.js 0.128` + `Vite 6` + `Colyseus 0.15` (TypeScript, 20 Hz sunucu-yetkili simülasyon + Uzamsal AOI).
 - **GitHub:** `https://github.com/aliosmangokk/yelkenli-oyun` (`main` dalı, güncel sürüm: `v3.7.0`).
-- **Canlı Sunucu (Render Frankfurt):** `https://yelkenli-oyun.onrender.com/?davet=1` (Service ID: `srv-dc8ofkui0phs73dcbkq0`).
+- **Canlı Sunucu (Render Frankfurt):** `https://yelkenli-oyun.onrender.com/?davet=1` (Service ID: `srv-dc8ofkui0phs73dcbkq0`, Workspace ID: `tea-dc8od57lot8c73bcs11g`). Render MCP kuruluysa önce `select_workspace` bu ID ile seçilir; yayın durumu/loglar `list_deploys` / `list_logs` ile okunur, push sonrası yayın gecikirse `trigger_deploy` kullanılır.
 - **Derleme & Çalıştırma:**
   - `npm run build` → Vite istemci (`dist/`) + TypeScript sunucu (`server/dist/`).
   - `npm run start` → Derle ve Colyseus sunucusunu başlat.
   - `npm run dev` → İstemci geliştirme sunucusu (`client/index.html` + `client/onizleme.html`).
-- **Canlı Yayın Akışı ("Canlıya Al" — en hızlı yol):** Değişiklikleri simülasyon testiyle doğrula → yalnızca ilgili dosyaları `git add` + `git commit` → **`npm run canli`** (`scripts/canliya-al.sh`: derler, `origin main` push eder, Render yayınını bekler, canlı paketi yerel `dist` paketiyle eşleştirip `✔ CANLIDA` yazar). Render'da Auto-Deploy `On Commit` açıktır; push yayını kendiliğinden başlatır, panelde **Manual Deploy'a basılmaz**. 90 sn içinde yayın başlamazsa betik `.env.render` içindeki `RENDER_DEPLOY_HOOK` adresini (gizli, `.gitignore`'da, asla commit edilmez/yazdırılmaz) tetikler. Son adım: canlı URL'de `0` konsol hatası ve **boş profille** (temiz `localStorage`) açılış kontrolü.
+- **Canlı Yayın Akışı ("Canlıya Al" — en hızlı yol):**
+  - **1) Render MCP API ile (Tercih Edilen, ~44 sn):** Değişiklikleri doğrula → ilgili dosyaları `git add` + `git commit` + `git push origin main` → **Render MCP** `trigger_deploy` (`serviceId: "srv-dc8ofkui0phs73dcbkq0"`, `workspaceId: "tea-dc8od57lot8c73bcs11g"`, `clearCache: false`) ile yayını API'den başlat ve `get_deploy` ile `status: "live"` olana kadar takip et.
+  - **2) Terminal Yedeği:** **`npm run canli`** (`scripts/canliya-al.sh`: derler, `origin main` push eder, Render yayınını bekler, canlı paketi yerel `dist` paketiyle eşleştirip `✔ CANLIDA` yazar; 90 sn içinde başlamazsa `.env.render` içindeki gizli `RENDER_DEPLOY_HOOK` adresini tetikler).
+  - Son adım: canlı URL'de `0` konsol hatası ve **boş profille** (temiz `localStorage`) açılış kontrolü.
 
 ## 2. Evren & Hikâye Yapısı (*Batık İmparatorluk*)
 - **Başlangıç Başkenti:** **Demir Taç Tersanesi** (`Ada 0`, güvenli liman havuzu, doğuş: `x: 6, z: -233`, güvenli yarıçap `r: 58`).
