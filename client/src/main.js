@@ -3,7 +3,7 @@ import {
   AYAR, LIMAN, HARITA_YARI, limanda, limanYakinMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, limanTamirAdim, hizAc, ficiBirak,
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
-  oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl
+  oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
 import { haritaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import {
@@ -4906,32 +4906,27 @@ function adim(dt) {
     }
     oyuncuSur(oyuncu, hedef, dt);
     // İstemci öngörüsünde diğer online kaptanların ve NPC'lerin içinden geçmeyi önle (0 paket, pürüzsüz gövde çarpışması)
+    // Sunucudaki gemiAyirAdim ile aynı: itme ≤ 40 m/sn, hız kesilmez (yalnız konum), karaya itmez
     if (oyuncu.hp > 0 && !limanda(oyuncu.x, oyuncu.z)) {
       const oBen = oyuncu.gemiOlcek || 1;
+      const itMax = 40 * dt;
+      const govdeIt = (ox, oz, minM) => {
+        const dx = oyuncu.x - ox, dz = oyuncu.z - oz, d2 = dx * dx + dz * dz;
+        if (d2 >= minM * minM) return;
+        const d = Math.sqrt(d2) || 0.05;
+        const [px, pz] = govdeItmeYonu(oyuncu.h, -dx / d, -dz / d);
+        const it = Math.min(itMax, (minM - d) * 0.78);
+        const nx = oyuncu.x + px * it, nz = oyuncu.z + pz * it;
+        if (!karada(nx, nz, 1.2)) { oyuncu.x = nx; oyuncu.z = nz; }
+      };
       for (const [, u] of uzakOyuncular) {
         if (!u?.s || u.s.hp <= 0 || limanda(u.s.x, u.s.z)) continue;
-        const dx = oyuncu.x - u.s.x, dz = oyuncu.z - u.s.z;
-        const minM = 19.0 * ((oBen + (u.s.gemiOlcek || 1)) * 0.5);
-        const d2 = dx * dx + dz * dz;
-        if (d2 < minM * minM) {
-          const d = Math.sqrt(d2) || 0.05;
-          const it = Math.min(3.5, minM - d);
-          oyuncu.x += (dx / d) * it; oyuncu.z += (dz / d) * it;
-          oyuncu.v *= 0.45;
-        }
+        govdeIt(u.s.x, u.s.z, 19.0 * ((oBen + (u.s.gemiOlcek || 1)) * 0.5));
       }
       for (let i = 0; i < dusmanlar.length; i++) {
         const ds = dusmanlar[i]?.s;
-        if (!ds || ds.hp <= 0) continue;
-        const dx = oyuncu.x - ds.x, dz = oyuncu.z - ds.z;
-        const minM = 21.0 * ((oBen + (ds.gemiOlcek || 1)) * 0.5);
-        const d2 = dx * dx + dz * dz;
-        if (d2 < minM * minM) {
-          const d = Math.sqrt(d2) || 0.05;
-          const it = Math.min(3.5, minM - d);
-          oyuncu.x += (dx / d) * it; oyuncu.z += (dz / d) * it;
-          oyuncu.v *= 0.45;
-        }
+        if (!ds || ds.hp <= 0 || !dusmanlar[i].aoiAktif) continue;
+        govdeIt(ds.x, ds.z, 21.0 * ((oBen + (ds.gemiOlcek || 1)) * 0.5));
       }
     }
     if (sunucuBen.hazir) {
