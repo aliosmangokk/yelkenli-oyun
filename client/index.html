@@ -180,7 +180,7 @@ input[type="text"],textarea{cursor:text !important}
 #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
 @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
-/* ---- Aşağıda 4 Kutulu (1 Gülle · 2 Barut · 3 Mayın · 8 Tamir) Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
+/* ---- Aşağıda 8 Kutulu (1 Gülle · 2 Barut · 3 Mayın · 4–7 Boş · 8 Tamir) Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
 #alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:18;
   display:flex;flex-direction:column;gap:5px;padding:9px 26px 9px 44px;border-radius:6px;
   background:
@@ -188,7 +188,7 @@ input[type="text"],textarea{cursor:text !important}
     linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);
   border:2px solid #9c7944;outline:2px solid #090705;
   box-shadow:0 16px 38px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.34),inset 0 -2px 8px rgba(0,0,0,.85),0 0 0 3.5px rgba(152,118,62,.35)}
-.alt-ust-oyma{position:absolute;left:50%;transform:translateX(-50%);top:-11px;height:11px;width:156px;pointer-events:none;
+.alt-ust-oyma{position:absolute;left:50%;transform:translateX(-50%);top:-11px;height:11px;width:176px;pointer-events:none;
   background:linear-gradient(180deg,#342619,#1a120b);
   border:1.5px solid #9c7944;border-bottom:none;border-radius:4px 10px 0 0;
   box-shadow:inset 0 1px 0 rgba(255,226,158,.32);display:flex;align-items:center;justify-content:space-evenly;padding:0 14px;box-sizing:border-box}
@@ -206,7 +206,7 @@ input[type="text"],textarea{cursor:text !important}
   box-shadow:0 0 10px rgba(255,204,78,.85);transition:width .25s ease}
 
 /* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü — Uyumlu Oyma Ahşap & Pirinç) ---- */
-#oyuncu-can-hud{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:368px;pointer-events:none;z-index:10;
+#oyuncu-can-hud{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:552px;pointer-events:none;z-index:10;
   padding:6px 12px 7px;border-radius:5px;
   background:
     repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0,rgba(255,212,142,.024) 2px,transparent 2px,transparent 8px),
@@ -557,6 +557,10 @@ input[type="text"],textarea{cursor:text !important}
 .alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
 .alt-kutu.tamir.aktif{border-color:#6effb8;box-shadow:0 0 20px rgba(78,240,164,.82),inset 0 0 12px rgba(78,240,164,.35);animation:aktifNabiz .85s infinite alternate}
 .alt-kutu.tamir.aktif .alt-etiket{color:#c8ffe2;text-shadow:0 0 6px rgba(64,230,148,.95),0 1px 2px #000}
+.alt-kutu.bos{cursor:default;background:radial-gradient(circle at 50% 48%,#1c1610 0%,#100c08 65%,#080604 100%);border-color:rgba(138,115,80,.46);box-shadow:inset 0 2px 10px rgba(0,0,0,.92),inset 0 0 0 1px rgba(0,0,0,.6)}
+.alt-kutu.bos::after{background:linear-gradient(180deg,rgba(6,5,4,.35) 0%,rgba(6,5,4,.1) 50%,rgba(6,5,4,.55) 100%);box-shadow:inset 0 0 0 1px rgba(242,206,128,.07)}
+.alt-kutu.bos:hover{transform:none;border-color:rgba(138,115,80,.55);box-shadow:inset 0 2px 10px rgba(0,0,0,.92),inset 0 0 0 1px rgba(0,0,0,.6)}
+.alt-kutu.bos .alt-no{opacity:.58;border-color:rgba(176,144,88,.42);color:#bda77a}
 .alt-kutu.barut img.alt-resim{filter:saturate(.45) brightness(.72);transition:transform .18s ease,filter .18s ease}
 .alt-kutu.barut:hover img.alt-resim{filter:saturate(.85) brightness(.95)}
 .alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);animation:barutNabiz .95s ease-in-out infinite alternate}
@@ -2409,6 +2413,11 @@ input[type="text"],textarea{cursor:text !important}
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
+  <!-- 4–7: BOŞ YUVALAR -->
+  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">4</span></div>
+  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">5</span></div>
+  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">6</span></div>
+  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">7</span></div>
   <!-- 8: SÜREKLİ TAMİR [8] -->
   <div class="alt-kutu tamir" id="alt-tamir" title="8: Sürekli Gemi Tamiri (Aç/Kapa · Can %100 dolana kadar sürer, hasar alınca veya ateş edince durur)">
     <span class="alt-no">8</span>
