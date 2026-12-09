@@ -73,6 +73,7 @@ Tüm Tripo gövdeleri `client/public/modeller3d/` altında saklanır, `client/sr
 - `dev_top_avci_3.glb` (`8.814` üçgen · `1.26 MB` · `Akıllı Ağ Quad` · ince avcı gövde + uzun pruva · kaynak: `e171e17d`)
 - `dev_top_amiral_4.glb` (`9.296` üçgen · `1.25 MB` · `Akıllı Ağ Quad` · koyu zırhlı çelik dev top bataryası · kaynak: `8036a77a`)
 - `dev_top_sancak_5.glb` (`8.447` üçgen · `1.27 MB` · `Akıllı Ağ Quad` · görkemli altın sancak gövde + iri toplar · kaynak: `a752b824`)
+- `altin_melek_amiral.glb` (`9.330` üçgen · `1.34 MB` · `Akıllı Ağ Quad` · kanatlı altın melek/denizkızı pruva + 7'şer dev bronz top · kaynak: `195b85ae-2`)
 
 ## Kilitli Master Prompt Şablonu *(Nano Banana 3 / Google Flow 4K · 16:9)*
 

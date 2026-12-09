@@ -485,7 +485,7 @@ export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   }
 
   // 2) 3D GLB gövde varsa aynı boyayı GLB'ye de uygula
-  const glbOpt = model?.armaDna?.glbGovde;
+  const glbOpt = model?.armaDna?.glbGovde || GOVDE_TIPLERI.find(g => g.id === model?.armaDna?.govdeTip)?.glbGovde || null;
   if (glbOpt) {
     let govde = null;
     mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });

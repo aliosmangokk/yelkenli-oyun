@@ -3208,6 +3208,8 @@ const kralKatiliLonca = kralKatiliLoncaKur({
     oyuncuG.can.rozetAyarla?.(yeniRozet || '');
     durumSimdiYolla();
   },
+  gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); durumSimdiYolla(); },
+  gemiPortreleri: gemiKatalogPortreleri,
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); durumSimdiYolla(); },
   bildir: ganimetBildir,
   ses

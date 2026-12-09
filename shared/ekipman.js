@@ -171,30 +171,30 @@ export const GEMI_MODELLERI = [
   // <<<ANA_ELIT_BASLANGIC>>>
   {
     id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
-    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.22, govdeUzunluk: 1.18,
+    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.26, govdeUzunluk: 1.24,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
     hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    boya: OBSIDYEN_KOR_BOYA,
+    boya: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#000000', susleme: '#d52020', direk: '#c80909' },
     armaDna: {
-      govdeTip: 'volkan_dovme',
-      boya: OBSIDYEN_KOR_BOYA,
+      govdeTip: 'altin_melek_3d',
+      boya: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#000000', susleme: '#d52020', direk: '#c80909' },
       glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 24.2,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.92,
-        yukOlcek: 0.96,
-        tema: 'orijinal'
+        url: '/modeller3d/altin_melek_amiral.glb',
+        hedefBoy: 30.0,
+        donmeY: 0,
+        suY: -1.90,
+        kaymaX: 1.50,
+        enOlcek: 1.06,
+        yukOlcek: 0.90,
+        tema: 'ana_elit'
       },
-      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
+      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'yok',
+      pruva: 'flama', tepe: 'kartal', yelkenOlcek: 1.49, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.24
     },
-    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 9 Zırh · 25 Top · +%22 Hasar · +12m Menzil · Sv.18.'
+    dnaOzet: '3 Eğik Direk · 1 Kat Latin · Kanatlı Melek 3D Gövde · Abanoz & Kızıl Lake',
+    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 25 Top · +%22 Hasar.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
@@ -400,6 +400,36 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
+  },
+  {
+    id: 'suikastci', ad: 'Suikastçi', sinif: 'Sv.7 · Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
+    para: 'sikke', fiyat: 100, maxHp: 600, zirh: 10, olcek: 1.26, govdeUzunluk: 1.24,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 12, donusEk: 13, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#ff5247', kaliteSinif: 5,
+    boya: { id: 'suikastci', ad: 'Gölge Çelik Zırh', bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
+    varsayilanYelken: {
+      paketId: 'suikastci', gorselId: 'suikastci', ad: 'Suikastçi Sancağı',
+      temelRenk: '#1c080a', amblem: '#e6392e', amblem2: '#ff9648', desen: 'kurukafa', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'altin_melek_3d',
+      boya: { id: 'suikastci', ad: 'Gölge Çelik Zırh', bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
+      glbGovde: {
+        url: '/modeller3d/altin_melek_amiral.glb',
+        hedefBoy: 30.0,
+        donmeY: 0,
+        suY: -1.90,
+        kaymaX: 1.50,
+        enOlcek: 1.06,
+        yukOlcek: 0.90,
+        tema: 'suikastci'
+      },
+      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'yok',
+      pruva: 'flama', tepe: 'kartal', yelkenOlcek: 1.49, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.24
+    },
+    dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
+    aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 600 Can · 10 Zırh · 25 Top · +%12 Hız · +%24 Hasar · +14m Menzil.'
   },
   ...KUZEY_OZEL_GEMILER
 ];
