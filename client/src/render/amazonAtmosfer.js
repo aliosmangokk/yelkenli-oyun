@@ -1,7 +1,7 @@
 // Unutulmuşların Adası (Map 1) — Zero-GC Amazon Yağmur, Kararan Bulut Gölgesi, Şimşek,
-// 220 Deniz Damla Halkası, 2D Papağan Sürüleri & Prosedürel Web Audio Orman/Gök Gürültüsü Motoru.
+// 2D Papağan Sürüleri (yağmurun sudaki damla izi kaldırıldı) & Prosedürel Web Audio Orman/Gök Gürültüsü Motoru.
 import * as THREE from 'three';
-import { karada } from '../../../shared/sim.js';
+import { KUS_SESLERI } from './kusSesleri.js';
 import { haritaBul } from '../../../shared/haritalar.js';
 
 export function amazonAtmosferKur(S, { sesAyarAl }) {
@@ -30,54 +30,6 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   yagmurHat.renderOrder = 14;
   yagmurHat.frustumCulled = false;
   grup.add(yagmurHat);
-
-  // 2) Denize düşen küçük, net yağmur damlası izleri (340 minik halka · 1 Draw Call · Zero-GC!)
-  const halkaCv = document.createElement('canvas');
-  halkaCv.width = 128; halkaCv.height = 128;
-  const hctx = halkaCv.getContext('2d');
-  const g1 = hctx.createRadialGradient(64, 64, 46, 64, 64, 60);
-  g1.addColorStop(0.0, 'rgba(230, 252, 255, 0)');
-  g1.addColorStop(0.50, 'rgba(238, 254, 255, 0.92)');
-  g1.addColorStop(1.0, 'rgba(230, 252, 255, 0)');
-  hctx.fillStyle = g1;
-  hctx.beginPath(); hctx.arc(64, 64, 60, 0, Math.PI * 2); hctx.fill();
-  const g2 = hctx.createRadialGradient(64, 64, 22, 64, 64, 34);
-  g2.addColorStop(0.0, 'rgba(215, 248, 255, 0)');
-  g2.addColorStop(0.5, 'rgba(228, 252, 255, 0.52)');
-  g2.addColorStop(1.0, 'rgba(215, 248, 255, 0)');
-  hctx.fillStyle = g2;
-  hctx.beginPath(); hctx.arc(64, 64, 34, 0, Math.PI * 2); hctx.fill();
-  const g0 = hctx.createRadialGradient(64, 64, 0, 64, 64, 11);
-  g0.addColorStop(0.0, 'rgba(255, 255, 255, 0.88)');
-  g0.addColorStop(1.0, 'rgba(225, 250, 255, 0)');
-  hctx.fillStyle = g0;
-  hctx.beginPath(); hctx.arc(64, 64, 11, 0, Math.PI * 2); hctx.fill();
-  const halkaDoku = new THREE.CanvasTexture(halkaCv);
-
-  const HALKA_SAYI = 140;
-  const halkaPlaneGeo = new THREE.PlaneGeometry(2, 2);
-  halkaPlaneGeo.rotateX(-Math.PI / 2);
-  const halkaMat = new THREE.MeshBasicMaterial({
-    map: halkaDoku, transparent: true, opacity: 0.44, depthWrite: false, side: THREE.DoubleSide
-  });
-  const halkaMesh = new THREE.InstancedMesh(halkaPlaneGeo, halkaMat, HALKA_SAYI);
-  halkaMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  halkaMesh.renderOrder = 3;
-  halkaMesh.frustumCulled = false;
-  grup.add(halkaMesh);
-
-  const halkaData = Array.from({ length: HALKA_SAYI }, () => ({
-    x: (Math.random() - 0.5) * 320,
-    z: (Math.random() - 0.5) * 320,
-    t: Math.random(),
-    hiz: 1.55 + Math.random() * 1.25,
-    maxR: 0.48 + Math.random() * 0.68, // Küçük, zarif, sık su damlası izleri (0.25m → 1.35m)
-    aktif: false
-  }));
-  const _hMat = new THREE.Matrix4();
-  const _hPos = new THREE.Vector3();
-  const _hQuat = new THREE.Quaternion();
-  const _hScale = new THREE.Vector3();
 
   // 3) Kenarsız yumuşak radyal kararan bulut gölgesi & çift darbeli şimşek parıltısı
   const bulutGeo = new THREE.PlaneGeometry(1700, 1700);
@@ -376,97 +328,14 @@ void main(){
     }
   }
 
-  // 7 Farklı Kısa Tropikal Kuş Sesi (uzun öten / uluyan sesler tamamen kaldırıldı!)
-  let sonKusTip = -1;
+  // Kuş sesi (liste: kusSesleri.js). Bir ses bitmeden yenisi başlamaz.
+  let kusSesBitis = 0;
   function amazonHayvanSesiCal() {
-    if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
+    if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01 || !KUS_SESLERI.length) return;
     const simdi = sesCtx.currentTime;
-    let tip = Math.floor(Math.random() * 7);
-    if (tip === sonKusTip) tip = (tip + 1 + Math.floor(Math.random() * 5)) % 7;
-    sonKusTip = tip;
-
-    if (tip === 0) {
-      // 1) Yumuşak tropikal çift cıvıltı (sert testere dalgası kaldırıldı, çok kısa ve doğal)
-      for (let k = 0; k < 2; k++) {
-        const t0 = simdi + k * 0.14;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        const baz = 1520 + Math.random() * 260;
-        osc.frequency.setValueAtTime(baz, t0);
-        osc.frequency.exponentialRampToValueAtTime(baz * 1.24, t0 + 0.055);
-        osc.frequency.exponentialRampToValueAtTime(baz * 0.92, t0 + 0.11);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.017, t0 + 0.014); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.12);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.13);
-      }
-    } else if (tip === 1) {
-      // 2) Amazon Flüt Kuşu — kısa 3 notalı ıslık
-      [1740, 1490, 1240].forEach((f, i) => {
-        const t0 = simdi + i * 0.095;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.92, t0 + 0.09);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.019, t0 + 0.018); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.105);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.115);
-      });
-    } else if (tip === 2) {
-      // 3) Tukan kısa ahşap trili
-      for (let k = 0; k < 4; k++) {
-        const t0 = simdi + k * 0.056;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(840 + k * 85, t0); osc.frequency.exponentialRampToValueAtTime(620 + k * 60, t0 + 0.044);
-        g.gain.setValueAtTime(0.0005, t0); g.gain.linearRampToValueAtTime(0.020, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.050);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.056);
-      }
-    } else if (tip === 3) {
-      // 4) Parlak Sinekkuşu 4'lü cıvıltısı
-      [2450, 2950, 2600, 3250].forEach((f, i) => {
-        const t0 = simdi + i * 0.068;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 1.16, t0 + 0.05);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.015, t0 + 0.009); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.06);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.066);
-      });
-    } else if (tip === 4) {
-      // 5) Tropikal Yalıçapkını kısa 3'lü "çik-çik-çik"
-      [2280, 2540, 2120].forEach((f, i) => {
-        const t0 = simdi + i * 0.062;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'triangle';
-        const bp = sesCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2350; bp.Q.value = 2.4;
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.78, t0 + 0.04);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.046);
-        osc.connect(bp); bp.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.052);
-      });
-    } else if (tip === 5) {
-      // 6) Tropikal İspinoz neşeli kısa melodi
-      [[1920, 0, 0.075], [2380, 0.085, 0.07], [2140, 0.165, 0.095], [2680, 0.27, 0.09]].forEach(([f, dt0, dur]) => {
-        const t0 = simdi + dt0;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 0.93, t0 + dur);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.017, t0 + 0.016); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + dur + 0.01);
-      });
-    } else {
-      // 7) Orman Çıvgını / Ağaç Kurbağası kısa çift "ko-ki!"
-      [[1460, 0, 0.065], [2220, 0.095, 0.09]].forEach(([f, dt0, dur]) => {
-        const t0 = simdi + dt0;
-        const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t0); osc.frequency.exponentialRampToValueAtTime(f * 1.12, t0 + dur);
-        g.gain.setValueAtTime(0.0004, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + dur + 0.015);
-      });
-    }
+    if (simdi < kusSesBitis) return;
+    KUS_SESLERI[Math.floor(Math.random() * KUS_SESLERI.length)].cal(sesCtx, anaGain, simdi);
+    kusSesBitis = simdi + 1.0;
   }
 
   let simsekTimer = 5.5;
@@ -477,7 +346,7 @@ void main(){
   let gurultuSiddet = 0.75;
   let bulutKararma = 0.42;
   let damlaSesTimer = 0.1;
-  let kusSesTimer = 6.5;
+  let kusSesTimer = 10.0;
   let saganakDalgaT = 0;
   let saganakSonrasiSisT = 0;
   let sisOran = 0;
@@ -523,7 +392,7 @@ void main(){
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();
-          kusSesTimer = 9.0 + Math.random() * 11.0;
+          kusSesTimer = 10.0 + Math.random() * 5.0; // 10–15 sn'de bir
         }
         if (gurultuGecikme > 0) {
           gurultuGecikme -= dt;
@@ -633,34 +502,6 @@ void main(){
         arr[i6 + 3] = x + ruzgarX; arr[i6 + 4] = y - cizgiBoy; arr[i6 + 5] = z + ruzgarZ;
       }
       yagmurGeo.attributes.position.needsUpdate = true;
-
-      // 5) Suda küçük küçük iz bırakan 340 minik yağmur damlası halkası (yalnız açık su yüzeyinde!)
-      halkaMat.opacity = saganak ? 0.54 : 0.42;
-      const halkaYayilim = Math.min(520, 220 * zoom);
-      for (let i = 0; i < HALKA_SAYI; i++) {
-        const d = halkaData[i];
-        d.t += dt * d.hiz * (saganak ? 1.30 : 1.0);
-        if (d.t >= 1.0) {
-          d.t = 0;
-          const hx = odakX + (Math.random() - 0.5) * halkaYayilim;
-          const hz = odakZ + (Math.random() - 0.5) * halkaYayilim;
-          d.aktif = !karada(hx, hz, 3);
-          d.x = hx; d.z = hz;
-        }
-        if (!d.aktif) {
-          _hScale.set(0.001, 0.001, 0.001);
-          _hPos.set(0, -50, 0);
-        } else {
-          const r = 0.25 + Math.sin(d.t * Math.PI * 0.5) * d.maxR;
-          const ince = Math.max(0.01, 1.0 - d.t);
-          _hScale.set(r, 1, r * (0.88 + ince * 0.12));
-          _hPos.set(d.x, 0.48 + (1 - ince) * 0.04, d.z);
-          if (d.t > 0.85) _hScale.multiplyScalar((1.0 - d.t) / 0.15);
-        }
-        _hMat.compose(_hPos, _hQuat, _hScale);
-        halkaMesh.setMatrixAt(i, _hMat);
-      }
-      halkaMesh.instanceMatrix.needsUpdate = true;
     }
   };
 }

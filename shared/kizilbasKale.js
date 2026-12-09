@@ -3,7 +3,7 @@
 
 export const KIZILBAS_ADA_IDX = 7;
 export const KIZILBAS_KALE_ID = 'kizilbas_kale';
-export const KIZILBAS_MERKEZ = { x: 296, z: 259, genislik: 295, en: 3254, boy: 2140, ayna: true };
+export const KIZILBAS_MERKEZ = { x: 296, z: 259, genislik: 265.5, en: 3254, boy: 2140, ayna: true };
 
 // Liman ağzı önü doğuş & ikmal noktası (açık denizde, r=30m kara payı tamamen boş!)
 export const KIZILBAS_LIMAN = { x: 350, z: 378, cikisH: -1.18 };
@@ -20,7 +20,7 @@ const KY_Z_ORAN = 0.56 / 0.82;
 
 // Görsel UV (u: sol→sağ 0..1, v: üst→alt 0..1) → Dünya (x, z)
 export function kizilbasUvDunya(u, v, y0 = 0, merkez = KIZILBAS_MERKEZ) {
-  const en = merkez.genislik || 295;
+  const en = merkez.genislik || 265.5;
   const boy = en * ((merkez.boy || 2140) / (merkez.en || 3254));
   const uu = merkez.ayna ? (1 - u) : u;
   const w = 1 - v;
@@ -178,7 +178,7 @@ export function kizilbasEtiketPoz(merkez = KIZILBAS_MERKEZ) {
 
 // Fare/tıklama noktası (y=0 zemin izdüşümü) Kızılbaş adası gövdesi veya herhangi bir savunma kulesi üstünde mi?
 export function kizilbasKaledeMi(x, z, sv = 1, merkez = KIZILBAS_MERKEZ) {
-  const en = merkez.genislik || 295;
+  const en = merkez.genislik || 265.5;
   const boy = en * ((merkez.boy || 2140) / (merkez.en || 3254));
   const dx = x - merkez.x;
   const dz = z - merkez.z;

@@ -42,7 +42,7 @@ export const AYAR = {
   sagBekleme: 2.4,          // E: sağ borda bekleme süresi (sn)
   ucusSure: 1.04,           // gülle uçuş süresi (sn)
   oyuncuDirilme: 7, dusmanDirilme: 8,
-  azamiHiz: 25.91,          // sabit seyir hızı
+  azamiHiz: 28.50,          // sabit seyir hızı (oyuncu/PvP; 25.91 → +%10)
   donus: 1.48,              // dönüş hızı çarpanı
   fitilSure: .45,           // düşman ateşten önce bordasında bu kadar fitil parlatır (Kusursuz Siper fırsatı!)
   hasarSapma: .15,          // her vuruşta ±%15 rastgele hasar sapması (0.85× – 1.15×)
@@ -285,6 +285,16 @@ function kacisNoktasi(s, npcMi = false) {
   }
   return en || { x: s.x - Math.cos(s.h) * 24, z: s.z + Math.sin(s.h) * 24, t: 1.8 };
 }
+// NPC gövdesinin pruva, pruva omuzları ve kıçından kaçı adanın içinde (merkez payı gövde boyunu karşılamaz:
+// 26 m × ölçek gövdenin pruvası merkezden 13–20 m ileride, kara payı ise 11.5–16 m).
+function npcUcKara(s, x, z, h) {
+  const o = s.gemiOlcek || 1, fx = Math.cos(h), fz = -Math.sin(h), yx = -fz, yz = fx;
+  const pr = 13 * o, om = 7.5 * o, yan = 2.6 * o, kc = 11.5 * o;
+  return (adaya(x + fx * pr, z + fz * pr, 2) ? 1 : 0)
+    + (adaya(x + fx * om + yx * yan, z + fz * om + yz * yan, 1.5) ? 1 : 0)
+    + (adaya(x + fx * om - yx * yan, z + fz * om - yz * yan, 1.5) ? 1 : 0)
+    + (adaya(x - fx * kc, z - fz * kc, 1.5) ? 1 : 0);
+}
 // Kıyıya sürtünce durmak yerine çapraz/eğik ada kıyıları boyunca pürüzsüz kayar!
 const KAYDIR_ACILAR = [0.6, -0.6, 1.1, -1.1, 1.5, -1.5, 2.1, -2.1];
 // dt: çağıranın adım süresi. Sürtünme ve takılma sayacı kare hızından bağımsızdır
@@ -293,10 +303,15 @@ function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
   const pay = npcMi
     ? Math.max(10.5, (s.durT || 0) > 1.5 ? npcKaraPay(s) - 1.8 : npcKaraPay(s))
     : ((s.durT || 0) > 2.5 ? 1.2 : (s.durT || 0) > 1.0 ? 2.8 : 4.6);
-  if (!adaya(nx, nz, pay)) { s.takildi = 0; return [nx, nz]; }
+  // NPC: gövde uçlarından karaya giren sayısı artmamalı (zaten girmişse çıkışa izin verir)
+  const ucSimdi = npcMi ? npcUcKara(s, s.x, s.z, s.h) : 0;
+  const engel = npcMi
+    ? (x, z) => adaya(x, z, pay) || npcUcKara(s, x, z, s.h) > ucSimdi
+    : (x, z) => adaya(x, z, pay);
+  if (!engel(nx, nz)) { s.takildi = 0; return [nx, nz]; }
   const dx = nx - s.x, dz = nz - s.z;
   const adim = Math.hypot(dx, dz);
-  const ax = !adaya(nx, s.z, pay), az = !adaya(s.x, nz, pay);
+  const ax = !engel(nx, s.z), az = !engel(s.x, nz);
   const tk = dt * 20; // sunucu tikine göre üs
   s.takildi = (s.takildi || 0) + dt / 1.5;
   if (ax && (!az || Math.abs(dx) >= Math.abs(dz))) { s.v *= Math.pow(.94, tk); return [nx, s.z]; }
@@ -309,7 +324,7 @@ function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
       const a = bazAci + KAYDIR_ACILAR[k];
       const tx = s.x + Math.cos(a) * kayAdim;
       const tz = s.z + Math.sin(a) * kayAdim;
-      if (!adaya(tx, tz, pay)) {
+      if (!engel(tx, tz)) {
         s.v *= Math.pow(.92, tk);
         return [tx, tz];
       }
@@ -1201,7 +1216,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const da = w ? aciFark(Math.atan2(-(w.z - E.z), w.x - E.x) - E.h) : 0;
   const donusHizi = E.kacis ? 3.0 : E.tip === 'boss' ? 1.05 : E.tip === 'buyuk' ? 1.25 : 1.55;
   const el = (.7 + donusHizi * Math.min(1, Math.abs(da))) * dt;
-  const tr = Math.max(-el, Math.min(el, da));
+  let tr = Math.max(-el, Math.min(el, da));
+  // Dönüş pruvayı/kıçı adanın içine sokacaksa o tikte dönmez (gemi önce kıyıdan uzaklaşır)
+  if (tr && npcUcKara(E, E.x, E.z, E.h + tr) > npcUcKara(E, E.x, E.z, E.h)) tr = 0;
   E.h += tr;
   E.turn = (E.turn || 0) + (tr / Math.max(0.004, dt) - (E.turn || 0)) * (1 - Math.exp(-6 * dt));
   const keskin = Math.abs(da) > 1.55;
