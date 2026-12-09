@@ -40,6 +40,7 @@ export function profilKur({ bildir, sesSeviye }) {
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
     sahipZipkinSv: 1,
     gemiModeli: 'korvet',
+    gemiYelkenleri: {}, // gemi id → o gemide en son takılı yelken (her gemi kendi yelkenini hatırlar)
     govdeBoya: null,
     sahipGemiler: ['korvet'],
     yeniGorulmemis: { toplar: [], gemiler: [], yelkenler: [] },

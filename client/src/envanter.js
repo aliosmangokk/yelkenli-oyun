@@ -2126,9 +2126,18 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     return true;
   }
 
+  // Gemiye takılı yelkeni kalıcı olarak değiştirir (env.takili bir kopyadır; ona yazmak kaydetmez).
+  function gorunumYelkenAyarla(esya) {
+    if (!esya) return;
+    takili.yelkenler = [esya];
+    aktifGorunumYelken = esya;
+    kaydet();
+  }
+
   return {
     get acik() { return acik; },
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
+    gorunumYelkenAyarla,
     get aktifKap() { return aktifKap; },
     acKapa, ciz, floatVitrinAc, paketTak, cellatYelkenTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
     gemiKapasiteAyarla, fazlaToplariCantaAt, toplariFulle, yelkenleriFulle, sifirlaAdmin,

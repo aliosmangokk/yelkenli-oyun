@@ -24,7 +24,7 @@ import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAP
 import { namluUcu } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
-import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
+import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
 import { buzEtkiKur } from './buzEtki.js';
@@ -694,25 +694,14 @@ const oyuncuG = {
   kalkan: kalkanBalonu(S, 0x55f0b0)
 };
 oyuncuG.can.rozetAyarla?.(profil.veri.seciliRozet || '');
-const KRAL_KATILI_BOYA = {
-  id: 'kral_katili_zirh',
-  ad: 'Kral Katili Zırhı',
-  bitis: 'zirhli',
-  govde: '#16181d',
-  guverte: '#434852',
-  serit: '#7d1218',
-  susleme: '#9e1920',
-  direk: '#111216'
-};
 const cellatSancagiTakiliMi = (esya = env?.takili?.yelken) =>
   esya?.gorselId === 'cellat_sancagi' || esya?.seriId === 'cellat_sancagi';
 
+// Gövde boyası tek kaynaktan gelir: ağa giden kod (gemiBoyaKodu) çözülüp kendi gemine de aynen uygulanır,
+// böylece diğer oyuncular gemini birebir aynı renkte görür. Özel tasarım gemilerin gövdesi her zaman sabittir.
 function gecerliAnaGemiBoyasiAl(model, yelkenEsya = env?.takili?.yelken) {
-  if (model && (model.koleksiyon || model.kuzeyOzel)) {
-    return model.boya || model.armaDna?.boya || KAPLAMALAR[0];
-  }
-  if (cellatSancagiTakiliMi(yelkenEsya)) return KRAL_KATILI_BOYA;
-  if (govdeBoyanabilirMi(model) && profil.veri.elitGovdeBoya) return profil.veri.elitGovdeBoya;
+  const ozel = govdeBoyaCoz(gemiBoyaKodu(model, yelkenEsya));
+  if (ozel) return ozel;
   return model?.boya || model?.armaDna?.boya || KAPLAMALAR[0];
 }
 
@@ -883,6 +872,7 @@ const env = envanterKur({
   },
   yelkenTakildi(esya, ilk) {
     yelkenFloatUygula(esya);
+    gemiYelkeniHatirla(esya);
     const aktM = GEMI_MODELLERI.find(x => x.id === (profil.veri.gemiModeli || 'korvet')) || GEMI_MODELLERI[0];
     const hedefBoya = gecerliAnaGemiBoyasiAl(aktM, esya);
     if (hedefBoya) govdeBoyaUygula(hedefBoya);
@@ -1131,17 +1121,21 @@ function topOzet(t) {
   };
 }
 
-// Ana ELİT GEMİ 3 renkli gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit" (Özel tasarımlarda kapalı!)
-function elitBoyaKodu() {
-  const aktifModelId = profil.veri.gemiModeli || 'korvet';
-  if (!govdeBoyanabilirMi(aktifModelId)) return '';
-  if (cellatSancagiTakiliMi()) return 'zirhli|#16181d|#434852|#7d1218';
+// Gövde boyasını ağ için kısa koda çevirir: "bitis|#govde|#guverte|#serit".
+// Özel tasarım gemilerde her zaman boş (gövde modelin kendi boyası). Kral Katili sancağı diğer gemilerde zırh boyası verir.
+function gemiBoyaKodu(model, yelkenEsya = env?.takili?.yelken) {
+  if (!model || model.koleksiyon || model.kuzeyOzel) return '';
+  if (cellatSancagiTakiliMi(yelkenEsya)) return 'zirhli|#16181d|#434852|#7d1218';
+  if (!govdeBoyanabilirMi(model)) return '';
   const b = profil.veri.elitGovdeBoya;
   if (!b) return '';
   const hex = v => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
   const g = hex(b.govde), d = hex(b.guverte), s = hex(b.serit || b.susleme);
   if (!g || !d || !s) return '';
   return `${['eskitme', 'lake', 'zirhli'].includes(b.bitis) ? b.bitis : 'zirhli'}|${g}|${d}|${s}`;
+}
+function elitBoyaKodu() {
+  return gemiBoyaKodu(GEMI_MODELLERI.find(x => x.id === (profil.veri.gemiModeli || 'korvet')));
 }
 
 function ekipmanPaketi() {
@@ -2454,7 +2448,7 @@ function gemiKatalogTazele() {
   katalogKirli = false;
   return gemiPortre.katalogUretKademeli(
     (boya, yelken) => {
-      govdeBoyaUygula(boya || aktifArmaOpt?.boya || env.takili.govde);
+      govdeBoyaUygula(boya || gecerliAnaGemiBoyasiAl(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0]));
       if (yelken) yelkenFloatUygula(yelken);
       else if (env.takili.yelken) yelkenFloatUygula(env.takili.yelken);
     },
@@ -2475,6 +2469,29 @@ glbGovdeHazirDinle(() => {
   portreTazeleIstek();
   katalogKirliIsaretle();
 });
+
+// Her gemi kendi yelkenini hatırlar: gemi değişince ya da oyun açılınca yelken o gemiden gelir, önceki gemiden taşınmaz.
+// Açılışta ilk gemi kurulana kadar (gemiKuruldu=false) envanterin eski kaydı hiçbir gemiye yazılmaz.
+let gemiKuruldu = false;
+function gemiYelkeniHatirla(esya, modelId = profil.veri.gemiModeli) {
+  if (!gemiKuruldu || !esya || !modelId) return;
+  const kayit = { ...esya };
+  const eski = profil.veri.gemiYelkenleri?.[modelId];
+  if (eski && eski.gorselId === kayit.gorselId && eski.float === kayit.float && eski.id === kayit.id) return;
+  profil.veri.gemiYelkenleri = { ...(profil.veri.gemiYelkenleri || {}), [modelId]: kayit };
+  profil.kaydet();
+}
+function ozelTasarimGemiMi(model) {
+  return !!(model && (model.koleksiyon || model.kuzeyOzel));
+}
+
+// Başka bir özel tasarım geminin kendi sancağı mı? (Açılışta o gemiden kalan yelken bu gemiye taşınmaz.)
+function baskaGemininYelkeniMi(model, esya) {
+  const gid = esya?.gorselId;
+  if (!gid || gid === model?.varsayilanYelken?.gorselId) return false;
+  return GEMI_MODELLERI.some(m => m.id !== model?.id && (m.koleksiyon || m.kuzeyOzel) &&
+    m.varsayilanYelken?.gorselId === gid && gid !== 'ana_elit_1');
+}
 
 // ---- Gemi Modeli Uygulayıcı (Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn DNA!) ----
 function gemiModeliUygula(model, ilk = false, opt = {}) {
@@ -2506,11 +2523,21 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
   if (aktifBoya) govdeBoyaUygula(aktifBoya);
   ana.grup.scale.setScalar(oyuncu.gemiOlcek);
   oyuncuG.halka.scale.setScalar(oyuncu.gemiOlcek);
-  if (!opt.yelkenKoru && model.varsayilanYelken && (!ilk || !env.takili.yelken?.gorselId)) {
+  const mevcutYelken = env.takili.yelken;
+  const hatirlanan = profil.veri.gemiYelkenleri?.[model.id];
+  const hatirlananGecerli = !!(hatirlanan && (hatirlanan.gorselId || hatirlanan.id === 'sade_keten') && !baskaGemininYelkeniMi(model, hatirlanan));
+  // Hatırlanan yelken yoksa: özel tasarım gemi her zaman kendi sancağıyla açılır; diğer gemiler açılışta mevcut yelkeni korur.
+  const mevcutKorunur = ilk && !ozelTasarimGemiMi(model) && !!mevcutYelken?.gorselId && !baskaGemininYelkeniMi(model, mevcutYelken);
+  if (!opt.yelkenKoru && hatirlananGecerli) {
+    env.gorunumYelkenAyarla(hatirlanan);
+    yelkenFloatUygula(hatirlanan);
+  } else if (!opt.yelkenKoru && model.varsayilanYelken && !mevcutKorunur) {
     const vy = model.varsayilanYelken;
     const pkt = OZEL_YELKEN_PAKETLERI.find(p => p.id === vy.paketId);
     const yeniYelken = {
-      ...(env.takili.yelken || {}),
+      ...(mevcutYelken || {}),
+      tip: 'yelken',
+      seriId: vy.paketId,
       paketId: vy.paketId,
       gorselId: vy.gorselId,
       ad: pkt?.ad || vy.ad || 'Beyaz Pamuk Yelken',
@@ -2520,15 +2547,17 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
       desen: pkt?.desen || vy.desen || 'pusula',
       float: vy.float
     };
-    env.takili.yelken = yeniYelken;
+    env.gorunumYelkenAyarla(yeniYelken); // kalıcı: sonraki açılışta ve ağda da bu yelken
     yelkenFloatUygula(yeniYelken);
     if (pkt && elitSinifGemiMi(model) && !profil.veri.sahipYelkenKademeler.includes(`${vy.paketId}:2`)) {
       profil.veri.sahipYelkenKademeler.push(`${vy.paketId}:2`);
       profil.kaydet();
     }
-  } else if (opt.yelkenKoru && env.takili.yelken) {
-    yelkenFloatUygula(env.takili.yelken);
+  } else if (mevcutYelken) {
+    yelkenFloatUygula(mevcutYelken);
   }
+  gemiKuruldu = true;
+  gemiYelkeniHatirla(env.takili.yelken, model.id);
   oyuncuG.can.maxCanAyarla?.(oyuncu.maxHp);
   oyuncuG.can.ciz(oyuncu.hp / oyuncu.maxHp);
   oyuncuG.can.guverteAyarla(guv.duzeltilmis);
@@ -2781,7 +2810,7 @@ ssTakBtn?.addEventListener('click', () => {
     ad: pkt.ad,
     float: floatDeger
   };
-  env.takili.yelken = yeniYelken;
+  env.gorunumYelkenAyarla(yeniYelken);
   yelkenFloatUygula(yeniYelken);
   gemiPortre.guncelle(portreAyar());
   durumSimdiYolla();

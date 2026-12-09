@@ -1908,38 +1908,51 @@ export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
 // Yelken & flok dokularını tek seferlik önbellekte tut (yelken değiştirirken 0 ms geçiş & 0 GC baskısı!)
 const yelkenDokuCache = new Map();
 const flokDokuCache = new Map();
+// Yelken görseli yeniden yüklendiğinde (canlı Elit Yelken güncellemesi) eski dokular ve kumaş rengi atılır.
+export function yelkenDokuOnbellegiTemizle() {
+  for (const d of yelkenDokuCache.values()) d.dispose();
+  yelkenDokuCache.clear();
+  gorselBaskinRenkCache.clear();
+}
 
-// Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
-export function yelkenFloatUygula(esya) {
-  if (!esya) return;
-  const f = esya.float ?? 0;
+// Gemi yelkeninin TEK çizim yolu: kendi gemin ve diğer oyuncuların gemileri bu fonksiyonla boyanır.
+// Doku yalnız (gorselId, kumaş rengi, float) ile belirlenir; aşınma tohumu sabittir, böylece herkes aynı yelkeni görür.
+const GEMI_YELKEN_TOHUM = 701;
+export function yelkenMatBoya(ym, yd, esya) {
+  if (!ym || !yd || !esya) return;
+  const f = Math.max(0, Math.min(1, esya.float ?? .22));
   const temelHex = esya.gorselId ? gorselKumasRengi(esya.gorselId, esya.temelRenk || '#dfd5be') : (esya.temelRenk || '#dfd5be');
   const renk = floatRenk(temelHex, f);
   const fKod = Math.round(f * 100);
   const ozelHazir = !!(esya.gorselId && YELKEN_IMG[esya.gorselId]?.complete && YELKEN_IMG[esya.gorselId]?.naturalWidth > 0);
-  const yKey = `${esya.gorselId || temelHex}:${esya.desen || ''}:${esya.tohum || 137}:${fKod}:${ozelHazir ? 1 : 0}`;
+  const yKey = `${esya.gorselId || temelHex}:${temelHex}:${fKod}:${ozelHazir ? 1 : 0}`;
   let d = yelkenDokuCache.get(yKey);
   if (!d) {
-    d = floatYelkenDokusu({ ...esya, temelRenk: temelHex });
-    if (yelkenDokuCache.size > 36) { const ilk = yelkenDokuCache.keys().next().value; yelkenDokuCache.get(ilk)?.dispose(); yelkenDokuCache.delete(ilk); }
+    d = floatYelkenDokusu({ gorselId: esya.gorselId || '', temelRenk: temelHex, float: fKod / 100, tohum: GEMI_YELKEN_TOHUM });
+    // Çıkarılan doku dispose edilir; hâlâ kullanan bir gemi varsa three.js onu tuvalinden yeniden yükler.
+    if (yelkenDokuCache.size > 64) { const ilk = yelkenDokuCache.keys().next().value; yelkenDokuCache.get(ilk)?.dispose(); yelkenDokuCache.delete(ilk); }
     yelkenDokuCache.set(yKey, d);
   }
-  M.yelken.map = M.yelken.emissiveMap = d;
-  const parlaklik = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
-  M.yelken.roughness = f < .10 ? .48 : Math.min(.96, .78 + f * .18);
-  M.yelken.metalness = f < .10 ? .10 : 0;
-  M.yelken.emissive.set(0xfff6e2);
-  M.yelken.emissiveIntensity = parlaklik;
-  M.yelken.needsUpdate = true;
+  ym.map = ym.emissiveMap = d;
+  ym.color.set(0xffffff);
+  ym.roughness = f < .10 ? .48 : Math.min(.96, .78 + f * .18);
+  ym.metalness = f < .10 ? .10 : 0;
+  ym.emissive.set(0xfff6e2);
+  ym.emissiveIntensity = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
+  ym.needsUpdate = true;
 
-  // Ön üçgen flok & arka randa yelkenleri de aktif yelkenin gerçek kumaş rengi + Float aşınmasıyla %100 senkron güncellenir!
-  const fd = flokDokusuAl(renk, f);
-  M.yelkenDuz.map = fd;
-  M.yelkenDuz.color.set(0xffffff);
-  M.yelkenDuz.emissive.set(f < .20 ? renk : '#000000');
-  M.yelkenDuz.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
-  M.yelkenDuz.roughness = M.yelken.roughness;
-  M.yelkenDuz.needsUpdate = true;
+  // Ön üçgen flok & arka randa: aynı kumaş rengi + Float aşınması
+  yd.map = flokDokusuAl(renk, f);
+  yd.color.set(0xffffff);
+  yd.emissive.set(f < .20 ? renk : '#000000');
+  yd.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
+  yd.roughness = ym.roughness;
+  yd.needsUpdate = true;
+}
+
+// Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
+export function yelkenFloatUygula(esya) {
+  yelkenMatBoya(M.yelken, M.yelkenDuz, esya);
 }
 
 export function flokDokusuAl(renk, f = 0) {
