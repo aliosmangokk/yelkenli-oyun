@@ -5057,7 +5057,7 @@ function adim(dt) {
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
-  if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
+  if (oyuncu.hp > 0 || oyuncu.dead < 2.0) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Limana yanaşınca "Limana Demirle [F]" butonu görünür
@@ -5491,6 +5491,8 @@ function adim(dt) {
         s.h += dStep;
         s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
         s.v += ((d.tv || 0) - s.v) * sunucuK;
+      } else {
+        s.dead = (s.dead || 0) + dt;
       }
     } else {
       const onceki = s.hp, istek = dusmanAdim(s, balikcilik.npcHedefi(), dt);
@@ -5503,7 +5505,7 @@ function adim(dt) {
       if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     }
 
-    const canliVeyaBatik = s.hp > 0 || s.dead < 4;
+    const canliVeyaBatik = s.hp > 0 || s.dead < 2.0;
     const ekranda = canliVeyaBatik && gorunurTest(s.x, s.z);
     if (!ekranda) {
       // Ön-hazırlama kuşağı: konum canlı tutulur ama 3D animasyon, köpük izi, yangın ve etiket tamamen kapalı!
@@ -5554,9 +5556,11 @@ function adim(dt) {
       s.h += dStep;
       s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
       s.v += ((u.tv || 0) - s.v) * oyK;
+    } else {
+      s.dead = (s.dead || 0) + dt;
     }
     const canli = s.hp > 0;
-    const gorunur = (canli || s.dead < 4) && gorunurTest(s.x, s.z);
+    const gorunur = (canli || s.dead < 2.0) && gorunurTest(s.x, s.z);
     if (!gorunur) {
       // Ön-hazırlama bölgesi: yalnız 4 skaler konum güncel; yelken, dalga, iz, can barı kapalı (0 GPU/CPU!)
       if (u.mesh.visible) {
@@ -5572,7 +5576,7 @@ function adim(dt) {
     if (u.mesh.userData.gemiObj) yelkenGuncelle(u.mesh.userData.gemiObj, s, T, fr);
     fx.gemiSuIzi(s, uh, T, fr, false, dt, u.mesh.userData?.boyC || 1);
     if (!u.mesh.visible) gorunurKaptanDegisti = true;
-    u.mesh.visible = true;
+    u.mesh.visible = canli || s.dead < 2.0;
     const kilitOy = u === isaretDusman;
     u.halka.visible = canli && !kilitOy && !env.acik && !tersane.acik;
     u.can.s.visible = canli && !env.acik && !tersane.acik;
