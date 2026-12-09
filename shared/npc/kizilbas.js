@@ -5,8 +5,8 @@ export const KIZILBAS = {
   kisaAd: 'Kızılbaşlar',
   harf: 'K',
   adaIdx: 7,
-  // Unutulmuşların Adası · Ada 7 (Doğu Altın Güneş Rasathanesi [296, 259]) kuzeybatı açık su koyu (>=30m açık su)
-  limanX: 247, limanZ: 210,
+  // Unutulmuşların Adası · Ada 7 (Kızılbaşlar Kalesi [296, 259]) liman ağzı hemen önü açık su (>=30m kara payı boş)
+  limanX: 350, limanZ: 378,
   devriyeMinR: 128,
   devriyeMaxR: 205,
   takipMaxR: 235,

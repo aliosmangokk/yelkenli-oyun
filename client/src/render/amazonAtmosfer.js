@@ -9,7 +9,7 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   S.add(grup);
 
   // 1) Eğik 3D yağmur çizgileri (LineSegments — 1 Draw Call · Zero-GC!)
-  const YAGMUR_MAX = 820;
+  const YAGMUR_MAX = 420;
   const yagmurPos = new Float32Array(YAGMUR_MAX * 6);
   const yagmurHiz = new Float32Array(YAGMUR_MAX);
   for (let i = 0; i < YAGMUR_MAX; i++) {
@@ -54,7 +54,7 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   hctx.beginPath(); hctx.arc(64, 64, 11, 0, Math.PI * 2); hctx.fill();
   const halkaDoku = new THREE.CanvasTexture(halkaCv);
 
-  const HALKA_SAYI = 340;
+  const HALKA_SAYI = 140;
   const halkaPlaneGeo = new THREE.PlaneGeometry(2, 2);
   halkaPlaneGeo.rotateX(-Math.PI / 2);
   const halkaMat = new THREE.MeshBasicMaterial({
@@ -517,8 +517,8 @@ void main(){
 
         damlaSesTimer -= dt;
         if (damlaSesTimer <= 0) {
-          damlaSesiCal(saganak ? 1.0 : 0.72);
-          damlaSesTimer = (saganak ? 0.028 : 0.052) + Math.random() * (saganak ? 0.042 : 0.068);
+          damlaSesiCal(saganak ? 0.92 : 0.65);
+          damlaSesTimer = (saganak ? 0.11 : 0.17) + Math.random() * (saganak ? 0.08 : 0.12);
         }
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
@@ -534,7 +534,8 @@ void main(){
         }
       }
 
-      // 1) Haritada gezen renkli papağan sürüleri
+      // 1) Haritada gezen renkli papağan sürüleri (ekran dışı sürüler gizli → 0 draw call!)
+      const kusGorKare = 380 * 380;
       for (let s = 0; s < kusSuruleri.length; s++) {
         const sr = kusSuruleri[s];
         sr.aci += Math.sin(t * 0.25 + sr.donusFaz) * 0.14 * dt;
@@ -542,10 +543,15 @@ void main(){
         sr.z -= Math.sin(sr.aci) * sr.hiz * dt;
         if (sr.x > 690) sr.x = -690; else if (sr.x < -690) sr.x = 690;
         if (sr.z > 690) sr.z = -690; else if (sr.z < -690) sr.z = 690;
+        const dxs = sr.x - odakX, dzs = sr.z - odakZ;
+        const suruGor = (dxs * dxs + dzs * dzs) < kusGorKare;
         const fx = Math.cos(sr.aci), fz = -Math.sin(sr.aci);
         const rx = -fz, rz = fx;
         for (let k = 0; k < sr.kuslar.length; k++) {
           const b = sr.kuslar[k];
+          b.mesh.visible = suruGor;
+          b.golge.visible = suruGor;
+          if (!suruGor) continue;
           const bx = sr.x + fx * b.arka + rx * b.yan;
           const bz = sr.z + fz * b.arka + rz * b.yan;
           const hedefTex = Math.sin(t * 11.5 + b.faz) > 0 ? b.pal[0] : b.pal[1];
@@ -556,11 +562,15 @@ void main(){
         }
       }
 
-      // 2) Başkent Tersanesi (Ada 0) üstü döngülü papağanlar
+      // 2) Başkent Tersanesi (Ada 0) üstü döngülü papağanlar (yalnız liman görünürken çizilir)
       const limanAda = haritaBul('map1').adalar[0] || [-192, -421];
       const lx = limanAda[0], lz = limanAda[1];
+      const limanGor = ((lx - odakX) * (lx - odakX) + (lz - odakZ) * (lz - odakZ)) < (420 * 420);
       for (let k = 0; k < limanKuslar.length; k++) {
         const b = limanKuslar[k];
+        b.mesh.visible = limanGor;
+        b.golge.visible = limanGor;
+        if (!limanGor) continue;
         const ang = b.aci0 + t * b.hiz;
         const bx = lx + Math.cos(ang) * b.rX;
         const bz = lz + Math.sin(ang) * b.rZ;
@@ -603,7 +613,7 @@ void main(){
       const cizgiBoy = saganak ? 13.0 : 9.5;
       const ruzgarX = saganak ? -2.5 : -1.5;
       const ruzgarZ = saganak ? -1.6 : -0.9;
-      const aktifAdet = saganak ? 740 : 460;
+      const aktifAdet = saganak ? 360 : 220;
       yagmurGeo.setDrawRange(0, aktifAdet * 2);
       yagmurMat.opacity = (saganak ? 0.36 : 0.26) * Math.min(1, yog * 1.25);
 

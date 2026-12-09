@@ -47,7 +47,7 @@ export const HARITALAR = {
       [ 202, -162, 108], // 4: El Dorado Jaguar Şelalesi (flow_08 · 4K · 365m)
       [-473,  446,  92], // 5: Kutsal Turkuaz Cenote (flow_04 · 4K · 285m)
       [ -53,  100,  88], // 6: İnka Kavisli Teras & Kemer (flow_03 · 4K · 275m)
-      [ 296,  259, 100], // 7: Kara Kanlı Kızılbaşlar (Doğu Rasathane · flow_09 · 4K · 330m)
+      [ 296,  259, 108], // 7: Kara Kanlı Kızılbaşlar (Seviyeli Kale & Savunma Kuleleri · 4K · 295m)
       [-465, -265,  56], // 8: Yosunlu Kafatası Burnu (lego_kafatasi · 4K · 175m)
       [ 475,   35,  54], // 9: Orman Şelale Kayası (lego_selale · 4K · 165m)
       [-445,  215,  72], // 10: Uzun Bazalt Orman Sırtı (lego_sirt · 4K · 235m)
@@ -61,7 +61,7 @@ export const HARITALAR = {
       { url: '/unutulmuslar/flow4k/flow_08.webp',       genislik: 365, en: 3709, boy: 1573, ayna: true },
       { url: '/unutulmuslar/flow4k/flow_04.webp',       genislik: 285, en: 3693, boy: 2087, ayna: true },
       { url: '/unutulmuslar/flow4k/flow_03.webp',       ustKatman: '/unutulmuslar/flow4k/flow_03_kopru_ust.webp',     gecitler: [[0.542, 0.20, 0.668, 0.50]], genislik: 275, en: 3696, boy: 2020, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_09.webp',       ustKatman: '/unutulmuslar/flow4k/flow_09_kopru_ust.webp',     gecitler: [[0.656, 0.39, 0.708, 0.65], [0.712, 0.42, 0.758, 0.67]], genislik: 330, en: 3778, boy: 1436, ayna: false },
+      { url: '/unutulmuslar/kizilbas/kizilbas_sv1.webp', seviyeUrls: ['/unutulmuslar/kizilbas/kizilbas_sv0.webp', '/unutulmuslar/kizilbas/kizilbas_sv1.webp', '/unutulmuslar/kizilbas/kizilbas_sv2.webp', '/unutulmuslar/kizilbas/kizilbas_sv3.webp', '/unutulmuslar/kizilbas/kizilbas_sv4.webp'], genislik: 295, en: 3254, boy: 2140, ayna: true },
       { url: '/unutulmuslar/flow4k/lego_kafatasi.webp', genislik: 175, en: 2607, boy: 1530, ayna: false },
       { url: '/unutulmuslar/flow4k/lego_selale.webp',   genislik: 165, en: 2103, boy: 1513, ayna: true },
       { url: '/unutulmuslar/flow4k/lego_sirt.webp',     genislik: 235, en: 3729, boy: 1598, ayna: false },

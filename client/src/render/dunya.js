@@ -180,9 +180,16 @@ void main(){
       const m = new THREE.Mesh(geo, mat);
       if (a.ayna) m.scale.x = -1;
       m.position.set(x, 0, z).addScaledVector(KAMERA_YON, -95); m.quaternion.copy(KAMERA_DONUS); m.renderOrder = -1;
-      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, kiyiTex: null, hazir: false, ustMesh: null };
+      m.userData = { wx: x, wz: z, genislik: a.genislik, bazGenislik: a.genislik, oran: a.boy / a.en, ayna: !!a.ayna, url: a.url, seviyeUrls: a.seviyeUrls || null, seviye: 1, kiyiTex: null, hazir: false, ustMesh: null };
       m.visible = false;
       adaGrup.add(m); adalar.push(m);
+      // Seviyeli adaların (Kızılbaş Kalesi Sv.0..Sv.4) yalnızca sıkıştırılmış WebP dosyalarını işçi önbelleğine indir (~4 MB RAM, 0 MB VRAM!)
+      if (Array.isArray(a.seviyeUrls) && a.seviyeUrls.length) {
+        const yukleSirali = a.seviyeUrls.filter(u => u && u !== a.url);
+        setTimeout(() => {
+          if (nesil === yuklemeNesil) adaOnYukle(yukleSirali);
+        }, 2500);
+      }
       // 2. Katman: Köprü kemerleri & asma köprüler geminin ÜSTÜNDE çizilir (gerçek altından geçme derinliği!)
       if (a.ustKatman) {
         ustTexYukleyici.load(a.ustKatman, ustTex => {
@@ -477,6 +484,41 @@ void main(){
       karPoints.visible = !!haritaCfg.karYagisi;
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+    },
+    adaSeviyeAyarla(adaIdx, seviye) {
+      const m = adalar[adaIdx];
+      if (!m) return false;
+      const ud = m.userData;
+      const urls = ud?.seviyeUrls;
+      if (!Array.isArray(urls) || !urls.length) return false;
+      const sv = Math.max(0, Math.min(urls.length - 1, Math.round(Number(seviye) || 0)));
+      const hedefUrl = urls[sv];
+      if (!hedefUrl || (ud.seviye === sv && ud.url === hedefUrl && ud.hazir)) return true;
+      ud.seviye = sv;
+      ud.url = hedefUrl;
+      const nesil = yuklemeNesil;
+      // Yalnızca aktif seviye dokusunu GPU'da tut (0 ekstra VRAM, gereksiz maske bulanıklığı yok!)
+      fetch(hedefUrl)
+        .then(r => r.blob())
+        .then(blob => createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+        .then(bmp => {
+          if (nesil !== yuklemeNesil || m.userData.url !== hedefUrl) { bmp.close?.(); return; }
+          const eskiTex = m.material.uniforms.uTex.value;
+          const tex = new THREE.Texture(bmp);
+          tex.flipY = false;
+          tex.anisotropy = 8;
+          tex.onUpdate = () => { bmp.close?.(); tex.onUpdate = null; };
+          tex.needsUpdate = true;
+          R?.initTexture(tex);
+          m.material.uniforms.uTex.value = tex;
+          m.userData.hazir = true;
+          if (eskiTex && eskiTex !== tex) {
+            for (const [k, v] of urlDokuCache) { if (v.tex === eskiTex) urlDokuCache.delete(k); }
+            eskiTex.dispose();
+          }
+        })
+        .catch(() => {});
+      return true;
     },
     adaListesiAl() {
       return haritaCfg.adalar.map(([x, z, r], i) => {

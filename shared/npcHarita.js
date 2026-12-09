@@ -73,6 +73,7 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
     return kList.map((kdIdx, i) => {
       const kd = aile.kademeler[kdIdx];
       const [sx, sz, sr] = map1Sektorler[(i * 2 + aIdx) % map1Sektorler.length];
+      const kizilbasLiman = aile.id === 'kizilbas' && Number.isFinite(aile.limanX) && Number.isFinite(aile.limanZ);
       return {
         id: `offline_${aile.id}_${i}`,
         sv: kd.sv, ad: kd.ad, tip: kd.tip,
@@ -82,8 +83,8 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
         gulleIkmal: kd.gulleIkmal || 12, muhimmat: kd.muhimmat || 'demir',
         offlineOnly: true,
         serbestGez: true, agresifGorus: 118, bolgeOran: 0.52,
-        bolgeX: sx, bolgeZ: sz, bolgeR: sr,
-        dogusX: sx, dogusZ: sz, dogusMinR: 12, dogusMaxR: 48,
+        bolgeX: kizilbasLiman ? aile.merkezX : sx, bolgeZ: kizilbasLiman ? aile.merkezZ : sz, bolgeR: kizilbasLiman ? 240 : sr,
+        dogusX: kizilbasLiman ? aile.limanX : sx, dogusZ: kizilbasLiman ? aile.limanZ : sz, dogusMinR: kizilbasLiman ? 6 : 12, dogusMaxR: kizilbasLiman ? 26 : 48,
         evX: aile.merkezX, evZ: aile.merkezZ,
         minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR
       };

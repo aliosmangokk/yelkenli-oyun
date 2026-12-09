@@ -352,3 +352,24 @@ declare module "*shared/balik.js" {
   export function avEngeli(s: any, ambar: any): string;
   export function suruHavuzuKur(kacin?: any[]): any;
 }
+
+declare module "*shared/kizilbasKale.js" {
+  export const KIZILBAS_ADA_IDX: number;
+  export const KIZILBAS_KALE_ID: string;
+  export const KIZILBAS_MERKEZ: { x: number; z: number; genislik: number; en: number; boy: number; ayna: boolean };
+  export const KIZILBAS_LIMAN: { x: number; z: number; cikisH: number };
+  export const KIZILBAS_KULELER: Array<{ id: string; ad: string; u: number; v: number; y0: number; minSv: number }>;
+  export const KIZILBAS_VURUS_NOKTALARI: Array<{ u: number; v: number }>;
+  export const KIZILBAS_SEVIYELER: Array<{
+    sv: number; ad: string; kisa: string; url: string;
+    maxHp: number; menzil: number; hasar: number; atisAralik: number;
+    topSayi: number; muhimmat: string; yukseltmeGerek: number; renk: string;
+  }>;
+  export const KIZILBAS_SEVIYE_URLS: string[];
+  export const KIZILBAS_KUSATMA_NOKTALARI: Array<{ x: number; z: number }>;
+  export function kizilbasUvDunya(u: number, v: number, y0?: number, merkez?: any): { x: number; y: number; z: number };
+  export function kizilbasSeviyeBilgi(sv?: number): typeof KIZILBAS_SEVIYELER[number];
+  export function kizilbasKulePoz(sv?: number, sira?: number, merkez?: any): { id: string; ad: string; u: number; v: number; y0: number; minSv: number; x: number; y: number; z: number };
+  export function kizilbasVurusNoktasi(sira?: number, merkez?: any): { x: number; y: number; z: number };
+  export function kizilbasEtiketPoz(merkez?: any): { x: number; y: number; z: number };
+}

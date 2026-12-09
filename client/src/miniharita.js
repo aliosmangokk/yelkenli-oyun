@@ -157,7 +157,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false, kizilbasKale = null }) {
     g.drawImage(statikCv, 0, 0);
     const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
     gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
@@ -260,6 +260,33 @@ export function miniharitaKur({ canvas, tiklandi }) {
     }
 
     // Oyuncunun görüş / sis ufuk çemberi
+    // Map 1: Kızılbaş Kalesi canlı seviye & kuşatma göstergesi
+    if (aktifHaritaId === 'map1' && kizilbasKale) {
+      const kAile = aileBul('kizilbas');
+      if (kAile) {
+        const kx = mx(kAile.merkezX), ky = my(kAile.merkezZ);
+        if (kizilbasKale.saldiriAltinda && kizilbasKale.sv > 0) {
+          const nabiz = 0.5 + 0.5 * Math.sin((t || 0) * 6.5);
+          g.save();
+          g.beginPath();
+          g.arc(kx, ky, (8.5 + nabiz * 5.5) * K, 0, 6.283);
+          g.strokeStyle = `rgba(255,68,48,${(0.95 - nabiz * 0.55).toFixed(2)})`;
+          g.lineWidth = 1.6 * K;
+          g.stroke();
+          g.restore();
+        }
+        g.save();
+        g.beginPath(); g.arc(kx, ky, 7.2 * K, 0, 6.283);
+        g.fillStyle = kizilbasKale.sv === 0 ? '#241312' : '#1b0908'; g.fill();
+        g.lineWidth = 1.6 * K;
+        g.strokeStyle = kizilbasKale.sv === 0 ? '#8c6860' : '#ff4838'; g.stroke();
+        g.fillStyle = kizilbasKale.sv === 0 ? '#b89488' : '#ffd8b0';
+        g.font = `700 ${6.8 * K}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(kizilbasKale.sv === 0 ? '✕' : `K${kizilbasKale.sv}`, kx, ky + 0.4 * K);
+        g.restore();
+      }
+    }
+
     const ox = mx(oyuncu.x), oy = my(oyuncu.z);
     const gorPx = Math.max(12 * K, (etkinR / YARICAP) * R);
 

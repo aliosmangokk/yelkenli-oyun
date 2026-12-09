@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = '3.9.30';
+export const ISTEMCI_SURUM = '3.9.31';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -82,6 +82,8 @@ export function agKur({
   haritaParcaGeldi,
   kuzeyOlayGeldi,
   kuzeyDurumGeldi,
+  kaleDurumGeldi,
+  kaleOlayGeldi,
   durumDegisti
 }) {
   let room = null;
@@ -139,6 +141,21 @@ export function agKur({
       r.state.listen('auroraAktif', kuzeyBildir);
       r.state.listen('buzTaciSahip', kuzeyBildir);
       r.state.listen('harita', kuzeyBildir);
+      const kaleBildir = () => {
+        if (!gecerliMi()) return;
+        kaleDurumGeldi?.({
+          sv: r.state.kizilbasSv ?? 1,
+          hp: r.state.kizilbasHp ?? 900,
+          maxHp: r.state.kizilbasMaxHp ?? 900,
+          ilerleme: r.state.kizilbasIlerleme ?? 0,
+          saldiriAltinda: !!r.state.kizilbasSaldiriAltinda
+        });
+      };
+      r.state.listen('kizilbasSv', kaleBildir);
+      r.state.listen('kizilbasHp', kaleBildir);
+      r.state.listen('kizilbasMaxHp', kaleBildir);
+      r.state.listen('kizilbasIlerleme', kaleBildir);
+      r.state.listen('kizilbasSaldiriAltinda', kaleBildir);
       r.state.listen('pvpLiderId', v => { if (gecerliMi()) pvpLiderGeldi?.(v || ''); });
       pvpLiderGeldi?.(r.state.pvpLiderId || '');
 
@@ -319,6 +336,7 @@ export function agKur({
       r.onMessage('canli_guncelle', m => { if (gecerliMi()) canliGuncelleGeldi?.(m); });
       r.onMessage('harita_parca', m => { if (gecerliMi()) haritaParcaGeldi?.(m); });
       r.onMessage('kuzey_olay', m => { if (gecerliMi()) kuzeyOlayGeldi?.(m); });
+      r.onMessage('kale_olay', m => { if (gecerliMi()) kaleOlayGeldi?.(m); });
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});

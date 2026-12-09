@@ -6,6 +6,10 @@ import {
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl
 } from '../../shared/sim.js';
 import { haritaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import {
+  KIZILBAS_ADA_IDX, KIZILBAS_KALE_ID, KIZILBAS_MERKEZ, KIZILBAS_LIMAN, KIZILBAS_KUSATMA_NOKTALARI,
+  kizilbasSeviyeBilgi, kizilbasKulePoz, kizilbasVurusNoktasi, kizilbasEtiketPoz, kizilbasKaledeMi
+} from '../../shared/kizilbasKale.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { haritaNpcTanimlari } from '../../shared/npcHarita.js';
 import {
@@ -37,7 +41,7 @@ import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
-import { balikcilikKur } from './balikcilik.js';
+// (Balıkçılık yerelde geçici olarak devre dışı)
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 
@@ -82,6 +86,319 @@ const oyuncu = yeniGemi({ ...LIMAN.baslangic });
 let T = 0, fr = 0, mhSonT = -1;
 let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
+
+// ---- Map 1: Kara Kanlı Kızılbaşlar Seviyeli Ada Kalesi, Savunma Kuleleri & Kara Lotus Kuşatması ----
+const kizilbasKale = {
+  sv: 1,
+  hp: 900,
+  maxHp: 900,
+  ilerleme: 0,
+  saldiriAltinda: false,
+  sonHasarMs: 0,
+  dokuHazir: false,
+  kuleCd: 1.8,
+  kuleSira: 0,
+  vurusSira: 0,
+  baskinCd: 16,
+  ikmalCd: 10,
+  offTik: 0,
+  dumanTik: 0
+};
+const kizilbasKaleHedef = {
+  id: KIZILBAS_KALE_ID,
+  ad: 'Kızılbaş Limanı · Sv.1',
+  kaleMi: true,
+  pvp: false,
+  aoiAktif: true,
+  aileId: 'kizilbas',
+  s: { x: KIZILBAS_MERKEZ.x, z: KIZILBAS_MERKEZ.z, h: 0, v: 0, hp: 900, maxHp: 900, tip: 'kale', gemiOlcek: 2.0, saldiriSure: 0 },
+  mesh: { position: new THREE.Vector3(KIZILBAS_MERKEZ.x, 6, KIZILBAS_MERKEZ.z) }
+};
+function kizilbasKaleHedefTazele() {
+  const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
+  kizilbasKaleHedef.ad = cfg.ad;
+  kizilbasKaleHedef.s.hp = kizilbasKale.sv > 0 ? kizilbasKale.hp : 0;
+  kizilbasKaleHedef.s.maxHp = Math.max(1, kizilbasKale.maxHp || cfg.maxHp || 900);
+  // Oyuncuya en yakın sur/kule noktası (~72m dış duvar) → açık denizden tüm toplarla menzile rahatça girer!
+  const dx = oyuncu.x - KIZILBAS_MERKEZ.x, dz = oyuncu.z - KIZILBAS_MERKEZ.z;
+  const d = Math.hypot(dx, dz) || 1;
+  kizilbasKaleHedef.s.x = KIZILBAS_MERKEZ.x + (dx / d) * 72;
+  kizilbasKaleHedef.s.z = KIZILBAS_MERKEZ.z + (dz / d) * 72;
+  kizilbasKaleHedef.mesh.position.set(kizilbasKaleHedef.s.x, 6, kizilbasKaleHedef.s.z);
+}
+const kbEl = document.getElementById('kizilbas-kale-etiket');
+const kbAdEl = document.getElementById('kb-ad');
+const kbSvEl = document.getElementById('kb-sv');
+const kbHpBarEl = document.getElementById('kb-hp-bar');
+const kbHpDolguEl = document.getElementById('kb-hp-dolgu');
+const kbHpYaziEl = document.getElementById('kb-hp-yazi');
+const kbIlSatirEl = document.getElementById('kb-il-satir');
+const kbIlYaziEl = document.getElementById('kb-il-yazi');
+const kbIlDolguEl = document.getElementById('kb-il-dolgu');
+const _kbProj = new THREE.Vector3();
+kbEl?.addEventListener('click', e => {
+  e.stopPropagation();
+  if (aktifHaritaId !== 'map1' || kizilbasKale.sv <= 0 || kizilbasKale.hp <= 0 || oyuncu.hp <= 0) return;
+  kizilbasKaleHedefTazele();
+  isaretDusman = kizilbasKaleHedef;
+  isaretP = null;
+  isaret.kilitTikla(T);
+  const mes = Math.round(Math.hypot(kizilbasKaleHedef.s.x - oyuncu.x, kizilbasKaleHedef.s.z - oyuncu.z));
+  bildirim = `🏯 ${kizilbasKaleHedef.ad} hedeflendi (${mes}m) · Ateş için [SPACE]`;
+  bildirimSure = 1.8;
+  ses.isaret();
+  if (spaceSaldiriAktif) otoSaldiriSunucuSenkron();
+});
+
+let kbSonImza = '';
+function kizilbasKaleOfflineHasar(dmg, saldiranTip, saldiranId, px, pz) {
+  if (aktifHaritaId !== 'map1' || kizilbasKale.sv <= 0 || kizilbasKale.hp <= 0) return;
+  const onceki = kizilbasKale.hp;
+  const gercek = Math.max(1, Math.round(dmg));
+  kizilbasKale.hp = Math.max(0, kizilbasKale.hp - gercek);
+  kizilbasKale.sonHasarMs = Date.now();
+  kizilbasKale.saldiriAltinda = true;
+  kizilbasKaleHedefTazele();
+  hasarEkrana(`-${gercek}`, px, 14, pz, { renk: saldiranTip === 'oyuncu' ? '#ffe09a' : '#ffbfa0' });
+  if (kizilbasKale.hp <= 0 && onceki > 0) {
+    const oncekiSv = kizilbasKale.sv;
+    kizilbasKale.sv = 0;
+    kizilbasKale.hp = 0;
+    kizilbasKale.maxHp = 0;
+    kizilbasKale.ilerleme = 0;
+    kizilbasKale.baskinCd = 42;
+    kizilbasKaleHedefTazele();
+    dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, 0);
+    if (isaretDusman === kizilbasKaleHedef) { isaretDusman = null; spaceSaldiriKapat(); }
+    for (const d of dusmanlar) {
+      if (d.baskinKale) { d.baskinKale = false; d.s.gorevX = undefined; d.s.gorevZ = undefined; }
+    }
+    for (let i = 0; i < 4; i++) {
+      const vn = kizilbasVurusNoktasi(i);
+      setTimeout(() => {
+        fx.patlama(new THREE.Vector3(vn.x, 7, vn.z), T, 2.6);
+        const sv = sesG(vn.x, vn.z);
+        if (sv > 0.04) ses.batma(sv);
+      }, i * 240);
+    }
+    ganimetBildir(`💥 ${saldiranTip === 'oyuncu' ? 'Sen' : 'Kara Lotus Filosu'}, Kızılbaş Kalesi'ni (Sv.${oncekiSv}) yerle bir etti!`, '#ff785c');
+    if (saldiranTip === 'oyuncu') {
+      profil.veri.altin += 900 + oncekiSv * 550;
+      profil.xpEkle(260 + oncekiSv * 140);
+      profil.kaydet(); ekonomiUiGuncelle();
+    }
+  }
+}
+
+function kizilbasKaleGuncelle(t, dt) {
+  if (aktifHaritaId !== 'map1') {
+    if (kbEl && kbEl.style.display !== 'none') kbEl.style.display = 'none';
+    return;
+  }
+  const simdi = Date.now();
+  if (!ag.bagli) {
+    kizilbasKale.saldiriAltinda = (simdi - kizilbasKale.sonHasarMs) < 10000;
+    // 1) Çevrimdışı 1 Hz kale yükseltme (Kızılbaş gemileri) + Kara Lotus kuşatma baskınları
+    kizilbasKale.offTik += dt;
+    if (kizilbasKale.offTik >= 1.0) {
+      kizilbasKale.offTik -= 1.0;
+      const canliKizil = dusmanlar.filter(d => d.aileId === 'kizilbas' && d.s.hp > 0);
+      const canliLotus = dusmanlar.filter(d => d.aileId === 'lotus' && d.s.hp > 0);
+
+      for (const d of canliKizil) {
+        if (!d.ikmalKale) continue;
+        if (Math.hypot(d.s.x - KIZILBAS_LIMAN.x, d.s.z - KIZILBAS_LIMAN.z) <= 68) {
+          d.ikmalKale = false; d.s.gorevX = undefined; d.s.gorevZ = undefined;
+          if (kizilbasKale.sv >= 1 && kizilbasKale.hp < kizilbasKale.maxHp) {
+            kizilbasKale.hp = Math.min(kizilbasKale.maxHp, kizilbasKale.hp + Math.round(kizilbasKale.maxHp * 0.16));
+            npcBalonGoster(d.id, '🔨 Kalede surlar onarıldı!', '#ff8a5c', 3.0);
+          } else if (kizilbasKale.sv < 4) {
+            kizilbasKale.ilerleme = Math.min(100, kizilbasKale.ilerleme + 28);
+            npcBalonGoster(d.id, kizilbasKale.sv === 0 ? '⚓ Harabeye kereste taşındı!' : `⚓ Kaleye malzeme ulaştı! (%${Math.round(kizilbasKale.ilerleme)})`, '#ffb86c', 3.0);
+          }
+        }
+      }
+
+      if (!kizilbasKale.saldiriAltinda && (kizilbasKale.sv < 4 || kizilbasKale.hp < kizilbasKale.maxHp)) {
+        const yakinK = canliKizil.filter(d => Math.hypot(d.s.x - KIZILBAS_MERKEZ.x, d.s.z - KIZILBAS_MERKEZ.z) < 260).length;
+        if (yakinK > 0) {
+          if (kizilbasKale.sv >= 1 && kizilbasKale.hp < kizilbasKale.maxHp) {
+            kizilbasKale.hp = Math.min(kizilbasKale.maxHp, kizilbasKale.hp + 12 * Math.min(3, yakinK));
+          } else if (kizilbasKale.sv < 4) {
+            kizilbasKale.ilerleme = Math.min(100, kizilbasKale.ilerleme + 1.5 * Math.min(3, yakinK));
+          }
+        }
+        kizilbasKale.ikmalCd -= 1;
+        if (kizilbasKale.ikmalCd <= 0 && !canliKizil.some(d => d.ikmalKale)) {
+          const aday = canliKizil[0];
+          if (aday) {
+            aday.ikmalKale = true;
+            aday.s.gorevX = KIZILBAS_LIMAN.x; aday.s.gorevZ = KIZILBAS_LIMAN.z;
+            aday.s.wx = KIZILBAS_LIMAN.x; aday.s.wz = KIZILBAS_LIMAN.z; aday.s.wt = 2.0;
+            kizilbasKale.ikmalCd = 14;
+          }
+        }
+      }
+
+      if (kizilbasKale.sv < 4 && kizilbasKale.ilerleme >= 100) {
+        kizilbasKale.ilerleme = 0;
+        kizilbasKale.sv = Math.min(4, kizilbasKale.sv + 1);
+        const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
+        kizilbasKale.maxHp = cfg.maxHp;
+        kizilbasKale.hp = cfg.maxHp;
+        kizilbasKaleHedefTazele();
+        dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
+        fx.gemiDogus?.(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 0xffb84a, 2.4);
+        if (Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z) < 380) ses.seviye();
+        ganimetBildir(kizilbasKale.sv === 1 ? '🏰 Kızılbaş gemileri kalelerini yeniden inşa etti! (Sv.1)' : `🏰 Kızılbaş Kalesi Seviye ${kizilbasKale.sv}'e yükseldi!`, '#ffd478');
+      }
+
+      // Kara Lotus kuşatma baskını
+      const baskincilar = canliLotus.filter(d => d.baskinKale);
+      if (kizilbasKale.sv > 0 && baskincilar.length === 0) {
+        kizilbasKale.baskinCd -= 1;
+        if (kizilbasKale.baskinCd <= 0 && canliLotus.length >= 2) {
+          canliLotus.slice(0, 2).forEach((d, idx) => {
+            d.baskinKale = true;
+            d.baskinAtisCd = 1.2 + idx * 0.5;
+            const pt = KIZILBAS_KUSATMA_NOKTALARI[idx % KIZILBAS_KUSATMA_NOKTALARI.length];
+            d.s.gorevX = pt.x; d.s.gorevZ = pt.z; d.s.wx = pt.x; d.s.wz = pt.z; d.s.wt = 2.0;
+          });
+          npcBalonGoster(canliLotus[0].id, '⚔️ Kara Lotus baskını! Kızılbaş Kalesi\'ni yıkın!', '#c4ccd8', 3.4);
+          kizilbasKale.baskinCd = 44;
+        }
+      }
+    }
+
+    // 2) Çevrimdışı Kara Lotus baskıncılarının kaleye ateşi
+    if (kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+      for (const d of dusmanlar) {
+        if (!d.baskinKale || d.s.hp <= 0) continue;
+        if (Math.hypot(d.s.x - KIZILBAS_MERKEZ.x, d.s.z - KIZILBAS_MERKEZ.z) > 195) continue;
+        d.baskinAtisCd = (d.baskinAtisCd ?? 1.5) - dt;
+        if (d.baskinAtisCd <= 0) {
+          const vn = kizilbasVurusNoktasi(kizilbasKale.vurusSira++);
+          const dx = vn.x - d.s.x, dz = vn.z - d.s.z, dist = Math.max(14, Math.hypot(dx, dz));
+          const ft = Math.max(0.75, Math.min(1.35, 0.72 + dist / 155));
+          const gList = [0, 1].map(i => ({
+            ox: d.s.x, oz: d.s.z, px: vn.x + (Math.random() - 0.5) * 9, pz: vn.z + (Math.random() - 0.5) * 9,
+            h: 6.8 + dist * 0.055, t: -i * 0.12, ft, dx: dx / dist, dz: dz / dist, off: 0, sg: 1,
+            muhimmat: 'demir', agir: false, sahip: 'e', dusmanAtisi: true,
+            hasar: Math.max(10, Math.round((d.s.bazHasar || 12) * 1.45)),
+            hedefTip: 'kale', hedefId: KIZILBAS_KALE_ID
+          }));
+          gulleEkle(gList, d.mesh.position.y + 2.2, d);
+          d.baskinAtisCd = 3.2;
+        }
+      }
+
+      // 3) Çevrimdışı Kızılbaş Kalesi Savunma Kuleleri Ateşi
+      kizilbasKale.kuleCd -= dt;
+      if (kizilbasKale.kuleCd <= 0) {
+        const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
+        let hedefTip = '', hedefId = '', hedefS = null, enD = cfg.menzil;
+        for (const d of dusmanlar) {
+          if (d.aileId !== 'lotus' || d.s.hp <= 0) continue;
+          const dm = Math.hypot(d.s.x - KIZILBAS_MERKEZ.x, d.s.z - KIZILBAS_MERKEZ.z);
+          if (dm <= enD) { enD = dm; hedefTip = 'npc'; hedefId = d.id; hedefS = d.s; }
+        }
+        if (!hedefS && oyuncu.hp > 0 && !balikcilik.avda && !limanda(oyuncu.x, oyuncu.z)) {
+          const dm = Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z);
+          if (dm <= cfg.menzil * 0.92) { hedefTip = 'oyuncu'; hedefId = 'ben'; hedefS = oyuncu; }
+        }
+        if (hedefS) {
+          const kule = kizilbasKulePoz(cfg.sv, kizilbasKale.kuleSira++);
+          const dx = hedefS.x - kule.x, dz = hedefS.z - kule.z, dist = Math.max(12, Math.hypot(dx, dz));
+          const ft = Math.max(0.72, Math.min(1.38, 0.68 + dist / 165));
+          const adet = Math.max(1, cfg.topSayi || 1);
+          const gList = [];
+          for (let i = 0; i < adet; i++) {
+            const vur = Math.random() < 0.86;
+            const sapX = vur ? (Math.random() - 0.5) * 3.2 : (Math.random() < 0.5 ? -7 : 7);
+            const sapZ = vur ? (Math.random() - 0.5) * 3.2 : (Math.random() < 0.5 ? -7 : 7);
+            gList.push({
+              ox: kule.x, oz: kule.z, px: hedefS.x + sapX, pz: hedefS.z + sapZ, sapX, sapZ,
+              h: 7.5 + dist * 0.065, t: -i * 0.11, ft, dx: dx / dist, dz: dz / dist, off: 0, sg: 1,
+              muhimmat: cfg.muhimmat, agir: cfg.sv >= 3, sahip: 'kale', dusmanAtisi: true,
+              hasar: cfg.hasar, hedefTip, hedefId
+            });
+          }
+          gulleEkle(gList, kule.y, null);
+          kizilbasKale.kuleCd = cfg.atisAralik;
+        } else {
+          kizilbasKale.kuleCd = 0.4;
+        }
+      }
+    }
+  }
+
+  // Yıkılmış (Sv.0) veya ağır hasarlı kaleden yükselen ortam dumanı & kor (Zero-GC fx.puf)
+  const kaleMes = Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z);
+  if (kaleMes < 390 && (kizilbasKale.sv === 0 || (kizilbasKale.maxHp > 0 && kizilbasKale.hp < kizilbasKale.maxHp * 0.45))) {
+    kizilbasKale.dumanTik += dt;
+    if (kizilbasKale.dumanTik >= (kizilbasKale.sv === 0 ? 0.16 : 0.24)) {
+      kizilbasKale.dumanTik = 0;
+      const vn = kizilbasVurusNoktasi(Math.floor(Math.random() * 5));
+      fx.puf(vn.x + (Math.random() - 0.5) * 14, 7 + Math.random() * 4, vn.z + (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 1.4, 3.2 + Math.random() * 2.2, -1.2, 0x262120, 4.6, 2.2, 0, 1.35, false);
+      if (Math.random() < 0.45) {
+        fx.puf(vn.x + (Math.random() - 0.5) * 10, 6.5, vn.z + (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 1.8, 4.5, -0.8, 0xff6a2a, 1.8, 0.9, 0, 0.4, true);
+      }
+    }
+  }
+
+  // Dünya-uzayı Kale Seviye, Can & Yükseltme Etiketi (#kizilbas-kale-etiket)
+  if (!kbEl) return;
+  const goster = !env.acik && !tersane.acik && kaleMes < 420;
+  if (!goster) {
+    if (kbEl.style.display !== 'none') kbEl.style.display = 'none';
+    return;
+  }
+  const ep = kizilbasEtiketPoz();
+  _kbProj.set(ep.x, ep.y, ep.z).project(C);
+  if (_kbProj.z > 1 || _kbProj.x < -1.1 || _kbProj.x > 1.1 || _kbProj.y < -1.1 || _kbProj.y > 1.1) {
+    if (kbEl.style.display !== 'none') kbEl.style.display = 'none';
+    return;
+  }
+  const sx = (_kbProj.x * 0.5 + 0.5) * innerWidth;
+  const sy = Math.max(62, (1 - _kbProj.y) * 0.5 * innerHeight - 6);
+  if (kbEl.style.display !== 'block') kbEl.style.display = 'block';
+  if (Math.abs(sx - (kizilbasKale._sonSx ?? -999)) >= 0.5 || Math.abs(sy - (kizilbasKale._sonSy ?? -999)) >= 0.5) {
+    kizilbasKale._sonSx = sx;
+    kizilbasKale._sonSy = sy;
+    kbEl.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0) translate(-50%,-100%)`;
+  }
+  kizilbasKaleHedefTazele();
+
+  const kilit = isaretDusman === kizilbasKaleHedef;
+  const imza = `${kizilbasKale.sv}|${Math.round(kizilbasKale.hp)}|${Math.round(kizilbasKale.maxHp)}|${Math.round(kizilbasKale.ilerleme)}|${kizilbasKale.saldiriAltinda ? 1 : 0}|${kilit ? 1 : 0}`;
+  if (imza !== kbSonImza) {
+    kbSonImza = imza;
+    const cfg = kizilbasSeviyeBilgi(kizilbasKale.sv);
+    kbEl.classList.toggle('yikik', kizilbasKale.sv === 0);
+    kbEl.classList.toggle('saldiri', kizilbasKale.saldiriAltinda && kizilbasKale.sv > 0);
+    kbEl.classList.toggle('kilitli', kilit);
+    kbAdEl.textContent = kizilbasKale.sv === 0 ? '🔥 Kızılbaş Harabesi' : `🏯 ${cfg.ad.split('·')[0].trim()}`;
+    kbSvEl.textContent = cfg.kisa;
+    if (kizilbasKale.sv === 0) {
+      kbHpBarEl.style.display = 'none';
+      kbIlSatirEl.style.display = 'flex';
+      kbIlYaziEl.textContent = `🔨 Yeniden İnşa %${Math.round(kizilbasKale.ilerleme)}`;
+      kbIlDolguEl.style.width = `${Math.round(kizilbasKale.ilerleme)}%`;
+    } else {
+      kbHpBarEl.style.display = 'block';
+      const yuzde = Math.max(0, Math.min(100, (kizilbasKale.hp / Math.max(1, kizilbasKale.maxHp)) * 100));
+      kbHpDolguEl.style.width = `${yuzde.toFixed(1)}%`;
+      kbHpYaziEl.textContent = `${Math.round(kizilbasKale.hp)} / ${Math.round(kizilbasKale.maxHp)}`;
+      if (kizilbasKale.sv < 4) {
+        kbIlSatirEl.style.display = 'flex';
+        kbIlYaziEl.textContent = `🔨 Sv.${kizilbasKale.sv + 1} %${Math.round(kizilbasKale.ilerleme)}`;
+        kbIlDolguEl.style.width = `${Math.round(kizilbasKale.ilerleme)}%`;
+      } else {
+        kbIlSatirEl.style.display = 'none';
+      }
+    }
+  }
+}
 
 const ganimetToast = document.getElementById('ganimet-toast');
 let toastZaman = null;
@@ -817,17 +1134,25 @@ const filoPanel = filoPanelKur({
 
 function durumSimdiYolla() { ag?.ekipmanYolla(ekipmanPaketi()); }
 
-// ---- Balıkçılık: serpme ağ avı, ambar ve Balık Pazarı ----
-const balikcilik = balikcilikKur({
-  sahne: S, kamera: C, oyuncu, profil, uzakOyuncular, ses, bildir: ganimetBildir,
-  agAl: () => ag,
-  buzGecidiAl: () => haritaBul(aktifHaritaId).buzGecidi,
-  ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); },
-  seferiDurdur: () => { if (spaceSaldiriAktif) spaceSaldiriKapat(); otoSaldiriHedef = null; otoYaklasimAktif = false; girdi.durum.sagBasili = false; hedef = null; },
-  yakinlikAl: () => yakinlik, yakinlikVer: y => { yakinlik = y; },
-  digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); },
-  panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik || filoPanel.acik
-});
+// ---- Balıkçılık yerelde kapalı (0 CPU / 0 GPU / 0 gölge yükü) ----
+const balikcilik = {
+  avda: false,
+  acik: false,
+  suruler: [],
+  girisBilgisi: () => ({}),
+  npcHedefi: () => oyuncu,
+  adim() {},
+  tus() {},
+  kapat() {},
+  demirAl() {},
+  baglantiDegisti() {},
+  haritaDegisti() {},
+  olay() {},
+  uzakOlay() {},
+  surulerGeldi() {},
+  satildi() {},
+  ambarGeldi() {}
+};
 
 ag = agKur({
   baslangicSecenek: () => ({ ...ekipmanPaketi(), ...filoGirisBilgisi(profil), ...balikcilik.girisBilgisi() }),
@@ -1053,6 +1378,9 @@ ag = agKur({
       if (m.yan < 0) u.s.recoilRollV = (u.s.recoilRollV || 0) + 2.1;
       else if (m.yan > 0) u.s.recoilRollV = (u.s.recoilRollV || 0) - 2.1;
       else u.s.recoilPitchV = (u.s.recoilPitchV || 0) + 1.5;
+    } else if (m.aticiTip === 'kale') {
+      kaynak = null;
+      y0 = Number(m.kuleY0) || 12;
     } else if (m.aticiTip === 'npc') {
       const d = dusmanById.get(m.aticiId);
       if (!d || d.s.hp <= 0) return;
@@ -1081,7 +1409,7 @@ ag = agKur({
       agir: !!g.agir,
       barutlu: !!m.barutlu,
       sahip: 'srv',
-      dusmanAtisi: m.aticiTip === 'npc',
+      dusmanAtisi: m.aticiTip === 'npc' || m.aticiTip === 'kale',
       sid: m.sid || 0,
       cikti: false
     }));
@@ -1127,6 +1455,29 @@ ag = agKur({
     const benVurdum = m.saldiranId && m.saldiranId === ag.id;
     const benYedim = m.hedefTip === 'oyuncu' && m.hedefId === ag.id;
     const hRenk = m.mayin ? '#ff7840' : m.yanma ? '#ff8a38' : m.muhimmat === 'alev' ? '#ff9c4a' : m.muhimmat === 'zincir' ? '#86d8ff' : '#f7ebd0';
+
+    if (m.hedefTip === 'kale' && m.hedefId === KIZILBAS_KALE_ID) {
+      kizilbasKale.hp = Math.max(0, Number(m.yeniHp) || 0);
+      if (m.maxHp > 0) kizilbasKale.maxHp = Number(m.maxHp);
+      if (typeof m.sv === 'number') kizilbasKale.sv = m.sv;
+      kizilbasKale.sonHasarMs = Date.now();
+      kizilbasKale.saldiriAltinda = true;
+      kizilbasKaleHedefTazele();
+      if (m.hasar > 0) {
+        if (benVurdum) {
+          topluHasarEkle(`ben|kale|${m.sid || 0}`, px, py + 11, pz, m.hasar, { kritik: !!m.kritik, barutlu: !!m.barutlu, renk: hRenk, hemen: kizilbasKale.hp <= 0 });
+          vurusCross(px, py + 3.5, pz, m.kritik ? 'kritik' : 'normal');
+          ses.vurusTik(!!m.kritik);
+        } else {
+          topluHasarEkle(`${m.saldiranId || 'l'}|kale|${m.sid || 0}`, px, py + 11, pz, m.hasar, { renk: '#ffbfa0', hemen: kizilbasKale.hp <= 0 });
+        }
+      }
+      if (kizilbasKale.hp <= 0 && isaretDusman === kizilbasKaleHedef) {
+        isaretDusman = null;
+        spaceSaldiriKapat();
+      }
+      return;
+    }
 
     if (m.hedefTip === 'npc') {
       const d = dusmanById.get(m.hedefId);
@@ -1494,6 +1845,55 @@ ag = agKur({
   filoDavetGeldi: m => filoPanel.davetGeldi(m),
   npcSeslenGeldi(m) {
     if (m?.npcId && m?.metin) npcBalonGoster(m.npcId, m.metin, m.renk || '#d4a756', m.sure || 3.4);
+  },
+  kaleDurumGeldi(d) {
+    if (!d) return;
+    const oncekiSv = kizilbasKale.sv;
+    kizilbasKale.sv = Math.max(0, Math.min(4, Math.round(Number(d.sv) || 0)));
+    kizilbasKale.hp = Math.max(0, Number(d.hp) || 0);
+    kizilbasKale.maxHp = Math.max(0, Number(d.maxHp) || 0);
+    kizilbasKale.ilerleme = Math.max(0, Math.min(100, Number(d.ilerleme) || 0));
+    kizilbasKale.saldiriAltinda = !!d.saldiriAltinda;
+    kizilbasKaleHedefTazele();
+    if (aktifHaritaId === 'map1' && (kizilbasKale.sv !== oncekiSv || !kizilbasKale.dokuHazir)) {
+      kizilbasKale.dokuHazir = true;
+      dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
+    }
+    if (kizilbasKale.sv === 0 && isaretDusman === kizilbasKaleHedef) {
+      isaretDusman = null;
+      spaceSaldiriKapat();
+    }
+  },
+  kaleOlayGeldi(m) {
+    if (!m || aktifHaritaId !== 'map1') return;
+    if (typeof m.sv === 'number') {
+      kizilbasKale.sv = Math.max(0, Math.min(4, m.sv));
+      kizilbasKale.hp = Math.max(0, Number(m.hp) || 0);
+      kizilbasKale.maxHp = Math.max(0, Number(m.maxHp) || 0);
+      kizilbasKale.ilerleme = Math.max(0, Math.min(100, Number(m.ilerleme) || 0));
+      kizilbasKaleHedefTazele();
+      dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
+    }
+    const dMes = Math.hypot(oyuncu.x - KIZILBAS_MERKEZ.x, oyuncu.z - KIZILBAS_MERKEZ.z);
+    if (m.tip === 'yikildi') {
+      if (isaretDusman === kizilbasKaleHedef) { isaretDusman = null; spaceSaldiriKapat(); }
+      for (let i = 0; i < 4; i++) {
+        const vn = kizilbasVurusNoktasi(i);
+        setTimeout(() => {
+          fx.patlama(new THREE.Vector3(vn.x, 7, vn.z), T, 2.7);
+          const sv = sesG(vn.x, vn.z);
+          if (sv > 0.04) ses.batma(sv);
+        }, i * 240);
+      }
+      if (dMes < 340) sarsit(1.05, 0.45);
+      if (m.mesaj) ganimetBildir(m.mesaj, '#ff785c');
+    } else if (m.tip === 'seviye' || m.tip === 'insa') {
+      fx.gemiDogus?.(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 0xffb84a, 2.4);
+      if (dMes < 380) ses.seviye();
+      if (m.mesaj) ganimetBildir(m.mesaj, '#ffd478');
+    } else if (m.tip === 'baskin') {
+      if (m.mesaj) ganimetBildir(m.mesaj, '#d4dce8');
+    }
   },
   canliGuncelleGeldi(m) {
     canliOzellestirmeIsle(m, true);
@@ -2398,6 +2798,8 @@ function haritaGecis(hedefHaritaId) {
   profil.haritaAyarla(aktifHaritaId);
   const hCfg = haritaBul(aktifHaritaId);
   dunya.haritaDegistir(aktifHaritaId);
+  kizilbasKale.dokuHazir = false;
+  if (aktifHaritaId === 'map1' && kizilbasKale.sv !== 1) dunya.adaSeviyeAyarla(KIZILBAS_ADA_IDX, kizilbasKale.sv);
   miniharita.haritaYenile(aktifHaritaId);
   tipiAktif = (aktifHaritaId === 'map2' && testOlayParam === 'tipi');
   auroraAktif = (aktifHaritaId === 'map2' && testOlayParam === 'geceyarisi');
@@ -3302,7 +3704,7 @@ function otoSaldiriSunucuSenkron() {
   }
   ag.otoSaldiriYolla({
     aktif: true,
-    hedefTip: isaretDusman.pvp ? 'oyuncu' : 'npc',
+    hedefTip: isaretDusman.kaleMi ? 'kale' : isaretDusman.pvp ? 'oyuncu' : 'npc',
     hedefId: isaretDusman.id,
     muhimmat: muh,
     barutAktif: etkinBarutAktifMi()
@@ -3461,6 +3863,12 @@ function fareAltindakiDusman(p) {
       if (dist < r && dist < enD) { enD = dist; enYakin = u; }
     }
   }
+  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+    if (kizilbasKaledeMi(p.x, p.z, kizilbasKale.sv)) {
+      kizilbasKaleHedefTazele();
+      enYakin = kizilbasKaleHedef;
+    }
+  }
   return enYakin;
 }
 
@@ -3493,6 +3901,12 @@ function yakinDusman(p) {
     if (benimGrupId && u.grupId && u.grupId === benimGrupId) continue;
     const dist = Math.hypot(u.s.x - p.x, u.s.z - p.z);
     if (dist < enD) { enD = dist; enYakin = u; }
+  }
+  if (!enYakin && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+    if (kizilbasKaledeMi(p.x, p.z, kizilbasKale.sv)) {
+      kizilbasKaleHedefTazele();
+      enYakin = kizilbasKaleHedef;
+    }
   }
   return enYakin;
 }
@@ -3665,7 +4079,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
       tx: +tx.toFixed(2),
       tz: +tz.toFixed(2),
       hedefId: kilitObj ? kilitObj.id : '',
-      hedefTip: kilitObj ? (kilitObj.pvp ? 'oyuncu' : 'npc') : '',
+      hedefTip: kilitObj ? (kilitObj.kaleMi ? 'kale' : kilitObj.pvp ? 'oyuncu' : 'npc') : '',
       muhimmat: muh,
       barutAktif: etkinBarutAktifMi(),
       kilitli: !!kilitObj
@@ -4414,6 +4828,7 @@ function adim(dt) {
   const hedefKonumBul = (tip, id) => {
     if (tip === 'oyuncu') return id === ag.id ? oyuncu : uzakOyuncular.get(id)?.s;
     if (tip === 'npc') return dusmanById.get(id)?.s;
+    if (tip === 'kale' && id === KIZILBAS_KALE_ID) { kizilbasKaleHedefTazele(); return kizilbasKaleHedef.s; }
     return null;
   };
   // 3D GLB gövde üzerindeki gerçek top lumbuzu kalibrasyonu (ilk kare çizilmeden önce çalışır → 0 kayma!)
@@ -4640,7 +5055,47 @@ function adim(dt) {
           break;
         }
       }
+      if (!r && !ag.bagli && aktifHaritaId === 'map1' && kizilbasKale.sv > 0 && kizilbasKale.hp > 0) {
+        const kaleMes = Math.hypot(p.x - KIZILBAS_MERKEZ.x, p.z - KIZILBAS_MERKEZ.z);
+        if (kaleMes < 82) {
+          r = 1;
+          const vurusDmg = Math.max(1, Math.round(B.sapmaHazir ? (B.hasar || AYAR.hasar) : hasarSapma(B.hasar || AYAR.hasar)));
+          kizilbasKaleOfflineHasar(vurusDmg, 'oyuncu', 'ben', p.x, p.z);
+        }
+      }
       const S0 = salvolar.get(B.sid); if (S0 && ++S0.inen >= S0.n) { salvolar.delete(B.sid); salvoBitti(S0); }
+    } else if (B.sahip === 'kale') {
+      // Çevrimdışı Kızılbaş Kulesi mermisi → Kara Lotus veya Oyuncu
+      if (kizilbasKale.sv <= 0 || kizilbasKale.hp <= 0) { fx.sicrama(p); return; }
+      const dmg = hasarSapma(B.hasar || 18);
+      if (B.hedefTip === 'npc' && B.hedefId) {
+        const d = dusmanById.get(B.hedefId);
+        if (d && d.s.hp > 0) {
+          const onceki = d.s.hp;
+          r = isabet(d.s, p.x, p.z, dmg, B.muhimmat, 0);
+          if (r === 1) {
+            d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
+            hasarEkrana(`-${Math.max(1, Math.round(onceki - d.s.hp))}`, d.s.x, d.mesh.position.y + 18, d.s.z, { renk: '#ffbfa0' });
+            if (d.s.hp <= 0) batti(d);
+          }
+        }
+      } else {
+        const oncekiOy = oyuncu.hp;
+        r = balikcilik.avda ? 0 : isabet(oyuncu, p.x, p.z, dmg, B.muhimmat, 0, false);
+        if (r === 2) oyuncuG.kalkan.vur();
+        else if (r === 1) {
+          const alinan = Math.max(1, Math.round(oncekiOy - oyuncu.hp));
+          topluHasarEkle(`kale|benOff|${B.sid || 0}`, oyuncu.x, ana.grup.position.y + 17, oyuncu.z, alinan, { tip: 'alinan', hemen: oyuncu.hp <= 0 });
+          oyuncuG.can.ciz(oyuncu.hp / (oyuncu.maxHp || 100)); fx.parla(ana.grup);
+          if (oyuncu.hp === 0) { topluSifaTemizle(); hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
+        }
+      }
+    } else if (B.hedefTip === 'kale' && B.hedefId === KIZILBAS_KALE_ID) {
+      // Çevrimdışı Kara Lotus baskıncısının Kızılbaş Kalesi'ne isabeti
+      if (kizilbasKale.sv > 0 && kizilbasKale.hp > 0 && (!B.kaynak || !B.kaynak.s || B.kaynak.s.hp > 0)) {
+        r = 1;
+        kizilbasKaleOfflineHasar(hasarSapma(B.hasar || 14), 'npc', B.kaynak?.id || 'lotus', p.x, p.z);
+      }
     } else {
       // Batan düşmanın havadaki mermisi asla hasar vermez!
       if (B.kaynak && B.kaynak.s && B.kaynak.s.hp <= 0) { fx.sicrama(p); return; }
@@ -4834,7 +5289,12 @@ function adim(dt) {
     u.kalkan.guncelle(s, uh, T, dt);
   }
   if (gorunurKaptanDegisti) grupPanelCiz();
-  if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
+  if (!isaretDusman || isaretDusman.s.hp <= 0) {
+    isaret.kilitGoster(null, 0, T);
+  } else if (isaretDusman === kizilbasKaleHedef) {
+    kizilbasKaleHedefTazele();
+    isaret.kilitGoster(kizilbasKaleHedef, dalga(kizilbasKaleHedef.s.x, kizilbasKaleHedef.s.z, T), T, spaceSaldiriAktif || otoSaldiriHedef === kizilbasKaleHedef);
+  }
   npcBalonlarGuncelle(dt);
   gorevVerici.guncelle();
   kralKatiliLonca.adim();
@@ -4850,6 +5310,7 @@ function adim(dt) {
   }
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt);
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
+  kizilbasKaleGuncelle(T, dt);
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1', yakinlik / UZAK);
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
@@ -4860,7 +5321,7 @@ function adim(dt) {
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
   // Mini harita: yalnız istemcide, zaten gelen AOI verisinden çizilir (sunucuya 0 paket). FPS'ten bağımsız 10 Hz; sekme gizliyken çizmez.
-  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler: balikcilik.suruler, t: T, gorusYaricap: sisBas, tipiAktif: tipiDaralt, gecitAcik }); }
+  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler: balikcilik.suruler, t: T, gorusYaricap: sisBas, tipiAktif: tipiDaralt, gecitAcik, kizilbasKale: aktifHaritaId === 'map1' ? kizilbasKale : null }); }
   if (bildirimSure > 0) bildirimSure -= dt;
   fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .08;
   if (fr % 8 === 0) {
