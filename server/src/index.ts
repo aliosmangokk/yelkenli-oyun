@@ -10,6 +10,7 @@ import {
   canliOzellestirmeAl, canliAnaElitKaydet, canliAnaElitSifirla,
   canliElitYelkenKaydet, canliYelkenDosyaYolu
 } from './canliOzellestirme.js';
+import { geriBildirimListele, geriBildirimHtml } from './geriBildirim.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIZIN = path.resolve(__dirname, '../../dist');
@@ -129,6 +130,19 @@ const httpServer = http.createServer((req, res) => {
       'Access-Control-Allow-Origin': '*'
     });
     fs.createReadStream(yol).pipe(res);
+    return;
+  }
+
+  if (u === '/api/geri-bildirimler' && req.method === 'GET') {
+    if (!atolyeYetkiKontrol(req, res)) return;
+    const kayitlar = geriBildirimListele();
+    jsonYanit(res, 200, { ok: true, toplam: kayitlar.length, kayitlar });
+    return;
+  }
+  if (u === '/geri-bildirimler' && req.method === 'GET') {
+    if (!atolyeYetkiKontrol(req, res)) return;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(geriBildirimHtml());
     return;
   }
 

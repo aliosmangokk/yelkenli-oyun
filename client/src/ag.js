@@ -2,7 +2,7 @@ import { Client } from 'colyseus.js';
 
 // Faz 3+4 (v3.2.0): 20 Hz Colyseus (TypeScript) Sunucu-Yetkili Ortak Dünya + Uzamsal Izgara AOI Senkronu!
 // Sunucu kapalıysa sessizce yerel tek oyunculu modda devam eder.
-export const ISTEMCI_SURUM = 'Return V1.1';
+export const ISTEMCI_SURUM = 'Return V1.2';
 
 function kaptanProfilCikar(k, id) {
   return {
@@ -76,6 +76,8 @@ export function agKur({
   sohbetGecmisGeldi,
   sohbetCevrimiciGeldi,
   sohbetUyariGeldi,
+  geriBildirimOkGeldi,
+  geriBildirimHataGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
   haritaParcaGeldi,
@@ -309,6 +311,8 @@ export function agKur({
       r.onMessage('sohbet_gecmis', m => { if (gecerliMi()) sohbetGecmisGeldi?.(m); });
       r.onMessage('sohbet_cevrimici', m => { if (gecerliMi()) sohbetCevrimiciGeldi?.(m); });
       r.onMessage('sohbet_uyari', m => { if (gecerliMi()) sohbetUyariGeldi?.(m); });
+      r.onMessage('geri_bildirim_ok', m => { if (gecerliMi()) geriBildirimOkGeldi?.(m); });
+      r.onMessage('geri_bildirim_hata', m => { if (gecerliMi()) geriBildirimHataGeldi?.(m); });
       r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
       r.onMessage('npc_terfi', m => { if (gecerliMi()) npcTerfiGeldi?.(m); });
       r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
@@ -410,6 +414,7 @@ export function agKur({
     filoAyrilYolla: () => gonder('filo_ayril', {}),
     filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
     filoRenkYolla: renk => gonder('filo_renk', { renk }),
-    sohbetYolla: metin => gonder('sohbet', { metin })
+    sohbetYolla: metin => gonder('sohbet', { metin }),
+    geriBildirimYolla: metin => gonder('geri_bildirim', { metin })
   };
 }

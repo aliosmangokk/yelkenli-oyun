@@ -1505,6 +1505,8 @@ ag = agKur({
   sohbetGecmisGeldi: m => sohbet.gecmisGeldi(m),
   sohbetCevrimiciGeldi: m => sohbet.cevrimiciGuncelle(m?.sayi),
   sohbetUyariGeldi: m => sohbet.uyariGoster(m?.mesaj),
+  geriBildirimOkGeldi: m => sohbet.geriBildirimOkGeldi(m),
+  geriBildirimHataGeldi: m => sohbet.uyariGoster(m?.mesaj),
   npcSeslenGeldi(m) {
     if (m?.npcId && m?.metin) npcBalonGoster(m.npcId, m.metin, m.renk || '#d4a756', m.sure || 3.4);
   },

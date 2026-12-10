@@ -1643,45 +1643,62 @@ input[type="text"],textarea{cursor:text !important}
   radial-gradient(ellipse 68% 52% at 84% 78%,rgba(186,226,246,.18) 0%,transparent 72%)}
 #kuzey-tipi-katman.aktif{opacity:1;animation:tipiNefes 6s ease-in-out infinite alternate}
 @keyframes tipiNefes{0%{filter:brightness(.98)}100%{filter:brightness(1.06)}}
-/* ---- Sol Alt Genel Sohbet (Tüm Çevrimiçi Kaptanlar · V1 Oyma Ahşap & Antik Pirinç) ---- */
-#sohbet-kutu{position:fixed;left:14px;bottom:14px;z-index:14;width:clamp(268px,22.5vw,336px);
+/* ---- Sol Alt 2 Sekmeli Sohbet (1: Geri Bildirim · 2: Genel Sohbet · V1 Oyma Ahşap & Antik Pirinç) ---- */
+#sohbet-kutu{position:fixed;left:14px;bottom:14px;z-index:14;width:clamp(286px,24vw,356px);
   display:flex;flex-direction:column;border-radius:5px;overflow:hidden;
   background:
     repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0 2px,transparent 2px 8px),
-    linear-gradient(180deg,rgba(32,23,15,.78) 0%,rgba(14,10,7,.84) 100%);
+    linear-gradient(180deg,rgba(32,23,15,.82) 0%,rgba(14,10,7,.88) 100%);
   border:1.5px solid rgba(166,129,68,.72);outline:1.5px solid rgba(8,6,4,.92);
   box-shadow:0 12px 28px rgba(0,0,0,.74),inset 0 1px 0 rgba(255,228,162,.24);
   color:#efe3cc;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 #sohbet-kutu:hover,#sohbet-kutu:focus-within{
   background:
     repeating-linear-gradient(2deg,rgba(255,212,142,.028) 0 2px,transparent 2px 8px),
-    linear-gradient(180deg,rgba(36,26,17,.94) 0%,rgba(15,11,7,.96) 100%);
+    linear-gradient(180deg,rgba(36,26,17,.95) 0%,rgba(15,11,7,.97) 100%);
   border-color:#cfa255;box-shadow:0 14px 32px rgba(0,0,0,.86),inset 0 1px 0 rgba(255,234,178,.34)}
 #sohbet-kutu.kapali{width:auto}
 #sohbet-kutu.kapali .shb-liste,#sohbet-kutu.kapali .shb-uyari,#sohbet-kutu.kapali .shb-form{display:none}
-.shb-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;
+.shb-ust{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;
   border-bottom:1px solid rgba(166,129,68,.36);user-select:none;
-  background:linear-gradient(180deg,rgba(46,34,22,.72),rgba(20,14,9,.68))}
+  background:linear-gradient(180deg,rgba(46,34,22,.76),rgba(20,14,9,.72))}
 #sohbet-kutu.kapali .shb-ust{border-bottom:none;cursor:var(--imlec-c3)}
-.shb-ust-sol{display:flex;align-items:center;gap:6px;min-width:0}
+.shb-sekmeler{display:flex;align-items:center;gap:4px;min-width:0}
+.shb-tab{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:3px;
+  border:1px solid rgba(140,110,64,.35);background:rgba(12,9,6,.45);
+  font:700 11.5px/1 var(--v1-serif);letter-spacing:.2px;color:#bfa982;text-shadow:0 1px 2px #000;
+  transition:border-color .15s,color .15s,background .15s}
+.shb-tab:hover{border-color:rgba(210,170,96,.7);color:#f3dca6}
+.shb-tab.aktif{border-color:#cfa255;background:linear-gradient(180deg,#443118,#22170a);color:#ffe49a;
+  box-shadow:inset 0 1px 0 rgba(255,232,172,.28)}
+.shb-ust-sag{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .shb-nokta{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#4eff9c;box-shadow:0 0 6px rgba(78,255,156,.85)}
 #sohbet-kutu.cevrimdisi .shb-nokta{background:#d49844;box-shadow:0 0 6px rgba(212,152,68,.65)}
-.shb-baslik{font:700 12px/1 var(--v1-serif);letter-spacing:.4px;color:#f3dca6;text-shadow:0 1px 2px #000}
-.shb-cevrimici{padding:1.5px 6px;border-radius:9px;background:rgba(8,6,4,.74);border:1px solid rgba(166,129,68,.46);
-  font:700 11px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#b8f8d2}
-.shb-okunmamis{display:none;padding:1.5px 6px;border-radius:9px;background:#c93d2b;border:1px solid #ff9c8a;
-  font:700 10.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.shb-cevrimici{padding:1px 5px;border-radius:8px;background:rgba(8,6,4,.74);border:1px solid rgba(166,129,68,.46);
+  font:700 10.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#b8f8d2}
+.shb-okunmamis{display:none;padding:1px 5px;border-radius:8px;background:#c93d2b;border:1px solid #ff9c8a;
+  font:700 10px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .shb-okunmamis.var{display:inline-block}
 .shb-gizle{width:22px;height:20px;padding:0;border-radius:3px;border:1px solid rgba(166,129,68,.55);
   background:linear-gradient(180deg,#2c2014,#16100a);color:#edd49c;font:700 13px/1 -apple-system,sans-serif;
   display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .shb-gizle:hover{border-color:#ffe08a;color:#fff}
-.shb-liste{height:164px;overflow-y:auto;padding:7px 9px;display:flex;flex-direction:column;gap:4px;
-  font:500 12px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-shadow:0 1px 2px #000;
+.shb-liste{height:178px;overflow-y:auto;padding:7px 9px;display:flex;flex-direction:column;gap:5px;
+  font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-shadow:0 1px 2px #000;
   scrollbar-width:thin;scrollbar-color:rgba(166,129,68,.55) rgba(8,6,4,.35)}
+.shb-liste.gizli{display:none}
 .shb-liste::-webkit-scrollbar{width:5px}
 .shb-liste::-webkit-scrollbar-track{background:rgba(8,6,4,.35)}
 .shb-liste::-webkit-scrollbar-thumb{background:rgba(166,129,68,.55);border-radius:3px}
+.shb-admin-kart{padding:7px 9px;border-radius:4px;background:rgba(48,34,16,.58);
+  border:1px solid rgba(214,174,94,.52);box-shadow:inset 0 1px 0 rgba(255,232,172,.18);
+  font-size:11.8px;line-height:1.42;color:#f5ead2}
+.shb-admin-bas{display:flex;align-items:center;gap:5px;margin-bottom:4px;
+  font:700 11.5px/1 var(--v1-serif);color:#ffe28a;letter-spacing:.3px}
+.shb-admin-mail{color:#8ce6ff;text-decoration:underline;font-weight:600}
+.shb-admin-mail:hover{color:#c4f4ff}
+.shb-gb-satir{padding:4px 6px;border-radius:3px;background:rgba(255,255,255,.045);border:1px solid rgba(166,129,68,.24)}
+.shb-gb-ok{font-size:10.5px;font-weight:700;color:#78f2b2;margin-right:4px}
 .shb-bos{color:#b6a27e;font-size:11.5px;opacity:.88;margin:auto 0;line-height:1.4}
 .shb-satir{word-break:break-word;overflow-wrap:anywhere;color:#f2e8d4}
 .shb-zaman{font-size:10.5px;color:#938166;margin-right:5px;font-variant-numeric:tabular-nums}
@@ -1691,6 +1708,7 @@ input[type="text"],textarea{cursor:text !important}
 .shb-metin{color:#f2e8d4}
 .shb-uyari{display:none;padding:3px 9px;font:600 11px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:#ffb199;background:rgba(82,22,14,.55);border-top:1px solid rgba(210,92,72,.35)}
+.shb-uyari.basari{color:#a8ffd2;background:rgba(16,66,42,.62);border-top-color:rgba(82,210,140,.42)}
 .shb-uyari.acik{display:block}
 .shb-form{display:flex;gap:5px;padding:6px 7px;border-top:1px solid rgba(166,129,68,.36);background:rgba(9,7,5,.58)}
 #sohbet-girdi{flex:1;min-width:0;height:28px;padding:0 8px;box-sizing:border-box;border-radius:3px;
@@ -1704,8 +1722,8 @@ input[type="text"],textarea{cursor:text !important}
   font:700 12px/1 var(--v1-serif);letter-spacing:.2px;text-shadow:0 1px 2px #000}
 #sohbet-gonder:hover:not(:disabled){border-color:#ffe08a;filter:brightness(1.12)}
 #sohbet-gonder:disabled{opacity:.5}
-@media (max-width:1180px){#sohbet-kutu{width:244px}}
-@media (max-width:960px){#sohbet-kutu{bottom:122px;width:236px}}
+@media (max-width:1180px){#sohbet-kutu{width:258px}}
+@media (max-width:960px){#sohbet-kutu{bottom:122px;width:248px}}
 
 /* Admin Ada Ölçekleyici (Sol alt yüzer kalibrasyon paneli — canlı 3D adayı anlık büyüt/küçült & kod üret) */
 #ada-olcek-panel{position:fixed;left:14px;bottom:14px;z-index:55;width:316px;display:none;flex-direction:column;gap:8px;padding:11px 12px;border-radius:7px;
@@ -2490,21 +2508,32 @@ input[type="text"],textarea{cursor:text !important}
   <div id="ter-icerik"></div>
 </div>
 
-<!-- Sol Alt Genel Sohbet (Tüm Çevrimiçi Kaptanlar) -->
-<div id="sohbet-kutu" aria-label="Genel Sohbet">
+<!-- Sol Alt 2 Sekmeli Sohbet (1: Geri Bildirim · 2: Genel Sohbet) -->
+<div id="sohbet-kutu" aria-label="Sohbet ve Geri Bildirim">
   <div class="shb-ust" id="sohbet-ust">
-    <div class="shb-ust-sol">
-      <span class="shb-nokta" id="sohbet-nokta"></span>
-      <span class="shb-baslik">Genel Sohbet</span>
-      <span class="shb-cevrimici" id="sohbet-cevrimici" title="Çevrimiçi kaptan">1</span>
-      <span class="shb-okunmamis" id="sohbet-okunmamis"></span>
+    <div class="shb-sekmeler">
+      <button type="button" class="shb-tab aktif" id="shb-tab-gb">Geri Bildirim</button>
+      <button type="button" class="shb-tab" id="shb-tab-genel">
+        <span>Genel Sohbet</span>
+        <span class="shb-cevrimici" id="sohbet-cevrimici" title="Çevrimiçi kaptan">1</span>
+        <span class="shb-okunmamis" id="sohbet-okunmamis"></span>
+      </button>
     </div>
-    <button type="button" class="shb-gizle" id="sohbet-gizle" title="Küçült / Aç">−</button>
+    <div class="shb-ust-sag">
+      <span class="shb-nokta" id="sohbet-nokta"></span>
+      <button type="button" class="shb-gizle" id="sohbet-gizle" title="Küçült / Aç">−</button>
+    </div>
   </div>
-  <div class="shb-liste" id="sohbet-liste" role="log" aria-live="polite"></div>
+  <div class="shb-liste" id="sohbet-gb-liste" role="log" aria-live="polite">
+    <div class="shb-admin-kart">
+      <div class="shb-admin-bas">★ Admin ALİOS</div>
+      <div>Ben Admin ALİOS, oyunu yeni geliştiriyorum. Geri bildirimlerinizi ve yorumlarınızı bekliyorum. Henüz proje gizli olduğundan denk gelemeyebiliriz, bundan dolayı mesajlarınızı kalıcı şekilde buraya yazın. ben sonradan okuyacağım :) . ulaşmak isterseniz; <a class="shb-admin-mail" href="mailto:aliosmangok.me@gmail.com">aliosmangok.me@gmail.com</a> adresine yazabilirsiniz</div>
+    </div>
+  </div>
+  <div class="shb-liste gizli" id="sohbet-liste" role="log" aria-live="polite"></div>
   <div class="shb-uyari" id="sohbet-uyari"></div>
   <form class="shb-form" id="sohbet-form" autocomplete="off">
-    <input id="sohbet-girdi" type="text" maxlength="180" spellcheck="false" autocomplete="off" placeholder="Mesaj yaz... [Enter]">
+    <input id="sohbet-girdi" type="text" maxlength="500" spellcheck="false" autocomplete="off" placeholder="Geri bildirimini yaz... [Enter]">
     <button type="submit" id="sohbet-gonder">Gönder</button>
   </form>
 </div>
