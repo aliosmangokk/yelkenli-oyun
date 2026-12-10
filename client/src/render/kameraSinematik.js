@@ -19,14 +19,15 @@ import * as THREE from 'three';
 // ============================================================================
 
 export const KAMERA_SINEMATIK_AYAR = {
-  aktif: true,           // false yapılırsa tüm hız zoomu ve yaylı takip standart moda döner
+  aktif: true,           // false yapılırsa tüm hız zoomu standart moda döner
+  takipYayAktif: false,  // false = eski direkt yumuşak lerp(7.4) takibi; true = 2. derece gimbal yayı
   hizZoomOran: 0.05,     // Tam yolda kameranın dışa açılma oranı (+%5)
   hizRef: 22,            // Tam yol kabul edilen referans gemi hızı (m/sn)
   hareketEsik: 0.35,     // Bu hızın altı "hareketsiz" sayılır (m/sn)
   durgunBeklemeSn: 5.0,  // Hareketsiz kalınca geri zoom başlamadan önceki bekleme süresi (sn)
   zoomYay: 4.4,          // Zoom geçiş yayı (düşük = daha yavaş, nefes gibi açılıp kapanma)
-  takipYay: 6.2,         // Kamera takip yayı (gimbal ağırlığı; yüksek = daha keskin)
-  ileriBakisYum: 1.7,    // Gidiş yönüne ileri bakış yumuşatma hızı
+  takipYay: 6.2,         // Kamera takip yayı (takipYayAktif: true iken)
+  ileriBakisYum: 2.3,    // Gidiş yönüne ileri bakış yumuşatma hızı
   ileriBakisMax: 9.5     // Gidiş yönüne en fazla ileri bakış mesafesi (m)
 };
 
@@ -105,12 +106,12 @@ export function kameraSinematikKur(baslangicGorus) {
       .addScaledVector(kameraSag, sagKayma)
       .addScaledVector(kameraYukari, yukariKayma);
 
-    // 3) Gimbal Yaylı Takip (analitik kritik-sönümlü 2. derece yay)
+    // 3) Kamera Takibi (varsayılan: direkt pürüzsüz lerp; opsiyonel: 2. derece gimbal yayı)
     if (aninda) {
       bak.copy(yeniBak);
       bakVel.set(0, 0, 0);
       bakHazir = true;
-    } else if (ayar.aktif) {
+    } else if (ayar.aktif && ayar.takipYayAktif) {
       const w = ayar.takipYay;
       const e = Math.exp(-w * step);
       const dx = bak.x - yeniBak.x;

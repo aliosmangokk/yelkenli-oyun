@@ -90,6 +90,9 @@ description: Yelkenli Oyun (Batık İmparatorluk) kalıcı proje hafızası, mim
 - Mini harita yalnız istemcide, zaten gelen AOI verisinden çizilir (sunucuya 0 paket): FPS'ten bağımsız `10 Hz`, sekme gizliyken çizim yok, dinamik katman dizi üretmez.
 
 ## 6. Çalışma Tarzı & Git Güvenliği
+- **İzinsiz Değişiklik Yasağı & Ön Bilgilendirme Kuralı (DEĞİŞMEZ — KRİTİK):**
+  - Kullanıcıya sormadan **hiçbir ekleme, yan mekanik veya ince ayar yapma** — yalnızca kullanıcının açıkça istediği değişikliği uygula.
+  - Yapılacak bir değişiklik **grafiğe, oynanış hissine veya mevcut çalışan başka bir koda** dokunacaksa, tek satır kod yazmadan önce kullanıcıya açıkça bildir ve onayını al.
 - **Önizleme & Seçenek Alışkanlığı (KRİTİK):** Büyük görsel, tasarım, ada, gemi veya mekanik değişikliklerinde tek taraflı uygulama yapma; **önce önizleme hazırla ve kullanıcıya seçenekler sun**, onay/seçim sonrası uygula.
 - **Bağımsız Oyun-İçi Mini Sahne Önizleme Standardı (`http://localhost:5173/<konu>-onizleme.html` — ÇOK ÖNEMLİ & ZORUNLU):**
   - Hasar yazısı, ödül/ganimet şeridi, HUD/Alt Bar kutusu, buff/efekt, eşya/simge veya oyun içi görsel/ses eklemelerinde **tüm 3D oyunu (`index.html`) açtırmadan** ve **sohbet içi statik artifact galerisi yerine**, doğrudan `client/<konu>-onizleme.html` (referans şablon: `client/odul-onizleme.html`) olarak `http://localhost:5173/<konu>-onizleme.html` adresinde çalışan **interaktif 2×2 mini deniz sahnesi önizlemesi** hazırla.
