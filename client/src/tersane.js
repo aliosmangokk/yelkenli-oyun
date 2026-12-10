@@ -2,7 +2,6 @@ import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
-import { agKademeDogrula, ambarDogrula } from '../../shared/balik.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
@@ -55,8 +54,6 @@ export function profilKur({ bildir, sesSeviye }) {
     buzTaci: false,
     map1Gorevler: MAP1_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
     kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
-    ambar: ambarDogrula(null),
-    balikAg: 0,
     davetOduluAlindi: false
   };
   let davetHosgeldin = false;
@@ -115,8 +112,6 @@ export function profilKur({ bildir, sesSeviye }) {
       if (!p.gemiModeli || p.gemiModeli === 'salopa') p.gemiModeli = 'korvet';
     }
   } catch {}
-  p.ambar = ambarDogrula(p.ambar);
-  p.balikAg = agKademeDogrula(p.balikAg);
 
   const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
 

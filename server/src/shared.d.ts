@@ -338,18 +338,3 @@ declare module "*shared/filo.js" {
   export function filoHasarCarpani(aktifUye: number): number;
   export function filoBilgiHatasi(ad: string, kisaltma: string): string;
 }
-
-declare module "*shared/balik.js" {
-  export const YANASMA: number;
-  export function agKademeDogrula(k: any): number;
-  export function ambarDogrula(o: any): any;
-  export function ambarAdet(a: any): number;
-  export function ambarDeger(a: any): number;
-  export function ambarDok(a: any): number;
-  export function avKur(kademe: number, sure: number, ambar: any, yerler: { x: number; z: number }[][]): any;
-  export function avAdim(av: any, dt: number, yay: (tip: string, veri: any) => void): void;
-  export function avKes(av: any, neden: string, yay: (tip: string, veri: any) => void): void;
-  export function avYerleri(s: any, suruX: number, suruZ: number, kademe: number): { x: number; z: number }[][];
-  export function avEngeli(s: any, ambar: any): string;
-  export function suruHavuzuKur(kacin?: any[]): any;
-}

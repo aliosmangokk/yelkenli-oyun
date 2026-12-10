@@ -170,7 +170,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
     g.drawImage(statikCv, 0, 0);
     const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
     gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
@@ -193,16 +193,6 @@ export function miniharitaKur({ canvas, tiklandi }) {
       g.fill(); g.stroke();
       g.restore();
     }
-
-    // Balık sürüleri: küçük balık işareti (avlanan sürü soluk)
-    g.fillStyle = '#eafcff'; g.strokeStyle = '#06222c'; g.lineWidth = 1 * K;
-    for (const s of suruler) {
-      const x = mx(s.x), y = my(s.z), b = 3.6 * K;
-      g.globalAlpha = s.kim ? .4 : 1;
-      g.beginPath(); g.ellipse(x - b * .2, y, b, b * .55, 0, 0, 6.283); g.moveTo(x + b * .55, y); g.lineTo(x + b * 1.5, y - b * .62); g.lineTo(x + b * 1.5, y + b * .62); g.closePath();
-      g.stroke(); g.fill();
-    }
-    g.globalAlpha = 1;
 
     // Hedef rota çizgisi
     if (hedef) {

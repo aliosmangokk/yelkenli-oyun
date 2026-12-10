@@ -72,11 +72,6 @@ export function agKur({
   filoDurumGeldi,
   filoBilgiGeldi,
   filoDavetGeldi,
-  balikAvGeldi,
-  balikUzakGeldi,
-  balikSurulerGeldi,
-  balikSatildiGeldi,
-  balikAmbarGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
   haritaParcaGeldi,
@@ -306,11 +301,6 @@ export function agKur({
       r.onMessage('filo_durum', m => { if (gecerliMi()) filoDurumGeldi?.(m); });
       r.onMessage('filo_bilgi', m => { if (gecerliMi()) filoBilgiGeldi?.(m); });
       r.onMessage('filo_davet_geldi', m => { if (gecerliMi()) filoDavetGeldi?.(m); });
-      r.onMessage('balik_av', m => { if (gecerliMi()) balikAvGeldi?.(m); });
-      r.onMessage('balik_uzak', m => { if (gecerliMi()) balikUzakGeldi?.(m); });
-      r.onMessage('balik_suruler', m => { if (gecerliMi()) balikSurulerGeldi?.(m); });
-      r.onMessage('balik_satildi', m => { if (gecerliMi()) balikSatildiGeldi?.(m); });
-      r.onMessage('balik_ambar', m => { if (gecerliMi()) balikAmbarGeldi?.(m); });
       r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
       r.onMessage('npc_terfi', m => { if (gecerliMi()) npcTerfiGeldi?.(m); });
       r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
@@ -411,10 +401,6 @@ export function agKur({
     filoCevapYolla: kabul => gonder('filo_cevap', { kabul }),
     filoAyrilYolla: () => gonder('filo_ayril', {}),
     filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
-    filoRenkYolla: renk => gonder('filo_renk', { renk }),
-    balikBaslaYolla: sure => gonder('balik_basla', { sure }),
-    balikDemirYolla: () => gonder('balik_demir', {}),
-    balikAgYolla: kademe => gonder('balik_ag', { kademe }),
-    balikSatYolla: () => gonder('balik_sat', {})
+    filoRenkYolla: renk => gonder('filo_renk', { renk })
   };
 }
