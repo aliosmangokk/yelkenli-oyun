@@ -203,6 +203,7 @@ export function hudIkonlariniUygula(R) {
     'alt-alev': alevUrl,
     'alt-hiz': sinematik3DIkonCiz(R, 'ruzgar'),
     'alt-fici': mayinUrl,
+    'alt-env': sinematik3DIkonCiz(R, 'envanter'),
     'alt-tamir': sinematik3DIkonCiz(R, 'tamir')
   };
   for (const [id, src] of Object.entries(eslesme)) {

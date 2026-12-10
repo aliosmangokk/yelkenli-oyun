@@ -1,6 +1,6 @@
 import { Room, Client } from '@colyseus/core';
 import {
-  AYAR, LIMAN, HARITA_YARI, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, hizAc,
+  AYAR, LIMAN, HARITA_YARI, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet,
   dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi
 } from '../../../shared/sim.js';
@@ -28,20 +28,14 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 import {
-  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoIdBul, filoGiris, filoKur, filoRenkDegistir, filodanCikar, filoyaKatil, uyeNoUret
+  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoGiris, filoKur, filoRenkDegistir, filodanCikar, filoyaKatil, uyeNoUret
 } from '../filo.js';
 import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 import {
   YANASMA, agKademeDogrula, ambarAdet, ambarDeger, ambarDogrula, ambarDok, avAdim, avEngeli, avKes, avKur, avYerleri, suruHavuzuKur
 } from '../../../shared/balik.js';
-import {
-  KIZILBAS_KALE_ID, KIZILBAS_MERKEZ, KIZILBAS_LIMAN, KIZILBAS_KUSATMA_NOKTALARI,
-  KIZILBAS_YONETIM_MENZIL, KIZILBAS_YUKSELTME_BEDEL, KIZILBAS_TOP_BEDEL, KIZILBAS_SUR_BEDEL,
-  kizilbasOnarimBedel, kizilbasEtkinStat,
-  kizilbasSeviyeBilgi, kizilbasKulePoz, kizilbasVurusNoktasi
-} from '../../../shared/kizilbasKale.js';
 
-export const OYUN_SURUM = '3.9.44';
+export const OYUN_SURUM = '3.9.30';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -202,7 +196,7 @@ interface OyuncuSim {
   korumaSure: number;
   sonKesilenler: Map<string, number[]>;
   hedef: { x: number; z: number } | null;
-  otoSaldiri: { aktif: boolean; hedefTip: 'npc' | 'oyuncu' | 'kale' | ''; hedefId: string; muhimmat: string };
+  otoSaldiri: { aktif: boolean; hedefTip: 'npc' | 'oyuncu' | ''; hedefId: string; muhimmat: string };
   // Balıkçılık (kurallar shared/balik.js)
   ambar: any;
   balikAg: number;
@@ -248,11 +242,6 @@ interface NpcSim {
   baslangicKademe: number;
   zafer: number;
   rutbe: number;
-  // Kızılbaş Adası canlı kale görevleri (Kara Lotus kuşatma baskını / Kızılbaş ikmal & yükseltme)
-  baskinKale?: boolean;
-  baskinNoktaIdx?: number;
-  baskinAtisCd?: number;
-  ikmalKale?: boolean;
 }
 
 interface KaleDurum {
@@ -432,28 +421,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private sonGeceYarisiGun = '';
   private suruler: any = null;
   private geceYarisiKalan = 0;
-  // Map 1: Kara Kanlı Kızılbaşlar Seviyeli Ada Kalesi, Savunma Kuleleri & Filo Fethi Durumu
-  private kizilbasKale = {
-    sv: 1,
-    hp: 900,
-    maxHp: 900,
-    ilerleme: 0,
-    kuleCd: 1.8,
-    kuleSira: 0,
-    vurusSira: 0,
-    sonHasarMs: 0,
-    baskinCd: 18,
-    ikmalCd: 10,
-    sahipFiloId: '',
-    sahipFiloAd: '',
-    sahipFiloKisaltma: '',
-    sahipFiloRenk: '',
-    topSv: 0,
-    surSv: 0,
-    saldiranOyuncular: new Map<string, number>(),
-    vuranOyuncular: new Set<string>(),
-    filoHasar: new Map<string, number>()
-  };
 
   onCreate(options: any = {}) {
     DenizOdasi.aktifOdalar.add(this);
@@ -551,26 +518,22 @@ export class DenizOdasi extends Room<DenizDurumu> {
           { kademe: maxK, rol: 'sancak' }
         ];
         const cepheSira = aile.id === 'lotus' ? LOTUS_CEPHE_SIRA : KIZILBAS_CEPHE_SIRA;
-        const kizilbasMi = aile.id === 'kizilbas';
         for (let i = 0; i < kadro.length; i++) {
           const [sx, sz, sr] = MAP1_CEPHELER[cepheSira[i % cepheSira.length]];
-          // Kızılbaş gemileri doğrudan kendi adalarının liman ağzı hemen önünden (KIZILBAS_LIMAN) doğar ve dirilir!
-          const ilkKaleOnu = kizilbasMi && i < 4;
           filoRol(this.aileNpcUret(aile.id, kadro[i].kademe, {
             gecici: false,
             sessiz: true,
             serbestGez: true,
-            ilkSektorDogus: !ilkKaleOnu,
-            cephedeDiril: !kizilbasMi, // Kızılbaşlar batınca daima adanın hemen önünden (liman ağzı) spawn olur!
+            ilkSektorDogus: true,
+            cephedeDiril: true, // Batınca kendi cephesinin açık sularında yeniden doğar → hiçbir cephe boş kalmaz!
             agresifGorus: 118,
-            bolgeX: ilkKaleOnu ? KIZILBAS_MERKEZ.x : sx,
-            bolgeZ: ilkKaleOnu ? KIZILBAS_MERKEZ.z : sz,
-            bolgeR: ilkKaleOnu ? 235 : sr,
-            bolgeOran: ilkKaleOnu ? 0.85 : 0.90
+            bolgeX: sx,
+            bolgeZ: sz,
+            bolgeR: sr,
+            bolgeOran: 0.90
           }), kadro[i].rol);
         }
       }
-      this.kizilbasSchemaYaz();
     } else {
       // Map 2 (Donmuş Kuzey Fiyordu): Kuzey Buzul Devriyesi (5 karlı ada çevresinde 12 kalıcı gemi)
       this.kuzeyDevriyeKur();
@@ -741,20 +704,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('filo_ayril', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       const filo = oy && filodanCikar(oy.uyeNo);
-      if (oy && filo) {
-        if (!filo.uyeler.length) {
-          for (const oda of DenizOdasi.aktifOdalar) {
-            if (oda.haritaId === 'map1' && oda.kizilbasKale.sahipFiloId === filo.id) {
-              oda.kizilbasKale.sahipFiloId = '';
-              oda.kizilbasKale.sahipFiloAd = '';
-              oda.kizilbasKale.sahipFiloKisaltma = '';
-              oda.kizilbasKale.sahipFiloRenk = '';
-              oda.kizilbasSchemaYaz();
-            }
-          }
-        }
-        DenizOdasi.filoYayinla(filo, filo.uyeler.length ? `${oy.ad} filodan ayrıldı.` : `${filo.ad} filosu dağıldı.`);
-      }
+      if (oy && filo) DenizOdasi.filoYayinla(filo, filo.uyeler.length ? `${oy.ad} filodan ayrıldı.` : `${filo.ad} filosu dağıldı.`);
     });
 
     this.onMessage('filo_cikar', (client, veri: any) => {
@@ -771,90 +721,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const filo = oy && filoBul(oy.uyeNo);
       if (!oy || !filo || filo.reis !== oy.uyeNo) return;
       filoRenkDegistir(filo, veri?.renk);
-      for (const oda of DenizOdasi.aktifOdalar) {
-        if (oda.haritaId === 'map1' && oda.kizilbasKale.sahipFiloId === filo.id) {
-          oda.kizilbasKale.sahipFiloRenk = filo.renk;
-          oda.kizilbasSchemaYaz();
-        }
-      }
       DenizOdasi.filoYayinla(filo);
-    });
-
-    // ---- Map 1 Kızılbaş Adası Filo Geliştirme & Onarım (Yalnızca fetheden filo üyeleri adadan geliştirebilir) ----
-    this.onMessage('kale_gelistir', (client, veri: any) => {
-      const oy = this.oyuncuSim.get(client.sessionId);
-      if (!oy || this.haritaId !== 'map1') return;
-      const k = this.kizilbasKale;
-      const tur = String(veri?.tur || '');
-      if (k.sv <= 0 || k.hp <= 0) {
-        client.send('kale_gelistir_sonuc', { ok: false, hata: 'Kale şu an yıkık durumda.' });
-        return;
-      }
-      if (!k.sahipFiloId || oy.filoId !== k.sahipFiloId) {
-        client.send('kale_gelistir_sonuc', { ok: false, hata: 'Bu adayı yalnızca sahibi olan filo geliştirebilir.' });
-        return;
-      }
-      const d = Math.hypot(oy.s.x - KIZILBAS_MERKEZ.x, oy.s.z - KIZILBAS_MERKEZ.z);
-      if (d > KIZILBAS_YONETIM_MENZIL + 35) {
-        client.send('kale_gelistir_sonuc', { ok: false, hata: `Geliştirme için adaya yaklaşmalısın (en fazla ${KIZILBAS_YONETIM_MENZIL}m).` });
-        return;
-      }
-      let bedel = 0;
-      let mesaj = '';
-      let olayTip = 'seviye';
-      if (tur === 'seviye') {
-        if (k.sv >= 4) { client.send('kale_gelistir_sonuc', { ok: false, hata: 'Kale zaten en yüksek seviyede (Sv.4).' }); return; }
-        bedel = KIZILBAS_YUKSELTME_BEDEL[k.sv] || 30000;
-        const eskiMax = k.maxHp;
-        k.sv = Math.min(4, k.sv + 1);
-        k.ilerleme = 0;
-        const yeniCfg = kizilbasEtkinStat(k.sv, k.topSv, k.surSv);
-        k.maxHp = yeniCfg.maxHp;
-        k.hp = Math.min(k.maxHp, k.hp + Math.max(0, k.maxHp - eskiMax));
-        mesaj = `🏰 [${k.sahipFiloKisaltma}] ${k.sahipFiloAd} filosu adasını Seviye ${k.sv}'e yükseltti! (${yeniCfg.maxHp} Can)`;
-      } else if (tur === 'onar') {
-        if (k.hp >= k.maxHp) { client.send('kale_gelistir_sonuc', { ok: false, hata: 'Kale surları zaten tam sağlam.' }); return; }
-        bedel = kizilbasOnarimBedel(k.sv);
-        k.hp = k.maxHp;
-        olayTip = 'onarim';
-        mesaj = `🔨 [${k.sahipFiloKisaltma}] ${oy.ad}, ada surlarını tamamen onardı! (${k.maxHp} Can)`;
-      } else if (tur === 'top') {
-        if (k.topSv >= 3) { client.send('kale_gelistir_sonuc', { ok: false, hata: 'Savunma kuleleri zaten en üst kademede (3/3).' }); return; }
-        bedel = KIZILBAS_TOP_BEDEL[k.topSv] || 22000;
-        k.topSv = Math.min(3, k.topSv + 1);
-        const st = kizilbasEtkinStat(k.sv, k.topSv, k.surSv);
-        mesaj = `💥 [${k.sahipFiloKisaltma}] ${oy.ad}, ada kulelerini güçlendirdi! (Kademe ${k.topSv}/3 · ${st.hasar} Hasar)`;
-      } else if (tur === 'sur') {
-        if (k.surSv >= 3) { client.send('kale_gelistir_sonuc', { ok: false, hata: 'Sur zırhı zaten en üst kademede (3/3).' }); return; }
-        bedel = KIZILBAS_SUR_BEDEL[k.surSv] || 18000;
-        const eskiMax = k.maxHp;
-        k.surSv = Math.min(3, k.surSv + 1);
-        const st = kizilbasEtkinStat(k.sv, k.topSv, k.surSv);
-        k.maxHp = st.maxHp;
-        k.hp = Math.min(k.maxHp, k.hp + Math.max(0, k.maxHp - eskiMax));
-        mesaj = `🛡️ [${k.sahipFiloKisaltma}] ${oy.ad}, ada sur zırhını güçlendirdi! (Kademe ${k.surSv}/3 · ${k.maxHp} Can)`;
-      } else {
-        return;
-      }
-      this.kizilbasSchemaYaz();
-      client.send('kale_gelistir_sonuc', { ok: true, tur, bedel, mesaj });
-      this.broadcast('kale_olay', {
-        tip: olayTip,
-        kaleId: KIZILBAS_KALE_ID,
-        sv: k.sv,
-        hp: Math.round(k.hp),
-        maxHp: Math.round(k.maxHp),
-        ilerleme: Math.round(k.ilerleme),
-        sahipFiloId: k.sahipFiloId,
-        sahipFiloAd: k.sahipFiloAd,
-        sahipFiloKisaltma: k.sahipFiloKisaltma,
-        sahipFiloRenk: k.sahipFiloRenk,
-        topSv: k.topSv,
-        surSv: k.surSv,
-        x: KIZILBAS_MERKEZ.x,
-        z: KIZILBAS_MERKEZ.z,
-        mesaj
-      });
     });
 
     // ---- Balıkçılık: av sunucuda yürür, istemci yalnız başlatır ----
@@ -884,8 +751,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('aoi_hazir', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy) return;
-      // Balıkçılık yerelde kapalı
-      if (false) client.send('balik_suruler', this.suruler.paket());
+      client.send('balik_suruler', this.suruler.paket());
       if (!oy.filoHazir) { // İstemci dinleyicilerini kurdu: ilk filo durumu şimdi gider
         oy.filoHazir = true;
         const filo = filoBul(oy.uyeNo);
@@ -1273,13 +1139,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     } else if (tur === 'tamir') {
-      if ((oy.s.tamir || 0) > 0) {
-        tamirKapat(oy.s);
-        oy.client.send('yetenek_ok', { tur: 'tamir', aktif: false });
-        oy.benZorla = true;
-        this.kaptanSchemaYaz(oy.schema, oy.s);
-      } else if (tamirAc(oy.s)) {
-        oy.client.send('yetenek_ok', { tur: 'tamir', aktif: true });
+      if (tamirAc(oy.s)) {
+        oy.client.send('yetenek_ok', { tur: 'tamir' });
         oy.benZorla = true;
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
@@ -1370,7 +1231,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.otoSaldiri.hedefId = '';
       return;
     }
-    const hTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : veri.hedefTip === 'npc' ? 'npc' : veri.hedefTip === 'kale' ? 'kale' : '';
+    const hTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : veri.hedefTip === 'npc' ? 'npc' : '';
     const hId = typeof veri.hedefId === 'string' ? veri.hedefId.slice(0, 48) : '';
     if (!hTip || !hId) {
       oy.otoSaldiri.aktif = false;
@@ -1400,14 +1261,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (hedefTip === 'npc') {
       const n = this.npcById.get(hedefId);
       if (n && n.s.hp > 0) hedefS = n.s;
-    } else if (hedefTip === 'kale' && hedefId === KIZILBAS_KALE_ID && this.haritaId === 'map1' && this.kizilbasKale.sv >= 1 && this.kizilbasKale.hp > 0) {
-      if (oy.filoId && oy.filoId === this.kizilbasKale.sahipFiloId) {
-        oy.otoSaldiri.aktif = false;
-        oy.client.send('atis_red', { hata: 'kaleDost', otoKapat: true });
-        return;
-      }
-      const kn = this.kizilbasOyuncuHedefNokta(oy.s.x, oy.s.z);
-      hedefS = { x: kn.x, z: kn.z, hp: this.kizilbasKale.hp, maxHp: this.kizilbasKale.maxHp, h: 0, v: 0, tip: 'kale', gemiOlcek: 2.0 };
     } else if (hedefTip === 'oyuncu') {
       const hOy = this.oyuncuSim.get(hedefId);
       if (hOy && hOy.id !== oy.id && hOy.s.hp > 0) {
@@ -1474,7 +1327,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     let tz = Number(veri.tz);
     let kilitli = !!veri.kilitli;
     const hedefId = typeof veri.hedefId === 'string' ? veri.hedefId : '';
-    const hedefTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : veri.hedefTip === 'npc' ? 'npc' : veri.hedefTip === 'kale' ? 'kale' : '';
+    const hedefTip = veri.hedefTip === 'oyuncu' ? 'oyuncu' : veri.hedefTip === 'npc' ? 'npc' : '';
 
     // Kilitli hedef varsa sunucu kendi yetkili konumunu kullanır (menzil & borda testi gerçek konuma göre yapılır;
     // hareket eden gemi uçuş boyunca hem sunucuda hem istemcide canlı takip edilir → hareketli PvP'de ıskalama biter!)
@@ -1489,17 +1342,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
         kilitTip = 'npc';
         kilitId = n.tanim.id;
       }
-    } else if (hedefId === KIZILBAS_KALE_ID && hedefTip === 'kale' && this.haritaId === 'map1' && this.kizilbasKale.sv >= 1 && this.kizilbasKale.hp > 0) {
-      if (oy.filoId && oy.filoId === this.kizilbasKale.sahipFiloId) {
-        oy.client.send('atis_red', { hata: 'kaleDost' });
-        return;
-      }
-      const kn = this.kizilbasOyuncuHedefNokta(oy.s.x, oy.s.z);
-      tx = kn.x;
-      tz = kn.z;
-      kilitli = true;
-      kilitTip = 'kale';
-      kilitId = KIZILBAS_KALE_ID;
     } else if (hedefId && hedefTip === 'oyuncu') {
       const hOy = this.oyuncuSim.get(hedefId);
       if (hOy && hOy.id !== oy.id && hOy.s.hp > 0) {
@@ -1700,8 +1542,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bolgeOran: opt.bolgeOran ?? 0.40,
       dogusX: sektorIlk ? opt.bolgeX : limanDogusX,
       dogusZ: sektorIlk ? opt.bolgeZ : limanDogusZ,
-      dogusMinR: sektorIlk ? 12 : (limanVar ? (aile.id === 'kizilbas' ? 5 : 8) : Math.max(54, aile.devriyeMinR - 6)),
-      dogusMaxR: sektorIlk ? 55 : (limanVar ? (aile.id === 'kizilbas' ? 24 : 34) : aile.devriyeMinR + 18),
+      dogusMinR: sektorIlk ? 12 : (limanVar ? 8 : Math.max(54, aile.devriyeMinR - 6)),
+      dogusMaxR: sektorIlk ? 55 : (limanVar ? 34 : aile.devriyeMinR + 18),
       evX,
       evZ,
       minMenzil,
@@ -1810,14 +1652,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const dist = Math.hypot(hOy.s.x - oy.s.x, hOy.s.z - oy.s.z);
       if (dist > Math.min(72, maxMenzil)) return;
       oy.s.zipkinCd = +(11.0 * (1 - (sk.zipkinCdAzalt || 0))).toFixed(2);
-      oy.s.sonAtisSure = 0;
-      tamirKapat(oy.s);
       const dmg = hasarSapma(guc * 0.65);
       const onceki = hOy.s.hp;
       const bitti = hasarVer(hOy.s, dmg);
       hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, 1.2);
       hOy.s.sonHasarSure = 0;
-      hOy.benZorla = true;
       if (sk.muhur === 'IV-6' && (oy.s.fermanIstif || 0) >= 5) {
         oy.s.fermanHedef = hOy.id;
         oy.s.fermanIsaretSure = 2.5;
@@ -1842,8 +1681,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (dist > maxMenzil) return;
 
     oy.s.zipkinCd = +(AYAR.zipkinBekleme * (1 - (sk.zipkinCdAzalt || 0))).toFixed(2);
-    oy.s.sonAtisSure = 0;
-    tamirKapat(oy.s);
     const krakenMi = n.tanim.tip === 'kraken';
     const kritikMi = Math.random() * 100 < kritikSans;
     const efZirh = Math.max(0, (n.s.zirh || 0) - zirhDelme) / 100;
@@ -2158,15 +1995,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const uretimHizC = gerideMi ? 0.60 : 1.0;
 
       // Kalıcı filo gemisi batmışsa 14–20 sn sonra kendi ana limanından yeniden doğar ve açık denize açılır!
-      // Kızılbaş adası yıkılmışsa (Sv.0) tersane yavaşlar ama gemiler yine liman önünden çıkarak adayı yeniden inşa eder.
-      const kizilbasYikik = aile.id === 'kizilbas' && this.kizilbasKale.sv === 0;
       if (kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
-        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (kizilbasYikik ? 22 : gerideMi ? 14 : 20));
+        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (gerideMi ? 14 : 20));
         if (oluKalici) {
           oluKalici.s.gorevX = undefined;
           oluKalici.s.gorevZ = undefined;
-          oluKalici.baskinKale = false;
-          oluKalici.ikmalKale = false;
           this.npcRutbeSifirla(oluKalici);
           dusmanYerlestir(oluKalici.s, REFERANS_MERKEZ, false);
           oluKalici.vuranlar.clear();
@@ -2311,8 +2144,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       for (let j = 0; j < canliAileler.length; j++) {
         const b = canliAileler[j];
         if (b.tanim.aileId === a.tanim.aileId) continue;
-        if (a.baskinKale && (Math.hypot(a.s.x - KIZILBAS_MERKEZ.x, a.s.z - KIZILBAS_MERKEZ.z) > 220 || Math.hypot(b.s.x - a.s.x, b.s.z - a.s.z) > 85)) continue;
-        if (!a.baskinKale && !cepheIcindeMi(a.s, b.s.x, b.s.z, 295)) continue;
+        if (!cepheIcindeMi(a.s, b.s.x, b.s.z, 295)) continue;
         const d = Math.hypot(b.s.x - a.s.x, b.s.z - a.s.z);
         if (d < enD) { enD = d; enYakin = b; }
       }
@@ -2369,11 +2201,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
     for (let deneme = 0; deneme < MAP1_CEPHELER.length; deneme++) {
       const [cx, cz] = MAP1_CEPHELER[(this.catismaCiftIdx + deneme) % MAP1_CEPHELER.length];
       const lotusAday = canliAileler.find(n =>
-        n.tanim.aileId === 'lotus' && !n.baskinKale && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id)
+        n.tanim.aileId === 'lotus' && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id)
         && Number.isFinite(n.s.bolgeX) && Math.hypot(n.s.bolgeX - cx, n.s.bolgeZ - cz) < 40
       );
       const kizilAday = canliAileler.find(n =>
-        n.tanim.aileId === 'kizilbas' && !n.ikmalKale && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id)
+        n.tanim.aileId === 'kizilbas' && !oyuncuMesgul(n, simdi) && !n.rakipNpcId && !n.destekDostId && !mesgul.has(n.tanim.id)
         && Number.isFinite(n.s.bolgeX) && Math.hypot(n.s.bolgeX - cx, n.s.bolgeZ - cz) < 40
       );
       if (!lotusAday || !kizilAday) continue;
@@ -2471,7 +2303,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
 
       // 3) Savaşan dostlar için harita geneli yardım çağrısı (hem rakip aileye hem oyuncuya karşı!)
-      const boslar = () => filo.filter(n => !n.destekDostId && !n.rakipNpcId && !n.baskinKale && !n.ikmalKale && !oyuncuMesgul(n, simdi) && !catismadaki.has(n.tanim.id));
+      const boslar = () => filo.filter(n => !n.destekDostId && !n.rakipNpcId && !oyuncuMesgul(n, simdi) && !catismadaki.has(n.tanim.id));
       for (const dost of filo) {
         if (dost.destekDostId) continue;
         const dusman = this.npcDusmanBul(dost, simdi);
@@ -2546,7 +2378,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     for (const aile of KORSAN_AILELERI) {
       const cepheler: Array<{ tx: number; tz: number; say: number; gemiler: NpcSim[] }> = [];
       for (const n of this.npcSim) {
-        if (n.tanim.aileId !== aile.id || n.s.hp <= 0 || n.baskinKale || n.ikmalKale) continue;
+        if (n.tanim.aileId !== aile.id || n.s.hp <= 0) continue;
         let t: any = null;
         if (n.destekDostId) {
           t = n.destekTip === 'npc' ? this.npcById.get(n.destekHedefId || '')?.s : this.oyuncuSim.get(n.destekHedefId || '')?.s;
@@ -2601,659 +2433,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
   }
 
-  // ---- Map 1: Kara Kanlı Kızılbaşlar Seviyeli Ada Kalesi, Savunma Kuleleri & Filo Fethi Sistemi ----
-  private kizilbasSchemaYaz() {
-    const k = this.kizilbasKale;
-    this.state.kizilbasSv = clamp(Math.round(k.sv), 0, 4);
-    this.state.kizilbasHp = Math.max(0, Math.round(k.hp));
-    this.state.kizilbasMaxHp = Math.max(0, Math.round(k.maxHp));
-    this.state.kizilbasIlerleme = clamp(Math.round(k.ilerleme), 0, 100);
-    this.state.kizilbasSaldiriAltinda = (Date.now() - k.sonHasarMs) < 10000;
-    this.state.kizilbasSahipFiloId = k.sahipFiloId || '';
-    this.state.kizilbasSahipAd = k.sahipFiloAd || '';
-    this.state.kizilbasSahipKisaltma = k.sahipFiloKisaltma || '';
-    this.state.kizilbasSahipRenk = k.sahipFiloRenk || '';
-    this.state.kizilbasTopSv = clamp(Math.round(k.topSv), 0, 3);
-    this.state.kizilbasSurSv = clamp(Math.round(k.surSv), 0, 3);
-  }
-
-  // Oyuncu veya NPC'nin açık denizden ateş edebileceği en yakın sur/kule noktası (~72m yarıçapında kıyı duvarı)
-  private kizilbasOyuncuHedefNokta(px: number, pz: number) {
-    const dx = px - KIZILBAS_MERKEZ.x;
-    const dz = pz - KIZILBAS_MERKEZ.z;
-    const d = Math.hypot(dx, dz) || 1;
-    return {
-      x: KIZILBAS_MERKEZ.x + (dx / d) * 72,
-      z: KIZILBAS_MERKEZ.z + (dz / d) * 72
-    };
-  }
-
-  private kizilbasKaleHasarVer(
-    dmg: number,
-    saldiranTip: 'oyuncu' | 'npc',
-    saldiranId: string,
-    px: number,
-    pz: number,
-    muh = 'demir',
-    kritik = false,
-    barutlu = false,
-    sid = 0
-  ) {
-    const k = this.kizilbasKale;
-    if (this.haritaId !== 'map1' || k.sv <= 0 || k.hp <= 0) return;
-    const salOy = saldiranTip === 'oyuncu' ? this.oyuncuSim.get(saldiranId) : null;
-    if (salOy && salOy.filoId && salOy.filoId === k.sahipFiloId) return;
-    const simdi = Date.now();
-    const gercek = Math.max(1, Math.round(dmg));
-    const onceki = k.hp;
-    k.hp = Math.max(0, k.hp - gercek);
-    k.sonHasarMs = simdi;
-    if (saldiranTip === 'oyuncu' && saldiranId) {
-      k.saldiranOyuncular.set(saldiranId, simdi + 45000);
-      k.vuranOyuncular.add(saldiranId);
-      if (salOy?.filoId && salOy.filoId !== k.sahipFiloId) {
-        k.filoHasar.set(salOy.filoId, (k.filoHasar.get(salOy.filoId) || 0) + gercek);
-      }
-      const kd = this.kaleDurum.get('kizilbas');
-      if (kd) kd.sonSaldiriMs = simdi;
-    }
-
-    // Yakındaki boşta Kızılbaş gemileri kaleyi savunmaya koşar!
-    if (saldiranTip === 'npc' && saldiranId) {
-      const saldiranNpc = this.npcById.get(saldiranId);
-      if (saldiranNpc && saldiranNpc.s.hp > 0) {
-        let kosan = 0;
-        for (const n of this.npcSim) {
-          if (n.tanim.aileId !== 'kizilbas' || n.s.hp <= 0) continue;
-          if (n.rakipNpcId === saldiranId) { kosan++; continue; }
-          if (kosan < 3 && !n.rakipNpcId && !oyuncuMesgul(n, simdi) && Math.hypot(n.s.x - KIZILBAS_MERKEZ.x, n.s.z - KIZILBAS_MERKEZ.z) < 340) {
-            n.ikmalKale = false;
-            n.rakipNpcId = saldiranId;
-            n.s.saldiriSure = 36;
-            const bn = bordaNokta(n.s, saldiranNpc.s, 66);
-            n.s.wx = bn.x; n.s.wz = bn.z; n.s.wt = 2.0;
-            kosan++;
-          }
-        }
-      }
-    }
-
-    this.kizilbasSchemaYaz();
-    this.aoiYayinla(px, pz, 'vurus', {
-      hedefTip: 'kale',
-      hedefId: KIZILBAS_KALE_ID,
-      saldiranTip,
-      saldiranId,
-      hasar: gercek,
-      kritik,
-      kalkan: false,
-      muhimmat: muh,
-      barutlu,
-      yeniHp: Math.max(0, Math.round(k.hp)),
-      maxHp: Math.round(k.maxHp),
-      sv: k.sv,
-      x: r2(px),
-      z: r2(pz),
-      sid
-    }, saldiranTip === 'oyuncu' ? [saldiranId] : undefined);
-
-    // Kale HP sıfıra indiğinde: Filo batırdıysa adanın yeni sahibi olur (Sv.1), değilse harabeye (Sv.0) döner!
-    if (k.hp <= 0 && onceki > 0) {
-      const oncekiSv = k.sv;
-      const eskiSahipAd = k.sahipFiloAd;
-      const eskiSahipKis = k.sahipFiloKisaltma;
-
-      // Fetheden filoyu belirle (son vuruşu yapan oyuncunun filosu öncelikli, yoksa en çok hasar veren rakip filo)
-      let kazananFilo: Filo | null = null;
-      if (saldiranTip === 'oyuncu') {
-        if (salOy?.filoId && salOy.filoId !== k.sahipFiloId) {
-          kazananFilo = filoIdBul(salOy.filoId) || filoBul(salOy.uyeNo);
-        }
-        if (!kazananFilo && k.filoHasar.size > 0) {
-          let enId = '', enHasar = 0;
-          for (const [fId, h] of k.filoHasar) {
-            if (fId !== k.sahipFiloId && h > enHasar) { enHasar = h; enId = fId; }
-          }
-          if (enId) kazananFilo = filoIdBul(enId);
-        }
-      }
-
-      // Tüm Kara Lotus baskıncıları devriyeye döner
-      for (const n of this.npcSim) {
-        if (!n.baskinKale) continue;
-        n.baskinKale = false;
-        n.baskinNoktaIdx = undefined;
-        n.s.gorevX = undefined;
-        n.s.gorevZ = undefined;
-        n.s.wt = 0;
-        if (n.s.hp > 0) {
-          this.aoiYayinla(n.s.x, n.s.z, 'npc_seslen', {
-            npcId: n.tanim.id, aileId: 'lotus', metin: '🔥 Kızılbaş Kalesi yerle bir edildi!', renk: '#c4ccd8', sure: 3.6
-          });
-        }
-      }
-
-      // Katkıda bulunan oyunculara kale yıkım ganimeti
-      const altinOdul = 900 + oncekiSv * 550;
-      const xpOdul = 260 + oncekiSv * 140;
-      for (const oyId of k.vuranOyuncular) {
-        const oy = this.oyuncuSim.get(oyId);
-        if (!oy) continue;
-        oy.korsanNami = Math.min(65535, (oy.korsanNami || 0) + 4 + oncekiSv * 2);
-        oy.schema.korsanNami = oy.korsanNami;
-        oy.client.send('npc_odul', {
-          npcId: KIZILBAS_KALE_ID,
-          npcTip: 'kale',
-          aileId: 'kizilbas',
-          ad: `Kızılbaş Kalesi (Sv.${oncekiSv})`,
-          altin: altinOdul,
-          xp: xpOdul,
-          inci: 4 + oncekiSv * 3,
-          gulleIkmal: 25,
-          ortak: k.vuranOyuncular.size
-        });
-      }
-      k.vuranOyuncular.clear();
-      k.filoHasar.clear();
-      k.saldiranOyuncular.clear();
-      k.topSv = 0;
-      k.surSv = 0;
-      k.ilerleme = 0;
-      k.baskinCd = 48;
-
-      if (kazananFilo) {
-        const sv1 = kizilbasEtkinStat(1, 0, 0);
-        k.sv = 1;
-        k.hp = sv1.maxHp;
-        k.maxHp = sv1.maxHp;
-        k.sahipFiloId = kazananFilo.id;
-        k.sahipFiloAd = kazananFilo.ad;
-        k.sahipFiloKisaltma = kazananFilo.kisaltma;
-        k.sahipFiloRenk = kazananFilo.renk;
-        this.kizilbasSchemaYaz();
-        // Fetheden filonun üyelerinin adaya oto-ateşini anında kes
-        for (const oy of this.oyuncuSim.values()) {
-          if (oy.filoId === kazananFilo.id && oy.otoSaldiri.hedefTip === 'kale') {
-            oy.otoSaldiri.aktif = false;
-            oy.otoSaldiri.hedefTip = '';
-            oy.otoSaldiri.hedefId = '';
-          }
-        }
-        const mesaj = eskiSahipAd
-          ? `🏴 [${kazananFilo.kisaltma}] ${kazananFilo.ad} filosu, [${eskiSahipKis}] ${eskiSahipAd} elinden Kızılbaş Adası'nı fethetti!`
-          : `🏴 [${kazananFilo.kisaltma}] ${kazananFilo.ad} filosu Kızılbaş Adası'nı fethetti! Adadan geliştirme yapabilirler!`;
-        this.broadcast('kale_olay', {
-          tip: 'fetih',
-          kaleId: KIZILBAS_KALE_ID,
-          sv: 1,
-          oncekiSv,
-          hp: k.hp,
-          maxHp: k.maxHp,
-          ilerleme: 0,
-          sahipFiloId: k.sahipFiloId,
-          sahipFiloAd: k.sahipFiloAd,
-          sahipFiloKisaltma: k.sahipFiloKisaltma,
-          sahipFiloRenk: k.sahipFiloRenk,
-          topSv: 0,
-          surSv: 0,
-          x: KIZILBAS_MERKEZ.x,
-          z: KIZILBAS_MERKEZ.z,
-          mesaj
-        });
-      } else {
-        k.sv = 0;
-        k.hp = 0;
-        k.maxHp = 0;
-        k.sahipFiloId = '';
-        k.sahipFiloAd = '';
-        k.sahipFiloKisaltma = '';
-        k.sahipFiloRenk = '';
-        this.kizilbasSchemaYaz();
-        const yikanAd = saldiranTip === 'oyuncu'
-          ? (this.oyuncuSim.get(saldiranId)?.ad || 'Bir Kaptan')
-          : 'Kara Lotus Filosu';
-        this.broadcast('kale_olay', {
-          tip: 'yikildi',
-          kaleId: KIZILBAS_KALE_ID,
-          sv: 0,
-          oncekiSv,
-          hp: 0,
-          maxHp: 0,
-          ilerleme: 0,
-          sahipFiloId: '',
-          sahipFiloAd: '',
-          sahipFiloKisaltma: '',
-          sahipFiloRenk: '',
-          topSv: 0,
-          surSv: 0,
-          x: KIZILBAS_MERKEZ.x,
-          z: KIZILBAS_MERKEZ.z,
-          mesaj: `💥 ${yikanAd}, Kızılbaş Kalesi'ni (Sv.${oncekiSv}) yerle bir etti!`
-        });
-      }
-    }
-  }
-
-  // Saniyede 1 kez: Kızılbaş gemilerinin kaleyi inşa/seviye yükseltmesi + Kara Lotus'un kaleyi yıkmaya gelmesi
-  private kizilbasKaleAdim() {
-    if (this.haritaId !== 'map1') return;
-    const k = this.kizilbasKale;
-    const simdi = Date.now();
-    const saldiriAltinda = (simdi - k.sonHasarMs) < 10000;
-    if (this.state.kizilbasSaldiriAltinda !== saldiriAltinda) {
-      this.state.kizilbasSaldiriAltinda = saldiriAltinda;
-    }
-
-    // Süresi dolmuş oyuncu düşmanlıklarını temizle
-    for (const [oyId, bitis] of k.saldiranOyuncular) {
-      if (simdi >= bitis) k.saldiranOyuncular.delete(oyId);
-    }
-
-    const canliKizil = this.npcSim.filter(n => n.tanim.aileId === 'kizilbas' && n.s.hp > 0);
-    const canliLotus = this.npcSim.filter(n => n.tanim.aileId === 'lotus' && n.s.hp > 0);
-
-    // 1) Kızılbaş İkmal & Yükseltme Gemileri: yalnızca ada bir oyuncu filosunun elinde DEĞİLKEN çalışır!
-    if (!k.sahipFiloId) {
-    for (const n of canliKizil) {
-      if (!n.ikmalKale) continue;
-      if (n.rakipNpcId || oyuncuMesgul(n, simdi)) {
-        n.ikmalKale = false;
-        n.s.gorevX = undefined;
-        n.s.gorevZ = undefined;
-        continue;
-      }
-      const dLiman = Math.hypot(n.s.x - KIZILBAS_LIMAN.x, n.s.z - KIZILBAS_LIMAN.z);
-      if (dLiman <= 64) {
-        n.ikmalKale = false;
-        n.s.gorevX = undefined;
-        n.s.gorevZ = undefined;
-        n.s.wt = 0;
-        if (k.sv >= 1 && k.hp < k.maxHp) {
-          const onar = Math.max(80, Math.round(k.maxHp * 0.16));
-          k.hp = Math.min(k.maxHp, k.hp + onar);
-          this.aoiYayinla(n.s.x, n.s.z, 'npc_seslen', {
-            npcId: n.tanim.id, aileId: 'kizilbas', metin: `🔨 Kalede surlar onarıldı! (+${onar})`, renk: '#ff8a5c', sure: 3.0
-          });
-          this.aoiYayinla(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 'kale_olay', {
-            tip: 'onarim', kaleId: KIZILBAS_KALE_ID, sv: k.sv, hp: Math.round(k.hp), maxHp: k.maxHp, ilerleme: Math.round(k.ilerleme),
-            x: KIZILBAS_MERKEZ.x, z: KIZILBAS_MERKEZ.z
-          });
-        } else if (k.sv < 4) {
-          k.ilerleme = Math.min(100, k.ilerleme + 22);
-          this.aoiYayinla(n.s.x, n.s.z, 'npc_seslen', {
-            npcId: n.tanim.id, aileId: 'kizilbas',
-            metin: k.sv === 0 ? '⚓ Harabeye kereste taşındı! Kale yeniden kuruluyor!' : `⚓ Kaleye malzeme ulaştı! (Sv.${k.sv + 1} · %${Math.round(k.ilerleme)})`,
-            renk: '#ffb86c', sure: 3.2
-          });
-          this.aoiYayinla(KIZILBAS_MERKEZ.x, KIZILBAS_MERKEZ.z, 'kale_olay', {
-            tip: 'ikmal', kaleId: KIZILBAS_KALE_ID, sv: k.sv, hp: Math.round(k.hp), maxHp: k.maxHp, ilerleme: Math.round(k.ilerleme),
-            x: KIZILBAS_LIMAN.x, z: KIZILBAS_LIMAN.z
-          });
-        }
-        this.kizilbasSchemaYaz();
-      } else {
-        n.s.gorevX = KIZILBAS_LIMAN.x;
-        n.s.gorevZ = KIZILBAS_LIMAN.z;
-      }
-    }
-
-    // Yakındaki Kızılbaş gemileri saldırı yokken kaleyi düzenli olarak inşa eder / yükseltir
-    if (!saldiriAltinda && (k.sv < 4 || k.hp < k.maxHp)) {
-      const yakinKizil = canliKizil.filter(n => Math.hypot(n.s.x - KIZILBAS_MERKEZ.x, n.s.z - KIZILBAS_MERKEZ.z) < 250).length;
-      if (yakinKizil > 0) {
-        if (k.sv >= 1 && k.hp < k.maxHp) {
-          k.hp = Math.min(k.maxHp, k.hp + 12 * Math.min(3, yakinKizil));
-        } else if (k.sv < 4) {
-          k.ilerleme = Math.min(100, k.ilerleme + 0.95 * Math.min(3, yakinKizil));
-        }
-        this.kizilbasSchemaYaz();
-      }
-
-      // Periyodik olarak boşta bir Kızılbaş gemisini liman önüne malzeme getirmesi için gönder
-      k.ikmalCd -= 1;
-      const aktifIkmal = canliKizil.some(n => n.ikmalKale);
-      if (k.ikmalCd <= 0 && !aktifIkmal) {
-        const aday = canliKizil
-          .filter(n => !n.rakipNpcId && !n.destekDostId && !oyuncuMesgul(n, simdi))
-          .sort((a, b) => Math.hypot(a.s.x - KIZILBAS_LIMAN.x, a.s.z - KIZILBAS_LIMAN.z) - Math.hypot(b.s.x - KIZILBAS_LIMAN.x, b.s.z - KIZILBAS_LIMAN.z))[0];
-        if (aday) {
-          aday.ikmalKale = true;
-          aday.s.gorevX = KIZILBAS_LIMAN.x;
-          aday.s.gorevZ = KIZILBAS_LIMAN.z;
-          aday.s.wx = KIZILBAS_LIMAN.x;
-          aday.s.wz = KIZILBAS_LIMAN.z;
-          aday.s.wt = 2.0;
-          k.ikmalCd = 15;
-        } else {
-          k.ikmalCd = 6;
-        }
-      }
-    }
-
-    // Seviye Atlama veya Harabeden Yeniden İnşa!
-    if (k.sv < 4 && k.ilerleme >= 100) {
-      k.ilerleme = 0;
-      k.sv = Math.min(4, k.sv + 1);
-      const yeniCfg = kizilbasSeviyeBilgi(k.sv);
-      k.maxHp = yeniCfg.maxHp;
-      k.hp = yeniCfg.maxHp;
-      this.kizilbasSchemaYaz();
-      const mesaj = k.sv === 1
-        ? '🏰 Kızılbaş gemileri kalelerini yeniden inşa etti! (Seviye 1 · Savunma Kuleleri Aktif)'
-        : `🏰 Kızılbaş Kalesi Seviye ${k.sv}'e yükseldi! (${yeniCfg.ad} · ${yeniCfg.maxHp} Can)`;
-      this.broadcast('kale_olay', {
-        tip: k.sv === 1 ? 'insa' : 'seviye',
-        kaleId: KIZILBAS_KALE_ID,
-        sv: k.sv,
-        hp: k.hp,
-        maxHp: k.maxHp,
-        ilerleme: 0,
-        x: KIZILBAS_MERKEZ.x,
-        z: KIZILBAS_MERKEZ.z,
-        mesaj
-      });
-    }
-    } // end if (!k.sahipFiloId)
-
-    // 2) Kara Lotus Kuşatma Baskınları: belirli aralıklarla 2–3 Kara Lotus gemisi Kızılbaş adasını yıkmaya gelir!
-    const aktifBaskinci = canliLotus.filter(n => n.baskinKale);
-    if (k.sv === 0) {
-      for (const n of aktifBaskinci) {
-        n.baskinKale = false;
-        n.baskinNoktaIdx = undefined;
-        n.s.gorevX = undefined;
-        n.s.gorevZ = undefined;
-      }
-      return;
-    }
-
-    if (aktifBaskinci.length > 0) {
-      // Baskındaki Kara Lotus gemileri yolda sapmadan doğrudan Kızılbaş kuşatma noktalarına ilerler!
-      for (const n of aktifBaskinci) {
-        const pt = KIZILBAS_KUSATMA_NOKTALARI[(n.baskinNoktaIdx ?? 0) % KIZILBAS_KUSATMA_NOKTALARI.length];
-        n.s.gorevX = pt.x;
-        n.s.gorevZ = pt.z;
-        if (Math.hypot(n.s.x - pt.x, n.s.z - pt.z) > 90 && !oyuncuMesgul(n, simdi)) {
-          n.rakipNpcId = '';
-          n.s.wx = pt.x;
-          n.s.wz = pt.z;
-          n.s.wt = 2.2;
-        }
-      }
-    } else if (aktifBaskinci.length === 0) {
-      k.baskinCd -= 1;
-      if (k.baskinCd <= 0 && canliLotus.length >= 2) {
-        const adaylar = canliLotus
-          .filter(n => !oyuncuMesgul(n, simdi))
-          .sort((a, b) => (b.tanim.kademe || 1) - (a.tanim.kademe || 1));
-        const secilen = adaylar.slice(0, Math.min(3, adaylar.length));
-        if (secilen.length) {
-          secilen.forEach((n, idx) => {
-            n.baskinKale = true;
-            n.baskinNoktaIdx = idx % KIZILBAS_KUSATMA_NOKTALARI.length;
-            n.baskinAtisCd = 1.0 + idx * 0.45;
-            n.rakipNpcId = '';
-            n.destekDostId = undefined;
-            const pt = KIZILBAS_KUSATMA_NOKTALARI[n.baskinNoktaIdx];
-            n.s.gorevX = pt.x;
-            n.s.gorevZ = pt.z;
-            n.s.wx = pt.x;
-            n.s.wz = pt.z;
-            n.s.wt = 2.0;
-            n.s.saldiriSure = 60;
-          });
-          const lider = secilen[0];
-          this.aoiYayinla(lider.s.x, lider.s.z, 'npc_seslen', {
-            npcId: lider.tanim.id, aileId: 'lotus', metin: '⚔️ Kara Lotus baskını! Kızılbaş Kalesi\'ni yıkın!', renk: '#c4ccd8', sure: 3.6
-          });
-          this.broadcast('kale_olay', {
-            tip: 'baskin',
-            kaleId: KIZILBAS_KALE_ID,
-            sv: k.sv,
-            hp: Math.round(k.hp),
-            maxHp: k.maxHp,
-            ilerleme: Math.round(k.ilerleme),
-            x: KIZILBAS_MERKEZ.x,
-            z: KIZILBAS_MERKEZ.z,
-            mesaj: `⚔️ Kara Lotus filosu (${secilen.length} gemi) Kızılbaş Kalesi'ni yıkmak için kuşatmaya çıktı!`
-          });
-          k.baskinCd = 44 + Math.floor(Math.random() * 14);
-        } else {
-          k.baskinCd = 10;
-        }
-      }
-    }
-  }
-
-  // 20 Hz: Kızılbaş Kalesi Savunma Kuleleri gelen Kara Lotus gemilerine ve yaklaşan/saldıran oyunculara ateş açar!
-  private kizilbasKuleAtesAdim(dt: number, canliOyuncular: OyuncuSim[]) {
-    if (this.haritaId !== 'map1') return;
-    const k = this.kizilbasKale;
-    if (k.sv <= 0 || k.hp <= 0) return;
-    if (k.kuleCd > 0) {
-      k.kuleCd -= dt;
-      if (k.kuleCd > 0) return;
-    }
-
-    const cfg = kizilbasEtkinStat(k.sv, k.topSv, k.surSv);
-    if (!cfg || cfg.menzil <= 0 || cfg.hasar <= 0) return;
-    const simdi = Date.now();
-
-    let hedefTip: 'npc' | 'oyuncu' | '' = '';
-    let hedefId = '';
-    let hedefS: any = null;
-    let enSkor = 1e9;
-
-    if (k.sahipFiloId) {
-      // Filo sahipliğindeki ada kuleleri: önce rakip oyunculara ateş açar, kendi filo üyelerini ASLA vurmaz!
-      for (const oy of canliOyuncular) {
-        if (oy.s.hp <= 0 || oy.av || limanda(oy.s.x, oy.s.z)) continue;
-        if (oy.filoId && oy.filoId === k.sahipFiloId) continue;
-        const d = Math.hypot(oy.s.x - KIZILBAS_MERKEZ.x, oy.s.z - KIZILBAS_MERKEZ.z);
-        const dusmanOy = (k.saldiranOyuncular.get(oy.id) || 0) > simdi;
-        const menzilLim = dusmanOy ? cfg.menzil + 12 : cfg.menzil;
-        if (d > menzilLim) continue;
-        const skor = d - (dusmanOy ? 60 : 0);
-        if (skor < enSkor) {
-          enSkor = skor; hedefTip = 'oyuncu'; hedefId = oy.id; hedefS = oy.s;
-        }
-      }
-      // Rakip oyuncu yoksa yaklaşan düşman NPC'lere (Kara Lotus & Kızılbaş) ateş açar
-      if (!hedefS) {
-        for (const n of this.npcSim) {
-          if (n.s.hp <= 0) continue;
-          const d = Math.hypot(n.s.x - KIZILBAS_MERKEZ.x, n.s.z - KIZILBAS_MERKEZ.z);
-          if (d > cfg.menzil) continue;
-          const skor = d - (n.baskinKale ? 65 : 0);
-          if (skor < enSkor) {
-            enSkor = skor; hedefTip = 'npc'; hedefId = n.tanim.id; hedefS = n.s;
-          }
-        }
-      }
-    } else {
-      // Hedef önceliği 1: Menzildeki Kara Lotus gemileri (önce kaleye saldıran baskıncılar!)
-      for (const n of this.npcSim) {
-        if (n.s.hp <= 0 || n.tanim.aileId !== 'lotus') continue;
-        const d = Math.hypot(n.s.x - KIZILBAS_MERKEZ.x, n.s.z - KIZILBAS_MERKEZ.z);
-        if (d > cfg.menzil) continue;
-        const skor = d - (n.baskinKale ? 65 : 0);
-        if (skor < enSkor) {
-          enSkor = skor;
-          hedefTip = 'npc';
-          hedefId = n.tanim.id;
-          hedefS = n.s;
-        }
-      }
-
-      // Hedef önceliği 2: Menzile giren veya kaleye/Kızılbaşlara saldıran açık deniz oyuncuları
-      if (!hedefS) {
-        for (const oy of canliOyuncular) {
-          if (oy.s.hp <= 0 || oy.av || limanda(oy.s.x, oy.s.z)) continue;
-          const d = Math.hypot(oy.s.x - KIZILBAS_MERKEZ.x, oy.s.z - KIZILBAS_MERKEZ.z);
-          const dusmanOy = (k.saldiranOyuncular.get(oy.id) || 0) > simdi;
-          const menzilLim = dusmanOy ? cfg.menzil + 12 : cfg.menzil * 0.92;
-          if (d > menzilLim) continue;
-          const skor = d - (dusmanOy ? 50 : 0);
-          if (skor < enSkor) {
-            enSkor = skor;
-            hedefTip = 'oyuncu';
-            hedefId = oy.id;
-            hedefS = oy.s;
-          }
-        }
-      }
-    }
-
-    if (!hedefS || !hedefTip || !hedefId) {
-      k.kuleCd = 0.35;
-      return;
-    }
-
-    // Sıradaki savunma kulesinin piksel-doğru namlu noktasından ateşle (Sol Liman / Sağ Liman / Sv.3+ Tepe Burcu)
-    const kule = kizilbasKulePoz(cfg.sv, k.kuleSira++);
-    const sid = ++this.salvoSeq;
-    const adet = Math.max(1, cfg.topSayi || 1);
-    const dx = hedefS.x - kule.x;
-    const dz = hedefS.z - kule.z;
-    const dist = Math.max(12, Math.hypot(dx, dz));
-    const dirX = dx / dist, dirZ = dz / dist;
-    const ft = clamp(0.68 + dist / 165, 0.72, 1.38);
-    const gulleler: any[] = [];
-
-    for (let i = 0; i < adet; i++) {
-      const vurur = Math.random() < 0.86;
-      const sapX = vurur ? (Math.random() - 0.5) * 3.4 : (Math.random() < 0.5 ? -1 : 1) * (6.5 + Math.random() * 4.5);
-      const sapZ = vurur ? (Math.random() - 0.5) * 3.4 : (Math.random() < 0.5 ? -1 : 1) * (6.5 + Math.random() * 4.5);
-      const px = hedefS.x + sapX;
-      const pz = hedefS.z + sapZ;
-      const B: any = {
-        ox: kule.x + (i - (adet - 1) * 0.5) * 1.4,
-        oz: kule.z + (i - (adet - 1) * 0.5) * 1.0,
-        px,
-        pz,
-        sapX,
-        sapZ,
-        h: 7.5 + dist * 0.065,
-        t: -(i * 0.11),
-        ft,
-        dx: dirX,
-        dz: dirZ,
-        off: 0,
-        sg: 1,
-        agir: cfg.sv >= 3,
-        muhimmat: cfg.muhimmat || 'demir',
-        hasar: cfg.hasar,
-        vurur,
-        kilitli: true,
-        aticiTip: 'kale',
-        aticiId: KIZILBAS_KALE_ID,
-        hedefTip,
-        hedefId,
-        sid,
-        cikti: false
-      };
-      this.mermiler.push(B);
-      gulleler.push({
-        ox: r2(B.ox), oz: r2(B.oz), px: r2(B.px), pz: r2(B.pz),
-        sapX: r2(sapX), sapZ: r2(sapZ),
-        h: r2(B.h), t: r3(B.t), ft: r3(B.ft),
-        dx: r3(dirX), dz: r3(dirZ), off: 0, sg: 1, agir: B.agir
-      });
-    }
-
-    this.aoiYayinla(kule.x, kule.z, 'ates', {
-      aticiTip: 'kale',
-      aticiId: KIZILBAS_KALE_ID,
-      kuleId: kule.id,
-      kuleY0: r2(kule.y),
-      hedefTip,
-      hedefId,
-      sid,
-      x: r2(kule.x),
-      z: r2(kule.z),
-      tx: r2(hedefS.x),
-      tz: r2(hedefS.z),
-      muhimmat: cfg.muhimmat || 'demir',
-      agir: cfg.sv >= 3,
-      gulleler
-    }, hedefTip === 'oyuncu' ? [hedefId] : undefined);
-
-    k.kuleCd = cfg.atisAralik;
-  }
-
-  // Kara Lotus baskıncısı Kızılbaş Kalesi menziline girince surlara top salvosu açar!
-  private kizilbasBaskinAtisAdim(n: NpcSim, dt: number) {
-    if (!n.baskinKale || n.s.hp <= 0 || this.haritaId !== 'map1') return;
-    const k = this.kizilbasKale;
-    if (k.sv <= 0 || k.hp <= 0) {
-      n.baskinKale = false;
-      n.s.gorevX = undefined;
-      n.s.gorevZ = undefined;
-      return;
-    }
-    const dMerkez = Math.hypot(n.s.x - KIZILBAS_MERKEZ.x, n.s.z - KIZILBAS_MERKEZ.z);
-    if (dMerkez > 220) return;
-
-    n.baskinAtisCd = (n.baskinAtisCd ?? 1.5) - dt;
-    if (n.baskinAtisCd > 0) return;
-
-    const vurNokta = kizilbasVurusNoktasi(k.vurusSira++);
-    const sid = ++this.salvoSeq;
-    const adet = (n.tanim.kademe || 1) >= 3 ? 3 : 2;
-    const dx = vurNokta.x - n.s.x;
-    const dz = vurNokta.z - n.s.z;
-    const dist = Math.max(14, Math.hypot(dx, dz));
-    const dirX = dx / dist, dirZ = dz / dist;
-    const ft = clamp(0.75 + dist / 155, 0.78, 1.35);
-    const hasar = Math.max(10, Math.round((n.tanim.bazHasar || 12) * 1.45));
-    const gulleler: any[] = [];
-
-    for (let i = 0; i < adet; i++) {
-      const px = vurNokta.x + (Math.random() - 0.5) * 9;
-      const pz = vurNokta.z + (Math.random() - 0.5) * 9;
-      const B: any = {
-        ox: n.s.x + (Math.random() - 0.5) * 2.5,
-        oz: n.s.z + (Math.random() - 0.5) * 2.5,
-        px, pz, sapX: 0, sapZ: 0,
-        h: 6.8 + dist * 0.055,
-        t: -(i * 0.12),
-        ft,
-        dx: dirX, dz: dirZ, off: 0, sg: 1,
-        agir: (n.tanim.kademe || 1) >= 3,
-        muhimmat: (n.tanim.kademe || 1) >= 4 ? 'alev' : 'demir',
-        hasar,
-        vurur: true,
-        kilitli: false,
-        aticiTip: 'npc',
-        aticiId: n.tanim.id,
-        hedefTip: 'kale',
-        hedefId: KIZILBAS_KALE_ID,
-        sid,
-        cikti: false
-      };
-      this.mermiler.push(B);
-      gulleler.push({
-        ox: r2(B.ox), oz: r2(B.oz), px: r2(B.px), pz: r2(B.pz),
-        sapX: 0, sapZ: 0, h: r2(B.h), t: r3(B.t), ft: r3(B.ft),
-        dx: r3(dirX), dz: r3(dirZ), off: 0, sg: 1, agir: B.agir
-      });
-    }
-
-    this.aoiYayinla(n.s.x, n.s.z, 'ates', {
-      aticiTip: 'npc',
-      aticiId: n.tanim.id,
-      hedefTip: 'kale',
-      hedefId: KIZILBAS_KALE_ID,
-      sid,
-      x: r2(n.s.x), z: r2(n.s.z), h: r3(n.s.h),
-      tx: r2(vurNokta.x), tz: r2(vurNokta.z),
-      muhimmat: gulleler[0]?.agir ? 'alev' : 'demir',
-      agir: !!gulleler[0]?.agir,
-      gulleler
-    });
-    n.baskinAtisCd = (n.tanim.kademe || 1) >= 3 ? 2.8 : 3.4;
-  }
-
   private bossCagir(tetikleyenAd: string | null) {
     if (!this.bossNpc || this.bossNpc.s.hp > 0) return false;
     // Boss doğarken sert 20 NPC üst sınırını koru: doluysa 1 geçici takviyeyi çek
@@ -3304,11 +2483,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
     npc.s.sonYanma = 0;
     npc.s.yanmaKaynakId = '';
     npc.s.yavasSure = 0;
-    npc.baskinKale = false;
-    npc.baskinNoktaIdx = undefined;
-    npc.ikmalKale = false;
-    npc.s.gorevX = undefined;
-    npc.s.gorevZ = undefined;
     this.mermiVeYanmaTemizle('npc', t.id);
 
     const etkinSonVuranId = sonVuranId || (npc.sonOyuncuVuranId && this.oyuncuSim.has(npc.sonOyuncuVuranId) ? npc.sonOyuncuVuranId : null);
@@ -4032,11 +3206,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kaleSavunmaAdim(canliOyuncular.filter(o => !o.av));
         this.aileCatismaAdim();
         this.aileDestekAdim();
-        this.kizilbasKaleAdim();
       }
-    }
-    if (this.haritaId === 'map1') {
-      this.kizilbasKuleAtesAdim(dt, canliOyuncular);
     }
 
     // 2) ÖNCE Sunucu-yetkili mermi uçuşu ve isabet/hasar hesaplaması (bu tikte batan NPC/oyuncu aynı tikte ateş edemez!)
@@ -4209,97 +3379,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
             break;
           }
         }
-        // 2c) Oyuncunun Kızılbaş Kalesi'ne isabeti (hedefTip === 'kale' veya surlara düşen gülle)
-        if (!vurdu && this.haritaId === 'map1' && this.kizilbasKale.sv >= 1 && this.kizilbasKale.hp > 0) {
-          const kaleHedef = B.hedefTip === 'kale' && B.hedefId === KIZILBAS_KALE_ID;
-          const dKale = Math.hypot(B.px - KIZILBAS_MERKEZ.x, B.pz - KIZILBAS_MERKEZ.z);
-          if ((kaleHedef && B.vurur !== false) || (!kaleHedef && dKale < 78)) {
-            vurdu = true;
-            this.kizilbasKaleHasarVer(vurusDmg, 'oyuncu', atici.id, B.px, B.pz, muh, kritik, !!B.barutlu, B.sid || 0);
-          }
-        }
-      } else if (B.aticiTip === 'kale') {
-        // Kızılbaş Savunma Kulesi mermisi: kale yıkıldıysa havadaki gülle hasar vermez!
-        if (this.haritaId !== 'map1' || this.kizilbasKale.sv <= 0 || this.kizilbasKale.hp <= 0) continue;
-        const dmg = hasarSapma(B.hasar || 18);
-        const muh = B.muhimmat || 'demir';
-        if (B.hedefTip === 'npc' && B.hedefId) {
-          const hedefNpc = this.npcById.get(B.hedefId);
-          if (hedefNpc && hedefNpc.s.hp > 0) {
-            if (B.kilitli) {
-              if (B.vurur !== false) {
-                B.px = hedefNpc.s.x + clamp(B.sapX || 0, -2.0, 2.0);
-                B.pz = hedefNpc.s.z + clamp(B.sapZ || 0, -2.0, 2.0);
-              } else {
-                B.px = hedefNpc.s.x + (B.sapX || 7);
-                B.pz = hedefNpc.s.z + (B.sapZ || 7);
-              }
-            }
-            const onceki = hedefNpc.s.hp;
-            const r = isabet(hedefNpc.s, B.px, B.pz, dmg, muh, 0);
-            if (r) {
-              const gercek = Math.max(0, Math.round(onceki - hedefNpc.s.hp));
-              this.npcSchemaYaz(hedefNpc.schema, hedefNpc.s);
-              this.aoiYayinla(B.px, B.pz, 'vurus', {
-                hedefTip: 'npc',
-                hedefId: hedefNpc.tanim.id,
-                saldiranTip: 'kale',
-                saldiranId: KIZILBAS_KALE_ID,
-                hasar: gercek,
-                kritik: false,
-                kalkan: r === 2,
-                muhimmat: muh,
-                yeniHp: Math.max(0, Math.round(hedefNpc.s.hp)),
-                maxHp: hedefNpc.tanim.maxHp,
-                x: r2(B.px),
-                z: r2(B.pz)
-              });
-              if (hedefNpc.s.hp <= 0 && onceki > 0) {
-                this.npcBatti(hedefNpc, null);
-              }
-            }
-          }
-        } else if (B.hedefTip === 'oyuncu' && B.hedefId) {
-          const oy = this.oyuncuSim.get(B.hedefId);
-          if (oy && oy.s.hp > 0 && !oy.av && !limanda(oy.s.x, oy.s.z)) {
-            if (B.kilitli) {
-              if (B.vurur !== false) {
-                B.px = oy.s.x + clamp(B.sapX || 0, -2.0, 2.0);
-                B.pz = oy.s.z + clamp(B.sapZ || 0, -2.0, 2.0);
-              } else {
-                B.px = oy.s.x + (B.sapX || 7);
-                B.pz = oy.s.z + (B.sapZ || 7);
-              }
-            }
-            const onceki = oy.s.hp;
-            const r = isabet(oy.s, B.px, B.pz, dmg, muh, 0, false);
-            if (r) {
-              const gercek = Math.max(0, Math.round(onceki - oy.s.hp));
-              this.kaptanSchemaYaz(oy.schema, oy.s);
-              this.aoiYayinla(B.px, B.pz, 'vurus', {
-                hedefTip: 'oyuncu',
-                hedefId: oy.id,
-                saldiranTip: 'kale',
-                saldiranId: KIZILBAS_KALE_ID,
-                hasar: gercek,
-                kritik: false,
-                kalkan: r === 2,
-                muhimmat: muh,
-                yeniHp: Math.max(0, Math.round(oy.s.hp)),
-                maxHp: Math.round(oy.s.maxHp || 100),
-                x: r2(B.px),
-                z: r2(B.pz)
-              }, [oy.id]);
-              if (oy.s.hp <= 0 && onceki > 0) {
-                this.pvpSeriSifirla(oy);
-                oy.hedef = null;
-                oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
-                this.mermiVeYanmaTemizle('oyuncu', oy.id);
-                this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
-              }
-            }
-          }
-        }
       } else {
         // NPC mermisi: batan NPC'nin havadaki mermisi ASLA hasar vermez!
         const aticiNpc = this.npcById.get(B.aticiId);
@@ -4307,15 +3386,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const dmg = hasarSapma(B.hasar || AYAR.hasar);
         const muh = B.muhimmat || 'demir';
         let vurdu = false;
-
-        // Kara Lotus kuşatma gemilerinin Kızılbaş Kalesi'ne isabeti
-        if (B.hedefTip === 'kale' && B.hedefId === KIZILBAS_KALE_ID && this.haritaId === 'map1') {
-          if (this.kizilbasKale.sv >= 1 && this.kizilbasKale.hp > 0) {
-            vurdu = true;
-            this.kizilbasKaleHasarVer(dmg, 'npc', aticiNpc.tanim.id, B.px, B.pz, muh, false, false, B.sid || 0);
-          }
-          continue;
-        }
 
         if (aticiNpc.rakipNpcId) {
           const rakip = this.npcById.get(aticiNpc.rakipNpcId);
@@ -4467,8 +3537,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const bazFici = AYAR.ficiHasar + Math.round((hOy.s.maxHp || 165) * (AYAR.ficiYuzdeHp || 0.10));
             const dmg = hasarSapma(bazFici);
             const bitti = hasarVer(hOy.s, dmg);
-            hOy.s.sonHasarSure = 0;
-            hOy.benZorla = true;
             if (fSk.ficiYavasSure > 0) hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, fSk.ficiYavasSure);
             this.kaptanSchemaYaz(hOy.schema, hOy.s);
             this.aoiYayinla(hOy.s.x, hOy.s.z, 'vurus', {
@@ -4492,8 +3560,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    // 3b) Balık avı yerelde kapalı
-    // this.balikAdim(dt);
+    // 3b) Balık avı: bu tikteki hasar ve batışlar işlendikten sonra
+    this.balikAdim(dt);
 
     // 4) Ortak NPC yapay zekâsı ve atışları (yalnız hâlâ canlı olan NPC'ler hareket & ateş eder!)
     const canliKalan = canliOyuncular.filter(o => o.s.hp > 0);
@@ -4549,9 +3617,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
       const oncekiHp = n.s.hp;
       const atis = dusmanAdim(n.s, hedefO, dt);
-      if (n.baskinKale && n.s.hp > 0 && !saldiranAktif) {
-        this.kizilbasBaskinAtisAdim(n, dt);
-      }
       if (n.tanim.tip === 'boss' && n.s.bossFazTetik) {
         const yuzde = n.s.bossFazTetik;
         n.s.bossFazTetik = 0;

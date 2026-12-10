@@ -1,6 +1,5 @@
 import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
-import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
 import { haritaBul } from '../../shared/haritalar.js';
 import { adaYukle } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
@@ -142,18 +141,6 @@ export function miniharitaKur({ canvas, tiklandi }) {
       }
     }
 
-    // Kral Katili Pazarı mührü (statik katman — 0 per-frame maliyet)
-    const loncaKnm = LONCA_KONUMLAR[aktifHaritaId];
-    if (loncaKnm) {
-      const [lx, ly] = dunyaToPx(loncaKnm.x, loncaKnm.z);
-      sg.beginPath(); sg.arc(lx, ly, 6.5 * K, 0, 6.283);
-      sg.fillStyle = '#3b0e0a'; sg.fill();
-      sg.lineWidth = 1.6 * K; sg.strokeStyle = '#ffd46e'; sg.stroke();
-      sg.fillStyle = '#ffd46e';
-      sg.font = `700 ${7.8 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
-      sg.fillText('⚔', lx, ly + .4 * K);
-    }
-
     // K / G / D / B pusula harfleri
     sg.fillStyle = 'rgba(240,214,150,.78)'; sg.font = `700 ${8 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
     sg.fillText('K', W / 2, 7 * K); sg.fillText('G', W / 2, H - 7 * K);
@@ -170,7 +157,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false, kizilbasKale = null }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, suruler, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
     g.drawImage(statikCv, 0, 0);
     const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
     gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
@@ -273,35 +260,6 @@ export function miniharitaKur({ canvas, tiklandi }) {
     }
 
     // Oyuncunun görüş / sis ufuk çemberi
-    // Map 1: Kızılbaş Kalesi canlı seviye & kuşatma göstergesi
-    if (aktifHaritaId === 'map1' && kizilbasKale) {
-      const kAile = aileBul('kizilbas');
-      if (kAile) {
-        const kx = mx(kAile.merkezX), ky = my(kAile.merkezZ);
-        if (kizilbasKale.saldiriAltinda && kizilbasKale.sv > 0) {
-          const nabiz = 0.5 + 0.5 * Math.sin((t || 0) * 6.5);
-          g.save();
-          g.beginPath();
-          g.arc(kx, ky, (8.5 + nabiz * 5.5) * K, 0, 6.283);
-          g.strokeStyle = `rgba(255,68,48,${(0.95 - nabiz * 0.55).toFixed(2)})`;
-          g.lineWidth = 1.6 * K;
-          g.stroke();
-          g.restore();
-        }
-        const filoSahip = kizilbasKale.sv > 0 && kizilbasKale.sahipFiloKisaltma;
-        const sahipRenk = filoSahip ? (kizilbasKale.sahipFiloRenk || '#e2b035') : '#ff4838';
-        g.save();
-        g.beginPath(); g.arc(kx, ky, 7.2 * K, 0, 6.283);
-        g.fillStyle = kizilbasKale.sv === 0 ? '#241312' : '#1b0908'; g.fill();
-        g.lineWidth = 1.6 * K;
-        g.strokeStyle = kizilbasKale.sv === 0 ? '#8c6860' : sahipRenk; g.stroke();
-        g.fillStyle = kizilbasKale.sv === 0 ? '#b89488' : (filoSahip ? '#fff2d0' : '#ffd8b0');
-        g.font = `700 ${(filoSahip ? 5.6 : 6.8) * K}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(kizilbasKale.sv === 0 ? '✕' : (filoSahip ? kizilbasKale.sahipFiloKisaltma : `K${kizilbasKale.sv}`), kx, ky + 0.4 * K);
-        g.restore();
-      }
-    }
-
     const ox = mx(oyuncu.x), oy = my(oyuncu.z);
     const gorPx = Math.max(12 * K, (etkinR / YARICAP) * R);
 

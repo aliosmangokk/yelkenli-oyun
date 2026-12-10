@@ -223,8 +223,6 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
   return {
     get acik() { return acik; },
     get davetAcikMi() { return !!(filo && filo.uyeler.length < FILO_MAX_UYE && agAl()?.bagli); },
-    get filoId() { return filo?.id || ''; },
-    get filo() { return filo; },
     get filoKisaltma() { return filo?.kisaltma || ''; },
     davetGonderildiMi,
     davetEt,

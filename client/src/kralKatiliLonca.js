@@ -2,12 +2,10 @@
 // Liman/ada seçildiğinde yalnızca LONCA_KONUMLAR içine { x, z, ad, konusmaR } eklenmesi yeterlidir; dünya-içi iskele madalyonu otomatik aktif olur.
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
-import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import cellatSancagiImg from './assets/yelkenler/cellat_sancagi.webp';
-import suikastciImg from './assets/yelkenler/suikastci.webp';
 
 export const LONCA_KONUMLAR = {
-  map1: { x: 196, z: -146, ad: 'Kaplan Koyu · Kral Katili Pazarı', konusmaR: 165 },
+  map1: null, // Liman seçildiğinde örn: { x: -305, z: 325, ad: 'Gizli Koy Loncası', konusmaR: 135 }
   map2: null
 };
 
@@ -67,8 +65,6 @@ export function kralKatiliLoncaKur({
   kamera,
   digerPanelleriKapat,
   rozetDegisti,
-  gemiDegisti,
-  gemiPortreleri = {},
   ekonomiGuncelle,
   bildir,
   ses
@@ -83,15 +79,9 @@ export function kralKatiliLoncaKur({
   isaret.style.display = 'none';
   isaret.innerHTML = `
     <div class="gv-halka"></div><div class="gv-halka gv-h2"></div>
-    <button type="button" class="gv-madalyon" aria-label="Kral Katili Pazarı">${MADALYON_ONIZLEME_SVG}</button>
+    <button type="button" class="gv-madalyon" aria-label="Gizli Koy Loncası">🗡️</button>
     <div class="gv-ipucu">
-      <div class="gv-mini">${MADALYON_ONIZLEME_SVG}</div>
-      <div>
-        <b>Kral Katili Pazarı</b>
-        <i>Kaplan Koyu · Gizli Koy Loncası</i>
-        <span class="gv-rozet">KRAL KATİLİ SİKKESİ</span>
-        <span class="gv-tik">🖱 Pazarı açmak için tıkla</span>
-      </div>
+      <div><b>Gizli Koy Loncası</b><i>Kral Katili Karaborsası</i><span class="gv-tik">🖱 Alışveriş için tıkla</span></div>
     </div>`;
   katman.appendChild(isaret);
 
@@ -123,11 +113,6 @@ export function kralKatiliLoncaKur({
     const yelkenSahip = !!v.sahipCellatYelken;
     const aktifYel = env?.takili?.yelken;
     const yelkenTakili = aktifYel?.seriId === 'cellat_sancagi' || aktifYel?.gorselId === 'cellat_sancagi';
-    const suikastciModel = GEMI_MODELLERI.find(m => m.id === 'suikastci');
-    const suikastciFiyat = suikastciModel?.fiyat || 100;
-    const suikastciSahip = Array.isArray(v.sahipGemiler) && v.sahipGemiler.includes('suikastci');
-    const suikastciAktif = v.gemiModeli === 'suikastci';
-    const suikastciOnizleme = gemiPortreleri?.suikastci || suikastciImg;
 
     loncaPencere.innerHTML = `
       <div class="kkl-ust">
@@ -183,20 +168,6 @@ export function kralKatiliLoncaKur({
           </div>
           <button type="button" class="kkl-btn${yelkenTakili ? ' secili' : ''}" data-kkl-aksiyon="yelken" ${!yelkenSahip && sikke < 60 ? 'disabled' : ''}>
             ${yelkenSahip ? `<span>${yelkenTakili ? '✓ Kuşanıldı' : 'Kuşan'}</span>` : `${SIKKE_IKON_SVG}<span>60 Sikke</span>`}
-          </button>
-        </div>
-
-        <div class="kkl-kart kkl-vitrin">
-          <div class="kkl-ikon kkl-vitrin-ikon">
-            <img src="${suikastciOnizleme}" alt="Suikastçi" width="66" height="66" class="kkl-vitrin-gemi">
-            <img src="${suikastciImg}" alt="Suikastçi Sancağı" width="32" height="32" class="kkl-vitrin-sancak">
-          </div>
-          <div class="kkl-govde">
-            <div class="kkl-kart-ad">Suikastçi · Özel Gemi Tasarımı <span class="kkl-etiket">BARBAROS AVCI CLİPPER</span></div>
-            <div class="kkl-kart-aciklama">Zırhlı siyah kanatlı melek 3D gövde, 3 eğik direk Akdeniz Latin yelken (×1.49), pruva flaması ve Suikastçi Sancağı · <b>600 Can · 10 Zırh · 25 Top · +%12 Hız · +%24 Hasar</b>.</div>
-          </div>
-          <button type="button" class="kkl-btn${suikastciAktif ? ' secili' : ''}" data-kkl-aksiyon="suikastci" ${suikastciAktif ? 'disabled' : (!suikastciSahip && sikke < suikastciFiyat ? 'disabled' : '')}>
-            ${suikastciAktif ? '<span>✓ Aktif Gemi</span>' : suikastciSahip ? '<span>⚓ Gemiye Geç</span>' : `${SIKKE_IKON_SVG}<span>${suikastciFiyat} Sikke</span>`}
           </button>
         </div>
       </div>
@@ -255,26 +226,6 @@ export function kralKatiliLoncaKur({
         env?.cellatYelkenTak?.(!takiliydi);
         ses?.yelkenTak?.();
         bildir?.(!takiliydi ? '🏴‍☠️ Cellat Sancağı gemine çekildi!' : '⛵ Sade Keten Yelken\'e dönüldü.', '#ffd56b');
-      }
-      loncaCiz();
-    } else if (tur === 'suikastci') {
-      const m = GEMI_MODELLERI.find(x => x.id === 'suikastci');
-      if (!m) return;
-      const sahip = Array.isArray(profil.veri.sahipGemiler) && profil.veri.sahipGemiler.includes('suikastci');
-      if (!sahip) {
-        const r = profil.gemiAl('suikastci');
-        if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
-        ses?.satinAl?.();
-        gemiDegisti?.(r.model || m, false);
-        ekonomiGuncelle?.();
-        bildir?.('🗡️ Suikastçi tasarımı açıldı ve amiral gemin olarak suya indirildi!', '#ff7868');
-      } else {
-        if (profil.veri.gemiModeli === 'suikastci') return;
-        profil.gemiSec('suikastci');
-        ses?.esyaSec?.('sec');
-        gemiDegisti?.(m, false);
-        ekonomiGuncelle?.();
-        bildir?.('🗡️ Suikastçi gemisine geçildi!', '#ffd56b');
       }
       loncaCiz();
     }
@@ -450,7 +401,6 @@ export function kralKatiliLoncaKur({
     if (!sonGorunur) { isaret.style.display = 'block'; sonGorunur = true; }
     const x = (DunyaPos.x * 0.5 + 0.5) * innerWidth;
     const y = (-DunyaPos.y * 0.5 + 0.5) * innerHeight;
-    isaret.classList.toggle('gv-alt', y < 140);
     isaret.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
   }
 

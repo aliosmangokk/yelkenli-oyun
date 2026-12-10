@@ -70,18 +70,6 @@ export class DenizDurumu extends Schema {
   @type('boolean') auroraAktif: boolean = false;
   @type('string') buzTaciSahip: string = '';
   @type('string') pvpLiderId: string = '';
-  // Map 1: Kara Kanlı Kızılbaşlar Seviyeli Ada Kalesi & Savunma Kuleleri (Sv.0 Yıkılmış .. Sv.4 Kızıl Hisar)
-  @type('uint8') kizilbasSv: number = 1;
-  @type('uint16') kizilbasHp: number = 900;
-  @type('uint16') kizilbasMaxHp: number = 900;
-  @type('uint8') kizilbasIlerleme: number = 0;
-  @type('boolean') kizilbasSaldiriAltinda: boolean = false;
-  @type('string') kizilbasSahipFiloId: string = '';
-  @type('string') kizilbasSahipAd: string = '';
-  @type('string') kizilbasSahipKisaltma: string = '';
-  @type('string') kizilbasSahipRenk: string = '';
-  @type('uint8') kizilbasTopSv: number = 0;
-  @type('uint8') kizilbasSurSv: number = 0;
 
   @type({ map: KaptanSchema }) oyuncular = new MapSchema<KaptanSchema>();
   @type({ map: NpcSchema }) npcler = new MapSchema<NpcSchema>();

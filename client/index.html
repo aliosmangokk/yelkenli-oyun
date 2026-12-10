@@ -180,7 +180,7 @@ input[type="text"],textarea{cursor:text !important}
 #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
 @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
-/* ---- Aşağıda 8 Kutulu (1 Gülle · 2 Barut · 3 Mayın · 4–7 Boş · 8 Tamir) Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
+/* ---- Aşağıda 7 Kutulu Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
 #alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:18;
   display:flex;flex-direction:column;gap:5px;padding:9px 26px 9px 44px;border-radius:6px;
   background:
@@ -188,7 +188,7 @@ input[type="text"],textarea{cursor:text !important}
     linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);
   border:2px solid #9c7944;outline:2px solid #090705;
   box-shadow:0 16px 38px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.34),inset 0 -2px 8px rgba(0,0,0,.85),0 0 0 3.5px rgba(152,118,62,.35)}
-.alt-ust-oyma{position:absolute;left:50%;transform:translateX(-50%);top:-11px;height:11px;width:176px;pointer-events:none;
+.alt-ust-oyma{position:absolute;left:54px;top:-11px;height:11px;width:176px;pointer-events:none;
   background:linear-gradient(180deg,#342619,#1a120b);
   border:1.5px solid #9c7944;border-bottom:none;border-radius:4px 10px 0 0;
   box-shadow:inset 0 1px 0 rgba(255,226,158,.32);display:flex;align-items:center;justify-content:space-evenly;padding:0 14px;box-sizing:border-box}
@@ -554,13 +554,7 @@ input[type="text"],textarea{cursor:text !important}
   box-shadow:inset 0 0 0 1px rgba(242,206,128,.16)}
 .alt-kutu:hover{border-color:#f5d27a;transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.92),0 0 16px rgba(240,192,94,.36),inset 0 0 12px rgba(240,192,94,.16)}
 .alt-kutu.secili{border-color:#ffd878;box-shadow:0 0 18px rgba(255,204,88,.58),inset 0 0 0 1px rgba(255,235,175,.55)}
-.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
-.alt-kutu.tamir.aktif{border-color:#6effb8;box-shadow:0 0 20px rgba(78,240,164,.82),inset 0 0 12px rgba(78,240,164,.35);animation:aktifNabiz .85s infinite alternate}
-.alt-kutu.tamir.aktif .alt-etiket{color:#c8ffe2;text-shadow:0 0 6px rgba(64,230,148,.95),0 1px 2px #000}
-.alt-kutu.bos{cursor:default;background:radial-gradient(circle at 50% 48%,#1c1610 0%,#100c08 65%,#080604 100%);border-color:rgba(138,115,80,.46);box-shadow:inset 0 2px 10px rgba(0,0,0,.92),inset 0 0 0 1px rgba(0,0,0,.6)}
-.alt-kutu.bos::after{background:linear-gradient(180deg,rgba(6,5,4,.35) 0%,rgba(6,5,4,.1) 50%,rgba(6,5,4,.55) 100%);box-shadow:inset 0 0 0 1px rgba(242,206,128,.07)}
-.alt-kutu.bos:hover{transform:none;border-color:rgba(138,115,80,.55);box-shadow:inset 0 2px 10px rgba(0,0,0,.92),inset 0 0 0 1px rgba(0,0,0,.6)}
-.alt-kutu.bos .alt-no{opacity:.58;border-color:rgba(176,144,88,.42);color:#bda77a}
+.alt-kutu.tamir.aktif,.alt-kutu.aktif{border-color:#ffd878;box-shadow:0 0 20px rgba(242,196,94,.72);animation:aktifNabiz .85s infinite alternate}
 .alt-kutu.barut img.alt-resim{filter:saturate(.45) brightness(.72);transition:transform .18s ease,filter .18s ease}
 .alt-kutu.barut:hover img.alt-resim{filter:saturate(.85) brightness(.95)}
 .alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);animation:barutNabiz .95s ease-in-out infinite alternate}
@@ -897,25 +891,6 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- Alt Bar Rüzgâr Aktif ---- */
 .alt-kutu.ruzgar.aktif{border-color:#78f0ff;box-shadow:0 0 18px rgba(90,235,255,.78)}
-
-/* ---- Sağ Üst Performans Sayacı (FPS · RAM · CPU · GPU — Zero-GC 2 Hz) ---- */
-#perf-sayac{
-  position:fixed;top:10px;right:14px;z-index:15;
-  display:flex;align-items:center;gap:8px;
-  padding:5px 10px;border-radius:4px;
-  background:linear-gradient(180deg,rgba(26,18,12,.92),rgba(11,8,6,.94));
-  border:1.5px solid #b58d4b;
-  box-shadow:inset 0 1px 0 rgba(255,228,158,.32),0 6px 16px rgba(0,0,0,.78);
-  font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-variant-numeric:tabular-nums;letter-spacing:.2px;
-  color:#f2e4c6;user-select:none;white-space:nowrap;
-}
-#perf-sayac .pf-item{display:flex;align-items:center;gap:3px}
-#perf-sayac .pf-etiket{color:#b69f76;font-weight:600;font-size:10px}
-#perf-sayac .pf-deger{color:#86f5b0;min-width:26px;text-align:right}
-#perf-sayac .pf-deger.orta{color:#ffd86b}
-#perf-sayac .pf-deger.yuksek{color:#ff7566}
-#perf-sayac .pf-ayrac{width:1px;height:11px;background:rgba(181,141,75,.35)}
 
 /* ---- Sağ Üst Antik Deniz Haritası / Mini-Harita & Ekonomi ---- */
 #miniharita-kutu{position:fixed;top:48px;right:14px;z-index:10;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
@@ -1789,15 +1764,6 @@ input[type="text"],textarea{cursor:text !important}
 .gv-isaret.gv-map1 .gv-ipucu{background:linear-gradient(180deg,#12241f,#08120f);border-color:#52e5a8}
 .gv-isaret.gv-map1 .gv-mini{box-shadow:0 0 0 2px #08120f,0 0 0 3px #52e5a8}
 .gv-isaret.gv-map1 .gv-rozet{background:#f0c464;color:#120d06}
-/* Kral Katili Sikkesi Pazarı (Kaplan Koyu) kızıl-altın dünya-içi işareti */
-.gv-isaret.kkl-isaret .gv-halka{border-color:rgba(255,96,76,.92);box-shadow:0 0 18px #ff4538,inset 0 0 12px rgba(255,212,110,.55)}
-.gv-isaret.kkl-isaret .gv-madalyon{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#5a1410,#160606);border-color:#ffd46e;box-shadow:0 0 0 2px #160606,0 0 0 4px #ff4d3d,0 0 26px rgba(255,68,52,.78)}
-.gv-isaret.kkl-isaret .gv-madalyon svg{width:38px;height:38px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
-.gv-isaret.kkl-isaret .gv-ipucu{background:linear-gradient(180deg,#2a100e,#120707);border-color:#e56a54}
-.gv-isaret.kkl-isaret .gv-mini{display:flex;align-items:center;justify-content:center;background:#260908;box-shadow:0 0 0 2px #120707,0 0 0 3px #ff4d3d}
-.gv-isaret.kkl-isaret .gv-mini svg{width:46px;height:46px}
-.gv-isaret.kkl-isaret .gv-ipucu i{color:#e0b4a2}
-.gv-isaret.kkl-isaret .gv-rozet{background:linear-gradient(90deg,#ff4d3d,#ffd46e);color:#1a0705}
 .gv-modal.gv-map1 .gv-pencere.kuzey-cerceve{border-color:#d8a956;background:linear-gradient(180deg,#12241f 0%,#08120f 100%);box-shadow:0 26px 70px rgba(0,0,0,.9),0 0 30px rgba(82,229,168,.16),inset 0 0 0 1px rgba(255,228,164,.18)}
 .gv-modal.gv-map1 .gv-daire{box-shadow:0 0 0 3px #08120f,0 0 0 6px #52e5a8,0 0 28px rgba(82,229,168,.38)}
 .gv-modal.gv-map1 .gv-pip.on{background:#52e5a8;border-color:#c8ffdf;box-shadow:0 0 8px #52e5a8}
@@ -1926,13 +1892,6 @@ input[type="text"],textarea{cursor:text !important}
   background:linear-gradient(180deg,rgba(40,26,19,.92) 0%,rgba(18,12,9,.96) 100%);
   border:1px solid rgba(198,150,82,.42)}
 .kkl-kart:hover{border-color:#efc068}
-.kkl-kart.kkl-vitrin{grid-column:1 / -1;background:linear-gradient(135deg,rgba(62,16,14,.94) 0%,rgba(22,12,11,.98) 58%,rgba(34,14,12,.96) 100%);
-  border-color:rgba(240,104,84,.65);box-shadow:inset 0 0 22px rgba(255,64,48,.12)}
-.kkl-kart.kkl-vitrin:hover{border-color:#ff9478}
-.kkl-vitrin-ikon{position:relative;width:68px;height:68px}
-.kkl-vitrin-gemi{width:66px;height:66px;object-fit:cover;border-radius:5px;border:1.5px solid rgba(235,168,94,.72);background:radial-gradient(circle at 50% 40%,#2a1214,#0b0708);box-shadow:0 3px 10px rgba(0,0,0,.65)}
-.kkl-vitrin-sancak{position:absolute;right:-5px;bottom:-5px;width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 4px #000)}
-.kkl-etiket{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:3px;background:rgba(160,28,22,.48);border:1px solid rgba(255,124,104,.55);font:700 9.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.4px;color:#ffc4b8;vertical-align:middle}
 .kkl-ikon{flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .kkl-govde{min-width:0;flex:1}
 .kkl-kart-ad{font:700 13px/1.25 var(--v1-serif,Georgia,serif);color:#ffeaad}
@@ -2009,44 +1968,6 @@ input[type="text"],textarea{cursor:text !important}
 .fp-davet-arma .fa{width:73px;height:50px}
 .fp-davet-ad{font:700 13px/1.25 var(--v1-serif,Georgia,serif);color:#ffe9b8}
 .fp-davet-not{margin-top:3px;font-size:11px;color:#dcc9a4}
-/* Kızılbaş Kalesi — Dünya-Uzayı Seviye, Can & Yükseltme Etiketi (V1 Barok Pirinç) */
-#kizilbas-kale-etiket{position:fixed;left:0;top:0;z-index:18;transform:translate3d(-9999px,-9999px,0);will-change:transform;pointer-events:auto;cursor:pointer;display:none;min-width:196px;padding:6px 10px 7px;border-radius:5px;background:linear-gradient(180deg,rgba(32,12,11,.92),rgba(18,7,7,.95));border:1.5px solid rgba(212,158,76,.78);box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,214,142,.24);font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#f7e8cc;user-select:none;transition:border-color .18s,box-shadow .18s}
-#kizilbas-kale-etiket:hover{border-color:#ff944d;box-shadow:0 0 16px rgba(255,94,52,.42),0 4px 16px rgba(0,0,0,.72)}
-#kizilbas-kale-etiket.kilitli{border-color:#ffd166;box-shadow:0 0 18px rgba(255,209,102,.52),0 4px 16px rgba(0,0,0,.72)}
-#kizilbas-kale-etiket.saldiri{border-color:#ff4b3a;box-shadow:0 0 18px rgba(255,64,44,.55),0 4px 16px rgba(0,0,0,.72)}
-#kizilbas-kale-etiket.yikik{border-color:rgba(154,116,104,.7);background:linear-gradient(180deg,rgba(26,18,17,.90),rgba(16,11,11,.94))}
-.kb-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.kb-ad{font:700 12px/1.15 var(--v1-serif,Georgia,serif);color:#ffe4b8;letter-spacing:.2px;white-space:nowrap}
-.kb-sv{font:700 11px/1 -apple-system,sans-serif;padding:2px 6px;border-radius:3px;background:rgba(205,48,38,.36);border:1px solid rgba(255,108,82,.65);color:#ffd8be;white-space:nowrap}
-#kizilbas-kale-etiket.yikik .kb-sv{background:rgba(110,78,72,.35);border-color:rgba(164,132,122,.5);color:#cbb5ac}
-.kb-bar{position:relative;height:11px;border-radius:3px;background:rgba(8,4,4,.85);border:1px solid rgba(188,142,84,.45);overflow:hidden}
-.kb-bar-dolgu{height:100%;background:linear-gradient(90deg,#9e1a18,#e83c2c,#ff7348);transition:width .18s}
-.kb-bar-yazi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 9.5px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#fff6e8;text-shadow:0 1px 2px #000}
-.kb-il{margin-top:4px;display:flex;align-items:center;gap:6px;font:600 10.5px/1 -apple-system,sans-serif;color:#e8c78a}
-.kb-il-bar{flex:1;height:5px;border-radius:2px;background:rgba(12,8,6,.85);border:1px solid rgba(196,154,84,.36);overflow:hidden}
-.kb-il-dolgu{height:100%;background:linear-gradient(90deg,#c98628,#ffd268);transition:width .22s}
-.kb-sahip{display:none;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;padding:2px 6px;border-radius:3px;background:rgba(24,18,12,.85);border:1px solid rgba(226,176,53,.55);font:700 11px/1.2 -apple-system,sans-serif;color:#ffe6a8}
-.kb-sahip-tag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.kb-sahip-kisa{padding:1px 5px;border-radius:2px;color:#fff;font-size:10px;letter-spacing:.4px}
-.kb-yonet-ipucu{font:700 10px/1 -apple-system,sans-serif;color:#7cffb8;white-space:nowrap}
-#kale-yonet-btn{position:fixed;left:50%;bottom:218px;transform:translateX(-50%);z-index:13;display:none;padding:7px 16px;border-radius:6px;cursor:pointer;font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#fff2cc;background:linear-gradient(180deg,#5a3b14,#33200a);border:1.5px solid #e2b035;box-shadow:0 4px 16px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,224,142,.32);letter-spacing:.3px}
-#kale-yonet-btn:hover{filter:brightness(1.14)}
-/* Filo Ada Yönetimi & Geliştirme Modalı (V1 Barok Pirinç) */
-#kale-yonetim-modal .kkl-pencere{max-width:560px}
-.ky-ozet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-bottom:10px;border-radius:6px;background:rgba(16,10,7,.72);border:1px solid rgba(212,164,82,.42)}
-.ky-sahip-ad{font:700 15px/1.2 var(--v1-serif,Georgia,serif);color:#ffe4a0}
-.ky-stat-satir{margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;font:600 12px/1.2 -apple-system,sans-serif;color:#dcc8a4;font-variant-numeric:tabular-nums}
-.ky-bakiye{font:700 13px/1.2 -apple-system,sans-serif;color:#ffd875;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ky-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ky-kart{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:6px;background:linear-gradient(180deg,rgba(44,28,17,.88),rgba(26,16,10,.94));border:1px solid rgba(196,150,76,.46)}
-.ky-kart-ust{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ky-kart-ad{font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#ffe8b8}
-.ky-kart-sv{font:700 11px/1 -apple-system,sans-serif;padding:2px 6px;border-radius:3px;background:rgba(218,164,62,.2);border:1px solid rgba(218,164,62,.5);color:#ffd884}
-.ky-kart-acik{font:400 12px/1.35 -apple-system,sans-serif;color:#d6c29e}
-.ky-btn{width:100%;padding:7px 10px;border-radius:5px;cursor:pointer;font:700 12px/1.2 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:#fff4d2;background:linear-gradient(180deg,#8a5a18,#56350c);border:1px solid #e0b048}
-.ky-btn:hover:not(:disabled){filter:brightness(1.14)}
-.ky-btn:disabled{opacity:.48;cursor:not-allowed}
-.ky-not{margin-top:8px;font:600 12px/1.3 -apple-system,sans-serif;color:#c9b48e;text-align:center}
 </style>
 </head>
 <body>
@@ -2226,17 +2147,6 @@ input[type="text"],textarea{cursor:text !important}
 
 <div id="ganimet-toast"></div>
 
-<!-- Sağ Üst Performans Sayacı (FPS · RAM · CPU · GPU) -->
-<div id="perf-sayac" title="Canlı Performans Monitörü (2 Hz)">
-  <span class="pf-item"><span class="pf-etiket">FPS</span><span class="pf-deger" id="pf-fps">--</span></span>
-  <span class="pf-ayrac"></span>
-  <span class="pf-item"><span class="pf-etiket">RAM</span><span class="pf-deger" id="pf-ram">--</span></span>
-  <span class="pf-ayrac"></span>
-  <span class="pf-item"><span class="pf-etiket">CPU</span><span class="pf-deger" id="pf-cpu">--</span></span>
-  <span class="pf-ayrac"></span>
-  <span class="pf-item"><span class="pf-etiket">GPU</span><span class="pf-deger" id="pf-gpu">--</span></span>
-</div>
-
 <!-- Sağ Üst Antik Deniz Haritası (Mini-Harita / Radar) & Online Durum -->
 <div id="miniharita-kutu">
   <div class="mh-cerceve">
@@ -2283,8 +2193,8 @@ input[type="text"],textarea{cursor:text !important}
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
 <button id="liman-btn">⚓ Demir Taç Tersanesi [B]</button>
-<button id="balik-pazar-btn" type="button" style="display:none">Balık Pazarı [F]</button>
-<div id="balik-kart" style="display:none"></div>
+<button id="balik-pazar-btn" type="button">Balık Pazarı [F]</button>
+<div id="balik-kart"></div>
 
 <!-- Admin Ada Ölçekleyici (Teker teker ada seç, metre bazlı büyüt/küçült, kaydet & kodu kopyala) -->
 <div id="ada-olcek-panel">
@@ -2394,27 +2304,24 @@ input[type="text"],textarea{cursor:text !important}
   </svg>
 
   <div class="alt-slotlar">
-  <!-- 1: GÜLLE [1] (Yukarı Açılır Gülle Seçici!) -->
-  <div class="alt-slot-sarma" id="alt-demir-sarma">
-    <div id="gulle-secici-yukari"></div>
-    <div class="alt-kutu secili" id="alt-demir" title="1: Gülle Seçici (Tıkla veya [1] → Elindeki gülleleri seç!)">
-      <span class="alt-no">1</span>
-      <span class="alt-yukari-ok">▲</span>
-      <span class="alt-stok" id="stok-demir">120</span>
-      <svg viewBox="0 0 44 44" fill="none">
-        <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
-        <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
-      </svg>
-      <span class="alt-etiket">Gülle</span>
-    </div>
-  </div>
-  <!-- 2: BARUT [2] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
-  <div class="alt-kutu barut" id="alt-barut" title="2: Kara Barut (Tıkla veya [2] → Aç/Kapat · Açıkken atışlar +%10 Barutlu Hasar vurur ve atış efektini güçlendirir)">
-    <span class="alt-no">2</span>
+  <!-- 1: BARUT [1] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
+  <div class="alt-kutu barut" id="alt-barut" title="1: Kara Barut (Tıkla veya [1] → Aç/Kapat · Açıkken atışlar +%10 Barutlu Hasar vurur ve atış efektini güçlendirir)">
+    <span class="alt-no">1</span>
     <span class="alt-stok" id="stok-barut">60</span>
     <img class="alt-resim" id="alt-barut-img" alt="Kara Barut">
     <span class="alt-etiket">Barut</span>
+  </div>
+  <!-- 2: KALKAN [2] -->
+  <div class="alt-kutu" id="alt-kalkan" title="2: Savunma Kalkanı (%65 hasar azaltma · İlk 0.75 sn Kusursuz Siper %85)">
+    <span class="alt-no">2</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="22" cy="20" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
+    </svg>
+    <div class="yet-yay"></div>
+    <div class="yet-sure"></div>
+    <span class="alt-etiket">Kalkan</span>
   </div>
   <!-- 3: MAYIN [3] -->
   <div class="alt-kutu" id="alt-fici" title="3: Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
@@ -2429,14 +2336,57 @@ input[type="text"],textarea{cursor:text !important}
     <div class="yet-sure"></div>
     <span class="alt-etiket">Mayın</span>
   </div>
-  <!-- 4–7: BOŞ YUVALAR -->
-  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">4</span></div>
-  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">5</span></div>
-  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">6</span></div>
-  <div class="alt-kutu bos" aria-hidden="true"><span class="alt-no">7</span></div>
-  <!-- 8: SÜREKLİ TAMİR [8] -->
-  <div class="alt-kutu tamir" id="alt-tamir" title="8: Sürekli Gemi Tamiri (Aç/Kapa · Can %100 dolana kadar sürer, hasar alınca veya ateş edince durur)">
-    <span class="alt-no">8</span>
+  <!-- 3: YETENEK [K] -->
+  <div class="alt-kutu" id="alt-skill" title="Yetenek Ağacı &amp; Mühürler (K)">
+    <span class="alt-no">K</span>
+    <span id="alt-skill-rozet">0</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M22 7 L26 16.5 L36 17.5 L28.5 24 L30.8 34 L22 28.8 L13.2 34 L15.5 24 L8 17.5 L18 16.5 Z" stroke="#f2cf7e" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="22" cy="22" r="2.6" stroke="#ffe49c" stroke-width="1.7"/>
+    </svg>
+    <span class="alt-etiket">Yetenek</span>
+  </div>
+  <!-- 4: TERSANE [B] (Orijinal Altın Çapa İkonu Korundu!) -->
+  <div class="alt-kutu" id="alt-magaza" title="Tersane — Oyun İçi Gemiler, Güverteler, Toplar &amp; İtemler (B)">
+    <span class="alt-no">B</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="22" cy="11" r="3" fill="none" stroke="#ffe49c" stroke-width="1.8"/>
+      <path d="M12 24 C12 31, 17 35, 22 35 C27 35, 32 31, 32 24" stroke="#e4ba64" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M10 25 L13 22 L15 26 M34 25 L31 22 L29 26" stroke="#ffe49c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="alt-etiket">Tersane</span>
+  </div>
+  <!-- 5: ENVANTER [Z] -->
+  <div class="alt-kutu" id="alt-env" title="Envanter: Yelken, Toplar, Gülleler &amp; Gövde Boyası (Z)">
+    <span class="alt-no">Z</span>
+    <span id="alt-env-rozet">0</span>
+    <svg viewBox="0 0 44 44" fill="none">
+      <rect x="8.5" y="15" width="27" height="19" rx="2.5" stroke="#f2cf7e" stroke-width="2.2"/>
+      <path d="M8.5 21.5 H35.5" stroke="#e4ba64" stroke-width="2"/>
+      <path d="M14.5 15 V11.5 C14.5 9.5 17 8.5 22 8.5 C27 8.5 29.5 9.5 29.5 11.5 V15" stroke="#e4ba64" stroke-width="2.1"/>
+      <rect x="19" y="19" width="6" height="6" rx="1" stroke="#ffe49c" stroke-width="1.8"/>
+    </svg>
+    <span class="alt-etiket">Envanter</span>
+  </div>
+  <!-- 6: GÜLLE [6] (Yukarı Açılır Gülle Seçici!) -->
+  <div class="alt-slot-sarma" id="alt-demir-sarma">
+    <div id="gulle-secici-yukari"></div>
+    <div class="alt-kutu secili" id="alt-demir" title="6: Gülle Seçici (Tıkla → Elindeki gülleleri yukarıdan seç!)">
+      <span class="alt-no">6</span>
+      <span class="alt-yukari-ok">▲</span>
+      <span class="alt-stok" id="stok-demir">120</span>
+      <svg viewBox="0 0 44 44" fill="none">
+        <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+        <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
+      </svg>
+      <span class="alt-etiket">Gülle</span>
+    </div>
+  </div>
+  <!-- 7: TAMİR [R] -->
+  <div class="alt-kutu tamir" id="alt-tamir" title="R: Gemi Tamiri (Savaş dışı hızlı, çatışmada kademeli)">
+    <span class="alt-no">R</span>
     <svg viewBox="0 0 44 44" fill="none">
       <path d="M12 33 L26 19" stroke="#f2cf7e" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M22 11 L33 22 L29 26 L18 15 Z" stroke="#ffe49c" stroke-width="2.1" stroke-linejoin="round"/>
@@ -2619,25 +2569,6 @@ input[type="text"],textarea{cursor:text !important}
 </div>
 
 <div id="env-tooltip"></div>
-<div id="kizilbas-kale-etiket" title="Tıklayarak Kızılbaş Kalesi'ni hedefle">
-  <div class="kb-sahip" id="kb-sahip"><span class="kb-sahip-tag"><span class="kb-sahip-kisa" id="kb-sahip-kisa"></span><span id="kb-sahip-ad"></span></span><span class="kb-yonet-ipucu" id="kb-yonet-ipucu"></span></div>
-  <div class="kb-ust"><span class="kb-ad" id="kb-ad">Kızılbaş Limanı</span><span class="kb-sv" id="kb-sv">Sv.1</span></div>
-  <div class="kb-bar" id="kb-hp-bar"><div class="kb-bar-dolgu" id="kb-hp-dolgu" style="width:100%"></div><span class="kb-bar-yazi" id="kb-hp-yazi">900 / 900</span></div>
-  <div class="kb-il" id="kb-il-satir"><span id="kb-il-yazi">🔨 Yükseltme %0</span><div class="kb-il-bar"><div class="kb-il-dolgu" id="kb-il-dolgu" style="width:0%"></div></div></div>
-</div>
-<button type="button" id="kale-yonet-btn">🏰 Ada Geliştir</button>
-<div id="kale-yonetim-modal" class="kkl-arka">
-  <div class="kkl-pencere" role="dialog" aria-modal="true" aria-label="Ada Yönetimi">
-    <div class="kkl-ust">
-      <div class="kkl-ust-sol">
-        <div class="kkl-baslik" id="ky-baslik">🏰 Kızılbaş Adası Yönetimi</div>
-        <div class="kkl-alt-baslik" id="ky-alt-baslik">Fetheden filo adayı altın karşılığında geliştirebilir</div>
-      </div>
-      <div class="kkl-ust-sag"><button type="button" class="kkl-kapat" id="ky-kapat" aria-label="Kapat">✕</button></div>
-    </div>
-    <div id="ky-icerik"></div>
-  </div>
-</div>
 
 <script type="module" src="/src/main.js"></script>
 </body>

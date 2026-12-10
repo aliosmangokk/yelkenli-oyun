@@ -911,6 +911,40 @@ function gokGurultusuCal(siddet = 0.8, sert = false) {
   src.start(simdi); src.stop(simdi + sure);
 }
 
+// Organik "şıp-pıt-plop" tekil yağmur damlası sentezi (su damlası kabarcığı + yaprak pıtırtısı!)
+function damlaSesiCal(yogunluk = 0.5) {
+  if (!sesAcik || !sesCtx) return;
+  const simdi = sesCtx.currentTime;
+  const suDamlasi = Math.random() < 0.62;
+  const osc = sesCtx.createOscillator();
+  const g = sesCtx.createGain();
+  if (suDamlasi) {
+    // Gerçekçi su damlası "şıp / plop" (hızlı yükselen minik baloncuk frekansı)
+    const f0 = 780 + Math.random() * 1150;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f0, simdi);
+    osc.frequency.exponentialRampToValueAtTime(f0 * (1.75 + Math.random() * 0.55), simdi + 0.022);
+    const vol = (0.009 + Math.random() * 0.015) * (0.7 + yogunluk * 0.6);
+    g.gain.setValueAtTime(0.0002, simdi);
+    g.gain.linearRampToValueAtTime(vol, simdi + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0002, simdi + 0.028);
+    osc.connect(g); g.connect(sesCtx.destination);
+    osc.start(simdi); osc.stop(simdi + 0.032);
+  } else {
+    // Palmiye yaprağına düşen yumuşak "pıt" vuruşu
+    const f0 = 1600 + Math.random() * 1400;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f0, simdi);
+    osc.frequency.exponentialRampToValueAtTime(f0 * 0.42, simdi + 0.014);
+    const vol = (0.006 + Math.random() * 0.010) * (0.7 + yogunluk * 0.6);
+    g.gain.setValueAtTime(0.0002, simdi);
+    g.gain.linearRampToValueAtTime(vol, simdi + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0002, simdi + 0.016);
+    osc.connect(g); g.connect(sesCtx.destination);
+    osc.start(simdi); osc.stop(simdi + 0.020);
+  }
+}
+
 // 10 FARKLI AMAZON HAYVANI SESİ (7 Farklı Kuş + 1 Ağaç Kurbağası + Nadir Jaguar + Nadir Uluyan Maymun!)
 function amazonHayvanSesiCal() {
   if (!sesAcik || !sesCtx) return;
@@ -1071,15 +1105,24 @@ window.addEventListener('pointerdown', () => {
 let gurultuGecikme = -1;
 let gurultuSiddet = 0.7;
 let bulutKararma = 0;
+let damlaSesTimer = 0.08;
 
 function amazonHavaGuncelle(dt, t, odakX, odakZ) {
-  // Çok kısık arka plan mırıltısı + yaprak rüzgârı + 10 hayvan sesi
+  // Çok kısık arka plan mırıltısı + gerçek "şıp-şıp" yağmur damlaları + yaprak rüzgârı + 10 hayvan sesi
   if (sesCtx && yagmurGain && yaprakGain) {
     const hedefYagmurSes = sesAcik ? (yagmurMod === 'saganak' ? 0.022 : (yagmurMod === 'hafif' ? 0.009 : 0.0)) : 0.0;
     const hedefYaprakSes = sesAcik ? (yagmurMod === 'saganak' ? 0.036 : 0.032) : 0.0;
     yagmurGain.gain.setTargetAtTime(hedefYagmurSes, sesCtx.currentTime, 0.3);
     yaprakGain.gain.setTargetAtTime(hedefYaprakSes, sesCtx.currentTime, 0.35);
     if (sesAcik) {
+      // Gerçekçi tekil "şıp / pıt / plop" yağmur damlası sesleri
+      if (yagmurMod !== 'gunes') {
+        damlaSesTimer -= dt;
+        if (damlaSesTimer <= 0) {
+          damlaSesiCal(yagmurMod === 'saganak' ? 1.0 : 0.55);
+          damlaSesTimer = (yagmurMod === 'saganak' ? 0.045 : 0.095) + Math.random() * (yagmurMod === 'saganak' ? 0.065 : 0.14);
+        }
+      }
       kusSesTimer -= dt;
       if (kusSesTimer <= 0) {
         amazonHayvanSesiCal();

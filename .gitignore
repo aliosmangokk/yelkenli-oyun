@@ -8,6 +8,3 @@ adalar/orman_*.png
 
 # Canlı filo kaydı (sunucu yazar)
 server/filolar.json*
-
-# Yerel Render deploy hook gizli anahtarı (asla GitHub'a gitmez)
-.env.render

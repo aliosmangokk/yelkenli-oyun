@@ -1,10 +1,10 @@
-// Sunucu-taraflı piksel-doğru 12 ada siluet maskesi (Unutulmuşların Adası · 4K · köprü geçitleri açık · Kızılbaş Seviyeli Kale)
+// Sunucu-taraflı piksel-doğru 12 ada siluet maskesi (Unutulmuşların Adası · 4K · köprü geçitleri açık)
 export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -192,
     "z": -421,
-    "en": 382.5,
-    "boy": 159.908,
+    "en": 425,
+    "boy": 177.676,
     "ayna": false,
     "kw": 240,
     "kh": 100,
@@ -13,8 +13,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": 358,
     "z": -397,
-    "en": 292.5,
-    "boy": 122.001,
+    "en": 325,
+    "boy": 135.5563,
     "ayna": false,
     "kw": 240,
     "kh": 100,
@@ -23,8 +23,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -345,
     "z": -45,
-    "en": 346.5,
-    "boy": 143.756,
+    "en": 385,
+    "boy": 159.7286,
     "ayna": true,
     "kw": 240,
     "kh": 100,
@@ -33,8 +33,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -70,
     "z": 410,
-    "en": 310.5,
-    "boy": 118.02,
+    "en": 345,
+    "boy": 131.1329,
     "ayna": true,
     "kw": 240,
     "kh": 91,
@@ -43,8 +43,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": 202,
     "z": -162,
-    "en": 328.5,
-    "boy": 139.318,
+    "en": 365,
+    "boy": 154.7978,
     "ayna": true,
     "kw": 240,
     "kh": 102,
@@ -53,8 +53,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -473,
     "z": 446,
-    "en": 256.5,
-    "boy": 144.954,
+    "en": 285,
+    "boy": 161.0601,
     "ayna": true,
     "kw": 240,
     "kh": 136,
@@ -63,8 +63,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -53,
     "z": 100,
-    "en": 247.5,
-    "boy": 135.268,
+    "en": 275,
+    "boy": 150.2976,
     "ayna": true,
     "kw": 240,
     "kh": 131,
@@ -73,18 +73,18 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": 296,
     "z": 259,
-    "en": 265.5,
-    "boy": 174.607,
-    "ayna": true,
+    "en": 330,
+    "boy": 125.4314,
+    "ayna": false,
     "kw": 240,
-    "kh": 158,
-    "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANgAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP6fAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2P7/EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2P//GwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v//HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v//HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAA////H2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHDA////D3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPjw////P/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////f/wDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///////0DAAAAAAAAAAAAAAAAAAAAAAAAAAAAJPz///////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAfPz///////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAfvz///////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Pz///////8BAAAAAAAAAAAAAAAAAAAAAAAAgA9wePz///////8BAAAAAAAAAAAAAAAAAAAAAAAAAAR66P////////+BAAAAAAAAAAAAAAAAAAAAAAAAAIB/4P/////////hBwAAAAAAAAAAAAAAAAAAAAAAQIB/5v/////////DDwAAAAAAAAAAAAAAAAAAAAgQ+AAe5//////////nBwAAAAAAAAAAAAAAAAAAAB6w/wDb//////////+PDwQAAAAAAAAAAAAAAAAAAH/w/xnx//////////9PAxwAAAAAAAAAAAAAAAAAAD/4/z/8//////////8PAj4AAAAAAAAAAAAAAAAAAD78/3/+//////////8/KDwAAAAAAAAAAAAAAAAAAJ78//////////////9/+D8AAAAAAAAAAAAAAAAAAID//////////////////n8AAAAAAAAAAAAAAAAAAMj//////////////////w8AAAAAAAAAAAAAAAD4BwL//////////////////w8AAAAAAAAAAAAAAADwxxP//////////////////x8wAQAAAAAAAAAAAADw5Zf////////////////////wBwAAAAAAAAAAAAD+///////////////////////zBwAAAAAAAAAAAAD+////////////////////////BwAAAAAAAAAAAADy////////////////////////nwEAAAAAAAAAAAjg////////////////////////3w8AAAAAAAAAAA3A////////////////////////zw8AAAAAAAAAgD/8////////////////////////gB8AAAAAAAAAgJ//////////////////////////gw8AAAAAAAAAwP//////////////////////////3w8AAAAAAAAAAP///////////////////////////wsAAAAAAAAAAP///////////////////////////wAAAAAAAAAAAP//////////////////////////fwAAAAAAAAAAAP///////////////////////////wwAAAAAAAAAgP///////////////////////////z8AAAAAAAAA4P///////////////////////////z8AAAAAAAAAwP///////////////////////////y8AAAAAAAAAgP///////////////////////////w8AAAAAAAAAgP///////////////////////////x8AAAAAAAAA4P///////////////////////////x8AAAAAAAAA4P///////////////////////////38AAAAAAAAA4P///////////////////////////38AAAAAAAAA8P////////////////////////////8AAAAAAAAA8P////////////////////////////8AAAAAAAAA8P////////////////////////////8AAAAAAAAM8P////////////////////////////8BAAAAAAAI+P////////////////////////////8BAAAAAAAc/P////////////////////////////8DAAAAAAAe/v////////////////////////////8HAAAAAAAA//////////////////////////////+HAwAAAAAA///////////////////////////////PBwAAAAiQ////////////////////////////////DwAAAAD8////////////////////////////////DwAAAAD8////////////////////////////////PwAAAAD+////////////////////////////////fwAAAHD//////////////////////////////////wAAADz//////////////////////////////////wAAAAD/////////////////////////////////PQAAAID/////////////////////////////////AQAAAMD/////////////////////////////////AwAAAOD/////////////////////////////////HwAAAMDz////////////////////////////////PwAAAAD4////////////////////////////////PwAAAAD+////////////////////////////////fwAAAAD//////////////////////////////////QAAAAD///////////////////////////////9//AEAAADk//////////////////////////////+T/wAAAADg//////////////////////////////+BdwAAEADg//////////////////////////////8NcwAAAADw/////////////////////////////38EAAAAAADw/////////////////////////////38CAAAAAAD4/////////////////////////////38DAAAAAAD8//////////////////////////////8DAAAAAAD8/////////////////////////////z8AAAAAAAD4/////////////////////////////38AAAAAAAD8//////////////////////////////8AAAAAAAD4//////////////////////////////8BAAAAAAD8//////////////////////////////8BAAAAAAD+//////////////////////////////8DAAAAAAD+//////////////////////////////8fAAAAAADw//////////////////W///////////8PAAAAAADg////////////////A8Cg//////////8fAAAAAADg////////////////AwCA//////////8/AAAAAADg/////////////0/+AwCA////////////AQAAAAD4/////////////w/yAwCA/P//////////HwAAAAD+/////////////x9yAgAA2P//////////PwAAAAD//////////////z8wAAAAmP//////////fwAAAID//////////////38gAAAAGP7///////8ffwAAAMj//////////////wcAAAAAAPD///////8ffgAAAMD/////////////3wAAAAAAAPD///////8fPAAAAMD/////////////HwAAAAAAAPD///////8PAAAAAAD9////////////DwAAAAAAAPD///////8fAAAAAAD8////////////AQAAAAAAAPz///////8/AAAAAAD8////////////AQAAAAAAAP7///////9/AAAAAAD+////////////AADAAAAAAPH/////////AQAAAID///////////9/AADgAAAAAPH/////////AQAAAID///////////8/AABgAAAAAPD/////f/7/AQAAAID///////////8/AADwAAAAAPj/////P/L/AQAAAAD///////////8PAAD8AQAAAPz/////P4BgAAAAAAD8//////////8HAAD8AwAAAPz/////DwBwAAAAAAAA//////////8DAAD+AwAAAPz/////AAAwAAAAAAAA9v////////8DAAD8HwAAAP7///8fAAAAAAAAAAAA8P////////8DAAD8HwAAAP7///8BAAAAAAAAAAAA8P////////8HAAD8GQAAAP7//z8AgAAAAAAAAAAA/P/////////nYwD4GQAAAP///w8AAAAAAAAAAAAA/P/////////jBwD4GQAAAP///w8CAAAAAAAAAAAA/v/////////HDwD4GQAAAP7//x8GAAAAAAAAAAAAzPj///////+fBwD4GQAAAPj//w8GAAAAAAAAAAAAAPD///////9/AsD8AQAAAPj//A8MAAAAAAAAAAAAAPj/////////BMD9AwAAAPh/oA8IAAAAAAAAAAAAAOD/////////H+D/BwAAAJAfAAEAAAAAAAAAAAAAAMD/////////////DwAAAAAMAAAGAAAAAAAAAAAAAMB/+P//////////HwAAAAAAAAAGAAAAAAAAAAAAAMA/AP//////////HwAAAAAAAAAAAAAAAAAAAAAAAMAPAP//////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAP7/////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAIB//v//////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAIAP////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAICe///7////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAc/38A////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P8B/H/8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsPgBAATAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICPAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDdAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    "kh": 91,
+    "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPshAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP5xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP49AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAMADgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAHAvwHgH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDB/5/4H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDDA////38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADHw////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID/4f///z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/4f///wcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/8////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/+P///w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/v///x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////38AAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAD8//////8BAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAD8//////8BAAAAAAAAAAAAAAAAAAAAAPABAAAAAAD8//////8BAAAAAAAAAAAAAAAAAAAAAKADAAAAAOD8//////8DMAAAAAAAAAAAAAAAAAAAAAADAAAAAPD///////8f/AMAAAAAAAAAAAAAAAAAAAAAAAAAAPH///////8f/wEAAAAAAAAAAAAAAAAAAAAAAAAA8P////////+//weAAQAAAAAAAAAAAAAAAAAAAAAA4P///////////+/BAQAAAAAAAAAAAAAAAAAAAAAA+P/////////////vCwAAAAAAAAAAAAAAAAAAAAAA/P//////////////HwAAAAAAAAAAAAAAAAAAAOAA/f///////////////wAAAAAAAAAAAAAAAAAAAHCA/////////////////wEAAAAAAAAAAAAAAAAAAHjA/////////////////wEAAAAAAAAAAAAAAAAAAPn3/////////////////w8AAAAAAAAAAAAAAAAAAPf//////////////////x8AAAAAMAAAAAAAAAAAAOb//////////////////x8AGAAAPAAAAAAAAAAAAOD//////////////////x8AAADAfwwAAAAAAAAAAPD//////////////////x8AAIDA/z8AAAAAAAAAAv///////////////////x8AAID//z8A4AEAAAAQg////////////////////x8AAID///8/8AcAAAD4w////////////////////x8AAID///8/+A8AAAD8/////////////////////x8AAID///8/+A8AAAD8/////////////////////x8AAID//////g8AAGD8/////////////////////x8AAID//////wMAAED+/////////////////////x8AAID//////wcAAAD//////////////////////x8AAID//////wcAAAD//////////////////////x8AAID//////w8AAAD//////////////////////x8AAID//////x8AACD//////////////////////x8AAID//////18AAPD//////////////////////x8AAID///////8AAPj//////////////////////x8AAID///////8AAPz//////////////////////x8AAID///////8AAPD//////////////////////x8AAID///////8AAOD//////////////////////x8AAID///////8BAOD//////////////////////x8AAID///////8BAPD//////////////////////x8AAID///////8AAPD//////////////////////x8AAID//////38AAPj//////////////////////x8AAID///////8AAPz//////////////////////x8AAID///////8AAPj//////////////////////x8AAID///////8AAPj//////////////////////z8AAPD///////8AAPj//////////////////////z8AAPD///////8AAPz//////////////////////38AAOD//////38AAPj///////////////////////8DAOD///////8AAPz///////////////////////8HAMD///////8AAPz//////////////5/A//////8HAMD///////8AAPz/////////////fwPA//////8HAID///////8AAP7/////f///////DwCA//////8DAID///////8AAP//////HwAAoA/8AwAA/v////8DAMD///////8BAP////9/HwAAAADwAQAA9P////8DAPj///////8BgP////8/EAAAAACAAAAAwP////8BABDw//////8A4L////9jAAAAAAAAAAAAgP////8BAADg//////8A4DRyf38AAAAAAAAAAAAAgP////8BAADA/////z8AAAAAAB4AAAAAAAAAAAAAgP////8AAACA/////w8AAAAAAAAAAAAAAAAAAAAAAP7///8AAACA/////wEAAAAAAAAAAAAAAAAAAAAAAPj///8AAAAA/////wAAAAAAAAAAAAAAAAAAAAAAAMD//38AAAAA+v//PwAAAAAAAAAAAAAAAAAAAAAAAADB/z8AAAAA8P//PwAAAAAAAAAAAAAAAAAAAAAAAAAA/z8AAAAAAP//HwAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAPj/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/BQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
   },
   {
     "x": -465,
     "z": -265,
-    "en": 157.5,
-    "boy": 92.4339,
+    "en": 175,
+    "boy": 102.7043,
     "ayna": false,
     "kw": 240,
     "kh": 141,
@@ -93,8 +93,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": 475,
     "z": 35,
-    "en": 148.5,
-    "boy": 106.838,
+    "en": 165,
+    "boy": 118.709,
     "ayna": true,
     "kw": 240,
     "kh": 173,
@@ -103,8 +103,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": -445,
     "z": 215,
-    "en": 211.5,
-    "boy": 90.6348,
+    "en": 235,
+    "boy": 100.7053,
     "ayna": false,
     "kw": 240,
     "kh": 103,
@@ -113,8 +113,8 @@ export const HAM_MASKELER_UNUTULMUSLAR = [
   {
     "x": 475,
     "z": 465,
-    "en": 166.5,
-    "boy": 95.4592,
+    "en": 185,
+    "boy": 106.0658,
     "ayna": false,
     "kw": 240,
     "kh": 138,
