@@ -255,8 +255,8 @@ function instancedAtlasBatch(S, { atlas, kapasite, yatay = false, blending = THR
 }
 
 export function efektlerKur(S) {
-  // 1) Parçacık Havuzu (700 slot → 3 InstancedMesh draw call, 0 Sprite/Material yaratımı!)
-  const HAVUZ = 700;
+  // 1) Parçacık Havuzu (1200 slot → 3 InstancedMesh draw call, 0 Sprite/Material yaratımı; 8-toplu tam borda flashında sıfır taşma!)
+  const HAVUZ = 1200;
   const pts = new Array(HAVUZ);
   let pi = 0;
   for (let i = 0; i < HAVUZ; i++) {
@@ -651,19 +651,15 @@ export function efektlerKur(S) {
         }
       }
     },
-    // 1-C: Keskin, parlak altın-beyaz tracer izi (Kar Güllesi için bembeyaz kar tozu; Barutlu atış için kor-kehribar alev & barut kıvılcım kuyruğu!)
-    gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false, karMi = false, barutlu = false) {
-      const L = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.min(8, Math.round(L / .85)));
+    // 1-C: Mühimmata özel gülle izi (Kar Güllesi: kar tozu; Ağır atış: alev; Demir: temiz altın-bej tracer; barut izi yok)
+    gulleIzi(ax, ay, az, bx, by, bz, dusman, agir = false, karMi = false, barutlu = false, sabitAdim = 0) {
+      const L = Math.hypot(bx - ax, by - ay, bz - az);
+      const n = sabitAdim > 0 ? sabitAdim : Math.max(1, Math.min(8, Math.round(L / 1.15)));
       for (let i = 1; i <= n; i++) {
         const k = i / n, x = ax + (bx - ax) * k, y = ay + (by - ay) * k, z = az + (bz - az) * k;
         if (karMi) {
           puf2({ x, y, z, vy: .18, tile: T_YUMUSAK, c: 0xffffff, c2: 0xd4f0ff, s: agir ? 1.12 : .78, s2: agir ? 1.95 : 1.42, L: .34 + R() * .10, o: .88, add: false, egri: 0 });
           if (R() < .48) puf2({ x, y, z, vx: (R() - .5) * 2.5, vy: .45 + R() * 1.2, vz: (R() - .5) * 2.5, tile: T_YUMUSAK, c: 0xffffff, c2: 0xe6f6ff, s: .34, s2: .62, L: .36, g: .45, o: .84, add: true, egri: 0 });
-          if (barutlu && R() < .52) puf2({ x, y, z, vx: (R() - .5) * 3.0, vy: .7 + R() * 1.6, vz: (R() - .5) * 3.0, c: 0xffb238, c2: 0xff4e14, s: .30, s2: .55, L: .34, g: .65, o: .92, add: true, egri: 0 });
-        } else if (barutlu) {
-          puf2({ x, y, z, vy: .42, tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0a6, c2: 0xe04810, s: agir ? .96 : .78, s2: agir ? 1.72 : 1.42, L: .34 + R() * .10, o: .94, add: true, egri: 0 });
-          if (R() < .58) puf2({ x, y, z, vx: (R() - .5) * 2.8, vy: .9 + R() * 2.0, vz: (R() - .5) * 2.8, c: i % 2 ? 0xffd268 : 0xff6e1a, s: .28, L: .38, g: .72, add: true, egri: 0 });
-          if (R() < .24) puf2({ x, y, z, vy: .6, tile: T_DUMAN, c: 0x5c4636, c2: 0x1e1814, s: .46, s2: 1.25, L: .48, o: .42, egri: 0 });
         } else if (agir) {
           puf2({ x, y, z, vy: .45, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffe290, c2: 0xd94816, s: .72, s2: 1.35, L: .32 + R() * .08, o: .92, add: true, egri: 0 });
           if (R() < .35) puf2({ x, y, z, vx: (R() - .5) * 2.0, vy: .9 + R() * 1.6, vz: (R() - .5) * 2.0, c: 0xffb84a, s: .22, L: .35, g: .6, add: true, egri: 0 });
@@ -677,29 +673,24 @@ export function efektlerKur(S) {
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true, tx: gemiVx, tz: gemiVz });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
-    namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, barutlu = false) {
-      const m = (agir ? 1.32 : 1) * (barutlu ? 1.36 : 1) * Math.max(.86, Math.min(1.32, olcek));
-      // Parlama ve alev geminin hızını aynen taşır (namluda kalır); duman ve kıvılcım geride süzülür.
+    namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, _barutlu = false, hafif = false) {
+      // Barutlu ve barutsuz tüm gemi atışları için tek standart güçlü kor-alev namlu flashı (ust:true, namludan dışa açık)
+      const m = (agir ? 1.32 : 1) * 1.36 * Math.max(.86, Math.min(1.32, olcek));
       const mvx = gemiVx * .48, mvz = gemiVz * .48;
-      // Uzak bordadan ateşte alev yelkenin üstüne binmez, arkasında kalır. Kameraya doğru 1.6m kaydırma (ortografik: ekranda yeri değişmez)
-      // yakın bordada alevi küpeştenin kesmesini önler.
-      o.addScaledVector(KAMERA_YON, 1.6 * olcek);
-      puf2({ x: o.x + dx * .32, y: o.y + .18, z: o.z + dz * .32, vx: dx * 3.0, vz: dz * 3.0, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: barutlu ? 0xffe8a6 : 0xfff8de, s: 1.85 * m, s2: (barutlu ? 5.1 : 4.2) * m, L: barutlu ? .17 : .13, add: true, egri: 0 });
-      puf2({ x: o.x + dx * .52, y: o.y + .20, z: o.z + dz * .52, vx: dx * (barutlu ? 5.6 : 4.5), vz: dz * (barutlu ? 5.6 : 4.5), tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: barutlu ? 0xffef9e : 0xffe288, c2: barutlu ? 0xe8420c : 0xd65a18, s: 1.85 * m, s2: (barutlu ? 4.3 : 3.5) * m, L: barutlu ? .28 : .22, add: true, rot: R() * 6.28, egri: 0 });
-      if (barutlu) {
-        // Barutlu atışa özel ikinci kor alev jeti & koyu barut duman bulutu (0 GC, aynı InstancedMesh havuzu!)
-        puf2({ x: o.x + dx * .86, y: o.y + .24, z: o.z + dz * .86, vx: dx * 7.2, vy: .45, vz: dz * 7.2, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffc85c, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .30, add: true, rot: R() * 6.28, egri: 0 });
-        puf2({ x: o.x + dx * .75, y: o.y + .34, z: o.z + dz * .75, vx: mvx * .7 + dx * 3.8, vy: 1.3, vz: mvz * .7 + dz * 3.8, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: .95, o: .72, rot: R() * 6.28, vr: (R() - .5) * .7, egri: 0 });
-      }
-      for (let i = 0; i < (barutlu ? 3 : agir ? 3 : 2); i++) {
+      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0, vz: dz * 3.0, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffe8a6, s: 1.85 * m, s2: 5.1 * m, L: .17, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6, vz: dz * 5.6, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffef9e, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2, vy: .45, vz: dz * 7.2, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffc85c, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .30, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8, vy: 1.3, vz: mvz * .7 + dz * 3.8, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: .95, o: .72, rot: R() * 6.28, vr: (R() - .5) * .7, egri: 0 });
+      const halkaSay = hafif ? 1 : 3;
+      for (let i = 0; i < halkaSay; i++) {
         const sp = (4.6 + i * 2.6) * m;
-        puf2({ x: o.x + dx * (.48 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.48 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
-          tile: T_HALKA, c: barutlu ? 0xffe0b2 : 0xf4f6f8, c2: barutlu ? 0x6e5440 : 0x9aa4ad, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .55 + i * .12, o: barutlu ? .76 : .66, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
+        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
+          tile: T_HALKA, c: 0xffe0b2, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .55 + i * .12, o: .76, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
       }
-      const kivSay = barutlu ? (agir ? 13 : 10) : (agir ? 7 : 4);
+      const kivSay = hafif ? 4 : (agir ? 13 : 10);
       for (let i = 0; i < kivSay; i++) {
-        const sp = ((barutlu ? 10.5 : 8.8) + R() * (barutlu ? 12.5 : 9.5)) * m;
-        puf2({ x: o.x + dx * .35, y: o.y + .16, z: o.z + dz * .35, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xffe896 : (barutlu ? 0xff6218 : 0xff9a38), s: ((barutlu ? .27 : .22) + R() * .14) * m, L: (barutlu ? .48 : .38) + R() * .22, g: .95, add: true, egri: 0 });
+        const sp = (10.5 + R() * 12.5) * m;
+        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xffe896 : 0xff6218, s: (.27 + R() * .14) * m, L: .48 + R() * .22, g: .95, add: true, egri: 0, ust: true });
       }
     },
     patlama(p, t, b = 1.65, vx = 0, vz = 0) {

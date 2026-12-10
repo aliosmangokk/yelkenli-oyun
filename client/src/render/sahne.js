@@ -138,7 +138,6 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.65, golgeBo
     gunes.target.position.set(gx, 0, gz);
   }
   let sonBoyut = '';
-  let golgeKare = 0;
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
@@ -148,9 +147,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.65, golgeBo
       R.setPixelRatio(dpr); R.setSize(w, h); boyutla();
       kompozitor.setPixelRatio(dpr); kompozitor.setSize(w, h);
       renkGecis.uniforms.uTexel.value.set(1 / (w * dpr), 1 / (h * dpr));
-      R.shadowMap.needsUpdate = true;
     }
-    if ((golgeKare++ & 1) === 0) R.shadowMap.needsUpdate = true;
+    R.shadowMap.needsUpdate = true;
     kompozitor.render();
   }
   return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak };

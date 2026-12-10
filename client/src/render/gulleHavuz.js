@@ -44,12 +44,16 @@ export function gulleHavuzKur(S) {
       aktif: false,
       cikti: false,
       izVar: false,
+      izBirik: 0,
+      izAdim: 0,
+      izX: 0, izY: 0, izZ: 0,
       ox: 0, oy: 0, oz: 0,
       px: 0, py: 0, pz: 0,
       cx: 0, cy: 0, cz: 0,
       h: 4, t: 0, ft: 1,
       dx: 1, dz: 0,
       off: 0, sg: 1,
+      namluIdx: -1, namluTop: 0,
       muhimmat: 'demir',
       muhTip: MUH_DEMIR,
       agir: false,
@@ -100,6 +104,11 @@ export function gulleHavuzKur(S) {
     const B = slotAl();
     B.cikti = false;
     B.izVar = false;
+    B.izBirik = 0;
+    B.izAdim = 0;
+    B.izX = veri.ox;
+    B.izY = y0;
+    B.izZ = veri.oz;
     B.ox = veri.ox;
     B.oy = y0;
     B.oz = veri.oz;
@@ -116,6 +125,8 @@ export function gulleHavuzKur(S) {
     B.dz = veri.dz || 0;
     B.off = veri.off || 0;
     B.sg = veri.sg || 1;
+    B.namluIdx = veri.namluIdx ?? -1;
+    B.namluTop = veri.namluTop || 0;
     B.muhimmat = veri.muhimmat || 'demir';
     B.muhTip = muhTipBul(B.muhimmat);
     B.agir = !!veri.agir;
@@ -234,17 +245,34 @@ export function gulleHavuzKur(S) {
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
-        // Normal gülle +%15 büyütüldü (1.15×); Barutlu gülle biraz daha kalibreli (1.26×); Kar Güllesi kendi kalibreli boyutunu (1.69×) korur
-        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.barutlu ? 1.26 : 1.15);
+        // Gülle boyutu mühimmat türüne göre sabit (Normal: 1.15×, Kar Güllesi: 1.69×; barut gülle boyutunu değiştirmez)
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : 1.15);
         _me[0] = sc; _me[1] = 0;  _me[2] = 0;  _me[3] = 0;
         _me[4] = 0;  _me[5] = sc; _me[6] = 0;  _me[7] = 0;
         _me[8] = 0;  _me[9] = 0;  _me[10] = sc; _me[11] = 0;
         _me[12] = nx; _me[13] = ny; _me[14] = nz; _me[15] = 1;
         const tip = B.muhTip;
         gruplar[tip].setMatrixAt(sayac[tip]++, _m4);
-        if (B.izVar && izCb) izCb(B, ax, ay, az, nx, ny, nz);
+        if (B.izVar && izCb) {
+          const adimMes = 1.15;
+          B.izBirik += Math.hypot(nx - ax, ny - ay, nz - az);
+          if (B.izBirik >= adimMes) {
+            const adim = Math.min(8, Math.floor(B.izBirik / adimMes));
+            B.izBirik = adim >= 8 ? 0 : (B.izBirik - adim * adimMes);
+            B.izAdim = adim;
+            izCb(B, B.izX, B.izY, B.izZ, nx, ny, nz);
+            B.izX = nx; B.izY = ny; B.izZ = nz;
+          }
+        }
+        if (!B.izVar) {
+          B.izVar = true;
+          B.izX = nx; B.izY = ny; B.izZ = nz;
+          B.izBirik = 0;
+        }
+      } else {
+        B.izVar = false;
+        B.izBirik = 0;
       }
-      B.izVar = true;
     }
 
     for (let tip = 0; tip < 4; tip++) {

@@ -15,7 +15,7 @@ import {
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
-import { namluUcu } from './render/namlular.js';
+import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
@@ -568,11 +568,31 @@ function sunucuNpcUygula(sn, aninda = false) {
     if (bekleyen) bekleyen.konum = sn;
     return;
   }
+  const simdiMs = performance.now();
   const oncekiHp = d.s.hp;
   const ilkGiris = !d.aoiAktif;
   d.aoiAktif = true;
+  if (!ilkGiris && d.paketT && d.sonSunucuH !== undefined) {
+    const pDt = (simdiMs - d.paketT) / 1000;
+    if (pDt > 0.015 && pDt < 0.35) {
+      const dh = Math.atan2(Math.sin(sn.h - d.sonSunucuH), Math.cos(sn.h - d.sonSunucuH));
+      const hamOmega = Math.max(-1.8, Math.min(1.8, dh / pDt));
+      d.tOmega = (d.tOmega || 0) * 0.35 + hamOmega * 0.65;
+    } else {
+      d.tOmega = 0;
+    }
+  } else {
+    d.tOmega = 0;
+  }
+  d.paketT = simdiMs;
+  d.paketYas = 0;
+  d.sonSunucuH = sn.h;
   d.tx = sn.x; d.tz = sn.z; d.th = sn.h; d.tv = sn.v || 0;
-  d.s.hp = sn.hp; d.s.sh = sn.sh || 0; d.s.dead = sn.dead || 0; d.s.fitil = sn.fitil || 0;
+  d.s.hp = sn.hp; d.s.sh = sn.sh || 0; d.s.fitil = sn.fitil || 0;
+  const snDead = sn.dead || 0;
+  if (sn.hp > 0 || snDead === 0 || ilkGiris || aninda || Math.abs(snDead - (d.s.dead || 0)) > .25) {
+    d.s.dead = snDead;
+  }
   const uzak = Math.hypot(sn.x - d.s.x, sn.z - d.s.z);
   if (aninda || ilkGiris || uzak > 38 || (oncekiHp <= 0 && sn.hp > 0)) {
     d.s.x = sn.x; d.s.z = sn.z; d.s.h = sn.h; d.s.v = sn.v || 0;
@@ -877,7 +897,8 @@ ag = agKur({
     oyuncu.hizSure = o.hizSure || 0;
     oyuncu.hizCd = o.hizCd || 0;
     oyuncu.ficiCd = o.ficiCd || 0;
-    oyuncu.dead = o.dead || 0;
+    const yeniDead = o.dead || 0;
+    if (oyuncu.hp > 0 || yeniDead === 0 || Math.abs(yeniDead - (oyuncu.dead || 0)) > .25) oyuncu.dead = yeniDead;
     oyuncu.limanTamir = !!o.limanTamir;
     oyuncu.gazapIstif = o.gazapIstif || 0;
     oyuncu.gazapSure = o.gazapSure || 0;
@@ -1101,9 +1122,8 @@ ag = agKur({
       fx.kalkanKivilcim(p, T);
       ses.kalkan();
     } else if (!m.yanma) {
-      const patBoy = (m.kritik ? 1.85 : 1.65) * (m.barutlu ? 1.16 : 1);
-      fx.patlama(p, T, patBoy, hvx, hvz);
-      namluIsigiYak(px, py + 1.8, pz, (m.kritik ? 3.2 : 1.8) * (m.barutlu ? 1.28 : 1), m.barutlu ? .18 : .15);
+      fx.patlama(p, T, 1.75, hvx, hvz);
+      namluIsigiYak(px, py + 1.8, pz, m.kritik ? 3.2 : 2.3, .18);
       ses.isabet(sv);
     }
 
@@ -1513,6 +1533,7 @@ ag = agKur({
         filoKisaltma: o.filoKisaltma || '', filoRenk: o.filoRenk || '',
         aoiAktif: false, s,
         tx: s.x, tz: s.z, th: s.h, tv: 0,
+        paketT: 0, paketYas: 0, tOmega: 0, sonSunucuH: s.h,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
         yelkenPaket: o.yelkenPaket || '', yelkenFloat: o.yelkenFloat ?? .22,
         govdeBoya: o.govdeBoya || '',
@@ -1610,6 +1631,7 @@ ag = agKur({
         filoKisaltma: o.filoKisaltma || '', filoRenk: o.filoRenk || '',
         aoiAktif: true, s,
         tx: o.x, tz: o.z, th: o.h, tv: o.v || 0,
+        paketT: performance.now(), paketYas: 0, tOmega: 0, sonSunucuH: o.h,
         gemiModeli: model.id, yelken: o.yelken || '#dfd4bc',
         yelkenPaket: o.yelkenPaket || '', yelkenFloat: o.yelkenFloat ?? .22,
         govdeBoya: o.govdeBoya || '',
@@ -1619,15 +1641,35 @@ ag = agKur({
       pvpLiderEtiketleriYenile();
       grupDurumYenile();
     } else {
+      const simdiMs = performance.now();
+      const oncekiHp = u.s.hp;
       const yeniGiris = !u.aoiAktif || !!o.ilkGiris;
       u.aoiAktif = true;
+      if (!yeniGiris && u.paketT && u.sonSunucuH !== undefined) {
+        const pDt = (simdiMs - u.paketT) / 1000;
+        if (pDt > 0.015 && pDt < 0.35) {
+          const dh = Math.atan2(Math.sin(o.h - u.sonSunucuH), Math.cos(o.h - u.sonSunucuH));
+          const hamOmega = Math.max(-1.8, Math.min(1.8, dh / pDt));
+          u.tOmega = (u.tOmega || 0) * 0.35 + hamOmega * 0.65;
+        } else {
+          u.tOmega = 0;
+        }
+      } else {
+        u.tOmega = 0;
+      }
+      u.paketT = simdiMs;
+      u.paketYas = 0;
+      u.sonSunucuH = o.h;
       u.tx = o.x; u.tz = o.z; u.th = o.h; u.tv = o.v || 0;
-      if (yeniGiris || Math.hypot(o.x - u.s.x, o.z - u.s.z) > 45 || (u.s.hp <= 0 && o.hp > 0)) {
+      if (yeniGiris || Math.hypot(o.x - u.s.x, o.z - u.s.z) > 45 || (oncekiHp <= 0 && o.hp > 0)) {
         u.s.x = o.x; u.s.z = o.z; u.s.h = o.h; u.s.v = o.v || 0;
       }
       u.s.hp = o.hp ?? u.s.hp;
       u.s.sh = o.sh || 0;
-      u.s.dead = o.dead || 0;
+      const oDead = o.dead || 0;
+      if (u.s.hp > 0 || oDead === 0 || yeniGiris || Math.abs(oDead - (u.s.dead || 0)) > .25) {
+        u.s.dead = oDead;
+      }
     }
     agDurumGuncelle();
   },
@@ -2823,10 +2865,57 @@ function canBariOturt(canObj, x, y0, z, yuk) {
 const gulleHavuz = gulleHavuzKur(S);
 const yayNoktasi = (o, p, h, k, out) => out.set(o.x + (p.x - o.x) * k, o.y + (p.y - o.y) * k + 4 * h * k * (1 - k), o.z + (p.z - o.z) * k);
 
+// Maksimum 8 yan topa kadar Zero-GC borda flash havuzu (0 nesne üretimi, 0 ağ paketi!)
+const MAX_BORDA_FLASH = 8;
+const EK_FLASH_BOY = 64;
+const ekFlashHavuz = Array.from({ length: EK_FLASH_BOY }, () => ({
+  aktif: false, kaynak: null, sg: 1, idx: 0, topSayi: 1, barutlu: false, t: 0
+}));
+let ekFlashIdx = 0;
+
+function ekFlashEkle(kaynak, sg, idx, topSayi, barutlu, gecikme) {
+  const f = ekFlashHavuz[ekFlashIdx++ % EK_FLASH_BOY];
+  f.aktif = true;
+  f.kaynak = kaynak;
+  f.sg = sg;
+  f.idx = idx;
+  f.topSayi = topSayi;
+  f.barutlu = barutlu;
+  f.t = -gecikme;
+}
+
 function gulleEkle(liste, y0, kaynak = null) {
+  let doluMask = 0, topSayi = 0, sg = 0, barutlu = false;
+  const ilk = liste[0];
+  const bordaTamFlash = !!(
+    ilk && kaynak?.s && kaynak.mesh &&
+    !ilk.agir && ilk.sg && kaynak.s.tip !== 'kraken' &&
+    ((!ilk.dusmanAtisi && ilk.sahip !== 'e') || liste.length > 1)
+  );
+  if (bordaTamFlash) {
+    sg = ilk.sg;
+    barutlu = !!ilk.barutlu;
+    const mevcutNamlu = namluSayisi(kaynak.mesh, sg);
+    topSayi = Math.min(MAX_BORDA_FLASH, Math.max(liste.length, mevcutNamlu || 5));
+  }
   for (let i = 0; i < liste.length; i++) {
     const B = liste[i];
+    if (bordaTamFlash && topSayi > 0) {
+      const nIdx = liste.length === 1
+        ? Math.floor((topSayi - 1) * 0.5)
+        : Math.min(topSayi - 1, Math.round((i / Math.max(1, liste.length - 1)) * (topSayi - 1)));
+      B.namluIdx = nIdx;
+      B.namluTop = topSayi;
+      doluMask |= (1 << nIdx);
+    }
     gulleHavuz.ekle(B, y0, dalga(B.px, B.pz, T) + .2, kaynak);
+  }
+  // Gülle çıkmayan kalan borda toplarını (maks 8 topa kadar) kademeli flash dalgasıyla patlat!
+  if (bordaTamFlash && topSayi > 1) {
+    for (let p = 0; p < topSayi; p++) {
+      if ((doluMask & (1 << p)) !== 0) continue;
+      ekFlashEkle(kaynak, sg, p, topSayi, barutlu, p * 0.028 + Math.random() * 0.016);
+    }
   }
 }
 
@@ -4464,7 +4553,12 @@ function adim(dt) {
     // NPC tek gülle atar: fitili yanan toplardan birinden. Oyuncu salvosu bordadaki toplara sırayla dağılır.
     const npcMi = B.sahip === 'e' || B.dusmanAtisi;
     const oran = npcMi ? (B.kaynak.atesTopu ??= Math.random()) : off / 6 + .5;
-    if (ks.tip !== 'kraken' && namluUcu(km, ks, pruvadan ? 0 : sg, oran, off * 0.45, p3)) {
+    const namluBulundu = ks.tip !== 'kraken' && (
+      (!pruvadan && B.namluIdx >= 0 && B.namluTop > 0)
+        ? namluUcuIndeks(km, ks, sg, B.namluIdx, B.namluTop, p3)
+        : namluUcu(km, ks, pruvadan ? 0 : sg, oran, off * 0.45, p3)
+    );
+    if (namluBulundu) {
       B.ox = p3.x; B.oy = p3.y; B.oz = p3.z;
       B._ndx = pruvadan ? hx : sx * sg; B._ndz = pruvadan ? hz : sz * sg;
     } else if (pruvadan) {
@@ -4497,17 +4591,34 @@ function adim(dt) {
     B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
   };
   const { cikan, inen } = gulleHavuz.adim(dt, gorunurTest, (B, ax, ay, az, nx, ny, nz) => {
-    fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir, B.muhimmat === 'kar', !!B.barutlu);
+    fx.gulleIzi(ax, ay, az, nx, ny, nz, B.sahip === 'e' || !!B.dusmanAtisi, !!B.agir, B.muhimmat === 'kar', !!B.barutlu, B.izAdim || 0);
   }, hedefKonumBul, gulleNamluKalibre);
   for (let ci = 0; ci < cikan.length; ci++) {
     const B = cikan[ci];
     const ndx = B._ndx ?? B.dx, ndz = B._ndz ?? B.dz;
     const gvx = B._gvx || 0, gvz = B._gvz || 0, olcek = B._olcek || 1;
     if (gorunurTest(B.ox, B.oz)) {
-      fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek, !!B.barutlu);
-      namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, (B.agir ? 3.2 : 2.2) * (B.barutlu ? 1.35 : 1), B.barutlu ? .18 : .14);
-      const v = sesG(B.ox, B.oz); if (v > .02) ses.top(v, !!(B.agir || B.barutlu));
+      fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek, true);
+      namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, (B.agir ? 3.2 : 2.2) * 1.35, .18);
+      const v = sesG(B.ox, B.oz); if (v > .02) ses.top(v, true);
     }
+  }
+  // Kalan borda toplarının (maks 8) senkron flash dalgası (0 GC)
+  for (let fi = 0; fi < EK_FLASH_BOY; fi++) {
+    const f = ekFlashHavuz[fi];
+    if (!f.aktif) continue;
+    f.t += dt;
+    if (f.t < 0) continue;
+    f.aktif = false;
+    const k = f.kaynak;
+    f.kaynak = null;
+    if (!k?.s || k.s.hp <= 0 || !k.mesh || !gorunurTest(k.s.x, k.s.z)) continue;
+    const ks = k.s;
+    if (!namluUcuIndeks(k.mesh, ks, f.sg, f.idx, f.topSayi, p3)) continue;
+    const hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
+    const olcek = ks.gemiOlcek || k.mesh.scale?.x || 1;
+    fx.namlu(o3.copy(p3), sx * f.sg, sz * f.sg, false, hx * (ks.v || 0), hz * (ks.v || 0), olcek, true, true);
+    namluIsigiYak(p3.x + sx * f.sg * 1.3, p3.y + 1.0, p3.z + sz * f.sg * 1.3, 2.0 * 1.35, .18);
   }
   inen.forEach(B => {
     const p = p3.set(B.px, B.py, B.pz); let r = 0;
@@ -4677,7 +4788,7 @@ function adim(dt) {
         if (oyuncu.hp === 0) { topluSifaTemizle(); hedef = null; isaretP = null; isaretDusman = null; fx.gemiPatlamasi(ana.grup, T, oyuncu.gemiOlcek || 1); sarsit(1.2, .45); ses.batma(1); }
       }
     }
-    if (r === 1) { fx.patlama(p, T, B.barutlu ? 1.92 : 1.65); namluIsigiYak(p.x, p.y + 1.8, p.z, B.barutlu ? 2.6 : 2.0, B.barutlu ? .17 : .14); }
+    if (r === 1) { fx.patlama(p, T, 1.75); namluIsigiYak(p.x, p.y + 1.8, p.z, 2.3, .18); }
     else if (r === 2) fx.kalkanKivilcim(p, T);
     else fx.sicrama(p);
     const sv = sesG(p.x, p.z); r === 1 ? ses.isabet(sv) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8);
@@ -4738,8 +4849,10 @@ function adim(dt) {
   }
 
   // düşmanlar (Online AOI + Ekran İçi Tam Animasyon / Dışı Sıfır Animasyon + Sıfır Gecikmeli Ön-Hazırlama!)
-  const sunucuK = 1 - Math.exp(-11.5 * dt);
+  const sunucuK = 1 - Math.exp(-10.0 * dt);
   const turnK = 1 - Math.exp(-6.0 * dt);
+  const batisFrenK = Math.exp(-3.2 * dt);
+  const batisDonusK = Math.exp(-4.0 * dt);
   for (const d of dusmanlar) {
     const s = d.s;
     if (ag.bagli) {
@@ -4753,8 +4866,12 @@ function adim(dt) {
       }
       if (s.saldiriSure > 0) s.saldiriSure = Math.max(0, s.saldiriSure - dt);
       if (s.hp > 0) {
-        d.tx += Math.cos(d.th) * (d.tv || 0) * dt * .68;
-        d.tz -= Math.sin(d.th) * (d.tv || 0) * dt * .68;
+        if ((d.paketYas || 0) < 0.18) {
+          d.paketYas = (d.paketYas || 0) + dt;
+          if (d.tOmega) d.th += d.tOmega * dt * 0.55;
+          d.tx += Math.cos(d.th) * (d.tv || 0) * dt;
+          d.tz -= Math.sin(d.th) * (d.tv || 0) * dt;
+        }
         s.x += (d.tx - s.x) * sunucuK;
         s.z += (d.tz - s.z) * sunucuK;
         const dh = Math.atan2(Math.sin(d.th - s.h), Math.cos(d.th - s.h));
@@ -4762,6 +4879,17 @@ function adim(dt) {
         s.h += dStep;
         s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
         s.v += ((d.tv || 0) - s.v) * sunucuK;
+      } else {
+        // Batış sırasında 20 Hz donma yerine her kare akıcı batış & sönümlenen süzülüş
+        s.dead = (s.dead || 0) + dt;
+        if (s.v > 0.15) {
+          s.v *= batisFrenK;
+          s.x += Math.cos(s.h) * s.v * dt;
+          s.z -= Math.sin(s.h) * s.v * dt;
+        } else {
+          s.v = 0;
+        }
+        s.turn = (s.turn || 0) * batisDonusK;
       }
     } else {
       const onceki = s.hp, istek = dusmanAdim(s, oyuncu, dt);
@@ -4809,15 +4937,19 @@ function adim(dt) {
   }
 
   // Çevrimiçi gerçek kaptanlar (380m AOI ön-hazırlama → sis sınırından 0ms gecikmesiz çıkış; ekran dışı 0 animasyon!)
-  const oyK = 1 - Math.exp(-11.5 * dt);
+  const oyK = 1 - Math.exp(-10.0 * dt);
   let gorunurKaptanDegisti = false;
   for (const u of uzakOyuncular.values()) {
     if (!u.aoiAktif) continue;
     const s = u.s;
     if (s.saldiriSure > 0) s.saldiriSure = Math.max(0, s.saldiriSure - dt);
     if (s.hp > 0) {
-      u.tx += Math.cos(u.th) * (u.tv || 0) * dt * .68;
-      u.tz -= Math.sin(u.th) * (u.tv || 0) * dt * .68;
+      if ((u.paketYas || 0) < 0.18) {
+        u.paketYas = (u.paketYas || 0) + dt;
+        if (u.tOmega) u.th += u.tOmega * dt * 0.55;
+        u.tx += Math.cos(u.th) * (u.tv || 0) * dt;
+        u.tz -= Math.sin(u.th) * (u.tv || 0) * dt;
+      }
       s.x += (u.tx - s.x) * oyK;
       s.z += (u.tz - s.z) * oyK;
       const dh = Math.atan2(Math.sin(u.th - s.h), Math.cos(u.th - s.h));
@@ -4825,6 +4957,16 @@ function adim(dt) {
       s.h += dStep;
       s.turn = (s.turn || 0) + (dStep / Math.max(.004, dt) - (s.turn || 0)) * turnK;
       s.v += ((u.tv || 0) - s.v) * oyK;
+    } else {
+      s.dead = (s.dead || 0) + dt;
+      if (s.v > 0.15) {
+        s.v *= batisFrenK;
+        s.x += Math.cos(s.h) * s.v * dt;
+        s.z -= Math.sin(s.h) * s.v * dt;
+      } else {
+        s.v = 0;
+      }
+      s.turn = (s.turn || 0) * batisDonusK;
     }
     const canli = s.hp > 0;
     const gorunur = (canli || s.dead < 4) && gorunurTest(s.x, s.z);
@@ -5025,7 +5167,7 @@ function _perfGuncelle(simdi) {
   _perfKare = 0; _perfCpuMs = 0; _perfCizMs = 0; _perfSonMs = simdi;
 }
 
-let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0;
+let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0, dtYum = 0;
 function dongu(simdi) {
   donguRaf = 0;
   if (document.hidden) return; // Sekme arka plandayken GPU/CPU tüketimini sıfırla
@@ -5035,8 +5177,13 @@ function dongu(simdi) {
   const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : 0);
   if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 1.5) return;
   const tBas = performance.now();
-  sonKareMs = simdi || tBas;
-  const dt = Math.min(saat.getDelta(), .05);
+  const kareZaman = simdi || tBas;
+  const hamDt = sonKareMs > 0 ? Math.max(0.001, (kareZaman - sonKareMs) / 1000) : (1 / 60);
+  sonKareMs = kareZaman;
+  // VSync rAF zaman damgası + mikro takılma emici dt süzgeci (kamera/dalga tek karede sıçramaz)
+  if (!dtYum || hamDt > 0.08) dtYum = Math.min(hamDt, 0.05);
+  else dtYum += (Math.min(hamDt, 0.05) - dtYum) * 0.35;
+  const dt = Math.min(0.05, Math.max(0.001, dtYum));
 
   // WebGL2 donanım GPU zamanlayıcısı (destekleyen tarayıcılarda 0-GC gerçek GPU ms)
   if (_gpuExt && _glCtx) {
@@ -5068,9 +5215,8 @@ function dongu(simdi) {
   _perfGuncelle(tBit);
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !donguRaf) { sonKareMs = 0; saat.getDelta(); donguRaf = requestAnimationFrame(dongu); }
+  if (!document.hidden && !donguRaf) { sonKareMs = 0; dtYum = 0; donguRaf = requestAnimationFrame(dongu); }
 });
-saat.getDelta();
 donguRaf = requestAnimationFrame(dongu);
 // Açılış yükü bittikten sonra diğer haritanın adalarını hazırda tut → geçişte indirme beklenmez
 setTimeout(() => { if (aktifHaritaId === 'map2' || profil.kuzeyAcikMi(testKuzeyAcik)) dunya.digerHaritayiOnYukle(); }, 8000);
