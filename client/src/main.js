@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   AYAR, LIMAN, HARITA_YARI, limanda, limanYakinMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi,
-  oyuncuSur, kalkanAdim, kalkanAc, tamirAc, limanTamirAdim, hizAc, ficiBirak,
+  oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, hizAc, ficiBirak,
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
@@ -882,7 +882,7 @@ ag = agKur({
       oyuncuG.can.maxCanAyarla?.(maxHp);
     }
     oyuncu.hp = Math.max(0, Math.min(maxHp, o.hp));
-    if (!ilkSenk && oncekiHp > 0 && (o.tamir > 0 || oyuncu.tamir > 0) && oyuncu.hp - oncekiHp >= 5) {
+    if (!ilkSenk && oncekiHp > 0 && (o.tamir > 0 || oyuncu.tamir > 0) && oyuncu.hp - oncekiHp >= 1) {
       hasarEkrana(`+${Math.round(oyuncu.hp - oncekiHp)}`, oyuncu.x, ana.grup.position.y + 17, oyuncu.z, { tip: 'sifa' });
     }
     oyuncu.sh = o.sh || 0;
@@ -1324,7 +1324,10 @@ ag = agKur({
   yetenekOkGeldi(m) {
     if (m.tur === 'kalkan') { yetVur('r'); }
     else if (m.tur === 'hiz') { ses.ruzgar(); bildirim = 'Rüzgâr Patlaması! (+%38 Hız)'; bildirimSure = 1.8; }
-    else if (m.tur === 'tamir') { ses.tamir(); bildirim = 'Tamir başladı (+' + AYAR.tamirMiktar + ' can)'; bildirimSure = 1.6; }
+    else if (m.tur === 'tamir') {
+      if (m.aktif === false) { ses.esyaSec('kapat'); bildirim = 'Tamir durduruldu'; bildirimSure = 1.2; }
+      else { ses.tamir(); bildirim = 'Sürekli tamir başladı [8]'; bildirimSure = 1.5; }
+    }
     else if (m.tur === 'fici') {
       profil.veri.cephane.fici = Math.max(0, (profil.veri.cephane.fici || 0) - 1);
       profil.kaydet(); ekonomiUiGuncelle();
@@ -2953,14 +2956,19 @@ document.addEventListener('click', ev => {
 
 function tamirBaslat() {
   if (oyuncu.hp <= 0) return;
+  if (oyuncu.tamir > 0) {
+    if (ag.bagli) { ag.yetenekYolla('tamir'); return; }
+    tamirKapat(oyuncu);
+    ses.esyaSec('kapat');
+    bildirim = 'Tamir durduruldu'; bildirimSure = 1.2;
+    return;
+  }
   if (oyuncu.hp >= (oyuncu.maxHp || 100)) { bildirim = 'Gemi canı zaten dolu'; bildirimSure = 1.3; return; }
   if (ag.bagli) {
-    if (oyuncu.tamirCd > 0) { bildirim = 'Tamir doluyor: ' + Math.ceil(oyuncu.tamirCd) + ' sn'; bildirimSure = 1.2; return; }
     ag.yetenekYolla('tamir');
     return;
   }
-  if (tamirAc(oyuncu)) { ses.tamir(); bildirim = 'Tamir başladı (+' + AYAR.tamirMiktar + ' can)'; bildirimSure = 1.6; }
-  else if (oyuncu.tamirCd > 0) { bildirim = 'Tamir doluyor: ' + Math.ceil(oyuncu.tamirCd) + ' sn'; bildirimSure = 1.2; }
+  if (tamirAc(oyuncu)) { ses.tamir(); bildirim = 'Sürekli tamir başladı [8]'; bildirimSure = 1.5; }
 }
 altKutu.tamir?.addEventListener('click', tamirBaslat);
 
@@ -3018,6 +3026,7 @@ function zipkinAt(fareP) {
   }
   if (hedefD) {
     oyuncu.zipkinCd = zDolum;
+    tamirKapat(oyuncu);
     ses.zipkin();
     zipkinFx.firlat(oyuncu.x, ana.grup.position.y + 3.2, oyuncu.z, hedefD.s.x, hedefD.mesh.position.y + 2.5, hedefD.s.z);
     if (ag.bagli) {
@@ -3102,6 +3111,7 @@ function yetKademeAdetGuncelle(u, adet) {
   if (u.adet && txt !== u.sonAdet) { u.sonAdet = txt; u.adet.textContent = txt; }
 }
 
+let altTamirSonAktif = false;
 function yetGuncelle() {
   const bs = oyuncu.bordaStat;
   if (v2SpaceAktifMi()) {
@@ -3134,9 +3144,12 @@ function yetGuncelle() {
     if (yetUI.e) yetSlotGuncelle(yetUI.e, oyuncu.sagCd, bs?.sag?.dolum || AYAR.sagBekleme, 0);
   }
   if (yetUI.r) yetSlotGuncelle(yetUI.r, oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh);
-  altSlotCdGuncelle(altKutu.kalkan, oyuncu.shCd, AYAR.kalkanBekleme, oyuncu.sh);
   altSlotCdGuncelle(altKutu.fici, oyuncu.ficiCd, AYAR.ficiBekleme, 0);
-  altSlotCdGuncelle(altKutu.tamir, oyuncu.tamirCd, AYAR.tamirBekleme, oyuncu.tamir);
+  const tamirAcik = oyuncu.tamir > 0;
+  if (altKutu.tamir && tamirAcik !== altTamirSonAktif) {
+    altTamirSonAktif = tamirAcik;
+    altKutu.tamir.classList.toggle('aktif', tamirAcik);
+  }
 }
 
 // ---- AAA Oyuncu Ana Can Baremi (Alt Orta) & Sade Sol Hedef/Saldıran İsim Kartları (100+ Oyuncu Zero-GC) ----
@@ -3224,10 +3237,10 @@ function aaaCanHudGuncelle(dt) {
     if (ky !== oyHudSon.kalkanYazi) { oyHudSon.kalkanYazi = ky; oyRozetKalkan.textContent = ky; }
     altW = Math.min(100, (oyuncu.sh / AYAR.kalkanSure) * 100).toFixed(1) + '%';
   } else if (tamirAktif) {
-    const ty = `Tamir ${oyuncu.tamir.toFixed(1)}s`;
+    const ty = 'Tamir Aktif';
     if (ty !== oyHudSon.tamirYazi) { oyHudSon.tamirYazi = ty; oyRozetTamir.textContent = ty; }
     altTamir = true;
-    altW = Math.min(100, (oyuncu.tamir / AYAR.tamirSure) * 100).toFixed(1) + '%';
+    altW = pct.toFixed(1) + '%';
   } else if (limanTamir) {
     if ('Liman Tamiri' !== oyHudSon.tamirYazi) { oyHudSon.tamirYazi = 'Liman Tamiri'; oyRozetTamir.textContent = 'Liman Tamiri'; }
     altTamir = true;
@@ -4968,7 +4981,71 @@ function adim(dt) {
       if (uyariTxt && hud.textContent !== uyariTxt) hud.textContent = uyariTxt;
     }
   }
+  const _gpuT0 = performance.now();
   ciz();
+  const _gpuT1 = performance.now();
+  _perfCizMs += (_gpuT1 - _gpuT0);
+}
+
+// Sağ üst performans sayacı (FPS · RAM · CPU · GPU — Zero-GC, 2 Hz DOM güncellemesi)
+const _pfKutu = document.getElementById('perf-sayac');
+const _pfFps = document.getElementById('pf-fps');
+const _pfRam = document.getElementById('pf-ram');
+const _pfCpu = document.getElementById('pf-cpu');
+const _pfGpu = document.getElementById('pf-gpu');
+const _glCtx = R.getContext ? R.getContext() : null;
+const _gpuExt = (_glCtx && typeof WebGL2RenderingContext !== 'undefined' && _glCtx instanceof WebGL2RenderingContext)
+  ? _glCtx.getExtension('EXT_disjoint_timer_query_webgl2') : null;
+let _gpuSorgu = null, _gpuAktif = false, _gpuDonanimMs = -1;
+let _perfKare = 0, _perfCpuMs = 0, _perfCizMs = 0, _perfSonMs = performance.now();
+
+function _pfRenk(el, seviye) {
+  if (!el) return;
+  const cls = seviye === 2 ? 'pf-deger yuksek' : seviye === 1 ? 'pf-deger orta' : 'pf-deger';
+  if (el.className !== cls) el.className = cls;
+}
+
+function _perfGuncelle(simdi) {
+  const gecen = simdi - _perfSonMs;
+  if (gecen < 500 || _perfKare <= 0) return;
+  const n = _perfKare;
+  const fps = Math.round((n * 1000) / gecen);
+  const kareButce = gecen / n;
+  const ortCpuMs = _perfCpuMs / n;
+  const ortCizMs = _perfCizMs / n;
+  const cpuYuzde = Math.min(100, Math.round((ortCpuMs / Math.max(1, kareButce)) * 100));
+  const gpuMs = _gpuDonanimMs >= 0 ? _gpuDonanimMs : ortCizMs;
+  const gpuYuzde = Math.min(100, Math.round((gpuMs / Math.max(1, kareButce)) * 100));
+
+  if (_pfFps) {
+    _pfFps.textContent = String(fps);
+    _pfRenk(_pfFps, fps < 35 ? 2 : fps < 58 ? 1 : 0);
+  }
+  let ramTxt = '—', ramSev = 0, ramDetay = 'Tarayıcı desteklemiyor';
+  const mem = performance && performance.memory;
+  if (mem && mem.usedJSHeapSize > 0) {
+    const mb = Math.round(mem.usedJSHeapSize / 1048576);
+    const limMb = mem.jsHeapSizeLimit ? Math.round(mem.jsHeapSizeLimit / 1048576) : 0;
+    const oran = limMb > 0 ? mb / limMb : 0;
+    ramTxt = `${mb}M`;
+    ramSev = oran > .75 || mb > 900 ? 2 : oran > .45 || mb > 500 ? 1 : 0;
+    ramDetay = limMb > 0 ? `${mb} / ${limMb} MB JS Heap` : `${mb} MB JS Heap`;
+  }
+  if (_pfRam) { _pfRam.textContent = ramTxt; _pfRenk(_pfRam, ramSev); }
+  if (_pfCpu) {
+    _pfCpu.textContent = `${cpuYuzde}%`;
+    _pfRenk(_pfCpu, cpuYuzde >= 80 ? 2 : cpuYuzde >= 45 ? 1 : 0);
+  }
+  if (_pfGpu) {
+    _pfGpu.textContent = `${gpuYuzde}%`;
+    _pfRenk(_pfGpu, gpuYuzde >= 80 ? 2 : gpuYuzde >= 45 ? 1 : 0);
+  }
+  if (_pfKutu) {
+    const dc = R.info?.render?.calls ?? 0;
+    const tri = R.info?.render?.triangles ?? 0;
+    _pfKutu.title = `FPS: ${fps} (${kareButce.toFixed(1)} ms/kare)\nRAM: ${ramDetay}\nCPU (JS): ${cpuYuzde}% (${ortCpuMs.toFixed(2)} ms)\nGPU (${_gpuDonanimMs >= 0 ? 'WebGL2 Timer' : 'Render'}): ${gpuYuzde}% (${gpuMs.toFixed(2)} ms · ${dc} DC · ${(tri / 1000).toFixed(1)}k tri)`;
+  }
+  _perfKare = 0; _perfCpuMs = 0; _perfCizMs = 0; _perfSonMs = simdi;
 }
 
 let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0;
@@ -4980,10 +5057,38 @@ function dongu(simdi) {
   const modalAcik = (girisEkran && !girisEkran.classList.contains('gizli')) || env.acik || tersane?.acik || skiller?.acik;
   const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : 0);
   if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 1.5) return;
-  sonKareMs = simdi || performance.now();
+  const tBas = performance.now();
+  sonKareMs = simdi || tBas;
   const dt = Math.min(saat.getDelta(), .05);
+
+  // WebGL2 donanım GPU zamanlayıcısı (destekleyen tarayıcılarda 0-GC gerçek GPU ms)
+  if (_gpuExt && _glCtx) {
+    if (_gpuSorgu) {
+      const hazir = _glCtx.getQueryParameter(_gpuSorgu, _glCtx.QUERY_RESULT_AVAILABLE);
+      const bozuk = _glCtx.getParameter(_gpuExt.GPU_DISJOINT_EXT);
+      if (hazir && !bozuk) {
+        _gpuDonanimMs = _glCtx.getQueryParameter(_gpuSorgu, _glCtx.QUERY_RESULT) / 1e6;
+      }
+      if (hazir || bozuk) { _glCtx.deleteQuery(_gpuSorgu); _gpuSorgu = null; }
+    }
+    if (!_gpuSorgu) {
+      _gpuSorgu = _glCtx.createQuery();
+      _glCtx.beginQuery(_gpuExt.TIME_ELAPSED_EXT, _gpuSorgu);
+      _gpuAktif = true;
+    }
+  }
+
   npcKuyrukIsle();
   if (!durakli) adim(dt);
+
+  if (_gpuAktif && _gpuExt && _glCtx) {
+    _glCtx.endQuery(_gpuExt.TIME_ELAPSED_EXT);
+    _gpuAktif = false;
+  }
+  const tBit = performance.now();
+  _perfKare++;
+  _perfCpuMs += (tBit - tBas);
+  _perfGuncelle(tBit);
 }
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !donguRaf) { sonKareMs = 0; saat.getDelta(); donguRaf = requestAnimationFrame(dongu); }

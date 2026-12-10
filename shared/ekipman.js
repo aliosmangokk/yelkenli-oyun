@@ -348,32 +348,6 @@ export const GEMI_MODELLERI = [
     aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
-    id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
-    para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 7, donusEk: 8, hasarC: 1.22, menzilEk: 13,
-    renkKod: '#ffe066', kaliteSinif: 5,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 25.8,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.90,
-        yukOlcek: 0.96,
-        tema: 'kraliyet'
-      },
-      direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.26
-    },
-    dnaOzet: '4 Direk · Kalkan Kesim Sancaklar · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Yedi denizin zirve amiral gemisi! Dört direkli kalkan kesim sancakları, üçlü pruva yelkeni ve altın fenerleriyle donanmalara hükmeder · 580 Can · 10 Zırh · 25 Top · +%22 Hasar · +13m Menzil · Sv.18.'
-  },
-  {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2200, maxHp: 550, zirh: 8, olcek: 1.32, govdeUzunluk: 1.24,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
@@ -399,60 +373,6 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
     aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 550 Can · 8 Zırh · 25 Top · +%23 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
-  },
-  {
-    id: 'kraliyet_avci_clipper', ad: 'Kraliyet Avcı Clipper', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
-    para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
-    renkKod: '#ff945c', kaliteSinif: 5,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      govdeTip: 'volkan_dovme',
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 24.4,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.90,
-        yukOlcek: 0.96,
-        tema: 'orijinal'
-      },
-      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
-    },
-    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Obsidyen zırhlı gövdesi ve üç eğik direkli avcı armasıyla rüzgârı yaran çevik savaş gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
-  },
-  {
-    id: 'kraliyet_avci_2', ad: 'Kraliyet Avcı Clipper II', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
-    para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
-    renkKod: '#ffd264', kaliteSinif: 5,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      govdeTip: 'volkan_dovme',
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 24.4,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.90,
-        yukOlcek: 0.96,
-        tema: 'kraliyet'
-      },
-      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
-    },
-    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Altın işlemeli özel koleksiyon sancağıyla donatılmış, yüksek manevralı volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
   },
   {
     id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
