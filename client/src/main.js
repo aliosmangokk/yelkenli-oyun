@@ -4226,6 +4226,7 @@ function yonOklari() {
 
 // ---- oyun döngüsü ----
 const saat = new THREE.Clock(), o3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+let sisBasYum = 0, sisBitYum = 0;
 function adim(dt) {
   T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
@@ -4459,7 +4460,7 @@ function adim(dt) {
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
-  if (oyuncu.hp > 0 || oyuncu.dead < 4) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
+  if (oyuncu.hp > 0 || oyuncu.dead < 3.25) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Limana yanaşınca "Limana Demirle [F]" butonu görünür
@@ -4504,18 +4505,26 @@ function adim(dt) {
     isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil, ustHalkaRenk, ekM1, ekR1, ekM2, ekR2);
   } else isaret.nisanGoster(false);
 
-  // ---- Dinamik Görünür Ekran & Sis Sınırı (Map 2'de normal zamanda da sinematik kış sisi; Tipi'de daha da yoğunlaşır!) ----
+  // ---- Dinamik Görünür Ekran & Sis Sınırı (Zoom/yağmur/tipi geçişlerinde akıcı nefes alan 3 katmanlı sinematik ufuk!) ----
   const ekranYariEn = yakinlik * (innerWidth / Math.max(1, innerHeight)) * 0.5;
   const hamSisBas = Math.max(175, Math.min(255, ekranYariEn * 0.80));
   const map2Mi = aktifHaritaId === 'map2';
   const tipiDaralt = (map2Mi && tipiAktif);
   const amazonSis = !map2Mi ? (amazonAtmosfer.sisOran || 0) : 0;
-  const sisBas = tipiDaralt
+  const hedefSisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
       ? Math.max(104, hamSisBas * 0.62)
       : Math.max(122, hamSisBas * (1 - amazonSis * 0.28));
-  const sisBit = sisBas + (tipiDaralt ? 118 : map2Mi ? 124 : Math.round(105 - amazonSis * 14));
+  const hedefSisBit = hedefSisBas + (tipiDaralt ? 118 : map2Mi ? 124 : Math.round(105 - amazonSis * 14));
+  const sisYumK = 1 - Math.exp(-4.5 * dt);
+  if (!sisBasYum) { sisBasYum = hedefSisBas; sisBitYum = hedefSisBit; }
+  else {
+    sisBasYum += (hedefSisBas - sisBasYum) * sisYumK;
+    sisBitYum += (hedefSisBit - sisBitYum) * sisYumK;
+  }
+  const sisBas = sisBasYum;
+  const sisBit = sisBitYum;
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const gorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
@@ -4902,7 +4911,7 @@ function adim(dt) {
       if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     }
 
-    const canliVeyaBatik = s.hp > 0 || s.dead < 4;
+    const canliVeyaBatik = s.hp > 0 || s.dead < 3.25;
     const ekranda = canliVeyaBatik && gorunurTest(s.x, s.z);
     if (!ekranda) {
       // Ön-hazırlama kuşağı: konum canlı tutulur ama 3D animasyon, köpük izi, yangın ve etiket tamamen kapalı!
@@ -4969,7 +4978,7 @@ function adim(dt) {
       s.turn = (s.turn || 0) * batisDonusK;
     }
     const canli = s.hp > 0;
-    const gorunur = (canli || s.dead < 4) && gorunurTest(s.x, s.z);
+    const gorunur = (canli || s.dead < 3.25) && gorunurTest(s.x, s.z);
     if (!gorunur) {
       // Ön-hazırlama bölgesi: yalnız 4 skaler konum güncel; yelken, dalga, iz, can barı kapalı (0 GPU/CPU!)
       if (u.mesh.visible) {
@@ -5014,7 +5023,7 @@ function adim(dt) {
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt);
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1', yakinlik / UZAK);
-  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit);
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);

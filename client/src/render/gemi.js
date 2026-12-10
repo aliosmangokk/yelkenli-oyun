@@ -2153,7 +2153,7 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   mesh.rotation.y = s.h;
   mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0) + dogusPitch;
   mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
-  mesh.visible = sk < 5;
+  mesh.visible = sk < 3.25;
   return hOrt;
 }
 

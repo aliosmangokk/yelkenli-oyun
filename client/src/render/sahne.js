@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { kameraSinematikKur } from './kameraSinematik.js';
 
 // Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (kenar yumuşatma + tek geçiş CAS netleştirme + renk düzeltme).
 export const SIS = new THREE.Color(0x3a9fbd);
@@ -80,36 +81,22 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 1.65, golgeBo
   });
   kompozitor.addPass(renkGecis);
 
-  const bak = new THREE.Vector3(), yeniBak = new THREE.Vector3();
-  const ileriBak = new THREE.Vector3(), hedefIleri = new THREE.Vector3();
+  const kamSinematik = kameraSinematikKur(gorus);
   let sars = 0, sarsSure = .35, sarsGuc = 0, sarsFaz = 0; // sinematik darbe sarsıntısı (trauma shake)
-  let bakHazir = false;
   const sarsit = (guc = 1.1, sure = .35) => {
     sarsGuc = Math.max(sarsGuc, guc);
     sars = Math.max(sars, sure);
     sarsSure = Math.max(sarsSure, sure, .12);
   };
   const golgeTexel = 430 / Math.max(256, golgeBoyu);
-  // Kadife Kamera: kare hızından bağımsız üstel yumuşatma + gidiş yönüne hafif ileri bakış + sinematik darbe + texel-snapped gölge!
+  // Yaylı Kadife Kamera + +%5 Hız Nefesi (5 sn hareketsizlikte geri zoom) — mantık kameraSinematik.js içinde izole!
   function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0, vx = 0, vz = 0) {
     const step = Math.min(.05, dt || 1 / 60);
-    if (Math.abs(hedefGorus - gorus) > .04) {
-      gorus += (hedefGorus - gorus) * (1 - Math.exp(-5.8 * step));
+    const { bak, gorus: yeniGorus } = kamSinematik.guncelle(x, z, hedefGorus, dt, sagKayma, yukariKayma, vx, vz, KAMERA_SAG, KAMERA_YUKARI);
+    if (Math.abs(yeniGorus - gorus) > .02) {
+      gorus = yeniGorus;
       boyutla();
     }
-    // Gidiş yönüne çok zarif ileri bakış (maks ~9.5m) — menü/vitrin açıkken (sagKayma != 0) sıfırlanır
-    if (sagKayma === 0 && yukariKayma === 0) {
-      const hiz = Math.hypot(vx, vz);
-      const ileri = Math.min(9.5, hiz * .58);
-      if (hiz > .35) hedefIleri.set((vx / hiz) * ileri, 0, (vz / hiz) * ileri);
-      else hedefIleri.set(0, 0, 0);
-    } else {
-      hedefIleri.set(0, 0, 0);
-    }
-    ileriBak.lerp(hedefIleri, 1 - Math.exp(-2.3 * step));
-    yeniBak.set(x + ileriBak.x, 2, z + ileriBak.z).addScaledVector(KAMERA_SAG, sagKayma).addScaledVector(KAMERA_YUKARI, yukariKayma);
-    if (!bakHazir) { bak.copy(yeniBak); bakHazir = true; }
-    else bak.lerp(yeniBak, 1 - Math.exp(-7.4 * step));
 
     C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
     if (sars > 0) {

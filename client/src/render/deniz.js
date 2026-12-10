@@ -94,48 +94,68 @@ float spec=pow(max(dot(reflect(-sun,nn),v),0.),58.);
 float g1=vn(p*.82+vec2(t*.36,-t*.22))-.5,g2=vn(p*.90-vec2(t*.25,t*.30))-.5;
 float glint=pow(max(dot(reflect(-sun,normalize(vN+vec3(g1,0.,g2)*.52)),v),0.),120.);
 col+=(spec*.095+glint*.20)*vec3(1.,.97,.89);
-// Radyal ufuk & görüş sınırı sisi: uzak bölgeler yumuşak deniz sisine erir
-float uzak=length(p-uOyuncu);
-float sisK=smoothstep(uSisBas,uSisBit,uzak);
-if(sisK>.001){
-  float bulutSis=.82+.18*b;
-  col=mix(col,uSisRenk*bulutSis,sisK*.72);
+// Radyal ufuk & görüş sınırı sisi: üst sis perdesiyle uyumlu organik derinlik geçişi
+float uzak=length(p-uOyuncu)+(b-.5)*32.0;
+float sisIc=smoothstep(uSisBas-38.0,uSisBit,uzak);
+float sisK=smoothstep(uSisBas,uSisBit+12.0,uzak);
+if(sisIc>.001){
+  float bulutSis=.86+.14*b;
+  float sisYum=sisK*sisK*(3.0-2.0*sisK);
+  float sisOran=clamp(sisIc*.12+sisYum*.74,0.,.86);
+  col=mix(col,uSisRenk*bulutSis,sisOran);
 }
 gl_FragColor=vec4(col,1.);}`
   });
   OM.depthWrite = false;
   const deniz = new THREE.Mesh(OG, OM); deniz.renderOrder = -2; S.add(deniz);
 
-  // Ekran/AOI çevresinde adaları ve gemileri yumuşakça örten sinematik atmosferik deniz/tipi sisi (y = 26)
+  // Ekran/AOI çevresinde adaları ve gemileri 3 katmanlı yumuşak derinlik sisine eriten sinematik atmosferik perde (y = 26, 0 ek draw call!)
   // İç yarıçap 52m: Tipi fırtınasında görüş daraldığında keskin geometri kenarı oluşmaz, organik sis dalgalanır!
   const sisGeo = new THREE.RingGeometry(52, 680, 64, 1); sisGeo.rotateX(-Math.PI / 2);
+  const gunesXZ = new THREE.Vector2(GUNES.x, GUNES.z).normalize();
   const sisUniform = {
     t: { value: 0 },
     uOyuncu: { value: new THREE.Vector2(0, 0) },
     uSisBas: { value: 195 },
     uSisBit: { value: 300 },
-    uRenk: { value: SIS.clone().lerp(new THREE.Color(0xdcf5fa), 0.42) }
+    uRenk: { value: SIS.clone().lerp(new THREE.Color(0xdcf5fa), 0.42) },
+    uGunesXZ: { value: gunesXZ },
+    uVurguRenk: { value: new THREE.Color(0xfff2d6) }
   };
   const sisMat = new THREE.ShaderMaterial({
     uniforms: sisUniform,
     vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `uniform float t;uniform vec2 uOyuncu;uniform float uSisBas;uniform float uSisBit;uniform vec3 uRenk;
+    fragmentShader: `uniform float t;uniform vec2 uOyuncu;uniform float uSisBas;uniform float uSisBit;uniform vec3 uRenk;uniform vec2 uGunesXZ;uniform vec3 uVurguRenk;
 varying vec3 vW;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 void main(){
+  vec2 d=vW.xz-uOyuncu;
+  float dist=length(d);
+  if(dist<uSisBas-78.0) discard;
   vec2 p=vW.xz;
-  float n1=vn(p*.011+vec2(t*.045,-t*.028));
-  float n2=vn(p*.026-vec2(t*.022,t*.038));
-  float n3=vn(p*.052+vec2(t*.015,t*.020));
-  float bulut=n1*.55+n2*.32+n3*.13;
-  // Organik kıvrımlı sis sınırı (keskin yuvarlak halka yerine akan sinematik bulut perdesi!)
-  float r=length(p-uOyuncu)+(n1-.5)*46.0+(n2-.5)*22.0;
-  float s=smoothstep(uSisBas,uSisBit,r);
-  if(s<.003) discard;
-  float sYum=s*s*(3.0-2.0*s);
-  float a=clamp(sYum*(.34+.46*bulut),0.,.82);
-  vec3 col=mix(uRenk*.86,uRenk*1.08,bulut);
+  // 2 farklı hız ve yönde akan organik atmosferik sis katmanı (alt yoğun sis + üst ince rüzgâr tülü)
+  float n1=vn(p*.0095+vec2(t*.036,-t*.022));
+  float n2=vn(p*.022-vec2(t*.026,t*.031));
+  float n3=vn(p*.048+vec2(t*.018,t*.014));
+  float bulutAlt=n1*.62+n2*.38;
+  float bulutUst=n2*.58+n3*.42;
+  float bulut=bulutAlt*.64+bulutUst*.36;
+  // Organik kıvrımlı mesafe
+  float r=dist+(n1-.5)*44.0+(n2-.5)*20.0;
+  // Katman 1: İnce hava perspektifi (uzak adalar ve gemiler yumuşak derinliğe girer, merkez %100 net!)
+  float k1=smoothstep(uSisBas-38.0,uSisBit,r);
+  // Katman 2: Orta sinematik akan bulut perdesi
+  float k2=smoothstep(uSisBas,uSisBit,r);
+  float k2Yum=k2*k2*(3.0-2.0*k2);
+  // Katman 3: Kusursuz dış erime (animYaricap sınırından önce 0 pop-in!)
+  float k3=smoothstep(uSisBit-14.0,uSisBit+26.0,r);
+  float k3Yum=k3*k3*(3.0-2.0*k3);
+  float a=clamp(k1*(.07+.07*bulutUst)+k2Yum*(.30+.42*bulut)+k3Yum*(.26+.16*bulutAlt),0.,.96);
+  if(a<.003) discard;
+  float gunesYonu=dot(d/max(1.0,dist),uGunesXZ)*.5+.5;
+  vec3 col=mix(uRenk*.85,uRenk*1.07,bulut);
+  col=mix(col,uVurguRenk,gunesYonu*(.08+.10*bulutUst)*(1.0-k3Yum*.45));
   gl_FragColor=vec4(col,a);
 }`,
     transparent: true,
@@ -148,6 +168,20 @@ void main(){
   sisPerde.frustumCulled = false;
   S.add(sisPerde);
 
+  // Harita & hava durumuna uyumlu Zero-GC atmosfer sis paletleri
+  const _tropikSis = SIS.clone().lerp(new THREE.Color(0xdcf5fa), 0.42);
+  const _tropikYagmurSis = new THREE.Color(0x5e9aa6);
+  const _kuzeySis = new THREE.Color(0xb6dae8);
+  const _kuzeyTipiSis = new THREE.Color(0xd2e9f5);
+  const _tropikSuSis = SIS.clone().lerp(new THREE.Color(0x9ce8ec), 0.36);
+  const _tropikYagmurSu = new THREE.Color(0x4a8290);
+  const _kuzeySuSis = new THREE.Color(0x88b8cc);
+  const _kuzeyTipiSu = new THREE.Color(0xb6d6e6);
+  const _tropikVurgu = new THREE.Color(0xfff2d6);
+  const _kuzeyVurgu = new THREE.Color(0xe6f6ff);
+  const _hedefSis = new THREE.Color();
+  const _hedefSuSis = new THREE.Color();
+
   // Gerçek 3D gemi & yelken gölgelerini suya düşüren saydam düzlem (sinematik 3D derinlik!)
   const golge = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.ShadowMaterial({ opacity: .52, depthWrite: false }));
   golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; golge.position.y = .42; S.add(golge);
@@ -155,11 +189,26 @@ void main(){
   return {
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) { U['mk' + i].value = kiyi; U.ac.value[i].set(x, z); U.ab.value[i].set(en, boy, ayna ? 1 : 0); },
     adaMaskesiSil(i) { U['mk' + i].value = bosDoku; U.ac.value[i].set(9e4, 9e4); },
-    guncelle(t, kamera, x, z, sisBas = 195, sisBit = 300) {
+    guncelle(t, kamera, x, z, sisBas = 195, sisBit = 300, ortam = null) {
       const k = 920 / 88; deniz.position.set(Math.round(x / k) * k, 0, Math.round(z / k) * k);
       U.t.value = t; U.cam.value.copy(kamera.position);
       U.uOyuncu.value.set(x, z); U.uSisBas.value = sisBas; U.uSisBit.value = sisBit;
       sisUniform.t.value = t; sisUniform.uOyuncu.value.set(x, z); sisUniform.uSisBas.value = sisBas; sisUniform.uSisBit.value = sisBit;
+      if (ortam) {
+        const renkK = 1 - Math.exp(-3.2 * Math.min(0.05, ortam.dt || 0.016));
+        if (ortam.map2Mi) {
+          _hedefSis.copy(ortam.tipiAktif ? _kuzeyTipiSis : _kuzeySis);
+          _hedefSuSis.copy(ortam.tipiAktif ? _kuzeyTipiSu : _kuzeySuSis);
+          sisUniform.uVurguRenk.value.lerp(_kuzeyVurgu, renkK);
+        } else {
+          const yag = Math.max(0, Math.min(1, ortam.yagmurSis || 0));
+          _hedefSis.copy(_tropikSis).lerp(_tropikYagmurSis, yag * 0.68);
+          _hedefSuSis.copy(_tropikSuSis).lerp(_tropikYagmurSu, yag * 0.65);
+          sisUniform.uVurguRenk.value.lerp(_tropikVurgu, renkK);
+        }
+        sisUniform.uRenk.value.lerp(_hedefSis, renkK);
+        U.uSisRenk.value.lerp(_hedefSuSis, renkK);
+      }
       sisPerde.position.set(x, 26, z);
       golge.position.set(x, .42, z);
     }

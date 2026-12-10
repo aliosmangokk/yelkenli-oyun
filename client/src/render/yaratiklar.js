@@ -58,7 +58,7 @@ export function krakenPoz(mesh, s, t) {
   const sk = s.hp > 0 ? 0 : s.dead;
   mesh.position.set(s.x, h0 * .75 - .4 - sk * 1.8, s.z);
   mesh.rotation.y = s.h;
-  mesh.visible = sk < 4.5;
+  mesh.visible = sk < 3.75;
   const dok = mesh.userData.dokunaclar;
   if (dok && mesh.visible) {
     for (const d of dok) {

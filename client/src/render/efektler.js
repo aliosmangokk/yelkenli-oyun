@@ -499,11 +499,11 @@ export function efektlerKur(S) {
     const bez = new THREE.Mesh(bezGeo, yirtikYelMat); bez.rotation.y = Math.PI / 2; bez.position.set(.2, 7.1, 0); g.add(bez);
     g.visible = false;
     S.add(g);
-    enkaz3D.push({ g, aktif: false, t: 0, maxT: 4.4, yon: 1, olcek: 1, suyaVurdu: false, vx: 0, vz: 0 });
+    enkaz3D.push({ g, aktif: false, t: 0, maxT: 3.65, yon: 1, olcek: 1, suyaVurdu: false, vx: 0, vz: 0 });
   }
   function kirikDirekFirlat(x, y, z, h, olcek = 1) {
     const d = enkaz3D[enkazIdx++ % ENKAZ_HAVUZ];
-    d.aktif = true; d.t = 0; d.maxT = 4.4;
+    d.aktif = true; d.t = 0; d.maxT = 3.65;
     d.yon = R() < .5 ? 1 : -1;
     d.olcek = olcek; d.suyaVurdu = false;
     d.vx = (R() - .5) * 3.5; d.vz = (R() - .5) * 3.5;
