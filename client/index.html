@@ -1643,6 +1643,70 @@ input[type="text"],textarea{cursor:text !important}
   radial-gradient(ellipse 68% 52% at 84% 78%,rgba(186,226,246,.18) 0%,transparent 72%)}
 #kuzey-tipi-katman.aktif{opacity:1;animation:tipiNefes 6s ease-in-out infinite alternate}
 @keyframes tipiNefes{0%{filter:brightness(.98)}100%{filter:brightness(1.06)}}
+/* ---- Sol Alt Genel Sohbet (Tüm Çevrimiçi Kaptanlar · V1 Oyma Ahşap & Antik Pirinç) ---- */
+#sohbet-kutu{position:fixed;left:14px;bottom:14px;z-index:14;width:clamp(268px,22.5vw,336px);
+  display:flex;flex-direction:column;border-radius:5px;overflow:hidden;
+  background:
+    repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0 2px,transparent 2px 8px),
+    linear-gradient(180deg,rgba(32,23,15,.78) 0%,rgba(14,10,7,.84) 100%);
+  border:1.5px solid rgba(166,129,68,.72);outline:1.5px solid rgba(8,6,4,.92);
+  box-shadow:0 12px 28px rgba(0,0,0,.74),inset 0 1px 0 rgba(255,228,162,.24);
+  color:#efe3cc;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+#sohbet-kutu:hover,#sohbet-kutu:focus-within{
+  background:
+    repeating-linear-gradient(2deg,rgba(255,212,142,.028) 0 2px,transparent 2px 8px),
+    linear-gradient(180deg,rgba(36,26,17,.94) 0%,rgba(15,11,7,.96) 100%);
+  border-color:#cfa255;box-shadow:0 14px 32px rgba(0,0,0,.86),inset 0 1px 0 rgba(255,234,178,.34)}
+#sohbet-kutu.kapali{width:auto}
+#sohbet-kutu.kapali .shb-liste,#sohbet-kutu.kapali .shb-uyari,#sohbet-kutu.kapali .shb-form{display:none}
+.shb-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;
+  border-bottom:1px solid rgba(166,129,68,.36);user-select:none;
+  background:linear-gradient(180deg,rgba(46,34,22,.72),rgba(20,14,9,.68))}
+#sohbet-kutu.kapali .shb-ust{border-bottom:none;cursor:var(--imlec-c3)}
+.shb-ust-sol{display:flex;align-items:center;gap:6px;min-width:0}
+.shb-nokta{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#4eff9c;box-shadow:0 0 6px rgba(78,255,156,.85)}
+#sohbet-kutu.cevrimdisi .shb-nokta{background:#d49844;box-shadow:0 0 6px rgba(212,152,68,.65)}
+.shb-baslik{font:700 12px/1 var(--v1-serif);letter-spacing:.4px;color:#f3dca6;text-shadow:0 1px 2px #000}
+.shb-cevrimici{padding:1.5px 6px;border-radius:9px;background:rgba(8,6,4,.74);border:1px solid rgba(166,129,68,.46);
+  font:700 11px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#b8f8d2}
+.shb-okunmamis{display:none;padding:1.5px 6px;border-radius:9px;background:#c93d2b;border:1px solid #ff9c8a;
+  font:700 10.5px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.shb-okunmamis.var{display:inline-block}
+.shb-gizle{width:22px;height:20px;padding:0;border-radius:3px;border:1px solid rgba(166,129,68,.55);
+  background:linear-gradient(180deg,#2c2014,#16100a);color:#edd49c;font:700 13px/1 -apple-system,sans-serif;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.shb-gizle:hover{border-color:#ffe08a;color:#fff}
+.shb-liste{height:164px;overflow-y:auto;padding:7px 9px;display:flex;flex-direction:column;gap:4px;
+  font:500 12px/1.38 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-shadow:0 1px 2px #000;
+  scrollbar-width:thin;scrollbar-color:rgba(166,129,68,.55) rgba(8,6,4,.35)}
+.shb-liste::-webkit-scrollbar{width:5px}
+.shb-liste::-webkit-scrollbar-track{background:rgba(8,6,4,.35)}
+.shb-liste::-webkit-scrollbar-thumb{background:rgba(166,129,68,.55);border-radius:3px}
+.shb-bos{color:#b6a27e;font-size:11.5px;opacity:.88;margin:auto 0;line-height:1.4}
+.shb-satir{word-break:break-word;overflow-wrap:anywhere;color:#f2e8d4}
+.shb-zaman{font-size:10.5px;color:#938166;margin-right:5px;font-variant-numeric:tabular-nums}
+.shb-filo{font-weight:700;margin-right:4px}
+.shb-ad{font-weight:700;color:#8ce6ff}
+.shb-satir.ben .shb-ad{color:#ffe294}
+.shb-metin{color:#f2e8d4}
+.shb-uyari{display:none;padding:3px 9px;font:600 11px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:#ffb199;background:rgba(82,22,14,.55);border-top:1px solid rgba(210,92,72,.35)}
+.shb-uyari.acik{display:block}
+.shb-form{display:flex;gap:5px;padding:6px 7px;border-top:1px solid rgba(166,129,68,.36);background:rgba(9,7,5,.58)}
+#sohbet-girdi{flex:1;min-width:0;height:28px;padding:0 8px;box-sizing:border-box;border-radius:3px;
+  border:1px solid rgba(166,129,68,.5);background:rgba(8,6,4,.84);color:#f7edd6;
+  font:500 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}
+#sohbet-girdi:focus{border-color:#e8c16c;box-shadow:0 0 0 1px rgba(232,193,108,.3)}
+#sohbet-girdi::placeholder{color:#8c7c62}
+#sohbet-girdi:disabled{opacity:.6}
+#sohbet-gonder{height:28px;padding:0 10px;border-radius:3px;border:1px solid #b58d46;flex-shrink:0;
+  background:linear-gradient(180deg,#443118,#22170a);color:#ffebb5;
+  font:700 12px/1 var(--v1-serif);letter-spacing:.2px;text-shadow:0 1px 2px #000}
+#sohbet-gonder:hover:not(:disabled){border-color:#ffe08a;filter:brightness(1.12)}
+#sohbet-gonder:disabled{opacity:.5}
+@media (max-width:1180px){#sohbet-kutu{width:244px}}
+@media (max-width:960px){#sohbet-kutu{bottom:122px;width:236px}}
+
 /* Admin Ada Ölçekleyici (Sol alt yüzer kalibrasyon paneli — canlı 3D adayı anlık büyüt/küçült & kod üret) */
 #ada-olcek-panel{position:fixed;left:14px;bottom:14px;z-index:55;width:316px;display:none;flex-direction:column;gap:8px;padding:11px 12px;border-radius:7px;
   border:2px solid #b89250;outline:2px solid #090705;background:linear-gradient(180deg,rgba(26,20,14,.96),rgba(12,9,7,.98));
@@ -2424,6 +2488,25 @@ input[type="text"],textarea{cursor:text !important}
   </div>
   <div id="ter-bakiye"></div>
   <div id="ter-icerik"></div>
+</div>
+
+<!-- Sol Alt Genel Sohbet (Tüm Çevrimiçi Kaptanlar) -->
+<div id="sohbet-kutu" aria-label="Genel Sohbet">
+  <div class="shb-ust" id="sohbet-ust">
+    <div class="shb-ust-sol">
+      <span class="shb-nokta" id="sohbet-nokta"></span>
+      <span class="shb-baslik">Genel Sohbet</span>
+      <span class="shb-cevrimici" id="sohbet-cevrimici" title="Çevrimiçi kaptan">1</span>
+      <span class="shb-okunmamis" id="sohbet-okunmamis"></span>
+    </div>
+    <button type="button" class="shb-gizle" id="sohbet-gizle" title="Küçült / Aç">−</button>
+  </div>
+  <div class="shb-liste" id="sohbet-liste" role="log" aria-live="polite"></div>
+  <div class="shb-uyari" id="sohbet-uyari"></div>
+  <form class="shb-form" id="sohbet-form" autocomplete="off">
+    <input id="sohbet-girdi" type="text" maxlength="180" spellcheck="false" autocomplete="off" placeholder="Mesaj yaz... [Enter]">
+    <button type="submit" id="sohbet-gonder">Gönder</button>
+  </form>
 </div>
 
 <!-- Sinematik Kaptan Giriş Ekranı -->

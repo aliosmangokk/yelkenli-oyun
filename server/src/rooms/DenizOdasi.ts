@@ -162,6 +162,23 @@ function kademeliInciDusur(kademe: string | boolean, ekSans = 0): { miktar: numb
 const REFERANS_MERKEZ = { id: '', x: 25, z: -20, v: 0, h: 0, hp: 100 };
 const BOS_HEDEF = { id: '', x: 25, z: -20, v: 0, h: 0, hp: 0 }; // Denizde yalnız balık avlayan varsa NPC'ler saldırmadan gezer
 
+const SOHBET_MAX_UZUNLUK = 180;
+const SOHBET_GECMIS_MAX = 60;
+const SOHBET_ARALIK_MS = 450;
+const SOHBET_PENCERE_MS = 5000;
+const SOHBET_PENCERE_MAX = 4;
+
+interface SohbetMesaj {
+  id: number;
+  gonderenId: string;
+  ad: string;
+  filoKisaltma: string;
+  filoRenk: string;
+  harita: string;
+  metin: string;
+  zaman: number;
+}
+
 interface OyuncuSim {
   id: string;
   client: Client;
@@ -189,6 +206,8 @@ interface OyuncuSim {
   filoId: string;
   filoHazir: boolean;
   filoDavet: { filoId: string; gonderenNo: string; bitis: number } | null;
+  sohbetHazir: boolean;
+  sohbetZamanlar: number[];
   limanIcinde: boolean;
   korumaSure: number;
   sonKesilenler: Map<string, number[]>;
@@ -331,12 +350,39 @@ export class DenizOdasi extends Room<DenizDurumu> {
   static aktifOyuncuSayisi = 0;
   static aoiTasarrufYuzde = 0;
   static aktifOdalar = new Set<DenizOdasi>();
+  static sohbetSeq = 1;
+  static sohbetGecmisi: SohbetMesaj[] = [];
 
   static canliOzellestirmeYayinla(veri: any) {
     for (const oda of DenizOdasi.aktifOdalar) {
       try {
         oda.broadcast('canli_guncelle', veri);
       } catch {}
+    }
+  }
+
+  static sohbetYayinla(mesaj: SohbetMesaj) {
+    DenizOdasi.sohbetGecmisi.push(mesaj);
+    if (DenizOdasi.sohbetGecmisi.length > SOHBET_GECMIS_MAX) {
+      DenizOdasi.sohbetGecmisi.splice(0, DenizOdasi.sohbetGecmisi.length - SOHBET_GECMIS_MAX);
+    }
+    for (const oda of DenizOdasi.aktifOdalar) {
+      for (const oy of oda.oyuncuSim.values()) {
+        if (!oy.sohbetHazir) continue;
+        try { oy.client.send('sohbet', mesaj); } catch {}
+      }
+    }
+  }
+
+  static cevrimiciYayinla() {
+    let toplam = 0;
+    for (const oda of DenizOdasi.aktifOdalar) toplam += oda.oyuncuSim.size;
+    DenizOdasi.aktifOyuncuSayisi = toplam;
+    for (const oda of DenizOdasi.aktifOdalar) {
+      for (const oy of oda.oyuncuSim.values()) {
+        if (!oy.sohbetHazir) continue;
+        try { oy.client.send('sohbet_cevrimici', { sayi: toplam }); } catch {}
+      }
     }
   }
 
@@ -711,6 +757,35 @@ export class DenizOdasi extends Room<DenizDurumu> {
       DenizOdasi.filoYayinla(filo);
     });
 
+    this.onMessage('sohbet', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const metin = String(veri?.metin ?? '')
+        .replace(/[\x00-\x1f\x7f]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, SOHBET_MAX_UZUNLUK);
+      if (!metin) return;
+      const simdi = Date.now();
+      oy.sohbetZamanlar = oy.sohbetZamanlar.filter(t => simdi - t < SOHBET_PENCERE_MS);
+      const son = oy.sohbetZamanlar[oy.sohbetZamanlar.length - 1] || 0;
+      if (simdi - son < SOHBET_ARALIK_MS || oy.sohbetZamanlar.length >= SOHBET_PENCERE_MAX) {
+        client.send('sohbet_uyari', { mesaj: 'Çok hızlı yazıyorsun, biraz bekle.' });
+        return;
+      }
+      oy.sohbetZamanlar.push(simdi);
+      DenizOdasi.sohbetYayinla({
+        id: DenizOdasi.sohbetSeq++,
+        gonderenId: oy.id,
+        ad: oy.ad || 'Kaptan',
+        filoKisaltma: oy.schema.filoKisaltma || '',
+        filoRenk: oy.schema.filoRenk || '',
+        harita: this.haritaId,
+        metin,
+        zaman: simdi
+      });
+    });
+
     this.onMessage('aoi_hazir', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy) return;
@@ -719,6 +794,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const filo = filoBul(oy.uyeNo);
         if (filo) DenizOdasi.filoYayinla(filo);
         else client.send('filo_durum', { benNo: oy.uyeNo, filo: null });
+      }
+      if (!oy.sohbetHazir) {
+        oy.sohbetHazir = true;
+        client.send('sohbet_gecmis', {
+          mesajlar: DenizOdasi.sohbetGecmisi,
+          cevrimici: DenizOdasi.aktifOyuncuSayisi
+        });
       }
       oy.benZorla = true;
       this.oyuncuPaketHazirla(oy);
@@ -821,6 +903,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       filoId: '',
       filoHazir: false,
       filoDavet: null,
+      sohbetHazir: false,
+      sohbetZamanlar: [],
       limanIcinde: true,
       korumaSure: 8,
       sonKesilenler: new Map<string, number[]>(),
@@ -852,7 +936,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.oyuncuSim.set(id, oy);
     this.oyuncuIzgara.guncelle(id, s.x, s.z);
     this.state.oyuncular.set(id, schema);
-    DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
+    DenizOdasi.cevrimiciYayinla();
     this.oyuncuPaketHazirla(oy);
     if (canliOzellestirmeVarMi()) {
       client.send('canli_guncelle', canliOzellestirmeAl());
@@ -870,7 +954,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       diger.aoiOyuncular.delete(id);
     }
     this.pvpLiderYenile();
-    DenizOdasi.aktifOyuncuSayisi = this.oyuncuSim.size;
+    DenizOdasi.cevrimiciYayinla();
     const filo = oy && filoBul(oy.uyeNo);
     if (filo) DenizOdasi.filoYayinla(filo);
   }
@@ -903,7 +987,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
   onDispose() {
     DenizOdasi.aktifOdalar.delete(this);
-    DenizOdasi.aktifOyuncuSayisi = 0;
+    DenizOdasi.cevrimiciYayinla();
   }
 
   private ekipmanUygula(oy: OyuncuSim, veri: any) {

@@ -37,6 +37,7 @@ import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
+import { sohbetKur } from './sohbet.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 
@@ -835,6 +836,8 @@ const filoPanel = filoPanelKur({
   ses
 });
 
+const sohbet = sohbetKur({ agAl: () => ag, cv });
+
 function durumSimdiYolla() { ag?.ekipmanYolla(ekipmanPaketi()); }
 
 ag = agKur({
@@ -1498,6 +1501,10 @@ ag = agKur({
   filoDurumGeldi: m => filoPanel.durumGeldi(m),
   filoBilgiGeldi: m => filoPanel.bilgiGeldi(m),
   filoDavetGeldi: m => filoPanel.davetGeldi(m),
+  sohbetGeldi: m => sohbet.mesajGeldi(m),
+  sohbetGecmisGeldi: m => sohbet.gecmisGeldi(m),
+  sohbetCevrimiciGeldi: m => sohbet.cevrimiciGuncelle(m?.sayi),
+  sohbetUyariGeldi: m => sohbet.uyariGoster(m?.mesaj),
   npcSeslenGeldi(m) {
     if (m?.npcId && m?.metin) npcBalonGoster(m.npcId, m.metin, m.renk || '#d4a756', m.sure || 3.4);
   },
@@ -1752,6 +1759,7 @@ ag = agKur({
   },
   durumDegisti(bagli) {
     filoPanel.baglantiDegisti(bagli);
+    sohbet.baglantiDegisti(bagli);
     if (bagli) {
       // Çevrimdışı yerel sandık, fıçı ve offline-only kale nöbetçilerini temizle (sunucu şeması yetkili)
       for (let i = dusmanlar.length - 1; i >= 0; i--) {
@@ -3687,6 +3695,11 @@ const girdi = girdiKur(cv, C, {
   dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
   pvpTablo: () => { kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
   envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); },
+  sohbetOdak: () => {
+    if (!girisEkran?.classList.contains('gizli')) return;
+    if (env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik || filoPanel.acik) return;
+    sohbet.odaklan();
+  },
   saldiriDurdur: () => {
     if (spaceSaldiriAktif) {
       yetVur('space');

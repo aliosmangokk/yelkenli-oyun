@@ -10,7 +10,11 @@ export function girdiKur(cv, kamera, olaylar) {
   const ndcAyarla = e => { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); };
   const zemineIsin = () => { ray.setFromCamera(ndc, kamera); ray.ray.intersectPlane(zemin, durum.fare); };
   cv.addEventListener('mousemove', ndcAyarla);
-  cv.addEventListener('mouseenter', () => cv.focus({ preventScroll: true }));
+  cv.addEventListener('mouseenter', () => {
+    const a = document.activeElement;
+    if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+    cv.focus({ preventScroll: true });
+  });
   cv.addEventListener('mousedown', e => {
     cv.focus({ preventScroll: true });
     ndcAyarla(e); zemineIsin();
@@ -44,6 +48,7 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'KeyM') olaylar.dunyaHaritasi?.();
     if (e.code === 'Tab') { e.preventDefault(); olaylar.pvpTablo?.(); }
     if (e.code === 'KeyU') olaylar.ses();
+    if (e.code === 'Enter') { e.preventDefault(); olaylar.sohbetOdak?.(); }
   });
   return { durum, guncelle: zemineIsin };
 }
