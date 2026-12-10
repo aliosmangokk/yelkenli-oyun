@@ -341,41 +341,6 @@ void main(){
     }
   }
 
-  function damlaSesiCal(yogunluk = 0.7) {
-    if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
-    const simdi = sesCtx.currentTime;
-    const adet = Math.random() < (0.35 + yogunluk * 0.3) ? 2 : 1;
-    for (let k = 0; k < adet; k++) {
-      const t0 = simdi + k * (0.018 + Math.random() * 0.025);
-      const osc = sesCtx.createOscillator(), g = sesCtx.createGain();
-      if (Math.random() < 0.68) {
-        // Sıcak, net "şıp / plop" su damlası kabarcığı
-        const f0 = 620 + Math.random() * 980;
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f0, t0);
-        osc.frequency.exponentialRampToValueAtTime(f0 * (1.85 + Math.random() * 0.55), t0 + 0.026);
-        const vol = (0.036 + Math.random() * 0.032) * (0.75 + yogunluk * 0.55);
-        g.gain.setValueAtTime(0.0004, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.036);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.040);
-      } else {
-        // Yaprağa / güverteye düşen net "pıt" damlası
-        const f0 = 1350 + Math.random() * 1250;
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f0, t0);
-        osc.frequency.exponentialRampToValueAtTime(f0 * 0.44, t0 + 0.018);
-        const vol = (0.024 + Math.random() * 0.024) * (0.75 + yogunluk * 0.55);
-        g.gain.setValueAtTime(0.0004, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + 0.002);
-        g.gain.exponentialRampToValueAtTime(0.0004, t0 + 0.022);
-        osc.connect(g); g.connect(anaGain);
-        osc.start(t0); osc.stop(t0 + 0.026);
-      }
-    }
-  }
-
   // 7 Farklı Kısa Tropikal Kuş Sesi (uzun öten / uluyan sesler tamamen kaldırıldı!)
   let sonKusTip = -1;
   function amazonHayvanSesiCal() {
@@ -476,7 +441,6 @@ void main(){
   let gurultuGecikme = -1;
   let gurultuSiddet = 0.75;
   let bulutKararma = 0.42;
-  let damlaSesTimer = 0.1;
   let kusSesTimer = 6.5;
   let saganakDalgaT = 0;
   let saganakSonrasiSisT = 0;
@@ -511,15 +475,10 @@ void main(){
       const yog = bulutMat.uniforms.uYogunluk.value;
 
       if (sesCtx && yagmurGain && yaprakGain && sesC > 0.005) {
-        // Belirgin ama yormayan tropikal yağmur sesi + yaprak rüzgârı + sık "şıp-şıp" su damlaları!
+        // Belirgin ama yormayan tropikal yağmur sesi + yaprak rüzgârı
         yagmurGain.gain.setTargetAtTime(saganak ? 0.095 : 0.055, sesCtx.currentTime, 0.3);
         yaprakGain.gain.setTargetAtTime(saganak ? 0.042 : 0.034, sesCtx.currentTime, 0.35);
 
-        damlaSesTimer -= dt;
-        if (damlaSesTimer <= 0) {
-          damlaSesiCal(saganak ? 1.0 : 0.72);
-          damlaSesTimer = (saganak ? 0.028 : 0.052) + Math.random() * (saganak ? 0.042 : 0.068);
-        }
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();

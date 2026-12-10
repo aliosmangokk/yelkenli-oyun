@@ -40,6 +40,7 @@ export function profilKur({ bildir, sesSeviye }) {
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
     sahipZipkinSv: 1,
     gemiModeli: 'korvet',
+    gemiYelkenleri: {}, // gemi id → o gemide en son takılı yelken (her gemi kendi yelkenini hatırlar)
     govdeBoya: null,
     sahipGemiler: ['korvet'],
     yeniGorulmemis: { toplar: [], gemiler: [], yelkenler: [] },
@@ -192,11 +193,18 @@ export function profilKur({ bildir, sesSeviye }) {
     if ((m.gerekSv || 1) > (p.seviye || 1)) {
       return { ok: false, hata: `Bu gemi için en az Kaptan Sv.${m.gerekSv} olmalısın!` };
     }
-    if (m.para === 'inci' ? p.inci < m.fiyat : p.altin < m.fiyat) {
-      return { ok: false, hata: m.para === 'inci' ? `Yetersiz İnci! (${m.fiyat} İnci gerekli)` : `Yetersiz Altın! (${m.fiyat} Altın gerekli)` };
+    if (m.para === 'sikke') {
+      if ((p.kralKatiliSikke || 0) < m.fiyat) {
+        return { ok: false, hata: `Yetersiz Kral Katili Sikkesi! (${m.fiyat} Sikke gerekli)` };
+      }
+      p.kralKatiliSikke -= m.fiyat;
+    } else if (m.para === 'inci') {
+      if (p.inci < m.fiyat) return { ok: false, hata: `Yetersiz İnci! (${m.fiyat} İnci gerekli)` };
+      p.inci -= m.fiyat;
+    } else {
+      if (p.altin < m.fiyat) return { ok: false, hata: `Yetersiz Altın! (${m.fiyat} Altın gerekli)` };
+      p.altin -= m.fiyat;
     }
-    if (m.para === 'inci') p.inci -= m.fiyat;
-    else p.altin -= m.fiyat;
     p.sahipGemiler.push(id);
     p.gemiModeli = id;
     p.govdeBoya = null; // Yeni alınan her gemi varsayılan Katran & Bakır gövde ile başlar
@@ -605,9 +613,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const aktif = aktifGemiId === m.id;
         const secili = seciliGemiId === m.id;
         const inciMi = m.para === 'inci';
+        const sikkeMi = m.para === 'sikke';
         const svYeter = (v.seviye || 1) >= (m.gerekSv || 1);
         const kilitli = !sahip && (m.bossDrop || !svYeter);
-        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.fiyat === 0 ? 'Başlangıç' : inciMi ? `${m.fiyat.toLocaleString('tr-TR')} İnci` : `${m.fiyat.toLocaleString('tr-TR')} Altın`;
+        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${m.fiyat.toLocaleString('tr-TR')} Sikke` : inciMi ? `${m.fiyat.toLocaleString('tr-TR')} İnci` : `${m.fiyat.toLocaleString('tr-TR')} Altın`;
         const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : m.bossDrop ? '❄️ Boss %66' : kilitli ? `Sv.${m.gerekSv}` : fiyatKisa;
         const durumCls = aktif ? 'takili' : sahip ? 'acik' : 'al';
         const imgUrl = gemiPortreleri[m.id] || '';
@@ -636,9 +645,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const sahip = sahipSet.has(g.id);
       const aktif = aktifGemiId === g.id;
       const inciMi = g.para === 'inci';
+      const sikkeMi = g.para === 'sikke';
       const svYeter = (v.seviye || 1) >= (g.gerekSv || 1);
-      const yetiyor = svYeter && (inciMi ? v.inci >= g.fiyat : v.altin >= g.fiyat);
-      const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : inciMi ? `${g.fiyat.toLocaleString('tr-TR')} İnci` : `${g.fiyat.toLocaleString('tr-TR')} Altın`;
+      const yetiyor = svYeter && (sikkeMi ? (v.kralKatiliSikke || 0) >= g.fiyat : inciMi ? v.inci >= g.fiyat : v.altin >= g.fiyat);
+      const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${g.fiyat.toLocaleString('tr-TR')} Kral Katili Sikkesi` : inciMi ? `${g.fiyat.toLocaleString('tr-TR')} İnci` : `${g.fiyat.toLocaleString('tr-TR')} Altın`;
       const gImg = gemiPortreleri[g.id] || '';
       const hasarYuzde = Math.round(((g.hasarC || 1) - 1) * 100);
       const statBar = (ad, val, max, renk, etiket) => `
@@ -655,7 +665,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<div class="ylk-detay-sart" style="color:#8ceeff">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
         : !svYeter
         ? `<div class="ylk-detay-sart kilit">🔒 Sv.${g.gerekSv} Kaptan Gerekli</div>`
-        : `<div class="ylk-detay-sart">Gereken: <b style="color:${inciMi ? '#8ceeff' : '#ffe28a'}">${fiyatYazi}</b></div>`;
+        : `<div class="ylk-detay-sart">Gereken: <b style="color:${sikkeMi ? '#ff7a6b' : inciMi ? '#8ceeff' : '#ffe28a'}">${fiyatYazi}</b></div>`;
 
       const aksBtnHTML = aktif
         ? `<button type="button" class="ylk-aks-btn" disabled>✓ Aktif Gemi</button>`

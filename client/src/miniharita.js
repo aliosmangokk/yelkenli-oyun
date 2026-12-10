@@ -1,5 +1,6 @@
 import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
+import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
 import { haritaBul } from '../../shared/haritalar.js';
 import { adaYukle } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
@@ -139,6 +140,18 @@ export function miniharitaKur({ canvas, tiklandi }) {
         sg.font = `700 ${7.5 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
         sg.fillText(aile.harf || 'K', fx, fy + .5 * K);
       }
+    }
+
+    // Kral Katili Pazarı mührü (statik katman — 0 per-frame maliyet)
+    const loncaKnm = LONCA_KONUMLAR[aktifHaritaId];
+    if (loncaKnm) {
+      const [lx, ly] = dunyaToPx(loncaKnm.x, loncaKnm.z);
+      sg.beginPath(); sg.arc(lx, ly, 6.5 * K, 0, 6.283);
+      sg.fillStyle = '#3b0e0a'; sg.fill();
+      sg.lineWidth = 1.6 * K; sg.strokeStyle = '#ffd46e'; sg.stroke();
+      sg.fillStyle = '#ffd46e';
+      sg.font = `700 ${7.8 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+      sg.fillText('⚔', lx, ly + .4 * K);
     }
 
     // K / G / D / B pusula harfleri

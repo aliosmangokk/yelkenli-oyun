@@ -318,6 +318,36 @@ export const GEMI_MODELLERI = [
     aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
   },
   {
+    id: 'mor_kraken', ad: 'Mor Kraken', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#b46cff', kaliteSinif: 5,
+    boya: { id: 'mor_kraken', ad: 'Obsidyen & Mor Lake', bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+    varsayilanYelken: {
+      paketId: 'mor_kraken', gorselId: 'mor_kraken', ad: 'Mor Kraken Sancağı',
+      temelRenk: '#360d5c', amblem: '#9d42e8', amblem2: '#2ee89e', desen: 'pusula', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'dev_top_avci_3_3d',
+      boya: { id: 'mor_kraken', ad: 'Obsidyen & Mor Lake', bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+      glbGovde: {
+        url: '/modeller3d/dev_top_avci_3.glb',
+        hedefBoy: 29.2,
+        donmeY: 0,
+        suY: -2.35,
+        kaymaX: 1.15,
+        enOlcek: 0.94,
+        yukOlcek: 0.90,
+        tema: 'mor_kraken'
+      },
+      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'ara',
+      pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.42, kavis: 0.92, egimDeg: -9, govdeUzunluk: 1.26
+    },
+    dnaOzet: 'Obsidyen & Mor Lake 3D Avcı Gövde · 3 Eğik Direk · Akdeniz Latin + Ara Yelken · Yükselen Çift Flok',
+    aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+  },
+  {
     id: 'sancak_amiral', ad: 'Sancak Amiral Gemisi', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2000, maxHp: 580, zirh: 10, olcek: 1.32, govdeUzunluk: 1.26,
     solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
@@ -450,6 +480,36 @@ export const GEMI_MODELLERI = [
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
     aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
+  },
+  {
+    id: 'suikastci', ad: 'Suikastçi', sinif: 'Sv.7 · Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
+    para: 'sikke', fiyat: 100, maxHp: 600, zirh: 10, olcek: 1.26, govdeUzunluk: 1.24,
+    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
+    hizEk: 12, donusEk: 13, hasarC: 1.24, menzilEk: 14,
+    renkKod: '#ff5247', kaliteSinif: 5,
+    boya: { id: 'suikastci', ad: 'Gölge Çelik Zırh', bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
+    varsayilanYelken: {
+      paketId: 'suikastci', gorselId: 'suikastci', ad: 'Suikastçi Sancağı',
+      temelRenk: '#1c080a', amblem: '#e6392e', amblem2: '#ff9648', desen: 'kurukafa', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'altin_melek_3d',
+      boya: { id: 'suikastci', ad: 'Gölge Çelik Zırh', bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
+      glbGovde: {
+        url: '/modeller3d/altin_melek_amiral.glb',
+        hedefBoy: 30.0,
+        donmeY: 0,
+        suY: -1.90,
+        kaymaX: 1.50,
+        enOlcek: 1.06,
+        yukOlcek: 0.90,
+        tema: 'suikastci'
+      },
+      direkTip: '3egik', kat: 1, kesim: 'latin', yanKanat: 'yok',
+      pruva: 'flama', tepe: 'kartal', yelkenOlcek: 1.49, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.24
+    },
+    dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
+    aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 600 Can · 10 Zırh · 25 Top · +%12 Hız · +%24 Hasar · +14m Menzil.'
   },
   ...KUZEY_OZEL_GEMILER
 ];
@@ -723,4 +783,14 @@ export function elitSinifGemiMi(gemiVeyaId) {
 
 export function elitGemiyeSahipMi(sahipGemiler = []) {
   return (sahipGemiler || []).some(id => elitSinifGemiMi(id));
+}
+
+// 3 Renkli Gövde Boyama yalnızca Ana ELİT GEMİ için açıktır; Özel Koleksiyon / Özel Tasarım gemilerinde gövde rengi sabittir.
+export function govdeBoyanabilirMi(gemiVeyaId) {
+  const m = typeof gemiVeyaId === 'string'
+    ? GEMI_MODELLERI.find(g => g.id === gemiVeyaId)
+    : gemiVeyaId;
+  if (!m) return false;
+  if (m.koleksiyon || m.kuzeyOzel) return false;
+  return !!(m.id === 'elit_gemi' || m.anaElit);
 }

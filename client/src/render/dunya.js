@@ -40,6 +40,14 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
           karaMi(A, x + r, z) || karaMi(A, x - r, z) || karaMi(A, x, z + r) || karaMi(A, x, z - r) ||
           karaMi(A, x + d, z + d) || karaMi(A, x - d, z + d) || karaMi(A, x + d, z - d) || karaMi(A, x - d, z - d)
         ) return true;
+        // Geniş payda (NPC) dış halka küçük kayaları ıskalamasın: yarı yarıçapta ikinci halka
+        if (r > 9) {
+          const h = r * 0.5, e = h * 0.7071;
+          if (
+            karaMi(A, x + h, z) || karaMi(A, x - h, z) || karaMi(A, x, z + h) || karaMi(A, x, z - h) ||
+            karaMi(A, x + e, z + e) || karaMi(A, x - e, z + e) || karaMi(A, x + e, z - e) || karaMi(A, x - e, z - e)
+          ) return true;
+        }
       }
     }
     return false;

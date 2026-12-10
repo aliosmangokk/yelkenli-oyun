@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
-import { GEMI_MODELLERI, elitSinifGemiMi } from '../../../shared/ekipman.js';
+import { GEMI_MODELLERI, elitSinifGemiMi, govdeBoyanabilirMi } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
 import {
   dusmanGemisi, gemiYap, gemiGovdeYap, yelkenArmasiYap, modernNpcPrototipAl, govdeDokusu, guverteDokusu,
-  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu, floatRenk,
-  gorselKumasRengi, flokDokusuAl, YELKEN_GORSEL_URL, glbGovdeYerlestir
+  GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu,
+  glbGovdeYerlestir, yelkenMatBoya, yelkenDokuOnbellegiTemizle
 } from './gemi.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA } from '../../../shared/npc/gemiTipleri.js';
@@ -310,89 +310,40 @@ export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
 }
 
 // Çevrimiçi gerçek oyuncu gemisi: ANA GEMİYLE %100 AYNI HD GÖVDE, HD AHŞAP GÜVERTE, ANİZOTROPİK FLOAT YELKEN & CANLI RÜZGÂR ANİMASYONU!
-const UZAK_PAKET_RENK = {
-  kizil_korsan: { temelRenk: '#85161e', amblem: '#e8c45e', amblem2: '#fff2b0', desen: 'kurukafa' },
-  zumrut_kraken: { temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula' },
-  obsidyen_anka: { temelRenk: '#171b22', amblem: '#ffbe2e', amblem2: '#ffe98a', desen: 'gunes' },
-  cellat_sancagi: { temelRenk: '#540c10', amblem: '#ffd478', amblem2: '#ff3b2f', desen: 'kurukafa' }
-};
 const UZAK_BAYRAK = new THREE.MeshStandardMaterial({ color: 0x1e1814, side: THREE.DoubleSide, roughness: .78 });
-// Paylaşımlı Float Doku Önbelleği: Aynı yelkeni takan 10 kaptan tek GPU dokusunu paylaşır (0 takılma, 0 ekstra VRAM!)
-const UZAK_YELKEN_DOKU_CACHE = new Map();
 
-function uzakFloatDokuAl(pktId, pkt, f) {
-  const anahtar = `${pktId}:${Math.round(f * 25)}`;
-  let d = UZAK_YELKEN_DOKU_CACHE.get(anahtar);
-  if (!d) {
-    const esya = { gorselId: pktId, ...pkt, float: f, tohum: 701 + Math.round(f * 10) };
-    d = floatYelkenDokusu(esya);
-    d.anisotropy = 8;
-    UZAK_YELKEN_DOKU_CACHE.set(anahtar, d);
-  }
-  return d;
+// Ağdan gelen yelken bilgisini (yelkenPaket = gorselId, yelken = kumaş rengi, yelkenFloat) yerel gemideki
+// yelken nesnesine çevirir. Çizim yelkenMatBoya ile yapılır: kendi gemin ve diğer oyuncular aynı yelkeni görür.
+function uzakYelkenEsya(opt = {}) {
+  const pktId = opt.yelkenPaket || '';
+  if (!pktId) return { gorselId: '', temelRenk: '#dfd4bc', float: .22 };
+  const elitPkt = OZEL_YELKEN_PAKETLERI.find(p => p.id === pktId || p.gorselId === pktId);
+  const gemiYel = elitPkt ? null : GEMI_MODELLERI.find(m => m.varsayilanYelken && (m.varsayilanYelken.gorselId === pktId || m.varsayilanYelken.paketId === pktId))?.varsayilanYelken;
+  return {
+    gorselId: elitPkt?.gorselId || gemiYel?.gorselId || pktId,
+    temelRenk: opt.yelken || elitPkt?.temelRenk || gemiYel?.temelRenk || '#dfd5be',
+    float: opt.yelkenFloat ?? .22
+  };
 }
 export function uzakYelkenOnbellegiTemizle() {
-  for (const d of UZAK_YELKEN_DOKU_CACHE.values()) d.dispose();
-  UZAK_YELKEN_DOKU_CACHE.clear();
+  yelkenDokuOnbellegiTemizle();
 }
 
 export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
-  const ym = mesh?.userData?.yelkenMat;
-  const yd = mesh?.userData?.yelkenDuzMat;
-  if (!ym || !yd) return;
-  const pktId = opt.yelkenPaket || '';
-  const f = Math.max(0, Math.min(1, opt.yelkenFloat ?? .22));
-  const elitPkt = pktId ? OZEL_YELKEN_PAKETLERI.find(p => p.id === pktId || p.gorselId === pktId) : null;
-  const pkt = elitPkt
-    ? { temelRenk: elitPkt.temelRenk || '#241e18', amblem: elitPkt.amblem || '#ffe278', amblem2: elitPkt.amblem2 || '#ffffff', desen: elitPkt.desen || 'tac' }
-    : UZAK_PAKET_RENK[pktId] || (pktId && YELKEN_GORSEL_URL[pktId] ? { temelRenk: opt.yelken || '#241e18', amblem: '#ffe278', amblem2: '#ffffff', desen: 'tac' } : null);
-  const gorselId = elitPkt?.gorselId || pktId;
-  if (pkt && gorselId) {
-    // Ana gemideki yelkenFloatUygula ile %100 birebir aynı kumaş rengi, ön flok/arka randa dokusu ve parlaklık!
-    const temelHex = gorselKumasRengi(gorselId, pkt.temelRenk || '#dfd5be');
-    const d = uzakFloatDokuAl(gorselId, { ...pkt, temelRenk: temelHex }, f);
-    ym.map = ym.emissiveMap = d;
-    ym.color.set(0xffffff);
-    const parlak = f < .10 ? .16 : f < .28 ? .07 : f < .45 ? .02 : 0;
-    ym.roughness = f < .10 ? .56 : Math.min(1, .84 + f * .16);
-    ym.metalness = f < .10 ? .08 : 0;
-    ym.emissive.set(0xffffff);
-    ym.emissiveIntensity = parlak;
-    ym.alphaTest = .42;
-    ym.needsUpdate = true;
-    const renk = floatRenk(temelHex, f);
-    yd.map = flokDokusuAl(renk, f);
-    yd.color.set(0xffffff);
-    yd.emissive.set(f < .20 ? renk : '#000000');
-    yd.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
-    yd.roughness = ym.roughness;
-    yd.needsUpdate = true;
-  } else {
-    // Sade keten yelken (ana gemideki sade keten dokusuyla birebir aynı netlik!)
-    const sadeD = uzakFloatDokuAl('__sade__', { temelRenk: '#dfd4bc', amblem: '#dfd4bc', amblem2: '#dfd4bc', desen: 'sade' }, .22);
-    ym.map = ym.emissiveMap = sadeD;
-    ym.color.set(0xffffff);
-    ym.roughness = .92; ym.metalness = 0;
-    ym.emissive.set(0x000000); ym.emissiveIntensity = 0;
-    ym.alphaTest = .42;
-    ym.needsUpdate = true;
-    yd.map = flokDokusuAl('#dfd4bc', .22);
-    yd.color.set(0xffffff);
-    yd.emissive.set(0x000000); yd.emissiveIntensity = 0;
-    yd.roughness = .92;
-    yd.needsUpdate = true;
-  }
+  yelkenMatBoya(mesh?.userData?.yelkenMat, mesh?.userData?.yelkenDuzMat, uzakYelkenEsya(opt));
 }
 
 // 1 Seferlik HD Gemi Prototip Havuzu: Her gemi modeli (Şalopa → Doğu Fırkateyn) yalnızca 1 kez üretilir,
 // diğer tüm çevrimiçi kaptanlar aynı GPU geometrilerini <0.1 ms içinde klonlayarak sıfır kasmayla doğar!
 const GEMI_PROTOTIP_HAVUZU = new Map();
 function gemiPrototipAl(model) {
-  let proto = GEMI_PROTOTIP_HAVUZU.get(model.id);
+  // Anahtar modelin güncel tasarımıdır: Elit Gemi canlı düzenlenince eski kalıp diğer oyunculara çizilmez.
+  const anahtar = `${model.id}|${model.govdeUzunluk || 1}|${JSON.stringify(model.armaDna || {})}`;
+  let proto = GEMI_PROTOTIP_HAVUZU.get(anahtar);
   if (!proto) {
     const armaOpt = { ...(model.armaDna || {}), govdeUzunluk: model.govdeUzunluk || 1, prototip: true };
     proto = gemiYap(armaOpt);
-    GEMI_PROTOTIP_HAVUZU.set(model.id, proto);
+    GEMI_PROTOTIP_HAVUZU.set(anahtar, proto);
   }
   return proto;
 }
@@ -437,13 +388,14 @@ function uzakProsedurBoyaSetAl(boya) {
   guverte.polygonOffsetFactor = 1;
   guverte.polygonOffsetUnits = 1;
 
-  const kahve = new THREE.MeshStandardMaterial({ color: new THREE.Color(guv).multiplyScalar(.72), roughness: .82 });
+  // Pürüzlülük değerleri yerel gemidekiyle (gemi.js M.kahve .75 / M.siyah .55) birebir aynı
+  const kahve = new THREE.MeshStandardMaterial({ color: new THREE.Color(guv).multiplyScalar(.72), roughness: .75 });
   const altin = new THREE.MeshStandardMaterial({
     color: ser,
     metalness: bitis === 'zirhli' ? .72 : .58,
     roughness: bitis === 'lake' ? .28 : .35
   });
-  const siyah = new THREE.MeshStandardMaterial({ color: dir, roughness: .65 });
+  const siyah = new THREE.MeshStandardMaterial({ color: dir, roughness: .55 });
 
   set = { yan, guverte, altin, siyah, kahve };
   UZAK_PROSEDUR_BOYA_CACHE.set(anahtar, set);
@@ -515,7 +467,8 @@ export function govdeBoyaCoz(kod) {
 // kendi gemisinde gördüğü özel boya veya modelin varsayılan boyasıyla birebir boyar.
 export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   const model = GEMI_MODELLERI.find(x => x.id === (mesh?.userData?.modelId || opt.gemiModeli));
-  const ozelBoya = govdeBoyaCoz(opt.govdeBoya);
+  // Özel tasarım gemilerin gövdesi sabittir; diğerlerinde ağdan gelen boya kodu (Elit boya / Kral Katili zırhı) kullanılır.
+  const ozelBoya = model && !(model.koleksiyon || model.kuzeyOzel) ? govdeBoyaCoz(opt.govdeBoya) : null;
   const varsayilanBoya = model?.boya || model?.armaDna?.boya || null;
   const etkinBoya = ozelBoya || varsayilanBoya;
 
@@ -532,7 +485,7 @@ export function uzakKaptanBoyaGuncelle(mesh, opt = {}) {
   }
 
   // 2) 3D GLB gövde varsa aynı boyayı GLB'ye de uygula
-  const glbOpt = model?.armaDna?.glbGovde;
+  const glbOpt = model?.armaDna?.glbGovde || GOVDE_TIPLERI.find(g => g.id === model?.armaDna?.govdeTip)?.glbGovde || null;
   if (glbOpt) {
     let govde = null;
     mesh.traverse(o => { if (!govde && o.userData?.glbKaynakUrl) govde = o; });

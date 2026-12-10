@@ -27,6 +27,8 @@ const GLB_TEMA_BOYALAR = {
   altin_kartal_v2: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
   buz_ejderha:  { bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
   lotus_ozel:   { bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
+  mor_kraken:   { bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+  suikastci:    { bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
   korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
 };
@@ -694,7 +696,8 @@ export const GOVDE_TIPLERI = [
   { id: 'dev_top_firkateyn_2_3d', ad: '29 · ★ Dev Top Fırkateyn II (3D Tripo Quad)', sinif: '3 Materyal · 9.4k Üçgen · Uzun Pruva & Top', boyC: 1.24, enC: 1.08, kicYuk: 1.75, basYuk: 0.70, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_firkateyn_2.glb', hedefBoy: 29.0, donmeY: 0, suY: -2.25, kaymaX: 1.15, enOlcek: 0.92, yukOlcek: 0.92, tema: 'orijinal' }, arma: { guverteY: 2.15, bordaZ: 3.45, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.5, pruvaBasY: 2.95, kicX: -12.4, kicY: 4.5, randaAltEk: 1.0 } },
   { id: 'dev_top_avci_3_3d', ad: '30 · ★ Dev Top Avcı III (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · İnce Avcı Gövde', boyC: 1.26, enC: 1.04, kicYuk: 1.70, basYuk: 0.68, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_avci_3.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.35, kaymaX: 1.15, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.95, bordaZ: 3.20, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.4, pruvaBasY: 2.55, kicX: -12.5, kicY: 4.5, randaAltEk: 1.0 } },
   { id: 'dev_top_amiral_4_3d', ad: '31 · ★ Dev Top Amiral IV (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Çelik Top Bataryası', boyC: 1.26, enC: 1.06, kicYuk: 1.80, basYuk: 0.76, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_amiral_4.glb', hedefBoy: 29.6, donmeY: 0, suY: -2.35, kaymaX: 1.25, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 2.65, bordaZ: 3.20, direkKaymaX: 0.85, direkYayilim: 1.12, pruvaBasX: 12.0, pruvaBasY: 3.65, kicX: -12.6, kicY: 4.6, randaAltEk: 1.2 } },
-  { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 3.35, direkKaymaX: 0.80, direkYayilim: 1.14, pruvaBasX: 11.8, pruvaBasY: 2.85, kicX: -12.8, kicY: 5.0, randaAltEk: 1.2 } }
+  { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 3.35, direkKaymaX: 0.80, direkYayilim: 1.14, pruvaBasX: 11.8, pruvaBasY: 2.85, kicX: -12.8, kicY: 5.0, randaAltEk: 1.2 } },
+  { id: 'altin_melek_3d', ad: '33 · ★ Altın Melek Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Kanatlı Melek Pruva', boyC: 1.24, enC: 1.08, kicYuk: 1.88, basYuk: 0.82, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/altin_melek_amiral.glb', hedefBoy: 30.0, donmeY: 0, suY: -1.90, kaymaX: 1.50, enOlcek: 1.06, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.65, bordaZ: 3.10, direkKaymaX: 0.45, direkYayilim: 1.08, pruvaBasX: 11.4, pruvaBasY: 3.45, civAci: 0.46, kicX: -12.8, kicY: 4.35, randaAltEk: 1.1 } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
@@ -1907,38 +1910,51 @@ export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
 // Yelken & flok dokularını tek seferlik önbellekte tut (yelken değiştirirken 0 ms geçiş & 0 GC baskısı!)
 const yelkenDokuCache = new Map();
 const flokDokuCache = new Map();
+// Yelken görseli yeniden yüklendiğinde (canlı Elit Yelken güncellemesi) eski dokular ve kumaş rengi atılır.
+export function yelkenDokuOnbellegiTemizle() {
+  for (const d of yelkenDokuCache.values()) d.dispose();
+  yelkenDokuCache.clear();
+  gorselBaskinRenkCache.clear();
+}
 
-// Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
-export function yelkenFloatUygula(esya) {
-  if (!esya) return;
-  const f = esya.float ?? 0;
+// Gemi yelkeninin TEK çizim yolu: kendi gemin ve diğer oyuncuların gemileri bu fonksiyonla boyanır.
+// Doku yalnız (gorselId, kumaş rengi, float) ile belirlenir; aşınma tohumu sabittir, böylece herkes aynı yelkeni görür.
+const GEMI_YELKEN_TOHUM = 701;
+export function yelkenMatBoya(ym, yd, esya) {
+  if (!ym || !yd || !esya) return;
+  const f = Math.max(0, Math.min(1, esya.float ?? .22));
   const temelHex = esya.gorselId ? gorselKumasRengi(esya.gorselId, esya.temelRenk || '#dfd5be') : (esya.temelRenk || '#dfd5be');
   const renk = floatRenk(temelHex, f);
   const fKod = Math.round(f * 100);
   const ozelHazir = !!(esya.gorselId && YELKEN_IMG[esya.gorselId]?.complete && YELKEN_IMG[esya.gorselId]?.naturalWidth > 0);
-  const yKey = `${esya.gorselId || temelHex}:${esya.desen || ''}:${esya.tohum || 137}:${fKod}:${ozelHazir ? 1 : 0}`;
+  const yKey = `${esya.gorselId || temelHex}:${temelHex}:${fKod}:${ozelHazir ? 1 : 0}`;
   let d = yelkenDokuCache.get(yKey);
   if (!d) {
-    d = floatYelkenDokusu({ ...esya, temelRenk: temelHex });
-    if (yelkenDokuCache.size > 36) { const ilk = yelkenDokuCache.keys().next().value; yelkenDokuCache.get(ilk)?.dispose(); yelkenDokuCache.delete(ilk); }
+    d = floatYelkenDokusu({ gorselId: esya.gorselId || '', temelRenk: temelHex, float: fKod / 100, tohum: GEMI_YELKEN_TOHUM });
+    // Çıkarılan doku dispose edilir; hâlâ kullanan bir gemi varsa three.js onu tuvalinden yeniden yükler.
+    if (yelkenDokuCache.size > 64) { const ilk = yelkenDokuCache.keys().next().value; yelkenDokuCache.get(ilk)?.dispose(); yelkenDokuCache.delete(ilk); }
     yelkenDokuCache.set(yKey, d);
   }
-  M.yelken.map = M.yelken.emissiveMap = d;
-  const parlaklik = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
-  M.yelken.roughness = f < .10 ? .48 : Math.min(.96, .78 + f * .18);
-  M.yelken.metalness = f < .10 ? .10 : 0;
-  M.yelken.emissive.set(0xfff6e2);
-  M.yelken.emissiveIntensity = parlaklik;
-  M.yelken.needsUpdate = true;
+  ym.map = ym.emissiveMap = d;
+  ym.color.set(0xffffff);
+  ym.roughness = f < .10 ? .48 : Math.min(.96, .78 + f * .18);
+  ym.metalness = f < .10 ? .10 : 0;
+  ym.emissive.set(0xfff6e2);
+  ym.emissiveIntensity = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
+  ym.needsUpdate = true;
 
-  // Ön üçgen flok & arka randa yelkenleri de aktif yelkenin gerçek kumaş rengi + Float aşınmasıyla %100 senkron güncellenir!
-  const fd = flokDokusuAl(renk, f);
-  M.yelkenDuz.map = fd;
-  M.yelkenDuz.color.set(0xffffff);
-  M.yelkenDuz.emissive.set(f < .20 ? renk : '#000000');
-  M.yelkenDuz.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
-  M.yelkenDuz.roughness = M.yelken.roughness;
-  M.yelkenDuz.needsUpdate = true;
+  // Ön üçgen flok & arka randa: aynı kumaş rengi + Float aşınması
+  yd.map = flokDokusuAl(renk, f);
+  yd.color.set(0xffffff);
+  yd.emissive.set(f < .20 ? renk : '#000000');
+  yd.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
+  yd.roughness = ym.roughness;
+  yd.needsUpdate = true;
+}
+
+// Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
+export function yelkenFloatUygula(esya) {
+  yelkenMatBoya(M.yelken, M.yelkenDuz, esya);
 }
 
 export function flokDokusuAl(renk, f = 0) {
