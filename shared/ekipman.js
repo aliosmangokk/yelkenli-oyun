@@ -1,19 +1,21 @@
 import { KUZEY_OZEL_GEMILER } from './kuzeyIcerik.js';
 import {
   atisModuAl, atisModuSec, v2SpaceAktifMi,
-  V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi
+  V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi,
+  AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME,
+  INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri
 } from './atisMekanik.js';
 
-export { atisModuAl, v2SpaceAktifMi, V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi };
+export {
+  atisModuAl, v2SpaceAktifMi, V1_TOP_SEVIYELER, V2_TOP_SEVIYELER, v2GorselGulleSayisi,
+  AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME,
+  INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri
+};
 
-// Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + Güverte G1 Sistemi)
-// · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 74m) → Altın Top (Sv.2 · 1.400 Altın · 82m) → İnci Top (Sv.3 · 45 İnci · 108m · +%8 Zırh Delme)
-// · 8 Seviyeli Ek Güverte Sistemi (Adım Adım 1 → 8):
-//   · Ahşap Güverte (Altın): +1 Sol / +1 Sağ Top · +%1 Hız · +%2 Gövde Canı · %0.5 Hasar Engelleme
-//   · İnci Güverte (İnci):   +2 Sol / +2 Sağ Top · +%2 Hız · +%4 Gövde Canı · %1.25 Hasar Engelleme
-// · Maksimum 57 Top Yuvası (26 Sol + 26 Sağ + 5 Ön) · %4–%10 şanslı nadir özellikler
-
-export const MAX_BORDA_SLOT = 30;
+// Yelkenli Oyun — Çekirdek Ekonomi & Ekipman Motoru (3 Kademeli Top + 9 Aşamalı İnci Top + 80 Top Mimarisi)
+// · 3 Top Çeşidi: Demir Top (Sv.1 · 350 Altın · 70m) → Altın Top (Sv.2 · 1.400 Altın · 90m) → İnci Top (Sv.3 · 800 İnci · 1.–5. Seviye aktif)
+// · 80 Top Kapasite Mimarisi: Elit Gemi (32) + 8 İnci Güverte (32) + Yetenek (+16) = 80 Top (37 Sol + 37 Sağ + 6 Ön)
+export const MAX_BORDA_SLOT = 40;
 export const GUVERTE_SAYISI = 8;
 export const GUVERTE_DAYANIKLILIK = { 1: 20, 2: 60 };
 
@@ -121,8 +123,8 @@ export const GEMI_MODELLERI = [
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.1 · Başlangıç Gemisi', gerekSv: 1,
     para: 'altin', fiyat: 0, maxHp: 265, zirh: 3, olcek: 1.06, govdeUzunluk: 1.00,
-    solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
-    hizEk: 10, donusEk: 14, hasarC: 1.06, menzilEk: 4,
+    solKap: 6, sagKap: 6, onKap: 4, toplamKap: 16,
+    hizEk: 10, donusEk: 14, hasarC: 1.06, menzilEk: 2,
     renkKod: '#f0c878', kaliteSinif: 2,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
@@ -141,13 +143,13 @@ export const GEMI_MODELLERI = [
       direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 1.00, kavis: 1.02, egimDeg: 0
     },
     dnaOzet: '2 Direk · 2 Ana Yelken · Tek Flok',
-    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için başlangıç savaş korveti. 265 Can · 3 Zırh · 15 top yuvası (6+6+3) · +%6 Hasar.'
+    aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için başlangıç savaş korveti. 265 Can · 3 Zırh · 16 top yuvası (6+6+4) · +%6 Hasar.'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu', gerekSv: 12,
     para: 'inci', fiyat: 450, maxHp: 410, zirh: 6, olcek: 1.18, govdeUzunluk: 1.04,
-    solKap: 8, sagKap: 8, onKap: 4, toplamKap: 20,
-    hizEk: 4, donusEk: 5, hasarC: 1.14, menzilEk: 8,
+    solKap: 10, sagKap: 10, onKap: 4, toplamKap: 24,
+    hizEk: 4, donusEk: 5, hasarC: 1.14, menzilEk: 4,
     renkKod: '#7dd8ff', kaliteSinif: 3,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
@@ -166,14 +168,14 @@ export const GEMI_MODELLERI = [
       direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'sade', yelkenOlcek: 1.06, kavis: 1.05, egimDeg: 0
     },
     dnaOzet: '3 Direk · 3 Ana Yelken · Çift Flok',
-    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 410 Can · 6 Zırh · 20 top yuvası (8+8+4) · +%14 Hasar · +8m Menzil · Sv.12.'
+    aciklama: 'Üç direkli, kalın gövdeli ve yüksek canlı ağır savaş kalyonu. 410 Can · 6 Zırh · 24 top yuvası (10+10+4) · +%14 Hasar · +4m Menzil · Sv.12.'
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
     id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
     para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 6,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: OBSIDYEN_KOR_BOYA,
@@ -194,14 +196,14 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 9 Zırh · 25 Top · +%22 Hasar · +12m Menzil · Sv.18.'
+    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 9 Zırh · 32 Top · +%22 Hasar · +6m Menzil · Sv.18.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
     id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.24, govdeUzunluk: 1.22,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 6,
     renkKod: '#ffd864', kaliteSinif: 5,
     boya: { id: 'altin_kartal', ad: 'Altın & Siyah Lake', bitis: 'lake', govde: '#ad8310', guverte: '#2b241d', serit: '#000000', susleme: '#000000', direk: '#111111' },
     varsayilanYelken: {
@@ -225,13 +227,13 @@ export const GEMI_MODELLERI = [
       pruva: 'yok', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.22
     },
     dnaOzet: 'Altın Lake Gövde · 2.1× Kartal Pruva · 3 Yüksek Direk · Kuzgun Kanadı Yelken',
-    aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 600 Can · 10 Zırh · 32 Top · +%24 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 6,
     renkKod: '#ffd864', kaliteSinif: 5,
     boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
     varsayilanYelken: {
@@ -255,13 +257,13 @@ export const GEMI_MODELLERI = [
       pruva: 'cift', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
     },
     dnaOzet: 'Abanoz & Bronz Lake 3D Gövde · 3 Yüksek Direk Çift Kat · Kuzgun Kanadı Yelken · Yükselen Çift Flok',
-    aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 600 Can · 10 Zırh · 32 Top · +%24 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.24, govdeUzunluk: 1.26,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 6,
     renkKod: '#7ce8ff', kaliteSinif: 5,
     boya: { id: 'buz_ejderha', ad: 'Buzul Çeliği & Kristal', bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
     varsayilanYelken: {
@@ -285,13 +287,13 @@ export const GEMI_MODELLERI = [
       pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.96, egimDeg: 5, govdeUzunluk: 1.26
     },
     dnaOzet: 'Buzul Çeliği 3D Gövde · Uzun Mızrak Pruva & Ön Flama · 3 Yüksek Direk · Ejder Kemeri Yelken',
-    aciklama: 'Buzul çeliği zırhlı uzun mızrak pruvalı 3D gövdesi, yükselen pruva flaması ve kristal Buz Ejderha sancağıyla kuzey denizlerinin efsanevi elit savaş gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Buzul çeliği zırhlı uzun mızrak pruvalı 3D gövdesi, yükselen pruva flaması ve kristal Buz Ejderha sancağıyla kuzey denizlerinin efsanevi elit savaş gemisi · 600 Can · 10 Zırh · 32 Top · +%24 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'lotus_ozel', ad: 'Lotus', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 6,
     renkKod: '#34e8c4', kaliteSinif: 5,
     boya: { id: 'lotus_ozel', ad: 'Obsidyen Zırhlı Siyah', bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
     varsayilanYelken: {
@@ -315,13 +317,13 @@ export const GEMI_MODELLERI = [
       pruva: 'tek', tepe: 'imparator', yelkenOlcek: 1.50, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
     },
     dnaOzet: 'Obsidyen Zırhlı 3D Gövde · 3 Yüksek Direk · İmparator Tacı Yelken (×1.50) · Yükselen Tek Flok & Flama',
-    aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 600 Can · 10 Zırh · 32 Top · +%24 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'mor_kraken', ad: 'Mor Kraken', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2400, maxHp: 600, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.24, menzilEk: 6,
     renkKod: '#b46cff', kaliteSinif: 5,
     boya: { id: 'mor_kraken', ad: 'Obsidyen & Mor Lake', bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
     varsayilanYelken: {
@@ -345,13 +347,13 @@ export const GEMI_MODELLERI = [
       pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.42, kavis: 0.92, egimDeg: -9, govdeUzunluk: 1.26
     },
     dnaOzet: 'Obsidyen & Mor Lake 3D Avcı Gövde · 3 Eğik Direk · Akdeniz Latin + Ara Yelken · Yükselen Çift Flok',
-    aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 600 Can · 10 Zırh · 25 Top · +%24 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 600 Can · 10 Zırh · 32 Top · +%24 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2200, maxHp: 550, zirh: 8, olcek: 1.32, govdeUzunluk: 1.24,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 10, donusEk: 11, hasarC: 1.23, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 11, hasarC: 1.23, menzilEk: 6,
     renkKod: '#b8e8ff', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
@@ -372,13 +374,13 @@ export const GEMI_MODELLERI = [
       pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
     },
     dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 550 Can · 8 Zırh · 25 Top · +%23 Hasar · +14m Menzil · +%10 Hız · Sv.18.'
+    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 550 Can · 8 Zırh · 32 Top · +%23 Hasar · +6m Menzil · +%10 Hız · Sv.18.'
   },
   {
     id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
     para: 'inci', fiyat: 2000, maxHp: 540, zirh: 7, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 12,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 12, donusEk: 13, hasarC: 1.20, menzilEk: 6,
     renkKod: '#8ee6ff', kaliteSinif: 5,
     boya: OBSIDYEN_KOR_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
@@ -399,13 +401,13 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 25 Top · +%12 Hız · +%20 Hasar · +12m Menzil · Sv.18.'
+    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 540 Can · 7 Zırh · 32 Top · +%12 Hız · +%20 Hasar · +6m Menzil · Sv.18.'
   },
   {
     id: 'suikastci', ad: 'Suikastçi', sinif: 'Sv.7 · Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
     para: 'sikke', fiyat: 100, maxHp: 600, zirh: 10, olcek: 1.26, govdeUzunluk: 1.24,
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 12, donusEk: 13, hasarC: 1.24, menzilEk: 14,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 12, donusEk: 13, hasarC: 1.24, menzilEk: 6,
     renkKod: '#ff5247', kaliteSinif: 5,
     boya: { id: 'suikastci', ad: 'Gölge Çelik Zırh', bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
     varsayilanYelken: {
@@ -429,7 +431,7 @@ export const GEMI_MODELLERI = [
       pruva: 'flama', tepe: 'kartal', yelkenOlcek: 1.49, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.24
     },
     dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
-    aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 600 Can · 10 Zırh · 25 Top · +%12 Hız · +%24 Hasar · +14m Menzil.'
+    aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 600 Can · 10 Zırh · 32 Top · +%12 Hız · +%24 Hasar · +6m Menzil.'
   },
   ...KUZEY_OZEL_GEMILER
 ];
@@ -446,10 +448,13 @@ export const ZIPKIN_SEVIYELER = [
 let uidSay = 1;
 const yeniId = p => p + '_' + (uidSay++) + '_' + Math.floor(Math.random() * 99999);
 
-// Tek bir top üretir (sv: 1 = Demir Top, 2 = Altın Top, 3 = İnci Top)
-export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzellik = false) {
+// Tek bir top üretir (sv: 1 = Demir Top, 2 = Altın Top, 3 = İnci Top; gelisimSv: 1..AKTIF_MAX_INCI_TOP_SV)
+export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzellik = false, gelisimSv = 1) {
   const idx = Math.max(0, Math.min(TOP_SEVIYELER.length - 1, Math.round(sv) - 1));
   const s = TOP_SEVIYELER[idx];
+  const inciMi = s.sv === 3 || s.para === 'inci';
+  const gSv = inciMi ? Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, Math.floor(Number(gelisimSv) || 1))) : 0;
+  const gVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
   let ozellik = null;
   if (zorlaOzellik || rnd() < s.sans) {
     const o = TOP_OZELLIKLER[Math.floor(rnd() * TOP_OZELLIKLER.length)];
@@ -457,29 +462,39 @@ export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzel
     ozellik = { id: o.id, ad: o.ad, deger, birim: o.birim, renk: o.renk };
   }
 
+  const bazMenzil = gVeri ? gVeri.menzil : s.menzil;
+  const bazIsabet = gVeri ? gVeri.isabet : s.isabet;
+  const bazDolum = gVeri ? gVeri.dolum : s.dolum;
+  const bazKritik = gVeri ? gVeri.kritik : s.kritik;
+  const bazKritHasar = gVeri ? gVeri.kritikHasar : (s.kritikHasar ?? 45.0);
+  const bazZirh = gVeri ? gVeri.zirhDelme : (s.zirhDelmeBaz || 0);
+  const renkKod = gVeri ? gVeri.renk : s.renkKod;
+
   return {
     id: yeniId('t'),
     tip: 'top',
     sv: s.sv,
+    gelisimSv: gSv,
     para: s.para,
     fiyat: s.fiyat,
     kategori: 'denge',
     katAd: s.ad,
     katKisa: s.sv === 3 ? 'İnci' : s.sv === 2 ? 'Altın' : 'Demir',
-    stil: s.sv === 3 ? `${s.menzil}m tam menzil, ${s.dolum} sn hızlı dolum ve +%8 zırh delme` : s.sv === 2 ? `${s.menzil}m dengeli savaş topu (${s.dolum} sn dolum)` : `${s.menzil}m ekonomik başlangıç topu (${s.dolum} sn dolum)`,
+    stil: inciMi ? `${gSv}. Seviye · ${bazMenzil}m menzil, ${bazDolum.toFixed(2)} sn dolum ve %${bazZirh} zırh delme` : s.sv === 2 ? `${bazMenzil}m dengeli savaş topu (${bazDolum} sn dolum)` : `${bazMenzil}m ekonomik başlangıç topu (${bazDolum} sn dolum)`,
     ad: s.ad,
-    renk: s.sv === 3 ? '#2c5b7c' : s.sv === 2 ? '#85642e' : '#57626e',
-    kenar: s.renkKod,
-    renkKod: s.renkKod,
-    etiket: s.etiket,
+    renk: inciMi ? '#2c5b7c' : s.sv === 2 ? '#85642e' : '#57626e',
+    kenar: renkKod,
+    renkKod,
+    etiket: inciMi ? `${gSv}. Seviye` : s.etiket,
     hasar: s.hasar,
-    dolum: s.dolum,
-    menzil: s.menzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0),
-    isabet: s.isabet,
-    sapma: s.sapma ?? 15,
-    kritik: +(s.kritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0)).toFixed(1),
+    dolum: bazDolum,
+    menzil: Math.min(MAX_TOP_MENZIL, bazMenzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0)),
+    isabet: bazIsabet,
+    sapma: s.sapma ?? 20,
+    kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0))).toFixed(1),
+    kritikHasar: bazKritHasar,
     canCalma: ozellik?.id === 'canCalma' ? ozellik.deger : 0,
-    zirhDelme: Math.min(14, (s.zirhDelmeBaz || 0) + (ozellik?.id === 'zirhDelme' ? ozellik.deger : 0)),
+    zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh + (ozellik?.id === 'zirhDelme' ? ozellik.deger : 0)).toFixed(1)),
     ozellik
   };
 }
@@ -489,34 +504,45 @@ export function zipkinUret(sv = 1) {
   return { id: yeniId('z'), tip: 'zipkin', ...z };
 }
 
-// Eski 2'li/5'li kayıtlı topları 3'lü sisteme (Demir=1, Altın=2, İnci=3) kayıpsız geçirir!
+// Eski kayıtlı topları güncel 3'lü + 9 aşamalı İnci Top sistemine kayıpsız geçirir!
 export function topStatYenile(t) {
   if (!t) return t;
   if (t.tip === 'top') {
     const inciMi = t.para === 'inci' || t.ad === 'İnci Top' || (t.sv || 1) >= 3;
     const altinMi = !inciMi && (t.ad === 'Altın Top' || (t.sv || 1) === 2 || t.fiyat === 600);
     const s = TOP_SEVIYELER[inciMi ? 2 : altinMi ? 1 : 0];
+    const gSv = inciMi ? Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, Math.floor(Number(t.gelisimSv) || 1))) : 0;
+    const gVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
+    const bazMenzil = gVeri ? gVeri.menzil : s.menzil;
+    const bazIsabet = gVeri ? gVeri.isabet : s.isabet;
+    const bazDolum = gVeri ? gVeri.dolum : s.dolum;
+    const bazKritik = gVeri ? gVeri.kritik : s.kritik;
+    const bazKritHasar = gVeri ? gVeri.kritikHasar : (s.kritikHasar ?? 45.0);
+    const bazZirh = gVeri ? gVeri.zirhDelme : (s.zirhDelmeBaz || 0);
+    const renkKod = gVeri ? gVeri.renk : s.renkKod;
     return {
       ...t,
       sv: s.sv,
+      gelisimSv: gSv,
       para: s.para,
       fiyat: s.fiyat,
       kategori: 'denge',
       katAd: s.ad,
       katKisa: s.sv === 3 ? 'İnci' : s.sv === 2 ? 'Altın' : 'Demir',
       ad: s.ad,
-      renk: s.sv === 3 ? '#2c5b7c' : s.sv === 2 ? '#85642e' : '#57626e',
-      kenar: s.renkKod,
-      renkKod: s.renkKod,
-      etiket: s.etiket,
+      renk: inciMi ? '#2c5b7c' : s.sv === 2 ? '#85642e' : '#57626e',
+      kenar: renkKod,
+      renkKod,
+      etiket: inciMi ? `${gSv}. Seviye` : s.etiket,
       hasar: s.hasar,
-      dolum: s.dolum,
-      menzil: s.menzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0),
-      isabet: s.isabet,
-      sapma: s.sapma ?? 15,
-      kritik: +(s.kritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0)).toFixed(1),
+      dolum: bazDolum,
+      menzil: Math.min(MAX_TOP_MENZIL, bazMenzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0)),
+      isabet: bazIsabet,
+      sapma: s.sapma ?? 20,
+      kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0))).toFixed(1),
+      kritikHasar: bazKritHasar,
       canCalma: t.ozellik?.id === 'canCalma' ? Math.min(9, t.ozellik.deger) : (t.canCalma || 0),
-      zirhDelme: Math.min(14, (s.zirhDelmeBaz || 0) + (t.ozellik?.id === 'zirhDelme' ? Math.min(6, t.ozellik.deger) : 0)),
+      zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh + (t.ozellik?.id === 'zirhDelme' ? Math.min(6, t.ozellik.deger) : 0)).toFixed(1)),
       ozellik: t.ozellik || null
     };
   }
@@ -550,9 +576,10 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   }
   const toplamHasar = toplar.reduce((a, t) => a + (t.hasar || 4.0), 0);
   const ortDolum = toplar.reduce((a, t) => a + (t.dolum || 2.2), 0) / adet;
-  const ortMenzil = Math.round(toplar.reduce((a, t) => a + (t.menzil || 82), 0) / adet);
-  const ortIsabet = Math.round(toplar.reduce((a, t) => a + (t.isabet || 80), 0) / adet);
-  const ortKritik = +(toplar.reduce((a, t) => a + (t.kritik ?? 12.5), 0) / adet).toFixed(1);
+  const ortMenzil = Math.min(MAX_TOP_MENZIL, Math.round(toplar.reduce((a, t) => a + (t.menzil || 82), 0) / adet));
+  const ortIsabet = +(toplar.reduce((a, t) => a + (t.isabet || 80), 0) / adet).toFixed(1);
+  const ortKritik = +(Math.min(MAX_KRITIK_SANS, toplar.reduce((a, t) => a + (t.kritik ?? 12.5), 0) / adet)).toFixed(1);
+  const ortKritikHasar = +(toplar.reduce((a, t) => a + (t.kritikHasar ?? 45.0), 0) / adet).toFixed(1);
 
   const hamCanCalma = toplar.reduce((a, t) => a + (t.canCalma || 0), 0) / Math.max(1, adet);
   const maxCanCalma = Math.max(...toplar.map(t => t.canCalma || 0));
@@ -560,7 +587,7 @@ export function bordaStatHesapla(liste, kapasite = 10) {
 
   const hamZirh = toplar.reduce((a, t) => a + (t.zirhDelme || 0), 0) / Math.max(1, adet);
   const maxZirh = Math.max(...toplar.map(t => t.zirhDelme || 0));
-  const zirhDelme = Math.min(14, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
+  const zirhDelme = Math.min(MAX_ZIRH_DELME, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
 
   // Havadaki gülle kalabalığını önleyen kural:
   // · V2 Space: Her 10 top için 1 görsel gülle (10→1, 20→2, ..., 60→6, 70→7)
@@ -581,28 +608,34 @@ export function bordaStatHesapla(liste, kapasite = 10) {
     menzil: ortMenzil,
     isabet: ortIsabet,
     kritik: ortKritik,
+    kritikHasar: ortKritikHasar,
     canCalma,
     zirhDelme
   };
 }
 
-// V2 Space Mekaniği: Gemideki tüm takılı topları kademelerine (Demir=4s · Altın=3s · İnci=2s) göre ayrı döngülere ayırır!
+// V2 Space Mekaniği: Gemideki tüm takılı topları kademelerine (Demir · Altın · İnci) göre ayrı döngülere ayırır!
+// İnci toplar 1.–5. Seviye (altyapı 10) karışık takıldığında gerçek ağırlıklı ortalama statlarla ateş eder.
 export function kademeStatHesapla(toplar, sv = 1) {
   const baz = TOP_SEVIYELER[Math.max(0, Math.min(2, sv - 1))] || TOP_SEVIYELER[0];
   const adet = toplar.length;
   if (adet === 0) {
     return {
       sv: baz.sv, ad: baz.ad, adet: 0, toplamHasar: 0, gulleSayi: 0, gulleHasar: 0,
-      dolum: baz.dolum, menzil: baz.menzil, isabet: baz.isabet, sapma: 15, kritik: baz.kritik,
+      dolum: baz.dolum, menzil: baz.menzil, isabet: baz.isabet, sapma: 20, kritik: baz.kritik,
+      kritikHasar: baz.kritikHasar ?? 45.0,
       canCalma: 0, zirhDelme: baz.zirhDelmeBaz || 0
     };
   }
-  let toplamHasar = 0, topMenzil = 0, topKritik = 0, topCan = 0, maxCan = 0, topZirh = 0, maxZirh = 0;
+  let toplamHasar = 0, topDolum = 0, topMenzil = 0, topIsabet = 0, topKritik = 0, topKritHasar = 0, topCan = 0, maxCan = 0, topZirh = 0, maxZirh = 0;
   for (let i = 0; i < adet; i++) {
     const t = toplar[i];
     toplamHasar += (t.hasar ?? baz.hasar);
+    topDolum += (t.dolum ?? baz.dolum);
     topMenzil += (t.menzil ?? baz.menzil);
+    topIsabet += (t.isabet ?? baz.isabet);
     topKritik += (t.kritik ?? baz.kritik);
+    topKritHasar += (t.kritikHasar ?? baz.kritikHasar ?? 45.0);
     const c = t.canCalma || 0;
     topCan += c;
     if (c > maxCan) maxCan = c;
@@ -612,7 +645,7 @@ export function kademeStatHesapla(toplar, sv = 1) {
   }
   const gulleSayi = v2GorselGulleSayisi(adet);
   const canCalma = Math.min(9, +(Math.max(topCan / adet, maxCan * 0.35)).toFixed(1));
-  const zirhDelme = Math.min(14, +(Math.max(topZirh / adet, maxZirh * 0.35)).toFixed(1));
+  const zirhDelme = Math.min(MAX_ZIRH_DELME, +(Math.max(topZirh / adet, maxZirh * 0.35)).toFixed(1));
   return {
     sv: baz.sv,
     ad: baz.ad,
@@ -620,11 +653,12 @@ export function kademeStatHesapla(toplar, sv = 1) {
     toplamHasar: +toplamHasar.toFixed(2),
     gulleSayi,
     gulleHasar: Math.max(2, Math.round(toplamHasar / Math.max(1, gulleSayi))),
-    dolum: baz.dolum,
-    menzil: Math.round(topMenzil / adet),
-    isabet: baz.isabet,
-    sapma: 15,
-    kritik: +(topKritik / adet).toFixed(1),
+    dolum: +(topDolum / adet).toFixed(2),
+    menzil: Math.min(MAX_TOP_MENZIL, Math.round(topMenzil / adet)),
+    isabet: +(topIsabet / adet).toFixed(1),
+    sapma: 20,
+    kritik: +(Math.min(MAX_KRITIK_SANS, topKritik / adet)).toFixed(1),
+    kritikHasar: +(topKritHasar / adet).toFixed(1),
     canCalma,
     zirhDelme
   };

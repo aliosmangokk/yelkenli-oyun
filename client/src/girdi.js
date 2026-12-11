@@ -39,6 +39,7 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.code === 'KeyZ') olaylar.envanter();
     if (e.code === 'KeyB') olaylar.tersane?.();
     if (e.code === 'KeyK') olaylar.skiller?.();
+    if (e.code === 'KeyP') olaylar.kaptanProfil?.();
     if (e.code === 'Escape') olaylar.envanterKapat();
     if (e.code === 'Digit1') olaylar.gulleDegistir?.();
     if (e.code === 'Digit2') olaylar.barut?.();

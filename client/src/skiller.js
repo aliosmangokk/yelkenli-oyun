@@ -1,6 +1,6 @@
 import {
   MAX_KP, KADEME_SART, RESPEC_UCRETSIZ_SV, RESPEC_UCRET_ALTIN,
-  MERKEZ_SKILL, SKILL_DALLARI, SKILL_BY_ID,
+  MERKEZ_SKILL, BORDA_SKILL, SKILL_DALLARI, SKILL_BY_ID,
   kaptanlikPuaniHesapla, harcananKp, dalPuanHesapla, aktifMuhurBul, skillStatHesapla
 } from '../../shared/skiller.js';
 import { skillIkonHTML } from './render/skillIkon.js';
@@ -46,9 +46,11 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     const sk = skillerAl();
     const cur = sk[id] || 0;
     if (cur >= s.max) return 'Maksimum seviyede';
-    const onceki = dalPuanHesapla(sk, s.dal, s.kademe - 1);
-    const gerek = KADEME_SART[s.kademe];
-    if (onceki < gerek) return `Bu dalda ${gerek} Mühür harca (${onceki}/${gerek})`;
+    if (id !== '0-B') {
+      const onceki = dalPuanHesapla(sk, s.dal, s.kademe - 1);
+      const gerek = KADEME_SART[s.kademe];
+      if (onceki < gerek) return `Bu dalda ${gerek} Mühür harca (${onceki}/${gerek})`;
+    }
     if (s.muhur) {
       const sv = profil.veri.seviye || 1;
       if (sv < 15) return `Kaptan Sv.15 gerekli (şu an Sv.${sv})`;
@@ -260,6 +262,8 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
     }).join('');
 
     const dalHarcanan = dalPuanHesapla(sk, dal.id, 4);
+    const bordaSv = sk['0-B'] || 0;
+    const bordaSecili = seciliId === '0-B';
     govdeEl.innerHTML = `
       <div class="sk-tabs-bar">${sekmeler}</div>
       <div class="sk-sahne-kart" style="--dal-renk:${dal.renk}">
@@ -269,7 +273,12 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti }
             <b>${dal.ad}</b>
             <small>${dal.altAd || ''}</small>
           </div>
-          <span class="sk-dal-harc">Harcanan: <b style="color:${dal.renk}">${dalHarcanan} / 11 Mühür</b></span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button type="button" class="sk-kok-btn${bordaSecili ? ' aktif' : ''}" data-sk-id="0-B" style="border-color:${bordaSecili ? '#ffe28a' : '#7ee4ff'};color:#d8f6ff;padding:5px 10px;border-radius:4px;background:linear-gradient(180deg,#1a3b4e,#0e212e);cursor:pointer;font:700 12px/1 -apple-system,sans-serif">
+              💣 Ağır Borda (${bordaSv}/${BORDA_SKILL.max} · +${bordaSv * 4} Top)
+            </button>
+            <span class="sk-dal-harc">Harcanan: <b style="color:${dal.renk}">${dalHarcanan} / 11 Mühür</b></span>
+          </div>
         </div>
         <div class="sk-adim-satir">${adimHtml}</div>
       </div>`;

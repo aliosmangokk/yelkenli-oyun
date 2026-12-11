@@ -12,7 +12,8 @@ import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
 
 export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean }
-export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; uyeler: FiloUye[] }
+export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
+export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; uyeler: FiloUye[]; basvurular?: FiloBasvuru[] }
 
 const filolar = new Map<string, Filo>();
 const uyeFilo = new Map<string, string>();
@@ -29,9 +30,29 @@ try {
 }
 
 function ekle(f: Filo) {
+  if (!Array.isArray(f.basvurular)) f.basvurular = [];
   filolar.set(f.id, f);
   for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
 }
+
+// Sunucu ilk açıldığında liste tamamen boş kalmasın diye Demir Taç limanının öncü filosu hazır bulunur
+function varsayilanFiloKontrol() {
+  if (filolar.size > 0) return;
+  const oncu: Filo = {
+    id: 'f_demirtac0001',
+    ad: 'Demir Taç Öncüleri',
+    kisaltma: 'DTC',
+    renk: '#d4a756',
+    kurucu: 'npc_rodrigo_0001',
+    reis: 'npc_rodrigo_0001',
+    surum: 1,
+    geriYuklendi: false,
+    uyeler: [{ no: 'npc_rodrigo_0001', ad: 'Amiral Rodrigo', gun: bugun(), onayli: true }],
+    basvurular: []
+  };
+  ekle(oncu);
+}
+varsayilanFiloKontrol();
 
 let yazimBekliyor: NodeJS.Timeout | null = null;
 function kaydet() {
@@ -145,4 +166,71 @@ export function filoRenkDegistir(f: Filo, renk: any) {
   f.renk = filoRenkDogrula(renk);
   f.surum++;
   kaydet();
+}
+
+export function filoListesiAl(benNo: string) {
+  varsayilanFiloKontrol();
+  return [...filolar.values()]
+    .map(f => {
+      const reis = f.uyeler.find(u => u.no === f.reis) || f.uyeler[0];
+      const aktif = aktifUyeSay(f);
+      const basvurdum = !!(benNo && (f.basvurular || []).some(b => b.no === benNo));
+      return {
+        id: f.id,
+        ad: f.ad,
+        kisaltma: f.kisaltma,
+        renk: f.renk,
+        reisAd: reis?.ad || 'Kaptan',
+        uyeSayi: f.uyeler.length,
+        maxUye: FILO_MAX_UYE,
+        aktif,
+        basvurdum
+      };
+    })
+    .sort((a, b) => b.uyeSayi - a.uyeSayi || b.aktif - a.aktif || a.ad.localeCompare(b.ad, 'tr'));
+}
+
+export function filoBasvur(filoId: string, no: string, ad: string, seviye: number, notMetin: any): { filo?: Filo; hata?: string } {
+  const f = filolar.get(String(filoId || ''));
+  if (!f) return { hata: 'Bu filo bulunamadı.' };
+  if (!no) return { hata: 'Başvuru için sayfayı yenile.' };
+  if (filoBul(no)) return { hata: 'Zaten bir filodasın.' };
+  if (f.uyeler.length >= FILO_MAX_UYE) return { hata: `Bu filo dolu (${FILO_MAX_UYE}/${FILO_MAX_UYE}).` };
+  if (!Array.isArray(f.basvurular)) f.basvurular = [];
+  if (f.basvurular.some(b => b.no === no)) return { hata: 'Bu filoya zaten başvurdun.' };
+  const not = String(notMetin ?? '').replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  f.basvurular.push({
+    no,
+    ad: String(ad || 'Kaptan').slice(0, 20),
+    seviye: Math.max(1, Math.round(Number(seviye) || 1)),
+    not: not || 'Filonuza katılmak istiyorum!',
+    zaman: Date.now()
+  });
+  if (f.basvurular.length > 25) f.basvurular.splice(0, f.basvurular.length - 25);
+  kaydet();
+  return { filo: f };
+}
+
+export function filoBasvuruYanitla(reisNo: string, adayNo: string, kabul: boolean): { filo?: Filo; adayAd?: string; hata?: string } {
+  const f = filoBul(reisNo);
+  if (!f || f.reis !== reisNo) return { hata: 'Sadece Sancak Reisi başvuruları yanıtlayabilir.' };
+  if (!Array.isArray(f.basvurular)) f.basvurular = [];
+  const idx = f.basvurular.findIndex(b => b.no === adayNo);
+  if (idx < 0) return { hata: 'Başvuru bulunamadı.' };
+  const [basvuru] = f.basvurular.splice(idx, 1);
+  if (!kabul) {
+    kaydet();
+    return { filo: f, adayAd: basvuru.ad };
+  }
+  const sonuc = filoyaKatil(f.id, basvuru.no, basvuru.ad);
+  if (sonuc.hata) {
+    kaydet();
+    return { hata: sonuc.hata };
+  }
+  // Kabul edilen kaptanın diğer filolardaki açık başvurularını temizle
+  for (const diger of filolar.values()) {
+    if (diger.basvurular?.length) diger.basvurular = diger.basvurular.filter(b => b.no !== basvuru.no);
+  }
+  kaydet();
+  return { filo: f, adayAd: basvuru.ad };
 }

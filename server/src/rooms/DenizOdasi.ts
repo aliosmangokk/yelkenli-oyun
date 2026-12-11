@@ -8,7 +8,8 @@ import { HARITALAR, HARITA_PARCALARI, gecerliHaritaId } from '../../../shared/ha
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
 import {
-  MAX_BORDA_SLOT, GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
+  MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
+  GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
 } from '../../../shared/ekipman.js';
 import { sunucuKaraKur } from '../../../shared/adaMaskeleri.js';
 import {
@@ -28,12 +29,15 @@ import {
   canliOzellestirmeAl, canliOzellestirmeVarMi
 } from '../canliOzellestirme.js';
 import { geriBildirimEkle } from '../geriBildirim.js';
+import { kaptanOzellikSenkronla } from '../kaptanOzellik.js';
+import { ozellikStatHesapla, ozellikKazancUygula } from '../../../shared/ozellikler.js';
 import {
-  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoGiris, filoKur, filoRenkDegistir, filodanCikar, filoyaKatil, uyeNoUret
+  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoGiris, filoKur, filoRenkDegistir, filodanCikar, filoyaKatil, uyeNoUret,
+  filoListesiAl, filoBasvur, filoBasvuruYanitla
 } from '../filo.js';
 import { FILO_MAX_UYE, filoHasarCarpani } from '../../../shared/filo.js';
 
-export const OYUN_SURUM = 'Return V1.2';
+export const OYUN_SURUM = 'Return V1.3';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
 
@@ -200,6 +204,7 @@ interface OyuncuSim {
   aileKesilen: Record<string, number>;
   skiller: Record<string, number>;
   guverteler: number[];
+  ozellikSlotlari: (string | null)[];
   gemiModeli: string;
   yelken: string;
   yelkenPaket: string;
@@ -307,7 +312,7 @@ const filoRol = (n: NpcSim | null, rol: string) => { if (n) n.rol = rol; };
 const oyuncuMesgul = (n: { sonOyuncuVurusMs?: number }, simdi = Date.now()) => simdi - (n.sonOyuncuVurusMs || 0) < OYUNCU_MESGUL_MS;
 const govdeBoyaDogrula = (v: any) => (typeof v === 'string' && GOVDE_BOYA_RE.test(v) ? v : '');
 
-// İstemciden gelen top listesini 3 kademeli sisteme (Demir=1, Altın=2, İnci=3) göre doğrular (hile koruması)
+// İstemciden gelen top listesini 3 kademeli + İnci Top 1..AKTIF_MAX sistemine göre doğrular (hile koruması)
 function topListesiDogrula(liste: any, kap: number) {
   if (!Array.isArray(liste)) return [];
   const out: any[] = [];
@@ -318,19 +323,24 @@ function topListesiDogrula(liste: any, kap: number) {
     const inciMi = t.para === 'inci' || sv >= 3;
     const altinMi = !inciMi && (sv === 2 || t.ad === 'Altın Top');
     const baz = TOP_SEVIYELER[inciMi ? 2 : altinMi ? 1 : 0];
+    const gSv = inciMi ? clamp(Math.floor(Number(t.gelisimSv) || 1), 1, AKTIF_MAX_INCI_TOP_SV) : 0;
+    const gVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
     const ekMenzil = t.ozellik?.id === 'ekMenzil' ? clamp(Number(t.ozellik.deger) || 0, 0, 9) : 0;
     const ekKritik = t.ozellik?.id === 'ekKritik' ? clamp(Number(t.ozellik.deger) || 0, 0, 7) : 0;
     const canCalma = clamp(Number(t.canCalma) || (t.ozellik?.id === 'canCalma' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
     const ozZirh = t.ozellik?.id === 'zirhDelme' ? clamp(Number(t.ozellik.deger) || 0, 0, 6) : 0;
-    const zirhDelme = clamp((baz.zirhDelmeBaz || 0) + ozZirh, 0, 14);
+    const bazZirh = gVeri ? gVeri.zirhDelme : (baz.zirhDelmeBaz || 0);
+    const zirhDelme = clamp(+(bazZirh + ozZirh).toFixed(1), 0, MAX_ZIRH_DELME);
     out.push({
       sv: baz.sv,
+      gelisimSv: gSv,
       para: baz.para,
       hasar: baz.hasar,
-      dolum: baz.dolum,
-      menzil: baz.menzil + ekMenzil,
-      isabet: baz.isabet,
-      kritik: +(baz.kritik + ekKritik).toFixed(1),
+      dolum: gVeri ? gVeri.dolum : baz.dolum,
+      menzil: Math.min(MAX_TOP_MENZIL, (gVeri ? gVeri.menzil : baz.menzil) + ekMenzil),
+      isabet: gVeri ? gVeri.isabet : baz.isabet,
+      kritik: +(Math.min(MAX_KRITIK_SANS, (gVeri ? gVeri.kritik : baz.kritik) + ekKritik)).toFixed(1),
+      kritikHasar: gVeri ? gVeri.kritikHasar : 45.0,
       canCalma,
       zirhDelme
     });
@@ -416,7 +426,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const gun = tsiSaatBilgi().gunAnahtar;
     const filo = {
       id: f.id, ad: f.ad, kisaltma: f.kisaltma, renk: f.renk, kurucu: f.kurucu, reis: f.reis, surum: f.surum, aktif: bugunAktif,
-      uyeler: f.uyeler.map(u => ({ no: u.no, ad: u.ad, aktif: u.gun === gun, cevrimici: cevrimici.has(u.no) }))
+      uyeler: f.uyeler.map(u => ({ no: u.no, ad: u.ad, aktif: u.gun === gun, cevrimici: cevrimici.has(u.no) })),
+      basvurular: (f.basvurular || []).map(b => ({ no: b.no, ad: b.ad, seviye: b.seviye, not: b.not, zaman: b.zaman }))
     };
     for (const oy of ilgili) {
       const uye = cevrimici.has(oy.uyeNo);
@@ -763,6 +774,41 @@ export class DenizOdasi extends Room<DenizDurumu> {
       DenizOdasi.filoYayinla(filo);
     });
 
+    this.onMessage('filo_liste_iste', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      client.send('filo_liste', { filolar: filoListesiAl(oy.uyeNo) });
+    });
+
+    this.onMessage('filo_basvur', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const r = filoBasvur(String(veri?.filoId || ''), oy.uyeNo, oy.ad, oy.seviye, veri?.not);
+      if (r.hata || !r.filo) {
+        client.send('filo_bilgi', { hata: r.hata || 'Başvuru gönderilemedi.' });
+        return;
+      }
+      client.send('filo_basvur_ok', { filoId: r.filo.id, filoAd: r.filo.ad });
+      client.send('filo_liste', { filolar: filoListesiAl(oy.uyeNo) });
+      DenizOdasi.filoYayinla(r.filo, `${oy.ad} filoya katılmak için başvurdu!`);
+    });
+
+    this.onMessage('filo_basvuru_cevap', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const kabul = !!veri?.kabul;
+      const r = filoBasvuruYanitla(oy.uyeNo, String(veri?.adayNo || ''), kabul);
+      if (r.hata || !r.filo) {
+        client.send('filo_bilgi', { hata: r.hata || 'İşlem başarısız.' });
+        return;
+      }
+      DenizOdasi.filoYayinla(r.filo, kabul ? `${r.adayAd} filoya kabul edildi!` : `${r.adayAd} başvurusu reddedildi.`);
+      for (const aday of DenizOdasi.uyeBaglantilari(String(veri?.adayNo || ''))) {
+        if (!kabul) aday.client.send('filo_bilgi', { mesaj: `${r.filo.ad} filosu başvurunu reddetti.` });
+        aday.client.send('filo_liste', { filolar: filoListesiAl(aday.uyeNo) });
+      }
+    });
+
     this.onMessage('sohbet', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy) return;
@@ -834,6 +880,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           mesajlar: DenizOdasi.sohbetGecmisi,
           cevrimici: DenizOdasi.aktifOyuncuSayisi
         });
+        client.send('ozellik_durum', { slotlar: oy.ozellikSlotlari });
       }
       oy.benZorla = true;
       this.oyuncuPaketHazirla(oy);
@@ -899,11 +946,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const ilkMaxKp = kaptanlikPuaniHesapla(schema.seviye, aileKesilen);
     const ilkSkiller = skillAgaciDogrula(options?.skiller, ilkMaxKp, schema.seviye);
     const ilkGuv = guverteBonusHesapla(options?.guverteler);
+    const ilkUyeNo = uyeNoUret(options?.filoKimlik);
+    const ilkOzellikSlotlari = kaptanOzellikSenkronla(ilkUyeNo, schema.ad, options?.ozellikSlotlari);
     s.sk = skillStatHesapla(ilkSkiller);
+    s.oz = ozellikStatHesapla(ilkOzellikSlotlari);
     schema.guverteler = ilkGuv.duzeltilmis.join('');
     s.guverteHizEk = ilkGuv.hizYuzde;
     s.guverteHasarEngel = ilkGuv.hasarEngel;
-    s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde) / 100));
+    s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde + (s.oz.hpYuzde || 0)) / 100));
     s.hp = s.maxHp;
     s.barutAktif = !!options?.barutAktif;
     schema.maxHp = s.maxHp;
@@ -925,6 +975,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       aileKesilen,
       skiller: ilkSkiller,
       guverteler: ilkGuv.duzeltilmis,
+      ozellikSlotlari: ilkOzellikSlotlari,
       gemiModeli: schema.gemiModeli,
       yelken: schema.yelken,
       yelkenPaket: schema.yelkenPaket,
@@ -932,7 +983,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       govde: schema.govde,
       govdeBoya: schema.govdeBoya,
       grupId: '',
-      uyeNo: uyeNoUret(options?.filoKimlik),
+      uyeNo: ilkUyeNo,
       filoId: '',
       filoHazir: false,
       filoDavet: null,
@@ -1065,11 +1116,21 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.guverteler = guverteBonusHesapla(veri.guverteler).duzeltilmis;
       oy.schema.guverteler = oy.guverteler.join('');
     }
+    if (veri.ozellikSlotlari !== undefined) {
+      const yeniSlotlar = kaptanOzellikSenkronla(oy.uyeNo, oy.ad, veri.ozellikSlotlari);
+      const degistiMi = JSON.stringify(yeniSlotlar) !== JSON.stringify(oy.ozellikSlotlari);
+      oy.ozellikSlotlari = yeniSlotlar;
+      oy.s.oz = ozellikStatHesapla(oy.ozellikSlotlari);
+      if (degistiMi && oy.sohbetHazir) {
+        oy.client.send('ozellik_durum', { slotlar: oy.ozellikSlotlari });
+      }
+    }
     const guv = guverteBonusHesapla(oy.guverteler);
     oy.s.guverteHizEk = guv.hizYuzde;
     oy.s.guverteHasarEngel = guv.hasarEngel;
     const sk = oy.s.sk || skillStatHesapla(oy.skiller);
-    const yeniMaxHp = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + ((sk.maxHpYuzde || 0) + guv.hpYuzde) / 100));
+    const oz = oy.s.oz || ozellikStatHesapla(oy.ozellikSlotlari);
+    const yeniMaxHp = Math.round((model.maxHp + (sk.maxHpEk || 0)) * (1 + ((sk.maxHpYuzde || 0) + guv.hpYuzde + (oz.hpYuzde || 0)) / 100));
     const eskiMaxHp = oy.s.maxHp || 165;
     if (yeniMaxHp !== eskiMaxHp) {
       oy.s.maxHp = yeniMaxHp;
@@ -1120,8 +1181,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (veri.bordalar && typeof veri.bordalar === 'object') {
-      const solKap = Math.min(MAX_BORDA_SLOT, model.solKap + guv.solEk);
-      const sagKap = Math.min(MAX_BORDA_SLOT, model.sagKap + guv.sagEk);
+      const solKap = Math.min(MAX_BORDA_SLOT, model.solKap + guv.solEk + (sk.ekBordaSol || 0));
+      const sagKap = Math.min(MAX_BORDA_SLOT, model.sagKap + guv.sagEk + (sk.ekBordaSag || 0));
       const sol = topListesiDogrula(veri.bordalar.sol, solKap);
       const sag = topListesiDogrula(veri.bordalar.sag, sagKap);
       const on = topListesiDogrula(veri.bordalar.on, model.onKap);
@@ -2640,6 +2701,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (!k) continue;
         const kisiInci = payInciBaz + (kalanInci > 0 ? 1 : 0);
         if (kalanInci > 0) kalanInci--;
+        const kOz = k.s.oz;
+        const kAltin = ozellikKazancUygula(payAltin, kOz?.altinYuzde || 0);
+        const kInci = ozellikKazancUygula(kisiInci, kOz?.inciXpYuzde || 0);
+        const kXp = ozellikKazancUygula(payXp, kOz?.inciXpYuzde || 0);
         k.client.send('npc_odul', {
           npcId: t.id,
           ad: t.ad,
@@ -2648,10 +2713,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
           sv: t.sv || 1,
           x: r2(npc.s.x),
           z: r2(npc.s.z),
-          altin: payAltin,
-          inci: kisiInci,
+          altin: kAltin,
+          inci: kInci,
           gulle: payGulle,
-          xp: payXp,
+          xp: kXp,
           jackpot: !!kademeInci.jackpot,
           sonVuran: k.id === etkinSonVuranId,
           paySayisi: bol > 1 ? bol : 0,
@@ -2713,9 +2778,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const oran = k.bossHasar / toplamHasar;
         const pay = Math.max(karliBossMu ? 25 : 15, Math.round(inciHavuz * oran));
         const prim = (siraPrim[idx] || 0) + (k.id === etkinSonVuranId ? (karliBossMu ? 35 : 15) : 0);
-        const toplamInci = Math.min(inciTavan, pay + prim);
-        const altinOdul = altinHavuz > 0 ? Math.max(1200, Math.round(altinHavuz * oran)) : 0;
-        const xpOdul = xpHavuz > 0 ? Math.max(350, Math.round(xpHavuz * oran)) : 0;
+        const kOz = k.s.oz;
+        const toplamInci = Math.min(inciTavan, ozellikKazancUygula(pay + prim, kOz?.inciXpYuzde || 0));
+        const altinOdul = altinHavuz > 0 ? ozellikKazancUygula(Math.max(1200, Math.round(altinHavuz * oran)), kOz?.altinYuzde || 0) : 0;
+        const xpOdul = xpHavuz > 0 ? ozellikKazancUygula(Math.max(350, Math.round(xpHavuz * oran)), kOz?.inciXpYuzde || 0) : 0;
         const karGulleOdul = (karliBossMu || kuzeyBossMu) ? Math.round(120 + oran * 130) : 0;
         const tasarimKazandi = tasarimKazananlar.has(k.id);
         k.client.send('boss_odul', {
@@ -3259,7 +3325,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }
         }
         const kritik = B.kritikSans > 0 && Math.random() * 100 < B.kritikSans;
-        const kritikEk = kritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
+        const kritikEk = kritik ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin) + (B.kritikHasarEk || 0)) : 0;
         const yakinKritikC = (kritik && B.yakinMenzil) ? (B.kritikHasarC || 1.15) : 1;
         const bazSapmali = B.sapmaHazir ? (B.hasar || AYAR.hasar) : hasarSapma(B.hasar || AYAR.hasar);
         const vurusDmg = Math.max(1, Math.round(bazSapmali * (1 + kritikEk) * yakinKritikC));
@@ -3848,12 +3914,13 @@ export class DenizOdasi extends Room<DenizDurumu> {
           if (!k) continue;
           const kisiInci = payInciBaz + (kalanInci > 0 ? 1 : 0);
           if (kalanInci > 0) kalanInci--;
+          const kOz = k.s.oz;
           k.client.send('sandik_odul', {
             id: sd.id,
-            altin: payAltin,
-            inci: kisiInci,
+            altin: ozellikKazancUygula(payAltin, kOz?.altinYuzde || 0),
+            inci: ozellikKazancUygula(kisiInci, kOz?.inciXpYuzde || 0),
             gulle: payGulle,
-            xp: payXp,
+            xp: ozellikKazancUygula(payXp, kOz?.inciXpYuzde || 0),
             npcTip: sd.npcTip,
             toplayanAd: toplayan.ad,
             grupUyeSayisi: grupBol > 1 ? grupBol : 0

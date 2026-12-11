@@ -3,13 +3,15 @@
 const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
 const kaleCaniUrl = new URL('./assets/ses/kale_cani.mp3', import.meta.url).href;
 const satinalSikkeUrl = new URL('./assets/ses/satinal_sikke.mp3', import.meta.url).href;
+const demirciYukseltUrl = new URL('./assets/ses/demirci_yukselt.ogg', import.meta.url).href;
 
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
-  let hazineHam = null, kaleCaniHam = null, satinalHam = null, hazineBuf = null, kaleCaniBuf = null, satinalBuf = null;
+  let hazineHam = null, kaleCaniHam = null, satinalHam = null, demirciHam = null, hazineBuf = null, kaleCaniBuf = null, satinalBuf = null, demirciBuf = null;
   fetch(hazineSandikUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
   fetch(kaleCaniUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
   fetch(satinalSikkeUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
+  fetch(demirciYukseltUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -511,6 +513,28 @@ export function sesKur() {
           a.play().catch(() => {});
         }, gecMs);
       }
+    },
+    // Demirci İnci Top Yükseltme Sesi (Seçilen 4. ses: gerçek top kundağı, demir zincir & kilit!)
+    topYukselt(agirMi = false) {
+      if (!acik) return;
+      baslat();
+      if (ctx && demirciHam && !demirciBuf) {
+        ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
+      }
+      if (ctx && demirciBuf) {
+        const src = ctx.createBufferSource();
+        src.buffer = demirciBuf;
+        src.playbackRate.value = agirMi ? 0.92 : (0.98 + Math.random() * 0.04);
+        const g = ctx.createGain();
+        g.gain.value = agirMi ? 0.96 : 0.88;
+        src.connect(g).connect(efektGain || ana);
+        src.start();
+        return;
+      }
+      const a = new Audio(demirciYukseltUrl);
+      a.playbackRate = agirMi ? 0.92 : 1.0;
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * 0.88));
+      a.play().catch(() => {});
     },
     // Donmuş Kuzey Fiyordu — Tipi Rüzgâr Uğultusu
     tipiRuzgar() {

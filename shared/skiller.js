@@ -5,7 +5,7 @@
 
 import { v2SpaceAktifMi, V1_SKILL_YAMA, V2_SKILL_YAMA } from './atisMekanik.js';
 
-export const MAX_KP = 22;
+export const MAX_KP = 26;
 export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
 export const KADEME_SART = { 0: 0, 1: 0, 2: 4, 3: 8, 4: 11 };
@@ -20,6 +20,23 @@ export const MERKEZ_SKILL = {
   degerler: ['+15 Maks. Can · +%5 Altın · +%5 Nam'],
   ozet: 'Sv.1 başında otomatik açıktır. Gemine kalıcı +15 Maks. Can, +%5 Altın ganimeti ve +%5 Korsan Namı kazandırır.',
   hikaye: 'Demir Taç Tersanesi surlarından açık denize açılan her kaptanın ilk mührü.'
+};
+
+export const BORDA_SKILL = {
+  id: '0-B',
+  dal: 'merkez',
+  kademe: 0,
+  max: 4,
+  ad: 'Ağır Borda Donanımı',
+  kisa: '+16 Top Yuvası',
+  degerler: [
+    '+4 Top (+2 Sol · +2 Sağ)',
+    '+8 Top (+4 Sol · +4 Sağ)',
+    '+12 Top (+6 Sol · +6 Sağ)',
+    '+16 Top (+8 Sol · +8 Sağ)'
+  ],
+  ozet: 'Gemi bordalarına ek top yuvası açar. Elit Gemi (32) ve 8 İnci Güverte (32) ile birlikte gemiyi maksimum 80 topa ulaştırır.',
+  hikaye: 'İmparatorluk tersanelerinin çift sıralı top lombarı mühendisliği.'
 };
 
 export const SKILL_DALLARI = [
@@ -213,7 +230,7 @@ export const SKILL_DALLARI = [
   }
 ];
 
-export const SKILL_LISTE = [MERKEZ_SKILL, ...SKILL_DALLARI.flatMap(d => d.skiller)];
+export const SKILL_LISTE = [MERKEZ_SKILL, BORDA_SKILL, ...SKILL_DALLARI.flatMap(d => d.skiller)];
 export const SKILL_BY_ID = Object.fromEntries(SKILL_LISTE.map(s => [s.id, s]));
 
 export function skillAtisModuUygula(mod = 'v2') {
@@ -224,16 +241,18 @@ export function skillAtisModuUygula(mod = 'v2') {
   }
 }
 
-// Kaptan seviyesi (Sv.2..20 = 19 KP) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (>=18 kesim = +1'er KP) = Maks 22 KP
+// Kaptan seviyesi (Sv.2..20 = 19 KP + her 5 seviyede +1 Borda KP [maks +4]) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 KP) = Maks 26 KP
 export function kaptanlikPuaniHesapla(seviye = 1, aileKesilen = null) {
-  const svKp = Math.max(0, Math.min(19, Math.floor(Number(seviye) || 1) - 1));
+  const sv = Math.max(1, Math.floor(Number(seviye) || 1));
+  const svKp = Math.max(0, Math.min(19, sv - 1));
+  const bordaKp = Math.min(4, Math.floor(sv / 5));
   let aileKp = 0;
   if (aileKesilen && typeof aileKesilen === 'object') {
     for (const id of ['lotus', 'uzak_dogu', 'kizilbas']) {
       if ((Number(aileKesilen[id]) || 0) >= 18) aileKp++;
     }
   }
-  return Math.min(MAX_KP, svKp + aileKp);
+  return Math.min(MAX_KP, svKp + bordaKp + aileKp);
 }
 
 export function harcananKp(skiller) {
@@ -275,6 +294,14 @@ export function skillAgaciDogrula(ham, maxPuan = MAX_KP, seviye = 20) {
   let kalan = limit;
   let muhurAlindi = false;
 
+  // Ortak Merkez Borda Yeteneği (0-B: +4/+8/+12/+16 Top Yuvası)
+  const bordaIstek = Math.max(0, Math.min(BORDA_SKILL.max, Math.floor(Number(ham['0-B']) || 0)));
+  const bordaVer = Math.min(bordaIstek, kalan);
+  if (bordaVer > 0) {
+    temiz['0-B'] = bordaVer;
+    kalan -= bordaVer;
+  }
+
   for (const dal of SKILL_DALLARI) {
     let dalOnceki = 0;
     for (let kad = 1; kad <= 4; kad++) {
@@ -302,6 +329,7 @@ export function skillAgaciDogrula(ham, maxPuan = MAX_KP, seviye = 20) {
 // Zero-GC düz sayısal stat nesnesi: sim.js ve DenizOdasi.ts doğrudan s.sk üzerinden O(1) okur!
 export function skillStatHesapla(skiller = {}) {
   const g = id => Math.max(0, Math.min(SKILL_BY_ID[id]?.max || 0, Math.floor(Number(skiller?.[id]) || 0)));
+  const r0B = g('0-B');
   const rI1 = g('I-1'), rI2 = g('I-2'), rI3 = g('I-3'), rI4 = g('I-4'), rI5 = g('I-5'), rI6 = g('I-6');
   const rII1 = g('II-1'), rII2 = g('II-2'), rII3 = g('II-3'), rII4 = g('II-4'), rII5 = g('II-5'), rII6 = g('II-6');
   const rIII1 = g('III-1'), rIII2 = g('III-2'), rIII3 = g('III-3'), rIII4 = g('III-4'), rIII5 = g('III-5'), rIII6 = g('III-6');
@@ -311,10 +339,13 @@ export function skillStatHesapla(skiller = {}) {
   const v2 = v2SpaceAktifMi();
 
   return {
-    // Merkez Kök (0)
+    // Merkez Kök (0) & Ağır Borda Donanımı (0-B)
     maxHpEk: 15,
     altinCarpan: 1.05,
     namCarpan: 1.05 + rIV4 * 0.15,
+    ekBordaSol: r0B * 2,                           // 0 / 2 / 4 / 6 / 8 Sol Top
+    ekBordaSag: r0B * 2,                           // 0 / 2 / 4 / 6 / 8 Sağ Top
+    ekTopKapasite: r0B * 4,                        // 0 / 4 / 8 / 12 / 16 Toplam Top
 
     // Dal I: Kızıl Barut
     dolumAzalt: v2 ? rI1 * 0.03 : rI1 * 0.025,     // V2: %3/%6/%9 tüm toplar · V1: %2.5/%5/%7.5

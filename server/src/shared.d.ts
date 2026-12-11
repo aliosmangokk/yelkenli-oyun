@@ -1,5 +1,30 @@
 // Ambient TypeScript declarations for shared ESM simulation modules.
 
+declare module "*shared/ozellikler.js" {
+  export const OZELLIK_SLOT_SAYISI: number;
+  export const BASLANGIC_YEMINLERI: any[];
+  export const TUM_OZELLIKLER: any[];
+  export const OZELLIK_BY_ID: Record<string, any>;
+  export function ozellikBul(id: any): any | null;
+  export function ozellikSlotlariDogrula(slotlar: any): (string | null)[];
+  export function ozellikStatHesapla(slotlar: any): {
+    hasarYuzde: number;
+    menzilEk: number;
+    dolumYuzde: number;
+    kritikSans: number;
+    kritikHasarYuzde: number;
+    hpYuzde: number;
+    hasarEngel: number;
+    tamirYuzde: number;
+    hizYuzde: number;
+    donusYuzde: number;
+    altinYuzde: number;
+    inciXpYuzde: number;
+    gulleTasarruf: number;
+  };
+  export function ozellikKazancUygula(miktar: number, yuzde: number, rnd?: () => number): number;
+}
+
 declare module "*shared/sim.js" {
   export const NPC_HIZ_C: number;
   export const HARITA_YARI: number;
@@ -178,6 +203,32 @@ declare module "*shared/ekipman.js" {
     armaDna?: Record<string, any>;
   }>;
   export const MAX_BORDA_SLOT: number;
+  export const AKTIF_MAX_INCI_TOP_SV: number;
+  export const MAX_TOP_MENZIL: number;
+  export const MAX_KRITIK_SANS: number;
+  export const MAX_ZIRH_DELME: number;
+  export const INCI_TOP_GELISIM_TABLO: Array<{
+    sv: number;
+    isabet: number;
+    kritik: number;
+    menzil: number;
+    kritikHasar: number;
+    dolum: number;
+    zirhDelme: number;
+    maliyet: number;
+    renk: string;
+  }>;
+  export function inciTopSeviyeVeri(gSv?: number): {
+    sv: number;
+    isabet: number;
+    kritik: number;
+    menzil: number;
+    kritikHasar: number;
+    dolum: number;
+    zirhDelme: number;
+    maliyet: number;
+    renk: string;
+  };
   export const GUVERTE_SAYISI: number;
   export const GUVERTE_DAYANIKLILIK: Record<number, number>;
   export const GUVERTE_KADEMELER: Array<Record<string, any>>;

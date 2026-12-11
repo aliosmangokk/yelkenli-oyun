@@ -2,6 +2,7 @@ import { seviyeGerek, rutbeAdi, aktifHaritaAl } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
+import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
   esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
@@ -37,6 +38,8 @@ export function profilKur({ bildir, sesSeviye }) {
     skiller: { '0': 1 },
     guverteler: Array(GUVERTE_SAYISI).fill(0),
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
+    ozellikSlotlari: Array(OZELLIK_SLOT_SAYISI).fill(null),
+    egitim: { adim: 'seyir', oldurme: 0, tamam: false },
     sahipZipkinSv: 1,
     gemiModeli: 'korvet',
     gemiYelkenleri: {}, // gemi id → o gemide en son takılı yelken (her gemi kendi yelkenini hatırlar)
@@ -93,6 +96,12 @@ export function profilKur({ bildir, sesSeviye }) {
       if (typeof p.sahipCellatYelken !== 'boolean') p.sahipCellatYelken = false;
       if (typeof p.cephane.zincir !== 'number') p.cephane.zincir = 0;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
+      p.ozellikSlotlari = ozellikSlotlariDogrula(ham.ozellikSlotlari);
+      if (ham.egitim && typeof ham.egitim === 'object') {
+        p.egitim = { adim: String(ham.egitim.adim || 'seyir'), oldurme: Math.max(0, Number(ham.egitim.oldurme) || 0), tamam: !!ham.egitim.tamam };
+      } else if (kayitVardi && ((p.seviye || 1) >= 3 || (p.batirilan || 0) >= 5)) {
+        p.egitim = { adim: 'bitti', oldurme: 0, tamam: true };
+      }
       if (typeof p.cephane.barut !== 'number') p.cephane.barut = 60;
       if (typeof p.barutAktif !== 'boolean') p.barutAktif = false;
       if ((p.cephane.barut || 0) <= 0) p.barutAktif = false;
@@ -114,6 +123,12 @@ export function profilKur({ bildir, sesSeviye }) {
   } catch {}
 
   const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
+
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('egitim') === '1') {
+    p.ozellikSlotlari = Array(OZELLIK_SLOT_SAYISI).fill(null);
+    p.egitim = { adim: 'seyir', oldurme: 0, tamam: false };
+    kaydet();
+  }
 
   if (!kayitVardi) {
     p.altin = 450;
@@ -266,6 +281,36 @@ export function profilKur({ bildir, sesSeviye }) {
     get davetHosgeldin() { return davetHosgeldin; },
     kaydet,
     adAyarla(ad) { p.ad = (ad || 'Kaptan').trim().slice(0, 18) || 'Kaptan'; kaydet(); },
+    ozellikSlotAyarla(slotIdx, ozellikId) {
+      const idx = Number(slotIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= OZELLIK_SLOT_SAYISI) return false;
+      if (!Array.isArray(p.ozellikSlotlari)) p.ozellikSlotlari = Array(OZELLIK_SLOT_SAYISI).fill(null);
+      if (p.ozellikSlotlari[idx]) return false; // Mühürlü slot değiştirilemez!
+      const oz = ozellikBul(ozellikId);
+      if (!oz || oz.slot !== idx) return false;
+      p.ozellikSlotlari[idx] = oz.id;
+      kaydet();
+      return true;
+    },
+    ozellikSlotSenkronla(sunucuSlotlar) {
+      const temiz = ozellikSlotlariDogrula(sunucuSlotlar);
+      if (!Array.isArray(p.ozellikSlotlari)) p.ozellikSlotlari = Array(OZELLIK_SLOT_SAYISI).fill(null);
+      let degisti = false;
+      for (let i = 0; i < OZELLIK_SLOT_SAYISI; i++) {
+        if (temiz[i] && p.ozellikSlotlari[i] !== temiz[i]) {
+          p.ozellikSlotlari[i] = temiz[i];
+          degisti = true;
+        }
+      }
+      if (degisti) kaydet();
+      return degisti;
+    },
+    egitimGuncelle(parca) {
+      if (!p.egitim || typeof p.egitim !== 'object') p.egitim = { adim: 'seyir', oldurme: 0, tamam: false };
+      Object.assign(p.egitim, parca);
+      kaydet();
+      return p.egitim;
+    },
     altinEkle(n) { p.altin = Math.max(0, Math.round(p.altin + n)); kaydet(); },
     inciEkle(n) { p.inci = Math.max(0, Math.round(p.inci + n)); kaydet(); },
     xpEkle,
@@ -539,7 +584,7 @@ export function profilKur({ bildir, sesSeviye }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, onAcildi = null, kuzeyAcikKontrol = null }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null }) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
@@ -1118,6 +1163,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
                 : `+${adetTxt} Standart Demir Gülle alındı!`,
           item.renk
         );
+        onItemAlindi?.(item.id);
         ciz();
       };
 

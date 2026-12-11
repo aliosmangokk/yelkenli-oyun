@@ -1,10 +1,14 @@
-// Filo paneli: filosu olmayana kurma formu (30.000 Altın), üyeye kadro, davet ve renk. Kayıt sunucudadır (server/src/filo.ts).
+// Filo paneli: Tüm Filolar listesi + Başvuru, Filo Kurma formu (30.000 Altın), üye kadrosu, davet, başvuru onayı ve renk.
 import { FILO_BEDEL, FILO_MAX_UYE, FILO_AD_EN_COK, FILO_RENKLERI, filoAdTemizle, filoBilgiHatasi, filoHasarCarpani, kisaltmaTemizle } from '../../shared/filo.js';
 import { filoArma } from './filoArma.js';
 
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const DAVET_SURE = 60000; // Sunucudaki davet süresiyle aynı
+const DAVET_SURE = 60000;
+
+const CEVRIMDISI_FILOLAR = [
+  { id: 'f_demirtac0001', ad: 'Demir Taç Öncüleri', kisaltma: 'DTC', renk: '#d4a756', reisAd: 'Amiral Rodrigo', uyeSayi: 1, maxUye: FILO_MAX_UYE, aktif: 1, basvurdum: false }
+];
 
 /** Girişte sunucuya gider. Kimlik gizlidir: üyeyi tanıtan tek şey odur, başka hiçbir mesaja konmaz. */
 export function filoGirisBilgisi(profil) {
@@ -16,9 +20,14 @@ export function filoGirisBilgisi(profil) {
   return { filoKimlik: v.filoKimlik, filoKopya: v.filoKopya || null };
 }
 
-export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriKapat, ekonomiGuncelle, onDurumDegisti, bildir, ses }) {
+export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriKapat, ekonomiGuncelle, onDurumDegisti, onBasvuruYapildi, bildir, ses }) {
   let acik = false, filo = null, benNo = '', davet = null, davetZaman = 0, bekliyor = 0, hata = '', onay = '', sonImza = '';
-  const gonderilenDavetler = new Map(); // hedefId -> bitisMs
+  let sekme = 'liste'; // 'liste' = Tüm Filolar, 'kur' = Filo Kur, 'filom' = Filom
+  let tumFilolar = [];
+  let basvuruAcikId = '';
+  let basvuruNot = '';
+  const yerelBasvurular = new Set();
+  const gonderilenDavetler = new Map();
   const taslak = { ad: '', kisaltma: '', renk: FILO_RENKLERI[4][1] };
 
   const arka = document.createElement('div');
@@ -32,16 +41,104 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
 
   const renkler = secili => `<div class="fp-renkler" role="group" aria-label="Arma rengi">${FILO_RENKLERI.map(([ad, h]) =>
     `<button type="button" class="fp-renk${h === secili ? ' aktif' : ''}" style="--r:${h}" data-fp="renk" data-v="${h}" title="${ad}" aria-label="${ad}" aria-pressed="${h === secili}"></button>`).join('')}</div>`;
+
+  const sekmelerHtml = () => {
+    const btns = filo
+      ? [
+          ['filom', `🛡 Filom (${filo.uyeler.length}/${FILO_MAX_UYE})`],
+          ['liste', `⚓ Tüm Filolar (${Math.max(1, tumFilolar.length)})`]
+        ]
+      : [
+          ['liste', `⚓ Tüm Filolar (${Math.max(1, tumFilolar.length || CEVRIMDISI_FILOLAR.length)})`],
+          ['kur', `✦ Filo Kur · ${sayi(FILO_BEDEL)} Altın`]
+        ];
+    return `<div class="fp-sekmeler">${btns.map(([id, etiket]) =>
+      `<button type="button" class="fp-tab${sekme === id ? ' aktif' : ''}" data-fp="sekme" data-v="${id}">${etiket}</button>`
+    ).join('')}</div>`;
+  };
+
   const ust = (baslik, alt) => `<div class="kkl-ust"><div class="kkl-ust-sol"><div class="kkl-baslik">${baslik}</div><div class="kkl-alt-baslik">${alt}</div></div>
-    <div class="kkl-ust-sag"><button type="button" class="kkl-kapat" data-fp="kapat" aria-label="Kapat">✕</button></div></div>`;
+    <div class="kkl-ust-sag"><button type="button" class="kkl-kapat" data-fp="kapat" aria-label="Kapat">✕</button></div></div>${sekmelerHtml()}`;
+
   const davetHtml = () => !davet ? '' : `<div class="grup-kart davet fp-davet">
     <span class="fp-davet-arma">${filoArma(kisaltmaTemizle(davet.kisaltma), davet.renk)}</span>
     <div><div class="fp-davet-ad">${esc(davet.ad)}</div>
       <div class="fp-davet-not"><b>${esc(davet.gonderenAd)}</b> seni filosuna çağırıyor (${davet.uye}/${FILO_MAX_UYE} kaptan).</div>
       <div class="grup-btn-satir"><button type="button" class="grup-btn" data-fp="kabul">Katıl</button><button type="button" class="grup-btn red" data-fp="red">Reddet</button></div></div></div>`;
 
-  // ---- Filo kurma formu: bir kez çizilir, yazarken yalnız değişen parçalar güncellenir ----
+  // ---- Tüm Filolar listesi + Başvur ----
+  function listeCiz() {
+    const ag = agAl();
+    const kaynak = (ag?.bagli && tumFilolar.length) ? tumFilolar : CEVRIMDISI_FILOLAR;
+    const imza = JSON.stringify(['liste', !!filo, filo?.id || '', basvuruAcikId, [...yerelBasvurular], !!ag?.bagli, kaynak]);
+    if (imza === sonImza) return;
+    sonImza = imza;
+    const kaydir = pencere.scrollTop;
+
+    const satirlar = kaynak.map(f => {
+      const basvurdu = !!(f.basvurdum || yerelBasvurular.has(f.id));
+      const benimFilom = !!(filo && filo.id === f.id);
+      const dolu = f.uyeSayi >= (f.maxUye || FILO_MAX_UYE);
+      const bonus = Math.round((filoHasarCarpani(f.aktif || 0) - 1) * 100);
+      const acikForm = basvuruAcikId === f.id && !filo && !basvurdu && !dolu;
+
+      let aksiyon = '';
+      if (benimFilom) aksiyon = '<span class="fp-rozet-ben">Senin Filon</span>';
+      else if (filo) aksiyon = '<span class="fp-rozet-pasif">Filodasın</span>';
+      else if (basvurdu) aksiyon = '<span class="fp-rozet-ok">✓ Başvuruldu</span>';
+      else if (dolu) aksiyon = '<span class="fp-rozet-pasif">Dolu</span>';
+      else aksiyon = `<button type="button" class="grup-btn filo fp-basvur-ac" data-fp="basvur_ac" data-v="${esc(f.id)}">${acikForm ? 'Vazgeç' : '✉ Başvur'}</button>`;
+
+      return `<div class="fp-liste-kart${acikForm ? ' acik' : ''}">
+        <div class="fp-liste-ust">
+          <span class="fp-liste-arma">${filoArma(f.kisaltma, f.renk)}</span>
+          <div class="fp-liste-bilgi">
+            <div class="fp-liste-ad"><b>${esc(f.ad)}</b> <span class="fp-liste-kisa">[${esc(f.kisaltma)}]</span></div>
+            <div class="fp-liste-meta">Reis: <b>${esc(f.reisAd)}</b> · <b>${f.uyeSayi} / ${f.maxUye || FILO_MAX_UYE}</b> Üye · Bugün Aktif: <b>${f.aktif || 0}</b> (+%${bonus} hasar)</div>
+          </div>
+          <div class="fp-liste-aks">${aksiyon}</div>
+        </div>
+        ${acikForm ? `<form class="fp-basvuru-form" data-fp-form="${esc(f.id)}">
+          <input type="text" class="fp-basvuru-girdi" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Başvuru mesajın (örn. Aktif kaptanım, katılmak istiyorum!)" value="${esc(basvuruNot)}">
+          <button type="submit" class="grup-btn fp-basvuru-gonder">Başvuruyu Gönder</button>
+        </form>` : ''}
+      </div>`;
+    }).join('');
+
+    pencere.innerHTML = `${ust('Filolar', 'Tüm aktif filoları incele, üye sayılarına bak ve başvur')}
+      <div id="fp-davet-yer">${davetHtml()}</div>
+      <div class="fp-liste-sar">${satirlar || '<p class="fp-bos">Henüz kurulu filo yok.</p>'}</div>`;
+
+    const bf = pencere.querySelector('.fp-basvuru-form');
+    if (bf) {
+      const inp = bf.querySelector('.fp-basvuru-girdi');
+      inp?.addEventListener('input', e => { basvuruNot = e.target.value; });
+      bf.addEventListener('submit', e => {
+        e.preventDefault();
+        const fid = bf.dataset.fpForm;
+        const hedef = kaynak.find(x => x.id === fid);
+        const not = (inp?.value || '').trim() || 'Aktif kaptanım, filonuza katılmak istiyorum!';
+        if (ag?.bagli) {
+          ag.filoBasvurYolla(fid, not);
+        } else {
+          yerelBasvurular.add(fid);
+          bildir?.(`✉ ${hedef?.ad || 'Filo'} için başvurun iletildi!`, '#72ffb8');
+          onBasvuruYapildi?.(hedef?.ad || 'Filo');
+        }
+        basvuruAcikId = '';
+        basvuruNot = '';
+        sonImza = '';
+        ses?.esyaSec?.('tak');
+        ciz();
+      });
+      setTimeout(() => inp?.focus(), 0);
+    }
+    pencere.scrollTop = kaydir;
+  }
+
+  // ---- Filo kurma formu ----
   function formCiz() {
+    sonImza = 'form';
     pencere.innerHTML = `${ust('Filo Kur', `Aynı sancak altında en fazla ${FILO_MAX_UYE} kaptan`)}
       <div id="fp-davet-yer"></div>
       <form class="fp-form" id="fp-form">
@@ -75,6 +172,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
   }
   function formGuncelle() {
     const engel = formEngeli(), uyari = engel || hata, not = bul('#fp-not'), btn = bul('.fp-kur');
+    if (!not || !btn) return;
     bul('#fp-arma').innerHTML = filoArma(taslak.kisaltma || 'KRM', taslak.renk);
     bul('#fp-arma').classList.toggle('bos', !taslak.kisaltma);
     bul('#fp-ad-onizleme').textContent = filoAdTemizle(taslak.ad) || 'Filo Adı';
@@ -87,12 +185,12 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     const ad = filoAdTemizle(taslak.ad), yanlis = filoBilgiHatasi(ad, taslak.kisaltma);
     if (yanlis) { hataGoster(yanlis); return; }
     if (!agAl().filoKurYolla({ ad, kisaltma: taslak.kisaltma, renk: taslak.renk })) { hataGoster('Sunucuya ulaşılamadı, tekrar dene.'); return; }
-    bekliyor = setTimeout(() => { bekliyor = 0; ciz(); }, 6000); // Cevap kaybolursa düğme kilitli kalmasın
+    bekliyor = setTimeout(() => { bekliyor = 0; ciz(); }, 6000);
     formGuncelle();
   }
   function hataGoster(metin) {
     ses?.esyaSec?.('hata');
-    if (acik && !filo) { hata = metin; formGuncelle(); }
+    if (acik && !filo && sekme === 'kur') { hata = metin; formGuncelle(); }
     else bildir(metin, '#ff8470');
   }
 
@@ -127,7 +225,8 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     const adaylar = ag?.bagli && filo.uyeler.length < FILO_MAX_UYE
       ? gorunurListe.filter(p => p.id !== ag.id && !p.filoKisaltma)
       : [];
-    const imza = JSON.stringify([filo, benNo, onay, !!ag?.bagli, adaylar.map(p => [p.id, p.ad, p.seviye, Math.round(p.mesafe || 0), davetGonderildiMi(p.id)])]);
+    const basvurular = Array.isArray(filo.basvurular) ? filo.basvurular : [];
+    const imza = JSON.stringify(['filom', filo, benNo, onay, !!ag?.bagli, adaylar.map(p => [p.id, p.ad, p.seviye, Math.round(p.mesafe || 0), davetGonderildiMi(p.id)])]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = pencere.scrollTop;
@@ -135,6 +234,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     pencere.innerHTML = `<div class="kkl-ust"><div class="fp-kimlik"><span class="fp-arma">${filoArma(filo.kisaltma, filo.renk)}</span>
         <div><div class="kkl-baslik">${esc(filo.ad)}</div><div class="kkl-alt-baslik">Sancak Reisi: ${esc(filo.uyeler.find(u => u.no === filo.reis)?.ad)}</div></div></div>
         <div class="kkl-ust-sag"><button type="button" class="kkl-kapat" data-fp="kapat" aria-label="Kapat">✕</button></div></div>
+      ${sekmelerHtml()}
       <div class="kkl-sicil-serit fp-serit">
         <div class="kkl-sicil-kutu"><span>Kaptan</span><b>${filo.uyeler.length} / ${FILO_MAX_UYE}</b></div>
         <div class="kkl-sicil-kutu"><span>Bugün Denize Açılan</span><b>${filo.aktif}</b></div>
@@ -147,6 +247,14 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
           <td><span class="fp-durum${u.cevrimici ? ' acik' : ''}">${u.cevrimici ? 'Denizde' : 'Çevrimdışı'}</span></td>
           ${reisMi && !tek ? `<td class="sag">${u.no === benNo ? '' : `<button type="button" class="grup-btn red" data-fp="cikar" data-v="${u.no}">${onay === u.no ? 'Emin misin?' : 'Çıkar'}</button>`}</td>` : ''}</tr>`).join('')}
       </tbody></table></div>
+      ${reisMi && basvurular.length ? `<div class="fp-etiket">Gelen Başvurular (${basvurular.length})</div>
+        <div class="fp-adaylar">${basvurular.map(b => `<div class="grup-satir">
+          <span class="grup-satir-ad"><b>${esc(b.ad)}</b> <i class="kkl-sv">Sv.${b.seviye}</i> — ${esc(b.not)}</span>
+          <span class="grup-btn-ikili">
+            <button type="button" class="grup-btn" data-fp="basvuru_kabul" data-v="${esc(b.no)}">Kabul</button>
+            <button type="button" class="grup-btn red" data-fp="basvuru_red" data-v="${esc(b.no)}">Red</button>
+          </span>
+        </div>`).join('')}</div>` : ''}
       ${filo.uyeler.length >= FILO_MAX_UYE ? '' : `<div class="fp-etiket">Görünür Alandaki Kaptanları Davet Et</div>
         <div class="fp-adaylar">${adaylar.length ? adaylar.map(p => {
           const yollandi = davetGonderildiMi(p.id);
@@ -162,8 +270,10 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
 
   function ciz() {
     if (!acik) return;
+    if (filo && sekme === 'kur') sekme = 'filom';
+    if (!filo && sekme === 'filom') sekme = 'liste';
+    if (sekme === 'liste') { listeCiz(); return; }
     if (filo) { kadroCiz(); return; }
-    sonImza = '';
     if (bul('.fp-form')) formGuncelle(); else formCiz();
   }
   function davetAyarla(d) {
@@ -181,6 +291,24 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     const { fp, v } = b.dataset, ag = agAl(), onayli = onay;
     onay = '';
     if (fp === 'kapat') { kapat(); ses?.esyaSec?.('kapat'); return; }
+    if (fp === 'sekme') {
+      sekme = v;
+      sonImza = '';
+      if (sekme === 'liste') ag?.filoListeIste?.();
+      ciz();
+      return;
+    }
+    if (fp === 'basvur_ac') {
+      basvuruAcikId = basvuruAcikId === v ? '' : v;
+      basvuruNot = '';
+      sonImza = '';
+      ciz();
+      return;
+    }
+    if (fp === 'basvuru_kabul' || fp === 'basvuru_red') {
+      ag?.filoBasvuruCevapYolla?.(v, fp === 'basvuru_kabul');
+      return;
+    }
     if (fp === 'kabul' || fp === 'red') { ag?.filoCevapYolla(fp === 'kabul'); davetAyarla(null); return; }
     if (fp === 'davet') { davetEt(v); return; }
     if (fp === 'renk') {
@@ -196,7 +324,6 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
   }
   arka.addEventListener('click', tikla);
   davetKutu?.addEventListener('click', tikla);
-  // Panel içindeyken Tab ve Boşluk oyuna gitmesin (sıralama tablosu açılmasın, top ateşlenmesin)
   arka.addEventListener('keydown', e => {
     if (e.key === 'Escape') kapat();
     if (['Escape', 'Tab', ' ', 'Enter'].includes(e.key)) e.stopPropagation();
@@ -205,19 +332,26 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
   let sayac = 0;
   function kapat() {
     if (!acik) return;
-    acik = false; onay = hata = sonImza = '';
+    acik = false; onay = hata = sonImza = basvuruAcikId = '';
     clearInterval(sayac);
     arka.classList.remove('acik');
     if (arka.contains(document.activeElement)) document.activeElement.blur();
   }
-  function acKapa() {
-    if (acik) { kapat(); return; }
+  function acKapa(zorlaSekme) {
+    if (acik && !zorlaSekme) { kapat(); return; }
     digerPanelleriKapat?.();
+    if (typeof zorlaSekme === 'string') sekme = zorlaSekme;
+    else sekme = filo ? 'filom' : 'liste';
     acik = true;
+    sonImza = '';
     arka.classList.add('acik');
+    agAl()?.filoListeIste?.();
     ciz();
-    sayac = setInterval(ciz, 1000); // Davet listesi ve bakiye canlı kalsın; değişiklik yoksa DOM'a dokunmaz
-    bul('#fp-ad')?.focus();
+    clearInterval(sayac);
+    sayac = setInterval(() => {
+      if (sekme === 'liste') agAl()?.filoListeIste?.();
+      ciz();
+    }, 2500);
   }
 
   return {
@@ -227,6 +361,20 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     davetGonderildiMi,
     davetEt,
     acKapa, kapat,
+    listeGeldi(m) {
+      if (Array.isArray(m?.filolar)) {
+        tumFilolar = m.filolar;
+        sonImza = '';
+        ciz();
+      }
+    },
+    basvurOkGeldi(m) {
+      if (m?.filoId) yerelBasvurular.add(m.filoId);
+      bildir?.(`✉ ${m?.filoAd || 'Filo'} için başvurun gönderildi!`, '#72ffb8');
+      onBasvuruYapildi?.(m?.filoAd || 'Filo');
+      sonImza = '';
+      ciz();
+    },
     durumGeldi(m) {
       const v = profil.veri;
       benNo = m.benNo || '';
@@ -234,7 +382,6 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
       clearTimeout(bekliyor); bekliyor = 0;
       gonderilenDavetler.clear();
       v.filoKopya = filo;
-      // Bedel, sunucu filoyu gerçekten kurunca ve filo başına bir kez düşer: reddedilen ad para götürmez, kaybolan cevap bedava filo vermez
       const odenen = Array.isArray(v.filoOdenen) ? v.filoOdenen : [];
       if (filo && filo.kurucu === benNo && !odenen.includes(filo.id)) {
         v.filoOdenen = [...odenen, filo.id];
