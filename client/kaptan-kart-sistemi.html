@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Önizleme · Kaptan Kart Sistemi</title>
+<link rel="stylesheet" href="/src/kaptanKart/tema.css">
+<style>
+  /* Yalnız önizleme sayfasının çerçevesi; sistemin görünümü tema.css'te. */
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#24405a 0%,#0e1a24 55%,#070b10 100%)}
+  .ust{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:#120d08;border-bottom:1px solid #5a4528}
+  .ust h1{margin:0;font:700 18px Georgia,serif;color:#ffe7ae}.ust small{color:#b9a47e;font:12px -apple-system,sans-serif}
+  .sekmeler{display:flex;gap:6px;padding:12px 24px}
+  .sekme{padding:9px 16px;border-radius:5px;cursor:pointer;border:1px solid #6e5836;background:#1e1710;color:#cdb88f;font:700 13px Georgia,serif}
+  .sekme.aktif{background:#4d3514;border-color:#f0ca76;color:#fff2c8}
+  .sayfa{display:none;padding:6px 24px 40px}.sayfa.aktif{display:block}
+</style>
+</head>
+<body class="kk">
+<div class="ust"><h1>Kaptan Kart Sistemi · Önizleme</h1><small>Kurallar: shared/kaptanKartlari.js · Görünüm: src/kaptanKart/tema.css + varliklar.js</small></div>
+<div class="sekmeler">
+  <div class="sekme aktif" data-s="bas">1 · Başlangıç Çekilişi</div>
+  <div class="sekme" data-s="gemi">2 · Gemi Profili</div>
+  <div class="sekme" data-s="kaptan">3 · Kaptan Geliştirme</div>
+  <div class="sekme" data-s="kazan">4 · Kazan</div>
+  <div class="sekme" data-s="sifirla" style="margin-left:auto">Önizlemeyi sıfırla</div>
+</div>
+<section class="sayfa aktif" id="s-bas"></section>
+<section class="sayfa" id="s-gemi"></section>
+<section class="sayfa" id="s-kaptan"></section>
+<section class="sayfa" id="s-kazan"></section>
+
+<script type="module">
+import { temaUygula } from '/src/kaptanKart/varliklar.js';
+import { baslangicCiz, gemiProfiliCiz, kaptanGelistirmeCiz, kazanCiz } from '/src/kaptanKart/arayuz.js';
+
+temaUygula();
+const ANAHTAR = 'kaptan-kart-onizleme';
+const ilk = () => ({
+  bas: { ucretsizHak: true, inci: 5000, kartlar: [] },
+  gemi: { sinif: 'elit', yuvalar: [null, null, null, null],
+    deste: ['barut_lordu', 'demir_govde', 'firtina_kanadi', 'kanli_hasat', 'keskin_goz', 'mese_omurga', 'kalafat_piri', 'usta_dumenci', 'kalin_kaplama', 'altin_burun', 'barut_kokusu', 'hafif_govde'] },
+  kaptan: { seviye: 1, dagilim: Array(9).fill(0) },
+  kazan: { anahtar: 10, inci: 1200, sayac: 0, gecmis: [] }
+});
+let D; try { D = JSON.parse(localStorage.getItem(ANAHTAR)) || ilk(); } catch { D = ilk(); }
+const kaydet = () => localStorage.setItem(ANAHTAR, JSON.stringify(D));
+const sekmeAc = s => document.querySelectorAll('.sekme').forEach(x => {
+  x.classList.toggle('aktif', x.dataset.s === s); document.getElementById('s-' + x.dataset.s)?.classList.toggle('aktif', x.dataset.s === s);
+});
+
+function hepsiniCiz() {
+  baslangicCiz(document.getElementById('s-bas'), D.bas, { durumDegisti: kaydet,
+    onMuhurle: id => { D.gemi.yuvalar[0] = id; if (!D.gemi.deste.includes(id)) D.gemi.deste.unshift(id); kaydet(); hepsiniCiz(); sekmeAc('gemi'); } });
+  gemiProfiliCiz(document.getElementById('s-gemi'), D.gemi, { durumDegisti: kaydet });
+  kaptanGelistirmeCiz(document.getElementById('s-kaptan'), D.kaptan, { durumDegisti: kaydet, onizleme: true });
+  kazanCiz(document.getElementById('s-kazan'), D.kazan, { durumDegisti: kaydet,
+    onOdul: o => { if (o.kart && !D.gemi.deste.includes(o.kart.id)) D.gemi.deste.push(o.kart.id); } });
+}
+document.querySelectorAll('.sekme').forEach(x => x.onclick = () => {
+  if (x.dataset.s === 'sifirla') { D = ilk(); kaydet(); hepsiniCiz(); return sekmeAc('bas'); }
+  if (x.dataset.s === 'gemi') gemiProfiliCiz(document.getElementById('s-gemi'), D.gemi, { durumDegisti: kaydet });
+  sekmeAc(x.dataset.s);
+});
+hepsiniCiz();
+const h = location.hash.slice(1); if (h) sekmeAc(h);
+</script>
+</body>
+</html>
