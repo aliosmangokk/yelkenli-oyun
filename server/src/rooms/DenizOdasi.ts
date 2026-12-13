@@ -2671,7 +2671,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return true;
   }
 
-  private npcBatti(npc: NpcSim, sonVuranId: string | null, sonVurusZipkin = false) {
+  private npcBatti(npc: NpcSim, sonVuranId: string | null, sonVurusZipkin = false, sonVurusKritik = false) {
     const t = npc.tanim;
     // Batan NPC'nin HP, kalkan, fitil, alev DoT ve havadaki tüm mermilerini ANINDA temizle (battıktan sonra asla hasar vermez!)
     npc.s.hp = 0;
@@ -2947,7 +2947,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       x: r2(npc.s.x),
       z: r2(npc.s.z),
       sonVuranId: etkinSonVuranId,
-      bossSayac: this.state.bossSayac
+      bossSayac: this.state.bossSayac,
+      kritik: !!sonVurusKritik
     }, vuranSet.size ? [...vuranSet] : undefined);
     npc.vuranlar.clear();
     npc.sonOyuncuVuranId = '';
@@ -3528,7 +3529,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }, [B.aticiId]);
 
           if (n.s.hp <= 0 && onceki > 0) {
-            this.npcBatti(n, B.aticiId);
+            this.npcBatti(n, B.aticiId, false, !!kritik);
           }
           break;
         }

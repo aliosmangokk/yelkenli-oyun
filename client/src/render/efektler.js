@@ -717,12 +717,237 @@ export function efektlerKur(S) {
       }
       for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; iz(p.x + Math.cos(a) * 1.5, p.z + Math.sin(a) * 1.5, Math.cos(a) * 6.5, Math.sin(a) * 6.5, 1.8, .9, .45, 1.8); }
     },
-    kritik(p, t) {
-      const y = dalga(p.x, p.z, t) + 2.5;
-      for (let i = 0; i < 3; i++) puf(p.x, y + 1, p.z, 0, .5, 0, i ? 0xbfe8ff : 0xffffff, 3 + i * 1.5, .35 + i * .12, 0, 4, true);
-      for (let i = 0; i < 18; i++) { const a = R() * 6.283, sp = 6 + R() * 8; puf(p.x, y, p.z, Math.cos(a) * sp, 3 + R() * 6, Math.sin(a) * sp, i % 2 ? 0xffd27a : 0xfff0a0, .45 + R() * .3, .7, .6, -.3, true); }
-      e.patlama(p, t, 2.1);
-      for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; iz(p.x + Math.cos(a) * 2, p.z + Math.sin(a) * 2, Math.cos(a) * 9, Math.sin(a) * 9, 2.2, 1.2, .6, 2); }
+    // Direkt Kritik Atış — Asimetrik Barut Fışkırması + "Tak-Tak" Hızlı Flaşlar + Cızırtılı Kor Yanması (Zero-GC)
+    kritik(p, t, mesh = null, sec = null) {
+      const y = dalga(p.x, p.z, t) + 2.4;
+      const asimAci = R() * 6.283; // Her kritikte farklı asimetrik fışkırma yönü
+      const jetX = Math.cos(asimAci), jetZ = Math.sin(asimAci);
+
+      // 1) Keskin sıcak beyaz-altın barut flaşı + gövde parlaması
+      if (mesh) parla(mesh, .16);
+      puf2({ x: p.x, y: y + 1.2, z: p.z, tile: T_YUMUSAK, c: 0xfffce0, s: 5.8, s2: 16.0, L: .18, add: true, egri: 0, ust: true });
+      puf2({ x: p.x + jetX * 1.4, y: y + 1.6, z: p.z + jetZ * 1.4, tile: T_YUMUSAK, c: 0xffd27a, s: 4.0, s2: 11.5, L: .24, add: true, egri: 0, ust: true });
+
+      // 2) Asimetrik yana fışkıran kızıl-turuncu barut alev konisi
+      for (let i = 0; i < 10; i++) {
+        const jetMi = i < 5;
+        const a = jetMi ? asimAci + (R() - .5) * .95 : R() * 6.283;
+        const d = jetMi ? (.5 + R() * 2.6) : (.6 + R() * 1.9);
+        const hiz = jetMi ? (5.2 + R() * 4.6) : (2.2 + R() * 2.2);
+        puf2({
+          x: p.x + Math.cos(a) * d, y: y + R() * 2.2, z: p.z + Math.sin(a) * d,
+          vx: Math.cos(a) * hiz, vy: (jetMi ? 4.2 : 2.8) + R() * 3.8, vz: Math.sin(a) * hiz,
+          tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff2aa, c2: 0x8c1e06,
+          s: (jetMi ? 3.8 : 2.9) + R() * 1.5, s2: (jetMi ? 9.4 : 7.4) + R() * 3.0, L: .78 + R() * .44,
+          add: i < 4, rot: R() * 6.28, vr: (R() - .5) * 1.5, ust: i < 4
+        });
+      }
+      // 3) Asimetrik savrulan siyah barut dumanı
+      for (let i = 0; i < 6; i++) {
+        const a = i < 3 ? asimAci + (R() - .5) * 1.1 : R() * 6.283;
+        const d = R() * 2.4;
+        puf2({
+          x: p.x + Math.cos(a) * d, y: y + 1.4 + R() * 1.7, z: p.z + Math.sin(a) * d,
+          vx: Math.cos(a) * (2.6 + R() * 1.8), vy: 3.4 + R() * 2.8, vz: Math.sin(a) * (2.6 + R() * 1.8),
+          tile: T_DUMAN, c: 0x524234, c2: 0x161310,
+          s: 3.2, s2: 9.8 + R() * 3.4, L: 2.2 + R() * .85, o: .84, rot: R() * 6.28, vr: (R() - .5) * .55
+        });
+      }
+      // 4) Yanan ahşap kıymıkları & fışkıran kor kıvılcımları (çoğu asimetrik jet yönünde)
+      for (let i = 0; i < 20; i++) {
+        const a = i < 12 ? asimAci + (R() - .5) * 1.3 : R() * 6.283;
+        const sp = (i < 12 ? 9 : 6) + R() * 13;
+        puf2({
+          x: p.x, y: y + .9, z: p.z, vx: Math.cos(a) * sp, vy: 9 + R() * 12, vz: Math.sin(a) * sp,
+          tile: T_KIYMIK, c: i % 3 === 0 ? 0xffb868 : 0xffffff, s: .28 + R() * .32, oran: 4.8,
+          L: 1.15 + R() * .55, g: 1.2, rot: R() * 6.28, vr: (R() - .5) * 22, egri: 1
+        });
+      }
+      for (let i = 0; i < 24; i++) {
+        const a = i < 14 ? asimAci + (R() - .5) * 1.4 : R() * 6.283;
+        const sp = (9 + R() * 15);
+        puf2({
+          x: p.x, y: y + 1.2, z: p.z, vx: Math.cos(a) * sp, vy: 7 + R() * 12, vz: Math.sin(a) * sp,
+          c: i % 2 ? 0xffe88c : 0xff6a1a, s: .42 + R() * .28, L: .7 + R() * .52, g: .98, add: true, egri: 0, ust: true
+        });
+      }
+      // 5) Suda altın-turuncu basınç halkası
+      suHalkasi(p.x, p.z, 4.4, 5.2, .72, .92, 0xffb45c, true, .5);
+      suHalkasi(p.x, p.z, 3.0, 4.4, 1.05, .74, 0xe8fbff, false, -.3);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; iz(p.x + Math.cos(a) * 1.8, p.z + Math.sin(a) * 1.8, Math.cos(a) * 8.5, Math.sin(a) * 8.5, 2.0, 1.1, .55, 1.9); }
+
+      // 6) Arka arkaya "TAK-TAK" 2 asimetrik ikincil flaş patlağı (+0.075 sn ve +0.175 sn)
+      const px0 = p.x, pz0 = p.z;
+      const yanIsaret = R() < .5 ? 1 : -1;
+      const ikincil = [
+        { gec: .075 + R() * .018, lx: (2.8 + R() * 2.2) * yanIsaret, lz: (1.6 + R() * 1.2) * yanIsaret, b: .92, perde: 1.26 },
+        { gec: .175 + R() * .025, lx: (-2.4 - R() * 2.4) * yanIsaret, lz: (-1.4 - R() * 1.1) * yanIsaret, b: 1.24, perde: .96 }
+      ];
+      ikincil.forEach((ik, idx) => {
+        zamanli.push({ k: ik.gec, f: tt => {
+          let tx = px0 + ik.lx, tz = pz0 + ik.lz, ty = y;
+          if (mesh) {
+            const w = mesh.localToWorld(tmp.set(ik.lx, guverteY(ik.lx) + .8, ik.lz));
+            tx = w.x; ty = w.y; tz = w.z;
+            parla(mesh, .09);
+          }
+          // Keskin parlak flaş çekirdeği + asimetrik kıvılcım fışkırması
+          puf2({ x: tx, y: ty + 1.1, z: tz, tile: T_YUMUSAK, c: 0xfffbe2, s: 4.2 * ik.b, s2: 11.2 * ik.b, L: .15, add: true, egri: 0, ust: true });
+          e.patlama({ x: tx, y: ty, z: tz }, tt, ik.b);
+          suHalkasi(tx, tz, 2.6 * ik.b, 3.6, .52, .74, 0xffc870, true, .3);
+          sec?.onTak?.(idx, ik.b, ik.perde);
+        } });
+      });
+
+      // 7) Hafif cızırtılı kor / barut yanma izi (0.24 → 0.80 sn arası ince kıvılcım ve sıcak duman)
+      sec?.onCizirti?.(.62, .75);
+      for (let k = 0; k < 5; k++) {
+        zamanli.push({ k: .24 + k * .11 + R() * .04, f: tt => {
+          let cx = px0 + (R() - .5) * 3.2, cz = pz0 + (R() - .5) * 3.2, cy = dalga(cx, cz, tt) + 2.6;
+          if (mesh) {
+            const w = mesh.localToWorld(tmp.set((R() - .5) * 4.5, guverteY(0) + .9, (R() - .5) * 2.2));
+            cx = w.x; cy = w.y; cz = w.z;
+          }
+          for (let j = 0; j < 4; j++) {
+            const a = R() * 6.283, sp = 2.5 + R() * 5.5;
+            puf2({ x: cx, y: cy + .4, z: cz, vx: Math.cos(a) * sp, vy: 4.5 + R() * 6.5, vz: Math.sin(a) * sp, c: j % 2 ? 0xfff0a0 : 0xff7824, s: .24 + R() * .16, L: .42 + R() * .3, g: .75, add: true, egri: 0, ust: true });
+          }
+          puf2({ x: cx, y: cy + .7, z: cz, vx: (R() - .5) * 1.4, vy: 2.8 + R() * 1.6, vz: (R() - .5) * 1.4, tile: T_DUMAN, c: 0x584638, c2: 0x1a1612, s: 1.5, s2: 4.4, L: 1.1, o: .55, rot: R() * 6.28 });
+        } });
+      }
+    },
+    // Kritik Son Atış — Asimetrik "Tak-Tak-Tak" Barut Flaşları + Gerilim Cızırtısı + Dev Ambar İnfilakı + Artçılar (Zero-GC)
+    kritikBatma(mesh, t, olcek = 1, sec = null) {
+      const m = olcek || 1;
+      const ters = R() < .5 ? 1 : -1;
+
+      // 1) AŞAMA 1: Asimetrik "TAK-TAK-TAK" 5 hızlı barut flaş patlağı (düzensiz ritim & sancak/iskele çapraz noktalar)
+      const seri = [
+        { gec: 0.000,                  lx:  6.0 * m, lz:  2.2 * m * ters, b: 0.88 * m, perde: 1.32, yan:  1 * ters },
+        { gec: 0.062 + R() * .014,     lx:  1.6 * m, lz: -2.5 * m * ters, b: 1.05 * m, perde: 1.18, yan: -1 * ters },
+        { gec: 0.132 + R() * .016,     lx: -4.4 * m, lz:  2.1 * m * ters, b: 1.28 * m, perde: 1.04, yan:  1 * ters },
+        { gec: 0.212 + R() * .018,     lx:  3.2 * m, lz: -1.4 * m * ters, b: 1.48 * m, perde: 0.94, yan: -1 * ters },
+        { gec: 0.300 + R() * .018,     lx: -5.8 * m, lz: -1.9 * m * ters, b: 1.72 * m, perde: 0.84, yan: -1 * ters }
+      ];
+      seri.forEach((z, idx) => {
+        const cal = tt => {
+          const w = mesh.localToWorld(tmp.set(z.lx, guverteY(z.lx) + .85, z.lz));
+          parla(mesh, .11 + idx * .012);
+          // Kör edici kısa beyaz-altın flaş patlaması ("TAK!")
+          puf2({ x: w.x, y: w.y + 1.4, z: w.z, tile: T_YUMUSAK, c: 0xfffce4, s: 5.2 * z.b, s2: 14.2 * z.b, L: .14 + idx * .015, add: true, egri: 0, ust: true });
+          // Asimetrik borda dışına fışkıran alev jeti
+          const jetAci = (mesh.rotation.y || 0) + (z.yan > 0 ? 1.57 : -1.57) + (R() - .5) * .65;
+          for (let j = 0; j < 4; j++) {
+            const a = jetAci + (R() - .5) * .55, sp = (5.5 + R() * 5.5) * z.b;
+            puf2({
+              x: w.x, y: w.y + .9, z: w.z,
+              vx: Math.cos(a) * sp, vy: 3.5 + R() * 4.5, vz: Math.sin(a) * sp,
+              tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff0a8, c2: 0x9c2006,
+              s: 2.6 * z.b, s2: 6.8 * z.b, L: .55 + R() * .3, add: j < 2, rot: R() * 6.28, ust: j < 2
+            });
+          }
+          e.patlama({ x: w.x, y: w.y, z: w.z }, tt, z.b * .92);
+          suHalkasi(w.x, w.z, 3.2 * z.b, 4.0, .62, .82, 0xffc268, true, .35);
+          sec?.onTak?.(idx, z.b, z.perde);
+        };
+        if (z.gec === 0) cal(t);
+        else zamanli.push({ k: z.gec, f: cal });
+      });
+
+      // 2) AŞAMA 2: Kısa barut tutuşması / cızırtı gerilimi (0.33 → 0.48 sn: güverteden yoğun kıvılcım fışkırır)
+      zamanli.push({ k: .33, f: tt => {
+        sec?.onCizirti?.(.34, .95);
+        for (let k = 0; k < 2; k++) {
+          zamanli.push({ k: k * .065, f: t2 => {
+            const w = mesh.localToWorld(tmp.set((R() - .5) * 6 * m, guverteY(0) + 1.1, (R() - .5) * 2.5 * m));
+            puf2({ x: w.x, y: w.y + .6, z: w.z, tile: T_YUMUSAK, c: 0xffe490, s: 3.2 * m, s2: 7.4 * m, L: .11, add: true, egri: 0, ust: true });
+            for (let i = 0; i < 10; i++) {
+              const a = R() * 6.283, sp = 5 + R() * 11;
+              puf2({ x: w.x, y: w.y + .6, z: w.z, vx: Math.cos(a) * sp, vy: 7 + R() * 11, vz: Math.sin(a) * sp, c: i % 2 ? 0xfff6b8 : 0xff8024, s: .32 * m, L: .4 + R() * .25, g: .9, add: true, egri: 0, ust: true });
+            }
+          } });
+        }
+      } });
+
+      // 3) AŞAMA 3: 0.48 sn — DEV ASİMETRİK BARUT AMBARI İNFİLAKI!
+      zamanli.push({ k: .48, f: tt => {
+        const w0 = mesh.position;
+        const y0 = dalga(w0.x, w0.z, tt) + 2.5;
+        const anaJetAci = R() * 6.283; // Dev patlamanın yana savrulan asimetrik alev kolu
+        parla(mesh, .30);
+
+        // Çift fazlı kör edici sıcak flaş (60 ms keskin beyaz çekirdek + 360 ms sıcak altın kubbe)
+        puf2({ x: w0.x, y: y0 + 2.8, z: w0.z, tile: T_YUMUSAK, c: 0xffffff, s: 12.5 * m, s2: 34 * m, L: .22, add: true, egri: 0, ust: true });
+        puf2({ x: w0.x + Math.cos(anaJetAci) * 2.2 * m, y: y0 + 3.4, z: w0.z + Math.sin(anaJetAci) * 2.2 * m, tile: T_YUMUSAK, c: 0xffd274, s: 10 * m, s2: 28 * m, L: .40, add: true, egri: 0, ust: true });
+
+        // Asimetrik dev alev mantarı + yana savrulan alev kolu (20 adet)
+        for (let i = 0; i < 20; i++) {
+          const jetKol = i < 7;
+          const a = jetKol ? anaJetAci + (R() - .5) * .85 : R() * 6.283;
+          const d = (jetKol ? (1.4 + R() * 5.2) : (.8 + R() * 3.8)) * m;
+          const sp = jetKol ? (6.8 + R() * 5.5) : (3.0 + R() * 3.6);
+          puf2({
+            x: w0.x + Math.cos(a) * d, y: y0 + R() * 4.5 * m, z: w0.z + Math.sin(a) * d,
+            vx: Math.cos(a) * sp, vy: (jetKol ? 6.8 : 5.2 + R() * 6.8) * m, vz: Math.sin(a) * sp,
+            tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff4be, c2: 0x6e1a04,
+            s: (5.2 + R() * 3.0) * m, s2: (15 + R() * 6) * m,
+            L: 1.65 + R() * .8, add: i < 8, rot: R() * 6.28, vr: (R() - .5) * 1.3, ust: i < 8
+          });
+        }
+        // Yoğun asimetrik kara barut dumanı sütunu (15 adet)
+        for (let i = 0; i < 15; i++) {
+          const a = i < 6 ? anaJetAci + (R() - .5) * 1.1 : R() * 6.283;
+          const d = R() * 4.5 * m;
+          puf2({
+            x: w0.x + Math.cos(a) * d, y: y0 + 2.2 + R() * 3.6, z: w0.z + Math.sin(a) * d,
+            vx: Math.cos(a) * (i < 6 ? 3.8 : 2.0), vy: (6.0 + R() * 4.5) * m, vz: Math.sin(a) * (i < 6 ? 3.8 : 2.0),
+            tile: T_DUMAN, c: 0x463628, c2: 0x100d0b,
+            s: 5.5 * m, s2: (17.5 + R() * 6.5) * m, L: 3.5 + R() * 1.3, o: .88, rot: R() * 6.28, vr: (R() - .5) * .5
+          });
+        }
+        // Genişleyen çift şok dalgası + artçı su halkaları
+        suHalkasi(w0.x, w0.z, 8.6 * m, 7.0, 1.25, .98, 0xffd27a, true, .5);
+        suHalkasi(w0.x, w0.z, 5.6 * m, 6.0, 1.65, .86, 0xe8fbff, false, -.35);
+        for (let k = 0; k < 3; k++) {
+          zamanli.push({ k: .26 + k * .50, f: () => suHalkasi(w0.x, w0.z, (11.5 + k * 3.2) * m, 1.44, 2.35, .7, 0xd8fbff, false, 1.8) });
+        }
+        // Havaya fırlayan yanan kırık direkler
+        kirikDirekFirlat(w0.x, y0 - 1.2, w0.z, mesh.rotation.y || 0, m * 1.18);
+        kirikDirekFirlat(w0.x + 1.4, y0 - 1.0, w0.z - 1.1, (mesh.rotation.y || 0) + 1.45, m * .98);
+        // 42 yanan kıymık + 56 parlak kor yağmuru
+        for (let i = 0; i < 42; i++) {
+          const a = i < 20 ? anaJetAci + (R() - .5) * 1.4 : R() * 6.283;
+          const sp = (10 + R() * 18) * Math.sqrt(m);
+          puf2({
+            x: w0.x + (R() - .5) * 4.6, y: y0 + 1.8, z: w0.z + (R() - .5) * 4.6,
+            vx: Math.cos(a) * sp, vy: 13 + R() * 16, vz: Math.sin(a) * sp,
+            tile: T_KIYMIK, c: i % 2 === 0 ? 0xffb868 : 0xffffff, s: (.34 + R() * .38) * m, oran: 5.0,
+            L: 1.7 + R() * .8, g: 1.25, rot: R() * 6.28, vr: (R() - .5) * 24, egri: 1
+          });
+        }
+        for (let i = 0; i < 56; i++) {
+          const a = R() * 6.283, sp = (9 + R() * 21) * Math.sqrt(m);
+          puf2({
+            x: w0.x, y: y0 + 2.4, z: w0.z, vx: Math.cos(a) * sp, vy: 13 + R() * 19, vz: Math.sin(a) * sp,
+            c: i % 2 ? 0xfff0a0 : 0xff6214, s: (.52 + R() * .38) * m, L: 1.2 + R() * .9, g: 1.0, add: true, egri: 0, ust: true
+          });
+        }
+        sec?.onFinal?.();
+
+        // 4) AŞAMA 4: Artçı asimetrik cephane patlakları + batan enkazda sönümlenen cızırtılı yanma
+        sec?.onCizirti?.(1.15, .68);
+        [
+          { gec: .24 + R() * .05, lx: -4.2 * m, lz:  2.2 * m * ters, b: .95 * m, perde: 1.22 },
+          { gec: .50 + R() * .08, lx:  3.6 * m, lz: -1.8 * m * ters, b: .78 * m, perde: 1.34 }
+        ].forEach(ar => {
+          zamanli.push({ k: ar.gec, f: t3 => {
+            const w = mesh.localToWorld(tmp.set(ar.lx, guverteY(ar.lx) + .5, ar.lz));
+            puf2({ x: w.x, y: w.y + 1.0, z: w.z, tile: T_YUMUSAK, c: 0xfff4c0, s: 3.6 * ar.b, s2: 9.2 * ar.b, L: .14, add: true, egri: 0, ust: true });
+            e.patlama({ x: w.x, y: w.y, z: w.z }, t3, ar.b * .85);
+            sec?.onArtci?.(ar.b, ar.perde);
+          } });
+        });
+      } });
     },
     gemiPatlamasi(mesh, t, olcek = 1) {
       const m = olcek || 1;

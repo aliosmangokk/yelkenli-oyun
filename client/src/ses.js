@@ -236,6 +236,71 @@ export function sesKur() {
       // 3) Kırılan kalaslar ve yağan kıymık/enkaz
       citirti(z, t + .09, 30, 1.15, { fr: 1450, q: 2.1, tepe: .30, sure: .04 });
     },
+    // Asimetrik "TAK-TAK-TAK" Barut Flaş Patlağı: 25 ms kısa cooldown, keskin barut şaklaması + fiziksel N-dalgası darbesi + kıvılcım
+    barutTak(b = 1, perde = 1, s = 1) {
+      if (s < .04 || !hazir('barutTak', .025)) return;
+      const t = ctx.currentTime, z = zincir(s, { yankiPay: .52, sert: true });
+      const bK = Math.min(2.0, Math.max(.55, b));
+      const pK = Math.min(1.5, Math.max(.7, perde));
+      // 1) Keskin "TAK!" barut tutuşma şaklaması (flaş karesiyle 0 ms senkron)
+      darbe(z, t, { hiz: r(.88, 1.15) * pK, tepe: .72 + bK * .34, fr: 2100 * pK });
+      gurultu_(z, t, { tip: 'bandpass', fr: r(2300, 3100) * pK, frBitis: 540, q: 1.8, tepe: .58 + bK * .22, a: .001, sure: .058 + bK * .02 });
+      // 2) Tok gövde + barut basıncı darbesi
+      yumruk(z, t + .004, { fr: (96 * pK) / Math.sqrt(bK), frBitis: 24, tepe: .62 + bK * .34, sure: .13 + bK * .09 });
+      gurultu_(z, t + .003, { buf: koyuGurultu, fr: 1350 * pK, frBitis: 75, q: .55, tepe: .52 + bK * .32, a: .003, sure: .28 + bK * .28, hiz: .58 });
+      // 3) Kısa kıvılcım / sıcak barut çatırtısı
+      citirti(z, t + .018, 6 + Math.round(bK * 5), .18 + bK * .08, { fr: 2200 * pK, q: 2.6, tepe: .22, sure: .028 });
+    },
+    // Hafif cızırtılı barut / kor yanma sesi (gerilim anı, direkt kritik sonrası kor ve batan enkaz için)
+    barutCizirti(sure = .65, s = 1, siddet = 1) {
+      if (s < .04 || !hazir('barutCizirti', .12)) return;
+      const t = ctx.currentTime, z = zincir(s, { yankiPay: .18 });
+      const S0 = Math.max(.22, Math.min(1.8, sure));
+      const K = Math.max(.25, Math.min(1.25, siddet));
+      // Yumuşak sıcak barut alev hışırtısı
+      gurultu_(z, t, { tip: 'bandpass', fr: r(2600, 3400), frBitis: 1650, q: 1.15, tepe: .16 * K, a: .028, sure: S0 });
+      gurultu_(z, t + .015, { tip: 'highpass', fr: 4200, tepe: .08 * K, a: .035, sure: S0 * .92 });
+      // Organik düzensiz barut / kor çıtırtıları ("cız-çıt-pıt")
+      const adet = Math.min(34, Math.max(8, Math.round(S0 * 24)));
+      let imlec = .01;
+      for (let i = 0; i < adet; i++) {
+        imlec += (S0 / adet) * r(.35, 1.65);
+        if (imlec >= S0) break;
+        const n = ctx.createBufferSource(); n.buffer = gurultu;
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.value = r(2900, 6200); f.Q.value = r(2.6, 5.2);
+        const g = ctx.createGain();
+        const tepe = r(.08, .22) * K * (1 - (imlec / S0) * .55);
+        const u = r(.008, .024);
+        zarf(g, t + imlec, .0008, tepe, u);
+        n.connect(f); f.connect(g); g.connect(z);
+        n.start(t + imlec, r(0, 2.2)); n.stop(t + imlec + u + .02);
+      }
+    },
+    // Dev Barut Deposu İnfilakı: 0 ms flaş şaklaması + çift sub-bas şok dalgası + açık deniz gök gürültüsü + kırılan direkler
+    ambarPatlama(s = 1, buyuk = false) {
+      if (s < .04 || !hazir('ambarPatlama', .08)) return;
+      const t = ctx.currentTime, z = zincir(s, { yankiPay: .88, sert: true });
+      const m = buyuk ? 1.18 : 1;
+      // 1) İlk 0 ms kör edici flaş şaklaması + yırtılan ahşap güverte
+      darbe(z, t, { hiz: .58, tepe: 1.55 * m, fr: 2200 });
+      gurultu_(z, t, { tip: 'bandpass', fr: 2600, frBitis: 380, q: 1.2, tepe: .95 * m, a: .001, sure: .18 });
+      // 2) Göğüs titreten çift sub-bas basınç dalgası (suda genişleyen şok halkasıyla senkron)
+      yumruk(z, t + .006, { fr: 62, frBitis: 18, tepe: 1.42 * m, sure: .42 });
+      yumruk(z, t + .028, { fr: 40, frBitis: 14, tepe: 1.18 * m, sure: .75 });
+      // 3) Uzun yankılı kara barut gök gürültüsü
+      gurultu_(z, t + .008, { buf: koyuGurultu, fr: 1650, frBitis: 44, q: .46, tepe: 1.48 * m, a: .004, sure: 2.5, hiz: .44 });
+      gurultu_(z, t + .06, { buf: koyuGurultu, fr: 230, frBitis: 26, q: .72, tepe: 1.28 * m, a: .03, sure: 3.0, hiz: .26 });
+      // 4) Parçalanan kalaslar + yağan yanan enkaz
+      citirti(z, t + .04, 28, 1.15, { fr: 1550, q: 2.1, tepe: .36, sure: .045 });
+      // 5) Suya düşen sıcak enkaz / kalas şapırtıları
+      for (let i = 0; i < 5; i++) {
+        gurultu_(z, t + .48 + i * r(.08, .16), { tip: 'bandpass', fr: r(480, 920), frBitis: 210, q: 1.8, tepe: .16, a: .006, sure: .18 });
+      }
+    },
+    zincirGum(b = 1, perde = 1, s = 1) {
+      this.barutTak(b, perde, s);
+    },
     // Kalkana çarpan gülle: boğuk, sert darbe.
     kalkan() {
       if (!hazir('kalkan', .06)) return; const t = ctx.currentTime, z = zincir(1, { yankiPay: .35, bozuk: true });

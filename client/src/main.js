@@ -1329,10 +1329,13 @@ ag = agKur({
         } else {
           const S0 = m.sid ? salvolar.get(m.sid) : null;
           if (m.kritik) {
-            fx.kritik(p, T); sarsit(.78, .26);
-            const krF = document.getElementById('kritik-flas');
-            if (krF) { krF.classList.remove('vur'); requestAnimationFrame(() => krF.classList.add('vur')); }
-            if (!S0 || S0.kritikSes++ < 2) ses.kritik();
+            d.sonKritikT = T;
+            if (m.yeniHp <= 0) {
+              d.sonVurusKritik = true;
+              kritikFlasTetikle(false);
+            } else {
+              npcDirektKritikOynat(d, p, S0);
+            }
           }
           if (m.mayin || m.zipkin || m.yanma || m.carpisma) {
             if (m.hasar > 0) {
@@ -1432,7 +1435,10 @@ ag = agKur({
         gulleHavuz.kaynakTemizle(d);
         if (isaretDusman === d) { isaretDusman = null; spaceSaldiriKapat(); }
         const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
+        const kritikSon = !!m.kritik || !!d.sonVurusKritik || (T - (d.sonKritikT || -9) < 0.65);
+        d.sonVurusKritik = false;
         if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
+        else if (kritikSon) npcKritikBatmaOynat(d, patOlcek, m.sonVuranId === ag.id);
         else fx.gemiPatlamasi(d.mesh, T, patOlcek);
         if (m.sonVuranId === ag.id) {
           profil.veri.batirilan++; profil.kaydet(); ekonomiUiGuncelle();
@@ -1441,9 +1447,9 @@ ag = agKur({
             dunyaAtlas?.yenile?.();
           }
           vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
-          sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
+          if (!kritikSon) sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
         }
-        ses.batma(sesG(d.s.x, d.s.z));
+        if (!kritikSon) ses.batma(sesG(d.s.x, d.s.z));
       }
       if (typeof m.bossSayac === 'number') { bossSayac = m.bossSayac; bossSayacUiGuncelle(); }
       return;
@@ -4260,7 +4266,71 @@ function yerelNpcSaldiriUyar(hedefD) {
   }
 }
 
-function batti(d) {
+function kritikFlasTetikle(uzun = false) {
+  const krF = document.getElementById('kritik-flas');
+  if (!krF) return;
+  krF.classList.remove('vur', 'uzun');
+  void krF.offsetWidth;
+  krF.classList.add(uzun ? 'uzun' : 'vur');
+}
+
+function npcDirektKritikOynat(d, p, S0) {
+  const g = sesG(d.s.x, d.s.z);
+  const ilkZincir = !S0 || !S0.kritikZincir;
+  if (S0) S0.kritikZincir = true;
+  if (ilkZincir) {
+    fx.kritik(p, T, d.mesh, {
+      onTak(idx, b, perde) {
+        ses.barutTak(b * .92, perde, g);
+        sarsit(.36 + idx * .14, .14);
+      },
+      onCizirti(sure, sid) {
+        ses.barutCizirti(sure, g * .85, sid);
+      }
+    });
+    ses.barutTak(1.25, 1.05, g);
+    sarsit(.82, .26);
+    kritikFlasTetikle(false);
+  } else {
+    fx.patlama(p, T, 1.45);
+    fx.parla(d.mesh, .10);
+    if (S0.kritikSes++ < 2) ses.barutTak(.9, 1.18, g);
+  }
+}
+
+function npcKritikBatmaOynat(d, patOlcek, benimVurus) {
+  const g = sesG(d.s.x, d.s.z);
+  const bossMu = d.s.tip === 'boss';
+  const buyukMu = d.s.tip === 'buyuk';
+  fx.kritikBatma(d.mesh, T, patOlcek, {
+    onTak(idx, b, perde) {
+      ses.barutTak(b * .88, perde, g);
+      if (benimVurus) {
+        sarsit((.34 + idx * .14) * (bossMu ? 1.25 : 1), .15);
+        if (idx === 0 || idx === 3) kritikFlasTetikle(false);
+      }
+    },
+    onCizirti(sure, sid) {
+      ses.barutCizirti(sure, g * .9, sid);
+    },
+    onFinal() {
+      ses.ambarPatlama(g, bossMu || buyukMu);
+      ses.batma(g * .68);
+      if (benimVurus) {
+        kritikFlasTetikle(true);
+        sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);
+      }
+    },
+    onArtci(b, perde) {
+      ses.barutTak(b * .72, perde, g * .82);
+      if (benimVurus) sarsit(.35, .14);
+    }
+  });
+}
+
+function batti(d, kritikSon = false) {
+  const kritikBitirici = !!kritikSon || !!d.sonVurusKritik || (T - (d.sonKritikT || -9) < 0.65);
+  d.sonVurusKritik = false;
   d.s.hp = 0; d.s.sh = 0; d.s.fitil = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.yavasSure = 0;
   gulleHavuz.kaynakTemizle(d);
   profil.veri.batirilan++;
@@ -4290,10 +4360,13 @@ function batti(d) {
   ekonomiUiGuncelle();
   const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
+  else if (kritikBitirici) npcKritikBatmaOynat(d, patOlcek, true);
   else fx.gemiPatlamasi(d.mesh, T, patOlcek);
   vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
-  sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
-  ses.batma(sesG(d.s.x, d.s.z));
+  if (!kritikBitirici) {
+    sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
+    ses.batma(sesG(d.s.x, d.s.z));
+  }
 
   // Sv.8 İmparatorluk Amiral Boss batırıldığında anında hazine ödülü!
   if (d.s.tip === 'boss') {
@@ -4930,10 +5003,13 @@ function adim(dt) {
             r = 1; fx.parla(d.mesh);
             const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : '#f7ebd0';
             if (tekKritik) {
-              fx.kritik(p, T); sarsit(.78, .26);
-              const krF = document.getElementById('kritik-flas');
-              if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
-              if (!S0 || S0.kritikSes++ < 2) ses.kritik();
+              d.sonKritikT = T;
+              if (d.s.hp <= vurusDmg) {
+                d.sonVurusKritik = true;
+                kritikFlasTetikle(false);
+              } else {
+                npcDirektKritikOynat(d, p, S0);
+              }
             }
             if (hasarMod === 'toplam' && S0) {
               let k = S0.toplam.get(d);
@@ -4986,11 +5062,12 @@ function adim(dt) {
             const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : '#f7ebd0';
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
             if (tekKritik) {
-              fx.kritik(p, T);
-              sarsit(.78, .26);
-              const krF = document.getElementById('kritik-flas');
-              if (krF) { krF.classList.remove('vur'); void krF.offsetWidth; krF.classList.add('vur'); }
-              if (!S0 || S0.kritikSes++ < 2) ses.kritik();
+              d.sonKritikT = T;
+              if (d.s.hp > 0) {
+                npcDirektKritikOynat(d, p, S0);
+              } else {
+                kritikFlasTetikle(false);
+              }
             }
             if (hasarMod === 'toplam' && S0) {
               let k = S0.toplam.get(d);
@@ -5006,7 +5083,7 @@ function adim(dt) {
             }
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             yerelCanCalmaUygula(B, S0, gercek, d.s.hp === 0 && onceki > 0);
-            if (d.s.hp === 0 && onceki > 0) batti(d);
+            if (d.s.hp === 0 && onceki > 0) batti(d, tekKritik);
             if (S0) S0.vurus.set(d, (S0.vurus.get(d) || 0) + 1);
           }
           break;
