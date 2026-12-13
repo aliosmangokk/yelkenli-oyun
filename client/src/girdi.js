@@ -25,6 +25,11 @@ export function girdiKur(cv, kamera, olaylar) {
   });
   addEventListener('mouseup', e => { if (e.button === 2) durum.sagBasili = false; });
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('contextmenu', e => {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+  });
   cv.addEventListener('wheel', e => { e.preventDefault(); if (olaylar.zoom) olaylar.zoom(e.deltaY); }, { passive: false });
   addEventListener('keydown', e => {
     if (e.repeat) return;

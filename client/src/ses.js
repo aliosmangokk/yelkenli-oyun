@@ -19,7 +19,7 @@ export function sesKur() {
       if (typeof kayit.acik === 'boolean') acik = kayit.acik;
       if (typeof kayit.ana === 'number') anaSeviye = Math.max(0, Math.min(1, kayit.ana));
       if (typeof kayit.efekt === 'number') efektSeviye = Math.max(0, Math.min(1, kayit.efekt));
-      if (typeof kayit.ortam === 'number') ortamSeviye = Math.max(0, Math.min(1, kayit.ortam));
+      ortamSeviye = 0; // Arka plan ambiyans sesi kapalı
     }
   } catch {}
   const sesKaydet = () => {
@@ -40,7 +40,7 @@ export function sesKur() {
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -6; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .18;
     ana = ctx.createGain(); ana.gain.value = acik ? anaSeviye : 0; ana.connect(comp); comp.connect(ctx.destination);
     efektGain = ctx.createGain(); efektGain.gain.value = efektSeviye; efektGain.connect(ana);
-    ortamGain = ctx.createGain(); ortamGain.gain.value = ortamSeviye; ortamGain.connect(ana);
+    ortamGain = ctx.createGain(); ortamGain.gain.value = 0; ortamGain.connect(ana);
     const sr = ctx.sampleRate;
 
     // 1. Beyaz gürültü (çatırtı / su / fitil için)
@@ -365,16 +365,8 @@ export function sesKur() {
       a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * seviye));
       a.play().catch(() => {});
     },
-    // Gemi hızına göre canlı rüzgâr + pruva su yarma atmosferini yumuşakça modüle eder
-    ortamGuncelle(hizOran = 0) {
-      if (!ctx || !ruzgarG || !suYarmaG) return;
-      const r0 = Math.max(0, Math.min(1, hizOran));
-      const now = ctx.currentTime;
-      ruzgarF.frequency.setTargetAtTime(220 + r0 * 380, now, 0.25);
-      ruzgarG.gain.setTargetAtTime(0.048 + r0 * 0.068, now, 0.25);
-      suYarmaF.frequency.setTargetAtTime(420 + r0 * 780, now, 0.25);
-      suYarmaG.gain.setTargetAtTime(0.004 + r0 * 0.046, now, 0.25);
-    },
+    // Arka plan ambiyans & güverte gıcırtısı kullanıcı talebiyle kapalı
+    ortamGuncelle() {},
     // Zıpkın fırlatma: keskin çelik vınlama + halat gerilmesi.
     zipkin() {
       if (!hazir('zipkin', .12)) return; const t = ctx.currentTime;
@@ -396,37 +388,8 @@ export function sesKur() {
         o.connect(g); g.connect(ana); o.start(t + i * .09); o.stop(t + i * .09 + .7);
       });
     },
-    // Gemi seyir & dönüş ahşap güverte/gövde gıcırtısı (ortamGain'e bağlı, hareket ettikçe hafif hafif gelir!)
-    gemiGicirti(hizOran = .5, donusOran = 0) {
-      const aralik = donusOran > .15 ? r(2.0, 3.6) : r(3.0, 5.4);
-      if (hizOran < .12 || !hazir('gicirti', aralik)) return;
-      const t = ctx.currentTime;
-      const siddet = Math.min(1, .30 + hizOran * .46 + donusOran * .45);
-      const sure = r(.42, .85);
-      const tabanFr = r(92, 155);
-      const hedef = ortamGain || ana;
-      // 1) Düşük-orta meşe güverte/gövde esneme rezonansı
-      const k1 = ctx.createBufferSource(); k1.buffer = koyuGurultu; k1.playbackRate.value = r(.52, .82);
-      const bp1 = ctx.createBiquadFilter(); bp1.type = 'bandpass'; bp1.Q.value = r(9, 15);
-      bp1.frequency.setValueAtTime(tabanFr, t);
-      bp1.frequency.exponentialRampToValueAtTime(tabanFr * r(.68, 1.38), t + sure * .55);
-      bp1.frequency.exponentialRampToValueAtTime(tabanFr * r(.75, 1.1), t + sure);
-      const g1 = ctx.createGain();
-      zarf(g1, t, sure * .28, .16 * siddet, sure);
-      k1.connect(bp1); bp1.connect(g1); g1.connect(hedef);
-      k1.start(t, Math.random() * 1.5); k1.stop(t + sure + .08);
-
-      // 2) Üst ahşap kalas & halat gerilme gıcırtısı
-      const k2 = ctx.createBufferSource(); k2.buffer = gurultu; k2.playbackRate.value = r(.4, .7);
-      const bp2 = ctx.createBiquadFilter(); bp2.type = 'bandpass'; bp2.Q.value = r(14, 22);
-      const ustFr = tabanFr * r(2.6, 3.5);
-      bp2.frequency.setValueAtTime(ustFr, t + .04);
-      bp2.frequency.exponentialRampToValueAtTime(ustFr * r(.72, 1.24), t + sure * .85);
-      const g2 = ctx.createGain();
-      zarf(g2, t + .04, sure * .22, .058 * siddet, sure * .85);
-      k2.connect(bp2); bp2.connect(g2); g2.connect(hedef);
-      k2.start(t + .04, Math.random() * 1.5); k2.stop(t + sure + .08);
-    },
+    // Gemi seyir & dönüş ahşap gıcırtısı (arka plan ambiyans kapalıyken susar)
+    gemiGicirti() {},
     // Kale gemisi doğuşu / takviye sesi: derin deniz kabarması + savaş borusu / kale çanı rezonansı.
     npcDogus(s = 1, buyuk = false) {
       if (s < .06 || !hazir('npcDogus', .24)) return;

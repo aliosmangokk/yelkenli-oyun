@@ -107,15 +107,12 @@ export function yeminSecimModalKur({ profil, onMuhurlendi, ses }) {
   }
 
   return {
-    get acik() { return acik; },
+    get acik() { return false; },
     ac() {
-      if (profil.veri.ozellikSlotlari?.[0]) {
-        onMuhurlendi?.(profil.veri.ozellikSlotlari[0]);
-        return;
-      }
-      acik = true;
-      arka.classList.add('acik');
-      ciz();
+      // Kaptan Yemini şimdilik kaldırıldığı için seçim ekranı açılmaz; akış doğrudan devam eder.
+      acik = false;
+      arka.classList.remove('acik');
+      onMuhurlendi?.(null);
     },
     kapat() {
       acik = false;
@@ -138,15 +135,12 @@ export function kaptanProfilKur({ profil, digerPanelleriKapat, filoBilgiAl, ses 
   const hudImg = document.getElementById('kp-hud-img');
 
   function hudYenile() {
-    const ilk = ozellikBul(profil.veri.ozellikSlotlari?.[0]);
     if (hudImg) {
-      hudImg.src = ilk ? ilk.logo : '/yemin-ikon/deniz_kurdu.webp';
-      hudImg.alt = ilk ? ilk.ad : 'Kaptan Profili';
+      hudImg.src = '/yemin-ikon/amiral_rodrigo.webp';
+      hudImg.alt = 'Kaptan Geliştirme';
     }
     if (hudBtn) {
-      hudBtn.title = ilk
-        ? `Kaptan Geliştirme · ${ilk.ad} (${ilk.rol})`
-        : 'Kaptan Geliştirme';
+      hudBtn.title = 'Kaptan Geliştirme';
     }
   }
 

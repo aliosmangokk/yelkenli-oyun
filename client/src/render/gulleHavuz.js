@@ -58,6 +58,7 @@ export function gulleHavuzKur(S) {
       muhTip: MUH_DEMIR,
       agir: false,
       barutlu: false,
+      tekSes: false,
       sahip: 'p',
       dusmanAtisi: false,
       sid: 0,
@@ -131,6 +132,7 @@ export function gulleHavuzKur(S) {
     B.muhTip = muhTipBul(B.muhimmat);
     B.agir = !!veri.agir;
     B.barutlu = !!veri.barutlu;
+    B.tekSes = !!veri.tekSes;
     B.sahip = veri.sahip || 'p';
     B.dusmanAtisi = !!veri.dusmanAtisi;
     B.sid = veri.sid || 0;

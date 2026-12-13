@@ -458,7 +458,7 @@ export function egitimKur({
       return;
     }
     if (tip === 'saldiri' && d.adim === 'saldiri') {
-      adimaGec('yemin');
+      adimaGec('buton_barut');
       return;
     }
     if (tip === 'yemin_secildi' && d.adim === 'yemin') {

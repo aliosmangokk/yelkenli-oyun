@@ -159,8 +159,10 @@ export function ozellikSlotlariDogrula(slotlar) {
   return sonuc;
 }
 
+// Kaptan Yemini sistemi şimdilik devre dışı (ileride yenilenerek açılabilir).
+export const KAPTAN_YEMINI_AKTIF = false;
+
 export function ozellikStatHesapla(slotlar) {
-  const dogru = ozellikSlotlariDogrula(slotlar);
   const s = {
     hasarYuzde: 0,
     menzilEk: 0,
@@ -176,6 +178,8 @@ export function ozellikStatHesapla(slotlar) {
     inciXpYuzde: 0,
     gulleTasarruf: 0
   };
+  if (!KAPTAN_YEMINI_AKTIF) return s;
+  const dogru = ozellikSlotlariDogrula(slotlar);
   for (const id of dogru) {
     if (!id) continue;
     const st = OZELLIK_BY_ID[id]?.stat;

@@ -475,6 +475,75 @@ void main(){
   gecitMesh.visible = false;
   S.add(gecitMesh);
 
+  // 3D Liman Giriş Sınırı: Limana giriş çizgisini açık su üzerinde küçük kesikli çizgilerle gösterir (1 draw call, Zero-GC!)
+  const limanCizgiMat = new THREE.MeshBasicMaterial({
+    color: aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false
+  });
+  const limanCizgiMesh = new THREE.Mesh(new THREE.BufferGeometry(), limanCizgiMat);
+  limanCizgiMesh.position.y = 0.62;
+  limanCizgiMesh.renderOrder = 4;
+  limanCizgiMesh.frustumCulled = false;
+  S.add(limanCizgiMesh);
+  let limanCizgiKaraSay = -1;
+
+  function limanGirisCizgisiKur() {
+    const g = haritaCfg.liman?.guvenli;
+    const adaIdx = haritaCfg.liman?.ada ?? 0;
+    const ada0 = haritaCfg.adalar?.[adaIdx];
+    if (!g) { limanCizgiMesh.visible = false; return; }
+    const gx = g.x, gz = g.z, gr = g.r || 74;
+    const ax = ada0 ? ada0[0] : gx, az = ada0 ? ada0[1] : gz, ar = ada0 ? (ada0[2] + 38) : 0;
+    const cizgiBoy = 4.2, cizgiEn = 0.85, adim = 8.4;
+    const verts = [];
+    const parcaEkle = (cx, cz, tx, tz) => {
+      // Yalnız açık su yüzeyindeki çizgileri çiz (adanın üstüne taşmaz)
+      if (karaTestFn(cx, cz, 2.2)) return;
+      const hx = tx * (cizgiBoy * 0.5), hz = tz * (cizgiBoy * 0.5);
+      const nx = -tz * (cizgiEn * 0.5), nz = tx * (cizgiEn * 0.5);
+      const x1 = cx - hx - nx, z1 = cz - hz - nz;
+      const x2 = cx + hx - nx, z2 = cz + hz - nz;
+      const x3 = cx + hx + nx, z3 = cz + hz + nz;
+      const x4 = cx - hx + nx, z4 = cz - hz + nz;
+      verts.push(
+        x1, 0, z1,  x2, 0, z2,  x3, 0, z3,
+        x1, 0, z1,  x3, 0, z3,  x4, 0, z4
+      );
+    };
+    // 1) Ana liman güvenli havuz yayı (ada0+38 dairesinin dışındaki kısım)
+    const n1 = Math.max(24, Math.round((2 * Math.PI * gr) / adim));
+    for (let i = 0; i < n1; i++) {
+      const a = (i / n1) * Math.PI * 2;
+      const cx = gx + Math.cos(a) * gr;
+      const cz = gz + Math.sin(a) * gr;
+      if (ar > 0 && Math.hypot(cx - ax, cz - az) < ar - 0.5) continue;
+      parcaEkle(cx, cz, -Math.sin(a), Math.cos(a));
+    }
+    // 2) Liman adası giriş kuşağı yayı (güvenli havuzun dışındaki kısım)
+    if (ar > 0) {
+      const n2 = Math.max(28, Math.round((2 * Math.PI * ar) / adim));
+      for (let i = 0; i < n2; i++) {
+        const a = (i / n2) * Math.PI * 2;
+        const cx = ax + Math.cos(a) * ar;
+        const cz = az + Math.sin(a) * ar;
+        if (Math.hypot(cx - gx, cz - gz) < gr - 0.5) continue;
+        parcaEkle(cx, cz, -Math.sin(a), Math.cos(a));
+      }
+    }
+    const yeniGeo = new THREE.BufferGeometry();
+    yeniGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    limanCizgiMesh.geometry.dispose();
+    limanCizgiMesh.geometry = yeniGeo;
+    limanCizgiMat.color.setHex(aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a);
+    limanCizgiMesh.visible = verts.length > 0;
+    limanCizgiKaraSay = karaVeri.length;
+  }
+  limanGirisCizgisiKur();
+
   let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
   return {
     digerHaritayiOnYukle() {
@@ -485,6 +554,7 @@ void main(){
       karPoints.visible = !!haritaCfg.karYagisi;
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+      limanGirisCizgisiKur();
     },
     adaListesiAl() {
       return haritaCfg.adalar.map(([x, z, r], i) => {
@@ -562,6 +632,13 @@ void main(){
           }
         }
         karGeo.attributes.position.needsUpdate = true;
+      }
+      // 3D Liman Giriş Çizgileri: 4K ada maskesi gelince bir kez güncellenir ve yumuşak nefes alır
+      if (limanCizgiKaraSay !== karaVeri.length && karaVeri.length >= haritaCfg.adalar.length) {
+        limanGirisCizgisiKur();
+      }
+      if (limanCizgiMesh.visible) {
+        limanCizgiMat.opacity = 0.50 + 0.14 * Math.sin(t * 2.1);
       }
       // 3D Buz Geçidi Portalı
       const bg = haritaCfg.buzGecidi;

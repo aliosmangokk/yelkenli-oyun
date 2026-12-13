@@ -1119,16 +1119,20 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
 
   // Sıkı Bölge Tasması: Map 1 aile gemileri kendi kalesini korur; Map 2 serbestGez NPC'leri tüm 1.200m×1.200m haritada gezer!
   const sinirNpc = HARITA_YARI - 14;
+  if ((E.saldiriSure || 0) > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   // Eşik (pay − 3.5) kaydir'in en dar NPC payının altında: kıyı boyunca kayan gemi ışınlanıp geri dönmez
   karadanCikar(E, npcKaraPay(E), false, dt);
   const bolgeli = !E.serbestGez && Number.isFinite(E.evX) && Number.isFinite(E.evZ);
   const merkezX = Number.isFinite(E.gorevX) ? E.gorevX : E.evX;
   const merkezZ = Number.isFinite(E.gorevZ) ? E.gorevZ : E.evZ;
-  const takipMax = E.rakipKilit ? Math.max(E.takipMax || 165, 220) : (E.takipMax || 165);
+  const kiskirtildi = (E.saldiriSure || 0) > 0 && !E.ateskesHedef;
+  const takipMax = kiskirtildi
+    ? Math.max(E.takipMax || 165, 320)
+    : (E.rakipKilit ? Math.max(E.takipMax || 165, 220) : (E.takipMax || 165));
   const evUzak = bolgeli ? Math.hypot(E.x - merkezX, E.z - merkezZ) : 0;
   const hedefEvUzak = bolgeli && p ? Math.hypot(p.x - merkezX, p.z - merkezZ) : 0;
   const tasmaAsildi = bolgeli && evUzak > takipMax;
-  const hedefBolgede = !bolgeli || (!!p && p.hp > 0 && hedefEvUzak <= takipMax + 15);
+  const hedefBolgede = !bolgeli || kiskirtildi || (!!p && p.hp > 0 && hedefEvUzak <= takipMax + 15);
 
   E.wt = (Number.isFinite(E.wt) ? E.wt : 0) - dt;
   const limanIcindeNpc = limanNpcSinir(E.x, E.z);
@@ -1187,7 +1191,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       const minR = Number.isFinite(E.gorevX) ? 34 : (E.minMenzil || 74);
       const maxR = Math.max(minR + 18, Number.isFinite(E.gorevX) ? 88 : (E.maxMenzil || 158));
       const ed = edNow;
-      const bordaYakin = !tasmaAsildi && hedefBolgede && p && p.hp > 0 && !limanda(p.x, p.z) && ed < (E.rakipKilit ? 190 : 128);
+      const bordaYakin = !E.ateskesHedef && (!tasmaAsildi || kiskirtildi) && hedefBolgede && p && p.hp > 0 && !hedefLimanda && ed < (kiskirtildi ? 290 : E.rakipKilit ? 190 : 128);
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
       const hedefAci = p ? Math.atan2(E.z - p.z, E.x - p.x) : 0;
       // Hikâyeye uygun sakin dairesel kale devriyesi: gemiler rastgele zikzak çizmez, adanın etrafında düzenli yelken açar!
@@ -1225,8 +1229,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       E.wt = cokYakin ? 2.2 : bordaYakin ? 4.2 + rnd() * 2.6 : tasmaAsildi ? Math.max(3.8, Math.min(24, wMes / 9 + 3)) : Math.max(5, Math.min(Number.isFinite(E.gorevX) ? 6 : 28, wMes / 9 + 3)); // görev/eskort merkezi hareketliyse sık tazelenir
     } else {
       const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
-      const gorusR = E.rakipKilit ? Math.max(E.agresifGorus || 155, 290) : (E.agresifGorus || 155);
-      const agresifTakip = !kaciyor && E.serbestGez && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
+      const gorusR = (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
+      const agresifTakip = !kaciyor && !E.ateskesHedef && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
       const gorevAktif = !agresifTakip && E.serbestGez && Number.isFinite(E.gorevX) && Number.isFinite(E.gorevZ);
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
       const bolgeOran = Number.isFinite(E.bolgeOran) ? E.bolgeOran : 0.78;
@@ -1320,7 +1324,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
   const menzil = E.tip === 'boss' ? 160 : E.tip === 'buyuk' ? 108 : E.tip === 'kraken' ? 68 : 104;
   const aileAtesIzin = !E.ateskesHedef;
-  const temelUygun = aileAtesIzin && !tasmaAsildi && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed > 3;
+  const temelUygun = aileAtesIzin && (!tasmaAsildi || kiskirtildi) && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed > 3;
   const uygun = temelUygun && ed < menzil;
   const uygunAtis = temelUygun && ed < menzil + 12;
   if (E.tip === 'tuccar' && E.hp >= E.maxHp) return null;

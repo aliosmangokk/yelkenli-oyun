@@ -358,12 +358,10 @@ export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizl
       <aside class="kk-sol">
         <div class="kk-vitrin portre">
           <span class="kk-v-etiket" data-r="rutbe"></span>
-          ${seciliYemin ? `<span class="kk-v-yemin-rozet">${seciliYemin.logo ? `<img src="${seciliYemin.logo}" alt="">` : ''}${seciliYemin.ad}</span>` : ''}
           <img class="kk-vitrin-img portre-kapla" src="${KAPTAN_PORTRE}" alt="Kaptan Portresi">
           <div class="kk-v-ad"><span data-r="kaptanAd"></span><span class="kk-v-gemi-alt">${durum.gemiAd || GEMI_AD[durum.gemiSinif] || 'Hızlı Korvet'}</span></div>
         </div>
         <div class="kk-kutu" data-r="ozet"></div>
-        <div class="kk-kutu" data-r="yeminKutu">${yeminKutuHTML}</div>
         <div class="kk-kutu" data-r="sicilKutu">${sicilKutuHTML}</div>
       </aside>
       <section class="kk-ana kk-ana-kg">

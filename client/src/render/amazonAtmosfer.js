@@ -247,34 +247,11 @@ void main(){
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
+      // Yalnızca hafif tropikal kuş cıvıltıları (yağmur, yaprak rüzgârı ve gök gürültüsü kapalı)
       sesCtx = new AC();
       anaGain = sesCtx.createGain();
       anaGain.gain.value = 0.0;
       anaGain.connect(sesCtx.destination);
-      pinkBuf = gurultuBufferYap(sesCtx, 5.0, 'pink');
-      brownBuf = gurultuBufferYap(sesCtx, 4.6, 'brown');
-
-      // Hafif yağmur mırıltısı
-      const ySrc = sesCtx.createBufferSource();
-      ySrc.buffer = pinkBuf;
-      ySrc.loop = true;
-      const yLp = sesCtx.createBiquadFilter();
-      yLp.type = 'lowpass'; yLp.frequency.value = 720; yLp.Q.value = 0.5;
-      yagmurGain = sesCtx.createGain();
-      yagmurGain.gain.value = 0.0;
-      ySrc.connect(yLp); yLp.connect(yagmurGain); yagmurGain.connect(anaGain);
-      ySrc.start();
-
-      // Palmiye ve yağmur ormanı yaprak hışırtısı (yumuşak sabit lowpass — sürekli ıslık/ötme yapan LFO bandpass yok)
-      const oSrc = sesCtx.createBufferSource();
-      oSrc.buffer = pinkBuf;
-      oSrc.loop = true;
-      const oFilt = sesCtx.createBiquadFilter();
-      oFilt.type = 'lowpass'; oFilt.frequency.value = 620; oFilt.Q.value = 0.45;
-      yaprakGain = sesCtx.createGain();
-      yaprakGain.gain.value = 0.0;
-      oSrc.connect(oFilt); oFilt.connect(yaprakGain); yaprakGain.connect(anaGain);
-      oSrc.start();
     } catch {}
   }
 
@@ -284,8 +261,7 @@ void main(){
   function sesCarpanAl() {
     const a = typeof sesAyarAl === 'function' ? sesAyarAl() : null;
     if (!a || !a.acik) return 0;
-    const ortamC = (typeof a.ortam === 'number' && a.ortam > 0) ? a.ortam : 0.85;
-    return Math.max(0, Math.min(1.2, (a.ana ?? 0.92) * ortamC));
+    return Math.max(0, Math.min(1.0, (a.ana ?? 0.92) * 0.85));
   }
 
   function gokGurultusuCal(siddet = 0.8, sert = false) {
@@ -346,8 +322,8 @@ void main(){
   function amazonHayvanSesiCal() {
     if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
     const simdi = sesCtx.currentTime;
-    let tip = Math.floor(Math.random() * 7);
-    if (tip === sonKusTip) tip = (tip + 1 + Math.floor(Math.random() * 5)) % 7;
+    let tip = Math.floor(Math.random() * 6);
+    if (tip === sonKusTip) tip = (tip + 1 + Math.floor(Math.random() * 4)) % 6;
     sonKusTip = tip;
 
     if (tip === 0) {
@@ -452,12 +428,8 @@ void main(){
     guncelle(dt, t, odakX, odakZ, aktif, zoom = 1) {
       grup.visible = !!aktif;
       const sesC = aktif ? sesCarpanAl() : 0;
-      if (sesCtx && anaGain && yagmurGain && yaprakGain) {
+      if (sesCtx && anaGain) {
         anaGain.gain.setTargetAtTime(sesC, sesCtx.currentTime, 0.25);
-        if (!aktif || sesC <= 0.005) {
-          yagmurGain.gain.setTargetAtTime(0, sesCtx.currentTime, 0.25);
-          yaprakGain.gain.setTargetAtTime(0, sesCtx.currentTime, 0.25);
-        }
       }
       if (!aktif) { sisOran = 0; return; }
 
@@ -474,22 +446,12 @@ void main(){
       bulutMat.uniforms.uYogunluk.value += (hedefYog - bulutMat.uniforms.uYogunluk.value) * Math.min(1, dt * 1.4);
       const yog = bulutMat.uniforms.uYogunluk.value;
 
-      if (sesCtx && yagmurGain && yaprakGain && sesC > 0.005) {
-        // Belirgin ama yormayan tropikal yağmur sesi + yaprak rüzgârı
-        yagmurGain.gain.setTargetAtTime(saganak ? 0.095 : 0.055, sesCtx.currentTime, 0.3);
-        yaprakGain.gain.setTargetAtTime(saganak ? 0.042 : 0.034, sesCtx.currentTime, 0.35);
-
+      if (sesCtx && anaGain && sesC > 0.005) {
+        // Arka planda yalnızca doğal tropikal kuş sesleri çalar (yağmur / rüzgâr / gök gürültüsü kapalı)
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();
-          kusSesTimer = 9.0 + Math.random() * 11.0;
-        }
-        if (gurultuGecikme > 0) {
-          gurultuGecikme -= dt;
-          if (gurultuGecikme <= 0) {
-            gokGurultusuCal(gurultuSiddet, simsekSertMi);
-            gurultuGecikme = -1;
-          }
+          kusSesTimer = 8.0 + Math.random() * 10.0;
         }
       }
 

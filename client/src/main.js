@@ -3025,8 +3025,15 @@ function gulleEkle(liste, y0, kaynak = null) {
     const mevcutNamlu = namluSayisi(kaynak.mesh, sg);
     topSayi = Math.min(MAX_BORDA_FLASH, Math.max(liste.length, mevcutNamlu || 5));
   }
+  let ilkSesIdx = 0;
+  let minGecikme = Infinity;
+  for (let i = 0; i < liste.length; i++) {
+    const g = Number(liste[i]?.gecikme) || 0;
+    if (g < minGecikme) { minGecikme = g; ilkSesIdx = i; }
+  }
   for (let i = 0; i < liste.length; i++) {
     const B = liste[i];
+    B.tekSes = i === ilkSesIdx;
     if (bordaTamFlash && topSayi > 0) {
       const nIdx = liste.length === 1
         ? Math.floor((topSayi - 1) * 0.5)
@@ -4223,6 +4230,36 @@ function vurusCross(x, y, z, tip = 'normal') {
   setTimeout(() => el.remove(), tip === 'kill' ? 640 : tip === 'kritik' ? 440 : 300);
 }
 
+function yerelNpcSaldiriUyar(hedefD) {
+  if (!hedefD || !hedefD.s) return;
+  const s = hedefD.s;
+  // Ateş edilen NPC ateşkesi kırıp derhal oyuncuya döner ve karşılık verir!
+  s.saldiriSure = Math.max(s.saldiriSure || 0, 22);
+  s.rakipKilit = true;
+  s.ateskesHedef = false;
+  s.wt = 0;
+  if ((s.cd || 0) > 0.35) s.cd = 0.35;
+  // Aynı aileden yakındaki diğer NPC gemileri de yardıma koşup oyuncuya ateş açar!
+  const aileId = hedefD.aileId;
+  if (!aileId) return;
+  const YARDIM_MENZIL = 290;
+  for (const d2 of dusmanlar) {
+    if (d2 === hedefD || !d2.s || d2.s.hp <= 0 || d2.aileId !== aileId) continue;
+    const mesDosta = Math.hypot(d2.s.x - s.x, d2.s.z - s.z);
+    const mesOy = Math.hypot(d2.s.x - oyuncu.x, d2.s.z - oyuncu.z);
+    if (mesDosta <= YARDIM_MENZIL || mesOy <= YARDIM_MENZIL) {
+      const yeniKiskirt = (d2.s.saldiriSure || 0) <= 0;
+      d2.s.saldiriSure = Math.max(d2.s.saldiriSure || 0, 20);
+      d2.s.rakipKilit = true;
+      d2.s.ateskesHedef = false;
+      if (yeniKiskirt) {
+        d2.s.wt = 0;
+        if ((d2.s.cd || 0) > 0.45) d2.s.cd = 0.45;
+      }
+    }
+  }
+}
+
 function batti(d) {
   d.s.hp = 0; d.s.sh = 0; d.s.fitil = 0; d.s.yanmaSure = 0; d.s.yanmaTik = 0; d.s.sonYanma = 0; d.s.yavasSure = 0;
   gulleHavuz.kaynakTemizle(d);
@@ -4607,7 +4644,7 @@ function adim(dt) {
         const battiN = hasarVer(d.s, dmgOtoN);
         const battiO = hasarVer(oyuncu, dmgNtoO);
         oyuncu.sonHasarSure = 0;
-        if ((d.s.cd || 0) > 0.35) d.s.cd = 0.35;
+        yerelNpcSaldiriUyar(d);
         hasarEkrana(`💥 -${dmgOtoN}`, d.s.x, d.mesh.position.y + 18, d.s.z, { renk: '#ffb25c' });
         hasarEkrana(`💥 -${dmgNtoO}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
         ses.isabet(1); sarsit(0.52, 0.22);
@@ -4819,7 +4856,15 @@ function adim(dt) {
     if (gorunurTest(B.ox, B.oz)) {
       fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek, true);
       namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, (B.agir ? 3.2 : 2.2) * 1.35, .18);
-      const v = sesG(B.ox, B.oz); if (v > .02) ses.top(v, true);
+      if (B.tekSes) {
+        const k = B.kaynak;
+        const simdiSes = performance.now();
+        if (!k || simdiSes - (k._sonTopSesMs || 0) >= 240) {
+          if (k) k._sonTopSesMs = simdiSes;
+          const v = sesG(B.ox, B.oz);
+          if (v > .02) ses.top(v, true);
+        }
+      }
     }
   }
   // Kalan borda toplarının (maks 8) senkron flash dalgası (0 GC)
@@ -4917,6 +4962,7 @@ function adim(dt) {
         }
         r = isabet(d.s, p.x, p.z, npcVurusDmg, B.muhimmat, B.zirhDelme || 0, true, 'oyuncu');
         if (r) {
+          yerelNpcSaldiriUyar(d);
           const yaziY = d.mesh.position.y + (d.s.tip === 'boss' ? 24 : d.s.tip === 'buyuk' ? 20 : 17.5);
           const S0 = salvolar.get(B.sid);
           if (r === 2) {
@@ -5042,6 +5088,7 @@ function adim(dt) {
           const onceki = d.s.hp;
           const mayinDmg = hasarSapma(AYAR.ficiHasar);
           const bitti = hasarVer(d.s, mayinDmg);
+          yerelNpcSaldiriUyar(d);
           d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh, .22);
           hasarEkrana(`MAYIN -${mayinDmg}`, d.s.x, d.mesh.position.y + 18, d.s.z, { renk: '#ff7840' });
           vurusCross(d.s.x, d.mesh.position.y + 5, d.s.z, 'kritik');
@@ -5120,6 +5167,7 @@ function adim(dt) {
         s.turn = (s.turn || 0) * batisDonusK;
       }
     } else {
+      s.rakipKilit = (s.saldiriSure || 0) > 0;
       s.ateskesHedef = !aileNpcAtesAcabilirMi(d.aileId || '', profil.veri.aileItibar, s.saldiriSure || 0);
       const onceki = s.hp, istek = dusmanAdim(s, oyuncu, dt);
       if (s.sonYanma > 0) {

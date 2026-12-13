@@ -146,7 +146,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Çift direkli, hızlı manevra ve çevik dönüşler için başlangıç savaş korveti. 750 Can · 4 Zırh · 16 top yuvası (6+6+4) · +2m Menzil.'
   },
   {
-    id: 'agir_bric', ad: 'Ağır Briç Fırkateyn', sinif: 'Sv.7 · Altın Savaş Fırkateyni', gerekSv: 7,
+    id: 'agir_bric', ad: 'Ağır Briç Fırkateyn', sinif: 'Altın Savaş Fırkateyni', gerekSv: 1,
     para: 'altin', fiyat: 6500, maxHp: 1100, zirh: 6, olcek: 1.12, govdeUzunluk: 1.04,
     solKap: 9, sagKap: 9, onKap: 4, toplamKap: 22,
     hizEk: 8, donusEk: 10, hasarC: 1.00, menzilEk: 3,
@@ -171,7 +171,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Map 1 Tüccarı\'nın Altın ile alınan en güçlü ara savaş fırkateyni! 1.100 Can · 6 Zırh · 22 top yuvası (9+9+4) · +3m Menzil · Sv.7.'
   },
   {
-    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Sv.3 · Ağır İnci Kalyonu', gerekSv: 12,
+    id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Ağır İnci Kalyonu', gerekSv: 1,
     para: 'inci', fiyat: 450, maxHp: 1200, zirh: 7, olcek: 1.18, govdeUzunluk: 1.04,
     solKap: 10, sagKap: 10, onKap: 4, toplamKap: 24,
     hizEk: 6, donusEk: 7, hasarC: 1.00, menzilEk: 4,
@@ -197,7 +197,7 @@ export const GEMI_MODELLERI = [
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
-    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
+    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
     para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -225,7 +225,7 @@ export const GEMI_MODELLERI = [
   },
   // <<<ANA_ELIT_BITIS>>>
   {
-    id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.24, govdeUzunluk: 1.22,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -255,7 +255,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -285,7 +285,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.24, govdeUzunluk: 1.26,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -315,7 +315,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Buzul çeliği zırhlı uzun mızrak pruvalı 3D gövdesi, yükselen pruva flaması ve kristal Buz Ejderha sancağıyla kuzey denizlerinin efsanevi elit savaş gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'lotus_ozel', ad: 'Lotus', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'lotus_ozel', ad: 'Lotus', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -345,7 +345,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Zırhlı siyah uzun pruva 3D gövdesi, dev İmparator Tacı yelkenleri ve zümrüt-altın Lotus özel sancağıyla seçkin koleksiyon kalyonu · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'mor_kraken', ad: 'Mor Kraken', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'mor_kraken', ad: 'Mor Kraken', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -375,7 +375,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Sv.7 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2200, maxHp: 1750, zirh: 10, olcek: 1.32, govdeUzunluk: 1.24,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -402,7 +402,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Sv.6 · Özel Koleksiyon', koleksiyon: true, gerekSv: 18,
+    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2000, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
