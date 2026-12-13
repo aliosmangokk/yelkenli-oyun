@@ -1,5 +1,7 @@
 # Kaptan Kart Sistemi — Devir Belgesi (AntiGravity / sonraki ajan için)
 
+> **Kullanıcı kararları (2026-12-13):** Oyun toplam **50 seviye** (`OYUN_MAX_SEVIYE`, `shared/sim.js`); her seviye 1 geliştirme puanı. Kaptan Geliştirme'de **mühür yuvaları yok** ve mühür kartları stata katılmaz (`kartVeKaptanStat`). Aşama adları kaldırıldı → **Seviye 1 … Seviye 9**. **Başlangıç Çekilişi şimdilik kapalı** (oyuna girişte açılmaz). Aşağıdaki "3 Kaptan Mührü" anlatımı eskidir.
+
 Durum: **TASLAK, oyuna bağlı değil.** Kurallar, arayüz ve görseller hazır; ayrı bir önizleme sayfasında çalışıyor.
 Önizleme: `npx vite` (client) → `http://localhost:5174/kaptan-kart-sistemi.html` (port doluysa 5175).
 Bir sekmeyi doğrudan açmak için sayfa adresinin sonuna ekle: `#gemi`, `#kaptan`, `#kazan`.
@@ -16,8 +18,9 @@ Proje kuralları geçerli: `AGENTS.md`. Hasar, can, hız gibi bir sayıya dokunm
 | `client/src/kaptanKart/tema.css` | **Bütün görünüm.** Renkler, yazı tipleri, çerçeveler, yerleşim, animasyonlar. 7 bölüm, başında içindekiler. | **Evet** |
 | `client/src/kaptanKart/varliklar.js` | **Bütün görsel yolları.** Çerçeveler, ikonlar, gemi resimleri, portre. `temaUygula()` bunları CSS değişkeni yapar (`--kk-panel` vb.). | **Evet** |
 | `client/src/kaptanKart/arayuz.js` | HTML yapısı ve tıklama olayları. 4 bölüm: `baslangicCiz`, `gemiProfiliCiz`, `kaptanGelistirmeCiz`, `kazanCiz`. | Yalnız yerleşim değişirse |
+| `client/src/kaptanKart/ses.js` | **Gerçek korsan foley ses motoru.** Web Audio `AudioBuffer` (sıfır elektronik osilatör): `tik`, `muhur`, `yukselt`, `tamamla`, `sikke`, `hazine`. | Yalnız yeni ses eklenecekse |
 | `client/kaptan-kart-sistemi.html` | Önizleme sayfası. Durumu `localStorage` (`kaptan-kart-onizleme`) içinde tutar. | Hayır |
-| `client/public/kaptan-kart/` | Görseller: `flow/` (Google Flow 4K tasarımından kesilen çerçeveler), `ikon/`, `gemi/` | Yeni görsel buraya |
+| `client/public/kaptan-kart/` | Görseller ve sesler: `flow/` (8K Amiral Rodrigo sahne/kart/düğme parçaları), `ikon/` (1:1 Flow bronz kabartma ikonlar), `gemi/` (temiz kesim gemiler), `ses/` (foley kayıtları) | Yeni görsel/ses buraya |
 | `client/ozellik-kart-onizleme.html` | Eski önizleme; artık yeni sayfaya yönlendiriyor. Silinebilir. | — |
 
 ### Tasarımı hızlı değiştirmek
@@ -54,7 +57,7 @@ Proje kuralları geçerli: `AGENTS.md`. Hasar, can, hız gibi bir sayıya dokunm
   - Barut Lordu: top hasarı +%7
   - Fırtına Kanadı: seyir hızı +%7
   - Demir Gövde: hasar önleme +%7
-- Başlangıç: 6 kart açılır, 1 seçilir. Oran kart başına **S 10 · A 20 · B 30 · C 40**.
+- Başlangıç: 6 kart açılır, 1 seçilir. Oran kart başına **S 1.5 · A 8.5 · B 25 · C 65** (6 kartta S görme olasılığı ~%8.7 — gerçek nadirlik).
   - Kopya çıkmaz; bir kademe boşalırsa alt kademeye iner.
   - İlk yeniden çekiliş ücretsiz, sonrakiler **750 İnci**.
 - Kartlar **gemiye** takılır (kaptana değil):
@@ -62,24 +65,28 @@ Proje kuralları geçerli: `AGENTS.md`. Hasar, can, hız gibi bir sayıya dokunm
   - Aynı kart bir gemide 1 kez; bir gemide en fazla **2 S**.
 - Doğrulama: `gemiYuvaDogrula(sinif, yuvalar)` → `{tamam, hata}`. Sunucu bunu kullanmalı.
 
-### Kaptan geliştirme
-- Kaptan **1 → 50 seviye**. Her seviye 1 puan verir; Sv.50 = 50 puan.
-- 9 aşamanın hepsi baştan açık. Bir aşama en fazla **7** puan alır.
-  - 9 × 7 = 63 > 50, yani oyuncu hepsini dolduramaz, seçim yapar.
-- **50 puan nereye basılırsa basılsın toplam güç = %10** (`KAPTAN_TAM_GUC`).
-  - Puan başı değer `0.2 / GUC_AGIRLIK[alan]` ile hesaplanır, böylece her puan aynı güce denk gelir.
+### Kaptan geliştirme & 3 Kaptan Mührü (Yemin Yuvaları)
+- Kaptan **1 → 50 seviye**. Her seviye 1 Geliştirme Puanı verir; Sv.50 = 50 puan.
+- **9 yeteneğin** hepsi baştan açık. Bir yetenek en fazla **6. seviyeye** çıkar (`ASAMA_MAX = 6`).
+- **İvmeli puan bedeli (`ASAMA_PUAN_BEDEL = [1, 2, 3, 4, 6, 8]`):** Sv.1 = 1 puan, Sv.2 = 2, Sv.3 = 3, Sv.4 = 4, Sv.5 = 6, Sv.6 = 8 puan (tek yeteneği 6/6 yapmak = **24 puan**; Sv.50'deki 50 puanla en fazla 2 yetenek tam 6/6 veya dengeli dağılım yapılır).
+- **Dişe dokunur değerler (`puanBasi`):** Her seviye **+%1** (Top Hasarı, Gövde Canı, Seyir Hızı, Kritik Şansı, Hasar Önleme), **Tamir +%2**, **Menzil +1.5 m** (6. seviyede sırasıyla +%6 / +%12 / +9 m).
+- **3 Kaptan Mührü (Portre altında yan yana, fare ile önizleme kartı):**
+  1. **1. Açılış Mührü · Unutulmuşların Adası (`map1` · Amiral Rodrigo):** Oyun başlangıcındaki 6 kartlık Başlangıç Çekilişi'nden seçilen yetenek doğrudan buraya mühürlenir.
+  2. **2. Kuzey Mührü · Donmuş Kuzey (`map2` · Magnus Eisenbart):** Oyuncu sonraki haritaya geçip ilk kez limana girince kilit açılma efekti + sağ tarafta **"Yeni Liman Açıldı"** görev bildirimi ("ZINK!") kazanılır → çekiliş tekrarlanır → seçilen yetenek 2. Mühür yuvasına eklenir.
+  3. **3. Demir Taç Mührü · Demir Taç Suları (`map3` · Demir Taç):** 3. haritanın limanına ilk girişte aynı kilit açılma efekti + sağ görev bildirimi → çekiliş tekrarlanır → seçilen yetenek 3. Mühür yuvasına eklenir.
+- **Özellik cinsi standardı:** Aynı özellik cinsi tek ikon kullanır (`STAT_IKON`); renk cinsi belirtir (Saldırı kırmızı · Hız/Dönüş mavi · Savunma/Can/Tamir yeşil · Ekonomi altın), dış çerçeve/rozet kademeyi (`S/A/B/C`) belirtir. Stat yazıları oyunun `Georgia` serif (`tabular-nums`) puntosundadır.
 
-| Aşama | Alan | Puan başı | 7 puanda |
+| Aşama | Alan | Seviye başı | 6. seviyede (24 puan) |
 |---|---|---|---|
-| Miço | Gövde canı | +%0.2 | +%1.4 |
-| Denizci | Tamir | +%0.8 | +%5.6 |
-| Topçu Başı | Top hasarı | +%0.2 | +%1.4 |
-| Reis | Seyir hızı | +%0.4 | +%2.8 |
-| Kaptan | Kritik şansı | +%0.5 | +%3.5 |
-| Kıdemli Kaptan | Gövde canı | +%0.2 | +%1.4 |
-| Korsan Beyi | Top hasarı | +%0.2 | +%1.4 |
-| Filo Amirali | Hasar önleme | +%0.2 | +%1.4 |
-| Efsane Amiral | Menzil | +0.8 m | +5.6 m |
+| Miço | Gövde canı | +%1 | +%6 |
+| Denizci | Tamir | +%2 | +%12 |
+| Topçu Başı | Top hasarı | +%1 | +%6 |
+| Reis | Seyir hızı | +%1 | +%6 |
+| Kaptan | Kritik şansı | +%1 | +%6 |
+| Kıdemli Kaptan | Gövde canı | +%1 | +%6 |
+| Korsan Beyi | Top hasarı | +%1 | +%6 |
+| Filo Amirali | Hasar önleme | +%1 | +%6 |
+| Efsane Amiral | Menzil | +1.5 m | +9 m |
 
 - Doğrulama: `kaptanDagilimDogrula(seviye, dagilim)`.
 - Stat: `kaptanStat(dagilim)`.
@@ -99,8 +106,8 @@ Proje kuralları geçerli: `AGENTS.md`. Hasar, can, hız gibi bir sayıya dokunm
 Kaptan değerlerini değiştirmek için ağırlığı ya da `KAPTAN_TAM_GUC`'u değiştir; tablo kendiliğinden yeniden hesaplanır.
 
 ### Kazan (ad geçici: Kara Bakır Kazanı)
-- Ödül oranları: S %1 · A %4 · B %10 · C %15 · Mühür Tozu ×10 %30 · 1.500 Altın %40.
-- 40 karıştırmada A veya S gelmezse 40. karıştırma A+ olur (%20 S).
+- Ödül oranları: S %0.5 · A %3 · B %11.5 · C %15 · Mühür Tozu ×10 %30 · 1.500 Altın %40.
+- 50 karıştırmada A veya S gelmezse 50. karıştırma A+ olur (%10 S).
 - Bedel: 1 Kazan Anahtarı ya da 120 İnci.
 - `kazanKaristir(sayac)` → `{t, kart, sayac}`.
 

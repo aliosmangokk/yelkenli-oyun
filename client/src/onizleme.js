@@ -1,3 +1,4 @@
+import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
@@ -215,8 +216,7 @@ const cInputs = {
   govde: document.getElementById('c-govde'),
   guverte: document.getElementById('c-guverte'),
   serit: document.getElementById('c-serit'),
-  susleme: document.getElementById('c-susleme'),
-  direk: document.getElementById('c-direk')
+  susleme: document.getElementById('c-susleme')
 };
 function boyaKontrolleriniEsitle() {
   for (const [k, inp] of Object.entries(cInputs)) {
@@ -427,9 +427,9 @@ function govdeButonlariBagla(kap, tripoMu = false) {
     const gt = GOVDE_TIPLERI.find(x => x.id === btn.dataset.govde);
     durum.govdeTip = btn.dataset.govde;
     durum.aktifSablonId = null;
-    if (tripoMu) glbOzelBoyaAktif = false;
-    if (gt?.boya && !durum.paletId) {
-      durum.boya = { bitis: durum.boya.bitis || 'eskitme', ...gt.boya };
+    if (tripoMu) glbOzelBoyaAktif = Boolean(gt?.glbGovde?.segmentli);
+    if (gt?.boya && (!durum.paletId || gt?.glbGovde?.segmentli)) {
+      durum.boya = { bitis: durum.boya.bitis || 'lake', ...gt.boya };
       boyaKontrolleriniEsitle();
     }
     govdeBarCiz();

@@ -1,8 +1,9 @@
 import { aktifHaritaAl } from '../../shared/sim.js';
 import {
-  AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri
+  AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
 } from '../../shared/ekipman.js';
 import { inciTopGorselAl, INCI_TOP_RENK } from './envanter.js';
+import { altinIkonHTML, inciIkonHTML } from './paraIkon.js';
 
 // Kilitli 6 Top Özelliği (Tam Sıralama: İsabet · Kritik Şansı · Menzil · Kritik Hasar · Doldurma Süresi · Zırh Delme)
 const DEMIRCI_STAT_DEF = [
@@ -14,13 +15,67 @@ const DEMIRCI_STAT_DEF = [
   { ad: 'Zırh Delme',      f: t => `%${t.zirhDelme.toFixed(1)}` }
 ];
 
-// Otomatik Liman Ekranı & 🔨 Demirci (Seçenek 1: Soldan Sağa 1 → 5 Gelişim Yolu)
-export function limanPanelKur({
+// Antik-altın çizgi amblemler (kişi portresi gelene kadar kişi kartında ve bina noktasında kullanılır)
+const AMBLEM = {
+  demirci: `<svg class="amblem" viewBox="0 0 64 64" fill="none" stroke="#f2cf7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30h30c0 6-4 9-10 10v6h8v6H18v-6h8v-6c-9-1-14-5-16-10z" fill="rgba(242,207,126,.12)"/><path d="M40 30h12l-4 5h-8"/><path d="M34 8l12 12M30 18l8-8 6 6-8 8z" fill="rgba(242,207,126,.18)"/><path d="M36 22L22 36" stroke-width="3.2"/></svg>`,
+  tuccar: `<svg class="amblem" viewBox="0 0 64 64" fill="none" stroke="#f2cf7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8v44M18 54h28M14 16h36"/><path d="M14 16L6 34h16zM50 16l-8 18h16z" fill="rgba(242,207,126,.14)"/><path d="M6 34c2 5 14 5 16 0M42 34c2 5 14 5 16 0"/><circle cx="32" cy="8" r="3" fill="#f2cf7e"/></svg>`,
+  depo: `<svg class="amblem" viewBox="0 0 64 64" fill="none" stroke="#f2cf7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10v38M18 22h28M12 34c3 11 10 17 20 17s17-6 20-17" fill="rgba(242,207,126,.1)"/><circle cx="32" cy="14" r="4" fill="#f2cf7e"/></svg>`,
+  kazan: `<svg class="amblem" viewBox="0 0 64 64" fill="none" stroke="#f2cf7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26c-2 18 6 28 18 28s20-10 18-28z" fill="rgba(110,235,120,.16)"/><ellipse cx="32" cy="26" rx="18" ry="5" fill="rgba(130,255,110,.26)"/><path d="M22 54l-4 5M42 54l4 5M26 16c0-4 4-4 4-8M36 18c0-3 3-3 3-7"/></svg>`,
+  gorev: `<svg class="amblem" viewBox="0 0 64 64" fill="none" stroke="#f2cf7e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10h30c4 0 6 3 6 6v32c0 4 2 6 6 6H22c-4 0-6-2-6-6z" fill="rgba(242,207,126,.12)"/><path d="M16 10c-4 0-6 3-6 6h6M24 22h20M24 30h20M24 38h14"/></svg>`
+};
+// Kişi portreleri (Google Flow 4K → 720×960 webp). yuz: yuvarlak noktadaki yüz kırpması (background-position)
+const PORTRE = {
+  demirci: { src: '/liman-portre/demirci.webp', yuz: '50% 12%' },
+  tuccar: { src: '/liman-portre/tuccar.webp', yuz: '44.5% 26%' },
+  rodrigo: { src: '/yemin-ikon/amiral_rodrigo.webp', yuz: '44.5% 29%' }
+};
+const halkaHTML = k => {
+  const p = PORTRE[k.portre];
+  if (p) return `<span class="lp-halka foto" style="background-image:url(${p.src});background-position:${p.yuz};background-size:222% auto"></span>`;
+  // Magnus (Map 2): görev vericinin çizim portresi
+  if (k.portre === 'magnus') return `<span class="lp-halka foto"><svg class="yuz" viewBox="58 62 124 124"><use href="#gvpPortre" width="240" height="300"/></svg></span>`;
+  return `<span class="lp-halka">${AMBLEM[k.id] || ''}</span>`;
+};
+// Haritaya göre limandaki kişiler (x, y: liman görselindeki bina konumu, %)
+const LIMAN_KISILERI = {
+  map1: {
+    oran: 3765 / 1574,
+    kisiler: [
+      { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 54.5, y: 21, portre: 'rodrigo' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 56, y: 44, portre: 'tuccar' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72 },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54 }
+    ]
+  },
+  map2: {
+    oran: 3706 / 2035,
+    kisiler: [
+      { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 21, y: 26, portre: 'magnus' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 47, y: 42, portre: 'tuccar' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74 },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58 }
+    ]
+  }
+};
+const TUCCAR_KISI = {
+  ad: 'Tüccar', is: 'Alım · Satım', baslik: 'Tüccarın Vitrini',
+  soz: '"Sandığımda ne varsa senin olabilir kaptan… yeter ki keseni şıngırdat."'
+};
+const DEMIRCI_KISI = {
+  ad: 'Demirci', is: 'Top Ustası', baslik: 'İnci Top Yükseltme',
+  soz: '"Topunu örsüme getir, inciyi de unutma. Bir sonraki seviyeye ben dövüp çıkarırım."'
+};
+
+// Liman Merkezi (tek ekran) + 🔨 Demirci kişi sayfası (solda kişi, sağda 1 → 5 gelişim yolu)
+export function limanPanelKur({ marketAc, tuccarVitrin,
   profil,
   env,
   tersaneAc,
   gorevAc,
   envanterAc,
+  kazanAc,
   sesYukselt,
   sesPanel,
   bildir,
@@ -40,6 +95,22 @@ export function limanPanelKur({
   const statIzgaraEl = document.getElementById('lp-stat-izgara');
   const aksBandEl = document.getElementById('lp-aksiyon');
   const tooltipEl = document.getElementById('lp-tooltip');
+  const adaKutuEl = document.getElementById('lp-ada-kutu');
+  const noktalarEl = document.getElementById('lp-noktalar');
+  const altin2El = document.getElementById('lp-altin2');
+  const inci2El = document.getElementById('lp-inci2');
+  const geriBtn = document.getElementById('lp-geri-btn');
+  const npcPortreEl = document.getElementById('lp-npc-portre');
+  const npcAdEl = document.getElementById('lp-npc-ad');
+  const npcIsEl = document.getElementById('lp-npc-is');
+  const npcSozEl = document.getElementById('lp-npc-soz');
+  const yolIzEl = document.getElementById('lp-yol-iz');
+  const npcBaslikEl = document.getElementById('lp-npc-baslik');
+  const vitrinEl = document.getElementById('lp-vitrin');
+  let sonVitrinHtml = '';
+  let gorunum = 'merkez'; // 'merkez' | 'demirci' | 'tuccar'
+  let donusBekliyor = false; // Market / Görev / Envanter kapanınca limana geri dön
+  let noktaHarita = '';
 
   let acik = false;
   let seciliSv = 1;
@@ -95,7 +166,7 @@ export function limanPanelKur({
       </div>
       <div class="lp-tt-alt">
         ${sv < AKTIF_MAX_INCI_TOP_SV
-          ? `Sonraki Seviye (${sv + 1}. Sv): <b>💎 ${sonrakiMaliyet.toLocaleString('tr-TR')} İnci</b>`
+          ? `Sonraki Seviye (${sv + 1}. Sv): <b class="para-deger">${inciIkonHTML(15)}<span>${sonrakiMaliyet.toLocaleString('tr-TR')} İnci</span></b>`
           : `<b style="color:#ffe28a">★ Aktif En Yüksek Seviye</b>`}
       </div>
     `;
@@ -114,9 +185,87 @@ export function limanPanelKur({
     return (sonAkis && sv === sonAkis.hedefSv && (Date.now() - sonAkis.ts <= 1450)) ? ' hedef-parla' : '';
   }
 
+  function noktalariCiz(hid) {
+    if (!noktalarEl || noktaHarita === hid) return;
+    noktaHarita = hid;
+    const tanim = LIMAN_KISILERI[hid] || LIMAN_KISILERI.map1;
+    adaKutuEl?.style.setProperty('--oran', String(tanim.oran));
+    noktalarEl.innerHTML = tanim.kisiler.map(k => `
+      <button type="button" class="lp-nokta" data-lp-kisi="${k.id}" style="left:${k.x}%;top:${k.y}%" aria-label="${k.ad} · ${k.is}">
+        ${halkaHTML(k)}
+        <span class="lp-etiket">${k.ad}<small>${k.is}</small></span>
+      </button>`).join('');
+    noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => b.addEventListener('click', () => kisiSec(b.dataset.lpKisi)));
+  }
+
+  function gorunumAyarla(yeni) {
+    gorunum = yeni;
+    overlay?.classList.toggle('npc', gorunum !== 'merkez');
+    overlay?.classList.toggle('npc-tuccar', gorunum === 'tuccar');
+    tooltipGizle();
+  }
+
+  function kisiSayfasi(id, kisi) {
+    if (npcPortreEl) npcPortreEl.innerHTML = `<img src="${PORTRE[id].src}" alt="${kisi.ad}" draggable="false">`;
+    if (npcAdEl) npcAdEl.textContent = kisi.ad;
+    if (npcIsEl) npcIsEl.textContent = kisi.is;
+    if (npcSozEl) npcSozEl.textContent = kisi.soz;
+    if (yolIzEl) yolIzEl.textContent = `Liman › ${kisi.ad}`;
+    if (npcBaslikEl) npcBaslikEl.textContent = kisi.baslik;
+    gorunumAyarla(id);
+    sesPanel?.('panel');
+    ciz();
+  }
+
+  // Mevcut bir pencereyi açar; pencere kapanınca liman ekranına geri dönülür
+  function pencereAc(ac) {
+    if (!ac) return;
+    acKapa(false);
+    donusBekliyor = true;
+    ac();
+  }
+
+  function kisiSec(id) {
+    if (id === 'demirci') return kisiSayfasi('demirci', DEMIRCI_KISI);
+    if (id === 'tuccar') return tuccarVitrin ? kisiSayfasi('tuccar', TUCCAR_KISI) : pencereAc(tersaneAc);
+    // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır (Tüccar gibi); kapanınca liman ekranı yerinde durur
+    if (id === 'gorev') { tooltipGizle(); return gorevAc?.({ limandan: true }); }
+    if (id === 'kazan') return pencereAc(kazanAc);
+    pencereAc(id === 'depo' ? envanterAc : null);
+  }
+
+  function vitrinCiz() {
+    if (!vitrinEl) return;
+    const kartlar = (tuccarVitrin?.() || []).map(k => {
+      const gorsel = k.gorsel
+        ? `<div class="lp-vk-gorsel"><span class="lp-vk-cerceve"><img src="${k.gorsel}" alt="" draggable="false"></span></div>`
+        : `<div class="lp-vk-gorsel ikon">${k.ikon || ''}</div>`;
+      const fiyatIkon = k.fiyat === 'Başlangıç'
+        ? ''
+        : k.para === 'inci'
+        ? inciIkonHTML(16)
+        : k.para === 'sikke'
+        ? '🗡️'
+        : altinIkonHTML(16);
+      return `<button type="button" class="lp-vk" data-lp-market="${k.sekme}" style="--renk:${k.renk || '#f2cf7e'}">
+        ${gorsel}
+        <span class="lp-vk-kat">${k.baslik}</span>
+        ${k.kilit ? `<span class="lp-vk-kilit">🔒 ${k.kilit}</span>` : ''}
+        <span class="lp-vk-alt"><span><small>${k.etiket}</small><b>${k.ad}</b></span><span class="lp-vk-fiyat${k.para === 'inci' ? ' inci' : ''}">${fiyatIkon}<span>${k.fiyat}</span></span></span>
+      </button>`;
+    }).join('');
+    const html = `<div class="lp-vitrin-izgara">${kartlar}</div>
+      <div class="lp-vitrin-alt"><p>Bir rafa tıkla, Tüccar o malları önüne sersin.</p><button type="button" class="lp-market-btn" data-lp-market="gemiler">${altinIkonHTML(17)}<span>Tüm Malları Gör</span></button></div>`;
+    if (html === sonVitrinHtml) return; // gemi resmi gelene kadar her karede yeniden çizme
+    sonVitrinHtml = html;
+    vitrinEl.innerHTML = html;
+    vitrinEl.querySelectorAll('[data-lp-market]').forEach(b => b.addEventListener('click', () => pencereAc(() => marketAc?.(b.dataset.lpMarket))));
+  }
+
   function haritaBaslikGuncelle() {
     const map2 = aktifHaritaAl() === 'map2';
-    if (bgImg) bgImg.src = map2 ? '/map2/liman1_buzul_tersanesi.webp' : '/unutulmuslar/flow4k/flow_l_kita.webp';
+    noktalariCiz(map2 ? 'map2' : 'map1');
+    if (bgImg) { const yeniSrc = map2 ? '/map2/liman1_buzul_tersanesi.webp' : '/unutulmuslar/flow4k/flow_l_kita.webp'; if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc; }
     if (armaEl) armaEl.textContent = map2 ? '❄️' : '⚓';
     if (adEl) adEl.textContent = map2 ? 'Buzul Kraliyet Limanı' : 'Başkent Tersanesi Limanı';
     if (altEl) altEl.textContent = map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
@@ -129,6 +278,10 @@ export function limanPanelKur({
     const inci = Math.floor(profil?.veri?.inci || 0);
     if (altinEl) altinEl.textContent = altin.toLocaleString('tr-TR');
     if (inciEl) inciEl.textContent = inci.toLocaleString('tr-TR');
+    if (altin2El) altin2El.textContent = altin.toLocaleString('tr-TR');
+    if (inci2El) inci2El.textContent = inci.toLocaleString('tr-TR');
+    if (gorunum === 'tuccar') { vitrinCiz(); return; }
+    if (gorunum !== 'demirci') return;
 
     const sayilar = sayilarAl();
     // Eğer seçili seviyede top yoksa ve başka bir seviyede top varsa ilk sahip olunan seviyeyi seç
@@ -199,11 +352,16 @@ export function limanPanelKur({
       `).join('');
     }
 
-    // 3) Alt Adet Seçici + Yükselt Butonu
+    // 3) Alt Adet Seçici + Demirci Harı (%0–100) + Yükselt Butonu
     if (aksBandEl) {
       const adet = hesapAdet(sv, sayilar);
       const tutar = maxMi ? 0 : adet * nxt.maliyet;
       const yeter = !maxMi && adet > 0 && inci >= tutar;
+      if (profil?.veri && !profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const harBilgi = demirciHarBilgi(sv);
+      const mevcutHar = Math.max(0, Math.min(100, Math.round(Number(profil?.veri?.demirciHar?.[sv]) || 0)));
+      const garantiMi = mevcutHar >= 100;
+      const gosterSans = garantiMi ? 100 : harBilgi.sans;
 
       const adetHtml = ['1', '5', '10', 'hepsi'].map(k => {
         const dis = maxMi || sahip <= 0 || (k !== 'hepsi' && k !== '1' && sahip < Number(k));
@@ -211,18 +369,31 @@ export function limanPanelKur({
         return `<button type="button" class="lp-adet-b${adetMod === k ? ' aktif' : ''}" data-lp-adet="${k}" ${dis ? 'disabled' : ''}>${lbl}</button>`;
       }).join('');
 
+      const harBarHtml = maxMi ? '' : `
+        <div class="lp-har-kutu" style="flex-basis:100%;margin-bottom:8px;padding:7px 11px;border-radius:6px;background:rgba(28,16,8,.78);border:1px solid ${garantiMi ? '#ffbe48' : 'rgba(242,207,126,.28)'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;font:600 12px/1.2 -apple-system,sans-serif;color:${garantiMi ? '#ffe28a' : '#e6d6b5'};margin-bottom:5px">
+            <span>🔥 Demirci Harı (Top Kırılmaz): <b style="color:${garantiMi ? '#72ffb8' : '#ffad5c'}">%${mevcutHar} / %100</b></span>
+            <span>Başarı Şansı: <b style="color:${garantiMi ? '#72ffb8' : '#ffe28a'}">%${gosterSans}${garantiMi ? ' · GARANTİ!' : ` (+%${harBilgi.harArtis} Har)`}</b></span>
+          </div>
+          <div style="height:7px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden">
+            <div style="height:100%;width:${mevcutHar}%;background:${garantiMi ? 'linear-gradient(90deg,#3be88c,#ffe066)' : 'linear-gradient(90deg,#d85a2a,#ffbe48)'};transition:width .25s"></div>
+          </div>
+        </div>`;
+
+      aksBandEl.style.flexWrap = 'wrap';
       aksBandEl.innerHTML = `
+        ${harBarHtml}
         <div class="lp-adet-grup">
           <span>Adet:</span>
           ${adetHtml}
         </div>
         <div class="lp-maliyet-sag">
           <div class="lp-maliyet-yazi">
-            <small>${maxMi ? 'Durum' : (sahip > 0 ? `${adet} top için toplam` : 'Geliştirme maliyeti')}</small>
-            <b class="${!maxMi && sahip > 0 && !yeter ? 'eksik' : ''}">${maxMi ? 'En Yüksek' : `💎 ${(tutar || nxt.maliyet).toLocaleString('tr-TR')} İnci`}</b>
+            <small>${maxMi ? 'Durum' : (sahip > 0 ? `${adet} deneme maliyeti` : 'Geliştirme maliyeti')}</small>
+            <b class="${!maxMi && sahip > 0 && !yeter ? 'eksik' : ''}">${maxMi ? 'En Yüksek' : `<span class="para-deger">${inciIkonHTML(16)}<span>${(tutar || nxt.maliyet).toLocaleString('tr-TR')} İnci</span></span>`}</b>
           </div>
           <button type="button" class="lp-yuk-btn" id="lp-yuk-btn" ${!yeter ? 'disabled' : ''}>
-            ${maxMi ? '★ En Yüksek Seviye' : `▲ ${sv + 1}. Seviyeye Yükselt`}
+            ${maxMi ? '★ En Yüksek Seviye' : garantiMi ? `🔥 Garantili Bas (${sv + 1}. Sv)` : `▲ Döv (%${gosterSans} · ${sv + 1}. Sv)`}
           </button>
         </div>
       `;
@@ -244,41 +415,75 @@ export function limanPanelKur({
           bildir?.('Yeterli İnci yok!', '#ff8478');
           return;
         }
-        const gercekAdet = env?.inciTopYukselt?.(sv, gAdet) || 0;
-        if (gercekAdet <= 0) return;
-        const gercekTutar = gercekAdet * birim;
-        profil?.inciEkle?.(-gercekTutar);
+        if (!profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        const hb = demirciHarBilgi(sv);
+        let har = Math.max(0, Math.min(100, Number(profil.veri.demirciHar[sv]) || 0));
+        let basarili = 0, basarisiz = 0, harcananInci = 0;
+        for (let i = 0; i < gAdet; i++) {
+          if ((profil.veri.inci || 0) - harcananInci < birim) break;
+          harcananInci += birim;
+          const gecti = har >= 100 || (Math.random() * 100 < hb.sans);
+          if (gecti) {
+            basarili++;
+            har = 0;
+          } else {
+            basarisiz++;
+            har = Math.min(100, har + hb.harArtis);
+          }
+        }
+        profil.veri.demirciHar[sv] = har;
+        profil?.inciEkle?.(-harcananInci);
+        let gercekAdet = 0;
+        if (basarili > 0) {
+          gercekAdet = env?.inciTopYukselt?.(sv, basarili) || 0;
+        }
+        profil?.kaydet?.();
         ekonomiGuncelle?.();
 
-        const ayni = sonAkis && sonAkis.kaynakSv === sv && sonAkis.hedefSv === sv + 1 && (Date.now() - sonAkis.ts < 1400);
-        sonAkis = {
-          kaynakSv: sv,
-          hedefSv: sv + 1,
-          adet: (ayni ? sonAkis.adet : 0) + gercekAdet,
-          ts: Date.now()
-        };
-        clearTimeout(akisTemizleT);
-        akisTemizleT = setTimeout(() => { sonAkis = null; }, 1550);
-
-        const yeniSay = sayilarAl();
-        if ((yeniSay[sv] || 0) === 0) seciliSv = sv + 1;
-        sesYukselt?.(gercekAdet > 1 || (sv + 1) === AKTIF_MAX_INCI_TOP_SV);
-        bildir?.(`▲ ${gercekAdet} adet İnci Top → ${sv + 1}. Seviye oldu! (-${gercekTutar.toLocaleString('tr-TR')} İnci)`, '#72ffb8');
+        if (gercekAdet > 0) {
+          const ayni = sonAkis && sonAkis.kaynakSv === sv && sonAkis.hedefSv === sv + 1 && (Date.now() - sonAkis.ts < 1400);
+          sonAkis = {
+            kaynakSv: sv,
+            hedefSv: sv + 1,
+            adet: (ayni ? sonAkis.adet : 0) + gercekAdet,
+            ts: Date.now()
+          };
+          clearTimeout(akisTemizleT);
+          akisTemizleT = setTimeout(() => { sonAkis = null; }, 1550);
+          const yeniSay = sayilarAl();
+          if ((yeniSay[sv] || 0) === 0) seciliSv = sv + 1;
+          sesYukselt?.(gercekAdet > 1 || (sv + 1) === AKTIF_MAX_INCI_TOP_SV);
+          const ekNot = basarisiz > 0 ? ` (${basarisiz} deneme Har +%${har} doldurdu)` : '';
+          bildir?.(`▲ ${gercekAdet} İnci Top → ${sv + 1}. Seviye oldu!${ekNot} (-${harcananInci.toLocaleString('tr-TR')} İnci)`, '#72ffb8');
+        } else {
+          sesPanel?.('hata');
+          bildir?.(`🔥 Dövme tutmadı (top kırılmadı!) · Demirci Harı %${har}/100 oldu (-${harcananInci.toLocaleString('tr-TR')} İnci)`, '#ffad5c');
+        }
         ciz();
       });
     }
   }
 
-  function acKapa(zorla = null) {
+  let girisT = null;
+  function acKapa(zorla = null, { karartma = true } = {}) {
     const hedefAcik = typeof zorla === 'boolean' ? zorla : !acik;
     if (hedefAcik === acik) {
       if (acik) ciz();
       return;
     }
     acik = hedefAcik;
+    if (acik) gorunumAyarla('merkez');
     overlay?.classList.toggle('acik', acik);
+    clearTimeout(girisT);
+    overlay?.classList.remove('giris');
+    if (acik && karartma) {
+      void overlay?.offsetWidth; // animasyonu baştan başlat
+      overlay?.classList.add('giris');
+      girisT = setTimeout(() => overlay?.classList.remove('giris'), 900);
+    }
     tooltipGizle();
     if (acik) {
+      donusBekliyor = false;
       ciz();
       sesPanel?.('panel');
     } else {
@@ -288,27 +493,27 @@ export function limanPanelKur({
   }
 
   denizeBtn?.addEventListener('click', () => acKapa(false));
-  overlay?.addEventListener('click', e => {
-    if (e.target === overlay) acKapa(false);
-  });
+  geriBtn?.addEventListener('click', () => { gorunumAyarla('merkez'); sesPanel?.('kapat'); });
 
-  // Liman Ekranı üst sekmeleri (Demirci burada, Tersane / Görevler / Envanter mevcut panellere geçer)
-  document.getElementById('lp-tab-tersane')?.addEventListener('click', () => {
-    acKapa(false);
-    tersaneAc?.();
-  });
-  document.getElementById('lp-tab-gorev')?.addEventListener('click', () => {
-    acKapa(false);
-    gorevAc?.();
-  });
-  document.getElementById('lp-tab-envanter')?.addEventListener('click', () => {
-    acKapa(false);
-    envanterAc?.();
-  });
+  // ESC: kişi sayfasından limana, limandan denize
+  function geri() {
+    if (!acik) return;
+    if (gorunum !== 'merkez') { gorunumAyarla('merkez'); sesPanel?.('kapat'); }
+    else acKapa(false);
+  }
+
+  // Market / Görev / Envanter kapanınca hâlâ limandaysak liman ekranına (karartmasız) dön
+  function donusKontrol(baskaPanelAcik, limandaMi) {
+    if (!donusBekliyor || baskaPanelAcik) return;
+    donusBekliyor = false;
+    if (limandaMi) acKapa(true, { karartma: false });
+  }
 
   return {
     get acik() { return acik; },
     acKapa,
+    geri,
+    donusKontrol,
     ciz
   };
 }

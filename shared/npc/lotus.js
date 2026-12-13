@@ -50,7 +50,7 @@ export const LOTUS = {
   kademeler: [
     {
       kademe: 1, sv: 2, ad: 'Kül Lotusu Gözcüsü', rol: 'gozcu', tip: 'korsan',
-      maxHp: 130, zirh: 0, bazHasar: 7, olcek: 1.40, altin: 220, xp: 65, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
+      maxHp: 130, zirh: 0, bazHasar: 17, olcek: 1.40, altin: 220, xp: 65, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.16 },
       armaDna: {
@@ -61,7 +61,7 @@ export const LOTUS = {
     },
     {
       kademe: 2, sv: 3, ad: 'Kor Lotus Akıncısı', rol: 'akinci', tip: 'korsan',
-      maxHp: 220, zirh: 2, bazHasar: 10, olcek: 1.10, altin: 450, xp: 120, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
+      maxHp: 220, zirh: 2, bazHasar: 25, olcek: 1.10, altin: 450, xp: 120, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.10 },
       armaDna: {
@@ -72,7 +72,7 @@ export const LOTUS = {
     },
     {
       kademe: 3, sv: 4, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
-      maxHp: 300, zirh: 4, bazHasar: 13, olcek: 1.44, altin: 900, xp: 180, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      maxHp: 300, zirh: 4, bazHasar: 33, olcek: 1.44, altin: 900, xp: 180, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.04 },
       armaDna: {
@@ -83,7 +83,7 @@ export const LOTUS = {
     },
     {
       kademe: 4, sv: 6, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
-      maxHp: 460, zirh: 6, bazHasar: 17, olcek: 1.52, altin: 2150, xp: 300, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 460, zirh: 6, bazHasar: 44, olcek: 1.52, altin: 2150, xp: 300, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.03 },
       armaDna: {

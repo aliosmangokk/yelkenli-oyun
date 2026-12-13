@@ -161,7 +161,7 @@ export function sesKur() {
     k2.connect(suYarmaF); suYarmaF.connect(suYarmaG); suYarmaG.connect(ortamGain); k2.start();
   }
 
-  return {
+  const api = {
     get acik() { return acik; },
     get ayarlar() { return { acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye }; },
     ac(v) { acik = !!v; kazancUygula(); sesKaydet(); },
@@ -543,4 +543,12 @@ export function sesKur() {
       gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 520, frBitis: 240, q: 2.2, tepe: 0.55, a: 0.35, sure: 2.4, hiz: 0.45 });
     }
   };
+  // Limandayken dışarıdaki savaş sesleri susar (top, isabet, batma…); arayüz sesleri (tık, satın alma, demirci) çalar.
+  let savasSessiz = false;
+  for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani']) {
+    const asil = api[ad];
+    api[ad] = (...a) => (savasSessiz ? undefined : asil.apply(api, a));
+  }
+  api.savasSustur = v => { savasSessiz = !!v; };
+  return api;
 }

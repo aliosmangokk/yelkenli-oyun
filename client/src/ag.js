@@ -64,6 +64,7 @@ export function agKur({
   npcOdulGeldi,
   sandikOdulGeldi,
   pvpZafer,
+  pvpKayip,
   pvpDuyuru,
   pvpLiderGeldi,
   ficiPatlaGeldi,
@@ -303,6 +304,7 @@ export function agKur({
       r.onMessage('npc_odul', m => { if (gecerliMi()) npcOdulGeldi?.(m); });
       r.onMessage('sandik_odul', m => { if (gecerliMi()) sandikOdulGeldi?.(m); });
       r.onMessage('pvp_zafer', m => { if (gecerliMi()) pvpZafer?.(m); });
+      r.onMessage('pvp_kayip', m => { if (gecerliMi()) pvpKayip?.(m); });
       r.onMessage('pvp_duyuru', m => { if (gecerliMi()) pvpDuyuru?.(m); });
       r.onMessage('fici_patla', m => { if (gecerliMi()) ficiPatlaGeldi?.(m); });
       r.onMessage('grup_davet_geldi', m => { if (gecerliMi()) grupDavetGeldi?.(m); });
@@ -420,6 +422,7 @@ export function agKur({
     filoAyrilYolla: () => gonder('filo_ayril', {}),
     filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
     filoRenkYolla: renk => gonder('filo_renk', { renk }),
+    filoVergiYolla: oran => gonder('filo_vergi', { oran }),
     filoListeIste: () => gonder('filo_liste_iste', {}),
     filoBasvurYolla: (filoId, not) => gonder('filo_basvur', { filoId, not }),
     filoBasvuruCevapYolla: (adayNo, kabul) => gonder('filo_basvuru_cevap', { adayNo, kabul: !!kabul }),

@@ -3,8 +3,15 @@
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
+import { aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
+import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
+import { filoArma } from './filoArma.js';
+import { paraMetinHTML } from './paraIkon.js';
 import cellatSancagiImg from './assets/yelkenler/cellat_sancagi.webp';
 import suikastciImg from './assets/yelkenler/suikastci.webp';
+import karaLotusYelkenImg from './assets/yelkenler/kara_lotus.webp';
+import kizilKorsanYelkenImg from './assets/yelkenler/kizil_korsan.webp';
+import kuzeyFlamaYelkenImg from './assets/yelkenler/kuzey_flama.webp';
 
 export const LONCA_KONUMLAR = {
   map1: { x: 196, z: -146, ad: 'Kaplan Koyu · Kral Katili Pazarı', konusmaR: 165 },
@@ -23,13 +30,6 @@ const MADALYON_ONIZLEME_SVG = `<svg viewBox="0 0 48 48" width="44" height="44" a
   <polygon points="10,33 15,19 21,25.5 27,20 33,25.5 38,19 38,33" fill="#ffd46e" stroke="#220c06" stroke-width="1.5" stroke-linejoin="round"/>
   <path d="M24 7 L26.5 26 L24 41 L21.5 26 Z" fill="#ff3e30"/>
   <path d="M17.5 16 L30.5 16" stroke="#ffe7a8" stroke-width="2.4" stroke-linecap="round"/>
-</svg>`;
-
-const ZINCIR_ONIZLEME_SVG = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-  <rect x="4" y="4" width="40" height="40" rx="6" fill="#171d24" stroke="#8fb8d8" stroke-width="1.8"/>
-  <circle cx="16" cy="29" r="7.5" fill="#384654" stroke="#bcd8ee" stroke-width="1.8"/>
-  <circle cx="32" cy="19" r="7.5" fill="#384654" stroke="#bcd8ee" stroke-width="1.8"/>
-  <path d="M20 25 L28 23" stroke="#e6f4ff" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 2.5"/>
 </svg>`;
 
 const PERCIN_ONIZLEME_SVG = `<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
@@ -69,12 +69,14 @@ export function kralKatiliLoncaKur({
   rozetDegisti,
   gemiDegisti,
   gemiPortreleri = {},
+  filoListesiAl = () => [],
   ekonomiGuncelle,
   bildir,
   ses
 }) {
   let loncaAcik = false;
   let tabloAcik = false;
+  let tabloSekme = 'xp'; // 'xp' | 'sikke' | 'filo' | 'itibar'
 
   // Modüler dünya-içi iskele işareti (LONCA_KONUMLAR[haritaId] tanımlandığında otomatik görünür)
   const katman = document.getElementById('isim-katman') || document.body;
@@ -143,17 +145,6 @@ export function kralKatiliLoncaKur({
 
       <div class="kkl-izgara">
         <div class="kkl-kart">
-          <div class="kkl-ikon">${ZINCIR_ONIZLEME_SVG}</div>
-          <div class="kkl-govde">
-            <div class="kkl-kart-ad">Zincir Gülle Sandığı (×60)</div>
-            <div class="kkl-kart-aciklama">+%8 taktik hasar verir; kalkan açık olsa bile hedefi 4.4 sn yavaşlatır. Mevcut stok: <b>${sayi(v.cephane?.zincir || 0)}</b></div>
-          </div>
-          <button type="button" class="kkl-btn" data-kkl-aksiyon="zincir" ${sikke < 8 ? 'disabled' : ''}>
-            ${SIKKE_IKON_SVG}<span>8 Sikke</span>
-          </button>
-        </div>
-
-        <div class="kkl-kart">
           <div class="kkl-ikon">${PERCIN_ONIZLEME_SVG}</div>
           <div class="kkl-govde">
             <div class="kkl-kart-ad">Güverte Perçin Kiti (+5 Batma)</div>
@@ -193,7 +184,7 @@ export function kralKatiliLoncaKur({
           </div>
           <div class="kkl-govde">
             <div class="kkl-kart-ad">Suikastçi · Özel Gemi Tasarımı <span class="kkl-etiket">BARBAROS AVCI CLİPPER</span></div>
-            <div class="kkl-kart-aciklama">Zırhlı siyah kanatlı melek 3D gövde, 3 eğik direk Akdeniz Latin yelken (×1.49), pruva flaması ve Suikastçi Sancağı · <b>600 Can · 10 Zırh · 25 Top · +%12 Hız · +%24 Hasar</b>.</div>
+            <div class="kkl-kart-aciklama">Zırhlı siyah kanatlı melek 3D gövde, 3 eğik direk Akdeniz Latin yelken (×1.49), pruva flaması ve Suikastçi Sancağı · <b>1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil</b>.</div>
           </div>
           <button type="button" class="kkl-btn${suikastciAktif ? ' secili' : ''}" data-kkl-aksiyon="suikastci" ${suikastciAktif ? 'disabled' : (!suikastciSahip && sikke < suikastciFiyat ? 'disabled' : '')}>
             ${suikastciAktif ? '<span>✓ Aktif Gemi</span>' : suikastciSahip ? '<span>⚓ Gemiye Geç</span>' : `${SIKKE_IKON_SVG}<span>${suikastciFiyat} Sikke</span>`}
@@ -213,14 +204,7 @@ export function kralKatiliLoncaKur({
   }
 
   function aksiyonIsle(tur) {
-    if (tur === 'zincir') {
-      const r = profil.zincirGulleAl(8, 60);
-      if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
-      ses?.satinAl?.();
-      ekonomiGuncelle?.();
-      bildir?.(`⛓️ +${r.adet} Zincir Gülle envanterine eklendi! (Alt Bar Gülle Slotu [6] ile kuşan)`, '#9ee8ff');
-      loncaCiz();
-    } else if (tur === 'percin') {
+    if (tur === 'percin') {
       const r = profil.percinKitiAl(12, 5);
       if (!r.ok) { ses?.esyaSec?.('hata'); bildir?.(r.hata, '#ff8470'); return; }
       ses?.satinAl?.();
@@ -294,94 +278,230 @@ export function kralKatiliLoncaKur({
         id: p.id,
         ad: p.ad || 'Kaptan',
         seviye: p.seviye || 1,
+        xp: p.xp || ((p.seviye || 1) * 450),
+        batirilan: p.batirilan || 0,
+        filoKisaltma: p.filoKisaltma || '',
         pvpSeri: p.pvpSeri || 0,
         pvpSkor: p.pvpSkor || 0,
+        sikke: p.id === benimId ? (v.kralKatiliSikke || 0) : (p.kralKatiliSikke || p.kralKatiliPuan || 0),
         kralKatiliPuan: p.kralKatiliPuan || 0,
         benim: p.id === benimId,
         lider: !!(liderId && p.id === liderId && (p.pvpSeri || 0) >= 1)
       }));
     } else {
       const s = benimPvpSeriAl?.() || 0;
-      liste = [{
-        id: 'yerel',
-        ad: v.ad || 'Kaptan',
-        seviye: v.seviye || 1,
-        pvpSeri: s,
-        pvpSkor: v.pvpBatirilan || 0,
-        kralKatiliPuan: v.kralKatiliPuan || 0,
-        benim: true,
-        lider: s >= 1
-      }];
+      const benimXp = (v.seviye || 1) * 500 + (v.xp || 0);
+      liste = [
+        {
+          id: 'yerel',
+          ad: v.ad || 'Kaptan',
+          seviye: v.seviye || 1,
+          xp: benimXp,
+          batirilan: v.batirilan || 0,
+          filoKisaltma: v.filoKopya?.kisaltma || '',
+          pvpSeri: s,
+          pvpSkor: v.pvpBatirilan || 0,
+          sikke: v.kralKatiliSikke || 0,
+          kralKatiliPuan: v.kralKatiliPuan || 0,
+          benim: true,
+          lider: s >= 1
+        }
+      ];
     }
 
-    let enYuksekKatil = 0;
-    for (const o of liste) {
-      if (o.kralKatiliPuan > enYuksekKatil) enYuksekKatil = o.kralKatiliPuan;
-    }
+    const sekmelerHtml = `<div class="fp-sekmeler" style="margin-bottom:10px">${[
+      ['xp', '⭐ XP Sıralaması'],
+      ['sikke', '🪙 Kral Katili Sikkesi'],
+      ['filo', '🛡 Filo Sıralaması'],
+      ['itibar', '🏴‍☠️ Aile İtibarları']
+    ].map(([id, etiket]) => `<button type="button" class="fp-tab${tabloSekme === id ? ' aktif' : ''}" data-tablo-sekme="${id}">${etiket}</button>`).join('')}</div>`;
 
-    liste.sort((a, b) =>
-      (b.lider ? 1 : 0) - (a.lider ? 1 : 0) ||
-      (b.kralKatiliPuan - a.kralKatiliPuan) ||
-      (b.pvpSeri - a.pvpSeri) ||
-      (b.pvpSkor - a.pvpSkor)
-    );
+    let icerikHtml = '';
+    if (tabloSekme === 'xp') {
+      const xpSirali = [...liste].sort((a, b) => (b.seviye - a.seviye) || (b.xp - a.xp));
+      icerikHtml = `
+        <div class="kkl-sicil-serit">
+          <div class="kkl-sicil-kutu"><span>Seviyen</span><b>Sv.${sayi(v.seviye || 1)}</b></div>
+          <div class="kkl-sicil-kutu"><span>Mevcut XP</span><b>${sayi(v.xp || 0)}</b></div>
+          <div class="kkl-sicil-kutu"><span>Batırılan Gemi</span><b>${sayi(v.batirilan || 0)}</b></div>
+          <div class="kkl-sicil-kutu"><span>Korsan Namı</span><b>${sayi(v.korsanNami || 0)}</b></div>
+        </div>
+        <div class="kkl-tablo-sarma">
+          <table class="kkl-tablo">
+            <thead><tr><th>#</th><th>Kaptan</th><th>Seviye</th><th>Batırılan</th><th class="sag">Toplam XP</th></tr></thead>
+            <tbody>
+              ${xpSirali.map((o, idx) => `<tr class="${o.benim ? 'benim' : ''}">
+                <td>${idx + 1}</td>
+                <td><span class="kkl-isim-hucre"><b>${escHtml(o.ad)}</b>${o.filoKisaltma ? `<i class="kkl-sv">[${escHtml(o.filoKisaltma)}]</i>` : ''}${o.benim ? '<span class="kkl-etiket katil">Sen</span>' : ''}</span></td>
+                <td>Sv.${o.seviye}</td>
+                <td>${sayi(o.batirilan)}</td>
+                <td class="sag vurgu">${sayi(o.xp)} XP</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (tabloSekme === 'sikke') {
+      let enYuksekKatil = 0;
+      for (const o of liste) if (o.kralKatiliPuan > enYuksekKatil) enYuksekKatil = o.kralKatiliPuan;
+      const sikkeSirali = [...liste].sort((a, b) => (b.sikke - a.sikke) || (b.kralKatiliPuan - a.kralKatiliPuan) || (b.pvpSkor - a.pvpSkor));
+      icerikHtml = `
+        <div class="kkl-sicil-serit">
+          <div class="kkl-sicil-kutu"><span>Kral Katili Sikkesi</span><b>${sayi(v.kralKatiliSikke || 0)}</b></div>
+          <div class="kkl-sicil-kutu"><span>PvP Batırma</span><b>${sayi(v.pvpBatirilan || 0)}</b></div>
+          <div class="kkl-sicil-kutu"><span>En İyi Seri</span><b>×${sayi(v.enIyiPvpSeri || 0)}</b></div>
+          <div class="kkl-sicil-kutu"><span>Kral Katili Puanı</span><b>+${sayi(v.kralKatiliPuan || 0)}</b></div>
+        </div>
+        <div class="kkl-tablo-sarma">
+          <table class="kkl-tablo">
+            <thead><tr><th>#</th><th>Kaptan</th><th>Aktif Seri</th><th>PvP Batırma</th><th class="sag">Kral Katili Sikkesi</th></tr></thead>
+            <tbody>
+              ${sikkeSirali.map((o, idx) => {
+                const basKatil = enYuksekKatil >= 3 && o.kralKatiliPuan === enYuksekKatil;
+                return `<tr class="${o.benim ? 'benim' : ''}">
+                  <td>${idx + 1}</td>
+                  <td><span class="kkl-isim-hucre"><b>${escHtml(o.ad)}</b><i class="kkl-sv">Sv.${o.seviye}</i>${o.lider ? `<span class="kkl-etiket lider">☠ ×${o.pvpSeri} Lider</span>` : ''}${basKatil ? `<span class="kkl-etiket katil">🗡️ Baş Katil</span>` : ''}</span></td>
+                  <td>${o.pvpSeri >= 1 ? `×${sayi(o.pvpSeri)}` : '—'}</td>
+                  <td>${sayi(o.pvpSkor)}</td>
+                  <td class="sag vurgu">${sayi(o.sikke)} Sikke</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (tabloSekme === 'filo') {
+      const adalar = filoAdalariTemizle(v.filoAdalari);
+      const adaSay = fid => FILO_ADALARI.filter(a => adalar[a.id]?.sahipFiloId === fid).length;
+      const hamFilolar = filoListesiAl?.() || [];
+      const filoMap = new Map();
+      for (const f of hamFilolar) filoMap.set(f.id, { ...f });
+      if (v.filoKopya?.id && !filoMap.has(v.filoKopya.id)) {
+        filoMap.set(v.filoKopya.id, {
+          id: v.filoKopya.id,
+          ad: v.filoKopya.ad || 'Filom',
+          kisaltma: v.filoKopya.kisaltma || 'FLO',
+          renk: v.filoKopya.renk || '#e2b035',
+          uyeSayi: v.filoKopya.uyeler?.length || 1,
+          aktif: v.filoKopya.aktif || 1,
+          vergiOran: v.filoKopya.vergiOran || 0,
+          hazineAltin: v.filoKopya.hazineAltin || 0
+        });
+      }
+      if (!filoMap.size) {
+        filoMap.set('f_demirtac0001', { id: 'f_demirtac0001', ad: 'Demir Taç Öncüleri', kisaltma: 'DTC', renk: '#d4a756', uyeSayi: 1, aktif: 1, vergiOran: 0, hazineAltin: 0 });
+      }
+      const siraliFilolar = [...filoMap.values()]
+        .map(f => ({ ...f, adaSayi: adaSay(f.id), benim: !!(v.filoKopya?.id && f.id === v.filoKopya.id) }))
+        .sort((a, b) => (b.adaSayi - a.adaSayi) || ((b.hazineAltin || 0) - (a.hazineAltin || 0)) || (b.uyeSayi - a.uyeSayi));
+      icerikHtml = `
+        <div class="kkl-tablo-sarma">
+          <table class="kkl-tablo">
+            <thead><tr><th>#</th><th>Filo</th><th>Üye</th><th>Filo Adası</th><th>Vergi</th><th class="sag">Hazine</th></tr></thead>
+            <tbody>
+              ${siraliFilolar.map((f, idx) => `<tr class="${f.benim ? 'benim' : ''}">
+                <td>${idx + 1}</td>
+                <td><span class="kkl-isim-hucre"><span style="display:inline-flex;transform:scale(.75)">${filoArma(f.kisaltma, f.renk)}</span><b>${escHtml(f.ad)}</b> <i class="kkl-sv">[${escHtml(f.kisaltma)}]</i></span></td>
+                <td>${f.uyeSayi || 1} / 10</td>
+                <td><b>${f.adaSayi}</b> Ada</td>
+                <td>%${Number(f.vergiOran) || 0}</td>
+                <td class="sag vurgu">${paraMetinHTML(f.hazineAltin || 0, 'altin', { boyut: 14 })}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      // Aile İtibarları — Her ailenin adının yanında ona ait gemi yelkeni kare kutucuk şeklinde!
+      const itibar = aileItibarTemizle(v.aileItibar);
+      const kesilen = v.aileKesilen || {};
+      const dostId = dostAileIdBul(itibar);
+      const cephane = aileCephaneciBonusu(itibar);
+      const aileler = [
+        {
+          id: 'lotus',
+          ad: 'Kara Lotus Hanedanı',
+          bolge: 'Map 1 · Batı Aztek Piramidi',
+          yelken: karaLotusYelkenImg,
+          renk: '#3ee8c4',
+          puan: itibar.lotus,
+          batirilan: kesilen.lotus || 0,
+          cephaneci: 'Lotus Sis & Hız Tılsımı (+%6 Hız & Dönüş)'
+        },
+        {
+          id: 'kizilbas',
+          ad: 'Kara Kanlı Kızılbaşlar',
+          bolge: 'Map 1 · Doğu Rasathane Kalesi',
+          yelken: kizilKorsanYelkenImg,
+          renk: '#ff6e5a',
+          puan: itibar.kizilbas,
+          batirilan: kesilen.kizilbas || 0,
+          cephaneci: 'Kızılbaş Barut & Zırh Perçini (+2 Zırh & +%4 Hasar)'
+        },
+        {
+          id: 'kuzey_filo',
+          ad: 'Kuzey Buzul Filosu',
+          bolge: 'Map 2 · Donmuş Kuzey Fiyordu',
+          yelken: kuzeyFlamaYelkenImg,
+          renk: '#7ce4ff',
+          puan: null,
+          batirilan: kesilen.kuzey_filo || 0,
+          cephaneci: 'Buzul Fiyort Lordu (25/25)'
+        }
+      ];
+      const durumBadge = a => {
+        if (a.puan === null) return `<span style="color:#7ce4ff;font-weight:700">Düşman Filo</span>`;
+        if (a.puan >= AILE_ITIBAR_DOST_ESIK) return `<span style="color:#7ef0a6;font-weight:700">🏰 Dost Kale (+${a.puan})</span>`;
+        if (a.puan <= -AILE_ITIBAR_ATESKES_ESIK) return `<span style="color:#ff8a7a;font-weight:700">⚔️ Düşman (${a.puan})</span>`;
+        return `<span style="color:#e6d4ae;font-weight:700">🕊️ Ateşkes (${a.puan >= 0 ? '+' : ''}${a.puan})</span>`;
+      };
+      icerikHtml = `
+        <div class="kkl-tablo-sarma">
+          <table class="kkl-tablo">
+            <thead><tr><th>Korsan Ailesi</th><th>Bölge</th><th>Batırılan</th><th>İtibar &amp; Durum</th><th class="sag">Dost Kale Bonusu</th></tr></thead>
+            <tbody>
+              ${aileler.map(a => `<tr class="${dostId === a.id ? 'benim' : ''}">
+                <td>
+                  <span class="kkl-isim-hucre" style="gap:10px">
+                    <span style="width:38px;height:38px;border-radius:5px;overflow:hidden;border:1.5px solid ${a.renk};background:#0d1014;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.65)">
+                      <img src="${a.yelken}" alt="${escHtml(a.ad)}" style="width:100%;height:100%;object-fit:cover;display:block">
+                    </span>
+                    <b style="color:${a.renk}">${escHtml(a.ad)}</b>
+                  </span>
+                </td>
+                <td style="color:#c9b898;font-size:11.5px">${escHtml(a.bolge)}</td>
+                <td><b>${sayi(a.batirilan)}</b> Gemi</td>
+                <td>${durumBadge(a)}</td>
+                <td class="sag" style="font-size:11.5px;color:${dostId === a.id ? '#88ffb8' : '#b8a88a'}">${escHtml(a.cephaneci)}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${cephane ? `<div style="margin-top:8px;padding:7px 10px;border-radius:4px;background:rgba(28,62,42,.55);border:1px solid rgba(114,255,184,.4);color:#b6ffd8;font-size:12px">⚓ Aktif Aile Cephanecisi: <b>${escHtml(cephane.ad)}</b></div>` : ''}`;
+    }
 
     tabloPencere.innerHTML = `
       <div class="kkl-ust">
         <div class="kkl-ust-sol">
-          <div class="kkl-baslik">${escHtml(hCfg.ad)} · Canlı PvP &amp; Kral Katili Tablosu</div>
-          <div class="kkl-alt-baslik">NPC gemileri bu tabloya dahil edilmez · Yalnızca gerçek Kaptan savaşları sayılır</div>
+          <div class="kkl-baslik">${escHtml(hCfg.ad)} · Sıralama &amp; Aile İtibarları</div>
+          <div class="kkl-alt-baslik">XP · Kral Katili Sikkesi · Filo Sıralaması · Batırılan NPC Aileleri</div>
         </div>
         <div class="kkl-ust-sag">
           <div class="kkl-bakiye">${SIKKE_IKON_SVG}<span>${sayi(v.kralKatiliSikke || 0)} Sikke</span></div>
           <button type="button" class="kkl-kapat" data-kkl-kapat="tablo" aria-label="Kapat">✕</button>
         </div>
       </div>
-
-      <div class="kkl-sicil-serit">
-        <div class="kkl-sicil-kutu"><span>PvP Batırma</span><b>${sayi(v.pvpBatirilan || 0)}</b></div>
-        <div class="kkl-sicil-kutu"><span>En İyi Seri</span><b>×${sayi(v.enIyiPvpSeri || 0)}</b></div>
-        <div class="kkl-sicil-kutu"><span>Avlanan Lider</span><b>${sayi(v.kirilanLiderSayisi || 0)}</b></div>
-        <div class="kkl-sicil-kutu"><span>Kral Katili Puanı</span><b>+${sayi(v.kralKatiliPuan || 0)}</b></div>
-      </div>
-
-      <div class="kkl-tablo-sarma">
-        <table class="kkl-tablo">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Kaptan</th>
-              <th>Aktif Seri</th>
-              <th>PvP Batırma</th>
-              <th class="sag">Kral Katili Puanı</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${liste.map((o, idx) => {
-              const basKatil = enYuksekKatil >= 3 && o.kralKatiliPuan === enYuksekKatil;
-              return `<tr class="${o.benim ? 'benim' : ''}">
-                <td>${idx + 1}</td>
-                <td>
-                  <span class="kkl-isim-hucre">
-                    <b>${escHtml(o.ad)}</b>
-                    <i class="kkl-sv">Sv.${o.seviye}</i>
-                    ${o.lider ? `<span class="kkl-etiket lider">☠ ×${o.pvpSeri} Lider</span>` : ''}
-                    ${basKatil ? `<span class="kkl-etiket katil">🗡️ Baş Katil</span>` : ''}
-                  </span>
-                </td>
-                <td>${o.pvpSeri >= 1 ? `×${sayi(o.pvpSeri)}` : '—'}</td>
-                <td>${sayi(o.pvpSkor)}</td>
-                <td class="sag vurgu">+${sayi(o.kralKatiliPuan)}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-
+      ${sekmelerHtml}
+      ${icerikHtml}
       <div class="kkl-alt-bilgi">
-        <span><b>[Tab]</b> ile aç/kapat · Batmadan her PvP batırmada serin kadar (<b>+1, +2, +3...</b>), serili kaptanı indirdiğinde ise onun serisi kadar ek <b>Kral Katili Sikkesi</b> kazanırsın.</span>
+        <span><b>[Tab]</b> ile aç/kapat · Kara Lotus batırdıkça Kızılbaş sempatisi, Kızılbaş batırdıkça Kara Lotus sempatisi artar (+1.000'de Dost Kale açılır).</span>
       </div>
     `;
+
+    tabloPencere.querySelectorAll('[data-tablo-sekme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabloSekme = btn.dataset.tabloSekme;
+        ses?.esyaSec?.('sec');
+        tabloCiz();
+      });
+    });
 
     tabloPencere.querySelector('[data-kkl-kapat="tablo"]')?.addEventListener('click', () => tabloAcKapa(false));
   }

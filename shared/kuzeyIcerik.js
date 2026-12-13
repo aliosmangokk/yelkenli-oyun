@@ -63,17 +63,17 @@ export const KUZEY_OZEL_GEMILER = [
     gerekSv: 10,
     para: 'altin',
     fiyat: 9500,
-    maxHp: 460,
-    zirh: 7,
+    maxHp: 1320,
+    zirh: 8,
     olcek: 1.18,
     govdeUzunluk: 1.16,
     solKap: 10,
     sagKap: 10,
     onKap: 4,
     toplamKap: 24,
-    hizEk: 7,
+    hizEk: 8,
     donusEk: 8,
-    hasarC: 1.16,
+    hasarC: 1.00,
     menzilEk: 4,
     renkKod: '#8ae8ff',
     kaliteSinif: 4,
@@ -92,7 +92,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.16,
       boya: KUZEY_BOYA_BUZUL
     },
-    aciklama: 'Yalnızca Buzul Kraliyet Tersanesi\'nde üretilir. Buzlu fiyort suları için güçlendirilmiş pruva · 460 Can · 24 Top · +%16 Hasar.'
+    aciklama: 'Yalnızca Buzul Kraliyet Tersanesi\'nde üretilir. Buzlu fiyort suları için güçlendirilmiş pruva · 1.320 Can · 8 Zırh · 24 Top · +4m Menzil.'
   },
   {
     id: 'kuzey_imparatoru',
@@ -103,7 +103,7 @@ export const KUZEY_OZEL_GEMILER = [
     gerekSv: 18,
     para: 'inci',
     fiyat: 2100,
-    maxHp: 610,
+    maxHp: 1750,
     zirh: 10,
     olcek: 1.26,
     govdeUzunluk: 1.22,
@@ -111,9 +111,9 @@ export const KUZEY_OZEL_GEMILER = [
     sagKap: 13,
     onKap: 6,
     toplamKap: 32,
-    hizEk: 9,
-    donusEk: 9,
-    hasarC: 1.25,
+    hizEk: 10,
+    donusEk: 10,
+    hasarC: 1.00,
     menzilEk: 6,
     renkKod: '#c4f6ff',
     kaliteSinif: 5,
@@ -132,7 +132,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.22,
       boya: KUZEY_BOYA_HAYALET
     },
-    aciklama: 'Donmuş Kuzey Fiyordu\'nun zirve elit gemisi! Buz Tacı seferine özel ağır borda · 610 Can · 32 Top · +%25 Hasar.'
+    aciklama: 'Donmuş Kuzey Fiyordu\'nun zirve elit gemisi! Buz Tacı seferine özel ağır borda · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
   {
     id: 'buzul_fiyort_lordu',
@@ -145,17 +145,17 @@ export const KUZEY_OZEL_GEMILER = [
     gerekSv: 1,
     para: 'inci',
     fiyat: 0,
-    maxHp: 580,
-    zirh: 9,
+    maxHp: 1750,
+    zirh: 10,
     olcek: 1.24,
     govdeUzunluk: 1.20,
     solKap: 13,
     sagKap: 13,
     onKap: 6,
     toplamKap: 32,
-    hizEk: 9,
-    donusEk: 9,
-    hasarC: 1.22,
+    hizEk: 10,
+    donusEk: 10,
+    hasarC: 1.00,
     menzilEk: 6,
     renkKod: '#8be8ff',
     kaliteSinif: 5,
@@ -175,7 +175,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.20,
       boya: KUZEY_BOYA_BUZUL
     },
-    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 580 Can · 25 Top · 9 Zırh.'
+    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 1.750 Can · 32 Top · 10 Zırh · +%10 Hız · +6m Menzil.'
   }
 ];
 

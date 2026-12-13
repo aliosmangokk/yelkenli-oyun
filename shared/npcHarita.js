@@ -2,6 +2,7 @@
 import { KORSAN_AILELERI } from './aileler.js';
 import { HARITALAR } from './haritalar.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
+import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
 export function haritaNpcTanimlari(haritaId = 'map1') {
   if (haritaId === 'map2') {
@@ -68,7 +69,7 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
     [ 105,  -20, 210], [ 390,  -70, 200], [-260,  200, 210], [ 110,  215, 200],
     [ 150,  445, 200], [-255,  440, 200]
   ];
-  return KORSAN_AILELERI.flatMap((aile, aIdx) => {
+  const map1AileGemileri = KORSAN_AILELERI.flatMap((aile, aIdx) => {
     const kList = [0, 1, Math.min(2, aile.kademeler.length - 1), aile.kademeler.length - 1];
     return kList.map((kdIdx, i) => {
       const kd = aile.kademeler[kdIdx];
@@ -89,4 +90,6 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
       };
     });
   });
+  // Map 1 Dünya Boss'u (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
+  return [...map1AileGemileri, { ...MAP1_BOSS_REF, offlineOnly: true }];
 }

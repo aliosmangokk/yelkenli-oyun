@@ -58,15 +58,16 @@ vec3 col;vec3 kumRenk=vec3(.90,.85,.66);float parilti=.065;
 col=mix(vec3(.06,.46,.54),vec3(.13,.57,.62),smoothstep(.28,.72,b));
 vec2 cq=p*.13+vec2(t*.11,t*.07);
 float fc1=fbm(cq),fc2=vn(cq*1.3+5.);
-float ca=pow(1.-abs(sin(fc1*7.+t*.4)),8.)+pow(1.-abs(sin(fc2*7.-t*.3)),8.);
+float ca1=max(1e-4,1.-abs(sin(fc1*7.+t*.4))), ca2=max(1e-4,1.-abs(sin(fc2*7.-t*.3)));
+float ca=pow(ca1,8.)+pow(ca2,8.);
 col+=vec3(.11,.19,.18)*ca*.34;
 col*=.97+.05*n3;
 // 1) Adanın kıyı turkuazına sıfır dikişle bağlanan geniş tropikal sığlık geçişi
 if(raf>.006){
   vec3 sigRenk=vec3(.19,.66,.65);
-  float r1=pow(smoothstep(0.,.60,raf),1.15), r2=smoothstep(.05,.62,kum);
+  float r1=pow(max(1e-4,smoothstep(0.,.60,raf)),1.15), r2=smoothstep(.05,.62,kum);
   vec3 dipKum=kumRenk*(.88+.24*vn(p*.22))*(.95+.05*sin(dot(p,vec2(.33,.21))+b*5.));
-  vec3 sigSu=mix(sigRenk,dipKum*vec3(.74,1.,.94),pow(r2,1.25)*.78);
+  vec3 sigSu=mix(sigRenk,dipKum*vec3(.74,1.,.94),pow(max(1e-4,r2),1.25)*.78);
   col=mix(col,sigSu,r1*.90);
   col+=vec3(.14,.23,.20)*ca*r1*.34;
 }
@@ -90,9 +91,11 @@ if(kiyi>.015){
 }
 col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);
 vec3 v=normalize(cam-vW);vec3 nn=normalize(vN+vec3(n3-.5,0.,b2-.5)*.28);
-float spec=pow(max(dot(reflect(-sun,nn),v),0.),58.);
+float spD=max(1e-4,dot(reflect(-sun,nn),v));
+float spec=pow(spD,58.);
 float g1=vn(p*.82+vec2(t*.36,-t*.22))-.5,g2=vn(p*.90-vec2(t*.25,t*.30))-.5;
-float glint=pow(max(dot(reflect(-sun,normalize(vN+vec3(g1,0.,g2)*.52)),v),0.),120.);
+float glD=max(1e-4,dot(reflect(-sun,normalize(vN+vec3(g1,0.,g2)*.52)),v));
+float glint=pow(glD,120.);
 col+=(spec*.095+glint*.20)*vec3(1.,.97,.89);
 // Radyal ufuk & görüş sınırı sisi: üst sis perdesiyle uyumlu organik derinlik geçişi
 float uzak=length(p-uOyuncu)+(b-.5)*32.0;

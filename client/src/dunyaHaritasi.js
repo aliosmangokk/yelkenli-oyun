@@ -1,6 +1,7 @@
 // V1 Arayüz · [M] Büyük Dünya Haritası (Pusula Atlası), İlk Giriş Hikâye Penceresi & Tipi/Aurora Atmosfer Kontrolcüsü
 import { HARITALAR, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { tsiSaatBilgi, sureBicimle } from '../../shared/kuzeyIcerik.js';
+import { paraMetinHTML } from './paraIkon.js';
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
   // ---- 1) Tipi & Kuzey Işıkları (Aurora) Atmosferik Ekran Katmanları (GPU-only, 0 layout maliyet!) ----
@@ -85,7 +86,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         <div class="atlas-gorev">
           <div class="atlas-gorev-sol">
             <b>${g.ad}</b>
-            <small>Ödül: <span style="color:#ffd874">${g.altin.toLocaleString('tr-TR')} Altın</span> · <span style="color:#8aeaff">${g.inci} İnci</span> · <span style="color:#9ef5bd">${g.xp} XP</span></small>
+            <small>Ödül: <span style="color:#ffd874">${paraMetinHTML(g.altin, 'altin', { boyut: 13 })}</span> · <span style="color:#8aeaff">${paraMetinHTML(g.inci, 'inci', { boyut: 13 })}</span> · <span style="color:#9ef5bd">${g.xp} XP</span></small>
             <div class="atlas-bar"><div style="width:${pct}%"></div></div>
           </div>
           <div class="atlas-gorev-sag">${odulBtn}</div>

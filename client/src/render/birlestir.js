@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-const mergeBufferGeometries = (l, g) => BufferGeometryUtils.mergeBufferGeometries(l, g);
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+const mergeBufferGeometries = (l, g) => mergeGeometries(l, g);
 
 // Performans: bir grubun içindeki sabit (hareket etmeyen) parçaları malzemeye göre tek bir ağa birleştirir.
 // Yüzlerce küçük parça yerine malzeme başına bir çizim çağrısı kalır. Çok-malzemeli ağlar ve `haric` ile seçilenler dokunulmadan kalır.

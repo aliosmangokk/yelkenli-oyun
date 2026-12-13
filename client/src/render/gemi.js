@@ -30,8 +30,135 @@ const GLB_TEMA_BOYALAR = {
   mor_kraken:   { bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
   suikastci:    { bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
-  korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' }
+  korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' },
+  segment_varsayilan: { bitis: 'lake', govde: '#1b2029', guverte: '#5a3d24', serit: '#e5ba4c', susleme: '#383d46' }
 };
+
+// Tek seferlik önbellekli 4-Parça PBR Harita Üreticisi (Albedo + NormalMap + RoughnessMap):
+// Dokusuz 15k–20k GLB'lerin plastik değil, gerçek kabartmalı ahşap/dökme demir/oyma metal görünmesini sağlar!
+const _SEG_PBR_CACHE = new Map();
+function glbSegPbrSetAl(slotIdx) {
+  if (_SEG_PBR_CACHE.has(slotIdx) || typeof document === 'undefined') return _SEG_PBR_CACHE.get(slotIdx) || null;
+  const S = 256;
+  const hBuf = new Float32Array(S * S);
+  const aCv = document.createElement('canvas'); aCv.width = aCv.height = S;
+  const aCtx = aCv.getContext('2d');
+  const aImg = aCtx.createImageData(S, S), ad = aImg.data;
+  const rCv = document.createElement('canvas'); rCv.width = rCv.height = S;
+  const rCtx = rCv.getContext('2d');
+  const rImg = rCtx.createImageData(S, S), rd = rImg.data;
+
+  // Deterministik hızlı gürültü
+  const hash = (x, y) => {
+    let n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const vnoise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      let h = 0.65, alb = 0.88, rgh = 0.65;
+      if (slotIdx === 0) {
+        // 0: Gövde — geniş kalas + koyu derz + zırh/perçin noktaları
+        const kalasH = 24;
+        const row = Math.floor(y / kalasH);
+        const ly = y % kalasH;
+        const seamY = (ly <= 1 || ly >= kalasH - 1) ? 1 : 0;
+        const bx = (x + (row % 2) * 128) % 256;
+        const seamX = (bx <= 1) ? 1 : 0;
+        const grain = vnoise(x * 0.04, y * 0.42) * 0.5 + vnoise(x * 0.12, y * 0.9) * 0.5;
+        const rowTon = 0.86 + hash(row, 3.1) * 0.14;
+        // Perçinler kalas uçlarında
+        const rx = Math.min(bx, 256 - bx), ry = Math.abs(ly - kalasH * 0.5);
+        const percin = (rx > 5 && rx < 11 && ry < 3.2) ? 1 : 0;
+        h = seamY || seamX ? 0.12 : (percin ? 0.96 : (0.58 + grain * 0.24));
+        alb = seamY || seamX ? 0.44 : (percin ? 0.72 : rowTon * (0.84 + grain * 0.16));
+        rgh = seamY || seamX ? 0.94 : (percin ? 0.35 : 0.62 + (1 - grain) * 0.18);
+      } else if (slotIdx === 1) {
+        // 1: Güverte — ince meşe tahta kalasları + siyah kalafat derzi + çivi izleri
+        const kalasH = 14;
+        const row = Math.floor(y / kalasH);
+        const ly = y % kalasH;
+        const seamY = (ly === 0 || ly === kalasH - 1) ? 1 : 0;
+        const bx = (x + ((row * 73) % 192)) % 128;
+        const seamX = (bx === 0) ? 1 : 0;
+        const grain = vnoise(x * 0.05, y * 0.55) * 0.6 + vnoise(x * 0.18, y * 1.1) * 0.4;
+        const plankTone = 0.80 + hash(row, Math.floor((x + (row * 73) % 192) / 128)) * 0.20;
+        const civi = (bx > 3 && bx < 6 && (ly === 4 || ly === kalasH - 5)) ? 1 : 0;
+        h = seamY || seamX ? 0.06 : (civi ? 0.35 : (0.62 + grain * 0.22));
+        alb = seamY || seamX ? 0.36 : (civi ? 0.54 : plankTone * (0.82 + grain * 0.18));
+        rgh = seamY || seamX ? 0.96 : 0.72 + (1 - grain) * 0.18;
+      } else if (slotIdx === 2) {
+        // 2: Kenarlık & Gemi Başı — dövme oyma metal/pirinç dokusu
+        const n1 = vnoise(x * 0.14, y * 0.14);
+        const n2 = vnoise(x * 0.38, y * 0.38);
+        const cizik = vnoise(x * 0.08, y * 0.65);
+        h = 0.45 + n1 * 0.30 + n2 * 0.15 + cizik * 0.10;
+        alb = 0.82 + n1 * 0.12 + cizik * 0.06;
+        rgh = 0.38 + (1 - n1) * 0.24;
+      } else {
+        // 3: Toplar — dökme demir / bronz pürüzlü dövme yüzey + hafif namlu şeritleri
+        const pit = vnoise(x * 0.28, y * 0.28) * 0.65 + vnoise(x * 0.65, y * 0.65) * 0.35;
+        const band = Math.abs(Math.sin(x * Math.PI / 32)) > 0.96 ? 1 : 0;
+        h = band ? 0.88 : (0.42 + pit * 0.36);
+        alb = band ? 0.96 : (0.78 + pit * 0.20);
+        rgh = band ? 0.32 : (0.44 + (1 - pit) * 0.26);
+      }
+      hBuf[y * S + x] = h;
+      const k = (y * S + x) * 4;
+      const av = Math.max(0, Math.min(255, Math.round(alb * 255)));
+      ad[k] = ad[k + 1] = ad[k + 2] = av; ad[k + 3] = 255;
+      const rv = Math.max(0, Math.min(255, Math.round(rgh * 255)));
+      rd[k] = rd[k + 1] = rd[k + 2] = rv; rd[k + 3] = 255;
+    }
+  }
+  aCtx.putImageData(aImg, 0, 0);
+  rCtx.putImageData(rImg, 0, 0);
+
+  // Heightmap → Gerçek Sobel Normal Map!
+  const nCv = document.createElement('canvas'); nCv.width = nCv.height = S;
+  const nCtx = nCv.getContext('2d');
+  const nImg = nCtx.createImageData(S, S), nd = nImg.data;
+  const guc = slotIdx === 1 ? 3.8 : slotIdx === 0 ? 3.2 : 2.2;
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S, yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S, xp = (x + 1) % S;
+      const dx = (hBuf[y * S + xp] - hBuf[y * S + xm]) * guc;
+      const dy = (hBuf[yp * S + x] - hBuf[ym * S + x]) * guc;
+      const dz = 1.0;
+      const inv = 1 / Math.hypot(dx, dy, dz);
+      const k = (y * S + x) * 4;
+      nd[k]     = Math.round(((-dx * inv) * 0.5 + 0.5) * 255);
+      nd[k + 1] = Math.round(((-dy * inv) * 0.5 + 0.5) * 255);
+      nd[k + 2] = Math.round((( dz * inv) * 0.5 + 0.5) * 255);
+      nd[k + 3] = 255;
+    }
+  }
+  nCtx.putImageData(nImg, 0, 0);
+
+  const mkTex = (cv, cs) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = cs;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  };
+  const set = {
+    map: mkTex(aCv, THREE.NoColorSpace),
+    normalMap: mkTex(nCv, THREE.NoColorSpace),
+    roughnessMap: mkTex(rCv, THREE.NoColorSpace),
+    normalScale: new THREE.Vector2(slotIdx === 1 ? 1.15 : slotIdx === 0 ? 1.0 : 0.85, slotIdx === 1 ? 1.15 : slotIdx === 0 ? 1.0 : 0.85)
+  };
+  _SEG_PBR_CACHE.set(slotIdx, set);
+  return set;
+}
 
 function glbRenkKalibre(hex, minL = 0.14, boost = 1.18) {
   const c = new THREE.Color(typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#241e1a');
@@ -65,7 +192,7 @@ function glbDetayHaritasiAl(kaynakDoku) {
   }
   dCtx.putImageData(dImg, 0, 0);
   const detayTex = new THREE.CanvasTexture(dCv);
-  detayTex.encoding = THREE.LinearEncoding;
+  detayTex.colorSpace = THREE.NoColorSpace;
   detayTex.flipY = kaynakDoku.flipY;
   detayTex.wrapS = kaynakDoku.wrapS;
   detayTex.wrapT = kaynakDoku.wrapT;
@@ -104,12 +231,19 @@ function glbUcGrubaAyir(kok) {
     if (typeof srcMat.metalness === 'number') srcMat.metalness = Math.min(.22, srcMat.metalness * .32);
     if (typeof srcMat.roughness === 'number') srcMat.roughness = Math.max(.44, Math.min(.78, srcMat.roughness));
     if (srcMat.color) srcMat.color.setRGB(1.08, 1.06, 1.04);
-    if (srcMat.map) { srcMat.map.encoding = THREE.LinearEncoding; srcMat.map.anisotropy = 8; }
+    if (srcMat.map) { srcMat.map.colorSpace = THREE.NoColorSpace; srcMat.map.anisotropy = 8; }
     srcMat.needsUpdate = true;
 
+    const segAd = (o.name || srcMat.name || '').toLowerCase();
+    const segIdx = segAd === 'seg_govde' ? 0 : segAd === 'seg_guverte' ? 1 : segAd === 'seg_kenar' ? 2 : segAd === 'seg_top' ? 3 : -1;
     const { detayTex, ornek } = glbDetayHaritasiAl(srcMat.map);
     const geo = o.geometry;
-    GLB_MESH_META.set(geo.uuid, { srcMat, detayTex });
+    const hasVc = Boolean(geo.attributes?.color);
+    GLB_MESH_META.set(geo.uuid, { srcMat, detayTex, segPbr: segIdx >= 0 ? glbSegPbrSetAl(segIdx) : null, hasVc });
+    if (segIdx >= 0) {
+      o.userData.segGrup = segIdx;
+      return;
+    }
     const pos = geo.attributes.position, uv = geo.attributes.uv;
     if (!pos) return;
     const idx = geo.index;
@@ -163,20 +297,17 @@ function glbUcGrubaAyir(kok) {
   });
 }
 
-function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
-  if (!boyaObj || (!boyaObj.govde && !boyaObj.guverte && !boyaObj.susleme && !boyaObj.serit)) {
-    return [srcMat, srcMat, srcMat];
-  }
+// Segmentsiz GLB gövdeler (oyundaki tüm gemiler): r128'deki 3 malzemeli boya birebir
+function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj) {
   const bitis = boyaObj.bitis || 'zirhli';
   const gHex = boyaObj.govde || '#141214';
   const dHex = boyaObj.guverte || '#2c1e16';
   const sHex = boyaObj.susleme || boyaObj.serit || '#e5ba4c';
   const gMinL = typeof boyaObj.siyahMinL === 'number' ? boyaObj.siyahMinL : 0.14;
   const dMinL = typeof boyaObj.siyahMinL === 'number' ? Math.min(0.14, boyaObj.siyahMinL + 0.05) : 0.22;
-  const anahtar = `${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${sHex}:${gMinL}`;
+  const anahtar = `eski:${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${sHex}:${gMinL}`;
   let uclu = GLB_MAT_CACHE.get(anahtar);
   if (uclu) return uclu;
-
   const rGov = bitis === 'lake' ? .36 : bitis === 'zirhli' ? .46 : .66;
   const mGov = bitis === 'zirhli' ? .26 : bitis === 'lake' ? .14 : .06;
   const tabanYap = (renkHex, minL, boost, r, m, emK = 0) => {
@@ -200,7 +331,6 @@ function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
     tabanYap(dHex, dMinL, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0),
     tabanYap(sHex, 0.28, 1.26, bitis === 'lake' ? .28 : .36, bitis === 'zirhli' ? .44 : .32, 0.12)
   ];
-  // Bellek tavanı: çok sık renk sürüklerken önbellek şişmesin
   if (GLB_MAT_CACHE.size > 48) {
     const ilkKey = GLB_MAT_CACHE.keys().next().value;
     const eski = GLB_MAT_CACHE.get(ilkKey);
@@ -209,6 +339,73 @@ function glbUcMateryalAl(url, srcMat, detayTex, boyaObj) {
   }
   GLB_MAT_CACHE.set(anahtar, uclu);
   return uclu;
+}
+
+function glbUcMateryalAl(url, srcMat, detayTex, boyaObj, segPbr = null, hasVc = false) {
+  if (!boyaObj || (!boyaObj.govde && !boyaObj.guverte && !boyaObj.susleme && !boyaObj.serit)) {
+    return [srcMat, srcMat, srcMat, srcMat];
+  }
+  if (!segPbr) return glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj);
+  const bitis = boyaObj.bitis || 'zirhli';
+  const gHex = boyaObj.govde || '#141214';
+  const dHex = boyaObj.guverte || '#2c1e16';
+  const kHex = boyaObj.serit || boyaObj.susleme || '#e5ba4c';
+  const tHex = boyaObj.susleme || boyaObj.serit || '#383d46';
+  const gMinL = typeof boyaObj.siyahMinL === 'number' ? Math.min(0.10, boyaObj.siyahMinL) : 0.045;
+  const dMinL = typeof boyaObj.siyahMinL === 'number' ? Math.min(0.11, boyaObj.siyahMinL + 0.01) : 0.055;
+  const anahtar = `${url}:${srcMat.uuid}:${bitis}:${gHex}:${dHex}:${kHex}:${tHex}:${gMinL}:${segPbr ? 1 : 0}:${hasVc ? 1 : 0}`;
+  let dortlu = GLB_MAT_CACHE.get(anahtar);
+  if (dortlu) return dortlu;
+
+  const rGov = bitis === 'lake' ? .42 : bitis === 'zirhli' ? .46 : .70;
+  const mGov = bitis === 'zirhli' ? .26 : bitis === 'lake' ? .10 : .04;
+  const lumaOf = hx => {
+    if (typeof hx !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hx)) return 0.5;
+    return (parseInt(hx.slice(1, 3), 16) * .299 + parseInt(hx.slice(3, 5), 16) * .587 + parseInt(hx.slice(5, 7), 16) * .114) / 255;
+  };
+  const metalCalib = (hx, bazM, bazR) => {
+    const l = lumaOf(hx);
+    return l < 0.22
+      ? { m: Math.min(.28, bazM * .52), r: Math.max(.40, bazR + .08) }
+      : { m: bazM, r: bazR };
+  };
+  const kPbr = metalCalib(kHex, bitis === 'zirhli' ? .62 : bitis === 'lake' ? .52 : .34, bitis === 'lake' ? .30 : bitis === 'zirhli' ? .34 : .48);
+  const tPbr = metalCalib(tHex, bitis === 'zirhli' ? .64 : bitis === 'lake' ? .54 : .38, bitis === 'lake' ? .32 : bitis === 'zirhli' ? .34 : .46);
+
+  const tabanYap = (renkHex, minL, boost, r, m, slotPbr = null) => {
+    const mat = srcMat.clone();
+    if (slotPbr) {
+      mat.map = slotPbr.map;
+      mat.normalMap = slotPbr.normalMap;
+      mat.normalScale = slotPbr.normalScale;
+      mat.roughnessMap = slotPbr.roughnessMap;
+    } else if (detayTex) {
+      mat.map = detayTex;
+    }
+    if (hasVc) mat.vertexColors = true;
+    mat.color = glbRenkKalibre(renkHex, minL, boost);
+    mat.roughness = slotPbr ? Math.min(1, r * 1.15) : r;
+    mat.metalness = m;
+    mat.emissive = new THREE.Color(0x000000);
+    mat.emissiveIntensity = 0;
+    mat.needsUpdate = true;
+    return mat;
+  };
+  dortlu = [
+    tabanYap(gHex, gMinL, 1.0, rGov, mGov, segPbr ? glbSegPbrSetAl(0) : null),
+    tabanYap(dHex, dMinL, 1.0, Math.min(.86, rGov + .16), .03, segPbr ? glbSegPbrSetAl(1) : null),
+    tabanYap(kHex, 0.045, 1.02, kPbr.r, kPbr.m, segPbr ? glbSegPbrSetAl(2) : null),
+    tabanYap(tHex, 0.045, 1.02, tPbr.r, tPbr.m, segPbr ? glbSegPbrSetAl(3) : null)
+  ];
+  // Bellek tavanı: çok sık renk sürüklerken önbellek şişmesin
+  if (GLB_MAT_CACHE.size > 48) {
+    const ilkKey = GLB_MAT_CACHE.keys().next().value;
+    const eski = GLB_MAT_CACHE.get(ilkKey);
+    eski?.forEach(x => { if (x !== srcMat) x.dispose(); });
+    GLB_MAT_CACHE.delete(ilkKey);
+  }
+  GLB_MAT_CACHE.set(anahtar, dortlu);
+  return dortlu;
 }
 
 export function glbBoyaUygula(govdeGrup, boyaObj) {
@@ -222,9 +419,10 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
     if (!o.isMesh || !o.geometry) return;
     const meta = GLB_MESH_META.get(o.geometry.uuid);
     if (!meta) return;
-    o.material = hedefBoya
-      ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya)
-      : [meta.srcMat, meta.srcMat, meta.srcMat];
+    const dortlu = hedefBoya
+      ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya, meta.segPbr, meta.hasVc)
+      : [meta.srcMat, meta.srcMat, meta.srcMat, meta.srcMat];
+    o.material = (typeof o.userData?.segGrup === 'number') ? dortlu[o.userData.segGrup] : [dortlu[0], dortlu[1], dortlu[2]];
   });
 }
 
@@ -697,7 +895,10 @@ export const GOVDE_TIPLERI = [
   { id: 'dev_top_avci_3_3d', ad: '30 · ★ Dev Top Avcı III (3D Tripo Quad)', sinif: '3 Materyal · 8.8k Üçgen · İnce Avcı Gövde', boyC: 1.26, enC: 1.04, kicYuk: 1.70, basYuk: 0.68, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_avci_3.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.35, kaymaX: 1.15, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.95, bordaZ: 3.20, direkKaymaX: 0.75, direkYayilim: 1.12, pruvaBasX: 11.4, pruvaBasY: 2.55, kicX: -12.5, kicY: 4.5, randaAltEk: 1.0 } },
   { id: 'dev_top_amiral_4_3d', ad: '31 · ★ Dev Top Amiral IV (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Çelik Top Bataryası', boyC: 1.26, enC: 1.06, kicYuk: 1.80, basYuk: 0.76, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_amiral_4.glb', hedefBoy: 29.6, donmeY: 0, suY: -2.35, kaymaX: 1.25, enOlcek: 0.94, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 2.65, bordaZ: 3.20, direkKaymaX: 0.85, direkYayilim: 1.12, pruvaBasX: 12.0, pruvaBasY: 3.65, kicX: -12.6, kicY: 4.6, randaAltEk: 1.2 } },
   { id: 'dev_top_sancak_5_3d', ad: '32 · ★ Dev Top Sancak V (3D Tripo Quad)', sinif: '3 Materyal · 8.4k Üçgen · Altın Sancak Gövde', boyC: 1.28, enC: 1.12, kicYuk: 1.95, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/dev_top_sancak_5.glb', hedefBoy: 29.8, donmeY: 0, suY: -2.65, kaymaX: 1.15, enOlcek: 0.90, yukOlcek: 0.82, tema: 'orijinal' }, arma: { guverteY: 2.25, bordaZ: 3.35, direkKaymaX: 0.80, direkYayilim: 1.14, pruvaBasX: 11.8, pruvaBasY: 2.85, kicX: -12.8, kicY: 5.0, randaAltEk: 1.2 } },
-  { id: 'altin_melek_3d', ad: '33 · ★ Altın Melek Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Kanatlı Melek Pruva', boyC: 1.24, enC: 1.08, kicYuk: 1.88, basYuk: 0.82, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/altin_melek_amiral.glb', hedefBoy: 30.0, donmeY: 0, suY: -1.90, kaymaX: 1.50, enOlcek: 1.06, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.65, bordaZ: 3.10, direkKaymaX: 0.45, direkYayilim: 1.08, pruvaBasX: 11.4, pruvaBasY: 3.45, civAci: 0.46, kicX: -12.8, kicY: 4.35, randaAltEk: 1.1 } }
+  { id: 'altin_melek_3d', ad: '33 · ★ Altın Melek Amiral (3D Tripo Quad)', sinif: '3 Materyal · 9.3k Üçgen · Kanatlı Melek Pruva', boyC: 1.24, enC: 1.08, kicYuk: 1.88, basYuk: 0.82, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' }, glbGovde: { url: '/modeller3d/altin_melek_amiral.glb', hedefBoy: 30.0, donmeY: 0, suY: -1.90, kaymaX: 1.50, enOlcek: 1.06, yukOlcek: 0.90, tema: 'orijinal' }, arma: { guverteY: 1.65, bordaZ: 3.10, direkKaymaX: 0.45, direkYayilim: 1.08, pruvaBasX: 11.4, pruvaBasY: 3.45, civAci: 0.46, kicX: -12.8, kicY: 4.35, randaAltEk: 1.1 } },
+  { id: 'tripo_segment_3d', ad: '34 · ★ Tripo Segment (3 Parça · Toplar + Hatlar)', sinif: '3 Gerçek Materyal · 8.7k Üçgen · Gövde/Güverte/Top', boyC: 1.24, enC: 1.08, kicYuk: 1.80, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#1b2029', guverte: '#5a3d24', serit: '#e5ba4c', susleme: '#e5ba4c', direk: '#111216' }, glbGovde: { url: '/modeller3d/tripo_segment.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.25, kaymaX: 1.05, enOlcek: 1.00, yukOlcek: 0.90, tema: 'segment_varsayilan', segmentli: true }, arma: { guverteY: 2.30, bordaZ: 3.10, direkKaymaX: 0.65, direkYayilim: 1.10, pruvaBasX: 11.4, pruvaBasY: 3.15, kicX: -12.4, kicY: 4.55, randaAltEk: 1.1 } },
+  { id: 'yeni_nesil_2_3d', ad: '35 · ★ Yeni Nesil 2 (3 Parça · Saf Toplar)', sinif: '3 Gerçek Materyal · 8.7k Üçgen · Birleşik Toplar', boyC: 1.24, enC: 1.08, kicYuk: 1.80, basYuk: 0.78, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#1b2029', guverte: '#5a3d24', serit: '#e5ba4c', susleme: '#e5ba4c', direk: '#111216' }, glbGovde: { url: '/modeller3d/yeni_nesil_2.glb', hedefBoy: 29.2, donmeY: 0, suY: -2.25, kaymaX: 1.05, enOlcek: 1.00, yukOlcek: 0.90, tema: 'segment_varsayilan', segmentli: true }, arma: { guverteY: 2.30, bordaZ: 3.10, direkKaymaX: 0.65, direkYayilim: 1.10, pruvaBasX: 11.4, pruvaBasY: 3.15, kicX: -12.4, kicY: 4.55, randaAltEk: 1.1 } },
+  { id: 'ejderha_sancak_3d', ad: '36 · ★ Ejderha Sancak (4 Parça · 3D AO + PBR)', sinif: '4 Parça · 8.8k Üçgen · Gövde/Güverte/Kenar+Baş/Top', boyC: 1.24, enC: 1.12, kicYuk: 2.05, basYuk: 0.90, gagaTip: 'uzun', ciftSira: true, kicBalkon: true, kalkanBorda: false, bakirKarina: false, boya: { govde: '#181c24', guverte: '#6b4a2c', serit: '#e0b44a', susleme: '#383d46', direk: '#111216' }, glbGovde: { url: '/modeller3d/ejderha_sancak.glb', hedefBoy: 28.8, donmeY: 0, suY: -2.45, kaymaX: 0.95, enOlcek: 0.88, yukOlcek: 0.82, tema: 'segment_varsayilan', segmentli: true }, arma: { guverteY: 2.55, bordaZ: 3.45, direkKaymaX: 0.25, direkYayilim: 1.04, pruvaBasX: 10.6, pruvaBasY: 3.35, kicX: -11.8, kicY: 4.85, randaAltEk: 1.1 } }
 ];
 
 const govdeGenislik = (x, y, uC = 1, enC = 1) => {
@@ -2131,11 +2332,11 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   if (s.pitch === undefined || Number.isNaN(s.pitch)) s.pitch = hedefPitch;
   else s.pitch += (hedefPitch - s.pitch) * pYum;
 
-  // Gerçek yan dalga yalpalaması + hem oyuncu hem NPC'de dönüşte gerçekçi yan yatış!
+  // Gerçek yan dalga yalpalaması + hem oyuncu hem NPC'de dönüşte dengeli yan yatış (-%15 azami tavan)
   const dalgaRoll = -Math.atan((hs1 - hs2) / (W * 2)) * .48;
-  const hamDonus = (s.turn || 0) * (.052 + hizOran * .038) + (oyuncu ? 0 : .02 * Math.sin(t * 1.35 + (s.ph || 0)));
-  const donusYatis = Math.max(-.13, Math.min(.13, hamDonus));
-  const hedefRoll = Math.max(-.19, Math.min(.19, dalgaRoll + donusYatis));
+  const hamDonus = (s.turn || 0) * (.044 + hizOran * .032) + (oyuncu ? 0 : .017 * Math.sin(t * 1.35 + (s.ph || 0)));
+  const donusYatis = Math.max(-.11, Math.min(.11, hamDonus));
+  const hedefRoll = Math.max(-.16, Math.min(.16, dalgaRoll + donusYatis));
   const rYum = 1 - Math.exp(-(oyuncu ? 5.0 : 4.6) * step);
   if (s.roll === undefined || Number.isNaN(s.roll)) s.roll = hedefRoll;
   else s.roll += (hedefRoll - s.roll) * rYum;

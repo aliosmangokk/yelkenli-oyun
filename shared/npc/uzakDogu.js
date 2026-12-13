@@ -26,19 +26,19 @@ export const UZAK_DOGU = {
   kademeler: [
     {
       kademe: 1, sv: 3, ad: 'Uzak Doğu Devriyesi', rol: 'gozcu', tip: 'korsan',
-      maxHp: 220, zirh: 2, bazHasar: 11, olcek: 0.98, altin: 450, xp: 120, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
+      maxHp: 220, zirh: 2, bazHasar: 26, olcek: 0.98, altin: 450, xp: 120, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.22 },
       armaDna: { govdeTip: 'dogu_cunk', direkTip: '2', kat: 1, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.05, kavis: 0.95 }
     },
     {
       kademe: 2, sv: 4, ad: 'Tarikat Ateş Cunku', rol: 'akinci', tip: 'buyuk',
-      maxHp: 310, zirh: 4, bazHasar: 15, olcek: 1.16, altin: 920, xp: 195, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      maxHp: 310, zirh: 4, bazHasar: 36, olcek: 1.16, altin: 920, xp: 195, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'dogu_cunk', direkTip: '3', kat: 2, kesim: 'yelpaze', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.18, kavis: 0.95 }
     },
     {
       kademe: 3, sv: 6, ad: 'Kızıl Ejder Amirali', rol: 'amiral', tip: 'buyuk',
-      maxHp: 490, zirh: 7, bazHasar: 20, olcek: 1.32, altin: 2250, xp: 330, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 490, zirh: 7, bazHasar: 48, olcek: 1.32, altin: 2250, xp: 330, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.03 },
       armaDna: { govdeTip: 'dogu_cunk', direkTip: '4', kat: 2, kesim: 'yelpaze', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.28, kavis: 0.98 }
     }

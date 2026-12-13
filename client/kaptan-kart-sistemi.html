@@ -31,6 +31,7 @@
 
 <script type="module">
 import { temaUygula } from '/src/kaptanKart/varliklar.js';
+import { kkSes } from '/src/kaptanKart/ses.js';
 import { baslangicCiz, gemiProfiliCiz, kaptanGelistirmeCiz, kazanCiz } from '/src/kaptanKart/arayuz.js';
 
 temaUygula();
@@ -39,24 +40,27 @@ const ilk = () => ({
   bas: { ucretsizHak: true, inci: 5000, kartlar: [] },
   gemi: { sinif: 'elit', yuvalar: [null, null, null, null],
     deste: ['barut_lordu', 'demir_govde', 'firtina_kanadi', 'kanli_hasat', 'keskin_goz', 'mese_omurga', 'kalafat_piri', 'usta_dumenci', 'kalin_kaplama', 'altin_burun', 'barut_kokusu', 'hafif_govde'] },
-  kaptan: { seviye: 1, dagilim: Array(9).fill(0) },
+  kaptan: { seviye: 1, dagilim: Array(16).fill(0), muhurler: [null, null, null] },
   kazan: { anahtar: 10, inci: 1200, sayac: 0, gecmis: [] }
 });
 let D; try { D = JSON.parse(localStorage.getItem(ANAHTAR)) || ilk(); } catch { D = ilk(); }
+if (!Array.isArray(D.kaptan?.muhurler)) D.kaptan.muhurler = [null, null, null];
 const kaydet = () => localStorage.setItem(ANAHTAR, JSON.stringify(D));
 const sekmeAc = s => document.querySelectorAll('.sekme').forEach(x => {
   x.classList.toggle('aktif', x.dataset.s === s); document.getElementById('s-' + x.dataset.s)?.classList.toggle('aktif', x.dataset.s === s);
 });
 
-function hepsiniCiz() {
+function hepsiniCiz({ yeniMuhur = false } = {}) {
   baslangicCiz(document.getElementById('s-bas'), D.bas, { durumDegisti: kaydet,
-    onMuhurle: id => { D.gemi.yuvalar[0] = id; if (!D.gemi.deste.includes(id)) D.gemi.deste.unshift(id); kaydet(); hepsiniCiz(); sekmeAc('gemi'); } });
+    onMuhurle: id => { D.kaptan.muhurler[0] = id; kaydet(); hepsiniCiz({ yeniMuhur: true }); sekmeAc('kaptan'); } });
   gemiProfiliCiz(document.getElementById('s-gemi'), D.gemi, { durumDegisti: kaydet });
-  kaptanGelistirmeCiz(document.getElementById('s-kaptan'), D.kaptan, { durumDegisti: kaydet, onizleme: true });
+  kaptanGelistirmeCiz(document.getElementById('s-kaptan'), D.kaptan, { durumDegisti: kaydet, onizleme: true,
+    onBaslangicAc: () => sekmeAc('bas'), yeniMuhur });
   kazanCiz(document.getElementById('s-kazan'), D.kazan, { durumDegisti: kaydet,
     onOdul: o => { if (o.kart && !D.gemi.deste.includes(o.kart.id)) D.gemi.deste.push(o.kart.id); } });
 }
 document.querySelectorAll('.sekme').forEach(x => x.onclick = () => {
+  kkSes.sec();
   if (x.dataset.s === 'sifirla') { D = ilk(); kaydet(); hepsiniCiz(); return sekmeAc('bas'); }
   if (x.dataset.s === 'gemi') gemiProfiliCiz(document.getElementById('s-gemi'), D.gemi, { durumDegisti: kaydet });
   sekmeAc(x.dataset.s);

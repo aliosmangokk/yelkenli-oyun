@@ -1,5 +1,9 @@
 import { HARITALAR } from './haritalar.js';
-import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME } from './atisMekanik.js';
+import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK } from './atisMekanik.js';
+export { MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK };
+
+// 20m Optimum Atış Halkası: her topun [Azami Menzil - 20m .. Azami Menzil] aralığı en verimli atış kuşağıdır!
+export const optimumMenzildeMi = (d, menzil) => d >= Math.max(18, menzil - OPTIMUM_MENZIL_FARK) && d <= menzil + 3;
 
 // Yelkenli Oyun — ortak oyun mantığı (simülasyon).
 // Bu dosya çizimden (three.js) bağımsızdır: hem tarayıcı hem ileride oyun sunucusu aynı kuralları kullanır.
@@ -18,20 +22,20 @@ export const AYAR = {
   tamirTikOran: 0.10,       // tik başına maxHp'nin %10'u (can %100 dolana kadar sürer)
   tamirMiktar: 100,         // eski uyumluluk alanı
   tamirBekleme: 0,          // bekleme süresi yok (aç/kapa)
-  limanTamirHiz: 18,        // liman içinde otomatik tamir hızı (can/sn)
+  limanTamirHiz: 48,        // liman içinde otomatik tamir hızı (can/sn)
   hizSure: 6,               // 5: rüzgâr patlaması süresi (sn)
   hizBekleme: 18,           // 5: rüzgâr patlaması dolum süresi (sn)
   hizCarpan: 1.38,          // 5: rüzgâr patlaması hız çarpanı (+%38)
   zipkinBekleme: 5.5,       // 4: zıpkın dolum süresi (sn)
   zipkinMenzil: 88,         // 4: zıpkın menzili
   ficiBekleme: 14,          // 6: barut fıçısı (mayını) dolum süresi (sn)
-  ficiHasar: 38,            // 6: barut fıçısı taban hasarı (+ %10 hedef maxHp)
-  ficiYuzdeHp: 0.10,        // 6: barut fıçısı hedef maxHp ölçeği
+  ficiHasar: 38,            // 6: barut fıçısı taban hasarı (+ %8 hedef maxHp)
+  ficiYuzdeHp: 0.08,        // 6: barut fıçısı hedef maxHp ölçeği
   ficiYaricap: 9.5,         // 6: fıçı tetiklenme yarıçapı
   ficiOmur: 32,             // 6: suda kalma süresi (sn)
   gulleFiyat: 2,            // 1 standart demir gülle maliyeti (100 gülle = 200 Altın)
   barutFiyat: 3,            // 1 kara barut maliyeti (100 barut = 300 Altın)
-  barutHasarC: 1.10,        // Barutlu atış hasar çarpanı (+%10 hasar)
+  barutHasarC: 1.06,        // Barutlu atış hasar çarpanı (+%6 hasar)
   yelkenDusmeSansi: .35,    // düşman batırıldığında ekipman düşme olasılığı
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
   menzilMax: 96,            // referans menzil çemberi (toplar kendi menzil değerini kullanır)
@@ -353,6 +357,7 @@ export function yeniGemi(o = {}) {
     sonBordaYan: 0, sonBordaSure: 0,
     gazapIstif: 0, gazapSure: 0,
     sonSancakSure: 0, sonSancakCd: 0,
+    kanliGuverteSure: 0, kanliGuverteCd: 0,
     firtinaSure: 0, firtinaCd: 0, firtinaVurus: 0, firtinaPencere: 0, firtinaSonSid: 0,
     volkanCd: 0, volkanHedef: '', volkanYonMask: 0, volkanSayac: 0, volkanPencere: 0, volkanSonSid: 0,
     gazapSonSid: 0,
@@ -367,6 +372,9 @@ export function yeniGemi(o = {}) {
     saldiriSure: 0, tip: 'korsan', muhimmat: 'demir', barutAktif: false
   }, o);
 }
+
+// Oyunun toplam seviye tavanı (kullanıcı kararı 2026-12-13): her seviye 1 Kaptan Geliştirme puanı verir.
+export const OYUN_MAX_SEVIYE = 50;
 
 // Polinom Kaptan Seviyesi Eğrisi (Sv.1 → Sv.20+ · Üstel duvar yok, Sv.30+ Prestij uyumlu!)
 export const seviyeGerek = lvl => {
@@ -460,6 +468,8 @@ export function kalkanAdim(s, dt) {
   if (s.gazapSure > 0) { s.gazapSure = Math.max(0, s.gazapSure - dt); if (s.gazapSure <= 0) s.gazapIstif = 0; }
   if (s.sonSancakSure > 0) s.sonSancakSure = Math.max(0, s.sonSancakSure - dt);
   if (s.sonSancakCd > 0) s.sonSancakCd = Math.max(0, s.sonSancakCd - dt);
+  if (s.kanliGuverteSure > 0) s.kanliGuverteSure = Math.max(0, s.kanliGuverteSure - dt);
+  if (s.kanliGuverteCd > 0) s.kanliGuverteCd = Math.max(0, s.kanliGuverteCd - dt);
   if (s.firtinaSure > 0) s.firtinaSure = Math.max(0, s.firtinaSure - dt);
   if (s.firtinaCd > 0) s.firtinaCd = Math.max(0, s.firtinaCd - dt);
   if (s.firtinaPencere > 0) { s.firtinaPencere = Math.max(0, s.firtinaPencere - dt); if (s.firtinaPencere <= 0) s.firtinaVurus = 0; }
@@ -555,16 +565,17 @@ export function manevraKacinmaYuzde(hedef, rnd = Math.random) {
   const donusOran = Math.min(1, Math.abs(hedef.turn || 0) / 0.85);
   const manevra = Math.min(1, hizOran * 0.65 + donusOran * 0.35);
   if (manevra < 0.03) return 0;
-  const tavan = hedef.sk?.kacinmaTavan || 20;
+  const tavan = Math.min(38, (hedef.sk?.kacinmaTavan || 20) + (hedef.oz?.kacinmaEk || 0));
   return Math.min(tavan, Math.max(0, manevra * (rnd() * tavan)));
 }
 
-// Etkin isabet (çekirdek hasar oranı): sabit duruyorsa +%8 + I-4 yeteneği - hedef manevra kaçınması (ıska yerine hasar oranını belirler!)
+// Etkin isabet (çekirdek hasar oranı): sabit duruyorsa +%8 + I-4 yeteneği + kaptan/kart isabeti - hedef manevra kaçınması - rakip isabet düşürme
 export function sabitAtisIsabet(bazIsabet = 65, atici = null, hedef = null, rnd = Math.random) {
   const sabit = atici && Math.abs(atici.v || 0) < 1.2;
-  const skEk = atici?.sk?.topIsabetEk || 0;
+  const skEk = (atici?.sk?.topIsabetEk || 0) + (atici?.oz?.topIsabetEk || 0);
   const kacinma = hedef ? manevraKacinmaYuzde(hedef, rnd) : 0;
-  return Math.max(25, Math.min(100, (bazIsabet ?? 65) + skEk + (sabit ? 8 : 0) - kacinma));
+  const rakipDusur = Math.min(6, hedef?.oz?.rakipIsabetDusur || 0);
+  return Math.max(25, Math.min(100, (bazIsabet ?? 65) + skEk + (sabit ? 8 : 0) - kacinma - rakipDusur));
 }
 
 // ============================================================================
@@ -594,7 +605,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
   if (kilitli && d > menzil + 3) {
     return { hata: 'menzilDisi', mesafe: Math.round(d), menzil, borda: bordaAd };
   }
-  const yakinMenzil = d <= menzil * 0.5;
+  const yakinMenzil = optimumMenzildeMi(d, menzil);
   if (d > menzil) { tx = s.x + dx / d * menzil; tz = s.z + dz / d * menzil; }
 
   // Kaptanlık Kodeksi saldırı çarpanları
@@ -603,7 +614,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
   const fermanC = (sk?.muhur === 'IV-6' && (s.fermanIstif || 0) > 0) ? (1 + s.fermanIstif * 0.02) : 1;
   const gazapKrit = (sk?.gazapKritikBasi || 0) * (s.gazapIstif || 0);
   const pusuKrit = pusuAktif ? (sk?.pusuKritik || 0) : 0;
-  const yakinKritikHasarC = yakinMenzil ? (1.15 + (sk?.yakinKritikEk || 0)) : 1.0;
+  const yakinKritikHasarC = yakinMenzil ? (1.12 + (sk?.yakinKritikEk || 0)) : 1.0;
 
   // Kusursuz Siper yansıtması & Ölümsüz Armada hazır darbesi (salvo başına tek sefer!)
   let ekSalvoHasar = 0;
@@ -621,11 +632,11 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
   }
 
   const barutlu = !!s.barutAktif;
-  const barutC = barutlu ? (AYAR.barutHasarC || 1.10) : 1;
+  const barutC = barutlu ? (AYAR.barutHasarC || 1.06) : 1;
   const ozHasarC = Math.max(0.5, 1 + (oz?.hasarYuzde || 0) / 100);
   const muhCarpan = (s.gemiHasarC || 1) * (s.filoHasarC || 1) * ikizC * fermanC * barutC * ozHasarC;
   const agir = yan === 0;
-  const ozDolumC = Math.max(0.75, 1 + (oz?.dolumYuzde || 0) / 100);
+  const ozDolumC = Math.max(0.75, 1 - (oz?.dolumYuzde || 0) / 100);
   const dolumMod = (yan !== 0 ? (1 - (sk?.dolumAzalt || 0)) : 1) * ozDolumC;
   s.sonAtisSure = 0;
   s.tamir = 0; s.tamirTik = 0;
@@ -638,9 +649,12 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
   const barutTuketim = barutlu ? gulleTuketim : 0;
 
   if (bs) {
-    s[cd] = +(bs.dolum * dolumMod).toFixed(2);
-    const toplamCanCalma = Math.min(9, (bs.canCalma || 0) + (sk?.canCalma || 0));
-    const toplamZirhDelme = Math.min(MAX_ZIRH_DELME, (bs.zirhDelme || 0) + (sk?.zirhDelme || 0));
+    const ozDolumSn = (oz?.dolumMs || 0) / 1000;
+    s[cd] = +Math.max(MIN_TOP_DOLUM_SN, bs.dolum * 0.75, bs.dolum * dolumMod - ozDolumSn).toFixed(3);
+    const dusukCanAktif = (s.kanliGuverteSure || 0) > 0;
+    const skCanCalma = dusukCanAktif ? (sk?.canCalmaDusukCan || 0) : (sk?.canCalma || 0);
+    const toplamCanCalma = Math.min(20, (bs.canCalma || 0) + skCanCalma);
+    const toplamZirhDelme = Math.min(MAX_ZIRH_DELME, (bs.zirhDelme || 0) + (sk?.zirhDelme || 0) + (yakinMenzil ? (sk?.optZirhDelme || 0) : 0));
     const gulleEk = ekSalvoHasar > 0 ? Math.round(ekSalvoHasar / Math.max(1, bs.gulleSayi)) : 0;
     const etkinIsabet = sabitAtisIsabet(bs.isabet ?? 80, s, hedefGemi, rnd);
     const topKritEk = Math.max(0, ((bs.kritikHasar ?? 45.0) - 45.0) / 100);
@@ -653,6 +667,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
       kritikHasarEk: topKritEk + (oz?.kritikHasarYuzde || 0) / 100,
       canCalma: toplamCanCalma,
       zirhDelme: toplamZirhDelme,
+      infazHasar: sk?.infazHasar || 0,
       yakinMenzil,
       yan,
       armadaTetik,
@@ -661,7 +676,7 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
     return { gulleler, tx, tz, menzil, yakinMenzil, gulleTuketim, barutTuketim, barutlu, tasarruf, ikizAktif };
   }
   const dc = (s.dolumCarpan || 1) * dolumMod, hc = (s.hasarCarpan || 1) * muhCarpan;
-  s[cd] = (yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme) * dc;
+  s[cd] = Math.max(MIN_TOP_DOLUM_SN, (yan < 0 ? AYAR.solBekleme : yan > 0 ? AYAR.sagBekleme : AYAR.ortaBekleme) * dc);
   const etkinIsabetYedek = sabitAtisIsabet(80, s, hedefGemi, rnd);
   return {
     gulleler: salvo(s.x, s.z, s.h, tx, tz, 'p', rnd, sid, agir, hc * (etkinIsabetYedek / 100), muh, 0, {
@@ -690,8 +705,8 @@ export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat
 // · Hasar ve isabet/kaçınma salvo bazında hesaplanır; gülle yalnızca hasar çarpanı (Demir ×1.0 · Kar ×1.15) ve görsel taşıyıcıdır!
 // ============================================================================
 const V2_YEDEK_KADEME = {
-  1: { sv: 1, ad: 'Demir Top', adet: 10, toplamHasar: 22.0, gulleSayi: 1, dolum: 5.0, menzil: 70, isabet: 50, kritik: 8.0, canCalma: 0, zirhDelme: 0 },
-  2: { sv: 2, ad: 'Altın Top', adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 4.0, menzil: 90, isabet: 65, kritik: 14.0, canCalma: 0, zirhDelme: 0 },
+  1: { sv: 1, ad: 'Demir Top', adet: 10, toplamHasar: 21.0, gulleSayi: 1, dolum: 4.2, menzil: 72, isabet: 54, kritik: 10.0, canCalma: 0, zirhDelme: 0 },
+  2: { sv: 2, ad: 'Altın Top', adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 3.45, menzil: 90, isabet: 64, kritik: 15.0, canCalma: 0, zirhDelme: 0 },
   3: { sv: 3, ad: 'İnci Top',  adet: 0,  toplamHasar: 0,    gulleSayi: 0, dolum: 2.5, menzil: 130, isabet: 75, kritik: 22.0, canCalma: 0, zirhDelme: 8 }
 };
 
@@ -734,12 +749,13 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   if (kilitli && d > menzil + 3) {
     return { hata: 'menzilDisi', mesafe: Math.round(d), menzil, borda: ks.ad, kademeSv: sv };
   }
-  const yakinMenzil = d <= menzil * 0.5;
+  const yakinMenzil = optimumMenzildeMi(d, menzil);
   if (d > menzil) { tx = s.x + (dx / d) * menzil; tz = s.z + (dz / d) * menzil; }
 
-  // Kademe bazlı bağımsız dolum süresi (İnci 2.0s · Altın 3.0s · Demir 4.0s, I-1 Barut Kurutma ile kısalır!)
-  const dolumMod = Math.max(0.75, 1 - (sk?.dolumAzalt || 0)) * Math.max(0.75, 1 + (oz?.dolumYuzde || 0) / 100);
-  s[cdAlan] = +(ks.dolum * dolumMod).toFixed(2);
+  // Kademe bazlı bağımsız dolum süresi (mutlak alt sınır MIN_TOP_DOLUM_SN = 1.80 sn! +dolumYuzde = hızlı, -dolumYuzde = yavaş)
+  const dolumMod = Math.max(0.75, 1 - (sk?.dolumAzalt || 0)) * Math.max(0.75, 1 - (oz?.dolumYuzde || 0) / 100);
+  const ozDolumSn = (oz?.dolumMs || 0) / 1000;
+  s[cdAlan] = +Math.max(MIN_TOP_DOLUM_SN, ks.dolum * 0.75, ks.dolum * dolumMod - ozDolumSn).toFixed(3);
 
   // Salvo başı Kusursuz Siper yansıtması & Ölümsüz Armada hazır darbesi
   let ekSalvoHasar = 0;
@@ -757,19 +773,19 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   }
 
   const barutlu = !!s.barutAktif;
-  const barutC = barutlu ? (AYAR.barutHasarC || 1.10) : 1;
+  const barutC = barutlu ? (AYAR.barutHasarC || 1.06) : 1;
   const fermanC = (sk?.muhur === 'IV-6' && (s.fermanIstif || 0) > 0) ? (1 + s.fermanIstif * 0.02) : 1;
-  const acilisC = fermanAcilis ? 1.18 : 1;
+  const acilisC = fermanAcilis ? 1.10 : 1;
   const gazapKrit = (sk?.gazapKritikBasi || 0) * (s.gazapIstif || 0);
   const pusuKrit = pusuAktif ? (sk?.pusuKritik || 0) : 0;
-  const yakinKritikHasarC = yakinMenzil ? (1.15 + (sk?.yakinKritikEk || 0)) : 1.0;
+  const yakinKritikHasarC = yakinMenzil ? (1.12 + (sk?.yakinKritikEk || 0)) : 1.0;
   const ozHasarC = Math.max(0.5, 1 + (oz?.hasarYuzde || 0) / 100);
   const muhCarpan = (s.gemiHasarC || 1) * (s.filoHasarC || 1) * fermanC * acilisC * barutC * ozHasarC;
   s.sonAtisSure = 0;
   s.tamir = 0; s.tamirTik = 0;
 
-  // İsabet artık ıskayı değil, doğrudan çekirdek hasarın yüzdesini belirler (gülleler suya ıska düşmez!)
-  const etkinIsabet = sabitAtisIsabet(ks.isabet ?? 65, s, hedefGemi, rnd);
+  // İsabet çekirdek hasar yüzdesini belirler; 20m Optimum Atış Halkası içinde +%10 isabet bonusu kazanılır!
+  const etkinIsabet = Math.min(100, sabitAtisIsabet(ks.isabet ?? 66, s, hedefGemi, rnd) + (yakinMenzil ? 10 : 0));
   const vuranTop = ks.adet;
 
   // Her 10 top için 1 görsel gülle (60 top = 6 gülle, 80 top = 8 gülle)
@@ -779,8 +795,11 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   const gulleTuketim = tasarruf ? 0 : gulleSayi;
   const barutTuketim = barutlu ? gulleTuketim : 0;
 
-  const toplamCanCalma = Math.min(9, (ks.canCalma || 0) + (sk?.canCalma || 0));
-  const toplamZirhDelme = Math.min(MAX_ZIRH_DELME, (ks.zirhDelme || 0) + (sk?.zirhDelme || 0));
+  // III-2 Kanlı Güverte: Can %40'ın altına indiğinde 8 sn boyunca aktif olur (30 sn bekleme)
+  const dusukCanAktif = (s.kanliGuverteSure || 0) > 0;
+  const skCanCalma = dusukCanAktif ? (sk?.canCalmaDusukCan || 0) : (sk?.canCalma || 0);
+  const toplamCanCalma = Math.min(20, (ks.canCalma || 0) + skCanCalma + (oz?.canCalma || 0));
+  const toplamZirhDelme = Math.min(MAX_ZIRH_DELME, (ks.zirhDelme || 0) + (sk?.zirhDelme || 0) + (yakinMenzil ? (sk?.optZirhDelme || 0) : 0) + (oz?.zirhDelme || 0));
   const gorselYan = bordaYonu(s, tx, tz);
   const salvoVurdu = true;
   const topKritEk = Math.max(0, ((ks.kritikHasar ?? 45.0) - 45.0) / 100);
@@ -804,6 +823,8 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
     kritikHasarEk: topKritEk + (oz?.kritikHasarYuzde || 0) / 100,
     canCalma: toplamCanCalma,
     zirhDelme: toplamZirhDelme,
+    infazHasar: sk?.infazHasar || 0,
+    zirhKirma: fermanAcilis ? 5 : 0,
     yakinMenzil,
     yan: gorselYan,
     kademeSv: sv,
@@ -864,9 +885,10 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
     if (typeof stat?.zorlaVurur === 'boolean') {
       vururMu = stat.zorlaVurur;
       if (vururMu) {
-        const sl = (.55 + rr * .014) * dar, sa = (.42 + rr * .012) * dar;
-        a = Math.max(-2.1, Math.min(2.1, gs(rnd) * sa));
-        l = Math.max(-2.1, Math.min(2.1, gs(rnd) * sl));
+        // İsabet hasar çarpanıdır; gülleler güverte içine sıkı oturur (en küçük gemide bile ıska/sekme olmaz!)
+        const sl = (.38 + rr * .009) * dar, sa = (.30 + rr * .008) * dar;
+        a = Math.max(-1.3, Math.min(1.3, gs(rnd) * sa));
+        l = Math.max(-1.3, Math.min(1.3, gs(rnd) * sl));
       } else {
         const yonA = rnd() < .5 ? -1 : 1, yonL = rnd() < .5 ? -1 : 1;
         a = yonA * (4.8 + rnd() * 4.2);
@@ -876,9 +898,9 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       vururMu = rnd() * 100 < isabetOran;
       if (vururMu) {
         // İsabet zarı tuttu: güverte genişliği içinde sıkı oturum → gövdeden sekme/ıska yok!
-        const sl = (.55 + rr * .014) * dar, sa = (.42 + rr * .012) * dar;
-        a = Math.max(-2.1, Math.min(2.1, gs(rnd) * sa));
-        l = Math.max(-2.1, Math.min(2.1, gs(rnd) * sl));
+        const sl = (.38 + rr * .009) * dar, sa = (.30 + rr * .008) * dar;
+        a = Math.max(-1.3, Math.min(1.3, gs(rnd) * sa));
+        l = Math.max(-1.3, Math.min(1.3, gs(rnd) * sl));
       } else {
         // Sapma (ıska): hedef geminin hemen yanına suya düşüp net sıçrama bırakır!
         const yonA = rnd() < .5 ? -1 : 1, yonL = rnd() < .5 ? -1 : 1;
@@ -903,12 +925,14 @@ export function salvo(x0, z0, h0, tx, tz, sahip, rnd = Math.random, sid = 0, agi
       sapmaHazir: !!stat?.sapmaHazir,
       ilkTop: i === 0,
       kademeSv: stat?.kademeSv || 0,
-      kritikSans: bazKritik + (yakinMenzil ? 25 : 0),
-      kritikHasarC: stat?.kritikHasarC ?? (yakinMenzil ? 1.15 : 1.0),
+      kritikSans: bazKritik + (yakinMenzil ? 12 : 0),
+      kritikHasarC: stat?.kritikHasarC ?? (yakinMenzil ? 1.12 : 1.0),
       kritikHasarEk: stat?.kritikHasarEk || 0,
       yakinMenzil,
       canCalma: stat?.canCalma || 0,
       zirhDelme: stat?.zirhDelme || 0,
+      infazHasar: stat?.infazHasar || 0,
+      zirhKirma: stat?.zirhKirma || 0,
       yan: stat?.yan ?? 0,
       armadaTetik: !!(stat?.armadaTetik && i === 0),
       barutlu: !!stat?.barutlu,
@@ -930,9 +954,25 @@ export function gulleAdim(balls, dt) {
   return { cikan, inen };
 }
 
+// III-3 Yalnız Kurt Siperi: Son 4 sn içinde 2+ farklı rakipten hasar alan gemiyi işaretler!
+export function saldiranKaydet(s, kaynakId, simdiMs = Date.now()) {
+  if (!s || !kaynakId) return false;
+  if (!s._saldiranlar) s._saldiranlar = Object.create(null);
+  const idStr = String(kaynakId);
+  s._saldiranlar[idStr] = simdiMs;
+  let aktifSay = 0;
+  for (const k in s._saldiranlar) {
+    if (simdiMs - s._saldiranlar[k] > 4000) delete s._saldiranlar[k];
+    else aktifSay++;
+  }
+  s.yalnizKurtAktif = aktifSay >= 2;
+  s.yalnizKurtBitisMs = s.yalnizKurtAktif ? simdiMs + 4000 : 0;
+  return s.yalnizKurtAktif;
+}
+
 // Gemiye / canavara isabet: 0 = ıska, 1 = hasar, 2 = kalkan sönümledi (%65 veya Kusursuz Siper %85!).
 // yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez.
-export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true) {
+export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true, kaynakId = null, moralSavunmaCeza = 0) {
   if (s.hp <= 0) return 0;
   const dx = px - s.x, dz = pz - s.z;
   let vurdu = false;
@@ -946,11 +986,17 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   if (vurdu) {
     s.sonHasarSure = 0;
     s.tamir = 0; s.tamirTik = 0;
-    const toplamZirh = (s.zirh || 0) + (s.sk?.zirh || 0);
+    const simdiMs = Date.now();
+    if (kaynakId) saldiranKaydet(s, kaynakId, simdiMs);
+    else if (s.yalnizKurtAktif && (s.yalnizKurtBitisMs || 0) < simdiMs) s.yalnizKurtAktif = false;
+    const savunmaMoralC = Math.max(0.80, 1 - Math.max(0, Math.min(0.20, Number(moralSavunmaCeza) || 0)));
+    const zirhKirma = (s.zirhKirmaBitisMs || 0) > simdiMs ? (s.zirhKirmaDeger || 5) : 0;
+    const toplamZirh = Math.max(0, ((s.zirh || 0) + (s.sk?.zirh || 0) + (s.oz?.zirh || 0)) * savunmaMoralC - zirhKirma);
     const delme = Math.min(MAX_ZIRH_DELME, Math.max(0, zirhDelme || 0));
     const efZirh = Math.max(0, toplamZirh - delme) / 100;
-    const guvEngelC = 1 - Math.min(35, Math.max(0, (s.guverteHasarEngel || 0) + (s.oz?.hasarEngel || 0))) / 100;
+    const guvEngelC = 1 - Math.min(35, Math.max(0, ((s.guverteHasarEngel || 0) + (s.oz?.hasarEngel || 0)) * savunmaMoralC)) / 100;
     const sonSancakC = (s.sonSancakSure || 0) > 0 && s.sk?.sonSancakAzalt ? (1 - s.sk.sonSancakAzalt) : 1;
+    const yalnizKurtC = (s.yalnizKurtAktif && (s.sk?.yalnizKurtAzalt || 0) > 0) ? (1 - s.sk.yalnizKurtAzalt) : 1;
 
     if (s.sh > 0) {
       const siperMi = (s.siperKalan || 0) > 0;
@@ -964,32 +1010,34 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
         s.siperDepo = Math.min(35, (s.siperDepo || 0) + emilen * s.sk.siperYansit);
         s.siperDepoSure = 5.0;
       }
-      const kalkanDmg = Math.max(1, Math.round(dmg * (1 - azalt) * (1 - efZirh) * guvEngelC * sonSancakC));
+      const kalkanDmg = Math.max(1, Math.round(dmg * (1 - azalt) * (1 - efZirh) * guvEngelC * sonSancakC * yalnizKurtC));
       s.hp = Math.max(0, s.hp - kalkanDmg);
-      if (s.hp > 0 && muhimmat === 'zincir' && yavaslat) {
-        s.yavasSure = Math.max(s.yavasSure || 0, 4.4);
-      }
       if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; }
       return 2;
     }
 
-    const muhBonus = muhimmat === 'kar' ? 1.15 : muhimmat === 'zincir' ? 1.08 : 1;
-    const bazNet = dmg * muhBonus * (1 - efZirh) * guvEngelC * sonSancakC;
+    const muhBonus = muhimmat === 'kar' ? 1.08 : 1;
+    const bazNet = dmg * muhBonus * (1 - efZirh) * guvEngelC * sonSancakC * yalnizKurtC;
     const gercekDmg = s.tip === 'kraken' ? Math.max(2, Math.round(bazNet * .65)) : Math.max(1, Math.round(bazNet));
     s.hp = Math.max(0, s.hp - gercekDmg);
     if (s.hp > 0 && yavaslat) {
-      if (muhimmat === 'kar') s.yavasSure = Math.max(s.yavasSure || 0, 3.6);
-      else if (muhimmat === 'zincir') s.yavasSure = Math.max(s.yavasSure || 0, 4.4);
+      if (muhimmat === 'kar') s.yavasSure = Math.max(s.yavasSure || 0, 3.5);
     }
     if (s.hp === 0) {
       s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0;
-    } else if (s.sk?.sonSancakAzalt > 0 && (s.sonSancakCd || 0) <= 0 && s.hp <= (s.maxHp || 165) * 0.30) {
-      s.sonSancakSure = 3.0;
-      s.sonSancakCd = 45.0;
-      const cdIndir = v2SpaceAktifMi() ? 0.8 : 1.0;
-      s.solCd = Math.max(0, (s.solCd || 0) - cdIndir);
-      s.sagCd = Math.max(0, (s.sagCd || 0) - cdIndir);
-      s.ortaCd = Math.max(0, (s.ortaCd || 0) - cdIndir);
+    } else {
+      if (s.sk?.canCalmaDusukCan > 0 && (s.kanliGuverteCd || 0) <= 0 && s.hp <= (s.maxHp || 750) * 0.40) {
+        s.kanliGuverteSure = 8.0;
+        s.kanliGuverteCd = 30.0;
+      }
+      if (s.sk?.sonSancakAzalt > 0 && (s.sonSancakCd || 0) <= 0 && s.hp <= (s.maxHp || 750) * 0.30) {
+        s.sonSancakSure = 3.0;
+        s.sonSancakCd = 45.0;
+        const cdIndir = v2SpaceAktifMi() ? 0.8 : 1.0;
+        s.solCd = Math.max(0, (s.solCd || 0) - cdIndir);
+        s.sagCd = Math.max(0, (s.sagCd || 0) - cdIndir);
+        s.ortaCd = Math.max(0, (s.ortaCd || 0) - cdIndir);
+      }
     }
     return 1;
   }
@@ -1271,7 +1319,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.cd = (Number.isFinite(E.cd) ? E.cd : 0) - dt;
   const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
   const menzil = E.tip === 'boss' ? 160 : E.tip === 'buyuk' ? 108 : E.tip === 'kraken' ? 68 : 104;
-  const temelUygun = !tasmaAsildi && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed > 3;
+  const aileAtesIzin = !E.ateskesHedef;
+  const temelUygun = aileAtesIzin && !tasmaAsildi && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed > 3;
   const uygun = temelUygun && ed < menzil;
   const uygunAtis = temelUygun && ed < menzil + 12;
   if (E.tip === 'tuccar' && E.hp >= E.maxHp) return null;
@@ -1284,34 +1333,34 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       E.saldiriSure = 12;
       const sv = E.sv || 1;
       const yuksekSv = sv >= 6 || E.tip === 'boss';
-      const ld = (p.v || 0) * AYAR.ucusSure * (yuksekSv ? 0.96 : (.5 + rnd() * .5));
-      const sapma = yuksekSv ? 0.7 : 6;
-      const tx = p.x + Math.cos(p.h || 0) * ld + (rnd() - .5) * sapma;
-      const tz = p.z - Math.sin(p.h || 0) * ld + (rnd() - .5) * sapma;
-      // SV.6+ ve Boss NPC'ler oyuncuya karşı elit nişancı (%95–%98 isabet, ıskalamaz!)
-      const npcIsabet = yuksekSv ? (sv >= 7 || E.tip === 'boss' ? 98 : 95) : sabitAtisIsabet(80, E, p, rnd);
+      const tx = p.x;
+      const tz = p.z;
+      // İsabet ıska yaratmaz — doğrudan hasar çarpanıdır (Diğer Hasar Çarpanları × isabet/100)!
+      const rakipDusur = Math.min(6, p?.oz?.rakipIsabetDusur || 0);
+      const npcIsabet = yuksekSv ? Math.max(25, (sv >= 7 || E.tip === 'boss' ? 98 : 95) - rakipDusur) : sabitAtisIsabet(80, E, p, rnd);
+      const isabetC = npcIsabet / 100;
       const atisMuh = E.muhimmat === 'kar' ? 'kar' : 'demir';
       if (E.tip === 'boss') {
-        // Boss: aynı şekilde kalır (saniyede 1 tok, ağır tek gülle)
-        const bossStat = E.bazHasar
-          ? { gulleHasar: E.bazHasar, hasar: E.bazHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
-          : { isabet: npcIsabet };
+        // Boss: aynı şekilde kalır (saniyede 1 tok, ağır tek gülle — hasar isabet/100 ile ölçeklenir)
+        const bossHam = E.bazHasar || Math.round(AYAR.ortaHasar * 1.55);
+        const bossHasar = Math.max(1, Math.round(bossHam * isabetC));
+        const bossStat = { gulleHasar: bossHasar, hasar: bossHasar, zorlaVurur: true, isabet: 100, kritik: 0, canCalma: 0, zirhDelme: 0 };
         E.cd = 1.05;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, bossStat ? 1 : 1.55, atisMuh, 1, bossStat);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, true, 1, atisMuh, 1, bossStat);
       }
-      // Seviye 3–5 havada 2 gülle, Seviye 6+ havada 3 gülle (SV.1–2 tek gülle · toplam salvo hasarı dengeli bölünür)
+      // Seviye 3–5 havada 2 gülle, Seviye 6+ havada 3 gülle (SV.1–2 tek gülle · toplam salvo hasarı isabet/100 ile ölçeklenir)
       const gulleAdet = sv >= 6 ? 3 : sv >= 3 ? 2 : 1;
-      const topHasar = E.bazHasar ? Math.max(1, Math.floor(E.bazHasar / gulleAdet)) : 0;
-      const parcaArtik = E.bazHasar ? Math.max(0, E.bazHasar - topHasar * gulleAdet) : 0;
-      const npcStat = E.bazHasar
-        ? { gulleHasar: topHasar, parcaArtik, hasar: topHasar, isabet: npcIsabet, kritik: 0, canCalma: 0, zirhDelme: 0 }
-        : { isabet: npcIsabet };
+      const varsayilanSalvo = Math.round(AYAR.hasar * gulleAdet * (E.tip === 'buyuk' || E.tip === 'kraken' ? 1.25 : 1.8));
+      const etkinSalvo = Math.max(gulleAdet, Math.round((E.bazHasar || varsayilanSalvo) * isabetC));
+      const topHasar = Math.max(1, Math.floor(etkinSalvo / gulleAdet));
+      const parcaArtik = Math.max(0, etkinSalvo - topHasar * gulleAdet);
+      const npcStat = { gulleHasar: topHasar, parcaArtik, hasar: topHasar, zorlaVurur: true, isabet: 100, kritik: 0, canCalma: 0, zirhDelme: 0 };
       if (E.tip === 'buyuk' || E.tip === 'kraken') {
         E.cd = 1.1;
-        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.25, atisMuh, gulleAdet, npcStat);
+        return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1, atisMuh, gulleAdet, npcStat);
       }
       E.cd = E.tip === 'tuccar' ? 5.5 : 1.8 + rnd() * 0.7;
-      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, npcStat ? 1 : 1.8, atisMuh, gulleAdet, npcStat);
+      return salvo(E.x, E.z, E.h, tx, tz, 'e', rnd, 0, false, 1, atisMuh, gulleAdet, npcStat);
     }
   } else if (E.cd <= 0 && uygun) {
     E.fitil = seriBuyuk ? .2 : .25;

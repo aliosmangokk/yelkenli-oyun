@@ -34,6 +34,75 @@ export function aileDusmanlikBilgi(kesilen = 0) {
   return { seviye: 0, yildiz: '', ad: 'Tarafsız Sular', bonusCarpan: 1.00 };
 }
 
+// İki Yönlü Korsan Ailesi İtibarı (Kara Lotus ↔ Kızılbaşlar · -1000 .. +1000)
+// · İki tarafta da 50 itibara ulaşıncaya kadar PvP/keşif oyuncusuna ateş açılmaz!
+// · +1.000 sempatide dost kale (Ada 2 veya Ada 7) sığınma/hızlı tamir verir ve Aile Cephanecisi açılır!
+export const AILE_ITIBAR_ATESKES_ESIK = 50;
+export const AILE_ITIBAR_DOST_ESIK = 1000;
+export const AILE_IHANET_BEDELI_ALTIN = 5000;
+
+export function aileItibarTemizle(ham) {
+  const cl = v => Math.max(-1000, Math.min(1000, Math.round(Number(v) || 0)));
+  return {
+    lotus: cl(ham?.lotus),
+    kizilbas: cl(ham?.kizilbas)
+  };
+}
+
+export function aileItibarGuncelle(mevcut, kesilenAileId, kademe = 1) {
+  const itibar = aileItibarTemizle(mevcut);
+  if (kesilenAileId !== 'lotus' && kesilenAileId !== 'kizilbas') {
+    return { itibar, ihanet: false, yeniDost: null, dusmanAcildi: false };
+  }
+  const rakipId = kesilenAileId === 'lotus' ? 'kizilbas' : 'lotus';
+  const artis = Math.max(15, Math.min(120, Math.round(25 * (Number(kademe) || 1))));
+  const oncekiKesilen = itibar[kesilenAileId];
+  const oncekiRakip = itibar[rakipId];
+  const ihanet = oncekiKesilen >= AILE_ITIBAR_DOST_ESIK;
+  const dusus = ihanet ? artis + 400 : artis;
+  itibar[kesilenAileId] = Math.max(-1000, oncekiKesilen - dusus);
+  itibar[rakipId] = Math.min(1000, oncekiRakip + artis);
+  const yeniDost = oncekiRakip < AILE_ITIBAR_DOST_ESIK && itibar[rakipId] >= AILE_ITIBAR_DOST_ESIK ? rakipId : null;
+  const dusmanAcildi = oncekiKesilen > -AILE_ITIBAR_ATESKES_ESIK && itibar[kesilenAileId] <= -AILE_ITIBAR_ATESKES_ESIK;
+  return { itibar, ihanet, yeniDost, dusmanAcildi, kesilenAileId, rakipId, artis };
+}
+
+// İki tarafta da 50 itibara ulaşıncaya kadar (veya o aile dost/tarafsızken) NPC kendiliğinden ateş açmaz!
+export function aileNpcAtesAcabilirMi(aileId, itibarObj, saldiriSure = 0) {
+  if ((saldiriSure || 0) > 0) return true; // Oyuncu ilk ateş açtıysa her zaman karşılık verir!
+  if (aileId !== 'lotus' && aileId !== 'kizilbas') return true;
+  const it = aileItibarTemizle(itibarObj);
+  if (Math.abs(it.lotus) < AILE_ITIBAR_ATESKES_ESIK && Math.abs(it.kizilbas) < AILE_ITIBAR_ATESKES_ESIK) {
+    return false;
+  }
+  return it[aileId] <= -AILE_ITIBAR_ATESKES_ESIK;
+}
+
+export function dostAileIdBul(itibarObj) {
+  const it = aileItibarTemizle(itibarObj);
+  if (it.lotus >= AILE_ITIBAR_DOST_ESIK) return 'lotus';
+  if (it.kizilbas >= AILE_ITIBAR_DOST_ESIK) return 'kizilbas';
+  return null;
+}
+
+// +1.000 sempatide dost kale sığınma & hızlı tamir bölgesi kontrolü
+export function dostKaleSiginakMi(x, z, itibarObj, haritaId = 'map1') {
+  if (haritaId !== 'map1') return null;
+  const dostId = dostAileIdBul(itibarObj);
+  if (!dostId) return null;
+  const aile = AILE_BY_ID[dostId];
+  if (!aile) return null;
+  return Math.hypot(x - aile.merkezX, z - aile.merkezZ) <= 160 ? aile : null;
+}
+
+// +1.000 sempati Aile Cephanecisi pasifi (Lotus: +%6 Hız & Dönüş · Kızılbaş: +2 Zırh & +%4 Hasar)
+export function aileCephaneciBonusu(itibarObj) {
+  const dostId = dostAileIdBul(itibarObj);
+  if (dostId === 'lotus') return { aileId: 'lotus', ad: 'Lotus Sis & Hız Tılsımı', hizYuzde: 6, donusYuzde: 6, zirh: 0, hasarYuzde: 0 };
+  if (dostId === 'kizilbas') return { aileId: 'kizilbas', ad: 'Kızılbaş Barut & Zırh Perçini', hizYuzde: 0, donusYuzde: 0, zirh: 2, hasarYuzde: 4 };
+  return null;
+}
+
 export function korsanNamiUnvan(nam = 0) {
   const n = Math.max(0, Math.floor(Number(nam) || 0));
   if (n >= 140) return 'Denizlerin Kara Efsanesi';

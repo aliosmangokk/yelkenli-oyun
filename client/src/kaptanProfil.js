@@ -7,6 +7,7 @@ import {
 } from '../../shared/ozellikler.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { korsanNamiUnvan } from '../../shared/aileler.js';
+import { ALTIN_SVG, INCI_SVG } from './paraIkon.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
@@ -144,8 +145,8 @@ export function kaptanProfilKur({ profil, digerPanelleriKapat, filoBilgiAl, ses 
     }
     if (hudBtn) {
       hudBtn.title = ilk
-        ? `Kaptan Profili [P] · ${ilk.ad} (${ilk.rol})`
-        : 'Kaptan Profili [P]';
+        ? `Kaptan Geliştirme · ${ilk.ad} (${ilk.rol})`
+        : 'Kaptan Geliştirme';
     }
   }
 
@@ -252,8 +253,14 @@ export function kaptanProfilKur({ profil, digerPanelleriKapat, filoBilgiAl, ses 
             <div class="kp-stat"><span>Korsan Namı</span><b>${sayi(v.korsanNami || 0)}</b></div>
             <div class="kp-stat"><span>Batırılan Gemi</span><b>${sayi(v.batirilan || 0)}</b></div>
             <div class="kp-stat"><span>PvP Zaferi</span><b>${sayi(v.pvpBatirilan || 0)}</b></div>
-            <div class="kp-stat"><span>Altın</span><b style="color:#ffe494">${sayi(v.altin || 0)}</b></div>
-            <div class="kp-stat"><span>İnci</span><b style="color:#9ceeff">${sayi(v.inci || 0)}</b></div>
+            <div class="kp-stat kp-stat-para">
+              <div class="aoe-ikon">${ALTIN_SVG}</div>
+              <div><span>Altın</span><b class="aoe-deger">${sayi(v.altin || 0)}</b></div>
+            </div>
+            <div class="kp-stat kp-stat-para">
+              <div class="aoe-ikon inci">${INCI_SVG}</div>
+              <div><span style="color:#86c8de">İnci</span><b class="aoe-deger inci">${sayi(v.inci || 0)}</b></div>
+            </div>
           </div>
         </div>
       </div>
@@ -273,10 +280,7 @@ export function kaptanProfilKur({ profil, digerPanelleriKapat, filoBilgiAl, ses 
   arka.addEventListener('click', e => {
     if (e.target === arka || e.target.closest('[data-kp="kapat"]')) acKapa(false);
   });
-  hudBtn?.addEventListener('click', e => {
-    e.stopPropagation();
-    acKapa();
-  });
+  // Sol üst kaptan düğmesi artık Kaptan Geliştirme'yi açar (main.js → kp-hud-btn).
 
   hudYenile();
 

@@ -1,3 +1,4 @@
+import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';

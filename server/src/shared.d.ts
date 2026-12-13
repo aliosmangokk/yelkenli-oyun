@@ -21,13 +21,42 @@ declare module "*shared/ozellikler.js" {
     altinYuzde: number;
     inciXpYuzde: number;
     gulleTasarruf: number;
+    canCalma?: number;
+    dolumMs?: number;
+    topIsabetEk?: number;
+    zirhDelme?: number;
+    zirh?: number;
+    kacinmaEk?: number;
+    rakipIsabetDusur?: number;
+    aileHasar?: number;
+    xpYuzde?: number;
+    inciYuzde?: number;
+    marketIndirim?: number;
   };
   export function ozellikKazancUygula(miktar: number, yuzde: number, rnd?: () => number): number;
+}
+
+declare module "*shared/kaptanKartlari.js" {
+  export const KAPTAN_MUHUR_YUVA: number;
+  export const KAPTAN_ASAMALARI: { id: string; kat: string; ad: string; alan: string; puanBasi?: number; seviyeler?: number[] }[];
+  export function kartBul(id: any): any | null;
+  export function statTopla(...liste: any[]): Record<string, number>;
+  export function gemiYuvaDogrula(sinif: string, yuvalar: any): { tamam: boolean; hata?: string };
+  export function kaptanDagilimDogrula(seviye: number, dagilim: any): { tamam: boolean; hata?: string };
+  export function kartVeKaptanStat(veri: {
+    gemiSinif?: string;
+    gemiYuvalari?: (string | null)[];
+    kaptanDagilimi?: number[];
+    kaptanMuhurler?: (string | null)[];
+  }): Record<string, number>;
 }
 
 declare module "*shared/sim.js" {
   export const NPC_HIZ_C: number;
   export const HARITA_YARI: number;
+  export const MIN_TOP_DOLUM_SN: number;
+  export const OPTIMUM_MENZIL_FARK: number;
+  export function optimumMenzildeMi(d: number, menzil: number): boolean;
   export function limanYakinMi(x: number, z: number): boolean;
   export const AYAR: {
     hasar: number;
@@ -146,6 +175,7 @@ declare module "*shared/sim.js" {
   export function gulleAdim(balls: any[], dt: number): { cikan: any[]; inen: any[] };
   export function manevraKacinmaYuzde(hedef: any, rnd?: () => number): number;
   export function sabitAtisIsabet(bazIsabet?: number, atici?: any, hedef?: any, rnd?: () => number): number;
+  export function saldiranKaydet(s: any, kaynakId: any, simdiMs?: number): boolean;
   export function isabet(
     s: any,
     px: number,
@@ -153,7 +183,9 @@ declare module "*shared/sim.js" {
     dmg?: number,
     muhimmat?: string,
     zirhDelme?: number,
-    yavaslat?: boolean
+    yavaslat?: boolean,
+    kaynakId?: any,
+    moralSavunmaCeza?: number
   ): number;
   export function dusmanYerlestir(E: any, p: any, ilk: boolean, rnd?: () => number): void;
   export function dusmanAdim(E: any, p: any, dt: number, rnd?: () => number): any[] | null;
@@ -310,6 +342,23 @@ declare module "*shared/aileler.js" {
     ad: string;
     bonusCarpan: number;
   };
+  export const AILE_ITIBAR_ATESKES_ESIK: number;
+  export const AILE_ITIBAR_DOST_ESIK: number;
+  export const AILE_IHANET_BEDELI_ALTIN: number;
+  export function aileItibarTemizle(ham?: any): { lotus: number; kizilbas: number };
+  export function aileItibarGuncelle(mevcut: any, kesilenAileId: string, kademe?: number): {
+    itibar: { lotus: number; kizilbas: number };
+    ihanet: boolean;
+    yeniDost: string | null;
+    dusmanAcildi: boolean;
+    kesilenAileId?: string;
+    rakipId?: string;
+    artis?: number;
+  };
+  export function aileNpcAtesAcabilirMi(aileId: string, itibarObj?: any, saldiriSure?: number): boolean;
+  export function dostAileIdBul(itibarObj?: any): string | null;
+  export function dostKaleSiginakMi(x: number, z: number, itibarObj?: any, haritaId?: string): KorsanAilesiTanim | null;
+  export function aileCephaneciBonusu(itibarObj?: any): { aileId: string; ad: string; hizYuzde: number; donusYuzde: number; zirh: number; hasarYuzde: number } | null;
   export function korsanNamiUnvan(nam?: number): string;
   export const NPC_RUTBE_ESIKLER: number[];
   export function npcRutbeBilgi(zafer?: number, aileId?: string): {
@@ -346,10 +395,14 @@ declare module "*shared/skiller.js" {
 
 declare module "*shared/atisMekanik.js" {
   export const VARSAYILAN_ATIS_MODU: 'v1' | 'v2';
+  export const MIN_TOP_DOLUM_SN: number;
+  export const OPTIMUM_MENZIL_FARK: number;
   export function atisModuAl(): 'v1' | 'v2';
   export function atisModuSec(mod?: 'v1' | 'v2'): 'v1' | 'v2';
   export function v2SpaceAktifMi(): boolean;
   export function v2GorselGulleSayisi(topAdet: number): number;
+  export const DEMIRCI_HAR_TABLO: Record<number, { sans: number; harArtis: number }>;
+  export function demirciHarBilgi(kaynakSv?: number): { sans: number; harArtis: number };
   export function gulleCarpaniAl(muhimmat?: string): number;
 }
 
@@ -387,5 +440,58 @@ declare module "*shared/filo.js" {
   export function filoAdTemizle(s: any): string;
   export function filoRenkDogrula(r: any): string;
   export function filoHasarCarpani(aktifUye: number): number;
+  export function filoPvpHasarCarpani(aktifUye: number): number;
   export function filoBilgiHatasi(ad: string, kisaltma: string): string;
+  export const FILO_MAX_VERGI: number;
+  export const FILO_VERGI_KADEMELER: number[];
+  export function filoVergiTemizle(v: any): number;
+  export function filoVergiAyir(altin?: number, vergiOran?: number): { uyePay: number; filoHazinePay: number; vergiOran: number };
+}
+
+declare module "*shared/faz2Ekonomi.js" {
+  export const KANUNSUZ_SURE_MS: number;
+  export const KANUNSUZ_GUC_FARK_ORAN: number;
+  export const MORAL_FARK_ESIK: number;
+  export const MORAL_ADIM_YUZDE: number;
+  export const MORAL_MAX_CEZA: number;
+  export const IHALE_KAYIP_KESINTI: number;
+  export const IHALE_YANAN_ORAN: number;
+  export const IHALE_FILO_HARAC_ORAN: number;
+  export function savasGucuHesapla(o?: { maxHp?: number; topAdet?: number; inciTopAdet?: number; seviye?: number }): number;
+  export function pvpMoralCarpaniHesapla(o?: { saldiranGuc?: number; hedefGuc?: number; cokluSavunma?: boolean }): { carpan: number; cezaOran: number; cezaYuzde: number; kademe: number; farkYuzde: number; aktif: boolean };
+  export function batisSikkeKaybi(savasGucu?: number): number;
+  export function kanunsuzTetiklenirMi(o?: { haritaId?: string; saldiranGuc?: number; kurbanGuc?: number; kurbanSancakli?: boolean; kurbanIlkVurdu?: boolean }): boolean;
+  export function kanunsuzOdulAltin(saldiranGuc?: number): number;
+  export function aktifIhaleSlotlariAl(simdiMs?: number): any;
+  export function ihaleHaracDagit(kazananTeklif?: number, kaybedenToplam?: number, adaSahibiFilolar?: any): {
+    kazananTeklif: number;
+    kaybedenToplam: number;
+    kayipIade: number;
+    kayipKesinti: number;
+    toplamHarac: number;
+    netSilinen: number;
+    filoSayi: number;
+    filoBasiHarac: number;
+  };
+}
+
+declare module "*shared/haritaCanlilik.js" {
+  export const HARITA_AKINTILAR: Record<string, any[]>;
+  export const MUHURLU_SISE_SANS: number;
+  export const MAX_MUHURLU_SISE: number;
+  export const SISE_BILMECELER: any[];
+  export const SISE_BY_ID: Record<string, any>;
+  export const MAP1_BOSS_TETIK_SAYI: number;
+  export const MAP1_BOSS_REF: any;
+  export const FILO_KUSATMA_MAX_TARAF: number;
+  export const FILO_KUSATMA_SURE_SN: number;
+  export const FILO_ADALARI: any[];
+  export function denizAkintiVeSigSuHesapla(x: number, z: number, h?: number, toplamKap?: number, haritaId?: string): any;
+  export function muhurluSiseleriTemizle(ham: any): any[];
+  export function muhurluSiseUret(haritaId?: string, mevcutSiseler?: any[], rnd?: () => number): any;
+  export function siseHazineKontrol(x: number, z: number, haritaId?: string, mevcutSiseler?: any[]): any;
+  export function siseKazandaErit(siseId: string, rnd?: () => number): any;
+  export function filoAdalariVarsayilan(): Record<string, any>;
+  export function filoAdalariTemizle(ham: any): Record<string, any>;
+  export function filoHaracPayiHesapla(o?: { filoId?: string; filoAdalari?: any; ihaleHaracHavuzu?: number; simdiMs?: number }): any;
 }

@@ -21,14 +21,16 @@ export const V1_TOP_SEVIYELER = [
   { sv: 3, para: 'inci',  fiyat: 45,   ad: 'İnci Top',  hasar: 4.50, dolum: 2.40, menzil: 108, isabet: 80, sapma: 15, kritik: 22.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#7dd8ff', etiket: 'İnci Top',  kaliteSinif: 3 }
 ];
 
-// Aktif V2 (Seafight Space + Kademe Bazlı Reload Mekaniği) Top Tablosu:
-// · Demir Top: 5.0 sn dolum · 70 m menzil  · %50 İsabet (Hasar Oranı) · ±%20 Sapma
-// · Altın Top: 4.0 sn dolum · 90 m menzil  · %65 İsabet (Hasar Oranı) · ±%20 Sapma
-// · İnci Top:  800 İnci (100 Kış NPC) · 1.–5. Seviye aktif (10. Seviye / 9 geliştirme altyapılı · ~%30 fark)
+// Aktif V2 (Seafight Space + Kademe Bazlı Reload & 20m Optimum Menzil Halkası Mekaniği) Top Tablosu:
+// · En hızlı top dahi MIN_TOP_DOLUM_SN (1.80 sn) altında ateş edemez; her topun [Menzil - 20m .. Menzil] aralığı Optimum Atış Halkasıdır.
+// · Toplarda yalnızca 6 net özellik paylaşılır: İsabet · Kritik Şansı · Menzil · Kritik Hasar · Doldurma Süresi · Zırh Delme.
+export const MIN_TOP_DOLUM_SN = 1.80;
+export const OPTIMUM_MENZIL_FARK = 20;
+
 export const V2_TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.20, dolum: 5.00, menzil: 70,  isabet: 50, sapma: 20, kritik: 8.0,  kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
-  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 2.60, dolum: 4.00, menzil: 90,  isabet: 65, sapma: 20, kritik: 14.0, kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 3, para: 'inci',  fiyat: 800,  ad: 'İnci Top',  hasar: 3.00, dolum: 2.50, menzil: 130, isabet: 75, sapma: 20, kritik: 22.0, kritikHasar: 45.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#68d4ee', etiket: '1. Seviye', kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.35, dolum: 4.20, menzil: 72,  isabet: 54, sapma: 20, kritik: 10.0, kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
+  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 3.15, dolum: 3.45, menzil: 90,  isabet: 64, sapma: 20, kritik: 15.0, kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 3, para: 'inci',  fiyat: 800,  ad: 'İnci Top',  hasar: 3.90, dolum: 2.50, menzil: 130, isabet: 75, sapma: 20, kritik: 22.0, kritikHasar: 45.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#68d4ee', etiket: '1. Seviye', kaliteSinif: 3 }
 ];
 
 // İnci Top 9 Aşamalı Gelişim Tablosu (1. Seviye Temel → 10. Seviye Zirve; şu an 1.–5. Seviye aktif!)
@@ -37,7 +39,7 @@ export const V2_TOP_SEVIYELER = [
 export const AKTIF_MAX_INCI_TOP_SV = 5;
 export const MAX_TOP_MENZIL = 150;
 export const MAX_KRITIK_SANS = 60;
-export const MAX_ZIRH_DELME = 15;
+export const MAX_ZIRH_DELME = 16;
 
 export const INCI_TOP_GELISIM_TABLO = [
   { sv: 1,  isabet: 75.0, kritik: 22.0, menzil: 130, kritikHasar: 45.0, dolum: 2.50, zirhDelme: 8.0,  maliyet: 0,    renk: '#68d4ee' },
@@ -57,10 +59,28 @@ export function inciTopSeviyeVeri(gSv = 1) {
   return INCI_TOP_GELISIM_TABLO[idx];
 }
 
+// Demirci Harı (%0–100 Garanti Barı — top asla kırılmaz; her başarısız denemede Har dolar, %100'de sonraki deneme garantili geçer!)
+export const DEMIRCI_HAR_TABLO = {
+  1: { sans: 80, harArtis: 50 }, // 1 → 2
+  2: { sans: 65, harArtis: 35 }, // 2 → 3
+  3: { sans: 50, harArtis: 34 }, // 3 → 4
+  4: { sans: 35, harArtis: 25 }, // 4 → 5
+  5: { sans: 28, harArtis: 25 },
+  6: { sans: 24, harArtis: 25 },
+  7: { sans: 20, harArtis: 25 },
+  8: { sans: 18, harArtis: 25 },
+  9: { sans: 15, harArtis: 25 }
+};
+
+export function demirciHarBilgi(kaynakSv = 1) {
+  const sv = Math.max(1, Math.min(9, Math.floor(Number(kaynakSv) || 1)));
+  return DEMIRCI_HAR_TABLO[sv] || { sans: 35, harArtis: 25 };
+}
+
 // Mühimmat (Gülle) sadece hasar çarpanı ve özel etki taşıyıcısı olarak çalışır (isabet/sapma toptan ve manevradan gelir)
 export const GULLE_HASAR_CARPANI = {
   demir: 1.00,
-  kar: 1.15
+  kar: 1.08
 };
 
 export function gulleCarpaniAl(muhimmat = 'demir') {
@@ -102,31 +122,31 @@ export const V1_SKILL_YAMA = {
   }
 };
 
-// Aktif V2 Yetenek Metinleri (Space Oto-Saldırı + Kademe Reload & İsabet/Kaçınma Dengesi)
+// Aktif V2 Yetenek Metinleri (Sade, net ve süreli açıklamalar)
 export const V2_SKILL_YAMA = {
   'I-1': {
     ad: 'Barut Kurutma',
     kisa: 'Hızlı Top Dolumu',
-    degerler: ['%3.0 hızlı dolum', '%6.0 hızlı dolum', '%9.0 hızlı dolum'],
-    ozet: 'Gemideki Demir (5 sn), Altın (4 sn) ve İnci (2.5 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.'
+    degerler: ['%3 hızlı dolum', '%6 hızlı dolum', '%9 hızlı dolum'],
+    ozet: 'Tüm toplarının dolum süresini kalıcı olarak hızlandırır (en az 1.80 sn).'
   },
   'I-4': {
     ad: 'Usta Topçu Nişanı',
-    kisa: '+%9 Top İsabeti',
+    kisa: 'Top İsabeti',
     degerler: ['+%3 İsabet', '+%6 İsabet', '+%9 İsabet'],
-    ozet: 'Tüm top kademelerinin (Demir %50 · Altın %65 · İnci %75) taban isabet yüzdesini artırarak manevra yapan rakiplere karşı ıskayı azaltır.'
+    ozet: 'Tüm toplarının isabet oranını kalıcı olarak artırır.'
   },
   'I-6': {
     ad: 'VOLKAN KIYAMETİ',
     kisa: '4 Salvo Kor Patlaması',
-    degerler: ['26 + Hedefin %7 Maks. Canı Kor Patlaması (14 sn bekleme)'],
-    ozet: '10 sn içinde aynı hedefe 4 top salvosu isabet ettirdiğinde büyük Kor Patlaması patlatır (NPC tavan 90) ve tüm top dolumlarını 0.8 sn ileri sarar.'
+    degerler: ['26 + Hedefin %7 Canı patlama & -0.8 sn dolum (14 sn bekleme)'],
+    ozet: '10 sn içinde aynı hedefe 4 salvo tutturduğunda kor patlaması vurur ve top dolumunu 0.8 sn hızlandırır (14 sn bekleme).'
   },
   'II-4': {
     ad: 'Savaş Manevrası',
-    kisa: 'Çatışmada Hız & Dönüş',
-    degerler: ['+%3 Hız · +%5 Dönüş', '+%6 Hız · +%10 Dönüş', '+%9 Hız · +%15 Dönüş'],
-    ozet: 'Aktif çatışmadayken (son 5 sn içinde ateş ettiğinde veya hasar aldığında) geminin seyir hızını ve dümen kıvraklığını artırır.'
+    kisa: 'Çatışma Hızı & Dönüş',
+    degerler: ['5 sn +%3 Hız · +%5 Dönüş', '5 sn +%6 Hız · +%10 Dönüş', '5 sn +%9 Hız · +%15 Dönüş'],
+    ozet: 'Ateş ettiğinde veya hasar aldığında 5 sn boyunca seyir ve dönüş hızın artar.'
   }
 };
 

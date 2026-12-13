@@ -103,9 +103,11 @@ function m1RotaOlustur(S) {
           // Genişleyen Fresnel su dalga halkası + nefes alan altın iç çember
           float cyc = fract(uAge * 0.75);
           float rWave = 0.25 + cyc * 0.68;
-          float w1 = exp(-pow((r - rWave) * 16.0, 2.0)) * (1.0 - cyc) * 0.95;
+          float d1 = (r - rWave) * 16.0;
+          float w1 = exp(-(d1 * d1)) * (1.0 - cyc) * 0.95;
           float rIn = 0.44 + 0.03 * sin(uTime * 4.5);
-          float w2 = exp(-pow((r - rIn) * 18.0, 2.0)) * 0.92;
+          float d2 = (r - rIn) * 18.0;
+          float w2 = exp(-(d2 * d2)) * 0.92;
           float sec = abs(mod(a + 0.7854, 1.5708) - 0.7854);
           float chev = smoothstep(0.16, 0.04, abs(r - (0.32 + sec * 0.40))) * smoothstep(0.24, 0.06, sec);
           float core = exp(-r * r * 32.0) * (1.25 - 0.35 * min(1.0, uAge));
@@ -130,7 +132,7 @@ function m1RotaOlustur(S) {
         varying vec2 vUv; uniform float uOp;
         void main() {
           float v = vUv.y;
-          float glow = pow(1.0 - v, 2.1) * uOp;
+          float glow = pow(max(1e-4, 1.0 - v), 2.1) * uOp;
           gl_FragColor = vec4(mix(vec3(1.0, 0.74, 0.24), vec3(1.0, 0.96, 0.80), 1.0 - v), glow);
         }
       `
@@ -180,11 +182,83 @@ export function isaretlerKur(S) {
   );
   yay.frustumCulled = false; yay.visible = false; S.add(yay);
   const nisan = duz(new THREE.RingGeometry(2.2, 2.9, 40), 0xff7a4a, .9); nisan.visible = false; S.add(nisan);
-  const menzilGeo = new THREE.RingGeometry(AYAR.menzilMax - .55, AYAR.menzilMax, 160);
-  const menzil = duz(menzilGeo, 0xffffff, .24); menzil.visible = false; S.add(menzil);
+  const menzilGeo = new THREE.RingGeometry(AYAR.menzilMax - .55, AYAR.menzilMax, 128);
+  // Seçenek 4 · Taktik Nişan Kuşağı & Hedef Sektörü (Zero-GC tek ShaderMaterial · 128 üçgen · sıfır ek yük)
+  const menzilUniforms = {
+    uTime: { value: 0 },
+    uRadius: { value: AYAR.menzilMax },
+    uAtes: { value: 0 },
+    uTargetDir: { value: new THREE.Vector2(1, 0) },
+    uColor: { value: new THREE.Color(0x7dd8ff) }
+  };
+  const menzilMat = new THREE.ShaderMaterial({
+    uniforms: menzilUniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 vLocal;
+      void main() {
+        vLocal = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vLocal;
+      uniform float uTime;
+      uniform float uRadius;
+      uniform float uAtes;
+      uniform vec2 uTargetDir;
+      uniform vec3 uColor;
+      void main() {
+        float r = length(vLocal);
+        float px = 0.28 / max(20.0, uRadius);
+
+        // Çok ince ve saydam iç kenar vurgusu (yalnızca dış %6'da — deniz ve gemiler tamamen önde)
+        float rimT = clamp((r - 0.94) / 0.06, 0.0, 1.0);
+        float rimIn = smoothstep(0.94, 1.0, r) * (1.0 - smoothstep(1.0, 1.0 + px * 0.6, r));
+        float rimBand = rimIn * rimT * (0.032 + uAtes * 0.02);
+
+        // İnce, sessiz dış sınır (kalın neon hale yok)
+        float distEdge = abs(r - 1.0);
+        float outerLine = (1.0 - smoothstep(px * 0.45, px * 1.35, distEdge)) * 0.22;
+        float outerGlow = exp(-distEdge / max(1e-4, px * 2.0)) * (0.02 + uAtes * 0.015);
+
+        // Seçili geminin yönünü gösteren hafif 50° yön sektörü
+        vec2 dir = vLocal / max(1e-4, r);
+        float ang = acos(clamp(dot(dir, uTargetDir), -1.0, 1.0));
+        float secMask = 1.0 - smoothstep(0.41, 0.445, ang);
+
+        float secGrad = smoothstep(0.62, 1.0, r) * (1.0 - smoothstep(1.0, 1.0 + px * 0.6, r));
+        float secFill = secMask * secGrad * secGrad * (0.095 + uAtes * 0.045);
+
+        // Seçili yönü çerçeveleyen ince yan çizgiler (0.78 -> 1.0)
+        float edgeDist = abs(ang - 0.44) * r;
+        float secEdge = (1.0 - smoothstep(px * 0.35, px * 1.1, edgeDist))
+                      * smoothstep(0.77, 0.82, r)
+                      * (1.0 - smoothstep(1.0, 1.0 + px * 0.5, r)) * 0.28;
+
+        // Seçili gemi tarafında belirgin ama zarif ön yay
+        float nabiz = mix(0.95, 0.86 + 0.14 * sin(uTime * 5.2), uAtes);
+        float secArc = secMask * (1.0 - smoothstep(px * 0.55, px * 1.65, distEdge)) * (0.58 + uAtes * 0.14) * nabiz;
+        float secGlow = secMask * exp(-distEdge / max(1e-4, px * 2.8)) * (0.11 + uAtes * 0.06) * nabiz;
+
+        float alpha = clamp(rimBand + outerLine + outerGlow + secFill + secEdge + secArc + secGlow, 0.0, 0.68);
+        if (alpha < 0.004) discard;
+
+        vec3 parlak = mix(uColor, vec3(1.0, 0.98, 0.92), 0.42);
+        float parlakPay = clamp(secArc + secEdge * 0.65 + secGlow * 0.4, 0.0, 1.0);
+        gl_FragColor = vec4(mix(uColor, parlak, parlakPay), alpha);
+      }
+    `
+  });
+  const menzil = new THREE.Mesh(new THREE.RingGeometry(0.45, 1.06, 64, 1), menzilMat);
+  menzil.rotation.x = -Math.PI / 2;
+  menzil.renderOrder = 2;
+  menzil.visible = false;
+  S.add(menzil);
   // Karışık top diziliminde (ör. Altın 90m + İnci 130m) alt kademe menzillerini de gösteren 2 adet Zero-GC iç halka
-  const altMenzil1 = duz(menzilGeo, 0xf0c878, .20); altMenzil1.visible = false; S.add(altMenzil1);
-  const altMenzil2 = duz(menzilGeo, 0xcbd5e1, .18); altMenzil2.visible = false; S.add(altMenzil2);
+  const altMenzil1 = duz(menzilGeo, 0xf0c878, .17); altMenzil1.visible = false; S.add(altMenzil1);
+  const altMenzil2 = duz(menzilGeo, 0xcbd5e1, .15); altMenzil2.visible = false; S.add(altMenzil2);
   const v = new THREE.Vector3();
   let sonTikZaman = -10;
   let sonKilitZaman = -10;
@@ -281,7 +355,7 @@ export function isaretlerKur(S) {
       }
     },
     // o: çıkış noktası, p: düşme noktası, h: yay yüksekliği, bordaMenzil: takılı borda toplarının gerçek menzili
-    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a, bordaMenzil = AYAR.menzilMax, ustRenk = 0xffe4a8, ekM1 = 0, ekRenk1 = 0xf0c878, ekM2 = 0, ekRenk2 = 0xcbd5e1) {
+    nisanGoster(acik, o, p, h, gemi, h0, t, yayNoktasi, renk = 0xffd27a, bordaMenzil = AYAR.menzilMax, ustRenk = 0xffe4a8, ekM1 = 0, ekRenk1 = 0xf0c878, ekM2 = 0, ekRenk2 = 0xcbd5e1, optAktif = false, atesAktif = false) {
       yay.visible = nisan.visible = menzil.visible = acik;
       if (!acik) {
         altMenzil1.visible = false;
@@ -293,10 +367,17 @@ export function isaretlerKur(S) {
       for (let i = 0; i < 32; i++) { yayNoktasi(o, p, h, i / 31, v); lp.setXYZ(i, v.x, v.y, v.z); }
       lp.needsUpdate = true; yay.computeLineDistances();
       nisan.position.set(p.x, p.y + .15, p.z); nisan.scale.setScalar(1 + .1 * Math.sin(t * 10));
+      const disMenzil = bordaMenzil || AYAR.menzilMax;
       menzil.position.set(gemi.x, h0 + .6, gemi.z);
-      menzil.scale.setScalar(Math.max(.2, (bordaMenzil || AYAR.menzilMax) / AYAR.menzilMax));
-      menzil.material.color.setHex(renk === 0xff5a4a ? 0xff6a52 : ustRenk);
-      menzil.material.opacity = renk === 0xff5a4a ? .42 : .30;
+      menzil.scale.setScalar(Math.max(12, disMenzil));
+      const menzilDisi = renk === 0xff5a4a;
+      const dxH = p.x - gemi.x, dzH = p.z - gemi.z;
+      const lenH = Math.hypot(dxH, dzH);
+      if (lenH > 0.01) menzilUniforms.uTargetDir.value.set(dxH / lenH, -dzH / lenH);
+      menzilUniforms.uTime.value = t;
+      menzilUniforms.uRadius.value = disMenzil;
+      menzilUniforms.uAtes.value = (!menzilDisi && atesAktif) ? 1.0 : 0.0;
+      menzilUniforms.uColor.value.setHex(menzilDisi ? 0xff5a4a : atesAktif ? 0xffbe4a : ustRenk);
 
       if (ekM1 > 0 && Math.abs(ekM1 - bordaMenzil) > 2) {
         altMenzil1.visible = true;

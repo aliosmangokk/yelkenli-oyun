@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
+import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
 
 const VERICI_BY_HARITA = {
   map1: MAP1_GOREV_VERICI,
@@ -127,8 +128,11 @@ const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hid
 </symbol>
 </defs></svg>`;
 
-const portreHTML = (hid, vb = '0 0 240 300') =>
-  `<svg viewBox="${vb}" preserveAspectRatio="xMidYMin slice"><use href="${hid === 'map2' ? '#gvpPortre' : '#gvpPortreM1'}" width="240" height="300"/></svg>`;
+// Map 1: Amiral Rodrigo resmi (yüz kırpması: küçük yuvarlak = yakın, büyük madalyon = geniş)
+const M1_PORTRE = '/yemin-ikon/amiral_rodrigo.webp';
+const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map2'
+  ? `<svg viewBox="${vb}" preserveAspectRatio="xMidYMin slice"><use href="#gvpPortre" width="240" height="300"/></svg>`
+  : `<span class="gv-foto" style="background:url(${M1_PORTRE}) ${vb === '0 0 240 300' ? '38% 18%/133% auto' : '44.5% 29%/222% auto'} no-repeat"></span>`;
 
 const MUHUR_MAP2 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
 const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#8f241c"/><circle cx="39" cy="40" r="22" fill="none" stroke="#4d110c" stroke-width="2.5"/><g stroke="#ffe39c" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="39" cy="28" r="3"/><path d="M39 31 V52 M31 38 H47 M27 45 C30 54, 48 54, 51 45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#e27a66" stroke-width="2.5" fill="none" opacity=".65"/></svg>`;
@@ -167,6 +171,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   modal.className = 'kuzey-modal gv-modal';
   document.body.appendChild(modal);
   let acik = false;
+  let limandan = false; // limandaki Rodrigo'dan açıldıysa: limanın üstünde, "← Limana Dön" düğmesiyle
 
   // ---- Görev takip kartı: #sol-panel akışında durur, grup/hedef kartlarını aşağı iter (üst üste binmez) ----
   const takip = document.createElement('div');
@@ -219,7 +224,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       gtSay.textContent = tamam ? '✓' : `${il} / ${g.hedef}`;
       gtAd.textContent = g.ad;
       gtBar.style.width = `${il / Math.max(1, g.hedef) * 100}%`;
-      if (!tamam) gtAlt.textContent = `${sayi(g.altin)} Altın · ${sayi(g.inci)} İnci · ${sayi(g.xp)} XP`;
+      if (!tamam) gtAlt.innerHTML = `${paraMetinHTML(g.altin, 'altin', { boyut: 13 })} · ${paraMetinHTML(g.inci, 'inci', { boyut: 13 })} · ${sayi(g.xp)} XP`;
       takip.classList.toggle('tamam', tamam);
       if (yeni) takip.classList.add('acik');
       if (ilerledi) takip.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
@@ -267,8 +272,8 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
           <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${donusAd} geri dön</div>
         </div>
         <div class="gv-oduller"><span class="gv-b">ÖDÜL</span>
-          <div class="gv-odul"><span class="gv-ik">🪙</span>${sayi(g.altin)} Altın</div>
-          <div class="gv-odul"><span class="gv-ik gv-inci">◉</span>${sayi(g.inci)} İnci</div>
+          <div class="gv-odul"><span class="gv-ik">${ALTIN_SVG}</span>${sayi(g.altin)} Altın</div>
+          <div class="gv-odul"><span class="gv-ik gv-inci">${INCI_SVG}</span>${sayi(g.inci)} İnci</div>
           <div class="gv-odul"><span class="gv-ik">✦</span>${sayi(g.xp)} XP</div>
         </div>`;
       dugmeler = kod === 'yeni'
@@ -283,7 +288,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     const muhur = hid === 'map2' ? MUHUR_MAP2 : MUHUR_MAP1;
     modal.innerHTML = `
       <div class="kuzey-cerceve gv-pencere">
-        <button type="button" class="kuzey-kapat gv-x" data-gv="kapat">✕</button>
+        ${limandan ? '<button type="button" class="gv-liman-don" data-gv="kapat">← Limana Dön</button>' : '<button type="button" class="kuzey-kapat gv-x" data-gv="kapat">✕</button>'}
         <div class="gv-ust">
           <div class="gv-sol">
             <div class="gv-madalyon-b"><div class="gv-daire">${portreHTML(hid)}</div>${kristal}</div>
@@ -304,7 +309,9 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       </div>`;
   }
 
-  function ac() {
+  function ac(secenek) {
+    limandan = !!secenek?.limandan;
+    modal.classList.toggle('limanda', limandan);
     const gv = vericiAl();
     if (!gv) return;
     const o = oyuncuAl();
@@ -336,7 +343,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     }
     if (k === 'odul' && g && profil.gorevOdulAl(g.id)) { onOdul?.(); ses?.esyaSec?.('panel'); ciz(); takipGuncelle(); }
   });
-  addEventListener('keydown', e => { if (e.code === 'Escape') kapat(); });
+  addEventListener('keydown', e => { if (e.code === 'Escape' && acik) { kapat(); if (limandan) e.stopImmediatePropagation(); } });
 
   // ---- Kare güncellemesi: Map 1 ve Map 2'de ekrandayken ve değiştiğinde DOM'a yazar ----
   const proj = new THREE.Vector3();

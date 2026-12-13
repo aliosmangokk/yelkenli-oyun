@@ -5,20 +5,22 @@
 
 import { v2SpaceAktifMi, V1_SKILL_YAMA, V2_SKILL_YAMA } from './atisMekanik.js';
 
-export const MAX_KP = 26;
+export const MAX_KP = 22;
 export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
 export const KADEME_SART = { 0: 0, 1: 0, 2: 4, 3: 8, 4: 11 };
 
+// Demir Taç Yemini oyundan kaldırıldı (kullanıcı kararı 2026-12-13): etkisi yok, arayüzde gösterilmez.
+// '0' anahtarı eski kayıtlarla uyum için yerinde durur.
 export const MERKEZ_SKILL = {
   id: '0',
   dal: 'merkez',
   kademe: 0,
   max: 1,
   ad: 'Demir Taç Yemini',
-  kisa: '+15 Can · +%5 Altın',
-  degerler: ['+15 Maks. Can · +%5 Altın · +%5 Nam'],
-  ozet: 'Sv.1 başında otomatik açıktır. Gemine kalıcı +15 Maks. Can, +%5 Altın ganimeti ve +%5 Korsan Namı kazandırır.',
+  kisa: 'Kaldırıldı',
+  degerler: ['Etkisi yok'],
+  ozet: 'Bu yetenek oyundan kaldırıldı.',
   hikaye: 'Demir Taç Tersanesi surlarından açık denize açılan her kaptanın ilk mührü.'
 };
 
@@ -45,45 +47,45 @@ export const SKILL_DALLARI = [
     roma: 'I',
     ad: 'Kızıl Barut & Volkan',
     rol: 'Saldırı & Delme',
-    altAd: 'Hızlı borda dolumu, %9 Zırh Delme ve yakın menzil kritik infazı.',
+    altAd: 'Hızlı top dolumu, zırh delme, isabet ve düşük canda infaz.',
     renk: '#ff7048',
     img: '/skill-ikon/volkan.webp',
     skiller: [
       {
         id: 'I-1', dal: 'volkan', kademe: 1, max: 3, ad: 'Barut Kurutma', kisa: 'Hızlı Top Dolumu',
-        degerler: ['%3.0 hızlı dolum', '%6.0 hızlı dolum', '%9.0 hızlı dolum'],
-        ozet: 'Gemideki Demir (5 sn), Altın (4 sn) ve İnci (2.5 sn) tüm top kademelerinin yeniden dolma döngüsünü kalıcı olarak hızlandırır.',
+        degerler: ['%3 Hızlı Dolum', '%6 Hızlı Dolum', '%9 Hızlı Dolum'],
+        ozet: 'Tüm toplarının dolum süresini kalıcı olarak hızlandırır (en az 1.80 sn).',
         hikaye: 'Volkan Dökümhanesi fırınlarında nemi alınmış saf kara barut.'
       },
       {
-        id: 'I-2', dal: 'volkan', kademe: 1, max: 3, ad: 'Obsidyen Delici', kisa: '%9 Zırh Delme',
+        id: 'I-2', dal: 'volkan', kademe: 1, max: 3, ad: 'Obsidyen Delici', kisa: 'Zırh Delme',
         degerler: ['%3 Zırh Delme', '%6 Zırh Delme', '%9 Zırh Delme'],
-        ozet: 'Top atışların düşman zırhının bir kısmını yok sayarak ağır gemilere daha yüksek hasar vurur (küresel tavan %9).',
+        ozet: 'Salvoların düşman zırhının belirtilen yüzdesini kalıcı olarak deler.',
         hikaye: 'Ağır zırhlı Kalyon ve Boss kabuğunu yaran obsidyen uçlu gülleler.'
       },
       {
-        id: 'I-3', dal: 'volkan', kademe: 2, max: 3, ad: 'Korsan Gazabı', kisa: 'Biriken Kritik Şansı',
-        degerler: ['Maks +%7.5 Kritik', 'Maks +%12.5 Kritik', 'Maks +%17.5 Kritik'],
-        ozet: 'Rakip kaptan, Aile Amirali veya Boss vurdukça mürettebat 20 sn boyunca coşar (en fazla 5 yük, her isabet süreyi tazeler).',
+        id: 'I-3', dal: 'volkan', kademe: 2, max: 3, ad: 'Korsan Gazabı', kisa: 'Biriken Kritik',
+        degerler: ['20 sn · Maks +%7.5', '20 sn · Maks +%10', '20 sn · Maks +%12.5'],
+        ozet: 'Kaptan, Amiral veya Boss vurdukça 20 sn boyunca kritik şansın artar (en fazla 5 yük).',
         hikaye: 'Çatışma uzadıkça gaza gelen topçu mürettebatının amansız naraları.'
       },
       {
-        id: 'I-4', dal: 'volkan', kademe: 2, max: 3, ad: 'Usta Topçu Nişanı', kisa: '+%9 Top İsabeti',
+        id: 'I-4', dal: 'volkan', kademe: 2, max: 3, ad: 'Usta Topçu Nişanı', kisa: 'Top İsabeti',
         degerler: ['+%3 İsabet', '+%6 İsabet', '+%9 İsabet'],
-        ozet: 'Tüm top kademelerinin (Demir %50 · Altın %65 · İnci %75) taban isabet yüzdesini artırarak manevra yapan rakiplere karşı ıskayı azaltır.',
+        ozet: 'Tüm toplarının isabet oranını kalıcı olarak artırır.',
         hikaye: 'Dalgalı denizde bile hedef güverteyi şaşmayan kıdemli nişancılar.'
       },
       {
-        id: 'I-5', dal: 'volkan', kademe: 3, max: 2, ad: 'Yakın İnfaz Yatağı', kisa: 'Yakın Kritik & Kalkan Kır',
-        degerler: ['+%6 Krit · 1 sn Gecikme', '+%12 Krit · 2 sn Gecikme'],
-        ozet: 'Yarım menzilde kritik hasarın artar; canı %30 altındaki hedeflere vurduğun kritikler rakibin Kalkan (1) dolumunu geciktirir.',
-        hikaye: 'Burnunun dibinden rakibin barut mahzenine inen son darbe.'
+        id: 'I-5', dal: 'volkan', kademe: 3, max: 2, ad: 'İnfaz Yatağı', kisa: '<%30 Hedefe İnfaz',
+        degerler: ['+%6 İnfaz', '+%12 İnfaz'],
+        ozet: 'Canı %30\'un altındaki hedeflere ekstra infaz hasarı vurur (maks. +%12).',
+        hikaye: 'Yaralı avı tek salvoda bitiren soğukkanlı nişancı doktrini.'
       },
       {
         id: 'I-6', dal: 'volkan', kademe: 4, max: 1, muhur: true, ad: 'VOLKAN KIYAMETİ', kisa: '4 Salvo Kor Patlaması',
-        degerler: ['26 + Hedefin %7 Maks. Canı Kor Patlaması (14 sn bekleme)'],
-        ozet: '10 sn içinde aynı hedefe 4 top salvosu isabet ettirdiğinde büyük Kor Patlaması patlatır (NPC tavan 90) ve tüm top dolumlarını 0.8 sn ileri sarar.',
-        hikaye: 'Efsanevi Mühür — Aralıksız yaylım ritminin hedefi küle çeviren imzası.'
+        degerler: ['26 + Hedefin %7 Canı Patlama · -0.8 sn Dolum (14 sn bekleme)'],
+        ozet: '10 sn içinde aynı hedefe 4 salvo tutturduğunda kor patlaması vurur ve top dolumunu 0.8 sn hızlandırır (14 sn bekleme).',
+        hikaye: 'Zirve Yetenek — Aralıksız yaylım ritminin hedefi küle çeviren imzası.'
       }
     ]
   },
@@ -92,45 +94,45 @@ export const SKILL_DALLARI = [
     roma: 'II',
     ad: 'Kara Lotus & Rüzgâr',
     rol: 'Hız & Manevra',
-    altAd: 'Keskin dümen dönüşü, %29 kaçınma tavanı ve kıyı pusu manevraları.',
+    altAd: 'Keskin dümen dönüşü, kaçınma ve vur-kaç manevraları.',
     renk: '#f5b841',
     img: '/skill-ikon/lotus.webp',
     skiller: [
       {
-        id: 'II-1', dal: 'lotus', kademe: 1, max: 3, ad: 'İpek Halat Donanımı', kisa: 'Hızlı Dümen Dönüşü',
+        id: 'II-1', dal: 'lotus', kademe: 1, max: 3, ad: 'İpek Halat Donanımı', kisa: 'Dümen Dönüşü',
         degerler: ['+%4 Dönüş', '+%8 Dönüş', '+%12 Dönüş'],
-        ozet: 'Geminin kendi etrafında dümen dönüş hızını kalıcı olarak artırır.',
+        ozet: 'Geminin dümen dönüş hızını kalıcı olarak artırır.',
         hikaye: 'Kara Lotus tersanelerinin sürtünmesiz ipek makara donanımı.'
       },
       {
-        id: 'II-2', dal: 'lotus', kademe: 1, max: 3, ad: 'Akıntı Okuyucu', kisa: 'Açık Deniz Hızı',
-        degerler: ['+%5 Seyir Hızı', '+%10 Seyir Hızı', '+%15 Seyir Hızı'],
-        ozet: '6 saniye boyunca çatışmaya girmediğinde açık deniz seyir hızın yükselir.',
+        id: 'II-2', dal: 'lotus', kademe: 1, max: 3, ad: 'Akıntı Okuyucu', kisa: 'Savaş Dışı Hız',
+        degerler: ['+%5 Hız', '+%10 Hız', '+%15 Hız'],
+        ozet: '6 sn boyunca çatışmaya girmediğinde seyir hızın yükselir.',
         hikaye: 'Takımada koridorlarındaki gizli akıntılarla rakipten önce hedefe var.'
       },
       {
-        id: 'II-3', dal: 'lotus', kademe: 2, max: 3, ad: 'Alacakaranlık Dümeni', kisa: '%29 Kaçınma Tavanı',
-        degerler: ['%23 Tavan', '%26 Tavan', '%29 Tavan'],
-        ozet: 'Keskin dönüş yaparken düşman güllelerinden sıyrılma (kaçınma) üst sınırını %20 değerinden yukarı çıkarır.',
+        id: 'II-3', dal: 'lotus', kademe: 2, max: 3, ad: 'Alacakaranlık Dümeni', kisa: 'Kaçınma',
+        degerler: ['%3 Kaçınma', '%6 Kaçınma', '%9 Kaçınma'],
+        ozet: 'Keskin dönüş yaparken düşman güllelerinden sıyrılma (kaçınma) oranını artırır.',
         hikaye: 'Keskin dönüş yapan geminin güvertesini ıskalayan düşman gülleleri.'
       },
       {
-        id: 'II-4', dal: 'lotus', kademe: 2, max: 3, ad: 'Savaş Manevrası', kisa: 'Çatışmada Hız & Dönüş',
-        degerler: ['+%3 Hız · +%5 Dönüş', '+%6 Hız · +%10 Dönüş', '+%9 Hız · +%15 Dönüş'],
-        ozet: 'Aktif çatışmadayken (son 5 sn içinde ateş ettiğinde veya hasar aldığında) geminin seyir hızını ve dümen kıvraklığını artırır.',
+        id: 'II-4', dal: 'lotus', kademe: 2, max: 3, ad: 'Savaş Manevrası', kisa: 'Çatışma Hızı',
+        degerler: ['5 sn +%3 Hız · +%5 Dönüş', '5 sn +%6 Hız · +%10 Dönüş', '5 sn +%9 Hız · +%15 Dönüş'],
+        ozet: 'Ateş ettiğinde veya hasar aldığında 5 sn boyunca seyir ve dönüş hızın artar.',
         hikaye: 'Gülle yağmuru altında bile keskin manevrayla hedef kaçıran kaptan.'
       },
       {
-        id: 'II-5', dal: 'lotus', kademe: 3, max: 2, ad: 'Sisten Kıyı Hayaleti', kisa: 'Pusu & Kıyı Çevikliği',
-        degerler: ['+10m · +%15 Krit · +%10 Kıyı', '+18m · +%30 Krit · +%18 Kıyı'],
-        ozet: '8 sn ateş etmeden sonraki ilk açılış atışın menzil ve kritik kazanır; adalara 38m yakında daha hızlı dönersin.',
+        id: 'II-5', dal: 'lotus', kademe: 3, max: 2, ad: 'Sisten Kıyı Hayaleti', kisa: 'Pusu & Kıyı Hızı',
+        degerler: ['+8m · +%10 Krit · +%10 Kıyı', '+12m · +%18 Krit · +%18 Kıyı'],
+        ozet: '8 sn ateş etmediysen ilk atışın ek menzil ve kritik kazanır; adalara 38m yakınsan daha hızlı dönersin.',
         hikaye: 'Kayalıkların arasında dev kalyonların başını döndüren gölge kaptan.'
       },
       {
         id: 'II-6', dal: 'lotus', kademe: 4, max: 1, muhur: true, ad: 'DOKUZ KUYRUKLU FIRTINA', kisa: 'Vur-Kaç Hız Patlaması',
-        degerler: ['3.5 sn boyunca +%24 Hız & +%30 Dönüş (15 sn bekleme)'],
-        ozet: '3.5 sn içinde hedefe 2 farklı atış tutturduğunda gemin fırtına hızıyla sıyrılır ve keskin döner.',
-        hikaye: 'Efsanevi Mühür — Vur, rakibin kör noktasına süzül ve kaybol.'
+        degerler: ['3.5 sn +%24 Hız & +%30 Dönüş (15 sn bekleme)'],
+        ozet: '3.5 sn içinde hedefe 2 salvo tutturduğunda 3.5 sn boyunca +%24 hız ve +%30 dönüş kazanırsın (15 sn bekleme).',
+        hikaye: 'Zirve Yetenek — Vur, rakibin kör noktasına süzül ve kaybol.'
       }
     ]
   },
@@ -139,45 +141,45 @@ export const SKILL_DALLARI = [
     roma: 'III',
     ad: 'Demir Taç & Batık Zırh',
     rol: 'Zırh & Can Çalma',
-    altAd: 'Ağır gövde zırhı, %9 Can Çalma, Kusursuz Siper yansıtması ve çatışma tamiri.',
+    altAd: 'Gövde zırhı, düşük canda süreli can çalma ve kuşatma direnci.',
     renk: '#5ee6a0',
     img: '/skill-ikon/demir.webp',
     skiller: [
       {
-        id: 'III-1', dal: 'demir', kademe: 1, max: 3, ad: 'Meşe & Çelik Zırh', kisa: '+Can ve +Zırh',
-        degerler: ['+%3 Can & Zırh', '+%6 Can & Zırh', '+%9 Can & Zırh'],
-        ozet: 'Geminin hem maksimum canını hem de gelen top hasarını azaltan gövde zırhını artırır.',
+        id: 'III-1', dal: 'demir', kademe: 1, max: 3, ad: 'Meşe & Çelik Zırh', kisa: 'Can & Zırh',
+        degerler: ['+%3 Can · +3 Zırh', '+%6 Can · +6 Zırh', '+%9 Can · +9 Zırh'],
+        ozet: 'Geminin maksimum canını ve gövde zırhını kalıcı olarak artırır.',
         hikaye: 'Demir Taç Tersanesi çift katmanlı zırhlı meşe omurgası.'
       },
       {
-        id: 'III-2', dal: 'demir', kademe: 1, max: 3, ad: 'Kanlı Güverte', kisa: '%9 Can Çalma',
-        degerler: ['%3 Can Çalma', '%6 Can Çalma', '%9 Can Çalma'],
-        ozet: 'Toplarınla vurduğun her hasarın bir kısmı anında geminin canını yeniler (küresel tavan %9).',
-        hikaye: 'Savaştıkça ayakta kalan korkusuz borda dövüşçüleri.'
+        id: 'III-2', dal: 'demir', kademe: 1, max: 3, ad: 'Kanlı Güverte', kisa: '<%40 Can Çalma',
+        degerler: ['8 sn %6 Can Çalma', '8 sn %11 Can Çalma', '8 sn %16 Can Çalma'],
+        ozet: 'Canın %40\'ın altına düştüğünde 8 sn boyunca vurduğun top hasarının belirtilen yüzdesi kadar can yeniler (30 sn bekleme).',
+        hikaye: 'Batmanın eşiğine geldiğinde gözünü karartan korkusuz borda dövüşçüleri.'
       },
       {
-        id: 'III-3', dal: 'demir', kademe: 2, max: 3, ad: 'Kusursuz Siper Ustası', kisa: 'Kalkan (1) Karşı Darbe',
-        degerler: ['-1.5 sn · %10 Yansıtma', '-3.0 sn · %18 Yansıtma', '-4.5 sn · %25 Yansıtma'],
-        ozet: 'Kalkan (1) ilk 0.75 sn içinde hasar emerse dolumu kısalır ve emilen hasarın bir kısmı sonraki top salvona eklenir (maks +35).',
-        hikaye: 'Fitil parıltısını okuyup son anda siper alan usta kaptan.'
+        id: 'III-3', dal: 'demir', kademe: 2, max: 3, ad: 'Yalnız Kurt Siperi', kisa: 'Hasar Engelleme',
+        degerler: ['+%5 Hasar Engelleme', '+%10 Hasar Engelleme', '+%15 Hasar Engelleme'],
+        ozet: 'Son 4 sn içinde 2 veya daha fazla farklı rakipten hasar aldığında Hasar Engelleme kazanırsın.',
+        hikaye: 'Kuşatma altına alındığında gövdeyi çelik gibi kilitleyen amiral direnişi.'
       },
       {
-        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Çatışma Tamiri (R)',
-        degerler: ['-1.5 sn · +%15 Verim', '-3.0 sn · +%30 Verim', '-4.5 sn · +%45 Verim'],
-        ozet: 'Tamir (R) bekleme süresini kısaltır ve ateş altındayken bile tamir verimini korur.',
+        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Çatışma Tamiri',
+        degerler: ['-1.5 sn · +%15 Tamir', '-3.0 sn · +%30 Tamir', '-4.5 sn · +%45 Tamir'],
+        ozet: 'Tamir (R) bekleme süresini kısaltır ve tamir verimini artırır.',
         hikaye: 'Gülle yağmuru altında bile gövde gediklerini kapatan başmarangozlar.'
       },
       {
-        id: 'III-5', dal: 'demir', kademe: 3, max: 2, ad: 'Son Sancak Direnişi', kisa: 'Düşük Canda Zırh',
-        degerler: ['%18 Hasar Azaltma (3 sn)', '%32 Hasar Azaltma (3 sn)'],
-        ozet: 'Canın %30 altına indiğinde 3 sn boyunca gelen hasarı azaltır ve tüm top dolumlarını 0.8 sn hızlandırır (45 sn bekleme).',
+        id: 'III-5', dal: 'demir', kademe: 3, max: 2, ad: 'Son Sancak Direnişi', kisa: '<%30 Hasar Engelleme',
+        degerler: ['3 sn +%18 Hasar Engelleme', '3 sn +%32 Hasar Engelleme'],
+        ozet: 'Canın %30\'un altına indiğinde 3 sn boyunca Hasar Engelleme kazanır ve top dolumlarını 0.8 sn hızlandırır (45 sn bekleme).',
         hikaye: 'Sancak gemisi batmanın eşiğindeyken uyanan demir irade.'
       },
       {
-        id: 'III-6', dal: 'demir', kademe: 4, max: 1, muhur: true, ad: 'ÖLÜMSÜZ ARMADA', kisa: '4 sn Ek Darbe & Şifa',
-        degerler: ['Maks. Canın %5\'i kadar ek darbe ve şifa (10 sn bekleme)'],
-        ozet: 'Aktif çatışmada her 4 saniyede bir sonraki top salvon hedefin canını oyarken seni aynı oranda iyileştirir.',
-        hikaye: 'Efsanevi Mühür — Uzun düellolarda rakibi yıpratarak ezen amiral sancağı.'
+        id: 'III-6', dal: 'demir', kademe: 4, max: 1, muhur: true, ad: 'ÖLÜMSÜZ ARMADA', kisa: 'Ek Darbe & Şifa',
+        degerler: ['Maks. Canın %3.5\'i Ek Hasar & Şifa (10 sn bekleme)'],
+        ozet: 'Aktif çatışmada her 4 sn\'de bir sonraki salvon hedeften can oyarken seni aynı oranda iyileştirir (en fazla 95 · 10 sn bekleme).',
+        hikaye: 'Zirve Yetenek — Uzun düellolarda rakibi yıpratarak ezen amiral sancağı.'
       }
     ]
   },
@@ -186,45 +188,45 @@ export const SKILL_DALLARI = [
     roma: 'IV',
     ad: 'Kurukafa & Leviathan',
     rol: 'Ganimet & Boss',
-    altAd: 'Bedava gülle tasarrufu, uzun zıpkın avı, yavaşlatan mayın ve aile fermanı.',
+    altAd: 'Gülle tasarrufu, ekstra altın, mayın ve aile avcılığı.',
     renk: '#68d8ff',
     img: '/skill-ikon/kurukafa.webp',
     skiller: [
       {
-        id: 'IV-1', dal: 'kurukafa', kademe: 1, max: 3, ad: 'Ganimet & Baharat İkmali', kisa: 'Uzak Sandık & Tasarruf',
+        id: 'IV-1', dal: 'kurukafa', kademe: 1, max: 3, ad: 'Ganimet & Baharat İkmali', kisa: 'Sandık & Tasarruf',
         degerler: ['18m · %8 Tasarruf', '23m · %16 Tasarruf', '28m · %24 Tasarruf'],
-        ozet: 'Sandıkları daha uzaktan toplar ve her atışta belirli bir şansla gülle harcamazsın.',
+        ozet: 'Sandıkları daha uzaktan toplar ve atışlarda belirtilen şansla gülle harcamazsın.',
         hikaye: 'Ada 08 Baharat Loncası tüccarlarının kârlılık ve ikmal sırrı.'
       },
       {
-        id: 'IV-2', dal: 'kurukafa', kademe: 1, max: 3, ad: 'Leviathan Zıpkıncısı', kisa: 'Uzun Zıpkın & Altın',
-        degerler: ['-%8 · +5m · +%15 Altın', '-%16 · +10m · +%25 Altın', '-%24 · +15m · +%35 Altın'],
-        ozet: 'Zıpkın (4) daha hızlı dolar ve uzağa gider; Zıpkınla bitirdiğin NPC ekstra Altın bırakır.',
-        hikaye: 'Son vuruşu zıpkınla bitirme ustalığını ödüllendiren avcı geleneği.'
+        id: 'IV-2', dal: 'kurukafa', kademe: 1, max: 3, ad: 'Hazine Yağmacısı', kisa: 'Altın Ganimeti',
+        degerler: ['+%5 NPC Altın', '+%10 NPC Altın', '+%15 NPC Altın'],
+        ozet: 'Batırdığın tüm NPC ve Boss gemilerinden gelen Altın ganimetini kalıcı olarak artırır.',
+        hikaye: 'Batık ambarlardaki gizli altın keselerini tek tek bulan usta yağmacılar.'
       },
       {
-        id: 'IV-3', dal: 'kurukafa', kademe: 2, max: 3, ad: 'Mayın Tuzakçısı', kisa: 'Geniş Yavaşlatan Mayın',
-        degerler: ['+%8 Çap · Yavaşlatma', '+%16 Çap · Yavaşlatma', '+%24 Çap · Yavaşlatma'],
-        ozet: 'Barut Fıçısı (2) 0.5 sn içinde kurulur, patlama alanı büyür ve vurduğu hedefi 2.5 sn %25 yavaşlatır.',
+        id: 'IV-3', dal: 'kurukafa', kademe: 2, max: 3, ad: 'Mayın Tuzakçısı', kisa: 'Yavaşlatan Mayın',
+        degerler: ['+%8 Çap · 2.5 sn Yavaş', '+%16 Çap · 2.5 sn Yavaş', '+%24 Çap · 2.5 sn Yavaş'],
+        ozet: 'Barut Fıçısı (2) 0.5 sn içinde kurulur, patlama çapı büyür ve vurduğu hedefi 2.5 sn %25 yavaşlatır.',
         hikaye: 'Kuru Kafa Mağarası boğazlarının sinsi mayın tuzakları.'
       },
       {
         id: 'IV-4', dal: 'kurukafa', kademe: 2, max: 3, ad: 'Hanedan Avcısı', kisa: 'Aile Hasar & İnci',
         degerler: ['+%4 Hasar · +%1 İnci', '+%8 Hasar · +%2 İnci', '+%12 Hasar · +%3 İnci'],
-        ozet: '3 Korsan Ailesi gemilerine ek hasar, +%15/+%30/+%45 daha hızlı Nam ve zorlu kalelerde ekstra İnci şansı verir.',
+        ozet: 'Korsan Ailesi gemilerine ek hasar vurur, Nam artışını hızlandırır ve kalelerde ekstra İnci şansı verir.',
         hikaye: 'Ölüm fermanı büyüdükçe hazine sandığı ağırlaşır.'
       },
       {
-        id: 'IV-5', dal: 'kurukafa', kademe: 3, max: 2, ad: 'Zafer Yağması', kisa: 'Batırınca Dolum & Can',
+        id: 'IV-5', dal: 'kurukafa', kademe: 3, max: 2, ad: 'Zafer Yağması', kisa: 'Batırınca Şifa',
         degerler: ['%20 Dolum · %8 Can', '%35 Dolum · %14 Can'],
-        ozet: 'Rakip kaptan, Aile Amirali veya Boss batırınca bekleme sürelerin kısalır ve eksik canının bir kısmı yenilenir.',
+        ozet: 'Rakip kaptan, Amiral veya Boss batırdığında bekleme sürelerin kısalır ve eksik canının bir kısmı yenilenir.',
         hikaye: 'Kalabalık savaşta bir gemiyi batırıp diğerine dönen zafer sarhoşluğu.'
       },
       {
-        id: 'IV-6', dal: 'kurukafa', kademe: 4, max: 1, muhur: true, ad: 'ALTIN ŞELALE FERMANI', kisa: '5 Mühür & Açılış Darbesi',
-        degerler: ['Maks 5 Ferman (+%10 Hasar) · Açılış salvosuna +%18 gerçek darbe'],
-        ozet: 'Elit zaferlerde biriken 5 Ferman doluyken (+%10 Hasar, +%7.5 Hız, +%25 Ganimet) 8 sn ateş etmeden sonraki ilk açılış salvon hedefe +%18 gerçek darbe vurur.',
-        hikaye: 'Efsanevi Mühür — Altın Şelale mahzeninin mühürlü korsan fermanı.'
+        id: 'IV-6', dal: 'kurukafa', kademe: 4, max: 1, muhur: true, ad: 'ALTIN ŞELALE FERMANI', kisa: '5 Ferman & Zırh Kırma',
+        degerler: ['Maks +%10 Hasar · Açılış +%10 & 4 sn -%5 Zırh'],
+        ozet: 'Elit zaferlerde biriken 5 Ferman doluyken, 8 sn ateş etmediysen açılış salvon +%10 ek hasar vurur ve hedefi 4 sn -%5 zırh kırar.',
+        hikaye: 'Zirve Yetenek — Altın Şelale mahzeninin korsan fermanı.'
       }
     ]
   }
@@ -241,25 +243,24 @@ export function skillAtisModuUygula(mod = 'v2') {
   }
 }
 
-// Kaptan seviyesi (Sv.2..20 = 19 KP + her 5 seviyede +1 Borda KP [maks +4]) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 KP) = Maks 26 KP
+// Kaptan seviyesi (Sv.2..20 = 19 Yetenek Puanı) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 Puan) = Maks 22 Yetenek Puanı (+16 Top Kaptan Geliştirme'ye taşındı!)
 export function kaptanlikPuaniHesapla(seviye = 1, aileKesilen = null) {
   const sv = Math.max(1, Math.floor(Number(seviye) || 1));
   const svKp = Math.max(0, Math.min(19, sv - 1));
-  const bordaKp = Math.min(4, Math.floor(sv / 5));
   let aileKp = 0;
   if (aileKesilen && typeof aileKesilen === 'object') {
     for (const id of ['lotus', 'uzak_dogu', 'kizilbas']) {
       if ((Number(aileKesilen[id]) || 0) >= 18) aileKp++;
     }
   }
-  return Math.min(MAX_KP, svKp + bordaKp + aileKp);
+  return Math.min(MAX_KP, svKp + aileKp);
 }
 
 export function harcananKp(skiller) {
   if (!skiller || typeof skiller !== 'object') return 0;
   let t = 0;
   for (const s of SKILL_LISTE) {
-    if (s.id === '0') continue;
+    if (s.id === '0' || s.id === '0-B') continue;
     t += Math.max(0, Math.min(s.max, Math.floor(Number(skiller[s.id]) || 0)));
   }
   return t;
@@ -294,14 +295,7 @@ export function skillAgaciDogrula(ham, maxPuan = MAX_KP, seviye = 20) {
   let kalan = limit;
   let muhurAlindi = false;
 
-  // Ortak Merkez Borda Yeteneği (0-B: +4/+8/+12/+16 Top Yuvası)
-  const bordaIstek = Math.max(0, Math.min(BORDA_SKILL.max, Math.floor(Number(ham['0-B']) || 0)));
-  const bordaVer = Math.min(bordaIstek, kalan);
-  if (bordaVer > 0) {
-    temiz['0-B'] = bordaVer;
-    kalan -= bordaVer;
-  }
-
+  // 0-B Ağır Borda Donanımı Kaptan Geliştirme'ye taşındı (Maks. 80 Top tek kaynak!)
   for (const dal of SKILL_DALLARI) {
     let dalOnceki = 0;
     for (let kad = 1; kad <= 4; kad++) {
@@ -339,21 +333,23 @@ export function skillStatHesapla(skiller = {}) {
   const v2 = v2SpaceAktifMi();
 
   return {
-    // Merkez Kök (0) & Ağır Borda Donanımı (0-B)
-    maxHpEk: 15,
-    altinCarpan: 1.05,
-    namCarpan: 1.05 + rIV4 * 0.15,
-    ekBordaSol: r0B * 2,                           // 0 / 2 / 4 / 6 / 8 Sol Top
-    ekBordaSag: r0B * 2,                           // 0 / 2 / 4 / 6 / 8 Sağ Top
-    ekTopKapasite: r0B * 4,                        // 0 / 4 / 8 / 12 / 16 Toplam Top
+    // Merkez Kök (0) — +16 Top yuvası Kaptan Geliştirme'den gelir (ekBordaSol/Sag = 0, çifte sayım kapalı!)
+    maxHpEk: 0,
+    altinCarpan: 1 + rIV2 * 0.05,
+    namCarpan: 1 + rIV4 * 0.15,
+    ekBordaSol: 0,
+    ekBordaSag: 0,
+    ekTopKapasite: 0,
 
     // Dal I: Kızıl Barut
-    dolumAzalt: v2 ? rI1 * 0.03 : rI1 * 0.025,     // V2: %3/%6/%9 tüm toplar · V1: %2.5/%5/%7.5
-    zirhDelme: Math.min(9, rI2 * 3),               // 0 / 3 / 6 / 9 (%)
-    gazapKritikBasi: [0, 1.5, 2.5, 3.5][rI3],      // 20 sn, maks 5 istif (0 .. 17.5%)
+    dolumAzalt: v2 ? rI1 * 0.03 : rI1 * 0.025,     // V2: %3/%6/%9 tüm toplar (min 1.80 sn tabanlı)
+    zirhDelme: rI2 * 3,                            // 0 / 3 / 6 / 9 (%) kalıcı zırh delme
+    optZirhDelme: 0,                               // Optimum halka kaldırıldı
+    gazapKritikBasi: [0, 1.5, 2.0, 2.5][rI3],      // 20 sn, maks 5 istif (0 .. 12.5%)
     topIsabetEk: v2 ? rI4 * 3 : 0,                 // V2 I-4: +%3 / +%6 / +%9 Top İsabeti
     ikizBordaHasar: v2 ? 0 : rI4 * 0.06,           // V1 I-4: +%6 / +%12 / +%18 Q→E Çapraz Hasar
-    yakinKritikEk: rI5 * 0.06,                     // 0 .. 0.12
+    yakinKritikEk: 0,                              // Optimum halka kaldırıldı
+    infazHasar: rI5 * 0.06,                        // IF hedef <%30 can: +%6 / +%12 İnfaz Hasarı (maks %12)
     infazKalkanGecikme: rI5 * 1.0,                 // 0 / 1 / 2 sn
 
     // Dal II: Kara Lotus
@@ -364,15 +360,17 @@ export function skillStatHesapla(skiller = {}) {
     catismaDonusEk: v2 ? rII4 * 5 : 0,             // V2 II-4: +%5 / +%10 / +%15 Çatışma Dönüşü
     hizCdAzalt: rII4 * 1.5,                        // V1 II-4: 0 .. 4.5 sn
     hizDonusEk: rII4 * 10,                         // V1 II-4: 0 .. 30
-    pusuMenzil: [0, 10, 18][rII5],                 // 0 / 10 / 18 m
-    pusuKritik: [0, 15, 30][rII5],                 // 0 / 15 / 30 %
+    pusuMenzil: [0, 8, 12][rII5],                  // 0 / 8 / 12 m
+    pusuKritik: [0, 10, 18][rII5],                 // 0 / 10 / 18 %
     kiyiDonus: [0, 10, 18][rII5],                  // 0 / 10 / 18 %
 
     // Dal III: Demir Taç
     zirh: Math.min(9, rIII1 * 3),                  // 0 / 3 / 6 / 9 (%)
     maxHpYuzde: rIII1 * 3,                         // 0 / 3 / 6 / 9 (%)
-    canCalma: Math.min(9, rIII2 * 3),              // 0 / 3 / 6 / 9 (%)
-    siperCdAzalt: rIII3 * 1.5,                     // 0 .. 4.5 sn
+    canCalma: 0,                                   // Tabanda düz can çalma yok; <%40 canda uyanır!
+    canCalmaDusukCan: [0, 6, 11, 16][rIII2],       // IF gemi canı <%40: %6 / %11 / %16 Can Çalma
+    yalnizKurtAzalt: rIII3 * 0.05,                 // IF son 4 sn'de 2+ rakip vurduysa: -%5 / -%10 / -%15 Hasar
+    siperCdAzalt: rIII3 * 1.5,                     // (gelecek kalkan uyumluluğu)
     siperYansit: [0, 0.10, 0.18, 0.25][rIII3],     // 0 .. 0.25
     tamirCdAzalt: rIII4 * 1.5,                     // 0 .. 4.5 sn
     catismaTamirKoruma: rIII4 * 0.15,              // 0 .. 0.45

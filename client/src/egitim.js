@@ -186,7 +186,7 @@ export function egitimKur({
       env.esyaEkle(topUret(3));
       odulArka.classList.remove('acik');
       ses?.hazine?.();
-      bildir?.('⚔ 1× İnci Top depona eklendi! Şimdi Depo [Z] içinden bordana tak.', '#8ceeff');
+      bildir?.('⚔ 1× İnci Top depona eklendi! Şimdi Gemim içinden bordana tak.', '#8ceeff');
       adimaGec('odul1_tak', { odul1Tip: 'inci_top', oncekiInciSay: takiliTopSay(3) });
     });
   }
@@ -228,16 +228,16 @@ export function egitimKur({
 
     if (d.adim === 'buton_barut') {
       const br = document.getElementById('alt-barut');
-      if (br) return [br, 'Barut [2] (+%10 Hasar)', 'asagi'];
+      if (br) return [br, 'Barut (+%10 Hasar)', 'asagi'];
     }
 
     if (d.adim === 'buton_tamir') {
       const tm = document.getElementById('alt-tamir');
-      if (tm) return [tm, 'Tamir [8] veya [R]', 'asagi'];
+      if (tm) return [tm, 'Tamir [R]', 'asagi'];
     }
 
     if (d.adim === 'odul1_tak' || d.adim === 'inci_tak') {
-      if (!env.acik) return [document.getElementById('um-depo'), 'Tıkla → Depo [Z]', 'yukari'];
+      if (!env.acik) return [document.getElementById('um-depo'), 'Tıkla → Gemim', 'yukari'];
       const topTab = document.querySelector('#env-sekmeler button[data-filtre="top"]');
       if (topTab && !topTab.classList.contains('aktif')) return [topTab, 'Toplar Sekmesine Tıkla', 'yukari'];
       const inciKutu = document.querySelector('#env-izgara .top-istif-kutu.kalite-3');
@@ -246,7 +246,7 @@ export function egitimKur({
     }
 
     if (d.adim === 'gulle_al') {
-      if (!tersane.acik) return [document.getElementById('market-ust-btn'), 'Tıkla → MARKET [B]', 'yukari'];
+      if (!tersane.acik) return [document.getElementById('market-ust-btn'), 'Tıkla → MARKET', 'yukari'];
       const ikmalTab = document.querySelector('#ter-sekmeler button[data-sekme="ikmal"]');
       if (ikmalTab && !ikmalTab.classList.contains('aktif')) return [ikmalTab, 'İtemler Sekmesine Tıkla', 'yukari'];
       const demirBtn = document.querySelector('#ter-icerik button[data-item-al="demir"]');
@@ -308,14 +308,14 @@ export function egitimKur({
       devamBtn.textContent = 'Yemini Seç';
       devamBtn.style.display = 'inline-block';
     } else if (d.adim === 'buton_barut') {
-      adimBas.textContent = '⚓ Amiral Rodrigo · Barut Düğmesi [2]';
-      metinEl.innerHTML = 'Yeminin 1. yuvana mühürlendi! Alt bardaki <b>Kara Barut [2]</b> kutusunu açtığında her atışın <b>+%10 fazla hasar</b> vurur. Denemek için tıkla (veya <b>2</b> tuşuna bas)!';
-      ilerlemeEl.textContent = '▶ Barut [2] kutusuna tıkla';
+      adimBas.textContent = '⚓ Amiral Rodrigo · Barut Düğmesi';
+      metinEl.innerHTML = 'Yeminin 1. yuvana yerleşti! Alt bardaki <b>Kara Barut</b> kutusunu açtığında her atışın <b>+%6 fazla hasar</b> vurur. Denemek için tıkla!';
+      ilerlemeEl.textContent = '▶ Barut kutusuna tıkla';
       devamBtn.textContent = 'Anladım →';
       devamBtn.style.display = 'inline-block';
     } else if (d.adim === 'buton_tamir') {
-      adimBas.textContent = '⚓ Amiral Rodrigo · Gemi Tamiri [8]';
-      metinEl.innerHTML = 'Canın azaldığında <b>Tamir [8]</b> (veya <b>R</b>) tuşuna bas; gemin %100 olana kadar kendini onarır. Ayrıca sol üstten <b>Profil [P]</b> ile 3 özellik yuvana her zaman bakabilirsin.';
+      adimBas.textContent = '⚓ Amiral Rodrigo · Gemi Tamiri';
+      metinEl.innerHTML = 'Canın azaldığında <b>Tamir</b> kutusuna tıkla (veya <b>R</b> tuşuna bas); gemin %100 olana kadar kendini onarır. Sol üstteki kaptan portresine tıklayarak <b>Kaptan Geliştirme</b> ekranını açabilirsin.';
       ilerlemeEl.textContent = '▶ Hazırsan ilk görevine geç!';
       devamBtn.textContent = '1. Göreve Başla →';
       devamBtn.style.display = 'inline-block';
@@ -331,11 +331,11 @@ export function egitimKur({
       devamBtn.style.display = 'inline-block';
     } else if (d.adim === 'odul1_tak') {
       adimBas.textContent = '⚓ Amiral Rodrigo · İnci Topu Tak';
-      metinEl.innerHTML = 'Seçtiğin <b>1× İnci Top</b> depona geldi! Okları takip edip <b>Depo [Z] → Toplar</b> sekmesinden <b>Sağ Tık</b>la bordana tak!';
+      metinEl.innerHTML = 'Seçtiğin <b>1× İnci Top</b> depona geldi! Okları takip edip <b>Gemim → Toplar</b> sekmesinden <b>Sağ Tık</b>la bordana tak!';
       ilerlemeEl.textContent = `▶ Depo → Toplar → Sağ Tıkla Tak`;
     } else if (d.adim === 'gulle_al') {
       adimBas.textContent = '⚓ Amiral Rodrigo · Marketten Gülle Al';
-      metinEl.innerHTML = 'Harika! Şimdi okları takip edip <b>MARKET [B] → İtemler</b> sekmesinden <b>+1.000 Demir Gülle</b> satın al.';
+      metinEl.innerHTML = 'Harika! Şimdi okları takip edip <b>MARKET → İtemler</b> sekmesinden <b>+1.000 Demir Gülle</b> satın al.';
       ilerlemeEl.textContent = '▶ Marketten +1.000 Demir Gülle al';
     } else if (d.adim === 'gorev2') {
       adimBas.textContent = '⚓ Eğitim Görevi 2 · 2 Korsan Batır';
@@ -351,7 +351,7 @@ export function egitimKur({
       }
     } else if (d.adim === 'inci_tak') {
       adimBas.textContent = '⚓ Amiral Rodrigo · İnci Topu Kuşan';
-      metinEl.innerHTML = 'Şimdi 2. görevden kazandığın <b>1× İnci Top</b>u okları takip ederek <b>Depo [Z] → Toplar</b> sekmesinden <b>Sağ Tık</b>la bordana tak!';
+      metinEl.innerHTML = 'Şimdi 2. görevden kazandığın <b>1× İnci Top</b>u okları takip ederek <b>Gemim → Toplar</b> sekmesinden <b>Sağ Tık</b>la bordana tak!';
       ilerlemeEl.textContent = `Takılan İnci Top: ${takiliInci}`;
     } else if (d.adim === 'inci_ozet') {
       adimBas.textContent = '⚓ Amiral Rodrigo · Eğitim Tamamlandı!';

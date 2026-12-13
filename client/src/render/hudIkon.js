@@ -15,12 +15,12 @@ function sinematik3DIkonCiz(R, tip) {
   cam.position.set(0, 1.45, 5.2);
   cam.lookAt(0, .1, 0);
 
-  const hemi = new THREE.HemisphereLight(0xdce8ff, 0x120c08, .55);
+  const hemi = new THREE.HemisphereLight(0xdce8ff, 0x120c08, .55 * Math.PI);
   scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffcf88, 2.4);
+  const key = new THREE.DirectionalLight(0xffcf88, 2.4 * Math.PI);
   key.position.set(-3.5, 4.5, 4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(tip === 'ruzgar' ? 0x4de0ff : tip === 'tamir' ? 0x52ffa8 : 0xffb248, 2.1);
+  const rim = new THREE.DirectionalLight(tip === 'ruzgar' ? 0x4de0ff : tip === 'tamir' ? 0x52ffa8 : 0xffb248, 2.1 * Math.PI);
   rim.position.set(4, 2.2, -2.5);
   scene.add(rim);
 
@@ -71,7 +71,7 @@ function sinematik3DIkonCiz(R, tip) {
     // Ön dövme pirinç kilit
     const kilit = new THREE.Mesh(new THREE.BoxGeometry(.42, .46, .16), pirincMat);
     kilit.position.set(0, .06, .72); g.add(kilit);
-    const pt = new THREE.PointLight(0xffb838, 3.2, 6);
+    const pt = new THREE.PointLight(0xffb838, 3.2 * Math.PI, 6, 1);
     pt.position.set(0, .45, .4); scene.add(pt);
     g.rotation.set(.12, -.46, 0);
   } else if (tip === 'tamir') {
@@ -104,7 +104,7 @@ function sinematik3DIkonCiz(R, tip) {
     cekic.rotation.set(.15, -.25, -.68);
     cekic.position.set(.08, .05, .35);
     g.add(cekic);
-    const pt = new THREE.PointLight(0x4dffaa, 2.8, 6.5);
+    const pt = new THREE.PointLight(0x4dffaa, 2.8 * Math.PI, 6.5, 1);
     pt.position.set(.3, .4, 1.4); scene.add(pt);
   } else {
     // 3D Altın Denizci Pusulası + Şişkin Fırtına Rüzgâr Halkaları (Rüzgâr Patlaması)
@@ -131,7 +131,7 @@ function sinematik3DIkonCiz(R, tip) {
       yay.rotation.set(.35 * (i - 1), .25 * i, i * 2.1);
       g.add(yay);
     }
-    const pt = new THREE.PointLight(0x52e8ff, 3.0, 6.5);
+    const pt = new THREE.PointLight(0x52e8ff, 3.0 * Math.PI, 6.5, 1);
     pt.position.set(0, .2, 1.8); scene.add(pt);
     g.rotation.set(.18, -.28, -.12);
   }

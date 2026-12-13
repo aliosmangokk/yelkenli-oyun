@@ -16,8 +16,8 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   sahne.background = new THREE.Color(0x135064);
 
   // Oyunla birebir aynı ışıklandırma + suya gerçek gemi gölgesi!
-  const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .98); sahne.add(hemi);
-  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.42);
+  const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .98 * Math.PI); sahne.add(hemi);
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.42 * Math.PI);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(512, 512);
   Object.assign(gunes.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 180 });

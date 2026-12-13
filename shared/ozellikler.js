@@ -15,16 +15,16 @@ export const BASLANGIC_YEMINLERI = [
     logo: '/yemin-ikon/barutcu.webp',
     soz: 'Menziline giren kurtulamaz, ama ağır gemi kaçamaz.',
     stat: {
-      hasarYuzde: 6,
-      menzilEk: 6,
-      hizYuzde: -6,
-      donusYuzde: -5
+      hasarYuzde: 5,
+      menzilEk: 5,
+      hizYuzde: -5,
+      donusYuzde: -4
     },
     satirlar: [
-      { tip: 'arti', ad: 'Top Hasarı', deger: '+%6' },
-      { tip: 'arti', ad: 'Top Menzili', deger: '+6m' },
-      { tip: 'eksi', ad: 'Seyir Hızı', deger: '-%6' },
-      { tip: 'eksi', ad: 'Dümen Dönüşü', deger: '-%5' }
+      { tip: 'arti', ad: 'Top Hasarı', deger: '+%5' },
+      { tip: 'arti', ad: 'Top Menzili', deger: '+5m' },
+      { tip: 'eksi', ad: 'Seyir Hızı', deger: '-%5' },
+      { tip: 'eksi', ad: 'Dümen Dönüşü', deger: '-%4' }
     ]
   },
   {
@@ -36,16 +36,16 @@ export const BASLANGIC_YEMINLERI = [
     logo: '/yemin-ikon/ruzgar_hirsizi.webp',
     soz: 'Kimse yetişemez, kaçanı yakalar ama gövdesi incedir.',
     stat: {
-      hizYuzde: 9,
-      donusYuzde: 15,
+      hizYuzde: 8,
+      donusYuzde: 12,
       tamirYuzde: 8,
-      hpYuzde: -7
+      hpYuzde: -6
     },
     satirlar: [
-      { tip: 'arti', ad: 'Seyir Hızı', deger: '+%9' },
-      { tip: 'arti', ad: 'Dümen Dönüşü', deger: '+%15' },
+      { tip: 'arti', ad: 'Seyir Hızı', deger: '+%8' },
+      { tip: 'arti', ad: 'Dümen Dönüşü', deger: '+%12' },
       { tip: 'arti', ad: 'Kalafat Tamir Hızı', deger: '+%8' },
-      { tip: 'eksi', ad: 'Gövde Canı', deger: '-%7' }
+      { tip: 'eksi', ad: 'Gövde Canı', deger: '-%6' }
     ]
   },
   {
@@ -57,18 +57,18 @@ export const BASLANGIC_YEMINLERI = [
     logo: '/yemin-ikon/demir_kalkan.webp',
     soz: 'Tank gibi dayanır, Boss savaşında yıkılmaz ama atışı ağırdır.',
     stat: {
-      hpYuzde: 10,
-      hasarEngel: 4,
-      tamirYuzde: 12,
-      dolumYuzde: 7,
-      hizYuzde: -2
+      hpYuzde: 9,
+      hasarEngel: 3,
+      tamirYuzde: 10,
+      dolumYuzde: -6,
+      hizYuzde: -3
     },
     satirlar: [
-      { tip: 'arti', ad: 'Gövde Canı', deger: '+%10' },
-      { tip: 'arti', ad: 'Hasar Engelleme', deger: '+%4' },
-      { tip: 'arti', ad: 'Kalafat Tamir Hızı', deger: '+%12' },
-      { tip: 'eksi', ad: 'Top Dolum Süresi', deger: '+%7 (Daha Yavaş)' },
-      { tip: 'eksi', ad: 'Seyir Hızı', deger: '-%2' }
+      { tip: 'arti', ad: 'Gövde Canı', deger: '+%9' },
+      { tip: 'arti', ad: 'Hasar Engelleme', deger: '+%3' },
+      { tip: 'arti', ad: 'Kalafat Tamir Hızı', deger: '+%10' },
+      { tip: 'eksi', ad: 'Top Dolum Süresi', deger: '+%6 (Daha Yavaş)' },
+      { tip: 'eksi', ad: 'Seyir Hızı', deger: '-%3' }
     ]
   },
   {
@@ -78,18 +78,18 @@ export const BASLANGIC_YEMINLERI = [
     rol: 'Kritik Suikastçı',
     renk: '#ff5e5e',
     logo: '/yemin-ikon/kizil_nisanci.webp',
-    soz: 'Tek kritikte gemi böler ama darbe alınca zor toparlar.',
+    soz: 'Kritikte sert vurur ama ince gövdesi ağır darbeye dayanmaz.',
     stat: {
-      kritikSans: 10,
-      kritikHasarYuzde: 16,
-      tamirYuzde: -18,
-      hpYuzde: -4
+      kritikSans: 7,
+      kritikHasarYuzde: 12,
+      hpYuzde: -8,
+      tamirYuzde: -10
     },
     satirlar: [
-      { tip: 'arti', ad: 'Kritik İsabet Şansı', deger: '+%10' },
-      { tip: 'arti', ad: 'Kritik Hasar', deger: '+%16' },
-      { tip: 'eksi', ad: 'Kalafat Tamir Hızı', deger: '-%18' },
-      { tip: 'eksi', ad: 'Gövde Canı', deger: '-%4' }
+      { tip: 'arti', ad: 'Kritik İsabet Şansı', deger: '+%7' },
+      { tip: 'arti', ad: 'Kritik Hasar', deger: '+%12' },
+      { tip: 'eksi', ad: 'Gövde Canı', deger: '-%8' },
+      { tip: 'eksi', ad: 'Kalafat Tamir Hızı', deger: '-%10' }
     ]
   },
   {
@@ -101,16 +101,16 @@ export const BASLANGIC_YEMINLERI = [
     logo: '/yemin-ikon/kara_kacakci.webp',
     soz: 'Herkesten hızlı zenginleşir, savaşta biraz hafif kalır.',
     stat: {
-      altinYuzde: 15,
-      inciXpYuzde: 12,
-      gulleTasarruf: 12,
+      altinYuzde: 14,
+      inciXpYuzde: 10,
+      gulleTasarruf: 10,
       hasarYuzde: -3,
       hpYuzde: -3
     },
     satirlar: [
-      { tip: 'arti', ad: 'Altın Ganimeti', deger: '+%15' },
-      { tip: 'arti', ad: 'İnci & XP Kazancı', deger: '+%12' },
-      { tip: 'arti', ad: 'Gülle Tasarrufu Şansı', deger: '%12' },
+      { tip: 'arti', ad: 'Altın Ganimeti', deger: '+%14' },
+      { tip: 'arti', ad: 'İnci & XP Kazancı', deger: '+%10' },
+      { tip: 'arti', ad: 'Gülle Tasarrufu Şansı', deger: '%10' },
       { tip: 'eksi', ad: 'Top Hasarı', deger: '-%3' },
       { tip: 'eksi', ad: 'Gövde Canı', deger: '-%3' }
     ]
@@ -122,18 +122,19 @@ export const BASLANGIC_YEMINLERI = [
     rol: 'Dengeli Kaptan',
     renk: '#e8cf8e',
     logo: '/yemin-ikon/deniz_kurdu.webp',
-    soz: 'Zayıf noktası yoktur; her denizde güvenli ve dengeli.',
+    soz: 'Zayıf noktası yoktur; her denizde çevik, dayanıklı ve güvenilirdir.',
     stat: {
-      hasarYuzde: 1,
-      hpYuzde: 2,
-      hizYuzde: 1,
-      donusYuzde: 2
+      hasarYuzde: 3,
+      hpYuzde: 4,
+      hizYuzde: 4,
+      donusYuzde: 6,
+      tamirYuzde: 8
     },
     satirlar: [
-      { tip: 'arti', ad: 'Top Hasarı', deger: '+%1' },
-      { tip: 'arti', ad: 'Gövde Canı', deger: '+%2' },
-      { tip: 'arti', ad: 'Seyir Hızı & Dönüş', deger: '+%1 / +%2' },
-      { tip: 'notr', ad: 'Olumsuz Bedel', deger: 'Yok (Nötr)' }
+      { tip: 'arti', ad: 'Top Hasarı & Gövde Canı', deger: '+%3 / +%4' },
+      { tip: 'arti', ad: 'Seyir Hızı & Dönüş', deger: '+%4 / +%6' },
+      { tip: 'arti', ad: 'Kalafat Tamir Hızı', deger: '+%8' },
+      { tip: 'notr', ad: 'Olumsuz Bedel', deger: 'Yok (Dengeli)' }
     ]
   }
 ];

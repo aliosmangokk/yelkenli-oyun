@@ -3,7 +3,6 @@ import { v2SpaceAktifMi } from '../../shared/atisMekanik.js';
 
 // Fare ve klavye:
 // · V2 Space Mekaniği (Varsayılan): Space = Oto-Saldırı Aç/Kapa, Sağ tık = Serbest seyir (düşman üstünde saldırı başlatır, suda seyrederken saldırıyı kesmez!), Sol tık = Hedef seç.
-// · V1 QWE Mekaniği (Arşivli): Q = Sol borda, W = Ağır merkez, E = Sağ borda.
 export function girdiKur(cv, kamera, olaylar) {
   const ray = new THREE.Raycaster(), zemin = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(0, .3);
   const durum = { fare: new THREE.Vector3(), sagBasili: false };
@@ -30,25 +29,14 @@ export function girdiKur(cv, kamera, olaylar) {
   addEventListener('keydown', e => {
     if (e.repeat) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.code === 'KeyQ') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(-1, durum.fare.clone()); else olaylar.qweIpucu?.(); }
-    if (e.code === 'KeyW') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(0, durum.fare.clone()); else olaylar.qweIpucu?.(); }
-    if (e.code === 'KeyE') { e.preventDefault(); zemineIsin(); if (!v2SpaceAktifMi()) olaylar.ates(1, durum.fare.clone()); else olaylar.qweIpucu?.(); }
+    // Kısayollar (kullanıcı kararı 2026-12-13): yalnız Space (saldırı), C (saldırıyı kes), R (tamir), M (harita), Tab (sıralama).
+    // Esc panelleri kapatır, Enter sohbete yazar.
     if (e.code === 'Space') { e.preventDefault(); zemineIsin(); olaylar.otomatikAtes?.(durum.fare.clone()); }
-    if (e.code === 'KeyX') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
-    if (e.code === 'KeyR' || e.code === 'Digit8') olaylar.tamir();
-    if (e.code === 'KeyZ') olaylar.envanter();
-    if (e.code === 'KeyB') olaylar.tersane?.();
-    if (e.code === 'KeyK') olaylar.skiller?.();
-    if (e.code === 'KeyP') olaylar.kaptanProfil?.();
-    if (e.code === 'Escape') olaylar.envanterKapat();
-    if (e.code === 'Digit1') olaylar.gulleDegistir?.();
-    if (e.code === 'Digit2') olaylar.barut?.();
-    if (e.code === 'Digit3') olaylar.fici?.();
-    if (e.code === 'KeyC') olaylar.yakinlik();
-    if (e.code === 'KeyN') olaylar.kaplama();
+    if (e.code === 'KeyC') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
+    if (e.code === 'KeyR') olaylar.tamir();
     if (e.code === 'KeyM') olaylar.dunyaHaritasi?.();
     if (e.code === 'Tab') { e.preventDefault(); olaylar.pvpTablo?.(); }
-    if (e.code === 'KeyU') olaylar.ses();
+    if (e.code === 'Escape') olaylar.envanterKapat();
     if (e.code === 'Enter') { e.preventDefault(); olaylar.sohbetOdak?.(); }
   });
   return { durum, guncelle: zemineIsin };

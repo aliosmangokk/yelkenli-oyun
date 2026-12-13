@@ -43,15 +43,15 @@ function atolyeOtomasyonPlugin() {
           const blok = `${bas}
   {
     id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Sv.4 · Ana Elit Savaş Gemisi', gerekSv: 18,
-    para: 'inci', fiyat: 1800, maxHp: 560, zirh: 9, olcek: ${Number(d.olcek || 1.22).toFixed(2)}, govdeUzunluk: ${Number(d.govdeUzunluk || 1.18).toFixed(2)},
-    solKap: 10, sagKap: 10, onKap: 5, toplamKap: 25,
-    hizEk: 9, donusEk: 10, hasarC: 1.22, menzilEk: 12,
+    para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: ${Number(d.olcek || 1.22).toFixed(2)}, govdeUzunluk: ${Number(d.govdeUzunluk || 1.18).toFixed(2)},
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
     renkKod: '#ffe278', kaliteSinif: 5,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: ${JSON.stringify(boya)},
     armaDna: ${JSON.stringify(arma)},
     dnaOzet: ${JSON.stringify(d.dnaOzet || 'Elit Gemi Özel Tasarım')},
-    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 560 Can · 25 Top · +%22 Hasar.'
+    aciklama: 'Zirve Ana Elit Gemi! Sabit zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   ${bit}`;
 

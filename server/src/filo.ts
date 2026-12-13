@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { FILO_MAX_UYE, filoAdTemizle, filoBilgiHatasi, filoRenkDogrula, kisaltmaTemizle } from '../../shared/filo.js';
+import { FILO_MAX_UYE, filoAdTemizle, filoBilgiHatasi, filoRenkDogrula, filoVergiTemizle, kisaltmaTemizle } from '../../shared/filo.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 
 // Filolar tüm haritaların (odaların) ortak kaydıdır. Oyuncu hesabı olmadığı için üye, tarayıcısındaki gizli
@@ -13,7 +13,7 @@ const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(file
 
 export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean }
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
-export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; uyeler: FiloUye[]; basvurular?: FiloBasvuru[] }
+export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; vergiOran?: number; hazineAltin?: number; uyeler: FiloUye[]; basvurular?: FiloBasvuru[] }
 
 const filolar = new Map<string, Filo>();
 const uyeFilo = new Map<string, string>();
@@ -31,6 +31,8 @@ try {
 
 function ekle(f: Filo) {
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
+  f.vergiOran = filoVergiTemizle(f.vergiOran);
+  f.hazineAltin = Math.max(0, Math.round(Number(f.hazineAltin) || 0));
   filolar.set(f.id, f);
   for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
 }
@@ -90,7 +92,7 @@ function kopyadanYukle(no: string, k: any) {
   if (!uyeler.some(u => u.no === no)) return;
   for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
   const reis = uyeler.some(u => u.no === k.reis) ? k.reis : uyeler[0].no;
-  ekle({ id: k.id, ad, kisaltma, renk: filoRenkDogrula(k.renk), kurucu: String(k.kurucu || '').slice(0, 16), reis, surum, geriYuklendi: true, uyeler });
+  ekle({ id: k.id, ad, kisaltma, renk: filoRenkDogrula(k.renk), kurucu: String(k.kurucu || '').slice(0, 16), reis, surum, geriYuklendi: true, vergiOran: filoVergiTemizle(k.vergiOran), hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)), uyeler });
 }
 
 /** Girişte çağrılır: gerekirse kopyadan geri kurar, üyeyi bugün aktif sayar. */
@@ -130,7 +132,7 @@ export function filoKur(no: string, kaptanAd: string, veri: any): { filo?: Filo;
   }
   const filo: Filo = {
     id: 'f_' + randomBytes(6).toString('hex'), ad, kisaltma, renk: filoRenkDogrula(veri?.renk), kurucu: no, reis: no,
-    surum: 1, geriYuklendi: false, uyeler: [{ no, ad: kaptanAd, gun: bugun(), onayli: true }]
+    surum: 1, geriYuklendi: false, vergiOran: 0, hazineAltin: 0, uyeler: [{ no, ad: kaptanAd, gun: bugun(), onayli: true }]
   };
   ekle(filo);
   kaydet();
@@ -168,6 +170,22 @@ export function filoRenkDegistir(f: Filo, renk: any) {
   kaydet();
 }
 
+export function filoVergiDegistir(f: Filo, oran: any): number {
+  f.vergiOran = filoVergiTemizle(oran);
+  f.surum++;
+  kaydet();
+  return f.vergiOran;
+}
+
+export function filoHazineEkle(f: Filo, miktar: number): number {
+  const m = Math.max(0, Math.round(Number(miktar) || 0));
+  if (m <= 0) return f.hazineAltin || 0;
+  f.hazineAltin = Math.max(0, Math.round((f.hazineAltin || 0) + m));
+  f.surum++;
+  kaydet();
+  return f.hazineAltin;
+}
+
 export function filoListesiAl(benNo: string) {
   varsayilanFiloKontrol();
   return [...filolar.values()]
@@ -184,6 +202,8 @@ export function filoListesiAl(benNo: string) {
         uyeSayi: f.uyeler.length,
         maxUye: FILO_MAX_UYE,
         aktif,
+        vergiOran: filoVergiTemizle(f.vergiOran),
+        hazineAltin: Math.max(0, Math.round(Number(f.hazineAltin) || 0)),
         basvurdum
       };
     })

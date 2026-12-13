@@ -26,19 +26,19 @@ export const KIZILBAS = {
   kademeler: [
     {
       kademe: 1, sv: 4, ad: 'Kızılbaş Akıncısı', rol: 'gozcu', tip: 'korsan',
-      maxHp: 300, zirh: 4, bazHasar: 14, olcek: 1.04, altin: 490, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
+      maxHp: 300, zirh: 4, bazHasar: 34, olcek: 1.04, altin: 490, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'kizil_barbaros', direkTip: '3', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.08, kavis: 1.15 }
     },
     {
       kademe: 2, sv: 5, ad: 'Kara Kan Zırhlısı', rol: 'akinci', tip: 'buyuk',
-      maxHp: 460, zirh: 7, bazHasar: 18, olcek: 1.20, altin: 980, xp: 300, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      maxHp: 460, zirh: 7, bazHasar: 46, olcek: 1.20, altin: 980, xp: 300, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '3egik', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.20, kavis: 1.18 }
     },
     {
       kademe: 3, sv: 7, ad: 'Kara Kanlı Sancakbeyi', rol: 'amiral', tip: 'buyuk',
-      maxHp: 680, zirh: 9, bazHasar: 24, olcek: 1.38, altin: 2500, xp: 480, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 680, zirh: 9, bazHasar: 60, olcek: 1.38, altin: 2500, xp: 480, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }
     }
