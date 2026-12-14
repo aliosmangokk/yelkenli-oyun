@@ -77,7 +77,7 @@ export const GRAFIK_AYAR = {
 GRAFIK_AYAR.v41 = { ...GRAFIK_AYAR.v4, ad: 'V4.1 (Claude · Kritik Şov)', kritikV41: true };
 
 const PROFILLER = ['v2', 'v3', 'v4', 'v41'];
-const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v3');
+const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v41'); // varsayılan: V4.1 (kayıtlı seçimi olmayan oyuncular)
 
 const STORAGE_KEY = 'yelkenli_grafik_profil';
 let _aktif = _gecerli(typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null);
