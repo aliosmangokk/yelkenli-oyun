@@ -29,8 +29,8 @@ export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
       acik = !!v;
       if (!acik) for (const e of kayit.values()) birak(e);
     },
-    // Her karede ekrandaki gemi için çağrılır. can01: 0…1
-    gemi(mesh, can01, dt) {
+    // Her karede ekrandaki gemi için çağrılır. can01: 0…1 · kararmaEsik: kararmanın başladığı can oranı (oyuncu .4, NPC .6)
+    gemi(mesh, can01, dt, kararmaEsik = .6) {
       if (!acik || !mesh) return;
       const e = girdi(mesh);
       if (can01 >= .999) { // tam can (yeniden doğdu / tamir): izler temizlenir, katman kalkar
@@ -40,7 +40,7 @@ export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
       e.kontrol -= dt;
       if (!e.h || (e.kontrol <= 0 && !e.h.saglam())) kur(mesh, e);
       if (e.kontrol <= 0) e.kontrol = 1; // saniyede bir bütünlük kontrolü (GLB geç yüklenir, yelken değişir)
-      e.h.ayarla(1 - Math.max(0, can01));
+      e.h.ayarla(1 - Math.max(0, can01), kararmaEsik);
     },
     // Dünya konumundaki isabet: en yakın gemiye yanık izi
     isabet(p) {

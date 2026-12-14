@@ -4789,7 +4789,7 @@ function adim(dt) {
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
-  if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
+  if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt, .4); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Ana limana (havuz veya ana ada kıyısı) yaklaşınca gemiyi durdurup Liman & Demirci ekranını otomatik aç
@@ -5390,7 +5390,7 @@ function adim(dt) {
     if (canli) s.open += ((s.v > 1.2 ? 1 : .45) - (s.open ?? .5)) * Math.min(1, dt * 2.4);
     const uh = gemiPoz(u.mesh, s, T, false, dt);
     if (u.mesh.userData.gemiObj) yelkenGuncelle(u.mesh.userData.gemiObj, s, T, fr);
-    hasarG.gemi(u.mesh, s.hp / (s.maxHp || 100), dt);
+    hasarG.gemi(u.mesh, s.hp / (s.maxHp || 100), dt, .4);
     fx.gemiSuIzi(s, uh, T, fr, false, dt, u.mesh.userData?.boyC || 1);
     if (!u.mesh.visible) gorunurKaptanDegisti = true;
     u.mesh.visible = true;

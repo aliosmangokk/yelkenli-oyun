@@ -29,7 +29,7 @@ float hsF(vec3 p){ return hsN(p) * .55 + hsN(p * 2.07 + 13.1) * .3 + hsN(p * 4.1
 `;
 
 const ORTAK_UNIFORM = /* glsl */`
-uniform float uHasar; uniform float uTohum; uniform float uZaman;
+uniform float uHasar; uniform float uKarar; uniform float uTohum; uniform float uZaman;
 uniform vec4 uStil; // x kurum, y delik, z kor, w iz
 uniform float uSark;
 uniform vec4 uIz[${IZ_MAX}]; uniform int uIzSay;
@@ -48,7 +48,7 @@ function yamaGovde(shader, U) {
       vec3 q = vHL;
       // 1) Kurum: can düştükçe genişleyen düzensiz is lekeleri (alttan ve kenarlardan)
       float n = hsF(q * .32 + uTohum);
-      float kurum = smoothstep(.0, .25, uHasar * uStil.x - (n - .25) * .9);
+      float kurum = smoothstep(.0, .25, uKarar * uStil.x - (n - .25) * .9);
       // 2) Gülle yanıkları: isabet noktalarında kömürleşmiş çekirdek + yanık hale
       float yan = 0.0, cek = 0.0;
       for (int i = 0; i < ${IZ_MAX}; i++) {
@@ -65,7 +65,7 @@ function yamaGovde(shader, U) {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.025, .02, .018), cek * .9);
       // 3) Ağır hasar: kömürleşmiş yerlerde ince çatlak çizgilerinde titrek kor
       float catlak = 1.0 - smoothstep(.0, .06, abs(hsN(q * 2.3 + uTohum * 3.0) - .5));
-      hsKor = (cek * .8 + yan * catlak * .9 + kurum * catlak * .35) * smoothstep(.55, .95, uHasar) * uStil.z
+      hsKor = (cek * .8 + yan * catlak * .9 + kurum * catlak * .35) * smoothstep(.25, .85, uKarar) * uStil.z
             * (.7 + .3 * sin(uZaman * 7.0 + hsN(q * 3.0) * 20.0));
     }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, .36, .08) * hsKor * 1.6;')
@@ -107,7 +107,7 @@ function yamaYelken(shader, U) {
       if (acik > 0.0) discard;
       // 3) Delik ve yırtık kenarında yanık bant + genel is
       float yanik = 1.0 - smoothstep(0.0, .07 + h * .03, -acik);
-      float kurum = smoothstep(.0, .35, uHasar * uStil.x * (1.0 - uv.y * .65) - (hsF(t) - .35) * .8);
+      float kurum = smoothstep(.0, .35, uKarar * uStil.x * (1.0 - uv.y * .65) - (hsF(t) - .35) * .8);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.38, .32, .26), kurum * .7);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .035, .02), yanik * step(.001, h));
     }
@@ -126,7 +126,7 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   const U = {
     kokTers: { value: new THREE.Matrix4() },
     ortak: {
-      uHasar: { value: 0 }, uTohum: { value: tohum % 97 }, uZaman: { value: 0 },
+      uHasar: { value: 0 }, uKarar: { value: 0 }, uTohum: { value: tohum % 97 }, uZaman: { value: 0 },
       uStil: { value: new THREE.Vector4(1, 1, .8, 1) }, uSark: { value: 0 },
       uIz: { value: Array.from({ length: IZ_MAX }, () => new THREE.Vector4(0, -999, 0, 0)) }, uIzSay: { value: 0 }
     }
@@ -205,7 +205,12 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
 
   return {
     kutu,
-    ayarla(hasar01) { hasar = Math.max(0, Math.min(1, hasar01)); U.ortak.uHasar.value = hasar; armaEgimUygula(); },
+    // kararmaEsik: genel kararma (is/kurum) ve kor, can bu oranın altına inince başlar (oyuncu .4, NPC .6); üstünde gemi parlak kalır
+    ayarla(hasar01, kararmaEsik = .6) {
+      hasar = Math.max(0, Math.min(1, hasar01)); U.ortak.uHasar.value = hasar;
+      U.ortak.uKarar.value = Math.max(0, (hasar - (1 - kararmaEsik)) / kararmaEsik);
+      armaEgimUygula();
+    },
     stil(ad) { stilAyar = HASAR_STILLERI[ad] || HASAR_STILLERI.gercekci; const s = stilAyar; U.ortak.uStil.value.set(s.kurum, s.delik, s.kor, s.iz); armaEgimUygula(); },
     // Kritik parçalanmada: hasar görünümü parçalarla birlikte hareket etsin (gövde izleri parçanın üstünde sabit kalır).
     // g: parça grubu, pv: parçanın gemi yerelindeki pivotu (gemiParcala bu ikisini verir).
@@ -254,7 +259,7 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
       const z = yan < 0 ? kutu.min.z + .15 : kutu.max.z - .15;
       return kok.localToWorld(new THREE.Vector3(x, y, z));
     },
-    sifirla() { hasar = 0; U.ortak.uHasar.value = 0; U.ortak.uIzSay.value = 0; izSira = 0; armaEgimUygula(); },
+    sifirla() { hasar = 0; U.ortak.uHasar.value = 0; U.ortak.uKarar.value = 0; U.ortak.uIzSay.value = 0; izSira = 0; armaEgimUygula(); },
     guncelle(t) {
       U.kokTers.value.copy(kok.matrixWorld).invert(); U.ortak.uZaman.value = t;
       // parça: gemiYerel = T(pivot) · (parçaDünya)^-1 · dünya
