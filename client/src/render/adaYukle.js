@@ -1,4 +1,5 @@
 import { adaMaskeUret } from './adaMaske.js';
+import { hazirlikIzle } from '../hazirlik.js';
 
 // Ada görseli + maskeleri + mini harita küçük resmi: arka plan işçisinde hazırlanır.
 // Dünya ve mini harita aynı anda istediğinde iş tek sefer yapılır. İşçi desteklenmiyorsa eski ana iş parçacığı yolu çalışır.
@@ -33,7 +34,7 @@ async function anaPencerede(url, karli) {
 export function adaYukle(url, karli) {
   let p = suren.get(url);
   if (!p) {
-    p = isciyle(url, karli).catch(() => anaPencerede(url, karli)).finally(() => suren.delete(url));
+    p = hazirlikIzle('ada', isciyle(url, karli).catch(() => anaPencerede(url, karli)).finally(() => suren.delete(url)));
     suren.set(url, p);
   }
   return p;

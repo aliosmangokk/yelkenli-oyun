@@ -7,6 +7,7 @@ import { dalga } from '../../../shared/sim.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTipleri.js';
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
+import { hazirlikIzle } from '../hazirlik.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
@@ -560,7 +561,7 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
 function glbSahneAl(url) {
   let p = GLB_GOVDE_CACHE.get(url);
   if (!p) {
-    p = new Promise((resolve, reject) => {
+    p = hazirlikIzle('model', new Promise((resolve, reject) => {
       GLB_LOADER.load(url, gltf => {
         const kok = gltf.scene || gltf.scenes?.[0];
         if (!kok) return reject(new Error('GLB sahnesi boş'));
@@ -568,7 +569,7 @@ function glbSahneAl(url) {
         GLB_PROTO_SENKRON.set(url, kok);
         resolve(kok);
       }, undefined, reject);
-    });
+    }));
     GLB_GOVDE_CACHE.set(url, p);
   }
   return p;

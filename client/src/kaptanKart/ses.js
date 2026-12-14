@@ -1,3 +1,4 @@
+import { hazirlikIzle } from '../hazirlik.js';
 // Kaptan Kart Sistemi — Gerçek Korsan Foley Ses Motoru (Web Audio AudioBuffer, sıfır elektronik osilatör).
 // Standart: docs/agent-v2/61-ses.md. Kayıtlar client/public/kaptan-kart/ses/ altındadır.
 
@@ -17,7 +18,7 @@ const buf = new Map();
 
 // Önbelleğe sessizce indir
 for (const [ad, yol] of Object.entries(DOSYALAR)) {
-  fetch(yol).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
+  hazirlikIzle('ses', fetch(yol)).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
     if (!ab) return;
     ham.set(ad, ab);
     if (ctx && !buf.has(ad)) ctx.decodeAudioData(ab.slice(0)).then(d => buf.set(ad, d)).catch(() => {});

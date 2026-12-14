@@ -1,3 +1,4 @@
+import { hazirlikIzle } from './hazirlik.js';
 // Sinematik savaş & gerçek korsan foley sesi motoru: top/patlama fiziği + gerçek kayıt demir sandık mandalı, deri kese & dökme altın sikke ve tunç çan kayıtları.
 // Çizgi film / sentetik melodi tonları yok. M tuşu veya Ayarlar paneli açar/kapatır.
 const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
@@ -8,10 +9,10 @@ const demirciYukseltUrl = new URL('./assets/ses/demirci_yukselt.ogg', import.met
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
   let hazineHam = null, kaleCaniHam = null, satinalHam = null, demirciHam = null, hazineBuf = null, kaleCaniBuf = null, satinalBuf = null, demirciBuf = null;
-  fetch(hazineSandikUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
-  fetch(kaleCaniUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
-  fetch(satinalSikkeUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
-  fetch(demirciYukseltUrl).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(hazineSandikUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(kaleCaniUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(satinalSikkeUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(demirciYukseltUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');

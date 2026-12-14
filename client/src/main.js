@@ -53,6 +53,7 @@ import { skillStatHesapla } from '../../shared/skiller.js';
 import { limanPanelKur } from './limanPanel.js';
 import { altinIkonHTML, inciIkonHTML } from './paraIkon.js';
 import { savasGucuHesapla, batisSikkeKaybi } from '../../shared/faz2Ekonomi.js';
+import { hazirlikDinle, hazirlikHazirMi, hazirlikEfektBitti } from './hazirlik.js';
 import {
   HARITA_AKINTILAR, FILO_ADALARI, FILO_KUSATMA_MAX_TARAF, FILO_KUSATMA_SURE_SN,
   MUHURLU_SISE_SANS, MAP1_BOSS_TETIK_SAYI, MAP1_BOSS_REF,
@@ -2372,8 +2373,8 @@ yelkenGorselleriHazir(() => {
 // hasar katmanı + patlama + batış (+ V4.1 parçalanma) bir kez sessizce oynatılır ve shader'lar önceden derlenir.
 function efektIsit() {
   let kukla;
-  try { kukla = aileNpcGemisi(ana, 'lotus', 1); } catch (e) { return; }
-  if (!kukla) return;
+  try { kukla = aileNpcGemisi(ana, 'lotus', 1); } catch (e) { kukla = null; }
+  if (!kukla) { hazirlikEfektBitti(); return; }
   const p = kukla.position.set(oyuncu.x + 2600, 0, oyuncu.z + 2600);
   S.add(kukla);
   const derle = () => { try { R.compile(S, C); dokulariHazirla(S); } catch (e) { /* ısıtma kritik değil */ } };
@@ -2386,7 +2387,8 @@ function efektIsit() {
   } catch (e) { /* ısıtma kritik değil */ }
   derle();
   // Gecikmeli doğan parçacık/enkazlar için birkaç kez daha; sonra kukla kaldırılır
-  [400, 1000, 2000].forEach(ms => setTimeout(derle, ms));
+  [400, 1000].forEach(ms => setTimeout(derle, ms));
+  setTimeout(() => { derle(); hazirlikEfektBitti(); }, 2000);
   setTimeout(() => { try { hasarG.gemi(kukla, 1, 1 / 60); } catch (e) { /* */ } S.remove(kukla); derle(); }, 3500);
 }
 setTimeout(efektIsit, 1200);
@@ -2494,7 +2496,32 @@ const girisEkran = document.getElementById('giris-ekran');
 const kaptanAdInput = document.getElementById('kaptan-ad-input');
 const denizeAcilBtn = document.getElementById('denize-acil-btn');
 if (kaptanAdInput) kaptanAdInput.value = profil.veri.ad !== 'Kaptan' ? profil.veri.ad : '';
+// Açılış hazırlığı (B): gemi modelleri, ada görselleri, sesler ve efektler hazır olunca "Denize Açıl" açılır
+{
+  const kutu = document.getElementById('giris-hazirlik');
+  const dolgu = kutu?.querySelector('.hz-dolgu'), yuzdeEl = kutu?.querySelector('.hz-yuzde'), adEl = kutu?.querySelector('.hz-ad');
+  const adimEl = new Map([...(kutu?.querySelectorAll('[data-hz]') || [])].map(e => [e.dataset.hz, e]));
+  const btnYazi = denizeAcilBtn?.textContent;
+  hazirlikDinle(d => {
+    if (dolgu) dolgu.style.width = d.yuzde + '%';
+    if (yuzdeEl) yuzdeEl.textContent = '%' + (d.yuzde | 0);
+    if (adEl) adEl.textContent = d.hazir ? '⚓ Hazır — denize açılabilirsin' : (d.adim ? d.adim.ad + '…' : 'Hazırlanıyor…');
+    adimEl.forEach((e, tur) => {
+      const bitti = d.hazir || d.bitenler.includes(tur);
+      e.classList.toggle('bitti', bitti);
+      e.classList.toggle('simdi', !bitti && d.adim?.tur === tur);
+    });
+    kutu?.classList.toggle('tamam', d.hazir);
+    if (denizeAcilBtn) {
+      denizeAcilBtn.disabled = !d.hazir;
+      denizeAcilBtn.classList.toggle('hz-bekle', !d.hazir);
+      denizeAcilBtn.classList.toggle('hz-hazir', d.hazir);
+      denizeAcilBtn.textContent = d.hazir ? btnYazi : '⏳ Hazırlanıyor';
+    }
+  });
+}
 function oyunaGir() {
+  if (!hazirlikHazirMi()) return;
   const ad = kaptanAdInput?.value?.trim();
   if (ad) profil.adAyarla(ad);
   oyuncuG.can.adAyarla?.(profil.veri.ad || 'Kaptan');
