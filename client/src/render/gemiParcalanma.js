@@ -91,7 +91,9 @@ const R = Math.random;
  * hepsi patlama merkezinden dışarı fırlar, takla atar, suya düşüp sıçratır ve batar.
  * cb.suyaDustu(dunyaPos, guc): bir parça suya çarptığında. cb.kesikYanar(dunyaPos, k): yanan gövde parçaları (k: 1→0).
  */
-export function gemiParcala(S, kok, olcek = 1, cb = {}) {
+// tur: 'dagil' (ambar infilakı, her yöne) | 'omurga' (gemi ortadan kırılır, iki uç V çizip batar) | 'yan' (yandan patlama, enkaz tek yöne savrulur)
+// itYon: dünya xz'de enkazın itileceği yön (vurandan gemiye); yoksa rastgele bir borda seçilir.
+export function gemiParcala(S, kok, olcek = 1, cb = {}, tur = 'dagil', itYon = null) {
   kok.updateMatrixWorld(true);
   _ters.copy(kok.matrixWorld).invert();
 
@@ -146,6 +148,11 @@ export function gemiParcala(S, kok, olcek = 1, cb = {}) {
   const merkez = govdeKutu.getCenter(new THREE.Vector3());
   const hiz = Math.max(.6, boy / 16); // gemi boyuna göre (yerel birim)
   const hareket = [];
+  const yanS = R() < .5 ? -1 : 1; // 'omurga': direklerin devrildiği taraf
+  // 'yan': itiş yönü gemi yerel koordinatında (vurandan uzağa); bilinmiyorsa rastgele borda
+  const it = new THREE.Vector3(0, 0, yanS);
+  if (itYon && (itYon.x || itYon.z)) { it.set(itYon.x, 0, itYon.z).applyQuaternion(kap.quaternion.clone().invert()); it.y = 0; }
+  it.normalize();
   for (const [id, p] of parcalar) {
     const pv = p.n ? p.top.clone().divideScalar(p.n) : p.kutu.getCenter(new THREE.Vector3());
     p.pivot = pv;
@@ -164,10 +171,35 @@ export function gemiParcala(S, kok, olcek = 1, cb = {}) {
     const dik = govde ? (ortaMi ? 3 + R() * 2 : 4.5 + R() * 2.5) : 9 + R() * 8 - (id % 3) * 1.2;
     const don = govde ? .7 + R() * .9 : 2.4 + R() * 3.2;
     const eksen = new THREE.Vector3(R() - .5, (R() - .5) * .6, R() - .5).normalize();
+    const v = new THREE.Vector3(dx * yat * hiz, dik * hiz, dz * yat * hiz);
+    let wh = don * (R() < .5 ? -1 : 1), wSon = 0;
+    if (tur === 'omurga') {
+      const xb = (id >> 1); // gövde: 0 kıç, 1 orta, 2 baş
+      if (govde && !ortaMi) {
+        // Uçlar dışa doğru kayar, dış uçları havaya kalkar (V), sonra kırık taraftan batar
+        const sx = xb === 0 ? -1 : 1;
+        v.set(sx * (1.2 + R() * .8) * hiz, (3.2 + R()) * hiz, (pv.z < zOrta ? -1 : 1) * (.2 + R() * .4) * hiz);
+        eksen.set((R() - .5) * .25, 0, sx).normalize(); wh = 1 + R() * .35; wSon = 1.4;
+      } else if (govde) {
+        v.set((R() - .5) * hiz, (1.5 + R()) * hiz, (pv.z < zOrta ? -1 : 1) * (.6 + R() * .6) * hiz); wh *= .4;
+      } else {
+        // Direkler kırılan ortaya doğru değil, yanlara devrilir: alçak ve yavaş takla
+        const sz = (((id - 10) / 3) | 0) % 2 ? yanS : -yanS; // aynı direğin parçaları aynı yana devrilir
+        v.set((pv.x - merkez.x) / boy * 4 * hiz, (2.5 + R() * 3 + (id % 3) * 1.4) * hiz, sz * (4 + R() * 4) * hiz);
+        eksen.set(1, (R() - .5) * .3, (R() - .5) * .3).normalize(); wh = -sz * (1.4 + R() * 1.2);
+      }
+    } else if (tur === 'yan') {
+      // Yandan patlama: enkazın çoğu tek yöne savrulur, gemi o yöne yuvarlanır
+      const a = (R() - .5) * 1.1, ca = Math.cos(a), sa = Math.sin(a);
+      const ix = it.x * ca - it.z * sa, iz = it.x * sa + it.z * ca; // itiş yönü ± sapma
+      const ileri = govde ? (2.2 + R() * 2) : (8 + R() * 8);
+      v.set((ix * ileri + (pv.x - merkez.x) / boy * 1.5) * hiz, (govde ? 3 + R() * 2.5 : 6 + R() * 7) * hiz, (iz * ileri + (pv.z - merkez.z) / boy * 1.5) * hiz);
+      // Parçalar itiş yönüne doğru yuvarlanır (eksen = yukarı × itiş)
+      eksen.set(it.z + (R() - .5) * .3, (R() - .5) * .3, -it.x + (R() - .5) * .3).normalize(); wh = govde ? .9 + R() * .6 : 2.5 + R() * 3;
+    }
     hareket.push({
-      p, govde,
-      v: new THREE.Vector3(dx * yat * hiz, dik * hiz, dz * yat * hiz),
-      w: eksen, wh: don * (R() < .5 ? -1 : 1),
+      p, govde, wSon,
+      v, w: eksen, wh,
       su: govde ? Math.min(pv.y, .3) : .2,          // suya değdiği yükseklik (yerel)
       suda: false, batma: (govde ? .9 : .5) + R() * .5, faz: R() * 6.28,
       sic: govde ? olcek * .9 : olcek * (.45 + R() * .25)
@@ -190,6 +222,7 @@ export function gemiParcala(S, kok, olcek = 1, cb = {}) {
           h.v.y -= YC * dt;
           g.position.addScaledVector(h.v, dt);
           g.quaternion.premultiply(_q.setFromAxisAngle(h.w, h.wh * dt));
+          if (h.wSon) h.wh *= Math.exp(-h.wSon * dt);
           if (h.v.y < 0 && g.position.y <= h.su) {
             h.suda = true; g.position.y = h.su;
             h.v.multiplyScalar(.22); h.v.y = 0; h.wh *= .25;

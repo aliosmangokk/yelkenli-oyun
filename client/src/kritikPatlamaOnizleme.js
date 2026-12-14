@@ -32,7 +32,7 @@ v41.isikHazirla(true);
 
 // ---- Durum ----
 let mesh = null, s = null, gemi = null, T = 0, kare = 0, parca = null;
-let patladi = false, finalOldu = false, batisT = 0;
+let patladi = false, finalOldu = false, batisT = 0, vurucu = null;
 const acik = n => document.querySelector(`input[data-o="${n}"]`).checked;
 
 function gemiKur() {
@@ -72,7 +72,9 @@ function patlat() {
       kritikFlas(true);
       o.sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);
       finalOldu = true; s.hp = 0; s.dead = 0;
-      parca = v41.final(mesh, m, { g: 1, benimVurus: true, sec });
+      const va = R() * 6.283; // önizleme: oyuncu gemiye rastgele bir yönden 40 m öteden ateş etmiş sayılır
+      vurucu = { x: mesh.position.x + Math.cos(va) * 40, z: mesh.position.z + Math.sin(va) * 40 };
+      parca = v41.final(mesh, m, { g: 1, benimVurus: true, sec, tur: el('tur').value || null, vurucu });
     },
     onArtci(b, perde) {
       ses.barutTak(b * .72, perde, .82);
@@ -93,6 +95,7 @@ addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault();
 window.__patlat = patlat;
 window.__mesh = () => mesh;
 window.__parca = () => parca;
+window.__vurucu = () => vurucu;
 window.__oneriler = (...n) => document.querySelectorAll('input[data-o]').forEach(c => { c.checked = n.includes(+c.dataset.o); });
 
 let son = performance.now(), durdur = false;

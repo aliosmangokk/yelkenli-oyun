@@ -19,7 +19,17 @@ const ekranAci = (vx, vy, vz) => Math.atan2(
   vx * KAMERA_YUKARI.x + vy * KAMERA_YUKARI.y + vz * KAMERA_YUKARI.z,
   vx * KAMERA_SAG.x + vy * KAMERA_SAG.y + vz * KAMERA_SAG.z);
 
+// Batış çeşitleri: oyuncu alışmasın diye her kritik son vuruşta rastgele (üst üste aynısı gelmez).
+// Her çeşidin kendi ağır çekim ritmi var: k = yavaşlama, tut = ağır çekim süresi, don = normale dönüş, zoom = kamera yakınlaşması.
+export const BATIS_TURLERI = {
+  dagil:  { ad: 'Ambar İnfilakı', k: .26, tut: .32, don: .40, zoom: .09 },
+  omurga: { ad: 'Omurga Kırılması', k: .34, tut: .55, don: .55, zoom: .07 },
+  yan:    { ad: 'Yandan Savrulma', k: .20, tut: .24, don: .35, zoom: .11 }
+};
+const TUR_ADLARI = Object.keys(BATIS_TURLERI);
+
 export function kritikV41Kur({ S, C, fx, ses }) {
+  let sonTur = null, sin = BATIS_TURLERI.dagil;
   let T = 0, gercekT = 0, finalGercek = -1, zoomT = -1, zoom = 1;
   const isler = [];
   const sonra = (k, f) => isler.push({ k, f });
@@ -196,9 +206,11 @@ export function kritikV41Kur({ S, C, fx, ses }) {
     },
     // İnfilak anı. g: konumsal ses kazancı. benimVurus: sinematik an yalnız vuran oyuncunun ekranında.
     // Parçalanma yapılırsa kontrolcüyü döndürür (mesh gizlenir; çağıran gemiPoz'un onu yeniden göstermesini engellemeli).
-    final(mesh, m = 1, { g = 1, benimVurus = true, sec = HEPSI } = {}) {
+    final(mesh, m = 1, { g = 1, benimVurus = true, sec = HEPSI, tur = null, vurucu = null } = {}) {
+      if (!BATIS_TURLERI[tur]) { const l = TUR_ADLARI.filter(t => t !== sonTur); tur = l[(R() * l.length) | 0]; }
+      sonTur = tur;
       const p = mesh.position, y0 = dalga(p.x, p.z, T) + 2.5;
-      if (sec.sinematik && benimVurus) { finalGercek = gercekT; zoomT = 0; }
+      if (sec.sinematik && benimVurus) { sin = BATIS_TURLERI[tur]; finalGercek = gercekT; zoomT = 0; }
       if (sec.isik) { isikYak(p.x, y0 + 5, p.z, 5.2 * Math.min(1.25, m), 1.7, true); isik.kor = sec.leke ? 3.6 : 0; }
       const x = p.x, z = p.z;
       if (sec.deniz) sonra(.06, () => denizSicramasi(x, y0, z, m, g));
@@ -212,7 +224,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
             if (govde) kucukSicrama(wp.x, wp.z, mm, g); else ses.sicrama(.45 * g);
           },
           kesikYanar: (wp, k) => kesikAlev(wp, k, m)
-        });
+        }, tur, vurucu ? { x: x - vurucu.x, z: z - vurucu.z } : null); // enkaz, atışın geldiği yönün tersine itilir
         parcalar.push(pc);
         return pc;
       }
@@ -225,8 +237,8 @@ export function kritikV41Kur({ S, C, fx, ses }) {
       if (finalGercek >= 0) {
         const g = gercekT - finalGercek;
         if (g < .05) k = 1;
-        else if (g < .32) k = .26;
-        else if (g < .72) { const u = (g - .32) / .4; k = .26 + .74 * (u * u * (3 - 2 * u)); }
+        else if (g < sin.tut) k = sin.k;
+        else if (g < sin.tut + sin.don) { const u = (g - sin.tut) / sin.don; k = sin.k + (1 - sin.k) * (u * u * (3 - 2 * u)); }
         else finalGercek = -1;
       }
       const dt = gercekDt * k;
@@ -235,7 +247,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
       // Kamera nefesi (+%9 → yumuşak dönüş)
       if (zoomT >= 0) {
         zoomT += gercekDt;
-        zoom = zoomT < .12 ? 1 + .09 * (zoomT / .12) : 1 + .09 * Math.max(0, 1 - (zoomT - .12) / 1.1) ** 2;
+        zoom = zoomT < .12 ? 1 + sin.zoom * (zoomT / .12) : 1 + sin.zoom * Math.max(0, 1 - (zoomT - .12) / 1.1) ** 2;
         if (zoomT > 1.25) { zoom = 1; zoomT = -1; }
       }
       if (C && C.zoom !== zoom) { C.zoom = zoom; C.updateProjectionMatrix(); }

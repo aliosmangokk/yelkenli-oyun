@@ -1451,7 +1451,7 @@ ag = agKur({
         const kritikSon = !!m.kritik || !!d.sonVurusKritik || (T - (d.sonKritikT || -9) < 0.65);
         d.sonVurusKritik = false;
         if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
-        else if (kritikSon) npcKritikBatmaOynat(d, patOlcek, m.sonVuranId === ag.id);
+        else if (kritikSon) npcKritikBatmaOynat(d, patOlcek, m.sonVuranId === ag.id, m.sonVuranId === ag.id ? oyuncu : uzakOyuncular.get(m.sonVuranId)?.s);
         else fx.gemiPatlamasi(d.mesh, T, patOlcek);
         if (m.sonVuranId === ag.id) {
           profil.veri.batirilan++; profil.kaydet(); ekonomiUiGuncelle();
@@ -4320,7 +4320,7 @@ function npcDirektKritikOynat(d, p, S0) {
   }
 }
 
-function npcKritikBatmaOynat(d, patOlcek, benimVurus) {
+function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
   const g = sesG(d.s.x, d.s.z);
   const bossMu = d.s.tip === 'boss';
   const buyukMu = d.s.tip === 'buyuk';
@@ -4341,7 +4341,7 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus) {
     onFinal() {
       ses.ambarPatlama(g, bossMu || buyukMu);
       ses.batma(g * .68);
-      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, benimVurus });
+      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, benimVurus, vurucu });
       if (benimVurus) {
         kritikFlasTetikle(true);
         sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);
@@ -4386,7 +4386,7 @@ function batti(d, kritikSon = false) {
   profil.kaydet();
   const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
-  else if (kritikBitirici) npcKritikBatmaOynat(d, patOlcek, true);
+  else if (kritikBitirici) npcKritikBatmaOynat(d, patOlcek, true, oyuncu);
   else fx.gemiPatlamasi(d.mesh, T, patOlcek);
   vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
   if (!kritikBitirici) {
