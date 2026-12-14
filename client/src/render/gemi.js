@@ -1766,6 +1766,12 @@ export function yelkenArmasiYap(opt = {}) {
   const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ map: bayrakDokusu, side: THREE.DoubleSide, roughness: .62, metalness: .12 }), bayrakX, anaTepe + .24, 0); bayrak.userData.bayrak = true;
   yelkenler.forEach(y => yelkenSisir(y.m.geometry, .95 * y.b * kavisC));
   birlestir(grup, o => o === bayrak);
+  // Yelken etiketi: oyuncu gemileri yelken materyalini sonradan değiştirse de hasar görünümü (V4.2) yelkeni tanısın
+  grup.traverse(o => {
+    if (!o.isMesh || o.userData.rol) return;
+    if (o.material === M.yelken) o.userData.rol = 'yelken';
+    else if (o.material === M.yelkenDuz) o.userData.rol = 'yelkenDuz';
+  });
   return { grup, yelkenler, bayrakG, bayrak };
 }
 

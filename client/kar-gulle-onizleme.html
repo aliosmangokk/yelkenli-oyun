@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kar Güllesi — Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100c; color: #f0e2c4; font: 13px -apple-system, sans-serif; }
+  #ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; background: #241810; border-bottom: 2px solid #a88446; box-sizing: border-box; }
+  h1 { font: 700 16px Georgia, serif; margin: 0 8px 0 0; white-space: nowrap; color: #ffe39e; }
+  label { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+  select, button { font: inherit; color: inherit; background: #3a2818; border: 1px solid #a88446; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  input[type=checkbox] { accent-color: #d8a846; }
+  #sahne { position: absolute; left: 0; right: 0; bottom: 0; }
+  .etiket { position: fixed; z-index: 20; transform: translate(-50%, -150%); padding: 3px 8px; border-radius: 4px; background: rgba(10,8,6,.78);
+    border: 1px solid #a88446; font: 700 12px Georgia, serif; color: #ffe39e; pointer-events: none; white-space: nowrap; }
+  #bilgi { position: fixed; left: 14px; bottom: 12px; z-index: 30; padding: 6px 10px; border-radius: 4px; background: rgba(10,8,6,.72); font-size: 12px; color: #d9c7a2; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Kar Güllesi</h1>
+  <label>Kamera <select id="kamera"><option value="60">Yakın</option><option value="120">Orta</option><option value="270" selected>Oyun (uzak)</option></select></label>
+  <label><input type="checkbox" id="golge" checked> Suya gölge lekesi (D/E/F)</label>
+  <label><input type="checkbox" id="iz" checked> Arkadaki iz</label>
+  <label><input type="checkbox" id="yavas"> Yavaş çekim</label>
+</div>
+<div id="sahne"></div>
+<div id="bilgi">4 sıra: Şu an (oyundaki iz dahil) · D Kar topu · E Kar topu + dökülen kar · F Elle sıkılmış kar topu. Yakın kamera + yavaş çekimle doku ve dönme görünür.</div>
+<script type="module" src="./src/karGulleOnizleme.js"></script>
+</body>
+</html>

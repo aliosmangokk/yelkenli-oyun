@@ -190,11 +190,15 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   kok.updateMatrixWorld(true);
   const ters = new THREE.Matrix4().copy(kok.matrixWorld).invert();
   const kutu = new THREE.Box3(), _k = new THREE.Box3();
+  // Yalnız gövde: arma (direk/yelken) grupları kutuya girmez, yoksa direk yatırma pivotu güverte yerine direk tepesine kayar
+  const armaSet = new Set(armalar.map(a => a.o));
+  const armaIcinde = o => { for (let p = o; p && p !== kok; p = p.parent) if (armaSet.has(p)) return true; return false; };
   kok.traverse(o => {
-    if (!o.isMesh || rolu(o) !== 'govde' || o.userData?.sabitGolge || !o.geometry) return;
+    if (!o.isMesh || rolu(o) !== 'govde' || o.userData?.sabitGolge || !o.geometry || armaIcinde(o)) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(ters, o.matrixWorld)));
   });
+  if (kutu.isEmpty()) kutu.setFromObject(kok).applyMatrix4(ters); // gövde bulunamazsa tüm gemi
   let izSira = 0, meshSay = 0;
   kok.traverse(o => { if (o.isMesh) meshSay++; });
   const _v = new THREE.Vector3();
