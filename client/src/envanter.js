@@ -1672,7 +1672,6 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       : { ...vars, ...(profil?.veri?.elitGovdeBoya || {}) };
     const bitis = mevcut.bitis || 'zirhli';
     const bitisAd = bitis === 'lake' ? 'Parlak Lake' : bitis === 'zirhli' ? 'Zırhlı Metalik' : 'Eskitme Ahşap';
-    const dis = boyaAcik ? '' : 'disabled';
 
     const kilitBanner = ozelTasarimAktif
       ? `<div class="egb-kilit">🔒 <b>${aktifModel.ad}</b> özel tasarım bir gemidir; özgün gövde rengi sabittir ve değiştirilemez. 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için açıktır.</div>`
@@ -1680,40 +1679,47 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
         ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için geçerlidir.${elitSahip ? ' Tersane → Gemiler sekmesinden Ana ELİT GEMİ\'yi kuşanarak boyamayı açabilirsin.' : ' Önce Tersane → Gemiler sekmesinden Ana ELİT GEMİ satın alıp kuşanmalısın.'}</div>`
         : '';
 
+    if (!boyaAcik) {
+      govdeBoyaEl.innerHTML = `
+        <div class="egb-baslik">
+          <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gemi Gövde Boyası</b>
+          <small id="egb-bitis-etiket">${ozelTasarimAktif ? 'Kapalı · Özel Tasarım' : 'Sahip Değilsin'}</small>
+        </div>
+        ${kilitBanner}`;
+      return;
+    }
+
     govdeBoyaEl.innerHTML = `
       <div class="egb-baslik">
         <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gemi Gövde Boyası</b>
-        <small id="egb-bitis-etiket">${boyaAcik ? bitisAd : (ozelTasarimAktif ? 'Kapalı · Özel Tasarım' : 'Kilitli · Yalnız Ana ELİT GEMİ')}</small>
+        <small id="egb-bitis-etiket">${bitisAd}</small>
       </div>
-      ${kilitBanner}
       <div class="egb-bitis-bar">
-        <button type="button" class="egb-bitis-btn${bitis === 'eskitme' ? ' aktif' : ''}" data-egb-bitis="eskitme" ${dis}>Eskitme Ahşap</button>
-        <button type="button" class="egb-bitis-btn${bitis === 'lake' ? ' aktif' : ''}" data-egb-bitis="lake" ${dis}>Parlak Lake</button>
-        <button type="button" class="egb-bitis-btn${bitis === 'zirhli' ? ' aktif' : ''}" data-egb-bitis="zirhli" ${dis}>Zırhlı Metalik</button>
+        <button type="button" class="egb-bitis-btn${bitis === 'eskitme' ? ' aktif' : ''}" data-egb-bitis="eskitme">Eskitme Ahşap</button>
+        <button type="button" class="egb-bitis-btn${bitis === 'lake' ? ' aktif' : ''}" data-egb-bitis="lake">Parlak Lake</button>
+        <button type="button" class="egb-bitis-btn${bitis === 'zirhli' ? ' aktif' : ''}" data-egb-bitis="zirhli">Zırhlı Metalik</button>
       </div>
       <div class="egb-renk-grid">
         <label class="egb-renk-kutu">
           <span>Gövde</span>
-          <input type="color" id="egb-c-govde" value="${mevcut.govde}" ${dis}>
+          <input type="color" id="egb-c-govde" value="${mevcut.govde}">
           <small id="egb-h-govde">${mevcut.govde.toUpperCase()}</small>
         </label>
         <label class="egb-renk-kutu">
           <span>Güverte</span>
-          <input type="color" id="egb-c-guverte" value="${mevcut.guverte}" ${dis}>
+          <input type="color" id="egb-c-guverte" value="${mevcut.guverte}">
           <small id="egb-h-guverte">${mevcut.guverte.toUpperCase()}</small>
         </label>
         <label class="egb-renk-kutu">
           <span>Şerit &amp; Altın</span>
-          <input type="color" id="egb-c-serit" value="${mevcut.serit}" ${dis}>
+          <input type="color" id="egb-c-serit" value="${mevcut.serit}">
           <small id="egb-h-serit">${mevcut.serit.toUpperCase()}</small>
         </label>
       </div>
       <div class="egb-alt">
-        <span>${ozelTasarimAktif ? '🔒 Özel tasarım gemiler kendi özgün gövde renklerini korur.' : '🎨 Renk seçerken Ana ELİT GEMİ gövdesi 3D olarak anında boyanır ve otomatik kaydedilir.'}</span>
-        <button type="button" class="egb-sifirla" id="egb-sifirla" ${dis}>↺ Varsayılana Dön</button>
+        <span>🎨 Renk seçerken Ana ELİT GEMİ gövdesi 3D olarak anında boyanır ve otomatik kaydedilir.</span>
+        <button type="button" class="egb-sifirla" id="egb-sifirla">↺ Varsayılana Dön</button>
       </div>`;
-
-    if (!boyaAcik) return;
 
     const uygulaElitBoya = (yeniBoya, portreAninda = false) => {
       const temiz = {
@@ -1772,24 +1778,26 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     const c = profil?.veri?.cephane || {};
     const hamAktif = aktifMuhimmatAl?.();
     const aktif = hamAktif === 'kar' ? 'kar' : 'demir';
+    // Yalnızca sahip olunan (stok > 0) gülleler sergilenir.
     const kartlar = [
       { id: 'demir', ad: 'Demir Gülle', stok: c.demir || 0, img: demirGulleImg },
       { id: 'kar', ad: 'Kar Güllesi', stok: c.kar || 0, img: karGulleImg }
-    ];
+    ].filter(k => k.stok > 0);
     gulleAlanEl.innerHTML = `
       <div class="env-bolum-ad">Gülleler</div>
-      <div class="eg-liste">
-        ${kartlar.map(k => {
-          const secili = aktif === k.id;
-          const kapali = k.id !== 'demir' && k.stok <= 0;
-          return `<div class="eg-satir${secili ? ' aktif' : ''}${kapali ? ' bos' : ''}" data-env-muh="${k.id}">
-            <div class="eg-kart-ikon"><img src="${k.img}" alt="${k.ad}" draggable="false"></div>
-            <div class="eg-ad">${k.ad}</div>
-            <div class="eg-stok">${k.stok.toLocaleString('tr-TR')}</div>
-            <button type="button" class="eg-btn${secili ? ' secili' : ''}" data-env-muh="${k.id}" ${kapali ? 'disabled' : ''}>${secili ? '✓ Aktif' : kapali ? 'Yok' : 'Seç'}</button>
-          </div>`;
-        }).join('')}
-      </div>`;
+      ${kartlar.length
+        ? `<div class="eg-liste">
+            ${kartlar.map(k => {
+              const secili = aktif === k.id;
+              return `<div class="eg-satir${secili ? ' aktif' : ''}" data-env-muh="${k.id}">
+                <div class="eg-kart-ikon"><img src="${k.img}" alt="${k.ad}" draggable="false"></div>
+                <div class="eg-ad">${k.ad}</div>
+                <div class="eg-stok">${k.stok.toLocaleString('tr-TR')}</div>
+                <button type="button" class="eg-btn${secili ? ' secili' : ''}" data-env-muh="${k.id}">${secili ? '✓ Aktif' : 'Seç'}</button>
+              </div>`;
+            }).join('')}
+          </div>`
+        : `<div class="top-canta-bos">Cephanelikte sahip olduğun gülle yok.</div>`}`;
     gulleAlanEl.querySelectorAll('button[data-env-muh]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tur = btn.dataset.envMuh;
@@ -1801,36 +1809,103 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function guverteSekmeCiz() {
     if (!guverteAlanEl || !profil) return;
-    const guv = guverteBonusHesapla(profil.veri.guverteler);
-    const canlar = guverteCanlariDuzelt(guv.duzeltilmis, profil.veri.guverteCanlar);
+    const v = profil.veri;
+    const guv = guverteBonusHesapla(v.guverteler);
+    const canlar = guverteCanlariDuzelt(guv.duzeltilmis, v.guverteCanlar);
+    // Yalnızca sahip olunan güverteler sergilenir (satın alınmamış boş yuvalar gösterilmez).
+    const sahipGuverteler = [];
+    guv.duzeltilmis.forEach((sv, idx) => {
+      if (sv < 1) return;
+      const kad = GUVERTE_KADEMELER.find(k => k.sv === sv);
+      if (!kad) return;
+      const maxCan = kad.dayaniklilik || GUVERTE_DAYANIKLILIK[sv] || 20;
+      const can = canlar[idx] || maxCan;
+      const tamir = profil.guverteTamirFiyati?.(idx) || { gerekli: false, fiyat: 0, para: kad.para };
+      sahipGuverteler.push({ idx, sv, kad, maxCan, can, tamir });
+    });
+
+    const tumTamir = profil.tumGuverteleriTamirFiyati?.() || { gerekli: false, adet: 0, altin: 0, inci: 0 };
+    const tumTamirYetersiz = tumTamir.gerekli && (
+      (tumTamir.altin > 0 && (v.altin || 0) < tumTamir.altin) ||
+      (tumTamir.inci > 0 && (v.inci || 0) < tumTamir.inci)
+    );
+    const tumTamirBedelParcalar = [];
+    if (tumTamir.altin > 0) tumTamirBedelParcalar.push(paraMetinHTML(tumTamir.altin, 'altin', { boyut: 13 }));
+    if (tumTamir.inci > 0) tumTamirBedelParcalar.push(paraMetinHTML(tumTamir.inci, 'inci', { boyut: 13 }));
+
+    const ozetMetin = sahipGuverteler.length
+      ? `<b>Takılı Güverteler (${sahipGuverteler.length}/${GUVERTE_SAYISI}):</b> Borda +${guv.solEk}/+${guv.sagEk} · Can +%${guv.hpYuzde} · Hız +%${guv.hizYuzde} · Hasar Önleme +%${guv.hasarEngel}`
+      : `<b>Takılı Güverte Yok</b> · Sahip olduğun güverteler burada sergilenir.`;
+
+    const tumTamirBtnHTML = tumTamir.gerekli
+      ? `<button type="button" class="env-guv-btn tamir" data-guv-tamir-tumu="1" ${tumTamirYetersiz ? 'disabled' : ''}>🔧 Tümünü Tamir Et · ${tumTamirBedelParcalar.join(' + ')}</button>`
+      : '';
+
+    const icerikHTML = sahipGuverteler.length
+      ? `<div class="env-guv-grid">
+          ${sahipGuverteler.map(g => {
+            const yuzde = g.maxCan > 0 ? Math.round((g.can / g.maxCan) * 100) : 100;
+            const kritik = g.can <= 5;
+            const img = g.sv === 2 ? guverteInciImg : guverteAhsapImg;
+            const yetersiz = g.tamir.gerekli && (g.tamir.para === 'inci' ? (v.inci || 0) < g.tamir.fiyat : (v.altin || 0) < g.tamir.fiyat);
+            const aksHTML = g.tamir.gerekli
+              ? `<button type="button" class="env-guv-tamir-btn${g.tamir.para === 'inci' ? ' inci' : ''}" data-guv-tamir="${g.idx}" ${yetersiz ? 'disabled' : ''}>🔧 Tamir Et · ${paraMetinHTML(g.tamir.fiyat, g.tamir.para, { boyut: 12 })}</button>`
+              : `<span class="g-tam">✓ Dayanıklılık Tam</span>`;
+            return `<div class="env-guv-slot dolu${g.sv === 2 ? ' inci' : ''}" data-guv-hover="${g.sv}" data-guv-can="${g.can}">
+              <span class="g-no">${g.idx + 1}. GÜVERTE</span>
+              <img src="${img}" alt="${g.kad.ad}" draggable="false">
+              <span class="g-ad">${g.kad.ad}</span>
+              <span class="g-st">Borda +${g.kad.solEk} · Can +%${g.kad.hpYuzde}</span>
+              <div class="g-bar"><i style="width:${yuzde}%"${kritik ? ' class="kritik"' : ''}></i></div>
+              <span class="g-no${kritik ? ' kritik' : ''}">Dayanıklılık: ${g.can}/${g.maxCan}</span>
+              ${aksHTML}
+            </div>`;
+          }).join('')}
+        </div>`
+      : `<div class="top-canta-bos">Henüz sahip olduğun bir güverte yok. <b>Market → Güverteler</b> sekmesinden güverte satın alabilirsin.</div>`;
+
     guverteAlanEl.innerHTML = `
       <div class="env-guv-ozet">
-        <div><b>Takılı Güverte Bonusları:</b> Borda +${guv.solEk}/+${guv.sagEk} · Can +%${guv.hpYuzde} · Hız +%${guv.hizYuzde} · Hasar Önleme +%${guv.hasarEngel}</div>
-        <button type="button" class="env-guv-btn" data-guv-market="1">Market → Güverteler</button>
+        <div>${ozetMetin}</div>
+        <div class="env-guv-aks">
+          ${tumTamirBtnHTML}
+          <button type="button" class="env-guv-btn" data-guv-market="1">Market → Güverteler</button>
+        </div>
       </div>
-      <div class="env-guv-grid">
-        ${guv.duzeltilmis.map((tip, i) => {
-          const kad = GUVERTE_KADEMELER.find(k => k.tip === tip);
-          const maxCan = GUVERTE_DAYANIKLILIK[tip] || 0;
-          const can = canlar[i] || 0;
-          if (!tip || !kad) {
-            return `<div class="env-guv-slot"><span class="g-no">${i + 1}. YUVA</span><span class="g-ad" style="color:#9a8d76">Boş Güverte</span><span class="g-st" style="color:#7e7463">Market'ten alabilirsin</span></div>`;
-          }
-          const yuzde = maxCan > 0 ? Math.round((can / maxCan) * 100) : 100;
-          const img = tip === 2 ? guverteInciImg : guverteAhsapImg;
-          return `<div class="env-guv-slot dolu ${tip === 2 ? 'inci' : ''}">
-            <span class="g-no">${i + 1}. YUVA</span>
-            <img src="${img}" alt="${kad.ad}">
-            <span class="g-ad">${kad.ad}</span>
-            <span class="g-st">Borda +${kad.solEk} · Can +%${kad.hpYuzde}</span>
-            <div class="g-bar"><i style="width:${yuzde}%"></i></div>
-            <span class="g-no">Dayanıklılık: ${can}/${maxCan}</span>
-          </div>`;
-        }).join('')}
-      </div>`;
+      ${icerikHTML}`;
+
     guverteAlanEl.querySelector('[data-guv-market]')?.addEventListener('click', () => {
       acKapa(false);
       marketGuverteAc?.();
+    });
+    guverteAlanEl.querySelector('[data-guv-tamir-tumu]')?.addEventListener('click', () => {
+      const sonuc = profil.tumGuverteleriTamirEt?.();
+      if (!sonuc?.ok) { ganimetBildir?.(sonuc?.hata || 'Tamir edilemedi.', '#ff7866'); return; }
+      tooltipGizle();
+      sesDusen?.();
+      ekonomiGuncelle?.();
+      ganimetBildir?.(`🔧 ${sonuc.adet} güverte tamamen tamir edildi!`, '#8ef0ba');
+      guverteSekmeCiz();
+    });
+    guverteAlanEl.querySelectorAll('[data-guv-tamir]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const slotIdx = Number(btn.dataset.guvTamir);
+        const sonuc = profil.guverteTamirEt?.(slotIdx);
+        if (!sonuc?.ok) { ganimetBildir?.(sonuc?.hata || 'Tamir edilemedi.', '#ff7866'); return; }
+        tooltipGizle();
+        sesDusen?.();
+        ekonomiGuncelle?.();
+        ganimetBildir?.(`🔧 ${slotIdx + 1}. ${sonuc.kademe.ad} tamir edildi!`, sonuc.para === 'inci' ? '#8ceeff' : '#8ef0ba');
+        guverteSekmeCiz();
+      });
+    });
+    guverteAlanEl.querySelectorAll('[data-guv-hover]').forEach(el => {
+      const hSv = Number(el.dataset.guvHover);
+      const hCan = el.dataset.guvCan ? Number(el.dataset.guvCan) : null;
+      el.addEventListener('mouseenter', e => guverteTooltipGoster(hSv, e, hCan));
+      el.addEventListener('mousemove', e => guverteTooltipGoster(hSv, e, hCan));
+      el.addEventListener('mouseleave', tooltipGizle);
     });
   }
 

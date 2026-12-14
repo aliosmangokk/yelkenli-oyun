@@ -31,6 +31,8 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
   const yerelBasvurular = new Set();
   const gonderilenDavetler = new Map();
   const taslak = { ad: '', kisaltma: '', renk: FILO_RENKLERI[4][1] };
+  // Çevrimdışı açılışta kayıtlı filo kopyası gösterilir; çevrimiçi olunca sunucunun bilgisi geçerlidir
+  if (profil.veri.filoKopya && profil.veri.filoBenNo) { filo = profil.veri.filoKopya; benNo = profil.veri.filoBenNo; }
 
   const arka = document.createElement('div');
   arka.id = 'filo-modal';
@@ -171,7 +173,6 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     formGuncelle();
   }
   function formEngeli() {
-    if (!agAl()?.bagli) return 'Filo kurmak için çevrimiçi olmalısın.';
     const eksik = FILO_BEDEL - (profil.veri.altin || 0);
     return eksik > 0 ? `${sayi(eksik)} Altın daha gerekiyor.` : '';
   }
@@ -189,9 +190,28 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     if (bekliyor || formEngeli()) return;
     const ad = filoAdTemizle(taslak.ad), yanlis = filoBilgiHatasi(ad, taslak.kisaltma);
     if (yanlis) { hataGoster(yanlis); return; }
+    if (!agAl()?.bagli) { cevrimdisiKur(ad); return; }
     if (!agAl().filoKurYolla({ ad, kisaltma: taslak.kisaltma, renk: taslak.renk })) { hataGoster('Sunucuya ulaşılamadı, tekrar dene.'); return; }
     bekliyor = setTimeout(() => { bekliyor = 0; ciz(); }, 6000);
     formGuncelle();
+  }
+  // Tek oyunculu: filo bu cihazda kurulur. Sunucudaki kimlikle (sha256(filoKimlik) ilk 16) aynı üye numarası
+  // ve geçerli bir filo kimliği verilir; çevrimiçi girişte sunucu bu kopyadan filoyu geri kurar.
+  async function cevrimdisiKur(ad) {
+    const v = profil.veri;
+    filoGirisBilgisi(profil); // kimlik yoksa üretir
+    if (CEVRIMDISI_FILOLAR.some(f => f.kisaltma === taslak.kisaltma)) { hataGoster(`${taslak.kisaltma} kısaltması alınmış, başka bir tane seç.`); return; }
+    bekliyor = setTimeout(() => { bekliyor = 0; ciz(); }, 6000);
+    formGuncelle();
+    const hex = a => Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    const no = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v.filoKimlik)))).slice(0, 16);
+    const yeni = {
+      id: 'f_' + hex(crypto.getRandomValues(new Uint8Array(6))), ad, kisaltma: taslak.kisaltma, renk: taslak.renk,
+      kurucu: no, reis: no, surum: 1, geriYuklendi: false, vergiOran: 0, hazineAltin: 0,
+      uyeler: [{ no, ad: String(v.ad || 'Kaptan').slice(0, 20), gun: '', onayli: true }]
+    };
+    api.durumGeldi({ benNo: no, filo: yeni });
+    bildir(`⚓ ${ad} [${yeni.kisaltma}] filosu kuruldu!`, '#ffd56b');
   }
   function hataGoster(metin) {
     ses?.esyaSec?.('hata');
@@ -383,7 +403,11 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     if (fp === 'kabul' || fp === 'red') { ag?.filoCevapYolla(fp === 'kabul'); davetAyarla(null); return; }
     if (fp === 'davet') { davetEt(v); return; }
     if (fp === 'renk') {
-      if (filo) ag?.filoRenkYolla(v);
+      if (filo && ag?.bagli) ag.filoRenkYolla(v);
+      else if (filo) { // tek oyunculu: renk yerel kopyada değişir
+        filo = { ...filo, renk: v, surum: (filo.surum || 1) + 1 };
+        api.durumGeldi({ benNo, filo });
+      }
       else {
         taslak.renk = v;
         pencere.querySelectorAll('.fp-renk').forEach(r => { r.classList.toggle('aktif', r === b); r.setAttribute('aria-pressed', r === b); });
@@ -435,7 +459,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
       ciz();
       return;
     }
-    if (fp === 'ayril') { if (onayli === 'ayril') ag?.filoAyrilYolla(); else onay = 'ayril'; }
+    if (fp === 'ayril') { if (onayli === 'ayril') { if (ag?.bagli) ag.filoAyrilYolla(); else { onay = ''; api.durumGeldi({ benNo, filo: null }); return; } } else onay = 'ayril'; }
     if (fp === 'cikar') { if (onayli === v) ag?.filoCikarYolla(v); else onay = v; }
     ciz();
   }
@@ -471,7 +495,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     }, 2500);
   }
 
-  return {
+  const api = {
     get acik() { return acik; },
     get davetAcikMi() { return !!(filo && filo.uyeler.length < FILO_MAX_UYE && agAl()?.bagli); },
     get filoKisaltma() { return filo?.kisaltma || ''; },
@@ -500,6 +524,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
       const v = profil.veri;
       benNo = m.benNo || '';
       filo = m.filo || null;
+      profil.veri.filoBenNo = benNo;
       clearTimeout(bekliyor); bekliyor = 0;
       gonderilenDavetler.clear();
       v.filoKopya = filo;
@@ -524,4 +549,5 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
     davetGeldi(m) { ses?.isaret?.(); davetAyarla(m); },
     baglantiDegisti(bagli) { if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); onDurumDegisti?.(); }
   };
+  return api;
 }

@@ -143,7 +143,24 @@ export function profilKur({ bildir, sesSeviye }) {
     }
   } catch {}
 
-  const kaydet = () => { try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {} };
+  // Savaş/batma anında art arda 8× senkron JSON.stringify + localStorage.setItem takılmasını önle:
+  // 120 ms içinde tek disk yazımında birleştirir, sekme kapanırken anında kaydeder (0 veri kaybı, 0 savaş donması!)
+  let kaydetTm = 0, kaydetKirli = false;
+  const kaydetSimdi = () => {
+    if (kaydetTm) { clearTimeout(kaydetTm); kaydetTm = 0; }
+    if (!kaydetKirli) return;
+    kaydetKirli = false;
+    try { localStorage.setItem(PROFIL_ANAHTAR, JSON.stringify(p)); } catch {}
+  };
+  const kaydet = () => {
+    kaydetKirli = true;
+    if (!kaydetTm) kaydetTm = setTimeout(kaydetSimdi, 120);
+  };
+  if (typeof addEventListener === 'function') {
+    addEventListener('pagehide', kaydetSimdi);
+    addEventListener('beforeunload', kaydetSimdi);
+    document.addEventListener?.('visibilitychange', () => { if (document.hidden) kaydetSimdi(); });
+  }
 
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('egitim') === '1') {
     p.ozellikSlotlari = Array(OZELLIK_SLOT_SAYISI).fill(null);
@@ -505,6 +522,80 @@ export function profilKur({ bildir, sesSeviye }) {
       p.guverteCanlar = canlar;
       kaydet();
       return { ok: true, slotIdx: idx, iade: bilgi.iade, para: bilgi.para, kademe: bilgi.kademe, guverteler: mevcut, guverteCanlar: canlar };
+    },
+    guverteTamirFiyati(slotIdx) {
+      const idx = Math.floor(Number(slotIdx));
+      if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) {
+        return { gerekli: false, fiyat: 0, para: 'altin', eksik: 0, kalan: 0, maxD: 0, kademe: null };
+      }
+      const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;
+      const sv = mevcut[idx] || 0;
+      if (sv < 1) return { gerekli: false, fiyat: 0, para: 'altin', eksik: 0, kalan: 0, maxD: 0, kademe: null };
+      const k = GUVERTE_KADEMELER.find(x => x.sv === sv);
+      if (!k) return { gerekli: false, fiyat: 0, para: 'altin', eksik: 0, kalan: 0, maxD: 0, kademe: null };
+      const maxD = k.dayaniklilik || GUVERTE_DAYANIKLILIK[sv] || 20;
+      const canlar = guverteCanlariDuzelt(mevcut, p.guverteCanlar);
+      const kalan = canlar[idx] || maxD;
+      const eksik = Math.max(0, maxD - kalan);
+      if (eksik <= 0) return { gerekli: false, fiyat: 0, para: k.para, eksik: 0, kalan, maxD, kademe: k };
+      const fiyat = Math.max(1, Math.round((eksik / maxD) * k.fiyat * 0.5));
+      return { gerekli: true, fiyat, para: k.para, eksik, kalan, maxD, kademe: k };
+    },
+    guverteTamirEt(slotIdx) {
+      const idx = Math.floor(Number(slotIdx));
+      if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) return { ok: false, hata: 'Geçersiz güverte yuvası' };
+      const bilgi = this.guverteTamirFiyati(idx);
+      if (!bilgi.kademe) return { ok: false, hata: 'Bu yuvada tamir edilecek güverte yok.' };
+      if (!bilgi.gerekli) return { ok: false, hata: 'Bu güvertenin dayanıklılığı zaten tam.' };
+      if (bilgi.para === 'inci' ? p.inci < bilgi.fiyat : p.altin < bilgi.fiyat) {
+        return {
+          ok: false,
+          hata: bilgi.para === 'inci'
+            ? `Yetersiz İnci! (${bilgi.fiyat.toLocaleString('tr-TR')} İnci gerekli)`
+            : `Yetersiz Altın! (${bilgi.fiyat.toLocaleString('tr-TR')} Altın gerekli)`
+        };
+      }
+      const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;
+      const canlar = guverteCanlariDuzelt(mevcut, p.guverteCanlar);
+      if (bilgi.para === 'inci') p.inci -= bilgi.fiyat;
+      else p.altin -= bilgi.fiyat;
+      canlar[idx] = bilgi.maxD;
+      p.guverteler = mevcut;
+      p.guverteCanlar = canlar;
+      kaydet();
+      return { ok: true, slotIdx: idx, fiyat: bilgi.fiyat, para: bilgi.para, eksik: bilgi.eksik, kademe: bilgi.kademe, guverteler: mevcut, guverteCanlar: canlar };
+    },
+    tumGuverteleriTamirFiyati() {
+      let altin = 0, inci = 0, adet = 0;
+      const slotlar = [];
+      for (let i = 0; i < GUVERTE_SAYISI; i++) {
+        const b = this.guverteTamirFiyati(i);
+        if (!b.gerekli) continue;
+        adet++;
+        if (b.para === 'inci') inci += b.fiyat;
+        else altin += b.fiyat;
+        slotlar.push({ idx: i, ...b });
+      }
+      return { gerekli: adet > 0, adet, altin, inci, slotlar };
+    },
+    tumGuverteleriTamirEt() {
+      const ozet = this.tumGuverteleriTamirFiyati();
+      if (!ozet.gerekli) return { ok: false, hata: 'Tüm güvertelerin dayanıklılığı zaten tam.' };
+      if (ozet.altin > 0 && p.altin < ozet.altin) {
+        return { ok: false, hata: `Yetersiz Altın! (${ozet.altin.toLocaleString('tr-TR')} Altın gerekli)` };
+      }
+      if (ozet.inci > 0 && p.inci < ozet.inci) {
+        return { ok: false, hata: `Yetersiz İnci! (${ozet.inci.toLocaleString('tr-TR')} İnci gerekli)` };
+      }
+      const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;
+      const canlar = guverteCanlariDuzelt(mevcut, p.guverteCanlar);
+      p.altin -= ozet.altin;
+      p.inci -= ozet.inci;
+      for (const s of ozet.slotlar) canlar[s.idx] = s.maxD;
+      p.guverteler = mevcut;
+      p.guverteCanlar = canlar;
+      kaydet();
+      return { ok: true, adet: ozet.adet, altin: ozet.altin, inci: ozet.inci, guverteler: mevcut, guverteCanlar: canlar };
     },
     guverteBatmaAzalt() {
       const mevcut = guverteBonusHesapla(p.guverteler).duzeltilmis;

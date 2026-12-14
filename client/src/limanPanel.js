@@ -472,6 +472,7 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
       return;
     }
     acik = hedefAcik;
+    document.body.classList.toggle('liman-acik', acik);
     if (acik) gorunumAyarla('merkez');
     overlay?.classList.toggle('acik', acik);
     clearTimeout(girisT);
@@ -493,6 +494,16 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
   }
 
   denizeBtn?.addEventListener('click', () => acKapa(false));
+
+  // Limandayken üst bardan / üst menüden açılan pencere (Market, Gemim, Yetenekler…) liman ekranının
+  // arkasında kalmasın: liman kapanır, pencere açılır; pencere kapanınca limana geri dönülür.
+  const ustDugmeTikla = (e) => {
+    if (!acik || !e.target.closest?.('button')) return;
+    acKapa(false);
+    donusBekliyor = true;
+  };
+  document.getElementById('ust')?.addEventListener('click', ustDugmeTikla, true);
+  document.getElementById('ust-menu')?.addEventListener('click', ustDugmeTikla, true);
   geriBtn?.addEventListener('click', () => { gorunumAyarla('merkez'); sesPanel?.('kapat'); });
 
   // ESC: kişi sayfasından limana, limandan denize

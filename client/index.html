@@ -92,6 +92,12 @@ input[type="text"],textarea{cursor:text !important}
 .um-yan.sol .um-btn:first-child{border-radius:4px 0 0 4px}
 .um-yan.sag .um-btn:last-child{border-radius:0 4px 4px 0}
 #ust-menu #market-ust-btn{border-radius:0 0 4px 4px}
+/* Eşit barlar: Market dahil tüm üst menü düğmeleri aynı genişlikte; Market ekranın tam ortasında kalır */
+#ust-menu{--um-gen:148px}
+#ust-menu .um-btn,#ust-menu #market-ust-btn{width:var(--um-gen);box-sizing:border-box;justify-content:center;overflow:hidden}
+/* Dar ekranda (MacBook 1512 px) sol üstteki Altın/İnci barına binmesin diye eşit barlar daralır */
+@media (max-width:1725px){#ust-menu{--um-gen:106px}#ust-menu .um-btn{padding:0 3px;gap:4px;font-size:11px;letter-spacing:.1px}#ust-menu .um-btn svg{width:26px;height:26px;padding:3px}
+  #ust-menu #market-ust-btn{padding:4px 3px;gap:4px}#ust-menu #market-ust-btn .mk-ikon-kutu{width:30px;height:30px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:22px;height:22px}#ust-menu #market-ust-btn .mk-ust{font-size:9px}#ust-menu #market-ust-btn .mk-ad{font-size:12.5px;letter-spacing:.3px}}
 .um-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 6px;border-radius:4px;user-select:none;white-space:nowrap;
   font:700 13px/1 var(--serif);letter-spacing:.4px;color:#f0d79c;text-shadow:0 1px 3px #000;
   background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2c2014 0%,#19120b 58%,#0e0a06 100%);
@@ -101,8 +107,8 @@ input[type="text"],textarea{cursor:text !important}
   background:radial-gradient(circle at 50% 38%,#4a3418 0%,#21160a 62%,#0e0904 100%)}
 .um-btn:hover,.um-btn.aktif{border-color:#ffe291;color:#ffe8a8;box-shadow:0 9px 20px rgba(0,0,0,.85),0 0 14px rgba(242,194,88,.34),inset 0 1px 0 rgba(255,240,192,.45)}
 .um-btn:active{transform:scale(.985)}
-@media (max-width:1430px){.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
-@media (max-width:1320px){.um-btn{padding:0 4px;gap:0}.um-btn span{display:none}}
+@media (max-width:1430px){#ust-menu{--um-gen:96px}#ust-menu .um-btn,#ust-menu #market-ust-btn{padding-left:2px;padding-right:2px;gap:3px}#ust-menu .um-btn{font-size:10px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ad{font-size:11px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ikon-kutu{width:26px;height:26px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:20px;height:20px}.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
+@media (max-width:1320px){#ust-menu .um-btn{width:auto}.um-btn{padding:0 4px;gap:0}.um-btn span{display:none}}
 @media (max-width:1080px){#ui-rutbe{display:none}.aoe-sv{min-width:64px}.um-btn{height:32px;padding:0 1px}.um-btn svg{width:24px;height:24px}}
 
 /* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
@@ -159,14 +165,14 @@ input[type="text"],textarea{cursor:text !important}
 .yon-ok.tehlike::before{border-left-color:#ff3b30;animation:yanip .7s infinite alternate}
 @keyframes yanip{from{opacity:1}to{opacity:.45}}
 /* ---- Call of Duty Tarzı Keskin Hitmarker Cross Sistemi (Rafine Boyut + Otantik Batış Onayı) ---- */
-.vurus-cross{position:fixed;pointer-events:none;z-index:28;transform:translate(-50%,-50%);
+.vurus-cross{position:fixed;pointer-events:none;z-index:28;transform:translate3d(-50%,-50%,0);will-change:transform,opacity;contain:layout style;
   animation:codCross .28s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 2px #000) drop-shadow(0 1px 3px rgba(0,0,0,.92))}
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.92))}
 .vurus-cross.kritik{animation:codCrossKrit .42s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 6px rgba(255,48,20,.92)) drop-shadow(0 0 2px #000)}
+  filter:drop-shadow(0 0 5px rgba(255,48,20,.92))}
 .vurus-cross.kill{animation:codCrossKill .62s cubic-bezier(.12,.92,.25,1) forwards;
-  filter:drop-shadow(0 0 9px rgba(220,28,16,.95)) drop-shadow(0 0 2px #000)}
-.vurus-cross.kalkan{animation-duration:.24s;filter:drop-shadow(0 0 5px rgba(100,225,255,.88)) drop-shadow(0 0 2px #000)}
+  filter:drop-shadow(0 0 7px rgba(220,28,16,.95))}
+.vurus-cross.kalkan{animation-duration:.24s;filter:drop-shadow(0 0 4px rgba(100,225,255,.88))}
 @keyframes codCross{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.42)}
   18%{opacity:1;transform:translate(-50%,-50%) scale(.92)}
@@ -189,7 +195,7 @@ input[type="text"],textarea{cursor:text !important}
 }
 
 /* ---- Kritik Vuruş Sinematik Ekran Kenarı Nabzı (Hafif Sarsılma ile Senkron!) ---- */
-#kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+#kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;will-change:opacity;contain:strict;
   background:radial-gradient(ellipse at 50% 50%,rgba(255,90,30,0) 56%,rgba(255,112,38,.26) 86%,rgba(220,38,16,.44) 100%)}
 #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
 #kritik-flas.uzun{
@@ -1433,14 +1439,14 @@ input[type="text"],textarea{cursor:text !important}
 
 /* ---- Korsan Temalı 18. yy Gravür Hasar & Kritik Gösterimi ---- */
 #hasar-katman{position:fixed;inset:0;pointer-events:none;z-index:24;overflow:hidden}
-.h-yazi{position:fixed;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;user-select:none;
+.h-yazi{position:fixed;left:0;top:0;transform:translate3d(-50%,-50%,0);will-change:transform,opacity;contain:layout style;white-space:nowrap;user-select:none;
   display:inline-flex;align-items:center;gap:6px;
   font:400 28px/1 var(--korsan);letter-spacing:1.1px;font-variant-numeric:tabular-nums;
   color:#f7ebd0;
   text-shadow:0 2px 0 #160a05,-1.5px -1.5px 0 #160a05,1.5px -1.5px 0 #160a05,-1.5px 1.5px 0 #160a05,1.5px 1.5px 0 #160a05,0 5px 12px rgba(0,0,0,.94);
   animation:sinematikHasar 1.38s cubic-bezier(.18,.84,.32,1) forwards}
 .h-yazi.barutlu{color:#ffe296;text-shadow:0 2.5px 0 #1e0a02,-1.6px -1.6px 0 #1e0a02,1.6px -1.6px 0 #1e0a02,-1.6px 1.6px 0 #1e0a02,1.6px 1.6px 0 #1e0a02,0 0 16px rgba(255,142,36,.9),0 5px 12px rgba(0,0,0,.96)}
-.h-barut-ikon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 0 #180702) drop-shadow(0 0 10px rgba(255,136,28,.86)) drop-shadow(0 4px 8px rgba(0,0,0,.95))}
+.h-barut-ikon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(255,136,28,.85))}
 .h-yazi.kritik .h-barut-ikon{width:42px;height:42px}
 .h-yazi.alinan{font-size:25px;color:#f27668}
 .h-yazi.odul{font:700 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.2px;color:#ffd970;
@@ -1449,7 +1455,7 @@ input[type="text"],textarea{cursor:text !important}
   background:radial-gradient(ellipse at 50% 50%,rgba(18,12,7,.86) 0%,rgba(12,9,5,.54) 58%,rgba(0,0,0,0) 100%);
   white-space:nowrap}
 .h-odul-kese{width:34px;height:34px;flex-shrink:0;
-  filter:drop-shadow(0 3px 7px rgba(0,0,0,.92)) drop-shadow(0 0 10px rgba(255,196,72,.45))}
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.92))}
 .h-odul-metin{display:flex;flex-direction:column;gap:2px}
 .h-odul-ana{display:inline-flex;align-items:center;gap:10px;
   font:800 17px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -1487,7 +1493,7 @@ input[type="text"],textarea{cursor:text !important}
 }
 .h-kritik-kafa{
   width:32px;height:32px;flex-shrink:0;
-  filter:drop-shadow(0 2px 0 #1c0502) drop-shadow(0 0 10px rgba(255,75,30,.75)) drop-shadow(0 4px 10px rgba(0,0,0,.95))
+  filter:drop-shadow(0 2px 6px rgba(255,75,30,.85))
 }
 .h-kritik-sayi{
   font:400 42px/1 var(--korsan);letter-spacing:1.3px;font-variant-numeric:tabular-nums;
@@ -2347,6 +2353,10 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
   opacity:0;pointer-events:none;visibility:hidden;transition:opacity .32s ease,visibility 0s linear .32s;
 }
 #liman-panel-overlay.acik{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .45s ease,visibility 0s}
+/* Limandayken üst bar (Kaptan · Altın · İnci) ve üst menü (Market, Gemim, Kaptan…) liman ekranının üstünde kalır */
+body.liman-acik #ust,body.liman-acik #ust-menu{z-index:24}
+body.liman-acik .lp-ust{top:calc(58px * var(--ui-olcek,1) + 12px)}
+body.liman-acik .lp-bakiye{display:none}
 /* Girişte hafif karartma: önce ekran kararır, sonra liman belirir */
 #liman-panel-overlay::before{content:"";position:absolute;inset:0;background:#020405;opacity:0;pointer-events:none;z-index:30}
 #liman-panel-overlay.giris::before{animation:lpKarart .75s ease forwards}
@@ -2615,9 +2625,12 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
   .env-guv-ozet{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;
     border-radius:6px;background:rgba(16,12,8,.78);border:1px solid rgba(212,169,100,.38);font:600 13px/1.4 -apple-system,sans-serif;color:#e4d6bc}
   .env-guv-ozet b{color:#ffe49a;font-family:Georgia,serif}
-  .env-guv-btn{padding:8px 16px;border-radius:5px;border:1px solid #d4a964;background:linear-gradient(180deg,#5e3f16,#2c1c08);
+  .env-guv-aks{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .env-guv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:5px;border:1px solid #d4a964;background:linear-gradient(180deg,#5e3f16,#2c1c08);
     color:#fff2cc;font:700 13px Georgia,serif;cursor:pointer}
-  .env-guv-btn:hover{filter:brightness(1.18)}
+  .env-guv-btn:hover:not(:disabled){filter:brightness(1.18)}
+  .env-guv-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
+  .env-guv-btn.tamir{border-color:#58d892;background:linear-gradient(180deg,#1d5a38,#0e2d1c);color:#e2ffef}
   .env-guv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .env-guv-slot{padding:12px;border-radius:6px;background:rgba(14,18,22,.82);border:1px solid rgba(190,152,96,.32);
     display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -2625,10 +2638,19 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
   .env-guv-slot.inci{border-color:#7ee4ff;box-shadow:0 0 12px rgba(126,228,255,.22)}
   .env-guv-slot img{width:64px;height:64px;object-fit:cover;border-radius:5px;border:1px solid rgba(255,220,145,.28)}
   .env-guv-slot .g-no{font:700 11px -apple-system,sans-serif;color:#b2a284;letter-spacing:.05em}
+  .env-guv-slot .g-no.kritik{color:#ff8f7a}
   .env-guv-slot .g-ad{font:700 13px Georgia,serif;color:#fff0cc}
   .env-guv-slot .g-st{font:600 12px -apple-system,sans-serif;color:#8df2a8}
   .env-guv-slot .g-bar{width:100%;height:6px;border-radius:3px;background:#111;border:1px solid rgba(255,220,150,.22);overflow:hidden}
   .env-guv-slot .g-bar i{display:block;height:100%;background:linear-gradient(90deg,#4be08a,#ffe084)}
+  .env-guv-slot .g-bar i.kritik{background:linear-gradient(90deg,#e0483e,#ff9b6a)}
+  .env-guv-slot .g-tam{margin-top:4px;font:600 11px -apple-system,sans-serif;color:#7de6a6;letter-spacing:.03em}
+  .env-guv-tamir-btn{margin-top:4px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
+    padding:6px 8px;border-radius:4px;border:1px solid #58d892;background:linear-gradient(180deg,#1d5a38,#0e2d1c);
+    color:#e6fff2;font:700 12px/1.2 -apple-system,sans-serif;cursor:pointer;transition:filter .14s}
+  .env-guv-tamir-btn.inci{border-color:#68d8ff;background:linear-gradient(180deg,#164b64,#0a2635);color:#e4f9ff}
+  .env-guv-tamir-btn:hover:not(:disabled){filter:brightness(1.18)}
+  .env-guv-tamir-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
   .kk-oyun-modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:18px;
     background:rgba(6,8,11,.74);backdrop-filter:blur(3px)}
   .kk-oyun-modal.acik{display:flex}
@@ -3169,6 +3191,14 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
       <div class="ay-btn-grup">
         <button id="ay-fps-serin">Serin (60 FPS)</button>
         <button id="ay-fps-tam" class="aktif">Tam Hız (120+ FPS)</button>
+      </div>
+    </div>
+    <div class="ay-satir">
+      <div class="ay-satir-ust"><span>✨ Grafik Profili</span></div>
+      <div class="ay-btn-grup">
+        <button id="ay-grf-v2">V2 (Kayıtlı)</button>
+        <button id="ay-grf-v3" class="aktif">V3 (Yeni · 2K)</button>
+        <button id="ay-grf-v4">V4 (Claude)</button>
       </div>
     </div>
   </div>

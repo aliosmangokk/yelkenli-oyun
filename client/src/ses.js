@@ -105,20 +105,20 @@ export function sesKur() {
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
-  ['pointerdown', 'keydown'].forEach(o => addEventListener(o, baslat, { passive: true }));
+  ['pointerdown', 'keydown', 'click'].forEach(o => addEventListener(o, baslat, { passive: true }));
 
   // Ses zinciri: kaynak → [doygunluk] → uzaklık filtresi → kazanç → ana + yankı
   function zincir(s, { yankiPay = .45, bozuk = false, sert = false } = {}) {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + 10500 * s * s; // uzak ses boğuklaşır
     const g = ctx.createGain(); g.gain.value = .22 + .78 * s;
     let giris = f;
-    if (bozuk || sert) { const w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = '2x'; w.connect(f); giris = w; }
+    if (bozuk || sert) { const w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = 'none'; w.connect(f); giris = w; }
     f.connect(g); g.connect(efektGain);
     const ys = ctx.createGain(); ys.gain.value = yankiPay * (1.25 - .45 * s); g.connect(ys); ys.connect(yanki);
     return giris;
   }
   const r = (a, b) => a + Math.random() * (b - a);
-  function hazir(ad, aralik) { if (!ctx || !acik) return false; const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
+  function hazir(ad, aralik) { if (!ctx || !acik) return false; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
   function zarf(g, t, a, tepe, bitis) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, tepe), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + bitis); }
   function gurultu_(hedef, t, { buf = null, tip = 'lowpass', fr = 800, frBitis = null, q = .7, tepe = .5, a = .003, sure = .4, hiz = 1 }) {
     const k = ctx.createBufferSource(); k.buffer = buf || gurultu; k.playbackRate.value = hiz;
@@ -164,7 +164,7 @@ export function sesKur() {
   const api = {
     get acik() { return acik; },
     get ayarlar() { return { acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye }; },
-    ac(v) { acik = !!v; kazancUygula(); sesKaydet(); },
+    ac(v) { acik = !!v; if (acik) baslat(); kazancUygula(); sesKaydet(); },
     seviyeAyarla({ ana: a, efekt: e, ortam: o } = {}) {
       if (typeof a === 'number') anaSeviye = Math.max(0, Math.min(1, a));
       if (typeof e === 'number') efektSeviye = Math.max(0, Math.min(1, e));
@@ -211,7 +211,7 @@ export function sesKur() {
       yumruk(z, t, { fr: r(84, 98), frBitis: 30, tepe: .9, sure: .11 });
       gurultu_(z, t, { buf: koyuGurultu, fr: 780, frBitis: 95, q: .6, tepe: 1.15, a: .003, sure: .78, hiz: .58 });
       gurultu_(z, t + .01, { tip: 'bandpass', fr: r(420, 620), frBitis: 210, q: 2.2, tepe: .65, a: .002, sure: .28 }); // kırılan kalın kalas
-      citirti(z, t + .02, 14, .42, { fr: 1550, q: 2.2, tepe: .32 });
+      citirti(z, t + .02, 6, .40, { fr: 1550, q: 2.0, tepe: .42 });
     },
     // Kritik: keskin zırh-yaran çelik/altın vuruş çınlaması + dev basınç şoku + cephanelik gök gürültüsü + yağan enkaz!
     kritik() {
@@ -234,7 +234,7 @@ export function sesKur() {
       gurultu_(z, t, { buf: koyuGurultu, fr: 1050, frBitis: 48, q: .45, tepe: 1.55, a: .004, sure: 2.4, hiz: .4 });
       gurultu_(z, t + .05, { buf: koyuGurultu, fr: 185, frBitis: 30, q: .7, tepe: 1.45, a: .025, sure: 2.9, hiz: .25 });
       // 3) Kırılan kalaslar ve yağan kıymık/enkaz
-      citirti(z, t + .09, 30, 1.15, { fr: 1450, q: 2.1, tepe: .30, sure: .04 });
+      citirti(z, t + .09, 10, 1.05, { fr: 1450, q: 1.9, tepe: .42, sure: .045 });
     },
     // Asimetrik "TAK-TAK-TAK" Barut Flaş Patlağı: 25 ms kısa cooldown, keskin barut şaklaması + fiziksel N-dalgası darbesi + kıvılcım
     barutTak(b = 1, perde = 1, s = 1) {
@@ -248,31 +248,32 @@ export function sesKur() {
       // 2) Tok gövde + barut basıncı darbesi
       yumruk(z, t + .004, { fr: (96 * pK) / Math.sqrt(bK), frBitis: 24, tepe: .62 + bK * .34, sure: .13 + bK * .09 });
       gurultu_(z, t + .003, { buf: koyuGurultu, fr: 1350 * pK, frBitis: 75, q: .55, tepe: .52 + bK * .32, a: .003, sure: .28 + bK * .28, hiz: .58 });
-      // 3) Kısa kıvılcım / sıcak barut çatırtısı
-      citirti(z, t + .018, 6 + Math.round(bK * 5), .18 + bK * .08, { fr: 2200 * pK, q: 2.6, tepe: .22, sure: .028 });
+      // 3) Kısa kıvılcım / sıcak barut çatırtısı (az düğüm, güçlü tını)
+      citirti(z, t + .018, 4, .18 + bK * .06, { fr: 2200 * pK, q: 2.4, tepe: .30, sure: .032 });
     },
-    // Hafif cızırtılı barut / kor yanma sesi (gerilim anı, direkt kritik sonrası kor ve batan enkaz için)
+    // Belirgin, sıcak ve dokunsal barut / kor yanma cızırtısı (gerilim anı, direkt kritik sonrası kor ve batan enkaz için)
     barutCizirti(sure = .65, s = 1, siddet = 1) {
       if (s < .04 || !hazir('barutCizirti', .12)) return;
-      const t = ctx.currentTime, z = zincir(s, { yankiPay: .18 });
-      const S0 = Math.max(.22, Math.min(1.8, sure));
-      const K = Math.max(.25, Math.min(1.25, siddet));
-      // Yumuşak sıcak barut alev hışırtısı
-      gurultu_(z, t, { tip: 'bandpass', fr: r(2600, 3400), frBitis: 1650, q: 1.15, tepe: .16 * K, a: .028, sure: S0 });
-      gurultu_(z, t + .015, { tip: 'highpass', fr: 4200, tepe: .08 * K, a: .035, sure: S0 * .92 });
-      // Organik düzensiz barut / kor çıtırtıları ("cız-çıt-pıt")
-      const adet = Math.min(34, Math.max(8, Math.round(S0 * 24)));
-      let imlec = .01;
+      const t = ctx.currentTime, z = zincir(s, { yankiPay: .22 });
+      const S0 = Math.max(.26, Math.min(2.0, sure));
+      const K = Math.max(.30, Math.min(1.45, siddet));
+      // 1) Sıcak kara barut alev hışırtısı + kor gövdesi (patlama arasından net hissedilir!)
+      gurultu_(z, t, { tip: 'bandpass', fr: r(2400, 3200), frBitis: 1450, q: 1.05, tepe: .28 * K, a: .022, sure: S0 });
+      gurultu_(z, t + .012, { tip: 'highpass', fr: 3800, tepe: .15 * K, a: .028, sure: S0 * .94 });
+      gurultu_(z, t + .008, { buf: koyuGurultu, tip: 'bandpass', fr: r(820, 1180), frBitis: 520, q: 1.4, tepe: .15 * K, a: .025, sure: S0 * .88 });
+      // 2) Organik, canlı düzensiz barut / kor çıtırtıları (en fazla 18 düğümle yüksek dolgunluk — 0 ses/CPU tıkanması!)
+      const adet = Math.min(18, Math.max(8, Math.round(S0 * 14)));
+      let imlec = .008;
       for (let i = 0; i < adet; i++) {
-        imlec += (S0 / adet) * r(.35, 1.65);
+        imlec += (S0 / adet) * r(.35, 1.55);
         if (imlec >= S0) break;
         const n = ctx.createBufferSource(); n.buffer = gurultu;
         const f = ctx.createBiquadFilter(); f.type = 'bandpass';
-        f.frequency.value = r(2900, 6200); f.Q.value = r(2.6, 5.2);
+        f.frequency.value = r(2600, 6200); f.Q.value = r(2.0, 4.2);
         const g = ctx.createGain();
-        const tepe = r(.08, .22) * K * (1 - (imlec / S0) * .55);
-        const u = r(.008, .024);
-        zarf(g, t + imlec, .0008, tepe, u);
+        const tepe = r(.22, .44) * K * (1 - (imlec / S0) * .45);
+        const u = r(.012, .034);
+        zarf(g, t + imlec, .0007, tepe, u);
         n.connect(f); f.connect(g); g.connect(z);
         n.start(t + imlec, r(0, 2.2)); n.stop(t + imlec + u + .02);
       }
@@ -292,7 +293,7 @@ export function sesKur() {
       gurultu_(z, t + .008, { buf: koyuGurultu, fr: 1650, frBitis: 44, q: .46, tepe: 1.48 * m, a: .004, sure: 2.5, hiz: .44 });
       gurultu_(z, t + .06, { buf: koyuGurultu, fr: 230, frBitis: 26, q: .72, tepe: 1.28 * m, a: .03, sure: 3.0, hiz: .26 });
       // 4) Parçalanan kalaslar + yağan yanan enkaz
-      citirti(z, t + .04, 28, 1.15, { fr: 1550, q: 2.1, tepe: .36, sure: .045 });
+      citirti(z, t + .04, 10, 1.05, { fr: 1550, q: 1.9, tepe: .46, sure: .05 });
       // 5) Suya düşen sıcak enkaz / kalas şapırtıları
       for (let i = 0; i < 5; i++) {
         gurultu_(z, t + .48 + i * r(.08, .16), { tip: 'bandpass', fr: r(480, 920), frBitis: 210, q: 1.8, tepe: .16, a: .006, sure: .18 });

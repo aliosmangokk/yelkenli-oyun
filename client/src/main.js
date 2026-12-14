@@ -15,6 +15,7 @@ import {
   aileItibarGuncelle, aileNpcAtesAcabilirMi, dostKaleSiginakMi, aileCephaneciBonusu
 } from '../../shared/aileler.js';
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
+import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl } from './render/grafikProfil.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
@@ -323,10 +324,10 @@ function muhurluSiseDene(zorunlu = false, kaynak = 'NPC') {
   return true;
 }
 
-let sonHaritaCanlilikKontrol = 0;
+let sonHaritaCanlilikKontrol = 0, _sonDenizPilTxt = '', _sonDenizPilGor = false;
 function haritaCanlilikAdim(dt) {
   if (oyuncu.hp <= 0) {
-    if (denizDurumPil) denizDurumPil.style.display = 'none';
+    if (denizDurumPil && _sonDenizPilGor) { denizDurumPil.style.display = 'none'; _sonDenizPilGor = false; }
     return;
   }
   // 1) Mühürlü Şişe gizli bilmece noktası kontrolü (haritada ok yok; koordinata varınca hazine patlar!)
@@ -348,10 +349,11 @@ function haritaCanlilikAdim(dt) {
     }
   }
 
-  // 2) 10v10 Filo Adası Kuşatma Çemberi kontrolü
+  // 2) 10v10 Filo Adası Kuşatma Çemberi kontrolü (Zero-GC: filter dizisi üretmez)
   let aktifKusatmaMetin = '';
-  const faListe = FILO_ADALARI.filter(a => a.harita === aktifHaritaId);
-  for (const fa of faListe) {
+  for (let fi = 0; fi < FILO_ADALARI.length; fi++) {
+    const fa = FILO_ADALARI[fi];
+    if (fa.harita !== aktifHaritaId) continue;
     if (Math.hypot(oyuncu.x - fa.x, oyuncu.z - fa.z) <= fa.r) {
       const adalar = filoAdalariTemizle(profil.veri.filoAdalari);
       const kayit = adalar[fa.id];
@@ -386,13 +388,14 @@ function haritaCanlilikAdim(dt) {
     }
   }
 
-  // 3) Canlı HUD pili (yalnızca Filo Adası Kuşatması sırasında gösterilir)
+  // 3) Canlı HUD pili (yalnızca değiştiğinde DOM'a dokunur → 0 gereksiz reflow)
   if (denizDurumPil) {
     if (aktifKusatmaMetin) {
-      denizDurumPil.textContent = aktifKusatmaMetin;
-      denizDurumPil.style.display = 'block';
-    } else {
+      if (_sonDenizPilTxt !== aktifKusatmaMetin) { denizDurumPil.textContent = aktifKusatmaMetin; _sonDenizPilTxt = aktifKusatmaMetin; }
+      if (!_sonDenizPilGor) { denizDurumPil.style.display = 'block'; _sonDenizPilGor = true; }
+    } else if (_sonDenizPilGor) {
       denizDurumPil.style.display = 'none';
+      _sonDenizPilGor = false;
     }
   }
 }
@@ -976,11 +979,16 @@ const filoPanel = filoPanelKur({
     if (ag?.bagli) ag.rotaYolla(x, z, false);
     ganimetBildir(`⚔️ Kuşatma rotası çizildi: ${ad}`, '#ffd56b');
   },
-  onDurumDegisti: () => { grupPanelCiz(); kaptanProfil?.yenile?.(); },
+  onDurumDegisti: () => {
+    grupPanelCiz(); kaptanProfil?.yenile?.();
+    // Tek oyunculuda sunucu plakayı yollamaz: kendi filo kısaltması kayıtlı kopyadan gösterilir
+    if (!ag?.bagli) { const k = profil.veri.filoKopya; oyuncuG?.can?.filoAyarla?.(k?.kisaltma || '', k?.renk || ''); }
+  },
   onBasvuruYapildi: () => egitim?.olay('filo_basvuru'),
   bildir: ganimetBildir,
   ses
 });
+if (profil.veri.filoKopya) oyuncuG.can?.filoAyarla?.(profil.veri.filoKopya.kisaltma || '', profil.veri.filoKopya.renk || '');
 
 const kaptanProfil = kaptanProfilKur({
   profil,
@@ -2299,6 +2307,7 @@ function oyuncuBattiGuverteIsle() {
     ganimetBildir(`💥 Dayanıklılığı biten güverte battı: ${adlar}! Fazla toplar çantaya alındı.`, '#ff8a66');
   }
   if (tersane?.acik) tersane.ciz();
+  if (env?.acik) env.ciz();
 }
 
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
@@ -2386,7 +2395,7 @@ function ekonomiUiGuncelle() {
       mevcutIkon.outerHTML = GULLE_IKON[aktifMuh];
     }
   }
-  if (typeof gulleSeciciCiz === 'function') gulleSeciciCiz();
+  if (typeof gulleSeciciCiz === 'function' && gulleSeciciEl?.classList.contains('acik')) gulleSeciciCiz();
   if (env?.acik) env.ciz?.();
   skiller?.rozetGuncelle?.();
 }
@@ -2512,12 +2521,10 @@ document.getElementById('um-filo')?.addEventListener('click', () => {
 document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
 
 // ---- Otomatik Liman Ekranı & 🔨 Demirci (Seçenek 1: Soldan Sağa 1 → 5) ----
-// Ana limanın tüm kıyı çevresini (Ada 0 + güvenli havuz) kapsayan giriş bölgesi
+// Limana yalnız ön taraftaki güvenli havuzdan girilir (adanın arkasından / yanlarından giriş yok).
+// Liman ekranı açıkken gemi hep korunan bölgede kalır: NPC'ler ve oyuncular zarar veremez.
 function limanGirisAlaniMi(x, z) {
-  if (limanYakinMi(x, z)) return true;
-  const ada0 = ADALAR[LIMAN.ada ?? 0];
-  if (!ada0) return false;
-  return Math.hypot(x - ada0[0], z - ada0[1]) < (ada0[2] + 38);
+  return limanYakinMi(x, z);
 }
 let panelSinifAcik = false;
 let limanGirisKilidi = true; // Doğuşta/kapatışta kilitli; liman alanından çıkınca açılır, geri dönünce otomatik Liman açılır!
@@ -4058,6 +4065,7 @@ const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getEl
 const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
 const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
 const ayFpsSerin = document.getElementById('ay-fps-serin'), ayFpsTam = document.getElementById('ay-fps-tam');
+const ayGrfV2 = document.getElementById('ay-grf-v2'), ayGrfV3 = document.getElementById('ay-grf-v3'), ayGrfV4 = document.getElementById('ay-grf-v4');
 // Varsayılan Tam Hız (120+ FPS); istenirse Ayarlardan Serin (60 FPS) moduna alınabilir!
 let fpsMod = localStorage.getItem('yelkenli_fps_mod') === 'serin' ? 'serin' : 'tam';
 
@@ -4073,6 +4081,10 @@ function ayarlarUiGuncelle() {
   ayKamYakin?.classList.toggle('aktif', yakinlik <= 190);
   ayFpsSerin?.classList.toggle('aktif', fpsMod === 'serin');
   ayFpsTam?.classList.toggle('aktif', fpsMod === 'tam');
+  const gp = grafikProfilAl();
+  ayGrfV2?.classList.toggle('aktif', gp === 'v2');
+  ayGrfV3?.classList.toggle('aktif', gp === 'v3');
+  ayGrfV4?.classList.toggle('aktif', gp === 'v4');
 }
 function ayarlarAcKapa(zorla) {
   if (!ayarlarPanel) return;
@@ -4098,6 +4110,9 @@ ayKamUzak?.addEventListener('click', () => { yakinlik = UZAK; ayarlarUiGuncelle(
 ayKamYakin?.addEventListener('click', () => { yakinlik = YAKIN; ayarlarUiGuncelle(); });
 ayFpsSerin?.addEventListener('click', () => { fpsMod = 'serin'; localStorage.setItem('yelkenli_fps_mod', 'serin'); ayarlarUiGuncelle(); ganimetBildir('🔋 Serin Mod (60 FPS) aktif — düşük GPU ısısı!', '#72ffb8'); });
 ayFpsTam?.addEventListener('click', () => { fpsMod = 'tam'; localStorage.setItem('yelkenli_fps_mod', 'tam'); ayarlarUiGuncelle(); ganimetBildir('⚡ Tam Hız Modu (120+ FPS) aktif!', '#ffe278'); });
+ayGrfV2?.addEventListener('click', () => { grafikProfilAyarla('v2'); ayarlarUiGuncelle(); ganimetBildir('⚓ Grafik Profili: V2 (Kayıtlı) aktif!', '#bfe6ff'); });
+ayGrfV3?.addEventListener('click', () => { grafikProfilAyarla('v3'); ayarlarUiGuncelle(); ganimetBildir('✨ Grafik Profili: V3 (Yeni · 2K 120 FPS) aktif!', '#72ffb8'); });
+ayGrfV4?.addEventListener('click', () => { grafikProfilAyarla('v4'); ayarlarUiGuncelle(); ganimetBildir('🧭 Grafik Profili: V4 (Claude · Serin) aktif!', '#ffd28a'); });
 ayarlarUiGuncelle();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
@@ -4285,7 +4300,7 @@ function npcDirektKritikOynat(d, p, S0) {
         sarsit(.36 + idx * .14, .14);
       },
       onCizirti(sure, sid) {
-        ses.barutCizirti(sure, g * .85, sid);
+        ses.barutCizirti(sure, Math.min(1, g * .96), sid * 1.18);
       }
     });
     ses.barutTak(1.25, 1.05, g);
@@ -4311,7 +4326,7 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus) {
       }
     },
     onCizirti(sure, sid) {
-      ses.barutCizirti(sure, g * .9, sid);
+      ses.barutCizirti(sure, Math.min(1, g * .98), sid * 1.22);
     },
     onFinal() {
       ses.ambarPatlama(g, bossMu || buyukMu);
@@ -4357,7 +4372,6 @@ function batti(d, kritikSon = false) {
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   egitim?.olay('npc_batir');
   profil.kaydet();
-  ekonomiUiGuncelle();
   const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
   else if (kritikBitirici) npcKritikBatmaOynat(d, patOlcek, true);
@@ -4511,8 +4525,11 @@ function yonOklari() {
 
 // ---- oyun döngüsü ----
 const saat = new THREE.Clock(), o3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+const _yerelNpcStates = [], _yerelCarpList = [], _yerelOyTek = [null];
+let _pFizikMs = 0, _pFxMs = 0, _pDunyaMs = 0, _pHudMs = 0, _pCizMs = 0;
 let sisBasYum = 0, sisBitYum = 0;
 function adim(dt) {
+  const _pt0 = performance.now();
   T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
 
@@ -4698,11 +4715,14 @@ function adim(dt) {
     if (girdi.durum.sagBasili && oyuncu.hp > 0) hedef = fare.clone();
     if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
     oyuncuSur(oyuncu, hedef, dt); kalkanAdim(oyuncu, dt); limanTamirAdim(oyuncu, dt); haritaCanlilikAdim(dt);
-    // Çevrimdışı modda da NPC–NPC ve Oyuncu–NPC katı gövde ayrımı + ~%10 mevcut can karşılıklı çarpışma hasarı
+    // Çevrimdışı modda da NPC–NPC ve Oyuncu–NPC katı gövde ayrımı (Zero-GC yeniden kullanılan diziler)
     if (oyuncu.hp > 0) {
-      const npcStates = dusmanlar.map(d => d.s);
-      const carpList = [];
-      gemiAyirAdim(npcStates, [oyuncu], dt, carpList);
+      _yerelNpcStates.length = dusmanlar.length;
+      for (let ni = 0; ni < dusmanlar.length; ni++) _yerelNpcStates[ni] = dusmanlar[ni].s;
+      _yerelCarpList.length = 0;
+      _yerelOyTek[0] = oyuncu;
+      gemiAyirAdim(_yerelNpcStates, _yerelOyTek, dt, _yerelCarpList);
+      const carpList = _yerelCarpList;
       const simdiC = performance.now();
       for (let ci = 0; ci < carpList.length; ci++) {
         const c = carpList[ci];
@@ -5127,6 +5147,8 @@ function adim(dt) {
     } else {
       // Batan düşmanın havadaki mermisi asla hasar vermez!
       if (B.kaynak && B.kaynak.s && B.kaynak.s.hp <= 0) { fx.sicrama(p); return; }
+      // Liman güvenli bölgesine sığınmış gemiye havadaki mermi de hasar vermez (sunucudaki kuralla aynı)
+      if (limanda(oyuncu.x, oyuncu.z)) { fx.sicrama(p); return; }
       // Düşman atışlarında da ±%15 hasar sapması + oyuncunun aldığı hasar kırmızı net görünür!
       const oncekiOy = oyuncu.hp;
       const dusmanDmg = hasarSapma(B.hasar || AYAR.hasar);
@@ -5371,13 +5393,19 @@ function adim(dt) {
       haritaGecis(bg.hedefHarita);
     }
   }
+  const _ptFx0 = performance.now();
+  _pFizikMs = _ptFx0 - _pt0;
   fx.guncelle(dt, T, gorunurTest); zipkinFx.guncelle(dt);
+  const _ptDun0 = performance.now();
+  _pFxMs = _ptDun0 - _ptFx0;
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1', yakinlik / UZAK);
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);
+  const _ptHud0 = performance.now();
+  _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);
   yetGuncelle();
   aaaCanHudGuncelle(dt);
@@ -5474,9 +5502,11 @@ function adim(dt) {
     }
   }
   const _gpuT0 = performance.now();
+  _pHudMs = _gpuT0 - _ptHud0;
   ciz();
   const _gpuT1 = performance.now();
-  _perfCizMs += (_gpuT1 - _gpuT0);
+  _pCizMs = _gpuT1 - _gpuT0;
+  _perfCizMs += _pCizMs;
 }
 
 // Sağ üst performans sayacı (FPS · RAM · CPU · GPU — Zero-GC, 2 Hz DOM güncellemesi)
@@ -5535,11 +5565,14 @@ function _perfGuncelle(simdi) {
   if (_pfKutu) {
     const dc = R.info?.render?.calls ?? 0;
     const tri = R.info?.render?.triangles ?? 0;
-    _pfKutu.title = `FPS: ${fps} (${kareButce.toFixed(1)} ms/kare)\nRAM: ${ramDetay}\nCPU (JS): ${cpuYuzde}% (${ortCpuMs.toFixed(2)} ms)\nGPU (${_gpuDonanimMs >= 0 ? 'WebGL2 Timer' : 'Render'}): ${gpuYuzde}% (${gpuMs.toFixed(2)} ms · ${dc} DC · ${(tri / 1000).toFixed(1)}k tri)`;
+    const donmaSatir = _sonDonmaOzet ? `\nSon Donma: ${_sonDonmaOzet}` : '';
+    _pfKutu.title = `Grafik: ${grafikProfilAl().toUpperCase()} · FPS: ${fps} (${kareButce.toFixed(1)} ms/kare)\nRAM: ${ramDetay}\nCPU (JS): ${cpuYuzde}% (${ortCpuMs.toFixed(2)} ms)\nGPU (${_gpuDonanimMs >= 0 ? 'WebGL2 Timer' : 'Render'}): ${gpuYuzde}% (${gpuMs.toFixed(2)} ms · ${dc} DC · ${(tri / 1000).toFixed(1)}k tri)${donmaSatir}`;
   }
   _perfKare = 0; _perfCpuMs = 0; _perfCizMs = 0; _perfSonMs = simdi;
 }
 
+const _donmaKayit = [];
+let _sonDonmaOzet = '';
 let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0, dtYum = 0;
 function dongu(simdi) {
   donguRaf = 0;
@@ -5547,8 +5580,11 @@ function dongu(simdi) {
   donguRaf = requestAnimationFrame(dongu);
   // Giriş ekranı veya büyük modal (Envanter/Tersane/Skiller) açıkken 30 FPS'e düş; oyun içi Serin Modda 60 FPS!
   const modalAcik = (girisEkran && !girisEkran.classList.contains('gizli')) || env.acik || tersane?.acik || skiller?.acik;
-  const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : 0);
-  if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 1.5) return;
+  // V4: liman bölgesinde veya liman menüsündeyken 60 FPS (savaş/seyirde tam hız)
+  const limanFps = grafikAyarAl().limanFps;
+  const limanSakin = !!limanFps && (limanPanel?.acik || limanYakinMi(oyuncu.x, oyuncu.z));
+  const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : (limanSakin ? (1000 / limanFps) : 0));
+  if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 3.0) return;
   const tBas = performance.now();
   const kareZaman = simdi || tBas;
   const hamDt = sonKareMs > 0 ? Math.max(0.001, (kareZaman - sonKareMs) / 1000) : (1 / 60);
@@ -5558,9 +5594,9 @@ function dongu(simdi) {
   else dtYum += (Math.min(hamDt, 0.05) - dtYum) * 0.35;
   const dt = Math.min(0.05, Math.max(0.001, dtYum));
 
-  // WebGL2 donanım GPU zamanlayıcısı (destekleyen tarayıcılarda 0-GC gerçek GPU ms)
+  // WebGL2 donanım GPU zamanlayıcısı: Mac Chrome'da her kare getParameter() senkron IPC takılması yapmasın diye 16 karede 1 örneklenir!
   if (_gpuExt && _glCtx) {
-    if (_gpuSorgu) {
+    if (_gpuSorgu && (_perfKare & 15) === 0) {
       const hazir = _glCtx.getQueryParameter(_gpuSorgu, _glCtx.QUERY_RESULT_AVAILABLE);
       const bozuk = _glCtx.getParameter(_gpuExt.GPU_DISJOINT_EXT);
       if (hazir && !bozuk) {
@@ -5568,14 +5604,16 @@ function dongu(simdi) {
       }
       if (hazir || bozuk) { _glCtx.deleteQuery(_gpuSorgu); _gpuSorgu = null; }
     }
-    if (!_gpuSorgu) {
+    if (!_gpuSorgu && (_perfKare & 15) === 1) {
       _gpuSorgu = _glCtx.createQuery();
       _glCtx.beginQuery(_gpuExt.TIME_ELAPSED_EXT, _gpuSorgu);
       _gpuAktif = true;
     }
   }
 
+  const _npcT0 = performance.now();
   npcKuyrukIsle();
+  const _npcMs = performance.now() - _npcT0;
   if (!durakli) adim(dt);
 
   if (_gpuAktif && _gpuExt && _glCtx) {
@@ -5583,8 +5621,24 @@ function dongu(simdi) {
     _gpuAktif = false;
   }
   const tBit = performance.now();
+  const _jsMs = tBit - tBas;
+  const _hamMs = hamDt * 1000;
+  // Anlık donma teşhis kaydı (yalnız oyun içi, modal kapalı ve 22ms üstü sıçramalarda)
+  if (!modalAcik && fpsMod === 'tam' && T > 2 && (_hamMs > 22 || _jsMs > 12)) {
+    const kayit = {
+      t: Number(T.toFixed(1)), grf: grafikProfilAl(),
+      araMs: Number(_hamMs.toFixed(1)), jsMs: Number(_jsMs.toFixed(1)),
+      npc: Number(_npcMs.toFixed(1)), fizik: Number(_pFizikMs.toFixed(1)),
+      fx: Number(_pFxMs.toFixed(1)), dunya: Number(_pDunyaMs.toFixed(1)),
+      hud: Number(_pHudMs.toFixed(1)), ciz: Number(_pCizMs.toFixed(1))
+    };
+    _donmaKayit.push(kayit);
+    if (_donmaKayit.length > 30) _donmaKayit.shift();
+    _sonDonmaOzet = `${kayit.araMs}ms (JS ${kayit.jsMs} · fizik ${kayit.fizik} · fx ${kayit.fx} · dunya ${kayit.dunya} · hud ${kayit.hud} · ciz ${kayit.ciz} · npc ${kayit.npc})`;
+    console.warn(`[DONMA ${kayit.grf.toUpperCase()}]`, _sonDonmaOzet);
+  }
   _perfKare++;
-  _perfCpuMs += (tBit - tBas);
+  _perfCpuMs += _jsMs;
   _perfGuncelle(tBit);
 }
 document.addEventListener('visibilitychange', () => {
@@ -5596,6 +5650,7 @@ setTimeout(() => { if (aktifHaritaId === 'map2' || profil.kuzeyAcikMi(testKuzeyA
 
 import('../../shared/sim.js').then(m => { window.oyun.karada = m.karada; });
 window.oyun = {
+  donmalar: () => _donmaKayit.slice(),
   set yakinlik(v) { yakinlik = v; },
   set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; },
   ates(x, z, yan) { return bordaAtesi(yan ?? bordaYonu(oyuncu, x, z), x, z); },
