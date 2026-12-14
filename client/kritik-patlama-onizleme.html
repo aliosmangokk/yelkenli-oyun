@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kritik Son Vuruş — Patlama Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100c; color: #f0e2c4; font: 13px -apple-system, sans-serif; }
+  #ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; background: #241810; border-bottom: 2px solid #a88446; box-sizing: border-box; }
+  h1 { font: 700 16px Georgia, serif; margin: 0 8px 0 0; white-space: nowrap; color: #ffe39e; }
+  label { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+  select, button { font: inherit; color: inherit; background: #3a2818; border: 1px solid #a88446; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  button.ana { background: #6a2a10; border-color: #ffb060; font-weight: 700; }
+  .oner { padding: 4px 8px; border: 1px solid #5c4b34; border-radius: 4px; background: #1b130c; }
+  .oner b { color: #ffd27a; }
+  input[type=checkbox] { accent-color: #d8a846; }
+  input[type=range] { accent-color: #d8a846; width: 90px; }
+  #sahne { position: absolute; left: 0; right: 0; bottom: 0; }
+  #kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(255,90,30,0) 56%,rgba(255,112,38,.26) 86%,rgba(220,38,16,.44) 100%)}
+  #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
+  #kritik-flas.uzun{background:radial-gradient(ellipse at 50% 50%,rgba(255,212,120,.14) 0%,rgba(255,90,30,0) 48%,rgba(255,124,38,.36) 82%,rgba(220,34,12,.60) 100%);
+    animation:kritikFlas .86s cubic-bezier(.16,.84,.3,1) forwards}
+  @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+  #bilgi { position: fixed; left: 14px; bottom: 12px; z-index: 30; padding: 6px 10px; border-radius: 4px; background: rgba(10,8,6,.72); font-size: 12px; color: #d9c7a2; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Kritik Son Vuruş · Patlama</h1>
+  <label>Gemi <select id="gemi"></select></label>
+  <button id="patlat" class="ana">💥 Patlat</button>
+  <button id="mevcut">Yalnız mevcut</button>
+  <button id="hepsi">Hepsini aç</button>
+  <label class="oner"><input type="checkbox" data-o="1"> <b>1</b> Sinematik an</label>
+  <label class="oner"><input type="checkbox" data-o="2"> <b>2</b> Ateş ışığı</label>
+  <label class="oner"><input type="checkbox" data-o="3"> <b>3</b> Deniz sıçraması</label>
+  <label class="oner"><input type="checkbox" data-o="4"> <b>4</b> Süzülen kor</label>
+  <label class="oner"><input type="checkbox" data-o="5"> <b>5</b> Yanan barut lekesi</label>
+  <label class="oner"><input type="checkbox" data-o="6"> <b>6</b> Gemi parçalanması</label>
+  <label>Zaman <input id="zaman" type="range" min="0.1" max="1" step="0.05" value="1"></label>
+  <label><input type="checkbox" id="oto"> Otomatik tekrar</label>
+</div>
+<div id="sahne"></div>
+<div id="kritik-flas"></div>
+<div id="bilgi">Sesi açmak için sayfaya bir kez tıklayın · Boşluk = Patlat</div>
+<script type="module" src="./src/kritikPatlamaOnizleme.js"></script>
+</body>
+</html>

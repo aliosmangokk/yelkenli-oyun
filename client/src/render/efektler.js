@@ -643,7 +643,7 @@ export function efektlerKur(S) {
 
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
-    puf, iz, izSerit, suHalkasi, kurdeleGizle,
+    puf, puf2, iz, izSerit, suHalkasi, kurdeleGizle,
     get istatistik() {
       return {
         parcacikDrawCalls: pKovalar.reduce((s, b) => s + (b.mesh.count > 0 ? 1 : 0), 0),
@@ -874,6 +874,7 @@ export function efektlerKur(S) {
     kritikBatma(mesh, t, olcek = 1, sec = null) {
       const m = olcek || 1;
       const ters = R() < .5 ? 1 : -1;
+      const dogalSu = !!sec?.dogalSu; // true: altın/kusursuz su halkaları yerine çağıran doğal deniz tepkisi çizer
 
       // 1) AŞAMA 1: Asimetrik "TAK-TAK-TAK" 5 hızlı barut flaş patlağı (düzensiz ritim & sancak/iskele çapraz noktalar)
       const seri = [
@@ -901,7 +902,7 @@ export function efektlerKur(S) {
             });
           }
           e.patlama({ x: w.x, y: w.y, z: w.z }, tt, z.b * .92);
-          suHalkasi(w.x, w.z, 3.2 * z.b, 4.0, .62, .82, 0xffc268, true, .35);
+          if (!dogalSu) suHalkasi(w.x, w.z, 3.2 * z.b, 4.0, .62, .82, 0xffc268, true, .35);
           sec?.onTak?.(idx, z.b, z.perde);
         };
         if (z.gec === 0) cal(t);
@@ -960,9 +961,9 @@ export function efektlerKur(S) {
           });
         }
         // Genişleyen çift şok dalgası + artçı su halkaları
-        suHalkasi(w0.x, w0.z, 8.6 * m, 7.0, 1.25, .98, 0xffd27a, true, .5);
-        suHalkasi(w0.x, w0.z, 5.6 * m, 6.0, 1.65, .86, 0xe8fbff, false, -.35);
-        for (let k = 0; k < 3; k++) {
+        if (!dogalSu) suHalkasi(w0.x, w0.z, 8.6 * m, 7.0, 1.25, .98, 0xffd27a, true, .5);
+        if (!dogalSu) suHalkasi(w0.x, w0.z, 5.6 * m, 6.0, 1.65, .86, 0xe8fbff, false, -.35);
+        for (let k = 0; k < (dogalSu ? 0 : 3); k++) {
           zamanli.push({ k: .26 + k * .50, f: () => suHalkasi(w0.x, w0.z, (11.5 + k * 3.2) * m, 1.44, 2.35, .7, 0xd8fbff, false, 1.8) });
         }
         // Havaya fırlayan yanan kırık direkler

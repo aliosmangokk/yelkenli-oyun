@@ -71,8 +71,12 @@ export const GRAFIK_AYAR = {
     suGolgeRenk: 0x000000
   }
 };
+// V4.1 (Claude · Kritik Şov): V4'ün birebir kopyası + kritik son vuruş katmanları (render/kritikV41.js):
+// sinematik an, ateş ışığı, doğal deniz sıçraması, süzülen kor, yanan barut lekesi, gemi parçalanması.
+// V4 kaydına dokunulmaz; bu profil yalnız Ayarlar'dan V4.1 seçilince devreye girer.
+GRAFIK_AYAR.v41 = { ...GRAFIK_AYAR.v4, ad: 'V4.1 (Claude · Kritik Şov)', kritikV41: true };
 
-const PROFILLER = ['v2', 'v3', 'v4'];
+const PROFILLER = ['v2', 'v3', 'v4', 'v41'];
 const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v3');
 
 const STORAGE_KEY = 'yelkenli_grafik_profil';
