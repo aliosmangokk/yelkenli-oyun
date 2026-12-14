@@ -4298,6 +4298,7 @@ function kritikFlasTetikle(uzun = false) {
 
 function npcDirektKritikOynat(d, p, S0) {
   const g = sesG(d.s.x, d.s.z);
+  const gC = Math.max(0, Math.min(1, 1.2 - Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) / 260)); // cızırtı: daha uzaktan duyulur
   const ilkZincir = !S0 || !S0.kritikZincir;
   if (S0) S0.kritikZincir = true;
   if (ilkZincir) {
@@ -4307,7 +4308,7 @@ function npcDirektKritikOynat(d, p, S0) {
         sarsit(.36 + idx * .14, .14);
       },
       onCizirti(sure, sid) {
-        ses.barutCizirti(sure, Math.min(1, g * .96), sid * 1.18);
+        ses.barutCizirti(sure, Math.min(1, gC * .96), sid * 1.18);
       }
     });
     ses.barutTak(1.25, 1.05, g);
@@ -4322,6 +4323,8 @@ function npcDirektKritikOynat(d, p, S0) {
 
 function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
   const g = sesG(d.s.x, d.s.z);
+  // Barut cızırtısı ince/tiz bir ses: genel mesafe eğrisinde uzakta kayboluyordu; kamera görüş alanı boyunca duyulsun diye daha yumuşak sönümlenir
+  const gC = Math.max(0, Math.min(1, 1.2 - Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) / 260));
   const bossMu = d.s.tip === 'boss';
   const buyukMu = d.s.tip === 'buyuk';
   const v41Acik = !!grafikAyarAl().kritikV41;
@@ -4336,12 +4339,12 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
       }
     },
     onCizirti(sure, sid) {
-      ses.barutCizirti(sure, Math.min(1, g * .98), sid * 1.22);
+      ses.barutCizirti(sure, Math.min(1, gC * .98), sid * 1.22);
     },
     onFinal() {
       ses.ambarPatlama(g, bossMu || buyukMu);
       ses.batma(g * .68);
-      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, benimVurus, vurucu });
+      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, gC, benimVurus, vurucu });
       if (benimVurus) {
         kritikFlasTetikle(true);
         sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);

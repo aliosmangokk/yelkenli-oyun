@@ -130,11 +130,11 @@ export function kritikV41Kur({ S, C, fx, ses }) {
   }
 
   // ---- 5) Yanan barut lekesi ----
-  function barutLekesi(x, z, m, g) {
+  function barutLekesi(x, z, m, gC) {
     const SURE = 4.6, ADIM = .035;
     fx.suHalkasi(x, z, 9 * m, .4, SURE, .55, 0xff9a40, true, .05);
-    ses.barutCizirti(1.9, .55 * g, .62);
-    sonra(2.1, () => ses.barutCizirti(1.6, .38 * g, .45));
+    ses.barutCizirti(1.9, .55 * gC, .62);
+    sonra(2.1, () => ses.barutCizirti(1.6, .38 * gC, .45));
     for (let k = 0; k * ADIM < SURE; k++) {
       sonra(k * ADIM, () => {
         const kalan = 1 - (k * ADIM) / SURE;
@@ -206,7 +206,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
     },
     // İnfilak anı. g: konumsal ses kazancı. benimVurus: sinematik an yalnız vuran oyuncunun ekranında.
     // Parçalanma yapılırsa kontrolcüyü döndürür (mesh gizlenir; çağıran gemiPoz'un onu yeniden göstermesini engellemeli).
-    final(mesh, m = 1, { g = 1, benimVurus = true, sec = HEPSI, tur = null, vurucu = null } = {}) {
+    final(mesh, m = 1, { g = 1, gC = g, benimVurus = true, sec = HEPSI, tur = null, vurucu = null } = {}) {
       if (!BATIS_TURLERI[tur]) { const l = TUR_ADLARI.filter(t => t !== sonTur); tur = l[(R() * l.length) | 0]; }
       sonTur = tur;
       const p = mesh.position, y0 = dalga(p.x, p.z, T) + 2.5;
@@ -215,7 +215,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
       const x = p.x, z = p.z;
       if (sec.deniz) sonra(.06, () => denizSicramasi(x, y0, z, m, g));
       if (sec.kor) sonra(.4, () => korYagmuru(x, y0, z, m));
-      if (sec.leke) sonra(.9, () => barutLekesi(x, z, m, g));
+      if (sec.leke) sonra(.9, () => barutLekesi(x, z, m, gC));
       if (sec.parcala && mesh.visible) {
         const pc = gemiParcala(S, mesh, m, {
           // Her parça ıska güllenin su sıçramasıyla düşer (aynı fx.sicrama); ağır gövde parçası ayrıca su perdesi açar
