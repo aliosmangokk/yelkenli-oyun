@@ -2368,6 +2368,29 @@ yelkenGorselleriHazir(() => {
   if (aktifHaritaId === 'map2' || profil.kuzeyAcikMi(testKuzeyAcik)) kuzeyGemileriIsit();
 });
 
+// Efekt ısıtma: ilk isabet/batışta shader derleme takılması olmasın diye, açılışta görüş dışındaki bir kukla gemide
+// hasar katmanı + patlama + batış (+ V4.1 parçalanma) bir kez sessizce oynatılır ve shader'lar önceden derlenir.
+function efektIsit() {
+  let kukla;
+  try { kukla = aileNpcGemisi(ana, 'lotus', 1); } catch (e) { return; }
+  if (!kukla) return;
+  const p = kukla.position.set(oyuncu.x + 2600, 0, oyuncu.z + 2600);
+  S.add(kukla);
+  const derle = () => { try { R.compile(S, C); dokulariHazirla(S); } catch (e) { /* ısıtma kritik değil */ } };
+  try {
+    hasarG.gemi(kukla, .15, 1 / 60, .6);
+    fx.patlama({ x: p.x, y: 1, z: p.z }, T, 1.75);
+    fx.gemiPatlamasi(kukla, T, 1);
+    fx.kritikBatma(kukla, T, 1, { dogalSu: !!grafikAyarAl().kritikV41 });
+    if (grafikAyarAl().kritikV41) v41.final(kukla, 1, { g: 0, gC: 0, benimVurus: false, parcaHazir: (pg, pv) => hasarG.parcaBagla(kukla, pg, pv) });
+  } catch (e) { /* ısıtma kritik değil */ }
+  derle();
+  // Gecikmeli doğan parçacık/enkazlar için birkaç kez daha; sonra kukla kaldırılır
+  [400, 1000, 2000].forEach(ms => setTimeout(derle, ms));
+  setTimeout(() => { try { hasarG.gemi(kukla, 1, 1 / 60); } catch (e) { /* */ } S.remove(kukla); derle(); }, 3500);
+}
+setTimeout(efektIsit, 1200);
+
 const altBarutImgEl = document.getElementById('alt-barut-img');
 if (altBarutImgEl) altBarutImgEl.src = barutImg;
 
