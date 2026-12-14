@@ -6,13 +6,101 @@ import { glbNamlulari } from './namlular.js';
 import { dalga } from '../../../shared/sim.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTipleri.js';
+import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
 const GLB_GOVDE_CACHE = new Map();       // url -> Promise<THREE.Group>
 const GLB_PROTO_SENKRON = new Map();     // url -> THREE.Group (0ms senkron klon!)
 const GLB_MAT_CACHE = new Map();         // anahtar -> THREE.Material[] (Zero-GC paylaşımlı 3 materyal)
-const GLB_MESH_META = new Map();         // geometry.uuid -> { srcMat, detayTex } (proto.clone JSON serileştirmesinden bağımsız!)
+const GLB_MESH_META = new Map();         // geometry.uuid -> { srcMat, detayTex, normalTex } (proto.clone JSON serileştirmesinden bağımsız!)
+const GLB_NORMAL_KAYIT = new Set();      // { mat, normalTex, olcek } — V2↔V3 canlı normalMap geçişi için
+const YELKEN_MAT_KAYIT = new Map();      // mat -> { bazEmissive, ozelRenk } — V2↔V3 canlı keten normalMap + güneş geçirgenliği
+let _yelkenKetenNormal = null;
+function _yelkenKetenNormalAl() {
+  if (_yelkenKetenNormal) return _yelkenKetenNormal;
+  const N = 256;
+  const h = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      // Keten bez çapraz iplik dokusu + ince dikey panel dikiş olukları (0..1 UV üzerinde)
+      const ipX = Math.sin(x * Math.PI * 2 * 36 / N);
+      const ipY = Math.sin(y * Math.PI * 2 * 36 / N);
+      const dokuma = (ipX * ipY) * 0.32 + Math.sin((x + y) * 0.45) * 0.08;
+      const dikisX = (x % 32) < 2 ? -0.55 : 0;
+      const kivrim = Math.sin(y * Math.PI * 2 * 3 / N) * 0.14;
+      h[y * N + x] = dokuma + dikisX + kivrim;
+    }
+  }
+  const d = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) {
+    const ym = (y - 1 + N) & (N - 1), yp = (y + 1) & (N - 1);
+    for (let x = 0; x < N; x++) {
+      const xm = (x - 1 + N) & (N - 1), xp = (x + 1) & (N - 1);
+      let nx = -(h[y * N + xp] - h[y * N + xm]) * 1.45;
+      let ny = -(h[yp * N + x] - h[ym * N + x]) * 1.45;
+      let nz = 1.0;
+      const inv = 1 / Math.hypot(nx, ny, nz);
+      const k = (y * N + x) * 4;
+      d[k] = Math.round((nx * inv * 0.5 + 0.5) * 255);
+      d[k + 1] = Math.round((ny * inv * 0.5 + 0.5) * 255);
+      d[k + 2] = Math.round((nz * inv * 0.5 + 0.5) * 255);
+      d[k + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  _yelkenKetenNormal = t;
+  return t;
+}
+function _yelkenKumasUygula(mat, acik, bazEmissive, flokMu = false) {
+  if (!mat) return;
+  if (acik) {
+    mat.normalMap = _yelkenKetenNormalAl();
+    if (!mat.normalScale) mat.normalScale = new THREE.Vector2(0.14, 0.14);
+    else mat.normalScale.set(0.14, 0.14);
+    mat.emissiveIntensity = bazEmissive || 0;
+  } else {
+    mat.normalMap = null;
+    mat.emissiveIntensity = bazEmissive || 0;
+  }
+  mat.needsUpdate = true;
+}
+function _yelkenKumasBagla(mat, bazEmissive = 0, flokMu = false) {
+  if (!mat) return;
+  YELKEN_MAT_KAYIT.set(mat, { bazEmissive, flokMu });
+  _yelkenKumasUygula(mat, !!grafikAyarAl().yelkenKumas, bazEmissive, flokMu);
+}
+grafikProfilDinle((_profil, cfg) => {
+  const acik = !!cfg.gemiMikroNormal;
+  GLB_NORMAL_KAYIT.forEach(k => {
+    if (!k.mat) return;
+    k.mat.normalMap = acik ? k.normalTex : null;
+    if (acik) {
+      if (!k.mat.normalScale) k.mat.normalScale = new THREE.Vector2(k.olcek, k.olcek);
+      else k.mat.normalScale.set(k.olcek, k.olcek);
+    }
+    k.mat.needsUpdate = true;
+  });
+  const kumasAcik = !!cfg.yelkenKumas;
+  YELKEN_MAT_KAYIT.forEach((info, mat) => _yelkenKumasUygula(mat, kumasAcik, info.bazEmissive, info.flokMu));
+});
+function _glbNormalBagla(mat, normalTex, olcek) {
+  if (!mat || !normalTex) return;
+  GLB_NORMAL_KAYIT.add({ mat, normalTex, olcek });
+  if (grafikAyarAl().gemiMikroNormal) {
+    mat.normalMap = normalTex;
+    if (!mat.normalScale) mat.normalScale = new THREE.Vector2(olcek, olcek);
+    else mat.normalScale.set(olcek, olcek);
+  }
+}
 const GLB_BILDIRILDI_URL = new Set();
 const glbDinleyiciler = [];
 let aktifAnaGlb = null;
@@ -179,13 +267,17 @@ function glbDetayHaritasiAl(kaynakDoku) {
   sCtx.drawImage(img, 0, 0, sw, sh);
   const sRaw = sCtx.getImageData(0, 0, sw, sh).data;
 
-  const dw = Math.min(512, img.width), dh = Math.min(512, img.height);
+  // V3: 2048px GLB dokularını 512 yerine 1024px'te işle → 4× daha keskin gövde, perçin & normalMap (0 ek indirme!)
+  const dw = Math.min(1024, img.width), dh = Math.min(1024, img.height);
   const dCv = document.createElement('canvas'); dCv.width = dw; dCv.height = dh;
   const dCtx = dCv.getContext('2d');
+  dCtx.imageSmoothingQuality = 'high';
   dCtx.drawImage(img, 0, 0, dw, dh);
   const dImg = dCtx.getImageData(0, 0, dw, dh), dd = dImg.data;
-  for (let i = 0; i < dd.length; i += 4) {
+  const lumArr = new Float32Array(dw * dh);
+  for (let i = 0, p = 0; i < dd.length; i += 4, p++) {
     const lum = (dd[i] * .299 + dd[i + 1] * .587 + dd[i + 2] * .114) / 255;
+    lumArr[p] = lum;
     // Ahşap damar & perçin kontrastını koruyup [0.46..1.00] bandına normalize et → her renkle temiz çarpılır!
     const v = Math.max(0, Math.min(255, Math.round((0.46 + Math.min(1, lum * 1.48) * 0.54) * 255)));
     dd[i] = dd[i + 1] = dd[i + 2] = v;
@@ -199,6 +291,42 @@ function glbDetayHaritasiAl(kaynakDoku) {
   detayTex.anisotropy = 8;
   detayTex.needsUpdate = true;
 
+  // V3: 1 seferlik hızlı 512px Sobel türeviyle mikro ahşap/perçin normalMap üret (detayTex 1024px kalır, normalMap 4× hızlı → 0 takılma!)
+  const nw = Math.min(512, dw), nh = Math.min(512, dh);
+  const stepX = dw / nw, stepY = dh / nh;
+  const nData = new Uint8Array(nw * nh * 4);
+  const guc = 2.4;
+  const lumAl = (ix, iy) => lumArr[Math.min(dh - 1, Math.max(0, (iy * stepY) | 0)) * dw + Math.min(dw - 1, Math.max(0, (ix * stepX) | 0))];
+  for (let y = 0; y < nh; y++) {
+    const ym = y > 0 ? y - 1 : 0, yp = y < nh - 1 ? y + 1 : nh - 1;
+    for (let x = 0; x < nw; x++) {
+      const xm = x > 0 ? x - 1 : 0, xp = x < nw - 1 ? x + 1 : nw - 1;
+      const tl = lumAl(xm, ym), tc = lumAl(x, ym), tr = lumAl(xp, ym);
+      const ml = lumAl(xm, y),                     mr = lumAl(xp, y);
+      const bl = lumAl(xm, yp), bc = lumAl(x, yp), br = lumAl(xp, yp);
+      const gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+      const gy = (bl + 2 * bc + br) - (tl + 2 * tc + tr);
+      let nx = -gx * guc, ny = -gy * guc, nz = 1.0;
+      const inv = 1 / Math.hypot(nx, ny, nz);
+      nx *= inv; ny *= inv; nz *= inv;
+      const k = (y * nw + x) * 4;
+      nData[k] = Math.round((nx * 0.5 + 0.5) * 255);
+      nData[k + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      nData[k + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      nData[k + 3] = 255;
+    }
+  }
+  const normalTex = new THREE.DataTexture(nData, nw, nh, THREE.RGBAFormat);
+  normalTex.colorSpace = THREE.NoColorSpace;
+  normalTex.flipY = kaynakDoku.flipY;
+  normalTex.wrapS = kaynakDoku.wrapS;
+  normalTex.wrapT = kaynakDoku.wrapT;
+  normalTex.minFilter = THREE.LinearMipmapLinearFilter;
+  normalTex.magFilter = THREE.LinearFilter;
+  normalTex.generateMipmaps = true;
+  normalTex.anisotropy = 4;
+  normalTex.needsUpdate = true;
+
   const ornek = (u, v) => {
     const uu = ((u % 1) + 1) % 1;
     const vv = ((v % 1) + 1) % 1;
@@ -207,7 +335,7 @@ function glbDetayHaritasiAl(kaynakDoku) {
     const k = (py * sw + px) * 4;
     return [sRaw[k] / 255, sRaw[k + 1] / 255, sRaw[k + 2] / 255];
   };
-  return { detayTex, ornek };
+  return { detayTex, normalTex, ornek };
 }
 
 // 1 seferlik: GLB mesh'ini 3 gerçek materyal grubuna ayırır → [0: Gövde, 1: Güverte, 2: Altın Süsleme] (3 Draw Call!)
@@ -236,10 +364,11 @@ function glbUcGrubaAyir(kok) {
 
     const segAd = (o.name || srcMat.name || '').toLowerCase();
     const segIdx = segAd === 'seg_govde' ? 0 : segAd === 'seg_guverte' ? 1 : segAd === 'seg_kenar' ? 2 : segAd === 'seg_top' ? 3 : -1;
-    const { detayTex, ornek } = glbDetayHaritasiAl(srcMat.map);
+    const { detayTex, normalTex, ornek } = glbDetayHaritasiAl(srcMat.map);
+    if (normalTex && !srcMat.normalMap) _glbNormalBagla(srcMat, normalTex, 0.42);
     const geo = o.geometry;
     const hasVc = Boolean(geo.attributes?.color);
-    GLB_MESH_META.set(geo.uuid, { srcMat, detayTex, segPbr: segIdx >= 0 ? glbSegPbrSetAl(segIdx) : null, hasVc });
+    GLB_MESH_META.set(geo.uuid, { srcMat, detayTex, normalTex, segPbr: segIdx >= 0 ? glbSegPbrSetAl(segIdx) : null, hasVc });
     if (segIdx >= 0) {
       o.userData.segGrup = segIdx;
       return;
@@ -297,8 +426,8 @@ function glbUcGrubaAyir(kok) {
   });
 }
 
-// Segmentsiz GLB gövdeler (oyundaki tüm gemiler): r128'deki 3 malzemeli boya birebir
-function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj) {
+// Segmentsiz GLB gövdeler (oyundaki tüm gemiler): r128'deki 3 malzemeli boya birebir (+ V3'te mikro normalMap kabartması)
+function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj, normalTex = null) {
   const bitis = boyaObj.bitis || 'zirhli';
   const gHex = boyaObj.govde || '#141214';
   const dHex = boyaObj.guverte || '#2c1e16';
@@ -310,9 +439,11 @@ function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj) {
   if (uclu) return uclu;
   const rGov = bitis === 'lake' ? .36 : bitis === 'zirhli' ? .46 : .66;
   const mGov = bitis === 'zirhli' ? .26 : bitis === 'lake' ? .14 : .06;
-  const tabanYap = (renkHex, minL, boost, r, m, emK = 0) => {
+  const tabanYap = (renkHex, minL, boost, r, m, emK = 0, nOlcek = 0.42) => {
     const mat = srcMat.clone();
     if (detayTex) mat.map = detayTex;
+    mat.normalMap = null;
+    if (normalTex) _glbNormalBagla(mat, normalTex, nOlcek);
     mat.color = glbRenkKalibre(renkHex, minL, boost);
     mat.roughness = r;
     mat.metalness = m;
@@ -327,9 +458,9 @@ function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj) {
     return mat;
   };
   uclu = [
-    tabanYap(gHex, gMinL, 1.22, rGov, mGov, 0),
-    tabanYap(dHex, dMinL, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0),
-    tabanYap(sHex, 0.28, 1.26, bitis === 'lake' ? .28 : .36, bitis === 'zirhli' ? .44 : .32, 0.12)
+    tabanYap(gHex, gMinL, 1.22, rGov, mGov, 0, 0.44),
+    tabanYap(dHex, dMinL, 1.28, Math.min(.78, rGov + .14), Math.max(.04, mGov * .4), 0, 0.34),
+    tabanYap(sHex, 0.28, 1.26, bitis === 'lake' ? .28 : .36, bitis === 'zirhli' ? .44 : .32, 0.12, 0.58)
   ];
   if (GLB_MAT_CACHE.size > 48) {
     const ilkKey = GLB_MAT_CACHE.keys().next().value;
@@ -341,11 +472,11 @@ function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj) {
   return uclu;
 }
 
-function glbUcMateryalAl(url, srcMat, detayTex, boyaObj, segPbr = null, hasVc = false) {
+function glbUcMateryalAl(url, srcMat, detayTex, boyaObj, segPbr = null, hasVc = false, normalTex = null) {
   if (!boyaObj || (!boyaObj.govde && !boyaObj.guverte && !boyaObj.susleme && !boyaObj.serit)) {
     return [srcMat, srcMat, srcMat, srcMat];
   }
-  if (!segPbr) return glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj);
+  if (!segPbr) return glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj, normalTex);
   const bitis = boyaObj.bitis || 'zirhli';
   const gHex = boyaObj.govde || '#141214';
   const dHex = boyaObj.guverte || '#2c1e16';
@@ -420,7 +551,7 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
     const meta = GLB_MESH_META.get(o.geometry.uuid);
     if (!meta) return;
     const dortlu = hedefBoya
-      ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya, meta.segPbr, meta.hasVc)
+      ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya, meta.segPbr, meta.hasVc, meta.normalTex)
       : [meta.srcMat, meta.srcMat, meta.srcMat, meta.srcMat];
     o.material = (typeof o.userData?.segGrup === 'number') ? dortlu[o.userData.segGrup] : [dortlu[0], dortlu[1], dortlu[2]];
   });
@@ -612,9 +743,11 @@ export const govdeDokusu = k => doku(1024, 256, g => {
   altG.addColorStop(1, 'rgba(0,0,0,.74)');
   g.fillStyle = altG; g.fillRect(0, 106, 1024, 150);
 });
-// Ön üçgen flok / arka randa yelkenleri için yüksek çözünürlüklü 512×512 dokuma keten + çapraz dikiş + halat kenar dokusu!
+// Ön üçgen flok / arka randa yelkenleri için yüksek çözünürlüklü 1024×1024 dokuma keten + çapraz dikiş + halat kenar dokusu!
 const flokDokusu = (renk = '#dfd5be', f = 0) => {
-  const t = doku(512, 512, g => {
+  const t = doku(1024, 1024, g => {
+    g.save();
+    g.scale(2, 2);
     g.fillStyle = renk; g.fillRect(0, 0, 512, 512);
     // İnce dokuma keten şeritleri ve çapraz flok panel dikişleri
     for (let x = 0; x < 512; x += 36) {
@@ -625,7 +758,7 @@ const flokDokusu = (renk = '#dfd5be', f = 0) => {
       g.fillStyle = 'rgba(255,248,230,.12)';
       for (let y = 6; y < 512; y += 14) g.fillRect(x + 2, y, 1.5, 6);
     }
-    // Kumaş lif dokusu (512×512 yüksek çözünürlük)
+    // Kumaş lif dokusu (1024×1024 yüksek çözünürlük)
     for (let i = 0; i < 1600; i++) {
       const rx = (i * 131 + 17) % 512, ry = (i * 257 + 29) % 512;
       g.fillStyle = i % 2 ? 'rgba(0,0,0,.04)' : 'rgba(255,255,255,.04)';
@@ -657,26 +790,34 @@ const flokDokusu = (renk = '#dfd5be', f = 0) => {
     // Kenar halatı (bolt-rope) çerçevesi
     g.strokeStyle = f < .12 ? 'rgba(218,176,82,.65)' : 'rgba(54,38,24,.58)';
     g.lineWidth = 10; g.strokeRect(5, 5, 502, 502);
+    g.restore();
   });
   t.anisotropy = 8;
   return t;
 };
-// Yelken dokusu: kumaş şeritleri, dikiş izleri, kenar halatı, hafif gölgeli ve kirli dokuma; ortada pusula yıldızı amblemi.
-const yelkenDokusu = k => doku(512, 512, g => {
-  g.fillStyle = k.yelken; g.fillRect(0, 0, 512, 512);
-  for (let x = 0; x < 512; x += 40) { g.fillStyle = (x / 40) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.04)'; g.fillRect(x, 0, 40, 512); g.fillStyle = 'rgba(60,45,30,.16)'; g.fillRect(x, 0, 2, 512); }
-  for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.035)'; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1); }
-  const kenar = g.createRadialGradient(256, 230, 120, 256, 256, 380); kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, 'rgba(40,30,20,.32)'); g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
-  const alt = g.createLinearGradient(0, 380, 0, 512); alt.addColorStop(0, 'rgba(0,0,0,0)'); alt.addColorStop(1, 'rgba(60,45,30,.2)'); g.fillStyle = alt; g.fillRect(0, 380, 512, 132);
-  g.fillStyle = 'rgba(70,55,40,.5)'; g.fillRect(0, 0, 512, 8); g.fillRect(0, 504, 512, 8); g.fillRect(0, 0, 6, 512); g.fillRect(506, 0, 6, 512);
-  for (let x = 20; x < 500; x += 26) { g.fillStyle = 'rgba(60,45,30,.45)'; g.fillRect(x, 34, 3, 10); }
-  g.save(); g.translate(256, 270); g.globalAlpha = .9;
-  g.strokeStyle = k.amblem; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
-  const yildiz = (r1, r2, n, renk, don) => { g.fillStyle = renk; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
-  yildiz(152, 30, 4, k.amblem, -Math.PI / 2); yildiz(88, 22, 4, k.amblem2, -Math.PI / 4);
-  g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
-  g.restore();
-});
+// Yelken dokusu: 1024×1024 kumaş şeritleri, dikiş izleri, kenar halatı ve pusula yıldızı amblemi.
+const yelkenDokusu = k => {
+  const t = doku(1024, 1024, g => {
+    g.save();
+    g.scale(2, 2);
+    g.fillStyle = k.yelken; g.fillRect(0, 0, 512, 512);
+    for (let x = 0; x < 512; x += 40) { g.fillStyle = (x / 40) % 2 ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.04)'; g.fillRect(x, 0, 40, 512); g.fillStyle = 'rgba(60,45,30,.16)'; g.fillRect(x, 0, 2, 512); }
+    for (let i = 0; i < 1400; i++) { g.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.035)'; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1); }
+    const kenar = g.createRadialGradient(256, 230, 120, 256, 256, 380); kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, 'rgba(40,30,20,.32)'); g.fillStyle = kenar; g.fillRect(0, 0, 512, 512);
+    const alt = g.createLinearGradient(0, 380, 0, 512); alt.addColorStop(0, 'rgba(0,0,0,0)'); alt.addColorStop(1, 'rgba(60,45,30,.2)'); g.fillStyle = alt; g.fillRect(0, 380, 512, 132);
+    g.fillStyle = 'rgba(70,55,40,.5)'; g.fillRect(0, 0, 512, 8); g.fillRect(0, 504, 512, 8); g.fillRect(0, 0, 6, 512); g.fillRect(506, 0, 6, 512);
+    for (let x = 20; x < 500; x += 26) { g.fillStyle = 'rgba(60,45,30,.45)'; g.fillRect(x, 34, 3, 10); }
+    g.save(); g.translate(256, 270); g.globalAlpha = .9;
+    g.strokeStyle = k.amblem; g.lineWidth = 16; g.beginPath(); g.arc(0, 0, 118, 0, Math.PI * 2); g.stroke();
+    const yildiz = (r1, r2, n, renk, don) => { g.fillStyle = renk; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = don + i * Math.PI / n, r = i % 2 ? r2 : r1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); };
+    yildiz(152, 30, 4, k.amblem, -Math.PI / 2); yildiz(88, 22, 4, k.amblem2, -Math.PI / 4);
+    g.fillStyle = k.yelken; g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.restore();
+  });
+  t.anisotropy = 8;
+  return t;
+};
 export const guverteDokusu = (renk = '#4c3828') => doku(512, 256, g => {
   g.fillStyle = renk; g.fillRect(0, 0, 512, 256);
   for (let y = 0; y < 256; y += 16) {
@@ -774,6 +915,8 @@ export const M = {
   delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
   celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
 };
+_yelkenKumasBagla(M.yelken, 0, false);
+_yelkenKumasBagla(M.yelkenDuz, 0, true);
 
 function yelkenGeo(wt, wb, h, sekil = 'duz', kanatYon = 0) {
   // AAA 16×16 yüksek çözünürlüklü rüzgâr kumaşı: yumuşak kavis, seren altı büzgü ve köşe gerginlik kıvrımları!
@@ -2070,7 +2213,13 @@ function cizFloatYelkenTuval(g, esya) {
 }
 
 export function floatYelkenDokusu(esya) {
-  const t = doku(512, 512, g => cizFloatYelkenTuval(g, esya));
+  const t = doku(1024, 1024, g => {
+    g.save();
+    g.imageSmoothingQuality = 'high';
+    g.scale(2, 2);
+    cizFloatYelkenTuval(g, esya);
+    g.restore();
+  });
   t.anisotropy = 8;
   return t;
 }
@@ -2141,16 +2290,18 @@ export function yelkenMatBoya(ym, yd, esya) {
   ym.roughness = f < .10 ? .48 : Math.min(.96, .78 + f * .18);
   ym.metalness = f < .10 ? .10 : 0;
   ym.emissive.set(0xfff6e2);
-  ym.emissiveIntensity = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
-  ym.needsUpdate = true;
+  const ymBazEm = f < .10 ? .24 : f < .28 ? .11 : f < .45 ? .04 : 0;
+  ym.emissiveIntensity = ymBazEm;
+  _yelkenKumasBagla(ym, ymBazEm, false);
 
   // Ön üçgen flok & arka randa: aynı kumaş rengi + Float aşınması
   yd.map = flokDokusuAl(renk, f);
   yd.color.set(0xffffff);
   yd.emissive.set(f < .20 ? renk : '#000000');
-  yd.emissiveIntensity = f < .10 ? .14 : f < .20 ? .06 : 0;
+  const ydBazEm = f < .10 ? .14 : f < .20 ? .06 : 0;
+  yd.emissiveIntensity = ydBazEm;
   yd.roughness = ym.roughness;
-  yd.needsUpdate = true;
+  _yelkenKumasBagla(yd, ydBazEm, true);
 }
 
 // Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
@@ -2177,6 +2328,7 @@ export const SABIT = {
   kahve: new THREE.MeshStandardMaterial({ color: 0x352417, roughness: .8 })
 };
 function sabitle(e, yelkenMat, kaplamaMat) {
+  if (yelkenMat) _yelkenKumasBagla(yelkenMat, yelkenMat.emissiveIntensity || 0, false);
   e.traverse(o => {
     if (o.material === M.yelken || o.material === M.yelkenDuz) { if (o.material === M.yelken) o.geometry = o.geometry.clone(); o.material = yelkenMat; }
     else if (o.material === M.altin) o.material = SABIT.altin;

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { karada } from '../../../shared/sim.js';
 import { haritaBul } from '../../../shared/haritalar.js';
+import { grafikAyarAl, grafikProfilAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil.js';
 
 export function amazonAtmosferKur(S, { sesAyarAl }) {
   const grup = new THREE.Group();
@@ -82,15 +83,33 @@ export function amazonAtmosferKur(S, { sesAyarAl }) {
   // 3) Kenarsız yumuşak radyal kararan bulut gölgesi & çift darbeli şimşek parıltısı
   const bulutGeo = new THREE.PlaneGeometry(1700, 1700);
   bulutGeo.rotateX(-Math.PI / 2);
+  // V4: aynı fbm formülü köşe başına hesaplanır (13 m hücre; bulutun en ince deseni 87 m) → piksel başına 12 sin() yerine 0
+  const bulutGeoInce = new THREE.PlaneGeometry(1700, 1700, 128, 128);
+  bulutGeoInce.rotateX(-Math.PI / 2);
+  const bulutKoseMi = (cfg) => !!(cfg && cfg.denizNoiseDoku && grafikProfilAl() !== 'v3');
   const bulutMat = new THREE.ShaderMaterial({
     uniforms: {
       uT: { value: 0 },
       uYogunluk: { value: 0.80 },
       uSimsek: { value: 0.0 },
-      uKararma: { value: 0.42 }
+      uKararma: { value: 0.42 },
+      uNoise: { value: gurultuDokusuAl() },
+      uV3: { value: grafikProfilAl() === 'v3' ? 1.0 : 0.0 },
+      uKose: { value: bulutKoseMi(grafikAyarAl()) ? 1.0 : 0.0 }
     },
-    vertexShader: `varying vec2 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uT; uniform float uYogunluk; uniform float uSimsek; uniform float uKararma; varying vec2 vW; varying vec2 vUv;
+    vertexShader: `uniform float uT; uniform float uKose; varying vec2 vW; varying vec2 vUv; varying float vBulut;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz;
+  vBulut = 0.0;
+  if (uKose > 0.5) { vec2 drift = vW * 0.0028 + vec2(uT * 0.045, uT * 0.025); vBulut = noise(drift) * 0.55 + noise(drift * 2.05 + 11.3) * 0.30 + noise(drift * 4.1 + 27.1) * 0.15; }
+  gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uT; uniform float uYogunluk; uniform float uSimsek; uniform float uKararma; uniform sampler2D uNoise; uniform float uV3; uniform float uKose; varying vec2 vW; varying vec2 vUv; varying float vBulut;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p);
@@ -106,7 +125,7 @@ void main(){
   float kenarErime = 1.0 - smoothstep(0.28, 0.49, length(vUv - 0.5));
   if (kenarErime < 0.01) discard;
   vec2 drift = vW * 0.0028 + vec2(uT * 0.045, uT * 0.025);
-  float bulut = fbm(drift);
+  float bulut = (uV3 > 0.5) ? (texture2D(uNoise, drift * 0.0625).g * 1.14) : (uKose > 0.5 ? vBulut : fbm(drift));
   float karaBulut = smoothstep(0.32 - uKararma * 0.12, 0.78, bulut) * (0.28 * uYogunluk + uKararma * 0.30) * kenarErime;
   vec3 tabanRenk = mix(vec3(0.02, 0.08, 0.11), vec3(0.01, 0.03, 0.05), uKararma);
   vec3 col = mix(tabanRenk, vec3(0.86, 0.96, 1.0), clamp(uSimsek * 0.90, 0.0, 1.0));
@@ -116,18 +135,22 @@ void main(){
     transparent: true,
     depthWrite: false
   });
-  const bulutMesh = new THREE.Mesh(bulutGeo, bulutMat);
+  grafikProfilDinle((profil, cfg) => {
+    bulutMat.uniforms.uV3.value = profil === 'v3' ? 1.0 : 0.0;
+    const kose = bulutKoseMi(cfg);
+    bulutMat.uniforms.uKose.value = kose ? 1.0 : 0.0;
+    bulutMesh.geometry = kose ? bulutGeoInce : bulutGeo;
+  });
+  const bulutMesh = new THREE.Mesh(bulutKoseMi(grafikAyarAl()) ? bulutGeoInce : bulutGeo, bulutMat);
   bulutMesh.position.y = 34;
   bulutMesh.renderOrder = 13;
   bulutMesh.frustumCulled = false;
   grup.add(bulutMesh);
 
-  // 4) 2D Renkli Tropikal Papağan Sürüleri (Harita geneli + Başkent Tersanesi üstü döngü)
-  function papaganDokuYap(renk1, renk2, kanatYukari) {
-    const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    g.translate(32, 32);
+  // 4) 2D Renkli Tropikal Papağan Sürüleri — 3×2 Tek Atlas + 2 InstancedMesh (50 draw call → 2 draw call, Zero-GC!)
+  function papaganCiz(g, ox, oy, renk1, renk2, kanatYukari) {
+    g.save();
+    g.translate(ox + 32, oy + 32);
     g.fillStyle = renk1;
     g.beginPath(); g.ellipse(0, 0, 5, 11, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = renk2;
@@ -139,16 +162,22 @@ void main(){
     g.fillStyle = '#ffd54a';
     g.beginPath(); g.arc(-14, ky * 0.45, 3.2, 0, Math.PI * 2); g.fill();
     g.beginPath(); g.arc(14, ky * 0.45, 3.2, 0, Math.PI * 2); g.fill();
-    const tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    return tex;
+    g.restore();
   }
+  const kusAtlasCv = document.createElement('canvas');
+  kusAtlasCv.width = 192; kusAtlasCv.height = 128;
+  const kax = kusAtlasCv.getContext('2d');
+  const kusRenkler = [['#e5382e', '#1e88e5'], ['#22b866', '#ff9800'], ['#f5b82e', '#26a69a']];
+  for (let p = 0; p < 3; p++) {
+    papaganCiz(kax, p * 64, 0, kusRenkler[p][0], kusRenkler[p][1], true);
+    papaganCiz(kax, p * 64, 64, kusRenkler[p][0], kusRenkler[p][1], false);
+  }
+  const kusAtlasTex = new THREE.CanvasTexture(kusAtlasCv);
+  kusAtlasTex.colorSpace = THREE.NoColorSpace;
+  kusAtlasTex.minFilter = THREE.LinearFilter;
+  kusAtlasTex.magFilter = THREE.LinearFilter;
+  kusAtlasTex.needsUpdate = true;
 
-  const kusPaletler = [
-    [papaganDokuYap('#e5382e', '#1e88e5', true), papaganDokuYap('#e5382e', '#1e88e5', false)],
-    [papaganDokuYap('#22b866', '#ff9800', true), papaganDokuYap('#22b866', '#ff9800', false)],
-    [papaganDokuYap('#f5b82e', '#26a69a', true), papaganDokuYap('#f5b82e', '#26a69a', false)]
-  ];
   const kusGolgeCv = document.createElement('canvas');
   kusGolgeCv.width = 32; kusGolgeCv.height = 32;
   const kgx = kusGolgeCv.getContext('2d');
@@ -157,12 +186,9 @@ void main(){
   kgg.addColorStop(1, 'rgba(6, 28, 34, 0)');
   kgx.fillStyle = kgg; kgx.fillRect(0, 0, 32, 32);
   const kusGolgeMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kusGolgeCv), transparent: true, depthWrite: false });
-  const kusGeo = new THREE.PlaneGeometry(7.2, 7.2);
-  kusGeo.rotateX(-Math.PI / 2);
-  const kusGolgeGeo = new THREE.PlaneGeometry(6.5, 6.5);
-  kusGolgeGeo.rotateX(-Math.PI / 2);
 
   const kusSuruleri = [];
+  let toplamKus = 0;
   for (let s = 0; s < 4; s++) {
     const suru = {
       x: (Math.random() - 0.5) * 900,
@@ -174,38 +200,22 @@ void main(){
     };
     const adet = 4 + (s % 3);
     for (let k = 0; k < adet; k++) {
-      const pal = kusPaletler[(s + k) % kusPaletler.length];
-      const mat = new THREE.MeshBasicMaterial({ map: pal[0], transparent: true, depthWrite: false, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(kusGeo, mat);
-      mesh.renderOrder = 15;
-      grup.add(mesh);
-      const golge = new THREE.Mesh(kusGolgeGeo, kusGolgeMat);
-      golge.renderOrder = 2;
-      grup.add(golge);
       const sira = Math.ceil(k / 2);
       suru.kuslar.push({
-        mesh, golge, mat, pal,
+        palIdx: (s + k) % 3,
         yan: (k % 2 === 0 ? 1 : -1) * sira * 7.5,
         arka: -sira * 6.5,
         faz: Math.random() * Math.PI * 2,
         yuk: 46 + (k % 3) * 4
       });
+      toplamKus++;
     }
     kusSuruleri.push(suru);
   }
-
   const limanKuslar = [];
   for (let k = 0; k < 5; k++) {
-    const pal = kusPaletler[k % kusPaletler.length];
-    const mat = new THREE.MeshBasicMaterial({ map: pal[0], transparent: true, depthWrite: false, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(kusGeo, mat);
-    mesh.renderOrder = 15;
-    grup.add(mesh);
-    const golge = new THREE.Mesh(kusGolgeGeo, kusGolgeMat);
-    golge.renderOrder = 2;
-    grup.add(golge);
     limanKuslar.push({
-      mesh, golge, mat, pal,
+      palIdx: k % 3,
       aci0: (k / 5) * Math.PI * 2,
       rX: 85 + (k % 3) * 32,
       rZ: 58 + (k % 2) * 28,
@@ -213,7 +223,44 @@ void main(){
       faz: Math.random() * Math.PI * 2,
       yuk: 38 + (k % 3) * 5
     });
+    toplamKus++;
   }
+
+  const kusGeo = new THREE.PlaneGeometry(7.2, 7.2);
+  kusGeo.rotateX(-Math.PI / 2);
+  const kusTileArr = new Float32Array(toplamKus * 4);
+  const kusTileAttr = new THREE.InstancedBufferAttribute(kusTileArr, 4);
+  kusTileAttr.setUsage(THREE.DynamicDrawUsage);
+  kusGeo.setAttribute('aTile', kusTileAttr);
+  const kusInstMat = new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: kusAtlasTex } },
+    vertexShader: `attribute vec4 aTile; varying vec2 vUv;
+void main(){ vUv = aTile.xy + uv * aTile.zw; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uMap; varying vec2 vUv;
+void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColor = c; }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const kusInst = new THREE.InstancedMesh(kusGeo, kusInstMat, toplamKus);
+  kusInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  kusInst.renderOrder = 15;
+  kusInst.frustumCulled = false;
+  grup.add(kusInst);
+
+  const kusGolgeGeo = new THREE.PlaneGeometry(6.5, 6.5);
+  kusGolgeGeo.rotateX(-Math.PI / 2);
+  const kusGolgeInst = new THREE.InstancedMesh(kusGolgeGeo, kusGolgeMat, toplamKus);
+  kusGolgeInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  kusGolgeInst.renderOrder = 2;
+  kusGolgeInst.frustumCulled = false;
+  grup.add(kusGolgeInst);
+
+  const _kMat = new THREE.Matrix4();
+  const _kPos = new THREE.Vector3();
+  const _kQuat = new THREE.Quaternion();
+  const _kEul = new THREE.Euler();
+  const _kScl = new THREE.Vector3(1, 1, 1);
 
   // 5) Prosedürel Web Audio Amazon Ses Motoru (Yağmur + Yaprak Rüzgârı + 10 Hayvan + 3 Katmanlı Gök Gürültüsü!)
   let sesCtx = null, yagmurGain = null, yaprakGain = null, anaGain = null;
@@ -455,7 +502,26 @@ void main(){
         }
       }
 
-      // 1) Haritada gezen renkli papağan sürüleri
+      // 1) Haritada gezen renkli papağan sürüleri + Başkent Tersanesi döngülü papağanlar (2 InstancedMesh draw call!)
+      let kusSay = 0;
+      const kusLim = 430 * zoom;
+      const kusEkle = (bx, by, bz, rotY, palIdx, kanatYuk, gxOff, gzOff) => {
+        if (Math.abs(bx - odakX) > kusLim || Math.abs(bz - odakZ) > kusLim) return;
+        const idx = kusSay++;
+        _kPos.set(bx, by, bz);
+        _kEul.set(0, rotY, 0);
+        _kQuat.setFromEuler(_kEul);
+        _kMat.compose(_kPos, _kQuat, _kScl);
+        kusInst.setMatrixAt(idx, _kMat);
+        const i4 = idx * 4;
+        kusTileArr[i4] = palIdx / 3;
+        kusTileArr[i4 + 1] = kanatYuk ? 0.5 : 0.0;
+        kusTileArr[i4 + 2] = 1 / 3;
+        kusTileArr[i4 + 3] = 0.5;
+        _kPos.set(bx + gxOff, 0.55, bz + gzOff);
+        _kMat.compose(_kPos, _hQuat, _kScl);
+        kusGolgeInst.setMatrixAt(idx, _kMat);
+      };
       for (let s = 0; s < kusSuruleri.length; s++) {
         const sr = kusSuruleri[s];
         sr.aci += Math.sin(t * 0.25 + sr.donusFaz) * 0.14 * dt;
@@ -469,11 +535,7 @@ void main(){
           const b = sr.kuslar[k];
           const bx = sr.x + fx * b.arka + rx * b.yan;
           const bz = sr.z + fz * b.arka + rz * b.yan;
-          const hedefTex = Math.sin(t * 11.5 + b.faz) > 0 ? b.pal[0] : b.pal[1];
-          if (b.mat.map !== hedefTex) b.mat.map = hedefTex;
-          b.mesh.position.set(bx, b.yuk + Math.sin(t * 3.0 + b.faz) * 1.8, bz);
-          b.mesh.rotation.y = sr.aci - Math.PI * 0.5;
-          b.golge.position.set(bx + 12, 0.55, bz + 12);
+          kusEkle(bx, b.yuk + Math.sin(t * 3.0 + b.faz) * 1.8, bz, sr.aci - Math.PI * 0.5, b.palIdx, Math.sin(t * 11.5 + b.faz) > 0, 12, 12);
         }
       }
 
@@ -488,11 +550,14 @@ void main(){
         const vx = -Math.sin(ang) * b.rX;
         const vz =  Math.cos(ang) * b.rZ;
         const ucusAci = Math.atan2(-vz, vx);
-        const hedefTex = Math.sin(t * 12.0 + b.faz) > 0 ? b.pal[0] : b.pal[1];
-        if (b.mat.map !== hedefTex) b.mat.map = hedefTex;
-        b.mesh.position.set(bx, b.yuk + Math.sin(t * 2.6 + b.faz) * 2.2, bz);
-        b.mesh.rotation.y = ucusAci - Math.PI * 0.5;
-        b.golge.position.set(bx + 10, 0.55, bz + 10);
+        kusEkle(bx, b.yuk + Math.sin(t * 2.6 + b.faz) * 2.2, bz, ucusAci - Math.PI * 0.5, b.palIdx, Math.sin(t * 12.0 + b.faz) > 0, 10, 10);
+      }
+      kusInst.count = kusSay;
+      kusGolgeInst.count = kusSay;
+      if (kusSay > 0) {
+        kusInst.instanceMatrix.needsUpdate = true;
+        kusTileAttr.needsUpdate = true;
+        kusGolgeInst.instanceMatrix.needsUpdate = true;
       }
 
       // 3) Sürekli koyu fırtına bulut gölgesi & çift darbeli şimşek
@@ -546,6 +611,10 @@ void main(){
       yagmurGeo.attributes.position.needsUpdate = true;
 
       // 5) Suda küçük küçük iz bırakan 340 minik yağmur damlası halkası (yalnız açık su yüzeyinde!)
+      // V4: halkalar kapalı (görünmüyordu) → 340 matris + kara kontrolü + 1 draw call tasarrufu
+      const halkaAcik = grafikAyarAl().yagmurHalka !== false;
+      halkaMesh.visible = halkaAcik;
+      if (halkaAcik) {
       halkaMat.opacity = saganak ? 0.54 : 0.42;
       const halkaYayilim = Math.min(520, 220 * zoom);
       for (let i = 0; i < HALKA_SAYI; i++) {
@@ -572,6 +641,7 @@ void main(){
         halkaMesh.setMatrixAt(i, _hMat);
       }
       halkaMesh.instanceMatrix.needsUpdate = true;
+      }
     }
   };
 }

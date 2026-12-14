@@ -6,6 +6,7 @@ import { doku } from './doku.js';
 import { MPAY } from './adaMaske.js';
 import { adaYukle, adaOnYukle } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
+import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
 export const ADA_GORSEL = haritaBul('map1').adaGorsel;
@@ -54,19 +55,20 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
   };
   karaAyarla(karaTestFn, aktifHaritaId);
 
-  // Tropikal & Karlı Ada Shader'ı (Map 1 & Map 2 sabit 1.12; Map 3+ 1.15)
+  // Tropikal & Karlı Ada Shader'ı (Map 1 & Map 2 sabit 1.12; Map 3+ 1.15; V3'te -0.45 mip bias ile 4K keskinlik!)
   const adaMatYap = (tex, karli = false) => new THREE.ShaderMaterial({
     uniforms: {
       uTex: { value: tex },
       uLagun: { value: new THREE.Color(karli ? 0x0f6e80 : 0x147b89) },
       uGunes: { value: new THREE.Color(karli ? 0xf6faff : 0xf6ead0) },
-      uDoygun: { value: haritaCfg.doygunluk ?? 1.12 }
+      uDoygun: { value: haritaCfg.doygunluk ?? 1.12 },
+      uMipBias: { value: grafikAyarAl().adaMipBias || 0.0 }
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun;
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias;
 varying vec2 vUv;
 void main(){
-  vec4 c = texture2D(uTex, vUv);
+  vec4 c = texture2D(uTex, vUv, uMipBias);
   if (c.a < 0.02) discard;
   vec3 col = c.rgb;
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -109,7 +111,7 @@ void main(){
       if (!kayit) {
         const tex = new THREE.Texture(M.img);
         tex.flipY = false; // ImageBitmap çevrilemez; dikey çevirme düzlemin uv'sinde yapılır
-        tex.anisotropy = 8;
+        tex.anisotropy = grafikAyarAl().adaAnisotropy;
         tex.onUpdate = () => { M.img.close?.(); tex.onUpdate = null; }; // GPU'ya geçince RAM kopyasını bırak
         tex.needsUpdate = true;
         R?.initTexture(tex);
@@ -195,7 +197,7 @@ void main(){
       if (a.ustKatman) {
         ustTexYukleyici.load(a.ustKatman, ustTex => {
           if (nesil !== yuklemeNesil) { ustTex.dispose(); return; }
-          ustTex.anisotropy = 8;
+          ustTex.anisotropy = grafikAyarAl().adaAnisotropy;
           const ustMat = adaMatYap(ustTex, !!a.karli);
           ustMat.depthTest = false;
           const ustGeo = new THREE.PlaneGeometry(a.genislik, boy);
@@ -545,6 +547,18 @@ void main(){
   limanGirisCizgisiKur();
 
   let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
+  grafikProfilDinle((_profil, cfg) => {
+    const bias = cfg.adaMipBias || 0.0;
+    // NOT: 4K ada ImageBitmap'leri GPU yüklemesi sonrası close() edildiği için tex.needsUpdate ASLA tetiklenmez (siyah doku olur!)
+    for (let i = 0; i < adalar.length; i++) {
+      if (adalar[i].material?.uniforms?.uMipBias) adalar[i].material.uniforms.uMipBias.value = bias;
+      const um = adalar[i].userData?.ustMesh;
+      if (um?.material?.uniforms?.uMipBias) um.material.uniforms.uMipBias.value = bias;
+    }
+    for (let i = 0; i < adaMatHavuz.length; i++) {
+      if (adaMatHavuz[i]?.uniforms?.uMipBias) adaMatHavuz[i].uniforms.uMipBias.value = bias;
+    }
+  });
   return {
     digerHaritayiOnYukle() {
       adaOnYukle(haritaBul(aktifHaritaId === 'map2' ? 'map1' : 'map2').adaGorsel.map(a => a.url));
@@ -597,7 +611,13 @@ void main(){
       return true;
     },
     guncelle(t, dt, px, pz, kamera, sisYaricap = 360, ortam = null) {
-      sinirMat.uniforms.uT.value = t;
+      // V3: Harita kenarından uzaktayken 1840x1840 tam-ekran sınır düzlemini tamamen kapat (0 overdraw, 0 görsel fark!)
+      const sinirPay = Math.max(360, sisYaricap + 45);
+      const sinirGorunur = grafikAyarAl().denizNoiseDoku
+        ? (Math.abs(px) > HARITA_YARI - sinirPay || Math.abs(pz) > HARITA_YARI - sinirPay)
+        : true;
+      sinirMesh.visible = sinirGorunur;
+      if (sinirGorunur) sinirMat.uniforms.uT.value = t;
       const gorR = sisYaricap + 90;
       const gorRKare = gorR * gorR;
       // Ekran & sis menzili dışındaki adaları gizle (gerçek dünya koordinatı üzerinden!)

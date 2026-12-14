@@ -11,7 +11,7 @@ const MUH_KAR = 3;
 const muhTipBul = m => (m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
 
 export function gulleHavuzKur(S) {
-  const geo = new THREE.SphereGeometry(.594, 12, 10); // +%20 büyütülmüş net gülle (.495 → .594)
+  const geo = new THREE.SphereGeometry(.713, 12, 10); // V3 +%20 büyütülmüş net gülle (.594 → .713)
   const matlar = [
     new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 }),
     new THREE.MeshStandardMaterial({ color: 0x7cb8e8, emissive: 0x1e4d7a, roughness: .35, metalness: .7 }),
@@ -23,7 +23,7 @@ export function gulleHavuzKur(S) {
   const gruplar = matlar.map(mat => {
     const im = new THREE.InstancedMesh(geo, mat, GULLE_HAVUZ_BOY);
     im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    im.castShadow = true;
+    im.castShadow = false; // Uçan minik gülle gölgesi suda görünmez; savaşta gölge geçişinden 28k üçgen tasarruf!
     im.frustumCulled = false;
     im.count = 0;
     S.add(im);

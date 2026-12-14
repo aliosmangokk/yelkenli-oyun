@@ -8,6 +8,7 @@ import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 import { filoArma } from '../filoArma.js';
 import { filoRenkDogrula, kisaltmaTemizle } from '../../../shared/filo.js';
 import { npcRutbeBilgi } from '../../../shared/aileler.js';
+import { grafikAyarAl } from './grafikProfil.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
 // InstancedMesh Batching + Zero-GC Havuz Mimarisi:
@@ -192,6 +193,22 @@ const SU_HATTI = doku(256, 128, g => {
   g.restore();
 });
 
+// V3: Gemi–Su Temas Gölgesi (Contact AO) dokusu — gemiyi denize oturtur, havada süzülme hissini siler (1 InstancedMesh = 1 draw call!)
+const TEMAS_AO_DOKU = doku(128, 64, g => {
+  g.clearRect(0, 0, 128, 64);
+  g.save();
+  g.translate(64, 32);
+  g.scale(1, 0.5);
+  const gr = g.createRadialGradient(4, 0, 10, 0, 0, 58);
+  gr.addColorStop(0.0,  'rgba(2, 20, 28, .46)');
+  gr.addColorStop(0.55, 'rgba(3, 28, 38, .28)');
+  gr.addColorStop(0.82, 'rgba(5, 36, 46, .10)');
+  gr.addColorStop(1.0,  'rgba(5, 36, 46, 0)');
+  g.fillStyle = gr;
+  g.beginPath(); g.arc(0, 0, 58, 0, Math.PI * 2); g.fill();
+  g.restore();
+});
+
 // Paylaşımlı InstancedMesh Atlas Shader'ı (Three.js r128 uyumlu)
 function instancedAtlasBatch(S, { atlas, kapasite, yatay = false, blending = THREE.NormalBlending, depthTest = true, renderOrder = 4 }) {
   const geo = new THREE.PlaneGeometry(1, 1);
@@ -336,7 +353,37 @@ export function efektlerKur(S) {
     f.rot = R() * 6.283; f.vr = vr; f.c = renk; f.tile = K_SOK; f.kova = add ? 1 : 0;
   }
 
-  // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Zero-GC halka tamponlu, %50 kısaltılmış & tüm gemilerde ortak!)
+  // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Tek paylaşımlı ShaderMaterial → yeni gemi ekrana girince 0 shader derleme donması!)
+  const KURDELE_MAT = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: KURDELE_DOKU },
+      uColor: { value: new THREE.Color(.78, .97, 1.0) },
+    },
+    vertexShader: `
+      attribute float aAlpha;
+      varying vec2 vUv;
+      varying float vAlpha;
+      void main() {
+        vUv = uv;
+        vAlpha = aAlpha;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      varying float vAlpha;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        float a = tex.a * vAlpha;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(tex.rgb * uColor, a);
+      }
+    `,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  });
   function kurdeleOlustur(N = 22, bazOp = .80) {
     const pos = new Float32Array(N * 2 * 3);
     const uv = new Float32Array(N * 2 * 2);
@@ -355,41 +402,11 @@ export function efektlerKur(S) {
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
     geo.setIndex(idx);
-    const mat = new THREE.ShaderMaterial({
-      uniforms: {
-        uMap: { value: KURDELE_DOKU },
-        uColor: { value: new THREE.Color(0xa6f0fa) },
-      },
-      vertexShader: `
-        attribute float aAlpha;
-        varying vec2 vUv;
-        varying float vAlpha;
-        void main() {
-          vUv = uv;
-          vAlpha = aAlpha;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform sampler2D uMap;
-        uniform vec3 uColor;
-        varying vec2 vUv;
-        varying float vAlpha;
-        void main() {
-          vec4 tex = texture2D(uMap, vUv);
-          float a = tex.a * vAlpha;
-          if (a < 0.004) discard;
-          gl_FragColor = vec4(tex.rgb * uColor, a);
-        }
-      `,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
+    const mesh = new THREE.Mesh(geo, KURDELE_MAT);
     mesh.frustumCulled = false; mesh.renderOrder = 3; S.add(mesh);
     // Önceden ayrılmış düğüm havuzu (her karede { ...bas } üretilmez!)
     const dugum = Array.from({ length: N }, () => ({ x: 0, z: 0, sx: 0, sz: 1, yas: 0, hiz: 0, olcek: 1, dist: 0 }));
-    return { N, pos, alpha, uv, geo, mat, mesh, bazOp, dugum, len: 0, toplamDist: 0 };
+    return { N, pos, alpha, uv, geo, mat: KURDELE_MAT, mesh, bazOp, dugum, len: 0, toplamDist: 0 };
   }
   const kurdeleler = new WeakMap();
   function kurdeleGizle(s) {
@@ -448,8 +465,6 @@ export function efektlerKur(S) {
     if (len < 2) { K.mesh.visible = false; return; }
     K.mesh.visible = true;
 
-    // Oyuncu ve NPC gemilerinde birebir aynı temiz lagün izi
-    K.mat.uniforms.uColor.value.setRGB(.78, .97, 1.0);
     for (let i = 0; i < K.N; i++) {
       const p = K.dugum[i < len ? i : len - 1];
       const kYas = p.yas / omur;
@@ -482,6 +497,23 @@ export function efektlerKur(S) {
   const suHattiMesh = new THREE.Mesh(new THREE.PlaneGeometry(17.8, 6.2), suHattiMat);
   suHattiMesh.geometry.rotateX(-Math.PI / 2);
   suHattiMesh.renderOrder = 3; suHattiMesh.visible = false; S.add(suHattiMesh);
+
+  // V3: Gemi–Su Temas Gölgesi havuzu (tüm görünür gemiler için tek InstancedMesh = 1 draw call, Zero-GC!)
+  const AO_MAX = 48;
+  const temasAoGeo = new THREE.PlaneGeometry(18.6, 7.0);
+  temasAoGeo.rotateX(-Math.PI / 2);
+  const temasAoInst = new THREE.InstancedMesh(
+    temasAoGeo,
+    new THREE.MeshBasicMaterial({ map: TEMAS_AO_DOKU, transparent: true, opacity: 1, depthWrite: false }),
+    AO_MAX
+  );
+  temasAoInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  temasAoInst.renderOrder = 1;
+  temasAoInst.frustumCulled = false;
+  temasAoInst.count = 0;
+  temasAoInst.visible = false;
+  S.add(temasAoInst);
+  let aoSayac = 0;
 
   // 3) Kırılıp yana devrilen 3D direkler: Zero-GC 10-slot havuz + paylaşımlı geometriler!
   const direkMat = new THREE.MeshStandardMaterial({ color: 0x3b2414, roughness: .85 });
@@ -524,17 +556,31 @@ export function efektlerKur(S) {
   const _zAxis = new THREE.Vector3(0, 0, 1);
   const _yAxis = new THREE.Vector3(0, 1, 0);
 
-  // İsabet parlaması: geminin ağlarının üstüne eklemeli beyaz katman (ilk isabette bir kez kurulur).
+  // İsabet parlaması: önceden ısınmış materyal şablonu + yalnız ana gövde/yelken üzerinde (ilk hedef geçişinde 0 shader donması!)
+  const PARLA_SABLON = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   function parla(grup, sure = .12) {
     let P = grup.userData.parlama;
     if (!P) {
-      const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-      mat.visible = false; const ekle = [];
-      grup.traverse(o => { if (o.isMesh && !o.userData.parlamaKatmani) ekle.push(o); });
-      ekle.forEach(o => { const m = new THREE.Mesh(o.geometry, mat); m.userData.parlamaKatmani = true; m.renderOrder = 5; o.add(m); });
-      P = grup.userData.parlama = { mat, l: 0, L: sure };
+      const mat = PARLA_SABLON.clone();
+      mat.visible = false;
+      const meshler = [];
+      grup.traverse(o => {
+        if (!o.isMesh || o.userData.parlamaKatmani) return;
+        const posC = o.geometry?.attributes?.position?.count || 0;
+        if (posC < 24) return; // Küçük halat/namlu süslerini atla — gövde + yelken parlaması yeterli!
+        const m = new THREE.Mesh(o.geometry, mat);
+        m.userData.parlamaKatmani = true;
+        m.renderOrder = 5;
+        m.visible = false;
+        o.add(m);
+        meshler.push(m);
+      });
+      P = grup.userData.parlama = { mat, meshler, l: 0, L: sure };
     }
-    P.l = P.L = sure; if (!parlayan.includes(P)) parlayan.push(P);
+    P.l = P.L = sure;
+    P.mat.visible = true;
+    for (let i = 0; i < P.meshler.length; i++) P.meshler[i].visible = true;
+    if (!parlayan.includes(P)) parlayan.push(P);
   }
   function kritikYazi(hasar, x, y, z) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'), cx = 512, cy = 220;
@@ -608,6 +654,14 @@ export function efektlerKur(S) {
     },
     gemiSuIzi(s, h0, t, fr, oyuncuMu = false, dt = 1 / 60, boyC = 1) {
       const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : 1);
+      // V3: Su hattı temas AO gölgesi (1 InstancedMesh draw call, Zero-GC)
+      if (s.hp > 0 && aoSayac < AO_MAX && grafikAyarAl().temasGolge) {
+        _pos.set(s.x, h0 + .26, s.z);
+        _q.setFromAxisAngle(_yAxis, s.h);
+        _scl.set(olcek * boyC * 1.02, 1, olcek * 1.06);
+        _m4.compose(_pos, _q, _scl);
+        temasAoInst.setMatrixAt(aoSayac++, _m4);
+      }
       if (oyuncuMu) {
         if (s.hp > 0) {
           const nefes = 1 + Math.sin(t * 2.4) * .035;
@@ -1062,7 +1116,15 @@ export function efektlerKur(S) {
       if (R() < dt * 5 * k) { const rx = (R() - .5) * 10, w = mesh.localToWorld(tmp.set(rx, guverteY(rx) + 1.5, 0)); puf2({ x: w.x, y: w.y, z: w.z, vx: (R() - .5), vy: 3 + R() * 2, vz: (R() - .5), tile: T_DUMAN, c: k > 1 ? 0x3a3430 : 0x7a7068, c2: 0x222020, s: 1.4 + R() * .6, s2: 4.5 + R() * 1.5, L: 2.4, o: .75, rot: R() * 6.28, vr: (R() - .5) * .5 }); }
     },
     guncelle(dt, t, gorunurTest = null) {
-      for (let i = parlayan.length - 1; i >= 0; i--) { const P = parlayan[i]; P.l -= dt; const o = Math.max(0, P.l / P.L) * .85; P.mat.opacity = o; P.mat.visible = o > 0; if (P.l <= 0) parlayan.splice(i, 1); }
+      for (let i = parlayan.length - 1; i >= 0; i--) {
+        const P = parlayan[i]; P.l -= dt;
+        const o = Math.max(0, P.l / P.L) * .85;
+        P.mat.opacity = o; P.mat.visible = o > 0;
+        if (P.l <= 0) {
+          if (P.meshler) for (let j = 0; j < P.meshler.length; j++) P.meshler[j].visible = false;
+          parlayan.splice(i, 1);
+        }
+      }
       for (let i = zamanli.length - 1; i >= 0; i--) { const z = zamanli[i]; z.k -= dt; if (z.k <= 0) { z.f(t); zamanli.splice(i, 1); } }
       for (let i = yazilar.length - 1; i >= 0; i--) {
         const Y = yazilar[i]; Y.l -= dt; if (Y.l <= 0) { S.remove(Y.m); Y.m.material.map.dispose(); Y.m.material.dispose(); yazilar.splice(i, 1); continue; }
@@ -1121,14 +1183,17 @@ export function efektlerKur(S) {
       }
       for (let k = 0; k < 3; k++) {
         const b = pKovalar[k];
-        b.mesh.count = b.sayac;
-        if (b.sayac > 0 || b.onceki > 0) {
+        const c = b.sayac;
+        b.mesh.count = c;
+        if (c > 0) {
+          b.mesh.instanceMatrix.clearUpdateRanges();
+          b.mesh.instanceMatrix.addUpdateRange(0, c * 16);
           b.mesh.instanceMatrix.needsUpdate = true;
-          b.colAttr.needsUpdate = true;
-          b.alpAttr.needsUpdate = true;
-          b.tilAttr.needsUpdate = true;
-          b.onceki = b.sayac;
+          b.colAttr.clearUpdateRanges(); b.colAttr.addUpdateRange(0, c * 3); b.colAttr.needsUpdate = true;
+          b.alpAttr.clearUpdateRanges(); b.alpAttr.addUpdateRange(0, c); b.alpAttr.needsUpdate = true;
+          b.tilAttr.clearUpdateRanges(); b.tilAttr.addUpdateRange(0, c * 4); b.tilAttr.needsUpdate = true;
         }
+        b.onceki = c;
       }
 
       // 2) Su Köpüğü & Şok Halkası InstancedMesh Batch güncellemesi (2 kova → max 2 draw call!)
@@ -1166,17 +1231,26 @@ export function efektlerKur(S) {
       }
       for (let k = 0; k < 2; k++) {
         const b = kKovalar[k];
-        b.mesh.count = b.sayac;
-        if (b.sayac > 0 || b.onceki > 0) {
+        const c = b.sayac;
+        b.mesh.count = c;
+        if (c > 0) {
+          b.mesh.instanceMatrix.clearUpdateRanges();
+          b.mesh.instanceMatrix.addUpdateRange(0, c * 16);
           b.mesh.instanceMatrix.needsUpdate = true;
-          b.colAttr.needsUpdate = true;
-          b.alpAttr.needsUpdate = true;
-          b.tilAttr.needsUpdate = true;
-          b.onceki = b.sayac;
+          b.colAttr.clearUpdateRanges(); b.colAttr.addUpdateRange(0, c * 3); b.colAttr.needsUpdate = true;
+          b.alpAttr.clearUpdateRanges(); b.alpAttr.addUpdateRange(0, c); b.alpAttr.needsUpdate = true;
+          b.tilAttr.clearUpdateRanges(); b.tilAttr.addUpdateRange(0, c * 4); b.tilAttr.needsUpdate = true;
         }
+        b.onceki = c;
       }
 
       // 3) Kırılıp yana devrilen 3D direk havuzu
+      // + V3 Gemi–Su Temas Gölgesi (Contact AO) tek seferlik GPU upload
+      temasAoInst.count = aoSayac;
+      temasAoInst.visible = aoSayac > 0;
+      if (aoSayac > 0) temasAoInst.instanceMatrix.needsUpdate = true;
+      aoSayac = 0;
+
       for (let i = 0; i < ENKAZ_HAVUZ; i++) {
         const d = enkaz3D[i];
         if (!d.aktif) continue;
