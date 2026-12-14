@@ -76,7 +76,11 @@ export const GRAFIK_AYAR = {
 // V4 kaydına dokunulmaz; bu profil yalnız Ayarlar'dan V4.1 seçilince devreye girer.
 GRAFIK_AYAR.v41 = { ...GRAFIK_AYAR.v4, ad: 'V4.1 (Claude · Kritik Şov)', kritikV41: true };
 
-const PROFILLER = ['v2', 'v3', 'v4', 'v41'];
+// V4.2 (Claude · Hasarlı Gemiler): V4.1'in birebir kopyası + gemi hasar görünümü (render/hasarYonetici.js, B · Ağır Savaş stili):
+// yelken delik/yırtık, is, gülle yanığı, kor, direk eğilmesi, yelken sarkması. V4.1 kaydına dokunulmaz.
+GRAFIK_AYAR.v42 = { ...GRAFIK_AYAR.v41, ad: 'V4.2 (Claude · Hasarlı Gemiler)', hasarGorunum: 'agir' };
+
+const PROFILLER = ['v2', 'v3', 'v4', 'v41', 'v42'];
 const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v41'); // varsayılan: V4.1 (kayıtlı seçimi olmayan oyuncular)
 
 const STORAGE_KEY = 'yelkenli_grafik_profil';

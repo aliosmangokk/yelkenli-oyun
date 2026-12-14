@@ -17,6 +17,7 @@ import {
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl, grafikProfilDinle } from './render/grafikProfil.js';
 import { kritikV41Kur } from './render/kritikV41.js';
+import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
@@ -96,6 +97,11 @@ const fx = efektlerKur(S);
 const v41 = kritikV41Kur({ S, C, fx, ses });
 v41.isikHazirla(!!grafikAyarAl().kritikV41);
 grafikProfilDinle((_p, cfg) => v41.isikHazirla(!!cfg.kritikV41));
+// V4.2: gemi hasar görünümü (yalnız V4.2 profilinde açık)
+const hasarG = hasarYoneticiKur({ stil: 'agir' });
+hasarG.ac(!!grafikAyarAl().hasarGorunum);
+grafikProfilDinle((_p, cfg) => hasarG.ac(!!cfg.hasarGorunum));
+{ const _pat = fx.patlama; fx.patlama = (p, ...a) => { hasarG.isabet(p); return _pat(p, ...a); }; } // isabet → en yakın gemide yanık izi
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
 
@@ -4070,7 +4076,7 @@ const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getEl
 const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
 const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
 const ayFpsSerin = document.getElementById('ay-fps-serin'), ayFpsTam = document.getElementById('ay-fps-tam');
-const ayGrfV2 = document.getElementById('ay-grf-v2'), ayGrfV3 = document.getElementById('ay-grf-v3'), ayGrfV4 = document.getElementById('ay-grf-v4'), ayGrfV41 = document.getElementById('ay-grf-v41');
+const ayGrfV2 = document.getElementById('ay-grf-v2'), ayGrfV3 = document.getElementById('ay-grf-v3'), ayGrfV4 = document.getElementById('ay-grf-v4'), ayGrfV41 = document.getElementById('ay-grf-v41'), ayGrfV42 = document.getElementById('ay-grf-v42');
 // Varsayılan Tam Hız (120+ FPS); istenirse Ayarlardan Serin (60 FPS) moduna alınabilir!
 let fpsMod = localStorage.getItem('yelkenli_fps_mod') === 'serin' ? 'serin' : 'tam';
 
@@ -4091,6 +4097,7 @@ function ayarlarUiGuncelle() {
   ayGrfV3?.classList.toggle('aktif', gp === 'v3');
   ayGrfV4?.classList.toggle('aktif', gp === 'v4');
   ayGrfV41?.classList.toggle('aktif', gp === 'v41');
+  ayGrfV42?.classList.toggle('aktif', gp === 'v42');
 }
 function ayarlarAcKapa(zorla) {
   if (!ayarlarPanel) return;
@@ -4120,6 +4127,7 @@ ayGrfV2?.addEventListener('click', () => { grafikProfilAyarla('v2'); ayarlarUiGu
 ayGrfV3?.addEventListener('click', () => { grafikProfilAyarla('v3'); ayarlarUiGuncelle(); ganimetBildir('✨ Grafik Profili: V3 (Yeni · 2K 120 FPS) aktif!', '#72ffb8'); });
 ayGrfV4?.addEventListener('click', () => { grafikProfilAyarla('v4'); ayarlarUiGuncelle(); ganimetBildir('🧭 Grafik Profili: V4 (Claude · Serin) aktif!', '#ffd28a'); });
 ayGrfV41?.addEventListener('click', () => { grafikProfilAyarla('v41'); ayarlarUiGuncelle(); ganimetBildir('💥 Grafik Profili: V4.1 (Kritik Şov) aktif!', '#ffb46a'); });
+ayGrfV42?.addEventListener('click', () => { grafikProfilAyarla('v42'); ayarlarUiGuncelle(); ganimetBildir('🏴‍☠️ Grafik Profili: V4.2 (Hasarlı Gemiler) aktif!', '#ff9a6a'); });
 ayarlarUiGuncelle();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');
@@ -4344,7 +4352,7 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
     onFinal() {
       ses.ambarPatlama(g, bossMu || buyukMu);
       ses.batma(g * .68);
-      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, gC, benimVurus, vurucu });
+      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, gC, benimVurus, vurucu, parcaHazir: (pg, pv) => hasarG.parcaBagla(d.mesh, pg, pv) });
       if (benimVurus) {
         kritikFlasTetikle(true);
         sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);
@@ -4781,7 +4789,7 @@ function adim(dt) {
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
-  if (oyuncu.hp > 0 || oyuncu.dead < 3.25) fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
+  if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Ana limana (havuz veya ana ada kıyısı) yaklaşınca gemiyi durdurup Liman & Demirci ekranını otomatik aç
@@ -5319,7 +5327,7 @@ function adim(dt) {
       }
     } else d.fitilYaniyor = false;
     if (d.parcalandi && s.hp > 0) d.parcalandi = false; // yeniden doğdu
-    if (s.tip !== 'kraken' && canliVeyaBatik && !d.parcalandi) fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt);
+    if (s.tip !== 'kraken' && canliVeyaBatik && !d.parcalandi) { fx.yangin(d.mesh, (s.hp / s.maxHp) * 100, dt); hasarG.gemi(d.mesh, s.hp / s.maxHp, dt); }
     const eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
     if (d.parcalandi) d.mesh.visible = false; // V4.1: gemi parçalarına ayrıldı, gövde parçalar olarak batıyor
     else if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt, d.mesh.userData?.boyC || 1);
@@ -5382,6 +5390,7 @@ function adim(dt) {
     if (canli) s.open += ((s.v > 1.2 ? 1 : .45) - (s.open ?? .5)) * Math.min(1, dt * 2.4);
     const uh = gemiPoz(u.mesh, s, T, false, dt);
     if (u.mesh.userData.gemiObj) yelkenGuncelle(u.mesh.userData.gemiObj, s, T, fr);
+    hasarG.gemi(u.mesh, s.hp / (s.maxHp || 100), dt);
     fx.gemiSuIzi(s, uh, T, fr, false, dt, u.mesh.userData?.boyC || 1);
     if (!u.mesh.visible) gorunurKaptanDegisti = true;
     u.mesh.visible = true;
@@ -5413,7 +5422,7 @@ function adim(dt) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });

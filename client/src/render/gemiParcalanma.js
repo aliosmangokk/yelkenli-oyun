@@ -89,6 +89,7 @@ const R = Math.random;
  * kok: sahnedeki gemi grubu (gizlenir). S: sahne. olcek: patlama ölçeği.
  * Gövde 6 parçaya (kıç/orta/baş × iskele/sancak), arma her direkte 3 parçaya (alt/orta/üst) bölünür;
  * hepsi patlama merkezinden dışarı fırlar, takla atar, suya düşüp sıçratır ve batar.
+ * cb.parcaHazir(grup, pivot): her parça kurulunca (hasar görünümünü parçaya taşımak için).
  * cb.suyaDustu(dunyaPos, guc): bir parça suya çarptığında. cb.kesikYanar(dunyaPos, k): yanan gövde parçaları (k: 1→0).
  */
 // tur: 'dagil' (ambar infilakı, her yöne) | 'omurga' (gemi ortadan kırılır, iki uç V çizip batar) | 'yan' (yandan patlama, enkaz tek yöne savrulur)
@@ -197,6 +198,7 @@ export function gemiParcala(S, kok, olcek = 1, cb = {}, tur = 'dagil', itYon = n
       // Parçalar itiş yönüne doğru yuvarlanır (eksen = yukarı × itiş)
       eksen.set(it.z + (R() - .5) * .3, (R() - .5) * .3, -it.x + (R() - .5) * .3).normalize(); wh = govde ? .9 + R() * .6 : 2.5 + R() * 3;
     }
+    cb.parcaHazir?.(p.g, pv);
     hareket.push({
       p, govde, wSon,
       v, w: eksen, wh,

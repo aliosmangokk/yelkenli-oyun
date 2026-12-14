@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi Hasar Görünümü — Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14100c; color: #f0e2c4; font: 13px -apple-system, sans-serif; }
+  #ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; background: #241810; border-bottom: 2px solid #a88446; box-sizing: border-box; }
+  h1 { font: 700 16px Georgia, serif; margin: 0 8px 0 0; white-space: nowrap; color: #ffe39e; }
+  label { display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+  select, button { font: inherit; color: inherit; background: #3a2818; border: 1px solid #a88446; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  button.ana { background: #6a2a10; border-color: #ffb060; font-weight: 700; }
+  input[type=checkbox] { accent-color: #d8a846; }
+  input[type=range] { accent-color: #d8a846; width: 160px; }
+  #canDeger { min-width: 42px; color: #ffd27a; font-weight: 700; }
+  #sahne { position: absolute; left: 0; right: 0; bottom: 0; }
+  #bilgi { position: fixed; left: 14px; bottom: 12px; z-index: 30; padding: 6px 10px; border-radius: 4px; background: rgba(10,8,6,.72); font-size: 12px; color: #d9c7a2; pointer-events: none; }
+  #kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(255,90,30,0) 56%,rgba(255,112,38,.26) 86%,rgba(220,38,16,.44) 100%)}
+  #kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
+  #kritik-flas.uzun{background:radial-gradient(ellipse at 50% 50%,rgba(255,212,120,.14) 0%,rgba(255,90,30,0) 48%,rgba(255,124,38,.36) 82%,rgba(220,34,12,.60) 100%);
+    animation:kritikFlas .86s cubic-bezier(.16,.84,.3,1) forwards}
+  @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Gemi Hasarı</h1>
+  <label>Gemi <select id="gemi"></select></label>
+  <label>Stil <select id="stil"></select></label>
+  <label>Can <input type="range" id="can" min="0" max="100" value="100"> <span id="canDeger">%100</span></label>
+  <button id="gulle" class="ana">💥 Gülle at</button>
+  <button id="savas">⚔️ Otomatik savaş</button>
+  <button id="patlat" class="ana">🔥 V4.1 Patlat</button>
+  <button id="sifirla">↺ Sıfırla</button>
+  <label>Kamera <select id="kamera"><option value="60">Yakın</option><option value="120">Orta</option><option value="270">Oyun (uzak)</option></select></label>
+  <label><input type="checkbox" id="kapali"> Hasarı kapat (karşılaştır)</label>
+</div>
+<div id="sahne"></div>
+<div id="kritik-flas"></div>
+<div id="bilgi">Can kaydırıcısını sola çek ya da gülle at · Otomatik savaş gemiyi %100'den %0'a götürür · V4.1 Patlat = kritik son vuruş (rastgele çeşit)</div>
+<script type="module" src="./src/hasarOnizleme.js"></script>
+</body>
+</html>

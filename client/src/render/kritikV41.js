@@ -206,7 +206,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
     },
     // İnfilak anı. g: konumsal ses kazancı. benimVurus: sinematik an yalnız vuran oyuncunun ekranında.
     // Parçalanma yapılırsa kontrolcüyü döndürür (mesh gizlenir; çağıran gemiPoz'un onu yeniden göstermesini engellemeli).
-    final(mesh, m = 1, { g = 1, gC = g, benimVurus = true, sec = HEPSI, tur = null, vurucu = null } = {}) {
+    final(mesh, m = 1, { g = 1, gC = g, benimVurus = true, sec = HEPSI, tur = null, vurucu = null, parcaHazir = null } = {}) {
       if (!BATIS_TURLERI[tur]) { const l = TUR_ADLARI.filter(t => t !== sonTur); tur = l[(R() * l.length) | 0]; }
       sonTur = tur;
       const p = mesh.position, y0 = dalga(p.x, p.z, T) + 2.5;
@@ -223,7 +223,8 @@ export function kritikV41Kur({ S, C, fx, ses }) {
             fx.sicrama({ x: wp.x, y: dalga(wp.x, wp.z, T), z: wp.z });
             if (govde) kucukSicrama(wp.x, wp.z, mm, g); else ses.sicrama(.45 * g);
           },
-          kesikYanar: (wp, k) => kesikAlev(wp, k, m)
+          kesikYanar: (wp, k) => kesikAlev(wp, k, m),
+          parcaHazir
         }, tur, vurucu ? { x: x - vurucu.x, z: z - vurucu.z } : null); // enkaz, atışın geldiği yönün tersine itilir
         parcalar.push(pc);
         return pc;
