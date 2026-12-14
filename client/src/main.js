@@ -98,7 +98,7 @@ const v41 = kritikV41Kur({ S, C, fx, ses });
 v41.isikHazirla(!!grafikAyarAl().kritikV41);
 grafikProfilDinle((_p, cfg) => v41.isikHazirla(!!cfg.kritikV41));
 // V4.2: gemi hasar görünümü (yalnız V4.2 profilinde açık)
-const hasarG = hasarYoneticiKur({ stil: 'agir' });
+const hasarG = hasarYoneticiKur({ stil: 'agirArti' });
 hasarG.ac(!!grafikAyarAl().hasarGorunum);
 grafikProfilDinle((_p, cfg) => hasarG.ac(!!cfg.hasarGorunum));
 { const _pat = fx.patlama; fx.patlama = (p, ...a) => { hasarG.isabet(p); return _pat(p, ...a); }; } // isabet → en yakın gemide yanık izi

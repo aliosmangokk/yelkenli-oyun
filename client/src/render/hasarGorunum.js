@@ -12,7 +12,10 @@ const _m4 = new THREE.Matrix4();
 // egim (ağır hasarda arma yana yatışı, derece), sark (yelkenlerin rüzgârı kaybedip sarkması)
 export const HASAR_STILLERI = {
   gercekci: { ad: 'A · Gerçekçi', kurum: 1, delik: 1, kor: .8, iz: 1, egim: 4.5, sark: .8 },
-  agir:     { ad: 'B · Ağır Savaş', kurum: 1.35, delik: 1.5, kor: 1.4, iz: 1.25, egim: 8, sark: 1.15 }
+  agir:     { ad: 'B · Ağır Savaş', kurum: 1.35, delik: 1.5, kor: 1.4, iz: 1.25, egim: 8, sark: 1.15 },
+  agirArti: { ad: 'C · Ağır Savaş+ (V4.2 oyun içi)', kurum: 1.9, delik: 1.6, kor: 2, iz: 1.6, egim: 11, sark: 1.35 },
+  // D · Harap: kullanıcı kararıyla ileride gelecek YAKICI GÜLLE için ayrıldı — o gülleyle vurulan gemi bu tarzda yanar. Şimdilik oyunda kullanılmıyor.
+  harap:    { ad: 'D · Harap (yakıcı gülle için ayrıldı)', kurum: 2.5, delik: 1.75, kor: 2.6, iz: 1.95, egim: 14, sark: 1.6 }
 };
 
 const GLSL_GURULTU = /* glsl */`

@@ -4,7 +4,7 @@ import { hasarKur } from './hasarGorunum.js';
 // V4.2 (Hasarlı Gemiler): oyundaki tüm gemilerin hasar görünümü.
 // Can düştükçe yelken delikleri/yırtıkları, is, gövdede gülle yanıkları, ağır hasarda kor, direk eğilmesi, yelken sarkması.
 // Tam canlı gemide hiçbir şey kurulmaz (sıfır maliyet). Yalnız profil açıkken çalışır; kapanınca her gemi eski materyaline döner.
-export function hasarYoneticiKur({ stil = 'agir' } = {}) {
+export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
   const kayit = new Map(); // mesh → { h, tohum, izler: [gemi yerel Vector3], kontrol }
   let acik = false, T = 0;
   const _v = new THREE.Vector3();
