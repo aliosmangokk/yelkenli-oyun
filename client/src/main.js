@@ -5656,6 +5656,11 @@ function _perfGuncelle(simdi) {
 const _donmaKayit = [];
 let _sonDonmaOzet = '';
 let durakli = false, fpsOrt = 60, donguRaf = 0, sonKareMs = 0, dtYum = 0;
+// Pencere odakta değilken (başka uygulama/tarayıcı önde) oyun 30 FPS çizer: arka planda açık kalan kopyalar GPU'yu ısıtmaz.
+// Oynarken (pencere odakta) hiçbir şey değişmez.
+let pencereOdak = document.hasFocus();
+addEventListener('focus', () => { pencereOdak = true; });
+addEventListener('blur', () => { pencereOdak = false; });
 function dongu(simdi) {
   donguRaf = 0;
   if (document.hidden) return; // Sekme arka plandayken GPU/CPU tüketimini sıfırla
@@ -5665,7 +5670,7 @@ function dongu(simdi) {
   // V4: liman bölgesinde veya liman menüsündeyken 60 FPS (savaş/seyirde tam hız)
   const limanFps = grafikAyarAl().limanFps;
   const limanSakin = !!limanFps && (limanPanel?.acik || limanYakinMi(oyuncu.x, oyuncu.z));
-  const minAralik = modalAcik ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : (limanSakin ? (1000 / limanFps) : 0));
+  const minAralik = (modalAcik || !pencereOdak) ? (1000 / 30) : (fpsMod === 'serin' ? (1000 / 60) : (limanSakin ? (1000 / limanFps) : 0));
   if (minAralik > 0 && sonKareMs && (simdi - sonKareMs) < minAralik - 3.0) return;
   const tBas = performance.now();
   const kareZaman = simdi || tBas;
@@ -5706,7 +5711,7 @@ function dongu(simdi) {
   const _jsMs = tBit - tBas;
   const _hamMs = hamDt * 1000;
   // Anlık donma teşhis kaydı (yalnız oyun içi, modal kapalı ve 22ms üstü sıçramalarda)
-  if (!modalAcik && fpsMod === 'tam' && T > 2 && (_hamMs > 22 || _jsMs > 12)) {
+  if (!modalAcik && pencereOdak && fpsMod === 'tam' && T > 2 && (_hamMs > 22 || _jsMs > 12)) {
     const kayit = {
       t: Number(T.toFixed(1)), grf: grafikProfilAl(),
       araMs: Number(_hamMs.toFixed(1)), jsMs: Number(_jsMs.toFixed(1)),
