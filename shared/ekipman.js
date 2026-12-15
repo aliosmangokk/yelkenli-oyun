@@ -429,6 +429,37 @@ export const GEMI_MODELLERI = [
     aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
+    id: 'gecekiragi', ad: 'Gecekırağı', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
+    para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.16, govdeUzunluk: 1.22,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
+    renkKod: '#53d5fd', kaliteSinif: 5,
+    boya: { id: 'gecekiragi', ad: 'Gecekırağı Siyah Zırh', bitis: 'zirhli', govde: '#141214', guverte: '#241a18', serit: '#000000', susleme: '#53d5fd', direk: '#0e0c0d' },
+    varsayilanYelken: {
+      paketId: 'kuzguncuk', gorselId: 'kuzguncuk', ad: 'Gecekırağı Sancağı',
+      temelRenk: '#101418', amblem: '#3ad6ff', amblem2: '#53d5fd', desen: 'pusula', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'elit_uzun_3d',
+      boya: { id: 'gecekiragi', ad: 'Gecekırağı Siyah Zırh', bitis: 'zirhli', govde: '#141214', guverte: '#241a18', serit: '#000000', susleme: '#53d5fd', direk: '#0e0c0d' },
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 25.65,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.16,
+        enOlcek: 0.883,
+        yukOlcek: 0.96,
+        tema: 'gecekiragi'
+      },
+      arma: { guverteY: 1.6, bordaZ: 2.42, direkKaymaX: 0, direkYayilim: 1.06 },
+      direkTip: '4', kat: 1, kesim: 'latin', yanKanat: 'yok',
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.22
+    },
+    dnaOzet: 'Siyah Zırhlı Elit Uzun Amiral 3D Gövde · 4 Direk Tek Kat · Akdeniz Latin · Üçlü Flok · Direk Fenerleri',
+    aciklama: 'Gece kırağısı gibi buz mavisi süslü siyah zırhlı gövde, dört direkli şişkin Latin yelkenler ve direk fenerleriyle koleksiyon gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
+  },
+  {
     id: 'suikastci', ad: 'Suikastçi', sinif: 'Sv.7 · Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
     para: 'sikke', fiyat: 100, maxHp: 1750, zirh: 10, olcek: 1.26, govdeUzunluk: 1.24,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,

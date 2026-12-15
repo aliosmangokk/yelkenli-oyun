@@ -117,6 +117,7 @@ const GLB_TEMA_BOYALAR = {
   buz_ejderha:  { bitis: 'zirhli', govde: '#122236', guverte: '#1e2c3a', serit: '#6fd8ff', susleme: '#d6f4ff', direk: '#0e1722' },
   lotus_ozel:   { bitis: 'zirhli', govde: '#16171c', guverte: '#242428', serit: '#000000', susleme: '#000000', direk: '#0e0f12' },
   mor_kraken:   { bitis: 'lake', govde: '#16171c', guverte: '#221c28', serit: '#3a1c58', susleme: '#5a2e8a', direk: '#110f16' },
+  gecekiragi:   { bitis: 'zirhli', govde: '#141214', guverte: '#241a18', serit: '#000000', susleme: '#53d5fd', direk: '#0e0c0d' },
   suikastci:    { bitis: 'zirhli', govde: '#000000', guverte: '#1c1816', serit: '#000000', susleme: '#000000', direk: '#0c0b0c' },
   zumrut:    { bitis: 'zirhli',  govde: '#123029', guverte: '#3e3224', serit: '#72e8d4', susleme: '#9ef6ff' },
   korsan:     { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' },

@@ -8,7 +8,7 @@ import { GOVDE_TIPLERI } from './gemi.js';
 // sadece daha yakından ve yüksek çözünürlükte (840×540) çekilir!
 export function portreKur(R, anaGrup, hedefCanvas) {
   const W = hedefCanvas?.width || 560, H = hedefCanvas?.height || 440;
-  const KW = 512, KH = 330; // Hızlı 0-takılmalı 2.5D oyun içi gemi kartı önizlemesi!
+  const KW = 768, KH = 495; // Market kartı önizlemesi (512×330 kart oranı, 1.5× net)
   const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
   const rtK = new THREE.WebGLRenderTarget(KW, KH, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
 
@@ -17,7 +17,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
 
   // Oyunla birebir aynı ışıklandırma + suya gerçek gemi gölgesi!
   const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .98 * Math.PI); sahne.add(hemi);
-  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.42 * Math.PI);
+  const gunes = new THREE.DirectionalLight(0xfff3dc, 1.55 * Math.PI);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(512, 512);
   Object.assign(gunes.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 180 });
@@ -26,10 +26,71 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   gunes.position.copy(GUNES).multiplyScalar(75);
   gunes.target.position.set(0, 0, 0);
   sahne.add(gunes, gunes.target);
+  // A2 Canlı: arkadan ince kenar ışığı gemiyi sudan ayırır
+  const kenar = new THREE.DirectionalLight(0xfff0d8, .95 * Math.PI);
+  kenar.position.set(-60, 30, -60);
+  sahne.add(kenar);
 
   // Birebir oyun içi Koyu Lagün deniz shader'ı + gölge düzlemi!
   const deniz = denizKur(sahne);
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1200);
+  // A2 Canlı çekim: 45° yukarıdan, pruva sol alta bakar; gemi kutuya otomatik sığdırılır
+  const cam = new THREE.PerspectiveCamera(26, 1, .5, 1200);
+  const YUK = THREE.MathUtils.degToRad(45), YAT = THREE.MathUtils.degToRad(-42);
+  const CEKIM_YON = new THREE.Vector3(Math.cos(YUK) * Math.cos(YAT), Math.sin(YUK), Math.cos(YUK) * Math.sin(YAT)).normalize();
+  const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), kose = new THREE.Vector3();
+  const noktalar = [];
+  const araCv = document.createElement('canvas');
+  const araCtx = araCv.getContext('2d');
+  // Yalnız görünen parçaların kutusu (gizli prosedürel gövde, sabit gölge vb. sayılmaz)
+  function gorunurKutu(kok) {
+    kutu.makeEmpty();
+    noktalar.length = 0;
+    kok.updateMatrixWorld(true);
+    (function gez(o) {
+      if (!o.visible) return;
+      if (o.isMesh && o.geometry) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        tmpKutu.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        kutu.union(tmpKutu);
+        // Kadraj için gerçek şekilden örnek noktalar (kutu köşeleri gemiyi gereğinden küçük gösterir)
+        const pos = o.geometry.attributes?.position;
+        if (pos && !o.isInstancedMesh && !o.isSkinnedMesh) {
+          const adim = Math.max(1, Math.floor(pos.count / 300));
+          for (let i = 0; i < pos.count; i += adim) noktalar.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+        } else {
+          for (let k = 0; k < 8; k++) noktalar.push(new THREE.Vector3(k & 1 ? tmpKutu.max.x : tmpKutu.min.x, k & 2 ? tmpKutu.max.y : tmpKutu.min.y, k & 4 ? tmpKutu.max.z : tmpKutu.min.z));
+        }
+      }
+      for (const c of o.children) gez(c);
+    })(kok);
+    return kutu;
+  }
+  // Geminin şekli ekrana sığana kadar kamerayı yaklaştır/uzaklaştır ve ortala
+  function kadrajla(asp) {
+    cam.aspect = asp; cam.updateProjectionMatrix();
+    const hedef = kutu.getCenter(new THREE.Vector3());
+    let mesafe = kutu.getSize(kose).length() * 2.2;
+    const PAY = .86;
+    for (let i = 0; i < 5; i++) {
+      cam.position.copy(hedef).addScaledVector(CEKIM_YON, mesafe);
+      cam.lookAt(hedef);
+      cam.updateMatrixWorld(true);
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      for (const n of noktalar) {
+        kose.copy(n).project(cam);
+        minX = Math.min(minX, kose.x); maxX = Math.max(maxX, kose.x); minY = Math.min(minY, kose.y); maxY = Math.max(maxY, kose.y);
+      }
+      // Ekran merkezini kutunun ortasına kaydır
+      const sag = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+      const ust = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+      const yariY = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * mesafe, yariX = yariY * asp;
+      hedef.addScaledVector(sag, (minX + maxX) / 2 * yariX).addScaledVector(ust, (minY + maxY) / 2 * yariY);
+      const dolu = Math.max((maxX - minX) / 2, (maxY - minY) / 2);
+      mesafe *= dolu / PAY;
+    }
+    cam.position.copy(hedef).addScaledVector(CEKIM_YON, mesafe);
+    cam.lookAt(hedef);
+  }
 
   const tampon = new Uint8Array(W * H * 4);
   const tamponK = new Uint8Array(KW * KH * 4);
@@ -44,29 +105,15 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     const eskiScale = anaGrup.scale.clone();
     const eskiVis = anaGrup.visible;
 
-    // Birebir oyun içi 55° 2.5D ortografik kamera — yakın yüksek çözünürlüklü kadraj!
-    const gorus = o.gorus ?? 44;
-    const asp = w / h;
-    cam.top = gorus / 2;
-    cam.bottom = -gorus / 2;
-    cam.left = -gorus * asp / 2;
-    cam.right = gorus * asp / 2;
-    cam.updateProjectionMatrix();
-
-    const bakY = o.bakY ?? 4.8;
-    const bakX = o.bakX ?? 0;
-    const bakZ = o.bakZ ?? 0;
-    cam.position.set(bakX, bakY, bakZ).addScaledVector(KAMERA_YON, 420);
-    cam.lookAt(bakX, bakY, bakZ);
-
-    deniz.guncelle(o.zaman ?? 4.2, cam, 0, 0);
-
     sahne.add(anaGrup);
     anaGrup.visible = true;
     anaGrup.position.set(0, .35, 0);
     // İkonik 2.5D çapraz pruva duruşu (tüm direkler, yelken kavisi, gövde lumbozları & su gölgesi net görünür!)
-    anaGrup.rotation.set(0, o.rotY ?? -.78, 0);
-    anaGrup.scale.setScalar(o.olcek ?? 1);
+    anaGrup.rotation.set(0, 0, 0);
+    anaGrup.scale.setScalar(1);
+    gorunurKutu(anaGrup);
+    kadrajla(w / h);
+    deniz.guncelle(o.zaman ?? 4.2, cam, 0, 0, 260, 420);
 
     const eskiRT = R.getRenderTarget();
     R.setRenderTarget(hedefRT);
@@ -87,7 +134,12 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       const dstRow = y * w * 4;
       for (let x = 0; x < w * 4; x++) d[dstRow + x] = buf[srcRow + x];
     }
-    tuvalCtx.putImageData(tuvalImg, 0, 0);
+    // A2 Canlı renk: biraz daha doygun ve kontrastlı
+    araCv.width = w; araCv.height = h;
+    araCtx.putImageData(tuvalImg, 0, 0);
+    tuvalCtx.filter = 'contrast(1.12) saturate(1.22) brightness(1.03)';
+    tuvalCtx.drawImage(araCv, 0, 0);
+    tuvalCtx.filter = 'none';
 
     // Çok hafif sinematik kenar vinyeti (gerçek lagün suyunu bozmadan derinlik verir)
     const gr = tuvalCtx.createRadialGradient(w / 2, h / 2, h * .34, w / 2, h / 2, w * .66);

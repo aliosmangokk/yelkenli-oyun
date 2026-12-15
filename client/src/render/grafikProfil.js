@@ -81,7 +81,7 @@ GRAFIK_AYAR.v41 = { ...GRAFIK_AYAR.v4, ad: 'V4.1 (Claude · Kritik Şov)', kriti
 GRAFIK_AYAR.v42 = { ...GRAFIK_AYAR.v41, ad: 'V4.2 (Claude · Hasarlı Gemiler)', hasarGorunum: 'agirArti' };
 
 const PROFILLER = ['v2', 'v3', 'v4', 'v41', 'v42'];
-const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v41'); // varsayılan: V4.1 (kayıtlı seçimi olmayan oyuncular)
+const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v42'); // varsayılan: V4.2 (kayıtlı seçimi olmayan oyuncular)
 
 const STORAGE_KEY = 'yelkenli_grafik_profil';
 let _aktif = _gecerli(typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null);
