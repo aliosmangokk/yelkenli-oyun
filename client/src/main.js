@@ -105,7 +105,8 @@ const tutulma = tutulmaKur({
 let tutulmaBossOnceki = false;
 const bossKor = bossKorKur(S, { parlak: 1.7 });
 // Amaterasu'nun ateşi: yanından geçtiği NPC gemiler tutuşur ve tutulma bitene dek yanan gemi olarak kalır (yalnız görünüm; oyuncular hariç)
-const AMA_YAYILMA_R = 60, AMA_YANAN_MAX = 8;
+const AMA_YAYILMA_R = 60, AMA_YANAN_MAX = 8, AMA_YANAN_ZAYIF = 3; // zayıf cihazda (sürekli <40 FPS) yeni tutuşan en fazla 3
+let amaKareOrt = 1 / 60;
 const amaYananlar = new Map(); // dusman → bossKor örneği
 const fx = efektlerKur(S);
 // V4.1 Kritik Şov katmanları: yalnız V4.1 profilinde kritik son vuruşta çalışır (ateş ışığı da yalnız o profilde sahnede)
@@ -5569,12 +5570,14 @@ function adim(dt) {
     tutulma.guncelle(dt, T);
     if (tutulma.bossGizli && tb) tb.mesh.visible = tb.halka.visible = tb.can.s.visible = tb.kalkan.m.visible = false;
     bossKor.guncelle(dt, T, tb ? tb.mesh : null, tutBossVar);
-    if (tutBossVar && tb.mesh.visible && amaYananlar.size < AMA_YANAN_MAX) {
+    amaKareOrt += (Math.min(dt, .1) - amaKareOrt) * .03;
+    const amaYananMax = amaKareOrt > 1 / 40 ? AMA_YANAN_ZAYIF : AMA_YANAN_MAX;
+    if (tutBossVar && tb.mesh.visible && amaYananlar.size < amaYananMax) {
       for (const d of dusmanlar) {
         if (d === tb || amaYananlar.has(d) || !(d.s.hp > 0) || !d.mesh?.visible) continue;
         if (Math.hypot(d.s.x - tb.s.x, d.s.z - tb.s.z) > AMA_YAYILMA_R) continue;
         amaYananlar.set(d, bossKorKur(S, { kivilcim: 60 }));
-        if (amaYananlar.size >= AMA_YANAN_MAX) break;
+        if (amaYananlar.size >= amaYananMax) break;
       }
     }
     for (const [d, kor] of amaYananlar) {

@@ -51,6 +51,25 @@ void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
+// Birleşik çizim: tüm gövde parçaları tek geometride; her köşe kendi parçasının matrislerini kullanır.
+// Matematik VERT ile birebir aynı (modelMatrix → uParcaW[i], modelViewMatrix → uParcaMV[i]; MV, three gibi işlemcide hesaplanır).
+const PARCA_MAX = 24;
+const VERT_BIRLESIK = /* glsl */`
+uniform mat4 uKokTers;
+uniform mat4 uParcaW[${PARCA_MAX}]; uniform mat4 uParcaMV[${PARCA_MAX}];
+attribute float aParca;
+varying vec3 vQ; varying vec3 vN; varying vec3 vV; varying vec3 vNL;
+void main(){
+  int i = int(aParca + .5);
+  mat4 mW = uParcaW[i];
+  vec4 w = mW * vec4(position, 1.0);
+  vQ = (uKokTers * w).xyz;
+  vN = normalize(mat3(mW) * normal);
+  vNL = mat3(uKokTers) * vN;
+  vV = normalize(cameraPosition - w.xyz);
+  gl_Position = projectionMatrix * uParcaMV[i] * vec4(position, 1.0);
+}`;
+
 const FRAG = /* glsl */`
 uniform sampler2D uGur;
 uniform float uZaman, uGuc, uUzun, uMinY, uYuk, uParlak;
@@ -134,6 +153,44 @@ const yelkenMi = o => {
 const kumasMi = o => { const r = o.userData?.rol; return r === 'yelken' || r === 'yelkenDuz'; };
 
 let _gurOrtak = null; // tüm yanan gemiler aynı gürültü dokusunu paylaşır
+const _birlesikOnbellek = new Map(); // parça geometrileri → birleşik geometri (aynı tür gemiler tek kopya kullanır)
+// parcalar: [{ o, no }] · no = parçanın matris dizisindeki yeri. Hepsi indeksli ya da hepsi indekssiz:
+// ekran kartı aynı üçgenleri indeksli/indekssiz çizince kenar piksellerini farklı tarar, bu yüzden her parça kendi biçiminde kalır.
+function birlesikGeometri(parcalar, ters, indeksli) {
+  const anahtar = (indeksli ? 'i:' : 'd:') + parcalar.map(p => p.o.geometry.uuid + '@' + p.no).join(',');
+  let g = _birlesikOnbellek.get(anahtar);
+  if (g) return g;
+  let n = 0, ni = 0;
+  for (const { o } of parcalar) { n += o.geometry.attributes.position.count; if (indeksli) ni += o.geometry.index.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), par = new Float32Array(n);
+  const idx = indeksli ? (n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni)) : null;
+  const kure = new THREE.Box3(), _b = new THREE.Box3(), _r = new THREE.Matrix4();
+  let j = 0, ji = 0;
+  for (const { o, no } of parcalar) {
+    const G = o.geometry, P = G.attributes.position, N = G.attributes.normal, I = G.index;
+    const taban = j;
+    for (let v = 0; v < P.count; v++, j++) {
+      pos[j * 3] = P.getX(v); pos[j * 3 + 1] = P.getY(v); pos[j * 3 + 2] = P.getZ(v);
+      nor[j * 3] = N.getX(v); nor[j * 3 + 1] = N.getY(v); nor[j * 3 + 2] = N.getZ(v);
+      par[j] = no;
+    }
+    if (indeksli) for (let k = 0; k < I.count; k++) idx[ji++] = I.getX(k) + taban;
+    if (!G.boundingBox) G.computeBoundingBox();
+    kure.union(_b.copy(G.boundingBox).applyMatrix4(_r.multiplyMatrices(ters, o.matrixWorld)));
+  }
+  g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('aParca', new THREE.BufferAttribute(par, 1));
+  if (idx) g.setIndex(new THREE.BufferAttribute(idx, 1));
+  // ekran dışı kontrolü: gemi yerelinde tüm parçaları saran küre (+%35 pay: ağır hasarda direk eğilmesi)
+  g.boundingSphere = kure.getBoundingSphere(new THREE.Sphere());
+  g.boundingSphere.radius *= 1.35;
+  g.boundingBox = null;
+  _birlesikOnbellek.set(anahtar, g);
+  return g;
+}
+const _sifir = new THREE.Matrix4().set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 // secenek.parlak: ateşin parlaklık çarpanı (Amaterasu'da daha güçlü yanar)
 // secenek.kivilcim: kıvılcım sayısı (yanan NPC'lerde daha az)
@@ -158,6 +215,14 @@ export function bossKorKur(S, secenek = {}) {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, toneMapped: false
   });
+  const parcaW = Array.from({ length: PARCA_MAX }, () => new THREE.Matrix4());
+  const parcaMV = Array.from({ length: PARCA_MAX }, () => new THREE.Matrix4());
+  const matB = new THREE.ShaderMaterial({
+    uniforms: { ...U, uParcaW: { value: parcaW }, uParcaMV: { value: parcaMV } }, vertexShader: VERT_BIRLESIK, fragmentShader: FRAG,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, toneMapped: false
+  });
+  let birlesikler = [], birlesikParca = [], birlesikGor = [];
   const yelkenMatlar = [];
   const yelkenMatAl = no => {
     if (!yelkenMatlar[no]) {
@@ -176,7 +241,6 @@ export function bossKorKur(S, secenek = {}) {
   const kivilcim = new THREE.Points(kGeo, kMat);
   kivilcim.matrixAutoUpdate = false;
   kivilcim.matrixWorldAutoUpdate = false;
-  kivilcim.frustumCulled = false;
   kivilcim.visible = false;
   kivilcim.renderOrder = 3;
   grup.add(kivilcim);
@@ -189,9 +253,11 @@ export function bossKorKur(S, secenek = {}) {
   kivilcim.onBeforeRender = () => { if (hedef) kivilcim.matrixWorld.copy(hedef.matrixWorld); };
 
   function temizle() {
-    for (const k of kaynaklar) grup.remove(k.o);
+    for (const k of kaynaklar) if (k.o) grup.remove(k.o);
     for (const k of yelkenler) grup.remove(k.o);
-    kaynaklar = []; yelkenler = [];
+    for (const b of birlesikler) grup.remove(b);
+    birlesikler = [];
+    kaynaklar = []; yelkenler = []; birlesikParca = []; birlesikGor = [];
     kivilcim.visible = false;
   }
   function topla() {
@@ -202,6 +268,7 @@ export function bossKorKur(S, secenek = {}) {
     const kutu = new THREE.Box3();
     let n = 0;
     let yNo = 0;
+    const govdeler = [];
     hedef.traverse(o => {
       if (o.isMesh) n++;
       if (o.isMesh && kumasMi(o) && o.geometry?.attributes?.uv) {
@@ -224,6 +291,37 @@ export function bossKorKur(S, secenek = {}) {
       }
       if (!o.isMesh || !o.geometry?.attributes?.normal || o.userData?.sabitGolge || yelkenMi(o)) return;
       for (let p = o.parent; p && p !== hedef; p = p.parent) if (yelkenMi(p)) return;
+      govdeler.push(o);
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(ters, o.matrixWorld)));
+    });
+    if (govdeler.length && govdeler.length <= PARCA_MAX) { // en fazla 2 çizim: indeksli + indekssiz parçalar (birebir aynı görüntü)
+      birlesikParca = govdeler;
+      birlesikGor = govdeler.map(gorunur);
+      const matrisYaz = (_r, _s, kam) => {
+        kokTazele();
+        for (let i = 0; i < birlesikParca.length; i++) {
+          if (!birlesikGor[i]) { parcaW[i].copy(_sifir); parcaMV[i].copy(_sifir); continue; }
+          const mw = birlesikParca[i].matrixWorld;
+          parcaW[i].copy(mw);
+          parcaMV[i].multiplyMatrices(kam.matrixWorldInverse, mw);
+        }
+      };
+      const liste = govdeler.map((o, no) => ({ o, no }));
+      for (const indeksli of [true, false]) {
+        const grupP = liste.filter(p => !!p.o.geometry.index === indeksli);
+        if (!grupP.length) continue;
+        const b = new THREE.Mesh(birlesikGeometri(grupP, ters, indeksli), matB);
+        b.matrixAutoUpdate = false;
+        b.matrixWorldAutoUpdate = false;
+        b.matrixWorld.copy(hedef.matrixWorld);
+        b.renderOrder = 2;
+        b.onBeforeRender = matrisYaz;
+        grup.add(b);
+        birlesikler.push(b);
+      }
+      for (const o of govdeler) kaynaklar.push({ src: o, o: null });
+    } else for (const o of govdeler) { // çok parçalı gemi: eski yol (parça başına çizim)
       const ov = new THREE.Mesh(o.geometry, mat);
       ov.matrixAutoUpdate = false;
       ov.matrixWorldAutoUpdate = false; // matrixWorld çizimden önce kaynaktan kopyalanır
@@ -232,9 +330,7 @@ export function bossKorKur(S, secenek = {}) {
       ov.onBeforeRender = () => { kokTazele(); ov.matrixWorld.copy(o.matrixWorld); };
       grup.add(ov);
       kaynaklar.push({ src: o, o: ov });
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(ters, o.matrixWorld)));
-    });
+    }
     meshSay = n;
     if (!kutu.isEmpty()) {
       const b = kutu.getSize(_v);
@@ -271,6 +367,9 @@ export function bossKorKur(S, secenek = {}) {
     kGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     kGeo.setAttribute('aHiz', new THREE.BufferAttribute(hiz, 3));
     kGeo.setAttribute('aFaz', new THREE.BufferAttribute(faz, 1));
+    kGeo.computeBoundingSphere(); // kıvılcım ömrü boyunca en fazla ~(6.5/ölçek × 1.6) yol alır: küre buna göre büyütülür
+    let vmax = 0; for (let i = 0; i < KIVS; i++) vmax = Math.max(vmax, Math.hypot(hiz[i * 3], hiz[i * 3 + 1], hiz[i * 3 + 2]));
+    kGeo.boundingSphere.radius += vmax * KIV_OMUR + 1;
     kivilcim.visible = true;
   }
 
@@ -290,12 +389,15 @@ export function bossKorKur(S, secenek = {}) {
         kontrol = 1;
         let n = 0; hedef.traverse(o => { if (o.isMesh) n++; });
         if (n !== meshSay) topla();
-        for (const k of kaynaklar) k.o.visible = gorunur(k.src);
+        for (const k of kaynaklar) if (k.o) k.o.visible = gorunur(k.src);
+        for (let i = 0; i < birlesikParca.length; i++) birlesikGor[i] = gorunur(birlesikParca[i]);
         for (const k of yelkenler) k.o.visible = gorunur(k.src);
       }
       // ekran dışı kontrolü için (çizimde onBeforeRender bu karenin kesin konumunu yazar)
-      for (const k of kaynaklar) k.o.matrixWorld.copy(k.src.matrixWorld);
+      for (const k of kaynaklar) if (k.o) k.o.matrixWorld.copy(k.src.matrixWorld);
       for (const k of yelkenler) k.o.matrixWorld.copy(k.src.matrixWorld);
+      for (const b of birlesikler) b.matrixWorld.copy(hedef.matrixWorld);
+      kivilcim.matrixWorld.copy(hedef.matrixWorld);
       U.uZaman.value = t % DONGU; U.uGuc.value = guc;
     }
   };
