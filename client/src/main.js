@@ -15,7 +15,7 @@ import {
   aileItibarGuncelle, aileNpcAtesAcabilirMi, dostKaleSiginakMi, aileCephaneciBonusu
 } from '../../shared/aileler.js';
 import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
-import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl, grafikProfilDinle } from './render/grafikProfil.js';
+import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl, grafikProfilDinle, COZUNURLUKLER, cozunurlukAl, cozunurlukAyarla } from './render/grafikProfil.js';
 import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { denizKur } from './render/deniz.js';
@@ -4148,6 +4148,8 @@ function ayarlarUiGuncelle() {
   ayGrfV4?.classList.toggle('aktif', gp === 'v4');
   ayGrfV41?.classList.toggle('aktif', gp === 'v41');
   ayGrfV42?.classList.toggle('aktif', gp === 'v42');
+  const coz = cozunurlukAl();
+  for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.classList.toggle('aktif', coz === k);
 }
 function ayarlarAcKapa(zorla) {
   if (!ayarlarPanel) return;
@@ -4177,6 +4179,9 @@ ayGrfV2?.addEventListener('click', () => { grafikProfilAyarla('v2'); ayarlarUiGu
 ayGrfV3?.addEventListener('click', () => { grafikProfilAyarla('v3'); ayarlarUiGuncelle(); ganimetBildir('✨ Grafik Profili: V3 (Yeni · 2K 120 FPS) aktif!', '#72ffb8'); });
 ayGrfV4?.addEventListener('click', () => { grafikProfilAyarla('v4'); ayarlarUiGuncelle(); ganimetBildir('🧭 Grafik Profili: V4 (Claude · Serin) aktif!', '#ffd28a'); });
 ayGrfV41?.addEventListener('click', () => { grafikProfilAyarla('v41'); ayarlarUiGuncelle(); ganimetBildir('💥 Grafik Profili: V4.1 (Kritik Şov) aktif!', '#ffb46a'); });
+for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.addEventListener('click', () => {
+  cozunurlukAyarla(k); ayarlarUiGuncelle(); ganimetBildir('🖥️ Çözünürlük: ' + COZUNURLUKLER[k].ad, '#bfe6ff');
+});
 ayGrfV42?.addEventListener('click', () => { grafikProfilAyarla('v42'); ayarlarUiGuncelle(); ganimetBildir('🏴‍☠️ Grafik Profili: V4.2 (Hasarlı Gemiler) aktif!', '#ff9a6a'); });
 ayarlarUiGuncelle();
 const hmVec = new THREE.Vector3();

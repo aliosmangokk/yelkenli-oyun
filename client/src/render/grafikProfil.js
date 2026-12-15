@@ -87,20 +87,54 @@ const STORAGE_KEY = 'yelkenli_grafik_profil';
 let _aktif = _gecerli(typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null);
 const _dinleyiciler = new Set();
 
+// Çözünürlük: 3D sahnenin çizildiği satır sayısı (evrensel oyun standardı: yükseklik sabit, genişlik ekran oranına uyar).
+// 16:9 ekranda birebir 1280×720 / 1920×1080 / 2560×1440; 16:10 ve geniş ekranda siyah bant ya da gerilme olmaz.
+// Tuval ve arayüz hep tam netlikte kalır. 'tam' = profilin kendi ayarı. Ekran zaten küçükse büyütülmez.
+export const COZUNURLUKLER = {
+  tam: { ad: 'Tam (Retina)', yukseklik: 0 },
+  '2k': { ad: '2K (1440p)', yukseklik: 1440 },
+  '1080': { ad: '1080p', yukseklik: 1080 },
+  '720': { ad: '720p', yukseklik: 720 }
+};
+const COZ_KEY = 'yelkenli_cozunurluk';
+let _coz = (() => { try { const c = localStorage.getItem(COZ_KEY); return COZUNURLUKLER[c] ? c : 'tam'; } catch { return 'tam'; } })();
+const _cozOnbellek = new Map();
+
 export function grafikProfilAl() {
   return _aktif;
 }
 
 export function grafikAyarAl(profil = _aktif) {
-  return GRAFIK_AYAR[_gecerli(profil)];
+  const temel = GRAFIK_AYAR[_gecerli(profil)];
+  if (_coz === 'tam') return temel;
+  const anahtar = _gecerli(profil) + '|' + _coz;
+  if (!_cozOnbellek.has(anahtar)) _cozOnbellek.set(anahtar, { ...temel, cozYukseklik: COZUNURLUKLER[_coz].yukseklik });
+  return _cozOnbellek.get(anahtar);
+}
+
+export function cozunurlukAl() {
+  return _coz;
+}
+
+export function cozunurlukAyarla(yeni) {
+  if (!COZUNURLUKLER[yeni] || yeni === _coz) return;
+  _coz = yeni;
+  try { localStorage.setItem(COZ_KEY, _coz); } catch {}
+  const cfg = grafikAyarAl();
+  _cozDinleyiciler.forEach(fn => { try { fn(_aktif, cfg); } catch {} }); // yalnız sahne boyutu (materyaller yeniden derlenmez)
+}
+const _cozDinleyiciler = new Set();
+export function cozunurlukDinle(fn) {
+  _cozDinleyiciler.add(fn);
+  return () => _cozDinleyiciler.delete(fn);
 }
 
 export function grafikProfilAyarla(yeni) {
   const hedef = _gecerli(yeni);
-  if (hedef === _aktif) return GRAFIK_AYAR[_aktif];
+  if (hedef === _aktif) return grafikAyarAl();
   _aktif = hedef;
   try { localStorage.setItem(STORAGE_KEY, _aktif); } catch {}
-  const cfg = GRAFIK_AYAR[_aktif];
+  const cfg = grafikAyarAl();
   _dinleyiciler.forEach(fn => { try { fn(_aktif, cfg); } catch {} });
   return cfg;
 }

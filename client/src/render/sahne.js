@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { kameraSinematikKur } from './kameraSinematik.js';
-import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
+import { grafikAyarAl, grafikProfilDinle, cozunurlukDinle } from './grafikProfil.js';
 
 // Renderer, sahne, sabit açılı 2.5D kamera, güneş ışığı ve son işlem (2x MSAA + tek geçiş CAS netleştirme).
 // r187'de eski (r128) görünüm birebir korunur: renk yönetimi kapalı (renkYonetimi.js), doğrusal çıkış, tonlama yok,
@@ -32,13 +32,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   // pikselButce tanımsızsa (V2/V3) sahne dpr ile birebir eskisi gibi çizilir.
   const sahneDprHesapla = (cfg) => {
     const w = Math.max(1, genislik()), h = Math.max(1, yukseklik());
+    if (cfg.cozYukseklik) return Math.min(dpr, cfg.cozYukseklik / h); // Ayarlar → Çözünürlük (720p/1080p/1440p satır)
     return cfg.pikselButce ? Math.min(dpr, Math.sqrt(cfg.pikselButce / (w * h))) : dpr;
   };
   let sahneDpr = sahneDprHesapla(gAyar);
   let kompozitor = null, renkGecis = null;
   // Kompozitör hedefini boyutlar. V4 (pikselButce) tam sayı piksel kullanır; V2/V3 eskisi gibi dpr ile.
   function kompozitorBoyutla(w, h) {
-    if (gAyar.pikselButce) {
+    if (gAyar.pikselButce || gAyar.cozYukseklik) {
       const kw = Math.max(1, Math.round(w * sahneDpr)), kh = Math.max(1, Math.round(h * sahneDpr));
       kompozitor.setPixelRatio(1); kompozitor.setSize(kw, kh);
       renkGecis.uniforms.uTexel.value.set(1 / kw, 1 / kh);
@@ -172,6 +173,13 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     R.shadowMap.needsUpdate = true;
   }
 
+  // Çözünürlük değişimi: yalnız 3D sahne hedefinin boyutu (ve büyütme keskinliği) güncellenir
+  cozunurlukDinle((_profil, cfg) => {
+    gAyar = cfg;
+    sahneDpr = sahneDprHesapla(cfg);
+    renkGecis.uniforms.uKeskinBuyut.value = (cfg.keskinBuyutme && sahneDpr < dpr - 0.01) ? 1.0 : 0.0;
+    kompozitorBoyutla(genislik(), yukseklik());
+  });
   // V2 ↔ V3 canlı profil değişimi (sayfa yenilemeden anlık kıyas!)
   grafikProfilDinle((_profil, cfg) => {
     const eskiButce = gAyar.pikselButce;
