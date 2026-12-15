@@ -13,6 +13,7 @@ import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 
 const $ = id => document.getElementById(id);
 const KAYIT_ANAHTAR = 'yelkenli_atolye_tasarimlar_v2';
+const SV3_FLOAT = 0.04; // Yelkenler her zaman Float Sv.3 · Tersane Çıkışı (en canlı) görünür
 
 // ---- Seçenekler (birbirinin aynısı görünenler birleştirildi) ----
 const GOVDE_LISTESI = [
@@ -45,6 +46,8 @@ const SECENEK = {
   pruva: YELKEN_DNA_SECENEKLER.pruva,
   tepe: YELKEN_DNA_SECENEKLER.tepe
 };
+const SURGULER = ['olcek', 'govUz', 'govEn', 'govYuk', 'govSu', 'yelkenOlcek', 'kavis', 'egimDeg'];
+const surguYazi = (k, v) => k === 'egimDeg' ? `${v > 0 ? '+' : ''}${v}°` : k === 'govSu' ? `${v > 0 ? '+' : ''}${(+v).toFixed(2)}` : /^gov/.test(k) ? `%${Math.round(v * 100)}` : `${(+v).toFixed(2)}×`;
 const BITISLER = [['eskitme', 'Mat ahşap'], ['lake', 'Parlak lake'], ['zirhli', 'Metalik zırh']];
 
 // ---- Tasarım durumu (tek kaynak) ----
@@ -55,7 +58,8 @@ const VARSAYILAN = () => ({
   boya: { bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#e5ba4c', susleme: '#f8d676', direk: '#111216' },
   direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade',
   yelkenOlcek: 1.3, kavis: 1.0, egimDeg: 0,
-  sancak: { gorselId: 'ana_elit_1', dataUrl: null, float: 0.04 }
+  govUz: 1, govEn: 1, govYuk: 1, govSu: 0, // 3D gövde oranları (1 = orijinal)
+  sancak: { gorselId: 'ana_elit_1', dataUrl: null, float: SV3_FLOAT }
 });
 let t = VARSAYILAN();
 
@@ -66,6 +70,7 @@ function temizle(x) {
   d.kesim = KESIM_BIRLESTIR[d.kesim] || d.kesim;
   if (!KESIM_GORUNEN.includes(d.kesim)) d.kesim = 'duz';
   d.kat = +d.kat || 1;
+  d.sancak.float = SV3_FLOAT;
   return d;
 }
 
@@ -78,6 +83,37 @@ let gemi = null;
 const poz = { x: 0, z: 0, h: 2.3, v: 0, hp: 100, maxHp: 100, dead: 0, turn: 0, ph: 0, gemiOlcek: 1 };
 let zoom = 75;
 
+// 3D gövdeyi boy/en/yükseklik/su çizgisine göre ölçekler; direk ve ipleri de gövdeyle birlikte taşır.
+function govdeOlculeri(d = t) {
+  const gt = GOVDE_TIPLERI.find(g => g.id === d.govdeTip);
+  if (!gt?.glbGovde) return { glbGovde: null, arma: null };
+  const uz = +d.govUz || 1, en = +d.govEn || 1, yuk = +d.govYuk || 1, su = +d.govSu || 0;
+  const g0 = gt.glbGovde;
+  const glbGovde = {
+    ...g0,
+    hedefBoy: +(g0.hedefBoy * uz).toFixed(2),
+    enOlcek: +((g0.enOlcek ?? 1) * en).toFixed(3),
+    yukOlcek: +((g0.yukOlcek ?? 1) * yuk).toFixed(3),
+    suY: +((g0.suY ?? -0.35) + su).toFixed(2),
+    kaymaX: +((g0.kaymaX ?? 0) * uz).toFixed(2)
+  };
+  if (uz === 1 && en === 1 && yuk === 1 && su === 0) return { glbGovde, arma: gt.arma || null };
+  const a0 = gt.arma || {};
+  // Güverte yüksekliği: suyun üstündeki kısım yükseklikle büyür, su çizgisi kayınca onunla iner/çıkar
+  const yY = v => +(((v + 1.2) * yuk - 1.2) + su).toFixed(2);
+  const arma = { ...a0,
+    guverteY: yY(a0.guverteY ?? 1.6),
+    bordaZ: +((a0.bordaZ ?? 2.52) * en).toFixed(2),
+    direkKaymaX: +((a0.direkKaymaX ?? 0) * uz).toFixed(2),
+    direkYayilim: +((a0.direkYayilim ?? 1) * uz).toFixed(3)
+  };
+  if (a0.pruvaBasX != null) arma.pruvaBasX = +(a0.pruvaBasX * uz).toFixed(2);
+  if (a0.kicX != null) arma.kicX = +(a0.kicX * uz).toFixed(2);
+  if (a0.pruvaBasY != null) arma.pruvaBasY = yY(a0.pruvaBasY);
+  if (a0.kicY != null) arma.kicY = yY(a0.kicY);
+  return { glbGovde, arma };
+}
+
 function boyaNesnesi() { return { id: 'elit_ozel', ...t.boya }; }
 
 function gemiKur() {
@@ -87,8 +123,9 @@ function gemiKur() {
     gemi.grup.traverse(o => { if (o.geometry && !o.userData?.glbPaylasimli) o.geometry.dispose(); });
   }
   const gt = GOVDE_TIPLERI.find(g => g.id === t.govdeTip);
+  const olc = govdeOlculeri();
   gemi = gemiYap({
-    govdeTip: gt.id, glbGovde: gt.glbGovde || null,
+    govdeTip: gt.id, glbGovde: olc.glbGovde, ...(olc.arma ? { arma: olc.arma } : {}),
     direkTip: t.direkTip, kat: t.kat, kesim: t.kesim, yanKanat: t.yanKanat, pruva: t.pruva, tepe: t.tepe,
     yelkenOlcek: t.yelkenOlcek, kavis: t.kavis, egimDeg: t.egimDeg
   });
@@ -101,7 +138,7 @@ function gemiKur() {
 function sadeceBoya() { govdeBoyaUygula(boyaNesnesi()); }
 function sancakUygula() {
   const id = t.sancak.gorselId;
-  yelkenFloatUygula({ gorselId: id, temelRenk: '#dfd5be', float: t.sancak.float ?? 0.04, tohum: 701 });
+  yelkenFloatUygula({ gorselId: id, temelRenk: '#dfd5be', float: SV3_FLOAT, tohum: 701 });
 }
 
 // Yüklenen görseli (dataUrl) oyunun yelken motoruna kaydeder
@@ -130,7 +167,10 @@ function secenekCiz(kapId, liste, deger, sec, etiket = x => x.ad) {
 
 function panelCiz() {
   $('gemi-ad').value = t.ad || '';
-  secenekCiz('govdeler', GOVDE_LISTESI, t.govdeTip, x => { t.govdeTip = x.id; degisti(true); });
+  secenekCiz('govdeler', GOVDE_LISTESI, t.govdeTip, x => { if (x.id !== t.govdeTip) Object.assign(t, { govUz: 1, govEn: 1, govYuk: 1, govSu: 0 }); t.govdeTip = x.id; degisti(true); });
+  const glbVar = !!GOVDE_TIPLERI.find(g => g.id === t.govdeTip)?.glbGovde;
+  $('gov-oran').style.display = glbVar ? '' : 'none';
+  $('gov-oran-not').style.display = glbVar ? 'none' : '';
   // Paletler
   const pk = $('paletler'); pk.innerHTML = '';
   for (const p of GOVDE_PALETLERI) {
@@ -149,10 +189,10 @@ function panelCiz() {
   for (const k of Object.keys(SECENEK)) {
     secenekCiz('o-' + k, SECENEK[k], t[k], x => { t[k] = x.id; degisti(true); });
   }
-  for (const k of ['olcek', 'yelkenOlcek', 'kavis', 'egimDeg']) {
+  for (const k of SURGULER) {
     const s = $('s-' + k); if (!s) continue;
     s.value = t[k];
-    $('v-' + k).textContent = k === 'egimDeg' ? `${t[k] > 0 ? '+' : ''}${t[k]}°` : `${(+t[k]).toFixed(2)}×`;
+    $('v-' + k).textContent = surguYazi(k, t[k]);
   }
   sancakCiz();
   ozetCiz();
@@ -188,7 +228,7 @@ function sancakCiz() {
   for (const [id, url] of Object.entries(YELKEN_GORSEL_URL)) {
     if (id.startsWith('atolye_')) continue;
     kutu(id, url, id.replace(/_/g, ' '), !t.sancak.dataUrl && t.sancak.gorselId === id, () => {
-      t.sancak = { gorselId: id, dataUrl: null, float: t.sancak.float ?? 0.04 };
+      t.sancak = { gorselId: id, dataUrl: null, float: SV3_FLOAT };
       sancakUygula(); sancakCiz(); ozetCiz();
     });
   }
@@ -208,10 +248,10 @@ document.querySelectorAll('[data-renk]').forEach(inp => inp.addEventListener('in
   t.boya[inp.dataset.renk] = inp.value; sadeceBoya();
 }));
 document.querySelectorAll('[data-renk]').forEach(inp => inp.addEventListener('change', () => panelCiz()));
-for (const k of ['olcek', 'yelkenOlcek', 'kavis', 'egimDeg']) {
+for (const k of SURGULER) {
   $('s-' + k).addEventListener('input', e => {
     t[k] = +e.target.value;
-    $('v-' + k).textContent = k === 'egimDeg' ? `${t[k] > 0 ? '+' : ''}${t[k]}°` : `${t[k].toFixed(2)}×`;
+    $('v-' + k).textContent = surguYazi(k, t[k]);
     if (k === 'olcek') { gemi.grup.scale.setScalar(t.olcek); poz.gemiOlcek = t.olcek; ozetCiz(); }
     else { cancelAnimationFrame(kurRaf); kurRaf = requestAnimationFrame(() => { kurRaf = 0; gemiKur(); }); }
   });
@@ -231,10 +271,12 @@ $('hazir-gemi').addEventListener('change', e => {
   const y = m.varsayilanYelken || {};
   t = temizle({
     ad: m.ad, govdeTip: govdeId, olcek: m.olcek || 1.2,
+    ...(() => { const g0 = GOVDE_TIPLERI.find(g => g.id === govdeId)?.glbGovde, g1 = a.glbGovde; if (!g0 || !g1) return {};
+      return { govUz: +((g1.hedefBoy ?? g0.hedefBoy) / g0.hedefBoy).toFixed(2), govEn: +((g1.enOlcek ?? 1) / (g0.enOlcek ?? 1)).toFixed(2), govYuk: +((g1.yukOlcek ?? 1) / (g0.yukOlcek ?? 1)).toFixed(2), govSu: +((g1.suY ?? g0.suY) - g0.suY).toFixed(2) }; })(),
     boya: { bitis: boya.bitis, govde: boya.govde, guverte: boya.guverte, serit: boya.serit, susleme: boya.susleme, direk: boya.direk },
     direkTip: a.direkTip, kat: a.kat, kesim: a.kesim, yanKanat: a.yanKanat, pruva: a.pruva, tepe: a.tepe,
     yelkenOlcek: a.yelkenOlcek, kavis: a.kavis, egimDeg: a.egimDeg,
-    sancak: { gorselId: YELKEN_GORSEL_URL[y.gorselId] ? y.gorselId : 'ana_elit_1', dataUrl: null, float: y.float ?? 0.04 }
+    sancak: { gorselId: YELKEN_GORSEL_URL[y.gorselId] ? y.gorselId : 'ana_elit_1', dataUrl: null, float: SV3_FLOAT }
   });
   gemiKur(); panelCiz();
   toast(`“${m.ad}” yüklendi`);
@@ -263,7 +305,7 @@ async function sancakDosyasi(file) {
     const dataUrl = await gorselKucult(file);
     const id = 'atolye_' + Date.now().toString(36);
     await ozelSancakKaydet(dataUrl, id);
-    t.sancak = { gorselId: id, dataUrl, float: t.sancak.float ?? 0.04 };
+    t.sancak = { gorselId: id, dataUrl, float: SV3_FLOAT };
     sancakUygula(); sancakCiz(); ozetCiz();
     toast('Sancak görseli takıldı');
   } catch { toast('Görsel okunamadı', true); }
@@ -303,12 +345,12 @@ function tasarimPaketi(d = t) {
   return {
     ad: (d.ad || '').trim() || otoAd(),
     govdeTip: d.govdeTip,
-    glbGovde: gt?.glbGovde || null,
+    ...(() => { const o = govdeOlculeri(d); return { glbGovde: o.glbGovde, ...(o.arma ? { arma: o.arma } : {}), govdeOran: { uzunluk: d.govUz, genislik: d.govEn, yukseklik: d.govYuk, suCizgisi: d.govSu } }; })(),
     olcek: +(+d.olcek).toFixed(2),
     boya: { ...d.boya },
     direkTip: d.direkTip, kat: d.kat, kesim: d.kesim, yanKanat: d.yanKanat, pruva: d.pruva, tepe: d.tepe,
     yelkenOlcek: +(+d.yelkenOlcek).toFixed(2), kavis: +(+d.kavis).toFixed(2), egimDeg: d.egimDeg,
-    sancak: { gorselId: sancakUrl ? null : d.sancak.gorselId, gorsel: sancakUrl, float: d.sancak.float ?? 0.04 }
+    sancak: { gorselId: sancakUrl ? null : d.sancak.gorselId, gorsel: sancakUrl, float: SV3_FLOAT }
   };
 }
 function kareAl() {
@@ -376,7 +418,8 @@ async function dosyadanAc(file) {
     const j = JSON.parse(await file.text());
     const g = j.gemi || j.gemiler?.[0];
     if (!g) throw 0;
-    await tasarimYukle({ ...g, sancak: { gorselId: g.sancak?.gorselId, dataUrl: g.sancak?.gorsel || null, float: g.sancak?.float } });
+    const o = g.govdeOran || {};
+    await tasarimYukle({ ...g, govUz: o.uzunluk ?? 1, govEn: o.genislik ?? 1, govYuk: o.yukseklik ?? 1, govSu: o.suCizgisi ?? 0, sancak: { gorselId: g.sancak?.gorselId, dataUrl: g.sancak?.gorsel || null, float: SV3_FLOAT } });
     toast(`“${g.ad}” açıldı`);
   } catch { toast('Bu dosya bir gemi dosyası değil', true); }
 }
@@ -452,3 +495,5 @@ gemiKur();
 panelCiz();
 yelkenGorselleriHazir(() => { sancakUygula(); sancakCiz(); });
 requestAnimationFrame(dongu);
+
+$('gov-oran-sifirla').onclick = () => { Object.assign(t, { govUz: 1, govEn: 1, govYuk: 1, govSu: 0 }); degisti(true); };

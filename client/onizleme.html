@@ -102,6 +102,15 @@ select.tam{width:100%;background:#231c14;color:#f3e7cc;border:1px solid #4a3b26;
     <div class="etiket">Gövde modeli</div>
     <div class="secenekler genis" id="govdeler"></div>
     <div class="surgu"><span>Gemi boyutu</span><input type="range" id="s-olcek" min="0.8" max="1.8" step="0.02"><b id="v-olcek"></b></div>
+    <div id="gov-oran">
+      <div class="etiket">Gövde oranı (orantısız gövdeyi düzelt)</div>
+      <div class="surgu"><span>Uzunluk</span><input type="range" id="s-govUz" min="0.75" max="1.35" step="0.01"><b id="v-govUz"></b></div>
+      <div class="surgu"><span>Genişlik</span><input type="range" id="s-govEn" min="0.7" max="1.4" step="0.01"><b id="v-govEn"></b></div>
+      <div class="surgu"><span>Yükseklik</span><input type="range" id="s-govYuk" min="0.65" max="1.4" step="0.01"><b id="v-govYuk"></b></div>
+      <div class="surgu"><span>Su çizgisi</span><input type="range" id="s-govSu" min="-1.5" max="1.5" step="0.05"><b id="v-govSu"></b></div>
+      <button class="sec" id="gov-oran-sifirla" type="button" style="width:100%;margin-top:4px">Orijinal orana dön</button>
+    </div>
+    <p class="not" id="gov-oran-not">Oran ayarı yalnız 3D gövdelerde var.</p>
   </section>
 
   <section class="adim">
