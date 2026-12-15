@@ -272,6 +272,21 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     if (!ciftKare || (golgeKare++ & 1) === 0) {
       R.shadowMap.needsUpdate = true;
     }
+    // Normal seyirde son işlem filtresi atlanır (Amaterasu V2 · ısı): sahne kenar yumuşatmalı hedefe çizilir ve
+    // ekrana shader'sız tek kopyayla aktarılır. Tutulma, şimşek ve düşük çözünürlükte büyütme varsa filtre aynen çalışır.
+    const u = renkGecis.uniforms;
+    if (u.uTutulma.value <= .001 && u.uFlas.value <= .001 && u.uKeskinBuyut.value < .5) {
+      const rt = kompozitor.readBuffer;
+      R.setRenderTarget(rt); R.render(S, C);
+      R.setRenderTarget(null);
+      const gl = R.getContext(), fb = R.properties.get(rt).__webglFramebuffer;
+      if (fb) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+        gl.blitFramebuffer(0, 0, rt.width, rt.height, 0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+        return;
+      }
+    }
     kompozitor.render();
   }
   return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak };
