@@ -587,10 +587,20 @@ input[type="text"],textarea{cursor:text !important}
 .alt-kutu.bos .alt-no{opacity:.58;border-color:rgba(176,144,88,.42);color:#bda77a}
 .alt-kutu.barut img.alt-resim{filter:saturate(.45) brightness(.72);transition:transform .18s ease,filter .18s ease}
 .alt-kutu.barut:hover img.alt-resim{filter:saturate(.85) brightness(.95)}
-.alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);animation:barutNabiz .95s ease-in-out infinite alternate}
+.alt-kutu.barut.barut-acik{border-color:#ffbe48;box-shadow:inset 0 0 10px rgba(255,146,44,.26)}
+/* Barut nabzı (V2 · ısı): box-shadow her karede yeniden boyanıyordu; aynı ışık artık yalnız saydamlıkla (GPU'da) oynatılır */
+.barut-sar{position:relative;display:flex}
+.barut-sar::before,.barut-sar::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;opacity:0;will-change:opacity}
+.barut-sar::before{box-shadow:0 0 12px rgba(255,132,36,.52)}
+.barut-sar::after{box-shadow:0 0 24px rgba(255,168,58,.92)}
+.barut-sar:has(.barut-acik)::before{animation:barutNabizA .95s ease-in-out infinite alternate}
+.barut-sar:has(.barut-acik)::after{animation:barutNabizB .95s ease-in-out infinite alternate}
+.alt-kutu.barut::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;box-shadow:inset 0 0 16px rgba(255,174,66,.46)}
+.alt-kutu.barut.barut-acik::before{animation:barutNabizB .95s ease-in-out infinite alternate;will-change:opacity}
+@keyframes barutNabizA{from{opacity:1}to{opacity:0}}
+@keyframes barutNabizB{from{opacity:0}to{opacity:1}}
 .alt-kutu.barut.barut-acik img.alt-resim{filter:saturate(1.08) brightness(1.06)}
 .alt-kutu.barut.barut-acik .alt-etiket{color:#ffe5a8;text-shadow:0 0 6px rgba(255,146,36,.95),0 1px 2px #000}
-@keyframes barutNabiz{from{box-shadow:0 0 12px rgba(255,132,36,.52),inset 0 0 10px rgba(255,146,44,.26)}to{box-shadow:0 0 24px rgba(255,168,58,.92),inset 0 0 16px rgba(255,174,66,.46)}}
 .alt-kutu.doluyor{border-color:#4c4338}
 .alt-kutu.doluyor img.alt-resim,.alt-kutu.doluyor svg{filter:saturate(.2) brightness(.42)}
 .alt-kutu.doluyor .yet-yay{opacity:1;z-index:3}
@@ -3132,10 +3142,12 @@ body.liman-acik .lp-bakiye{display:none}
     </div>
   </div>
   <!-- 2: BARUT [2] (Kara Barut Eşyası: Seçenek 1 · Barutlu Kor Namlu & Gürleyen Alev!) -->
+  <div class="barut-sar">
   <div class="alt-kutu barut" id="alt-barut" title="Kara Barut (Tıkla → Aç/Kapat · Açıkken atışlar +%6 Barutlu Hasar vurur ve atış efektini güçlendirir)">
     <span class="alt-stok" id="stok-barut">60</span>
     <img class="alt-resim" id="alt-barut-img" alt="Kara Barut">
     <span class="alt-etiket">Barut</span>
+  </div>
   </div>
   <!-- 3: MAYIN [3] -->
   <div class="alt-kutu" id="alt-fici" title="Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
