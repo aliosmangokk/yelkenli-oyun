@@ -2110,10 +2110,17 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
   ciz();
 
   // Admin Test yardımcıları: aktif geminin tüm açık top yuvalarını ve 5 yelkeni tek tıkla fulle!
-  function toplariFulle(sv = 2) {
-    takili.solToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sol ? topUret(sv) : null);
-    takili.sagToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sag ? topUret(sv) : null);
-    takili.onToplar  = Array.from({ length: MAX_ON_SLOT }, (_, i) => i < aktifKap.on ? topUret(sv) : null);
+  function toplariFulle(sv = 2, gelisimSv = 1, cantaDoldur = false) {
+    const yeni = () => topUret(sv, null, Math.random, false, gelisimSv);
+    takili.solToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sol ? yeni() : null);
+    takili.sagToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < aktifKap.sag ? yeni() : null);
+    takili.onToplar  = Array.from({ length: MAX_ON_SLOT }, (_, i) => i < aktifKap.on ? yeni() : null);
+    // Admin: çantadaki eski topları çıkarıp tüm boş yerleri aynı toplarla doldurur
+    if (cantaDoldur) {
+      for (let i = 0; i < kutular.length; i++) {
+        if (!kutular[i] || kutular[i].tip === 'top') kutular[i] = yeni();
+      }
+    }
     statlariBildir(false); kaydet(); ciz();
   }
   function yelkenleriFulle(sv = 2, fl = .02) {

@@ -1338,11 +1338,14 @@ export function canCubugu(_S, ayar = {}) {
       const simge = opt.bossId === 'donmus_amiral_boss' ? '👑' : '☠️';
       const kemerYazi = opt.unvan || '❄️ BOSS';
       const kanatSvg = `<svg viewBox="0 0 28 52" aria-hidden="true"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#18242e" stroke="#8ad4ec" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0d151b" stroke="#c69a50" stroke-width="1.2"/></svg>`;
-      const armaKalkanSvg = `<svg viewBox="0 0 56 56" width="46" height="46" aria-hidden="true"><polygon points="28,2 44,10 54,28 44,46 28,54 12,46 2,28 12,10" fill="#14232e" stroke="#8ad4ec" stroke-width="2.5"/><polygon points="28,7 40,13 48,28 40,43 28,49 16,43 8,28 16,13" fill="#0c151c" stroke="#d8b062" stroke-width="1.4"/><text x="28" y="34" text-anchor="middle" font-size="20">${simge}</text></svg>`;
-      el.innerHTML = `<div class="ge-kutu boss ge-c1">
+      const gunesMi = opt.bossId === 'gunes_tutulmasi_boss'; // Amaterasu: güneş çerçevesi + Kutsal Sekizgen Ayna
+      const armaKalkanSvg = gunesMi
+        ? `<svg viewBox="0 0 62 62" width="56" height="56" aria-hidden="true"><g class="ge-gunes-isin" fill="#ffb03a"><path d="M31 0 L34 9 L28 9Z"/><path d="M31 62 L34 53 L28 53Z"/><path d="M0 31 L9 28 L9 34Z"/><path d="M62 31 L53 28 L53 34Z"/><path d="M9 9 L17 14 L14 17Z"/><path d="M53 53 L45 48 L48 45Z"/><path d="M53 9 L48 17 L45 14Z"/><path d="M9 53 L14 45 L17 48Z"/></g><polygon points="31,7 48,14 55,31 48,48 31,55 14,48 7,31 14,14" fill="#2a0f05" stroke="#ffc86c" stroke-width="2.4"/><polygon points="31,12 44.4,17.6 50,31 44.4,44.4 31,50 17.6,44.4 12,31 17.6,17.6" fill="#120603" stroke="#c8602a" stroke-width="1"/><circle class="ge-gunes-nabiz" cx="31" cy="31" r="11.5" fill="#ffcf6a"/><circle cx="31" cy="31" r="9" fill="#fff1c4"/><path d="M31 22 Q35 31 31 40 Q27 31 31 22Z" fill="#e0481a"/><circle cx="31" cy="31" r="2.2" fill="#2a0f05"/></svg>`
+        : `<svg viewBox="0 0 56 56" width="46" height="46" aria-hidden="true"><polygon points="28,2 44,10 54,28 44,46 28,54 12,46 2,28 12,10" fill="#14232e" stroke="#8ad4ec" stroke-width="2.5"/><polygon points="28,7 40,13 48,28 40,43 28,49 16,43 8,28 16,13" fill="#0c151c" stroke="#d8b062" stroke-width="1.4"/><text x="28" y="34" text-anchor="middle" font-size="20">${simge}</text></svg>`;
+      el.innerHTML = `<div class="ge-kutu boss ge-c1${gunesMi ? ' gunes' : ''}">
         <span class="ge-c1-kanat sol">${kanatSvg}</span>
         <span class="ge-c1-kanat sag">${kanatSvg}</span>
-        <div class="ge-c1-kemer">${kemerYazi}</div>
+        ${gunesMi ? '' : `<div class="ge-c1-kemer">${kemerYazi}</div>`}
         <div class="ge-c1-arma">${armaKalkanSvg}</div>
         <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span></div>
         <div class="ge-bar-cerceve">

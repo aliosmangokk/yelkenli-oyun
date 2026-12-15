@@ -18,6 +18,7 @@ import { sahneKur, KAMERA_YUKARI } from './render/sahne.js';
 import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl, grafikProfilDinle, COZUNURLUKLER, cozunurlukAl, cozunurlukAyarla } from './render/grafikProfil.js';
 import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
+import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
 import { gemiYap, gemiArmasiDegistir, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
@@ -26,6 +27,9 @@ import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
+import { bossKorKur } from './render/bossKor.js';
+import { tutulmaKur } from './render/tutulma.js';
+import { tutulmaMuzikKur } from './tutulmaMuzik.js';
 import { buzEtkiKur } from './buzEtki.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -86,13 +90,23 @@ let spaceSaldiriAktif = false, otoYaklasimAktif = false;
 
 const ses = sesKur();
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
-const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
+const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
 const buzEtki = buzEtkiKur(document.getElementById('oyuncu-can-hud'));
 const deniz = denizKur(S);
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, deniz, aktifHaritaId, R);
 const amazonAtmosfer = amazonAtmosferKur(S, { sesAyarAl: () => ses.ayarlar || { acik: ses.acik, ana: 0.92, ortam: 1 } });
+// Güneş Tutulması: Map 1 bossu denize inince gökyüzü kararır, şimşekte boss belirir, boss müziği çalar
+const tutulma = tutulmaKur({
+  atmosfer: tutulmaAtmosfer, firtina: amazonAtmosfer, sarsit, muzik: tutulmaMuzikKur(ses),
+  ad: 'Amaterasu', altYazi: 'Güneş Tutulması Kalyonu · Sv.8 · Dünya Bossu · 12.000 Can'
+});
+let tutulmaBossOnceki = false;
+const bossKor = bossKorKur(S, { parlak: 1.7 });
+// Amaterasu'nun ateşi: yanından geçtiği NPC gemiler tutuşur ve tutulma bitene dek yanan gemi olarak kalır (yalnız görünüm; oyuncular hariç)
+const AMA_YAYILMA_R = 60, AMA_YANAN_MAX = 8;
+const amaYananlar = new Map(); // dusman → bossKor örneği
 const fx = efektlerKur(S);
 // V4.1 Kritik Şov katmanları: yalnız V4.1 profilinde kritik son vuruşta çalışır (ateş ışığı da yalnız o profilde sahnede)
 const v41 = kritikV41Kur({ S, C, fx, ses });
@@ -283,7 +297,7 @@ function bossSayacUiGuncelle() {
       : canliBoss.id === 'karli_fiyort_boss'
       ? '❄️ BUZUL FİYORT LORDU AKTİF!'
       : canliBoss.id === MAP1_BOSS_REF.id
-      ? '☀️ GÜNEŞ TUTULMASI KALYONU AKTİF!'
+      ? '☀️ AMATERASU AKTİF!'
       : '☠ SV.8 AMİRAL BOSS AKTİF!';
     bossSayacEl.textContent = `${etiket} (${Math.ceil(canliBoss.s.hp).toLocaleString('tr-TR')} HP)`;
   } else {
@@ -2096,6 +2110,7 @@ function baskaGemininYelkeniMi(model, esya) {
 // ---- Gemi Modeli Uygulayıcı (Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn DNA!) ----
 function gemiModeliUygula(model, ilk = false, opt = {}) {
   if (!model) return;
+  setTimeout(() => hasarIsit([ana.grup]), 3000); // yeni geminin hasar shader'ları önceden (GLB yüklenince)
   const sk = oyuncu.sk || skillStatHesapla(profil.veri.skiller);
   const guv = guverteBonusHesapla(profil.veri.guverteler);
   const oz = tumOzellikStatAl();
@@ -2385,13 +2400,49 @@ function efektIsit() {
     fx.kritikBatma(kukla, T, 1, { dogalSu: !!grafikAyarAl().kritikV41 });
     if (grafikAyarAl().kritikV41) v41.final(kukla, 1, { g: 0, gC: 0, benimVurus: false, parcaHazir: (pg, pv) => hasarG.parcaBagla(kukla, pg, pv) });
   } catch (e) { /* ısıtma kritik değil */ }
+  // Amaterasu ateş katmanı (gövde/yelken/kıvılcım shader'ları): boss ilk göründüğünde derleme takılması olmasın
+  let korIsit = null;
+  try { korIsit = bossKorKur(S); korIsit.guncelle(1, T, kukla, true); } catch (e) { korIsit = null; }
   derle();
+  setTimeout(() => { try { korIsit?.birak(); } catch (e) { /* */ } }, 3400);
   // Gecikmeli doğan parçacık/enkazlar için birkaç kez daha; sonra kukla kaldırılır
   [400, 1000].forEach(ms => setTimeout(derle, ms));
   setTimeout(() => { derle(); hazirlikEfektBitti(); }, 2000);
   setTimeout(() => { try { hasarG.gemi(kukla, 1, 1 / 60); } catch (e) { /* */ } S.remove(kukla); derle(); }, 3500);
 }
 setTimeout(efektIsit, 1200);
+
+// Gemi + hasar görünümü ısıtma: her farklı gemi türü (materyal takımı) için normal ve hasar shader'ları açılışta derlenir ve oyun boyunca
+// canlı tutulur. Böylece ilk isabette, tam cana dönüp yeniden vurulunca da derleme takılması olmaz.
+// Gemiler görünmez bir kopyada derlenir; gerçek gemilere ve görünüme dokunulmaz. GLB gövdeler geç yüklendiği için tekrar bakılır.
+const hasarIsitImza = new Set();
+const hasarIsitTut = []; // materyalleri atılmasın diye saklanan kopyalar (shader programı canlı kalır)
+function hasarIsit(gemiler) {
+  if (!hasarG.acikMi()) return;
+  const grup = new THREE.Group();
+  for (const g of gemiler) {
+    if (!g) continue;
+    const mats = new Set();
+    g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && mats.add((m.userData?.hasar?.kaynak || m).uuid)); });
+    if (!mats.size) continue;
+    const imza = [...mats].sort().join(',');
+    if (hasarIsitImza.has(imza)) continue;
+    hasarIsitImza.add(imza);
+    try {
+      const k = g.clone(true);
+      k.traverse(o => { if (o.isMesh && o.material?.userData?.hasar) o.material = o.material.userData.hasar.kaynak; });
+      k.visible = true;
+      const duz = k.clone(true); duz.visible = true; // gemi normal hâliyle de (ör. hiç görünmemiş boss) önceden derlensin
+      const h = hasarKur(k, 1); h.stil('agirArti'); h.ayarla(.5, .6);
+      grup.add(k, duz); hasarIsitTut.push(h);
+    } catch (e) { /* ısıtma kritik değil */ }
+  }
+  if (!grup.children.length) return;
+  // Arka planda derle (sahneye eklenmez, oyunu dondurmaz); materyaller atılmadığı için derlenen shader oyun boyunca kalır
+  try { R.compileAsync(grup, C, S).catch(() => {}); } catch (e) { /* */ }
+}
+const hasarIsitTumu = () => hasarIsit([ana.grup, ...dusmanlar.map(d => d.mesh)]);
+[1500, 6000, 15000].forEach(ms => setTimeout(hasarIsitTumu, ms));
 
 const altBarutImgEl = document.getElementById('alt-barut-img');
 if (altBarutImgEl) altBarutImgEl.src = barutImg;
@@ -2809,13 +2860,26 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   v.cephane.barut = Math.max(v.cephane.barut || 0, 2000);
   v.kralKatiliSikke = Math.max(v.kralKatiliSikke || 0, 250);
   HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
+  // Kaptanlık Puanı tam: Sv.20 (19 KP) + her hanedandan 18 batırış (+3 KP) = 22 KP
+  v.aileKesilen = { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(v.aileKesilen || {}) };
+  for (const id of ['lotus', 'uzak_dogu', 'kizilbas']) v.aileKesilen[id] = Math.max(18, v.aileKesilen[id] || 0);
+  // 22 KP savaş dağılımı: Volkan dalı tam (Volkan Kıyameti dahil, 15) + Demir dalı (7); Ağır Borda Donanımı bedava 4/4
+  v.skiller = {
+    '0': 1, '0-B': 4,
+    'I-1': 3, 'I-2': 3, 'I-3': 3, 'I-4': 3, 'I-5': 2, 'I-6': 1,
+    'III-1': 3, 'III-2': 3, 'III-3': 1
+  };
+  v.gemiModeli = 'sis_hayaleti_amiral';
   profil.kaydet();
   const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
-  gemiModeliUygula(aktM, false, { yelkenKoru: true });
-  env.toplariFulle(3);
+  oyuncu.sk = skiller.statAl(); // yeni yetenek dağılımı can/hız statlarına hemen yansısın
+  gemiModeliUygula(aktM, false);
+  oyuncu.hp = oyuncu.maxHp;
+  // Tüm bordalar ve çanta: Sv.5 İnci Top
+  env.toplariFulle(3, 5, true);
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
   ses.seviye();
-  ganimetBildir('⚡ Admin: Tüm Gemiler, 10 İnci Güverte, Elit Yelkenler, İnci Toplar, Zıpkın, Altın/İnci & Kar Güllesi FULLENDİ!', '#ffe88a');
+  ganimetBildir('⚡ Admin: Sis Hayaleti Amiral, 22 KP Yetenek, Sv.5 İnci Toplar (borda + çanta), Güverte, Yelken, Zıpkın, Altın/İnci FULLENDİ!', '#ffe88a');
 });
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
@@ -2849,6 +2913,19 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
   bossDusman.mesh.visible = true;
   bossSayacUiGuncelle(); ses.seviye();
   ganimetBildir('⚙ Admin: Dev Amiral Kalyonu (Boss) çağrıldı!', '#ff9642');
+});
+// Admin: Amaterasu'yu doğrudan aktif et (Map 1 bossu; tutulma sinematiği ve boss müziğiyle gelir)
+document.getElementById('adm-amaterasu')?.addEventListener('click', () => {
+  if (aktifHaritaId !== 'map1') { ganimetBildir('☀️ Amaterasu yalnız Map 1\'de çağrılabilir.', '#ffb070'); return; }
+  if (ag.bagli) { ag.bossCagirYolla(); return; }
+  if (!bossDusman || bossDusman.id !== MAP1_BOSS_REF.id) return;
+  if (bossDusman.s.hp > 0) { ganimetBildir('☀️ Amaterasu zaten denizde!', '#ffb070'); return; }
+  bossSayac = 0;
+  dusmanYerlestir(bossDusman.s, oyuncu, false);
+  bossDusman.can.ciz(1);
+  bossDusman.mesh.visible = true;
+  bossSayacUiGuncelle();
+  ganimetBildir('☀️ Admin: Amaterasu aktif edildi — gökyüzü kararıyor!', '#ff9642');
 });
 document.getElementById('adm-pvp-seri')?.addEventListener('click', () => {
   const adimlar = [0, 3, 7, 12];
@@ -3116,6 +3193,7 @@ function gulleEkle(liste, y0, kaynak = null) {
       B.namluTop = topSayi;
       doluMask |= (1 << nIdx);
     }
+    B.gunes = kaynak?.id === MAP1_BOSS_REF.id || (!!kaynak && amaYananlar.has(kaynak)); // Amaterasu ve onun tutuşturduğu gemiler: ateş güllesi (görsel) // Amaterasu: ateş gibi parlayan, %20 büyük gülle (görsel)
     gulleHavuz.ekle(B, y0, dalga(B.px, B.pz, T) + .2, kaynak);
   }
   // Gülle çıkmayan kalan borda toplarını (maks 8 topa kadar) kademeli flash dalgasıyla patlat!
@@ -5482,6 +5560,29 @@ function adim(dt) {
   _pFxMs = _ptDun0 - _ptFx0;
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1', yakinlik / UZAK);
+  {
+    const tb = aktifHaritaId === 'map1' && bossDusman && bossDusman.id === 'gunes_tutulmasi_boss' ? bossDusman : null;
+    const tutBossVar = !!tb && tb.s.hp > 0;
+    if (tutBossVar && !tutulmaBossOnceki) tutulma.basla();
+    else if (!tutBossVar && tutulmaBossOnceki) tutulma.bitir(!!tb && tb.s.hp <= 0);
+    tutulmaBossOnceki = tutBossVar;
+    tutulma.guncelle(dt, T);
+    if (tutulma.bossGizli && tb) tb.mesh.visible = tb.halka.visible = tb.can.s.visible = tb.kalkan.m.visible = false;
+    bossKor.guncelle(dt, T, tb ? tb.mesh : null, tutBossVar);
+    if (tutBossVar && tb.mesh.visible && amaYananlar.size < AMA_YANAN_MAX) {
+      for (const d of dusmanlar) {
+        if (d === tb || amaYananlar.has(d) || !(d.s.hp > 0) || !d.mesh?.visible) continue;
+        if (Math.hypot(d.s.x - tb.s.x, d.s.z - tb.s.z) > AMA_YAYILMA_R) continue;
+        amaYananlar.set(d, bossKorKur(S, { kivilcim: 60 }));
+        if (amaYananlar.size >= AMA_YANAN_MAX) break;
+      }
+    }
+    for (const [d, kor] of amaYananlar) {
+      const yaniyor = tutBossVar && d.s.hp > 0 && dusmanlar.includes(d);
+      kor.guncelle(dt, T, d.mesh, yaniyor);
+      if (!yaniyor && kor.guc < .01) { kor.birak(); amaYananlar.delete(d); }
+    }
+  }
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;

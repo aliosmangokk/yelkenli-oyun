@@ -143,7 +143,7 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
       else { yamaGovde(sh, U); sh.uniforms.uKokTers = kokTersU; }
     };
     m.customProgramCacheKey = () => 'hasar-' + tur;
-    m.userData.hasar = { kaynak, tur, no };
+    m.userData.hasar = { kaynak, tur, no, U: U.ortak, yelkenNo: no }; // U: boss alev katmanı yelken sarkmasını aynen izler
     return m;
   };
   const yamala = (mat, tur, no) => {

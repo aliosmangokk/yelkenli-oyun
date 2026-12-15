@@ -165,6 +165,8 @@ export function sesKur() {
   const api = {
     get acik() { return acik; },
     get ayarlar() { return { acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye }; },
+    // Boss müziği gibi uzun parçalar için ortak ses bağlamı (efekt kazancına bağlanır, ses ayarlarına uyar)
+    muzikBaglam() { if (!ctx) baslat(); return ctx ? { ctx, hedef: efektGain, yanki, gurultu, koyuGurultu } : null; },
     ac(v) { acik = !!v; if (acik) baslat(); kazancUygula(); sesKaydet(); },
     seviyeAyarla({ ana: a, efekt: e, ortam: o } = {}) {
       if (typeof a === 'number') anaSeviye = Math.max(0, Math.min(1, a));

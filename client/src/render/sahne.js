@@ -63,7 +63,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   let gorus = 270; // ekranın dikeyde gösterdiği dünya yüksekliği (270m sabit başlangıç)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
-  S.add(new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95 * ESKI_ISIK));
+  const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95 * ESKI_ISIK);
+  S.add(hemi);
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38 * ESKI_ISIK);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(aktifGolgeBoyu, aktifGolgeBoyu);
@@ -109,10 +110,13 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       uKeskinBuyut: { value: (gAyar.keskinBuyutme && sahneDpr < dpr - 0.01) ? 1.0 : 0.0 },
       uBuyutGuc: { value: gAyar.buyutKeskinlik || 0.5 },
       uGercekCas: { value: gAyar.gercekCas ? 1.0 : 0.0 },
-      uCasGuc: { value: gAyar.casGuc || 0.145 }
+      uCasGuc: { value: gAyar.casGuc || 0.145 },
+      uTutulma: { value: 0 },
+      uFlas: { value: 0 },
+      uOran: { value: genislik() / Math.max(1, yukseklik()) }
     },
     vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uTexel;uniform float uKeskinBuyut;uniform float uBuyutGuc;uniform float uGercekCas;uniform float uCasGuc;varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uTexel;uniform float uKeskinBuyut;uniform float uBuyutGuc;uniform float uGercekCas;uniform float uCasGuc;uniform float uTutulma;uniform float uFlas;uniform float uOran;varying vec2 vUv;
       // V4: 5 okumalı Catmull-Rom bikübik büyütme (2K sahne → Retina ekran, bulanıklaşmadan)
       vec3 bikubik(vec2 uv){
         vec2 sp=uv/uTexel; vec2 t1=floor(sp-.5)+.5; vec2 f=sp-t1;
@@ -141,6 +145,23 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
           // V2 (Kayıtlı): klasik keskinleştirme
           vec3 ort=(n+s+e+w)*.25;
           x=c+(c-ort)*(uKeskinBuyut>.5?uBuyutGuc:.22);
+        }
+        // Güneş Tutulması: sahne bakır-kızıl karanlığa gömülür, ateş ve fenerler karanlıkta parlamaya devam eder
+        if(uTutulma>.001){
+          float L=dot(x,vec3(.299,.587,.114));
+          vec3 k=mix(vec3(L),x,.5)*vec3(.58,.40,.38);
+          float parlak=smoothstep(.5,.92,L);
+          k=mix(k,x*vec3(1.18,.82,.55),parlak*.8);
+          float ates=smoothstep(.18,.55,x.r-x.b)*smoothstep(.22,.6,x.r);
+          k=mix(k,x*vec3(1.12,.92,.8),ates*.85); // doygun ateş (alev, kor, fener) karanlıkta solmaz, canlı kalır
+          float r=length((vUv-.5)*vec2(uOran,1.))/max(.5,.5*uOran);
+          float kenar=smoothstep(.35,1.1,r);
+          k=k*(1.-kenar*.62)+vec3(.16,.035,.012)*kenar*(1.-kenar*.5);
+          x=mix(x,k,uTutulma);
+        }
+        if(uFlas>.001){
+          // Şimşek: sahneyi soğuk mavi-beyaz ışıkla aydınlatır ama şekilleri silmez
+          x=x*(1.+uFlas*1.05)+vec3(.12,.16,.26)*uFlas*.55;
         }
         // Doğal sinematik sıcaklık & yumuşak kenar vinyeti
         x*=vec3(1.015,1.,.985);
@@ -263,6 +284,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     if (b !== sonBoyut) {
       sonBoyut = b;
       R.setPixelRatio(dpr); R.setSize(w, h); boyutla();
+      renkGecis.uniforms.uOran.value = w / Math.max(1, h);
       sahneDpr = sahneDprHesapla(gAyar);
       renkGecis.uniforms.uKeskinBuyut.value = (gAyar.keskinBuyutme && sahneDpr < dpr - 0.01) ? 1.0 : 0.0;
       kompozitorBoyutla(w, h);
@@ -289,5 +311,25 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     }
     kompozitor.render();
   }
-  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak };
+  // Güneş Tutulması atmosferi: k=0 normal gün, k=1 tam tutulma; flas=anlık şimşek beyazlığı (0 ek draw call)
+  const _gunesR0 = new THREE.Color(0xfff3dc), _gunesR1 = new THREE.Color(0xff5a2a);
+  const _hemiU0 = new THREE.Color(0xf2f9ff), _hemiU1 = new THREE.Color(0x6a5a8a);
+  const _hemiA0 = new THREE.Color(0x245566), _hemiA1 = new THREE.Color(0x2a0c08);
+  const _arka1 = new THREE.Color(0x1c0e12), _arka = new THREE.Color();
+  let _sonTut = -1, _sonFlas = -1;
+  function tutulmaAtmosfer(k = 0, flas = 0) {
+    k = Math.max(0, Math.min(1, k)); flas = Math.max(0, Math.min(1.4, flas));
+    if (Math.abs(k - _sonTut) < 1e-4 && Math.abs(flas - _sonFlas) < 1e-4) return;
+    _sonTut = k; _sonFlas = flas;
+    renkGecis.uniforms.uTutulma.value = k;
+    renkGecis.uniforms.uFlas.value = flas;
+    const e = k * k * (3 - 2 * k);
+    gunes.intensity = (1.38 - 1.02 * e) * ESKI_ISIK + flas * .9 * ESKI_ISIK;
+    gunes.color.copy(_gunesR0).lerp(_gunesR1, e);
+    hemi.intensity = (.95 - .5 * e) * ESKI_ISIK + flas * .7 * ESKI_ISIK;
+    hemi.color.copy(_hemiU0).lerp(_hemiU1, e);
+    hemi.groundColor.copy(_hemiA0).lerp(_hemiA1, e);
+    S.background = k > 0.001 ? _arka.copy(SIS).lerp(_arka1, e) : SIS;
+  }
+  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer };
 }

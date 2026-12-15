@@ -468,9 +468,14 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
   let saganakDalgaT = 0;
   let saganakSonrasiSisT = 0;
   let sisOran = 0;
+  // Güneş Tutulması boss ambiyansı: dışarıdan zorlanan sağanak ve anlık şimşek
+  let zorFirtina = 0, zorSimsek = 0;
 
   return {
     get sisOran() { return sisOran; },
+    get simsekParilti() { return simsekParilti; },
+    firtinaZorla(k) { zorFirtina = Math.max(0, Math.min(1, k || 0)); },
+    simsekCak(sert = true) { zorSimsek = sert ? 2 : 1; },
     sesBaslat,
     guncelle(dt, t, odakX, odakZ, aktif, zoom = 1) {
       grup.visible = !!aktif;
@@ -482,7 +487,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
 
       // Kara bulutlar ve yağmur HER ZAMAN aktif; periyodik sert sağanak dalgaları + sonrasında görüşü daraltan nemli yağmur sisi!
       saganakDalgaT += dt;
-      const saganak = Math.sin(saganakDalgaT * 0.055) > 0.35;
+      const saganak = zorFirtina > 0.5 || Math.sin(saganakDalgaT * 0.055) > 0.35;
       if (saganak) saganakSonrasiSisT = 16.0; // Sert yağmur bittikten sonra da 16 sn yoğun buhar/sis görüşü daraltır
       else if (saganakSonrasiSisT > 0) saganakSonrasiSisT = Math.max(0, saganakSonrasiSisT - dt);
 
@@ -568,14 +573,16 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       bulutMat.uniforms.uKararma.value = bulutKararma;
 
       simsekTimer -= dt;
-      if (simsekTimer <= 0) {
-        simsekSertMi = Math.random() < (saganak ? 0.62 : 0.45);
+      if (simsekTimer <= 0 || zorSimsek) {
+        simsekSertMi = zorSimsek === 2 || Math.random() < (saganak ? 0.62 : 0.45);
+        if (zorSimsek || zorFirtina > 0.5) gokGurultusuCal(simsekSertMi ? 1.0 : 0.75, simsekSertMi);
+        zorSimsek = 0;
         simsekParilti = simsekSertMi ? 1.4 : (saganak ? 0.95 : 0.72);
         simsekIkinci = simsekSertMi ? 0.13 : 0.18;
         if (simsekSertMi) { bulutKararma = 1.0; saganakSonrasiSisT = Math.max(saganakSonrasiSisT, 11.0); }
         gurultuSiddet = simsekSertMi ? 1.0 : (saganak ? 0.85 : 0.68);
         gurultuGecikme = simsekSertMi ? 0.03 : 0.20;
-        simsekTimer = (saganak ? 5.5 : 8.5) + Math.random() * 6.0;
+        simsekTimer = zorFirtina > 0.5 ? 3.2 + Math.random() * 4.5 : (saganak ? 5.5 : 8.5) + Math.random() * 6.0;
       }
       if (simsekIkinci > 0) {
         simsekIkinci -= dt;

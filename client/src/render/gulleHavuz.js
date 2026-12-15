@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 
-// Zero-GC 120-Gülle Nesne Havuzu + InstancedMesh Batching (3 draw call ile 120 uçan gülle, 0 GC!)
+// Zero-GC 120-Gülle Nesne Havuzu + InstancedMesh Batching (tür başına 1 draw call ile 120 uçan gülle, 0 GC!)
 export const GULLE_HAVUZ_BOY = 120;
 
 const MUH_DEMIR = 0;
 const MUH_ZINCIR = 1;
 const MUH_ALEV = 2;
 const MUH_KAR = 3;
+const MUH_GUNES = 4; // Amaterasu (Map 1 bossu): ateş gibi parlayan gülle — oynanışta alev güllesiyle aynı, yalnız görünüm
+const GUNES_OLCEK = 1.15 * 1.2; // normal gülleden %20 büyük
 
 // Kar Güllesi (E · Kar topu + dökülen kar): yumru kar topu şekli, mat sıkışmış kar dokusu, dönerek uçar, suya yumuşak gölge lekesi düşürür.
 function karTopuGeo(r, guc) {
@@ -59,7 +61,9 @@ export function gulleHavuzKur(S) {
     new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 }),
     new THREE.MeshStandardMaterial({ color: 0x7cb8e8, emissive: 0x1e4d7a, roughness: .35, metalness: .7 }),
     new THREE.MeshStandardMaterial({ color: 0xff8c30, emissive: 0xff4510, emissiveIntensity: 1.2, roughness: .3 }),
-    karTopuMat()
+    karTopuMat(),
+    // Güneş güllesi çekirdeği: akkor sarı-turuncu, ışıktan bağımsız parlar (tutulma karanlığında da yanar)
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, .72, .2), toneMapped: false })
   ];
   const karGeo = karTopuGeo(.713, .08);
 
@@ -73,7 +77,36 @@ export function gulleHavuzKur(S) {
     S.add(im);
     return im;
   });
-  const oncekiSayi = new Int16Array(4);
+  // Güneş güllesi alev halesi: çekirdeği saran, titreyen eklemeli küre (tek draw call, ekran kartında canlanır)
+  const haleMat = new THREE.ShaderMaterial({
+    uniforms: { uZaman: { value: 0 } },
+    vertexShader: `
+      uniform float uZaman; varying float vI; varying float vT;
+      void main(){
+        vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vec3 n = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+        vec3 v = normalize(cameraPosition - w.xyz);
+        float ic = max(0.0, dot(n, v));
+        float faz = instanceMatrix[3].x * .37 + instanceMatrix[3].z * .23;
+        float dil = .5 + .5 * sin(position.y * 9.0 + position.x * 5.0 - uZaman * 16.0 + faz);
+        vI = pow(ic, 1.25) * (.55 + .45 * dil);
+        vT = ic;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: `
+      uniform float uZaman; varying float vI; varying float vT;
+      void main(){
+        vec3 renk = mix(vec3(1.0, .12, .02), vec3(1.0, .55, .12), vT * vT);
+        gl_FragColor = vec4(renk * vI * 2.4, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+  });
+  const hale = new THREE.InstancedMesh(geo, haleMat, GULLE_HAVUZ_BOY);
+  hale.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  hale.frustumCulled = false; hale.count = 0; hale.renderOrder = 3;
+  S.add(hale);
+  let haleOnceki = 0, haleZaman = 0;
+  const oncekiSayi = new Int16Array(5);
   // Kar topunun suya düşen yumuşak gölge lekesi (gerçek gölge haritası her kare yenilenmediği için ucuz sahte leke, tek draw call)
   const karLeke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: golgeLekeDoku(), transparent: true, depthWrite: false }), GULLE_HAVUZ_BOY);
@@ -182,7 +215,7 @@ export function gulleHavuzKur(S) {
     B.namluIdx = veri.namluIdx ?? -1;
     B.namluTop = veri.namluTop || 0;
     B.muhimmat = veri.muhimmat || 'demir';
-    B.muhTip = muhTipBul(B.muhimmat);
+    B.muhTip = veri.gunes ? MUH_GUNES : muhTipBul(B.muhimmat);
     B.agir = !!veri.agir;
     B.barutlu = !!veri.barutlu;
     B.tekSes = !!veri.tekSes;
@@ -255,8 +288,9 @@ export function gulleHavuzKur(S) {
     }
     cikan.length = 0;
     inen.length = 0;
-    const sayac = [0, 0, 0, 0];
-    let karLekeSay = 0;
+    const sayac = [0, 0, 0, 0, 0];
+    let karLekeSay = 0, haleSay = 0;
+    haleZaman += dt; haleMat.uniforms.uZaman.value = haleZaman % 62.8318; // 2π·10: dalga döngüsü kesintisiz
 
     // Geriye doğru tarayarak O(1) swap-remove yap
     for (let a = aktifSayi - 1; a >= 0; a--) {
@@ -302,7 +336,7 @@ export function gulleHavuzKur(S) {
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
         // Gülle boyutu mühimmat türüne göre sabit (Normal: 1.15×, Kar Güllesi: 1.69×; barut gülle boyutunu değiştirmez)
-        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : 1.15);
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.muhTip === MUH_GUNES ? GUNES_OLCEK : 1.15);
         if (B.muhTip === MUH_KAR) {
           // Kar topu uçarken yuvarlanır
           _eu.set(B.t * 2.1 + B._idx, 0, -B.t * 6 - B._idx * .7);
@@ -321,6 +355,10 @@ export function gulleHavuzKur(S) {
         _me[12] = nx; _me[13] = ny; _me[14] = nz; _me[15] = 1;
         const tip = B.muhTip;
         gruplar[tip].setMatrixAt(sayac[tip]++, _m4);
+        if (tip === MUH_GUNES) { // hale: aynı merkez, 2.1× boyut
+          for (let e = 0; e < 11; e++) if (e !== 3 && e !== 7) _me[e] *= 2.3;
+          hale.setMatrixAt(haleSay++, _m4);
+        }
         if (B.izVar && izCb) {
           const adimMes = 1.15;
           B.izBirik += Math.hypot(nx - ax, ny - ay, nz - az);
@@ -343,7 +381,7 @@ export function gulleHavuzKur(S) {
       }
     }
 
-    for (let tip = 0; tip < 4; tip++) {
+    for (let tip = 0; tip < 5; tip++) {
       const c = sayac[tip];
       gruplar[tip].count = c;
       if (c > 0 || oncekiSayi[tip] > 0) {
@@ -352,6 +390,8 @@ export function gulleHavuzKur(S) {
       }
     }
 
+    hale.count = haleSay;
+    if (haleSay > 0 || haleOnceki > 0) { hale.instanceMatrix.needsUpdate = true; haleOnceki = haleSay; }
     karLeke.count = karLekeSay;
     if (karLekeSay > 0 || karLekeOnceki > 0) { karLeke.instanceMatrix.needsUpdate = true; karLekeOnceki = karLekeSay; }
 
@@ -365,7 +405,7 @@ export function gulleHavuzKur(S) {
     aticiTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
-    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0); },
+    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0) + (gruplar[4].count > 0 ? 2 : 0); },
     gruplar
   };
 }

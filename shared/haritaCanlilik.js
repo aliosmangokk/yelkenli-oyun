@@ -274,7 +274,7 @@ export const MAP1_BOSS_TETIK_SAYI = 25;
 export const MAP1_BOSS_REF = {
   id: 'gunes_tutulmasi_boss',
   sv: 8,
-  ad: 'Güneş Tutulması Kalyonu',
+  ad: 'Amaterasu',
   tip: 'boss',
   aileId: '',
   kademe: 4,
