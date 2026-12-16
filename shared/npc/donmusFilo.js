@@ -59,7 +59,7 @@ export const DONMUS_FILO_REF = {
   boss: {
     id: 'donmus_amiral_boss',
     sv: 9,
-    ad: 'İmparatorluğun Donmuş Amiral Gemisi',
+    ad: 'MORS',
     unvan: 'Buz Tacı\'nın Muhafızı',
     tip: 'boss',
     maxHp: 20000,

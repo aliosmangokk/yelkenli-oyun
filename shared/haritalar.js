@@ -140,7 +140,7 @@ export const HARITALAR = {
       ipucuListe: [
         { ikon: '⚓', baslik: 'Tek Güvenli Liman', metin: 'Buzul Kraliyet Tersanesi\'nde Kuzey\'e özgü gemi tasarımları ve yelkenler bulunur.' },
         { ikon: '🌨️', baslik: 'Tipi Fırtınası', metin: 'Fırtına sırasında görüş halkası daralır, mini harita sisle kısıtlanır.' },
-        { ikon: '🌌', baslik: 'TSİ 00:00 · Donmuş Filo & Buz Tacı', metin: 'Saat kulesi gece yarısını vurduğunda Donmuş Filo ve Amiral Boss uyanır; yenen Buz Tacı\'nı kazanır.' }
+        { ikon: '🌌', baslik: 'TSİ 00:00 · Donmuş Filo & Buz Tacı', metin: 'Saat kulesi gece yarısını vurduğunda Donmuş Filo ve MORS uyanır; yenen Buz Tacı\'nı kazanır.' }
       ]
     }
   },

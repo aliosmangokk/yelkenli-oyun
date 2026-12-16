@@ -159,7 +159,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                 <div class="atlas-kutu-bas">👑 BUZ TACI &amp; GECE YARISI SEFERİ</div>
                 <p class="atlas-metin">
                   Her gece <b>TSİ 00:00</b>'da Buzul Kraliyet Tersanesi saat kulesi çaldığında <b>Kuzey Işıkları</b> parlar;
-                  <b>Donmuş Filo</b> ve <b>İmparatorluğun Donmuş Amiral Gemisi</b> buzu kırıp çıkar.
+                  <b>Donmuş Filo</b> ve İmparatorluğun Donmuş Amiral Gemisi <b>MORS</b> buzu kırıp çıkar.
                 </p>
                 <div class="atlas-durum-satir">
                   <span>Buz Tacı Başarımın:</span>
