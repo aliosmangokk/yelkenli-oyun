@@ -128,7 +128,18 @@ kaplamaUygula(KAPLAMALAR[0]);
 
 const ganimetToast = document.getElementById('ganimet-toast');
 let toastZaman = null;
+// Market altındaki ganimet yazıları (en fazla 3, alt alta) ve eşya bildirimi üst üste binmesin
+const odulSlot = [null, null, null];
+let odulSiraNo = 0;
+function ganimetToastKonumla() {
+  let alt = 0;
+  for (const s of odulSlot) if (s) alt = Math.max(alt, s.altY);
+  if (!alt) { ganimetToast.style.top = ''; return; }
+  const olcek = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-olcek')) || 1;
+  ganimetToast.style.top = ((alt + 6) / olcek) + 'px';
+}
 function ganimetBildir(metin, renk) {
+  ganimetToastKonumla();
   ganimetToast.textContent = metin;
   ganimetToast.style.borderColor = renk || 'rgba(242,196,102,.8)';
   ganimetToast.classList.add('goster');
@@ -4327,14 +4338,23 @@ function hasarEkrana(metin, x, y, z, { tip = 'normal', renk = null, barutlu = fa
 function odulEkrana(x, y, z, { altin = 0, inci = 0, xp = 0, gulle = 0, karGulle = 0, sikke = 0, etiket = '' } = {}) {
   if (!hasarKatman) return;
   if (altin <= 0 && inci <= 0 && xp <= 0 && gulle <= 0 && karGulle <= 0 && sikke <= 0) return;
-  hmVec.set(x, y, z).project(C);
-  const ekranda = hmVec.z < 1 && Math.abs(hmVec.x) < 0.92 && Math.abs(hmVec.y) < 0.88;
-  if (!ekranda) {
-    hmVec.set(oyuncu.x, ana.grup.position.y + 18, oyuncu.z).project(C);
-    if (hmVec.z > 1) return;
+  // Ganimet yazısı Satın Alma / Market düğmesinin altına sabit: batan geminin patlamasını ve kritik yazılarını örtmez.
+  // Yükselme animasyonu aynı kalır; bittiği yer düğmenin hemen altı olacak şekilde başlangıç noktası hesaplanır (aşağıda).
+  const marketR = document.getElementById('market-ust-btn')?.getBoundingClientRect();
+  let sx, sy;
+  if (marketR && marketR.width > 0) {
+    sx = marketR.left + marketR.width / 2;
+    sy = marketR.bottom;
+  } else {
+    hmVec.set(x, y, z).project(C);
+    const ekranda = hmVec.z < 1 && Math.abs(hmVec.x) < 0.92 && Math.abs(hmVec.y) < 0.88;
+    if (!ekranda) {
+      hmVec.set(oyuncu.x, ana.grup.position.y + 18, oyuncu.z).project(C);
+      if (hmVec.z > 1) return;
+    }
+    sx = Math.max(105, Math.min(innerWidth - 105, (hmVec.x + 1) / 2 * innerWidth));
+    sy = Math.max(82, Math.min(innerHeight - 92, (1 - hmVec.y) / 2 * innerHeight));
   }
-  const sx = Math.max(105, Math.min(innerWidth - 105, (hmVec.x + 1) / 2 * innerWidth));
-  const sy = Math.max(82, Math.min(innerHeight - 92, (1 - hmVec.y) / 2 * innerHeight));
 
   const anaParca = [];
   if (altin > 0) anaParca.push(`<span class="h-odul-altin">${altinIkonHTML(18)}<span>+${sayiFmt(altin)} Altın</span></span>`);
@@ -4359,7 +4379,26 @@ function odulEkrana(x, y, z, { altin = 0, inci = 0, xp = 0, gulle = 0, karGulle 
     </div>
   </div>`;
   hasarKatman.appendChild(el);
-  setTimeout(() => el.remove(), 3480);
+  if (!(marketR && marketR.width > 0)) { setTimeout(() => el.remove(), 3480); return; }
+  // En fazla 3 yazı alt alta: boş en üst sıraya girer; üçü de doluysa en eskisi kalkar
+  let sira = odulSlot.findIndex(x => !x);
+  if (sira < 0) {
+    sira = 0;
+    for (let i = 1; i < odulSlot.length; i++) if (odulSlot[i].no < odulSlot[sira].no) sira = i;
+    odulSlot[sira].el.remove();
+  }
+  const h = el.offsetHeight;
+  const ustY = sy + 6 + sira * (h + 4);
+  // Animasyon yazıyı kendi boyunun %156'sı kadar yukarı taşır: sonunda kendi sırasında dursun
+  el.style.top = (ustY + h * 1.56) + 'px';
+  // altY: yazı yükselirken de bildirim ona değmesin diye yükselme payı (boyunun ~%90'ı) eklenir
+  const kayit = { el, no: ++odulSiraNo, altY: ustY + h * 1.9 };
+  odulSlot[sira] = kayit;
+  ganimetToastKonumla();
+  setTimeout(() => {
+    el.remove();
+    if (odulSlot[sira] === kayit) { odulSlot[sira] = null; ganimetToastKonumla(); }
+  }, 3480);
 }
 // Call of Duty Keskin Hitmarker Cross: Rafine boyutlu normal/kritik/kalkan X + gemi batışına özel nişan & çapraz darbe!
 function vurusCross(x, y, z, tip = 'normal') {
