@@ -5,8 +5,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = (a, b, t) => a + (b - a) * t;
 const KOYU = [.045, .06, .085], CELIK = [.15, .20, .27], BUZ = [.34, .62, .80], HAT = [.17, .32, .44], KENAR = [.66, .90, 1];
-const TOPX = [5.47, 3.84, 2.15, .56, -1.12, -2.71, -4.42, -6.08], TOPY = [1.75, 1.75, 1.77, 1.83, 1.95, 2.03, 2.15, 2.3], TOPZ = [4.07, 4.33, 4.38, 4.42, 4.4, 4.3, 4.12, 3.87];
-const USTTOP = [[2.05, 3.78, 3.83], [.58, 3.83, 3.83], [-.87, 3.95, 3.82], [-5.88, 5.17, 3.24]];
+// Toplar cetvelle dizilir: aralık eşit, yükseklik tek yay (ham lombardan sapma en çok 6 cm)
+const TOPX = [...Array(8)].map((_, i) => 5.47 - 1.65 * i), TOPY = TOPX.map((_, i) => 1.74 + .0048 * i + .0108 * i * i), TOPZ = [4.07, 4.33, 4.38, 4.42, 4.4, 4.3, 4.12, 3.87];
+const USTTOP = [[2.05, 3.77, 3.83], [.59, 3.86, 3.83], [-.87, 3.95, 3.82], [-5.86, 5.17, 3.24]];
 
 // Yüzler asıl renkte, pahlar parlak kenar renginde, aşağı bakanlar gölgede: hatlar uzaktan da çizgi gibi okunur
 function boya(g, renk, kenar = KENAR, parlak = .75) {
@@ -32,18 +33,18 @@ const kutu = (x, y, z, bx, by, bz, pah = .03) => {
 // (z, y) düzleminde çizilen şekli kıça (−x) bakan pahlı levhaya çevirir; arka yüzü x + kalınlıkta
 // Temiz çelik oyuncak durur: gövdenin dokusuyla aynı dilde leke, boyuna çizik ve aşınma
 function eskit(m) {
-  m.customProgramCacheKey = () => 'kopek-kic-6';
+  m.customProgramCacheKey = () => 'kopek-kic-8';
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKp = position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kTemiz; varying float vTemiz; varying vec3 vKp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKp = position; vTemiz = kTemiz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vKp;
+      varying vec3 vKp; varying float vTemiz;
       float kH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
       float kN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(mix(kH(i), kH(i + vec3(1, 0, 0)), f.x), mix(kH(i + vec3(0, 1, 0)), kH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(kH(i + vec3(0, 0, 1)), kH(i + vec3(1, 0, 1)), f.x), mix(kH(i + vec3(0, 1, 1)), kH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float kLeke = kN(vKp * 2.3) * .6 + kN(vKp * 7.) * .4, kCizik = kN(vKp * vec3(5., 26., 26.));
       float kBoyun = smoothstep(6.9, 7.2, vKp.x);
-      diffuseColor.rgb *= mix(mix(.42, .74, kBoyun), mix(1.18, 1.1, kBoyun), smoothstep(.22, .72, kLeke)) * mix(.74, 1.12, kCizik);`);
+      diffuseColor.rgb *= mix(mix(mix(.42, .74, kBoyun), mix(1.18, 1.1, kBoyun), smoothstep(.22, .72, kLeke)) * mix(.74, 1.12, kCizik), .92, vTemiz * .85); // topta leke yok: kenarı eğri okunmasın`);
   };
   return m;
 }
@@ -120,7 +121,7 @@ function kur() {
   const fener = (x, y, z, b, cift) => {
     const p = [new THREE.CylinderGeometry(.13 * b, .2 * b, .16 * b, 8).translate(0, .08 * b, 0), new THREE.CylinderGeometry(.27 * b, .17 * b, .1 * b, 6).translate(0, .24 * b, 0), new THREE.CylinderGeometry(.05 * b, .37 * b, .26 * b, 6).translate(0, .93 * b, 0), new THREE.CylinderGeometry(.37 * b, .34 * b, .07 * b, 6).translate(0, .78 * b, 0), new THREE.ConeGeometry(.05 * b, .24 * b, 6).translate(0, 1.16 * b, 0)];
     for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const g = new THREE.BoxGeometry(.045 * b, .52 * b, .045 * b); g.rotateZ(-.15).translate(.265 * b, .53 * b, 0).rotateY(a + Math.PI / 6); p.push(g); }
-    const g = boya(mergeGeometries(p.map(duzle)), CELIK, KENAR, .55).translate(x, y, z), c = isikBoya(new THREE.CylinderGeometry(.29 * b, .215 * b, .5 * b, 6), [.9, 1, 1], [.30, .78, 1], 0, .3).translate(x, y + .53 * b, z);
+    const g = boya(mergeGeometries(p.map(duzle)), [.07, .15, .23], [.40, .78, 1], .5).translate(x, y, z), c = isikBoya(new THREE.CylinderGeometry(.29 * b, .215 * b, .5 * b, 6), [.9, 1, 1], [.30, .78, 1], 0, .3).translate(x, y + .53 * b, z);
     if (cift) { iki(g); ikiI(c); } else { ç.push(g); ı.push(c); }
   };
   fener(-12.1, 7.28, 0, 1.12, false); fener(-11.8, 6.98, 1.62, .98, true);
@@ -134,7 +135,7 @@ function kur() {
   iki(boya(serit(hat(3.92, .06), .16, .12), HAT)); iki(boya(serit(hat(3.26, .06), .2, .16), HAT));
   for (let i = 0; i < 11; i++) { const x = -11.6 + i * .3; iki(dis(x, 3.2, zd(x) + .05, .22, i % 2 ? .28 : .38, .1, yon)); }
   for (const x of [-11.76, -10.64, -9.5, -8.45]) iki(boya(kutu(0, 0, 0, .12, 1.1, .16).rotateY(yon).translate(x, 4.5, zd(x) + .03), [.06, .15, .27], [.36, .78, .98]));
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 11 - (s > 2); i++) { // zırh pulları: saçaktan bordaya dört sıra, şaşırtmalı
+  for (let s = 0; s < 3; s++) for (let i = 0; i < 11; i++) { // zırh pulları: saçaktan bordaya üç sıra, şaşırtmalı
     const t = s / 4, x = -11.62 + (i + (s % 2) * .5) * .3, z0 = zd(x) + .05 - t * .82 - (x + 11.6) * .03 * s, y0 = 5.16 + .30 * Math.sin(t * 1.5);
     const f = new THREE.Shape(); f.moveTo(-.13, .30); f.lineTo(-.13, .04); f.quadraticCurveTo(-.1, -.06, 0, -.10); f.quadraticCurveTo(.1, -.06, .13, .04); f.lineTo(.13, .30);
     const g = new THREE.ExtrudeGeometry(f, { depth: .03, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelSegments: 1, curveSegments: 2 });
@@ -150,7 +151,9 @@ function kur() {
 
   // ——— Boyun: baş, enseden bantlarla ve bordadan solungaçlarla gövdeye katman katman geçer
   const BORDA = [3.8420, 1.7504, -2.4464, -2.3146, 2.4861, 0.2335, -0.6005, 0.1683, 0.2192, -0.3836, 0.8895, -0.7957, -0.0914, 0.1990, -0.1598]; // gövdeden ölçülen bordo yüzeyi, x −3.4…7.3 (en çok 17 cm sapma)
-  const bordaZ = (x, y) => { let z = 0, k = 0; for (let i = 0; i < 5; i++) for (let j = 0; j < 5 - i; j++) z += BORDA[k++] * (x / 5) ** i * (y / 4) ** j; return z; };
+  const BORDA_KIC = [3.8494, 2.8226, -7.3095, 7.7842, -8.2283, 4.6154, 0.7702, -0.231, -1.1742, -1.4763, 3.456, 1.32, -1.0522, -1.1501, 2.912, 1.7779, -1.5449, 1.5258, 0.6278, 0.037, 0.1099]; // aynı ölçüm, x −10.4…−0.9
+  const yuzey = (K, d, x, y) => { let z = 0, k = 0; for (let i = 0; i < d; i++) for (let j = 0; j < d - i; j++) z += K[k++] * (x / 5) ** i * (y / 4) ** j; return z; };
+  const bordaZ = (x, y) => { const t = st(-1.6, -3, x); return (t < 1 ? yuzey(BORDA, 5, x, y) * (1 - t) : 0) + (t ? yuzey(BORDA_KIC, 6, x, y) * t : 0); };
   // Solungaç kenarı: yukarıda kıça kıvrılır, altta pruvaya döner; bütün katmanlar aynı eğriyi paylaşır
   const solungac = (x, y) => x - .62 * Math.max(0, (y - 2.4) / 1.3) - .10 * Math.max(0, 1 - Math.abs(y - 1.5)) + .30 * Math.max(0, .95 - y);
   // Katman: solungaç dilindeki zırh levhası. Ön kenarı deriye gömülür, arka kenarı kalkar; ortak dil enseyi ve bordayı bağlar
@@ -165,7 +168,7 @@ function kur() {
       const A = ag[i][k], B = ag[i][k + 1], C = ag[i + 1][k], D = ag[i + 1][k + 1], m = B.clone().sub(A).cross(C.clone().sub(A)), duz = m.dot(k === 4 ? V(-1, 0, 0) : dis(R(a0, a1, i / N), A.x)) > 0;
       const kos = duz ? [[A, k, i], [B, k + 1, i], [C, k, i + 1], [B, k + 1, i], [D, k + 1, i + 1], [C, k, i + 1]] : [[A, k, i], [C, k, i + 1], [B, k + 1, i], [B, k + 1, i], [C, k, i + 1], [D, k + 1, i + 1]];
       for (const [q, kk, ii] of kos) {
-        poz.push(q.x, q.y, q.z); const yan = !incel && (ii === 0 || ii === N) && !(uc && ii === N) ? .62 : 1, g = k === 4 ? .12 : k === 3 ? 1 : (ilk ? [1.3, 1.16, 1.06, 1.12] : incel ? [.1, .34, .9, 1.2] : [.4, .72, .96, 1.12])[kk] * yan, T = typeof ton === 'number' ? ton : ton(q.x);
+        poz.push(q.x, q.y, q.z); const yan = !incel && (ii === 0 || ii === N) && !(uc && ii === N) ? .62 : 1, g = k === 4 ? .12 : k === 3 ? 1 : (ilk ? [1.3, 1.16, 1.06, 1.12] : incel ? [.14, .62, 1.12, 1.3] : [.4, .72, .96, 1.12])[kk] * yan, T = typeof ton === 'number' ? ton : ton(q.x);
         for (let c = 0; c < 3; c++) renk.push(k === 3 ? R([.08, .18, .26][c], [.46, .82, .97][c], Math.min(1, .16 + T)) : R([.02, .04, .058][c], [.25, .53, .70][c], T) * g);
       }
     }
@@ -190,25 +193,62 @@ function kur() {
   ç.push(katman(ense, enseDis, 116, 64, a => 10.98 - .16 * Math.max(0, 1 - Math.abs(90 - a) / 18), .95, .11, 1.12, true, 8, 0, true));
   // Bordada solungaçlar: baştan gemi ortasına kesintisiz katman; lombarda ikiye ayrılıp topu sarar, kıça doğru kısalır, incelir, kararır
   const borda = (y, x) => V(x, y, bordaZ(x, y)), bordaDis = (y, x) => V((bordaZ(x, y) - bordaZ(x + .01, y)) / .01, (bordaZ(x, y) - bordaZ(x, y + .01)) / .01, 1).normalize();
-  const pay = x => Math.min(1, Math.max(0, (x + 2.7) / 9.1));
-  const tek = (x, y0, y1, en) => { const t = pay(x); if (y1 - y0 > .25) iki(katman(borda, bordaDis, y0, y1, y => solungac(x, y), en, R(.11, .33, t) * Math.min(1, .62 + (y1 - y0) * .2), R(.03, 1, t ** 1.25), true, Math.max(5, Math.round((y1 - y0) * 4.2)))); };
-  const sira = (x, en, top) => { const t = pay(x), alt = R(1.15, .1, Math.min(1, t * 1.25)), ust = R(2.72, 3.06, t); if (!top) return tek(x, alt, ust, en); tek(x, 2.46, ust, en); tek(x, alt, 1.06, en); };
-  tek(6.46, .05, 3.85, .95); tek(5.96, .12, 3.06, .74);
-  for (let i = 0; i < 5; i++) { const on = TOPX[i], ark = TOPX[i + 1]; sira(on + .03, .5, true); sira(on - .37, .46, true); sira(ark + .84, .44, false); sira(ark + .43, .46, false); }
+  const pay = x => Math.min(1, Math.max(0, (x + 8) / 14.2)); // 1 boyunda, gemi ortasında .57, kıç kamarasında 0
+  const altHat = x => .12 + .062 * Math.max(0, 6.5 - x) + .0052 * Math.max(0, 6.5 - x) ** 2; // solungaç altı ve su hattı kuşağı
+  const tek = (x, y0, y1, en) => { const t = pay(x); if (y1 - y0 > .25) iki(katman(borda, bordaDis, y0, y1, y => solungac(x, y), en, R(.12, .33, t) * Math.min(1, .62 + (y1 - y0) * .2), R(.14, 1.1, t ** .5), true, Math.max(5, Math.round((y1 - y0) * 4.2)))); };
+  const sira = (x, en, top, k = 0) => { // k: lombarın kıça doğru yükselmesi
+    const t = pay(x), alt = altHat(x) - .04, ust = R(2.92, 3.06, t) + k * .55; if (top) { tek(x, 2.46 + k, ust, en); return tek(x, alt, 1.06 + k, en); }
+    tek(x, alt, ust, en); yarik(x, alt + .12, ust - .14, t);
+  };
+  // Solungaç yarığı: levhanın ardından sızan ince buz ışığı, kıça doğru söner
+  const yarik = (x, y0, y1, t) => { const q = []; for (let i = 0; i <= 6; i++) { const y = R(y0, y1, i / 6), a = solungac(x, y) - .035; q.push(V(a, y, bordaZ(a, y) + .05)); }
+    const p = .14 + .86 * t ** .9; ikiI(isikBoya(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), 10, R(.016, .034, t), 4), [.10 * p, .50 * p, .86 * p], [.42 * p, .88 * p, p], y0, y1)); };
+  tek(6.46, .05, 3.85, .95); tek(5.96, .12, 3.06, .74); yarik(6.46, .2, 3.6, 1); yarik(5.96, .25, 2.9, 1);
+  for (let i = 0; i < 7; i++) { const on = TOPX[i], ark = TOPX[i + 1], a = TOPY[i] - 1.75, b = TOPY[i + 1] - 1.75; sira(on + .03, .5, true, a); sira(on - .37, .46, true, a); sira(ark + .84, .44, false, b); sira(ark + .43, .46, false, b); }
+  sira(-6.05, .5, true, .55); sira(-6.5, .46, true, .55); tek(-6.95, altHat(-6.95), 3.0, .44);
+  // Su hattı kuşağı: çeneden kıça tek çizgi; solungaçların alt uçlarını toplar
+  const kusak = []; for (let x = 6.9; x > -10.1; x -= .85) { const y = altHat(x) - .1; kusak.push(V(x, y, bordaZ(x, y) + .03)); }
+  iki(boya(serit(kusak, .16, .15), [.10, .24, .36], [.46, .84, 1]));
   // Omuz sırası: küpeştenin altında aynı dil, üst toplara yer bırakır
   for (let x = 6.5; x > -1.2; x -= .43) { const m = x - .67 + .2; if (m < 5.75 && !USTTOP.some(q => Math.abs(q[0] - m) < .5)) tek(x, 3.47, m > 3.35 ? 4.3 : 4.02, .5); }
   // Küpeşte hattı ön kasarada sürer, ense bandına girer
   iki(boya(serit([[3.5, 4.98, 3.12], [4.8, 5.03, 2.92], [6, 5.1, 2.66], [7.25, 5.3, 2.36]].map(q => V(...q)), .2, .1), HAT));
 
-  // ——— Bordo topları: kalın bilezikli buz mavisi namlu, koyu ağız
+  // ——— Bordo topları: koyu kama, açılan buz mavisi namlu, kalın bilezikli geniş ağız
+  // Katı parçadır: gövdenin eğrisinden geçmez, ekseni gemiye tam dik kalır
+  const toplar = [], cift = g => toplar.push(g, ayna(g));
   const namlu = (x, y, z, r, boy) => {
-    const p = [[0, 1.12], [.10, 1.28], [.13, 1.28], [.15, 1.08], [.50, 1.0], [.52, 1.2], [.58, 1.2], [.60, .95], [.84, .88], [.87, 1.2], [.97, 1.34], [1, 1.26], [1, .62]].map(([t, q]) => new THREE.Vector2(r * q, t * boy));
-    iki(yuvarlak(new THREE.LatheGeometry(p, 10).rotateX(Math.PI / 2).translate(x, y, z - boy), BUZ));
-    const a = new THREE.CircleGeometry(r * .66, 14).translate(x, y, z - .01); iki(yuvarlak(a, [.01, .02, .03], [.01, .02, .03]));
+    const p = [[0, 1.22], [.07, 1.36], [.13, 1.36], [.15, 1.16], [.44, 1.08], [.455, 1.26], [.52, 1.26], [.535, 1.05], [.80, .98], [.865, 1.3], [.88, 1.56], [.975, 1.56], [1, 1.46], [1, .94], [.9, .86]].map(([t, q]) => new THREE.Vector2(r * q, t * boy));
+    const g = yuvarlak(new THREE.LatheGeometry(p, 20).rotateX(Math.PI / 2).translate(x, y, z - boy), [1, 1, 1], [1.5, 1.35, 1.2]), q = g.attributes.position, c = g.attributes.color;
+    for (let i = 0; i < q.count; i++) { const t = Math.min(1, Math.max(0, (q.getZ(i) - z + boy) / boy)), u = t ** 1.6; c.setXYZ(i, c.getX(i) * R(.07, .34, u), c.getY(i) * R(.21, .72, u), c.getZ(i) * R(.36, 1, u)); }
+    cift(g); cift(yuvarlak(new THREE.CircleGeometry(r * .92, 24).translate(x, y, z - .05 * boy), [.006, .014, .025], [.006, .014, .025]));
   };
-  TOPX.forEach((x, i) => { namlu(x, TOPY[i], TOPZ[i] + .58, .2, 1.6); for (const d of [-1, 1]) iki(boya(kutu(x + d * .34, TOPY[i] + .05, TOPZ[i] - .72, .09, .68, .3, .02), CELIK)); });
-  for (const [x, y, z] of USTTOP) namlu(x, y, z + .22, .125, .75);
-  return [incelt(mergeGeometries(ç.map(duzle))), incelt(mergeGeometries(ı.map(duzle)))];
+  const cerceve = (x, y, z, a, b, k) => { for (const d of [-1, 1]) iki(boya(kutu(x + d * a, y, z, .09, b * 2 + .09, k, .02), CELIK)); for (const d of [-1, 1]) iki(boya(kutu(x, y + d * b, z, a * 2 + .09, .09, k, .02), CELIK)); };
+  const yay = (X, Z) => { // ağızların ucu bordaya paralel tek yay üzerinde: en küçük kareyle ikinci derece
+    const m = [0, 1, 2].map(a => [...[0, 1, 2].map(b => X.reduce((t, x) => t + (x / 5) ** (a + b), 0)), X.reduce((t, x, i) => t + (x / 5) ** a * Z[i], 0)]);
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a !== b) { const k = m[b][a] / m[a][a]; for (let c = a; c < 4; c++) m[b][c] -= k * m[a][c]; }
+    return X.map(x => m.reduce((t, q, a) => t + q[3] / q[a] * (x / 5) ** a, 0));
+  };
+  const altZ = yay(TOPX, TOPX.map((x, i) => TOPZ[i] * enCarpan(x, TOPY[i]))), sira3 = USTTOP.slice(0, 3), ustZ = sira3.map(([x, y, z]) => z * enCarpan(x, y)), ustOrt = (ustZ[0] + ustZ[1] + ustZ[2]) / 3;
+  TOPX.forEach((x, i) => { const y = TOPY[i], z = altZ[i]; namlu(x, y, z + .72, .285, 1.85); for (const d of [-1, 1]) cift(boya(kutu(x + d * .4, y + .03, z - .62, .1, .78, .4, .02), CELIK)); cift(boya(kutu(x, y - .37, z - .60, .9, .1, .42, .02), HAT)); });
+  USTTOP.forEach(([x, y, z], i) => namlu(x, y, (i < 3 ? ustOrt + (1 - i) * (ustZ[0] - ustZ[2]) / 2 : z * enCarpan(x, y)) + .32, .18, .70)); // dibi küpeştenin içinde kalır
+
+  // ——— Küçük lombarlar: çelik çerçeve, içeride sönük buz ışığı
+  for (const [x, y] of [[-6.4, 4.5], [-5.3, 4.42], [-7.1, 3.74], [-5.3, 3.56], [.76, 3.02]]) {
+    const z = bordaZ(x, y); cerceve(x, y, z + .09, .25, .25, .34); iki(boya(kutu(x, y, z + .21, .04, .46, .06, .008), CELIK));
+    ikiI(isikBoya(new THREE.PlaneGeometry(.42, .42).translate(x, y, z + .21), [.16, .46, .62], [.03, .13, .22], y - .2, y + .2));
+  }
+  // ——— Yan raflar: düz kalas yerine buz kenarlı çelik levha ve perçin sırası
+  for (const [x0, x1, y0, y1, z0, z1] of [[-4.42, -1.58, 3.87, 3.72, 3.87, 4.03], [-8.15, -7.02, 5.1, 5.04, 3.13, 3.33], [3.1, 5.5, 3.61, 3.56, 3.97, 3.76]]) {
+    const q = t => V(R(x0, x1, t), R(y0, y1, t) + .045, R(z0, z1, t) - .25); iki(boya(serit([q(0), q(.5), q(1)], .68, .15), [.07, .13, .19], [.34, .66, .84], .9));
+    const n = Math.round((x1 - x0) / .34); for (let i = 0; i <= n; i++) { const v = q(.04 + .92 * i / n); iki(yuvarlak(new THREE.SphereGeometry(.045, 6, 4).translate(v.x, v.y + .08, v.z + .16), BUZ)); }
+  }
+  // ——— Dümen: çelik kuşaklar ve buz sırtı
+  for (const y of [-1.45, -.35, .75]) ç.push(boya(kutu(-10.92, y, 0, 1.28, .2, .46, .035), CELIK));
+  ç.push(boya(kutu(0, 0, 0, .14, 3.0, .34, .035).rotateZ(.05).translate(-11.44, -.42, 0), HAT));
+  const govde = incelt(mergeGeometries(ç.map(duzle))), top = mergeGeometries(toplar.map(duzle));
+  for (const [g, v] of [[govde, 0], [top, 1]]) g.setAttribute('kTemiz', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(v), 1));
+  return [mergeGeometries([govde, top]), incelt(mergeGeometries(ı.map(duzle)))];
 }
 // Tek akış: ölçüler ham gövdeye göre yazılır, sonra gövdeyle aynı eğriden geçer (scripts/govde-boya.py → en/kalk ile aynı olmalı)
 const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
