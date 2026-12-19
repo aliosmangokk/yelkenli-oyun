@@ -2,8 +2,11 @@ import { aktifHaritaAl } from '../../shared/sim.js';
 import {
   AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
 } from '../../shared/ekipman.js';
-import { inciTopGorselAl, INCI_TOP_RENK } from './envanter.js';
-import { altinIkonHTML, inciIkonHTML } from './paraIkon.js';
+import { inciTopGorselAl, INCI_TOP_RENK, barutImg } from './envanter.js';
+import { inciIkonHTML, paraMetinHTML } from './paraIkon.js';
+import demirGulleImg from './assets/hud/demir.webp';
+import karGulleImg from './assets/hud/kar.webp';
+import mayinIkonImg from './assets/hud/mayin.webp';
 
 // Kilitli 6 Top Özelliği (Tam Sıralama: İsabet · Kritik Şansı · Menzil · Kritik Hasar · Doldurma Süresi · Zırh Delme)
 const DEMIRCI_STAT_DEF = [
@@ -28,13 +31,14 @@ const PORTRE = {
   demirci: { src: '/liman-portre/demirci.webp', yuz: '50% 12%' },
   tuccar: { src: '/liman-portre/tuccar.webp', yuz: '44.5% 26%' },
   depocu: { src: '/liman-portre/depocu.webp', yuz: '45% 24%' },
-  rodrigo: { src: '/yemin-ikon/amiral_rodrigo.webp', yuz: '44.5% 29%' }
+  rodrigo: { src: '/yemin-ikon/amiral_rodrigo.webp', yuz: '44.5% 29%' },
+  magnus: { src: '/liman-portre/magnus.webp', yuz: '50% 22%' },
+  kazan: { src: '/liman-portre/kazan.webp', yuz: '50% 46%', boyut: '135% auto' },
+  kral_katili: { src: '/liman-portre/kral_katili.webp', yuz: '50% 22%' }
 };
 const halkaHTML = k => {
   const p = PORTRE[k.portre];
-  if (p) return `<span class="lp-halka foto" style="background-image:url(${p.src});background-position:${p.yuz};background-size:222% auto"></span>`;
-  // Magnus (Map 2): görev vericinin çizim portresi
-  if (k.portre === 'magnus') return `<span class="lp-halka foto"><svg class="yuz" viewBox="58 62 124 124"><use href="#gvpPortre" width="240" height="300"/></svg></span>`;
+  if (p) return `<span class="lp-halka foto" style="background-image:url(${p.src});background-position:${p.yuz};background-size:${p.boyut || '222% auto'}"></span>`;
   return `<span class="lp-halka">${AMBLEM[k.id] || ''}</span>`;
 };
 // Haritaya göre limandaki kişiler (x, y: liman görselindeki bina konumu, %)
@@ -43,45 +47,49 @@ const LIMAN_KISILERI = {
     oran: 3765 / 1574,
     kisiler: [
       { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 54.5, y: 21, portre: 'rodrigo' },
-      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 56, y: 44, portre: 'tuccar' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 56, y: 44, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54 }
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 78, y: 40, portre: 'kral_katili' }
     ]
   },
   map2: {
     oran: 3706 / 2035,
     kisiler: [
       { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 21, y: 26, portre: 'magnus' },
-      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 47, y: 42, portre: 'tuccar' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 47, y: 42, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58 }
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 34, y: 66, portre: 'kral_katili' }
     ]
   },
   map3: {
     oran: 4096 / 1800,
     kisiler: [
       { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22 },
-      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 48, y: 38, portre: 'tuccar' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 48, y: 38, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58 }
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 76, y: 64, portre: 'kral_katili' }
     ]
   },
   ruh: {
     oran: 3037 / 1947,
     kisiler: [
-      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 25, y: 56, portre: 'tuccar' },
+      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 25, y: 56, portre: 'tuccar' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 74, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72 },
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' }
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72, portre: 'kazan' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 50, y: 44, portre: 'kral_katili' }
     ]
   }
 };
 const TUCCAR_KISI = {
-  ad: 'Tüccar', is: 'Alım · Satım', baslik: 'Tüccarın Vitrini',
-  soz: '"Sandığımda ne varsa senin olabilir kaptan… yeter ki keseni şıngırdat."'
+  ad: 'Tüccar', is: 'İkmal & Bakım', baslik: 'Hızlı İkmal & Bakım',
+  soz: '"Güverteni onarıp güllelerini doldurayım kaptan; yeni gemi ve toplar için Tersane emrinde."'
 };
 const DEMIRCI_KISI = {
   ad: 'Demirci', is: 'Top Ustası', baslik: 'İnci Top Yükseltme',
@@ -89,17 +97,20 @@ const DEMIRCI_KISI = {
 };
 
 // Liman Merkezi (tek ekran) + 🔨 Demirci kişi sayfası (solda kişi, sağda 1 → 5 gelişim yolu)
-export function limanPanelKur({ marketAc, tuccarVitrin,
+export function limanPanelKur({ marketAc,
   profil,
   env,
   tersaneAc,
   gorevAc,
   envanterAc,
   kazanAc,
+  kralKatiliAc,
   sesYukselt,
+  sesSat,
   sesPanel,
   bildir,
   ekonomiGuncelle,
+  kuzeyAcikKontrol,
   kapatildi
 }) {
   const overlay = document.getElementById('liman-panel-overlay');
@@ -127,7 +138,6 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
   const yolIzEl = document.getElementById('lp-yol-iz');
   const npcBaslikEl = document.getElementById('lp-npc-baslik');
   const vitrinEl = document.getElementById('lp-vitrin');
-  let sonVitrinHtml = '';
   let gorunum = 'merkez'; // 'merkez' | 'demirci' | 'tuccar'
   let donusBekliyor = false; // Market / Görev / Envanter kapanınca limana geri dön
   let noktaHarita = '';
@@ -247,38 +257,104 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
 
   function kisiSec(id) {
     if (id === 'demirci') return kisiSayfasi('demirci', DEMIRCI_KISI);
-    if (id === 'tuccar') return tuccarVitrin ? kisiSayfasi('tuccar', TUCCAR_KISI) : pencereAc(tersaneAc);
+    if (id === 'tuccar') return kisiSayfasi('tuccar', TUCCAR_KISI);
     // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır (Tüccar gibi); kapanınca liman ekranı yerinde durur
     if (id === 'gorev') { tooltipGizle(); return gorevAc?.({ limandan: true }); }
     if (id === 'kazan') return pencereAc(kazanAc);
+    if (id === 'kral_katili') return pencereAc(kralKatiliAc);
     pencereAc(id === 'depo' ? envanterAc : null);
   }
 
   function vitrinCiz() {
     if (!vitrinEl) return;
-    const kartlar = (tuccarVitrin?.() || []).map(k => {
-      const gorsel = k.gorsel
-        ? `<div class="lp-vk-gorsel"><span class="lp-vk-cerceve"><img src="${k.gorsel}" alt="" draggable="false"></span></div>`
-        : `<div class="lp-vk-gorsel ikon">${k.ikon || ''}</div>`;
-      const fiyatIkon = k.fiyat === 'Başlangıç'
-        ? ''
-        : k.para === 'inci'
-        ? inciIkonHTML(16)
-        : k.para === 'sikke'
-        ? '🗡️'
-        : altinIkonHTML(16);
-      return `<button type="button" class="lp-vk" data-lp-market="${k.sekme}" style="--renk:${k.renk || '#f2cf7e'}">
-        ${gorsel}
-        <span class="lp-vk-kat">${k.baslik}</span>
-        ${k.kilit ? `<span class="lp-vk-kilit">🔒 ${k.kilit}</span>` : ''}
-        <span class="lp-vk-alt"><span><small>${k.etiket}</small><b>${k.ad}</b></span><span class="lp-vk-fiyat${k.para === 'inci' ? ' inci' : ''}">${fiyatIkon}<span>${k.fiyat}</span></span></span>
-      </button>`;
-    }).join('');
-    const html = `<div class="lp-vitrin-izgara">${kartlar}</div>
-      <div class="lp-vitrin-alt"><p>Bir rafa tıkla, Tüccar o malları önüne sersin.</p><button type="button" class="lp-market-btn" data-lp-market="gemiler">${altinIkonHTML(17)}<span>Tüm Malları Gör</span></button></div>`;
-    if (html === sonVitrinHtml) return; // gemi resmi gelene kadar her karede yeniden çizme
-    sonVitrinHtml = html;
-    vitrinEl.innerHTML = html;
+    const v = profil?.veri || {};
+    const tamir = profil?.tumGuverteleriTamirFiyati?.() || { gerekli: false, adet: 0, altin: 0, inci: 0 };
+    const kuzeyAcik = kuzeyAcikKontrol ? !!kuzeyAcikKontrol() : (profil?.kuzeyAcikMi?.() || !!v.kuzeyGirisGoruldu || aktifHaritaAl() === 'map2');
+    const cephane = v.cephane || {};
+    const ikmalListe = [
+      { id: 'demir', ad: 'Demir Gülle', adet: 1000, fiyat: 2000, para: 'altin', acik: true, stok: cephane.demir || 0, img: demirGulleImg, not: 'Standart top mühimmatı' },
+      { id: 'barut', ad: 'Kara Barut', adet: 1000, fiyat: 2500, para: 'altin', acik: true, stok: cephane.barut || 0, img: barutImg, not: '+%6 salvo hasarı & kor izi' },
+      { id: 'fici', ad: 'Deniz Mayını', adet: 10, fiyat: 240, para: 'altin', acik: true, stok: cephane.fici || 0, img: mayinIkonImg, not: 'Dümen suyuna alan hasarı' },
+      { id: 'kar', ad: 'Kar Güllesi', adet: 1000, fiyat: 30, para: 'inci', acik: kuzeyAcik, stok: cephane.kar || 0, img: karGulleImg, not: kuzeyAcik ? '+%8 buz hasarı & yavaşlatma' : 'Donmuş Kuzey açılınca açılır' }
+    ];
+
+    const tamirFiyatTxt = !tamir.gerekli
+      ? ''
+      : [tamir.altin > 0 ? paraMetinHTML(tamir.altin, 'altin', { boyut: 14 }) : '', tamir.inci > 0 ? paraMetinHTML(tamir.inci, 'inci', { boyut: 14 }) : ''].filter(Boolean).join(' + ');
+    const tamirYeter = tamir.gerekli && (v.altin || 0) >= tamir.altin && (v.inci || 0) >= tamir.inci;
+
+    vitrinEl.innerHTML = `
+      <div class="lt-govde">
+        <div class="lt-tamir-bant${tamir.gerekli ? ' hasarli' : ''}">
+          <div>
+            <b>🛡 Liman Güverte Bakımı</b>
+            <small>${tamir.gerekli ? `${tamir.adet} güvertenin dayanıklılığı azalmış — tek tıkla tamamını onar.` : 'Tüm kurulu güvertelerin dayanıklılığı tam durumda.'}</small>
+          </div>
+          ${tamir.gerekli
+            ? `<button type="button" class="lt-btn altin" data-lt-tamir="1" ${tamirYeter ? '' : 'disabled'}>Tümünü Onar · ${tamirFiyatTxt}</button>`
+            : `<span class="lt-tam-rozet">✓ Tam Sağlam</span>`}
+        </div>
+        <div class="lt-ikmal-grid">
+          ${ikmalListe.map(it => {
+            const ucret = profil?.marketFiyat ? profil.marketFiyat(it.fiyat) : it.fiyat;
+            const inciMi = it.para === 'inci';
+            const yeter = it.acik && (inciMi ? (v.inci || 0) >= ucret : (v.altin || 0) >= ucret);
+            return `<div class="lt-ikmal-kart${it.acik ? '' : ' kilitli'}">
+              <div class="lt-ikmal-ikon"><img src="${it.img}" alt="${it.ad}" draggable="false"></div>
+              <div class="lt-ikmal-bilgi">
+                <div class="lt-ikmal-ust"><b>${it.ad}</b><span class="lt-stok">Stok: ${it.stok.toLocaleString('tr-TR')}</span></div>
+                <small>${it.not}</small>
+                <div class="lt-ikmal-alt">
+                  <span class="lt-adet-etiket">+${it.adet.toLocaleString('tr-TR')} Adet</span>
+                  <button type="button" class="lt-btn ${inciMi ? 'inci' : 'altin'}" data-lt-ikmal="${it.id}" ${yeter ? '' : 'disabled'}>
+                    ${it.acik ? paraMetinHTML(ucret, it.para, { boyut: 14 }) : '🔒 Kilitli'}
+                  </button>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="lt-katalog-serit">
+        <span>Tersane Kataloğu:</span>
+        <div class="lt-katalog-btnler">
+          <button type="button" class="lt-kat-btn" data-lp-market="gemiler">⚓ Gemiler</button>
+          <button type="button" class="lt-kat-btn" data-lp-market="guverte">🛡 Güverteler</button>
+          <button type="button" class="lt-kat-btn" data-lp-market="yelken">★ Elit Yelkenler</button>
+          <button type="button" class="lt-kat-btn" data-lp-market="toplar">⚔ Toplar</button>
+          <button type="button" class="lt-kat-btn" data-lp-market="ihale">🔨 İhale</button>
+        </div>
+      </div>`;
+
+    vitrinEl.querySelector('[data-lt-tamir]')?.addEventListener('click', () => {
+      const r = profil?.tumGuverteleriTamirEt?.();
+      if (!r?.ok) { bildir?.(r?.hata || 'Onarım yapılamadı.', '#ff8478'); return; }
+      ekonomiGuncelle?.();
+      (sesSat || sesPanel)?.('panel');
+      bildir?.(`🛡 ${r.adet} güverte tamamen onarıldı!`, '#72ffb8');
+      ciz();
+    });
+
+    vitrinEl.querySelectorAll('[data-lt-ikmal]').forEach(b => b.addEventListener('click', () => {
+      const it = ikmalListe.find(x => x.id === b.dataset.ltIkmal);
+      if (!it || !it.acik) return;
+      const ucret = profil?.marketFiyat ? profil.marketFiyat(it.fiyat) : it.fiyat;
+      const inciMi = it.para === 'inci';
+      if (inciMi ? (v.inci || 0) < ucret : (v.altin || 0) < ucret) {
+        bildir?.(inciMi ? 'Yeterli İnci yok!' : 'Yeterli Altın yok!', '#ff8478');
+        return;
+      }
+      if (inciMi) profil.inciEkle(-ucret);
+      else profil.altinEkle(-ucret);
+      if (!v.cephane) v.cephane = {};
+      v.cephane[it.id] = (v.cephane[it.id] || 0) + it.adet;
+      profil.kaydet();
+      ekonomiGuncelle?.();
+      (sesSat || sesPanel)?.('panel');
+      bildir?.(`⚓ +${it.adet.toLocaleString('tr-TR')} ${it.ad} ikmal edildi!`, '#72ffb8');
+      ciz();
+    }));
+
     vitrinEl.querySelectorAll('[data-lp-market]').forEach(b => b.addEventListener('click', () => pencereAc(() => marketAc?.(b.dataset.lpMarket))));
   }
 

@@ -1175,11 +1175,13 @@ function pvpLiderEtiketleriYenile() {
 let egitim = null;
 const filoPanel = filoPanelKur({
   profil,
+  env,
   agAl: () => ag,
   gorunurKaptanlarAl: gorunurKaptanlariAl,
   digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); kralKatiliLonca.kapat(); kaptanProfil?.kapat?.(); ayarlarAcKapa(false); },
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); },
   aktifHaritaAl: () => aktifHaritaId,
+  oyuncuKonumAl: () => ({ x: oyuncu.x, z: oyuncu.z }),
   onKusatmaRota: (x, z, ad) => {
     hedef = new THREE.Vector3(x, 0, z);
     if (ag?.bagli) ag.rotaYolla(x, z, false);
@@ -1927,6 +1929,8 @@ ag = agKur({
   filoDavetGeldi: m => filoPanel.davetGeldi(m),
   filoListeGeldi: m => filoPanel.listeGeldi(m),
   filoBasvurOkGeldi: m => filoPanel.basvurOkGeldi(m),
+  filoIsaretGeldi: m => filoPanel.isaretGeldi(m),
+  filoSeferOdulOkGeldi: m => filoPanel.seferOdulOkGeldi(m),
   sohbetGeldi: m => sohbet.mesajGeldi(m),
   sohbetGecmisGeldi: m => sohbet.gecmisGeldi(m),
   sohbetCevrimiciGeldi: m => sohbet.cevrimiciGuncelle(m?.sayi),
@@ -2289,7 +2293,23 @@ function gemiKatalogTazele() {
 }
 function katalogKirliIsaretle() {
   katalogKirli = true;
-  if (tersane?.acik) gemiKatalogTazele();
+  if (tersane?.acik || limanPanel?.acik) gemiKatalogTazele();
+}
+function gemiCanliCiz(tuval, model, kamera) {
+  gemiPortre.canliModelCiz(
+    tuval,
+    model,
+    (boya, yelken) => {
+      govdeBoyaUygula(boya || gecerliAnaGemiBoyasiAl(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0]));
+      if (yelken) yelkenFloatUygula(yelken);
+      else if (env.takili.yelken) yelkenFloatUygula(env.takili.yelken);
+    },
+    dna => {
+      if (dna === '__geri__') gemiArmasiDegistir(ana, aktifArmaOpt || { yelkenStil: 'klasik' });
+      else gemiArmasiDegistir(ana, dna || { yelkenStil: 'klasik' });
+    },
+    kamera
+  );
 }
 glbGovdeHazirDinle(() => {
   portreTazeleIstek();
@@ -2570,6 +2590,7 @@ tersane = tersaneKur({
   vitrinAc: paketId => { tersane.acKapa(false); env.floatVitrinAc(paketId); },
   ekonomiGuncelle: () => ekonomiUiGuncelle(),
   gemiPortreleri: gemiKatalogPortreleri,
+  gemiCanliCiz,
   onAcildi: () => { if (katalogKirli) gemiKatalogTazele(); },
   onItemAlindi: id => { if (id === 'demir' || id === 'kar') egitim?.olay('gulle_alindi'); },
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik) || !!profil.veri.kuzeyGirisGoruldu || aktifHaritaId === 'map2'
@@ -2868,7 +2889,9 @@ const limanPanel = limanPanelKur({
   tersaneAc: () => { env.acKapa(false); skiller.acKapa(false); tersane.acKapa(true, 'gemiler'); },
   marketAc: sekme => { env.acKapa(false); skiller.acKapa(false); kaptanKart.kapat(); tersane.acKapa(true, sekme || 'gemiler'); },
   kazanAc: () => { kaptanKart.kazanAc(); },
-  tuccarVitrin: () => { if (katalogKirli) gemiKatalogTazele(); return tersane.vitrinOzet(); },
+  kralKatiliAc: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.loncaAcKapa(true); },
+  kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik),
+  sesSat: () => ses.satinAl(),
   gorevAc: (o) => { tersane.acKapa(false); env.acKapa(false); gorevVerici?.ac?.(o); },
   envanterAc: () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(true); },
   sesYukselt: agirMi => ses.topYukselt(agirMi),
@@ -3036,6 +3059,12 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); durumSimdiYolla(); },
   gemiPortreleri: gemiKatalogPortreleri,
   filoListesiAl: () => filoPanel.filolarAl(),
+  uzakOyuncularAl: () => uzakOyuncular,
+  onArananRota: (x, z, ad) => {
+    hedef = new THREE.Vector3(x, 0, z);
+    if (ag?.bagli) ag.rotaYolla(x, z, false);
+    ganimetBildir(`☠ Aranan kaptana rota çizildi: ${ad}`, '#ff8a7a');
+  },
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); durumSimdiYolla(); },
   bildir: ganimetBildir,
   ses
@@ -4814,6 +4843,7 @@ function batti(d, kritikSon = false) {
     }
   }
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
+  filoPanel.yerelSeferIlerlet(aktifHaritaId, d.s.tip === 'boss');
   egitim?.olay('npc_batir');
   const parca = haritaParcaBul(aktifHaritaId, d);
   if (parca) haritaParcaIsle(parca.id, parca.ad);
@@ -5959,7 +5989,7 @@ function adim(dt) {
   aaaCanHudGuncelle(dt);
   if (fr % 2 === 0) yonOklari();
   // Mini harita: yalnız istemcide, zaten gelen AOI verisinden çizilir (sunucuya 0 paket). FPS'ten bağımsız 10 Hz; sekme gizliyken çizmez.
-  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T, gorusYaricap: sisBas, tipiAktif: tipiDaralt, gecitAcik }); }
+  if (T - mhSonT >= 0.1 && !document.hidden) { mhSonT = T; miniharita.ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t: T, gorusYaricap: sisBas, tipiAktif: tipiDaralt, gecitAcik, benimFiloKisaltma: filoPanel.filoKisaltma, filoIsaretler: filoPanel.aktifIsaretlerAl() }); }
   if (bildirimSure > 0) bildirimSure -= dt;
   fpsOrt += ((1 / Math.max(.004, dt)) - fpsOrt) * .08;
   if (fr % 8 === 0) {

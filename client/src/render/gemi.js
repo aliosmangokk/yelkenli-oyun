@@ -561,7 +561,7 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
   });
 }
 
-function glbSahneAl(url) {
+export function glbSahneAl(url) {
   let p = GLB_GOVDE_CACHE.get(url);
   if (!p) {
     p = hazirlikIzle('model', new Promise((resolve, reject) => {

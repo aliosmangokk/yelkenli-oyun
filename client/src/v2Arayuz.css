@@ -972,6 +972,207 @@ html, body {
   border: 1px solid var(--v2-brass-hi);
   color: var(--v2-gold);
 }
+.ylk-track.gemi-track .ylk-kare {
+  aspect-ratio: 16 / 10;
+  background: radial-gradient(circle at 50% 35%, #113040, #050f16);
+}
+/* Market → Gemiler: Üstte Kompakt Fırtına Güvertesi 360° Hero Vitrin + Altta 5 Gemi Tam Sığar */
+.ter-gemi-duzen {
+  gap: 10px;
+}
+.ylk-track.gemi-track {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  padding: 2px 1px;
+}
+@media (max-width: 900px) {
+  .ylk-track.gemi-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.ylk-track.gemi-track .ylk-kart {
+  padding: 7px 8px 8px;
+}
+.ylk-track.gemi-track .ylk-kart-ust {
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+.ylk-track.gemi-track .ylk-ad {
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+.ylk-track.gemi-track .ylk-alt {
+  font-size: 10.5px;
+  margin-top: 2px;
+}
+.ter-gemi-hero {
+  display: grid;
+  grid-template-columns: minmax(260px, 326px) minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #0f2431 0%, #08151d 58%, #050d13 100%);
+  border: 1px solid var(--v2-brass-mid);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 234, 184, .18);
+}
+@media (max-width: 820px) {
+  .ter-gemi-hero { grid-template-columns: 1fr; }
+}
+.tgh-sahne {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: grab;
+  background: radial-gradient(circle at 50% 35%, #113040, #050f16);
+  border: 1.5px solid color-mix(in srgb, var(--renk, #e8c67c) 72%, var(--v2-brass));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 234, 184, .14);
+}
+.tgh-sahne:active {
+  cursor: grabbing;
+}
+.tgh-elit-rozet {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 4;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(5, 13, 19, .86);
+  border: 1px solid var(--v2-brass-hi);
+  color: var(--v2-gold);
+  font: 700 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .5px;
+}
+.tgh-bilgi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.tgh-baslik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--v2-brass-dim);
+}
+.tgh-baslik h3 {
+  margin: 0;
+  font: 700 17.5px/1.1 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+  letter-spacing: .25px;
+}
+.tgh-sinif {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(5, 13, 19, .82);
+  border: 1px solid var(--v2-brass);
+  color: var(--v2-gold-dim);
+  font: 700 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.tgh-ozet {
+  margin: 0;
+  font: 500 11.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+}
+.tgh-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 820px) {
+  .tgh-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tgh-stat {
+  padding: 7px 9px;
+  border-radius: 5px;
+  background: rgba(5, 13, 19, .78);
+  border: 1px solid var(--v2-brass-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tgh-stat span {
+  font: 700 10px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .45px;
+  color: var(--v2-gold-dim);
+}
+.tgh-stat b {
+  font: 700 13.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink);
+  font-variant-numeric: tabular-nums;
+}
+.tgh-stat small {
+  font: 500 10.5px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+}
+.tgh-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--v2-brass-dim);
+}
+.tgh-durum {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font: 700 12.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink);
+}
+.tgh-durum span {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .45px;
+  color: var(--v2-gold-dim);
+}
+.tgh-durum.ok { color: var(--v2-ok); }
+.tgh-durum.inci { color: var(--v2-pearl); }
+.tgh-btn {
+  min-width: 170px;
+  padding: 8px 16px;
+  font: 700 12.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.gemi-canli-yedek,
+.gemi-canli-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gemi-canli-yedek {
+  object-fit: cover;
+  pointer-events: none;
+}
+.gemi-canli-cv {
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.gemi-canli-cv.aktif {
+  opacity: 1;
+}
+.gemi-360-ipucu {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  padding: 4px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+  background: rgba(5, 13, 19, .86);
+  border: 1px solid var(--v2-brass);
+  color: var(--v2-gold);
+  font: 700 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .3px;
+}
 .ylk-detay-bas b { color: var(--v2-gold); }
 .ylk-detay-ozet { color: var(--v2-ink); }
 .ylk-detay-sag,
@@ -1241,6 +1442,351 @@ html, body {
   color: #fff4d8;
   box-shadow: 0 8px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 224, 166, .34);
 }
+/* Liman Tüccarı — Alım · Satım & Hızlı İkmal Tezgâhı (Fırtına Güvertesi · Sıfır Tekrar) */
+#liman-panel-overlay.npc-tuccar #liman-panel-kutu {
+  width: min(1100px, 95vw);
+}
+#liman-panel-overlay.npc-tuccar .lp-vitrin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px 16px;
+}
+.lt-sekmeler {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lt-tab {
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--v2-brass-dim);
+  background: rgba(6, 16, 23, .88);
+  color: var(--v2-ink-dim);
+  font: 700 13px/1.1 var(--v1-serif, Georgia, serif);
+  letter-spacing: .3px;
+  transition: border-color .14s, color .14s, background .14s;
+}
+.lt-tab:hover {
+  border-color: var(--v2-brass-hi);
+  color: var(--v2-ink);
+  background: rgba(14, 34, 46, .92);
+}
+.lt-tab.aktif {
+  border-color: var(--v2-brass-hi);
+  background: linear-gradient(180deg, #18374a 0%, #0c1f2b 100%);
+  color: var(--v2-gold);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .22);
+}
+.lt-ust-aks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.lt-ozet-not {
+  font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+}
+.lt-toplu-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass-hi);
+  background: var(--v2-cta-gold);
+  color: #fff6dc;
+  font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lt-toplu-btn:disabled {
+  opacity: .42;
+  cursor: default;
+  background: #101c24;
+  border-color: var(--v2-brass-dim);
+  color: var(--v2-ink-dim);
+}
+.lt-satis-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.lt-sat-kart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.lt-sat-kart:hover {
+  border-color: var(--v2-brass);
+  background: var(--v2-card-hi);
+}
+.lt-sat-kart.inci {
+  border-color: rgba(126, 228, 255, .36);
+}
+.lt-sat-ikon {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--v2-brass);
+  background: #050c12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lt-sat-ikon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lt-sat-adet {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(5, 13, 19, .92);
+  border: 1px solid var(--v2-brass);
+  color: var(--v2-gold);
+  font: 700 10.5px/1.1 -apple-system, sans-serif;
+}
+.lt-sat-bilgi {
+  flex: 1;
+  min-width: 0;
+}
+.lt-sat-ad {
+  font: 700 13.5px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.lt-sat-oz {
+  font: 700 11px/1 -apple-system, sans-serif;
+  color: var(--v2-ok);
+  margin-left: 5px;
+}
+.lt-sat-detay {
+  margin-top: 3px;
+  font: 500 11.5px/1.35 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.lt-sat-aks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lt-sat-bedel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 12.5px/1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+}
+.lt-sat-bedel small {
+  color: var(--v2-ink-dim);
+  font-weight: 500;
+}
+.lt-sat-btnler {
+  display: flex;
+  gap: 6px;
+}
+.lt-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass);
+  background: var(--v2-bar);
+  color: var(--v2-gold);
+  font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lt-btn:hover:not(:disabled) {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+  color: #fff6dc;
+}
+.lt-btn.altin {
+  background: var(--v2-cta);
+  border-color: var(--v2-brass-hi);
+  color: #fff4d8;
+}
+.lt-btn.inci {
+  background: var(--v2-cta-pearl);
+  border-color: var(--v2-pearl);
+  color: #e4f9ff;
+}
+.lt-btn:disabled {
+  opacity: .42;
+  cursor: default;
+}
+.lt-bos {
+  padding: 28px 18px;
+  text-align: center;
+  border-radius: 7px;
+  background: rgba(5, 13, 19, .68);
+  border: 1px dashed var(--v2-brass-dim);
+  color: var(--v2-ink-dim);
+  font: 500 12.5px/1.5 -apple-system, sans-serif;
+}
+.lt-tamir-bant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 11px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.lt-tamir-bant.hasarli {
+  border-color: var(--v2-brass-hi);
+  background: linear-gradient(180deg, #162e3c, #091720);
+}
+.lt-tamir-bant b {
+  display: block;
+  font: 700 13.5px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.lt-tamir-bant small {
+  display: block;
+  margin-top: 3px;
+  font: 500 12px/1.3 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.lt-tam-rozet {
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(16, 48, 38, .75);
+  border: 1px solid rgba(114, 219, 168, .55);
+  color: var(--v2-ok);
+  font: 700 11.5px/1 -apple-system, sans-serif;
+}
+.lt-ikmal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lt-ikmal-kart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.lt-ikmal-kart:hover:not(.kilitli) {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+}
+.lt-ikmal-kart.kilitli {
+  opacity: .56;
+}
+.lt-ikmal-ikon {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--v2-brass);
+  background: #050c12;
+}
+.lt-ikmal-ikon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lt-ikmal-bilgi {
+  flex: 1;
+  min-width: 0;
+}
+.lt-ikmal-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lt-ikmal-ust b {
+  font: 700 13.5px/1.15 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.lt-stok {
+  font: 700 11px/1 -apple-system, sans-serif;
+  color: var(--v2-pearl);
+  font-variant-numeric: tabular-nums;
+}
+.lt-ikmal-bilgi small {
+  display: block;
+  margin-top: 3px;
+  font: 500 11.5px/1.3 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.lt-ikmal-alt {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lt-adet-etiket {
+  font: 700 11.5px/1 -apple-system, sans-serif;
+  color: var(--v2-ok);
+}
+.lt-katalog-serit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 11px;
+  border-top: 1px solid var(--v2-brass-dim);
+}
+.lt-katalog-serit > span {
+  font: 700 11.5px/1 -apple-system, sans-serif;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--v2-gold-dim);
+}
+.lt-katalog-btnler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lt-kat-btn {
+  cursor: pointer;
+  padding: 6px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass);
+  background: var(--v2-bar);
+  color: var(--v2-gold);
+  font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.lt-kat-btn:hover {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+  color: #fff6dc;
+}
 .lp-kart {
   background: var(--v2-card);
   border: 1px solid var(--v2-brass-dim);
@@ -1351,6 +1897,433 @@ html, body {
   background: rgba(16, 36, 48, .86);
   color: var(--v2-gold);
 }
+.kkl-tablo-pencere {
+  width: min(860px, 95vw);
+}
+.kkl-sade-tablo td,
+.kkl-sade-tablo th {
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 9px 12px;
+}
+.kkl-isim-hucre.kkl-tek-satir {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+/* Aile İtibarları & Filo Sıralaması — birebir aynı dengeli 28px arma yüksekliği */
+.kkl-aile-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid var(--v2-brass);
+  background: #061016;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.kkl-aile-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kkl-filo-arma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.kkl-filo-arma .fa {
+  width: 40px;
+  height: 28px;
+  display: block;
+}
+.kkl-it-rozet {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font: 700 11.5px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.kkl-it-rozet.dost {
+  background: rgba(16, 56, 40, .65);
+  border: 1px solid rgba(114, 219, 168, .55);
+  color: var(--v2-ok);
+}
+.kkl-it-rozet.dusman {
+  background: rgba(96, 24, 20, .55);
+  border: 1px solid rgba(232, 111, 94, .55);
+  color: #ff9a8a;
+}
+.kkl-it-rozet.ateskes {
+  background: rgba(24, 46, 62, .55);
+  border: 1px solid var(--v2-brass-dim);
+  color: var(--v2-gold);
+}
+.kkl-it-rozet.dusman-buz {
+  background: rgba(14, 52, 74, .6);
+  border: 1px solid rgba(126, 228, 255, .48);
+  color: var(--v2-pearl);
+}
+.kkl-aktif-cephane {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(14, 46, 36, .65);
+  border: 1px solid rgba(114, 219, 168, .48);
+  color: #dcffef;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ============================================================================
+   10c) KRAL KATİLİ LONCASI — GENİŞ FIRTINA GÜVERTESİ KARABORSA & ARANIYOR!
+   ============================================================================ */
+#kkl-lonca-modal .kkl-genis-pencere {
+  width: min(1020px, 95vw);
+  max-height: 88vh;
+  padding: 18px 22px 20px;
+}
+.kkl-lonca-ust {
+  padding-bottom: 12px;
+}
+.kkl-lonca-kimlik {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.kkl-portre-halka {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid var(--v2-brass-hi);
+  background: #060e14;
+  box-shadow: 0 0 0 2px #050d13, 0 6px 16px rgba(0, 0, 0, .75);
+}
+.kkl-portre-halka img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  display: block;
+}
+.kkl-sekmeler {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--v2-brass-dim);
+}
+.kkl-hero-gemi {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #1a1218 0%, #0b1620 58%, #050d13 100%);
+  border: 1px solid rgba(232, 111, 94, .44);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 224, 180, .14);
+}
+@media (max-width: 780px) {
+  .kkl-hero-gemi { grid-template-columns: 1fr; }
+}
+.kkl-hero-sahne {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid rgba(232, 111, 94, .58);
+  background: #050d13;
+}
+.kkl-hero-sahne > img:first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kkl-hero-flama {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid var(--v2-brass-hi);
+  background: #050d13;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .82);
+}
+.kkl-hero-rozet {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(52, 12, 12, .88);
+  border: 1px solid rgba(232, 111, 94, .7);
+  color: #ffd8be;
+  font: 700 10px/1 -apple-system, sans-serif;
+  letter-spacing: .5px;
+}
+.kkl-hero-bilgi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.kkl-hero-bas h3 {
+  margin: 0 0 4px;
+  font: 700 18px/1.15 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.kkl-hero-bas p {
+  margin: 0;
+  font: 500 12px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.kkl-hero-statlar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 720px) {
+  .kkl-hero-statlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kkl-hero-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--v2-brass-dim);
+}
+.kkl-hero-bedel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 13px/1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+}
+.kkl-hero-btn {
+  min-width: 170px;
+  padding: 9px 16px;
+}
+.kkl-pazar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 780px) {
+  .kkl-pazar-grid { grid-template-columns: 1fr; }
+}
+.kkl-pazar-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.kkl-pazar-kart:hover {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+}
+.kkl-pazar-ust {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.kkl-pazar-ust .kkl-ikon {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--v2-brass);
+  background: #050c12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kkl-pazar-ust .kkl-ikon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kkl-kart-etiket {
+  display: block;
+  margin-top: 3px;
+  font: 700 11px/1.15 -apple-system, sans-serif;
+  color: var(--v2-ok);
+}
+.kkl-pazar-kart .kkl-kart-aciklama {
+  margin: 0;
+  flex: 1;
+  font: 500 12px/1.45 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.kkl-tam-btn {
+  width: 100%;
+  padding: 9px 12px;
+}
+
+/* Aranıyor! (Ödül Avı Panosu) */
+.kkl-ar-serit {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .kkl-ar-serit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kkl-ar-bilgi {
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(64, 18, 18, .62), rgba(9, 20, 28, .92));
+  border: 1px solid rgba(232, 111, 94, .46);
+}
+.kkl-ar-bilgi b {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 14px/1.15 var(--v1-serif, Georgia, serif);
+  color: #ffb8a8;
+}
+.kkl-ar-bilgi span {
+  font: 500 12px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.kkl-aranan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+@media (max-width: 820px) {
+  .kkl-aranan-grid { grid-template-columns: 1fr; }
+}
+.kkl-aranan-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.kkl-aranan-kart.yuksek {
+  border-color: rgba(232, 111, 94, .65);
+  background: linear-gradient(180deg, #1d1216 0%, #09131a 100%);
+}
+.kkl-ar-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kkl-ar-damga {
+  font: 800 10px/1 -apple-system, sans-serif;
+  letter-spacing: .8px;
+  color: #ff8e7c;
+}
+.kkl-ar-etiket {
+  padding: 3px 7px;
+  border-radius: 4px;
+  font: 700 10.5px/1 -apple-system, sans-serif;
+}
+.kkl-ar-etiket.kanunsuz {
+  background: rgba(128, 22, 18, .75);
+  border: 1px solid #ff6b5e;
+  color: #ffe2dc;
+}
+.kkl-ar-etiket.lider {
+  background: rgba(154, 108, 30, .35);
+  border: 1px solid var(--v2-brass-hi);
+  color: var(--v2-gold);
+}
+.kkl-ar-etiket.seri {
+  background: rgba(112, 34, 24, .55);
+  border: 1px solid rgba(232, 111, 94, .62);
+  color: #ffccb8;
+}
+.kkl-ar-etiket.avci {
+  background: rgba(16, 42, 56, .7);
+  border: 1px solid var(--v2-brass-dim);
+  color: var(--v2-ink-dim);
+}
+.kkl-ar-kimlik b {
+  font: 700 15px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.kkl-ar-filo {
+  margin-left: 5px;
+  font: 700 11.5px/1 -apple-system, sans-serif;
+  color: var(--v2-pearl);
+}
+.kkl-ar-kimlik small {
+  display: block;
+  margin-top: 3px;
+  font: 600 11.5px/1 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.kkl-ar-odul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 8px 9px;
+  border-radius: 5px;
+  background: rgba(5, 13, 19, .8);
+  border: 1px solid var(--v2-brass-dim);
+}
+.kkl-ar-odul span {
+  display: block;
+  font: 600 10px/1 -apple-system, sans-serif;
+  text-transform: uppercase;
+  color: var(--v2-gold-dim);
+  margin-bottom: 3px;
+}
+.kkl-ar-odul b {
+  font: 700 12.5px/1.1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+}
+.kkl-ar-alt {
+  margin-top: auto;
+}
+.kkl-ar-rota {
+  width: 100%;
+  padding: 8px 10px;
+}
+.kkl-ar-bos {
+  grid-column: 1 / -1;
+  padding: 28px 18px;
+  text-align: center;
+  border-radius: 7px;
+  background: rgba(5, 13, 19, .72);
+  border: 1px dashed var(--v2-brass-dim);
+}
+.kkl-ar-bos b {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 14px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.kkl-ar-bos span {
+  font: 500 12px/1.45 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
 .kkl-btn,
 .ym-onay-btn,
 .ego-al-btn,
@@ -1371,6 +2344,648 @@ html, body {
 .fp-alanlar input:focus,
 .fp-basvuru-girdi:focus {
   border-color: var(--v2-brass-hi);
+}
+
+/* ============================================================================
+   10b) FİLO PANELİ — GENİŞ FIRTINA GÜVERTESİ DÜZENİ & HIZLI İŞARET BAYRAKLARI
+   ============================================================================ */
+#filo-modal .fp-genis-pencere {
+  width: min(1040px, 95vw);
+  max-height: 88vh;
+  padding: 18px 22px 20px;
+}
+#filo-modal .fp-ust {
+  padding-bottom: 12px;
+  margin-bottom: 2px;
+}
+.fp-baslik-kisa {
+  font: 700 14px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-brass-hi);
+  margin-left: 6px;
+}
+#filo-modal .fp-sekmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--v2-brass-dim);
+}
+#filo-modal .fp-tab {
+  padding: 9px 15px;
+  font: 700 12.5px/1 var(--v1-serif, Georgia, serif);
+}
+#filo-modal .fp-serit {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#filo-modal .fp-serit.fp-serit-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  #filo-modal .fp-serit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fp-duyuru-band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #122938 0%, #091720 100%);
+  border: 1px solid var(--v2-brass);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .16);
+}
+.fp-duyuru-etiket {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(5, 13, 19, .85);
+  border: 1px solid var(--v2-brass-mid);
+  color: var(--v2-gold);
+  font: 800 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .6px;
+}
+.fp-duyuru-metin {
+  flex: 1;
+  min-width: 0;
+  font: 500 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink);
+}
+.fp-duyuru-metin .bos { color: var(--v2-ink-dim); font-style: italic; }
+.fp-duyuru-metin small { margin-left: 8px; color: var(--v2-gold-dim); font-size: 11.5px; }
+.fp-mini-btn {
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass);
+  background: var(--v2-bar);
+  color: var(--v2-gold);
+  font: 700 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.fp-mini-btn:hover:not(:disabled),
+.fp-mini-btn.aktif {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+  color: #fff6dc;
+}
+.fp-mini-btn:disabled { opacity: .4; cursor: default; }
+
+.fp-iki-sutun {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .fp-iki-sutun { grid-template-columns: 1fr; }
+}
+.fp-sutun-yan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fp-yan-kutu {
+  padding: 13px 14px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.fp-yan-kutu.tehlike {
+  border-color: rgba(232, 111, 94, .42);
+}
+.fp-bolum-bas {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--v2-brass-dim);
+}
+.fp-bolum-bas b {
+  font: 700 13.5px/1.15 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-bolum-bas span {
+  font: 500 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+}
+.fp-rutbe {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font: 700 11px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.fp-rutbe.reis {
+  background: rgba(154, 108, 30, .28);
+  border: 1px solid var(--v2-brass-hi);
+  color: var(--v2-gold);
+}
+.fp-rutbe.subay {
+  background: rgba(24, 96, 128, .32);
+  border: 1px solid rgba(126, 228, 255, .6);
+  color: var(--v2-pearl);
+}
+.fp-rutbe.kaptan {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--v2-brass-dim);
+  color: var(--v2-ink-dim);
+}
+.fp-bonus-ok { color: var(--v2-ok); font-weight: 600; font-size: 11.5px; }
+.fp-uye-aks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fp-bas-not {
+  display: block;
+  margin-top: 2px;
+  color: var(--v2-ink-dim);
+  font-size: 11px;
+}
+
+.fp-isaret-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fp-isaret-btn {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #102431, #07131a);
+  border: 1px solid color-mix(in srgb, var(--fib-r, #e8c67c) 52%, transparent);
+  color: var(--v2-ink);
+  font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: transform .12s, border-color .14s, background .14s;
+}
+.fp-isaret-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--fib-r, var(--v2-brass-hi));
+  background: var(--v2-card-hi);
+  color: #fff;
+}
+
+/* Haftalık Filo Seferi */
+.fp-sefer-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 18px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #112837 0%, #08151d 68%, #050d13 100%);
+  border: 1px solid var(--v2-brass-mid);
+}
+@media (max-width: 780px) {
+  .fp-sefer-banner { flex-direction: column; align-items: stretch; }
+}
+.fp-sefer-etiket {
+  font: 800 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .8px;
+  color: var(--v2-pearl);
+  margin-bottom: 5px;
+}
+.fp-sefer-banner h3 {
+  margin: 0 0 6px;
+  font: 700 17px/1.15 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-sefer-banner p {
+  margin: 0;
+  font: 500 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+  max-width: 560px;
+}
+.fp-sefer-buyuk {
+  flex-shrink: 0;
+  min-width: 230px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  background: rgba(5, 13, 19, .82);
+  border: 1px solid var(--v2-brass);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+.fp-sefer-buyuk small {
+  font: 700 11px/1 -apple-system, sans-serif;
+  color: var(--v2-gold-dim);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.fp-sefer-buyuk-odul {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 13px/1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+}
+.fp-sefer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 820px) {
+  .fp-sefer-grid { grid-template-columns: 1fr; }
+}
+.fp-sefer-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.fp-sefer-kart.bitti {
+  border-color: rgba(114, 219, 168, .62);
+  background: linear-gradient(180deg, #0e2824 0%, #07141a 100%);
+}
+.fp-sefer-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fp-sefer-no {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(5, 13, 19, .86);
+  border: 1px solid var(--v2-brass);
+  color: var(--v2-gold);
+  font: 700 10.5px/1.2 -apple-system, sans-serif;
+}
+.fp-sefer-harita {
+  font: 700 11px/1 -apple-system, sans-serif;
+  color: var(--v2-pearl);
+}
+.fp-sefer-kart h4 {
+  margin: 0;
+  font: 700 14.5px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-sefer-kart p {
+  margin: 0;
+  font: 500 12px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+  flex: 1;
+}
+.fp-sefer-bar-sar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fp-sefer-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--v2-bg0);
+  border: 1px solid var(--v2-brass-dim);
+  overflow: hidden;
+}
+.fp-sefer-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #b88730, #72dba8);
+  transition: width .25s ease;
+}
+.fp-sefer-bar-sar b {
+  font: 700 12px/1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+  font-variant-numeric: tabular-nums;
+}
+.fp-sefer-odul {
+  padding-top: 7px;
+  border-top: 1px solid var(--v2-brass-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font: 600 12px/1.2 -apple-system, sans-serif;
+  color: var(--v2-ink);
+}
+.fp-sefer-odul small { color: var(--v2-gold-dim); font-size: 11px; }
+.fp-sefer-aks { margin-top: 4px; }
+.fp-odul-btn {
+  width: 100%;
+  padding: 8px 12px;
+  font: 700 12px/1 -apple-system, sans-serif;
+}
+
+/* Yönetim, Filtre, Kurma & Kuşatma */
+.fp-yonetim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .fp-yonetim-grid { grid-template-columns: 1fr; }
+}
+.fp-vergi-satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.fp-vergi-btn {
+  cursor: pointer;
+  min-width: 48px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass-dim);
+  background: var(--v2-bg0);
+  color: var(--v2-ink-dim);
+  font: 700 12.5px/1 -apple-system, sans-serif;
+}
+.fp-vergi-btn.aktif {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-cta-gold);
+  color: #fff6dc;
+}
+.fp-vergi-btn:disabled { opacity: .45; cursor: default; }
+.fp-pasif-alan { opacity: .48; pointer-events: none; }
+.fp-filtre-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.fp-liste-duyuru {
+  margin-top: 5px;
+  font: italic 500 11.5px/1.35 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold-dim);
+}
+.fp-kural-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .fp-kural-grid { grid-template-columns: 1fr; }
+}
+.fp-kural-kutu {
+  padding: 11px 12px;
+  border-radius: 6px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.fp-kural-kutu b {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 12.5px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-kural-kutu span {
+  font: 500 11.5px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.fp-kusatma-bant {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass);
+  font: 500 12px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink);
+}
+/* Filo Kaçakçısı (1+ Ada · 10+ Gün Hakimiyet Özel Tezgâhı) */
+.fp-kac-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #122430 0%, #08141c 68%, #050d13 100%);
+  border: 1px solid var(--v2-brass);
+}
+.fp-kac-banner.acik {
+  border-color: rgba(114, 219, 168, .55);
+  background: linear-gradient(145deg, #0f2c28 0%, #08151d 68%, #050d13 100%);
+}
+.fp-kac-banner h3 {
+  margin: 0 0 4px;
+  font: 700 16px/1.15 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-kac-banner p {
+  margin: 0;
+  font: 500 12px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.fp-kac-hakim {
+  flex-shrink: 0;
+  min-width: 175px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: rgba(5, 13, 19, .84);
+  border: 1px solid var(--v2-brass-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.fp-kac-hakim small {
+  font: 700 10.5px/1 -apple-system, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--v2-gold-dim);
+}
+.fp-kac-hakim b {
+  font: 700 14px/1 -apple-system, sans-serif;
+  color: var(--v2-gold);
+}
+.fp-kac-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .fp-kac-grid { grid-template-columns: 1fr; }
+}
+.fp-kac-kart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--v2-card);
+  border: 1px solid var(--v2-brass-dim);
+}
+.fp-kac-kart:hover:not(.kilitli) {
+  border-color: var(--v2-brass-hi);
+  background: var(--v2-card-hi);
+}
+.fp-kac-kart.kidemli {
+  border-color: rgba(232, 198, 124, .38);
+}
+.fp-kac-kart.kilitli {
+  opacity: .68;
+}
+.fp-kac-ust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fp-kac-ikon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid var(--v2-brass);
+  background: #050c12;
+}
+.fp-kac-ikon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.fp-kac-bas {
+  flex: 1;
+  min-width: 0;
+}
+.fp-kac-ad {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fp-kac-ad b {
+  font: 700 13px/1.2 var(--v1-serif, Georgia, serif);
+  color: var(--v2-gold);
+}
+.fp-kac-rozet {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(154, 108, 30, .28);
+  border: 1px solid var(--v2-brass-hi);
+  color: var(--v2-gold);
+  font: 700 10px/1 -apple-system, sans-serif;
+}
+.fp-kac-ozet {
+  margin-top: 3px;
+  font: 700 11.5px/1.25 -apple-system, sans-serif;
+  color: var(--v2-ok);
+}
+.fp-kac-not {
+  margin: 0;
+  flex: 1;
+  font: 500 11.5px/1.4 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+.fp-kac-alt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--v2-brass-dim);
+}
+.fp-kac-limit {
+  font: 600 11px/1 -apple-system, sans-serif;
+  color: var(--v2-ink-dim);
+}
+
+/* Denizde Tek Tıkla Hızlı İşaret Bayrakları HUD Çubuğu */
+#filo-isaret-bar {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 12;
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--v2-panel);
+  border: 1px solid var(--v2-brass);
+  box-shadow: var(--v2-shadow-hud);
+}
+#filo-isaret-bar.acik { display: flex; }
+body.liman-acik #filo-isaret-bar { display: none; }
+.fib-etiket {
+  font: 800 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .5px;
+  padding-right: 4px;
+  border-right: 1px solid var(--v2-brass-dim);
+}
+.fib-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--fib-r, #e8c67c) 46%, transparent);
+  background: var(--v2-bar);
+  color: var(--v2-ink);
+  font: 700 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: border-color .14s, background .14s;
+}
+.fib-btn:hover:not(:disabled) {
+  border-color: var(--fib-r, var(--v2-brass-hi));
+  background: var(--v2-card-hi);
+  color: #fff;
+}
+.fib-btn:disabled { opacity: .45; cursor: default; }
+
+#filo-isaret-uyari {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--v2-panel);
+  border: 1.5px solid var(--fib-r, var(--v2-brass-hi));
+  box-shadow: var(--v2-shadow-modal);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+#filo-isaret-uyari.acik {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.fiu-ikon { font-size: 20px; line-height: 1; }
+.fiu-ust {
+  font: 700 12.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-gold);
+}
+.fiu-alt {
+  margin-top: 2px;
+  font: 500 11.5px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink-dim);
+}
+.fiu-rota {
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--v2-brass-hi);
+  background: var(--v2-cta-gold);
+  color: #fff6dc;
+  font: 700 11.5px/1 -apple-system, sans-serif;
 }
 
 /* Yemin seçimi & Kaptan profili */

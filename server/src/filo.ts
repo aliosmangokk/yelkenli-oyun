@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { FILO_MAX_UYE, filoAdTemizle, filoBilgiHatasi, filoRenkDogrula, filoVergiTemizle, kisaltmaTemizle } from '../../shared/filo.js';
+import {
+  FILO_MAX_UYE, FILO_MAX_SUBAY, FILO_SEFER_AYAKLAR, FILO_SEFER_BUYUK_ODUL,
+  filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle, filoHaftaAnahtari,
+  filoRenkDogrula, filoSeferHaritaUygunMu, filoSeferTemizle,
+  filoSubaylarTemizle, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
+} from '../../shared/filo.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 
 // Filolar tüm haritaların (odaların) ortak kaydıdır. Oyuncu hesabı olmadığı için üye, tarayıcısındaki gizli
@@ -13,7 +18,25 @@ const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(file
 
 export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean }
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
-export interface Filo { id: string; ad: string; kisaltma: string; renk: string; kurucu: string; reis: string; surum: number; geriYuklendi: boolean; vergiOran?: number; hazineAltin?: number; uyeler: FiloUye[]; basvurular?: FiloBasvuru[] }
+export interface Filo {
+  id: string;
+  ad: string;
+  kisaltma: string;
+  renk: string;
+  kurucu: string;
+  reis: string;
+  subaylar?: string[];
+  duyuru?: string;
+  duyuruYazan?: string;
+  duyuruZaman?: number;
+  sefer?: any;
+  surum: number;
+  geriYuklendi: boolean;
+  vergiOran?: number;
+  hazineAltin?: number;
+  uyeler: FiloUye[];
+  basvurular?: FiloBasvuru[];
+}
 
 const filolar = new Map<string, Filo>();
 const uyeFilo = new Map<string, string>();
@@ -33,6 +56,11 @@ function ekle(f: Filo) {
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
   f.vergiOran = filoVergiTemizle(f.vergiOran);
   f.hazineAltin = Math.max(0, Math.round(Number(f.hazineAltin) || 0));
+  f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+  f.duyuru = filoDuyuruTemizle(f.duyuru || '');
+  f.duyuruYazan = String(f.duyuruYazan || '').slice(0, 20);
+  f.duyuruZaman = Math.max(0, Number(f.duyuruZaman) || 0);
+  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length);
   filolar.set(f.id, f);
   for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
 }
@@ -47,6 +75,10 @@ function varsayilanFiloKontrol() {
     renk: '#d4a756',
     kurucu: 'npc_rodrigo_0001',
     reis: 'npc_rodrigo_0001',
+    subaylar: [],
+    duyuru: 'Yeni kaptanlar hoş geldi! Haftalık sefere katılıp tüm denizlerde sancağımızı dalgalandırın.',
+    duyuruYazan: 'Amiral Rodrigo',
+    duyuruZaman: Date.now(),
     surum: 1,
     geriYuklendi: false,
     uyeler: [{ no: 'npc_rodrigo_0001', ad: 'Amiral Rodrigo', gun: bugun(), onayli: true }],
@@ -92,7 +124,24 @@ function kopyadanYukle(no: string, k: any) {
   if (!uyeler.some(u => u.no === no)) return;
   for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
   const reis = uyeler.some(u => u.no === k.reis) ? k.reis : uyeler[0].no;
-  ekle({ id: k.id, ad, kisaltma, renk: filoRenkDogrula(k.renk), kurucu: String(k.kurucu || '').slice(0, 16), reis, surum, geriYuklendi: true, vergiOran: filoVergiTemizle(k.vergiOran), hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)), uyeler });
+  ekle({
+    id: k.id,
+    ad,
+    kisaltma,
+    renk: filoRenkDogrula(k.renk),
+    kurucu: String(k.kurucu || '').slice(0, 16),
+    reis,
+    subaylar: filoSubaylarTemizle(k.subaylar, uyeler, reis),
+    duyuru: filoDuyuruTemizle(k.duyuru || ''),
+    duyuruYazan: String(k.duyuruYazan || '').slice(0, 20),
+    duyuruZaman: Math.max(0, Number(k.duyuruZaman) || 0),
+    sefer: filoSeferTemizle(k.sefer, uyeler.length),
+    surum,
+    geriYuklendi: true,
+    vergiOran: filoVergiTemizle(k.vergiOran),
+    hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)),
+    uyeler
+  });
 }
 
 /** Girişte çağrılır: gerekirse kopyadan geri kurar, üyeyi bugün aktif sayar. */
@@ -107,6 +156,7 @@ export function filoGiris(no: string, ad: string, kopya: any): Filo | null {
   u.onayli = true;
   u.ad = ad;
   u.gun = bugun();
+  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length);
   kaydet();
   return f;
 }
@@ -131,8 +181,22 @@ export function filoKur(no: string, kaptanAd: string, veri: any): { filo?: Filo;
     if (f.kisaltma === kisaltma) return { hata: `${kisaltma} kısaltması alınmış, başka bir tane seç.` };
   }
   const filo: Filo = {
-    id: 'f_' + randomBytes(6).toString('hex'), ad, kisaltma, renk: filoRenkDogrula(veri?.renk), kurucu: no, reis: no,
-    surum: 1, geriYuklendi: false, vergiOran: 0, hazineAltin: 0, uyeler: [{ no, ad: kaptanAd, gun: bugun(), onayli: true }]
+    id: 'f_' + randomBytes(6).toString('hex'),
+    ad,
+    kisaltma,
+    renk: filoRenkDogrula(veri?.renk),
+    kurucu: no,
+    reis: no,
+    subaylar: [],
+    duyuru: '',
+    duyuruYazan: '',
+    duyuruZaman: 0,
+    sefer: filoSeferTemizle(null, 1),
+    surum: 1,
+    geriYuklendi: false,
+    vergiOran: 0,
+    hazineAltin: 0,
+    uyeler: [{ no, ad: kaptanAd, gun: bugun(), onayli: true }]
   };
   ekle(filo);
   kaydet();
@@ -151,17 +215,52 @@ export function filoyaKatil(filoId: string, no: string, ad: string): { filo?: Fi
   return { filo };
 }
 
-/** Ayrılma ve çıkarılma. Reis ayrılırsa sancak en eski üyeye geçer; son üye ayrılınca filo dağılır. */
+/** Ayrılma ve çıkarılma. Reis ayrılırsa sancak önce en eski Subaya, yoksa en eski üyeye geçer; son üye ayrılınca filo dağılır. */
 export function filodanCikar(no: string): Filo | null {
   const f = filoBul(no);
   if (!f) return null;
   f.uyeler = f.uyeler.filter(u => u.no !== no);
+  f.subaylar = filoSubaylarTemizle((f.subaylar || []).filter(s => s !== no), f.uyeler, f.reis);
   uyeFilo.delete(no);
   f.surum++;
   if (!f.uyeler.length) { filolar.delete(f.id); dagilan.add(f.id); }
-  else if (f.reis === no) f.reis = f.uyeler[0].no;
+  else if (f.reis === no) {
+    const devirSubay = (f.subaylar || []).find(s => f.uyeler.some(u => u.no === s));
+    f.reis = devirSubay || f.uyeler[0].no;
+    f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+  }
   kaydet();
   return f;
+}
+
+export function filoSubayDegistir(reisNo: string, hedefNo: string, subayYap: boolean): { filo?: Filo; hedefAd?: string; hata?: string } {
+  const f = filoBul(reisNo);
+  if (!f || f.reis !== reisNo) return { hata: 'Sadece Sancak Reisi Subay atayabilir.' };
+  if (!hedefNo || hedefNo === reisNo) return { hata: 'Geçersiz üye.' };
+  const uye = f.uyeler.find(u => u.no === hedefNo);
+  if (!uye) return { hata: 'Üye bulunamadı.' };
+  const mevcut = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+  if (subayYap) {
+    if (mevcut.includes(hedefNo)) return { filo: f, hedefAd: uye.ad };
+    if (mevcut.length >= FILO_MAX_SUBAY) return { hata: `En fazla ${FILO_MAX_SUBAY} Subay atanabilir.` };
+    f.subaylar = [...mevcut, hedefNo];
+  } else {
+    f.subaylar = mevcut.filter(s => s !== hedefNo);
+  }
+  f.surum++;
+  kaydet();
+  return { filo: f, hedefAd: uye.ad };
+}
+
+export function filoDuyuruGuncelle(uyeNo: string, yazanAd: string, metin: any): { filo?: Filo; hata?: string } {
+  const f = filoBul(uyeNo);
+  if (!f || !filoYoneticiMi(f, uyeNo)) return { hata: 'Duyuruyu yalnızca Sancak Reisi veya Subaylar düzenleyebilir.' };
+  f.duyuru = filoDuyuruTemizle(metin);
+  f.duyuruYazan = String(yazanAd || 'Yönetim').slice(0, 20);
+  f.duyuruZaman = Date.now();
+  f.surum++;
+  kaydet();
+  return { filo: f };
 }
 
 export function filoRenkDegistir(f: Filo, renk: any) {
@@ -186,6 +285,60 @@ export function filoHazineEkle(f: Filo, miktar: number): number {
   return f.hazineAltin;
 }
 
+export function filoSeferIlerlet(f: Filo, haritaId: string, bossMu: boolean, uyeNo: string): { degisti: boolean; tamamlananAd?: string } {
+  const hafta = filoHaftaAnahtari();
+  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length, hafta);
+  let degisti = false;
+  let tamamlananAd: string | undefined;
+  for (const a of FILO_SEFER_AYAKLAR) {
+    if (!filoSeferHaritaUygunMu(a, haritaId, bossMu)) continue;
+    const durum = f.sefer.ayaklar[a.id];
+    if (!durum || durum.bitti) continue;
+    durum.ilerleme = Math.min(durum.hedef, (durum.ilerleme || 0) + (bossMu ? 2 : 1));
+    degisti = true;
+    if (uyeNo && !f.sefer.katilimcilar.includes(uyeNo)) f.sefer.katilimcilar.push(uyeNo);
+    if (durum.ilerleme >= durum.hedef && !durum.bitti) {
+      durum.bitti = true;
+      tamamlananAd = a.ad;
+      f.hazineAltin = Math.max(0, Math.round((f.hazineAltin || 0) + a.hazineAltin));
+    }
+  }
+  if (degisti) {
+    f.surum++;
+    kaydet();
+  }
+  return { degisti, tamamlananAd };
+}
+
+export function filoSeferOdulAl(uyeNo: string, ayakId: string): { filo?: Filo; altin?: number; inci?: number; baslik?: string; hata?: string } {
+  const f = filoBul(uyeNo);
+  if (!f) return { hata: 'Önce bir filoda olmalısın.' };
+  const hafta = filoHaftaAnahtari();
+  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length, hafta);
+  const katildi = f.sefer.katilimcilar.includes(uyeNo) || f.uyeler.length <= 1;
+  if (!katildi) return { hata: 'Ödül almak için bu hafta sefere en az 1 gemi batırarak katılmalısın.' };
+
+  if (ayakId === 'buyuk') {
+    const hepsiBitti = FILO_SEFER_AYAKLAR.every(a => f.sefer.ayaklar[a.id]?.bitti);
+    if (!hepsiBitti) return { hata: 'Büyük sandık için 3 sefer ayağının da bitmesi gerekir.' };
+    if (f.sefer.buyukAlanlar.includes(uyeNo)) return { hata: 'Bu haftanın büyük sefer sandığını zaten aldın.' };
+    f.sefer.buyukAlanlar.push(uyeNo);
+    f.surum++;
+    kaydet();
+    return { filo: f, altin: FILO_SEFER_BUYUK_ODUL.altin, inci: FILO_SEFER_BUYUK_ODUL.inci, baslik: 'Haftalık Büyük Sefer Sandığı' };
+  }
+
+  const tanim = FILO_SEFER_AYAKLAR.find(a => a.id === ayakId);
+  const durum = tanim ? f.sefer.ayaklar[tanim.id] : null;
+  if (!tanim || !durum) return { hata: 'Sefer ayağı bulunamadı.' };
+  if (!durum.bitti) return { hata: 'Bu sefer ayağı henüz tamamlanmadı.' };
+  if (durum.alanlar.includes(uyeNo)) return { hata: 'Bu ayağın ödülünü zaten aldın.' };
+  durum.alanlar.push(uyeNo);
+  f.surum++;
+  kaydet();
+  return { filo: f, altin: tanim.odulAltin, inci: tanim.odulInci, baslik: tanim.ad };
+}
+
 export function filoListesiAl(benNo: string) {
   varsayilanFiloKontrol();
   return [...filolar.values()]
@@ -204,6 +357,7 @@ export function filoListesiAl(benNo: string) {
         aktif,
         vergiOran: filoVergiTemizle(f.vergiOran),
         hazineAltin: Math.max(0, Math.round(Number(f.hazineAltin) || 0)),
+        duyuru: filoDuyuruTemizle(f.duyuru || ''),
         basvurdum
       };
     })
@@ -231,9 +385,9 @@ export function filoBasvur(filoId: string, no: string, ad: string, seviye: numbe
   return { filo: f };
 }
 
-export function filoBasvuruYanitla(reisNo: string, adayNo: string, kabul: boolean): { filo?: Filo; adayAd?: string; hata?: string } {
-  const f = filoBul(reisNo);
-  if (!f || f.reis !== reisNo) return { hata: 'Sadece Sancak Reisi başvuruları yanıtlayabilir.' };
+export function filoBasvuruYanitla(yetkiliNo: string, adayNo: string, kabul: boolean): { filo?: Filo; adayAd?: string; hata?: string } {
+  const f = filoBul(yetkiliNo);
+  if (!f || !filoYoneticiMi(f, yetkiliNo)) return { hata: 'Başvuruları yalnızca Sancak Reisi veya Subaylar yanıtlayabilir.' };
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
   const idx = f.basvurular.findIndex(b => b.no === adayNo);
   if (idx < 0) return { hata: 'Başvuru bulunamadı.' };

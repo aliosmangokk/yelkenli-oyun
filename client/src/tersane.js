@@ -748,7 +748,7 @@ export function profilKur({ bildir, sesSeviye }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null }) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
@@ -832,34 +832,35 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${g.fiyat.toLocaleString('tr-TR')} Kral Katili Sikkesi` : inciMi ? paraMetinHTML(g.fiyat, 'inci', { boyut: 14 }) : paraMetinHTML(g.fiyat, 'altin', { boyut: 14 });
       const gImg = gemiPortreleri[g.id] || '';
       const hasarYuzde = Math.round(((g.hasarC || 1) - 1) * 100);
-      const statBar = (ad, val, max, renk, etiket) => `
-        <div>
-          <div class="gemi-stat-satir"><span>${ad}</span><b>${etiket}</b></div>
-          <div class="gemi-stat-bar"><div style="width:${Math.min(100, Math.round((val / max) * 100))}%;background:${renk}"></div></div>
+      const statKutu = (etiket, deger, alt = '') => `
+        <div class="tgh-stat">
+          <span>${etiket}</span>
+          <b>${deger}</b>
+          ${alt ? `<small>${alt}</small>` : ''}
         </div>`;
 
       const sartHTML = aktif
-        ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Şu an denizde aktif</div>`
+        ? `<div class="tgh-durum ok">✓ Denizde aktif</div>`
         : sahip
-        ? `<div class="ylk-detay-sart" style="color:#8ef0ba">✓ Tersanede hazır</div>`
+        ? `<div class="tgh-durum ok">✓ Tersanede hazır</div>`
         : g.bossDrop
-        ? `<div class="ylk-detay-sart" style="color:#8ceeff">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
-        : `<div class="ylk-detay-sart">Gereken: <b style="color:${sikkeMi ? '#ff7a6b' : inciMi ? '#8ceeff' : '#ffe28a'}">${fiyatYazi}</b></div>`;
+        ? `<div class="tgh-durum inci">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
+        : `<div class="tgh-durum"><span>Bedel</span><b style="color:${sikkeMi ? '#ff7a6b' : inciMi ? '#8ceeff' : '#f5db98'}">${fiyatYazi}</b></div>`;
 
       const aksBtnHTML = aktif
-        ? `<button type="button" class="ylk-aks-btn" disabled>✓ Aktif Gemi</button>`
+        ? `<button type="button" class="ylk-aks-btn tgh-btn" disabled>✓ Aktif Gemi</button>`
         : sahip
-        ? `<button type="button" class="ylk-aks-btn" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
+        ? `<button type="button" class="ylk-aks-btn tgh-btn" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
         : g.bossDrop
-        ? `<button type="button" class="ylk-aks-btn inci" disabled>❄️ Boss'tan Düşer (%66)</button>`
-        : `<button type="button" class="ylk-aks-btn${inciMi ? ' inci' : ''}" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
+        ? `<button type="button" class="ylk-aks-btn inci tgh-btn" disabled>❄️ Boss'tan Düşer (%66)</button>`
+        : `<button type="button" class="ylk-aks-btn${inciMi ? ' inci' : ''} tgh-btn" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
 
       icerik.innerHTML = `
-        <div class="ter-v1-duzen">
+        <div class="ter-v1-duzen ter-gemi-duzen">
           <div class="ylk-ust">
             <div class="ylk-ust-sol">
               <span class="ylk-etiket">TERSANE FİLOSU</span>
-              <span>Korvet → Ağır Briç (Altın) → Kalyon → <b style="color:#ffe278">★ Elit Gemi</b> (Tüm Özel Gemiler Elit Gemi ile eşittir)</span>
+              <span>Tüm Özel Gemiler Elit Gemi ile eşit güçtedir</span>
             </div>
             <div class="ylk-filtreler">
               <button type="button" class="ylk-filtre-btn${gemiGrup === 'ana' ? ' aktif' : ''}" data-gemi-grup="ana">⚓ Ana Filo (${anaGemiler.length})</button>
@@ -867,31 +868,34 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
               ${kuzeyGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kuzey' ? ' aktif' : ''}" data-gemi-grup="kuzey">❄️ Kuzey Tersanesi (${kuzeyGemiler.length})${map2de ? '' : ' 🔒'}</button>` : ''}
             </div>
           </div>
+
+          <section class="ter-gemi-hero" style="--renk:${g.renkKod}">
+            <div class="tgh-sahne gemi-canli-kutu">
+              ${gImg ? `<img class="gemi-canli-yedek" src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
+              <canvas id="ter-gemi-canli-cv" class="gemi-canli-cv" width="840" height="525"></canvas>
+              ${g.anaElit ? `<span class="tgh-elit-rozet">★ ELİT</span>` : ''}
+              <span class="gemi-360-ipucu">↻ 360° Sürükle</span>
+            </div>
+            <div class="tgh-bilgi">
+              <div class="tgh-baslik">
+                <h3>${g.ad}</h3>
+                <span class="tgh-sinif">${g.sinif}</span>
+              </div>
+              <p class="tgh-ozet">${g.aciklama}</p>
+              <div class="tgh-stat-grid">
+                ${statKutu('Gövde Canı', g.maxHp.toLocaleString('tr-TR'), hasarYuzde > 0 ? `+%${hasarYuzde} Hasar` : 'Standart')}
+                ${statKutu('Top Yuvası', `${g.toplamKap} Top`, `${g.solKap} Sol · ${g.sagKap} Sağ · ${g.onKap} Ön`)}
+                ${statKutu('Zırh', `${g.zirh || 0}`, 'Gövde Koruması')}
+                ${statKutu('Hız · Menzil', `+%${g.hizEk || 0} · +${g.menzilEk || 0}m`, 'Manevra & Atış')}
+              </div>
+              <div class="tgh-alt">
+                ${sartHTML}
+                ${aksBtnHTML}
+              </div>
+            </div>
+          </section>
+
           <div class="ylk-track gemi-track">${kartlar}</div>
-          <div class="ylk-detay gemi-detay" style="--renk:${g.renkKod}">
-            <span class="ylk-det-arma">✦</span>
-            <div class="ylk-detay-kare" style="background:radial-gradient(circle at 50% 38%,#163340,#081218)">
-              ${gImg ? `<img src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
-            </div>
-            <div class="ylk-detay-orta">
-              <div class="ylk-detay-bas">
-                <b style="color:${g.renkKod}">${g.kaliteSinif >= 5 ? '★ ' : ''}${g.ad}</b>
-                <span class="ylk-etiket" style="border-color:${g.renkKod};color:${g.renkKod}">${g.sinif}</span>
-                ${g.dnaOzet ? `<span style="font:600 11.5px/1.2 -apple-system,sans-serif;color:#ffd89a">⚓ ${g.dnaOzet}</span>` : ''}
-              </div>
-              <div class="gemi-stat-grid">
-                ${statBar('Gövde Canı', g.maxHp, 1750, 'linear-gradient(90deg,#2fa86a,#72ffb8)', g.maxHp.toLocaleString('tr-TR'))}
-                ${statBar('Top Yuvası', g.toplamKap, 32, 'linear-gradient(90deg,#d89028,#ffe278)', `${g.toplamKap} (${g.solKap}+${g.sagKap}+${g.onKap})`)}
-                ${statBar('Zırh', g.zirh || 0, 10, 'linear-gradient(90deg,#4d94c8,#9ae6ff)', g.zirh || 0)}
-                ${statBar('Hız / Menzil', g.kaliteSinif || 1, 5, 'linear-gradient(90deg,#d85a2a,#ffab68)', `+%${g.hizEk || 0} Hız · +${g.menzilEk || 0}m`)}
-              </div>
-              <div class="ylk-detay-ozet" style="margin-bottom:0">${g.aciklama}</div>
-            </div>
-            <div class="ylk-detay-sag">
-              ${sartHTML}
-              ${aksBtnHTML}
-            </div>
-          </div>
         </div>`;
 
       icerik.querySelectorAll('[data-gemi-grup]').forEach(btn => btn.addEventListener('click', () => {
@@ -931,6 +935,41 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         bildir(`Gemi değiştirildi: ${m?.ad} (${m?.toplamKap} Top Kapasitesi)`, m?.renkKod || '#ffd56b');
         ciz();
       }));
+
+      // Seçili gemi için canlı 360° 3D inceleme tuvali (sürükle döndür, tekerlekle yakınlaştır, çift tık sıfırla)
+      const canliCv = icerik.querySelector('#ter-gemi-canli-cv');
+      if (canliCv && gemiCanliCiz && g) {
+        let yat = -34, yuk = 19, yakin = 1, surukle = false, sx = 0, sy = 0;
+        const tazele = () => {
+          canliCv.classList.add('aktif');
+          gemiCanliCiz(canliCv, g, { yatDeg: yat, yukDeg: yuk, yakin });
+        };
+        canliCv.addEventListener('pointerdown', e => {
+          surukle = true; sx = e.clientX; sy = e.clientY;
+          canliCv.setPointerCapture?.(e.pointerId);
+          tazele();
+        });
+        canliCv.addEventListener('pointermove', e => {
+          if (!surukle) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          sx = e.clientX; sy = e.clientY;
+          yat = (yat - dx * 0.6) % 360;
+          yuk = Math.max(10, Math.min(50, yuk + dy * 0.36));
+          tazele();
+        });
+        const birak = () => { surukle = false; };
+        canliCv.addEventListener('pointerup', birak);
+        canliCv.addEventListener('pointercancel', birak);
+        canliCv.addEventListener('wheel', e => {
+          e.preventDefault();
+          yakin = Math.max(0.82, Math.min(1.45, yakin - Math.sign(e.deltaY) * 0.08));
+          tazele();
+        }, { passive: false });
+        canliCv.addEventListener('dblclick', () => {
+          yat = -34; yuk = 19; yakin = 1;
+          tazele();
+        });
+      }
     } else if (sekme === 'guverte') {
       const guv = guverteBonusHesapla(v.guverteler);
       const canlar = guverteCanlariDuzelt(guv.duzeltilmis, v.guverteCanlar);

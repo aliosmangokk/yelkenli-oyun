@@ -174,7 +174,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const mx = x => W / 2 + (x / YARICAP) * R, my = z => H / 2 + (z / YARICAP) * R;
   let gx = 0, gz = 0, gR2 = 0;
   const gorulur = (x, z) => (x - gx) * (x - gx) + (z - gz) * (z - gz) <= gR2;
-  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false }) {
+  function ciz({ oyuncu, hedef, dusmanlar, sandiklar, ficilar, uzakOyuncular, t, gorusYaricap = 240, tipiAktif = false, gecitAcik = false, benimFiloKisaltma = '', filoIsaretler = null }) {
     g.drawImage(statikCv, 0, 0);
     const etkinR = tipiAktif ? Math.min(gorusYaricap, 115) : gorusYaricap;
     gx = oyuncu.x; gz = oyuncu.z; gR2 = etkinR * etkinR;
@@ -252,17 +252,64 @@ export function miniharitaKur({ canvas, tiklandi }) {
       }
     }
 
-    // Çevrimiçi diğer kaptanlar (grup üyesi zümrüt, AOI içindekiler turkuaz; AOI dışındakiler sis içinde gizli)
+    // Çevrimiçi diğer kaptanlar: filo üyesi (filo rengi elmas + altın çerçeve, harita genelinde görünür),
+    // grup üyesi (zümrüt daire), AOI içindeki diğer kaptanlar (turkuaz nokta)
     if (uzakOyuncular) {
       for (const u of uzakOyuncular.values()) {
-        if (!u.aoiAktif && !u.ayniGrup) continue;
+        const ayniFilo = !!(benimFiloKisaltma && u.filoKisaltma && u.filoKisaltma === benimFiloKisaltma);
+        if (!u.aoiAktif && !u.ayniGrup && !ayniFilo) continue;
         if ((u.s?.hp ?? 1) <= 0) continue;
         const uwx = u.s ? u.s.x : u.x, uwz = u.s ? u.s.z : u.z;
-        if (!u.ayniGrup && !gorulur(uwx, uwz)) continue;
+        if (!u.ayniGrup && !ayniFilo && !gorulur(uwx, uwz)) continue;
         const ux = mx(uwx), uy = my(uwz);
-        g.beginPath(); g.arc(ux, uy, (u.ayniGrup ? 4.2 : 3.6) * K, 0, 6.283);
-        g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff'; g.fill();
-        g.strokeStyle = '#ffffff'; g.lineWidth = 1 * K; g.stroke();
+        if (ayniFilo) {
+          const r = 4.9 * K;
+          g.save();
+          g.beginPath();
+          g.moveTo(ux, uy - r);
+          g.lineTo(ux + r, uy);
+          g.lineTo(ux, uy + r);
+          g.lineTo(ux - r, uy);
+          g.closePath();
+          g.fillStyle = u.filoRenk || '#f5db98';
+          g.fill();
+          g.lineWidth = 1.4 * K;
+          g.strokeStyle = '#fff5cf';
+          g.stroke();
+          g.restore();
+        } else {
+          g.beginPath(); g.arc(ux, uy, (u.ayniGrup ? 4.2 : 3.6) * K, 0, 6.283);
+          g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff'; g.fill();
+          g.strokeStyle = '#ffffff'; g.lineWidth = 1 * K; g.stroke();
+        }
+      }
+    }
+
+    // Aktif Filo Hızlı İşaret Bayrakları (aynı haritada 18 sn nabız halkası + ikon)
+    if (Array.isArray(filoIsaretler) && filoIsaretler.length) {
+      for (let i = 0; i < filoIsaretler.length; i++) {
+        const is = filoIsaretler[i];
+        if (!is || is.haritaId !== aktifHaritaId) continue;
+        const ix = mx(is.x), iy = my(is.z);
+        const faz = ((t * 1.4 + i * 0.37) % 1);
+        const halkaR = (4.5 + faz * 12) * K;
+        g.save();
+        g.globalAlpha = Math.max(0.12, 1 - faz);
+        g.strokeStyle = is.renk || '#ffe078';
+        g.lineWidth = 1.8 * K;
+        g.beginPath(); g.arc(ix, iy, halkaR, 0, 6.283); g.stroke();
+        g.globalAlpha = 1;
+        g.fillStyle = '#07131a';
+        g.beginPath(); g.arc(ix, iy, 5.8 * K, 0, 6.283); g.fill();
+        g.lineWidth = 1.4 * K;
+        g.strokeStyle = is.renk || '#ffe078';
+        g.stroke();
+        g.fillStyle = '#fff6dc';
+        g.font = `700 ${7.2 * K}px -apple-system,sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(is.ikon || '⚓', ix, iy + 0.5 * K);
+        g.restore();
       }
     }
 

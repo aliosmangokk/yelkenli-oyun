@@ -156,10 +156,10 @@ export function gemiKartStat(sinif, yuvalar) {
 }
 
 // ─────────────────────────────────────────────────────────────── Kaptan geliştirme
-// Kaptan 1→50 seviye. Her seviye 1 Geliştirme Puanı verir (Sv.50 = 50 puan).
+// Kaptan 1→30 seviye. Her seviye 1 Geliştirme Puanı verir (Sv.30 = 30 puan).
 // 4 kategori altında toplam 16 yetenek (4 Hasar · 4 Gövde ve Savunma · 4 Hız ve Dönüş · 4 Ganimet Artırma).
 // Her yetenek en fazla 6. seviyeye çıkar (ASAMA_MAX = 6); puan bedeli ivmeli artar: 1 → 2 → 3 → 4 → 6 → 8 puan.
-export const KAPTAN_MAX_SEVIYE = 50;
+export const KAPTAN_MAX_SEVIYE = 30;
 export const ASAMA_MAX = 6;
 export const ASAMA_PUAN_BEDEL = [1, 2, 3, 4, 6, 8];                     // sv→sv+1 için gereken puan
 export const KAPTAN_TAM_GUC = 25;                                       // referans güç ölçeği (%)

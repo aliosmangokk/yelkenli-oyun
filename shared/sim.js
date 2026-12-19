@@ -373,8 +373,8 @@ export function yeniGemi(o = {}) {
   }, o);
 }
 
-// Oyunun toplam seviye tavanı (kullanıcı kararı 2026-12-13): her seviye 1 Kaptan Geliştirme puanı verir.
-export const OYUN_MAX_SEVIYE = 50;
+// Oyunun toplam seviye tavanı: her seviye 1 Kaptan Geliştirme puanı verir (maks 30 seviye).
+export const OYUN_MAX_SEVIYE = 30;
 
 // Polinom Kaptan Seviyesi Eğrisi (Sv.1 → Sv.20+ · Üstel duvar yok, Sv.30+ Prestij uyumlu!)
 export const seviyeGerek = lvl => {

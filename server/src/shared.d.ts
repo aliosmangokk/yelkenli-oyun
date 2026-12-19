@@ -54,6 +54,7 @@ declare module "*shared/kaptanKartlari.js" {
 declare module "*shared/sim.js" {
   export const NPC_HIZ_C: number;
   export const HARITA_YARI: number;
+  export const OYUN_MAX_SEVIYE: number;
   export const MIN_TOP_DOLUM_SN: number;
   export const OPTIMUM_MENZIL_FARK: number;
   export function optimumMenzildeMi(d: number, menzil: number): boolean;
@@ -453,8 +454,24 @@ declare module "*shared/npcHarita.js" {
 declare module "*shared/filo.js" {
   export const FILO_BEDEL: number;
   export const FILO_MAX_UYE: number;
+  export const FILO_MAX_SUBAY: number;
+  export const FILO_AD_EN_AZ: number;
+  export const FILO_AD_EN_COK: number;
+  export const FILO_DUYURU_EN_COK: number;
+  export const FILO_ISARET_COOLDOWN_MS: number;
+  export const FILO_ISARET_SURE_MS: number;
+  export const FILO_RENKLERI: [string, string][];
+  export const FILO_ISARETLERI: { id: string; ad: string; ikon: string; renk: string; mesaj: string }[];
+  export const FILO_SEFER_AYAKLAR: {
+    id: string; haritalar: string[]; haritaAd: string; ad: string; aciklama: string;
+    bossGecerli?: boolean; bazHedef: number; odulAltin: number; odulInci: number; hazineAltin: number;
+  }[];
+  export const FILO_SEFER_BUYUK_ODUL: { altin: number; inci: number; hazineAltin: number };
+  export const FILO_KACAKCI_MALLAR: any[];
+  export function filoAdaHakimiyetBilgi(filoId: string, filoAdalari: any, simdiMs?: number): { adaSayi: number; enUzunGun: number };
   export function kisaltmaTemizle(s: any): string;
   export function filoAdTemizle(s: any): string;
+  export function filoDuyuruTemizle(s: any): string;
   export function filoRenkDogrula(r: any): string;
   export function filoHasarCarpani(aktifUye: number): number;
   export function filoPvpHasarCarpani(aktifUye: number): number;
@@ -463,6 +480,15 @@ declare module "*shared/filo.js" {
   export const FILO_VERGI_KADEMELER: number[];
   export function filoVergiTemizle(v: any): number;
   export function filoVergiAyir(altin?: number, vergiOran?: number): { uyePay: number; filoHazinePay: number; vergiOran: number };
+  export function filoSubaylarTemizle(subaylar: any, uyeler?: any[], reis?: string): string[];
+  export function filoYoneticiMi(filo: any, uyeNo: string): boolean;
+  export function filoRutbeBul(filo: any, uyeNo: string): 'reis' | 'subay' | 'kaptan';
+  export function filoIsaretBul(tip: any): { id: string; ad: string; ikon: string; renk: string; mesaj: string };
+  export function filoHaftaAnahtari(simdiMs?: number): string;
+  export function filoSeferOlcek(uyeSayi?: number): number;
+  export function filoSeferOlustur(uyeSayi?: number, hafta?: string): any;
+  export function filoSeferTemizle(ham: any, uyeSayi?: number, hafta?: string): any;
+  export function filoSeferHaritaUygunMu(ayakTanim: any, haritaId: string, bossMu?: boolean): boolean;
 }
 
 declare module "*shared/faz2Ekonomi.js" {
