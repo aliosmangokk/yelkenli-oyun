@@ -110,13 +110,13 @@ export function gulleHavuzKur(S) {
   S.add(hale);
   let haleOnceki = 0, haleZaman = 0;
   const oncekiSayi = new Int16Array(6);
-  // Kar topunun suya düşen yumuşak gölge lekesi (gerçek gölge haritası her kare yenilenmediği için ucuz sahte leke, tek draw call)
-  const karLeke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+  // Demir ve kar güllesinin suya düşen yumuşak gölge lekesi (gerçek gölge haritası her kare yenilenmediği için ucuz sahte leke, tek draw call)
+  const leke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: golgeLekeDoku(), transparent: true, depthWrite: false }), GULLE_HAVUZ_BOY);
-  karLeke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  karLeke.frustumCulled = false; karLeke.renderOrder = 2; karLeke.count = 0;
-  S.add(karLeke);
-  let karLekeOnceki = 0;
+  leke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  leke.frustumCulled = false; leke.renderOrder = 2; leke.count = 0;
+  S.add(leke);
+  let lekeOnceki = 0;
   const _eu = new THREE.Euler();
   const _mL = new THREE.Matrix4(), _meL = _mL.elements;
 
@@ -292,7 +292,7 @@ export function gulleHavuzKur(S) {
     cikan.length = 0;
     inen.length = 0;
     const sayac = [0, 0, 0, 0, 0, 0];
-    let karLekeSay = 0, haleSay = 0;
+    let lekeSay = 0, haleSay = 0;
     haleZaman += dt; haleMat.uniforms.uZaman.value = haleZaman % 62.8318; // 2π·10: dalga döngüsü kesintisiz
 
     // Geriye doğru tarayarak O(1) swap-remove yap
@@ -338,21 +338,23 @@ export function gulleHavuzKur(S) {
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
       if (gor) {
-        // Gülle boyutu mühimmat türüne göre sabit (Normal: 1.15×, Kar Güllesi: 1.69×; barut gülle boyutunu değiştirmez)
-        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.muhTip === MUH_GUNES ? GUNES_OLCEK : 1.15);
+        // Gülle boyutu mühimmat türüne göre sabit (Demir: 1.265×, Kar Güllesi: 1.69×, diğerleri: 1.15×; barut gülle boyutunu değiştirmez)
+        const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.muhTip === MUH_GUNES ? GUNES_OLCEK : B.muhTip === MUH_DEMIR ? 1.265 : 1.15);
         if (B.muhTip === MUH_KAR) {
           // Kar topu uçarken yuvarlanır
           _eu.set(B.t * 2.1 + B._idx, 0, -B.t * 6 - B._idx * .7);
           _m4.makeRotationFromEuler(_eu);
           for (let e = 0; e < 11; e++) if (e !== 3 && e !== 7) _me[e] *= sc;
-          // Suya gölge lekesi (güneş hafif yandan: leke biraz kayar)
-          _meL[0] = 2.4; _meL[5] = 1; _meL[10] = 2.4;
-          _meL[12] = nx + ny * .18; _meL[13] = .7; _meL[14] = nz + ny * .1;
-          karLeke.setMatrixAt(karLekeSay++, _mL);
         } else {
           _me[0] = sc; _me[1] = 0;  _me[2] = 0;
           _me[4] = 0;  _me[5] = sc; _me[6] = 0;
           _me[8] = 0;  _me[9] = 0;  _me[10] = sc;
+        }
+        // Suya gölge lekesi (güneş hafif yandan: leke biraz kayar). Demir ve kar aynı tek çizimi paylaşır; alevli/ruh gülleleri ışık saçar, gölgesizdir.
+        if (B.muhTip === MUH_KAR || B.muhTip === MUH_DEMIR) {
+          _meL[0] = 2.4; _meL[5] = 1; _meL[10] = 2.4;
+          _meL[12] = nx + ny * .18; _meL[13] = .7; _meL[14] = nz + ny * .1;
+          leke.setMatrixAt(lekeSay++, _mL);
         }
         _me[3] = 0; _me[7] = 0; _me[11] = 0;
         _me[12] = nx; _me[13] = ny; _me[14] = nz; _me[15] = 1;
@@ -362,7 +364,7 @@ export function gulleHavuzKur(S) {
           for (let e = 0; e < 11; e++) if (e !== 3 && e !== 7) _me[e] *= 2.3;
           hale.setMatrixAt(haleSay++, _m4);
         }
-        if (B.izVar && izCb) {
+        if (B.izVar && izCb && tip !== MUH_DEMIR) { // demir gülle iz bırakmaz
           const adimMes = 1.15;
           B.izBirik += Math.hypot(nx - ax, ny - ay, nz - az);
           if (B.izBirik >= adimMes) {
@@ -395,8 +397,8 @@ export function gulleHavuzKur(S) {
 
     hale.count = haleSay;
     if (haleSay > 0 || haleOnceki > 0) { hale.instanceMatrix.needsUpdate = true; haleOnceki = haleSay; }
-    karLeke.count = karLekeSay;
-    if (karLekeSay > 0 || karLekeOnceki > 0) { karLeke.instanceMatrix.needsUpdate = true; karLekeOnceki = karLekeSay; }
+    leke.count = lekeSay;
+    if (lekeSay > 0 || lekeOnceki > 0) { leke.instanceMatrix.needsUpdate = true; lekeOnceki = lekeSay; }
 
     return { cikan, inen };
   }
