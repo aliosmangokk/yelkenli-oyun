@@ -46,6 +46,7 @@ export function agKur({
   npcGuncellendi,
   npcAoiCikti,
   npcDogduGeldi,
+  npcDaldiGeldi,
   npcTerfiGeldi,
   namGuncelleGeldi,
   namDuyuruGeldi,
@@ -322,6 +323,7 @@ export function agKur({
       r.onMessage('geri_bildirim_hata', m => { if (gecerliMi()) geriBildirimHataGeldi?.(m); });
       r.onMessage('ozellik_durum', m => { if (gecerliMi()) ozellikDurumGeldi?.(m); });
       r.onMessage('npc_dogdu', m => { if (gecerliMi()) npcDogduGeldi?.(m); });
+      r.onMessage('npc_daldi', m => { if (gecerliMi()) npcDaldiGeldi?.(m); });
       r.onMessage('npc_terfi', m => { if (gecerliMi()) npcTerfiGeldi?.(m); });
       r.onMessage('npc_seslen', m => { if (gecerliMi()) npcSeslenGeldi?.(m); });
       r.onMessage('nam_guncelle', m => { if (gecerliMi()) namGuncelleGeldi?.(m); });

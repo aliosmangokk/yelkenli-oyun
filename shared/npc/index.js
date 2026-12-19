@@ -8,6 +8,10 @@ import { LOTUS, LOTUS_GORUNUM } from './lotus.js';
 import { UZAK_DOGU, UZAK_DOGU_GORUNUM } from './uzakDogu.js';
 import { KIZILBAS, KIZILBAS_GORUNUM } from './kizilbas.js';
 import { KUZEY_FILO_GORUNUM } from './kuzeyFilo.js';
+import { SANTORINI_FILO_AILE, SANTORINI_FILO_GORUNUM } from './santoriniFilo.js';
+import { RUH_FILO_AILE, RUH_FILO_GORUNUM, RUH_BOSS_REF, RUH_DOGUS_AYAR, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from './ruhFilo.js';
+
+export { SANTORINI_FILO_AILE, RUH_FILO_AILE, RUH_BOSS_REF, RUH_DOGUS_AYAR, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla };
 
 // Map 1: Yalnızca Kara Lotus Hanedanı & Kara Kanlı Kızılbaşlar (tüm haritada gezen rakip filolar)
 export const MAP1_AILELERI = [LOTUS, KIZILBAS];
@@ -15,5 +19,7 @@ export const AILE_GORUNUM = {
   lotus: LOTUS_GORUNUM,
   uzak_dogu: UZAK_DOGU_GORUNUM,
   kizilbas: KIZILBAS_GORUNUM,
-  kuzey_filo: KUZEY_FILO_GORUNUM
+  kuzey_filo: KUZEY_FILO_GORUNUM,
+  santorini_filo: SANTORINI_FILO_GORUNUM,
+  ruh_filo: RUH_FILO_GORUNUM
 };

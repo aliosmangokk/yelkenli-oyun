@@ -43,7 +43,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   let aktifHaritaId = aktifHaritaAl();
   let adaImg = [];
   function adaGorselYukle(hid) {
-    aktifHaritaId = hid === 'map2' ? 'map2' : 'map1';
+    aktifHaritaId = hid === 'map2' ? 'map2' : hid === 'map3' ? 'map3' : hid === 'ruh' ? 'ruh' : 'map1';
     const hCfg = haritaBul(aktifHaritaId);
     const liste = adaImg = hCfg.adalar.map(() => null);
     liste.forEach((_, i) => {
@@ -62,6 +62,10 @@ export function miniharitaKur({ canvas, tiklandi }) {
     const bg = sg.createRadialGradient(W / 2, H / 2, 10 * K, W / 2, H / 2, W * .72);
     if (aktifHaritaId === 'map2') {
       bg.addColorStop(0, '#185b70'); bg.addColorStop(.7, '#0d3849'); bg.addColorStop(1, '#071f2a');
+    } else if (aktifHaritaId === 'map3') {
+      bg.addColorStop(0, '#26728c'); bg.addColorStop(.7, '#164d62'); bg.addColorStop(1, '#0c2c3a');
+    } else if (aktifHaritaId === 'ruh') {
+      bg.addColorStop(0, '#101230'); bg.addColorStop(.68, '#08091b'); bg.addColorStop(1, '#03030d');
     } else {
       bg.addColorStop(0, '#1f6f7e'); bg.addColorStop(.7, '#124a57'); bg.addColorStop(1, '#0a2a33');
     }
@@ -124,7 +128,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     }
     // Kare harita dış sınırı (1.200m × 1.200m · ±600m — net görünür çerçeve)
     sg.save();
-    sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : 'rgba(255,212,120,.65)';
+    sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : aktifHaritaId === 'ruh' ? 'rgba(168,98,255,.78)' : 'rgba(255,212,120,.65)';
     sg.lineWidth = 1.6 * K;
     sg.strokeRect(W / 2 - R, H / 2 - R, R * 2, R * 2);
     sg.restore();
@@ -177,7 +181,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Buz Geçidi / Güney Geçidi işareti
     const bg = haritaBul(aktifHaritaId).buzGecidi;
-    if (bg && (aktifHaritaId === 'map2' || gecitAcik)) {
+    if (bg && (aktifHaritaId === 'map2' || aktifHaritaId === 'map3' || aktifHaritaId === 'ruh' || gecitAcik)) {
       const gxP = mx(bg.x), gyP = my(bg.z);
       const nabiz = 4.6 + 1.4 * Math.sin(t * 4);
       g.save();

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Batık İmparatorluk · Ruh Ağacı Koyu (Karanlık Gizem &amp; Yakamozsuz 6 Deniz Önizleme)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #02060f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e6f1ff;
+      user-select: none;
+    }
+    #wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+
+    /* Sinematik Gece Vinyeti (Gizemi koruyan yumuşak karanlık kenar çerçevesi) */
+    #gece-vinyet {
+      position: fixed; inset: 0; pointer-events: none; z-index: 8;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(1,4,12,0.58) 100%);
+    }
+
+    /* Amaterasu tutulma.js Kalitesinde Sinemaskop & Başlık Katmanı */
+    #sinema-katman {
+      position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden;
+    }
+    #sinema-perde {
+      position: absolute; inset: 0; background: #010308;
+      opacity: 0; transition: opacity 1.6s ease;
+    }
+    #sinema-katman.karart #sinema-perde { opacity: 0.92; }
+    .sn-serit {
+      position: absolute; left: 0; right: 0; height: 9.2vh; background: #000;
+      transition: transform 0.85s cubic-bezier(.2, .8, .2, 1);
+    }
+    .sn-ust { top: 0; transform: translateY(-102%); border-bottom: 1px solid rgba(116, 78, 210, 0.18); }
+    .sn-alt { bottom: 0; transform: translateY(102%); border-top: 1px solid rgba(116, 78, 210, 0.18); }
+    #sinema-katman.serit .sn-serit, body.kalici-serit .sn-serit { transform: translateY(0); }
+
+    .sn-kart {
+      position: absolute; left: 0; right: 0; top: 42vh; text-align: center;
+      opacity: 0; transform: translateY(10px);
+      transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2, .8, .2, 1);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    #sinema-katman.kart .sn-kart { opacity: 1; transform: translateY(0); }
+    .sn-ust-yazi {
+      font-size: clamp(10px, 1.2vh, 13px); letter-spacing: 0.58em; text-transform: uppercase;
+      color: #8ab8ff; opacity: 0.82; margin-bottom: 1.1vh;
+      text-shadow: 0 0 14px rgba(0,0,0,0.95);
+    }
+    .sn-ad {
+      font-size: clamp(26px, 5.0vh, 58px); font-weight: 400; letter-spacing: 0.78em;
+      text-transform: uppercase; line-height: 1.12; padding-left: 0.78em;
+      background: linear-gradient(180deg, #e8f8ff 0%, #7ee2ff 42%, #b56dff 82%, #5e2ab8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 22px rgba(120, 88, 255, 0.55)) drop-shadow(0 2px 4px rgba(0,0,0,0.95));
+      transition: letter-spacing 3.2s cubic-bezier(.15, .85, .2, 1), padding-left 3.2s cubic-bezier(.15, .85, .2, 1);
+    }
+    #sinema-katman.kart .sn-ad { letter-spacing: 0.24em; padding-left: 0.24em; }
+    .sn-cizgi {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin: 1.4vh auto 1.2vh; width: min(66vw, 680px);
+    }
+    .sn-cizgi span {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(130, 196, 255, 0.75), rgba(178, 98, 255, 0.75), transparent);
+      transform: scaleX(0); transition: transform 1.7s cubic-bezier(.2, .8, .2, 1) 0.25s;
+    }
+    #sinema-katman.kart .sn-cizgi span { transform: scaleX(1); }
+    .sn-cizgi i {
+      width: 8px; height: 8px; border-radius: 50%; background: #070514;
+      box-shadow: 0 0 0 1.5px #8ceeff, 0 0 16px 4px rgba(162, 88, 255, 0.85);
+    }
+    .sn-alt-yazi {
+      font-size: clamp(11px, 1.45vh, 16px); letter-spacing: 0.34em; text-transform: uppercase;
+      color: #c8b6ff; text-shadow: 0 0 12px rgba(0,0,0,0.98);
+    }
+
+    /* Üst Kontrol Barı */
+    #ust-bar {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; pointer-events: none; transition: opacity 0.28s ease, transform 0.4s ease;
+    }
+    body.kalici-serit #ust-bar { top: calc(9.2vh + 8px); }
+    body.kalici-serit #alt-secici { bottom: calc(9.2vh + 8px); }
+
+    .kutu {
+      pointer-events: auto;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(6, 13, 28, 0.90), rgba(3, 7, 16, 0.94));
+      border: 1px solid rgba(98, 148, 224, 0.34);
+      border-radius: 8px; padding: 6px 10px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+    }
+    .baslik-alan { display: flex; flex-direction: column; gap: 2px; padding-right: 4px; }
+    .baslik {
+      font-family: Georgia, serif; font-size: 13.5px; font-weight: 700;
+      color: #a8e4ff; display: flex; align-items: center; gap: 7px;
+    }
+    .rozet {
+      font-family: -apple-system, sans-serif; font-size: 9.5px; font-weight: 800; letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #28d8ff, #a94eff);
+      color: #040711; padding: 1.5px 6px; border-radius: 4px;
+    }
+    #stat-satir { font-size: 11px; color: #9ab8e2; font-variant-numeric: tabular-nums; }
+
+    .etiket {
+      font-size: 10.5px; font-weight: 700; color: #759fd0;
+      text-transform: uppercase; letter-spacing: 0.35px; margin-right: 1px;
+    }
+    .ayirici { width: 1px; height: 19px; background: rgba(100, 160, 235, 0.22); margin: 0 2px; }
+
+    .btn {
+      padding: 5px 8px; border-radius: 5px;
+      border: 1px solid rgba(86, 134, 204, 0.32);
+      background: linear-gradient(180deg, rgba(13, 25, 48, 0.92), rgba(6, 12, 26, 0.96));
+      color: #c8e0ff; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: #6df0ff; color: #fff; }
+    .btn.aktif {
+      border-color: #5cf2ff;
+      background: linear-gradient(180deg, rgba(22, 74, 126, 0.95), rgba(40, 20, 92, 0.95));
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(84, 218, 255, 0.32);
+    }
+    .btn.vurgu {
+      border-color: #b56dff;
+      background: linear-gradient(180deg, rgba(68, 26, 118, 0.92), rgba(30, 12, 62, 0.96));
+      color: #f0e0ff;
+    }
+    .btn.vurgu.aktif { border-color: #e2a4ff; box-shadow: 0 0 14px rgba(182, 92, 255, 0.48); }
+
+    /* Alt 6'lı Yakamozsuz Karanlık Deniz Seçici */
+    #alt-secici {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 22;
+      width: min(1280px, calc(100vw - 20px));
+      display: flex; flex-direction: column; gap: 6px;
+      transition: opacity 0.28s ease, bottom 0.4s ease;
+    }
+    #secili-aciklama {
+      align-self: center;
+      background: rgba(4, 9, 20, 0.90);
+      border: 1px solid rgba(92, 158, 232, 0.34);
+      border-radius: 99px;
+      padding: 4px 16px;
+      font-size: 11.5px; color: #cee4ff;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    #secili-aciklama b { color: #72eeff; }
+    .kart-izgara {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      background: linear-gradient(180deg, rgba(6, 13, 28, 0.93), rgba(3, 7, 16, 0.97));
+      border: 1.5px solid rgba(86, 148, 224, 0.38);
+      border-radius: 10px;
+      padding: 7px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+    }
+    .deniz-kart {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(82, 128, 192, 0.26);
+      background: linear-gradient(180deg, rgba(12, 22, 42, 0.92), rgba(6, 11, 22, 0.96));
+      color: #cfe4ff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .deniz-kart:hover { border-color: #79ecff; transform: translateY(-1px); }
+    .deniz-kart.secili {
+      border-color: #62efff;
+      background: linear-gradient(180deg, rgba(20, 68, 118, 0.95), rgba(42, 18, 92, 0.95));
+      box-shadow: 0 0 16px rgba(76, 214, 255, 0.32);
+    }
+    .kart-ust { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .kart-no {
+      font-size: 10px; font-weight: 800; padding: 1.5px 5.5px; border-radius: 4px;
+      background: rgba(96, 214, 255, 0.16); color: #7ef2ff;
+    }
+    .renk-serit { display: flex; gap: 3px; }
+    .renk-serit i {
+      width: 10px; height: 10px; border-radius: 50%; display: block;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+    .kart-ad { font-family: Georgia, serif; font-size: 12px; font-weight: 700; color: #f0f9ff; }
+    .kart-alt { font-size: 10.2px; color: #97b5dc; line-height: 1.25; }
+
+    body.hud-gizli #ust-bar,
+    body.hud-gizli #alt-secici,
+    #sinema-katman.oynuyor ~ #ust-bar,
+    #sinema-katman.oynuyor ~ #alt-secici { opacity: 0; pointer-events: none !important; }
+    #hud-ac { position: fixed; top: 12px; right: 12px; z-index: 35; display: none; pointer-events: auto; }
+    body.hud-gizli #hud-ac { display: block; }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+  <div id="gece-vinyet"></div>
+
+  <!-- Sinematik Perde & Başlık Sekansı -->
+  <div id="sinema-katman">
+    <div id="sinema-perde"></div>
+    <div class="sn-serit sn-ust"></div>
+    <div class="sn-serit sn-alt"></div>
+    <div class="sn-kart">
+      <div class="sn-ust-yazi">Gizli Gece Boyutu</div>
+      <div class="sn-ad">Ruh Ağacı Koyu</div>
+      <div class="sn-cizgi"><span></span><i></i><span></span></div>
+      <div class="sn-alt-yazi">Karanlık Suların Nefes Alan Mabedi</div>
+    </div>
+  </div>
+
+  <button class="btn" id="hud-ac">👁 Paneli Göster [H]</button>
+
+  <header id="ust-bar">
+    <div class="kutu">
+      <div class="baslik-alan">
+        <div class="baslik">
+          <span>🪼 Ruh Ağacı Koyu</span>
+          <span class="rozet">KARANLIK GİZEM · SIFIR YAKAMOZ</span>
+        </div>
+        <div id="stat-satir">Yükleniyor… · Sabit 55° Oyun Kamerası (1:1 · 270m)</div>
+      </div>
+      <div class="ayirici"></div>
+      <span class="etiket">4 Doğal Ada:</span>
+      <button class="btn aktif" data-odak="ana">🌳 Ana Ağaç Koyu</button>
+      <button class="btn" data-odak="tekil">🌿 Tekil Ruh Ağacı</button>
+      <button class="btn" data-odak="kafatasi">💀 Doğal Kafatası</button>
+      <button class="btn" data-odak="koru">🔮 İkiz Salkım Koru</button>
+      <button class="btn vurgu" id="btn-tur">🧭 Otomatik Gezi</button>
+    </div>
+
+    <div class="kutu">
+      <button class="btn vurgu" id="btn-sinematik">🎬 Sinematik Giriş</button>
+      <button class="btn" id="btn-serit">🎞 Sinema Şeridi</button>
+
+      <div class="ayirici"></div>
+      <span class="etiket">Karanlık:</span>
+      <button class="btn" data-gece="1.25">Gece</button>
+      <button class="btn aktif" data-gece="0.88">🌑 Derin Gizem</button>
+      <button class="btn" data-gece="0.52">🖤 Zifiri Abis</button>
+
+      <div class="ayirici"></div>
+      <span class="etiket">Kontur:</span>
+      <button class="btn aktif" data-palet="dengeli">💎 Mavi↔Mor</button>
+      <button class="btn" data-palet="safir">🔷 Safir</button>
+      <button class="btn" data-palet="ametist">🟣 Ametist</button>
+
+      <div class="ayirici"></div>
+      <span class="etiket">Gece Sisi:</span>
+      <button class="btn aktif" data-ruh="1">🌫 Açık</button>
+      <button class="btn" data-ruh="0">Kapalı</button>
+    </div>
+  </header>
+
+  <section id="alt-secici" aria-label="6 Yakamozsuz Karanlık Deniz Seçici">
+    <div id="secili-aciklama"><b>[1–6]</b> Yakamozsuz 6 Karanlık Gece Denizi · <b>Tıkla / WASD</b>: Gemiyi Yüzdür · <b>[H]</b>: Saf Sinematik Ekran</div>
+    <div class="kart-izgara" id="deniz-kartlar"></div>
+  </section>
+
+  <script type="module" src="/src/biyoKoyOnizleme.js"></script>
+</body>
+</html>

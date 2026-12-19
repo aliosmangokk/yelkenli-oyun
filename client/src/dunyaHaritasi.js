@@ -115,7 +115,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               <div class="atlas-pusula-bg"></div>
               <svg class="atlas-rota-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <path d="M 26 68 Q 44 48 64 31" class="atlas-rota-yol${kuzeyAcik ? ' acik' : ''}" />
-                <path d="M 64 31 Q 78 24 88 18" class="atlas-rota-yol sisli" />
+                <path d="M 64 31 Q 78 24 88 18" class="atlas-rota-yol acik" />
               </svg>
 
               <button type="button" class="atlas-durak${aktifId === 'map1' ? ' aktif' : ''}" style="left:26%;top:68%" data-harita-git="map1">
@@ -134,13 +134,13 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                 </span>
               </button>
 
-              <div class="atlas-durak bilinmeyen" style="left:87%;top:18%">
-                <span class="atlas-pin">?</span>
+              <button type="button" class="atlas-durak${aktifId === 'map3' ? ' aktif' : ''}" style="left:87%;top:18%" data-harita-git="map3">
+                <span class="atlas-pin">🏛️</span>
                 <span class="atlas-etiket">
-                  <b>3. Durak · Demir Taç Suları</b>
-                  <small>Sisler ardında (Yakında)</small>
+                  <b>3. Durak · Santorini &amp; Ege Suları</b>
+                  <small>${aktifId === 'map3' ? 'Şu an buradasın · Santorini Kaldera Tersanesi' : 'Kaldera Tersanesi · Yelken Aç!'}</small>
                 </span>
-              </div>
+              </button>
 
               <div class="atlas-tsi-kutu">
                 <span>🔔 TSİ Saat Kulesi (${tsi.etiket})</span>
@@ -167,10 +167,30 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                 </div>
               </div>
 
+              <div class="atlas-kutu">
+                <div class="atlas-kutu-bas">💎 RUH AĞACI KOYU · RUH KRİSTALİ</div>
+                <p class="atlas-metin">
+                  Gizli gece boyutunda <b>B1 Abis Hayaleti (7.600 HP)</b> ve <b>A1 Obsidyen Ruh Muhafızı (18.500 HP)</b> 3D uçurumdan uyanır.
+                </p>
+                <div class="atlas-durum-satir">
+                  <span>Toplanan Ruh Kristalin:</span>
+                  <b style="color:#c892ff">💎 ${(v.ruhKristal || 0).toLocaleString('tr-TR')} Ruh Kristali</b>
+                </div>
+              </div>
+
               <div class="atlas-aksiyonlar">
-                ${aktifId === 'map1'
-                  ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="map2" ${kuzeyAcik ? '' : 'disabled'}>${kuzeyAcik ? '❄️ Buz Geçidi\'nden Kuzeye Yelken Aç' : `🔒 Önce ${HARITA_PARCALARI.length} Sancak Parçasını Topla (${toplananSay}/${HARITA_PARCALARI.length})`}</button>`
-                  : `<button type="button" class="ylk-aks-btn" data-harita-git="map1">⚓ Unutulmuşların Adası'na Dön (1. Durak)</button>`}
+                ${aktifId !== 'ruh'
+                  ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="ruh">🔮 Ruh Ağacı Koyu'na Gir (Gizli Gece Boyutu)</button>`
+                  : ''}
+                ${aktifId !== 'map3'
+                  ? `<button type="button" class="ylk-aks-btn inci" data-harita-git="map3">🏛️ Santorini &amp; Ege Suları'na Yelken Aç (3. Durak)</button>`
+                  : ''}
+                ${aktifId !== 'map2'
+                  ? `<button type="button" class="ylk-aks-btn${aktifId === 'map3' ? '' : ' inci'}" data-harita-git="map2" ${kuzeyAcik ? '' : 'disabled'}>${kuzeyAcik ? '❄️ Buz Geçidi\'nden Kuzeye Yelken Aç (2. Durak)' : `🔒 Önce ${HARITA_PARCALARI.length} Sancak Parçasını Topla (${toplananSay}/${HARITA_PARCALARI.length})`}</button>`
+                  : ''}
+                ${aktifId !== 'map1'
+                  ? `<button type="button" class="ylk-aks-btn" data-harita-git="map1">⚓ Unutulmuşların Adası'na Dön (1. Durak)</button>`
+                  : ''}
                 <button type="button" class="ylk-filtre-btn" data-hikaye-oku>📜 Kuzey Efsanesini Oku</button>
               </div>
             </div>

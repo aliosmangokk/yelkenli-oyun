@@ -6,6 +6,7 @@ import {
 } from '../../../shared/sim.js';
 import { HARITALAR, HARITA_PARCALARI, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
+import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
@@ -60,7 +61,12 @@ interface NpcTanim {
   altin: number;
   xp: number;
   inci: number;
+  inciSans?: number;
   inciKademe: string | boolean;
+  ruhKristalMin?: number;
+  ruhKristalMax?: number;
+  yenidenSn?: number;
+  dalisSureSn?: number;
   gulleIkmal?: number;
   aileId?: string;
   kademe?: number;
@@ -480,7 +486,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
-  private haritaId: 'map1' | 'map2' = 'map1';
+  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' = 'map1';
+  private ruhB1Kesilen = 0;
   private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
   private tipiKalan = 0;
   private sonGeceYarisiGun = '';
@@ -596,9 +603,21 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }), kadro[i].rol);
         }
       }
-    } else {
-      // Map 2 (Donmuş Kuzey Fiyordu): Kuzey Buzul Devriyesi (5 karlı ada çevresinde 12 kalıcı gemi)
+    } else if (this.haritaId === 'map2') {
+      // Map 2 (Donmuş Kuzey Fiyordu): Kuzey Buzul Devriyesi
       this.kuzeyDevriyeKur();
+    } else if (this.haritaId === 'map3') {
+      // Map 3 (Santorini & Ege Suları): Tek tip beyaz yelkenli Ege Filosu devriyesi + beklemede Amaterasu bossu
+      this.haritaDevriyeKur('map3');
+      const bRef: any = MAP1_BOSS_REF;
+      const bSim = this.kuzeyNpcEkle({ ...bRef }, bRef.dogusX || 20, bRef.dogusZ || -20, bRef.dogusMinR || 35, bRef.dogusMaxR || 120, 0, false);
+      bSim.s.hp = 0;
+      bSim.s.dead = 99;
+      this.npcSchemaYaz(bSim.schema, bSim.s);
+      this.bossNpc = bSim;
+    } else if (this.haritaId === 'ruh') {
+      // Ruh Ağacı Koyu (Gizli Gece Boyutu): 6 × B1 Abis Hayaleti + 2 × A1 Obsidyen Ruh Muhafızı
+      this.haritaDevriyeKur('ruh');
     }
 
     this.onMessage('kuzey_test_olay', (client, veri: any) => {
@@ -662,7 +681,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       simHaritaSec(this.haritaId);
       const oy = this.oyuncuSim.get(client.sessionId);
       if (this.haritaId === 'map2') { this.karliBossCagir(oy?.ad || null); return; }
-      this.bossCagir(oy?.ad || null);
+      if (this.haritaId === 'ruh') { this.ruhBossCagir(oy?.ad || null); return; }
+      if (this.haritaId === 'map3') { this.bossCagir(oy?.ad || null); return; }
     });
 
     // ---- Grup Daveti & Eşit Ödül Bölüşüm Sistemi ----
@@ -2665,8 +2685,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bossSayac: 0,
       npcId: this.bossNpc.tanim.id,
       mesaj: tetikleyenAd
-        ? `☠ ${tetikleyenAd} DEV SV.8 İMPARATORLUK AMİRAL BOSS'U ÇAĞIRDI! (4.500 HP · 3–5 İnci Top!)`
-        : '☠ 25/25 — SV.8 İMPARATORLUK AMİRAL BOSS DENİZE İNDİ! (4.500 HP · Hasara göre 225–375 İnci!)'
+        ? `☀️ ${tetikleyenAd}, AMATERASU'YU (Güneş Tutulması Kalyonu) ÇAĞIRDI! (12.000 HP · Gökyüzü kararıyor!)`
+        : '☀️ 25/25 — AMATERASU (Güneş Tutulması Kalyonu) SANTORİNİ SULARINA İNDİ! (12.000 HP · Hasara göre 380–480 İnci!)'
     });
     return true;
   }
@@ -2778,7 +2798,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const rutbeInciEk = (npc.rutbe || 0) >= 3 ? 0.25 : (npc.rutbe || 0) >= 2 ? 0.15 : (npc.rutbe || 0) >= 1 ? 0.06 : 0;
     const ekInciSans = (aileDusSv >= 2 ? (sonVuranSk.aileInciEk || 0) : 0) + rutbeInciEk + (sonVuranSk.muhur === 'IV-6' ? (sonVuranOy?.s?.fermanIstif || 0) * 0.01 : 0);
     const kademeInci = t.inciKademe && oyuncuKatildi ? kademeliInciDusur(t.inciKademe, ekInciSans) : { miktar: 0, jackpot: false };
-    const dusenInci = oyuncuKatildi ? (t.inci || 0) + kademeInci.miktar : 0;
+    const bazInci = (typeof t.inciSans === 'number' && Math.random() > t.inciSans) ? 0 : (t.inci || 0);
+    const dusenInci = oyuncuKatildi ? bazInci + kademeInci.miktar : 0;
+    const dusenRuhKristal = (oyuncuKatildi && t.ruhKristalMin) ? ruhKristaliHesapla(t.ruhKristalMin, t.ruhKristalMax) : 0;
     if (kademeInci.jackpot) {
       this.broadcast('grup_bilgi', {
         mesaj: `💎 EFSANEVİ İNCİ ŞANSI! ${sonVuranOy ? sonVuranOy.ad : 'Bir kaptan'} ${t.ad}'ndan tam +${kademeInci.miktar} İNCİ düşürdü!`
@@ -2834,6 +2856,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           z: r2(npc.s.z),
           altin: kAltin,
           inci: kInci,
+          ruhKristal: dusenRuhKristal > 0 ? Math.max(1, Math.round(dusenRuhKristal / bol)) : 0,
           gulle: payGulle,
           xp: kXp,
           jackpot: !!kademeInci.jackpot,
@@ -2861,12 +2884,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const toplamHasar = Math.max(1, hasarlilar.reduce((acc, k) => acc + k.bossHasar, 0));
       const kuzeyBossMu = this.haritaId === 'map2' && t.id === DONMUS_FILO_REF.boss.id;
       const karliBossMu = this.haritaId === 'map2' && t.id === KAR_BOSS_REF.id;
-      const map1BossMu = this.haritaId === 'map1' && t.id === MAP1_BOSS_REF.id;
-      const siraPrim = karliBossMu ? [80, 45, 25] : map1BossMu ? [60, 35, 20] : [40, 20, 10];
-      const inciHavuz = karliBossMu ? (KAR_BOSS_REF.inciHavuz || 480) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.inciHavuz || 650) : map1BossMu ? (MAP1_BOSS_REF.inciHavuz || 380) : 300;
-      const inciTavan = karliBossMu ? (KAR_BOSS_REF.inciTavan || 600) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.inciTavan || 800) : map1BossMu ? (MAP1_BOSS_REF.inciTavan || 480) : 375;
-      const altinHavuz = karliBossMu ? (KAR_BOSS_REF.altin || 12500) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.altin || 18000) : map1BossMu ? (MAP1_BOSS_REF.altin || 9500) : 0;
-      const xpHavuz = karliBossMu ? (KAR_BOSS_REF.xp || 3200) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.xp || 4800) : map1BossMu ? (MAP1_BOSS_REF.xp || 2600) : 0;
+      const ruhBossMu = this.haritaId === 'ruh' && t.id === RUH_BOSS_REF.id;
+      const amaterasuBossMu = this.haritaId === 'map3' && t.id === MAP1_BOSS_REF.id;
+      const siraPrim = ruhBossMu ? [110, 60, 35] : karliBossMu ? [80, 45, 25] : amaterasuBossMu ? [60, 35, 20] : [40, 20, 10];
+      const inciHavuz = ruhBossMu ? (RUH_BOSS_REF.inciHavuz || 650) : karliBossMu ? (KAR_BOSS_REF.inciHavuz || 480) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.inciHavuz || 650) : amaterasuBossMu ? (MAP1_BOSS_REF.inciHavuz || 380) : 300;
+      const inciTavan = ruhBossMu ? (RUH_BOSS_REF.inciTavan || 900) : karliBossMu ? (KAR_BOSS_REF.inciTavan || 600) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.inciTavan || 800) : amaterasuBossMu ? (MAP1_BOSS_REF.inciTavan || 480) : 375;
+      const altinHavuz = ruhBossMu ? (RUH_BOSS_REF.altin || 32000) : karliBossMu ? (KAR_BOSS_REF.altin || 12500) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.altin || 18000) : amaterasuBossMu ? (MAP1_BOSS_REF.altin || 9500) : 0;
+      const xpHavuz = ruhBossMu ? (RUH_BOSS_REF.xp || 8500) : karliBossMu ? (KAR_BOSS_REF.xp || 3200) : kuzeyBossMu ? (DONMUS_FILO_REF.boss.xp || 4800) : amaterasuBossMu ? (MAP1_BOSS_REF.xp || 2600) : 0;
+      const bossKristalHavuz = ruhBossMu ? ruhKristaliHesapla(RUH_BOSS_REF.ruhKristalMin, RUH_BOSS_REF.ruhKristalMax) : 0;
       const tasarimKazananlar = new Set<string>();
       if (karliBossMu && KAR_BOSS_REF.tasarimId && hasarlilar.length) {
         const adaylar = new Set<string>();
@@ -2908,6 +2933,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           inci: toplamInci,
           altin: altinOdul,
           xp: xpOdul,
+          ruhKristal: ruhBossMu ? Math.max(8, Math.round(bossKristalHavuz * oran) + (idx === 0 ? 10 : 0) + (k.id === etkinSonVuranId ? 6 : 0)) : 0,
           karGulle: karGulleOdul,
           ad: t.ad,
           hasarYuzde: Math.round(oran * 100),
@@ -2920,6 +2946,24 @@ export class DenizOdasi extends Room<DenizDurumu> {
         k.bossHasar = 0;
         k.schema.bossHasar = 0;
       });
+    } else if (oyuncuKatildi && this.haritaId === 'ruh') {
+      if (t.aileId === 'ruh_filo') {
+        if (t.kademe === 1) {
+          this.ruhB1Kesilen++;
+          if (this.ruhB1Kesilen >= RUH_DOGUS_AYAR.a1B1Tetik) {
+            this.ruhB1Kesilen = 0;
+            const oluA1 = this.npcSim.find(n => n.tanim.aileId === 'ruh_filo' && n.tanim.kademe === 2 && n.s.hp <= 0);
+            if (oluA1) oluA1.s.dead = (oluA1.s.yenidenSn || RUH_DOGUS_AYAR.a1YenidenSn) + 1;
+          }
+        }
+        const mevcutRuhBoss = this.npcById.get(RUH_BOSS_REF.id);
+        if (!mevcutRuhBoss || mevcutRuhBoss.s.hp <= 0) {
+          this.state.bossSayac = Math.min(RUH_BOSS_TETIK_SAYI, this.state.bossSayac + 1);
+          if (this.state.bossSayac >= RUH_BOSS_TETIK_SAYI) {
+            this.ruhBossCagir(null);
+          }
+        }
+      }
     } else if (oyuncuKatildi && this.haritaId === 'map2') {
       // Map 2'de yalnızca Sv.7 Fiyort Muhafızı (kademe === 2) batırıldıkça Karlı Boss sayacı ilerler (25/25)!
       if (t.aileId === 'kuzey_filo' && t.kademe === 2 && !String(t.id).startsWith('donmus_eslikci_')) {
@@ -2931,7 +2975,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }
         }
       }
-    } else if (oyuncuKatildi && this.bossNpc && this.bossNpc.s.hp <= 0) {
+    } else if (oyuncuKatildi && this.haritaId === 'map3' && this.bossNpc && this.bossNpc.s.hp <= 0) {
       this.state.bossSayac = Math.min(MAP1_BOSS_TETIK_SAYI, this.state.bossSayac + 1);
       if (this.state.bossSayac >= MAP1_BOSS_TETIK_SAYI) {
         this.bossCagir(null);
@@ -3411,7 +3455,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (this.tickSayac % 20 === 0) {
       if (this.haritaId === 'map2') {
         this.kuzeyOlayAdim(canliOyuncular);
-      } else {
+      } else if (this.haritaId === 'ruh') {
+        this.ruhOlayAdim();
+      } else if (this.haritaId === 'map1') {
         this.kaleSavunmaAdim(canliOyuncular);
         this.aileCatismaAdim();
         this.aileDestekAdim();
@@ -4145,6 +4191,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bolgeX: tanim.bolgeX,
       bolgeZ: tanim.bolgeZ,
       bolgeR: tanim.bolgeR,
+      yenidenSn: tanim.yenidenSn || 0,
+      dalisSureSn: tanim.dalisSureSn || 0,
       dogusX: dx, dogusZ: dz, dogusMinR: 10, dogusMaxR: 26
     });
     dusmanYerlestir(s, REFERANS_MERKEZ, true);
@@ -4173,13 +4221,75 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private kuzeyDevriyeKur() {
-    // Map 2'nin tamamen ayrı NPC sistemi (shared/npcHarita.js → 10+2+2+2+2 = 18 agresif serbest NPC, tümü kuzey_flama!)
-    const tanimlar = haritaNpcTanimlari('map2');
+  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh') {
+    const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;
       this.kuzeyNpcEkle({ ...t, id }, t.dogusX || 0, t.dogusZ || 0, 40, 220, idx * 1.15, false);
     });
+  }
+
+  private ruhOlayAdim() {
+    // 110 sn savaşsız kalan B1 Abis Hayaletleri karanlık abise dalarak başka bir koya yer değiştirir!
+    for (const n of this.npcSim) {
+      const s = n.s;
+      if (s.hp <= 0 || n.tanim.aileId !== 'ruh_filo' || n.tanim.kademe !== 1) continue;
+      const dalisLim = s.dalisSureSn || RUH_DOGUS_AYAR.b1DalisSureSn;
+      if (!dalisLim) continue;
+      if ((s.saldiriSure || 0) > 0 || n.vuranlar.size > 0) {
+        s.ruhBosSure = 0;
+        continue;
+      }
+      s.ruhBosSure = (s.ruhBosSure || 0) + 1;
+      if (s.ruhBosSure >= dalisLim) {
+        s.ruhBosSure = 0;
+        this.aoiYayinla(s.x, s.z, 'npc_daldi', { id: n.tanim.id, x: r2(s.x), z: r2(s.z), kademe: 1 });
+        s.hp = 0;
+        s.dead = Math.max(0, (s.yenidenSn || RUH_DOGUS_AYAR.b1YenidenSn) - 8); // 8 sn sonra yeni koyda 3D uçurumla uyanır!
+      }
+    }
+  }
+
+  private ruhBossCagir(tetikleyenAd: string | null) {
+    const eski = this.npcById.get(RUH_BOSS_REF.id);
+    if (eski && eski.s.hp > 0) return false;
+    if (eski) {
+      this.npcSim = this.npcSim.filter(n => n.tanim.id !== eski.tanim.id);
+      this.npcById.delete(eski.tanim.id);
+      this.state.npcler.delete(eski.tanim.id);
+    }
+    this.state.bossSayac = 0;
+    for (const oy of this.oyuncuSim.values()) {
+      oy.bossHasar = 0;
+      oy.schema.bossHasar = 0;
+    }
+    const rb = RUH_BOSS_REF;
+    const rx = 5, rz = 45;
+    const bossSim = this.kuzeyNpcEkle({
+      id: rb.id, sv: rb.sv, ad: rb.ad, tip: 'boss', stilId: rb.stilId,
+      maxHp: rb.maxHp, zirh: rb.zirh, bazHasar: rb.bazHasar, olcek: rb.olcek,
+      altin: rb.altin, xp: rb.xp, inci: rb.inci, inciKademe: 'amiral',
+      ruhKristalMin: rb.ruhKristalMin, ruhKristalMax: rb.ruhKristalMax,
+      gulleIkmal: rb.gulleIkmal, aileId: 'ruh_filo', kademe: 2, muhimmat: 'ruh',
+      serbestGez: true, agresifGorus: 260, bolgeX: rx, bolgeZ: rz, bolgeR: 360,
+      dogusX: rx, dogusZ: rz
+    }, rx, rz, 25, 140, Math.random() * Math.PI * 2, true);
+    this.aoiYayinla(bossSim.s.x, bossSim.s.z, 'npc_dogdu', {
+      id: rb.id, ad: rb.ad, aileId: 'ruh_filo', kademe: 2,
+      x: r2(bossSim.s.x), z: r2(bossSim.s.z), renk: 0x9638ff, olcek: rb.olcek, catisma: false
+    });
+    this.broadcast('boss_geldi', {
+      bossSayac: 0,
+      npcId: rb.id,
+      mesaj: tetikleyenAd
+        ? `💎 ${tetikleyenAd}, SV.${rb.sv} ${rb.ad.toLocaleUpperCase('tr-TR')}'NI UYANDIRDI! (${rb.maxHp.toLocaleString('tr-TR')} HP · ${rb.ruhKristalMin}–${rb.ruhKristalMax} Ruh Kristali!)`
+        : `💎 30/30 SAF RUH! SV.${rb.sv} ${rb.ad.toLocaleUpperCase('tr-TR')} ABİS UÇURUMUNDAN UYANDI! (${rb.maxHp.toLocaleString('tr-TR')} HP · ${rb.ruhKristalMin}–${rb.ruhKristalMax} Ruh Kristali!)`
+    });
+    return true;
+  }
+
+  private kuzeyDevriyeKur() {
+    this.haritaDevriyeKur('map2');
   }
 
   private tipiBaslat(sureSn = 75) {

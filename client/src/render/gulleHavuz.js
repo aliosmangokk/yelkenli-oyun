@@ -8,6 +8,7 @@ const MUH_ZINCIR = 1;
 const MUH_ALEV = 2;
 const MUH_KAR = 3;
 const MUH_GUNES = 4; // Amaterasu (Map 1 bossu): ateş gibi parlayan gülle — oynanışta alev güllesiyle aynı, yalnız görünüm
+const MUH_RUH = 5;   // Saf Ruh (Ruh Ağacı Koyu): spektral viyole-ametist ruh küresi (0 sarı ateş!)
 const GUNES_OLCEK = 1.15 * 1.2; // normal gülleden %20 büyük
 
 // Kar Güllesi (E · Kar topu + dökülen kar): yumru kar topu şekli, mat sıkışmış kar dokusu, dönerek uçar, suya yumuşak gölge lekesi düşürür.
@@ -53,7 +54,7 @@ function golgeLekeDoku() {
   return new THREE.CanvasTexture(c);
 }
 
-const muhTipBul = m => (m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
+const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
 
 export function gulleHavuzKur(S) {
   const geo = new THREE.SphereGeometry(.713, 12, 10); // V3 +%20 büyütülmüş net gülle (.594 → .713)
@@ -63,7 +64,9 @@ export function gulleHavuzKur(S) {
     new THREE.MeshStandardMaterial({ color: 0xff8c30, emissive: 0xff4510, emissiveIntensity: 1.2, roughness: .3 }),
     karTopuMat(),
     // Güneş güllesi çekirdeği: akkor sarı-turuncu, ışıktan bağımsız parlar (tutulma karanlığında da yanar)
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, .72, .2), toneMapped: false })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.7, .72, .2), toneMapped: false }),
+    // Saf Ruh küresi: soğuk ametist-viyole çekirdek, gece abisinde ışıktan bağımsız parlar
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.22, .52, 2.0), toneMapped: false })
   ];
   const karGeo = karTopuGeo(.713, .08);
 
@@ -106,7 +109,7 @@ export function gulleHavuzKur(S) {
   hale.frustumCulled = false; hale.count = 0; hale.renderOrder = 3;
   S.add(hale);
   let haleOnceki = 0, haleZaman = 0;
-  const oncekiSayi = new Int16Array(5);
+  const oncekiSayi = new Int16Array(6);
   // Kar topunun suya düşen yumuşak gölge lekesi (gerçek gölge haritası her kare yenilenmediği için ucuz sahte leke, tek draw call)
   const karLeke = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: golgeLekeDoku(), transparent: true, depthWrite: false }), GULLE_HAVUZ_BOY);
@@ -288,7 +291,7 @@ export function gulleHavuzKur(S) {
     }
     cikan.length = 0;
     inen.length = 0;
-    const sayac = [0, 0, 0, 0, 0];
+    const sayac = [0, 0, 0, 0, 0, 0];
     let karLekeSay = 0, haleSay = 0;
     haleZaman += dt; haleMat.uniforms.uZaman.value = haleZaman % 62.8318; // 2π·10: dalga döngüsü kesintisiz
 
@@ -381,7 +384,7 @@ export function gulleHavuzKur(S) {
       }
     }
 
-    for (let tip = 0; tip < 5; tip++) {
+    for (let tip = 0; tip < 6; tip++) {
       const c = sayac[tip];
       gruplar[tip].count = c;
       if (c > 0 || oncekiSayi[tip] > 0) {
@@ -405,7 +408,7 @@ export function gulleHavuzKur(S) {
     aticiTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
-    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0) + (gruplar[4].count > 0 ? 2 : 0); },
+    get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0) + (gruplar[4].count > 0 ? 2 : 0) + (gruplar[5].count > 0 ? 1 : 0); },
     gruplar
   };
 }

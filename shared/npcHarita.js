@@ -2,9 +2,94 @@
 import { KORSAN_AILELERI } from './aileler.js';
 import { HARITALAR } from './haritalar.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
+import { SANTORINI_FILO_AILE, RUH_FILO_AILE } from './npc/index.js';
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
 export function haritaNpcTanimlari(haritaId = 'map1') {
+  if (haritaId === 'ruh') {
+    // Ruh Ağacı Koyu: 6 × B1 Abis Hayaleti (7.600 HP · 30 sn doğuş · 110 sn dalış) + 2 × A1 Obsidyen Ruh Muhafızı (18.500 HP · 2.5 dk doğuş)
+    const b1 = RUH_FILO_AILE.kademeler[0];
+    const a1 = RUH_FILO_AILE.kademeler[1];
+    const b1Sektorler = [
+      [-165,  -85, 200], // Kuzeybatı abis boğazı
+      [ 175,  -95, 200], // Kuzeydoğu salkım geçidi
+      [-115,  145, 210], // Güneybatı Kafatası - Kristal koridoru
+      [ 125,  150, 210], // Güneydoğu açık sular
+      [-455, -245, 210], // Batı dış uçurum açıkları
+      [ 455, -235, 210]  // Doğu dış uçurum açıkları
+    ];
+    const a1Sektorler = [
+      [   5,   45, 220], // Merkez Abis Çemberi (Ana Ağaç önü)
+      [   0,  310, 225]  // Güney Kristal Boğazı
+    ];
+    const b1Liste = b1Sektorler.map(([sx, sz, sr], j) => ({
+      id: `ruh_b1_${j}`,
+      sv: b1.sv, ad: b1.ad, tip: b1.tip, stilId: b1.stilId,
+      maxHp: b1.maxHp, zirh: b1.zirh, bazHasar: b1.bazHasar, olcek: b1.olcek,
+      altin: b1.altin, xp: b1.xp, inci: b1.inci, inciSans: b1.inciSans, inciKademe: b1.inciKademe,
+      ruhKristalMin: b1.ruhKristalMin, ruhKristalMax: b1.ruhKristalMax,
+      yenidenSn: b1.yenidenSn, dalisSureSn: b1.dalisSureSn,
+      gulleIkmal: b1.gulleIkmal, muhimmat: b1.muhimmat,
+      aileId: 'ruh_filo', kademe: 1,
+      serbestGez: true, agresifGorus: 165,
+      bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+      dogusX: sx, dogusZ: sz, dogusMinR: 15, dogusMaxR: 65
+    }));
+    const a1Liste = a1Sektorler.map(([sx, sz, sr], j) => ({
+      id: `ruh_a1_${j}`,
+      sv: a1.sv, ad: a1.ad, tip: a1.tip, stilId: a1.stilId,
+      maxHp: a1.maxHp, zirh: a1.zirh, bazHasar: a1.bazHasar, olcek: a1.olcek,
+      altin: a1.altin, xp: a1.xp, inci: a1.inci, inciSans: a1.inciSans, inciKademe: a1.inciKademe,
+      ruhKristalMin: a1.ruhKristalMin, ruhKristalMax: a1.ruhKristalMax,
+      yenidenSn: a1.yenidenSn, dalisSureSn: 0,
+      gulleIkmal: a1.gulleIkmal, muhimmat: a1.muhimmat,
+      aileId: 'ruh_filo', kademe: 2,
+      serbestGez: true, agresifGorus: 175,
+      bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+      dogusX: sx, dogusZ: sz, dogusMinR: 15, dogusMaxR: 60
+    }));
+    return [...b1Liste, ...a1Liste];
+  }
+
+  if (haritaId === 'map3') {
+    // Map 3 (Santorini & Ege Suları): %100 TEK TİP beyaz yelkenli kalyon filosu (18 adet, tüm boğaz ve açıklara dengeli dağılmış)
+    const kd = SANTORINI_FILO_AILE.kademeler[0];
+    const santoriniSektorler = [
+      [  45, -455, 200], // Kuzey orta açıkları (Liman doğusu - İkiz Değirmen arası)
+      [ 435, -415, 200], // Kuzeydoğu açık deniz
+      [  65, -205, 210], // Kaldera doğu-merkez boğazı
+      [ 475,  -65, 200], // Doğu Zeytinlik - Mavi Boğaz koridoru
+      [-485, -345, 200], // Kuzeybatı falez açıkları
+      [-475,   85, 210], // Batı Deniz Hisarı açıkları
+      [-105,  -35, 215], // Merkez-batı kaldera kanalı
+      [ -35,   55, 220], // Merkez Ege açıkları
+      [ 455,  165, 205], // Güneydoğu boğaz girişi
+      [-215,  175, 210], // Güneybatı Şapel - Hisar kanalı
+      [ 115,  225, 210], // Güney-orta Şapel - Mağara kanalı
+      [-485,  255, 200], // Güneybatı açık sular
+      [-475,  485, 195], // Güneybatı Amfitiyatro köşesi
+      [-165,  475, 205], // Güney Amfitiyatro - Ateş Feneri kanalı
+      [ 165,  465, 205], // Güney Ateş Feneri - Korsan Mağarası kanalı
+      [ 465,  455, 195], // Güneydoğu açıkları
+      [  85, -355, 195], // Kuzey boğaz ağzı
+      [-355, -275, 195]  // Kuzeybatı Değirmen kanalı
+    ];
+    const santoriniGemileri = santoriniSektorler.map(([sx, sz, sr], j) => ({
+      id: `m3_beyaz_${j}`,
+      sv: kd.sv, ad: kd.ad, tip: kd.tip,
+      maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
+      altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
+      gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
+      aileId: 'santorini_filo', kademe: 1,
+      serbestGez: true, agresifGorus: 160,
+      bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+      dogusX: sx, dogusZ: sz,
+      dogusMinR: 12, dogusMaxR: 62
+    }));
+    // Map 3 (Santorini) Dünya Boss'u: Amaterasu (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
+    return [...santoriniGemileri, { ...MAP1_BOSS_REF, offlineOnly: true }];
+  }
+
   if (haritaId === 'map2') {
     const adalar = HARITALAR.map2.adalar;
     const kademeler = KUZEY_FILO_AILE.kademeler;
@@ -90,6 +175,5 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
       };
     });
   });
-  // Map 1 Dünya Boss'u (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
-  return [...map1AileGemileri, { ...MAP1_BOSS_REF, offlineOnly: true }];
+  return map1AileGemileri;
 }

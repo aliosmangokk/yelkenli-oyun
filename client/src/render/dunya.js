@@ -4,7 +4,7 @@ import { haritaBul } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
 import { MPAY } from './adaMaske.js';
-import { adaYukle, adaOnYukle } from './adaYukle.js';
+import { adaYukle, adaOnYukle, adaMaxBoyutAyarla } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 
@@ -12,7 +12,7 @@ import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 export const ADA_GORSEL = haritaBul('map1').adaGorsel;
 
 export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
-  let aktifHaritaId = ilkHaritaId === 'map2' ? 'map2' : 'map1';
+  let aktifHaritaId = ilkHaritaId === 'map2' ? 'map2' : ilkHaritaId === 'map3' ? 'map3' : ilkHaritaId === 'ruh' ? 'ruh' : 'map1';
   let haritaCfg = haritaBul(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
   const adalar = [], karaVeri = [];
@@ -55,31 +55,87 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
   };
   karaAyarla(karaTestFn, aktifHaritaId);
 
-  // Tropikal & Karlı Ada Shader'ı (Map 1 & Map 2 sabit 1.12; Map 3+ 1.15; V3'te -0.45 mip bias ile 4K keskinlik!)
-  const adaMatYap = (tex, karli = false) => new THREE.ShaderMaterial({
+  // Tropikal, Karlı, Santorini & Ruh Ağacı Koyu Ada Shader'ı (Map 1/2/3 birebir korunur; 'ruh' derin gece ametist kristali)
+  const adaMatYap = (tex, karli = false, santorini = false, ruh = false) => new THREE.ShaderMaterial({
     uniforms: {
       uTex: { value: tex },
-      uLagun: { value: new THREE.Color(karli ? 0x0f6e80 : 0x147b89) },
-      uGunes: { value: new THREE.Color(karli ? 0xf6faff : 0xf6ead0) },
+      uLagun: { value: new THREE.Color(ruh ? 0x040819 : santorini ? 0x0e6e84 : karli ? 0x0f6e80 : 0x147b89) },
+      uGunes: { value: new THREE.Color(ruh ? 0x7a96d4 : santorini ? 0xfff5e4 : karli ? 0xf6faff : 0xf6ead0) },
       uDoygun: { value: haritaCfg.doygunluk ?? 1.12 },
-      uMipBias: { value: grafikAyarAl().adaMipBias || 0.0 }
+      uMipBias: { value: grafikAyarAl().adaMipBias || 0.0 },
+      uSantorini: { value: santorini ? 1.0 : 0.0 },
+      uRuh: { value: ruh ? 1.0 : 0.0 },
+      uT: { value: 0.0 }
     },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias;
+    vertexShader: `varying vec2 vUv; varying vec2 vW; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT;
 varying vec2 vUv;
+varying vec2 vW;
+float rHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float rHucre(vec2 uv){ vec2 g = uv * vec2(13.0, 8.0); vec2 id = floor(g); vec2 f = fract(g); f = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(id), rHash(id + vec2(1.0, 0.0)), f.x), mix(rHash(id + vec2(0.0, 1.0)), rHash(id + vec2(1.0, 1.0)), f.x), f.y); }
 void main(){
   vec4 c = texture2D(uTex, vUv, uMipBias);
-  if (c.a < 0.02) discard;
+  if (c.a < 0.015) discard;
   vec3 col = c.rgb;
+  float kenarA;
+  if (uRuh > 0.5) {
+    float morFark = (col.b - col.g) * 0.96 + (col.r - col.g) * 0.74;
+    float morMaske = smoothstep(0.08, 0.36, morFark) * smoothstep(0.14, 0.50, max(col.b, col.r));
+    if (morMaske > 0.004) {
+      vec3 koyuMorCol = vec3(pow(col.r, 1.32) * 0.78, pow(col.g, 1.75) * 0.40, pow(col.b, 1.08) * 1.06);
+      float hFaz = rHucre(vUv) * 6.283185;
+      float loop1 = 0.5 + 0.5 * sin(uT * 1.95 + hFaz);
+      float loop2 = 0.5 + 0.5 * sin(uT * 3.15 - hFaz * 1.7 + vUv.x * 16.0);
+      float nefes = mix(0.56, 1.48, pow(loop1 * 0.74 + loop2 * 0.26, 1.42));
+      float cekirdek = smoothstep(0.62, 0.95, col.b) * pow(loop2, 3.2) * 0.34;
+      vec3 kristalIsik = koyuMorCol * nefes + vec3(0.36, 0.14, 0.85) * cekirdek;
+      col = mix(col, kristalIsik, morMaske);
+    }
+    col = mix(col * 0.84, col, morMaske);
+    kenarA = smoothstep(0.02, 0.48, c.a);
+    float kiyiTint = (1.0 - smoothstep(0.12, 0.72, c.a)) * 0.52;
+    col = mix(col, vec3(0.016, 0.032, 0.105), kiyiTint);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
+    return;
+  }
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(luma), col, uDoygun);
   float golgeK = (1.0 - smoothstep(0.16, 0.68, luma)) * 0.11;
   col = mix(col, uLagun * (0.62 + luma * 0.55), golgeK);
   float aydinK = smoothstep(0.48, 0.92, luma) * 0.07;
   col = mix(col, col * uGunes * 1.02, aydinK);
-  float kenarA = smoothstep(0.02, 0.42, c.a);
-  float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.47;
-  col = mix(col, vec3(0.10, 0.53, 0.60), kiyiTint);
+  if (uSantorini > 0.5) {
+    // 1) Kuru kara/kaya/kumsal tam net kalırken dış boyalı su denizle pürüzsüz bütünleşir
+    float maxC = max(col.r, max(col.g, col.b));
+    float minC = min(col.r, min(col.g, col.b));
+    float doygunluk = maxC - minC;
+    float beyazKopuk = smoothstep(0.60, 0.84, luma) * (1.0 - smoothstep(0.08, 0.24, doygunluk));
+    float suKarakter = smoothstep(0.015, 0.13, col.b - col.r) * smoothstep(-0.01, 0.09, col.g - col.r) * (1.0 - beyazKopuk);
+    float yariSaydam = 1.0 - smoothstep(0.45, 0.96, c.a);
+    float boyaliSu = yariSaydam * suKarakter;
+
+    // Kıyıdaki su altı sığlık rengini Zümrüt-Safir sığlığına tam eşle (sert sınır yok!)
+    vec3 hedefSig = vec3(0.115, 0.485, 0.545) * (0.62 + 0.58 * luma);
+    col = mix(col, hedefSig, boyaliSu * 0.58);
+
+    // Rastgele gitgelli dalga yalaması: denizden gelen köpükler adanın ıslak kıyı kenarına vurup geri çekilir!
+    float faz = sin(vW.x * 0.11 + vW.y * 0.09) * 3.1 + cos(vW.x * 0.17 - vW.y * 0.14) * 2.4;
+    float gitGel = sin(uT * 1.48 + faz) * 0.11 + sin(uT * 0.85 - faz * 0.7) * 0.05;
+    float kiyiHatti = smoothstep(0.16, 0.52, c.a + gitGel) * (1.0 - smoothstep(0.58, 0.86, c.a + gitGel * 0.6));
+    float kopukKirik = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(vW.x * 0.42 + vW.y * 0.36 + uT * 0.6) * cos(vW.x * 0.29 - vW.y * 0.48 - uT * 0.5));
+    float canliKopuk = kiyiHatti * kopukKirik * smoothstep(-0.15, 0.85, sin(uT * 1.75 + faz * 1.2)) * (0.45 + 0.55 * suKarakter);
+    col = mix(col, vec3(0.92, 0.965, 0.975), clamp(canliKopuk * 0.55, 0.0, 0.52));
+
+    float aHam = clamp(c.a + gitGel * 0.45 * yariSaydam, 0.0, 1.0);
+    kenarA = smoothstep(0.03, 0.82, aHam);
+    kenarA = pow(max(1e-4, kenarA), 1.0 + suKarakter * 1.45 * yariSaydam);
+    kenarA = max(kenarA, smoothstep(0.14, 0.62, c.a) * beyazKopuk * 0.78);
+    kenarA = max(kenarA, canliKopuk * 0.55);
+  } else {
+    kenarA = smoothstep(0.02, 0.42, c.a);
+    float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.47;
+    col = mix(col, vec3(0.10, 0.53, 0.60), kiyiTint);
+  }
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
 }`,
     transparent: true,
@@ -89,10 +145,12 @@ void main(){
   });
 
   const adaMatHavuz = [];
-  function adaMatAl(karli) {
-    const yeni = adaMatYap(null, karli), eski = adaMatHavuz.pop();
+  function adaMatAl(karli, santorini = false, ruh = false) {
+    const yeni = adaMatYap(null, karli, santorini, ruh), eski = adaMatHavuz.pop();
     if (!eski) return yeni;
-    for (const ad in yeni.uniforms) eski.uniforms[ad].value = yeni.uniforms[ad].value;
+    for (const ad in yeni.uniforms) {
+      if (eski.uniforms[ad]) eski.uniforms[ad].value = yeni.uniforms[ad].value;
+    }
     return eski;
   }
 
@@ -148,7 +206,7 @@ void main(){
   function adalariYukle(hid) {
     yuklemeNesil++;
     const nesil = yuklemeNesil;
-    aktifHaritaId = hid === 'map2' ? 'map2' : 'map1';
+    aktifHaritaId = hid === 'map2' ? 'map2' : hid === 'map3' ? 'map3' : hid === 'ruh' ? 'ruh' : 'map1';
     haritaCfg = haritaBul(aktifHaritaId);
     oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
     simHaritaSec(aktifHaritaId);
@@ -176,6 +234,7 @@ void main(){
     urlDokuCache.clear();
     adalar.length = 0;
     const gorseller = haritaCfg.adaGorsel;
+    adaMaxBoyutAyarla(R?.capabilities?.maxTextureSize || 4096);
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
       adaYukle(a.url, !!a.karli).then(M => {
@@ -184,7 +243,9 @@ void main(){
         else adaKuyruk.push(oge);
         if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);
       }, e => console.warn('Ada görseli yüklenemedi:', a.url, e));
-      const mat = adaMatAl(!!a.karli);
+      const sntMi = !!a.santorini || aktifHaritaId === 'map3';
+      const ruhMi = !!a.ruh || aktifHaritaId === 'ruh';
+      const mat = adaMatAl(!!a.karli, sntMi, ruhMi);
       const geo = new THREE.PlaneGeometry(a.genislik, boy), uv = geo.attributes.uv;
       for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - uv.getY(k));
       const m = new THREE.Mesh(geo, mat);
@@ -198,7 +259,7 @@ void main(){
         ustTexYukleyici.load(a.ustKatman, ustTex => {
           if (nesil !== yuklemeNesil) { ustTex.dispose(); return; }
           ustTex.anisotropy = grafikAyarAl().adaAnisotropy;
-          const ustMat = adaMatYap(ustTex, !!a.karli);
+          const ustMat = adaMatYap(ustTex, !!a.karli, sntMi, ruhMi);
           ustMat.depthTest = false;
           const ustGeo = new THREE.PlaneGeometry(a.genislik, boy);
           const um = new THREE.Mesh(ustGeo, ustMat);
@@ -540,7 +601,7 @@ void main(){
     yeniGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
     limanCizgiMesh.geometry.dispose();
     limanCizgiMesh.geometry = yeniGeo;
-    limanCizgiMat.color.setHex(aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a);
+    limanCizgiMat.color.setHex(aktifHaritaId === 'ruh' ? 0xb47cff : aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a);
     limanCizgiMesh.visible = verts.length > 0;
     limanCizgiKaraSay = karaVeri.length;
   }
@@ -566,8 +627,8 @@ void main(){
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
       karPoints.visible = !!haritaCfg.karYagisi;
-      sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
-      sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+      sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x8e56ff : aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
+      sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x040413 : aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
       limanGirisCizgisiKur();
     },
     adaListesiAl() {
@@ -626,7 +687,11 @@ void main(){
         const gen = m.userData?.genislik || 240;
         const dx = (m.userData?.wx ?? m.position.x) - px, dz = (m.userData?.wz ?? m.position.z) - pz, lim = sisYaricap + gen * 0.9;
         m.visible = m.userData.hazir && (dx * dx + dz * dz) < lim * lim;
-        if (m.userData.ustMesh) m.userData.ustMesh.visible = m.visible;
+        if (m.visible && m.material?.uniforms?.uT) m.material.uniforms.uT.value = t;
+        if (m.userData.ustMesh) {
+          m.userData.ustMesh.visible = m.visible;
+          if (m.visible && m.userData.ustMesh.material?.uniforms?.uT) m.userData.ustMesh.material.uniforms.uT.value = t;
+        }
       }
       // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!)
       const karAktif = !!haritaCfg.karYagisi;
@@ -660,9 +725,9 @@ void main(){
       if (limanCizgiMesh.visible) {
         limanCizgiMat.opacity = 0.50 + 0.14 * Math.sin(t * 2.1);
       }
-      // 3D Buz Geçidi Portalı
+      // 3D Buz Geçidi / Ruh Geçidi Portalı
       const bg = haritaCfg.buzGecidi;
-      const gecitGoster = !!bg && (aktifHaritaId === 'map2' || !!ortam?.gecitAcik);
+      const gecitGoster = !!bg && (aktifHaritaId === 'map2' || aktifHaritaId === 'map3' || aktifHaritaId === 'ruh' || !!ortam?.gecitAcik);
       gecitMesh.visible = gecitGoster;
       if (gecitGoster) {
         gecitMesh.position.set(bg.x, 1.2, bg.z);
@@ -670,8 +735,15 @@ void main(){
         const sc = 0.94 + 0.08 * Math.sin(t * 2.6);
         gecitMesh.scale.set(sc, 1, sc);
       }
+      // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
+      const ruhHaritaMi = aktifHaritaId === 'ruh';
+      bulutInst.visible = !ruhHaritaMi;
+      golgeInst.visible = !ruhHaritaMi;
+      fenerInst.visible = !ruhHaritaMi;
+      martiInst.visible = !ruhHaritaMi;
+      dumanInst.visible = !ruhHaritaMi;
       // Yavaş ortam detayları (fener, martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
-      if ((mikroKare++ & 1) === 0) {
+      if (!ruhHaritaMi && (mikroKare++ & 1) === 0) {
         let fnSay = 0;
         for (let i = 0; i < fenerler.length; i++) {
           const f = fenerler[i];
@@ -725,6 +797,7 @@ void main(){
         if (dSay > 0 || oncekiDuman > 0) { dumanInst.instanceMatrix.needsUpdate = true; oncekiDuman = dSay; }
       }
 
+      if (!ruhHaritaMi) {
       for (let i = 0; i < BULUT_SAYI; i++) {
         const c = bulutlar[i];
         c.x += cwx * dt; c.z += cwz * dt;
@@ -740,6 +813,7 @@ void main(){
       }
       bulutInst.instanceMatrix.needsUpdate = true;
       golgeInst.instanceMatrix.needsUpdate = true;
+      }
     }
   };
 }

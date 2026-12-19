@@ -268,7 +268,7 @@ export function siseKazandaErit(siseId, rnd = Math.random) {
   };
 }
 
-// ─────────────────────────────────────────────────────────────── 3) MAP 1 0/25 DÜNYA BOSS'U: GÜNEŞ TUTULMASI
+// ─────────────────────────────────────────────────────────────── 3) MAP 3 (SANTORİNİ) 0/25 DÜNYA BOSS'U: GÜNEŞ TUTULMASI (AMATERASU)
 export const MAP1_BOSS_TETIK_SAYI = 25;
 
 export const MAP1_BOSS_REF = {

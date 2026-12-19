@@ -1,0 +1,93 @@
+{
+  "haritaId": "ruh_agaci_koyu",
+  "ad": "Ruh Ağacı Koyu",
+  "altBaslik": "Gizli Gece Boyutu · Karanlık Suların Nefes Alan Mabedi",
+  "tur": "ozel_gece_boyutu",
+  "durum": "gelistirmede",
+  "kenarUzunluk": 1200,
+  "yaricap": 600,
+  "kamera": {
+    "aciDerece": 55,
+    "ortografikYukseklik": 270
+  },
+  "atmosfer": {
+    "favoriDenizStili": "civit_abis",
+    "favoriDenizAd": "Deniz 4 · Koyu Çivit & İmparator Moru",
+    "yakamoz": false,
+    "yapaySariIsik": false,
+    "geceKaranlikCarpani": 0.88,
+    "gemiKonturPaleti": "dengeli",
+    "gemiKonturKurali": "tum_gemiler_ortak_biyo_mavi_koyu_mor",
+    "denizanasiKatmanSayisi": 3,
+    "sinematikVatozSuruleri": true,
+    "ciftKatmanliGeceSisi": true
+  },
+  "adalar": [
+    {
+      "yuva": 0,
+      "id": "ana_agac",
+      "ad": "Ana Kutsal Ağaç Koyu",
+      "url": "/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp",
+      "hamKaynak": "/ruh-agaci-koyu/ham/liman1_ruh_agaci_koyu_ham.jpg",
+      "x": 0,
+      "z": -260,
+      "genislik": 375,
+      "en": 1091,
+      "boy": 696,
+      "ayna": false,
+      "anaLiman": true
+    },
+    {
+      "yuva": 1,
+      "id": "tekil_agac",
+      "ad": "Tekil Ruh Ağacı Falezi",
+      "url": "/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp",
+      "hamKaynak": "/ruh-agaci-koyu/ham/ada2_tekil_ruh_agaci_ham.jpg",
+      "x": 295,
+      "z": 5,
+      "genislik": 315,
+      "en": 1125,
+      "boy": 640,
+      "ayna": false
+    },
+    {
+      "yuva": 2,
+      "id": "kafatasi_dogal",
+      "ad": "Karanlık Kafatası Koyu",
+      "url": "/ruh-agaci-koyu/ada3_karanlik_kafatasi.webp",
+      "hamKaynak": "/ruh-agaci-koyu/ham/ada3_karanlik_kafatasi_ham.jpg",
+      "x": -295,
+      "z": 20,
+      "genislik": 325,
+      "en": 1052,
+      "boy": 719,
+      "ayna": false
+    },
+    {
+      "yuva": 3,
+      "id": "kristal_koru",
+      "ad": "İkiz Salkım Kristal Koru",
+      "url": "/ruh-agaci-koyu/ada4_ikiz_salkim_koru.webp",
+      "hamKaynak": "/ruh-agaci-koyu/ham/ada4_ikiz_salkim_koru_ham.jpg",
+      "x": -225,
+      "z": 325,
+      "genislik": 290,
+      "en": 1081,
+      "boy": 621,
+      "ayna": false
+    },
+    {
+      "yuva": 4,
+      "id": "tekil_agac",
+      "ad": "Güneydoğu Salkım Burnu",
+      "url": "/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp",
+      "hamKaynak": "/ruh-agaci-koyu/ham/ada2_tekil_ruh_agaci_ham.jpg",
+      "x": 255,
+      "z": 325,
+      "genislik": 270,
+      "en": 1125,
+      "boy": 640,
+      "ayna": true
+    }
+  ]
+}

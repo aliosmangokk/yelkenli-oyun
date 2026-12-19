@@ -148,51 +148,112 @@ export const HARITALAR = {
   map3: {
     id: 'map3',
     durakNo: 3,
-    ad: 'Demir Taç Suları',
-    altBaslik: '3. Durak · Eski İmparatorluk Limanları',
-    limanAd: 'Demir Taç Tersanesi',
+    ad: 'Santorini & Ege Suları',
+    altBaslik: '3. Durak · Beyaz Kaldera & Ege',
+    limanAd: 'Santorini Kaldera Tersanesi',
     limanKoruma: true,
-    doygunluk: 1.12,
-    acik: false,
+    doygunluk: 1.15,
+    denizStil: 'zumrut_safir_40',
+    acik: true,
     yaricap: 600,
     kenarUzunluk: 1200,
     karYagisi: false,
     tipiDestek: false,
     auroraDestek: false,
     adalar: [
-      [-10, -370, 111],  // 0: Demir Taç Başkenti (V3-B · 4K · 287m)
-      [360, -235,  83],  // 1: İkiz Zirve (4K · 203m)
-      [-385, -35, 104],  // 2: Kara Falez (4K · 259m)
-      [-315, 340,  77],  // 3: Zümrüt Kemer Koyu (4K · 194m)
-      [415,   35,  79],  // 4: Rüzgârlı Yel Değirmeni (4K · 198m)
-      [365,  325,  97]   // 5: Güney Fener Kalesi (4K · 234m)
+      [-140, -315, 113], // 0: Santorini Hilal Kaldera & Ana Liman (380m)
+      [ 215, -380,  53], // 1: İkiz Dev Yel Değirmeni Adacığı (150m)
+      [ 282, -200,  89], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (295m)
+      [-395, -138,  53], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (150m)
+      [ 209,   41,  93], // 4: Mavi Kubbeli Falez Manastırı & Beyaz Taş Kemer Boğazı (315m)
+      [-249,   -9,  91], // 5: Venedik-Santorini Deniz Hisarı & Topçu Burçları (8K · 300m)
+      [ -50,  211,  51], // 6: Değirmenli Küçük Santorini Şapel Koyu (145m)
+      [ 267,  301,  73], // 7: Korsan Deniz Mağarası, Kaya Kemeri & Kalyon Kızağı (8K · 235m)
+      [-321,  346,  85], // 8: Batık Mermer Amfitiyatro, İyon Sütunları & Kaldera Şelalesi (8K · 280m)
+      [  28,  392,  53]  // 9: Antik Mermer Pharos Ateş Kulesi & Gözcü Adacığı (8K · 150m)
     ],
     adaGorsel: [
-      { url: '/map1/liman1_demir_tac.webp',    genislik: 287, en: 3423, boy: 2128, ayna: true },
-      { url: '/map1/ada4_ikiz_zirve.webp',     genislik: 203, en: 3235, boy: 1994, ayna: true },
-      { url: '/map1/liman2_kara_falez.webp',   genislik: 259, en: 3536, boy: 1796, ayna: true },
-      { url: '/map1/ada5_zumrut_koyu.webp',    genislik: 194, en: 3152, boy: 1801, ayna: true },
-      { url: '/map1/ada6_yel_degirmeni.webp',  genislik: 198, en: 3260, boy: 1859, ayna: true },
-      { url: '/map1/liman3_fener_kalesi.webp', genislik: 234, en: 3566, boy: 1954, ayna: true }
+      { url: '/atolye_haritalar/map3/santorini_01_ana_liman.webp',      genislik: 380, en: 4096, boy: 1800, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_06_ikiz_degirmen.webp',  genislik: 150, en: 3072, boy: 1793, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_03_zeytin_koyu.webp',    genislik: 295, en: 4096, boy: 1662, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_04_dev_degirmen.webp',   genislik: 150, en: 3072, boy: 1740, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_02_mavi_bogaz.webp',     ustKatman: '/atolye_haritalar/map3/santorini_02_mavi_bogaz_kopru_ust.webp', gecitler: [[0.39, 0.25, 0.61, 0.52]], genislik: 315, en: 4096, boy: 1611, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_07_deniz_hisari.webp',   genislik: 300, en: 4096, boy: 1594, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_05_sapel_degirmen.webp', genislik: 145, en: 3072, boy: 1731, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_09_magara_tersane.webp', genislik: 235, en: 4096, boy: 1565, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_08_batik_amfitiyatro.webp', genislik: 280, en: 4096, boy: 1713, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_10_ates_feneri.webp',    genislik: 150, en: 3072, boy: 1905, ayna: true, santorini: true }
     ],
     liman: {
       ada: 0,
-      baslangic: { x: 5, z: -255, h: -1.42 },
+      baslangic: { x: -135, z: -205, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 5, z: -250, r: 72 }
+      guvenli: { x: -135, z: -212, r: 74 }
     },
-    buzGecidi: null,
+    buzGecidi: {
+      hedefHarita: 'map1',
+      x: -140,
+      z: 545,
+      r: 34,
+      ad: 'Ege Geçidi → Unutulmuşların Adası'
+    },
     atlasKonum: { x: 87, y: 18 },
-    aciklama: 'Batık İmparatorluk\'un kadim Demir Taç Tersanesi ve tropikal kale suları (3. Durak — Yakında).'
+    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Ege suları.'
+  },
+
+  ruh: {
+    id: 'ruh',
+    durakNo: 4,
+    ad: 'Ruh Ağacı Koyu',
+    altBaslik: 'Gizli Gece Boyutu · Karanlık Suların Nefes Alan Mabedi',
+    limanAd: 'Kutsal Ağaç İskelesi',
+    limanKoruma: true,
+    doygunluk: 1.08,
+    acik: true,
+    yaricap: 600,
+    kenarUzunluk: 1200,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ruhBoyutu: true,
+    adalar: [
+      [   0, -260, 118], // 0: Ana Kutsal Ağaç Koyu (Ana Liman · 375m)
+      [ 295,    5,  96], // 1: Tekil Ruh Ağacı Falezi (315m)
+      [-295,   20,  98], // 2: Karanlık Kafatası Koyu (325m)
+      [-225,  325,  88], // 3: İkiz Salkım Kristal Koru (290m)
+      [ 255,  325,  82]  // 4: Güneydoğu Salkım Burnu (270m)
+    ],
+    adaGorsel: [
+      { url: '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp', genislik: 375, en: 1091, boy: 696, ayna: false, ruh: true, agacAda: true },
+      { url: '/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp',  genislik: 315, en: 1125, boy: 640, ayna: false, ruh: true },
+      { url: '/ruh-agaci-koyu/ada3_karanlik_kafatasi.webp',genislik: 325, en: 1052, boy: 719, ayna: false, ruh: true },
+      { url: '/ruh-agaci-koyu/ada4_ikiz_salkim_koru.webp', genislik: 290, en: 1081, boy: 621, ayna: false, ruh: true },
+      { url: '/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp',  genislik: 270, en: 1125, boy: 640, ayna: true,  ruh: true }
+    ],
+    liman: {
+      ada: 0,
+      baslangic: { x: -8, z: -92, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: -8, z: -102, r: 70 }
+    },
+    buzGecidi: {
+      hedefHarita: 'map1',
+      x: 0,
+      z: 540,
+      r: 36,
+      ad: 'Abis Yarığı → Unutulmuşların Adası'
+    },
+    atlasKonum: { x: 46, y: 82 },
+    aciklama: 'Yakamozsuz koyu çivit abis suları. Derinlikten 3D uçurumla uyanan B1 Abis Hayaletleri (7.600 HP) ve A1 Obsidyen Ruh Muhafızlarını (18.500 HP) avlayarak Ruh Kristali topla.'
   }
 };
 
-export const HARITA_SIRASI = ['map1', 'map2', 'map3'];
+export const HARITA_SIRASI = ['map1', 'map2', 'map3', 'ruh'];
 
 export function haritaBul(haritaId = 'map1') {
   return HARITALAR[haritaId] || HARITALAR.map1;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map2' ? 'map2' : 'map1';
+  return haritaId === 'map2' ? 'map2' : haritaId === 'map3' ? 'map3' : haritaId === 'ruh' ? 'ruh' : 'map1';
 }

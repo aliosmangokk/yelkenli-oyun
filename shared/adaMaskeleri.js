@@ -3,6 +3,8 @@
 import { karaAyarla } from './sim.js';
 import { HARITALAR } from './haritalar.js';
 import { HAM_MASKELER_MAP2 } from './adaMaskeleriMap2.js';
+import { HAM_MASKELER_MAP3 } from './adaMaskeleriMap3.js';
+import { HAM_MASKELER_RUH } from './adaMaskeleriRuh.js';
 import { HAM_MASKELER_UNUTULMUSLAR } from './adaMaskeleriUnutulmuslar.js';
 
 const SAG_X = -0.9778024140774095;
@@ -140,9 +142,9 @@ function haritaKaraFnUret(hamListe, haritaId) {
 }
 
 export function haritaKaraTestiAl(haritaId = 'map1') {
-  const hid = haritaId === 'map2' ? 'map2' : haritaId === 'map3' ? 'map3' : 'map1';
+  const hid = haritaId === 'map2' ? 'map2' : haritaId === 'map3' ? 'map3' : haritaId === 'ruh' ? 'ruh' : 'map1';
   if (!onbellekTest.has(hid)) {
-    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : hid === 'map3' ? HAM_MASKELER : HAM_MASKELER_UNUTULMUSLAR;
+    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : HAM_MASKELER_UNUTULMUSLAR;
     onbellekTest.set(hid, haritaKaraFnUret(ham, hid));
   }
   return onbellekTest.get(hid);
@@ -154,4 +156,5 @@ export function sunucuKaraKur() {
   karaAyarla(haritaKaraTestiAl('map1'), 'map1');
   karaAyarla(haritaKaraTestiAl('map2'), 'map2');
   karaAyarla(haritaKaraTestiAl('map3'), 'map3');
+  karaAyarla(haritaKaraTestiAl('ruh'), 'ruh');
 }

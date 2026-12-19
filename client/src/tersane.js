@@ -28,6 +28,7 @@ export function profilKur({ bildir, sesSeviye }) {
     ad: 'Kaptan',
     altin: 450,
     inci: 0,
+    ruhKristal: 0,
     seviye: 1,
     xp: 0,
     batirilan: 0,
@@ -103,7 +104,7 @@ export function profilKur({ bildir, sesSeviye }) {
       }
       // Eski kayıtlar: ilerlemesi olan görev zaten kabul edilmiş sayılır (Magnus Eisenbart'tan önce görevler kendiliğinden ilerliyordu)
       for (const g of p.kuzeyGorevler) if (typeof g.kabul !== 'boolean') g.kabul = !!(g.tamam || g.alindi || (g.ilerleme || 0) > 0);
-      if (p.aktifHarita !== 'map2') p.aktifHarita = 'map1';
+      if (p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3') p.aktifHarita = 'map1';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.pvpBatirilan !== 'number') p.pvpBatirilan = 0;
       if (typeof p.kralKatiliPuan !== 'number') p.kralKatiliPuan = 0;
@@ -370,8 +371,9 @@ export function profilKur({ bildir, sesSeviye }) {
       kaydet();
     },
     inciEkle(n) { p.inci = Math.max(0, Math.round(p.inci + n)); kaydet(); },
+    ruhKristalEkle(n) { p.ruhKristal = Math.max(0, Math.round((p.ruhKristal || 0) + n)); kaydet(); },
     xpEkle,
-    haritaAyarla(hid) { p.aktifHarita = hid === 'map2' ? 'map2' : 'map1'; kaydet(); },
+    haritaAyarla(hid) { p.aktifHarita = hid === 'map2' ? 'map2' : hid === 'map3' ? 'map3' : hid === 'ruh' ? 'ruh' : 'map1'; kaydet(); },
     kuzeyGirisIsaretle() { p.kuzeyGirisGoruldu = true; kaydet(); },
     kuzeyAcikMi(testKuzey = false) {
       if (testKuzey) return true;

@@ -2,7 +2,7 @@
 import { ADALAR, aktifHaritaAl } from './sim.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { haritaBul } from './haritalar.js';
-import { MAP1_AILELERI } from './npc/index.js';
+import { MAP1_AILELERI, SANTORINI_FILO_AILE } from './npc/index.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
@@ -13,7 +13,7 @@ export const MAX_TOPLAM_NPC = 18;
 // Aile tanımları shared/npc/ klasöründe; kale merkezi burada ada konumundan eklenir.
 export const KORSAN_AILELERI = MAP1_AILELERI.map(a => ({ ...a, merkezX: ADALAR[a.adaIdx][0], merkezZ: ADALAR[a.adaIdx][1] }));
 
-export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE].map(a => [a.id, a]));
+export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE].map(a => [a.id, a]));
 
 export function aileBul(aileId) {
   return (aileId && AILE_BY_ID[aileId]) || null;
@@ -116,10 +116,11 @@ export function korsanNamiUnvan(nam = 0) {
 export const NPC_RUTBE_ESIKLER = [2, 4, 6];
 
 const AILE_RUTBE_UNVAN = {
-  lotus:      ['Kıdemli Akıncı', 'Boğaz Kasabı', 'Kara Lotus Belası'],
-  kizilbas:   ['Kanlı Akıncı',   'Boğaz Kasabı', 'Kızıl Cehennem'],
-  uzak_dogu:  ['Usta Korsan',    'Boğaz Kasabı', 'Doğu Fırtınası'],
-  kuzey_filo: ['Buz Avcısı',     'Fiyort Kasabı', 'Kuzeyin Belası']
+  lotus:          ['Kıdemli Akıncı', 'Boğaz Kasabı', 'Kara Lotus Belası'],
+  kizilbas:       ['Kanlı Akıncı',   'Boğaz Kasabı', 'Kızıl Cehennem'],
+  uzak_dogu:      ['Usta Korsan',    'Boğaz Kasabı', 'Doğu Fırtınası'],
+  kuzey_filo:     ['Buz Avcısı',     'Fiyort Kasabı', 'Kuzeyin Belası'],
+  santorini_filo: ['Ege Avcısı',     'Kaldera Muhafızı', 'Beyaz Filo Komutanı']
 };
 
 export function npcRutbeBilgi(zafer = 0, aileId = '') {
@@ -168,7 +169,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   const hid = haritaId || aktifHaritaAl();
   const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
     const dMerkez = Math.hypot(x, z);
@@ -176,6 +177,14 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
       return { tip: 'acik', ad: 'Buzul Çemberi · Fiyort Merkezi', altAd: 'TSİ 00:00 Donmuş Filo Alanı', renkHex: '#84e8ff', aile: null, mesafe: dMerkez };
     }
     return { tip: 'acik', ad: 'Donmuş Kuzey Fiyordu', altAd: 'Kuzey Suları · PvP Serbest', renkHex: '#9cebff', aile: null, mesafe: dMerkez };
+  }
+  if (hid === 'map3') {
+    const dMerkez = Math.hypot(x, z);
+    return { tip: 'acik', ad: 'Santorini & Ege Suları', altAd: 'Zümrüt-Safir Ege · PvP Serbest', renkHex: '#f4ecdc', aile: null, mesafe: dMerkez };
+  }
+  if (hid === 'ruh') {
+    const dMerkez = Math.hypot(x, z);
+    return { tip: 'acik', ad: 'Ruh Ağacı Koyu · Abis Suları', altAd: 'Saf Ruh Filosu · Ruh Kristali Avı', renkHex: '#b87aff', aile: null, mesafe: dMerkez };
   }
   let enYakin = null;
   let enD = 1e9;

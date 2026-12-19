@@ -316,8 +316,33 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   const _hemiU0 = new THREE.Color(0xf2f9ff), _hemiU1 = new THREE.Color(0x6a5a8a);
   const _hemiA0 = new THREE.Color(0x245566), _hemiA1 = new THREE.Color(0x2a0c08);
   const _arka1 = new THREE.Color(0x1c0e12), _arka = new THREE.Color();
-  let _sonTut = -1, _sonFlas = -1;
+  const _ruhArka = new THREE.Color(0x040413);
+  let _sonTut = -1, _sonFlas = -1, _ruhModu = false;
+  function ruhAtmosferAyarla(aktif) {
+    const a = !!aktif;
+    if (_ruhModu === a) return;
+    _ruhModu = a;
+    if (a) {
+      gunes.intensity = 0.76 * ESKI_ISIK;
+      gunes.color.setHex(0x7aa0e8);
+      hemi.intensity = 0.72 * ESKI_ISIK;
+      hemi.color.setHex(0x2c4b86);
+      hemi.groundColor.setHex(0x050918);
+      namluIsik.color.setHex(0xb46bff);
+      S.background = _ruhArka;
+    } else {
+      _sonTut = -1;
+      namluIsik.color.setHex(0xff9e38);
+      gunes.intensity = 1.38 * ESKI_ISIK;
+      gunes.color.copy(_gunesR0);
+      hemi.intensity = 0.95 * ESKI_ISIK;
+      hemi.color.copy(_hemiU0);
+      hemi.groundColor.copy(_hemiA0);
+      S.background = SIS;
+    }
+  }
   function tutulmaAtmosfer(k = 0, flas = 0) {
+    if (_ruhModu) return;
     k = Math.max(0, Math.min(1, k)); flas = Math.max(0, Math.min(1.4, flas));
     if (Math.abs(k - _sonTut) < 1e-4 && Math.abs(flas - _sonFlas) < 1e-4) return;
     _sonTut = k; _sonFlas = flas;
@@ -331,5 +356,5 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     hemi.groundColor.copy(_hemiA0).lerp(_hemiA1, e);
     S.background = k > 0.001 ? _arka.copy(SIS).lerp(_arka1, e) : SIS;
   }
-  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer };
+  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla };
 }

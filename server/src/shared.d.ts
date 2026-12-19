@@ -411,7 +411,19 @@ declare module "*shared/haritalar.js" {
   export const HARITALAR: Record<string, any>;
   export const HARITA_SIRASI: string[];
   export function haritaBul(haritaId?: string): any;
-  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2';
+  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh';
+}
+
+declare module "*shared/npc/ruhFilo.js" {
+  export const RUH_FILO_AILE: any;
+  export const RUH_BOSS_REF: any;
+  export const RUH_BOSS_TETIK_SAYI: number;
+  export const RUH_DOGUS_AYAR: {
+    b1Aktif: number; b1YenidenSn: number; b1DalisSureSn: number;
+    a1Aktif: number; a1YenidenSn: number; a1B1Tetik: number; bossTetik: number;
+  };
+  export const RUH_KRISTAL_YETENEK_BEDEL: Record<number, number[]>;
+  export function ruhKristaliHesapla(min?: number, max?: number, rnd?: () => number): number;
 }
 
 declare module "*shared/kuzeyIcerik.js" {

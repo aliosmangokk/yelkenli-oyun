@@ -296,6 +296,12 @@ void main(){
   });
 
   return {
+    gorunurAyarla(gorunur) {
+      const g = !!gorunur;
+      deniz.visible = g;
+      sisPerde.visible = g;
+      golge.visible = g;
+    },
     adaMaskesi(i, kiyi, x, z, en, boy, ayna) {
       if (i < 0 || i >= ADA_SAYISI) return;
       const a = adaKayit[i];

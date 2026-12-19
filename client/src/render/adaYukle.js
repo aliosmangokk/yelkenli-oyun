@@ -18,23 +18,44 @@ if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && t
   } catch { isci = null; }
 }
 
-const isciyle = (url, karli) => new Promise((tamam, hata) => {
+const isciyle = (url, karli, maxBoyut) => new Promise((tamam, hata) => {
   if (!isci) { hata('işçi yok'); return; }
   bekleyen.set(++sayac, { tamam, hata });
-  isci.postMessage({ id: sayac, url: new URL(url, location.href).href, karli });
+  isci.postMessage({ id: sayac, url: new URL(url, location.href).href, karli, maxBoyut });
 });
 
-async function anaPencerede(url, karli) {
+async function anaPencerede(url, karli, maxBoyut) {
   const img = new Image();
   img.src = url;
   await img.decode();
-  return { ...adaMaskeUret(img, karli, (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), String(url || '').includes('/unutulmuslar/')), img };
+  const limit = maxBoyut > 0 ? maxBoyut : 4096;
+  let kaynak = img;
+  if (img.naturalWidth > limit || img.naturalHeight > limit) {
+    const olcek = limit / Math.max(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * olcek));
+    c.height = Math.max(1, Math.round(img.naturalHeight * olcek));
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    kaynak = c;
+  }
+  const esik238 = String(url || '').includes('/unutulmuslar/') || String(url || '').includes('/atolye_haritalar/');
+  return { ...adaMaskeUret(kaynak, karli, (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), esik238), img: kaynak };
 }
 
-export function adaYukle(url, karli) {
+const cihazDusuk = typeof navigator !== 'undefined' && (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
+let aktifMaxBoyut = cihazDusuk ? 2048 : 4096;
+
+export function adaMaxBoyutAyarla(gpuMax) {
+  if (gpuMax > 0) aktifMaxBoyut = Math.min(gpuMax, cihazDusuk ? 2048 : 4096);
+}
+
+export function adaYukle(url, karli, maxBoyut = aktifMaxBoyut) {
   let p = suren.get(url);
   if (!p) {
-    p = hazirlikIzle('ada', isciyle(url, karli).catch(() => anaPencerede(url, karli)).finally(() => suren.delete(url)));
+    p = hazirlikIzle('ada', isciyle(url, karli, maxBoyut).catch(() => anaPencerede(url, karli, maxBoyut)).finally(() => suren.delete(url)));
     suren.set(url, p);
   }
   return p;

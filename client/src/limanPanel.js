@@ -57,6 +57,15 @@ const LIMAN_KISILERI = {
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74 },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58 }
     ]
+  },
+  map3: {
+    oran: 5783 / 2542,
+    kisiler: [
+      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 48, y: 38, portre: 'tuccar' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56 },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58 }
+    ]
   }
 };
 const TUCCAR_KISI = {
@@ -263,12 +272,21 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
   }
 
   function haritaBaslikGuncelle() {
-    const map2 = aktifHaritaAl() === 'map2';
-    noktalariCiz(map2 ? 'map2' : 'map1');
-    if (bgImg) { const yeniSrc = map2 ? '/map2/liman1_buzul_tersanesi.webp' : '/unutulmuslar/flow4k/flow_l_kita.webp'; if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc; }
-    if (armaEl) armaEl.textContent = map2 ? '❄️' : '⚓';
-    if (adEl) adEl.textContent = map2 ? 'Buzul Kraliyet Limanı' : 'Başkent Tersanesi Limanı';
-    if (altEl) altEl.textContent = map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
+    const hid = aktifHaritaAl();
+    const map2 = hid === 'map2';
+    const map3 = hid === 'map3';
+    noktalariCiz(map2 ? 'map2' : map3 ? 'map3' : 'map1');
+    if (bgImg) {
+      const yeniSrc = map2
+        ? '/map2/liman1_buzul_tersanesi.webp'
+        : map3
+          ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
+          : '/unutulmuslar/flow4k/flow_l_kita.webp';
+      if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
+    }
+    if (armaEl) armaEl.textContent = map2 ? '❄️' : map3 ? '🏛️' : '⚓';
+    if (adEl) adEl.textContent = map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Kaldera Tersanesi' : 'Başkent Tersanesi Limanı';
+    if (altEl) altEl.textContent = map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Ege Suları Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }
 
   function ciz() {

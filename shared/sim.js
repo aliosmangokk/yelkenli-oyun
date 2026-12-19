@@ -90,8 +90,8 @@ export function dalga(x, z, t) {
 let aktifHaritaId = 'map1';
 let karaFn = null;
 const karaFnHarita = new Map();
-const hucreOnHarita = new Map([['map1', new Map()], ['map2', new Map()]]);
-const hucreNpcOnHarita = new Map([['map1', new Map()], ['map2', new Map()]]);
+const hucreOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
+const hucreNpcOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
 let hucreOn = hucreOnHarita.get('map1');
 let hucreNpcOn = hucreNpcOnHarita.get('map1');
 
@@ -1139,7 +1139,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt;
     return null;
   }
-  const dirilSure = E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme;
+  const dirilSure = E.yenidenSn || (E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme);
   if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; if (E.dead > dirilSure) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
   if (E.saldiriSure > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   if (E.tip === 'boss') {
