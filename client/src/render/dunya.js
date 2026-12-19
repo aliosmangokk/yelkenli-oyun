@@ -622,7 +622,7 @@ void main(){
   });
   return {
     digerHaritayiOnYukle() {
-      adaOnYukle(haritaBul(aktifHaritaId === 'map2' ? 'map3' : 'map2').adaGorsel.map(a => a.url));
+      adaOnYukle(haritaBul(haritaCfg.buzGecidi?.hedefHarita).adaGorsel.map(a => a.url));
     },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
@@ -727,7 +727,7 @@ void main(){
       }
       // 3D Buz Geçidi / Ruh Geçidi Portalı
       const bg = haritaCfg.buzGecidi;
-      const gecitGoster = !!bg && (aktifHaritaId === 'map2' || aktifHaritaId === 'map3' || aktifHaritaId === 'ruh' || !!ortam?.gecitAcik);
+      const gecitGoster = !!bg && (bg.hedefHarita !== 'map2' || !!ortam?.gecitAcik);
       gecitMesh.visible = gecitGoster;
       if (gecitGoster) {
         gecitMesh.position.set(bg.x, 1.2, bg.z);

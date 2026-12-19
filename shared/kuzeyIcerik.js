@@ -18,6 +18,8 @@ export const KUZEY_GOREV_SABLON = [
 export const KUZEY_GOREV_VERICI = {
   id: 'magnus',
   ad: 'Magnus Eisenbart',
+  kime: 'Magnus’a',
+  kimden: 'Magnus’tan',
   unvan: 'Buzul Tersanesi Liman Reisi',
   imza: 'M. Eisenbart',
   konum: { x: 3, z: -324 },
@@ -47,7 +49,7 @@ export const KUZEY_GOREV_VERICI = {
   },
   bitis: {
     baslik: 'Kuzeyin Dostu',
-    metin: 'Verdiğim bütün emirleri yerine getirdin. Bu limanın kapısı sana her zaman açık kaptan. Şimdi rüzgâr güneyden Viking davullarının sesini getiriyor; yakında yeniden konuşacağız.'
+    metin: 'Verdiğim bütün emirleri yerine getirdin. Bu limanın kapısı sana her zaman açık kaptan. Şimdi rüzgâr güneyden yağmur ormanının kokusunu getiriyor. Güney Geçidi\'nden geçip Unutulmuşların Adası\'na yelken aç; Başkent Tersanesi\'nde eski dostum Amiral Rodrigo seni bekliyor.'
   }
 };
 

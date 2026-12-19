@@ -6,7 +6,7 @@ import {
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
-import { haritaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { haritaBul, haritaParcaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari } from '../../shared/npcHarita.js';
@@ -474,7 +474,7 @@ function bossSayacUiGuncelle() {
     bossSayacEl.textContent = aktifHaritaId === 'map2'
       ? `❄️ Fiyort Lordu: ${bossSayac} / 25`
       : aktifHaritaId === 'map3'
-      ? `☀️ Güneş Tutulması (Amaterasu): ${bossSayac} / ${MAP1_BOSS_TETIK_SAYI}`
+      ? `☀️ Amaterasu: ${bossSayac} / ${MAP1_BOSS_TETIK_SAYI}`
       : '';
   }
 }
@@ -1850,20 +1850,7 @@ ag = agKur({
     ekonomiUiGuncelle();
     tersane?.ciz();
   },
-  haritaParcaGeldi(m) {
-    if (!m?.parcaId) return;
-    const res = profil.haritaParcaEkle(m.parcaId);
-    dunyaAtlas?.yenile?.();
-    if (res.tamAcildi) {
-      dunya.digerHaritayiOnYukle();
-      kuzeyGemileriIsit();
-      ses.saatKulesiCani(4);
-      ganimetBildir('🗺️ KUZEY HARİTASI TAMAMLANDI (3/3)! Haritanın kuzeyinde BUZ GEÇİDİ açıldı — [M] ile Donmuş Kuzey Fiyordu\'na yelken aç!', '#8ef5ff');
-    } else if (res.yeni) {
-      ses.seviye();
-      ganimetBildir(`🗺️ ${m.ad || 'Kuzey Haritası Parçası'} ele geçirildi! (${res.toplam}/3 · [M] Dünya Haritası)`, '#ffe07a');
-    }
-  },
+  haritaParcaGeldi(m) { haritaParcaIsle(m?.parcaId, m?.ad); },
   kuzeyDurumGeldi(d) {
     if (!d) return;
     tipiAktif = !!d.tipiAktif;
@@ -2918,7 +2905,7 @@ function haritaGecis(hedefHaritaId) {
   const yeniId = hedefHaritaId === 'map1' ? 'map1' : hedefHaritaId === 'map2' ? 'map2' : hedefHaritaId === 'ruh' ? 'ruh' : 'map3';
   if (yeniId === aktifHaritaId) return;
   if (yeniId === 'map2' && !profil.kuzeyAcikMi(testKuzeyAcik)) {
-    ganimetBildir(`🔒 Donmuş Kuzey Fiyordu kilitli! Önce ${HARITA_PARCALARI.length} Sancak Gemisinden Kuzey Haritası parçalarını topla ([M]).`, '#ff9b7a');
+    ganimetBildir(`🔒 Donmuş Kuzey Fiyordu kilitli! Önce Santorini'de ${HARITA_PARCALARI.length} Kuzey Haritası parçasını topla ([M]).`, '#ff9b7a');
     return;
   }
   const bagliydi = !!ag?.bagli;
@@ -3021,7 +3008,7 @@ dunyaAtlas = dunyaHaritasiKur({
     if (tip === 'geceyarisi') { auroraAktif = !auroraAktif; ses.saatKulesiCani(); dunyaAtlas.kuzeyDurumAyarla({ auroraAktif }); ganimetBildir('🔔 SAAT KULESİ GECE YARISINI VURDU! Kuzey Işıkları parladı — Donmuş Filo uyanıyor!', '#8ef5d4'); }
   }
 });
-// ---- Map 2 Görev Verici: Magnus Eisenbart (iskelede "!" işareti → mühürlü emir penceresi) ----
+// ---- Görev Vericiler: Aurelia, Magnus, Rodrigo (iskelede "!" işareti → mühürlü emir penceresi) ----
 const gorevVerici = gorevVericiKur({
   profil,
   kamera: C,
@@ -4229,8 +4216,8 @@ const girdi = girdiKur(cv, C, {
   envanter: () => { tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); env.acKapa(); },
   tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); tersane.acKapa(); },
   skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); skiller.acKapa(); },
-  dunyaHaritasi: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
-  pvpTablo: () => { kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
+  dunyaHaritasi: () => { if (!girisEkran?.classList.contains('gizli')) return; env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
+  pvpTablo: () => { if (!girisEkran?.classList.contains('gizli')) return; kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
   envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); },
   sohbetOdak: () => {
     if (!girisEkran?.classList.contains('gizli')) return;
@@ -4783,6 +4770,23 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
   });
 }
 
+// Kuzey Haritası parçası kazanıldı (çevrimiçi: sunucu bildirir, tek oyunculu: batti() çağırır)
+function haritaParcaIsle(parcaId, ad) {
+  if (!parcaId) return;
+  const res = profil.haritaParcaEkle(parcaId);
+  if (!res.yeni) return;
+  dunyaAtlas?.yenile?.();
+  if (res.tamAcildi) {
+    dunya.digerHaritayiOnYukle();
+    kuzeyGemileriIsit();
+    ses.saatKulesiCani(4);
+    ganimetBildir(`🗺️ KUZEY HARİTASI TAMAMLANDI (${res.toplam}/${HARITA_PARCALARI.length})! Haritanın güneyinde BUZ GEÇİDİ açıldı — [M] ile Donmuş Kuzey Fiyordu'na yelken aç!`, '#8ef5ff');
+  } else {
+    ses.seviye();
+    ganimetBildir(`🗺️ ${ad || 'Kuzey Haritası Parçası'} ele geçirildi! (${res.toplam}/${HARITA_PARCALARI.length} · [M] Dünya Haritası)`, '#ffe07a');
+  }
+}
+
 function batti(d, kritikSon = false) {
   const kritikBitirici = !!kritikSon || !!d.sonVurusKritik || (T - (d.sonKritikT || -9) < 0.65);
   d.sonVurusKritik = false;
@@ -4811,6 +4815,8 @@ function batti(d, kritikSon = false) {
   }
   profil.gorevIlerlet(d.s.tip === 'buyuk' ? 'korsan' : d.s.tip, 1);
   egitim?.olay('npc_batir');
+  const parca = haritaParcaBul(aktifHaritaId, d);
+  if (parca) haritaParcaIsle(parca.id, parca.ad);
   profil.kaydet();
   const patOlcek = d.s.tip === 'boss' ? 1.45 : d.s.tip === 'buyuk' ? 1.22 : 1;
   if (d.s.tip === 'kraken') fx.patlama(d.mesh.position, T, 2.6);
@@ -5888,7 +5894,7 @@ function adim(dt) {
   if (gecitBeklemeT > 0) gecitBeklemeT = Math.max(0, gecitBeklemeT - dt);
   else if (oyuncu.hp > 0) {
     const bg = haritaBul(aktifHaritaId).buzGecidi;
-    if (bg && (aktifHaritaId === 'map2' || aktifHaritaId === 'map3' || aktifHaritaId === 'ruh' || gecitAcik) && Math.hypot(oyuncu.x - bg.x, oyuncu.z - bg.z) < (bg.r || 32)) {
+    if (bg && (bg.hedefHarita !== 'map2' || gecitAcik) && Math.hypot(oyuncu.x - bg.x, oyuncu.z - bg.z) < (bg.r || 32)) {
       haritaGecis(bg.hedefHarita);
     }
   }

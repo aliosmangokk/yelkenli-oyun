@@ -5,8 +5,59 @@ export const SANTORINI_GOREV_SABLON = [
   { id: 'snt_ilk_av',    tip: 'santorini_batir', ad: 'Ege Sularında 3 Santorini Kalyonu Batır',              hedef: 3, altin: 900,  xp: 260,  inci: 6,  ruhKristal: 0 },
   { id: 'snt_sandik',    tip: 'sandik',          ad: 'Ege Sularında 3 Hazine Sandığı Topla',                  hedef: 3, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
   { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Santorini Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
-  { id: 'snt_amaterasu', tip: 'amaterasu_katil', ad: 'Güneş Tutulması Bossu Amaterasu\'nun Batışına Katıl',   hedef: 1, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 }
+  { id: 'snt_amaterasu', tip: 'amaterasu_katil', ad: 'Güneş Tutulması Bossu Amaterasu\'nun Batışına Katıl',   hedef: 1, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
+  { id: 'snt_kuzey_harita', tip: 'harita_parca', ad: 'Kayıp Kuzey Haritasının 2 Parçasını Topla',            hedef: 2, altin: 4500, xp: 1200, inci: 35, ruhKristal: 0 }
 ];
+
+// Santorini Kaldera Tersanesi görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
+export const SANTORINI_GOREV_VERICI = {
+  id: 'aurelia',
+  harita: 'map3',
+  tema: 'map3',
+  simge: '☀',
+  bolgeAd: 'SANTORİNİ GÖREVLERİ',
+  limanAd: 'Santorini Kaldera Tersanesi',
+  unvanTamam: '♛ EGE\'NİN DOSTU',
+  ad: 'Aurelia Marina',
+  kime: 'Aurelia’ya',
+  kimden: 'Aurelia’dan',
+  unvan: 'Santorini Kaldera Tersanesi Liman Reisi',
+  imza: 'Aurelia Marina',
+  konum: { x: -144, z: -392 },
+  konusmaR: 170,
+  hitap: 'Denizden gelen kaptana,',
+  mektuplar: {
+    snt_ilk_av: {
+      baslik: 'Kalderada İlk Rüzgâr',
+      metin: 'Santorini\'ye hoş geldin kaptan. Bu beyaz duvarlar huzurlu görünür ama kalderanın ağzını Beyaz Filo tutuyor; onlara haraç vermeyen gemi geçemez. Üç kalyonlarını batır ki bu limanda yeni bir kaptan olduğunu öğrensinler.',
+      tamam: 'Üç beyaz yelken de suya gömüldü. Zarif bir başlangıç kaptan. Gel, ilk ödülünü al.'
+    },
+    snt_sandik: {
+      baslik: 'Dalgaların Getirdiği',
+      metin: 'Batan gemilerin yükü akıntıyla boğazlara dağılıyor. Beyaz Filo toplamadan yüzen üç hazine sandığını sen al; gemini büyütmek için altına ihtiyacın olacak.',
+      tamam: 'Üç sandık da güvende. Deniz sana cömert davranmış kaptan. Gel, hakkını teslim edeyim.'
+    },
+    snt_devriye: {
+      baslik: 'Boğazların Hesabı',
+      metin: 'Beyaz Filo kayıplarının öcünü almak için devriyelerini çoğalttı. Sekiz gemilerini daha batır; balıkçılarımız yeniden ağ atabilsin, yel değirmenlerimize yeniden buğday gelsin.',
+      tamam: 'Boğazlar yeniden nefes alıyor. Kasabada çanlar senin için çaldı kaptan. Gel, ödülünü al.'
+    },
+    snt_amaterasu: {
+      baslik: 'Güneşin Karardığı Gün',
+      metin: 'Beyaz Filo yeterince kayıp verdiğinde gökyüzü kararır ve Amaterasu gelir. Onu tek başına yenmek zordur, yanına güvendiğin kaptanları al. Batışına katıl; güneş yeniden kalderaya doğsun.',
+      tamam: 'Güneş yeniden doğdu. Amaterasu\'nun battığını falezlerden izledim kaptan. Gel, büyük ödülünü al.'
+    },
+    snt_kuzey_harita: {
+      baslik: 'Kuzeye Giden Yol',
+      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın bir parçası Ege Beyaz Kalyonlarında, öteki Amaterasu\'nun kamarasında. İki parçayı da önüme koy; Buz Geçidi sana açılsın.',
+      tamam: 'İki parça birleşti ve Buz Geçidi açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Son ödülünü al ve rüzgârını kuzeye çevir kaptan.'
+    }
+  },
+  bitis: {
+    baslik: 'Ege\'nin Dostu',
+    metin: 'Sana verdiğim bütün emirleri yerine getirdin kaptan. Bu limanın feneri senin için hep yanacak. [M] ile Donmuş Kuzey Fiyordu\'na yelken aç; Magnus Eisenbart\'ın emirleri seni bekliyor.'
+  }
+};
 
 export const RUH_GOREV_SABLON = [
   { id: 'ruh_hayalet_av', tip: 'ruh_b1_batir',       ad: 'Ruh Ağacı Koyu\'nda 5 Abis Hayaleti (B1) Batır',      hedef: 5,  altin: 3500,  xp: 900,  inci: 12, ruhKristal: 15 },

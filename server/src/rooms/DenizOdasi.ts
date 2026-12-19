@@ -4,7 +4,7 @@ import {
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet,
   dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi
 } from '../../../shared/sim.js';
-import { HARITALAR, HARITA_PARCALARI, gecerliHaritaId } from '../../../shared/haritalar.js';
+import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
@@ -2755,18 +2755,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
           yildizAtladi: yeniDus.seviye > oncekiDus.seviye
         });
 
-        // Map 1: Korsan Ailesi Sancak Gemisi batırılınca ilgili Kuzey Haritası parçası verilir!
-        if (this.haritaId === 'map1') {
-          const parca = HARITA_PARCALARI.find(p => p.id === t.aileId && (t.kademe || 1) >= p.kademe);
-          if (parca) {
-            oy.client.send('harita_parca', {
-              parcaId: parca.id,
-              parcaNo: parca.parcaNo,
-              ad: parca.ad,
-              sancakGemisi: t.ad
-            });
-          }
-        }
+        // Santorini: Ege Beyaz Kalyonu batınca Kuzey Haritası'nın I. parçası (II. parça Amaterasu'da, boss ödülüyle gider)
+        const parca = haritaParcaBul(this.haritaId, t);
+        if (parca) oy.client.send('harita_parca', { parcaId: parca.id, ad: parca.ad });
 
         if (yeniDus.seviye > oncekiDus.seviye && yeniDus.seviye >= 2) {
           this.broadcast('nam_duyuru', {
@@ -2918,7 +2909,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
         });
         this.geceYarisiKalan = Math.min(this.geceYarisiKalan, 12);
       }
+      const bossParca = haritaParcaBul(this.haritaId, t);
       hasarlilar.forEach((k, idx) => {
+        if (bossParca) k.client.send('harita_parca', { parcaId: bossParca.id, ad: bossParca.ad });
         const oran = k.bossHasar / toplamHasar;
         const pay = Math.max(karliBossMu ? 25 : 15, Math.round(inciHavuz * oran));
         const prim = (siraPrim[idx] || 0) + (k.id === etkinSonVuranId ? (karliBossMu ? 35 : 15) : 0);

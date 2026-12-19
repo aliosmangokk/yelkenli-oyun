@@ -113,6 +113,8 @@ input[type="text"],textarea{cursor:text !important}
   background:radial-gradient(circle at 50% 38%,#4a3418 0%,#21160a 62%,#0e0904 100%)}
 .um-btn:hover,.um-btn.aktif{border-color:#ffe291;color:#ffe8a8;box-shadow:0 9px 20px rgba(0,0,0,.85),0 0 14px rgba(242,194,88,.34),inset 0 1px 0 rgba(255,240,192,.45)}
 .um-btn:active{transform:scale(.985)}
+/* Uzun rütbe adları (Kıdemli Kaptan…) barı Sıralama düğmesinin altına itiyordu */
+@media (max-width:1500px){#ui-rutbe{display:none}}
 @media (max-width:1430px){#ust-menu{--um-gen:96px}#ust-menu .um-btn,#ust-menu #market-ust-btn{padding-left:2px;padding-right:2px;gap:3px}#ust-menu .um-btn{font-size:10px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ad{font-size:11px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ikon-kutu{width:26px;height:26px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:20px;height:20px}.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
 @media (max-width:1320px){#ust-menu .um-btn{width:auto}.um-btn{padding:0 4px;gap:0}.um-btn span{display:none}}
 @media (max-width:1080px){#ui-rutbe{display:none}.aoe-sv{min-width:64px}.um-btn{height:32px;padding:0 1px}.um-btn svg{width:24px;height:24px}}
@@ -1006,7 +1008,8 @@ input[type="text"],textarea{cursor:text !important}
 .mh-aile i{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 8px/1 var(--v1-serif);font-style:normal;color:#120b05;
   box-shadow:0 0 0 1.5px #0e0906,0 0 0 2.5px #d6ab5a}
 .mh-alt{display:flex;gap:5px;width:100%}
-.mh-alt>#boss-sayac,.mh-alt>#ag-durum{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center}
+.mh-alt{flex-wrap:wrap}
+.mh-alt>#boss-sayac,.mh-alt>#ag-durum{flex:1 0 auto;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center}
 .mh-btn{white-space:nowrap}
 .mh-btn{flex:1;padding:5px 6px;border-radius:2px;border:1.5px solid #7d6746;background:linear-gradient(180deg,#241d16,#120e0b);
   color:#e4cfa2;font:700 10px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .12s;text-align:center}
@@ -2250,6 +2253,8 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .gv-ik svg{width:68%;height:68%;display:block}
 .gv-ik.gv-inci{background:radial-gradient(circle at 40% 35%,#1c3d4f,#09151d);border-color:#5eaec8;color:#9ceeff}
 .gv-imza{margin:6px 84px 0 0;text-align:right;font:italic 20px/1 'Snell Roundhand','Brush Script MT',cursive;color:#3b230a}
+/* Veda mektubunda emir/ödül satırı yok; mühür son satırın üstüne binmesin */
+.gv-parsomen p+.gv-imza{margin-top:44px}
 .gv-muhur{position:absolute;right:22px;bottom:14px;width:64px;height:64px}
 .gv-dugmeler{display:flex;gap:10px;margin-top:14px}
 .gv-btn{flex:1;padding:12px 14px;border-radius:5px;cursor:pointer;font:700 16px/1 var(--v1-serif,Georgia),serif;color:#fff;background:linear-gradient(180deg,#2f7fae,#174c6e);border:2px solid #8ee4ff;box-shadow:0 0 18px rgba(142,228,255,.3),inset 0 1px 0 rgba(255,255,255,.25);text-shadow:0 1px 2px #000}
@@ -2918,7 +2923,7 @@ body.liman-acik .lp-bakiye{display:none}
         <polygon points="11.1,5.3 7.8,8.1 7.8,11.6 11.1,9.5" fill="#fff" opacity=".92"/>
       </svg>
     </div>
-    <div><span class="aoe-etiket" style="color:#c294f2">Ruh Kristali</span><span class="aoe-deger ruh" id="ui-ruh-kristal">0</span></div>
+    <div><span class="aoe-etiket" style="color:#c294f2">Kristal</span><span class="aoe-deger ruh" id="ui-ruh-kristal">0</span></div>
   </div>
 </div>
 <span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>
@@ -3520,9 +3525,9 @@ body.liman-acik .lp-bakiye{display:none}
     <aside class="fg-portre" aria-label="Amiral Rodrigo de Solis">
       <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
       <div class="fg-kimlik">
-        <div class="fg-kimlik-ust">Liman Reisi</div>
+        <div class="fg-kimlik-ust">İmparatorluk Amirali</div>
         <b>Amiral Rodrigo de Solis</b>
-        <small>Unutulmuşların Adası · Başkent Tersanesi</small>
+        <small>İlk Liman · Santorini Kaldera Tersanesi</small>
       </div>
     </aside>
     <div class="fg-sag">
@@ -3537,7 +3542,7 @@ body.liman-acik .lp-bakiye{display:none}
         <h1 class="fg-baslik">PIRATES OF GOKTUGA</h1>
         <div class="fg-ayrac"></div>
         <div class="fg-mesaj">
-          <p>“Bir zamanlar yedi denize hükmeden <strong>Goktuga İmparatorluğu</strong> artık yalnızca batıkların ve efsanelerin adı. Unutulmuşların sularından doğacak yeni bir filo, <strong>kayıp tacı</strong> geri alabilir.”</p>
+          <p>“Bir zamanlar yedi denize hükmeden <strong>Goktuga İmparatorluğu</strong> artık yalnızca batıkların ve efsanelerin adı. Ege'nin sularından doğacak yeni bir filo, <strong>kayıp tacı</strong> geri alabilir.”</p>
           <div class="fg-mesaj-soru">“Adını mühürle — tarih seni böyle anacak.”</div>
         </div>
         <div class="fg-donanim">

@@ -1,5 +1,8 @@
 // [M] Büyük Dünya Haritası (AAA Korsan Parşömen Atlası · Stil C V2 Minimal), İlk Giriş Hikâye Penceresi & Tipi/Aurora Kontrolcüsü
 import { HARITALAR, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
+import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
+import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
 import { tsiSaatBilgi, sureBicimle } from '../../shared/kuzeyIcerik.js';
 import { paraMetinHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
@@ -15,7 +18,7 @@ const ATLAS_DURAKLAR = [
     id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Santorini & Ege', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
     hazir: true, x: 21.5, y: 65.5,
     liman: 'Santorini Kaldera Tersanesi', filo: 'Beyaz Ege Filosu (Savunma)',
-    boss: 'Amaterasu · Güneş Tutulması',
+    boss: 'Amaterasu (Harita Parçası)',
     hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği açık Ege suları. Yolculuğun başladığı güvenli başlangıç limanı.'
   },
   {
@@ -29,7 +32,7 @@ const ATLAS_DURAKLAR = [
     id: 'map1', roma: 'III. Durak', kisa: 'III', ad: 'Unutulmuşlar · Amazon', alt: 'Yağmur Ormanları & Rakip Kaleler',
     hazir: true, x: 40.5, y: 73.5,
     liman: 'Başkent Tersanesi', filo: 'Kara Lotus & Kızılbaşlar',
-    boss: 'Aile Sancak Gemileri (Harita Parçası)',
+    boss: 'Aile Sancak Gemileri',
     hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında iki kadim korsan hanedanının bitmeyen hakimiyet savaşı.'
   },
   {
@@ -184,14 +187,14 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         </div>`;
     }).join('');
 
-    const gorevSatirYap = (liste, verenAd) => (liste || []).map(g => {
+    const gorevSatirYap = (liste, kimden) => (liste || []).map(g => {
       const pct = Math.min(100, Math.round(((g.ilerleme || 0) / Math.max(1, g.hedef)) * 100));
       const odulBtn = g.alindi
         ? `<span class="atlas-badge ok">✓ Alındı</span>`
         : g.tamam
         ? `<button type="button" class="ylk-aks-btn" data-kgorev-al="${g.id}">Ödülü Al</button>`
         : g.kabul === false
-        ? `<span class="atlas-badge">📜 ${verenAd}'dan Al</span>`
+        ? `<span class="atlas-badge">📜 ${kimden} Al</span>`
         : `<span class="atlas-badge">${g.ilerleme || 0} / ${g.hedef}</span>`;
       const rkParca = (g.ruhKristal || 0) > 0
         ? ` · <span style="color:#dfb6ff">${paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 })}</span>`
@@ -206,8 +209,16 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
           <div class="atlas-gorev-sag">${odulBtn}</div>
         </div>`;
     }).join('');
-    const map1GorevSatirlar = gorevSatirYap(v.map1Gorevler, 'Amiral Rodrigo');
-    const gorevSatirlar = gorevSatirYap(v.kuzeyGorevler, 'Magnus');
+    // Bulunulan haritanın görevleri en üstte, diğerleri durak sırasıyla
+    const gorevBloklar = [
+      ['map3', '☀️ SANTORİNİ & EGE GÖREVLERİ (1. DURAK · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
+      ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
+      ['map1', '🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],
+      ['ruh', '🔮 RUH AĞACI KOYU GÖREVLERİ (GİZLİ GECE BOYUTU)', v.ruhGorevler, '']
+    ].sort((a, b) => (b[0] === aktifId) - (a[0] === aktifId))
+      .map(([, baslik, liste, kimden]) => `
+              <div class="atlas-kutu-bas" style="margin-bottom:8px">${baslik}</div>
+              <div class="atlas-gorev-liste" style="margin-bottom:14px">${gorevSatirYap(liste, kimden)}</div>`).join('');
 
     const durakById = Object.fromEntries(ATLAS_DURAKLAR.map(d => [d.id, d]));
     const odak = hoverId || seciliId;
@@ -251,7 +262,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       : !sec.hazir
       ? 'KEŞFE KAPALI · YAKINDA'
       : secKilit
-      ? `🔒 ÖNCE ${HARITA_PARCALARI.length} SANCAK PARÇASINI TOPLA (${toplananSay}/${HARITA_PARCALARI.length})`
+      ? `🔒 ÖNCE ${HARITA_PARCALARI.length} HARİTA PARÇASINI TOPLA (${toplananSay}/${HARITA_PARCALARI.length})`
       : `YELKEN AÇ · ${sec.ad.toLocaleUpperCase('tr-TR')}`;
 
     const miniSerit = [...ATLAS_DURAKLAR, ATLAS_RUH].map(x => {
@@ -308,7 +319,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                   ${sec.id === 'map2' ? `<div class="atlas-lb-satir"><span>Buz Tacı</span><b style="color:${v.buzTaci ? '#8ef5d4' : '#cbb48a'}">${v.buzTaci ? '👑 Kazanıldı' : 'Henüz Alınmadı'}</b></div>` : ''}
                 </div>
 
-                ${(sec.id === 'map2' || (!kuzeyAcik && sec.id === 'map1')) ? `
+                ${(sec.id === 'map2' || (!kuzeyAcik && sec.id === 'map3')) ? `
                   <div class="atlas-lb-parcalar">
                     <div class="atlas-kutu-bas" style="margin-bottom:6px">🗺️ KAYIP KUZEY HARİTASI (${toplananSay}/${HARITA_PARCALARI.length})</div>
                     <div class="atlas-parca-liste">${parcaRozetler}</div>
@@ -332,17 +343,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
           </div>
         ` : `
           <div class="atlas-gorev-alan">
-            ${aktifId === 'map2' ? `
-              <div class="atlas-kutu-bas" style="margin-bottom:8px">❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EİSENBART)</div>
-              <div class="atlas-gorev-liste" style="margin-bottom:14px">${gorevSatirlar}</div>
-              <div class="atlas-kutu-bas" style="margin-bottom:8px">🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)</div>
-              <div class="atlas-gorev-liste">${map1GorevSatirlar}</div>
-            ` : `
-              <div class="atlas-kutu-bas" style="margin-bottom:8px">🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)</div>
-              <div class="atlas-gorev-liste" style="margin-bottom:14px">${map1GorevSatirlar}</div>
-              <div class="atlas-kutu-bas" style="margin-bottom:8px">❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EİSENBART)</div>
-              <div class="atlas-gorev-liste">${gorevSatirlar}</div>
-            `}
+            ${gorevBloklar}
             ${aktifId === 'map2' && testKuzeyAcik ? `
               <div class="atlas-test-serit">
                 <span>🧪 Kuzey Olay Testi:</span>

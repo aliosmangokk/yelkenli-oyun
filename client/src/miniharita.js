@@ -181,7 +181,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Buz Geçidi / Güney Geçidi işareti
     const bg = haritaBul(aktifHaritaId).buzGecidi;
-    if (bg && (aktifHaritaId === 'map2' || aktifHaritaId === 'map3' || aktifHaritaId === 'ruh' || gecitAcik)) {
+    if (bg && (bg.hedefHarita !== 'map2' || gecitAcik)) {
       const gxP = mx(bg.x), gyP = my(bg.z);
       const nabiz = 4.6 + 1.4 * Math.sin(t * 4);
       g.save();

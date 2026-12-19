@@ -1,4 +1,4 @@
-// Unutulmuşların Adası (Map 1) — 6 Adımlı Hikâye Görev Zinciri & Başkent Tersanesi Görev Vericisi
+// Unutulmuşların Adası (Map 1) — 5 Adımlı Hikâye Görev Zinciri & Başkent Tersanesi Görev Vericisi
 // Map 2'deki KUZEY_GOREV_SABLON / KUZEY_GOREV_VERICI ile birebir aynı veri şablonunu kullanır.
 
 export const MAP1_GOREV_SABLON = [
@@ -6,8 +6,7 @@ export const MAP1_GOREV_SABLON = [
   { id: 'map1_lotus_av',     tip: 'lotus_batir',    ad: 'Kara Lotus Filosundan 4 Gemi Batır',            hedef: 4, altin: 1500, xp: 380,  inci: 8  },
   { id: 'map1_sandik',       tip: 'sandik',         ad: 'Denizde Yüzen 3 Hazine Sandığı Topla',          hedef: 3, altin: 1200, xp: 320,  inci: 6  },
   { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kara Kanlı Kızılbaşlardan 4 Gemi Batır',        hedef: 4, altin: 2100, xp: 520,  inci: 12 },
-  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 3200, xp: 850,  inci: 20 },
-  { id: 'map1_kuzey_harita', tip: 'harita_parca',   ad: 'Kayıp Kuzey Haritasının 2 Parçasını Topla',     hedef: 2, altin: 4500, xp: 1200, inci: 35 }
+  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 3200, xp: 850,  inci: 20 }
 ];
 
 // Başkent Tersanesi görev vericisi: Unutulmuşların Adası (Map 1) görevlerini iskelede sırayla, mühürlü emir olarak verir.
@@ -18,6 +17,8 @@ export const MAP1_GOREV_VERICI = {
   simge: '⚓',
   bolgeAd: 'UNUTULMUŞLAR GÖREVLERİ',
   limanAd: 'Başkent Tersanesi',
+  kime: 'Amiral Rodrigo’ya',
+  kimden: 'Amiral Rodrigo’dan',
   unvanTamam: '♛ TAKIMADA KAHRAMANI',
   ad: 'Amiral Rodrigo de Solis',
   unvan: 'Başkent Tersanesi Liman Reisi',
@@ -43,22 +44,17 @@ export const MAP1_GOREV_VERICI = {
     },
     map1_kizilbas_av: {
       baslik: 'Kızıl Yelkenlere Karşı',
-      metin: 'Doğu rasathanesinden yayılan Kara Kanlı Kızılbaşlar en zırhlı teknelerle saldırıyor. Onların hat savunmasını yarmak yürek ister. Dört Kızılbaş gemisini batır; o zaman sana kuzeye giden gizli geçitten söz ederim.',
+      metin: 'Doğu rasathanesinden yayılan Kara Kanlı Kızılbaşlar en zırhlı teknelerle saldırıyor. Onların hat savunmasını yarmak yürek ister. Dört Kızılbaş gemisini batır; o zaman sana hanedanların sancak gemilerinden söz ederim.',
       tamam: 'Kızılbaş zırhlıları bile önünde duramadı. Artık bu takımadada adını bilmeyen kalmadı kaptan. Gel, ödülünü al.'
     },
     map1_sancak: {
       baslik: 'Sancak Gemisinin Düşüşü',
       metin: 'İki hanedanın da başını çeken dev sancak gemileri açık denizde geziyor: Kara Lotus Hükümdarı ya da Kara Kanlı Sancakbeyi. Birini dibe göndermeden bu sular durulmaz. Toplarını hazırla ve sancak gemisini avla.',
       tamam: 'Bir sancak gemisi daha tarihe karıştı! Tayfalar iskelede senin için kadeh kaldırıyor kaptan. Gel, büyük ödülünü al.'
-    },
-    map1_kuzey_harita: {
-      baslik: 'Kuzeye Açılan Mühür',
-      metin: 'İmparatorluğun kayıp tacının diğer yarısı kuzey buzlarında yatıyor. Buz Geçidi\'ni açan haritanın iki parçası Kara Lotus Hükümdarı ile Kara Kanlı Sancakbeyi\'nde. İki parçayı da ele geçir; [M] Dünya Haritası\'ndan Donmuş Kuzey Fiyordu\'na yelken açma zamanı geldi.',
-      tamam: 'Kayıp Kuzey Haritası tamamlandı! Kuzeydeki Buzul Tersanesi\'nde eski dostum Magnus Eisenbart seni bekliyor olacak kaptan. Son ödülünü al ve kuzeye açıl!'
     }
   },
   bitis: {
     baslik: 'Unutulmuşların Hakimi',
-    metin: 'Başkent Tersanesi\'nin bütün emirlerini eksiksiz yerine getirdin kaptan. Bu yağmur ormanı takımadası artık senin adınla anılıyor. [M] ile Donmuş Kuzey Fiyordu\'na yelken açıp Magnus Eisenbart\'ın yeni emirlerini alabilirsin.'
+    metin: 'Başkent Tersanesi\'nin bütün emirlerini eksiksiz yerine getirdin kaptan. Bu yağmur ormanı takımadası artık senin adınla anılıyor. Açık denizin ötesinde henüz haritası çizilmemiş sular var; yolu bulunduğunda ilk sana haber vereceğim.'
   }
 };

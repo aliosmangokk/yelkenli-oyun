@@ -1,13 +1,15 @@
-// Görev Verici (Map 1 · Amiral Rodrigo de Solis & Map 2 · Magnus Eisenbart):
+// Görev Verici (Santorini · Aurelia Marina, Kuzey · Magnus Eisenbart, Unutulmuşlar · Amiral Rodrigo de Solis):
 // İskelede altın "!" / "?" işareti + mühürlü emir penceresi + #sol-panel görev takip kartı.
 // İşaret, zaten var olan #isim-katman DOM katmanında 2 karede bir ekrana yansıtılır (0 ağ paketi, kare başına 0 nesne).
 import * as THREE from 'three';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
+import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
 import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
 
 const VERICI_BY_HARITA = {
   map1: MAP1_GOREV_VERICI,
+  map3: SANTORINI_GOREV_VERICI,
   map2: {
     simge: '❄',
     bolgeAd: 'KUZEY GÖREVLERİ',
@@ -130,7 +132,9 @@ const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hid
 
 // Map 1: Amiral Rodrigo resmi (yüz kırpması: küçük yuvarlak = yakın, büyük madalyon = geniş)
 const M1_PORTRE = '/yemin-ikon/amiral_rodrigo.webp';
-const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map2'
+// Santorini: Aurelia Marina'nın resmi gelene kadar sade amblem (defne dalı + baş harfi)
+const AURELIA_AMBLEM = `<svg viewBox="0 0 64 64" style="margin:0;height:100%" fill="none" stroke="#f2cf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" fill="#123a52" stroke="none"/><path d="M24 46L32 20l8 26M27 37h10" stroke="#f8ecd0" stroke-width="2.6"/><path d="M28 55C15 51 10 38 14 22M36 55c13-4 18-17 14-33"/><path d="M14 22c-4 2-5 5-4 8M12 32c-4 1-5 4-4 7M15 42c-4 0-6 3-5 6M50 22c4 2 5 5 4 8M52 32c4 1 5 4 4 7M49 42c4 0 6 3 5 6"/></svg>`;
+const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map3' ? AURELIA_AMBLEM : hid === 'map2'
   ? `<svg viewBox="${vb}" preserveAspectRatio="xMidYMin slice"><use href="#gvpPortre" width="240" height="300"/></svg>`
   : `<span class="gv-foto" style="background:url(${M1_PORTRE}) ${vb === '0 0 240 300' ? '38% 18%/133% auto' : '44.5% 29%/222% auto'} no-repeat"></span>`;
 
@@ -231,11 +235,10 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     }
     if (tamam) { // ödül için dönüş mesafesi, 10 m adımlı
       const o = oyuncuAl();
-      const ilkAd = gv.id === 'rodrigo' ? 'Amiral Rodrigo' : gv.ad.split(' ')[0];
       const m = Math.round(Math.hypot(o.x - gv.konum.x, o.z - gv.konum.z) / 10) * 10;
       if (m !== tkMesafe) {
         tkMesafe = m;
-        gtAlt.textContent = m <= gv.konusmaR ? `Ödülünü ${ilkAd}’dan al` : `${ilkAd}’ya geri dön · ${m} m`;
+        gtAlt.textContent = m <= gv.konusmaR ? `Ödülünü ${gv.kimden} al` : `${gv.kime} geri dön · ${m} m`;
       }
     }
   }
@@ -261,7 +264,6 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     const m = g ? (gv.mektuplar[g.id] || { baslik: g.ad, metin: '' }) : gv.bitis;
     const metin = kod === 'odul' ? (m.tamam || m.metin) : m.metin;
     const durumYazi = { yeni: 'YENİ EMİR', suruyor: 'SÜRÜYOR', odul: 'TAMAMLANDI', bitti: 'TÜM EMİRLER TAMAM' }[kod];
-    const donusAd = gv.id === 'rodrigo' ? 'Amiral Rodrigo’ya' : `${gv.ad.split(' ')[0]}’a`;
     let emir = '', dugmeler = '';
     if (g) {
       const il = Math.min(g.hedef, g.ilerleme || 0), pct = Math.round(il / Math.max(1, g.hedef) * 100), bitti = kod === 'odul';
@@ -269,7 +271,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
         <div class="gv-emir"><div class="gv-bas">EMİR</div>
           <div class="gv-satir${bitti ? ' ok' : ''}"><i class="gv-kutu"></i>${g.ad}<span class="gv-say">${il} / ${g.hedef}</span></div>
           <div class="gv-bar"><i style="width:${pct}%"></i></div>
-          <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${donusAd} geri dön</div>
+          <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${gv.kime} geri dön</div>
         </div>
         <div class="gv-oduller"><span class="gv-b">ÖDÜL</span>
           <div class="gv-odul"><span class="gv-ik">${ALTIN_SVG}</span>${sayi(g.altin)} Altın</div>
@@ -345,7 +347,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   });
   addEventListener('keydown', e => { if (e.code === 'Escape' && acik) { kapat(); if (limandan) e.stopImmediatePropagation(); } });
 
-  // ---- Kare güncellemesi: Map 1 ve Map 2'de ekrandayken ve değiştiğinde DOM'a yazar ----
+  // ---- Kare güncellemesi: görev vericisi olan haritada ekrandayken ve değiştiğinde DOM'a yazar ----
   const proj = new THREE.Vector3();
   let gorunur = false, sonX = -1e9, sonY = -1e9, sonAlt = false, sonKod = '', sonG = null, sonIl = -1;
   let vpW = innerWidth, vpH = innerHeight, kare = 0;

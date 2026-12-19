@@ -1,28 +1,34 @@
 // Batık İmparatorluk — Çoklu Harita & Durak Kayıt Defteri (Tek Kaynak)
 // Yeni duraklar (Map 3, Map 4...) doğrudan HARITALAR nesnesine eklenebilir.
 
+// Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
+// kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
 export const HARITA_PARCALARI = [
   {
-    id: 'lotus',
+    id: 'ege_kalyon',
     parcaNo: 1,
     ad: 'Kuzey Haritası · I. Parça',
-    kaynakAile: 'Kara Lotus Hanedanı',
-    sancakGemisi: 'Kara Lotus Hükümdarı',
-    kademe: 4,
-    renkHex: '#ff7a38',
-    ipucu: 'Kara Lotus Hükümdarı\'nı batırarak I. parçayı ele geçir.'
+    harita: 'map3',
+    kaynakId: 'santorini_filo',
+    sancakGemisi: 'Ege Beyaz Kalyonu',
+    renkHex: '#f4ecdc',
+    ipucu: 'Santorini\'de bir Ege Beyaz Kalyonu batırarak I. parçayı ele geçir.'
   },
   {
-    id: 'kizilbas',
+    id: 'amaterasu',
     parcaNo: 2,
     ad: 'Kuzey Haritası · II. Parça',
-    kaynakAile: 'Kara Kanlı Kızılbaşlar',
-    sancakGemisi: 'Kara Kanlı Sancakbeyi',
-    kademe: 3,
-    renkHex: '#ff3b3b',
-    ipucu: 'Kara Kanlı Sancakbeyi\'ni batırarak II. parçayı ele geçir.'
+    harita: 'map3',
+    kaynakId: 'gunes_tutulmasi_boss',
+    sancakGemisi: 'Amaterasu',
+    renkHex: '#ff9a3b',
+    ipucu: 'Santorini bossu Amaterasu\'nun batışına katılarak II. parçayı ele geçir.'
   }
 ];
+
+// Batan NPC'nin verdiği harita parçası (yoksa undefined) — sunucu ve tek oyunculu mod aynı kuralı kullanır.
+export const haritaParcaBul = (haritaId, npc) =>
+  HARITA_PARCALARI.find(p => p.harita === haritaId && (p.kaynakId === npc?.aileId || p.kaynakId === npc?.id));
 
 export const HARITALAR = {
   map1: {
@@ -74,14 +80,14 @@ export const HARITALAR = {
       guvenli: { x: -153, z: -344, r: 74 }
     },
     buzGecidi: {
-      hedefHarita: 'map2',
+      hedefHarita: 'map3',
       x: 90,
       z: -530,
       r: 34,
-      ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
+      ad: 'Ege Geçidi → Santorini & Ege Suları'
     },
     atlasKonum: { x: 87, y: 18 }, // [M] Büyük Dünya Haritası yüzde koordinatı (3. Durak)
-    aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinden Kuzey Haritası parçalarını topla ve Buz Geçidi\'ni aç.'
+    aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinin arasında Amiral Rodrigo\'nun emirlerini yerine getir.'
   },
 
   map2: {
@@ -121,11 +127,11 @@ export const HARITALAR = {
       guvenli: { x: 12, z: -230, r: 74 }
     },
     buzGecidi: {
-      hedefHarita: 'map3',
+      hedefHarita: 'map1',
       x: 0,
       z: 545,
       r: 34,
-      ad: 'Güney Geçidi → Santorini & Ege Suları'
+      ad: 'Güney Geçidi → Unutulmuşların Adası'
     },
     atlasKonum: { x: 64, y: 31 },
     aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
@@ -191,11 +197,11 @@ export const HARITALAR = {
       guvenli: { x: -180, z: -312, r: 74 }
     },
     buzGecidi: {
-      hedefHarita: 'map1',
+      hedefHarita: 'map2',
       x: -140,
       z: 545,
       r: 34,
-      ad: 'Ege Geçidi → Unutulmuşların Adası'
+      ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },
     atlasKonum: { x: 26, y: 66 },
     aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Ege suları.'

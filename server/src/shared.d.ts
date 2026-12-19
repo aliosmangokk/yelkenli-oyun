@@ -412,7 +412,7 @@ declare module "*shared/atisMekanik.js" {
 }
 
 declare module "*shared/haritalar.js" {
-  export const HARITA_PARCALARI: Array<{ id: string; parcaNo: number; ad: string; kaynakAile: string; sancakGemisi: string; kademe: number; renkHex: string; ipucu: string }>;
+  export function haritaParcaBul(haritaId: string, npc: any): { id: string; parcaNo: number; ad: string } | undefined;
   export const HARITALAR: Record<string, any>;
   export const HARITA_SIRASI: string[];
   export function haritaBul(haritaId?: string): any;

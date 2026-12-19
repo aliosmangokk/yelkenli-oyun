@@ -67,12 +67,12 @@ export function profilKur({ bildir, sesSeviye }) {
     barutAktif: false,
     gorevler: [],
     aktifHarita: 'map3',
-    haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false },
+    haritaParcalari: {},
     kuzeyGirisGoruldu: false,
     buzTaci: false,
     map1Gorevler: MAP1_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
     kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
-    santoriniGorevler: SANTORINI_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: true })),
+    santoriniGorevler: SANTORINI_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
     ruhGorevler: RUH_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: true })),
     davetOduluAlindi: false
   };
@@ -93,7 +93,11 @@ export function profilKur({ bildir, sesSeviye }) {
         ihaleVeri: { gecmis: [], kazanilan: 0, filoHaracHavuz: 0, ...(ham.ihaleVeri || {}) },
         muhurluSiseler: muhurluSiseleriTemizle(ham.muhurluSiseler),
         filoAdalari: filoAdalariTemizle(ham.filoAdalari),
-        haritaParcalari: { lotus: false, uzak_dogu: false, kizilbas: false, ...(ham.haritaParcalari || {}) },
+        // Parçalar 2026-12-19'da Amazon'dan Santorini'ye taşındı: eski kayıtta toplanmış parça geçerli kalır
+        haritaParcalari: {
+          ege_kalyon: !!(ham.haritaParcalari?.ege_kalyon || ham.haritaParcalari?.lotus),
+          amaterasu: !!(ham.haritaParcalari?.amaterasu || ham.haritaParcalari?.kizilbas)
+        },
         skiller: { '0': 1, ...(ham.skiller || {}) }
       };
       if (!Array.isArray(p.map1Gorevler) || p.map1Gorevler.length !== MAP1_GOREV_SABLON.length) {
@@ -109,7 +113,13 @@ export function profilKur({ bildir, sesSeviye }) {
       for (const g of p.kuzeyGorevler) if (typeof g.kabul !== 'boolean') g.kabul = !!(g.tamam || g.alindi || (g.ilerleme || 0) > 0);
       if (!Array.isArray(p.santoriniGorevler) || p.santoriniGorevler.length !== SANTORINI_GOREV_SABLON.length) {
         const eskiSnt = new Map((Array.isArray(ham.santoriniGorevler) ? ham.santoriniGorevler : []).map(g => [g.id, g]));
-        p.santoriniGorevler = SANTORINI_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, kabul: true, ...(eskiSnt.get(s.id) || {}) }));
+        // Harita parçası görevi eskiden Map 1'in son göreviydi: ilerlemesi ve alınmış ödülü Santorini'ye taşınır
+        const eskiParca = (Array.isArray(ham.map1Gorevler) ? ham.map1Gorevler : []).find(g => g.id === 'map1_kuzey_harita');
+        if (eskiParca && !eskiSnt.has('snt_kuzey_harita')) {
+          const { ilerleme = 0, tamam = false, alindi = false, kabul = false } = eskiParca;
+          eskiSnt.set('snt_kuzey_harita', { ilerleme, tamam, alindi, kabul });
+        }
+        p.santoriniGorevler = SANTORINI_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, kabul: false, ...(eskiSnt.get(s.id) || {}) }));
       }
       if (!Array.isArray(p.ruhGorevler) || p.ruhGorevler.length !== RUH_GOREV_SABLON.length) {
         const eskiRuh = new Map((Array.isArray(ham.ruhGorevler) ? ham.ruhGorevler : []).map(g => [g.id, g]));
@@ -392,18 +402,18 @@ export function profilKur({ bildir, sesSeviye }) {
       return HARITA_PARCALARI.every(x => !!hp[x.id]);
     },
     haritaParcaEkle(parcaId) {
-      if (!p.haritaParcalari) p.haritaParcalari = { lotus: false, uzak_dogu: false, kizilbas: false };
-      if (!Object.prototype.hasOwnProperty.call(p.haritaParcalari, parcaId)) return { yeni: false, toplam: 0, tamAcildi: false };
+      if (!p.haritaParcalari) p.haritaParcalari = {};
+      if (!HARITA_PARCALARI.some(x => x.id === parcaId)) return { yeni: false, toplam: 0, tamAcildi: false };
       const onceki = !!p.haritaParcalari[parcaId];
       p.haritaParcalari[parcaId] = true;
       const toplam = HARITA_PARCALARI.filter(x => !!p.haritaParcalari[x.id]).length;
       const tamAcildi = !onceki && toplam >= HARITA_PARCALARI.length;
-      for (const g of (p.map1Gorevler || [])) {
+      for (const g of (p.santoriniGorevler || [])) {
         if (g.tip === 'harita_parca' && g.kabul && !g.tamam) {
           g.ilerleme = Math.min(g.hedef, toplam);
           if (g.ilerleme >= g.hedef) {
             g.tamam = true;
-            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · Ödülünü almak için iskeledeki Amiral Rodrigo'ya dön!`, '#ffe08a');
+            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · Ödülünü almak için Aurelia Marina'ya dön!`, '#9ceeff');
           }
         }
       }
@@ -432,13 +442,13 @@ export function profilKur({ bildir, sesSeviye }) {
         : hid === 'map2'
           ? [[p.kuzeyGorevler || [], 'Magnus Eisenbart\'a dön', '#8ef5d4']]
           : hid === 'map3'
-            ? [[p.santoriniGorevler || [], '[M] Görevler\'den ödülünü al', '#9ceeff']]
+            ? [[p.santoriniGorevler || [], 'Aurelia Marina\'ya dön', '#9ceeff']]
             : hid === 'ruh'
               ? [[p.ruhGorevler || [], '[M] Görevler\'den Ruh Kristali ödülünü al', '#dfb6ff']]
               : [
                   [p.map1Gorevler || [], 'Amiral Rodrigo\'ya dön', '#ffe08a'],
                   [p.kuzeyGorevler || [], 'Magnus Eisenbart\'a dön', '#8ef5d4'],
-                  [p.santoriniGorevler || [], '[M] Görevler\'den ödülünü al', '#9ceeff'],
+                  [p.santoriniGorevler || [], 'Aurelia Marina\'ya dön', '#9ceeff'],
                   [p.ruhGorevler || [], '[M] Görevler\'den Ruh Kristali ödülünü al', '#dfb6ff']
                 ];
       for (const [liste, yonlendirme, renk] of gruplar) {

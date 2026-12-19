@@ -62,6 +62,7 @@ const LIMAN_KISILERI = {
   map3: {
     oran: 4096 / 1800,
     kisiler: [
+      { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22 },
       { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 48, y: 38, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
