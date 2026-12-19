@@ -146,10 +146,11 @@ const sharkBoyut = (g, k) => ({
   ...g, glbGovde: { ...g.glbGovde, boyut: k, hedefBoy: g.glbGovde.hedefBoy * k, suY: g.glbGovde.suY * k, kaymaX: g.glbGovde.kaymaX * k },
   arma: Object.fromEntries(Object.entries(g.arma).map(([ad, v]) => [ad, v * k]))
 });
-const sharkGemi = (surum, no, ton = null, ek = '') => {
+const sharkGemi = (surum, no, ton = null, ek = '', ozelAd = null) => {
   const g = ton ? sharkBoyut(SHARK_GOVDE[surum], 1.1) : SHARK_GOVDE[surum], y = SHARK_YELKEN[no], S = surum.toUpperCase();
+  const ad = ozelAd || `Shark ${S} · ${no} ${y.ad}${ton ? ' ' + SHARK_TON[ton] : ''}`;
   return {
-    id: `shark_${surum}_${no}${ek}`, ad: `Shark ${S} · ${no} ${y.ad}${ton ? ' ' + SHARK_TON[ton] : ''}`, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
+    id: `shark_${surum}_${no}${ek}`, ad, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -162,7 +163,7 @@ const sharkGemi = (surum, no, ton = null, ek = '') => {
       direkTip: '3', kat: 1, yanKanat: 'yok', pruva: 'yok', tepe: 'fener', kavis: 1.25, govdeUzunluk: 1,
       yelkenOlcek: no === 5 ? g.ikiDirekOlcek : g.yelkenOlcek, ...y.arma
     },
-    dnaOzet: `Shark ${S} Gövde · ${y.ad} Yelken Takımı · Buz Mavisi Toplar`,
+    dnaOzet: `Zırhlı Köpekbalığı Gövde · ${y.ad} Yelken Takımı · Buz Mavisi Toplar`,
     aciklama: `Köpekbalığı başlı siyah zırhlı gövde ve kendine özel ${y.ad} yelken takımı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.`
   };
 };
@@ -304,36 +305,6 @@ export const GEMI_MODELLERI = [
     aciklama: 'Anıtsal altın kartal pruvası, lake altın-siyah zırhlı 3D gövdesi ve özel Altın Kartal sancağıyla yedi denizin en seçkin savaş gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'altin_kartal_v2', ad: 'Altın Kartal V2', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
-    para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.26,
-    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
-    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
-    renkKod: '#ffd864', kaliteSinif: 5,
-    boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
-    varsayilanYelken: {
-      paketId: 'altin_kartal_v2', gorselId: 'altin_kartal_v2', ad: 'Altın Kartal V2 Sancağı',
-      temelRenk: '#171715', amblem: '#e6b842', amblem2: '#ffe484', desen: 'tac', float: 0.04
-    },
-    armaDna: {
-      govdeTip: 'elit_uzun_pruva_3d',
-      boya: { id: 'altin_kartal_v2', ad: 'Abanoz & Bronz Lake', bitis: 'lake', govde: '#16171c', guverte: '#2b241d', serit: '#37332a', susleme: '#37332a', direk: '#111216' },
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_pruva.glb',
-        hedefBoy: 29.2,
-        donmeY: 0,
-        suY: -2.75,
-        kaymaX: 1.30,
-        enOlcek: 0.98,
-        yukOlcek: 0.80,
-        tema: 'altin_kartal_v2'
-      },
-      direkTip: '3yuksek', kat: 2, kesim: 'kuzgun', yanKanat: 'yok',
-      pruva: 'cift', tepe: 'kartal', yelkenOlcek: 1.32, kavis: 0.92, egimDeg: 4, govdeUzunluk: 1.26
-    },
-    dnaOzet: 'Abanoz & Bronz Lake 3D Gövde · 3 Yüksek Direk Çift Kat · Kuzgun Kanadı Yelken · Yükselen Çift Flok',
-    aciklama: 'Abanoz-bronz lake uzun pruva 3D gövdesi, 3 yüksek direkli çift kat Kuzgun Kanadı yelkenleri ve cepheden bakan Altın Kartal V2 sancağıyla özel koleksiyon kalyonu · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
-  },
-  {
     id: 'buz_ejderha', ad: 'Buz Ejderha', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.24, govdeUzunluk: 1.26,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
@@ -424,60 +395,6 @@ export const GEMI_MODELLERI = [
     aciklama: 'Mor lake zırh şeritli ince avcı 3D gövdesi, eğik Akdeniz Latin + rüzgâr ara yelkenleri ve zümrüt gözlü Mor Kraken sancağıyla seçkin koleksiyon gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
-    para: 'inci', fiyat: 2200, maxHp: 1750, zirh: 10, olcek: 1.32, govdeUzunluk: 1.24,
-    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
-    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
-    renkKod: '#b8e8ff', kaliteSinif: 5,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      govdeTip: 'sis_hayaleti',
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 25.6,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.88,
-        yukOlcek: 0.96,
-        tema: 'orijinal'
-      },
-      direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
-    },
-    dnaOzet: 'Sis Hayaleti Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Altın Fenerler',
-    aciklama: 'Gümüşi hayalet gövdesi, dört direkli kalkan kesim yelkenleri ve özel amiral sancağıyla açık denizlerin korkulu rüyası · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
-  },
-  {
-    id: 'kraliyet_avci_3', ad: 'Kraliyet Avcı Clipper III', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
-    para: 'inci', fiyat: 2000, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
-    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
-    renkKod: '#8ee6ff', kaliteSinif: 5,
-    boya: OBSIDYEN_KOR_BOYA,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      govdeTip: 'volkan_dovme',
-      boya: OBSIDYEN_KOR_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 24.4,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.90,
-        yukOlcek: 0.96,
-        tema: 'zumrut'
-      },
-      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
-    },
-    dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Pruva Yelkenli · İmparator Tacı',
-    aciklama: 'Safir ışıltılı özel koleksiyon sancağıyla donatılmış, keskin dönüşlü volkanik avcı gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
-  },
-  {
     id: 'gecekiragi', ad: 'Gecekırağı', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.16, govdeUzunluk: 1.22,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
@@ -509,7 +426,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Gece kırağısı gibi buz mavisi süslü siyah zırhlı gövde, dört direkli şişkin Latin yelkenler ve direk fenerleriyle koleksiyon gemisi · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   {
-    id: 'suikastci', ad: 'Suikastçi', sinif: 'Sv.7 · Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
+    id: 'suikastci', ad: 'Suikastçi', sinif: 'Kral Katili Tasarımı', koleksiyon: true, kralKatili: true, gerekSv: 1,
     para: 'sikke', fiyat: 100, maxHp: 1750, zirh: 10, olcek: 1.26, govdeUzunluk: 1.24,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -538,8 +455,7 @@ export const GEMI_MODELLERI = [
     dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
     aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
-  sharkGemi('v3', 1), sharkGemi('v3', 2, 'gece'), sharkGemi('v3', 2, 'buzul', '_buzul'), ...[3, 4, 5, 7].map(no => sharkGemi('v3', no)),
-  ...[3, 4].map(no => sharkGemi('v2', no)),
+  sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER
 ];
 

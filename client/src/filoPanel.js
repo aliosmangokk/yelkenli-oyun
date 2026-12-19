@@ -798,21 +798,6 @@ export function filoPanelKur({
     if (m.para === 'altin' && (v.altin || 0) < m.fiyat) { bildir?.('Yeterli Altın yok!', '#ff8470'); return; }
     if (m.para === 'hazine' && (filo.hazineAltin || 0) < m.fiyat) { bildir?.('Filo Hazinesinde yeterli Altın yok!', '#ff8470'); return; }
 
-    // Özel ön koşul kontrolleri (güverte perçini veya har doluysa boşuna para kesme)
-    if (m.id === 'kacak_percin') {
-      const mevcut = guverteBonusHesapla(v.guverteler).duzeltilmis;
-      const canlar = guverteCanlariDuzelt(mevcut, v.guverteCanlar);
-      let onarilan = 0;
-      for (let i = 0; i < GUVERTE_SAYISI; i++) {
-        const sv = mevcut[i];
-        if (sv < 1) continue;
-        const tavan = GUVERTE_DAYANIKLILIK[sv] || 20;
-        if (canlar[i] < tavan) { canlar[i] = Math.min(tavan, canlar[i] + 5); onarilan++; }
-      }
-      if (!onarilan) { bildir?.('Tüm kurulu güvertelerin dayanıklılığı zaten tam!', '#ffd56b'); return; }
-      v.guverteCanlar = canlar;
-    }
-
     // Bedel tahsilatı
     if (m.para === 'inci') profil.inciEkle(-m.fiyat);
     else if (m.para === 'altin') profil.altinEkle(-m.fiyat);

@@ -110,6 +110,7 @@ export function kaptanKartModallariKur({
   onMuhurlendi = () => {},
   gemiResimAl = () => '',
   onYeminSec = null,
+  onYetenekAc = null,
   bildir = () => {}
 }) {
   temaUygula();
@@ -129,6 +130,7 @@ export function kaptanKartModallariKur({
     aktifTur = null;
     kazanSekme = 'cekilis';
     arka.classList.remove('acik');
+    document.getElementById('um-kaptan')?.classList.remove('aktif');
   };
   arka.addEventListener('click', e => { if (e.target === arka) kapat(); });
 
@@ -138,6 +140,7 @@ export function kaptanKartModallariKur({
     if (tur === 'kazan') kazanSekme = opts.sekme === 'sise' ? 'sise' : 'cekilis';
     zorunlu = !!opts.zorunlu;
     arka.classList.add('acik');
+    if (tur === 'kaptan') document.getElementById('um-kaptan')?.classList.add('aktif');
     ciz(opts);
   }
 
@@ -192,6 +195,7 @@ export function kaptanKartModallariKur({
         onizleme: false,
         onKapat: kapatCb,
         onYeminSec,
+        onYetenekAc: onYetenekAc ? () => { kapat(); onYetenekAc(); } : null,
         yeniMuhur: !!opts.yeniMuhur,
         durumDegisti: y => {
           ks.kaptanDagilimi = [...y.dagilim];
@@ -288,7 +292,7 @@ export function kaptanKartModallariKur({
             <img src="/muhurlu-sise.webp" alt="Mühürlü Şişe" style="width:62px;height:62px;border-radius:6px;object-fit:cover;border:1.5px solid rgba(216,171,84,.6);opacity:.85;flex-shrink:0">
             <div>
               Şu an çantanda <b>Mühürlü Şişe</b> yok.<br>
-              Tüm NPC'lerden, deniz enkazlarından (sandıklardan) <b>%2,5 şansla</b> veya <b>Map 1 Güneş Tutulması Boss</b>'undan kesin olarak düşer!
+              Tüm NPC'lerden, deniz enkazlarından (sandıklardan) <b>%2,5 şansla</b> veya <b>Santorini Güneş Tutulması Boss</b>'undan (Amaterasu) kesin olarak düşer!
             </div>
           </div>`;
 

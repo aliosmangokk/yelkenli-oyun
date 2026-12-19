@@ -7,6 +7,7 @@ import {
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
 import { haritaBul, haritaParcaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji, seviyedeAcilanlar } from '../../shared/ilerleme.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari } from '../../shared/npcHarita.js';
@@ -241,6 +242,12 @@ function etkinBarutAktifMi() {
 }
 
 function barutAcKapa() {
+  const sv = profil.veri.seviye || 1;
+  if (!ozellikAcikMi('barut', sv, !!testKuzeyAcik)) {
+    ses.esyaSec('hata');
+    ganimetBildir(kilitMesaji('barut', sv), '#ffd27a');
+    return false;
+  }
   const stok = profil.veri.cephane?.barut || 0;
   if (!profil.veri.barutAktif && stok <= 0) {
     ses.esyaSec('hata');
@@ -1225,6 +1232,11 @@ const kaptanKart = kaptanKartModallariKur({
   onMuhurlendi: () => { egitim?.olay('yemin_secildi'); },
   gemiResimAl: () => (typeof gemiKatalogPortreleri !== 'undefined' && gemiKatalogPortreleri?.[profil.veri.gemiModeli]) || '',
   onYeminSec: () => { kaptanKart.kapat(); yeminModal.ac(false); },
+  onYetenekAc: () => {
+    tersane.acKapa(false); env.acKapa(false); dunyaAtlas?.kapat?.(); kralKatiliLonca?.kapat?.(); filoPanel?.kapat?.(); ayarlarAcKapa(false);
+    skiller.acKapa(true);
+    ses.esyaSec('panel');
+  },
   bildir: ganimetBildir
 });
 
@@ -2498,6 +2510,10 @@ skiller = skillerKur({
   limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z),
   bildir: ganimetBildir,
   sesTik: () => ses.tik(),
+  onKaptanAc: () => {
+    kaptanKart.kaptanAc();
+    ses.esyaSec('panel');
+  },
   skillerDegisti: (_sk, stat) => {
     oyuncu.sk = stat;
     const m = GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0];
@@ -2593,7 +2609,9 @@ tersane = tersaneKur({
   gemiCanliCiz,
   onAcildi: () => { if (katalogKirli) gemiKatalogTazele(); },
   onItemAlindi: id => { if (id === 'demir' || id === 'kar') egitim?.olay('gulle_alindi'); },
-  kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik) || !!profil.veri.kuzeyGirisGoruldu || aktifHaritaId === 'map2'
+  kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik) || !!profil.veri.kuzeyGirisGoruldu || aktifHaritaId === 'map2',
+  limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z),
+  zorlaAcikAl: () => !!testKuzeyAcik
 });
 egitim = egitimKur({
   profil, env, tersane, filoPanel, yeminModal,
@@ -2680,6 +2698,48 @@ const hasarIsitTumu = () => hasarIsit([ana.grup, ...dusmanlar.map(d => d.mesh)])
 const altBarutImgEl = document.getElementById('alt-barut-img');
 if (altBarutImgEl) altBarutImgEl.src = barutImg;
 
+let sonBilinenSeviye = Math.max(1, profil.veri.seviye || 1);
+function ilerlemeKilidiGuncelle() {
+  const sv = Math.max(1, profil.veri.seviye || 1);
+  const zorla = !!testKuzeyAcik;
+  if (sv > sonBilinenSeviye) {
+    for (let s = sonBilinenSeviye + 1; s <= sv; s++) {
+      const acilan = seviyedeAcilanlar(s);
+      if (acilan.length) {
+        ganimetBildir(`🔓 Sv.${s} Yeni Özellik Açıldı: ${acilan.map(x => x.ad).join(' · ')}`, '#72dba8');
+      }
+    }
+    sonBilinenSeviye = sv;
+  } else if (sv < sonBilinenSeviye) {
+    sonBilinenSeviye = sv;
+  }
+  const hudEslesme = [
+    ['um-kaptan', 'kaptan'],
+    ['um-filo', 'filo'],
+    ['um-siralama', 'siralama'],
+    ['alt-barut', 'barut'],
+    ['alt-fici', 'mayin']
+  ];
+  for (const [elId, ozId] of hudEslesme) {
+    const el = document.getElementById(elId);
+    if (!el) continue;
+    const acikMi = ozellikAcikMi(ozId, sv, zorla);
+    const gerek = ozellikGerekSeviye(ozId);
+    el.classList.toggle('kilitli-sv', !acikMi);
+    let roz = el.querySelector('.sv-kilit-rozet');
+    if (!acikMi && gerek > 1) {
+      if (!roz) {
+        roz = document.createElement('span');
+        roz.className = 'sv-kilit-rozet';
+        el.appendChild(roz);
+      }
+      roz.textContent = `🔒${gerek}`;
+    } else if (roz) {
+      roz.remove();
+    }
+  }
+}
+
 function ekonomiUiGuncelle() {
   const v = profil.veri;
   const guncelAd = (v.ad || 'Kaptan').toLocaleUpperCase('tr-TR');
@@ -2721,6 +2781,7 @@ function ekonomiUiGuncelle() {
   if (typeof gulleSeciciCiz === 'function' && gulleSeciciEl?.classList.contains('acik')) gulleSeciciCiz();
   if (env?.acik) env.ciz?.();
   skiller?.rozetGuncelle?.();
+  ilerlemeKilidiGuncelle();
 }
 
 // ---- Alt Bar 6. Slottaki Gülle Kutucuğu → Yukarı Yönlü 64×64px Saf Altın/Buz/Zincir Çizgi Kutuları ----
@@ -2853,22 +2914,38 @@ document.getElementById('market-ust-btn')?.addEventListener('click', () => {
   tersane.acKapa();
   ses.esyaSec(tersane.acik ? 'panel' : 'kapat');
 });
-// Market'in yanındaki düğmeler: Gemim [Z], Kaptan (Kaptan Geliştirme), Yetenekler [K]
-[['um-depo', env, skiller], ['um-yetenek', skiller, env]].forEach(([id, panel, diger]) => {
-  document.getElementById(id)?.addEventListener('click', () => {
-    tersane.acKapa(false); diger.acKapa(false); kaptanKart.kapat();
-    dunyaAtlas?.kapat?.(); kralKatiliLonca?.kapat?.(); ayarlarAcKapa(false);
-    panel.acKapa();
-    ses.esyaSec(panel.acik ? 'panel' : 'kapat');
-  });
+// Market'in yanındaki düğmeler: Gemim, Kaptan (Kaptan Ustalığı + Yetenek Ağacı tek çatıda)
+document.getElementById('um-depo')?.addEventListener('click', () => {
+  tersane.acKapa(false); skiller.acKapa(false); kaptanKart.kapat();
+  dunyaAtlas?.kapat?.(); kralKatiliLonca?.kapat?.(); ayarlarAcKapa(false);
+  env.acKapa();
+  ses.esyaSec(env.acik ? 'panel' : 'kapat');
 });
-// Sol üstteki kaptan portresi ve üst menüdeki Kaptan düğmesi aynı Kaptan Geliştirme ekranını açar.
+// Sol üstteki kaptan portresi ve üst menüdeki Kaptan düğmesi aynı birleşik Kaptan + Yetenek penceresini açar.
 ['um-kaptan', 'kp-hud-btn'].forEach(id => document.getElementById(id)?.addEventListener('click', e => {
   e.stopPropagation();
-  if (kaptanKart.acikMi()) { kaptanKart.kapat(); return; }
+  const sv = profil.veri.seviye || 1;
+  if (!ozellikAcikMi('kaptan', sv, !!testKuzeyAcik)) {
+    ses.esyaSec('hata');
+    ganimetBildir(kilitMesaji('kaptan', sv), '#ffd27a');
+    return;
+  }
+  if (kaptanKart.acikMi() || skiller.acik) {
+    kaptanKart.kapat();
+    skiller.acKapa(false);
+    ses.esyaSec('kapat');
+    return;
+  }
   kaptanKart.kaptanAc();
+  ses.esyaSec('panel');
 }));
 document.getElementById('um-filo')?.addEventListener('click', () => {
+  const sv = profil.veri.seviye || 1;
+  if (!ozellikAcikMi('filo', sv, !!testKuzeyAcik)) {
+    ses.esyaSec('hata');
+    ganimetBildir(kilitMesaji('filo', sv), '#ffd27a');
+    return;
+  }
   filoPanel.acKapa();
   ses.esyaSec(filoPanel.acik ? 'panel' : 'kapat');
 });
@@ -2891,6 +2968,7 @@ const limanPanel = limanPanelKur({
   kazanAc: () => { kaptanKart.kazanAc(); },
   kralKatiliAc: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.loncaAcKapa(true); },
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik),
+  zorlaAcikAl: () => !!testKuzeyAcik,
   sesSat: () => ses.satinAl(),
   gorevAc: (o) => { tersane.acKapa(false); env.acKapa(false); gorevVerici?.ac?.(o); },
   envanterAc: () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(true); },
@@ -3070,6 +3148,12 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   ses
 });
 ['um-siralama'].forEach(id => document.getElementById(id)?.addEventListener('click', () => {
+  const sv = profil.veri.seviye || 1;
+  if (!ozellikAcikMi('siralama', sv, !!testKuzeyAcik)) {
+    ses.esyaSec('hata');
+    ganimetBildir(kilitMesaji('siralama', sv), '#ffd27a');
+    return;
+  }
   kralKatiliLonca.tabloAcKapa();
   ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat');
 }));
@@ -3609,6 +3693,12 @@ function hizBaslat() {
 altKutu.hiz?.addEventListener('click', hizBaslat);
 
 function ficiAt() {
+  const sv = profil.veri.seviye || 1;
+  if (!ozellikAcikMi('mayin', sv, !!testKuzeyAcik)) {
+    ses.esyaSec('hata');
+    ganimetBildir(kilitMesaji('mayin', sv), '#ffd27a');
+    return;
+  }
   if (oyuncu.hp <= 0) return;
   if ((profil.veri.cephane.fici || 0) <= 0) { bildirim = 'Barut Fıçısı bitti — Mağazadan al!'; bildirimSure = 1.8; return; }
   if (ag.bagli) {

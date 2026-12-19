@@ -130,14 +130,15 @@ const PORTRE_SVG = `<svg width="0" height="0" style="position:absolute" aria-hid
 </symbol>
 </defs></svg>`;
 
-// Görev verici 4K portreleri (Map 1: Amiral Rodrigo · Map 2: Magnus Eisenbart)
+// Görev verici 4K portreleri (Map 1: Amiral Rodrigo · Map 2: Magnus Eisenbart · Map 3: Aurelia Marina)
 const M1_PORTRE = '/yemin-ikon/amiral_rodrigo.webp';
 const M2_PORTRE = '/liman-portre/magnus.webp';
-// Santorini: Aurelia Marina'nın resmi gelene kadar sade amblem (defne dalı + baş harfi)
-const AURELIA_AMBLEM = `<svg viewBox="0 0 64 64" style="margin:0;height:100%" fill="none" stroke="#f2cf7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" fill="#123a52" stroke="none"/><path d="M24 46L32 20l8 26M27 37h10" stroke="#f8ecd0" stroke-width="2.6"/><path d="M28 55C15 51 10 38 14 22M36 55c13-4 18-17 14-33"/><path d="M14 22c-4 2-5 5-4 8M12 32c-4 1-5 4-4 7M15 42c-4 0-6 3-5 6M50 22c4 2 5 5 4 8M52 32c4 1 5 4 4 7M49 42c4 0 6 3 5 6"/></svg>`;
-const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map3' ? AURELIA_AMBLEM : hid === 'map2'
-  ? `<span class="gv-foto" style="background:url(${M2_PORTRE}) ${vb === '0 0 240 300' ? '50% 18%/128% auto' : '50% 22%/215% auto'} no-repeat"></span>`
-  : `<span class="gv-foto" style="background:url(${M1_PORTRE}) ${vb === '0 0 240 300' ? '38% 18%/133% auto' : '44.5% 29%/222% auto'} no-repeat"></span>`;
+const M3_PORTRE = '/liman-portre/aurelia.webp';
+const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map3'
+  ? `<span class="gv-foto" style="background:url(${M3_PORTRE}) ${vb === '0 0 240 300' ? '50% 18%/128% auto' : '50% 22%/215% auto'} no-repeat"></span>`
+  : hid === 'map2'
+    ? `<span class="gv-foto" style="background:url(${M2_PORTRE}) ${vb === '0 0 240 300' ? '50% 18%/128% auto' : '50% 22%/215% auto'} no-repeat"></span>`
+    : `<span class="gv-foto" style="background:url(${M1_PORTRE}) ${vb === '0 0 240 300' ? '38% 18%/133% auto' : '44.5% 29%/222% auto'} no-repeat"></span>`;
 
 const MUHUR_MAP2 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
 const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#8f241c"/><circle cx="39" cy="40" r="22" fill="none" stroke="#4d110c" stroke-width="2.5"/><g stroke="#ffe39c" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="39" cy="28" r="3"/><path d="M39 31 V52 M31 38 H47 M27 45 C30 54, 48 54, 51 45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#e27a66" stroke-width="2.5" fill="none" opacity=".65"/></svg>`;

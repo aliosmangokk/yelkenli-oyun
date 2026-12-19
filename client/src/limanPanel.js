@@ -2,6 +2,7 @@ import { aktifHaritaAl } from '../../shared/sim.js';
 import {
   AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
 } from '../../shared/ekipman.js';
+import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji } from '../../shared/ilerleme.js';
 import { inciTopGorselAl, INCI_TOP_RENK, barutImg } from './envanter.js';
 import { inciIkonHTML, paraMetinHTML } from './paraIkon.js';
 import demirGulleImg from './assets/hud/demir.webp';
@@ -32,6 +33,7 @@ const PORTRE = {
   tuccar: { src: '/liman-portre/tuccar.webp', yuz: '44.5% 26%' },
   depocu: { src: '/liman-portre/depocu.webp', yuz: '45% 24%' },
   rodrigo: { src: '/yemin-ikon/amiral_rodrigo.webp', yuz: '44.5% 29%' },
+  aurelia: { src: '/liman-portre/aurelia.webp', yuz: '50% 22%' },
   magnus: { src: '/liman-portre/magnus.webp', yuz: '50% 22%' },
   kazan: { src: '/liman-portre/kazan.webp', yuz: '50% 46%', boyut: '135% auto' },
   kral_katili: { src: '/liman-portre/kral_katili.webp', yuz: '50% 22%' }
@@ -68,7 +70,7 @@ const LIMAN_KISILERI = {
   map3: {
     oran: 4096 / 1800,
     kisiler: [
-      { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22 },
+      { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22, portre: 'aurelia' },
       { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 48, y: 38, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
@@ -111,6 +113,7 @@ export function limanPanelKur({ marketAc,
   bildir,
   ekonomiGuncelle,
   kuzeyAcikKontrol,
+  zorlaAcikAl = () => false,
   kapatildi
 }) {
   const overlay = document.getElementById('liman-panel-overlay');
@@ -215,17 +218,43 @@ export function limanPanelKur({ marketAc,
     return (sonAkis && sv === sonAkis.hedefSv && (Date.now() - sonAkis.ts <= 1450)) ? ' hedef-parla' : '';
   }
 
+  function noktaKilitGuncelle() {
+    if (!noktalarEl) return;
+    const sv = profil?.veri?.seviye || 1;
+    const zorla = !!zorlaAcikAl?.();
+    noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => {
+      const id = b.dataset.lpKisi;
+      const acikMi = ozellikAcikMi(id, sv, zorla);
+      const gerek = ozellikGerekSeviye(id);
+      b.classList.toggle('kilitli-sv', !acikMi);
+      let roz = b.querySelector('.sv-kilit-rozet');
+      if (!acikMi && gerek > 1) {
+        if (!roz) {
+          roz = document.createElement('span');
+          roz.className = 'sv-kilit-rozet';
+          b.appendChild(roz);
+        }
+        roz.textContent = `🔒 Sv.${gerek}`;
+      } else if (roz) {
+        roz.remove();
+      }
+    });
+  }
+
   function noktalariCiz(hid) {
-    if (!noktalarEl || noktaHarita === hid) return;
-    noktaHarita = hid;
-    const tanim = LIMAN_KISILERI[hid] || LIMAN_KISILERI.map1;
-    adaKutuEl?.style.setProperty('--oran', String(tanim.oran));
-    noktalarEl.innerHTML = tanim.kisiler.map(k => `
-      <button type="button" class="lp-nokta" data-lp-kisi="${k.id}" style="left:${k.x}%;top:${k.y}%" aria-label="${k.ad} · ${k.is}">
-        ${halkaHTML(k)}
-        <span class="lp-etiket">${k.ad}<small>${k.is}</small></span>
-      </button>`).join('');
-    noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => b.addEventListener('click', () => kisiSec(b.dataset.lpKisi)));
+    if (!noktalarEl) return;
+    if (noktaHarita !== hid) {
+      noktaHarita = hid;
+      const tanim = LIMAN_KISILERI[hid] || LIMAN_KISILERI.map1;
+      adaKutuEl?.style.setProperty('--oran', String(tanim.oran));
+      noktalarEl.innerHTML = tanim.kisiler.map(k => `
+        <button type="button" class="lp-nokta" data-lp-kisi="${k.id}" style="left:${k.x}%;top:${k.y}%" aria-label="${k.ad} · ${k.is}">
+          ${halkaHTML(k)}
+          <span class="lp-etiket">${k.ad}<small>${k.is}</small></span>
+        </button>`).join('');
+      noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => b.addEventListener('click', () => kisiSec(b.dataset.lpKisi)));
+    }
+    noktaKilitGuncelle();
   }
 
   function gorunumAyarla(yeni) {
@@ -256,6 +285,12 @@ export function limanPanelKur({ marketAc,
   }
 
   function kisiSec(id) {
+    const sv = profil?.veri?.seviye || 1;
+    if (!ozellikAcikMi(id, sv, !!zorlaAcikAl?.())) {
+      bildir?.(kilitMesaji(id, sv), '#ffd27a');
+      sesPanel?.('hata');
+      return;
+    }
     if (id === 'demirci') return kisiSayfasi('demirci', DEMIRCI_KISI);
     if (id === 'tuccar') return kisiSayfasi('tuccar', TUCCAR_KISI);
     // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır (Tüccar gibi); kapanınca liman ekranı yerinde durur

@@ -259,7 +259,7 @@ export function gemiProfiliCiz(kap, durum, { durumDegisti = () => {}, gomulu = f
 }
 
 // ───────────────────────────────────────── 3) Kaptan Geliştirme & Profili
-export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizleme = false, onKapat = null, onYeminSec = null } = {}) {
+export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizleme = false, onKapat = null, onYeminSec = null, onYetenekAc = null } = {}) {
   const nAsama = KAPTAN_ASAMALARI.length;
   if (durum.secili == null || durum.secili < 0 || durum.secili >= nAsama) durum.secili = 0;
   durum.dagilim = Array.isArray(durum.dagilim) && durum.dagilim.length === nAsama
@@ -346,7 +346,13 @@ export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizl
 
   kap.innerHTML = `<div class="kk-panel kk-panel-genis">
     <div class="kk-ust">
-      <div class="kk-ust-sol"><b>Kaptan Geliştirme</b><small>Kaptan becerilerini geliştir</small></div>
+      <div class="kk-ust-sol">
+        <b>Kaptan</b>
+        ${onYetenekAc ? `<div class="kaptan-birlesik-sekmeler" role="tablist" aria-label="Kaptan Sekmeleri">
+          <button type="button" class="kbs-btn aktif" role="tab" aria-selected="true">🧭 Kaptan Ustalığı</button>
+          <button type="button" class="kbs-btn" data-r="yetenekGec" role="tab" aria-selected="false">⚡ Yetenek Ağacı</button>
+        </div>` : '<small>Kaptan becerilerini geliştir</small>'}
+      </div>
       <div class="kk-ust-sag">
         <div class="kk-ust-chip" data-r="chipSv"></div>
         <div class="kk-ust-chip" data-r="chipPuan"></div>
@@ -382,6 +388,7 @@ export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizl
   const $ = r => kap.querySelector(`[data-r="${r}"]`);
   if (onKapat) $('kapat')?.addEventListener('click', onKapat);
   if (onYeminSec) $('yeminSecBtn')?.addEventListener('click', onYeminSec);
+  if (onYetenekAc) $('yetenekGec')?.addEventListener('click', () => { kkSes.sec(); onYetenekAc(); });
   const kartlar = [...kap.querySelectorAll('.kk-kgk')];
   const ciz = sonBasilan => {
     const bos = kaptanBosPuan(durum.seviye, durum.dagilim);

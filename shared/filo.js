@@ -91,19 +91,6 @@ export const FILO_KACAKCI_MALLAR = [
     ikonTip: 'kar'
   },
   {
-    id: 'kacak_percin',
-    ad: 'Kaçakçı Örs Perçini',
-    ozet: 'Tüm kurulu güvertelere +5 Dayanıklılık',
-    aciklama: 'İnci harcamadan tüm hasarlı güvertelerin dayanıklılığını onarır.',
-    para: 'altin',
-    fiyat: 6500,
-    limit: 1,
-    periyot: 'gun',
-    gerekAda: 1,
-    gerekGun: 0,
-    ikonTip: 'guverte'
-  },
-  {
     id: 'kacak_har',
     ad: 'Sıcak Kor Şişesi',
     ozet: 'Demirci Harı +%35 Dolar',

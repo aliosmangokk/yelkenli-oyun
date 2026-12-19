@@ -1,4 +1,5 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl, OYUN_MAX_SEVIYE } from '../../shared/sim.js';
+import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji } from '../../shared/ilerleme.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON, sureBicimle } from '../../shared/kuzeyIcerik.js';
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
@@ -748,7 +749,7 @@ export function profilKur({ bildir, sesSeviye }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null, limandaMi = () => true, zorlaAcikAl = () => false }) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
@@ -757,6 +758,41 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
   let acik = false, sekme = 'gemiler', gemiGrup = 'ana', seciliGemiId = null, seciliGuverteIdx = null, seciliItemId = 'demir';
 
+  const denizOnizlemeMi = () => !limandaMi?.() && !zorlaAcikAl?.();
+  function limanAlimKontrol() {
+    if (!denizOnizlemeMi()) return true;
+    bildir?.('⚓ Açık denizde yalnız önizleme açıktır — satın alma ve donatım için güvenli limana demirle.', '#ffd27a');
+    return false;
+  }
+  function sekmeKilitGuncelle() {
+    const sv = profil?.veri?.seviye || 1;
+    const zorla = !!zorlaAcikAl?.();
+    sekmeler.forEach(b => {
+      const id = b.dataset.sekme;
+      const acikMi = ozellikAcikMi(id, sv, zorla);
+      const gerek = ozellikGerekSeviye(id);
+      b.classList.toggle('kilitli-sv', !acikMi);
+      let roz = b.querySelector('.sv-kilit-rozet');
+      if (!acikMi && gerek > 1) {
+        if (!roz) {
+          roz = document.createElement('span');
+          roz.className = 'sv-kilit-rozet';
+          b.appendChild(roz);
+        }
+        roz.textContent = `🔒 Sv.${gerek}`;
+      } else if (roz) {
+        roz.remove();
+      }
+    });
+  }
+  function denizBantEkle() {
+    if (!icerik || !denizOnizlemeMi()) return;
+    const bant = document.createElement('div');
+    bant.className = 'ter-deniz-onizleme-bant';
+    bant.innerHTML = '<span>⚓ <b>Açık Deniz Önizlemesi</b> — Katalogu inceleyebilirsin; satın alma, gemi değişimi ve ihale için güvenli limana demirle.</span>';
+    icerik.prepend(bant);
+  }
+
   function bakiyeCiz() {
     const v = profil.veri;
     if (bakiyeEl) bakiyeEl.innerHTML = aoeMiniBakiyeHTML(v.altin, v.inci, { ruhKristal: v.ruhKristal || 0 });
@@ -764,8 +800,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function ciz() {
     bakiyeCiz();
+    sekmeKilitGuncelle();
     if (!icerik) return;
     const v = profil.veri;
+    if (!ozellikAcikMi(sekme, v.seviye || 1, !!zorlaAcikAl?.())) {
+      sekme = 'gemiler';
+      sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
+    }
 
     const hoverEsyalar = new Map();
     const hoverKaydet = (anahtar, esya) => { hoverEsyalar.set(anahtar, esya); return anahtar; };
@@ -918,6 +959,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         });
       });
       icerik.querySelectorAll('[data-gemial]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const sonuc = profil.gemiAl(b.dataset.gemial);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
         env.tooltipGizle?.();
@@ -927,6 +969,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       }));
       icerik.querySelectorAll('[data-gemisec]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         if (!profil.gemiSec(b.dataset.gemisec)) return;
         env.tooltipGizle?.();
         const m = GEMI_MODELLERI.find(x => x.id === b.dataset.gemisec);
@@ -1092,6 +1135,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         el.addEventListener('mouseleave', () => env.tooltipGizle?.());
       });
       icerik.querySelectorAll('[data-guv-slot]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const slotIdx = Number(b.dataset.guvSlot);
         const hedefSv = Number(b.dataset.guvSv);
         const sonuc = profil.guverteAl(slotIdx, hedefSv);
@@ -1107,6 +1151,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       }));
       icerik.querySelectorAll('[data-guv-sat]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const slotIdx = Number(b.dataset.guvSat);
         const sonuc = profil.guverteSat(slotIdx);
         if (!sonuc.ok) { bildir(sonuc.hata, '#ff7866'); return; }
@@ -1187,6 +1232,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         vitrinAc?.(b.dataset.paketbak);
       }));
       icerik.querySelectorAll('[data-kademeal]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const pid = b.dataset.kademeal;
         const kidx = Number(b.dataset.kidx);
         const kfiyat = Number(b.dataset.kfiyat);
@@ -1218,6 +1264,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         <div class="ter-liste">${satirlar}</div>`;
       hoverBagla();
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const sv = Number(b.dataset.topal), s = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
         const ucret = profil.marketFiyat(s.fiyat);
         if (s.para === 'inci' ? v.inci < ucret : v.altin < ucret) return;
@@ -1292,6 +1339,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         <div class="ter-liste">${kartlar}</div>`;
 
       icerik.querySelectorAll('[data-ihale-teklif]').forEach(btn => btn.addEventListener('click', () => {
+        if (!limanAlimKontrol()) return;
         const uid = btn.dataset.ihaleTeklif;
         const u = slot.urunler.find(x => x.id === uid);
         if (!u || !u.acik) return;
@@ -1406,6 +1454,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const secili = ITEM_LISTE.find(x => x.id === seciliItemId) || ITEM_LISTE[0];
 
       const itemAl = item => {
+        if (!limanAlimKontrol()) return;
         if (!item.acik) {
           bildir('🔒 Kar Güllesi için önce 2 Korsan Ailesi harita parçasını toplayıp 2. Haritayı (Donmuş Kuzey) açmalısın!', '#8eeaff');
           return;
@@ -1507,10 +1556,17 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         itemAl(hedef);
       }));
     }
+    denizBantEkle();
   }
 
   sekmeler.forEach(b => b.addEventListener('click', () => {
-    sekme = b.dataset.sekme;
+    const hedef = b.dataset.sekme;
+    const sv = profil?.veri?.seviye || 1;
+    if (!ozellikAcikMi(hedef, sv, !!zorlaAcikAl?.())) {
+      bildir?.(kilitMesaji(hedef, sv), '#ffd27a');
+      return;
+    }
+    sekme = hedef;
     sekmeler.forEach(x => x.classList.toggle('aktif', x === b));
     ciz();
   }));
@@ -1518,7 +1574,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function acKapa(zorla, acilacakSekme = null) {
     if (acilacakSekme) {
-      sekme = ['gemiler', 'guverte', 'yelken', 'toplar', 'ikmal'].includes(acilacakSekme) ? acilacakSekme : 'gemiler';
+      const sv = profil?.veri?.seviye || 1;
+      const gecerli = ['gemiler', 'guverte', 'yelken', 'toplar', 'ikmal', 'ihale'].includes(acilacakSekme) ? acilacakSekme : 'gemiler';
+      sekme = ozellikAcikMi(gecerli, sv, !!zorlaAcikAl?.()) ? gecerli : 'gemiler';
       sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
     }
     const hedefAcik = typeof zorla === 'boolean' ? zorla : !acik;

@@ -1897,7 +1897,8 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
 
   function ciz() {
     yuvalariCiz();
-    const gemiProfilMod = aktifFiltre === 'gemi_profil';
+    if (aktifFiltre === 'gemi_profil') aktifFiltre = 'top';
+    const gemiProfilMod = false;
     const guverteMod = aktifFiltre === 'guverte';
     const yelkenMod = aktifFiltre === 'yelken' || aktifFiltre === 'floatvitrin';
     const topMod = aktifFiltre === 'top';

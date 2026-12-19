@@ -233,21 +233,7 @@ export function kralKatiliLoncaKur({
         </div>
       </section>
 
-      <div class="kkl-pazar-grid">
-        <div class="kkl-pazar-kart">
-          <div class="kkl-pazar-ust">
-            <div class="kkl-ikon">${PERCIN_ONIZLEME_SVG}</div>
-            <div>
-              <div class="kkl-kart-ad">Güverte Perçin Kiti</div>
-              <span class="kkl-kart-etiket">+5 Batma Dayanıklılığı</span>
-            </div>
-          </div>
-          <p class="kkl-kart-aciklama">Kurulu ve yıpranmış tüm güvertelerine anında +5 batma dayanıklılığı ekler.</p>
-          <button type="button" class="kkl-btn kkl-tam-btn" data-kkl-aksiyon="percin" ${sikke < 12 ? 'disabled' : ''}>
-            ${SIKKE_IKON_SVG}<span>12 Sikke · Uygula</span>
-          </button>
-        </div>
-
+      <div class="kkl-pazar-grid kkl-pazar-ikili">
         <div class="kkl-pazar-kart">
           <div class="kkl-pazar-ust">
             <div class="kkl-ikon">${MADALYON_ONIZLEME_SVG}</div>

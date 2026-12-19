@@ -1,5 +1,5 @@
 // Faz 2 Ekonomi & PvP Adalet Motoru (Sunucu + İstemci Ortak)
-// · Savaş Gücü hesabı, Map 1 %35+ güç farkında Kanunsuz (Outlaw) koruması (10 dk liman kilidi)
+// · Savaş Gücü hesabı, Santorini (1. Durak) %35+ güç farkında Kanunsuz (Outlaw) koruması (10 dk liman kilidi)
 // · Batışta savaş gücüne göre 1–5 Kral Katili Sikkesi kaybı (enflasyon freni)
 // · Gizli Koy Saatlik & 22:00 Günlük Altın İhalesi (%15 kesinti: %10 yanar + %5 Filo Adası Pazar Haracı!)
 
@@ -57,8 +57,8 @@ export function batisSikkeKaybi(savasGucu = 0) {
   return 1;
 }
 
-export function kanunsuzTetiklenirMi({ haritaId = 'map1', saldiranGuc = 0, kurbanGuc = 0, kurbanSancakli = false, kurbanIlkVurdu = false } = {}) {
-  if (haritaId !== 'map1') return false;
+export function kanunsuzTetiklenirMi({ haritaId = 'map3', saldiranGuc = 0, kurbanGuc = 0, kurbanSancakli = false, kurbanIlkVurdu = false } = {}) {
+  if (haritaId !== 'map3') return false;
   if (kurbanSancakli || kurbanIlkVurdu) return false;
   if (saldiranGuc <= 0 || kurbanGuc <= 0) return false;
   return (saldiranGuc - kurbanGuc) / saldiranGuc >= KANUNSUZ_GUC_FARK_ORAN;
@@ -137,8 +137,8 @@ export function aktifIhaleSlotlariAl(simdiMs = Date.now()) {
         id: `gun_anahtar_${gunAnahtar}`,
         tur: 'gunluk22',
         kod: 'run_anahtari',
-        ad: '1× Rün Anahtarı',
-        aciklama: 'Her akşam TSİ 22:00 Özel İhalesi · Kara Bakır Kazanı / Gemi Rünü Anahtarı',
+        ad: '1× Kazan Anahtarı',
+        aciklama: 'Her akşam TSİ 22:00 Özel İhalesi · Kara Bakır Kazanı Özel Çekiliş Anahtarı',
         para: 'altin',
         tabanFiyat: 24000,
         minArtis: 1000,

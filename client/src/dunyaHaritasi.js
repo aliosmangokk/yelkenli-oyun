@@ -41,27 +41,6 @@ const ATLAS_DURAKLAR = [
     liman: 'Petra Baharat Limanı', filo: 'Tüccar Prens Dhow Filosu',
     boss: 'Kızıl Serap Amirali',
     hikaye: 'Kızıl kumtaşı kemerlerin gölgesinde baharat kervanları ve simyacıların zehirli suları. Yakında keşfe açılacak.'
-  },
-  {
-    id: 'map5', roma: 'V. Durak', kisa: 'V', ad: 'Uzak Doğu · Ejder', alt: 'Sisli Ha Long Sütunları',
-    hazir: false, x: 74.5, y: 26.5,
-    liman: 'Yeşim Ejder Limanı', filo: 'Atakebune & Ejder Cunkları',
-    boss: 'Yeşim Hanedan Shogunu',
-    hikaye: 'Sislerin içinden yükselen kireçtaşı sütunları, kızıl pagodalar ve yaylım ateş oklarıyla korunan Doğu boğazları.'
-  },
-  {
-    id: 'map6', roma: 'VI. Durak', kisa: 'VI', ad: 'Ateş Çemberi', alt: 'Bazalt Kalderalar & Magma',
-    hazir: false, x: 62.5, y: 74.5,
-    liman: 'Bazalt Sığınağı', filo: 'Pasifik Savaş Kalyonları',
-    boss: 'Magma Muhafızı',
-    hikaye: 'Denize kızgın lav döken aktif volkanlar ve siyah bazalt kayalıklarının ardında saklı Magma Pusulası.'
-  },
-  {
-    id: 'map7', roma: 'VII · Final', kisa: 'VII', ad: 'Batık İmparatorluk', alt: 'Yükselen Taht & Büyük Girdap',
-    hazir: false, x: 78.5, y: 55.0,
-    liman: 'Orikalkum İskelesi', filo: 'Ebedi İmparatorluk Donanması',
-    boss: 'Son İmparator',
-    hikaye: 'Altı mühür birleştiğinde dev girdabın ortasından şelalelerle yükselen kadim başkent ve büyük final.'
   }
 ];
 
@@ -77,10 +56,7 @@ const ATLAS_RUH = {
 const ATLAS_YAYLAR = [
   ['map3', 'map2', 24.0, 40.5],
   ['map2', 'map1', 46.5, 52.0],
-  ['map1', 'map4', 50.5, 60.5],
-  ['map4', 'map5', 65.5, 29.0],
-  ['map5', 'map6', 71.0, 52.5],
-  ['map6', 'map7', 73.5, 69.5]
+  ['map1', 'map4', 50.5, 60.5]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
