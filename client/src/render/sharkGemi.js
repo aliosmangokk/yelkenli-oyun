@@ -3,6 +3,7 @@
 import { kopekKicTak, kopekNamlular } from './kopekKic.js';
 import { kopekKicTak as kicV2, kopekNamlular as namlularV2 } from './kopekKicV2.js';
 import { avciYelkenTak, avciMalzemeHazirla, avciDokuDinle } from './kopekAvciYelken.js';
+import { sharkTonMalzeme } from './sharkTon.js';
 import { derinYelkenKur, derinDokuDinle } from './kopekDerinYelken.js';
 
 const ORAN = .9; // gövde uzayı (27 m) → gemi uzayı
@@ -15,11 +16,16 @@ export function sharkHazirla(M, dokuHazir) {
   avciDokuDinle(haber); derinDokuDinle(haber);
 }
 // sar: GLB sarmalayıcısı (gövde değişince onunla birlikte gider). Dönen: top ağızları
-export function sharkGovdeTak(sar, surum) {
+export function sharkGovdeTak(sar, surum, ton) {
   const v2 = surum === 'v2', g = (v2 ? kicV2 : kopekKicTak)({ govde: sar }, ORAN);
-  g.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; });
+  g.traverse(o => {
+    if (!o.isMesh) return;
+    o.userData.glbPaylasimli = true;
+    if (ton && o.material.isMeshStandardMaterial) o.material = sharkTonMalzeme(o.material, ton, '(12.6 - position.x) / 24.', 'vTemiz');
+  });
   return (v2 ? namlularV2 : kopekNamlular)(ORAN);
 }
+export const sharkGovdeTonu = (mat, ton) => sharkTonMalzeme(mat, ton, '(position.z + .43) / .93');
 export function sharkYelkenTak(gemi, y) {
   if (y.derin) derinYelkenKur(gemi, ORAN);
   else avciYelkenTak(gemi, y.desen, !!y.yalnizAna);

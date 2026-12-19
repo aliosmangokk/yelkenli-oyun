@@ -34,7 +34,7 @@ const kutu = (x, y, z, bx, by, bz, pah = .03) => {
 // (z, y) düzleminde çizilen şekli kıça (−x) bakan pahlı levhaya çevirir; arka yüzü x + kalınlıkta
 // Temiz çelik oyuncak durur: gövdenin dokusuyla aynı dilde leke, boyuna çizik ve aşınma
 function eskit(m) {
-  m.customProgramCacheKey = () => 'kopek-kic-17';
+  m.customProgramCacheKey = () => 'kopek-kic-18';
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kTemiz; varying float vTemiz; varying vec3 vKp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKp = position; vTemiz = kTemiz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -45,7 +45,7 @@ function eskit(m) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       float kLeke = kN(vKp * 2.3) * .6 + kN(vKp * 7.) * .4, kCizik = kN(vKp * vec3(5., 26., 26.));
       float kBoyun = smoothstep(2.6, 5.4, vKp.x);
-      diffuseColor.rgb *= mix(mix(mix(.42, .74, kBoyun), mix(1.18, 1.1, kBoyun), smoothstep(.22, .72, kLeke)) * mix(.74, 1.12, kCizik), .92, vTemiz * .85); // topta leke yok: kenarı eğri okunmasın`);
+      diffuseColor.rgb *= mix(mix(mix(.42, .74, kBoyun), mix(1.18, 1.1, kBoyun), smoothstep(.22, .72, kLeke)) * mix(.74, 1.12, kCizik), .92, min(vTemiz, 1.) * .85); // topta leke yok: kenarı eğri okunmasın`);
   };
   return m;
 }
@@ -293,17 +293,19 @@ function kur() {
     ].map(([t, q]) => new THREE.Vector2(r * q, t * boy));
     const lg = new THREE.LatheGeometry(prof, 18); lg.rotateX(Math.PI / 2).translate(x, y, z);
     const g = yuvarlak(lg, [1, 1, 1], [1.32, 1.40, 1.48]);
-    const q = g.attributes.position, c = g.attributes.color;
+    const q = g.attributes.position, c = g.attributes.color, halka = new Float32Array(q.count);
     for (let i = 0; i < q.count; i++) {
       const px = q.getX(i) - x, py = q.getY(i) - y, pz = q.getZ(i) - z;
       const t = Math.min(1.02, Math.max(0, pz / boy)), rad = Math.hypot(px, py) / r, u = t ** 1.15;
       const icMi = t > .69 && rad < .60;
       const yivMi = !icMi && t > .79 && t < .828;
       const bilezik = (!icMi && !yivMi && ((t > .15 && t < .25) || (t > .50 && t < .60) || (t > .83 && t <= 1.01 && rad > .60))) ? 1 : 0;
+      halka[i] = bilezik || yivMi ? 1 : 0; // renk tonu bileziği namludan ayırsın
       const govdeRenk = [R(.14, .27, u), R(.32, .60, u), R(.48, .84, u)];
       const baz = icMi ? [.006, .012, .020] : yivMi ? [.48, .88, 1.0] : bilezik ? [.38, .72, .95] : govdeRenk;
       c.setXYZ(i, icMi || yivMi ? baz[0] : c.getX(i) * baz[0], icMi || yivMi ? baz[1] : c.getY(i) * baz[1], icMi || yivMi ? baz[2] : c.getZ(i) * baz[2]);
     }
+    g.setAttribute('kHalka', new THREE.BufferAttribute(halka, 1));
     cift(g);
     cift(yuvarlak(new THREE.CircleGeometry(r * .51, 16).translate(x, y, z + boy * .71), [.005, .010, .018], [.005, .010, .018]));
     const omurga = kutu(0, 0, 0, r * .50, r * .40, boy * .68, .024);
@@ -342,8 +344,11 @@ function kur() {
   // ——— Dümen: çelik kuşaklar ve buz sırtı
   for (const y of [-1.45, -.35, .75]) ç.push(boya(kutu(-10.92, y, 0, 1.28, .2, .46, .035), CELIK));
   ç.push(boya(kutu(0, 0, 0, .14, 3.0, .34, .035).rotateZ(.05).translate(-11.44, -.42, 0), HAT));
-  const govde = incelt(mergeGeometries(ç.map(duzle))), top = mergeGeometries(toplar.map(duzle));
+  const govde = incelt(mergeGeometries(ç.map(duzle))), top = mergeGeometries(toplar.map(g => { g = duzle(g); if (!g.attributes.kHalka) g.setAttribute('kHalka', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; }));
   for (const [g, v] of [[govde, 0], [top, 1]]) g.setAttribute('kTemiz', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(v), 1));
+  const isaret = top.attributes.kTemiz.array, hlk = top.attributes.kHalka.array; // 0 gövde · 1 namlu · 2 bilezik
+  for (let i = 0; i < isaret.length; i++) isaret[i] += hlk[i];
+  top.deleteAttribute('kHalka');
   return [mergeGeometries([govde, top]), incelt(mergeGeometries(ı.map(duzle)))];
 }
 // V3 Tek Akış: ölçüler ham gövdeye göre yazılır, sonra gövdeyle birebir aynı eğriden geçer (scripts/govde-boya.py → en/y_yeni ile aynı!)

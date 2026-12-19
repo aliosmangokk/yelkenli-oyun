@@ -8,7 +8,7 @@ import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTipleri.js';
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 import { hazirlikIzle } from '../hazirlik.js';
-import { sharkHazirla, sharkGovdeTak, sharkYelkenTak } from './sharkGemi.js';
+import { sharkHazirla, sharkGovdeTak, sharkGovdeTonu, sharkYelkenTak } from './sharkGemi.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
@@ -553,9 +553,10 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
     if (!o.isMesh || !o.geometry) return;
     const meta = GLB_MESH_META.get(o.geometry.uuid);
     if (!meta) return;
+    const ham = govdeGrup.userData.sharkTon ? sharkGovdeTonu(meta.srcMat, govdeGrup.userData.sharkTon) : meta.srcMat;
     const dortlu = hedefBoya
       ? glbUcMateryalAl(url, meta.srcMat, meta.detayTex, hedefBoya, meta.segPbr, meta.hasVc, meta.normalTex)
-      : [meta.srcMat, meta.srcMat, meta.srcMat, meta.srcMat];
+      : [ham, ham, ham, ham];
     o.material = (typeof o.userData?.segGrup === 'number') ? dortlu[o.userData.segGrup] : [dortlu[0], dortlu[1], dortlu[2]];
   });
 }
@@ -620,7 +621,8 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
 
   govdeGrup.children.forEach(ch => { if (!ch.userData?.glbModel) ch.visible = false; });
   govdeGrup.add(sar);
-  if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark);
+  if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark, glbOpt.ton);
+  govdeGrup.userData.sharkTon = glbOpt.ton || null;
   glbBoyaUygula(govdeGrup, boya || (govdeGrup === aktifAnaGlb ? aktifAnaBoya : null));
 }
 

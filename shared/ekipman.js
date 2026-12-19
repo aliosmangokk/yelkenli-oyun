@@ -140,10 +140,11 @@ const SHARK_YELKEN = {
   5: { ad: 'Ay ve Yüzgeç', desen: 'avci-ay', arma: { kesim: 'viking', direkTip: '2egik', egimDeg: 9 } },
   7: { ad: 'Derin Çene', derin: true, arma: { kesim: 'duz', egimDeg: 6 } }
 };
-const sharkGemi = (surum, no) => {
+const SHARK_TON = { gece: 'Gece', buzul: 'Buzul' }; // gövde ve top renk geçişi (client/src/render/sharkTon.js)
+const sharkGemi = (surum, no, ton = null, ek = '') => {
   const g = SHARK_GOVDE[surum], y = SHARK_YELKEN[no], S = surum.toUpperCase();
   return {
-    id: `shark_${surum}_${no}`, ad: `Shark ${S} · ${no} ${y.ad}`, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
+    id: `shark_${surum}_${no}${ek}`, ad: `Shark ${S} · ${no} ${y.ad}${ton ? ' ' + SHARK_TON[ton] : ''}`, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -151,7 +152,7 @@ const sharkGemi = (surum, no) => {
     boya: SHARK_BOYA,
     varsayilanYelken: { paketId: `shark_${no}`, gorselId: `shark_${no}`, ad: `${y.ad} Yelkeni`, temelRenk: '#141a22', amblem: '#bfe9ff', amblem2: '#53d5fd', desen: 'sade', float: 0.04 },
     armaDna: {
-      boya: SHARK_BOYA, glbGovde: g.glbGovde, arma: g.arma,
+      boya: SHARK_BOYA, glbGovde: ton ? { ...g.glbGovde, ton } : g.glbGovde, arma: g.arma,
       sharkYelken: { desen: y.desen || null, yalnizAna: !!y.yalnizAna, derin: !!y.derin },
       direkTip: '3', kat: 1, yanKanat: 'yok', pruva: 'yok', tepe: 'fener', kavis: 1.25, govdeUzunluk: 1,
       yelkenOlcek: no === 5 ? g.ikiDirekOlcek : g.yelkenOlcek, ...y.arma
@@ -532,7 +533,7 @@ export const GEMI_MODELLERI = [
     dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
     aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
-  ...[1, 2, 3, 4, 5, 7].map(no => sharkGemi('v3', no)),
+  sharkGemi('v3', 1), sharkGemi('v3', 2, 'gece'), sharkGemi('v3', 2, 'buzul', '_buzul'), ...[3, 4, 5, 7].map(no => sharkGemi('v3', no)),
   ...[3, 4].map(no => sharkGemi('v2', no)),
   ...KUZEY_OZEL_GEMILER
 ];
