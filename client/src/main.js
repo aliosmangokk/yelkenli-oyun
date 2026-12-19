@@ -62,7 +62,7 @@ import { ozellikStatHesapla } from '../../shared/ozellikler.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 import { limanPanelKur } from './limanPanel.js';
-import { altinIkonHTML, inciIkonHTML } from './paraIkon.js';
+import { altinIkonHTML, inciIkonHTML, ruhKristalIkonHTML } from './paraIkon.js';
 import { savasGucuHesapla, batisSikkeKaybi } from '../../shared/faz2Ekonomi.js';
 import { hazirlikDinle, hazirlikHazirMi, hazirlikEfektBitti } from './hazirlik.js';
 import {
@@ -77,7 +77,7 @@ const hudKutu = document.getElementById('hud-kutu');
 const mhAileBant = document.getElementById('mh-aile-bant');
 const mhBaslikEl = document.getElementById('mh-baslik');
 const uiSeviye = document.getElementById('ui-seviye'), uiRutbe = document.getElementById('ui-rutbe'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
-const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci');
+const uiAltin = document.getElementById('ui-altin'), uiInci = document.getElementById('ui-inci'), uiRuhKristal = document.getElementById('ui-ruh-kristal');
 const oyKaptanAd = document.getElementById('oy-kaptan-ad');
 const uiBolgeNam = document.getElementById('ui-bolge-nam');
 const limanBtn = document.getElementById('liman-btn');
@@ -2598,6 +2598,7 @@ function ekonomiUiGuncelle() {
   if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
   if (uiAltin) uiAltin.textContent = Number(v.altin || 0).toLocaleString('tr-TR');
   if (uiInci) uiInci.textContent = Number(v.inci || 0).toLocaleString('tr-TR');
+  if (uiRuhKristal) uiRuhKristal.textContent = Number(v.ruhKristal || 0).toLocaleString('tr-TR');
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
   oyuncuG.can.adAyarla?.(guncelAd);
   const sd = document.getElementById('stok-demir'), sf = document.getElementById('stok-fici'), sb = document.getElementById('stok-barut'), db = document.getElementById('durum-barut');
@@ -4498,7 +4499,7 @@ function odulEkrana(x, y, z, { altin = 0, inci = 0, xp = 0, gulle = 0, karGulle 
   if (altin > 0) anaParca.push(`<span class="h-odul-altin">${altinIkonHTML(18)}<span>+${sayiFmt(altin)} Altın</span></span>`);
   if (inci > 0) anaParca.push(`<span class="h-odul-inci">${inciIkonHTML(18)}<span>+${sayiFmt(inci)} İnci</span></span>`);
   if (sikke > 0) anaParca.push(`<span class="h-odul-sikke">🗡️ +${sayiFmt(sikke)} Sikke</span>`);
-  if (ruhKristal > 0) anaParca.push(`<span style="color:#d8a4ff;text-shadow:0 0 10px rgba(155,75,255,.75)">💎 +${sayiFmt(ruhKristal)} Ruh Kristali</span>`);
+  if (ruhKristal > 0) anaParca.push(`<span class="para-deger ruh" style="color:#dfb6ff;text-shadow:0 0 10px rgba(155,75,255,.75)">${ruhKristalIkonHTML(18)}<span>+${sayiFmt(ruhKristal)} Ruh Kristali</span></span>`);
 
   const yanParca = [];
   if (karGulle > 0) yanParca.push(`❄️ +${sayiFmt(karGulle)} Kar Güllesi`);

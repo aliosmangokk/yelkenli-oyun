@@ -1,7 +1,7 @@
 // V1 Arayüz · [M] Büyük Dünya Haritası (Pusula Atlası), İlk Giriş Hikâye Penceresi & Tipi/Aurora Atmosfer Kontrolcüsü
 import { HARITALAR, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { tsiSaatBilgi, sureBicimle } from '../../shared/kuzeyIcerik.js';
-import { paraMetinHTML } from './paraIkon.js';
+import { paraMetinHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
   // ---- 1) Tipi & Kuzey Işıkları (Aurora) Atmosferik Ekran Katmanları (GPU-only, 0 layout maliyet!) ----
@@ -168,13 +168,13 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               </div>
 
               <div class="atlas-kutu">
-                <div class="atlas-kutu-bas">💎 RUH AĞACI KOYU · RUH KRİSTALİ</div>
+                <div class="atlas-kutu-bas">${ruhKristalIkonHTML(16)} RUH AĞACI KOYU · RUH KRİSTALİ</div>
                 <p class="atlas-metin">
                   Gizli gece boyutunda <b>B1 Abis Hayaleti (7.600 HP)</b> ve <b>A1 Obsidyen Ruh Muhafızı (18.500 HP)</b> 3D uçurumdan uyanır.
                 </p>
                 <div class="atlas-durum-satir">
                   <span>Toplanan Ruh Kristalin:</span>
-                  <b style="color:#c892ff">💎 ${(v.ruhKristal || 0).toLocaleString('tr-TR')} Ruh Kristali</b>
+                  <b class="para-deger ruh" style="color:#dfb6ff">${ruhKristalIkonHTML(16)}<span>${(v.ruhKristal || 0).toLocaleString('tr-TR')} Ruh Kristali</span></b>
                 </div>
               </div>
 

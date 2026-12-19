@@ -42,23 +42,28 @@ input[type="text"],textarea{cursor:text !important}
   background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2e2216 0%,#19120c 58%,#0e0a06 100%);
   border:2px solid #a68144;outline:2px solid #090705;
   box-shadow:0 10px 26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,228,162,.32)}
-.aoe-bolme{display:flex;align-items:center;gap:8px;padding:6px 13px;border-right:1px solid rgba(166,129,68,.38)}
+.aoe-bolme{display:flex;align-items:center;gap:5px;padding:5px 6.5px;border-right:1px solid rgba(166,129,68,.38)}
 .aoe-bolme:last-child{border-right:none}
-.aoe-ikon{width:24px;height:24px;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+.aoe-ikon{width:22px;height:22px;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 40% 35%,#3d2e1c,#140e08);border:1px solid #9e7a40;box-shadow:inset 0 0 6px rgba(0,0,0,.85)}
 .aoe-ikon svg{width:68%;height:68%;display:block}
+.aoe-ikon img{width:92%;height:92%;object-fit:contain;display:block;filter:drop-shadow(0 0 4px rgba(176,92,255,.55))}
 .aoe-ikon.inci{background:radial-gradient(circle at 40% 35%,#1c3d4f,#09151d);border-color:#5eaec8}
+.aoe-ikon.ruh{background:radial-gradient(circle at 42% 35%,#33175c,#0b0619);border-color:#9e68e8;box-shadow:inset 0 0 6px rgba(0,0,0,.88),0 0 7px rgba(154,84,255,.28)}
 .para-ik{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:-3px;
   width:var(--pi,16px);height:var(--pi,16px);border-radius:2px;box-sizing:border-box;
   background:radial-gradient(circle at 40% 35%,#3d2e1c,#140e08);border:1px solid #9e7a40;box-shadow:inset 0 0 4px rgba(0,0,0,.85)}
 .para-ik.inci{background:radial-gradient(circle at 40% 35%,#1c3d4f,#09151d);border-color:#5eaec8}
+.para-ik.ruh{background:radial-gradient(circle at 42% 35%,#33175c,#0b0619);border-color:#9e68e8}
 .para-ik svg{width:70%;height:70%;display:block}
+.para-ik img{width:92%;height:92%;object-fit:contain;display:block}
 .para-deger{display:inline-flex;align-items:center;gap:5px;margin:0 2px;font-variant-numeric:tabular-nums;vertical-align:middle}
 .para-deger .para-ik{vertical-align:0}
-.aoe-etiket{font:600 9px/1 var(--serif);color:#b8a07a;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:2px}
-.aoe-deger{font:700 13.5px/1 var(--serif);color:#ffe8a8;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.aoe-etiket{font:600 8.5px/1 var(--serif);color:#b8a07a;text-transform:uppercase;letter-spacing:.45px;display:block;margin-bottom:2px}
+.aoe-deger{font:700 13px/1 var(--serif);color:#ffe8a8;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .aoe-deger.inci{color:#9ceeff}
-.aoe-sv{display:flex;flex-direction:column;gap:4px;min-width:128px}
+.aoe-deger.ruh{color:#dfb6ff;text-shadow:0 0 8px rgba(162,88,255,.45),0 1px 3px #000}
+.aoe-sv{display:flex;flex-direction:column;gap:4px;min-width:78px}
 .aoe-sv-ust{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11.5px/1 var(--serif);color:#f6dfaa}
 .aoe-sv-ust small{font:600 10px/1 var(--serif);color:#cbb58b}
 .aoe-bar #xp-bar{width:100%;height:5px;border-radius:1px;background:#090705;border:1px solid #6e5530;overflow:hidden;display:block}
@@ -2736,6 +2741,12 @@ body.liman-acik .lp-bakiye{display:none}
       </svg>
     </div>
     <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci" id="ui-inci">0</span></div>
+  </div>
+  <div class="aoe-bolme" title="Ruh Kristali · Ruh Ağacı Koyu'ndan kazanılır">
+    <div class="aoe-ikon ruh">
+      <img src="/hud/ruh_kristali.webp" alt="Ruh Kristali" draggable="false"/>
+    </div>
+    <div><span class="aoe-etiket" style="color:#c294f2">Kristal</span><span class="aoe-deger ruh" id="ui-ruh-kristal">0</span></div>
   </div>
 </div>
 <span class="kutu" id="hud-kutu" style="display:none"><span id="hud"></span></span>

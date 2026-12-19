@@ -12,28 +12,32 @@ export const INCI_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"
   <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
 </svg>`;
 
+export const RUH_KRISTAL_URL = '/hud/ruh_kristali.webp';
+export const RUH_KRISTAL_HTML = `<img src="${RUH_KRISTAL_URL}" alt="" aria-hidden="true" draggable="false"/>`;
+
 /**
- * Sol üst HUD tarzı kare kutulu Altın veya İnci ikonu.
- * @param {'altin'|'inci'} para
+ * Sol üst HUD tarzı kare kutulu Altın, İnci veya Ruh Kristali ikonu.
+ * @param {'altin'|'inci'|'ruh'} para
  * @param {number} [boyut=16] px kare genişliği
  */
 export function paraIkonHTML(para, boyut = 16) {
-  const tur = para === 'inci' ? 'inci' : 'altin';
-  const svg = tur === 'inci' ? INCI_SVG : ALTIN_SVG;
+  const tur = para === 'inci' ? 'inci' : para === 'ruh' ? 'ruh' : 'altin';
+  const ic = tur === 'inci' ? INCI_SVG : tur === 'ruh' ? RUH_KRISTAL_HTML : ALTIN_SVG;
   const stil = boyut === 16 ? '' : ` style="--pi:${boyut}px"`;
-  return `<span class="para-ik ${tur}"${stil}>${svg}</span>`;
+  return `<span class="para-ik ${tur}"${stil}>${ic}</span>`;
 }
 
 export const altinIkonHTML = (boyut = 16) => paraIkonHTML('altin', boyut);
 export const inciIkonHTML = (boyut = 16) => paraIkonHTML('inci', boyut);
+export const ruhKristalIkonHTML = (boyut = 16) => paraIkonHTML('ruh', boyut);
 
 /**
- * İkon + biçimlendirilmiş tutar + birim (örn. [ikon] 1.200 Altın veya [ikon] 250 İnci).
+ * İkon + biçimlendirilmiş tutar + birim (örn. [ikon] 1.200 Altın, [ikon] 250 İnci veya [ikon] 45 Ruh Kristali).
  */
 export function paraMetinHTML(tutar, para = 'altin', { boyut = 15, birim = true, isaret = '' } = {}) {
-  const tur = para === 'inci' ? 'inci' : 'altin';
+  const tur = para === 'inci' ? 'inci' : para === 'ruh' ? 'ruh' : 'altin';
   const sayi = typeof tutar === 'number' ? tutar.toLocaleString('tr-TR') : String(tutar ?? 0);
-  const ek = birim ? (tur === 'inci' ? ' İnci' : ' Altın') : '';
+  const ek = birim ? (tur === 'inci' ? ' İnci' : tur === 'ruh' ? ' Ruh Kristali' : ' Altın') : '';
   return `<span class="para-deger ${tur}">${paraIkonHTML(tur, boyut)}<span>${isaret}${sayi}${ek}</span></span>`;
 }
 
