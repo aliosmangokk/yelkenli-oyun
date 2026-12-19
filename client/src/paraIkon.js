@@ -12,8 +12,14 @@ export const INCI_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"
   <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
 </svg>`;
 
-export const RUH_KRISTAL_URL = '/hud/ruh_kristali.webp';
-export const RUH_KRISTAL_HTML = `<img src="${RUH_KRISTAL_URL}" alt="" aria-hidden="true" draggable="false"/>`;
+export const RUH_KRISTAL_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <polygon points="12,2.5 18.2,7.5 18.2,16.5 12,21.5 5.8,16.5 5.8,7.5" fill="#b76eff"/>
+  <polygon points="12,2.5 18.2,7.5 18.2,16.5 12,21.5" fill="#893ce6" opacity=".62"/>
+  <polygon points="12,13.5 18.2,16.5 12,21.5 5.8,16.5" fill="#6320b8" opacity=".42"/>
+  <polygon points="12,2.5 18.2,7.5 18.2,16.5 12,21.5 5.8,16.5 5.8,7.5" stroke="#f2e0ff" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="11.1,5.3 7.8,8.1 7.8,11.6 11.1,9.5" fill="#fff" opacity=".92"/>
+</svg>`;
+export const RUH_KRISTAL_HTML = RUH_KRISTAL_SVG;
 
 /**
  * Sol üst HUD tarzı kare kutulu Altın, İnci veya Ruh Kristali ikonu.
@@ -44,9 +50,15 @@ export function paraMetinHTML(tutar, para = 'altin', { boyut = 15, birim = true,
 /**
  * Sol üst HUD ile birebir aynı mini bakiye çubuğu (.aoe-mini-bar).
  */
-export function aoeMiniBakiyeHTML(altin, inci, { altinId = '', inciId = '' } = {}) {
+export function aoeMiniBakiyeHTML(altin, inci, { altinId = '', inciId = '', ruhKristal = null, ruhId = '' } = {}) {
   const aStr = Math.floor(Number(altin) || 0).toLocaleString('tr-TR');
   const iStr = Math.floor(Number(inci) || 0).toLocaleString('tr-TR');
+  const ruhBolme = ruhKristal !== null
+    ? `<div class="aoe-bolme">
+      <div class="aoe-ikon ruh">${RUH_KRISTAL_SVG}</div>
+      <div><span class="aoe-etiket" style="color:#c294f2">Ruh Kristali</span><span class="aoe-deger ruh"${ruhId ? ` id="${ruhId}"` : ''}>${Math.floor(Number(ruhKristal) || 0).toLocaleString('tr-TR')}</span></div>
+    </div>`
+    : '';
   return `<div class="aoe-mini-bar">
     <div class="aoe-bolme">
       <div class="aoe-ikon">${ALTIN_SVG}</div>
@@ -56,5 +68,6 @@ export function aoeMiniBakiyeHTML(altin, inci, { altinId = '', inciId = '' } = {
       <div class="aoe-ikon inci">${INCI_SVG}</div>
       <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci"${inciId ? ` id="${inciId}"` : ''}>${iStr}</span></div>
     </div>
+    ${ruhBolme}
   </div>`;
 }

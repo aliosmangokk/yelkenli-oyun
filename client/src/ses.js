@@ -573,11 +573,106 @@ export function sesKur() {
       if (!hazir('tipi_ruzgar', 2.0)) return;
       const t = ctx.currentTime, z = zincir(0.75, { yankiPay: 0.7 });
       gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 520, frBitis: 240, q: 2.2, tepe: 0.55, a: 0.35, sure: 2.4, hiz: 0.45 });
+    },
+    // Ruh Ağacı Koyu — Geminin yüzeye çıkış / dalış sesi kullanıcı isteğiyle kapalı
+    ruhGemiCikis() {},
+    ruhGemiDalis() {},
+    // Ruh Ağacı Koyu — 30/30 Abis Hükümdarı Uyanış Dalgası ("Abis Nefesi")
+    ruhAbisNefesi() {
+      if (!hazir('ruh_abis_nefesi', 2.2)) return;
+      const t = ctx.currentTime, z = zincir(1.05, { yankiPay: 1.0 });
+      // Dev su altı şok + derin abis borusu
+      yumruk(z, t, { fr: 48, frBitis: 18, tepe: 1.35, sure: .55 });
+      gurultu_(z, t, { buf: koyuGurultu, tip: 'lowpass', fr: 140, frBitis: 480, q: .8, tepe: .92, a: .35, sure: 3.1, hiz: .38 });
+      [55, 82.4, 110].forEach((fr, idx) => {
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = idx === 0 ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(fr * 0.92, t + .08);
+        o.frequency.exponentialRampToValueAtTime(fr, t + .95);
+        o.frequency.exponentialRampToValueAtTime(fr * 0.96, t + 3.2);
+        f.type = 'lowpass'; f.frequency.setValueAtTime(280, t + .08);
+        f.frequency.exponentialRampToValueAtTime(520, t + 1.1);
+        f.frequency.exponentialRampToValueAtTime(140, t + 3.2);
+        zarf(g, t + .08, .42, .26 / (idx + 1), 3.1);
+        o.connect(f); f.connect(g); g.connect(z);
+        o.start(t + .08); o.stop(t + 3.35);
+      });
+    },
+    // Ruh Ağacı Koyu — Özel Gece Boyutu Ses Peyzajı (alçak abis uğultusu + uzak balina/manta çağrısı + seyrek kristal tını + 25/30 nabız)
+    ruhAmbiyansGuncelle(aktif, dt = 1 / 60, gerilim = 0) {
+      if (!ctx || !acik) return;
+      const hedef = aktif ? 1 : 0;
+      ruhAmbSeviye += (hedef - ruhAmbSeviye) * Math.min(1, dt * (aktif ? 1.2 : 2.0));
+      if (ruhAmbSeviye < 0.004 && !aktif) {
+        if (ruhDroneGain) ruhDroneGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+        return;
+      }
+      if (!ruhDroneGain && aktif) {
+        ruhDroneGain = ctx.createGain();
+        ruhDroneGain.gain.value = 0.0001;
+        ruhDroneGain.connect(ana);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 155; lp.Q.value = 0.8;
+        lp.connect(ruhDroneGain);
+        // Yumuşak çift-harmonik derin abis su altı nefesi (49 Hz + 73.5 Hz, hafif detune)
+        [49, 73.5].forEach((fr, i) => {
+          const o = ctx.createOscillator(), og = ctx.createGain();
+          o.type = i === 0 ? 'sine' : 'triangle';
+          o.frequency.value = fr + (i === 1 ? 0.25 : 0);
+          og.gain.value = i === 0 ? 0.11 : 0.032;
+          o.connect(og); og.connect(lp);
+          o.start();
+        });
+        // Koyu su altı akıntı filtresi
+        const ns = ctx.createBufferSource();
+        ns.buffer = koyuGurultu; ns.loop = true; ns.playbackRate.value = 0.34;
+        const ng = ctx.createGain(); ng.gain.value = 0.095;
+        ns.connect(ng); ng.connect(lp); ns.start();
+      }
+      if (ruhDroneGain) {
+        const gY = Math.max(0, Math.min(1, gerilim));
+        const nabiz = gY > 0.05 ? (1 + Math.sin(ctx.currentTime * (2.6 + gY * 2.0)) * 0.28 * gY) : 1;
+        const hedefG = ruhAmbSeviye * (0.28 + gY * 0.14) * nabiz;
+        ruhDroneGain.gain.setTargetAtTime(hedefG, ctx.currentTime, 0.18);
+      }
+      if (!aktif || ruhAmbSeviye < 0.35) return;
+
+      // 1) Uzak derinlik balina / manta çağrısı (18–30 sn arayla)
+      ruhBalinaT -= dt;
+      if (ruhBalinaT <= 0) {
+        ruhBalinaT = 18 + Math.random() * 13;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sine';
+        const baz = 128 + Math.random() * 44;
+        o.frequency.setValueAtTime(baz, t);
+        o.frequency.exponentialRampToValueAtTime(baz * 1.14, t + 0.9);
+        o.frequency.exponentialRampToValueAtTime(baz * 0.68, t + 3.4);
+        f.type = 'bandpass'; f.frequency.value = 260; f.Q.value = 1.4;
+        zarf(g, t, 0.65, 0.055 * ruhAmbSeviye, 3.4);
+        o.connect(f); f.connect(g); g.connect(yanki || ana);
+        o.start(t); o.stop(t + 3.6);
+      }
+      // 2) Seyrek Kutsal Ağaç kristal rüzgâr tınısı (13–22 sn arayla)
+      ruhKristalT -= dt;
+      if (ruhKristalT <= 0) {
+        ruhKristalT = 13 + Math.random() * 10;
+        const t = ctx.currentTime;
+        const notalar = [659.25, 783.99, 987.77, 1174.66, 1318.51];
+        const fr = notalar[(Math.random() * notalar.length) | 0];
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(fr, t);
+        zarf(g, t, 0.18, 0.024 * ruhAmbSeviye, 2.4);
+        o.connect(g); g.connect(yanki || ana);
+        o.start(t); o.stop(t + 2.6);
+      }
     }
   };
+  let ruhAmbSeviye = 0, ruhDroneGain = null, ruhBalinaT = 5.5, ruhKristalT = 3.0;
   // Limandayken dışarıdaki savaş sesleri susar (top, isabet, batma…); arayüz sesleri (tık, satın alma, demirci) çalar.
   let savasSessiz = false;
-  for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani']) {
+  for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani', 'ruhGemiCikis', 'ruhGemiDalis']) {
     const asil = api[ad];
     api[ad] = (...a) => (savasSessiz ? undefined : asil.apply(api, a));
   }

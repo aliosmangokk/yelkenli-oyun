@@ -43,7 +43,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   let aktifHaritaId = aktifHaritaAl();
   let adaImg = [];
   function adaGorselYukle(hid) {
-    aktifHaritaId = hid === 'map2' ? 'map2' : hid === 'map3' ? 'map3' : hid === 'ruh' ? 'ruh' : 'map1';
+    aktifHaritaId = hid === 'map1' ? 'map1' : hid === 'map2' ? 'map2' : hid === 'ruh' ? 'ruh' : 'map3';
     const hCfg = haritaBul(aktifHaritaId);
     const liste = adaImg = hCfg.adalar.map(() => null);
     liste.forEach((_, i) => {

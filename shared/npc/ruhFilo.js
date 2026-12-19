@@ -1,5 +1,5 @@
 // Ruh Ağacı Koyu (Harita ID: 'ruh') — Saf Ruh Filosu (B1 Abis Hayaleti · A1 Obsidyen Ruh Muhafızı · Abis Hükümdarı Boss)
-// 6 Ay × Günde 3 Saat (~540 saat, ~20.000 Ruh Kristali bütçesi) V2 DPS dengesine göre kalibre edilmiş tek kaynak!
+// 3 Ay × Günde 2 Saat (~180 saat, tam 35.000 Ruh Kristali bütçesi) V2 DPS dengesine göre kalibre edilmiş tek kaynak!
 
 export const RUH_BOYA_B1 = {
   id: 'elit_ozel',
@@ -34,12 +34,12 @@ export const RUH_DOGUS_AYAR = {
   bossTetik: 30        // Haritada 30 Saf Ruh gemisi batınca Abis Hükümdarı uyanır
 };
 
-// Yetenek Ağacı [K] Ruh Kristali kademe maliyetleri (6 aylık tam gelişim bütçesi ~20.000 Kristal)
+// Yetenek Ağacı [K] Ruh Kristali kademe maliyetleri (3 ay × 2 saat/gün ≈ 180 saat · 4 dal × 8.750 = Tam 35.000 Ruh Kristali)
 export const RUH_KRISTAL_YETENEK_BEDEL = {
-  1: [15, 45, 110],
-  2: [60, 160, 360],
-  3: [180, 450, 950],
-  4: [500, 1400, 3000] // Efsanevi Mühür Uyanışı (Sv.1 -> Sv.3)
+  1: [100, 200, 350],   // Kademe 1 (8 yetenek × 650 = 5.200)
+  2: [275, 525, 900],   // Kademe 2 (8 yetenek × 1.700 = 13.600)
+  3: [800, 1450],       // Kademe 3 (4 yetenek × 2.250 = 9.000)
+  4: [1800]             // Kademe 4 · Zirve Mühür (4 mühür × 1.800 = 7.200)
 };
 
 export const RUH_FILO_AILE = {

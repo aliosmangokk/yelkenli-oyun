@@ -22,3 +22,4 @@ Eski tek parça hafıza (Agent V1) arşivdedir: `docs/agent-v1/AGENT_V1.md`. Onu
 - `v-canli-lagun`, `yedek-canli-lagun`, `v-faz-oncesi`, `yedek-faz-oncesi` dal ve etiketlerine dokunma.
 - `origin main`'e push canlı yayın demektir; yalnızca "canlıya al / yükle" denince yap.
 - Kısa, net Türkçe cevap ver.
+- **Her mesajın sonunda oyun linkini ver:** Yerel `http://localhost:5173` ve Canlı `https://yelkenli-oyun.onrender.com/?davet=1`.

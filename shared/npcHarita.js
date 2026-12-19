@@ -2,10 +2,10 @@
 import { KORSAN_AILELERI } from './aileler.js';
 import { HARITALAR } from './haritalar.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
-import { SANTORINI_FILO_AILE, RUH_FILO_AILE } from './npc/index.js';
+import { SANTORINI_FILO_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js';
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
-export function haritaNpcTanimlari(haritaId = 'map1') {
+export function haritaNpcTanimlari(haritaId = 'map3') {
   if (haritaId === 'ruh') {
     // Ruh Ağacı Koyu: 6 × B1 Abis Hayaleti (7.600 HP · 30 sn doğuş · 110 sn dalış) + 2 × A1 Obsidyen Ruh Muhafızı (18.500 HP · 2.5 dk doğuş)
     const b1 = RUH_FILO_AILE.kademeler[0];
@@ -48,7 +48,7 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
       bolgeX: sx, bolgeZ: sz, bolgeR: sr,
       dogusX: sx, dogusZ: sz, dogusMinR: 15, dogusMaxR: 60
     }));
-    return [...b1Liste, ...a1Liste];
+    return [...b1Liste, ...a1Liste, { ...RUH_BOSS_REF, offlineOnly: true }];
   }
 
   if (haritaId === 'map3') {
@@ -60,17 +60,17 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
       [  65, -205, 210], // Kaldera doğu-merkez boğazı
       [ 475,  -65, 200], // Doğu Zeytinlik - Mavi Boğaz koridoru
       [-485, -345, 200], // Kuzeybatı falez açıkları
-      [-475,   85, 210], // Batı Deniz Hisarı açıkları
+      [-515,  -75, 200], // Batı Değirmen - Deniz Hisarı koridoru
       [-105,  -35, 215], // Merkez-batı kaldera kanalı
       [ -35,   55, 220], // Merkez Ege açıkları
       [ 455,  165, 205], // Güneydoğu boğaz girişi
       [-215,  175, 210], // Güneybatı Şapel - Hisar kanalı
       [ 115,  225, 210], // Güney-orta Şapel - Mağara kanalı
       [-485,  255, 200], // Güneybatı açık sular
-      [-475,  485, 195], // Güneybatı Amfitiyatro köşesi
+      [-245,  525, 195], // Güney Amfitiyatro açıkları
       [-165,  475, 205], // Güney Amfitiyatro - Ateş Feneri kanalı
       [ 165,  465, 205], // Güney Ateş Feneri - Korsan Mağarası kanalı
-      [ 465,  455, 195], // Güneydoğu açıkları
+      [ 515,  255, 195], // Güneydoğu açıkları
       [  85, -355, 195], // Kuzey boğaz ağzı
       [-355, -275, 195]  // Kuzeybatı Değirmen kanalı
     ];
@@ -82,6 +82,7 @@ export function haritaNpcTanimlari(haritaId = 'map1') {
       gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
       aileId: 'santorini_filo', kademe: 1,
       serbestGez: true, agresifGorus: 160,
+      hizCarpani: 0.90, savunmaModu: true,
       bolgeX: sx, bolgeZ: sz, bolgeR: sr,
       dogusX: sx, dogusZ: sz,
       dogusMinR: 12, dogusMaxR: 62

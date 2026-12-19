@@ -302,21 +302,7 @@ try {
   if (yerelAnaElit && yerelAnaElit.armaDna) anaElitCanliUygula(yerelAnaElit);
 } catch {}
 
-// Gemi Atölyesi'nden "+ Gemi Ekle" ile eklenen özel gemileri otomatik olarak Tersane > Gemiler vitrinine yükle!
-try {
-  const ozelGemiler = JSON.parse(localStorage.getItem('yelkenli_ozel_gemiler_v1') || '[]');
-  if (Array.isArray(ozelGemiler)) {
-    for (const g of ozelGemiler) {
-      if (!g?.id || GEMI_MODELLERI.some(m => m.id === g.id)) continue;
-      if (g.yelkenDataUrl && g.varsayilanYelken?.gorselId) {
-        const img = new Image();
-        img.src = g.yelkenDataUrl;
-        ozelYelkenGorseliKaydet(g.varsayilanYelken.gorselId, img, g.yelkenDataUrl);
-      }
-      GEMI_MODELLERI.push(g);
-    }
-  }
-} catch {}
+// Eski atölye denemesinden kalan yerel özel gemiler Ana Filo'da 5. gemi olarak görünmesin diye yüklenmez.
 
 // Eski yerel yelken kayıtları varsa geçerli elitSira numarasıyla ekle (sunucu canlı listesi gelince güncellenir)
 try {

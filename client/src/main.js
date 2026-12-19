@@ -70,6 +70,7 @@ import {
   MUHURLU_SISE_SANS, MAP1_BOSS_TETIK_SAYI, MAP1_BOSS_REF,
   muhurluSiseUret, siseHazineKontrol, filoAdalariTemizle
 } from '../../shared/haritaCanlilik.js';
+import './v2Arayuz.css';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
@@ -84,10 +85,11 @@ const limanBtn = document.getElementById('liman-btn');
 const agDurumEl = document.getElementById('ag-durum');
 
 const urlParams = new URLSearchParams(location.search);
-const testHaritaParam = urlParams.get('harita') === 'map2' ? 'map2' : urlParams.get('harita') === 'map3' ? 'map3' : urlParams.get('harita') === 'ruh' ? 'ruh' : null;
+const _hParam = urlParams.get('harita');
+const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh') ? _hParam : null;
 const testKuzeyAcik = urlParams.get('kuzeyAcik') === '1' || testHaritaParam === 'map2' || urlParams.has('olay');
 const testOlayParam = urlParams.get('olay') || '';
-let aktifHaritaId = testHaritaParam || 'map1';
+let aktifHaritaId = testHaritaParam || 'map3';
 simHaritaSec(aktifHaritaId);
 let tipiAktif = testOlayParam === 'tipi';
 let auroraAktif = testOlayParam === 'geceyarisi';
@@ -172,6 +174,7 @@ const AMA_YAYILMA_R = 60, AMA_YANAN_MAX = 8, AMA_YANAN_ZAYIF = 3; // zayıf ciha
 let amaKareOrt = 1 / 60;
 const amaYananlar = new Map(); // dusman → bossKor örneği
 const fx = efektlerKur(S);
+fx.biyoModuAyarla(aktifHaritaId === 'ruh');
 // V4.1 Kritik Şov katmanları: yalnız V4.1 profilinde kritik son vuruşta çalışır (ateş ışığı da yalnız o profilde sahnede)
 const v41 = kritikV41Kur({ S, C, fx, ses });
 v41.isikHazirla(!!grafikAyarAl().kritikV41);
@@ -308,6 +311,8 @@ function npcNesneKur(t, ph = 0) {
     kademe: t.kademe || 1,
     serbestGez: !!t.serbestGez,
     agresifGorus: t.agresifGorus || 155,
+    hizCarpani: Number.isFinite(t.hizCarpani) ? t.hizCarpani : 1,
+    savunmaModu: !!t.savunmaModu,
     bolgeX: t.bolgeX,
     bolgeZ: t.bolgeZ,
     bolgeR: t.bolgeR,
@@ -354,7 +359,10 @@ function npcNesneKur(t, ph = 0) {
       mesh.visible = false;
       const gecikmeMs = Math.round((0.35 + (ph % 5) * 0.45) * 1000);
       setTimeout(() => {
-        if (s.hp > 0 && dusmanById.has(t.id)) ruhEfekt.ucanHollandaliCikisBaslat(ruhKayit, ruhKontur);
+        if (s.hp > 0 && dusmanById.has(t.id)) {
+          ruhEfekt.ucanHollandaliCikisBaslat(ruhKayit, ruhKontur);
+          ses.ruhGemiCikis?.(sesG(s.x, s.z), (t.kademe || 1) >= 2 || s.tip === 'boss');
+        }
       }, gecikmeMs);
     }
   }
@@ -390,12 +398,66 @@ const dusmanlar = haritaNpcTanimlari(aktifHaritaId).map((t, i) => npcNesneKur(t,
 const dusmanById = new Map(dusmanlar.map(d => [d.id, d]));
 let bossDusman = dusmanlar.find(d => d.s.tip === 'boss') || null;
 const bossSayacEl = document.getElementById('boss-sayac');
+const ruhBossBarEl = document.getElementById('ruh-boss-bar');
+const rbbEtiketEl = document.getElementById('rbb-etiket');
+const rbbSayiEl = document.getElementById('rbb-sayi');
+const rbbDolguEl = document.getElementById('rbb-dolgu');
+const ruhSinemaEl = document.getElementById('ruh-sinema');
+const ruhVinyetEl = document.getElementById('ruh-abis-vinyet');
+let ruhGerilimOran = 0;
+let ruhSinemaTimerlar = [];
+function ruhSinemaOynat() {
+  if (!ruhSinemaEl) return;
+  ruhSinemaTimerlar.forEach(clearTimeout);
+  ruhSinemaTimerlar = [];
+  ruhSinemaEl.className = 'aktif karart serit';
+  ruhSinemaTimerlar.push(setTimeout(() => ruhSinemaEl.classList.add('kart', 'genis'), 120));
+  ruhSinemaTimerlar.push(setTimeout(() => ruhSinemaEl.classList.remove('karart'), 950));
+  ruhSinemaTimerlar.push(setTimeout(() => ruhSinemaEl.classList.remove('kart', 'serit'), 3100));
+  ruhSinemaTimerlar.push(setTimeout(() => { ruhSinemaEl.className = ''; }, 4150));
+}
+let ruhNefesTimer = null;
+function ruhAbisNefesiOynat() {
+  ses.ruhAbisNefesi?.();
+  sarsit(1.25, 0.72);
+  if (!ruhVinyetEl) return;
+  ruhVinyetEl.classList.remove('nefes');
+  void ruhVinyetEl.offsetWidth;
+  ruhVinyetEl.classList.add('nefes');
+  clearTimeout(ruhNefesTimer);
+  ruhNefesTimer = setTimeout(() => ruhVinyetEl.classList.remove('nefes'), 3100);
+}
+if (aktifHaritaId === 'ruh') setTimeout(ruhSinemaOynat, 320);
 let bossSayac = 0;
 function bossSayacUiGuncelle() {
-  if (!bossSayacEl) return;
   const canliBoss = dusmanlar.find(d => d.s.tip === 'boss' && d.s.hp > 0) || (bossDusman && bossDusman.s.hp > 0 ? bossDusman : null);
   const aktif = !!canliBoss;
-  bossSayacEl.style.display = (aktifHaritaId === 'map1' && !aktif) ? 'none' : '';
+  const ruhMu = aktifHaritaId === 'ruh';
+  ruhGerilimOran = !ruhMu ? 0 : aktif ? 1 : (bossSayac >= 25 ? Math.min(0.92, 0.35 + ((bossSayac - 25) / 5) * 0.55) : 0);
+  if (ruhVinyetEl) {
+    ruhVinyetEl.style.setProperty('--ruh-g', ruhGerilimOran.toFixed(2));
+    ruhVinyetEl.classList.toggle('gerilim', ruhMu && ruhGerilimOran > 0.01);
+  }
+  if (ruhBossBarEl) {
+    ruhBossBarEl.classList.toggle('gorunur', ruhMu);
+    ruhBossBarEl.classList.toggle('aktif', ruhMu && aktif);
+    if (ruhMu) {
+      if (aktif) {
+        const hp = Math.max(0, Math.ceil(canliBoss.s.hp));
+        const maxHp = Math.max(1, canliBoss.s.maxHp || RUH_BOSS_REF.maxHp || 85000);
+        if (rbbEtiketEl) rbbEtiketEl.textContent = 'ABİS HÜKÜMDARI AKTİF';
+        if (rbbSayiEl) rbbSayiEl.textContent = `${hp.toLocaleString('tr-TR')} HP`;
+        if (rbbDolguEl) rbbDolguEl.style.width = `${Math.max(2, Math.min(100, (hp / maxHp) * 100)).toFixed(1)}%`;
+      } else {
+        const guncel = Math.max(0, Math.min(RUH_BOSS_TETIK_SAYI, Math.round(bossSayac)));
+        if (rbbEtiketEl) rbbEtiketEl.textContent = 'Abis Hükümdarı';
+        if (rbbSayiEl) rbbSayiEl.textContent = `${guncel} / ${RUH_BOSS_TETIK_SAYI}`;
+        if (rbbDolguEl) rbbDolguEl.style.width = `${((guncel / Math.max(1, RUH_BOSS_TETIK_SAYI)) * 100).toFixed(1)}%`;
+      }
+    }
+  }
+  if (!bossSayacEl) return;
+  bossSayacEl.style.display = (ruhMu || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
   bossSayacEl.classList.toggle('aktif', aktif);
   if (aktif) {
     const etiket = canliBoss.id === RUH_BOSS_REF.id
@@ -409,9 +471,7 @@ function bossSayacUiGuncelle() {
       : '☠ SV.8 AMİRAL BOSS AKTİF!';
     bossSayacEl.textContent = `${etiket} (${Math.ceil(canliBoss.s.hp).toLocaleString('tr-TR')} HP)`;
   } else {
-    bossSayacEl.textContent = aktifHaritaId === 'ruh'
-      ? `🔮 Abis Hükümdarı: ${bossSayac} / ${RUH_BOSS_TETIK_SAYI}`
-      : aktifHaritaId === 'map2'
+    bossSayacEl.textContent = aktifHaritaId === 'map2'
       ? `❄️ Fiyort Lordu: ${bossSayac} / 25`
       : aktifHaritaId === 'map3'
       ? `☀️ Güneş Tutulması (Amaterasu): ${bossSayac} / ${MAP1_BOSS_TETIK_SAYI}`
@@ -427,7 +487,7 @@ let denizDurumPil = document.getElementById('deniz-durum-pil');
 if (!denizDurumPil) {
   denizDurumPil = document.createElement('div');
   denizDurumPil.id = 'deniz-durum-pil';
-  denizDurumPil.style.cssText = 'position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:24;padding:5px 13px;border-radius:999px;background:rgba(12,16,22,.84);border:1px solid rgba(235,196,112,.45);color:#f3e1b4;font:600 12px/1.2 -apple-system,sans-serif;letter-spacing:.3px;pointer-events:none;display:none;box-shadow:0 4px 16px rgba(0,0,0,.55);white-space:nowrap';
+  denizDurumPil.style.cssText = 'position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:24;padding:5px 14px;border-radius:999px;background:rgba(7,19,26,.92);border:1px solid rgba(212,174,104,.46);color:#f5db98;font:600 12px/1.2 -apple-system,sans-serif;letter-spacing:.35px;pointer-events:none;display:none;box-shadow:0 8px 22px rgba(0,0,0,.62);white-space:nowrap';
   document.body.appendChild(denizDurumPil);
 }
 
@@ -1270,6 +1330,7 @@ ag = agKur({
       d.can.ciz(1);
       if (d.ruhEfekt) {
         d.ruhEfekt.ucanHollandaliCikisBaslat(d.ruhKayit, d.ruhKontur);
+        ses.ruhGemiCikis?.(sesG(m.x || d.s.x, m.z || d.s.z), (m.kademe || d.kademe || 1) >= 2 || d.s.tip === 'boss');
         return;
       }
     }
@@ -1282,7 +1343,10 @@ ag = agKur({
   npcDaldiGeldi(m) {
     if (!m) return;
     const d = dusmanById.get(m.id);
-    if (d?.ruhEfekt) d.ruhEfekt.suyaDalKaybolBaslat(d.ruhKayit, d.ruhKontur);
+    if (d?.ruhEfekt) {
+      d.ruhEfekt.suyaDalKaybolBaslat(d.ruhKayit, d.ruhKontur);
+      ses.ruhGemiDalis?.(sesG(d.s.x, d.s.z));
+    }
   },
   npcTerfiGeldi(m) {
     if (!m) return;
@@ -1687,8 +1751,13 @@ ag = agKur({
     if (typeof m.bossSayac === 'number') bossSayac = m.bossSayac;
     if (bossDusman) { bossDusman.can.ciz(1); bossDusman.mesh.visible = true; }
     bossSayacUiGuncelle();
-    ses.saatKulesiCani(5); // Boss çıktığında 5 derin çan vuruşu!
-    ganimetBildir(m.mesaj || '☠ SV.5 AMİRAL KALYONU (BOSS) DENİZE İNDİ!', '#ff9642');
+    if (aktifHaritaId === 'ruh') {
+      ruhAbisNefesiOynat();
+      ses.ruhGemiCikis?.(1.1, true);
+    } else {
+      ses.saatKulesiCani(5); // Boss çıktığında 5 derin çan vuruşu!
+    }
+    ganimetBildir(m.mesaj || '☠ SV.5 AMİRAL KALYONU (BOSS) DENİZE İNDİ!', aktifHaritaId === 'ruh' ? '#d89eff' : '#ff9642');
   },
   bossOdulGeldi(m) {
     if (m.buzTaci) {
@@ -1705,6 +1774,13 @@ ag = agKur({
     if (xp > 0) profil.xpEkle?.(xp);
     if (ruhKristal > 0) {
       profil.ruhKristalEkle?.(ruhKristal);
+      dunyaAtlas?.yenile?.();
+    }
+    if (aktifHaritaId === 'ruh') {
+      profil.gorevIlerlet('ruh_boss_katil', 1, 'ruh');
+      dunyaAtlas?.yenile?.();
+    } else if (aktifHaritaId === 'map3') {
+      profil.gorevIlerlet('amaterasu_katil', 1, 'map3');
       dunyaAtlas?.yenile?.();
     }
     if (karGulle > 0) {
@@ -1743,7 +1819,15 @@ ag = agKur({
     }
     if (xp > 0) profil.xpEkle(xp);
     egitim?.olay('npc_batir');
-    if (aktifHaritaId === 'map2') {
+    if (aktifHaritaId === 'ruh') {
+      const a1Mi = (Number(m.kademe) || 0) === 2 || /Obsidyen|Muhafız/i.test(String(m.ad || '')) || String(m.npcId || '').startsWith('ruh_a1');
+      profil.gorevIlerlet(a1Mi ? 'ruh_a1_batir' : 'ruh_b1_batir', 1, 'ruh');
+      profil.gorevIlerlet('ruh_herhangi_batir', 1, 'ruh');
+      dunyaAtlas?.yenile?.();
+    } else if (aktifHaritaId === 'map3') {
+      profil.gorevIlerlet('santorini_batir', 1, 'map3');
+      dunyaAtlas?.yenile?.();
+    } else if (aktifHaritaId === 'map2') {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
       if (m.donmusFilo) profil.gorevIlerlet('donmus_filo', 1, 'map2');
       dunyaAtlas?.yenile?.();
@@ -2599,6 +2683,8 @@ function ekonomiUiGuncelle() {
   if (uiAltin) uiAltin.textContent = Number(v.altin || 0).toLocaleString('tr-TR');
   if (uiInci) uiInci.textContent = Number(v.inci || 0).toLocaleString('tr-TR');
   if (uiRuhKristal) uiRuhKristal.textContent = Number(v.ruhKristal || 0).toLocaleString('tr-TR');
+  skiller?.rozetGuncelle?.();
+  skiller?.rozetGuncelle?.();
   if (oyKaptanAd) oyKaptanAd.textContent = guncelAd;
   oyuncuG.can.adAyarla?.(guncelAd);
   const sd = document.getElementById('stok-demir'), sf = document.getElementById('stok-fici'), sb = document.getElementById('stok-barut'), db = document.getElementById('durum-barut');
@@ -2694,11 +2780,18 @@ if (kaptanAdInput) kaptanAdInput.value = profil.veri.ad !== 'Kaptan' ? profil.ve
   const kutu = document.getElementById('giris-hazirlik');
   const dolgu = kutu?.querySelector('.hz-dolgu'), yuzdeEl = kutu?.querySelector('.hz-yuzde'), adEl = kutu?.querySelector('.hz-ad');
   const adimEl = new Map([...(kutu?.querySelectorAll('[data-hz]') || [])].map(e => [e.dataset.hz, e]));
-  const btnYazi = denizeAcilBtn?.textContent;
+  const btnYaziEl = denizeAcilBtn?.querySelector('.btn-yazi') || denizeAcilBtn;
+  const btnYazi = btnYaziEl?.textContent?.trim() || 'Denize Açıl';
+  const ADIM_METIN = {
+    model: 'Gemi filosu suya indiriliyor…',
+    ada: 'Ada haritaları çiziliyor…',
+    ses: 'Rüzgâr ve top sesleri ayarlanıyor…',
+    efekt: 'Deniz ve ışık efektleri hazırlanıyor…'
+  };
   hazirlikDinle(d => {
     if (dolgu) dolgu.style.width = d.yuzde + '%';
     if (yuzdeEl) yuzdeEl.textContent = '%' + (d.yuzde | 0);
-    if (adEl) adEl.textContent = d.hazir ? '⚓ Hazır — denize açılabilirsin' : (d.adim ? d.adim.ad + '…' : 'Hazırlanıyor…');
+    if (adEl) adEl.textContent = d.hazir ? 'Liman hazır — demir alabilirsin' : (ADIM_METIN[d.adim?.tur] || 'Liman hazırlanıyor…');
     adimEl.forEach((e, tur) => {
       const bitti = d.hazir || d.bitenler.includes(tur);
       e.classList.toggle('bitti', bitti);
@@ -2709,7 +2802,7 @@ if (kaptanAdInput) kaptanAdInput.value = profil.veri.ad !== 'Kaptan' ? profil.ve
       denizeAcilBtn.disabled = !d.hazir;
       denizeAcilBtn.classList.toggle('hz-bekle', !d.hazir);
       denizeAcilBtn.classList.toggle('hz-hazir', d.hazir);
-      denizeAcilBtn.textContent = d.hazir ? btnYazi : '⏳ Hazırlanıyor';
+      if (btnYaziEl) btnYaziEl.textContent = d.hazir ? btnYazi : 'Hazırlanıyor';
     }
   });
 }
@@ -2822,10 +2915,10 @@ haritaHudGuncelle(aktifHaritaId);
 // ---- [M] Büyük Dünya Haritası, İlk Giriş Hikâye Penceresi & Harita Geçiş Motoru ----
 let dunyaAtlas = null;
 function haritaGecis(hedefHaritaId) {
-  const yeniId = hedefHaritaId === 'map2' ? 'map2' : hedefHaritaId === 'map3' ? 'map3' : hedefHaritaId === 'ruh' ? 'ruh' : 'map1';
+  const yeniId = hedefHaritaId === 'map1' ? 'map1' : hedefHaritaId === 'map2' ? 'map2' : hedefHaritaId === 'ruh' ? 'ruh' : 'map3';
   if (yeniId === aktifHaritaId) return;
   if (yeniId === 'map2' && !profil.kuzeyAcikMi(testKuzeyAcik)) {
-    ganimetBildir('🔒 Donmuş Kuzey Fiyordu kilitli! Önce 3 Korsan Ailesi Sancak Gemisinden Kuzey Haritası parçalarını topla ([M]).', '#ff9b7a');
+    ganimetBildir(`🔒 Donmuş Kuzey Fiyordu kilitli! Önce ${HARITA_PARCALARI.length} Sancak Gemisinden Kuzey Haritası parçalarını topla ([M]).`, '#ff9b7a');
     return;
   }
   const bagliydi = !!ag?.bagli;
@@ -2835,6 +2928,8 @@ function haritaGecis(hedefHaritaId) {
   profil.haritaAyarla(aktifHaritaId);
   const hCfg = haritaBul(aktifHaritaId);
   dunya.haritaDegistir(aktifHaritaId);
+  fx.biyoModuAyarla(aktifHaritaId === 'ruh');
+  if (aktifHaritaId === 'ruh') ruhSinemaOynat();
   miniharita.haritaYenile(aktifHaritaId);
   tipiAktif = (aktifHaritaId === 'map2' && testOlayParam === 'tipi');
   auroraAktif = (aktifHaritaId === 'map2' && testOlayParam === 'geceyarisi');
@@ -2904,11 +2999,11 @@ function haritaGecis(hedefHaritaId) {
     ganimetBildir('❄️ 2. DURAK: Donmuş Kuzey Fiyordu\'na ulaştın · Buzul Kraliyet Tersanesi', '#8ef0ff');
     if (!profil.veri.kuzeyGirisGoruldu) setTimeout(() => dunyaAtlas?.hikayeAc(false), 650);
   } else if (aktifHaritaId === 'map3') {
-    ganimetBildir('🏛️ 3. DURAK: Santorini & Ege Suları\'na ulaştın · Santorini Kaldera Tersanesi', '#9cf2ff');
+    ganimetBildir('🏛️ 1. DURAK: Santorini & Ege Suları\'na döndün · Santorini Kaldera Tersanesi', '#9cf2ff');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
-    ganimetBildir('⚓ 1. DURAK: Unutulmuşların Adası\'na döndün', '#ffd878');
+    ganimetBildir('🌧️ 3. DURAK: Unutulmuşların Adası\'na ulaştın · Amazon Yağmurlu Sular', '#ffd878');
   }
   tersane?.ciz?.();
   if (typeof adaOlcekYenile === 'function') adaOlcekYenile();
@@ -2919,7 +3014,7 @@ dunyaAtlas = dunyaHaritasiKur({
   aktifHaritaAl: () => aktifHaritaId,
   testKuzeyAcik,
   onHaritaSec: haritaGecis,
-  onKuzeyGorevAl: id => { profil.gorevOdulAl(id); ekonomiUiGuncelle(); tersane?.ciz(); },
+  onKuzeyGorevAl: id => { profil.gorevOdulAl(id); ekonomiUiGuncelle(); tersane?.ciz(); skiller?.ciz?.(); },
   onTestOlay: tip => {
     if (ag?.bagli) { ag.kuzeyTestOlayYolla(tip); return; }
     if (tip === 'tipi') { tipiAktif = !tipiAktif; ses.tipiRuzgar(); dunyaAtlas.kuzeyDurumAyarla({ tipiAktif }); ganimetBildir(tipiAktif ? '🌨️ TİPİ BASTIRDI! Görüş daraldı, mini harita sis altında!' : '❄️ Tipi dindi.', '#9ee8ff'); }
@@ -2969,7 +3064,7 @@ document.getElementById('btn-atlas')?.addEventListener('click', () => {
 });
 document.getElementById('adm-kuzey')?.addEventListener('click', () => {
   HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
-  haritaGecis(aktifHaritaId === 'map2' ? 'map1' : 'map2');
+  haritaGecis(aktifHaritaId === 'map2' ? 'map3' : 'map2');
 });
 if (aktifHaritaId === 'map2' || aktifHaritaId === 'map3') {
   if (limanBtn) limanBtn.textContent = `⚓ ${haritaBul(aktifHaritaId).limanAd} & Mağaza`;
@@ -2995,6 +3090,7 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   const v = profil.veri;
   v.altin = Math.max(v.altin || 0, 500000);
   v.inci = Math.max(v.inci || 0, 50000);
+  v.ruhKristal = Math.max(v.ruhKristal || 0, 5000);
   v.seviye = Math.max(20, v.seviye || 1);
   v.sahipGemiler = Array.from(new Set([...(v.sahipGemiler || []), ...GEMI_MODELLERI.map(g => g.id)]));
   const kademeSet = new Set(v.sahipYelkenKademeler || []);
@@ -3011,15 +3107,18 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   v.cephane.barut = Math.max(v.cephane.barut || 0, 2000);
   v.kralKatiliSikke = Math.max(v.kralKatiliSikke || 0, 250);
   HARITA_PARCALARI.forEach(p => profil.haritaParcaEkle(p.id));
-  // Kaptanlık Puanı tam: Sv.20 (19 KP) + her hanedandan 18 batırış (+3 KP) = 22 KP
+  // 4 Dal tam (60/60 Kademe · 35.000 Ruh Kristali karşılığı) + aktif Zirve Mühür: Volkan Kıyameti
   v.aileKesilen = { lotus: 0, uzak_dogu: 0, kizilbas: 0, ...(v.aileKesilen || {}) };
   for (const id of ['lotus', 'uzak_dogu', 'kizilbas']) v.aileKesilen[id] = Math.max(18, v.aileKesilen[id] || 0);
-  // 22 KP savaş dağılımı: Volkan dalı tam (Volkan Kıyameti dahil, 15) + Demir dalı (7); Ağır Borda Donanımı bedava 4/4
   v.skiller = {
     '0': 1, '0-B': 4,
     'I-1': 3, 'I-2': 3, 'I-3': 3, 'I-4': 3, 'I-5': 2, 'I-6': 1,
-    'III-1': 3, 'III-2': 3, 'III-3': 1
+    'II-1': 3, 'II-2': 3, 'II-3': 3, 'II-4': 3, 'II-5': 2, 'II-6': 1,
+    'III-1': 3, 'III-2': 3, 'III-3': 3, 'III-4': 3, 'III-5': 2, 'III-6': 1,
+    'IV-1': 3, 'IV-2': 3, 'IV-3': 3, 'IV-4': 3, 'IV-5': 2, 'IV-6': 1,
+    aktifMuhur: 'I-6'
   };
+  v.ruhKristal = Math.max(v.ruhKristal || 0, 5000);
   v.gemiModeli = 'sis_hayaleti_amiral';
   profil.kaydet();
   const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
@@ -3030,7 +3129,7 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   env.toplariFulle(3, 5, true);
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
   ses.seviye();
-  ganimetBildir('⚡ Admin: Sis Hayaleti Amiral, 22 KP Yetenek, Sv.5 İnci Toplar (borda + çanta), Güverte, Yelken, Zıpkın, Altın/İnci FULLENDİ!', '#ffe88a');
+  ganimetBildir('⚡ Admin: Sis Hayaleti Amiral, 60/60 Yetenek (4 Dal Full), Sv.5 İnci Toplar, Güverte, Yelken, Zıpkın, Altın/İnci/Ruh FULLENDİ!', '#ffe88a');
 });
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
@@ -3039,6 +3138,10 @@ document.getElementById('adm-altin')?.addEventListener('click', () => {
 document.getElementById('adm-inci')?.addEventListener('click', () => {
   profil.inciEkle(1000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
   ganimetBildir('⚙ Admin: +1.000 İnci eklendi!', '#8ce8ff');
+});
+document.getElementById('adm-ruh-kristal')?.addEventListener('click', () => {
+  profil.ruhKristalEkle?.(250); ekonomiUiGuncelle(); tersane.ciz(); skiller?.ciz?.(); dunyaAtlas?.yenile?.(); ses.ganimet();
+  ganimetBildir('⚙ Admin: +250 Ruh Kristali eklendi!', '#d8a4ff');
 });
 document.getElementById('adm-sv20')?.addEventListener('click', () => {
   profil.veri.seviye = Math.max(20, profil.veri.seviye || 1);
@@ -3067,7 +3170,7 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
 });
 // Admin: Amaterasu'yu doğrudan aktif et (Map 3 · Santorini bossu; tutulma sinematiği ve boss müziğiyle gelir)
 document.getElementById('adm-amaterasu')?.addEventListener('click', () => {
-  if (aktifHaritaId !== 'map3') { ganimetBildir('☀️ Amaterasu yalnız Map 3\'te (Santorini) çağrılabilir.', '#ffb070'); return; }
+  if (aktifHaritaId !== 'map3') { ganimetBildir('☀️ Amaterasu yalnız Map 1\'de (Santorini) çağrılabilir.', '#ffb070'); return; }
   if (ag.bagli) { ag.bossCagirYolla(); return; }
   if (!bossDusman || bossDusman.id !== MAP1_BOSS_REF.id) return;
   if (bossDusman.s.hp > 0) { ganimetBildir('☀️ Amaterasu zaten denizde!', '#ffb070'); return; }
@@ -4588,6 +4691,7 @@ function yerelNpcSaldiriUyar(hedefD) {
   s.ateskesHedef = false;
   s.wt = 0;
   if ((s.cd || 0) > 0.35) s.cd = 0.35;
+  if (s.savunmaModu) return; // Savunma modundaki NPC'ler (Santorini) yakındakileri çekmez, yalnız vurulan gemi savaşır
   // Aynı aileden yakındaki diğer NPC gemileri de yardıma koşup oyuncuya ateş açar!
   const aileId = hedefD.aileId;
   if (!aileId) return;
@@ -4729,6 +4833,8 @@ function batti(d, kritikSon = false) {
     profil.inciEkle(bossInci);
     profil.xpEkle(bossXp);
     if (bossKristal > 0) { profil.ruhKristalEkle?.(bossKristal); dunyaAtlas?.yenile?.(); }
+    if (d.id === RUH_BOSS_REF.id) { profil.gorevIlerlet('ruh_boss_katil', 1, 'ruh'); dunyaAtlas?.yenile?.(); }
+    else if (d.id === MAP1_BOSS_REF.id) { profil.gorevIlerlet('amaterasu_katil', 1, 'map3'); dunyaAtlas?.yenile?.(); }
     ses.hazine({ buyuk: true, gecikme: 0.16 });
     odulEkrana(d.s.x, d.mesh.position.y + 20, d.s.z, { altin: bossAltin, inci: bossInci, xp: bossXp, ruhKristal: bossKristal });
     ekonomiUiGuncelle(); tersane.ciz();
@@ -4757,7 +4863,15 @@ function batti(d, kritikSon = false) {
   if (ruhKristalKazanc > 0) { profil.ruhKristalEkle?.(ruhKristalKazanc); dunyaAtlas?.yenile?.(); }
   profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + gulleEk;
   profil.xpEkle(xpKazanc);
-  if (aktifHaritaId === 'map2') {
+  if (aktifHaritaId === 'ruh') {
+    const a1Mi = d.kademe === 2 || String(d.id || '').startsWith('ruh_a1');
+    profil.gorevIlerlet(a1Mi ? 'ruh_a1_batir' : 'ruh_b1_batir', 1, 'ruh');
+    profil.gorevIlerlet('ruh_herhangi_batir', 1, 'ruh');
+    dunyaAtlas?.yenile?.();
+  } else if (aktifHaritaId === 'map3') {
+    profil.gorevIlerlet('santorini_batir', 1, 'map3');
+    dunyaAtlas?.yenile?.();
+  } else if (aktifHaritaId === 'map2') {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
     if (String(d.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1, 'map2');
     dunyaAtlas?.yenile?.();
@@ -4775,16 +4889,28 @@ function batti(d, kritikSon = false) {
   tersane?.ciz();
   muhurluSiseDene(d.id === MAP1_BOSS_REF.id, d.ad || 'NPC');
 
-  // 25'te 1 Dünya Boss Sistemi: Map 1'de 25 NPC batırılınca Güneş Tutulması Kalyonu (12.000 HP) sahneye iner!
+  // Dünya Boss Tetik Sayacı: Ruh Ağacı Koyu 30/30 (Abis Hükümdarı) · Diğer haritalar 25/25
   if (bossDusman && bossDusman.s.hp <= 0 && d !== bossDusman) {
+    const tetik = aktifHaritaId === 'ruh' ? RUH_BOSS_TETIK_SAYI : MAP1_BOSS_TETIK_SAYI;
     bossSayac++;
-    if (bossSayac >= MAP1_BOSS_TETIK_SAYI) {
+    if (bossSayac >= tetik) {
       bossSayac = 0;
       dusmanYerlestir(bossDusman.s, oyuncu, false);
       bossDusman.can.ciz(1);
       bossDusman.mesh.visible = true;
-      ses.saatKulesiCani(5);
-      ganimetBildir(`☀️ ${MAP1_BOSS_TETIK_SAYI}/${MAP1_BOSS_TETIK_SAYI} — ${bossDusman.ad.toUpperCase()} DENİZE İNDİ!`, '#ff9642');
+      if (aktifHaritaId === 'ruh') {
+        ruhAbisNefesiOynat();
+        ses.ruhGemiCikis?.(1.1, true);
+        if (bossDusman.ruhEfekt) bossDusman.ruhEfekt.ucanHollandaliCikisBaslat(bossDusman.ruhKayit, bossDusman.ruhKontur);
+      } else {
+        ses.saatKulesiCani(5);
+      }
+      ganimetBildir(
+        aktifHaritaId === 'ruh'
+          ? `🔮 ${tetik}/${tetik} SAF RUH — ${bossDusman.ad.toUpperCase()} ABİS UÇURUMUNDAN UYANDI!`
+          : `☀️ ${tetik}/${tetik} — ${bossDusman.ad.toUpperCase()} DENİZE İNDİ!`,
+        aktifHaritaId === 'ruh' ? '#d89eff' : '#ff9642'
+      );
       bossSayacUiGuncelle();
       return;
     }
@@ -5628,7 +5754,10 @@ function adim(dt) {
       if (s.dirildi) {
         s.dirildi = false;
         d.can.ciz(1);
-        if (d.ruhEfekt) d.ruhEfekt.ucanHollandaliCikisBaslat(d.ruhKayit, d.ruhKontur);
+        if (d.ruhEfekt) {
+          d.ruhEfekt.ucanHollandaliCikisBaslat(d.ruhKayit, d.ruhKontur);
+          ses.ruhGemiCikis?.(sesG(s.x, s.z), (d.kademe || 1) >= 2 || d.s.tip === 'boss');
+        }
       }
       if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     }
@@ -5772,6 +5901,7 @@ function adim(dt) {
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1' || (aktifHaritaId === 'map3' && tutulma.aktif), yakinlik / UZAK);
   santoriniAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, map3Mi);
+  ses.ruhAmbiyansGuncelle?.(ruhMu, dt, ruhGerilimOran);
   if (ruhMu) {
     ruhAtmosfer.guncelle(T, oyuncu.x, oyuncu.z);
     ruhAdaRuhu.guncelle(T, oyuncu.x, oyuncu.z);

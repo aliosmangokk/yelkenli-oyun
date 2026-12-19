@@ -31,9 +31,9 @@
       "hamKaynak": "/ruh-agaci-koyu/ham/liman1_ruh_agaci_koyu_ham.jpg",
       "x": 0,
       "z": -260,
-      "genislik": 375,
-      "en": 1091,
-      "boy": 696,
+      "genislik": 230,
+      "en": 3037,
+      "boy": 1947,
       "ayna": false,
       "anaLiman": true
     },
@@ -45,9 +45,9 @@
       "hamKaynak": "/ruh-agaci-koyu/ham/ada2_tekil_ruh_agaci_ham.jpg",
       "x": 295,
       "z": 5,
-      "genislik": 315,
-      "en": 1125,
-      "boy": 640,
+      "genislik": 187,
+      "en": 3251,
+      "boy": 1845,
       "ayna": false
     },
     {
@@ -58,9 +58,9 @@
       "hamKaynak": "/ruh-agaci-koyu/ham/ada3_karanlik_kafatasi_ham.jpg",
       "x": -295,
       "z": 20,
-      "genislik": 325,
-      "en": 1052,
-      "boy": 719,
+      "genislik": 176,
+      "en": 2994,
+      "boy": 2071,
       "ayna": false
     },
     {
@@ -71,9 +71,9 @@
       "hamKaynak": "/ruh-agaci-koyu/ham/ada4_ikiz_salkim_koru_ham.jpg",
       "x": -225,
       "z": 325,
-      "genislik": 290,
-      "en": 1081,
-      "boy": 621,
+      "genislik": 171,
+      "en": 2961,
+      "boy": 1786,
       "ayna": false
     },
     {
@@ -84,9 +84,9 @@
       "hamKaynak": "/ruh-agaci-koyu/ham/ada2_tekil_ruh_agaci_ham.jpg",
       "x": 255,
       "z": 325,
-      "genislik": 270,
-      "en": 1125,
-      "boy": 640,
+      "genislik": 158,
+      "en": 3251,
+      "boy": 1845,
       "ayna": true
     }
   ]

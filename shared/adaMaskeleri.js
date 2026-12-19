@@ -141,8 +141,8 @@ function haritaKaraFnUret(hamListe, haritaId) {
   };
 }
 
-export function haritaKaraTestiAl(haritaId = 'map1') {
-  const hid = haritaId === 'map2' ? 'map2' : haritaId === 'map3' ? 'map3' : haritaId === 'ruh' ? 'ruh' : 'map1';
+export function haritaKaraTestiAl(haritaId = 'map3') {
+  const hid = haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : 'map3';
   if (!onbellekTest.has(hid)) {
     const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : HAM_MASKELER_UNUTULMUSLAR;
     onbellekTest.set(hid, haritaKaraFnUret(ham, hid));

@@ -65,3 +65,19 @@ Yeni harita eklemek her seferinde baştan kod yazmak değil, tek bir `mapN.json`
   - **2. Seviye Float (`SV.2`)** için: **`3 × SV.1`** birleştirilir.
   - **Zirve / 1. Sınıf Temiz Float (`Tersane Çıkışı`)** için: **`8 × SV.1`** birleştirilir.
   - Boss günde yalnızca 1 kez değil, haritalar arası farklı saat dilimlerinde (ve her haritanın kendi döngüsünde) tekrar ederek sürekli hedefli bir kasma akışı sunar.
+
+---
+
+## 4. Büyük Dünya Haritası (`[M]`) Parşömen Stili — Kilitli Stil C (Korsan Sığınağı · 7 Harita Ölçeklenebilir)
+
+- **Onaylanan Stil & Referans Görsel (2026-12-19):** **Stil C · Korsan Sığınağı Hazine Haritası** (`client/public/atlas/referans_stil_c_korsan_siginagi.jpg`).
+- **Görsel Dil (Kilitli):**
+  - `16:9`, tam `90°` üstten düz bakış (flat-lay).
+  - Çizikli koyu meşe kaptan masası üzerinde yıpranmış, kat izli, kenarları yırtık/kıvrık eskitilmiş taba-kahverengi parşömen.
+  - Dış ahşap kenarlarda: sol üst köşeyi masaya saplayan korsan hançeri, sol kenarda sarılı halat, sağ kenardan vuran sıcak amber fener ışığı, sağ altta pirinç cep pusulası; parşömen içinde koyu altın pusula gülü, deniz kenarında Kraken çizimi, **sıfır yazı / sıfır sayı / sıfır sabit rota**.
+  - Harita içi bölgeler: güçlü sepya-kömür mürekkep taramalı, hafif eskitilmiş doğal renk yıkamalı el çizimi takımada kümeleri.
+- **7+ Haritaya Ölçekleme Planı (Sonradan Geliştirilebilir):**
+  1. **Modüler Zemin + Şeffaf Ada Çıkartmaları (Önerilen):** Adasız tek bir 4K Stil C parşömen+masa zemini sabitlenir; her harita (`1..7+`) aynı sepya-kömür mürekkep tarzında şeffaf `.webp` minyatür ada kümesi olarak `shared/haritalar.js` → `atlasKonum` üstüne yerleştirilir. Yeni harita eklendikçe zemin değişmez, kilitli bölgeler mürekkep sisi altında gizlenebilir.
+  2. **Tek Parça 7 Bölgeli Final:** 7 haritanın tamamı kesinleştiğinde `referans_stil_c_korsan_siginagi.jpg` referans alınarak aynı prompt'la 7 bölgeli tek parça 4K parşömen üretilebilir.
+- **Kilitli Google Flow / Nano Banana Temel Prompt'u (Stil C):**
+  > `16:9 widescreen, straight 90-degree top-down flat-lay AAA game art illustration of a rugged pirate captain's treasure sea chart on a scarred dark oak cabin table. Style: Pirates of the Caribbean dramatic cinematic cartography. Heavily weathered tan-brown parchment with cracked folds, ragged torn edges, faint sea-salt water stains, and warm amber lantern glow casting dramatic soft shadows from the right edge. Along the narrow dark wooden borders only: coiled hemp ship rope on the left, an antique brass pocket compass on the bottom-right, and an ornate pirate dagger pinning the top-left parchment corner. Bold dark-sepia and charcoal ink hand-drawn cartography featuring dramatic wave hatchings, a classic kraken illustration in an outer ocean margin, and an ornate dark-gold compass rose. STRICTLY NO TEXT, NO LETTERS, NO WORDS, NO NUMBERS, NO X MARKS, NO DOTTED LINES. Rich tactile parchment fibers, dramatic pirate atmosphere, AAA 4K quality.`

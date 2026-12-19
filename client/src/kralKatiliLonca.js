@@ -418,7 +418,7 @@ export function kralKatiliLoncaKur({
         {
           id: 'lotus',
           ad: 'Kara Lotus Hanedanı',
-          bolge: 'Map 1 · Batı Aztek Piramidi',
+          bolge: 'Map 3 · Batı Aztek Piramidi',
           yelken: karaLotusYelkenImg,
           renk: '#3ee8c4',
           puan: itibar.lotus,
@@ -428,7 +428,7 @@ export function kralKatiliLoncaKur({
         {
           id: 'kizilbas',
           ad: 'Kara Kanlı Kızılbaşlar',
-          bolge: 'Map 1 · Doğu Rasathane Kalesi',
+          bolge: 'Map 3 · Doğu Rasathane Kalesi',
           yelken: kizilKorsanYelkenImg,
           renk: '#ff6e5a',
           puan: itibar.kizilbas,

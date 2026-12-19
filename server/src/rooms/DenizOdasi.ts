@@ -21,7 +21,7 @@ import {
   npcRutbeBilgi, npcTerfiKademeHesapla, aileItibarTemizle, aileItibarGuncelle, aileNpcAtesAcabilirMi, dostKaleSiginakMi, aileCephaneciBonusu
 } from '../../../shared/aileler.js';
 import {
-  kaptanlikPuaniHesapla, skillAgaciDogrula, skillStatHesapla
+  skillAgaciDogrula, skillStatHesapla
 } from '../../../shared/skiller.js';
 import {
   UzamsalIzgara, AOI_GIR, AOI_CIK_KARE, AOI_OLAY
@@ -215,7 +215,7 @@ interface OyuncuSim {
   bossHasar: number;
   korsanNami: number;
   aileKesilen: Record<string, number>;
-  skiller: Record<string, number>;
+  skiller: Record<string, number | string>;
   guverteler: number[];
   ozellikSlotlari: (string | null)[];
   kartSistemi: { gemiYuvalari: (string | null)[]; kaptanDagilimi: number[]; kaptanMuhurler: (string | null)[] };
@@ -486,7 +486,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
-  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' = 'map1';
+  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' = 'map3';
   private ruhB1Kesilen = 0;
   private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
   private tipiKalan = 0;
@@ -982,8 +982,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    const ilkMaxKp = kaptanlikPuaniHesapla(schema.seviye, aileKesilen);
-    const ilkSkiller = skillAgaciDogrula(options?.skiller, ilkMaxKp, schema.seviye);
+    const ilkSkiller = skillAgaciDogrula(options?.skiller);
     const ilkGuv = guverteBonusHesapla(options?.guverteler);
     const ilkUyeNo = uyeNoUret(options?.filoKimlik);
     const ilkOzellikSlotlari = kaptanOzellikSenkronla(ilkUyeNo, schema.ad, options?.ozellikSlotlari);
@@ -1174,8 +1173,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
     if (veri.skiller && typeof veri.skiller === 'object') {
-      const maxKp = kaptanlikPuaniHesapla(oy.seviye, oy.aileKesilen);
-      oy.skiller = skillAgaciDogrula(veri.skiller, maxKp, oy.seviye);
+      oy.skiller = skillAgaciDogrula(veri.skiller);
       oy.s.sk = skillStatHesapla(oy.skiller);
       oy.schema.muhur = oy.s.sk.muhur || '';
     }
@@ -2439,6 +2437,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   // Oyuncu bir aile NPC'sine saldırdığında yakındaki aynı aile gemilerini anında yardıma çağırır!
   private aileYardimCagir(hedefNpc: NpcSim, saldiranOyId?: string) {
     if (!saldiranOyId) return;
+    if (hedefNpc.s?.savunmaModu) return; // Savunma modundaki NPC'ler (Santorini) yalnız kendisine sıkan oyuncuyla savaşır
     const aileId = hedefNpc.tanim.aileId;
     if (!aileId) return;
     const oy = this.oyuncuSim.get(saldiranOyId);
@@ -3900,35 +3899,62 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const rakipAktif = !saldiranAktif && !yakinOyOncelik && !!(rakipNpc && rakipNpc.s.hp > 0 && !oyuncuMesgul(n, adimMs));
       const destekOy = !saldiranAktif && !rakipAktif && n.destekTip === 'oyuncu' && n.destekHedefId ? this.oyuncuSim.get(n.destekHedefId) : undefined;
       const destekAktif = !!(destekOy && destekOy.s.hp > 0 && !limanda(destekOy.s.x, destekOy.s.z));
-      n.s.rakipKilit = saldiranAktif || rakipAktif || destekAktif;
-      if (enYakinOy) {
-        n.s.ateskesHedef = !aileNpcAtesAcabilirMi(n.tanim.aileId || '', (enYakinOy as any).aileItibar, n.s.saldiriSure || 0);
+      if (n.s.savunmaModu) {
+        // Savunma modu (Santorini): yalnız kendisine sıkan çevrimiçi oyuncuyla savaşır; sıkmayan oyunculara saldırmaz
+        let vuranOy: OyuncuSim | null = null;
+        let vuranD = 1e9;
+        if (saldiranAktif && saldiranOy) {
+          vuranOy = saldiranOy;
+          vuranD = Math.hypot(saldiranOy.s.x - n.s.x, saldiranOy.s.z - n.s.z);
+        } else if ((n.s.saldiriSure || 0) > 0 && n.vuranlar.size > 0) {
+          for (const oy of adaylar) {
+            if (!n.vuranlar.has(oy.id)) continue;
+            const d = Math.hypot(oy.s.x - n.s.x, oy.s.z - n.s.z);
+            if (d < 240 && d < vuranD) { vuranD = d; vuranOy = oy; }
+          }
+        }
+        if (vuranOy) {
+          n.s.rakipKilit = true;
+          n.s.ateskesHedef = false;
+          hedefO = vuranOy.s;
+          hedefTip = 'oyuncu';
+          hedefId = vuranOy.id;
+          enD = vuranD;
+        } else {
+          n.s.rakipKilit = false;
+          n.s.ateskesHedef = true;
+        }
       } else {
-        n.s.ateskesHedef = false;
-      }
-      if (saldiranAktif && saldiranOy) {
-        n.s.ateskesHedef = false;
-        hedefO = saldiranOy.s;
-        hedefTip = 'oyuncu';
-        hedefId = saldiranOy.id;
-        enD = Math.hypot(saldiranOy.s.x - n.s.x, saldiranOy.s.z - n.s.z);
-      } else if (rakipAktif && rakipNpc) {
-        n.s.ateskesHedef = false;
-        hedefO = rakipNpc.s;
-        hedefTip = 'npc';
-        hedefId = rakipNpc.tanim.id;
-        enD = rakipD;
-      } else if (destekAktif && destekOy) {
-        n.s.ateskesHedef = false;
-        hedefO = destekOy.s;
-        hedefTip = 'oyuncu';
-        hedefId = destekOy.id;
-        enD = Math.hypot(destekOy.s.x - n.s.x, destekOy.s.z - n.s.z);
-      } else if (enYakinOy) {
-        enD = enYakinOyD;
-        hedefO = enYakinOy.s;
-        hedefTip = 'oyuncu';
-        hedefId = enYakinOy.id;
+        n.s.rakipKilit = saldiranAktif || rakipAktif || destekAktif;
+        if (enYakinOy) {
+          n.s.ateskesHedef = !aileNpcAtesAcabilirMi(n.tanim.aileId || '', (enYakinOy as any).aileItibar, n.s.saldiriSure || 0);
+        } else {
+          n.s.ateskesHedef = false;
+        }
+        if (saldiranAktif && saldiranOy) {
+          n.s.ateskesHedef = false;
+          hedefO = saldiranOy.s;
+          hedefTip = 'oyuncu';
+          hedefId = saldiranOy.id;
+          enD = Math.hypot(saldiranOy.s.x - n.s.x, saldiranOy.s.z - n.s.z);
+        } else if (rakipAktif && rakipNpc) {
+          n.s.ateskesHedef = false;
+          hedefO = rakipNpc.s;
+          hedefTip = 'npc';
+          hedefId = rakipNpc.tanim.id;
+          enD = rakipD;
+        } else if (destekAktif && destekOy) {
+          n.s.ateskesHedef = false;
+          hedefO = destekOy.s;
+          hedefTip = 'oyuncu';
+          hedefId = destekOy.id;
+          enD = Math.hypot(destekOy.s.x - n.s.x, destekOy.s.z - n.s.z);
+        } else if (enYakinOy) {
+          enD = enYakinOyD;
+          hedefO = enYakinOy.s;
+          hedefTip = 'oyuncu';
+          hedefId = enYakinOy.id;
+        }
       }
 
       const oncekiHp = n.s.hp;
@@ -4188,6 +4214,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       kademe: tanim.kademe || 1,
       serbestGez: tanim.serbestGez !== false,
       agresifGorus: tanim.agresifGorus || 165,
+      hizCarpani: Number.isFinite(tanim.hizCarpani) ? tanim.hizCarpani : 1,
+      savunmaModu: !!tanim.savunmaModu,
       bolgeX: tanim.bolgeX,
       bolgeZ: tanim.bolgeZ,
       bolgeR: tanim.bolgeR,

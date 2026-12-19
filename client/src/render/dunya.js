@@ -9,10 +9,10 @@ import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sa
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
-export const ADA_GORSEL = haritaBul('map1').adaGorsel;
+export const ADA_GORSEL = haritaBul('map3').adaGorsel;
 
-export function dunyaKur(S, deniz, ilkHaritaId = 'map1', R = null) {
-  let aktifHaritaId = ilkHaritaId === 'map2' ? 'map2' : ilkHaritaId === 'map3' ? 'map3' : ilkHaritaId === 'ruh' ? 'ruh' : 'map1';
+export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
+  let aktifHaritaId = ilkHaritaId === 'map1' ? 'map1' : ilkHaritaId === 'map2' ? 'map2' : ilkHaritaId === 'ruh' ? 'ruh' : 'map3';
   let haritaCfg = haritaBul(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
   const adalar = [], karaVeri = [];
@@ -206,7 +206,7 @@ void main(){
   function adalariYukle(hid) {
     yuklemeNesil++;
     const nesil = yuklemeNesil;
-    aktifHaritaId = hid === 'map2' ? 'map2' : hid === 'map3' ? 'map3' : hid === 'ruh' ? 'ruh' : 'map1';
+    aktifHaritaId = hid === 'map1' ? 'map1' : hid === 'map2' ? 'map2' : hid === 'ruh' ? 'ruh' : 'map3';
     haritaCfg = haritaBul(aktifHaritaId);
     oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
     simHaritaSec(aktifHaritaId);
@@ -464,8 +464,8 @@ void main(){
     uniforms: {
       uYari: { value: HARITA_YARI },
       uT: { value: 0 },
-      uRenk: { value: new THREE.Color(aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072) },
-      uDisRenk: { value: new THREE.Color(aktifHaritaId === 'map2' ? 0x051420 : 0x06151b) }
+      uRenk: { value: new THREE.Color(aktifHaritaId === 'ruh' ? 0x8e56ff : aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072) },
+      uDisRenk: { value: new THREE.Color(aktifHaritaId === 'ruh' ? 0x040413 : aktifHaritaId === 'map2' ? 0x051420 : 0x06151b) }
     },
     vertexShader: `varying vec2 vW;
 void main(){
@@ -540,7 +540,7 @@ void main(){
 
   // 3D Liman Giriş Sınırı: Limana giriş çizgisini açık su üzerinde küçük kesikli çizgilerle gösterir (1 draw call, Zero-GC!)
   const limanCizgiMat = new THREE.MeshBasicMaterial({
-    color: aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a,
+    color: aktifHaritaId === 'ruh' ? 0xb47cff : aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a,
     transparent: true,
     opacity: 0.62,
     depthWrite: false,
@@ -622,7 +622,7 @@ void main(){
   });
   return {
     digerHaritayiOnYukle() {
-      adaOnYukle(haritaBul(aktifHaritaId === 'map2' ? 'map1' : 'map2').adaGorsel.map(a => a.url));
+      adaOnYukle(haritaBul(aktifHaritaId === 'map2' ? 'map3' : 'map2').adaGorsel.map(a => a.url));
     },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);

@@ -320,7 +320,7 @@ export function filoPanelKur({ profil, agAl, gorunurKaptanlarAl, digerPanelleriK
       const d = adalar[a.id];
       const benimki = d.sahipFiloId && d.sahipFiloId === yerelFiloId;
       const ayniHarita = a.harita === aktifHarita;
-      const haritaAd = a.harita === 'map2' ? 'Map 2 · Donmuş Kuzey' : 'Map 1 · Unutulmuşların Adası';
+      const haritaAd = a.harita === 'map3' ? 'Map 1 · Santorini' : a.harita === 'map2' ? 'Map 2 · Donmuş Kuzey' : a.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Map 3 · Unutulmuşların Adası';
       return `<div class="fp-liste-kart">
         <div class="fp-liste-ust">
           <span class="fp-liste-arma">${filoArma(d.sahipKisaltma || 'ADA', d.sahipRenk || '#d4a756')}</span>

@@ -60,14 +60,14 @@ export function hasarSapma(baz, rnd = Math.random) {
   return Math.max(1, Math.round(baz * (1 - s + rnd() * (s * 2))));
 }
 // (Rüzgâr 3 Ara 2026'da kaldırıldı: gemi her yöne aynı hızla gider.)
-// Adalar & Başlangıç Limanı doğrudan HARITALAR.map1 (Unutulmuşların Adası · 12 adet 4K ada) üzerinden başlatılır.
+// Adalar & Başlangıç Limanı doğrudan HARITALAR.map3 (1. Durak · Santorini & Ege Suları) üzerinden başlatılır.
 // Asıl piksel-doğru çarpışma shared/adaMaskeleri.js + client/src/render/dunya.js siluetlerinden gelir.
-export const ADALAR = HARITALAR.map1.adalar.map(a => [...a]);
+export const ADALAR = HARITALAR.map3.adalar.map(a => [...a]);
 export const LIMAN = {
-  ada: HARITALAR.map1.liman.ada,
-  baslangic: { ...HARITALAR.map1.liman.baslangic },
-  duvarlar: HARITALAR.map1.liman.duvarlar || [],
-  guvenli: { ...HARITALAR.map1.liman.guvenli }
+  ada: HARITALAR.map3.liman.ada,
+  baslangic: { ...HARITALAR.map3.liman.baslangic },
+  duvarlar: HARITALAR.map3.liman.duvarlar || [],
+  guvenli: { ...HARITALAR.map3.liman.guvenli }
 };
 const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
@@ -87,13 +87,13 @@ export function dalga(x, z, t) {
   return .45 * (.35 * Math.sin(x * .12 + t * 1.1) + .25 * Math.sin(z * .17 + t * 1.4 + x * .05) + .15 * Math.sin((x + z) * .31 + t * 2) + .08 * Math.sin((x - z) * .55 + t * 2.6));
 }
 // Kara testi: harita bazlı siluet çarpışma fonksiyonu + A* önbelleği (çoklu oda eşzamanlı güvenli!)
-let aktifHaritaId = 'map1';
+let aktifHaritaId = 'map3';
 let karaFn = null;
 const karaFnHarita = new Map();
 const hucreOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
 const hucreNpcOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
-let hucreOn = hucreOnHarita.get('map1');
-let hucreNpcOn = hucreNpcOnHarita.get('map1');
+let hucreOn = hucreOnHarita.get('map3');
+let hucreNpcOn = hucreNpcOnHarita.get('map3');
 
 export function aktifHaritaAl() { return aktifHaritaId; }
 export function karaAyarla(fn, haritaId = null) {
@@ -105,8 +105,8 @@ export function karaAyarla(fn, haritaId = null) {
   hucreOnHarita.get(hid).clear();
   hucreNpcOnHarita.get(hid).clear();
 }
-export function simHaritaSec(haritaId = 'map1') {
-  const hid = HARITALAR[haritaId] ? haritaId : 'map1';
+export function simHaritaSec(haritaId = 'map3') {
+  const hid = HARITALAR[haritaId] ? haritaId : 'map3';
   if (hid === aktifHaritaId) return hid;
   aktifHaritaId = hid;
   const h = HARITALAR[hid];
@@ -1165,7 +1165,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   const bolgeli = !E.serbestGez && Number.isFinite(E.evX) && Number.isFinite(E.evZ);
   const merkezX = Number.isFinite(E.gorevX) ? E.gorevX : E.evX;
   const merkezZ = Number.isFinite(E.gorevZ) ? E.gorevZ : E.evZ;
-  const kiskirtildi = (E.saldiriSure || 0) > 0 && !E.ateskesHedef;
+  const savunmaBekle = !!E.savunmaModu && (E.saldiriSure || 0) <= 0;
+  const kiskirtildi = (E.saldiriSure || 0) > 0 && !E.ateskesHedef && !savunmaBekle;
   const takipMax = kiskirtildi
     ? Math.max(E.takipMax || 165, 320)
     : (E.rakipKilit ? Math.max(E.takipMax || 165, 220) : (E.takipMax || 165));
@@ -1231,7 +1232,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
       const minR = Number.isFinite(E.gorevX) ? 34 : (E.minMenzil || 74);
       const maxR = Math.max(minR + 18, Number.isFinite(E.gorevX) ? 88 : (E.maxMenzil || 158));
       const ed = edNow;
-      const bordaYakin = !E.ateskesHedef && (!tasmaAsildi || kiskirtildi) && hedefBolgede && p && p.hp > 0 && !hedefLimanda && ed < (kiskirtildi ? 290 : E.rakipKilit ? 190 : 128);
+      const bordaYakin = !E.ateskesHedef && !savunmaBekle && (!tasmaAsildi || kiskirtildi) && hedefBolgede && p && p.hp > 0 && !hedefLimanda && ed < (kiskirtildi ? 290 : E.rakipKilit ? 190 : 128);
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
       const hedefAci = p ? Math.atan2(E.z - p.z, E.x - p.x) : 0;
       // Hikâyeye uygun sakin dairesel kale devriyesi: gemiler rastgele zikzak çizmez, adanın etrafında düzenli yelken açar!
@@ -1270,7 +1271,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
     } else {
       const kaciyor = E.tip === 'tuccar' && E.hp < E.maxHp;
       const gorusR = (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
-      const agresifTakip = !kaciyor && !E.ateskesHedef && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
+      const agresifTakip = !kaciyor && !E.ateskesHedef && !savunmaBekle && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
       const gorevAktif = !agresifTakip && E.serbestGez && Number.isFinite(E.gorevX) && Number.isFinite(E.gorevZ);
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
       const bolgeOran = Number.isFinite(E.bolgeOran) ? E.bolgeOran : 0.78;
@@ -1340,8 +1341,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.h += tr;
   E.turn = (E.turn || 0) + (tr / Math.max(0.004, dt) - (E.turn || 0)) * (1 - Math.exp(-6 * dt));
   const keskin = Math.abs(da) > 1.55;
-  // NPC_HIZ_C: tüm NPC'ler +%10 daha hızlı (1.3225 × 1.10 = 1.45475, tip oranları korunur)
-  const bazHiz = NPC_HIZ_C * (E.tip === 'tuccar' ? 13.5 : E.tip === 'boss' ? 9.6 : E.tip === 'buyuk' ? 10.6 : E.tip === 'kraken' ? 11.2 : 11.8);
+  // NPC_HIZ_C: tüm NPC'ler +%10 daha hızlı (1.3225 × 1.10 = 1.45475, tip oranları korunur); harita/NPC bazlı hizCarpani desteklenir
+  const npcHizC = Number.isFinite(E.hizCarpani) ? E.hizCarpani : 1;
+  const bazHiz = NPC_HIZ_C * npcHizC * (E.tip === 'tuccar' ? 13.5 : E.tip === 'boss' ? 9.6 : E.tip === 'buyuk' ? 10.6 : E.tip === 'kraken' ? 11.2 : 11.8);
   const yavas = E.yavasSure > 0 ? .55 : 1;
   const hedefHiz = (!w ? 0 : keskin ? .8 : bazHiz * Math.max(.35, 1 - Math.abs(da) / Math.PI * 1.2)) * canHizCarpani(E.hp, E.maxHp) * yavas;
   E.v += (hedefHiz - E.v) * Math.min(1, dt * 2.2);
@@ -1363,7 +1365,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random) {
   E.cd = (Number.isFinite(E.cd) ? E.cd : 0) - dt;
   const ed = p ? Math.hypot(p.x - E.x, p.z - E.z) : 999;
   const menzil = E.tip === 'boss' ? 160 : E.tip === 'buyuk' ? 108 : E.tip === 'kraken' ? 68 : 104;
-  const aileAtesIzin = !E.ateskesHedef;
+  const aileAtesIzin = !E.ateskesHedef && !savunmaBekle;
   const temelUygun = aileAtesIzin && (!tasmaAsildi || kiskirtildi) && hedefBolgede && !!p && p.hp > 0 && !hedefLimanda && !limanIcindeNpc && ed > 3;
   const uygun = temelUygun && ed < menzil;
   const uygunAtis = temelUygun && ed < menzil + 12;

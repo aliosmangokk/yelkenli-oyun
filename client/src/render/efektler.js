@@ -354,10 +354,13 @@ export function efektlerKur(S) {
   }
 
   // 3-B: Kesintisiz 3D Kurdele Arka İz Sistemi (Tek paylaşımlı ShaderMaterial → yeni gemi ekrana girince 0 shader derleme donması!)
+  let biyoModu = false;
   const KURDELE_MAT = new THREE.ShaderMaterial({
     uniforms: {
       uMap: { value: KURDELE_DOKU },
       uColor: { value: new THREE.Color(.78, .97, 1.0) },
+      uBiyo: { value: 0.0 },
+      uZaman: { value: 0.0 },
     },
     vertexShader: `
       attribute float aAlpha;
@@ -372,13 +375,26 @@ export function efektlerKur(S) {
     fragmentShader: `
       uniform sampler2D uMap;
       uniform vec3 uColor;
+      uniform float uBiyo;
+      uniform float uZaman;
       varying vec2 vUv;
       varying float vAlpha;
       void main() {
         vec4 tex = texture2D(uMap, vUv);
         float a = tex.a * vAlpha;
         if (a < 0.004) discard;
-        gl_FragColor = vec4(tex.rgb * uColor, a);
+        vec3 baseCol = tex.rgb * uColor;
+        if (uBiyo > 0.01) {
+          float dalga = 0.5 + 0.5 * sin(vUv.y * 14.0 - uZaman * 3.2 + vUv.x * 5.0);
+          float kenar = smoothstep(0.05, 0.45, 1.0 - abs(vUv.x - 0.5) * 2.0);
+          vec3 safir = vec3(0.14, 0.76, 1.00);
+          vec3 mor   = vec3(0.58, 0.22, 0.98);
+          vec3 biyoCol = mix(safir, mor, smoothstep(0.18, 0.85, vUv.y * 0.72 + dalga * 0.32));
+          float parilti = 0.82 + 0.48 * pow(dalga, 2.2) * kenar;
+          baseCol = mix(baseCol, biyoCol * (1.18 * parilti), uBiyo);
+          a = min(1.0, a * (1.0 + uBiyo * 0.25));
+        }
+        gl_FragColor = vec4(baseCol, a);
       }
     `,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -644,6 +660,10 @@ export function efektlerKur(S) {
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
     puf, puf2, iz, izSerit, suHalkasi, kurdeleGizle,
+    biyoModuAyarla(aktif) {
+      biyoModu = !!aktif;
+      KURDELE_MAT.uniforms.uBiyo.value = biyoModu ? 1.0 : 0.0;
+    },
     get istatistik() {
       return {
         parcacikDrawCalls: pKovalar.reduce((s, b) => s + (b.mesh.count > 0 ? 1 : 0), 0),
@@ -674,6 +694,7 @@ export function efektlerKur(S) {
           suHattiMesh.visible = false;
         }
       }
+      if (biyoModu) KURDELE_MAT.uniforms.uZaman.value = t;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
       // Sinematik Pruva Köpüğü (Bow Spray — Zero-GC, 0 ekstra draw call): geminin burnu suyu yararken yanlara ince beyaz köpük & serpinti açar!
       if (s.hp > 0 && (s.v || 0) > 2.2) {
@@ -687,7 +708,16 @@ export function efektlerKur(S) {
             const yx = bx + sx * yan * (.95 * olcek), yz = bz + sz * yan * (.95 * olcek);
             const dvx = sx * yan * (2.2 + hizK * 2.4) - c * (1.2 + hizK * 1.4);
             const dvz = sz * yan * (2.2 + hizK * 2.4) - sn * (1.2 + hizK * 1.4);
-            iz(yx, yz, dvx, dvz, (1.15 + hizK * .7) * olcek, .52 + hizK * .22, .34 + hizK * .16, 1.35);
+            if (biyoModu) {
+              puf2({
+                x: yx, y: h0 + .28, z: yz, vx: dvx * .45, vy: .18, vz: dvz * .45,
+                tile: T_YUMUSAK, c: yan < 0 ? 0x2ec8ff : 0x9b4dff, c2: 0x3b1898,
+                s: (.72 + hizK * .45) * olcek, s2: (1.8 + hizK * .85) * olcek,
+                L: .62 + hizK * .25, o: .55, add: true, egri: 0
+              });
+            } else {
+              iz(yx, yz, dvx, dvz, (1.15 + hizK * .7) * olcek, .52 + hizK * .22, .34 + hizK * .16, 1.35);
+            }
           }
           if (oyuncuMu && hizK > .48 && R() < .55) {
             const yan = R() < .5 ? -1 : 1;
@@ -698,8 +728,12 @@ export function efektlerKur(S) {
               vx: sx * yan * (3.2 + R() * 2.4) + c * (s.v * .35),
               vy: 1.5 + R() * 1.6 * hizK,
               vz: sz * yan * (3.2 + R() * 2.4) + sn * (s.v * .35),
-              tile: T_YUMUSAK, c: 0xf0fcff, s: (.48 + R() * .32) * olcek, s2: (1.05 + R() * .4) * olcek,
-              L: .34 + R() * .16, g: .85, o: .52, egri: 0
+              tile: T_YUMUSAK,
+              c: biyoModu ? (R() < .55 ? 0x52dcff : 0xb366ff) : 0xf0fcff,
+              c2: biyoModu ? 0x4c1d95 : undefined,
+              s: (.48 + R() * .32) * olcek, s2: (1.05 + R() * .4) * olcek,
+              L: biyoModu ? .52 + R() * .22 : .34 + R() * .16, g: .85,
+              o: biyoModu ? .68 : .52, add: biyoModu, egri: 0
             });
           }
         }

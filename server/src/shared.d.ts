@@ -384,12 +384,17 @@ declare module "*shared/aileler.js" {
 
 declare module "*shared/skiller.js" {
   export const MAX_KP: number;
+  export const TOPLAM_YETENEK_KRISTAL: number;
+  export const RUH_KRISTAL_YETENEK_BEDEL: Record<number, number[]>;
   export const RESPEC_UCRETSIZ_SV: number;
   export const RESPEC_UCRET_ALTIN: number;
   export const KADEME_SART: Record<number, number>;
-  export function kaptanlikPuaniHesapla(seviye?: number, aileKesilen?: Record<string, number> | null): number;
-  export function skillAgaciDogrula(ham: any, maxPuan?: number, seviye?: number): Record<string, number>;
-  export function skillStatHesapla(skiller?: Record<string, number>): Record<string, any>;
+  export function kaptanlikPuaniHesapla(): number;
+  export function skillKristalBedel(id: string, mevcutSv?: number): number;
+  export function harcananKristal(skiller?: Record<string, number | string>): number;
+  export function aktifMuhurBul(skiller?: Record<string, number | string>): string;
+  export function skillAgaciDogrula(ham: any, maxPuan?: number): Record<string, number | string>;
+  export function skillStatHesapla(skiller?: Record<string, number | string>): Record<string, any>;
   export function skillAtisModuUygula(mod?: 'v1' | 'v2'): void;
 }
 

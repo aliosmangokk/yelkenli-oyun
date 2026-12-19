@@ -432,22 +432,88 @@ export function biyoAtmosferKur(S, { kutsalAgacMerkez = { x: 0, z: -260 } } = {}
   sporPoints.renderOrder = 5;
   S.add(sporPoints);
 
+  // ===========================================================================
+  // 4) KUTSAL AĞAÇ MOR SPOR SÜTUNU (Liman Nirengi · 1 Draw Call · Zero-GC)
+  // Ana Kutsal Ağaç'ın tepesinden göğe ağır ağır helezon çizerek yükselen yarı-saydam ruh sporları
+  // ===========================================================================
+  const SUTUN_ADET = 140;
+  const stPos = new Float32Array(SUTUN_ADET * 3);
+  const stBilgi = new Float32Array(SUTUN_ADET * 4);
+  for (let i = 0; i < SUTUN_ADET; i++) {
+    stPos[i * 3]     = kutsalAgacMerkez.x;
+    stPos[i * 3 + 1] = 8.0;
+    stPos[i * 3 + 2] = kutsalAgacMerkez.z;
+    stBilgi[i * 4]     = Math.random();                  // başlangıç fazı (0..1 yükseklik döngüsü)
+    stBilgi[i * 4 + 1] = Math.random() * Math.PI * 2.0;  // helezon açısı
+    stBilgi[i * 4 + 2] = 4.5 + Math.random() * 17.0;     // taban yarıçapı (ağaç tacı çevresi)
+    stBilgi[i * 4 + 3] = Math.random();                  // safir <-> imparator moru tonu
+  }
+  const sutunGeo = new THREE.BufferGeometry();
+  sutunGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3));
+  sutunGeo.setAttribute('aBilgi', new THREE.BufferAttribute(stBilgi, 4));
+  const sutunMat = new THREE.ShaderMaterial({
+    uniforms: { uZaman: { value: 0 }, uogunluk: { value: 1.0 } },
+    vertexShader: /* glsl */`
+      uniform float uZaman;
+      uniform float uogunluk;
+      attribute vec4 aBilgi;
+      varying float vAlpha;
+      varying float vTon;
+      void main(){
+        float h = fract(aBilgi.x + uZaman * 0.055);
+        float aci = aBilgi.y + uZaman * 0.42 + h * 3.4;
+        float r = aBilgi.z * (1.0 - h * 0.62) + sin(uZaman * 0.8 + aBilgi.y) * 1.4;
+        vec3 p = position + vec3(cos(aci) * r, h * 86.0, sin(aci) * r);
+        float zarf = smoothstep(0.0, 0.14, h) * (1.0 - smoothstep(0.62, 1.0, h));
+        vAlpha = zarf * (0.45 + 0.55 * sin(uZaman * 2.2 + aBilgi.y * 3.0) * 0.5 + 0.25) * uogunluk;
+        vTon = aBilgi.w;
+        vec4 mv = viewMatrix * vec4(p, 1.0);
+        gl_PointSize = (2.1 + (1.0 - h) * 2.2) * 280.0 / max(1.0, -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      varying float vAlpha;
+      varying float vTon;
+      void main(){
+        if (vAlpha < 0.01) discard;
+        vec2 d = gl_PointCoord - 0.5;
+        float r = length(d);
+        if (r > 0.5) discard;
+        float h = pow(1.0 - r * 2.0, 2.1);
+        vec3 mor   = vec3(0.54, 0.16, 0.98);
+        vec3 safir = vec3(0.18, 0.72, 1.00);
+        vec3 col = mix(mor, safir, smoothstep(0.65, 0.95, vTon));
+        gl_FragColor = vec4(col * h * vAlpha * 0.85, 1.0);
+      }`,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false
+  });
+  const sutunPoints = new THREE.Points(sutunGeo, sutunMat);
+  sutunPoints.frustumCulled = false;
+  sutunPoints.renderOrder = 6;
+  S.add(sutunPoints);
+
   return {
     gorunurAyarla(v) {
       const a = !!v;
       jellyMesh.visible = a;
       sporPoints.visible = a;
+      sutunPoints.visible = a;
     },
     yogunlukAyarla(oran) {
       const k = Math.max(0, Math.min(1, oran));
       jellyMat.uniforms.uogunluk.value = k;
       sporMat.uniforms.uogunluk.value = k;
+      sutunMat.uniforms.uogunluk.value = k;
     },
     guncelle(t, ox, oz) {
       jellyMat.uniforms.uZaman.value = t;
       jellyMat.uniforms.uOyuncu.value.set(ox, oz);
       sporMat.uniforms.uZaman.value = t;
       sporMat.uniforms.uOyuncu.value.set(ox, oz);
+      sutunMat.uniforms.uZaman.value = t;
     }
   };
 }

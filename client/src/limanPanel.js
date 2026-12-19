@@ -27,6 +27,7 @@ const AMBLEM = {
 const PORTRE = {
   demirci: { src: '/liman-portre/demirci.webp', yuz: '50% 12%' },
   tuccar: { src: '/liman-portre/tuccar.webp', yuz: '44.5% 26%' },
+  depocu: { src: '/liman-portre/depocu.webp', yuz: '45% 24%' },
   rodrigo: { src: '/yemin-ikon/amiral_rodrigo.webp', yuz: '44.5% 29%' }
 };
 const halkaHTML = k => {
@@ -44,7 +45,7 @@ const LIMAN_KISILERI = {
       { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 54.5, y: 21, portre: 'rodrigo' },
       { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 56, y: 44, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72 },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54 }
     ]
   },
@@ -54,17 +55,26 @@ const LIMAN_KISILERI = {
       { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 21, y: 26, portre: 'magnus' },
       { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 47, y: 42, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74 },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58 }
     ]
   },
   map3: {
-    oran: 5783 / 2542,
+    oran: 4096 / 1800,
     kisiler: [
       { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 48, y: 38, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56 },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58 }
+    ]
+  },
+  ruh: {
+    oran: 3037 / 1947,
+    kisiler: [
+      { id: 'tuccar', ad: 'Tüccar', is: 'Alım · Satım', x: 25, y: 56, portre: 'tuccar' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 74, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72 },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' }
     ]
   }
 };
@@ -275,18 +285,22 @@ export function limanPanelKur({ marketAc, tuccarVitrin,
     const hid = aktifHaritaAl();
     const map2 = hid === 'map2';
     const map3 = hid === 'map3';
-    noktalariCiz(map2 ? 'map2' : map3 ? 'map3' : 'map1');
+    const ruh = hid === 'ruh';
+    overlay?.classList.toggle('ruh-liman', ruh);
+    noktalariCiz(ruh ? 'ruh' : map2 ? 'map2' : map3 ? 'map3' : 'map1');
     if (bgImg) {
-      const yeniSrc = map2
-        ? '/map2/liman1_buzul_tersanesi.webp'
-        : map3
-          ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
-          : '/unutulmuslar/flow4k/flow_l_kita.webp';
+      const yeniSrc = ruh
+        ? '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp'
+        : map2
+          ? '/map2/liman1_buzul_tersanesi.webp'
+          : map3
+            ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
+            : '/unutulmuslar/flow4k/flow_l_kita.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
-    if (armaEl) armaEl.textContent = map2 ? '❄️' : map3 ? '🏛️' : '⚓';
-    if (adEl) adEl.textContent = map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Kaldera Tersanesi' : 'Başkent Tersanesi Limanı';
-    if (altEl) altEl.textContent = map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Ege Suları Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
+    if (armaEl) armaEl.textContent = ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
+    if (adEl) adEl.textContent = ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Kaldera Tersanesi' : 'Başkent Tersanesi Limanı';
+    if (altEl) altEl.textContent = ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Ege Suları Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }
 
   function ciz() {

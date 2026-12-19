@@ -268,7 +268,7 @@ export function kaptanKartModallariKur({
         ? siseler.map(item => {
             const b = SISE_BY_ID[item.id];
             if (!b) return '';
-            const haritaAd = b.harita === 'map2' ? 'Map 2 · Donmuş Kuzey Fiyordu' : 'Map 1 · Unutulmuşların Adası';
+            const haritaAd = b.harita === 'map3' ? 'Map 1 · Santorini & Ege' : b.harita === 'map2' ? 'Map 2 · Donmuş Kuzey Fiyordu' : b.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Map 3 · Unutulmuşların Adası';
             return `<div style="text-align:left;padding:12px 14px;border-radius:6px;background:rgba(16,12,9,.90);border:1px solid rgba(235,192,102,.44);display:flex;gap:13px;align-items:center">
               <img src="/muhurlu-sise.webp" alt="Mühürlü Şişe" style="width:68px;height:68px;border-radius:6px;object-fit:cover;border:1.5px solid #d8ab54;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,.75)">
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">

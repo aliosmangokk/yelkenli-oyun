@@ -70,6 +70,7 @@ export function aileItibarGuncelle(mevcut, kesilenAileId, kademe = 1) {
 // İki tarafta da 50 itibara ulaşıncaya kadar (veya o aile dost/tarafsızken) NPC kendiliğinden ateş açmaz!
 export function aileNpcAtesAcabilirMi(aileId, itibarObj, saldiriSure = 0) {
   if ((saldiriSure || 0) > 0) return true; // Oyuncu ilk ateş açtıysa her zaman karşılık verir!
+  if (aileId === 'santorini_filo') return false; // Santorini NPC'leri savunma modunda: oyuncu sıkmadan saldırmaz!
   if (aileId !== 'lotus' && aileId !== 'kizilbas') return true;
   const it = aileItibarTemizle(itibarObj);
   if (Math.abs(it.lotus) < AILE_ITIBAR_ATESKES_ESIK && Math.abs(it.kizilbas) < AILE_ITIBAR_ATESKES_ESIK) {

@@ -1,11 +1,13 @@
 // Batık İmparatorluk — 25 Yeteneklik Kaptanlık & Sancak Kodeksi (Sunucu + İstemci Ortak Motoru)
-// · 4 Korsan Doktrini × 6 Yetenek + 1 Merkez Kök (0) = Tam 25 Yetenek
-// · Maksimum 22 Kaptanlık Puanı (KP): Sv.2–20 arası 19 KP + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 KP)
-// · Tüm ağaçta yalnızca 1 adet Efsanevi Mühür (Kademe 4) açılabilir; Zırh Delme & Can Çalma küresel tavanı %9!
+// · 4 Korsan Doktrini × 6 Yetenek (dal başı 15 kademe) = Toplam 60 Kademe · Yalnızca Ruh Kristali ile açılır (Tam 35.000 Ruh Kristali)
+// · 4 Efsanevi Zirve Mühür'ün hepsi açılabilir; savaşta aynı anda yalnızca 1 tanesi aktif seçilir!
 
 import { v2SpaceAktifMi, V1_SKILL_YAMA, V2_SKILL_YAMA } from './atisMekanik.js';
+import { RUH_KRISTAL_YETENEK_BEDEL } from './npc/ruhFilo.js';
 
-export const MAX_KP = 22;
+export { RUH_KRISTAL_YETENEK_BEDEL };
+export const MAX_KP = 60;
+export const TOPLAM_YETENEK_KRISTAL = 35000;
 export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
 export const KADEME_SART = { 0: 0, 1: 0, 2: 4, 3: 8, 4: 11 };
@@ -243,17 +245,29 @@ export function skillAtisModuUygula(mod = 'v2') {
   }
 }
 
-// Kaptan seviyesi (Sv.2..20 = 19 Yetenek Puanı) + 3 Korsan Ailesi ★★★ Ölüm Fermanı (+3 Puan) = Maks 22 Yetenek Puanı (+16 Top Kaptan Geliştirme'ye taşındı!)
-export function kaptanlikPuaniHesapla(seviye = 1, aileKesilen = null) {
-  const sv = Math.max(1, Math.floor(Number(seviye) || 1));
-  const svKp = Math.max(0, Math.min(19, sv - 1));
-  let aileKp = 0;
-  if (aileKesilen && typeof aileKesilen === 'object') {
-    for (const id of ['lotus', 'uzak_dogu', 'kizilbas']) {
-      if ((Number(aileKesilen[id]) || 0) >= 18) aileKp++;
-    }
+// Yetenek ağacı yalnızca Ruh Kristali ile açılır (seviye / aile fermanı şartı yok · 4 dal × 15 = 60 kademe · Tam 35.000 Ruh Kristali)
+export function kaptanlikPuaniHesapla() {
+  return MAX_KP;
+}
+
+export function skillKristalBedel(id, mevcutSv = 0) {
+  const s = SKILL_BY_ID[id];
+  if (!s || s.id === '0' || s.id === '0-B') return 0;
+  const cur = Math.max(0, Math.floor(Number(mevcutSv) || 0));
+  if (cur >= s.max) return 0;
+  const liste = RUH_KRISTAL_YETENEK_BEDEL[s.kademe];
+  return Array.isArray(liste) ? (Number(liste[cur]) || 0) : 0;
+}
+
+export function harcananKristal(skiller) {
+  if (!skiller || typeof skiller !== 'object') return 0;
+  let toplam = 0;
+  for (const s of SKILL_LISTE) {
+    if (s.id === '0' || s.id === '0-B') continue;
+    const r = Math.max(0, Math.min(s.max, Math.floor(Number(skiller[s.id]) || 0)));
+    for (let i = 0; i < r; i++) toplam += skillKristalBedel(s.id, i);
   }
-  return Math.min(MAX_KP, svKp + aileKp);
+  return toplam;
 }
 
 export function harcananKp(skiller) {
@@ -277,7 +291,9 @@ export function dalPuanHesapla(skiller, dalId, maxKademe = 4) {
 }
 
 export function aktifMuhurBul(skiller) {
-  if (!skiller) return '';
+  if (!skiller || typeof skiller !== 'object') return '';
+  const secili = typeof skiller.aktifMuhur === 'string' ? skiller.aktifMuhur : '';
+  if (secili && SKILL_BY_ID[secili]?.muhur && (Number(skiller[secili]) || 0) > 0) return secili;
   for (const dal of SKILL_DALLARI) {
     for (const s of dal.skiller) {
       if (s.muhur && (Number(skiller[s.id]) || 0) > 0) return s.id;
@@ -286,14 +302,13 @@ export function aktifMuhurBul(skiller) {
   return '';
 }
 
-// Sunucu-yetkili hile korumalı doğrulama: kademe şartı, 1 Mühür kuralı ve maxKP üst sınırını kesin uygular.
-export function skillAgaciDogrula(ham, maxPuan = MAX_KP, seviye = 20) {
+// Sunucu-yetkili hile korumalı doğrulama: dal içi kademe şartı, 0..max sınırı ve tek aktif Zirve Mühür seçimi uygular.
+export function skillAgaciDogrula(ham, maxPuan = MAX_KP) {
   const temiz = { '0': 1 };
-  const limit = Math.max(0, Math.min(MAX_KP, Math.floor(Number(maxPuan) || 0)));
+  const limit = Math.max(0, Math.min(MAX_KP, Math.floor(Number(maxPuan) || MAX_KP)));
   if (!ham || typeof ham !== 'object') return temiz;
 
   let kalan = limit;
-  let muhurAlindi = false;
 
   // 0-B Ağır Borda Donanımı Kaptan Geliştirme'ye taşındı (Maks. 80 Top tek kaynak!)
   for (const dal of SKILL_DALLARI) {
@@ -304,19 +319,24 @@ export function skillAgaciDogrula(ham, maxPuan = MAX_KP, seviye = 20) {
       let kademeToplam = 0;
       for (const s of kademeSkilleri) {
         if (kalan <= 0) break;
-        if (s.muhur && (muhurAlindi || seviye < 15)) continue;
         const istek = Math.max(0, Math.min(s.max, Math.floor(Number(ham[s.id]) || 0)));
         const ver = Math.min(istek, kalan);
         if (ver > 0) {
           temiz[s.id] = ver;
           kalan -= ver;
           kademeToplam += ver;
-          if (s.muhur) muhurAlindi = true;
         }
       }
       dalOnceki += kademeToplam;
     }
   }
+
+  const istenenMuhur = typeof ham.aktifMuhur === 'string' ? ham.aktifMuhur : '';
+  const aktifM = (istenenMuhur && SKILL_BY_ID[istenenMuhur]?.muhur && (temiz[istenenMuhur] || 0) > 0)
+    ? istenenMuhur
+    : aktifMuhurBul(temiz);
+  if (aktifM) temiz.aktifMuhur = aktifM;
+
   return temiz;
 }
 
@@ -329,7 +349,7 @@ export function skillStatHesapla(skiller = {}) {
   const rIII1 = g('III-1'), rIII2 = g('III-2'), rIII3 = g('III-3'), rIII4 = g('III-4'), rIII5 = g('III-5'), rIII6 = g('III-6');
   const rIV1 = g('IV-1'), rIV2 = g('IV-2'), rIV3 = g('IV-3'), rIV4 = g('IV-4'), rIV5 = g('IV-5'), rIV6 = g('IV-6');
 
-  const muhur = rI6 ? 'I-6' : rII6 ? 'II-6' : rIII6 ? 'III-6' : rIV6 ? 'IV-6' : '';
+  const muhur = aktifMuhurBul(skiller);
   const v2 = v2SpaceAktifMi();
 
   return {

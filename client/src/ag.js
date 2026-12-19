@@ -135,7 +135,7 @@ export function agKur({
       const kuzeyBildir = () => {
         if (!gecerliMi()) return;
         kuzeyDurumGeldi?.({
-          harita: r.state.harita || 'map1',
+          harita: r.state.harita || 'map3',
           tipiAktif: !!r.state.tipiAktif,
           auroraAktif: !!r.state.auroraAktif,
           buzTaciSahip: r.state.buzTaciSahip || ''
