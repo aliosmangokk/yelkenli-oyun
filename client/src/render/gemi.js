@@ -621,7 +621,7 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
 
   govdeGrup.children.forEach(ch => { if (!ch.userData?.glbModel) ch.visible = false; });
   govdeGrup.add(sar);
-  if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark, glbOpt.ton);
+  if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark, glbOpt.ton, glbOpt.boyut);
   govdeGrup.userData.sharkTon = glbOpt.ton || null;
   glbBoyaUygula(govdeGrup, boya || (govdeGrup === aktifAnaGlb ? aktifAnaBoya : null));
 }

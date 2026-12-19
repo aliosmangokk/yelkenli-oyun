@@ -141,8 +141,13 @@ const SHARK_YELKEN = {
   7: { ad: 'Derin Çene', derin: true, arma: { kesim: 'duz', egimDeg: 6 } }
 };
 const SHARK_TON = { gece: 'Gece', buzul: 'Buzul' }; // gövde ve top renk geçişi (client/src/render/sharkTon.js)
+// Gövdeyi ve direklerin oturduğu noktaları birlikte büyütür; yelken boyu ve oyun sayıları aynı kalır
+const sharkBoyut = (g, k) => ({
+  ...g, glbGovde: { ...g.glbGovde, boyut: k, hedefBoy: g.glbGovde.hedefBoy * k, suY: g.glbGovde.suY * k, kaymaX: g.glbGovde.kaymaX * k },
+  arma: Object.fromEntries(Object.entries(g.arma).map(([ad, v]) => [ad, v * k]))
+});
 const sharkGemi = (surum, no, ton = null, ek = '') => {
-  const g = SHARK_GOVDE[surum], y = SHARK_YELKEN[no], S = surum.toUpperCase();
+  const g = ton ? sharkBoyut(SHARK_GOVDE[surum], 1.1) : SHARK_GOVDE[surum], y = SHARK_YELKEN[no], S = surum.toUpperCase();
   return {
     id: `shark_${surum}_${no}${ek}`, ad: `Shark ${S} · ${no} ${y.ad}${ton ? ' ' + SHARK_TON[ton] : ''}`, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1,

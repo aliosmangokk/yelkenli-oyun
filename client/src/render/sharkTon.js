@@ -4,11 +4,11 @@ import * as THREE from 'three';
 // Her durak [baş, orta, kıç]; koyu/orta/acik: yüzeyin gölge, yüz ve kenar rengi. top: namlu gövdesi ve bileziği
 export const SHARK_TONLARI = {
   gece: {
-    koyu: ['#0a2233', '#060d16', '#020408'], orta: ['#1d5678', '#1b3a52', '#0c1622'], acik: ['#4f94b4', '#9ee2fc', '#7cd2fa'],
+    koyu: ['#0a2233', '#060d16', '#020408'], orta: ['#4d9abf', '#1b3a52', '#0c1622'], acik: ['#b0e2f5', '#9ee2fc', '#7cd2fa'],
     guc: [.9, .92, .96], top: ['#020407', '#142230', '#86dcfa']
   },
   buzul: {
-    koyu: ['#0c304a', '#0a2c48', '#082038'], orta: ['#256a93', '#2c80b4', '#1a5f94'], acik: ['#5ca5c6', '#8ad8f4', '#78d6ff'],
+    koyu: ['#0c304a', '#0a2c48', '#082038'], orta: ['#55a6cc', '#2c80b4', '#1a5f94'], acik: ['#b8e8fa', '#8ad8f4', '#78d6ff'],
     guc: [.9, .9, .92], top: ['#08243c', '#2f7cae', '#a4e6fa']
   }
 };
@@ -23,7 +23,7 @@ export function sharkTonMalzeme(kaynak, tonAd, konum, topMu = '0.') {
   if (ONBELLEK.has(anahtar)) return ONBELLEK.get(anahtar);
   const m = kaynak.clone(), once = kaynak.userData?.ozelYama ? kaynak : null;
   m.userData = { ...m.userData, ozelYama: true };
-  m.customProgramCacheKey = () => 'shark-ton-8' + konum + (once ? once.customProgramCacheKey() : '');
+  m.customProgramCacheKey = () => 'shark-ton-10' + konum + (once ? once.customProgramCacheKey() : '');
   const U = { uTKoyu: { value: dizi(t.koyu) }, uTOrta: { value: dizi(t.orta) }, uTAcik: { value: dizi(t.acik) }, uTTop: { value: dizi(t.top) }, uTGuc: { value: new THREE.Vector3(...t.guc) } };
   m.onBeforeCompile = s => {
     once?.onBeforeCompile(s);
@@ -49,7 +49,7 @@ export function sharkTonMalzeme(kaynak, tonAd, konum, topMu = '0.') {
       .replace('#include <alphamap_fragment>', kaynak.map ? '#include <alphamap_fragment>' : `diffuseColor.rgb = tonVer(diffuseColor.rgb, vTonK, ${topMu}) * tonHasar;\n#include <alphamap_fragment>`)
       // Işık resmi burada okunur ve tonlanır; asıl include boşalır ama yeri kalır: hasar közü ondan sonra eklenir, mavileşmez
       .replace('#include <emissivemap_fragment>', `${THREE.ShaderChunk.emissivemap_fragment}
-        totalEmissiveRadiance = mix(totalEmissiveRadiance, tonVer(totalEmissiveRadiance, vTonK, 0.) * smoothstep(0., .12, dot(totalEmissiveRadiance, vec3(.33))), .8) * mix(.6, 1., smoothstep(.1, .4, vTonK)); // başta ışık kısık: detay beyaza boğulmaz
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, tonVer(totalEmissiveRadiance, vTonK, 0.) * smoothstep(0., .12, dot(totalEmissiveRadiance, vec3(.33))), .8) * mix(.7, 1., smoothstep(.1, .4, vTonK)); // başta ışık kısık: detay beyaza boğulmaz
         #undef USE_EMISSIVEMAP
         #include <emissivemap_fragment>`);
   };
