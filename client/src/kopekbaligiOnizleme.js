@@ -10,6 +10,8 @@ import { kopekYelkenTak } from './render/kopekYelken.js';
 import { kopekSusTak } from './render/kopekSus.js';
 import { kopekKicTak } from './render/kopekKic.js';
 import { avciYelkenTak } from './render/kopekAvciYelken.js';
+import { icegardYelkenKur } from './render/kopekIcegardYelken.js';
+import { derinYelkenKur } from './render/kopekDerinYelken.js';
 import { KOPEKBALIGI_GEMILERI, KOPEKBALIGI_YELKENLERI, AVCI_TAKIMLARI } from './kopekbaligiVeri.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 
@@ -31,7 +33,9 @@ const KIYAS = ['sis_hayaleti_amiral', 'lotus_ozel', 'suikastci', 'altin_kartal_v
 });
 const filo = [...KOPEKBALIGI_GEMILERI, ...AVCI_TAKIMLARI].map((v, i) => {
   const gemi = gemiYap({ prototip: true, glbGovde: v.glbGovde, arma: v.arma, ...v.yelken });
-  if (v.avci) avciYelkenTak(gemi, v.desen, v.yalnizAna);
+  if (v.derin) derinYelkenKur(gemi, v.kic);
+  else if (v.icegard) icegardYelkenKur(gemi, v.kic);
+  else if (v.avci) avciYelkenTak(gemi, v.desen, v.yalnizAna);
   const s = yeniGemi({ maxHp: 1750, gemiOlcek: 1.22, v: 9 });
   gemi.grup.scale.setScalar(1.22);
   const kap3 = new THREE.Group(); kap3.add(gemi.grup); o.S.add(kap3); // gemiPoz görünürlüğü yönettiği için gizleme bu kaptan
@@ -79,15 +83,16 @@ function dugmeler(id, secenek) {
 }
 function uygula() {
   yelkenBoya();
-  for (const k of KIYAS) k.kap3.visible = durum.gemi === 'kiyas';
+  const kiyasMi = durum.gemi === 'kiyas' || durum.gemi === 'kiyas_v3';
+  for (const k of KIYAS) k.kap3.visible = kiyasMi;
   for (const f of filo) {
-    f.kap3.visible = (durum.gemi === 'hepsi' && !f.v.avci) || (durum.gemi === 'avci' && !!f.v.avci) || durum.gemi === f.v.id || (durum.gemi === 'kiyas' && f.v.id === 'c');
+    f.kap3.visible = (durum.gemi === 'hepsi' && !f.v.avci) || (durum.gemi === 'avci' && !!f.v.avci) || durum.gemi === f.v.id || (durum.gemi === 'kiyas' && f.v.id === 'c') || (durum.gemi === 'kiyas_v3' && f.v.id === 'd6');
     f.kor?.ac(durum.isik === 'acik');
     f.sus?.sec(durum.sus, durum.isik === 'acik');
     renkUygula(f);
   }
 }
-dugmeler('gemi', [['hepsi', 'Hepsi'], ...filo.map(f => [f.v.id, f.v.ad]), ['avci', '5 yelken yan yana'], ['kiyas', 'Boyut kıyası']]);
+dugmeler('gemi', [['hepsi', 'Hepsi'], ...filo.map(f => [f.v.id, f.v.ad]), ['avci', '7 yelken yan yana'], ['kiyas_v3', 'Boyut kıyası · V3'], ['kiyas', 'Boyut kıyası · C']]);
 dugmeler('kamera', [[52, 'Detay'], [120, 'Oyun · Yakın'], [270, 'Oyun · Uzak']]);
 dugmeler('yon', [['don', 'Dönerek'], ['sag', 'Sağa'], ['bana', 'Bize doğru'], ['uzak', 'Uzağa'], ['yan', 'Tam yandan'], ['ust', 'Tam üstten'], ['on', 'Tam önden'], ['arka', 'Tam arkadan']]);
 dugmeler('yelken', KOPEKBALIGI_YELKENLERI);
@@ -113,12 +118,12 @@ requestAnimationFrame(function don(t) {
     // Gemiler yerinde süzülür: kamera sabit kalsın diye yan yana dizilir
     const ara = 44;
     s.x = tek ? 0 : (f.i - 1) * (durum.yon === 'on' ? 0 : ara); s.z = !tek && durum.yon === 'on' ? (f.i - 1) * 26 : 0;
-    if (durum.gemi === 'avci' && f.v.avci) { const k = f.i - KOPEKBALIGI_GEMILERI.length; s.x = k < 3 ? (k - 1) * 40 : (k - 3.5) * 40; s.z = k < 3 ? -24 : 30; }
+    if (durum.gemi === 'avci' && f.v.avci) { const k = f.i - KOPEKBALIGI_GEMILERI.length; s.x = k < 3 ? (k - 1) * 48 : (k - 4.5) * 40; s.z = k < 3 ? -28 : 34; }
     gemiPoz(f.gemi.grup, s, T, false, dt);
     if (duz) { f.gemi.grup.rotation.set(0, 0, 0); f.gemi.grup.position.y = -.9; }
     f.kor?.guncelle(T, f.i * 1.7); f.sus?.guncelle(T, f.i * 1.7);
   }
-  if (durum.gemi === 'kiyas') KIYAS.forEach((k, i) => {
+  if (durum.gemi === 'kiyas' || durum.gemi === 'kiyas_v3') KIYAS.forEach((k, i) => {
     const s = k.s; s.v = 9; s.turn = 0; s.h = filo[2].s.h;
     s.x = [-84, -42, 42, 84][i]; s.z = 0;
     if (durum.yon === 'on') { s.x = 0; s.z = [-48, -24, 24, 48][i]; }

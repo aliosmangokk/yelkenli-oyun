@@ -1,4 +1,4 @@
-// Dövme Zırh gemisinin avcı yelken takımları (önizleme): her takım kendi kumaşını taşır, oyunun ortak yelken malzemesine dokunmaz.
+// Dövme Zırh gemisinin 1-5 avcı yelken takımları (önizleme): her takım kendi kumaşını taşır, oyunun ortak yelken malzemesine dokunmaz.
 import * as THREE from 'three';
 
 const yukle = new THREE.TextureLoader();
@@ -20,7 +20,7 @@ function anaAyir(o) {
   const g = o.geometry, p = g.attributes.position, n = g.index ? g.index.count : p.count, ix = g.index ? g.index.array : null, ana = [], yan = [];
   for (let i = 0; i < n; i += 3) {
     const t = ix ? [ix[i], ix[i + 1], ix[i + 2]] : [i, i + 1, i + 2];
-    const x = t.reduce((a, k) => a + p.getX(k) + .12 * (p.getY(k) - 3.3), 0) / 3; // geriye yatıklık çıkarılır
+    const x = t.reduce((a, k) => a + p.getX(k) + .12 * (p.getY(k) - 3.3), 0) / 3;
     (x > -2 && x < 2.6 ? ana : yan).push(...t);
   }
   g.setIndex([...ana, ...yan]); g.clearGroups(); g.addGroup(0, ana.length, 0); g.addGroup(ana.length, yan.length, 1);
@@ -38,7 +38,6 @@ function sogut(m) {
     #include <opaque_fragment>`); };
   return y;
 }
-// yalnizAna: arma yalnız orta yelkendedir, eğik Latin yelkenleri düz kumaş kalır (arma çarpılmasın)
 export function avciYelkenTak(gemi, desen, yalnizAna = false) {
   const arma = new THREE.MeshStandardMaterial({ map: doku(`/yelken-onizleme/${desen}.webp`), emissiveMap: doku(`/yelken-onizleme/${desen}-isik.webp`), emissive: 0xffffff, emissiveIntensity: 1.1, color: new THREE.Color(1.75, 1.8, 1.9), side: THREE.DoubleSide, roughness: .92 });
   const duz = new THREE.MeshStandardMaterial({ map: duzKumas(), color: new THREE.Color(1.9, 1.95, 2.05), side: THREE.DoubleSide, roughness: .92 });
