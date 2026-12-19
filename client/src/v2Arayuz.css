@@ -3191,11 +3191,30 @@ body.liman-acik #filo-isaret-bar { display: none; }
   margin: 0;
 }
 
-/* Sv.1–10 Kademeli Kilit Rozeti (HUD, Alt Bar, Market Sekmeleri, Liman Kişileri) */
+/* Safari 26 (macOS Tahoe) / Notch üst güvenli alan uyumu (diğer tarayıcılarda 0px) */
+:root {
+  --hud-ust-safe: env(safe-area-inset-top, 0px);
+}
+#ust,
+#ust-menu,
+#perf-sayac {
+  top: calc(12px + var(--hud-ust-safe));
+}
+#miniharita-kutu {
+  top: calc(48px + var(--hud-ust-safe));
+}
+#yetenekler {
+  top: calc(68px + var(--hud-ust-safe));
+}
+#sol-panel {
+  top: calc(194px + var(--hud-ust-safe));
+}
+
+/* Sv.1–10 Kademeli Kilit Rozeti (HUD, Alt Bar, Market Sekmeleri, Liman Kişileri)
+   NOT: .lp-nokta position:absolute kalmalıdır (liman adasındaki bina koordinatları için!) */
 .um-btn,
 #ter-sekmeler button,
-.alt-kutu,
-.lp-nokta {
+.alt-kutu {
   position: relative;
 }
 .kilitli-sv {
@@ -3207,14 +3226,14 @@ body.liman-acik #filo-isaret-bar { display: none; }
 }
 .sv-kilit-rozet {
   position: absolute;
-  top: -6px;
-  right: -6px;
+  top: 2px;
+  right: 3px;
   padding: 2px 5px;
   border-radius: 99px;
   background: linear-gradient(180deg, #102533, #07131a);
   border: 1px solid var(--v2-brass-mid);
   color: var(--v2-gold);
-  font: 700 9.5px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 700 9px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   letter-spacing: .02em;
   pointer-events: none;
   z-index: 4;
@@ -3332,16 +3351,25 @@ body.liman-acik #filo-isaret-bar { display: none; }
   border: 1px solid var(--v2-brass-mid) !important;
   border-radius: 10px !important;
   color: var(--v2-ink) !important;
+  padding: 20px 22px 18px !important;
 }
 .gv-sol {
   background: linear-gradient(180deg, rgba(10, 26, 36, .88), rgba(5, 13, 19, .94)) !important;
   border: 1px solid var(--v2-brass-dim) !important;
   border-radius: 8px !important;
+  padding: 14px 12px 14px !important;
+  width: 224px !important;
+}
+.gv-madalyon-b {
+  margin: 0 auto !important;
 }
 .gv-ad b {
   color: var(--v2-gold) !important;
 }
 .gv-ad span {
+  color: var(--v2-ink-dim) !important;
+}
+.gv-guven {
   color: var(--v2-ink-dim) !important;
 }
 .gv-parsomen {
@@ -3363,20 +3391,62 @@ body.liman-acik #filo-isaret-bar { display: none; }
   color: var(--v2-pearl) !important;
 }
 .gv-emir {
-  background: rgba(5, 13, 19, .78) !important;
+  background: rgba(5, 13, 19, .84) !important;
   border: 1px solid var(--v2-brass-dim) !important;
-  border-radius: 6px !important;
+  border-radius: 7px !important;
+  padding: 12px 14px !important;
+  margin-top: 12px !important;
   color: var(--v2-ink) !important;
 }
 .gv-emir .gv-bas,
 .gv-oduller .gv-b {
   color: var(--v2-gold-dim) !important;
 }
-.gv-odul {
+.gv-satir {
+  color: var(--v2-ink) !important;
+}
+.gv-satir.ok {
+  color: var(--v2-ok) !important;
+}
+.gv-kutu {
+  border-color: var(--v2-brass-mid) !important;
   background: rgba(8, 21, 29, .9) !important;
+}
+.gv-satir.ok .gv-kutu {
+  background: #23865c !important;
+  border-color: #72dba8 !important;
+}
+.gv-say {
+  color: var(--v2-gold) !important;
+  font-variant-numeric: tabular-nums;
+}
+.gv-bar {
+  background: rgba(212, 174, 104, .16) !important;
+  border: 1px solid rgba(212, 174, 104, .18) !important;
+  height: 6px !important;
+}
+.gv-bar i {
+  background: linear-gradient(90deg, #2a8ab5, #7ee4ff) !important;
+}
+.gv-oduller {
+  margin-top: 12px !important;
+}
+.gv-odul {
+  background: linear-gradient(180deg, rgba(14, 34, 46, .95), rgba(7, 18, 26, .98)) !important;
+  border: 1px solid var(--v2-brass) !important;
+  color: var(--v2-gold) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .45) !important;
+}
+.gv-ik {
+  background: radial-gradient(circle at 40% 35%, #173344, #07131a) !important;
   border: 1px solid var(--v2-brass-dim) !important;
   color: var(--v2-gold) !important;
-  border-radius: 5px !important;
+}
+.gv-ik.gv-inci {
+  background: radial-gradient(circle at 40% 35%, #163d52, #07151f) !important;
+  border-color: rgba(126, 228, 255, .45) !important;
+  color: var(--v2-pearl) !important;
 }
 .gv-imza {
   color: var(--v2-gold-dim) !important;
@@ -3391,6 +3461,15 @@ body.liman-acik #filo-isaret-bar { display: none; }
   background: var(--v2-cta-gold) !important;
   border-color: var(--v2-brass-hi) !important;
   color: #fff6dc !important;
+}
+.gv-btn.ikincil {
+  background: var(--v2-bar) !important;
+  border: 1px solid var(--v2-brass-dim) !important;
+  color: var(--v2-ink-dim) !important;
+}
+.gv-btn.ikincil:hover {
+  color: var(--v2-gold) !important;
+  border-color: var(--v2-brass) !important;
 }
 #gorev-takip {
   background: var(--v2-panel) !important;
