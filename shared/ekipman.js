@@ -118,6 +118,49 @@ const OBSIDYEN_KOR_BOYA = {
 };
 const BEYAZ_PAMUK_SV1 = { paketId: 'ana_elit_1', gorselId: 'ana_elit_1', float: 0.44 };
 
+// ---- Shark gemileri (deneme seti): iki gövde, sabit Shark yelkenleri. Sayılar Gecekırağı ile aynıdır. ----
+const SHARK_BOYA = { id: 'shark', ad: 'Shark Siyah Zırh', bitis: 'zirhli', govde: '#1b1a1c', guverte: '#2b2522', serit: '#1d2a36', susleme: '#53d5fd', direk: '#171314' };
+const SHARK_GOVDE = {
+  v3: {
+    glbGovde: { url: '/modeller3d/kopekbaligi_dovme.glb?v=3k', hedefBoy: 22.617, donmeY: -90, suY: -1.8486, kaymaX: .2376, enOlcek: 1, yukOlcek: 1, tema: 'orijinal', shark: 'v3' },
+    arma: { guverteY: 2.628, bordaZ: 2.421, direkKaymaX: -.225, direkYayilim: .864, pruvaBasX: 6.48, pruvaBasY: 4.095, kicX: -10.35, kicY: 5.535, randaAltEk: 1.65 },
+    yelkenOlcek: 1.46, ikiDirekOlcek: 1.56
+  },
+  v2: {
+    glbGovde: { url: '/modeller3d/kopekbaligi_dovme_v2.glb', hedefBoy: 24.3, donmeY: -90, suY: -1.8729, kaymaX: 1.08, enOlcek: 1, yukOlcek: 1, tema: 'orijinal', shark: 'v2' },
+    arma: { guverteY: 2.97, bordaZ: 2.556, direkKaymaX: -.2, direkYayilim: .855, pruvaBasX: 6.84, pruvaBasY: 4.5, kicX: -10.44, kicY: 5.94, randaAltEk: 1.6 },
+    yelkenOlcek: 1.32, ikiDirekOlcek: 1.42
+  }
+};
+const SHARK_YELKEN = {
+  1: { ad: 'Çene Ganimeti', desen: 'avci-cene', arma: { kesim: 'tac', egimDeg: 6 } },
+  2: { ad: 'Zırhlı Avcı', desen: 'avci-zirh', yalnizAna: true, arma: { kesim: 'latin', yanKanat: 'ara', egimDeg: 7 } },
+  3: { ad: 'Çapraz Zıpkın', desen: 'avci-zipkin', arma: { kesim: 'kemer', egimDeg: 5 } },
+  4: { ad: 'Derin Pençe', desen: 'avci-pence', arma: { kesim: 'kalkan', egimDeg: 8 } },
+  5: { ad: 'Ay ve Yüzgeç', desen: 'avci-ay', arma: { kesim: 'viking', direkTip: '2egik', egimDeg: 9 } },
+  7: { ad: 'Derin Çene', derin: true, arma: { kesim: 'duz', egimDeg: 6 } }
+};
+const sharkGemi = (surum, no) => {
+  const g = SHARK_GOVDE[surum], y = SHARK_YELKEN[no], S = surum.toUpperCase();
+  return {
+    id: `shark_${surum}_${no}`, ad: `Shark ${S} · ${no} ${y.ad}`, sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
+    para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
+    renkKod: '#7fdcff', kaliteSinif: 5,
+    boya: SHARK_BOYA,
+    varsayilanYelken: { paketId: `shark_${no}`, gorselId: `shark_${no}`, ad: `${y.ad} Yelkeni`, temelRenk: '#141a22', amblem: '#bfe9ff', amblem2: '#53d5fd', desen: 'sade', float: 0.04 },
+    armaDna: {
+      boya: SHARK_BOYA, glbGovde: g.glbGovde, arma: g.arma,
+      sharkYelken: { desen: y.desen || null, yalnizAna: !!y.yalnizAna, derin: !!y.derin },
+      direkTip: '3', kat: 1, yanKanat: 'yok', pruva: 'yok', tepe: 'fener', kavis: 1.25, govdeUzunluk: 1,
+      yelkenOlcek: no === 5 ? g.ikiDirekOlcek : g.yelkenOlcek, ...y.arma
+    },
+    dnaOzet: `Shark ${S} Gövde · ${y.ad} Yelken Takımı · Buz Mavisi Toplar`,
+    aciklama: `Köpekbalığı başlı siyah zırhlı gövde ve kendine özel ${y.ad} yelken takımı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.`
+  };
+};
+
 // Tersane Gemi Modelleri (3 ana basamak: Korvet → Kalyon → ELİT GEMİ · Klasik Şalopa kaldırıldı · Tüm ana gemiler Obsidyen & Kor zırhlı gövde + Beyaz Pamuk SV.1)
 export const GEMI_MODELLERI = [
   {
@@ -489,6 +532,8 @@ export const GEMI_MODELLERI = [
     dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
     aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
+  ...[1, 2, 3, 4, 5, 7].map(no => sharkGemi('v3', no)),
+  ...[3, 4].map(no => sharkGemi('v2', no)),
   ...KUZEY_OZEL_GEMILER
 ];
 

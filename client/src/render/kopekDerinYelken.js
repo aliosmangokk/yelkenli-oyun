@@ -103,9 +103,18 @@ function dalgalan(m) {
   return m;
 }
 
+let parca = null, dokuGeldi = () => {};
+export const derinDokuDinle = fn => { dokuGeldi = fn; };
 export function derinYelkenKur(gemi, olcek = .9) {
+  parca ||= kur(); // geometri ve malzeme bir kez üretilir, bütün gemiler paylaşır
   gemi.arma.clear();
   const kok = new THREE.Group(); kok.name = 'derinArma'; kok.scale.setScalar(olcek);
+  const [a, b, c] = parca.map(([g, m]) => new THREE.Mesh(g, m));
+  a.userData.rol = 'yelken'; a.castShadow = b.castShadow = true; a.receiveShadow = true;
+  a.onBeforeRender = () => { saat.value = performance.now() * .001; };
+  kok.add(a, b, c); gemi.arma.add(kok); return kok;
+}
+function kur() {
   const kumas = [], don = [], isik = [], ekle = (g, renk, k) => don.push(renkle(g, renk, k)), ip = (a, b, r = .026) => ekle(cubuk(a, b, r, r, 3), IP);
 
   DIREK.forEach((d, i) => {
@@ -169,11 +178,9 @@ export function derinYelkenKur(gemi, olcek = .9) {
   ip(uc(DIREK[0], 20.0), uc(DIREK[1], 23.3), .028); ip(uc(DIREK[1], 23.3), uc(DIREK[2], 17.3), .028);
   for (const s of [-1, 1]) ip(uc(DIREK[0], 19.6), V(6.0, 4.6, s * 1.75), .026);
 
-  const yuk = new THREE.TextureLoader(), doku = ad => { const t = yuk.load(`/yelken-onizleme/${ad}.webp`); t.anisotropy = 8; return t; };
-  const mk = dalgalan(new THREE.MeshStandardMaterial({ map: doku('shark-yelken'), normalMap: doku('shark-yelken-kabarti'), normalScale: new THREE.Vector2(.85, .85), emissiveMap: doku('shark-yelken-isik'), emissive: 0xffffff, emissiveIntensity: 1.2, vertexColors: true, side: THREE.DoubleSide, roughness: .74, metalness: .04 }));
+  const yuk = new THREE.TextureLoader(), doku = ad => { const t = yuk.load(`/yelken-onizleme/${ad}.webp`, () => dokuGeldi()); t.anisotropy = 8; return t; };
+  const mk = dalgalan(new THREE.MeshStandardMaterial({ userData: { ozelYama: true }, map: doku('shark-yelken'), normalMap: doku('shark-yelken-kabarti'), normalScale: new THREE.Vector2(.85, .85), emissiveMap: doku('shark-yelken-isik'), emissive: 0xffffff, emissiveIntensity: 1.2, vertexColors: true, side: THREE.DoubleSide, roughness: .74, metalness: .04 }));
   const md = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .12 }), mi = new THREE.MeshBasicMaterial({ vertexColors: true });
   const duz = g => (g.index ? g.toNonIndexed() : g);
-  const a = new THREE.Mesh(mergeGeometries(kumas), mk), b = new THREE.Mesh(mergeGeometries(don.map(duz)), md), c = new THREE.Mesh(mergeGeometries(isik.map(duz)), mi);
-  a.castShadow = b.castShadow = true; a.receiveShadow = true; a.onBeforeRender = () => { saat.value = performance.now() * .001; };
-  kok.add(a, b, c); gemi.arma.add(kok); return kok;
+  return [[mergeGeometries(kumas), mk], [mergeGeometries(don.map(duz)), md], [mergeGeometries(isik.map(duz)), mi]];
 }

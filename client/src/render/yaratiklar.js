@@ -413,6 +413,7 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
   let bayrakMesh = null, bayrakGeo = null;
   m.traverse(o => {
     if (!o.isMesh) return;
+    if (o.userData?.rol === 'yelken' && Array.isArray(o.material)) return; // Shark'ın iki kumaşlı yelkeni kendi malzemesini korur
     if (o.userData?.bayrak) {
       o.geometry = o.geometry.clone(); // Her kaptanın bayrağı bağımsız dalgalanır
       o.material = UZAK_BAYRAK;

@@ -278,6 +278,7 @@ function kur() {
   };
   // Ağır kuşatma namlusu: aynı Gladiator/Paladin geometrisi + açık buzul mavisi çelik gövde, parlak buz-gümüş bilezikler ve derin karanlık namlu içi
   const agirTop = (x, y, z, r, boy) => {
+    uclar.push([x, y, z + boy]);
     const kalkan = new THREE.CylinderGeometry(r * 1.22, r * 1.32, boy * .21, 8);
     kalkan.rotateZ(Math.PI / 8).rotateX(Math.PI / 2).translate(x, y, z + boy * .06);
     cift(boya(kalkan, [.15, .34, .50], [.66, .94, 1], .92));
@@ -382,10 +383,17 @@ function incelt(g) {
   return g;
 }
 let geo = null, mat = null;
+const uclar = [];
 export function kopekKicTak(gemi, olcek = 1) {
   geo ||= kur();
-  mat ||= [eskit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .1 })), new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.15, 1.2, 1.25) })];
+  mat ||= [eskit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .1, userData: { ozelYama: true } })), new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.15, 1.2, 1.25) })];
   const g = new THREE.Group(); g.name = 'kopekKic'; g.scale.setScalar(olcek);
   geo.forEach((q, i) => { const m = new THREE.Mesh(q, mat[i]); m.castShadow = !i; m.receiveShadow = !i; g.add(m); });
   gemi.govde.add(g); return g;
+}
+// Top ağızları (gemi uzayında, kıçtan pruvaya): atış alevi ve gülle buradan çıkar
+export function kopekNamlular(olcek = 1) {
+  geo ||= kur();
+  const s = uclar.slice().sort((a, b) => a[0] - b[0]), k = d => s.map(([x, y, z]) => [x * olcek, y * olcek, d * z * olcek]);
+  return { sag: k(1), sol: k(-1), pruva: [xKisa(13.2) * olcek, yYeni(13.2, 1.6) * olcek, 0] };
 }

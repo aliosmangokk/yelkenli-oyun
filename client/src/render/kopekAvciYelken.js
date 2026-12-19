@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 
 const yukle = new THREE.TextureLoader();
-const doku = url => { const t = yukle.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+let dokuGeldi = () => {};
+export const avciDokuDinle = fn => { dokuGeldi = fn; };
+const doku = url => { const t = yukle.load(url, () => dokuGeldi()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 let duzDoku = null;
 // Arka, ara ve flok yelkenleri: armasız siyah kumaş, dikiş panelleri ve çelik kenar
 function duzKumas() {
@@ -25,12 +27,12 @@ function anaAyir(o) {
   }
   g.setIndex([...ana, ...yan]); g.clearGroups(); g.addGroup(0, ana.length, 0); g.addGroup(ana.length, yan.length, 1);
 }
-const soguk = new Map();
+const soguk = new WeakMap();
 // Direk, seren, halat ve bayraktaki altın/kahve tonları çeliğe, fenerler buz mavisine çevrilir (kopya malzemede)
 function sogut(m) {
   if (soguk.has(m)) return soguk.get(m);
-  const y = m.clone(), fener = m.emissive && m.emissiveIntensity > .5 && m.emissive.r > .5; soguk.set(m, y);
-  if (fener) { y.color.set('#bfe9ff'); y.emissive.set('#49b8ff'); return y; }
+  const y = m.clone(); y.userData.ozelYama = true; const fener = m.emissive && m.emissiveIntensity > .5 && m.emissive.r > .5; soguk.set(m, y);
+  if (fener) { y.userData.ozelYama = false; y.color.set('#bfe9ff'); y.emissive.set('#49b8ff'); return y; }
   y.customProgramCacheKey = () => 'kopek-soguk-1';
   y.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
     float sL = dot(outgoingLight, vec3(.3, .59, .11));
@@ -38,9 +40,14 @@ function sogut(m) {
     #include <opaque_fragment>`); };
   return y;
 }
+// Oyuncunun gövde boyası ortak malzemeleri sonradan değiştirir: çelik kopyalar boyadan önce, bir kez alınır
+export function avciMalzemeHazirla(M) { for (const m of [M.altin, M.siyah, M.kahve, M.koyu, M.halat]) if (m) sogut(m); }
+const kumaslar = new Map(); // desen → malzeme: gemi her yeniden kurulduğunda resimler yeniden yüklenmesin
+let duzMat = null;
 export function avciYelkenTak(gemi, desen, yalnizAna = false) {
-  const arma = new THREE.MeshStandardMaterial({ map: doku(`/yelken-onizleme/${desen}.webp`), emissiveMap: doku(`/yelken-onizleme/${desen}-isik.webp`), emissive: 0xffffff, emissiveIntensity: 1.1, color: new THREE.Color(1.75, 1.8, 1.9), side: THREE.DoubleSide, roughness: .92 });
-  const duz = new THREE.MeshStandardMaterial({ map: duzKumas(), color: new THREE.Color(1.9, 1.95, 2.05), side: THREE.DoubleSide, roughness: .92 });
+  const arma = kumaslar.get(desen) || new THREE.MeshStandardMaterial({ map: doku(`/yelken-onizleme/${desen}.webp`), emissiveMap: doku(`/yelken-onizleme/${desen}-isik.webp`), emissive: 0xffffff, emissiveIntensity: 1.1, color: new THREE.Color(1.75, 1.8, 1.9), side: THREE.DoubleSide, roughness: .92 });
+  kumaslar.set(desen, arma);
+  const duz = duzMat ||= new THREE.MeshStandardMaterial({ map: duzKumas(), color: new THREE.Color(1.9, 1.95, 2.05), side: THREE.DoubleSide, roughness: .92 });
   gemi.arma.traverse(o => {
     if (!o.material) return;
     if (o.userData.rol === 'yelken') o.material = yalnizAna ? (anaAyir(o), [arma, duz]) : arma;

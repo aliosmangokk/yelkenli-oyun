@@ -8,6 +8,7 @@ import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTipleri.js';
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 import { hazirlikIzle } from '../hazirlik.js';
+import { sharkHazirla, sharkGovdeTak, sharkYelkenTak } from './sharkGemi.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
@@ -619,6 +620,7 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
 
   govdeGrup.children.forEach(ch => { if (!ch.userData?.glbModel) ch.visible = false; });
   govdeGrup.add(sar);
+  if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark);
   glbBoyaUygula(govdeGrup, boya || (govdeGrup === aktifAnaGlb ? aktifAnaBoya : null));
 }
 
@@ -917,6 +919,7 @@ export const M = {
   delik: new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 1 }),
   celik: new THREE.MeshStandardMaterial({ color: 0x3b4249, roughness: .55, metalness: .25 })
 };
+sharkHazirla(M, () => glbDinleyiciler.forEach(fn => { try { fn('shark-kumas'); } catch {} }));
 _yelkenKumasBagla(M.yelken, 0, false);
 _yelkenKumasBagla(M.yelkenDuz, 0, true);
 
@@ -1795,6 +1798,7 @@ export function gemiYap(opt = {}) {
   grup.userData.boyC = uC;
   grup.userData.enC = gt ? gt.enC : 1;
   const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC, arma: opt.arma || gt?.arma });
+  if (opt.sharkYelken) sharkYelkenTak({ arma: arma.grup }, opt.sharkYelken);
   const golge = sabitGolgeYap(uC);
   grup.add(govde, arma.grup, golge);
   if (opt.prototip) {
@@ -1853,6 +1857,7 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.arma.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
   const yeni = yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz, arma: opt.arma || gt?.arma });
+  if (opt.sharkYelken) sharkYelkenTak({ arma: yeni.grup }, opt.sharkYelken);
   gemi.grup.add(yeni.grup);
   gemi.arma = yeni.grup;
   gemi.yelkenler = yeni.yelkenler;

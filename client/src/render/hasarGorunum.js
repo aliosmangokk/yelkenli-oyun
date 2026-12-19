@@ -138,11 +138,13 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   const yeniMat = (kaynak, tur, no, kokTersU) => {
     const m = kaynak.clone();
     const yelkenNoU = { value: no };
+    const ozel = kaynak.userData?.ozelYama ? kaynak : null; // kendi shader yaması olan malzeme (Shark) hasarda rengini korur
     m.onBeforeCompile = sh => {
+      ozel?.onBeforeCompile(sh);
       if (tur === 'yelken') { yamaYelken(sh, U); sh.uniforms.uYelkenNo = yelkenNoU; }
       else { yamaGovde(sh, U); sh.uniforms.uKokTers = kokTersU; }
     };
-    m.customProgramCacheKey = () => 'hasar-' + tur;
+    m.customProgramCacheKey = () => 'hasar-' + tur + (ozel ? ozel.customProgramCacheKey() : '');
     m.userData.hasar = { kaynak, tur, no, U: U.ortak, yelkenNo: no }; // U: boss alev katmanı yelken sarkmasını aynen izler
     return m;
   };
