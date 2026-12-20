@@ -15,10 +15,28 @@ export const ARMA = {
   civadra: { x: 11.3, y: 4.95, aci: .42, boy: 11.4, alt: [15.61, 3.27], flokArka: 4.3, flokDerin: 1.7 }
 };
 
+// Heybetli yelken takımları: aynı gövde ve tarz, yalnız direk boyu ve yelken düzeni değişir
+const ikiKat = (boyC, enC, derinC) => ARMA.direkler.map(d => ({ ...d, boy: d.boy * boyC, kalin: d.kalin * 1.06, katlar: d.katlar.map(k => ({ ...k, ust: k.ust * enC, alt: k.alt * enC, derin: k.derin * derinC, r: k.r * 1.08 })) }));
+const ucKat = (boyC, enC, derinC) => ARMA.direkler.map(d => {
+  const [a, b] = d.katlar, kat = (t, boy, ust, alt, derin, r) => ({ t, boy, ust: ust * enC, alt: alt * enC, derin: derin * derinC, r });
+  return { ...d, boy: d.boy * boyC, kalin: d.kalin * 1.06, katlar: [
+    { ...kat(.505, .365, a.ust, a.alt, a.derin, a.r * 1.08), iskota: a.iskota },
+    kat(.775, .300, a.ust * .84, a.ust, b.derin, b.r * 1.08),
+    kat(.968, .222, a.ust * .63, a.ust * .84, b.derin * .78, b.r * .85)] };
+});
+export const ARMALAR = {
+  dolgun: { direkler: ikiKat(1.08, 1.17, 1.28), civadra: { ...ARMA.civadra, flokArka: 4.8 } },
+  uckat: { direkler: ucKat(1.14, 1.06, 1.10), civadra: { ...ARMA.civadra, flokArka: 4.8 } },
+  amiral: { direkler: ucKat(1.20, 1.18, 1.22), civadra: { ...ARMA.civadra, boy: 12.6, flokArka: 4.8, flokDerin: 2 } }
+};
+
 // Hiçbir kamera açısından görünmeyen üçgenleri atar (liste: buyukFirkateynGizli.js). Model değişip sayı tutmazsa hiçbir şey silinmez.
-function gizliSil(meshler) {
+// Yelken takımı farklıysa listenin yalnız gövde bölümü uygulanır (gövde listede başta durur).
+function gizliSil(govde, arma) {
   const say = o => o.geometry.attributes.position.count / 3;
-  if (meshler.reduce((t, o) => t + say(o), 0) !== GIZLI.ucgen) return;
+  const topla = l => l.reduce((t, o) => t + say(o), 0), g0 = topla(govde);
+  if (g0 !== GIZLI.govde) return;
+  const meshler = g0 + topla(arma) === GIZLI.ucgen ? [...govde, ...arma] : govde;
   const ms = atob(GIZLI.maske); let k = 0;
   for (const o of meshler) {
     const n = say(o), kal = []; for (let i = 0; i < n; i++, k++) if (!(ms.charCodeAt(k >> 3) >> (k & 7) & 1)) kal.push(i);
@@ -32,11 +50,12 @@ function gizliSil(meshler) {
 }
 
 const kaliplar = new Map();
-function kalipAl(bitis) {
-  let k = kaliplar.get(bitis);
+// kimlik: 'renk' ya da 'renk:yelken takımı' (ör. 'obsidyen:uckat')
+function kalipAl(kimlik) {
+  let k = kaliplar.get(kimlik);
   if (k) return k;
-  const b = BITISLER[bitis], g = buyukFirkateynGovde(bitis), arma = buyukFirkateynArma(g.olcu, { ...ARMA, renk: { direk: b.direk, altin: b.altin } });
-  gizliSil([...g.grup.children, ...arma.grup.children.filter(o => !o.userData.kumas)]);
+  const [bitis, takim] = kimlik.split(':'), b = BITISLER[bitis], g = buyukFirkateynGovde(bitis), arma = buyukFirkateynArma(g.olcu, { ...ARMA, ...ARMALAR[takim], renk: { direk: b.direk, altin: b.altin } });
+  gizliSil(g.grup.children, arma.grup.children.filter(o => !o.userData.kumas));
   const { max } = g.olcu.kutu, sag = g.uclar.filter(u => u[2] > .5).sort((a, c) => a[0] - c[0]), on = g.uclar.filter(u => u[2] <= .5);
   g.grup.userData = {
     govde: true, boyC: 1.63, enC: +(max.z / 2.52).toFixed(3), topY: 1.6, pruvaX: +(max.x * .86).toFixed(2),
@@ -45,7 +64,7 @@ function kalipAl(bitis) {
   for (const o of g.grup.children) { o.userData.rol = 'govde'; o.userData.glbPaylasimli = true; }
   arma.grup.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; });
   arma.grup.userData.firkateyn = true;
-  k = { govde: g.grup, arma }; kaliplar.set(bitis, k);
+  k = { govde: g.grup, arma }; kaliplar.set(kimlik, k);
   return k;
 }
 

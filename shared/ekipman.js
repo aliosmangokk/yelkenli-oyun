@@ -169,6 +169,26 @@ const sharkGemi = (surum, no, ton = null, ek = '', ozelAd = null) => {
 };
 
 // Tersane Gemi Modelleri (3 ana basamak: Korvet → Kalyon → ELİT GEMİ · Klasik Şalopa kaldırıldı · Tüm ana gemiler Obsidyen & Kor zırhlı gövde + Beyaz Pamuk SV.1)
+// Elit Gemi V2: yelken takımı denemeleri aynı gemiyi paylaşır, yalnız yelken düzeni ve can barı yüksekliği değişir
+const ELIT_V2 = {
+  id: 'elit_gemi_v2', anaElit: true, sabitGovde: true, ad: 'ELİT GEMİ V2', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
+  para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
+  solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+  hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
+  renkKod: '#ffe278', kaliteSinif: 5,
+  varsayilanYelken: BEYAZ_PAMUK_SV1,
+  boya: OBSIDYEN_KOR_BOYA,
+  armaDna: { buyukFirkateyn: 'obsidyen', boya: OBSIDYEN_KOR_BOYA, kat: 2, yelkenOlcek: 1.65, govdeUzunluk: 1.18 },
+  dnaOzet: 'Obsidyen ve Kızıl Fırkateyn Gövdesi · 3 Direk Çift Kat · Büyük Flok',
+  aciklama: 'Obsidyen ve kızıl fırkateyn gövdesi, zırhlı lombarları ve iki katlı büyük yelkenleriyle Ana Elit Gemi. Gövde rengi sabittir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
+};
+const elitV2Takimi = (takim, ad, yelkenOlcek, ozet) => ({
+  ...ELIT_V2, id: `elit_gemi_v2_${takim}`, ad: `ELİT GEMİ V2 · ${ad}`,
+  armaDna: { ...ELIT_V2.armaDna, buyukFirkateyn: `obsidyen:${takim}`, yelkenOlcek },
+  dnaOzet: `Obsidyen ve Kızıl Fırkateyn Gövdesi · ${ozet}`,
+  aciklama: `${ozet}. Gövde, değerler ve fiyat Elit Gemi V2 ile aynıdır; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.`
+});
+
 export const GEMI_MODELLERI = [
   {
     id: 'korvet', ad: 'Hızlı Korvet', sinif: 'Sv.1 · Başlangıç Gemisi', gerekSv: 1,
@@ -274,18 +294,10 @@ export const GEMI_MODELLERI = [
     aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
   },
   // <<<ANA_ELIT_BITIS>>>
-  {
-    id: 'elit_gemi_v2', anaElit: true, sabitGovde: true, ad: 'ELİT GEMİ V2', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
-    para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
-    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
-    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
-    renkKod: '#ffe278', kaliteSinif: 5,
-    varsayilanYelken: BEYAZ_PAMUK_SV1,
-    boya: OBSIDYEN_KOR_BOYA,
-    armaDna: { buyukFirkateyn: 'obsidyen', boya: OBSIDYEN_KOR_BOYA, kat: 2, yelkenOlcek: 1.65, govdeUzunluk: 1.18 },
-    dnaOzet: 'Obsidyen ve Kızıl Fırkateyn Gövdesi · 3 Direk Çift Kat · Büyük Flok',
-    aciklama: 'Obsidyen ve kızıl fırkateyn gövdesi, zırhlı lombarları ve iki katlı büyük yelkenleriyle Ana Elit Gemi. Gövde rengi sabittir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
-  },
+  ELIT_V2,
+  elitV2Takimi('dolgun', 'Dolgun', 1.77, '3 direk, iki katlı geniş ve dolgun yelkenler'),
+  elitV2Takimi('uckat', 'Üç Katlı', 1.86, '3 uzun direk, üç katlı yelkenler'),
+  elitV2Takimi('amiral', 'Amiral', 1.95, '3 uzun direk, üç katlı en geniş yelkenler ve büyük flok'),
   {
     id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.24, govdeUzunluk: 1.22,
