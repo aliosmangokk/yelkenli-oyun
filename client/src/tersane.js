@@ -149,8 +149,9 @@ export function profilKur({ bildir, sesSeviye }) {
       if (typeof p.barutAktif !== 'boolean') p.barutAktif = false;
       if ((p.cephane.barut || 0) <= 0) p.barutAktif = false;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['korvet'];
-      // Klasik Şalopa kaldırıldı: eski kayıtlar otomatik Hızlı Korvet'e taşınır
-      p.sahipGemiler = [...new Set(p.sahipGemiler.map(id => id === 'salopa' ? 'korvet' : id))];
+      // Klasik Şalopa kaldırıldı: eski kayıtlar otomatik Hızlı Korvet'e taşınır; V2 deneme gemileri Elit Gemi V2'ye
+      const gemiTasi = id => id === 'salopa' ? 'korvet' : id?.startsWith?.('elit_gemi_v2_') ? 'elit_gemi_v2' : id;
+      p.sahipGemiler = [...new Set(p.sahipGemiler.map(gemiTasi))];
       if (!p.sahipGemiler.includes('korvet')) p.sahipGemiler.unshift('korvet');
       if (!p.yeniGorulmemis || typeof p.yeniGorulmemis !== 'object') p.yeniGorulmemis = { toplar: [], gemiler: [], yelkenler: [] };
       for (const k of ['toplar', 'gemiler', 'yelkenler']) {
@@ -161,7 +162,7 @@ export function profilKur({ bildir, sesSeviye }) {
       p.guverteler = guverteBonusHesapla(p.guverteler).duzeltilmis;
       p.guverteCanlar = guverteCanlariDuzelt(p.guverteler, ham.guverteCanlar);
       if (typeof p.sahipZipkinSv !== 'number') p.sahipZipkinSv = 1;
-      if (!p.gemiModeli || p.gemiModeli === 'salopa') p.gemiModeli = 'korvet';
+      p.gemiModeli = gemiTasi(p.gemiModeli) || 'korvet';
       p.kartSistemi = kartSistemiTemizle(ham.kartSistemi);
     }
   } catch {}

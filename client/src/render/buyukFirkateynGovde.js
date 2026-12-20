@@ -325,7 +325,7 @@ function kur(id) {
 export function buyukFirkateynGovde(bitis = 'obsidyen') {
   if (!geoCache.has(bitis)) geoCache.set(bitis, kur(bitis));
   const { geo, uclar } = geoCache.get(bitis), m = malzemeler(bitis), grup = new THREE.Group();
-  for (const k of Object.keys(geo)) { const o = new THREE.Mesh(geo[k], m[k]); o.castShadow = k !== 'cam'; o.receiveShadow = k !== 'cam'; o.name = k; grup.add(o); }
+  for (const k of Object.keys(geo)) { const o = new THREE.Mesh(geo[k], m[k]); o.castShadow = k !== 'cam'; o.receiveShadow = k !== 'cam' && k !== 'metal'; /* topların ve altın hatların üstüne yelken gölgesi düşmez */ o.name = k; grup.add(o); }
   const kutu = new THREE.Box3(V(-13.6, TABAN, -YARI_EN), V(18.4, 7, YARI_EN));
   const sGuv = x => sBul(x, 3.4);
   return { grup, uclar, olcu: { kutu, guverte: x => guverteY(kis(sGuv(x), .01, .97)), borda: x => { const s = kis(sGuv(x), .004, .99), y = kupeste(s); return { z: yariEn(s, y), y: y + .1 }; } } };

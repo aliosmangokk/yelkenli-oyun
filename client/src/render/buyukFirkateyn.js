@@ -15,7 +15,7 @@ export const ARMA = {
   civadra: { x: 11.3, y: 4.95, aci: .42, boy: 11.4, alt: [15.61, 3.27], flokArka: 4.3, flokDerin: 1.7 }
 };
 
-// Heybetli yelken takımları: aynı gövde ve tarz, yalnız direk boyu ve yelken düzeni değişir
+// Yelken takımları: Elit Gemi V2 'dolgun' kullanır; 'uckat', 'amiral' ve ilk takım (ARMA) saklı durur
 const ikiKat = (boyC, enC, derinC) => ARMA.direkler.map(d => ({ ...d, boy: d.boy * boyC, kalin: d.kalin * 1.06, katlar: d.katlar.map(k => ({ ...k, ust: k.ust * enC, alt: k.alt * enC, derin: k.derin * derinC, r: k.r * 1.08 })) }));
 const ucKat = (boyC, enC, derinC) => ARMA.direkler.map(d => {
   const [a, b] = d.katlar, kat = (t, boy, ust, alt, derin, r) => ({ t, boy, ust: ust * enC, alt: alt * enC, derin: derin * derinC, r });
