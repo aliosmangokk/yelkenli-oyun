@@ -1200,6 +1200,9 @@ const filoPanel = filoPanelKur({
     if (!ag?.bagli) { const k = profil.veri.filoKopya; oyuncuG?.can?.filoAyarla?.(k?.kisaltma || '', k?.renk || ''); }
   },
   onBasvuruYapildi: () => egitim?.olay('filo_basvuru'),
+  gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); durumSimdiYolla(); },
+  gemiPortreleriAl: () => (typeof gemiKatalogPortreleri !== 'undefined' ? gemiKatalogPortreleri : null),
+  onKacakciAc: () => { if (katalogKirli) gemiKatalogTazele(); },
   bildir: ganimetBildir,
   ses
 });
@@ -2299,8 +2302,8 @@ function gemiKatalogTazele() {
       else gemiArmasiDegistir(ana, dna || { yelkenStil: 'klasik' });
     },
     GEMI_MODELLERI,
-    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); },
-    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); }
+    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); if (filoPanel?.acik) filoPanel.yenile?.(); },
+    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); if (filoPanel?.acik) filoPanel.yenile?.(); }
   );
 }
 function katalogKirliIsaretle() {
@@ -3230,6 +3233,25 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
   ses.seviye();
   ganimetBildir('⚡ Admin: Sis Hayaleti Amiral, 60/60 Yetenek (4 Dal Full), Sv.5 İnci Toplar, Güverte, Yelken, Zıpkın, Altın/İnci/Ruh FULLENDİ!', '#ffe88a');
+});
+document.getElementById('adm-kraliyet-kalyonu')?.addEventListener('click', () => {
+  const m = GEMI_MODELLERI.find(x => x.id === 'kraliyet_kalyonu');
+  if (!m) return;
+  profil.gemiHediyeAc?.(m.id);
+  profil.gemiSec?.(m.id);
+  gemiModeliUygula(m, false);
+  oyuncu.hp = oyuncu.maxHp;
+  env.toplariFulle(3, 5, true);
+  ekonomiUiGuncelle(); tersane.ciz(); env.ciz?.(); durumSimdiYolla();
+  adminPanel?.classList.remove('acik');
+  ses.seviye();
+  ganimetBildir('👑 Admin Test: Kraliyet Savaş Kalyonu denize indirildi (Sv.5 İnci Toplar takılı)!', '#ffd97a');
+});
+document.getElementById('adm-filo-kacakci')?.addEventListener('click', () => {
+  adminPanel?.classList.remove('acik');
+  filoPanel.adminKacakciAc?.();
+  ekonomiUiGuncelle(); tersane.ciz(); durumSimdiYolla();
+  ses.esyaSec('panel');
 });
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();

@@ -467,6 +467,20 @@ export const GEMI_MODELLERI = [
     dnaOzet: 'Gölge Çelik Zırh 3D Melek Gövde · 3 Eğik Direk · Akdeniz Latin Yelken (×1.49) · Pruva Flaması',
     aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
+  {
+    id: 'kraliyet_kalyonu', ad: 'Kraliyet Savaş Kalyonu V2', sinif: 'Filo Kaçakçısı · Amiral Kalyonu', koleksiyon: true, sabitGovde: true, filoKacakci: true, gerekSv: 1,
+    para: 'inci', fiyat: 1500, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.24,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
+    renkKod: '#ffd97a', kaliteSinif: 5,
+    varsayilanYelken: {
+      paketId: 'kraliyet_kalyonu', gorselId: 'kraliyet_kalyonu', ad: 'Kraliyet Altın Bordür Yelkeni',
+      temelRenk: '#f4f2ea', amblem: '#dfa024', amblem2: '#ffe48a', desen: 'duz', float: 0.04
+    },
+    armaDna: { kraliyetKalyonu: 'kraliyet:tam', kat: 3, yelkenOlcek: 1.77, govdeUzunluk: 1.24 },
+    dnaOzet: '3 Katlı Sert Çelik & Gümüş Gövde · 3×3 Armalı Yelken · Kurukafa Mahmuz · Kubbeli Köşk',
+    aciklama: 'Yalnız Filo Kaçakçısı\'ndan (10+ Gün Ada Hakimiyeti) açılan lider filo sancak gemisi: 3 katlı zırhlı batarya, çelik kurukafa mahmuz, armalı kalkan, vitraylı kubbeli köşk ve 3×3 imparator armalı yelkenler · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
+  },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER
 ];

@@ -8,6 +8,7 @@ import {
   glbGovdeYerlestir, yelkenMatBoya, yelkenDokuOnbellegiTemizle
 } from './gemi.js';
 import { firkateynKumasAyir, firkateynGiydir } from './buyukFirkateyn.js';
+import { kalyonKumasAyir, kalyonYelkenGiydir } from './kraliyetKalyonu.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA } from '../../../shared/npc/gemiTipleri.js';
 import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
@@ -331,6 +332,7 @@ export function uzakYelkenOnbellegiTemizle() {
 }
 
 export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
+  if (mesh?.userData?.kalyonMat) return kalyonYelkenGiydir(mesh.userData.kalyonMat, uzakYelkenEsya(opt));
   if (mesh?.userData?.firkateynMat) return firkateynGiydir(mesh.userData.firkateynMat, uzakYelkenEsya(opt));
   yelkenMatBoya(mesh?.userData?.yelkenMat, mesh?.userData?.yelkenDuzMat, uzakYelkenEsya(opt));
 }
@@ -453,7 +455,9 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
   });
   m.scale.setScalar(model.olcek || 1);
   const firkateynMat = model.armaDna?.buyukFirkateyn ? firkateynKumasAyir(m) : null;
+  const kalyonMat = model.armaDna?.kraliyetKalyonu ? kalyonKumasAyir(m) : null;
   m.userData.firkateynMat = firkateynMat;
+  m.userData.kalyonMat = kalyonMat;
   m.userData.yelkenMat = ym;
   m.userData.yelkenDuzMat = yd;
   m.userData.boyaSlotlari = boyaSlotlari;

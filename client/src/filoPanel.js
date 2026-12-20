@@ -11,6 +11,7 @@ import {
 } from '../../shared/filo.js';
 import { FILO_ADALARI, FILO_KUSATMA_MAX_TARAF, filoAdalariTemizle, filoHaracPayiHesapla } from '../../shared/haritaCanlilik.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
+import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, guverteBonusHesapla, guverteCanlariDuzelt, topOlustur, barutImg, guverteAhsapImg, guverteInciImg, inciTopGorselAl } from './envanter.js';
 import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
@@ -51,7 +52,8 @@ export function filoGirisBilgisi(profil) {
 export function filoPanelKur({
   profil, env, agAl, gorunurKaptanlarAl, digerPanelleriKapat, ekonomiGuncelle,
   onDurumDegisti, onBasvuruYapildi, aktifHaritaAl = () => 'map1',
-  oyuncuKonumAl = () => ({ x: 0, z: 0 }), onKusatmaRota = null, bildir, ses
+  oyuncuKonumAl = () => ({ x: 0, z: 0 }), onKusatmaRota = null,
+  gemiDegisti = null, gemiPortreleriAl = () => null, onKacakciAc = null, bildir, ses
 }) {
   let acik = false, filo = null, benNo = '', davet = null, davetZaman = 0, bekliyor = 0, hata = '', onay = '', sonImza = '';
   let sekme = 'liste'; // 'filom' | 'sefer' | 'kusatma' | 'yonetim' | 'liste' | 'kur'
@@ -687,7 +689,12 @@ export function filoPanelKur({
     if (v.kacakciAlim.hafta !== hafta) { v.kacakciAlim.hafta = hafta; v.kacakciAlim.haftalik = {}; }
     return v.kacakciAlim;
   }
-  function kacakciIkon(tip) {
+  function kacakciIkon(tip, gemiId = '') {
+    if (gemiId) {
+      const portre = gemiPortreleriAl?.()?.[gemiId];
+      if (portre) return portre;
+      return guverteInciImg;
+    }
     if (tip === 'kar') return karGulleImg;
     if (tip === 'barut') return barutImg;
     if (tip === 'mayin') return mayinIkonImg;
@@ -702,13 +709,18 @@ export function filoPanelKur({
     const hakim = filoAdaHakimiyetBilgi(filo.id, adalar);
     const kayit = kacakciKayitAl();
     const yoneticiMi = yoneticiMiAl();
-    const imza = JSON.stringify(['kacakci', filo.id, filo.hazineAltin, v.altin, v.inci, hakim, kayit, yoneticiMi]);
+    const portreVar = !!(gemiPortreleriAl?.()?.kraliyet_kalyonu);
+    if (!portreVar) onKacakciAc?.();
+    const imza = JSON.stringify(['kacakci', filo.id, filo.hazineAltin, v.altin, v.inci, hakim, kayit, yoneticiMi, v.sahipGemiler, v.gemiModeli, portreVar]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = pencere.scrollTop;
 
     const kartHtml = m => {
-      const kSayi = m.periyot === 'hafta' ? (kayit.haftalik[m.id] || 0) : (kayit.gunluk[m.id] || 0);
+      const gemiMi = !!m.gemiId;
+      const gemiSahip = !!(gemiMi && Array.isArray(v.sahipGemiler) && v.sahipGemiler.includes(m.gemiId));
+      const gemiAktif = !!(gemiMi && v.gemiModeli === m.gemiId);
+      const kSayi = gemiMi ? (gemiSahip ? 1 : 0) : (m.periyot === 'hafta' ? (kayit.haftalik[m.id] || 0) : (kayit.gunluk[m.id] || 0));
       const kalan = Math.max(0, m.limit - kSayi);
       const adaYeter = hakim.adaSayi >= (m.gerekAda || 1);
       const gunYeter = hakim.enUzunGun >= (m.gerekGun || 0);
@@ -718,24 +730,36 @@ export function filoPanelKur({
         : m.para === 'hazine'
           ? (filo.hazineAltin || 0) >= m.fiyat
           : (v.altin || 0) >= m.fiyat;
-      const acikMi = adaYeter && gunYeter && yetkiYeter && kalan > 0;
-      const kilitSebep = !adaYeter
-        ? '🔒 1 Filo Adası Gerekli'
-        : !gunYeter
-          ? `⏳ ${hakim.enUzunGun} / ${m.gerekGun} Gün Hakimiyet`
-          : !yetkiYeter
-            ? '🔒 Reis / Subay Yetkisi'
-            : kalan <= 0
-              ? `✓ ${m.periyot === 'hafta' ? 'Haftalık' : 'Günlük'} Limit Doldu`
-              : '';
+      const acikMi = gemiSahip || (adaYeter && gunYeter && yetkiYeter && kalan > 0);
+      const kilitSebep = gemiSahip
+        ? ''
+        : !adaYeter
+          ? '🔒 1 Filo Adası Gerekli'
+          : !gunYeter
+            ? `⏳ ${hakim.enUzunGun} / ${m.gerekGun} Gün Hakimiyet`
+            : !yetkiYeter
+              ? '🔒 Reis / Subay Yetkisi'
+              : kalan <= 0
+                ? `✓ ${m.periyot === 'hafta' ? 'Haftalık' : 'Günlük'} Limit Doldu`
+                : '';
       const bedelHtml = m.para === 'inci'
         ? paraMetinHTML(m.fiyat, 'inci', { boyut: 14 })
         : m.para === 'hazine'
           ? `${altinIkonHTML(14)}<span>${sayi(m.fiyat)} Hazine</span>`
           : paraMetinHTML(m.fiyat, 'altin', { boyut: 14 });
+      const aksHtml = gemiAktif
+        ? `<span class="fp-rozet-pasif">✓ Denizde Aktif</span>`
+        : gemiSahip
+          ? `<button type="button" class="lt-btn altin" data-fp="kacak_gemi_sec" data-v="${m.gemiId}">⚓ Gemiye Geç</button>`
+          : kilitSebep
+            ? `<span class="fp-rozet-pasif">${kilitSebep}</span>`
+            : `<button type="button" class="lt-btn ${m.para === 'inci' ? 'inci' : 'altin'}" data-fp="kacak_al" data-v="${m.id}"${bakiyeYeter ? '' : ' disabled'}>Al · ${bedelHtml}</button>`;
+      const limitEtiket = gemiMi
+        ? (gemiSahip ? '✓ Filo Tersanende' : 'Kalıcı · 1 Adet')
+        : `${kalan}/${m.limit} ${m.periyot === 'hafta' ? 'Haftalık' : 'Günlük'}`;
       return `<div class="fp-kac-kart${acikMi ? '' : ' kilitli'}${m.gerekGun >= 10 ? ' kidemli' : ''}">
         <div class="fp-kac-ust">
-          <div class="fp-kac-ikon"><img src="${kacakciIkon(m.ikonTip)}" alt="${esc(m.ad)}" draggable="false"></div>
+          <div class="fp-kac-ikon"${gemiMi ? ' style="width:66px;height:46px;padding:0;overflow:hidden"' : ''}><img src="${kacakciIkon(m.ikonTip, m.gemiId)}" alt="${esc(m.ad)}" draggable="false"${gemiMi ? ' style="width:100%;height:100%;object-fit:cover"' : ''}></div>
           <div class="fp-kac-bas">
             <div class="fp-kac-ad"><b>${esc(m.ad)}</b>${m.gerekGun >= 10 ? '<span class="fp-kac-rozet">10+ Gün</span>' : ''}</div>
             <div class="fp-kac-ozet">${esc(m.ozet)}</div>
@@ -743,10 +767,8 @@ export function filoPanelKur({
         </div>
         <p class="fp-kac-not">${esc(m.aciklama)}</p>
         <div class="fp-kac-alt">
-          <span class="fp-kac-limit">${kalan}/${m.limit} ${m.periyot === 'hafta' ? 'Haftalık' : 'Günlük'}</span>
-          ${kilitSebep
-            ? `<span class="fp-rozet-pasif">${kilitSebep}</span>`
-            : `<button type="button" class="lt-btn ${m.para === 'inci' ? 'inci' : 'altin'}" data-fp="kacak_al" data-v="${m.id}"${bakiyeYeter ? '' : ' disabled'}>Al · ${bedelHtml}</button>`}
+          <span class="fp-kac-limit">${limitEtiket}</span>
+          ${aksHtml}
         </div>
       </div>`;
     };
@@ -792,7 +814,15 @@ export function filoPanelKur({
 
     const kayit = kacakciKayitAl();
     const havuz = m.periyot === 'hafta' ? kayit.haftalik : kayit.gunluk;
-    if ((havuz[m.id] || 0) >= m.limit) { bildir?.('Bu mal için dönem limitin doldu.', '#ffd56b'); return; }
+    if (m.gemiId) {
+      if (Array.isArray(v.sahipGemiler) && v.sahipGemiler.includes(m.gemiId)) {
+        bildir?.('Bu sancak gemisine zaten sahipsin!', '#ffd56b');
+        return;
+      }
+    } else if ((havuz[m.id] || 0) >= m.limit) {
+      bildir?.('Bu mal için dönem limitin doldu.', '#ffd56b');
+      return;
+    }
 
     if (m.para === 'inci' && (v.inci || 0) < m.fiyat) { bildir?.('Yeterli İnci yok!', '#ff8470'); return; }
     if (m.para === 'altin' && (v.altin || 0) < m.fiyat) { bildir?.('Yeterli Altın yok!', '#ff8470'); return; }
@@ -804,6 +834,20 @@ export function filoPanelKur({
     else if (m.para === 'hazine') {
       filo = filoNormalle({ ...filo, hazineAltin: Math.max(0, (filo.hazineAltin || 0) - m.fiyat), surum: (filo.surum || 1) + 1 });
       v.filoKopya = filo;
+    }
+
+    if (m.gemiId) {
+      const model = GEMI_MODELLERI.find(g => g.id === m.gemiId);
+      profil.gemiHediyeAc?.(m.gemiId);
+      profil.gemiSec?.(m.gemiId);
+      if (model) gemiDegisti?.(model, true);
+      profil.kaydet();
+      ekonomiGuncelle?.();
+      ses?.satinAl?.();
+      bildir?.(`👑 Filo Kaçakçısı'ndan açıldı: ${m.ad}!`, '#ffd97a');
+      sonImza = '';
+      ciz();
+      return;
     }
 
     if (!v.cephane) v.cephane = {};
@@ -1037,6 +1081,17 @@ export function filoPanelKur({
       return;
     }
     if (fp === 'kacak_al') { kacakciSatinAl(v); return; }
+    if (fp === 'kacak_gemi_sec') {
+      const model = GEMI_MODELLERI.find(g => g.id === v);
+      if (model && profil.gemiSec?.(v)) {
+        gemiDegisti?.(model, false);
+        ses?.esyaSec?.('tak');
+        bildir?.(`⚓ Sancak gemisine geçildi: ${model.ad}`, '#ffd97a');
+        sonImza = '';
+        ciz();
+      }
+      return;
+    }
     if (fp === 'basvur_ac') {
       basvuruAcikId = basvuruAcikId === v ? '' : v;
       basvuruNot = '';
@@ -1200,6 +1255,50 @@ export function filoPanelKur({
     seferOdulOkGeldi: seferOdulUygula,
     yerelSeferIlerlet,
     acKapa, kapat,
+    yenile() { sonImza = ''; ciz(); },
+    // Admin testi: 10+ gün ada hakimiyetli filo + 2.500 İnci ile doğrudan Filo Kaçakçısı tezgâhını açar
+    adminKacakciAc() {
+      const v = profil.veri;
+      v.seviye = Math.max(5, v.seviye || 1);
+      v.inci = Math.max(v.inci || 0, 2500);
+      if (!filo) {
+        benNo = benNo || v.filoBenNo || 'adm_test_reis';
+        v.filoBenNo = benNo;
+        filo = filoNormalle({
+          id: 'f_admin_test',
+          ad: 'Kraliyet Öncüleri',
+          kisaltma: 'KRL',
+          renk: '#d4a756',
+          kurucu: benNo,
+          reis: benNo,
+          subaylar: [],
+          hazineAltin: 50000,
+          vergiOran: 2,
+          uyeler: [{ uyeNo: benNo, ad: v.kaptanAd || 'Amiral', sonGun: tsiSaatBilgi().gunAnahtar }]
+        });
+        v.filoKopya = filo;
+      }
+      const adalar = filoAdalariTemizle(v.filoAdalari);
+      const ilkAda = FILO_ADALARI[0];
+      if (ilkAda) {
+        adalar[ilkAda.id] = {
+          ...(adalar[ilkAda.id] || {}),
+          sahipFiloId: filo.id,
+          sahipFiloAd: filo.ad,
+          sahipKisaltma: filo.kisaltma,
+          sahipRenk: filo.renk,
+          sonFetihMs: Date.now() - 11 * 86400000
+        };
+        v.filoAdalari = adalar;
+      }
+      profil.kaydet();
+      ekonomiGuncelle?.();
+      onDurumDegisti?.();
+      sekme = 'kacakci';
+      sonImza = '';
+      acKapa(true);
+      bildir?.('🕵️ Admin Test: 11 Günlük Filo Adası + 2.500 İnci açıldı — Kraliyet Savaş Kalyonu Kaçakçıda hazır!', '#8ce8ff');
+    },
     listeGeldi(m) {
       if (Array.isArray(m?.filolar)) {
         tumFilolar = m.filolar;

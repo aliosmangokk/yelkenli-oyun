@@ -270,6 +270,9 @@ export function profilKur({ bildir, sesSeviye }) {
     if (m.bossDrop) {
       return { ok: false, hata: `Bu tasarım satın alınamaz — ${m.bossKaynak || 'Boss savaşından düşer'}!` };
     }
+    if (m.filoKacakci) {
+      return { ok: false, hata: 'Bu sancak gemisi yalnızca Filo Kaçakçısı (10+ Gün Ada Hakimiyeti) tezgâhından açılır!' };
+    }
     if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
       return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
     }
@@ -839,9 +842,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const secili = seciliGemiId === m.id;
         const inciMi = m.para === 'inci';
         const sikkeMi = m.para === 'sikke';
-        const kilitli = !sahip && !!m.bossDrop;
-        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${m.fiyat.toLocaleString('tr-TR')} Sikke` : inciMi ? paraMetinHTML(m.fiyat, 'inci', { boyut: 13 }) : paraMetinHTML(m.fiyat, 'altin', { boyut: 13 });
-        const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : m.bossDrop ? '❄️ Boss %66' : fiyatKisa;
+        const kilitli = !sahip && (!!m.bossDrop || !!m.filoKacakci);
+        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.filoKacakci ? '🕵️ Filo Kaçakçısı' : m.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${m.fiyat.toLocaleString('tr-TR')} Sikke` : inciMi ? paraMetinHTML(m.fiyat, 'inci', { boyut: 13 }) : paraMetinHTML(m.fiyat, 'altin', { boyut: 13 });
+        const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : m.bossDrop ? '❄️ Boss %66' : m.filoKacakci ? '🕵️ 10+ Gün Filo' : fiyatKisa;
         const durumCls = aktif ? 'takili' : sahip ? 'acik' : 'al';
         const imgUrl = gemiPortreleri[m.id] || '';
         const yildiz = Math.max(1, Math.min(5, m.kaliteSinif || 1));
@@ -887,6 +890,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<div class="tgh-durum ok">✓ Tersanede hazır</div>`
         : g.bossDrop
         ? `<div class="tgh-durum inci">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
+        : g.filoKacakci
+        ? `<div class="tgh-durum inci">🕵️ Filo Kaçakçısı · 10+ Gün Ada Hakimiyeti (${g.fiyat.toLocaleString('tr-TR')} İnci)</div>`
         : `<div class="tgh-durum"><span>Bedel</span><b style="color:${sikkeMi ? '#ff7a6b' : inciMi ? '#8ceeff' : '#f5db98'}">${fiyatYazi}</b></div>`;
 
       const aksBtnHTML = aktif
@@ -895,6 +900,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<button type="button" class="ylk-aks-btn tgh-btn" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
         : g.bossDrop
         ? `<button type="button" class="ylk-aks-btn inci tgh-btn" disabled>❄️ Boss'tan Düşer (%66)</button>`
+        : g.filoKacakci
+        ? `<button type="button" class="ylk-aks-btn inci tgh-btn" disabled>🕵️ Filo Kaçakçısından Açılır</button>`
         : `<button type="button" class="ylk-aks-btn${inciMi ? ' inci' : ''} tgh-btn" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
 
       icerik.innerHTML = `
