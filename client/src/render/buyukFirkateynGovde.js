@@ -109,7 +109,7 @@ function kalas(w, h, sira, renkAl, tohum, derz = 3, oyn = 1) { // oyn: tahtalar 
 }
 
 export const BITISLER = {
-  obsidyen: { ad: 'Obsidyen ve kızıl', govde: '#17161a', kusak: '#5a1018', alt: '#0f0e11', kiris: '#1d1c21', zirh: '#2b2a31', zirhP: '#8b8a96', ahsap: '#232127', guverte: '#3b373a', altin: '#c08428', altinP: '#ffd68a', top: '#31353c', topP: '#7d8693', bilezik: '#a9b6c3', bilezikP: '#f4faff', isik: '#ff6a24', direk: '#1c1a1d' },
+  obsidyen: { ad: 'Obsidyen ve kızıl', govde: '#17161a', kusak: '#5a1018', alt: '#0f0e11', kiris: '#1d1c21', zirh: '#2b2a31', zirhP: '#8b8a96', ahsap: '#232127', guverte: '#3b373a', altin: '#3a4048', altinP: '#98a3b0', top: '#31353c', topP: '#7d8693', bilezik: '#a9b6c3', bilezikP: '#f4faff', isik: '#ff6a24', direk: '#1c1a1d' },
   gece: { ad: 'Gece ve buz çeliği', govde: '#101a2b', kusak: '#1d3d63', alt: '#0b111b', kiris: '#162234', zirh: '#2a3e56', zirhP: '#a6cbe4', ahsap: '#1c2633', guverte: '#37404a', altin: '#8ba9bf', altinP: '#f0faff', top: '#5f7c92', topP: '#e6f5ff', bilezik: '#b9d6e8', bilezikP: '#f0faff', isik: '#4fc4ff', direk: '#141a22' },
   fildisi: { ad: 'Fildişi ve altın', govde: '#b9b2a4', kusak: '#1b1c22', alt: '#16161a', kiris: '#1d1d22', zirh: '#ccc5b6', zirhP: '#fffaf0', ahsap: '#26242a', guverte: '#4a4546', altin: '#c48a2c', altinP: '#ffdc94', top: '#8f6226', topP: '#ffd283', bilezik: '#e2a544', bilezikP: '#ffdc94', isik: '#ffa63c', direk: '#201e22' }
 };
