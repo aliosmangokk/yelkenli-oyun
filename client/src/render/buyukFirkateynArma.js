@@ -145,6 +145,15 @@ export function buyukFirkateynArma(olcu, sec = {}) {
   if (civadra.icFlok) flokEkle(c0.clone().addScaledVector(yon, civadra.boy * .60).add(V(0, .4, 0)), V(on.x + .25, Y(.56), 0), V(on.x + 1.6, Y(.12), 0), .8);
   ip(uc.clone().add(V(0, .2, 0)), V(on.x, on.y, 0)); ip(uc, civadra.alt ? V(...civadra.alt, 0) : V(civadra.x + .3, olcu.kutu.min.y + 2.6, 0), .05);
 
+  // Pruva yelkeni: cıvadranın altına asılı tek kare yelken
+  if (sec.pruvaYelken) {
+    const k = sec.pruvaYelken, a = c0.clone().addScaledVector(yon, civadra.boy * k.t), y = a.y - .2, bb = olcu.borda(13);
+    seren(a.x, y, k.ust + .8, .14);
+    const o = mk(yelkenAg(k.ust, k.alt, k.boy, k.derin), mat.yelken); o.position.set(a.x + .08, y - .10, 0);
+    Object.assign(o.userData, { rol: 'yelken', kumas: 'yelken' }); yelkenler.push(o);
+    for (const s of [-1, 1]) { ip(V(a.x, y, s * k.ust * .46), uc.clone().add(V(0, .15, 0)), .032); ip(V(a.x + k.derin * .12, y - .1 - k.boy, s * k.alt / 2), V(13, bb.y, s * (bb.z - .1)), .035); }
+  }
+
   // Arka direğin üçgen yelkeni: direkten kıça uzanan bumba üstünde, gemi eksenine paralel
   if (sec.randa) {
     const a = tepe[tepe.length - 1], { boy, alt, tepeT, derin } = sec.randa, b0 = V(a.x - .55, a.y0 + alt, 0), b1 = V(a.x - boy, a.y0 + alt + boy * .10, 0);
