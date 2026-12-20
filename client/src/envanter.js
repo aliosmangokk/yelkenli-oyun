@@ -848,8 +848,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     tooltipKonumla(e);
   }
   function kilitTooltipGoster(grup, idx, e) {
-    const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte' : idx < 10 ? 'Savaş Kalyonu veya 🛡 Ek Güverte' : idx < 13 ? '★ ELİT GEMİ (32 Top) veya 🛡 Ek Güverte' : '🛡 8 İnci Güverte (+16) + Yetenek (+8)';
-    const gerekenOn = idx < 3 ? 'Hızlı Korvet (3 Ön)' : idx < 4 ? 'Savaş Kalyonu (4 Ön)' : '★ ELİT GEMİ (5 Ön)';
+    const gereken = idx < 6 ? 'Hızlı Korvet veya 🛡 Ek Güverte' : idx < 10 ? 'Savaş Kalyonu veya 🛡 Ek Güverte' : idx < 13 ? '★ Büyük Fırkateyn (32 Top) veya 🛡 Ek Güverte' : '🛡 8 İnci Güverte (+16) + Yetenek (+8)';
+    const gerekenOn = idx < 3 ? 'Hızlı Korvet (3 Ön)' : idx < 4 ? 'Savaş Kalyonu (4 Ön)' : '★ Büyük Fırkateyn (6 Ön)';
     tooltip.innerHTML = `
       <div class="tt-baslik"><b style="color:#ffd878">🔒 Kilitli Top Yuvası</b></div>
       <div class="tt-aciklama">Mevcut gemin (<b>${aktifKap.gemiAd}</b>) ve güvertelerin bu yuvayı henüz açmadı.</div>
@@ -1549,12 +1549,29 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     const secDonus = (secY.donusYuzde * (1 - secK.f * .35)).toFixed(1);
     const secTakiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - secK.f) < .015;
 
+    const FL_STIL = {
+      1: { rozet: 'Kademe I',           yildiz: '★☆☆', verim: 80, renk: '#b8a386', sinif: 'fl-sv-1' },
+      2: { rozet: 'Kademe II',          yildiz: '★★☆', verim: 90, renk: '#7ee4ff', sinif: 'fl-sv-2' },
+      3: { rozet: 'Kademe III · Zirve', yildiz: '★★★', verim: 98, renk: '#ffe28a', sinif: 'fl-sv-3' }
+    };
+    const secStil = FL_STIL[secK.sv] || FL_STIL[1];
+
     const flButonlar = acikKademeler.map(idx => {
       const k = FLOAT_KADEMELER[idx];
+      const yObj = yelkenler[idx] || secY;
+      const st = FL_STIL[k.sv] || FL_STIL[1];
+      const hiz = (yObj.hizYuzde * (1 - k.f * .45)).toFixed(1);
+      const donus = (yObj.donusYuzde * (1 - k.f * .35)).toFixed(1);
       const takiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
-      return `<button type="button" class="ylk-fl-btn acik${idx === secIdx ? ' secili' : ''}" data-ylk-fl="${idx}">
-        <b class="ylk-fl-ad" style="color:#8ef0ba">${k.ad}</b>
-        <span class="ylk-fl-durum">${takiliMi ? '★ Takılı' : '✓ Sahip'}</span>
+      return `<button type="button" class="ylk-fl-btn acik ${st.sinif}${idx === secIdx ? ' secili' : ''}${takiliMi ? ' takili' : ''}" data-ylk-fl="${idx}">
+        <span class="ylk-fl-ust">
+          <span class="ylk-fl-kademe">${st.rozet}</span>
+          <span class="ylk-fl-yildiz">${st.yildiz}</span>
+        </span>
+        <b class="ylk-fl-ad">${k.ad}</b>
+        <span class="ylk-fl-stat">Hız +<b>%${hiz}</b> · Dönüş +<b>%${donus}</b></span>
+        <span class="ylk-fl-bar"><i style="width:${st.verim}%"></i></span>
+        <span class="ylk-fl-durum">${takiliMi ? '★ Gemide Takılı' : '✓ Sahip · Seç'}</span>
       </button>`;
     }).join('');
 
@@ -1569,20 +1586,23 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
         </div>
       </div>
       <div class="ylk-track" style="justify-content:flex-start">${trackHTML}</div>
-      <div class="ylk-detay" style="--renk:${paket.renkKod}">
+      <div class="ylk-detay ${secStil.sinif}" style="--renk:${secStil.renk}">
         <span class="ylk-det-arma">✦</span>
-        <div class="ylk-detay-kare"><img src="${resimler2D[secIdx]}" alt="${paket.ad}" draggable="false"></div>
+        <div class="ylk-detay-kare ${secStil.sinif}">
+          <img src="${resimler2D[secIdx]}" alt="${paket.ad}" draggable="false">
+          <span class="ylk-detay-yildiz">${secStil.yildiz}</span>
+        </div>
         <div class="ylk-detay-orta">
           <div class="ylk-detay-bas">
             <b style="color:${paket.renkKod}">${paket.ad}</b>
             <span class="ylk-etiket" style="border-color:${paket.renkKod};color:${paket.renkKod}">${paket.elitSira}. Seviye</span>
-            <span class="ylk-kumas-rozet" style="border-color:${secFk.renk};color:${secFk.renk}">${secK.ad}</span>
+            <span class="ylk-kumas-rozet" style="border-color:${secStil.renk};color:${secStil.renk}">${secStil.yildiz} ${secK.ad}</span>
           </div>
-          <div class="ylk-detay-ozet">Hız <b style="color:#8ef0ba">+%${secHiz}</b> · Dönüş <b style="color:#ffe28a">+%${secDonus}</b> · ${secK.aciklama}</div>
+          <div class="ylk-detay-ozet">Hız <b style="color:${secStil.renk}">+%${secHiz}</b> · Dönüş <b style="color:${secStil.renk}">+%${secDonus}</b> · ${secK.aciklama}</div>
           <div class="ylk-fl-satir">${flButonlar}</div>
         </div>
         <div class="ylk-detay-sag">
-          <div class="ylk-detay-sart" style="color:#8ef0ba">${secTakiliMi ? '✓ Gemide Aktif' : '✓ Envanterinde'}</div>
+          <div class="ylk-detay-sart" style="color:${secTakiliMi ? '#8ef0ba' : secStil.renk}">${secTakiliMi ? '✓ Gemide Aktif' : secStil.rozet}</div>
           <button type="button" id="ylk-aks-btn" class="ylk-aks-btn"${secTakiliMi ? ' disabled' : ''}>${secTakiliMi ? '✓ Gemide Takılı' : 'Gemiye Tak'}</button>
         </div>
       </div>`;

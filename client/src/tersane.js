@@ -10,9 +10,10 @@ import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSant
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
 import { kaptanStat } from '../../shared/kaptanKartlari.js';
 import { kartSistemiVarsayilan, kartSistemiTemizle } from './kaptanKart/oyunBagla.js';
+import { AKTIF_MAX_INCI_TOP_SV, inciTopSeviyeVeri } from '../../shared/ekipman.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
-  esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi
+  esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi, inciTopGorselAl, INCI_TOP_RENK
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 import demirGulleImg from './assets/hud/demir.webp';
@@ -761,14 +762,10 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
   const kapatBtn = document.getElementById('ter-kapat');
   const bakiyeEl = document.getElementById('ter-bakiye');
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
-  let acik = false, sekme = 'gemiler', gemiGrup = 'ana', seciliGemiId = null, seciliGuverteIdx = null, seciliItemId = 'demir';
+  let acik = false, sekme = 'gemiler', seciliGemiId = null, seciliGuverteIdx = null, seciliTopSv = 3, onizleInciSv = 1, seciliItemId = 'demir', itemCarpan = 1;
 
-  const denizOnizlemeMi = () => !limandaMi?.() && !zorlaAcikAl?.();
-  function limanAlimKontrol() {
-    if (!denizOnizlemeMi()) return true;
-    bildir?.('⚓ Açık denizde yalnız önizleme açıktır — satın alma ve donatım için güvenli limana demirle.', '#ffd27a');
-    return false;
-  }
+  // Satın alma denizde ve limanda her yerden açıktır
+  function limanAlimKontrol() { return true; }
   function sekmeKilitGuncelle() {
     const sv = profil?.veri?.seviye || 1;
     const zorla = !!zorlaAcikAl?.();
@@ -790,13 +787,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }
     });
   }
-  function denizBantEkle() {
-    if (!icerik || !denizOnizlemeMi()) return;
-    const bant = document.createElement('div');
-    bant.className = 'ter-deniz-onizleme-bant';
-    bant.innerHTML = '<span>⚓ <b>Açık Deniz Önizlemesi</b> — Katalogu inceleyebilirsin; satın alma, gemi değişimi ve ihale için güvenli limana demirle.</span>';
-    icerik.prepend(bant);
-  }
+  function denizBantEkle() {}
 
   function bakiyeCiz() {
     const v = profil.veri;
@@ -825,48 +816,57 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       });
     };
 
+    const v3SplitMi = ['gemiler', 'guverte', 'toplar', 'ikmal'].includes(sekme);
+    icerik.classList.toggle('ter-v3-split', v3SplitMi);
+
     if (sekme === 'gemiler') {
-      const anaGemiler = GEMI_MODELLERI.filter(m => !m.koleksiyon && !m.kuzeyOzel);
-      const kolGemiler = GEMI_MODELLERI.filter(m => m.koleksiyon);
-      const kuzeyGemiler = GEMI_MODELLERI.filter(m => m.kuzeyOzel);
-      const map2de = aktifHaritaAl() === 'map2';
+      // Tersane Filosu (Özel & Kuzey tasarımları Market'ten kaldırıldı; Ana Elit Gemi: Büyük Fırkateyn ★)
+      const ANA_FILO_ID = ['korvet', 'agir_bric', 'kalyon', 'elit_gemi', 'elit_gemi_v2'];
+      const liste = ANA_FILO_ID.map(id => GEMI_MODELLERI.find(m => m.id === id)).filter(Boolean);
       const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli;
       const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id));
-      const liste = (gemiGrup === 'kol' && kolGemiler.length) ? kolGemiler : (gemiGrup === 'kuzey' && kuzeyGemiler.length) ? kuzeyGemiler : anaGemiler;
+      const mevcutModel = GEMI_MODELLERI.find(m => m.id === aktifGemiId) || liste[0];
       if (!seciliGemiId || !liste.some(m => m.id === seciliGemiId)) {
         seciliGemiId = liste.some(m => m.id === aktifGemiId) ? aktifGemiId : liste[0]?.id;
       }
 
-      const kartlar = liste.map((m, gi) => {
+      const satirlar = liste.map((m, gi) => {
         const sahip = sahipSet.has(m.id);
         const aktif = aktifGemiId === m.id;
         const secili = seciliGemiId === m.id;
         const inciMi = m.para === 'inci';
-        const sikkeMi = m.para === 'sikke';
-        const kilitli = !sahip && (!!m.bossDrop || !!m.filoKacakci);
-        const mFiyat = sikkeMi ? m.fiyat : profil.marketFiyat(m.fiyat);
-        const fiyatKisa = m.bossDrop ? '❄️ Boss %66' : m.filoKacakci ? '🕵️ Filo Kaçakçısı' : m.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${mFiyat.toLocaleString('tr-TR')} Sikke` : inciMi ? paraMetinHTML(mFiyat, 'inci', { boyut: 13 }) : paraMetinHTML(mFiyat, 'altin', { boyut: 13 });
-        const durumTxt = aktif ? 'Aktif' : sahip ? 'Sahipsin' : m.bossDrop ? '❄️ Boss %66' : m.filoKacakci ? '🕵️ 10+ Gün Filo' : fiyatKisa;
-        const durumCls = aktif ? 'takili' : sahip ? 'acik' : 'al';
+        const ucret = profil.marketFiyat(m.fiyat);
+        const fiyatCls = aktif ? 'ok' : sahip ? 'altin' : inciMi ? 'inci' : 'altin';
+        const fiyatTxt = aktif
+          ? '✓ Denizde Aktif'
+          : sahip
+          ? 'Sahipsin'
+          : m.fiyat === 0
+          ? 'Başlangıç'
+          : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 13 });
         const imgUrl = gemiPortreleri[m.id] || '';
-        const yildiz = Math.max(1, Math.min(5, m.kaliteSinif || 1));
-        const pips = [1, 2, 3, 4, 5].map(no => `<span class="ylk-pip${yildiz >= no ? ' dolu' : ''}"></span>`).join('');
-        const ustBaslik = gemiGrup === 'ana' ? `${gi + 1}. Gemi` : gemiGrup === 'kuzey' ? `Kuzey ${gi + 1}` : `Koleksiyon ${gi + 1}`;
-
         const yeniGemi = profil.yeniMi?.('gemiler', m.id);
-        return `<button type="button" class="ylk-kart${secili ? ' secili' : ''}${aktif ? ' takili' : ''}${kilitli ? ' kilitli' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
-          <div class="ylk-kart-ust">
-            <b style="color:${m.renkKod}">${ustBaslik}</b>
-            <span class="ylk-durum ${durumCls}">${durumTxt}</span>
+        return `<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
+          <div class="m3-satir-thumb">
+            ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : `<span class="m3-thumb-bos" style="color:${m.renkKod}">⚓</span>`}
+            ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : ''}
           </div>
-          <div class="ylk-kare" style="background:radial-gradient(circle at 50% 38%,#163340,#081218)">
-            ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font:700 13px/1 var(--v1-serif);color:${m.renkKod}">⚓</span>`}
-            ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : (m.anaElit ? `<span style="position:absolute;left:5px;top:5px;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.84);border:1px solid #ffe278;font:700 11px/1.1 -apple-system,sans-serif;color:#ffe278">★ ELİT</span>` : '')}
-            ${kilitli ? `<span class="ylk-kare-kilit">🔒</span>` : ''}
+          <div class="m3-satir-orta">
+            <div class="m3-satir-baslik">
+              <b>${m.ad}</b>${m.anaElit ? `<span class="m3-elit-yildiz" title="Elit Sınıf">★</span>` : ''}
+              <span class="m3-satir-sinif">· ${m.sinif}</span>
+            </div>
+            <div class="m3-satir-statlar">
+              <div>${m.maxHp.toLocaleString('tr-TR')} <span>Can</span></div>
+              <div>${m.toplamKap} <span>Top</span></div>
+              <div>${m.zirh || 0} <span>Zırh</span></div>
+              <div>+${m.menzilEk || 0}m <span>Menzil</span></div>
+            </div>
           </div>
-          <div class="ylk-pips">${pips}</div>
-          <div class="ylk-ad">${m.ad}</div>
-          <div class="ylk-alt">${m.maxHp} Can · ${m.toplamKap} Top · ${m.zirh || 0} Zırh</div>
+          <div class="m3-satir-sag">
+            <span class="m3-satir-fiyat ${fiyatCls}">${fiyatTxt}</span>
+            <span class="m3-etiket">${gi + 1}. Gemi</span>
+          </div>
         </button>`;
       }).join('');
 
@@ -874,87 +874,69 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const sahip = sahipSet.has(g.id);
       const aktif = aktifGemiId === g.id;
       const inciMi = g.para === 'inci';
-      const sikkeMi = g.para === 'sikke';
-      const gFiyat = sikkeMi ? g.fiyat : profil.marketFiyat(g.fiyat);
-      const yetiyor = sikkeMi ? (v.kralKatiliSikke || 0) >= gFiyat : inciMi ? v.inci >= gFiyat : v.altin >= gFiyat;
-      const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : sikkeMi ? `${gFiyat.toLocaleString('tr-TR')} Kral Katili Sikkesi` : inciMi ? paraMetinHTML(gFiyat, 'inci', { boyut: 14 }) : paraMetinHTML(gFiyat, 'altin', { boyut: 14 });
+      const ucret = profil.marketFiyat(g.fiyat);
+      const yetiyor = inciMi ? v.inci >= ucret : v.altin >= ucret;
+      const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 14 });
       const gImg = gemiPortreleri[g.id] || '';
-      const hasarYuzde = Math.round(((g.hasarC || 1) - 1) * 100);
-      const statKutu = (etiket, deger, alt = '') => `
-        <div class="tgh-stat">
-          <span>${etiket}</span>
-          <b>${deger}</b>
-          ${alt ? `<small>${alt}</small>` : ''}
-        </div>`;
+      const maxHpRef = Math.max(1850, ...liste.map(x => x.maxHp || 0));
+      const maxTopRef = Math.max(34, ...liste.map(x => x.toplamKap || 0));
+      const maxZirhRef = Math.max(12, ...liste.map(x => x.zirh || 0));
+      const maxMenzilRef = Math.max(8, ...liste.map(x => x.menzilEk || 0));
 
-      const sartHTML = aktif
-        ? `<div class="tgh-durum ok">✓ Denizde aktif</div>`
-        : sahip
-        ? `<div class="tgh-durum ok">✓ Tersanede hazır</div>`
-        : g.bossDrop
-        ? `<div class="tgh-durum inci">❄️ ${g.bossKaynak || 'Boss Hediyesi (%66)'}</div>`
-        : g.filoKacakci
-        ? `<div class="tgh-durum inci">🕵️ Filo Kaçakçısı · 10+ Gün Ada Hakimiyeti (${g.fiyat.toLocaleString('tr-TR')} İnci)</div>`
-        : `<div class="tgh-durum"><span>Bedel</span><b style="color:${sikkeMi ? '#ff7a6b' : inciMi ? '#8ceeff' : '#f5db98'}">${fiyatYazi}</b></div>`;
+      const kiyasSatir = (ad, val, baz, max, birim, renk) => {
+        const fark = val - baz;
+        const farkHtml = fark > 0
+          ? `<span class="m3-kiyas-fark">+${fark.toLocaleString('tr-TR')}${birim}</span>`
+          : fark < 0
+          ? `<span class="m3-kiyas-fark eksi">${fark.toLocaleString('tr-TR')}${birim}</span>`
+          : '';
+        const yuzde = Math.min(100, Math.max(4, Math.round((val / max) * 100)));
+        return `<div class="m3-kiyas-satir">
+          <div class="m3-kiyas-ust"><span>${ad}</span><div><b>${val.toLocaleString('tr-TR')}${birim}</b>${farkHtml}</div></div>
+          <div class="m3-kiyas-bar"><div class="m3-kiyas-dolgu" style="width:${yuzde}%;background:${renk}"></div></div>
+        </div>`;
+      };
 
       const aksBtnHTML = aktif
-        ? `<button type="button" class="ylk-aks-btn tgh-btn" disabled>✓ Aktif Gemi</button>`
+        ? `<button type="button" class="m3-cta ok" disabled>✓ Denizde Aktif Gemi</button>`
         : sahip
-        ? `<button type="button" class="ylk-aks-btn tgh-btn" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
-        : g.bossDrop
-        ? `<button type="button" class="ylk-aks-btn inci tgh-btn" disabled>❄️ Boss'tan Düşer (%66)</button>`
-        : g.filoKacakci
-        ? `<button type="button" class="ylk-aks-btn inci tgh-btn" disabled>🕵️ Filo Kaçakçısından Açılır</button>`
-        : `<button type="button" class="ylk-aks-btn${inciMi ? ' inci' : ''} tgh-btn" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
+        ? `<button type="button" class="m3-cta" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
+        : `<button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
 
       icerik.innerHTML = `
-        <div class="ter-v1-duzen ter-gemi-duzen">
-          <div class="ylk-ust">
-            <div class="ylk-ust-sol">
-              <span class="ylk-etiket">TERSANE FİLOSU</span>
-              <span>Tüm Özel Gemiler Elit Gemi ile eşit güçtedir</span>
+        <div class="m3-split">
+          <section class="m3-katalog">
+            <div class="m3-kat-ust">
+              <span class="m3-kat-baslik">⚓ Tersane Filosu (${liste.length} Gemi)</span>
+              <span class="m3-kat-alt">Denizde ve limanda her yerden satın alabilirsin.</span>
             </div>
-            <div class="ylk-filtreler">
-              <button type="button" class="ylk-filtre-btn${gemiGrup === 'ana' ? ' aktif' : ''}" data-gemi-grup="ana">⚓ Ana Filo (${anaGemiler.length})</button>
-              ${kolGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kol' ? ' aktif' : ''}" data-gemi-grup="kol">★ Özel Koleksiyon (${kolGemiler.length})</button>` : ''}
-              ${kuzeyGemiler.length ? `<button type="button" class="ylk-filtre-btn${gemiGrup === 'kuzey' ? ' aktif' : ''}" data-gemi-grup="kuzey">❄️ Kuzey Tersanesi (${kuzeyGemiler.length})${map2de ? '' : ' 🔒'}</button>` : ''}
-            </div>
-          </div>
-
-          <section class="ter-gemi-hero" style="--renk:${g.renkKod}">
-            <div class="tgh-sahne gemi-canli-kutu">
+            <div class="m3-dikey-liste">${satirlar}</div>
+          </section>
+          <aside class="m3-vitrin" style="--renk:${g.renkKod}">
+            <div class="m3-vitrin-sahne gemi-canli-kutu">
+              <span class="m3-vitrin-nadir">${g.sinif}</span>
               ${gImg ? `<img class="gemi-canli-yedek" src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
               <canvas id="ter-gemi-canli-cv" class="gemi-canli-cv" width="840" height="525"></canvas>
-              ${g.anaElit ? `<span class="tgh-elit-rozet">★ ELİT</span>` : ''}
               <span class="gemi-360-ipucu">↻ 360° Sürükle</span>
             </div>
-            <div class="tgh-bilgi">
-              <div class="tgh-baslik">
-                <h3>${g.ad}</h3>
-                <span class="tgh-sinif">${g.sinif}</span>
-              </div>
-              <p class="tgh-ozet">${g.aciklama}</p>
-              <div class="tgh-stat-grid">
-                ${statKutu('Gövde Canı', g.maxHp.toLocaleString('tr-TR'), hasarYuzde > 0 ? `+%${hasarYuzde} Hasar` : 'Standart')}
-                ${statKutu('Top Yuvası', `${g.toplamKap} Top`, `${g.solKap} Sol · ${g.sagKap} Sağ · ${g.onKap} Ön`)}
-                ${statKutu('Zırh', `${g.zirh || 0}`, 'Gövde Koruması')}
-                ${statKutu('Hız · Menzil', `+%${g.hizEk || 0} · +${g.menzilEk || 0}m`, 'Manevra & Atış')}
-              </div>
-              <div class="tgh-alt">
-                ${sartHTML}
-                ${aksBtnHTML}
-              </div>
+            <div class="m3-vitrin-baslik">
+              <h2>${g.ad}${g.anaElit ? ' <span class="m3-elit-yildiz">★</span>' : ''}</h2>
+              <small>${g.solKap} Sol · ${g.sagKap} Sağ · ${g.onKap} Ön</small>
             </div>
-          </section>
-
-          <div class="ylk-track gemi-track">${kartlar}</div>
+            <p class="m3-vitrin-hikaye">${g.aciklama}</p>
+            <div class="m3-kiyas-liste">
+              ${kiyasSatir('Gövde Canı', g.maxHp, mevcutModel.maxHp, maxHpRef, '', 'linear-gradient(90deg,#d89632,#ffe28a)')}
+              ${kiyasSatir('Top Kapasitesi', g.toplamKap, mevcutModel.toplamKap, maxTopRef, ' Top', 'linear-gradient(90deg,#2c8ab8,#7ee4ff)')}
+              ${kiyasSatir('Gövde Zırhı', g.zirh || 0, mevcutModel.zirh || 0, maxZirhRef, '', 'linear-gradient(90deg,#3a9e6d,#72dba8)')}
+              ${kiyasSatir('Ek Menzil', g.menzilEk || 0, mevcutModel.menzilEk || 0, maxMenzilRef, ' m', 'linear-gradient(90deg,#9b72d6,#d9b8ff)')}
+            </div>
+            <div class="m3-vitrin-alt">
+              <div class="m3-hedef-not">${g.id === mevcutModel.id ? 'Şu an denizde aktif olan gemin.' : `Mevcut gemin (${mevcutModel.ad}) ile kıyaslanıyor.`}</div>
+              ${aksBtnHTML}
+            </div>
+          </aside>
         </div>`;
 
-      icerik.querySelectorAll('[data-gemi-grup]').forEach(btn => btn.addEventListener('click', () => {
-        gemiGrup = btn.dataset.gemiGrup;
-        seciliGemiId = null;
-        ciz();
-      }));
       icerik.querySelectorAll('[data-gemi-sec]').forEach(btn => {
         const gid = btn.dataset.gemiSec;
         btn.addEventListener('mouseenter', () => {
@@ -1028,38 +1010,47 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const guv = guverteBonusHesapla(v.guverteler);
       const canlar = guverteCanlariDuzelt(guv.duzeltilmis, v.guverteCanlar);
       const ahsapK = GUVERTE_KADEMELER[0], inciK = GUVERTE_KADEMELER[1];
+      const ahsapFiyat = profil.marketFiyat(ahsapK.fiyat);
+      const inciFiyat = profil.marketFiyat(inciK.fiyat);
       const enYuksekKurulu = guv.duzeltilmis.reduce((m, s, i) => (s >= 1 ? i : m), -1);
       const siradakiBos = guv.duzeltilmis.findIndex(x => x === 0);
       if (seciliGuverteIdx === null || seciliGuverteIdx < 0 || seciliGuverteIdx >= GUVERTE_SAYISI) {
         seciliGuverteIdx = siradakiBos >= 0 ? siradakiBos : 0;
       }
+      const tamir = profil.tumGuverteleriTamirFiyati?.() || { gerekli: false, adet: 0, altin: 0, inci: 0 };
+      const tamirFiyatTxt = !tamir.gerekli
+        ? ''
+        : [tamir.altin > 0 ? paraMetinHTML(tamir.altin, 'altin', { boyut: 13 }) : '', tamir.inci > 0 ? paraMetinHTML(tamir.inci, 'inci', { boyut: 13 }) : ''].filter(Boolean).join(' + ');
+      const tamirYeter = tamir.gerekli && (v.altin || 0) >= tamir.altin && (v.inci || 0) >= tamir.inci;
+
       const guverteGorsel = (sv, kilitli) => {
         const src = sv === 2 ? guverteInciImg : guverteAhsapImg;
-        const alt = sv === 2 ? 'İnci Güverte' : sv === 1 ? 'Ahşap Güverte' : 'Kapalı Güverte';
+        const alt = sv === 2 ? 'İnci Güverte' : sv === 1 ? 'Ahşap Güverte' : 'Boş Güverte';
         if (sv === 0) {
-          return `<img src="${src}" alt="${alt}" draggable="false" style="filter:grayscale(100%) brightness(.22)"><img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false" style="opacity:${kilitli ? '.96' : '.78'}"><span class="ylk-kare-kilit">${kilitli ? '🔒' : '⛓️'}</span>`;
+          return `<img class="ana" src="${src}" alt="${alt}" draggable="false" style="filter:grayscale(100%) brightness(.26)"><img src="${kilitZincirImg}" alt="" class="zincir" draggable="false" style="opacity:${kilitli ? '.94' : '.76'}"><span class="m3-kilit-ikon">${kilitli ? '🔒' : '⛓️'}</span>`;
         }
-        return `<img src="${src}" alt="${alt}" draggable="false">`;
+        return `<img class="ana" src="${src}" alt="${alt}" draggable="false">`;
       };
+
       const kartlar = guv.duzeltilmis.map((sv, idx) => {
         const siraAcik = idx === 0 || guv.duzeltilmis[idx - 1] >= 1 || idx <= enYuksekKurulu;
         const kilitli = !siraAcik && sv === 0;
         const secili = seciliGuverteIdx === idx;
-        const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : '#8a7a60';
+        const renk = sv === 2 ? inciK.renkKod : sv === 1 ? ahsapK.renkKod : '#7e939e';
         const maxD = sv === 2 ? inciK.dayaniklilik : ahsapK.dayaniklilik;
         const kalan = sv >= 1 ? canlar[idx] : 0;
         const kritikAz = sv >= 1 && kalan <= 5;
-        const durumTxt = sv >= 1 ? `${kalan}/${maxD}` : kilitli ? 'Kilitli' : 'Kapalı';
-        const durumCls = kritikAz ? 'tehlike' : sv === 2 ? 'takili' : sv === 1 ? 'acik' : '';
+        const durumTxt = sv >= 1 ? `${kalan}/${maxD}` : kilitli ? 'Kilitli' : 'Açık';
+        const durumCls = kritikAz ? 'uyari' : sv === 2 ? 'inci' : sv === 1 ? 'altin' : '';
         const hoverAttr = sv >= 1 ? ` data-guv-hover="${sv}" data-guv-can="${kalan}"` : '';
-        return `<button type="button" class="ylk-kart guv-kart${secili ? ' secili' : ''}${sv === 2 ? ' takili' : ''}${sv === 0 ? ' kilitli' : ''}" data-guv-sec="${idx}"${hoverAttr} style="--renk:${renk}">
-          <div class="ylk-kart-ust">
-            <b style="color:${renk}">${idx + 1}. Güverte</b>
-            <span class="ylk-durum ${durumCls}">${durumTxt}</span>
+        return `<button type="button" class="m3-kart${secili ? ' secili' : ''}${sv === 0 ? ' kilitli' : ''}" data-guv-sec="${idx}"${hoverAttr} style="--renk:${renk}">
+          <div class="m3-kart-ust">
+            <span class="m3-etiket">${idx + 1}. Güverte</span>
+            <span class="m3-rozet ${durumCls}">${durumTxt}</span>
           </div>
-          <div class="ylk-kare">
-            ${guverteGorsel(sv, kilitli)}
-          </div>
+          <div class="m3-kare">${guverteGorsel(sv, kilitli)}</div>
+          <div class="m3-ad">${sv === 2 ? 'İnci' : sv === 1 ? 'Ahşap' : 'Boş Yuva'}</div>
+          <div class="m3-alt">${sv === 2 ? '<b class="inci">+4 Top</b>' : sv === 1 ? '<b class="altin">+2 Top</b>' : kilitli ? `Önce ${idx}. Yuva` : 'Kurulabilir'}</div>
         </button>`;
       }).join('');
 
@@ -1070,71 +1061,80 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const sMaxD = sSv === 2 ? inciK.dayaniklilik : ahsapK.dayaniklilik;
       const sKalan = sSv >= 1 ? canlar[sIdx] : 0;
       const sSatBilgi = sSv >= 1 ? profil.guverteSatisFiyati(sIdx) : null;
-      const sSatYazi = sSatBilgi ? paraMetinHTML(sSatBilgi.iade, sSatBilgi.para, { boyut: 14, isaret: '+' }) : '';
-      const dayaniklilikMetin = sSv >= 1
-        ? `<div class="guv-dayaniklilik${sKalan <= 5 ? ' uyari' : ''}"><b>${sKalan} / ${sMaxD}</b> batmaya karşı dayanıklıdır.</div>`
-        : sAcik
-        ? `<div class="guv-dayaniklilik">Ahşap Güverte <b>${ahsapK.dayaniklilik}</b>, İnci Güverte <b>${inciK.dayaniklilik}</b> batmaya karşı dayanıklıdır.</div>`
-        : `<div class="guv-dayaniklilik uyari">Önce ${sIdx}. Güverteyi kurmalısın.</div>`;
+      const sSatYazi = sSatBilgi ? paraMetinHTML(sSatBilgi.iade, sSatBilgi.para, { boyut: 13, isaret: '+' }) : '';
 
       let aksButonlar = '';
-      const ahsapFiyat = profil.marketFiyat(ahsapK.fiyat);
-      const inciFiyat = profil.marketFiyat(inciK.fiyat);
       if (sSv === 0) {
         const ahsapPasif = !sAcik || v.altin < ahsapFiyat;
         const inciPasif = !sAcik || v.inci < inciFiyat;
-        aksButonlar = `
-          <button type="button" class="ylk-aks-btn ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="1" data-guv-hover="1" ${ahsapPasif ? 'disabled' : ''}>
-            ${!sAcik ? `🔒 Önce ${sIdx}. Güverte` : `Ahşap Güverte Al · ${paraMetinHTML(ahsapFiyat, 'altin', { boyut: 14 })}`}
-          </button>
-          <button type="button" class="ylk-aks-btn inci ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="2" data-guv-hover="2" ${inciPasif ? 'disabled' : ''}>
-            ${!sAcik ? `🔒 Önce ${sIdx}. Güverte` : `İnci Güverte Al · ${paraMetinHTML(inciFiyat, 'inci', { boyut: 14 })}`}
-          </button>`;
+        aksButonlar = !sAcik
+          ? `<button type="button" class="m3-cta" disabled>🔒 Önce ${sIdx}. Güverteyi Kur</button>`
+          : `<div class="m3-cta-satir">
+              <button type="button" class="m3-cta" data-guv-slot="${sIdx}" data-guv-sv="1" data-guv-hover="1" ${ahsapPasif ? 'disabled' : ''}>Ahşap · ${paraMetinHTML(ahsapFiyat, 'altin', { boyut: 13 })}</button>
+              <button type="button" class="m3-cta inci" data-guv-slot="${sIdx}" data-guv-sv="2" data-guv-hover="2" ${inciPasif ? 'disabled' : ''}>İnci · ${paraMetinHTML(inciFiyat, 'inci', { boyut: 13 })}</button>
+            </div>`;
       } else if (sSv === 1) {
         const inciPasif = v.inci < inciFiyat;
-        aksButonlar = `
-          <button type="button" class="ylk-aks-btn inci ylk-kart-btn" data-guv-slot="${sIdx}" data-guv-sv="2" data-guv-hover="2" ${inciPasif ? 'disabled' : ''}>
-            İnci Güverteye Yükselt · ${paraMetinHTML(inciFiyat, 'inci', { boyut: 14 })}
-          </button>
-          <button type="button" class="ylk-aks-btn sat ylk-kart-btn" data-guv-sat="${sIdx}">
-            Güverteyi Sat · ${sSatYazi}
-          </button>`;
+        aksButonlar = `<div class="m3-cta-satir">
+          <button type="button" class="m3-cta inci" data-guv-slot="${sIdx}" data-guv-sv="2" data-guv-hover="2" ${inciPasif ? 'disabled' : ''}>İnciye Yükselt · ${paraMetinHTML(inciFiyat, 'inci', { boyut: 13 })}</button>
+          <button type="button" class="m3-cta sat" data-guv-sat="${sIdx}">Sat · ${sSatYazi}</button>
+        </div>`;
       } else {
-        aksButonlar = `
-          <button type="button" class="ylk-aks-btn sat ylk-kart-btn" data-guv-sat="${sIdx}">
-            Güverteyi Sat · ${sSatYazi}
-          </button>`;
+        aksButonlar = `<button type="button" class="m3-cta sat" data-guv-sat="${sIdx}">Güverteyi Sat · ${sSatYazi}</button>`;
       }
 
       icerik.innerHTML = `
-        <div class="guv-duzen">
-          <div class="guv-sol">
-            <div class="ylk-track guv-track">${kartlar}</div>
-            <div class="ylk-detay guv-detay" style="--renk:${sRenk}">
-              <span class="ylk-det-arma">✦</span>
-              <div class="ylk-detay-kare guv-det-kare">${guverteGorsel(sSv, !sAcik && sSv === 0)}</div>
-              <div class="ylk-detay-orta">
-                <div class="ylk-detay-bas" style="margin-bottom:4px">
-                  <b style="color:${sRenk}">${sIdx + 1}. Güverte${sSv === 2 ? ' · İnci' : sSv === 1 ? ' · Ahşap' : ''}</b>
-                </div>
-                ${dayaniklilikMetin}
-                <div class="guv-btn-satir${sSv === 2 ? ' tek' : ''}">${aksButonlar}</div>
+        <div class="m3-split">
+          <section class="m3-katalog">
+            <div class="m3-guv-serit">
+              <div class="m3-guv-ozet">
+                <span>Kurulu <b class="altin">${guv.kuruluSayi}/${GUVERTE_SAYISI}</b></span>
+                <span><b class="altin">+${guv.topEk}</b> Top</span>
+                <span><b class="ok">+%${guv.hizYuzde}</b> Hız</span>
+                <span><b>+%${guv.hpYuzde}</b> Can</span>
+                <span><b class="inci">%${guv.hasarEngel}</b> Engel</span>
+              </div>
+              ${tamir.gerekli
+                ? `<button type="button" class="m3-mini-onar" data-guv-onar="1" ${tamirYeter ? '' : 'disabled'}>🛡 Tümünü Onar · ${tamirFiyatTxt}</button>`
+                : `<span class="m3-mini-onar tam">✓ Tüm Güverteler Sağlam</span>`}
+            </div>
+            <div class="m3-kart-izgara">${kartlar}</div>
+          </section>
+          <aside class="m3-vitrin" style="--renk:${sRenk}">
+            <div class="m3-vitrin-sahne kare">
+              <span class="m3-vitrin-nadir">${sSv === 2 ? 'İnci · 60 Batma' : sSv === 1 ? 'Ahşap · 20 Batma' : sAcik ? 'Kurulabilir' : 'Kilitli'}</span>
+              ${guverteGorsel(sSv, !sAcik && sSv === 0)}
+            </div>
+            <div class="m3-vitrin-baslik">
+              <h2>${sIdx + 1}. Güverte</h2>
+              <small>${sSv >= 1 ? `${sKalan} / ${sMaxD} Batma` : 'Seçenekler'}</small>
+            </div>
+            <p class="m3-vitrin-hikaye${sSv >= 1 && sKalan <= 5 ? ' uyari' : ''}">${sSv >= 1 ? `Bu güverte ${sKalan} batmaya daha dayanıklıdır.` : 'Her güverte top yeri, hız, can ve hasar engeli ekler.'}</p>
+            <div class="m3-guv-basit-liste">
+              <div class="m3-guv-basit-satir">
+                <div class="m3-guv-basit-ust"><span style="color:#ffe28a">Ahşap Güverte</span><small>${ahsapFiyat.toLocaleString('tr-TR')} Altın · ${ahsapK.dayaniklilik} Batma</small></div>
+                <div class="m3-guv-basit-kazanim">+2 Top · +%1 Hız · +%2 Can · %0.5 Engel</div>
+              </div>
+              <div class="m3-guv-basit-satir inci">
+                <div class="m3-guv-basit-ust"><span style="color:#7ee4ff">İnci Güverte</span><small>${inciFiyat.toLocaleString('tr-TR')} İnci · ${inciK.dayaniklilik} Batma</small></div>
+                <div class="m3-guv-basit-kazanim">+4 Top · +%2 Hız · +%4 Can · %1.25 Engel</div>
               </div>
             </div>
-          </div>
-          <aside class="guv-ozet-panel">
-            <div class="guv-ozet-bas">
-              <b>Toplam Kazanım</b>
-              <span class="ylk-durum acik">${guv.kuruluSayi}/${GUVERTE_SAYISI}</span>
+            <div class="m3-vitrin-alt">
+              <div class="m3-hedef-not">Her batışta 1 dayanıklılık düşer · Üstten tek tıkla onarılır.</div>
+              ${aksButonlar}
             </div>
-            <div class="guv-ozet-satir"><span>Top Yeri</span><b style="color:#ffe28a">+${guv.topEk}</b></div>
-            <div class="guv-ozet-alt">(${guv.solEk} Sol · ${guv.sagEk} Sağ)</div>
-            <div class="guv-ozet-satir"><span>Hız</span><b style="color:#8ef0ba">+%${guv.hizYuzde}</b></div>
-            <div class="guv-ozet-satir"><span>Gövde Canı</span><b style="color:#ffd89a">+%${guv.hpYuzde}</b></div>
-            <div class="guv-ozet-satir"><span>Hasar Engelleme</span><b style="color:#8ceeff">%${guv.hasarEngel}</b></div>
-            <div class="guv-ozet-ipucu">Detay için güverte kartı veya satın alma butonunun üzerine gel.</div>
           </aside>
         </div>`;
+
+      icerik.querySelector('[data-guv-onar]')?.addEventListener('click', () => {
+        const r = profil.tumGuverteleriTamirEt?.();
+        if (!r?.ok) { bildir(r?.hata || 'Onarım yapılamadı.', '#ff7866'); return; }
+        sesSat?.();
+        ekonomiGuncelle?.();
+        bildir(`🛡 ${r.adet} güverte tamamen onarıldı!`, '#72ffb8');
+        ciz();
+      });
       icerik.querySelectorAll('[data-guv-sec]').forEach(b => b.addEventListener('click', () => {
         seciliGuverteIdx = Number(b.dataset.guvSec);
         env.tooltipGizle?.();
@@ -1229,7 +1229,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         </div>${bag}`;
       }).join('');
       const ustUyari = !elitGemiVar
-        ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>ELİT GEMİ</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
+        ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>Büyük Fırkateyn ★</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
         : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — Her yelkeni <b>Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış (3/3)</b> tamamladıkça sıradaki seviye açılır.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
@@ -1259,33 +1259,110 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       }));
     } else if (sekme === 'toplar') {
-      const satirlar = TOP_SEVIYELER.map(s => {
+      if (!TOP_SEVIYELER.some(x => x.sv === seciliTopSv)) seciliTopSv = TOP_SEVIYELER[TOP_SEVIYELER.length - 1].sv;
+      const TOP_HIKAYE = {
+        1: 'Dökme demirden başlangıç topu. Uygun maliyetle tüm bordaları hızla doldurur.',
+        2: 'Eskitme bronz-altın alaşımlı orta kademe top. Daha uzun menzil ve istikrarlı isabet sunar.',
+        3: 'Tersanenin en güçlü savaş topu! Limandaki Demirci\'de 5. Seviyeye kadar dövülerek gerçek bir zırh deliciye dönüşür.'
+      };
+      const kartlar = TOP_SEVIYELER.map(s => {
         const ornek = topOlustur(s.sv, null, () => .99, false);
         const inciMi = s.para === 'inci';
         const topFiyat = profil.marketFiyat(s.fiyat);
-        const fiyatYazi = paraMetinHTML(topFiyat, inciMi ? 'inci' : 'altin', { boyut: 14 });
-        const yetiyor = inciMi ? v.inci >= topFiyat : v.altin >= topFiyat;
-        return `<div class="ter-satir${inciMi ? ' inci-kart' : ''}" data-esya-hover="${hoverKaydet('top_' + s.sv, ornek)}">
-          <div class="ter-ikon kare-esya kalite-${s.kaliteSinif || 1}">${esyaIkonSVG(ornek)}</div>
-          <div class="ter-bilgi">
-            <b style="color:${s.renkKod}">${inciMi ? '★ ' : ''}${ornek.ad}</b>
-            <small>İsabet <b>%${ornek.isabet}</b> · Kritik <b>%${ornek.kritik}</b> · Menzil <b>${ornek.menzil} m</b> · Krit. Hasar <b>+%${ornek.kritikHasar ?? 45}</b> · Dolum <b>${ornek.dolum} sn</b> · Zırh Delme <b>%${ornek.zirhDelme}</b></small>
+        const secili = seciliTopSv === s.sv;
+        return `<button type="button" class="m3-kart${secili ? ' secili' : ''}" data-top-sec="${s.sv}" data-esya-hover="${hoverKaydet('top_' + s.sv, ornek)}" style="--renk:${s.renkKod}">
+          <div class="m3-kart-ust">
+            <span class="m3-etiket">${s.sv}. Kademe</span>
+            ${inciMi ? `<span class="m3-rozet inci">1→${AKTIF_MAX_INCI_TOP_SV} Sv</span>` : ''}
           </div>
-          <button class="ter-btn ${inciMi ? 'inci' : 'altin'}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>
-        </div>`;
+          <div class="m3-kare">${esyaIkonSVG(ornek)}</div>
+          <div class="m3-ad">${ornek.ad}</div>
+          <div class="m3-alt">${paraMetinHTML(topFiyat, inciMi ? 'inci' : 'altin', { boyut: 13 })}</div>
+        </button>`;
       }).join('');
+
+      const s = TOP_SEVIYELER.find(x => x.sv === seciliTopSv) || TOP_SEVIYELER[0];
+      const ornek = topOlustur(s.sv, null, () => .99, false);
+      const inciMi = s.para === 'inci';
+      const topFiyat = profil.marketFiyat(s.fiyat);
+      const yetiyor = inciMi ? v.inci >= topFiyat : v.altin >= topFiyat;
+      const fiyatYazi = paraMetinHTML(topFiyat, inciMi ? 'inci' : 'altin', { boyut: 14 });
+
+      const gSv = inciMi ? Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, onizleInciSv)) : 1;
+      const inciVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
+      const vitrinRenk = inciMi ? (INCI_TOP_RENK[gSv] || inciVeri.renk || s.renkKod) : s.renkKod;
+      const vitrinGorsel = inciMi
+        ? `<img class="ana" src="${inciTopGorselAl(gSv)}" alt="İnci Top ${gSv}. Seviye" draggable="false">`
+        : esyaIkonSVG(ornek);
+      const st = inciMi
+        ? { isabet: inciVeri.isabet, kritik: inciVeri.kritik, menzil: inciVeri.menzil, kHasar: inciVeri.kritikHasar, dolum: inciVeri.dolum, zirh: inciVeri.zirhDelme }
+        : { isabet: ornek.isabet, kritik: ornek.kritik, menzil: ornek.menzil, kHasar: ornek.kritikHasar ?? 45, dolum: ornek.dolum, zirh: ornek.zirhDelme };
+
+      const gelisimBar = inciMi ? `
+        <div class="m3-kademe-gezgin">
+          <div class="m3-kademe-baslik"><span>🔨 Demirci Gelişim Önizlemesi</span><span style="color:${vitrinRenk}">${gSv}. Seviye</span></div>
+          <div class="m3-kademe-btnler">
+            ${Array.from({ length: AKTIF_MAX_INCI_TOP_SV }, (_, i) => {
+              const no = i + 1;
+              const r = INCI_TOP_RENK[no] || '#7ee4ff';
+              return `<button type="button" class="m3-kademe-btn${gSv === no ? ' aktif' : ''}" data-inci-sv="${no}" style="--renk:${r}">Sv.${no}</button>`;
+            }).join('')}
+          </div>
+        </div>` : '';
+
       icerik.innerHTML = `
-        <div class="ter-ust-not"><b>⚔ 3 Kademeli Savaş Topları (6 Net Özellik)</b> — Başlangıçta <b>Demir Top</b> (${TOP_SEVIYELER[0].fiyat} Altın · %${TOP_SEVIYELER[0].isabet} İsabet · ${TOP_SEVIYELER[0].menzil}m · ${TOP_SEVIYELER[0].dolum}s), ardından <b>Altın Top</b> (${TOP_SEVIYELER[1].fiyat.toLocaleString('tr-TR')} Altın · %${TOP_SEVIYELER[1].isabet} İsabet · ${TOP_SEVIYELER[1].menzil}m · ${TOP_SEVIYELER[1].dolum}s) ve elit <b>İnci Top</b> (${TOP_SEVIYELER[2].fiyat} İnci · %${TOP_SEVIYELER[2].isabet} İsabet · ${TOP_SEVIYELER[2].menzil}m · ${TOP_SEVIYELER[2].dolum}s · %${TOP_SEVIYELER[2].zirhDelmeBaz} Zırh Delme) ile donan!</div>
-        <div class="ter-liste">${satirlar}</div>`;
+        <div class="m3-split">
+          <section class="m3-katalog">
+            <div class="m3-kat-ust">
+              <span class="m3-kat-baslik">⚔ 3 Kademeli Savaş Topları</span>
+              <span class="m3-kat-alt">İnci Top'u seçerek Demirci'deki 5. Seviye parıltısını canlı incele.</span>
+            </div>
+            <div class="m3-kart-izgara uclu">${kartlar}</div>
+          </section>
+          <aside class="m3-vitrin" style="--renk:${vitrinRenk}">
+            <div class="m3-vitrin-sahne kare">
+              <span class="m3-vitrin-nadir">${inciMi ? `Sv.${gSv} Önizleme` : `${s.sv}. Kademe`}</span>
+              ${vitrinGorsel}
+            </div>
+            <div class="m3-vitrin-baslik">
+              <h2>${inciMi ? `İnci Top (${gSv}. Sv)` : ornek.ad}</h2>
+              <small>${fiyatYazi}</small>
+            </div>
+            <p class="m3-vitrin-hikaye">${TOP_HIKAYE[s.sv] || ''}</p>
+            ${gelisimBar}
+            <div class="m3-stat-grid">
+              <div class="m3-stat-mini"><span>İsabet</span><b>%${Number(st.isabet).toFixed(1).replace(/\.0$/, '')}</b></div>
+              <div class="m3-stat-mini"><span>Kritik</span><b>%${Number(st.kritik).toFixed(1).replace(/\.0$/, '')}</b></div>
+              <div class="m3-stat-mini"><span>Menzil</span><b>${st.menzil} m</b></div>
+              <div class="m3-stat-mini"><span>Krit. Hasar</span><b>+%${Number(st.kHasar).toFixed(1).replace(/\.0$/, '')}</b></div>
+              <div class="m3-stat-mini"><span>Dolum</span><b>${Number(st.dolum).toFixed(2)} sn</b></div>
+              <div class="m3-stat-mini"><span>Zırh Delme</span><b style="color:${st.zirh > 0 ? '#7ee4ff' : 'inherit'}">%${Number(st.zirh).toFixed(1).replace(/\.0$/, '')}</b></div>
+            </div>
+            <div class="m3-vitrin-alt">
+              <div class="m3-hedef-not">${inciMi && gSv > 1 ? `Sv.1 alınır; Sv.${gSv} limandaki Demirci'de dövülür.` : 'Alınan toplar doğrudan Gemim → Çanta Deposuna eklenir.'}</div>
+              <button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al${inciMi ? ' (Sv.1)' : ''} · ${fiyatYazi}</button>
+            </div>
+          </aside>
+        </div>`;
+
       hoverBagla();
+      icerik.querySelectorAll('[data-top-sec]').forEach(b => b.addEventListener('click', () => {
+        seciliTopSv = Number(b.dataset.topSec);
+        env.tooltipGizle?.();
+        ciz();
+      }));
+      icerik.querySelectorAll('[data-inci-sv]').forEach(b => b.addEventListener('click', () => {
+        onizleInciSv = Number(b.dataset.inciSv);
+        ciz();
+      }));
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
         if (!limanAlimKontrol()) return;
-        const sv = Number(b.dataset.topal), s = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
-        const ucret = profil.marketFiyat(s.fiyat);
-        if (s.para === 'inci' ? v.inci < ucret : v.altin < ucret) return;
-        const yeni = topOlustur(s.sv);
+        const sv = Number(b.dataset.topal), ts = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
+        const bedel = profil.marketFiyat(ts.fiyat);
+        if (ts.para === 'inci' ? v.inci < bedel : v.altin < bedel) return;
+        const yeni = topOlustur(ts.sv);
         if (!env.esyaEkle(yeni, true)) return;
-        s.para === 'inci' ? profil.inciEkle(-ucret) : profil.altinEkle(-ucret);
+        ts.para === 'inci' ? profil.inciEkle(-bedel) : profil.altinEkle(-bedel);
         sesSat?.(); ekonomiGuncelle?.(); ciz();
       }));
     } else if (sekme === 'ihale') {
@@ -1401,13 +1478,11 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       }));
     } else {
-      const kuzeyAcildi = kuzeyAcikKontrol
-        ? !!kuzeyAcikKontrol()
-        : (profil.kuzeyAcikMi() || !!v.kuzeyGirisGoruldu || aktifHaritaAl() === 'map2');
-
+      // Gülleler en üstte ve herkese açık; diğer savaş itemleri aşağıda
       const ITEM_LISTE = [
         {
           id: 'demir',
+          grup: 'gulle',
           ad: 'Standart Demir Gülle',
           tus: 'Alt Bar · Gülle',
           adet: 1000,
@@ -1416,12 +1491,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           renk: '#e2c488',
           stok: v.cephane.demir || 0,
           acik: true,
-          kisa: '+1.000 Gülle · Standart Top Mühimmatı',
-          detay: 'Her denizde kullanılan standart ağır demir gülle. Tek seferde 1.000 adet ikmal edilir; Alt Bar Gülle kutusundan kuşanılır.',
-          gorsel: `<img src="${demirGulleImg}" alt="Standart Demir Gülle" draggable="false">`
+          etki: 'Standart Top Hasarı',
+          detay: 'Her denizde kullanılan standart ağır demir gülle. 1.000\'lik paketlerle ikmal edilir; Alt Bar Gülle kutusundan kuşanılır.',
+          gorsel: `<img class="ana" src="${demirGulleImg}" alt="Standart Demir Gülle" draggable="false">`
         },
         {
           id: 'kar',
+          grup: 'gulle',
           ad: 'Kar Güllesi',
           tus: 'Alt Bar · Gülle',
           adet: 1000,
@@ -1429,14 +1505,14 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           fiyat: 30,
           renk: '#8ceeff',
           stok: v.cephane.kar || 0,
-          acik: kuzeyAcildi,
-          kilitNot: '2. Harita (Donmuş Kuzey) açıldığında tüm denizlerden alınır',
-          kisa: '+1.000 Gülle · +%8 Buz Hasarı & 3.5 sn Yavaşlatma',
-          detay: 'İsabette +%8 buz hasarı vurur ve hedef gemiyi 3.5 sn yavaşlatarak manevra kaçınmasını kırar. 2. Harita (Donmuş Kuzey) açıldıktan sonra her haritadan İnci ile 1.000\'er adet alınabilir.',
-          gorsel: `<img src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`
+          acik: true,
+          etki: '+%8 Buz & 3.5 sn Yavaşlatma',
+          detay: 'İsabette +%8 buz hasarı vurur ve hedef gemiyi 3.5 sn yavaşlatarak manevra kaçınmasını kırar. Herkese açıktır.',
+          gorsel: `<img class="ana" src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`
         },
         {
           id: 'barut',
+          grup: 'diger',
           ad: 'Kara Barut',
           tus: 'Alt Bar · Barut',
           adet: 1000,
@@ -1445,12 +1521,13 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           renk: '#ffb866',
           stok: v.cephane.barut || 0,
           acik: true,
-          kisa: '+1.000 Barut · +%6 Salvo Hasarı & Kor Efekt',
+          etki: '+%6 Salvo Hasarı',
           detay: 'Alt Bar Barut kutusuyla açıldığında tüm top salvolarına +%6 ek barut hasarı ve kor ateş izi verir. Atış başına harcanan gülle kadar barut tüketir.',
-          gorsel: `<img src="${barutImg}" alt="Kara Barut" draggable="false">`
+          gorsel: `<img class="ana" src="${barutImg}" alt="Kara Barut" draggable="false">`
         },
         {
           id: 'fici',
+          grup: 'diger',
           ad: 'Deniz Mayını',
           tus: 'Alt Bar · Mayın',
           adet: 10,
@@ -1459,32 +1536,29 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           renk: '#ff9468',
           stok: v.cephane.fici || 0,
           acik: true,
-          kisa: '+10 Mayın · 38 + %8 Hedef Canı Alan Hasarı',
+          etki: '38 + %8 Can Patlama',
           detay: 'Alt Bar Mayın kutusuyla geminin dümen suyuna bırakılır; temas eden takipçi gemilere 38 + maksimum canlarının %8\'i kadar ağır patlama hasarı verir.',
-          gorsel: `<img src="${mayinIkonImg}" alt="Deniz Mayını" draggable="false">`
+          gorsel: `<img class="ana" src="${mayinIkonImg}" alt="Deniz Mayını" draggable="false">`
         }
       ];
 
       if (!ITEM_LISTE.some(x => x.id === seciliItemId)) seciliItemId = 'demir';
       const secili = ITEM_LISTE.find(x => x.id === seciliItemId) || ITEM_LISTE[0];
 
-      const itemAl = item => {
+      const itemAl = (item, carpan = 1) => {
         if (!limanAlimKontrol()) return;
-        if (!item.acik) {
-          bildir('🔒 Kar Güllesi için önce 2 Korsan Ailesi harita parçasını toplayıp 2. Haritayı (Donmuş Kuzey) açmalısın!', '#8eeaff');
-          return;
-        }
+        const adetToplam = item.adet * carpan;
         const inciMi = item.para === 'inci';
-        const ucret = profil.marketFiyat(item.fiyat);
+        const ucret = profil.marketFiyat(item.fiyat) * carpan;
         if (inciMi ? v.inci < ucret : v.altin < ucret) {
           bildir(inciMi ? `Yeterli İncin yok! (${ucret.toLocaleString('tr-TR')} İnci gerekli)` : `Yeterli Altının yok! (${ucret.toLocaleString('tr-TR')} Altın gerekli)`, '#ff7866');
           return;
         }
         if (inciMi) profil.inciEkle(-ucret);
         else profil.altinEkle(-ucret);
-        v.cephane[item.id] = (v.cephane[item.id] || 0) + item.adet;
+        v.cephane[item.id] = (v.cephane[item.id] || 0) + adetToplam;
         profil.kaydet(); sesSat?.(); ekonomiGuncelle?.();
-        const adetTxt = item.adet.toLocaleString('tr-TR');
+        const adetTxt = adetToplam.toLocaleString('tr-TR');
         bildir(
           item.id === 'kar'
             ? `❄️ +${adetTxt} Kar Güllesi alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
@@ -1499,78 +1573,83 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       };
 
-      const kartlar = ITEM_LISTE.map(it => {
+      const itemKartCiz = it => {
         const inciMi = it.para === 'inci';
-        const itFiyat = profil.marketFiyat(it.fiyat);
-        const yetiyor = it.acik && (inciMi ? v.inci >= itFiyat : v.altin >= itFiyat);
-        const fiyatTxt = paraMetinHTML(itFiyat, inciMi ? 'inci' : 'altin', { boyut: 14 });
-        const adetTxt = it.adet.toLocaleString('tr-TR');
+        const birimUcret = profil.marketFiyat(it.fiyat);
         const isSec = secili.id === it.id;
-        return `<div class="ylk-kart${isSec ? ' secili' : ''}${!it.acik ? ' kilitli' : ''}" data-item-sec="${it.id}" style="--renk:${it.renk}">
-          <div class="ylk-kart-ust">
-            <b style="color:${it.renk}">${it.tus}</b>
-            <span class="ylk-durum ${it.acik ? 'acik' : ''}">${it.acik ? `Stok: ${it.stok.toLocaleString('tr-TR')}` : '🔒 2. Harita'}</span>
+        return `<button type="button" class="m3-kart${isSec ? ' secili' : ''}" data-item-sec="${it.id}" style="--renk:${it.renk}">
+          <div class="m3-kart-ust">
+            <span class="m3-etiket">+${it.adet.toLocaleString('tr-TR')}</span>
+            <span class="m3-rozet aktif">${it.stok.toLocaleString('tr-TR')}</span>
           </div>
-          <div class="ylk-kare">
-            ${it.gorsel}
-            ${!it.acik ? `<img src="${kilitZincirImg}" alt="" class="ylk-zincir" draggable="false"><span class="ylk-kare-kilit">🔒</span>` : ''}
-          </div>
-          <div class="ylk-ad">${it.ad}</div>
-          <div class="ylk-alt">${it.kisa}</div>
-          <button type="button" class="ylk-aks-btn ylk-kart-btn${inciMi ? ' inci' : ''}" data-item-al="${it.id}" ${yetiyor ? '' : 'disabled'}>
-            ${!it.acik ? '🔒 2. Harita Gerekli' : `+${adetTxt} Al (${fiyatTxt})`}
-          </button>
-        </div>`;
-      }).join('');
+          <div class="m3-kare">${it.gorsel}</div>
+          <div class="m3-ad">${it.ad}</div>
+          <div class="m3-alt">${paraMetinHTML(birimUcret, inciMi ? 'inci' : 'altin', { boyut: 13 })}</div>
+        </button>`;
+      };
+
+      const gulleKartlar = ITEM_LISTE.filter(x => x.grup === 'gulle').map(itemKartCiz).join('');
+      const digerKartlar = ITEM_LISTE.filter(x => x.grup === 'diger').map(itemKartCiz).join('');
 
       const sInci = secili.para === 'inci';
-      const sFiyat = profil.marketFiyat(secili.fiyat);
-      const sYetiyor = secili.acik && (sInci ? v.inci >= sFiyat : v.altin >= sFiyat);
-      const sFiyatTxt = paraMetinHTML(sFiyat, sInci ? 'inci' : 'altin', { boyut: 14 });
-      const sAdetTxt = secili.adet.toLocaleString('tr-TR');
+      const sUcret = profil.marketFiyat(secili.fiyat) * itemCarpan;
+      const sYetiyor = sInci ? v.inci >= sUcret : v.altin >= sUcret;
+      const sFiyatTxt = paraMetinHTML(sUcret, sInci ? 'inci' : 'altin', { boyut: 14 });
+      const sAdetTxt = (secili.adet * itemCarpan).toLocaleString('tr-TR');
 
       icerik.innerHTML = `
-        <div class="ter-v1-duzen">
-          <div class="ylk-ust">
-            <div class="ylk-ust-sol">
-              <span class="ylk-etiket">CEPHANE &amp; SAVAŞ İTEMLERİ</span>
-              <span>Gülle ve barutlar <b>1.000'lik</b> paketlerle alınır · ❄️ Kar Güllesi 2. Harita açıldığında tüm denizlerde aktiftir</span>
+        <div class="m3-split">
+          <section class="m3-katalog">
+            <div class="m3-kat-ust">
+              <span class="m3-kat-baslik">💣 Gülleler</span>
+              <span class="m3-kat-alt">Demir ve Kar Güllesi tüm kaptanlara açıktır.</span>
             </div>
-          </div>
-          <div class="ylk-track item-track">${kartlar}</div>
-          <div class="ylk-detay" style="--renk:${secili.renk}">
-            <span class="ylk-det-arma">✦</span>
-            <div class="ylk-detay-kare">${secili.gorsel}</div>
-            <div class="ylk-detay-orta">
-              <div class="ylk-detay-bas">
-                <b style="color:${secili.renk}">${secili.ad}</b>
-                <span class="ylk-etiket" style="border-color:${secili.renk};color:${secili.renk}">${secili.tus}</span>
-                <span class="ylk-durum acik">Mevcut Stok: ${secili.stok.toLocaleString('tr-TR')}</span>
+            <div class="m3-kart-izgara ikili">${gulleKartlar}</div>
+            <div class="m3-kat-ust" style="margin-top:6px">
+              <span class="m3-kat-baslik">🔥 Savaş İtemleri</span>
+              <span class="m3-kat-alt">Kara Barut ve Deniz Mayını her yerden ikmal edilir.</span>
+            </div>
+            <div class="m3-kart-izgara ikili">${digerKartlar}</div>
+          </section>
+          <aside class="m3-vitrin" style="--renk:${secili.renk}">
+            <div class="m3-vitrin-sahne kare">
+              <span class="m3-vitrin-nadir">${secili.tus}</span>
+              ${secili.gorsel}
+            </div>
+            <div class="m3-vitrin-baslik">
+              <h2>${secili.ad}</h2>
+              <small>Stok: ${secili.stok.toLocaleString('tr-TR')}</small>
+            </div>
+            <p class="m3-vitrin-hikaye">${secili.detay}</p>
+            <div class="m3-kademe-gezgin">
+              <div class="m3-kademe-baslik"><span>Paket Miktarı</span><span>+${sAdetTxt} Adet</span></div>
+              <div class="m3-kademe-btnler">
+                ${[1, 3, 5].map(c => `<button type="button" class="m3-kademe-btn${itemCarpan === c ? ' aktif' : ''}" data-item-carpan="${c}" style="--renk:${secili.renk}">×${c} (${(secili.adet * c).toLocaleString('tr-TR')})</button>`).join('')}
               </div>
-              <div class="ylk-detay-ozet" style="margin-bottom:0">${secili.detay}</div>
             </div>
-            <div class="ylk-detay-sag">
-              ${!secili.acik
-                ? `<div class="ylk-detay-sart kilit">🔒 ${secili.kilitNot}</div>`
-                : `<div class="ylk-detay-sart">Paket: <b style="color:${sInci ? '#8ceeff' : '#ffe28a'}">+${sAdetTxt} Adet · ${sFiyatTxt}</b></div>`}
-              <button type="button" class="ylk-aks-btn${sInci ? ' inci' : ''}" data-item-al="${secili.id}" ${sYetiyor ? '' : 'disabled'}>
-                ${!secili.acik ? '🔒 2. Harita Gerekli' : `+${sAdetTxt} Satın Al · ${sFiyatTxt}`}
-              </button>
+            <div class="m3-stat-grid">
+              <div class="m3-stat-mini"><span>Etki</span><b style="color:${secili.renk}">${secili.etki}</b></div>
+              <div class="m3-stat-mini"><span>Mevcut Stok</span><b>${secili.stok.toLocaleString('tr-TR')}</b></div>
             </div>
-          </div>
+            <div class="m3-vitrin-alt">
+              <div class="m3-hedef-not">Alt Bar üzerinden savaş anında tek tıkla kuşanılır.</div>
+              <button type="button" class="m3-cta${sInci ? ' inci' : ''}" data-item-al="${secili.id}" ${sYetiyor ? '' : 'disabled'}>+${sAdetTxt} Satın Al · ${sFiyatTxt}</button>
+            </div>
+          </aside>
         </div>`;
 
-      icerik.querySelectorAll('[data-item-sec]').forEach(el => el.addEventListener('click', ev => {
-        if (ev.target?.closest?.('[data-item-al]')) return;
+      icerik.querySelectorAll('[data-item-sec]').forEach(el => el.addEventListener('click', () => {
         seciliItemId = el.dataset.itemSec;
         ciz();
       }));
-      icerik.querySelectorAll('[data-item-al]').forEach(b => b.addEventListener('click', ev => {
-        ev.stopPropagation();
+      icerik.querySelectorAll('[data-item-carpan]').forEach(b => b.addEventListener('click', () => {
+        itemCarpan = Number(b.dataset.itemCarpan) || 1;
+        ciz();
+      }));
+      icerik.querySelectorAll('[data-item-al]').forEach(b => b.addEventListener('click', () => {
         const hedef = ITEM_LISTE.find(x => x.id === b.dataset.itemAl);
         if (!hedef) return;
-        seciliItemId = hedef.id;
-        itemAl(hedef);
+        itemAl(hedef, itemCarpan);
       }));
     }
     denizBantEkle();

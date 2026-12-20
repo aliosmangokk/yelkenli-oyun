@@ -247,11 +247,11 @@ export const GEMI_MODELLERI = [
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
-    id: 'elit_gemi', anaElit: true, ad: 'ELİT GEMİ', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
+    id: 'elit_gemi', ad: 'Fırkateyn', sinif: 'Ağır Savaş Fırkateyni', gerekSv: 1,
     para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
-    renkKod: '#ffe278', kaliteSinif: 5,
+    renkKod: '#8ceeff', kaliteSinif: 4,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: OBSIDYEN_KOR_BOYA,
     armaDna: {
@@ -271,11 +271,11 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.35, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.18
     },
     dnaOzet: 'Obsidyen Zırhlı Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli · İmparator Tacı',
-    aciklama: 'Zirve Ana Elit Gemi! Sabit Obsidyen & Kor zırhlı gövdesi ve Beyaz Pamuk Yelken (SV.1) ile gelir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil · Sv.18.'
+    aciklama: 'Obsidyen & Kor zırhlı gövdesi ve iki katlı yelkenleriyle ağır savaş fırkateyni · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
-    id: 'elit_gemi_v2', anaElit: true, sabitGovde: true, ad: 'ELİT GEMİ V2', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
+    id: 'elit_gemi_v2', anaElit: true, sabitGovde: true, ad: 'Büyük Fırkateyn', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
     para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
@@ -284,7 +284,7 @@ export const GEMI_MODELLERI = [
     boya: OBSIDYEN_KOR_BOYA,
     armaDna: { buyukFirkateyn: 'obsidyen:dolgun', boya: OBSIDYEN_KOR_BOYA, kat: 2, yelkenOlcek: 1.77, govdeUzunluk: 1.18 },
     dnaOzet: 'Obsidyen ve Kızıl Fırkateyn Gövdesi · 3 Direk Çift Kat Dolgun Yelken · Büyük Flok',
-    aciklama: 'Obsidyen ve kızıl fırkateyn gövdesi, zırhlı lombarları ve iki katlı büyük yelkenleriyle Ana Elit Gemi. Gövde rengi sabittir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
+    aciklama: 'Ana Elit Savaş Gemisi! Obsidyen ve kızıl fırkateyn gövdesi, zırhlı lombarları ve iki katlı büyük yelkenleriyle Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
   {
     id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
@@ -775,13 +775,13 @@ export function yelkenDonusHesapla(yelkenListesi) {
   return +Math.min(25, baz * floatVerim).toFixed(1);
 }
 
-// Ana ELİT GEMİ + tüm Özel Koleksiyon & Kuzey Özel gemileri Elit Gemi kategorisindedir (Elit Yelken takabilir!)
+// Ana Elit Gemi (Büyük Fırkateyn) + tüm Özel Koleksiyon & Kuzey Özel gemileri Elit Gemi kategorisindedir (Elit Yelken takabilir!)
 export function elitSinifGemiMi(gemiVeyaId) {
   const m = typeof gemiVeyaId === 'string'
     ? GEMI_MODELLERI.find(g => g.id === gemiVeyaId)
     : gemiVeyaId;
   if (!m) return false;
-  return !!(m.id === 'elit_gemi' || m.anaElit || m.koleksiyon || m.kuzeyOzel);
+  return !!(m.anaElit || m.koleksiyon || m.kuzeyOzel);
 }
 
 export function elitGemiyeSahipMi(sahipGemiler = []) {

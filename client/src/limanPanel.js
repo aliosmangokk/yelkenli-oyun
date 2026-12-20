@@ -3,11 +3,8 @@ import {
   AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
 } from '../../shared/ekipman.js';
 import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji } from '../../shared/ilerleme.js';
-import { inciTopGorselAl, INCI_TOP_RENK, barutImg } from './envanter.js';
-import { inciIkonHTML, paraMetinHTML } from './paraIkon.js';
-import demirGulleImg from './assets/hud/demir.webp';
-import karGulleImg from './assets/hud/kar.webp';
-import mayinIkonImg from './assets/hud/mayin.webp';
+import { inciTopGorselAl, INCI_TOP_RENK } from './envanter.js';
+import { inciIkonHTML } from './paraIkon.js';
 
 // Kilitli 6 Top Özelliği (Tam Sıralama: İsabet · Kritik Şansı · Menzil · Kritik Hasar · Doldurma Süresi · Zırh Delme)
 const DEMIRCI_STAT_DEF = [
@@ -49,7 +46,6 @@ const LIMAN_KISILERI = {
     oran: 3765 / 1574,
     kisiler: [
       { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 54.5, y: 21, portre: 'rodrigo' },
-      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 56, y: 44, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54, portre: 'kazan' },
@@ -60,7 +56,6 @@ const LIMAN_KISILERI = {
     oran: 3706 / 2035,
     kisiler: [
       { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 21, y: 26, portre: 'magnus' },
-      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 47, y: 42, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58, portre: 'kazan' },
@@ -71,7 +66,6 @@ const LIMAN_KISILERI = {
     oran: 4096 / 1800,
     kisiler: [
       { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22, portre: 'aurelia' },
-      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 48, y: 38, portre: 'tuccar' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58, portre: 'kazan' },
@@ -81,17 +75,12 @@ const LIMAN_KISILERI = {
   ruh: {
     oran: 3037 / 1947,
     kisiler: [
-      { id: 'tuccar', ad: 'Tüccar', is: 'İkmal & Bakım', x: 25, y: 56, portre: 'tuccar' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72, portre: 'kazan' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 50, y: 44, portre: 'kral_katili' }
     ]
   }
-};
-const TUCCAR_KISI = {
-  ad: 'Tüccar', is: 'İkmal & Bakım', baslik: 'Hızlı İkmal & Bakım',
-  soz: '"Güverteni onarıp güllelerini doldurayım kaptan; yeni gemi ve toplar için Tersane emrinde."'
 };
 const DEMIRCI_KISI = {
   ad: 'Demirci', is: 'Top Ustası', baslik: 'İnci Top Yükseltme',
@@ -292,105 +281,11 @@ export function limanPanelKur({ marketAc,
       return;
     }
     if (id === 'demirci') return kisiSayfasi('demirci', DEMIRCI_KISI);
-    if (id === 'tuccar') return kisiSayfasi('tuccar', TUCCAR_KISI);
-    // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır (Tüccar gibi); kapanınca liman ekranı yerinde durur
+    // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır; kapanınca liman ekranı yerinde durur
     if (id === 'gorev') { tooltipGizle(); return gorevAc?.({ limandan: true }); }
     if (id === 'kazan') return pencereAc(kazanAc);
     if (id === 'kral_katili') return pencereAc(kralKatiliAc);
     pencereAc(id === 'depo' ? envanterAc : null);
-  }
-
-  function vitrinCiz() {
-    if (!vitrinEl) return;
-    const v = profil?.veri || {};
-    const tamir = profil?.tumGuverteleriTamirFiyati?.() || { gerekli: false, adet: 0, altin: 0, inci: 0 };
-    const kuzeyAcik = kuzeyAcikKontrol ? !!kuzeyAcikKontrol() : (profil?.kuzeyAcikMi?.() || !!v.kuzeyGirisGoruldu || aktifHaritaAl() === 'map2');
-    const cephane = v.cephane || {};
-    const ikmalListe = [
-      { id: 'demir', ad: 'Demir Gülle', adet: 1000, fiyat: 2000, para: 'altin', acik: true, stok: cephane.demir || 0, img: demirGulleImg, not: 'Standart top mühimmatı' },
-      { id: 'barut', ad: 'Kara Barut', adet: 1000, fiyat: 2500, para: 'altin', acik: true, stok: cephane.barut || 0, img: barutImg, not: '+%6 salvo hasarı & kor izi' },
-      { id: 'fici', ad: 'Deniz Mayını', adet: 10, fiyat: 240, para: 'altin', acik: true, stok: cephane.fici || 0, img: mayinIkonImg, not: 'Dümen suyuna alan hasarı' },
-      { id: 'kar', ad: 'Kar Güllesi', adet: 1000, fiyat: 30, para: 'inci', acik: kuzeyAcik, stok: cephane.kar || 0, img: karGulleImg, not: kuzeyAcik ? '+%8 buz hasarı & yavaşlatma' : 'Donmuş Kuzey açılınca açılır' }
-    ];
-
-    const tamirFiyatTxt = !tamir.gerekli
-      ? ''
-      : [tamir.altin > 0 ? paraMetinHTML(tamir.altin, 'altin', { boyut: 14 }) : '', tamir.inci > 0 ? paraMetinHTML(tamir.inci, 'inci', { boyut: 14 }) : ''].filter(Boolean).join(' + ');
-    const tamirYeter = tamir.gerekli && (v.altin || 0) >= tamir.altin && (v.inci || 0) >= tamir.inci;
-
-    vitrinEl.innerHTML = `
-      <div class="lt-govde">
-        <div class="lt-tamir-bant${tamir.gerekli ? ' hasarli' : ''}">
-          <div>
-            <b>🛡 Liman Güverte Bakımı</b>
-            <small>${tamir.gerekli ? `${tamir.adet} güvertenin dayanıklılığı azalmış — tek tıkla tamamını onar.` : 'Tüm kurulu güvertelerin dayanıklılığı tam durumda.'}</small>
-          </div>
-          ${tamir.gerekli
-            ? `<button type="button" class="lt-btn altin" data-lt-tamir="1" ${tamirYeter ? '' : 'disabled'}>Tümünü Onar · ${tamirFiyatTxt}</button>`
-            : `<span class="lt-tam-rozet">✓ Tam Sağlam</span>`}
-        </div>
-        <div class="lt-ikmal-grid">
-          ${ikmalListe.map(it => {
-            const ucret = profil?.marketFiyat ? profil.marketFiyat(it.fiyat) : it.fiyat;
-            const inciMi = it.para === 'inci';
-            const yeter = it.acik && (inciMi ? (v.inci || 0) >= ucret : (v.altin || 0) >= ucret);
-            return `<div class="lt-ikmal-kart${it.acik ? '' : ' kilitli'}">
-              <div class="lt-ikmal-ikon"><img src="${it.img}" alt="${it.ad}" draggable="false"></div>
-              <div class="lt-ikmal-bilgi">
-                <div class="lt-ikmal-ust"><b>${it.ad}</b><span class="lt-stok">Stok: ${it.stok.toLocaleString('tr-TR')}</span></div>
-                <small>${it.not}</small>
-                <div class="lt-ikmal-alt">
-                  <span class="lt-adet-etiket">+${it.adet.toLocaleString('tr-TR')} Adet</span>
-                  <button type="button" class="lt-btn ${inciMi ? 'inci' : 'altin'}" data-lt-ikmal="${it.id}" ${yeter ? '' : 'disabled'}>
-                    ${it.acik ? paraMetinHTML(ucret, it.para, { boyut: 14 }) : '🔒 Kilitli'}
-                  </button>
-                </div>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-      <div class="lt-katalog-serit">
-        <span>Tersane Kataloğu:</span>
-        <div class="lt-katalog-btnler">
-          <button type="button" class="lt-kat-btn" data-lp-market="gemiler">⚓ Gemiler</button>
-          <button type="button" class="lt-kat-btn" data-lp-market="guverte">🛡 Güverteler</button>
-          <button type="button" class="lt-kat-btn" data-lp-market="yelken">★ Elit Yelkenler</button>
-          <button type="button" class="lt-kat-btn" data-lp-market="toplar">⚔ Toplar</button>
-          <button type="button" class="lt-kat-btn" data-lp-market="ihale">🔨 İhale</button>
-        </div>
-      </div>`;
-
-    vitrinEl.querySelector('[data-lt-tamir]')?.addEventListener('click', () => {
-      const r = profil?.tumGuverteleriTamirEt?.();
-      if (!r?.ok) { bildir?.(r?.hata || 'Onarım yapılamadı.', '#ff8478'); return; }
-      ekonomiGuncelle?.();
-      (sesSat || sesPanel)?.('panel');
-      bildir?.(`🛡 ${r.adet} güverte tamamen onarıldı!`, '#72ffb8');
-      ciz();
-    });
-
-    vitrinEl.querySelectorAll('[data-lt-ikmal]').forEach(b => b.addEventListener('click', () => {
-      const it = ikmalListe.find(x => x.id === b.dataset.ltIkmal);
-      if (!it || !it.acik) return;
-      const ucret = profil?.marketFiyat ? profil.marketFiyat(it.fiyat) : it.fiyat;
-      const inciMi = it.para === 'inci';
-      if (inciMi ? (v.inci || 0) < ucret : (v.altin || 0) < ucret) {
-        bildir?.(inciMi ? 'Yeterli İnci yok!' : 'Yeterli Altın yok!', '#ff8478');
-        return;
-      }
-      if (inciMi) profil.inciEkle(-ucret);
-      else profil.altinEkle(-ucret);
-      if (!v.cephane) v.cephane = {};
-      v.cephane[it.id] = (v.cephane[it.id] || 0) + it.adet;
-      profil.kaydet();
-      ekonomiGuncelle?.();
-      (sesSat || sesPanel)?.('panel');
-      bildir?.(`⚓ +${it.adet.toLocaleString('tr-TR')} ${it.ad} ikmal edildi!`, '#72ffb8');
-      ciz();
-    }));
-
-    vitrinEl.querySelectorAll('[data-lp-market]').forEach(b => b.addEventListener('click', () => pencereAc(() => marketAc?.(b.dataset.lpMarket))));
   }
 
   function haritaBaslikGuncelle() {
@@ -424,7 +319,6 @@ export function limanPanelKur({ marketAc,
     if (inciEl) inciEl.textContent = inci.toLocaleString('tr-TR');
     if (altin2El) altin2El.textContent = altin.toLocaleString('tr-TR');
     if (inci2El) inci2El.textContent = inci.toLocaleString('tr-TR');
-    if (gorunum === 'tuccar') { vitrinCiz(); return; }
     if (gorunum !== 'demirci') return;
 
     const sayilar = sayilarAl();
