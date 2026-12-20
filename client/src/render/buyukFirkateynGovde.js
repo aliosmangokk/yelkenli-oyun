@@ -14,14 +14,14 @@ const SU = -.15; // deniz gövdeyi örtmediği için kaplama su hattının hemen
 const xHam = y => -12.5 - .17 * (y - 1), xBas = y => 7.6 + 6.1 * Math.pow(Math.max(0, (y + 2) / 7.6), .58);
 // Kıç: son topun arkasında (KB) başlayan yumuşak geçişle kısalır; ayna yukarıda taşar, altı suya doğru içeri süzülür
 // Kıç kalkışı: ana kavis dümenin önünden yukarı süzülür; kuşaklar, pencereler, toplar ve güverte onunla kalkar
-const KIC = { kalkis: 2.7, bas: .46, us: 1.8, kasara: 0.9, ust: 0.64, dar: 0.86, sirt: 0.6 };
+const KIC = { kalkis: 2.7, bas: .46, us: 1.8, kasara: 0.9, ust: 0.64, dar: 0.86, dumen: 0.35, sirt: 0.95 };
 const KB = -7.9, xKic = y => -11.1 - .20 * (y - 1) + 1.70 * (1 - st(-.3, 1.75 + KIC.kalkis, y));
 const xs = (s, y) => { const x = R(xHam(y), xBas(y), s); return x >= KB ? x : x + (xKic(y) - xHam(y)) * Math.pow((KB - x) / (KB - xHam(y)), 1.3); };
 const sal = s => 3.62 + 1.30 * Math.pow(Math.max(0, (s - .42) / .58), 2) + KIC.kalkis * Math.pow(Math.max(0, (KIC.bas - s) / KIC.bas), KIC.us); // ana kavis
 const KIRIK = { bas: .755, kic: .33, ust: .15 };
 const kupeste = s => sal(s) + .30 * st(KIRIK.bas - .035, KIRIK.bas + .02, s) + (KIC.kasara + KIC.sirt * kis((s - .16) / .145)) * st(KIRIK.kic + .055, KIRIK.kic - .005, s) + KIC.ust * st(KIRIK.ust + .04, KIRIK.ust - .025, s);
-// Dümen güvertesi (rüzgâr gülü) dümdüzdür: eğimin en yüksek noktasında durur, küpeşte onunla birlikte yükselir
-const DUMEN_Y = R(sal(KIRIK.kic), sal(KIRIK.ust), .8) + KIC.kasara - .60;
+// Dümen güvertesi (rüzgâr gülü) dümdüzdür: eğimin en yüksek noktasının biraz üstünde durur, küpeşte onunla birlikte yükselir
+const DUMEN_Y = R(sal(KIRIK.kic), sal(KIRIK.ust), .8) + KIC.kasara - .60 + KIC.dumen;
 const guverteY = s => s > KIRIK.bas ? sal(s) - .28 : s > KIRIK.kic ? sal(s) - .92 : s > KIRIK.ust ? DUMEN_Y : R(sal(KIRIK.ust), sal(s), .5) + KIC.kasara + KIC.ust - .56;
 function yariEn(s, y) {
   const t = kis((y + 2) / 7);
@@ -109,9 +109,9 @@ function kalas(w, h, sira, renkAl, tohum, derz = 3, oyn = 1) { // oyn: tahtalar 
 }
 
 export const BITISLER = {
-  obsidyen: { ad: 'Obsidyen ve kızıl', govde: '#17161a', kusak: '#5a1018', alt: '#0f0e11', kiris: '#1d1c21', zirh: '#2b2a31', zirhP: '#8b8a96', ahsap: '#232127', guverte: '#3b373a', altin: '#c08428', altinP: '#ffd68a', top: '#555761', topP: '#d8dbe6', bilezik: '#d2933a', isik: '#ff6a24', direk: '#1c1a1d' },
-  gece: { ad: 'Gece ve buz çeliği', govde: '#101a2b', kusak: '#1d3d63', alt: '#0b111b', kiris: '#162234', zirh: '#2a3e56', zirhP: '#a6cbe4', ahsap: '#1c2633', guverte: '#37404a', altin: '#8ba9bf', altinP: '#f0faff', top: '#5f7c92', topP: '#e6f5ff', bilezik: '#b9d6e8', isik: '#4fc4ff', direk: '#141a22' },
-  fildisi: { ad: 'Fildişi ve altın', govde: '#b9b2a4', kusak: '#1b1c22', alt: '#16161a', kiris: '#1d1d22', zirh: '#ccc5b6', zirhP: '#fffaf0', ahsap: '#26242a', guverte: '#4a4546', altin: '#c48a2c', altinP: '#ffdc94', top: '#8f6226', topP: '#ffd283', bilezik: '#e2a544', isik: '#ffa63c', direk: '#201e22' }
+  obsidyen: { ad: 'Obsidyen ve kızıl', govde: '#17161a', kusak: '#5a1018', alt: '#0f0e11', kiris: '#1d1c21', zirh: '#2b2a31', zirhP: '#8b8a96', ahsap: '#232127', guverte: '#3b373a', altin: '#c08428', altinP: '#ffd68a', top: '#31353c', topP: '#7d8693', bilezik: '#a9b6c3', bilezikP: '#f4faff', isik: '#ff6a24', direk: '#1c1a1d' },
+  gece: { ad: 'Gece ve buz çeliği', govde: '#101a2b', kusak: '#1d3d63', alt: '#0b111b', kiris: '#162234', zirh: '#2a3e56', zirhP: '#a6cbe4', ahsap: '#1c2633', guverte: '#37404a', altin: '#8ba9bf', altinP: '#f0faff', top: '#5f7c92', topP: '#e6f5ff', bilezik: '#b9d6e8', bilezikP: '#f0faff', isik: '#4fc4ff', direk: '#141a22' },
+  fildisi: { ad: 'Fildişi ve altın', govde: '#b9b2a4', kusak: '#1b1c22', alt: '#16161a', kiris: '#1d1d22', zirh: '#ccc5b6', zirhP: '#fffaf0', ahsap: '#26242a', guverte: '#4a4546', altin: '#c48a2c', altinP: '#ffdc94', top: '#8f6226', topP: '#ffd283', bilezik: '#e2a544', bilezikP: '#ffdc94', isik: '#ffa63c', direk: '#201e22' }
 };
 const matCache = new Map();
 function malzemeler(id) {
@@ -144,7 +144,7 @@ function kur(id) {
   iki('govde', ag(N, 14, (u, v) => { const s = sAl(u), y = R(s > BURUN_S + .02 ? BURUN_UST - .25 : SU, kupeste(s), Math.pow(v, .9)); const p = nokta(s, y); return [p, p.x / 8, (y - sal(s) + 6.5) / 10]; }));
   // Küpeşte iç yüzü: tahtalar küpeşteye paralel gider (doku küpeşteden aşağı eşit ölçekle), basamakta kırılmaz
   const ic = (s, y, d = .24) => { const p = nokta(s, y); p.z = Math.max(0, p.z - d); if (s > .9) p.x -= d * (s - .9) * 9; return p; };
-  iki('govde', ag(N, 1, (u, v) => { const s = sAl(u), k = kupeste(s), p = ic(s, R(guverteY(s) - .1, k, v)); return [p, p.x / 8, .54 - (k - p.y) * .075]; }, true));
+  iki('govde', ag(N, 1, (u, v) => { const s = sAl(u), k = kupeste(s), p = ic(s, R(guverteY(s) - .1, k, v)); return [p, p.x / 8, .54 - (k - p.y) * .062]; }, true));
 
   // ---- Kuşaklar: pahlı şeritler gövdeyi boydan boya izler ----
   const bant = (s0, s1, yf, h, d, renk, kenar, k = 'parca', taban = 0, n = 0) => {
@@ -208,7 +208,7 @@ function kur(id) {
     const p = yuv.attributes.position, n = yuv.attributes.normal, c = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i += 6) { let to = 0, ro = 0; for (let q = 0; q < 6; q++) { to += p.getY(i + q) / 6 / boy; ro += Math.hypot(p.getX(i + q), p.getZ(i + q)) / 6 / r; }
       const icMi = to > .70 && ro < .66, bil = !icMi && ((to > 0 && to < .06) || (to > .165 && to < .255) || (to > .505 && to < .59) || to > .86);
-      for (let q = 0; q < 6; q++) { const j = i + q, ust = Math.max(0, -n.getZ(j)); const taban = icMi ? SIYAH : bil ? K.bilezik : K.top; for (let m = 0; m < 3; m++) c[j * 3 + m] = icMi ? taban[m] : R(taban[m], bil ? K.altinP[m] : K.topP[m], ust * ust * .55) * (.72 + .28 * ust); } }
+      for (let q = 0; q < 6; q++) { const j = i + q, ust = Math.max(0, -n.getZ(j)); const taban = icMi ? SIYAH : bil ? K.bilezik : K.top; for (let m = 0; m < 3; m++) c[j * 3 + m] = icMi ? taban[m] : R(taban[m], bil ? K.bilezikP[m] : K.topP[m], ust * ust * .55) * (.72 + .28 * ust); } }
     yuv.setAttribute('color', new THREE.BufferAttribute(c, 3)); yuv.deleteAttribute('uv');
     yuv.rotateX(Math.PI / 2).translate(0, 0, -geri).rotateY(ya).translate(p0.x, p0.y, p0.z); // +y → bordaya dik
     iki('metal', yuv); uclar.push([p0.x + Math.sin(ya) * (boy - geri), p0.y, p0.z + Math.cos(ya) * (boy - geri)]);
