@@ -24,8 +24,10 @@ const ucKat = (boyC, enC, derinC) => ARMA.direkler.map(d => {
     kat(.775, .300, a.ust * .84, a.ust, b.derin, b.r * 1.08),
     kat(.968, .222, a.ust * .63, a.ust * .84, b.derin * .78, b.r * .85)] };
 });
+// Direk %5 uzar, yelkenler boyunu koruyup yukarı kayar: alt etek güverteyi ve topları örtmez
+const yukselt = direkler => direkler.map(d => ({ ...d, boy: d.boy * 1.05, katlar: d.katlar.map((k, i) => ({ ...k, t: k.t + (i ? .010 : .030), boy: k.boy - (i ? .020 : .015) })) }));
 export const ARMALAR = {
-  dolgun: { direkler: ikiKat(1.08, 1.17, 1.28), civadra: { ...ARMA.civadra, flokArka: 4.8 } },
+  dolgun: { direkler: yukselt(ikiKat(1.08, 1.17, 1.28)), civadra: { ...ARMA.civadra, flokArka: 4.8 }, randa: { boy: 6.6, alt: 3.1, tepeT: .80, derin: .75 } },
   uckat: { direkler: ucKat(1.14, 1.06, 1.10), civadra: { ...ARMA.civadra, flokArka: 4.8 } },
   amiral: { direkler: ucKat(1.20, 1.18, 1.22), civadra: { ...ARMA.civadra, boy: 12.6, flokArka: 4.8, flokDerin: 2 } }
 };

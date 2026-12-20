@@ -9,22 +9,25 @@ const kis = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 // ---- Gövde yüzeyi: s kıçtan (0) pruvaya (1), y yükseklik ----
-const TABAN = -2, YARI_EN = 2.92;
+const TABAN = -2, YARI_EN = 2.74;
 const SU = -.15; // deniz gövdeyi örtmediği için kaplama su hattının hemen altında biter; gemi suya oturur
-const xKic = y => -12.5 - .17 * (y - 1), xBas = y => 7.6 + 6.1 * Math.pow(Math.max(0, (y + 2) / 7.6), .58);
+const xHam = y => -12.5 - .17 * (y - 1), xBas = y => 7.6 + 6.1 * Math.pow(Math.max(0, (y + 2) / 7.6), .58);
+// Kıç: son topun arkasında (KB) başlayan yumuşak geçişle kısalır; ayna yukarıda taşar, altı suya doğru içeri süzülür
+const KB = -7.9, xKic = y => -11.1 - .20 * (y - 1) + 1.15 * (1 - st(-.3, 2.3, y));
+const xs = (s, y) => { const x = R(xHam(y), xBas(y), s); return x >= KB ? x : x + (xKic(y) - xHam(y)) * Math.pow((KB - x) / (KB - xHam(y)), 1.3); };
 const sal = s => 3.62 + 1.30 * Math.pow(Math.max(0, (s - .42) / .58), 2) + .55 * Math.pow(Math.max(0, (.42 - s) / .42), 2); // ana kavis
 const KIRIK = { bas: .755, kic: .33, ust: .15 };
-const kupeste = s => sal(s) + .30 * st(KIRIK.bas - .035, KIRIK.bas + .02, s) + .72 * st(KIRIK.kic + .045, KIRIK.kic - .025, s) + .68 * st(KIRIK.ust + .04, KIRIK.ust - .025, s);
-const guverteY = s => s > KIRIK.bas ? sal(s) - .28 : s > KIRIK.kic ? sal(s) - .92 : s > KIRIK.ust ? sal(KIRIK.kic) + .12 : sal(KIRIK.ust) + .80;
+const kupeste = s => sal(s) + .30 * st(KIRIK.bas - .035, KIRIK.bas + .02, s) + .72 * st(KIRIK.kic + .045, KIRIK.kic - .025, s) + .50 * st(KIRIK.ust + .04, KIRIK.ust - .025, s);
+const guverteY = s => s > KIRIK.bas ? sal(s) - .28 : s > KIRIK.kic ? sal(s) - .92 : s > KIRIK.ust ? sal(KIRIK.kic) + .12 : sal(KIRIK.ust) + .66;
 function yariEn(s, y) {
   const t = kis((y + 2) / 7);
   const q = Math.max(0, (s - .50) / .50), p = Math.max(0, 1 - s / .42);
   const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.50 + .62 * t)), 1.02 - .22 * t);
-  const kic = 1 - (.27 + .62 * (1 - t) * (1 - t)) * Math.pow(p, 1.9);
-  const kesit = y < 1.5 ? Math.pow(Math.sin(Math.PI / 2 * kis((y + 2) / 3.5)), .66) : 1 - .115 * Math.pow((y - 1.5) / 3.4, 1.25);
+  const kic = 1 - (.15 + .62 * (1 - t) * (1 - t)) * Math.pow(p, 1.75);
+  const kesit = y < 1.5 ? Math.pow(Math.sin(Math.PI / 2 * kis((y + 2) / 3.5)), .72) : 1 - .115 * Math.pow((y - 1.5) / 3.4, 1.25);
   return YARI_EN * bas * kic * kesit;
 }
-const nokta = (s, y, d = 0) => { const p = V(R(xKic(y), xBas(y), s), y, yariEn(s, y)); return d ? p.addScaledVector(dik(s, y), d) : p; };
+const nokta = (s, y, d = 0) => { const p = V(xs(s, y), y, yariEn(s, y)); return d ? p.addScaledVector(dik(s, y), d) : p; };
 function dik(s, y) {
   const e = .004, a = nokta(Math.max(0, s - e), y), b = nokta(Math.min(1, s + e), y), c = nokta(s, y - .03), d = nokta(s, y + .03);
   const n = b.sub(a).cross(d.sub(c)); if (n.z < 0) n.negate(); n.y *= .35; return n.normalize();
@@ -42,7 +45,10 @@ function burun(u, v, d = 0, dy = 0) { // d: yüzeyden dışarı, dy: yüzey boyu
   const k = .01, ul = burunHam(Math.min(1, u + k), v).sub(burunHam(Math.max(0, u - k), v)), vl = burunHam(u, Math.min(1, v + k)).sub(burunHam(u, Math.max(0, v - k))).normalize(), n = ul.cross(vl); if (n.z < 0) n.negate(); n.y *= .35;
   return p.addScaledVector(n.normalize(), d).addScaledVector(vl, dy);
 }
-const sBul = (x, y) => kis((x - xKic(y)) / (xBas(y) - xKic(y)));
+const sBul = (x, y) => {
+  if (x >= KB) return kis((x - xHam(y)) / (xBas(y) - xHam(y)));
+  let a = 0, b = .3; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; xs(m, y) < x ? a = m : b = m; } return (a + b) / 2;
+};
 
 // ---- Yüzey kurucular ----
 const geoYap = (pos, uv, idx) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
@@ -150,7 +156,7 @@ function kur(id) {
   bant(0, BURUN_S + .002, ka(-1.02), .09, .16, K.altin, K.altinP, 'metal');
   bant(0, BURUN_S + .002, ka(-.84), .26, .18, K.kiris, KP);                // batarya üstü kuşak
   bant(0, 1, s => kupeste(s) - .17, .085, .11, K.altin, K.altinP, 'metal', 0, 110); // küpeşte altı altın hat
-  { const a = .150, c = .375, mid = s => (sal(s) - .71 + kupeste(s) - .22) / 2, yh = s => (kupeste(s) - .22 - sal(s) + .71) / 2 * .56 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow((s - a) / (c - a), .80))), .45), S = u => R(a, c, u);
+  { const a = .172, c = .375, mid = s => (sal(s) - .71 + kupeste(s) - .22) / 2, yh = s => (kupeste(s) - .22 - sal(s) + .71) / 2 * .56 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow((s - a) / (c - a), .80))), .45), S = u => R(a, c, u);
     iki('metal', renkle(ag(30, 1, (u, v) => { const s = S(u); return [nokta(s, mid(s) + (v * 2 - 1) * yh(s), .035), 0, 0]; }), K.kusak));
     for (const d of [-1, 1]) for (const [o, w, k] of [[.035, .10, 0], [.10, .10, 1]]) iki('metal', renkle(ag(30, 1, (u, v) => { const s = S(u); return [nokta(s, mid(s) + d * (yh(s) + (v * 2 - 1) * .045 * (k ? .5 : 1)), k ? w : .06), 0, 0]; }, d < 0), k ? K.altinP : K.altin)); }
   // Küpeşte başlığı: geniş, koyu, kenarı aydınlık
@@ -208,18 +214,18 @@ function kur(id) {
     for (const d of [-1, 1]) { iki(k, renkle(tak(pahliKutu(kal, bo * 2 + kal * 2, D, .035), d * (en + kal / 2), 0, z), renk, kenar)); iki(k, renkle(tak(pahliKutu(en * 2 + kal * 2, kal, D, .035), 0, d * (bo + kal / 2), z), renk, kenar)); }
     return [p, ya];
   };
-  for (let i = 0; i < 8; i++) { const x = -7.05 + i * 1.96, y0 = sal(sBul(x, 1.8)) - 1.84; topYap(...lombar(sBul(x, y0), y0, .66, .62, .11, K.altin, K.altinP, 'metal'), .52, .44, 1.86, 16, 11); }
+  for (let i = 0; i < 8; i++) { const x = -7.05 + i * 1.96, y0 = sal(sBul(x, 1.8)) - 1.84; topYap(...lombar(sBul(x, y0), y0, .66, .62, .11, K.altin, K.altinP, 'metal'), .96, .44, 1.86, 16, 11); }
   // Üst sıra alt topların arasına düşer: yukarıdan bakınca hiçbir top diğerini örtmez
-  for (let i = 0; i < 5; i++) { const x = -2.15 + i * 1.96, y0 = sal(sBul(x, 3.2)) - .42, [p, ya] = lombar(sBul(x, y0), y0, .36, .33, .07, K.zirh, K.zirhP, 'parca'); topYap(p, ya, .61, .255, 1.36, 12); iki('parca', renkle(pahliKutu(.52, .34, .95, .03).translate(p.x, y0 - .34, p.z - .78), K.ahsap, AP)); }
+  for (let i = 0; i < 5; i++) { const x = -2.15 + i * 1.96, y0 = sal(sBul(x, 3.2)) - .42, [p, ya] = lombar(sBul(x, y0), y0, .36, .33, .07, K.zirh, K.zirhP, 'parca'); topYap(p, ya, .85, .255, 1.36, 12); iki('parca', renkle(pahliKutu(.52, .34, .95, .03).translate(p.x, y0 - .34, p.z - .78), K.ahsap, AP)); }
 
   // ---- Güverteler, kırık duvarları, korkuluklar, merdivenler ----
-  const gv = (s0, s1) => kova.guverte.push(ag(Math.max(5, Math.round((s1 - s0) * 46)), 6, (u, v) => { const s = R(s0, s1, u), y = guverteY(kis(s, s0 + .001, s1 - .001)), e = Math.max(.02, yariEn(s, y) - .16), w = v * 2 - 1, x = R(xKic(y), xBas(y), s); return [V(x, y + .10 * (1 - w * w), -w * e), x / 7, w * e / 3.4]; }));
+  const gv = (s0, s1) => kova.guverte.push(ag(Math.max(5, Math.round((s1 - s0) * 46)), 6, (u, v) => { const s = R(s0, s1, u), y = guverteY(kis(s, s0 + .001, s1 - .001)), e = Math.max(.02, yariEn(s, y) - .16), w = v * 2 - 1, x = xs(s, y); return [V(x, y + .10 * (1 - w * w), -w * e), x / 7, w * e / 3.4]; }));
   gv(.004, KIRIK.ust); gv(KIRIK.ust, KIRIK.kic); gv(KIRIK.kic, KIRIK.bas); gv(KIRIK.bas, .985);
   // Kenar tahtası ve ince altın hat küpeşte boyunca kesintisiz döner
-  const kenar = (s0, s1) => { const M = Math.max(4, Math.round((s1 - s0) * 40)), f = (a, c, h) => (u, v) => { const s = R(s0, s1, u), y = guverteY(kis(s, s0 + .001, s1 - .001)), e = Math.max(.02, yariEn(s, y) - .16), z = Math.max(0, e - R(a, c, v)), w = z / e; return [V(R(xKic(y), xBas(y), s), y + .10 * (1 - w * w) + h, z), 0, 0]; };
+  const kenar = (s0, s1) => { const M = Math.max(4, Math.round((s1 - s0) * 40)), f = (a, c, h) => (u, v) => { const s = R(s0, s1, u), y = guverteY(kis(s, s0 + .001, s1 - .001)), e = Math.max(.02, yariEn(s, y) - .16), z = Math.max(0, e - R(a, c, v)), w = z / e; return [V(xs(s, y), y + .10 * (1 - w * w) + h, z), 0, 0]; };
     iki('parca', renkle(ag(M, 1, f(0, .40, .022), true), K.ahsap)); iki('metal', renkle(ag(M, 1, f(.40, .47, .026), true), K.altin)); };
   kenar(.004, KIRIK.ust); kenar(KIRIK.ust, KIRIK.kic); kenar(KIRIK.kic, KIRIK.bas); kenar(KIRIK.bas, .93);
-  const X = (s, y) => R(xKic(y), xBas(y), s), yz = (g, x, y, z) => g.translate(x, y, z);
+  const X = xs, yz = (g, x, y, z) => g.translate(x, y, z);
   const duvar = (s, ust, alt, yon, korkuluk = true) => { // yon +1: yüzü pruvaya bakar
     const x = X(s, ust), e = yariEn(s, ust) - .2, h = ust - alt;
     kova.parca.push(renkle(yz(pahliKutu(.14, h, e * 2), x, alt + h / 2, 0), K.ahsap, AP));
@@ -253,7 +259,7 @@ function kur(id) {
   };
   { const y = guverteY(.24), e = yariEn(.24, y) - .16; gul(1.12, (a, r, h) => { const z = -Math.sin(a) * r; return V(-7.05 + Math.cos(a) * r, y + .10 * (1 - z * z / e / e) + .03 + h, z); }); }
   // Kaptan kamarasının tepe penceresi: kıç pencereleriyle aynı ışık
-  { const x = -11.05, y = guverteY(.05) + .08, w = 1.5, d = 1.5, h = .30; for (const q of [-1, 1]) { kova.parca.push(renkle(yz(pahliKutu(w + .2, h, .12), x, y + h / 2, q * d / 2), K.kiris, KP), renkle(yz(pahliKutu(.12, h, d), x + q * w / 2, y + h / 2, 0), K.kiris, KP));
+  { const x = -10.55, y = guverteY(.05) + .08, w = 1.15, d = 1.5, h = .30; for (const q of [-1, 1]) { kova.parca.push(renkle(yz(pahliKutu(w + .2, h, .12), x, y + h / 2, q * d / 2), K.kiris, KP), renkle(yz(pahliKutu(.12, h, d), x + q * w / 2, y + h / 2, 0), K.kiris, KP));
       const n = V(0, .42, q * d / 2).length(), eg = Math.atan2(.42, d / 2), cam = new THREE.PlaneGeometry(w, n).rotateX(-Math.PI / 2).rotateX(q * eg).translate(x, y + h + .21, q * d / 4); kova.cam.push(cam);
       for (const k of [-1 / 2, -1 / 6, 1 / 6, 1 / 2]) kova.metal.push(renkle(yz(pahliKutu(.07, .06, n, .015).rotateX(q * eg), x + k * w, y + h + .235, q * d / 4), K.altin, K.altinP)); kova.metal.push(renkle(yz(pahliKutu(w + .12, .08, .08, .02), x, y + h + .04, q * d / 2), K.altin, K.altinP)); }
     kova.metal.push(renkle(yz(pahliKutu(w + .16, .09, .12, .02), x, y + h + .45, 0), K.altin, K.altinP)); }
@@ -269,19 +275,31 @@ function kur(id) {
     kova[k].push(g.applyMatrix4(new THREE.Matrix4().makeBasis(tz, ty, n).setPosition(kx(y, w) + n.x * o, y + n.y * o, z + n.z * o))); };
   const yatay = (y, h, d, al) => { // ayna boyunca kesintisiz pahlı kuşak; uçları köşe dikmesinin içinde biter
     const q = Math.min(.05, h * .3), pr = al ? [[0, -h / 2], [d, -h / 2], [d, h / 2], [0, h / 2]] : [[0, -h / 2], [d - q, -h / 2], [d, -h / 2 + q], [d, h / 2 - q], [d - q, h / 2], [0, h / 2]], c = al ? K.altin : K.kiris, cp = al ? K.altinP : KP;
-    for (let i = 0; i < pr.length - 1; i++) kova[al ? 'metal' : 'parca'].push(renkle(ag(12, 1, (u, v) => { const w = u * 2 - 1, [o, dy] = pr[i + (v ? 1 : 0)]; return [V(kx(y, w) - o, y + dy, w * yariEn(0, y)), 0, 0]; }, true), (al ? i === 2 : i === 1 || i === 3) ? cp : c));
+    for (let i = 0; i < pr.length - 1; i++) kova[al ? 'metal' : 'parca'].push(renkle(ag(12, 1, (u, v) => { const w = u * 2 - 1, [o, dy] = pr[i + (v ? 1 : 0)]; return [V(kx(y + dy, w) - o, y + dy, w * yariEn(0, y + dy)), 0, 0]; }, true), (al ? i === 2 : i === 1 || i === 3) ? cp : c));
   };
   yatay(S0 - 3.42, .34, .17, 0); yatay(S0 - 2.86, .30, .22, 0); yatay(S0 - 2.64, .09, .24, 1); yatay(S0 - 1.02, .09, .24, 1); yatay(S0 - .84, .26, .26, 0); yatay(S0 + .52, .20, .30, 0); yatay(S0 + .66, .09, .34, 1);
   // Beş eş pencere: yan galeriyle aynı çerçeve ve çıta düzeni
   { const y = S0 - .16, w = .50, h = .92, e = yariEn(0, y) - .46; for (let i = 0; i < 5; i++) { const z = R(-e + w / 2, e - w / 2, i / 4);
     arka('cam', new THREE.PlaneGeometry(w, h), y, z, .07); arka('parca', renkle(new THREE.PlaneGeometry(.035, h), SIYAH), y, z, .085); for (const q of [-.2, .08]) arka('parca', renkle(new THREE.PlaneGeometry(w, .035), SIYAH), y + q * h / .72, z, .085);
     for (const d of [-1, 1]) { arka('metal', renkle(pahliKutu(.08, h + .14, .18, .02), K.altin, K.altinP), y, z + d * (w / 2 + .04), .08); arka('metal', renkle(pahliKutu(w, .08, .18, .02), K.altin, K.altinP), y + d * (h / 2 + .03), z, .08); } } }
+  // Kıç balkonu: pencerelerin altında aynayı izleyen taban, torna babalar ve altın tırabzan
+  {
+    const y = S0 - .92, e = yariEn(0, y) - .16, D = .62, N = 12, ic = w => kx(y, w) - .02, dis = w => kx(y, w) - D * (1 - .22 * w * w * w * w), z = w => w * e;
+    const serit = (f, g, renk, k = 'parca') => kova[k].push(renkle(ag(N, 1, (u, v) => { const w = u * 2 - 1, [x, yy] = v ? g(w) : f(w); return [V(x, yy, z(w)), 0, 0]; }, true), renk));
+    serit(w => [dis(w), y + .09], w => [ic(w), y + .09], K.ahsap.map(v => v * 1.5)); serit(w => [dis(w), y - .09], w => [dis(w), y + .09], K.altin, 'metal'); serit(w => [ic(w), y - .62], w => [dis(w), y - .09], K.kiris);
+    const tir = [...Array(N + 1)].map((_, i) => { const w = i / N * 2 - 1; return V(dis(w) + .07, y + .62, z(w)); });
+    kova.metal.push(renkle(boru([V(ic(-1), y + .62, z(-1)), ...tir, V(ic(1), y + .62, z(1))], .075, .075, 30, 6), K.altin));
+    for (let i = 0; i <= 14; i++) { const w = i / 14 * 2 - 1; kova.parca.push(renkle(new THREE.CylinderGeometry(.035, .055, .52, 6, 1, true).translate(dis(w) + .07, y + .35, z(w)), AP)); }
+  }
   // Köşe dikmeleri: yan ve arka yüz tek temiz kenarda birleşir
-  for (const [kal, tas, renk, kn, k] of [[.30, .42, K.zirh, K.zirhP, 'parca'], [.09, .48, K.altin, K.altinP, 'metal']]) {
+  const ya0 = S0 - 2.72; // dikmenin ayağı: altı süzülen kıç altına karışmaz
+  for (const [kal, tas, renk, kn, k] of [[.30, .34, K.zirh, K.zirhP, 'parca'], [.09, .40, K.altin, K.altinP, 'metal']]) {
     const kose = (y, i) => { const z = yariEn(0, y), dis = k === 'metal' ? .18 : .10; return V(xKic(y) + (i === 0 || i === 1 ? -tas : kal), y, z + (i === 0 || i === 3 ? dis : dis - (k === 'metal' ? .20 : .42))); };
-    for (const [a, c] of [[0, 1], [3, 0]]) iki(k, renkle(ag(1, 10, (u, v) => [kose(R(SU, yu + .06, v), u ? c : a), 0, 0], true), renk));
+    for (const [a, c] of [[0, 1], [3, 0], [1, 2]]) iki(k, renkle(ag(1, 10, (u, v) => [kose(R(ya0, yu + .06, v), u ? c : a), 0, 0], true), renk));
     iki(k, renkle(geoYap([0, 1, 2, 3].flatMap(i => { const q = kose(yu + .06, i); return [q.x, q.y, q.z]; }), Array(8).fill(0), [0, 1, 2, 0, 2, 3]), kn));
   }
+  // Dikmenin ayağı: altın pabuç
+  { const z = yariEn(0, ya0); iki('metal', renkle(yz(pahliKutu(.84, .20, .46, .05), xKic(ya0) - .06, ya0, z - .06), K.altin, K.altinP)); }
   // Taç: tek temiz yay, uçları dikmelerin altın başlığında biter
   const tac = z => yu + .04 + .70 * Math.pow(Math.max(0, Math.cos(kis(z / yariEn(0, yu), -1, 1) * Math.PI / 2)), .8);
   { const e = yariEn(0, yu), s = new THREE.Shape(), l = []; s.moveTo(-e, 0); for (let i = 0; i <= 16; i++) { const z = R(-e, e, i / 16); s.lineTo(z, tac(z) - yu); l.push(V(xKic(yu) - .24, tac(z), z)); } s.lineTo(e, 0);
@@ -289,15 +307,17 @@ function kur(id) {
     for (const d of [-1, 1]) kova.metal.push(renkle(yz(pahliKutu(.92, .16, .52, .04), xKic(yu) - .12, yu + .12, d * (e - .06)), K.altin, K.altinP)); }
   { const my = S0 + 1.20; gul(.46, (a, r, h) => V(kx(Math.min(my, yu), 0) - .30 - h * 1.5, my + Math.cos(a) * r, -Math.sin(a) * r)); }
   // Yan galeri: gövdeye oturan cumba, üç pencere
-  { const y0 = s => 3.72, a = .022, c = .135; bant(a, c, y0, 1.06, .40, K.kiris, KP); bant(a - .006, c + .008, s => y0(s) + .60, .12, .52, K.altin, K.altinP, 'metal'); bant(a - .006, c + .008, s => y0(s) - .60, .12, .52, K.altin, K.altinP, 'metal'); bant(a + .02, c - .02, s => y0(s) - .80, .28, .26, K.kiris, KP);
-    for (let i = 0; i < 3; i++) { const s = R(.045, .112, i / 2), p = nokta(s, 3.72, .42), n = dik(s, 3.72), ya = Math.atan2(n.x, n.z), tak = (g, dx, dy, dz) => g.translate(dx, dy, dz).rotateY(ya).translate(p.x, p.y, p.z);
+  { const y0 = s => 3.72, a = .018, c = .152; bant(a, c, y0, 1.06, .40, K.kiris, KP); bant(a - .006, c + .008, s => y0(s) + .60, .12, .52, K.altin, K.altinP, 'metal'); bant(a - .006, c + .008, s => y0(s) - .60, .12, .52, K.altin, K.altinP, 'metal'); bant(a + .02, c - .02, s => y0(s) - .80, .28, .26, K.kiris, KP);
+    for (let i = 0; i < 3; i++) { const s = R(.040, .128, i / 2), p = nokta(s, 3.72, .42), n = dik(s, 3.72), ya = Math.atan2(n.x, n.z), tak = (g, dx, dy, dz) => g.translate(dx, dy, dz).rotateY(ya).translate(p.x, p.y, p.z);
       iki('cam', tak(new THREE.PlaneGeometry(.56, .72), 0, 0, 0)); for (const d of [-1, 1]) { iki('metal', renkle(tak(pahliKutu(.08, .86, .12, .02), d * .32, 0, .02), K.altin, K.altinP)); iki('metal', renkle(tak(pahliKutu(.70, .08, .12, .02), 0, d * .40, .02), K.altin, K.altinP)); } iki('parca', renkle(tak(new THREE.BoxGeometry(.035, .72, .04), 0, 0, .02), SIYAH)); for (const q of [-.2, .05]) iki('parca', renkle(tak(new THREE.BoxGeometry(.56, .035, .04), 0, q, .02), SIYAH)); } }
   // Fenerler
   for (const [z, o] of [[0, 1.25], [-1.35, .85], [1.35, .85]]) { const x = xKic(yu) - .20, y = tac(z) + .34;
     kova.metal.push(renkle(new THREE.CylinderGeometry(.055, .075, .40, 6, 1, true).translate(x, y - .18, z), K.altin), renkle(new THREE.CylinderGeometry(.30 * o, .20 * o, .10, 8).translate(x, y, z), K.altin), renkle(new THREE.ConeGeometry(.36 * o, .34 * o, 8).translate(x, y + .86 * o, z), K.altin), renkle(new THREE.SphereGeometry(.07 * o, 6, 5).translate(x, y + 1.08 * o, z), K.altinP));
     kova.cam.push(new THREE.CylinderGeometry(.27 * o, .19 * o, .62 * o, 8).translate(x, y + .37 * o, z)); for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; kova.metal.push(renkle(new THREE.CylinderGeometry(.022, .022, .64 * o, 4).translate(x + Math.cos(a) * .235 * o, y + .37 * o, z + Math.sin(a) * .235 * o), K.altin)); } }
   // Dümen palası
-  kova.parca.push(renkle(yz(pahliKutu(.95, 2.0, .22), -12.95, .75, 0), K.kiris, KP)); for (const y of [.4, 1.4]) kova.metal.push(renkle(yz(pahliKutu(1.05, .13, .28, .03), -12.9, y, 0), K.altin, K.altinP));
+{ const Y = [...Array(7)].map((_, i) => R(SU, 1.5, i / 6)), f = new THREE.Shape(); Y.forEach((y, i) => f[i ? 'lineTo' : 'moveTo'](xKic(y) - R(.86, .62, i / 6), y)); [...Y].reverse().forEach(y => f.lineTo(xKic(y) + .05, y));
+    kova.parca.push(renkle(new THREE.ExtrudeGeometry(f, { depth: .22, bevelEnabled: false }).translate(0, 0, -.11), K.kiris, KP)); // pala kıç altının kavisini izler
+    for (const y of [.25, 1.05]) kova.metal.push(renkle(yz(pahliKutu(.92, .13, .30, .03), xKic(y) - .38, y, 0), K.altin, K.altinP)); }
 
   // ---- Çapa ve griva mataforası ----
   { const s = .852, y = kupeste(s), p = nokta(s, y); const k = pahliKutu(.26, .26, 2.0, .04).rotateY(.35).translate(p.x + .1, y + .06, p.z + .15); iki('parca', renkle(k, K.kiris, KP)); const u = V(p.x + .42, y, p.z + 1.02), DM = [.10, .105, .115], DP = [.46, .49, .52];
@@ -326,7 +346,7 @@ export function buyukFirkateynGovde(bitis = 'obsidyen') {
   if (!geoCache.has(bitis)) geoCache.set(bitis, kur(bitis));
   const { geo, uclar } = geoCache.get(bitis), m = malzemeler(bitis), grup = new THREE.Group();
   for (const k of Object.keys(geo)) { const o = new THREE.Mesh(geo[k], m[k]); o.castShadow = k !== 'cam'; o.receiveShadow = k !== 'cam' && k !== 'metal'; /* topların ve altın hatların üstüne yelken gölgesi düşmez */ o.name = k; grup.add(o); }
-  const kutu = new THREE.Box3(V(-13.6, TABAN, -YARI_EN), V(18.4, 7, YARI_EN));
+  const kutu = new THREE.Box3(V(xKic(5.6) - .8, TABAN, -YARI_EN), V(18.4, 7, YARI_EN));
   const sGuv = x => sBul(x, 3.4);
   return { grup, uclar, olcu: { kutu, guverte: x => guverteY(kis(sGuv(x), .01, .97)), borda: x => { const s = kis(sGuv(x), .004, .99), y = kupeste(s); return { z: yariEn(s, y), y: y + .1 }; } } };
 }

@@ -97,13 +97,13 @@ export function buyukFirkateynArma(olcu, sec = {}) {
     for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2; cubuk(V(x + Math.cos(t) * r, y + .2, Math.sin(t) * r), V(x + Math.cos(t) * r * 1.02, y + .72, Math.sin(t) * r * 1.02), .035, .035, mat.koyu, 4, true); }
   };
   const carmih = (x, yUst, dUst) => { // küpeşteden çanaklığa gerçek halat merdiven
-    const b = olcu.borda(x - .5);
+    const b = olcu.borda(x - .5), bz = px => (px < x - .5 ? Math.min(b.z, olcu.borda(px).z) : b.z) - .1; // kıçta daralan bordayı izler
     for (const s of [-1, 1]) {
       const N = 5, alt = [], ust = [];
-      for (let i = 0; i < N; i++) { alt.push(V(x - 1.75 + i * .62, b.y + .05, s * (b.z - .1))); ust.push(V(x - .22 + i * .09, yUst, s * dUst)); ip(alt[i], ust[i], .045); }
+      for (let i = 0; i < N; i++) { const px = x - 1.75 + i * .62; alt.push(V(px, b.y + .05, s * bz(px))); ust.push(V(x - .22 + i * .09, yUst, s * dUst)); ip(alt[i], ust[i], .045); }
       const B = Math.round((yUst - b.y) / .62);
       for (let k = 1; k < B; k++) { const t = k / B; ip(alt[0].clone().lerp(ust[0], t), alt[N - 1].clone().lerp(ust[N - 1], t), .026); }
-      cubuk(V(x - 2, b.y, s * (b.z - .1)), V(x + .98, b.y, s * (b.z - .1)), .1, .1, mat.koyu, 6);
+      cubuk(V(x - 2, b.y, s * bz(x - 2)), V(x + .98, b.y, s * (b.z - .1)), .1, .1, mat.koyu, 6);
     }
   };
 
@@ -144,6 +144,14 @@ export function buyukFirkateynArma(olcu, sec = {}) {
   flokEkle(ist(.035), ist(.75), V(on.x + (civadra.flokArka ?? 3.7), Y(.15), 0), civadra.flokDerin ?? 1.2);
   if (civadra.icFlok) flokEkle(c0.clone().addScaledVector(yon, civadra.boy * .60).add(V(0, .4, 0)), V(on.x + .25, Y(.56), 0), V(on.x + 1.6, Y(.12), 0), .8);
   ip(uc.clone().add(V(0, .2, 0)), V(on.x, on.y, 0)); ip(uc, civadra.alt ? V(...civadra.alt, 0) : V(civadra.x + .3, olcu.kutu.min.y + 2.6, 0), .05);
+
+  // Arka direğin üçgen yelkeni: direkten kıça uzanan bumba üstünde, gemi eksenine paralel
+  if (sec.randa) {
+    const a = tepe[tepe.length - 1], { boy, alt, tepeT, derin } = sec.randa, b0 = V(a.x - .55, a.y0 + alt, 0), b1 = V(a.x - boy, a.y0 + alt + boy * .10, 0);
+    cubuk(b0, b1, .19, .11, mat.ahsap, 10); cubuk(b0, b0.clone().lerp(b1, .045), .25, .25, mat.altin, 10); const bt = mk(new THREE.SphereGeometry(.16, 8, 6), mat.altin); bt.position.copy(b1);
+    const d = V(0, .22, 0); flokEkle(b1.clone().lerp(b0, .04).add(d), V(a.x - .42, a.y0 + a.d.boy * tepeT, 0), b0.clone().add(d), derin);
+    for (const s of [-1, 1]) { const k = olcu.borda(olcu.kutu.min.x + 2); ip(b0.clone().lerp(b1, .62), V(olcu.kutu.min.x + 2, k.y, s * (k.z - .15)), .035); }
+  }
 
   // Ana istralyalar ve kıç halatları
   for (let i = 0; i < tepe.length - 1; i++) { ip(V(tepe[i].x, tepe[i].y, 0), V(tepe[i + 1].x, tepe[i + 1].y, 0)); ip(V(tepe[i].x - .2, tepe[i].y0 + tepe[i].d.boy * .5, 0), V(tepe[i + 1].x + .2, tepe[i + 1].y0 + tepe[i + 1].d.boy * .86, 0), .03); }
