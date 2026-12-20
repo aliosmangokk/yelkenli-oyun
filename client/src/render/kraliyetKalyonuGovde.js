@@ -344,18 +344,18 @@ function guverteDokuYap(renkHex) {
   return { map: dokuYap(a), normalMap: dokuYap(kabartma(k, 2.1)) };
 }
 
-// 3'lü Disiplinli İmparator Paleti: Sert Çelik & Gümüş + Derin İmparator Kızılı + İnce Eskitilmiş Altın (sadece taç/fener/pusula!)
+// Ağır Koyu Gri + Ayna Krom-Gümüş & Sert Çelik Kraliyet Paleti
 export const KALYON_BITISLER = {
   kraliyet: {
-    ad: 'Sert Çelik · Gümüş · İmparator Kızılı',
-    ahsapGovde: '#402b1e', suAlti: '#1d130d', celikBand: '#283440', altinBand: '#6b7c8e',
-    kizil: '#68141a', kiris: '#241811', ahsap: '#35251a', guverte: '#4f3e2f',
-    gumus: '#8c9cad', gumusP: '#e6f0fa', koyuCelik: '#1e262f', koyuCelikP: '#74879b',
-    altin: '#94a4b4', altinP: '#edf5ff', bronz: '#323e4b',
-    gercekAltin: '#c89224', gercekAltinP: '#f4d278',
-    top: '#1a2027', topP: '#66788c', bilezik: '#728496', bilezikP: '#e2eefc',
-    kalkanSari: '#7c141c', kalkanBeyaz: '#e4ded2',
-    isik: '#ffae38', direk: '#2f1f14'
+    ad: 'Ağır Koyu Gri · Ayna Krom-Gümüş · Sert Çelik',
+    ahsapGovde: '#30363f', suAlti: '#181c22', celikBand: '#4b5766', altinBand: '#cad7e4',
+    kizil: '#2b323b', kiris: '#222830', ahsap: '#323942', guverte: '#464d57',
+    gumus: '#dde8f4', gumusP: '#ffffff', koyuCelik: '#2d3744', koyuCelikP: '#b8cae0',
+    altin: '#e6eff8', altinP: '#ffffff', bronz: '#505e6e',
+    gercekAltin: '#edf4fc', gercekAltinP: '#ffffff',
+    top: '#1e252d', topP: '#a6b9ce', bilezik: '#cbd9e8', bilezikP: '#ffffff',
+    kalkanSari: '#2a323d', kalkanBeyaz: '#f6faff',
+    isik: '#ffc964', direk: '#292f37'
   },
   imparator: {
     ad: 'Koyu Obsidyen Çelik',
@@ -449,8 +449,8 @@ function malzemeler(id) {
   const m = {
     govde: metalYansimaEkle(new THREE.MeshStandardMaterial({
       map: gv.map, normalMap: gv.normalMap, normalScale: new THREE.Vector2(.54, .54),
-      roughnessMap: gv.roughnessMap, roughness: .72, metalness: .22, side: THREE.DoubleSide
-    }), { guc: .48, fresnel: .22, gunesParlak: .52, denizYansima: .18 }),
+      roughnessMap: gv.roughnessMap, roughness: .36, metalness: .56, side: THREE.DoubleSide
+    }), { guc: 1.18, fresnel: .46, gunesParlak: 1.42, denizYansima: .30 }),
     guverte: new THREE.MeshStandardMaterial({
       map: dk.map, normalMap: dk.normalMap, normalScale: new THREE.Vector2(.42, .42),
       roughness: .82, metalness: .04, side: THREE.DoubleSide
@@ -461,8 +461,8 @@ function malzemeler(id) {
     }),
     metal: metalYansimaEkle(new THREE.MeshStandardMaterial({
       vertexColors: true, normalMap: dm.normalMap, normalScale: new THREE.Vector2(.38, .38),
-      roughnessMap: dm.roughnessMap, roughness: .48, metalness: .64
-    }), { guc: .72, fresnel: .34, gunesParlak: .82, denizYansima: .24 }),
+      roughnessMap: dm.roughnessMap, roughness: .22, metalness: .88
+    }), { guc: 1.48, fresnel: .56, gunesParlak: 1.72, denizYansima: .36 }),
     cam: fenerPariltiEkle(new THREE.MeshStandardMaterial({
       map: vitrayDoku(b.isik), emissiveMap: vitrayDoku(b.isik),
       emissive: new THREE.Color(b.isik), emissiveIntensity: 1.02, roughness: .36, metalness: .18

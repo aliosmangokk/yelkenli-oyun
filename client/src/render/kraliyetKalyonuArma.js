@@ -245,8 +245,8 @@ export function kraliyetKalyonuArma(olcu, sec = {}) {
     flok: M.yelkenDuz.clone(),
     ahsap: new THREE.MeshStandardMaterial({ color: renk.direk || 0x2f1f14, roughness: .64 }),
     koyu: new THREE.MeshStandardMaterial({ color: 0x1a1716, roughness: .54, metalness: .30 }),
-    gumus: metalYansimaEkle(new THREE.MeshStandardMaterial({ color: renk.gumus || 0x8c9cad, roughness: .40, metalness: .66 }), { guc: .68, fresnel: .34, gunesParlak: .76, denizYansima: .24 }),
-    altin: metalYansimaEkle(new THREE.MeshStandardMaterial({ color: renk.gercekAltin || 0xc89224, roughness: .38, metalness: .66 }), { guc: .68, fresnel: .30, gunesParlak: .78, denizYansima: .20 }),
+    gumus: metalYansimaEkle(new THREE.MeshStandardMaterial({ color: renk.gumus || 0xdde8f4, roughness: .22, metalness: .88 }), { guc: 1.48, fresnel: .56, gunesParlak: 1.72, denizYansima: .36 }),
+    altin: metalYansimaEkle(new THREE.MeshStandardMaterial({ color: renk.gercekAltin || 0xedf4fc, roughness: .22, metalness: .88 }), { guc: 1.48, fresnel: .56, gunesParlak: 1.72, denizYansima: .36 }),
     halat: new THREE.MeshStandardMaterial({ color: 0x1e1a18, roughness: .94 }),
     // 3B & 4. Madde: Turuncu karnaval renkleri yerine derin İmparator Kızılı & Gümüş-Şampanya savaş flamaları!
     flama: new THREE.MeshStandardMaterial({ color: 0x7c141c, roughness: .70, side: THREE.DoubleSide }),

@@ -27,8 +27,20 @@ const ucKat = (boyC, enC, derinC) => ARMA.direkler.map(d => {
 });
 // Direk %5 uzar, yelkenler boyunu koruyup yukarı kayar: alt etek güverteyi ve topları örtmez
 const yukselt = direkler => direkler.map(d => ({ ...d, boy: d.boy * 1.05, katlar: d.katlar.map((k, i) => ({ ...k, t: k.t + (i ? .010 : .030), boy: k.boy - (i ? .020 : .015) })) }));
+// Klasik piramit kademesi (B): orta direk sabit, ön sıra -%15, arka sıra -%24 (ön sıradan kısa)
+const DOLGUN_KADEME = [
+  { boy: .85, en: .94, derin: .94 },
+  { boy: 1, en: 1, derin: 1 },
+  { boy: .76, en: .89, derin: .89 }
+];
+const kademele = (direkler, oranlar) => direkler.map((d, i) => {
+  const o = oranlar[i];
+  if (!o || (o.boy === 1 && o.en === 1 && o.derin === 1)) return d;
+  const kC = Math.sqrt(o.boy), rC = Math.sqrt(o.en);
+  return { ...d, boy: +(d.boy * o.boy).toFixed(3), kalin: +(d.kalin * kC).toFixed(3), katlar: d.katlar.map(k => ({ ...k, ust: +(k.ust * o.en).toFixed(3), alt: +(k.alt * o.en).toFixed(3), derin: +(k.derin * o.derin).toFixed(3), r: +(k.r * rC).toFixed(3) })) };
+});
 export const ARMALAR = {
-  dolgun: { direkler: yukselt(ikiKat(1.08, 1.17, 1.28)), civadra: { ...ARMA.civadra }, randa: { boy: 6.6, alt: 4.2, tepeT: .80, derin: .75 } },
+  dolgun: { direkler: kademele(yukselt(ikiKat(1.08, 1.17, 1.28)), DOLGUN_KADEME), civadra: { ...ARMA.civadra }, randa: { boy: 5.75, alt: 3.36, tepeT: .80, derin: .75 } },
   uckat: { direkler: ucKat(1.14, 1.06, 1.10), civadra: { ...ARMA.civadra } },
   amiral: { direkler: ucKat(1.20, 1.18, 1.22), civadra: { ...ARMA.civadra, flokDerin: 1.9 } }
 };
