@@ -36,11 +36,42 @@ uniform vec4 uIz[${IZ_MAX}]; uniform int uIzSay;
 varying vec3 vHL;
 `;
 
-function yamaGovde(shader, U) {
+function yamaGovde(shader, U, erkenCikis = false) {
   Object.assign(shader.uniforms, U.ortak);
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nuniform mat4 uKokTers; varying vec3 vHL;')
     .replace('#include <project_vertex>', '#include <project_vertex>\nvHL = (uKokTers * modelMatrix * vec4(transformed, 1.0)).xyz;');
+  const izDongu = erkenCikis ? /* glsl */`
+      for (int i = 0; i < ${IZ_MAX}; i++) {
+        if (i >= uIzSay) break;
+        vec4 iz = uIz[i];
+        vec3 dq = q - iz.xyz;
+        float maxR = iz.w * uStil.w * 1.25;
+        if (dot(dq, dq) < maxR * maxR) {
+          float r = iz.w * uStil.w * (.75 + hsN(q * 1.7 + float(i) * 7.3) * .5);
+          float d = length(dq) / r;
+          yan = max(yan, 1.0 - smoothstep(.35, 1.0, d));
+          cek = max(cek, 1.0 - smoothstep(.12, .38, d));
+        }
+      }` : /* glsl */`
+      for (int i = 0; i < ${IZ_MAX}; i++) {
+        if (i >= uIzSay) break;
+        vec4 iz = uIz[i];
+        float r = iz.w * uStil.w * (.75 + hsN(q * 1.7 + float(i) * 7.3) * .5);
+        float d = distance(q, iz.xyz) / r;
+        yan = max(yan, 1.0 - smoothstep(.35, 1.0, d));
+        cek = max(cek, 1.0 - smoothstep(.12, .38, d));
+      }`;
+  const korBlok = erkenCikis ? /* glsl */`
+      float korGuc = smoothstep(.25, .85, uKarar) * uStil.z;
+      if (korGuc > .0005) {
+        float catlak = 1.0 - smoothstep(.0, .06, abs(hsN(q * 2.3 + uTohum * 3.0) - .5));
+        hsKor = (cek * .8 + yan * catlak * .9 + kurum * catlak * .35) * korGuc
+              * (.7 + .3 * sin(uZaman * 7.0 + hsN(q * 3.0) * 20.0));
+      }` : /* glsl */`
+      float catlak = 1.0 - smoothstep(.0, .06, abs(hsN(q * 2.3 + uTohum * 3.0) - .5));
+      hsKor = (cek * .8 + yan * catlak * .9 + kurum * catlak * .35) * smoothstep(.25, .85, uKarar) * uStil.z
+            * (.7 + .3 * sin(uZaman * 7.0 + hsN(q * 3.0) * 20.0));`;
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', '#include <common>\n' + ORTAK_UNIFORM + GLSL_GURULTU + 'float hsYanik = 0.0, hsKor = 0.0;')
     .replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
@@ -50,30 +81,57 @@ function yamaGovde(shader, U) {
       float n = hsF(q * .32 + uTohum);
       float kurum = smoothstep(.0, .25, uKarar * uStil.x - (n - .25) * .9);
       // 2) Gülle yanıkları: isabet noktalarında kömürleşmiş çekirdek + yanık hale
-      float yan = 0.0, cek = 0.0;
-      for (int i = 0; i < ${IZ_MAX}; i++) {
-        if (i >= uIzSay) break;
-        vec4 iz = uIz[i];
-        float r = iz.w * uStil.w * (.75 + hsN(q * 1.7 + float(i) * 7.3) * .5);
-        float d = distance(q, iz.xyz) / r;
-        yan = max(yan, 1.0 - smoothstep(.35, 1.0, d));
-        cek = max(cek, 1.0 - smoothstep(.12, .38, d));
-      }
+      float yan = 0.0, cek = 0.0;${izDongu}
       hsYanik = cek;
       float koy = max(kurum * .62, yan * .82);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.16, .13, .11), koy);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.025, .02, .018), cek * .9);
-      // 3) Ağır hasar: kömürleşmiş yerlerde ince çatlak çizgilerinde titrek kor
-      float catlak = 1.0 - smoothstep(.0, .06, abs(hsN(q * 2.3 + uTohum * 3.0) - .5));
-      hsKor = (cek * .8 + yan * catlak * .9 + kurum * catlak * .35) * smoothstep(.25, .85, uKarar) * uStil.z
-            * (.7 + .3 * sin(uZaman * 7.0 + hsN(q * 3.0) * 20.0));
+      // 3) Ağır hasar: kömürleşmiş yerlerde ince çatlak çizgilerinde titrek kor${korBlok}
     }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, .36, .08) * hsKor * 1.6;')
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 1.0, hsYanik);');
 }
 
-function yamaYelken(shader, U) {
+function yamaYelken(shader, U, birlesik = false) {
   Object.assign(shader.uniforms, U.ortak);
+  if (birlesik) {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aYelkenMeta; varying vec3 vHL; varying float vYelkenNo; uniform float uSark; uniform float uZaman;')
+      .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
+      vYelkenNo = aYelkenMeta.x;
+      #ifdef USE_MAP
+      {
+        float alt = 1.0 - vMapUv.y;
+        float kokX = aYelkenMeta.y;
+        transformed.x = kokX + (transformed.x - kokX) * (1.0 - uSark * .55);
+        transformed.y -= uSark * alt * alt * .9;
+        transformed.x += sin(uZaman * 5.3 + vMapUv.y * 6.0 + vMapUv.x * 9.0 + aYelkenMeta.x * 2.1) * .14 * uSark * alt;
+      }
+      #endif`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvHL = vec3(0.0);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + ORTAK_UNIFORM + GLSL_GURULTU + 'varying float vYelkenNo;')
+      .replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
+      #ifdef USE_MAP
+      {
+        vec2 uv = vMapUv;
+        vec3 t = vec3(uv * vec2(4.0, 5.0), uTohum + vYelkenNo * 3.7);
+        float h = uHasar * uStil.y;
+        float dn = hsN(vec3(uv * vec2(7.0, 8.0), uTohum * 1.3 + vYelkenNo * 5.1));
+        float delikEsik = 1.0 - h * .34;
+        float kenar = dn - delikEsik;
+        float yn = hsN(vec3(uv.x * 14.0, uv.y * 2.0, uTohum + vYelkenNo * 2.3));
+        float yirtik = (h * .42) * (.35 + yn) - uv.y;
+        float acik = max(kenar, yirtik * 1.4);
+        if (acik > 0.0) discard;
+        float yanik = 1.0 - smoothstep(0.0, .07 + h * .03, -acik);
+        float kurum = smoothstep(.0, .35, uKarar * uStil.x * (1.0 - uv.y * .65) - (hsF(t) - .35) * .8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.38, .32, .26), kurum * .7);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .035, .02), yanik * step(.001, h));
+      }
+      #endif`);
+    return;
+  }
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vHL; uniform float uSark; uniform float uZaman; uniform float uYelkenNo;')
     .replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
@@ -122,7 +180,7 @@ function rolu(o) {
 }
 
 /** kok: gemi grubu. tohum: gemiye özgü sayı (online'da gemi kimliğinden türetilirse herkes aynı delikleri görür). */
-export function hasarKur(kok, tohum = Math.random() * 100) {
+export function hasarKur(kok, tohum = Math.random() * 100, erkenCikis = false) {
   const U = {
     kokTers: { value: new THREE.Matrix4() },
     ortak: {
@@ -134,18 +192,19 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   const orijinal = [];
   let yelkenNo = 0;
   const kopya = new Map(), ekKopya = [];
-  let stilAyar = HASAR_STILLERI.gercekci, hasar = 0;
+  let stilAyar = HASAR_STILLERI.gercekci, hasar = 0, sonHasar = -1, sonKararEsik = -1;
   const yeniMat = (kaynak, tur, no, kokTersU) => {
     const m = kaynak.clone();
     const yelkenNoU = { value: no };
     const ozel = kaynak.userData?.ozelYama ? kaynak : null; // kendi shader yaması olan malzeme (Shark) hasarda rengini korur
     m.onBeforeCompile = sh => {
       ozel?.onBeforeCompile(sh);
-      if (tur === 'yelken') { yamaYelken(sh, U); sh.uniforms.uYelkenNo = yelkenNoU; }
-      else { yamaGovde(sh, U); sh.uniforms.uKokTers = kokTersU; }
+      if (tur === 'yelkenB') { yamaYelken(sh, U, true); }
+      else if (tur === 'yelken') { yamaYelken(sh, U, false); sh.uniforms.uYelkenNo = yelkenNoU; }
+      else { yamaGovde(sh, U, erkenCikis); sh.uniforms.uKokTers = kokTersU; }
     };
-    m.customProgramCacheKey = () => 'hasar-' + tur + (ozel ? ozel.customProgramCacheKey() : '');
-    m.userData.hasar = { kaynak, tur, no, U: U.ortak, yelkenNo: no }; // U: boss alev katmanı yelken sarkmasını aynen izler
+    m.customProgramCacheKey = () => 'hasar-' + (erkenCikis && tur === 'govde' ? 'e-' : '') + tur + (ozel ? ozel.customProgramCacheKey() : '');
+    m.userData.hasar = { kaynak, tur: tur === 'yelkenB' ? 'yelken' : tur, birlesikYelken: tur === 'yelkenB', no, U: U.ortak, yelkenNo: no }; // U: boss alev katmanı yelken sarkmasını aynen izler
     return m;
   };
   const yamala = (mat, tur, no) => {
@@ -179,12 +238,14 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   }
   const parcalar = [];
   kok.traverse(o => {
-    if (!o.isMesh || o.userData?.sabitGolge || !o.material) return;
+    if (!o.isMesh || o.userData?.sabitGolge || o.userData?.parlamaKatmani || !o.material) return;
     const tur = rolu(o); if (!tur) return;
     const ok = mat => mat && (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial);
-    const no = tur === 'yelken' ? yelkenNo++ : 0;
+    const birlesikY = tur === 'yelken' && !!o.userData?.birlesikYelken && !!o.geometry?.attributes?.aYelkenMeta;
+    const matTur = birlesikY ? 'yelkenB' : tur;
+    const no = birlesikY ? 0 : (tur === 'yelken' ? yelkenNo++ : 0);
     const eski = o.material;
-    o.material = Array.isArray(o.material) ? o.material.map(m => ok(m) ? yamala(m, tur, no) : m) : ok(o.material) ? yamala(o.material, tur, no) : o.material;
+    o.material = Array.isArray(o.material) ? o.material.map(m => ok(m) ? yamala(m, matTur, no) : m) : ok(o.material) ? yamala(o.material, matTur, no) : o.material;
     if (o.material !== eski) orijinal.push([o, eski, o.material]);
   });
 
@@ -196,31 +257,35 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
   const armaSet = new Set(armalar.map(a => a.o));
   const armaIcinde = o => { for (let p = o; p && p !== kok; p = p.parent) if (armaSet.has(p)) return true; return false; };
   kok.traverse(o => {
-    if (!o.isMesh || rolu(o) !== 'govde' || o.userData?.sabitGolge || !o.geometry || armaIcinde(o)) return;
+    if (!o.isMesh || rolu(o) !== 'govde' || o.userData?.sabitGolge || o.userData?.parlamaKatmani || !o.geometry || armaIcinde(o)) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(ters, o.matrixWorld)));
   });
   if (kutu.isEmpty()) kutu.setFromObject(kok).applyMatrix4(ters); // gövde bulunamazsa tüm gemi
   let izSira = 0, meshSay = 0;
-  kok.traverse(o => { if (o.isMesh) meshSay++; });
+  kok.traverse(o => { if (o.isMesh && !o.userData?.parlamaKatmani) meshSay++; });
   const _v = new THREE.Vector3();
 
   return {
     kutu,
+    parcaVarMi: () => parcalar.length > 0,
     // kararmaEsik: genel kararma (is/kurum) ve kor, can bu oranın altına inince başlar (oyuncu .4, NPC .6); üstünde gemi parlak kalır
     ayarla(hasar01, kararmaEsik = .6) {
-      hasar = Math.max(0, Math.min(1, hasar01)); U.ortak.uHasar.value = hasar;
+      const yeniH = Math.max(0, Math.min(1, hasar01));
+      if (Math.abs(yeniH - sonHasar) < 1e-4 && Math.abs(kararmaEsik - sonKararEsik) < 1e-4) return;
+      sonHasar = yeniH; sonKararEsik = kararmaEsik;
+      hasar = yeniH; U.ortak.uHasar.value = hasar;
       U.ortak.uKarar.value = Math.max(0, (hasar - (1 - kararmaEsik)) / kararmaEsik);
       armaEgimUygula();
     },
-    stil(ad) { stilAyar = HASAR_STILLERI[ad] || HASAR_STILLERI.gercekci; const s = stilAyar; U.ortak.uStil.value.set(s.kurum, s.delik, s.kor, s.iz); armaEgimUygula(); },
+    stil(ad) { stilAyar = HASAR_STILLERI[ad] || HASAR_STILLERI.gercekci; const s = stilAyar; U.ortak.uStil.value.set(s.kurum, s.delik, s.kor, s.iz); sonHasar = -1; sonKararEsik = -1; armaEgimUygula(); },
     // Kritik parçalanmada: hasar görünümü parçalarla birlikte hareket etsin (gövde izleri parçanın üstünde sabit kalır).
     // g: parça grubu, pv: parçanın gemi yerelindeki pivotu (gemiParcala bu ikisini verir).
     parcaBagla(g, pv) {
       const kt = { value: new THREE.Matrix4() };
       const benim = new Map();
       g.traverse(o => {
-        if (!o.isMesh) return;
+        if (!o.isMesh || o.userData?.parlamaKatmani) return;
         const cevir = m => {
           const hz = m?.userData?.hasar; if (!hz || hz.tur !== 'govde') return m;
           if (!benim.has(m)) { const y = yeniMat(hz.kaynak, 'govde', 0, kt); benim.set(m, y); ekKopya.push(y); }
@@ -228,7 +293,7 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
         };
         o.material = Array.isArray(o.material) ? o.material.map(cevir) : cevir(o.material);
       });
-      parcalar.push({ g, pv: pv.clone(), kt });
+      parcalar.push({ g, pv: pv.clone(), kt, mats: [...benim.values()] });
     },
     // Dünya konumundaki isabeti gemi yerel koordinatına çevirip yanık izi bırakır (en eski iz yenisiyle değişir)
     izEkle(dunyaPos, yaricap = 1.4) {
@@ -249,7 +314,7 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
     // Hasar katmanı hâlâ yerinde mi (başka kod yelken/gövde materyalini değiştirdiyse yeniden kurulmalı)
     saglam() {
       let n = 0;
-      kok.traverse(o => { if (o.isMesh) n++; });
+      kok.traverse(o => { if (o.isMesh && !o.userData?.parlamaKatmani) n++; });
       if (n !== meshSay) return false;
       for (const [o, , yeni] of orijinal) if (o.material !== yeni) return false;
       return true;
@@ -261,17 +326,31 @@ export function hasarKur(kok, tohum = Math.random() * 100) {
       const z = yan < 0 ? kutu.min.z + .15 : kutu.max.z - .15;
       return kok.localToWorld(new THREE.Vector3(x, y, z));
     },
-    sifirla() { hasar = 0; U.ortak.uHasar.value = 0; U.ortak.uKarar.value = 0; U.ortak.uIzSay.value = 0; izSira = 0; armaEgimUygula(); },
+    sifirla() { hasar = 0; sonHasar = -1; sonKararEsik = -1; U.ortak.uHasar.value = 0; U.ortak.uKarar.value = 0; U.ortak.uIzSay.value = 0; izSira = 0; armaEgimUygula(); },
     guncelle(t) {
       U.kokTers.value.copy(kok.matrixWorld).invert(); U.ortak.uZaman.value = t;
-      // parça: gemiYerel = T(pivot) · (parçaDünya)^-1 · dünya
-      for (const pr of parcalar) pr.kt.value.copy(pr.g.matrixWorld).invert().premultiply(_m4.makeTranslation(pr.pv.x, pr.pv.y, pr.pv.z));
+      // parça: gemiYerel = T(pivot) · (parçaDünya)^-1 · dünya — batan/sahneden silinen enkaz materyalleri anında serbest bırakılır
+      for (let i = parcalar.length - 1; i >= 0; i--) {
+        const pr = parcalar[i];
+        if (!pr.g.parent) {
+          for (const m of pr.mats) {
+            m.dispose();
+            const idx = ekKopya.indexOf(m);
+            if (idx >= 0) ekKopya.splice(idx, 1);
+          }
+          parcalar.splice(i, 1);
+          continue;
+        }
+        pr.kt.value.copy(pr.g.matrixWorld).invert().premultiply(_m4.makeTranslation(pr.pv.x, pr.pv.y, pr.pv.z));
+      }
     },
     kaldir() {
       for (const ar of armalar) { ar.o.position.copy(ar.p0); ar.o.quaternion.copy(ar.q0); }
       for (const [o, m, yeni] of orijinal) if (o.material === yeni) o.material = m; // başka kod değiştirdiyse dokunma
       for (const m of kopya.values()) m.dispose();
       for (const m of ekKopya) m.dispose();
+      ekKopya.length = 0;
+      parcalar.length = 0;
     }
   };
 }

@@ -6,8 +6,8 @@ import { v2SpaceAktifMi, V1_SKILL_YAMA, V2_SKILL_YAMA } from './atisMekanik.js';
 import { RUH_KRISTAL_YETENEK_BEDEL } from './npc/ruhFilo.js';
 
 export { RUH_KRISTAL_YETENEK_BEDEL };
-export const MAX_KP = 60;
-export const TOPLAM_YETENEK_KRISTAL = 35000;
+export const MAX_KP = 64;
+export const TOPLAM_YETENEK_KRISTAL = 38000;
 export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
 export const KADEME_SART = { 0: 0, 1: 0, 2: 4, 3: 8, 4: 11 };
@@ -166,9 +166,9 @@ export const SKILL_DALLARI = [
         hikaye: 'Kuşatma altına alındığında gövdeyi çelik gibi kilitleyen amiral direnişi.'
       },
       {
-        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Çatışma Tamiri',
-        degerler: ['-1.5 sn · +%15 Tamir', '-3.0 sn · +%30 Tamir', '-4.5 sn · +%45 Tamir'],
-        ozet: 'Tamir (R) bekleme süresini kısaltır ve tamir verimini artırır.',
+        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Hızlı Tamir',
+        degerler: ['+%15 Tamir Hızı', '+%30 Tamir Hızı', '+%45 Tamir Hızı'],
+        ozet: 'Sürekli Kalafat Tamiri (R) hızını kalıcı olarak artırır.',
         hikaye: 'Gülle yağmuru altında bile gövde gediklerini kapatan başmarangozlar.'
       },
       {
@@ -252,7 +252,7 @@ export function kaptanlikPuaniHesapla() {
 
 export function skillKristalBedel(id, mevcutSv = 0) {
   const s = SKILL_BY_ID[id];
-  if (!s || s.id === '0' || s.id === '0-B') return 0;
+  if (!s || s.id === '0') return 0;
   const cur = Math.max(0, Math.floor(Number(mevcutSv) || 0));
   if (cur >= s.max) return 0;
   const liste = RUH_KRISTAL_YETENEK_BEDEL[s.kademe];
@@ -263,7 +263,7 @@ export function harcananKristal(skiller) {
   if (!skiller || typeof skiller !== 'object') return 0;
   let toplam = 0;
   for (const s of SKILL_LISTE) {
-    if (s.id === '0' || s.id === '0-B') continue;
+    if (s.id === '0') continue;
     const r = Math.max(0, Math.min(s.max, Math.floor(Number(skiller[s.id]) || 0)));
     for (let i = 0; i < r; i++) toplam += skillKristalBedel(s.id, i);
   }
@@ -274,7 +274,7 @@ export function harcananKp(skiller) {
   if (!skiller || typeof skiller !== 'object') return 0;
   let t = 0;
   for (const s of SKILL_LISTE) {
-    if (s.id === '0' || s.id === '0-B') continue;
+    if (s.id === '0') continue;
     t += Math.max(0, Math.min(s.max, Math.floor(Number(skiller[s.id]) || 0)));
   }
   return t;
@@ -310,7 +310,14 @@ export function skillAgaciDogrula(ham, maxPuan = MAX_KP) {
 
   let kalan = limit;
 
-  // 0-B Ağır Borda Donanımı Kaptan Geliştirme'ye taşındı (Maks. 80 Top tek kaynak!)
+  // 0-B Ağır Borda Donanımı (+4 / +8 / +12 / +16 Top → Elit 32 + 8 İnci Güverte 32 + 16 = 80 Top)
+  const istek0B = Math.max(0, Math.min(BORDA_SKILL.max, Math.floor(Number(ham['0-B']) || 0)));
+  const ver0B = Math.min(istek0B, kalan);
+  if (ver0B > 0) {
+    temiz['0-B'] = ver0B;
+    kalan -= ver0B;
+  }
+
   for (const dal of SKILL_DALLARI) {
     let dalOnceki = 0;
     for (let kad = 1; kad <= 4; kad++) {
@@ -353,13 +360,13 @@ export function skillStatHesapla(skiller = {}) {
   const v2 = v2SpaceAktifMi();
 
   return {
-    // Merkez Kök (0) — +16 Top yuvası Kaptan Geliştirme'den gelir (ekBordaSol/Sag = 0, çifte sayım kapalı!)
+    // Merkez Kök (0-B) — +4 / +8 / +12 / +16 Top Yuvası (+2/+4/+6/+8 Sol ve Sağ Borda)
     maxHpEk: 0,
     altinCarpan: 1 + rIV2 * 0.05,
     namCarpan: 1 + rIV4 * 0.15,
-    ekBordaSol: 0,
-    ekBordaSag: 0,
-    ekTopKapasite: 0,
+    ekBordaSol: r0B * 2,
+    ekBordaSag: r0B * 2,
+    ekTopKapasite: r0B * 4,
 
     // Dal I: Kızıl Barut
     dolumAzalt: v2 ? rI1 * 0.03 : rI1 * 0.025,     // V2: %3/%6/%9 tüm toplar (min 1.80 sn tabanlı)
@@ -392,8 +399,9 @@ export function skillStatHesapla(skiller = {}) {
     yalnizKurtAzalt: rIII3 * 0.05,                 // IF son 4 sn'de 2+ rakip vurduysa: -%5 / -%10 / -%15 Hasar
     siperCdAzalt: rIII3 * 1.5,                     // (gelecek kalkan uyumluluğu)
     siperYansit: [0, 0.10, 0.18, 0.25][rIII3],     // 0 .. 0.25
-    tamirCdAzalt: rIII4 * 1.5,                     // 0 .. 4.5 sn
-    catismaTamirKoruma: rIII4 * 0.15,              // 0 .. 0.45
+    tamirCdAzalt: 0,
+    catismaTamirKoruma: rIII4 * 0.15,              // 0 .. 0.45 (+%15/+%30/+%45 Tamir Hızı)
+    tamirHizOran: rIII4 * 0.15,                    // 0 .. 0.45 (+%15/+%30/+%45 Tamir Hızı)
     sonSancakAzalt: [0, 0.18, 0.32][rIII5],        // 0 / 0.18 / 0.32
 
     // Dal IV: Kurukafa & Leviathan

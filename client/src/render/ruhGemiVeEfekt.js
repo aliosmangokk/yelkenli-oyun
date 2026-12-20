@@ -401,6 +401,31 @@ void main(){
   gl_FragColor = vec4(renk * I * uGuc * suUstu * delikMaske * uGorunurluk, 1.0);
 }`;
 
+const YELKEN_VERT_BIRLESIK = /* glsl */`
+uniform float uSark, uHZaman;
+attribute vec2 aYelkenMeta;
+varying vec2 vUv2;
+varying vec3 vW;
+varying float vNo;
+void main(){
+  vUv2 = uv;
+  vNo = aYelkenMeta.x;
+  vec3 p = position;
+  float alt = 1.0 - uv.y;
+  float kokX = aYelkenMeta.y;
+  p.x = kokX + (p.x - kokX) * (1.0 - uSark * 0.55);
+  p.y -= uSark * alt * alt * 0.9;
+  p.x += sin(uHZaman * 5.3 + uv.y * 6.0 + uv.x * 9.0 + aYelkenMeta.x * 2.1) * 0.14 * uSark * alt;
+  vec4 w = modelMatrix * vec4(p, 1.0);
+  vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const YELKEN_FRAG_BIRLESIK = YELKEN_FRAG
+  .replace('uniform float uZaman, uGuc, uNo,', 'uniform float uZaman, uGuc,')
+  .replace('varying vec3 vW;', 'varying vec3 vW;\nvarying float vNo;')
+  .replaceAll('uNo', 'vNo');
+
 function birlesikGovdeGeometri(parcalar, ters, indeksli) {
   const anahtar = (indeksli ? 'rbi3:' : 'rbd3:') + parcalar.map(p => p.o.geometry.uuid + '@' + p.no).join(',');
   let g = _birlesikCache.get(anahtar);
@@ -500,7 +525,7 @@ export function ruhGemiKonturKur(S, stilCfg, secenek = {}) {
 
   function temizle() {
     for (const k of kabuklar) grup.remove(k.m);
-    for (const b of birlesik) { grup.remove(b.m); b.mat.dispose(); }
+    for (const b of birlesik) { grup.remove(b.m); b.m.geometry?.dispose?.(); b.mat.dispose(); }
     for (const y of yelkenler) { grup.remove(y.m); y.mat.dispose(); }
     kabuklar.length = 0; birlesik.length = 0; yelkenler.length = 0;
     hedefKok = null; parcaImza = '';
@@ -524,6 +549,7 @@ export function ruhGemiKonturKur(S, stilCfg, secenek = {}) {
       if (!yelkenMi(o)) _kutu.union(_pKutu);
 
       if (kumasMi(o) && o.geometry.attributes.uv) {
+        const birlesikY = !!o.userData?.birlesikYelken && !!o.geometry.attributes?.aYelkenMeta;
         const yU = {
           uGur: U.uGur, uZaman: U.uZaman, uGuc: U.uGuc,
           uDamarGuc: U.uDamarGuc, uHitSok: U.uHitSok, uIslak: U.uIslak,
@@ -532,10 +558,12 @@ export function ruhGemiKonturKur(S, stilCfg, secenek = {}) {
           uAnaRenk: U.uAnaRenk, uIkinciRenk: U.uIkinciRenk, uCekirdekRenk: U.uCekirdekRenk,
           uSark: o.material?.userData?.uSark || { value: 0 },
           uHZaman: o.material?.userData?.uZaman || U.uZaman,
-          uNo: { value: yNo++ }
+          ...(birlesikY ? {} : { uNo: { value: yNo++ } })
         };
         const yMat = new THREE.ShaderMaterial({
-          uniforms: yU, vertexShader: YELKEN_VERT, fragmentShader: YELKEN_FRAG,
+          uniforms: yU,
+          vertexShader: birlesikY ? YELKEN_VERT_BIRLESIK : YELKEN_VERT,
+          fragmentShader: birlesikY ? YELKEN_FRAG_BIRLESIK : YELKEN_FRAG,
           blending: THREE.AdditiveBlending, transparent: true,
           depthWrite: false, depthTest: true, side: THREE.DoubleSide,
           polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2
@@ -600,7 +628,7 @@ export function ruhGemiKonturKur(S, stilCfg, secenek = {}) {
   return {
     grup,
     uniforms: U,
-    temizle() { S.remove(grup); },
+    temizle() { temizle(); matTek.dispose(); S.remove(grup); },
     hitTetikle(guc = 1.0) { hitSok = Math.min(1.6, Math.max(hitSok, guc)); },
     islakTetikle(sureGuc = 1.0) { islak = Math.max(islak, sureGuc); },
     cozunmeAyarla(v) { cozunme = Math.max(0, Math.min(1, v)); },
@@ -1972,14 +2000,18 @@ export function ruhSavasVeCikisKur(S, stilCfg, ses = null) {
     ruhBatisBaslat,
     guncelle,
     temizle() {
-      S.remove(ucurumMesh);
-      S.remove(sisIM);
-      S.remove(halkaIM);
-      S.remove(parIM);
-      S.remove(mermiIM);
-      S.remove(mermiHaleIM);
-      for (let i = 0; i < sutunlar.length; i++) S.remove(sutunlar[i].mesh);
-      S.remove(kristalGrup);
+      S.remove(ucurumMesh); ucurumMesh.material?.dispose?.();
+      S.remove(sisIM); sisGeo.dispose(); sisMat.dispose();
+      S.remove(halkaIM); halkaGeo.dispose(); halkaMat.dispose();
+      S.remove(parIM); parGeo.dispose(); parMat.dispose();
+      S.remove(mermiIM); mermiGeo.dispose(); mermiIM.material?.dispose?.();
+      S.remove(mermiHaleIM); haleGeo.dispose(); mermiHaleIM.material?.dispose?.();
+      for (let i = 0; i < sutunlar.length; i++) {
+        S.remove(sutunlar[i].mesh);
+        sutunlar[i].mesh.material?.dispose?.();
+      }
+      sutunGeo.dispose();
+      S.remove(kristalGrup); krParcaGeo.dispose(); krMat.dispose();
     },
     _hata: { parIM, parHavuz }
   };

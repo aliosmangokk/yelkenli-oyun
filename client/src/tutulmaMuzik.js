@@ -129,8 +129,9 @@ export function tutulmaMuzikKur(ses) {
   }
 
   function zamanla() {
-    if (!B || mod === 'kapali') return;
+    if (!B || mod === 'kapali' || (typeof document !== 'undefined' && document.hidden) || B.ctx.state !== 'running') return;
     const c = B.ctx;
+    if (sonrakiT < c.currentTime - 0.5) sonrakiT = c.currentTime + 0.04; // arka plandan dönüşte nota patlaması olmasın
     while (sonrakiT < c.currentTime + .14) { adimCal(sonrakiT); sonrakiT += ON_ALTI; }
   }
   function zamanlayiciBaslat() {

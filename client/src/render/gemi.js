@@ -476,7 +476,12 @@ function glbEskiUcluMateryal(url, srcMat, detayTex, boyaObj, normalTex = null) {
   if (GLB_MAT_CACHE.size > 48) {
     const ilkKey = GLB_MAT_CACHE.keys().next().value;
     const eski = GLB_MAT_CACHE.get(ilkKey);
-    eski?.forEach(x => { if (x !== srcMat) x.dispose(); });
+    eski?.forEach(x => {
+      if (x !== srcMat) {
+        for (const k of GLB_NORMAL_KAYIT) if (k.mat === x) GLB_NORMAL_KAYIT.delete(k);
+        x.dispose();
+      }
+    });
     GLB_MAT_CACHE.delete(ilkKey);
   }
   GLB_MAT_CACHE.set(anahtar, uclu);
@@ -543,7 +548,12 @@ function glbUcMateryalAl(url, srcMat, detayTex, boyaObj, segPbr = null, hasVc = 
   if (GLB_MAT_CACHE.size > 48) {
     const ilkKey = GLB_MAT_CACHE.keys().next().value;
     const eski = GLB_MAT_CACHE.get(ilkKey);
-    eski?.forEach(x => { if (x !== srcMat) x.dispose(); });
+    eski?.forEach(x => {
+      if (x !== srcMat) {
+        for (const k of GLB_NORMAL_KAYIT) if (k.mat === x) GLB_NORMAL_KAYIT.delete(k);
+        x.dispose();
+      }
+    });
     GLB_MAT_CACHE.delete(ilkKey);
   }
   GLB_MAT_CACHE.set(anahtar, dortlu);
@@ -627,7 +637,15 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
     govdeGrup.parent.userData.pruvaX = glbPruvaX;
   }
 
-  govdeGrup.children.forEach(ch => { if (!ch.userData?.glbModel) ch.visible = false; });
+  // Gizli kalan prosedürel yedek gövde parçalarını sahne grafından ve VRAM'den kaldır (GLB prototipine dokunulmaz)
+  for (let i = govdeGrup.children.length - 1; i >= 0; i--) {
+    const ch = govdeGrup.children[i];
+    if (ch.userData?.glbModel) continue;
+    ch.traverse(o => {
+      if (o.isMesh && o.geometry && o.userData?.birlesikGeo && !o.userData?.glbPaylasimli) o.geometry.dispose();
+    });
+    govdeGrup.remove(ch);
+  }
   govdeGrup.add(sar);
   if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark, glbOpt.ton, glbOpt.boyut);
   govdeGrup.userData.sharkTon = glbOpt.ton || null;
@@ -2570,4 +2588,30 @@ export function yelkenGuncelle(ana, s, t, fr) {
   const fp = ana.bayrakG.attributes.position;
   for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 2.6 - t * 7) * .18 * x); }
   fp.needsUpdate = true; ana.bayrak.rotation.y = Math.PI; // bayrak kıça doğru dalgalanır
+}
+
+// Sahneden kalıcı olarak silinen gemi/NPC'nin yalnızca kendisine ait (paylaşımsız) GPU kaynaklarını temizler.
+// Paylaşımlı GLB prototip geometrilerine ve modül düzeyi materyal önbelleklerine (M.*, GLB_MAT_CACHE) asla dokunmaz!
+export function gemiKaynakTemizle(kok) {
+  if (!kok) return;
+  const glbIcindeMi = o => {
+    for (let p = o; p && p !== kok; p = p.parent) if (p.userData?.glbModel) return true;
+    return false;
+  };
+  const silGeo = new Set();
+  kok.traverse(o => {
+    if (!o.isMesh) return;
+    if (o.userData?.parlamaKatmani) {
+      if (Array.isArray(o.material)) o.material.forEach(m => m?.dispose?.());
+      else o.material?.dispose?.();
+      return;
+    }
+    if (o.geometry && !o.userData?.glbPaylasimli && !glbIcindeMi(o)) {
+      const tekilGeo = !!(o.userData?.birlesikGeo || o.userData?.bayrak || o.geometry.userData?.flama);
+      if (tekilGeo && !silGeo.has(o.geometry)) {
+        silGeo.add(o.geometry);
+        o.geometry.dispose();
+      }
+    }
+  });
 }

@@ -3,6 +3,7 @@
 
 export const SKILL_SVG_YOL = {
   '0':     '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M9 11l3-2 3 2-1 4h-4l-1-4z" fill="currentColor" opacity=".88"/>',
+  '0-B':   '<path d="M3 10h8v4H3zM13 10h8v4h-8z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="7" cy="17.5" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="17" cy="17.5" r="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   // I. Kızıl Barut & Volkan
   'I-1':   '<circle cx="11" cy="14" r="5.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M15 9l3-3M17 4l2 1M19 7l1 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   'I-2':   '<path d="M4 19L19 4M13 4h6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M6 8l10 10" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"/>',

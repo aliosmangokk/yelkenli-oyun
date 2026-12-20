@@ -1,4 +1,5 @@
 import { hazirlikIzle } from './hazirlik.js';
+import { grafikAyarAl } from './render/grafikProfil.js';
 // Sinematik savaş & gerçek korsan foley sesi motoru: top/patlama fiziği + gerçek kayıt demir sandık mandalı, deri kese & dökme altın sikke ve tunç çan kayıtları.
 // Çizgi film / sentetik melodi tonları yok. M tuşu veya Ayarlar paneli açar/kapatır.
 const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
@@ -26,15 +27,22 @@ export function sesKur() {
   const sesKaydet = () => {
     try { localStorage.setItem('yelkenli_ses_v1', JSON.stringify({ acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye })); } catch {}
   };
+  const durumSenkron = () => {
+    if (!ctx) return;
+    const durmali = (typeof document !== 'undefined' && document.hidden) || !acik;
+    if (durmali && ctx.state === 'running') ctx.suspend().catch(() => {});
+    else if (!durmali && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  };
   const kazancUygula = () => {
     if (ana) ana.gain.value = acik ? anaSeviye : 0;
     if (efektGain) efektGain.gain.value = efektSeviye;
     if (ortamGain) ortamGain.gain.value = 0; // Arka plan deniz uğultusu kapalı (yalnızca savaş/arayüz efektleri)
+    durumSenkron();
   };
   const son = new Map();
 
   function baslat() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    if (ctx) { durumSenkron(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
     // Sadece zirveyi tutan yumuşak limiter (patlama yumruğunu ezmeden korur).
@@ -104,9 +112,12 @@ export function sesKur() {
     if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; }).catch(() => {});
     if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
+    if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
+    durumSenkron();
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
   ['pointerdown', 'keydown', 'click'].forEach(o => addEventListener(o, baslat, { passive: true }));
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', durumSenkron);
 
   // Ses zinciri: kaynak → [doygunluk] → uzaklık filtresi → kazanç → ana + yankı
   function zincir(s, { yankiPay = .45, bozuk = false, sert = false } = {}) {
@@ -119,7 +130,37 @@ export function sesKur() {
     return giris;
   }
   const r = (a, b) => a + Math.random() * (b - a);
-  function hazir(ad, aralik) { if (!ctx || !acik) return false; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
+  function hazir(ad, aralik) { if ((typeof document !== 'undefined' && document.hidden) || !ctx || !acik) return false; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
+  // V4.4: Oyuncu öncelikli polifoni yöneticisi (50 gemili savaşta ses çatlamasını ve DSP düğüm taşmasını önler!)
+  const MAX_SAVAS_SES = 18;
+  const OYUNCU_REZERV = 4;
+  const sesYuvalar = new Float64Array(MAX_SAVAS_SES);
+  function sesYuvaAl(sure, s = 1, oncelik = false) {
+    if (!ctx) return false;
+    const t = ctx.currentTime;
+    let aktif = 0, bosIdx = -1, enEskiIdx = 0, enEskiT = Infinity;
+    for (let i = 0; i < MAX_SAVAS_SES; i++) {
+      const bitis = sesYuvalar[i];
+      if (bitis > t) {
+        aktif++;
+        if (bitis < enEskiT) { enEskiT = bitis; enEskiIdx = i; }
+      } else if (bosIdx < 0) {
+        bosIdx = i;
+      }
+    }
+    if (!grafikAyarAl().sesPolifoni) {
+      sesYuvalar[bosIdx >= 0 ? bosIdx : enEskiIdx] = t + sure;
+      return true;
+    }
+    const tamOncelik = oncelik || s >= 0.96;
+    if (!tamOncelik) {
+      if (aktif >= MAX_SAVAS_SES - OYUNCU_REZERV) return false;
+      if (aktif >= 8 && s < 0.28) return false;
+    }
+    if (bosIdx >= 0) { sesYuvalar[bosIdx] = t + sure; return true; }
+    if (tamOncelik) { sesYuvalar[enEskiIdx] = t + sure; return true; }
+    return false;
+  }
   function zarf(g, t, a, tepe, bitis) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, tepe), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + bitis); }
   function gurultu_(hedef, t, { buf = null, tip = 'lowpass', fr = 800, frBitis = null, q = .7, tepe = .5, a = .003, sure = .4, hiz = 1 }) {
     const k = ctx.createBufferSource(); k.buffer = buf || gurultu; k.playbackRate.value = hiz;
@@ -165,6 +206,15 @@ export function sesKur() {
   const api = {
     get acik() { return acik; },
     get ayarlar() { return { acik, ana: anaSeviye, efekt: efektSeviye, ortam: ortamSeviye }; },
+    get aktifSesSayisi() {
+      if (!ctx) return 0;
+      const t = ctx.currentTime;
+      let n = 0;
+      for (let i = 0; i < MAX_SAVAS_SES; i++) if (sesYuvalar[i] > t) n++;
+      return n;
+    },
+    // Ortak tek AudioContext paylaşımı (Amazon atmosferi & Kaptan Kart foley ayrı AudioContext açmaz!)
+    baglamAl() { if (!ctx) baslat(); return ctx ? { ctx, hedef: ana } : null; },
     // Boss müziği gibi uzun parçalar için ortak ses bağlamı (efekt kazancına bağlanır, ses ayarlarına uyar)
     muzikBaglam() { if (!ctx) baslat(); return ctx ? { ctx, hedef: efektGain, yanki, gurultu, koyuGurultu } : null; },
     ac(v) { acik = !!v; if (acik) baslat(); kazancUygula(); sesKaydet(); },
@@ -176,8 +226,8 @@ export function sesKur() {
       sesKaydet();
     },
     // Sinematik donanma topu: göğüs vuran alt-bas namlu şoku + dökme demir namlu çınlaması + keskin barut çatlaması + denizde yuvarlanan gürleme + ahşap geri tepme.
-    top(s = 1, agir = false) {
-      if (s < .04 || !hazir('top', agir ? .04 : .055)) return;
+    top(s = 1, agir = false, oncelik = false) {
+      if (s < .04 || !hazir('top', agir ? .04 : .055) || !sesYuvaAl(0.55, s, oncelik)) return;
       const t = ctx.currentTime + r(0, .01);
       const z = zincir(s, { yankiPay: agir ? .92 : .72, sert: true });
       const k = agir ? 1.32 : 1.08;
@@ -201,15 +251,15 @@ export function sesKur() {
     },
     islik() { },
     // Suya düşen gülle: derin su darbesi + serpilen köpük.
-    sicrama(s = 1) {
-      if (s < .04 || !hazir('sicrama', .045)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .25 });
+    sicrama(s = 1, oncelik = false) {
+      if (s < .04 || !hazir('sicrama', .045) || !sesYuvaAl(0.30, s, oncelik)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .25 });
       gurultu_(z, t, { buf: koyuGurultu, fr: r(520, 720), frBitis: 130, q: .7, tepe: .7, a: .005, sure: .38, hiz: .75 });
       yumruk(z, t, { fr: 82, frBitis: 38, tepe: .45, sure: .09 });
       gurultu_(z, t + .05, { tip: 'bandpass', fr: 1700, frBitis: 900, q: .7, tepe: .2, a: .03, sure: .75 });
     },
     // Gövdeye isabet: ağır ahşap parçalanması, derin darbe, kıymık patlaması.
-    isabet(s = 1) {
-      if (!hazir('isabet', .045)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .55, sert: true });
+    isabet(s = 1, oncelik = false) {
+      if (!hazir('isabet', .045) || !sesYuvaAl(0.42, s, oncelik)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .55, sert: true });
       darbe(z, t, { hiz: r(.78, .95), tepe: 1.0, fr: 1500 });
       yumruk(z, t, { fr: r(84, 98), frBitis: 30, tepe: .9, sure: .11 });
       gurultu_(z, t, { buf: koyuGurultu, fr: 780, frBitis: 95, q: .6, tepe: 1.15, a: .003, sure: .78, hiz: .58 });
@@ -313,7 +363,7 @@ export function sesKur() {
     },
     // Düşman fitili: barut çıtırtısı + hafif cızırtı (0.45 sn).
     fitil(s = 1) {
-      if (s < .08 || !hazir('fitil', .1)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .15 });
+      if (s < .08 || !hazir('fitil', .1) || !sesYuvaAl(0.22, s, false)) return; const t = ctx.currentTime, z = zincir(s, { yankiPay: .15 });
       citirti(z, t, 22, .45, { fr: 3500, q: 1.5, tepe: .2, sure: .012 });
       gurultu_(z, t, { tip: 'highpass', fr: 4000, tepe: .05, a: .3, sure: .46 });
     },
@@ -600,13 +650,17 @@ export function sesKur() {
     },
     // Ruh Ağacı Koyu — Özel Gece Boyutu Ses Peyzajı (alçak abis uğultusu + uzak balina/manta çağrısı + seyrek kristal tını + 25/30 nabız)
     ruhAmbiyansGuncelle(aktif, dt = 1 / 60, gerilim = 0) {
-      if (!ctx || !acik) return;
+      if (!ctx || !acik) {
+        if (!aktif && ruhDroneGain) ruhDroneDurdur();
+        return;
+      }
       const hedef = aktif ? 1 : 0;
       ruhAmbSeviye += (hedef - ruhAmbSeviye) * Math.min(1, dt * (aktif ? 1.2 : 2.0));
       if (ruhAmbSeviye < 0.004 && !aktif) {
-        if (ruhDroneGain) ruhDroneGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+        if (ruhDroneGain) ruhDroneDurdur();
         return;
       }
+      if (ruhDroneKapatTimer && aktif) { clearTimeout(ruhDroneKapatTimer); ruhDroneKapatTimer = 0; }
       if (!ruhDroneGain && aktif) {
         ruhDroneGain = ctx.createGain();
         ruhDroneGain.gain.value = 0.0001;
@@ -614,6 +668,7 @@ export function sesKur() {
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass'; lp.frequency.value = 155; lp.Q.value = 0.8;
         lp.connect(ruhDroneGain);
+        ruhDroneKaynaklar = [];
         // Yumuşak çift-harmonik derin abis su altı nefesi (49 Hz + 73.5 Hz, hafif detune)
         [49, 73.5].forEach((fr, i) => {
           const o = ctx.createOscillator(), og = ctx.createGain();
@@ -622,12 +677,14 @@ export function sesKur() {
           og.gain.value = i === 0 ? 0.11 : 0.032;
           o.connect(og); og.connect(lp);
           o.start();
+          ruhDroneKaynaklar.push(o);
         });
         // Koyu su altı akıntı filtresi
         const ns = ctx.createBufferSource();
         ns.buffer = koyuGurultu; ns.loop = true; ns.playbackRate.value = 0.34;
         const ng = ctx.createGain(); ng.gain.value = 0.095;
         ns.connect(ng); ng.connect(lp); ns.start();
+        ruhDroneKaynaklar.push(ns);
       }
       if (ruhDroneGain) {
         const gY = Math.max(0, Math.min(1, gerilim));
@@ -669,7 +726,19 @@ export function sesKur() {
       }
     }
   };
-  let ruhAmbSeviye = 0, ruhDroneGain = null, ruhBalinaT = 5.5, ruhKristalT = 3.0;
+  let ruhAmbSeviye = 0, ruhDroneGain = null, ruhDroneKaynaklar = [], ruhDroneKapatTimer = 0, ruhBalinaT = 5.5, ruhKristalT = 3.0;
+  function ruhDroneDurdur() {
+    if (!ruhDroneGain || ruhDroneKapatTimer) return;
+    const g = ruhDroneGain;
+    const kaynaklar = ruhDroneKaynaklar;
+    if (ctx) g.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+    ruhDroneKapatTimer = setTimeout(() => {
+      ruhDroneKapatTimer = 0;
+      for (const k of kaynaklar) { try { k.stop(); k.disconnect(); } catch {} }
+      try { g.disconnect(); } catch {}
+      if (ruhDroneGain === g) { ruhDroneGain = null; ruhDroneKaynaklar = []; }
+    }, 260);
+  }
   // Limandayken dışarıdaki savaş sesleri susar (top, isabet, batma…); arayüz sesleri (tık, satın alma, demirci) çalar.
   let savasSessiz = false;
   for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani', 'ruhGemiCikis', 'ruhGemiDalis']) {

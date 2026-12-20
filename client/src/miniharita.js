@@ -2,7 +2,7 @@ import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
 import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
 import { haritaBul } from '../../shared/haritalar.js';
-import { adaYukle } from './render/adaYukle.js';
+import { adaKucukAl } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
 
 // V1 Arayüz · Oyma Ahşap & Barok Pirinç Mini Harita
@@ -48,8 +48,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
     const liste = adaImg = hCfg.adalar.map(() => null);
     liste.forEach((_, i) => {
       const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
-      adaYukle(a.url, !!a.karli).then(M => {
-        liste[i] = M.kucuk;
+      adaKucukAl(a.url, !!a.karli).then(kucuk => {
+        liste[i] = kucuk;
         if (liste === adaImg) statikCiz();
       }, () => {});
     });

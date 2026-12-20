@@ -27,6 +27,7 @@ export class KaptanSchema extends Schema {
   @type('string') guverteler: string = ''; // Takılı güverteler, yuva başına 0/1/2: "22110000"
   @type('string') filoKisaltma: string = ''; // İsim plakasındaki Kılıçlı Kalkan
   @type('string') filoRenk: string = '';
+  @type('boolean') kanunsuz: boolean = false;
 }
 
 export class NpcSchema extends Schema {

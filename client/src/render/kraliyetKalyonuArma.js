@@ -2,7 +2,7 @@
 // • Kumaş dokuma + dikiş kabartmalı (normalMap) + camadan sıralı + antik altın çift bordürlü 3×3 kare yelken
 // • Boğata makaralı halat merdivenler, dişli gümüş ejder omurgalı cıvadra, zarif süzülen çift pruva yelkeni ve şenlik flama dizisi.
 import * as THREE from 'three';
-import { birlestir } from './birlestir.js';
+import { birlestir, yelkenleriBirlestir } from './birlestir.js';
 import { M, yelkenMatBoya, yelkenKumasKaydi, ozelYelkenGorseliKaydet } from './gemi.js';
 import { metalYansimaEkle, kalyonFenerGuncelle } from './kraliyetKalyonuGovde.js';
 
@@ -508,6 +508,11 @@ export function kraliyetKalyonuArma(olcu, sec = {}) {
   }
 
   birlestir(grup, o => o.userData.kumas);
+  if (sec.yelkenBirlestir) {
+    const bYel = yelkenleriBirlestir(grup);
+    yelkenler.length = 0;
+    yelkenler.push(...bYel);
+  }
 
   const ana = tepe.reduce((a, b) => b.y > a.y ? b : a);
   const fg = new THREE.PlaneGeometry(1, 1, FN, 2);

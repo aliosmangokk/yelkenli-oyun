@@ -5,7 +5,7 @@ import { karada } from '../../../shared/sim.js';
 import { haritaBul } from '../../../shared/haritalar.js';
 import { grafikAyarAl, grafikProfilAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil.js';
 
-export function amazonAtmosferKur(S, { sesAyarAl }) {
+export function amazonAtmosferKur(S, { sesAyarAl, baglamAl } = {}) {
   const grup = new THREE.Group();
   S.add(grup);
 
@@ -287,6 +287,17 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
   }
 
   function sesBaslat() {
+    if (typeof baglamAl === 'function') {
+      const b = baglamAl();
+      if (!b || !b.ctx) return;
+      if (sesCtx !== b.ctx) {
+        sesCtx = b.ctx;
+        anaGain = sesCtx.createGain();
+        anaGain.gain.value = 0.0;
+        anaGain.connect(b.hedef || sesCtx.destination);
+      }
+      return;
+    }
     if (sesCtx) {
       if (sesCtx.state === 'suspended') sesCtx.resume().catch(() => {});
       return;

@@ -1,17 +1,18 @@
 import * as THREE from 'three';
 import { hasarKur } from './hasarGorunum.js';
+import { grafikAyarAl } from './grafikProfil.js';
 
-// V4.2 (Hasarlı Gemiler): oyundaki tüm gemilerin hasar görünümü.
+// V4.2 / V4.3 (Hasarlı Gemiler): oyundaki tüm gemilerin hasar görünümü.
 // Can düştükçe yelken delikleri/yırtıkları, is, gövdede gülle yanıkları, ağır hasarda kor, direk eğilmesi, yelken sarkması.
 // Tam canlı gemide hiçbir şey kurulmaz (sıfır maliyet). Yalnız profil açıkken çalışır; kapanınca her gemi eski materyaline döner.
 export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
   const kayit = new Map(); // mesh → { h, tohum, izler: [gemi yerel Vector3], kontrol }
-  let acik = false, T = 0;
+  let acik = false, T = 0, sonErken = !!grafikAyarAl().hasarErkenCikis;
   const _v = new THREE.Vector3();
 
   function kur(mesh, e) {
     e.h?.kaldir();
-    e.h = hasarKur(mesh, e.tohum);
+    e.h = hasarKur(mesh, e.tohum, !!grafikAyarAl().hasarErkenCikis);
     e.h.stil(stil);
     for (const iz of e.izler) e.h.izYerel(iz, 1.4);
     e.kontrol = 0;
@@ -28,6 +29,13 @@ export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
     ac(v) {
       acik = !!v;
       if (!acik) for (const e of kayit.values()) birak(e);
+    },
+    // V4.2 ↔ V4.3 canlı geçişinde hasarErkenCikis değiştiyse aktif hasar materyallerini yeni shader anahtarına geçir
+    profilYenile(cfg) {
+      const yeniErken = !!cfg?.hasarErkenCikis;
+      if (yeniErken === sonErken) return;
+      sonErken = yeniErken;
+      for (const e of kayit.values()) if (e.h) birak(e);
     },
     // Her karede ekrandaki gemi için çağrılır. can01: 0…1 · kararmaEsik: kararmanın başladığı can oranı (oyuncu .4, NPC .6)
     gemi(mesh, can01, dt, kararmaEsik = .6) {
@@ -64,8 +72,10 @@ export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
     guncelle(t) {
       T = t;
       if (!acik) return;
+      const uyku = !!grafikAyarAl().akilliUyku;
       for (const [mesh, e] of kayit) {
         if (!mesh.parent) { birak(e); kayit.delete(mesh); continue; } // sahneden kalkan gemi
+        if (uyku && !mesh.visible && !e.h?.parcaVarMi?.()) continue; // ekran dışı görünmez gemide matris tersi alma
         e.h?.guncelle(T);
       }
     }

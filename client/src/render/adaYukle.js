@@ -52,13 +52,39 @@ export function adaMaxBoyutAyarla(gpuMax) {
   if (gpuMax > 0) aktifMaxBoyut = Math.min(gpuMax, cihazDusuk ? 2048 : 4096);
 }
 
+const kucukCache = new Map(); // url → küçük önizleme (mini-harita 4K görseli tekrar çözmesin ve ImageBitmap sızdırmasın)
+function kucukKaydet(url, kucuk) {
+  if (!kucuk) return;
+  if (kucukCache.size >= 36) {
+    const ilk = kucukCache.keys().next().value;
+    const eski = kucukCache.get(ilk);
+    eski?.close?.();
+    kucukCache.delete(ilk);
+  }
+  kucukCache.set(url, kucuk);
+}
+
 export function adaYukle(url, karli, maxBoyut = aktifMaxBoyut) {
   let p = suren.get(url);
   if (!p) {
-    p = hazirlikIzle('ada', isciyle(url, karli, maxBoyut).catch(() => anaPencerede(url, karli, maxBoyut)).finally(() => suren.delete(url)));
+    p = hazirlikIzle('ada', isciyle(url, karli, maxBoyut).catch(() => anaPencerede(url, karli, maxBoyut)).then(M => {
+      if (M?.kucuk) kucukKaydet(url, M.kucuk);
+      return M;
+    }).finally(() => suren.delete(url)));
     suren.set(url, p);
   }
   return p;
+}
+
+// Mini-harita için hafif küçük resim okuyucu: önbellekte varsa 0 decode, yükleniyorsa bekle, yoksa 512px çözüp ham ImageBitmap'i anında kapat!
+export function adaKucukAl(url, karli) {
+  if (kucukCache.has(url)) return Promise.resolve(kucukCache.get(url));
+  if (suren.has(url)) return suren.get(url).then(M => M?.kucuk || null);
+  return isciyle(url, karli, 512).catch(() => anaPencerede(url, karli, 512)).then(M => {
+    M?.img?.close?.();
+    if (M?.kucuk) kucukKaydet(url, M.kucuk);
+    return M?.kucuk || null;
+  });
 }
 
 // Diğer haritanın ada dosyalarını oyun sırasında arka planda indirir (yalnız işçi varsa)

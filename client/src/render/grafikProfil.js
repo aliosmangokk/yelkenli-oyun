@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
-// Tek aktif grafik sürümü: V4.2 (Hasarlı Gemiler · 4× MSAA, Kritik Şov, Hasar Görünümü).
-// Önceki sürümler (V2 / V3 / V4 / V4.1) iptal edildi; eski kayıtlar otomatik V4.2'ye geçer.
+// Aktif grafik sürümleri:
+// - V4.2 (Hasarlı Gemiler): kilitli referans profili, hiçbir ayarı değiştirilmez.
+// - V4.3 (Serin · 120 FPS): V4.2 ile birebir aynı görsel çıktı + Mac GPU/CPU/VRAM ısı optimizasyonları.
 export const GRAFIK_AYAR = {
   v42: {
     ad: 'V4.2 (Hasarlı Gemiler)',
@@ -29,14 +30,127 @@ export const GRAFIK_AYAR = {
     suGolgeRenk: 0x000000,
     kritikV41: true,        // Kritik Şov katmanları (render/kritikV41.js)
     hasarGorunum: 'agirArti' // Hasarlı gemi görünümü (render/hasarYonetici.js)
+  },
+  v43: {
+    ad: 'V4.3 (Serin · 120 FPS)',
+    msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA (V4.2 ile aynı görsel kalite)
+    pikselButce: 0,         // 0 = tam ekran çözünürlüğü
+    keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
+    buyutKeskinlik: 0.5,
+    limanFps: 60,           // Liman bölgesinde / tam ekran menüde 60 FPS (savaş ve seyirde 120)
+    golgeBoyu: 768,
+    golgeYariAlan: 215,
+    golgeCiftKare: true,    // 75+ FPS'te gölge haritası 2 karede 1 (~60 Hz, texel-snapped sıfır titreme)
+    golgeZoomUyarla: true,  // Gölge frustumu aktif görüş alanına uyarlanır (daha keskin + daha az çizim)
+    tekMsaaTampon: true,    // Kullanılmayan ikinci MSAA render tamponu kapalı (~95-160 MB VRAM tasarrufu)
+    sisNoiseDoku: true,     // Atmosfer sisi 12x sin() yerine doku okuması + Early-Z iç halka genişletme
+    hasarErkenCikis: true,  // Gövde hasar shader'ında matematiksel birebir erken çıkışlar
+    gercekEkranKirma: true, // Ortografik ekran frustumu dışı gemilerin animasyon/matrislerini uyutur
+    akilliUyku: true,       // Tam ekran panelde 3D uyku + GPU timer yalnızca ölçümde + hassas VRR sınır
+    gercekCas: false,
+    casGuc: 0.145,
+    turkuazDolgu: 0,
+    gemiMikroNormal: true,
+    glbDetayBoy: 512,
+    yelkenKumas: false,
+    temasGolge: true,
+    denizNormalKipirti: false,
+    denizNoiseDoku: true,
+    yagmurHalka: false,
+    adaAnisotropy: 8,
+    adaMipBias: -0.45,
+    suGolgeRenk: 0x000000,
+    kritikV41: true,
+    hasarGorunum: 'agirArti'
+  },
+  v44: {
+    ad: 'V4.4 (50 Gemi · 120 FPS)',
+    msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA (V4.2 ile aynı görsel kalite)
+    pikselButce: 0,         // 0 = tam ekran çözünürlüğü
+    keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
+    buyutKeskinlik: 0.5,
+    limanFps: 60,           // Liman bölgesinde / tam ekran menüde 60 FPS (savaş ve seyirde 120)
+    golgeBoyu: 768,
+    golgeYariAlan: 215,
+    golgeCiftKare: true,    // 75+ FPS'te gölge haritası 2 karede 1 (~60 Hz, texel-snapped sıfır titreme)
+    golgeZoomUyarla: true,  // Gölge frustumu aktif görüş alanına uyarlanır
+    tekMsaaTampon: true,    // Kullanılmayan ikinci MSAA render tamponu kapalı (~95-160 MB VRAM tasarrufu)
+    sisNoiseDoku: true,     // Atmosfer sisi 12x sin() yerine doku okuması + Early-Z iç halka genişletme
+    hasarErkenCikis: true,  // Gövde hasar shader'ında matematiksel birebir erken çıkışlar
+    gercekEkranKirma: true, // Ortografik ekran frustumu dışı gemilerin animasyon/matrislerini uyutur
+    akilliUyku: true,       // Tam ekran panelde 3D uyku + GPU timer yalnızca ölçümde + hassas VRR sınır
+    yelkenBirlestir: true,      // Kalyon & Elit V2 yelkenleri aYelkenMeta ile tek mesh batch (~1200 DC kazanç)
+    instancedHalkaKalkan: true, // Gemi halkaları ve kalkan balonları paylaşımlı InstancedMesh (240 DC → 3 DC)
+    olcekliHavuz50: true,       // 512 FIFO gülle + 128 temas AO + 2400 parçacık + 900 köpük
+    sesPolifoni: true,          // Oyuncu öncelikli aktif ses bütçesi
+    domGpuOlcek: true,          // Can barı GPU scaleX + yüzen hasar/hitmarker DOM havuzu + ekran dışı 3. şahıs efekt kırpma
+    gercekCas: false,
+    casGuc: 0.145,
+    turkuazDolgu: 0,
+    gemiMikroNormal: true,
+    glbDetayBoy: 512,
+    yelkenKumas: false,
+    temasGolge: true,
+    denizNormalKipirti: false,
+    denizNoiseDoku: true,
+    yagmurHalka: false,
+    adaAnisotropy: 8,
+    adaMipBias: -0.45,
+    suGolgeRenk: 0x000000,
+    kritikV41: true,
+    hasarGorunum: 'agirArti'
+  },
+  v45: {
+    ad: 'V4.5 (50 Gemi · 120 FPS)',
+    msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA (V4.2 ile aynı görsel kalite)
+    pikselButce: 0,         // 0 = tam ekran çözünürlüğü
+    keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
+    buyutKeskinlik: 0.5,
+    limanFps: 60,           // Liman bölgesinde / tam ekran menüde 60 FPS (savaş ve seyirde 120)
+    golgeBoyu: 768,
+    golgeYariAlan: 215,
+    golgeCiftKare: true,    // 75+ FPS'te gölge haritası 2 karede 1 (~60 Hz, texel-snapped sıfır titreme)
+    golgeZoomUyarla: true,  // Gölge frustumu aktif görüş alanına uyarlanır
+    tekMsaaTampon: true,    // Kullanılmayan ikinci MSAA render tamponu kapalı (~95-160 MB VRAM tasarrufu)
+    sisNoiseDoku: true,     // Atmosfer sisi 12x sin() yerine doku okuması + Early-Z iç halka genişletme
+    hasarErkenCikis: true,  // Gövde hasar shader'ında matematiksel birebir erken çıkışlar
+    gercekEkranKirma: true, // Ortografik ekran frustumu dışı gemilerin animasyon/matrislerini uyutur
+    akilliUyku: true,       // Tam ekran panelde 3D uyku + GPU timer yalnızca ölçümde + hassas VRR sınır
+    yelkenBirlestir: true,      // Kalyon & Elit V2 yelkenleri aYelkenMeta ile tek mesh batch (~1200 DC kazanç)
+    instancedHalkaKalkan: true, // Gemi halkaları ve kalkan balonları paylaşımlı InstancedMesh (240 DC → 3 DC)
+    olcekliHavuz50: true,       // 512 FIFO gülle + 128 temas AO + 2400 parçacık + 900 köpük
+    sesPolifoni: true,          // Oyuncu öncelikli aktif ses bütçesi
+    domGpuOlcek: true,          // Can barı GPU scaleX + yüzen hasar/hitmarker DOM havuzu + ekran dışı 3. şahıs efekt kırpma
+    gercekCas: false,
+    casGuc: 0.145,
+    turkuazDolgu: 0,
+    gemiMikroNormal: true,
+    glbDetayBoy: 512,
+    yelkenKumas: false,
+    temasGolge: true,
+    denizNormalKipirti: false,
+    denizNoiseDoku: true,
+    yagmurHalka: false,
+    adaAnisotropy: 8,
+    adaMipBias: -0.45,
+    suGolgeRenk: 0x000000,
+    kritikV41: true,
+    hasarGorunum: 'agirArti'
   }
 };
 
-const _gecerli = () => 'v42';
+const PROFILLER = ['v42', 'v43', 'v45'];
+const _gecerli = p => (p === 'v44' ? 'v45' : (PROFILLER.includes(p) ? p : 'v45'));
 
-const STORAGE_KEY = 'yelkenli_grafik_profil';
-let _aktif = 'v42';
-try { if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, 'v42'); } catch {}
+const STORAGE_KEY = 'yelkenli_grafik_surum_v45';
+let _aktif = (() => {
+  try {
+    if (typeof localStorage === 'undefined') return 'v45';
+    return _gecerli(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('yelkenli_grafik_surum_v44'));
+  } catch {
+    return 'v45';
+  }
+})();
 const _dinleyiciler = new Set();
 
 // Çözünürlük: 3D sahnenin çizildiği satır sayısı (evrensel oyun standardı: yükseklik sabit, genişlik ekran oranına uyar).

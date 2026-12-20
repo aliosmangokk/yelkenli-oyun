@@ -1,5 +1,6 @@
 // [M] Büyük Dünya Haritası (AAA Korsan Parşömen Atlası · Stil C V2 Minimal), İlk Giriş Hikâye Penceresi & Tipi/Aurora Kontrolcüsü
 import { HARITALAR, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
@@ -134,7 +135,12 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     const kuzeyAcik = profil.kuzeyAcikMi(testKuzeyAcik);
     const d = hedefId === 'ruh' ? ATLAS_RUH : ATLAS_DURAKLAR.find(x => x.id === hedefId);
     if (!d || !d.hazir) return;
-    if (hedefId === 'map2' && !kuzeyAcik) return;
+    const giris = haritaGirisKontrol(hedefId, {
+      seviye: profil.veri.seviye || 1,
+      kuzeyAcik,
+      zorlaAcik: !!testKuzeyAcik
+    });
+    if (!giris.acik) return;
     kapat();
     if (hedefId !== aktifId) onHaritaSec?.(hedefId);
   }
@@ -208,14 +214,19 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       `<div class="atlas-p-halka" style="left:${d.x}%;top:${d.y}%"></div>`
     ).join('');
 
+    const seviye = profil.veri.seviye || 1;
+    const girisDurum = id => haritaGirisKontrol(id, { seviye, kuzeyAcik, zorlaAcik: !!testKuzeyAcik });
+
     const pinlerHtml = ATLAS_DURAKLAR.map(d => {
       const aktif = d.id === aktifId;
       const secili = d.id === seciliId;
-      const kilitli = (d.id === 'map2' && !kuzeyAcik) || !d.hazir;
+      const g = d.hazir ? girisDurum(d.id) : { acik: false, kisa: 'Yakında' };
+      const kilitli = !d.hazir || !g.acik;
       const ikon = aktif ? ATLAS_SVG_IKON.gemi : kilitli ? ATLAS_SVG_IKON.kilit : ATLAS_SVG_IKON.capa;
       const altDurum = aktif ? 'Bulunduğun Liman'
         : !d.hazir ? 'Yakında'
         : (d.id === 'map2' && !kuzeyAcik) ? `${toplananSay}/${HARITA_PARCALARI.length} Parça`
+        : !g.acik ? `🔒 ${g.kisa}`
         : 'Açık Deniz';
       return `<button type="button" class="atlas-p-durak${aktif ? ' aktif' : ''}${secili ? ' secili' : ''}${kilitli ? ' yakinda' : ''}" style="left:${d.x}%;top:${d.y}%" data-durak-sec="${d.id}">
         <span class="atlas-p-nokta">${ikon}</span>
@@ -227,8 +238,10 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       </button>`;
     }).join('');
 
+    const ruhGiris = girisDurum('ruh');
     const sec = seciliId === 'ruh' ? ATLAS_RUH : (durakById[seciliId] || ATLAS_DURAKLAR[0]);
-    const secKilit = sec.id === 'map2' && !kuzeyAcik;
+    const secGiris = sec.hazir ? girisDurum(sec.id) : { acik: false, sebep: '', kisa: 'Yakında' };
+    const secKilit = sec.hazir && !secGiris.acik;
     const secSuAn = sec.id === aktifId;
     const hapCls = !sec.hazir || secKilit ? 'yakinda' : 'hazir';
     const hapTxt = secSuAn ? 'BURADASIN' : !sec.hazir ? 'YAKINDA' : secKilit ? 'KİLİTLİ' : 'HAZIR';
@@ -237,12 +250,14 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       ? `⚓ ŞU AN BU SULARDA YELKEN AÇIYORSUN`
       : !sec.hazir
       ? 'KEŞFE KAPALI · YAKINDA'
-      : secKilit
+      : (sec.id === 'map2' && !kuzeyAcik)
       ? `🔒 ÖNCE ${HARITA_PARCALARI.length} HARİTA PARÇASINI TOPLA (${toplananSay}/${HARITA_PARCALARI.length})`
+      : secKilit
+      ? `🔒 ${secGiris.sebep.toLocaleUpperCase('tr-TR')}`
       : `YELKEN AÇ · ${sec.ad.toLocaleUpperCase('tr-TR')}`;
 
     const miniSerit = [...ATLAS_DURAKLAR, ATLAS_RUH].map(x => {
-      const kilit = !x.hazir || (x.id === 'map2' && !kuzeyAcik);
+      const kilit = !x.hazir || !girisDurum(x.id).acik;
       return `<button type="button" class="atlas-lb-mini${x.id === sec.id ? ' aktif' : ''}${kilit ? ' yakinda' : ''}" data-durak-sec="${x.id}" title="${x.ad}">${x.kisa}</button>`;
     }).join('');
 
@@ -268,9 +283,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                 ${halkalarHtml}
                 <svg class="atlas-p-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${yollarSvg}</svg>
                 ${pinlerHtml}
-                <button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}" data-durak-sec="ruh">
-                  <span class="atlas-p-ruh-ik">✦</span>
-                  <span>Ruh Ağacı Koyu</span>
+                <button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}${!ruhGiris.acik ? ' yakinda' : ''}" data-durak-sec="ruh">
+                  <span class="atlas-p-ruh-ik">${ruhGiris.acik ? '✦' : '🔒'}</span>
+                  <span>Ruh Ağacı Koyu${!ruhGiris.acik ? ` (${ruhGiris.kisa})` : ''}</span>
                 </button>
                 <div class="atlas-p-fener"></div>
                 <div class="atlas-p-vinyet"></div>

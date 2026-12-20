@@ -2,6 +2,7 @@
 // Liman/ada seçildiğinde yalnızca LONCA_KONUMLAR içine { x, z, ad, konusmaR } eklenmesi yeterlidir; dünya-içi iskele madalyonu otomatik aktif olur.
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
+import { ozellikAcikMi, kilitMesaji } from '../../shared/ilerleme.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
 import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
@@ -136,8 +137,8 @@ export function kralKatiliLoncaKur({
         const puan = Number(p.kralKatiliPuan) || 0;
         const lider = !!(liderId && p.id === liderId && seri >= 1);
         const benim = p.id === benimId;
-        const benimKanunsuz = benim && Number(v.kanunsuzBitisMs || 0) > Date.now();
-        if (seri < 1 && !lider && !benimKanunsuz && skor < 1) continue;
+        const pKanunsuz = !!p.kanunsuz || (benim && Number(v.kanunsuzBitisMs || 0) > Date.now());
+        if (seri < 1 && !lider && !pKanunsuz && skor < 1) continue;
         const u = uzaklar?.get?.(p.id);
         const ux = u ? (u.s ? u.s.x : u.x) : null;
         const uz = u ? (u.s ? u.s.z : u.z) : null;
@@ -153,7 +154,7 @@ export function kralKatiliLoncaKur({
           puan,
           lider,
           benim,
-          kanunsuz: benimKanunsuz,
+          kanunsuz: pKanunsuz,
           odulSikke: Math.max(1, seri + (lider ? 2 : 0)),
           odulAltin: kanunsuzOdulAltin(600 + (p.seviye || 1) * 45 + seri * 120),
           konum: konumVar ? { x: Math.round(ux), z: Math.round(uz) } : null,
@@ -659,6 +660,11 @@ export function kralKatiliLoncaKur({
   function loncaAcKapa(zorla) {
     const hedef = typeof zorla === 'boolean' ? zorla : !loncaAcik;
     if (hedef) {
+      const sv = profil?.veri?.seviye || 1;
+      if (!ozellikAcikMi('kral_katili', sv)) {
+        bildir?.(kilitMesaji('kral_katili', sv), '#ffd27a');
+        return;
+      }
       tabloAcik = false;
       tabloArka.classList.remove('acik');
       digerPanelleriKapat?.();
@@ -693,6 +699,11 @@ export function kralKatiliLoncaKur({
   let sonGorunur = false;
   isaret.addEventListener('click', e => {
     e.stopPropagation();
+    const sv = profil?.veri?.seviye || 1;
+    if (!ozellikAcikMi('kral_katili', sv)) {
+      bildir?.(kilitMesaji('kral_katili', sv), '#ffd27a');
+      return;
+    }
     const knm = LONCA_KONUMLAR[aktifHaritaAl?.()];
     const oy = oyuncuAl?.();
     if (!knm || !oy) return;

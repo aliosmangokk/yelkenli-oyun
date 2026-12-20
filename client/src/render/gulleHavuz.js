@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-// Zero-GC 120-Gülle Nesne Havuzu + InstancedMesh Batching (tür başına 1 draw call ile 120 uçan gülle, 0 GC!)
-export const GULLE_HAVUZ_BOY = 120;
+// Zero-GC 512-Gülle Gerçek FIFO Nesne Havuzu + InstancedMesh Batching (50 gemili tam borda savaşında taşmasız, 0 GC!)
+export const GULLE_HAVUZ_BOY = 512;
 
 const MUH_DEMIR = 0;
 const MUH_ZINCIR = 1;
@@ -120,16 +120,18 @@ export function gulleHavuzKur(S) {
   const _eu = new THREE.Euler();
   const _mL = new THREE.Matrix4(), _meL = _mL.elements;
 
-  // Sabit 120 slot — hiç yeni nesne (new Object / new Mesh) üretilmez!
+  // Sabit 512 slot — hiç yeni nesne (new Object / new Mesh) üretilmez!
   const slotlar = new Array(GULLE_HAVUZ_BOY);
   const bosYigin = new Int16Array(GULLE_HAVUZ_BOY);
   const aktifListe = new Int16Array(GULLE_HAVUZ_BOY);
   let bosUst = GULLE_HAVUZ_BOY;
   let aktifSayi = 0;
+  let dogusSira = 0;
 
   for (let i = 0; i < GULLE_HAVUZ_BOY; i++) {
     slotlar[i] = {
       _idx: i,
+      _sira: 0,
       aktif: false,
       cikti: false,
       izVar: false,
@@ -155,10 +157,17 @@ export function gulleHavuzKur(S) {
       hasar: 7,
       sapmaHazir: false,
       kritikSans: 0,
-      kritikHasarC: 1.15,
+      kritikHasarC: 1.12,
+      kritikHasarEk: 0,
       yakinMenzil: false,
       canCalma: 0,
       zirhDelme: 0,
+      infazHasar: 0,
+      zirhKirma: 0,
+      armadaTetik: false,
+      yan: 0,
+      gorselIska: false,
+      vurur: true,
       kaynak: null,
       aticiId: '',
       hedefTip: '',
@@ -172,6 +181,8 @@ export function gulleHavuzKur(S) {
   // Tekrar kullanılan geçici diziler ve matris (0 GC)
   const cikan = [];
   const inen = [];
+  const iptal = [];
+  const bekleyenIptal = [];
   const _m4 = new THREE.Matrix4();
   const _me = _m4.elements;
 
@@ -180,12 +191,22 @@ export function gulleHavuzKur(S) {
     if (bosUst > 0) {
       idx = bosYigin[--bosUst];
     } else {
-      // 120 yuva tamamen doluysa en eski aktif gülleyi devral (takılma / taşma yok)
-      idx = aktifListe[0];
-      aktifListe[0] = aktifListe[--aktifSayi];
+      // Gerçek FIFO: 512 yuva doluysa doğuş sırası en eski aktif gülleyi devral (2-slot ping-pong hatası sıfır!)
+      let minA = 0;
+      let minSira = slotlar[aktifListe[0]]._sira;
+      for (let a = 1; a < aktifSayi; a++) {
+        const sira = slotlar[aktifListe[a]]._sira;
+        if (sira < minSira) { minSira = sira; minA = a; }
+      }
+      idx = aktifListe[minA];
+      const eski = slotlar[idx];
+      if (eski.sid > 0) bekleyenIptal.push(eski.sid);
+      eski.kaynak = null;
+      aktifListe[minA] = aktifListe[--aktifSayi];
     }
     const B = slotlar[idx];
     B.aktif = true;
+    B._sira = ++dogusSira;
     aktifListe[aktifSayi++] = idx;
     return B;
   }
@@ -226,13 +247,20 @@ export function gulleHavuzKur(S) {
     B.dusmanAtisi = !!veri.dusmanAtisi;
     B.sid = veri.sid || 0;
     B.kademeSv = veri.kademeSv || 0;
-    B.hasar = veri.hasar || 7;
+    B.gorselIska = !!veri.gorselIska;
+    B.vurur = veri.vurur !== false;
+    B.hasar = B.gorselIska ? 0 : (typeof veri.hasar === 'number' ? veri.hasar : 7);
     B.sapmaHazir = !!veri.sapmaHazir;
     B.kritikSans = veri.kritikSans || 0;
-    B.kritikHasarC = veri.kritikHasarC || 1.15;
+    B.kritikHasarC = veri.kritikHasarC || 1.12;
+    B.kritikHasarEk = veri.kritikHasarEk || 0;
     B.yakinMenzil = !!veri.yakinMenzil;
     B.canCalma = veri.canCalma || 0;
     B.zirhDelme = veri.zirhDelme || 0;
+    B.infazHasar = veri.infazHasar || 0;
+    B.zirhKirma = veri.zirhKirma || 0;
+    B.armadaTetik = !!veri.armadaTetik;
+    B.yan = veri.yan ?? 0;
     B.kaynak = kaynak;
     B.aticiId = veri.aticiId || '';
     B.hedefTip = veri.hedefTip || '';
@@ -250,6 +278,7 @@ export function gulleHavuzKur(S) {
       const idx = aktifListe[a];
       const B = slotlar[idx];
       if (B.kaynak === kaynak) {
+        if (B.sid > 0) bekleyenIptal.push(B.sid);
         B.aktif = false;
         B.kaynak = null;
         B.aticiId = '';
@@ -270,6 +299,7 @@ export function gulleHavuzKur(S) {
       const idx = aktifListe[a];
       const B = slotlar[idx];
       if (B.aticiId === id) {
+        if (B.sid > 0) bekleyenIptal.push(B.sid);
         B.aktif = false;
         B.kaynak = null;
         B.aticiId = '';
@@ -291,6 +321,9 @@ export function gulleHavuzKur(S) {
     }
     cikan.length = 0;
     inen.length = 0;
+    iptal.length = 0;
+    for (let i = 0; i < bekleyenIptal.length; i++) iptal.push(bekleyenIptal[i]);
+    bekleyenIptal.length = 0;
     const sayac = [0, 0, 0, 0, 0, 0];
     let lekeSay = 0, haleSay = 0;
     haleZaman += dt; haleMat.uniforms.uZaman.value = haleZaman % 62.8318; // 2π·10: dalga döngüsü kesintisiz
@@ -400,7 +433,31 @@ export function gulleHavuzKur(S) {
     leke.count = lekeSay;
     if (lekeSay > 0 || lekeOnceki > 0) { leke.instanceMatrix.needsUpdate = true; lekeOnceki = lekeSay; }
 
-    return { cikan, inen };
+    return { cikan, inen, iptal };
+  }
+
+  function hepsiniTemizle() {
+    for (let a = aktifSayi - 1; a >= 0; a--) {
+      const idx = aktifListe[a];
+      const B = slotlar[idx];
+      B.aktif = false;
+      B.kaynak = null;
+      B.aticiId = '';
+      B.hedefTip = '';
+      B.hedefId = '';
+      bosYigin[bosUst++] = idx;
+    }
+    aktifSayi = 0;
+    cikan.length = 0;
+    inen.length = 0;
+    iptal.length = 0;
+    bekleyenIptal.length = 0;
+    for (let tip = 0; tip < 6; tip++) {
+      gruplar[tip].count = 0;
+      oncekiSayi[tip] = 0;
+    }
+    hale.count = 0; haleOnceki = 0;
+    leke.count = 0; lekeOnceki = 0;
   }
 
   return {
@@ -408,6 +465,7 @@ export function gulleHavuzKur(S) {
     adim,
     kaynakTemizle,
     aticiTemizle,
+    hepsiniTemizle,
     get aktifSayi() { return aktifSayi; },
     get kapasite() { return GULLE_HAVUZ_BOY; },
     get drawCalls() { return (gruplar[0].count > 0 ? 1 : 0) + (gruplar[1].count > 0 ? 1 : 0) + (gruplar[2].count > 0 ? 1 : 0) + (gruplar[3].count > 0 ? 1 : 0) + (gruplar[4].count > 0 ? 2 : 0) + (gruplar[5].count > 0 ? 1 : 0); },

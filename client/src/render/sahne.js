@@ -37,8 +37,31 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   };
   let sahneDpr = sahneDprHesapla(gAyar);
   let kompozitor = null, renkGecis = null;
+  let aktifMsaa = 2;
+  // V4.3: 2 geçişli kompozitörde writeBuffer hiç kullanılmaz (renkGecis doğrudan ekrana yazar); 1x1 yaparak ~95-160 MB VRAM tasarrufu!
+  function ikinciTamponHazirla() {
+    if (!kompozitor || !renkGecis) return;
+    const wb = kompozitor.writeBuffer;
+    if (!wb || wb === kompozitor.readBuffer) return;
+    if (!gAyar.tekMsaaTampon) {
+      renkGecis.needsSwap = true;
+      if (wb.samples !== aktifMsaa) { wb.dispose(); wb.samples = aktifMsaa; }
+    }
+  }
+  function ikinciTamponOptimizeEt() {
+    if (!kompozitor || !renkGecis) return;
+    const wb = kompozitor.writeBuffer;
+    if (!wb || wb === kompozitor.readBuffer) return;
+    if (gAyar.tekMsaaTampon) {
+      renkGecis.needsSwap = false;
+      wb.dispose();
+      wb.samples = 0;
+      wb.setSize(1, 1);
+    }
+  }
   // Kompozitör hedefini boyutlar. V4 (pikselButce) tam sayı piksel kullanır; V2/V3 eskisi gibi dpr ile.
   function kompozitorBoyutla(w, h) {
+    ikinciTamponHazirla();
     if (gAyar.pikselButce || gAyar.cozYukseklik) {
       const kw = Math.max(1, Math.round(w * sahneDpr)), kh = Math.max(1, Math.round(h * sahneDpr));
       kompozitor.setPixelRatio(1); kompozitor.setSize(kw, kh);
@@ -47,6 +70,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       kompozitor.setPixelRatio(sahneDpr); kompozitor.setSize(w, h);
       renkGecis.uniforms.uTexel.value.set(1 / (w * sahneDpr), 1 / (h * sahneDpr));
     }
+    ikinciTamponOptimizeEt();
   }
   R.setPixelRatio(dpr); R.setSize(genislik(), yukseklik());
   R.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -68,7 +92,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38 * ESKI_ISIK);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(aktifGolgeBoyu, aktifGolgeBoyu);
-  let golgeYari = gAyar.golgeYariAlan;
+  let golgeYari = gAyar.golgeZoomUyarla ? Math.max(115, Math.min(215, gorus * 0.72)) : gAyar.golgeYariAlan;
   Object.assign(gunes.shadow.camera, { left: -golgeYari, right: golgeYari, top: golgeYari, bottom: -golgeYari, near: 1, far: 340 });
   gunes.shadow.bias = -.00035; gunes.shadow.normalBias = .028;
   S.add(gunes, gunes.target);
@@ -98,7 +122,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     samples: Math.min(ornek || 2, maxOrnek), type: THREE.UnsignedByteType, format: THREE.RGBAFormat,
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter
   });
-  let aktifMsaa = Math.min(gAyar.msaaOrnek || 2, maxOrnek);
+  aktifMsaa = Math.min(gAyar.msaaOrnek || 2, maxOrnek);
   kompozitor = new EffectComposer(R, hedefYap(aktifMsaa));
   kompozitor.setPixelRatio(sahneDpr);
   kompozitor.setSize(genislik(), yukseklik());
@@ -201,9 +225,10 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     renkGecis.uniforms.uKeskinBuyut.value = (cfg.keskinBuyutme && sahneDpr < dpr - 0.01) ? 1.0 : 0.0;
     kompozitorBoyutla(genislik(), yukseklik());
   });
-  // V2 ↔ V3 canlı profil değişimi (sayfa yenilemeden anlık kıyas!)
+  // V4.2 ↔ V4.3 canlı profil değişimi (sayfa yenilemeden anlık kıyas!)
   grafikProfilDinle((_profil, cfg) => {
     const eskiButce = gAyar.pikselButce;
+    const eskiTekTampon = !!gAyar.tekMsaaTampon;
     gAyar = cfg;
     const yeniSahneDpr = sahneDprHesapla(cfg);
     const dprDegisti = Math.abs(yeniSahneDpr - sahneDpr) > 0.001;
@@ -221,7 +246,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       kompozitorBoyutla(w0, h0);
       eski1?.dispose();
       eski2?.dispose();
-    } else if (dprDegisti || !!cfg.pikselButce !== !!eskiButce) {
+    } else if (dprDegisti || !!cfg.pikselButce !== !!eskiButce || !!cfg.tekMsaaTampon !== eskiTekTampon) {
       kompozitorBoyutla(genislik(), yukseklik());
     }
     const yeniBoy = ozelGolge ? golgeBoyu : cfg.golgeBoyu;

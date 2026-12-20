@@ -125,6 +125,43 @@ void main(){
   gl_FragColor = vec4(renk * I * uGuc * 1.9 * uParlak, 1.0);
 }`;
 
+const YELKEN_VERT_BIRLESIK = /* glsl */`
+uniform float uSark, uHZaman;
+attribute vec2 aYelkenMeta;
+varying vec2 vUv2;
+varying float vNo;
+void main(){
+  vUv2 = uv;
+  vNo = aYelkenMeta.x;
+  vec3 p = position;
+  float alt = 1.0 - uv.y;
+  float kokX = aYelkenMeta.y;
+  p.x = kokX + (p.x - kokX) * (1.0 - uSark * .55);
+  p.y -= uSark * alt * alt * .9;
+  p.x += sin(uHZaman * 5.3 + uv.y * 6.0 + uv.x * 9.0 + aYelkenMeta.x * 2.1) * .14 * uSark * alt;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const YELKEN_FRAG_BIRLESIK = /* glsl */`
+uniform sampler2D uGur;
+uniform float uZaman, uGuc, uParlak;
+varying vec2 vUv2;
+varying float vNo;
+void main(){
+  vec2 uv = vUv2;
+  float e = min(min(uv.x, 1.0 - uv.x), min(uv.y * .7, 1.0 - uv.y));
+  vec2 o = vec2(vNo * .37, vNo * .61);
+  float f1 = texture2D(uGur, vec2(uv.x * 1.4, uv.y * 1.7) + o - vec2(0.0, uZaman * .325)).r;
+  float f2 = texture2D(uGur, vec2(uv.x * 3.2, uv.y * 3.6) + o - vec2(0.0, uZaman * .5)).g;
+  float akis = f1 * .65 + f2 * .35;
+  float gen = .035 + .09 * smoothstep(.35, .85, akis);
+  float bant = 1.0 - smoothstep(0.0, gen, e);
+  float cizgi = 1.0 - smoothstep(0.0, .012, e);
+  float nabiz = .7 + .3 * sin(uZaman * 2.0420352 + f1 * 6.2832);
+  float I = bant * (.3 + 1.35 * smoothstep(.4, .8, akis)) + cizgi * 1.3 * nabiz;
+  vec3 renk = mix(vec3(1.0, .2, .02), vec3(1.0, .7, .24), clamp(bant * akis * 1.3, 0.0, 1.0));
+  gl_FragColor = vec4(renk * I * uGuc * 1.9 * uParlak, 1.0);
+}`;
+
 const KIV_VERT = /* glsl */`
 uniform float uZaman, uGuc;
 attribute vec3 aHiz; attribute float aFaz;
@@ -223,6 +260,12 @@ export function bossKorKur(S, secenek = {}) {
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, toneMapped: false
   });
   let birlesikler = [], birlesikParca = [], birlesikGor = [];
+  const yelkenBirlesikMat = new THREE.ShaderMaterial({
+    uniforms: { uGur: U.uGur, uZaman: U.uZaman, uGuc: U.uGuc, uParlak: U.uParlak, uSark: { value: 0 }, uHZaman: { value: 0 } },
+    vertexShader: YELKEN_VERT_BIRLESIK, fragmentShader: YELKEN_FRAG_BIRLESIK, side: THREE.DoubleSide,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, toneMapped: false
+  });
   const yelkenMatlar = [];
   const yelkenMatAl = no => {
     if (!yelkenMatlar[no]) {
@@ -272,7 +315,8 @@ export function bossKorKur(S, secenek = {}) {
     hedef.traverse(o => {
       if (o.isMesh) n++;
       if (o.isMesh && kumasMi(o) && o.geometry?.attributes?.uv) {
-        const m = yelkenMatAl(yNo++);
+        const birlesikY = !!o.userData?.birlesikYelken && !!o.geometry.attributes?.aYelkenMeta;
+        const m = birlesikY ? yelkenBirlesikMat : yelkenMatAl(yNo++);
         const ov = new THREE.Mesh(o.geometry, m);
         ov.matrixAutoUpdate = false;
         ov.matrixWorldAutoUpdate = false;
@@ -283,7 +327,7 @@ export function bossKorKur(S, secenek = {}) {
           const hz = o.material?.userData?.hasar; // hasar görünümü açıksa yelken sarkmasını aynen izle
           m.uniforms.uSark.value = hz?.U ? hz.U.uSark.value : 0;
           m.uniforms.uHZaman.value = hz?.U ? hz.U.uZaman.value : 0;
-          if (hz) m.uniforms.uNo.value = hz.yelkenNo;
+          if (!birlesikY && hz) m.uniforms.uNo.value = hz.yelkenNo;
         };
         grup.add(ov);
         yelkenler.push({ src: o, o: ov });

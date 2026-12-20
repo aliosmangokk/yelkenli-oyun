@@ -1,5 +1,5 @@
 import {
-  KADEME_SART,
+  KADEME_SART, BORDA_SKILL,
   SKILL_DALLARI, SKILL_BY_ID,
   dalPuanHesapla, aktifMuhurBul, skillStatHesapla, skillKristalBedel
 } from '../../shared/skiller.js';
@@ -56,7 +56,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, 
   }
 
   function acilabilirSayiAl() {
-    let sayi = 0;
+    let sayi = !kilitSebebi(BORDA_SKILL.id) ? 1 : 0;
     for (const dal of SKILL_DALLARI) {
       for (const s of dal.skiller) {
         if (!kilitSebebi(s.id)) sayi++;
@@ -180,7 +180,7 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, 
           <div class="sk-det-bas">
             <b style="color:${renk}">${s.ad}</b>
             <span class="sk-det-sv">Seviye ${r} / ${s.max}</span>
-            <span class="sk-det-dal">${dal ? `${dal.roma}. ${dal.ad}` : 'Başlangıç Yemini'}</span>
+            <span class="sk-det-dal">${dal ? `${dal.roma}. ${dal.ad}` : (s.id === '0-B' ? 'Ortak Merkez Donanımı' : 'Başlangıç Yemini')}</span>
           </div>
           <div class="sk-det-ozet">${s.ozet}</div>
           <div class="sk-tas-satir">${kademeTaslar}</div>
@@ -283,8 +283,33 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, 
         </div>${bag}`;
     }).join('');
 
+    const r0B = sk[BORDA_SKILL.id] || 0;
+    const sebep0B = kilitSebebi(BORDA_SKILL.id);
+    const bedel0B = skillKristalBedel(BORDA_SKILL.id, r0B);
+    const pips0B = Array.from({ length: BORDA_SKILL.max }, (_, i) =>
+      `<span class="sk-pip${i < r0B ? ' dolu' : ''}"></span>`
+    ).join('');
+    const merkezBarHtml = `
+      <button type="button" class="sk-merkez-bar${seciliId === BORDA_SKILL.id ? ' secili' : ''}" data-sk-id="${BORDA_SKILL.id}" style="--dal-renk:#ffd874">
+        <span class="sk-merkez-sol">
+          <span class="sk-madalyon${r0B > 0 ? ' aktif' : ''}${seciliId === BORDA_SKILL.id ? ' secili' : ''}" style="width:44px;height:44px;--dal-renk:#ffd874">
+            ${madalyonIc(BORDA_SKILL, null, 44, r0B > 0 || !sebep0B)}
+          </span>
+          <span class="sk-merkez-yazi">
+            <small>ORTAK MERKEZ DONANIMI · RUH KRİSTALİ</small>
+            <b>${BORDA_SKILL.ad} (+${r0B * 4} / +16 Top)</b>
+            <span>${r0B < BORDA_SKILL.max ? `Sonraki: +${(r0B + 1) * 4} Top · ${bedel0B.toLocaleString('tr-TR')} Ruh Kr.` : 'Maksimum 80 Top kapasitesine ulaşıldı'}</span>
+          </span>
+        </span>
+        <span class="sk-merkez-sag">
+          <span class="sk-pips">${pips0B}</span>
+          <span class="sk-tab-sayac">${r0B} / ${BORDA_SKILL.max}</span>
+        </span>
+      </button>`;
+
     const dalHarcanan = dalPuanHesapla(sk, dal.id, 4);
     govdeEl.innerHTML = `
+      ${merkezBarHtml}
       <div class="sk-tabs-bar">${sekmeler}</div>
       <div class="sk-sahne-kart" style="--dal-renk:${dal.renk}">
         <div class="sk-dal-ozet-bar">

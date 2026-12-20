@@ -12,9 +12,11 @@ const DOSYALAR = {
   hazine:  K + 'hazine.mp3'    // demir sandık & hazine (başlangıç mühürleme / kazan ödülü)
 };
 
-let ctx = null, ana = null;
+let ctx = null, ana = null, _ses = null;
 const ham = new Map();
 const buf = new Map();
+
+export function kkSesBagla(ses) { _ses = ses || null; }
 
 // Önbelleğe sessizce indir
 for (const [ad, yol] of Object.entries(DOSYALAR)) {
@@ -26,6 +28,22 @@ for (const [ad, yol] of Object.entries(DOSYALAR)) {
 }
 
 function hazirla() {
+  if ((typeof document !== 'undefined' && document.hidden) || (_ses && !_ses.acik)) return false;
+  if (_ses?.baglamAl) {
+    const b = _ses.baglamAl();
+    if (!b || !b.ctx) return false;
+    if (ctx !== b.ctx) {
+      ctx = b.ctx;
+      ana = ctx.createGain();
+      ana.gain.value = 0.86;
+      ana.connect(b.hedef || ctx.destination);
+      for (const [ad, ab] of ham.entries()) {
+        if (!buf.has(ad)) ctx.decodeAudioData(ab.slice(0)).then(d => buf.set(ad, d)).catch(() => {});
+      }
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return true;
+  }
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -60,12 +78,14 @@ function cal(ad, { g = 0.72, hiz = 1.0, gecikme = 0, sure = 0 } = {}) {
     if (sure > 0) src.stop(t0 + sure + 0.01);
     return;
   }
-  // İlk tıklamada buffer henüz decode olmadıysa anında HTMLAudio yedeği
+  // İlk tıklamada buffer henüz decode olmadıysa anında HTMLAudio yedeği (ana ses seviyesine uyumlu)
   const y = DOSYALAR[ad];
   if (!y) return;
   const calYedek = () => {
+    if (_ses && !_ses.acik) return;
     const a = new Audio(y);
-    a.volume = Math.max(0, Math.min(1, g * 0.85));
+    const anaK = _ses?.ayarlar?.ana ?? 1;
+    a.volume = Math.max(0, Math.min(1, g * 0.85 * anaK));
     a.playbackRate = hiz;
     a.play().catch(() => {});
   };

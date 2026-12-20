@@ -101,7 +101,7 @@ export function gemiParcala(S, kok, olcek = 1, cb = {}, tur = 'dagil', itYon = n
   // 1) Ağları topla ve sınırları bul
   const govdeAglari = [], armaAglari = [];
   kok.traverse(o => {
-    if (!o.isMesh || !o.visible || o.userData?.sabitGolge || !o.geometry?.attributes?.position) return;
+    if (!o.isMesh || !o.visible || o.userData?.sabitGolge || o.userData?.parlamaKatmani || !o.geometry?.attributes?.position) return;
     let gorunur = true; for (let p = o.parent; p && p !== kok; p = p.parent) if (!p.visible || p.userData?.sabitGolge) gorunur = false;
     if (!gorunur) return;
     const rel = new THREE.Matrix4().multiplyMatrices(_ters, o.matrixWorld);

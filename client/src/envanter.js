@@ -467,7 +467,7 @@ function govdeTamamla(e) {
   return { ...e, guverte: ref ? ref.guverte : e.govde };
 }
 
-export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, barutAktifAl, barutDegistir, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, kartDegisti, marketGuverteAc, marketYelkenAc, kazanAc, portreGuncelle, floatVitrinResimUret, sesDusen, sesTak, ganimetBildir, canvasEl }) {
+export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMuhimmatAl, muhimmatSec, barutAktifAl, barutDegistir, yelkenTakildi, govdeTakildi, bordalarDegisti, zipkinTakildi, kartDegisti, marketGuverteAc, marketYelkenAc, kazanAc, portreGuncelle, floatVitrinResimUret, sesDusen, sesTak, ganimetBildir, canvasEl }) {
   const panel = document.getElementById('env-panel');
   const izgara = document.getElementById('env-izgara');
   const tasarimEl = document.getElementById('env-tasarim');
@@ -1865,6 +1865,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
       marketGuverteAc?.();
     });
     guverteAlanEl.querySelector('[data-guv-tamir-tumu]')?.addEventListener('click', () => {
+      if (typeof limandaMi === 'function' && !limandaMi()) {
+        ganimetBildir?.('⚓ Güverte tamiri yalnızca güvenli limanda yapılabilir!', '#ffd27a');
+        return;
+      }
       const sonuc = profil.tumGuverteleriTamirEt?.();
       if (!sonuc?.ok) { ganimetBildir?.(sonuc?.hata || 'Tamir edilemedi.', '#ff7866'); return; }
       tooltipGizle();
@@ -1876,6 +1880,10 @@ export function envanterKur({ profil, ekonomiGuncelle, aktifMuhimmatAl, muhimmat
     guverteAlanEl.querySelectorAll('[data-guv-tamir]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.stopPropagation();
+        if (typeof limandaMi === 'function' && !limandaMi()) {
+          ganimetBildir?.('⚓ Güverte tamiri yalnızca güvenli limanda yapılabilir!', '#ffd27a');
+          return;
+        }
         const slotIdx = Number(btn.dataset.guvTamir);
         const sonuc = profil.guverteTamirEt?.(slotIdx);
         if (!sonuc?.ok) { ganimetBildir?.(sonuc?.hata || 'Tamir edilemedi.', '#ff7866'); return; }

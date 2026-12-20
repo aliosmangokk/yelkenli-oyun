@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { buyukFirkateynGovde, BITISLER } from './buyukFirkateynGovde.js';
 import { buyukFirkateynArma, yelkenGiydir } from './buyukFirkateynArma.js';
 import { GIZLI } from './buyukFirkateynGizli.js';
+import { grafikAyarAl } from './grafikProfil.js';
 
 // Direk düzeni: t = serenin direk boyuna oranı, boy = yelken boyu / direk boyu
 export const ARMA = {
@@ -54,9 +55,11 @@ function gizliSil(govde, arma) {
 const kaliplar = new Map();
 // kimlik: 'renk' ya da 'renk:yelken takımı' (ör. 'obsidyen:uckat')
 function kalipAl(kimlik) {
-  let k = kaliplar.get(kimlik);
+  const yb = !!grafikAyarAl().yelkenBirlestir;
+  const onbellekAnahtar = kimlik + (yb ? '|yb1' : '|yb0');
+  let k = kaliplar.get(onbellekAnahtar);
   if (k) return k;
-  const [bitis, takim] = kimlik.split(':'), b = BITISLER[bitis], g = buyukFirkateynGovde(bitis), arma = buyukFirkateynArma(g.olcu, { ...ARMA, ...ARMALAR[takim], renk: { direk: b.direk, altin: b.altin } });
+  const [bitis, takim] = kimlik.split(':'), b = BITISLER[bitis], g = buyukFirkateynGovde(bitis), arma = buyukFirkateynArma(g.olcu, { ...ARMA, ...ARMALAR[takim], yelkenBirlestir: yb, renk: { direk: b.direk, altin: b.altin } });
   gizliSil(g.grup.children, arma.grup.children.filter(o => !o.userData.kumas));
   const { max } = g.olcu.kutu, sag = g.uclar.filter(u => u[2] > .5).sort((a, c) => a[0] - c[0]), on = g.uclar.filter(u => u[2] <= .5);
   g.grup.userData = {
@@ -66,7 +69,7 @@ function kalipAl(kimlik) {
   for (const o of g.grup.children) { o.userData.rol = 'govde'; o.userData.glbPaylasimli = true; }
   arma.grup.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; });
   arma.grup.userData.firkateyn = true;
-  k = { govde: g.grup, arma }; kaliplar.set(kimlik, k);
+  k = { govde: g.grup, arma }; kaliplar.set(onbellekAnahtar, k);
   return k;
 }
 

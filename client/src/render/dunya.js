@@ -146,11 +146,17 @@ void main(){
 
   const adaMatHavuz = [];
   function adaMatAl(karli, santorini = false, ruh = false) {
-    const yeni = adaMatYap(null, karli, santorini, ruh), eski = adaMatHavuz.pop();
-    if (!eski) return yeni;
-    for (const ad in yeni.uniforms) {
-      if (eski.uniforms[ad]) eski.uniforms[ad].value = yeni.uniforms[ad].value;
-    }
+    const eski = adaMatHavuz.pop();
+    if (!eski) return adaMatYap(null, karli, santorini, ruh);
+    const u = eski.uniforms;
+    u.uTex.value = null;
+    u.uLagun.value.setHex(ruh ? 0x040819 : santorini ? 0x0e6e84 : karli ? 0x0f6e80 : 0x147b89);
+    u.uGunes.value.setHex(ruh ? 0x7a96d4 : santorini ? 0xfff5e4 : karli ? 0xf6faff : 0xf6ead0);
+    u.uDoygun.value = haritaCfg.doygunluk ?? 1.12;
+    u.uMipBias.value = grafikAyarAl().adaMipBias || 0.0;
+    u.uSantorini.value = santorini ? 1.0 : 0.0;
+    u.uRuh.value = ruh ? 1.0 : 0.0;
+    u.uT.value = 0.0;
     return eski;
   }
 
@@ -198,6 +204,8 @@ void main(){
       deniz.adaMaskesi(i, kayit.kiyi, ud.wx, ud.wz, ud.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * ud.genislik, ayna);
       karaVeri.push({ adaIdx: i, x: ud.wx, z: ud.wz, en: ud.genislik, boy, ayna, kara: kayit.kara, kw: kayit.kw, kh: kayit.kh });
       karaYenile(aktifHaritaId);
+    } else if (is) {
+      is.M?.img?.close?.();
     }
     if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
   }
@@ -238,6 +246,7 @@ void main(){
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
       adaYukle(a.url, !!a.karli).then(M => {
+        if (nesil !== yuklemeNesil) { M?.img?.close?.(); return; }
         const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null, url: a.url };
         if (i === 0) adaKuyruk.unshift(oge);
         else adaKuyruk.push(oge);
@@ -298,58 +307,67 @@ void main(){
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   });
 
+  const FENER_KAP = 96, MARTI_KAP = 64, DUMAN_KAP = 48;
   const fenerler = [];
   const martilar = [];
   const dumanlar = [];
-  ADALAR.forEach(([ax, az], i) => {
-    const a = ADA_GORSEL[i % ADA_GORSEL.length];
-    const r = a.genislik * 0.28;
-    // Fenerler: Ana kale limanında 8 sıcak liman feneri, diğer adalarda 3'er fener/meşale
-    const fSay = i === 0 ? 8 : 3;
-    for (let k = 0; k < fSay; k++) {
-      const aci = (k / fSay) * Math.PI * 2 + i * 0.7;
-      const uzak = i === 0 ? r * (0.72 + (k % 2) * 0.28) : r * (0.45 + (k % 2) * 0.35);
-      fenerler.push({
-        x: ax + Math.cos(aci) * uzak,
-        z: az + Math.sin(aci) * uzak,
-        y: 2.8 + (k % 3) * 1.4,
-        boy: i === 0 ? 6.8 : 5.4,
-        faz: i * 1.9 + k * 2.3,
-        hiz: 2.2 + (k % 3) * 0.7
-      });
-    }
-    // Martılar: Her ada üstünde süzülen 3'er deniz kuşu
-    for (let k = 0; k < 3; k++) {
-      martilar.push({
-        ax, az,
-        yaricap: a.genislik * (0.28 + k * 0.14),
-        aci: i * 1.4 + k * 2.1,
-        hiz: (0.26 + k * 0.08) * (k % 2 ? 1 : -1),
-        yuk: 14 + k * 4.2,
-        boy: 3.1 + (k % 2) * 0.7
-      });
-    }
-    // Liman Baca Dumanı: 3 Ana Liman (0: Demir Taç, 2: Kara Falez, 5: Güney Fener)
-    if (i === 0 || i === 2 || i === 5) {
-      const dSay = i === 0 ? 7 : 5;
-      for (let k = 0; k < dSay; k++) {
-        dumanlar.push({
-          ox: ax + (i === 0 ? -14 : 0) + (k % 3 - 1) * 5,
-          oz: az + (i === 0 ? -12 : 0) + (k % 2 - 0.5) * 4,
-          faz: k / dSay,
-          omur: 6.4,
-          maxBoy: 13,
-          yuk: 16
+  function adaMikroDetayKur() {
+    fenerler.length = 0;
+    martilar.length = 0;
+    dumanlar.length = 0;
+    const hAdalar = haritaCfg.adalar || ADALAR;
+    const hGorsel = haritaCfg.adaGorsel || ADA_GORSEL;
+    hAdalar.forEach(([ax, az], i) => {
+      const a = hGorsel[i % hGorsel.length];
+      const r = a.genislik * 0.28;
+      // Fenerler: Ana kale limanında 8 sıcak liman feneri, diğer adalarda 3'er fener/meşale
+      const fSay = i === 0 ? 8 : 3;
+      for (let k = 0; k < fSay && fenerler.length < FENER_KAP; k++) {
+        const aci = (k / fSay) * Math.PI * 2 + i * 0.7;
+        const uzak = i === 0 ? r * (0.72 + (k % 2) * 0.28) : r * (0.45 + (k % 2) * 0.35);
+        fenerler.push({
+          x: ax + Math.cos(aci) * uzak,
+          z: az + Math.sin(aci) * uzak,
+          y: 2.8 + (k % 3) * 1.4,
+          boy: i === 0 ? 6.8 : 5.4,
+          faz: i * 1.9 + k * 2.3,
+          hiz: 2.2 + (k % 3) * 0.7
         });
       }
-    }
-  });
+      // Martılar: Her ada üstünde süzülen 3'er deniz kuşu
+      for (let k = 0; k < 3 && martilar.length < MARTI_KAP; k++) {
+        martilar.push({
+          ax, az,
+          yaricap: a.genislik * (0.28 + k * 0.14),
+          aci: i * 1.4 + k * 2.1,
+          hiz: (0.26 + k * 0.08) * (k % 2 ? 1 : -1),
+          yuk: 14 + k * 4.2,
+          boy: 3.1 + (k % 2) * 0.7
+        });
+      }
+      // Liman Baca Dumanı: 3 Ana Liman (0, 2, 5)
+      if (i === 0 || i === 2 || i === 5) {
+        const dSay = i === 0 ? 7 : 5;
+        for (let k = 0; k < dSay && dumanlar.length < DUMAN_KAP; k++) {
+          dumanlar.push({
+            ox: ax + (i === 0 ? -14 : 0) + (k % 3 - 1) * 5,
+            oz: az + (i === 0 ? -12 : 0) + (k % 2 - 0.5) * 4,
+            faz: k / dSay,
+            omur: 6.4,
+            maxBoy: 13,
+            yuk: 16
+          });
+        }
+      }
+    });
+  }
+  adaMikroDetayKur();
 
   const billGeo = new THREE.PlaneGeometry(1, 1);
   const fenerInst = new THREE.InstancedMesh(
     billGeo,
     new THREE.MeshBasicMaterial({ map: fenerDoku, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.78, fog: false }),
-    fenerler.length
+    FENER_KAP
   );
   fenerInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   fenerInst.frustumCulled = false;
@@ -360,7 +378,7 @@ void main(){
   const martiInst = new THREE.InstancedMesh(
     martiGeo,
     new THREE.MeshBasicMaterial({ map: martiDoku, transparent: true, depthWrite: false, opacity: 0.85, fog: false }),
-    martilar.length
+    MARTI_KAP
   );
   martiInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   martiInst.frustumCulled = false;
@@ -369,7 +387,7 @@ void main(){
   const dumanInst = new THREE.InstancedMesh(
     billGeo,
     new THREE.MeshBasicMaterial({ map: dumanDoku, transparent: true, depthWrite: false, depthTest: false, opacity: 0.42, fog: false }),
-    dumanlar.length
+    DUMAN_KAP
   );
   dumanInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   dumanInst.frustumCulled = false;
@@ -626,6 +644,7 @@ void main(){
     },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
+      adaMikroDetayKur();
       karPoints.visible = !!haritaCfg.karYagisi;
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x8e56ff : aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x040413 : aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);

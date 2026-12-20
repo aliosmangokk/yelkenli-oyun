@@ -272,8 +272,8 @@ function instancedAtlasBatch(S, { atlas, kapasite, yatay = false, blending = THR
 }
 
 export function efektlerKur(S) {
-  // 1) Parçacık Havuzu (1200 slot → 3 InstancedMesh draw call, 0 Sprite/Material yaratımı; 8-toplu tam borda flashında sıfır taşma!)
-  const HAVUZ = 1200;
+  // 1) Parçacık Havuzu (V4.4: 2400 slot → 3 InstancedMesh draw call; 50 gemili tam borda savaşında sıfır taşma!)
+  const HAVUZ = 2400;
   const pts = new Array(HAVUZ);
   let pi = 0;
   for (let i = 0; i < HAVUZ; i++) {
@@ -320,8 +320,8 @@ export function efektlerKur(S) {
     P.kova = ust ? 2 : (add ? 1 : 0);
   }
 
-  // 2) Su Köpüğü & Şok Halkası Havuzu (420 slot → 2 InstancedMesh draw call!)
-  const KOPUK_HAVUZ = 420;
+  // 2) Su Köpüğü & Şok Halkası Havuzu (V4.4: 900 slot → 2 InstancedMesh draw call!)
+  const KOPUK_HAVUZ = 900;
   const kopuk = new Array(KOPUK_HAVUZ);
   let ki = 0;
   for (let i = 0; i < KOPUK_HAVUZ; i++) {
@@ -429,6 +429,13 @@ export function efektlerKur(S) {
     const K = kurdeleler.get(s);
     if (K) { K.mesh.visible = false; K.len = 0; }
   }
+  function kurdeleSil(s) {
+    const K = kurdeleler.get(s);
+    if (!K) return;
+    S.remove(K.mesh);
+    K.geo.dispose();
+    kurdeleler.delete(s);
+  }
   function kurdeleGuncelle(s, t, dt, olcek, _oyuncuMu) {
     let K = kurdeleler.get(s);
     if (!K) { K = kurdeleOlustur(22, .80); kurdeleler.set(s, K); }
@@ -514,8 +521,8 @@ export function efektlerKur(S) {
   suHattiMesh.geometry.rotateX(-Math.PI / 2);
   suHattiMesh.renderOrder = 3; suHattiMesh.visible = false; S.add(suHattiMesh);
 
-  // V3: Gemi–Su Temas Gölgesi havuzu (tüm görünür gemiler için tek InstancedMesh = 1 draw call, Zero-GC!)
-  const AO_MAX = 48;
+  // V3/V4.4: Gemi–Su Temas Gölgesi havuzu (128 gemiye kadar tek InstancedMesh = 1 draw call, Zero-GC!)
+  const AO_MAX = 128;
   const temasAoGeo = new THREE.PlaneGeometry(18.6, 7.0);
   temasAoGeo.rotateX(-Math.PI / 2);
   const temasAoInst = new THREE.InstancedMesh(
@@ -659,7 +666,7 @@ export function efektlerKur(S) {
 
   const e = {
     yazi, kritikYazi, hasarYazi, parla,
-    puf, puf2, iz, izSerit, suHalkasi, kurdeleGizle,
+    puf, puf2, iz, izSerit, suHalkasi, kurdeleGizle, kurdeleSil,
     biyoModuAyarla(aktif) {
       biyoModu = !!aktif;
       KURDELE_MAT.uniforms.uBiyo.value = biyoModu ? 1.0 : 0.0;
@@ -1281,11 +1288,12 @@ export function efektlerKur(S) {
       }
 
       // 3) Kırılıp yana devrilen 3D direk havuzu
-      // + V3 Gemi–Su Temas Gölgesi (Contact AO) tek seferlik GPU upload
+      // + V3/V4.4 Gemi–Su Temas Gölgesi (Contact AO) + V4.4 Instanced Kalkan Balonları
       temasAoInst.count = aoSayac;
       temasAoInst.visible = aoSayac > 0;
       if (aoSayac > 0) temasAoInst.instanceMatrix.needsUpdate = true;
       aoSayac = 0;
+      kalkanBatchGuncelle(S, t);
 
       for (let i = 0; i < ENKAZ_HAVUZ; i++) {
         const d = enkaz3D[i];
@@ -1433,18 +1441,44 @@ export function canCubugu(_S, ayar = {}) {
 
   let hp = 1, hayalet = 1, bekle = 0, parla = 0, darbeT = 0;
   let sonHpYazi = '', sonKilit = false, sonGorunur = true, sonKritik = false, sonTamir = false, sonDarbe = false;
-  let sonPct = '', sonIzPct = '', sonUc = false, sonOp = '0', sonOrta = false, sonDusuk = false, sonAltAcik = false, sonAltTamir = false, sonAltW = '', sonTr = '';
+  let sonPct = '', sonIzPct = '', sonUc = false, sonOp = '0', sonOrta = false, sonDusuk = false, sonAltAcik = false, sonAltTamir = false, sonAltW = '', sonTr = '', sonGpuBar = false;
 
   function barGuncelle(kalkanOran, tamirAktif, kilitli) {
     if (!el) return;
     const v = Math.max(0, Math.min(1, hp));
     const h = Math.max(v, Math.min(1, hayalet));
-    const pct = (v * 100).toFixed(2) + '%';
-    if (pct !== sonPct) { sonPct = pct; dolguEl.style.width = pct; }
+    const gpuBar = !!grafikAyarAl().domGpuOlcek;
+    if (gpuBar !== sonGpuBar) {
+      sonGpuBar = gpuBar;
+      sonPct = ''; sonIzPct = ''; sonAltW = '';
+      if (gpuBar) {
+        dolguEl.style.width = '100%';
+        izEl.style.width = '100%';
+        altDolguEl.style.width = '100%';
+      } else {
+        dolguEl.style.transform = '';
+        dolguEl.style.removeProperty('--uc-ters');
+        izEl.style.transform = '';
+        altDolguEl.style.transform = '';
+      }
+    }
     const uc = v > .005 && v < .995;
     if (uc !== sonUc) { sonUc = uc; dolguEl.classList.toggle('uc', uc); }
-    const izPct = (h * 100).toFixed(2) + '%';
-    if (izPct !== sonIzPct) { sonIzPct = izPct; izEl.style.width = izPct; }
+    if (gpuBar) {
+      const sv = v.toFixed(4);
+      if (sv !== sonPct) {
+        sonPct = sv;
+        dolguEl.style.transform = `scaleX(${sv})`;
+        if (uc) dolguEl.style.setProperty('--uc-ters', (1 / Math.max(0.06, v)).toFixed(3));
+      }
+      const sh = h.toFixed(4);
+      if (sh !== sonIzPct) { sonIzPct = sh; izEl.style.transform = `scaleX(${sh})`; }
+    } else {
+      const pct = (v * 100).toFixed(2) + '%';
+      if (pct !== sonPct) { sonPct = pct; dolguEl.style.width = pct; }
+      const izPct = (h * 100).toFixed(2) + '%';
+      if (izPct !== sonIzPct) { sonIzPct = izPct; izEl.style.width = izPct; }
+    }
     const op = parla > .01 ? (Math.pow(parla, .75) * .96).toFixed(3) : '0';
     if (op !== sonOp) { sonOp = op; flasEl.style.opacity = op; }
     const darbeAktif = darbeT > .01;
@@ -1466,11 +1500,18 @@ export function canCubugu(_S, ayar = {}) {
     if (altAcik !== sonAltAcik) { sonAltAcik = altAcik; altBarEl.classList.toggle('acik', altAcik); }
     if (kalkanOran > .005) {
       if (sonAltTamir) { sonAltTamir = false; altDolguEl.classList.remove('tamir'); }
-      const aw = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
-      if (aw !== sonAltW) { sonAltW = aw; altDolguEl.style.width = aw; }
+      if (gpuBar) {
+        const as = Math.min(1, kalkanOran).toFixed(3);
+        if (as !== sonAltW) { sonAltW = as; altDolguEl.style.transform = `scaleX(${as})`; }
+      } else {
+        const aw = Math.min(100, kalkanOran * 100).toFixed(1) + '%';
+        if (aw !== sonAltW) { sonAltW = aw; altDolguEl.style.width = aw; }
+      }
     } else if (tamirAktif) {
       if (!sonAltTamir) { sonAltTamir = true; altDolguEl.classList.add('tamir'); }
-      if ('100%' !== sonAltW) { sonAltW = '100%'; altDolguEl.style.width = '100%'; }
+      if (gpuBar) {
+        if ('1' !== sonAltW) { sonAltW = '1'; altDolguEl.style.transform = 'scaleX(1)'; }
+      } else if ('100%' !== sonAltW) { sonAltW = '100%'; altDolguEl.style.width = '100%'; }
     }
   }
 
@@ -1606,19 +1647,115 @@ export function canCubugu(_S, ayar = {}) {
   return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, sil };
 }
 
-// Gemiyi saran saydam kalkan balonu (paylaşımlı geometri — kenarları parlayan).
+// Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)
 const KALKAN_GEO = new THREE.SphereGeometry(1, 24, 16);
+const KALKAN_BATCH_MAX = 128;
+const _kalkanBatches = new WeakMap();
+const _kM4 = new THREE.Matrix4();
+const _kQ = new THREE.Quaternion();
+const _kYAxis = new THREE.Vector3(0, 1, 0);
+
+function kalkanBatchAl(S) {
+  let b = _kalkanBatches.get(S);
+  if (b) return b;
+  const geo = KALKAN_GEO.clone();
+  const arr = new Float32Array(KALKAN_BATCH_MAX * 4);
+  const attr = new THREE.InstancedBufferAttribute(arr, 4);
+  attr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aRenkAlfa', attr);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { t: { value: 0 } },
+    vertexShader: `
+      attribute vec4 aRenkAlfa;
+      varying vec3 vN;
+      varying vec3 vV;
+      varying vec4 vRA;
+      void main() {
+        vRA = aRenkAlfa;
+        vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        // (R * S)^-T = R * S^-1; instanceMatrix ust 3x3 = R * S oldugu icin normal / (S * S) tam ters-transpoz verir!
+        vec3 nTers = normal / vec3(156.25, 64.0, 46.24);
+        vN = normalize(normalMatrix * (mat3(instanceMatrix) * nTers));
+        vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform float t;
+      varying vec3 vN;
+      varying vec3 vV;
+      varying vec4 vRA;
+      void main() {
+        float f = pow(max(1e-4, 1.0 - abs(dot(vN, vV))), 2.2);
+        float b = 0.5 + 0.5 * sin(t * 4.0 + vN.y * 9.0 + vN.x * 5.0);
+        gl_FragColor = vec4(vRA.rgb * (0.5 + f * 1.6), clamp((0.06 + f * 0.7) * vRA.a * (0.8 + 0.2 * b), 0.0, 1.0));
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  const inst = new THREE.InstancedMesh(geo, mat, KALKAN_BATCH_MAX);
+  inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  inst.frustumCulled = false;
+  inst.renderOrder = 6;
+  inst.count = 0;
+  inst.visible = false;
+  S.add(inst);
+  b = { inst, mat, arr, attr, kayitlar: new Set(), sonInst: false };
+  _kalkanBatches.set(S, b);
+  return b;
+}
+
+function kalkanBatchGuncelle(S, t) {
+  const b = _kalkanBatches.get(S);
+  if (!b) return;
+  const instMod = !!grafikAyarAl().instancedHalkaKalkan;
+  if (!instMod) {
+    if (b.sonInst) {
+      b.inst.count = 0; b.inst.visible = false;
+      for (const k of b.kayitlar) { if (!k.silindi && !k.m.parent) S.add(k.m); }
+      b.sonInst = false;
+    }
+    return;
+  }
+  b.sonInst = true;
+  b.mat.uniforms.t.value = t;
+  let say = 0;
+  for (const k of b.kayitlar) {
+    if (k.silindi) continue;
+    if (k.m.parent) S.remove(k.m);
+    if (!k.m.visible || k.u.a.value <= .02) continue;
+    if (say < KALKAN_BATCH_MAX) {
+      _kQ.setFromAxisAngle(_kYAxis, k.m.rotation.y);
+      _kM4.compose(k.m.position, _kQ, k.m.scale);
+      b.inst.setMatrixAt(say, _kM4);
+      const i4 = say * 4;
+      b.arr[i4] = k.renkC.r; b.arr[i4 + 1] = k.renkC.g; b.arr[i4 + 2] = k.renkC.b; b.arr[i4 + 3] = k.u.a.value;
+      say++;
+    }
+  }
+  b.inst.count = say;
+  b.inst.visible = say > 0;
+  if (say > 0) {
+    b.inst.instanceMatrix.needsUpdate = true;
+    b.attr.needsUpdate = true;
+  }
+}
+
 export function kalkanBalonu(S, renk) {
+  const renkC = new THREE.Color(renk);
   const m = new THREE.Mesh(KALKAN_GEO, new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(renk) }, t: { value: 0 }, a: { value: 0 } },
+    uniforms: { c: { value: renkC }, t: { value: 0 }, a: { value: 0 } },
     vertexShader: `varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform vec3 c;uniform float t;uniform float a;varying vec3 vN;varying vec3 vV;void main(){float f=pow(max(1e-4,1.-abs(dot(vN,vV))),2.2);float b=.5+.5*sin(t*4.+vN.y*9.+vN.x*5.);gl_FragColor=vec4(c*(.5+f*1.6),clamp((.06+f*.7)*a*(.8+.2*b),0.,1.));}`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
   }));
-  m.scale.set(12.5, 8, 6.8); m.visible = false; m.renderOrder = 6; S.add(m);
+  m.scale.set(12.5, 8, 6.8); m.visible = false; m.renderOrder = 6;
+  if (!grafikAyarAl().instancedHalkaKalkan) S.add(m);
+  const kayit = { m, u: m.material.uniforms, renkC, silindi: false };
+  const batch = kalkanBatchAl(S);
+  batch.kayitlar.add(kayit);
   return {
     m,
     vur() { m.material.uniforms.a.value = 2.2; },
+    sil() { kayit.silindi = true; batch.kayitlar.delete(kayit); S.remove(m); m.material.dispose(); },
     guncelle(s, h0, t, dt) {
       const u = m.material.uniforms; u.a.value += ((s.sh > 0 ? 1 : 0) - u.a.value) * Math.min(1, dt * 4); u.t.value = t;
       m.visible = u.a.value > .02; m.position.set(s.x, h0 + 3, s.z); m.rotation.y = s.h;

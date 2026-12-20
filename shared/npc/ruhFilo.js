@@ -34,8 +34,9 @@ export const RUH_DOGUS_AYAR = {
   bossTetik: 30        // Haritada 30 Saf Ruh gemisi batınca Abis Hükümdarı uyanır
 };
 
-// Yetenek Ağacı [K] Ruh Kristali kademe maliyetleri (3 ay × 2 saat/gün ≈ 180 saat · 4 dal × 8.750 = Tam 35.000 Ruh Kristali)
+// Yetenek Ağacı [K] Ruh Kristali kademe maliyetleri (0-B Merkez + 4 dal × 8.750 = Tam 38.000 Ruh Kristali)
 export const RUH_KRISTAL_YETENEK_BEDEL = {
+  0: [250, 500, 850, 1400], // Merkez 0-B · Ağır Borda Donanımı (+4/+8/+12/+16 Top = 3.000)
   1: [100, 200, 350],   // Kademe 1 (8 yetenek × 650 = 5.200)
   2: [275, 525, 900],   // Kademe 2 (8 yetenek × 1.700 = 13.600)
   3: [800, 1450],       // Kademe 3 (4 yetenek × 2.250 = 9.000)

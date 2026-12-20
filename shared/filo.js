@@ -123,7 +123,7 @@ export const FILO_KACAKCI_MALLAR = [
     ozet: '%100 Nadir Özellikli 1 İnci Top',
     aciklama: 'Can Çalma, Zırh Delme, Keskin Nişan veya Uzun Namlu garantili elit top.',
     para: 'inci',
-    fiyat: 95,
+    fiyat: 650,
     limit: 2,
     periyot: 'hafta',
     gerekAda: 1,

@@ -851,6 +851,7 @@ export function filoPanelKur({
     }
 
     if (!v.cephane) v.cephane = {};
+    let harHedefNot = '';
     if (m.id === 'kacak_cephane') {
       v.cephane.demir = (v.cephane.demir || 0) + 2000;
       v.cephane.barut = (v.cephane.barut || 0) + 1500;
@@ -859,8 +860,13 @@ export function filoPanelKur({
       v.cephane.kar = (v.cephane.kar || 0) + 1000;
     } else if (m.id === 'kacak_har' || m.id === 'kacak_tam_har') {
       if (!v.demirciHar) v.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
-      const hedefSv = [1, 2, 3, 4].find(sv => (Number(v.demirciHar[sv]) || 0) < 100) || 1;
+      const topSay = env?.inciTopSayilari?.() || {};
+      const hedefSv =
+        [4, 3, 2, 1].find(sv => (topSay[sv] || 0) > 0 && (Number(v.demirciHar[sv]) || 0) < 100) ||
+        [1, 2, 3, 4].find(sv => (Number(v.demirciHar[sv]) || 0) < 100) ||
+        1;
       v.demirciHar[hedefSv] = m.id === 'kacak_tam_har' ? 100 : Math.min(100, (Number(v.demirciHar[hedefSv]) || 0) + 35);
+      harHedefNot = ` (Sv.${hedefSv}→Sv.${hedefSv + 1} · %${v.demirciHar[hedefSv]})`;
     } else if (m.id === 'kacak_inci_top') {
       const top = topOlustur(3, null, () => 0.001, true);
       env?.esyaEkle?.(top);
@@ -878,7 +884,7 @@ export function filoPanelKur({
     profil.kaydet();
     ekonomiGuncelle?.();
     ses?.satinAl?.();
-    bildir?.(`🕵️ Kaçakçıdan alındı: ${m.ad} (${m.ozet})!`, '#72ffb8');
+    bildir?.(`🕵️ Kaçakçıdan alındı: ${m.ad} (${m.ozet})${harHedefNot}!`, '#72ffb8');
     sonImza = '';
     ciz();
   }

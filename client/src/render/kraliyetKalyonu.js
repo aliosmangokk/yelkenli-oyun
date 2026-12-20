@@ -2,6 +2,7 @@
 // Elit Gemi V2 ile aynı arayüzü izler; oyuna bağlanırken hem yerel gemi hem uzak kaptanlar aynı kalıbı paylaşır.
 import { kraliyetKalyonuGovde, KALYON_BITISLER } from './kraliyetKalyonuGovde.js';
 import { kraliyetKalyonuArma, kalyonYelkenGiydir, kalyonFlamaDalga } from './kraliyetKalyonuArma.js';
+import { grafikAyarAl } from './grafikProfil.js';
 
 // Fotoğraftaki 3 direk × 3 katlı yüksek ve ferah yelken düzeni (alt etek güverteden açıkta, güverte & toplar tamamen görünür!)
 export const KALYON_ARMA = {
@@ -42,7 +43,9 @@ export const KALYON_ARMA = {
 
 const kaliplar = new Map();
 function kalipAl(kimlik = 'kraliyet:tam') {
-  let k = kaliplar.get(kimlik);
+  const yb = !!grafikAyarAl().yelkenBirlestir;
+  const onbellekAnahtar = kimlik + (yb ? '|yb1' : '|yb0');
+  let k = kaliplar.get(onbellekAnahtar);
   if (k) return k;
   const [bitis = 'kraliyet', mod = 'tam'] = kimlik.split(':');
   const b = KALYON_BITISLER[bitis] || KALYON_BITISLER.kraliyet;
@@ -50,6 +53,7 @@ function kalipAl(kimlik = 'kraliyet:tam') {
   const armaSec = {
     ...KALYON_ARMA,
     flamaDizisi: mod !== 'flamasiz',
+    yelkenBirlestir: yb,
     renk: { direk: b.direk, altin: b.altin, gumus: b.gumus, gercekAltin: b.gercekAltin }
   };
   const arma = kraliyetKalyonuArma(g.olcu, armaSec);
@@ -71,7 +75,7 @@ function kalipAl(kimlik = 'kraliyet:tam') {
   arma.grup.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; });
   arma.grup.userData.kraliyetKalyonu = true;
   k = { govde: g.grup, arma };
-  kaliplar.set(kimlik, k);
+  kaliplar.set(onbellekAnahtar, k);
   return k;
 }
 

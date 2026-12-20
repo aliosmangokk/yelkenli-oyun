@@ -217,13 +217,15 @@ gl_FragColor=vec4(col,1.);}`
     uGunesXZ: { value: gunesXZ },
     uVurguRenk: { value: new THREE.Color(0xfff2d6) },
     uNoise: { value: gurultuDoku },
-    uV3: { value: grafikProfilAl() === 'v3' ? 1.0 : 0.0 }
+    uV3: { value: grafikProfilAl() === 'v3' ? 1.0 : 0.0 },
+    uDoku: { value: grafikAyarAl().sisNoiseDoku ? 1.0 : 0.0 },
+    uSisOpt: { value: grafikAyarAl().sisNoiseDoku ? 1.0 : 0.0 }
   };
   const sisMat = new THREE.ShaderMaterial({
     uniforms: sisUniform,
-    vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    vertexShader: `uniform float uSisBas;uniform float uSisOpt;varying vec3 vW; void main(){ vec3 pos=position; if(uSisOpt>0.5){ float r0=length(pos.xz); if(r0>0.001&&r0<60.0){ float rYeni=max(52.0,uSisBas-82.0); pos.xz*=(rYeni/r0); } } vec4 w=modelMatrix*vec4(pos,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform float t;uniform vec2 uOyuncu;uniform float uSisBas;uniform float uSisBit;uniform vec3 uRenk;uniform vec2 uGunesXZ;uniform vec3 uVurguRenk;
-uniform sampler2D uNoise;uniform float uV3;
+uniform sampler2D uNoise;uniform float uV3;uniform float uDoku;
 varying vec3 vW;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
@@ -233,7 +235,7 @@ void main(){
   float dist=length(d);
   if(dist<uSisBas-78.0) discard;
   vec2 p=vW.xz;
-  bool v3=uV3>.5;
+  bool v3=uV3>.5||uDoku>.5;
   // 2 farklı hız ve yönde akan organik atmosferik sis katmanı (alt yoğun sis + üst ince rüzgâr tülü)
   float n1=v3?vnT(p*.0095+vec2(t*.036,-t*.022)):vn(p*.0095+vec2(t*.036,-t*.022));
   float n2=v3?vnT(p*.022-vec2(t*.026,t*.031)):vn(p*.022-vec2(t*.026,t*.031));
@@ -291,6 +293,8 @@ void main(){
     const v3Val = profil === 'v3' ? 1.0 : 0.0;
     U.uV3.value = v3Val;
     sisUniform.uV3.value = v3Val;
+    sisUniform.uDoku.value = cfg.sisNoiseDoku ? 1.0 : 0.0;
+    sisUniform.uSisOpt.value = cfg.sisNoiseDoku ? 1.0 : 0.0;
     U.uDoku.value = cfg.denizNoiseDoku ? 1.0 : 0.0; // V4: yalnız ince deniz detayları dokudan
     golgeMat.color.setHex(cfg.suGolgeRenk ?? 0x000000);
   });

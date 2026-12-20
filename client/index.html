@@ -167,7 +167,7 @@ input[type="text"],textarea{cursor:text !important}
 @keyframes yetTepme{0%{transform:scale(.9)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes yetHazir{0%{filter:brightness(1.9);box-shadow:0 0 26px rgba(235,198,118,.95)}100%{filter:brightness(1)}}
 @keyframes yetHalka{0%{opacity:.95;transform:scale(.96)}100%{opacity:0;transform:scale(1.32)}}
-@keyframes aktifNabiz{from{box-shadow:0 0 12px rgba(232,190,104,.45)}to{box-shadow:0 0 24px rgba(248,212,130,.9)}}
+@keyframes aktifNabiz{from{opacity:.82}to{opacity:1}}
 
 .yon-ok{position:fixed;display:none;width:44px;height:44px;pointer-events:none;z-index:5}
 .yon-ok::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);border-left:18px solid #ff9a3c;border-top:11px solid transparent;border-bottom:11px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -205,10 +205,11 @@ input[type="text"],textarea{cursor:text !important}
 }
 
 /* ---- Kritik Vuruş Sinematik Ekran Kenarı Nabzı (Hafif Sarsılma ile Senkron!) ---- */
-#kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;will-change:opacity;contain:strict;
+#kritik-flas{position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;contain:strict;
   background:radial-gradient(ellipse at 50% 50%,rgba(255,90,30,0) 56%,rgba(255,112,38,.26) 86%,rgba(220,38,16,.44) 100%)}
-#kritik-flas.vur{animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
+#kritik-flas.vur{will-change:opacity;animation:kritikFlas .32s cubic-bezier(.16,.84,.3,1) forwards}
 #kritik-flas.uzun{
+  will-change:opacity;
   background:radial-gradient(ellipse at 50% 50%,rgba(255,212,120,.14) 0%,rgba(255,90,30,0) 48%,rgba(255,124,38,.36) 82%,rgba(220,34,12,.60) 100%);
   animation:kritikFlas .86s cubic-bezier(.16,.84,.3,1) forwards}
 @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
@@ -430,7 +431,7 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu.npc-r3 .ge-madalyon{border-color:#ffe88a;background:radial-gradient(circle at 50% 34%,#b52c14 0%,#2a0705 100%);
   box-shadow:0 0 18px rgba(255,96,38,.98),0 0 6px #fff3b0,0 2px 6px rgba(0,0,0,.95)}
 .ge-kutu.npc-r2 .ge-ust,.ge-kutu.npc-r3 .ge-ust{color:#ffebb8;border:1px solid rgba(255,190,88,.55)}
-@keyframes geNpcRutbeNabiz{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+@keyframes geNpcRutbeNabiz{from{opacity:.86;transform:scale(1)}to{opacity:1;transform:scale(1.03)}}
 
 /* AAA Demir & Antik Pirinç Can Baremi Satırı */
 .ge-bar-satir{position:relative;display:flex;align-items:center}
@@ -458,16 +459,16 @@ input[type="text"],textarea{cursor:text !important}
   box-shadow:0 0 12px rgba(245,190,90,.48),0 3px 10px rgba(0,0,0,.92)}
 .ge-kutu.kritik .ge-bar-cerceve{background:linear-gradient(180deg,#ff6a50 0%,#a8261c 55%,#4a120e 100%);
   animation:geKritikNabiz .7s ease-in-out infinite alternate}
-@keyframes geKritikNabiz{from{box-shadow:0 0 6px rgba(230,55,40,.45),0 3px 10px rgba(0,0,0,.9)}to{box-shadow:0 0 14px rgba(255,85,60,.88),0 3px 10px rgba(0,0,0,.9)}}
+@keyframes geKritikNabiz{from{opacity:.82}to{opacity:1}}
 
 .ge-bar{position:relative;width:176px;height:12px;overflow:hidden;
   background:linear-gradient(180deg,#0a0908 0%,#171411 50%,#0e0c0a 100%);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.95)}
 .ge-kutu.boss .ge-bar{width:196px;height:14px}
-.ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;
+.ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:0 50%;
   background:linear-gradient(180deg,#fffce8 0%,#ffd95c 48%,#ff8c22 100%);
   box-shadow:0 0 10px rgba(255,214,82,.92)}
-.ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;
+.ge-bar-dolgu{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:0 50%;
   background:linear-gradient(180deg,#72f0b0 0%,#28b878 38%,#14784d 82%,#0b4a30 100%)}
 .ge-kutu.dusman .ge-bar-dolgu,.ge-kutu.boss .ge-bar-dolgu{
   background:linear-gradient(180deg,#ff7866 0%,#cc2c22 38%,#851610 82%,#4a0b08 100%)}
@@ -480,12 +481,13 @@ input[type="text"],textarea{cursor:text !important}
 .ge-bar-dolgu::after{content:"";position:absolute;inset:0 0 52% 0;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 100%)}
 .ge-bar-dolgu.uc::before{content:"";position:absolute;top:0;right:0;bottom:0;width:2px;
+  transform:scaleX(var(--uc-ters,1));transform-origin:100% 50%;
   background:rgba(255,248,225,.88);box-shadow:0 0 4px rgba(255,248,225,.75)}
 .ge-bar-tamir{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(90deg,rgba(130,255,195,0) 0%,rgba(170,255,215,.6) 50%,rgba(130,255,195,0) 100%);
   background-size:60% 100%;background-repeat:no-repeat}
 .ge-kutu.tamir .ge-bar-tamir{opacity:1;animation:geTamirAkis 1.15s linear infinite}
-@keyframes geTamirAkis{from{background-position:-80% 0}to{background-position:180% 0}}
+@keyframes geTamirAkis{from{transform:translateX(-65%)}to{transform:translateX(115%)}}
 .ge-bar-seg{position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - .5px),rgba(225,198,142,.26) calc(20% - .5px),rgba(225,198,142,.26) 20%)}
 .ge-bar-centik{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:4;
@@ -562,7 +564,7 @@ input[type="text"],textarea{cursor:text !important}
 .ge-alt-bar{margin:3px 7px 0 21px;height:4px;border-radius:1px;overflow:hidden;
   background:rgba(8,6,4,.88);border:1px solid rgba(130,108,74,.45);display:none}
 .ge-alt-bar.acik{display:block}
-.ge-alt-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#5ef0ff,#9bf7ff,#36b5e8)}
+.ge-alt-dolgu{height:100%;width:0%;transform-origin:0 50%;background:linear-gradient(90deg,#5ef0ff,#9bf7ff,#36b5e8)}
 .ge-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
 /* Takılı güverteler: can barının altında 18px kareler (8 adet bar genişliğine sığar) */
 /* Kaptan plakası: kurukafa isim satırının soluna, filo kalkanı sağına asılır; yer kaplamazlar, bar ve güverteler oynamaz.
@@ -746,7 +748,7 @@ input[type="text"],textarea{cursor:text !important}
 
 /* Miktar Seçici Modalı (Çoklu Top Sürükle-Bırak) */
 #top-aktar-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
-  background:rgba(4,7,11,.66);backdrop-filter:blur(2px)}
+  background:rgba(4,7,11,.74);backdrop-filter:none}
 #top-aktar-modal.acik{display:flex}
 .tam-kutu{width:min(336px,92vw);padding:15px 16px;border-radius:6px;display:flex;flex-direction:column;gap:11px;
   background:linear-gradient(180deg,#251b12 0%,#140e09 58%,#0d0906 100%);
@@ -1648,7 +1650,7 @@ input[type="text"],textarea{cursor:text !important}
   0%{opacity:.95;transform:translate(-50%,-50%) scale(.45);border-width:4px}
   100%{opacity:0;transform:translate(-50%,-50%) scale(3.4);border-width:1px}
 }
-#ganimet-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;
+#ganimet-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:320;
   padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#f7e8c6;
   background:linear-gradient(180deg,#2e2318,#14100b);
   border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
@@ -1656,10 +1658,10 @@ input[type="text"],textarea{cursor:text !important}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
 /* Pencere açıkken: dünya hasar yazıları gizli, bildirim pencerenin üstünde en üst şeritte */
 body.panel-acik #hasar-katman,body.panel-acik #kritik-flas{visibility:hidden}
-body.panel-acik #ganimet-toast{top:8px;z-index:70}
+body.panel-acik #ganimet-toast{top:8px;z-index:320}
 /* ---- TAB Canlı Skor Tablosu & Sunucu Şöhreti ---- */
 #skor-tablo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
-  background:rgba(4,7,11,.56);backdrop-filter:blur(4px);pointer-events:none}
+  background:rgba(4,7,11,.72);backdrop-filter:none;pointer-events:none}
 #skor-tablo.acik{display:flex;pointer-events:auto}
 .sk-kutu{width:min(760px,92vw);max-height:80vh;display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:6px;
   background:linear-gradient(180deg,rgba(26,20,14,.97),rgba(11,9,7,.98));
@@ -1686,7 +1688,7 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 
 /* ---- Sinematik Float Yelken Şans Çekilişi Modalı ---- */
 #sancak-sans-modal{position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;
-  background:rgba(3,5,9,.78);backdrop-filter:blur(6px)}
+  background:rgba(3,5,9,.86);backdrop-filter:none}
 #sancak-sans-modal.acik{display:flex}
 .ss-kutu{width:min(440px,92vw);padding:22px 24px 20px;border-radius:8px;text-align:center;
   background:radial-gradient(ellipse at 50% 24%,rgba(54,39,22,.98),rgba(13,10,8,.99) 76%);
@@ -1961,6 +1963,17 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .sk-ust-btn.kapat:hover{border-color:#ff846e;background:#481812;color:#fff}
 
 #skill-agac-govde{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.sk-merkez-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 11px;border-radius:6px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box;
+  background:linear-gradient(90deg,rgba(46,32,16,.95),rgba(20,14,9,.96));
+  border:1.5px solid rgba(224,180,92,.62);color:var(--yazi);transition:all .14s ease}
+.sk-merkez-bar:hover{border-color:#ffe082;transform:translateY(-1px)}
+.sk-merkez-bar.secili{border-color:#fff0b8;box-shadow:0 0 16px rgba(255,214,116,.36),inset 0 1px 0 rgba(255,238,180,.42)}
+.sk-merkez-sol{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.sk-merkez-yazi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sk-merkez-yazi small{font:800 9.5px/1.1 -apple-system,sans-serif;letter-spacing:.45px;color:#ffd874;text-transform:uppercase}
+.sk-merkez-yazi b{font:700 13.5px/1.2 var(--v1-serif);color:#fff4d6}
+.sk-merkez-yazi span{font:600 11px/1.2 -apple-system,sans-serif;color:#d6c29d}
+.sk-merkez-sag{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .sk-tabs-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:980px){.sk-tabs-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sk-tab{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;text-align:left;cursor:pointer;
@@ -1984,7 +1997,7 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
     radial-gradient(ellipse at 50% 0%,rgba(190,145,74,.14),transparent 68%),
     linear-gradient(180deg,rgba(20,15,11,.88) 0%,rgba(11,8,6,.94) 100%);
   border:1.5px solid rgba(176,138,74,.52);
-  box-shadow:inset 0 0 40px rgba(0,0,0,.74),0 14px 36px rgba(0,0,0,.8);backdrop-filter:blur(5px)}
+  box-shadow:inset 0 0 40px rgba(0,0,0,.74),0 14px 36px rgba(0,0,0,.8);backdrop-filter:none}
 .sk-dal-ozet-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   padding-bottom:8px;border-bottom:1px solid rgba(152,118,66,.35)}
 .sk-dal-ozet-bar>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
@@ -2067,16 +2080,16 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .sk-unlock-btn:disabled{background:linear-gradient(180deg,#2b231b,#19140f);border-color:#5a4a35;color:#8b7b62;box-shadow:none;cursor:not-allowed}
 .sk-kok-not{font:700 12px/1 var(--v1-serif);color:#72ffb8}
 /* ---- Map 2: Donmuş Kuzey Fiyordu · [M] Dünya Haritası (V1 Arayüz), Hikâye, Tipi & Kuzey Işıkları ---- */
-#kuzey-aurora-katman,#kuzey-tipi-katman{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;z-index:2}
+#kuzey-aurora-katman,#kuzey-tipi-katman{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s linear 1.6s;z-index:2}
 #kuzey-aurora-katman{background:radial-gradient(ellipse 90% 42% at 50% 0%,rgba(74,242,196,.30) 0%,rgba(78,186,255,.18) 42%,rgba(124,96,245,.10) 70%,transparent 100%);mix-blend-mode:screen}
-#kuzey-aurora-katman.aktif{opacity:1;animation:auroraDalga 7s ease-in-out infinite alternate}
-@keyframes auroraDalga{0%{filter:hue-rotate(-8deg) brightness(1)}100%{filter:hue-rotate(16deg) brightness(1.18)}}
+#kuzey-aurora-katman.aktif{opacity:1;visibility:visible;transition:opacity 1.6s ease,visibility 0s;animation:auroraDalga 7s ease-in-out infinite alternate}
+@keyframes auroraDalga{0%{opacity:.85}100%{opacity:1}}
 #kuzey-tipi-katman{background:
   radial-gradient(ellipse 82% 76% at 50% 50%,rgba(210,240,255,0) 26%,rgba(176,220,240,.14) 56%,rgba(142,196,222,.34) 80%,rgba(104,160,188,.54) 100%),
   radial-gradient(ellipse 64% 48% at 18% 22%,rgba(196,232,248,.16) 0%,transparent 72%),
   radial-gradient(ellipse 68% 52% at 84% 78%,rgba(186,226,246,.18) 0%,transparent 72%)}
-#kuzey-tipi-katman.aktif{opacity:1;animation:tipiNefes 6s ease-in-out infinite alternate}
-@keyframes tipiNefes{0%{filter:brightness(.98)}100%{filter:brightness(1.06)}}
+#kuzey-tipi-katman.aktif{opacity:1;visibility:visible;transition:opacity 1.6s ease,visibility 0s;animation:tipiNefes 6s ease-in-out infinite alternate}
+@keyframes tipiNefes{0%{opacity:.92}100%{opacity:1}}
 /* ---- Sol Alt 2 Sekmeli Sohbet (1: Geri Bildirim · 2: Genel Sohbet · V1 Oyma Ahşap & Antik Pirinç) ---- */
 #sohbet-kutu{position:fixed;left:14px;bottom:14px;z-index:14;width:clamp(286px,24vw,356px);
   display:flex;flex-direction:column;border-radius:5px;overflow:hidden;
@@ -2184,7 +2197,7 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .ao-aks button:hover{filter:brightness(1.14)}
 #ao-kod{width:100%;height:96px;box-sizing:border-box;resize:vertical;padding:6px 7px;border-radius:4px;border:1px solid #6a5434;background:#0a0806;color:#9ef2d0;font:500 10.5px/1.35 monospace;display:none}
 #ao-kod.acik{display:block}
-.kuzey-modal{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;background:rgba(4,9,14,.78);backdrop-filter:blur(4px);padding:16px}
+.kuzey-modal{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;background:rgba(4,9,14,.84);backdrop-filter:none;padding:16px}
 .kuzey-modal.acik{display:flex}
 .kuzey-cerceve{width:min(960px,96vw);max-height:90vh;overflow-y:auto;border-radius:8px;border:2px solid #b89452;background:linear-gradient(180deg,#1c1610 0%,#100c09 100%);box-shadow:0 22px 60px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,228,164,.16);padding:16px 18px;color:#efe2c4}
 .kuzey-cerceve.hikaye{width:min(680px,94vw);border-color:#7fd4ee;background:linear-gradient(180deg,#121c25 0%,#0a1017 100%)}
@@ -2217,7 +2230,7 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .gv-tik{display:block;margin-top:5px;font:600 11px/1 -apple-system,sans-serif;color:#f3d89c}
 .gv-modal{z-index:70}
 /* Limandaki Rodrigo'dan açılınca: arkada kararmış liman (Tüccar sayfası gibi), sağ üstte "← Limana Dön" */
-.gv-modal.limanda{background:rgba(3,7,10,.62);backdrop-filter:blur(3px)}
+.gv-modal.limanda{background:rgba(3,7,10,.72);backdrop-filter:none}
 .gv-liman-don{position:absolute;top:-15px;right:18px;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.7);padding:7px 12px;border-radius:3px;cursor:pointer;
   font:700 12px/1 var(--v1-serif);color:#f2dfb4;background:linear-gradient(180deg,#2a2015,#130e09);border:1.5px solid rgba(201,163,92,.7)}
 .gv-liman-don:hover{color:#fff;border-color:#f0cf84}
@@ -2415,7 +2428,7 @@ body.panel-acik #ganimet-toast{top:8px;z-index:70}
 .eg-btn:disabled{opacity:.42;cursor:not-allowed}
 /* ---- Gizli Koy Loncası (Kral Katili Sikkesi Karaborsası) & [Tab] Rekabet Tablosu (V1 Arayüz) ---- */
 .kkl-arka{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:16px;
-  background:rgba(4,7,10,.72);backdrop-filter:blur(3px)}
+  background:rgba(4,7,10,.80);backdrop-filter:none}
 .kkl-arka.acik{display:flex}
 .kkl-pencere{width:min(760px,96vw);max-height:88vh;overflow-y:auto;border-radius:6px;padding:16px 18px;
   background:linear-gradient(180deg,#1d140f 0%,#100b08 100%);
@@ -2833,7 +2846,7 @@ body.liman-acik .lp-bakiye{display:none}
   .env-guv-tamir-btn:hover:not(:disabled){filter:brightness(1.18)}
   .env-guv-tamir-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
   .kk-oyun-modal{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:18px;
-    background:rgba(6,8,11,.74);backdrop-filter:blur(3px)}
+    background:rgba(6,8,11,.82);backdrop-filter:none}
   .kk-oyun-modal.acik{display:flex}
   .kk-oyun-ic{position:relative;max-width:96vw;max-height:94vh}
 
@@ -3282,7 +3295,7 @@ body.liman-acik .lp-bakiye{display:none}
   <div class="aaa-bar-ust">
     <span id="oy-kaptan-ad">SANCAK GEMİSİ</span>
     <span class="aaa-durum">
-      <span class="aaa-rozet barut" id="oy-rozet-barut">Barut +%10</span>
+      <span class="aaa-rozet barut" id="oy-rozet-barut">Barut +%6</span>
       <span class="aaa-rozet hiz" id="oy-rozet-hiz">Hız -%15</span>
       <span class="aaa-rozet kalkan" id="oy-rozet-kalkan">Kalkan</span>
       <span class="aaa-rozet tamir" id="oy-rozet-tamir">Tamir</span>
@@ -3371,7 +3384,7 @@ body.liman-acik .lp-bakiye{display:none}
   </div>
   </div>
   <!-- 3: MAYIN [3] -->
-  <div class="alt-kutu" id="alt-fici" title="Barut Fıçısı / Deniz Mayını (38 + %10 Hedef Canı alan hasarı)">
+  <div class="alt-kutu" id="alt-fici" title="Barut Fıçısı / Deniz Mayını (38 + %8 Hedef Canı alan hasarı)">
     <span class="alt-stok" id="stok-fici">2</span>
     <svg viewBox="0 0 44 44" fill="none">
       <circle cx="22" cy="23" r="9.5" stroke="#f2cf7e" stroke-width="2.2"/>
@@ -3406,7 +3419,7 @@ body.liman-acik .lp-bakiye{display:none}
 <!-- Liman Tersanesi & Heybetli Gemi Vitrini [B] -->
 <div id="ayarlar-panel">
   <div class="env-ust">
-    <div class="env-ust-sol"><b>⚙ Oyun &amp; Ses Ayarları</b></div>
+    <div class="env-ust-sol"><b>⚙ Oyun &amp; Ses Ayarları · V4.5</b></div>
     <button id="ay-kapat" class="ter-btn" title="Kapat (ESC)">✕</button>
   </div>
   <div class="ay-ic">
@@ -3455,7 +3468,9 @@ body.liman-acik .lp-bakiye{display:none}
     <div class="ay-satir">
       <div class="ay-satir-ust"><span>✨ Grafik Sürümü</span></div>
       <div class="ay-btn-grup">
-        <button id="ay-grf-v42" class="aktif" disabled>V4.2 (Hasarlı Gemiler · Aktif)</button>
+        <button id="ay-grf-v42">V4.2 (Referans)</button>
+        <button id="ay-grf-v43">V4.3 (Serin)</button>
+        <button id="ay-grf-v45" class="aktif">V4.5 (50 Gemi · 120 FPS)</button>
       </div>
     </div>
   </div>

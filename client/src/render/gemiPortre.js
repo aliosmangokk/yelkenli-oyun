@@ -264,9 +264,13 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     });
   }
 
-  // Gemim tuvalinde doğrudan 360° sürükleme + yakınlaştırma + çift tıkla sıfırlama
+  // Gemim tuvalinde doğrudan 360° sürükleme + yakınlaştırma + çift tıkla sıfırlama (rAF sınırlı → 0 readPixels taşması)
   if (hedefCanvas) {
-    let surukle = false, sonX = 0, sonY = 0;
+    let surukle = false, sonX = 0, sonY = 0, portreRaf = 0;
+    const zamanlaGuncelle = () => {
+      if (portreRaf) return;
+      portreRaf = requestAnimationFrame(() => { portreRaf = 0; guncelle(); });
+    };
     hedefCanvas.style.cursor = 'grab';
     hedefCanvas.addEventListener('pointerdown', e => {
       surukle = true; sonX = e.clientX; sonY = e.clientY;
@@ -279,7 +283,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       sonX = e.clientX; sonY = e.clientY;
       portreYat = (portreYat - dx * 0.55) % 360;
       portreYuk = Math.max(10, Math.min(50, portreYuk + dy * 0.35));
-      guncelle();
+      zamanlaGuncelle();
     });
     const birak = () => { surukle = false; hedefCanvas.style.cursor = 'grab'; };
     hedefCanvas.addEventListener('pointerup', birak);
@@ -287,11 +291,11 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     hedefCanvas.addEventListener('wheel', e => {
       e.preventDefault();
       portreYakin = Math.max(0.82, Math.min(1.42, portreYakin - Math.sign(e.deltaY) * 0.08));
-      guncelle();
+      zamanlaGuncelle();
     }, { passive: false });
     hedefCanvas.addEventListener('dblclick', () => {
       portreYat = VARS_YAT; portreYuk = VARS_YUK; portreYakin = 1;
-      guncelle();
+      zamanlaGuncelle();
     });
   }
 

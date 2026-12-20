@@ -10,8 +10,12 @@ export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
 export const MAX_AILE_NPC = 9;
 export const MAX_TOPLAM_NPC = 18;
 
-// Aile tanımları shared/npc/ klasöründe; kale merkezi burada ada konumundan eklenir.
-export const KORSAN_AILELERI = MAP1_AILELERI.map(a => ({ ...a, merkezX: ADALAR[a.adaIdx][0], merkezZ: ADALAR[a.adaIdx][1] }));
+// Aile tanımları shared/npc/ klasöründe; kale merkezi doğrudan Map 1 (Unutulmuşların Adası) ada konumundan okunur.
+const MAP1_ADALAR = haritaBul('map1')?.adalar || ADALAR;
+export const KORSAN_AILELERI = MAP1_AILELERI.map(a => {
+  const ada = MAP1_ADALAR[a.adaIdx] || ADALAR[a.adaIdx] || [0, 0];
+  return { ...a, merkezX: ada[0], merkezZ: ada[1] };
+});
 
 export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE].map(a => [a.id, a]));
 

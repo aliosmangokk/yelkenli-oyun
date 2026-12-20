@@ -1,25 +1,157 @@
 import * as THREE from 'three';
 import { AYAR, dalga } from '../../../shared/sim.js';
+import { grafikAyarAl } from './grafikProfil.js';
 
 // Zemindeki işaretler: gemi halkaları, S2 Kızıl Korsan Kıskacı, M1 AoE4 Altın Rota İşareti, nişan yayı, menzil çemberi.
 // Tümü tek seferlik önbellekli Zero-GC geometri ve paylaşımlı shader/materyal kullanır (120+ FPS).
 const halkaG = new THREE.RingGeometry(10.2, 10.9, 72);
+const dolguG = new THREE.CircleGeometry(10.2, 72);
 const duz = (geo, renk, op) => {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: op, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
   return m;
 };
 
+// V4.4: 80+ gemi halkası için sahne başına paylaşımlı 2 InstancedMesh (160 DC → 2 DC, V4.2/V4.3 ile birebir aynı görünüm!)
+const HALKA_BATCH_MAX = 128;
+const _halkaBatches = new WeakMap();
+const _hM = new THREE.Matrix4();
+const _hPos = new THREE.Vector3();
+const _hQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+
+function halkaInstMatYap() {
+  return new THREE.ShaderMaterial({
+    vertexShader: `
+      attribute vec4 aRenkOp;
+      varying vec4 vRenkOp;
+      void main() {
+        vRenkOp = aRenkOp;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec4 vRenkOp;
+      void main() {
+        gl_FragColor = vRenkOp;
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+}
+
+function halkaBatchAl(S) {
+  let b = _halkaBatches.get(S);
+  if (b) return b;
+  const hGeo = halkaG.clone();
+  const hArr = new Float32Array(HALKA_BATCH_MAX * 4);
+  const hAttr = new THREE.InstancedBufferAttribute(hArr, 4);
+  hAttr.setUsage(THREE.DynamicDrawUsage);
+  hGeo.setAttribute('aRenkOp', hAttr);
+  const halkaInst = new THREE.InstancedMesh(hGeo, halkaInstMatYap(), HALKA_BATCH_MAX);
+  halkaInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  halkaInst.frustumCulled = false;
+  halkaInst.count = 0;
+  halkaInst.visible = false;
+  S.add(halkaInst);
+
+  const dGeo = dolguG.clone();
+  const dArr = new Float32Array(HALKA_BATCH_MAX * 4);
+  const dAttr = new THREE.InstancedBufferAttribute(dArr, 4);
+  dAttr.setUsage(THREE.DynamicDrawUsage);
+  dGeo.setAttribute('aRenkOp', dAttr);
+  const dolguInst = new THREE.InstancedMesh(dGeo, halkaInstMatYap(), HALKA_BATCH_MAX);
+  dolguInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  dolguInst.frustumCulled = false;
+  dolguInst.count = 0;
+  dolguInst.visible = false;
+  S.add(dolguInst);
+
+  b = { halkaInst, hArr, hAttr, dolguInst, dArr, dAttr, kayitlar: new Map(), sonInst: false };
+  _halkaBatches.set(S, b);
+  return b;
+}
+
+export function halkaBatchGuncelle(S) {
+  const b = _halkaBatches.get(S);
+  if (!b) return;
+  const instMod = !!grafikAyarAl().instancedHalkaKalkan;
+  if (!instMod) {
+    if (b.sonInst) {
+      b.halkaInst.count = 0; b.halkaInst.visible = false;
+      b.dolguInst.count = 0; b.dolguInst.visible = false;
+      for (const e of b.kayitlar.values()) {
+        e.r.visible = true;
+        if (e.d) e.d.visible = true;
+      }
+      b.sonInst = false;
+    }
+    return;
+  }
+  b.sonInst = true;
+  let hSay = 0, dSay = 0;
+  for (const e of b.kayitlar.values()) {
+    if (e.r.visible) e.r.visible = false;
+    if (e.d && e.d.visible) e.d.visible = false;
+    if (!e.g.visible || !e.g.parent) continue;
+    if (hSay < HALKA_BATCH_MAX) {
+      _hM.compose(e.g.position, _hQuat, e.g.scale);
+      b.halkaInst.setMatrixAt(hSay, _hM);
+      const i4 = hSay * 4;
+      b.hArr[i4] = e.rC.r; b.hArr[i4 + 1] = e.rC.g; b.hArr[i4 + 2] = e.rC.b; b.hArr[i4 + 3] = e.rOp;
+      hSay++;
+    }
+    if (e.dC && dSay < HALKA_BATCH_MAX) {
+      _hPos.set(e.g.position.x, e.g.position.y - 0.02 * e.g.scale.y, e.g.position.z);
+      _hM.compose(_hPos, _hQuat, e.g.scale);
+      b.dolguInst.setMatrixAt(dSay, _hM);
+      const i4 = dSay * 4;
+      b.dArr[i4] = e.dC.r; b.dArr[i4 + 1] = e.dC.g; b.dArr[i4 + 2] = e.dC.b; b.dArr[i4 + 3] = 0.1;
+      dSay++;
+    }
+  }
+  b.halkaInst.count = hSay;
+  b.halkaInst.visible = hSay > 0;
+  if (hSay > 0) {
+    b.halkaInst.instanceMatrix.needsUpdate = true;
+    b.hAttr.needsUpdate = true;
+  }
+  b.dolguInst.count = dSay;
+  b.dolguInst.visible = dSay > 0;
+  if (dSay > 0) {
+    b.dolguInst.instanceMatrix.needsUpdate = true;
+    b.dAttr.needsUpdate = true;
+  }
+}
+
 export function gemiHalkasi(S, renk, dolgu) {
-  const g = new THREE.Group(), r = duz(halkaG, renk, renk === 0x6be38a ? .55 : .6);
+  const op = renk === 0x6be38a ? .55 : .6;
+  const g = new THREE.Group(), r = duz(halkaG, renk, op);
   g.add(r);
+  let d = null;
   if (dolgu) {
-    const d = duz(new THREE.CircleGeometry(10.2, 72), dolgu, .1);
+    d = duz(dolguG, dolgu, .1);
     d.position.y = -.02;
     g.add(d);
   }
+  if (grafikAyarAl().instancedHalkaKalkan) {
+    r.visible = false;
+    if (d) d.visible = false;
+  }
   S.add(g);
+  halkaBatchAl(S).kayitlar.set(g, { g, r, d, rC: new THREE.Color(renk), rOp: op, dC: dolgu ? new THREE.Color(dolgu) : null });
   return g;
+}
+
+export function gemiHalkasiSil(S, g) {
+  if (!g) return;
+  _halkaBatches.get(S)?.kayitlar.delete(g);
+  S?.remove(g);
+  g.traverse(o => {
+    if (o.isMesh && o.material) {
+      if (Array.isArray(o.material)) o.material.forEach(m => m?.dispose?.());
+      else o.material.dispose?.();
+    }
+  });
 }
 
 // D — Sekizgen Avcı Mührü: dönen sekizgen çerçeve + 4 köşe L kilit braketi + Space açıkken dönen 2 kor izi (Zero-GC)
@@ -396,6 +528,9 @@ export function isaretlerKur(S) {
       } else {
         altMenzil2.visible = false;
       }
+    },
+    halkaBatchGuncelle() {
+      halkaBatchGuncelle(S);
     }
   };
 }

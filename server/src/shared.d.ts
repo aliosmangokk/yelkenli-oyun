@@ -158,6 +158,7 @@ declare module "*shared/sim.js" {
     hedefGemi?: any
   ): any;
   export function gemiMaxTopMenzili(s: any): number;
+  export function vurusKutusuTest(s: any, px: number, pz: number): boolean;
   export function salvo(
     x0: number,
     z0: number,

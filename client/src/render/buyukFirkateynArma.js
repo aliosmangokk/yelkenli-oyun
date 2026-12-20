@@ -1,6 +1,6 @@
 // ELİT GEMİ V2 arması: üst üste binen iki katlı dolgun yelkenler, gerçek halat merdivenler, tek büyük flok.
 import * as THREE from 'three';
-import { birlestir } from './birlestir.js';
+import { birlestir, yelkenleriBirlestir } from './birlestir.js';
 import { M, yelkenMatBoya, yelkenKumasKaydi } from './gemi.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -178,6 +178,11 @@ export function buyukFirkateynArma(olcu, sec = {}) {
   for (let i = 0; i < tepe.length - 1; i++) { ip(V(tepe[i].x, tepe[i].y, 0), V(tepe[i + 1].x, tepe[i + 1].y, 0)); ip(V(tepe[i].x - .2, tepe[i].y0 + tepe[i].d.boy * .5, 0), V(tepe[i + 1].x + .2, tepe[i + 1].y0 + tepe[i + 1].d.boy * .86, 0), .03); }
   const ar = tepe[tepe.length - 1], kx = olcu.kutu.min.x + 1; for (const s of [-1, 1]) { const b = olcu.borda(kx + .6); ip(V(ar.x, ar.y - .3, 0), V(kx, b.y, s * (b.z - .15))); }
   birlestir(grup, o => o.userData.kumas);
+  if (sec.yelkenBirlestir) {
+    const bYel = yelkenleriBirlestir(grup);
+    yelkenler.length = 0;
+    yelkenler.push(...bYel);
+  }
 
   // Ana direk flaması: yelkenin kendi renginde, dalgalanır
   const ana = tepe.reduce((a, b) => b.y > a.y ? b : a), fg = new THREE.PlaneGeometry(1, 1, FN, 2); fg.userData.flama = true; flamaDalga(fg, 0); fg.computeBoundingSphere(); fg.boundingSphere.radius += 1;

@@ -28,7 +28,8 @@ function kaptanProfilCikar(k, id) {
     buzTaci: !!k.buzTaci,
     guverteler: k.guverteler || '',
     filoKisaltma: k.filoKisaltma || '',
-    filoRenk: k.filoRenk || ''
+    filoRenk: k.filoRenk || '',
+    kanunsuz: !!k.kanunsuz
   };
 }
 
@@ -90,6 +91,7 @@ export function agKur({
   haritaParcaGeldi,
   kuzeyOlayGeldi,
   kuzeyDurumGeldi,
+  baglantiOncesiTemizle,
   durumDegisti
 }) {
   let room = null;
@@ -131,6 +133,7 @@ export function agKur({
       profiller.clear();
       aoiOyuncuSet.clear();
       aoiNpcSet.clear();
+      baglantiOncesiTemizle?.();
 
       r.state.listen('surum', v => { if (gecerliMi() && v) surumGeldi?.(v); });
       r.state.listen('bossSayac', v => { if (gecerliMi() && typeof v === 'number') bossSayacGeldi?.(v); });
@@ -299,6 +302,10 @@ export function agKur({
       // Olay yayınları (AOI-filtreli atış, vuruş, batma, mayın + küresel duyurular)
       r.onMessage('ates', m => { if (gecerliMi()) atesGeldi?.(m); });
       r.onMessage('vurus', m => { if (gecerliMi()) vurusGeldi?.(m); });
+      r.onMessage('vurus_toplu', liste => {
+        if (!gecerliMi() || !Array.isArray(liste)) return;
+        for (let i = 0; i < liste.length; i++) vurusGeldi?.(liste[i]);
+      });
       r.onMessage('batma', m => { if (gecerliMi()) batmaGeldi?.(m); });
       r.onMessage('atis_red', m => { if (gecerliMi()) atisRedGeldi?.(m); });
       r.onMessage('yetenek_ok', m => { if (gecerliMi()) yetenekOkGeldi?.(m); });
