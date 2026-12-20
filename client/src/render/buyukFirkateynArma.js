@@ -131,19 +131,31 @@ export function buyukFirkateynArma(olcu, sec = {}) {
     return { x: d.x + .16, y: y0 + d.boy, y0, d };
   });
 
-  // Cıvadra + tek büyük flok + iç flok
-  const c0 = V(civadra.x, civadra.y, 0), yon = V(Math.cos(civadra.aci), Math.sin(civadra.aci), 0), uc = c0.clone().addScaledVector(yon, civadra.boy);
-  cubuk(c0.clone().addScaledVector(yon, -2.2), c0.clone().addScaledVector(yon, civadra.boy * .62), .34, .25, mat.ahsap, 12);
-  cubuk(c0.clone().addScaledVector(yon, civadra.boy * .52).add(V(0, .18, 0)), uc.clone().add(V(0, .18, 0)), .17, .09, mat.ahsap, 10);
-  for (const t of [.12, .34, .56]) { const a = c0.clone().addScaledVector(yon, civadra.boy * t); cubuk(a, a.clone().addScaledVector(yon, .22), .36 - t * .12, .36 - t * .12, t === .34 ? mat.koyu : mat.altin, 12); }
-  const ut = mk(new THREE.SphereGeometry(.15, 8, 6), mat.altin); ut.position.copy(uc).add(V(0, .18, 0));
+  // Pruva bağlantısı + ön üçgen flok
   const on = tepe[0], Y = t => on.y0 + on.d.boy * t;
   const flokEkle = (a, b, c, de) => { const f = mk(ucgenAg(a, b, c, de), mat.flok); Object.assign(f.userData, { rol: 'yelkenDuz', kumas: 'flok' }); f.receiveShadow = false; ip(a, b, .04); };
-  // Flok istralya boyunca durur: ön yelkenin karnına değmez
-  const ist = t => uc.clone().add(V(0, .2, 0)).lerp(V(on.x, on.y, 0), t);
-  flokEkle(ist(.035), ist(.75), V(on.x + (civadra.flokArka ?? 3.7), Y(.15), 0), civadra.flokDerin ?? 1.2);
-  if (civadra.icFlok) flokEkle(c0.clone().addScaledVector(yon, civadra.boy * .60).add(V(0, .4, 0)), V(on.x + .25, Y(.56), 0), V(on.x + 1.6, Y(.12), 0), .8);
-  ip(uc.clone().add(V(0, .2, 0)), V(on.x, on.y, 0)); ip(uc, civadra.alt ? V(...civadra.alt, 0) : V(civadra.x + .3, olcu.kutu.min.y + 2.6, 0), .05);
+  let c0, yon, uc;
+  if (civadra.demirPruva) {
+    // Gövde ucundan uzatılan dövme demir pruva: ayrı ahşap cıvadra çizilmez, flok ve istralya doğrudan demire bağlanır
+    c0 = V(...civadra.kok, 0); yon = V(Math.cos(civadra.aci), Math.sin(civadra.aci), 0);
+    uc = c0.clone().addScaledVector(yon, civadra.boy * (civadra.demirT ?? .93));
+    const flokKok = uc.clone().add(V(0, .06, 0));
+    const ist = t => flokKok.clone().lerp(V(on.x, on.y, 0), t);
+    flokEkle(ist(.004), ist(civadra.tepeT ?? .75), V(...civadra.arka, 0), civadra.flokDerin ?? 1.7);
+    ip(flokKok, V(on.x, on.y, 0), .042);
+    ip(uc.clone().add(V(0, -.12, 0)), V(...civadra.alt, 0), .034);
+  } else {
+    c0 = V(civadra.x, civadra.y, 0); yon = V(Math.cos(civadra.aci), Math.sin(civadra.aci), 0); uc = c0.clone().addScaledVector(yon, civadra.boy);
+    cubuk(c0.clone().addScaledVector(yon, -2.2), c0.clone().addScaledVector(yon, civadra.boy * .62), .34, .25, mat.ahsap, 12);
+    cubuk(c0.clone().addScaledVector(yon, civadra.boy * .52).add(V(0, .18, 0)), uc.clone().add(V(0, .18, 0)), .17, .09, mat.ahsap, 10);
+    for (const t of [.12, .34, .56]) { const a = c0.clone().addScaledVector(yon, civadra.boy * t); cubuk(a, a.clone().addScaledVector(yon, .22), .36 - t * .12, .36 - t * .12, t === .34 ? mat.koyu : mat.altin, 12); }
+    const ut = mk(new THREE.SphereGeometry(.15, 8, 6), mat.altin); ut.position.copy(uc).add(V(0, .18, 0));
+    // Flok istralya boyunca durur: ön yelkenin karnına değmez
+    const ist = t => uc.clone().add(V(0, .2, 0)).lerp(V(on.x, on.y, 0), t);
+    flokEkle(ist(.035), ist(.75), V(on.x + (civadra.flokArka ?? 3.7), Y(.15), 0), civadra.flokDerin ?? 1.2);
+    if (civadra.icFlok) flokEkle(c0.clone().addScaledVector(yon, civadra.boy * .60).add(V(0, .4, 0)), V(on.x + .25, Y(.56), 0), V(on.x + 1.6, Y(.12), 0), .8);
+    ip(uc.clone().add(V(0, .2, 0)), V(on.x, on.y, 0)); ip(uc, civadra.alt ? V(...civadra.alt, 0) : V(civadra.x + .3, olcu.kutu.min.y + 2.6, 0), .05);
+  }
 
   // Pruva yelkeni: cıvadranın altına asılı tek kare yelken
   if (sec.pruvaYelken) {

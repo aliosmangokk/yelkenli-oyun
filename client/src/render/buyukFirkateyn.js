@@ -12,7 +12,7 @@ export const ARMA = {
     { x: -1.5, boy: 30.0, kalin: 1.04, katlar: [{ t: .550, boy: .41, ust: 13.4, alt: 15.4, derin: 3.6, r: .21 }, { t: .940, boy: .41, ust: 10.2, alt: 13.4, derin: 3.1, r: .17 }] },
     { x: -9.1, boy: 23.0, kalin: .82, katlar: [{ t: .545, boy: .385, ust: 9.4, alt: 10.8, derin: 2.5, r: .16, iskota: true }, { t: .920, boy: .39, ust: 7.2, alt: 9.4, derin: 2.2, r: .13 }] }
   ],
-  civadra: { x: 11.3, y: 4.95, aci: .42, boy: 11.4, alt: [15.61, 3.27], flokArka: 4.3, flokDerin: 1.7 }
+  civadra: { demirPruva: true, kok: [17.3, 5.6], aci: 28 * Math.PI / 180, boy: 7.5, demirT: .93, tepeT: .75, arka: [12.1, 7.9], alt: [15.55, 3.20], flokDerin: 1.70 }
 };
 
 // Yelken takımları: Elit Gemi V2 'dolgun' kullanır; 'uckat', 'amiral' ve ilk takım (ARMA) saklı durur
@@ -27,10 +27,9 @@ const ucKat = (boyC, enC, derinC) => ARMA.direkler.map(d => {
 // Direk %5 uzar, yelkenler boyunu koruyup yukarı kayar: alt etek güverteyi ve topları örtmez
 const yukselt = direkler => direkler.map(d => ({ ...d, boy: d.boy * 1.05, katlar: d.katlar.map((k, i) => ({ ...k, t: k.t + (i ? .010 : .030), boy: k.boy - (i ? .020 : .015) })) }));
 export const ARMALAR = {
-  dolgun: { direkler: yukselt(ikiKat(1.08, 1.17, 1.28)), civadra: { ...ARMA.civadra, flokArka: 4.8 }, randa: { boy: 6.6, alt: 4.2, tepeT: .80, derin: .75 },
-    pruvaYelken: { t: .84, ust: 8.8, alt: 10.2, boy: 5.9, derin: 2.5 } },
-  uckat: { direkler: ucKat(1.14, 1.06, 1.10), civadra: { ...ARMA.civadra, flokArka: 4.8 } },
-  amiral: { direkler: ucKat(1.20, 1.18, 1.22), civadra: { ...ARMA.civadra, boy: 12.6, flokArka: 4.8, flokDerin: 2 } }
+  dolgun: { direkler: yukselt(ikiKat(1.08, 1.17, 1.28)), civadra: { ...ARMA.civadra }, randa: { boy: 6.6, alt: 4.2, tepeT: .80, derin: .75 } },
+  uckat: { direkler: ucKat(1.14, 1.06, 1.10), civadra: { ...ARMA.civadra } },
+  amiral: { direkler: ucKat(1.20, 1.18, 1.22), civadra: { ...ARMA.civadra, flokDerin: 1.9 } }
 };
 
 // Hiçbir kamera açısından görünmeyen üçgenleri atar (liste: buyukFirkateynGizli.js). Model değişip sayı tutmazsa hiçbir şey silinmez.

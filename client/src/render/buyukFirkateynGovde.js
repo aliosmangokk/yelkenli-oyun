@@ -194,9 +194,45 @@ function kur(id) {
   const agiz = agizEgri.getPoints(36);
   yol(agiz, .11, .09, .07, .12, K.zirh, K.zirhP);
   yol(agiz.map((q, i) => { const n = agizEgri.getTangent(i / 36); return q.clone().add(V(n.y * R(.05, .14, i / 36), -n.x * R(.05, .14, i / 36), 0)); }), .07, .05, .07, .05, K.altin, K.altinP, 'metal');
-  // Uç: mızrak başı, altın bilezikli
-  { const u = agizEgri.getPoint(1), n = agizEgri.getTangent(1).lerp(V(1, .5, 0).normalize(), .5).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), n), koy = (g, d) => g.applyQuaternion(q).translate(u.x + n.x * d, u.y + n.y * d, 0);
-    kova.metal.push(renkle(koy(new THREE.CylinderGeometry(.17, .21, .20, 10), -.02), K.altin), renkle(koy(new THREE.CylinderGeometry(.20, .12, .30, 4).scale(1, 1, .55), .20), K.altin), renkle(koy(new THREE.ConeGeometry(.20, 1.15, 4).scale(1, 1, .55), .92), K.altinP)); }
+  // Uç: gövde burnundan 28° açıyla 7.5m uzanan dövme çelik pruva mızrağı, bilezikler ve alt mahmuz desteği
+  {
+    const kok = agizEgri.getPoint(1), aci = 28 * Math.PI / 180, boy = 7.5, r0 = .25, r1 = .10;
+    const yon = V(Math.cos(aci), Math.sin(aci), 0), dikY = V(-yon.y, yon.x, 0), YUK = V(0, 1, 0);
+    const pt = t => kok.clone().addScaledVector(yon, boy * t);
+    const parca = (a, b2, ra, rb, k, renk, kenar = 8) => {
+      const l = b2.clone().sub(a), g = new THREE.CylinderGeometry(rb, ra, l.length(), kenar, 1);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(YUK, l.clone().normalize())).translate((a.x + b2.x) / 2, (a.y + b2.y) / 2, (a.z + b2.z) / 2);
+      kova[k].push(renkle(g, renk));
+    };
+    // Gövde ucuna gömülü soket ve parlak bilezik
+    parca(kok.clone().addScaledVector(yon, -.55), kok.clone().addScaledVector(yon, .25), r0 * 1.15, r0 * 1.06, 'parca', K.zirh, 10);
+    parca(kok.clone().addScaledVector(yon, .05), kok.clone().addScaledVector(yon, .34), r0 * 1.24, r0 * 1.20, 'metal', K.altinP, 10);
+    // Konik daralan 8 yüzlü ana demir çubuk + üst parlak sırt ve alt zırh kaburgası
+    for (let i = 0; i < 4; i++) {
+      const tA = i / 4, tB = (i + 1) / 4, pA = pt(tA), pB = pt(tB);
+      const rA = R(r0, r1, Math.pow(tA, .85)), rB = R(r0, r1, Math.pow(tB, .85));
+      parca(pA, pB, rA, rB, 'metal', K.altin, 8);
+      parca(pA.clone().addScaledVector(dikY, rA * .88), pB.clone().addScaledVector(dikY, rB * .88), .042, .035, 'metal', K.altinP, 5);
+      parca(pA.clone().addScaledVector(dikY, -rA * .88), pB.clone().addScaledVector(dikY, -rB * .88), .045, .038, 'parca', K.zirh, 5);
+    }
+    // Dövme demir bilezikler (orta + flok bağlantı halkası)
+    for (const t of [.26, .62, .93]) {
+      const p = pt(t), r = R(r0, r1, t);
+      parca(p.clone().addScaledVector(yon, -.13), p.clone().addScaledVector(yon, .13), r * 1.32, r * 1.32, 'metal', K.altinP, 10);
+    }
+    // Uçtaki keskin 4 yüzlü mızrak başı
+    const uc = pt(1), q = new THREE.Quaternion().setFromUnitVectors(YUK, yon);
+    const koy = (g, d) => g.applyQuaternion(q).translate(uc.x + yon.x * d, uc.y + yon.y * d, 0);
+    kova.metal.push(
+      renkle(koy(new THREE.CylinderGeometry(r1 * 1.45, r1 * 1.05, .28, 4).scale(1, 1, .58), .14), K.altin),
+      renkle(koy(new THREE.ConeGeometry(r1 * 1.55, 1.25, 4).scale(1, 1, .58), .28 + 1.25 * .5), K.altinP)
+    );
+    // Alt mahmuz destek laması ve kök bağlantısı
+    const dAlt = V(15.55, 3.20, 0), dUst = pt(.42), dOrta = dUst.clone().lerp(dAlt, .52).add(V(.22, -.28, 0));
+    const dEgri = new THREE.QuadraticBezierCurve3(dAlt, dOrta, dUst);
+    kova.parca.push(renkle(boru(dEgri.getPoints(8), .095, .075, 12, 6), K.zirh));
+    parca(pt(.22), V(16.35, 4.25, 0), .085, .075, 'metal', K.altin, 6);
+  }
   // Loça: çapa halatının çıktığı altın dudaklı göz
   { const v = (sal(BURUN_S) - 1.86 - SU) / (BURUN_UST - SU), p = burun(.34, v, .03), n = burun(.34, v, 1).sub(burun(.34, v)), q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), n.normalize());
     iki('metal', renkle(new THREE.TorusGeometry(.30, .085, 6, 18).applyQuaternion(q).translate(p.x, p.y, p.z), K.altin)); iki('parca', renkle(new THREE.CircleGeometry(.28, 18).applyQuaternion(q).translate(p.x, p.y, p.z), SIYAH)); }
@@ -269,8 +305,7 @@ function kur(id) {
       const n = V(0, .42, q * d / 2).length(), eg = Math.atan2(.42, d / 2), cam = new THREE.PlaneGeometry(w, n).rotateX(-Math.PI / 2).rotateX(q * eg).translate(x, y + h + .21, q * d / 4); kova.cam.push(cam);
       for (const k of [-1 / 2, -1 / 6, 1 / 6, 1 / 2]) kova.metal.push(renkle(yz(pahliKutu(.07, .06, n, .015).rotateX(q * eg), x + k * w, y + h + .235, q * d / 4), K.altin, K.altinP)); kova.metal.push(renkle(yz(pahliKutu(w + .12, .08, .08, .02), x, y + h + .04, q * d / 2), K.altin, K.altinP)); }
     kova.metal.push(renkle(yz(pahliKutu(w + .16, .09, .12, .02), x, y + h + .45, 0), K.altin, K.altinP)); }
-  // Cıvadra yastığı: cıvadranın güvertedeki ucu boşta kalmaz
-  { const y = guverteY(.86) + .08; kova.parca.push(renkle(yz(pahliKutu(.55, .62, 1.15, .05), 9.35, y + .20, 0), K.kiris, KP)); kova.metal.push(renkle(yz(pahliKutu(.61, .10, 1.21, .03), 9.35, y + .50, 0), K.altin, K.altinP)); }
+  // Ön güverte temiz: eski ahşap cıvadra yastığı kaldırıldı (pruva doğrudan gövde ucundaki demirden uzar)
   // Dümen dolabı
   { const x = -5.35, y = guverteY(.28) + .1; for (const r of [.62, .40]) kova.parca.push(renkle(new THREE.TorusGeometry(r, .06, 6, 24).rotateY(Math.PI / 2).translate(x, y + .95, 0), K.ahsap)); for (let i = 0; i < 8; i++) kova.metal.push(renkle(new THREE.CylinderGeometry(.03, .045, .86, 5).translate(0, .43, 0).rotateX(i * Math.PI / 4).translate(x, y + .95, 0), K.altin)); kova.metal.push(renkle(new THREE.SphereGeometry(.13, 8, 6).translate(x, y + .95, 0), K.altinP)); for (const d of [-.3, .3]) kova.parca.push(renkle(yz(pahliKutu(.18, .95, .14), x - .0, y + .45, d * 1.1), K.kiris, KP)); }
 
