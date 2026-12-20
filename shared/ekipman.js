@@ -275,6 +275,18 @@ export const GEMI_MODELLERI = [
   },
   // <<<ANA_ELIT_BITIS>>>
   {
+    id: 'elit_gemi_v2', anaElit: true, sabitGovde: true, ad: 'ELİT GEMİ V2', sinif: 'Ana Elit Savaş Gemisi', gerekSv: 1,
+    para: 'inci', fiyat: 1800, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.18,
+    solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,
+    renkKod: '#ffe278', kaliteSinif: 5,
+    varsayilanYelken: BEYAZ_PAMUK_SV1,
+    boya: OBSIDYEN_KOR_BOYA,
+    armaDna: { buyukFirkateyn: 'obsidyen', boya: OBSIDYEN_KOR_BOYA, kat: 2, yelkenOlcek: 1.65, govdeUzunluk: 1.18 },
+    dnaOzet: 'Obsidyen ve Kızıl Fırkateyn Gövdesi · 3 Direk Çift Kat · Büyük Flok',
+    aciklama: 'Obsidyen ve kızıl fırkateyn gövdesi, zırhlı lombarları ve iki katlı büyük yelkenleriyle Ana Elit Gemi. Gövde rengi sabittir; Elit Yelkenlerin kilidini açar · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
+  },
+  {
     id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
     para: 'inci', fiyat: 2400, maxHp: 1750, zirh: 10, olcek: 1.24, govdeUzunluk: 1.22,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
@@ -768,6 +780,6 @@ export function govdeBoyanabilirMi(gemiVeyaId) {
     ? GEMI_MODELLERI.find(g => g.id === gemiVeyaId)
     : gemiVeyaId;
   if (!m) return false;
-  if (m.koleksiyon || m.kuzeyOzel) return false;
+  if (m.koleksiyon || m.kuzeyOzel || m.sabitGovde) return false;
   return !!(m.id === 'elit_gemi' || m.anaElit);
 }

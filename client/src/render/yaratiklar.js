@@ -7,6 +7,7 @@ import {
   GOVDE_TIPLERI, yelkenSisir, M, HD_MESE_GOVDE, HD_MESE_GUVERTE, SABIT, floatYelkenDokusu,
   glbGovdeYerlestir, yelkenMatBoya, yelkenDokuOnbellegiTemizle
 } from './gemi.js';
+import { firkateynKumasAyir, firkateynGiydir } from './buyukFirkateyn.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
 import { NPC_GLB_HARITA } from '../../../shared/npc/gemiTipleri.js';
 import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
@@ -330,6 +331,7 @@ export function uzakYelkenOnbellegiTemizle() {
 }
 
 export function uzakKaptanYelkenGuncelle(mesh, opt = {}) {
+  if (mesh?.userData?.firkateynMat) return firkateynGiydir(mesh.userData.firkateynMat, uzakYelkenEsya(opt));
   yelkenMatBoya(mesh?.userData?.yelkenMat, mesh?.userData?.yelkenDuzMat, uzakYelkenEsya(opt));
 }
 
@@ -413,6 +415,10 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
   let bayrakMesh = null, bayrakGeo = null;
   m.traverse(o => {
     if (!o.isMesh) return;
+    if (o.userData?.kumas) { // Elit Gemi V2: kendi kumaşı aşağıda ayrılır
+      if (o.userData.bayrak) { o.geometry = o.geometry.clone(); bayrakMesh = o; bayrakGeo = o.geometry; }
+      return;
+    }
     if (o.userData?.rol === 'yelken' && Array.isArray(o.material)) return; // Shark'ın iki kumaşlı yelkeni kendi malzemesini korur
     if (o.userData?.bayrak) {
       o.geometry = o.geometry.clone(); // Her kaptanın bayrağı bağımsız dalgalanır
@@ -446,6 +452,8 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
     }
   });
   m.scale.setScalar(model.olcek || 1);
+  const firkateynMat = model.armaDna?.buyukFirkateyn ? firkateynKumasAyir(m) : null;
+  m.userData.firkateynMat = firkateynMat;
   m.userData.yelkenMat = ym;
   m.userData.yelkenDuzMat = yd;
   m.userData.boyaSlotlari = boyaSlotlari;

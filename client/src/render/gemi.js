@@ -9,6 +9,8 @@ import { NPC_GLB_HARITA, MODERN_NPC_SABLONLAR } from '../../../shared/npc/gemiTi
 import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 import { hazirlikIzle } from '../hazirlik.js';
 import { sharkHazirla, sharkGovdeTak, sharkGovdeTonu, sharkYelkenTak } from './sharkGemi.js';
+import { firkateynGovde, firkateynArma, firkateynGiydir } from './buyukFirkateyn.js';
+import { flamaDalga } from './buyukFirkateynArma.js';
 
 // ---- Seçenek B: 3D GLB Gövde Motoru (Tek Kalıp → 3 Materyal: Gövde / Güverte / Altın Süsleme · 3 Draw Call · 0ms Canlı [Z] Boya!) ----
 const GLB_LOADER = new GLTFLoader();
@@ -79,6 +81,10 @@ function _yelkenKumasBagla(mat, bazEmissive = 0, flokMu = false) {
   if (!mat) return;
   YELKEN_MAT_KAYIT.set(mat, { bazEmissive, flokMu });
   _yelkenKumasUygula(mat, !!grafikAyarAl().yelkenKumas, bazEmissive, flokMu);
+}
+// Kendi kumaş ayarı olan yelken (Elit Gemi V2): grafik profili değişince de aynı ışımada kalır; null = keten dokusu istemez
+export function yelkenKumasKaydi(mat, bazEmissive) {
+  if (bazEmissive === null) YELKEN_MAT_KAYIT.delete(mat); else _yelkenKumasBagla(mat, bazEmissive, false);
 }
 grafikProfilDinle((_profil, cfg) => {
   const acik = !!cfg.gemiMikroNormal;
@@ -1795,11 +1801,13 @@ export function gemiYap(opt = {}) {
   const grup = new THREE.Group(); grup.rotation.order = 'YXZ';
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const uC = gt ? gt.boyC : (opt.govdeUzunluk || 1);
-  const glbOpt = opt.glbGovde || gt?.glbGovde || null;
-  const govde = gemiGovdeYap(uC, gt);
+  const fk = opt.buyukFirkateyn || null;
+  const glbOpt = fk ? null : opt.glbGovde || gt?.glbGovde || null;
+  const govde = fk ? firkateynGovde(fk) : gemiGovdeYap(uC, gt);
   grup.userData.boyC = uC;
   grup.userData.enC = gt ? gt.enC : 1;
-  const arma = yelkenArmasiYap({ ...opt, govdeUzunluk: uC, arma: opt.arma || gt?.arma });
+  if (fk) firkateynOlcuYaz(grup, govde);
+  const arma = fk ? firkateynArma(fk) : yelkenArmasiYap({ ...opt, govdeUzunluk: uC, arma: opt.arma || gt?.arma });
   if (opt.sharkYelken) sharkYelkenTak({ arma: arma.grup }, opt.sharkYelken);
   const golge = sabitGolgeYap(uC);
   grup.add(govde, arma.grup, golge);
@@ -1816,8 +1824,15 @@ export function gemiYap(opt = {}) {
     if (opt.boya) govdeBoyaUygula(opt.boya);
     else if (gt?.boya) govdeBoyaUygula(gt.boya);
   }
-  return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, glbUrl: glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
+  return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, glbUrl: fk ? `firkateyn:${fk}` : glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
+
+// Elit Gemi V2: namlu, dümen suyu ve gölge ölçüleri gövdenin kendisinden gelir
+function firkateynOlcuYaz(grup, govde) {
+  const { boyC, enC, topY, pruvaX } = govde.userData;
+  Object.assign(grup.userData, { boyC, enC, topY, pruvaX });
+}
+let anaFirkateynMat = null, sonAnaYelken = null; // kendi gemin V2 iken kumaşı da M.yelken ile birlikte boyanır
 
 // 4) CANLI ARMA & GÖVDE DEĞİŞİMİ: Gövde tipi, uzunluğu veya 3D GLB değişirse yeniler, yoksa sadece armayı 2ms'de swap eder!
 export function gemiArmasiDegistir(gemi, opt = {}) {
@@ -1825,19 +1840,21 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
   const gt = opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip) : null;
   const yeniUz = gt ? gt.boyC : (opt.govdeUzunluk || 1);
   const yeniTip = opt.govdeTip || null;
-  const glbOpt = opt.glbGovde || gt?.glbGovde || null;
-  const yeniGlbUrl = glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null;
+  const fk = opt.buyukFirkateyn || null;
+  const glbOpt = fk ? null : opt.glbGovde || gt?.glbGovde || null;
+  const yeniGlbUrl = fk ? `firkateyn:${fk}` : glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null;
   if (Math.abs((gemi.govdeUzunluk || 1) - yeniUz) > .01 || (gemi.govdeTip || null) !== yeniTip || (gemi.glbUrl || null) !== yeniGlbUrl) {
     if (gemi.govde) {
       gemi.grup.remove(gemi.govde);
       gemi.govde.traverse(o => { if (o.geometry && !o.userData?.glbPaylasimli) o.geometry.dispose(); });
     }
-    gemi.govde = gemiGovdeYap(yeniUz, gt);
+    gemi.govde = fk ? firkateynGovde(fk) : gemiGovdeYap(yeniUz, gt);
     gemi.govdeUzunluk = yeniUz;
     gemi.govdeTip = yeniTip;
     gemi.glbUrl = yeniGlbUrl;
     gemi.grup.userData.boyC = yeniUz;
     gemi.grup.userData.enC = gt ? gt.enC : 1;
+    if (fk) firkateynOlcuYaz(gemi.grup, gemi.govde);
     gemi.grup.add(gemi.govde);
     if (glbOpt) {
       aktifAnaGlb = gemi.govde;
@@ -1856,9 +1873,12 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
   }
   if (gemi.arma) {
     gemi.grup.remove(gemi.arma);
-    gemi.arma.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    const paylasimli = gemi.arma.userData.firkateyn; // Elit Gemi V2 armasının kalıbı bellekte kalır
+    gemi.arma.traverse(o => { if (o.geometry && !(paylasimli && o.userData.glbPaylasimli)) o.geometry.dispose(); });
   }
-  const yeni = yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz, arma: opt.arma || gt?.arma });
+  const yeni = fk ? firkateynArma(fk) : yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz, arma: opt.arma || gt?.arma });
+  anaFirkateynMat = yeni.mat || null;
+  if (anaFirkateynMat && sonAnaYelken) firkateynGiydir(anaFirkateynMat, sonAnaYelken);
   if (opt.sharkYelken) sharkYelkenTak({ arma: yeni.grup }, opt.sharkYelken);
   gemi.grup.add(yeni.grup);
   gemi.arma = yeni.grup;
@@ -2322,6 +2342,8 @@ export function yelkenMatBoya(ym, yd, esya) {
 // Envanterden seçilen/sürüklenen yelkeni ana geminin TÜM yelkenlerine (ana kareler + ön üçgen flok + arka randa) anında uygular.
 export function yelkenFloatUygula(esya) {
   yelkenMatBoya(M.yelken, M.yelkenDuz, esya);
+  if (esya) sonAnaYelken = esya;
+  if (anaFirkateynMat && esya) firkateynGiydir(anaFirkateynMat, esya);
 }
 
 export function flokDokusuAl(renk, f = 0) {
@@ -2533,6 +2555,7 @@ export function yelkenSisir(geo, bl) {
 }
 export function yelkenGuncelle(ana, s, t, fr) {
   if (fr & 1) return; // Her 2 karede bir bayrak dalgalanması → CPU vertex upload %50 azalır, görsel akıcılık aynı
+  if (ana.bayrakG.userData.flama) return flamaDalga(ana.bayrakG, t);
   const fp = ana.bayrakG.attributes.position;
   for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, Math.sin(x * 2.6 - t * 7) * .18 * x); }
   fp.needsUpdate = true; ana.bayrak.rotation.y = Math.PI; // bayrak kıça doğru dalgalanır
