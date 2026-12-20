@@ -1827,10 +1827,12 @@ export function gemiYap(opt = {}) {
   return { grup, govde, golge, govdeUzunluk: uC, govdeTip: opt.govdeTip || null, glbUrl: fk ? `firkateyn:${fk}` : glbOpt?.url ? `${glbOpt.url}:${glbOpt.tema || 'orijinal'}` : null, arma: arma.grup, yelkenler: arma.yelkenler, bayrakG: arma.bayrakG, bayrak: arma.bayrak };
 }
 
+// Elit Gemi V2 armasının tepesi 45,0, Gecekırağı'nınki 32,9 birim: aynı açıda daha çok savrulur. Yan yatışı bu oranla küçülür, savrulma eşitlenir.
+const FIRKATEYN_YATIS = .73;
 // Elit Gemi V2: namlu, dümen suyu ve gölge ölçüleri gövdenin kendisinden gelir
 function firkateynOlcuYaz(grup, govde) {
   const { boyC, enC, topY, pruvaX } = govde.userData;
-  Object.assign(grup.userData, { boyC, enC, topY, pruvaX });
+  Object.assign(grup.userData, { boyC, enC, topY, pruvaX, yatisC: FIRKATEYN_YATIS });
 }
 let anaFirkateynMat = null, sonAnaYelken = null; // kendi gemin V2 iken kumaşı da M.yelken ile birlikte boyanır
 
@@ -1854,6 +1856,7 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.glbUrl = yeniGlbUrl;
     gemi.grup.userData.boyC = yeniUz;
     gemi.grup.userData.enC = gt ? gt.enC : 1;
+    gemi.grup.userData.yatisC = 1;
     if (fk) firkateynOlcuYaz(gemi.grup, gemi.govde);
     gemi.grup.add(gemi.govde);
     if (glbOpt) {
@@ -2542,7 +2545,7 @@ export function gemiPoz(mesh, s, t, oyuncu, dt = 1 / 60) {
   mesh.position.set(s.x, s.suY - sk * 1.4 + dogusY, s.z);
   mesh.rotation.y = s.h;
   mesh.rotation.z = s.pitch + sk * .065 + (s.recoilPitch || 0) + dogusPitch;
-  mesh.rotation.x = s.roll + (s.recoilRoll || 0) + Math.min(.55, sk * .18);
+  mesh.rotation.x = (s.roll + (s.recoilRoll || 0)) * (mesh.userData.yatisC || 1) + Math.min(.55, sk * .18);
   mesh.visible = sk < 3.25;
   return hOrt;
 }
