@@ -4586,7 +4586,7 @@ const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getEl
 const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
 const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
 const ayFpsSerin = document.getElementById('ay-fps-serin'), ayFpsTam = document.getElementById('ay-fps-tam');
-const ayGrfV2 = document.getElementById('ay-grf-v2'), ayGrfV3 = document.getElementById('ay-grf-v3'), ayGrfV4 = document.getElementById('ay-grf-v4'), ayGrfV41 = document.getElementById('ay-grf-v41'), ayGrfV42 = document.getElementById('ay-grf-v42');
+const ayGrfV42 = document.getElementById('ay-grf-v42');
 // Varsayılan Tam Hız (120+ FPS); istenirse Ayarlardan Serin (60 FPS) moduna alınabilir!
 let fpsMod = localStorage.getItem('yelkenli_fps_mod') === 'serin' ? 'serin' : 'tam';
 
@@ -4602,12 +4602,7 @@ function ayarlarUiGuncelle() {
   ayKamYakin?.classList.toggle('aktif', yakinlik <= 190);
   ayFpsSerin?.classList.toggle('aktif', fpsMod === 'serin');
   ayFpsTam?.classList.toggle('aktif', fpsMod === 'tam');
-  const gp = grafikProfilAl();
-  ayGrfV2?.classList.toggle('aktif', gp === 'v2');
-  ayGrfV3?.classList.toggle('aktif', gp === 'v3');
-  ayGrfV4?.classList.toggle('aktif', gp === 'v4');
-  ayGrfV41?.classList.toggle('aktif', gp === 'v41');
-  ayGrfV42?.classList.toggle('aktif', gp === 'v42');
+  ayGrfV42?.classList.toggle('aktif', grafikProfilAl() === 'v42');
   const coz = cozunurlukAl();
   for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.classList.toggle('aktif', coz === k);
 }
@@ -4635,14 +4630,9 @@ ayKamUzak?.addEventListener('click', () => { yakinlik = UZAK; ayarlarUiGuncelle(
 ayKamYakin?.addEventListener('click', () => { yakinlik = YAKIN; ayarlarUiGuncelle(); });
 ayFpsSerin?.addEventListener('click', () => { fpsMod = 'serin'; localStorage.setItem('yelkenli_fps_mod', 'serin'); ayarlarUiGuncelle(); ganimetBildir('🔋 Serin Mod (60 FPS) aktif — düşük GPU ısısı!', '#72ffb8'); });
 ayFpsTam?.addEventListener('click', () => { fpsMod = 'tam'; localStorage.setItem('yelkenli_fps_mod', 'tam'); ayarlarUiGuncelle(); ganimetBildir('⚡ Tam Hız Modu (120+ FPS) aktif!', '#ffe278'); });
-ayGrfV2?.addEventListener('click', () => { grafikProfilAyarla('v2'); ayarlarUiGuncelle(); ganimetBildir('⚓ Grafik Profili: V2 (Kayıtlı) aktif!', '#bfe6ff'); });
-ayGrfV3?.addEventListener('click', () => { grafikProfilAyarla('v3'); ayarlarUiGuncelle(); ganimetBildir('✨ Grafik Profili: V3 (Yeni · 2K 120 FPS) aktif!', '#72ffb8'); });
-ayGrfV4?.addEventListener('click', () => { grafikProfilAyarla('v4'); ayarlarUiGuncelle(); ganimetBildir('🧭 Grafik Profili: V4 (Claude · Serin) aktif!', '#ffd28a'); });
-ayGrfV41?.addEventListener('click', () => { grafikProfilAyarla('v41'); ayarlarUiGuncelle(); ganimetBildir('💥 Grafik Profili: V4.1 (Kritik Şov) aktif!', '#ffb46a'); });
 for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.addEventListener('click', () => {
   cozunurlukAyarla(k); ayarlarUiGuncelle(); ganimetBildir('🖥️ Çözünürlük: ' + COZUNURLUKLER[k].ad, '#bfe6ff');
 });
-ayGrfV42?.addEventListener('click', () => { grafikProfilAyarla('v42'); ayarlarUiGuncelle(); ganimetBildir('🏴‍☠️ Grafik Profili: V4.2 (Hasarlı Gemiler) aktif!', '#ff9a6a'); });
 ayarlarUiGuncelle();
 const hmVec = new THREE.Vector3();
 const hasarKatman = document.getElementById('hasar-katman');

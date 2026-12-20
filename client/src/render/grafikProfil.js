@@ -1,90 +1,42 @@
 import * as THREE from 'three';
 
-// Kayıtlı V2 (mevcut üretim) ve V3 (2K 120 FPS serin + görsel yükseltme) grafik profilleri.
-// Ayarlar menüsünden tek tıkla anlık A/B karşılaştırma yapılabilir; r128 canlı renk uzayı ikisinde de korunur.
+// Tek aktif grafik sürümü: V4.2 (Hasarlı Gemiler · 4× MSAA, Kritik Şov, Hasar Görünümü).
+// Önceki sürümler (V2 / V3 / V4 / V4.1) iptal edildi; eski kayıtlar otomatik V4.2'ye geçer.
 export const GRAFIK_AYAR = {
-  v2: {
-    ad: 'V2 (Kayıtlı)',
-    msaaOrnek: 2,
-    golgeBoyu: 768,
-    golgeYariAlan: 215,
-    golgeCiftKare: false,   // Her kare (120 Hz)
-    golgeZoomUyarla: false,
-    gercekCas: false,       // Eski unsharp mask
-    casGuc: 0.145,
-    turkuazDolgu: 0,        // Kapalı
-    gemiMikroNormal: false, // GLB gövdelerde normalMap kapalı
-    glbDetayBoy: 512,
-    yelkenKumas: false,     // Keten normalMap + sıcak güneş geçirgenliği kapalı
-    temasGolge: false,      // Su hattı Contact AO kapalı
-    denizNormalKipirti: false,
-    denizNoiseDoku: false,  // Eski prosedürel sin() shader yolu (V3 açıksa doku yolu)
-    adaAnisotropy: 8,
-    adaMipBias: 0.0,
-    suGolgeRenk: 0x000000
-  },
-  v3: {
-    ad: 'V3 (Yeni · 2K)',
-    msaaOrnek: 2,           // 2× MSAA + AMD CAS: 2K Retina'da her kare güvenle <8.3ms (120Hz kilitli, sıfır VSync takılması!)
-    golgeBoyu: 768,         // Zoom'a uyarlanan dar alan (160m) ile V2'den %40 daha keskin ama %44 daha ucuz (1024→768)!
-    golgeYariAlan: 160,     // Daraltılmış gölge alanı → savaşta 0 FPS düşüşü + keskin gemi gölgesi!
-    golgeCiftKare: false,   // Her kare akıcı 120Hz gölge (tek/çift kare tempo judder'ı ve 60Hz gölge atlaması 0!)
-    golgeZoomUyarla: true,
-    gercekCas: true,        // AMD FidelityFX tarzı halo-suz kontrast uyarlamalı keskinleştirme
-    casGuc: 0.20,           // V2 keskinliğine denk, 0 halo 2K netlik
-    turkuazDolgu: 0,        // Kapalı — kırmızı NPC'ler V2'deki gibi %100 doygun & canlı kalır!
-    gemiMikroNormal: true,  // detayTex'ten otomatik mikro ahşap/perçin normalMap (512px hızlı Sobel, 0 yükleme takılması!)
-    glbDetayBoy: 1024,      // 512→1024: 4× daha net GLB gövde & perçin detayı (0 ek indirme!)
-    yelkenKumas: true,      // 1024px yelken + keten dokuma normalMap + sıcak güneş geçirgenliği
-    temasGolge: true,       // Gemi-su temas AO halkası (tek InstancedMesh = 1 draw call)
-    denizNormalKipirti: true, // 2K'da çift yönlü akan mikrodalga normal + kristal güneş parıltısı
-    denizNoiseDoku: true,   // 44 sin() hash yerine 256×256 tileable noise/normal dokusu
-    adaAnisotropy: 1,       // Ortografik kameraya tam dik adalarda 8→1 (0 görsel fark, düşük VRAM bant genişliği)
-    adaMipBias: -0.45,      // 4K adalarda uzaktan cam gibi keskinlik (0 FPS maliyeti!)
-    suGolgeRenk: 0x052836   // Siyah yerine derin tropikal lagün gölge tonu (0 maliyet!)
-  },
-  // V4 (Claude): V2'nin görünümü ve gemi netliği birebir korunur; yalnız GPU/enerji israfı kesilir.
-  // V2 ve V3 kayıtlarına dokunulmaz — bu profil bağımsızdır, Ayarlar'dan seçilince devreye girer.
-  v4: {
-    ad: 'V4 (Claude · Serin)',
-    msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA: kenarlar V2'den pürüzsüz (Apple GPU'da ek maliyet ölçülemedi)
-    pikselButce: 0,         // 0 = tam ekran çözünürlüğü. Ör. 2560*1440 → 3D sahne 2K çizilir (~%12 daha hafif ama gemi detayı yumuşar)
-    keskinBuyutme: true,    // pikselButce açıksa: Catmull-Rom bikübik büyütme + keskinleştirme
+  v42: {
+    ad: 'V4.2 (Hasarlı Gemiler)',
+    msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA
+    pikselButce: 0,         // 0 = tam ekran çözünürlüğü
+    keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
     buyutKeskinlik: 0.5,
     limanFps: 60,           // Liman bölgesinde / liman menüsünde 60 FPS (savaş ve seyirde 120)
     golgeBoyu: 768,
     golgeYariAlan: 215,
     golgeCiftKare: false,
     golgeZoomUyarla: false,
-    gercekCas: false,       // V2'nin klasik keskinleştirmesi (gemi netliği aynı)
+    gercekCas: false,
     casGuc: 0.145,
     turkuazDolgu: 0,
-    gemiMikroNormal: true,  // Gemi gövdesinde mikro ahşap/perçin kabartması (renk değişmez, yalnız derinlik)
+    gemiMikroNormal: true,  // Gemi gövdesinde mikro ahşap/perçin kabartması
     glbDetayBoy: 512,
-    yelkenKumas: false,     // Yelken rengi V2 gibi kalır
-    temasGolge: true,       // Gemi–su temas gölgesi: gemi suya oturur (1 draw call)
+    yelkenKumas: false,
+    temasGolge: true,       // Gemi–su temas gölgesi (1 draw call)
     denizNormalKipirti: false,
-    denizNoiseDoku: true,   // V2 deniz görünümü; yalnız ince deniz detayları doku okumasıyla + harita sınırı kırpma
-    yagmurHalka: false,     // Yağmurda denize düşen minik damla halkaları kapalı
+    denizNoiseDoku: true,   // Doku okumalı deniz detayları + harita sınırı kırpma
+    yagmurHalka: false,
     adaAnisotropy: 8,
-    adaMipBias: -0.45,      // 4K adalar uzaktan daha keskin (0 FPS maliyeti)
-    suGolgeRenk: 0x000000
+    adaMipBias: -0.45,      // 4K adalar uzaktan keskin
+    suGolgeRenk: 0x000000,
+    kritikV41: true,        // Kritik Şov katmanları (render/kritikV41.js)
+    hasarGorunum: 'agirArti' // Hasarlı gemi görünümü (render/hasarYonetici.js)
   }
 };
-// V4.1 (Claude · Kritik Şov): V4'ün birebir kopyası + kritik son vuruş katmanları (render/kritikV41.js):
-// sinematik an, ateş ışığı, doğal deniz sıçraması, süzülen kor, yanan barut lekesi, gemi parçalanması.
-// V4 kaydına dokunulmaz; bu profil yalnız Ayarlar'dan V4.1 seçilince devreye girer.
-GRAFIK_AYAR.v41 = { ...GRAFIK_AYAR.v4, ad: 'V4.1 (Claude · Kritik Şov)', kritikV41: true };
 
-// V4.2 (Claude · Hasarlı Gemiler): V4.1'in birebir kopyası + gemi hasar görünümü (render/hasarYonetici.js, B · Ağır Savaş stili):
-// yelken delik/yırtık, is, gülle yanığı, kor, direk eğilmesi, yelken sarkması. V4.1 kaydına dokunulmaz.
-GRAFIK_AYAR.v42 = { ...GRAFIK_AYAR.v41, ad: 'V4.2 (Claude · Hasarlı Gemiler)', hasarGorunum: 'agirArti' };
-
-const PROFILLER = ['v2', 'v3', 'v4', 'v41', 'v42'];
-const _gecerli = (p) => (PROFILLER.includes(p) ? p : 'v42'); // varsayılan: V4.2 (kayıtlı seçimi olmayan oyuncular)
+const _gecerli = () => 'v42';
 
 const STORAGE_KEY = 'yelkenli_grafik_profil';
-let _aktif = _gecerli(typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null);
+let _aktif = 'v42';
+try { if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, 'v42'); } catch {}
 const _dinleyiciler = new Set();
 
 // Çözünürlük: 3D sahnenin çizildiği satır sayısı (evrensel oyun standardı: yükseklik sabit, genişlik ekran oranına uyar).

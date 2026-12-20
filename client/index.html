@@ -100,10 +100,12 @@ input[type="text"],textarea{cursor:text !important}
 #ust-menu #market-ust-btn{border-radius:0 0 4px 4px}
 /* Eşit barlar: Market dahil tüm üst menü düğmeleri aynı genişlikte; Market ekranın tam ortasında kalır */
 #ust-menu{--um-gen:148px}
-#ust-menu .um-btn,#ust-menu #market-ust-btn{width:var(--um-gen);box-sizing:border-box;justify-content:center;overflow:hidden}
+#ust-menu .um-btn,#ust-menu #market-ust-btn{width:var(--um-gen);box-sizing:border-box;justify-content:center}
+#ust-menu #market-ust-btn{overflow:hidden}
+#ust-menu .um-btn{overflow:visible}
 /* Dar ekranda (MacBook 1512 px) sol üstteki Altın/İnci barına binmesin diye eşit barlar daralır */
-@media (max-width:1725px){#ust-menu{--um-gen:106px}#ust-menu .um-btn{padding:0 3px;gap:4px;font-size:11px;letter-spacing:.1px}#ust-menu .um-btn svg{width:26px;height:26px;padding:3px}
-  #ust-menu #market-ust-btn{padding:4px 3px;gap:4px}#ust-menu #market-ust-btn .mk-ikon-kutu{width:30px;height:30px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:22px;height:22px}#ust-menu #market-ust-btn .mk-ust{font-size:9px}#ust-menu #market-ust-btn .mk-ad{font-size:12.5px;letter-spacing:.3px}}
+@media (max-width:1725px){#ust-menu{--um-gen:114px}#ust-menu .um-btn{padding:0 5px;gap:5px;font-size:11px;letter-spacing:.1px}#ust-menu .um-btn svg{width:26px;height:26px;padding:3px}
+  #ust-menu #market-ust-btn{padding:4px 5px;gap:5px}#ust-menu #market-ust-btn .mk-ikon-kutu{width:30px;height:30px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:22px;height:22px}#ust-menu #market-ust-btn .mk-ust{font-size:9px}#ust-menu #market-ust-btn .mk-ad{font-size:12.5px;letter-spacing:.3px}}
 .um-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 6px;border-radius:4px;user-select:none;white-space:nowrap;
   font:700 13px/1 var(--serif);letter-spacing:.4px;color:#f0d79c;text-shadow:0 1px 3px #000;
   background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2c2014 0%,#19120b 58%,#0e0a06 100%);
@@ -115,8 +117,8 @@ input[type="text"],textarea{cursor:text !important}
 .um-btn:active{transform:scale(.985)}
 /* Uzun rütbe adları (Kıdemli Kaptan…) barı Sıralama düğmesinin altına itiyordu */
 @media (max-width:1500px){#ui-rutbe{display:none}}
-@media (max-width:1430px){#ust-menu{--um-gen:96px}#ust-menu .um-btn,#ust-menu #market-ust-btn{padding-left:2px;padding-right:2px;gap:3px}#ust-menu .um-btn{font-size:10px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ad{font-size:11px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ikon-kutu{width:26px;height:26px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:20px;height:20px}.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
-@media (max-width:1320px){#ust-menu .um-btn{width:auto}.um-btn{padding:0 4px;gap:0}.um-btn span{display:none}}
+@media (max-width:1430px){#ust-menu{--um-gen:102px}#ust-menu .um-btn,#ust-menu #market-ust-btn{padding-left:3px;padding-right:3px;gap:3px}#ust-menu .um-btn{font-size:10.5px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ad{font-size:11px;letter-spacing:0}#ust-menu #market-ust-btn .mk-ikon-kutu{width:26px;height:26px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:20px;height:20px}.um-btn{height:38px;padding:0 8px 0 4px;gap:6px;font-size:12px;letter-spacing:.1px}.um-btn svg{width:26px;height:26px;padding:3px}}
+@media (max-width:1320px){#ust-menu .um-btn{width:auto}.um-btn{padding:0 4px;gap:0}.um-btn span:not(.sv-kilit-rozet){display:none}}
 @media (max-width:1080px){#ui-rutbe{display:none}.aoe-sv{min-width:64px}.um-btn{height:32px;padding:0 1px}.um-btn svg{width:24px;height:24px}}
 
 /* ---- Sol Üst Yetenek Sistemi (AoE2 Barının Hemen Altı · V2 Space + Kademe Reload / V1 QWE) ---- */
@@ -650,7 +652,7 @@ input[type="text"],textarea{cursor:text !important}
   background:#a6281f;border:1px solid #f0ce7c;color:#fff;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(220,60,40,.85);z-index:6}
 
 /* ---- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) — Oyma Demir & Antik Pirinç ---- */
-#env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:16;
+#env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:28;
   width:min(1260px,95vw);height:min(745px,89vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,#1a1510,#0d0b09);
   border:2px solid #967c54;outline:2px solid #0d0a07;
@@ -1077,7 +1079,7 @@ input[type="text"],textarea{cursor:text !important}
 #xp-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#d89e2c,#ffe28a);transition:width .25s}
 
 /* ---- Liman Tersanesi & Heybetli Gemi Vitrini Modalı [B] ---- */
-#tersane-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:18;
+#tersane-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:28;
   width:min(1120px,94vw);height:min(720px,88vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
   border:2px solid #967c54;outline:2px solid #090705;
@@ -3451,13 +3453,9 @@ body.liman-acik .lp-bakiye{display:none}
       </div>
     </div>
     <div class="ay-satir">
-      <div class="ay-satir-ust"><span>✨ Grafik Profili</span></div>
+      <div class="ay-satir-ust"><span>✨ Grafik Sürümü</span></div>
       <div class="ay-btn-grup">
-        <button id="ay-grf-v2">V2 (Kayıtlı)</button>
-        <button id="ay-grf-v3">V3 (Yeni · 2K)</button>
-        <button id="ay-grf-v4">V4 (Claude)</button>
-        <button id="ay-grf-v41" class="aktif">V4.1 (Kritik Şov)</button>
-        <button id="ay-grf-v42">V4.2 (Hasarlı Gemiler)</button>
+        <button id="ay-grf-v42" class="aktif" disabled>V4.2 (Hasarlı Gemiler · Aktif)</button>
       </div>
     </div>
   </div>
