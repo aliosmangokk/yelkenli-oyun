@@ -4037,7 +4037,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
 
       const oncekiHp = n.s.hp;
-      const atis = dusmanAdim(n.s, hedefO, dt);
+      const atis = dusmanAdim(n.s, hedefO, dt, Math.random, this.npcSim);
       if (n.tanim.tip === 'boss' && n.s.bossFazTetik) {
         const yuzde = n.s.bossFazTetik;
         n.s.bossFazTetik = 0;
@@ -4292,15 +4292,23 @@ export class DenizOdasi extends Room<DenizDurumu> {
       aileId: tanim.aileId || 'kuzey_filo',
       kademe: tanim.kademe || 1,
       serbestGez: tanim.serbestGez !== false,
+      dogalSeyir: !!tanim.dogalSeyir,
       agresifGorus: tanim.agresifGorus || 165,
       hizCarpani: Number.isFinite(tanim.hizCarpani) ? tanim.hizCarpani : 1,
       savunmaModu: !!tanim.savunmaModu,
+      kusakTip: tanim.kusakTip,
+      kusakMerkezX: tanim.kusakMerkezX,
+      kusakMerkezZ: tanim.kusakMerkezZ,
+      kusakMinR: tanim.kusakMinR,
+      kusakMaxR: tanim.kusakMaxR,
+      kusakKenarMin: tanim.kusakKenarMin,
+      kusakKenarMax: tanim.kusakKenarMax,
       bolgeX: tanim.bolgeX,
       bolgeZ: tanim.bolgeZ,
       bolgeR: tanim.bolgeR,
       yenidenSn: tanim.yenidenSn || 0,
       dalisSureSn: tanim.dalisSureSn || 0,
-      dogusX: dx, dogusZ: dz, dogusMinR: 10, dogusMaxR: 26
+      dogusX: dx, dogusZ: dz, dogusMinR: tanim.dogusMinR || 10, dogusMaxR: tanim.dogusMaxR || 26
     });
     dusmanYerlestir(s, REFERANS_MERKEZ, true);
     const schema = new NpcSchema();

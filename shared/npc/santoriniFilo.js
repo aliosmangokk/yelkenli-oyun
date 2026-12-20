@@ -28,21 +28,35 @@ export const SANTORINI_FILO_AILE = {
     ['Mavi kubbelerin gölgesinde batacaksın!', 'Tam borda ateş! Kalderayı koruyun!', 'Zümrüt sular mezarın olacak!'],
     ['Santorini sancağı altında teslim ol!', 'Beyaz Kalyonlar asla geri çekilmez!', 'Mermer kayalıklara gömün!']
   ],
-  // Tek tip kademe: Map 3'teki tüm NPC'ler birebir aynı beyaz kalyon görünümündedir
+  // 3 kademeli adım adım ilerleme: Liman Önü (Gözcü) → Orta Boğazlar (Fırkateyn) → Dış Kenarlar (Kalyon)
   kademeler: [
     {
-      kademe: 1, sv: 6, ad: 'Ege Beyaz Kalyonu', rol: 'muhafiz', tip: 'normal',
+      kademe: 1, sv: 2, ad: 'Ege Beyaz Gözcüsü', rol: 'gozcu', tip: 'normal',
+      maxHp: 120, zirh: 0, bazHasar: 14, olcek: 0.95, altin: 320, xp: 85, inci: 0, inciKademe: 'yok', gulleIkmal: 14, muhimmat: 'demir',
+      boya: SANTORINI_BOYA_BEYAZ,
+      yelken: { float: 0.10 },
+      armaDna: { govdeTip: 'firtina_avcisi', direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'flama', yelkenOlcek: 1.02, kavis: 1.05 }
+    },
+    {
+      kademe: 2, sv: 4, ad: 'Ege Beyaz Fırkateyni', rol: 'akinci', tip: 'normal',
+      maxHp: 260, zirh: 3, bazHasar: 28, olcek: 1.04, altin: 680, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 22, muhimmat: 'demir',
+      boya: SANTORINI_BOYA_BEYAZ,
+      yelken: { float: 0.08 },
+      armaDna: { govdeTip: 'kraliyet_kalyonu', direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.08 }
+    },
+    {
+      kademe: 3, sv: 6, ad: 'Ege Beyaz Kalyonu', rol: 'muhafiz', tip: 'normal',
       maxHp: 480, zirh: 6, bazHasar: 48, olcek: 1.08, altin: 1250, xp: 320, inci: 0, inciKademe: 'korvet', gulleIkmal: 30, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.06 },
-      armaDna: { govdeTip: 'kraliyet_kalyonu', direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.08 }
+      armaDna: { govdeTip: 'altin_amiral', direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.18, kavis: 1.12 }
     }
   ]
 };
 
-// Yalnız istemcinin çizdiği görünüm (egeSabitDenizOnizleme.js içindeki beyaz gemilerle 1:1 aynı!)
+// Yalnız istemcinin çizdiği görünüm: kademeye göre büyüyen beyaz-mavi Ege gemileri
 export const SANTORINI_FILO_GORUNUM = {
-  gemiTipleri: ['kalyon'],
+  gemiTipleri: ['korvet', 'kalyon', 'amiral'],
   glbBoya: { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' },
   koyuBoya: null,
   yelkenDesen: { temelRenk: '#f4ecdc', amblem: '#2a1810', amblem2: '#e2c484', desen: 'kurukafa', tohum: 702 },

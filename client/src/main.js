@@ -308,8 +308,10 @@ function npcNesneKur(t, ph = 0) {
   const aile = t.aileId ? aileBul(t.aileId) : null;
   const s = yeniGemi({
     ph,
+    sv: t.sv || 1,
     tip: t.tip || 'korsan',
     maxHp: t.maxHp || 100,
+    zirh: t.zirh || 0,
     bazHasar: t.bazHasar || 0,
     hp: t.tip === 'boss' ? 0 : (t.maxHp || 100),
     gemiOlcek: t.olcek || 1,
@@ -317,9 +319,17 @@ function npcNesneKur(t, ph = 0) {
     aileId: t.aileId || '',
     kademe: t.kademe || 1,
     serbestGez: !!t.serbestGez,
+    dogalSeyir: !!t.dogalSeyir,
     agresifGorus: t.agresifGorus || 155,
     hizCarpani: Number.isFinite(t.hizCarpani) ? t.hizCarpani : 1,
     savunmaModu: !!t.savunmaModu,
+    kusakTip: t.kusakTip,
+    kusakMerkezX: t.kusakMerkezX,
+    kusakMerkezZ: t.kusakMerkezZ,
+    kusakMinR: t.kusakMinR,
+    kusakMaxR: t.kusakMaxR,
+    kusakKenarMin: t.kusakKenarMin,
+    kusakKenarMax: t.kusakKenarMax,
     bolgeX: t.bolgeX,
     bolgeZ: t.bolgeZ,
     bolgeR: t.bolgeR,
@@ -851,7 +861,7 @@ function dokulariHazirla(mesh) {
 }
 // Kuzey filosunun yelken/gövde dokularını geçiş anından önce hazırlar (ilk yelken yüklemesi tek başına ~28 ms)
 const kuzeyGemileriIsit = () => [1, 2].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'kuzey_filo', k)));
-const santoriniGemileriIsit = () => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', 1));
+const santoriniGemileriIsit = () => [1, 2, 3].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', k)));
 function npcKuyrukIsle() {
   if (!npcKuyruk.size) return;
   const [id, { sn, konum }] = npcKuyruk.entries().next().value;
@@ -5877,7 +5887,7 @@ function adim(dt) {
     } else {
       s.rakipKilit = (s.saldiriSure || 0) > 0;
       s.ateskesHedef = !aileNpcAtesAcabilirMi(d.aileId || '', profil.veri.aileItibar, s.saldiriSure || 0);
-      const onceki = s.hp, istek = dusmanAdim(s, oyuncu, dt);
+      const onceki = s.hp, istek = dusmanAdim(s, oyuncu, dt, Math.random, dusmanlar);
       if (s.sonYanma > 0) {
         hasarEkrana(`🔥 -${s.sonYanma}`, s.x, d.mesh.position.y + 16, s.z, { renk: '#ff8a38' });
         if (s.hp === 0 && onceki > 0) batti(d);

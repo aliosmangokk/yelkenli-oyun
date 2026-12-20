@@ -52,41 +52,62 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
   }
 
   if (haritaId === 'map3') {
-    // Map 3 (Santorini & Ege Suları): %100 TEK TİP beyaz yelkenli kalyon filosu (18 adet, tüm boğaz ve açıklara dengeli dağılmış)
-    const kd = SANTORINI_FILO_AILE.kademeler[0];
-    const santoriniSektorler = [
-      [  45, -455, 200], // Kuzey orta açıkları (Liman doğusu - İkiz Değirmen arası)
-      [ 435, -415, 200], // Kuzeydoğu açık deniz
-      [  65, -205, 210], // Kaldera doğu-merkez boğazı
-      [ 475,  -65, 200], // Doğu Zeytinlik - Mavi Boğaz koridoru
-      [-485, -345, 200], // Kuzeybatı falez açıkları
-      [-515,  -75, 200], // Batı Değirmen - Deniz Hisarı koridoru
-      [-105,  -35, 215], // Merkez-batı kaldera kanalı
-      [ -35,   55, 220], // Merkez Ege açıkları
-      [ 455,  165, 205], // Güneydoğu boğaz girişi
-      [-215,  175, 210], // Güneybatı Şapel - Hisar kanalı
-      [ 115,  225, 210], // Güney-orta Şapel - Mağara kanalı
-      [-485,  255, 200], // Güneybatı açık sular
-      [-245,  525, 195], // Güney Amfitiyatro açıkları
-      [-165,  475, 205], // Güney Amfitiyatro - Ateş Feneri kanalı
-      [ 165,  465, 205], // Güney Ateş Feneri - Korsan Mağarası kanalı
-      [ 515,  255, 195], // Güneydoğu açıkları
-      [  85, -355, 195], // Kuzey boğaz ağzı
-      [-355, -275, 195]  // Kuzeybatı Değirmen kanalı
+    // Map 3 (Santorini & Ege Suları): 3 kademeli adım adım zorluk kuşağı (6 Liman Önü · 6 Orta Boğaz · 6 Dış Kenar = 18 gemi)
+    const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
+    const kusakPlan = [
+      {
+        kd: kd1, prefix: 'm3_gozcu', hizCarpani: 0.88,
+        kusak: { kusakTip: 'yakin', kusakMerkezX: -140, kusakMerkezZ: -210, kusakMaxR: 265, kusakKenarMax: 415 },
+        sektorler: [
+          [-290, -185, 165], // Liman güneybatı önü
+          [-185, -155, 165], // Tam liman ağzı önü
+          [ -55, -230, 175], // Liman güneydoğu önü
+          [  15, -365, 175], // Liman doğusu — İkiz Değirmen geçidi
+          [-145,  -40, 185], // İç Kaldera güneybatı önü
+          [  40, -110, 185]  // İç Kaldera güneydoğu önü
+        ]
+      },
+      {
+        kd: kd2, prefix: 'm3_firkateyn', hizCarpani: 0.90,
+        kusak: { kusakTip: 'orta', kusakMerkezX: -180, kusakMerkezZ: -312, kusakMinR: 310, kusakMaxR: 720, kusakKenarMax: 455 },
+        sektorler: [
+          [ 235, -330, 215], // Kuzeydoğu İkiz Değirmen – Zeytinlik boğazı
+          [ 215, -140, 220], // Doğu Zeytinlik – Mavi Boğaz iç kanalı
+          [ 170,   65, 225], // Merkez-Doğu Şapel – Mavi Boğaz açıkları
+          [-185,  110, 220], // Merkez-Batı Hisar – Şapel kanalı
+          [-215,  265, 220], // Güneybatı Hisar – Amfitiyatro boğazı
+          [ 110,  260, 225]  // Güneydoğu Şapel – Fener – Mağara kanalı
+        ]
+      },
+      {
+        kd: kd3, prefix: 'm3_kalyon', hizCarpani: 0.92,
+        kusak: { kusakTip: 'kenar', kusakMerkezX: -180, kusakMerkezZ: -312, kusakMinR: 340, kusakKenarMin: 365 },
+        sektorler: [
+          [-525,  -80, 240], // Batı dış kenar (Değirmen – Hisar açıkları)
+          [-495,  250, 240], // Güneybatı dış kenar (Hisar – Amfitiyatro açıkları)
+          [-175,  515, 240], // Güney-Batı kenar (Amfitiyatro – Fener sınırı)
+          [ 220,  510, 240], // Güney-Doğu kenar (Fener – Mağara sınırı)
+          [ 510,  180, 245], // Doğu dış kenar (Mavi Boğaz – Mağara açıkları)
+          [ 475, -390, 245]  // Kuzeydoğu dış kenar (Zeytinlik kuzeydoğu sınırı)
+        ]
+      }
     ];
-    const santoriniGemileri = santoriniSektorler.map(([sx, sz, sr], j) => ({
-      id: `m3_beyaz_${j}`,
-      sv: kd.sv, ad: kd.ad, tip: kd.tip,
-      maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
-      altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
-      gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
-      aileId: 'santorini_filo', kademe: 1,
-      serbestGez: true, agresifGorus: 160,
-      hizCarpani: 0.90, savunmaModu: true,
-      bolgeX: sx, bolgeZ: sz, bolgeR: sr,
-      dogusX: sx, dogusZ: sz,
-      dogusMinR: 12, dogusMaxR: 62
-    }));
+    const santoriniGemileri = kusakPlan.flatMap(({ kd, prefix, hizCarpani, kusak, sektorler }) =>
+      sektorler.map(([sx, sz, sr], j) => ({
+        id: `${prefix}_${j}`,
+        sv: kd.sv, ad: kd.ad, tip: kd.tip,
+        maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
+        altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
+        gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
+        aileId: 'santorini_filo', kademe: kd.kademe,
+        serbestGez: true, dogalSeyir: true, agresifGorus: 160,
+        hizCarpani, savunmaModu: true,
+        ...kusak,
+        bolgeX: sx, bolgeZ: sz, bolgeR: sr,
+        dogusX: sx, dogusZ: sz,
+        dogusMinR: 10, dogusMaxR: 48
+      }))
+    );
     // Map 3 (Santorini) Dünya Boss'u: Amaterasu (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
     return [...santoriniGemileri, { ...MAP1_BOSS_REF, offlineOnly: true }];
   }
