@@ -7,9 +7,9 @@ import { grafikAyarAl } from './grafikProfil.js';
 // Fotoğraftaki 3 direk × 3 katlı yüksek ve ferah yelken düzeni (alt etek güverteden açıkta, güverte & toplar tamamen görünür!)
 export const KALYON_ARMA = {
   direkler: [
-    // Ön direk (Fore): ince gergin rüzgâr şişkinliği (yastık gibi kalınlaşmadan zarif kavis!)
+    // Ön direk (Fore): ince gergin rüzgâr şişkinliği (gövde -%8 direk bileziğine tam hizalı)
     {
-      x: 6.3, boy: 31.8, kalin: 1.02,
+      x: 5.796, boy: 31.8, kalin: 1.02,
       katlar: [
         { t: .555, boy: .340, ust: 12.6, alt: 14.4, derin: 3.5, r: .20, iskota: true },
         { t: .795, boy: .265, ust: 9.4, alt: 12.0, derin: 2.8, r: .16 },
@@ -18,7 +18,7 @@ export const KALYON_ARMA = {
     },
     // Ana direk (Main): heybetli yüksek ve gergin 3 kat
     {
-      x: -1.2, boy: 36.8, kalin: 1.15,
+      x: -1.104, boy: 36.8, kalin: 1.15,
       katlar: [
         { t: .550, boy: .348, ust: 15.2, alt: 17.2, derin: 4.1, r: .23, iskota: true },
         { t: .795, boy: .270, ust: 11.4, alt: 14.4, derin: 3.3, r: .18 },
@@ -27,7 +27,7 @@ export const KALYON_ARMA = {
     },
     // Arka direk (Mizzen): zarif ve ferah 3 kat
     {
-      x: -8.3, boy: 27.2, kalin: .92,
+      x: -7.636, boy: 27.2, kalin: .92,
       katlar: [
         { t: .565, boy: .315, ust: 9.8, alt: 11.2, derin: 2.7, r: .17, iskota: true },
         { t: .800, boy: .255, ust: 7.2, alt: 9.2, derin: 2.1, r: .14 },
@@ -35,7 +35,7 @@ export const KALYON_ARMA = {
       ]
     }
   ],
-  civadra: { x: 10.8, y: 5.95, aci: .43, boy: 15.6 },
+  civadra: { x: 9.936, y: 5.474, aci: .43, boy: 15.6 },
   pruvaAlt: { t: .78, ust: 7.4, alt: 9.2, boy: 5.0, derin: 2.3 },
   pruvaUst: { t: .60, direkBoy: 5.4, ust: 5.2, alt: 7.0, boy: 4.1, derin: 1.8 },
   flamaDizisi: true
@@ -68,7 +68,7 @@ function kalipAl(kimlik = 'kraliyet:tam') {
     namlular: {
       sag,
       sol: sag.map(([x, y, z]) => [x, y, -z]),
-      pruva: [11.8, 6.0, 0]
+      pruva: [10.86, 5.52, 0]
     }
   };
   for (const o of g.grup.children) { o.userData.rol = 'govde'; o.userData.glbPaylasimli = true; }

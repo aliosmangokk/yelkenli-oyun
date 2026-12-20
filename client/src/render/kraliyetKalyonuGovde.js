@@ -12,7 +12,9 @@ const kis = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 // ---- Gövde yüzeyi: s kıçtan (0) pruvaya (1), y yükseklik ----
-const TABAN = -2.2, YARI_EN = 3.46;
+// B · Düz Borda: yalnız gövde -%8 (GOVDE_OLCEK = .92), ince paralel bel, düz top hattı ve gömülü kıç son topları
+const GOVDE_OLCEK = .92;
+const TABAN = -2.2, YARI_EN = 3.08;
 const SU = -.15;
 
 const xHam = y => -13.4 - .20 * (y - 1.2);
@@ -44,13 +46,13 @@ const guverteY = s => s > KIRIK.bas
 
 function yariEn(s, y) {
   const t = kis((y + 2.2) / 8.5);
-  const q = Math.max(0, (s - .48) / .52), p = Math.max(0, 1 - s / .46);
-  const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.58 + .58 * t)), .96 - .20 * t);
-  // Kıçta denize yakın su hattında akıcı ve keskin incelme, üst köşk ve güvertede heybetli genişlik korunur!
-  const kic = 1 - (.16 + .62 * Math.pow(1 - t, 1.85)) * Math.pow(p, 1.48);
+  // Paralel ve düz orta savaş bordası (tombul fıçı hissi gider, toplar hizalı durur)
+  const q = Math.max(0, (s - .5905) / .4095), p = Math.max(0, 1 - s / .358);
+  const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.869 + .58 * t)), .96 - .20 * t);
+  const kic = 1 - (.16 + .62 * Math.pow(1 - t, 1.85)) * Math.pow(p, 1.752);
   const kesit = y < 2.0
-    ? Math.pow(Math.sin(Math.PI / 2 * kis((y + 2.2) / 4.2)), .68)
-    : 1 - .17 * Math.pow(kis((y - 2.0) / 5.0), 1.32);
+    ? Math.pow(Math.sin(Math.PI / 2 * kis((y + 2.2) / 4.2)), .561)
+    : 1 - .1275 * Math.pow(kis((y - 2.0) / 5.0), 1.32);
   // Su hattı kıç incelmesi (run of the hull): alt gövdeyi dümen bodoslamasına doğru zarifçe toplar
   const a = Math.max(0, 1 - s / .38), ust = sal(s) - 2.55;
   const alt = a && y < ust ? 1 - KIC.dar * Math.pow(a, 1.35) * st(0, 1, (ust - y) / (ust - SU)) : 1;
@@ -806,9 +808,10 @@ function kur(id) {
   // tip='ahsap' (1. kat): ağır demir çivili kare-kemer zırhlı ahşap lombar kasası + derin siyah boşluk + kalın üst yağmurluk!
   // tip='celik' (2. kat): sekizgen pahlı dökme çelik zırh plakası + 4 köşe perçini + derin gömülü siyah kasa!
   // tip='altin' (3. kat): barok altın çerçeve + üstte kemerli altın taç kapağı + koyu bronz denizlik!
-  const aaaLombar = (s, y, en, bo, tip) => {
+  const aaaLombar = (s, y, en, bo, tip, gomZ = 0) => {
     const p = nokta(s, y), n = dik(s, y), ya = Math.atan2(n.x, n.z);
-    const tak = (g, dx, dy, dz) => g.translate(dx, dy, dz).rotateY(ya).translate(p.x, p.y, p.z);
+    const yaTop = ya * .30; // düz ve hizalı savaş bataryası açısı
+    const tak = (g, dx, dy, dz) => g.translate(dx, dy, dz - gomZ).rotateY(ya).translate(p.x, p.y, p.z);
     const D = .28; // kasaların bordadan gerçekçi çıkıntı derinliği
 
     // 1. Derin karanlık lombar boşluğu + iç gölge duvarları (düz yuvarlak yerine gerçek iç oyuk!)
@@ -857,25 +860,35 @@ function kur(id) {
       // Üst taç ortasında altın kabara
       iki('metal', renkle(tak(new THREE.SphereGeometry(.09, 8, 6), 0, bo + .17, .16), K.altinP, K.altinP, .85, true));
     }
-    return [p, ya];
+    return [p, yaTop];
   };
 
-  // 1. SIRA (EN ALT — Ceviz Ahşap Bataryası: 9 zırhlı kare-demir kasalı ağır 32-pounder top)
+  // Top sıralarında düz hat + kıçtaki son 2 topu kıç kıvrımına orantılı gömme
+  const salTop = s => R(sal(s), 5.18 + .42 * (s - .46), .65);
+  const kicMakyaj = (i, x0, adim) => {
+    const w = i === 0 ? 1 : i === 1 ? .42 : 0;
+    const x = x0 + i * adim + w * (i === 0 ? .58 : .22);
+    return { x, gomZ: w * .10, geriEk: w * .44, boyC: 1 - w * .14, rC: 1 - w * .08 };
+  };
+
+  // 1. SIRA (EN ALT — 9 zırhlı kare-demir kasalı ağır 32-pounder top)
   for (let i = 0; i < 9; i++) {
-    const x = -8.7 + i * 2.06, y0 = sal(sBul(x, 1.4)) - 3.65;
-    const [p, ya] = aaaLombar(sBul(x, y0), y0, .44, .41, 'ahsap');
-    topYap(p, ya, .74, .34, 1.72, 14, 11);
+    const m = kicMakyaj(i, -8.7, 2.06);
+    const y0 = salTop(sBul(m.x, 1.4)) - 3.65;
+    const [p, ya] = aaaLombar(sBul(m.x, y0), y0, .44 * m.rC, .41 * m.rC, 'ahsap', m.gomZ);
+    topYap(p, ya, .74 + m.geriEk, .34 * m.rC, 1.72 * m.boyC, 14, 11);
   }
-  // 2. SIRA (ORTA — Arduvaz Çelik Zırh Bataryası: 9 perçinli çelik kasalı ağır top — baş kurukafasına çarpmadan temiz biter)
+  // 2. SIRA (ORTA — 9 perçinli çelik kasalı ağır top)
   for (let i = 0; i < 9; i++) {
-    const x = -8.4 + i * 2.02, y0 = sal(sBul(x, 3.0)) - 2.08;
-    const [p, ya] = aaaLombar(sBul(x, y0), y0, .45, .42, 'celik');
-    topYap(p, ya, .72, .36, 1.80, 14, 11);
+    const m = kicMakyaj(i, -8.4, 2.02);
+    const y0 = salTop(sBul(m.x, 3.0)) - 2.08;
+    const [p, ya] = aaaLombar(sBul(m.x, y0), y0, .45 * m.rC, .42 * m.rC, 'celik', m.gomZ);
+    topYap(p, ya, .72 + m.geriEk, .36 * m.rC, 1.80 * m.boyC, 14, 11);
   }
-  // 3. SIRA (ÜST — Barok Altın Bel Bataryası: 6 altın taçlı kudretli üst top)
+  // 3. SIRA (ÜST — 6 üst batarya topu)
   for (let i = 0; i < 6; i++) {
-    const x = -4.6 + i * 2.10, y0 = sal(sBul(x, 4.4)) - .72;
-    const [p, ya] = aaaLombar(sBul(x, y0), y0, .39, .36, 'altin');
+    const x = -4.6 + i * 2.10, y0 = salTop(sBul(x, 4.4)) - .72;
+    const [p, ya] = aaaLombar(sBul(x, y0), y0, .39, .36, 'altin', 0);
     topYap(p, ya, .66, .32, 1.62, 14, 11);
   }
 
@@ -1203,8 +1216,9 @@ function kur(id) {
       return g;
     });
     geo[k] = mergeGeometries(temiz, false);
+    geo[k].scale(GOVDE_OLCEK, GOVDE_OLCEK, GOVDE_OLCEK);
   }
-  return { geo, uclar };
+  return { geo, uclar: uclar.map(([x, y, z]) => [x * GOVDE_OLCEK, y * GOVDE_OLCEK, z * GOVDE_OLCEK]) };
 }
 
 export function kraliyetKalyonuGovde(bitis = 'kraliyet') {
@@ -1217,14 +1231,17 @@ export function kraliyetKalyonuGovde(bitis = 'kraliyet') {
     o.name = k;
     grup.add(o);
   }
-  const kutu = new THREE.Box3(V(xKic(6.2) - 1.2, TABAN, -YARI_EN), V(16.6, 11.0, YARI_EN));
-  const sGuv = x => sBul(x, 4.4);
+  const kutu = new THREE.Box3(
+    V((xKic(6.2) - 1.2) * GOVDE_OLCEK, TABAN * GOVDE_OLCEK, -YARI_EN * GOVDE_OLCEK),
+    V(16.6 * GOVDE_OLCEK, 11.0 * GOVDE_OLCEK, YARI_EN * GOVDE_OLCEK)
+  );
+  const sGuv = x => sBul(x / GOVDE_OLCEK, 4.4);
   return {
     grup, uclar,
     olcu: {
       kutu,
-      guverte: x => guverteY(kis(sGuv(x), .01, .96)),
-      borda: x => { const s = kis(sGuv(x), .004, .98), y = kupeste(s); return { z: yariEn(s, y), y: y + .12 }; }
+      guverte: x => guverteY(kis(sGuv(x), .01, .96)) * GOVDE_OLCEK,
+      borda: x => { const s = kis(sGuv(x), .004, .98), y = kupeste(s); return { z: yariEn(s, y) * GOVDE_OLCEK, y: (y + .12) * GOVDE_OLCEK }; }
     }
   };
 }
