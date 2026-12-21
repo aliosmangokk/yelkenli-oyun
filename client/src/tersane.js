@@ -150,8 +150,8 @@ export function profilKur({ bildir, sesSeviye }) {
       if (typeof p.barutAktif !== 'boolean') p.barutAktif = false;
       if ((p.cephane.barut || 0) <= 0) p.barutAktif = false;
       if (!Array.isArray(p.sahipGemiler) || !p.sahipGemiler.length) p.sahipGemiler = ['korvet'];
-      // Klasik Şalopa kaldırıldı: eski kayıtlar otomatik Hızlı Korvet'e taşınır; V2 deneme gemileri Elit Gemi V2'ye
-      const gemiTasi = id => id === 'salopa' ? 'korvet' : id?.startsWith?.('elit_gemi_v2_') ? 'elit_gemi_v2' : id;
+      // Klasik Şalopa → Hızlı Korvet, Ağır Briç → Savaş Kalyonu, V2 deneme gemileri → Büyük Fırkateyn
+      const gemiTasi = id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id?.startsWith?.('elit_gemi_v2_') ? 'elit_gemi_v2' : id;
       p.sahipGemiler = [...new Set(p.sahipGemiler.map(gemiTasi))];
       if (!p.sahipGemiler.includes('korvet')) p.sahipGemiler.unshift('korvet');
       if (!p.yeniGorulmemis || typeof p.yeniGorulmemis !== 'object') p.yeniGorulmemis = { toplar: [], gemiler: [], yelkenler: [] };
@@ -820,11 +820,11 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     icerik.classList.toggle('ter-v3-split', v3SplitMi);
 
     if (sekme === 'gemiler') {
-      // Tersane Filosu (Özel & Kuzey tasarımları Market'ten kaldırıldı; Ana Elit Gemi: Büyük Fırkateyn ★)
-      const ANA_FILO_ID = ['korvet', 'agir_bric', 'kalyon', 'elit_gemi', 'elit_gemi_v2'];
+      // Tersane Filosu (4 ana basamak: Hızlı Korvet → Savaş Kalyonu → Fırkateyn → Büyük Fırkateyn ★)
+      const ANA_FILO_ID = ['korvet', 'kalyon', 'elit_gemi', 'elit_gemi_v2'];
       const liste = ANA_FILO_ID.map(id => GEMI_MODELLERI.find(m => m.id === id)).filter(Boolean);
-      const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli;
-      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id));
+      const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli === 'agir_bric' ? 'kalyon' : v.gemiModeli;
+      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
       const mevcutModel = GEMI_MODELLERI.find(m => m.id === aktifGemiId) || liste[0];
       if (!seciliGemiId || !liste.some(m => m.id === seciliGemiId)) {
         seciliGemiId = liste.some(m => m.id === aktifGemiId) ? aktifGemiId : liste[0]?.id;
@@ -916,8 +916,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
             <div class="m3-vitrin-sahne gemi-canli-kutu">
               <span class="m3-vitrin-nadir">${g.sinif}</span>
               ${gImg ? `<img class="gemi-canli-yedek" src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
-              <canvas id="ter-gemi-canli-cv" class="gemi-canli-cv" width="840" height="525"></canvas>
-              <span class="gemi-360-ipucu">↻ 360° Sürükle</span>
             </div>
             <div class="m3-vitrin-baslik">
               <h2>${g.ad}${g.anaElit ? ' <span class="m3-elit-yildiz">★</span>' : ''}</h2>
@@ -972,40 +970,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ciz();
       }));
 
-      // Seçili gemi için canlı 360° 3D inceleme tuvali (sürükle döndür, tekerlekle yakınlaştır, çift tık sıfırla)
-      const canliCv = icerik.querySelector('#ter-gemi-canli-cv');
-      if (canliCv && gemiCanliCiz && g) {
-        let yat = -34, yuk = 19, yakin = 1, surukle = false, sx = 0, sy = 0;
-        const tazele = () => {
-          canliCv.classList.add('aktif');
-          gemiCanliCiz(canliCv, g, { yatDeg: yat, yukDeg: yuk, yakin });
-        };
-        canliCv.addEventListener('pointerdown', e => {
-          surukle = true; sx = e.clientX; sy = e.clientY;
-          canliCv.setPointerCapture?.(e.pointerId);
-          tazele();
-        });
-        canliCv.addEventListener('pointermove', e => {
-          if (!surukle) return;
-          const dx = e.clientX - sx, dy = e.clientY - sy;
-          sx = e.clientX; sy = e.clientY;
-          yat = (yat - dx * 0.6) % 360;
-          yuk = Math.max(10, Math.min(50, yuk + dy * 0.36));
-          tazele();
-        });
-        const birak = () => { surukle = false; };
-        canliCv.addEventListener('pointerup', birak);
-        canliCv.addEventListener('pointercancel', birak);
-        canliCv.addEventListener('wheel', e => {
-          e.preventDefault();
-          yakin = Math.max(0.82, Math.min(1.45, yakin - Math.sign(e.deltaY) * 0.08));
-          tazele();
-        }, { passive: false });
-        canliCv.addEventListener('dblclick', () => {
-          yat = -34; yuk = 19; yakin = 1;
-          tazele();
-        });
-      }
+      // Sabit kilitli açı (GEMI_ACI): vitrin doğrudan yüksek çözünürlüklü Obsidyen Vitrin portresini gösterir.
     } else if (sekme === 'guverte') {
       const guv = guverteBonusHesapla(v.guverteler);
       const canlar = guverteCanlariDuzelt(guv.duzeltilmis, v.guverteCanlar);
@@ -1697,7 +1662,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const net = para === 'sikke' ? f : profil.marketFiyat(f);
         return `${net.toLocaleString('tr-TR')} ${para === 'inci' ? 'İnci' : para === 'sikke' ? 'Sikke' : 'Altın'}`;
       };
-      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id));
+      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
       const ana = GEMI_MODELLERI.filter(m => !m.koleksiyon && !m.kuzeyOzel);
       const siradaki = ana.find(m => !sahipSet.has(m.id) && !m.bossDrop) || ana[ana.length - 1];
       const topSv = TOP_SEVIYELER[TOP_SEVIYELER.length - 1];

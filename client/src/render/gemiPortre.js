@@ -1,107 +1,139 @@
 import * as THREE from 'three';
-import { denizKur } from './deniz.js';
-import { GUNES } from './sahne.js';
 import { GOVDE_TIPLERI, glbSahneAl, yelkenGorselleriHazir } from './gemi.js';
 import { kalyonDokuHazir } from './kraliyetKalyonu.js';
 
-// AAA Fırtına Güvertesi 3D Gemi Stüdyosu:
-// - 2× Supersampling (SSAA) ile jilet keskinliğinde direk/halat/yelken kenarları (WebGL1/2 %100 uyumlu)
-// - 19° kahraman 3/4 yan açı (pruva heykeli, top yuvaları, gövde eğrisi ve yelkenler birlikte parlar)
-// - Atmosferik ufuk gökyüzü kubbesi + 3 noktalı sinematik ışık + gerçek deniz gölgesi
+// AAA Obsidyen Vitrin 3D Gemi Stüdyosu (Sabit Ortografik Açı):
+// - Kilitli sabit açı: GEMI_ACI = { azimut: 125.0, egim: 5.0, gorus: 50.0, hedefY: 22.0, dir: [0.816, 0.087, -0.571] }
+// - Tüm gemiler (Korvet, Kalyon, Fırkateyn, Büyük Fırkateyn, Paladin, Özel Koleksiyon…) aynı sabit ortografik açıda
+//   ve aynı çerçeve doluluğunda, sıfır perspektif yamulmasıyla çekilir
+// - Gürültüsüz, göz yormayan Obsidyen Vitrin & yumuşak tema halesi arka planı (sıfır deniz shader yükü)
+// - 2× Supersampling (SSAA) ile jilet keskinliğinde direk/halat/yelken kenarları
 // - GLB ve yelken dokuları tamamen yüklenmeden çekim yapmaz (sıfır kırık/boş kart)
-// - Gemim ve Market detay panelinde fareyle 360° döndürülebilir canlı önizleme
+export const GEMI_ACI = Object.freeze({
+  azimut: 125.0,
+  egim: 5.0,
+  gorus: 50.0,
+  hedefY: 22.0,
+  dir: [0.816, 0.087, -0.571]
+});
+
 export function portreKur(R, anaGrup, hedefCanvas) {
   const W = hedefCanvas?.width || 560, H = hedefCanvas?.height || 440;
   // 2× SSAA iç çözünürlük (yüksek keskinlik, WebGL readPixels %100 güvenli)
   const SW = Math.min(1120, W * 2), SH = Math.min(880, H * 2);
-  // Katalog kartları: 1280×800 SSAA → 640×400 (16:10) net WebP/JPEG çıktı
-  const KSW = 1280, KSH = 800;
-  const KW = 640, KH = 400;
+  // Katalog kartları: 1536×960 SSAA → 768×480 (16:10) jilet keskinliğinde WebP/JPEG çıktı
+  const KSW = 1536, KSH = 960;
+  const KW = 768, KH = 480;
 
   const rtOpt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat };
   const rt = new THREE.WebGLRenderTarget(SW, SH, rtOpt);
   const rtK = new THREE.WebGLRenderTarget(KSW, KSH, rtOpt);
 
   const sahne = new THREE.Scene();
-  sahne.background = new THREE.Color(0x091f2c);
-  sahne.fog = new THREE.FogExp2(0x102e3e, 0.00145);
+  sahne.background = null;
 
-  // Atmosferik Fırtına Güvertesi Gökyüzü Kubbesi (derin okyanus üst + altın ufuk parıltısı)
-  const gokMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: {
-      uUst: { value: new THREE.Color(0x05131d) },
-      uOrta: { value: new THREE.Color(0x0f3246) },
-      uUfuk: { value: new THREE.Color(0x285468) },
-      uParilti: { value: new THREE.Color(0xe9bc72) },
-      uGunesYon: { value: new THREE.Vector3(-0.62, 0.24, -0.74).normalize() }
-    },
-    vertexShader: `
-      varying vec3 vYon;
-      void main() {
-        vYon = normalize(position);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uUst, uOrta, uUfuk, uParilti, uGunesYon;
-      varying vec3 vYon;
-      void main() {
-        vec3 d = normalize(vYon);
-        float h = clamp(d.y * 1.45, 0.0, 1.0);
-        vec3 col = mix(uUfuk, uOrta, smoothstep(0.0, 0.28, h));
-        col = mix(col, uUst, smoothstep(0.24, 0.85, h));
-        float ufukBant = exp(-abs(d.y - 0.02) * 14.0);
-        col += uParilti * ufukBant * 0.22;
-        float gDot = max(dot(d, uGunesYon), 0.0);
-        col += uParilti * pow(gDot, 10.0) * 0.30;
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `
-  });
-  const gokKubbe = new THREE.Mesh(new THREE.SphereGeometry(620, 24, 16), gokMat);
-  sahne.add(gokKubbe);
-
-  // 3 Noktalı AAA Deniz Stüdyosu Işıklandırması
-  const hemi = new THREE.HemisphereLight(0xeef7ff, 0x1a485e, 1.02 * Math.PI);
+  // Patlamasız, tok yelken renkleri ve net gövde silueti veren AAA Stüdyo 3-Noktalı Işık
+  const hemi = new THREE.HemisphereLight(0xeef6ff, 0x1a3b4c, 0.78 * Math.PI);
   sahne.add(hemi);
 
-  const gunes = new THREE.DirectionalLight(0xfff2d6, 1.72 * Math.PI);
+  const gunes = new THREE.DirectionalLight(0xfff2d8, 0.92 * Math.PI);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(1024, 1024);
   Object.assign(gunes.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 210 });
   gunes.shadow.bias = -0.00035;
   gunes.shadow.normalBias = 0.028;
-  gunes.position.copy(GUNES).multiplyScalar(82);
+  gunes.position.set(0.24, 0.88, -0.41).normalize().multiplyScalar(92);
   gunes.target.position.set(0, 0, 0);
   sahne.add(gunes, gunes.target);
 
-  // Sıcak altın kenar (rim) ışığı: koyu abanoz ve zırhlı gövdeleri denizden jilet gibi ayırır
-  const kenarAltin = new THREE.DirectionalLight(0xffd088, 1.28 * Math.PI);
-  kenarAltin.position.set(-68, 28, -58);
+  // Sıcak altın kenar (rim) ışığı: koyu abanoz ve zırhlı gövdeleri obsidyen vitrinden jilet gibi ayırır
+  const kenarAltin = new THREE.DirectionalLight(0xffd796, 0.44 * Math.PI);
+  kenarAltin.position.set(-54, 24, 56);
   sahne.add(kenarAltin);
 
-  // Serin turkuaz deniz sekme (fill) ışığı: gölge taraftaki top yuvaları ve oymaları okunur kılar
-  const denizDolgu = new THREE.DirectionalLight(0x6ad0f2, 0.56 * Math.PI);
-  denizDolgu.position.set(52, 14, 62);
-  sahne.add(denizDolgu);
+  // Çok hafif serin dolgu: gölge taraftaki top yuvaları ve oymaları okunur kılar
+  const serinDolgu = new THREE.DirectionalLight(0x78c8e8, 0.24 * Math.PI);
+  serinDolgu.position.set(48, 12, 54);
+  sahne.add(serinDolgu);
 
-  // Gerçek oyun içi deniz shader'ı + su gölgesi
-  const deniz = denizKur(sahne);
+  // Şeffaf zeminde yalnızca yumuşak gövde gölgesi
+  const golgeZemin = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 180),
+    new THREE.ShadowMaterial({ color: 0x000000, opacity: 0.42 })
+  );
+  golgeZemin.rotation.x = -Math.PI / 2;
+  golgeZemin.position.y = 0.25;
+  golgeZemin.receiveShadow = true;
+  sahne.add(golgeZemin);
 
-  // Varsayılan Kahraman 3/4 Açısı: 19° yükselme, -34° yatay (pruva sol-öne heybetle uzanır)
-  const VARS_YUK = 19;
-  const VARS_YAT = -34;
-  const cam = new THREE.PerspectiveCamera(25, 1, 0.5, 1400);
-  const cekimYon = new THREE.Vector3();
-  const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), kose = new THREE.Vector3();
+  // Kilitli Sabit Ortografik Kamera Eksenleri: GEMI_ACI.dir = [0.816, 0.087, -0.571]
+  const SABIT_YON = new THREE.Vector3(...GEMI_ACI.dir).normalize();
+  const SABIT_ILERI = SABIT_YON.clone().negate();
+  const SABIT_SAG = new THREE.Vector3().crossVectors(SABIT_ILERI, new THREE.Vector3(0, 1, 0)).normalize();
+  const SABIT_UST = new THREE.Vector3().crossVectors(SABIT_SAG, SABIT_ILERI).normalize();
+
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1400);
+  const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), hedef = new THREE.Vector3();
   const noktalar = [];
+  const eskiClear = new THREE.Color();
 
   const ssCv = document.createElement('canvas');
   const ssCtx = ssCv.getContext('2d');
   let ssImg = null, ssW = 0, ssH = 0;
+
+  function hexToRgba(hex, alpha) {
+    const h = String(hex || '#8cc8e6').replace('#', '').trim();
+    const tam = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const n = parseInt(tam, 16);
+    if (Number.isNaN(n)) return `rgba(140,200,230,${alpha})`;
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+  }
+
+  // Göz yormayan Obsidyen Vitrin & yumuşak tema halesi arka planı
+  function obsidyenZeminCiz(ctx, w, h, renkKod = '#8cc8e6') {
+    ctx.fillStyle = '#05070b';
+    ctx.fillRect(0, 0, w, h);
+
+    // 1) Koyu obsidyen-lacivert radyal derinlik
+    const rBaz = Math.max(w, h) * 0.72;
+    const baz = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, rBaz);
+    baz.addColorStop(0, '#121822');
+    baz.addColorStop(0.58, '#090d14');
+    baz.addColorStop(1, '#05070b');
+    ctx.fillStyle = baz;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2) Geminin tema renginde çok kısık, göz yormayan atmosferik arka hale
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.47);
+    ctx.scale(1.08, 0.96);
+    const hale = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.min(w, h) * 0.54);
+    hale.addColorStop(0, hexToRgba(renkKod, 0.17));
+    hale.addColorStop(0.62, hexToRgba(renkKod, 0.05));
+    hale.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hale;
+    ctx.fillRect(-w, -h, w * 2, h * 2);
+    ctx.restore();
+
+    // 3) Alt vitrin yüzeyinde çok hafif yatay yansıma parıltısı
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.76);
+    ctx.scale(1.35, 0.28);
+    const yansima = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.34);
+    yansima.addColorStop(0, hexToRgba(renkKod, 0.11));
+    yansima.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = yansima;
+    ctx.fillRect(-w, -h, w * 2, h * 2);
+    ctx.restore();
+
+    // 4) İnce üst ışık + yumuşak alt derinlik geçişi
+    const dikey = ctx.createLinearGradient(0, 0, 0, h);
+    dikey.addColorStop(0, 'rgba(255,255,255,0.025)');
+    dikey.addColorStop(0.32, 'rgba(0,0,0,0)');
+    dikey.addColorStop(1, 'rgba(0,0,0,0.40)');
+    ctx.fillStyle = dikey;
+    ctx.fillRect(0, 0, w, h);
+  }
 
   function gorunurKutu(kok) {
     kutu.makeEmpty();
@@ -134,50 +166,62 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     return kutu;
   }
 
-  function kadrajla(asp, yukDeg = VARS_YUK, yatDeg = VARS_YAT, doluluk = 0.85, yakin = 1) {
-    cam.aspect = asp;
-    cam.updateProjectionMatrix();
-    const yuk = THREE.MathUtils.degToRad(Math.max(9, Math.min(54, yukDeg)));
-    const yat = THREE.MathUtils.degToRad(yatDeg);
-    cekimYon.set(Math.cos(yuk) * Math.cos(yat), Math.sin(yuk), Math.cos(yuk) * Math.sin(yat)).normalize();
-
-    const hedef = kutu.getCenter(new THREE.Vector3());
-    let mesafe = Math.max(18, kutu.getSize(kose).length() * 2.1);
-    const PAY_X = Math.min(0.92, doluluk + 0.03);
-    const PAY_Y = Math.min(0.88, doluluk);
-
-    for (let i = 0; i < 5; i++) {
-      cam.position.copy(hedef).addScaledVector(cekimYon, mesafe);
-      cam.lookAt(hedef);
-      cam.updateMatrixWorld(true);
-      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-      for (let j = 0; j < noktalar.length; j++) {
-        kose.copy(noktalar[j]).project(cam);
-        if (kose.x < minX) minX = kose.x;
-        if (kose.x > maxX) maxX = kose.x;
-        if (kose.y < minY) minY = kose.y;
-        if (kose.y > maxY) maxY = kose.y;
-      }
-      const sag = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-      const ust = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-      const yariY = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * mesafe;
-      const yariX = yariY * asp;
-      // Hafif aşağı optik oturma (-0.025) → gemi su çizgisinde sağlam durur, bayrak tepesi nefes alır
-      hedef.addScaledVector(sag, ((minX + maxX) / 2) * yariX);
-      hedef.addScaledVector(ust, ((minY + maxY) / 2 + 0.025) * yariY);
-      const oranX = ((maxX - minX) / 2) / PAY_X;
-      const oranY = ((maxY - minY) / 2) / PAY_Y;
-      mesafe *= Math.max(oranX, oranY, 0.25);
+  // Analitik ortografik kadraj: her gemiyi aynı sabit açıda (GEMI_ACI.dir) ve aynı tutarlı çerçeve oranında oturtur
+  function kadrajla(asp) {
+    let minS = 1e9, maxS = -1e9, minU = 1e9, maxU = -1e9, minD = 1e9, maxD = -1e9;
+    for (let i = 0; i < noktalar.length; i++) {
+      const p = noktalar[i];
+      const s = p.dot(SABIT_SAG);
+      const u = p.dot(SABIT_UST);
+      const d = p.dot(SABIT_YON);
+      if (s < minS) minS = s;
+      if (s > maxS) maxS = s;
+      if (u < minU) minU = u;
+      if (u > maxU) maxU = u;
+      if (d < minD) minD = d;
+      if (d > maxD) maxD = d;
     }
-    mesafe = Math.max(12, mesafe / Math.max(0.65, Math.min(1.6, yakin)));
-    cam.position.copy(hedef).addScaledVector(cekimYon, mesafe);
+    if (minS > maxS) {
+      // Yedek güvenlik (boş mesh durumunda GEMI_ACI varsayılanı)
+      const g = GEMI_ACI.gorus;
+      cam.left = -g * asp / 2; cam.right = g * asp / 2;
+      cam.top = g / 2; cam.bottom = -g / 2;
+      cam.updateProjectionMatrix();
+      hedef.set(1.2, GEMI_ACI.hedefY, 0);
+      cam.position.copy(hedef).addScaledVector(SABIT_YON, 420);
+      cam.lookAt(hedef);
+      return;
+    }
+
+    const en = Math.max(1, maxS - minS);
+    const boy = Math.max(1, maxU - minU);
+    // GEMI_ACI { gorus: 50.0, hedefY: 22.0 } oranıyla birebir eşleşen tutarlı doluluk:
+    // dikeyde %82, yatayda en fazla %86 → hiçbir gemi ne küçücük kalır ne kenarlardan taşar
+    const gorus = Math.max(boy / 0.82, (en / asp) / 0.86);
+
+    const merkezS = (minS + maxS) / 2;
+    const merkezU = (minU + maxU) / 2 + boy * 0.025;
+    const merkezD = (minD + maxD) / 2;
+
+    hedef
+      .copy(SABIT_SAG).multiplyScalar(merkezS)
+      .addScaledVector(SABIT_UST, merkezU)
+      .addScaledVector(SABIT_YON, merkezD);
+
+    cam.left = -gorus * asp / 2;
+    cam.right = gorus * asp / 2;
+    cam.top = gorus / 2;
+    cam.bottom = -gorus / 2;
+    cam.updateProjectionMatrix();
+
+    cam.position.copy(hedef).addScaledVector(SABIT_YON, 420);
     cam.lookAt(hedef);
-    gokKubbe.position.copy(cam.position);
   }
 
   const tampon = new Uint8Array(SW * SH * 4);
   const tamponK = new Uint8Array(KSW * KSH * 4);
   const g2d = hedefCanvas?.getContext('2d');
+  if (hedefCanvas) hedefCanvas.style.cursor = 'default';
 
   function cizKare(hedefCtx, outW, outH, hedefRT, buf, rtW, rtH, o = {}) {
     if (!anaGrup || !hedefCtx) return;
@@ -189,25 +233,25 @@ export function portreKur(R, anaGrup, hedefCanvas) {
 
     sahne.add(anaGrup);
     anaGrup.visible = true;
-    anaGrup.position.set(0, 0.28, 0);
+    anaGrup.position.set(0, 0.25, 0);
     anaGrup.rotation.set(0, 0, 0);
     anaGrup.scale.setScalar(1);
 
     gorunurKutu(anaGrup);
-    kadrajla(
-      outW / outH,
-      o.yukDeg ?? VARS_YUK,
-      o.yatDeg ?? VARS_YAT,
-      o.doluluk ?? 0.85,
-      o.yakin ?? 1
-    );
-    deniz.guncelle(o.zaman ?? 4.2, cam, 0, 0, 320, 520);
+    kadrajla(outW / outH);
 
     const eskiRT = R.getRenderTarget();
+    R.getClearColor(eskiClear);
+    const eskiAlpha = R.getClearAlpha();
+
     R.setRenderTarget(hedefRT);
+    R.setClearColor(0x000000, 0);
     R.clear(true, true, true);
+    R.shadowMap.needsUpdate = true;
     R.render(sahne, cam);
     R.readRenderTargetPixels(hedefRT, 0, 0, rtW, rtH, buf);
+
+    R.setClearColor(eskiClear, eskiAlpha);
     R.setRenderTarget(eskiRT);
 
     if (eskiParent) eskiParent.add(anaGrup);
@@ -230,73 +274,38 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     }
     ssCtx.putImageData(ssImg, 0, 0);
 
-    // 2× SSAA yumuşak küçültme + dengeli sinematik kontrast (çamurlaştırmadan parlak detay)
+    // 1) Göz yormayan Obsidyen Vitrin arka planı
     hedefCtx.save();
+    hedefCtx.clearRect(0, 0, outW, outH);
+    obsidyenZeminCiz(hedefCtx, outW, outH, o.renkKod || '#8cc8e6');
+
+    // 2) 2× SSAA şeffaf gemi + yumuşak zemin temas gölgesi
     hedefCtx.imageSmoothingEnabled = true;
     hedefCtx.imageSmoothingQuality = 'high';
-    hedefCtx.clearRect(0, 0, outW, outH);
-    hedefCtx.filter = 'contrast(1.07) saturate(1.12) brightness(1.04)';
+    hedefCtx.filter = 'drop-shadow(0 10px 14px rgba(0,0,0,0.58)) contrast(1.04) saturate(1.06)';
     hedefCtx.drawImage(ssCv, 0, 0, rtW, rtH, 0, 0, outW, outH);
     hedefCtx.filter = 'none';
 
-    // Çok hafif sinematik kenar derinliği (gemi gövdesini karartmadan çerçeveler)
-    const gr = hedefCtx.createRadialGradient(outW * 0.5, outH * 0.46, outH * 0.38, outW * 0.5, outH * 0.5, outW * 0.72);
+    // 3) Kenarlarda çok hafif vitrin derinliği
+    const gr = hedefCtx.createRadialGradient(outW * 0.5, outH * 0.48, outH * 0.42, outW * 0.5, outH * 0.5, outW * 0.72);
     gr.addColorStop(0, 'rgba(0,0,0,0)');
-    gr.addColorStop(1, 'rgba(3,11,18,0.36)');
+    gr.addColorStop(1, 'rgba(3,5,9,0.34)');
     hedefCtx.fillStyle = gr;
     hedefCtx.fillRect(0, 0, outW, outH);
     hedefCtx.restore();
   }
 
-  // Etkileşimli 360° kamera durumu (Gemim portre tuvali için)
-  let portreYat = VARS_YAT;
-  let portreYuk = VARS_YUK;
-  let portreYakin = 1;
   let sonPortreOpt = {};
-
+  let portreRaf = 0;
   function guncelle(o) {
     if (o) sonPortreOpt = { ...o };
-    cizKare(g2d, W, H, rt, tampon, SW, SH, {
-      zaman: 4.2,
-      yukDeg: portreYuk,
-      yatDeg: portreYat,
-      yakin: portreYakin,
-      ...sonPortreOpt
-    });
-  }
-
-  // Gemim tuvalinde doğrudan 360° sürükleme + yakınlaştırma + çift tıkla sıfırlama (rAF sınırlı → 0 readPixels taşması)
-  if (hedefCanvas) {
-    let surukle = false, sonX = 0, sonY = 0, portreRaf = 0;
-    const zamanlaGuncelle = () => {
-      if (portreRaf) return;
-      portreRaf = requestAnimationFrame(() => { portreRaf = 0; guncelle(); });
-    };
-    hedefCanvas.style.cursor = 'grab';
-    hedefCanvas.addEventListener('pointerdown', e => {
-      surukle = true; sonX = e.clientX; sonY = e.clientY;
-      hedefCanvas.style.cursor = 'grabbing';
-      hedefCanvas.setPointerCapture?.(e.pointerId);
-    });
-    hedefCanvas.addEventListener('pointermove', e => {
-      if (!surukle) return;
-      const dx = e.clientX - sonX, dy = e.clientY - sonY;
-      sonX = e.clientX; sonY = e.clientY;
-      portreYat = (portreYat - dx * 0.55) % 360;
-      portreYuk = Math.max(10, Math.min(50, portreYuk + dy * 0.35));
-      zamanlaGuncelle();
-    });
-    const birak = () => { surukle = false; hedefCanvas.style.cursor = 'grab'; };
-    hedefCanvas.addEventListener('pointerup', birak);
-    hedefCanvas.addEventListener('pointercancel', birak);
-    hedefCanvas.addEventListener('wheel', e => {
-      e.preventDefault();
-      portreYakin = Math.max(0.82, Math.min(1.42, portreYakin - Math.sign(e.deltaY) * 0.08));
-      zamanlaGuncelle();
-    }, { passive: false });
-    hedefCanvas.addEventListener('dblclick', () => {
-      portreYat = VARS_YAT; portreYuk = VARS_YUK; portreYakin = 1;
-      zamanlaGuncelle();
+    if (portreRaf) return;
+    portreRaf = requestAnimationFrame(() => {
+      portreRaf = 0;
+      cizKare(g2d, W, H, rt, tampon, SW, SH, {
+        renkKod: '#d8b268',
+        ...sonPortreOpt
+      });
     });
   }
 
@@ -317,7 +326,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     catch { return false; }
   })();
 
-  function modelStilHazirla(m, idx = 0) {
+  function modelStilHazirla(m) {
     const dna = m.armaDna ? { ...m.armaDna, govdeUzunluk: m.govdeUzunluk || m.armaDna.govdeUzunluk || 1 } : null;
     const gt = dna?.govdeTip ? GOVDE_TIPLERI.find(g => g.id === dna.govdeTip) : null;
     const boya = m.boya || dna?.boya || gt?.boya || SADE_KAHVE_BOYA;
@@ -337,10 +346,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       dna,
       boya,
       yelken,
-      zaman: 3.6 + idx * 1.45,
-      yukDeg: 19,
-      yatDeg: -34,
-      doluluk: 0.86
+      renkKod: m.renkKod || '#8cc8e6'
     };
   }
 
@@ -349,25 +355,20 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     armaDegisCb?.(st.dna || null);
     gemiBoyaCb?.(st.boya, st.yelken);
     cizKare(tCtx, KW, KH, rtK, tamponK, KSW, KSH, st);
-    katalog[m.id] = webpOk ? tmpCv.toDataURL('image/webp', 0.90) : tmpCv.toDataURL('image/jpeg', 0.90);
+    katalog[m.id] = webpOk ? tmpCv.toDataURL('image/webp', 0.92) : tmpCv.toDataURL('image/jpeg', 0.92);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
   }
 
-  // Dışarıdaki herhangi bir tuvale (örn. Market / Tüccar canlı 360° gemi vitrini) istenen modeli anlık çizer
-  function canliModelCiz(tuval, m, gemiBoyaCb, armaDegisCb, kamera = {}) {
+  // Dışarıdaki herhangi bir tuvale de aynı sabit açıyla çizer
+  function canliModelCiz(tuval, m, gemiBoyaCb, armaDegisCb) {
     if (!tuval || !m) return;
     const ctx = tuval.getContext('2d');
     if (!ctx) return;
     const st = modelStilHazirla(m, 0);
     armaDegisCb?.(st.dna || null);
     gemiBoyaCb?.(st.boya, st.yelken);
-    cizKare(ctx, tuval.width, tuval.height, rtK, tamponK, KSW, KSH, {
-      ...st,
-      yukDeg: kamera.yukDeg ?? st.yukDeg,
-      yatDeg: kamera.yatDeg ?? st.yatDeg,
-      yakin: kamera.yakin ?? 1
-    });
+    cizKare(ctx, tuval.width, tuval.height, rtK, tamponK, KSW, KSH, st);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
   }

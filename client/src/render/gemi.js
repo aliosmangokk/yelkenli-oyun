@@ -119,6 +119,9 @@ export function glbGovdeHazirDinle(fn) { if (typeof fn === 'function') glbDinley
 
 const GLB_TEMA_BOYALAR = {
   ...Object.fromEntries(Object.entries(AILE_GORUNUM).map(([id, g]) => [id, g.glbBoya])),
+  korvet_ahsap:    { bitis: 'eskitme', govde: '#7a5434', guverte: '#8f6a46', serit: '#583c24', susleme: '#66482d', direk: '#4e341f' },
+  kalyon_mese:     { bitis: 'eskitme', govde: '#5c3a20', guverte: '#724e30', serit: '#3e2716', susleme: '#593c24', direk: '#3b2515' },
+  firkateyn_celik: { bitis: 'eskitme', govde: '#452b19', guverte: '#5a3b24', serit: '#2f1f14', susleme: '#6c5033', direk: '#2c1c11' },
   donmus_amiral: { bitis: 'zirhli', govde: '#1c2329', guverte: '#323c45', serit: '#8eb2c6', susleme: '#cce4f0' },
   kraliyet:  { bitis: 'lake',    govde: '#2a221d', guverte: '#5a3d24', serit: '#f0c654', susleme: '#ffe078' },
   altin_kartal: { bitis: 'lake', govde: '#ad8310', guverte: '#2b241d', serit: '#000000', susleme: '#000000', direk: '#111111' },
