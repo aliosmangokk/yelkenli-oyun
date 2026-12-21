@@ -3,6 +3,9 @@
 import { kraliyetKalyonuGovde, KALYON_BITISLER } from './kraliyetKalyonuGovde.js';
 import { kraliyetKalyonuArma, kalyonYelkenGiydir, kalyonFlamaDalga } from './kraliyetKalyonuArma.js';
 import { grafikAyarAl } from './grafikProfil.js';
+import { kalipDokuHazir } from './gemiKalip.js';
+import { gizliSil } from './buyukFirkateyn.js';
+import { GIZLI, GIZLI_ULTRA } from './kraliyetKalyonuGizli.js';
 
 // Fotoğraftaki 3 direk × 3 katlı yüksek ve ferah yelken düzeni (alt etek güverteden açıkta, güverte & toplar tamamen görünür!)
 export const KALYON_ARMA = {
@@ -49,7 +52,8 @@ function kalipAl(kimlik = 'kraliyet:tam') {
   if (k) return k;
   const [bitis = 'kraliyet', mod = 'tam'] = kimlik.split(':');
   const b = KALYON_BITISLER[bitis] || KALYON_BITISLER.kraliyet;
-  const g = kraliyetKalyonuGovde(bitis);
+  const ultra = mod !== 'eski', g = kraliyetKalyonuGovde(bitis, ultra);
+  gizliSil(g.grup.children, [], ultra ? GIZLI_ULTRA : GIZLI);
   const armaSec = {
     ...KALYON_ARMA,
     flamaDizisi: mod !== 'flamasiz',
@@ -80,6 +84,9 @@ function kalipAl(kimlik = 'kraliyet:tam') {
 }
 
 export const kalyonGovde = (kimlik = 'kraliyet:tam') => kalipAl(kimlik).govde.clone();
+
+// Market kartı çekilmeden önce kalıp dokularının inmesini bekler
+export function kalyonDokuHazir(kimlik) { kalipAl(kimlik); return kalipDokuHazir(); }
 
 export function kalyonArma(kimlik = 'kraliyet:tam') {
   const k = kalipAl(kimlik).arma, grup = k.grup.clone(), yelkenler = [];

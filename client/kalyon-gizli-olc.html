@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Görünmeyen üçgen ölçümü</title><body>ölçülüyor…<script type="module">
+import * as THREE from 'three';
+import { kraliyetKalyonuGovde } from '/src/render/kraliyetKalyonuGovde.js';
+const ACI = 1000, N = 4096, g = kraliyetKalyonuGovde('kraliyet', true).grup, S = new THREE.Scene(); S.background = new THREE.Color(0); let id = 1;
+for (const m of g.children) {
+  const p = m.geometry.attributes.position, n = p.count / 3, c = new Uint8Array(p.count * 4);
+  for (let i = 0; i < n; i++, id++) for (let k = 0; k < 3; k++) c.set([id & 255, id >> 8 & 255, id >> 16, 255], (i * 3 + k) * 4);
+  const q = new THREE.BufferGeometry(); q.setAttribute('position', p); q.setAttribute('kim', new THREE.BufferAttribute(c, 4, true));
+  S.add(new THREE.Mesh(q, new THREE.ShaderMaterial({ side: m.material.side, vertexShader: 'attribute vec4 kim;flat varying vec4 v;void main(){v=kim;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'flat varying vec4 v;void main(){gl_FragColor=vec4(v.rgb,1.);}' })));
+}
+const R = new THREE.WebGLRenderer({ antialias: false }), rt = new THREE.WebGLRenderTarget(N, N, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), C = new THREE.OrthographicCamera(-16, 16, 16, -16, 1, 200), b = new Uint8Array(N * N * 4), u = new Uint32Array(b.buffer), gor = new Uint8Array(id);
+for (let i = 0; i < ACI; i++) {
+  const y = 1 - (i + .5) / ACI * 2, a = i * 2.399963, k = Math.sqrt(1 - y * y); C.position.set(k * Math.cos(a) * 80, y * 80 + 5, k * Math.sin(a) * 80); C.lookAt(0, 5, 0);
+  R.setRenderTarget(rt); R.render(S, C); R.readRenderTargetPixels(rt, 0, 0, N, N, b); for (let j = 0; j < u.length; j++) gor[u[j] & 0xffffff] = 1;
+  if (i % 50 === 0) { document.body.firstChild.textContent = i; await new Promise(r => setTimeout(r)); }
+}
+const n = id - 1, ms = new Uint8Array(n + 7 >> 3); let sil = 0; for (let i = 0; i < n; i++) if (!gor[i + 1]) { ms[i >> 3] |= 1 << (i & 7); sil++; }
+let s = ''; for (const x of ms) s += String.fromCharCode(x);
+window.SONUC = { ucgen: n, govde: n, sil, maske: btoa(s) }; document.body.firstChild.textContent = 'BITTI ' + n + ' sil ' + sil;
+</script>

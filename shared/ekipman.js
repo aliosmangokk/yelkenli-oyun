@@ -468,7 +468,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Kral Katili Loncası\'nın seçkin Barbaros Avcı Clipper tasarımı: simsiyah zırhlı kanatlı melek 3D gövde, dev Akdeniz Latin yelkenleri ve alevli hançer Suikastçi Sancağı · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
   },
   {
-    id: 'kraliyet_kalyonu', ad: 'Kraliyet Savaş Kalyonu V2', sinif: 'Filo Kaçakçısı · Amiral Kalyonu', koleksiyon: true, sabitGovde: true, filoKacakci: true, gerekSv: 1,
+    id: 'kraliyet_kalyonu', ad: 'Paladin', sinif: 'Filo Kaçakçısı · Amiral Kalyonu', koleksiyon: true, sabitGovde: true, filoKacakci: true, gerekSv: 1,
     para: 'inci', fiyat: 1500, maxHp: 1750, zirh: 10, olcek: 1.22, govdeUzunluk: 1.24,
     solKap: 13, sagKap: 13, onKap: 6, toplamKap: 32,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 6,

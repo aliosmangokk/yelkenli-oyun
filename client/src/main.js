@@ -17,7 +17,7 @@ import {
   aileItibarTemizle, aileItibarGuncelle, aileNpcAtesAcabilirMi, dostKaleSiginakMi, aileCephaneciBonusu
 } from '../../shared/aileler.js';
 import { sahneKur, KAMERA_SAG, KAMERA_YUKARI, KAMERA_YON, SIS } from './render/sahne.js';
-import { grafikProfilAl, grafikProfilAyarla, grafikAyarAl, grafikProfilDinle, COZUNURLUKLER, cozunurlukAl, cozunurlukAyarla } from './render/grafikProfil.js';
+import { grafikProfilAl, grafikAyarAl, grafikProfilDinle, COZUNURLUKLER, cozunurlukAl, cozunurlukAyarla } from './render/grafikProfil.js';
 import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
@@ -3360,7 +3360,7 @@ document.getElementById('adm-kraliyet-kalyonu')?.addEventListener('click', () =>
   ekonomiUiGuncelle(); tersane.ciz(); env.ciz?.(); durumSimdiYolla();
   adminPanel?.classList.remove('acik');
   ses.seviye();
-  ganimetBildir('👑 Admin Test: Kraliyet Savaş Kalyonu denize indirildi (Sv.5 İnci Toplar takılı)!', '#ffd97a');
+  ganimetBildir('👑 Admin Test: Paladin denize indirildi (Sv.5 İnci Toplar takılı)!', '#ffd97a');
 });
 document.getElementById('adm-filo-kacakci')?.addEventListener('click', () => {
   adminPanel?.classList.remove('acik');
@@ -4702,9 +4702,6 @@ const ayOrtam = document.getElementById('ay-ortam'), ayOrtamVal = document.getEl
 const aySesAcik = document.getElementById('ay-ses-acik'), aySesKapali = document.getElementById('ay-ses-kapali');
 const ayKamUzak = document.getElementById('ay-kam-uzak'), ayKamYakin = document.getElementById('ay-kam-yakin');
 const ayFpsSerin = document.getElementById('ay-fps-serin'), ayFpsTam = document.getElementById('ay-fps-tam');
-const ayGrfV42 = document.getElementById('ay-grf-v42');
-const ayGrfV43 = document.getElementById('ay-grf-v43');
-const ayGrfV45 = document.getElementById('ay-grf-v45');
 // Varsayılan Tam Hız (120+ FPS); istenirse Ayarlardan Serin (60 FPS) moduna alınabilir!
 let fpsMod = localStorage.getItem('yelkenli_fps_mod') === 'serin' ? 'serin' : 'tam';
 
@@ -4720,9 +4717,6 @@ function ayarlarUiGuncelle() {
   ayKamYakin?.classList.toggle('aktif', yakinlik <= 190);
   ayFpsSerin?.classList.toggle('aktif', fpsMod === 'serin');
   ayFpsTam?.classList.toggle('aktif', fpsMod === 'tam');
-  ayGrfV42?.classList.toggle('aktif', grafikProfilAl() === 'v42');
-  ayGrfV43?.classList.toggle('aktif', grafikProfilAl() === 'v43');
-  ayGrfV45?.classList.toggle('aktif', grafikProfilAl() === 'v45');
   const coz = cozunurlukAl();
   for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.classList.toggle('aktif', coz === k);
 }
@@ -4750,9 +4744,6 @@ ayKamUzak?.addEventListener('click', () => { yakinlik = UZAK; ayarlarUiGuncelle(
 ayKamYakin?.addEventListener('click', () => { yakinlik = YAKIN; ayarlarUiGuncelle(); });
 ayFpsSerin?.addEventListener('click', () => { fpsMod = 'serin'; localStorage.setItem('yelkenli_fps_mod', 'serin'); ayarlarUiGuncelle(); ganimetBildir('🔋 Serin Mod (60 FPS) aktif — düşük GPU ısısı!', '#72ffb8'); });
 ayFpsTam?.addEventListener('click', () => { fpsMod = 'tam'; localStorage.setItem('yelkenli_fps_mod', 'tam'); ayarlarUiGuncelle(); ganimetBildir('⚡ Tam Hız Modu (120+ FPS) aktif!', '#ffe278'); });
-ayGrfV42?.addEventListener('click', () => { grafikProfilAyarla('v42'); ayarlarUiGuncelle(); ganimetBildir('✨ Grafik Sürümü: V4.2 (Referans · Orijinal)', '#bfe6ff'); });
-ayGrfV43?.addEventListener('click', () => { grafikProfilAyarla('v43'); ayarlarUiGuncelle(); ganimetBildir('❄️ Grafik Sürümü: V4.3 (Serin · 120 FPS)', '#72ffb8'); });
-ayGrfV45?.addEventListener('click', () => { grafikProfilAyarla('v45'); ayarlarUiGuncelle(); ganimetBildir('⚡ Grafik Sürümü: V4.5 (50 Gemi · 120 FPS)', '#8ef0ff'); });
 for (const k of Object.keys(COZUNURLUKLER)) document.getElementById('ay-coz-' + k)?.addEventListener('click', () => {
   cozunurlukAyarla(k); ayarlarUiGuncelle(); ganimetBildir('🖥️ Çözünürlük: ' + COZUNURLUKLER[k].ad, '#bfe6ff');
 });
@@ -5902,7 +5893,7 @@ function adim(dt) {
     if (r === 1) { fx.patlama(p, T, 1.75); namluIsigiYak(p.x, p.y + 1.8, p.z, 2.3, .18); }
     else if (r === 2) fx.kalkanKivilcim(p, T);
     else fx.sicrama(p);
-    const sv = sesG(p.x, p.z); r === 1 ? ses.isabet(sv) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8);
+    const sv = sesG(p.x, p.z), oncelik = B.sahip === 'p'; r === 1 ? ses.isabet(sv, oncelik) : r === 2 ? ses.kalkan() : ses.sicrama(sv * .8, oncelik);
   });
 
   // Barut Fıçıları (Deniz Mayınları — ekran dışındakilerin 3D animasyonu durdurulur!)
@@ -6519,6 +6510,6 @@ if (_stresModu) {
   import('./stresDenetim.js').then(m => m.stresDenetimKur({
     R, S, C, oyuncu, uzakOyuncular, dusmanlar, gulleHavuz, fx, ses,
     agOlaylar, haritaGecis, aktifHaritaAl: () => aktifHaritaId,
-    grafikProfilAl, grafikProfilAyarla, ayarlarUiGuncelle, GEMI_MODELLERI
+    grafikProfilAl, GEMI_MODELLERI
   })).catch(err => console.error('[StresDenetim]', err));
 }

@@ -37,13 +37,13 @@ function bilgiUyari(ad, detay) {
 console.log('\n=== YELKENLİ OYUN · FAZ 1–5 (V4.5) OTOMATİK DENETİM ===\n');
 
 // ---------------------------------------------------------------------------
-// BÖLÜM 1: V4.2 & V4.3 KİLİT BÜTÜNLÜĞÜ · V4.4 PROFİL DOĞRULAMASI
+// BÖLÜM 1: TEK GRAFİK SÜRÜMÜ V4.5.1
 // ---------------------------------------------------------------------------
-console.log('1) Grafik Profilleri: V4.2 & V4.3 Kilidi · V4.4 Bayrakları');
+console.log('1) Grafik Sürümü: V4.5.1 (tek sürüm)');
 const { GRAFIK_AYAR, grafikProfilAl } = await import('../client/src/render/grafikProfil.js');
 
-const BEKLENEN_V42 = {
-  ad: 'V4.2 (Hasarlı Gemiler)',
+const BEKLENEN = {
+  ad: 'V4.5.1 (Nihai Sürüm)',
   msaaOrnek: 4,
   pikselButce: 0,
   keskinBuyutme: true,
@@ -51,8 +51,6 @@ const BEKLENEN_V42 = {
   limanFps: 60,
   golgeBoyu: 768,
   golgeYariAlan: 215,
-  golgeCiftKare: false,
-  golgeZoomUyarla: false,
   gercekCas: false,
   casGuc: 0.145,
   turkuazDolgu: 0,
@@ -67,19 +65,11 @@ const BEKLENEN_V42 = {
   adaMipBias: -0.45,
   suGolgeRenk: 0x000000,
   kritikV41: true,
-  hasarGorunum: 'agirArti'
-};
-
-const BEKLENEN_V43 = {
-  ...BEKLENEN_V42,
-  ad: 'V4.3 (Serin · 120 FPS)',
-  golgeCiftKare: true,
-  golgeZoomUyarla: true,
-  tekMsaaTampon: true,
-  sisNoiseDoku: true,
-  hasarErkenCikis: true,
-  gercekEkranKirma: true,
-  akilliUyku: true
+  hasarGorunum: 'agirArti',
+  ...Object.fromEntries([
+    'golgeCiftKare', 'golgeZoomUyarla', 'tekMsaaTampon', 'sisNoiseDoku', 'hasarErkenCikis', 'gercekEkranKirma', 'akilliUyku',
+    'yelkenBirlestir', 'instancedHalkaKalkan', 'olcekliHavuz50', 'sesPolifoni', 'domGpuOlcek'
+  ].map(b => [b, true]))
 };
 
 const farkKontrol = (gercek, beklenen) => {
@@ -91,31 +81,9 @@ const farkKontrol = (gercek, beklenen) => {
   return farklar;
 };
 
-const v42Farklar = farkKontrol(GRAFIK_AYAR.v42, BEKLENEN_V42);
-kontrol(v42Farklar.length === 0, 'GRAFIK_AYAR.v42 %100 dokunulmamış', v42Farklar.join('; ') || `${Object.keys(BEKLENEN_V42).length} anahtar birebir eşleşti`);
-
-const v43Farklar = farkKontrol(GRAFIK_AYAR.v43, BEKLENEN_V43);
-kontrol(v43Farklar.length === 0, 'GRAFIK_AYAR.v43 %100 dokunulmamış', v43Farklar.join('; ') || `${Object.keys(BEKLENEN_V43).length} anahtar birebir eşleşti`);
-
-const v45 = GRAFIK_AYAR.v45;
-const v45GorselAyni = !!v45 &&
-  v45.msaaOrnek === GRAFIK_AYAR.v42.msaaOrnek &&
-  v45.pikselButce === GRAFIK_AYAR.v42.pikselButce &&
-  v45.golgeBoyu === GRAFIK_AYAR.v42.golgeBoyu &&
-  v45.adaAnisotropy === GRAFIK_AYAR.v42.adaAnisotropy &&
-  v45.adaMipBias === GRAFIK_AYAR.v42.adaMipBias &&
-  v45.gemiMikroNormal === GRAFIK_AYAR.v42.gemiMikroNormal &&
-  v45.temasGolge === GRAFIK_AYAR.v42.temasGolge &&
-  v45.kritikV41 === GRAFIK_AYAR.v42.kritikV41 &&
-  v45.hasarGorunum === GRAFIK_AYAR.v42.hasarGorunum;
-kontrol(v45GorselAyni, 'GRAFIK_AYAR.v45 görsel kalite ayarları V4.2 ile birebir aynı');
-
-const v45Bayraklar = [
-  'golgeCiftKare', 'golgeZoomUyarla', 'tekMsaaTampon', 'sisNoiseDoku', 'hasarErkenCikis', 'gercekEkranKirma', 'akilliUyku',
-  'yelkenBirlestir', 'instancedHalkaKalkan', 'olcekliHavuz50', 'sesPolifoni', 'domGpuOlcek'
-];
-const eksikV45 = v45Bayraklar.filter(b => v45?.[b] !== true);
-kontrol(eksikV45.length === 0, 'GRAFIK_AYAR.v45 12 termal + 50-gemi bayrağı aktif', eksikV45.join(', ') || '12/12 bayrak açık');
+kontrol(Object.keys(GRAFIK_AYAR).join() === 'v45', 'Oyunda tek grafik sürümü var', Object.keys(GRAFIK_AYAR).join());
+const v45Farklar = farkKontrol(GRAFIK_AYAR.v45, BEKLENEN);
+kontrol(v45Farklar.length === 0, 'V4.5.1 görsel kalite ayarları ve 12 performans bayrağı eksiksiz', v45Farklar.join('; ') || `${Object.keys(BEKLENEN).length} anahtar birebir eşleşti`);
 kontrol(grafikProfilAl() === 'v45', 'Varsayılan grafik profili v45', `aktif=${grafikProfilAl()}`);
 
 // ---------------------------------------------------------------------------
@@ -126,7 +94,7 @@ console.log('\n2) Faz 2 Termal, Tekil Ses, CSS & VRAM Sızıntı Kuralları');
 const htmlSrc = oku('client/index.html');
 const blurEslesme = htmlSrc.match(/backdrop-filter\s*:\s*blur\(/g) || [];
 kontrol(blurEslesme.length === 0, 'client/index.html canlı WebGL üstü backdrop-filter: blur() sıfır', `bulunan=${blurEslesme.length}`);
-kontrol(htmlSrc.includes('id="ay-grf-v42"') && htmlSrc.includes('id="ay-grf-v43"') && htmlSrc.includes('id="ay-grf-v45"'), 'Ayarlar panelinde V4.2 / V4.3 / V4.5 geçiş düğmeleri mevcut');
+kontrol(!htmlSrc.includes('id="ay-grf-') && htmlSrc.includes('V4.5.1 (Nihai Sürüm)'), 'Ayarlar panelinde yalnız V4.5.1 (Nihai Sürüm) var');
 
 const sesSrc = oku('client/src/ses.js');
 const kkSesSrc = oku('client/src/kaptanKart/ses.js');
@@ -375,7 +343,7 @@ kontrol(
 // ---------------------------------------------------------------------------
 console.log('\n6) Faz 5 (V4.5) 80-Top 0-B, III-4 Tamir, Harita/Lonca Kilitleri, Ekonomi & Arayüz');
 
-kontrol(pkg.version === '4.5.0' && htmlSrc.includes('V4.5'), 'Sürüm damgası V4.5 (package.json + Ayarlar başlığı)', `version=${pkg.version}`);
+kontrol(pkg.version === '4.5.1' && htmlSrc.includes('V4.5.1'), 'Sürüm damgası V4.5.1 (package.json + Ayarlar başlığı)', `version=${pkg.version}`);
 
 const { MAX_KP, TOPLAM_YETENEK_KRISTAL, SKILL_BY_ID, skillKristalBedel, skillAgaciDogrula, skillStatHesapla } = await import('../shared/skiller.js');
 const { GEMI_MODELLERI, MAX_BORDA_SLOT, guverteBonusHesapla } = await import('../shared/ekipman.js');

@@ -110,8 +110,8 @@ export function kritikV41Kur({ S, C, fx, ses }) {
         fx.iz(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * sp, Math.sin(a) * sp, (1.4 + R() * 2.8) * m, 2.6 + R() * 2, .5 + R() * .3, 1.1 + R() * .7);
       }
     });
-    ses.sicrama(.9 * g);
-    sonra(.95, () => ses.sicrama(.4 * g));
+    ses.sicrama(.9 * g, true);
+    sonra(.95, () => ses.sicrama(.4 * g, true));
   }
 
   // ---- 4) Süzülen kor yağmuru ----
@@ -177,7 +177,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
       const a = R() * 6.283, r = Math.sqrt(R()) * 4.5 * m;
       fx.iz(x + Math.cos(a) * r, z + Math.sin(a) * r, Math.cos(a) * .8, Math.sin(a) * .8, (.9 + R() * 1.4) * m, 1.8 + R() * 1.2, .45 + R() * .25, 1.2);
     }
-    ses.sicrama(.6 * g);
+    ses.sicrama(.6 * g, true);
   }
   function kesikAlev(p, k, m) {
     fx.puf2({
@@ -221,7 +221,7 @@ export function kritikV41Kur({ S, C, fx, ses }) {
           // Her parça ıska güllenin su sıçramasıyla düşer (aynı fx.sicrama); ağır gövde parçası ayrıca su perdesi açar
           suyaDustu: (wp, mm, govde) => {
             fx.sicrama({ x: wp.x, y: dalga(wp.x, wp.z, T), z: wp.z });
-            if (govde) kucukSicrama(wp.x, wp.z, mm, g); else ses.sicrama(.45 * g);
+            if (govde) kucukSicrama(wp.x, wp.z, mm, g); else ses.sicrama(.45 * g, true);
           },
           kesikYanar: (wp, k) => kesikAlev(wp, k, m),
           parcaHazir

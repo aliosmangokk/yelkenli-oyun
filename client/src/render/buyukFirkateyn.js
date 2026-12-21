@@ -47,12 +47,12 @@ export const ARMALAR = {
 
 // Hiçbir kamera açısından görünmeyen üçgenleri atar (liste: buyukFirkateynGizli.js). Model değişip sayı tutmazsa hiçbir şey silinmez.
 // Yelken takımı farklıysa listenin yalnız gövde bölümü uygulanır (gövde listede başta durur).
-function gizliSil(govde, arma) {
+export function gizliSil(govde, arma = [], liste = GIZLI) {
   const say = o => o.geometry.attributes.position.count / 3;
   const topla = l => l.reduce((t, o) => t + say(o), 0), g0 = topla(govde);
-  if (g0 !== GIZLI.govde) return;
-  const meshler = g0 + topla(arma) === GIZLI.ucgen ? [...govde, ...arma] : govde;
-  const ms = atob(GIZLI.maske); let k = 0;
+  if (g0 !== liste.govde) return;
+  const meshler = g0 + topla(arma) === liste.ucgen ? [...govde, ...arma] : govde;
+  const ms = atob(liste.maske); let k = 0;
   for (const o of meshler) {
     const n = say(o), kal = []; for (let i = 0; i < n; i++, k++) if (!(ms.charCodeAt(k >> 3) >> (k & 7) & 1)) kal.push(i);
     const g = o.geometry;

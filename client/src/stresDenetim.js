@@ -1,17 +1,16 @@
-// Faz 1 Canlı 50-Gemi Savaş Stresi & V4.2 ↔ V4.3 ↔ V4.4 A/B/C Denetim Paneli
+// Canlı 50-Gemi Savaş Stresi & Denetim Paneli (V4.5.1)
 // Yalnız ?stres veya ?denetim URL parametresiyle tembel yüklenir; normal oyunda 0 KB / 0 ms maliyeti vardır.
 
 export function stresDenetimKur(ctx) {
   const {
     R, S, oyuncu, uzakOyuncular, dusmanlar, gulleHavuz, fx, ses,
     agOlaylar, haritaGecis, aktifHaritaAl,
-    grafikProfilAl, grafikProfilAyarla, ayarlarUiGuncelle, GEMI_MODELLERI
+    grafikProfilAl, GEMI_MODELLERI
   } = ctx;
 
   const params = new URLSearchParams(location.search);
   const hamAdet = Number(params.get('stres'));
   const hedefBotSayi = Number.isFinite(hamAdet) && hamAdet >= 1 ? Math.max(10, Math.min(80, Math.round(hamAdet))) : 50;
-  const PROFIL_SIRA = ['v42', 'v43', 'v45'];
 
   // Zero-GC 240 karelik halka tampon (FPS + 1% Low + ortalama kare ms)
   const BUF_N = 240;
@@ -36,14 +35,13 @@ export function stresDenetimKur(ctx) {
   ].join('');
   panel.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid rgba(198,154,80,.35);padding-bottom:5px">
-      <strong style="color:#ffd878;font-size:12.5px">⚓ Stres &amp; V4.2/V4.3/V4.5 Denetim</strong>
+      <strong style="color:#ffd878;font-size:12.5px">⚓ Stres &amp; V4.5.1 Denetim</strong>
       <span id="sd-profil" style="padding:2px 6px;border-radius:4px;background:#1d3a2f;color:#8ef0ff;font-weight:700"></span>
     </div>
     <div id="sd-metrik" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-bottom:8px;font-size:11.5px"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
-      <button id="sd-btn-profil" style="cursor:pointer;padding:6px;border-radius:5px;border:1px solid #c69a50;background:#1c2530;color:#ffe6a3;font-weight:700">V4.2 → V4.3 → V4.5</button>
       <button id="sd-btn-stres" style="cursor:pointer;padding:6px;border-radius:5px;border:1px solid #e06a4a;background:#3a1914;color:#ffd0c2;font-weight:700">${hedefBotSayi} Gemi Başlat</button>
-      <button id="sd-btn-ab" style="cursor:pointer;padding:6px;border-radius:5px;border:1px solid #59b4d1;background:#132a36;color:#bdeeff;font-weight:700">3'lü A/B/C Kıyas</button>
+      <button id="sd-btn-ab" style="cursor:pointer;padding:6px;border-radius:5px;border:1px solid #59b4d1;background:#132a36;color:#bdeeff;font-weight:700">Ölçüm (3 sn)</button>
       <button id="sd-btn-harita" style="cursor:pointer;padding:6px;border-radius:5px;border:1px solid #8a72cc;background:#211936;color:#decbff;font-weight:700">4 Harita Sızıntı</button>
     </div>
     <div id="sd-log" style="font-size:11px;color:#c9d6df;background:rgba(0,0,0,.38);padding:6px 7px;border-radius:5px;min-height:36px;white-space:pre-wrap">Hazır · ?stres=${hedefBotSayi} · 512 FIFO Gülle</div>
@@ -53,7 +51,6 @@ export function stresDenetimKur(ctx) {
   const elProfil = panel.querySelector('#sd-profil');
   const elMetrik = panel.querySelector('#sd-metrik');
   const elLog = panel.querySelector('#sd-log');
-  const btnProfil = panel.querySelector('#sd-btn-profil');
   const btnStres = panel.querySelector('#sd-btn-stres');
   const btnAb = panel.querySelector('#sd-btn-ab');
   const btnHarita = panel.querySelector('#sd-btn-harita');
@@ -131,7 +128,7 @@ export function stresDenetimKur(ctx) {
     }
     btnStres.textContent = `${hedefBotSayi} Gemi Durdur`;
     btnStres.style.background = '#5a1e16';
-    logla(`${hedefBotSayi} gemi + ~380 uçan gülle + kalkan/hasar aktif.\nV4.2 / V4.3 / V4.5 canlı kıyaslanabilir.`);
+    logla(`${hedefBotSayi} gemi + ~380 uçan gülle + kalkan/hasar aktif.`);
   }
 
   function stresDurdur() {
@@ -184,51 +181,32 @@ export function stresDenetimKur(ctx) {
 
   const bekle = ms => new Promise(r => setTimeout(r, ms));
 
-  async function abKiyasCalistir() {
+  async function olcumCalistir() {
     if (abAktif) return;
     abAktif = true;
-    const orjProfil = grafikProfilAl();
-
-    const olc = async (p) => {
-      if (aktifStres) stresDurdur();
-      grafikProfilAyarla(p);
-      ayarlarUiGuncelle?.();
-      await bekle(150);
-      stresBaslat(); // Her profilde kalıp (yelken birleştirme dahil) profilin kendi ayarıyla kurulur
-      logla(`A/B/C Kıyas: ${p.toUpperCase()} ısınıyor...`);
-      await bekle(900);
-      bufDol = 0; bufIdx = 0;
-      logla(`A/B/C Kıyas: ${p.toUpperCase()} ölçülüyor (3.2 sn)...`);
-      await bekle(3200);
-      const st = istatistikHesapla();
-      return {
-        profil: p,
-        fps: st.fps,
-        low1: st.low1,
-        ortMs: Number(st.ortMs.toFixed(2)),
-        dc: R.info.render.calls,
-        tri: R.info.render.triangles,
-        geo: R.info.memory.geometries,
-        tex: R.info.memory.textures,
-        gulle: gulleHavuz?.aktifSayi || 0,
-        ses: ses?.aktifSesSayisi || 0
-      };
+    if (aktifStres) stresDurdur();
+    await bekle(150);
+    stresBaslat();
+    logla('Isınıyor...');
+    await bekle(900);
+    bufDol = 0; bufIdx = 0;
+    logla('Ölçülüyor (3.2 sn)...');
+    await bekle(3200);
+    const st = istatistikHesapla();
+    const v45 = {
+      fps: st.fps,
+      low1: st.low1,
+      ortMs: Number(st.ortMs.toFixed(2)),
+      dc: R.info.render.calls,
+      tri: R.info.render.triangles,
+      geo: R.info.memory.geometries,
+      tex: R.info.memory.textures,
+      gulle: gulleHavuz?.aktifSayi || 0,
+      ses: ses?.aktifSesSayisi || 0
     };
-
-    const r42 = await olc('v42');
-    const r43 = await olc('v43');
-    const r45 = await olc('v45');
     stresDurdur();
-    grafikProfilAyarla(orjProfil);
-    ayarlarUiGuncelle?.();
-
-    const rapor = { zaman: new Date().toISOString(), gemi: hedefBotSayi, v42: r42, v43: r43, v45: r45 };
-    window.__stresRapor = { ...(window.__stresRapor || {}), abc: rapor };
-    logla(
-      `V4.2: ${r42.fps} FPS (1%:${r42.low1}) · ${r42.dc} DC\n` +
-      `V4.3: ${r43.fps} FPS (1%:${r43.low1}) · ${r43.dc} DC\n` +
-      `V4.5: ${r45.fps} FPS (1%:${r45.low1}) · ${r45.dc} DC (${r45.dc - r42.dc} DC)`
-    );
+    window.__stresRapor = { ...(window.__stresRapor || {}), olcum: { zaman: new Date().toISOString(), gemi: hedefBotSayi, v45 } };
+    logla(`V4.5.1: ${v45.fps} FPS (1%:${v45.low1}) · ${v45.dc} DC`);
     abAktif = false;
   }
 
@@ -267,16 +245,8 @@ export function stresDenetimKur(ctx) {
     haritaTestAktif = false;
   }
 
-  btnProfil.addEventListener('click', () => {
-    const idx = PROFIL_SIRA.indexOf(grafikProfilAl());
-    const sonraki = PROFIL_SIRA[(idx + 1) % PROFIL_SIRA.length];
-    grafikProfilAyarla(sonraki);
-    ayarlarUiGuncelle?.();
-    bufDol = 0; bufIdx = 0;
-    logla(`Aktif profil → ${sonraki.toUpperCase()}`);
-  });
   btnStres.addEventListener('click', () => { if (aktifStres) stresDurdur(); else stresBaslat(); });
-  btnAb.addEventListener('click', () => { abKiyasCalistir(); });
+  btnAb.addEventListener('click', () => { olcumCalistir(); });
   btnHarita.addEventListener('click', () => { haritaSizintiTesti(); });
 
   let sonUiT = 0;
@@ -294,7 +264,6 @@ export function stresDenetimKur(ctx) {
       sonUiT = simdi;
       const p = grafikProfilAl().toUpperCase();
       elProfil.textContent = p;
-      elProfil.style.color = p === 'V44' ? '#8ef0ff' : p === 'V43' ? '#72ffb8' : '#ffe278';
       const st = istatistikHesapla();
       const mem = R.info.memory;
       const ren = R.info.render;

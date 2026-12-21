@@ -278,6 +278,7 @@ interface NpcSim {
   sonSeslenMs: number;
   sonOyuncuVurusMs?: number;
   sonOyuncuVuranId?: string;
+  sonKritikMs?: number;
   // Filo rolü (gozcu/akinci/sancak/muhafiz) ve aile içi destek görevi (dost gemiye yardıma koşan gemi)
   rol?: string;
   destekDostId?: string;
@@ -3126,6 +3127,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
+    // V4.5.1: 'batma' gönderilmeden önce bekleyen 'vurus' kuyruğunu boşalt → kritik vuruş her zaman batıştan önce işlenir
+    if (this.vurusTopluAktif) this.vurusKuyrukBosalt(false);
+    const kritikBitirici = !!sonVurusKritik || (Date.now() - (npc.sonKritikMs || 0) < 650);
+    npc.sonKritikMs = 0;
+
     this.aoiYayinla(npc.s.x, npc.s.z, 'batma', {
       hedefTip: 'npc',
       hedefId: t.id,
@@ -3136,7 +3142,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       z: r2(npc.s.z),
       sonVuranId: etkinSonVuranId,
       bossSayac: this.state.bossSayac,
-      kritik: !!sonVurusKritik
+      kritik: kritikBitirici
     }, vuranSet.size ? [...vuranSet] : undefined);
     npc.vuranlar.clear();
     npc.sonOyuncuVuranId = '';
@@ -3297,8 +3303,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
   }
 
-  private vurusKuyrukBosalt() {
-    this.vurusTopluAktif = false;
+  private vurusKuyrukBosalt(kapat = true) {
+    if (kapat) this.vurusTopluAktif = false;
     for (const oy of this.oyuncuSim.values()) {
       const k = oy.vurusKuyruk;
       if (!k.length) continue;
@@ -3736,6 +3742,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           if (!oncekiMesgul) n.s.wt = 0;
           if (B.aticiId) n.vuranlar.add(B.aticiId);
           n.sonOyuncuVurusMs = Date.now();
+          if (kritik) n.sonKritikMs = n.sonOyuncuVurusMs;
           if (B.aticiId) {
             n.sonOyuncuVuranId = B.aticiId;
             this.aileYardimCagir(n, B.aticiId);

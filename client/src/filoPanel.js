@@ -1303,7 +1303,7 @@ export function filoPanelKur({
       sekme = 'kacakci';
       sonImza = '';
       acKapa(true);
-      bildir?.('🕵️ Admin Test: 11 Günlük Filo Adası + 2.500 İnci açıldı — Kraliyet Savaş Kalyonu Kaçakçıda hazır!', '#8ce8ff');
+      bildir?.('🕵️ Admin Test: 11 Günlük Filo Adası + 2.500 İnci açıldı — Paladin Kaçakçıda hazır!', '#8ce8ff');
     },
     listeGeldi(m) {
       if (Array.isArray(m?.filolar)) {

@@ -158,7 +158,7 @@ export const FILO_KACAKCI_MALLAR = [
   },
   {
     id: 'kacak_kraliyet_kalyonu',
-    ad: 'Kraliyet Savaş Kalyonu V2',
+    ad: 'Paladin',
     ozet: 'Özel Filo Sancak Gemisi · 1.750 Can · 10 Zırh · 32 Top',
     aciklama: 'Adasını 10 gün kesintisiz koruyan lider filolara özel 3 katlı ağır kalyon: sert çelik kurukafa mahmuz, kubbeli köşk, 3×3 imparator armalı yelkenler.',
     para: 'inci',

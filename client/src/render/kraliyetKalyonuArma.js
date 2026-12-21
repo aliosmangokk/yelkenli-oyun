@@ -1,6 +1,7 @@
 // KRALİYET SAVAŞ KALYONU — AAA SÜRÜMÜ ARMA:
 // • Kumaş dokuma + dikiş kabartmalı (normalMap) + camadan sıralı + antik altın çift bordürlü 3×3 kare yelken
 // • Boğata makaralı halat merdivenler, dişli gümüş ejder omurgalı cıvadra, zarif süzülen çift pruva yelkeni ve şenlik flama dizisi.
+import { inceIpEkle } from './inceIp.js';
 import * as THREE from 'three';
 import { birlestir, yelkenleriBirlestir } from './birlestir.js';
 import { M, yelkenMatBoya, yelkenKumasKaydi, ozelYelkenGorseliKaydet } from './gemi.js';
@@ -254,11 +255,13 @@ export function kraliyetKalyonuArma(olcu, sec = {}) {
     flamaKizil: new THREE.MeshStandardMaterial({ color: 0x6e1017, roughness: .70, side: THREE.DoubleSide })
   };
 
+  inceIpEkle(mat.halat); // uzak kamerada tırtıksız ip
   const mk = (geo, m, ana = grup) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; ana.add(o); return o; };
   const cubuk = (a, b, r0, r1, m, kenar = 10, acik = false) => {
     const y = b.clone().sub(a), len = y.length();
     if (len < .001) return null;
     const g = new THREE.CylinderGeometry(r1, r0, len, kenar, 1, acik);
+    if (m === mat.halat) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, r0); } // ince ip çizimi yarıçapı buradan okur
     const o = mk(g, m);
     o.position.copy(a).addScaledVector(y, .5);
     o.quaternion.setFromUnitVectors(YUKARI, y.clone().normalize());

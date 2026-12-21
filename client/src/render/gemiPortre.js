@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { denizKur } from './deniz.js';
 import { GUNES } from './sahne.js';
 import { GOVDE_TIPLERI, glbSahneAl, yelkenGorselleriHazir } from './gemi.js';
+import { kalyonDokuHazir } from './kraliyetKalyonu.js';
 
 // AAA Fırtına Güvertesi 3D Gemi Stüdyosu:
 // - 2× Supersampling (SSAA) ile jilet keskinliğinde direk/halat/yelken kenarları (WebGL1/2 %100 uyumlu)
@@ -392,6 +393,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       if (glbUrl) {
         try { await glbSahneAl(glbUrl); } catch {}
       }
+      if (m?.armaDna?.kraliyetKalyonu) await kalyonDokuHazir(m.armaDna.kraliyetKalyonu); // Paladin'in gümüş dokuları inmeden kart çekilmez
       if (token !== kademeToken) return;
       tekModelCek(m, i, gemiBoyaCb, armaDegisCb);
       i++;

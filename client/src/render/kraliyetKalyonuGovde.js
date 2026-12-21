@@ -5,6 +5,8 @@
 // • Anatomik keskin oyma gümüş kurukafa koçbaşı, kanatlı barok armalı kalkan ve vitray pencereli kubbeli kıç köşkü.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { kalipParca, kalipSerit, kalipDoku, kalipMalzeme } from './gemiKalip.js';
+import { PARCA, SERIT } from './paladinKalip.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = (a, b, t) => a + (b - a) * t;
 const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -470,12 +472,21 @@ function malzemeler(id) {
       emissive: new THREE.Color(b.isik), emissiveIntensity: 1.02, roughness: .36, metalness: .18
     }))
   };
+  const kalipYol = a => `/gemi-kalip/paladin_${a}.webp`;
+  Object.defineProperty(m, 'kalip', { configurable: true, get() { // dokular yalnız Ultra gövde kurulunca iner
+    const v = kalipMalzeme(kalipDoku(kalipYol('renk'), '#8d99a6'), kalipDoku(kalipYol('normal'), '#8080ff'), kalipDoku(kalipYol('orm'), '#ff40e0'), yansimaUniform.uGuc);
+    Object.defineProperty(m, 'kalip', { value: v }); return v;
+  } });
   matCache.set(id, m);
   return m;
 }
 
 // ---- AAA ANATOMİK OYMA KURUKAFA (Yuvarlak top değil — keskin şakak, çatık kaş, elmacık kemeri ve keskin çene!) ----
 function kurukafaEkle(kova, K, pos, olcek, rotY = 0, rotZ = 0, ciftYan = false) {
+  if (kova.kalip) {
+    const h = kalipParca(PARCA.kurukafa).scale(olcek, olcek, olcek); if (rotZ) h.rotateZ(rotZ); if (rotY) h.rotateY(rotY);
+    h.translate(pos.x, pos.y, pos.z); kova.kalip.push(h); if (ciftYan) kova.kalip.push(ayna(h)); return;
+  }
   const parcalar = [];
   const mk = (g, renk, kenar = null, yumusak = true) => {
     const h = renkle(g, renk, kenar, .88, yumusak);
@@ -531,13 +542,14 @@ function kurukafaEkle(kova, K, pos, olcek, rotY = 0, rotZ = 0, ciftYan = false) 
 }
 
 const geoCache = new Map();
-function kur(id) {
+function kur(id, ultra) {
   const b = KALYON_BITISLER[id] || KALYON_BITISLER.kraliyet;
   const K = Object.fromEntries(Object.entries(b).filter(([k]) => k !== 'ad').map(([k, v]) => [k, hex(v)]));
   const KP = K.kiris.map(v => Math.min(1, v * 1.65 + .06));
   const AP = K.ahsap.map(v => Math.min(1, v * 1.55 + .05));
   const SIYAH = [.014, .012, .012];
-  const kova = { govde: [], guverte: [], parca: [], metal: [], cam: [] };
+  const kova = { govde: [], guverte: [], parca: [], metal: [], cam: [] }, kit = ultra; // kit: tekrarlayan parçalar Blender kalıbından gelir
+  if (kit) kova.kalip = [];
   const iki = (k, g) => kova[k].push(g, ayna(g));
   const uclar = [];
 
@@ -575,6 +587,12 @@ function kur(id) {
     }
   };
   const ka = d => s => sal(s) + d;
+  const serit = (ad, S, yf) => iki('kalip', kalipSerit(SERIT[ad], S.length - 1, (i, d, y) => nokta(S[i], kis(yf(S[i]) + y, TABAN, 10.8), d), p => p.x / 8));
+  if (kit) {
+    const S = [...Array(37)].map((_, i) => (BURUN_S + .004) * i / 36);
+    const SK = [...Array(41)].map((_, i) => i / 40).concat(ds.filter((_, i) => i % 2 === 0)).sort((x, y) => x - y).filter((x, i, l) => !i || x - l[i - 1] > .008 || (x === 1 && l[i - 1] !== 1));
+    serit('kiris', S, ka(-4.48)); serit('celik', S, ka(-2.86)); serit('sarmasik', S, ka(-1.36)); serit('celik', SK, x => kupeste(x) - .18);
+  } else {
   bant(0, BURUN_S + .004, ka(-4.48), .36, .20, K.kiris, KP);
   bant(0, BURUN_S + .004, ka(-2.86), .28, .24, K.koyuCelik, K.koyuCelikP, 'metal');
   bant(0, BURUN_S + .004, ka(-2.68), .10, .29, K.gumus, K.gumusP, 'metal');
@@ -582,6 +600,7 @@ function kur(id) {
   bant(0, BURUN_S + .004, ka(-1.20), .10, .30, K.altin, K.altinP, 'metal');
   bant(0, 1, s => kupeste(s) - .18, .24, .22, K.koyuCelik, K.koyuCelikP, 'metal', 0, 90);
   bant(0, 1, s => kupeste(s) - .05, .09, .26, K.gumus, K.gumusP, 'metal', 0, 90);
+  }
 
   // Altın üst belde barok pilastr sütunları (her top yuvasının arasında mimari derinlik!)
   for (let i = 0; i <= 11; i++) {
@@ -598,7 +617,8 @@ function kur(id) {
     p.addScaledVector(n, o); if (p.z < 0 || s > .985) p.z = Math.max(0, p.z); p.y += y; return p;
   };
   const bp = [[-.34, -.02], [-.34, .09], [-.28, .16], [.18, .16], [.24, .09], [.24, -.06], [-.34, -.02]];
-  for (let e = 0; e < 6; e++) iki('metal', renkle(ag(N, 1, (u, v) => {
+  if (kit) iki('kalip', kalipSerit(SERIT.baslik, N, (i, o, y) => baslik(ds[i], o, y), p => p.x / 8, true));
+  else for (let e = 0; e < 6; e++) iki('metal', renkle(ag(N, 1, (u, v) => {
     const s = sAl(u), q = bp[e + (v ? 1 : 0)];
     return [baslik(s, q[0], q[1]), 0, 0];
   }, true), e === 1 || e === 3 ? K.gumusP : K.koyuCelik));
@@ -622,6 +642,8 @@ function kur(id) {
   // ---- 3. AAA KANATLI İMPARATOR ARMALI KALKAN (Kızıl & Gümüş-Fildişi 4 Çeyrek + Eskitilmiş Altın Taç!) ----
   {
     const s = .765, y = kupeste(s) - .24, p = nokta(s, y, .40), n = dik(s, y), ya = Math.atan2(n.x, n.z);
+    if (kit) iki('kalip', kalipParca(PARCA.kalkan).rotateY(ya).translate(p.x, p.y, p.z));
+    else {
     const olc = 1.40;
     const sh = new THREE.Shape();
     sh.moveTo(0, -.78 * olc); sh.quadraticCurveTo(.60 * olc, -.46 * olc, .62 * olc, .42 * olc); sh.lineTo(.50 * olc, .66 * olc);
@@ -656,6 +678,7 @@ function kur(id) {
     kalkanTak(new THREE.SphereGeometry(.11 * olc, 10, 8), K.gercekAltinP, K.gercekAltinP, 'metal', .24, true);
     kalkanTak(pahliKutu(.56 * olc, .22 * olc, .16, .035).translate(0, .75 * olc, 0), K.gercekAltin, K.gercekAltinP, 'metal', .08);
     kalkanTak(new THREE.ConeGeometry(.14 * olc, .24 * olc, 4).translate(0, .94 * olc, 0), K.gercekAltinP, K.gercekAltinP, 'metal', .08);
+    }
   }
 
   // ---- 4. BURUN, BÜTÜNLEŞİK AAA KURUKAFA KOÇBAŞI & OYMA BAROK BAŞ KASARA ----
@@ -682,12 +705,19 @@ function kur(id) {
       return [burun(u, v0, q[0] * o, q[1] * o), 0, 0];
     }), e === 1 || e === 3 ? kenar : e === 0 ? renk.map(x => x * .55) : renk));
   };
+  const burunSerit = (ad, dy, son, kd = 1, ky = 1) => {
+    const v0 = kis((sal(BURUN_S) + dy - SU) / (BURUN_UST - SU), .02, .98);
+    iki('kalip', kalipSerit(SERIT[ad], 16, (i, d, y) => { const u = i / 16, o = R(1, son, u * u); return burun(u, v0, d * o * kd, y * o * ky); }, p => p.x / 8));
+  };
+  if (kit) { burunSerit('celik', -2.86, .72); burunSerit('sarmasik', -1.36, .85); burunSerit('sarmasik', .40, .95, 1.09, 1.3); }
+  else {
   burunBant(-2.86, .26, .24, K.koyuCelik, K.koyuCelikP, 'metal', .65);
   burunBant(-2.68, .10, .29, K.gumus, K.gumusP, 'metal', .80);
   burunBant(-1.36, .22, .27, K.gumus, K.gumusP, 'metal', .85);
   burunBant(-1.20, .10, .30, K.altin, K.altinP, 'metal', .85);
   burunBant(.38, .30, .30, K.gumus, K.gumusP, 'metal', .95);
   burunBant(.54, .12, .32, K.altin, K.altinP, 'metal', .95);
+  }
 
   const agiz = agizEgri.getPoints(28);
   yol(agiz, .25, .20, .20, .28, K.gumus, K.gumusP, 'metal');
@@ -784,6 +814,10 @@ function kur(id) {
     [.88, 1.02], [.96, 1.06], [1.0, .94], [1.0, .54], [.68, .50], [.68, 0]
   ];
   const topYap = (p0, ya, geri, r, boy, k = 14, bas = 11) => {
+    if (kit) {
+      iki('kalip', kalipParca(PARCA.top).scale(r / .34, r / .34, boy / 1.72).translate(0, 0, -geri).rotateY(ya).translate(p0.x, p0.y, p0.z));
+      uclar.push([p0.x + Math.sin(ya) * (boy - geri), p0.y, p0.z + Math.cos(ya) * (boy - geri)]); return;
+    }
     const yuv = new THREE.LatheGeometry(PROF.slice(bas).map(([t, q]) => new THREE.Vector2(Math.max(.0001, r * q), t * boy)), k).toNonIndexed();
     const p = yuv.attributes.position, n = yuv.attributes.normal, c = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i += 6) {
@@ -814,6 +848,10 @@ function kur(id) {
     const tak = (g, dx, dy, dz) => g.translate(dx, dy, dz - gomZ).rotateY(ya).translate(p.x, p.y, p.z);
     const D = .28; // kasaların bordadan gerçekçi çıkıntı derinliği
 
+    if (kit) {
+      const e0 = { ahsap: .44, celik: .45, altin: .39 }[tip];
+      iki('kalip', tak(kalipParca(PARCA['pencere_' + tip]).scale(en / e0, en / e0, 1), 0, 0, 0)); return [p, yaTop];
+    }
     // 1. Derin karanlık lombar boşluğu + iç gölge duvarları (düz yuvarlak yerine gerçek iç oyuk!)
     iki('parca', renkle(tak(new THREE.PlaneGeometry(en * 2, bo * 2), 0, 0, .06), SIYAH));
     for (const d of [-1, 1]) {
@@ -1069,9 +1107,13 @@ function kur(id) {
       }), i === 1 || i === 3 ? kn : renk));
     }
   };
+  if (kit) for (const [ad, y] of [['kiris', S0 - 4.48], ['celik', S0 - 2.86]])
+    kova.kalip.push(kalipSerit(SERIT[ad], 10, (i, d, dy) => { const w = i / 5 - 1; return V(kx(y + dy, w) - d, y + dy, w * yariEn(0, y + dy)); }, p => p.z / 8));
+  else {
   yatay(S0 - 4.48, .36, .20, K.kiris, KP, 'parca');
   yatay(S0 - 2.86, .28, .26, K.koyuCelik, K.koyuCelikP, 'metal');
   yatay(S0 - 2.68, .10, .30, K.gumus, K.gumusP, 'metal');
+  }
   yatay(S0 - 1.36, .22, .30, K.gumus, K.gumusP, 'metal');
   yatay(S0 + .12, .24, .34, K.gumus, K.gumusP, 'metal');
   yatay(S0 + 1.18, .20, .36, K.altin, K.altinP, 'metal');
@@ -1137,14 +1179,15 @@ function kur(id) {
       kova.cam.push(new THREE.PlaneGeometry(.62, .90).rotateY(-pA + Math.PI / 2).translate(xK + Math.cos(pA) * 1.50, yTab + .82, Math.sin(pA) * 1.50));
     }
     const kubbe = new THREE.SphereGeometry(1.52, 24, 14, 0, Math.PI * 2, 0, Math.PI * .54).scale(1.0, 1.24, 1.0).translate(xK, yTab + 1.56, 0);
-    kova.metal.push(renkle(kubbe, K.gumus, K.gumusP, .88, true));
+    if (kit) for (let i = 0; i < 16; i++) kova.kalip.push(kalipParca(PARCA[i % 2 ? 'kubbe' : 'kaburga']).rotateY(Math.PI / 2 - i * Math.PI / 8).translate(xK, yTab + 1.56, 0));
+    else kova.metal.push(renkle(kubbe, K.gumus, K.gumusP, .88, true));
     for (let i = 0; i < 8; i++) {
       const a = i * Math.PI / 4;
       const pts = [...Array(9)].map((_, j) => {
         const phi = j / 8 * Math.PI * .52;
         return V(xK + Math.cos(a) * Math.sin(phi) * 1.56, yTab + 1.56 + Math.cos(phi) * 1.90, Math.sin(a) * Math.sin(phi) * 1.56);
       });
-      kova.metal.push(renkle(boru(pts, .074, .050, 12, 6), i % 2 ? K.gercekAltin : K.koyuCelik, K.gumusP, .88, true));
+      if (!kit) kova.metal.push(renkle(boru(pts, .074, .050, 12, 6), i % 2 ? K.gercekAltin : K.koyuCelik, K.gumusP, .88, true));
     }
     kova.metal.push(renkle(new THREE.CylinderGeometry(.25, .34, .24, 12).translate(xK, yTab + 3.48, 0), K.gercekAltin, K.gercekAltinP, .88, true));
     kova.metal.push(renkle(new THREE.SphereGeometry(.23, 12, 8).translate(xK, yTab + 3.76, 0), K.gercekAltinP, K.gercekAltinP, .88, true));
@@ -1221,9 +1264,11 @@ function kur(id) {
   return { geo, uclar: uclar.map(([x, y, z]) => [x * GOVDE_OLCEK, y * GOVDE_OLCEK, z * GOVDE_OLCEK]) };
 }
 
-export function kraliyetKalyonuGovde(bitis = 'kraliyet') {
-  if (!geoCache.has(bitis)) geoCache.set(bitis, kur(bitis));
-  const { geo, uclar } = geoCache.get(bitis), m = malzemeler(bitis), grup = new THREE.Group();
+// ultra: dış parçalar Blender kalıbından (tools/blender-kalip); false: ilk (kodla çizilen) Paladin
+export function kraliyetKalyonuGovde(bitis = 'kraliyet', ultra = false) {
+  const ad = bitis + (ultra ? '|ultra' : '');
+  if (!geoCache.has(ad)) geoCache.set(ad, kur(bitis, ultra));
+  const { geo, uclar } = geoCache.get(ad), m = malzemeler(bitis), grup = new THREE.Group();
   for (const k of Object.keys(geo)) {
     const o = new THREE.Mesh(geo[k], m[k]);
     o.castShadow = k !== 'cam';
