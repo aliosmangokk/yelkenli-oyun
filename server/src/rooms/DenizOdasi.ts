@@ -350,23 +350,19 @@ function topListesiDogrula(liste: any, kap: number) {
     const baz = TOP_SEVIYELER[inciMi ? 2 : altinMi ? 1 : 0];
     const gSv = inciMi ? clamp(Math.floor(Number(t.gelisimSv) || 1), 1, AKTIF_MAX_INCI_TOP_SV) : 0;
     const gVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
-    const ekMenzil = t.ozellik?.id === 'ekMenzil' ? clamp(Number(t.ozellik.deger) || 0, 0, 9) : 0;
-    const ekKritik = t.ozellik?.id === 'ekKritik' ? clamp(Number(t.ozellik.deger) || 0, 0, 7) : 0;
-    const canCalma = clamp(Number(t.canCalma) || (t.ozellik?.id === 'canCalma' ? Number(t.ozellik.deger) || 0 : 0), 0, 9);
-    const ozZirh = t.ozellik?.id === 'zirhDelme' ? clamp(Number(t.ozellik.deger) || 0, 0, 6) : 0;
     const bazZirh = gVeri ? gVeri.zirhDelme : (baz.zirhDelmeBaz || 0);
-    const zirhDelme = clamp(+(bazZirh + ozZirh).toFixed(1), 0, MAX_ZIRH_DELME);
+    const zirhDelme = clamp(+(bazZirh).toFixed(1), 0, MAX_ZIRH_DELME);
     out.push({
       sv: baz.sv,
       gelisimSv: gSv,
       para: baz.para,
       hasar: baz.hasar,
       dolum: gVeri ? gVeri.dolum : baz.dolum,
-      menzil: Math.min(MAX_TOP_MENZIL, (gVeri ? gVeri.menzil : baz.menzil) + ekMenzil),
+      menzil: Math.min(MAX_TOP_MENZIL, gVeri ? gVeri.menzil : baz.menzil),
       isabet: gVeri ? gVeri.isabet : baz.isabet,
-      kritik: +(Math.min(MAX_KRITIK_SANS, (gVeri ? gVeri.kritik : baz.kritik) + ekKritik)).toFixed(1),
+      kritik: +(Math.min(MAX_KRITIK_SANS, gVeri ? gVeri.kritik : baz.kritik)).toFixed(1),
       kritikHasar: gVeri ? gVeri.kritikHasar : 45.0,
-      canCalma,
+      canCalma: 0,
       zirhDelme
     });
   }

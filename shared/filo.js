@@ -120,8 +120,8 @@ export const FILO_KACAKCI_MALLAR = [
   {
     id: 'kacak_inci_top',
     ad: 'Kaçakçı İnci Topu',
-    ozet: '%100 Nadir Özellikli 1 İnci Top',
-    aciklama: 'Can Çalma, Zırh Delme, Keskin Nişan veya Uzun Namlu garantili elit top.',
+    ozet: 'İndirimli 1 İnci Top',
+    aciklama: 'Filo üyelerine özel haftalık indirimli İnci Top.',
     para: 'inci',
     fiyat: 650,
     limit: 2,

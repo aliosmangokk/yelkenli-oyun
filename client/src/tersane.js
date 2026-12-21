@@ -13,7 +13,7 @@ import { kartSistemiVarsayilan, kartSistemiTemizle } from './kaptanKart/oyunBagl
 import { AKTIF_MAX_INCI_TOP_SV, inciTopSeviyeVeri } from '../../shared/ekipman.js';
 import {
   barutImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, FLOAT_SIRA,
-  esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenSiraAcikMi, inciTopGorselAl, INCI_TOP_RENK
+  esyaIkonSVG, topOlustur, zipkinUret, elitGemiyeSahipMi, elitYelkenTamMi, elitYelkenAcikMi, elitYelkenSiraAcikMi, inciTopGorselAl, INCI_TOP_RENK
 } from './envanter.js';
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 import demirGulleImg from './assets/hud/demir.webp';
@@ -334,7 +334,7 @@ export function profilKur({ bildir, sesSeviye }) {
     if (!elitYelkenSiraAcikMi(pkt, kademeSet, elitGemiyeSahipMi(p.sahipGemiler))) {
       const idxPkt = OZEL_YELKEN_PAKETLERI.findIndex(x => x.id === pkt.id);
       const oncekiPkt = idxPkt > 0 ? OZEL_YELKEN_PAKETLERI[idxPkt - 1] : null;
-      return { ok: false, hata: `Önce ${oncekiPkt ? `${oncekiPkt.elitSira}. Seviye (${oncekiPkt.ad})` : 'önceki'} yelkenini 3/3 (Tersaneden Yeni Çıkmış) tamamlamalısın!` };
+      return { ok: false, hata: `Önce ${oncekiPkt ? `${oncekiPkt.elitSira}. Seviye (${oncekiPkt.ad})` : 'önceki'} yelkenini açmalısın!` };
     }
     // Kademeli float kilidi: Tuz Görmüş / Tersaneden Yeni Çıkmış açmak için önceki kademe açık olmalıdır!
     if (k.sv > 1) {
@@ -878,22 +878,26 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const yetiyor = inciMi ? v.inci >= ucret : v.altin >= ucret;
       const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 14 });
       const gImg = gemiPortreleri[g.id] || '';
-      const maxHpRef = Math.max(1850, ...liste.map(x => x.maxHp || 0));
-      const maxTopRef = Math.max(34, ...liste.map(x => x.toplamKap || 0));
+      const maxHpRef = Math.max(2250, ...liste.map(x => x.maxHp || 0));
+      const maxTopRef = Math.max(35, ...liste.map(x => x.toplamKap || 0));
       const maxZirhRef = Math.max(12, ...liste.map(x => x.zirh || 0));
-      const maxMenzilRef = Math.max(8, ...liste.map(x => x.menzilEk || 0));
+      const maxMenzilRef = Math.max(7, ...liste.map(x => x.menzilEk || 0));
+      const maxHizRef = Math.max(14, ...liste.map(x => x.hizEk || 0));
+      const maxDonusRef = Math.max(14, ...liste.map(x => x.donusEk || 0));
 
-      const kiyasSatir = (ad, val, baz, max, birim, renk) => {
+      const statKutu = (ad, val, baz, max, { onEk = '', birim = '', farkOnEk = '', farkBirim = birim, sifirCizgi = false } = {}) => {
         const fark = val - baz;
         const farkHtml = fark > 0
-          ? `<span class="m3-kiyas-fark">+${fark.toLocaleString('tr-TR')}${birim}</span>`
+          ? `<span class="m3-gstat-fark">+${farkOnEk}${fark.toLocaleString('tr-TR')}${farkBirim}</span>`
           : fark < 0
-          ? `<span class="m3-kiyas-fark eksi">${fark.toLocaleString('tr-TR')}${birim}</span>`
+          ? `<span class="m3-gstat-fark eksi">-${farkOnEk}${Math.abs(fark).toLocaleString('tr-TR')}${farkBirim}</span>`
           : '';
-        const yuzde = Math.min(100, Math.max(4, Math.round((val / max) * 100)));
-        return `<div class="m3-kiyas-satir">
-          <div class="m3-kiyas-ust"><span>${ad}</span><div><b>${val.toLocaleString('tr-TR')}${birim}</b>${farkHtml}</div></div>
-          <div class="m3-kiyas-bar"><div class="m3-kiyas-dolgu" style="width:${yuzde}%;background:${renk}"></div></div>
+        const degerTxt = sifirCizgi && val === 0 ? '—' : `${onEk}${val.toLocaleString('tr-TR')}${birim}`;
+        const yuzde = val <= 0 ? 0 : Math.min(100, Math.max(8, Math.round((val / max) * 100)));
+        return `<div class="m3-gstat">
+          <div class="m3-gstat-etiket">${ad}</div>
+          <div class="m3-gstat-deger"><b>${degerTxt}</b>${farkHtml}</div>
+          <div class="m3-gstat-iz"><span style="width:${yuzde}%"></span></div>
         </div>`;
       };
 
@@ -912,24 +916,25 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
             </div>
             <div class="m3-dikey-liste">${satirlar}</div>
           </section>
-          <aside class="m3-vitrin" style="--renk:${g.renkKod}">
+          <aside class="m3-vitrin m3-gemi-vitrin" style="--renk:${g.renkKod}">
             <div class="m3-vitrin-sahne gemi-canli-kutu">
               <span class="m3-vitrin-nadir">${g.sinif}</span>
               ${gImg ? `<img class="gemi-canli-yedek" src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
             </div>
-            <div class="m3-vitrin-baslik">
+            <div class="m3-vitrin-baslik m3-gemi-baslik">
               <h2>${g.ad}${g.anaElit ? ' <span class="m3-elit-yildiz">★</span>' : ''}</h2>
-              <small>${g.solKap} Sol · ${g.sagKap} Sağ · ${g.onKap} Ön</small>
             </div>
-            <p class="m3-vitrin-hikaye">${g.aciklama}</p>
-            <div class="m3-kiyas-liste">
-              ${kiyasSatir('Gövde Canı', g.maxHp, mevcutModel.maxHp, maxHpRef, '', 'linear-gradient(90deg,#d89632,#ffe28a)')}
-              ${kiyasSatir('Top Kapasitesi', g.toplamKap, mevcutModel.toplamKap, maxTopRef, ' Top', 'linear-gradient(90deg,#2c8ab8,#7ee4ff)')}
-              ${kiyasSatir('Gövde Zırhı', g.zirh || 0, mevcutModel.zirh || 0, maxZirhRef, '', 'linear-gradient(90deg,#3a9e6d,#72dba8)')}
-              ${kiyasSatir('Ek Menzil', g.menzilEk || 0, mevcutModel.menzilEk || 0, maxMenzilRef, ' m', 'linear-gradient(90deg,#9b72d6,#d9b8ff)')}
+            <p class="m3-vitrin-hikaye m3-gemi-hikaye">${g.aciklama}</p>
+            <div class="m3-gstat-grid">
+              ${statKutu('Gövde Canı', g.maxHp, mevcutModel.maxHp, maxHpRef)}
+              ${statKutu('Top Sayısı', g.toplamKap, mevcutModel.toplamKap, maxTopRef, { birim: ' Top' })}
+              ${statKutu('Gövde Zırhı', g.zirh || 0, mevcutModel.zirh || 0, maxZirhRef)}
+              ${statKutu('Ek Menzil', g.menzilEk || 0, mevcutModel.menzilEk || 0, maxMenzilRef, { onEk: '+', birim: ' m', sifirCizgi: true })}
+              ${statKutu('Hız Bonusu', g.hizEk || 0, mevcutModel.hizEk || 0, maxHizRef, { onEk: '+%', farkOnEk: '%' })}
+              ${statKutu('Dönüş Hızı', g.donusEk || 0, mevcutModel.donusEk || 0, maxDonusRef, { onEk: '+%', farkOnEk: '%' })}
             </div>
-            <div class="m3-vitrin-alt">
-              <div class="m3-hedef-not">${g.id === mevcutModel.id ? 'Şu an denizde aktif olan gemin.' : `Mevcut gemin (${mevcutModel.ad}) ile kıyaslanıyor.`}</div>
+            <div class="m3-vitrin-alt m3-gemi-alt">
+              <div class="m3-gemi-kiyas-not">${g.id === mevcutModel.id ? 'Denizde aktif gemin' : `Aktif gemin (${mevcutModel.ad}) ile kıyaslanıyor`}</div>
               ${aksBtnHTML}
             </div>
           </aside>
@@ -1162,7 +1167,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           ? (FLOAT_KADEMELER[enYuksekIdx]?.ad || 'Yıpranmış')
           : siraAcik
           ? 'Yıpranmış → Yeni Çıkmış'
-          : `Önce ${pkt.elitSira - 1}. Seviye (3/3)`;
+          : `Önce ${pkt.elitSira - 1}. Seviye`;
         const siradakiIdx = FLOAT_SIRA.find(i => !kademeSet.has(`${pkt.id}:${i}`));
         const siradakiK = siradakiIdx != null ? FLOAT_KADEMELER[siradakiIdx] : null;
         const siradakiFiyat = siradakiK ? profil.marketFiyat(siradakiK.fiyat) : 0;
@@ -1176,7 +1181,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
           const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
           const snrAcik = elitYelkenSiraAcikMi(snr, kademeSet, elitGemiVar);
-          return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${elitYelkenTamMi(pkt, kademeSet) ? '✓' : '→'}</small></div>`;
+          return `<div class="ylk-bag${snrAcik ? ' acik' : ''}" style="--renk:${pkt.renkKod}"><span class="ylk-bag-hat"></span><small>${elitYelkenAcikMi(pkt, kademeSet) ? '✓' : '→'}</small></div>`;
         })() : '';
         return `<div class="ylk-kart${zincirli ? ' kilitli' : ''}" data-yp-hover="${pkt.id}" style="--renk:${pkt.renkKod}">
           <div class="ylk-kart-ust">
@@ -1195,7 +1200,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       }).join('');
       const ustUyari = !elitGemiVar
         ? `<div class="ter-ust-not" style="border-color:#ff7864;background:linear-gradient(90deg,rgba(98,22,18,.88),rgba(42,12,10,.92));color:#ffe4c8"><b>⛓️ Elit Gemi Sahibi olmadan bu değerli Hazinelere sahip olamazsın!</b> Önce <b>⚓ Gemiler</b> sekmesinden <b>Büyük Fırkateyn ★</b> satın alarak ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenlerin zincirlerini kır.</div>`
-        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — Her yelkeni <b>Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış (3/3)</b> tamamladıkça sıradaki seviye açılır.</div>`;
+        : `<div class="ter-ust-not"><b>★ ${OZEL_YELKEN_PAKETLERI.length} Seviye Elit Yelkenler</b> — Bir önceki seviyeyi açtığında sıradaki seviye açılır; her seviyeyi istersen <b>Yıpranmış → Tuz Görmüş → Yeni Çıkmış</b> olarak yükseltebilirsin.</div>`;
       icerik.innerHTML = `
         ${ustUyari}
         <div class="ylk-track" style="padding:12px 4px">${paketKartlar}</div>`;

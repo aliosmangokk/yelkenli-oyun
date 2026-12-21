@@ -88,10 +88,16 @@ export const FLOAT_KADEMELER = [
 export const FLOAT_SIRA = [2, 1, 0]; // Soldan sağa: Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış
 
 // Tek yetkili adım adım Elit Yelken kilit kuralı:
-// Bir sonraki seviyeyi açmak için önceki TÜM seviyelerin 3 kademesi (Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış) tamamlanmış olmalıdır!
+// Bir sonraki seviyeyi açmak için önceki seviyelerin açılmış olması (en az 1. kademe · Yıpranmış) yeterlidir;
+// 3. float kademesini (Tersaneden Yeni Çıkmış) tamamlama zorunluluğu yoktur.
 export function elitYelkenTamMi(paket, kademeSet) {
   if (!paket || !kademeSet) return false;
   return FLOAT_KADEMELER.every((_, i) => kademeSet.has(`${paket.id}:${i}`));
+}
+
+export function elitYelkenAcikMi(paket, kademeSet) {
+  if (!paket || !kademeSet) return false;
+  return FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${paket.id}:${i}`));
 }
 
 export function elitYelkenSiraAcikMi(paket, kademeSet, elitGemiVar) {
@@ -100,7 +106,7 @@ export function elitYelkenSiraAcikMi(paket, kademeSet, elitGemiVar) {
   if (idx < 0) return false;
   if (idx === 0) return true;
   for (let i = 0; i < idx; i++) {
-    if (!elitYelkenTamMi(OZEL_YELKEN_PAKETLERI[i], kademeSet)) return false;
+    if (!elitYelkenAcikMi(OZEL_YELKEN_PAKETLERI[i], kademeSet)) return false;
   }
   return true;
 }
@@ -115,7 +121,7 @@ function sancakKilitHTML() {
 export const OZEL_YELKEN_PAKETLERI = [
   {
     id: 'ana_elit_1', elitSira: 1,
-    ad: 'Beyaz Pamuk Yelken', kisaAd: '1 · Beyaz Pamuk',
+    ad: 'Beyaz Pamuk', kisaAd: '1 · Beyaz Pamuk',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'ana_elit_1',
     temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula',
@@ -124,7 +130,7 @@ export const OZEL_YELKEN_PAKETLERI = [
   },
   {
     id: 'elit_sv2', elitSira: 2,
-    ad: 'Altın Çapa Yelken', kisaAd: '2 · Altın Çapa',
+    ad: 'Altın Çapa', kisaAd: '2 · Altın Çapa',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'elit_sv2',
     temelRenk: '#6b4e24', amblem: '#e6e0d4', amblem2: '#f5d27a', desen: 'pusula',
@@ -374,8 +380,8 @@ export function govdeOlustur(boyaId) {
   const b = GOVDE_BOYALARI.find(x => x.id === boyaId) || GOVDE_BOYALARI[0];
   return { id: uid('g'), tip: 'govde', ...b, ad: b.ad };
 }
-export function topOlustur(sv = 1, kategoriId = null, rnd = Math.random, zorlaOzellik = false) {
-  return topUret(sv, kategoriId, rnd, zorlaOzellik);
+export function topOlustur(sv = 1, kategoriId = null, rnd = Math.random) {
+  return topUret(sv, kategoriId, rnd, false);
 }
 export function zipkinOlustur(sv = 1) {
   return zipkinUret(sv);
@@ -390,7 +396,7 @@ export function rastgeleYelken(rnd = Math.random, maksFloat = 1, maksSv = 2) {
   return yelkenOlustur(seri.id, f, Math.floor(rnd() * 999) + 1, sv);
 }
 
-// Eşya altın satış değeri (Demir / Altın / İnci + Float + Nadir Özellik)
+// Eşya altın satış değeri (Demir / Altın / İnci + Float)
 export function esyaDegeri(e) {
   if (!e) return 0;
   const sv = e.sv || 1;
@@ -402,8 +408,7 @@ export function esyaDegeri(e) {
   }
   if (e.tip === 'govde') return 110;
   if (e.tip === 'top') {
-    const baz = inciMi ? 900 : sv === 2 ? 560 : 140;
-    return Math.round(baz * (e.ozellik ? 1.45 : 1));
+    return inciMi ? 900 : sv === 2 ? 560 : 140;
   }
   if (e.tip === 'zipkin') return Math.round(48 * sv);
   return 40;
@@ -413,9 +418,8 @@ export function esyaDegeri(e) {
 export function esyaOzetMetin(e) {
   if (!e) return '';
   if (e.tip === 'top') {
-    const oz = e.ozellik ? ` · ★ ${e.ozellik.ad} +${e.ozellik.deger}${e.ozellik.birim}` : '';
     const zd = e.zirhDelme ?? e.zirhDelmeBaz ?? 0;
-    return `${e.etiket || 'Altın Top'} · İsabet %${e.isabet} · Kritik %${e.kritik} · Menzil ${e.menzil}m · Krit. Hasar +%${e.kritikHasar ?? 45} · Dolum ${e.dolum}s · Zırh Delme %${zd}${oz}`;
+    return `${e.etiket || 'Altın Top'} · İsabet %${e.isabet} · Kritik %${e.kritik} · Menzil ${e.menzil}m · Krit. Hasar +%${e.kritikHasar ?? 45} · Dolum ${e.dolum}s · Zırh Delme %${zd}`;
   }
   if (e.tip === 'yelken') {
     const k = floatKademe(e.float);
@@ -688,9 +692,6 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       : esya.tip === 'yelken' ? (esya.para === 'inci' || (esya.sv || 1) >= 2 ? 3 : 2)
       : (esya.sv || 2);
     if (esya.tip === 'top') {
-      const ozSatir = esya.ozellik
-        ? `<div class="tt-ozellik" style="color:${esya.ozellik.renk}">★ Nadir Özellik: ${esya.ozellik.ad} +${esya.ozellik.deger}${esya.ozellik.birim}</div>`
-        : '';
       const adetSatir = adet > 1
         ? `<div class="tt-satir"><span>İstif Adedi</span><b style="color:#ffe28a">${adet}</b></div>`
         : '';
@@ -715,7 +716,6 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
         <div class="tt-satir"><span>Kritik Hasar</span><b style="color:#ffe28a">+%${kritHasarDeger}</b></div>
         <div class="tt-satir"><span>Doldurma Süresi</span><b>${esya.dolum} sn</b></div>
         <div class="tt-satir"><span>Zırh Delme</span><b style="color:#8ceeff">%${zirhDeger}</b></div>
-        ${ozSatir}
         <div class="tt-satir"><span>Satış Değeri</span><b>${paraMetinHTML(esyaDegeri(esya), 'altin', { boyut: 14 })}</b></div>`;
     } else if (esya.tip === 'yelken') {
       const k = floatKademe(esya.float);
@@ -941,7 +941,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   function topIstifAnahtari(t) {
     if (!t || t.tip !== 'top') return '';
     const gSv = inciTopGelisimSv(t);
-    return `${t.sv || 1}|${t.para || 'altin'}|g${gSv}|${t.ozellik ? `${t.ozellik.id}:${t.ozellik.deger}` : 'sade'}`;
+    return `${t.sv || 1}|${t.para || 'altin'}|g${gSv}`;
   }
   function toplariIstifle(liste, limit = liste.length) {
     const harita = new Map();
@@ -1123,12 +1123,9 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     const yeniMi = kaynak === 'canta' && profil?.yeniMi?.('toplar', istif.anahtar);
     kutu.className = `top-istif-kutu kalite-${kalite}${gSv ? ` inci-sv-${gSv}` : ''}${yeniMi ? ' yeni-parilti' : ''}`;
     kutu.draggable = true;
-    const nadirRozet = esya.ozellik
-      ? `<span class="istif-nadir" style="color:${esya.ozellik.renk}" title="Nadir: ${esya.ozellik.ad}">✦</span>`
-      : '';
     const seviyeRozet = gSv ? `<span class="istif-seviye">${gSv}. Sv</span>` : '';
     const yeniRozet = yeniMi ? `<span class="yeni-rozet">YENİ</span>` : '';
-    kutu.innerHTML = `${esyaIkonSVG(esya)}${seviyeRozet}${yeniRozet}${nadirRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
+    kutu.innerHTML = `${esyaIkonSVG(esya)}${seviyeRozet}${yeniRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
     const yeniTemizle = () => {
       if (kaynak === 'canta' && profil?.yeniGoruldu?.('toplar', istif.anahtar)) {
         kutu.classList.remove('yeni-parilti');
@@ -1176,7 +1173,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       let enIdx = -1, enSkor = -1;
       kutular.forEach((e, ci) => {
         if (e && e.tip === 'top') {
-          const sk = (e.sv || 1) * 100 + (e.ozellik ? 25 : 0) + (e.hasar || 0);
+          const sk = (e.sv || 1) * 100 + (e.hasar || 0);
           if (sk > enSkor) { enSkor = sk; enIdx = ci; }
         }
       });
@@ -1191,7 +1188,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   // ---- Kalite Puanı: hangi ürünün iyi hangisinin kötü olduğunu 0.2 sn'de göstermek için ----
   function esyaPuan(e) {
     if (!e) return 0;
-    if (e.tip === 'top') return (e.sv || 1) * 100 + (e.ozellik ? 35 : 0) + (e.hasar || 0);
+    if (e.tip === 'top') return (e.sv || 1) * 100 + (e.hasar || 0);
     if (e.tip === 'yelken') return (e.sv || 1) * 100 + Math.round((1 - (e.float ?? .5)) * 45);
     if (e.tip === 'zipkin') return (e.sv || 1) * 100 + (e.zipkinGuc || 0);
     return 120; // govde
@@ -1332,6 +1329,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       const y = anaYelkenAl();
       const fk = floatKademe(y.float);
       const sadeMi = !y.gorselId;
+      const guncelPkt = y.gorselId ? OZEL_YELKEN_PAKETLERI.find(p => p.gorselId === y.gorselId) : null;
+      const aktifYelkenAd = guncelPkt?.ad || y.ad;
       yelkenWrap.innerHTML = `
         <div class="borda-bas">
           <span><b>AKTİF YELKEN</b></span>
@@ -1341,7 +1340,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
           <div class="ekip-ikon kucuk">${esyaIkonSVG(y)}</div>
           <div class="ekip-bilgi">
             <div class="ekip-etiket" style="color:${sadeMi ? '#c8b896' : fk.renk}">${sadeMi ? 'STANDART GEMİ YELKENİ' : `FLOAT %${fk.yuzde} · ${fk.ad.toUpperCase()}`}</div>
-            <div class="ekip-ad" style="color:${y.renkKod || '#f7e4bc'}">${y.ad}</div>
+            <div class="ekip-ad" style="color:${y.renkKod || '#f7e4bc'}">${aktifYelkenAd}</div>
           </div>
           <button class="doldur-btn" id="btn-yelken-vitrin-ac" style="flex-shrink:0">Değiştir</button>
         </div>`;
@@ -1544,35 +1543,25 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     const secIdx = vitrinFloatIdx;
     const secK = FLOAT_KADEMELER[secIdx] || FLOAT_KADEMELER[acikKademeler[0]];
     const secY = yelkenler[secIdx] || yelkenler[acikKademeler[0]];
-    const secFk = floatKademe(secK.f);
-    const secHiz = (secY.hizYuzde * (1 - secK.f * .45)).toFixed(1);
-    const secDonus = (secY.donusYuzde * (1 - secK.f * .35)).toFixed(1);
     const secTakiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - secK.f) < .015;
 
-    const FL_STIL = {
-      1: { rozet: 'Kademe I',           yildiz: '★☆☆', verim: 80, renk: '#b8a386', sinif: 'fl-sv-1' },
-      2: { rozet: 'Kademe II',          yildiz: '★★☆', verim: 90, renk: '#7ee4ff', sinif: 'fl-sv-2' },
-      3: { rozet: 'Kademe III · Zirve', yildiz: '★★★', verim: 98, renk: '#ffe28a', sinif: 'fl-sv-3' }
-    };
-    const secStil = FL_STIL[secK.sv] || FL_STIL[1];
-
-    const flButonlar = acikKademeler.map(idx => {
+    const KISA_AD = { 1: 'Yıpranmış', 2: 'Tuz Görmüş', 3: 'Yeni Çıkmış' };
+    const adimAkisHTML = FLOAT_SIRA.map((idx, siraNo) => {
       const k = FLOAT_KADEMELER[idx];
-      const yObj = yelkenler[idx] || secY;
-      const st = FL_STIL[k.sv] || FL_STIL[1];
-      const hiz = (yObj.hizYuzde * (1 - k.f * .45)).toFixed(1);
-      const donus = (yObj.donusYuzde * (1 - k.f * .35)).toFixed(1);
-      const takiliMi = mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
-      return `<button type="button" class="ylk-fl-btn acik ${st.sinif}${idx === secIdx ? ' secili' : ''}${takiliMi ? ' takili' : ''}" data-ylk-fl="${idx}">
-        <span class="ylk-fl-ust">
-          <span class="ylk-fl-kademe">${st.rozet}</span>
-          <span class="ylk-fl-yildiz">${st.yildiz}</span>
-        </span>
-        <b class="ylk-fl-ad">${k.ad}</b>
-        <span class="ylk-fl-stat">Hız +<b>%${hiz}</b> · Dönüş +<b>%${donus}</b></span>
-        <span class="ylk-fl-bar"><i style="width:${st.verim}%"></i></span>
-        <span class="ylk-fl-durum">${takiliMi ? '★ Gemide Takılı' : '✓ Sahip · Seç'}</span>
-      </button>`;
+      const acikMi = kademeSet.has(`${paket.id}:${idx}`);
+      const takiliMi = acikMi && mevcutY?.gorselId === paket.gorselId && Math.abs((mevcutY?.float ?? -1) - k.f) < .015;
+      const seciliMi = acikMi && idx === secIdx;
+      const durumEtiket = takiliMi ? 'Takılı' : acikMi ? 'Açık' : 'Kilitli';
+      const durumCls = takiliMi ? 'takili' : acikMi ? 'acik' : 'kilit';
+      const ok = siraNo < FLOAT_SIRA.length - 1
+        ? `<span class="ylk-adim-ok${kademeSet.has(`${paket.id}:${FLOAT_SIRA[siraNo + 1]}`) ? ' acik' : ''}">→</span>`
+        : '';
+      return `<button type="button" class="ylk-adim${acikMi ? ' acik' : ' kilitli'}${seciliMi ? ' secili' : ''}${takiliMi ? ' takili' : ''}" ${acikMi ? `data-ylk-fl="${idx}"` : 'data-ylk-market="1"'} title="${k.ad}">
+        <div class="ylk-adim-ust">
+          <b>${k.sv}. ${KISA_AD[k.sv] || k.ad}</b>
+          <span class="ylk-adim-durum ${durumCls}">${durumEtiket}</span>
+        </div>
+      </button>${ok}`;
     }).join('');
 
     floatVitrinEl.innerHTML = `
@@ -1586,24 +1575,19 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
         </div>
       </div>
       <div class="ylk-track" style="justify-content:flex-start">${trackHTML}</div>
-      <div class="ylk-detay ${secStil.sinif}" style="--renk:${secStil.renk}">
-        <span class="ylk-det-arma">✦</span>
-        <div class="ylk-detay-kare ${secStil.sinif}">
+      <div class="ylk-detay ylk-basit" style="--renk:${paket.renkKod}">
+        <div class="ylk-basit-kare">
           <img src="${resimler2D[secIdx]}" alt="${paket.ad}" draggable="false">
-          <span class="ylk-detay-yildiz">${secStil.yildiz}</span>
         </div>
-        <div class="ylk-detay-orta">
-          <div class="ylk-detay-bas">
-            <b style="color:${paket.renkKod}">${paket.ad}</b>
-            <span class="ylk-etiket" style="border-color:${paket.renkKod};color:${paket.renkKod}">${paket.elitSira}. Seviye</span>
-            <span class="ylk-kumas-rozet" style="border-color:${secStil.renk};color:${secStil.renk}">${secStil.yildiz} ${secK.ad}</span>
+        <div class="ylk-basit-govde">
+          <div class="ylk-basit-ust">
+            <div class="ylk-basit-baslik">
+              <b style="color:${paket.renkKod}">${paket.ad}</b>
+              <span class="ylk-basit-sv">${paket.elitSira}. Seviye</span>
+            </div>
+            <button type="button" id="ylk-aks-btn" class="ylk-aks-btn ylk-basit-btn"${secTakiliMi ? ' disabled' : ''}>${secTakiliMi ? '✓ Takılı' : 'Gemiye Tak'}</button>
           </div>
-          <div class="ylk-detay-ozet">Hız <b style="color:${secStil.renk}">+%${secHiz}</b> · Dönüş <b style="color:${secStil.renk}">+%${secDonus}</b> · ${secK.aciklama}</div>
-          <div class="ylk-fl-satir">${flButonlar}</div>
-        </div>
-        <div class="ylk-detay-sag">
-          <div class="ylk-detay-sart" style="color:${secTakiliMi ? '#8ef0ba' : secStil.renk}">${secTakiliMi ? '✓ Gemide Aktif' : secStil.rozet}</div>
-          <button type="button" id="ylk-aks-btn" class="ylk-aks-btn"${secTakiliMi ? ' disabled' : ''}>${secTakiliMi ? '✓ Gemide Takılı' : 'Gemiye Tak'}</button>
+          <div class="ylk-adim-akisi">${adimAkisHTML}</div>
         </div>
       </div>`;
 
@@ -1611,6 +1595,10 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       acKapa(false);
       marketYelkenAc?.();
     });
+    floatVitrinEl.querySelectorAll('[data-ylk-market]').forEach(btn => btn.addEventListener('click', () => {
+      acKapa(false);
+      marketYelkenAc?.();
+    }));
     floatVitrinEl.querySelector('#ylk-sade-btn')?.addEventListener('click', () => {
       takili.yelkenler = [sadeYelkenUret()];
       kaydet();

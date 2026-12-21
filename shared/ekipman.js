@@ -97,12 +97,8 @@ export function ekipmanAtisModuUygula(mod = 'v2') {
 }
 
 // Nadir şanslı özellikler (%6-%10 şansla topa eklenir; Can Çalma ve Zırh Delme küresel tavanı %9!)
-export const TOP_OZELLIKLER = [
-  { id: 'canCalma',  ad: 'Can Çalma',    birim: '%',        min: 2, max: 6, renk: '#6effb8' },
-  { id: 'zirhDelme', ad: 'Zırh Delme',   birim: '%',        min: 2, max: 6, renk: '#ff9668' },
-  { id: 'ekKritik',  ad: 'Keskin Nişan', birim: '% Kritik', min: 3, max: 7, renk: '#e2a2ff' },
-  { id: 'ekMenzil',  ad: 'Uzun Namlu',   birim: ' m',       min: 4, max: 9, renk: '#8ce6ff' }
-];
+// Nadir top özelliği sistemi kaldırıldı (export geriye dönük uyumluluk için boş tutulur).
+export const TOP_OZELLIKLER = [];
 
 // 2 Yelken Seviyesi (Gemide toplam 5 yelken yuvası)
 // · Altın Yelken: Hız +%2.5 (5 yuva = +%12.5) · Dönüş Hızı +%2.0 (5 yuva = +%10.0)
@@ -205,7 +201,7 @@ export const GEMI_MODELLERI = [
       direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.02, egimDeg: 0
     },
     dnaOzet: 'Eskitilmiş Ahşap Gövde · 2 Kısa Direk · Tek Kat Yelken · Tek Flok',
-    aciklama: 'Sade ahşap gövdeli, çevik manevralı başlangıç savaş korveti · 600 Can · 3 Zırh · 10 Top (4+4+2) · +%10 Hız · +%14 Dönüş.'
+    aciklama: 'Dar boğazlarda ve açık deniz devriyelerinde çevikliğiyle öne çıkan, her kaptanın ilk seferine çıktığı hafif ahşap savaş teknesi.'
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Altın Savaş Kalyonu', gerekSv: 1,
@@ -230,7 +226,7 @@ export const GEMI_MODELLERI = [
       direkTip: '2', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.04, egimDeg: 2
     },
     dnaOzet: 'Klasik Meşe Ahşap Gövde · 2 Direk Çift Kat · Çift Flok',
-    aciklama: 'Klasik meşe gövdesi, çift katlı yelkenleri ve 15 topuyla orta denizlerin sağlam savaş kalyonu · 950 Can · 5 Zırh · 15 Top (6+6+3) · +2m Menzil.'
+    aciklama: 'Kalın meşe kaplaması ve çift katlı yelkenleriyle uzun seferlere dayanan, ticaret yollarının ve deniz muharebelerinin sağlam omurgası.'
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
@@ -258,7 +254,7 @@ export const GEMI_MODELLERI = [
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.16
     },
     dnaOzet: 'Koyu Meşe Ahşap Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli',
-    aciklama: 'Koyu meşe ahşap gövdeli 3 direkli ağır savaş fırkateyni: usta kaptanların ana denge gemisi · 1.500 Can · 8 Zırh · 22 Top (9+9+4) · +%8 Hız · +4m Menzil.'
+    aciklama: 'Üç direkli dengeli arması ve koyu meşe gövdesiyle zorlu sulara hükmeden, usta kaptanların ana muharebe gemisi.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {
@@ -271,7 +267,7 @@ export const GEMI_MODELLERI = [
     boya: OBSIDYEN_KOR_BOYA,
     armaDna: { buyukFirkateyn: 'obsidyen:dolgun', boya: OBSIDYEN_KOR_BOYA, kat: 2, yelkenOlcek: 1.77, govdeUzunluk: 1.20 },
     dnaOzet: 'Obsidyen ve Kızıl Fırkateyn Gövdesi · 3 Direk Çift Kat Dolgun Yelken · Büyük Flok',
-    aciklama: 'Ana Elit Savaş Gemisi! Obsidyen ve kızıl zırhlı devasa gövdesi, 35 top yuvası ve iki katlı büyük yelkenleriyle Elit Yelkenlerin kilidini açar · 2.250 Can · 12 Zırh · 35 Top (14+14+7) · +%10 Hız · +7m Menzil.'
+    aciklama: 'Obsidyen ve kızıl zırhlı devasa gövdesiyle filolara öncülük eden sancak gemisi. Kuşanıldığında Elit Yelkenlerin kilidini açar.'
   },
   {
     id: 'altin_kartal', ad: 'Altın Kartal', sinif: 'Özel Koleksiyon', koleksiyon: true, gerekSv: 1,
@@ -485,18 +481,12 @@ let uidSay = 1;
 const yeniId = p => p + '_' + (uidSay++) + '_' + Math.floor(Math.random() * 99999);
 
 // Tek bir top üretir (sv: 1 = Demir Top, 2 = Altın Top, 3 = İnci Top; gelisimSv: 1..AKTIF_MAX_INCI_TOP_SV)
-export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzellik = false, gelisimSv = 1) {
+export function topUret(sv = 1, _kategoriId = null, _rnd = Math.random, _zorlaOzellik = false, gelisimSv = 1) {
   const idx = Math.max(0, Math.min(TOP_SEVIYELER.length - 1, Math.round(sv) - 1));
   const s = TOP_SEVIYELER[idx];
   const inciMi = s.sv === 3 || s.para === 'inci';
   const gSv = inciMi ? Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, Math.floor(Number(gelisimSv) || 1))) : 0;
   const gVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
-  let ozellik = null;
-  if (zorlaOzellik || rnd() < s.sans) {
-    const o = TOP_OZELLIKLER[Math.floor(rnd() * TOP_OZELLIKLER.length)];
-    const deger = o.min + Math.floor(rnd() * (o.max - o.min + 1));
-    ozellik = { id: o.id, ad: o.ad, deger, birim: o.birim, renk: o.renk };
-  }
 
   const bazMenzil = gVeri ? gVeri.menzil : s.menzil;
   const bazIsabet = gVeri ? gVeri.isabet : s.isabet;
@@ -524,14 +514,14 @@ export function topUret(sv = 1, _kategoriId = null, rnd = Math.random, zorlaOzel
     etiket: inciMi ? `${gSv}. Seviye` : s.etiket,
     hasar: s.hasar,
     dolum: bazDolum,
-    menzil: Math.min(MAX_TOP_MENZIL, bazMenzil + (ozellik?.id === 'ekMenzil' ? ozellik.deger : 0)),
+    menzil: Math.min(MAX_TOP_MENZIL, bazMenzil),
     isabet: bazIsabet,
     sapma: s.sapma ?? 20,
-    kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik + (ozellik?.id === 'ekKritik' ? ozellik.deger : 0))).toFixed(1),
+    kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik)).toFixed(1),
     kritikHasar: bazKritHasar,
-    canCalma: ozellik?.id === 'canCalma' ? ozellik.deger : 0,
-    zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh + (ozellik?.id === 'zirhDelme' ? ozellik.deger : 0)).toFixed(1)),
-    ozellik
+    canCalma: 0,
+    zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh).toFixed(1)),
+    ozellik: null
   };
 }
 
@@ -572,14 +562,14 @@ export function topStatYenile(t) {
       etiket: inciMi ? `${gSv}. Seviye` : s.etiket,
       hasar: s.hasar,
       dolum: bazDolum,
-      menzil: Math.min(MAX_TOP_MENZIL, bazMenzil + (t.ozellik?.id === 'ekMenzil' ? t.ozellik.deger : 0)),
+      menzil: Math.min(MAX_TOP_MENZIL, bazMenzil),
       isabet: bazIsabet,
       sapma: s.sapma ?? 20,
-      kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik + (t.ozellik?.id === 'ekKritik' ? t.ozellik.deger : 0))).toFixed(1),
+      kritik: +(Math.min(MAX_KRITIK_SANS, bazKritik)).toFixed(1),
       kritikHasar: bazKritHasar,
-      canCalma: t.ozellik?.id === 'canCalma' ? Math.min(9, t.ozellik.deger) : (t.canCalma || 0),
-      zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh + (t.ozellik?.id === 'zirhDelme' ? Math.min(6, t.ozellik.deger) : 0)).toFixed(1)),
-      ozellik: t.ozellik || null
+      canCalma: 0,
+      zirhDelme: Math.min(MAX_ZIRH_DELME, +(bazZirh).toFixed(1)),
+      ozellik: null
     };
   }
   if (t.tip === 'yelken') {

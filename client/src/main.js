@@ -981,9 +981,9 @@ function topOzet(t) {
     gelisimSv: t.gelisimSv || 1,
     para: t.para || 'altin',
     ad: t.ad || '',
-    canCalma: t.canCalma || 0,
+    canCalma: 0,
     zirhDelme: t.zirhDelme || 0,
-    ozellik: t.ozellik ? { id: t.ozellik.id, deger: t.ozellik.deger } : null
+    ozellik: null
   };
 }
 
@@ -2493,7 +2493,7 @@ function gemiModeliUygula(model, ilk = false, opt = {}) {
       seriId: vy.paketId,
       paketId: vy.paketId,
       gorselId: vy.gorselId,
-      ad: pkt?.ad || vy.ad || 'Beyaz Pamuk Yelken',
+      ad: pkt?.ad || vy.ad || 'Beyaz Pamuk',
       temelRenk: pkt?.temelRenk || vy.temelRenk || '#dde4ea',
       amblem: pkt?.amblem || vy.amblem || '#1f4f82',
       amblem2: pkt?.amblem2 || vy.amblem2 || '#ffffff',

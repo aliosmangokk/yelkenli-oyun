@@ -4046,7 +4046,7 @@ body.liman-acik #filo-isaret-bar { display: none; }
   color: #ffd4ca;
 }
 
-/* Gemiler Kıyaslama Barları */
+/* Gemiler Kıyaslama Barları (yedek) & Fırtına Arayüzü Simetrik Gemi Bilgi Kartları */
 .m3-kiyas-liste { display: flex; flex-direction: column; gap: 7px; }
 .m3-kiyas-satir { display: flex; flex-direction: column; gap: 4px; }
 .m3-kiyas-ust {
@@ -4068,6 +4068,101 @@ body.liman-acik #filo-isaret-bar { display: none; }
   overflow: hidden;
 }
 .m3-kiyas-dolgu { height: 100%; border-radius: 99px; transition: width .25s ease; }
+
+/* Fırtına Arayüzü Premium Simetrik Gemi Vitrini (her ekran yüksekliğinde sıfır taşma) */
+.m3-gemi-vitrin {
+  padding: 12px 14px;
+  gap: 8px;
+}
+.m3-gemi-vitrin .m3-vitrin-sahne {
+  aspect-ratio: auto;
+  height: clamp(144px, 22vh, 192px);
+  min-height: 136px;
+  flex-shrink: 1;
+  background: #05070b;
+}
+.m3-gemi-vitrin .m3-vitrin-sahne img {
+  object-fit: contain;
+}
+.m3-gemi-baslik {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--v2-brass-dim);
+  flex-shrink: 0;
+}
+.m3-gemi-baslik h2 { font-size: 17px; }
+.m3-gemi-hikaye {
+  padding: 7px 10px;
+  background: linear-gradient(180deg, rgba(8, 21, 29, .78), rgba(5, 13, 19, .86));
+  border: 1px solid var(--v2-brass-dim);
+  border-left: 2.5px solid var(--renk, var(--v2-brass-hi));
+  color: #ccd9e0;
+  font: 500 11.5px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  flex-shrink: 0;
+}
+.m3-gstat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  flex-shrink: 0;
+}
+.m3-gstat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 9px 5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(13, 31, 42, .68) 0%, rgba(5, 13, 19, .88) 100%);
+  border: 1px solid var(--v2-brass-dim);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .08);
+}
+.m3-gstat-etiket {
+  font: 700 9.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--v2-ink-dim);
+}
+.m3-gstat-deger {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.m3-gstat-deger b {
+  font: 700 13.5px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-gold);
+}
+.m3-gstat-fark {
+  font: 700 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ok);
+  white-space: nowrap;
+}
+.m3-gstat-fark.eksi { color: var(--v2-danger); }
+.m3-gstat-iz {
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(212, 174, 104, .14);
+  overflow: hidden;
+  margin-top: 1px;
+}
+.m3-gstat-iz span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(184, 135, 48, .55), var(--v2-gold));
+  transition: width .22s ease;
+}
+.m3-gemi-alt {
+  padding-top: 7px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.m3-gemi-kiyas-not {
+  font: 600 11px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .2px;
+  color: var(--v2-ink-dim);
+  text-align: center;
+}
 
 /* Güverteler Sade 2 Satırlı Kazanım Kutuları */
 .m3-guv-basit-liste { display: flex; flex-direction: column; gap: 8px; }
@@ -4208,6 +4303,137 @@ body.liman-acik #filo-isaret-bar { display: none; }
 .ylk-detay-kare {
   position: relative;
 }
+
+/* Gemim → Yelken Sade, Soldan Sağa Açılan Alt Detay Şeridi (Fırtına Arayüzü) */
+#env-float-vitrin .ylk-detay.ylk-basit {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(11, 28, 38, .96) 0%, rgba(5, 13, 19, .98) 100%);
+  border: 1.5px solid var(--v2-brass);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .14), 0 8px 22px rgba(0, 0, 0, .72);
+}
+.ylk-basit-kare {
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--renk, #e8c67c) 72%, transparent);
+  background: #060d13;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .6);
+}
+.ylk-basit-kare img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ylk-basit-govde {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ylk-basit-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ylk-basit-baslik {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.ylk-basit-baslik b {
+  font: 700 15.5px/1.15 var(--v1-serif, Georgia, serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ylk-basit-sv {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(5, 13, 19, .82);
+  border: 1px solid var(--v2-brass-dim);
+  color: var(--v2-ink-dim);
+  font: 700 11px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+#env-float-vitrin .ylk-aks-btn.ylk-basit-btn {
+  width: auto;
+  min-width: 132px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.ylk-adim-akisi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.ylk-adim-ok {
+  font: 700 13px/1 -apple-system, sans-serif;
+  color: rgba(154, 176, 186, .42);
+  user-select: none;
+  padding: 0 2px;
+}
+.ylk-adim-ok.acik { color: var(--v2-brass-hi); }
+.ylk-adim {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 9px 11px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(10, 24, 33, .82), rgba(5, 13, 19, .94));
+  border: 1px solid var(--v2-brass-dim);
+  color: var(--v2-ink);
+  transition: border-color .14s, background .14s, transform .12s;
+}
+.ylk-adim:hover { border-color: var(--v2-brass-mid); transform: translateY(-1px); }
+.ylk-adim.secili {
+  border-color: var(--v2-brass-hi);
+  background: linear-gradient(180deg, rgba(24, 48, 60, .92), rgba(9, 21, 29, .96));
+  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .18), 0 0 12px rgba(232, 198, 124, .18);
+}
+.ylk-adim.kilitli {
+  opacity: .56;
+  border-style: dashed;
+}
+.ylk-adim-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ylk-adim-ust b {
+  font: 700 12px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--v2-ink);
+  white-space: nowrap;
+}
+.ylk-adim.secili .ylk-adim-ust b { color: var(--v2-gold); }
+.ylk-adim-durum {
+  font: 700 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+.ylk-adim-durum.takili { color: var(--v2-ok); }
+.ylk-adim-durum.acik { color: var(--v2-ink-dim); }
+.ylk-adim-durum.kilit { color: #8c9da6; }
+.ylk-adim-stat {
+  font: 600 11px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--v2-ink-dim);
+  white-space: nowrap;
+}
+.ylk-adim.secili .ylk-adim-stat { color: #d5e4ec; }
 .ylk-detay-yildiz {
   position: absolute;
   left: 50%;
