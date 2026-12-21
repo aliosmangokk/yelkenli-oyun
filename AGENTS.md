@@ -6,6 +6,7 @@ Ayrıntılı proje hafızası **Agent V2 (bölümlenmiş)** olarak `docs/agent-v
 2. Yalnız işin ana paketini ve o paketin başındaki **"Bağlı paketler"** satırında yazan paketleri oku. Diğer paketleri okuma.
 3. Hasar, can, hız, menzil, isabet, kritik veya zırh gibi bir sayıya dokunan her işte önce `docs/agent-v2/20-hasar-hesaplama.md` dosyasını oku.
 4. `docs/agent-v2/02-calisma-kurallari.md` her işte geçerlidir.
+5. Gemi oluşturma, güzelleştirme veya hafifletme işlerinde (gövde, top, ip, gümüş parlaması dahil) önce `.claude/skills/gemi-olustur/SKILL.md` dosyasını oku ve oradaki adım sırasını izle.
 
 Eski tek parça hafıza (Agent V1) arşivdedir: `docs/agent-v1/AGENT_V1.md`. Onu yalnız kullanıcı isterse veya V2'de bir kuralın aslına bakmak gerekirse oku.
 
