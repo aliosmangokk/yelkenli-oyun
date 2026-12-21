@@ -9,7 +9,7 @@ export const GRAFIK_AYAR = {
     keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
     buyutKeskinlik: 0.5,
     limanFps: 60,           // Liman bölgesinde / tam ekran menüde 60 FPS (savaş ve seyirde 120)
-    golgeBoyu: 768,
+    golgeBoyu: 2048,
     golgeYariAlan: 215,
     golgeCiftKare: true,    // 75+ FPS'te gölge haritası 2 karede 1 (~60 Hz, texel-snapped sıfır titreme)
     golgeZoomUyarla: true,  // Gölge frustumu aktif görüş alanına uyarlanır

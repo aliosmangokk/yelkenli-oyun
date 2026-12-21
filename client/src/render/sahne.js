@@ -302,6 +302,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     gunes.target.position.set(gx, 0, gz);
   }
   let sonBoyut = '';
+  // three.js ara kopyayı samples > 0 ise yapar. samples yalnız gölge geçişinden SONRA sıfırlanmalı: gölge geçişi
+  // hedefi samples'a bakarak yeniden bağlar, daha önce sıfırlanırsa o karede kenar yumuşatma kaybolur.
+  let araKopyasiz = null;
+  const golgeCiz = R.shadowMap.render;
+  R.shadowMap.render = function (...a) {
+    golgeCiz.apply(this, a);
+    if (araKopyasiz) araKopyasiz.samples = 0;
+  };
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
   function ciz() {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
@@ -324,9 +332,14 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     const u = renkGecis.uniforms;
     if (u.uTutulma.value <= .001 && u.uFlas.value <= .001 && u.uKeskinBuyut.value < .5) {
       const rt = kompozitor.readBuffer;
-      R.setRenderTarget(rt); R.render(S, C);
+      // Tek kopya (ısı): boyutlar birebirse yumuşatılmış hedef ara dokuya uğramadan doğrudan ekrana aktarılır.
+      const gl = R.getContext(), ornek = rt.samples;
+      const tekKopya = ornek > 0 && rt.width === gl.drawingBufferWidth && rt.height === gl.drawingBufferHeight;
+      R.setRenderTarget(rt);
+      araKopyasiz = tekKopya ? rt : null;
+      try { R.render(S, C); } finally { araKopyasiz = null; rt.samples = ornek; }
       R.setRenderTarget(null);
-      const gl = R.getContext(), fb = R.properties.get(rt).__webglFramebuffer;
+      const hedef = R.properties.get(rt), fb = tekKopya ? hedef.__webglMultisampledFramebuffer : hedef.__webglFramebuffer;
       if (fb) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
         gl.blitFramebuffer(0, 0, rt.width, rt.height, 0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.COLOR_BUFFER_BIT, gl.NEAREST);
