@@ -466,7 +466,7 @@ export const GEMI_MODELLERI = [
   },
   {
     id: 'celik_ruzgar', ad: 'Yacumama', sinif: 'Özel Gemi · Amazon', koleksiyon: true, sabitGovde: true, amazonOzel: true, gerekSv: 1,
-    para: 'inci', fiyat: 1500, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
+    para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
     solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
     renkKod: '#3fae92', kaliteSinif: 5,
