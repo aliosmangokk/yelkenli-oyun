@@ -464,6 +464,20 @@ export const GEMI_MODELLERI = [
     dnaOzet: '3 Katlı Sert Çelik & Gümüş Gövde · 3×3 Armalı Yelken · Kurukafa Mahmuz · Kubbeli Köşk',
     aciklama: 'Yalnız Filo Kaçakçısı\'ndan (10+ Gün Ada Hakimiyeti) açılan lider filo sancak gemisi: 3 katlı zırhlı batarya, çelik kurukafa mahmuz, armalı kalkan, vitraylı kubbeli köşk ve 3×3 imparator armalı yelkenler · 2.250 Can · 12 Zırh · 35 Top (14+14+7) · +%10 Hız · +7m Menzil.'
   },
+  {
+    id: 'celik_ruzgar', ad: 'Yacumama', sinif: 'Özel Gemi · Amazon', koleksiyon: true, sabitGovde: true, amazonOzel: true, gerekSv: 1,
+    para: 'inci', fiyat: 1500, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
+    solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
+    renkKod: '#3fae92', kaliteSinif: 5,
+    varsayilanYelken: {
+      paketId: 'celik_ruzgar_kizil', gorselId: 'celik_ruzgar_kizil', ad: 'Yeşim Kanat Yelkeni',
+      temelRenk: '#1d6f5f', amblem: '#1e1215', amblem2: '#d9b061', desen: 'duz', float: 0.04
+    },
+    armaDna: { celikRuzgar: 'kizil:yesim', kat: 3, yelkenOlcek: 1.77, govdeUzunluk: 1.24 },
+    dnaOzet: 'Gövdeyi Saran Yeşim Tüylü Yılan · Obsidyen Siyahı Ahşap · Sarmal Kuyruklu Kıç · 3 Direk Yeşim Kanat Yelken',
+    aciklama: 'Deniz onu değil, o denizi doğurdu. Suların Anası deri değiştirdi; bu gemi o deriden uyandı. Dümenine geç, sular önünde eğilsin! · Yalnız Amazon\'da, Başkent Tersanesi\'nde satılır.'
+  },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER
 ];

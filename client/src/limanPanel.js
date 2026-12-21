@@ -562,6 +562,8 @@ export function limanPanelKur({ marketAc,
     get acik() { return acik; },
     acKapa,
     geri,
+    // Limana geri dönmeden denizi göster (Yacumama binme anı)
+    denizeCik() { donusBekliyor = false; acKapa(false); },
     donusKontrol,
     ciz
   };

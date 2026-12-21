@@ -34,6 +34,7 @@ import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur } from './render/dunya.js';
+import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
 import { bossKorKur } from './render/bossKor.js';
 import { tutulmaKur } from './render/tutulma.js';
@@ -2443,6 +2444,21 @@ function baskaGemininYelkeniMi(model, esya) {
     m.varsayilanYelken?.gorselId === gid && gid !== 'ana_elit_1');
 }
 
+// ---- Yacumama'ya her geçişte oynayan binme anı (görünüm ve ses; değerlere dokunmaz) ----
+let binmeAni = null, binmeHp = 0;
+function gemiyeBinildi(model) {
+  binmeAni?.kapat();
+  if (model?.id !== 'celik_ruzgar' || oyuncu.hp <= 0) return;
+  tersane.acKapa(false);
+  limanPanel.denizeCik();
+  const b = ses.ayarlar.acik ? ses.muzikBaglam?.() : null;
+  binmeHp = oyuncu.hp;
+  binmeAni = yacumamaAni({
+    kap: document.body, gemi: ana.grup, govde: ana.govde, ses: b ? { ctx: b.ctx, cikis: b.hedef } : null,
+    bitti: () => { binmeAni = null; hasarIsit([ana.grup]); }
+  });
+}
+
 // ---- Gemi Modeli Uygulayıcı (Şalopa → Korvet → Kalyon → Büyük Fırkateyn → Doğu Fırkateyn DNA!) ----
 function gemiModeliUygula(model, ilk = false, opt = {}) {
   if (!model) return;
@@ -2680,7 +2696,7 @@ function oyuncuBattiGuverteIsle() {
 // ---- Liman Tersanesi, Trade-Up, Görevler, Pazar, Gemi Modelleri & Liderlik ----
 tersane = tersaneKur({
   profil, env, ag, bildir: ganimetBildir, sesSat: () => ses.satinAl(),
-  gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); },
+  gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); gemiyeBinildi(m); },
   guverteDegisti: () => {
     const m = GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0];
     gemiModeliUygula(m, false);
@@ -6206,7 +6222,9 @@ function adim(dt) {
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, dt, 0, 0, kamVx, kamVz);
+  if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
+  const binmeYakin = binmeAni ? 1 - .5 * binmeAni.guncelle(dt) : 1;
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * binmeYakin, dt, 0, 0, kamVx, kamVz);
   const _ptHud0 = performance.now();
   _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);

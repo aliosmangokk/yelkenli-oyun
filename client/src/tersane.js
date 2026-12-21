@@ -277,6 +277,9 @@ export function profilKur({ bildir, sesSeviye }) {
     if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
       return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
     }
+    if (m.amazonOzel && aktifHaritaAl() !== 'map1') {
+      return { ok: false, hata: `${m.ad} yalnızca Amazon\'da, Başkent Tersanesi\'nde satılır!` };
+    }
     const ucret = m.para === 'sikke' ? m.fiyat : marketFiyat(m.fiyat);
     if (m.para === 'sikke') {
       if ((p.kralKatiliSikke || 0) < ucret) {
@@ -822,7 +825,9 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     if (sekme === 'gemiler') {
       // Tersane Filosu (4 ana basamak: Hızlı Korvet → Savaş Kalyonu → Fırkateyn → Büyük Fırkateyn ★)
       const ANA_FILO_ID = ['korvet', 'kalyon', 'elit_gemi', 'elit_gemi_v2'];
-      const liste = ANA_FILO_ID.map(id => GEMI_MODELLERI.find(m => m.id === id)).filter(Boolean);
+      const anaListe = ANA_FILO_ID.map(id => GEMI_MODELLERI.find(m => m.id === id)).filter(Boolean);
+      // Amazon'a özel gemi: satışı yalnız Amazon'da görünür; sahip olan her haritada gemisine geçebilir
+      const liste = [...anaListe, ...GEMI_MODELLERI.filter(m => m.amazonOzel && (aktifHaritaAl() === 'map1' || v.sahipGemiler?.includes(m.id)))];
       const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli === 'agir_bric' ? 'kalyon' : v.gemiModeli;
       const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
       const mevcutModel = GEMI_MODELLERI.find(m => m.id === aktifGemiId) || liste[0];
@@ -846,7 +851,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 13 });
         const imgUrl = gemiPortreleri[m.id] || '';
         const yeniGemi = profil.yeniMi?.('gemiler', m.id);
-        return `<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
+        return `${m.amazonOzel ? `<div class="m3-kat-ust" style="margin-top:8px"><span class="m3-kat-baslik">Özel Gemi</span><span class="m3-kat-alt">Yalnız Amazon'da, Başkent Tersanesi'nde satılır.</span></div>` : ''}<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
           <div class="m3-satir-thumb">
             ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : `<span class="m3-thumb-bos" style="color:${m.renkKod}">⚓</span>`}
             ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : ''}
@@ -865,7 +870,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           </div>
           <div class="m3-satir-sag">
             <span class="m3-satir-fiyat ${fiyatCls}">${fiyatTxt}</span>
-            <span class="m3-etiket">${gi + 1}. Gemi</span>
+            <span class="m3-etiket">${m.amazonOzel ? 'Özel Gemi' : `${gi + 1}. Gemi`}</span>
           </div>
         </button>`;
       }).join('');
@@ -905,13 +910,15 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<button type="button" class="m3-cta ok" disabled>✓ Denizde Aktif Gemi</button>`
         : sahip
         ? `<button type="button" class="m3-cta" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
+        : g.amazonOzel && !limandaMi()
+        ? `<button type="button" class="m3-cta" disabled>⚓ Satın almak için Başkent Tersanesi'ne yanaş</button>`
         : `<button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
 
       icerik.innerHTML = `
         <div class="m3-split">
           <section class="m3-katalog">
             <div class="m3-kat-ust">
-              <span class="m3-kat-baslik">⚓ Tersane Filosu (${liste.length} Gemi)</span>
+              <span class="m3-kat-baslik">⚓ Tersane Filosu (${anaListe.length} Gemi)</span>
               <span class="m3-kat-alt">Denizde ve limanda her yerden satın alabilirsin.</span>
             </div>
             <div class="m3-dikey-liste">${satirlar}</div>

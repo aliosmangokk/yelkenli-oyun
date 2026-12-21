@@ -70,6 +70,18 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - **Dolu güverte:** oyuncu gemiye %95 tepeden bakar. Top kundağı, ırgat, gülle piramidi, çan, direk bileziği, ışıklı pencere koy.
 - **Gövde yelkene göre büyük kalırsa** yalnız gövdeyi geometri olarak küçült (`GOVDE_OLCEK`), `uclar`, `olcu`, direk x ve cıvadrayı aynı katsayıyla taşı. `mesh.scale` kullanma; hasar ve parçalanma bozulur.
 - **Normaller:** kubbe, boru gibi eğri yüzeyde `computeVertexNormals()` **`toNonIndexed()` öncesinde**; sonra yeniden hesaplama, yüzey köşeli olur. İçe dönük yüz gemiyi içi boş kafes gibi gösterir.
+- **İnce ama kayık değil (Çelik Rüzgâr dersi):** ilk gövde boy/en ≈ 6, orta borda 4 birimdi; kullanıcı "kayık gibi, fazla uzun" dedi. Doğrusu: boy/en ≈ 4,7, orta borda suyun ~5,5 birim üstünde, ana kavis ortada düz, kıç ve baş kasara basamakla yükselir. Yan top **sırada en çok 8** ama üst üste sıralar da "çok fazla, çok dışarıda" bulundu: Çelik Rüzgâr'da yalnız **tek sıra 8 büyük top**, namlunun çoğu bordanın içinde.
+- **Gemiler birbirine benzemesin (Çelik Rüzgâr dersi):** süs ve renk değiştirmek yetmez; önce **yandan siluet** değişir (küpeşte çizgisi, kıç ve baş biçimi, dümen). İlk çizimi Paladin ile yan yana, yalnız gövde görünümünde karşılaştır; benziyorsa süslemeye geçme.
+- **Toplar dümdüz hizada:** kuşak, kaplama ve toplar ana kavise değil düz bir hatta (`HAT`) bağlanır; kavis yalnız küpeştede hafif kalır. Namlu uçları üstten de aynı çizgide biter (`NAMLU_Z`). Su altı V kesitle incelir, kalın siyah kütle bırakılmaz.
+- **Süs öne çıkacaksa gövde susar (Çelik Rüzgâr dersi):** kahverengi tahta ve kızıl top kuşağı, yılan ve yelkenle yarıştı; kullanıcı "çok karışık olmasın" dedi. Çözüm: gövde tek renk (yeşim alt tonlu obsidyen siyahı), bordür yalnız mat altın; canlı renk yalnız yılanda ve yelkende. Yelkendeki motif (gözlü tüy) gövde süsünde de tekrar edilir.
+- **Baş figürü geminin en önünde olsun:** cıvadra başın üstünden aşarsa figür ezilir. Cıvadrayı kısalt, ucunu figürün boynuna oturt, flokları o boya sığdır; pruva namlusunu da figürün ağzına taşı (yoksa gülle boyundan çıkar).
+- **Oyma yaratık başı:** gövde derisini başa sarmak ucuz durur. Başa ayrı doku yaması pişir (dudak plakası, göz bandı, tepe plakası); göz çukuru, kaş ve yanak ağda kabartılır; tüyler düz renk değil, pişmiş tüy yaması kullanır. Kesitler arası geçiş Hermite olsun, basamak kalmasın.
+- **Kıç gemiye özel olsun:** düz aynalı, sıra sıra pencereli kıç "küt ve diğer gemilere benziyor" dendi. Balkonlu, dik arka hatlı, yüksek ahşap duvarlı kıç da "kutu gibi" dendi. Çözüm (Çelik Rüzgâr): bodoslama yukarı çıktıkça geriye süzülür, borda top kuşağından yukarı incelip sivri biter, bordür küpeşteyle birlikte yükselir, siluet tek figürle (havaya kalkan sarmal kuyruk) kapanır.
+- **Figür gövdeden renkle ayrılsın:** gövde koyu (katranlı ahşap), figür canlı ve tek ana renkli (yeşim); ikinci renk yalnız vurgu (seyrek altın pul). İki renk eşit dağılırsa oyuncak gibi durur, uzaktan okunmaz.
+- **Her özel gemiye kültürel bir kimlik:** oyun saf gemi oyunu değil; kullanıcı etnik ve kültürel damarı beslemek istiyor. Önce dünya gemi ve süsleme gelenekleri araştırılır (Orta Amerika tüylü yılanı ve basamaklı kıvrım, Māori kıç sarmalı, Kuzey oyma pruvası, Osmanlı köşkü, Çin gemi gözü), sonra yelkenle aynı hikâyeyi anlatan **tek** büyük figür seçilir ve gövdeyi sarar. Örnek: `celikRuzgarYilan.js` (tek baş, iki eş gövde; simetri bozulmaz). Toplar figüre yer açmak için gruplanabilir, hizaları bozulmaz.
+- **Tema Karayip korsanı, ütopik değil:** gövdede tüy, kanat, parlak metal kaplama "çok ütopik" diye reddedildi. Fantezi en çok yelkende kalır; gövde gerçek gemi işçiliğidir: katranlı eski ahşap, aşınmış boya, dövme demir, kararmış pirinç, menteşeli lombar kapağı. Dokuda `eskit()` (celik_ruzgar.py, `eski` rengi) aşınmayı üretir; malzemede `ayna/gunes/capraz` düşürülür.
+- Yan ve kıç şeritleri köşede aynı `kose(y, d)` noktasında birleşir; yoksa kuşak uçları açık kalır.
+- **Simetriyi ölç:** önizlemede `simetriOlc()`; döner parçada (ırgat, dümen) çubuk kenar sayısı çift olsun, tek sayı eş çıkmaz.
 - Gövde şunları vermeli: `olcu` (direkler buna hizalanır) ve `uclar` (gülle ve duman gerçek namlu ucundan çıkar).
 - Yarısını kur, aynala. Aynı malzemeli parçaları tek ağda birleştir (az çizim çağrısı).
 
@@ -83,6 +95,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
    - `Hafif` = oyuna giden sade yüzey
    - `kutu / kure / tel / torna / levha / zambak` = yüksek ayrıntı
    - `pisir(...)` = ayrıntıyı dokuya işle · `serit(...)` = tekrar eden kuşak
+   - Çelik perçinli kuşak, altın halat ve filiz şerit, sekizgen lombar, rüzgâr gülü, kemer pencere, sarmal burun, torna baba ve fener `celikRuzgarKalip.js` içinde hazır; `DUZ` maden yamaları kodla çizilen küçük parçayı aynı malzemede tutar (4 çizim). Renk seçeneği aynı betiğe palet vererek üretilir.
 3. Üret (~20-25 sn), çıktıda `BITTI` yazmalı:
    ```bash
    /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender-kalip/<gemi>.py -- client/src/render/<gemi>Kalip.js client/public/gemi-kalip/<gemi>
@@ -134,6 +147,9 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - **Ferah etek:** alt yelken güverteden netçe yüksekte biter (`t >= .54`), toplar ve güverte görünür.
 - **Kumaş:** `M.yelken.clone()` + `yelkenKumasKaydi(mat, .12)`, çift yüz, gölge verir ve alır. Ağır normal dokusu, kalın dikiş ve 50 piksel üstü koyu çerçeve halı gibi gösterir; ince dikiş + 24-30 piksel şerit yeter. Yastık gibi şişirme.
 - **Beyaz patlama:** saf `#ffffff` kullanma; taban `#f2f0ea`-`#f9f8f4`, güneşe bakan pruva yelkeninde `parlakC` .80-.83.
+- **Özgün yelken:** düz beyaz kare yelken + ortada arma beğenilmedi. Kesim (`etek`) ile kumaş resmi birlikte tasarlanır, bütün kumaşı kaplar; tasarımlar `celikRuzgarYelken.js` içinde. Serbest fırça izi ve küçük kıyı lekeleri uzaktan karalama gibi durdu, kullanılmadı.
+- **Yelkenin canlı yüzü dışta olur:** güneş arkadan gelince öne bakan yüz kararır, renk yalnız içte görünür. `yuzIsigiEkle` + tasarımdaki `yuz: [dış gölge ışığı, iç renk çarpanı]` iki yüzü ayrı ayarlar.
+- **Flok ve randa:** ayrı kumaş türü (`flok`), gölge almaz (alırsa çizgi çizgi olur), renk çarpanı ~.74 (yoksa beyaza patlar). Flok köşeleri kademeli olsun, iskotalar öndeki yelkeni delmesin.
 - **Tam oturuş:** direk bileziğe, çarmıh makarayla küpeşteye (`olcu.borda(x)`), cıvadra baş yastığına değer.
 - **Arma ve elit yelken:** arma yalnız ana yelkenlerde, kumaşa karışık (~.86). Elit Yelken takılınca `yelken` ve `yelkenArmali` birlikte değişir.
 
@@ -148,6 +164,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 ## 7. Görünmeyeni sil
 **Neye yarar:** hiçbir açıdan görünmeyen üçgenler atılır; görünüm değişmez, hız artar.
 
+- Önce ölç: Çelik Rüzgâr'da gizli üçgen yalnızca %1,3 çıktı, silinmedi. Oran küçükse bu adımı atla.
 - Gövde kesinleşince yap. `client/kalyon-gizli-olc.html` içinde gövdeyi seç, aç (~25 sn), `window.SONUC` listesini geminin gizli dosyasına yaz (örnek `kraliyetKalyonuGizli.js`, uygulayan `gizliSil`).
 - Gövdede tek üçgen değişse liste **geçersizdir** ve sessizce uygulanmaz: yeniden üret.
 
@@ -188,6 +205,9 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 | `client/src/main.js` + `index.html` | İstenirse Admin Test'e tek tıkla deneme düğmesi (Paladin örneği) |
 | Satış yeri | Market veya `shared/filo.js` (kaçakçı); karttaki sayılar gerçek değerle aynı olsun |
 
+- **Kaçakçı gemisi (Paladin örneği):** `armaDna` anahtarı `kraliyetKalyonu`, mal kaydı `FILO_KACAKCI_MALLAR` içinde `gemiId` ile. Kaçakçı resmi, listedeki bütün gemilerin portresi hazır olunca çizilir.
+- **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter; `profil.gemiAl` haritayı denetler, tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
+- **Gemiye özel binme anı:** `client/src/yacumamaAni.js`, bağlantısı `main.js` → `gemiyeBinildi`. Yalnız tersaneden gemiye geçince oynar (açılışta ve stat tazelemede oynamaz). Göstergeler an boyunca söner, çünkü yazı alt barın arkasında kalıyordu; tıklama, Esc veya hasar anı keser.
 - Karşılaştırma gerekiyorsa geçici adres anahtarı koy (`?gemi=eski` gibi); onaydan sonra kaldır.
 - Yelken ve boya için `env.gorunumYelkenAyarla`, `yelkenMatBoya`, `gemiBoyaKodu` yollarını kullan.
 
