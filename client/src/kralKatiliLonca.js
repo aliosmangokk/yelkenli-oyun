@@ -220,7 +220,7 @@ export function kralKatiliLoncaKur({
             </div>
           </div>
           <div class="kkl-hero-statlar">
-            <div class="tgh-stat"><span>Gövde Canı</span><b>${sayi(suikastciModel?.maxHp || 1750)}</b></div>
+            <div class="tgh-stat"><span>Gövde Canı</span><b>${sayi(suikastciModel?.maxHp || 2250)}</b></div>
             <div class="tgh-stat"><span>Top Yuvası</span><b>${suikastciModel?.toplamKap || 32} Top</b></div>
             <div class="tgh-stat"><span>Zırh</span><b>${suikastciModel?.zirh || 10}</b></div>
             <div class="tgh-stat"><span>Hız · Menzil</span><b>+%${suikastciModel?.hizEk || 10} · +${suikastciModel?.menzilEk || 6}m</b></div>

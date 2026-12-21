@@ -119,28 +119,28 @@ S.add(new THREE.Line(
 const BIYO_KATALOG = {
   ana_agac: {
     url: '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp',
-    en: 1091, boy: 696, agacAda: 1.0
+    en: 3037, boy: 1947, agacAda: 1.0
   },
   tekil_agac: {
     url: '/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp',
-    en: 1125, boy: 640, agacAda: 0.0
+    en: 3251, boy: 1845, agacAda: 0.0
   },
   kafatasi_dogal: {
     url: '/ruh-agaci-koyu/ada3_karanlik_kafatasi.webp',
-    en: 1052, boy: 719, agacAda: 0.0
+    en: 2994, boy: 2071, agacAda: 0.0
   },
   kristal_koru: {
     url: '/ruh-agaci-koyu/ada4_ikiz_salkim_koru.webp',
-    en: 1081, boy: 621, agacAda: 0.0
+    en: 2961, boy: 1786, agacAda: 0.0
   }
 };
 
 const ADALAR_YERLESIM = [
-  { id: 'ana_agac',       ad: 'Ana Kutsal Ağaç Koyu',    x:    0, z: -260, genislik: 375, ayna: false },
-  { id: 'tekil_agac',     ad: 'Tekil Ruh Ağacı Falezi',  x:  295, z:    5, genislik: 315, ayna: false },
-  { id: 'kafatasi_dogal', ad: 'Karanlık Kafatası Koyu',  x: -295, z:   20, genislik: 325, ayna: false },
-  { id: 'kristal_koru',   ad: 'İkiz Salkım Kristal Koru',x: -225, z:  325, genislik: 290, ayna: false },
-  { id: 'tekil_agac',     ad: 'Güneydoğu Salkım Burnu',  x:  255, z:  325, genislik: 270, ayna: true  }
+  { id: 'ana_agac',       ad: 'Ana Kutsal Ağaç Koyu',    x:    0, z: -260, genislik: 230, ayna: false },
+  { id: 'tekil_agac',     ad: 'Tekil Ruh Ağacı Falezi',  x:  295, z:    5, genislik: 187, ayna: false },
+  { id: 'kafatasi_dogal', ad: 'Karanlık Kafatası Koyu',  x: -295, z:   20, genislik: 176, ayna: false },
+  { id: 'kristal_koru',   ad: 'İkiz Salkım Kristal Koru',x: -225, z:  325, genislik: 171, ayna: false },
+  { id: 'tekil_agac',     ad: 'Güneydoğu Salkım Burnu',  x:  255, z:  325, genislik: 158, ayna: true  }
 ];
 
 const adaRuhu = biyoAdaRuhuKur(S, ADALAR_YERLESIM);

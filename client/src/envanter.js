@@ -120,7 +120,7 @@ export const OZEL_YELKEN_PAKETLERI = [
     gorselId: 'ana_elit_1',
     temelRenk: '#dde4ea', amblem: '#1f4f82', amblem2: '#ffffff', desen: 'pusula',
     renkKod: '#d8e8f8',
-    aciklama: '1. Seviye Elit Yelken — Tüm gemilerin giriş sancağı. Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış.'
+    aciklama: '1. Seviye Elit Yelken — Büyük Fırkateynin başlangıç sancağı. Yıpranmış → Tuz Görmüş → Tersaneden Yeni Çıkmış.'
   },
   {
     id: 'elit_sv2', elitSira: 2,
@@ -132,76 +132,76 @@ export const OZEL_YELKEN_PAKETLERI = [
     aciklama: '2. Seviye Elit Yelken — Eskitme altın deri çerçeveli, parlak gümüş çapa işlemeli seçkin donanma yelkeni.'
   },
   {
-    id: 'zumrut_kraken', elitSira: 3,
-    ad: 'Zümrüt Kraken', kisaAd: '3 · Zümrüt Kraken',
+    id: 'ayaz_korsani', elitSira: 3,
+    ad: 'Ayaz Korsanı', kisaAd: '3 · Ayaz Korsanı',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'ayaz_korsani',
+    temelRenk: '#68b6dc', amblem: '#e8f7ff', amblem2: '#ffffff', desen: 'kurukafa',
+    renkKod: '#78dcff',
+    aciklama: '3. Seviye Elit Yelken — Buzul mavisi kumaş üzerine ayaz kurukafa ve çapraz kristal kılıç işlemeli kuzey sancağı.'
+  },
+  {
+    id: 'zumrut_kraken', elitSira: 4,
+    ad: 'Zümrüt Kraken', kisaAd: '4 · Zümrüt Kraken',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'zumrut_kraken',
     temelRenk: '#0e6036', amblem: '#e6c35a', amblem2: '#fff0b2', desen: 'pusula',
     renkKod: '#5effb0',
-    aciklama: '3. Seviye Elit Yelken — Zümrüt denizlerin derinliklerinden yükselen Kraken armalı ipek sancak.'
+    aciklama: '4. Seviye Elit Yelken — Zümrüt denizlerin derinliklerinden yükselen Kraken armalı ipek sancak.'
   },
   {
-    id: 'elit_gemi', elitSira: 4,
-    ad: 'Elit Sancak', kisaAd: '4 · Elit Sancak',
+    id: 'elit_gemi', elitSira: 5,
+    ad: 'Elit Sancak', kisaAd: '5 · Elit Sancak',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'elit_gemi',
-    temelRenk: '#f0ece2', amblem: '#1c1c20', amblem2: '#ffe278', desen: 'tac',
-    renkKod: '#ffe278',
-    aciklama: '4. Seviye Elit Yelken — Kraliyet elit donanmasının nişanı olan yüksek detaylı 4K amiral sancağı.'
+    temelRenk: '#182e54', amblem: '#e8eef5', amblem2: '#ffe278', desen: 'tac',
+    renkKod: '#7eb6ff',
+    aciklama: '5. Seviye Elit Yelken — Kraliyet elit donanmasının nişanı olan derin lacivert ve gümüş işlemeli amiral sancağı.'
   },
   {
-    id: 'elit_sv5', elitSira: 5,
-    ad: 'Fırtına Muhafızı', kisaAd: '5 · Fırtına Muhafızı',
-    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
-    gorselId: 'elit_sv5',
-    temelRenk: '#1f2836', amblem: '#8ce6ff', amblem2: '#ffffff', desen: 'simsek',
-    renkKod: '#8ee6ff',
-    aciklama: '5. Seviye Elit Yelken — Fırtına dalgalarını yaran seçkin kaptanların orta kademe savaş sancağı.'
-  },
-  {
-    id: 'elit_sv6', elitSira: 6,
-    ad: 'Kafatası Kraken', kisaAd: '6 · Kafatası Kraken',
-    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
-    gorselId: 'elit_sv6',
-    temelRenk: '#1c2426', amblem: '#d8c492', amblem2: '#7effc0', desen: 'kurukafa',
-    renkKod: '#76e8c8',
-    aciklama: '6. Seviye Elit Yelken — Kraken dokunaçlarıyla sarılı kurukafa arması, açık denizlerin korkulu rüyası.'
-  },
-  {
-    id: 'elit_sv7', elitSira: 7,
-    ad: 'Kırmızı Kan Çukuru', kisaAd: '7 · Kan Çukuru',
-    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
-    gorselId: 'elit_sv7',
-    temelRenk: '#6e1014', amblem: '#ff6448', amblem2: '#ffd4a0', desen: 'kurukafa',
-    renkKod: '#ff5e52',
-    aciklama: '7. Seviye Elit Yelken — Kızıl kanlı savaşların ateşinde dövülmüş, düşmana dehşet saçan kudretli sancak.'
-  },
-  {
-    id: 'elit_sv8', elitSira: 8,
-    ad: 'Kaptan Zehirli Calico', kisaAd: '8 · Zehirli Calico',
-    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
-    gorselId: 'elit_sv8',
-    temelRenk: '#18381c', amblem: '#9cff4a', amblem2: '#e4ff9e', desen: 'kurukafa',
-    renkKod: '#9cff58',
-    aciklama: '8. Seviye Elit Yelken — Efsanevi Kaptan Zehirli Calico’nun zümrüt zehir işlemeli lanetli korsan sancağı.'
-  },
-  {
-    id: 'kara_lotus', elitSira: 9,
-    ad: 'Kara Lotus', kisaAd: '9 · Kara Lotus',
+    id: 'kara_lotus', elitSira: 6,
+    ad: 'Kara Lotus', kisaAd: '6 · Kara Lotus',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'kara_lotus',
     temelRenk: '#0e1013', amblem: '#dfe4ec', amblem2: '#ffffff', desen: 'gunes',
     renkKod: '#d4dce8',
-    aciklama: '9. Seviye Elit Yelken — Kara Lotus Hanedanı’nın gece siyahı üzerine gümüş ışıklı lotus sancağı.'
+    aciklama: '6. Seviye Elit Yelken — Kara Lotus Hanedanı’nın gece siyahı üzerine gümüş ışıklı lotus sancağı.'
   },
   {
-    id: 'elit_sv10', elitSira: 10,
-    ad: 'İmparator Efsanesi', kisaAd: '10 · İmparator',
+    id: 'elit_sv6', elitSira: 7,
+    ad: 'Kafatası Kraken', kisaAd: '7 · Kafatası Kraken',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv6',
+    temelRenk: '#15171c', amblem: '#ffd858', amblem2: '#fff0a8', desen: 'kurukafa',
+    renkKod: '#ffd864',
+    aciklama: '7. Seviye Elit Yelken — Simsiyah kumaş üzerine dev altın kurukafa armalı, açık denizlerin korkulu rüyası.'
+  },
+  {
+    id: 'elit_sv10', elitSira: 8,
+    ad: 'Kızıl Korsan', kisaAd: '8 · Kızıl Korsan',
     fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
     gorselId: 'elit_sv10',
-    temelRenk: '#1a1524', amblem: '#ffe266', amblem2: '#fff6c8', desen: 'tac',
+    temelRenk: '#6e1018', amblem: '#f5cc54', amblem2: '#fff0b2', desen: 'kurukafa',
+    renkKod: '#ff6666',
+    aciklama: '8. Seviye Elit Yelken — Kızıl savaşların ateşinde dövülmüş, altın kurukafa ve çapraz kılıçlı prestij sancağı.'
+  },
+  {
+    id: 'elit_sv8', elitSira: 9,
+    ad: 'Kaptan Zehirli Calico', kisaAd: '9 · Zehirli Calico',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv8',
+    temelRenk: '#782810', amblem: '#9cff4a', amblem2: '#e4ff9e', desen: 'kurukafa',
+    renkKod: '#9cff58',
+    aciklama: '9. Seviye Elit Yelken — Efsanevi Kaptan Zehirli Calico’nun alevli zümrüt zehir işlemeli lanetli korsan sancağı.'
+  },
+  {
+    id: 'elit_sv7', elitSira: 10,
+    ad: 'Taçlı Ejderha', kisaAd: '10 · Taçlı Ejderha',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'elit_sv7',
+    temelRenk: '#5e0e1e', amblem: '#ffe266', amblem2: '#7ce4ff', desen: 'tac',
     renkKod: '#ffe878',
-    aciklama: '10. Seviye Zirve Elit Yelken — Yedi denizin mutlak hükümdarlarına özel en nadir efsanevi sancak.'
+    aciklama: '10. Seviye Zirve Elit Yelken — Kraliyet bordosu üzerine ağır altın barok çerçeveli, taçlı ejderha armalı en nadir imparator sancağı.'
   }
 ];
 // <<<ELIT_YELKENLER_BITIS>>>

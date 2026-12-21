@@ -16,7 +16,7 @@ function kaptanProfilCikar(k, id) {
     bossHasar: k.bossHasar || 0,
     korsanNami: k.korsanNami || 0,
     maxHp: k.maxHp || 165,
-    gemiModeli: !k.gemiModeli || k.gemiModeli === 'salopa' ? 'korvet' : k.gemiModeli,
+    gemiModeli: !k.gemiModeli || k.gemiModeli === 'salopa' ? 'korvet' : k.gemiModeli === 'agir_bric' ? 'kalyon' : k.gemiModeli,
     yelken: k.yelken || '#dfd4bc',
     yelkenPaket: k.yelkenPaket || '',
     yelkenFloat: k.yelkenFloat ?? 0.22,

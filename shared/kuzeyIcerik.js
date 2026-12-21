@@ -104,19 +104,19 @@ export const KUZEY_OZEL_GEMILER = [
     sinif: 'Kuzey Tersanesi · Elit Buz Kalyonu',
     gerekSv: 1,
     para: 'inci',
-    fiyat: 2100,
-    maxHp: 1750,
-    zirh: 10,
+    fiyat: 9000,
+    maxHp: 2250,
+    zirh: 12,
     olcek: 1.26,
     govdeUzunluk: 1.22,
-    solKap: 13,
-    sagKap: 13,
-    onKap: 6,
-    toplamKap: 32,
+    solKap: 14,
+    sagKap: 14,
+    onKap: 7,
+    toplamKap: 35,
     hizEk: 10,
     donusEk: 10,
     hasarC: 1.00,
-    menzilEk: 6,
+    menzilEk: 7,
     renkKod: '#c4f6ff',
     kaliteSinif: 5,
     boya: KUZEY_BOYA_HAYALET,
@@ -134,7 +134,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.22,
       boya: KUZEY_BOYA_HAYALET
     },
-    aciklama: 'Donmuş Kuzey Fiyordu\'nun zirve elit gemisi! Buz Tacı seferine özel ağır borda · 1.750 Can · 10 Zırh · 32 Top · +%10 Hız · +6m Menzil.'
+    aciklama: 'Donmuş Kuzey Fiyordu\'nun zirve elit gemisi! Buz Tacı seferine özel ağır borda · 2.250 Can · 12 Zırh · 35 Top (14+14+7) · +%10 Hız · +7m Menzil.'
   },
   {
     id: 'buzul_fiyort_lordu',
@@ -147,18 +147,18 @@ export const KUZEY_OZEL_GEMILER = [
     gerekSv: 1,
     para: 'inci',
     fiyat: 0,
-    maxHp: 1750,
-    zirh: 10,
+    maxHp: 2250,
+    zirh: 12,
     olcek: 1.24,
     govdeUzunluk: 1.20,
-    solKap: 13,
-    sagKap: 13,
-    onKap: 6,
-    toplamKap: 32,
+    solKap: 14,
+    sagKap: 14,
+    onKap: 7,
+    toplamKap: 35,
     hizEk: 10,
     donusEk: 10,
     hasarC: 1.00,
-    menzilEk: 6,
+    menzilEk: 7,
     renkKod: '#8be8ff',
     kaliteSinif: 5,
     boya: KUZEY_BOYA_BUZUL,
@@ -177,7 +177,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.20,
       boya: KUZEY_BOYA_BUZUL
     },
-    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 1.750 Can · 32 Top · 10 Zırh · +%10 Hız · +6m Menzil.'
+    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 2.250 Can · 35 Top (14+14+7) · 12 Zırh · +%10 Hız · +7m Menzil.'
   }
 ];
 
