@@ -1,40 +1,7 @@
-// Pirates of Goktuga — İlk 10 Seviye Kademeli Açılış Tablosu (Tek Kaynak)
-// Yeni oyuncu ilk dakikada tüm menülerle boğulmaz; sistemler Sv.1 → Sv.8 arasında adım adım açılır.
-// Kilitli özellikler gizlenmez; kilit rozeti ve net seviye hedefiyle görünür.
+// Pirates of Goktuga — Harita Giriş Koşulları (Tek Kaynak)
+// Menü ve sistemlerde seviye kilidi yoktur; Elit Yelkenler elit gemi sahipliğine bağlıdır (elitGemiyeSahipMi, ekipman.js).
 
 import { HARITA_PARCALARI } from './haritalar.js';
-
-export const ILERLEME_KILITLERI = {
-  // Üst Menü & Sistemler
-  kaptan:      { sv: 2, ad: 'Kaptan & Yetenekler', aciklama: 'Kaptan ustalığı ve Yetenek Ağacı 2. Seviyede açılır.' },
-  barut:       { sv: 2, ad: 'Kara Barut',          aciklama: 'Kara Barut savaş yuvası 2. Seviyede açılır.' },
-  mayin:       { sv: 3, ad: 'Deniz Mayını',        aciklama: 'Deniz Mayını savaş yuvası 3. Seviyede açılır.' },
-  demirci:     { sv: 3, ad: 'Demirci · Top Dövme', aciklama: 'Liman Demircisi 3. Seviyede açılır.' },
-  kazan:       { sv: 3, ad: 'Kara Bakır Kazanı',   aciklama: 'Kara Bakır Kazanı 3. Seviyede açılır.' },
-  toplar:      { sv: 3, ad: 'Market · Toplar',     aciklama: 'Market top kataloğu 3. Seviyede açılır.' },
-  guverte:     { sv: 3, ad: 'Market · Güverteler', aciklama: 'Güverte yükseltmeleri 3. Seviyede açılır.' },
-  yelken:      { sv: 5, ad: 'Elit Yelkenler',      aciklama: 'Elit Yelken vitrini 5. Seviyede açılır.' },
-  filo:        { sv: 5, ad: 'Filo Sistemi',        aciklama: 'Filo kurma ve katılma 5. Seviyede açılır.' },
-  siralama:    { sv: 8, ad: 'PvP Sıralaması',      aciklama: 'Kral Katili & PvP sıralaması 8. Seviyede açılır.' },
-  kral_katili: { sv: 8, ad: 'Kral Katili Loncası', aciklama: 'Kral Katili Karaborsası ve Aranıyor panosu 8. Seviyede açılır.' },
-  ihale:       { sv: 8, ad: 'Gizli Koy İhalesi',   aciklama: 'Saatlik ve 22:00 İhale sistemi 8. Seviyede açılır.' }
-};
-
-export function ozellikGerekSeviye(id) {
-  return ILERLEME_KILITLERI[id]?.sv || 1;
-}
-
-export function ozellikAcikMi(id, seviye = 1, zorlaAcik = false) {
-  if (zorlaAcik) return true;
-  return Math.max(1, Math.floor(Number(seviye) || 1)) >= ozellikGerekSeviye(id);
-}
-
-export function kilitMesaji(id, seviye = 1) {
-  const k = ILERLEME_KILITLERI[id];
-  if (!k) return '';
-  const sv = Math.max(1, Math.floor(Number(seviye) || 1));
-  return `🔒 ${k.ad} ${k.sv}. Seviyede açılır (Şu an: Sv.${sv}).`;
-}
 
 export const HARITA_GIRIS_SV = {
   map3: 1,
@@ -98,11 +65,4 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
     return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
   }
   return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
-}
-
-export function seviyedeAcilanlar(yeniSeviye) {
-  const sv = Math.floor(Number(yeniSeviye) || 1);
-  return Object.entries(ILERLEME_KILITLERI)
-    .filter(([, v]) => v.sv === sv)
-    .map(([id, v]) => ({ id, ...v }));
 }

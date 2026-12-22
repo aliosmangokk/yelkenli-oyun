@@ -4,7 +4,6 @@
 //       → (Top seçildiyse Depodan Tak) → Marketten Gülle Al → 2. Görev (1× İnci Top)
 //       → Filo Sayfası & Başvuru → İnci Top Tak & Menzil/Güç Anlatımı
 import { topUret } from '../../shared/ekipman.js';
-import { ozellikAcikMi } from '../../shared/ilerleme.js';
 import { yelkenOlustur } from './envanter.js';
 
 const ADIM_SIRA = [
@@ -199,15 +198,8 @@ export function egitimKur({
     odulArka.classList.add('acik');
   }
 
-  function adimUygunla(adim) {
-    const sv = profil?.veri?.seviye || 1;
-    if (adim === 'buton_barut' && !ozellikAcikMi('barut', sv)) return 'buton_tamir';
-    if (adim === 'filo_basvur' && !ozellikAcikMi('filo', sv)) return 'inci_tak';
-    return adim;
-  }
-
   function adimaGec(yeniAdim, ek = {}) {
-    const hedefAdim = adimUygunla(yeniAdim);
+    const hedefAdim = yeniAdim;
     const d = profil.egitimGuncelle({ adim: hedefAdim, ...ek });
     if (hedefAdim === 'yemin') {
       okGizle();
@@ -424,11 +416,7 @@ export function egitimKur({
     if (d.tamam) { durdur(); return; }
     basladi = true;
     if (d.adim === 'yemin' && profil.veri.ozellikSlotlari?.[0]) {
-      profil.egitimGuncelle({ adim: adimUygunla('buton_barut') });
-    }
-    const gecerliAdim = adimUygunla(durum().adim);
-    if (gecerliAdim !== durum().adim) {
-      profil.egitimGuncelle({ adim: gecerliAdim });
+      profil.egitimGuncelle({ adim: 'buton_barut' });
     }
     ciz();
     if (durum().adim === 'odul1_sec') odul1ModalAc();

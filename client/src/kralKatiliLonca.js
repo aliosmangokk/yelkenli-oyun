@@ -2,7 +2,6 @@
 // Liman/ada seçildiğinde yalnızca LONCA_KONUMLAR içine { x, z, ad, konusmaR } eklenmesi yeterlidir; dünya-içi iskele madalyonu otomatik aktif olur.
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
-import { ozellikAcikMi, kilitMesaji } from '../../shared/ilerleme.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
 import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
@@ -660,11 +659,6 @@ export function kralKatiliLoncaKur({
   function loncaAcKapa(zorla) {
     const hedef = typeof zorla === 'boolean' ? zorla : !loncaAcik;
     if (hedef) {
-      const sv = profil?.veri?.seviye || 1;
-      if (!ozellikAcikMi('kral_katili', sv)) {
-        bildir?.(kilitMesaji('kral_katili', sv), '#ffd27a');
-        return;
-      }
       tabloAcik = false;
       tabloArka.classList.remove('acik');
       digerPanelleriKapat?.();
@@ -699,11 +693,6 @@ export function kralKatiliLoncaKur({
   let sonGorunur = false;
   isaret.addEventListener('click', e => {
     e.stopPropagation();
-    const sv = profil?.veri?.seviye || 1;
-    if (!ozellikAcikMi('kral_katili', sv)) {
-      bildir?.(kilitMesaji('kral_katili', sv), '#ffd27a');
-      return;
-    }
     const knm = LONCA_KONUMLAR[aktifHaritaAl?.()];
     const oy = oyuncuAl?.();
     if (!knm || !oy) return;
