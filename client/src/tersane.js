@@ -30,6 +30,8 @@ const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da'
   : m?.santoriniOzel ? { harita: 'map3', bolge: 'Santorini\'de', tersanede: 'Santorini Limanı\'nda', tersaneye: 'Santorini Limanı\'na' }
   : null;
 
+const YENI_GOREV = 'Yeni görevin Görevler menüsünde';
+
 const yeniGorevler = () => {
   const zincir = (sablon, kabul = false) => sablon.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul }));
   return {
@@ -260,7 +262,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   }
   const gorevOdulMetni = g => `+${g.altin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${g.xp} XP`;
 
-  // Görev bittiği anda ödülü verilir; limana dönmek yalnız yeni emir almak için gerekir
+  // Görev bittiği anda ödülü verilir; yeni görev Görevler panelinden alınır
   function gorevBitir(g, yeniEmir = '', renk = '#ffd874') {
     const oncekiSv = p.seviye;
     g.ilerleme = g.hedef;
@@ -490,17 +492,17 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     gorevIlerlet(tip, miktar = 1, hid = null) {
       let degisti = false;
       const gruplar = hid === 'map1'
-        ? [[p.map1Gorevler || [], 'Yeni emir için Amiral Rodrigo\'ya dön', '#ffe08a']]
+        ? [[p.map1Gorevler || [], YENI_GOREV, '#ffe08a']]
         : hid === 'map2'
-          ? [[p.kuzeyGorevler || [], 'Yeni emir için Magnus Eisenbart\'a dön', '#8ef5d4']]
+          ? [[p.kuzeyGorevler || [], YENI_GOREV, '#8ef5d4']]
           : hid === 'map3'
-            ? [[p.santoriniGorevler || [], 'Yeni emir için Aurelia Marina\'ya dön', '#9ceeff']]
+            ? [[p.santoriniGorevler || [], YENI_GOREV, '#9ceeff']]
             : hid === 'ruh'
               ? [[p.ruhGorevler || [], '', '#dfb6ff']]
               : [
-                  [p.map1Gorevler || [], 'Yeni emir için Amiral Rodrigo\'ya dön', '#ffe08a'],
-                  [p.kuzeyGorevler || [], 'Yeni emir için Magnus Eisenbart\'a dön', '#8ef5d4'],
-                  [p.santoriniGorevler || [], 'Yeni emir için Aurelia Marina\'ya dön', '#9ceeff'],
+                  [p.map1Gorevler || [], YENI_GOREV, '#ffe08a'],
+                  [p.kuzeyGorevler || [], YENI_GOREV, '#8ef5d4'],
+                  [p.santoriniGorevler || [], YENI_GOREV, '#9ceeff'],
                   [p.ruhGorevler || [], '', '#dfb6ff']
                 ];
       for (const [liste, yonlendirme, renk] of gruplar) {
@@ -527,7 +529,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         if (!g || g.id !== id || g.kabul) continue;
         g.kabul = true;
         kaydet();
-        bildir?.(`📜 Emir alındı: ${g.ad}`, h === 'map2' ? '#8ee4ff' : '#ffd874');
+        bildir?.(`📜 Görev alındı: ${g.ad}`, h === 'map2' ? '#8ee4ff' : '#ffd874');
         return true;
       }
       return false;

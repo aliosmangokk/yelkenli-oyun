@@ -1,6 +1,6 @@
 // Üst menüdeki Görevler düğmesi: bulunulan haritanın görev zincirini sırayla gösteren açılır liste (stil: v2Arayuz.css).
 // Hafif: kapalıyken DOM boştur ve yalnız rozet sayısı karşılaştırılır; liste açıkken de ancak görev değişince yeniden yazılır.
-import { VERICI_BY_HARITA, MUHUR_MAP1, MUHUR_MAP2 } from './gorevVerici.js';
+import { MUHUR_MAP1, MUHUR_MAP2 } from './gorevVerici.js';
 import { paraMetinHTML } from './paraIkon.js';
 import { haritaBul, HARITA_SIRASI, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
@@ -38,15 +38,15 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
   }
 
   function ciz(hid, liste, siradaki, kalan) {
-    const verici = VERICI_BY_HARITA[hid];
     const satirlar = liste.map((g, i) => {
       const hal = g.alindi ? 'bitti' : g.kabul || g === siradaki ? 'aktif' : 'kilitli';
       const il = Math.min(g.hedef, g.ilerleme || 0);
       let alt = '';
       if (hal === 'aktif') alt = g.kabul
         ? `<div class="gs-bar"><i style="width:${il / Math.max(1, g.hedef) * 100}%"></i></div>`
-        : verici ? `<div class="gs-not">Emri almak için ${verici.kime} git</div>` : '';
+        : '';
       if (hal !== 'bitti') alt += odulHTML(g);
+      if (hal === 'aktif' && !g.kabul) alt += `<button type="button" class="gv-btn gs-kabul" data-gs-kabul="${g.id}">⚓ Görevi Kabul Et</button>`;
       return `<li class="gs-${hal}"><span class="gs-no">${hal === 'bitti' ? TIK : hal === 'kilitli' ? KILIT : i + 1}</span>
         <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${g.ad}</span>${hal === 'aktif' && g.kabul ? `<b class="gs-sayac">${il} / ${g.hedef}</b>` : ''}</div>${alt}</div></li>`;
     }).join('');
@@ -80,12 +80,17 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
     dugme.classList.toggle('aktif', ac);
     dugme.setAttribute('aria-expanded', String(ac));
     panel.hidden = !ac;
+    document.body.classList.toggle('gorev-acik', ac); // bildirimler panelin soluna kayar
     const dinle = ac ? addEventListener : removeEventListener;
     dinle('pointerdown', disari, true);
     dinle('keydown', tus);
     if (ac) { sonHid = ''; guncelle(); } else panel.textContent = '';
   }
 
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('[data-gs-kabul]');
+    if (b && profil.gorevKabul(b.dataset.gsKabul, aktifHaritaAl())) { ses?.isaret?.(); guncelle(); }
+  });
   dugme.addEventListener('click', () => { acKapa(); ses?.esyaSec?.(acik ? 'panel' : 'kapat'); });
   guncelle();
   return { guncelle, kapat: () => acKapa(false), get acik() { return acik; } };

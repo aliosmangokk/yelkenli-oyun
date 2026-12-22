@@ -3530,6 +3530,12 @@ body.liman-acik #filo-isaret-bar { display: none; }
 }
 #gorev-sirasi[hidden] { display: none; }
 @media (max-width: 1320px) { #gorev-sirasi { left: -90px; } }
+/* Panel açıkken bildirim ve ödül yazısı panelin soluna kayar, üstüne binmez */
+body.gorev-acik { --gorev-sol: 46px; }
+@media (max-width: 1320px) { body.gorev-acik { --gorev-sol: -44px; } }
+body.gorev-acik #ganimet-toast { transform: translateX(calc(var(--gorev-sol) - 100%)) translateY(-8px); }
+body.gorev-acik #ganimet-toast.goster { transform: translateX(calc(var(--gorev-sol) - 100%)) translateY(0); }
+body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olcek, 1) - 165px); }
 .gs-bas {
   display: flex;
   align-items: center;
@@ -3591,7 +3597,7 @@ body.liman-acik #filo-isaret-bar { display: none; }
   background: rgba(212, 174, 104, .16);
 }
 .gs-bar i { display: block; height: 100%; background: var(--v2-pearl); }
-.gs-not { margin-top: 6px; font-size: 12px; color: var(--v2-pearl); }
+#gorev-sirasi .gs-kabul { width: 100%; margin-top: 12px; padding: 10px; cursor: pointer; }
 .gs-odul {
   display: flex;
   flex-wrap: wrap;
