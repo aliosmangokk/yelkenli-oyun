@@ -16,11 +16,11 @@ const ATLAS_SVG_IKON = {
 // 7 Ana Durak + Gizli Gece Boyutu (Stil C V2 Minimal parşömen koordinatları)
 const ATLAS_DURAKLAR = [
   {
-    id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Santorini & Ege', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
+    id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Adalar Denizi · Santorini', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
     hazir: true, x: 21.5, y: 65.5,
-    liman: 'Santorini Kaldera Tersanesi', filo: 'Beyaz Ege Filosu (Savunma)',
+    liman: 'Santorini Limanı', filo: 'Santorini Beyaz Filosu (Savunma)',
     boss: 'Amaterasu (Harita Parçası)',
-    hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği açık Ege suları. Yolculuğun başladığı güvenli başlangıç limanı.'
+    hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği Adalar Denizi. Yolculuğun başladığı güvenli başlangıç limanı.'
   },
   {
     id: 'map2', roma: 'II. Durak', kisa: 'II', ad: 'Donmuş Kuzey', alt: 'Buz Tacı\'nın Fiyortları',
@@ -193,7 +193,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     }).join('');
     // Bulunulan haritanın görevleri en üstte, diğerleri durak sırasıyla
     const gorevBloklar = [
-      ['map3', '☀️ SANTORİNİ & EGE GÖREVLERİ (1. DURAK · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
+      ['map3', '☀️ ADALAR DENİZİ · SANTORİNİ GÖREVLERİ (1. DURAK · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
       ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
       ['map1', '🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],
       ['ruh', '🔮 RUH AĞACI KOYU GÖREVLERİ (GİZLİ GECE BOYUTU)', v.ruhGorevler, '']

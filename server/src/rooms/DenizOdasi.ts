@@ -2890,7 +2890,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           yildizAtladi: yeniDus.seviye > oncekiDus.seviye
         });
 
-        // Santorini: Ege Beyaz Kalyonu batınca Kuzey Haritası'nın I. parçası (II. parça Amaterasu'da, boss ödülüyle gider)
+        // Santorini: Beyaz Filo gemisi batınca Kuzey Haritası'nın I. parçası (II. parça Amaterasu'da, boss ödülüyle gider)
         const parca = haritaParcaBul(this.haritaId, t);
         if (parca) oy.client.send('harita_parca', { parcaId: parca.id, ad: parca.ad });
 
@@ -2977,6 +2977,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           npcTip: t.tip,
           aileId: t.aileId || '',
           sv: t.sv || 1,
+          kademe: t.kademe || 1,
           x: r2(npc.s.x),
           z: r2(npc.s.z),
           altin: kAltin,

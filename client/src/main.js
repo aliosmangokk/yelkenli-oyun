@@ -12,7 +12,7 @@ import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari } from '../../shared/npcHarita.js';
 import {
-  MAX_TOPLAM_NPC, KORSAN_AILELERI, BASLANGIC_LIMAN_ADI, AILE_IHANET_BEDELI_ALTIN,
+  MAX_TOPLAM_NPC, KORSAN_AILELERI, AILE_IHANET_BEDELI_ALTIN,
   aileBul, aileKademeBul, aileDusmanlikBilgi, korsanNamiUnvan, bolgeBilgisiBul, npcRutbeBilgi,
   aileItibarTemizle, aileItibarGuncelle, aileNpcAtesAcabilirMi, dostKaleSiginakMi, aileCephaneciBonusu
 } from '../../shared/aileler.js';
@@ -233,7 +233,23 @@ const ODUL_KESE_SVG = `<svg class="h-odul-kese" viewBox="0 0 36 36" fill="none">
 function sayiFmt(n) { return Math.round(Number(n) || 0).toLocaleString('tr-TR'); }
 
 // ---- Kaptan Profili (Altın, İnci, Seviye/XP, Görevler, Cephane) ----
-const profil = profilKur({ bildir: ganimetBildir, sesSeviye: () => ses.seviye() });
+// Seviye atlama: üst bardaki seviye bölmesi parlar (görevle geldiyse görev kartı bitince, ayrı ses çalmadan)
+function seviyeAtladi(gorevden) {
+  if (!gorevden) ses.seviye();
+  document.querySelector('#ekonomi-kutu .aoe-sv')?.animate(
+    [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.14)', filter: 'brightness(1.9)', offset: .25 }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+    { delay: gorevden ? 1100 : 0, duration: 900, easing: 'ease-out' });
+}
+const profil = profilKur({
+  bildir: ganimetBildir,
+  sesSeviye: seviyeAtladi,
+  onGorevTamam: g => {
+    ekonomiUiGuncelle(); tersane?.ciz(); dunyaAtlas?.yenile?.();
+    const kartta = gorevVerici.kutla(g);
+    if (!kartta) ses.gorevTamam();
+    return kartta;
+  }
+});
 oyuncu.barutAktif = !!(profil.veri.barutAktif && (profil.veri.cephane?.barut || 0) > 0);
 
 function etkinBarutAktifMi() {
@@ -1885,6 +1901,7 @@ const agOlaylar = {
       dunyaAtlas?.yenile?.();
     } else if (aktifHaritaId === 'map3') {
       profil.gorevIlerlet('santorini_batir', 1, 'map3');
+      if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('santorini_agir', 1, 'map3');
       dunyaAtlas?.yenile?.();
     } else if (aktifHaritaId === 'map2') {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
@@ -3112,7 +3129,7 @@ function haritaHudGuncelle(hid) {
   const map3 = hid === 'map3';
   const ruh = hid === 'ruh';
   if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Santorini & Ege' : 'Batık İmparatorluk';
+  if (mhBaslikEl) mhBaslikEl.textContent = ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Batık İmparatorluk';
 }
 haritaHudGuncelle(aktifHaritaId);
 
@@ -3221,7 +3238,7 @@ function haritaGecis(hedefHaritaId) {
     ganimetBildir('❄️ 2. DURAK: Donmuş Kuzey Fiyordu\'na ulaştın · Buzul Kraliyet Tersanesi', '#8ef0ff');
     if (!profil.veri.kuzeyGirisGoruldu) setTimeout(() => dunyaAtlas?.hikayeAc(false), 650);
   } else if (aktifHaritaId === 'map3') {
-    ganimetBildir('🏛️ 1. DURAK: Santorini & Ege Suları\'na döndün · Santorini Kaldera Tersanesi', '#9cf2ff');
+    ganimetBildir('🏛️ 1. DURAK: Adalar Denizi\'ne döndün · Santorini Limanı', '#9cf2ff');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
@@ -3252,7 +3269,8 @@ const gorevVerici = gorevVericiKur({
   panelAcikMi: () => env.acik || tersane.acik || skiller.acik || dunyaAtlas?.acik || kralKatiliLonca?.acik || filoPanel.acik || kaptanProfil.acik,
   bildir: ganimetBildir,
   ses,
-  onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); }
+  onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
+  onMuhur: g => odulEkrana(oyuncu.x, 18, oyuncu.z, { altin: g.altin, inci: g.inci, xp: g.xp, ruhKristal: g.ruhKristal || 0, etiket: 'Görev Ödülü' })
 });
 const kralKatiliLonca = kralKatiliLoncaKur({
   profil,
@@ -3383,6 +3401,13 @@ document.getElementById('adm-filo-kacakci')?.addEventListener('click', () => {
   filoPanel.adminKacakciAc?.();
   ekonomiUiGuncelle(); tersane.ciz(); durumSimdiYolla();
   ses.esyaSec('panel');
+});
+document.getElementById('adm-gorev')?.addEventListener('click', () => {
+  const g = profil.aktifGorev(aktifHaritaId);
+  if (!g) { ganimetBildir('⚙ Admin: Bu haritada bekleyen görev yok.', '#ffe07a'); return; }
+  adminPanel?.classList.remove('acik');
+  if (!g.kabul) profil.gorevKabul(g.id, aktifHaritaId);
+  if (!g.tamam) profil.gorevIlerlet(g.tip, g.hedef, aktifHaritaId);
 });
 document.getElementById('adm-altin')?.addEventListener('click', () => {
   profil.altinEkle(10000); ekonomiUiGuncelle(); tersane.ciz(); ses.ganimet();
@@ -5166,6 +5191,7 @@ function batti(d, kritikSon = false) {
     dunyaAtlas?.yenile?.();
   } else if (aktifHaritaId === 'map3') {
     profil.gorevIlerlet('santorini_batir', 1, 'map3');
+    if ((d.kademe || 0) >= 2) profil.gorevIlerlet('santorini_agir', 1, 'map3');
     dunyaAtlas?.yenile?.();
   } else if (aktifHaritaId === 'map2') {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
@@ -6291,7 +6317,6 @@ function adim(dt) {
       profil.veri.cephane.demir = 50;
       profil.kaydet();
       ekonomiUiGuncelle();
-      ganimetBildir('⚓ Demir Taç Limanı Acil İkmali: +50 Standart Demir Gülle ücretsiz yüklendi!', '#72ffb8');
     }
     if (benimGrupId && fr % 24 === 0) grupPanelCiz();
     const bolge = bolgeBilgisiBul(oyuncu.x, oyuncu.z, limanda);
@@ -6299,7 +6324,7 @@ function adim(dt) {
       const nam = profil.veri.korsanNami || 0;
       let bTxt = '', bRenk = 'rgba(158,130,86,.58)';
       if (bolge.tip === 'liman') {
-        bTxt = `⚓ ${BASLANGIC_LIMAN_ADI} · ☠ Nam ${nam} (${korsanNamiUnvan(nam)})`;
+        bTxt = `⚓ ${bolge.ad} · ☠ Nam ${nam} (${korsanNamiUnvan(nam)})`;
         bRenk = 'rgba(114,255,184,.55)';
       } else if (bolge.tip === 'aile' && bolge.aile) {
         const kes = (profil.veri.aileKesilen?.[bolge.aile.id]) || 0;

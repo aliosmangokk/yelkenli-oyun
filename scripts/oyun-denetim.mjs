@@ -383,7 +383,7 @@ kontrol(
   gSkillTamir.hp === 245 &&
   Math.abs((sk0B.tamirHizOran || 0) - 0.45) < 1e-9 &&
   !String(SKILL_BY_ID['III-4']?.ozet || '').includes('bekleme'),
-  'III-4 Demir Taç Marangozları sürekli tamir hızı +%15/+%30/+%45 (canlı simülasyon 100 → 145 HP/sn)',
+  'III-4 Usta Marangozlar sürekli tamir hızı +%15/+%30/+%45 (canlı simülasyon 100 → 145 HP/sn)',
   `baz=+${gBazTamir.hp - 100}, III-4(3)=+${gSkillTamir.hp - 100}`
 );
 

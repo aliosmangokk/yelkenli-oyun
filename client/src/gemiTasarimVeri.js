@@ -25,7 +25,7 @@ export const GEMI_TASARIMLARI = [
   // ==================== KADEME 1 · BAŞLANGIÇ & KEŞİF (1 Direk · #01–#04) ====================
   {
     no: 1, id: 'kiyi_salopasi', ad: 'Kıyı Şalopası', enAd: 'Coastal War Sloop',
-    kategori: 'k1', etiket: 'Kademe 1 · 1 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k1', etiket: 'Kademe 1 · 1 Direk', harita: 'Adalar Denizi',
     topAdet: 4, topStil: 'uzun_cift_halka', bordaYuk: 0.68, boyOran: 0.94, enOran: 0.84,
     pruvaUzunluk: 1.08, pruvaTip: 'mizrak', kicTip: 'tek_fener_zarif', denizTema: 'tropik',
     renk: { govde: '#232428', zirh: '#34363c', guverte: '#3e4046', sus: '#cfa550', top: '#22252b', ic: '#7a1f1f' },
@@ -37,7 +37,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 2, id: 'hizli_kotra', ad: 'Hızlı Kotra', enAd: 'Swift Naval Cutter',
-    kategori: 'k1', etiket: 'Kademe 1 · 1 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k1', etiket: 'Kademe 1 · 1 Direk', harita: 'Adalar Denizi',
     topAdet: 5, topStil: 'keskin_uzun', bordaYuk: 0.64, boyOran: 1.00, enOran: 0.78,
     pruvaUzunluk: 1.18, pruvaTip: 'mizrak', kicTip: 'alcak_kuyruk', denizTema: 'tropik',
     renk: { govde: '#1e242b', zirh: '#2f3842', guverte: '#3c4047', sus: '#d8ae56', top: '#252a30', ic: '#7c1c1e' },
@@ -49,7 +49,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 3, id: 'korsan_briketi', ad: 'Korsan Briketi', enAd: 'Corsair Brigantine',
-    kategori: 'k1', etiket: 'Kademe 1 · 1–2 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k1', etiket: 'Kademe 1 · 1–2 Direk', harita: 'Adalar Denizi',
     topAdet: 5, topStil: 'bronz_agir', bordaYuk: 0.68, boyOran: 1.04, enOran: 0.84,
     pruvaUzunluk: 1.20, pruvaTip: 'mizrak', kicTip: 'tek_fener_zarif', denizTema: 'tropik',
     renk: { govde: '#1d1c20', zirh: '#312f35', guverte: '#3b3b40', sus: '#d4a348', top: '#7a5d30', ic: '#841d20' },
@@ -75,7 +75,7 @@ export const GEMI_TASARIMLARI = [
   // ==================== KADEME 2 · KORVET & AVCI (2 Direk · #05–#08) ====================
   {
     no: 5, id: 'liman_korveti', ad: 'Liman Korveti', enAd: 'Royal Harbor Corvette',
-    kategori: 'k2', etiket: 'Kademe 2 · 2 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k2', etiket: 'Kademe 2 · 2 Direk', harita: 'Adalar Denizi',
     topAdet: 6, topStil: 'uzun_cift_halka', bordaYuk: 0.70, boyOran: 1.12, enOran: 0.86,
     pruvaUzunluk: 1.24, pruvaTip: 'mizrak', kicTip: 'tek_fener_zarif', denizTema: 'tropik',
     renk: { govde: '#1c2129', zirh: '#2d3542', guverte: '#3a3e45', sus: '#e2b652', top: '#252930', ic: '#821d20' },
@@ -87,7 +87,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 6, id: 'avci_uskuna', ad: 'Avcı Uskuna', enAd: 'Hunter War Schooner',
-    kategori: 'k2', etiket: 'Kademe 2 · 2 Eğik Direk', harita: 'Demir Taç Suları',
+    kategori: 'k2', etiket: 'Kademe 2 · 2 Eğik Direk', harita: 'Adalar Denizi',
     topAdet: 6, topStil: 'keskin_uzun', bordaYuk: 0.62, boyOran: 1.18, enOran: 0.78,
     pruvaUzunluk: 1.32, pruvaTip: 'mizrak', kicTip: 'alcak_kuyruk', denizTema: 'tropik',
     renk: { govde: '#181d22', zirh: '#283038', guverte: '#353a40', sus: '#d8ae4e', top: '#21262c', ic: '#7d1b1d' },
@@ -111,7 +111,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 8, id: 'zirhli_firtina_korveti', ad: 'Zırhlı Fırtına Korveti', enAd: 'Armored Storm Corvette',
-    kategori: 'k2', etiket: 'Kademe 2 · 2 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k2', etiket: 'Kademe 2 · 2 Direk', harita: 'Adalar Denizi',
     topAdet: 7, topStil: 'kalkanli_dev', bordaYuk: 0.68, boyOran: 1.16, enOran: 0.86,
     pruvaUzunluk: 1.26, pruvaTip: 'mizrak', kicTip: 'zirhli_tabya', denizTema: 'gece',
     renk: { govde: '#191d23', zirh: '#2e343e', guverte: '#373b42', sus: '#d8a846', top: '#252a32', ic: '#861b1e' },
@@ -125,7 +125,7 @@ export const GEMI_TASARIMLARI = [
   // ==================== KADEME 3 · FIRKATEYN & KALYON (3 Direk · #09–#12) ====================
   {
     no: 9, id: 'kraliyet_firkateyni', ad: 'Kraliyet Fırkateyni', enAd: 'Royal 3-Mast Frigate',
-    kategori: 'k3', etiket: 'Kademe 3 · 3 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k3', etiket: 'Kademe 3 · 3 Direk', harita: 'Adalar Denizi',
     topAdet: 8, topStil: 'bronz_agir', bordaYuk: 0.72, boyOran: 1.22, enOran: 0.88,
     pruvaUzunluk: 1.32, pruvaTip: 'mizrak', kicTip: 'uc_fener_kale', denizTema: 'tropik',
     renk: { govde: '#1c222c', zirh: '#2c3544', guverte: '#3b3e44', sus: '#e5b94c', top: '#86652f', ic: '#881c20' },
@@ -137,7 +137,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 10, id: 'demir_savas_kalyonu', ad: 'Demir Savaş Kalyonu', enAd: 'Iron War Galleon',
-    kategori: 'k3', etiket: 'Kademe 3 · 3 Direk', harita: 'Demir Taç Suları',
+    kategori: 'k3', etiket: 'Kademe 3 · 3 Direk', harita: 'Adalar Denizi',
     topAdet: 8, topStil: 'uzun_cift_halka', bordaYuk: 0.74, boyOran: 1.20, enOran: 0.92,
     pruvaUzunluk: 1.30, pruvaTip: 'mizrak', kicTip: 'uc_fener_kale', denizTema: 'gece',
     renk: { govde: '#191c22', zirh: '#2d323c', guverte: '#383b41', sus: '#dca944', top: '#24282f', ic: '#8c1c1e' },
@@ -149,7 +149,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 11, id: 'clipper_avci_firkateyni', ad: 'Clipper Avcı Fırkateyni', enAd: 'War Clipper Frigate',
-    kategori: 'k3', etiket: 'Kademe 3 · 3 Eğik Direk', harita: 'Demir Taç Suları',
+    kategori: 'k3', etiket: 'Kademe 3 · 3 Eğik Direk', harita: 'Adalar Denizi',
     topAdet: 8, topStil: 'keskin_uzun', bordaYuk: 0.64, boyOran: 1.28, enOran: 0.80,
     pruvaUzunluk: 1.42, pruvaTip: 'mizrak', kicTip: 'alcak_kuyruk', denizTema: 'tropik',
     renk: { govde: '#171c22', zirh: '#27303a', guverte: '#363b42', sus: '#e4b852', top: '#22272f', ic: '#841b1e' },
@@ -175,7 +175,7 @@ export const GEMI_TASARIMLARI = [
   // ==================== KADEME 4 · ELİT SANCAK & HAT GEMİLERİ (3 Yüksek Direk · #13–#16) ====================
   {
     no: 13, id: 'elit_demir_mizrak', ad: 'Elit Savaş Gemisi', enAd: 'Elite Man-of-War Flagship',
-    kategori: 'k4', etiket: 'Kademe 4 · Ana Elit Gemi', harita: 'Demir Taç Suları',
+    kategori: 'k4', etiket: 'Kademe 4 · Ana Elit Gemi', harita: 'Adalar Denizi',
     topAdet: 9, topStil: 'uzun_cift_halka', bordaYuk: 0.72, boyOran: 1.28, enOran: 0.88,
     pruvaUzunluk: 1.44, pruvaTip: 'mizrak', kicTip: 'uc_fener_kale', denizTema: 'tropik',
     renk: { govde: '#171b22', zirh: '#2a313e', guverte: '#363a42', sus: '#e8bc52', top: '#20252d', ic: '#8c1b1e' },
@@ -187,7 +187,7 @@ export const GEMI_TASARIMLARI = [
   },
   {
     no: 14, id: 'kraliyet_hat_gemisi', ad: 'Kraliyet Hat Gemisi', enAd: 'Royal Ship of the Line',
-    kategori: 'k4', etiket: 'Kademe 4 · 3 Yüksek Direk', harita: 'Demir Taç Suları',
+    kategori: 'k4', etiket: 'Kademe 4 · 3 Yüksek Direk', harita: 'Adalar Denizi',
     topAdet: 9, topStil: 'bronz_agir', bordaYuk: 0.74, boyOran: 1.26, enOran: 0.92,
     pruvaUzunluk: 1.38, pruvaTip: 'imparator', kicTip: 'kraliyet_balkon', denizTema: 'tropik',
     renk: { govde: '#1a2230', zirh: '#2a364c', guverte: '#3b3e46', sus: '#edc054', top: '#8c692e', ic: '#8e1c22' },

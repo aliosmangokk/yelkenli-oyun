@@ -45,19 +45,19 @@ export function yeminSecimModalKur({ profil, onMuhurlendi, ses }) {
     const s = ozellikBul(seciliId) || BASLANGIC_YEMINLERI[0];
     pencere.innerHTML = `
       <div class="ym-govde">
-        <aside class="giris-figur-kol ym-figur" aria-label="Amiral Rodrigo de Solis">
+        <aside class="giris-figur-kol ym-figur" aria-label="Aurelia Marina">
           <div class="giris-figur-cerceve">
-            <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+            <img src="/liman-portre/aurelia.webp" alt="Aurelia Marina">
           </div>
           <div class="giris-figur-plaka">
-            <b>Amiral Rodrigo de Solis</b>
-            <small>Başkent Tersanesi Liman Reisi</small>
+            <b>Aurelia Marina</b>
+            <small>Santorini Liman Reisi</small>
           </div>
         </aside>
         <div class="ym-sag">
           <div class="giris-balon ym-balon">
-            <div class="giris-balon-konusan">⚓ Amiral Rodrigo soruyor:</div>
-            <p class="giris-hikaye">“Güzel atıştı <b>${esc(profil.veri.ad || 'Kaptan')}</b>! Denizde her kaptanın bir mizacı vardır. <b>3 özellik yuvandan ilkine</b> hangisini kalıcı olarak mühürlemek istersin?”</p>
+            <div class="giris-balon-konusan">⚓ Aurelia Marina soruyor:</div>
+            <p class="giris-hikaye">“<b>${esc(profil.veri.ad || 'Kaptan')}</b>, denizde her kaptanın bir mizacı vardır. <b>3 özellik yuvandan ilkine</b> hangisini kalıcı olarak mühürlemek istersin?”</p>
             <div class="giris-soru">Bu seçim kalıcıdır — sonradan değiştirilemez.</div>
           </div>
           <div class="ym-grid">
@@ -136,7 +136,7 @@ export function kaptanProfilKur({ profil, digerPanelleriKapat, filoBilgiAl, ses 
 
   function hudYenile() {
     if (hudImg) {
-      hudImg.src = '/yemin-ikon/amiral_rodrigo.webp';
+      hudImg.src = '/liman-portre/aurelia.webp';
       hudImg.alt = 'Kaptan Geliştirme';
     }
     if (hudBtn) {

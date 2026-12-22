@@ -4,7 +4,7 @@
 export const MAP1_GOREV_SABLON = [
   { id: 'map1_ilk_av',       tip: 'map1_batir',     ad: 'Açık Denizde 3 Korsan Gemisi Batır',            hedef: 3, altin: 900,  xp: 240,  inci: 5  },
   { id: 'map1_lotus_av',     tip: 'lotus_batir',    ad: 'Kara Lotus Filosundan 4 Gemi Batır',            hedef: 4, altin: 1500, xp: 380,  inci: 8  },
-  { id: 'map1_sandik',       tip: 'sandik',         ad: 'Denizde Yüzen 3 Hazine Sandığı Topla',          hedef: 3, altin: 1200, xp: 320,  inci: 6  },
+  { id: 'map1_sandik',       tip: 'map1_batir',     ad: 'Açık Denizde 5 Korsan Gemisi Batır',            hedef: 5, altin: 1200, xp: 320,  inci: 6  },
   { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kara Kanlı Kızılbaşlardan 4 Gemi Batır',        hedef: 4, altin: 2100, xp: 520,  inci: 12 },
   { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 3200, xp: 850,  inci: 20 }
 ];
@@ -38,9 +38,9 @@ export const MAP1_GOREV_VERICI = {
       tamam: 'Kara Lotus\'un dördü de sulara gömüldü. Batı geçidi biraz olsun nefes aldı kaptan. Gel, hakkını teslim edeyim.'
     },
     map1_sandik: {
-      baslik: 'Batık İmparatorluğun Sandıkları',
-      metin: 'Yağmur ve fırtına eski batıklardan kalma hazine sandıklarını yüzeye vuruyor. Akıntı onları Kızılbaşlara sürüklemeden denizde yüzen üç sandığı topla; içindeki altın da barut da donanmana güç katar.',
-      tamam: 'Üç sandığı da kurtardın. Tersane marangozları ganimeti görünce yüzü güldü kaptan. Gel, ödülünü al.'
+      baslik: 'Boğazlarda Temizlik',
+      metin: 'Kara Lotus geri çekilince boğazlara her bayraktan korsan doluştu. Hangi sancaktan olursa olsun beş gemi daha batır; tüccarlarımız yeniden yelken açabilsin.',
+      tamam: 'Beş gemi de dipte. Boğazlar sonunda sessiz kaptan. Gel, ödülünü al.'
     },
     map1_kizilbas_av: {
       baslik: 'Kızıl Yelkenlere Karşı',

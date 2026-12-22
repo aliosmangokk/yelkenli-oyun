@@ -148,7 +148,7 @@ const KRISTAL_MAP1 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#ff
 
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
 
-export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelAcikMi, bildir, ses, onOdul }) {
+export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelAcikMi, bildir, ses, onOdul, onMuhur }) {
   document.body.insertAdjacentHTML('beforeend', PORTRE_SVG);
 
   const vericiAl = () => VERICI_BY_HARITA[aktifHaritaAl()] || null;
@@ -209,7 +209,78 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     }
   }
 
+  // ---- Görev tamamlanma anı: kartın içinde. Altın kalem adı çizer → mühür çarpar (ödül bildirimi o an) → kart silinir ----
+  // Yalnız CSS dönüşümü/opaklığı oynar; 3B sahneye çizim eklemez. Zamanlar gorev_tamam.ogg ile eşlidir.
+  let kutlama = null, bekleyenKutlama = null;
+  function kutla(g) {
+    const hid = aktifHaritaAl(), liste = gorevler(hid), sira = liste.indexOf(g);
+    if (!VERICI_BY_HARITA[hid] || sira < 0) return false;
+    if (acik) { bekleyenKutlama = g; return true; } // emir penceresi açıkken kart görünmez: kapanınca oynar
+    kutlama?.();
+    const anim = [], zaman = [], gecici = [];
+    const oynat = (el, kareler, o) => { const a = el.animate(kareler, { fill: 'both', ...o }); anim.push(a); return a; };
+    const sonra = (ms, f) => zaman.push(setTimeout(f, ms));
+    kutlama = () => {
+      kutlama = null;
+      zaman.forEach(clearTimeout); anim.forEach(a => a.cancel()); gecici.forEach(e => e.remove());
+      takip.classList.remove('acik', 'tamam', 'kutlama', 'eriyor');
+      tkG = null;
+      takipGuncelle();
+    };
+    if (sonTakipHarita !== hid) {
+      sonTakipHarita = hid;
+      takip.classList.toggle('gv-map1', hid === 'map1');
+      gtPortre.innerHTML = portreHTML(hid, '58 62 124 124');
+    }
+    gtSira.textContent = `Görev ${sira + 1} / ${liste.length}`;
+    gtSay.textContent = `${g.hedef} / ${g.hedef}`;
+    gtBar.style.width = '100%';
+    gtAd.innerHTML = '<span class="gt-cizgi"></span>';
+    gtAd.firstChild.textContent = g.ad;
+    gtAlt.innerHTML = `${paraMetinHTML(g.altin, 'altin', { boyut: 13 })} · ${paraMetinHTML(g.inci, 'inci', { boyut: 13 })} · ${sayi(g.xp)} XP`;
+    const ekle = (etiket, sinif, html = '') => {
+      const e = document.createElement(etiket);
+      e.className = sinif; e.innerHTML = html;
+      takip.appendChild(e); gecici.push(e);
+      return e;
+    };
+    const parla = ekle('i', 'gt-parla'), halka = ekle('i', 'gt-halka');
+    const muhur = ekle('div', 'gt-muhur', hid === 'map2' ? MUHUR_MAP2 : MUHUR_MAP1);
+    takip.classList.add('acik', 'kutlama');
+    ses?.gorevTamam?.();
+
+    // 1) Kalem çizgisi (150-850) · 2) mühür hızlanarak iner, VURUS anında çarpar · 3) kart silinir
+    const VURUS = 1100;
+    oynat(gtAd.firstChild, [{ backgroundSize: '0% 2px' }, { backgroundSize: '100% 2px' }], { delay: 150, duration: 700, easing: 'cubic-bezier(.45,.05,.35,1)' });
+    oynat(gtAd.firstChild, [{ color: '#f6dfaa' }, { color: '#9c8f72' }], { delay: 650, duration: 400 }); // ad solar, çizgi parlak kalır
+    oynat(muhur, [
+      { opacity: 0, transform: 'translateY(-26px) scale(2.7) rotate(-26deg)', easing: 'cubic-bezier(.6,0,1,.7)' },
+      { opacity: 1, transform: 'translateY(-10px) scale(1.7) rotate(-17deg)', offset: .22, easing: 'cubic-bezier(.7,0,1,.8)' },
+      { opacity: 1, transform: 'scale(.86) rotate(-9deg)', offset: .4, easing: 'ease-out' },
+      { opacity: 1, transform: 'scale(1.07) rotate(-9deg)', offset: .62, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'scale(1) rotate(-9deg)' }
+    ], { delay: VURUS - 220, duration: 550 });
+    oynat(halka, [{ opacity: .95, transform: 'scale(.55)' }, { opacity: 0, transform: 'scale(2.5)' }], { delay: VURUS, duration: 700, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+    oynat(parla, [{ opacity: .85 }, { opacity: 0 }], { delay: VURUS, duration: 650, easing: 'ease-out', fill: 'forwards' });
+    oynat(takip, [
+      { transform: 'none' }, { transform: 'translate(-3px,4px) rotate(-.7deg)', offset: .14 }, { transform: 'translate(2px,-2px) rotate(.35deg)', offset: .4 },
+      { transform: 'translate(-1px,1px)', offset: .68 }, { transform: 'none' }
+    ], { delay: VURUS, duration: 340, fill: 'none' });
+    sonra(VURUS, () => {
+      takip.classList.add('tamam'); gtSira.textContent = 'Görev Tamamlandı'; gtSay.textContent = '✓';
+      onMuhur?.(g); // ödül, marketin altındaki ganimet bildiriminde görünür
+    });
+    // Kart sağdan mühre doğru yumuşakça erir; en son mühür söner
+    sonra(3100, () => takip.classList.add('eriyor'));
+    const erime = { delay: 3300, duration: 1400, easing: 'cubic-bezier(.45,.05,.55,.95)' };
+    oynat(takip, [{ maskPosition: '0% 0', webkitMaskPosition: '0% 0' }, { maskPosition: '100% 0', webkitMaskPosition: '100% 0' }], erime);
+    oynat(takip, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translateY(-3px)', offset: .72 }, { opacity: 0, transform: 'translateY(-6px)' }], { ...erime, fill: 'forwards' });
+    sonra(4750, () => kutlama?.());
+    return VURUS;
+  }
+
   function takipGuncelle() {
+    if (kutlama) return;
     const hid = aktifHaritaAl();
     const gv = VERICI_BY_HARITA[hid];
     const a = gv ? profil.aktifGorev(hid) : null;
@@ -273,7 +344,6 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
         <div class="gv-emir"><div class="gv-bas">EMİR</div>
           <div class="gv-satir${bitti ? ' ok' : ''}"><i class="gv-kutu"></i>${g.ad}<span class="gv-say">${il} / ${g.hedef}</span></div>
           <div class="gv-bar"><i style="width:${pct}%"></i></div>
-          <div class="gv-satir${g.alindi ? ' ok' : ''}"><i class="gv-kutu"></i>${gv.kime} geri dön</div>
         </div>
         <div class="gv-oduller"><span class="gv-b">ÖDÜL</span>
           <div class="gv-odul"><span class="gv-ik">${ALTIN_SVG}</span>${sayi(g.altin)} Altın</div>
@@ -333,6 +403,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     if (!acik) return;
     modal.classList.remove('acik');
     acik = false;
+    if (bekleyenKutlama) { const g = bekleyenKutlama; bekleyenKutlama = null; kutla(g); }
   }
 
   madalyonEl.addEventListener('click', e => { e.stopPropagation(); ac(); });
@@ -385,5 +456,5 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     if (!gorunur) { isaret.classList.add('acik'); gorunur = true; }
   }
 
-  return { guncelle, ac, kapat, get acik() { return acik; } };
+  return { guncelle, ac, kapat, kutla, get acik() { return acik; } };
 }

@@ -306,8 +306,8 @@ export function limanPanelKur({ marketAc,
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
     if (armaEl) armaEl.textContent = ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
-    if (adEl) adEl.textContent = ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Kaldera Tersanesi' : 'Başkent Tersanesi Limanı';
-    if (altEl) altEl.textContent = ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Ege Suları Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
+    if (adEl) adEl.textContent = ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Limanı' : 'Başkent Tersanesi Limanı';
+    if (altEl) altEl.textContent = ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Adalar Denizi Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }
 
   function ciz() {

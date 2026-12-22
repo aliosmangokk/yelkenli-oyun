@@ -18,7 +18,7 @@ export const SKILL_SVG_YOL = {
   'II-4':  '<path d="M4 9h10a3 3 0 10-2.5-4.5M4 14h14a3 3 0 11-2.5 4.5M4 19h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
   'II-5':  '<path d="M3 16c2-5 5-8 9-8s7 3 9 8" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 19h10M12 5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   'II-6':  '<path d="M13 3L5 14h6l-1 7 9-12h-6l0-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
-  // III. Demir Taç & Batık Zırh
+  // III. Çelik Omurga & Batık Zırh
   'III-1': '<path d="M12 3l7 3.5V12c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6.5L12 3z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 7v10M8 11h8" stroke="currentColor" stroke-width="1.6"/>',
   'III-2': '<path d="M12 4s6 6.5 6 10.5a6 6 0 11-12 0C6 10.5 12 4 12 4z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M9.5 15a2.5 2.5 0 005 0" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   'III-3': '<path d="M12 3l8 4v5c0 4.5-3.2 7.5-8 9-4.8-1.5-8-4.5-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M8.5 12l2.5 2.5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',

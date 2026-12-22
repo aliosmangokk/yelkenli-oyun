@@ -24,7 +24,7 @@ export const KUZEY_GOREV_VERICI = {
   imza: 'M. Eisenbart',
   konum: { x: 3, z: -324 },
   konusmaR: 150,
-  hitap: 'Demir Taç\'tan gelen kaptana,',
+  hitap: 'Santorini\'den gelen kaptana,',
   mektuplar: {
     kuzey_devriye: {
       baslik: 'Fiyort Ağzındaki Kurtlar',
@@ -43,7 +43,7 @@ export const KUZEY_GOREV_VERICI = {
     },
     kuzey_buz_taci: {
       baslik: 'Buz Tacı',
-      metin: 'Saat kulesi gece yarısını vurduğunda Amiral Gemisi buzu kırıp çıkar. Tacın diğer yarısı onun kamarasında. Demir Taç ile Buz Tacı yeniden birleşsin kaptan; bu günü kırk yıldır bekliyorum.',
+      metin: 'Saat kulesi gece yarısını vurduğunda Amiral Gemisi buzu kırıp çıkar. Tacın diğer yarısı onun kamarasında. Parçalanan taç yeniden bir olsun kaptan; bu günü kırk yıldır bekliyorum.',
       tamam: 'Buz Tacı senin. Kırk yıllık bekleyişim bitti. Kuzey artık senin adını anıyor. Gel, son ödülünü al.'
     }
   },

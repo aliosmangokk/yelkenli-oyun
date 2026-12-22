@@ -25,7 +25,7 @@ const DAVET_SURE = 60000;
 
 const CEVRIMDISI_FILOLAR = [
   {
-    id: 'f_demirtac0001', ad: 'Demir Taç Öncüleri', kisaltma: 'DTC', renk: '#d4a756',
+    id: 'f_demirtac0001', ad: 'Adalar Öncüleri', kisaltma: 'ADA', renk: '#d4a756',
     reisAd: 'Amiral Rodrigo', uyeSayi: 1, maxUye: FILO_MAX_UYE, aktif: 1, vergiOran: 2,
     duyuru: 'Yeni kaptanlar hoş geldi! Haftalık sefere katılıp tüm denizlerde sancağımızı dalgalandırın.',
     basvurdum: false
@@ -35,7 +35,7 @@ const CEVRIMDISI_FILOLAR = [
 const HARITA_AD = {
   map1: 'Unutulmuşların Adası',
   map2: 'Donmuş Kuzey',
-  map3: 'Santorini & Ege',
+  map3: 'Adalar Denizi · Santorini',
   ruh: 'Ruh Ağacı Koyu'
 };
 
@@ -952,7 +952,7 @@ export function filoPanelKur({
       const d = adalar[a.id];
       const benimki = d.sahipFiloId && d.sahipFiloId === yerelFiloId;
       const ayniHarita = a.harita === aktifHarita;
-      const haritaAd = a.harita === 'map3' ? 'Santorini & Ege' : a.harita === 'map2' ? 'Donmuş Kuzey' : a.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Unutulmuşların Adası';
+      const haritaAd = a.harita === 'map3' ? 'Adalar Denizi · Santorini' : a.harita === 'map2' ? 'Donmuş Kuzey' : a.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Unutulmuşların Adası';
       return `<div class="fp-liste-kart">
         <div class="fp-liste-ust">
           <span class="fp-liste-arma">${filoArma(d.sahipKisaltma || 'ADA', d.sahipRenk || '#d4a756')}</span>

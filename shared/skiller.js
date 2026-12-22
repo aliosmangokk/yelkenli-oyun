@@ -12,18 +12,18 @@ export const RESPEC_UCRETSIZ_SV = 8;
 export const RESPEC_UCRET_ALTIN = 250;
 export const KADEME_SART = { 0: 0, 1: 0, 2: 4, 3: 8, 4: 11 };
 
-// Demir Taç Yemini oyundan kaldırıldı (kullanıcı kararı 2026-12-13): etkisi yok, arayüzde gösterilmez.
+// Eski merkez yemini oyundan kaldırıldı (kullanıcı kararı 2026-12-13): etkisi yok, arayüzde gösterilmez.
 // '0' anahtarı eski kayıtlarla uyum için yerinde durur.
 export const MERKEZ_SKILL = {
   id: '0',
   dal: 'merkez',
   kademe: 0,
   max: 1,
-  ad: 'Demir Taç Yemini',
+  ad: 'Eski Yemin',
   kisa: 'Kaldırıldı',
   degerler: ['Etkisi yok'],
   ozet: 'Bu yetenek oyundan kaldırıldı.',
-  hikaye: 'Demir Taç Tersanesi surlarından açık denize açılan her kaptanın ilk mührü.'
+  hikaye: 'Liman surlarından açık denize açılan her kaptanın ilk mührü.'
 };
 
 export const BORDA_SKILL = {
@@ -141,7 +141,7 @@ export const SKILL_DALLARI = [
   {
     id: 'demir',
     roma: 'III',
-    ad: 'Demir Taç & Batık Zırh',
+    ad: 'Çelik Omurga & Batık Zırh',
     rol: 'Zırh & Can Çalma',
     altAd: 'Gövde zırhı, düşük canda süreli can çalma ve kuşatma direnci.',
     renk: '#5ee6a0',
@@ -151,7 +151,7 @@ export const SKILL_DALLARI = [
         id: 'III-1', dal: 'demir', kademe: 1, max: 3, ad: 'Meşe & Çelik Zırh', kisa: 'Can & Zırh',
         degerler: ['+%3 Can · +3 Zırh', '+%6 Can · +6 Zırh', '+%9 Can · +9 Zırh'],
         ozet: 'Geminin maksimum canını ve gövde zırhını kalıcı olarak artırır.',
-        hikaye: 'Demir Taç Tersanesi çift katmanlı zırhlı meşe omurgası.'
+        hikaye: 'Usta tersanelerin çift katmanlı zırhlı meşe omurgası.'
       },
       {
         id: 'III-2', dal: 'demir', kademe: 1, max: 3, ad: 'Kanlı Güverte', kisa: '<%40 Can Çalma',
@@ -166,7 +166,7 @@ export const SKILL_DALLARI = [
         hikaye: 'Kuşatma altına alındığında gövdeyi çelik gibi kilitleyen amiral direnişi.'
       },
       {
-        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Demir Taç Marangozları', kisa: 'Hızlı Tamir',
+        id: 'III-4', dal: 'demir', kademe: 2, max: 3, ad: 'Usta Marangozlar', kisa: 'Hızlı Tamir',
         degerler: ['+%15 Tamir Hızı', '+%30 Tamir Hızı', '+%45 Tamir Hızı'],
         ozet: 'Sürekli Kalafat Tamiri (R) hızını kalıcı olarak artırır.',
         hikaye: 'Gülle yağmuru altında bile gövde gediklerini kapatan başmarangozlar.'
@@ -391,7 +391,7 @@ export function skillStatHesapla(skiller = {}) {
     pusuKritik: [0, 10, 18][rII5],                 // 0 / 10 / 18 %
     kiyiDonus: [0, 10, 18][rII5],                  // 0 / 10 / 18 %
 
-    // Dal III: Demir Taç
+    // Dal III: Çelik Omurga
     zirh: Math.min(9, rIII1 * 3),                  // 0 / 3 / 6 / 9 (%)
     maxHpYuzde: rIII1 * 3,                         // 0 / 3 / 6 / 9 (%)
     canCalma: 0,                                   // Tabanda düz can çalma yok; <%40 canda uyanır!

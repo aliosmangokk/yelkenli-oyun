@@ -2,6 +2,8 @@
 // Yeni oyuncu ilk dakikada tüm menülerle boğulmaz; sistemler Sv.1 → Sv.8 arasında adım adım açılır.
 // Kilitli özellikler gizlenmez; kilit rozeti ve net seviye hedefiyle görünür.
 
+import { HARITA_PARCALARI } from './haritalar.js';
+
 export const ILERLEME_KILITLERI = {
   // Üst Menü & Sistemler
   kaptan:      { sv: 2, ad: 'Kaptan & Yetenekler', aciklama: 'Kaptan ustalığı ve Yetenek Ağacı 2. Seviyede açılır.' },
@@ -50,8 +52,8 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
     if (!kuzeyAcik) {
       return {
         acik: false,
-        sebep: 'Donmuş Kuzey Fiyordu kilitli! Önce Santorini\'de 3 Kuzey Haritası parçasını topla ([M]).',
-        kisa: '3 Parça',
+        sebep: `Donmuş Kuzey Fiyordu kilitli! Önce Santorini'de ${HARITA_PARCALARI.length} Kuzey Haritası parçasını topla ([M]).`,
+        kisa: `${HARITA_PARCALARI.length} Parça`,
         gerekSv
       };
     }

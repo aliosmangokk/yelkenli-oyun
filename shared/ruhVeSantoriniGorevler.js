@@ -1,27 +1,27 @@
-// Santorini & Ege Suları (Map 3) ve Ruh Ağacı Koyu (Ruh) — Haritaya Özel Görev Zincirleri
+// Adalar Denizi · Santorini (Map 3) ve Ruh Ağacı Koyu (Ruh) — Haritaya Özel Görev Zincirleri
 // Map 1 (MAP1_GOREV_SABLON) ve Map 2 (KUZEY_GOREV_SABLON) ile aynı veri şablonunu paylaşır.
 
 export const SANTORINI_GOREV_SABLON = [
-  { id: 'snt_ilk_av',    tip: 'santorini_batir', ad: 'Ege Sularında 3 Santorini Kalyonu Batır',              hedef: 3, altin: 900,  xp: 260,  inci: 6,  ruhKristal: 0 },
-  { id: 'snt_sandik',    tip: 'sandik',          ad: 'Ege Sularında 3 Hazine Sandığı Topla',                  hedef: 3, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
-  { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Santorini Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
+  { id: 'snt_ilk_av',    tip: 'santorini_batir', ad: 'Adalar Denizi\'nde 3 Beyaz Filo Gemisi Batır',              hedef: 3, altin: 900,  xp: 260,  inci: 6,  ruhKristal: 0 },
+  { id: 'snt_sandik',    tip: 'santorini_agir',  ad: '2 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 2, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
+  { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Beyaz Filo Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
   { id: 'snt_amaterasu', tip: 'amaterasu_katil', ad: 'Güneş Tutulması Bossu Amaterasu\'nun Batışına Katıl',   hedef: 1, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
   { id: 'snt_kuzey_harita', tip: 'harita_parca', ad: 'Kayıp Kuzey Haritasının 2 Parçasını Topla',            hedef: 2, altin: 4500, xp: 1200, inci: 35, ruhKristal: 0 }
 ];
 
-// Santorini Kaldera Tersanesi görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
+// Santorini Limanı görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
 export const SANTORINI_GOREV_VERICI = {
   id: 'aurelia',
   harita: 'map3',
   tema: 'map3',
   simge: '☀',
   bolgeAd: 'SANTORİNİ GÖREVLERİ',
-  limanAd: 'Santorini Kaldera Tersanesi',
-  unvanTamam: '♛ EGE\'NİN DOSTU',
+  limanAd: 'Santorini Limanı',
+  unvanTamam: '♛ SANTORİNİ\'NİN DOSTU',
   ad: 'Aurelia Marina',
   kime: 'Aurelia’ya',
   kimden: 'Aurelia’dan',
-  unvan: 'Santorini Kaldera Tersanesi Liman Reisi',
+  unvan: 'Santorini Liman Reisi',
   imza: 'Aurelia Marina',
   konum: { x: -144, z: -392 },
   konusmaR: 170,
@@ -29,13 +29,13 @@ export const SANTORINI_GOREV_VERICI = {
   mektuplar: {
     snt_ilk_av: {
       baslik: 'Kalderada İlk Rüzgâr',
-      metin: 'Santorini\'ye hoş geldin kaptan. Bu beyaz duvarlar huzurlu görünür ama kalderanın ağzını Beyaz Filo tutuyor; onlara haraç vermeyen gemi geçemez. Üç kalyonlarını batır ki bu limanda yeni bir kaptan olduğunu öğrensinler.',
+      metin: 'Santorini\'ye hoş geldin kaptan. Bu beyaz duvarlar huzurlu görünür ama kalderanın ağzını Beyaz Filo tutuyor; onlara haraç vermeyen gemi geçemez. Üç gemilerini batır ki bu limanda yeni bir kaptan olduğunu öğrensinler.',
       tamam: 'Üç beyaz yelken de suya gömüldü. Zarif bir başlangıç kaptan. Gel, ilk ödülünü al.'
     },
     snt_sandik: {
-      baslik: 'Dalgaların Getirdiği',
-      metin: 'Batan gemilerin yükü akıntıyla boğazlara dağılıyor. Beyaz Filo toplamadan yüzen üç hazine sandığını sen al; gemini büyütmek için altına ihtiyacın olacak.',
-      tamam: 'Üç sandık da güvende. Deniz sana cömert davranmış kaptan. Gel, hakkını teslim edeyim.'
+      baslik: 'Daha Büyük Yelkenler',
+      metin: 'Gözcüleri kaybeden Beyaz Filo boğazlara daha ağır gemiler sürdü. Fırkateyn ya da kalyon, ikisini dibe gönder; gemini büyütmek için altına ihtiyacın olacak.',
+      tamam: 'İki ağır gemi de sulara gömüldü. Beyaz Filo artık adını biliyor kaptan. Gel, hakkını teslim edeyim.'
     },
     snt_devriye: {
       baslik: 'Boğazların Hesabı',
@@ -49,12 +49,12 @@ export const SANTORINI_GOREV_VERICI = {
     },
     snt_kuzey_harita: {
       baslik: 'Kuzeye Giden Yol',
-      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın bir parçası Ege Beyaz Kalyonlarında, öteki Amaterasu\'nun kamarasında. İki parçayı da önüme koy; Buz Geçidi sana açılsın.',
+      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın bir parçası Beyaz Filo gemilerinde, öteki Amaterasu\'nun kamarasında. İki parçayı da önüme koy; Buz Geçidi sana açılsın.',
       tamam: 'İki parça birleşti ve Buz Geçidi açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Son ödülünü al ve rüzgârını kuzeye çevir kaptan.'
     }
   },
   bitis: {
-    baslik: 'Ege\'nin Dostu',
+    baslik: 'Santorini\'nin Dostu',
     metin: 'Sana verdiğim bütün emirleri yerine getirdin kaptan. Bu limanın feneri senin için hep yanacak. [M] ile Donmuş Kuzey Fiyordu\'na yelken aç; Magnus Eisenbart\'ın emirleri seni bekliyor.'
   }
 };

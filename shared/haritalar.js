@@ -10,9 +10,9 @@ export const HARITA_PARCALARI = [
     ad: 'Kuzey Haritası · I. Parça',
     harita: 'map3',
     kaynakId: 'santorini_filo',
-    sancakGemisi: 'Ege Beyaz Kalyonu',
+    sancakGemisi: 'Santorini Beyaz Filosu',
     renkHex: '#f4ecdc',
-    ipucu: 'Santorini\'de bir Ege Beyaz Kalyonu batırarak I. parçayı ele geçir.'
+    ipucu: 'Santorini\'de bir Beyaz Filo gemisi batırarak I. parçayı ele geçir.'
   },
   {
     id: 'amaterasu',
@@ -84,7 +84,7 @@ export const HARITALAR = {
       x: 90,
       z: -530,
       r: 34,
-      ad: 'Ege Geçidi → Santorini & Ege Suları'
+      ad: 'Adalar Geçidi → Adalar Denizi · Santorini'
     },
     atlasKonum: { x: 87, y: 18 }, // [M] Büyük Dünya Haritası yüzde koordinatı (3. Durak)
     aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinin arasında Amiral Rodrigo\'nun emirlerini yerine getir.'
@@ -98,7 +98,7 @@ export const HARITALAR = {
     limanAd: 'Buzul Kraliyet Tersanesi',
     limanKoruma: false,
     doygunluk: 1.12,
-    acik: false, // 3 harita parçası birleşince açılır
+    acik: false, // 2 harita parçası birleşince açılır
     yaricap: 600,
     kenarUzunluk: 1200,
     karYagisi: true,
@@ -139,7 +139,7 @@ export const HARITALAR = {
       baslik: 'Donmuş Kuzey Fiyordu',
       altBaslik: '2. Durak · Kayıp Tacın İzinde',
       paragraflar: [
-        'Batık İmparatorluk batmadan önce son imparator, hazinesini ve tacının diğer yarısını kuzeye kaçırmıştı. Bizim başkentimizin adı Demir Taç; kayıp yarı ise Buz Tacı.',
+        'Batık İmparatorluk batmadan önce son imparator, hazinesini ve tacının diğer yarısını kuzeye kaçırmıştı. O kayıp yarıya Buz Tacı denir.',
         'İmparatorluk filosu kuzey buzlarında donup kaldı ve o günden beri kimse geri dönemedi. Bir şeylerini mi kaybettin ki buraya geri döndün?',
         'Gözünü saat kulesinden ayırma kaptan: tipi bastırdığında pusulan bulanır, görüş daralır. Ve TSİ gece yarısı 00:00\'da Kuzey Işıkları göğü yardığında, Donmuş Filo ile İmparatorluğun Amiral Gemisi buzu kırıp çıkar. Onu deviren, Buz Tacı\'na uzanır.'
       ],
@@ -154,9 +154,9 @@ export const HARITALAR = {
   map3: {
     id: 'map3',
     durakNo: 1,
-    ad: 'Santorini & Ege Suları',
-    altBaslik: '1. Durak · Beyaz Kaldera & Ege',
-    limanAd: 'Santorini Kaldera Tersanesi',
+    ad: 'Adalar Denizi · Santorini',
+    altBaslik: '1. Durak · Beyaz Kaldera',
+    limanAd: 'Santorini Limanı',
     limanKoruma: true,
     doygunluk: 1.15,
     denizStil: 'zumrut_safir_40',
@@ -204,7 +204,7 @@ export const HARITALAR = {
       ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },
     atlasKonum: { x: 26, y: 66 },
-    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Ege suları.'
+    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
   },
 
   ruh: {
@@ -247,7 +247,7 @@ export const HARITALAR = {
       x: 0,
       z: 540,
       r: 36,
-      ad: 'Abis Yarığı → Santorini & Ege Suları'
+      ad: 'Abis Yarığı → Adalar Denizi · Santorini'
     },
     atlasKonum: { x: 46, y: 82 },
     aciklama: 'Yakamozsuz koyu çivit abis suları. Derinlikten 3D uçurumla uyanan B1 Abis Hayaletleri (7.600 HP) ve A1 Obsidyen Ruh Muhafızlarını (18.500 HP) avlayarak Ruh Kristali topla.'

@@ -65,13 +65,13 @@ function ekle(f: Filo) {
   for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
 }
 
-// Sunucu ilk açıldığında liste tamamen boş kalmasın diye Demir Taç limanının öncü filosu hazır bulunur
+// Sunucu ilk açıldığında liste tamamen boş kalmasın diye başlangıç limanının öncü filosu hazır bulunur
 function varsayilanFiloKontrol() {
   if (filolar.size > 0) return;
   const oncu: Filo = {
     id: 'f_demirtac0001',
-    ad: 'Demir Taç Öncüleri',
-    kisaltma: 'DTC',
+    ad: 'Adalar Öncüleri',
+    kisaltma: 'ADA',
     renk: '#d4a756',
     kurucu: 'npc_rodrigo_0001',
     reis: 'npc_rodrigo_0001',

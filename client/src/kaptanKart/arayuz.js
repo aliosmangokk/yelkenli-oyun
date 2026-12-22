@@ -65,12 +65,12 @@ export function baslangicCiz(kap, durum, { durumDegisti = () => {}, onMuhurle = 
     <div class="kk-govde">
       <aside class="kk-sol">
         <div class="kk-vitrin portre">
-          <span class="kk-v-etiket">Rehber Amiral</span>
-          <img class="kk-vitrin-img portre-kapla" src="${KAPTAN_PORTRE}" alt="Amiral Rodrigo">
-          <div class="kk-v-ad">Amiral Rodrigo</div>
+          <span class="kk-v-etiket">Liman Reisi</span>
+          <img class="kk-vitrin-img portre-kapla" src="/liman-portre/aurelia.webp" alt="Aurelia Marina">
+          <div class="kk-v-ad">Aurelia Marina</div>
         </div>
         <div class="kk-kutu kk-rodrigo-soz">
-          <b>AMİRAL RODRİGO</b>
+          <b>AURELIA MARINA</b>
           Denizin sana altı yol gösterdi kaptan. Yalnız birini seçebilirsin; kalanlar dalgaya karışır. Seçtiğin, kaptanının ilk mührüne kazınır.
         </div>
         <div class="kk-kutu">

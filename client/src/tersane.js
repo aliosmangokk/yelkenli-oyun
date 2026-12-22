@@ -26,7 +26,7 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 // Açık Artırma, Kendi Eşyanı Satışa Koy, Görevler ve Liderlik tamamen kaldırıldı.
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
-export function profilKur({ bildir, sesSeviye }) {
+export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   let p = {
     ad: 'Kaptan',
     altin: 450,
@@ -127,6 +127,10 @@ export function profilKur({ bildir, sesSeviye }) {
         const eskiRuh = new Map((Array.isArray(ham.ruhGorevler) ? ham.ruhGorevler : []).map(g => [g.id, g]));
         p.ruhGorevler = RUH_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, kabul: true, ...(eskiRuh.get(s.id) || {}) }));
       }
+      // Görev tanımı kayıtta da durur: ad, hedef ve ödül şablondan tazelenir; ilerleme ve ödül durumu korunur
+      for (const [liste, sablon] of [[p.map1Gorevler, MAP1_GOREV_SABLON], [p.kuzeyGorevler, KUZEY_GOREV_SABLON], [p.santoriniGorevler, SANTORINI_GOREV_SABLON], [p.ruhGorevler, RUH_GOREV_SABLON]]) {
+        for (const g of liste) Object.assign(g, sablon.find(x => x.id === g.id));
+      }
       if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh') p.aktifHarita = 'map3';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.pvpBatirilan !== 'number') p.pvpBatirilan = 0;
@@ -206,7 +210,7 @@ export function profilKur({ bildir, sesSeviye }) {
     kaydet();
   }
 
-  function xpEkle(miktar) {
+  function xpEkle(miktar, gorevden = false) {
     if (p.seviye >= OYUN_MAX_SEVIYE) { p.seviye = OYUN_MAX_SEVIYE; p.xp = 0; kaydet(); return; }
     p.xp += miktar;
     let atladi = false;
@@ -222,10 +226,32 @@ export function profilKur({ bildir, sesSeviye }) {
     if (p.seviye >= OYUN_MAX_SEVIYE) p.xp = 0;
     kaydet();
     if (atladi) {
-      sesSeviye?.();
+      sesSeviye?.(gorevden);
       const kpNot = ` · +${kazanilanSv} Geliştirme Puanı` + (p.seviye <= 20 ? ` · +${kazanilanSv} Mühür` : '');
-      bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
+      if (!gorevden) bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
     }
+  }
+
+  function gorevOdulVer(g) {
+    g.alindi = true;
+    p.altin += g.altin || 0;
+    p.inci += g.inci || 0;
+    if (g.ruhKristal > 0) p.ruhKristal = Math.max(0, Math.round((p.ruhKristal || 0) + g.ruhKristal));
+    xpEkle(g.xp || 0, true);
+  }
+  const gorevOdulMetni = g => `+${g.altin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${g.xp} XP`;
+
+  // Görev bittiği anda ödülü verilir; limana dönmek yalnız yeni emir almak için gerekir
+  function gorevBitir(g, yeniEmir = '', renk = '#ffd874') {
+    const oncekiSv = p.seviye;
+    g.ilerleme = g.hedef;
+    g.tamam = true;
+    gorevOdulVer(g);
+    kaydet();
+    const kartta = onGorevTamam?.(g); // soldaki görev kartı kutladıysa bildirim ödülü tekrar yazmaz
+    const ek = [p.seviye > oncekiSv ? `SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)}` : '', yeniEmir].filter(Boolean).join(' · ');
+    if (!kartta) bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} (${gorevOdulMetni(g)})${ek ? ` · ${ek}` : ''}`, renk);
+    else if (ek) setTimeout(() => bildir?.(ek, renk), Number(kartta)); // mühür vurunca
   }
 
   function yeniIsaretle(grup, anahtar) {
@@ -421,10 +447,7 @@ export function profilKur({ bildir, sesSeviye }) {
       for (const g of (p.santoriniGorevler || [])) {
         if (g.tip === 'harita_parca' && g.kabul && !g.tamam) {
           g.ilerleme = Math.min(g.hedef, toplam);
-          if (g.ilerleme >= g.hedef) {
-            g.tamam = true;
-            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · Ödülünü almak için Aurelia Marina'ya dön!`, '#9ceeff');
-          }
+          if (g.ilerleme >= g.hedef) gorevBitir(g, '', '#9ceeff');
         }
       }
       kaydet();
@@ -434,7 +457,7 @@ export function profilKur({ bildir, sesSeviye }) {
       const yeni = !p.buzTaci;
       p.buzTaci = true;
       for (const g of (p.kuzeyGorevler || [])) {
-        if (g.tip === 'buz_taci' && !g.tamam) { g.ilerleme = g.hedef; g.tamam = true; g.kabul = true; }
+        if (g.tip === 'buz_taci' && !g.tamam) { g.kabul = true; gorevBitir(g, '', '#8ef5d4'); }
       }
       kaydet();
       return yeni;
@@ -448,27 +471,24 @@ export function profilKur({ bildir, sesSeviye }) {
     gorevIlerlet(tip, miktar = 1, hid = null) {
       let degisti = false;
       const gruplar = hid === 'map1'
-        ? [[p.map1Gorevler || [], 'Amiral Rodrigo\'ya dön', '#ffe08a']]
+        ? [[p.map1Gorevler || [], 'Yeni emir için Amiral Rodrigo\'ya dön', '#ffe08a']]
         : hid === 'map2'
-          ? [[p.kuzeyGorevler || [], 'Magnus Eisenbart\'a dön', '#8ef5d4']]
+          ? [[p.kuzeyGorevler || [], 'Yeni emir için Magnus Eisenbart\'a dön', '#8ef5d4']]
           : hid === 'map3'
-            ? [[p.santoriniGorevler || [], 'Aurelia Marina\'ya dön', '#9ceeff']]
+            ? [[p.santoriniGorevler || [], 'Yeni emir için Aurelia Marina\'ya dön', '#9ceeff']]
             : hid === 'ruh'
-              ? [[p.ruhGorevler || [], '[M] Görevler\'den Ruh Kristali ödülünü al', '#dfb6ff']]
+              ? [[p.ruhGorevler || [], '', '#dfb6ff']]
               : [
-                  [p.map1Gorevler || [], 'Amiral Rodrigo\'ya dön', '#ffe08a'],
-                  [p.kuzeyGorevler || [], 'Magnus Eisenbart\'a dön', '#8ef5d4'],
-                  [p.santoriniGorevler || [], 'Aurelia Marina\'ya dön', '#9ceeff'],
-                  [p.ruhGorevler || [], '[M] Görevler\'den Ruh Kristali ödülünü al', '#dfb6ff']
+                  [p.map1Gorevler || [], 'Yeni emir için Amiral Rodrigo\'ya dön', '#ffe08a'],
+                  [p.kuzeyGorevler || [], 'Yeni emir için Magnus Eisenbart\'a dön', '#8ef5d4'],
+                  [p.santoriniGorevler || [], 'Yeni emir için Aurelia Marina\'ya dön', '#9ceeff'],
+                  [p.ruhGorevler || [], '', '#dfb6ff']
                 ];
       for (const [liste, yonlendirme, renk] of gruplar) {
         for (const g of liste) {
           if (g.tip !== tip || g.tamam || !g.kabul) continue;
           g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
-          if (g.ilerleme >= g.hedef) {
-            g.tamam = true;
-            bildir?.(`📜 GÖREV TAMAMLANDI: ${g.ad} · ${yonlendirme}!`, renk);
-          }
+          if (g.ilerleme >= g.hedef) gorevBitir(g, liste.some(x => !x.kabul) ? yonlendirme : '', renk);
           degisti = true;
         }
       }
@@ -490,7 +510,7 @@ export function profilKur({ bildir, sesSeviye }) {
         if (g.tip === 'harita_parca') {
           const mevcut = HARITA_PARCALARI.filter(x => !!p.haritaParcalari?.[x.id]).length;
           g.ilerleme = Math.min(g.hedef, mevcut);
-          if (g.ilerleme >= g.hedef) g.tamam = true;
+          if (g.ilerleme >= g.hedef) { gorevBitir(g); return true; }
         }
         kaydet();
         bildir?.(`📜 Emir alındı: ${g.ad}`, h === 'map2' ? '#8ee4ff' : '#ffd874');
@@ -504,14 +524,9 @@ export function profilKur({ bildir, sesSeviye }) {
         || (p.santoriniGorevler || []).find(x => x.id === id)
         || (p.ruhGorevler || []).find(x => x.id === id);
       if (!g || !g.tamam || g.alindi) return false;
-      g.alindi = true;
-      p.altin += g.altin || 0;
-      p.inci += g.inci || 0;
-      if (g.ruhKristal > 0) p.ruhKristal = Math.max(0, Math.round((p.ruhKristal || 0) + g.ruhKristal));
-      xpEkle(g.xp || 0);
+      gorevOdulVer(g);
       kaydet();
-      const rkEk = g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : '';
-      bildir?.(`✓ ${g.ad} ödülü alındı (+${g.altin} Altın, +${g.inci} İnci${rkEk}, +${g.xp} XP)`, g.ruhKristal > 0 ? '#dfb6ff' : '#ffd874');
+      bildir?.(`✓ ${g.ad} ödülü alındı (${gorevOdulMetni(g)})`, g.ruhKristal > 0 ? '#dfb6ff' : '#ffd874');
       return true;
     },
     gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,

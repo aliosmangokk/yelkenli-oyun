@@ -544,7 +544,7 @@ export function kralKatiliLoncaKur({
         });
       }
       if (!filoMap.size) {
-        filoMap.set('f_demirtac0001', { id: 'f_demirtac0001', ad: 'Demir Taç Öncüleri', kisaltma: 'DTC', renk: '#d4a756', uyeSayi: 1, aktif: 1, vergiOran: 0, hazineAltin: 0 });
+        filoMap.set('f_demirtac0001', { id: 'f_demirtac0001', ad: 'Adalar Öncüleri', kisaltma: 'ADA', renk: '#d4a756', uyeSayi: 1, aktif: 1, vergiOran: 0, hazineAltin: 0 });
       }
       const siraliFilolar = [...filoMap.values()]
         .map(f => ({ ...f, adaSayi: adaSay(f.id), benim: !!(v.filoKopya?.id && f.id === v.filoKopya.id) }))

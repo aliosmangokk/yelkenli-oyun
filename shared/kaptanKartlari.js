@@ -231,14 +231,14 @@ export function kaptanStat(dagilim) {
 export const kaptanBosPuan = (seviye, dagilim) => Math.max(0, kaptanPuan(seviye) - kaptanHarcananPuan(dagilim));
 
 // Kaptan Mühürleri (3 kalıcı yemin yuvası — dünya turunun 3 durağıyla açılır; shared/ozellikler.js 3-yuva yapısıyla uyumlu)
-// 1. Yuva: Başlangıç Çekilişi (Unutulmuşların Adası · Amiral Rodrigo)
+// 1. Yuva: Açılış (Santorini · Aurelia Marina)
 // 2. Yuva: Donmuş Kuzey (Magnus Eisenbart — ileride açılacak)
-// 3. Yuva: Demir Taç Suları (ileride açılacak)
+// 3. Yuva: Unutulmuşların Adası (Amiral Rodrigo — ileride açılacak)
 export const KAPTAN_MUHUR_YUVA = 3;
 export const KAPTAN_MUHUR_TANIM = [
-  { no: 1, ad: 'Açılış Mührü',    yer: 'Unutulmuşların Adası', rehber: 'Amiral Rodrigo',   acik: true },
+  { no: 1, ad: 'Açılış Mührü',    yer: 'Santorini',            rehber: 'Aurelia Marina',   acik: true },
   { no: 2, ad: 'Kuzey Mührü',     yer: 'Donmuş Kuzey',         rehber: 'Magnus Eisenbart', acik: false },
-  { no: 3, ad: 'Demir Taç Mührü', yer: 'Demir Taç Suları',     rehber: 'Demir Taç',        acik: false }
+  { no: 3, ad: 'Amazon Mührü',    yer: 'Unutulmuşların Adası', rehber: 'Amiral Rodrigo',   acik: false }
 ];
 export function kaptanMuhurStat(muhurler) {
   return statTopla(...(muhurler || []).slice(0, KAPTAN_MUHUR_YUVA).filter(Boolean).map(id => kartBul(id)?.stat));

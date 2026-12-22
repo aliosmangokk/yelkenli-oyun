@@ -5,6 +5,7 @@ import { grafikAyarAl } from './render/grafikProfil.js';
 const hazineSandikUrl = new URL('./assets/ses/hazine_sandik.mp3', import.meta.url).href;
 const kaleCaniUrl = new URL('./assets/ses/kale_cani.mp3', import.meta.url).href;
 const satinalSikkeUrl = new URL('./assets/ses/satinal_sikke.mp3', import.meta.url).href;
+const gorevTamamUrl = new URL('./assets/ses/gorev_tamam.ogg', import.meta.url).href;
 const demirciYukseltUrl = new URL('./assets/ses/demirci_yukselt.ogg', import.meta.url).href;
 
 export function sesKur() {
@@ -13,6 +14,8 @@ export function sesKur() {
   hazirlikIzle('ses', fetch(hazineSandikUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
   hazirlikIzle('ses', fetch(kaleCaniUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
   hazirlikIzle('ses', fetch(satinalSikkeUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
+  let gorevHam = null, gorevBuf = null;
+  hazirlikIzle('ses', fetch(gorevTamamUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { gorevHam = b; if (ctx && b && !gorevBuf) ctx.decodeAudioData(b.slice(0)).then(d => { gorevBuf = d; }).catch(() => {}); }).catch(() => {});
   hazirlikIzle('ses', fetch(demirciYukseltUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
@@ -113,6 +116,7 @@ export function sesKur() {
     if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
     if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
+    if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; }).catch(() => {});
     durumSenkron();
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
@@ -496,6 +500,13 @@ export function sesKur() {
     ruzgar() {
       if (!hazir('ruzgar', .25)) return; const t = ctx.currentTime;
       gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 380, frBitis: 920, q: .9, tepe: .45, a: .08, sure: .65, hiz: .85 });
+    },
+    // Görev tamamlandı: kalem çizgisi → 1.10 sn'de "ZANK" mühür darbesi (örs + çelik mühür + tunç kayıtları; görev kartıyla eşzamanlı)
+    gorevTamam() {
+      if (!gorevBuf || !hazir('gorevTamam', .4)) return;
+      const k = ctx.createBufferSource(), g = ctx.createGain();
+      k.buffer = gorevBuf; g.gain.value = .7;
+      k.connect(g); g.connect(efektGain); k.start();
     },
     // Seviye atlama: tok pirinç çan akoru.
     seviye() {

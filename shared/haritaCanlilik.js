@@ -340,8 +340,8 @@ export function filoAdalariVarsayilan() {
   for (const a of FILO_ADALARI) {
     out[a.id] = {
       sahipFiloId: a.id === 'ada_gunes_rasathane' ? 'f_demirtac0001' : '',
-      sahipFiloAd: a.id === 'ada_gunes_rasathane' ? 'Demir Taç Öncüleri' : 'Tarafsız (Sahipsiz)',
-      sahipKisaltma: a.id === 'ada_gunes_rasathane' ? 'DTC' : '—',
+      sahipFiloAd: a.id === 'ada_gunes_rasathane' ? 'Adalar Öncüleri' : 'Tarafsız (Sahipsiz)',
+      sahipKisaltma: a.id === 'ada_gunes_rasathane' ? 'ADA' : '—',
       sahipRenk: a.id === 'ada_gunes_rasathane' ? '#d4a756' : '#8e9aa6',
       ilerleme: 0,
       sonFetihMs: 0,

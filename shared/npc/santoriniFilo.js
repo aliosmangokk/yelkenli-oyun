@@ -1,7 +1,7 @@
 // Santorini Beyaz Ege Filosu · Map 3 (Tek Tip Beyaz Yelkenli Ege Gemisi)
 export const SANTORINI_BOYA_BEYAZ = {
   id: 'santorini_beyaz_ege',
-  ad: 'Ege Korsan Ahşabı & Altın Pervaz',
+  ad: 'Santorini Korsan Ahşabı & Altın Pervaz',
   bitis: 'eskitme',
   govde: '#231a14',
   guverte: '#34251a',
@@ -24,28 +24,28 @@ export const SANTORINI_FILO_AILE = {
   halkaRenk: 0x72d8f0,
   boya: SANTORINI_BOYA_BEYAZ,
   sozler: [
-    ['Kaldera suları Beyaz Filo\'ya aittir!', 'Beyaz yelkenler göründü, demir al yabancı!', 'Ege boğazlarından geçiş yok!'],
+    ['Kaldera suları Beyaz Filo\'ya aittir!', 'Beyaz yelkenler göründü, demir al yabancı!', 'Bu boğazlardan geçiş yok!'],
     ['Mavi kubbelerin gölgesinde batacaksın!', 'Tam borda ateş! Kalderayı koruyun!', 'Zümrüt sular mezarın olacak!'],
     ['Santorini sancağı altında teslim ol!', 'Beyaz Kalyonlar asla geri çekilmez!', 'Mermer kayalıklara gömün!']
   ],
   // 3 kademeli adım adım ilerleme: Liman Önü (Gözcü) → Orta Boğazlar (Fırkateyn) → Dış Kenarlar (Kalyon)
   kademeler: [
     {
-      kademe: 1, sv: 2, ad: 'Ege Beyaz Gözcüsü', rol: 'gozcu', tip: 'normal',
+      kademe: 1, sv: 2, ad: 'Beyaz Filo Gözcüsü', rol: 'gozcu', tip: 'normal',
       maxHp: 120, zirh: 0, bazHasar: 14, olcek: 0.95, altin: 320, xp: 85, inci: 0, inciKademe: 'yok', gulleIkmal: 14, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.10 },
       armaDna: { govdeTip: 'firtina_avcisi', direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'flama', yelkenOlcek: 1.02, kavis: 1.05 }
     },
     {
-      kademe: 2, sv: 4, ad: 'Ege Beyaz Fırkateyni', rol: 'akinci', tip: 'normal',
+      kademe: 2, sv: 4, ad: 'Beyaz Filo Fırkateyni', rol: 'akinci', tip: 'normal',
       maxHp: 260, zirh: 3, bazHasar: 28, olcek: 1.04, altin: 680, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 22, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.08 },
       armaDna: { govdeTip: 'kraliyet_kalyonu', direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.08 }
     },
     {
-      kademe: 3, sv: 6, ad: 'Ege Beyaz Kalyonu', rol: 'muhafiz', tip: 'normal',
+      kademe: 3, sv: 6, ad: 'Beyaz Filo Kalyonu', rol: 'muhafiz', tip: 'normal',
       maxHp: 480, zirh: 6, bazHasar: 48, olcek: 1.08, altin: 1250, xp: 320, inci: 0, inciKademe: 'korvet', gulleIkmal: 30, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.06 },

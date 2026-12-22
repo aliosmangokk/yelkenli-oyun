@@ -5,7 +5,7 @@ import { haritaBul } from './haritalar.js';
 import { MAP1_AILELERI, SANTORINI_FILO_AILE } from './npc/index.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
-export const BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi';
+export const BASLANGIC_LIMAN_ADI = 'Santorini Limanı';
 // Açık deniz dengesi: 2 aile × 7 kalıcı gemi = 14 aktif gezgin NPC, kırmızı alarmda tavan 18 (aile başı sert tavan 9)
 export const MAX_AILE_NPC = 9;
 export const MAX_TOPLAM_NPC = 18;
@@ -125,7 +125,7 @@ const AILE_RUTBE_UNVAN = {
   kizilbas:       ['Kanlı Akıncı',   'Boğaz Kasabı', 'Kızıl Cehennem'],
   uzak_dogu:      ['Usta Korsan',    'Boğaz Kasabı', 'Doğu Fırtınası'],
   kuzey_filo:     ['Buz Avcısı',     'Fiyort Kasabı', 'Kuzeyin Belası'],
-  santorini_filo: ['Ege Avcısı',     'Kaldera Muhafızı', 'Beyaz Filo Komutanı']
+  santorini_filo: ['Adalar Avcısı',  'Kaldera Muhafızı', 'Beyaz Filo Komutanı']
 };
 
 export function npcRutbeBilgi(zafer = 0, aileId = '') {
@@ -185,7 +185,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   }
   if (hid === 'map3') {
     const dMerkez = Math.hypot(x, z);
-    return { tip: 'acik', ad: 'Santorini & Ege Suları', altAd: 'Zümrüt-Safir Ege · PvP Serbest', renkHex: '#f4ecdc', aile: null, mesafe: dMerkez };
+    return { tip: 'acik', ad: 'Adalar Denizi · Santorini', altAd: 'Zümrüt-Safir Sular · PvP Serbest', renkHex: '#f4ecdc', aile: null, mesafe: dMerkez };
   }
   if (hid === 'ruh') {
     const dMerkez = Math.hypot(x, z);
