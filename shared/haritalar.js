@@ -40,24 +40,24 @@ export const HARITALAR = {
     limanKoruma: true,
     doygunluk: 1.15,
     acik: true,
-    yaricap: 600,
-    kenarUzunluk: 1200,
+    yaricap: 900,
+    kenarUzunluk: 1800,
     karYagisi: false,
     tipiDestek: false,
     auroraDestek: false,
     adalar: [
-      [-192, -421, 111.6], // 0: Başkent Tersanesi (Ana Liman · flow_l_kita · 4K · 382.5m)
-      [ 358, -397,  88.2], // 1: Obsidyen Boğaz & Asma Köprü (flow_07 · 4K · 292.5m)
-      [-345,  -45, 102.6], // 2: Kara Lotus Hanedanı (Aztek Güneş Piramidi · flow_01 · 4K · 346.5m)
-      [ -70,  410,  91.8], // 3: Güney Altın Güneş Rasathanesi (flow_09 · 4K · 310.5m)
-      [ 202, -162,  97.2], // 4: El Dorado Jaguar Şelalesi (flow_08 · 4K · 328.5m)
-      [-473,  446,  82.8], // 5: Kutsal Turkuaz Cenote (flow_04 · 4K · 256.5m)
-      [ -53,  100,  79.2], // 6: İnka Kavisli Teras & Kemer (flow_03 · 4K · 247.5m)
-      [ 296,  259,  90.0], // 7: Kara Kanlı Kızılbaşlar (Doğu Rasathane · flow_09 · 4K · 297m)
-      [-465, -265,  50.4], // 8: Yosunlu Kafatası Burnu (lego_kafatasi · 4K · 157.5m)
-      [ 475,   35,  48.6], // 9: Orman Şelale Kayası (lego_selale · 4K · 148.5m)
-      [-445,  215,  64.8], // 10: Uzun Bazalt Orman Sırtı (lego_sirt · 4K · 211.5m)
-      [ 475,  465,  54.0]  // 11: Cangıl Falez Kayası (lego_kaya · 4K · 166.5m)
+      [-288, -632, 111.6], // 0: Başkent Tersanesi (Ana Liman · flow_l_kita · 4K · 382.5m)
+      [ 537, -596,  88.2], // 1: Obsidyen Boğaz & Asma Köprü (flow_07 · 4K · 292.5m)
+      [-518,  -68, 102.6], // 2: Kara Lotus Hanedanı (Aztek Güneş Piramidi · flow_01 · 4K · 346.5m)
+      [-105,  615,  91.8], // 3: Güney Altın Güneş Rasathanesi (flow_09 · 4K · 310.5m)
+      [ 303, -243,  97.2], // 4: El Dorado Jaguar Şelalesi (flow_08 · 4K · 328.5m)
+      [-710,  669,  82.8], // 5: Kutsal Turkuaz Cenote (flow_04 · 4K · 256.5m)
+      [ -80,  150,  79.2], // 6: İnka Kavisli Teras & Kemer (flow_03 · 4K · 247.5m)
+      [ 444,  389,  90.0], // 7: Kara Kanlı Kızılbaşlar (Doğu Rasathane · flow_09 · 4K · 297m)
+      [-698, -398,  50.4], // 8: Yosunlu Kafatası Burnu (lego_kafatasi · 4K · 157.5m)
+      [ 713,   53,  48.6], // 9: Orman Şelale Kayası (lego_selale · 4K · 148.5m)
+      [-668,  323,  64.8], // 10: Uzun Bazalt Orman Sırtı (lego_sirt · 4K · 211.5m)
+      [ 713,  698,  54.0]  // 11: Cangıl Falez Kayası (lego_kaya · 4K · 166.5m)
     ],
     adaGorsel: [
       { url: '/unutulmuslar/flow4k/flow_l_kita.webp',   ustKatman: '/unutulmuslar/flow4k/flow_l_kita_kopru_ust.webp', gecitler: [[0.810, 0.55, 0.872, 0.79]], genislik: 382.5, en: 3765, boy: 1574, ayna: false },
@@ -75,14 +75,14 @@ export const HARITALAR = {
     ],
     liman: {
       ada: 0,
-      baslangic: { x: -153, z: -344, h: -0.92 },
+      baslangic: { x: -249, z: -555, h: -0.92 },
       duvarlar: [],
-      guvenli: { x: -153, z: -344, r: 74 }
+      guvenli: { x: -249, z: -555, r: 74 }
     },
     buzGecidi: {
       hedefHarita: 'map3',
-      x: 90,
-      z: -530,
+      x: 135,
+      z: -795,
       r: 34,
       ad: 'Ege Geçidi → Santorini & Ege Suları'
     },
@@ -161,22 +161,22 @@ export const HARITALAR = {
     doygunluk: 1.15,
     denizStil: 'zumrut_safir_40',
     acik: true,
-    yaricap: 600,
-    kenarUzunluk: 1200,
+    yaricap: 900,
+    kenarUzunluk: 1800,
     karYagisi: false,
     tipiDestek: false,
     auroraDestek: false,
     adalar: [
-      [-185, -415, 112], // 0: Santorini Hilal Kaldera & Ana Liman (380m)
-      [ 135, -460,  52], // 1: İkiz Dev Yel Değirmeni Adacığı (155m)
-      [ 405, -305,  90], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (300m)
-      [-475, -210,  52], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (155m)
-      [ 385,   50,  93], // 4: Mavi Kubbeli Falez Manastırı & Beyaz Taş Kemer Boğazı (315m)
-      [-365,   45,  91], // 5: Venedik-Santorini Deniz Hisarı & Topçu Burçları (8K · 305m)
-      [ -10,  140,  50], // 6: Değirmenli Küçük Santorini Şapel Koyu (150m)
-      [ 385,  405,  78], // 7: Korsan Deniz Mağarası, Kaya Kemeri & Kalyon Kızağı (8K · 255m)
-      [-385,  405,  89], // 8: Batık Mermer Amfitiyatro, İyon Sütunları & Kaldera Şelalesi (8K · 295m)
-      [  70,  450,  52]  // 9: Antik Mermer Pharos Ateş Kulesi & Gözcü Adacığı (8K · 155m)
+      [-278, -623, 112], // 0: Santorini Hilal Kaldera & Ana Liman (380m)
+      [ 203, -690,  52], // 1: İkiz Dev Yel Değirmeni Adacığı (155m)
+      [ 608, -458,  90], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (300m)
+      [-713, -315,  52], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (155m)
+      [ 578,   75,  93], // 4: Mavi Kubbeli Falez Manastırı & Beyaz Taş Kemer Boğazı (315m)
+      [-548,   68,  91], // 5: Venedik-Santorini Deniz Hisarı & Topçu Burçları (8K · 305m)
+      [ -15,  210,  50], // 6: Değirmenli Küçük Santorini Şapel Koyu (150m)
+      [ 578,  608,  78], // 7: Korsan Deniz Mağarası, Kaya Kemeri & Kalyon Kızağı (8K · 255m)
+      [-578,  608,  89], // 8: Batık Mermer Amfitiyatro, İyon Sütunları & Kaldera Şelalesi (8K · 295m)
+      [ 105,  675,  52]  // 9: Antik Mermer Pharos Ateş Kulesi & Gözcü Adacığı (8K · 155m)
     ],
     adaGorsel: [
       { url: '/atolye_haritalar/map3/santorini_01_ana_liman.webp',      genislik: 380, en: 4096, boy: 1800, ayna: true, santorini: true },
@@ -192,14 +192,14 @@ export const HARITALAR = {
     ],
     liman: {
       ada: 0,
-      baslangic: { x: -180, z: -305, h: -1.42 },
+      baslangic: { x: -273, z: -513, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -180, z: -312, r: 74 }
+      guvenli: { x: -273, z: -520, r: 74 }
     },
     buzGecidi: {
       hedefHarita: 'map2',
-      x: -140,
-      z: 545,
+      x: -210,
+      z: 818,
       r: 34,
       ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },

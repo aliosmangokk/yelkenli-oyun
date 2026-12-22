@@ -28,8 +28,8 @@ export const LOTUS = {
   kisaAd: 'Kara Lotus',
   harf: 'L',
   adaIdx: 2,
-  // Unutulmuşların Adası · Ada 2 (Aztek Güneş Piramidi [-345, -45]) doğu-güneydoğu açık su koyu (>=30m açık su)
-  limanX: -262, limanZ: 15,
+  // Unutulmuşların Adası · Ada 2 (Aztek Güneş Piramidi [-518, -68]) doğu-güneydoğu açık su koyu (>=30m açık su)
+  limanX: -435, limanZ: -8,
   devriyeMinR: 138,
   devriyeMaxR: 215,
   takipMaxR: 245,

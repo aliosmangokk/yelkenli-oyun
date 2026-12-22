@@ -72,10 +72,10 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
 
   const martilar = [];
   const suruMerkezleri = [
-    { x: -135, z: -260, r: 95 },
-    { x:  195, z: -320, r: 85 },
-    { x:  180, z:   55, r: 105 },
-    { x: -210, z:   30, r: 95 }
+    { x: -228, z: -468, r: 95 },
+    { x:  263, z: -550, r: 85 },
+    { x:  373, z:   80, r: 105 },
+    { x: -393, z:   53, r: 95 }
   ];
 
   for (let i = 0; i < MARTI_SAYI; i++) {
@@ -166,9 +166,9 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
   }
 
   const YUNUS_NOKTALARI = [
-    { x: -115, z: -175, yon:  0.42 },
-    { x:   35, z:  -55, yon: -0.75 },
-    { x:   95, z:  165, yon:  1.15 }
+    { x: -208, z: -383, yon:  0.42 },
+    { x:   53, z:  -83, yon: -0.75 },
+    { x:   90, z:  235, yon:  1.15 }
   ];
   const yunuslar = [];
   for (let sIdx = 0; sIdx < 3; sIdx++) {

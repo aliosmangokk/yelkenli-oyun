@@ -3523,8 +3523,8 @@ document.getElementById('ao-isinlan')?.addEventListener('click', () => {
   const sec = dunya.adaListesiAl()[aoSeciliIdx];
   if (!sec) return;
   const mes = Math.round(sec.genislik * 0.42 + 45);
-  const tx = Math.max(-560, Math.min(560, sec.x));
-  const tz = Math.max(-560, Math.min(560, sec.z + (sec.z > 200 ? -mes : mes)));
+  const tx = Math.max(-(HARITA_YARI - 40), Math.min(HARITA_YARI - 40, sec.x));
+  const tz = Math.max(-(HARITA_YARI - 40), Math.min(HARITA_YARI - 40, sec.z + (sec.z > 200 ? -mes : mes)));
   oyuncu.x = tx; oyuncu.z = tz; oyuncu.v = 0; hedef = null;
   if (ag.bagli) ag.rotaDurYolla();
   ganimetBildir(`📍 ${aoKisaAd(sec.kodAd, sec.idx)} kıyısına geçildi (${sec.genislik}m)`, '#8eeaff');

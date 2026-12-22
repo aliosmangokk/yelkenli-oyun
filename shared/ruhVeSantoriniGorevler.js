@@ -23,7 +23,7 @@ export const SANTORINI_GOREV_VERICI = {
   kimden: 'Aurelia’dan',
   unvan: 'Santorini Kaldera Tersanesi Liman Reisi',
   imza: 'Aurelia Marina',
-  konum: { x: -144, z: -392 },
+  konum: { x: -237, z: -600 },
   konusmaR: 170,
   hitap: 'Denizden gelen kaptana,',
   mektuplar: {

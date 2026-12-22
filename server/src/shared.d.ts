@@ -53,7 +53,7 @@ declare module "*shared/kaptanKartlari.js" {
 
 declare module "*shared/sim.js" {
   export const NPC_HIZ_C: number;
-  export const HARITA_YARI: number;
+  export let HARITA_YARI: number;
   export const OYUN_MAX_SEVIYE: number;
   export const MIN_TOP_DOLUM_SN: number;
   export const OPTIMUM_MENZIL_FARK: number;
