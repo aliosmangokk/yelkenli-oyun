@@ -4,6 +4,7 @@ import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuze
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle } from '../../shared/haritaCanlilik.js';
+import { ticaretVarsayilan, ticaretVeriTemizle } from '../../shared/ticaret.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
@@ -78,6 +79,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     ihaleVeri: { gecmis: [], kazanilan: 0, filoHaracHavuz: 0 },
     muhurluSiseler: [],
     filoAdalari: filoAdalariVarsayilan(),
+    ticaret: ticaretVarsayilan(),
     skiller: { '0': 1 },
     guverteler: Array(GUVERTE_SAYISI).fill(0),
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
@@ -119,6 +121,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         ihaleVeri: { gecmis: [], kazanilan: 0, filoHaracHavuz: 0, ...(ham.ihaleVeri || {}) },
         muhurluSiseler: muhurluSiseleriTemizle(ham.muhurluSiseler),
         filoAdalari: filoAdalariTemizle(ham.filoAdalari),
+        ticaret: ticaretVeriTemizle(ham.ticaret),
         // Parçalar 2026-12-19'da Amazon'dan Santorini'ye taşındı: eski kayıtta toplanmış parça geçerli kalır
         haritaParcalari: {
           ege_kalyon: !!(ham.haritaParcalari?.ege_kalyon || ham.haritaParcalari?.lotus),

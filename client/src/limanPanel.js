@@ -48,6 +48,7 @@ const LIMAN_KISILERI = {
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 52, y: 48, portre: 'tuccar' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 78, y: 40, portre: 'kral_katili' }
     ]
   },
@@ -58,6 +59,7 @@ const LIMAN_KISILERI = {
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 48, y: 44, portre: 'tuccar' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 34, y: 66, portre: 'kral_katili' }
     ]
   },
@@ -68,6 +70,7 @@ const LIMAN_KISILERI = {
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 47, y: 40, portre: 'tuccar' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 76, y: 64, portre: 'kral_katili' }
     ]
   },
@@ -77,6 +80,7 @@ const LIMAN_KISILERI = {
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72, portre: 'kazan' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 33, y: 52, portre: 'tuccar' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 50, y: 44, portre: 'kral_katili' }
     ]
   }
@@ -95,6 +99,7 @@ export function limanPanelKur({ marketAc,
   envanterAc,
   kazanAc,
   kralKatiliAc,
+  ticaretAc,
   sesYukselt,
   sesSat,
   sesPanel,
@@ -260,6 +265,7 @@ export function limanPanelKur({ marketAc,
     if (id === 'gorev') { tooltipGizle(); return gorevAc?.({ limandan: true }); }
     if (id === 'kazan') return pencereAc(kazanAc);
     if (id === 'kral_katili') return pencereAc(kralKatiliAc);
+    if (id === 'tuccar') return pencereAc(ticaretAc);
     pencereAc(id === 'depo' ? envanterAc : null);
   }
 

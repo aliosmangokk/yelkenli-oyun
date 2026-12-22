@@ -6,6 +6,7 @@ import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
 import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
 import { kanunsuzOdulAltin } from '../../shared/faz2Ekonomi.js';
+import { ticariItibarBilgi } from '../../shared/ticaret.js';
 import { filoArma } from './filoArma.js';
 import { paraMetinHTML } from './paraIkon.js';
 import cellatSancagiImg from './assets/yelkenler/cellat_sancagi.webp';
@@ -441,6 +442,8 @@ export function kralKatiliLoncaKur({
         pvpSkor: p.pvpSkor || 0,
         sikke: p.id === benimId ? (v.kralKatiliSikke || 0) : (p.kralKatiliSikke || p.kralKatiliPuan || 0),
         kralKatiliPuan: p.kralKatiliPuan || 0,
+        ticariItibar: p.id === benimId ? (v.ticaret?.itibar || 0) : (p.ticariItibar || 0),
+        ticaretSefer: p.id === benimId ? (v.ticaret?.tamamlanan || 0) : (p.ticaretSefer || 0),
         benim: p.id === benimId,
         lider: !!(liderId && p.id === liderId && (p.pvpSeri || 0) >= 1)
       }));
@@ -459,6 +462,8 @@ export function kralKatiliLoncaKur({
           pvpSkor: v.pvpBatirilan || 0,
           sikke: v.kralKatiliSikke || 0,
           kralKatiliPuan: v.kralKatiliPuan || 0,
+          ticariItibar: v.ticaret?.itibar || 0,
+          ticaretSefer: v.ticaret?.tamamlanan || 0,
           benim: true,
           lider: s >= 1
         }
@@ -468,6 +473,7 @@ export function kralKatiliLoncaKur({
     const sekmelerHtml = `<div class="fp-sekmeler" style="margin-bottom:10px">${[
       ['xp', '⭐ XP Sıralaması'],
       ['sikke', '🪙 Kral Katili Sikkesi'],
+      ['ticaret', '⚖️ Ticari İtibar'],
       ['filo', '🛡 Filo Sıralaması'],
       ['itibar', '🏴‍☠️ Aile İtibarları']
     ].map(([id, etiket]) => `<button type="button" class="fp-tab${tabloSekme === id ? ' aktif' : ''}" data-tablo-sekme="${id}">${etiket}</button>`).join('')}</div>`;
@@ -519,6 +525,34 @@ export function kralKatiliLoncaKur({
                   <td>${o.pvpSeri >= 1 ? `×${sayi(o.pvpSeri)}` : '—'}</td>
                   <td>${sayi(o.pvpSkor)}</td>
                   <td class="sag vurgu">${sayi(o.sikke)} Sikke</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else if (tabloSekme === 'ticaret') {
+      const benimItb = ticariItibarBilgi(v.ticaret?.itibar || 0);
+      const ticaretSirali = [...liste].sort((a, b) => (b.ticariItibar - a.ticariItibar) || (b.ticaretSefer - a.ticaretSefer) || (b.seviye - a.seviye));
+      icerikHtml = `
+        <div class="kkl-sicil-serit">
+          <div class="kkl-sicil-kutu"><span>Ticari İtibarın</span><b>${sayi(benimItb.puan)} Puan</b></div>
+          <div class="kkl-sicil-kutu"><span>Tüccar Unvanın</span><b>${escHtml(benimItb.ad)}</b></div>
+          <div class="kkl-sicil-kutu"><span>Ticaret Kâr Bonusu</span><b style="color:#72dba8">+%${benimItb.bonus}</b></div>
+          <div class="kkl-sicil-kutu"><span>Tamamlanan Sefer</span><b>${sayi(v.ticaret?.tamamlanan || 0)}</b></div>
+        </div>
+        <div class="kkl-tablo-sarma">
+          <table class="kkl-tablo">
+            <thead><tr><th>#</th><th>Kaptan</th><th>Unvan</th><th>Kâr Bonusu</th><th>Sefer</th><th class="sag">Ticari İtibar</th></tr></thead>
+            <tbody>
+              ${ticaretSirali.map((o, idx) => {
+                const itb = ticariItibarBilgi(o.ticariItibar || 0);
+                return `<tr class="${o.benim ? 'benim' : ''}">
+                  <td>${idx + 1}</td>
+                  <td><span class="kkl-isim-hucre"><b>${escHtml(o.ad)}</b>${o.filoKisaltma ? `<i class="kkl-sv">[${escHtml(o.filoKisaltma)}]</i>` : ''}${o.benim ? '<span class="kkl-etiket katil">Sen</span>' : ''}</span></td>
+                  <td>${escHtml(itb.ad)}</td>
+                  <td style="color:#72dba8;font-weight:700">+%${itb.bonus}</td>
+                  <td>${sayi(o.ticaretSefer || 0)}</td>
+                  <td class="sag vurgu">${sayi(itb.puan)} Puan</td>
                 </tr>`;
               }).join('')}
             </tbody>
@@ -631,7 +665,7 @@ export function kralKatiliLoncaKur({
       <div class="kkl-ust">
         <div class="kkl-ust-sol">
           <div class="kkl-baslik">${escHtml(hCfg.ad)} · Sıralama &amp; Aile İtibarları</div>
-          <div class="kkl-alt-baslik">XP · Kral Katili Sikkesi · Filo Sıralaması · Aile İtibarları</div>
+          <div class="kkl-alt-baslik">XP · Kral Katili Sikkesi · Ticari İtibar · Filo Sıralaması · Aile İtibarları</div>
         </div>
         <div class="kkl-ust-sag">
           <div class="kkl-bakiye">${SIKKE_IKON_SVG}<span>${sayi(v.kralKatiliSikke || 0)} Sikke</span></div>

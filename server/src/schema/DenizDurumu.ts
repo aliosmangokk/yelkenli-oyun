@@ -28,6 +28,9 @@ export class KaptanSchema extends Schema {
   @type('string') filoKisaltma: string = ''; // İsim plakasındaki Kılıçlı Kalkan
   @type('string') filoRenk: string = '';
   @type('boolean') kanunsuz: boolean = false;
+  @type('uint8') kargoDolu: number = 0;
+  @type('uint16') ticariItibar: number = 0;
+  @type('uint16') ticaretSefer: number = 0;
 }
 
 export class NpcSchema extends Schema {

@@ -227,6 +227,7 @@ interface OyuncuSim {
   aileKesilen: Record<string, number>;
   aileItibar: { lotus: number; kizilbas: number };
   kanunsuzBitisMs: number;
+  kargoDolu: number;
   pvpIlkSaldiran: Map<string, number>;
   skiller: Record<string, number | string>;
   guverteler: number[];
@@ -1099,6 +1100,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       aileKesilen,
       aileItibar: ilkAileItibar,
       kanunsuzBitisMs: ilkKanunsuzBitisMs,
+      kargoDolu: 0,
       pvpIlkSaldiran: new Map<string, number>(),
       skiller: ilkSkiller,
       guverteler: ilkGuv.duzeltilmis,
@@ -1289,6 +1291,19 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const gelenKanunsuz = Math.min(simdiMs + KANUNSUZ_SURE_MS, Math.max(0, Number(veri.kanunsuzBitisMs) || 0));
       if (gelenKanunsuz > (oy.kanunsuzBitisMs || 0)) oy.kanunsuzBitisMs = gelenKanunsuz;
       oy.schema.kanunsuz = this.kanunsuzAktifMi(oy, simdiMs);
+    }
+    if (veri.kargoHizC !== undefined) {
+      oy.s.kargoHizC = clamp(Number(veri.kargoHizC) || 1, 0.5, 1);
+    }
+    if (veri.kargoDolu !== undefined) {
+      oy.kargoDolu = clamp(Math.round(Number(veri.kargoDolu) || 0), 0, 16);
+      oy.schema.kargoDolu = oy.kargoDolu;
+    }
+    if (veri.ticariItibar !== undefined) {
+      oy.schema.ticariItibar = clamp(Math.round(Number(veri.ticariItibar) || 0), 0, 65535);
+    }
+    if (veri.ticaretSefer !== undefined) {
+      oy.schema.ticaretSefer = clamp(Math.round(Number(veri.ticaretSefer) || 0), 0, 65535);
     }
     oy.s.oz = statTopla(
       ozellikStatHesapla(oy.ozellikSlotlari),
@@ -2193,7 +2208,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const kurbanIlkVurdu = (ilkVurusTs > 0 && simdiMs - ilkVurusTs <= PVP_NEFSI_MUDAFAA_MS) || kurbanKanunsuzdu;
     atici.pvpIlkSaldiran.delete(hOy.id);
     hOy.pvpIlkSaldiran.clear();
-    const kanunsuzOldu = kanunsuzTetiklenirMi({
+    const tuccaraSaldiri = (hOy.kargoDolu || 0) > 0 && !kurbanIlkVurdu;
+    const kanunsuzOldu = tuccaraSaldiri || kanunsuzTetiklenirMi({
       haritaId: this.haritaId,
       saldiranGuc: aticiGuc,
       kurbanGuc,

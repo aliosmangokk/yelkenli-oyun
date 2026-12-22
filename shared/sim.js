@@ -435,7 +435,8 @@ export function oyuncuSur(s, hedef0, dt) {
   const yelkenBonus = Math.max(0.55, 1 + ((s.hizYuzde || 0) + (s.gemiHizEk || 0) + (s.guverteHizEk || 0) + (ozel?.hizYuzde || 0) + savasDisiEk + catismaHiz + firtinaHiz + fermanHiz) / 100);
   const donusBonus = Math.max(0.55, 1 + ((s.donusYuzde || 0) + (s.gemiDonusEk || 0) + (sk?.donusYuzde || 0) + (ozel?.donusYuzde || 0) + catismaDonus + (s.hizSure > 0 ? (sk?.hizDonusEk || 0) : 0) + ((s.firtinaSure || 0) > 0 ? 30 : 0) + kiyiDonus) / 100);
   const yavas = s.yavasSure > 0 ? .68 : 1;
-  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas;
+  const kargoC = Math.max(0.5, Math.min(1, Number(s.kargoHizC) || 1));
+  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC;
   // Yalnız gerçekten karaya girmişse (kaydir'in en dar payı 1.2'nin altı) kurtar; yumuşak itme, ışınlama yok
   if (s.hp > 0 && (s.cikis || adaya(s.x, s.z, .6))) karadanCikar(s, 4.1, false, dt);
   const hedef = hedef0 && s.hp > 0 ? yolTakip(s, hedef0.x, hedef0.z, dt) : (s.yolH = null, null);
