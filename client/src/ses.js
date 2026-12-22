@@ -43,6 +43,7 @@ export function sesKur() {
     durumSenkron();
   };
   const son = new Map();
+  let calinan = 0; // çalan ses sayısı: düğmenin kendi sesi var mı buradan anlaşılır
 
   function baslat() {
     if (ctx) { durumSenkron(); return; }
@@ -134,7 +135,7 @@ export function sesKur() {
     return giris;
   }
   const r = (a, b) => a + Math.random() * (b - a);
-  function hazir(ad, aralik) { if ((typeof document !== 'undefined' && document.hidden) || !ctx || !acik) return false; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); return true; }
+  function hazir(ad, aralik) { if ((typeof document !== 'undefined' && document.hidden) || !ctx || !acik) return false; if (ctx.state === 'suspended') ctx.resume().catch(() => {}); const t = ctx.currentTime; if (t - (son.get(ad) || -1) < aralik) return false; son.set(ad, t); calinan++; return true; }
   // V4.4: Oyuncu öncelikli polifoni yöneticisi (50 gemili savaşta ses çatlamasını ve DSP düğüm taşmasını önler!)
   const MAX_SAVAS_SES = 18;
   const OYUNCU_REZERV = 4;
@@ -218,7 +219,10 @@ export function sesKur() {
       return n;
     },
     // Ortak tek AudioContext paylaşımı (Amazon atmosferi & Kaptan Kart foley ayrı AudioContext açmaz!)
-    baglamAl() { if (!ctx) baslat(); return ctx ? { ctx, hedef: ana } : null; },
+    get calinan() { return calinan; },
+    // Üst menü düğmelerinin "puk" sesi: kendi sesi olmayan bütün düğmeler bunu çalar
+    puk() { this.tik(); this.esyaSec('panel'); },
+    baglamAl() { calinan++; if (!ctx) baslat(); return ctx ? { ctx, hedef: ana } : null; },
     // Boss müziği gibi uzun parçalar için ortak ses bağlamı (efekt kazancına bağlanır, ses ayarlarına uyar)
     muzikBaglam() { if (!ctx) baslat(); return ctx ? { ctx, hedef: efektGain, yanki, gurultu, koyuGurultu } : null; },
     ac(v) { acik = !!v; if (acik) baslat(); kazancUygula(); sesKaydet(); },

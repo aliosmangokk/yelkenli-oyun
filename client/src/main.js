@@ -3772,19 +3772,15 @@ document.getElementById('alt-env')?.addEventListener('click', () => { tersane.ac
 document.getElementById('alt-skill')?.addEventListener('click', () => { tersane.acKapa(false); env.acKapa(false); skiller.acKapa(); ses.esyaSec(skiller.acik ? 'panel' : 'kapat'); });
 document.getElementById('alt-magaza')?.addEventListener('click', () => { env.acKapa(false); skiller.acKapa(false); tersane.acKapa(); ses.esyaSec(tersane.acik ? 'panel' : 'kapat'); });
 
-// Tüm arayüz butonları, envanter eşyaları, tersane sekmeleri ve boya/yelken kartları için sıfır-yük dokunsal tıklama sesi
-document.addEventListener('click', ev => {
-  const hedefEl = ev.target?.closest?.('button, .fv-kart, .tas-pul, .tas-desen-btn, .tc-kart, .yb-yuva, .hedef-kart, .ters-sekme, .alt-kutu');
-  if (!hedefEl) return;
-  if (hedefEl.matches('.alt-kutu, [data-gemial], [data-gemisec], [data-topal], [data-al], [data-sat]')) return;
-  if (hedefEl.id === 'btn-yelken-magaza' || hedefEl.id === 'liman-btn') {
-    ses.esyaSec('panel');
-  } else if (hedefEl.classList.contains('panel-kapat') || hedefEl.id === 'ters-kapat' || hedefEl.id === 'env-kapat') {
-    ses.esyaSec('kapat');
-  } else {
-    ses.tik();
-  }
-}, { passive: true });
+// Kendi sesi olmayan her düğme ve seçilebilir kart, üst menüdeki "puk" sesini çalar.
+// Tıklama yakalanır, düğmenin kendi işi bittikten sonra hiç ses çıkmadıysa puk duyulur; kendi sesi varsa yalnız ince tık eşlik eder.
+addEventListener('click', ev => {
+  const el = ev.target?.closest?.('button, [role="button"], .fv-kart, .tas-pul, .tas-desen-btn, .tc-kart, .yb-yuva, .hedef-kart, .ters-sekme, .alt-kutu, [data-item-sec]');
+  if (!el || el.matches('#alt-fici, #alt-tamir')) return; // bu ikisinin sesi çok oyunculuda sunucu onayıyla gelir
+  const once = ses.calinan;
+  const sade = el.matches('.alt-kutu, [data-gemial], [data-gemisec], [data-topal], [data-al], [data-sat]'); // satın alma ve savaş sesleri yalın kalır
+  setTimeout(() => { if (ses.calinan === once) ses.puk(); else if (!sade) ses.tik(); });
+}, { capture: true, passive: true });
 
 function tamirBaslat() {
   egitim?.olay('tamir_tik');

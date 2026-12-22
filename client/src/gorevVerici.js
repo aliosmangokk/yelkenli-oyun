@@ -414,7 +414,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     const { g } = durum(hid);
     if (k === 'kabul' && g && profil.gorevKabul(g.id, hid)) {
       if (g.tamam) { ciz(); takipGuncelle(); } else { kapat(); takipGuncelle(); }
-      ses?.isaret?.();
+      ses?.puk?.();
     }
     if (k === 'odul' && g && profil.gorevOdulAl(g.id)) { onOdul?.(); ses?.esyaSec?.('panel'); ciz(); takipGuncelle(); }
   });

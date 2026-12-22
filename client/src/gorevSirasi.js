@@ -120,10 +120,10 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
   panel.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.gsSekme && b.dataset.gsSekme !== sekme) { sekme = b.dataset.gsSekme; sonHarita = ''; sonHid = ''; ses?.esyaSec?.('panel'); guncelle(); }
-    else if (b.dataset.gsKabul && profil.gorevKabul(b.dataset.gsKabul, aktifHaritaAl())) { ses?.isaret?.(); guncelle(); }
+    if (b.dataset.gsSekme && b.dataset.gsSekme !== sekme) { sekme = b.dataset.gsSekme; sonHarita = ''; sonHid = ''; ses?.puk?.(); guncelle(); }
+    else if (b.dataset.gsKabul && profil.gorevKabul(b.dataset.gsKabul, aktifHaritaAl())) { ses?.puk?.(); guncelle(); }
   });
-  dugme.addEventListener('click', () => { acKapa(); ses?.esyaSec?.(acik ? 'panel' : 'kapat'); });
+  dugme.addEventListener('click', () => { acKapa(); if (acik) ses?.puk?.(); else ses?.esyaSec?.('kapat'); });
   guncelle();
   return { guncelle, kapat: () => acKapa(false), get acik() { return acik; } };
 }
