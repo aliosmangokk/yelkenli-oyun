@@ -29,7 +29,8 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
     if (!yeni) return '';
     const kuzeyAcik = profil.kuzeyAcikMi(testKuzeyAcik);
     const giris = haritaGirisKontrol(yeni, { seviye: profil.veri.seviye || 1, kuzeyAcik, zorlaAcik: !!testKuzeyAcik });
-    const not = giris.acik ? 'Yeni harita açıldı'
+    const not = yeni === 'ruh' ? 'Herkese açık · [M] haritasından gidilir'
+      : giris.acik ? 'Yeni harita açıldı'
       : yeni === 'map2' ? `Son görev bitince mühür basılır · ${parcaSayisi()} / ${HARITA_PARCALARI.length} harita parçası`
         : !kuzeyAcik ? `Önce Donmuş Kuzey açılmalı · Seviye ${giris.gerekSv}`
           : `Seviye ${giris.gerekSv} olunca mühür basılır`;

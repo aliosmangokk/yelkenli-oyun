@@ -395,15 +395,14 @@ const haritaKilitOk =
   haritaGirisKontrol('map1', { seviye: 5, kuzeyAcik: true }).acik === false &&
   haritaGirisKontrol('map1', { seviye: 6, kuzeyAcik: false }).acik === false &&
   haritaGirisKontrol('map1', { seviye: 6, kuzeyAcik: true }).acik === true &&
-  haritaGirisKontrol('ruh', { seviye: 9, kuzeyAcik: true }).acik === false &&
-  haritaGirisKontrol('ruh', { seviye: 10, kuzeyAcik: false }).acik === true;
+  haritaGirisKontrol('ruh', { seviye: 1, kuzeyAcik: false }).acik === true;
 const dunyaHarSrc = oku('client/src/dunyaHaritasi.js');
 const loncaSrc = oku('client/src/kralKatiliLonca.js');
 kontrol(
   haritaKilitOk &&
   dunyaHarSrc.includes('haritaGirisKontrol(') &&
   mainSrc.includes('haritaGirisKontrol('),
-  '[M] Dünya Haritası, deniz geçitleri (map1: Kuzey+Sv.6 · ruh: Sv.10) kilitleri aktif'
+  '[M] Dünya Haritası, deniz geçitleri (map1: Kuzey+Sv.6 · ruh: herkese açık) kilitleri doğru'
 );
 
 const tersaneSrc = oku('client/src/tersane.js');

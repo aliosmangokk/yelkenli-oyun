@@ -7,7 +7,7 @@ export const HARITA_GIRIS_SV = {
   map3: 1,
   map2: 1,
   map1: 6,
-  ruh: 10
+  ruh: 1 // bilerek herkese açık, kilit konmaz
 };
 
 export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zorlaAcik = false } = {}) {
@@ -47,17 +47,6 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
       return {
         acik: false,
         sebep: `Unutulmuşların Adası ${gerekSv}. Seviyede açılır (Şu an: Sv.${sv}).`,
-        kisa: `Sv.${gerekSv} Gerek`,
-        gerekSv
-      };
-    }
-    return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
-  }
-  if (id === 'ruh') {
-    if (sv < gerekSv) {
-      return {
-        acik: false,
-        sebep: `Ruh Ağacı Koyu ${gerekSv}. Seviyede açılır (Şu an: Sv.${sv}).`,
         kisa: `Sv.${gerekSv} Gerek`,
         gerekSv
       };

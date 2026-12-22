@@ -159,7 +159,7 @@ export const FILO_KACAKCI_MALLAR = [
   {
     id: 'kacak_kraliyet_kalyonu',
     ad: 'Paladin',
-    ozet: 'Özel Filo Sancak Gemisi · 1.750 Can · 10 Zırh · 32 Top',
+    ozet: 'Özel Filo Sancak Gemisi · 2.250 Can · 12 Zırh · 35 Top',
     aciklama: 'Adasını 10 gün kesintisiz koruyan lider filolara özel 3 katlı ağır kalyon: sert çelik kurukafa mahmuz, kubbeli köşk, 3×3 imparator armalı yelkenler.',
     para: 'inci',
     fiyat: 1500,
