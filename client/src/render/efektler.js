@@ -1404,7 +1404,7 @@ export function canCubugu(_S, ayar = {}) {
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
         <div class="ge-npc-rutbe"></div>
-        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span><span class="ge-kargo-ik" title="Ticari Yük Taşıyor"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-kargo-ik" title="Ticari Yük Taşıyor"></span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
           <div class="ge-bar-cerceve">
@@ -1651,7 +1651,7 @@ export function canCubugu(_S, ayar = {}) {
     if (!yer) return;
     yer.classList.toggle('aktif', a);
     if (a && !yer.firstChild) {
-      yer.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffd878" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5L21 7.2v9.6L12 21.5 3 16.8V7.2L12 2.5z" fill="rgba(212,162,74,.28)"/><path d="M12 12l9-4.8M12 12v9.5M12 12L3 7.2"/></svg>';
+      yer.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="#7a4f22" stroke="#f0cc7a" stroke-width="1.4"/><path d="M1.5 5.2h13M5.2 5.2v9.3M10.8 5.2v9.3M2.2 13.8L13.8 5.8" stroke="#f5db98" stroke-width="1.15" stroke-linecap="square"/></svg>';
     }
   };
   const sil = () => { if (el && el.parentNode) el.remove(); };

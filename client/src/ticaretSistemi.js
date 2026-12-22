@@ -233,9 +233,9 @@ function stilEkle() {
 .tch-btn.at{flex:0 0 auto;padding:6px 9px;border-color:rgba(232,111,94,.52);background:linear-gradient(180deg,#3d1717,#1c0a0a);color:#f5a79b}
 .tch-btn.at:hover{border-color:#ff8f7e;background:linear-gradient(180deg,#5c1e1d,#2b0d0d);color:#fff}
 .tch-btn.at.onay{border-color:#ff9b52;background:linear-gradient(180deg,#9c2c28,#5e1614);color:#fff5db}
-/* Gemi isim plakasında adın hemen sağındaki resmi kargo işareti */
-.ge-kargo-ik{display:none;align-items:center;justify-content:center;width:17px;height:17px;margin-left:5px;border-radius:4px;
-  background:rgba(16,28,36,.92);border:1px solid rgba(232,198,124,.78);box-shadow:0 0 8px rgba(232,198,124,.4);flex-shrink:0;vertical-align:middle}
+/* Gemi isim plakasında adın hemen solundaki kare kargo işareti */
+.ge-kargo-ik{display:none;align-items:center;justify-content:center;width:16px;height:16px;margin:0;border-radius:1px;
+  background:#2d1a0a;border:1px solid #e8c67c;box-shadow:0 1px 4px rgba(0,0,0,.85);flex-shrink:0}
 .ge-kargo-ik.aktif{display:inline-flex}
 /* Dünya-içi Ticaret İskelesi & Yüzen Kutu Etiketleri */
 .tc-iskele-is{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);pointer-events:auto;cursor:pointer;z-index:2}
