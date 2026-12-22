@@ -20,9 +20,9 @@ export const HARITA_PARCALARI = [
     ad: 'Kuzey Haritası · II. Parça',
     harita: 'map3',
     kaynakId: 'gunes_tutulmasi_boss',
-    sancakGemisi: 'Amaterasu',
+    sancakGemisi: 'Beyaz Filo Kalyonları',
     renkHex: '#ff9a3b',
-    ipucu: 'Santorini bossu Amaterasu\'nun batışına katılarak II. parçayı ele geçir.'
+    ipucu: 'Aurelia\'nın son emrini tamamla (3 Kalyon) ya da Amaterasu\'nun batışına katıl.'
   }
 ];
 

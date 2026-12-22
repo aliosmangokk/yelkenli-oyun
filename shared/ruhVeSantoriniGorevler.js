@@ -5,8 +5,9 @@ export const SANTORINI_GOREV_SABLON = [
   { id: 'snt_ilk_av',    tip: 'santorini_batir', ad: 'Adalar Denizi\'nde 3 Beyaz Filo Gemisi Batır',              hedef: 3, altin: 900,  xp: 260,  inci: 6,  ruhKristal: 0 },
   { id: 'snt_sandik',    tip: 'santorini_agir',  ad: '2 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 2, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
   { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Beyaz Filo Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
-  { id: 'snt_amaterasu', tip: 'amaterasu_katil', ad: 'Güneş Tutulması Bossu Amaterasu\'nun Batışına Katıl',   hedef: 1, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
-  { id: 'snt_kuzey_harita', tip: 'harita_parca', ad: 'Kayıp Kuzey Haritasının 2 Parçasını Topla',            hedef: 2, altin: 4500, xp: 1200, inci: 35, ruhKristal: 0 }
+  { id: 'snt_amaterasu', tip: 'santorini_agir',  ad: '5 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 5, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
+  // parca: görev bitince verilen harita parçası (Kuzey'in kilidi tek başına da açılabilsin; Amaterasu isteğe bağlı grup boss'udur)
+  { id: 'snt_kuzey_harita', tip: 'santorini_kalyon', parca: 'amaterasu', ad: 'Kayıp Kuzey Haritası İçin 3 Beyaz Filo Kalyonu Batır', hedef: 3, altin: 4500, xp: 1200, inci: 35, ruhKristal: 0 }
 ];
 
 // Santorini Limanı görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
@@ -30,27 +31,27 @@ export const SANTORINI_GOREV_VERICI = {
     snt_ilk_av: {
       baslik: 'Kalderada İlk Rüzgâr',
       metin: 'Santorini\'ye hoş geldin kaptan. Bu beyaz duvarlar huzurlu görünür ama kalderanın ağzını Beyaz Filo tutuyor; onlara haraç vermeyen gemi geçemez. Üç gemilerini batır ki bu limanda yeni bir kaptan olduğunu öğrensinler.',
-      tamam: 'Üç beyaz yelken de suya gömüldü. Zarif bir başlangıç kaptan. Gel, ilk ödülünü al.'
+      tamam: 'Üç beyaz yelken de suya gömüldü. Zarif bir başlangıç kaptan.'
     },
     snt_sandik: {
       baslik: 'Daha Büyük Yelkenler',
       metin: 'Gözcüleri kaybeden Beyaz Filo boğazlara daha ağır gemiler sürdü. Fırkateyn ya da kalyon, ikisini dibe gönder; gemini büyütmek için altına ihtiyacın olacak.',
-      tamam: 'İki ağır gemi de sulara gömüldü. Beyaz Filo artık adını biliyor kaptan. Gel, hakkını teslim edeyim.'
+      tamam: 'İki ağır gemi de sulara gömüldü. Beyaz Filo artık adını biliyor kaptan.'
     },
     snt_devriye: {
       baslik: 'Boğazların Hesabı',
       metin: 'Beyaz Filo kayıplarının öcünü almak için devriyelerini çoğalttı. Sekiz gemilerini daha batır; balıkçılarımız yeniden ağ atabilsin, yel değirmenlerimize yeniden buğday gelsin.',
-      tamam: 'Boğazlar yeniden nefes alıyor. Kasabada çanlar senin için çaldı kaptan. Gel, ödülünü al.'
+      tamam: 'Boğazlar yeniden nefes alıyor. Kasabada çanlar senin için çaldı kaptan.'
     },
     snt_amaterasu: {
-      baslik: 'Güneşin Karardığı Gün',
-      metin: 'Beyaz Filo yeterince kayıp verdiğinde gökyüzü kararır ve Amaterasu gelir. Onu tek başına yenmek zordur, yanına güvendiğin kaptanları al. Batışına katıl; güneş yeniden kalderaya doğsun.',
-      tamam: 'Güneş yeniden doğdu. Amaterasu\'nun battığını falezlerden izledim kaptan. Gel, büyük ödülünü al.'
+      baslik: 'Filonun Bel Kemiği',
+      metin: 'Beyaz Filo gözcüyle değil, ağır gemileriyle ayakta duruyor. Fırkateyn ya da kalyon, beşini daha dibe gönder; bel kemiği kırılan filo boğazları tutamaz.',
+      tamam: 'Beş ağır gemi daha eksildi. Battıklarını falezlerden izledim kaptan.'
     },
     snt_kuzey_harita: {
       baslik: 'Kuzeye Giden Yol',
-      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın bir parçası Beyaz Filo gemilerinde, öteki Amaterasu\'nun kamarasında. İki parçayı da önüme koy; Buz Geçidi sana açılsın.',
-      tamam: 'İki parça birleşti ve Buz Geçidi açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Son ödülünü al ve rüzgârını kuzeye çevir kaptan.'
+      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın son parçasını Beyaz Filo\'nun kalyonları saklıyor. Dış sularda dolaşırlar; üçünü batır, harita tamamlansın, Buz Geçidi sana açılsın.',
+      tamam: 'İki parça birleşti ve Buz Geçidi açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Rüzgârını kuzeye çevir kaptan.'
     }
   },
   bitis: {

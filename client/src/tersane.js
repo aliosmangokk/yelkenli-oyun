@@ -129,7 +129,13 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       }
       // Görev tanımı kayıtta da durur: ad, hedef ve ödül şablondan tazelenir; ilerleme ve ödül durumu korunur
       for (const [liste, sablon] of [[p.map1Gorevler, MAP1_GOREV_SABLON], [p.kuzeyGorevler, KUZEY_GOREV_SABLON], [p.santoriniGorevler, SANTORINI_GOREV_SABLON], [p.ruhGorevler, RUH_GOREV_SABLON]]) {
-        for (const g of liste) Object.assign(g, sablon.find(x => x.id === g.id));
+        for (const g of liste) {
+          Object.assign(g, sablon.find(x => x.id === g.id));
+          if (g.tamam) {
+            g.ilerleme = g.hedef; // hedefi sonradan değişen bitmiş görev yarım görünmesin
+            if (g.parca) p.haritaParcalari[g.parca] = true; // parça duyurulmadan oyun kapandıysa kaybolmasın
+          }
+        }
       }
       if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh') p.aktifHarita = 'map3';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
@@ -444,12 +450,6 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       p.haritaParcalari[parcaId] = true;
       const toplam = HARITA_PARCALARI.filter(x => !!p.haritaParcalari[x.id]).length;
       const tamAcildi = !onceki && toplam >= HARITA_PARCALARI.length;
-      for (const g of (p.santoriniGorevler || [])) {
-        if (g.tip === 'harita_parca' && g.kabul && !g.tamam) {
-          g.ilerleme = Math.min(g.hedef, toplam);
-          if (g.ilerleme >= g.hedef) gorevBitir(g, '', '#9ceeff');
-        }
-      }
       kaydet();
       return { yeni: !onceki, toplam, tamAcildi };
     },
@@ -507,11 +507,6 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         const g = this.aktifGorev(h);
         if (!g || g.id !== id || g.kabul) continue;
         g.kabul = true;
-        if (g.tip === 'harita_parca') {
-          const mevcut = HARITA_PARCALARI.filter(x => !!p.haritaParcalari?.[x.id]).length;
-          g.ilerleme = Math.min(g.hedef, mevcut);
-          if (g.ilerleme >= g.hedef) { gorevBitir(g); return true; }
-        }
         kaydet();
         bildir?.(`📜 Emir alındı: ${g.ad}`, h === 'map2' ? '#8ee4ff' : '#ffd874');
         return true;

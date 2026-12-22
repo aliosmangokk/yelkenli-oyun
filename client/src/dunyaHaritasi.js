@@ -19,7 +19,7 @@ const ATLAS_DURAKLAR = [
     id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Adalar Denizi · Santorini', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
     hazir: true, x: 21.5, y: 65.5,
     liman: 'Santorini Limanı', filo: 'Santorini Beyaz Filosu (Savunma)',
-    boss: 'Amaterasu (Harita Parçası)',
+    boss: 'Amaterasu',
     hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği Adalar Denizi. Yolculuğun başladığı güvenli başlangıç limanı.'
   },
   {
@@ -164,7 +164,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
           <span class="atlas-parca-no">${ok ? '✓' : p.parcaNo}</span>
           <div>
             <b>${p.ad}</b>
-            <small>${ok ? `${p.sancakGemisi} batırıldı` : p.ipucu}</small>
+            <small>${ok ? 'Ele geçirildi' : p.ipucu}</small>
           </div>
         </div>`;
     }).join('');

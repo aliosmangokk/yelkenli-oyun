@@ -247,6 +247,8 @@ const profil = profilKur({
     ekonomiUiGuncelle(); tersane?.ciz(); dunyaAtlas?.yenile?.();
     const kartta = gorevVerici.kutla(g);
     if (!kartta) ses.gorevTamam();
+    // Görevin harita parçası, mühür ve ödül bildirimi göründükten sonra duyurulur
+    if (g.parca) setTimeout(() => haritaParcaIsle(g.parca, HARITA_PARCALARI.find(x => x.id === g.parca)?.ad), 2600);
     return kartta;
   }
 });
@@ -1854,9 +1856,6 @@ const agOlaylar = {
     if (aktifHaritaId === 'ruh') {
       profil.gorevIlerlet('ruh_boss_katil', 1, 'ruh');
       dunyaAtlas?.yenile?.();
-    } else if (aktifHaritaId === 'map3') {
-      profil.gorevIlerlet('amaterasu_katil', 1, 'map3');
-      dunyaAtlas?.yenile?.();
     }
     if (karGulle > 0) {
       profil.veri.cephane.kar = (profil.veri.cephane.kar || 0) + karGulle;
@@ -1902,6 +1901,7 @@ const agOlaylar = {
     } else if (aktifHaritaId === 'map3') {
       profil.gorevIlerlet('santorini_batir', 1, 'map3');
       if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('santorini_agir', 1, 'map3');
+      if ((Number(m.kademe) || 0) >= 3) profil.gorevIlerlet('santorini_kalyon', 1, 'map3');
       dunyaAtlas?.yenile?.();
     } else if (aktifHaritaId === 'map2') {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
@@ -5155,7 +5155,6 @@ function batti(d, kritikSon = false) {
     profil.xpEkle(bossXp);
     if (bossKristal > 0) { profil.ruhKristalEkle?.(bossKristal); dunyaAtlas?.yenile?.(); }
     if (d.id === RUH_BOSS_REF.id) { profil.gorevIlerlet('ruh_boss_katil', 1, 'ruh'); dunyaAtlas?.yenile?.(); }
-    else if (d.id === MAP1_BOSS_REF.id) { profil.gorevIlerlet('amaterasu_katil', 1, 'map3'); dunyaAtlas?.yenile?.(); }
     ses.hazine({ buyuk: true, gecikme: 0.16 });
     odulEkrana(d.s.x, d.mesh.position.y + 20, d.s.z, { altin: bossAltin, inci: bossInci, xp: bossXp, ruhKristal: bossKristal });
     ekonomiUiGuncelle(); tersane.ciz();
@@ -5192,6 +5191,7 @@ function batti(d, kritikSon = false) {
   } else if (aktifHaritaId === 'map3') {
     profil.gorevIlerlet('santorini_batir', 1, 'map3');
     if ((d.kademe || 0) >= 2) profil.gorevIlerlet('santorini_agir', 1, 'map3');
+    if ((d.kademe || 0) >= 3) profil.gorevIlerlet('santorini_kalyon', 1, 'map3');
     dunyaAtlas?.yenile?.();
   } else if (aktifHaritaId === 'map2') {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
