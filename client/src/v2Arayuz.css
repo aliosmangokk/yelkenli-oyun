@@ -3621,19 +3621,45 @@ body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olc
   font-weight: 600;
   white-space: nowrap;
 }
-.gs-sekme { display: flex; background: var(--v2-bg0); border-bottom: 1px solid var(--v2-brass-dim); border-radius: 7px 7px 0 0; }
+.gs-sekme {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 14px 18px 2px;
+  padding: 4px;
+  border: 1px solid var(--v2-brass-dim);
+  border-radius: 8px;
+  background: var(--v2-bg0);
+}
 .gs-sekme button {
-  flex: 1;
-  padding: 11px 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
   background: none;
   color: var(--v2-ink-dim);
   font: 700 13px/1.2 var(--serif);
+  white-space: nowrap;
   cursor: pointer;
 }
 .gs-sekme button:hover { color: var(--v2-gold-dim); }
-.gs-sekme button[aria-selected="true"] { color: var(--v2-gold); border-bottom-color: var(--v2-gold); }
+.gs-sekme button[aria-selected="true"] { color: var(--v2-gold); border-color: var(--v2-brass-mid); background: #143041; }
+.gs-sekme i {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .07);
+  font: 700 11px/1 -apple-system, "Segoe UI", sans-serif;
+}
+.gs-sekme [aria-selected="true"] i { background: #8b2824; color: #fff0be; }
+.gs-sekme svg { width: 11px; height: 11px; }
 .gs-aciklama { margin: 0; padding: 12px 18px 0; font-size: 12px; color: var(--v2-pearl); }
 .gs-aciklama.gs-dip { padding: 12px 18px; border-top: 1px solid var(--v2-brass-dim); color: var(--v2-ink-dim); }
 .gs-olcu { display: flex; justify-content: space-between; margin-top: 16px; font-size: 12.5px; color: var(--v2-ink); }
@@ -4629,3 +4655,26 @@ body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olc
   border-color: #ffe896 !important;
   box-shadow: 0 0 0 1.5px #ffe896, 0 0 22px rgba(255, 214, 102, .45), inset 0 1px 0 rgba(255, 248, 215, .42) !important;
 }
+
+/* Limandan açılan pencerelerin arkası: canlı deniz yerine limanın flu görseli. Görsel durağandır, bulanıklık bir kez çizilir. */
+#liman-fon { display: none; position: fixed; inset: 0; z-index: 18; overflow: hidden; background: #071720; }
+body.liman-fon #liman-fon { display: block; }
+#liman-fon::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background: var(--liman-gorsel) center / cover no-repeat;
+  filter: blur(12px) saturate(1.15) brightness(1.35);
+}
+#liman-fon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(24, 82, 108, .34) 0%, rgba(12, 46, 64, .5) 60%, rgba(4, 16, 24, .82) 100%);
+}
+body.liman-fon #ust,
+body.liman-fon #ust-menu { z-index: 19; }
+body.liman-fon #env-panel,
+body.liman-fon #tersane-panel,
+body.liman-fon #skill-panel { box-shadow: 0 0 0 9999px rgba(3, 9, 14, .12), var(--v2-shadow-modal); }
+body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3, 9, 14, .2); }

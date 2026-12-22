@@ -43,6 +43,16 @@ const yeniGorevler = () => {
   };
 };
 
+// Eski kayıtlarda birkaç görev aynı anda ilerleyip sırasız bitebiliyordu: biten sayısı korunur, bitenler başa toplanır
+function gorevSirala(liste) {
+  const biten = liste.filter(g => g.alindi).length;
+  liste.forEach((g, i) => {
+    if (i < biten) Object.assign(g, { ilerleme: g.hedef, tamam: true, alindi: true, kabul: true });
+    else if (g.alindi) Object.assign(g, { ilerleme: 0, tamam: false, alindi: false, kabul: false });
+    if (i > biten && !g.tamam) Object.assign(g, { ilerleme: 0, kabul: RUH_GOREV_SABLON.some(s => s.id === g.id) }); // Ruh Koyu'nda emir kendiliğinden gelir
+  });
+}
+
 export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   let p = {
     ad: 'Kaptan',
@@ -150,6 +160,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
             if (g.parca) p.haritaParcalari[g.parca] = true; // parça duyurulmadan oyun kapandıysa kaybolmasın
           }
         }
+        gorevSirala(liste);
       }
       if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh') p.aktifHarita = 'map3';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
@@ -526,12 +537,11 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
                   [p.ruhGorevler || [], '', '#dfb6ff']
                 ];
       for (const [liste, yonlendirme, renk] of gruplar) {
-        for (const g of liste) {
-          if (g.tip !== tip || g.tamam || !g.kabul) continue;
-          g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
-          if (g.ilerleme >= g.hedef) gorevBitir(g, liste.some(x => !x.kabul) ? yonlendirme : '', renk);
-          degisti = true;
-        }
+        const g = liste.find(x => !x.alindi); // yalnız sıradaki görev ilerler: 1 bitmeden 2 sayılmaz
+        if (!g || g.tip !== tip || g.tamam || !g.kabul) continue;
+        g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
+        if (g.ilerleme >= g.hedef) gorevBitir(g, liste.some(x => !x.kabul) ? yonlendirme : '', renk);
+        degisti = true;
       }
       if (degisti) kaydet();
     },

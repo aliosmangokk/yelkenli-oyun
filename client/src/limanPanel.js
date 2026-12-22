@@ -130,6 +130,13 @@ export function limanPanelKur({ marketAc,
   const vitrinEl = document.getElementById('lp-vitrin');
   let gorunum = 'merkez'; // 'merkez' | 'demirci' | 'tuccar'
   let donusBekliyor = false; // Market / Görev / Envanter kapanınca limana geri dön
+  // Limandan açılan pencerenin arkasında canlı deniz değil, limanın flu görseli durur (stil: #liman-fon, v2Arayuz.css)
+  const fonEl = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'liman-fon' }));
+  function donusAyarla(bekle) {
+    donusBekliyor = bekle;
+    if (bekle) fonEl.style.setProperty('--liman-gorsel', `url("${document.getElementById('lp-hero-bg')?.src || ''}")`);
+    document.body.classList.toggle('liman-fon', bekle);
+  }
   let noktaHarita = '';
 
   let acik = false;
@@ -243,7 +250,7 @@ export function limanPanelKur({ marketAc,
   function pencereAc(ac) {
     if (!ac) return;
     acKapa(false);
-    donusBekliyor = true;
+    donusAyarla(true);
     ac();
   }
 
@@ -490,7 +497,7 @@ export function limanPanelKur({ marketAc,
     }
     tooltipGizle();
     if (acik) {
-      donusBekliyor = false;
+      donusAyarla(false);
       ciz();
       sesPanel?.('panel');
     } else {
@@ -507,7 +514,7 @@ export function limanPanelKur({ marketAc,
     if (!acik || !e.target.closest?.('button')) return;
     if (e.target.closest('#um-gorev, #gorev-sirasi')) return; // Görevler listesi limanın üstünde açılır, liman kapanmaz
     acKapa(false);
-    donusBekliyor = true;
+    donusAyarla(true);
   };
   document.getElementById('ust')?.addEventListener('click', ustDugmeTikla, true);
   document.getElementById('ust-menu')?.addEventListener('click', ustDugmeTikla, true);
@@ -523,7 +530,7 @@ export function limanPanelKur({ marketAc,
   // Market / Görev / Envanter kapanınca hâlâ limandaysak liman ekranına (karartmasız) dön
   function donusKontrol(baskaPanelAcik, limandaMi) {
     if (!donusBekliyor || baskaPanelAcik) return;
-    donusBekliyor = false;
+    donusAyarla(false);
     if (limandaMi) acKapa(true, { karartma: false });
   }
 
@@ -532,7 +539,7 @@ export function limanPanelKur({ marketAc,
     acKapa,
     geri,
     // Limana geri dönmeden denizi göster (Yacumama binme anı)
-    denizeCik() { donusBekliyor = false; acKapa(false); },
+    denizeCik() { donusAyarla(false); acKapa(false); },
     donusKontrol,
     ciz
   };

@@ -40,15 +40,16 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
     return `<div class="gs-muhur${giris.acik ? ' acik' : ''}"><span class="gs-mum">${MUHUR[yeni]}</span><div><b>${haritaBul(yeni).ad}</b><span>${not}</span></div></div>`;
   }
 
+  const kalanlar = { harita: 0, gunluk: 0 }; // sekmelerdeki kalan görev sayısı
   const sekmeHTML = () => `<div class="gs-sekme" role="tablist">${[['harita', 'Harita Görevleri'], ['gunluk', 'Günlük Görevler']].map(([id, ad]) =>
-    `<button type="button" role="tab" aria-selected="${sekme === id}" data-gs-sekme="${id}">${ad}</button>`).join('')}</div>`;
+    `<button type="button" role="tab" aria-selected="${sekme === id}" data-gs-sekme="${id}">${ad}<i>${kalanlar[id] || TIK}</i></button>`).join('')}</div>`;
 
   // Günlük görevler · Kan Denizi: sırayla biter, kabul gerekmez; ilerlemeyi sunucu gönderir
   const yenilenme = () => { const dk = Math.ceil((tsiSaatBilgi().kalanGeceYarisiSn || 86400) / 60); return `${Math.floor(dk / 60)} sa ${dk % 60} dk`; };
   const olcu = (ad, il, hedef) => `<div class="gs-olcu${il >= hedef ? ' tamam' : ''}"><span>${ad}</span><b>${sayi(Math.min(il, hedef))} / ${sayi(hedef)}</b></div>
         <div class="gs-bar"><i style="width:${Math.min(1, il / hedef) * 100}%"></i></div>`;
   function gunlukCiz() {
-    const d = profil.kanDenizi(), kalan = KAN_DENIZI.length - d.alinan;
+    const d = profil.kanDenizi(), kalan = kalanlar.gunluk;
     const satirlar = KAN_DENIZI.map((k, i) => {
       const hal = i < d.alinan ? 'bitti' : i === d.alinan ? 'aktif' : 'kilitli';
       const alt = (hal === 'aktif' ? olcu('Batırılan oyuncu', d.batirma, k.batirma) + olcu('Verilen hasar', d.hasar, k.hasar) : '') + (hal === 'bitti' ? '' : odulHTML(k));
@@ -62,7 +63,7 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
 
   function ciz(hid, liste, siradaki, kalan) {
     const satirlar = liste.map((g, i) => {
-      const hal = g.alindi ? 'bitti' : g.kabul || g === siradaki ? 'aktif' : 'kilitli';
+      const hal = g.alindi ? 'bitti' : g === siradaki ? 'aktif' : 'kilitli';
       const il = Math.min(g.hedef, g.ilerleme || 0);
       let alt = '';
       if (hal === 'aktif') alt = g.kabul
@@ -89,12 +90,13 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
       dugme.setAttribute('aria-label', kalan ? `Görevler, ${kalan} görev kaldı` : 'Görevler');
     }
     const kabul = !!siradaki?.kabul;
+    if (acik) { kalanlar.harita = kalan; kalanlar.gunluk = KAN_DENIZI.length - profil.kanDenizi().alinan; }
     let harita = '';
     if (acik && sekme === 'gunluk') {
       const d = profil.kanDenizi();
-      harita = `${d.gun}|${d.batirma}|${d.hasar}|${bagliMi?.()}|${yenilenme()}`;
+      harita = `${d.gun}|${d.batirma}|${d.hasar}|${bagliMi?.()}|${yenilenme()}|${kalan}`;
       if (harita !== sonHarita) gunlukCiz();
-    } else if (acik) harita = `${parcaSayisi()}|${profil.veri.seviye}`;
+    } else if (acik) harita = `${parcaSayisi()}|${profil.veri.seviye}|${kalanlar.gunluk}`;
     if (acik && sekme === 'harita' && (harita !== sonHarita || kalan !== sonKalan || hid !== sonHid || siradaki !== sonG || il !== sonIl || kabul !== sonKabul)) ciz(hid, liste, siradaki, kalan);
     sonKalan = kalan; sonHid = hid; sonG = siradaki; sonIl = il; sonKabul = kabul; sonHarita = harita;
   }
