@@ -179,6 +179,24 @@ function rolu(o) {
   return 'govde';
 }
 
+// Gemi hasarlıyken yelken ya da gövde boyası değişirse boya asıl malzemeye işlenir; hasar kopyası çizilmeden önce onu izler.
+const IZ_DOKU = ['map', 'emissiveMap', 'normalMap'], IZ_SAYI = ['emissiveIntensity', 'roughness', 'metalness'], IZ_RENK = ['color', 'emissive'];
+function kaynagiIzle(m, kaynak) {
+  const son = {};
+  for (const k of IZ_DOKU) son[k] = kaynak[k];
+  for (const k of IZ_SAYI) son[k] = kaynak[k];
+  for (const k of IZ_RENK) son[k] = kaynak[k].clone();
+  m.onBeforeRender = () => {
+    for (const k of IZ_DOKU) if (son[k] !== kaynak[k]) {
+      if (!son[k] !== !kaynak[k]) m.needsUpdate = true;
+      son[k] = m[k] = kaynak[k];
+      if (k === 'normalMap') m.normalScale.copy(kaynak.normalScale);
+    }
+    for (const k of IZ_SAYI) if (son[k] !== kaynak[k]) son[k] = m[k] = kaynak[k];
+    for (const k of IZ_RENK) if (!son[k].equals(kaynak[k])) { son[k].copy(kaynak[k]); m[k].copy(kaynak[k]); }
+  };
+}
+
 /** kok: gemi grubu. tohum: gemiye özgü sayı (online'da gemi kimliğinden türetilirse herkes aynı delikleri görür). */
 export function hasarKur(kok, tohum = Math.random() * 100, erkenCikis = false) {
   const U = {
@@ -204,6 +222,7 @@ export function hasarKur(kok, tohum = Math.random() * 100, erkenCikis = false) {
       else { yamaGovde(sh, U, erkenCikis); sh.uniforms.uKokTers = kokTersU; }
     };
     m.customProgramCacheKey = () => 'hasar-' + (erkenCikis && tur === 'govde' ? 'e-' : '') + tur + (ozel ? ozel.customProgramCacheKey() : '');
+    kaynagiIzle(m, kaynak);
     m.userData.hasar = { kaynak, tur: tur === 'yelkenB' ? 'yelken' : tur, birlesikYelken: tur === 'yelkenB', no, U: U.ortak, yelkenNo: no }; // U: boss alev katmanı yelken sarkmasını aynen izler
     return m;
   };
