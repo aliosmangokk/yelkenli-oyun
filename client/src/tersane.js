@@ -31,6 +31,16 @@ const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da'
   : m?.santoriniOzel ? { harita: 'map3', bolge: 'Santorini\'de', tersanede: 'Santorini Limanı\'nda', tersaneye: 'Santorini Limanı\'na' }
   : null;
 
+const yeniGorevler = () => {
+  const zincir = (sablon, kabul = false) => sablon.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul }));
+  return {
+    map1Gorevler: zincir(MAP1_GOREV_SABLON),
+    kuzeyGorevler: zincir(KUZEY_GOREV_SABLON),
+    santoriniGorevler: zincir(SANTORINI_GOREV_SABLON),
+    ruhGorevler: zincir(RUH_GOREV_SABLON, true)
+  };
+};
+
 export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   let p = {
     ad: 'Kaptan',
@@ -77,10 +87,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     haritaParcalari: {},
     kuzeyGirisGoruldu: false,
     buzTaci: false,
-    map1Gorevler: MAP1_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
-    kuzeyGorevler: KUZEY_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
-    santoriniGorevler: SANTORINI_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: false })),
-    ruhGorevler: RUH_GOREV_SABLON.map(g => ({ ...g, ilerleme: 0, tamam: false, alindi: false, kabul: true })),
+    ...yeniGorevler(),
     davetOduluAlindi: false
   };
   let davetHosgeldin = false;
@@ -469,6 +476,11 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       }
       kaydet();
       return yeni;
+    },
+    // Sıfırdan Başlat: bütün görev zincirleri, harita parçaları ve Kuzey ilerlemesi ilk haline döner
+    gorevleriSifirla() {
+      Object.assign(p, yeniGorevler(), { haritaParcalari: {}, kuzeyGirisGoruldu: false, buzTaci: false });
+      kaydet();
     },
     haritaGorevleri(hid = 'map1') {
       if (hid === 'map2') return p.kuzeyGorevler || [];

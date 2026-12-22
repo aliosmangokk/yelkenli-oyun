@@ -53,6 +53,7 @@ import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
+import { gorevSirasiKur } from './gorevSirasi.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
 import { sohbetKur } from './sohbet.js';
@@ -3272,6 +3273,12 @@ const gorevVerici = gorevVericiKur({
   onOdul: () => { ekonomiUiGuncelle(); tersane?.ciz(); },
   onMuhur: g => odulEkrana(oyuncu.x, 18, oyuncu.z, { altin: g.altin, inci: g.inci, xp: g.xp, ruhKristal: g.ruhKristal || 0, etiket: 'Görev Ödülü' })
 });
+const gorevSirasi = gorevSirasiKur({
+  profil, ses,
+  aktifHaritaAl: () => aktifHaritaId,
+  testKuzeyAcik,
+  onAc: () => ayarlarAcKapa(false)
+});
 const kralKatiliLonca = kralKatiliLoncaKur({
   profil,
   env,
@@ -3598,13 +3605,15 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.ozellikSlotlari = [null, null, null];
   profil.veri.egitim = { adim: 'seyir', oldurme: 0, tamam: false };
   oyuncu.barutAktif = false;
+  profil.gorevleriSifirla();
+  haritaGecis('map3');
   profil.kaydet();
   oyuncu.sk = skiller.statAl();
   ozellikleriUygula();
   gemiModeliUygula(GEMI_MODELLERI[0], true);
   env.sifirlaAdmin(); ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); kaptanProfil.yenile();
   girisEkran?.classList.remove('gizli');
-  ganimetBildir('⚙ Admin: Sıfırdan başlangıç ve eğitim sıfırlandı.', '#e8cfa0');
+  ganimetBildir('⚙ Admin: Sıfırdan başlangıç: görevler, haritalar ve eğitim sıfırlandı.', '#e8cfa0');
 });
 
 // ---- gülleler: Zero-GC 120-gülle havuzu + InstancedMesh Batching (en fazla 3 draw call!) ----
@@ -5568,7 +5577,7 @@ function adim(dt) {
   ses.savasSustur?.(limanPanel.acik); // limandayken dışarıdaki savaşın sesi kesilir
   // Tam ekran bir pencere açıkken dünya hasar yazıları gizlenir, bildirim pencerenin üstüne binmez
   const tamPanelAcik = baskaPanelAcik;
-  if (tamPanelAcik !== panelSinifAcik) { panelSinifAcik = tamPanelAcik; document.body.classList.toggle('panel-acik', tamPanelAcik); }
+  if (tamPanelAcik !== panelSinifAcik) { panelSinifAcik = tamPanelAcik; document.body.classList.toggle('panel-acik', tamPanelAcik); if (tamPanelAcik) gorevSirasi.kapat(); }
   if (!simdiLimanda) {
     limanGirisKilidi = false;
   } else if (!limanGirisKilidi && !baskaPanelAcik) {
@@ -6181,6 +6190,7 @@ function adim(dt) {
   if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
   npcBalonlarGuncelle(dt);
   gorevVerici.guncelle();
+  if (fr % 15 === 0) gorevSirasi.guncelle();
   kralKatiliLonca.adim();
 
   // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü

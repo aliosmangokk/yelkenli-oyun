@@ -7,7 +7,7 @@ import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
 import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
 
-const VERICI_BY_HARITA = {
+export const VERICI_BY_HARITA = {
   map1: MAP1_GOREV_VERICI,
   map3: SANTORINI_GOREV_VERICI,
   map2: {
@@ -140,8 +140,8 @@ const portreHTML = (hid, vb = '0 0 240 300') => hid === 'map3'
     ? `<span class="gv-foto" style="background:url(${M2_PORTRE}) ${vb === '0 0 240 300' ? '50% 18%/128% auto' : '50% 22%/215% auto'} no-repeat"></span>`
     : `<span class="gv-foto" style="background:url(${M1_PORTRE}) ${vb === '0 0 240 300' ? '38% 18%/133% auto' : '44.5% 29%/222% auto'} no-repeat"></span>`;
 
-const MUHUR_MAP2 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
-const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#8f241c"/><circle cx="39" cy="40" r="22" fill="none" stroke="#4d110c" stroke-width="2.5"/><g stroke="#ffe39c" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="39" cy="28" r="3"/><path d="M39 31 V52 M31 38 H47 M27 45 C30 54, 48 54, 51 45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#e27a66" stroke-width="2.5" fill="none" opacity=".65"/></svg>`;
+export const MUHUR_MAP2 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#2a6f9a"/><circle cx="39" cy="40" r="22" fill="none" stroke="#173f59" stroke-width="2.5"/><g stroke="#cdefff" stroke-width="2.6" stroke-linecap="round"><path d="M39 26 V54 M27 33 L51 47 M27 47 L51 33"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#7fc4e8" stroke-width="2.5" fill="none" opacity=".7"/></svg>`;
+export const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#8f241c"/><circle cx="39" cy="40" r="22" fill="none" stroke="#4d110c" stroke-width="2.5"/><g stroke="#ffe39c" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="39" cy="28" r="3"/><path d="M39 31 V52 M31 38 H47 M27 45 C30 54, 48 54, 51 45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#e27a66" stroke-width="2.5" fill="none" opacity=".65"/></svg>`;
 
 const KRISTAL_MAP2 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#c9f4ff" stroke="#8ee4ff" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#f5d88e"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
 const KRISTAL_MAP1 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#ffe29a" stroke="#52e5a8" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#52e5a8"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
