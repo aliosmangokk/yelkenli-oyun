@@ -26,6 +26,11 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 // Açık Artırma, Kendi Eşyanı Satışa Koy, Görevler ve Liderlik tamamen kaldırıldı.
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
+// Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Santorini)
+const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da', tersane: 'Başkent Tersanesi' }
+  : m?.santoriniOzel ? { harita: 'map3', bolge: 'Santorini\'de', tersane: 'Santorini Kaldera Tersanesi' }
+  : null;
+
 export function profilKur({ bildir, sesSeviye }) {
   let p = {
     ad: 'Kaptan',
@@ -279,8 +284,9 @@ export function profilKur({ bildir, sesSeviye }) {
     if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
       return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
     }
-    if (m.amazonOzel && aktifHaritaAl() !== 'map1') {
-      return { ok: false, hata: `${m.ad} yalnızca Amazon\'da, Başkent Tersanesi\'nde satılır!` };
+    const ozelYer = ozelSatisYeri(m);
+    if (ozelYer && aktifHaritaAl() !== ozelYer.harita) {
+      return { ok: false, hata: `${m.ad} yalnızca ${ozelYer.bolge}, ${ozelYer.tersane}\'nde satılır!` };
     }
     const ucret = m.para === 'sikke' ? m.fiyat : marketFiyat(m.fiyat);
     if (m.para === 'sikke') {
@@ -828,8 +834,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       // Tersane Filosu (4 ana basamak: Hızlı Korvet → Savaş Kalyonu → Fırkateyn → Büyük Fırkateyn ★)
       const ANA_FILO_ID = ['korvet', 'kalyon', 'elit_gemi', 'elit_gemi_v2'];
       const anaListe = ANA_FILO_ID.map(id => GEMI_MODELLERI.find(m => m.id === id)).filter(Boolean);
-      // Amazon'a özel gemi: satışı yalnız Amazon'da görünür; sahip olan her haritada gemisine geçebilir
-      const liste = [...anaListe, ...GEMI_MODELLERI.filter(m => m.amazonOzel && (aktifHaritaAl() === 'map1' || v.sahipGemiler?.includes(m.id)))];
+      // Haritaya özel gemi: satışı yalnız kendi haritasında görünür; sahip olan her haritada gemisine geçebilir
+      const liste = [...anaListe, ...GEMI_MODELLERI.filter(m => ozelSatisYeri(m) && (aktifHaritaAl() === ozelSatisYeri(m).harita || v.sahipGemiler?.includes(m.id)))];
       const aktifGemiId = v.gemiModeli === 'salopa' || !v.gemiModeli ? 'korvet' : v.gemiModeli === 'agir_bric' ? 'kalyon' : v.gemiModeli;
       const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
       const mevcutModel = GEMI_MODELLERI.find(m => m.id === aktifGemiId) || liste[0];
@@ -853,7 +859,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 13 });
         const imgUrl = gemiPortreleri[m.id] || '';
         const yeniGemi = profil.yeniMi?.('gemiler', m.id);
-        return `${m.amazonOzel ? `<div class="m3-kat-ust" style="margin-top:8px"><span class="m3-kat-baslik">Özel Gemi</span><span class="m3-kat-alt">Yalnız Amazon'da, Başkent Tersanesi'nde satılır.</span></div>` : ''}<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
+        return `${ozelSatisYeri(m) ? `<div class="m3-kat-ust" style="margin-top:8px"><span class="m3-kat-baslik">Özel Gemi</span><span class="m3-kat-alt">Yalnız ${ozelSatisYeri(m).bolge}, ${ozelSatisYeri(m).tersane}'nde satılır.</span></div>` : ''}<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
           <div class="m3-satir-thumb">
             ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : `<span class="m3-thumb-bos" style="color:${m.renkKod}">⚓</span>`}
             ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : ''}
@@ -872,7 +878,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           </div>
           <div class="m3-satir-sag">
             <span class="m3-satir-fiyat ${fiyatCls}">${fiyatTxt}</span>
-            <span class="m3-etiket">${m.amazonOzel ? 'Özel Gemi' : `${gi + 1}. Gemi`}</span>
+            <span class="m3-etiket">${ozelSatisYeri(m) ? 'Özel Gemi' : `${gi + 1}. Gemi`}</span>
           </div>
         </button>`;
       }).join('');
@@ -912,8 +918,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? `<button type="button" class="m3-cta ok" disabled>✓ Denizde Aktif Gemi</button>`
         : sahip
         ? `<button type="button" class="m3-cta" data-gemisec="${g.id}">⚓ Gemiye Geç</button>`
-        : g.amazonOzel && !limandaMi()
-        ? `<button type="button" class="m3-cta" disabled>⚓ Satın almak için Başkent Tersanesi'ne yanaş</button>`
+        : ozelSatisYeri(g) && !limandaMi()
+        ? `<button type="button" class="m3-cta" disabled>⚓ Satın almak için ${ozelSatisYeri(g).tersane}'ne yanaş</button>`
         : `<button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-gemial="${g.id}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>`;
 
       icerik.innerHTML = `

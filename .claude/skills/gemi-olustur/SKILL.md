@@ -206,7 +206,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 | Satış yeri | Market veya `shared/filo.js` (kaçakçı); karttaki sayılar gerçek değerle aynı olsun |
 
 - **Kaçakçı gemisi (Paladin örneği):** `armaDna` anahtarı `kraliyetKalyonu`, mal kaydı `FILO_KACAKCI_MALLAR` içinde `gemiId` ile. Kaçakçı resmi, listedeki bütün gemilerin portresi hazır olunca çizilir.
-- **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter; `profil.gemiAl` haritayı denetler, tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
+- **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter (Santorini için `santoriniOzel: true`, örnek Sis Hayaleti `sis_hayaleti_amiral`; satış yerleri `tersane.js` → `ozelSatisYeri`); `profil.gemiAl` haritayı denetler, tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
 - **Gemiye özel binme anı:** `client/src/yacumamaAni.js`, bağlantısı `main.js` → `gemiyeBinildi`. Yalnız tersaneden gemiye geçince oynar (açılışta ve stat tazelemede oynamaz). Göstergeler an boyunca söner, çünkü yazı alt barın arkasında kalıyordu; tıklama, Esc veya hasar anı keser.
 - Karşılaştırma gerekiyorsa geçici adres anahtarı koy (`?gemi=eski` gibi); onaydan sonra kaldır.
 - Yelken ve boya için `env.gorunumYelkenAyarla`, `yelkenMatBoya`, `gemiBoyaKodu` yollarını kullan.

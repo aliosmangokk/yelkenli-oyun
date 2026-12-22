@@ -478,6 +478,36 @@ export const GEMI_MODELLERI = [
     dnaOzet: 'Gövdeyi Saran Yeşim Tüylü Yılan · Obsidyen Siyahı Ahşap · Sarmal Kuyruklu Kıç · 3 Direk Yeşim Kanat Yelken',
     aciklama: 'Deniz onu değil, o denizi doğurdu. Suların Anası deri değiştirdi; bu gemi o deriden uyandı. Dümenine geç, sular önünde eğilsin! · Yalnız Amazon\'da, Başkent Tersanesi\'nde satılır.'
   },
+  {
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Gemi · Santorini', koleksiyon: true, santoriniOzel: true, gerekSv: 1,
+    para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
+    solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
+    renkKod: '#b8e8ff', kaliteSinif: 5,
+    boya: OBSIDYEN_KOR_BOYA,
+    varsayilanYelken: {
+      paketId: 'sis_hayaleti_amiral', gorselId: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Sancağı',
+      temelRenk: '#263038', amblem: '#c8e6f5', amblem2: '#ffffff', desen: 'tac', float: 0.04
+    },
+    armaDna: {
+      govdeTip: 'sis_hayaleti',
+      boya: OBSIDYEN_KOR_BOYA,
+      glbGovde: {
+        url: '/modeller3d/elit_uzun_amiral.glb',
+        hedefBoy: 25.6,
+        donmeY: 90,
+        suY: -1.68,
+        kaymaX: 0.15,
+        enOlcek: 0.88,
+        yukOlcek: 0.96,
+        tema: 'orijinal'
+      },
+      direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
+      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
+    },
+    dnaOzet: 'Koyu Bronz İşlemeli Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
+    aciklama: 'Koyu bronz işlemeli gövdesi, dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Santorini\'de, Santorini Kaldera Tersanesi\'nde satılır.'
+  },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER
 ];
