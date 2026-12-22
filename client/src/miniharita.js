@@ -13,7 +13,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   const g = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const K = W / 176; // 176px tabanlı tüm işaret boyutları HiDPI tuvale ölçeklenir
-  const YARICAP = 600; // Kare harita sınırı: 1.200m × 1.200m (±600m)
+  let YARICAP = haritaBul(aktifHaritaAl()).yaricap; // Kare harita sınırı (±m), haritaya özel
   const R = W / 2 - 6 * K;
 
   const dunyaToPx = (x, z) => [W / 2 + (x / YARICAP) * R, H / 2 + (z / YARICAP) * R];
@@ -45,6 +45,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   function adaGorselYukle(hid) {
     aktifHaritaId = hid === 'map1' ? 'map1' : hid === 'map2' ? 'map2' : hid === 'ruh' ? 'ruh' : 'map3';
     const hCfg = haritaBul(aktifHaritaId);
+    YARICAP = hCfg.yaricap;
     const liste = adaImg = hCfg.adalar.map(() => null);
     liste.forEach((_, i) => {
       const a = hCfg.adaGorsel[i % hCfg.adaGorsel.length];
@@ -126,7 +127,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
       sg.beginPath(); sg.arc(lx, ly, (hCfg.liman.guvenli.r / YARICAP) * R, 0, 6.283); sg.stroke();
       sg.restore();
     }
-    // Kare harita dış sınırı (1.200m × 1.200m · ±600m — net görünür çerçeve)
+    // Kare harita dış sınırı (net görünür çerçeve)
     sg.save();
     sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : aktifHaritaId === 'ruh' ? 'rgba(168,98,255,.78)' : 'rgba(255,212,120,.65)';
     sg.lineWidth = 1.6 * K;

@@ -477,7 +477,7 @@ void main(){
   karPoints.visible = !!haritaCfg.karYagisi;
   S.add(karPoints);
 
-  // ---- 5) Oyun İçi Görsel Kare Harita Sınır Çizgisi (1.200m × 1.200m · ±600m · 1 Draw Call, Zero-GC!) ----
+  // ---- 5) Oyun İçi Görsel Kare Harita Sınır Çizgisi (±HARITA_YARI · 1 Draw Call, Zero-GC!) ----
   const sinirMat = new THREE.ShaderMaterial({
     uniforms: {
       uYari: { value: HARITA_YARI },
@@ -504,7 +504,7 @@ void main(){
   // Kenar boyunca ilerleyen koordinat (kesikli çizgi ve şamandıra noktaları için)
   float kenar = abs(vW.x) >= abs(vW.y) ? vW.y : vW.x;
 
-  // 1) Ana net sınır çizgisi (tam ±600m üzerinde)
+  // 1) Ana net sınır çizgisi (tam harita sınırında)
   float anaCizgi = smoothstep(2.2, 0.45, abs(fark));
   // 2) İçeride yavaş kayan kesikli denizcilik hattı (-5.5m içeride)
   float kesikFaz = fract((kenar + uT * 10.0) / 28.0);
@@ -530,10 +530,12 @@ void main(){
     depthWrite: false,
     fog: false
   });
-  const sinirGeo = new THREE.PlaneGeometry((HARITA_YARI + 320) * 2, (HARITA_YARI + 320) * 2);
+  const sinirGeo = new THREE.PlaneGeometry(2, 2);
   sinirGeo.rotateX(-Math.PI / 2);
   const sinirMesh = new THREE.Mesh(sinirGeo, sinirMat);
   sinirMesh.position.y = 0.68;
+  const sinirBoyutla = () => { sinirMat.uniforms.uYari.value = HARITA_YARI; sinirMesh.scale.set(HARITA_YARI + 320, 1, HARITA_YARI + 320); };
+  sinirBoyutla();
   sinirMesh.renderOrder = 3;
   sinirMesh.frustumCulled = false;
   S.add(sinirMesh);
@@ -648,6 +650,7 @@ void main(){
       karPoints.visible = !!haritaCfg.karYagisi;
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x8e56ff : aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x040413 : aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
+      sinirBoyutla();
       limanGirisCizgisiKur();
     },
     adaListesiAl() {

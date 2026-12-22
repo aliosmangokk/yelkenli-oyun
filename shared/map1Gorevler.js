@@ -23,7 +23,7 @@ export const MAP1_GOREV_VERICI = {
   ad: 'Amiral Rodrigo de Solis',
   unvan: 'Başkent Tersanesi Liman Reisi',
   imza: 'R. de Solis',
-  konum: { x: -170, z: -376 },
+  konum: { x: -266, z: -587 },
   konusmaR: 155,
   hitap: 'Genç kaptana,',
   mektuplar: {

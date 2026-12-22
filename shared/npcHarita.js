@@ -57,38 +57,38 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     const kusakPlan = [
       {
         kd: kd1, prefix: 'm3_gozcu', hizCarpani: 0.88,
-        kusak: { kusakTip: 'yakin', kusakMerkezX: -140, kusakMerkezZ: -210, kusakMaxR: 265, kusakKenarMax: 415 },
+        kusak: { kusakTip: 'yakin', kusakMerkezX: -210, kusakMerkezZ: -315, kusakMaxR: 398, kusakKenarMax: 623 },
         sektorler: [
-          [-290, -185, 165], // Liman güneybatı önü
-          [-185, -155, 165], // Tam liman ağzı önü
-          [ -55, -230, 175], // Liman güneydoğu önü
-          [  15, -365, 175], // Liman doğusu — İkiz Değirmen geçidi
-          [-145,  -40, 185], // İç Kaldera güneybatı önü
-          [  40, -110, 185]  // İç Kaldera güneydoğu önü
+          [-435, -278, 248], // Liman güneybatı önü
+          [-278, -233, 248], // Tam liman ağzı önü
+          [ -83, -345, 263], // Liman güneydoğu önü
+          [  23, -548, 263], // Liman doğusu — İkiz Değirmen geçidi
+          [-218,  -60, 278], // İç Kaldera güneybatı önü
+          [  60, -165, 278]  // İç Kaldera güneydoğu önü
         ]
       },
       {
         kd: kd2, prefix: 'm3_firkateyn', hizCarpani: 0.90,
-        kusak: { kusakTip: 'orta', kusakMerkezX: -180, kusakMerkezZ: -312, kusakMinR: 310, kusakMaxR: 720, kusakKenarMax: 455 },
+        kusak: { kusakTip: 'orta', kusakMerkezX: -273, kusakMerkezZ: -520, kusakMinR: 465, kusakMaxR: 1080, kusakKenarMax: 683 },
         sektorler: [
-          [ 235, -330, 215], // Kuzeydoğu İkiz Değirmen – Zeytinlik boğazı
-          [ 215, -140, 220], // Doğu Zeytinlik – Mavi Boğaz iç kanalı
-          [ 170,   65, 225], // Merkez-Doğu Şapel – Mavi Boğaz açıkları
-          [-185,  110, 220], // Merkez-Batı Hisar – Şapel kanalı
-          [-215,  265, 220], // Güneybatı Hisar – Amfitiyatro boğazı
-          [ 110,  260, 225]  // Güneydoğu Şapel – Fener – Mağara kanalı
+          [ 353, -495, 323], // Kuzeydoğu İkiz Değirmen – Zeytinlik boğazı
+          [ 323, -210, 330], // Doğu Zeytinlik – Mavi Boğaz iç kanalı
+          [ 255,   98, 338], // Merkez-Doğu Şapel – Mavi Boğaz açıkları
+          [-278,  165, 330], // Merkez-Batı Hisar – Şapel kanalı
+          [-323,  398, 330], // Güneybatı Hisar – Amfitiyatro boğazı
+          [ 165,  390, 338]  // Güneydoğu Şapel – Fener – Mağara kanalı
         ]
       },
       {
         kd: kd3, prefix: 'm3_kalyon', hizCarpani: 0.92,
-        kusak: { kusakTip: 'kenar', kusakMerkezX: -180, kusakMerkezZ: -312, kusakMinR: 340, kusakKenarMin: 365 },
+        kusak: { kusakTip: 'kenar', kusakMerkezX: -273, kusakMerkezZ: -520, kusakMinR: 510, kusakKenarMin: 548 },
         sektorler: [
-          [-525,  -80, 240], // Batı dış kenar (Değirmen – Hisar açıkları)
-          [-495,  250, 240], // Güneybatı dış kenar (Hisar – Amfitiyatro açıkları)
-          [-175,  515, 240], // Güney-Batı kenar (Amfitiyatro – Fener sınırı)
-          [ 220,  510, 240], // Güney-Doğu kenar (Fener – Mağara sınırı)
-          [ 510,  180, 245], // Doğu dış kenar (Mavi Boğaz – Mağara açıkları)
-          [ 475, -390, 245]  // Kuzeydoğu dış kenar (Zeytinlik kuzeydoğu sınırı)
+          [-788, -120, 360], // Batı dış kenar (Değirmen – Hisar açıkları)
+          [-743,  375, 360], // Güneybatı dış kenar (Hisar – Amfitiyatro açıkları)
+          [-263,  773, 360], // Güney-Batı kenar (Amfitiyatro – Fener sınırı)
+          [ 330,  765, 360], // Güney-Doğu kenar (Fener – Mağara sınırı)
+          [ 765,  270, 368], // Doğu dış kenar (Mavi Boğaz – Mağara açıkları)
+          [ 713, -585, 368]  // Kuzeydoğu dış kenar (Zeytinlik kuzeydoğu sınırı)
         ]
       }
     ];
@@ -172,9 +172,9 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
 
   // Map 1 (Unutulmuşların Adası): Yalnız Kara Lotus & Kara Kanlı Kızılbaşlar (tüm haritada toplanmadan yayılan filolar)
   const map1Sektorler = [
-    [  75, -365, 210], [ 430, -195, 200], [-185, -225, 190], [-155,  -40, 200],
-    [ 105,  -20, 210], [ 390,  -70, 200], [-260,  200, 210], [ 110,  215, 200],
-    [ 150,  445, 200], [-255,  440, 200]
+    [ 113, -548, 210], [ 645, -293, 200], [-278, -338, 190], [-233,  -60, 200],
+    [ 158,  -30, 210], [ 585, -105, 200], [-390,  300, 210], [ 165,  323, 200],
+    [ 225,  668, 200], [-383,  660, 200]
   ];
   const map1AileGemileri = KORSAN_AILELERI.flatMap((aile, aIdx) => {
     const kList = [0, 1, Math.min(2, aile.kademeler.length - 1), aile.kademeler.length - 1];

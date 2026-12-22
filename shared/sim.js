@@ -73,7 +73,7 @@ const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
   const vx = bx - ax, vz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
   return Math.hypot(x - ax - vx * k, z - az - vz * k);
 };
-export const HARITA_YARI = 600; // Kare harita sınırı: [-600, +600] × [-600, +600] = 1.200m × 1.200m
+export let HARITA_YARI = HARITALAR.map3.yaricap; // Kare harita sınırı (±yarı): haritaya özel, simHaritaSec günceller (map1/map3 900 · map2/ruh 600)
 const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) => parcaUzaklik(x, z, c[i], p) < 1.6 + pay));
 export const limanYakinMi = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
 // Map 2'de (limanKoruma: false) liman koruma kalkanı yoktur; NPC'ler tüm haritada serbest & agresif saldırır!
@@ -110,6 +110,7 @@ export function simHaritaSec(haritaId = 'map3') {
   if (hid === aktifHaritaId) return hid;
   aktifHaritaId = hid;
   const h = HARITALAR[hid];
+  HARITA_YARI = h.yaricap;
   ADALAR.splice(0, ADALAR.length, ...h.adalar.map(a => [...a]));
   LIMAN.ada = h.liman.ada;
   LIMAN.baslangic = { ...h.liman.baslangic };
@@ -217,7 +218,8 @@ export function yolBul(x0, z0, x1, z1, npcMi = false) {
   const al = () => { const top = yigin[0], son = yigin.pop(); if (yigin.length) { let c = 0; for (;;) { let m = c * 2 + 1; if (m >= yigin.length) break; if (m + 1 < yigin.length && f[yigin[m + 1]] < f[yigin[m]]) m++; if (f[yigin[m]] >= f[son]) break; yigin[c] = yigin[m]; c = m; } yigin[c] = son; } return top; };
   const hs = n => { const i = Math.floor(n / H) + i0, j = (n % H) + j0; return Math.hypot(i - gi, j - gj); };
   g[sid] = 0; f[sid] = hs(sid); it(sid); let say = 0;
-  while (yigin.length && say++ < 95000) {
+  const adimTavan = Math.max(95000, N * 1.1); // 1800 m haritada ızgara 203 bin hücre
+  while (yigin.length && say++ < adimTavan) {
     const n = al(); if (ok[n]) continue; ok[n] = 1; if (n === gid) break;
     const ci = Math.floor(n / H) + i0, cj = (n % H) + j0;
     for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
@@ -1268,7 +1270,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
     else if (esik >= 1 && hpOran <= 0.25) { E.bossCanCalmaEsik = 0; E.bossCanCalmaSure = 30; E.bossFazTetik = 25; }
   }
 
-  // Sıkı Bölge Tasması: Map 1 aile gemileri kendi kalesini korur; Map 2 serbestGez NPC'leri tüm 1.200m×1.200m haritada gezer!
+  // Sıkı Bölge Tasması: Map 1 aile gemileri kendi kalesini korur; Map 2 serbestGez NPC'leri tüm haritada gezer!
   const sinirNpc = HARITA_YARI - 14;
   if ((E.saldiriSure || 0) > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   // Eşik (pay − 3.5) kaydir'in en dar NPC payının altında: kıyı boyunca kayan gemi ışınlanıp geri dönmez
@@ -1404,7 +1406,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
           wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, E.gorevX + Math.cos(gAci) * gR));
           wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, E.gorevZ + Math.sin(gAci) * gR));
         } else if (E.serbestGez) {
-          // Haritanın her yerine doğal yayılım: geniş sektör + tüm 1.200m×1.200m açık deniz rotaları!
+          // Haritanın her yerine doğal yayılım: geniş sektör + tüm açık deniz rotaları!
           const sinirG = HARITA_YARI - 35;
           if (Number.isFinite(E.bolgeX) && Number.isFinite(E.bolgeZ) && (k < 20 && rnd() < bolgeOran)) {
             const bAci = rnd() * 6.283;

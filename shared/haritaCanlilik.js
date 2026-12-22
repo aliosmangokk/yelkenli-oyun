@@ -12,8 +12,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm1_kuzey_bogaz',
       ad: 'Obsidyen Boğaz Akıntısı',
-      x1: -45, z1: -325,
-      x2: 220, z2: -285,
+      x1: -68, z1: -488,
+      x2: 330, z2: -428,
       yaricap: 48,
       ileriYuzde: 16,
       tersYuzde: -10
@@ -21,8 +21,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm1_merkez_kanal',
       ad: 'Merkez Altın Kanalı',
-      x1: -185, z1: -145,
-      x2: 120, z2: 160,
+      x1: -278, z1: -218,
+      x2: 180, z2: 240,
       yaricap: 52,
       ileriYuzde: 16,
       tersYuzde: -10
@@ -30,8 +30,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm1_guney_firtina',
       ad: 'Güney Fırtına Akıntısı',
-      x1: 205, z1: 355,
-      x2: -240, z2: 310,
+      x1: 308, z1: 533,
+      x2: -360, z2: 465,
       yaricap: 48,
       ileriYuzde: 15,
       tersYuzde: -10
@@ -147,49 +147,49 @@ export const SISE_BILMECELER = [
   {
     id: 'm1_jaguar', harita: 'map1', ad: 'Jaguar Şelalesi Mührü',
     bilmece: 'Jaguar\'ın gürlediği şelalenin doğu yakasında, köpüren suların hemen açığında batık altın sandığı uyur.',
-    x: 322, z: -158, r: 46,
+    x: 423, z: -239, r: 46,
     odul: { altin: 2800, inci: 24, karGulle: 60, xp: 450 }
   },
   {
     id: 'm1_kafatasi', harita: 'map1', ad: 'Kafatası Burnu Sırrı',
     bilmece: 'Yosunlu kafatasının boş göz çukuru güneybatıya bakar; falez gölgesindeki sessiz koyda eski mühür yatar.',
-    x: -405, z: -195, r: 46,
+    x: -638, z: -328, r: 46,
     odul: { altin: 2600, inci: 22, karGulle: 55, xp: 420 }
   },
   {
     id: 'm1_cenote', harita: 'map1', ad: 'Turkuaz Cenote Emaneti',
     bilmece: 'Kutsal turkuaz çukurun kuzey kıyısında, rüzgârın durduğu durgun sularda unutulmuş gümüş sandık saklıdır.',
-    x: -455, z: 342, r: 46,
+    x: -692, z: 565, r: 46,
     odul: { altin: 3100, inci: 28, karGulle: 65, xp: 480 }
   },
   {
     id: 'm1_inka', harita: 'map1', ad: 'İnka Kemeri Gölgesi',
     bilmece: 'Haritanın kalbindeki kavisli İnka terasının kuzey kıyısına sokul; taş kemerin gölgesinde güneş parlar.',
-    x: -55, z: 2, r: 46,
+    x: -82, z: 52, r: 46,
     odul: { altin: 2900, inci: 25, karGulle: 60, xp: 460 }
   },
   {
     id: 'm1_obsidyen', harita: 'map1', ad: 'Asma Köprü Kaçakçısı',
     bilmece: 'Kuzeydoğudaki asma köprülü obsidyen boğazın batı ağzında, akıntının kırdığı taşların dibinde.',
-    x: 245, z: -385, r: 46,
+    x: 424, z: -584, r: 46,
     odul: { altin: 3200, inci: 28, karGulle: 70, xp: 500 }
   },
   {
     id: 'm1_orman_selale', harita: 'map1', ad: 'Kızılbaş Kör Noktası',
     bilmece: 'Doğu sınırındaki orman şelalesinin güneyindeki yalnız kayalıkta, nöbetçi kulelerinin göremediği noktada.',
-    x: 455, z: 112, r: 46,
+    x: 693, z: 130, r: 46,
     odul: { altin: 3300, inci: 30, karGulle: 70, xp: 520 }
   },
   {
     id: 'm1_gunes_rasathane', harita: 'map1', ad: 'Güneş Rasathanesi Sunusu',
     bilmece: 'Güneydeki Altın Güneş Rasathanesi\'nin batı burnuna yanaş; gölge suya düştüğünde hazine kendini açar.',
-    x: -182, z: 412, r: 46,
+    x: -217, z: 617, r: 46,
     odul: { altin: 3000, inci: 26, karGulle: 65, xp: 480 }
   },
   {
     id: 'm1_cangil_falez', harita: 'map1', ad: 'Cangıl Falez Ganimeti',
     bilmece: 'En güneydoğudaki cangıl falezinin kuzeybatı açığında, haritanın bittiği suların eşiğinde.',
-    x: 405, z: 398, r: 46,
+    x: 643, z: 631, r: 46,
     odul: { altin: 3500, inci: 32, karGulle: 75, xp: 540 }
   },
   // Map 2 (Donmuş Kuzey Fiyordu — 4 Oksuz Bilmece)
@@ -292,11 +292,11 @@ export const MAP1_BOSS_REF = {
   muhimmat: 'alev',
   serbestGez: true,
   agresifGorus: 220,
-  bolgeX: 20,
-  bolgeZ: -20,
-  bolgeR: 260,
-  dogusX: 20,
-  dogusZ: -20,
+  bolgeX: 30,
+  bolgeZ: -30,
+  bolgeR: 390,
+  dogusX: 30,
+  dogusZ: -30,
   dogusMinR: 35,
   dogusMaxR: 120
 };
@@ -311,7 +311,7 @@ export const FILO_ADALARI = [
     harita: 'map1',
     adaIdx: 3,
     ad: 'Güney Güneş Rasathanesi Kalesi',
-    x: -70, z: 292, r: 56,
+    x: -105, z: 497, r: 56,
     saatlikTabanHarac: 2400,
     kuleGorsel: '' // Google Flow kule görseli yuvası
   },
@@ -320,7 +320,7 @@ export const FILO_ADALARI = [
     harita: 'map1',
     adaIdx: 1,
     ad: 'Obsidyen Boğaz Kalesi',
-    x: 245, z: -365, r: 56,
+    x: 424, z: -564, r: 56,
     saatlikTabanHarac: 2800,
     kuleGorsel: '' // Google Flow kule görseli yuvası
   },

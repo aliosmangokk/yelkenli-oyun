@@ -16,7 +16,7 @@ import kizilKorsanYelkenImg from './assets/yelkenler/kizil_korsan.webp';
 import kuzeyFlamaYelkenImg from './assets/yelkenler/kuzey_flama.webp';
 
 export const LONCA_KONUMLAR = {
-  map1: { x: 196, z: -146, ad: 'Kaplan Koyu · Kral Katili Pazarı', konusmaR: 165 },
+  map1: { x: 297, z: -227, ad: 'Kaplan Koyu · Kral Katili Pazarı', konusmaR: 165 },
   map2: null
 };
 

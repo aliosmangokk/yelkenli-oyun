@@ -187,12 +187,13 @@ void main(){
   kgx.fillStyle = kgg; kgx.fillRect(0, 0, 32, 32);
   const kusGolgeMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kusGolgeCv), transparent: true, depthWrite: false });
 
+  const KUS_SINIR = haritaBul('map1').yaricap + 90;
   const kusSuruleri = [];
   let toplamKus = 0;
   for (let s = 0; s < 4; s++) {
     const suru = {
-      x: (Math.random() - 0.5) * 900,
-      z: (Math.random() - 0.5) * 900,
+      x: (Math.random() - 0.5) * KUS_SINIR * 1.3,
+      z: (Math.random() - 0.5) * KUS_SINIR * 1.3,
       aci: s * 1.45 + 0.4,
       hiz: 34 + s * 5,
       donusFaz: Math.random() * Math.PI * 2,
@@ -543,8 +544,8 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
         sr.aci += Math.sin(t * 0.25 + sr.donusFaz) * 0.14 * dt;
         sr.x += Math.cos(sr.aci) * sr.hiz * dt;
         sr.z -= Math.sin(sr.aci) * sr.hiz * dt;
-        if (sr.x > 690) sr.x = -690; else if (sr.x < -690) sr.x = 690;
-        if (sr.z > 690) sr.z = -690; else if (sr.z < -690) sr.z = 690;
+        if (sr.x > KUS_SINIR) sr.x = -KUS_SINIR; else if (sr.x < -KUS_SINIR) sr.x = KUS_SINIR;
+        if (sr.z > KUS_SINIR) sr.z = -KUS_SINIR; else if (sr.z < -KUS_SINIR) sr.z = KUS_SINIR;
         const fx = Math.cos(sr.aci), fz = -Math.sin(sr.aci);
         const rx = -fz, rz = fx;
         for (let k = 0; k < sr.kuslar.length; k++) {

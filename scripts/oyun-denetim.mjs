@@ -282,7 +282,7 @@ const aileEslesmeOk = KORSAN_AILELERI.length >= 2 && KORSAN_AILELERI.every(a => 
   const ada = map1Adalar[a.adaIdx];
   return ada && Math.hypot(ada[0] - a.merkezX, ada[1] - a.merkezZ) === 0;
 });
-const dostKaleOk = dostKaleSiginakMi(-345, -45, { lotus: 1000, kizilbas: 0 }, 'map1')?.id === 'lotus';
+const dostKaleOk = dostKaleSiginakMi(map1Adalar[2][0], map1Adalar[2][1], { lotus: 1000, kizilbas: 0 }, 'map1')?.id === 'lotus';
 const cephaneOk = aileCephaneciBonusu({ lotus: 0, kizilbas: 1000 })?.zirh === 2;
 kontrol(aileEslesmeOk && dostKaleOk && cephaneOk, 'Map 1 Korsan Aileleri koordinatları (Lotus/Kızılbaş), Dost Kale & Cephaneci doğrulandı', KORSAN_AILELERI.map(a => `${a.id}(${a.merkezX},${a.merkezZ})`).join(' · '));
 

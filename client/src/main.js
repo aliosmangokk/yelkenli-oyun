@@ -3371,9 +3371,9 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
     aktifMuhur: 'I-6'
   };
   v.ruhKristal = Math.max(v.ruhKristal || 0, 5000);
-  v.gemiModeli = 'sis_hayaleti_amiral';
+  const aktM = GEMI_MODELLERI.find(x => x.id === 'sis_hayaleti_amiral') || GEMI_MODELLERI[0];
+  v.gemiModeli = aktM.id;
   profil.kaydet();
-  const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
   oyuncu.sk = skiller.statAl(); // yeni yetenek dağılımı can/hız statlarına hemen yansısın
   gemiModeliUygula(aktM, false);
   oyuncu.hp = oyuncu.maxHp;
@@ -3548,8 +3548,8 @@ document.getElementById('ao-isinlan')?.addEventListener('click', () => {
   const sec = dunya.adaListesiAl()[aoSeciliIdx];
   if (!sec) return;
   const mes = Math.round(sec.genislik * 0.42 + 45);
-  const tx = Math.max(-560, Math.min(560, sec.x));
-  const tz = Math.max(-560, Math.min(560, sec.z + (sec.z > 200 ? -mes : mes)));
+  const tx = Math.max(-(HARITA_YARI - 40), Math.min(HARITA_YARI - 40, sec.x));
+  const tz = Math.max(-(HARITA_YARI - 40), Math.min(HARITA_YARI - 40, sec.z + (sec.z > 200 ? -mes : mes)));
   oyuncu.x = tx; oyuncu.z = tz; oyuncu.v = 0; hedef = null;
   if (ag.bagli) ag.rotaDurYolla();
   ganimetBildir(`📍 ${aoKisaAd(sec.kodAd, sec.idx)} kıyısına geçildi (${sec.genislik}m)`, '#8eeaff');

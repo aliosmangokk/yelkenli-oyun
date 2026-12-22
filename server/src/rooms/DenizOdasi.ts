@@ -143,11 +143,11 @@ const CATISMA_CIFTLERI: [string, string][] = [
 ];
 // Unutulmuşların Adası (Map 1) — 5 Bağımsız Savaş Cephesi (tüm haritada aynı anda savaş, tek noktada toplanma = 0!)
 const MAP1_CEPHELER: [number, number, number][] = [
-  [  75, -365, 185], // 0: Kuzey Cephesi
-  [-185, -225, 180], // 1: Batı-Kuzeybatı Cephesi
-  [ 390,  -70, 195], // 2: Doğu Cephesi
-  [-260,  200, 195], // 3: Güneybatı Cephesi
-  [ 110,  215, 195]  // 4: Güney-Güneydoğu Cephesi
+  [ 113, -548, 185], // 0: Kuzey Cephesi
+  [-278, -338, 180], // 1: Batı-Kuzeybatı Cephesi
+  [ 585, -105, 195], // 2: Doğu Cephesi
+  [-390,  300, 195], // 3: Güneybatı Cephesi
+  [ 165,  323, 195]  // 4: Güney-Güneydoğu Cephesi
 ];
 // Her ailenin 7 kalıcı gemisinin 5 cepheye dengeli dağılımı (her cephede Lotus + Kızılbaş karşılıklı!)
 const LOTUS_CEPHE_SIRA = [0, 1, 1, 2, 3, 3, 4];
@@ -644,6 +644,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     // İstemci mesajları (tüm kararlar ve hesaplar yalnız sunucuda!)
     this.onMessage('rota', (client, veri: any) => {
+      simHaritaSec(this.haritaId); // HARITA_YARI haritaya özel
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || oy.s.hp <= 0) return;
       if (!veri || veri.dur || !Number.isFinite(veri.x) || !Number.isFinite(veri.z)) {
@@ -4425,8 +4426,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
   // ---- Map 2 (Donmuş Kuzey Fiyordu): Ayrı Agresif Serbest NPC Sistemi (10+2+2+2+2 = 18 NPC, liman korumasız!) ----
   private kuzeyNpcEkle(tanim: any, evX: number, evZ: number, minR: number, maxR: number, aci: number, gecici = false) {
-    const dx = Number.isFinite(tanim.dogusX) ? tanim.dogusX : Math.max(-550, Math.min(550, evX + Math.cos(aci) * (minR + 18)));
-    const dz = Number.isFinite(tanim.dogusZ) ? tanim.dogusZ : Math.max(-550, Math.min(550, evZ + Math.sin(aci) * (minR + 18)));
+    const dx = Number.isFinite(tanim.dogusX) ? tanim.dogusX : Math.max(-(HARITA_YARI - 50), Math.min(HARITA_YARI - 50, evX + Math.cos(aci) * (minR + 18)));
+    const dz = Number.isFinite(tanim.dogusZ) ? tanim.dogusZ : Math.max(-(HARITA_YARI - 50), Math.min(HARITA_YARI - 50, evZ + Math.sin(aci) * (minR + 18)));
     const s = yeniGemi({
       ph: aci,
       sv: tanim.sv,
