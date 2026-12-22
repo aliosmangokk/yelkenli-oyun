@@ -3,6 +3,8 @@
 import { MUHUR_MAP1, MUHUR_MAP2 } from './gorevVerici.js';
 import { paraMetinHTML } from './paraIkon.js';
 import { haritaBul, HARITA_SIRASI, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { KAN_DENIZI, KAN_AYNI_KAPTAN, kanAd } from '../../shared/gunlukGorev.js';
+import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 
 const TIK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -12,14 +14,15 @@ const KILIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="
 const MUHUR_RUH = '<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M39 4 C52 2 66 10 72 22 C78 34 76 50 68 60 C60 72 44 78 30 74 C16 70 4 58 3 42 C2 26 12 10 26 6 C30 5 34 4 39 4Z" fill="#5b3391"/><circle cx="39" cy="40" r="22" fill="none" stroke="#2f1752" stroke-width="2.5"/><g stroke="#e6ccff" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M39 55 V32 M39 44 L30 35 M39 41 L48 32 M39 34 L34 27 M39 32 L43 25 M33 55 H45"/></g><path d="M20 18 C26 14 30 13 34 13" stroke="#b58be6" stroke-width="2.5" fill="none" opacity=".65"/></svg>';
 const MUHUR = { map1: MUHUR_MAP1, map2: MUHUR_MAP2, ruh: MUHUR_RUH }; // sıradaki haritanın mührü
 
-export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, onAc, ses }) {
+export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, bagliMi, onAc, ses }) {
   const dugme = document.getElementById('um-gorev');
   const panel = document.getElementById('gorev-sirasi');
   const rozet = dugme.querySelector('.gs-kalan');
-  let acik = false, sonKalan = -1, sonHid = '', sonG = null, sonIl = -1, sonKabul = false, sonHarita = '';
+  let acik = false, sonKalan = -1, sonHid = '', sonG = null, sonIl = -1, sonKabul = false, sonHarita = '', sekme = 'harita';
 
+  const sayi = n => n.toLocaleString('tr-TR');
   function odulHTML(g) {
-    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}<span>${g.xp.toLocaleString('tr-TR')} XP</span></div>`;
+    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}${g.xp ? `<span>${sayi(g.xp)} XP</span>` : ''}</div>`;
   }
 
   // Listenin altındaki mühür: sıradaki haritayı ve gerçek kilit koşulunu gösterir
@@ -37,6 +40,26 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
     return `<div class="gs-muhur${giris.acik ? ' acik' : ''}"><span class="gs-mum">${MUHUR[yeni]}</span><div><b>${haritaBul(yeni).ad}</b><span>${not}</span></div></div>`;
   }
 
+  const sekmeHTML = () => `<div class="gs-sekme" role="tablist">${[['harita', 'Harita Görevleri'], ['gunluk', 'Günlük Görevler']].map(([id, ad]) =>
+    `<button type="button" role="tab" aria-selected="${sekme === id}" data-gs-sekme="${id}">${ad}</button>`).join('')}</div>`;
+
+  // Günlük görevler · Kan Denizi: sırayla biter, kabul gerekmez; ilerlemeyi sunucu gönderir
+  const yenilenme = () => { const dk = Math.ceil((tsiSaatBilgi().kalanGeceYarisiSn || 86400) / 60); return `${Math.floor(dk / 60)} sa ${dk % 60} dk`; };
+  const olcu = (ad, il, hedef) => `<div class="gs-olcu${il >= hedef ? ' tamam' : ''}"><span>${ad}</span><b>${sayi(Math.min(il, hedef))} / ${sayi(hedef)}</b></div>
+        <div class="gs-bar"><i style="width:${Math.min(1, il / hedef) * 100}%"></i></div>`;
+  function gunlukCiz() {
+    const d = profil.kanDenizi(), kalan = KAN_DENIZI.length - d.alinan;
+    const satirlar = KAN_DENIZI.map((k, i) => {
+      const hal = i < d.alinan ? 'bitti' : i === d.alinan ? 'aktif' : 'kilitli';
+      const alt = (hal === 'aktif' ? olcu('Batırılan oyuncu', d.batirma, k.batirma) + olcu('Verilen hasar', d.hasar, k.hasar) : '') + (hal === 'bitti' ? '' : odulHTML(k));
+      return `<li class="gs-${hal}"><span class="gs-no">${hal === 'bitti' ? TIK : hal === 'kilitli' ? KILIT : i + 1}</span>
+        <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${kanAd(k)}</span></div>${alt}</div></li>`;
+    }).join('');
+    panel.innerHTML = `${sekmeHTML()}<div class="gs-bas"><b>Kan Denizi</b><span>${kalan ? `${kalan} görev kaldı` : 'Bugünlük bitti'} · ${yenilenme()} sonra yenilenir</span></div>
+      ${bagliMi?.() ? '' : '<p class="gs-aciklama">Çok oyunculuya bağlı değilsin; bağlanınca ilerler.</p>'}<ol>${satirlar}</ol>
+      <p class="gs-aciklama gs-dip">Aynı kaptandan günde en çok ${KAN_AYNI_KAPTAN.batirma} batırma ve ${sayi(KAN_AYNI_KAPTAN.hasar)} hasar sayılır. Senden çok zayıf kaptanlar sayılmaz.</p>`;
+  }
+
   function ciz(hid, liste, siradaki, kalan) {
     const satirlar = liste.map((g, i) => {
       const hal = g.alindi ? 'bitti' : g.kabul || g === siradaki ? 'aktif' : 'kilitli';
@@ -50,7 +73,7 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
       return `<li class="gs-${hal}"><span class="gs-no">${hal === 'bitti' ? TIK : hal === 'kilitli' ? KILIT : i + 1}</span>
         <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${g.ad}</span>${hal === 'aktif' && g.kabul ? `<b class="gs-sayac">${il} / ${g.hedef}</b>` : ''}</div>${alt}</div></li>`;
     }).join('');
-    panel.innerHTML = `<div class="gs-bas"><b>${haritaBul(hid).ad}</b><span>${kalan ? `${kalan} görev kaldı` : 'Bütün görevler bitti'}</span></div><ol>${satirlar}</ol>${muhurHTML(hid)}`;
+    panel.innerHTML = `${sekmeHTML()}<div class="gs-bas"><b>${haritaBul(hid).ad}</b><span>${kalan ? `${kalan} görev kaldı` : 'Bütün görevler bitti'}</span></div><ol>${satirlar}</ol>${muhurHTML(hid)}`;
   }
 
   function guncelle() {
@@ -66,8 +89,13 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
       dugme.setAttribute('aria-label', kalan ? `Görevler, ${kalan} görev kaldı` : 'Görevler');
     }
     const kabul = !!siradaki?.kabul;
-    const harita = acik ? `${parcaSayisi()}|${profil.veri.seviye}` : '';
-    if (acik && (harita !== sonHarita || kalan !== sonKalan || hid !== sonHid || siradaki !== sonG || il !== sonIl || kabul !== sonKabul)) ciz(hid, liste, siradaki, kalan);
+    let harita = '';
+    if (acik && sekme === 'gunluk') {
+      const d = profil.kanDenizi();
+      harita = `${d.gun}|${d.batirma}|${d.hasar}|${bagliMi?.()}|${yenilenme()}`;
+      if (harita !== sonHarita) gunlukCiz();
+    } else if (acik) harita = `${parcaSayisi()}|${profil.veri.seviye}`;
+    if (acik && sekme === 'harita' && (harita !== sonHarita || kalan !== sonKalan || hid !== sonHid || siradaki !== sonG || il !== sonIl || kabul !== sonKabul)) ciz(hid, liste, siradaki, kalan);
     sonKalan = kalan; sonHid = hid; sonG = siradaki; sonIl = il; sonKabul = kabul; sonHarita = harita;
   }
 
@@ -88,8 +116,10 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, o
   }
 
   panel.addEventListener('click', e => {
-    const b = e.target.closest('[data-gs-kabul]');
-    if (b && profil.gorevKabul(b.dataset.gsKabul, aktifHaritaAl())) { ses?.isaret?.(); guncelle(); }
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.gsSekme && b.dataset.gsSekme !== sekme) { sekme = b.dataset.gsSekme; sonHarita = ''; sonHid = ''; ses?.esyaSec?.('panel'); guncelle(); }
+    else if (b.dataset.gsKabul && profil.gorevKabul(b.dataset.gsKabul, aktifHaritaAl())) { ses?.isaret?.(); guncelle(); }
   });
   dugme.addEventListener('click', () => { acKapa(); ses?.esyaSec?.(acik ? 'panel' : 'kapat'); });
   guncelle();

@@ -492,6 +492,10 @@ declare module "*shared/filo.js" {
   export function filoSeferHaritaUygunMu(ayakTanim: any, haritaId: string, bossMu?: boolean): boolean;
 }
 
+declare module "*shared/gunlukGorev.js" {
+  export const KAN_AYNI_KAPTAN: { batirma: number; hasar: number };
+}
+
 declare module "*shared/faz2Ekonomi.js" {
   export const KANUNSUZ_SURE_MS: number;
   export const KANUNSUZ_GUC_FARK_ORAN: number;

@@ -505,6 +505,7 @@ export function limanPanelKur({ marketAc,
   // arkasında kalmasın: liman kapanır, pencere açılır; pencere kapanınca limana geri dönülür.
   const ustDugmeTikla = (e) => {
     if (!acik || !e.target.closest?.('button')) return;
+    if (e.target.closest('#um-gorev, #gorev-sirasi')) return; // Görevler listesi limanın üstünde açılır, liman kapanmaz
     acKapa(false);
     donusBekliyor = true;
   };

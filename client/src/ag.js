@@ -66,6 +66,7 @@ export function agKur({
   npcOdulGeldi,
   sandikOdulGeldi,
   pvpZafer,
+  kanDeniziGeldi,
   pvpKayip,
   pvpDuyuru,
   pvpLiderGeldi,
@@ -314,6 +315,7 @@ export function agKur({
       r.onMessage('npc_odul', m => { if (gecerliMi()) npcOdulGeldi?.(m); });
       r.onMessage('sandik_odul', m => { if (gecerliMi()) sandikOdulGeldi?.(m); });
       r.onMessage('pvp_zafer', m => { if (gecerliMi()) pvpZafer?.(m); });
+      r.onMessage('kan_denizi', m => { if (gecerliMi()) kanDeniziGeldi?.(m); });
       r.onMessage('pvp_kayip', m => { if (gecerliMi()) pvpKayip?.(m); });
       r.onMessage('pvp_duyuru', m => { if (gecerliMi()) pvpDuyuru?.(m); });
       r.onMessage('fici_patla', m => { if (gecerliMi()) ficiPatlaGeldi?.(m); });

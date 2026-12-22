@@ -1,10 +1,11 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl, OYUN_MAX_SEVIYE } from '../../shared/sim.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
-import { KUZEY_GOREV_SABLON, sureBicimle } from '../../shared/kuzeyIcerik.js';
+import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle } from '../../shared/haritaCanlilik.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
+import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
 import { kaptanStat } from '../../shared/kaptanKartlari.js';
@@ -480,8 +481,27 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     },
     // Sıfırdan Başlat: bütün görev zincirleri, harita parçaları ve Kuzey ilerlemesi ilk haline döner
     gorevleriSifirla() {
-      Object.assign(p, yeniGorevler(), { haritaParcalari: {}, kuzeyGirisGoruldu: false, buzTaci: false });
+      Object.assign(p, yeniGorevler(), { haritaParcalari: {}, kuzeyGirisGoruldu: false, buzTaci: false, kanDenizi: null });
       kaydet();
+    },
+    // Günlük görev · Kan Denizi: gün (TSİ) değişince sıfırdan başlar
+    kanDenizi() {
+      const gun = tsiSaatBilgi().gunAnahtar;
+      if (p.kanDenizi?.gun !== gun) p.kanDenizi = { gun, batirma: 0, hasar: 0, alinan: 0 };
+      return p.kanDenizi;
+    },
+    // Biten günlük görevlerin ödülü anında verilir; bitenleri döndürür
+    kanDeniziEkle({ batirma = 0, hasar = 0 } = {}) {
+      const d = this.kanDenizi(), biten = [];
+      d.batirma += Math.max(0, Math.round(Number(batirma) || 0));
+      d.hasar += Math.max(0, Math.round(Number(hasar) || 0));
+      while (d.alinan < KAN_DENIZI.length && kanBittiMi(KAN_DENIZI[d.alinan], d)) {
+        const k = KAN_DENIZI[d.alinan++];
+        p.altin += k.altin; p.inci += k.inci;
+        biten.push(k);
+      }
+      kaydet();
+      return biten;
     },
     haritaGorevleri(hid = 'map1') {
       if (hid === 'map2') return p.kuzeyGorevler || [];

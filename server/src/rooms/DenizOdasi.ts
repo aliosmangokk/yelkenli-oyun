@@ -32,6 +32,7 @@ import {
 import { geriBildirimEkle } from '../geriBildirim.js';
 import { kaptanOzellikSenkronla } from '../kaptanOzellik.js';
 import { ozellikStatHesapla, ozellikKazancUygula } from '../../../shared/ozellikler.js';
+import { KAN_AYNI_KAPTAN } from '../../../shared/gunlukGorev.js';
 import {
   statTopla, kartVeKaptanStat, gemiYuvaDogrula, kaptanDagilimDogrula, kartBul, KAPTAN_MUHUR_YUVA, KAPTAN_ASAMALARI
 } from '../../../shared/kaptanKartlari.js';
@@ -44,13 +45,15 @@ import {
   filoIsaretBul, filoRutbeBul, filoSeferTemizle, filoYoneticiMi
 } from '../../../shared/filo.js';
 import {
-  KANUNSUZ_SURE_MS, savasGucuHesapla, batisSikkeKaybi, kanunsuzTetiklenirMi, kanunsuzOdulAltin, pvpMoralCarpaniHesapla
+  KANUNSUZ_SURE_MS, KANUNSUZ_GUC_FARK_ORAN, savasGucuHesapla, batisSikkeKaybi, kanunsuzTetiklenirMi, kanunsuzOdulAltin, pvpMoralCarpaniHesapla
 } from '../../../shared/faz2Ekonomi.js';
 import { MAP1_BOSS_REF, MAP1_BOSS_TETIK_SAYI } from '../../../shared/haritaCanlilik.js';
 
 export const OYUN_SURUM = 'Return V1.3';
 export const TICK_HZ = 20;
 const TICK_MS = 1000 / TICK_HZ; // 50 ms = 20 Hz
+// Kan Denizi günlük sayımı: "atıcı|kurban" → bugün sayılan hasar ve batırma (bütün odalarda ortak)
+const kanSayim = { gun: '', cift: new Map<string, { hasar: number; batirma: number }>() };
 const PVP_NEFSI_MUDAFAA_MS = 90_000; // İlk saldıran takibi için aktif PvP çatışma penceresi (90 sn)
 
 interface NpcTanim {
@@ -218,6 +221,7 @@ interface OyuncuSim {
   seciliRozet: string;
   bossHasar: number;
   bossHasarKirli?: boolean;
+  kanBekleyen?: { hasar: number; batirma: number };
   vurusKuyruk: any[];
   korsanNami: number;
   aileKesilen: Record<string, number>;
@@ -1903,6 +1907,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const dmg = hasarSapma(guc * 0.65);
       const onceki = hOy.s.hp;
       const bitti = hasarVer(hOy.s, dmg);
+      this.kanSay(oy, hOy, onceki - Math.max(0, hOy.s.hp));
       hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, 1.2);
       hOy.s.sonHasarSure = 0;
       hOy.benZorla = true;
@@ -2132,7 +2137,34 @@ export class DenizOdasi extends Room<DenizDurumu> {
     hedef.pvpIlkSaldiran.set(saldiran.id, simdiMs);
   }
 
+  private savasGucu(oy: OyuncuSim): number {
+    return savasGucuHesapla({
+      maxHp: oy.s.maxHp,
+      topAdet: oy.s.bordaStat?.gruplar?.toplamAdet || 16,
+      inciTopAdet: oy.s.bordaStat?.gruplar?.inci?.adet || 0,
+      seviye: oy.seviye
+    });
+  }
+
+  // Kan Denizi: çok zayıf kaptan sayılmaz, aynı kaptandan günlük pay sınırlıdır; sonuç istemciye saniyede bir gider
+  private kanSay(atici: OyuncuSim, kurban: OyuncuSim, hasar: number, batirma = 0) {
+    const guc = this.savasGucu(atici);
+    if ((guc - this.savasGucu(kurban)) / guc >= KANUNSUZ_GUC_FARK_ORAN) return;
+    const gun = tsiSaatBilgi().gunAnahtar;
+    if (kanSayim.gun !== gun) { kanSayim.gun = gun; kanSayim.cift.clear(); }
+    const anahtar = `${atici.uyeNo || atici.ad}|${kurban.uyeNo || kurban.ad}`;
+    let c = kanSayim.cift.get(anahtar);
+    if (!c) kanSayim.cift.set(anahtar, c = { hasar: 0, batirma: 0 });
+    const h = Math.max(0, Math.min(Math.round(hasar), KAN_AYNI_KAPTAN.hasar - c.hasar));
+    const b = Math.max(0, Math.min(batirma, KAN_AYNI_KAPTAN.batirma - c.batirma));
+    if (!h && !b) return;
+    c.hasar += h; c.batirma += b;
+    const k = atici.kanBekleyen ||= { hasar: 0, batirma: 0 };
+    k.hasar += h; k.batirma += b;
+  }
+
   private pvpOlumIsle(atici: OyuncuSim, hOy: OyuncuSim) {
+    this.kanSay(atici, hOy, 0, 1);
     const kirilanSeri = hOy.pvpSeri || 0;
     this.pvpSeriSifirla(hOy, false);
     hOy.hedef = null;
@@ -2154,18 +2186,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (atici.pvpSeri === 1 || !atici.pvpSeriMs) atici.pvpSeriMs = simdiMs;
     atici.schema.pvpSeri = atici.pvpSeri;
     this.pvpLiderYenile();
-    const aticiGuc = savasGucuHesapla({
-      maxHp: atici.s.maxHp,
-      topAdet: atici.s.bordaStat?.gruplar?.toplamAdet || 16,
-      inciTopAdet: atici.s.bordaStat?.gruplar?.inci?.adet || 0,
-      seviye: atici.seviye
-    });
-    const kurbanGuc = savasGucuHesapla({
-      maxHp: hOy.s.maxHp,
-      topAdet: hOy.s.bordaStat?.gruplar?.toplamAdet || 16,
-      inciTopAdet: hOy.s.bordaStat?.gruplar?.inci?.adet || 0,
-      seviye: hOy.seviye
-    });
+    const aticiGuc = this.savasGucu(atici);
+    const kurbanGuc = this.savasGucu(hOy);
     const ilkVurusTs = atici.pvpIlkSaldiran.get(hOy.id) || 0;
     const kurbanKanunsuzdu = this.kanunsuzAktifMi(hOy, simdiMs);
     const kurbanIlkVurdu = (ilkVurusTs > 0 && simdiMs - ilkVurusTs <= PVP_NEFSI_MUDAFAA_MS) || kurbanKanunsuzdu;
@@ -3652,6 +3674,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           oy.kanunsuzBitisMs = 0;
           oy.schema.kanunsuz = false;
         }
+        if (oy.kanBekleyen) { oy.client.send('kan_denizi', oy.kanBekleyen); oy.kanBekleyen = undefined; }
       }
       if (this.haritaId === 'map2') {
         this.kuzeyOlayAdim(canliOyuncular);
@@ -3854,6 +3877,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             if (atici.korumaSure > 0) atici.korumaSure = 0;
             this.pvpSaldiriKaydet(atici, hOy);
             const gercek = Math.max(0, Math.round(onceki - hOy.s.hp));
+            this.kanSay(atici, hOy, onceki - Math.max(0, hOy.s.hp));
             // PvP vuruşta 20 sn Korsan Gazabı & diğer Mühür tetikleyicileri!
             this.skillVurusTetikle(atici, hOy.id, hOy.s, B.yan ?? 0, false, true, B.sid || 0);
             if (kritik && aticiSk.infazKalkanGecikme > 0 && hOy.s.hp > 0 && hOy.s.hp <= (hOy.s.maxHp || 165) * 0.30) {
@@ -4064,6 +4088,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const bazFici = AYAR.ficiHasar + Math.round((hOy.s.maxHp || 750) * (AYAR.ficiYuzdeHp || 0.08));
             const dmg = hasarSapma(bazFici);
             const bitti = hasarVer(hOy.s, dmg);
+            if (sahipOy) this.kanSay(sahipOy, hOy, onceki - Math.max(0, hOy.s.hp));
             hOy.s.sonHasarSure = 0;
             hOy.benZorla = true;
             if (fSk.ficiYavasSure > 0) hOy.s.yavasSure = Math.max(hOy.s.yavasSure || 0, fSk.ficiYavasSure);
@@ -4304,6 +4329,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const dmgBtoA = Math.max(1, Math.min(Math.round((oyA.s.maxHp || 165) * 0.25), Math.round(oncekiB * (0.08 + Math.random() * 0.04))));
         const battiB = hasarVer(oyB.s, dmgAtoB);
         const battiA = hasarVer(oyA.s, dmgBtoA);
+        this.kanSay(oyA, oyB, oncekiB - Math.max(0, oyB.s.hp));
+        this.kanSay(oyB, oyA, oncekiA - Math.max(0, oyA.s.hp));
         oyA.s.sonHasarSure = 0; oyB.s.sonHasarSure = 0;
         this.kaptanSchemaYaz(oyA.schema, oyA.s);
         this.kaptanSchemaYaz(oyB.schema, oyB.s);

@@ -3621,6 +3621,26 @@ body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olc
   font-weight: 600;
   white-space: nowrap;
 }
+.gs-sekme { display: flex; background: var(--v2-bg0); border-bottom: 1px solid var(--v2-brass-dim); border-radius: 7px 7px 0 0; }
+.gs-sekme button {
+  flex: 1;
+  padding: 11px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--v2-ink-dim);
+  font: 700 13px/1.2 var(--serif);
+  cursor: pointer;
+}
+.gs-sekme button:hover { color: var(--v2-gold-dim); }
+.gs-sekme button[aria-selected="true"] { color: var(--v2-gold); border-bottom-color: var(--v2-gold); }
+.gs-aciklama { margin: 0; padding: 12px 18px 0; font-size: 12px; color: var(--v2-pearl); }
+.gs-aciklama.gs-dip { padding: 12px 18px; border-top: 1px solid var(--v2-brass-dim); color: var(--v2-ink-dim); }
+.gs-olcu { display: flex; justify-content: space-between; margin-top: 16px; font-size: 12.5px; color: var(--v2-ink); }
+.gs-olcu b { color: var(--v2-gold); font-variant-numeric: tabular-nums; }
+.gs-olcu.tamam b { color: var(--v2-ok); }
+.gs-olcu.tamam + .gs-bar i { background: var(--v2-ok); }
+.gs-olcu + .gs-bar { margin-top: 7px; }
 /* Sıradaki haritanın mührü: kilitliyken soluk, harita açılınca renkli mum */
 .gs-muhur {
   display: flex;

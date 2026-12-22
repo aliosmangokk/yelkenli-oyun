@@ -2257,6 +2257,16 @@ const agOlaylar = {
       ganimetBildir(`⚔ ${m.kurbanAd || 'Rakip Kaptan'} batırıldı (Aynı hedef · 5 dk koruma)`, '#ffe082');
     }
   },
+  kanDeniziGeldi(m) {
+    const biten = profil.kanDeniziEkle(m);
+    if (!biten.length) return;
+    ekonomiUiGuncelle(); tersane?.ciz();
+    ses.gorevTamam();
+    odulEkrana(oyuncu.x, 18, oyuncu.z, {
+      altin: biten.reduce((t, k) => t + k.altin, 0), inci: biten.reduce((t, k) => t + k.inci, 0),
+      etiket: 'Günlük Görev Ödülü'
+    });
+  },
   pvpKayip(m) {
     if (m?.kanunsuzTemizlendi && profil.veri.kanunsuzBitisMs) {
       profil.veri.kanunsuzBitisMs = 0;
@@ -3210,6 +3220,7 @@ const gorevSirasi = gorevSirasiKur({
   profil, ses,
   aktifHaritaAl: () => aktifHaritaId,
   testKuzeyAcik,
+  bagliMi: () => !!ag?.bagli,
   onAc: () => ayarlarAcKapa(false)
 });
 const kralKatiliLonca = kralKatiliLoncaKur({
@@ -4702,7 +4713,7 @@ ayKapat?.addEventListener('click', () => ayarlarAcKapa(false));
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (kaptanKart.acikMi()) { kaptanKart.kapat(); return; }
-    if (limanPanel?.acik && !gorevVerici?.acik) limanPanel.geri(); // önce üstteki görev penceresi kapanır
+    if (limanPanel?.acik && !gorevVerici?.acik && !gorevSirasi.acik) limanPanel.geri(); // önce üstteki görev penceresi kapanır
     if (ayarlarPanel?.classList.contains('acik')) ayarlarAcKapa(false);
   }
 });
