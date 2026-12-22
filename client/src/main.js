@@ -1742,10 +1742,6 @@ const agOlaylar = {
   else fx.gemiPatlamasi(d.mesh, T, patOlcek);
         if (m.sonVuranId === ag.id) {
           profil.veri.batirilan++; profil.kaydet(); ekonomiUiGuncelle();
-          if (aktifHaritaId === 'map2' && d.s.tip === 'boss' && String(m.ad || '').includes('Donmuş')) {
-            profil.gorevIlerlet('donmus_filo', 1);
-            dunyaAtlas?.yenile?.();
-          }
           vurusCross(d.s.x, d.mesh.position.y + 6, d.s.z, 'kill');
           if (!kritikSon) sarsit(d.s.tip === 'boss' ? 1.35 : d.s.tip === 'buyuk' ? 1.05 : .85, d.s.tip === 'boss' ? .5 : .34);
         }
@@ -1900,7 +1896,7 @@ const agOlaylar = {
       dunyaAtlas?.yenile?.();
     } else if (aktifHaritaId === 'map2') {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
-      if (m.donmusFilo) profil.gorevIlerlet('donmus_filo', 1, 'map2');
+      if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
       dunyaAtlas?.yenile?.();
     } else {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
@@ -5129,7 +5125,7 @@ function batti(d, kritikSon = false) {
     dunyaAtlas?.yenile?.();
   } else if (aktifHaritaId === 'map2') {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
-    if (String(d.ad || '').includes('Donmuş')) profil.gorevIlerlet('donmus_filo', 1, 'map2');
+    if ((d.kademe || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
     dunyaAtlas?.yenile?.();
   } else {
     profil.gorevIlerlet('map1_batir', 1, 'map1');

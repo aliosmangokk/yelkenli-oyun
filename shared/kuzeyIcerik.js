@@ -7,10 +7,10 @@ export { KUZEY_BOYA_BUZUL, KUZEY_BOYA_HAYALET, KUZEY_FILO_AILE, DONMUS_FILO_REF,
 
 // Map 2'ye özgü görev şablonları (ileride kolayca genişletilebilir)
 export const KUZEY_GOREV_SABLON = [
-  { id: 'kuzey_devriye',  tip: 'kuzey_batir', ad: 'Kuzey Buzul Devriyesi Batır', hedef: 5, altin: 1600, xp: 420, inci: 8  },
-  { id: 'kuzey_tipi',     tip: 'tipi_hayatta',ad: 'Tipi Fırtınasında Hayatta Kal', hedef: 1, altin: 1200, xp: 340, inci: 6  },
-  { id: 'kuzey_hayalet',  tip: 'donmus_filo', ad: 'Donmuş Filo Gemisi Batır',    hedef: 2, altin: 2400, xp: 680, inci: 16 },
-  { id: 'kuzey_buz_taci', tip: 'buz_taci',    ad: 'Buz Tacı\'nı Ele Geçir (TSİ 00:00 Boss)', hedef: 1, altin: 5000, xp: 1500, inci: 45 }
+  { id: 'kuzey_devriye',  tip: 'kuzey_batir', ad: 'Kuzey Buzul Devriyesi Batır', hedef: 5, altin: 2800, xp: 900, inci: 18 },
+  { id: 'kuzey_tipi',     tip: 'tipi_hayatta',ad: 'Tipi Fırtınasında Hayatta Kal', hedef: 1, altin: 2600, xp: 800, inci: 16 },
+  { id: 'kuzey_hayalet',  tip: 'kuzey_muhafiz', ad: '3 Fiyort Muhafızı Batır',   hedef: 3, altin: 4400, xp: 1250, inci: 36 },
+  { id: 'kuzey_buz_taci', tip: 'buz_taci',    ad: 'Buz Tacı\'nı Ele Geçir (Her Gece 00:00)', hedef: 1, altin: 6200, xp: 1650, inci: 45 }
 ];
 
 // Buzul Kraliyet Tersanesi görev vericisi: Map 2 görevlerini iskelede sırayla, mühürlü emir olarak verir.
@@ -37,13 +37,13 @@ export const KUZEY_GOREV_VERICI = {
       tamam: 'Tipiden sağ çıktın. Artık sana denizci diyebilirim. Gel, ödülünü al.'
     },
     kuzey_hayalet: {
-      baslik: 'Buzdaki Hayaletler',
-      metin: 'Kuzey ışıkları göğü yardığında İmparatorluğun Donmuş Filosu uyanır. Onlar bir zamanlar senin başkentinin gemileriydi. İkisini buza geri göm; sonra sana tacın nerede yattığını anlatırım.',
-      tamam: 'Hayaletler yine buzun altında. Söz verdiğim gibi: tacın diğer yarısı Amiral Gemisinin kamarasında. Gel, ödülünü al.'
+      baslik: 'Fiyordun Muhafızları',
+      metin: 'Buz Tacı\'nın yolunu Fiyort Muhafızları tutuyor. Kuzeyin en ağır zırhlı devriyeleri onlar; geçen kimseyi sağ bırakmazlar. Üçünü buza göm; sonra sana tacın nerede yattığını anlatırım.',
+      tamam: 'Muhafızlar artık buzun altında. Söz verdiğim gibi: tacın diğer yarısı Donmuş Filo\'nun Amiral Gemisinde, kamarada. Gel, ödülünü al.'
     },
     kuzey_buz_taci: {
       baslik: 'Buz Tacı',
-      metin: 'Saat kulesi gece yarısını vurduğunda Amiral Gemisi buzu kırıp çıkar. Tacın diğer yarısı onun kamarasında. Parçalanan taç yeniden bir olsun kaptan; bu günü kırk yıldır bekliyorum.',
+      metin: 'Her gece saat kulesi on ikiyi vurduğunda Donmuş Filo\'nun Amiral Gemisi buzu kırıp çıkar, yirmi dakika sonra yine kaybolur. Tek başına gitme, yanına kaptan topla. Tacın diğer yarısı onun kamarasında. Parçalanan taç yeniden bir olsun kaptan; bu günü kırk yıldır bekliyorum.',
       tamam: 'Buz Tacı senin. Kırk yıllık bekleyişim bitti. Kuzey artık senin adını anıyor. Gel, son ödülünü al.'
     }
   },
