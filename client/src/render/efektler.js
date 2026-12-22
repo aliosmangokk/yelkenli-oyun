@@ -1607,10 +1607,10 @@ export function canCubugu(_S, ayar = {}) {
     yer.innerHTML = k ? filoArma(k, r) : '';
   };
   let sonNpcRutbe = '';
-  const npcRutbeAyarla = (zafer = 0, rutbe = 0, aileId = '') => {
+  const npcRutbeAyarla = (zafer = 0, rutbe = 0, aileId = '', ozelEtiket = '') => {
     const z = Math.max(0, Math.floor(Number(zafer) || 0));
     const r = Math.max(0, Math.min(3, Math.floor(Number(rutbe) || 0)));
-    const anahtar = `${z}:${r}:${aileId || ''}`;
+    const anahtar = `${z}:${r}:${aileId || ''}:${ozelEtiket || ''}`;
     if (anahtar === sonNpcRutbe || !kutuEl) return;
     sonNpcRutbe = anahtar;
     const rutbeEl = kutuEl.querySelector('.ge-npc-rutbe');
@@ -1619,13 +1619,13 @@ export function canCubugu(_S, ayar = {}) {
     kutuEl.classList.toggle('npc-r2', r === 2);
     kutuEl.classList.toggle('npc-r3', r >= 3);
     if (!rutbeEl) return;
-    if (z <= 0) {
+    if (z <= 0 && !ozelEtiket) {
       rutbeEl.textContent = '';
       rutbeEl.classList.remove('aktif');
       return;
     }
     const rb = npcRutbeBilgi(z, aileId);
-    rutbeEl.textContent = rb.etiket;
+    rutbeEl.textContent = ozelEtiket || rb.etiket;
     rutbeEl.classList.add('aktif');
   };
   // Takılı güverteler can barının altında küçük kareler; etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar, gemiye binmez.
@@ -1644,7 +1644,7 @@ export function canCubugu(_S, ayar = {}) {
   };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, sil };
+  return { s, el, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)

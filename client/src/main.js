@@ -3084,6 +3084,8 @@ ticaretSistemi = ticaretSistemiKur({
   aktifHaritaAl: () => aktifHaritaId,
   dusmanlarAl: () => dusmanlar,
   agBagliMi: () => !!ag?.bagli,
+  canCubugu,
+  canBariOturt,
   fx,
   hasarEkrana,
   kanunsuzYap: sebep => {

@@ -7,6 +7,7 @@ import { dalga, yeniGemi, oyuncuSur } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
 import { TICARET_ISKELELERI, TICARET_TEKLIFLERI, batisPaketleriHesapla, npcKervanSeviyeVeri } from '../../shared/ticaret.js';
 import { dusmanGemisi, gemiPoz, gemiKaynakTemizle } from './render/gemi.js';
+import { aileNpcGemisi, aileNpcRutbeGuncelle } from './render/yaratiklar.js';
 
 function stilEkle() {
   if (document.getElementById('ticaret-dunya-css')) return;
@@ -18,13 +19,6 @@ function stilEkle() {
 .tc-muh-rozet{padding:3px 8px;border-radius:4px;background:rgba(7,19,26,.92);border:1px solid #e8c67c;color:#f5db98;
   font:700 10.5px/1.1 var(--v1-serif,Georgia,serif);box-shadow:0 3px 10px rgba(0,0,0,.55)}
 .tc-muh-rozet.inci{border-color:#7ee4ff;color:#9ef2ff}
-.tc-krv-yildiz{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 6px}
-.tc-krv-star{font:700 15px/1 Georgia,serif;letter-spacing:2px;color:#ffd873;
-  text-shadow:0 0 8px rgba(255,204,76,.75),0 1px 3px rgba(0,0,0,.95);user-select:none}
-.tc-krv-yildiz.menzilde .tc-krv-star{color:#ffe9a8;transform:scale(1.12);transition:transform .14s}
-.tc-krv-bar{display:none;width:46px;height:4px;border-radius:99px;background:rgba(5,13,19,.82);border:1px solid rgba(232,198,124,.5);overflow:hidden}
-.tc-krv-bar.hasarli{display:block}
-.tc-krv-bar i{display:block;height:100%;background:linear-gradient(90deg,#e86f5e,#f2cf7e);transition:width .18s}
 body.panel-acik .tc-dunya-et{display:none!important}
 `;
   document.head.appendChild(s);
@@ -34,7 +28,14 @@ body.panel-acik .tc-dunya-et{display:none!important}
 export const CANLI_MUHAFIZ_AKTIF = false;
 export const NPC_KERVAN_AKTIF = true;
 
-const kervanYildizStr = sv => (sv >= 5 ? '★★★' : sv >= 3 ? '★★' : '★');
+// Haritanın kendi yerleşik NPC ailesini ve adını döndürür (Santorini → Beyaz Filo, Kuzey → Buzul Filo, Unutulmuşlar → Lotus/Kızılbaş)
+function haritaYerlesikKervan(hid, slotIdx) {
+  if (hid === 'map2') return { aileId: 'kuzey_filo', ad: 'BUZUL FİLO KERVANI', maxKad: 2 };
+  if (hid === 'map1') return slotIdx % 2 === 0
+    ? { aileId: 'lotus', ad: 'KARA LOTUS KERVANI', maxKad: 3 }
+    : { aileId: 'kizilbas', ad: 'KIZILBAŞ KERVANI', maxKad: 3 };
+  return { aileId: 'santorini_filo', ad: 'BEYAZ FİLO KERVANI', maxKad: 3 };
+}
 
 export function ticaretDunyaKur({
   S,
@@ -46,6 +47,8 @@ export function ticaretDunyaKur({
   aktifSeferAl,
   dusmanlarAl,
   agBagliMi,
+  canCubugu,
+  canBariOturt,
   fx,
   hasarEkrana,
   ses,
@@ -189,9 +192,8 @@ export function ticaretDunyaKur({
   function kervanTemizle() {
     while (npcKervanlar.length) {
       const k = npcKervanlar.pop();
-      S.remove(k.mesh);
-      gemiKaynakTemizle(k.mesh);
-      k.el.remove();
+      if (k.mesh) { S.remove(k.mesh); gemiKaynakTemizle(k.mesh); }
+      if (k.can) { S.remove(k.can.s); k.can.sil?.(); }
     }
     kervanHarita = '';
   }
@@ -245,23 +247,25 @@ export function ticaretDunyaKur({
       S.remove(k.mesh);
       gemiKaynakTemizle(k.mesh);
     }
-    const mesh = dusmanGemisi(ana, {
-      protoTip: svVeri.protoTip,
-      yelken: svVeri.yelken,
-      bayrak: svVeri.bayrak
-    });
-    mesh.scale.setScalar(svVeri.olcek);
+    // Haritanın gerçek yerleşik NPC gemisi (Santorini → Beyaz Filo, Kuzey → Buzul Filo, Unutulmuşlar → Lotus/Kızılbaş)
+    const kademe = Math.min(k.maxKad || 3, svVeri.sv >= 4 ? 3 : svVeri.sv >= 2 ? 2 : 1);
+    const rutbe = svVeri.sv >= 5 ? 3 : svVeri.sv >= 3 ? 2 : 1;
+    const mesh = aileNpcGemisi(ana, k.aileId, kademe, svVeri.olcek);
+    aileNpcRutbeGuncelle(mesh, k.aileId, rutbe); // Eski Kara Lotus/Kızılbaş rütbe altın süsleme & sancak parlaması
     guverteKupuEkle(mesh, svVeri.kupAdet);
     S.add(mesh);
     k.mesh = mesh;
     k.s.gemiOlcek = svVeri.olcek;
     k.s.maxHp = svVeri.maxHp;
     k.s.hp = svVeri.maxHp;
-    // Ağırlaşan kervan biraz daha vakur/yavaş seyreder (Sv.1 %76 → Sv.5 %58 hız)
     k.s.kargoHizC = Math.max(0.56, 0.80 - svVeri.sv * 0.045);
-    if (k.starEl) k.starEl.textContent = kervanYildizStr(svVeri.sv);
-    if (k.barKutuEl) k.barKutuEl.classList.remove('hasarli');
-    if (k.barEl) k.barEl.style.width = '100%';
+    if (k.can) {
+      k.can.maxCanAyarla?.(svVeri.maxHp);
+      k.can.ciz?.(1);
+      const zafer = rutbe === 3 ? 6 : rutbe === 2 ? 4 : 2;
+      const yildiz = rutbe === 3 ? '★★★' : rutbe === 2 ? '★★' : '★';
+      k.can.npcRutbeAyarla?.(zafer, rutbe, k.aileId, yildiz);
+    }
   }
 
   function npcKervanSaldir(k, T) {
@@ -291,17 +295,15 @@ export function ticaretDunyaKur({
       k.hp = Math.max(0, k.hp - hasar);
       fx?.patlama?.({ x: k.s.x, y: dalga(k.s.x, k.s.z, T) + 2.4, z: k.s.z }, T, 1.55);
       hasarEkrana?.(`-${hasar}`, k.s.x, dalga(k.s.x, k.s.z, T) + 15, k.s.z, { renk: '#ffd078' });
-      if (k.barKutuEl) k.barKutuEl.classList.toggle('hasarli', k.hp < k.maxHp);
-      if (k.barEl) k.barEl.style.width = `${Math.max(0, Math.round((k.hp / k.maxHp) * 100))}%`;
+      k.can?.ciz?.(k.hp / k.maxHp);
 
       if (k.hp <= 0) {
         fx?.patlama?.({ x: k.s.x, y: dalga(k.s.x, k.s.z, T) + 3.2, z: k.s.z }, T, 2.5);
         const bt = batisPaketleriHesapla(k.slotSayisi);
         onKutuSac?.(k.s.x, k.s.z, k.teklif.mal, bt.paketler, k.haritaId, k.slotSayisi, k.ganimetCarpan);
-        bildir?.(`Sv.${k.sv} ${k.svAd} battı! ${bt.kutuSayi} büyük kargo kutusu (${bt.sacilan} Sandık ${k.teklif.mal}) denize saçıldı!`, '#f5db98');
+        bildir?.(`${k.yerlesikAd} battı! ${bt.kutuSayi} büyük kargo kutusu (${bt.sacilan} Sandık ${k.teklif.mal}) denize saçıldı!`, '#f5db98');
         k.mesh.visible = false;
-        k.el.style.transform = 'translate3d(-9999px,-9999px,0)';
-        k._gizli = true;
+        if (k.can) k.can.s.visible = false;
         k.yenidenT = 120;
       }
     });
@@ -319,7 +321,7 @@ export function ticaretDunyaKur({
       if (!r) continue;
       const basSv = i === 0 ? 1 : 3;
       const svVeri = npcKervanSeviyeVeri(basSv);
-      // Liman açık suyundan (hafif yan ofsetle) doğal başlangıç — karaya/adaya doğma ihtimali 0
+      const yerlesik = haritaYerlesikKervan(hid, i);
       const aci = (HARITALAR[hid]?.liman?.baslangic?.h ?? 0) + (i === 0 ? 0.35 : -0.35);
       const sx = r.limX + Math.cos(aci) * (34 + i * 28);
       const sz = r.limZ - Math.sin(aci) * (34 + i * 28);
@@ -331,25 +333,20 @@ export function ticaretDunyaKur({
         kargoHizC: Math.max(0.56, 0.80 - svVeri.sv * 0.045)
       });
 
-      const el = document.createElement('div');
-      el.className = 'tc-dunya-et';
-      el.innerHTML = `
-        <div class="tc-dunya-ic">
-          <div class="tc-krv-yildiz">
-            <span class="tc-krv-star">${kervanYildizStr(svVeri.sv)}</span>
-            <div class="tc-krv-bar"><i style="width:100%"></i></div>
-          </div>
-        </div>`;
-      katman.appendChild(el);
+      // Oyunun resmi can barı + isim plakası + rütbe/yıldız sistemi (asla geminin üstüne binmez!)
+      const can = canCubugu ? canCubugu(S, { tip: 'dusman', ad: yerlesik.ad, maxCan: svVeri.maxHp }) : null;
+      if (can?.el) {
+        can.el.style.pointerEvents = 'auto';
+        can.el.style.cursor = 'pointer';
+      }
 
       const k = {
         haritaId: hid,
         slotIdx: i,
-        mesh: null, s, el,
-        kutuEl: el.querySelector('.tc-krv-yildiz'),
-        starEl: el.querySelector('.tc-krv-star'),
-        barKutuEl: el.querySelector('.tc-krv-bar'),
-        barEl: el.querySelector('.tc-krv-bar i'),
+        aileId: yerlesik.aileId,
+        yerlesikAd: yerlesik.ad,
+        maxKad: yerlesik.maxKad,
+        mesh: null, s, can,
         teklif: r.teklif,
         limX: r.limX, limZ: r.limZ,
         tx: r.hx, tz: r.hz,
@@ -366,12 +363,10 @@ export function ticaretDunyaKur({
         slotSayisi: svVeri.slotSayisi,
         ganimetCarpan: svVeri.ganimetCarpan,
         oyuncuVurdu: false,
-        yenidenT: 0,
-        _menzilde: false,
-        _gizli: true, _px: 0, _py: 0
+        yenidenT: 0
       };
       kervanModelGuncelle(k, basSv);
-      k.kutuEl.addEventListener('click', e => {
+      can?.el?.addEventListener('click', e => {
         e.stopPropagation();
         npcKervanSaldir(k, performance.now() * 0.001);
       });
@@ -506,6 +501,7 @@ export function ticaretDunyaKur({
             k.s.x = r.limX; k.s.z = r.limZ; k.oyuncuVurdu = false;
             kervanModelGuncelle(k, 1); // Batan kervan Sv.1 olarak sıfırdan başlar
             k.mesh.visible = true;
+            if (k.can) k.can.s.visible = true;
           }
         }
         continue;
@@ -528,10 +524,11 @@ export function ticaretDunyaKur({
         }
       }
       // Limanda/iskeleye yanaşınca 6 sn doğal yükleme-boşaltma demirlemesi
+      let h0 = 0;
       if (k.demirT > 0) {
         k.demirT -= dt;
         oyuncuSur(k.s, null, dt);
-        gemiPoz(k.mesh, k.s, T, false, dt);
+        h0 = gemiPoz(k.mesh, k.s, T, false, dt);
       } else {
         const dist = Math.hypot(k.tx - k.s.x, k.tz - k.s.z);
         if (dist < 42) {
@@ -550,26 +547,23 @@ export function ticaretDunyaKur({
               if (k.sv < 5) kervanModelGuncelle(k, k.sv + 1);
               k.teklif = r.teklif; k.tx = r.hx; k.tz = r.hz; k.hedefAd = r.hedefAd; k.donus = false;
               k.hp = k.maxHp; k.s.hp = k.maxHp; k.oyuncuVurdu = false;
-              if (k.barKutuEl) k.barKutuEl.classList.remove('hasarli');
-              if (k.barEl) k.barEl.style.width = '100%';
+              k.can?.ciz?.(1);
             }
           }
           oyuncuSur(k.s, null, dt);
         } else {
           oyuncuSur(k.s, { x: k.tx, z: k.tz }, dt);
         }
-        gemiPoz(k.mesh, k.s, T, false, dt);
+        h0 = gemiPoz(k.mesh, k.s, T, false, dt);
       }
 
-      if ((kare & 1) === 0 && !modalAcik) {
+      if (k.can && canBariOturt) {
         const oyDist = oy ? Math.hypot(oy.x - k.s.x, oy.z - k.s.z) : 9999;
-        const gorunur = oyDist < 420;
-        const menzilde = oyDist <= 155 && (oy?.hp || 0) > 0;
-        if (k._menzilde !== menzilde) {
-          k._menzilde = menzilde;
-          k.kutuEl?.classList.toggle('menzilde', menzilde);
+        k.can.s.visible = !modalAcik && k.hp > 0 && oyDist < 420;
+        if (k.can.s.visible) {
+          canBariOturt(k.can, k.s.x, h0, k.s.z, 17.5 * (k.s.gemiOlcek || 1));
+          k.can.guncelle(k.hp / k.maxHp, dt, { t: T });
         }
-        proj(k, k.s.x, k.mesh.position.y + 14.5, k.s.z, gorunur);
       }
     }
   }
