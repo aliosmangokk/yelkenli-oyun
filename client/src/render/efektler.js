@@ -1404,7 +1404,7 @@ export function canCubugu(_S, ayar = {}) {
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
         <div class="ge-npc-rutbe"></div>
-        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-ad"></span><span class="ge-kargo-ik" title="Ticari Yük Taşıyor"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
           <div class="ge-bar-cerceve">
@@ -1642,9 +1642,21 @@ export function canCubugu(_S, ayar = {}) {
     }
     guverteEl.innerHTML = takili.map(sv => `<img class="${sv === 2 ? 'inci' : 'ahsap'}" src="${sv === 2 ? guverteInciImg : guverteAhsapImg}" alt="">`).join('');
   };
+  let sonKargo = false;
+  const kargoAyarla = aktif => {
+    const a = !!aktif;
+    if (a === sonKargo || !kutuEl) return;
+    sonKargo = a;
+    const yer = kutuEl.querySelector('.ge-kargo-ik');
+    if (!yer) return;
+    yer.classList.toggle('aktif', a);
+    if (a && !yer.firstChild) {
+      yer.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffd878" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5L21 7.2v9.6L12 21.5 3 16.8V7.2L12 2.5z" fill="rgba(212,162,74,.28)"/><path d="M12 12l9-4.8M12 12v9.5M12 12L3 7.2"/></svg>';
+    }
+  };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, el, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, sil };
+  return { s, el, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)

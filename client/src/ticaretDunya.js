@@ -262,6 +262,7 @@ export function ticaretDunyaKur({
     if (k.can) {
       k.can.maxCanAyarla?.(svVeri.maxHp);
       k.can.ciz?.(1);
+      k.can.kargoAyarla?.(true);
       const zafer = rutbe === 3 ? 6 : rutbe === 2 ? 4 : 2;
       const yildiz = rutbe === 3 ? '★★★' : rutbe === 2 ? '★★' : '★';
       k.can.npcRutbeAyarla?.(zafer, rutbe, k.aileId, yildiz);

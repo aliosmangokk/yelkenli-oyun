@@ -2059,7 +2059,10 @@ const agOlaylar = {
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
-      if (u.kargoDolu > 0) ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
+      if (u.kargoDolu > 0) {
+        ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
+        u.can?.kargoAyarla?.(true);
+      }
       pvpLiderEtiketleriYenile();
       grupDurumYenile();
       ganimetBildir(`⚓ ${u.ad} (${model.ad}) denize katıldı!`, '#78f0ff');
@@ -2076,9 +2079,7 @@ const agOlaylar = {
       if (yeniKargo !== (u.kargoDolu || 0)) {
         u.kargoDolu = yeniKargo;
         ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
-        const mTag = u.muhur && MUHUR_ROZET[u.muhur] ? `${MUHUR_ROZET[u.muhur].simge} ` : '';
-        const kTag = u.kargoDolu > 0 ? ' [KARGO]' : '';
-        u.can.adAyarla(mTag + (u.ad || 'Kaptan').toLocaleUpperCase('tr-TR') + kTag);
+        u.can?.kargoAyarla?.(u.kargoDolu > 0);
       }
       if ((o.pvpSeri || 0) !== (u.pvpSeri || 0)) {
         u.pvpSeri = o.pvpSeri || 0;
@@ -2172,7 +2173,10 @@ const agOlaylar = {
         armaYuk, mesh, halka, can, kalkan
       };
       uzakOyuncular.set(o.id, u);
-      if (u.kargoDolu > 0) ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
+      if (u.kargoDolu > 0) {
+        ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
+        u.can?.kargoAyarla?.(true);
+      }
       pvpLiderEtiketleriYenile();
       grupDurumYenile();
     } else {
@@ -3081,6 +3085,7 @@ ticaretSistemi = ticaretSistemiKur({
   profil,
   oyuncuAl: () => oyuncu,
   oyuncuGemiAl: () => ana.grup,
+  oyuncuCanAl: () => oyuncuG.can,
   aktifHaritaAl: () => aktifHaritaId,
   dusmanlarAl: () => dusmanlar,
   agBagliMi: () => !!ag?.bagli,

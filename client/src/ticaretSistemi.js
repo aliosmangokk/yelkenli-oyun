@@ -230,6 +230,13 @@ function stilEkle() {
   background:linear-gradient(180deg,#132b3a,#08151d);color:#f5db98;font:700 11px/1 sans-serif}
 .tch-btn:hover{border-color:#ffe4a0;background:linear-gradient(180deg,#1a3b4f,#0b1c26)}
 .tch-btn.teslim{background:linear-gradient(180deg,#1f6e49,#103d28);border-color:#72dba8;color:#eafff4}
+.tch-btn.at{flex:0 0 auto;padding:6px 9px;border-color:rgba(232,111,94,.52);background:linear-gradient(180deg,#3d1717,#1c0a0a);color:#f5a79b}
+.tch-btn.at:hover{border-color:#ff8f7e;background:linear-gradient(180deg,#5c1e1d,#2b0d0d);color:#fff}
+.tch-btn.at.onay{border-color:#ff9b52;background:linear-gradient(180deg,#9c2c28,#5e1614);color:#fff5db}
+/* Gemi isim plakasında adın hemen sağındaki resmi kargo işareti */
+.ge-kargo-ik{display:none;align-items:center;justify-content:center;width:17px;height:17px;margin-left:5px;border-radius:4px;
+  background:rgba(16,28,36,.92);border:1px solid rgba(232,198,124,.78);box-shadow:0 0 8px rgba(232,198,124,.4);flex-shrink:0;vertical-align:middle}
+.ge-kargo-ik.aktif{display:inline-flex}
 /* Dünya-içi Ticaret İskelesi & Yüzen Kutu Etiketleri */
 .tc-iskele-is{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);pointer-events:auto;cursor:pointer;z-index:2}
 .tc-iskele-ic{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -255,6 +262,7 @@ export function ticaretSistemiKur({
   profil,
   oyuncuAl,
   oyuncuGemiAl,
+  oyuncuCanAl,
   aktifHaritaAl,
   dusmanlarAl,
   agBagliMi,
@@ -380,6 +388,7 @@ export function ticaretSistemiKur({
       oy.kargoDolu = dolu;
       oy.kargoMax = maxS;
     }
+    oyuncuCanAl?.()?.kargoAyarla?.(dolu > 0);
     guverteKupuGuncelle(dolu, maxS);
     hudCiz(true);
     dunyaMotor?.senkronla?.();
@@ -547,10 +556,36 @@ export function ticaretSistemiKur({
     bildir?.(`Sefer Başladı: ${dolu} Sandık ${teklif.mal} (Teminat ${tem.tutar.toLocaleString('tr-TR')} Altın)`, '#f5db98');
   }
 
+  // Acil kaçış: gemideki tüm malları denize at → anında tam hıza dön (teminat yanar, maks 3 büyük kutu denize düşer)
+  function mallariDenizeAt() {
+    const v = veriAl();
+    const sf = v.aktifSefer;
+    if (!sf || sf.dolu <= 0) return;
+    const oy = oyuncuAl?.();
+    const hid = aktifHaritaAl();
+    const bt = batisPaketleriHesapla(sf.dolu);
+    const yananTeminat = sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar;
+    const toplamSlot = sf.dolu;
+    v.aktifSefer = null;
+    profil.kaydet();
+    hizVeGemiSenkronla();
+    ekonomiGuncelle?.();
+    durumYolla?.();
+    if (oy && bt.paketler.length > 0) {
+      const arkaX = oy.x - Math.cos(oy.h || 0) * 18;
+      const arkaZ = oy.z + Math.sin(oy.h || 0) * 18;
+      denizKupuSac(arkaX, arkaZ, sf.mal, bt.paketler, sf.kaynakHarita || hid, yananTeminat, toplamSlot, 1, 5.5);
+    }
+    ses?.esyaSec?.('kapat');
+    bildir?.(`Mallar denize atıldı! Tam hıza döndün (${bt.kutuSayi} büyük kutu suya bırakıldı).`, '#e8b85c');
+    if (acik) ciz();
+  }
+
   // ==================== 0-GC AKTİF KARGO HUD ====================
   let hudImza = '';
   let hudMesafeEl = null;
   let sonHudDist = -1;
+  let atOnayZaman = 0;
   let _vw = window.innerWidth;
   let _vh = window.innerHeight;
   window.addEventListener('resize', () => { _vw = window.innerWidth; _vh = window.innerHeight; }, { passive: true });
@@ -599,6 +634,7 @@ export function ticaretSistemiKur({
         ${teslimHazir
           ? `<button type="button" class="tch-btn teslim" id="tch-teslim-btn">Yükü Teslim Et</button>`
           : `<button type="button" class="tch-btn" id="tch-rota-btn">Rotaya Yelken Aç</button>`}
+        <button type="button" class="tch-btn at" id="tch-at-btn" title="Malları denize atıp tam hıza dön">Malları At</button>
       </div>
     `;
     hudMesafeEl = hud.querySelector('#tch-dist');
@@ -608,6 +644,24 @@ export function ticaretSistemiKur({
       if (k && hedefAyarla) {
         hedefAyarla(k.x, k.z);
         bildir?.(`Rota çizildi → ${k.ad}`, '#f5db98');
+      }
+    });
+    const atBtn = hud.querySelector('#tch-at-btn');
+    atBtn?.addEventListener('click', () => {
+      const simdi = performance.now();
+      if (simdi < atOnayZaman) {
+        atOnayZaman = 0;
+        mallariDenizeAt();
+      } else {
+        atOnayZaman = simdi + 3500;
+        atBtn.classList.add('onay');
+        atBtn.textContent = 'Emin misin?';
+        setTimeout(() => {
+          if (performance.now() >= atOnayZaman && atBtn.isConnected) {
+            atBtn.classList.remove('onay');
+            atBtn.textContent = 'Malları At';
+          }
+        }, 3600);
       }
     });
   }
@@ -882,7 +936,7 @@ export function ticaretSistemiKur({
   }
 
   // Denizde MAKS 3 büyük koyu ahşap küp saçma (anti-sömürü: birim yağma değeri yanan teminatın %68 tavanını aşamaz)
-  function denizKupuSac(cx, cz, mal, paketler, haritaId, yananTeminat = 0, toplamSlot = 1, npcCarpan = 1) {
+  function denizKupuSac(cx, cz, mal, paketler, haritaId, yananTeminat = 0, toplamSlot = 1, npcCarpan = 1, toplaBekle = 0) {
     if (!paketler || !paketler.length) return;
     const { geo, mat, hGeo, hMat } = kupKaynaklariAl();
     const acilar = [-0.6, 1.5, 3.6];
@@ -908,7 +962,7 @@ export function ticaretSistemiKur({
       katman.appendChild(etEl);
       yuzenKutular.push({
         mesh: sar, etEl, x, z, paketSlot: slotMiktar, haritaId,
-        mal, birimSermaye: birimYagma, faz: i * 1.3, omur: 180
+        mal, birimSermaye: birimYagma, faz: i * 1.3, omur: 180, toplaBekle
       });
     });
   }
@@ -995,7 +1049,8 @@ export function ticaretSistemiKur({
       }
       k.mesh.position.y = dalga(k.x, k.z, T) - 0.14;
       k.mesh.rotation.y += dt * 0.25;
-      if (oy && oy.hp > 0 && Math.hypot(oy.x - k.x, oy.z - k.z) <= 18) {
+      if (k.toplaBekle > 0) k.toplaBekle -= dt;
+      if (!(k.toplaBekle > 0) && oy && oy.hp > 0 && Math.hypot(oy.x - k.x, oy.z - k.z) <= 18) {
         const maxS = maxSlotAl();
         const mevcut = v.aktifSefer ? v.aktifSefer.dolu : 0;
         const bos = Math.max(0, maxS - mevcut);
