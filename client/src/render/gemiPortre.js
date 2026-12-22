@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GOVDE_TIPLERI, glbSahneAl, yelkenGorselleriHazir } from './gemi.js';
 import { kalyonDokuHazir } from './kraliyetKalyonu.js';
 import { ruzgarDokuHazir } from './celikRuzgar.js';
+import { firkateynDokuHazir } from './buyukFirkateyn.js';
 
 // AAA Obsidyen Vitrin 3D Gemi Stüdyosu (Sabit Ortografik Açı):
 // - Kilitli sabit açı: GEMI_ACI = { azimut: 125.0, egim: 5.0, gorus: 50.0, hedefY: 22.0, dir: [0.816, 0.087, -0.571] }
@@ -397,6 +398,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       }
       if (m?.armaDna?.kraliyetKalyonu) await kalyonDokuHazir(m.armaDna.kraliyetKalyonu); // Paladin'in gümüş dokuları inmeden kart çekilmez
       if (m?.armaDna?.celikRuzgar) await ruzgarDokuHazir(m.armaDna.celikRuzgar);
+      if (m?.armaDna?.buyukFirkateyn) await firkateynDokuHazir(m.armaDna.buyukFirkateyn);
       if (token !== kademeToken) return;
       tekModelCek(m, i, gemiBoyaCb, armaDegisCb);
       i++;

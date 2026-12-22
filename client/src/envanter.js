@@ -1672,6 +1672,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
 
     const kilitBanner = ozelTasarimAktif
       ? `<div class="egb-kilit">🔒 <b>${aktifModel.ad}</b> özel tasarım bir gemidir; özgün gövde rengi sabittir ve değiştirilemez. 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için açıktır.</div>`
+      : !GEMI_MODELLERI.some(govdeBoyanabilirMi)
+        ? `<div class="egb-kilit">🔒 Gemilerin gövde rengi kendi tasarımının parçasıdır; şu an boyanabilen gemi yok.</div>`
       : !boyaAcik
         ? `<div class="egb-kilit">👑 3 Renkli Gövde Boyama yalnızca <b>Ana ELİT GEMİ</b> için geçerlidir.${elitSahip ? ' Tersane → Gemiler sekmesinden Ana ELİT GEMİ\'yi kuşanarak boyamayı açabilirsin.' : ' Önce Tersane → Gemiler sekmesinden Ana ELİT GEMİ satın alıp kuşanmalısın.'}</div>`
         : '';
@@ -1680,7 +1682,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       govdeBoyaEl.innerHTML = `
         <div class="egb-baslik">
           <b>✨ Yüzey Bitişi &amp; 3 Renkli Ana Elit Gemi Gövde Boyası</b>
-          <small id="egb-bitis-etiket">${ozelTasarimAktif ? 'Kapalı · Özel Tasarım' : 'Sahip Değilsin'}</small>
+          <small id="egb-bitis-etiket">${ozelTasarimAktif ? 'Kapalı · Özel Tasarım' : GEMI_MODELLERI.some(govdeBoyanabilirMi) ? 'Sahip Değilsin' : 'Kapalı'}</small>
         </div>
         ${kilitBanner}`;
       return;

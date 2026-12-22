@@ -186,21 +186,8 @@ export const GEMI_MODELLERI = [
     renkKod: '#d8b480', kaliteSinif: 2,
     boya: KORVET_AHSAP_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      boya: KORVET_AHSAP_BOYA,
-      glbGovde: {
-        url: '/modeller3d/obsidyen_korvet.glb',
-        hedefBoy: 16.8,
-        donmeY: 90,
-        suY: -1.24,
-        kaymaX: 0.18,
-        enOlcek: 0.66,
-        yukOlcek: 0.84,
-        tema: 'korvet_ahsap'
-      },
-      ortakKumas: true, direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.02, egimDeg: 0
-    },
-    dnaOzet: 'Eskitilmiş Ahşap Gövde · 2 Kısa Direk · Tek Kat Yelken · Tek Flok',
+    armaDna: { buyukFirkateyn: 'korvet', boya: KORVET_AHSAP_BOYA, kat: 1, yelkenOlcek: 0.94, govdeUzunluk: 0.96 },
+    dnaOzet: 'Eskitilmiş Ahşap Gövde · Tek Direk · Tek Büyük Yelken · Tek Flok',
     aciklama: 'Dar boğazlarda ve açık deniz devriyelerinde çevikliğiyle öne çıkan, her kaptanın ilk seferine çıktığı hafif ahşap savaş teknesi.'
   },
   {
@@ -211,50 +198,22 @@ export const GEMI_MODELLERI = [
     renkKod: '#f2ca70', kaliteSinif: 3,
     boya: KALYON_MESE_BOYA,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
-    armaDna: {
-      boya: KALYON_MESE_BOYA,
-      glbGovde: {
-        url: '/modeller3d/dev_top_firkateyn_2.glb',
-        hedefBoy: 20.6,
-        donmeY: 0,
-        suY: -2.10,
-        kaymaX: 0.70,
-        enOlcek: 0.86,
-        yukOlcek: 0.88,
-        tema: 'kalyon_mese'
-      },
-      ortakKumas: true, direkTip: '2', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.04, egimDeg: 2
-    },
-    dnaOzet: 'Klasik Meşe Ahşap Gövde · 2 Direk Çift Kat · Çift Flok',
-    aciklama: 'Kalın meşe kaplaması ve çift katlı yelkenleriyle uzun seferlere dayanan, ticaret yollarının ve deniz muharebelerinin sağlam omurgası.'
+    armaDna: { buyukFirkateyn: 'kalyon', boya: KALYON_MESE_BOYA, kat: 2, yelkenOlcek: 0.98, govdeUzunluk: 1.06 },
+    dnaOzet: 'Demir Kuşaklı Meşe Gövde · 2 Direk · Tek Parça Büyük Yelken · Tek Flok',
+    aciklama: 'Kalın meşe kaplaması ve büyük yelkenleriyle uzun seferlere dayanan, ticaret yollarının ve deniz muharebelerinin sağlam omurgası.'
   },
   // <<<ANA_ELIT_BASLANGIC>>>
   {
-    id: 'elit_gemi', ad: 'Fırkateyn', sinif: 'Ağır Savaş Fırkateyni', gerekSv: 1,
+    id: 'elit_gemi', sabitGovde: true, ad: 'Fırkateyn', sinif: 'Ağır Savaş Fırkateyni', gerekSv: 1,
     para: 'inci', fiyat: 2000, maxHp: 1500, zirh: 8, olcek: 1.18, govdeUzunluk: 1.16,
     solKap: 9, sagKap: 9, onKap: 4, toplamKap: 22,
     hizEk: 8, donusEk: 9, hasarC: 1.00, menzilEk: 4,
     renkKod: '#8ceeff', kaliteSinif: 4,
     varsayilanYelken: BEYAZ_PAMUK_SV1,
     boya: FIRKATEYN_CELIK_BOYA,
-    armaDna: {
-      govdeTip: 'volkan_dovme',
-      boya: FIRKATEYN_CELIK_BOYA,
-      glbGovde: {
-        url: '/modeller3d/elit_uzun_amiral.glb',
-        hedefBoy: 24.2,
-        donmeY: 90,
-        suY: -1.68,
-        kaymaX: 0.15,
-        enOlcek: 0.92,
-        yukOlcek: 0.96,
-        tema: 'firkateyn_celik'
-      },
-      ortakKumas: true, direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
-      pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.16
-    },
-    dnaOzet: 'Koyu Meşe Ahşap Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli',
-    aciklama: 'Üç direkli dengeli arması ve koyu meşe gövdesiyle zorlu sulara hükmeden, usta kaptanların ana muharebe gemisi.'
+    armaDna: { buyukFirkateyn: 'firkateyn', boya: FIRKATEYN_CELIK_BOYA, kat: 2, yelkenOlcek: 1.12, govdeUzunluk: 1.16 },
+    dnaOzet: 'Ceviz Ahşap Gövde · 3 Direk · Tek Parça Büyük Yelken · Kıç Yan Yelkeni',
+    aciklama: 'Üç direkli dengeli arması ve ceviz gövdesiyle zorlu sulara hükmeden, usta kaptanların ana muharebe gemisi.'
   },
   // <<<ANA_ELIT_BITIS>>>
   {

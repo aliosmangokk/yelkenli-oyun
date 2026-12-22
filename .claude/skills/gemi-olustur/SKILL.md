@@ -102,6 +102,8 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
    ```
 4. Dokular kendiliğinden webp çıkar (normal kayıpsız, renk ve orm %94). Normal dokusunu sıkıştırma; parıltıyı o taşır.
 
+   - İlk üç geminin sade ahşap takımı `ilkUcKalip.js` içinde (`ilk_uc.py`): döküm namlu, cıvatalı top çemberi, camlı pencere, menteşeli kapı, fener, ahşap/maden şeritleri ve döşenen uzun tahta dokusu (`ilkuc-tahta`).
+
 **Kurallar (her biri yaşanmış hatadan):**
 - Üst-ön kenara 45° **gerçek pah** ver ve cilala. Yalnız dokuya işlenen kenar parıltısı uzakta silinir.
 - Pahın önüne köşe, inci veya halat taşmasın; ışık önce ona çarpar, kenar söner.
@@ -208,6 +210,9 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - **Kaçakçı gemisi (Paladin örneği):** `armaDna` anahtarı `kraliyetKalyonu`, mal kaydı `FILO_KACAKCI_MALLAR` içinde `gemiId` ile. Kaçakçı resmi, listedeki bütün gemilerin portresi hazır olunca çizilir.
 - **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter (Santorini için `santoriniOzel: true`, örnek Sis Hayaleti `sis_hayaleti_amiral`; satış yerleri `tersane.js` → `ozelSatisYeri`); `profil.gemiAl` haritayı denetler, tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
 - **Gemiye özel binme anı:** `client/src/yacumamaAni.js`, bağlantısı `main.js` → `gemiyeBinildi`. Yalnız tersaneden gemiye geçince oynar (açılışta ve stat tazelemede oynamaz). Göstergeler an boyunca söner, çünkü yazı alt barın arkasında kalıyordu; tıklama, Esc veya hasar anı keser.
+- **`olcek` oynanış sayısıdır (ilk üç gemi dersi):** isabet, çarpışma ve can barı ona bağlıdır. Gemi yenilenince `olcek` değiştirilmez; kalıp `1 / olcek` küçük kurulur (`buyukFirkateyn.js` → `ilkUcKalip`), ekrandaki boy onaylanan boy kalır. İpin `uv.x` yarıçapı da aynı oranda küçülür.
+- **İlk üç gemi:** `armaDna.buyukFirkateyn: 'korvet' | 'kalyon' | 'firkateyn'`; ölçüler `ilkUcGemi.js` → `ILK_UC`. Seviyeyle büyüyen üç şey: borda yüksekliği, top boyu, kıç kamarası. Kod resmi ayrı yüklüyorsa market kartı onu da beklemeli (`firkateynDokuHazir`).
+- **Boya:** gövdesi işlenmiş gemi 3 renkli boyayı giymez; `sabitGovde: true` koy, yoksa panelde işe yaramayan renk seçici kalır.
 - Karşılaştırma gerekiyorsa geçici adres anahtarı koy (`?gemi=eski` gibi); onaydan sonra kaldır.
 - Yelken ve boya için `env.gorunumYelkenAyarla`, `yelkenMatBoya`, `gemiBoyaKodu` yollarını kullan.
 
