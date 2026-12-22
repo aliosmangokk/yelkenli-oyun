@@ -198,7 +198,7 @@ export const GEMI_MODELLERI = [
         yukOlcek: 0.84,
         tema: 'korvet_ahsap'
       },
-      direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.02, egimDeg: 0
+      ortakKumas: true, direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'sade', yelkenOlcek: 0.94, kavis: 1.02, egimDeg: 0
     },
     dnaOzet: 'Eskitilmiş Ahşap Gövde · 2 Kısa Direk · Tek Kat Yelken · Tek Flok',
     aciklama: 'Dar boğazlarda ve açık deniz devriyelerinde çevikliğiyle öne çıkan, her kaptanın ilk seferine çıktığı hafif ahşap savaş teknesi.'
@@ -223,7 +223,7 @@ export const GEMI_MODELLERI = [
         yukOlcek: 0.88,
         tema: 'kalyon_mese'
       },
-      direkTip: '2', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.04, egimDeg: 2
+      ortakKumas: true, direkTip: '2', kat: 2, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.04, egimDeg: 2
     },
     dnaOzet: 'Klasik Meşe Ahşap Gövde · 2 Direk Çift Kat · Çift Flok',
     aciklama: 'Kalın meşe kaplaması ve çift katlı yelkenleriyle uzun seferlere dayanan, ticaret yollarının ve deniz muharebelerinin sağlam omurgası.'
@@ -250,7 +250,7 @@ export const GEMI_MODELLERI = [
         yukOlcek: 0.96,
         tema: 'firkateyn_celik'
       },
-      direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
+      ortakKumas: true, direkTip: '3egik', kat: 2, kesim: 'duz', yanKanat: 'yok',
       pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.32, kavis: 0.80, egimDeg: 6, govdeUzunluk: 1.16
     },
     dnaOzet: 'Koyu Meşe Ahşap Gövde · 3 Eğik Direk Çift Kat · Burun Yelkenli',

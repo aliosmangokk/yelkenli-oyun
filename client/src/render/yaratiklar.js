@@ -456,7 +456,7 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
     }
   });
   m.scale.setScalar(model.olcek || 1);
-  const firkateynMat = model.armaDna?.buyukFirkateyn ? firkateynKumasAyir(m) : null;
+  const firkateynMat = (model.armaDna?.buyukFirkateyn || model.armaDna?.ortakKumas) ? firkateynKumasAyir(m) : null;
   const kalyonMat = model.armaDna?.kraliyetKalyonu ? kalyonKumasAyir(m) : null;
   m.userData.firkateynMat = firkateynMat;
   m.userData.kalyonMat = kalyonMat;

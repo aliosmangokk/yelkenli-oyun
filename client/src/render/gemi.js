@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { doku } from './doku.js';
-import { birlestir } from './birlestir.js';
+import { birlestir, yelkenleriBirlestir } from './birlestir.js';
 import { glbNamlulari } from './namlular.js';
 import { dalga } from '../../../shared/sim.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
@@ -10,7 +10,7 @@ import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 import { hazirlikIzle } from '../hazirlik.js';
 import { sharkHazirla, sharkGovdeTak, sharkGovdeTonu, sharkYelkenTak } from './sharkGemi.js';
 import { firkateynGovde, firkateynArma, firkateynGiydir } from './buyukFirkateyn.js';
-import { flamaDalga } from './buyukFirkateynArma.js';
+import { flamaDalga, ortakKumasAl, yelkenAg, ucgenAg } from './buyukFirkateynArma.js';
 import { kalyonGovde, kalyonArma, kalyonYelkenGiydir } from './kraliyetKalyonu.js';
 import { ruzgarGovde, ruzgarArma, ruzgarYelkenGiydir } from './celikRuzgar.js';
 import { kalyonFenerGuncelle } from './kraliyetKalyonuGovde.js';
@@ -1401,6 +1401,8 @@ export function yelkenArmasiYap(opt = {}) {
   const mk = (geo, m, x, y, z, parent = grup) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
 
   const yelkenler = [], ipler = []; let anaTepe = 0, bayrakX = .1;
+  const kumas = opt.ortakKumas ? ortakKumasAl() : null; // Büyük Fırkateyn'in yelken biçimi ve kumaşı
+  const kumasMesh = (geo, ad, rol) => { const o = new THREE.Mesh(geo, kumas[ad]); o.castShadow = true; o.receiveShadow = ad === 'yelken'; Object.assign(o.userData, { rol, kumas: ad }); return o; };
   const dKal = Math.min(1.28, 1 + (yo - 1) * .42);
   const altinUc = tepe !== 'sade';
   const fenerMat = new THREE.MeshStandardMaterial({ color: 0xffe8a8, emissive: 0xffa830, emissiveIntensity: 1.7, roughness: .2 });
@@ -1433,6 +1435,11 @@ export function yelkenArmasiYap(opt = {}) {
     }
   };
   const yelkenEkle = (parent, x, yy, genUst, genAlt, boy, b = .92, sekil = 'duz', zOff = 0, kanatYon = 0) => {
+    if (kumas) {
+      const o = kumasMesh(yelkenAg(genUst, genAlt, boy, genAlt * .24 * kavisC), 'yelken', 'yelken');
+      o.position.set(x, yy, zOff); parent.add(o);
+      return o;
+    }
     const sm = new THREE.Mesh(yelkenGeo(genUst, genAlt, boy, sekil, kanatYon), M.yelken);
     sm.position.set(x, yy, zOff); sm.castShadow = true; sm.receiveShadow = false;
     parent.add(sm);
@@ -1452,6 +1459,11 @@ export function yelkenArmasiYap(opt = {}) {
   };
   // Yüksek çözünürlüklü, 8×8 bölümlü, rüzgârla kavisli ve UV dokulu üçgen flok / ara yelken!
   const ucgen = (a, b, c) => {
+    if (kumas) {
+      const [p0, p1, p2] = [a, b, c].map(p => new THREE.Vector3(...p));
+      grup.add(kumasMesh(ucgenAg(p0, p1, p2, p0.distanceTo(p1) * .10), 'flok', 'yelkenDuz'));
+      return;
+    }
     const N = 8;
     const pos = [], uvs = [], idx = [];
     const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -1775,7 +1787,11 @@ export function yelkenArmasiYap(opt = {}) {
     spPos.setXYZ(i, xP, yP, zP);
   }
   sp.computeVertexNormals();
-  const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk);
+  if (kumas) { // flok dokusunun enine ekseni kenara uzaklıktır: bordür dört kenarda da görünür
+    const suv = sp.attributes.uv;
+    for (let i = 0; i < suv.count; i++) { const u = suv.getX(i), v = suv.getY(i); suv.setX(i, Math.min(1, Math.min(u, 1 - u, v, 1 - v) * 3)); }
+    grup.add(kumasMesh(sp, 'flok', 'yelkenDuz'));
+  } else { const spk = new THREE.Mesh(sp, M.yelkenDuz); spk.castShadow = true; spk.receiveShadow = false; grup.add(spk); }
   // Alt buma sereni + üst eğik gaff sereni (altın uçlu)
   mk(new THREE.CylinderGeometry(.075, .095, randaUz + .3, 7), M.kahve, mz - randaUz / 2, my + 2.8 + randaAltEk, 0).rotation.z = Math.PI / 2 - .14;
   const gaffLen = Math.hypot(randaUz, randaUst * .22);
@@ -1802,14 +1818,15 @@ export function yelkenArmasiYap(opt = {}) {
   bayrakG.computeVertexNormals();
   const bayrak = mk(bayrakG, new THREE.MeshStandardMaterial({ map: bayrakDokusu, side: THREE.DoubleSide, roughness: .62, metalness: .12 }), bayrakX, anaTepe + .24, 0); bayrak.userData.bayrak = true;
   yelkenler.forEach(y => yelkenSisir(y.m.geometry, .95 * y.b * kavisC));
-  birlestir(grup, o => o === bayrak);
+  birlestir(grup, o => o === bayrak || o.userData.kumas);
+  if (kumas && grafikAyarAl().yelkenBirlestir) yelkenleriBirlestir(grup);
   // Yelken etiketi: oyuncu gemileri yelken materyalini sonradan değiştirse de hasar görünümü (V4.2) yelkeni tanısın
   grup.traverse(o => {
     if (!o.isMesh || o.userData.rol) return;
     if (o.material === M.yelken) o.userData.rol = 'yelken';
     else if (o.material === M.yelkenDuz) o.userData.rol = 'yelkenDuz';
   });
-  return { grup, yelkenler, bayrakG, bayrak };
+  return { grup, yelkenler, bayrakG, bayrak, mat: kumas };
 }
 
 // Gerçek 3D directional gölgeler aktif olduğundan sabit leke düzlemi boş grup döndürür (geriye dönük uyumluluk korunur)
@@ -1908,7 +1925,7 @@ export function gemiArmasiDegistir(gemi, opt = {}) {
     gemi.arma.traverse(o => { if (o.geometry && !(paylasimli && o.userData.glbPaylasimli)) o.geometry.dispose(); });
   }
   const yeni = cr ? ruzgarArma(cr) : kk ? kalyonArma(kk) : fk ? firkateynArma(fk) : yelkenArmasiYap({ ...opt, govdeUzunluk: yeniUz, arma: opt.arma || gt?.arma });
-  anaFirkateynMat = fk ? (yeni.mat || null) : null;
+  anaFirkateynMat = fk || opt.ortakKumas ? (yeni.mat || null) : null;
   anaKalyonMat = kk ? (yeni.mat || null) : null;
   anaRuzgarMat = cr ? yeni.mat : null;
   if (anaFirkateynMat && sonAnaYelken) firkateynGiydir(anaFirkateynMat, sonAnaYelken);
