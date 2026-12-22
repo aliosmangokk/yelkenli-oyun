@@ -515,6 +515,13 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     };
   }
 
+  // Özel tasarım geminin standart yelkeni kendi sancağıdır; diğer gemilerde sade keten
+  function standartYelkenUret() {
+    const m = GEMI_MODELLERI.find(x => x.id === profil?.veri?.gemiModeli);
+    const vy = (m?.koleksiyon || m?.kuzeyOzel) ? m.varsayilanYelken : null;
+    return vy ? { ...sadeYelkenUret(), seriId: vy.paketId, ...vy } : sadeYelkenUret();
+  }
+
   // Maks. 80 Top Yuvası (37 Sol + 37 Sağ + 6 Ön; MAX_ON_SLOT = 6 ile 6. ön top kalıcı korunur!) + 1 Tek Aktif Yelken
   const MAX_ON_SLOT = 6;
   let takili = {
@@ -1439,7 +1446,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       const kademeSet = new Set(profil?.veri?.sahipYelkenKademeler || []);
       if (!kademeSet.has(`${paketId}:${idx}`)) return false;
     }
-    const secilen = paketId === '__sade__' ? sadeYelkenUret() : paketYelkenUret(paketId, idx);
+    const secilen = paketId === '__sade__' ? standartYelkenUret() : paketYelkenUret(paketId, idx);
     takili.yelkenler = [secilen];
     aktifGorunumYelken = secilen;
     yelkenTakildi(secilen, !bildir);
@@ -1466,7 +1473,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     const sahipPaketler = OZEL_YELKEN_PAKETLERI.filter(p =>
       FLOAT_KADEMELER.some((_, i) => kademeSet.has(`${p.id}:${i}`))
     );
-    const sadeTakiliMi = !mevcutY?.gorselId || mevcutY?.seriId === 'sade';
+    const sadeTakiliMi = (mevcutY?.gorselId || '') === (standartYelkenUret().gorselId || '');
 
     // Gemim → Yelken: Yalnızca sahip olunan yelkenler görünür (kilitli yelkenler Market'tedir).
     if (!sahipPaketler.length) {
@@ -1600,12 +1607,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
       marketYelkenAc?.();
     }));
     floatVitrinEl.querySelector('#ylk-sade-btn')?.addEventListener('click', () => {
-      takili.yelkenler = [sadeYelkenUret()];
-      kaydet();
-      if (profil?.gemiYelkenKaydet) profil.gemiYelkenKaydet(aktifGemiId(), takili.yelkenler[0]);
-      yelkenTakildi?.(takili.yelkenler);
-      sesTak?.();
-      ciz();
+      paketTak('__sade__', 0, true);
+      floatVitriniCiz();
     });
     floatVitrinEl.querySelectorAll('[data-ylk-paket]').forEach(btn => {
       const pid = btn.dataset.ylkPaket;

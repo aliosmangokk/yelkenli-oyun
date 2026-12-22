@@ -3353,9 +3353,9 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
     aktifMuhur: 'I-6'
   };
   v.ruhKristal = Math.max(v.ruhKristal || 0, 5000);
-  v.gemiModeli = 'sis_hayaleti_amiral';
+  const aktM = GEMI_MODELLERI.find(x => x.id === 'sis_hayaleti_amiral') || GEMI_MODELLERI[0];
+  v.gemiModeli = aktM.id;
   profil.kaydet();
-  const aktM = GEMI_MODELLERI.find(x => x.id === v.gemiModeli) || GEMI_MODELLERI[0];
   oyuncu.sk = skiller.statAl(); // yeni yetenek dağılımı can/hız statlarına hemen yansısın
   gemiModeliUygula(aktM, false);
   oyuncu.hp = oyuncu.maxHp;

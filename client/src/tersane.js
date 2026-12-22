@@ -163,7 +163,9 @@ export function profilKur({ bildir, sesSeviye }) {
       p.guverteler = guverteBonusHesapla(p.guverteler).duzeltilmis;
       p.guverteCanlar = guverteCanlariDuzelt(p.guverteler, ham.guverteCanlar);
       if (typeof p.sahipZipkinSv !== 'number') p.sahipZipkinSv = 1;
-      p.gemiModeli = gemiTasi(p.gemiModeli) || 'korvet';
+      p.gemiModeli = gemiTasi(p.gemiModeli);
+      // Oyundan kaldırılmış gemi kayıtlıysa korvete dön; yoksa takılan yelken olmayan gemiye kaydolur ve geri gelir
+      if (!GEMI_MODELLERI.some(m => m.id === p.gemiModeli)) p.gemiModeli = 'korvet';
       p.kartSistemi = kartSistemiTemizle(ham.kartSistemi);
     }
   } catch {}
