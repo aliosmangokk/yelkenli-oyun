@@ -7,7 +7,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const YUKARI = V(0, 1, 0);
 
 // Rüzgâr dolu dört köşe yelken. Üstten seren altında büzgülü, ortada tok, eteği ortadan kalkık; yüz (+x) pruvaya bakar.
-function yelkenAg(ust, alt, boy, derin) {
+export function yelkenAg(ust, alt, boy, derin) {
   const NU = 26, NV = 16, pos = [], uv = [], renk = [], idx = [];
   for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
     const v = j / NV, u = (i / NU) * 2 - 1, k = Math.abs(u);
@@ -37,7 +37,7 @@ function yelkenAg(ust, alt, boy, derin) {
 }
 
 // Üçgen yelken: p0 cıvadra ucu, p1 direk tepesi, p2 alt arka köşe. uv kenar bordürünü üç kenarda da düzgün taşır.
-function ucgenAg(p0, p1, p2, derin) {
+export function ucgenAg(p0, p1, p2, derin) {
   const N = 14, pos = [], uv = [], idx = [], bas = [];
   const n = p1.clone().sub(p0).cross(p2.clone().sub(p0)).normalize(); if (n.z < 0) n.negate();
   let say = 0;
@@ -58,6 +58,16 @@ function ucgenAg(p0, p1, p2, derin) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
+}
+
+// Korvet, Kalyon ve Fırkateyn'in ortak kumaşı: Büyük Fırkateyn ile aynı malzeme ayarı, `yelkenGiydir` ile giydirilir.
+let ortakKumas = null;
+export function ortakKumasAl() {
+  if (!ortakKumas) {
+    ortakKumas = { yelken: M.yelken.clone(), flok: M.yelkenDuz.clone() };
+    ortakKumas.yelken.vertexColors = true; ortakKumas.yelken.side = THREE.DoubleSide;
+  }
+  return ortakKumas;
 }
 
 export function buyukFirkateynArma(olcu, sec = {}) {
@@ -229,6 +239,6 @@ export function yelkenGiydir(mat, esya) {
   }
   if (k.kirpik) mat.yelken.map = k.kirpik;
   mat.flok.map = k.t; mat.flok.color.setRGB(.74, .74, .75); mat.flok.emissive.set(0x000000); mat.flok.emissiveIntensity = 0; mat.flok.normalMap = null; mat.flok.roughness = .88; mat.flok.metalness = 0; mat.flok.needsUpdate = true;
-  mat.flama.color.setRGB(...k.kumas.map(v => v / 255 * .78));
+  mat.flama?.color.setRGB(...k.kumas.map(v => v / 255 * .78));
   mat.yelken.needsUpdate = true;
 }

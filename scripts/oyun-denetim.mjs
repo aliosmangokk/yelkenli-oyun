@@ -209,7 +209,6 @@ console.log('\n4) Sv.1 → Sv.30 İlerleme, 4 Harita, Görevler & Disk Varlıkla
 
 const { seviyeGerek, OYUN_MAX_SEVIYE } = await import('../shared/sim.js');
 const { HARITALAR } = await import('../shared/haritalar.js');
-const { ILERLEME_KILITLERI } = await import('../shared/ilerleme.js');
 const { haritaNpcTanimlari } = await import('../shared/npcHarita.js');
 const { MAP1_GOREV_SABLON } = await import('../shared/map1Gorevler.js');
 const { KUZEY_GOREV_SABLON } = await import('../shared/kuzeyIcerik.js');
@@ -224,9 +223,11 @@ for (let sv = 1; sv <= OYUN_MAX_SEVIYE; sv++) {
 }
 kontrol(xpOk, `Sv.1 → Sv.${OYUN_MAX_SEVIYE} XP eğrisi monoton ve pozitif`, `Sv.1=${seviyeGerek(1)}, Sv.${OYUN_MAX_SEVIYE}=${seviyeGerek(OYUN_MAX_SEVIYE)}`);
 
-const kilitler = Object.entries(ILERLEME_KILITLERI);
-const kilitOk = kilitler.every(([, v]) => v.sv >= 1 && v.sv <= 10);
-kontrol(kilitOk, `Kademeli özellik kilitleri (Sv.1–Sv.10) geçerli`, `${kilitler.length} özellik`);
+const { elitGemiyeSahipMi } = await import('../shared/ekipman.js');
+const seviyeKilidiYok = ['main', 'tersane', 'limanPanel', 'kralKatiliLonca', 'egitim'].every(d => !oku(`client/src/${d}.js`).includes('ozellikAcikMi('));
+const elitKilitOk = !elitGemiyeSahipMi(['korvet', 'kalyon', 'elit_gemi']) && elitGemiyeSahipMi(['elit_gemi_v2']) &&
+  oku('client/src/tersane.js').includes('if (!elitGemiyeSahipMi(p.sahipGemiler))');
+kontrol(seviyeKilidiYok && elitKilitOk, 'Menülerde seviye kilidi yok; Elit Yelken satın alma Büyük Fırkateyn / özel gemi sahipliğine bağlı');
 
 const haritaIdler = ['map3', 'map2', 'map1', 'ruh'];
 const eksikAdaDosya = [];
@@ -401,9 +402,8 @@ const loncaSrc = oku('client/src/kralKatiliLonca.js');
 kontrol(
   haritaKilitOk &&
   dunyaHarSrc.includes('haritaGirisKontrol(') &&
-  mainSrc.includes('haritaGirisKontrol(') &&
-  loncaSrc.includes("ozellikAcikMi('kral_katili'"),
-  '[M] Dünya Haritası, deniz geçitleri (map1: Kuzey+Sv.6 · ruh: Sv.10) & Kral Katili Loncası (Sv.8) kilitleri aktif'
+  mainSrc.includes('haritaGirisKontrol('),
+  '[M] Dünya Haritası, deniz geçitleri (map1: Kuzey+Sv.6 · ruh: Sv.10) kilitleri aktif'
 );
 
 const tersaneSrc = oku('client/src/tersane.js');
@@ -438,9 +438,8 @@ kontrol(
   htmlSrc.includes('#ganimet-toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:320;') &&
   htmlSrc.includes('body.panel-acik #ganimet-toast{top:8px;z-index:320}') &&
   mainSrc.includes("kralKatiliLonca?.acik || filoPanel?.acik || kaptanProfil?.acik || ayarlarPanel?.classList.contains('acik')") &&
-  egitimSrc.includes('function adimUygunla(') &&
   !eskiMetinVar,
-  'Arayüz katmanı (z-index:320 + baskaPanelAcik), Eğitim Sv.1 kilit atlama & HUD mühimmat yüzdeleri (%6/%8) temiz'
+  'Arayüz katmanı (z-index:320 + baskaPanelAcik) & HUD mühimmat yüzdeleri (%6/%8) temiz'
 );
 
 console.log(`\n=== SONUÇ: ${basarili} GEÇTİ · ${basarisiz} HATA · ${uyari} SIRADAKİ FAZ NOTU ===\n`);

@@ -2,7 +2,6 @@ import { aktifHaritaAl } from '../../shared/sim.js';
 import {
   AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
 } from '../../shared/ekipman.js';
-import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji } from '../../shared/ilerleme.js';
 import { inciTopGorselAl, INCI_TOP_RENK } from './envanter.js';
 import { inciIkonHTML } from './paraIkon.js';
 
@@ -102,7 +101,6 @@ export function limanPanelKur({ marketAc,
   bildir,
   ekonomiGuncelle,
   kuzeyAcikKontrol,
-  zorlaAcikAl = () => false,
   kapatildi
 }) {
   const overlay = document.getElementById('liman-panel-overlay');
@@ -207,29 +205,6 @@ export function limanPanelKur({ marketAc,
     return (sonAkis && sv === sonAkis.hedefSv && (Date.now() - sonAkis.ts <= 1450)) ? ' hedef-parla' : '';
   }
 
-  function noktaKilitGuncelle() {
-    if (!noktalarEl) return;
-    const sv = profil?.veri?.seviye || 1;
-    const zorla = !!zorlaAcikAl?.();
-    noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => {
-      const id = b.dataset.lpKisi;
-      const acikMi = ozellikAcikMi(id, sv, zorla);
-      const gerek = ozellikGerekSeviye(id);
-      b.classList.toggle('kilitli-sv', !acikMi);
-      let roz = b.querySelector('.sv-kilit-rozet');
-      if (!acikMi && gerek > 1) {
-        if (!roz) {
-          roz = document.createElement('span');
-          roz.className = 'sv-kilit-rozet';
-          b.appendChild(roz);
-        }
-        roz.textContent = `🔒 Sv.${gerek}`;
-      } else if (roz) {
-        roz.remove();
-      }
-    });
-  }
-
   function noktalariCiz(hid) {
     if (!noktalarEl) return;
     if (noktaHarita !== hid) {
@@ -243,7 +218,6 @@ export function limanPanelKur({ marketAc,
         </button>`).join('');
       noktalarEl.querySelectorAll('[data-lp-kisi]').forEach(b => b.addEventListener('click', () => kisiSec(b.dataset.lpKisi)));
     }
-    noktaKilitGuncelle();
   }
 
   function gorunumAyarla(yeni) {
@@ -274,12 +248,6 @@ export function limanPanelKur({ marketAc,
   }
 
   function kisiSec(id) {
-    const sv = profil?.veri?.seviye || 1;
-    if (!ozellikAcikMi(id, sv, !!zorlaAcikAl?.())) {
-      bildir?.(kilitMesaji(id, sv), '#ffd27a');
-      sesPanel?.('hata');
-      return;
-    }
     if (id === 'demirci') return kisiSayfasi('demirci', DEMIRCI_KISI);
     // Görev: liman kapanmaz, emir penceresi limanın üstünde açılır; kapanınca liman ekranı yerinde durur
     if (id === 'gorev') { tooltipGizle(); return gorevAc?.({ limandan: true }); }

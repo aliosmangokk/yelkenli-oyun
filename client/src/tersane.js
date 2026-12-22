@@ -1,5 +1,4 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl, OYUN_MAX_SEVIYE } from '../../shared/sim.js';
-import { ozellikAcikMi, ozellikGerekSeviye, kilitMesaji } from '../../shared/ilerleme.js';
 import { HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { KUZEY_GOREV_SABLON, sureBicimle } from '../../shared/kuzeyIcerik.js';
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
@@ -788,7 +787,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null, limandaMi = () => true, zorlaAcikAl = () => false }) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null, limandaMi = () => true}) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
@@ -799,27 +798,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   // Satın alma denizde ve limanda her yerden açıktır
   function limanAlimKontrol() { return true; }
-  function sekmeKilitGuncelle() {
-    const sv = profil?.veri?.seviye || 1;
-    const zorla = !!zorlaAcikAl?.();
-    sekmeler.forEach(b => {
-      const id = b.dataset.sekme;
-      const acikMi = ozellikAcikMi(id, sv, zorla);
-      const gerek = ozellikGerekSeviye(id);
-      b.classList.toggle('kilitli-sv', !acikMi);
-      let roz = b.querySelector('.sv-kilit-rozet');
-      if (!acikMi && gerek > 1) {
-        if (!roz) {
-          roz = document.createElement('span');
-          roz.className = 'sv-kilit-rozet';
-          b.appendChild(roz);
-        }
-        roz.textContent = `🔒 Sv.${gerek}`;
-      } else if (roz) {
-        roz.remove();
-      }
-    });
-  }
   function denizBantEkle() {}
 
   function bakiyeCiz() {
@@ -829,13 +807,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function ciz() {
     bakiyeCiz();
-    sekmeKilitGuncelle();
     if (!icerik) return;
     const v = profil.veri;
-    if (!ozellikAcikMi(sekme, v.seviye || 1, !!zorlaAcikAl?.())) {
-      sekme = 'gemiler';
-      sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
-    }
 
     const hoverEsyalar = new Map();
     const hoverKaydet = (anahtar, esya) => { hoverEsyalar.set(anahtar, esya); return anahtar; };
@@ -1664,11 +1637,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   sekmeler.forEach(b => b.addEventListener('click', () => {
     const hedef = b.dataset.sekme;
-    const sv = profil?.veri?.seviye || 1;
-    if (!ozellikAcikMi(hedef, sv, !!zorlaAcikAl?.())) {
-      bildir?.(kilitMesaji(hedef, sv), '#ffd27a');
-      return;
-    }
     sekme = hedef;
     sekmeler.forEach(x => x.classList.toggle('aktif', x === b));
     ciz();
@@ -1677,9 +1645,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
 
   function acKapa(zorla, acilacakSekme = null) {
     if (acilacakSekme) {
-      const sv = profil?.veri?.seviye || 1;
-      const gecerli = ['gemiler', 'guverte', 'yelken', 'toplar', 'ikmal', 'ihale'].includes(acilacakSekme) ? acilacakSekme : 'gemiler';
-      sekme = ozellikAcikMi(gecerli, sv, !!zorlaAcikAl?.()) ? gecerli : 'gemiler';
+      sekme = ['gemiler', 'guverte', 'yelken', 'toplar', 'ikmal', 'ihale'].includes(acilacakSekme) ? acilacakSekme : 'gemiler';
       sekmeler.forEach(x => x.classList.toggle('aktif', x.dataset.sekme === sekme));
     }
     const hedefAcik = typeof zorla === 'boolean' ? zorla : !acik;
