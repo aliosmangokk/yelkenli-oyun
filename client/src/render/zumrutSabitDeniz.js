@@ -95,7 +95,6 @@ export function zumrutSabitDenizKur(S) {
     uNoise: { value: gurultuDoku },
     uFirinliBaz: { value: firinliBazDoku },
     uV3: { value: grafikProfilAl() === 'v3' ? 1.0 : 0.0 },
-    uYeniKiyi: { value: 0 }, // önizleme: kıyı dalgasını ada gölgelendiricisi çizer, burada yalnız yumuşak sığlık
     ac: { value: Array.from({ length: GPU_ADA }, () => new THREE.Vector2(9e4, 9e4)) },
     ab: { value: Array.from({ length: GPU_ADA }, () => new THREE.Vector3(1, 1, 0)) }
   };
@@ -149,7 +148,7 @@ void main(){
 }`,
     fragmentShader: `uniform float t;uniform vec3 cam;uniform vec3 sun;uniform vec3 kSag;uniform vec3 kYuk;
 uniform vec2 uOyuncu;uniform float uSisBas;uniform float uSisBit;uniform vec3 uSisRenk;
-uniform sampler2D uNoise;uniform sampler2D uFirinliBaz;uniform float uV3;uniform float uYeniKiyi;
+uniform sampler2D uNoise;uniform sampler2D uFirinliBaz;uniform float uV3;
 uniform vec2 ac[${GPU_ADA}];uniform vec3 ab[${GPU_ADA}];
 ${Array.from({ length: GPU_ADA }, (_, i) => `uniform sampler2D mk${i};`).join('')}
 varying vec3 vW;varying vec3 vN;
@@ -217,61 +216,18 @@ void main(){
   col *= .97 + .05 * n3;
 
   // 1) ADAYI DENİZLE BÜTÜNLEŞTİREN ORGANİK EGE SIĞLIĞI & SU ALTI KUM/KAUSTİK GEÇİŞİ
-  if(uYeniKiyi > .5){
-    if(raf>.004){
-      vec2 eu = normalize(kYuk.xz) * 7.0;
-      float mu = 0.0, ma = 0.0;
-      ${Array.from({ length: GPU_ADA }, (_, i) => `mu=max(mu,adaOrnekCift(mk${i},p+eu,p+eu,ac[${i}],ab[${i}]).r);ma=max(ma,adaOrnekCift(mk${i},p-eu,p-eu,ac[${i}],ab[${i}]).r);`).join('')}
-      float sg = smoothstep(.0, .72, raf + (b2 - .5) * .10);
-      col = mix(col, K_SIG, sg * sqrt(sg) * .74 * mix(.22, 1., smoothstep(-.06, .12, mu - ma)));
-    }
-  } else if(raf>.006){
-    vec2 resifRg = texture2D(uNoise, p * (.16 * .0625)).rg;
-    // Dış sınır düz oval değil; akıntı ve resif girintileriyle organik kırılır
-    float organikRaf = clamp(raf + (resifRg.g - 0.5) * 0.24 * smoothstep(0.02, 0.45, raf), 0.0, 1.0);
-    float r1 = pow(max(1e-4, smoothstep(0.01, 0.62, organikRaf)), 1.18);
-    float r2 = smoothstep(0.06, 0.64, kum + (resifRg.r - 0.5) * 0.15);
-
-    vec3 dipKum = K_KUM * (.84 + .30 * resifRg.r) * (.94 + .06 * sin(dot(p, vec2(.33, .21)) + b * 5.));
-    vec3 sigSu = mix(K_SIG, dipKum * K_DIP_TINT, pow(max(1e-4, r2), 1.25) * 0.68);
-    col = mix(col, sigSu, r1 * 0.72);
-    col += K_KAUSTIK * ca * (r1 * 0.34 + r2 * 0.18);
+  if(raf>.004){ // yalnız yumuşak zümrüt sığlık; kıyı dalgasını ada gölgelendiricisi çizer (dunya.js)
+    vec2 eu = normalize(kYuk.xz) * 7.0;
+    float mu = 0.0, ma = 0.0;
+    ${Array.from({ length: GPU_ADA }, (_, i) => `mu=max(mu,adaOrnekCift(mk${i},p+eu,p+eu,ac[${i}],ab[${i}]).r);ma=max(ma,adaOrnekCift(mk${i},p-eu,p-eu,ac[${i}],ab[${i}]).r);`).join('')}
+    float sg = smoothstep(.0, .72, raf + (b2 - .5) * .10);
+    col = mix(col, K_SIG, sg * sqrt(sg) * .74 * mix(.22, 1., smoothstep(-.06, .12, mu - ma)));
   }
 
   // 2) Yumuşak kıyı derinlik gölgesi (adayı suya oturtur, sert çerçeve yapmaz)
   float disGolge = smoothstep(.16, .72, adaGolge) * (1. - smoothstep(.42, .76, kiyi));
   if(disGolge > .005){
     col = mix(col, K_GOLGE_SU, disGolge * 0.17);
-  }
-
-  // 3) DOĞAL RASTGELE GİTGELLİ KIYI DALGALARI VE KÖPÜKLERİ (Kıyıya vurup geri çekilen canlı sörf!)
-  if(kiyi>.014 && uYeniKiyi < .5){
-    vec2 kRg1 = texture2D(uNoise, p * (.11 * .0625)).rg;
-    vec2 kRg2 = texture2D(uNoise, (p * .40 + vec2(t * .09, -t * .05)) * .0625).rg;
-    // Her kıyı noktasında farklı rastgele fazlı gitgel (biri vururken diğeri geri çekilir!)
-    float faz1 = kRg1.r * 6.283 + kRg1.g * 3.14;
-    float gitGel = sin(t * 1.48 + faz1) * 0.062 + sin(t * 0.82 - kRg1.g * 5.2) * 0.032;
-    float kDalga = kiyi + gitGel + (kRg1.g - 0.5) * 0.075;
-
-    // Yalnız bize bakan kıyı: kara ekranda yukarıdaysa ön yüzdür; adanın arkasında köpük yok
-    vec2 ekranUst = normalize(kYuk.xz) * 7.0;
-    float maskeUst = 0.0, maskeAlt = 0.0;
-    ${Array.from({ length: GPU_ADA }, (_, i) => `maskeUst=max(maskeUst,adaOrnekCift(mk${i},p+ekranUst,p+ekranUst,ac[${i}],ab[${i}]).b);maskeAlt=max(maskeAlt,adaOrnekCift(mk${i},p-ekranUst,p-ekranUst,ac[${i}],ab[${i}]).b);`).join('')}
-    float onYuz = smoothstep(0.0, 0.12, maskeUst - maskeAlt);
-
-    // İki katmanlı kırılan dalga köpüğü: dışta geniş nefes alan sörf + içte kayaya/kumsala vuran beyaz köpük
-    float disBant = smoothstep(.04, .18, kDalga) * (1. - smoothstep(.28, .48, kDalga));
-    float icBant  = smoothstep(.24, .40, kDalga) * (1. - smoothstep(.56, .74, kDalga));
-    float kopukDesen = smoothstep(.24, .68, kRg2.r) * (0.48 + 0.52 * kRg2.g);
-    // Dalganın ileri yürüyüp sönümlenmesi (rastgele parçalı ve gitgelli)
-    float dalgaAkis1 = smoothstep(-0.25, 0.95, sin(t * 1.85 - kDalga * 21.0 + kRg1.g * 5.6));
-    float dalgaAkis2 = smoothstep(-0.20, 0.95, cos(t * 1.45 - kDalga * 15.5 + kRg1.r * 4.8));
-    float kopuk1 = disBant * (0.28 + 0.72 * dalgaAkis1) * kopukDesen;
-    float kopuk2 = icBant  * (0.35 + 0.65 * dalgaAkis2) * (0.45 + 0.55 * kopukDesen);
-
-    col = mix(col, K_KOPUK, clamp(kopuk1 * 0.52 + kopuk2 * 0.44, 0.0, 0.68) * onYuz);
-    // Islak kıyı kumu & su altı kaya birleşimi
-    col = mix(col, K_KUM * .88, smoothstep(.46, .72, kiyi) * 0.44);
   }
 
   col += vec3(0.036, 0.033, 0.027) * clamp(vW.y*2.,-1.,1.);
@@ -383,7 +339,6 @@ void main(){
     sisPerde,
     golge,
     firinliBazDoku,
-    yeniKiyi(acik) { U.uYeniKiyi.value = acik ? 1 : 0; },
     gorunurAyarla(acik) {
       deniz.visible = acik;
       sisPerde.visible = acik;

@@ -116,3 +116,12 @@ Kayıt yerleri: `shared/` (`haritalar.js`, `ilerleme.js`, `adaMaskeleri.js`, `ai
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.
+
+## Santorini sürümü: "Çam Denizi · Santorini" (2026-12-23)
+
+Santorini'nin ikinci denizi. Asıl deniz oyunun kendi turkuazıdır (`zumrutSabitDeniz.js` + yeni kıyı); bu sürüm admin panelindeki "Deniz" düğmesi ya da **K** ile açılır (yalnız admin, yalnız map3).
+
+- Ton ve akış: `client/src/render/camDenizi.js` → `CAM_SANTORINI` (koyu zümrüt, akış bize doğru, hafif iki katman + kabarma).
+- Kurulum: `camDeniziKur(S, { santorini: true })` + `tonAyarla(CAM_SANTORINI)`; Niflheim adaları yüklenmez, sığlık ve ön yüz maskesi Santorini adalarından gelir.
+- Kıyı dalgası iki denizde de `dunya.js` ada gölgelendiricisinde; yalnız su renkleri (`ADA_KIYI`) değişir.
+- Kullanıcı tercihleri: sarı güneş tonu yok, dalga "daha doğal" (güçlü değil), akış yönü dalga çizgilerinden okunur.

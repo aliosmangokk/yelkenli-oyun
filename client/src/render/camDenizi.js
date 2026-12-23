@@ -116,20 +116,14 @@ void main(){
   gl_FragColor=vec4(c,m.r);
 }`;
 
-// Koyu zümrüdün akış seçenekleri: aci = ekranda gidiş yönü (90 yukarı, -30 sağ alt; aci2/cizgi2 ikinci dalga katmanı), cizgi = dalga çizgilerinin açısı (yoksa gidişe dik), hiz = hız katsayısı
-export const AKISLAR = [
-  { ad: 'Akış: bize ↓', aci: -80, cizgi: 4, aci2: -102, cizgi2: -6, kabarma: .1, hiz: 1.1, dalga: .43, kirisik: .05 },
-  { ad: 'Akış: sağ alt ↘', aci: -55, cizgi: -30, aci2: -18, cizgi2: -14, kabarma: .15, hiz: .6, dalga: .44, kirisik: .054 },
-  { ad: 'Akış: adaya ↑', aci: 90, hiz: 1, dalga: .42, kirisik: .048 }
-];
-// ÖNİZLEME: Santorini adaları Çam Denizi dokusunda. Sığlık rengi tondan gelir, köpük yalnız bize bakan yüzde
-export const DENIZ_TONLARI = {
-  // mevcut deniz aynen kalır (oyunun kendi Santorini denizi), yalnız ada kıyısı yenilenir
-  kiyi:  { ad: 'Şimdiki deniz + yeni kıyı', mevcut: true, kenar: [.135, .490, .545], etek: [.115, .520, .510] },
-  // sakin: dalga ve parıltı kısık ama düz boya değil → gemiler önde kalır
-  // cam gibi karşılama suyu: şimdiki turkuazla koyu zümrüdün arası, sarı güneş tonu yok
-  zumrut: { ad: 'Koyu zümrüt', koyu: [18, 85, 103], acik: [31, 108, 122], sig: [42, 150, 154], sisSu: [42, 108, 125], sisHava: [128, 172, 190], vurgu: 0xe4f1f4, kostik: .11, parilti: .11, sicak: 0, cam: .34, kenar: [.105, .465, .495], etek: [.085, .435, .450], dalga: .42, kirisik: .048 },
-  sakin: { ad: 'Yeni deniz', koyu: [18, 69, 97], acik: [30, 94, 119], sig: [46, 148, 150], sisSu: [42, 98, 122], sisHava: [128, 168, 190], kostik: .08, parilti: .09, sicak: .016, kenar: [.095, .420, .480], etek: [.075, .400, .410], dalga: .46, kirisik: .058 }
+// Çam Denizi · Santorini (koyu zümrüt): Santorini'nin ikinci denizi, admin düğmesi / K ile açılır.
+// akis: aci = ekranda gidiş yönü (90 yukarı, -90 bize; aci2/cizgi2 ikinci dalga katmanı), cizgi = dalga çizgilerinin açısı, hiz = hız katsayısı
+export const CAM_SANTORINI = {
+  ad: 'Çam Denizi · Santorini',
+  koyu: [18, 85, 103], acik: [31, 108, 122], sig: [42, 150, 154], sisSu: [42, 108, 125], sisHava: [128, 172, 190], vurgu: 0xe4f1f4,
+  kostik: .11, parilti: .11, cam: .34, dalga: .43, kirisik: .05,
+  kenar: [.105, .465, .495], etek: [.085, .435, .450], // ada kıyısının su renkleri (dunya.js ADA_KIYI)
+  akis: { aci: -80, cizgi: 4, aci2: -102, cizgi2: -6, kabarma: .1, hiz: 1.1 }
 };
 // Deniz tarafında yalnız yumuşak zümrüt sığlık kalır; kıyı dalgası ada gölgelendiricisinde
 function kiyiShader(fs) {
@@ -139,7 +133,7 @@ function kiyiShader(fs) {
     if (i < 0 || j < 0) { console.warn('Deniz denemesi: blok bulunamadı →', bas); return; }
     fs = fs.slice(0, i) + yeni + fs.slice(j);
   };
-  d('uniform float t;', 'uniform float t;uniform vec3 uSig;uniform float uSicak;uniform float uCam;');
+  d('uniform float t;', 'uniform float t;uniform vec3 uSig;uniform float uCam;');
   blok('if(raf>.006){', '// 2)', `if(raf>.004){
   vec2 ekranUst=normalize(kYuk.xz)*7.;float mu=0.,ma=0.;
   ${Array.from({ length: 6 }, (_, i) => `mu=max(mu,adaOrnekCift(mk${i},p+ekranUst,p+ekranUst,ac[${i}],ab[${i}]).r);ma=max(ma,adaOrnekCift(mk${i},p-ekranUst,p-ekranUst,ac[${i}],ab[${i}]).r);`).join('')}
@@ -149,16 +143,10 @@ function kiyiShader(fs) {
 }
 `);
   blok('if(kiyi>.015){', 'col+=uKabar', '');
-  // Akdeniz güneşi: ekranın sağından gelen sıcak ışık
-  d('// Radyal ufuk', 'col+=uSicak*vec3(1.,.70,.29)*smoothstep(-380.,580.,dot(p,normalize(kSag.xz)));\n  // Radyal ufuk');
   return fs;
 }
 
-const akisSec = (i) => { const a = AKISLAR[i]; Object.assign(DENIZ_TONLARI.zumrut, { akis: a, dalga: a.dalga, kirisik: a.kirisik }); };
-export function akisSirala() { const i = (AKISLAR.indexOf(DENIZ_TONLARI.zumrut.akis) + 1) % AKISLAR.length; akisSec(i); return AKISLAR[i]; }
-akisSec(0);
-
-export function camDeniziKur(S, { disAdalar = false } = {}) {
+export function camDeniziKur(S, { santorini = false } = {}) {
   const once = S.children.length;
   const deniz = denizKur(S);
   const yeni = S.children.slice(once);
@@ -166,7 +154,7 @@ export function camDeniziKur(S, { disAdalar = false } = {}) {
   const sisMesh = yeni.find(m => m.material?.uniforms?.uVurguRenk);
   const U = denizMesh.material.uniforms;
   Object.assign(U, {
-    uKoyu: { value: KOYU.clone() }, uAcik: { value: ACIK.clone() }, uSig: { value: new THREE.Color() }, uSicak: { value: 0 }, uCam: { value: 0 }, uAkisYon: { value: new THREE.Vector2(0, 1) }, uCizgi: { value: new THREE.Vector2(1, 0) }, uAkisYon2: { value: new THREE.Vector2(0, 1) }, uCizgi2: { value: new THREE.Vector2(1, 0) }, uKabarma: { value: 0 }, uAkisHiz: { value: 0 }, uKostik: { value: .05 }, uKirisik: { value: .12 }, uParilti: { value: .08 },
+    uKoyu: { value: KOYU.clone() }, uAcik: { value: ACIK.clone() }, uSig: { value: new THREE.Color() }, uCam: { value: 0 }, uAkisYon: { value: new THREE.Vector2(0, 1) }, uCizgi: { value: new THREE.Vector2(1, 0) }, uAkisYon2: { value: new THREE.Vector2(0, 1) }, uCizgi2: { value: new THREE.Vector2(1, 0) }, uKabarma: { value: 0 }, uAkisHiz: { value: 0 }, uKostik: { value: .05 }, uKirisik: { value: .12 }, uParilti: { value: .08 },
     uKabar: { value: 0 }, uDalga: { value: 1 }, uDalgaDoku: { value: null },
     // dalga dokusu ekrana hizalı okunur: zemin [x,z] → ekran düzlemi [sağ, yukarı]
     uSag2: { value: new THREE.Vector2(-KAMERA_SAG.x, -KAMERA_SAG.z) }, uYuk2: { value: new THREE.Vector2(KAMERA_YUKARI.x, KAMERA_YUKARI.z) }
@@ -174,7 +162,7 @@ export function camDeniziKur(S, { disAdalar = false } = {}) {
   U.uSisRenk.value.copy(SIS_SU);
   sisMesh.material.uniforms.uRenk.value.copy(SIS_HAVA);
   denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader);
-  if (disAdalar) denizMesh.material.fragmentShader = kiyiShader(denizMesh.material.fragmentShader);
+  if (santorini) denizMesh.material.fragmentShader = kiyiShader(denizMesh.material.fragmentShader);
   deniz.gorunurAyarla(false);
 
   const adaU = {
@@ -200,7 +188,7 @@ export function camDeniziKur(S, { disAdalar = false } = {}) {
     };
     U.uDalgaDoku.value || doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
       .then(t => { if (t) U.uDalgaDoku.value = t; });
-    for (const a of disAdalar ? [] : CAM_ADALAR) {
+    for (const a of santorini ? [] : CAM_ADALAR) {
       Promise.all([
         doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
         doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
@@ -235,7 +223,7 @@ export function camDeniziKur(S, { disAdalar = false } = {}) {
       const r = (hedef, c) => hedef.setRGB(c[0] / 255, c[1] / 255, c[2] / 255);
       r(U.uKoyu.value, t.koyu); r(U.uAcik.value, t.acik); r(U.uSig.value, t.sig); r(arkaplan, t.koyu);
       r(U.uSisRenk.value, t.sisSu); r(sisMesh.material.uniforms.uRenk.value, t.sisHava);
-      U.uKostik.value = t.kostik; U.uParilti.value = t.parilti; U.uSicak.value = t.sicak; U.uCam.value = t.cam || 0;
+      U.uKostik.value = t.kostik; U.uParilti.value = t.parilti;  U.uCam.value = t.cam || 0;
       U.uAkisHiz.value = t.akis?.hiz || 0;
       if (t.akis) {
         const yon = (hedef, derece) => hedef.set(Math.cos(derece * Math.PI / 180), Math.sin(derece * Math.PI / 180));

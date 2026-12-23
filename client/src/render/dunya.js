@@ -10,9 +10,8 @@ import { grafikAyarAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
 export const ADA_GORSEL = haritaBul('map3').adaGorsel;
-// ÖNİZLEME (?deniz=...): Santorini kıyısı Çam Denizi tarifiyle. uDeneme 0 iken çizim bugünküyle aynı
-const DENIZ_DENEME = new URLSearchParams(location.search).has('deniz');
-export const ADA_DENEME = { uDeneme: { value: 0 }, uKenar: { value: new THREE.Vector3(0.095, 0.42, 0.48) }, uEtek: { value: new THREE.Vector3(0.075, 0.40, 0.41) } };
+// Santorini kıyı dalgasının renkleri; deniz değişince (main.js) güncellenir
+export const ADA_KIYI = { uKenar: { value: new THREE.Vector3(0.135, 0.49, 0.545) }, uEtek: { value: new THREE.Vector3(0.115, 0.52, 0.51) } };
 // Kuru kara ızgarasından kıyıya uzaklık dokusu (maske pikseli × 8); tek piksellik benekler sayılmaz
 function mesafeDokusu(kara, w, h) {
   const d = new Float32Array(w * h), px = new Uint8Array(w * h);
@@ -85,12 +84,12 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
       uSantorini: { value: santorini ? 1.0 : 0.0 },
       uRuh: { value: ruh ? 1.0 : 0.0 },
       uT: { value: 0.0 },
-      uKenar: ADA_DENEME.uKenar, uDeneme: ADA_DENEME.uDeneme, uEtek: ADA_DENEME.uEtek,
+      uKenar: ADA_KIYI.uKenar, uEtek: ADA_KIYI.uEtek,
       uMesafe: { value: null }, uMesafeM: { value: 0 }, uUvM: { value: new THREE.Vector2(1, 1) }, uNoise: { value: gurultuDokusuAl() }
     },
     vertexShader: `varying vec2 vUv; varying vec2 vW; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
     fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT; uniform vec3 uKenar; uniform vec3 uEtek;
-uniform float uDeneme; uniform float uMesafeM; uniform sampler2D uMesafe; uniform sampler2D uNoise; uniform vec2 uUvM;
+uniform float uMesafeM; uniform sampler2D uMesafe; uniform sampler2D uNoise; uniform vec2 uUvM;
 varying vec2 vUv;
 varying vec2 vW;
 float rHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -98,8 +97,8 @@ float rHucre(vec2 uv){ vec2 g = uv * vec2(13.0, 8.0); vec2 id = floor(g); vec2 f
 float vnT(vec2 p){ return texture2D(uNoise, p * 0.0625).r; }
 void main(){
   vec4 c = texture2D(uTex, vUv, uMipBias);
-  bool deneme = uDeneme > 0.5 && uMesafeM > 0.0;
-  if (c.a < 0.015 && !deneme) discard;
+  bool yeniKiyi = uMesafeM > 0.0; // yalnız Santorini adalarında kıyı verisi var
+  if (c.a < 0.015 && !yeniKiyi) discard;
   vec3 col = c.rgb;
   float kenarA;
   if (uRuh > 0.5) {
@@ -128,7 +127,7 @@ void main(){
   col = mix(col, uLagun * (0.62 + luma * 0.55), golgeK);
   float aydinK = smoothstep(0.48, 0.92, luma) * 0.07;
   col = mix(col, col * uGunes * 1.02, aydinK);
-  if (deneme) {
+  if (yeniKiyi) {
     float t = uT;
     float dm = texture2D(uMesafe, vUv).r * 31.875 * uMesafeM;          // kıyıya uzaklık (m)
     vec2 yon = dFdy(vUv) / uUvM; yon /= max(length(yon), 1e-7);
@@ -294,7 +293,7 @@ void main(){
         kiyi.flipY = true;
         kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
         kiyi.needsUpdate = true;
-        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: DENIZ_DENEME && aktifHaritaId === 'map3' ? mesafeDokusu(M.kara, M.kw, M.kh) : null };
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: aktifHaritaId === 'map3' ? mesafeDokusu(M.kara, M.kw, M.kh) : null };
         urlDokuCache.set(url, kayit);
       }
       mMesh.material.uniforms.uTex.value = kayit.tex;

@@ -22,7 +22,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, DENIZ_TONLARI, akisSirala } from './render/camDenizi.js';
+import { camDeniziKur, CAM_SANTORINI } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -34,7 +34,7 @@ import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
-import { dunyaKur, ADA_DENEME } from './render/dunya.js';
+import { dunyaKur, ADA_KIYI } from './render/dunya.js';
 import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
 import { bossKorKur } from './render/bossKor.js';
@@ -126,9 +126,9 @@ const ruhDeniz = biyoDenizKur(S);
 ruhDeniz.stilUygula('civit_abis');
 ruhDeniz.gorunurAyarla(false);
 const camDeniz = camDeniziKur(S);
-// ÖNİZLEME: ?harita=map3&deniz=ege → Santorini'de deniz tonlarını düğmeyle karşılaştır
-let denemeTonu = new URLSearchParams(location.search).get('deniz');
-const camSantorini = denemeTonu ? camDeniziKur(S, { disAdalar: true }) : null;
+// Santorini'nin ikinci denizi "Çam Denizi · Santorini" (admin düğmesi / K); ilk geçişte kurulur
+let camSantorini = null, camSantoriniAcik = false;
+const adaMaskeleri = new Map(); // sonradan kurulan deniz adaları tanısın
 const ruhCfgInit = haritaBul('ruh');
 const ruhAdalarYerlesim = (ruhCfgInit?.adalar || []).map(([x, z], idx) => {
   const g = ruhCfgInit.adaGorsel[idx % ruhCfgInit.adaGorsel.length];
@@ -144,7 +144,7 @@ let _sonDenizModu = '';
 function denizHaritaModuUygula(mod) {
   const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : 'varsayilan';
   if (_sonDenizModu === m) {
-    if (m === 'map3' && (!camSantorini || denemeTonu === 'simdiki' || DENIZ_TONLARI[denemeTonu]?.mevcut) && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
+    if (m === 'map3' && !camSantoriniAcik && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
     return;
   }
   _sonDenizModu = m;
@@ -153,56 +153,40 @@ function denizHaritaModuUygula(mod) {
   const camMu = m === 'cam';
   varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu);
   camDeniz.gorunurAyarla(camMu);
-  const deneme = m3 && camSantorini && denemeTonu !== 'simdiki' && !DENIZ_TONLARI[denemeTonu]?.mevcut;
-  santoriniDeniz.gorunurAyarla(m3 && !deneme);
-  camSantorini?.gorunurAyarla(deneme);
+  const cam2 = m3 && camSantoriniAcik;
+  santoriniDeniz.gorunurAyarla(m3 && !cam2);
+  camSantorini?.gorunurAyarla(cam2);
   ruhDeniz.gorunurAyarla(ruhMu);
   ruhAtmosfer.gorunurAyarla(ruhMu);
   ruhAdaRuhu.gorunurAyarla(ruhMu);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : m3 ? (deneme ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
+  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
 }
 denizHaritaModuUygula(aktifHaritaId); // map1/map2 → 'varsayilan'
-if (camSantorini) {
-  const kutu = document.createElement('div');
-  kutu.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:6px;font:600 13px system-ui';
-  const sec = (ton) => {
-    denemeTonu = ton === 'simdiki' || DENIZ_TONLARI[ton] ? ton : 'sakin';
-    const t = DENIZ_TONLARI[denemeTonu];
-    if (t && !t.mevcut) camSantorini.tonAyarla(t);
-    if (t) { ADA_DENEME.uKenar.value.fromArray(t.kenar); ADA_DENEME.uEtek.value.fromArray(t.etek); }
-    santoriniDeniz.yeniKiyi(!!t?.mevcut);
-    ADA_DENEME.uDeneme.value = t ? 1 : 0;
-    _sonDenizModu = ''; denizHaritaModuUygula(aktifHaritaId);
-    for (const b of kutu.children) b.style.background = b.dataset.ton === denemeTonu ? '#b8862f' : '#0c2233';
-  };
-  for (const [ton, ad] of [['simdiki', 'Şimdiki'], ...Object.entries(DENIZ_TONLARI).map(([k, v]) => [k, v.ad])]) {
-    const b = document.createElement('button');
-    b.textContent = ad; b.dataset.ton = ton;
-    b.style.cssText = 'color:#fff;border:1px solid #d8b46a;border-radius:6px;padding:6px 12px;cursor:pointer';
-    b.addEventListener('pointerdown', e => e.stopPropagation());
-    b.addEventListener('click', e => { e.stopPropagation(); sec(ton); b.blur(); });
-    kutu.appendChild(b);
+const simdikiKiyi = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
+function santoriniDeniziDegistir() {
+  camSantoriniAcik = !camSantoriniAcik;
+  if (camSantoriniAcik && !camSantorini) {
+    camSantorini = camDeniziKur(S, { santorini: true });
+    camSantorini.tonAyarla(CAM_SANTORINI);
+    for (const [i, a] of adaMaskeleri) camSantorini.adaMaskesi(i, ...a);
   }
-  const yon = document.createElement('button'); // önizleme: akış seçenekleri arasında gez
-  const yaz = () => { yon.textContent = DENIZ_TONLARI.zumrut.akis.ad; };
-  yon.style.cssText = 'color:#fff;border:1px solid #d8b46a;border-radius:6px;padding:6px 12px;cursor:pointer';
-  yon.addEventListener('pointerdown', e => e.stopPropagation());
-  yon.addEventListener('click', e => { e.stopPropagation(); akisSirala(); yaz(); sec('zumrut'); yon.blur(); });
-  yaz(); kutu.appendChild(yon);
-  document.body.appendChild(kutu);
-  sec(denemeTonu);
+  const kiyi = camSantoriniAcik ? CAM_SANTORINI : simdikiKiyi;
+  ADA_KIYI.uKenar.value.fromArray(kiyi.kenar); ADA_KIYI.uEtek.value.fromArray(kiyi.etek);
+  _sonDenizModu = ''; denizHaritaModuUygula(aktifHaritaId);
 }
 const deniz = {
   adaMaskesi(i, kiyi, x, z, en, boy, ayna) {
     varsayilanDeniz.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
     santoriniDeniz.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
+    adaMaskeleri.set(i, [kiyi, x, z, en, boy, ayna]);
     camSantorini?.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
     ruhDeniz.adaMaskesi(i, kiyi, null, x, z, en, boy, ayna);
   },
   adaMaskesiSil(i) {
     varsayilanDeniz.adaMaskesiSil(i);
     santoriniDeniz.adaMaskesiSil(i);
+    adaMaskeleri.delete(i);
     camSantorini?.adaMaskesiSil(i);
     ruhDeniz.adaMaskesiSil(i);
   },
@@ -213,7 +197,7 @@ const deniz = {
     denizHaritaModuUygula(camMu ? 'cam' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
     if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
-    else if (m3) (camSantorini && denemeTonu !== 'simdiki' && !DENIZ_TONLARI[denemeTonu]?.mevcut ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
+    else if (m3) (camSantoriniAcik ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
     else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
   }
 };
@@ -3432,6 +3416,16 @@ const adminPanel = document.getElementById('admin-panel');
   if (yerel || localStorage.getItem('yelkenliAdmin') === '1') document.getElementById('admin-kutu')?.classList.add('gorunur');
 }
 document.getElementById('admin-toggle')?.addEventListener('click', () => adminPanel?.classList.toggle('acik'));
+const admDeniz = document.getElementById('adm-deniz');
+function adminDenizDegistir() {
+  if (!document.getElementById('admin-kutu')?.classList.contains('gorunur')) return; // yalnız admin
+  if (aktifHaritaId !== 'map3') { ganimetBildir('⚙ Admin: Deniz değişimi yalnız Santorini haritasında.', '#ffe07a'); return; }
+  santoriniDeniziDegistir();
+  const ad = camSantoriniAcik ? CAM_SANTORINI.ad : 'Şimdiki';
+  if (admDeniz) admDeniz.textContent = `🌊 Deniz: ${ad} (K)`;
+  ganimetBildir(`🌊 Admin: Deniz → ${ad}`, '#8ce8ff');
+}
+admDeniz?.addEventListener('click', () => { adminDenizDegistir(); admDeniz.blur(); });
 document.getElementById('adm-fulle')?.addEventListener('click', () => {
   const v = profil.veri;
   v.altin = Math.max(v.altin || 0, 500000);
@@ -4622,6 +4616,7 @@ const girdi = girdiKur(cv, C, {
   tersane: () => { env.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); tersane.acKapa(); },
   skiller: () => { env.acKapa(false); tersane.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); skiller.acKapa(); },
   dunyaHaritasi: () => { if (!girisEkran?.classList.contains('gizli')) return; env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); dunyaAtlas.acKapa(); ses.esyaSec(dunyaAtlas.acik ? 'panel' : 'kapat'); },
+  denizDegistir: () => { if (girisEkran?.classList.contains('gizli')) adminDenizDegistir(); },
   pvpTablo: () => { if (!girisEkran?.classList.contains('gizli')) return; kralKatiliLonca.tabloAcKapa(); ses.esyaSec(kralKatiliLonca.tabloAcik ? 'panel' : 'kapat'); },
   envanterKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas.kapat(); kralKatiliLonca.kapat(); ticaretSistemi?.kapat?.(); filoPanel.kapat(); kaptanProfil.kapat(); },
   sohbetOdak: () => {

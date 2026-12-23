@@ -44,11 +44,13 @@ export function girdiKur(cv, kamera, olaylar) {
     if (e.repeat) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     // Kısayollar (kullanıcı kararı 2026-12-13): yalnız Space (saldırı), C (saldırıyı kes), R (tamir), M (harita), Tab (sıralama).
+    // K (2026-12-23): yalnız admin, Santorini denizini değiştirir.
     // Esc panelleri kapatır, Enter sohbete yazar.
     if (e.code === 'Space') { e.preventDefault(); zemineIsin(); olaylar.otomatikAtes?.(durum.fare.clone()); }
     if (e.code === 'KeyC') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
     if (e.code === 'KeyR') olaylar.tamir();
     if (e.code === 'KeyM') olaylar.dunyaHaritasi?.();
+    if (e.code === 'KeyK' && !e.metaKey && !e.ctrlKey) olaylar.denizDegistir?.();
     if (e.code === 'Tab') { e.preventDefault(); olaylar.pvpTablo?.(); }
     if (e.code === 'Escape') olaylar.envanterKapat();
     if (e.code === 'Enter') { e.preventDefault(); olaylar.sohbetOdak?.(); }
