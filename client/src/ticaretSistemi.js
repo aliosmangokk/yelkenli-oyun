@@ -12,13 +12,19 @@ import {
   batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, ticariItibarBilgi, ticaretVeriTemizle
 } from '../../shared/ticaret.js';
 import { ticaretDunyaKur } from './ticaretDunya.js';
-import { ALTIN_SVG, INCI_SVG } from './paraIkon.js';
+import { ALTIN_SVG, INCI_SVG, paraIkonHTML } from './paraIkon.js';
 
 const paraHTML = (tutar, para = 'altin', isaret = '', ekSinif = '') => {
   const s = Math.round(Number(tutar) || 0).toLocaleString('tr-TR');
   const tur = para === 'inci' ? 'inci' : 'altin';
-  return `<span class="tc-para ${tur}${ekSinif ? ' ' + ekSinif : ''}"><span class="para-ik ${tur}">${tur === 'inci' ? INCI_SVG : ALTIN_SVG}</span><span>${isaret}${s}${tur === 'inci' ? ' İnci' : ' Altın'}</span></span>`;
+  return `<span class="tc-para ${tur}${ekSinif ? ' ' + ekSinif : ''}"><span class="para-ik ${tur}" role="img" aria-label="${tur === 'inci' ? 'İnci' : 'Altın'}">${tur === 'inci' ? INCI_SVG : ALTIN_SVG}</span><span>${isaret}${s}</span></span>`;
 };
+
+// İtibar da altın ve inci gibi kare ikon kutusunda gösterilir
+const itibarIkonHTML = (boyut = 16) => `<span class="para-ik itibar" style="--pi:${boyut}px" role="img" aria-label="İtibar"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 6 6.4.8-4.7 4.4 1.3 6.4L12 16.9l-5.8 3.2 1.3-6.4-4.7-4.4 6.4-.8z" fill="#ffe49a" stroke="#c0453a" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
+
+// Teklif ve muhafız kartlarında altın, itibar, inci aynı ölçülü kutularda alt alta durur
+const odulKutu = (tur, etiket, ikon, deger, sinif = '') => `<span class="tc-kutu ${tur}${sinif ? ' ' + sinif : ''}">${ikon || '<span class="tc-ik-yer"></span>'}<span class="tc-kutu-yazi"><small>${etiket}</small><b>${deger}</b></span></span>`;
 
 const TERAZI_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#f5db98" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M6 20h12M4 8h16"/><path d="M4 8l-2 5h4L4 8zm16 0l-2 5h4l-2-5z" fill="rgba(245,219,152,.22)"/></svg>`;
 const KARGO_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`;
@@ -98,9 +104,9 @@ function stilEkle() {
 .tc-ust-sag{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .tc-itibar-ust-kutu{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 7px;border-radius:6px;background:#050d13;border:1px solid var(--v2-brass-mid,rgba(212,174,104,.55))}
 .tc-arma{width:38px;height:38px;flex-shrink:0}
-.tc-itibar-sol{display:flex;flex-direction:column;gap:2px}
-.tc-itibar-sol span{font:700 10px/1 sans-serif;color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:1.2px}
-.tc-itibar-sol b{font:700 19px/1.15 var(--v1-serif,Georgia,serif);color:#ffe49a;font-variant-numeric:tabular-nums}
+.tc-itibar-sol{display:flex;align-items:center;gap:10px}
+.tc-itibar-sol span{font:700 11px/1 var(--serif);color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:1px}
+.tc-itibar-sol b{font:700 19px/1 var(--serif);color:#ffe49a;font-variant-numeric:tabular-nums}
 .tc-itibar-unvan-ad{font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:var(--v2-ink,#ece3d2);border-left:1px solid var(--v2-brass-dim,rgba(212,174,104,.3));padding-left:12px}
 .tc-kapat{cursor:pointer;width:32px;height:32px;border-radius:6px;border:1px solid var(--v2-brass,rgba(212,174,104,.46));
   background:rgba(8,21,29,.92);color:var(--v2-gold,#f5db98);font:700 14px/1 sans-serif}
@@ -163,7 +169,19 @@ function stilEkle() {
 .tc-talep.doygun{color:#e86f5e}
 .tc-sag{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .tc-yuzde{font:700 14.5px/1 sans-serif;color:#72dba8;font-variant-numeric:tabular-nums}
-.tc-itb{font:700 11px/1 sans-serif;color:var(--v2-gold-dim,#b89a64)}
+.tc-itb{display:inline-flex;align-items:center;gap:5px;font:700 14px/1 var(--serif);color:var(--v2-gold,#f5db98)}
+.tc-kutu{align-self:stretch;display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:4px;text-align:left;background:#050d13;border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22))}
+.tc-ik-yer{width:24px;height:24px;flex-shrink:0}
+.tc-kutu-yazi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
+.tc-kutu-yazi small{font:600 9px/1 var(--serif);color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:.6px}
+.tc-kutu .tc-kutu-yazi b,.tc-alt-blok .tc-kutu-yazi b{margin:0;font:700 15px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc-kutu.kar{background:linear-gradient(180deg,rgba(114,219,168,.16),rgba(114,219,168,.05));border-color:rgba(114,219,168,.42)}
+.tc-kutu.kar small{color:#a9d9c2}
+.tc-kutu.kar .tc-kutu-yazi b{color:var(--v2-ok,#72dba8)}
+.tc-kutu.inci .tc-kutu-yazi b{color:var(--v2-pearl,#7ee4ff)}
+.tc-kutu.bos{opacity:.4}
+.para-ik.itibar{border-color:#c0705f}
+.tc-yuk-ust b{display:inline-flex;align-items:center;gap:5px}
 .tc-para{display:inline-flex;align-items:center;gap:5px;font:700 13px/1 sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tc-para.altin{color:var(--v2-gold,#f5db98)}
 .tc-para.inci{color:var(--v2-pearl,#7ee4ff)}
@@ -196,7 +214,7 @@ function stilEkle() {
 .tc-kbtn:hover{border-color:rgba(212,174,104,.55);background:linear-gradient(180deg,#132b3a,#08151e)}
 .tc-kbtn.aktif{border-color:var(--v2-brass-hi,#e8c67c);background:linear-gradient(180deg,#19394d,#0b1c26);box-shadow:0 0 0 1px rgba(232,198,124,.32)}
 .tc-kbtn.aktif.inci-k{border-color:#7ee4ff;background:linear-gradient(180deg,#123d52,#081e29);box-shadow:0 0 0 1px rgba(126,228,255,.35)}
-.tc-kgorsel{width:100%;height:66px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2);overflow:hidden}
+.tc-kgorsel{width:100%;aspect-ratio:8/5;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2);overflow:hidden}
 .tc-kgorsel img{max-width:100%;max-height:52px;object-fit:contain;display:block}
 .tc-kgorsel img[data-portre]{width:100%;height:100%;max-height:none;object-fit:cover}
 .tc-kbtn.inci-k .tc-kgorsel{background:radial-gradient(circle,rgba(126,228,255,.2),rgba(5,13,19,.6) 76%);border-color:rgba(126,228,255,.28)}
@@ -207,7 +225,9 @@ function stilEkle() {
 .tc-kitb.orta-dusuk{color:#e86f5e}
 /* Alt Özet & Renk Ayrımı (Gider: Kehribar · Net Kâr + Oran: Yeşil) */
 .tc-alt{padding:12px 18px;background:linear-gradient(180deg,#0e212d 0%,#071219 100%);border-top:1px solid var(--v2-brass,rgba(212,174,104,.46));
-  display:flex;align-items:center;justify-content:space-between;gap:14px}
+  display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.tc-alt .tc-alt-blok,.tc-alt #tc-baslat{box-sizing:border-box;width:220px;height:52px;margin:0}
+.tc-alt .tc-alt-blok{display:flex;align-items:center;gap:9px;padding:0 10px}
 .tc-alt-ozet{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tc-alt-blok{padding:7px 12px;border-radius:7px;background:rgba(5,13,19,.86);border:1px solid rgba(212,174,104,.28)}
 .tc-alt-blok.gider{border-color:rgba(242,184,92,.45);background:linear-gradient(180deg,rgba(242,184,92,.09),rgba(5,13,19,.9))}
@@ -215,6 +235,8 @@ function stilEkle() {
 .tc-alt-blok > span{display:block;font:600 10.5px/1.1 sans-serif;color:#9ab0ba;margin-bottom:4px}
 .tc-alt-blok.gider > span{color:#f2c97d}
 .tc-alt-blok.kazanc > span{color:#8ce8bc}
+.tc-alt .tc-alt-blok > span.para-ik{display:inline-flex;margin:0}
+.tc-alt .tc-alt-blok > span.tc-kutu-yazi{display:flex;margin:0}
 .tc-kar-rozet{padding:2px 6px;border-radius:4px;background:rgba(114,219,168,.18);border:1px solid rgba(114,219,168,.45);font:700 11.5px/1 sans-serif;color:#72dba8}
 .tc-cta{cursor:pointer;padding:13px 22px;border-radius:7px;background:var(--v2-cta,linear-gradient(180deg,#9c2c28,#6e1b19 58%,#4c1110));
   border:1px solid var(--v2-brass-hi,#e8c67c);color:#fff5db;font:700 13px/1 var(--v1-serif,Georgia,serif);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
@@ -243,22 +265,21 @@ function stilEkle() {
 .tc-kurukafalar svg{width:100%;height:100%}
 .tc-kurukafalar i.dolu{color:#e8dcc0;filter:drop-shadow(0 0 4px rgba(255,90,60,.9))}
 .tc-kefeler{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tc-kefe{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:11px 12px;border-radius:10px;overflow:hidden}
-.tc-kefe>svg{width:46px;height:46px;align-self:center}
-.tc-kefe.kazan{background:radial-gradient(120% 75% at 50% 0,rgba(255,200,80,.3),transparent 70%),linear-gradient(180deg,#2b1f09,#0a0f10);border:1.5px solid #e2b95a;box-shadow:inset 0 0 22px rgba(255,196,80,.16)}
-.tc-kefe.bat{background:radial-gradient(120% 75% at 50% 0,rgba(220,50,35,.34),transparent 70%),linear-gradient(180deg,#2a0d0c,#08090c);border:1.5px solid #b3362c;animation:tc-nabiz 1.8s ease-in-out infinite}
-.tc-kefe.bat>svg{color:#e8dcc0;filter:drop-shadow(0 0 8px rgba(255,60,40,.75))}
-.tc-kefe h4{margin:0;text-align:center;font:700 16px/1.1 var(--v1-serif,Georgia,serif);color:#ffd979;text-transform:uppercase;letter-spacing:1.2px}
-.tc-kefe.bat h4{color:#ff7a68}
-.tc-kefe strong{text-align:center;font:700 30px/1.05 var(--v1-serif,Georgia,serif);color:#ffe49a;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(255,200,80,.55);padding-bottom:7px;border-bottom:1px solid rgba(212,174,104,.22)}
-.tc-kefe.bat strong{color:#ff6a55;text-shadow:0 0 16px rgba(255,50,35,.6)}
-.tc-kefe strong small{display:block;font:600 10.5px/1.4 sans-serif;color:#b9a77f;text-shadow:none}
-.tc-kefe div{display:flex;justify-content:space-between;gap:6px;font:500 11.5px/1.3 sans-serif;color:#b7c6ce}
-.tc-kefe div b{color:#fff3d2;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tc-carpisma{position:absolute;left:50%;top:14px;width:40px;height:40px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0b1116;border:1.5px solid #d4ae68;box-shadow:0 4px 12px #000}
-.tc-carpisma svg{width:28px;height:28px}
-@keyframes tc-nabiz{0%,100%{box-shadow:inset 0 0 16px rgba(220,50,35,.2),0 0 0 rgba(220,50,35,0)}50%{box-shadow:inset 0 0 30px rgba(220,50,35,.45),0 0 14px rgba(220,50,35,.4)}}
-@media (prefers-reduced-motion:reduce){.tc-kefe.bat{animation:none}}
+.tc-kefe{display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:6px;background:var(--v2-card,#0b1a23);border:1px solid var(--v2-brass,rgba(212,174,104,.46));border-top:2px solid var(--v2-brass-hi,#e8c67c);box-shadow:inset 0 1px 0 rgba(255,234,184,.1)}
+.tc-kefe.bat{border-top-color:var(--v2-danger,#e86f5e)}
+.tc-kefe h4{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:700 11.5px/1 var(--serif);color:var(--v2-gold,#f5db98);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.tc-kefe h4 svg{width:16px;height:16px;flex-shrink:0}
+.tc-kefe.bat h4{color:var(--v2-danger,#e86f5e)}
+.tc-kefe div{display:flex;justify-content:space-between;align-items:center;gap:6px;font:500 11.5px/1.3 sans-serif;color:var(--v2-ink-dim,#9ab0ba)}
+.tc-kefe div b{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc-kefe div:not(.tc-tutar) b{min-width:58px;justify-content:flex-start}
+.tc-kefe.bat div b{color:var(--v2-ink,#ece3d2)}
+.tc-kefe div.tc-tutar{justify-content:flex-start;gap:9px;padding:7px 9px;border-radius:4px;background:#050d13;border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22))}
+.tc-tutar small{display:block;margin-bottom:3px;font:600 9px/1 var(--serif);color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:.55px}
+.tc-tutar strong{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tc-kefe.bat .tc-tutar strong{color:var(--v2-danger,#e86f5e)}
+.tc-carpisma{position:absolute;left:50%;top:3px;width:26px;height:26px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#050d13;border:1px solid var(--v2-brass,rgba(212,174,104,.46))}
+.tc-carpisma svg{width:18px;height:18px}
 .tc-kwrap{position:relative;display:flex}
 .tc-kwrap .tc-kbtn{flex:1;padding-bottom:34px}
 .tc-adet{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:6px;border:1px solid rgba(212,174,104,.45);background:#050d13}
@@ -266,7 +287,8 @@ function stilEkle() {
 .tc-adet button:hover:not(:disabled){background:#1d4a60}
 .tc-adet button:disabled{opacity:.3;cursor:default}
 .tc-adet b{min-width:18px;text-align:center;font:700 13px/1 var(--v1-serif,Georgia,serif);color:#fff3d2}
-.tc-inci-odul,.tc-kefe div.tc-inci-odul b{font:700 11px/1.3 sans-serif;color:#7ee4ff}
+.tc-inci-odul{font:700 11px/1.3 sans-serif;color:#7ee4ff}
+.tc-kefe div.tc-inci-odul b{color:var(--v2-pearl,#7ee4ff)}
 .tc-kalkan{display:flex;gap:2px}
 .tc-kalkan svg{width:13px;height:13px;fill:none;stroke:#6f858f;stroke-width:1.2}
 .tc-kalkan svg.dolu{fill:#f0cc7a;stroke:#f0cc7a}
@@ -815,14 +837,7 @@ export function ticaretSistemiKur({
     const yenileKalanSn = Math.max(0, Math.ceil((sonManuelYenileMs + 45000 - Date.now()) / 1000));
     const kaynakAd = bolge.kaynakAd || HARITALAR[hid]?.limanAd || 'Liman';
     const hb = kargoHizBilgi(seciliYuk, maxS);
-    const bt = batisPaketleriHesapla(seciliYuk);
     const tl = n => n.toLocaleString('tr-TR');
-    const ctaMetin = korInci > 0
-      ? `${cikisAltin.toLocaleString('tr-TR')} Altın + ${korInci} İnci · Mühürle ve Yelken Aç`
-      : korAltin > 0
-        ? `${cikisAltin.toLocaleString('tr-TR')} Altın Öde · Mühürle ve Yelken Aç`
-        : `${cikisAltin.toLocaleString('tr-TR')} Altın Teminat · Mühürle ve Yelken Aç`;
-
     const sf = v.aktifSefer;
     const teslimHazir = sf ? teslimYakinMi(sf) : false;
 
@@ -871,7 +886,7 @@ export function ticaretSistemiKur({
             <div class="tc-aktif-kutu">
               <div>
                 <h3>Aktif Sefer: ${sf.dolu} Sandık ${sf.mal}</h3>
-                <p>Hedef: <b>${sf.hedefAd}</b> · Teminat: ${(sf.teminat || 0).toLocaleString('tr-TR')} Altın · Hız -%${kargoHizBilgi(yavaslatanSlot(sf, maxS), maxS).yavaslamaYuzde}</p>
+                <p>Hedef: <b>${sf.hedefAd}</b> · Teminat: ${paraIkonHTML('altin', 14)} ${(sf.teminat || 0).toLocaleString('tr-TR')} · Hız -%${kargoHizBilgi(yavaslatanSlot(sf, maxS), maxS).yavaslamaYuzde}</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 ${teslimHazir
@@ -907,9 +922,9 @@ export function ticaretSistemiKur({
                   <div class="tc-kart ${i === seciliTeklifIdx ? 'secili' : ''}" data-risk="${t.risk}" data-ti="${i}" title="${t.mal} → ${t.hedefAd} (${t.riskAd})">
                     <div class="tc-ik"><img src="/ticaret-ikon/${t.ikon}.webp" alt="${t.mal}" draggable="false"></div>
                     <div class="tc-kart-ad">${t.mal}</div>
-                    ${paraHTML(Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100)), 'altin', '+', 'kar-yesil')}
-                    <span class="tc-itb">+${t.itibar} İtibar</span>
-                    ${seferInciOdulu(t.risk, seciliYuk) ? `<span class="tc-inci-odul">+${seferInciOdulu(t.risk, seciliYuk)} İnci</span>` : ''}
+                    ${odulKutu('kar', 'Kâr', paraIkonHTML('altin', 24), `+${tl(Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100)))}`)}
+                    ${odulKutu('inci', 'İnci', paraIkonHTML('inci', 24), seferInciOdulu(t.risk, seciliYuk) ? `+${seferInciOdulu(t.risk, seciliYuk)}` : '—', seferInciOdulu(t.risk, seciliYuk) ? '' : 'bos')}
+                    ${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${t.itibar}`)}
                     ${arzTalepDurum(stokAl(t.id)).sinif ? `<div class="tc-pazar"><span class="tc-talep ${arzTalepDurum(stokAl(t.id)).sinif}">${arzTalepDurum(stokAl(t.id)).ad}</span></div>` : ''}
                   </div>`).join('')}
               </div>
@@ -929,7 +944,7 @@ export function ticaretSistemiKur({
                 <div>
                   <div class="tc-yuk-ust">
                     <span>Ambar · ${seciliYuk} / ${maxS} kutu</span>
-                    <b>Yük ${tl(malDegeri)} Altın · <i>Hız -%${hb.yavaslamaYuzde}</i></b>
+                    <b>Yük ${paraIkonHTML('altin', 14)}${tl(malDegeri)} · <i>Hız -%${hb.yavaslamaYuzde}</i></b>
                   </div>
                   <div class="tc-sandiklar">
                     ${Array.from({ length: maxS }, (_, i) => `<button type="button" class="tc-sandik${i < seciliYuk ? ' dolu' : ''}" data-yuk="${i + 1}" aria-label="${i + 1} kutu" aria-pressed="${i < seciliYuk}">${SANDIK_SVG}</button>`).join('')}
@@ -943,20 +958,17 @@ export function ticaretSistemiKur({
                   </div>
                   <div class="tc-kefeler">
                     <div class="tc-kefe kazan">
-                      ${HAZINE_SVG}
-                      <h4>Ganimet Senin</h4>
-                      <strong>+${tl(brutKar)}<small>altın kâr</small></strong>
-                      <div><span>Teminat geri döner</span><b>+${tl(tem.tutar)}</b></div>
-                      <div><span>Nam</span><b>+${itbSecili.itibar} itibar</b></div>
-                      ${inciOdul ? `<div class="tc-inci-odul"><span>İnci primi</span><b>+${inciOdul} inci</b></div>` : ''}
+                      <h4>${HAZINE_SVG}Ganimet Senin</h4>
+                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Kâr</small><strong>+${tl(brutKar)}</strong></span></div>
+                      <div><span>Teminat geri döner</span><b>${paraIkonHTML('altin', 14)}+${tl(tem.tutar)}</b></div>
+                      ${inciOdul ? `<div class="tc-inci-odul"><span>İnci primi</span><b>${paraIkonHTML('inci', 14)}+${inciOdul}</b></div>` : ''}
+                      <div><span>İtibar</span><b>${itibarIkonHTML(14)}+${itbSecili.itibar}</b></div>
                     </div>
                     <span class="tc-carpisma">${KILIC_SVG}</span>
                     <div class="tc-kefe bat">
-                      ${KURUKAFA_SVG}
-                      <h4>Deniz Yutar</h4>
-                      <strong>-${tl(tem.tutar + korAltin)}<small>altın dibe gider${korInci ? ` · ${korInci} inci` : ''}</small></strong>
-                      <div><span>Sefer teminatı</span><b>-${tl(tem.tutar)}</b></div>
-                      <div><span>${bt.sacilan ? 'Korsanlara saçılan' : 'Dibe batan yük'}</span><b>${bt.sacilan || bt.ziyan} kutu</b></div>
+                      <h4>${KURUKAFA_SVG}Deniz Yutar</h4>
+                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Dibe Giden</small><strong>-${tl(tem.tutar + korAltin)}</strong></span></div>
+                      ${korInci ? `<div><span>Muhafız ücreti</span><b>${paraIkonHTML('inci', 14)}-${korInci}</b></div>` : ''}
                     </div>
                   </div>
                 </div>
@@ -969,16 +981,16 @@ export function ticaretSistemiKur({
                       <div class="tc-kgorsel"><img src="/yemin-ikon/deniz_kurdu.webp" alt="Tek Başına" draggable="false"></div>
                       <b>Tek Başına</b>
                       <span class="tc-ksev">Koruma Yok</span>
-                      <span style="font-size:11.5px;color:#9ab0ba;font-weight:700">Ücretsiz</span>
-                      ${KALKAN(0)}<span class="tc-kitb">İtibar +${itbTam.itibar}</span>
+                      ${odulKutu('ucret', 'Ücret', '', 'Ücretsiz')}
+                      ${KALKAN(0)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbTam.itibar}`)}
                     </button>
                     <div class="tc-kwrap">
                     <button type="button" class="tc-kbtn ${seciliKoruma === 'altin' ? 'aktif' : ''}" data-kor="altin">
                       <div class="tc-kgorsel"><img data-portre="kalyon" src="${muhafizResmi('kalyon')}" alt="Altın Muhafızı" draggable="false"></div>
                       <b>${korK.gemiAdet}× Kalyon</b>
                       <span class="tc-ksev">Orta Koruma</span>
-                      ${paraHTML(korK.altin, 'altin')}
-                      ${KALKAN(2)}<span class="tc-kitb dusuk">İtibar +${itbAltin.itibar}</span>
+                      ${odulKutu('ucret', 'Ücret', paraIkonHTML('altin', 24), tl(korK.altin))}
+                      ${KALKAN(2)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbAltin.itibar}`)}
                     </button>
                     ${adetSecici('altin', 'Kalyon')}
                     </div>
@@ -987,8 +999,8 @@ export function ticaretSistemiKur({
                       <div class="tc-kgorsel"><img data-portre="elit_gemi" src="${muhafizResmi('elit_gemi')}" alt="İnci Muhafızı" draggable="false"></div>
                       <b>${korF.gemiAdet}× Fırkateyn</b>
                       <span class="tc-ksev">Ağır Koruma</span>
-                      ${paraHTML(korF.inci, 'inci')}
-                      ${KALKAN(3)}<span class="tc-kitb orta-dusuk">İtibar +${itbInci.itibar}</span>
+                      ${odulKutu('inci', 'Ücret', paraIkonHTML('inci', 24), tl(korF.inci))}
+                      ${KALKAN(3)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbInci.itibar}`)}
                     </button>
                     ${adetSecici('inci', 'Fırkateyn')}
                     </div>
@@ -1002,14 +1014,11 @@ export function ticaretSistemiKur({
         <div class="tc-alt">
           <div class="tc-alt-ozet">
             <div class="tc-alt-blok gider">
-              <span>Şimdi Yatırılacak (Teminat${korAltin || korInci ? ' + Muhafız' : ''})</span>
-              <div style="display:flex;align-items:center;gap:10px">
-                ${paraHTML(cikisAltin, 'altin', '', 'gider-kehribar')}
-                ${korInci > 0 ? paraHTML(korInci, 'inci') : ''}
-              </div>
+              ${paraIkonHTML('altin', 24)}<span class="tc-kutu-yazi"><small>Teminat Miktarı${korAltin || korInci ? ' + Muhafız' : ''}</small><b>${tl(cikisAltin)}</b></span>
+              ${korInci > 0 ? `${paraIkonHTML('inci', 24)}<span class="tc-kutu-yazi"><small>İnci</small><b>${korInci}</b></span>` : ''}
             </div>
           </div>
-          <button type="button" class="tc-cta" id="tc-baslat" ${sf ? 'disabled' : ''}>${ctaMetin}</button>
+          <button type="button" class="tc-cta" id="tc-baslat" ${sf ? 'disabled' : ''}>Kontrat İmzala</button>
         </div>
       </div>
     `;
