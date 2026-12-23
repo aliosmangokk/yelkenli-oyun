@@ -244,6 +244,12 @@ void main(){
     float gitGel = sin(t * 1.48 + faz1) * 0.062 + sin(t * 0.82 - kRg1.g * 5.2) * 0.032;
     float kDalga = kiyi + gitGel + (kRg1.g - 0.5) * 0.075;
 
+    // Yalnız bize bakan kıyı: kara ekranda yukarıdaysa ön yüzdür; adanın arkasında köpük yok
+    vec2 ekranUst = normalize(kYuk.xz) * 7.0;
+    float maskeUst = 0.0, maskeAlt = 0.0;
+    ${Array.from({ length: GPU_ADA }, (_, i) => `maskeUst=max(maskeUst,adaOrnekCift(mk${i},p+ekranUst,p+ekranUst,ac[${i}],ab[${i}]).b);maskeAlt=max(maskeAlt,adaOrnekCift(mk${i},p-ekranUst,p-ekranUst,ac[${i}],ab[${i}]).b);`).join('')}
+    float onYuz = smoothstep(0.0, 0.12, maskeUst - maskeAlt);
+
     // İki katmanlı kırılan dalga köpüğü: dışta geniş nefes alan sörf + içte kayaya/kumsala vuran beyaz köpük
     float disBant = smoothstep(.04, .18, kDalga) * (1. - smoothstep(.28, .48, kDalga));
     float icBant  = smoothstep(.24, .40, kDalga) * (1. - smoothstep(.56, .74, kDalga));
@@ -254,7 +260,7 @@ void main(){
     float kopuk1 = disBant * (0.28 + 0.72 * dalgaAkis1) * kopukDesen;
     float kopuk2 = icBant  * (0.35 + 0.65 * dalgaAkis2) * (0.45 + 0.55 * kopukDesen);
 
-    col = mix(col, K_KOPUK, clamp(kopuk1 * 0.52 + kopuk2 * 0.44, 0.0, 0.68));
+    col = mix(col, K_KOPUK, clamp(kopuk1 * 0.52 + kopuk2 * 0.44, 0.0, 0.68) * onYuz);
     // Islak kıyı kumu & su altı kaya birleşimi
     col = mix(col, K_KUM * .88, smoothstep(.46, .72, kiyi) * 0.44);
   }

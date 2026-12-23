@@ -112,6 +112,10 @@ void main(){
     float beyazKopuk = smoothstep(0.60, 0.84, luma) * (1.0 - smoothstep(0.08, 0.24, doygunluk));
     float suKarakter = smoothstep(0.015, 0.13, col.b - col.r) * smoothstep(-0.01, 0.09, col.g - col.r) * (1.0 - beyazKopuk);
     float yariSaydam = 1.0 - smoothstep(0.45, 0.96, c.a);
+    // Bize bakan yüz: ekranda yukarı çıkınca kara (alfa) artıyorsa ön kıyı, azalıyorsa adanın arkası
+    vec2 yukari = dFdy(vUv);
+    yukari *= 0.03 / max(length(yukari), 1e-7);
+    float onYuz = smoothstep(-0.02, 0.14, texture2D(uTex, vUv + yukari, 2.0).a - texture2D(uTex, vUv - yukari, 2.0).a);
     float boyaliSu = yariSaydam * suKarakter;
 
     // Kıyıdaki su altı sığlık rengini Zümrüt-Safir sığlığına tam eşle (sert sınır yok!)
@@ -120,17 +124,21 @@ void main(){
 
     // Rastgele gitgelli dalga yalaması: denizden gelen köpükler adanın ıslak kıyı kenarına vurup geri çekilir!
     float faz = sin(vW.x * 0.11 + vW.y * 0.09) * 3.1 + cos(vW.x * 0.17 - vW.y * 0.14) * 2.4;
-    float gitGel = sin(uT * 1.48 + faz) * 0.11 + sin(uT * 0.85 - faz * 0.7) * 0.05;
+    float gitGel = (sin(uT * 1.48 + faz) * 0.11 + sin(uT * 0.85 - faz * 0.7) * 0.05) * onYuz;
     float kiyiHatti = smoothstep(0.16, 0.52, c.a + gitGel) * (1.0 - smoothstep(0.58, 0.86, c.a + gitGel * 0.6));
     float kopukKirik = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(vW.x * 0.42 + vW.y * 0.36 + uT * 0.6) * cos(vW.x * 0.29 - vW.y * 0.48 - uT * 0.5));
     float canliKopuk = kiyiHatti * kopukKirik * smoothstep(-0.15, 0.85, sin(uT * 1.75 + faz * 1.2)) * (0.45 + 0.55 * suKarakter);
+    canliKopuk *= onYuz;
     col = mix(col, vec3(0.92, 0.965, 0.975), clamp(canliKopuk * 0.55, 0.0, 0.52));
+    // Arka yüzde resme boyalı köpük ve sığlık halesi silinir: kıyı net biter
+    float arkaSil = (1.0 - onYuz) * yariSaydam * max(beyazKopuk, suKarakter);
 
     float aHam = clamp(c.a + gitGel * 0.45 * yariSaydam, 0.0, 1.0);
     kenarA = smoothstep(0.03, 0.82, aHam);
     kenarA = pow(max(1e-4, kenarA), 1.0 + suKarakter * 1.45 * yariSaydam);
     kenarA = max(kenarA, smoothstep(0.14, 0.62, c.a) * beyazKopuk * 0.78);
     kenarA = max(kenarA, canliKopuk * 0.55);
+    kenarA *= 1.0 - arkaSil * 0.92;
   } else {
     kenarA = smoothstep(0.02, 0.42, c.a);
     float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.47;
