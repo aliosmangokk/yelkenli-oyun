@@ -505,6 +505,19 @@ export function sesKur() {
       if (!hazir('ruzgar', .25)) return; const t = ctx.currentTime;
       gurultu_(ana, t, { buf: koyuGurultu, tip: 'bandpass', fr: 380, frBitis: 920, q: .9, tepe: .45, a: .08, sure: .65, hiz: .85 });
     },
+    // Ticari itibar kaybı: iki kalp atışı gibi davul, üstüne yarım ses çatışan pes boru (gergin ama kısa)
+    itibarKaybi() {
+      if (!hazir('itibarKaybi', 1)) return; const t = ctx.currentTime;
+      [0, .24].forEach((g, i) => yumruk(efektGain, t + g, { fr: 110, frBitis: 36, tepe: i ? .75 : .95, sure: .16 }));
+      [146.8, 155.6].forEach(fr => {
+        const o = ctx.createOscillator(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(fr, t + .42); o.frequency.exponentialRampToValueAtTime(fr * .84, t + 1.7);
+        const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1100, t + .42); f.frequency.exponentialRampToValueAtTime(260, t + 1.7);
+        const g = ctx.createGain(); zarf(g, t + .42, .09, .13, 1.35);
+        o.connect(f); f.connect(g); g.connect(efektGain); o.start(t + .42); o.stop(t + 1.85);
+      });
+      gurultu_(efektGain, t + .42, { buf: koyuGurultu, tip: 'bandpass', fr: 420, frBitis: 140, q: 1.4, tepe: .3, a: .25, sure: 1.3, hiz: .6 });
+    },
     // Görev tamamlandı: kalem çizgisi → 1.10 sn'de "ZANK" mühür darbesi (örs + çelik mühür + tunç kayıtları; görev kartıyla eşzamanlı)
     gorevTamam() {
       if (!gorevBuf || !hazir('gorevTamam', .4)) return;

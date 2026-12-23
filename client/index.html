@@ -1693,9 +1693,16 @@ input[type="text"],textarea{cursor:text !important}
   border:1.5px solid #c9a662;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78);
   transition:opacity .25s,transform .25s}
 #ganimet-toast.goster{opacity:1;transform:translateX(-50%) translateY(0)}
+#itibar-toast{position:fixed;top:156px;left:50%;transform:translateX(-50%);opacity:0;pointer-events:none;z-index:321;white-space:nowrap;zoom:var(--ui-olcek);
+  padding:8px 18px;border-radius:2px;font:700 13px/1.2 var(--serif);letter-spacing:.4px;color:#ffd9cf;
+  background:linear-gradient(180deg,#3a1712,#170806);border:1.5px solid #ff7866;outline:1.5px solid #0b0907;box-shadow:0 10px 28px rgba(0,0,0,.78)}
+#itibar-toast.goster{opacity:1;animation:itibar-sars .5s ease-in-out,itibar-nabiz .8s ease-in-out .5s 4}
+@keyframes itibar-sars{0%{margin-left:0;scale:1.25}20%{margin-left:-9px}40%{margin-left:8px}60%{margin-left:-5px}80%{margin-left:3px}100%{margin-left:0;scale:1}}
+@keyframes itibar-nabiz{50%{box-shadow:0 0 22px 4px rgba(255,90,66,.75)}}
 /* Pencere açıkken: dünya hasar yazıları gizli, bildirim pencerenin üstünde en üst şeritte */
 body.panel-acik #hasar-katman,body.panel-acik #kritik-flas{visibility:hidden}
 body.panel-acik #ganimet-toast{top:8px;z-index:320}
+body.panel-acik #itibar-toast{top:72px}
 /* ---- TAB Canlı Skor Tablosu & Sunucu Şöhreti ---- */
 #skor-tablo{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
   background:rgba(4,7,11,.72);backdrop-filter:none;pointer-events:none}

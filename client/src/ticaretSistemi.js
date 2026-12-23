@@ -657,6 +657,25 @@ export function ticaretSistemiKur({
   }
 
   // Acil kaçış: gemideki tüm malları denize at → anında tam hıza dön (teminat yanar, maks 3 büyük kutu denize düşer)
+  // Başarısız sefer, teslimde kazanılacak kadar itibar götürür (denizden toplanan ganimet görev sayılmaz)
+  let itibarToast = null, itibarToastZaman = 0;
+  function itibarKaybet(v, sf, sebep) {
+    if (!sf || sf.ganimetMi) return;
+    const kayip = Math.min(v.itibar || 0, sf.itibarOdul || 6);
+    if (kayip <= 0) return;
+    v.itibar -= kayip;
+    profil.kaydet();
+    // Kral Katili kaybı gibi bildirim; aynı anda çıkabildikleri için ayrı kutuda, onun altında
+    itibarToast ||= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'itibar-toast' }));
+    itibarToast.textContent = `⚖ ${sebep}: -${kayip.toLocaleString('tr-TR')} Ticari İtibar kaybedildi!`;
+    itibarToast.classList.remove('goster');
+    void itibarToast.offsetWidth; // animasyon baştan oynasın
+    itibarToast.classList.add('goster');
+    clearTimeout(itibarToastZaman);
+    itibarToastZaman = setTimeout(() => itibarToast.classList.remove('goster'), 4600);
+    ses?.itibarKaybi?.();
+  }
+
   function mallariDenizeAt() {
     const v = veriAl();
     const sf = v.aktifSefer;
@@ -666,6 +685,7 @@ export function ticaretSistemiKur({
     const bt = batisPaketleriHesapla(sf.dolu);
     const yananTeminat = sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar;
     const toplamSlot = sf.dolu;
+    itibarKaybet(v, sf, 'Mallar Ziyan Oldu');
     v.aktifSefer = null;
     profil.kaydet();
     hizVeGemiSenkronla();
@@ -1047,6 +1067,7 @@ export function ticaretSistemiKur({
     pencere.querySelector('#tc-modal-iptal')?.addEventListener('click', () => {
         const iade = Math.round((sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar) * 0.5);
       profil.veri.altin = Math.round((profil.veri.altin || 0) + iade);
+      itibarKaybet(v, sf, 'Sefer İptali');
       v.aktifSefer = null;
       profil.kaydet();
       hizVeGemiSenkronla();
@@ -1119,6 +1140,7 @@ export function ticaretSistemiKur({
     const bt = batisPaketleriHesapla(sf.dolu);
     const yananTeminat = sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar;
     const toplamSlot = sf.dolu;
+    itibarKaybet(v, sf, 'Kervan Battı');
     v.aktifSefer = null;
     profil.kaydet();
     hizVeGemiSenkronla();
