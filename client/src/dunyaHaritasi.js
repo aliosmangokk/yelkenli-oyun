@@ -37,11 +37,11 @@ const ATLAS_DURAKLAR = [
     hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında iki kadim korsan hanedanının bitmeyen hakimiyet savaşı.'
   },
   {
-    id: 'map4', roma: 'IV. Durak', kisa: 'IV', ad: 'Kızıldeniz & Baharat', alt: 'Yakut Kanyonlar & Simya',
-    hazir: false, x: 56.0, y: 42.0,
-    liman: 'Petra Baharat Limanı', filo: 'Tüccar Prens Dhow Filosu',
-    boss: 'Kızıl Serap Amirali',
-    hikaye: 'Kızıl kumtaşı kemerlerin gölgesinde baharat kervanları ve simyacıların zehirli suları. Yakında keşfe açılacak.'
+    id: 'cam', roma: 'IV. Durak', kisa: 'IV', ad: 'Niflheim Fiyordu', alt: 'Sisli Kuzey Diyarı & Zümrüt Lagün',
+    hazir: true, x: 73.8, y: 27.0,
+    liman: 'Niflheim Limanı', filo: 'Henüz devriye yok',
+    boss: '—',
+    hikaye: 'Sisli, soğuk kuzey diyarı. Koyu petrol sularda çamlı sarp adalar, şelaleler ve zümrüt bir lagün.'
   }
 ];
 
@@ -57,7 +57,7 @@ const ATLAS_RUH = {
 const ATLAS_YAYLAR = [
   ['map3', 'map2', 24.0, 40.5],
   ['map2', 'map1', 46.5, 52.0],
-  ['map1', 'map4', 50.5, 60.5]
+  ['map1', 'cam', 62.0, 52.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

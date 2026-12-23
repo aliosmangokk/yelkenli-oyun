@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Pişirici için küçük yerel sunucu: depo kökünü sunar, /yaz ile yalnız Çam dosyalarını yazar.
+Depo kökünden: python3 .claude/skills/cam-denizi/sunucu.py  →  http://127.0.0.1:5199/.claude/skills/cam-denizi/pisir.html"""
+import http.server, os, re, urllib.parse
+
+KOK = os.getcwd()
+IZIN = re.compile(r'^(client/public/cam/[a-z0-9_]+\.webp|shared/camYerlesim\.js|shared/adaMaskeleriCam\.js)$')
+
+
+class Isleyici(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.webp': 'image/webp'}
+
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        yol = urllib.parse.parse_qs(u.query).get('yol', [''])[0]
+        if u.path != '/yaz' or not IZIN.match(yol):
+            self.send_error(403)
+            return
+        hedef = os.path.join(KOK, yol)
+        os.makedirs(os.path.dirname(hedef), exist_ok=True)
+        with open(hedef, 'wb') as f:
+            f.write(self.rfile.read(int(self.headers['Content-Length'])))
+        self.send_response(200)
+        self.end_headers()
+
+
+http.server.ThreadingHTTPServer(('127.0.0.1', 5199), Isleyici).serve_forever()

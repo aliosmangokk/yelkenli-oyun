@@ -6,7 +6,7 @@ import {
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
-import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
@@ -22,6 +22,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
+import { camDeniziKur } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -101,7 +102,7 @@ const agDurumEl = document.getElementById('ag-durum');
 
 const urlParams = new URLSearchParams(location.search);
 const _hParam = urlParams.get('harita');
-const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh') ? _hParam : null;
+const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh' || _hParam === 'cam') ? _hParam : null;
 const testKuzeyAcik = urlParams.get('kuzeyAcik') === '1' || testHaritaParam === 'map2' || urlParams.has('olay');
 const testOlayParam = urlParams.get('olay') || '';
 let aktifHaritaId = testHaritaParam || 'map3';
@@ -124,6 +125,7 @@ const santoriniDeniz = zumrutSabitDenizKur(S);
 const ruhDeniz = biyoDenizKur(S);
 ruhDeniz.stilUygula('civit_abis');
 ruhDeniz.gorunurAyarla(false);
+const camDeniz = camDeniziKur(S);
 const ruhCfgInit = haritaBul('ruh');
 const ruhAdalarYerlesim = (ruhCfgInit?.adalar || []).map(([x, z], idx) => {
   const g = ruhCfgInit.adaGorsel[idx % ruhCfgInit.adaGorsel.length];
@@ -137,7 +139,7 @@ ruhAtmosfer.gorunurAyarla(false);
 ruhAdaRuhu.gorunurAyarla(false);
 let _sonDenizModu = '';
 function denizHaritaModuUygula(mod) {
-  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : 'varsayilan';
+  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : 'varsayilan';
   if (_sonDenizModu === m) {
     if (m === 'map3' && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
     return;
@@ -145,15 +147,17 @@ function denizHaritaModuUygula(mod) {
   _sonDenizModu = m;
   const m3 = m === 'map3';
   const ruhMu = m === 'ruh';
-  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu);
+  const camMu = m === 'cam';
+  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu);
+  camDeniz.gorunurAyarla(camMu);
   santoriniDeniz.gorunurAyarla(m3);
   ruhDeniz.gorunurAyarla(ruhMu);
   ruhAtmosfer.gorunurAyarla(ruhMu);
   ruhAdaRuhu.gorunurAyarla(ruhMu);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = m3 ? ZUMRUT_SABIT_ARKAPLAN : SIS;
+  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : m3 ? ZUMRUT_SABIT_ARKAPLAN : SIS;
 }
-denizHaritaModuUygula(aktifHaritaId === 'map3' ? 'map3' : aktifHaritaId === 'ruh' ? 'ruh' : 'varsayilan');
+denizHaritaModuUygula(aktifHaritaId); // map1/map2 → 'varsayilan'
 const deniz = {
   adaMaskesi(i, kiyi, x, z, en, boy, ayna) {
     varsayilanDeniz.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
@@ -168,8 +172,10 @@ const deniz = {
   guncelle(t, kamera, x, z, sisBas, sisBit, ortam) {
     const m3 = !!(ortam && ortam.map3Mi);
     const ruhMu = !!(ortam && ortam.ruhMu);
-    denizHaritaModuUygula(ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
-    if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
+    const camMu = !!(ortam && ortam.camMu);
+    denizHaritaModuUygula(camMu ? 'cam' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
+    if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+    else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
     else if (m3) santoriniDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
   }
@@ -526,7 +532,7 @@ function bossSayacUiGuncelle() {
     }
   }
   if (!bossSayacEl) return;
-  bossSayacEl.style.display = (ruhMu || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
+  bossSayacEl.style.display = (ruhMu || aktifHaritaId === 'cam' || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
   bossSayacEl.classList.toggle('aktif', aktif);
   if (aktif) {
     const etiket = canliBoss.id === RUH_BOSS_REF.id
@@ -3168,15 +3174,16 @@ function haritaHudGuncelle(hid) {
   const map2 = hid === 'map2';
   const map3 = hid === 'map3';
   const ruh = hid === 'ruh';
-  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Batık İmparatorluk';
+  const cam = hid === 'cam';
+  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam) ? 'none' : 'flex';
+  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Batık İmparatorluk';
 }
 haritaHudGuncelle(aktifHaritaId);
 
 // ---- [M] Büyük Dünya Haritası, İlk Giriş Hikâye Penceresi & Harita Geçiş Motoru ----
 let dunyaAtlas = null;
 function haritaGecis(hedefHaritaId) {
-  const yeniId = hedefHaritaId === 'map1' ? 'map1' : hedefHaritaId === 'map2' ? 'map2' : hedefHaritaId === 'ruh' ? 'ruh' : 'map3';
+  const yeniId = gecerliHaritaId(hedefHaritaId);
   if (yeniId === aktifHaritaId) return;
   const giris = haritaGirisKontrol(yeniId, {
     seviye: profil.veri.seviye || 1,
@@ -3221,7 +3228,7 @@ function haritaGecis(hedefHaritaId) {
   sunucuBen.hazir = false;
   fx.kurdeleGizle(oyuncu);
   ana.grup.position.set(oyuncu.x, 0, oyuncu.z);
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik, 10, 0, 0, 0, 0);
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * kameraCarpani(), 10, 0, 0, 0, 0);
   if (limanBtn) limanBtn.textContent = `⚓ ${hCfg.limanAd} & Mağaza`;
 
   // Eski haritanın tüm NPC, uzak oyuncu, sandık, fıçı, havadaki gülle, salvo ve sinema zamanlayıcılarını sıfır sızıntıyla temizle
@@ -3281,6 +3288,8 @@ function haritaGecis(hedefHaritaId) {
     if (!profil.veri.kuzeyGirisGoruldu) setTimeout(() => dunyaAtlas?.hikayeAc(false), 650);
   } else if (aktifHaritaId === 'map3') {
     ganimetBildir('🏛️ 1. DURAK: Adalar Denizi\'ne döndün · Santorini Limanı', '#9cf2ff');
+  } else if (aktifHaritaId === 'cam') {
+    ganimetBildir('🌫️ 4. DURAK: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
@@ -4251,6 +4260,8 @@ function aaaCanHudGuncelle(dt) {
 const UZAK = 270, YAKIN = 120;
 const wrapEl = document.getElementById('wrap');
 let hedef = null, yakinlik = UZAK;
+// Haritaya özel kamera uzaklığı (yakın/uzak seçimi ve tekerlek aynı oranda ölçeklenir)
+const kameraCarpani = () => haritaBul(aktifHaritaId).kameraUzaklik || 1;
 let isaretP = null, isaretDusman = null;
 let ustundekiDusman = null, otoSaldiriHedef = null, otoSaldiriRotaZaman = 0, otoSaldiriAtisZaman = 0;
 const nisanP = new THREE.Vector3(), otoHedefP = new THREE.Vector3();
@@ -5791,7 +5802,8 @@ function adim(dt) {
   const map3Mi = aktifHaritaId === 'map3';
   const ruhMu = aktifHaritaId === 'ruh';
   const tipiDaralt = (map2Mi && tipiAktif);
-  const amazonSis = (!map2Mi && !ruhMu && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
+  const camMu = aktifHaritaId === 'cam';
+  const amazonSis = (!map2Mi && !ruhMu && !camMu && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
   const hedefSisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
@@ -5804,8 +5816,8 @@ function adim(dt) {
     sisBasYum += (hedefSisBas - sisBasYum) * sisYumK;
     sisBitYum += (hedefSisBit - sisBitYum) * sisYumK;
   }
-  const sisBas = sisBasYum;
-  const sisBit = sisBitYum;
+  const sisBas = sisBasYum * kameraCarpani(); // uzak kamerada sis de aynı ekran yerinde kalır
+  const sisBit = sisBitYum * kameraCarpani();
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const aoiGorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
@@ -6423,12 +6435,12 @@ function adim(dt) {
       if (!yaniyor && kor.guc < .01) { kor.birak(); amaYananlar.delete(d); }
     }
   }
-  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
   const binmeYakin = binmeAni ? 1 - .5 * binmeAni.guncelle(dt) : 1;
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * binmeYakin, dt, 0, 0, kamVx, kamVz);
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * kameraCarpani() * binmeYakin, dt, 0, 0, kamVx, kamVz);
   const _ptHud0 = performance.now();
   _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);

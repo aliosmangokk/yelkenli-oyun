@@ -174,7 +174,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   const hid = haritaId || aktifHaritaAl();
   const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
     const dMerkez = Math.hypot(x, z);
@@ -186,6 +186,9 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   if (hid === 'map3') {
     const dMerkez = Math.hypot(x, z);
     return { tip: 'acik', ad: 'Adalar Denizi · Santorini', altAd: 'Zümrüt-Safir Sular · PvP Serbest', renkHex: '#f4ecdc', aile: null, mesafe: dMerkez };
+  }
+  if (hid === 'cam') {
+    return { tip: 'acik', ad: 'Niflheim Fiyordu', altAd: 'Petrol Sular · PvP Serbest', renkHex: '#7fe0cf', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'ruh') {
     const dMerkez = Math.hypot(x, z);

@@ -1,7 +1,7 @@
 import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
 import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
-import { haritaBul } from '../../shared/haritalar.js';
+import { haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
 import { adaKucukAl } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
 
@@ -43,7 +43,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
   let aktifHaritaId = aktifHaritaAl();
   let adaImg = [];
   function adaGorselYukle(hid) {
-    aktifHaritaId = hid === 'map1' ? 'map1' : hid === 'map2' ? 'map2' : hid === 'ruh' ? 'ruh' : 'map3';
+    aktifHaritaId = gecerliHaritaId(hid);
     const hCfg = haritaBul(aktifHaritaId);
     YARICAP = hCfg.yaricap;
     const liste = adaImg = hCfg.adalar.map(() => null);
@@ -65,6 +65,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#185b70'); bg.addColorStop(.7, '#0d3849'); bg.addColorStop(1, '#071f2a');
     } else if (aktifHaritaId === 'map3') {
       bg.addColorStop(0, '#26728c'); bg.addColorStop(.7, '#164d62'); bg.addColorStop(1, '#0c2c3a');
+    } else if (aktifHaritaId === 'cam') {
+      bg.addColorStop(0, '#0f4553'); bg.addColorStop(.7, '#0a323e'); bg.addColorStop(1, '#051d26');
     } else if (aktifHaritaId === 'ruh') {
       bg.addColorStop(0, '#101230'); bg.addColorStop(.68, '#08091b'); bg.addColorStop(1, '#03030d');
     } else {

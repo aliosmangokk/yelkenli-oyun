@@ -7,11 +7,12 @@ export const HARITA_GIRIS_SV = {
   map3: 1,
   map2: 1,
   map1: 6,
+  cam: 1,
   ruh: 1 // bilerek herkese açık, kilit konmaz
 };
 
 export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zorlaAcik = false } = {}) {
-  const id = hedefId === 'map1' || hedefId === 'map2' || hedefId === 'ruh' ? hedefId : 'map3';
+  const id = hedefId === 'map1' || hedefId === 'map2' || hedefId === 'ruh' || hedefId === 'cam' ? hedefId : 'map3';
   const sv = Math.max(1, Math.floor(Number(seviye) || 1));
   const gerekSv = HARITA_GIRIS_SV[id] || 1;
   if (zorlaAcik) return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };

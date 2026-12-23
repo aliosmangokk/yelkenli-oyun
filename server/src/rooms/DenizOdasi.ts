@@ -514,7 +514,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
-  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' = 'map3';
+  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' = 'map3';
   private ruhB1Kesilen = 0;
   private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
   private tipiKalan = 0;

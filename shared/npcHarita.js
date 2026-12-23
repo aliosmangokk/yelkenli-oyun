@@ -6,6 +6,8 @@ import { SANTORINI_FILO_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
 export function haritaNpcTanimlari(haritaId = 'map3') {
+  if (haritaId === 'cam') return []; // Çam Denizi'nde henüz NPC yok
+
   if (haritaId === 'ruh') {
     // Ruh Ağacı Koyu: 6 × B1 Abis Hayaleti (7.600 HP · 30 sn doğuş · 110 sn dalış) + 2 × A1 Obsidyen Ruh Muhafızı (18.500 HP · 2.5 dk doğuş)
     const b1 = RUH_FILO_AILE.kademeler[0];

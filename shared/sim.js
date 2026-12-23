@@ -320,6 +320,25 @@ function npcUcKara(s, x, z, h) {
     + (adaya(x + fx * om - yx * yan, z + fz * om - yz * yan, 1.5) ? 1 : 0)
     + (adaya(x - fx * kc, z - fz * kc, 1.5) ? 1 : 0);
 }
+// Niflheim Fiyordu ('cam'): adalar resimden geliyor ve oyuncunun merkez payı (~9 m) pruva/kıça yetmez.
+// Gövde boyunca 4 nokta (× gemiOlcek) adanın içine giremez. Diğer haritalarda davranış aynı.
+const GOVDE_UC = [12, 7, -7, -11];
+// (x, z)'ye adım, karadaki bir uca doğru ilerletiyorsa engeldir (pruva karadaysa ileri, kıç karadaysa geri gidilemez).
+const govdeGirer = (s, x, z) => {
+  const o = s.gemiOlcek || 1, fx = Math.cos(s.h), fz = -Math.sin(s.h);
+  const ilerleme = (x - s.x) * fx + (z - s.z) * fz;
+  return GOVDE_UC.some(u => ilerleme * u > 0 && adaya(x + fx * u * o, z + fz * u * o, 2.5));
+};
+// Yerinde dönerken pruva/kıç kıyıya girerse gemiyi yumuşakça dışarı kaydır (ışınlama yok).
+function govdeItKaradan(s, dt) {
+  const o = s.gemiOlcek || 1, fx = Math.cos(s.h), fz = -Math.sin(s.h);
+  let it = 0;
+  for (const u of GOVDE_UC) if (adaya(s.x + fx * u * o, s.z + fz * u * o, 2.5)) it -= Math.sign(u);
+  if (!it) return;
+  const nx = s.x + fx * Math.sign(it) * GOVDE_IT_HIZ * dt, nz = s.z + fz * Math.sign(it) * GOVDE_IT_HIZ * dt;
+  if (!adaya(nx, nz, 1.2)) { s.x = nx; s.z = nz; }
+}
+const GOVDE_IT_HIZ = 10; // m/sn
 // Kıyıya sürtünce durmak yerine çapraz/eğik ada kıyıları boyunca pürüzsüz kayar!
 const KAYDIR_ACILAR = [0.6, -0.6, 1.1, -1.1, 1.5, -1.5, 2.1, -2.1];
 // dt: çağıranın adım süresi. Sürtünme ve takılma sayacı kare hızından bağımsızdır
@@ -329,9 +348,11 @@ export function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
     ? Math.max(10.5, (s.durT || 0) > 1.5 ? npcKaraPay(s) - 1.8 : npcKaraPay(s))
     : ((s.durT || 0) > 2.5 ? 1.2 : (s.durT || 0) > 1.0 ? 2.8 : 4.6);
   // NPC: gövde uçlarından karaya giren sayısı artmamalı (zaten girmişse çıkışa izin verir)
+  const govdeli = !npcMi && aktifHaritaId === 'cam';
   const ucSimdi = npcMi ? npcUcKara(s, s.x, s.z, s.h) : 0;
   const engel = npcMi
     ? (x, z) => adaya(x, z, pay) || npcUcKara(s, x, z, s.h) > ucSimdi
+    : govdeli ? (x, z) => adaya(x, z, pay) || govdeGirer(s, x, z)
     : (x, z) => adaya(x, z, pay);
   if (!engel(nx, nz)) { s.takildi = 0; return [nx, nz]; }
   const dx = nx - s.x, dz = nz - s.z;
@@ -458,6 +479,7 @@ export function oyuncuSur(s, hedef0, dt) {
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
+  if (aktifHaritaId === 'cam' && s.hp > 0) govdeItKaradan(s, dt);
   s.durT = (go && Math.hypot(s.x - ox, s.z - oz) < 1.8 * dt) ? (s.durT || 0) + dt : 0;
   if (s.durT > 0.65 && go) { s.yolH = null; s.yolT = 0; }
 }

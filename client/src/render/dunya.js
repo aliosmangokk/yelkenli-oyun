@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, simHaritaSec } from '../../../shared/sim.js';
-import { haritaBul } from '../../../shared/haritalar.js';
+import { haritaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
 import { MPAY } from './adaMaske.js';
@@ -12,7 +12,7 @@ import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
 export const ADA_GORSEL = haritaBul('map3').adaGorsel;
 
 export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
-  let aktifHaritaId = ilkHaritaId === 'map1' ? 'map1' : ilkHaritaId === 'map2' ? 'map2' : ilkHaritaId === 'ruh' ? 'ruh' : 'map3';
+  let aktifHaritaId = gecerliHaritaId(ilkHaritaId);
   let haritaCfg = haritaBul(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
   const adalar = [], karaVeri = [];
@@ -214,7 +214,7 @@ void main(){
   function adalariYukle(hid) {
     yuklemeNesil++;
     const nesil = yuklemeNesil;
-    aktifHaritaId = hid === 'map1' ? 'map1' : hid === 'map2' ? 'map2' : hid === 'ruh' ? 'ruh' : 'map3';
+    aktifHaritaId = gecerliHaritaId(hid);
     haritaCfg = haritaBul(aktifHaritaId);
     oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
     simHaritaSec(aktifHaritaId);
@@ -241,6 +241,7 @@ void main(){
     });
     urlDokuCache.clear();
     adalar.length = 0;
+    if (haritaCfg.ozelAda) return; // render/camDenizi.js çizer; çarpışma ön-hesaplı maskeden
     const gorseller = haritaCfg.adaGorsel;
     adaMaxBoyutAyarla(R?.capabilities?.maxTextureSize || 4096);
     haritaCfg.adalar.forEach(([x, z], i) => {
@@ -315,6 +316,7 @@ void main(){
     fenerler.length = 0;
     martilar.length = 0;
     dumanlar.length = 0;
+    if (haritaCfg.ozelAda) return; // fener/martı/duman yok
     const hAdalar = haritaCfg.adalar || ADALAR;
     const hGorsel = haritaCfg.adaGorsel || ADA_GORSEL;
     hAdalar.forEach(([ax, az], i) => {
@@ -642,7 +644,7 @@ void main(){
   });
   return {
     digerHaritayiOnYukle() {
-      adaOnYukle(haritaBul(haritaCfg.buzGecidi?.hedefHarita).adaGorsel.map(a => a.url));
+      if (haritaCfg.buzGecidi) adaOnYukle(haritaBul(haritaCfg.buzGecidi.hedefHarita).adaGorsel.map(a => a.url));
     },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
@@ -759,13 +761,14 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      bulutInst.visible = !ruhHaritaMi;
-      golgeInst.visible = !ruhHaritaMi;
-      fenerInst.visible = !ruhHaritaMi;
-      martiInst.visible = !ruhHaritaMi;
-      dumanInst.visible = !ruhHaritaMi;
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam';
+      bulutInst.visible = !sadeMi;
+      golgeInst.visible = !sadeMi;
+      fenerInst.visible = !sadeMi;
+      martiInst.visible = !sadeMi;
+      dumanInst.visible = !sadeMi;
       // Yavaş ortam detayları (fener, martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
-      if (!ruhHaritaMi && (mikroKare++ & 1) === 0) {
+      if (!sadeMi && (mikroKare++ & 1) === 0) {
         let fnSay = 0;
         for (let i = 0; i < fenerler.length; i++) {
           const f = fenerler[i];

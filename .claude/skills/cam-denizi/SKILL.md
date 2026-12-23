@@ -1,0 +1,116 @@
+---
+name: cam-denizi
+description: Çam Denizi tarzı (harita 'cam', Niflheim Fiyordu) deniz ve ada üretim tarzı - koyu petrol deniz, zümrüt boyalı sığlık, ön kıyı köpüğü, Flow ile 4K çamlı kireçtaşı adaları ve pişirme adımları. "Çam Denizi", "Çam Denizi tarzı", "bu denizi başka haritada kullan", "yeni ada ekle", "Flow ile ada üret", "kıyı geçişi", "köpük", "deniz rengi" denince ve Çam Denizi'nin adasına/denizine dokunan her işte önce bunu oku.
+---
+
+# Çam Denizi
+
+Oyundaki haritanın adı **Niflheim Fiyordu** (kod `cam`, 4. durak). "Çam Denizi" bu deniz ve ada tarzının adıdır.
+
+**Görünüm:** sinematik, doğal, AAA. Dik üstten bakış, sıcak güneş sağ üstten, çamlı kireçtaşı adaları, koyu ahşap köyler, pagodalar, torii, koyu petrol deniz, zümrüt lagün.
+
+Kullanıcı bu denizi çok beğendi ve oyunun ana rengine yakıştırdı. Renk, filtre veya efekt eklemeden önce sor.
+
+## Onaylanan / reddedilen
+
+| Onaylandı | Reddedildi |
+|---|---|
+| Sığlığın resmin kendi boyalı suyundan gelmesi | Kodla üretilmiş zümrüt halka (lekeli, yapay) |
+| Su hareketi ve köpük yalnız **bize bakan** kıyıda | Adanın arkasında/üstünde hareket (keskinliği düşürür) |
+| Adanın görünmeyen arka kenarı net kesik | Arka kenarda yumuşak, hatalı geçiş |
+| Durgun ışıklı koyu deniz | Dalga kabarmasına göre gezen ışık |
+| Git-gelli, kesik kesik, dantel köpük | Düz çizgi gibi köpük |
+| Ağaçlar tek tek seçilen, keskin adalar | Bulanık resmi büyütüp kullanmak |
+
+## Dosyalar
+
+| Ne | Nerede |
+|---|---|
+| Deniz + ada çizimi (shader'lar) | `client/src/render/camDenizi.js` |
+| Kaynak resimler (Flow çıktısı) | `.claude/skills/cam-denizi/kaynak/` |
+| Pişirici | `pisir.js`, `pisir.html`, `sunucu.py` (bu klasörde) |
+| Oyun dosyaları (üretilir) | `client/public/cam/` |
+| Yerleşim ve çarpışma (üretilir, elle düzenleme) | `shared/camYerlesim.js`, `shared/adaMaskeleriCam.js` |
+| Harita kaydı | `shared/haritalar.js` → `cam` |
+
+Deneme adresi: `?harita=cam` (oyunda `[M]` atlasından da gidilir).
+
+## Deniz tarifi
+
+Oyunun `render/deniz.js` denizinin **ayrı bir örneği** kurulur ve yalnız onun shader metni değiştirilir. Diğer haritaların denizine dokunulmaz. `deniz.js`'te aranan satır değişirse konsolda "Çam denizi: deniz shader değişmiş" uyarısı çıkar.
+
+| Ayar | Değer |
+|---|---|
+| Koyu / açık su | `rgb(6,50,62)` / `rgb(10,61,74)` |
+| Sis (su / hava) | `rgb(12,66,79)` / `rgb(72,114,126)` |
+| Kostik · kırışık · parıltı | .05 · .12 · .08 |
+| Kabarma ışığı `uKabar` | **0** (koyu suda gezen leke yapar) |
+| Dalga dokusu | `dalga.webp`, resmin açık suyundan, ekrana hizalı okunur |
+
+- `deniz.guncelle`'ye `ortam` verme: verilirse sis rengi tropik tona kayar.
+- Yağmur, kar, tutulma, Amazon sisi bu haritada kapalı. Bulut, fener, martı, duman yok.
+
+## Ada ve kıyı geçişi
+
+Her ada tek düzlem, tek çizim çağrısı. Resim + pişirilmiş maske (R görünürlük, G kıyıya uzaklık, B bize bakan su).
+
+- Resmin açık deniz rengi kıyıdan uzaklaştıkça oyun denizine taşınır: dikiş kalmaz.
+- Sığlıkta yumuşak güneş ağı, suda ince kırılma; kayanın dibinde sıfır.
+- Köpük: yalnız ön yüzde ve su renginde; faz kıyı boyunca kayar, gelir ve çekilir.
+- Ada düzlemi kamera yönünde 95 m geriye itilir, gemiler hep önünde kalır.
+
+## Gemi-ada dengesi
+
+Kullanıcı büyük adanın yanında geminin kaybolduğunu ve kameranın yakın kaldığını söyledi.
+
+- Ana ada **340 m** (440 büyük geldi). Adacıklar `OLCEK = .77` ile küçültülür (`pisir.js`).
+- Kamera bu haritada `kameraUzaklik: 1.25` (`haritalar.js`); sis de aynı oranda büyür.
+- Ada boyutu değişirse liman `baslangic` ve `guvenli` noktaları aynı oranda güncellenir.
+
+## Gemi-ada çarpışması
+
+Adalar resimden geldiği için oyuncunun merkez payı pruva ve kıça yetmez. `shared/sim.js` içindeki `GOVDE_UC` noktaları yalnız `cam` haritasında gövdeyi adadan uzak tutar (elit gemide en kötü durumda giriş %9,4 → %0,13). Yeni bir resim-adalı haritada aynı koşula haritayı ekle ve gövdeyi simülasyonla yeniden ölç.
+
+## Flow ile ada üretimi
+
+Kullanıcının Chrome'unda Google Flow, **Nano Banana**, 1:1, **4K** indir. 8K ek detay vermiyor.
+
+- Adayı baştan ürettir. Bulanık resme bağlı "yeniden çiz" istemi bulanık kalır.
+- Stil için net bir adayı referans ekle.
+- Ana ada için 3 ayrı seçenek üret, kullanıcı seçsin.
+- Ada karenin ortasında, dört yanı açık koyu su; gemi, insan, yazı, sis yok.
+
+Tek adacık istemi (parantezleri doldur):
+
+```text
+Use Nano Banana. Generate exactly ONE image, 1:1 square. Use the attached images ONLY as style reference: same world, same architecture (dark weathered wooden houses with ridged roofs, black Japanese pagoda towers, stone walls, wooden jetties, red torii), same pines and cedars, pale grey limestone cliffs, same steep top-down aerial camera angle, same warm sunlight from the upper right with long shadows to the lower left, same color palette and dark teal sea. Create a NEW island: <ada tarifi>. The island sits in the CENTER and fills about 70 percent of the frame, completely surrounded by open calm dark teal water touching all four edges; nothing else in the frame. Emerald shallows hug its shore. Razor sharp AAA detail: individual trees with branches, cracked rock strata, moss. No ships, no people, no text, no fog.
+```
+
+Liman adasında ayrıca: `crescent (horseshoe) island whose open side faces the BOTTOM of the image`, `lagoon entrance about one third of the island width, completely free of rocks and piers`, `middle of the lagoon is open deep water where large sailing ships can anchor`.
+
+## Pişirme
+
+1. Resmi `kaynak/` içine koy (`adacik_<ad>.webp`, 2048²; ana ada `ada_ana.webp`, 4096²).
+2. `pisir.js` içindeki `BUYUK`, `SERPME` veya `ADALAR` listesine ekle. Koordinat zemin metresi, `-z` ekranda yukarı. **İlk ada liman adası kalmalı.**
+3. Depo kökünden çalıştır:
+
+```bash
+python3 .claude/skills/cam-denizi/sunucu.py
+```
+
+4. `http://127.0.0.1:5199/.claude/skills/cam-denizi/pisir.html` aç, sekme başlığı `BITTI` olunca sunucuyu kapat.
+
+## Kontrol
+
+- Liman başlangıcı ve güvenli daire suda mı (`haritalar.js` → `cam.liman`).
+- `window.oyun.haritaGecis` / `hedef` / `ileri` / `karada` ile tur: gemi karaya girmemeli.
+- Harita değiştirip dönünce `renderer.info.memory.textures` büyümemeli.
+- `npm run check`: değişiklikten önceki sonuçla aynı olmalı.
+
+## Bu tarzda yeni bir harita
+
+Kayıt yerleri: `shared/` (`haritalar.js`, `ilerleme.js`, `adaMaskeleri.js`, `aileler.js`, `npcHarita.js`), `client/src/` (`main.js`, `miniharita.js`, `dunyaHaritasi.js`, `limanPanel.js`, `tersane.js`, `render/dunya.js`, `kaptanKart/oyunBagla.js`), `server/src/` (`rooms/DenizOdasi.ts`, `shared.d.ts`). Aramak için: `grep -rn "'cam'" shared client/src server/src`.
+
+## Bilinen yük
+
+Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.

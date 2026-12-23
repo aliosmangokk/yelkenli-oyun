@@ -1,6 +1,8 @@
 // Batık İmparatorluk — Çoklu Harita & Durak Kayıt Defteri (Tek Kaynak)
 // Yeni duraklar (Map 3, Map 4...) doğrudan HARITALAR nesnesine eklenebilir.
 
+import { CAM_ADALAR } from './camYerlesim.js';
+
 // Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
 // kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
 export const HARITA_PARCALARI = [
@@ -251,15 +253,43 @@ export const HARITALAR = {
     },
     atlasKonum: { x: 46, y: 82 },
     aciklama: 'Yakamozsuz koyu çivit abis suları. Derinlikten 3D uçurumla uyanan B1 Abis Hayaletleri (7.600 HP) ve A1 Obsidyen Ruh Muhafızlarını (18.500 HP) avlayarak Ruh Kristali topla.'
+  },
+
+  cam: {
+    id: 'cam',
+    durakNo: 4,
+    ad: 'Niflheim Fiyordu', // üretim tarzının adı: Çam Denizi (.claude/skills/cam-denizi)
+    altBaslik: '4. Durak · Sisli Kuzey Diyarı & Zümrüt Lagün',
+    limanAd: 'Niflheim Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske)
+    adalar: CAM_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]), // 0: ana lagün adası
+    adaGorsel: CAM_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: 32, z: 152, h: -1.5708 },
+      duvarlar: [],
+      guvenli: { x: 23, z: 127, r: 70 }
+    },
+    kameraUzaklik: 1.25, // bu haritada kamera daha uzak (gemi-ada dengesi)
+    atlasKonum: { x: 73.8, y: 27 },
+    aciklama: 'Sisli, soğuk kuzey diyarı: çamlı sarp adalar, şelaleler ve koyu petrol denizde zümrüt lagün.'
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh'];
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : 'map3';
 }

@@ -29,8 +29,8 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
   // Listenin altındaki mühür: sıradaki haritayı ve gerçek kilit koşulunu gösterir
   const parcaSayisi = () => HARITA_PARCALARI.filter(x => profil.veri.haritaParcalari?.[x.id]).length;
   function muhurHTML(hid) {
-    const yeni = HARITA_SIRASI[HARITA_SIRASI.indexOf(hid) + 1];
-    if (!yeni) return '';
+    const sira = HARITA_SIRASI.indexOf(hid), yeni = HARITA_SIRASI[sira + 1];
+    if (sira < 0 || !yeni) return '';
     const kuzeyAcik = profil.kuzeyAcikMi(testKuzeyAcik);
     const giris = haritaGirisKontrol(yeni, { seviye: profil.veri.seviye || 1, kuzeyAcik, zorlaAcik: !!testKuzeyAcik });
     const not = yeni === 'ruh' ? 'Herkese açık · [M] haritasından gidilir'
@@ -75,7 +75,7 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
       return `<li class="gs-${hal}"><span class="gs-no">${hal === 'bitti' ? TIK : hal === 'kilitli' ? KILIT : i + 1}</span>
         <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${g.ad}</span>${hal === 'aktif' && g.kabul ? `<b class="gs-sayac">${il} / ${g.hedef}</b>` : ''}</div>${alt}</div></li>`;
     }).join('');
-    panel.innerHTML = `${sekmeHTML()}<div class="gs-bas"><b>${haritaBul(hid).ad}</b><span>${kalan ? `${kalan} görev kaldı` : 'Bütün görevler bitti'}</span></div><ol>${satirlar}</ol>${muhurHTML(hid)}`;
+    panel.innerHTML = `${sekmeHTML()}<div class="gs-bas"><b>${haritaBul(hid).ad}</b><span>${kalan ? `${kalan} görev kaldı` : liste.length ? 'Bütün görevler bitti' : 'Bu haritada henüz görev yok'}</span></div><ol>${satirlar}</ol>${muhurHTML(hid)}`;
   }
 
   function guncelle() {

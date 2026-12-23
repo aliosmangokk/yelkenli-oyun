@@ -1,0 +1,229 @@
+// Çam Denizi pişirici: kaynak ada resimlerinden oyunun kullanacağı dosyaları üretir.
+// Çıktı: client/public/cam/*.webp, shared/camYerlesim.js, shared/adaMaskeleriCam.js
+// Çalıştırma: SKILL.md "Pişirme" bölümü.
+const G = 1024;
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
+const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
+const dunya = (x, z) => [x * SAG.x + z * SAG.z, x * YUK.x + z * YUK.z];
+const zeminden = (a, b) => { const det = SAG.x * YUK.z - SAG.z * YUK.x; return [(a * YUK.z - SAG.z * b) / det, (SAG.x * b - a * YUK.x) / det]; };
+// Gemiye göre denge: ana adanın genişliği (m) ve adacıkların küçültme oranı
+const adaM = 340, OLCEK = .77;
+
+// Büyük adalar halkası (zemin x,z; -z = ekranda yukarı)
+const BUYUK = [
+  { ad: 'balikci', x: -560, z: -510, en: 205 },
+  { ad: 'pagoda', x: 70, z: -650, en: 190 },
+  { ad: 'liman', x: 610, z: -420, en: 225 },
+  { ad: 'kopru', x: 580, z: 390, en: 185 },
+  { ad: 'kemer', x: -220, z: 630, en: 180 },
+  { ad: 'selale', x: -695, z: 165, en: 215 }
+];
+// Aralara serpilen adacıklar (mevcut dört adacığın tekrarları)
+const SERPME = [['kayalar', 680, 10, 80], ['zirve', 220, 640, 88], ['hilal', -700, -190, 120], ['tapinak', -270, -720, 100],
+  ['kayalar', 430, -730, 70], ['zirve', -660, 640, 100], ['hilal', 690, 690, 125], ['kayalar', -760, -700, 85]];
+// konum: ana adanın ortasına göre metre [ekranda sağa, ekranda yukarı]; en: karanın genişliği (m)
+const ADALAR = [
+  { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
+  { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
+  { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
+  { ad: 'zirve', src: '/.claude/skills/cam-denizi/kaynak/adacik_zirve.webp', konum: [-293, 225], en: 96 },
+  { ad: 'kayalar', src: '/.claude/skills/cam-denizi/kaynak/adacik_kayalar.webp', konum: [60, -310], en: 92 },
+  { ad: 'kayalar2', src: '/.claude/skills/cam-denizi/kaynak/adacik_kayalar.webp', konum: [293, 242], en: 62 },
+  ...BUYUK.map(b => ({ ad: b.ad, src: `/.claude/skills/cam-denizi/kaynak/adacik_${b.ad}.webp`, konum: dunya(b.x, b.z), en: b.en })),
+  ...SERPME.map(([ad, x, z, en]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/adacik_${ad}.webp`, konum: dunya(x, z), en }))
+];
+for (const d of ADALAR.slice(1)) d.en = Math.round(d.en * OLCEK);
+
+// Her pikselin kaynak==1 olan en yakın piksele uzaklığı (ızgara pikseli)
+function uzaklik(kaynak) {
+  const uz = new Float32Array(G * G);
+  for (let i = 0; i < uz.length; i++) uz[i] = kaynak[i] ? 0 : 1e4;
+  const bak = (i, j, m) => { if (uz[j] + m < uz[i]) uz[i] = uz[j] + m; };
+  for (let y = 1; y < G; y++) for (let x = 1; x < G - 1; x++) { const i = y * G + x; bak(i, i - 1, 1); bak(i, i - G, 1); bak(i, i - G - 1, 1.414); bak(i, i - G + 1, 1.414); }
+  for (let y = G - 2; y >= 0; y--) for (let x = G - 2; x > 0; x--) { const i = y * G + x; bak(i, i + 1, 1); bak(i, i + G, 1); bak(i, i + G + 1, 1.414); bak(i, i + G - 1, 1.414); }
+  return uz;
+}
+// Resim kenarından, gecer==1 pikseller üzerinden yayılır
+function kenardanDol(gecer) {
+  const N = G * G, dolu = new Uint8Array(N), yigin = new Int32Array(N);
+  let n = 0;
+  const ekle = i => { if (gecer[i] && !dolu[i]) { dolu[i] = 1; yigin[n++] = i; } };
+  for (let k = 0; k < G; k++) { ekle(k); ekle(N - G + k); ekle(k * G); ekle(k * G + G - 1); }
+  while (n) { const i = yigin[--n], x = i % G; if (x) ekle(i - 1); if (x < G - 1) ekle(i + 1); if (i >= G) ekle(i - G); if (i < N - G) ekle(i + G); }
+  return dolu;
+}
+// min pikselden küçük lekeleri siler
+function kucukleriSil(dizi, min) {
+  const gorul = new Uint8Array(G * G);
+  for (let s0 = 0; s0 < dizi.length; s0++) {
+    if (!dizi[s0] || gorul[s0]) continue;
+    const parca = [s0]; gorul[s0] = 1;
+    for (let j = 0; j < parca.length; j++) {
+      const i = parca[j], x = i % G;
+      for (const q of [x ? i - 1 : -1, x < G - 1 ? i + 1 : -1, i - G, i + G]) if (q >= 0 && q < dizi.length && dizi[q] && !gorul[q]) { gorul[q] = 1; parca.push(q); }
+    }
+    if (parca.length < min) for (const i of parca) dizi[i] = 0;
+  }
+  return dizi;
+}
+
+// Bakış açısından görünmeyen arka taraf: ekranda yukarısında kara YOK, aşağısında VAR olan su.
+// 128'lik ızgarada ışın atılır, sonuç yumuşatılır. 1 = arka (net kesilir), 0 = ön ve yanlar.
+function arkaAlani(kara) {
+  const N = 128, K = G / N, k = new Uint8Array(N * N);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (kara[y * G + x]) k[(y / K | 0) * N + (x / K | 0)]++;
+  const yonler = [-54, -36, -18, 0, 18, 36, 54].map(a => [Math.sin(a * Math.PI / 180), Math.cos(a * Math.PI / 180)]);
+  const vurur = (x, y, dx, dy) => { for (let r = 1; r < 52; r++) { const px = Math.round(x + dx * r), py = Math.round(y + dy * r); if (px < 0 || py < 0 || px >= N || py >= N) return 0; if (k[py * N + px] > 12) return 1; } return 0; };
+  let a = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let ust = 0, alt = 0;
+    for (const [dx, dy] of yonler) { ust += vurur(x, y, dx, -dy); alt += vurur(x, y, dx, dy); }
+    a[y * N + x] = sm(0, .45, alt / 7) * (1 - sm(0, .45, ust / 7));
+  }
+  for (let tur = 0; tur < 2; tur++) {
+    const b = a.slice();
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; b[i] = (a[i] * 4 + (a[i - 1] + a[i + 1] + a[i - N] + a[i + N]) * 2 + a[i - N - 1] + a[i - N + 1] + a[i + N - 1] + a[i + N + 1]) / 16; }
+    a = b;
+  }
+  return (px, py) => { // 1024'lük ızgara pikselinden çift doğrusal okuma
+    const x = Math.min(N - 1.001, Math.max(0, px / K - .5)), y = Math.min(N - 1.001, Math.max(0, py / K - .5)), ix = x | 0, iy = y | 0, fx = x - ix, fy = y - iy, i = iy * N + ix;
+    return (a[i] * (1 - fx) + a[i + 1] * fx) * (1 - fy) + (a[i + N] * (1 - fx) + a[i + N + 1] * fx) * fy;
+  };
+}
+
+// sol: karadan bu uzaklıkta (ızgara px) resmin suyu oyun denizine karışır; kenar: resim kenarında yumuşama
+function analiz(img, sol = [90, 230], kenar = 90) {
+  const c = Object.assign(document.createElement('canvas'), { width: G, height: G }), g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, G, G);
+  const d = g.getImageData(0, 0, G, G).data, N = G * G;
+  // 1) Turkuaz/petrol su pikselleri, yalnız resim kenarına bağlı olanlar gerçek su (liman ağzından içeri dolar)
+  const aday = new Uint8Array(N);
+  for (let i = 0; i < N; i++) { const r = d[i * 4], gr = d[i * 4 + 1], b = d[i * 4 + 2]; aday[i] = (Math.min(gr, b) - r > 14 && b > gr * .8) || (gr < 52 && b >= gr * .95 && gr >= r) ? 1 : 0; }
+  const ham = kenardanDol(aday);
+  // 2) Kara maskesi: orman/kaya gölgesindeki dar "su" çatlaklarını kapat (genişlet → daralt), küçük lekeleri at
+  const kara0 = kucukleriSil(ham.map(v => 1 - v), 60);
+  const genis = uzaklik(kara0).map(v => v <= 5 ? 1 : 0);
+  const daral = uzaklik(Uint8Array.from(genis, v => 1 - v));
+  const kapali = Uint8Array.from(kara0, (v, i) => v || daral[i] > 5 ? 1 : 0);
+  const acikSu = kenardanDol(kapali.map(v => 1 - v));
+  const buyukKara = kucukleriSil(acikSu.map(v => 1 - v), 260);
+  const kiyi = uzaklik(buyukKara);
+  const su = Uint8Array.from(acikSu, (v, i) => v && (ham[i] || kiyi[i] > 4) ? 1 : 0);
+  // 3) Karaya uzaklık (kıyı efektleri için yumuşatılmış)
+  let uz = uzaklik(buyukKara);
+  for (let tur = 0; tur < 2; tur++) {
+    const y2 = uz.slice();
+    for (let y = 2; y < G - 2; y++) for (let x = 2; x < G - 2; x++) { const i = y * G + x; y2[i] = (uz[i] * 2 + uz[i - 2] + uz[i + 2] + uz[i - 2 * G] + uz[i + 2 * G]) / 6; }
+    uz = y2;
+  }
+  // 4) Köşelerden açık deniz rengi (resimde sol alt koyu, sağ üst açık)
+  const kose = (x0, y0) => { let r = 0, gr = 0, b = 0, s = 0; for (let y = y0; y < y0 + 40; y++) for (let x = x0; x < x0 + 40; x++) { const i = (y * G + x) * 4; r += d[i]; gr += d[i + 1]; b += d[i + 2]; s++; } return [r / s, gr / s, b / s]; };
+  const bg = [kose(4, 4), kose(G - 44, 4), kose(4, G - 44), kose(G - 44, G - 44)];
+  // 5) Maske: R = resmin görünürlüğü, G = kıyıya uzaklık, B = hareketli su (yalnız ön ve yanlar)
+  const arka = arkaAlani(buyukKara);
+  const maske = new ImageData(G, G), m = maske.data;
+  let x0 = G, y0 = G, x1 = 0, y1 = 0;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const i = y * G + x, u = x / (G - 1), v = y / (G - 1);
+    let fark = 0;
+    for (let k = 0; k < 3; k++) { const z = (bg[0][k] * (1 - u) + bg[1][k] * u) * (1 - v) + (bg[2][k] * (1 - u) + bg[3][k] * u) * v; fark = Math.max(fark, Math.abs(d[i * 4 + k] - z)); }
+    const gorunmez = su[i] ? sm(.25, .75, arka(x, y)) : 0; // arkadaki su çizilmez, ada net kesilir
+    let a = su[i] ? Math.max(1 - sm(8, 60, uz[i]), sm(5, 26, fark) * (1 - sm(sol[0], sol[1], uz[i]))) * (1 - gorunmez) : 1;
+    a *= sm(0, kenar, Math.min(x, y, G - 1 - x, G - 1 - y));
+    const j = Math.min(G - 3, Math.max(2, y)) * G + Math.min(G - 3, Math.max(2, x)); // en dış sıralarda uzaklık hesaplanmaz
+    m[i * 4] = a * 255; m[i * 4 + 1] = Math.min(255, uz[j]); m[i * 4 + 2] = su[j] * (1 - gorunmez) * 255; m[i * 4 + 3] = 255;
+    if (a > .004) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  let a0 = G, b0 = G, a1 = 0, b1 = 0; // karanın sınır kutusu
+  for (let i = 0; i < N; i++) if (buyukKara[i]) { const x = i % G, y = i / G | 0; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
+  return { maske, bg, kutu: [x0, y0, x1 + 1, y1 + 1], kara: buyukKara, karaKutu: [a0, b0, a1 + 1, b1 + 1] };
+}
+
+
+const gunluk = m => { document.body.append(m, document.createElement('br')); };
+const tuval = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
+async function yaz(yol, veri) {
+  const r = await fetch('/yaz?yol=' + encodeURIComponent(yol), { method: 'POST', body: veri });
+  if (!r.ok) throw new Error(yol + ' yazılamadı: ' + r.status);
+}
+const blob = (c, tip, q) => new Promise(r => c.toBlob(r, tip, q));
+const yuvarla = (v, n = 3) => +v.toFixed(n);
+
+const sonuc = {}, ada = [], maske = [];
+for (const [k, d] of ADALAR.entries()) {
+  const ad = d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace('.webp', '');
+  if (!sonuc[ad]) {
+    const img = Object.assign(new Image(), { src: d.src }); await img.decode();
+    const a = analiz(img), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
+    // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
+    const rc = tuval((x1 - x0) * K, (y1 - y0) * K);
+    rc.getContext('2d').drawImage(img, x0 * K, y0 * K, rc.width, rc.height, 0, 0, rc.width, rc.height);
+    await yaz(`client/public/cam/${ad}.webp`, await blob(rc, 'image/webp', .92));
+    // maske (kayıpsız): R görünürlük, G kıyıya uzaklık, B hareketli su
+    const mc = tuval(x1 - x0, y1 - y0);
+    mc.getContext('2d').putImageData(a.maske, -x0, -y0);
+    await yaz(`client/public/cam/${ad}_m.webp`, await blob(mc, 'image/webp', 1));
+    // mini harita küçük resmi: su dışarıda kalacak şekilde saydam
+    const kw = 640, kh = Math.round(kw * (y1 - y0) / (x1 - x0));
+    const kc = tuval(kw, kh), g = kc.getContext('2d');
+    g.drawImage(rc, 0, 0, kw, kh);
+    const at = tuval(x1 - x0, y1 - y0), ag = at.getContext('2d'), al = ag.createImageData(at.width, at.height);
+    for (let y = 0; y < at.height; y++) for (let x = 0; x < at.width; x++) al.data[(y * at.width + x) * 4 + 3] = a.maske.data[((y + y0) * G + x + x0) * 4];
+    ag.putImageData(al, 0, 0);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(at, 0, 0, kw, kh);
+    await yaz(`client/public/cam/${ad}_k.webp`, await blob(kc, 'image/webp', .9));
+    sonuc[ad] = { ...a, maske: null, px: [rc.width, rc.height], kpx: [kw, kh] };
+    gunluk(`${ad}: ${rc.width}×${rc.height}`);
+  }
+  const { bg, kutu: [x0, y0, x1, y1], kara, karaKutu: [a0, b0, a1, b1], kpx } = sonuc[ad];
+  const EN = d.en * G / (a1 - a0), mx = (a0 + a1) / 2, my = (b0 + b1) / 2;
+  const sx = d.konum[0] - (mx / G - .5) * EN, sy = d.konum[1] - (.5 - my / G) * EN;
+  const [x, z] = zeminden(sx + ((x0 + x1) / 2 / G - .5) * EN, sy + (.5 - (y0 + y1) / 2 / G) * EN);
+  const genislik = (x1 - x0) / G * EN, boyM = (y1 - y0) / G * EN;
+  ada.push({
+    r: Math.round(d.en * .36), ayna: true,
+    url: `/cam/${ad}_k.webp`, doku: `/cam/${ad}.webp`, maske: `/cam/${ad}_m.webp`,
+    x: yuvarla(x, 2), z: yuvarla(z, 2), genislik: yuvarla(genislik, 2), en: kpx[0], boy: kpx[1], boyM: yuvarla(boyM, 2),
+    texelM: yuvarla(EN / G, 5), uOn: yuvarla(1 - (b0 + (b1 - b0) * .55) / G, 4),
+    kirp: [x0 / G, 1 - y1 / G, (x1 - x0) / G, (y1 - y0) / G].map(v => yuvarla(v, 6)),
+    uPx: [1 / (x1 - x0), 1 / (y1 - y0)].map(v => yuvarla(v, 7)),
+    bg: bg.map(c => c.map(v => yuvarla(v / 255, 4)))
+  });
+  // Çarpışma: kara ızgarası, görünen dikdörtgen üzerinde 1 bit (satır 0 = ekranda üst)
+  const kw = k === 0 ? 360 : 240, kh = Math.round(kw * boyM / genislik);
+  const bit = new Uint8Array(Math.ceil(kw * kh / 8));
+  for (let iy = 0; iy < kh; iy++) for (let ix = 0; ix < kw; ix++) {
+    let top = 0;
+    for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) {
+      const px = Math.min(G - 1, Math.floor(x0 + (ix + (u + .5) / 3) / kw * (x1 - x0))), py = Math.min(G - 1, Math.floor(y0 + (iy + (v + .5) / 3) / kh * (y1 - y0)));
+      top += kara[py * G + px];
+    }
+    if (top >= 4) bit[(iy * kw + ix) >> 3] |= 1 << ((iy * kw + ix) & 7);
+  }
+  let ikili = ''; for (const b of bit) ikili += String.fromCharCode(b);
+  maske.push({ x: yuvarla(x, 2), z: yuvarla(z, 2), en: yuvarla(genislik, 2), boy: yuvarla(boyM, 2), ayna: true, kw, kh, b64: btoa(ikili) });
+}
+
+// Liman ekranı görseli: ana adanın köy koyu (adacık adlarıyla çakışmasın: liman_sahne)
+const liman = Object.assign(new Image(), { src: ADALAR[0].src }); await liman.decode();
+const L = liman.naturalWidth / 1024, lc = tuval(764 * L, 430 * L);
+lc.getContext('2d').drawImage(liman, 130 * L, 230 * L, lc.width, lc.height, 0, 0, lc.width, lc.height);
+await yaz('client/public/cam/liman_sahne.webp', await blob(lc, 'image/webp', .9));
+
+// Doğal dalga dokusu (deniz) olduğu gibi kopyalanır
+await yaz('client/public/cam/dalga.webp', await (await fetch('/.claude/skills/cam-denizi/kaynak/dalga.webp')).blob());
+
+await yaz('shared/camYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js (elle düzenleme)
+// x/z/genislik/boyM: ada düzleminin zemindeki yeri (m) · r: kara yarıçapı · url/en/boy: mini harita küçük resmi
+export const CAM_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+await yaz('shared/adaMaskeleriCam.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js · Çam Denizi 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_CAM = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+gunluk(`BİTTİ: ${ada.length} ada`);
+document.title = 'BITTI';
