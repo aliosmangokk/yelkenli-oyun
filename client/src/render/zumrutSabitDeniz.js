@@ -95,6 +95,7 @@ export function zumrutSabitDenizKur(S) {
     uNoise: { value: gurultuDoku },
     uFirinliBaz: { value: firinliBazDoku },
     uV3: { value: grafikProfilAl() === 'v3' ? 1.0 : 0.0 },
+    uYeniKiyi: { value: 0 }, // önizleme: kıyı dalgasını ada gölgelendiricisi çizer, burada yalnız yumuşak sığlık
     ac: { value: Array.from({ length: GPU_ADA }, () => new THREE.Vector2(9e4, 9e4)) },
     ab: { value: Array.from({ length: GPU_ADA }, () => new THREE.Vector3(1, 1, 0)) }
   };
@@ -148,7 +149,7 @@ void main(){
 }`,
     fragmentShader: `uniform float t;uniform vec3 cam;uniform vec3 sun;uniform vec3 kSag;uniform vec3 kYuk;
 uniform vec2 uOyuncu;uniform float uSisBas;uniform float uSisBit;uniform vec3 uSisRenk;
-uniform sampler2D uNoise;uniform sampler2D uFirinliBaz;uniform float uV3;
+uniform sampler2D uNoise;uniform sampler2D uFirinliBaz;uniform float uV3;uniform float uYeniKiyi;
 uniform vec2 ac[${GPU_ADA}];uniform vec3 ab[${GPU_ADA}];
 ${Array.from({ length: GPU_ADA }, (_, i) => `uniform sampler2D mk${i};`).join('')}
 varying vec3 vW;varying vec3 vN;
@@ -216,7 +217,15 @@ void main(){
   col *= .97 + .05 * n3;
 
   // 1) ADAYI DENİZLE BÜTÜNLEŞTİREN ORGANİK EGE SIĞLIĞI & SU ALTI KUM/KAUSTİK GEÇİŞİ
-  if(raf>.006){
+  if(uYeniKiyi > .5){
+    if(raf>.004){
+      vec2 eu = normalize(kYuk.xz) * 7.0;
+      float mu = 0.0, ma = 0.0;
+      ${Array.from({ length: GPU_ADA }, (_, i) => `mu=max(mu,adaOrnekCift(mk${i},p+eu,p+eu,ac[${i}],ab[${i}]).r);ma=max(ma,adaOrnekCift(mk${i},p-eu,p-eu,ac[${i}],ab[${i}]).r);`).join('')}
+      float sg = smoothstep(.0, .72, raf + (b2 - .5) * .10);
+      col = mix(col, K_SIG, sg * sqrt(sg) * .74 * mix(.22, 1., smoothstep(-.06, .12, mu - ma)));
+    }
+  } else if(raf>.006){
     vec2 resifRg = texture2D(uNoise, p * (.16 * .0625)).rg;
     // Dış sınır düz oval değil; akıntı ve resif girintileriyle organik kırılır
     float organikRaf = clamp(raf + (resifRg.g - 0.5) * 0.24 * smoothstep(0.02, 0.45, raf), 0.0, 1.0);
@@ -236,7 +245,7 @@ void main(){
   }
 
   // 3) DOĞAL RASTGELE GİTGELLİ KIYI DALGALARI VE KÖPÜKLERİ (Kıyıya vurup geri çekilen canlı sörf!)
-  if(kiyi>.014){
+  if(kiyi>.014 && uYeniKiyi < .5){
     vec2 kRg1 = texture2D(uNoise, p * (.11 * .0625)).rg;
     vec2 kRg2 = texture2D(uNoise, (p * .40 + vec2(t * .09, -t * .05)) * .0625).rg;
     // Her kıyı noktasında farklı rastgele fazlı gitgel (biri vururken diğeri geri çekilir!)
@@ -374,6 +383,7 @@ void main(){
     sisPerde,
     golge,
     firinliBazDoku,
+    yeniKiyi(acik) { U.uYeniKiyi.value = acik ? 1 : 0; },
     gorunurAyarla(acik) {
       deniz.visible = acik;
       sisPerde.visible = acik;

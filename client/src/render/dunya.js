@@ -6,10 +6,29 @@ import { doku } from './doku.js';
 import { MPAY } from './adaMaske.js';
 import { adaYukle, adaOnYukle, adaMaxBoyutAyarla } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
-import { grafikAyarAl, grafikProfilDinle } from './grafikProfil.js';
+import { grafikAyarAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil.js';
 
 // Çoklu Harita 2.5D Ada Görsel Kayıt Defteri (Map 1: 4K Tropikal · Map 2: Donmuş Kuzey Fiyordu)
 export const ADA_GORSEL = haritaBul('map3').adaGorsel;
+// ÖNİZLEME (?deniz=...): Santorini kıyısı Çam Denizi tarifiyle. uDeneme 0 iken çizim bugünküyle aynı
+const DENIZ_DENEME = new URLSearchParams(location.search).has('deniz');
+export const ADA_DENEME = { uDeneme: { value: 0 }, uKenar: { value: new THREE.Vector3(0.095, 0.42, 0.48) }, uEtek: { value: new THREE.Vector3(0.075, 0.40, 0.41) } };
+// Kuru kara ızgarasından kıyıya uzaklık dokusu (maske pikseli × 8); tek piksellik benekler sayılmaz
+function mesafeDokusu(kara, w, h) {
+  const d = new Float32Array(w * h), px = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) n += kara[Math.min(h - 1, Math.max(0, y + v)) * w + Math.min(w - 1, Math.max(0, x + u))] || 0;
+    d[y * w + x] = n >= 5 ? 0 : 1e4;
+  }
+  const bak = (x, y, ek, i) => { if (x >= 0 && y >= 0 && x < w && y < h) d[i] = Math.min(d[i], d[y * w + x] + ek); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; bak(x - 1, y, 1, i); bak(x, y - 1, 1, i); bak(x - 1, y - 1, 1.414, i); bak(x + 1, y - 1, 1.414, i); }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; bak(x + 1, y, 1, i); bak(x, y + 1, 1, i); bak(x + 1, y + 1, 1.414, i); bak(x - 1, y + 1, 1.414, i); }
+  for (let i = 0; i < px.length; i++) px[i] = Math.min(255, Math.round(d[i] * 8));
+  const t = new THREE.DataTexture(px, w, h, THREE.RedFormat);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
 
 export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
   let aktifHaritaId = gecerliHaritaId(ilkHaritaId);
@@ -65,17 +84,22 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
       uMipBias: { value: grafikAyarAl().adaMipBias || 0.0 },
       uSantorini: { value: santorini ? 1.0 : 0.0 },
       uRuh: { value: ruh ? 1.0 : 0.0 },
-      uT: { value: 0.0 }
+      uT: { value: 0.0 },
+      uKenar: ADA_DENEME.uKenar, uDeneme: ADA_DENEME.uDeneme, uEtek: ADA_DENEME.uEtek,
+      uMesafe: { value: null }, uMesafeM: { value: 0 }, uUvM: { value: new THREE.Vector2(1, 1) }, uNoise: { value: gurultuDokusuAl() }
     },
     vertexShader: `varying vec2 vUv; varying vec2 vW; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT;
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT; uniform vec3 uKenar; uniform vec3 uEtek;
+uniform float uDeneme; uniform float uMesafeM; uniform sampler2D uMesafe; uniform sampler2D uNoise; uniform vec2 uUvM;
 varying vec2 vUv;
 varying vec2 vW;
 float rHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float rHucre(vec2 uv){ vec2 g = uv * vec2(13.0, 8.0); vec2 id = floor(g); vec2 f = fract(g); f = f * f * (3.0 - 2.0 * f); return mix(mix(rHash(id), rHash(id + vec2(1.0, 0.0)), f.x), mix(rHash(id + vec2(0.0, 1.0)), rHash(id + vec2(1.0, 1.0)), f.x), f.y); }
+float vnT(vec2 p){ return texture2D(uNoise, p * 0.0625).r; }
 void main(){
   vec4 c = texture2D(uTex, vUv, uMipBias);
-  if (c.a < 0.015) discard;
+  bool deneme = uDeneme > 0.5 && uMesafeM > 0.0;
+  if (c.a < 0.015 && !deneme) discard;
   vec3 col = c.rgb;
   float kenarA;
   if (uRuh > 0.5) {
@@ -104,6 +128,74 @@ void main(){
   col = mix(col, uLagun * (0.62 + luma * 0.55), golgeK);
   float aydinK = smoothstep(0.48, 0.92, luma) * 0.07;
   col = mix(col, col * uGunes * 1.02, aydinK);
+  if (deneme) {
+    float t = uT;
+    float dm = texture2D(uMesafe, vUv).r * 31.875 * uMesafeM;          // kıyıya uzaklık (m)
+    vec2 yon = dFdy(vUv) / uUvM; yon /= max(length(yon), 1e-7);
+    vec2 ust = yon * uUvM;                                              // ekranda 1 m yukarı
+    float on = smoothstep(0.3, 2.2, dm - texture2D(uMesafe, vUv + ust * 4.0).r * 31.875 * uMesafeM); // 1 = ön kıyı
+    float maxC = max(col.r, max(col.g, col.b)), minC = min(col.r, min(col.g, col.b));
+    float beyazKopuk = smoothstep(0.60, 0.84, luma) * (1.0 - smoothstep(0.08, 0.24, maxC - minC));
+    float suKarakter = smoothstep(0.015, 0.13, col.b - col.r) * smoothstep(-0.01, 0.09, col.g - col.r) * (1.0 - beyazKopuk);
+    float yariSaydam = 1.0 - smoothstep(0.45, 0.96, c.a);
+    float kenarFade = smoothstep(0.0, 0.03, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y)));
+    // 1) Su altı eteği: kaya ekranda aşağı doğru biraz daha devam eder, suyla hafif kırılır
+    vec2 kir = vec2(sin(vW.y * 0.55 + t * 1.3) + sin(vW.x * 0.23 - t * 0.9), sin(vW.x * 0.47 + t * 1.1)) * uUvM * 0.22;
+    float eA = 0.0; vec3 eRenk = vec3(0.0);
+    float uzanti = 0.65 + 0.8 * vnT(vW * 0.11 + 3.0);                    // etek her yerde aynı boyda değil
+    float eT = 0.0;
+    for (int k = 1; k <= 12; k++) {
+      float kk = float(k);
+      vec4 s = texture2D(uTex, vUv + ust * (kk * 0.85 * uzanti) + kir * (0.5 + kk * 0.22), 1.6 + kk * 0.2);
+      float w = smoothstep(0.25, 0.95, s.a) * (1.0 - (kk - 1.0) / 12.0);
+      eRenk += s.rgb * w; eT += w; eA = max(eA, w);
+    }
+    eRenk /= max(eT, 1e-4);
+    eA = mix(eA, min(1.0, eT / 4.5), 0.6);
+    eRenk = mix(eRenk * 0.78, uEtek, 0.50);           // su altındaki kaya: yeşile çalan, yarı seçilen
+    eA *= 0.80 * (1.0 - smoothstep(0.55, 0.95, c.a)) * kenarFade;
+    // 2) Resmin kendi boyalı suyu: deniz rengine yaklaşır, arka yüzde silinir, uzakta erir
+    col = mix(col, uKenar * (0.62 + 0.58 * luma), yariSaydam * suKarakter * 0.55);
+    float disSu = smoothstep(0.2, 1.8, dm);
+    float ca = c.a;
+    ca *= 1.0 - disSu * (1.0 - on) * yariSaydam * max(suKarakter, beyazKopuk) * 0.92;
+    ca *= 1.0 - smoothstep(5.0, 13.0, dm) * yariSaydam;
+    ca *= mix(1.0, kenarFade, yariSaydam);
+    // 3) Kıyı canlılığı, yalnız ön kıyıda: kayaya yapışıp nefes alan köpük + tek sakin dalga
+    float kopuk = 0.0, kabar = 0.0;
+    if (dm > 0.15 && dm < 9.0 && on > 0.0) {
+      float dUst = (texture2D(uMesafe, vUv + ust * 3.0).r + texture2D(uMesafe, vUv + ust * 7.0).r) * 15.9375 * uMesafeM;
+      float onK = smoothstep(0.1, 3.2, dm - dUst);                           // yumuşak ön kıyı: dikey dilim bırakmaz
+      float sahil = vnT(vW * 0.045);
+      vec2 kvr = vec2(vnT(vW * 0.21 + vec2(t * 0.06, 0.0)), vnT(vW * 0.21 + vec2(5.2, -t * 0.05)));
+      vec2 lp = vW * 0.7 + kvr * 2.0;
+      float kopN = vnT(lp * 1.5 - vec2(t * 0.04, 0.0)) * 0.6 + vnT(lp * 3.7 + vec2(0.0, t * 0.06)) * 0.4;
+      float kivrim = dm + (vnT(vW * 0.17 + vec2(t * 0.04, 0.0)) - 0.5) * 1.8;
+      float nefes = 0.5 + 0.5 * sin(t * 0.85 + sahil * 14.0);
+      float yapis = (1.0 - smoothstep(0.4, 1.3 + 1.2 * nefes, kivrim)) * smoothstep(0.30, 0.68, kopN);
+      float faz = t * 0.13 + sahil * 1.6; float x = fract(faz);
+      float cephe = mix(6.5, 0.7, smoothstep(0.0, 0.78, x));
+      float guc = smoothstep(0.05, 0.45, x) * (1.0 - smoothstep(0.70, 1.0, x));
+      float parca = smoothstep(0.30, 0.66, vnT(vW * 0.12 + vec2(t * 0.03, 0.0)));
+      float d = kivrim - cephe;
+      float tepe = smoothstep(-0.8, 0.0, d) * (1.0 - smoothstep(0.0, 1.2, d));
+      float iz = smoothstep(0.0, 0.9, d) * (1.0 - smoothstep(1.0, 3.2, d)) * smoothstep(0.46, 0.70, kopN);
+      float bant = onK * kenarFade * smoothstep(0.15, 0.7, dm) * (1.0 - smoothstep(6.0, 9.0, dm));
+      float karaUstu = 1.0 - smoothstep(0.75, 0.95, c.a) * (1.0 - suKarakter) * (1.0 - beyazKopuk);
+      kopuk = clamp(yapis * 0.85 + (tepe * (0.3 + 0.7 * kopN) + iz * 0.45) * guc * parca * 0.8, 0.0, 1.0) * bant * karaUstu;
+      kabar = smoothstep(-2.4, -0.7, d) * (1.0 - smoothstep(-0.7, 0.0, d)) * guc * parca * bant * karaUstu;
+    }
+    // alttan üste: etek → ada resmi → köpük
+    vec3 rgb = eRenk; float A = ca + eA * (1.0 - ca);
+    rgb = mix(rgb, col, ca / max(A, 1e-4));
+    // katmanlar: camsı kabarma → köpük
+    float k3 = kabar * 0.16;   float A4 = k3 + A * (1.0 - k3); rgb = mix(rgb, uEtek * 1.3, k3 / max(A4, 1e-4));
+    float k4 = kopuk * 0.70;   float A2 = k4 + A4 * (1.0 - k4);
+    rgb = mix(rgb, mix(vec3(0.62, 0.80, 0.83), vec3(0.88, 0.95, 0.96), kopuk), k4 / max(A2, 1e-4));
+    if (A2 < 0.004) discard;
+    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), A2);
+    return;
+  }
   if (uSantorini > 0.5) {
     // 1) Kuru kara/kaya/kumsal tam net kalırken dış boyalı su denizle pürüzsüz bütünleşir
     float maxC = max(col.r, max(col.g, col.b));
@@ -202,10 +294,16 @@ void main(){
         kiyi.flipY = true;
         kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
         kiyi.needsUpdate = true;
-        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh };
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: DENIZ_DENEME && aktifHaritaId === 'map3' ? mesafeDokusu(M.kara, M.kw, M.kh) : null };
         urlDokuCache.set(url, kayit);
       }
       mMesh.material.uniforms.uTex.value = kayit.tex;
+      if (kayit.mesafe) {
+        const U = mMesh.material.uniforms;
+        U.uMesafe.value = ud.mesafeTex = kayit.mesafe;
+        U.uMesafeM.value = ud.genislik / M.kw;
+        U.uUvM.value.set(1 / ud.genislik, 1 / (ud.genislik * ud.oran));
+      }
       ud.hazir = true;
       ud.kiyiTex = kayit.kiyi;
       const boy = ud.genislik * ud.oran;
@@ -237,6 +335,9 @@ void main(){
       const ut = m.material.uniforms.uTex.value;
       if (ut && !silinenTex.has(ut)) { silinenTex.add(ut); ut.dispose(); }
       m.material.uniforms.uTex.value = null;
+      m.userData.mesafeTex?.dispose();
+      m.material.uniforms.uMesafe.value = null;
+      m.material.uniforms.uMesafeM.value = 0;
       m.geometry.dispose();
       adaMatHavuz.push(m.material);
       const um = m.userData.ustMesh;

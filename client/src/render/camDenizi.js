@@ -22,19 +22,40 @@ function denizShader(orj) {
     return metin.replace(ara, yeni);
   };
   let fs = orj;
-  fs = degistir(fs, 'uniform float t;', 'uniform float t;uniform vec3 uKoyu;uniform vec3 uAcik;uniform float uKostik;uniform float uKirisik;uniform float uParilti;uniform float uKabar;uniform float uDalga;uniform sampler2D uDalgaDoku;uniform vec2 uSag2;uniform vec2 uYuk2;');
+  fs = degistir(fs, 'uniform float t;', 'uniform float t;uniform vec3 uKoyu;uniform vec3 uAcik;uniform float uKostik;uniform float uKirisik;uniform float uParilti;uniform float uKabar;uniform float uDalga;uniform sampler2D uDalgaDoku;uniform vec2 uSag2;uniform vec2 uYuk2;uniform vec2 uAkisYon;uniform vec2 uCizgi;uniform vec2 uAkisYon2;uniform vec2 uCizgi2;uniform float uKabarma;uniform float uAkisHiz;');
   fs = degistir(fs, 'col=mix(vec3(.06,.46,.54),vec3(.13,.57,.62),smoothstep(.28,.72,b));', 'col=mix(uKoyu,uAcik,smoothstep(.28,.72,b));');
   fs = fs.replaceAll('*ca*.34;', '*ca*.34*uKostik;');
   // kabarma ışığı koyu suda gezen leke yapıyor: kapalı
   fs = degistir(fs, 'col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);', 'col+=uKabar*vec3(.04)*clamp(vW.y*2.,-1.,1.);');
   fs = fs.replace('col+=(spec*.11+glint*.26)', 'col+=uParilti*(spec*.11+glint*.26)').replace('col+=(spec*.095+glint*.20)', 'col+=uParilti*(spec*.095+glint*.20)');
+  // v3 ince dalga ışığı da aynı yöne aksın (ekranda dikey)
+  fs = degistir(fs, 'p*.016+vec2(t*.015,-t*.010)', 'p*.016+(uAkisHiz>0.?-.016*uAkisHiz*t*(uAkisYon.x*uSag2+uAkisYon.y*normalize(uYuk2)):vec2(t*.015,-t*.010))');
+  fs = degistir(fs, 'p*.029+vec2(-t*.012,t*.014)', 'p*.029+(uAkisHiz>0.?-.0189*uAkisHiz*t*(uAkisYon.x*uSag2+uAkisYon.y*normalize(uYuk2)):vec2(-t*.012,t*.014))');
   fs = degistir(fs, '// Radyal ufuk', `${KIRISIK}
+  if(uAkisHiz>0.){ // çizgiler uCizgi boyunca, hareket uAkisYon yönünde
+    vec2 ek0=vec2(dot(p,uSag2),dot(p,uYuk2)),N0=vec2(-uCizgi.y,uCizgi.x);
+    vec2 r=vec2(dot(ek0,uCizgi),dot(ek0,N0)),s=vec2(dot(uAkisYon,uCizgi),dot(uAkisYon,N0))*uAkisHiz*t;
+    kr=vnT((r-s*.95)*vec2(.55,1.15))-.5;
+    vec2 M0=vec2(-uCizgi2.y,uCizgi2.x);
+    kr2=vnT((vec2(dot(ek0,uCizgi2),dot(ek0,M0))-vec2(dot(uAkisYon2,uCizgi2),dot(uAkisYon2,M0))*uAkisHiz*t*.6)*1.9)-.5;
+    // ağır, düzensiz kabarma: çarşaf görünümünü kırar
+    float kab=vnT((r-s*.55)*vec2(.05,.14)+vnT(r*.025)*1.4)-.5;
+    col*=1.+uKabarma*kab;
+  }
   col*=1.+uKirisik*(kr*.22+kr2*.12);
   col+=uKirisik*vec3(.10,.17,.19)*smoothstep(.28,.47,kr)*smoothstep(.35,.8,kb);
   if(uDalga>0.){
     vec2 ek=vec2(dot(p,uSag2),dot(p,uYuk2));
-    float d1=texture2D(uDalgaDoku,ek/vec2(114.,86.)+vec2(t*.011,-t*.007)).r-.5;
-    float d2=texture2D(uDalgaDoku,ek/vec2(187.,141.)+vec2(.37-t*.006,.61+t*.004)).r-.5;
+    vec2 uv1=ek/vec2(114.,86.)+vec2(t*.011,-t*.007),uv2=ek/vec2(187.,141.)+vec2(.37-t*.006,.61+t*.004);
+    if(uAkisHiz>0.){ // dokunun 5° eğimini düzelt; iki katman aynı yöne, farklı hızda
+      mat2 D=mat2(.9957,.0924,-.0924,.9957);
+      vec2 N=vec2(-uCizgi.y,uCizgi.x),r=vec2(dot(ek,uCizgi),dot(ek,N)),s=vec2(dot(uAkisYon,uCizgi),dot(uAkisYon,N))*uAkisHiz*t;
+      uv1=(D*(r-s*1.2))/vec2(114.,86.);
+      vec2 M=vec2(-uCizgi2.y,uCizgi2.x),r2=vec2(dot(ek,uCizgi2),dot(ek,M)),s2=vec2(dot(uAkisYon2,uCizgi2),dot(uAkisYon2,M))*uAkisHiz*t;
+      uv2=(D*(r2-s2*.8))/vec2(187.,141.)+vec2(.37,.61);
+    }
+    float d1=texture2D(uDalgaDoku,uv1).r-.5;
+    float d2=texture2D(uDalgaDoku,uv2).r-.5;
     float dl=(d1+d2*.8)*uDalga;
     col*=1.+dl*.52+(vnT(p*.011+vec2(t*.004,0.))-.5)*.16*uDalga;
     col+=vec3(.05,.10,.12)*smoothstep(.12,.55,dl);
@@ -95,7 +116,49 @@ void main(){
   gl_FragColor=vec4(c,m.r);
 }`;
 
-export function camDeniziKur(S) {
+// Koyu zümrüdün akış seçenekleri: aci = ekranda gidiş yönü (90 yukarı, -30 sağ alt; aci2/cizgi2 ikinci dalga katmanı), cizgi = dalga çizgilerinin açısı (yoksa gidişe dik), hiz = hız katsayısı
+export const AKISLAR = [
+  { ad: 'Akış: bize ↓', aci: -80, cizgi: 4, aci2: -102, cizgi2: -6, kabarma: .1, hiz: 1.1, dalga: .43, kirisik: .05 },
+  { ad: 'Akış: sağ alt ↘', aci: -55, cizgi: -30, aci2: -18, cizgi2: -14, kabarma: .15, hiz: .6, dalga: .44, kirisik: .054 },
+  { ad: 'Akış: adaya ↑', aci: 90, hiz: 1, dalga: .42, kirisik: .048 }
+];
+// ÖNİZLEME: Santorini adaları Çam Denizi dokusunda. Sığlık rengi tondan gelir, köpük yalnız bize bakan yüzde
+export const DENIZ_TONLARI = {
+  // mevcut deniz aynen kalır (oyunun kendi Santorini denizi), yalnız ada kıyısı yenilenir
+  kiyi:  { ad: 'Şimdiki deniz + yeni kıyı', mevcut: true, kenar: [.135, .490, .545], etek: [.115, .520, .510] },
+  // sakin: dalga ve parıltı kısık ama düz boya değil → gemiler önde kalır
+  // cam gibi karşılama suyu: şimdiki turkuazla koyu zümrüdün arası, sarı güneş tonu yok
+  zumrut: { ad: 'Koyu zümrüt', koyu: [18, 85, 103], acik: [31, 108, 122], sig: [42, 150, 154], sisSu: [42, 108, 125], sisHava: [128, 172, 190], vurgu: 0xe4f1f4, kostik: .11, parilti: .11, sicak: 0, cam: .34, kenar: [.105, .465, .495], etek: [.085, .435, .450], dalga: .42, kirisik: .048 },
+  sakin: { ad: 'Yeni deniz', koyu: [18, 69, 97], acik: [30, 94, 119], sig: [46, 148, 150], sisSu: [42, 98, 122], sisHava: [128, 168, 190], kostik: .08, parilti: .09, sicak: .016, kenar: [.095, .420, .480], etek: [.075, .400, .410], dalga: .46, kirisik: .058 }
+};
+// Deniz tarafında yalnız yumuşak zümrüt sığlık kalır; kıyı dalgası ada gölgelendiricisinde
+function kiyiShader(fs) {
+  const d = (ara, yeni) => { if (!fs.includes(ara)) console.warn('Deniz denemesi: bulunamadı →', ara); fs = fs.replace(ara, yeni); };
+  const blok = (bas, son, yeni) => {
+    const i = fs.indexOf(bas), j = fs.indexOf(son, i);
+    if (i < 0 || j < 0) { console.warn('Deniz denemesi: blok bulunamadı →', bas); return; }
+    fs = fs.slice(0, i) + yeni + fs.slice(j);
+  };
+  d('uniform float t;', 'uniform float t;uniform vec3 uSig;uniform float uSicak;uniform float uCam;');
+  blok('if(raf>.006){', '// 2)', `if(raf>.004){
+  vec2 ekranUst=normalize(kYuk.xz)*7.;float mu=0.,ma=0.;
+  ${Array.from({ length: 6 }, (_, i) => `mu=max(mu,adaOrnekCift(mk${i},p+ekranUst,p+ekranUst,ac[${i}],ab[${i}]).r);ma=max(ma,adaOrnekCift(mk${i},p-ekranUst,p-ekranUst,ac[${i}],ab[${i}]).r);`).join('')}
+  float sg=smoothstep(.0,.72,raf+(b2-.5)*.10);
+  col=mix(col,uSig,sg*sqrt(sg)*.74*mix(.22,1.,smoothstep(-.06,.12,mu-ma))); // arka yüzde hale yok denecek kadar az
+  col+=vec3(.10,.17,.18)*ca*sg*uCam; // sığlıkta dibe vuran ışık ağı: cam gibi su
+}
+`);
+  blok('if(kiyi>.015){', 'col+=uKabar', '');
+  // Akdeniz güneşi: ekranın sağından gelen sıcak ışık
+  d('// Radyal ufuk', 'col+=uSicak*vec3(1.,.70,.29)*smoothstep(-380.,580.,dot(p,normalize(kSag.xz)));\n  // Radyal ufuk');
+  return fs;
+}
+
+const akisSec = (i) => { const a = AKISLAR[i]; Object.assign(DENIZ_TONLARI.zumrut, { akis: a, dalga: a.dalga, kirisik: a.kirisik }); };
+export function akisSirala() { const i = (AKISLAR.indexOf(DENIZ_TONLARI.zumrut.akis) + 1) % AKISLAR.length; akisSec(i); return AKISLAR[i]; }
+akisSec(0);
+
+export function camDeniziKur(S, { disAdalar = false } = {}) {
   const once = S.children.length;
   const deniz = denizKur(S);
   const yeni = S.children.slice(once);
@@ -103,7 +166,7 @@ export function camDeniziKur(S) {
   const sisMesh = yeni.find(m => m.material?.uniforms?.uVurguRenk);
   const U = denizMesh.material.uniforms;
   Object.assign(U, {
-    uKoyu: { value: KOYU }, uAcik: { value: ACIK }, uKostik: { value: .05 }, uKirisik: { value: .12 }, uParilti: { value: .08 },
+    uKoyu: { value: KOYU.clone() }, uAcik: { value: ACIK.clone() }, uSig: { value: new THREE.Color() }, uSicak: { value: 0 }, uCam: { value: 0 }, uAkisYon: { value: new THREE.Vector2(0, 1) }, uCizgi: { value: new THREE.Vector2(1, 0) }, uAkisYon2: { value: new THREE.Vector2(0, 1) }, uCizgi2: { value: new THREE.Vector2(1, 0) }, uKabarma: { value: 0 }, uAkisHiz: { value: 0 }, uKostik: { value: .05 }, uKirisik: { value: .12 }, uParilti: { value: .08 },
     uKabar: { value: 0 }, uDalga: { value: 1 }, uDalgaDoku: { value: null },
     // dalga dokusu ekrana hizalı okunur: zemin [x,z] → ekran düzlemi [sağ, yukarı]
     uSag2: { value: new THREE.Vector2(-KAMERA_SAG.x, -KAMERA_SAG.z) }, uYuk2: { value: new THREE.Vector2(KAMERA_YUKARI.x, KAMERA_YUKARI.z) }
@@ -111,6 +174,7 @@ export function camDeniziKur(S) {
   U.uSisRenk.value.copy(SIS_SU);
   sisMesh.material.uniforms.uRenk.value.copy(SIS_HAVA);
   denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader);
+  if (disAdalar) denizMesh.material.fragmentShader = kiyiShader(denizMesh.material.fragmentShader);
   deniz.gorunurAyarla(false);
 
   const adaU = {
@@ -136,7 +200,7 @@ export function camDeniziKur(S) {
     };
     U.uDalgaDoku.value || doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
       .then(t => { if (t) U.uDalgaDoku.value = t; });
-    for (const a of CAM_ADALAR) {
+    for (const a of disAdalar ? [] : CAM_ADALAR) {
       Promise.all([
         doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
         doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
@@ -164,8 +228,27 @@ export function camDeniziKur(S) {
     U.uDalgaDoku.value = null;
   }
 
+  const arkaplan = KOYU.clone();
   return {
-    arkaplan: KOYU,
+    arkaplan,
+    tonAyarla(t) {
+      const r = (hedef, c) => hedef.setRGB(c[0] / 255, c[1] / 255, c[2] / 255);
+      r(U.uKoyu.value, t.koyu); r(U.uAcik.value, t.acik); r(U.uSig.value, t.sig); r(arkaplan, t.koyu);
+      r(U.uSisRenk.value, t.sisSu); r(sisMesh.material.uniforms.uRenk.value, t.sisHava);
+      U.uKostik.value = t.kostik; U.uParilti.value = t.parilti; U.uSicak.value = t.sicak; U.uCam.value = t.cam || 0;
+      U.uAkisHiz.value = t.akis?.hiz || 0;
+      if (t.akis) {
+        const yon = (hedef, derece) => hedef.set(Math.cos(derece * Math.PI / 180), Math.sin(derece * Math.PI / 180));
+        const a = t.akis;
+        yon(U.uAkisYon.value, a.aci); yon(U.uCizgi.value, a.cizgi ?? a.aci - 90);
+        yon(U.uAkisYon2.value, a.aci2 ?? a.aci); yon(U.uCizgi2.value, a.cizgi2 ?? a.cizgi ?? a.aci - 90);
+        U.uKabarma.value = a.kabarma || 0;
+      }
+      sisMesh.material.uniforms.uVurguRenk.value.setHex(t.vurgu ?? 0xfff2d6);
+      U.uDalga.value = t.dalga; U.uKirisik.value = t.kirisik;
+    },
+    adaMaskesi: (...a) => deniz.adaMaskesi(...a),
+    adaMaskesiSil: (i) => deniz.adaMaskesiSil(i),
     gorunurAyarla(gorunur) {
       deniz.gorunurAyarla(gorunur);
       grup.visible = !!gorunur;
