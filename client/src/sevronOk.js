@@ -4,7 +4,7 @@ import { floatYelkenOnizlemeURL } from './render/gemi.js';
 import { HEDIYE_YELKEN } from './envanter.js';
 
 // Görev ödülündeki yelken: yelkenin kendi resmiyle kare ikon
-export const yelkenKaresi = y => `<span class="odul-yelken" title="${y.ad}"><img src="${floatYelkenOnizlemeURL({ ...HEDIYE_YELKEN, tohum: 101 })}" alt=""><span>${y.ad}</span></span>`;
+export const yelkenKaresi = y => `<span class="odul-yelken" title="${y.ad}"><img src="${floatYelkenOnizlemeURL({ ...HEDIYE_YELKEN, tohum: 101 })}" alt=""><span class="oy-yazi"><small>Hediye Yelken</small><b>1x ${y.ad}</b></span></span>`;
 
 let sira = 0;
 const UC = 'M30 0 C37 9 45 15 54 18 C58 20 57 27 51 26 C55 23 52 21 48 23 C42 20 35 16 30 11 C25 16 18 20 12 23 C8 21 5 23 9 26 C3 27 2 20 6 18 C15 15 23 9 30 0 Z';
