@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kraliyet Savaş Kalyonu · 3D Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101820; color: #f4e8ce; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #ust {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 8px 16px; background: linear-gradient(180deg, #1f1a16, #151210);
+    border-bottom: 2px solid #c5983e; box-sizing: border-box; z-index: 5;
+  }
+  h1 { font: 700 16px Georgia, serif; margin: 0 8px 0 0; color: #ffd97a; letter-spacing: .3px; white-space: nowrap; }
+  .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .etiket { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #b7a482; margin-right: 2px; }
+  button {
+    font: inherit; color: #f0e4cc; background: #2c241c; border: 1px solid #8a6c34;
+    border-radius: 4px; padding: 5px 10px; cursor: pointer; transition: .12s;
+  }
+  button:hover { background: #3f3123; border-color: #d6a94e; }
+  button.aktif { background: #b56514; border-color: #ffd370; color: #fff; font-weight: 600; }
+  #sahne { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; }
+  #sahne:active { cursor: grabbing; }
+  #bilgi {
+    position: absolute; left: 14px; bottom: 12px; padding: 6px 11px; border-radius: 5px;
+    background: rgba(14, 18, 24, .74); border: 1px solid rgba(212, 168, 76, .45);
+    font-size: 12px; color: #ebd9b4; pointer-events: none; z-index: 4;
+  }
+  /* Canlı oyunun birebir can plakası, hasar yazısı ve vuruş cross stilleri */
+  #isim-katman, #hasar-katman { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #isim-katman { z-index: 2; }
+  #hasar-katman { z-index: 3; }
+  .gemi-etiket { position: absolute; left: 0; top: 0; transform: translate3d(-9999px, -9999px, 0); will-change: transform; display: flex; flex-direction: column; align-items: center; pointer-events: none; white-space: nowrap; z-index: 2; }
+  .ge-kutu { position: relative; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 9.5px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #fff4dc; text-shadow: 0 1px 3px #000; }
+  .ge-kutu svg { width: 12px; height: 12px; }
+  .ge-bar-kap { width: 58px; height: 6px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,220,140,.45); border-radius: 2px; overflow: hidden; position: relative; }
+  .ge-bar-dolu { height: 100%; background: linear-gradient(90deg, #dc3424, #ff6c48); }
+  .gemi-etiket.oyuncu .ge-bar-dolu { background: linear-gradient(90deg, #24b858, #68f098); }
+  .ge-bar-yazi { display: none; }
+  .ge-ust { display: flex; align-items: center; gap: 3px; }
+  .ge-grup-etiket, .ge-pvp-arma, .ge-madalyon { display: none; }
+  .h-yazi { position: absolute; font: 900 16px/1 -apple-system, BlinkMacSystemFont, sans-serif; color: #f7ebd0; text-shadow: 0 2px 4px #000, 0 0 2px #000; pointer-events: none; transform: translate(-50%, -50%); animation: hYuksel 1.35s ease-out forwards; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .h-yazi.kritik { font-size: 22px; color: #ffd84a; text-shadow: 0 0 10px rgba(255,110,0,.95), 0 2px 4px #240800; animation: hKritik 1.75s ease-out forwards; }
+  .h-kritik-kafa { width: 20px; height: 20px; filter: drop-shadow(0 1px 3px #000); }
+  .vurus-cross { position: absolute; pointer-events: none; transform: translate(-50%, -50%); animation: vCross .32s ease-out forwards; z-index: 3; }
+  @keyframes hYuksel { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.9); } 18% { opacity: 1; transform: translate(-50%, -75%) scale(1.06); } 100% { opacity: 0; transform: translate(-50%, -185%) scale(.96); } }
+  @keyframes hKritik { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); } 20% { opacity: 1; transform: translate(-50%, -85%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -210%) scale(1); } }
+  @keyframes vCross { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.82); } }
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Kraliyet Savaş Kalyonu</h1>
+  <div class="grup" id="aci"></div>
+  <div class="grup" id="kiyas"></div>
+  <div class="grup" id="bitis"></div>
+  <div class="grup" id="yelken"></div>
+  <div class="grup" id="parlama"></div>
+  <div class="grup" id="gorunum"></div>
+</div>
+<div id="sahne">
+  <div id="bilgi">Sürükle: 360° döndür · Tekerlek: yakınlaş/uzaklaş · Üçgen sayısı yükleniyor...</div>
+</div>
+<script type="module" src="./src/kraliyetKalyonuOnizleme.js"></script>
+</body>
+</html>

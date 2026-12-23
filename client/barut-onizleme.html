@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kara Barut V2 — 4 Yeni Yüksek Kontrastlı İkon & Deniz Sahnesi Önizlemesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --korsan: "Pirata One", Georgia, serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:18px 24px 52px;background:#070a0e;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(68,36,14,.36),transparent 62%);
+  }
+  header{
+    max-width:1280px;margin:0 auto 14px;padding-bottom:11px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#c4b69d;font-size:12.5px}
+
+  /* Üstte Büyük İkon + Gerçek 7'li Alt Bar Ön İzlemesi */
+  .ust-vitrin{
+    max-width:1280px;margin:0 auto 16px;padding:14px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1d150f,#0f0b07);
+    border:1.5px solid #b8924e;box-shadow:0 12px 28px rgba(0,0,0,.82);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .ust-baslik-satir{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ust-baslik-satir b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe29a}
+
+  /* 4 Büyük İkon Seçim Kartı */
+  .ikon-galeri{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:960px){.ikon-galeri{grid-template-columns:repeat(2,1fr)}}
+  .ikon-kart{
+    cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;
+    background:linear-gradient(180deg,#251a11,#130d08);
+    border:1.8px solid rgba(186,146,82,.42);
+    transition:transform .13s,border-color .15s,box-shadow .15s;
+  }
+  .ikon-kart:hover{border-color:#ffd878;transform:translateY(-2px)}
+  .ikon-kart.secili{
+    border-color:#ffbe48;
+    background:linear-gradient(180deg,#3b210e,#1a0e06);
+    box-shadow:0 0 22px rgba(255,142,36,.42),inset 0 1px 0 rgba(255,232,175,.38);
+  }
+  .buyuk-ikon{
+    width:88px;height:88px;flex-shrink:0;border-radius:5px;overflow:hidden;
+    background:#05070a;border:2px solid #cfa054;outline:1.5px solid #080604;
+    box-shadow:0 6px 16px rgba(0,0,0,.9),0 0 14px rgba(255,136,30,.28);
+  }
+  .buyuk-ikon img{width:100%;height:100%;object-fit:cover;display:block}
+  .ikon-metin{min-width:0;flex:1}
+  .ikon-metin b{display:block;font:700 13.5px/1.22 var(--v1-serif);color:#ffe39e;margin-bottom:4px}
+  .ikon-metin small{display:block;font-size:11.5px;line-height:1.36;color:#cbbca0}
+
+  /* Gerçek Oyun Alt Bar Simülasyonu (Diğer Slotların Yanında 64x64 Nasıl Duruyor?) */
+  .gercek-alt-bar-sar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:10px 14px;border-radius:5px;background:rgba(7,10,14,.72);border:1px solid rgba(186,146,82,.28);
+  }
+  .alt-bar-demo{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;
+    background:linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);
+    border:2px solid #9c7944;outline:2px solid #090705;
+    box-shadow:0 10px 26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.32);
+  }
+  .alt-kutu{
+    position:relative;width:64px;height:64px;flex-shrink:0;border-radius:3px;overflow:hidden;
+    background:radial-gradient(circle at 50% 42%,#3a2e22 0%,#1d1610 58%,#0b0806 100%);
+    border:2px solid #8a7350;outline:1.5px solid #0d0a07;
+    box-shadow:inset 0 0 0 1.5px #1c1610,inset 0 0 14px rgba(0,0,0,.86),0 6px 14px rgba(0,0,0,.85);
+  }
+  .alt-kutu::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(180deg,rgba(6,5,4,.36) 0%,rgba(6,5,4,0) 26%,rgba(6,5,4,0) 64%,rgba(6,5,4,.84) 100%);
+    box-shadow:inset 0 0 0 1px rgba(242,206,128,.16);
+  }
+  .alt-kutu.barut-acik{
+    border-color:#ffbe48;
+    box-shadow:0 0 20px rgba(255,136,32,.86),inset 0 0 12px rgba(255,164,54,.38);
+  }
+  .alt-kutu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .alt-kutu svg{position:absolute;inset:0;width:100%;height:100%;padding:9px 11px 17px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.95))}
+  .alt-no{
+    position:absolute;left:3px;top:3px;min-width:15px;height:15px;padding:0 3px;border-radius:2px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#2a2118,#120e0a);border:1px solid rgba(210,176,108,.68);
+    font:700 9.5px/1 var(--v1-serif);color:#f6e1ad;z-index:5;
+  }
+  .alt-stok{
+    position:absolute;top:3px;right:3px;padding:1px 4px;border-radius:2px;
+    background:rgba(8,6,4,.88);border:1px solid rgba(255,214,120,.45);
+    font:800 9px/1.1 var(--ui);color:#ffe69e;z-index:5;font-variant-numeric:tabular-nums;
+  }
+  .alt-etiket{
+    position:absolute;left:2px;right:2px;bottom:3px;text-align:center;
+    font:700 8.5px/1 var(--v1-serif);letter-spacing:.5px;color:#f5e6c4;text-transform:uppercase;
+    text-shadow:0 1px 2px #000,0 0 5px #000;z-index:5;
+  }
+  .alt-kutu.barut-acik .alt-etiket{color:#ffe5a8;text-shadow:0 0 6px rgba(255,146,36,.95),0 1px 2px #000}
+
+  /* Aksiyon Butonları */
+  .kontrol-bar{
+    max-width:1280px;margin:0 auto 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .aksiyon-grup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .aksiyon-btn{
+    cursor:pointer;padding:9px 15px;border-radius:4px;
+    font:700 13px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffd978,#d49b35);
+    border:1px solid #fff0be;box-shadow:0 6px 18px rgba(0,0,0,.6);
+    transition:transform .1s,filter .14s;
+  }
+  .aksiyon-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .aksiyon-btn.kritik{color:#fff4e8;background:linear-gradient(180deg,#c93b18,#6e1808);border-color:#ffad75}
+  .aksiyon-btn.hasar-tip{color:#dff6ff;background:linear-gradient(180deg,#1c4456,#102834);border-color:#7ce4ff}
+
+  /* 2x2 Deniz Sahnesi (Her Kartta 1 Yeni V2 İkonu Canlı Savaşta!) */
+  .grid{
+    max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  }
+  @media (max-width:940px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:7px;overflow:hidden;
+    background:linear-gradient(180deg,#151c22,#0b1015);
+    border:1.6px solid rgba(196,154,84,.48);
+    box-shadow:0 16px 38px rgba(0,0,0,.86);
+    display:flex;flex-direction:column;
+  }
+  .kart.vurgulu{border-color:#ffbe48;box-shadow:0 0 22px rgba(255,146,40,.28),0 16px 38px rgba(0,0,0,.88)}
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#221912,#130e0a);
+    border-bottom:1px solid rgba(196,154,82,.32);
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe39e}
+  .kart-ust-btnler{display:flex;gap:6px}
+  .kart-ust button{
+    cursor:pointer;padding:5px 10px;border-radius:3px;
+    font:700 12px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.15);border:1px solid rgba(235,186,88,.62);
+  }
+  .kart-ust button.kr{color:#ffd8cc;background:rgba(220,58,28,.24);border-color:rgba(255,126,88,.68)}
+  .kart-ust button.sec-btn{color:#1b1004;background:linear-gradient(180deg,#ffd874,#ce932e);border-color:#fff0bc}
+  .kart-ust button:hover{filter:brightness(1.15)}
+  .kart-not{
+    padding:9px 14px;font-size:12px;color:#c9bca3;background:#100d0a;
+    border-top:1px solid rgba(196,154,82,.2);
+  }
+
+  .sahne{
+    position:relative;height:305px;overflow:hidden;cursor:pointer;
+    background:radial-gradient(ellipse at 54% 62%,#19697c 0%,#0d4254 58%,#07232e 100%);
+  }
+  .sahne::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(175deg,rgba(255,255,255,.03) 0 2px,transparent 2px 18px);
+    pointer-events:none;
+  }
+  .atici-gemi{
+    position:absolute;left:14%;top:70%;width:146px;height:146px;object-fit:contain;
+    transform:translate(-50%,-50%) scaleX(-1);
+    filter:drop-shadow(0 12px 16px rgba(0,0,0,.75));
+    transition:transform .16s ease;pointer-events:none;
+  }
+  .sahne.ates-etti .atici-gemi{transform:translate(-53%,-49%) scaleX(-1) rotate(3.6deg)}
+  .hedef-gemi{
+    position:absolute;left:68%;top:58%;width:196px;height:196px;object-fit:contain;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.74));
+    transition:transform .14s ease,filter .14s ease;pointer-events:none;
+  }
+  .sahne.vurdu .hedef-gemi{
+    transform:translate(-48.5%,-50%) rotate(2.5deg) scale(1.02);
+    filter:brightness(1.42) drop-shadow(0 0 18px rgba(255,156,52,.78)) drop-shadow(0 14px 18px rgba(0,0,0,.8));
+  }
+
+  /* Sahne İçi 64x64 Alt Bar [1] Kutusu */
+  .sahne-slot-sar{
+    position:absolute;left:12px;bottom:10px;z-index:6;display:flex;align-items:center;gap:9px;
+    padding:6px 10px 6px 6px;border-radius:5px;
+    background:linear-gradient(180deg,rgba(36,25,16,.94),rgba(14,9,5,.96));
+    border:1.5px solid #a68046;box-shadow:0 8px 20px rgba(0,0,0,.86);
+    pointer-events:none;
+  }
+  .sahne-slot-bilgi{font:700 11.5px/1.25 var(--ui);color:#ffe4a4}
+  .sahne-slot-bilgi small{display:block;font-size:10.5px;font-weight:600;color:#9ef2b8}
+
+  .katman{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+
+  /* Atış Efektleri */
+  .namlu-alev{
+    position:absolute;left:23%;top:62%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;
+    background:radial-gradient(circle,#fffde4 0%,#ffb938 38%,rgba(255,82,16,.76) 64%,transparent 76%);
+    animation:namluPatla .32s ease-out forwards;
+  }
+  @keyframes namluPatla{0%{opacity:0;transform:scale(.35)}25%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.68)}}
+  .ucan-gulle{
+    position:absolute;left:24%;top:62%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#ffe8a4,#ff6a14 55%,#241208 90%);
+    box-shadow:0 0 14px #ff8c24, -18px 6px 14px rgba(255,118,24,.88), -34px 12px 20px rgba(255,74,16,.58);
+    animation:gulleUc .35s cubic-bezier(.22,.62,.35,1) forwards;
+  }
+  @keyframes gulleUc{
+    0%  {transform:translate(0,0) scale(.85);opacity:1}
+    50% {transform:translate(134px,-44px) scale(1.08);opacity:1}
+    100%{transform:translate(266px,-18px) scale(.96);opacity:1}
+  }
+  .isabet-patlama{
+    position:absolute;left:68%;top:55%;width:98px;height:98px;margin:-49px 0 0 -49px;border-radius:50%;
+    background:radial-gradient(circle,#fffde6 0%,#ffc246 34%,rgba(238,68,16,.8) 62%,transparent 76%);
+    animation:isabetFlas .42s ease-out forwards;
+  }
+  @keyframes isabetFlas{0%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.16)}100%{opacity:0;transform:scale(1.72)}}
+  .kor-kivilcim{
+    position:absolute;width:5px;height:5px;border-radius:50%;
+    background:#ffd572;box-shadow:0 0 8px #ff6e18;
+    animation:kivSac .68s cubic-bezier(.16,.84,.3,1) forwards;
+  }
+  @keyframes kivSac{0%{opacity:1;transform:translate(0,0) scale(1.1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+
+  /* Gerçek Oyun Hasar + Dekupe (Şeffaf Kesim) Barut Simgesi */
+  @keyframes sinematikHasar{
+    0%  {opacity:0;transform:translate(-50%,-14%) scale(.78)}
+    15% {opacity:1;transform:translate(-50%,-54%) scale(1.08)}
+    32% {opacity:1;transform:translate(-50%,-68%) scale(1)}
+    78% {opacity:.97;transform:translate(-50%,-114%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-144%) scale(.96)}
+  }
+  @keyframes sinematikKritik{
+    0%  {opacity:0;transform:translate(-50%,-10%) scale(1.62)}
+    14% {opacity:1;transform:translate(-50%,-54%) scale(.95)}
+    26% {opacity:1;transform:translate(-50%,-68%) scale(1.06)}
+    40% {opacity:1;transform:translate(-50%,-78%) scale(1)}
+    78% {opacity:.98;transform:translate(-50%,-122%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-156%) scale(.96)}
+  }
+  .hasar-kok{
+    position:absolute;left:68%;top:45%;transform:translate(-50%,-50%);white-space:nowrap;
+    display:inline-flex;align-items:center;gap:7px;
+    font:400 33px/1 var(--korsan);letter-spacing:1.1px;color:#ffe296;
+    text-shadow:0 2.5px 0 #1e0a02,-1.6px -1.6px 0 #1e0a02,1.6px -1.6px 0 #1e0a02,-1.6px 1.6px 0 #1e0a02,1.6px 1.6px 0 #1e0a02,0 0 16px rgba(255,142,36,.9),0 6px 14px rgba(0,0,0,.96);
+    animation:sinematikHasar 2.05s cubic-bezier(.18,.84,.32,1) forwards;
+  }
+  .hasar-kok.kritik{
+    padding:4px 12px 4px 8px;border-radius:4px;
+    background:radial-gradient(ellipse at 50% 50%,rgba(36,10,4,.8) 0%,rgba(18,5,2,.34) 68%,transparent 100%);
+    font-size:44px;color:#ff6a2e;
+    text-shadow:0 3px 0 #1f0502,-1.6px -1.6px 0 #1f0502,1.6px -1.6px 0 #1f0502,0 0 18px rgba(255,78,24,.92),0 6px 14px #000;
+    animation:sinematikKritik 2.35s cubic-bezier(.16,.86,.3,1) forwards;
+  }
+  /* Şeffaf dekupe (kutusuz) yüzen Barut simgesi */
+  .hs-dekupe-ikon{
+    width:36px;height:36px;object-fit:contain;flex-shrink:0;
+    filter:drop-shadow(0 2px 0 #180702) drop-shadow(0 0 10px rgba(255,136,28,.85)) drop-shadow(0 4px 8px rgba(0,0,0,.95));
+  }
+  .hasar-kok.kritik .hs-dekupe-ikon{width:44px;height:44px}
+  /* Alternatif: Altın Madalyon çerçeveli mod */
+  .hs-madalyon-sar{
+    width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;display:none;
+    border:1.8px solid #ffd275;outline:1.5px solid #1a0902;background:#05070a;
+    box-shadow:0 0 12px rgba(255,134,32,.92),0 3px 8px #000;
+  }
+  .hs-madalyon-sar img{width:100%;height:100%;object-fit:cover;display:block}
+  .hasar-kok.kritik .hs-madalyon-sar{width:38px;height:38px}
+  body.madalyon-mod .hs-dekupe-ikon{display:none}
+  body.madalyon-mod .hs-madalyon-sar{display:block}
+
+  .kr-kafa{width:30px;height:30px;flex-shrink:0;filter:drop-shadow(0 2px 0 #1c0502) drop-shadow(0 0 8px rgba(255,75,30,.75))}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔥 Kara Barut V2 — 4 Yeni Yüksek Kontrastlı Oyun İkonu &amp; Canlı Hasar Simgesi</h1>
+    <div class="alt">Zemin ve karanlık kalabalık tamamen kaldırıldı; 4 ikonik yakın-plan tasarım hem <b>Alt Bar [1] (64×64px)</b> hem <b>Hasarın Yanında (şeffaf kesim)</b> canlı testte.</div>
+  </div>
+</header>
+
+<!-- ÜST VİTRİN: 4 YENİ İKON + GERÇEK ALT BAR DURUŞU -->
+<section class="ust-vitrin">
+  <div class="ust-baslik-satir">
+    <b>1. Yeni Kara Barut İkonları (Tıkla → Gerçek Alt Bar'daki Duruşunu Değiştir &amp; Ateşle):</b>
+    <span class="alt">Her biri 64×64px kutuda ve deniz üstü hasar yanında net parlayacak şekilde yakından işlendi</span>
+  </div>
+
+  <div class="ikon-galeri" id="ikon-galeri">
+    <div class="ikon-kart secili" data-sec="1">
+      <div class="buyuk-ikon"><img src="/onizleme-barut/v2_1_kor_namlu.webp" alt="Seçenek 1"></div>
+      <div class="ikon-metin">
+        <b>Seçenek 1 · Barutlu Kor Namlu</b>
+        <small>Altın işlemeli siyah döküm namludan fışkıran harlı barut ateşi &amp; duman halkası.</small>
+      </div>
+    </div>
+
+    <div class="ikon-kart" data-sec="2">
+      <div class="buyuk-ikon"><img src="/onizleme-barut/v2_2_kor_humbara.webp" alt="Seçenek 2"></div>
+      <div class="ikon-metin">
+        <b>Seçenek 2 · Kor Çatlaklı Humbara</b>
+        <small>Perçinli altın kuşaklı, içinden kor magma taşan kıvılcım fitilli korsan barut küresi.</small>
+      </div>
+    </div>
+
+    <div class="ikon-kart" data-sec="3">
+      <div class="buyuk-ikon"><img src="/onizleme-barut/v2_3_korsan_arma.webp" alt="Seçenek 3"></div>
+      <div class="ikon-metin">
+        <b>Seçenek 3 · Ateşli Kurukafa &amp; Çapraz Top</b>
+        <small>Çapraz barut topları ve gözlerinden kor fışkıran altın korsan arması (RPG Buff stili).</small>
+      </div>
+    </div>
+
+    <div class="ikon-kart" data-sec="4">
+      <div class="buyuk-ikon"><img src="/onizleme-barut/v2_4_kraliyet_boynuz.webp" alt="Seçenek 4"></div>
+      <div class="ikon-metin">
+        <b>Seçenek 4 · Kraliyet Aslanlı Alev Boynuzu</b>
+        <small>24 ayar altın aslan kabartmalı siyah boynuz ve etrafını saran S-formlu barut alevi.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gerçek Oyun Alt Barında Diğer Kutuların Yanında 1:1 Ölçekte Duruşu -->
+  <div class="gercek-alt-bar-sar">
+    <div>
+      <b style="color:#ffe29c;font-family:var(--v1-serif)">Gerçek Oyun Alt Barı (1:1 `64×64px` Ölçek):</b>
+      <div class="alt">1. Kutu `[1]` seçtiğin Barut ikonunu diğer orijinal oyun kutularının yanında birebir gösterir.</div>
+    </div>
+    <div class="alt-bar-demo">
+      <!-- 1: BARUT -->
+      <div class="alt-kutu barut-acik" id="demo-barut-slot">
+        <span class="alt-no">1</span>
+        <span class="alt-stok">160</span>
+        <img id="demo-barut-img" src="/onizleme-barut/v2_1_kor_namlu.webp" alt="Barut">
+        <span class="alt-etiket">Barut</span>
+      </div>
+      <!-- 2: KALKAN -->
+      <div class="alt-kutu">
+        <span class="alt-no">2</span>
+        <svg viewBox="0 0 44 44" fill="none">
+          <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="22" cy="20" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
+        </svg>
+        <span class="alt-etiket">Kalkan</span>
+      </div>
+      <!-- 3: MAYIN -->
+      <div class="alt-kutu">
+        <span class="alt-no">3</span>
+        <span class="alt-stok">5</span>
+        <svg viewBox="0 0 44 44" fill="none">
+          <circle cx="22" cy="23" r="9.5" stroke="#f2cf7e" stroke-width="2.2"/>
+          <path d="M22 9 V13.5 M22 32.5 V37 M8 23 H12.5 M31.5 23 H36 M12.5 13.5 L15.5 16.5 M28.5 29.5 L31.5 32.5 M31.5 13.5 L28.5 16.5 M15.5 29.5 L12.5 32.5" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="22" cy="23" r="3" stroke="#ffe49c" stroke-width="1.8"/>
+        </svg>
+        <span class="alt-etiket">Mayın</span>
+      </div>
+      <!-- 4: TERSANE -->
+      <div class="alt-kutu">
+        <span class="alt-no">B</span>
+        <svg viewBox="0 0 44 44" fill="none">
+          <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="22" cy="11" r="3" stroke="#ffe49c" stroke-width="1.8"/>
+          <path d="M12 24 C12 31, 17 35, 22 35 C27 35, 32 31, 32 24" stroke="#e4ba64" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="alt-etiket">Tersane</span>
+      </div>
+      <!-- 6: GÜLLE -->
+      <div class="alt-kutu">
+        <span class="alt-no">6</span>
+        <span class="alt-stok">240</span>
+        <svg viewBox="0 0 44 44" fill="none">
+          <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+          <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="alt-etiket">Gülle</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KONTROL ÇUBUĞU -->
+<div class="kontrol-bar">
+  <div class="aksiyon-grup">
+    <button class="aksiyon-btn" id="btn-hepsi-normal">🔥 4 Seçeneği Birden Ateşle (Barutlu Normal Vuruş: -143)</button>
+    <button class="aksiyon-btn kritik" id="btn-hepsi-kritik">☠️ 4 Seçeneği Birden Ateşle (Barutlu KRİTİK Vuruş: -286)</button>
+    <button class="aksiyon-btn hasar-tip" id="btn-simge-mod">✨ Hasar Yanı Modu: Kutusuz Şeffaf Kesim (Tıkla → Madalyon Çerçeve)</button>
+  </div>
+  <span class="alt">4 sahnenin her biri kendi yeni Barut ikonunu canlı deniz üstünde gösterir.</span>
+</div>
+
+<!-- 2x2 CANLI DENİZ SAHNESİ (4 YENİ İKON YAN YANA!) -->
+<div class="grid">
+  <!-- SAHNE 1: KOR NAMLU -->
+  <div class="kart vurgulu" id="kart-1">
+    <div class="kart-ust">
+      <b>Seçenek 1 · Barutlu Kor Namlu &amp; Gürleyen Alev</b>
+      <div class="kart-ust-btnler">
+        <button type="button" data-ates="1" data-tip="normal">🔥 Normal</button>
+        <button type="button" class="kr" data-ates="1" data-tip="kritik">☠️ Kritik</button>
+      </div>
+    </div>
+    <div class="sahne" data-sahne="1">
+      <img class="atici-gemi" src="/map2/npcler/3_donmus_hayalet_korvet.png" alt="">
+      <img class="hedef-gemi" src="/map2/npcler/1_ayaz_akincisi.png" alt="">
+      <div class="katman" id="katman-1"></div>
+      <div class="sahne-slot-sar">
+        <div class="alt-kutu barut-acik">
+          <span class="alt-no">1</span><span class="alt-stok">160</span>
+          <img src="/onizleme-barut/v2_1_kor_namlu.webp" alt="">
+          <span class="alt-etiket">Barut</span>
+        </div>
+        <div class="sahne-slot-bilgi">Barut: AÇIK<small>+%10 Barutlu Hasar</small></div>
+      </div>
+    </div>
+    <div class="kart-not">Topların ateş gücünü doğrudan anlatır; `İnci/Altın Top` açısıyla %100 aynı yönde olduğu için hem Alt Bar'da hem hasar yanında çok tok durur.</div>
+  </div>
+
+  <!-- SAHNE 2: KOR HUMBARA -->
+  <div class="kart" id="kart-2">
+    <div class="kart-ust">
+      <b>Seçenek 2 · Kor Çatlaklı Korsan Barut Humbarası</b>
+      <div class="kart-ust-btnler">
+        <button type="button" data-ates="2" data-tip="normal">🔥 Normal</button>
+        <button type="button" class="kr" data-ates="2" data-tip="kritik">☠️ Kritik</button>
+      </div>
+    </div>
+    <div class="sahne" data-sahne="2">
+      <img class="atici-gemi" src="/map2/npcler/3_donmus_hayalet_korvet.png" alt="">
+      <img class="hedef-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="">
+      <div class="katman" id="katman-2"></div>
+      <div class="sahne-slot-sar">
+        <div class="alt-kutu barut-acik">
+          <span class="alt-no">1</span><span class="alt-stok">160</span>
+          <img src="/onizleme-barut/v2_2_kor_humbara.webp" alt="">
+          <span class="alt-etiket">Barut</span>
+        </div>
+        <div class="sahne-slot-bilgi">Barut: AÇIK<small>+%10 Barutlu Hasar</small></div>
+      </div>
+    </div>
+    <div class="kart-not">Yuvarlak kompakt silueti ve ortasındaki parlak kor çatlağı sayesinde `28–36px` küçük hasar rakamının yanında en temiz okunan klasik barut bombası.</div>
+  </div>
+
+  <!-- SAHNE 3: KORSAN BARUT ARMASI -->
+  <div class="kart" id="kart-3">
+    <div class="kart-ust">
+      <b>Seçenek 3 · Ateşli Altın Kurukafa &amp; Çapraz Top Arması</b>
+      <div class="kart-ust-btnler">
+        <button type="button" data-ates="3" data-tip="normal">🔥 Normal</button>
+        <button type="button" class="kr" data-ates="3" data-tip="kritik">☠️ Kritik</button>
+      </div>
+    </div>
+    <div class="sahne" data-sahne="3">
+      <img class="atici-gemi" src="/map2/npcler/3_donmus_hayalet_korvet.png" alt="">
+      <img class="hedef-gemi" src="/map2/npcler/1_ayaz_akincisi.png" alt="">
+      <div class="katman" id="katman-3"></div>
+      <div class="sahne-slot-sar">
+        <div class="alt-kutu barut-acik">
+          <span class="alt-no">1</span><span class="alt-stok">160</span>
+          <img src="/onizleme-barut/v2_3_korsan_arma.webp" alt="">
+          <span class="alt-etiket">Barut</span>
+        </div>
+        <div class="sahne-slot-bilgi">Barut: AÇIK<small>+%10 Barutlu Hasar</small></div>
+      </div>
+    </div>
+    <div class="kart-not">Tam korsan RPG güçlendirme (buff) havası verir; çapraz toplar + alev gözlü altın kurukafa Alt Bar `1.` slotta çok prestijli durur.</div>
+  </div>
+
+  <!-- SAHNE 4: KRALİYET ALEV BOYNUZU -->
+  <div class="kart" id="kart-4">
+    <div class="kart-ust">
+      <b>Seçenek 4 · Kraliyet Altın Barut Boynuzu &amp; Alev Sarmalı</b>
+      <div class="kart-ust-btnler">
+        <button type="button" data-ates="4" data-tip="normal">🔥 Normal</button>
+        <button type="button" class="kr" data-ates="4" data-tip="kritik">☠️ Kritik</button>
+      </div>
+    </div>
+    <div class="sahne" data-sahne="4">
+      <img class="atici-gemi" src="/map2/npcler/3_donmus_hayalet_korvet.png" alt="">
+      <img class="hedef-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="">
+      <div class="katman" id="katman-4"></div>
+      <div class="sahne-slot-sar">
+        <div class="alt-kutu barut-acik">
+          <span class="alt-no">1</span><span class="alt-stok">160</span>
+          <img src="/onizleme-barut/v2_4_kraliyet_boynuz.webp" alt="">
+          <span class="alt-etiket">Barut</span>
+        </div>
+        <div class="sahne-slot-bilgi">Barut: AÇIK<small>+%10 Barutlu Hasar</small></div>
+      </div>
+    </div>
+    <div class="kart-not">Geleneksel barut boynuzunun çok daha gösterişli, aslan işlemeli ve S-alev sarmallı hali; hem gerçek barut eşyasıdır hem de altın-ateş kontrastı çok yüksektir.</div>
+  </div>
+</div>
+
+<script>
+  const V2 = {
+    1: { img: '/onizleme-barut/v2_1_kor_namlu.webp',       seffaf: '/onizleme-barut/v2_1_kor_namlu_seffaf.webp' },
+    2: { img: '/onizleme-barut/v2_2_kor_humbara.webp',     seffaf: '/onizleme-barut/v2_2_kor_humbara_seffaf.webp' },
+    3: { img: '/onizleme-barut/v2_3_korsan_arma.webp',     seffaf: '/onizleme-barut/v2_3_korsan_arma_seffaf.webp' },
+    4: { img: '/onizleme-barut/v2_4_kraliyet_boynuz.webp', seffaf: '/onizleme-barut/v2_4_kraliyet_boynuz_seffaf.webp' }
+  };
+
+  const KAFA_SVG = `<svg class="kr-kafa" viewBox="0 0 36 36" fill="none">
+    <path d="M18 4 C10.5 4 6 9.2 6 15.8 C6 20 8 23 11 24.8 L11.6 30.2 C11.8 31.4 12.8 32 14 32 H22 C23.2 32 24.2 31.4 24.4 30.2 L25 24.8 C28 23 30 20 30 15.8 C30 9.2 25.5 4 18 4 Z" fill="#f2dfc0" stroke="#2a0c04" stroke-width="2"/>
+    <ellipse cx="13.2" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
+    <ellipse cx="22.8" cy="16.2" rx="3.1" ry="3.6" fill="#210600"/>
+    <path d="M18 20 L16.2 23.6 H19.8 Z" fill="#210600"/>
+    <path d="M14.2 27.5 V31.5 M18 27.5 V31.5 M21.8 27.5 V31.5" stroke="#210600" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+  let actx = null;
+  function topSesiCal(kritik = false) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = actx.currentTime;
+      const osc = actx.createOscillator(), g = actx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(134, t0);
+      osc.frequency.exponentialRampToValueAtTime(28, t0 + 0.34);
+      g.gain.setValueAtTime(0.34, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.38);
+      osc.connect(g); g.connect(actx.destination);
+      osc.start(t0); osc.stop(t0 + 0.4);
+      if (kritik) {
+        const o2 = actx.createOscillator(), g2 = actx.createGain();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(620, t0 + 0.34);
+        o2.frequency.exponentialRampToValueAtTime(240, t0 + 0.56);
+        g2.gain.setValueAtTime(0.18, t0 + 0.34);
+        g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.58);
+        o2.connect(g2); g2.connect(actx.destination);
+        o2.start(t0 + 0.34); o2.stop(t0 + 0.6);
+      }
+    } catch {}
+  }
+
+  function kivilcimSac(katman, xYuzde, yYuzde, adet = 12) {
+    for (let i = 0; i < adet; i++) {
+      const k = document.createElement('div');
+      k.className = 'kor-kivilcim';
+      k.style.left = xYuzde + '%';
+      k.style.top = yYuzde + '%';
+      const a = (Math.PI * 2 * i) / adet + (Math.random() - 0.5) * 0.5;
+      const r = 28 + Math.random() * 54;
+      k.style.setProperty('--dx', Math.round(Math.cos(a) * r) + 'px');
+      k.style.setProperty('--dy', Math.round(Math.sin(a) * r - 14) + 'px');
+      katman.appendChild(k);
+      setTimeout(() => k.remove(), 700);
+    }
+  }
+
+  function sahneAtesle(no, tip = 'normal', sesli = true) {
+    const sahne = document.querySelector(`[data-sahne="${no}"]`);
+    const katman = document.getElementById(`katman-${no}`);
+    if (!sahne || !katman) return;
+    katman.innerHTML = '';
+
+    const v = V2[no];
+    const kritik = tip === 'kritik';
+    const hasar = kritik ? 286 : 143;
+
+    if (sesli) topSesiCal(kritik);
+
+    sahne.classList.add('ates-etti');
+    setTimeout(() => sahne.classList.remove('ates-etti'), 220);
+
+    const namlu = document.createElement('div');
+    namlu.className = 'namlu-alev';
+    katman.appendChild(namlu);
+    kivilcimSac(katman, 24, 62, 9);
+
+    const gulle = document.createElement('div');
+    gulle.className = 'ucan-gulle';
+    katman.appendChild(gulle);
+
+    setTimeout(() => {
+      gulle.remove();
+      sahne.classList.add('vurdu');
+      setTimeout(() => sahne.classList.remove('vurdu'), 240);
+
+      const pat = document.createElement('div');
+      pat.className = 'isabet-patlama';
+      katman.appendChild(pat);
+      kivilcimSac(katman, 68, 55, kritik ? 16 : 11);
+
+      const el = document.createElement('div');
+      el.className = 'hasar-kok' + (kritik ? ' kritik' : '');
+      el.innerHTML = `
+        <img class="hs-dekupe-ikon" src="${v.seffaf}" alt="">
+        <span class="hs-madalyon-sar"><img src="${v.img}" alt=""></span>
+        ${kritik ? KAFA_SVG : ''}
+        <span>-${hasar}</span>`;
+      katman.appendChild(el);
+
+      setTimeout(() => { pat.remove(); namlu.remove(); }, 500);
+      setTimeout(() => el.remove(), 2350);
+    }, 350);
+  }
+
+  // Üstteki 4 ikondan birine tıklayınca gerçek Alt Bar'daki ikonu değiştirir ve o sahneyi vurgular
+  document.querySelectorAll('#ikon-galeri .ikon-kart').forEach(k => {
+    k.addEventListener('click', () => {
+      const no = Number(k.dataset.sec);
+      document.querySelectorAll('#ikon-galeri .ikon-kart').forEach(x => x.classList.remove('secili'));
+      k.classList.add('secili');
+      document.getElementById('demo-barut-img').src = V2[no].img;
+      document.querySelectorAll('.grid .kart').forEach((c, idx) => c.classList.toggle('vurgulu', idx + 1 === no));
+      sahneAtesle(no, 'normal', true);
+    });
+  });
+
+  document.querySelectorAll('[data-ates]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      sahneAtesle(Number(btn.dataset.ates), btn.dataset.tip, true);
+    });
+  });
+  document.querySelectorAll('.sahne[data-sahne]').forEach(s => {
+    s.addEventListener('click', () => sahneAtesle(Number(s.dataset.sahne), 'normal', true));
+  });
+
+  document.getElementById('btn-hepsi-normal').addEventListener('click', () => {
+    [1, 2, 3, 4].forEach((n, idx) => setTimeout(() => sahneAtesle(n, 'normal', idx === 0), idx * 75));
+  });
+  document.getElementById('btn-hepsi-kritik').addEventListener('click', () => {
+    [1, 2, 3, 4].forEach((n, idx) => setTimeout(() => sahneAtesle(n, 'kritik', idx === 0), idx * 75));
+  });
+
+  const modBtn = document.getElementById('btn-simge-mod');
+  modBtn.addEventListener('click', () => {
+    const mad = document.body.classList.toggle('madalyon-mod');
+    modBtn.textContent = mad
+      ? '✨ Hasar Yanı Modu: Altın Madalyon Çerçeveli (Tıkla → Kutusuz Şeffaf Kesim)'
+      : '✨ Hasar Yanı Modu: Kutusuz Şeffaf Kesim (Tıkla → Madalyon Çerçeve)';
+    [1, 2, 3, 4].forEach((n, idx) => setTimeout(() => sahneAtesle(n, 'normal', idx === 0), idx * 70));
+  });
+
+  setTimeout(() => {
+    [1, 2, 3, 4].forEach((n, idx) => setTimeout(() => sahneAtesle(n, 'normal', false), idx * 90));
+  }, 240);
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Santorini 10 Özgün Ada &amp; %40 Zümrüt-Safir Sabit Deniz · Kusursuz Kıyı Geçişi Önizleme</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #28738e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f3efe6;
+      user-select: none;
+    }
+    #wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+
+    /* Yan Yana (Split-Screen) Canlı Deniz Kıyaslama Perdesi */
+    #bolme-perde {
+      position: fixed; inset: 0; pointer-events: none; z-index: 15; display: none;
+    }
+    #bolme-perde.acik { display: block; }
+    #bolme-cizgi {
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 3px; transform: translateX(-50%);
+      background: rgba(255, 232, 166, 0.92);
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.75);
+      pointer-events: auto; cursor: ew-resize;
+    }
+    #bolme-tutamac {
+      position: absolute; top: 52%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(12, 26, 42, 0.94);
+      border: 1.5px solid #ffe094;
+      color: #ffe8b3; font-size: 12px; font-weight: 800;
+      padding: 5px 10px; border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+    }
+    .bolme-etiket {
+      position: absolute; bottom: 92px;
+      background: rgba(9, 20, 34, 0.86);
+      border: 1px solid rgba(255, 216, 140, 0.45);
+      color: #fff2d0; font-size: 11.5px; font-weight: 700;
+      padding: 5px 11px; border-radius: 8px;
+      backdrop-filter: blur(6px);
+    }
+    #etiket-sol { left: 16px; border-color: rgba(120, 224, 245, 0.55); color: #cff8ff; }
+    #etiket-sag { right: 16px; }
+
+    #ust-bar {
+      position: fixed; top: 10px; left: 12px; right: 12px; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; pointer-events: none;
+    }
+    .kutu {
+      pointer-events: auto;
+      background: rgba(11, 24, 38, 0.86);
+      border: 1px solid rgba(132, 210, 236, 0.34);
+      border-radius: 10px;
+      padding: 9px 13px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    }
+    #baslik-kutu h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px; font-weight: 700; color: #ffe1a8;
+    }
+    #baslik-kutu .alt-satir {
+      font-size: 11.5px; color: #9ceeff; margin-top: 3px; font-variant-numeric: tabular-nums;
+    }
+    #baslik-kutu .ipucu {
+      font-size: 10.5px; color: #b8cadc; margin-top: 3px;
+    }
+    #baslik-kutu .ipucu b { color: #ffe2b0; }
+
+    #kontrol-kutu {
+      display: flex; flex-direction: column; gap: 7px;
+      min-width: 370px;
+    }
+    .grup-baslik {
+      font-size: 10.5px; font-weight: 700; color: #ffdba0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .rozet-yesil {
+      font-size: 10px; font-weight: 700; color: #b9ffd0;
+      background: rgba(36, 150, 82, 0.28);
+      border: 1px solid rgba(94, 224, 140, 0.48);
+      padding: 1px 7px; border-radius: 99px;
+    }
+    .btn-satir { display: flex; flex-wrap: wrap; gap: 5px; }
+    .btn {
+      cursor: pointer;
+      border: 1px solid rgba(164, 206, 235, 0.32);
+      background: rgba(20, 40, 62, 0.88);
+      color: #eaf3fc;
+      font-size: 11.5px; font-weight: 600;
+      padding: 6px 10px; border-radius: 7px;
+      transition: all 0.14s ease;
+    }
+    .btn:hover {
+      background: rgba(38, 68, 98, 0.95);
+      border-color: rgba(255, 214, 146, 0.68);
+    }
+    .btn.aktif {
+      background: linear-gradient(180deg, rgba(26, 114, 148, 0.95), rgba(14, 68, 94, 0.95));
+      border-color: #8be9ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(84, 206, 245, 0.32);
+    }
+    .btn.yeni-ada {
+      border-color: rgba(255, 200, 112, 0.55);
+      color: #ffe8bd;
+    }
+    .btn.altin-aktif.aktif {
+      background: linear-gradient(180deg, rgba(214, 122, 40, 0.95), rgba(148, 72, 18, 0.95));
+      border-color: #ffe09a;
+      box-shadow: 0 0 14px rgba(255, 166, 68, 0.38);
+    }
+
+    .doku-satir {
+      display: flex; align-items: center; gap: 9px;
+      background: rgba(6, 16, 28, 0.65);
+      border: 1px solid rgba(132, 204, 232, 0.22);
+      border-radius: 8px; padding: 6px 8px;
+    }
+    #baked-onizleme {
+      width: 42px; height: 42px; border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .doku-bilgi {
+      font-size: 10.5px; color: #c4d6e8; line-height: 1.35; flex: 1;
+    }
+    .doku-bilgi b { color: #ffe0a6; }
+
+    #sol-alt {
+      position: fixed; left: 12px; bottom: 12px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px;
+      max-width: 580px;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+
+  <div id="bolme-perde">
+    <div class="bolme-etiket" id="etiket-sol">◀ SOL: Mevcut Varsayılan Deniz</div>
+    <div class="bolme-etiket" id="etiket-sag">SAĞ: Seçenek 4 (%40 Zümrüt-Safir) ▶</div>
+    <div id="bolme-cizgi"><div id="bolme-tutamac">◀ Kıyasla ▶</div></div>
+  </div>
+
+  <header id="ust-bar">
+    <div class="kutu" id="baslik-kutu">
+      <h1>🏛️ Santorini 10/10 Özgün Ada · %40 Zümrüt-Safir Sabit Deniz &amp; Dantelli Kıyı Dalgaları</h1>
+      <div class="alt-satir" id="hud-stat">Yükleniyor...</div>
+      <div class="ipucu">
+        <b>10 Adanın 10'u da Benzersiz (%0 Tekrar)</b> · <b>512px İnce Kıyı Geçişi</b> · <b>Sol Tık / [E]:</b> Top Ateşle · <b>Sağ Tık / WASD:</b> Sür · <b>[V]:</b> Yan Yana Böl
+      </div>
+    </div>
+
+    <div class="kutu" id="kontrol-kutu">
+      <div class="grup-baslik">
+        <span>🌊 Fırınlanmış Deniz Seçimi (`[1]` · `[2]` · `[3]`)</span>
+        <span class="rozet-yesil">1 Kez Fırınlandı · 0 Filtre</span>
+      </div>
+      <div class="btn-satir">
+        <button class="btn aktif" id="btn-deniz-sec4">💎 Zümrüt-Safir (%40)</button>
+        <button class="btn" id="btn-deniz-sec1">🌊 Oia Ege (%45)</button>
+        <button class="btn" id="btn-deniz-mevcut">🏝️ Mevcut Deniz</button>
+      </div>
+
+      <div class="btn-satir">
+        <button class="btn altin-aktif" id="btn-yan-yana" style="flex:1">🌗 Ekranı Ortadan Böl: Eski ↔ Yeni Yan Yana Kıyasla [V]</button>
+      </div>
+
+      <div class="grup-baslik" style="margin-top:1px">
+        <span>🗺️ Harita &amp; Savaş Hissi</span>
+      </div>
+      <div class="btn-satir">
+        <button class="btn aktif" id="btn-harita-santorini">🏛️ Santorini (10 Özgün Ada)</button>
+        <button class="btn" id="btn-harita-map1">🌴 Map 1 · Unutulmuşlar</button>
+        <button class="btn" id="btn-top-ates">💥 Borda Salvosu [E]</button>
+      </div>
+
+      <div class="doku-satir">
+        <canvas id="baked-onizleme" width="64" height="64"></canvas>
+        <div class="doku-bilgi">
+          <b>%40 Zümrüt-Safir 256×256 Fırınlı Su Dokusu</b><br/>
+          Adalar ve gemiler %100 saf gündüz çizilir.
+        </div>
+        <button class="btn" id="btn-doku-indir" style="padding:5px 8px;font-size:10.5px">💾 PNG İndir</button>
+      </div>
+    </div>
+  </header>
+
+  <aside id="sol-alt" class="kutu">
+    <div style="font-size:10.5px;font-weight:700;color:#ffdca2">📍 Adalara Işınlan (✨ Yeni Eklenen 4 Özgün Santorini Adası + Klasikler)</div>
+    <div class="btn-satir">
+      <button class="btn yeni-ada" data-odak="3">🏰 Yeni: Deniz Hisarı &amp; Toplar</button>
+      <button class="btn yeni-ada" data-odak="4">🏛️ Yeni: Amfitiyatro &amp; Şelale</button>
+      <button class="btn yeni-ada" data-odak="5">🏴‍☠️ Yeni: Mağara &amp; Kalyon Enkazı</button>
+      <button class="btn yeni-ada" data-odak="6">🔥 Yeni: Pharos Ateş Kulesi</button>
+    </div>
+    <div class="btn-satir">
+      <button class="btn aktif" data-odak="0">📍 Koy &amp; Gemiler</button>
+      <button class="btn" data-odak="1">⚓ Ana Liman Kaldera</button>
+      <button class="btn" data-odak="2">🌉 Mavi Köprü Boğazı</button>
+      <button class="btn aktif" id="btn-otoseyir">⛵ Oto-Seyir: Açık</button>
+      <button class="btn" id="btn-kamera-mod">🗺️ 1200m Harita</button>
+      <button class="btn aktif" id="btn-sis-mod">🌫️ Ufuk Sisi: Açık</button>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/egeSabitDenizOnizleme.js"></script>
+</body>
+</html>

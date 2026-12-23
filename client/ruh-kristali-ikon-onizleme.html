@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruh Kristali · İkon & Logo Seçenekleri (Altın & İnci HUD Karşılaştırması)</title>
+<style>
+  :root {
+    --serif: 'Cinzel', 'Georgia', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #150e28 0%, #09080f 55%, #050509 100%);
+    color: #efe5cf;
+    font-family: var(--sans);
+    padding: 28px 24px 48px;
+  }
+  .kap { max-width: 1280px; margin: 0 auto; }
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid rgba(166,130,68,.35); padding-bottom: 16px; margin-bottom: 24px;
+  }
+  h1 { margin: 0 0 6px; font: 700 24px/1.15 var(--serif); color: #f6e0aa; letter-spacing: .8px; }
+  .alt-baslik { margin: 0; font-size: 13px; color: #b5a9c8; }
+  .etiket {
+    font: 600 11px/1 var(--sans); letter-spacing: .7px; text-transform: uppercase;
+    padding: 6px 11px; border-radius: 999px;
+    background: rgba(126,64,218,.18); border: 1px solid rgba(176,120,255,.45); color: #debaff;
+  }
+
+  /* Gerçek Oyun HUD Barı (.aoe-bar) */
+  .aoe-bar {
+    display: inline-flex; align-items: center; padding: 0; gap: 0; overflow: hidden; border-radius: 3px;
+    background: repeating-linear-gradient(2deg, rgba(255,212,142,.03) 0 2px, transparent 2px 8px),
+                linear-gradient(180deg, #2e2216 0%, #19120c 58%, #0e0a06 100%);
+    border: 2px solid #a68144; outline: 2px solid #090705;
+    box-shadow: 0 10px 26px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,228,162,.32);
+  }
+  .aoe-bolme { display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-right: 1px solid rgba(166,129,68,.38); }
+  .aoe-bolme:last-child { border-right: none; }
+  .aoe-ikon {
+    width: 24px; height: 24px; border-radius: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 40% 35%, #3d2e1c, #140e08); border: 1px solid #9e7a40;
+    box-shadow: inset 0 0 6px rgba(0,0,0,.85);
+  }
+  .aoe-ikon svg { width: 72%; height: 72%; display: block; }
+  .aoe-ikon.inci { background: radial-gradient(circle at 40% 35%, #1c3d4f, #09151d); border-color: #5eaec8; }
+  .aoe-ikon.ruh {
+    background: radial-gradient(circle at 42% 35%, #34185e, #0c071b);
+    border-color: #9e68e8;
+    box-shadow: inset 0 0 7px rgba(0,0,0,.9), 0 0 8px rgba(154,88,255,.32);
+  }
+  .aoe-etiket { font: 600 9px/1 var(--serif); color: #b8a07a; text-transform: uppercase; letter-spacing: .6px; display: block; margin-bottom: 2px; }
+  .aoe-deger { font: 700 13.5px/1 var(--serif); color: #ffe8a8; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+  .aoe-deger.inci { color: #9ceeff; }
+  .aoe-deger.ruh { color: #dfb6ff; text-shadow: 0 0 8px rgba(160,90,255,.45), 0 1px 3px #000; }
+
+  .para-ik {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: var(--pi, 16px); height: var(--pi, 16px); border-radius: 2px;
+    background: radial-gradient(circle at 40% 35%, #3d2e1c, #140e08); border: 1px solid #9e7a40;
+    box-shadow: inset 0 0 4px rgba(0,0,0,.85);
+  }
+  .para-ik.inci { background: radial-gradient(circle at 40% 35%, #1c3d4f, #09151d); border-color: #5eaec8; }
+  .para-ik.ruh { background: radial-gradient(circle at 42% 35%, #34185e, #0c071b); border-color: #9e68e8; }
+  .para-ik svg { width: 74%; height: 74%; display: block; }
+
+  .izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 920px) { .izgara { grid-template-columns: 1fr; } }
+
+  .kart {
+    background: linear-gradient(180deg, rgba(25,20,38,.92), rgba(11,10,18,.96));
+    border: 1.5px solid rgba(154,102,232,.38);
+    border-radius: 8px; padding: 20px; position: relative;
+    box-shadow: 0 14px 36px rgba(0,0,0,.6);
+    transition: border-color .2s, transform .2s;
+  }
+  .kart:hover { border-color: rgba(206,158,255,.78); transform: translateY(-2px); }
+  .kart-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .kod {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 5px;
+    background: linear-gradient(180deg, #5a2aa8, #2b1256); border: 1px solid #b584ff;
+    font: 700 14px/1 var(--serif); color: #f6e8ff; margin-right: 8px;
+  }
+  .kart-ad { font: 700 16px/1.2 var(--serif); color: #f6e4b4; display: flex; align-items: center; }
+  .rozet {
+    font: 600 10.5px/1 var(--sans); padding: 4px 8px; border-radius: 999px;
+    background: rgba(156,92,255,.16); border: 1px solid rgba(176,120,255,.4); color: #d7b2ff;
+  }
+  .rozet.onerilen { background: rgba(62,216,255,.16); border-color: rgba(110,235,255,.55); color: #aef4ff; }
+
+  .vitrin {
+    display: grid; grid-template-columns: 136px 1fr; gap: 18px; align-items: center;
+    background: radial-gradient(circle at 25% 50%, rgba(114,48,220,.16), rgba(6,6,14,.88) 70%);
+    border: 1px solid rgba(130,96,195,.25); border-radius: 6px; padding: 14px; margin-bottom: 14px;
+  }
+  .buyuk-logo {
+    width: 120px; height: 120px; margin: 0 auto; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 45% 35%, #27134a 0%, #0d081e 68%, #070511 100%);
+    border: 1.5px solid rgba(168,112,255,.58);
+    box-shadow: inset 0 0 22px rgba(0,0,0,.9), 0 0 26px rgba(138,68,255,.28);
+  }
+  .buyuk-logo svg { width: 88px; height: 88px; filter: drop-shadow(0 0 12px rgba(160,82,255,.65)); }
+
+  .boyutlar { display: flex; flex-direction: column; gap: 11px; }
+  .satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .satir-etiket { font-size: 11px; color: #9a8fb2; min-width: 78px; }
+  .odul-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px;
+    background: rgba(18,12,30,.9); border: 1px solid rgba(165,108,255,.45);
+    font: 700 13px/1 var(--serif); color: #dfb6ff;
+  }
+  .yetenek-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 4px;
+    background: linear-gradient(180deg, #271645, #120a24); border: 1px solid #9c62e8;
+    font: 600 12px/1 var(--sans); color: #efe0ff;
+  }
+  .aciklama { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: #c8bed8; }
+  .hud-kutu { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hud-not { font-size: 11px; color: #8c82a3; }
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <div>
+      <h1>Ruh Kristali · İkon & Logo Seçenekleri</h1>
+      <p class="alt-baslik">Gerçek oyun içi <b>Altın</b> ve <b>İnci</b> HUD standardıyla (16px satır içi · 24px üst HUD · 40px yetenek · 120px büyük logo) birebir karşılaştırma</p>
+    </div>
+    <span class="etiket">Sıfır Sarı · İmparatorluk Ametist + Abis Siyan Öz</span>
+  </header>
+
+  <div class="izgara" id="izgara"></div>
+</div>
+
+<script>
+const ALTIN_SVG = `<svg viewBox="0 0 24 24" fill="none">
+  <circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/>
+  <circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/>
+  <path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/>
+</svg>`;
+
+const INCI_SVG = `<svg viewBox="0 0 24 24" fill="none">
+  <circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/>
+  <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
+</svg>`;
+
+const SECENEKLER = [
+  {
+    kod: 'A',
+    ad: 'Kutsal Ametist Dikilitaş',
+    rozet: 'En Net HUD Okunurluğu',
+    onerilen: true,
+    aciklama: 'Tek parça keskin altıgen dikilitaş kristal + soğuk siyan-beyaz iç öz damarı. Altın (yuvarlak) ve İnci (yuvarlak) yanında sivri dikey silüetiyle 15px boyutta bile anında ayırt edilir.',
+    svg: `<svg viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="ga1" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f0d9ff"/>
+          <stop offset="32%" stop-color="#b468ff"/>
+          <stop offset="100%" stop-color="#4e18a8"/>
+        </linearGradient>
+        <linearGradient id="ga2" x1="6" y1="6" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7df3ff"/>
+          <stop offset="55%" stop-color="#9e4dff"/>
+          <stop offset="100%" stop-color="#310d70"/>
+        </linearGradient>
+      </defs>
+      <polygon points="12,1.8 18.2,8.4 16.4,18.2 12,22.2 7.6,18.2 5.8,8.4" fill="url(#ga1)" stroke="#e9cbff" stroke-width="1.35" stroke-linejoin="round"/>
+      <polygon points="12,1.8 12,22.2 7.6,18.2 5.8,8.4" fill="url(#ga2)" opacity="0.52"/>
+      <polyline points="5.8,8.4 12,11.2 18.2,8.4" stroke="#f5e6ff" stroke-width="1.05" opacity="0.85"/>
+      <line x1="12" y1="2.4" x2="12" y2="21.4" stroke="#9cf6ff" stroke-width="1.15" opacity="0.9"/>
+      <polygon points="12,5.6 14.3,9.6 12,15.6 9.7,9.6" fill="#e8fbff" opacity="0.72"/>
+    </svg>`
+  },
+  {
+    kod: 'B',
+    ad: 'Ruh Ağacı Üçlü Kristal Kümesi',
+    rozet: '3D Dünya ile %100 Birebir',
+    onerilen: false,
+    aciklama: 'Ortada ana kule kristal, iki yanında açılı iki kardeş kristal. Ruh Ağacı Koyu adalarındaki mor kristallerle ve Saf Ruh gemisi çözününce suda doğan 3D Ruh Kristaliyle birebir aynı form.',
+    svg: `<svg viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="gb1" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f2deff"/>
+          <stop offset="40%" stop-color="#a855ff"/>
+          <stop offset="100%" stop-color="#441499"/>
+        </linearGradient>
+        <linearGradient id="gb2" x1="4" y1="8" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#6eeaff"/>
+          <stop offset="100%" stop-color="#581cc4"/>
+        </linearGradient>
+      </defs>
+      <polygon points="5.2,9.2 8.8,12.5 8.2,20.2 4.6,19.4 2.8,14.2" fill="url(#gb2)" stroke="#c794ff" stroke-width="1.15" stroke-linejoin="round"/>
+      <polygon points="18.8,9.6 21.2,14.5 19.4,19.4 15.8,20.2 15.2,12.8" fill="#5e24be" stroke="#c794ff" stroke-width="1.15" stroke-linejoin="round"/>
+      <polygon points="12,2 16.4,8.6 15.2,21 8.8,21 7.6,8.6" fill="url(#gb1)" stroke="#f3dcff" stroke-width="1.35" stroke-linejoin="round"/>
+      <line x1="12" y1="2.8" x2="12" y2="20.4" stroke="#a6f7ff" stroke-width="1.1" opacity="0.88"/>
+      <polygon points="12,6.2 13.8,9.8 12,14.5 10.2,9.8" fill="#ffffff" opacity="0.72"/>
+    </svg>`
+  },
+  {
+    kod: 'C',
+    ad: 'Mühürlü Ruh Çekirdeği (Rün Halkalı)',
+    rozet: 'Yetenek Ağacı & Logo Favorisi',
+    onerilen: true,
+    aciklama: 'Antik gece rün halkası içinde süzülen eşkenar ametist-siyan ruh çekirdeği. Altın sikkenin dış halkasıyla estetik akrabalık kurarken ortadaki elmas kesimle efsanevi yetenek taşı hissi verir.',
+    svg: `<svg viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="gc1" x1="12" y1="4" x2="12" y2="20" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#b8fbff"/>
+          <stop offset="45%" stop-color="#b460ff"/>
+          <stop offset="100%" stop-color="#4c15a8"/>
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="9.3" stroke="#9e64ef" stroke-width="1.35" stroke-dasharray="10 3.2" opacity="0.85"/>
+      <circle cx="12" cy="12" r="7.2" stroke="#53dfff" stroke-width="0.8" opacity="0.48"/>
+      <polygon points="12,3.4 17.5,12 12,20.6 6.5,12" fill="url(#gc1)" stroke="#f4e2ff" stroke-width="1.35" stroke-linejoin="round"/>
+      <polygon points="12,6.5 14.7,12 12,17.5 9.3,12" fill="#e9fcff" opacity="0.65"/>
+      <path d="M12 1.2v1.6M12 21.2v1.6M1.2 12h1.6M21.2 12h1.6" stroke="#c89eff" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    kod: 'D',
+    ad: 'Abis Kalbi (Damarlı Obsidyen Kristal)',
+    rozet: 'En Karanlık & Epik Karakter',
+    onerilen: false,
+    aciklama: 'A1 Obsidyen Ruh Muhafızı ve B1 Abis Hayaleti zırh dilinden doğan keskin obsidyen kristal: koyu zifiri kabuğun ortasından yarılan elektrik-siyan ve ametist ruh damarı parlar.',
+    svg: `<svg viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="gd1" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2c1654"/>
+          <stop offset="55%" stop-color="#170c33"/>
+          <stop offset="100%" stop-color="#0b061a"/>
+        </linearGradient>
+      </defs>
+      <polygon points="12.6,1.8 18.8,9.2 16.2,18.8 11.4,22.2 6.4,17.4 5.2,8.2" fill="url(#gd1)" stroke="#b374ff" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12.4 2.4 L10.6 9.5 L14.1 12.2 L11.5 21.3" stroke="#62f2ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12.4 2.4 L10.6 9.5 L14.1 12.2 L11.5 21.3" stroke="#ffffff" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10.6 9.5 L6.8 11.2 M14.1 12.2 L17.3 10.6" stroke="#c87aff" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`
+  }
+];
+
+const izgara = document.getElementById('izgara');
+SECENEKLER.forEach(s => {
+  const el = document.createElement('article');
+  el.className = 'kart';
+  el.innerHTML = `
+    <div class="kart-ust">
+      <div class="kart-ad"><span class="kod">${s.kod}</span>${s.ad}</div>
+      <span class="rozet ${s.onerilen ? 'onerilen' : ''}">${s.rozet}</span>
+    </div>
+    <div class="vitrin">
+      <div class="buyuk-logo">${s.svg}</div>
+      <div class="boyutlar">
+        <div class="satir">
+          <span class="satir-etiket">Satır içi 16px</span>
+          <span class="odul-pill"><span class="para-ik ruh" style="--pi:18px">${s.svg}</span>+3 Ruh Kristali</span>
+        </div>
+        <div class="satir">
+          <span class="satir-etiket">Yetenek 22px</span>
+          <span class="yetenek-pill"><span class="para-ik ruh" style="--pi:20px">${s.svg}</span>160 Kristal · Yükselt</span>
+        </div>
+        <div class="satir">
+          <span class="satir-etiket">3'lü Karşılaşma</span>
+          <span class="para-ik" style="--pi:22px">${ALTIN_SVG}</span>
+          <span class="para-ik inci" style="--pi:22px">${INCI_SVG}</span>
+          <span class="para-ik ruh" style="--pi:22px">${s.svg}</span>
+        </div>
+      </div>
+    </div>
+    <p class="aciklama">${s.aciklama}</p>
+    <div class="hud-kutu">
+      <div class="aoe-bar">
+        <div class="aoe-bolme">
+          <div class="aoe-ikon">${ALTIN_SVG}</div>
+          <div><span class="aoe-etiket">ALTIN</span><span class="aoe-deger">547.331</span></div>
+        </div>
+        <div class="aoe-bolme">
+          <div class="aoe-ikon inci">${INCI_SVG}</div>
+          <div><span class="aoe-etiket" style="color:#86c8de">İNCİ</span><span class="aoe-deger inci">549</span></div>
+        </div>
+        <div class="aoe-bolme">
+          <div class="aoe-ikon ruh">${s.svg}</div>
+          <div><span class="aoe-etiket" style="color:#c294f2">RUH KRİSTALİ</span><span class="aoe-deger ruh">1.240</span></div>
+        </div>
+      </div>
+      <span class="hud-not">Gerçek üst HUD görünümü</span>
+    </div>
+  `;
+  izgara.appendChild(el);
+});
+</script>
+</body>
+</html>

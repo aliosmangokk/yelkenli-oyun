@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kraliyet Savaş Kalyonu · Gövde İnceltme, Düz Top Hattı & Kıç Makyajı Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1319; color: #eef3f8; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #ust {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px 13px;
+    padding: 8px 14px; background: linear-gradient(180deg, #1b2129, #11151b);
+    border-bottom: 2px solid #8ea2b8; box-sizing: border-box; z-index: 10;
+  }
+  h1 { font: 700 15px Georgia, serif; margin: 0 6px 0 0; color: #e2edf8; letter-spacing: .3px; white-space: nowrap; }
+  .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .etiket { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #95a7bc; margin-right: 2px; }
+  button {
+    font: inherit; color: #e5edf5; background: #222933; border: 1px solid #586a7e;
+    border-radius: 4px; padding: 4px 9px; cursor: pointer; transition: .12s;
+  }
+  button:hover { background: #2f3a48; border-color: #b4c8dc; }
+  button.aktif { background: #3b5978; border-color: #d8ecff; color: #fff; font-weight: 600; }
+  button.eski.aktif { background: #5a4230; border-color: #e2b878; }
+  #sahne { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; user-select: none; }
+  #sahne:active { cursor: grabbing; }
+  #grid-etiketler {
+    position: absolute; inset: 0; pointer-events: none; display: none;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  }
+  #grid-etiketler.acik { display: grid; }
+  #grid-etiketler.kiyas { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .kart-katman {
+    position: relative; border: 1px solid rgba(160, 184, 210, .38); box-sizing: border-box;
+  }
+  .kart-baslik {
+    position: absolute; left: 10px; top: 10px; pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 10px; border-radius: 5px;
+    background: rgba(12, 16, 22, .86); border: 1px solid rgba(176, 200, 224, .58);
+    color: #e6f2ff; font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+  .kart-baslik.mevcut { border-color: rgba(212, 168, 92, .58); color: #f6ddb0; cursor: default; }
+  .kart-baslik:not(.mevcut):hover { background: rgba(59, 89, 120, .92); color: #fff; }
+  .kart-alt {
+    position: absolute; left: 10px; bottom: 10px; max-width: 88%;
+    padding: 4px 8px; border-radius: 4px;
+    background: rgba(12, 16, 22, .78); border: 1px solid rgba(160, 180, 204, .30);
+    color: #d6e0ea; font-size: 11px; line-height: 1.35;
+  }
+  .kart-alt b { color: #d8ecff; }
+  #bilgi {
+    position: absolute; left: 14px; bottom: 12px; max-width: 800px;
+    padding: 7px 12px; border-radius: 5px;
+    background: rgba(12, 16, 22, .84); border: 1px solid rgba(176, 200, 224, .50);
+    font-size: 12px; color: #e2ebf4; pointer-events: none; line-height: 1.45;
+  }
+  #bilgi b { color: #d8ecff; }
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Kraliyet Kalyonu · Gövde Formu & Top Hattı</h1>
+  <div class="grup" id="mod"></div>
+  <div class="grup" id="secenek"></div>
+  <div class="grup" id="aci"></div>
+  <div class="grup" id="govdeMod"></div>
+</div>
+<div id="sahne">
+  <div id="grid-etiketler"></div>
+  <div id="bilgi">Yükleniyor...</div>
+</div>
+<script type="module" src="./src/kraliyetFormOnizleme.js"></script>
+</body>
+</html>

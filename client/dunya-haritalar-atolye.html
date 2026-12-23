@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Batık İmparatorluk · Map 3–7 Dünya Turu 8K 21:9 Harita Atölyesi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0d6b7d;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3e8cf;
+      user-select: none;
+    }
+
+    /* Üst 5 Harita Sekme Çubuğu */
+    #harita-bar {
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 16;
+      display: flex; gap: 6px; padding: 6px;
+      background: linear-gradient(180deg, rgba(22, 16, 11, 0.94), rgba(10, 8, 7, 0.96));
+      border: 1.5px solid #b58d47; border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      max-width: calc(100vw - 24px); overflow-x: auto;
+    }
+    .map-sekme {
+      padding: 7px 12px; border-radius: 5px; border: 1px solid #6f5737;
+      background: linear-gradient(180deg, #271e15, #140f0a);
+      color: #e4d2ad; font-family: Georgia, serif; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: 0.14s;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    }
+    .map-sekme small {
+      font-family: -apple-system, sans-serif; font-size: 9.5px; font-weight: 600;
+      color: #9ecce0; letter-spacing: 0.2px;
+    }
+    .map-sekme:hover { border-color: #f4d27d; color: #fff; }
+    .map-sekme.aktif {
+      border-color: #ffca57;
+      background: linear-gradient(180deg, #743912, #3a1806);
+      color: #fff6dc;
+      box-shadow: 0 0 14px rgba(255, 198, 76, 0.32);
+    }
+    .map-sekme.aktif small { color: #ffe199; }
+
+    #ust-bilgi {
+      position: fixed; top: 68px; left: 12px; z-index: 10; pointer-events: none;
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.92), rgba(12, 10, 8, 0.94));
+      border: 1.5px solid #a8864c; border-radius: 6px; padding: 9px 14px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55); max-width: 460px;
+    }
+    #ust-bilgi h1 { font-family: Georgia, serif; font-size: 15.5px; color: #f4d68c; }
+    #hud-stat { margin-top: 3px; font-size: 11.5px; color: #8fe8ff; font-variant-numeric: tabular-nums; }
+    #hud-kontrol { margin-top: 3px; font-size: 10.5px; color: #cfc2a4; line-height: 1.35; }
+
+    #ust-aksiyon {
+      position: fixed; top: 154px; left: 12px; z-index: 12;
+      display: flex; gap: 6px; flex-wrap: nowrap;
+    }
+    .vitrin-btn {
+      padding: 7px 11px; border-radius: 5px; border: 1.5px solid #c99d4a;
+      background: linear-gradient(180deg, #4b2a12, #251307);
+      color: #fff2cf; font-family: Georgia, serif; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55); transition: 0.14s;
+    }
+    .vitrin-btn:hover { border-color: #ffe094; color: #fff; }
+
+    /* Bölge Hikâye & Mühür Kartı */
+    #hikaye-kart {
+      position: fixed; top: 196px; left: 12px; z-index: 12; width: 348px;
+      background: linear-gradient(180deg, rgba(25, 18, 12, 0.94), rgba(12, 9, 7, 0.96));
+      border: 1.5px solid #b58d47; border-radius: 7px; padding: 11px 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    #hikaye-kart.gizli { display: none; }
+    .hk-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hk-muhur {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+      color: #ffd97d; background: rgba(255, 200, 82, 0.14);
+      border: 1px solid rgba(255, 200, 82, 0.45); border-radius: 4px; padding: 2px 7px;
+    }
+    #hikaye-kart h3 { font-family: Georgia, serif; font-size: 14.5px; color: #ffebc0; }
+    #hikaye-kart p { font-size: 11.5px; line-height: 1.45; color: #e2d5b8; }
+    .hk-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 2px;
+      padding-top: 6px; border-top: 1px solid rgba(208, 169, 92, 0.25);
+      font-size: 10.5px; color: #a7e4f8;
+    }
+    .hk-meta b { color: #f6d58b; display: block; font-size: 10px; margin-bottom: 1px; }
+
+    #minimap-kutu {
+      position: fixed; bottom: 14px; left: 14px; z-index: 10;
+      background: linear-gradient(180deg, rgba(20, 16, 12, 0.92), rgba(10, 9, 8, 0.95));
+      border: 1.5px solid #a8864c; border-radius: 8px; padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    #minimap { display: block; border-radius: 4px; cursor: pointer; }
+    #minimap-alt { font-size: 10.5px; text-align: center; color: #e2d3b0; margin-top: 4px; }
+
+    #panel {
+      position: fixed; top: 68px; right: 12px; width: 332px; max-height: calc(100vh - 82px);
+      overflow-y: auto; z-index: 12;
+      display: flex; flex-direction: column; gap: 8px; padding: 11px;
+      background: linear-gradient(180deg, rgba(26, 20, 14, 0.94), rgba(13, 10, 8, 0.96));
+      border: 1.5px solid #a8864c; border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease;
+    }
+    #panel.gizli { transform: translateX(358px); }
+    #panel h2 {
+      font-family: Georgia, serif; font-size: 14.5px; color: #f4d68c;
+      border-bottom: 1px solid rgba(208, 169, 92, 0.3); padding-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bolum {
+      display: flex; flex-direction: column; gap: 6px;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(208, 169, 92, 0.18);
+    }
+    .bolum:last-child { border-bottom: none; padding-bottom: 0; }
+    .etiket {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+      color: #d6bc84; display: flex; justify-content: space-between; align-items: center;
+    }
+    .etiket span { color: #84e4ff; font-weight: 600; text-transform: none; font-variant-numeric: tabular-nums; }
+    .btn-grup { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .btn {
+      padding: 6px 6px; border-radius: 4px; border: 1px solid #725a3a;
+      background: linear-gradient(180deg, #2a2117, #16110b); color: #ebd9b4;
+      font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.12s;
+    }
+    .btn:hover { border-color: #f2cf7c; color: #fff; }
+    .btn.aktif { border-color: #f5b947; background: linear-gradient(180deg, #6e3512, #381707); color: #fff4d2; }
+    .btn.liman { border-color: #c89d47; color: #ffe9b0; grid-column: span 2; background: linear-gradient(180deg, #432c14, #201408); }
+    .btn.yesil { border-color: #4dc97a; color: #c9ffd8; background: linear-gradient(180deg, #164026, #0c2214); }
+    .btn.yesil:hover { border-color: #82ffad; color: #fff; }
+    select {
+      width: 100%; padding: 6px 8px; border-radius: 4px;
+      border: 1px solid #8c6e3f; background: #19130d; color: #f6e4bc;
+      font-size: 11.5px; cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: #e6b44c; cursor: pointer; }
+    #json-cikti {
+      width: 100%; height: 84px; resize: vertical;
+      background: #0d0b09; color: #9de8ff; border: 1px solid #6b5435;
+      border-radius: 4px; padding: 6px; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px; user-select: text;
+    }
+    #panel-ac {
+      position: fixed; top: 68px; right: 12px; z-index: 11; padding: 7px 11px;
+      border-radius: 4px; border: 1.5px solid #a8864c; background: rgba(18, 15, 12, 0.92);
+      color: #f4d68c; font-size: 12px; font-weight: 700; cursor: pointer; display: none;
+    }
+    #panel-ac.goster { display: block; }
+
+    /* 8K 21:9 Sinematik Galeri Modalı */
+    #galeri-modal {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(7, 10, 14, 0.95); backdrop-filter: blur(7px);
+      display: none; flex-direction: column; padding: 20px 26px; overflow-y: auto;
+    }
+    #galeri-modal.acik { display: flex; }
+    .galeri-ust {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1.5px solid rgba(208, 169, 92, 0.45); padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .galeri-ust h2 { font-family: Georgia, serif; font-size: 19px; color: #f6dc95; }
+    .galeri-ust p { font-size: 12px; color: #cfc2a4; margin-top: 3px; }
+    .galeri-filtreler { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .galeri-izgara {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 14px; width: 100%; max-width: 1620px; margin: 0 auto;
+    }
+    .ada-kart {
+      background: linear-gradient(180deg, #1d1610, #100c09);
+      border: 1.5px solid #8c6e3f; border-radius: 8px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .ada-kart-img-kutu {
+      position: relative; width: 100%; aspect-ratio: 21 / 9;
+      background: radial-gradient(circle at 50% 55%, #167686 0%, #0a495a 72%, #062b36 100%);
+      display: flex; align-items: center; justify-content: center; padding: 6px;
+    }
+    .ada-kart-img-kutu img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .ada-rozet {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15, 11, 8, 0.88); border: 1px solid #b58d3d;
+      color: #ffe7a8; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+    }
+    .ada-rozet-sag {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(10, 48, 60, 0.9); border: 1px solid #58d5e8;
+      color: #c2f7ff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 4px;
+    }
+    .ada-kart-govde { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ada-kart-baslik { font-family: Georgia, serif; font-size: 13px; color: #f6dc95; }
+    .ada-kart-alt { font-size: 10.5px; color: #bba986; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+
+  <nav id="harita-bar" aria-label="Map 3-7 Dünya Turu Sekmeleri">
+    <button class="map-sekme aktif" data-map="map3">🏛️ 3. Santorini &amp; Ege<small>Beyaz-Mavi · 3 Özgün</small></button>
+    <button class="map-sekme" data-map="map4">🏜️ 4. Kızıldeniz &amp; Baharat<small>Kızıl Serap · 2 İmza</small></button>
+    <button class="map-sekme" data-map="map5">⛩️ 5. Uzak Doğu<small>Sisli Ejder · 2 İmza</small></button>
+    <button class="map-sekme" data-map="map6">🌋 6. Polinezya Volkan<small>Ateş Çemberi · 2 İmza</small></button>
+    <button class="map-sekme" data-map="map7">🔱 7. Batık Başkent<small>Yükselen Taht · Final</small></button>
+  </nav>
+
+  <div id="ust-bilgi">
+    <h1 id="hud-baslik">🏛️ Map 3 · Doğu Akdeniz, Ege &amp; Levanten (8K 21:9 Atölye)</h1>
+    <div id="hud-stat">Yükleniyor...</div>
+    <div id="hud-kontrol"><b>Sol Tık + Sürükle:</b> Adayı Taşı · <b>Sağ Tık / WASD:</b> Elit Gemi · <b>Tekerlek:</b> Zoom · <b>[G]</b> 8K Galeri · <b>[L]</b> Hikâye · <b>[H]</b> Panel</div>
+  </div>
+
+  <div id="ust-aksiyon">
+    <button class="vitrin-btn" id="btn-galeri-ac">🖼️ 11 Ada 4K/6K Galeri [G]</button>
+    <button class="vitrin-btn" id="btn-kamera-sabitle" style="border-color:#5fe08c;color:#d6ffe2">🎮 Oyun Kamerası (1:1 · 270m)</button>
+    <button class="vitrin-btn" id="btn-hikaye-toggle" style="border-color:#ffd26a;color:#fff0c4">📜 Hikâye [L]</button>
+  </div>
+
+  <section id="hikaye-kart" aria-label="Harita Hikâye Kartı">
+    <div class="hk-ust">
+      <span class="hk-muhur" id="hk-muhur">3. MÜHÜR · ATEŞ VE MERMER</span>
+      <button class="btn" id="btn-hikaye-kapat" style="padding:2px 7px;font-size:10px">✕</button>
+    </div>
+    <h3 id="hk-baslik">Bakır Güneş ve Mermer Boğazlar</h3>
+    <p id="hk-metin"></p>
+    <div class="hk-meta">
+      <div><b>Özel Gemi</b><span id="hk-gemi">-</span></div>
+      <div><b>Özel Mühimmat</b><span id="hk-gulle">-</span></div>
+    </div>
+  </section>
+
+  <div id="minimap-kutu">
+    <canvas id="minimap" width="184" height="184"></canvas>
+    <div id="minimap-alt">Altın: Ana Liman · Yeşil: Köprü Geçidi</div>
+  </div>
+
+  <button id="panel-ac">Paneli Aç [H]</button>
+
+  <aside id="panel">
+    <h2>8K Atölye Editörü <button class="btn" id="panel-kapat" style="padding:3px 8px;font-size:11px">Gizle [H]</button></h2>
+
+    <div class="bolum">
+      <div class="etiket">Sahnedeki Parçalar <span id="parca-sayi">0 Parça</span></div>
+      <div class="btn-grup" id="grp-yuva" style="max-height:132px;overflow-y:auto"></div>
+      <div class="btn-grup" style="margin-top:2px">
+        <button class="btn yesil" id="btn-parca-ekle">+ Parça Ekle</button>
+        <button class="btn" id="btn-cogalt">⎘ Çoğalt</button>
+        <button class="btn" id="btn-sil" style="border-color:#c9584a;color:#ffccc4">🗑️ Sil</button>
+        <button class="btn" id="btn-sifirla">↺ Varsayılan</button>
+      </div>
+      <div class="btn-grup" style="margin-top:2px">
+        <button class="btn" id="btn-orta">🎮 1:1 Kamera</button>
+        <button class="btn" id="btn-kusbakisi">🗺️ 1200×1200m</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">✏️ Seçili Parça <span id="secili-etiket">-</span></div>
+      <select id="sel-ada-gorsel"></select>
+
+      <div class="etiket" style="margin-top:3px">Genişlik <span id="v-genislik">360 m</span></div>
+      <input type="range" id="r-genislik" min="100" max="760" step="5" value="360" />
+
+      <div class="etiket">Konum <span id="v-konum">(0, 0)</span></div>
+      <div class="btn-grup">
+        <button class="btn" id="btn-aynala">↔ Yatay Aynala</button>
+        <button class="btn" id="btn-gizle">👁️ Gizle/Göster</button>
+        <button class="btn" id="btn-one">↑ Öne Al</button>
+        <button class="btn" id="btn-arkaya">↓ Arkaya Al</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">✨ Bölge Atmosferi &amp; Efekt</div>
+      <div class="btn-grup">
+        <button class="btn aktif" id="btn-atmosfer-toggle">Atmosfer: Açık</button>
+        <button class="btn" id="btn-sis-toggle">Ufuk Sisi: Kapalı</button>
+      </div>
+      <div class="btn-grup" id="santorini-efekt-bar" style="margin-top:4px">
+        <button class="btn aktif" id="btn-snt-marti">🕊️ Ege Martıları</button>
+        <button class="btn aktif" id="btn-snt-yunus">🐬 Ege Yunuslar</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">📋 Harita JSON Çıktısı (Oyuna Aktarım)</div>
+      <button class="btn yesil" id="btn-json-kopyala" style="padding:7px;font-size:12px">📋 JSON Kodunu Kopyala</button>
+      <textarea id="json-cikti" readonly></textarea>
+    </div>
+  </aside>
+
+  <section id="galeri-modal" aria-label="Map 3-7 8K 21:9 Ada Galerisi">
+    <div class="galeri-ust">
+      <div>
+        <h2>🌍 Batık İmparatorluk · Map 3–7 21:9 8K Sinematik Ada Vitrini</h2>
+        <p>Google Flow Ultra · Nano Banana 3 ile üretilen tüm parçalar. Tek tıkla aktif haritaya ekleyip canlı 3D denizde test edebilirsin.</p>
+      </div>
+      <button class="btn" id="btn-galeri-kapat" style="padding:7px 14px;font-size:13px">✕ Atölyeye Dön [G]</button>
+    </div>
+    <div class="galeri-filtreler" id="galeri-filtreler"></div>
+    <div class="galeri-izgara" id="galeri-izgara"></div>
+  </section>
+
+  <script type="module" src="/src/dunyaHaritalarAtolye.js"></script>
+</body>
+</html>

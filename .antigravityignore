@@ -1,0 +1,19 @@
+# Yelkenli Oyun — Antigravity Token & Context Optimizasyonu
+# Derleme çıktıları, paketler ve büyük ikili medya/3D dosyaları gereksiz context tüketmesin
+node_modules/
+dist/
+server/dist/
+server/canli-yelkenler/
+server/canli-ozellestirme.json
+client/public/modeller/
+client/public/modeller3d/
+varliklar/
+secenekler/
+*.glb
+*.fbx
+*.obj
+*.webp
+*.png
+*.jpg
+*.jpeg
+package-lock.json

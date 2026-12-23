@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Güverte İkonları — Oyun İçi 10'lu Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --serif: "Cinzel", Georgia, serif;
+    --yazi: #f0e4cc;
+  }
+  *{box-sizing:border-box}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% 25%, rgba(28,118,136,.42), rgba(7,26,34,.95) 70%),
+      #071820;
+    color:var(--yazi);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  #tersane-panel{
+    width:min(1040px,96vw);
+    border-radius:6px;
+    background:linear-gradient(180deg,#1d1610 0%,#120d09 62%,#0b0806 100%);
+    border:2px solid #967c54;outline:2px solid #090705;
+    box-shadow:0 26px 70px rgba(0,0,0,.92);
+    overflow:hidden;
+  }
+  .env-ust{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:11px 18px;
+    background:linear-gradient(180deg,#2a1e13,#150f0a);
+    border-bottom:1.5px solid #8a6d42;
+  }
+  .env-ust-sol{display:flex;align-items:baseline;gap:8px}
+  .env-ust b{font:700 15px/1 var(--serif);letter-spacing:1.4px;color:#e8cfa0;text-transform:uppercase;text-shadow:0 2px 4px #000}
+  .env-ust small{font:700 11px/1 var(--serif);color:rgba(218,196,158,.65)}
+  #ter-sekmeler{display:flex;gap:6px;flex-wrap:wrap}
+  #ter-sekmeler button{
+    padding:7px 12px;border-radius:2px;border:1.5px solid #6e593d;
+    background:linear-gradient(180deg,#241d16,#130f0c);color:#cbb68f;
+    font:700 11px/1 var(--serif);letter-spacing:.6px;text-transform:uppercase;cursor:pointer;
+  }
+  #ter-sekmeler button.aktif{
+    background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e;
+  }
+  #ter-bakiye{
+    display:flex;align-items:center;gap:18px;padding:9px 18px;
+    background:rgba(10,8,6,.88);border-bottom:1px solid rgba(146,120,82,.42);
+    font:600 13px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d2c09d;
+  }
+  #ter-bakiye b{color:#ffe08a;font:700 13px/1.15 -apple-system,sans-serif;font-variant-numeric:tabular-nums;margin-left:5px}
+  #ter-bakiye b.inci{color:#8ceeff}
+  #ter-icerik{padding:16px}
+  .ter-ust-not{
+    padding:9px 13px;margin-bottom:12px;border-radius:4px;
+    background:rgba(12,9,7,.82);border:1px solid rgba(180,148,92,.42);
+    font:500 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd0b2;
+  }
+  .ter-ust-not b{color:#ffe4a0;font-weight:700}
+
+  .ylk-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:8px 2px 12px}
+  @media (max-width:860px){.ylk-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ylk-kart{
+    border-radius:6px;padding:10px 10px 11px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;
+    background:linear-gradient(180deg,rgba(22,16,12,.92),rgba(10,7,5,.97));
+    border:1.5px solid rgba(126,216,255,.52);
+    box-shadow:inset 0 0 20px rgba(0,0,0,.72),0 8px 18px rgba(0,0,0,.74);
+    color:var(--yazi);transition:transform .13s,border-color .14s,box-shadow .14s;
+  }
+  .ylk-kart:hover{transform:translateY(-2px);border-color:#8ceeff}
+  .ylk-kart.secili{
+    border-color:#8ceeff;
+    box-shadow:0 0 0 1.5px #8ceeff,0 0 20px rgba(126,228,255,.35),inset 0 0 22px rgba(0,0,0,.65);
+  }
+  .ylk-kart-ust{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;
+    padding-bottom:6px;margin-bottom:9px;border-bottom:1px solid rgba(122,96,57,.42);
+  }
+  .ylk-kart-ust b{font:700 12px/1.1 -apple-system,sans-serif;color:#8ceeff}
+  .ylk-durum{
+    padding:2px 6px;border-radius:3px;font:700 11px/1.1 -apple-system,sans-serif;
+    background:#1a3d28;color:#9effca;border:1px solid rgba(94,230,160,.6);
+  }
+  .ylk-kare{
+    position:relative;width:100px;height:100px;border-radius:6px;overflow:hidden;background:#090c12;
+    border:2.5px solid #7ee4ff;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 0 0 2px #100b07,0 0 0 3.5px rgba(126,228,255,.45),0 8px 16px rgba(0,0,0,.84);
+  }
+  .ylk-kare img{width:100%;height:100%;object-fit:cover;display:block}
+  .ylk-pips{
+    position:relative;z-index:2;margin-top:-7px;display:flex;align-items:center;gap:4px;
+    padding:3px 8px;border-radius:999px;background:#130d08;border:1px solid #8e7042;
+  }
+  .ylk-pip{width:8px;height:8px;border-radius:50%;background:#ffe27a;border:1px solid #fff7d0;box-shadow:0 0 6px #ffbe42}
+  .ylk-pip.inci{background:#8ceeff;border-color:#e4fbff;box-shadow:0 0 7px #4cc8ff}
+  .ylk-ad{margin-top:8px;font:700 13px/1.2 var(--v1-serif);color:#f8ebd0;text-shadow:0 1px 2px #000}
+  .ylk-alt{margin-top:4px;font:600 11px/1.25 -apple-system,sans-serif;color:#cbb894}
+
+  .ylk-detay{
+    position:relative;margin-top:10px;padding:14px 18px;border-radius:6px;
+    display:flex;align-items:center;gap:16px;
+    background:radial-gradient(ellipse at 10% 50%,rgba(90,190,255,.14),transparent 42%),linear-gradient(180deg,#21160e 0%,#120c08 60%,#0b0705 100%);
+    border:2px solid #b58d4b;
+    box-shadow:inset 0 1px 0 rgba(255,228,158,.48),0 12px 32px rgba(0,0,0,.9);
+  }
+  .ylk-det-arma{
+    position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+    width:24px;height:24px;border-radius:50%;background:#1a120b;border:1.5px solid #d6ab5a;
+    display:flex;align-items:center;justify-content:center;color:#ffd978;font-size:11px;
+  }
+  .ylk-detay-kare{
+    width:110px;height:110px;border-radius:6px;overflow:hidden;flex-shrink:0;
+    border:2.5px solid #7ee4ff;background:#090c12;box-shadow:0 0 18px rgba(126,228,255,.4);
+  }
+  .ylk-detay-kare img{width:100%;height:100%;object-fit:cover;display:block}
+  .ylk-detay-orta{flex:1;min-width:0}
+  .ylk-detay-bas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .ylk-detay-bas b{font:700 17px/1.15 var(--v1-serif);color:#8ceeff}
+  .ylk-etiket{padding:3px 8px;border-radius:3px;background:rgba(0,0,0,.58);border:1px solid #7ee4ff;color:#8ceeff;font:700 11px/1.15 -apple-system,sans-serif}
+  .ylk-detay-ozet{font:500 12px/1.45 -apple-system,sans-serif;color:#f3e6cc}
+</style>
+</head>
+<body>
+<div id="tersane-panel">
+  <div class="env-ust">
+    <div class="env-ust-sol"><b>Tersane &amp; Mağaza</b><small>[B] · Canlı İkon Önizleme</small></div>
+    <div id="ter-sekmeler">
+      <button type="button">⚓ Gemiler</button>
+      <button type="button" class="aktif">🛡 Güverteler</button>
+      <button type="button">★ Elit Yelkenler</button>
+      <button type="button">⚔ Toplar</button>
+    </div>
+  </div>
+  <div id="ter-bakiye">
+    <span>Altın<b>50.000</b></span>
+    <span>İnci<b class="inci">5.000</b></span>
+    <span>20. Seviye<b>Efsane Amiral</b></span>
+  </div>
+  <div id="ter-icerik">
+    <div class="ter-ust-not">
+      <b>★ İnci Güverte — 10 Farklı Kare İkon Seçeneği (Gerçek 100×100px Oyun İçi Kartlarda)</b> · Beğendiğin numarayı (`1`–`10`) seç, hemen hem <b>İnci Güverte</b> hem de birebir takım <b>Altın Güverte</b> ikonunu bu stilde oyuna bağlayalım.
+    </div>
+    <div class="ylk-track" id="track"></div>
+    <div class="ylk-detay" id="detay"></div>
+  </div>
+</div>
+<script>
+const SECENEKLER = [
+  { no: 1, ad: 'Sedef Şeritli Top Güvertesi', ozet: 'İzometrik abanoz güverte köşesi, parlayan sedef zırh şeridi ve çift gümüş-çelik top.', img: '/test-guverte/inci_01.webp' },
+  { no: 2, ad: 'Gömülü Dev İnci & Kalas', ozet: 'Islak abanoz güverte kalaslarına perçinli gümüş halka içinde dev parlayan deniz incisi.', img: '/test-guverte/inci_02.webp' },
+  { no: 3, ad: 'Çift Katlı İnci Borda', ozet: 'İki katlı zırhlı abanoz gemi bordası ve sedef çerçeveli 4 top lumbozu.', img: '/test-guverte/inci_03.webp' },
+  { no: 4, ad: 'İnci & Gümüş Güverte Kapağı', ozet: 'Üstten tam kare zırhlı güverte kapağı, 4 köşede parlayan inci ve merkez demir ızgara.', img: '/test-guverte/inci_04.webp' },
+  { no: 5, ad: 'Kraliyet İnci Kıç Güvertesi', ozet: 'İnci işlemeli abanoz korkuluklar ve gümüş dümenli kaptan güvertesi.', img: '/test-guverte/inci_05.webp' },
+  { no: 6, ad: 'İnci Kaplı Çift Top & Gülle', ozet: 'İnci Top (top_sv3) ile birebir aynı tarzda paralel çift top ve gülle yığını.', img: '/test-guverte/inci_06.webp' },
+  { no: 7, ad: 'Zırhlı Sedef Çapa Paneli', ozet: 'Çelik kuşaklı abanoz güverte zırhı üzerinde kabartma gümüş-sedef deniz çapası.', img: '/test-guverte/inci_07.webp' },
+  { no: 8, ad: 'Işıklı İnci Top Lumbozu', ozet: 'Güverte içinden turkuaz-inci ışıklı zırhlı lumboza bakan sinematik top silueti.', img: '/test-guverte/inci_08.webp' },
+  { no: 9, ad: 'Sedef Elmas Güverte Arması', ozet: 'Çelik kuşaklı güverte kalasları üzerinde elmas kesim sedef arma ve çapraz toplar.', img: '/test-guverte/inci_09.webp' },
+  { no: 10, ad: 'Simetrik Çift Borda (+2/+2)', ozet: 'Üstten simetrik güverte kesiti: sola 2 + sağa 2 top, sedef borda ve merkez pusula.', img: '/test-guverte/inci_10.webp' }
+];
+let secili = 1;
+const track = document.getElementById('track');
+const detay = document.getElementById('detay');
+function ciz() {
+  track.innerHTML = SECENEKLER.map(s => `
+    <button type="button" class="ylk-kart${s.no === secili ? ' secili' : ''}" data-no="${s.no}">
+      <div class="ylk-kart-ust">
+        <b>Seçenek ${s.no}</b>
+        <span class="ylk-durum">İnci</span>
+      </div>
+      <div class="ylk-kare"><img src="${s.img}" alt="Seçenek ${s.no}"></div>
+      <div class="ylk-pips"><span class="ylk-pip"></span><span class="ylk-pip inci"></span></div>
+      <div class="ylk-ad">${s.no}. ${s.ad}</div>
+      <div class="ylk-alt">+2/+2 Top · +%2 Hız · +%4 Can · %1.25</div>
+    </button>`).join('');
+  track.querySelectorAll('[data-no]').forEach(b => b.addEventListener('click', () => {
+    secili = Number(b.dataset.no);
+    ciz();
+  }));
+  const s = SECENEKLER.find(x => x.no === secili) || SECENEKLER[0];
+  detay.innerHTML = `
+    <span class="ylk-det-arma">✦</span>
+    <div class="ylk-detay-kare"><img src="${s.img}" alt="Seçenek ${s.no}"></div>
+    <div class="ylk-detay-orta">
+      <div class="ylk-detay-bas">
+        <b>Seçenek ${s.no} — ${s.ad}</b>
+        <span class="ylk-etiket">İnci Güverte (100×100px &amp; Detay)</span>
+      </div>
+      <div class="ylk-detay-ozet">${s.ozet}<br><b>Not:</b> Seçtiğin numaranın birebir takım <b>Altın Güverte</b> (sıcak meşe + eskitme altın/bronz) eşini de aynı açı ve siluetle üreteceğim.</div>
+    </div>`;
+}
+ciz();
+</script>
+</body>
+</html>

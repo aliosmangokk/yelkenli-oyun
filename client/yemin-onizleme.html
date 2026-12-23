@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaptan Yemini Yenileme — Canlı Önizleme & Karşılaştırma</title>
+<style>
+  :root {
+    --serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --gold: #f4d27d;
+    --gold-b: #b89048;
+    --bg: #070b10;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 18px 22px 48px;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(28, 72, 96, 0.34), transparent 58%),
+      radial-gradient(ellipse at 85% 105%, rgba(150, 92, 32, 0.16), transparent 55%);
+    color: #f3e5c8;
+    font: 500 13px/1.45 var(--ui);
+  }
+  .ust-serit {
+    max-width: 1220px; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 11px 16px; border-radius: 8px;
+    background: linear-gradient(180deg, rgba(26, 20, 14, 0.96), rgba(13, 10, 8, 0.98));
+    border: 1.5px solid rgba(184, 144, 72, 0.65);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.68);
+  }
+  .ust-baslik { font: 700 17px/1.2 var(--serif); color: #ffe5a3; }
+  .ust-alt { font-size: 12px; color: #b7ab94; margin-top: 2px; }
+  .sekme-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sekme-btn {
+    cursor: pointer; padding: 8px 14px; border-radius: 5px;
+    font: 700 12px/1.1 var(--ui);
+    background: linear-gradient(180deg, #241e17, #15110d);
+    color: #dbccb0; border: 1px solid rgba(184, 144, 72, 0.45);
+    transition: all .14s;
+  }
+  .sekme-btn:hover { border-color: #f4d27d; color: #fff2cc; }
+  .sekme-btn.aktif {
+    background: linear-gradient(180deg, #ffd978, #cc9028);
+    color: #1a1004; border-color: #fff0be;
+  }
+
+  /* 8K Oyma Demir & Antik Pirinç Modal Sahnesi */
+  .sahne {
+    max-width: 1220px; margin: 0 auto;
+    border-radius: 10px; padding: 18px;
+    background:
+      linear-gradient(180deg, rgba(16, 13, 10, 0.97), rgba(9, 8, 7, 0.99));
+    border: 2px solid #c99d4e;
+    box-shadow: 0 0 0 1px rgba(255, 232, 168, 0.25) inset, 0 22px 54px rgba(0, 0, 0, 0.82);
+  }
+  .modal-grid {
+    display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: stretch;
+  }
+  @media (max-width: 920px) { .modal-grid { grid-template-columns: 1fr; } }
+
+  /* Sol Sütun: Amiral Rodrigo + 3 Durak Mühür Yolu */
+  .sol-kol { display: flex; flex-direction: column; gap: 12px; }
+  .portre-kutu {
+    position: relative; border-radius: 8px; overflow: hidden;
+    border: 1.5px solid #c99d4e; background: #0d1116;
+    aspect-ratio: 3 / 4;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.65);
+  }
+  .portre-kutu img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .portre-etiket {
+    position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 4px;
+    background: rgba(10, 12, 16, 0.85); border: 1px solid rgba(244, 210, 125, 0.55);
+    font-size: 10.5px; font-weight: 700; color: #ffe294; letter-spacing: 0.4px;
+  }
+  .portre-plaka {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px;
+    background: linear-gradient(180deg, transparent, rgba(8, 7, 6, 0.94) 55%);
+    text-align: center;
+  }
+  .portre-plaka b { display: block; font: 700 15px/1.2 var(--serif); color: #ffe6a6; }
+  .portre-plaka small { color: #b9aa8d; font-size: 11.5px; }
+
+  /* 3 Durak Mühür Şeridi */
+  .muhur-yol {
+    border-radius: 8px; padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(25, 20, 15, 0.95), rgba(14, 11, 9, 0.98));
+    border: 1px solid rgba(184, 144, 72, 0.42);
+  }
+  .muhur-yol-bas {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; color: #e2c583; letter-spacing: 0.5px; margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .muhur-slotlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .m-slot {
+    border-radius: 6px; padding: 7px 5px; text-align: center;
+    border: 1px solid rgba(184, 144, 72, 0.35); background: rgba(0, 0, 0, 0.35);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .m-slot.aktif { border-color: #ffd978; background: rgba(255, 217, 120, 0.12); box-shadow: 0 0 12px rgba(255, 217, 120, 0.16); }
+  .m-slot.kilit { opacity: 0.56; }
+  .m-slot img { width: 32px; height: 32px; border-radius: 5px; object-fit: cover; border: 1px solid rgba(255,220,140,0.45); }
+  .m-slot .k-ik { width: 32px; height: 32px; border-radius: 5px; display: grid; place-items: center; background: rgba(255,255,255,0.05); border: 1px dashed rgba(184,144,72,0.35); font-size: 13px; }
+  .m-slot span { font-size: 10px; font-weight: 700; color: #f0dfbc; line-height: 1.15; }
+  .m-slot small { font-size: 9.5px; color: #9c8f78; line-height: 1.1; }
+
+  /* Sağ Sütun */
+  .sag-kol { display: flex; flex-direction: column; gap: 12px; }
+  .konusma-balon {
+    border-radius: 8px; padding: 12px 15px;
+    background: linear-gradient(180deg, rgba(28, 22, 16, 0.94), rgba(16, 13, 10, 0.97));
+    border: 1px solid rgba(184, 144, 72, 0.48);
+  }
+  .konusma-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .konusma-ad { font-size: 11.5px; font-weight: 800; color: #f4cc70; letter-spacing: 0.6px; text-transform: uppercase; }
+  .degisim-pil {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700;
+    background: rgba(52, 152, 92, 0.2); border: 1px solid rgba(114, 232, 152, 0.45); color: #9bf5b7;
+  }
+  .degisim-pil.uyari {
+    background: rgba(185, 58, 42, 0.22); border-color: rgba(255, 118, 100, 0.5); color: #ffa699;
+  }
+  .konusma-metin { margin: 6px 0 0; font-size: 13.5px; color: #f5ead3; line-height: 1.48; }
+
+  /* 6 Kart Izgarası */
+  .kart-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
+  @media (max-width: 760px) { .kart-grid { grid-template-columns: repeat(2, 1fr); } }
+  .y-kart {
+    cursor: pointer; text-align: left; color: inherit; font: inherit;
+    border-radius: 8px; padding: 12px;
+    background: linear-gradient(180deg, rgba(24, 20, 15, 0.96), rgba(12, 10, 8, 0.98));
+    border: 1.5px solid rgba(184, 144, 72, 0.34);
+    display: flex; flex-direction: column; gap: 9px;
+    transition: transform .1s, border-color .14s, box-shadow .14s;
+    position: relative;
+  }
+  .y-kart:hover { border-color: var(--renk, #f4d27d); transform: translateY(-1px); }
+  .y-kart.secili {
+    border-color: var(--renk, #f4d27d);
+    box-shadow: 0 0 0 1px var(--renk, #f4d27d) inset, 0 8px 22px rgba(0,0,0,0.65);
+    background: linear-gradient(180deg, rgba(36, 29, 20, 0.98), rgba(15, 12, 9, 0.99));
+  }
+  .secili-rozet {
+    position: absolute; top: 8px; right: 8px; padding: 2px 7px; border-radius: 3px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.4px;
+    background: rgba(244, 210, 125, 0.16); border: 1px solid var(--renk, #f4d27d); color: #fff1cc;
+  }
+  .guc-rozet {
+    position: absolute; top: 8px; right: 8px; padding: 2px 7px; border-radius: 3px;
+    font-size: 10px; font-weight: 800;
+  }
+  .guc-rozet.esit { background: rgba(46, 156, 92, 0.22); border: 1px solid rgba(114, 232, 152, 0.45); color: #96f5b5; }
+  .guc-rozet.bozuk { background: rgba(204, 62, 46, 0.26); border: 1px solid rgba(255, 114, 96, 0.55); color: #ff9c8e; }
+  .guc-rozet.op { background: rgba(240, 184, 52, 0.25); border: 1px solid rgba(255, 214, 102, 0.6); color: #ffe28a; }
+
+  .y-ust { display: flex; align-items: center; gap: 10px; }
+  .y-ik {
+    width: 46px; height: 46px; border-radius: 7px; object-fit: cover; flex-shrink: 0;
+    border: 1.5px solid var(--renk, #c99d4e); background: #0e1318;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+  }
+  .y-rol { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--renk, #f4d27d); }
+  .y-ad { font: 700 15px/1.2 var(--serif); color: #fff2d2; }
+  .y-soz { font-size: 11.5px; color: #b5a994; line-height: 1.35; margin-top: 2px; }
+
+  .y-statlar { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .st { font-size: 12px; display: flex; align-items: baseline; gap: 6px; line-height: 1.35; }
+  .st.arti { color: #7ef0a8; }
+  .st.eksi { color: #ff7e70; }
+  .st.notr { color: #c7bca5; }
+  .st b { font-weight: 700; }
+
+  .imza-kutu {
+    margin-top: auto; padding: 7px 9px; border-radius: 6px;
+    background: rgba(244, 210, 125, 0.08);
+    border: 1px solid rgba(244, 210, 125, 0.28);
+    font-size: 11.5px; color: #f6e2b3; line-height: 1.38;
+  }
+  .imza-kutu strong { color: var(--renk, #ffd978); display: block; font-size: 10px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+
+  /* Alt Onay Çubuğu */
+  .alt-bar {
+    border-radius: 8px; padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(24, 19, 14, 0.96), rgba(13, 10, 8, 0.99));
+    border: 1px solid rgba(184, 144, 72, 0.45);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .alt-sol { display: flex; align-items: center; gap: 10px; }
+  .alt-sol img { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; border: 1.5px solid #ffd978; }
+  .alt-sol b { display: block; font-size: 13.5px; color: #ffe7a8; }
+  .alt-sol small { color: #b7ab94; font-size: 11.5px; }
+  .onay-btn {
+    cursor: pointer; padding: 11px 20px; border-radius: 6px;
+    font: 700 13.5px/1.1 var(--serif); letter-spacing: 0.3px;
+    color: #1c1104; background: linear-gradient(180deg, #ffe08a, #c98c24);
+    border: 1.5px solid #fff2c2; box-shadow: 0 5px 16px rgba(0,0,0,0.55);
+  }
+  .onay-btn:hover { filter: brightness(1.08); }
+
+  /* Karşılaştırma Not Şeridi */
+  .not-serit {
+    max-width: 1220px; margin: 14px auto 0; padding: 12px 16px; border-radius: 8px;
+    background: rgba(16, 22, 28, 0.85); border: 1px solid rgba(125, 216, 255, 0.25);
+    font-size: 12.5px; color: #cde2ee; line-height: 1.55;
+  }
+  .not-serit b { color: #ffe399; }
+</style>
+</head>
+<body>
+
+<div class="ust-serit">
+  <div>
+    <div class="ust-baslik">⚓ Kaptan Yemini — Mevcut Sorunlar vs. Yeni Sistem Önerisi</div>
+    <div class="ust-alt">Sekmelerden eski ekranla yeni dengeli 8K tasarım arasında anında geçiş yapıp kartları inceleyebilirsin</div>
+  </div>
+  <div class="sekme-bar">
+    <button class="sekme-btn aktif" data-mod="yeni">✦ Yeni Öneri: Dengeli + Koşullu İmza</button>
+    <button class="sekme-btn" data-mod="eski">⚠ Mevcut Ekran (Güç Farkı Teşhisiyle)</button>
+  </div>
+</div>
+
+<div class="sahne" id="sahne"></div>
+<div class="not-serit" id="not-serit"></div>
+
+<script>
+const YENI_YEMINLER = [
+  {
+    id: 'barutcu', ad: 'Barutçu', rol: 'Ağır Borda', renk: '#ff9648',
+    ikon: '/kaptan-kart/ikon/kart-top-hasari.webp',
+    soz: 'Uzaktan ağır salvo indirir, zırhlı gemileri eritir.',
+    guc: 'Dengeli · ~8,2',
+    statlar: [
+      { tip: 'arti', d: '+%4', ad: 'Top Hasarı' },
+      { tip: 'arti', d: '+6m', ad: 'Top Menzili' }
+    ],
+    imzaBas: 'İmza · Uzun Namlu Delişi',
+    imza: '85m ve üzeri mesafeden atışlarda +%4 Zırh Delme kazanırsın.'
+  },
+  {
+    id: 'ruzgar_hirsizi', ad: 'Rüzgâr Hırsızı', rol: 'Hızlı Akıncı', renk: '#5ceeff',
+    ikon: '/kaptan-kart/ikon/kart-gemi-hizi.webp',
+    soz: 'Kaçanı yakalar, keskin manevrayla gülleden sıyrılır.',
+    guc: 'Dengeli · ~8,0',
+    statlar: [
+      { tip: 'arti', d: '+%6', ad: 'Seyir Hızı' },
+      { tip: 'arti', d: '+%10', ad: 'Dümen Dönüşü' }
+    ],
+    imzaBas: 'İmza · Fırtına Sıyrılışı',
+    imza: 'Tam hızda veya dönüşte +%4 Manevra Kaçınma kazanırsın.'
+  },
+  {
+    id: 'demir_kalkan', ad: 'Demir Kalkan', rol: 'Zırhlı Kale', renk: '#6effb4',
+    ikon: '/kaptan-kart/ikon/kart-kalkan-can.webp',
+    soz: 'Gövdesi kolay delinmez; çoklu baskında ayakta kalır.',
+    guc: 'Dengeli · ~8,3',
+    statlar: [
+      { tip: 'arti', d: '+%6', ad: 'Gövde Canı' },
+      { tip: 'arti', d: '+%3', ad: 'Hasar Engelleme' }
+    ],
+    imzaBas: 'İmza · Son Burç Direnci',
+    imza: 'Aynı anda 2+ düşmandan ateş yerken +%15 Kalafat & Siper gücü.'
+  },
+  {
+    id: 'kizil_nisanci', ad: 'Kızıl Nişancı', rol: 'Kritik Suikastçı', renk: '#ff6464',
+    ikon: '/kaptan-kart/ikon/kart-keskin-goz.webp',
+    soz: 'Yaralı avın işini tek kritik yaylımla bitirir.',
+    guc: 'Dengeli · ~8,1',
+    statlar: [
+      { tip: 'arti', d: '+%5', ad: 'Kritik Şansı' },
+      { tip: 'arti', d: '+%10', ad: 'Kritik Hasar' }
+    ],
+    imzaBas: 'İmza · Kanlı İnfaz',
+    imza: 'Canı %35 altındaki hedeflere +%6 ek İnfaz Hasarı vurursun.'
+  },
+  {
+    id: 'kara_kacakci', ad: 'Kara Kaçakçı', rol: 'Ganimet & PvE Avcısı', renk: '#ffd866',
+    ikon: '/kaptan-kart/ikon/kart-altin-ganimet.webp',
+    soz: 'Denizden en hızlı zenginleşen usta avcı; savaş cezası yok.',
+    guc: 'Ekonomi + PvE',
+    statlar: [
+      { tip: 'arti', d: '+%12', ad: 'Altın & +%8 İnci/XP' },
+      { tip: 'arti', d: '%10', ad: 'Gülle Tasarrufu' }
+    ],
+    imzaBas: 'İmza · Filo Avcısı',
+    imza: 'Tüm NPC gemilerine ve Bosslara +%5 ek hasar (savaş cezası yok!).'
+  },
+  {
+    id: 'deniz_kurdu', ad: 'Deniz Kurdu', rol: 'Dengeli Kaptan', renk: '#e8cf8e',
+    ikon: '/kaptan-kart/ikon/kart-dumen-pusula.webp',
+    soz: 'Her denize ve her gemi sınıfına uyan eksiksiz denizci.',
+    guc: 'Dengeli · ~8,0',
+    statlar: [
+      { tip: 'arti', d: '+%3', ad: 'Top Hasarı & +%3 Can' },
+      { tip: 'arti', d: '+%3', ad: 'Seyir Hızı & +%8 Tamir' }
+    ],
+    imzaBas: 'İmza · Usta Denizci',
+    imza: 'Savaş dışı kalafat tamirine 1 sn daha erken başlarsın.'
+  }
+];
+
+const ESKI_YEMINLER = [
+  {
+    id: 'barutcu', ad: 'Barutçu', rol: 'Ağır Topçu', renk: '#ff9648', ikon: '/yemin-ikon/barutcu.webp',
+    soz: 'Menziline giren kurtulamaz, ama ağır gemi kaçamaz.', guc: 'Güç: +2,95', gucTip: 'bozuk',
+    statlar: [
+      { tip: 'arti', d: '+%5', ad: 'Top Hasarı' }, { tip: 'arti', d: '+5m', ad: 'Top Menzili' },
+      { tip: 'eksi', d: '-%5', ad: 'Seyir Hızı' }, { tip: 'eksi', d: '-%4', ad: 'Dümen Dönüşü' }
+    ]
+  },
+  {
+    id: 'ruzgar_hirsizi', ad: 'Rüzgâr Hırsızı', rol: 'Hızlı Akıncı', renk: '#5ceeff', ikon: '/yemin-ikon/ruzgar_hirsizi.webp',
+    soz: 'Kimse yetişemez, kaçanı yakalar ama gövdesi incedir.', guc: 'Güç: +2,40', gucTip: 'bozuk',
+    statlar: [
+      { tip: 'arti', d: '+%8', ad: 'Seyir Hızı' }, { tip: 'arti', d: '+%12', ad: 'Dümen Dönüşü' },
+      { tip: 'arti', d: '+%8', ad: 'Kalafat Tamir Hızı' }, { tip: 'eksi', d: '-%6', ad: 'Gövde Canı' }
+    ]
+  },
+  {
+    id: 'demir_kalkan', ad: 'Demir Kalkan', rol: 'Zırhlı Kale', renk: '#6effb4', ikon: '/yemin-ikon/demir_kalkan.webp',
+    soz: 'Tank gibi dayanır, Boss savaşında yıkılmaz ama atışı ağırdır.', guc: 'Güç: +7,00', gucTip: 'esit',
+    statlar: [
+      { tip: 'arti', d: '+%9', ad: 'Gövde Canı' }, { tip: 'arti', d: '+%3', ad: 'Hasar Engelleme' },
+      { tip: 'arti', d: '+%10', ad: 'Kalafat Tamir' }, { tip: 'eksi', d: '+%6', ad: 'Dolum (Daha Yavaş)' },
+      { tip: 'eksi', d: '-%3', ad: 'Seyir Hızı' }
+    ]
+  },
+  {
+    id: 'kizil_nisanci', ad: 'Kızıl Nişancı', rol: 'Kritik Suikastçı', renk: '#ff5e5e', ikon: '/yemin-ikon/kizil_nisanci.webp',
+    soz: 'Kritikte sert vurur ama ince gövdesi ağır darbeye dayanmaz.', guc: 'Güç: -5,90 (!)', gucTip: 'bozuk',
+    statlar: [
+      { tip: 'arti', d: '+%7', ad: 'Kritik Şansı' }, { tip: 'arti', d: '+%12', ad: 'Kritik Hasar' },
+      { tip: 'eksi', d: '-%8', ad: 'Gövde Canı' }, { tip: 'eksi', d: '-%10', ad: 'Kalafat Tamir' }
+    ]
+  },
+  {
+    id: 'kara_kacakci', ad: 'Kara Kaçakçı', rol: 'Ganimet & Ekonomi', renk: '#ffd866', ikon: '/yemin-ikon/kara_kacakci.webp',
+    soz: 'Herkesten hızlı zenginleşir, savaşta biraz hafif kalır.', guc: 'Güç: -6,00 (!)', gucTip: 'bozuk',
+    statlar: [
+      { tip: 'arti', d: '+%14', ad: 'Altın Ganimeti' }, { tip: 'arti', d: '+%10', ad: 'İnci & XP' },
+      { tip: 'arti', d: '%10', ad: 'Gülle Tasarrufu' }, { tip: 'eksi', d: '-%3', ad: 'Top Hasarı' },
+      { tip: 'eksi', d: '-%3', ad: 'Gövde Canı' }
+    ]
+  },
+  {
+    id: 'deniz_kurdu', ad: 'Deniz Kurdu', rol: 'Dengeli Kaptan', renk: '#e8cf8e', ikon: '/yemin-ikon/deniz_kurdu.webp',
+    soz: 'Zayıf noktası yoktur; her denizde çevik, dayanıklı ve güvenilirdir.', guc: 'Güç: +12,20 (OP!)', gucTip: 'op',
+    statlar: [
+      { tip: 'arti', d: '+%3 / +%4', ad: 'Hasar & Gövde Canı' }, { tip: 'arti', d: '+%4 / +%6', ad: 'Hız & Dönüş' },
+      { tip: 'arti', d: '+%8', ad: 'Kalafat Tamir Hızı' }, { tip: 'notr', d: 'Yok', ad: 'Olumsuz Bedel' }
+    ]
+  }
+];
+
+let mod = 'yeni';
+let seciliId = 'barutcu';
+
+function ciz() {
+  const liste = mod === 'yeni' ? YENI_YEMINLER : ESKI_YEMINLER;
+  const s = liste.find(x => x.id === seciliId) || liste[0];
+  const yeni = mod === 'yeni';
+
+  document.getElementById('sahne').innerHTML = `
+    <div class="modal-grid">
+      <aside class="sol-kol">
+        <div class="portre-kutu">
+          <span class="portre-etiket">${yeni ? 'I. DURAK · BAŞKENT TERSANESİ' : 'REHBER AMİRAL'}</span>
+          <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+          <div class="portre-plaka">
+            <b>Amiral Rodrigo de Solis</b>
+            <small>Başkent Tersanesi Liman Reisi</small>
+          </div>
+        </div>
+        ${yeni ? `
+          <div class="muhur-yol">
+            <div class="muhur-yol-bas"><span>Kaptan Mühür Yolu</span><span>1 / 3 Açık</span></div>
+            <div class="muhur-slotlar">
+              <div class="m-slot aktif">
+                <img src="${s.ikon}" alt="${s.ad}">
+                <span>1. Yemin</span>
+                <small>Başkent</small>
+              </div>
+              <div class="m-slot kilit">
+                <div class="k-ik">❄️</div>
+                <span>2. Kuzey</span>
+                <small>Map 2 Liman</small>
+              </div>
+              <div class="m-slot kilit">
+                <div class="k-ik">👑</div>
+                <span>3. Taç</span>
+                <small>Map 3 Liman</small>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      </aside>
+      <div class="sag-kol">
+        <div class="konusma-balon">
+          <div class="konusma-ust">
+            <span class="konusma-ad">⚓ Amiral Rodrigo soruyor</span>
+            <span class="degisim-pil ${yeni ? '' : 'uyari'}">
+              ${yeni ? '✓ Sv.5’e kadar ücretsiz değişir · Sonra Limandan yenilenebilir' : '⚠ Kalıcı · Sonradan Değiştirilemez (Pişmanlık Riski)'}
+            </span>
+          </div>
+          <p class="konusma-metin">
+            ${yeni
+              ? '“Hoş geldin <b>Kaptan</b>! Açık denize çıkmadan önce <b>Kaptan Mizacını</b> seç. Bu yemin <b>1. Kaptan Mührüne</b> işlenir; yeni deniz limanlarını açtıkça 2. ve 3. mühür yuvaların da uyanır.”'
+              : '“Güzel atıştı <b>Kaptan</b>! Denizde her kaptanın bir mizacı vardır. <b>3 özellik yuvandan ilkine</b> hangisini kalıcı olarak mühürlemek istersin?”'}
+          </p>
+        </div>
+
+        <div class="kart-grid">
+          ${liste.map(y => `
+            <button type="button" class="y-kart${y.id === seciliId ? ' secili' : ''}" style="--renk:${y.renk}" data-id="${y.id}">
+              <span class="guc-rozet ${yeni ? 'esit' : y.gucTip}">${y.guc}</span>
+              <div class="y-ust">
+                <img class="y-ik" src="${y.ikon}" alt="${y.ad}">
+                <div>
+                  <div class="y-rol">${y.rol}</div>
+                  <div class="y-ad">${y.ad}</div>
+                </div>
+              </div>
+              <div class="y-soz">${y.soz}</div>
+              <div class="y-statlar">
+                ${y.statlar.map(st => `<div class="st ${st.tip}"><span>${st.tip === 'arti' ? '▲' : st.tip === 'eksi' ? '▼' : '●'}</span><span><b>${st.d}</b> ${st.ad}</span></div>`).join('')}
+              </div>
+              ${y.imza ? `<div class="imza-kutu"><strong>✦ ${y.imzaBas}</strong>${y.imza}</div>` : ''}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="alt-bar">
+          <div class="alt-sol">
+            <img src="${s.ikon}" alt="${s.ad}">
+            <div>
+              <b>${s.ad} Yemini · 1. Kaptan Mührü</b>
+              <small>${s.rol} · Kaptan Geliştirme penceresindeki 1. mühür yuvasına işlenir</small>
+            </div>
+          </div>
+          <button type="button" class="onay-btn" onclick="alert('${s.ad} Yemini önizlemede seçildi!')">⚓ Yemini Mühürle &amp; Denize Açıl</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.y-kart').forEach(el => {
+    el.addEventListener('click', () => { seciliId = el.dataset.id; ciz(); });
+  });
+
+  document.getElementById('not-serit').innerHTML = yeni
+    ? `<b>Neden bu yeni sistem çok daha güçlü?</b> (1) <b>Eşit Güç Bütçesi (~8,0–8,3):</b> Artık Deniz Kurdu açık ara OP, Kızıl Nişancı (-5,9) veya Kara Kaçakçı (-6,0) tuzak değil. (2) <b>Ceza yok, koşul var:</b> Her yemin <code>if/else</code> oyun tarzı imzası taşır (85m+ Zırh Delme, %35 altı İnfaz, 2+ düşmana Direnç vb.). (3) <b>Pişmanlık yok:</b> Sv.5’e kadar 1 kez ücretsiz, sonra limandan Altın/İnci ile değiştirilebilir. (4) <b>Hikâye bağı net:</b> Soldaki 3 Durak Mühür Yolu (Başkent → Donmuş Kuzey → Demir Taç) oyuncuya diğer 2 yuvanın ne zaman açılacağını tek bakışta gösterir.`
+    : `<b>Mevcut Ekrandaki 5 Kritik Sorun:</b> (1) <b>Güç uçurumu:</b> Deniz Kurdu (+12,20) bedelsiz en güçlü, Kızıl Nişancı (-5,90) ve Kara Kaçakçı (-6,00) net zarar veriyor. (2) <b>"Güzel atıştı"</b> metni eğitim kapalıyken havada kalıyor. (3) <b>Kalıcı ceza tuzağı:</b> 2. dakikada yanlış yemin seçen oyuncu bir daha değiştiremiyor. (4) <b>Ters işaretli metin:</b> "+%6 (Daha Yavaş) Top Dolum Süresi" kafa karıştırıyor. (5) <b>İki sistem çakışması:</b> Eski Yemin ile yeni Başlangıç Çekilişi aynı 1. yuvaya talip.`;
+}
+
+document.querySelectorAll('.sekme-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    mod = b.dataset.mod;
+    document.querySelectorAll('.sekme-btn').forEach(x => x.classList.toggle('aktif', x === b));
+    ciz();
+  });
+});
+ciz();
+</script>
+</body>
+</html>

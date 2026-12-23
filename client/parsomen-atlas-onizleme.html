@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parşömen Denizci Haritası · AAA 2×2 Önizleme</title>
+<style>
+  :root {
+    --bg: #110d0a;
+    --panel: #1b140f;
+    --border: rgba(214, 174, 98, 0.36);
+    --gold: #f1cf82;
+    --ink: #2c1b0e;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 0%, #241911 0%, #0e0a07 75%);
+    color: #f3e4c3;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 18px 22px 34px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(24, 17, 12, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  header h1 {
+    font: 700 18px/1.2 var(--serif);
+    color: var(--gold);
+    letter-spacing: 0.4px;
+  }
+  header p {
+    font-size: 12px;
+    color: #b9a480;
+    margin-top: 3px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    background: linear-gradient(180deg, #322417 0%, #1e150e 100%);
+    color: #f5dfb0;
+    border: 1px solid rgba(226, 184, 102, 0.48);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: #ffe294; transform: translateY(-1px); }
+  .btn.aktif {
+    background: linear-gradient(180deg, #6d4718 0%, #442b0d 100%);
+    border-color: #ffd978;
+    color: #fff3cf;
+    box-shadow: 0 0 14px rgba(255, 206, 94, 0.28);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .kart {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+  }
+  .kart-ust {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(214, 174, 98, 0.22);
+    background: linear-gradient(180deg, rgba(255,220,145,0.06), rgba(0,0,0,0.18));
+  }
+  .kart-ust h2 {
+    font: 700 14.5px/1.25 var(--serif);
+    color: var(--gold);
+  }
+  .kart-ust small {
+    display: block;
+    font-size: 11.5px;
+    color: #bda885;
+    margin-top: 2px;
+  }
+  .harita-sahne {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #140e0a;
+    overflow: hidden;
+    user-select: none;
+  }
+  .harita-sahne img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rota-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .rota-yol {
+    fill: none;
+    stroke: rgba(128, 34, 24, 0.82);
+    stroke-width: 0.72;
+    stroke-dasharray: 2.1 1.7;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0.2px 0.5px rgba(255, 242, 208, 0.75));
+  }
+  .rota-yol.kilitli {
+    stroke: rgba(74, 58, 42, 0.45);
+    stroke-dasharray: 1.2 2.2;
+  }
+  .rota-yol.ruh {
+    stroke: rgba(114, 48, 168, 0.78);
+    stroke-dasharray: 1.4 2.0;
+  }
+  .overlay-gizli .rota-svg,
+  .overlay-gizli .pin {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform .15s, opacity .2s;
+  }
+  .pin:hover { transform: translate(-50%, -50%) scale(1.08); z-index: 4; }
+  .muhur {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    background: radial-gradient(circle at 32% 30%, #c83e2b 0%, #8f1d14 68%, #580f0a 100%);
+    border: 2px solid #e7be6d;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.58), inset 0 1px 4px rgba(255,220,160,0.42);
+    color: #fff4d6;
+  }
+  .pin.aktif .muhur {
+    background: radial-gradient(circle at 32% 30%, #f0c25c 0%, #b57718 70%, #6d4108 100%);
+    border-color: #fff3bf;
+    box-shadow: 0 0 18px rgba(255, 214, 102, 0.78), 0 4px 12px rgba(0,0,0,0.65);
+    animation: gemiSallan 2.4s ease-in-out infinite;
+  }
+  .pin.kilitli .muhur {
+    background: radial-gradient(circle at 32% 30%, #5a5a5c 0%, #343438 72%, #1f1f22 100%);
+    border-color: #9e9688;
+    opacity: 0.88;
+  }
+  .pin.ruh .muhur {
+    background: radial-gradient(circle at 32% 30%, #7d3cc2 0%, #461b78 72%, #240b42 100%);
+    border-color: #d7a8ff;
+  }
+  @keyframes gemiSallan {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-2.5px) rotate(3deg); }
+  }
+  .etiket {
+    background: rgba(247, 232, 198, 0.94);
+    color: var(--ink);
+    border: 1px solid rgba(114, 77, 36, 0.68);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font: 700 11px/1.15 var(--serif);
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+  }
+  .etiket small {
+    display: block;
+    font: 600 9.5px/1.15 -apple-system, sans-serif;
+    color: #6b4926;
+    text-align: center;
+    margin-top: 1px;
+  }
+  .pin.aktif .etiket {
+    background: #fff4d2;
+    border-color: #9f6012;
+  }
+
+  /* Tam Ekran Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 3, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    padding: 20px;
+  }
+  .modal-bg.acik { display: flex; }
+  .modal-cerceve {
+    width: min(1320px, 96vw);
+    background: #1b130d;
+    border: 1.5px solid rgba(232, 189, 108, 0.56);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.78);
+  }
+  .modal-ust {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(214, 174, 98, 0.25);
+  }
+  .modal-ust h3 { font: 700 16px/1.2 var(--serif); color: var(--gold); }
+  .modal-govde {
+    display: grid;
+    grid-template-columns: 1fr 290px;
+    gap: 0;
+  }
+  @media (max-width: 960px) {
+    .modal-govde { grid-template-columns: 1fr; }
+  }
+  .logbook {
+    background: linear-gradient(180deg, #271b12 0%, #17100b 100%);
+    border-left: 1px solid rgba(214, 174, 98, 0.25);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .logbook-bas {
+    font: 700 11px/1.2 -apple-system, sans-serif;
+    letter-spacing: 0.9px;
+    color: #d6ad63;
+    text-transform: uppercase;
+  }
+  .logbook h4 {
+    font: 700 19px/1.25 var(--serif);
+    color: #ffe9b3;
+    margin-top: 6px;
+  }
+  .logbook p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #d8c7a8;
+    margin-top: 8px;
+  }
+  .logbook-meta {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(214,174,98,0.25);
+    border-radius: 7px;
+    font-size: 12px;
+    color: #ecd9b2;
+    line-height: 1.6;
+  }
+  .yelken-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1.5px solid #f4c86a;
+    background: linear-gradient(180deg, #a8281c 0%, #6d140c 100%);
+    color: #fff3d2;
+    font: 700 14px/1.2 var(--serif);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+  }
+  .yelken-btn:hover { filter: brightness(1.12); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🗺️ AAA Eski Parşömen Denizci Haritası · 4 Farklı Çeşit (2×2 Canlı Önizleme)</h1>
+    <p>Seçenekleri canlı mühür + rota katmanıyla veya saf sanat olarak karşılaştır; istediğin karta tıklayıp tam ekran seyir defteriyle incele.</p>
+  </div>
+  <div class="controls">
+    <button class="btn aktif" id="btn-katman">📍 Mühür &amp; Rotalar: Açık</button>
+    <button class="btn" id="btn-kilit">🔓 Kuzey Kilidi: Açık</button>
+    <button class="btn" id="btn-durak">⛵ Aktif Konum: 1. Santorini</button>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal-cerceve">
+    <div class="modal-ust">
+      <h3 id="modal-baslik">Tam Ekran İnceleme</h3>
+      <button class="btn" id="modal-kapat">✕ Kapat</button>
+    </div>
+    <div class="modal-govde">
+      <div class="harita-sahne" id="modal-sahne"></div>
+      <aside class="logbook">
+        <div>
+          <div class="logbook-bas" id="lb-durak">1. DURAK · BAŞLANGIÇ</div>
+          <h4 id="lb-ad">Santorini &amp; Ege Suları</h4>
+          <p id="lb-aciklama">Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri ve zümrüt-safir Ege suları.</p>
+          <div class="logbook-meta" id="lb-meta">
+            ⚓ Liman: Santorini Kaldera Tersanesi<br>
+            ⚔️ NPC: Ege Beyaz Kalyonu (Savunma Modu)<br>
+            ☀️ Boss: Amaterasu (0/25)
+          </div>
+        </div>
+        <button class="yelken-btn" id="lb-git">🔴 Balmumu Mühür · Yelken Aç</button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const DURAKLAR = [
+  {
+    id: 'map3', no: '1. Durak', ad: 'Santorini & Ege', ikon: '🏛️',
+    liman: 'Santorini Kaldera Tersanesi',
+    npc: 'Ege Beyaz Kalyonu (Savunma Modu · %10 Sakin)',
+    boss: 'Amaterasu · Güneş Tutulması (0/25)',
+    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli kasabalar, yel değirmenleri ve geniş açık Ege suları.'
+  },
+  {
+    id: 'map2', no: '2. Durak', ad: 'Donmuş Kuzey', ikon: '❄️',
+    liman: 'Buzul Kraliyet Tersanesi',
+    npc: 'Kuzey Buzul Devriyesi & Tipi Fırtınası',
+    boss: 'TSİ 00:00 Donmuş Filo · MORS (Buz Tacı)',
+    aciklama: 'Buzul fiyortları, kar yağışı, tipi fırtınası ve gece yarısı saat kulesiyle uyanan Donmuş Filo.'
+  },
+  {
+    id: 'map1', no: '3. Durak', ad: 'Amazon Yağmurlu', ikon: '🌧️',
+    liman: 'Başkent Tersanesi',
+    npc: 'Kara Lotus Hanedanı & Kara Kanlı Kızılbaşlar',
+    boss: 'Sancak Gemileri (Kuzey Haritası Parçaları)',
+    aciklama: 'Tropikal yağmur ormanları, şelaleler, rakip korsan aile kaleleri ve sağanak atmosferi.'
+  },
+  {
+    id: 'ruh', no: 'Gizli Boyut', ad: 'Ruh Ağacı Koyu', ikon: '🔮',
+    liman: 'Kutsal Ağaç İskelesi',
+    npc: 'B1 Abis Hayaleti & A1 Obsidyen Ruh Muhafızı',
+    boss: 'Abis Hükümdarı (Ruh Kristali)',
+    aciklama: 'Yakamozsuz karanlık çivit sular. Derinlikten 3D uçurumla uyanan Saf Ruh gemileri.'
+  }
+];
+
+const CESITLER = [
+  {
+    id: 'A',
+    ad: 'A · Klasik Kaptan Masası (Black Flag / Pirate Storm)',
+    alt: 'Koyu maun tahta masa, pirinç pusula, pergel, kırmızı balmumu mühür, sıcak mum ışığı',
+    img: '/test-atlas/a_kaptan_masasi.jpg',
+    pinler: { map3: [25, 68], map2: [46, 32], map1: [76, 34], ruh: [63, 71] }
+  },
+  {
+    id: 'B',
+    ad: 'B · Kraliyet Amiralliği Yaldızlı Atlas (Anno 1800 / Sea of Thieves)',
+    alt: 'Ceviz savaş masası, pirinç köşebent, dürbün, ağırlıklar, canlı sulu boya + altın yaldız',
+    img: '/test-atlas/b_kraliyet_amiralligi.jpg',
+    pinler: { map3: [25, 66], map2: [43, 32], map1: [75, 35], ruh: [60, 70] }
+  },
+  {
+    id: 'C',
+    ad: 'C · Korsan Sığınağı Hazine Haritası (Karayip Korsanları)',
+    alt: 'Yıpranmış meşe masa, köşeye saplı hançer, halat, sıcak fener ışığı, Kraken çizimi',
+    img: '/test-atlas/c_korsan_siginagi.jpg',
+    pinler: { map3: [23, 69], map2: [41, 31], map1: [75, 33], ruh: [57, 71] }
+  },
+  {
+    id: 'D',
+    ad: 'D · 16. Yüzyıl Piri Reis Portolan Şaheseri (Müze El Yazması)',
+    alt: 'Oyma tik ahşap zemin, kırmızı-altın-lacivert portolan çerçeve, rüzgâr gülü ağ çizgileri',
+    img: '/test-atlas/d_piri_reis_portolan.jpg',
+    pinler: { map3: [22, 67], map2: [42, 30], map1: [78, 35], ruh: [59, 71] }
+  }
+];
+
+let katmanAcik = true;
+let kuzeyKilitli = false;
+let aktifDurakIdx = 0;
+let modalCesit = null;
+
+function sahneHtml(cesit) {
+  const p = cesit.pinler;
+  const aktifId = DURAKLAR[aktifDurakIdx].id;
+  const [x1, y1] = p.map3, [x2, y2] = p.map2, [x3, y3] = p.map1, [x4, y4] = p.ruh;
+  const pins = DURAKLAR.map(d => {
+    const [x, y] = p[d.id];
+    const aktif = d.id === aktifId;
+    const kilit = d.id === 'map2' && kuzeyKilitli;
+    const cls = `pin${aktif ? ' aktif' : ''}${kilit ? ' kilitli' : ''}${d.id === 'ruh' ? ' ruh' : ''}`;
+    const sembol = aktif ? '⛵' : kilit ? '🔒' : d.ikon;
+    return `<button type="button" class="${cls}" style="left:${x}%;top:${y}%" data-durak="${d.id}">
+      <span class="muhur">${sembol}</span>
+      <span class="etiket">${d.no} · ${d.ad}<small>${aktif ? 'Şu an buradasın' : kilit ? '2 Parça Gerekli' : d.liman}</small></span>
+    </button>`;
+  }).join('');
+
+  return `
+    <img src="${cesit.img}" alt="${cesit.ad}">
+    <svg class="rota-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M ${x1} ${y1} Q ${(x1+x2)/2 - 4} ${(y1+y2)/2 - 6} ${x2} ${y2}" class="rota-yol${kuzeyKilitli ? ' kilitli' : ''}" />
+      <path d="M ${x2} ${y2} Q ${(x2+x3)/2} ${(y2+y3)/2 - 8} ${x3} ${y3}" class="rota-yol" />
+      <path d="M ${x1} ${y1} Q ${(x1+x4)/2} ${(y1+y4)/2 + 7} ${x4} ${y4}" class="rota-yol ruh" />
+    </svg>
+    ${pins}
+  `;
+}
+
+function logbookGuncelle(durakId) {
+  const d = DURAKLAR.find(x => x.id === durakId) || DURAKLAR[0];
+  document.getElementById('lb-durak').textContent = `${d.no.toUpperCase()} · ${d.id === DURAKLAR[aktifDurakIdx].id ? 'ŞU AN BURADASIN' : 'ROTA HEDEFİ'}`;
+  document.getElementById('lb-ad').textContent = `${d.ikon} ${d.ad}`;
+  document.getElementById('lb-aciklama').textContent = d.aciklama;
+  document.getElementById('lb-meta').innerHTML = `⚓ <b>Liman:</b> ${d.liman}<br>⚔️ <b>Filo:</b> ${d.npc}<br>👑 <b>Boss:</b> ${d.boss}`;
+  document.getElementById('lb-git').textContent = d.id === 'map2' && kuzeyKilitli
+    ? '🔒 Kilitli · Önce 2 Parça Topla'
+    : `🔴 Balmumu Mühür · ${d.ad}'e Yelken Aç`;
+}
+
+function ciz() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = CESITLER.map(c => `
+    <article class="kart">
+      <div class="kart-ust">
+        <div>
+          <h2>${c.ad}</h2>
+          <small>${c.alt}</small>
+        </div>
+        <button class="btn" data-buyut="${c.id}">🔍 Tam Ekran</button>
+      </div>
+      <div class="harita-sahne${katmanAcik ? '' : ' overlay-gizli'}" data-kart="${c.id}">
+        ${sahneHtml(c)}
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('[data-buyut]').forEach(b => {
+    b.addEventListener('click', () => {
+      modalCesit = CESITLER.find(x => x.id === b.dataset.buyut);
+      modalCiz();
+      document.getElementById('modal').classList.add('acik');
+    });
+  });
+  grid.querySelectorAll('[data-durak]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = DURAKLAR.findIndex(d => d.id === b.dataset.durak);
+      if (idx >= 0) { aktifDurakIdx = idx; butonMetinGuncelle(); ciz(); }
+    });
+  });
+  if (modalCesit) modalCiz();
+}
+
+function modalCiz() {
+  if (!modalCesit) return;
+  document.getElementById('modal-baslik').textContent = modalCesit.ad;
+  const sahne = document.getElementById('modal-sahne');
+  sahne.className = `harita-sahne${katmanAcik ? '' : ' overlay-gizli'}`;
+  sahne.innerHTML = sahneHtml(modalCesit);
+  sahne.querySelectorAll('[data-durak]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = DURAKLAR.findIndex(d => d.id === b.dataset.durak);
+      if (idx >= 0) { aktifDurakIdx = idx; butonMetinGuncelle(); ciz(); }
+    });
+  });
+  logbookGuncelle(DURAKLAR[aktifDurakIdx].id);
+}
+
+function butonMetinGuncelle() {
+  const bKat = document.getElementById('btn-katman');
+  bKat.textContent = `📍 Mühür & Rotalar: ${katmanAcik ? 'Açık' : 'Kapalı (Saf Sanat)'}`;
+  bKat.classList.toggle('aktif', katmanAcik);
+  const bKil = document.getElementById('btn-kilit');
+  bKil.textContent = kuzeyKilitli ? '🔒 Kuzey Kilidi: Kilitli' : '🔓 Kuzey Kilidi: Açık';
+  bKil.classList.toggle('aktif', kuzeyKilitli);
+  const d = DURAKLAR[aktifDurakIdx];
+  document.getElementById('btn-durak').textContent = `⛵ Aktif Konum: ${d.no} · ${d.ad}`;
+}
+
+document.getElementById('btn-katman').addEventListener('click', () => { katmanAcik = !katmanAcik; butonMetinGuncelle(); ciz(); });
+document.getElementById('btn-kilit').addEventListener('click', () => { kuzeyKilitli = !kuzeyKilitli; butonMetinGuncelle(); ciz(); });
+document.getElementById('btn-durak').addEventListener('click', () => { aktifDurakIdx = (aktifDurakIdx + 1) % DURAKLAR.length; butonMetinGuncelle(); ciz(); });
+document.getElementById('modal-kapat').addEventListener('click', () => { document.getElementById('modal').classList.remove('acik'); modalCesit = null; });
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') { e.target.classList.remove('acik'); modalCesit = null; } });
+
+butonMetinGuncelle();
+ciz();
+</script>
+</body>
+</html>

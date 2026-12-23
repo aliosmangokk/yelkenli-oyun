@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orta Üst Market (AoE 4 Tarzı) — 1:1 Canlı HUD Önizleme</title>
+<style>
+  :root {
+    --serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(22, 118, 138, .38), rgba(6, 22, 34, .92) 78%),
+      url('/map1/liman1_demir_tac.webp') center 42% / cover no-repeat fixed;
+    color: #f4e5c4;
+    font-family: var(--ui);
+    overflow-x: hidden;
+    padding-top: 132px;
+    padding-bottom: 70px;
+  }
+
+  /* ======== 1:1 CANLI OYUN ÜST HUD SİMÜLASYONU ======== */
+  .canli-hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 112px;
+    pointer-events: none;
+    z-index: 40;
+    background: linear-gradient(180deg, rgba(4, 10, 16, .62) 0%, rgba(4, 10, 16, 0) 100%);
+  }
+
+  /* Sol Üst Mevcut AoE Kaynak Barı (Referans) */
+  .aoe-sol {
+    position: fixed; top: 12px; left: 14px;
+    display: inline-flex; align-items: center;
+    background:
+      repeating-linear-gradient(2deg, rgba(255,212,142,.03) 0 2px, transparent 2px 8px),
+      linear-gradient(180deg, #2e2216 0%, #19120c 58%, #0e0a06 100%);
+    border: 2px solid #a68144; outline: 2px solid #090705; border-radius: 3px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,228,162,.32);
+    pointer-events: auto;
+  }
+  .aoe-bolme { display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-right: 1px solid rgba(166,129,68,.38); }
+  .aoe-bolme:last-child { border-right: none; }
+  .aoe-ikon {
+    width: 24px; height: 24px; border-radius: 2px;
+    background: radial-gradient(circle at 40% 35%, #3d2e1c, #140e08);
+    border: 1px solid #9e7a40; display: flex; align-items: center; justify-content: center;
+  }
+  .aoe-ikon.inci { background: radial-gradient(circle at 40% 35%, #1c3d4f, #09151d); border-color: #5eaec8; }
+  .aoe-etiket { font: 600 9px/1 var(--serif); color: #b8a07a; text-transform: uppercase; letter-spacing: .6px; display: block; margin-bottom: 2px; }
+  .aoe-deger { font: 700 13px/1 var(--serif); color: #ffe8a8; font-variant-numeric: tabular-nums; }
+  .aoe-deger.inci { color: #9ceeff; }
+  .aoe-sv { display: flex; flex-direction: column; gap: 4px; min-width: 124px; }
+  .aoe-sv-ust { display: flex; justify-content: space-between; font: 700 11.5px/1 var(--serif); color: #f6dfaa; }
+  .aoe-xp { height: 5px; background: #090705; border: 1px solid #6e5530; border-radius: 1px; overflow: hidden; }
+  .aoe-xp i { display: block; width: 68%; height: 100%; background: linear-gradient(90deg,#c9861f,#ffd866,#fff2b0); }
+
+  /* Sağ Üst Miniharita Köşe Referansı */
+  .mh-ref {
+    position: fixed; top: 14px; right: 14px;
+    padding: 8px 14px; border-radius: 4px;
+    background: linear-gradient(180deg, rgba(24,18,12,.92), rgba(10,8,6,.95));
+    border: 1.5px solid #9c7944; outline: 1.5px solid #090705;
+    font: 700 12px/1 var(--serif); color: #ebd39c;
+    box-shadow: 0 8px 22px rgba(0,0,0,.8);
+  }
+
+  /* Canlı Orta Üst Yuva */
+  #canli-orta-ust {
+    position: fixed;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    z-index: 45;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Logo Boyut Çarpanı (Kullanıcı canlı değiştirebilir) */
+  body[data-boy="1"] { --mk-olcek: 0.92; }
+  body[data-boy="2"] { --mk-olcek: 1.04; } /* Varsayılan: Bir Tık Büyük */
+  body[data-boy="3"] { --mk-olcek: 1.16; }
+
+  /* ============================================================================
+     SEÇENEK A · AoE 4 İMPARATORLUK SANCAK ARMASI (Üst Kenara Kenetli, Ortada İri Sekizgen Altın Mühür)
+     ============================================================================ */
+  .mk-a {
+    position: relative;
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 26px 11px 22px;
+    cursor: pointer;
+    user-select: none;
+    color: #fae6b4;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(245, 198, 98, .18), transparent 68%),
+      linear-gradient(180deg, #13253b 0%, #0b1726 58%, #070e18 100%);
+    border: 2px solid #d5ab59;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    outline: 2px solid #05080d;
+    box-shadow:
+      0 14px 34px rgba(0,0,0,.88),
+      0 0 24px rgba(226, 178, 84, .18),
+      inset 0 -1px 0 rgba(255, 226, 156, .42),
+      inset 0 0 0 2px rgba(10, 20, 34, .92),
+      inset 0 0 0 3px rgba(214, 172, 92, .28);
+    transform: scale(var(--mk-olcek, 1.04));
+    transform-origin: top center;
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), box-shadow .18s, border-color .18s, filter .18s;
+  }
+  .mk-a::before, .mk-a::after {
+    content: ""; position: absolute; top: 8px; width: 7px; height: 7px;
+    background: #f0cb78; border: 1px solid #1a1206;
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(255, 212, 112, .6);
+  }
+  .mk-a::before { left: 9px; }
+  .mk-a::after { right: 9px; }
+  .mk-a:hover {
+    border-color: #ffe08d;
+    filter: brightness(1.08);
+    box-shadow: 0 16px 38px rgba(0,0,0,.92), 0 0 28px rgba(245, 198, 92, .42), inset 0 0 0 3px rgba(245, 208, 125, .42);
+  }
+  .mk-a .mk-madalyon {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 38% 30%, rgba(255, 224, 138, .32), rgba(26, 46, 72, .94) 64%, #09131f 100%);
+    border: 2px solid #edc673;
+    box-shadow:
+      0 6px 16px rgba(0,0,0,.85),
+      0 0 16px rgba(245, 196, 88, .32),
+      inset 0 1px 0 rgba(255, 244, 204, .65),
+      inset 0 0 12px rgba(238, 184, 72, .24);
+    flex-shrink: 0;
+  }
+  .mk-a .mk-madalyon svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.92)); }
+  .mk-a .mk-metin { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .mk-a .mk-ust-etiket { font: 700 10px/1 var(--ui); letter-spacing: 1.4px; text-transform: uppercase; color: #9ec8e6; }
+  .mk-a .mk-baslik { font: 700 18px/1 var(--serif); letter-spacing: 1.2px; color: #ffe8ad; text-shadow: 0 2px 6px #000; }
+
+  /* ============================================================================
+     SEÇENEK B · AoE 4 TAŞAN ALTIN MÜHÜR & KRALİYET PLAKASI (Solunda 60px İri Taşan Rozet)
+     ============================================================================ */
+  .mk-b {
+    position: relative;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 24px 0 68px;
+    cursor: pointer;
+    user-select: none;
+    background:
+      linear-gradient(90deg, rgba(235, 186, 86, .16) 0%, rgba(20, 38, 60, 0) 48%),
+      linear-gradient(180deg, #162a42 0%, #0c1828 56%, #070f19 100%);
+    border: 2px solid #cfa554;
+    outline: 2px solid #05080c;
+    border-radius: 4px;
+    box-shadow:
+      0 12px 30px rgba(0,0,0,.88),
+      inset 0 1px 0 rgba(255, 232, 174, .38),
+      inset 0 0 0 2px rgba(7, 14, 24, .9),
+      inset 0 0 0 3px rgba(212, 168, 86, .24);
+    transform: scale(var(--mk-olcek, 1.04));
+    transform-origin: top center;
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), box-shadow .18s, border-color .18s;
+  }
+  .mk-b:hover {
+    border-color: #ffe294;
+    box-shadow: 0 14px 34px rgba(0,0,0,.92), 0 0 24px rgba(244, 196, 90, .42), inset 0 1px 0 rgba(255, 242, 198, .6);
+  }
+  .mk-b .mk-muhur {
+    position: absolute;
+    left: -6px; top: 50%;
+    transform: translateY(-50%);
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 36% 28%, #3a2a12 0%, #16263a 55%, #08111c 100%);
+    border: 2.5px solid #f0c975;
+    outline: 2px solid #060a10;
+    box-shadow:
+      0 8px 20px rgba(0,0,0,.92),
+      0 0 18px rgba(245, 196, 86, .36),
+      inset 0 0 0 2px #0b1624,
+      inset 0 0 0 3.5px rgba(242, 202, 114, .45);
+  }
+  .mk-b .mk-muhur svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 5px rgba(0,0,0,.95)); }
+  .mk-b .mk-sag { display: flex; align-items: center; gap: 12px; }
+  .mk-b .mk-baslik { font: 700 17px/1 var(--serif); letter-spacing: 1.4px; color: #ffe7ab; text-shadow: 0 2px 5px #000; }
+  .mk-b .mk-ayir { width: 1px; height: 20px; background: linear-gradient(180deg, transparent, rgba(226,184,102,.65), transparent); }
+  .mk-b .mk-alt { font: 600 11.5px/1 var(--ui); color: #a7d2ef; letter-spacing: .3px; }
+
+  /* ============================================================================
+     SEÇENEK C · AoE 4 DİKEY KRALİYET ARMASI (Denizi En Az Kaplayan, İri Logo + Altta Altın Kurdele)
+     ============================================================================ */
+  .mk-c {
+    position: relative;
+    margin-top: 8px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transform: scale(var(--mk-olcek, 1.04));
+    transform-origin: top center;
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), filter .18s;
+  }
+  .mk-c:hover { filter: brightness(1.1) drop-shadow(0 0 14px rgba(245, 198, 92, .38)); }
+  .mk-c .mk-kalkan {
+    width: 76px; height: 64px;
+    border-radius: 6px 6px 18px 18px;
+    display: flex; align-items: center; justify-content: center;
+    padding-bottom: 6px;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(248, 204, 102, .26), rgba(18, 36, 58, .96) 62%, #07101b 100%);
+    border: 2.5px solid #e6be6a;
+    outline: 2px solid #05080d;
+    box-shadow:
+      0 12px 28px rgba(0,0,0,.9),
+      inset 0 1px 0 rgba(255, 240, 196, .55),
+      inset 0 0 0 2.5px #0a1524,
+      inset 0 0 0 4px rgba(226, 182, 94, .32);
+  }
+  .mk-c .mk-kalkan svg { width: 44px; height: 44px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.95)); }
+  .mk-c .mk-kurdele {
+    margin-top: -11px;
+    padding: 4px 18px 4.5px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #4b3413 0%, #261908 60%, #140d04 100%);
+    border: 1.5px solid #f2cb78;
+    outline: 1.5px solid #070503;
+    box-shadow: 0 6px 14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255, 238, 188, .45);
+    font: 700 12.5px/1 var(--serif);
+    letter-spacing: 1.5px;
+    color: #ffeaad;
+    text-shadow: 0 1px 3px #000;
+  }
+
+  /* ============================================================================
+     SEÇENEK D · OYMA MAUN × AoE 4 ALTIN HİBRİT (Sol Üst Bar Dokusuyla %100 Uyumlu + İri Ortalanmış Mühür)
+     ============================================================================ */
+  .mk-d {
+    position: relative;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    padding: 7px 22px 7px 10px;
+    cursor: pointer;
+    user-select: none;
+    background:
+      repeating-linear-gradient(2deg, rgba(255,212,142,.03) 0 2px, transparent 2px 8px),
+      linear-gradient(180deg, #322416 0%, #1b130c 58%, #0e0a06 100%);
+    border: 2px solid #c99e52;
+    outline: 2px solid #080604;
+    border-radius: 4px;
+    box-shadow:
+      0 12px 30px rgba(0,0,0,.9),
+      0 0 0 3px rgba(180, 138, 68, .25),
+      inset 0 1px 0 rgba(255, 232, 170, .38);
+    transform: scale(var(--mk-olcek, 1.04));
+    transform-origin: top center;
+    transition: transform .16s cubic-bezier(.2,.9,.3,1), border-color .18s, box-shadow .18s;
+  }
+  .mk-d:hover {
+    border-color: #ffe291;
+    box-shadow: 0 14px 34px rgba(0,0,0,.92), 0 0 22px rgba(242, 194, 88, .38), inset 0 1px 0 rgba(255, 240, 192, .55);
+  }
+  .mk-d .mk-ikon-kutu {
+    width: 50px; height: 50px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 38%, #52391a 0%, #24180b 62%, #0e0904 100%);
+    border: 1.5px solid #e6be6c;
+    box-shadow: inset 0 0 12px rgba(0,0,0,.85), 0 0 12px rgba(240, 190, 82, .24);
+  }
+  .mk-d .mk-ikon-kutu svg { width: 37px; height: 37px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.95)); }
+  .mk-d .mk-sag { display: flex; flex-direction: column; gap: 3px; }
+  .mk-d .mk-ust { font: 700 10px/1 var(--serif); letter-spacing: 1.2px; color: #cfb27c; text-transform: uppercase; }
+  .mk-d .mk-ad { font: 700 17px/1 var(--serif); letter-spacing: 1.1px; color: #ffe8a8; text-shadow: 0 2px 4px #000; }
+
+  /* ======== KONTROL & KARŞILAŞTIRMA PANELİ ======== */
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .kontrol-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 14px 18px; border-radius: 8px;
+    background: rgba(8, 15, 24, .86);
+    border: 1.5px solid rgba(212, 170, 92, .48);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 14px 36px rgba(0,0,0,.78);
+  }
+  .kontrol-bar h1 { font: 700 17px/1.2 var(--serif); color: #ffe59e; }
+  .kontrol-bar p { font-size: 12px; color: #bdd5e4; margin-top: 3px; }
+  .boyut-sec { display: flex; align-items: center; gap: 7px; }
+  .boyut-sec span { font-size: 12px; color: #d6c39b; font-weight: 600; margin-right: 4px; }
+  .b-btn {
+    padding: 7px 12px; border-radius: 4px; cursor: pointer;
+    background: #101d2d; border: 1px solid rgba(210, 168, 88, .45);
+    color: #e8d7b0; font: 600 12px/1 var(--ui);
+  }
+  .b-btn.aktif { background: linear-gradient(180deg, #543b15, #291b07); border-color: #f4cd78; color: #fff2c2; }
+
+  .izgara {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .izgara { grid-template-columns: 1fr; } }
+
+  .kart {
+    padding: 16px 18px 20px;
+    border-radius: 8px;
+    background: rgba(8, 14, 22, .84);
+    border: 1.5px solid rgba(196, 156, 84, .36);
+    backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; gap: 16px;
+    cursor: pointer;
+    transition: border-color .16s, box-shadow .16s;
+  }
+  .kart.secili {
+    border-color: #f5ce78;
+    box-shadow: 0 0 0 1px rgba(245, 206, 120, .4), 0 16px 38px rgba(0,0,0,.82);
+  }
+  .kart-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(200,160,88,.22); padding-bottom: 9px; }
+  .kart-ust b { font: 700 14.5px/1.2 var(--serif); color: #ffe39a; }
+  .kart-ust span { font-size: 11.5px; color: #9ec8e4; font-weight: 600; }
+  .sahne {
+    min-height: 112px;
+    border-radius: 6px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(28, 128, 148, .38), rgba(7, 22, 34, .92) 80%);
+    border: 1px solid rgba(150, 195, 218, .2);
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-bottom: 14px;
+    overflow: hidden;
+  }
+  .aciklama { font-size: 12px; color: #c9d9e4; line-height: 1.45; }
+
+  /* ======== ÖRNEK SATIN ALMA PENCERESİ (Tıklayınca Nasıl Açılacağının Önizlemesi) ======== */
+  #market-modal {
+    position: fixed; inset: 0; z-index: 90;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(4, 8, 14, .72); backdrop-filter: blur(5px);
+  }
+  #market-modal.acik { display: flex; }
+  .mm-kutu {
+    width: min(680px, 92vw);
+    padding: 20px 22px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #132338 0%, #0a1320 100%);
+    border: 2px solid #dba652; outline: 2px solid #05080d;
+    box-shadow: 0 24px 64px rgba(0,0,0,.95), inset 0 1px 0 rgba(255, 234, 178, .4);
+  }
+  .mm-ust { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(219,166,82,.32); padding-bottom: 11px; margin-bottom: 14px; }
+  .mm-ust b { font: 700 17px/1 var(--serif); color: #ffe7a8; letter-spacing: .8px; }
+  .mm-kapat { background: #1c2d44; border: 1px solid #cfa356; color: #ffe7a8; width: 30px; height: 30px; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  .mm-not { font-size: 13px; color: #cde0ee; line-height: 1.55; }
+</style>
+</head>
+<body data-boy="2">
+
+  <!-- GERÇEK EKRAN ÜSTÜ 1:1 CANLI ÖNİZLEME -->
+  <div class="canli-hud">
+    <div class="aoe-sol">
+      <div class="aoe-bolme">
+        <div class="aoe-sv">
+          <div class="aoe-sv-ust"><span>Sv.20</span><small style="font-size:10px;color:#cbb58b">Amiral</small></div>
+          <div class="aoe-xp"><i></i></div>
+        </div>
+      </div>
+      <div class="aoe-bolme">
+        <div class="aoe-ikon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/></svg>
+        </div>
+        <div><span class="aoe-etiket">Altın</span><span class="aoe-deger">245.000</span></div>
+      </div>
+      <div class="aoe-bolme">
+        <div class="aoe-ikon inci">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/></svg>
+        </div>
+        <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci">12.400</span></div>
+      </div>
+    </div>
+
+    <!-- SEÇİLEN MARKET SEÇENEĞİ EN ÜST ORTADA CANLI GÖRÜNÜR -->
+    <div id="canli-orta-ust"></div>
+
+    <div class="mh-ref">🧭 Sağ Üst Mini-Harita</div>
+  </div>
+
+  <div class="wrap">
+    <div class="kontrol-bar">
+      <div>
+        <h1>👑 Orta Üst Market Seçeneği — AoE 4 Tarzı 4 Tasarım</h1>
+        <p>Kartlardan birine tıkladığında <b>ekranın en üst ortasında 1:1 gerçek yerinde</b> canlı test edebilirsin; üstteki Market butonuna tıklayınca Satın Alma penceresi açılır.</p>
+      </div>
+      <div class="boyut-sec">
+        <span>Logo Boyutu:</span>
+        <button class="b-btn" data-boy="1">Standart</button>
+        <button class="b-btn aktif" data-boy="2">Bir Tık Büyük (Önerilen)</button>
+        <button class="b-btn" data-boy="3">Heybetli</button>
+      </div>
+    </div>
+
+    <div class="izgara" id="kartlar"></div>
+  </div>
+
+  <div id="market-modal">
+    <div class="mm-kutu">
+      <div class="mm-ust">
+        <b>👑 MARKET — Satın Alma Bölümü (Hazır Yuva)</b>
+        <button class="mm-kapat" id="mm-kapat">✕</button>
+      </div>
+      <p class="mm-not">Orta üstteki AoE 4 Market butonuna tıklandığında buradaki <b>Satın Alma</b> bölümü açılacak. Seçtiğin buton tasarımını onayladığında doğrudan ana oyuna bağlayıp sonrasında içine istediğin paketleri/satın alma öğelerini yerleştirebiliriz.</p>
+    </div>
+  </div>
+
+<script>
+// AoE 4 Kraliyet Altın Kabartma Market Logosu (Taçlı Hazine Sandığı + Önünde Altın Sikke & Terazi Halkası)
+const MARKET_LOGO_SANDIK = `
+<svg viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="aoe-altin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="45%" stop-color="#eab95c"/>
+      <stop offset="100%" stop-color="#8f6320"/>
+    </linearGradient>
+    <linearGradient id="aoe-govde" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e3518"/>
+      <stop offset="100%" stop-color="#1e1308"/>
+    </linearGradient>
+  </defs>
+  <!-- Üst AoE 4 İmparatorluk Tacı / Işıltısı -->
+  <path d="M17 13 L20.5 8.5 L24 12 L27.5 8.5 L31 13 Z" fill="url(#aoe-altin)" stroke="#231606" stroke-width=".9" stroke-linejoin="round"/>
+  <!-- Zırhlı Hazine Sandığı -->
+  <path d="M9 21 C9 16.8 13.5 14.5 24 14.5 C34.5 14.5 39 16.8 39 21 Z" fill="url(#aoe-govde)" stroke="url(#aoe-altin)" stroke-width="2.1"/>
+  <rect x="9" y="21" width="30" height="16" rx="2.2" fill="url(#aoe-govde)" stroke="url(#aoe-altin)" stroke-width="2.1"/>
+  <!-- Sandık Altın Şeritleri & Kilit Arması -->
+  <path d="M16 15.2 V37 M32 15.2 V37 M9 24.5 H39" stroke="url(#aoe-altin)" stroke-width="1.8"/>
+  <rect x="20.8" y="21.5" width="6.4" height="7" rx="1.4" fill="url(#aoe-altin)" stroke="#1f1406" stroke-width="1.1"/>
+  <!-- Sağ Önde Büyük AoE 4 Altın Sikkesi & İnci Parıltısı -->
+  <circle cx="35.5" cy="34.5" r="7.5" fill="#231708" stroke="url(#aoe-altin)" stroke-width="2.1"/>
+  <circle cx="35.5" cy="34.5" r="4.3" stroke="#fff0bc" stroke-width="1.3"/>
+  <circle cx="13" cy="35" r="3.4" fill="#7ee6ff" stroke="#e9fcff" stroke-width="1.2"/>
+</svg>`;
+
+// Alternatif AoE 4 Ticaret Terazisi & Kraliyet Sikkesi Logosu (Seçenek C için)
+const MARKET_LOGO_TERAZI = `
+<svg viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="aoe-g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff4c8"/>
+      <stop offset="50%" stop-color="#e8b656"/>
+      <stop offset="100%" stop-color="#8c601e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="17.5" stroke="url(#aoe-g2)" stroke-width="1.6" stroke-dasharray="4 2.5" opacity=".75"/>
+  <path d="M24 9 V37 M16 37 H32" stroke="url(#aoe-g2)" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M11 16 C16 14.5 20 15.5 24 14 C28 15.5 32 14.5 37 16" stroke="url(#aoe-g2)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11 16 L7.5 25.5 H14.5 Z M37 16 L33.5 25.5 H40.5 Z" stroke="#ffe9ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M6.5 25.5 C6.5 28.5 15.5 28.5 15.5 25.5 Z M32.5 25.5 C32.5 28.5 41.5 28.5 41.5 25.5 Z" fill="url(#aoe-g2)"/>
+  <circle cx="24" cy="13.5" r="3" fill="#7ee6ff" stroke="#fff3c4" stroke-width="1.3"/>
+</svg>`;
+
+const SECENEKLER = [
+  {
+    id: 'a',
+    baslik: 'Seçenek A · AoE 4 Üst Kenar Sancak Arması (Önerilen)',
+    etiket: 'Saf AoE 4 Kraliyet Laciverti & Altın',
+    aciklama: 'Ekranın tam üst-orta kenarına sıfır kenetlenir; AoE 4\'ün ikonik lacivert-altın çift çerçevesi, köşe elmas perçinleri ve bir tık büyük 52px hazine/sikke armasıyla denizi kapatmadan heybetli durur.',
+    html: `
+      <div class="mk-a" data-market-ac="1" title="Market & Satın Alma">
+        <div class="mk-madalyon">${MARKET_LOGO_SANDIK}</div>
+        <div class="mk-metin">
+          <span class="mk-ust-etiket">Satın Alma</span>
+          <span class="mk-baslik">MARKET</span>
+        </div>
+      </div>`
+  },
+  {
+    id: 'b',
+    baslik: 'Seçenek B · AoE 4 Taşan İri Altın Mühür (62px Logo)',
+    etiket: 'En Belirgin Büyük Logo',
+    aciklama: 'Çerçevenin dışına taşan 62px dairesel AoE 4 altın mührü sayesinde logo ilk bakışta öne çıkar; sağında ince kraliyet plakası yer alır.',
+    html: `
+      <div class="mk-b" data-market-ac="1" title="Market & Satın Alma">
+        <div class="mk-muhur">${MARKET_LOGO_SANDIK}</div>
+        <div class="mk-sag">
+          <span class="mk-baslik">MARKET</span>
+          <span class="mk-ayir"></span>
+          <span class="mk-alt">Satın Al</span>
+        </div>
+      </div>`
+  },
+  {
+    id: 'c',
+    baslik: 'Seçenek C · AoE 4 Dikey Kalkan & Altın Kurdele',
+    etiket: 'Kompakt & İkon Odaklı',
+    aciklama: 'Yatayda en az yer kaplayan AoE 4 merkez arması: üstte büyük altın terazi/hazine kalkanı, altında kabartma altın "MARKET" şeridi.',
+    html: `
+      <div class="mk-c" data-market-ac="1" title="Market & Satın Alma">
+        <div class="mk-kalkan">${MARKET_LOGO_TERAZI}</div>
+        <span class="mk-kurdele">MARKET</span>
+      </div>`
+  },
+  {
+    id: 'd',
+    baslik: 'Seçenek D · Oyma Maun × AoE 4 Altın Hibrit',
+    etiket: 'Mevcut Sol Üst Barla %100 Aynı Ton',
+    aciklama: 'Sol üstteki Seviye/Altın/İnci barının koyu maun-antik pirinç dokusunu AoE 4\'ün iri altın sandık rozetiyle birleştirir.',
+    html: `
+      <div class="mk-d" data-market-ac="1" title="Market & Satın Alma">
+        <div class="mk-ikon-kutu">${MARKET_LOGO_SANDIK}</div>
+        <div class="mk-sag">
+          <span class="mk-ust">Mağaza &amp; Paketler</span>
+          <span class="mk-ad">MARKET</span>
+        </div>
+      </div>`
+  }
+];
+
+let aktifId = 'a';
+const canliYuva = document.getElementById('canli-orta-ust');
+const kartlarEl = document.getElementById('kartlar');
+const modal = document.getElementById('market-modal');
+
+function guncelle() {
+  const sec = SECENEKLER.find(x => x.id === aktifId) || SECENEKLER[0];
+  canliYuva.innerHTML = sec.html;
+  canliYuva.querySelector('[data-market-ac]')?.addEventListener('click', () => modal.classList.add('acik'));
+  document.querySelectorAll('.kart').forEach(k => k.classList.toggle('secili', k.dataset.id === aktifId));
+}
+
+kartlarEl.innerHTML = SECENEKLER.map(s => `
+  <div class="kart${s.id === aktifId ? ' secili' : ''}" data-id="${s.id}">
+    <div class="kart-ust"><b>${s.baslik}</b><span>${s.etiket}</span></div>
+    <div class="sahne">${s.html}</div>
+    <p class="aciklama">${s.aciklama}</p>
+  </div>
+`).join('');
+
+kartlarEl.querySelectorAll('.kart').forEach(k => {
+  k.addEventListener('click', () => {
+    aktifId = k.dataset.id;
+    guncelle();
+  });
+});
+
+document.querySelectorAll('.b-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.body.dataset.boy = btn.dataset.boy;
+    document.querySelectorAll('.b-btn').forEach(x => x.classList.toggle('aktif', x === btn));
+  });
+});
+
+document.getElementById('mm-kapat').addEventListener('click', () => modal.classList.remove('acik'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('acik'); });
+
+guncelle();
+</script>
+</body>
+</html>

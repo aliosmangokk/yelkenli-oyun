@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi Kartı Arka Plan Önizleme · AAA Seçenekler</title>
+<style>
+  :root {
+    --serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --pirinc: #c89f54;
+    --pirinc-parlak: #f2d28b;
+    --yazi: #f3e6cc;
+    --yazi-soluk: #bba886;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; min-height: 100%;
+    background: #0c0907;
+    color: var(--yazi);
+    font: 500 12.5px/1.35 var(--ui);
+  }
+  body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+  /* Üst V1 Antik Pirinç Bar */
+  #ust {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 9px 16px;
+    background: linear-gradient(180deg, #1f1710 0%, #120d09 100%);
+    border-bottom: 1.5px solid rgba(198, 156, 82, .65);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .65);
+    z-index: 10;
+  }
+  h1 {
+    margin: 0; font: 700 15px/1.2 var(--serif);
+    color: var(--pirinc-parlak); letter-spacing: .2px; white-space: nowrap;
+  }
+  .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .etiket {
+    font-size: 11px; font-weight: 700; letter-spacing: .35px;
+    color: var(--yazi-soluk); margin-right: 2px;
+  }
+  button {
+    font: 600 12px/1.15 var(--ui); color: #ebdcb9;
+    background: linear-gradient(180deg, #251c14, #15100b);
+    border: 1px solid rgba(164, 128, 70, .65);
+    border-radius: 4px; padding: 5px 10px; cursor: pointer;
+    transition: border-color .14s, background .14s, color .14s, transform .1s;
+  }
+  button:hover { border-color: var(--pirinc-parlak); color: #fff8e6; }
+  button.aktif {
+    background: linear-gradient(180deg, #8b5c22, #523310);
+    border-color: var(--pirinc-parlak); color: #fff8e4;
+    box-shadow: 0 0 10px rgba(232, 180, 78, .28);
+  }
+
+  #alt-bilgi {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 6px 16px;
+    background: #100c09;
+    border-bottom: 1px solid rgba(164, 128, 70, .28);
+    font-size: 12px; color: #cab896;
+  }
+  #alt-bilgi b { color: var(--pirinc-parlak); font-family: var(--serif); }
+  #durum { color: #8ce4ff; font-weight: 600; }
+
+  /* Canlı Açı Ayar & Kod Kopyalama Çubuğu */
+  #aci-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
+    padding: 7px 16px;
+    background: #14100c;
+    border-bottom: 1px solid rgba(198, 156, 82, .34);
+    font-size: 12px; color: #dcc9a2;
+  }
+  .aci-knt {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .aci-knt label { color: var(--yazi-soluk); font-weight: 600; white-space: nowrap; }
+  .aci-knt input[type="range"] {
+    width: 108px; accent-color: #d9a84c; cursor: pointer;
+  }
+  .aci-knt .val {
+    min-width: 38px; text-align: right; font-variant-numeric: tabular-nums;
+    color: var(--pirinc-parlak); font-weight: 700;
+  }
+  #aci-kod-kutu {
+    margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  #aci-kod {
+    font: 600 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #9be8ff; background: #0a0d12;
+    border: 1px solid rgba(130, 210, 245, .38); border-radius: 4px;
+    padding: 4px 8px; user-select: all;
+  }
+  #kopyala-btn {
+    background: linear-gradient(180deg, #1d5d73, #113a49);
+    border-color: #7ee3ff; color: #eefbff;
+  }
+  #kopyala-btn.ok {
+    background: linear-gradient(180deg, #277a4d, #164f30);
+    border-color: #8fffbf; color: #fff;
+  }
+
+  .gemi-kap { cursor: grab; touch-action: none; }
+  .gemi-kap:active { cursor: grabbing; }
+
+  /* Ana Vitrin Alanı */
+  #alan {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 14px 16px 18px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(190, 144, 68, .07), transparent 55%),
+      linear-gradient(180deg, #120e0a 0%, #0a0806 100%);
+  }
+
+  /* 2×2 Stil Kıyas Izgarası */
+  .izgara-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(260px, 1fr));
+    gap: 14px;
+    height: 100%;
+    min-height: 540px;
+  }
+  @media (max-width: 860px) {
+    .izgara-2x2 { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+  }
+
+  /* 5×2 Tüm 10 Yelken Izgarası */
+  .izgara-5x2 {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(235px, 1fr));
+    gap: 12px;
+    height: 100%;
+    min-height: 500px;
+  }
+  @media (max-width: 1080px) {
+    .izgara-5x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; height: auto; }
+  }
+
+  /* V1 Antik Pirinç Kart Kabuğu */
+  .kart {
+    position: relative;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    border: 1.5px solid rgba(182, 144, 78, .55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 232, 174, .18),
+      inset 0 0 28px rgba(0, 0, 0, .55),
+      0 10px 24px rgba(0, 0, 0, .72);
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    background: #090c11;
+  }
+  .kart:hover {
+    transform: translateY(-2px);
+    border-color: var(--pirinc-parlak);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 184, .32),
+      0 0 22px rgba(214, 168, 86, .18),
+      0 12px 28px rgba(0, 0, 0, .82);
+  }
+  .kart.secili {
+    border-color: var(--pirinc-parlak);
+    box-shadow:
+      0 0 0 1px var(--pirinc-parlak),
+      0 0 24px rgba(235, 190, 96, .24),
+      0 12px 28px rgba(0, 0, 0, .85);
+  }
+
+  /* =========================================================
+     4 GÖZ YORMAYAN AAA ARKA PLAN STİLİ (Saf Hafif CSS)
+     ========================================================= */
+
+  /* 1 · Derin Gece Okyanusu (Önerilen — En Dengeli) */
+  .bg-gece-okyanus {
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 44%, rgba(30, 74, 96, .62) 0%, rgba(14, 38, 52, .78) 48%, rgba(6, 16, 24, .98) 100%),
+      radial-gradient(ellipse 90% 40% at 32% 14%, rgba(126, 206, 235, .10) 0%, transparent 65%),
+      linear-gradient(180deg, #0b1e2a 0%, #07131c 62%, #050c12 100%);
+  }
+  .bg-gece-okyanus::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 56% 18% at 50% 72%, rgba(92, 178, 206, .08) 0%, transparent 72%),
+      radial-gradient(circle at 50% 50%, transparent 56%, rgba(3, 7, 11, .56) 100%);
+  }
+
+  /* 2 · Obsidyen Vitrin & Yumuşak Renk Halesi (İnci Top İkon Dili) */
+  .bg-obsidyen {
+    background:
+      radial-gradient(ellipse 52% 48% at 50% 47%, color-mix(in srgb, var(--renk, #8cc8e6) 17%, transparent) 0%, transparent 72%),
+      radial-gradient(ellipse 75% 65% at 50% 45%, #121822 0%, #090d14 58%, #05070b 100%);
+  }
+  .bg-obsidyen::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .025) 0%, transparent 32%, rgba(0, 0, 0, .38) 100%),
+      radial-gradient(ellipse 46% 12% at 50% 74%, color-mix(in srgb, var(--renk, #8cc8e6) 10%, transparent) 0%, transparent 70%);
+  }
+
+  /* 3 · Alacakaranlık Liman & Sıcak Pirinç Buğusu */
+  .bg-liman-altin {
+    background:
+      radial-gradient(ellipse 58% 46% at 24% 22%, rgba(226, 172, 84, .17) 0%, rgba(164, 110, 44, .06) 44%, transparent 74%),
+      radial-gradient(ellipse 68% 58% at 62% 58%, rgba(22, 54, 70, .46) 0%, rgba(10, 24, 34, .82) 55%, rgba(8, 10, 14, .98) 100%),
+      linear-gradient(160deg, #16181c 0%, #0c1720 55%, #080b0f 100%);
+  }
+  .bg-liman-altin::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(8, 6, 4, .58) 100%);
+  }
+
+  /* 4 · Koyu Deniz & Silik Antik Pusula Haritası */
+  .bg-pusula {
+    background:
+      radial-gradient(ellipse 64% 56% at 50% 46%, rgba(24, 56, 74, .56) 0%, rgba(10, 26, 38, .86) 58%, rgba(5, 12, 18, .98) 100%),
+      linear-gradient(180deg, #0b1c27 0%, #061018 100%);
+  }
+  .bg-pusula::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    opacity: .16;
+    background-position: center 48%;
+    background-repeat: no-repeat;
+    background-size: min(72%, 290px) auto;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='%23e0be78'%3E%3Ccircle cx='160' cy='160' r='136' stroke-width='1' stroke-dasharray='3 6'/%3E%3Ccircle cx='160' cy='160' r='112' stroke-width='1.1'/%3E%3Ccircle cx='160' cy='160' r='74' stroke-width='0.75' opacity='.65'/%3E%3Cpath d='M160 12V308M12 160H308M56 56L264 264M264 56L56 264' stroke-width='0.7' opacity='.55'/%3E%3Cpolygon points='160,36 169,148 160,160 151,148' fill='%23e0be78' fill-opacity='.38' stroke-width='.8'/%3E%3Cpolygon points='160,284 169,172 160,160 151,172' fill='%23e0be78' fill-opacity='.18' stroke-width='.8'/%3E%3Cpolygon points='284,160 172,169 160,160 172,151' fill='%23e0be78' fill-opacity='.26' stroke-width='.8'/%3E%3Cpolygon points='36,160 148,169 160,160 148,151' fill='%23e0be78' fill-opacity='.26' stroke-width='.8'/%3E%3C/svg%3E");
+    transition: opacity .2s ease;
+  }
+  .kart:hover.bg-pusula::before, .kart.secili.bg-pusula::before { opacity: .24; }
+
+  /* İnce Köşe Pirinç Süsleri */
+  .kart::after {
+    content: ""; position: absolute; inset: 5px; pointer-events: none;
+    border-radius: 4px;
+    border: 1px solid rgba(226, 190, 114, .12);
+  }
+
+  /* Üst Rozet Şeridi */
+  .kart-ust {
+    position: relative; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px 0;
+  }
+  .rozet {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 4px;
+    background: rgba(11, 9, 7, .74);
+    border: 1px solid rgba(204, 166, 94, .46);
+    color: #f6e7c8; font-size: 11.5px; font-weight: 700;
+    backdrop-filter: blur(4px);
+  }
+  .nokta {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--renk, #e5bf6e);
+    box-shadow: 0 0 6px var(--renk, #e5bf6e);
+  }
+  .kart-aks {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .filo-btn {
+    padding: 3px 8px; font-size: 11px;
+    background: rgba(14, 11, 8, .78);
+    border: 1px solid rgba(204, 166, 94, .5);
+    color: var(--pirinc-parlak);
+  }
+  .filo-btn:hover { background: rgba(132, 88, 30, .85); color: #fff; }
+  .mini-ikon {
+    width: 30px; height: 30px; border-radius: 4px; object-fit: cover;
+    border: 1.5px solid rgba(204, 166, 94, .55);
+    background: #0a0c10; box-shadow: 0 3px 10px rgba(0, 0, 0, .65);
+  }
+
+  /* Gemi Görseli (Şeffaf PNG, Arka Planın Üzerinde Tertemiz) */
+  .gemi-kap {
+    position: relative; z-index: 2;
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px 10px 8px;
+  }
+  .gemi-kap img {
+    max-width: 96%; max-height: 100%;
+    width: auto; height: auto;
+    object-fit: contain;
+    user-select: none; pointer-events: none;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .58));
+    transition: transform .22s ease;
+  }
+  .kart:hover .gemi-kap img { transform: translateY(-2px) scale(1.02); }
+
+  /* Alt Şeffaf Gradyan Bilgi Alanı (Kalın Kutu Bandı Yok!) */
+  .kart-alt {
+    position: relative; z-index: 3;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 18px 12px 10px;
+    margin-top: -18px;
+    background: linear-gradient(180deg, rgba(6, 8, 11, 0) 0%, rgba(7, 9, 12, .76) 56%, rgba(6, 7, 10, .94) 100%);
+  }
+  .kart-alt b {
+    font: 700 13.5px/1.2 var(--serif);
+    color: #f8e8c6; text-shadow: 0 1px 3px #000;
+    white-space: nowrap;
+  }
+  .kart-alt span {
+    font-size: 11.5px; color: #b9ab92; text-align: right;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .izgara-5x2 .kart-alt b { font-size: 13px; }
+  .izgara-5x2 .kart-alt span { font-size: 11px; }
+
+  /* Yükleniyor */
+  .yukleniyor {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; color: var(--pirinc-parlak);
+    font: 600 14px/1.4 var(--serif); letter-spacing: .3px;
+  }
+</style>
+</head>
+<body>
+  <div id="ust">
+    <h1>Gemi Kartı Arka Plan Önizleme</h1>
+    <div class="grup" id="mod-grup"></div>
+    <div class="grup" id="stil-grup"></div>
+    <div class="grup" id="yelken-grup"></div>
+  </div>
+  <div id="alt-bilgi">
+    <div id="aciklama">Kartın üstünde <b>fareyle sürükleyip</b> açıyı tam istediğin gibi ayarla (tekerlek: yakınlaştır), sonra <b>Açı Kodunu Kopyala</b> deyip bana yapıştır.</div>
+    <div id="durum">Gemiler hazırlanıyor…</div>
+  </div>
+  <div id="aci-bar">
+    <div class="aci-knt">
+      <label for="sl-azimut">Yatay</label>
+      <input id="sl-azimut" type="range" min="-180" max="180" step="0.5">
+      <span class="val" id="val-azimut"></span>
+    </div>
+    <div class="aci-knt">
+      <label for="sl-egim">Yükseklik</label>
+      <input id="sl-egim" type="range" min="5" max="80" step="0.5">
+      <span class="val" id="val-egim"></span>
+    </div>
+    <div class="aci-knt">
+      <label for="sl-gorus">Yakınlık</label>
+      <input id="sl-gorus" type="range" min="36" max="84" step="0.5">
+      <span class="val" id="val-gorus"></span>
+    </div>
+    <div class="aci-knt">
+      <label for="sl-hedefY">Dikey Hiza</label>
+      <input id="sl-hedefY" type="range" min="6" max="22" step="0.2">
+      <span class="val" id="val-hedefY"></span>
+    </div>
+    <div id="aci-kod-kutu">
+      <code id="aci-kod"></code>
+      <button type="button" id="kopyala-btn">📋 Açı Kodunu Kopyala</button>
+      <button type="button" id="sifirla-btn">↺ Sıfırla</button>
+    </div>
+  </div>
+  <div id="alan">
+    <div class="yukleniyor">Gerçek 3D gemi şeffaf olarak alınıyor…</div>
+  </div>
+  <script type="module" src="/src/gemiKartOnizleme.js"></script>
+</body>
+</html>

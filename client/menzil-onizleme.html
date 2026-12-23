@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi Menzil Efekti — 5 Seçenek Canlı Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:18px 22px 46px;background:#080b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(28,74,96,.28),transparent 62%);
+  }
+  header{
+    max-width:1360px;margin:0 auto 14px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px}
+
+  .kontrol-panel{
+    max-width:1360px;margin:0 auto 16px;padding:12px 15px;border-radius:7px;
+    background:linear-gradient(180deg,#1c150f,#0f0c08);
+    border:1.5px solid #b8924e;box-shadow:0 10px 26px rgba(0,0,0,.75);
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;
+  }
+  .grup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .grup-etiket{
+    font:700 11px/1 var(--ui);text-transform:uppercase;letter-spacing:.6px;
+    color:#cbb282;margin-right:3px;
+  }
+  .btn{
+    cursor:pointer;padding:7px 12px;border-radius:4px;
+    font:700 12px/1.1 var(--ui);color:#f5e6c8;
+    background:linear-gradient(180deg,#2d2217,#18120c);
+    border:1.5px solid rgba(196,154,82,.45);
+    transition:transform .1s,border-color .15s,background .15s,box-shadow .15s;
+  }
+  .btn:hover{border-color:#ffd875;transform:translateY(-1px)}
+  .btn.aktif{
+    background:linear-gradient(180deg,#523b1a,#2a1d0c);
+    border-color:#ffd970;color:#fff4d2;
+    box-shadow:0 0 12px rgba(255,198,74,.28);
+  }
+  .btn.buz.aktif{
+    background:linear-gradient(180deg,#1a3b4e,#0e212e);
+    border-color:#84e2ff;color:#dcf7ff;
+    box-shadow:0 0 12px rgba(125,216,255,.28);
+  }
+  .btn.uyari.aktif{
+    background:linear-gradient(180deg,#4e1d1a,#2b0e0d);
+    border-color:#ff7866;color:#ffe2de;
+  }
+
+  .grid{
+    max-width:1360px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(6, 1fr);gap:16px;
+  }
+  .kart{grid-column:span 2}
+  .kart.satir2-a{grid-column:2 / span 2}
+  .kart.satir2-b{grid-column:4 / span 2}
+  @media (max-width:1120px){
+    .grid{grid-template-columns:1fr 1fr}
+    .kart,.kart.satir2-a,.kart.satir2-b{grid-column:auto}
+  }
+  @media (max-width:720px){
+    .grid{grid-template-columns:1fr}
+  }
+
+  .kart{
+    border-radius:8px;overflow:hidden;
+    background:linear-gradient(180deg,#151c22,#0b1015);
+    border:1.5px solid rgba(188,152,88,.42);
+    box-shadow:0 16px 38px rgba(0,0,0,.82);
+    display:flex;flex-direction:column;
+    transition:border-color .18s,box-shadow .18s,transform .15s;
+  }
+  .kart.secili{
+    border-color:#ffd86e;
+    box-shadow:0 0 0 1px rgba(255,216,110,.6),0 18px 42px rgba(255,194,68,.2);
+  }
+  .kart-ust{
+    padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(180deg,#211912,#130e0a);
+    border-bottom:1px solid rgba(196,154,82,.3);
+  }
+  .kart-ust-sol{display:flex;align-items:center;gap:8px}
+  .no{
+    width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font:800 12px/1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffe08a,#c98f2e);
+    box-shadow:0 2px 6px rgba(0,0,0,.5);flex:none;
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe39e}
+  .sec-btn{
+    cursor:pointer;padding:5px 10px;border-radius:4px;
+    font:700 11.5px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.12);border:1px solid rgba(235,186,88,.55);
+  }
+  .sec-btn:hover{background:rgba(255,196,76,.26)}
+  .kart.secili .sec-btn{
+    background:linear-gradient(180deg,#ffd978,#d49b35);color:#1b1105;border-color:#fff2c6;
+  }
+
+  .sahne-wrap{
+    position:relative;height:310px;overflow:hidden;cursor:crosshair;user-select:none;
+  }
+  canvas.sahne-cv{
+    width:100%;height:100%;display:block;
+  }
+  .ipucu-badge{
+    position:absolute;left:10px;bottom:8px;padding:3px 8px;border-radius:3px;
+    background:rgba(6,10,14,.72);border:1px solid rgba(255,255,255,.12);
+    font:600 11px/1.1 var(--ui);color:#c4d4dd;pointer-events:none;
+  }
+  .durum-badge{
+    position:absolute;right:10px;top:9px;padding:3px 8px;border-radius:3px;
+    background:rgba(6,10,14,.76);border:1px solid rgba(125,216,255,.4);
+    font:700 11px/1.1 var(--ui);color:#bfefff;pointer-events:none;
+  }
+  .durum-badge.dis{border-color:rgba(255,104,88,.55);color:#ffb0a6}
+  .durum-badge.ates{border-color:rgba(255,200,82,.65);color:#ffe39a}
+
+  .kart-not{
+    padding:9px 13px 11px;font-size:12px;color:#ccc0a8;background:#100d0a;
+    border-top:1px solid rgba(196,154,82,.2);flex:1;
+    display:flex;flex-direction:column;gap:5px;
+  }
+  .etiketler{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .tag{
+    padding:2px 7px;border-radius:3px;font:700 10.5px/1.2 var(--ui);
+    background:rgba(255,218,128,.09);border:1px solid rgba(214,174,98,.3);color:#e7cf98;
+  }
+  .tag.perf{background:rgba(94,230,160,.09);border-color:rgba(94,230,160,.3);color:#9bf2c6}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚓ Gemi Menzil Efekti — 5 Seçenek Canlı Karşılaştırma</h1>
+    <div class="alt">Tüm sahneler aynı anda canlı çalışır. Bir kartın üzerine tıklayıp fareyi gezdirerek düşman gemiyi menzil içine/dışına taşıyabilirsin.</div>
+  </div>
+  <div class="alt">Hepsi oyunda <b>tek ShaderMaterial (Zero-GC)</b> olarak çalışır — FPS düşürmez.</div>
+</header>
+
+<div class="kontrol-panel">
+  <div class="grup">
+    <span class="grup-etiket">Durum:</span>
+    <button class="btn aktif" data-durum="hazir">Hedef Menzilde</button>
+    <button class="btn" data-durum="ates">Space Ateş Aktif</button>
+    <button class="btn uyari" data-durum="dis">Menzil Dışı</button>
+  </div>
+  <div class="grup">
+    <span class="grup-etiket">Top:</span>
+    <button class="btn buz aktif" data-top="inci">İnci Top (130m)</button>
+    <button class="btn" data-top="altin">Altın Top (90m)</button>
+    <button class="btn" data-top="karma">Karma (İnci + Altın + Demir)</button>
+  </div>
+  <div class="grup">
+    <span class="grup-etiket">Deniz:</span>
+    <button class="btn buz aktif" data-deniz="map1">Map 1 · Turkuaz</button>
+    <button class="btn buz" data-deniz="map2">Map 2 · Buzlu Kuzey</button>
+  </div>
+  <div class="grup">
+    <span class="grup-etiket">Hedef:</span>
+    <button class="btn aktif" id="oto-btn">Otomatik Hareket: AÇIK</button>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const SECENEKLER = [
+  {
+    id: 1,
+    cls: '',
+    ad: 'Pirinç Pusula & Derece Kadranı',
+    aciklama: 'Antika denizci pusulası gibi ince çift pirinç halka, 36 derece çizgisi, 4 ana yön elması ve hedef yönünde parlayan altın açı vurgusu.',
+    tags: ['Korsan / Denizci Teması', 'Hedef Yönü Parlar'],
+    perf: '1 Draw Call · Zero-GC'
+  },
+  {
+    id: 2,
+    cls: '',
+    ad: 'Kesikli Deniz Haritası & Köşe Yayları',
+    aciklama: 'Eski portolan haritalarındaki gibi akıntıyla ağır ağır kayan kesikli sınır çizgisi ve 4 çeyrekte belirgin köşe yayları. Deniz manzarasını hiç kapatmaz.',
+    tags: ['En Temiz Görüş', 'Sıfır Kalabalık'],
+    perf: '1 Draw Call · Zero-GC'
+  },
+  {
+    id: 3,
+    cls: '',
+    ad: 'Su Yüzeyi Dalga Halesi & Köpük Işıltısı',
+    aciklama: 'UI çizgisi gibi değil, doğrudan su yüzeyinde güneşle parlayan akışkan dalga köpüğü ve yumuşak akıntı parıltısı gibi görünür.',
+    tags: ['Doğal & Organik', 'Denize Bütünleşik'],
+    perf: '1 Shader · Zero-GC'
+  },
+  {
+    id: 4,
+    cls: 'satir2-a',
+    ad: 'Taktik Nişan Kuşağı & Hedef Sektörü',
+    aciklama: 'Net dış sınır + içe doğru çok yumuşak kaybolan zarif ışık bandı ve kilitli düşmana bakan 50° atış sektöründe canlı parlayan nişan yayı.',
+    tags: ['Yüksek Çatışma Netliği', 'Hedef Sektörü Vurgulu'],
+    perf: '1 Shader · Zero-GC'
+  },
+  {
+    id: 5,
+    cls: 'satir2-b',
+    ad: 'İnce Çift Hat & Kayan Işık Akışı',
+    aciklama: 'İki zarif ince hat üzerinde karşılıklı süzülen iki kuyruklu ışık akımı ve 8 yön düğümü. Hem turkuaz hem buzlu denizde yüksek kontrastlı modern AAA hissi.',
+    tags: ['Modern AAA Parıltı', 'Yüksek Kontrast'],
+    perf: '1 Shader · Zero-GC'
+  }
+];
+
+const durum = {
+  mod: 'hazir',     // hazir | ates | dis
+  top: 'inci',      // inci | altin | karma
+  deniz: 'map1',    // map1 | map2
+  oto: true,
+  seciliId: null
+};
+
+const gemiImg = new Image();
+gemiImg.src = '/kaptan-kart/gemi/elit-temiz.webp';
+const dusmanImg = new Image();
+dusmanImg.src = '/kaptan-kart/gemi/kalyon-temiz.webp';
+
+const kartlar = [];
+const grid = document.getElementById('grid');
+
+for (const s of SECENEKLER) {
+  const el = document.createElement('div');
+  el.className = `kart ${s.cls}`;
+  el.innerHTML = `
+    <div class="kart-ust">
+      <div class="kart-ust-sol">
+        <span class="no">${s.id}</span>
+        <b>${s.ad}</b>
+      </div>
+      <button class="sec-btn" type="button">Bunu İşaretle</button>
+    </div>
+    <div class="sahne-wrap">
+      <canvas class="sahne-cv"></canvas>
+      <div class="durum-badge">MENZİLDE · 130m</div>
+      <div class="ipucu-badge">Tıkla / sürükle: düşmanı taşı</div>
+    </div>
+    <div class="kart-not">
+      <div>${s.aciklama}</div>
+      <div class="etiketler">
+        ${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        <span class="tag perf">${s.perf}</span>
+      </div>
+    </div>
+  `;
+  grid.appendChild(el);
+
+  const cv = el.querySelector('canvas');
+  const ctx = cv.getContext('2d');
+  const badge = el.querySelector('.durum-badge');
+  const secBtn = el.querySelector('.sec-btn');
+  const wrap = el.querySelector('.sahne-wrap');
+
+  const item = {
+    s, el, cv, ctx, badge,
+    manuel: false,
+    mx: 0.72, my: 0.36,
+    surukle: false
+  };
+
+  secBtn.addEventListener('click', () => {
+    durum.seciliId = s.id;
+    for (const k of kartlar) {
+      k.el.classList.toggle('secili', k.s.id === s.id);
+      k.el.querySelector('.sec-btn').textContent = k.s.id === s.id ? '✓ İşaretlendi' : 'Bunu İşaretle';
+    }
+  });
+
+  const konumAl = e => {
+    const r = wrap.getBoundingClientRect();
+    item.mx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    item.my = Math.max(0.12, Math.min(0.88, (e.clientY - r.top) / r.height));
+    item.manuel = true;
+  };
+  wrap.addEventListener('pointerdown', e => { item.surukle = true; konumAl(e); });
+  wrap.addEventListener('pointermove', e => { if (item.surukle) konumAl(e); });
+  window.addEventListener('pointerup', () => { item.surukle = false; });
+
+  kartlar.push(item);
+}
+
+// Kontrol barı bağla
+document.querySelectorAll('[data-durum]').forEach(b => b.addEventListener('click', () => {
+  durum.mod = b.dataset.durum;
+  document.querySelectorAll('[data-durum]').forEach(x => x.classList.toggle('aktif', x === b));
+  for (const k of kartlar) k.manuel = false;
+}));
+document.querySelectorAll('[data-top]').forEach(b => b.addEventListener('click', () => {
+  durum.top = b.dataset.top;
+  document.querySelectorAll('[data-top]').forEach(x => x.classList.toggle('aktif', x === b));
+}));
+document.querySelectorAll('[data-deniz]').forEach(b => b.addEventListener('click', () => {
+  durum.deniz = b.dataset.deniz;
+  document.querySelectorAll('[data-deniz]').forEach(x => x.classList.toggle('aktif', x === b));
+}));
+const otoBtn = document.getElementById('oto-btn');
+otoBtn.addEventListener('click', () => {
+  durum.oto = !durum.oto;
+  otoBtn.classList.toggle('aktif', durum.oto);
+  otoBtn.textContent = durum.oto ? 'Otomatik Hareket: AÇIK' : 'Otomatik Hareket: SABİT';
+  if (durum.oto) for (const k of kartlar) k.manuel = false;
+});
+
+function resizeAll() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const k of kartlar) {
+    const r = k.cv.getBoundingClientRect();
+    const w = Math.max(10, Math.round(r.width * dpr));
+    const h = Math.max(10, Math.round(r.height * dpr));
+    if (k.cv.width !== w || k.cv.height !== h) {
+      k.cv.width = w; k.cv.height = h;
+    }
+  }
+}
+window.addEventListener('resize', resizeAll);
+resizeAll();
+
+function renkPaleti(menzilDisi) {
+  if (menzilDisi) {
+    return {
+      ana: '#ff6652',
+      parlak: '#ffb2a6',
+      rgb: '255,102,82',
+      rgbParlak: '255,180,165',
+      ikincil: 'rgba(255,120,100,0.28)'
+    };
+  }
+  if (durum.mod === 'ates') {
+    return {
+      ana: '#ffbe4a',
+      parlak: '#fff1b8',
+      rgb: '255,190,74',
+      rgbParlak: '255,240,180',
+      ikincil: 'rgba(255,204,96,0.34)'
+    };
+  }
+  if (durum.top === 'altin') {
+    return {
+      ana: '#f0c878',
+      parlak: '#fff0c2',
+      rgb: '240,200,120',
+      rgbParlak: '255,240,194',
+      ikincil: 'rgba(240,200,120,0.3)'
+    };
+  }
+  // İnci / Karma ana halka (İnci camgöbeği-altın dengesi)
+  return {
+    ana: '#7dd8ff',
+    parlak: '#daf6ff',
+    rgb: '125,216,255',
+    rgbParlak: '218,246,255',
+    ikincil: 'rgba(125,216,255,0.32)'
+  };
+}
+
+function denizCiz(ctx, w, h, t) {
+  const g = ctx.createRadialGradient(w * 0.5, h * 0.56, 12, w * 0.5, h * 0.56, Math.max(w, h) * 0.72);
+  if (durum.deniz === 'map2') {
+    g.addColorStop(0, '#1e4e68');
+    g.addColorStop(0.55, '#113044');
+    g.addColorStop(1, '#081824');
+  } else {
+    g.addColorStop(0, '#1a7588');
+    g.addColorStop(0.55, '#0e4b5e');
+    g.addColorStop(1, '#072531');
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Hafif hareketli su dalgası çizgileri
+  ctx.save();
+  ctx.strokeStyle = durum.deniz === 'map2' ? 'rgba(200,235,255,0.05)' : 'rgba(165,245,255,0.055)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 11; i++) {
+    const y = ((i * 34 + t * 10) % (h + 40)) - 20;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 26) {
+      const yy = y + Math.sin(x * 0.025 + t * 1.6 + i) * 3.2;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// İzometrik perspektif: dairesel efektleri elips (tiltY = 0.62) olarak su yüzeyine yatırır
+const TILT = 0.62;
+
+function altHalkalarCiz(ctx, cx, cy, R, t, stilId) {
+  if (durum.top !== 'karma') return;
+  const altlar = [
+    { oran: 90 / 130, renk: '240,200,120', ad: '90m' },
+    { oran: 72 / 130, renk: '203,213,225', ad: '72m' }
+  ];
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+  for (const a of altlar) {
+    const r = R * a.oran;
+    ctx.beginPath();
+    ctx.setLineDash(stilId === 2 ? [10, 9] : [4, 7]);
+    ctx.lineDashOffset = -t * 8;
+    ctx.strokeStyle = `rgba(${a.renk}, 0.28)`;
+    ctx.lineWidth = 1.4;
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// =========================================================================
+// 5 FARKLI MENZİL HALKA EFEKTİ (Zero-GC Shader eşdeğeri canlı çizim)
+// =========================================================================
+
+// SEÇENEK 1: Pirinç Pusula & Derece Kadranı
+function cizSecenek1(ctx, cx, cy, R, t, pal, hedefAci, ates) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+
+  // Dış yumuşak hale
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgb}, ${ates ? 0.24 : 0.14})`;
+  ctx.lineWidth = 8;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Ana pirinç dış ve ince iç çember
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgb}, 0.72)`;
+  ctx.lineWidth = 1.9;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgbParlak}, 0.34)`;
+  ctx.lineWidth = 1.0;
+  ctx.arc(0, 0, R - 6.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 36 derece çentikleri (yavaş pusula dönüşü)
+  const rot = t * 0.09;
+  ctx.strokeStyle = `rgba(${pal.rgbParlak}, 0.48)`;
+  for (let i = 0; i < 36; i++) {
+    const a = rot + (i / 36) * Math.PI * 2;
+    const ana = i % 9 === 0;
+    const ara = i % 3 === 0;
+    const ic = ana ? R - 11 : ara ? R - 6.5 : R - 3.5;
+    ctx.lineWidth = ana ? 2.2 : ara ? 1.4 : 1.0;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * ic, Math.sin(a) * ic);
+    ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+    ctx.stroke();
+
+    // 4 ana yön elması
+    if (ana) {
+      const mx = Math.cos(a) * (R + 4.5), my = Math.sin(a) * (R + 4.5);
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(a);
+      ctx.fillStyle = pal.parlak;
+      ctx.beginPath();
+      ctx.moveTo(5, 0); ctx.lineTo(0, 3.2); ctx.lineTo(-4, 0); ctx.lineTo(0, -3.2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Kilitli hedef yönünde parlayan altın pusula yayı
+  const yayYari = 0.42;
+  ctx.beginPath();
+  ctx.strokeStyle = pal.parlak;
+  ctx.shadowColor = pal.ana;
+  ctx.shadowBlur = ates ? 14 : 8;
+  ctx.lineWidth = ates ? 3.8 : 3.0;
+  ctx.arc(0, 0, R, hedefAci - yayYari, hedefAci + yayYari);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// SEÇENEK 2: Kesikli Deniz Haritası & Köşe Yayları
+function cizSecenek2(ctx, cx, cy, R, t, pal, hedefAci, ates) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+
+  // Çok ince alt kılavuz gölge (su kontrastı)
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(0, 12, 18, 0.35)';
+  ctx.lineWidth = 4.5;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Akıntı gibi yavaş akan kesikli harita hattı
+  ctx.beginPath();
+  ctx.setLineDash([14, 11]);
+  ctx.lineDashOffset = -t * 18;
+  ctx.strokeStyle = `rgba(${pal.rgb}, 0.78)`;
+  ctx.lineWidth = 2.2;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 4 çeyrekte kalınlaştırılmış köşe yayları (portolan parantezleri)
+  const parcaRot = Math.sin(t * 0.5) * 0.04;
+  for (let i = 0; i < 4; i++) {
+    const base = parcaRot + i * (Math.PI / 2) + Math.PI / 4;
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(${pal.rgbParlak}, ${ates ? 0.9 : 0.72})`;
+    ctx.lineWidth = 3.2;
+    ctx.arc(0, 0, R + 3, base - 0.22, base + 0.22);
+    ctx.stroke();
+  }
+
+  // Hedef yönünde ufak nişan oku
+  const hx = Math.cos(hedefAci) * (R + 8), hy = Math.sin(hedefAci) * (R + 8);
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(hedefAci);
+  ctx.fillStyle = pal.parlak;
+  ctx.beginPath();
+  ctx.moveTo(6, 0); ctx.lineTo(-4, 4.5); ctx.lineTo(-2, 0); ctx.lineTo(-4, -4.5);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  ctx.restore();
+}
+
+// SEÇENEK 3: Su Yüzeyi Dalga Halesi & Köpük Işıltısı
+function cizSecenek3(ctx, cx, cy, R, t, pal, hedefAci, ates) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+
+  // Dışa yumuşak dağılan akışkan Fresnel dalga şeridi
+  const g = ctx.createRadialGradient(0, 0, R - 18, 0, 0, R + 9);
+  g.addColorStop(0, `rgba(${pal.rgb}, 0)`);
+  g.addColorStop(0.68, `rgba(${pal.rgb}, ${ates ? 0.22 : 0.14})`);
+  g.addColorStop(0.84, `rgba(${pal.rgbParlak}, ${ates ? 0.45 : 0.30})`);
+  g.addColorStop(1, `rgba(${pal.rgb}, 0)`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, R + 9, 0, Math.PI * 2);
+  ctx.arc(0, 0, Math.max(4, R - 18), 0, Math.PI * 2, true);
+  ctx.fill();
+
+  // Organik dalgalanan iki ince köpük şeridi
+  for (let kat = 0; kat < 2; kat++) {
+    ctx.beginPath();
+    const adim = 96;
+    for (let i = 0; i <= adim; i++) {
+      const a = (i / adim) * Math.PI * 2;
+      const dalga = Math.sin(a * 8 + t * (kat === 0 ? 2.4 : -1.8) + kat * 2) * (kat === 0 ? 2.1 : 1.5)
+                  + Math.cos(a * 14 - t * 1.4) * 0.9;
+      const rr = R - kat * 4.5 + dalga;
+      const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = kat === 0 ? `rgba(${pal.rgbParlak}, 0.82)` : `rgba(${pal.rgb}, 0.42)`;
+    ctx.lineWidth = kat === 0 ? 2.1 : 1.3;
+    ctx.stroke();
+  }
+
+  // Su üstü ışıltı köpük benekleri
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + t * 0.14;
+    const parlaklik = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 3.1 + i * 1.7), 2);
+    const rr = R + Math.sin(t * 2 + i) * 3.5;
+    ctx.fillStyle = `rgba(${pal.rgbParlak}, ${(parlaklik * 0.85).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, 1.3 + parlaklik * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// SEÇENEK 4: Taktik Nişan Kuşağı & Hedef Sektörü
+function cizSecenek4(ctx, cx, cy, R, t, pal, hedefAci, ates) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+
+  // İçe doğru yalnızca kenarın %14'ünde yumuşak ışık bandı (merkez tamamen temiz!)
+  const g = ctx.createRadialGradient(0, 0, R * 0.84, 0, 0, R);
+  g.addColorStop(0, `rgba(${pal.rgb}, 0)`);
+  g.addColorStop(0.75, `rgba(${pal.rgb}, ${ates ? 0.14 : 0.08})`);
+  g.addColorStop(1, `rgba(${pal.rgb}, ${ates ? 0.34 : 0.22})`);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.arc(0, 0, R * 0.84, 0, Math.PI * 2, true);
+  ctx.fill();
+
+  // Keskin dış sınır
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgb}, 0.78)`;
+  ctx.lineWidth = 2.0;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Hedefe dönük 50° atış sektörü parlaması (dinamik taktik sektör!)
+  const sektor = 0.44;
+  const sg = ctx.createRadialGradient(0, 0, R * 0.45, 0, 0, R);
+  sg.addColorStop(0, `rgba(${pal.rgb}, 0)`);
+  sg.addColorStop(0.7, `rgba(${pal.rgb}, ${ates ? 0.18 : 0.10})`);
+  sg.addColorStop(1, `rgba(${pal.rgbParlak}, ${ates ? 0.42 : 0.26})`);
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, R, hedefAci - sektor, hedefAci + sektor);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sektör kenar kılavuzları + parlak ön yay
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgbParlak}, 0.32)`;
+  ctx.lineWidth = 1.1;
+  ctx.moveTo(Math.cos(hedefAci - sektor) * (R * 0.72), Math.sin(hedefAci - sektor) * (R * 0.72));
+  ctx.lineTo(Math.cos(hedefAci - sektor) * R, Math.sin(hedefAci - sektor) * R);
+  ctx.moveTo(Math.cos(hedefAci + sektor) * (R * 0.72), Math.sin(hedefAci + sektor) * (R * 0.72));
+  ctx.lineTo(Math.cos(hedefAci + sektor) * R, Math.sin(hedefAci + sektor) * R);
+  ctx.stroke();
+
+  const nabiz = ates ? (0.85 + 0.15 * Math.sin(t * 7)) : 0.92;
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgbParlak}, ${nabiz})`;
+  ctx.shadowColor = pal.ana;
+  ctx.shadowBlur = ates ? 16 : 9;
+  ctx.lineWidth = ates ? 3.8 : 3.0;
+  ctx.arc(0, 0, R, hedefAci - sektor, hedefAci + sektor);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// SEÇENEK 5: İnce Çift Hat & Kayan Işık Akışı (Kraliyet Halesi)
+function cizSecenek5(ctx, cx, cy, R, t, pal, hedefAci, ates) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, TILT);
+
+  // Koyu ince alt gölge (her deniz renginde net kontrast)
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(0, 10, 16, 0.36)';
+  ctx.lineWidth = 5.5;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Dış ince ana hat + 5px içeride zarif ikinci hat
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgb}, 0.72)`;
+  ctx.lineWidth = 1.8;
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.strokeStyle = `rgba(${pal.rgbParlak}, 0.28)`;
+  ctx.lineWidth = 1.0;
+  ctx.arc(0, 0, R - 5.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 8 zarif mücevher düğüm noktası
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.fillStyle = `rgba(${pal.rgbParlak}, ${i % 2 === 0 ? 0.75 : 0.38})`;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * R, Math.sin(a) * R, i % 2 === 0 ? 2.6 : 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Çember üzerinde karşılıklı süzülen 2 kuyruklu ışık akımı
+  const hiz = ates ? 1.55 : 0.78;
+  for (let k = 0; k < 2; k++) {
+    const bas = t * hiz + k * Math.PI;
+    const kuyruk = 0.78;
+    const parca = 18;
+    for (let i = 0; i < parca; i++) {
+      const f0 = i / parca, f1 = (i + 1) / parca;
+      const a0 = bas - kuyruk * (1 - f0);
+      const a1 = bas - kuyruk * (1 - f1);
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(${pal.rgbParlak}, ${(f1 * f1 * (ates ? 0.95 : 0.78)).toFixed(3)})`;
+      ctx.lineWidth = 1.4 + f1 * (ates ? 2.6 : 1.8);
+      ctx.arc(0, 0, R, a0, a1);
+      ctx.stroke();
+    }
+    // Parlak akım başı
+    ctx.save();
+    ctx.shadowColor = pal.ana;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(Math.cos(bas) * R, Math.sin(bas) * R, ates ? 3.2 : 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+const CIZICILER = [null, cizSecenek1, cizSecenek2, cizSecenek3, cizSecenek4, cizSecenek5];
+
+function kare(ms) {
+  const t = ms * 0.001;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  for (const k of kartlar) {
+    const ctx = k.ctx;
+    const w = k.cv.width / dpr;
+    const h = k.cv.height / dpr;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    denizCiz(ctx, w, h, t);
+
+    const cx = w * 0.5;
+    const cy = h * 0.54;
+    const bazR = Math.min(w * 0.39, h * 0.56);
+    const R = durum.top === 'altin' ? bazR * 0.78 : bazR;
+
+    // Düşman gemi konumu (manuel veya otomatik)
+    let ex, ey;
+    if (k.manuel) {
+      ex = k.mx * w;
+      ey = k.my * h;
+    } else {
+      const aci = -0.52 + (durum.oto ? Math.sin(t * 0.55) * 0.65 : 0);
+      const mesOran = durum.mod === 'dis'
+        ? 1.24 + (durum.oto ? Math.sin(t * 1.1) * 0.05 : 0)
+        : 0.76 + (durum.oto ? Math.sin(t * 0.9) * 0.14 : 0);
+      ex = cx + Math.cos(aci) * (R * mesOran);
+      ey = cy + Math.sin(aci) * (R * mesOran * TILT);
+    }
+
+    // İzometrik düzlemde gerçek mesafe & açı
+    const dx = ex - cx;
+    const dy = (ey - cy) / TILT;
+    const mes = Math.hypot(dx, dy);
+    const hedefAci = Math.atan2(dy, dx);
+    const menzilDisi = mes > R + 2;
+    const ates = !menzilDisi && durum.mod === 'ates';
+    const pal = renkPaleti(menzilDisi);
+
+    // Karma toplarda alt menzil halkaları
+    altHalkalarCiz(ctx, cx, cy, R, t, k.s.id);
+
+    // Ana menzil efekti
+    CIZICILER[k.s.id](ctx, cx, cy, R, t, pal, hedefAci, ates);
+
+    // Kesikli nişan yayı (gemiden düşmana)
+    ctx.save();
+    ctx.beginPath();
+    const kx = menzilDisi ? cx + Math.cos(hedefAci) * R : ex;
+    const ky = menzilDisi ? cy + Math.sin(hedefAci) * R * TILT : ey;
+    ctx.setLineDash([6, 5]);
+    ctx.lineDashOffset = -t * (ates ? 28 : 12);
+    ctx.strokeStyle = menzilDisi ? 'rgba(255,104,88,0.75)' : ates ? 'rgba(255,216,110,0.92)' : `rgba(${pal.rgbParlak},0.72)`;
+    ctx.lineWidth = ates ? 2.1 : 1.6;
+    ctx.moveTo(cx, cy - 8);
+    ctx.quadraticCurveTo((cx + kx) * 0.5, Math.min(cy, ky) - 34, kx, ky - 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Bizim gemi (merkez)
+    if (gemiImg.complete && gemiImg.naturalWidth > 0) {
+      const gw = 76, gh = 76;
+      const salinim = Math.sin(t * 2.1) * 1.8;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 8;
+      ctx.drawImage(gemiImg, cx - gw / 2, cy - gh / 2 - 4 + salinim, gw, gh);
+      ctx.restore();
+    }
+
+    // Düşman gemi + kilit halkası
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.scale(1, TILT);
+    ctx.beginPath();
+    ctx.strokeStyle = menzilDisi ? 'rgba(255,100,82,0.8)' : 'rgba(255,196,88,0.88)';
+    ctx.lineWidth = 2.0;
+    ctx.arc(0, 0, 22 + Math.sin(t * 5) * 1.6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    if (dusmanImg.complete && dusmanImg.naturalWidth > 0) {
+      const dw = 56, dh = 56;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(dusmanImg, ex - dw / 2, ey - dh / 2 - 4 + Math.cos(t * 2.3) * 1.5, dw, dh);
+      ctx.restore();
+    }
+
+    // Sağ üst durum rozeti
+    const mMetre = Math.round((mes / R) * (durum.top === 'altin' ? 90 : 130));
+    const maxMetre = durum.top === 'altin' ? 90 : 130;
+    k.badge.className = 'durum-badge' + (menzilDisi ? ' dis' : ates ? ' ates' : '');
+    k.badge.textContent = menzilDisi
+      ? `MENZİL DIŞI · ${mMetre}/${maxMetre}m`
+      : ates
+        ? `ATEŞ AKTİF · ${mMetre}/${maxMetre}m`
+        : `MENZİLDE · ${mMetre}/${maxMetre}m`;
+
+    ctx.restore();
+  }
+
+  requestAnimationFrame(kare);
+}
+requestAnimationFrame(kare);
+</script>
+</body>
+</html>

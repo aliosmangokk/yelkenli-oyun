@@ -1,0 +1,34 @@
+{
+  "kayitlar": [
+    {
+      "uyeNo": "ed5110cd0e1acf3f",
+      "ad": "ALİ",
+      "slotlar": [
+        "barutcu",
+        null,
+        null
+      ],
+      "guncellemeMs": 1797109565784
+    },
+    {
+      "uyeNo": "0969767430d75081",
+      "ad": "Test",
+      "slotlar": [
+        "barutcu",
+        null,
+        null
+      ],
+      "guncellemeMs": 1797120740001
+    },
+    {
+      "uyeNo": "b82218d76aa26432",
+      "ad": "Rodrigo",
+      "slotlar": [
+        "barutcu",
+        null,
+        null
+      ],
+      "guncellemeMs": 1797120754316
+    }
+  ]
+}

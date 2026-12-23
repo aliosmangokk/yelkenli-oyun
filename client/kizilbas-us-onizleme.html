@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Batık İmparatorluk · Kızılbaşlar Karargâhı &amp; Üretim Limanı Önizlemesi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap { width: 100%; height: 100%; overflow: hidden; background: #0e6d78; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #f3e8cf; }
+    #ust-bilgi {
+      position: fixed; top: 12px; left: 12px; z-index: 10; pointer-events: none;
+      background: linear-gradient(180deg, rgba(28,12,10,.92), rgba(12,8,8,.94));
+      border: 1.5px solid rgba(226,112,82,.72); border-radius: 6px; padding: 9px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.55);
+    }
+    #ust-bilgi h1 { font-family: Georgia, serif; font-size: 15px; color: #ffd4a0; letter-spacing: .3px; }
+    #hud-stat { margin-top: 3px; font-size: 11.5px; color: #ff9c82; }
+    #hud-kontrol { margin-top: 3px; font-size: 10.5px; color: #d6c5b0; }
+
+    #panel {
+      position: fixed; top: 12px; right: 12px; width: 320px; z-index: 12;
+      display: flex; flex-direction: column; gap: 10px; padding: 13px;
+      background: linear-gradient(180deg, rgba(28,14,12,.95), rgba(12,8,8,.97));
+      border: 1.5px solid #b55942; border-radius: 7px; box-shadow: 0 14px 36px rgba(0,0,0,.7);
+    }
+    #panel h2 {
+      font-family: Georgia, serif; font-size: 15px; color: #ffd9a8;
+      border-bottom: 1px solid rgba(226,112,82,.32); padding-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .bolum { display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px; border-bottom: 1px solid rgba(226,112,82,.2); }
+    .bolum:last-child { border-bottom: none; padding-bottom: 0; }
+    .etiket { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #e2b98a; display: flex; justify-content: space-between; }
+    .etiket span { color: #ff9c82; font-weight: 600; text-transform: none; font-variant-numeric: tabular-nums; }
+    .secenek-kart {
+      display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 5px;
+      border: 1.5px solid #6e3c30; background: linear-gradient(180deg, #2b1613, #170c0b);
+      color: #f4dfbe; cursor: pointer; text-align: left; transition: .12s;
+    }
+    .secenek-kart:hover { border-color: #f08a66; }
+    .secenek-kart.aktif { border-color: #ff6e4a; background: linear-gradient(180deg, #691f16, #300d09); box-shadow: 0 0 12px rgba(255,96,64,.35); }
+    .secenek-kart b { font-family: Georgia, serif; font-size: 12.5px; color: #ffe4b8; }
+    .secenek-kart small { font-size: 10.5px; color: #d8c2aa; line-height: 1.35; }
+    .btn-grup { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .btn {
+      padding: 6px 6px; border-radius: 4px; border: 1px solid #784438;
+      background: linear-gradient(180deg, #2b1714, #170c0b); color: #ebd5b8;
+      font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .btn:hover { border-color: #ff9a76; color: #fff; }
+    .btn.aktif { border-color: #ff6e4a; background: linear-gradient(180deg, #742218, #380e0a); color: #fff0d8; }
+    input[type="range"] { width: 100%; accent-color: #e86244; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+
+  <div id="ust-bilgi">
+    <h1>Kara Kanlı Kızılbaşlar · Üretim Limanı &amp; Karargâh Üssü</h1>
+    <div id="hud-stat">Yükleniyor...</div>
+    <div id="hud-kontrol"><b>W/A/S/D</b> gemiyi sür · <b>Tekerlek</b> yakınlaştır/uzaklaştır · Sağ panelden A ve B’yi tek tıkla kıyasla</div>
+  </div>
+
+  <aside id="panel">
+    <h2>Kızılbaş Karargâhı Seçenekleri</h2>
+
+    <div class="bolum">
+      <div class="etiket">2 Konsept (Canlı 3D Deniz)</div>
+      <button class="secenek-kart aktif" data-sec="a">
+        <b>Seçenek A · Kızıl Koy Tersanesi &amp; Karargâhı</b>
+        <small>Açık hilal liman koyu, kızakta gemi + çift vinç + demirci, yamaçta kırmızı evler, iki giriş kulesi ve tepe hisarı.</small>
+      </button>
+      <button class="secenek-kart" data-sec="b">
+        <b>Seçenek B · Demir Kapılı Savaş Üssü &amp; Tersane</b>
+        <small>Zincirli kemerli deniz kapısı + yanan fener, sur içi kapalı tersane havuzu, kırmızı evler + pazar çadırları ve 4 kuleli zirve karargâhı.</small>
+      </button>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Ada Genişliği <span id="olcek-yazi">320m</span></div>
+      <input type="range" id="olcek-rng" min="200" max="440" step="5" value="320" />
+      <div class="btn-grup" style="margin-top:4px">
+        <button class="btn aktif" id="btn-kam-ada">Kamera: Üs</button>
+        <button class="btn" id="btn-kam-gemi">Kamera: Gemi</button>
+      </div>
+      <button class="btn aktif" id="btn-tur">Gemi Oto-Tur: Açık</button>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/kizilbasUsOnizleme.js"></script>
+</body>
+</html>

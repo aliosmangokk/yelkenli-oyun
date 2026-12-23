@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pirates of Goktuga — Açılış Ekranı Tasarım Önizlemesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --serif:"Cinzel",Georgia,"Times New Roman",serif;
+  --v1-serif:Georgia,"Times New Roman","Palatino Linotype",serif;
+  --kitap:"EB Garamond",Georgia,"Times New Roman",serif;
+  --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#06131a;color:#ece3d2;font-family:var(--ui);overflow-x:hidden}
+
+/* ===== GERÇEKÇİ CANLI DENİZ + LİMAN ARKA PLANI (OYUN İÇİNİ SİMÜLE EDER) ===== */
+.canli-deniz{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse 68% 58% at 52% 46%, #1c6b7e 0%, #0f4556 44%, #08232e 78%, #041219 100%);
+}
+.canli-deniz::before{
+  content:"";position:absolute;inset:-40px;
+  background:
+    radial-gradient(ellipse 46% 32% at 24% 28%, rgba(102,216,228,.24), transparent 62%),
+    radial-gradient(ellipse 42% 36% at 78% 72%, rgba(242,186,96,.12), transparent 62%),
+    repeating-linear-gradient(-14deg, rgba(255,255,255,.035) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(12deg, rgba(120,230,240,.025) 0 1px, transparent 1px 36px);
+  animation:denizDalga 16s ease-in-out infinite alternate;
+}
+.canli-deniz::after{
+  content:"";position:absolute;inset:0;
+  background:url('/map1/liman1_demir_tac.webp') 76% 42%/620px auto no-repeat;
+  opacity:.24;filter:saturate(.85) contrast(1.06);
+  mask-image:radial-gradient(circle at 72% 45%, #000 18%, transparent 66%);
+  -webkit-mask-image:radial-gradient(circle at 72% 45%, #000 18%, transparent 66%);
+  pointer-events:none;
+}
+@keyframes denizDalga{
+  from{transform:translate3d(-14px,-8px,0) scale(1)}
+  to{transform:translate3d(14px,10px,0) scale(1.04)}
+}
+
+/* ===== ÜST KONTROL ÇUBUĞU ===== */
+.kontrol-bar{
+  position:sticky;top:0;z-index:80;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px 16px;
+  background:rgba(7,12,16,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(196,158,92,.34);
+  box-shadow:0 8px 26px rgba(0,0,0,.55);
+}
+.kb-grup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kb-etiket{font:700 11px/1 var(--ui);letter-spacing:.7px;text-transform:uppercase;color:#9b907c;margin-right:2px}
+.kb-btn{
+  padding:6px 11px;border-radius:4px;cursor:pointer;
+  background:rgba(24,20,16,.85);border:1px solid rgba(168,136,80,.42);
+  color:#d9ccb2;font:600 12px/1 var(--ui);transition:all .15s;
+}
+.kb-btn:hover{border-color:#e8c474;color:#fff4d8}
+.kb-btn.aktif{
+  background:linear-gradient(180deg,#5d4017,#2c1d09);
+  border-color:#f0ca78;color:#fff6dc;
+  box-shadow:0 0 14px rgba(232,190,104,.28);
+}
+.kb-btn.eski{border-color:rgba(200,98,84,.45);color:#e4b3ab}
+.kb-btn.eski.aktif{background:linear-gradient(180deg,#57221d,#2b100d);border-color:#e07a6c;color:#ffe4df}
+.kb-btn.aksiyon{
+  background:linear-gradient(180deg,#1a4854,#0e2932);
+  border-color:rgba(126,214,228,.55);color:#d7f6fa;
+}
+.kb-btn.aksiyon:hover{border-color:#9beeff;color:#fff}
+.kb-ayir{width:1px;height:20px;background:rgba(196,158,92,.24);margin:0 4px}
+
+/* ===== SAHNE & 2x2 MODU ===== */
+.sahne-tam{
+  position:relative;z-index:2;
+  min-height:calc(100vh - 52px);
+  display:flex;align-items:center;justify-content:center;
+  padding:22px 20px 30px;
+}
+.sahne-grid{
+  position:relative;z-index:2;
+  max-width:1620px;margin:0 auto;padding:18px 18px 40px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+}
+@media (max-width:1180px){.sahne-grid{grid-template-columns:1fr}}
+.grid-kart{
+  position:relative;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(196,158,92,.36);
+  background:rgba(5,14,20,.62);
+  box-shadow:0 16px 40px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;
+}
+.grid-kart-ust{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;background:rgba(8,12,16,.9);
+  border-bottom:1px solid rgba(196,158,92,.24);
+}
+.grid-kart-ust b{font:700 13.5px/1.2 var(--v1-serif);color:#f3daa0}
+.grid-kart-ust small{display:block;font:500 11.5px/1.25 var(--ui);color:#a7a093;margin-top:2px}
+.grid-rozet{
+  padding:3px 9px;border-radius:99px;font:700 10.5px/1 var(--ui);letter-spacing:.4px;
+  background:rgba(218,174,88,.18);border:1px solid rgba(232,194,112,.55);color:#ffe4a0;white-space:nowrap;
+}
+.grid-cerceve{
+  position:relative;height:430px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 45%, #175c6e 0%, #0b3442 52%, #05161f 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.grid-olcek{
+  width:1140px;height:660px;flex:none;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  transform:scale(.62);transform-origin:center center;
+}
+@media (max-width:1460px){.grid-olcek{transform:scale(.54)}}
+@media (max-width:1180px){.grid-cerceve{height:480px}.grid-olcek{transform:scale(.72)}}
+.gizli{display:none !important}
+
+/* Ortak SVG ikon yardımcıları */
+.svg-ik{width:16px;height:16px;display:inline-block;vertical-align:middle;flex-shrink:0}
+
+/* =====================================================================
+   SEÇENEK 1: FIRTINA GÜVERTESİ (Koyu Okyanus & Antik Pirinç · Sinematik)
+   ===================================================================== */
+.s1-kart{
+  position:relative;width:min(960px,94vw);border-radius:10px;overflow:hidden;
+  display:grid;grid-template-columns:340px minmax(0,1fr);
+  background:linear-gradient(135deg,#07131a 0%,#0b1a23 48%,#091218 100%);
+  border:1px solid rgba(212,174,104,.48);
+  box-shadow:
+    0 34px 90px rgba(0,0,0,.86),
+    0 0 0 1px rgba(0,0,0,.85),
+    inset 0 1px 0 rgba(255,232,178,.22);
+}
+/* İnce pirinç köşe süsleri */
+.s1-kose{position:absolute;width:22px;height:22px;pointer-events:none;z-index:5;opacity:.75}
+.s1-kose.tl{top:10px;left:10px;border-top:1.5px solid #e0bd74;border-left:1.5px solid #e0bd74}
+.s1-kose.tr{top:10px;right:10px;border-top:1.5px solid #e0bd74;border-right:1.5px solid #e0bd74}
+.s1-kose.bl{bottom:10px;left:10px;border-bottom:1.5px solid #e0bd74;border-left:1.5px solid #e0bd74}
+.s1-kose.br{bottom:10px;right:10px;border-bottom:1.5px solid #e0bd74;border-right:1.5px solid #e0bd74}
+
+.s1-portre{position:relative;min-height:470px;background:#061015;overflow:hidden}
+.s1-portre img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block;filter:contrast(1.04) saturate(.98)}
+/* Portre sağ ve alttan kartın içine erir — yapıştırma kutu hissi tamamen gider */
+.s1-portre::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg, transparent 58%, rgba(9,22,29,.88) 92%, #0a1820 100%),
+    linear-gradient(180deg, rgba(6,16,21,.22) 0%, transparent 22%, transparent 62%, rgba(6,14,19,.96) 100%);
+}
+.s1-kimlik{
+  position:absolute;left:22px;right:22px;bottom:20px;z-index:3;
+}
+.s1-kimlik-ust{
+  display:flex;align-items:center;gap:8px;margin-bottom:5px;
+  font:600 10.5px/1 var(--ui);letter-spacing:1.6px;text-transform:uppercase;color:#c9a66b;
+}
+.s1-kimlik-ust::before{content:"";width:18px;height:1px;background:linear-gradient(90deg,#e0bd74,transparent)}
+.s1-kimlik b{display:block;font:700 17px/1.15 var(--serif);color:#f7e6be;letter-spacing:.5px;text-shadow:0 2px 10px #000}
+.s1-kimlik small{display:block;margin-top:4px;font:500 12px/1.2 var(--ui);color:#9fb4be}
+
+.s1-sag{
+  position:relative;padding:34px 38px 28px 26px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:22px;
+  overflow:hidden;
+}
+/* Arka planda pusula gülü filigranı */
+.s1-pusula-bg{
+  position:absolute;right:-62px;top:-54px;width:270px;height:270px;
+  opacity:.055;pointer-events:none;color:#e8c67c;
+}
+.s1-ust-etiket{
+  display:flex;align-items:center;gap:10px;margin-bottom:8px;
+  font:600 11px/1 var(--ui);letter-spacing:2.4px;text-transform:uppercase;color:#b89a64;
+}
+.s1-ust-etiket span{width:28px;height:1px;background:linear-gradient(90deg,#c9a259,transparent)}
+.s1-baslik{
+  margin:0;font:900 clamp(28px,3.1vw,38px)/1.05 var(--serif);letter-spacing:2.4px;
+  background:linear-gradient(180deg,#fff7df 0%,#e9c779 56%,#a67930 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 14px rgba(0,0,0,.7));
+}
+.s1-ayrac{
+  height:1px;margin:16px 0 18px;
+  background:linear-gradient(90deg,rgba(214,175,98,.65),rgba(214,175,98,.18) 55%,transparent);
+}
+
+/* Konuşma balonu yerine sinematik alıntı bloğu */
+.s1-mesaj{
+  position:relative;padding-left:18px;
+  border-left:2px solid rgba(212,172,96,.68);
+}
+.s1-mesaj p{
+  margin:0;font:500 17px/1.62 var(--kitap);color:#ebe2d0;letter-spacing:.1px;
+}
+.s1-mesaj p strong{color:#f8dc96;font-weight:600}
+.s1-mesaj-soru{
+  margin-top:12px;font:italic 500 16px/1.4 var(--kitap);color:#d7b978;
+}
+
+/* Başlangıç envanteri özeti — metin içine gömmek yerine zarif tek satır */
+.s1-donanim{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:16px;padding:9px 14px;border-radius:6px;
+  background:rgba(4,11,16,.58);border:1px solid rgba(182,150,92,.22);
+  font:600 12px/1 var(--ui);color:#b9c7cc;
+}
+.s1-donanim span{display:inline-flex;align-items:center;gap:6px}
+.s1-donanim b{color:#f3d896;font-weight:700}
+.s1-nokta{width:3px;height:3px;border-radius:50%;background:rgba(212,174,104,.45)}
+
+.s1-form-alan{display:flex;flex-direction:column;gap:12px}
+.s1-form-etiket{
+  display:flex;justify-content:space-between;align-items:center;
+  font:600 11px/1 var(--ui);letter-spacing:1.4px;text-transform:uppercase;color:#a89b82;
+}
+.s1-form-satir{display:flex;gap:10px;align-items:stretch}
+.s1-input-kap{position:relative;flex:1;min-width:200px}
+.s1-input{
+  width:100%;height:48px;padding:0 16px;border-radius:5px;
+  background:rgba(4,10,14,.86);
+  border:1px solid rgba(196,158,92,.44);
+  color:#fff6e2;font:600 15px/1 var(--ui);letter-spacing:.3px;outline:none;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.s1-input::placeholder{color:#6a7b84;font-weight:500}
+.s1-input:focus{
+  border-color:#e9c676;background:rgba(6,14,20,.96);
+  box-shadow:0 0 0 3px rgba(233,198,118,.14),0 8px 20px rgba(0,0,0,.4);
+}
+.s1-cta{
+  height:48px;padding:0 26px;border-radius:5px;cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(180deg,#9c2c28 0%,#6e1b19 58%,#4c1110 100%);
+  border:1px solid #e6be72;
+  color:#fff4d8;font:700 13.5px/1 var(--serif);letter-spacing:1.1px;text-transform:uppercase;
+  box-shadow:0 10px 26px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,224,166,.38);
+  transition:transform .14s,filter .18s,box-shadow .18s;
+}
+.s1-cta:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 12px 30px rgba(156,44,40,.38),inset 0 1px 0 rgba(255,236,192,.5);transform:translateY(-1px)}
+.s1-cta:disabled{background:linear-gradient(180deg,#252d32,#151b1f);border-color:rgba(160,146,120,.35);color:#8f9ca3;cursor:progress;box-shadow:none}
+
+/* S1 ultra temiz yükleme şeridi */
+.s1-yukle{display:flex;flex-direction:column;gap:6px;padding-top:4px}
+.s1-yukle-ust{display:flex;justify-content:space-between;align-items:center;font:600 11.5px/1 var(--ui);color:#92a7b0}
+.s1-yukle-ust .durum-ok{color:#e6c478}
+.s1-yukle-ust b{color:#e6c478;font-variant-numeric:tabular-nums}
+.s1-ray{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.s1-dolgu{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9b6f2b,#f2d184);box-shadow:0 0 12px rgba(242,209,132,.55);transition:width .22s ease}
+
+/* =====================================================================
+   SEÇENEK 2: KAPTANIN SEYİR DEFTERİ (Eskitme Parşömen & Maun · Klasik RPG)
+   ===================================================================== */
+.s2-kart{
+  position:relative;width:min(940px,94vw);border-radius:8px;padding:14px;
+  background:
+    repeating-linear-gradient(3deg,rgba(255,216,156,.025) 0 2px,transparent 2px 10px),
+    linear-gradient(180deg,#2b1d12 0%,#18100a 100%);
+  border:1.5px solid #8f6b38;
+  box-shadow:0 32px 86px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,222,162,.24);
+  display:grid;grid-template-columns:286px minmax(0,1fr);gap:14px;
+}
+.s2-portre-kutu{
+  position:relative;border-radius:5px;overflow:hidden;min-height:446px;
+  border:1.5px solid #9c7742;background:#0a1316;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 10px 26px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;
+}
+.s2-portre-kutu img{flex:1;width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.s2-plaka{
+  padding:12px 14px;text-align:center;
+  background:linear-gradient(180deg,#22170e,#120c07);
+  border-top:1px solid rgba(206,166,94,.46);
+}
+.s2-plaka b{display:block;font:700 14.5px/1.2 var(--serif);color:#f3d796;letter-spacing:.4px}
+.s2-plaka small{display:block;margin-top:3px;font:italic 500 13.5px/1.2 var(--kitap);color:#b9a482}
+
+/* Eskitme parşömen mektup / korsan beratı */
+.s2-parsomen{
+  position:relative;border-radius:5px;padding:28px 34px 24px;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 20%, rgba(255,248,228,.55), transparent 70%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, #e7d9bc 0%, #d8c39b 74%, #c4aa7b 100%);
+  color:#2a1d12;
+  border:1px solid rgba(122,88,42,.55);
+  box-shadow:inset 0 0 42px rgba(74,46,16,.28),0 8px 24px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;justify-content:space-between;gap:18px;
+}
+.s2-parsomen::before{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(94,64,28,.28);border-radius:3px;pointer-events:none;
+}
+.s2-baslik-alani{text-align:center;position:relative;z-index:1}
+.s2-ust{font:700 10.5px/1 var(--ui);letter-spacing:2.4px;text-transform:uppercase;color:#6e4b22;margin-bottom:6px}
+.s2-baslik{margin:0;font:900 clamp(26px,2.9vw,34px)/1.06 var(--serif);letter-spacing:1.8px;color:#23160c;text-shadow:0 1px 0 rgba(255,245,220,.65)}
+.s2-cizgi{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;max-width:260px;color:#7a5628}
+.s2-cizgi::before,.s2-cizgi::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#7a5628,transparent)}
+
+.s2-metin{position:relative;z-index:1}
+.s2-metin p{margin:0;font:500 17.5px/1.58 var(--kitap);color:#2b1d11}
+.s2-metin p strong{color:#6f1d1b;font-weight:600}
+.s2-imza-soru{margin-top:11px;font:italic 600 16.5px/1.35 var(--kitap);color:#4f3418}
+
+.s2-form-alan{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid rgba(94,64,28,.24)}
+.s2-form-satir{display:flex;align-items:flex-end;gap:14px}
+.s2-imza-kutu{flex:1;min-width:190px}
+.s2-imza-kutu label{display:block;font:700 10.5px/1 var(--ui);letter-spacing:1.3px;text-transform:uppercase;color:#6a4923;margin-bottom:6px}
+.s2-input{
+  width:100%;height:42px;padding:0 10px;
+  background:rgba(255,250,236,.52);
+  border:none;border-bottom:2px solid #6e4a22;border-radius:3px 3px 0 0;
+  color:#1f1309;font:700 17px/1 var(--kitap);outline:none;transition:background .15s,border-color .15s;
+}
+.s2-input::placeholder{color:#8a7253;font-style:italic;font-weight:500}
+.s2-input:focus{background:rgba(255,252,242,.82);border-bottom-color:#8d1f1e}
+
+/* Kırmızı balmumu mühür havasında buton */
+.s2-cta{
+  height:46px;padding:0 24px;border-radius:5px;cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#8d2320 0%,#631514 60%,#450d0c 100%);
+  border:1.5px solid #c9994a;
+  color:#fdf0d5;font:700 13px/1 var(--serif);letter-spacing:.9px;text-transform:uppercase;
+  box-shadow:0 8px 20px rgba(48,22,12,.45),inset 0 1px 0 rgba(255,214,158,.32);
+  transition:transform .14s,filter .15s;
+}
+.s2-cta:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.s2-cta:disabled{background:#7d6b54;border-color:#9e8a6f;color:#e6dac4;cursor:progress;box-shadow:none}
+
+.s2-yukle{display:flex;align-items:center;gap:12px;font:600 12px/1 var(--ui);color:#5c4123}
+.s2-ray{flex:1;height:5px;border-radius:99px;background:rgba(70,46,20,.18);overflow:hidden}
+.s2-dolgu{height:100%;width:0;background:linear-gradient(90deg,#7c5222,#8f211e);transition:width .22s ease}
+
+/* =====================================================================
+   SEÇENEK 3: LİMAN UFKU (Şeffaf Sinematik · AAA Oyun Başlık Ekranı)
+   ===================================================================== */
+.s3-sahne{
+  width:min(980px,94vw);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  gap:28px;padding:12px 0;
+}
+.s3-logo-blok{text-align:center}
+.s3-logo-ust{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 11px/1 var(--ui);letter-spacing:3.2px;text-transform:uppercase;
+  color:#d9be82;margin-bottom:10px;text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+.s3-logo-ust::before,.s3-logo-ust::after{content:"";width:36px;height:1px;background:linear-gradient(90deg,transparent,#d9be82,transparent)}
+.s3-logo{
+  margin:0;font:900 clamp(34px,4.8vw,54px)/1.02 var(--serif);letter-spacing:4px;
+  background:linear-gradient(180deg,#fff9e6 0%,#f0cf82 54%,#a87729 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 24px rgba(0,0,0,.92));
+}
+.s3-logo-alt{
+  margin-top:8px;font:italic 500 16px/1.2 var(--kitap);letter-spacing:.6px;
+  color:#d0dde2;text-shadow:0 2px 12px rgba(0,0,0,.95);
+}
+
+/* Altta şeffaf sinematik iskele bandı — deniz görünmeye devam eder */
+.s3-iskele{
+  width:100%;position:relative;border-radius:10px;
+  background:linear-gradient(180deg,rgba(7,17,24,.78) 0%,rgba(5,12,17,.9) 100%);
+  backdrop-filter:blur(14px);
+  border:1px solid rgba(212,174,104,.38);
+  box-shadow:0 26px 70px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,236,192,.18);
+  padding:22px 26px 20px;
+  display:grid;grid-template-columns:156px minmax(0,1fr);gap:24px;align-items:center;
+}
+.s3-portre{
+  position:relative;width:156px;height:186px;margin-top:-44px;border-radius:8px;overflow:hidden;
+  border:1.5px solid #d4af67;
+  box-shadow:0 18px 38px rgba(0,0,0,.85),0 0 0 4px rgba(7,16,22,.85);
+}
+.s3-portre img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.s3-portre-ad{
+  position:absolute;inset:auto 0 0 0;padding:18px 8px 7px;text-align:center;
+  background:linear-gradient(180deg,transparent,rgba(5,10,14,.95) 55%);
+  font:700 11px/1.15 var(--serif);color:#f3d999;letter-spacing:.4px;
+}
+
+.s3-icerik{display:flex;flex-direction:column;gap:14px;min-width:0}
+.s3-mesaj{margin:0;font:500 16.5px/1.55 var(--kitap);color:#eae2d1}
+.s3-mesaj strong{color:#f5d58b;font-weight:600}
+.s3-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.s3-input{
+  flex:1;min-width:210px;height:44px;padding:0 15px;border-radius:5px;
+  background:rgba(4,10,15,.72);border:1px solid rgba(206,168,98,.44);
+  color:#fff6e0;font:600 14.5px/1 var(--ui);outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.s3-input::placeholder{color:#788f9a;font-weight:500}
+.s3-input:focus{border-color:#f0cc7c;box-shadow:0 0 0 3px rgba(240,204,124,.16)}
+.s3-cta{
+  height:44px;padding:0 26px;border-radius:5px;cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#d8ad56 0%,#a97b2d 62%,#7e571a 100%);
+  border:1px solid #ffebb4;
+  color:#1a1106;font:900 13px/1 var(--serif);letter-spacing:1px;text-transform:uppercase;
+  box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,250,232,.6);
+  transition:transform .14s,filter .15s;
+}
+.s3-cta:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.s3-cta:disabled{background:#23313a;border-color:rgba(160,170,176,.3);color:#8ca0ab;cursor:progress;box-shadow:none}
+
+.s3-yukle{display:flex;align-items:center;gap:12px;font:600 11.5px/1 var(--ui);color:#92aeb9}
+.s3-ray{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.s3-dolgu{height:100%;width:0;background:linear-gradient(90deg,#7ee4ff,#f2d184);transition:width .22s ease}
+
+/* =====================================================================
+   SEÇENEK 4: DEMİR TAÇ SANCAĞI (Obsidyen Abanoz & Şampanya Altın · PBR)
+   ===================================================================== */
+.s4-kart{
+  position:relative;width:min(940px,94vw);border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,#11141a 0%,#0a0c10 100%);
+  border:1px solid rgba(196,158,92,.44);
+  box-shadow:0 34px 92px rgba(0,0,0,.92),0 0 0 1px #040507;
+}
+/* Üst taç bandı */
+.s4-ust-bant{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 26px;
+  background:linear-gradient(180deg,#191d26,#101319);
+  border-bottom:1px solid rgba(196,158,92,.28);
+}
+.s4-ust-sol{display:flex;align-items:center;gap:12px}
+.s4-arma{
+  width:34px;height:34px;border-radius:6px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#2d2213,#15100a);
+  border:1px solid rgba(226,188,112,.55);color:#f2d184;
+}
+.s4-ust-bant h1{
+  margin:0;font:900 22px/1 var(--serif);letter-spacing:2.4px;
+  background:linear-gradient(180deg,#fff7df,#e2bc6b);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.s4-bolge-rozet{
+  padding:5px 11px;border-radius:4px;
+  background:rgba(126,228,255,.07);border:1px solid rgba(126,228,255,.26);
+  font:600 11px/1 var(--ui);letter-spacing:.6px;color:#9cdbe8;
+}
+
+.s4-govde{display:grid;grid-template-columns:280px minmax(0,1fr)}
+.s4-sol{
+  position:relative;background:#080b0f;border-right:1px solid rgba(196,158,92,.22);
+  display:flex;flex-direction:column;
+}
+.s4-portre{position:relative;flex:1;min-height:330px;overflow:hidden}
+.s4-portre img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block}
+.s4-portre::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 55%,#0a0c10 100%);
+}
+.s4-sol-alt{padding:12px 18px 18px;text-align:left}
+.s4-sol-alt b{display:block;font:700 14.5px/1.2 var(--serif);color:#f3d896}
+.s4-sol-alt small{display:block;margin-top:3px;font:500 12px/1.25 var(--ui);color:#8d99a6}
+
+.s4-sag{padding:26px 30px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.s4-alinti-etiket{
+  font:700 10.5px/1 var(--ui);letter-spacing:1.8px;text-transform:uppercase;color:#c9a664;margin-bottom:9px;
+}
+.s4-mesaj{
+  margin:0;padding:15px 18px;border-radius:6px;
+  background:rgba(255,255,255,.025);border:1px solid rgba(196,158,92,.2);
+  font:500 16.5px/1.6 var(--kitap);color:#e8e0cf;
+}
+.s4-mesaj strong{color:#f7da92;font-weight:600}
+.s4-soru{margin-top:10px;font:600 13.5px/1.35 var(--v1-serif);color:#e4c47a}
+
+/* 3 net başlangıç kartı */
+.s4-ozet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.s4-ozet-kutu{
+  padding:10px 12px;border-radius:6px;
+  background:linear-gradient(180deg,rgba(25,29,38,.78),rgba(13,16,22,.92));
+  border:1px solid rgba(196,158,92,.24);
+}
+.s4-ozet-kutu small{display:block;font:600 10px/1 var(--ui);letter-spacing:.9px;text-transform:uppercase;color:#83909e}
+.s4-ozet-kutu b{display:block;margin-top:5px;font:700 14px/1.1 var(--v1-serif);color:#f5dca0;font-variant-numeric:tabular-nums}
+
+.s4-form{display:flex;gap:10px;align-items:stretch}
+.s4-input{
+  flex:1;min-width:190px;height:46px;padding:0 15px;border-radius:5px;
+  background:#07090d;border:1px solid rgba(196,158,92,.44);
+  color:#fff6e2;font:600 15px/1 var(--ui);outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.s4-input::placeholder{color:#5e6a78;font-weight:500}
+.s4-input:focus{border-color:#e9c779;box-shadow:0 0 0 3px rgba(233,199,121,.15)}
+.s4-cta{
+  height:46px;padding:0 24px;border-radius:5px;cursor:pointer;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#8a6223 0%,#5c3e12 58%,#3b2609 100%);
+  border:1px solid #f0cc7c;color:#fff5da;
+  font:700 13px/1 var(--serif);letter-spacing:1px;text-transform:uppercase;
+  box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,238,188,.38);
+  transition:filter .15s,transform .14s;
+}
+.s4-cta:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}
+.s4-cta:disabled{background:#1b2029;border-color:rgba(130,144,162,.3);color:#758394;cursor:progress;box-shadow:none}
+
+.s4-alt-ray{
+  padding:11px 26px;background:#080a0e;border-top:1px solid rgba(196,158,92,.18);
+  display:flex;align-items:center;gap:14px;font:600 11.5px/1 var(--ui);color:#8a96a3;
+}
+.s4-ray{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.s4-dolgu{height:100%;width:0;background:linear-gradient(90deg,#7ee4ff,#f2d184);box-shadow:0 0 10px rgba(126,228,255,.45);transition:width .22s ease}
+
+/* =====================================================================
+   MEVCUT (ESKİ) TASARIM — KIYASLAMA İÇİN AYNEN KORUNDU
+   ===================================================================== */
+.eski-kart{
+  width:min(940px,95vw);padding:24px 26px;border-radius:8px;color:#e8dcc4;
+  background:repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0 2px,transparent 2px 9px),linear-gradient(180deg,rgba(36,26,17,.97) 0%,rgba(16,11,7,.98) 64%,rgba(10,7,5,.99) 100%);
+  border:2px solid #b58d4a;outline:2px solid #080604;
+  box-shadow:0 26px 70px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,232,172,.32);
+}
+.eski-govde{display:grid;grid-template-columns:288px minmax(0,1fr);gap:24px;align-items:stretch}
+.eski-figur{display:flex;flex-direction:column;border-radius:7px;overflow:hidden;background:#091416;border:2px solid #b58d4a;outline:1.5px solid #080604}
+.eski-figur-img{position:relative;flex:1;min-height:340px;overflow:hidden}
+.eski-figur-img img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.eski-plaka{padding:11px 12px 12px;text-align:center;background:linear-gradient(180deg,#241910,#110c07);border-top:1.5px solid rgba(196,154,84,.58)}
+.eski-plaka b{display:block;font:700 14.5px/1.15 var(--v1-serif);color:#ffe49a}
+.eski-plaka small{display:block;margin-top:4px;font:600 11.5px/1.2 var(--ui);color:#7ee6ba}
+.eski-sag{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.eski-sag h1{margin:0;font:900 36px/1.08 var(--serif);letter-spacing:1.8px;background:linear-gradient(180deg,#fff7d6 0%,#f0c972 52%,#b57e2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eski-balon{position:relative;margin-top:14px;padding:18px 20px;border-radius:7px;background:linear-gradient(180deg,rgba(26,19,13,.94),rgba(12,9,6,.96));border:1.5px solid rgba(204,162,90,.62)}
+.eski-balon::before{content:"";position:absolute;left:-10px;top:34px;width:16px;height:16px;transform:rotate(45deg);background:#18120c;border-left:1.5px solid rgba(204,162,90,.62);border-bottom:1.5px solid rgba(204,162,90,.62)}
+.eski-balon .konusan{font:700 12px/1 var(--v1-serif);color:#7ee6ba;margin-bottom:8px;text-transform:uppercase}
+.eski-balon p{margin:0;font:500 14.5px/1.62 var(--ui);color:#f2e6cd}
+.eski-balon .soru{margin-top:11px;padding-top:9px;border-top:1px solid rgba(182,144,82,.3);font:700 14px/1.38 var(--v1-serif);color:#ffe49a}
+.eski-form{display:flex;gap:12px}
+.eski-form input{flex:1;height:46px;padding:0 14px;border-radius:4px;background:rgba(8,6,4,.92);border:1.5px solid #9d7d47;color:#fff4dc;font:700 15.5px/1 var(--ui)}
+.eski-form button{height:46px;padding:0 26px;border-radius:4px;background:linear-gradient(180deg,#7b561f,#4a310e 58%,#2b1b07);border:2px solid #e6be6c;color:#fff2cc;font:700 15px/1 var(--v1-serif)}
+.eski-hz{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.eski-hz-bar{height:12px;border-radius:7px;background:#140f0a;border:1px solid #8c6a34;overflow:hidden}
+.eski-hz-bar div{height:100%;width:100%;background:linear-gradient(#ffe7a0,#d9a443 55%,#9c6d22)}
+.eski-hz-tag{display:flex;gap:6px;flex-wrap:wrap}
+.eski-hz-tag span{font:600 11px/1 var(--ui);padding:4px 7px;border-radius:3px;color:#7ee6ba;border:1px solid rgba(126,230,186,.5);background:rgba(10,8,6,.35)}
+
+@media (max-width:860px){
+  .s1-kart,.s2-kart,.s4-govde,.eski-govde{grid-template-columns:1fr}
+  .s1-portre,.s2-portre-kutu,.s4-portre{min-height:220px}
+  .s3-iskele{grid-template-columns:1fr;text-align:center}
+  .s3-portre{margin:-60px auto 0}
+}
+</style>
+</head>
+<body>
+
+<div class="canli-deniz" aria-hidden="true"></div>
+
+<!-- ÜST KONTROL ÇUBUĞU -->
+<div class="kontrol-bar">
+  <div class="kb-grup">
+    <span class="kb-etiket">Tasarım</span>
+    <button class="kb-btn aktif" data-sec="1">1 · Fırtına Güvertesi ★</button>
+    <button class="kb-btn" data-sec="2">2 · Seyir Defteri</button>
+    <button class="kb-btn" data-sec="3">3 · Liman Ufku</button>
+    <button class="kb-btn" data-sec="4">4 · Demir Taç</button>
+    <button class="kb-btn eski" data-sec="eski">Mevcut (Eski)</button>
+    <span class="kb-ayir"></span>
+    <button class="kb-btn" id="btn-grid">2×2 Karşılaştır</button>
+  </div>
+
+  <div class="kb-grup">
+    <span class="kb-etiket">Mesaj Tonu</span>
+    <button class="kb-btn aktif" data-ton="kisa">Kısa &amp; Vurucu</button>
+    <button class="kb-btn" data-ton="destansi">Destansı</button>
+    <button class="kb-btn" data-ton="sert">Sert Korsan</button>
+    <span class="kb-ayir"></span>
+    <button class="kb-btn aksiyon" id="btn-yukle-oynat">Yüklemeyi Oynat (%0→%100)</button>
+  </div>
+</div>
+
+<!-- TAM EKRAN CANLI ÖNİZLEME -->
+<main class="sahne-tam" id="sahne-tam"></main>
+
+<!-- 2x2 KARŞILAŞTIRMA IZGARASI -->
+<section class="sahne-grid gizli" id="sahne-grid"></section>
+
+<script>
+const MESAJLAR = {
+  kisa: {
+    govde: `Goktuga Donanması bir gecede sulara gömüldü; geriye yalnızca <strong>harabe limanlar</strong> ve denizi paylaşan aç kurtlar kaldı. Elinde tek bir korvet ve koca bir okyanus var.`,
+    soru: `Sancağına hangi ad yazılsın, kaptan?`
+  },
+  destansi: {
+    govde: `Bir zamanlar yedi denize hükmeden <strong>Goktuga İmparatorluğu</strong> artık yalnızca batıkların ve efsanelerin adı. Unutulmuşların sularından doğacak yeni bir filo, <strong>kayıp tacı</strong> geri alabilir.`,
+    soru: `Adını mühürle — tarih seni böyle anacak.`
+  },
+  sert: {
+    govde: `Fırtına dindiğinde burada kimse sana acımayacak. İskelede bekleyen korvet, birkaç fıçı barut ve <strong>450 altın</strong> — hepsi bu. Gerisini toplarınla alırsın.`,
+    soru: `Söyle bakalım genç kaptan, düşmanların hangi isimden korksun?`
+  }
+};
+
+const DUMEN_SVG = `<svg class="svg-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4.5M12 17.5V22M2 12h4.5M17.5 12H22M4.9 4.9l3.2 3.2M15.9 15.9l3.2 3.2M19.1 4.9l-3.2 3.2M8.1 15.9l-3.2 3.2"/></svg>`;
+const PUSULA_BG = `<svg class="s1-pusula-bg" viewBox="0 0 200 200" fill="none" stroke="currentColor"><circle cx="100" cy="100" r="88" stroke-width="1"/><circle cx="100" cy="100" r="74" stroke-width="0.6" stroke-dasharray="3 5"/><path d="M100 6L112 88L194 100L112 112L100 194L88 112L6 100L88 88Z" stroke-width="1.2"/><path d="M36 36L92 92M164 36L108 92M164 164L108 108M36 164L92 108" stroke-width="0.8"/></svg>`;
+const ARMA_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10M5 13c0 4.5 3.2 7.5 7 8 3.8-.5 7-3.5 7-8"/><circle cx="12" cy="5.5" r="2"/></svg>`;
+
+let aktifSec = '1';
+let aktifTon = 'kisa';
+let gridMod = false;
+let yukleYuzde = 100;
+let yukleTimer = null;
+let kaptanAd = '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function durumMetni(p) {
+  if (p >= 100) return { hazir: true, yazi: 'Liman hazır — demir alabilirsin', btn: 'Denize Açıl' };
+  if (p < 35) return { hazir: false, yazi: 'Gemi filosu suya indiriliyor…', btn: 'Hazırlanıyor' };
+  if (p < 68) return { hazir: false, yazi: 'Ada haritaları çiziliyor…', btn: 'Hazırlanıyor' };
+  return { hazir: false, yazi: 'Rüzgâr ve top sesleri ayarlanıyor…', btn: 'Hazırlanıyor' };
+}
+
+function sablon1() {
+  const m = MESAJLAR[aktifTon], d = durumMetni(yukleYuzde);
+  return `
+    <div class="s1-kart">
+      <i class="s1-kose tl"></i><i class="s1-kose tr"></i><i class="s1-kose bl"></i><i class="s1-kose br"></i>
+      <div class="s1-portre">
+        <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+        <div class="s1-kimlik">
+          <div class="s1-kimlik-ust">Liman Reisi</div>
+          <b>Amiral Rodrigo de Solis</b>
+          <small>Unutulmuşların Adası · Başkent Tersanesi</small>
+        </div>
+      </div>
+      <div class="s1-sag">
+        ${PUSULA_BG}
+        <div>
+          <div class="s1-ust-etiket">Batık İmparatorluk <span></span></div>
+          <h1 class="s1-baslik">PIRATES OF GOKTUGA</h1>
+          <div class="s1-ayrac"></div>
+          <div class="s1-mesaj">
+            <p>“${m.govde}”</p>
+            <div class="s1-mesaj-soru">“${m.soru}”</div>
+          </div>
+          <div class="s1-donanim">
+            <span>Gemi: <b>1 Korvet</b></span><i class="s1-nokta"></i>
+            <span>Hazine: <b>450 Altın</b></span><i class="s1-nokta"></i>
+            <span>Mühimmat: <b>150 Gülle</b></span>
+          </div>
+        </div>
+        <div class="s1-form-alan">
+          <div class="s1-form-etiket"><span>Kaptan Sancağı</span><span>Max 18 karakter</span></div>
+          <div class="s1-form-satir">
+            <div class="s1-input-kap">
+              <input class="s1-input js-ad" type="text" maxlength="18" value="${esc(kaptanAd)}" placeholder="Örn. Barbaros">
+            </div>
+            <button class="s1-cta js-btn" ${d.hazir ? '' : 'disabled'}>${DUMEN_SVG}<span>${d.btn}</span></button>
+          </div>
+          <div class="s1-yukle">
+            <div class="s1-yukle-ust">
+              <span class="${d.hazir ? 'durum-ok' : ''}">${d.yazi}</span>
+              <b>%${yukleYuzde}</b>
+            </div>
+            <div class="s1-ray"><div class="s1-dolgu" style="width:${yukleYuzde}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function sablon2() {
+  const m = MESAJLAR[aktifTon], d = durumMetni(yukleYuzde);
+  return `
+    <div class="s2-kart">
+      <div class="s2-portre-kutu">
+        <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+        <div class="s2-plaka">
+          <b>Amiral Rodrigo de Solis</b>
+          <small>Başkent Tersanesi Liman Reisi</small>
+        </div>
+      </div>
+      <div class="s2-parsomen">
+        <div class="s2-baslik-alani">
+          <div class="s2-ust">Korsan Seyir Beratı</div>
+          <h1 class="s2-baslik">PIRATES OF GOKTUGA</h1>
+          <div class="s2-cizgi">✦</div>
+        </div>
+        <div class="s2-metin">
+          <p>“${m.govde}”</p>
+          <div class="s2-imza-soru">“${m.soru}”</div>
+        </div>
+        <div class="s2-form-alan">
+          <div class="s2-form-satir">
+            <div class="s2-imza-kutu">
+              <label>Kaptan İmzası</label>
+              <input class="s2-input js-ad" type="text" maxlength="18" value="${esc(kaptanAd)}" placeholder="Adını buraya yaz…">
+            </div>
+            <button class="s2-cta js-btn" ${d.hazir ? '' : 'disabled'}>${DUMEN_SVG}<span>${d.hazir ? 'Yelken Aç' : 'Hazırlanıyor'}</span></button>
+          </div>
+          <div class="s2-yukle">
+            <span>${d.yazi}</span>
+            <div class="s2-ray"><div class="s2-dolgu" style="width:${yukleYuzde}%"></div></div>
+            <b>%${yukleYuzde}</b>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function sablon3() {
+  const m = MESAJLAR[aktifTon], d = durumMetni(yukleYuzde);
+  return `
+    <div class="s3-sahne">
+      <div class="s3-logo-blok">
+        <div class="s3-logo-ust">Batık İmparatorluk</div>
+        <h1 class="s3-logo">PIRATES OF GOKTUGA</h1>
+        <div class="s3-logo-alt">Unutulmuşların Suları · Başkent Tersanesi</div>
+      </div>
+      <div class="s3-iskele">
+        <div class="s3-portre">
+          <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+          <div class="s3-portre-ad">AMİRAL RODRİGO</div>
+        </div>
+        <div class="s3-icerik">
+          <p class="s3-mesaj">“${m.govde} <em style="color:#e5c378">${m.soru}</em>”</p>
+          <div class="s3-bar">
+            <input class="s3-input js-ad" type="text" maxlength="18" value="${esc(kaptanAd)}" placeholder="Kaptan adını yaz (örn. Barbaros)">
+            <button class="s3-cta js-btn" ${d.hazir ? '' : 'disabled'}>${DUMEN_SVG}<span>${d.btn}</span></button>
+          </div>
+          <div class="s3-yukle">
+            <span>${d.yazi}</span>
+            <div class="s3-ray"><div class="s3-dolgu" style="width:${yukleYuzde}%"></div></div>
+            <b style="color:#f2d184">%${yukleYuzde}</b>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function sablon4() {
+  const m = MESAJLAR[aktifTon], d = durumMetni(yukleYuzde);
+  return `
+    <div class="s4-kart">
+      <div class="s4-ust-bant">
+        <div class="s4-ust-sol">
+          <div class="s4-arma">${ARMA_SVG}</div>
+          <h1>PIRATES OF GOKTUGA</h1>
+        </div>
+        <span class="s4-bolge-rozet">Unutulmuşların Adası</span>
+      </div>
+      <div class="s4-govde">
+        <div class="s4-sol">
+          <div class="s4-portre">
+            <img src="/yemin-ikon/amiral_rodrigo.webp" alt="Amiral Rodrigo de Solis">
+          </div>
+          <div class="s4-sol-alt">
+            <b>Amiral Rodrigo de Solis</b>
+            <small>Başkent Tersanesi Liman Reisi</small>
+          </div>
+        </div>
+        <div class="s4-sag">
+          <div>
+            <div class="s4-alinti-etiket">Liman Karşılaması</div>
+            <div class="s4-mesaj">
+              “${m.govde}”
+              <div class="s4-soru">“${m.soru}”</div>
+            </div>
+          </div>
+          <div class="s4-ozet">
+            <div class="s4-ozet-kutu"><small>Başlangıç Gemisi</small><b>1 Korvet</b></div>
+            <div class="s4-ozet-kutu"><small>Kasa</small><b>450 Altın</b></div>
+            <div class="s4-ozet-kutu"><small>Cephanelik</small><b>150 Gülle</b></div>
+          </div>
+          <div class="s4-form">
+            <input class="s4-input js-ad" type="text" maxlength="18" value="${esc(kaptanAd)}" placeholder="Kaptan adını gir…">
+            <button class="s4-cta js-btn" ${d.hazir ? '' : 'disabled'}>${DUMEN_SVG}<span>${d.btn}</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="s4-alt-ray">
+        <span>${d.yazi}</span>
+        <div class="s4-ray"><div class="s4-dolgu" style="width:${yukleYuzde}%"></div></div>
+        <b style="color:#f3d896">%${yukleYuzde}</b>
+      </div>
+    </div>`;
+}
+
+function sablonEski() {
+  return `
+    <div class="eski-kart">
+      <div class="eski-govde">
+        <div class="eski-figur">
+          <div class="eski-figur-img"><img src="/yemin-ikon/amiral_rodrigo.webp" alt=""></div>
+          <div class="eski-plaka"><b>Amiral Rodrigo de Solis</b><small>Başkent Tersanesi Liman Reisi</small></div>
+        </div>
+        <div class="eski-sag">
+          <div>
+            <h1>PIRATES OF GOKTUGA</h1>
+            <div class="eski-balon">
+              <div class="konusan">⚓ Amiral Rodrigo konuşuyor:</div>
+              <p>“Yedi denizin hakimi <b>Goktuga Donanması</b> bir gecede battı; geriye yalnızca harabe limanlar ve suları paylaşan <b>2 acımasız korsan hanedanı</b> kaldı. Elinde tek bir korvet, <b>450 altın</b> ve <b>150 gülle</b> var. Bugün başladığın bu nokta, Unutulmuşların ve denizlere açılacak gemisi olmayan birkaç korsanın yeri… Yelken aç, filonu kur ve <b>GOKTUGA'nın kayıp tacını</b> geri al.”</p>
+              <div class="soru">“Önce adını söyle genç kaptan — sancağına ne yazalım?”</div>
+            </div>
+          </div>
+          <div>
+            <div class="eski-form">
+              <input value="${esc(kaptanAd)}" placeholder="Kaptan Adın (örn. Barbaros)">
+              <button>⚓ Denize Açıl</button>
+            </div>
+            <div class="eski-hz">
+              <div class="eski-hz-bar"><div></div></div>
+              <div class="eski-hz-tag"><span>✓ Gemi modelleri</span><span>✓ Ada haritaları</span><span>✓ Sesler</span><span>✓ Efektler (ekran kartı)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+const SECENEK_LISTE = [
+  { id:'1', ad:'1 · Fırtına Güvertesi', acik:'Koyu okyanus + antik pirinç + eriyen portre', rozet:'ÖNERİLEN', fn:sablon1 },
+  { id:'2', ad:'2 · Kaptanın Seyir Defteri', acik:'Eskitme parşömen korsan beratı + balmumu mühür', rozet:'KLASİK RPG', fn:sablon2 },
+  { id:'3', ad:'3 · Liman Ufku', acik:'Şeffaf sinematik iskele — 3D deniz arkada görünür', rozet:'FERAH AAA', fn:sablon3 },
+  { id:'4', ad:'4 · Demir Taç Sancağı', acik:'Obsidyen abanoz + şampanya altın + 3 ekipman kartı', rozet:'OYUN İKON DİLİ', fn:sablon4 }
+];
+
+const sahneTam = document.getElementById('sahne-tam');
+const sahneGrid = document.getElementById('sahne-grid');
+
+function ciz() {
+  if (gridMod) {
+    sahneTam.classList.add('gizli');
+    sahneGrid.classList.remove('gizli');
+    sahneGrid.innerHTML = SECENEK_LISTE.map(s => `
+      <div class="grid-kart">
+        <div class="grid-kart-ust">
+          <div><b>${s.ad}</b><small>${s.acik}</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="grid-rozet">${s.rozet}</span>
+            <button class="kb-btn" data-buyut="${s.id}">Tam Ekran</button>
+          </div>
+        </div>
+        <div class="grid-cerceve"><div class="grid-olcek">${s.fn()}</div></div>
+      </div>`).join('');
+  } else {
+    sahneGrid.classList.add('gizli');
+    sahneTam.classList.remove('gizli');
+    const sec = SECENEK_LISTE.find(x => x.id === aktifSec);
+    sahneTam.innerHTML = sec ? sec.fn() : sablonEski();
+  }
+
+  document.querySelectorAll('.js-ad').forEach(inp => {
+    inp.addEventListener('input', e => { kaptanAd = e.target.value; });
+  });
+  document.querySelectorAll('[data-buyut]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      aktifSec = btn.dataset.buyut;
+      gridMod = false;
+      aktifDugmeleriGuncelle();
+      ciz();
+    });
+  });
+}
+
+function aktifDugmeleriGuncelle() {
+  document.querySelectorAll('[data-sec]').forEach(b => b.classList.toggle('aktif', !gridMod && b.dataset.sec === aktifSec));
+  document.getElementById('btn-grid').classList.toggle('aktif', gridMod);
+  document.querySelectorAll('[data-ton]').forEach(b => b.classList.toggle('aktif', b.dataset.ton === aktifTon));
+}
+
+document.querySelectorAll('[data-sec]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    aktifSec = btn.dataset.sec;
+    gridMod = false;
+    aktifDugmeleriGuncelle();
+    ciz();
+  });
+});
+document.getElementById('btn-grid').addEventListener('click', () => {
+  gridMod = !gridMod;
+  aktifDugmeleriGuncelle();
+  ciz();
+});
+document.querySelectorAll('[data-ton]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    aktifTon = btn.dataset.ton;
+    aktifDugmeleriGuncelle();
+    ciz();
+  });
+});
+document.getElementById('btn-yukle-oynat').addEventListener('click', () => {
+  clearInterval(yukleTimer);
+  yukleYuzde = 0;
+  ciz();
+  yukleTimer = setInterval(() => {
+    yukleYuzde = Math.min(100, yukleYuzde + 6);
+    ciz();
+    if (yukleYuzde >= 100) clearInterval(yukleTimer);
+  }, 110);
+});
+
+ciz();
+</script>
+</body>
+</html>

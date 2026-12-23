@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruh Kristali HUD &amp; Ruh Ağacı Koyu Ada Boyutu Önizleme</title>
+<style>
+  :root {
+    --serif: "Cinzel", Georgia, "Times New Roman", serif;
+    --v1-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --yazi: #e8dcc4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #16102c 0%, #090912 52%, #05050a 100%);
+    color: #efe5cf;
+    font-family: var(--sans);
+    padding: 20px 22px 54px;
+  }
+  .kap { max-width: 1560px; margin: 0 auto; }
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    border-bottom: 1px solid rgba(166,130,68,.36); padding-bottom: 14px; margin-bottom: 22px;
+  }
+  h1 { margin: 0 0 5px; font: 700 22px/1.15 var(--v1-serif); color: #f6e0aa; letter-spacing: .5px; }
+  .alt { margin: 0; font-size: 13px; color: #b5a9c8; }
+  .bolum-baslik {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(166,130,68,.24);
+  }
+  .bolum-baslik h2 { margin: 0; font: 700 17px/1.2 var(--v1-serif); color: #ffe4a0; }
+  .kontroller { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    background: linear-gradient(180deg, #2d2116, #150f0a);
+    border: 1.5px solid #9d7b41; color: #f4dfaa;
+    padding: 6px 12px; border-radius: 4px; font: 600 12px/1 var(--sans);
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: #ffe291; color: #fff1c7; }
+  .btn.aktif {
+    background: linear-gradient(180deg, #4b2d7a, #241240);
+    border-color: #c288ff; color: #f4e6ff;
+    box-shadow: 0 0 12px rgba(160,92,255,.35);
+  }
+  .rozet {
+    display: inline-block; padding: 3px 8px; border-radius: 999px; font: 600 11px/1.1 var(--sans);
+    background: rgba(130,72,220,.22); border: 1px solid rgba(182,126,255,.45); color: #e2c4ff;
+  }
+  .rozet.oner { background: rgba(46,160,96,.2); border-color: rgba(94,224,148,.5); color: #b2ffd0; }
+  .rozet.uyari { background: rgba(210,72,56,.22); border-color: rgba(255,112,96,.55); color: #ffc2b8; }
+
+  /* ================= BÖLÜM 1: GERÇEK EKRAN ÜST ŞERİT ÖNİZLEMESİ ================= */
+  .hud-liste { display: flex; flex-direction: column; gap: 14px; }
+  .hud-kart {
+    background: rgba(14, 13, 24, .88);
+    border: 1px solid rgba(166,130,68,.32);
+    border-radius: 8px;
+    padding: 12px 14px 14px;
+  }
+  .hud-kart.onerili { border-color: rgba(168,116,255,.65); box-shadow: 0 0 22px rgba(126,64,218,.16); }
+  .hud-kart-ust {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .hud-kart-ust b { font: 700 14px/1.2 var(--v1-serif); color: #ffe5a6; }
+  .hud-kart-ust .acik { font-size: 12px; color: #bcb3cc; margin-left: 8px; }
+  .olcum { font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; }
+  .olcum.ok { color: #7ef2ad; }
+  .olcum.dar { color: #ffd47a; }
+  .olcum.hata { color: #ff7c7c; }
+
+  .ekran-sar {
+    overflow-x: auto;
+    border-radius: 6px;
+    border: 1px solid rgba(120,104,170,.28);
+    background: radial-gradient(circle at 22% 50%, #10193a 0%, #070b1e 55%, #040611 100%);
+  }
+  .ekran-serit {
+    position: relative;
+    height: 76px;
+    margin: 0 auto;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 380px 80px at 18% 75%, rgba(114,56,214,.18), transparent 70%),
+      radial-gradient(ellipse 460px 90px at 78% 70%, rgba(36,120,185,.14), transparent 70%),
+      linear-gradient(180deg, #070b1c 0%, #0b1330 100%);
+  }
+
+  /* Gerçek oyun HUD CSS'i (client/index.html birebir) */
+  .sim-ust { position: absolute; top: 12px; left: 14px; display: flex; align-items: center; z-index: 11; }
+  .aoe-bar {
+    display: inline-flex; align-items: center; padding: 0; gap: 0; overflow: hidden; border-radius: 3px;
+    background: repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),
+                linear-gradient(180deg,#2e2216 0%,#19120c 58%,#0e0a06 100%);
+    border: 2px solid #a68144; outline: 2px solid #090705;
+    box-shadow: 0 10px 26px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,228,162,.32);
+  }
+  .kp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 4px 9px 4px 5px; border: none; border-right: 1px solid rgba(166,129,68,.42);
+    background: linear-gradient(180deg,rgba(56,40,22,.82),rgba(24,16,9,.9)); color: #f4dea6;
+  }
+  .kp-btn img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,.92)); }
+  .kp-btn b { font: 700 10.5px/1 var(--v1-serif); color: #ffe49a; letter-spacing: .2px; }
+  .aoe-bolme { display: flex; align-items: center; gap: 5px; padding: 5px 6.5px; border-right: 1px solid rgba(166,129,68,.38); }
+  .aoe-bolme:last-child { border-right: none; }
+  .aoe-ikon {
+    width: 22px; height: 22px; border-radius: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 40% 35%,#3d2e1c,#140e08); border: 1px solid #9e7a40; box-shadow: inset 0 0 6px rgba(0,0,0,.85);
+  }
+  .aoe-ikon svg { width: 68%; height: 68%; display: block; }
+  .aoe-ikon img { width: 92%; height: 92%; object-fit: contain; display: block; filter: drop-shadow(0 0 4px rgba(176,92,255,.55)); }
+  .aoe-ikon.inci { background: radial-gradient(circle at 40% 35%,#1c3d4f,#09151d); border-color: #5eaec8; }
+  .aoe-ikon.ruh { background: radial-gradient(circle at 42% 35%,#33175c,#0b0619); border-color: #9e68e8; box-shadow: inset 0 0 6px rgba(0,0,0,.88), 0 0 7px rgba(154,84,255,.28); }
+  .aoe-etiket { font: 600 8.5px/1 var(--serif); color: #b8a07a; text-transform: uppercase; letter-spacing: .45px; display: block; margin-bottom: 2px; }
+  .aoe-deger { font: 700 13px/1 var(--serif); color: #ffe8a8; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; display: block; }
+  .aoe-deger.inci { color: #9ceeff; }
+  .aoe-deger.ruh { color: #dfb6ff; text-shadow: 0 0 8px rgba(162,88,255,.45), 0 1px 3px #000; }
+  .aoe-sv { display: flex; flex-direction: column; gap: 4px; min-width: 78px; }
+  .aoe-sv-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font: 700 11.5px/1 var(--serif); color: #f6dfaa; white-space: nowrap; }
+  .aoe-sv-ust small { font: 600 10px/1 var(--serif); color: #cbb58b; }
+  .xp-bar { width: 100%; height: 5px; border-radius: 1px; background: #090705; border: 1px solid #6e5530; overflow: hidden; display: block; }
+  .xp-dolgu { display: block; height: 100%; width: 62%; background: linear-gradient(90deg,#c9861f,#ffd866,#fff2b0); }
+
+  /* Seçenek H1: Sıkı Tek Satır (Mevcut yapı + Ruh Kristali tek satır) */
+  .mod-h1 .kp-btn { padding: 4px 6px 4px 4px; gap: 4px; }
+  .mod-h1 .kp-btn img { width: 26px; height: 26px; }
+  .mod-h1 .kp-btn b { font-size: 9.5px; }
+  .mod-h1 .aoe-bolme { padding: 4px 5.5px; gap: 4px; }
+  .mod-h1 .aoe-ikon { width: 20px; height: 20px; }
+  .mod-h1 .aoe-sv { min-width: 66px; }
+  .mod-h1 .aoe-sv-ust { font-size: 10.5px; gap: 4px; }
+  .mod-h1 .aoe-sv-ust small { font-size: 9px; }
+  .mod-h1 .aoe-etiket { font-size: 7.5px; letter-spacing: .15px; white-space: nowrap; }
+  .mod-h1 .aoe-deger { font-size: 12px; white-space: nowrap; }
+
+  /* Seçenek H2: Portre Sade (yazısız) + Ferah Tek Satır Ruh Kristali */
+  .mod-h2 .kp-btn { padding: 4px 6px; gap: 0; }
+  .mod-h2 .kp-btn b { display: none; }
+  .mod-h2 .aoe-bolme { padding: 4.5px 6.5px; gap: 5px; }
+  .mod-h2 .aoe-sv { min-width: 72px; }
+  .mod-h2 .aoe-etiket { font-size: 8px; letter-spacing: .2px; white-space: nowrap; }
+  .mod-h2 .aoe-deger { font-size: 12.5px; white-space: nowrap; }
+
+  /* Seçenek H3: Tek Satır Kompakt (İkon + Etiket + Değer yanyana / ince) */
+  .mod-h3 .kp-btn { padding: 3px 6px; gap: 0; }
+  .mod-h3 .kp-btn img { width: 26px; height: 26px; }
+  .mod-h3 .kp-btn b { display: none; }
+  .mod-h3 .aoe-bolme { padding: 6px 7px; gap: 5px; }
+  .mod-h3 .aoe-ikon { width: 20px; height: 20px; }
+  .mod-h3 .aoe-sv { min-width: 64px; }
+  .mod-h3 .aoe-tek { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .mod-h3 .aoe-tek .aoe-etiket { display: inline; margin: 0; font-size: 8.5px; letter-spacing: .2px; opacity: .9; }
+  .mod-h3 .aoe-tek .aoe-deger { display: inline; font-size: 12.5px; }
+
+  /* Orta Üst Menü (client/index.html ile aynı genişlik kuralları) */
+  .sim-menu { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15; --um-gen: 106px; }
+  .sim-menu.genis { --um-gen: 148px; }
+  .sim-menu.dar { --um-gen: 96px; }
+  .um-yan { position: absolute; top: 0; display: flex; gap: 2px; }
+  .um-yan.sol { right: calc(100% + 2px); }
+  .um-yan.sag { left: calc(100% + 2px); }
+  .um-btn, .mk-btn {
+    width: var(--um-gen); height: 42px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 4px;
+    font: 700 11px/1 var(--serif); color: #f0d79c; white-space: nowrap; overflow: hidden;
+    background: linear-gradient(180deg,#2c2014 0%,#19120b 58%,#0e0a06 100%);
+    border: 2px solid #a07c42; outline: 2px solid #080604;
+  }
+  .mk-btn { border-color: #c99e52; border-radius: 0 0 4px 4px; height: 44px; font-size: 12.5px; color: #ffe8a8; }
+  .um-yan.sol .um-btn:first-child { border-radius: 4px 0 0 4px; }
+  .um-yan.sag .um-btn:last-child { border-radius: 0 4px 4px 0; }
+
+  /* ================= BÖLÜM 2: RUH AĞACI KOYU 2x2 ADA BOYUTU ÖNİZLEME ================= */
+  .ada-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .ada-grid { grid-template-columns: 1fr; } }
+  .ada-kart {
+    background: rgba(11, 10, 22, .92);
+    border: 1.5px solid rgba(166,130,68,.35);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ada-kart.onerili { border-color: rgba(168,116,255,.72); box-shadow: 0 0 24px rgba(126,64,218,.18); }
+  .ada-kart-bas {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(36,24,58,.6), rgba(14,11,26,.85));
+    border-bottom: 1px solid rgba(166,130,68,.24);
+  }
+  .ada-kart-bas b { font: 700 14.5px/1.2 var(--v1-serif); color: #ffe5a6; }
+  .ada-kart-bas small { display: block; font-size: 11.5px; color: #b8aed0; margin-top: 2px; }
+  .sahne-kap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #040717;
+    overflow: hidden;
+  }
+  .sahne-kap canvas { width: 100%; height: 100%; display: block; }
+  .ada-kart-alt {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #c8bfd9;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    border-top: 1px solid rgba(166,130,68,.18);
+    background: rgba(9,8,18,.95);
+  }
+  .olcu-satir { display: flex; gap: 10px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+  .olcu-satir span { background: rgba(118,64,210,.15); border: 1px solid rgba(164,112,255,.28); padding: 2px 7px; border-radius: 4px; color: #e6d4ff; }
+  .slider-kutu {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+  }
+  .slider-kutu input[type="range"] { flex: 1; accent-color: #b46cff; }
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <div>
+      <h1>Ruh Kristali HUD &amp; Ruh Ağacı Koyu Ada Boyutu Önizlemesi</h1>
+      <p class="alt">Ana oyuna dokunmadan canlı karşılaştırma · Beğendiğin seçenekleri söylemen yeterli, doğrudan uygulayalım.</p>
+    </div>
+    <span class="rozet">Canlı İnteraktif Önizleme</span>
+  </header>
+
+  <!-- ==================== BÖLÜM 1: SOL ÜST HUD ==================== -->
+  <div class="bolum-baslik">
+    <h2>1. Sol Üst Ekonomi Barı — "Ruh Kristali" Yanyana Sığma Seçenekleri</h2>
+    <div class="kontroller">
+      <button class="btn" data-w="1440">1440px Ekran</button>
+      <button class="btn aktif" data-w="1512">1512px (MacBook)</button>
+      <button class="btn" data-w="1920">1920px (Geniş)</button>
+      <button class="btn" id="btn-bakiye">Büyük Bakiye Testi (1.250.000)</button>
+    </div>
+  </div>
+
+  <div class="hud-liste" id="hud-liste"></div>
+
+  <!-- ==================== BÖLÜM 2: RUH AĞACI KOYU ADA BOYUTLARI ==================== -->
+  <div class="bolum-baslik">
+    <h2>2. Ruh Ağacı Koyu — Ada Boyutu Karşılaştırması (Gerçek Görseller · 1200×1200m)</h2>
+    <div class="kontroller">
+      <button class="btn aktif" data-gor="harita">Tüm Harita (1200×1200m)</button>
+      <button class="btn" data-gor="yakin">Oyun Kamerası Yakın Bakış (Ana Ada + Gemi)</button>
+      <button class="btn" id="btn-maske">Kara Sınırını Göster / Gizle</button>
+    </div>
+  </div>
+
+  <div class="ada-grid">
+    <div class="ada-kart" data-oran="1.00">
+      <div class="ada-kart-bas">
+        <div>
+          <b>Mevcut (%100 · Şu Anki Hali)</b>
+          <small>Ana ada 375×239m · Haritanın büyük bölümünü dolduruyor</small>
+        </div>
+        <span class="rozet uyari">Referans</span>
+      </div>
+      <div class="sahne-kap"><canvas id="cv-0"></canvas></div>
+      <div class="ada-kart-alt"><div class="olcu-satir" id="olcu-0"></div></div>
+    </div>
+
+    <div class="ada-kart onerili" data-oran="0.72">
+      <div class="ada-kart-bas">
+        <div>
+          <b>Seçenek A · Dengeli (%72 · ~%28 Küçük)</b>
+          <small>Ana ada 270×172m · Map 1 ana limanla aynı dikey oran</small>
+        </div>
+        <span class="rozet oner">Önerim</span>
+      </div>
+      <div class="sahne-kap"><canvas id="cv-1"></canvas></div>
+      <div class="ada-kart-alt"><div class="olcu-satir" id="olcu-1"></div></div>
+    </div>
+
+    <div class="ada-kart" data-oran="0.62">
+      <div class="ada-kart-bas">
+        <div>
+          <b>Seçenek B · Ferah Deniz (%62 · ~%38 Küçük)</b>
+          <small>Ana ada 233×148m · Adalar arası geniş savaş &amp; manevra koridoru</small>
+        </div>
+        <span class="rozet">Geniş Deniz</span>
+      </div>
+      <div class="sahne-kap"><canvas id="cv-2"></canvas></div>
+      <div class="ada-kart-alt"><div class="olcu-satir" id="olcu-2"></div></div>
+    </div>
+
+    <div class="ada-kart" data-oran="custom">
+      <div class="ada-kart-bas">
+        <div>
+          <b>Seçenek C · Canlı Kaydırıcı (<span id="ozel-yuzde">%68</span>)</b>
+          <small>İstediğin oranı kaydırıp canlı gör, tam değeri söyle</small>
+        </div>
+        <span class="rozet">Özel Ölçek</span>
+      </div>
+      <div class="sahne-kap"><canvas id="cv-3"></canvas></div>
+      <div class="ada-kart-alt">
+        <div class="slider-kutu">
+          <span>%45</span>
+          <input type="range" id="ozel-slider" min="45" max="100" value="68" />
+          <span>%100</span>
+        </div>
+        <div class="olcu-satir" id="olcu-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== BÖLÜM 1: HUD ÖNİZLEME ====================
+let simGenislik = 1512;
+let buyukBakiye = false;
+
+const ALTIN_SVG = `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/><path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const INCI_SVG = `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/><ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/></svg>`;
+
+const HUD_SECENEKLER = [
+  {
+    id: 'mevcut',
+    ad: 'Mevcut (Referans)',
+    acik: 'Şu anki HUD: "Kristal" yazıyor',
+    rozet: '<span class="rozet uyari">Mevcut</span>',
+    sinif: '',
+    etiket: 'Kristal',
+    tekSatir: false
+  },
+  {
+    id: 'h1',
+    ad: 'Seçenek H1 · Sıkı Tek Satır "Ruh Kristali"',
+    acik: 'Kaptan yazısı kalır, tüm bölmeler hafif sıkılaşır, Ruh Kristali kırılmadan tek satırda oturur',
+    rozet: '<span class="rozet oner">Önerim</span>',
+    sinif: 'mod-h1',
+    onerili: true,
+    etiket: 'Ruh Kristali',
+    tekSatir: false
+  },
+  {
+    id: 'h2',
+    ad: 'Seçenek H2 · Portre Sade + Ferah "Ruh Kristali"',
+    acik: 'Sol Kaptan madalyonundaki "Kaptan" yazısı kalkar (sağ menüde zaten var) → ekstra ~42px nefes alanı',
+    rozet: '<span class="rozet">En Ferah</span>',
+    sinif: 'mod-h2',
+    etiket: 'Ruh Kristali',
+    tekSatir: false
+  },
+  {
+    id: 'h3',
+    ad: 'Seçenek H3 · İnce Tek Satır (Ad + Sayı Yanyana)',
+    acik: 'Üst/alt iki satır yerine her kaynakta [İkon · Sayı · Ad] yanyana, daha alçak bar',
+    rozet: '<span class="rozet">Alçak Bar</span>',
+    sinif: 'mod-h3',
+    etiket: 'Ruh Kristali',
+    tekSatir: true
+  }
+];
+
+function hudKartCiz() {
+  const liste = document.getElementById('hud-liste');
+  const altinVal = buyukBakiye ? '1.250.000' : '24.500';
+  const inciVal  = buyukBakiye ? '48.500' : '1.420';
+  const ruhVal   = buyukBakiye ? '12.400' : '185';
+  const rutbeVal = buyukBakiye ? 'Amiral' : 'Korsan';
+  const menuCls  = simGenislik >= 1726 ? 'genis' : simGenislik <= 1430 ? 'dar' : '';
+
+  liste.innerHTML = HUD_SECENEKLER.map(s => {
+    const icerik = s.tekSatir ? `
+      <div class="aoe-bolme"><div class="aoe-ikon">${ALTIN_SVG}</div><div class="aoe-tek"><span class="aoe-deger">${altinVal}</span><span class="aoe-etiket">Altın</span></div></div>
+      <div class="aoe-bolme"><div class="aoe-ikon inci">${INCI_SVG}</div><div class="aoe-tek"><span class="aoe-deger inci">${inciVal}</span><span class="aoe-etiket" style="color:#86c8de">İnci</span></div></div>
+      <div class="aoe-bolme"><div class="aoe-ikon ruh"><img src="/hud/ruh_kristali.webp" alt="Ruh Kristali"/></div><div class="aoe-tek"><span class="aoe-deger ruh">${ruhVal}</span><span class="aoe-etiket" style="color:#c294f2">${s.etiket}</span></div></div>
+    ` : `
+      <div class="aoe-bolme"><div class="aoe-ikon">${ALTIN_SVG}</div><div><span class="aoe-etiket">Altın</span><span class="aoe-deger">${altinVal}</span></div></div>
+      <div class="aoe-bolme"><div class="aoe-ikon inci">${INCI_SVG}</div><div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci">${inciVal}</span></div></div>
+      <div class="aoe-bolme"><div class="aoe-ikon ruh"><img src="/hud/ruh_kristali.webp" alt="Ruh Kristali"/></div><div><span class="aoe-etiket" style="color:#c294f2">${s.etiket}</span><span class="aoe-deger ruh">${ruhVal}</span></div></div>
+    `;
+    return `
+      <div class="hud-kart ${s.onerili ? 'onerili' : ''}">
+        <div class="hud-kart-ust">
+          <div><b>${s.ad}</b><span class="acik">${s.acik}</span></div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="olcum" id="olcum-${s.id}">Ölçülüyor...</span>
+            ${s.rozet}
+          </div>
+        </div>
+        <div class="ekran-sar">
+          <div class="ekran-serit" style="width:${simGenislik}px">
+            <div class="sim-ust ${s.sinif}">
+              <div class="aoe-bar" id="bar-${s.id}">
+                <div class="kp-btn">
+                  <img src="/yemin-ikon/deniz_kurdu.webp" alt="Kaptan"/>
+                  <b>Kaptan</b>
+                </div>
+                <div class="aoe-bolme">
+                  <div class="aoe-sv">
+                    <div class="aoe-sv-ust"><span>Sv.12</span><small>${rutbeVal}</small></div>
+                    <span class="xp-bar"><span class="xp-dolgu"></span></span>
+                  </div>
+                </div>
+                ${icerik}
+              </div>
+            </div>
+            <div class="sim-menu ${menuCls}" id="menu-${s.id}">
+              <div class="um-yan sol">
+                <div class="um-btn" id="sira-${s.id}">👑 Sıralama</div>
+                <div class="um-btn">🛡️ Filo</div>
+              </div>
+              <div class="mk-btn">⚖️ MARKET</div>
+              <div class="um-yan sag">
+                <div class="um-btn">⚓ Gemim</div>
+                <div class="um-btn">🧭 Kaptan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  requestAnimationFrame(() => {
+    for (const s of HUD_SECENEKLER) {
+      const bar = document.getElementById('bar-' + s.id);
+      const sira = document.getElementById('sira-' + s.id);
+      const el = document.getElementById('olcum-' + s.id);
+      if (!bar || !sira || !el) continue;
+      const br = bar.getBoundingClientRect();
+      const sr = sira.getBoundingClientRect();
+      const bosluk = Math.round(sr.left - br.right);
+      const gen = Math.round(br.width);
+      el.className = 'olcum ' + (bosluk < 6 ? 'hata' : bosluk < 24 ? 'dar' : 'ok');
+      el.textContent = bosluk < 0
+        ? `Bar: ${gen}px · ÇAKIŞMA (${bosluk}px)!`
+        : `Bar: ${gen}px · Sıralama'ya boşluk: +${bosluk}px`;
+    }
+  });
+}
+
+document.querySelectorAll('[data-w]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-w]').forEach(x => x.classList.remove('aktif'));
+    b.classList.add('aktif');
+    simGenislik = Number(b.dataset.w);
+    hudKartCiz();
+  });
+});
+document.getElementById('btn-bakiye').addEventListener('click', (e) => {
+  buyukBakiye = !buyukBakiye;
+  e.currentTarget.classList.toggle('aktif', buyukBakiye);
+  hudKartCiz();
+});
+hudKartCiz();
+
+// ==================== BÖLÜM 2: RUH AĞACI KOYU ADALAR ====================
+const RUH_ADALAR = [
+  { ad: 'Ana Kutsal Ağaç', x: 0,    z: -260, gen: 375, en: 1091, boy: 696, ayna: false, url: '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp' },
+  { ad: 'Tekil Ruh Ağacı', x: 295,  z: 5,    gen: 315, en: 1125, boy: 640, ayna: false, url: '/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp' },
+  { ad: 'Karanlık Kafatası', x: -295, z: 20, gen: 325, en: 1052, boy: 719, ayna: false, url: '/ruh-agaci-koyu/ada3_karanlik_kafatasi.webp' },
+  { ad: 'İkiz Salkım Koru', x: -225, z: 325, gen: 290, en: 1081, boy: 621, ayna: false, url: '/ruh-agaci-koyu/ada4_ikiz_salkim_koru.webp' },
+  { ad: 'Güneydoğu Salkım', x: 255,  z: 325, gen: 270, en: 1125, boy: 640, ayna: true,  url: '/ruh-agaci-koyu/ada2_tekil_ruh_agaci.webp' }
+];
+
+const resimler = {};
+let yuklenen = 0;
+let gorunum = 'harita';
+let maskeGoster = false;
+let ozelOran = 0.68;
+
+RUH_ADALAR.forEach(a => {
+  if (resimler[a.url]) return;
+  const img = new Image();
+  resimler[a.url] = img;
+  img.onload = () => { yuklenen++; tumAdalariCiz(); };
+  img.src = a.url;
+});
+
+function gemiCiz(ctx, px, py, uzunlukPx, aciRad, renk = '#7be6ff') {
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(aciRad);
+  const w = uzunlukPx * 0.36;
+  const l = uzunlukPx * 0.5;
+  // Gemi gövdesi (gerçek ~22m savaş kalyonu ölçeği)
+  ctx.fillStyle = '#151b32';
+  ctx.strokeStyle = renk;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(l, 0);
+  ctx.quadraticCurveTo(l * 0.4, w, -l * 0.85, w * 0.72);
+  ctx.lineTo(-l, 0);
+  ctx.lineTo(-l * 0.85, -w * 0.72);
+  ctx.quadraticCurveTo(l * 0.4, -w, l, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // Yelken
+  ctx.fillStyle = 'rgba(218, 240, 255, .86)';
+  ctx.fillRect(-l * 0.12, -w * 1.15, l * 0.24, w * 2.3);
+  ctx.restore();
+}
+
+function sahneCiz(canvasId, olcuId, oran) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const rect = cv.getBoundingClientRect();
+  const W = Math.max(320, Math.round(rect.width * dpr));
+  const H = Math.max(200, Math.round(rect.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+
+  ctx.save();
+  // Koyu çivit & imparator moru deniz (Deniz 4)
+  const grd = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.05, W * 0.5, H * 0.5, W * 0.75);
+  grd.addColorStop(0, '#0d1434');
+  grd.addColorStop(0.55, '#070b22');
+  grd.addColorStop(1, '#030510');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  // Kamera dönüşümü
+  let merX = 0, merZ = 15, spanM = 1280;
+  if (gorunum === 'yakin') {
+    // 55° · 270m oyun kamerası yakın kadrajı (Ana Kutsal Ağaç + liman önü)
+    merX = 0; merZ = -195; spanM = 500;
+  }
+  const olcek = Math.min(W, H * (gorunum === 'harita' ? 1.0 : 1.05)) / spanM;
+  const toX = (mx) => W * 0.5 + (mx - merX) * olcek;
+  const toY = (mz) => H * 0.5 + (mz - merZ) * olcek;
+
+  // Harita sınırı (1200x1200m) + ızgara
+  const sSol = toX(-600), sSag = toX(600), sUst = toY(-600), sAlt = toY(600);
+  ctx.strokeStyle = 'rgba(128, 96, 210, .12)';
+  ctx.lineWidth = 1;
+  for (let m = -600; m <= 600; m += 200) {
+    ctx.beginPath(); ctx.moveTo(toX(m), sUst); ctx.lineTo(toX(m), sAlt); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sSol, toY(m)); ctx.lineTo(sSag, toY(m)); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(164, 114, 255, .36)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(sSol, sUst, sSag - sSol, sAlt - sUst);
+
+  // Adalar
+  let toplamAlan = 0;
+  const metinler = [];
+  RUH_ADALAR.forEach((a, idx) => {
+    const genM = Math.round(a.gen * oran);
+    const boyM = Math.round(genM * (a.boy / a.en));
+    toplamAlan += genM * boyM * 0.56; // şeffaf köşeler hariç yaklaşık kara alanı
+    if (idx === 0) metinler.push(`Ana Ada: ${genM}×${boyM}m`);
+    if (idx === 1) metinler.push(`Yan Adalar: ${Math.round(270*oran)}–${Math.round(325*oran)}m`);
+
+    const px = toX(a.x);
+    const py = toY(a.z);
+    const pw = genM * olcek;
+    const ph = boyM * olcek;
+
+    // Su altı koyu mor ambient glow
+    const ag = ctx.createRadialGradient(px, py, pw * 0.1, px, py, pw * 0.62);
+    ag.addColorStop(0, 'rgba(104, 48, 198, .28)');
+    ag.addColorStop(1, 'rgba(104, 48, 198, 0)');
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.ellipse(px, py, pw * 0.6, ph * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+
+    const img = resimler[a.url];
+    if (img && img.complete && img.naturalWidth) {
+      ctx.save();
+      ctx.translate(px, py);
+      if (a.ayna) ctx.scale(-1, 1);
+      ctx.drawImage(img, -pw * 0.5, -ph * 0.5, pw, ph);
+      ctx.restore();
+    }
+
+    if (maskeGoster) {
+      ctx.strokeStyle = 'rgba(196, 134, 255, .65)';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+      ctx.setLineDash([]);
+    }
+  });
+
+  // Liman doğuş noktası ve gemi ölçek referansı (~24m savaş kalyonu)
+  const anaBoyM = (375 * oran) * (696 / 1091);
+  const dogusZ = -260 + anaBoyM * 0.5 + 32;
+  const gemiPx = Math.max(10, 24 * olcek);
+
+  // Oyuncu gemisi (liman önü)
+  gemiCiz(ctx, toX(-8), toY(dogusZ), gemiPx, -1.2, '#7ef0ff');
+  // Açık denizde 2 adet B1/A1 ruh gemisi ölçek referansı
+  gemiCiz(ctx, toX(120), toY(-100), gemiPx * 1.18, 0.5, '#c77dff');
+  gemiCiz(ctx, toX(-110), toY(145), gemiPx * 1.05, -0.4, '#4fd6ff');
+
+  // Ölçek notu (sol alt)
+  ctx.fillStyle = 'rgba(6, 7, 18, .78)';
+  ctx.fillRect(10 * dpr, H - 30 * dpr, 235 * dpr, 20 * dpr);
+  ctx.fillStyle = '#d9c6f8';
+  ctx.font = `${11 * dpr}px -apple-system, sans-serif`;
+  ctx.fillText(
+    gorunum === 'yakin'
+      ? 'Yakın Bakış · Turkuaz = Oyuncu Gemisi (~24m)'
+      : 'Tam Harita 1200×1200m · Turkuaz = Oyuncu',
+    16 * dpr, H - 16 * dpr
+  );
+
+  ctx.restore();
+
+  const kaplamaYuzde = Math.round((toplamAlan / (1200 * 1200)) * 100);
+  const acikDenizYuzde = 100 - kaplamaYuzde;
+  document.getElementById(olcuId).innerHTML = `
+    <span>${metinler[0]}</span>
+    <span>${metinler[1]}</span>
+    <span>Açık Deniz: ~%${acikDenizYuzde}</span>
+  `;
+}
+
+function tumAdalariCiz() {
+  sahneCiz('cv-0', 'olcu-0', 1.00);
+  sahneCiz('cv-1', 'olcu-1', 0.72);
+  sahneCiz('cv-2', 'olcu-2', 0.62);
+  sahneCiz('cv-3', 'olcu-3', ozelOran);
+}
+
+document.querySelectorAll('[data-gor]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-gor]').forEach(x => x.classList.remove('aktif'));
+    b.classList.add('aktif');
+    gorunum = b.dataset.gor;
+    tumAdalariCiz();
+  });
+});
+document.getElementById('btn-maske').addEventListener('click', (e) => {
+  maskeGoster = !maskeGoster;
+  e.currentTarget.classList.toggle('aktif', maskeGoster);
+  tumAdalariCiz();
+});
+document.getElementById('ozel-slider').addEventListener('input', (e) => {
+  const v = Number(e.target.value);
+  ozelOran = v / 100;
+  document.getElementById('ozel-yuzde').textContent = `%${v}`;
+  sahneCiz('cv-3', 'olcu-3', ozelOran);
+});
+window.addEventListener('resize', tumAdalariCiz);
+tumAdalariCiz();
+</script>
+</body>
+</html>

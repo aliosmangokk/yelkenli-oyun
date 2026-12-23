@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korsan Altın Sikke "Cash / Satın Alma" Sesi — 2×2 Canlı Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:20px 24px 48px;background:#080b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(28,74,96,.28),transparent 62%);
+  }
+  header{
+    max-width:1280px;margin:0 auto 14px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px}
+
+  .kontrol-bar{
+    max-width:1280px;margin:0 auto 16px;padding:11px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1d1610,#100c08);
+    border:1.5px solid #b8924e;box-shadow:0 10px 24px rgba(0,0,0,.72);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .aksiyon-btn{
+    cursor:pointer;padding:9px 16px;border-radius:4px;
+    font:700 13px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffd978,#d49b35);
+    border:1px solid #fff0be;box-shadow:0 6px 18px rgba(0,0,0,.6);
+  }
+  .aksiyon-btn.ikincil{
+    color:#ffe8b8;background:linear-gradient(180deg,#3a2916,#1d140a);border-color:#c99c4e;
+  }
+  .seviye-kutu{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--ui);color:#e4d3b3}
+  .seviye-kutu input{accent-color:#e8b44c;cursor:pointer}
+
+  /* 2x2 Mini Deniz & Tersane Sahnesi Izgarası */
+  .grid{
+    max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  }
+  @media (max-width:940px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:7px;overflow:hidden;
+    background:linear-gradient(180deg,#151c22,#0b1015);
+    border:1.5px solid rgba(188,152,88,.48);
+    box-shadow:0 16px 38px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;
+  }
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#241a11,#130d08);
+    border-bottom:1px solid rgba(196,154,82,.34);
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe39e}
+  .kart-ust span{
+    padding:3px 8px;border-radius:3px;font:700 11px/1 var(--ui);
+    background:rgba(255,204,92,.14);border:1px solid rgba(226,178,86,.45);color:#ffd97a;
+  }
+
+  .sahne{
+    position:relative;height:255px;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 62%,#19697c 0%,#0d4254 58%,#07232e 100%);
+    display:flex;flex-direction:column;justify-content:space-between;padding:14px;
+  }
+  .sahne::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(175deg,rgba(255,255,255,.03) 0 2px,transparent 2px 18px);
+    pointer-events:none;
+  }
+  .sahne img.gemi{
+    position:absolute;right:14px;top:46%;width:170px;height:170px;object-fit:contain;
+    transform:translateY(-50%);opacity:.88;pointer-events:none;
+    filter:drop-shadow(0 12px 16px rgba(0,0,0,.72));
+  }
+
+  /* Sol-Üst Mini AoE2 Bakiye Çubuğu */
+  .bakiye{
+    position:relative;z-index:2;align-self:flex-start;
+    display:inline-flex;align-items:center;gap:14px;padding:6px 13px;border-radius:4px;
+    background:linear-gradient(180deg,rgba(28,20,13,.94),rgba(13,9,6,.96));
+    border:1.5px solid #b58d4b;box-shadow:0 6px 16px rgba(0,0,0,.75);
+    font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums;
+    transition:transform .16s ease,border-color .2s;
+  }
+  .bakiye.parla{transform:scale(1.06);border-color:#ffe285}
+  .bk-altin{color:#ffe078}
+  .bk-inci{color:#86eeff}
+
+  /* V1 Tersane Satın Alma Satırı */
+  .tersane-satir{
+    position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 13px;border-radius:5px;
+    background:linear-gradient(180deg,rgba(32,23,15,.95),rgba(15,11,7,.97));
+    border:1.5px solid #a68044;box-shadow:0 10px 24px rgba(0,0,0,.82);
+  }
+  .ts-sol{display:flex;align-items:center;gap:11px}
+  .ts-ikon{
+    width:52px;height:52px;border-radius:4px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,#2c2115,#0c0906);
+    border:1.5px solid #c69c52;font-size:24px;
+  }
+  .ts-bilgi b{display:block;font:700 14px/1.2 var(--v1-serif);color:#ffe4a0}
+  .ts-bilgi small{font:600 12px/1.25 var(--ui);color:#cbbba0}
+  .satinal-btn{
+    cursor:pointer;padding:9px 15px;border-radius:4px;white-space:nowrap;
+    font:700 13px/1.1 var(--ui);font-variant-numeric:tabular-nums;
+    color:#1c1104;background:linear-gradient(180deg,#ffd978,#cc922e);
+    border:1px solid #fff1c2;box-shadow:0 4px 12px rgba(0,0,0,.65);
+    transition:transform .08s,filter .12s;
+  }
+  .satinal-btn:hover{filter:brightness(1.08)}
+  .satinal-btn:active{transform:scale(.96)}
+  .satinal-btn.inci{
+    color:#051b24;background:linear-gradient(180deg,#9cf2ff,#46b8d8);border-color:#dcFBFF;
+  }
+
+  .ucan-eksi{
+    position:absolute;left:24px;top:44px;z-index:5;pointer-events:none;
+    font:800 14px/1 var(--ui);font-variant-numeric:tabular-nums;color:#ffe078;
+    text-shadow:0 2px 4px #000;
+    animation:eksiUcus .95s ease-out forwards;
+  }
+  @keyframes eksiUcus{
+    0%{opacity:0;transform:translateY(6px) scale(.85)}
+    20%{opacity:1;transform:translateY(0) scale(1.05)}
+    100%{opacity:0;transform:translateY(-22px) scale(.96)}
+  }
+
+  .kart-not{
+    padding:9px 14px;font-size:12px;color:#c9bca3;background:#100d0a;
+    border-top:1px solid rgba(196,154,82,.2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🪙 Korsan Altın Sikke "Cash / Satın Alma" Sesi — 2×2 Canlı Karşılaştırma</h1>
+    <div class="alt">Orta ekrandaki "Demir Top / İnci Top" yazısı kaldırıldı · Aşağıdaki <b>Satın Al</b> butonlarına tıklayarak 4 gerçek altın sikke "Cash" sesini test edebilirsin.</div>
+  </div>
+</header>
+
+<div class="kontrol-bar">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="aksiyon-btn" id="btn-sirayla">▶ 4 Cash Sesini Sırayla Dinle (1 → 2 → 3 → 4)</button>
+    <button class="aksiyon-btn ikincil" id="btn-seri-test">⚡ Seri Alışveriş Testi (Üst Üste 4 Satın Alma)</button>
+  </div>
+  <label class="seviye-kutu">
+    Ses Seviyesi:
+    <input type="range" id="vol-slider" min="15" max="100" value="58">
+    <span id="vol-yazi">%58</span>
+  </label>
+</div>
+
+<div class="grid">
+  <!-- CASH 1 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Cash 1 · Korsan Veznedarı "Ka-Ching!" (Önerilen)</b>
+      <span>Net Çarpma + Hızlı Altın</span>
+    </div>
+    <div class="sahne" id="sahne-1">
+      <div class="bakiye" id="bak-1"><span class="bk-altin">🪙 <span data-altin>14.200</span> Altın</span><span class="bk-inci">💎 <span data-inci>240</span> İnci</span></div>
+      <img class="gemi" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+      <div class="tersane-satir">
+        <div class="ts-sol">
+          <div class="ts-ikon">💣</div>
+          <div class="ts-bilgi"><b>Altın Top</b><small>Hasar 2.60 · Menzil 90 m · %65 İsabet</small></div>
+        </div>
+        <button type="button" class="satinal-btn" data-cash="1" data-url="/test-ses/cash1_korsan_vezne.ogg" data-tur="altin" data-fiyat="1400">Satın Al (1.400 Altın)</button>
+      </div>
+    </div>
+    <div class="kart-not">İlk anda tek bir altın sikkenin teraziye keskin metal vuruşu ("Çing!") ve hemen arkasından kasaya kayan gerçek altın sikkeler. Tam korsan "Cash" tatmini.</div>
+  </div>
+
+  <!-- CASH 2 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Cash 2 · Antik Pirinç Terazi Çanı &amp; Bol Sikke</b>
+      <span>En Belirgin "Cash Register"</span>
+    </div>
+    <div class="sahne" id="sahne-2">
+      <div class="bakiye" id="bak-2"><span class="bk-altin">🪙 <span data-altin>14.200</span> Altın</span><span class="bk-inci">💎 <span data-inci>240</span> İnci</span></div>
+      <img class="gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="tersane-satir">
+        <div class="ts-sol">
+          <div class="ts-ikon">💎</div>
+          <div class="ts-bilgi"><b style="color:#8eeaff">★ İnci Top</b><small>Hasar 3.00 · Menzil 130 m · +%8 Zırh Delme</small></div>
+        </div>
+        <button type="button" class="satinal-btn inci" data-cash="2" data-url="/test-ses/cash2_terazi_cing_altin.ogg" data-tur="inci" data-fiyat="45">Satın Al (45 İnci)</button>
+      </div>
+    </div>
+    <div class="kart-not">Mandal tıkı + kısa pirinç terazi çınlaması + dökülen bol altın sikke ("Çing-şırrr!"). Büyük eşya/gemi/güverte alımında çok zengin hissettirir.</div>
+  </div>
+
+  <!-- CASH 3 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Cash 3 · Tok Tezgah Kesesi &amp; Ağır Dublon</b>
+      <span>Ağırbaşlı &amp; Tok</span>
+    </div>
+    <div class="sahne" id="sahne-3">
+      <div class="bakiye" id="bak-3"><span class="bk-altin">🪙 <span data-altin>14.200</span> Altın</span><span class="bk-inci">💎 <span data-inci>240</span> İnci</span></div>
+      <img class="gemi" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+      <div class="tersane-satir">
+        <div class="ts-sol">
+          <div class="ts-ikon">🛡️</div>
+          <div class="ts-bilgi"><b>Ahşap Güverte</b><small>+1 Sol / +1 Sağ Top · +%2 Can · 20 Batma</small></div>
+        </div>
+        <button type="button" class="satinal-btn" data-cash="3" data-url="/test-ses/cash3_tok_dublon_kese.ogg" data-tur="altin" data-fiyat="4500">Satın Al (4.500 Altın)</button>
+      </div>
+    </div>
+    <div class="kart-not">Tiz çınlama olmadan ahşap tezgaha bırakılan deri kese ve iki ağır dökme altın dublon şıkırtısı.</div>
+  </div>
+
+  <!-- CASH 4 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Cash 4 · Hızlı &amp; Kuru Seri Sikke (0.40 sn)</b>
+      <span>Seri Alım Dostu</span>
+    </div>
+    <div class="sahne" id="sahne-4">
+      <div class="bakiye" id="bak-4"><span class="bk-altin">🪙 <span data-altin>14.200</span> Altın</span><span class="bk-inci">💎 <span data-inci>240</span> İnci</span></div>
+      <img class="gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="tersane-satir">
+        <div class="ts-sol">
+          <div class="ts-ikon">🔥</div>
+          <div class="ts-bilgi"><b>Kara Barut Kesesi (×100)</b><small>Açıkken +%10 Barutlu Hasar &amp; kor efekt</small></div>
+        </div>
+        <button type="button" class="satinal-btn" data-cash="4" data-url="/test-ses/cash4_seri_kisa_sikke.ogg" data-tur="altin" data-fiyat="300">Satın Al (300 Altın)</button>
+      </div>
+    </div>
+    <div class="kart-not">Çok kısa ve net sikke geçişi ("Çık-şıng!"). Arka arkaya 15-20 top veya cephane alırken asla uğultu yapmaz.</div>
+  </div>
+</div>
+
+<script>
+  let sesSeviye = 0.58;
+  let sonSecilenUrl = '/test-ses/cash1_korsan_vezne.ogg';
+  const slider = document.getElementById('vol-slider');
+  const volYazi = document.getElementById('vol-yazi');
+
+  slider.addEventListener('input', () => {
+    sesSeviye = Number(slider.value) / 100;
+    volYazi.textContent = '%' + slider.value;
+  });
+
+  function cashCal(url) {
+    sonSecilenUrl = url;
+    const a = new Audio(url);
+    a.volume = sesSeviye;
+    a.play().catch(() => {});
+  }
+
+  function satinAlmaSimule(btn) {
+    const no = btn.dataset.cash;
+    const url = btn.dataset.url;
+    const tur = btn.dataset.tur;
+    const fiyat = Number(btn.dataset.fiyat) || 300;
+    cashCal(url);
+
+    const sahne = document.getElementById('sahne-' + no);
+    const bak = document.getElementById('bak-' + no);
+    const hedefSpan = bak.querySelector(tur === 'inci' ? '[data-inci]' : '[data-altin]');
+    let mevcut = Number(hedefSpan.textContent.replace(/\./g, '')) || 10000;
+    if (mevcut < fiyat) mevcut = tur === 'inci' ? 500 : 25000;
+    hedefSpan.textContent = (mevcut - fiyat).toLocaleString('tr-TR');
+
+    bak.classList.remove('parla');
+    void bak.offsetWidth;
+    bak.classList.add('parla');
+    setTimeout(() => bak.classList.remove('parla'), 240);
+
+    const ucan = document.createElement('div');
+    ucan.className = 'ucan-eksi';
+    ucan.style.color = tur === 'inci' ? '#86eeff' : '#ffe078';
+    ucan.textContent = (tur === 'inci' ? `−${fiyat} İnci` : `−${fiyat.toLocaleString('tr-TR')} Altın`) + ' · ✓ Alındı';
+    sahne.appendChild(ucan);
+    setTimeout(() => ucan.remove(), 980);
+  }
+
+  document.querySelectorAll('[data-cash]').forEach(btn => {
+    btn.addEventListener('click', () => satinAlmaSimule(btn));
+  });
+
+  document.getElementById('btn-sirayla').addEventListener('click', () => {
+    const butonlar = [...document.querySelectorAll('[data-cash]')];
+    butonlar.forEach((b, i) => setTimeout(() => satinAlmaSimule(b), i * 1050));
+  });
+
+  document.getElementById('btn-seri-test').addEventListener('click', () => {
+    for (let i = 0; i < 4; i++) {
+      setTimeout(() => cashCal(sonSecilenUrl), i * 210);
+    }
+  });
+</script>
+</body>
+</html>

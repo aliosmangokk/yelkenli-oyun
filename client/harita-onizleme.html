@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Harita Önizlemesi — Mevcut Tüm Mapler (7–8 Ada Planı)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --altin: #f2cf7e;
+      --altin-koyu: #9c7a3c;
+      --arka: #070b10;
+      --panel: rgba(14, 18, 24, 0.94);
+      --yazi: #eee4cc;
+      --soluk: #a9b4c2;
+      --turkuaz: #66e0ff;
+      --yesil: #6ce89c;
+      --turuncu: #ffb156;
+      --kirmizi: #ff6e6e;
+    }
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #101925 0%, #070b10 70%);
+      color: var(--yazi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Üst Kontrol Çubuğu */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 18px;
+      background: linear-gradient(180deg, rgba(16, 14, 11, 0.97), rgba(10, 12, 16, 0.95));
+      border-bottom: 1.5px solid var(--altin-koyu);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    .baslik-blok h1 {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      color: var(--altin);
+      letter-spacing: 0.3px;
+    }
+    .baslik-blok p {
+      font-size: 12px;
+      color: var(--soluk);
+      margin-top: 2px;
+    }
+
+    .kontroller {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid #594b33;
+      background: linear-gradient(180deg, #221d17, #141210);
+      color: #e4d5b4;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--altin); color: #fff; }
+    .btn.aktif {
+      border-color: #ffd36e;
+      background: linear-gradient(180deg, #5d3713, #2f1a08);
+      color: #fff5d8;
+      box-shadow: 0 0 12px rgba(255, 196, 74, 0.25);
+    }
+    .btn.hedef-btn.aktif {
+      border-color: #7ee8ff;
+      background: linear-gradient(180deg, #124658, #0b2630);
+      color: #e6fbff;
+      box-shadow: 0 0 12px rgba(102, 224, 255, 0.25);
+    }
+
+    /* 2x2 Izgara & Tekli Odak */
+    main {
+      padding: 14px 18px 28px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    #grid.odak {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 980px) {
+      #grid { grid-template-columns: 1fr; }
+    }
+
+    .harita-kart {
+      background: var(--panel);
+      border: 1.5px solid #493c28;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.16s;
+    }
+    .harita-kart:hover { border-color: #9e7e44; }
+    .harita-kart.gizli { display: none; }
+
+    .kart-ust {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(30, 24, 18, 0.95), rgba(16, 15, 14, 0.92));
+      border-bottom: 1px solid rgba(208, 169, 92, 0.28);
+    }
+    .kart-baslik h2 {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      color: var(--altin);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kart-baslik .kod {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      color: #a8d8eb;
+      background: rgba(102, 224, 255, 0.12);
+      border: 1px solid rgba(102, 224, 255, 0.3);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    .kart-baslik .alt {
+      font-size: 11.5px;
+      color: var(--soluk);
+      margin-top: 2px;
+    }
+
+    .kart-sag {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .rozet {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .rozet.fazla { color: #ffd48a; background: rgba(255, 177, 86, 0.14); border-color: rgba(255, 177, 86, 0.45); }
+    .rozet.eksik { color: #ffb3b3; background: rgba(255, 110, 110, 0.14); border-color: rgba(255, 110, 110, 0.45); }
+    .rozet.uygun { color: #9effc1; background: rgba(108, 232, 156, 0.14); border-color: rgba(108, 232, 156, 0.45); }
+
+    .tuval-sar {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 680px;
+      margin: 0 auto;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    .grid-odak .tuval-sar {
+      max-height: calc(100vh - 210px);
+    }
+    .harita-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Hover Bilgi Kutusu */
+    .ipucu {
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      display: none;
+      min-width: 190px;
+      max-width: 260px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(9, 12, 18, 0.94);
+      border: 1px solid var(--altin-koyu);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--yazi);
+    }
+    .ipucu b { color: var(--altin); display: block; margin-bottom: 2px; }
+    .ipucu .meta { color: var(--turkuaz); font-family: ui-monospace, monospace; font-size: 10.5px; }
+
+    /* Alt Ada Listesi */
+    .kart-alt {
+      padding: 9px 14px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(10, 13, 18, 0.85);
+    }
+    .hedef-not {
+      font-size: 11.5px;
+      color: #d6e4f2;
+      margin-bottom: 7px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      background: rgba(102, 224, 255, 0.08);
+      border-left: 3px solid var(--turkuaz);
+    }
+    .ada-cipler {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ada-cip {
+      font-size: 10.5px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #dfd6c1;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .ada-cip:hover { border-color: var(--altin); color: #fff; }
+    .ada-cip.liman { border-color: rgba(108, 232, 156, 0.55); color: #a7ffca; background: rgba(108, 232, 156, 0.09); }
+    .ada-cip.kucuk { border-style: dashed; border-color: rgba(255, 177, 86, 0.55); color: #ffd79e; }
+    .ada-cip.secili { border-color: #ffe07c; background: rgba(255, 200, 74, 0.22); color: #fff; }
+
+    /* Lejant */
+    .lejant {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(14, 18, 24, 0.78);
+      border: 1px solid rgba(208, 169, 92, 0.22);
+      font-size: 11.5px;
+      color: var(--soluk);
+    }
+    .lejant span { display: inline-flex; align-items: center; gap: 6px; }
+    .nokta { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="baslik-blok">
+      <h1>Mevcut Oyun Haritaları Önizlemesi</h1>
+      <p>Kaynak: <code>shared/haritalar.js</code> · Her harita 1200×1200m (x, z ∈ [−600, +600]) · Hedef: toplam 7–8 ada</p>
+    </div>
+    <div class="kontroller">
+      <button class="btn aktif" data-toggle="gorsel">Ada Görselleri</button>
+      <button class="btn aktif" data-toggle="daire">Çarpışma [x,z,r]</button>
+      <button class="btn aktif" data-toggle="etiket">Etiketler</button>
+      <button class="btn aktif" data-toggle="izgara">Izgara (200m)</button>
+      <button class="btn aktif" data-toggle="liman">Liman &amp; Geçit</button>
+      <button class="btn hedef-btn aktif" data-toggle="hedef">7–8 Ada Rehberi</button>
+      <button class="btn" id="btn-tumu">2×2 Tümü</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="lejant">
+      <span><i class="nokta" style="background:#6ce89c"></i> Ana Liman / Güvenli Alan</span>
+      <span><i class="nokta" style="background:#66e0ff"></i> Harita Geçidi (<code>buzGecidi</code>)</span>
+      <span><i class="nokta" style="background:transparent;border:2px solid #ffd36e"></i> Ana / Çekirdek Ada</span>
+      <span><i class="nokta" style="background:transparent;border:2px dashed #ff9c5a"></i> Küçük Kaya / 7–8 Ada Dışı Aday</span>
+      <span><i class="nokta" style="background:transparent;border:2px dashed #66e0ff"></i> Önerilen Yeni Ada Boşluğu (7–8'e tamamlama)</span>
+    </div>
+
+    <div id="grid"></div>
+  </main>
+
+  <script type="module">
+    import { HARITALAR, HARITA_SIRASI } from '../shared/haritalar.js';
+
+    const HARITA_ADLAR = {
+      map1: [
+        'Başkent Tersanesi',
+        'Obsidyen Boğaz',
+        'Kara Lotus (Güneş Piramidi)',
+        'Güney Altın Rasathane',
+        'El Dorado Şelalesi',
+        'Kutsal Turkuaz Cenote',
+        'İnka Kavisli Teras',
+        'Kızılbaşlar (Doğu Rasathane)',
+        'Kafatası Burnu (küçük)',
+        'Orman Şelale Kayası (küçük)',
+        'Bazalt Orman Sırtı (küçük)',
+        'Cangıl Falez Kayası (küçük)'
+      ],
+      map2: [
+        'Buzul Kraliyet Tersanesi',
+        'Karlı Kale & Fener',
+        'Kereste & Değirmen',
+        'Gözcü Hisarı & Balıkçı',
+        'Karlı Kış Pazarı',
+        'Buzul Zirve'
+      ],
+      map3: [
+        'Santorini Ana Liman',
+        'İkiz Yel Değirmeni (küçük)',
+        'Zeytinlik & Tapınak',
+        'Dev Değirmen Kayalığı (küçük)',
+        'Mavi Kubbeli Boğaz',
+        'Venedik Deniz Hisarı',
+        'Şapel Koyu (küçük)',
+        'Korsan Mağarası',
+        'Batık Amfitiyatro',
+        'Pharos Ateş Feneri (küçük)'
+      ],
+      ruh: [
+        'Kutsal Ağaç Koyu (Ana Liman)',
+        'Tekil Ruh Ağacı Falezi',
+        'Karanlık Kafatası Koyu',
+        'İkiz Salkım Koru',
+        'Güneydoğu Salkım Burnu'
+      ]
+    };
+
+    const DENIZ_STIL = {
+      map1: { ust: '#0c5c5d', orta: '#0a464b', alt: '#062f35', cizgi: 'rgba(130, 235, 220, 0.14)' },
+      map2: { ust: '#123e59', orta: '#0c2d45', alt: '#081e30', cizgi: 'rgba(170, 225, 255, 0.15)' },
+      map3: { ust: '#0d6f85', orta: '#0b5170', alt: '#073552', cizgi: 'rgba(145, 240, 255, 0.16)' },
+      ruh:  { ust: '#171738', orta: '#10102a', alt: '#09091c', cizgi: 'rgba(165, 140, 255, 0.15)' }
+    };
+
+    // 7–8 ada hedefine göre mevcut durum & görsel öneri slotları (oyun koduna dokunmadan)
+    const HEDEF_BILGI = {
+      map1: {
+        rozetSinif: 'uygun',
+        rozet: '8 ana + 4 kaya (12)',
+        not: 'Zaten 8 ana adası var. İsteğe bağlı olarak 4 küçük kaya (8–11) çıkarılıp sade 8 adalı yapıya inilebilir.',
+        kucukIndeksler: [8, 9, 10, 11],
+        onerilenSlotlar: []
+      },
+      map2: {
+        rozetSinif: 'eksik',
+        rozet: '6 ada → +1–2 lazım',
+        not: '7–8 ada için 1–2 yeni ada boşluğu: Güneybatı / Orta-Batı ile Güney açık denizi şu an boş.',
+        kucukIndeksler: [],
+        onerilenSlotlar: [
+          { x: -10, z: 45, r: 78, ad: 'Yeni Ada Adayı #7' },
+          { x: -18, z: 335, r: 72, ad: 'Yeni Ada Adayı #8' }
+        ]
+      },
+      map3: {
+        rozetSinif: 'fazla',
+        rozet: '10 ada → 2–3 fazla',
+        not: '6 ana ada + 4 küçük değirmen/fener adacığı var. 7–8 ada için en küçük 2–3 adacık (ör. #1, #3, #6, #9) birleştirilebilir veya azaltılabilir.',
+        kucukIndeksler: [1, 3, 6, 9],
+        onerilenSlotlar: []
+      },
+      ruh: {
+        rozetSinif: 'eksik',
+        rozet: '5 ada → +2–3 lazım',
+        not: '7–8 ada için en geniş boşluklar: Kuzeybatı, Kuzeydoğu ve Güney orta bölge.',
+        kucukIndeksler: [],
+        onerilenSlotlar: [
+          { x: -370, z: -290, r: 78, ad: 'Yeni Ada Adayı #6' },
+          { x: 375, z: -285, r: 76, ad: 'Yeni Ada Adayı #7' },
+          { x: 10, z: 255, r: 70, ad: 'Yeni Ada Adayı #8' }
+        ]
+      }
+    };
+
+    const ayar = {
+      gorsel: true,
+      daire: true,
+      etiket: true,
+      izgara: true,
+      liman: true,
+      hedef: true
+    };
+
+    let odakMap = null;
+    const grid = document.getElementById('grid');
+    const gorselOnbellek = new Map();
+    const kartVerileri = [];
+
+    function gorselGetir(url, yenidenCiz) {
+      if (gorselOnbellek.has(url)) return gorselOnbellek.get(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => yenidenCiz();
+      img.src = url;
+      gorselOnbellek.set(url, img);
+      return img;
+    }
+
+    function dunyaToPx(x, z, yarı, boyut) {
+      const p = 18;
+      const alan = boyut - p * 2;
+      return [
+        p + ((x + yarı) / (yarı * 2)) * alan,
+        p + ((z + yarı) / (yarı * 2)) * alan,
+        alan / (yarı * 2)
+      ];
+    }
+
+    function cizHarita(v) {
+      const { harita, canvas, hoverAda, seciliAda } = v;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const boyut = Math.max(240, Math.round(rect.width));
+      if (canvas.width !== Math.round(boyut * dpr) || canvas.height !== Math.round(boyut * dpr)) {
+        canvas.width = Math.round(boyut * dpr);
+        canvas.height = Math.round(boyut * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const stil = DENIZ_STIL[harita.id] || DENIZ_STIL.map1;
+      const grad = ctx.createRadialGradient(boyut * 0.5, boyut * 0.42, boyut * 0.08, boyut * 0.5, boyut * 0.5, boyut * 0.72);
+      grad.addColorStop(0, stil.ust);
+      grad.addColorStop(0.65, stil.orta);
+      grad.addColorStop(1, stil.alt);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, boyut, boyut);
+
+      const yarı = harita.yaricap || 600;
+      const [sx0, sz0, olcek] = dunyaToPx(-yarı, -yarı, yarı, boyut);
+      const alan = yarı * 2 * olcek;
+
+      // Dış 1200x1200 sınır
+      ctx.strokeStyle = 'rgba(242, 207, 126, 0.38)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sx0, sz0, alan, alan);
+
+      // 200m Izgara
+      if (ayar.izgara) {
+        ctx.lineWidth = 1;
+        for (let m = -600; m <= 600; m += 200) {
+          const [gx] = dunyaToPx(m, 0, yarı, boyut);
+          const [, gz] = dunyaToPx(0, m, yarı, boyut);
+          ctx.strokeStyle = m === 0 ? 'rgba(255, 255, 255, 0.22)' : stil.cizgi;
+          ctx.beginPath(); ctx.moveTo(gx, sz0); ctx.lineTo(gx, sz0 + alan); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx0, gz); ctx.lineTo(sx0 + alan, gz); ctx.stroke();
+          if (m !== -600 && m !== 600) {
+            ctx.fillStyle = 'rgba(220, 238, 250, 0.45)';
+            ctx.font = '10px ui-monospace, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(m), gx, sz0 + 11);
+            ctx.textAlign = 'left';
+            ctx.fillText(String(m), sx0 + 4, gz - 3);
+          }
+        }
+      }
+
+      // 7–8 ada hedef boşlukları
+      const hedef = HEDEF_BILGI[harita.id];
+      if (ayar.hedef && hedef.onerilenSlotlar.length) {
+        for (const s of hedef.onerilenSlotlar) {
+          const [px, py] = dunyaToPx(s.x, s.z, yarı, boyut);
+          const pr = s.r * olcek;
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(102, 224, 255, 0.85)';
+          ctx.fillStyle = 'rgba(102, 224, 255, 0.10)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#a8f0ff';
+          ctx.font = 'bold 10.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.ad, px, py + 3);
+          ctx.restore();
+        }
+      }
+
+      // Liman güvenli alan & geçiş
+      if (ayar.liman) {
+        if (harita.liman?.guvenli) {
+          const g = harita.liman.guvenli;
+          const [px, py] = dunyaToPx(g.x, g.z, yarı, boyut);
+          const pr = g.r * olcek;
+          ctx.save();
+          ctx.fillStyle = 'rgba(108, 232, 156, 0.16)';
+          ctx.strokeStyle = 'rgba(108, 232, 156, 0.85)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        if (harita.buzGecidi) {
+          const b = harita.buzGecidi;
+          const [px, py] = dunyaToPx(b.x, b.z, yarı, boyut);
+          const pr = b.r * olcek;
+          ctx.save();
+          ctx.fillStyle = 'rgba(102, 224, 255, 0.24)';
+          ctx.strokeStyle = '#66e0ff';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#d8f8ff';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('GEÇİT', px, py + 3);
+          ctx.restore();
+        }
+      }
+
+      // Adalar
+      harita.adalar.forEach((a, i) => {
+        const [x, z, r] = a;
+        const g = harita.adaGorsel[i];
+        const [px, py] = dunyaToPx(x, z, yarı, boyut);
+        const pr = r * olcek;
+        const kucuk = hedef.kucukIndeksler.includes(i);
+        const aktif = i === hoverAda || i === seciliAda;
+
+        // Gerçek görsel
+        if (ayar.gorsel && g?.url) {
+          const img = gorselGetir(g.url, () => cizHarita(v));
+          if (img.complete && img.naturalWidth > 0) {
+            const genislikPx = (g.genislik || r * 2.8) * olcek;
+            const oran = (g.boy && g.en) ? (g.boy / g.en) : (img.naturalHeight / img.naturalWidth);
+            const yukseklikPx = genislikPx * oran;
+            ctx.save();
+            ctx.translate(px, py);
+            if (g.ayna) ctx.scale(-1, 1);
+            ctx.globalAlpha = (ayar.hedef && kucuk) ? 0.58 : 0.96;
+            ctx.drawImage(img, -genislikPx / 2, -yukseklikPx / 2, genislikPx, yukseklikPx);
+            ctx.restore();
+          }
+        }
+
+        // Çarpışma dairesi
+        if (ayar.daire || aktif) {
+          ctx.save();
+          if (ayar.hedef && kucuk) {
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = aktif ? '#fff' : 'rgba(255, 165, 92, 0.9)';
+          } else {
+            ctx.strokeStyle = aktif ? '#fff' : (i === 0 ? 'rgba(108, 232, 156, 0.92)' : 'rgba(255, 211, 110, 0.72)');
+          }
+          ctx.lineWidth = aktif ? 2.5 : 1.4;
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          if (!ayar.gorsel) {
+            ctx.fillStyle = (ayar.hedef && kucuk) ? 'rgba(255, 165, 92, 0.16)' : (i === 0 ? 'rgba(108, 232, 156, 0.22)' : 'rgba(242, 207, 126, 0.16)');
+            ctx.fill();
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Etiket
+        if (ayar.etiket || aktif) {
+          const etiket = `#${i}`;
+          ctx.save();
+          ctx.fillStyle = aktif ? '#ffd36e' : 'rgba(10, 14, 20, 0.86)';
+          ctx.strokeStyle = (ayar.hedef && kucuk) ? '#ff9c5a' : (i === 0 ? '#6ce89c' : '#f2cf7e');
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(px, py, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = aktif ? '#1a1308' : '#fff5dc';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(etiket, px, py + 0.5);
+          ctx.restore();
+        }
+      });
+
+      // Başlangıç oku
+      if (ayar.liman && harita.liman?.baslangic) {
+        const b = harita.liman.baslangic;
+        const [px, py] = dunyaToPx(b.x, b.z, yarı, boyut);
+        ctx.save();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0c1c16';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function odakAyarla(yeniOdak) {
+      odakMap = yeniOdak;
+      grid.classList.toggle('odak', !!odakMap);
+      grid.classList.toggle('grid-odak', !!odakMap);
+      kartVerileri.forEach(v => {
+        const goster = !odakMap || odakMap === v.harita.id;
+        v.kart.classList.toggle('gizli', !goster);
+        v.odakBtn.textContent = odakMap === v.harita.id ? '2×2 Dön' : 'Büyüt';
+      });
+      requestAnimationFrame(() => kartVerileri.forEach(cizHarita));
+    }
+
+    // Kartları oluştur
+    for (const id of HARITA_SIRASI) {
+      const harita = HARITALAR[id];
+      const hedef = HEDEF_BILGI[id];
+      const kart = document.createElement('section');
+      kart.className = 'harita-kart';
+      kart.innerHTML = `
+        <div class="kart-ust">
+          <div class="kart-baslik">
+            <h2>${harita.ad} <span class="kod">${harita.id}</span></h2>
+            <div class="alt">${harita.altBaslik || ''} · Liman: ${harita.limanAd}</div>
+          </div>
+          <div class="kart-sag">
+            <span class="rozet ${hedef.rozetSinif}">${hedef.rozet}</span>
+            <button class="btn odak-btn">Büyüt</button>
+          </div>
+        </div>
+        <div class="tuval-sar">
+          <canvas class="harita-canvas"></canvas>
+          <div class="ipucu"></div>
+        </div>
+        <div class="kart-alt">
+          <div class="hedef-not"><b>7–8 Ada Durumu:</b> ${hedef.not}</div>
+          <div class="ada-cipler"></div>
+        </div>
+      `;
+      grid.appendChild(kart);
+
+      const canvas = kart.querySelector('canvas');
+      const ipucu = kart.querySelector('.ipucu');
+      const odakBtn = kart.querySelector('.odak-btn');
+      const ciplerEl = kart.querySelector('.ada-cipler');
+
+      const v = { harita, kart, canvas, ipucu, odakBtn, hoverAda: -1, seciliAda: -1, cipler: [] };
+      kartVerileri.push(v);
+
+      odakBtn.addEventListener('click', () => {
+        odakAyarla(odakMap === id ? null : id);
+      });
+
+      const adlar = HARITA_ADLAR[id] || [];
+      harita.adalar.forEach((a, i) => {
+        const cip = document.createElement('button');
+        cip.className = 'ada-cip' + (i === 0 ? ' liman' : '') + (hedef.kucukIndeksler.includes(i) ? ' kucuk' : '');
+        cip.textContent = `#${i} ${adlar[i] || 'Ada'}`;
+        cip.addEventListener('mouseenter', () => { v.hoverAda = i; cizHarita(v); });
+        cip.addEventListener('mouseleave', () => { v.hoverAda = -1; cizHarita(v); });
+        cip.addEventListener('click', () => {
+          v.seciliAda = v.seciliAda === i ? -1 : i;
+          v.cipler.forEach((c, idx) => c.classList.toggle('secili', idx === v.seciliAda));
+          cizHarita(v);
+        });
+        ciplerEl.appendChild(cip);
+        v.cipler.push(cip);
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const yarı = harita.yaricap || 600;
+        let bulunan = -1;
+        let minD = Infinity;
+        harita.adalar.forEach(([x, z, r], i) => {
+          const [px, py, olcek] = dunyaToPx(x, z, yarı, rect.width);
+          const d = Math.hypot(mx - px, my - py);
+          if (d <= Math.max(16, r * olcek) && d < minD) {
+            minD = d;
+            bulunan = i;
+          }
+        });
+        if (bulunan !== v.hoverAda) {
+          v.hoverAda = bulunan;
+          cizHarita(v);
+        }
+        if (bulunan >= 0) {
+          const [x, z, r] = harita.adalar[bulunan];
+          const g = harita.adaGorsel[bulunan];
+          ipucu.style.display = 'block';
+          ipucu.style.left = Math.min(rect.width - 210, mx + 14) + 'px';
+          ipucu.style.top = Math.min(rect.height - 86, my + 14) + 'px';
+          ipucu.innerHTML = `
+            <b>#${bulunan} ${adlar[bulunan] || 'Ada'}</b>
+            <div class="meta">x: ${x}, z: ${z}, r: ${r}m · görsel: ${g?.genislik || '?'}m</div>
+            <div>${hedef.kucukIndeksler.includes(bulunan) ? 'Küçük kaya / çıkarılabilir aday' : (bulunan === 0 ? 'Ana liman adası' : 'Ana ada')}</div>
+          `;
+        } else {
+          ipucu.style.display = 'none';
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        v.hoverAda = -1;
+        ipucu.style.display = 'none';
+        cizHarita(v);
+      });
+    }
+
+    // Üst düğmeler
+    document.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.toggle;
+        ayar[k] = !ayar[k];
+        btn.classList.toggle('aktif', ayar[k]);
+        kartVerileri.forEach(cizHarita);
+      });
+    });
+    document.getElementById('btn-tumu').addEventListener('click', () => odakAyarla(null));
+
+    window.addEventListener('resize', () => kartVerileri.forEach(cizHarita));
+    requestAnimationFrame(() => kartVerileri.forEach(cizHarita));
+  </script>
+</body>
+</html>

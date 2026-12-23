@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Batık İmparatorluk · 6 Adalı Harita &amp; Deniz Simülasyonu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap { width: 100%; height: 100%; overflow: hidden; background: #0f758a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #f3e8cf; }
+    #ust-bilgi {
+      position: fixed; top: 12px; left: 12px; z-index: 10; pointer-events: none;
+      background: rgba(14, 18, 24, 0.84); border: 1.5px solid rgba(208, 169, 92, 0.65);
+      border-radius: 6px; padding: 8px 13px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    #ust-bilgi h1 { font-family: Georgia, serif; font-size: 15px; color: #f5d88e; letter-spacing: 0.3px; }
+    #hud-stat { margin-top: 3px; font-size: 11.5px; color: #a7e4f5; }
+    #hud-kontrol { margin-top: 3px; font-size: 10.5px; color: #c7bba2; }
+
+    #minimap-kutu {
+      position: fixed; bottom: 14px; left: 14px; z-index: 10;
+      background: rgba(12, 18, 24, 0.88); border: 1.5px solid rgba(208, 169, 92, 0.7);
+      border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    #minimap { display: block; border-radius: 5px; cursor: pointer; }
+    #minimap-alt { font-size: 10px; text-align: center; color: #e2d3b0; margin-top: 4px; }
+
+    #panel {
+      position: fixed; top: 12px; right: 12px; width: 304px; max-height: calc(100vh - 24px); overflow-y: auto; z-index: 12;
+      display: flex; flex-direction: column; gap: 9px; padding: 12px;
+      background: linear-gradient(180deg, rgba(22, 18, 14, 0.92), rgba(11, 10, 9, 0.95));
+      border: 1.5px solid #9a7d4c; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      transition: transform 0.2s ease;
+    }
+    #panel.gizli { transform: translateX(328px); }
+    #panel h2 { font-family: Georgia, serif; font-size: 14px; color: #f4d68c; border-bottom: 1px solid rgba(208,169,92,0.3); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .bolum { display: flex; flex-direction: column; gap: 5px; padding-bottom: 8px; border-bottom: 1px solid rgba(208,169,92,0.18); }
+    .bolum:last-child { border-bottom: none; padding-bottom: 0; }
+    .etiket { font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #d1b884; display: flex; justify-content: space-between; }
+    .etiket span { color: #84e4ff; font-weight: 600; text-transform: none; }
+    .btn-grup { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .btn-grup.uc { grid-template-columns: repeat(3, 1fr); }
+    .btn {
+      padding: 6px 5px; border-radius: 4px; border: 1px solid #6e593c;
+      background: linear-gradient(180deg, #282017, #15110c); color: #e8d5ae;
+      font-size: 10.5px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.12s;
+    }
+    .btn:hover { border-color: #f2cf7c; color: #fff; }
+    .btn.aktif { border-color: #f5b947; background: linear-gradient(180deg, #6e3512, #381707); color: #fff4d2; }
+    .btn.liman { border-color: #b58d3d; color: #ffe7a8; }
+    input[type="range"] { width: 100%; accent-color: #e6b44c; cursor: pointer; }
+    #panel-ac {
+      position: fixed; top: 12px; right: 12px; z-index: 11; padding: 6px 10px;
+      border-radius: 4px; border: 1px solid #9a7d4c; background: rgba(18,15,12,0.9);
+      color: #f4d68c; font-size: 11px; font-weight: 700; cursor: pointer; display: none;
+    }
+    #panel-ac.goster { display: block; }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+
+  <div id="ust-bilgi">
+    <h1>6 Adalı Tropikal Takımada · Canlı Deniz (deniz.js)</h1>
+    <div id="hud-stat">Yükleniyor...</div>
+    <div id="hud-kontrol">Elit Gemi (Sv.1 · Float SV.3): <b>W/A/S/D</b> veya <b>Sağ Tık</b> · Zoom: <b>Tekerlek</b> · Miniharita tıkla ışınlan · <b>[H]</b></div>
+  </div>
+
+  <div id="minimap-kutu">
+    <canvas id="minimap" width="186" height="186"></canvas>
+    <div id="minimap-alt">Altın: 3 Ana Liman · Yeşil: 3 Boğaz Adası</div>
+  </div>
+
+  <button id="panel-ac">Paneli Aç [H]</button>
+
+  <aside id="panel">
+    <h2>Harita Simülasyonu <button class="btn" id="panel-kapat" style="padding:3px 7px;font-size:10px">Gizle [H]</button></h2>
+
+    <div class="bolum">
+      <div class="etiket">Demir Taç Başkent (4K &amp; Arşiv)</div>
+      <div class="btn-grup" id="grp-baskent">
+        <button class="btn aktif" data-bk="v3b_4k">V3-B · 4K (3423px)</button>
+        <button class="btn" data-bk="v3b">V3-B · 720p (1216px)</button>
+        <button class="btn" data-bk="v3a">V3-A (Arşiv)</button>
+        <button class="btn" data-bk="v2b">V2-B Surlu (Arşiv)</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Harita Modu</div>
+      <div class="btn-grup" id="grp-sahne">
+        <button class="btn aktif" data-sahne="tam_harita">Tam Harita (6 Ada)</button>
+        <button class="btn" data-sahne="bogaz">Boğaz (2 Liman)</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Hızlı Işınlan (3 Liman + 3 Ada)</div>
+      <div class="btn-grup uc" id="grp-isinlan">
+        <button class="btn liman" data-hedef="liman1">⚓ Liman 1</button>
+        <button class="btn liman" data-hedef="liman2">⚓ Liman 2</button>
+        <button class="btn liman" data-hedef="liman3">⚓ Liman 3</button>
+        <button class="btn" data-hedef="ada4">⛰ İkiz Zirve</button>
+        <button class="btn" data-hedef="ada5">🌴 Zümrüt Koy</button>
+        <button class="btn" data-hedef="ada6">🌾 Değirmen</button>
+      </div>
+      <div class="btn-grup" style="margin-top:3px">
+        <button class="btn" id="btn-orta">🌊 Orta PvP Denizi</button>
+        <button class="btn" id="btn-kusbakisi">🗺️ Geniş Kuşbakışı</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Kilitli Kıyı &amp; Ölçek Ayarı</div>
+      <div class="etiket" style="margin-top:2px">Liman Ölçeği <span id="v-olcek">250 m</span></div>
+      <input type="range" id="r-olcek" min="180" max="560" step="10" value="250" />
+
+      <div class="etiket">Kıyı Sığlık Payı (MPAY) <span id="v-mpay">0.60</span></div>
+      <input type="range" id="r-mpay" min="0.20" max="0.64" step="0.02" value="0.60" />
+
+      <div class="etiket">Sığlık Bulanıklık <span id="v-blur">6 px</span></div>
+      <input type="range" id="r-blur" min="4" max="28" step="2" value="6" />
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Ufuk Sisi</div>
+      <div class="btn-grup" id="grp-sis">
+        <button class="btn aktif" data-sis="acik">Açık (Canlı Oyun)</button>
+        <button class="btn" data-sis="kapali">Kapalı (Tüm Harita)</button>
+      </div>
+    </div>
+
+    <div class="bolum">
+      <div class="etiket">Elit Gemi · Yelken Float</div>
+      <div class="btn-grup uc" id="grp-float">
+        <button class="btn aktif" data-float="0.04">SV.3 (0.04)</button>
+        <button class="btn" data-float="0.22">SV.2 (0.22)</button>
+        <button class="btn" data-float="0.44">SV.1 (0.44)</button>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/adaDenizTest.js"></script>
+</body>
+</html>

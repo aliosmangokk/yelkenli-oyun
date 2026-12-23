@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alt Bar, Dümen & Çevresi — Fırtına Güvertesi Önizleme (4 Seçenek)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --v2-bg0: #050d13;
+    --v2-bg1: #08151d;
+    --v2-bg2: #0d202c;
+    --v2-bg3: #132d3d;
+    --v2-panel: linear-gradient(155deg, #0b1c26 0%, #07131a 56%, #050d13 100%);
+    --v2-bar: linear-gradient(180deg, #0f222e 0%, #08141c 100%);
+    --v2-brass-dim: rgba(212, 174, 104, .22);
+    --v2-brass: rgba(212, 174, 104, .46);
+    --v2-brass-mid: rgba(212, 174, 104, .66);
+    --v2-brass-hi: #e8c67c;
+    --v2-gold: #f5db98;
+    --v2-gold-dim: #b89a64;
+    --v2-ink: #ece3d2;
+    --v2-ink-dim: #9ab0ba;
+    --v2-pearl: #7ee4ff;
+    --v2-ok: #72dba8;
+    --v2-danger: #e86f5e;
+    --serif: "Cinzel", Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #040a0f;
+    color: var(--v2-ink);
+    font: 500 13px/1.45 var(--ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 18px 22px 48px;
+    background-image:
+      radial-gradient(ellipse 70% 35% at 50% 0%, rgba(20, 68, 88, .32), transparent 70%),
+      linear-gradient(180deg, #050d13 0%, #03080c 100%);
+  }
+
+  /* ---- Üst Başlık & Kontrol Çubuğu ---- */
+  .ust-wrap {
+    max-width: 1460px;
+    margin: 0 auto 14px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 234, 184, .15);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ust-sol h1 {
+    margin: 0 0 3px;
+    font: 700 18px/1.15 var(--serif);
+    letter-spacing: .8px;
+    color: var(--v2-gold);
+  }
+  .ust-sol p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--v2-ink-dim);
+  }
+  .kontrol-btnlar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .k-btn {
+    cursor: pointer;
+    padding: 8px 13px;
+    border-radius: 5px;
+    font: 700 12px/1 var(--ui);
+    color: var(--v2-ink);
+    background: var(--v2-bar);
+    border: 1px solid var(--v2-brass);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 234, 184, .12);
+    transition: transform .12s, border-color .15s, background .15s, color .15s;
+  }
+  .k-btn:hover {
+    border-color: var(--v2-brass-hi);
+    color: var(--v2-gold);
+    transform: translateY(-1px);
+  }
+  .k-btn.aktif {
+    background: linear-gradient(180deg, #1b3c4f 0%, #0e222e 100%);
+    border-color: var(--v2-brass-hi);
+    color: #fff3cf;
+    box-shadow: 0 0 14px rgba(232, 198, 124, .28), inset 0 1px 0 rgba(255, 240, 196, .28);
+  }
+  .k-btn.kirmizi.aktif {
+    background: linear-gradient(180deg, #7e2220, #481010);
+    border-color: #ff8c78;
+    color: #ffe8e2;
+  }
+  .k-btn.yesil.aktif {
+    background: linear-gradient(180deg, #164f3b, #0a291e);
+    border-color: #72dba8;
+    color: #d6ffea;
+  }
+  .k-btn.turkuaz.aktif {
+    background: linear-gradient(180deg, #144960, #092634);
+    border-color: #7ee4ff;
+    color: #dff8ff;
+  }
+
+  /* ---- Mevcut Hali Kıyaslama Bandı (İsteğe Bağlı Aç/Kapa) ---- */
+  #mevcut-kutu {
+    max-width: 1460px;
+    margin: 0 auto 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(232, 111, 94, .45);
+    background: #081219;
+    display: none;
+  }
+  #mevcut-kutu.acik { display: block; }
+  .mevcut-baslik {
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(110, 32, 26, .4), rgba(14, 18, 24, .95));
+    border-bottom: 1px solid rgba(232, 111, 94, .32);
+    font-size: 12px;
+  }
+  .mevcut-baslik b { font: 700 13px/1 var(--serif); color: #ffbfb5; letter-spacing: .5px; }
+  .mevcut-sahne {
+    position: relative;
+    height: 225px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 14px;
+    background:
+      radial-gradient(ellipse 68% 72% at 50% 42%, #1d7084 0%, #0f4b5e 52%, #072633 100%);
+  }
+
+  /* ---- 2x2 Seçenek Izgarası ---- */
+  .grid {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 1240px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .kart {
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .78), inset 0 1px 0 rgba(255, 234, 184, .14);
+    display: flex;
+    flex-direction: column;
+  }
+  .kart.onerilen {
+    border-color: var(--v2-brass-hi);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, .82), 0 0 22px rgba(232, 198, 124, .14), inset 0 1px 0 rgba(255, 238, 192, .22);
+  }
+  .kart-ust {
+    padding: 11px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(180deg, #102330, #08151d);
+    border-bottom: 1px solid var(--v2-brass-dim);
+  }
+  .kart-baslik-grup {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .kart-harf {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 800 13px/1 var(--serif);
+    color: var(--v2-gold);
+    background: linear-gradient(180deg, #1b384a, #0b1c26);
+    border: 1px solid var(--v2-brass-hi);
+  }
+  .kart-ust h2 {
+    margin: 0;
+    font: 700 14.5px/1.15 var(--serif);
+    letter-spacing: .5px;
+    color: var(--v2-gold);
+  }
+  .rozet-oneri {
+    padding: 3px 7px;
+    border-radius: 3px;
+    font: 700 10px/1 var(--ui);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #fff3cf;
+    background: linear-gradient(180deg, #8b2824, #521413);
+    border: 1px solid var(--v2-brass-hi);
+  }
+  .kart-not {
+    padding: 10px 15px;
+    font-size: 12px;
+    color: var(--v2-ink-dim);
+    background: rgba(5, 13, 19, .92);
+    border-top: 1px solid var(--v2-brass-dim);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .kart-not b { color: var(--v2-ink); font-weight: 600; }
+
+  /* ---- Mini Deniz Sahnesi (Gerçek Oyun Turkuaz Denizi + Gemi) ---- */
+  .sahne {
+    position: relative;
+    height: 310px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 16px;
+    background:
+      radial-gradient(ellipse 66% 62% at 50% 34%, #26899d 0%, #156277 45%, #0c3d4f 78%, #072431 100%);
+  }
+  .sahne::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 40% 24% at 32% 28%, rgba(130, 232, 240, .2), transparent 70%),
+      radial-gradient(ellipse 35% 20% at 72% 22%, rgba(255, 224, 168, .12), transparent 68%),
+      repeating-linear-gradient(174deg, rgba(255, 255, 255, .04) 0 1.5px, transparent 1.5px 22px),
+      repeating-linear-gradient(184deg, rgba(126, 228, 255, .03) 0 1px, transparent 1px 16px);
+  }
+  .sahne::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(4, 14, 20, .18) 0%, transparent 25%, transparent 62%, rgba(4, 12, 18, .48) 100%);
+  }
+  .sahne-gemi {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 170px;
+    height: 170px;
+    object-fit: contain;
+    transform: translateX(-50%);
+    opacity: .92;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .58));
+    pointer-events: none;
+    transition: transform .6s cubic-bezier(.22, .85, .32, 1);
+  }
+  .sahne.donuyor .sahne-gemi {
+    transform: translateX(-50%) rotate(11deg) scale(1.03);
+  }
+  .sahne-olcek {
+    position: relative;
+    z-index: 5;
+    transform: scale(.93);
+    transform-origin: bottom center;
+  }
+  @media (max-width: 1380px) {
+    .sahne-olcek { transform: scale(.86); }
+  }
+  @media (max-width: 1240px) {
+    .sahne-olcek { transform: scale(.96); }
+  }
+
+  /* ============================================================================
+     ORTAK OYUN SLOTLARI & CAN BARI (GERÇEK OYUN CSS'İ)
+     ============================================================================ */
+  .hud-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Oyuncu Can Barı */
+  .can-hud {
+    position: relative;
+    width: 552px;
+    padding: 6px 12px 7px;
+    border-radius: 7px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 234, 184, .14);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .durum-kritik .can-hud {
+    border-color: var(--v2-danger);
+    box-shadow: 0 0 18px rgba(232, 111, 94, .46), 0 8px 22px rgba(0, 0, 0, .75);
+  }
+  .aaa-bar-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font: 800 12px/1.1 var(--ui);
+    letter-spacing: .6px;
+    color: #fff4d2;
+    text-shadow: 0 1px 3px #000;
+  }
+  .aaa-bar-ust .kaptan-ad {
+    font: 700 11.5px/1.1 var(--serif);
+    letter-spacing: .9px;
+    color: var(--v2-gold);
+  }
+  .aaa-durum {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .2px;
+  }
+  .aaa-rozet {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font: 700 9px/1 var(--serif);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    display: none;
+  }
+  .aaa-rozet.barut {
+    background: linear-gradient(180deg, rgba(148, 58, 14, .65), rgba(68, 22, 6, .78));
+    border: 1px solid #ffad48;
+    color: #ffe6b2;
+  }
+  .aaa-rozet.tamir {
+    background: rgba(24, 118, 76, .42);
+    border: 1px solid #6effb8;
+    color: #c2ffe0;
+  }
+  .durum-savas .aaa-rozet.barut,
+  .durum-tamir .aaa-rozet.tamir {
+    display: inline-block;
+  }
+  .aaa-oluk {
+    position: relative;
+    height: 11px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--v2-bg0);
+    border: 1px solid var(--v2-brass-dim);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .92);
+  }
+  .aaa-iz {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 84%;
+    background: linear-gradient(180deg, #fffbe6 0%, #ffd85a 46%, #ff8c24 100%);
+    transition: width .45s ease-out;
+  }
+  .aaa-dolgu {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 84%;
+    background: linear-gradient(180deg, #70f0ae 0%, #26b574 42%, #14754b 85%, #0b472d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+    transition: width .22s ease-out, background .2s;
+  }
+  .durum-savas .aaa-iz { width: 78%; }
+  .durum-savas .aaa-dolgu {
+    width: 62%;
+    background: linear-gradient(180deg, #ffe080 0%, #e09f28 44%, #9a5f12 86%, #5c3508 100%);
+  }
+  .durum-kritik .aaa-iz { width: 34%; }
+  .durum-kritik .aaa-dolgu {
+    width: 22%;
+    background: linear-gradient(180deg, #ff8a75 0%, #dc3528 42%, #8f1812 86%, #4d0a07 100%);
+  }
+  .durum-tamir .aaa-iz { width: 72%; }
+  .durum-tamir .aaa-dolgu { width: 72%; }
+  .aaa-parilti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 48%);
+  }
+  .aaa-segmentler {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(20% - 1.5px), rgba(5, 11, 16, .75) calc(20% - 1.5px), rgba(5, 11, 16, .75) 20%);
+  }
+  .aaa-alt-serit {
+    position: relative;
+    height: 3px;
+    margin-top: 3px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--v2-bg0);
+    border: 1px solid var(--v2-brass-dim);
+  }
+  .aaa-alt-dolgu {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    background: linear-gradient(90deg, #4df0a4, #a8ffd8, #28b874);
+    transition: width .3s ease;
+  }
+  .durum-tamir .aaa-alt-dolgu { width: 68%; }
+
+  /* 8'li Alt Bar Slotları */
+  .alt-slotlar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    z-index: 3;
+  }
+  .alt-kutu {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    background: radial-gradient(circle at 50% 38%, #132836 0%, #09151e 62%, #050c12 100%);
+    border: 1px solid var(--v2-brass);
+    box-shadow: inset 0 1px 0 rgba(255, 234, 184, .12), 0 6px 14px rgba(0, 0, 0, .7);
+    transition: transform .13s cubic-bezier(.2, .9, .3, 1), border-color .15s, box-shadow .15s;
+  }
+  .alt-kutu::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(4, 10, 15, .36) 0%, rgba(4, 10, 15, 0) 28%, rgba(4, 10, 15, 0) 62%, rgba(4, 10, 15, .84) 100%);
+    box-shadow: inset 0 0 0 1px rgba(232, 198, 124, .1);
+  }
+  .alt-kutu:hover {
+    border-color: var(--v2-brass-hi);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .82), 0 0 12px rgba(232, 198, 124, .28);
+  }
+  .alt-kutu.secili {
+    border-color: var(--v2-brass-hi);
+    box-shadow: 0 0 15px rgba(232, 198, 124, .42), inset 0 0 0 1px rgba(255, 235, 175, .45);
+  }
+  .alt-kutu.bos {
+    cursor: default;
+    background: radial-gradient(circle at 50% 48%, #0b1821 0%, #061016 70%, #040a0f 100%);
+    border-color: rgba(212, 174, 104, .22);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .85);
+  }
+  .alt-kutu.bos:hover { transform: none; border-color: rgba(212, 174, 104, .28); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .85); }
+  .alt-kutu img.alt-resim {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter .18s, transform .18s;
+  }
+  .alt-kutu.barut img.alt-resim { filter: saturate(.5) brightness(.75); }
+  .durum-savas .alt-kutu.barut,
+  .alt-kutu.barut.barut-acik {
+    border-color: #ffbe48;
+    box-shadow: 0 0 18px rgba(255, 152, 44, .52), inset 0 0 12px rgba(255, 146, 44, .32);
+  }
+  .durum-savas .alt-kutu.barut img.alt-resim,
+  .alt-kutu.barut.barut-acik img.alt-resim { filter: saturate(1.12) brightness(1.08); }
+  .durum-tamir .alt-kutu.tamir,
+  .alt-kutu.tamir.aktif {
+    border-color: #6effb8;
+    box-shadow: 0 0 18px rgba(78, 240, 164, .62), inset 0 0 12px rgba(78, 240, 164, .32);
+  }
+  .alt-kutu svg.slot-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 9px 11px 17px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .95));
+  }
+  .alt-no {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 13, 19, .92);
+    border: 1px solid var(--v2-brass);
+    font: 700 9.5px/1 var(--serif);
+    color: var(--v2-gold);
+    z-index: 5;
+  }
+  .alt-yukari-ok {
+    position: absolute;
+    left: 5px;
+    top: 4px;
+    z-index: 5;
+    font: 700 8px/1 sans-serif;
+    color: var(--v2-brass-hi);
+    text-shadow: 0 1px 2px #000;
+  }
+  .alt-stok {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(5, 13, 19, .92);
+    border: 1px solid var(--v2-brass);
+    font: 800 9px/1.1 var(--ui);
+    color: var(--v2-gold);
+    z-index: 5;
+    font-variant-numeric: tabular-nums;
+  }
+  .alt-etiket {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 3px;
+    text-align: center;
+    font: 700 8.5px/1 var(--serif);
+    letter-spacing: .5px;
+    color: #f5e6c4;
+    text-transform: uppercase;
+    text-shadow: 0 1px 2px #000, 0 0 5px #000;
+    z-index: 5;
+  }
+  .alt-xp-oluk {
+    position: relative;
+    height: 5px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--v2-bg0);
+    border: 1px solid var(--v2-brass-dim);
+  }
+  .alt-xp-dolgu {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 64%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #9b6f2b 0%, #f2d184 100%);
+  }
+
+  /* L-Köşe Fırtına Güvertesi İmzası */
+  .fg-kose {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    z-index: 6;
+    opacity: .82;
+  }
+  .fg-kose.tl { top: 4px; left: 4px; border-top: 1.5px solid var(--v2-brass-hi); border-left: 1.5px solid var(--v2-brass-hi); }
+  .fg-kose.tr { top: 4px; right: 4px; border-top: 1.5px solid var(--v2-brass-hi); border-right: 1.5px solid var(--v2-brass-hi); }
+  .fg-kose.bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid var(--v2-brass-hi); border-left: 1.5px solid var(--v2-brass-hi); }
+  .fg-kose.br { bottom: 4px; right: 4px; border-bottom: 1.5px solid var(--v2-brass-hi); border-right: 1.5px solid var(--v2-brass-hi); }
+
+  /* ============================================================================
+     MEVCUT HALİ (KIYASLAMA İÇİN — ESKİ KABA DÜMEN & HALAT)
+     ============================================================================ */
+  .bar-mevcut {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 26px 9px 44px;
+    border-radius: 8px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass-mid);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .82), inset 0 1px 0 rgba(255, 234, 184, .2);
+  }
+  .bar-mevcut .alt-ust-oyma {
+    position: absolute; left: 50%; transform: translateX(-50%); top: -11px; height: 11px; width: 176px;
+    background: linear-gradient(180deg, #112633, #09161f);
+    border: 1px solid var(--v2-brass-mid); border-bottom: none; border-radius: 5px 5px 0 0;
+    display: flex; align-items: center; justify-content: space-evenly; padding: 0 14px;
+  }
+  .bar-mevcut .alt-ust-oyma i { width: 4px; height: 4px; border-radius: 50%; background: var(--v2-brass-hi); }
+  .bar-mevcut .alt-dumen-eski {
+    position: absolute; left: -42px; top: 50%; transform: translateY(-50%);
+    width: 104px; height: 104px; z-index: 8; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .92));
+  }
+  .bar-mevcut .alt-halat-eski {
+    position: absolute; right: -26px; top: 50%; transform: translateY(-50%);
+    width: 54px; height: 106px; z-index: 8; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .88));
+  }
+
+  /* ============================================================================
+     SEÇENEK A · FIRTINA KAPTANI (SOL 4K PUSULA-DÜMEN + SAĞ PRUVA KAPAĞI + KÖPRÜ)
+     ============================================================================ */
+  .opt-a .hud-stack { gap: 7px; }
+  .opt-a .can-hud {
+    width: 562px;
+    border-color: var(--v2-brass-mid);
+    padding: 7px 14px 7px;
+  }
+  .opt-a .can-kopru {
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    transform: translateX(-50%);
+    width: 164px;
+    height: 8px;
+    pointer-events: none;
+    background: linear-gradient(180deg, #0d202c, #07131a);
+    border-left: 1px solid var(--v2-brass-mid);
+    border-right: 1px solid var(--v2-brass-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .opt-a .can-kopru i {
+    width: 4px;
+    height: 4px;
+    transform: rotate(45deg);
+    background: var(--v2-brass-hi);
+    box-shadow: 0 0 6px rgba(232, 198, 124, .5);
+  }
+  .opt-a .alt-bar-a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 18px 8px 46px;
+    border-radius: 8px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass-mid);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .84), 0 0 0 1px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 236, 188, .22);
+  }
+  .opt-a .dumen-a-yuva {
+    position: absolute;
+    left: -46px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 96px;
+    height: 96px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .88));
+  }
+  .opt-a .dumen-donen {
+    transform-origin: 60px 60px;
+    transition: transform .85s cubic-bezier(.22, .85, .32, 1);
+  }
+  .sahne.donuyor .dumen-donen {
+    transform: rotate(52deg);
+  }
+  .opt-a .sag-kanat-a {
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 68px;
+    border-radius: 0 6px 6px 0;
+    background: linear-gradient(90deg, #0b1c26, #132c3b 55%, #08151d);
+    border: 1px solid var(--v2-brass-mid);
+    border-left: none;
+    box-shadow: 6px 6px 16px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 236, 188, .22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+  }
+  .opt-a .sag-kanat-a i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff0be, #9e783a);
+    box-shadow: 0 0 3px rgba(0, 0, 0, .9);
+  }
+  .opt-a .sag-kanat-a span {
+    width: 2px;
+    height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, transparent, var(--v2-brass-hi), transparent);
+  }
+
+  /* ============================================================================
+     SEÇENEK B · AMİRAL KÖPRÜÜSTÜ (DÜMEN ÜST MERKEZDE TAÇ · %100 SİMETRİK)
+     ============================================================================ */
+  .opt-b .hud-stack { gap: 0; }
+  .opt-b .tac-dumen-wrap {
+    position: relative;
+    height: 30px;
+    width: 140px;
+    margin-bottom: -1px;
+    z-index: 6;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .opt-b .tac-dumen-svg {
+    width: 92px;
+    height: 92px;
+    margin-bottom: -48px;
+    filter: drop-shadow(0 -2px 10px rgba(0, 0, 0, .82));
+  }
+  .opt-b .can-hud {
+    width: 558px;
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid var(--v2-brass-dim);
+    padding: 7px 14px 7px;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 236, 188, .2);
+  }
+  .opt-b .alt-bar-b {
+    position: relative;
+    width: 558px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px 8px;
+    border-radius: 0 0 8px 8px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass-mid);
+    border-top: none;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(232, 198, 124, .12);
+  }
+  .opt-b .alt-bar-b::before,
+  .opt-b .alt-bar-b::after {
+    content: "";
+    position: absolute;
+    top: -16px;
+    width: 12px;
+    height: 74px;
+    background: linear-gradient(180deg, #142c3b, #08151d 55%, #050d13);
+    border: 1px solid var(--v2-brass-mid);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .7);
+  }
+  .opt-b .alt-bar-b::before {
+    left: -13px;
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+    clip-path: polygon(0 14%, 100% 0, 100% 100%, 0 86%);
+  }
+  .opt-b .alt-bar-b::after {
+    right: -13px;
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+    clip-path: polygon(0 0, 100% 14%, 100% 86%, 0 100%);
+  }
+  .opt-b .alt-slotlar { justify-content: center; }
+
+  /* ============================================================================
+     SEÇENEK C · ULTRA SADE FIRTINA GÜVERTESİ (DÜMEN YOK · ÜST MENÜYLE %100 AYNI)
+     ============================================================================ */
+  .opt-c .hud-stack { gap: 0; }
+  .opt-c .konsol-c {
+    position: relative;
+    width: 558px;
+    padding: 8px 10px 8px;
+    border-radius: 8px;
+    background: var(--v2-panel);
+    border: 1px solid var(--v2-brass-mid);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .84), 0 0 0 1px rgba(0, 0, 0, .86), inset 0 1px 0 rgba(255, 236, 188, .22);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .durum-kritik .opt-c .konsol-c {
+    border-color: var(--v2-danger);
+    box-shadow: 0 0 22px rgba(232, 111, 94, .42), 0 18px 42px rgba(0, 0, 0, .86);
+  }
+  .opt-c .can-ic-c {
+    padding: 0 2px;
+  }
+  .opt-c .ayrac-c {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--v2-brass), var(--v2-brass-hi) 50%, var(--v2-brass), transparent);
+    opacity: .7;
+  }
+  .opt-c .alt-slotlar { justify-content: center; }
+  .opt-c .ust-cizgi-c {
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 140px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--v2-brass-hi), transparent);
+  }
+
+  /* ============================================================================
+     SEÇENEK D · KAPTAN MADALYONU (SOL DÜMEN KADRANI + SAĞ ÇAPA/SANCAK ARMASI)
+     ============================================================================ */
+  .opt-d .hud-stack { gap: 8px; }
+  .opt-d .can-hud {
+    width: 548px;
+    border-radius: 6px;
+    border-color: var(--v2-brass-mid);
+    padding: 6px 13px 7px;
+  }
+  .opt-d .alt-bar-d {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 44px 8px 44px;
+    border-radius: 8px;
+    background:
+      linear-gradient(180deg, #102432 0%, #08151e 48%, #040b10 100%);
+    border: 1px solid var(--v2-brass-mid);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .86), inset 0 1px 0 rgba(255, 236, 188, .24), inset 0 -1px 0 rgba(212, 174, 104, .18);
+  }
+  .opt-d .madalyon-sol,
+  .opt-d .madalyon-sag {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 82px;
+    height: 82px;
+    z-index: 9;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .88));
+  }
+  .opt-d .madalyon-sol { left: -41px; }
+  .opt-d .madalyon-sag { right: -41px; }
+  .opt-d .alt-kutu {
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .88), inset 0 0 0 1px rgba(232, 198, 124, .14), 0 4px 10px rgba(0, 0, 0, .6);
+  }
+</style>
+</head>
+<body>
+
+<div class="ust-wrap">
+  <div class="ust-sol">
+    <h1>Alt Bar, Gemi Dümeni &amp; Çevresi — Fırtına Güvertesi Önerileri</h1>
+    <p>Eski V1 kahverengi dümen, halat ve üst çıkıntının yerine Fırtına Güvertesi (koyu okyanus-abanoz &amp; ince antik pirinç) diline uygun 4 canlı tasarım. Kutulara tıklayarak da test edebilirsiniz.</p>
+  </div>
+  <div class="kontrol-btnlar">
+    <button class="k-btn aktif" data-mod="normal">Normal Seyir</button>
+    <button class="k-btn" data-mod="savas">Savaş (Barut + Hasar)</button>
+    <button class="k-btn kirmizi" data-mod="kritik">Kritik Can (%22)</button>
+    <button class="k-btn yesil" data-mod="tamir">Tamir Aktif [R]</button>
+    <button class="k-btn turkuaz" id="btn-don">Dümeni Çevir</button>
+    <button class="k-btn" id="btn-mevcut">Mevcut Hali Kıyasla</button>
+  </div>
+</div>
+
+<!-- İsteğe Bağlı Mevcut Hali Kıyaslama Paneli -->
+<div id="mevcut-kutu">
+  <div class="mevcut-baslik">
+    <b>MEVCUT HALİ (Sorunlu V1 Kalıntısı)</b>
+    <span style="color:#c8b6a6">Kaba kahverengi SVG dümen + sağda kahverengi halat + üstte 4 noktalı çıkıntı + asimetrik padding</span>
+  </div>
+  <div class="mevcut-sahne">
+    <div class="sahne-olcek">
+      <div class="hud-stack">
+        <div class="can-hud">
+          <div class="aaa-bar-ust">
+            <span class="kaptan-ad">SANCAK GEMİSİ</span>
+            <span class="aaa-durum">
+              <span class="aaa-rozet barut">Barut +%6</span>
+              <span class="aaa-rozet tamir">Tamir</span>
+              <b class="hp-txt">420 / 500</b>
+            </span>
+          </div>
+          <div class="aaa-oluk"><div class="aaa-iz"></div><div class="aaa-dolgu"></div><div class="aaa-parilti"></div><div class="aaa-segmentler"></div></div>
+          <div class="aaa-alt-serit"><div class="aaa-alt-dolgu"></div></div>
+        </div>
+        <div class="bar-mevcut">
+          <div class="alt-ust-oyma"><i></i><i></i><i></i><i></i></div>
+          <svg class="alt-dumen-eski" viewBox="0 0 120 120" fill="none">
+            <defs>
+              <linearGradient id="eski-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d089"/><stop offset="45%" stop-color="#a87c3b"/><stop offset="100%" stop-color="#3c2610"/></linearGradient>
+              <radialGradient id="eski-g" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffe7aa"/><stop offset="48%" stop-color="#9e7234"/><stop offset="100%" stop-color="#2a190a"/></radialGradient>
+            </defs>
+            <g stroke="url(#eski-b)" stroke-width="5.2" stroke-linecap="round"><line x1="60" y1="7" x2="60" y2="113"/><line x1="7" y1="60" x2="113" y2="60"/><line x1="22.5" y1="22.5" x2="97.5" y2="97.5"/><line x1="97.5" y1="22.5" x2="22.5" y2="97.5"/></g>
+            <g fill="#e5be72" stroke="#2d1c0c" stroke-width="1.2"><circle cx="60" cy="8" r="4"/><circle cx="60" cy="112" r="4"/><circle cx="8" cy="60" r="4"/><circle cx="112" cy="60" r="4"/><circle cx="23" cy="23" r="4"/><circle cx="97" cy="97" r="4"/><circle cx="97" cy="23" r="4"/><circle cx="23" cy="97" r="4"/></g>
+            <circle cx="60" cy="60" r="39" stroke="#261709" stroke-width="11"/><circle cx="60" cy="60" r="39" stroke="url(#eski-b)" stroke-width="7.5"/>
+            <circle cx="60" cy="60" r="15" fill="url(#eski-g)" stroke="#231408" stroke-width="2.2"/><circle cx="60" cy="60" r="6.5" fill="#1b1108" stroke="#f0c878" stroke-width="1.6"/>
+          </svg>
+          <svg class="alt-halat-eski" viewBox="0 0 64 120" fill="none">
+            <defs><linearGradient id="eski-ip" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e3be82"/><stop offset="50%" stop-color="#9b723f"/><stop offset="100%" stop-color="#3c2612"/></linearGradient></defs>
+            <path d="M8 14 C36 6, 56 26, 48 60 C42 88, 28 108, 6 104" stroke="#1e1208" stroke-width="13" stroke-linecap="round"/>
+            <path d="M8 14 C36 6, 56 26, 48 60 C42 88, 28 108, 6 104" stroke="url(#eski-ip)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M16 18 C46 18, 52 54, 34 94" stroke="#1c1108" stroke-width="10" stroke-linecap="round"/>
+            <path d="M16 18 C46 18, 52 54, 34 94" stroke="url(#eski-ip)" stroke-width="6.5" stroke-linecap="round"/>
+          </svg>
+          <div class="alt-slotlar slot-hedef"></div>
+          <div class="alt-xp-oluk"><div class="alt-xp-dolgu"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2x2 CANLI DENİZ SAHNESİ SEÇENEKLERİ -->
+<div class="grid" id="grid">
+
+  <!-- ==================== SEÇENEK A ==================== -->
+  <section class="kart onerilen opt-a">
+    <div class="kart-ust">
+      <div class="kart-baslik-grup">
+        <span class="kart-harf">A</span>
+        <h2>Fırtına Kaptanı · 4K Pusula-Dümen &amp; Köprü</h2>
+        <span class="rozet-oneri">Önerilen</span>
+      </div>
+    </div>
+    <div class="sahne">
+      <img class="sahne-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="sahne-olcek">
+        <div class="hud-stack">
+          <div class="can-hud">
+            <span class="fg-kose tl"></span><span class="fg-kose tr"></span>
+            <div class="aaa-bar-ust">
+              <span class="kaptan-ad">SANCAK GEMİSİ</span>
+              <span class="aaa-durum">
+                <span class="aaa-rozet barut">Barut +%6</span>
+                <span class="aaa-rozet tamir">Tamir</span>
+                <b class="hp-txt">420 / 500</b>
+              </span>
+            </div>
+            <div class="aaa-oluk"><div class="aaa-iz"></div><div class="aaa-dolgu"></div><div class="aaa-parilti"></div><div class="aaa-segmentler"></div></div>
+            <div class="aaa-alt-serit"><div class="aaa-alt-dolgu"></div></div>
+            <div class="can-kopru"><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="alt-bar-a">
+            <span class="fg-kose tr"></span><span class="fg-kose br"></span>
+
+            <!-- Sol 4K Fırtına Güvertesi Çelik-Abanoz & Antik Pirinç Pusula-Dümen -->
+            <svg class="dumen-a-yuva" viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="fg-pirinc-a" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0be"/>
+                  <stop offset="35%" stop-color="#e2be72"/>
+                  <stop offset="72%" stop-color="#9e7634"/>
+                  <stop offset="100%" stop-color="#4e3814"/>
+                </linearGradient>
+                <radialGradient id="fg-cam-a" cx="42%" cy="34%" r="65%">
+                  <stop offset="0%" stop-color="#193c4e"/>
+                  <stop offset="55%" stop-color="#091a24"/>
+                  <stop offset="100%" stop-color="#040b10"/>
+                </radialGradient>
+                <linearGradient id="fg-celik-a" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1d3544"/>
+                  <stop offset="50%" stop-color="#0b1922"/>
+                  <stop offset="100%" stop-color="#050c12"/>
+                </linearGradient>
+              </defs>
+              <!-- Dönen 8 Zarif Tornalanmış Dümen Kolu + Çember -->
+              <g class="dumen-donen">
+                <!-- 8 İnce Tornalanmış Sap (Koyu çelik gölge + pirinç kabza) -->
+                <g>
+                  <path d="M60 4 L62.4 13 L61.2 19 L58.8 19 L57.6 13 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                  <path d="M60 116 L62.4 107 L61.2 101 L58.8 101 L57.6 107 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                  <path d="M4 60 L13 57.6 L19 58.8 L19 61.2 L13 62.4 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                  <path d="M116 60 L107 57.6 L101 58.8 L101 61.2 L107 62.4 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                  <g transform="rotate(45 60 60)">
+                    <path d="M60 6 L62 14 L61 19 L59 19 L58 14 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                    <path d="M60 114 L62 106 L61 101 L59 101 L58 106 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                    <path d="M6 60 L14 58 L19 59 L19 61 L14 62 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                    <path d="M114 60 L106 58 L101 59 L101 61 L106 62 Z" fill="url(#fg-pirinc-a)" stroke="#050c12" stroke-width=".9"/>
+                  </g>
+                </g>
+                <!-- İç 8 Parmak (İnce metalik pirinç) -->
+                <g stroke="url(#fg-pirinc-a)" stroke-width="2.2">
+                  <line x1="60" y1="21" x2="60" y2="99"/><line x1="21" y1="60" x2="99" y2="60"/>
+                  <line x1="32.4" y1="32.4" x2="87.6" y2="87.6"/><line x1="87.6" y1="32.4" x2="32.4" y2="87.6"/>
+                </g>
+                <!-- Ana Fırtına Abanoz-Çelik Halka -->
+                <circle cx="60" cy="60" r="37.5" stroke="#040a0f" stroke-width="10.5"/>
+                <circle cx="60" cy="60" r="37.5" stroke="url(#fg-celik-a)" stroke-width="8.5"/>
+                <!-- Dış ve İç Keskin Pirinç Çember Çizgileri -->
+                <circle cx="60" cy="60" r="41.5" stroke="url(#fg-pirinc-a)" stroke-width="1.5"/>
+                <circle cx="60" cy="60" r="33.5" stroke="url(#fg-pirinc-a)" stroke-width="1.3" opacity=".85"/>
+                <!-- 8 Perçin -->
+                <g fill="#f5db98">
+                  <circle cx="60" cy="22.5" r="1.4"/><circle cx="60" cy="97.5" r="1.4"/>
+                  <circle cx="22.5" cy="60" r="1.4"/><circle cx="97.5" cy="60" r="1.4"/>
+                  <circle cx="33.5" cy="33.5" r="1.3"/><circle cx="86.5" cy="86.5" r="1.3"/>
+                  <circle cx="86.5" cy="33.5" r="1.3"/><circle cx="33.5" cy="86.5" r="1.3"/>
+                </g>
+              </g>
+              <!-- Sabit Merkez Okyanus-Camı Pusula Göbeği -->
+              <circle cx="60" cy="60" r="18" fill="url(#fg-cam-a)" stroke="url(#fg-pirinc-a)" stroke-width="2"/>
+              <circle cx="60" cy="60" r="14.5" stroke="rgba(126,228,255,.3)" stroke-width=".8" stroke-dasharray="2 3"/>
+              <!-- 4 Yönlü Pusula Yıldızı -->
+              <polygon points="60,46.5 62.6,57.4 60,60 57.4,57.4" fill="#7ee4ff"/>
+              <polygon points="60,73.5 62.6,62.6 60,60 57.4,62.6" fill="#e8c67c" opacity=".85"/>
+              <polygon points="46.5,60 57.4,57.4 60,60 57.4,62.6" fill="#c8a25e" opacity=".75"/>
+              <polygon points="73.5,60 62.6,57.4 60,60 62.6,62.6" fill="#c8a25e" opacity=".75"/>
+              <circle cx="60" cy="60" r="2.8" fill="#07131a" stroke="#fff0be" stroke-width="1.2"/>
+            </svg>
+
+            <!-- Sağ Simetrik Metal Perçinli Kanat (Halat Yok!) -->
+            <div class="sag-kanat-a"><i></i><span></span><i></i></div>
+
+            <div class="alt-slotlar slot-hedef"></div>
+            <div class="alt-xp-oluk"><div class="alt-xp-dolgu"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kart-not">
+      <span><b>Dümen:</b> Abanoz-çelik + ince tornalanmış pirinç + turkuaz pusula göbeği (dönüş animasyonlu)</span>
+      <span><b>Çevre:</b> Kahverengi halat yerine ince perçinli kanat + can barı ile 3 elmaslı pirinç köprü</span>
+    </div>
+  </section>
+
+  <!-- ==================== SEÇENEK B ==================== -->
+  <section class="kart opt-b">
+    <div class="kart-ust">
+      <div class="kart-baslik-grup">
+        <span class="kart-harf">B</span>
+        <h2>Amiral Köprüüstü · Merkez Taç Dümen &amp; Tam Simetri</h2>
+      </div>
+    </div>
+    <div class="sahne">
+      <img class="sahne-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="sahne-olcek">
+        <div class="hud-stack">
+          <!-- Üst Merkezde Yarım Dümen Tacı -->
+          <div class="tac-dumen-wrap">
+            <svg class="tac-dumen-svg" viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="fg-pirinc-b" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0be"/><stop offset="48%" stop-color="#d4ae68"/><stop offset="100%" stop-color="#6a4b1c"/>
+                </linearGradient>
+              </defs>
+              <g class="dumen-donen">
+                <g stroke="url(#fg-pirinc-b)" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="60" y1="7" x2="60" y2="113"/><line x1="7" y1="60" x2="113" y2="60"/>
+                  <line x1="22.5" y1="22.5" x2="97.5" y2="97.5"/><line x1="97.5" y1="22.5" x2="22.5" y2="97.5"/>
+                </g>
+                <g fill="#f5db98" stroke="#050d13" stroke-width="1">
+                  <circle cx="60" cy="8" r="2.8"/><circle cx="60" cy="112" r="2.8"/>
+                  <circle cx="8" cy="60" r="2.8"/><circle cx="112" cy="60" r="2.8"/>
+                  <circle cx="23" cy="23" r="2.6"/><circle cx="97" cy="97" r="2.6"/>
+                  <circle cx="97" cy="23" r="2.6"/><circle cx="23" cy="97" r="2.6"/>
+                </g>
+                <circle cx="60" cy="60" r="38" stroke="#050d13" stroke-width="9"/>
+                <circle cx="60" cy="60" r="38" stroke="#0d202c" stroke-width="6.5"/>
+                <circle cx="60" cy="60" r="41.2" stroke="url(#fg-pirinc-b)" stroke-width="1.5"/>
+                <circle cx="60" cy="60" r="34.8" stroke="url(#fg-pirinc-b)" stroke-width="1.1" opacity=".8"/>
+              </g>
+              <circle cx="60" cy="60" r="14" fill="#07131a" stroke="url(#fg-pirinc-b)" stroke-width="1.8"/>
+              <circle cx="60" cy="60" r="4" fill="#7ee4ff"/>
+            </svg>
+          </div>
+
+          <div class="can-hud">
+            <span class="fg-kose tl"></span><span class="fg-kose tr"></span>
+            <div class="aaa-bar-ust">
+              <span class="kaptan-ad">SANCAK GEMİSİ</span>
+              <span class="aaa-durum">
+                <span class="aaa-rozet barut">Barut +%6</span>
+                <span class="aaa-rozet tamir">Tamir</span>
+                <b class="hp-txt">420 / 500</b>
+              </span>
+            </div>
+            <div class="aaa-oluk"><div class="aaa-iz"></div><div class="aaa-dolgu"></div><div class="aaa-parilti"></div><div class="aaa-segmentler"></div></div>
+            <div class="aaa-alt-serit"><div class="aaa-alt-dolgu"></div></div>
+          </div>
+
+          <div class="alt-bar-b">
+            <span class="fg-kose bl"></span><span class="fg-kose br"></span>
+            <div class="alt-slotlar slot-hedef"></div>
+            <div class="alt-xp-oluk"><div class="alt-xp-dolgu"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kart-not">
+      <span><b>Dümen:</b> Sol kenardan çıkıp can barı üstünde zarif yarım-dümen tacına taşınır</span>
+      <span><b>Çevre:</b> %100 yatay simetri, iki yanda pahlı çelik destek kanatları, bitişik konsol</span>
+    </div>
+  </section>
+
+  <!-- ==================== SEÇENEK C ==================== -->
+  <section class="kart opt-c">
+    <div class="kart-ust">
+      <div class="kart-baslik-grup">
+        <span class="kart-harf">C</span>
+        <h2>Ultra Sade Fırtına Güvertesi · Sıfır Süsleme &amp; Maksimum Deniz</h2>
+      </div>
+    </div>
+    <div class="sahne">
+      <img class="sahne-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="sahne-olcek">
+        <div class="hud-stack">
+          <div class="konsol-c">
+            <span class="ust-cizgi-c"></span>
+            <span class="fg-kose tl"></span><span class="fg-kose tr"></span>
+            <span class="fg-kose bl"></span><span class="fg-kose br"></span>
+            <div class="can-ic-c">
+              <div class="aaa-bar-ust">
+                <span class="kaptan-ad">SANCAK GEMİSİ</span>
+                <span class="aaa-durum">
+                  <span class="aaa-rozet barut">Barut +%6</span>
+                  <span class="aaa-rozet tamir">Tamir</span>
+                  <b class="hp-txt">420 / 500</b>
+                </span>
+              </div>
+              <div class="aaa-oluk"><div class="aaa-iz"></div><div class="aaa-dolgu"></div><div class="aaa-parilti"></div><div class="aaa-segmentler"></div></div>
+              <div class="aaa-alt-serit"><div class="aaa-alt-dolgu"></div></div>
+            </div>
+            <div class="ayrac-c"></div>
+            <div class="alt-slotlar slot-hedef"></div>
+            <div class="alt-xp-oluk"><div class="alt-xp-dolgu"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kart-not">
+      <span><b>Dümen &amp; Halat:</b> Tamamen kaldırılır — oyunun üst menüsü ve Filo panelleriyle %100 tek dil</span>
+      <span><b>Çevre:</b> Can barı + 8 slot + XP tek birleşik kasada; en düşük yükseklik, en geniş deniz görüşü</span>
+    </div>
+  </section>
+
+  <!-- ==================== SEÇENEK D ==================== -->
+  <section class="kart opt-d">
+    <div class="kart-ust">
+      <div class="kart-baslik-grup">
+        <span class="kart-harf">D</span>
+        <h2>Kaptan Madalyonu · Sol Dümen Kadranı + Sağ Çapa Arması</h2>
+      </div>
+    </div>
+    <div class="sahne">
+      <img class="sahne-gemi" src="/map2/npcler/2_fiyort_muhafizi.png" alt="Gemi">
+      <div class="sahne-olcek">
+        <div class="hud-stack">
+          <div class="can-hud">
+            <span class="fg-kose tl"></span><span class="fg-kose tr"></span>
+            <div class="aaa-bar-ust">
+              <span class="kaptan-ad">SANCAK GEMİSİ</span>
+              <span class="aaa-durum">
+                <span class="aaa-rozet barut">Barut +%6</span>
+                <span class="aaa-rozet tamir">Tamir</span>
+                <b class="hp-txt">420 / 500</b>
+              </span>
+            </div>
+            <div class="aaa-oluk"><div class="aaa-iz"></div><div class="aaa-dolgu"></div><div class="aaa-parilti"></div><div class="aaa-segmentler"></div></div>
+            <div class="aaa-alt-serit"><div class="aaa-alt-dolgu"></div></div>
+          </div>
+
+          <div class="alt-bar-d">
+            <!-- Sol Dairesel Pirinç Çerçeveli Dümen Kadranı -->
+            <svg class="madalyon-sol" viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="fg-pirinc-d" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff0be"/><stop offset="45%" stop-color="#d9b265"/><stop offset="100%" stop-color="#694b1a"/>
+                </linearGradient>
+                <radialGradient id="fg-mad-bg" cx="45%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#143040"/><stop offset="58%" stop-color="#07141d"/><stop offset="100%" stop-color="#040a0f"/>
+                </radialGradient>
+              </defs>
+              <circle cx="60" cy="60" r="46" fill="url(#fg-mad-bg)" stroke="url(#fg-pirinc-d)" stroke-width="2.6"/>
+              <circle cx="60" cy="60" r="41" stroke="rgba(232,198,124,.35)" stroke-width="1" stroke-dasharray="2 5"/>
+              <g class="dumen-donen">
+                <g stroke="url(#fg-pirinc-d)" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="60" y1="22" x2="60" y2="98"/><line x1="22" y1="60" x2="98" y2="60"/>
+                  <line x1="33" y1="33" x2="87" y2="87"/><line x1="87" y1="33" x2="33" y2="87"/>
+                </g>
+                <circle cx="60" cy="60" r="24" stroke="#050d13" stroke-width="6.5"/>
+                <circle cx="60" cy="60" r="24" stroke="url(#fg-pirinc-d)" stroke-width="3.2"/>
+                <g fill="#fff0be">
+                  <circle cx="60" cy="22" r="2.2"/><circle cx="60" cy="98" r="2.2"/>
+                  <circle cx="22" cy="60" r="2.2"/><circle cx="98" cy="60" r="2.2"/>
+                  <circle cx="33" cy="33" r="2"/><circle cx="87" cy="87" r="2"/>
+                  <circle cx="87" cy="33" r="2"/><circle cx="33" cy="87" r="2"/>
+                </g>
+              </g>
+              <circle cx="60" cy="60" r="9" fill="#07131a" stroke="#e8c67c" stroke-width="1.8"/>
+              <circle cx="60" cy="60" r="3" fill="#7ee4ff"/>
+            </svg>
+
+            <!-- Sağ Eş İkiz Denizci Çapa Madalyonu (Halat Yerine!) -->
+            <svg class="madalyon-sag" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="46" fill="url(#fg-mad-bg)" stroke="url(#fg-pirinc-d)" stroke-width="2.6"/>
+              <circle cx="60" cy="60" r="41" stroke="rgba(232,198,124,.35)" stroke-width="1" stroke-dasharray="2 5"/>
+              <!-- Zarif İnce Pirinç Çapa -->
+              <circle cx="60" cy="34" r="6" stroke="url(#fg-pirinc-d)" stroke-width="2.6"/>
+              <line x1="60" y1="40" x2="60" y2="86" stroke="url(#fg-pirinc-d)" stroke-width="3" stroke-linecap="round"/>
+              <line x1="45" y1="50" x2="75" y2="50" stroke="url(#fg-pirinc-d)" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M36 69 C39 83, 49 88, 60 88 C71 88, 81 83, 84 69" stroke="url(#fg-pirinc-d)" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="33,67 39,65 38,73" fill="#f5db98"/>
+              <polygon points="87,67 81,65 82,73" fill="#f5db98"/>
+              <circle cx="60" cy="60" r="2.5" fill="#7ee4ff"/>
+            </svg>
+
+            <div class="alt-slotlar slot-hedef"></div>
+            <div class="alt-xp-oluk"><div class="alt-xp-dolgu"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="kart-not">
+      <span><b>Dümen:</b> Okyanus-camı madalyon kasası içinde korunan şık derece-çentikli dümen kadranı</span>
+      <span><b>Çevre:</b> Sağda kaba halat yerine birebir simetrik pirinç Çapa madalyonu — ikiz denizci arması</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const slotHtml = `
+    <div class="alt-kutu secili" data-slot="gulle" title="Gülle Seçici">
+      <span class="alt-yukari-ok">▲</span>
+      <span class="alt-stok">120</span>
+      <img class="alt-resim" src="/src/assets/hud/demir.webp" alt="Gülle">
+      <span class="alt-etiket">Gülle</span>
+    </div>
+    <div class="alt-kutu barut" data-slot="barut" title="Kara Barut (Tıkla → Aç/Kapat)">
+      <span class="alt-stok">60</span>
+      <img class="alt-resim" src="/src/assets/barut.webp" alt="Barut">
+      <span class="alt-etiket">Barut</span>
+    </div>
+    <div class="alt-kutu" data-slot="mayin" title="Deniz Mayını">
+      <span class="alt-stok">4</span>
+      <img class="alt-resim" src="/src/assets/hud/mayin.webp" alt="Mayın">
+      <span class="alt-etiket">Mayın</span>
+    </div>
+    <div class="alt-kutu bos"></div>
+    <div class="alt-kutu bos"></div>
+    <div class="alt-kutu bos"></div>
+    <div class="alt-kutu bos"></div>
+    <div class="alt-kutu tamir" data-slot="tamir" title="Sürekli Tamir [R]">
+      <span class="alt-no">R</span>
+      <svg class="slot-svg" viewBox="0 0 44 44" fill="none">
+        <path d="M12 33 L26 19" stroke="#f2cf7e" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M22 11 L33 22 L29 26 L18 15 Z" stroke="#ffe49c" stroke-width="2.1" stroke-linejoin="round"/>
+        <path d="M10.5 15.5 H17.5 M14 12 V19" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
+      </svg>
+      <span class="alt-etiket">Tamir</span>
+    </div>
+  `;
+
+  document.querySelectorAll('.slot-hedef').forEach(el => {
+    el.innerHTML = slotHtml;
+  });
+
+  // Tekil slot etkileşimi
+  document.addEventListener('click', e => {
+    const barut = e.target.closest('[data-slot="barut"]');
+    if (barut) { barut.classList.toggle('barut-acik'); return; }
+    const tamir = e.target.closest('[data-slot="tamir"]');
+    if (tamir) { tamir.classList.toggle('aktif'); return; }
+  });
+
+  // Üst mod butonları (4 seçeneği birden günceller)
+  const modBtns = document.querySelectorAll('.k-btn[data-mod]');
+  const hpMetin = { normal: '420 / 500', savas: '310 / 500', kritik: '110 / 500', tamir: '360 / 500' };
+
+  modBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mod = btn.dataset.mod;
+      modBtns.forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      document.body.classList.remove('durum-normal', 'durum-savas', 'durum-kritik', 'durum-tamir');
+      document.body.classList.add('durum-' + mod);
+      document.querySelectorAll('.hp-txt').forEach(el => { el.textContent = hpMetin[mod]; });
+    });
+  });
+
+  // Dümeni canlı çevirme animasyonu
+  const btnDon = document.getElementById('btn-don');
+  let donAcik = false;
+  btnDon.addEventListener('click', () => {
+    donAcik = !donAcik;
+    btnDon.classList.toggle('aktif', donAcik);
+    document.querySelectorAll('.sahne').forEach(s => s.classList.toggle('donuyor', donAcik));
+  });
+
+  // Mevcut hali kıyaslama aç/kapa
+  const btnMevcut = document.getElementById('btn-mevcut');
+  const mevcutKutu = document.getElementById('mevcut-kutu');
+  btnMevcut.addEventListener('click', () => {
+    const acik = mevcutKutu.classList.toggle('acik');
+    btnMevcut.classList.toggle('aktif', acik);
+  });
+</script>
+</body>
+</html>

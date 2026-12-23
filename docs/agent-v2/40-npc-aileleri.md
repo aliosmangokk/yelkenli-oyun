@@ -1,0 +1,45 @@
+# 40 · NPC Aileleri, NPC Gemileri, Kademe, Rütbe, Boss
+**Bağlı paketler:** 20 (NPC `bazHasar`, `zirh`, `maxHp` → hasar), 41 (hareket/yapay zekâ), 30 (gövde görünümü), 26 (ödüller), 12 (Map 2 NPC'leri)
+
+## Kod haritası
+| Yer | Ne |
+|---|---|
+| `shared/npc/index.js` → `MAP1_AILELERI = [LOTUS, KIZILBAS]`, `AILE_GORUNUM` | Aile kaydı |
+| `shared/npc/lotus.js`, `kizilbas.js`, `uzakDogu.js` | Aile kimliği, sınırlar (`adaIdx`, `limanX/Z`, `takipMaxR`), `kademeler` (can, hasar, zırh, ölçek, ödül, rol), `..._GORUNUM` (gövde, boya, yelken, bayrak) |
+| `shared/npc/kuzeyFilo.js`, `donmusFilo.js`, `gemiTipleri.js` | Map 2 devriyesi, gece yarısı Donmuş Filo + Kar Boss, ortak 6 gemi tipi (`NPC_GLB_HARITA`, `MODERN_NPC_SABLONLAR`) |
+| `shared/aileler.js` → `KORSAN_AILELERI`, `AILE_BY_ID`, `aileBul`, `aileKademeBul`, `aileDusmanlikBilgi`, `korsanNamiUnvan`, `NPC_RUTBE_ESIKLER`, `npcRutbeBilgi`, `npcTerfiKademeHesapla`, `bolgeBilgisiBul`, `MAX_AILE_NPC`, `MAX_TOPLAM_NPC` | Aile kuralları |
+| `shared/npcHarita.js` → `haritaNpcTanimlari` | Haritaya göre NPC listesi |
+| `server/src/rooms/DenizOdasi.ts` → `npcKademeVeRutbeUygula`, `npcRutbeSifirla`, `npcZaferIsle`, `npcBatti`, `bossCagir`, `karliBossCagir`, `geceYarisiBaslat`, `dinamikNpcSil`, `canliNpcSayisi`, `canliAileNpcSayisi` | Sunucu NPC yaşam döngüsü |
+| `client/src/render/yaratiklar.js` → `aileNpcGemisi`, `aileNpcRutbeGuncelle`, `bossGemisi`, `krakenYap`, `krakenPoz` | NPC çizimi |
+| `client/src/main.js` → `npcNesneKur`, `sunucuNpcEkle/Kur/Uygula/Sil`, `temizGemiAdi`, `bossSayacUiGuncelle`, `npcBalonGoster` | İstemci NPC'leri |
+| `client/public/mapN/npcler/` | NPC/Boss temiz görsel arşivi (bkz. 10) |
+
+## Rütbe (zafer) çarpanları — `npcRutbeBilgi`
+| Zafer | Rütbe | gucCarpan (can & hasar) | odulCarpan | olcekEk |
+|---|---|---|---|---|
+| 0 | — | 1.00 | 1.00 | 1.00 |
+| 1 | ★ | 1.04 | 1.10 | 1.01 |
+| 2–3 | ★ | 1.08 | 1.25 | 1.03 |
+| 4–5 | ★★ | 1.16 | 1.50 | 1.06 |
+| 6+ | ★★★ | 1.24 | 1.80 | 1.09 |
+- Uygulama: `maxHp = max(50, round(kademe.maxHp × gucCarpan))`, `bazHasar = max(4, round(kademe.bazHasar × gucCarpan))`, `olcek = kademe.olcek × olcekEk` (vuruş kutusu da büyür).
+
+## Kurallar (V1 §2'den taşındı) — 3 Korsan Ailesi & Ada Kaleleri (`shared/aileler.js`)
+1. **Kara Lotus Hanedanı (`lotus`, Ada 2 — `[-450, -165]`):**
+   - Kullanıcının 4 gemilik özel JSON tasarımı: `govdeTip: "okyanus_hukumdari"`, boya `obsidyen_kor` (`#141214 / #241a18 / #d65a28 / #ff8a48`, `bitis: "zirhli"`), özel yelken `kara_lotus.webp` (`float: 0.04`).
+   - 4 kademeli filo: **SV.2 Kül Lotusu Gözcüsü** (`maxHp: 130, bazHasar: 7, olcek: 1.40`) → **SV.3 Kor Lotus Akıncısı** (`maxHp: 220, bazHasar: 10, olcek: 1.10`) → **SV.4 Gölge Lotus Korveti** (`maxHp: 300, bazHasar: 13, olcek: 1.44`) → **SV.6 Kara Lotus Hükümdarı** (`maxHp: 460, bazHasar: 17, olcek: 1.52`) — `1d0f01e` dengesiyle; alarm kademesi canı çarpmaz.
+2. **Uzak Doğu Tarikatı (`uzak_dogu`, Ada 1 — `[445, -170]`):** 3 kademeli filo (`SV.3–SV.6`, `dogu_cunk`).
+3. **Kara Kanlı Kızılbaşlar (`kizilbas`, Ada 5 — `[475, 390]`):** 3 kademeli yüksek risk/ödül filosu (`SV.4–SV.7`, `pirate_storm`).
+- **Aile Savunma, Sınır & Nam Kuralları:**
+  - Haritada **yalnızca 3 korsan ailesi** bulunur, bunun dışında bağımsız NPC yoktur (`NPC_TANIM = []`). Oyun temelde **PvP odaklı** olduğundan haritada normalde **toplam 15 aktif NPC** (aile başı `5` kalıcı gemi: `1` Gözcü + `2` Akıncı + `1` Muhafız + `1` Sancak Gemisi; kırmızı alarmda en fazla `+1` muhafız, `MAX_AILE_NPC = 6`, `MAX_TOPLAM_NPC = 18`) bulunur. Tüm aile gemileri adanın liman ağzından (`limanX/limanZ`, `shared/aileler.js`) doğar; oyuncu vurmayı bırakınca 7 sn sonra rakip aile gemisiyle savaşa geri döner.
+  - Oyuncu bir aile kalesine yaklaştıkça veya saldırdıkça alarm kademesi yükselir, daha büyük gemiler doğuş efektiyle (`fx.gemiDogus` + `ses.npcDogus`) üretilir ve ganimet artar.
+  - Bir aileden batırılan gemi sayısına göre oyuncu bazlı **Aile Düşmanlığı** ve **Korsan Namı** artar.
+  - Aileler arası sınır çatışmaları belirli aralıklarla kontrollü dozda gerçekleşir.
+  - Hareket, devriye, dayanışma ve takılma kuralları → 41.
+
+## ⚠ V1 ile kod farkları (kod esas alınmalı, ama kural değişikliği için kullanıcıya sor)
+- Map 1'de artık **2 aile** var: `MAP1_AILELERI = [LOTUS, KIZILBAS]`. Uzak Doğu tanımı (`uzakDogu.js`) duruyor ama haritada değil.
+- `MAX_AILE_NPC = 9` (V1: 6), `MAX_TOPLAM_NPC = 18`.
+- Ada konumları değişti (kod `map1`): Lotus adası `adaIdx 2` `[-345, -45]`, liman ağzı `(-262, 15)`, `takipMaxR 245`; Kızılbaş `adaIdx 7` `[296, 259]`, liman ağzı `(247, 210)`, `takipMaxR 235`.
+- Kızılbaş kademeleri: SV.4 Kızılbaş Akıncısı (300 can, 14 hasar, zırh 4, ölçek 1.04) → SV.5 Kara Kan Zırhlısı (460, 18, 7, 1.20) → SV.7 Kara Kanlı Sancakbeyi (680, 24, 9, 1.38). Lotus kademeleri V1 ile aynı (zırh 0/2/4/6).
+- Sancak gemileri Kuzey Haritası parçası düşürür (`HARITA_PARCALARI`, bkz. 10).

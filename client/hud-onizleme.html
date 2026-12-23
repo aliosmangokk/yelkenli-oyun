@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>HUD Önizleme V2 — Seçenek A + Tersane Stili Altın Line-Art Alt Bar</title>
+<style>
+  :root { --serif: "Georgia", "Times New Roman", serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(28, 108, 128, .44), rgba(8, 28, 40, .92) 74%),
+      url('/map2/liman1_buzul_tersanesi.webp') center/cover no-repeat fixed;
+    color: #f2e2c0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 22px 26px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  h1 { font: 700 20px/1.2 var(--serif); color: #ffe59e; text-shadow: 0 2px 8px #000; }
+  .sub { font-size: 12.5px; color: #d6e6ee; max-width: 820px; line-height: 1.5; text-shadow: 0 1px 4px #000; }
+  .bolum {
+    background: rgba(9, 14, 18, .72);
+    border: 1.5px solid rgba(180, 144, 82, .45);
+    border-radius: 10px;
+    padding: 18px 22px 24px;
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .bolum-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(180,144,82,.28); padding-bottom: 8px; }
+  .bolum-bas b { font: 700 14.5px/1 var(--serif); color: #ffd982; }
+  .bolum-bas span { font-size: 12px; color: #a8c6d4; }
+
+  /* ======== ONAYLANAN SEÇENEK A: SOL ÜST AoE2 KAYNAK BARI ======== */
+  .aoe-a {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    background:
+      repeating-linear-gradient(2deg, rgba(255,212,142,.03) 0 2px, transparent 2px 8px),
+      linear-gradient(180deg, #2e2216 0%, #19120c 58%, #0e0a06 100%);
+    border: 2px solid #a68144;
+    outline: 2px solid #090705;
+    border-radius: 3px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,228,162,.32);
+    overflow: hidden;
+  }
+  .aoe-bolme { display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-right: 1px solid rgba(166,129,68,.38); }
+  .aoe-bolme:last-child { border-right: none; }
+  .aoe-ikon {
+    width: 24px; height: 24px; border-radius: 2px;
+    background: radial-gradient(circle at 40% 35%, #3d2e1c, #140e08);
+    border: 1px solid #9e7a40;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .aoe-ikon.inci { background: radial-gradient(circle at 40% 35%, #1c3d4f, #09151d); border-color: #5eaec8; }
+  .aoe-deger { font: 700 13.5px/1 var(--serif); color: #ffe8a8; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000; }
+  .aoe-deger.inci { color: #9ceeff; }
+  .aoe-etiket { font: 600 9px/1 var(--serif); color: #b8a07a; text-transform: uppercase; letter-spacing: .6px; display: block; margin-bottom: 2px; }
+  .aoe-sv { display: flex; flex-direction: column; gap: 3px; min-width: 126px; }
+  .aoe-sv-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 700 11.5px/1 var(--serif); color: #f6dfaa; }
+  .aoe-xp-oluk { height: 5px; border-radius: 1px; background: #090705; border: 1px solid #6e5530; overflow: hidden; }
+  .aoe-xp-dolgu { width: 72%; height: 100%; background: linear-gradient(90deg, #c9861f, #ffd866, #fff2b0); }
+
+  /* ======== ALT BAR ÇERÇEVESİ (OYMA AHŞAP + ANTİK BRONZ DÜMEN + HALAT) ======== */
+  .bar-satir { display: flex; flex-direction: column; gap: 10px; }
+  .etiket { font: 700 12.5px/1.2 var(--serif); color: #8ee8ff; letter-spacing: .4px; }
+  .alt-bar {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 26px 9px 44px;
+    margin-left: 40px;
+    border-radius: 6px;
+    width: fit-content;
+    background:
+      repeating-linear-gradient(2deg, rgba(255,212,142,.028) 0 2px, transparent 2px 8px),
+      linear-gradient(180deg, #2a1e13 0%, #17100a 56%, #0d0905 100%);
+    border: 2px solid #9c7944;
+    outline: 2px solid #090705;
+    box-shadow: 0 16px 38px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,228,162,.34), inset 0 -2px 8px rgba(0,0,0,.85), 0 0 0 3.5px rgba(152,118,62,.32);
+  }
+  .alt-dumen {
+    position: absolute; left: -42px; top: 50%; transform: translateY(-50%);
+    width: 98px; height: 98px; pointer-events: none; z-index: 8;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,.92));
+  }
+  .alt-slotlar { display: flex; align-items: center; gap: 7px; position: relative; z-index: 3; }
+
+  /* ======== KUTUCUKLAR: Q/W/E/R OYMA ÇERÇEVE + İÇİNDE ETİKET + TERSANE STİLİ ALTIN LINE-ART ======== */
+  .alt-kutu {
+    position: relative;
+    width: 64px; height: 64px;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    background: radial-gradient(circle at 50% 42%, #3a2e22 0%, #1d1610 58%, #0b0806 100%);
+    border: 2px solid #8a7350;
+    outline: 1.5px solid #0d0a07;
+    box-shadow: inset 0 0 0 1.5px #1c1610, inset 0 0 14px rgba(0,0,0,.86), 0 6px 14px rgba(0,0,0,.85);
+    transition: transform .13s cubic-bezier(.2,.9,.3,1), border-color .15s, box-shadow .15s;
+  }
+  .alt-kutu::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(180deg, rgba(6,5,4,.42) 0%, rgba(6,5,4,0) 28%, rgba(6,5,4,0) 64%, rgba(6,5,4,.84) 100%);
+    box-shadow: inset 0 0 0 1px rgba(242,206,128,.16);
+  }
+  .alt-kutu:hover {
+    border-color: #f5d27a;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.92), 0 0 16px rgba(240,192,94,.36), inset 0 0 12px rgba(240,192,94,.16);
+  }
+  .alt-kutu.secili {
+    border-color: #ffd878;
+    box-shadow: 0 0 16px rgba(255,204,88,.55), inset 0 0 0 1px rgba(255,235,175,.55);
+  }
+  .alt-kutu svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    padding: 9px 11px 17px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.95));
+  }
+  .alt-no {
+    position: absolute; left: 3px; top: 3px; min-width: 15px; height: 15px; padding: 0 3px;
+    border-radius: 2px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #2a2118, #120e0a);
+    border: 1px solid rgba(210,176,108,.68);
+    font: 700 9.5px/1 var(--serif); color: #f6e1ad; z-index: 5;
+  }
+  .alt-stok {
+    position: absolute; right: 3px; top: 3px; padding: 1.5px 4px; border-radius: 2px;
+    background: rgba(8,6,4,.88); border: 1px solid rgba(196,162,98,.52);
+    font: 700 9.5px/1 monospace; color: #ffe294; z-index: 5;
+  }
+  .alt-ok { position: absolute; left: 21px; top: 4px; font: 700 7.5px/1 sans-serif; color: #f5d588; z-index: 5; }
+  .alt-etiket {
+    position: absolute; left: 2px; right: 2px; bottom: 3px; text-align: center;
+    font: 700 8.5px/1 var(--serif); letter-spacing: .55px; text-transform: uppercase;
+    color: #ecd8ad; text-shadow: 0 1px 3px #000; z-index: 5;
+  }
+
+  /* Önizleme 2 için Q/W/E/R'deki hafif derin zemin tonları (ikonlar yine %100 saf altın line-art!) */
+  .tonlu .bg-kizil   { background: radial-gradient(circle at 50% 42%, #522420 0%, #28110f 58%, #0e0605 100%); }
+  .tonlu .bg-kor     { background: radial-gradient(circle at 50% 42%, #543820 0%, #281a0f 58%, #0e0905 100%); }
+  .tonlu .bg-mor     { background: radial-gradient(circle at 50% 42%, #3a2d46 0%, #1c1524 58%, #0a080e 100%); }
+  .tonlu .bg-kahve   { background: radial-gradient(circle at 50% 42%, #483a2c 0%, #241c14 58%, #0d0a07 100%); }
+  .tonlu .bg-turkuaz { background: radial-gradient(circle at 50% 42%, #244b52 0%, #11262b 58%, #071012 100%); }
+  .tonlu .bg-zumrut  { background: radial-gradient(circle at 50% 42%, #224836 0%, #10241b 58%, #07100b 100%); }
+
+  .alt-xp { height: 6px; border-radius: 2px; background: #090705; border: 1px solid #755b35; overflow: hidden; }
+  .alt-xp div { width: 72%; height: 100%; background: linear-gradient(90deg, #c9861f, #ffd866, #fff4b8); box-shadow: 0 0 8px rgba(255,204,78,.8); }
+
+  /* Slot 6 Gülle Yukarı Açılan Önizleme */
+  .slot-sarma { position: relative; display: inline-flex; }
+  .gulle-popup {
+    position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
+    display: none; flex-direction: column-reverse; gap: 6px; padding: 6px; z-index: 30;
+    border-radius: 6px; border: 2px solid #9c7944; outline: 2px solid #090705;
+    background: linear-gradient(180deg, #2a1e13, #0d0905); box-shadow: 0 12px 28px rgba(0,0,0,.92);
+  }
+  .gulle-popup.acik { display: flex; }
+  .not { font-size: 12px; color: #c8dae4; line-height: 1.5; }
+  .not b { color: #ffe498; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>⚓ HUD Önizleme V2 — Seçenek A + Tersane İkonu Stili Alt Bar</h1>
+    <p class="sub">Her kutunun içinde kendi adı yazıyor, sol üstte tuş, sağ üstte stok var. <b>Tüm ikonlar Tersane'nin sevdiğin altın çapa çizim stiliyle</b> (içi boş, saf antik altın ince hatlı çizgi sanatı — <code>#f2cf7e / #ffe49c</code>) çizildi.</p>
+  </div>
+
+  <!-- SOL ÜST: ONAYLANAN SEÇENEK A -->
+  <div class="bolum">
+    <div class="bolum-bas">
+      <b>✓ Sol Üst Köşe — Seçenek A (Onaylandı)</b>
+      <span>Hemen altında Q / W / E yer alacak</span>
+    </div>
+    <div class="aoe-a">
+      <div class="aoe-bolme">
+        <div class="aoe-sv">
+          <div class="aoe-sv-ust"><span>Sv.20</span><span style="font-size:10px;color:#cbb58b">Efsane Amiral</span></div>
+          <div class="aoe-xp-oluk"><div class="aoe-xp-dolgu"></div></div>
+        </div>
+      </div>
+      <div class="aoe-bolme">
+        <div class="aoe-ikon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#f2cf7e" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#ffe7a6" stroke-width="1.4"/>
+            <path d="M12 9.5v5" stroke="#ffe7a6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div><span class="aoe-etiket">Altın</span><span class="aoe-deger">500.000</span></div>
+      </div>
+      <div class="aoe-bolme">
+        <div class="aoe-ikon inci">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="7.5" fill="#7be2ff" stroke="#e4fbff" stroke-width="1.5"/>
+            <ellipse cx="9.6" cy="9.2" rx="2.3" ry="1.4" transform="rotate(-30 9.6 9.2)" fill="#fff"/>
+          </svg>
+        </div>
+        <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci">50.000</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALT BAR ÖNİZLEME 1 & 2 -->
+  <div class="bolum">
+    <div class="bolum-bas">
+      <b>Alt Bar — Tersane İkonu Stili (Saf Antik Altın Çizgi Sanatı) · 2 Zemin Seçeneği</b>
+      <span>Slot 6 (Gülle) kutusuna tıklayıp yukarı açılan seçiciyi de dene!</span>
+    </div>
+
+    <!-- SEÇENEK 1: TEK TİP KOYU MAUN ZEMİN -->
+    <div class="bar-satir">
+      <div class="etiket">ALT BAR 1 · Tek Tip Koyu Maun Zemin + Saf Altın Çizgi İkonlar (En Sade &amp; Asil)</div>
+      <div class="alt-bar" id="bar1"></div>
+    </div>
+
+    <!-- SEÇENEK 2: Q/W/E/R HAFİF TONLU ZEMİNLER -->
+    <div class="bar-satir">
+      <div class="etiket">ALT BAR 2 · Q/W/E/R Hafif Tonlu Zeminler (Kızıl / Kor / Mor / Turkuaz / Zümrüt) + Saf Altın Çizgi İkonlar</div>
+      <div class="alt-bar tonlu" id="bar2"></div>
+    </div>
+
+    <div class="not">
+      <b>Dizilim:</b>
+      <b>1:</b> Kalkan · <b>2:</b> Mayın · <b>K:</b> Yetenek · <b>B:</b> Tersane <i>(orijinal altın çapa korundu!)</i> · <b>5 (Z):</b> Envanter · <b>6:</b> Gülle ▲ <i>(yukarı açılır Demir / Kar seçici!)</i> · <b>R:</b> Tamir.<br>
+      <i>Zıpkın ve Rüzgâr tamamen kaldırıldı. Tersane'yi istersen alt bardan da kaldırabiliriz ya da bu şekilde tutabiliriz — hangisini seçersen hemen oyuna uygulayacağım!</i>
+    </div>
+  </div>
+
+<script>
+const DUMEN_SVG = `
+  <svg class="alt-dumen" viewBox="0 0 120 120" fill="none">
+    <defs>
+      <linearGradient id="dm-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d089"/><stop offset="45%" stop-color="#a87c3b"/><stop offset="100%" stop-color="#3c2610"/></linearGradient>
+      <radialGradient id="dm-g" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffe7aa"/><stop offset="48%" stop-color="#9e7234"/><stop offset="100%" stop-color="#2a190a"/></radialGradient>
+    </defs>
+    <g stroke="url(#dm-b)" stroke-width="5" stroke-linecap="round">
+      <line x1="60" y1="7" x2="60" y2="113"/><line x1="7" y1="60" x2="113" y2="60"/>
+      <line x1="22.5" y1="22.5" x2="97.5" y2="97.5"/><line x1="97.5" y1="22.5" x2="22.5" y2="97.5"/>
+    </g>
+    <circle cx="60" cy="60" r="39" stroke="#261709" stroke-width="11"/>
+    <circle cx="60" cy="60" r="39" stroke="url(#dm-b)" stroke-width="7.5"/>
+    <circle cx="60" cy="60" r="15" fill="url(#dm-g)" stroke="#231408" stroke-width="2.2"/>
+    <circle cx="60" cy="60" r="6.5" fill="#1b1108" stroke="#f0c878" stroke-width="1.6"/>
+  </svg>`;
+
+// TÜM İKONLAR TERSANE ALTIN ÇAPASIYLA BİREBİR AYNI ÇİZGİ KALINLIĞI VE ANTİK ALTIN PALETİYLE (#f2cf7e / #e4ba64 / #ffe49c)!
+const IKONLAR = {
+  kalkan: `<svg viewBox="0 0 44 44" fill="none">
+    <path d="M22 7 L34 12 V22 C34 29.5 28.8 34.5 22 37 C15.2 34.5 10 29.5 10 22 V12 Z" stroke="#f2cf7e" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M22 12 V32 M14.5 20 H29.5" stroke="#e4ba64" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="22" cy="20" r="2.6" stroke="#ffe49c" stroke-width="1.8"/>
+  </svg>`,
+  mayin: `<svg viewBox="0 0 44 44" fill="none">
+    <circle cx="22" cy="23" r="9.5" stroke="#f2cf7e" stroke-width="2.2"/>
+    <path d="M22 9 V13.5 M22 32.5 V37 M8 23 H12.5 M31.5 23 H36 M12.5 13.5 L15.5 16.5 M28.5 29.5 L31.5 32.5 M31.5 13.5 L28.5 16.5 M15.5 29.5 L12.5 32.5" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="22" cy="23" r="3" stroke="#ffe49c" stroke-width="1.8"/>
+  </svg>`,
+  yetenek: `<svg viewBox="0 0 44 44" fill="none">
+    <path d="M22 7 L26 16.5 L36 17.5 L28.5 24 L30.8 34 L22 28.8 L13.2 34 L15.5 24 L8 17.5 L18 16.5 Z" stroke="#f2cf7e" stroke-width="2.1" stroke-linejoin="round"/>
+    <circle cx="22" cy="22" r="2.6" stroke="#ffe49c" stroke-width="1.7"/>
+  </svg>`,
+  // ORİJİNAL TERSANE ALTIN ÇAPA İKONU (1:1 KORUNDU!)
+  tersane: `<svg viewBox="0 0 44 44" fill="none">
+    <path d="M22 8 V32 M16 14 H28" stroke="#f2cf7e" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="22" cy="11" r="3" fill="none" stroke="#ffe49c" stroke-width="1.8"/>
+    <path d="M12 24 C12 31, 17 35, 22 35 C27 35, 32 31, 32 24" stroke="#e4ba64" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M10 25 L13 22 L15 26 M34 25 L31 22 L29 26" stroke="#ffe49c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+  envanter: `<svg viewBox="0 0 44 44" fill="none">
+    <rect x="8.5" y="15" width="27" height="19" rx="2.5" stroke="#f2cf7e" stroke-width="2.2"/>
+    <path d="M8.5 21.5 H35.5" stroke="#e4ba64" stroke-width="2"/>
+    <path d="M14.5 15 V11.5 C14.5 9.5 17 8.5 22 8.5 C27 8.5 29.5 9.5 29.5 11.5 V15" stroke="#e4ba64" stroke-width="2.1"/>
+    <rect x="19" y="19" width="6" height="6" rx="1" stroke="#ffe49c" stroke-width="1.8"/>
+  </svg>`,
+  gulle: `<svg viewBox="0 0 44 44" fill="none">
+    <circle cx="22" cy="23" r="11.5" stroke="#f2cf7e" stroke-width="2.3"/>
+    <path d="M16.5 17.5 C18.5 15.5 21.5 15 24 15.5" stroke="#ffe49c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
+  </svg>`,
+  gulleKar: `<svg viewBox="0 0 44 44" fill="none">
+    <circle cx="22" cy="23" r="11.5" stroke="#9beeff" stroke-width="2.2"/>
+    <path d="M22 14 V32 M14.2 18.5 L29.8 27.5 M29.8 18.5 L14.2 27.5" stroke="#e4fbff" stroke-width="1.9" stroke-linecap="round"/>
+  </svg>`,
+  tamir: `<svg viewBox="0 0 44 44" fill="none">
+    <path d="M12 33 L26 19" stroke="#f2cf7e" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M22 11 L33 22 L29 26 L18 15 Z" stroke="#ffe49c" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M10.5 15.5 H17.5 M14 12 V19" stroke="#e4ba64" stroke-width="2.1" stroke-linecap="round"/>
+  </svg>`
+};
+
+const SLOTLAR = [
+  { no: '1', ad: 'Kalkan',   bg: 'bg-kizil',   ikon: IKONLAR.kalkan },
+  { no: '2', ad: 'Mayın',    bg: 'bg-kor',     ikon: IKONLAR.mayin, stok: '50' },
+  { no: 'K', ad: 'Yetenek',  bg: 'bg-mor',     ikon: IKONLAR.yetenek, stok: '19' },
+  { no: 'B', ad: 'Tersane',  bg: 'bg-kahve',   ikon: IKONLAR.tersane },
+  { no: 'Z', ad: 'Envanter', bg: 'bg-kahve',   ikon: IKONLAR.envanter },
+  { no: '6', ad: 'Gülle',    bg: 'bg-turkuaz', ikon: IKONLAR.gulle, stok: '1840', gulle: true, secili: true },
+  { no: 'R', ad: 'Tamir',    bg: 'bg-zumrut',  ikon: IKONLAR.tamir }
+];
+
+function barKur(id) {
+  const el = document.getElementById(id);
+  const slotHtml = SLOTLAR.map(s => {
+    const kutu = `
+      <div class="alt-kutu ${s.bg}${s.secili ? ' secili' : ''}" ${s.gulle ? 'data-gulle-ac="1"' : ''}>
+        <span class="alt-no">${s.no}</span>
+        ${s.gulle ? '<span class="alt-ok">▲</span>' : ''}
+        ${s.stok ? `<span class="alt-stok">${s.stok}</span>` : ''}
+        ${s.ikon}
+        <span class="alt-etiket">${s.ad}</span>
+      </div>`;
+    if (!s.gulle) return kutu;
+    return `<div class="slot-sarma">
+      <div class="gulle-popup">
+        <div class="alt-kutu bg-kahve secili"><span class="alt-stok">2000</span>${IKONLAR.gulle}<span class="alt-etiket">Demir</span></div>
+        <div class="alt-kutu bg-turkuaz"><span class="alt-stok" style="color:#96eeff">1840</span>${IKONLAR.gulleKar}<span class="alt-etiket">❄️ Kar</span></div>
+      </div>
+      ${kutu}
+    </div>`;
+  }).join('');
+  el.innerHTML = `${DUMEN_SVG}<div class="alt-slotlar">${slotHtml}</div><div class="alt-xp"><div></div></div>`;
+  el.querySelector('[data-gulle-ac]')?.addEventListener('click', ev => {
+    ev.stopPropagation();
+    el.querySelector('.gulle-popup')?.classList.toggle('acik');
+  });
+}
+barKur('bar1');
+barKur('bar2');
+addEventListener('click', () => document.querySelectorAll('.gulle-popup').forEach(p => p.classList.remove('acik')));
+</script>
+</body>
+</html>

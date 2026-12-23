@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ruh Ağacı Koyu · Saf Ruh NPC, Uçan Hollandalı Çıkışı &amp; Ruh Salvosu (2×2 Canlı Önizleme)</title>
+  <style>
+    :root {
+      --serif: Georgia, "Times New Roman", serif;
+      --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: #03050e;
+      color: #e8f1ff;
+      font: 500 13px/1.4 var(--ui);
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* Tek Paylaşımlı 120 FPS WebGL Tuvali (Scissor ile 4 Kartın İçine Çizer) */
+    #ortak-webgl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+      display: block;
+    }
+
+    .sayfa {
+      position: relative;
+      z-index: 4;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 12px 16px 26px;
+    }
+
+    /* Üst Tek Tıkla Tümünü Oynat Kontrol Barı */
+    .kontrol-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(8, 13, 30, 0.94), rgba(4, 7, 18, 0.96));
+      border: 1px solid rgba(124, 92, 255, 0.42);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.82), 0 0 24px rgba(104, 52, 235, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .baslik-grup {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .baslik-ust {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: 700 15px/1.2 var(--serif);
+      color: #d9eaff;
+    }
+    .etiket-rozet {
+      font: 800 10px/1 var(--ui);
+      letter-spacing: 0.45px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      color: #060513;
+      background: linear-gradient(90deg, #38cbff, #a955ff);
+    }
+    .alt-bilgi {
+      font-size: 11.5px;
+      color: #96aed8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aksiyon-grup {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ana {
+      cursor: pointer;
+      padding: 8px 13px;
+      border-radius: 6px;
+      border: 1px solid rgba(176, 132, 255, 0.68);
+      background: linear-gradient(180deg, #6b28e8, #3d1494);
+      color: #f6eeff;
+      font: 700 12px/1.1 var(--ui);
+      box-shadow: 0 4px 16px rgba(102, 36, 232, 0.42);
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-ana:hover {
+      filter: brightness(1.14);
+      box-shadow: 0 4px 20px rgba(132, 68, 255, 0.65);
+    }
+    .btn-ana:active { transform: translateY(1px); }
+
+    .btn-ana.safir {
+      border-color: rgba(88, 204, 255, 0.68);
+      background: linear-gradient(180deg, #1674c8, #0c3d78);
+      box-shadow: 0 4px 16px rgba(24, 132, 230, 0.38);
+    }
+
+    .btn-yan {
+      cursor: pointer;
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(104, 138, 208, 0.36);
+      background: linear-gradient(180deg, rgba(16, 26, 52, 0.92), rgba(8, 14, 28, 0.95));
+      color: #bfd5f8;
+      font: 600 11.5px/1.1 var(--ui);
+      transition: all 0.15s ease;
+    }
+    .btn-yan:hover {
+      border-color: rgba(150, 192, 255, 0.72);
+      color: #ffffff;
+    }
+    .btn-yan.aktif {
+      border-color: #b57aff;
+      background: linear-gradient(180deg, rgba(84, 38, 168, 0.88), rgba(40, 18, 88, 0.94));
+      color: #f3e8ff;
+      box-shadow: 0 0 14px rgba(154, 84, 255, 0.36);
+    }
+
+    .ayirici {
+      width: 1px;
+      height: 22px;
+      background: rgba(120, 152, 224, 0.24);
+      margin: 0 2px;
+    }
+
+    /* 2×2 Canlı Deniz Sahnesi Izgarası */
+    .izgara {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 1020px) {
+      .izgara { grid-template-columns: 1fr; }
+    }
+
+    .kart {
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid rgba(102, 126, 198, 0.36);
+      background: transparent;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kart.secili {
+      border-color: #b678ff;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.86), 0 0 24px rgba(146, 72, 255, 0.32);
+    }
+
+    .kart-ust {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(11, 17, 36, 0.96), rgba(6, 10, 22, 0.98));
+      border-bottom: 1px solid rgba(116, 140, 214, 0.26);
+    }
+    .kart-sol {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .kod-rozet {
+      font: 800 10px/1 var(--ui);
+      padding: 3.5px 7px;
+      border-radius: 4px;
+      background: rgba(142, 82, 255, 0.18);
+      border: 1px solid rgba(164, 110, 255, 0.52);
+      color: #d7b8ff;
+      white-space: nowrap;
+    }
+    .kart.onerilen .kod-rozet {
+      background: linear-gradient(90deg, #2ec5ff, #9b4dff);
+      color: #060512;
+      border-color: #d9ecff;
+    }
+    .kart-ad {
+      font: 700 13.5px/1.2 var(--serif);
+      color: #eaf2ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kart-butonlar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-btn {
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(118, 152, 228, 0.38);
+      background: rgba(16, 26, 52, 0.86);
+      color: #cfe0ff;
+      font: 700 11px/1 var(--ui);
+      transition: all 0.14s ease;
+    }
+    .mini-btn:hover {
+      background: rgba(96, 48, 198, 0.55);
+      border-color: #c292ff;
+      color: #fff;
+    }
+    .mini-btn.buyut {
+      background: rgba(34, 114, 196, 0.32);
+      border-color: rgba(88, 192, 255, 0.55);
+      color: #a8e6ff;
+    }
+
+    /* WebGL Scissor Penceresi (Arka plan şeffaf ki alttaki ortak WebGL canvas görünsün!) */
+    .sahne-pencere {
+      position: relative;
+      height: clamp(275px, 36.5vh, 365px);
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .sahne-katman {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sahne-durum {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(4, 8, 20, 0.76);
+      border: 1px solid rgba(120, 156, 232, 0.28);
+      font: 600 11px/1.2 var(--ui);
+      color: #a9c4ec;
+      pointer-events: none;
+    }
+    .gemi-etiket {
+      position: absolute;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font: 700 10.5px/1.2 var(--serif);
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      white-space: nowrap;
+      text-shadow: 0 1px 4px #000;
+    }
+    .gemi-etiket.ruh {
+      color: #e4caff;
+      background: rgba(24, 10, 52, 0.72);
+      border: 1px solid rgba(164, 92, 255, 0.55);
+    }
+    .gemi-etiket.oyuncu {
+      color: #a8e2ff;
+      background: rgba(8, 22, 44, 0.72);
+      border: 1px solid rgba(68, 174, 255, 0.45);
+    }
+
+    /* Uçan Hasar & Ruh Kristali Yazıları */
+    .ucan-yazi {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font: 800 14px/1 var(--serif);
+      color: #e5ccff;
+      text-shadow: 0 2px 6px #000, 0 0 12px rgba(146, 62, 255, 0.9);
+      pointer-events: none;
+      animation: yaziYuksel 1.25s cubic-bezier(.16, .84, .28, 1) forwards;
+      white-space: nowrap;
+    }
+    .ucan-yazi.kritik {
+      font-size: 17px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px #000, 0 0 16px #9e38ff, 0 0 28px #38b6ff;
+    }
+    .ucan-yazi.kristal {
+      font-size: 15px;
+      color: #d8b4ff;
+      text-shadow: 0 2px 6px #000, 0 0 16px #8c2eff;
+    }
+    @keyframes yaziYuksel {
+      0%   { opacity: 0; transform: translate(-50%, -10%) scale(0.75); }
+      16%  { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      32%  { transform: translate(-50%, -75%) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -165%) scale(0.94); }
+    }
+
+    .kart-alt {
+      padding: 8px 12px;
+      font-size: 11.8px;
+      color: #b4c6e4;
+      background: rgba(6, 10, 22, 0.96);
+      border-top: 1px solid rgba(110, 136, 206, 0.2);
+    }
+
+    /* Tam Ekran Sinema İnceleme Modu */
+    body.tam-ekran-mod .kart:not(.tam-aktif) {
+      display: none;
+    }
+    body.tam-ekran-mod .izgara {
+      grid-template-columns: 1fr;
+    }
+    body.tam-ekran-mod .kart.tam-aktif .sahne-pencere {
+      height: calc(100vh - 158px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ortak-webgl"></canvas>
+
+  <div class="sayfa">
+    <div class="kontrol-bar">
+      <div class="baslik-grup">
+        <div class="baslik-ust">
+          <span>Ruh Ağacı Koyu · Saf Ruh NPC &amp; Uçan Hollandalı Stüdyosu</span>
+          <span class="etiket-rozet">120 FPS · ZERO-GC · SIFIR SARI ATEŞ</span>
+        </div>
+        <div class="alt-bilgi" id="ust-durum">
+          4 stil canlı çalışıyor · Tek tıkla tümünde Uçan Hollandalı çıkışı, Ruh Salvosu, Pusu Dalışı veya Çözünerek Batış oynatın (Tekerlekle yakınlaşın)
+        </div>
+      </div>
+
+      <div class="aksiyon-grup">
+        <button type="button" class="btn-ana safir" id="btn-tum-cikis">🌊 Delikten Çık (Uçan Hollandalı)</button>
+        <button type="button" class="btn-ana safir" id="btn-tum-dalis">🌀 Denize Dal (Tamamen Kaybol)</button>
+        <button type="button" class="btn-ana" id="btn-tum-salvo">💥 Ruh Salvosu</button>
+        <button type="button" class="btn-ana" id="btn-tum-kritik">⚡ Kritik Ruh Yarığı</button>
+        <button type="button" class="btn-ana" id="btn-tum-batis">💎 Çözünerek Batış (+Kristal)</button>
+        <span class="ayirici"></span>
+        <button type="button" class="btn-yan" id="btn-oto">⏸ Oto-Gösteri: Kapalı</button>
+        <button type="button" class="btn-yan aktif" id="btn-kamera">🎥 Kamera: Sinema (82m)</button>
+        <button type="button" class="btn-yan" id="btn-ses">🔇 Ses: Kapalı</button>
+      </div>
+    </div>
+
+    <div class="izgara" id="kart-izgara"></div>
+  </div>
+
+  <script type="module" src="/src/ruhSavasOnizleme.js"></script>
+</body>
+</html>

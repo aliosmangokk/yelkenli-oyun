@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batan NPC Üstü Ödül (3.45 sn) & Gerçek Korsan Sikke/Kese Sesi — Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:20px 24px 48px;background:#080b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(28,74,96,.28),transparent 62%);
+  }
+  header{
+    max-width:1280px;margin:0 auto 16px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px}
+
+  /* Ses Seçim Paneli */
+  .ses-bar{
+    max-width:1280px;margin:0 auto 18px;padding:12px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1d1610,#100c08);
+    border:1.5px solid #b8924e;box-shadow:0 10px 26px rgba(0,0,0,.75);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .ses-bar-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .ses-bar-ust b{font:700 14px/1.2 var(--v1-serif);color:#ffe29a}
+  .ses-bar-ust span{font-size:12px;color:#cbbba0}
+  .ses-butonlar{display:flex;flex-wrap:wrap;gap:8px}
+  .ses-btn{
+    cursor:pointer;padding:8px 13px;border-radius:4px;
+    font:700 12.5px/1.2 var(--ui);color:#f5e6c8;
+    background:linear-gradient(180deg,#2d2217,#18120c);
+    border:1.5px solid rgba(196,154,82,.52);
+    transition:transform .1s,border-color .15s,background .15s;
+  }
+  .ses-btn:hover{border-color:#ffd875;transform:translateY(-1px)}
+  .ses-btn.aktif{
+    background:linear-gradient(180deg,#4a3518,#261a0b);
+    border-color:#ffd970;color:#fff3cf;
+    box-shadow:0 0 14px rgba(255,198,74,.28);
+  }
+  .ses-btn.can{border-color:rgba(126,224,255,.55);color:#bfefff;background:linear-gradient(180deg,#162834,#0d1720)}
+  .ses-btn.can:hover{border-color:#8ceeff}
+
+  .kontrol-bar{
+    max-width:1280px;margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .aksiyon-btn{
+    cursor:pointer;padding:9px 16px;border-radius:4px;
+    font:700 13px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffd978,#d49b35);
+    border:1px solid #fff0be;box-shadow:0 6px 18px rgba(0,0,0,.6);
+  }
+  .aksiyon-btn.ikincil{
+    color:#d8f6ff;background:linear-gradient(180deg,#1f4558,#122936);border-color:#7ce4ff;
+  }
+
+  /* 2x2 Sahne Izgarası */
+  .grid{
+    max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  }
+  @media (max-width:940px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:7px;overflow:hidden;
+    background:linear-gradient(180deg,#151c22,#0b1015);
+    border:1.5px solid rgba(188,152,88,.45);
+    box-shadow:0 16px 38px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;
+  }
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#211912,#130e0a);
+    border-bottom:1px solid rgba(196,154,82,.32);
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe39e}
+  .kart-ust button{
+    cursor:pointer;padding:5px 11px;border-radius:3px;
+    font:700 12px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.14);border:1px solid rgba(235,186,88,.6);
+  }
+  .kart-ust button:hover{background:rgba(255,196,76,.26)}
+  .kart-not{
+    padding:8px 14px;font-size:12px;color:#c9bca3;background:#100d0a;
+    border-top:1px solid rgba(196,154,82,.2);
+  }
+
+  .sahne{
+    position:relative;height:300px;overflow:hidden;cursor:pointer;
+    background:radial-gradient(ellipse at 50% 65%,#19697c 0%,#0d4254 58%,#07232e 100%);
+  }
+  .sahne::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(175deg,rgba(255,255,255,.03) 0 2px,transparent 2px 18px);
+    pointer-events:none;
+  }
+  .sahne img.npc{
+    position:absolute;left:50%;top:62%;width:210px;height:210px;object-fit:contain;
+    transform:translate(-50%,-50%);
+    filter:drop-shadow(0 14px 18px rgba(0,0,0,.72));
+    transition:transform .75s ease,filter .75s ease,opacity .75s ease;
+    pointer-events:none;
+  }
+  .sahne.batiyor img.npc{
+    transform:translate(-50%,-42%) rotate(-11deg) scale(.92);
+    filter:brightness(.65) sepia(.25) drop-shadow(0 6px 12px rgba(0,0,0,.85));
+    opacity:.62;
+  }
+  .sure-etiket{
+    position:absolute;right:10px;bottom:8px;padding:3px 8px;border-radius:3px;
+    background:rgba(6,10,14,.72);border:1px solid rgba(255,255,255,.14);
+    font:700 11px/1 var(--ui);color:#b9cad4;font-variant-numeric:tabular-nums;
+  }
+  .katman{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+
+  /* Ortak 3.45 sn yavaş ve keyifli yükselme animasyonu (+1.5 sn uzatılmış!) */
+  @keyframes suzul345{
+    0%  {opacity:0;transform:translate(-50%,8px) scale(.80)}
+    10% {opacity:1;transform:translate(-50%,-18px) scale(1.06)}
+    20% {opacity:1;transform:translate(-50%,-28px) scale(1.00)}
+    78% {opacity:1;transform:translate(-50%,-74px) scale(1.00)}
+    100%{opacity:0;transform:translate(-50%,-104px) scale(.97)}
+  }
+
+  /* Uçuşan fiziksel altın sikke / inci parçacıkları */
+  .sikke-parca{
+    position:absolute;left:50%;top:54%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;
+    animation:sikkeFirla 1.35s cubic-bezier(.16,.84,.32,1) forwards;
+  }
+  @keyframes sikkeFirla{
+    0%  {opacity:0;transform:translate(0,8px) scale(.4) rotate(0deg)}
+    18% {opacity:1;transform:translate(calc(var(--dx) * .45),calc(var(--dy) * .65 - 16px)) scale(1.12) rotate(140deg)}
+    68% {opacity:1;transform:translate(var(--dx),var(--dy)) scale(.95) rotate(310deg)}
+    100%{opacity:0;transform:translate(calc(var(--dx) * 1.15),calc(var(--dy) - 24px)) scale(.55) rotate(420deg)}
+  }
+
+  /* =========================================================
+     SEÇENEK 1: KUTUSUZ SAF KORSAN ALTINI & SAÇILAN SİKKELER
+     ========================================================= */
+  .odul-s1{
+    position:absolute;left:50%;top:52%;transform:translate(-50%,0);
+    display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;
+    animation:suzul345 3.45s cubic-bezier(.16,.84,.28,1) forwards;
+  }
+  .odul-s1 .ana-satir{
+    display:flex;align-items:center;gap:12px;
+    font:800 20px/1.1 var(--v1-serif);font-variant-numeric:tabular-nums;letter-spacing:.3px;
+  }
+  .odul-s1 .altin-yazi{
+    display:inline-flex;align-items:center;gap:5px;color:#ffe27a;
+    text-shadow:0 2px 0 #1b0f03,-1.5px -1.5px 0 #1b0f03,1.5px -1.5px 0 #1b0f03,-1.5px 1.5px 0 #1b0f03,1.5px 1.5px 0 #1b0f03,0 0 18px rgba(255,196,56,.75),0 6px 14px rgba(0,0,0,.95);
+  }
+  .odul-s1 .inci-yazi{
+    display:inline-flex;align-items:center;gap:5px;color:#92f2ff;
+    text-shadow:0 2px 0 #051c26,-1.5px -1.5px 0 #051c26,1.5px -1.5px 0 #051c26,-1.5px 1.5px 0 #051c26,1.5px 1.5px 0 #051c26,0 0 18px rgba(102,232,255,.85),0 6px 14px rgba(0,0,0,.95);
+  }
+  .odul-s1 .alt-satir{
+    font:700 12.5px/1.15 var(--ui);color:#f2e6cc;font-variant-numeric:tabular-nums;
+    text-shadow:0 1.5px 0 #0c0905,-1px -1px 0 #0c0905,1px -1px 0 #0c0905,0 3px 8px rgba(0,0,0,.98);
+  }
+
+  /* =========================================================
+     SEÇENEK 2: KADEMELİ İSTİF (TIK-TIK-TIK SIRAYLA PATLAYAN)
+     ========================================================= */
+  .odul-s2{
+    position:absolute;left:50%;top:55%;transform:translate(-50%,0);
+    display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap;
+    animation:suzul345 3.55s cubic-bezier(.16,.84,.28,1) forwards;
+  }
+  .s2-kalem{
+    opacity:0;display:inline-flex;align-items:center;gap:6px;
+    font-variant-numeric:tabular-nums;
+    animation:kalemPatla .42s cubic-bezier(.18,.92,.32,1.18) forwards;
+  }
+  @keyframes kalemPatla{
+    0%  {opacity:0;transform:translateY(10px) scale(.72)}
+    70% {opacity:1;transform:translateY(-2px) scale(1.07)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+  .s2-inci{
+    font:800 17px/1.1 var(--ui);color:#8ef2ff;
+    text-shadow:0 2px 0 #051d26,-1.2px -1.2px 0 #051d26,1.2px -1.2px 0 #051d26,0 0 16px rgba(108,236,255,.8);
+  }
+  .s2-altin{
+    font:800 19px/1.1 var(--ui);color:#ffe074;
+    text-shadow:0 2px 0 #1c1004,-1.3px -1.3px 0 #1c1004,1.3px -1.3px 0 #1c1004,0 0 16px rgba(255,194,64,.7);
+  }
+  .s2-ek{
+    font:700 12px/1.1 var(--ui);color:#e9dec5;
+    text-shadow:0 1.5px 0 #0c0905,0 3px 8px rgba(0,0,0,.95);
+  }
+
+  /* =========================================================
+     SEÇENEK 3: YUMUŞAK BARUT DUMANI HALESİ & DERİ ALTIN KESESİ
+     ========================================================= */
+  .odul-s3{
+    position:absolute;left:50%;top:53%;transform:translate(-50%,0);
+    display:inline-flex;align-items:center;gap:10px;padding:10px 20px;
+    background:radial-gradient(ellipse at 50% 50%,rgba(18,12,7,.84) 0%,rgba(12,9,5,.52) 58%,rgba(0,0,0,0) 100%);
+    white-space:nowrap;
+    animation:suzul345 3.45s cubic-bezier(.16,.84,.28,1) forwards;
+  }
+  .s3-kese{width:34px;height:34px;flex-shrink:0;filter:drop-shadow(0 3px 7px rgba(0,0,0,.92)) drop-shadow(0 0 10px rgba(255,196,72,.45))}
+  .s3-metin{display:flex;flex-direction:column;gap:2px}
+  .s3-ust{display:flex;align-items:center;gap:10px;font:800 17px/1.15 var(--ui);font-variant-numeric:tabular-nums}
+  .s3-altin{color:#ffe078;text-shadow:0 2px 4px rgba(0,0,0,.95)}
+  .s3-inci{color:#8cf0ff;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 10px rgba(114,232,255,.55)}
+  .s3-alt{font:600 12px/1.15 var(--ui);color:#dfd2b7;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+
+  /* =========================================================
+     SEÇENEK 4: OYMA PİRİNÇ KORSAN SANCAĞI ŞERİDİ (RIBBON)
+     ========================================================= */
+  .odul-s4{
+    position:absolute;left:50%;top:53%;transform:translate(-50%,0);
+    display:flex;flex-direction:column;align-items:center;white-space:nowrap;
+    animation:suzul345 3.45s cubic-bezier(.16,.84,.28,1) forwards;
+  }
+  .s4-serit{
+    position:relative;padding:6px 22px;
+    background:linear-gradient(90deg,rgba(20,14,8,0) 0%,rgba(34,24,14,.94) 16%,rgba(24,17,10,.96) 50%,rgba(34,24,14,.94) 84%,rgba(20,14,8,0) 100%);
+    border-top:1.5px solid rgba(226,184,98,.75);
+    border-bottom:1.5px solid rgba(226,184,98,.75);
+    display:flex;align-items:center;gap:10px;
+    font:700 16px/1.15 var(--v1-serif);font-variant-numeric:tabular-nums;
+    box-shadow:0 8px 20px rgba(0,0,0,.75);
+  }
+  .s4-serit.inci{border-color:rgba(130,234,255,.82)}
+  .s4-altin{display:inline-flex;align-items:center;gap:5px;color:#ffe17d;text-shadow:0 1.5px 3px #000}
+  .s4-inci{display:inline-flex;align-items:center;gap:5px;color:#8ef2ff;text-shadow:0 1.5px 3px #000}
+  .s4-ek{
+    margin-top:3px;font:700 11.5px/1.1 var(--ui);color:#e6d8bd;font-variant-numeric:tabular-nums;
+    text-shadow:0 1.5px 4px #000,0 0 6px #000;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚓ Batan NPC Üstü Ganimet Görünümü (3.45 sn) & Gerçek Korsan Sikke/Kese Sesleri</h1>
+    <div class="alt">Üst-orta bildirim kutusu tamamen kaldırıldı · Ödül yalnızca batan NPC'nin üzerinde tam <b>3.45 sn</b> (+1.5 sn daha uzun) süzülür.</div>
+  </div>
+</header>
+
+<section class="ses-bar">
+  <div class="ses-bar-ust">
+    <b>🪙 1. Önce Gerçek Korsan Altın / Kese Sesini Seç ( %0 Elektronik Ton — %100 Gerçek Foley Kayıt ):</b>
+    <span>Seçtiğin ses aşağıdaki tüm gemi batırma testlerinde otomatik çalar</span>
+  </div>
+  <div class="ses-butonlar" id="ses-secici">
+    <button class="ses-btn aktif" data-ses="/test-ses/ses1_deri_kese_altin.ogg">💰 Ses 1: Ağır Deri Kese + Altın Yığını (Önerilen)</button>
+    <button class="ses-btn" data-ses="/test-ses/ses2_avuc_dublon.ogg">🪙 Ses 2: Avuç İçi Korsan Dublon Şıkırtısı</button>
+    <button class="ses-btn" data-ses="/test-ses/ses3_demir_sandik_hazine.ogg">🗝️ Ses 3: Demir Sandık Mandalı + Bol Altın (İnci/Boss İçin)</button>
+    <button class="ses-btn" data-ses="/test-ses/ses4_sade_sikke_kese.ogg">👛 Ses 4: Kısa & Tok Korsan Kesesi (Seri Farm)</button>
+    <button class="ses-btn can" id="btn-can-dinle">🔔 Map 2 Gerçek Dökme Tunç Çanı Dinle</button>
+  </div>
+</section>
+
+<div class="kontrol-bar">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="aksiyon-btn" id="btn-hepsi-altin">🔥 4 Seçeneği Birden Oynat (Normal NPC: Altın + Gülle + XP)</button>
+    <button class="aksiyon-btn ikincil" id="btn-hepsi-inci">💎 4 Seçeneği Birden Oynat (İnci Düşen NPC: Altın + İnci + Gülle + XP)</button>
+  </div>
+  <span class="alt">Kartların içindeki denize tıklayarak da tek tek deneyebilirsin.</span>
+</div>
+
+<div class="grid">
+  <!-- SEÇENEK 1 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Seçenek 1 · Kutusuz Saf Altın & Saçılan Sikkeler (Önerilen)</b>
+      <button type="button" data-oynat="1">🔥 Batır & Gör</button>
+    </div>
+    <div class="sahne" data-sahne="1">
+      <img class="npc" src="/map2/npcler/1_ayaz_akincisi.png" alt="NPC">
+      <div class="katman" id="katman-1"></div>
+      <span class="sure-etiket">Süre: 3.45 sn · Sıfır Kutu</span>
+    </div>
+    <div class="kart-not">Hiçbir çerçeve/kutu yok. Enkazdan etrafa dönen altın sikkeler saçılırken tok kabartmalı <b>+1.020 Altın</b> ve <b>+8 İnci</b> doğrudan deniz üstünde yükselir.</div>
+  </div>
+
+  <!-- SEÇENEK 2 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Seçenek 2 · Kademeli İstif ("Tık-Tık-Tık" Sırayla Dizilen)</b>
+      <button type="button" data-oynat="2">🔥 Batır & Gör</button>
+    </div>
+    <div class="sahne" data-sahne="2">
+      <img class="npc" src="/map2/npcler/2_fiyort_muhafizi.png" alt="NPC">
+      <div class="katman" id="katman-2"></div>
+      <span class="sure-etiket">Süre: 3.55 sn · Sıralı Patlama</span>
+    </div>
+    <div class="kart-not">Hepsi tek kalıpta çıkmaz; 110 ms arayla önce Altın, üstüne parlayarak İnci, altına Gülle & XP sırayla vurarak dizilir.</div>
+  </div>
+
+  <!-- SEÇENEK 3 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Seçenek 3 · Barut Dumanı Halesi & Deri Altın Kesesi</b>
+      <button type="button" data-oynat="3">🔥 Batır & Gör</button>
+    </div>
+    <div class="sahne" data-sahne="3">
+      <img class="npc" src="/map2/npcler/1_ayaz_akincisi.png" alt="NPC">
+      <div class="katman" id="katman-3"></div>
+      <span class="sure-etiket">Süre: 3.45 sn · Yumuşak Hale</span>
+    </div>
+    <div class="kart-not">Keskin kenar çizgisi yok; barut dumanı gölgesi üzerinde <b>Deri Altın Kesesi</b> ikonu ve yanında büyük okunaklı ganimet rakamları süzülür.</div>
+  </div>
+
+  <!-- SEÇENEK 4 -->
+  <div class="kart">
+    <div class="kart-ust">
+      <b>Seçenek 4 · İnce Oyma Pirinç Korsan Sancağı Şeridi</b>
+      <button type="button" data-oynat="4">🔥 Batır & Gör</button>
+    </div>
+    <div class="sahne" data-sahne="4">
+      <img class="npc" src="/map2/npcler/2_fiyort_muhafizi.png" alt="NPC">
+      <div class="katman" id="katman-4"></div>
+      <span class="sure-etiket">Süre: 3.45 sn · Uçları Erime Şerit</span>
+    </div>
+    <div class="kart-not">Kutu yerine sağ ve sol uçları şeffafça denize eriyen ince pirinç çizgili korsan şeridi üzerinde kazanımlar gösterilir.</div>
+  </div>
+</div>
+
+<script>
+  const IKON = {
+    altin: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" fill="#eab340" stroke="#3a2204" stroke-width="1.6"/><circle cx="10" cy="10" r="5.3" stroke="#fff0b5" stroke-width="1.1"/><path d="M10 6.3L11.9 10L10 13.7L8.1 10Z" fill="#fff4c4"/></svg>`,
+    inci: `<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><polygon points="10,1.8 17,9 10,18.2 3,9" fill="#7be8ff" stroke="#062533" stroke-width="1.5"/><polygon points="10,4.2 14.2,9 10,15.2 5.8,9" fill="#dcFBFF" opacity=".82"/></svg>`,
+    kese: `<svg class="s3-kese" viewBox="0 0 36 36" fill="none">
+      <path d="M13 10.5C10.5 13 6.8 17.4 7.2 23.8C7.5 29.2 11.8 32 18 32C24.2 32 28.5 29.2 28.8 23.8C29.2 17.4 25.5 13 23 10.5Z" fill="#7c4b24" stroke="#231206" stroke-width="2"/>
+      <path d="M13.5 5.2L15.8 9.8H20.2L22.5 5.2C20.4 6.4 15.6 6.4 13.5 5.2Z" fill="#9a6030" stroke="#231206" stroke-width="1.8"/>
+      <rect x="12.5" y="9.2" width="11" height="2.6" rx="1.2" fill="#e6b85c" stroke="#2a1606" stroke-width="1.2"/>
+      <circle cx="18" cy="22" r="5.2" fill="#f0bd48" stroke="#3b2306" stroke-width="1.4"/>
+      <circle cx="23.5" cy="25.5" r="3.8" fill="#ffd970" stroke="#3b2306" stroke-width="1.2"/>
+    </svg>`
+  };
+
+  let aktifSesUrl = '/test-ses/ses1_deri_kese_altin.ogg';
+  let sonInciModu = true;
+
+  function sesCal(url, vol = 0.95) {
+    const a = new Audio(url);
+    a.volume = vol;
+    a.play().catch(() => {});
+  }
+
+  document.querySelectorAll('#ses-secici .ses-btn[data-ses]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#ses-secici .ses-btn[data-ses]').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      aktifSesUrl = btn.dataset.ses;
+      sesCal(aktifSesUrl);
+    });
+  });
+
+  document.getElementById('btn-can-dinle').addEventListener('click', () => {
+    // 3 kademeli gerçek dökme tunç çan darbesi
+    [0, 860, 1680].forEach((ms, i) => {
+      setTimeout(() => {
+        const a = new Audio('/test-ses/can_gercek_tunc.ogg');
+        a.playbackRate = i === 1 ? 0.88 : i === 2 ? 1.04 : 0.96;
+        a.volume = 0.95;
+        a.play().catch(() => {});
+      }, ms);
+    });
+  });
+
+  function sikkeSac(katman, inciVar) {
+    const adet = inciVar ? 10 : 7;
+    for (let i = 0; i < adet; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'sikke-parca';
+      const aci = (Math.PI * 2 * i) / adet + (Math.random() - 0.5) * 0.4;
+      const r = 34 + Math.random() * 44;
+      sp.style.setProperty('--dx', Math.round(Math.cos(aci) * r) + 'px');
+      sp.style.setProperty('--dy', Math.round(Math.sin(aci) * r * 0.55 - 18) + 'px');
+      sp.innerHTML = (inciVar && i % 3 === 0) ? IKON.inci : IKON.altin;
+      katman.appendChild(sp);
+      setTimeout(() => sp.remove(), 1400);
+    }
+  }
+
+  function sahneOynat(no, inciVar = sonInciModu, sesli = true) {
+    const sahne = document.querySelector(`[data-sahne="${no}"]`);
+    const katman = document.getElementById(`katman-${no}`);
+    if (!sahne || !katman) return;
+    katman.innerHTML = '';
+    sahne.classList.add('batiyor');
+    setTimeout(() => sahne.classList.remove('batiyor'), 2400);
+
+    if (sesli) sesCal(aktifSesUrl);
+
+    const altin = 1020;
+    const inci = inciVar ? 8 : 0;
+    const gulle = 28;
+    const xp = 270;
+
+    if (no === 1) {
+      sikkeSac(katman, inciVar);
+      const el = document.createElement('div');
+      el.className = 'odul-s1';
+      el.innerHTML = `
+        <div class="ana-satir">
+          <span class="altin-yazi">${IKON.altin}+${altin.toLocaleString('tr-TR')} Altın</span>
+          ${inci ? `<span class="inci-yazi">${IKON.inci}+${inci} İnci</span>` : ''}
+        </div>
+        <div class="alt-satir">+${gulle} Gülle · +${xp} XP</div>`;
+      katman.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    } else if (no === 2) {
+      sikkeSac(katman, inciVar);
+      const el = document.createElement('div');
+      el.className = 'odul-s2';
+      el.innerHTML = `
+        ${inci ? `<div class="s2-kalem s2-inci" style="animation-delay:.12s">${IKON.inci}+${inci} İnci</div>` : ''}
+        <div class="s2-kalem s2-altin" style="animation-delay:0s">${IKON.altin}+${altin.toLocaleString('tr-TR')} Altın</div>
+        <div class="s2-kalem s2-ek" style="animation-delay:.22s">+${gulle} Gülle · +${xp} XP</div>`;
+      katman.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    } else if (no === 3) {
+      const el = document.createElement('div');
+      el.className = 'odul-s3';
+      el.innerHTML = `
+        ${IKON.kese}
+        <div class="s3-metin">
+          <div class="s3-ust">
+            <span class="s3-altin">+${altin.toLocaleString('tr-TR')} Altın</span>
+            ${inci ? `<span class="s3-inci">💎 +${inci} İnci</span>` : ''}
+          </div>
+          <div class="s3-alt">+${gulle} Gülle · +${xp} XP</div>
+        </div>`;
+      katman.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    } else if (no === 4) {
+      const el = document.createElement('div');
+      el.className = 'odul-s4';
+      el.innerHTML = `
+        <div class="s4-serit${inci ? ' inci' : ''}">
+          <span class="s4-altin">${IKON.altin}+${altin.toLocaleString('tr-TR')} Altın</span>
+          ${inci ? `<span class="s4-inci">${IKON.inci}+${inci} İnci</span>` : ''}
+        </div>
+        <div class="s4-ek">+${gulle} Gülle · +${xp} XP</div>`;
+      katman.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+  }
+
+  document.querySelectorAll('[data-oynat]').forEach(b => {
+    b.addEventListener('click', () => sahneOynat(Number(b.dataset.oynat), sonInciModu, true));
+  });
+  document.querySelectorAll('[data-sahne]').forEach(s => {
+    s.addEventListener('click', () => sahneOynat(Number(s.dataset.sahne), sonInciModu, true));
+  });
+
+  document.getElementById('btn-hepsi-altin').addEventListener('click', () => {
+    sonInciModu = false;
+    sesCal(aktifSesUrl);
+    [1, 2, 3, 4].forEach(n => sahneOynat(n, false, false));
+  });
+  document.getElementById('btn-hepsi-inci').addEventListener('click', () => {
+    sonInciModu = true;
+    sesCal(aktifSesUrl);
+    [1, 2, 3, 4].forEach(n => sahneOynat(n, true, false));
+  });
+
+  // Açılışta otomatik görsel önizleme
+  setTimeout(() => [1, 2, 3, 4].forEach(n => sahneOynat(n, true, false)), 300);
+</script>
+</body>
+</html>

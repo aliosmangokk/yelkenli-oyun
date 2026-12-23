@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>[M] Büyük Dünya Haritası — Tasarım Önizlemesi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --altin: #f2cf7e;
+      --altin-koyu: #a6823f;
+      --koyu: #070b10;
+      --turkuaz: #6be4ff;
+      --yesil: #6ce89c;
+      --mor: #c495ff;
+      --yazi: #f0e6cc;
+      --soluk: #9fb0c4;
+    }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #060a0f;
+      color: var(--yazi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* Üst Seçenek Barı */
+    #secenek-bar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      background: linear-gradient(180deg, #17120c, #0d0b09);
+      border-bottom: 1.5px solid var(--altin-koyu);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+      z-index: 40;
+      position: relative;
+    }
+    .bar-sol h1 {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      color: var(--altin);
+    }
+    .bar-sol small {
+      display: block;
+      font-size: 11px;
+      color: var(--soluk);
+    }
+    .sekme-grup { display: flex; gap: 6px; }
+    .sekme-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid #5c4b30;
+      background: linear-gradient(180deg, #251d14, #14100b);
+      color: #e6d7b4;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .sekme-btn:hover { border-color: var(--altin); color: #fff; }
+    .sekme-btn.aktif {
+      border-color: #ffd670;
+      background: linear-gradient(180deg, #6e4214, #371e07);
+      color: #fff6dc;
+      box-shadow: 0 0 14px rgba(255, 198, 76, 0.28);
+    }
+
+    /* Oyun İçi [M] Çerçevesi Simülasyonu */
+    #sahne {
+      width: 100%;
+      height: calc(100vh - 54px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 40%, #10202e 0%, #060b11 75%);
+    }
+    .m-modal {
+      width: min(1420px, 98vw);
+      height: min(820px, calc(100vh - 86px));
+      border-radius: 10px;
+      border: 2px solid #c29b52;
+      background: linear-gradient(180deg, #16120d 0%, #0a0c10 100%);
+      box-shadow: 0 28px 80px rgba(0,0,0,0.88), inset 0 0 0 1px rgba(255, 228, 164, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .m-ust {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid rgba(212, 175, 102, 0.3);
+      background: linear-gradient(180deg, rgba(28, 22, 15, 0.96), rgba(14, 13, 12, 0.96));
+    }
+    .m-ust-sol .eyebrow {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      color: var(--turkuaz);
+      font-weight: 700;
+    }
+    .m-ust-sol h2 {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      color: var(--altin);
+    }
+    .m-ust-sag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--soluk);
+    }
+    .m-kapat {
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      border: 1px solid #6e5838;
+      background: #1e1812;
+      color: #f0e2c0;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .m-govde { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .gorunum { display: none; width: 100%; height: 100%; }
+    .gorunum.aktif { display: flex; }
+
+    /* ---- SEÇENEK A: Okyanus Atlası + Madalyonlar + Sağ Panel ---- */
+    #gor-a { flex-direction: row; }
+    .a-harita {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 28% 58%, rgba(16, 110, 108, 0.42), transparent 36%),
+        radial-gradient(circle at 60% 28%, rgba(28, 92, 138, 0.44), transparent 34%),
+        radial-gradient(circle at 80% 56%, rgba(16, 120, 152, 0.42), transparent 32%),
+        radial-gradient(circle at 46% 80%, rgba(74, 48, 128, 0.38), transparent 28%),
+        linear-gradient(160deg, #092434 0%, #071926 52%, #05111b 100%);
+    }
+    .a-pusula {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 440px; height: 440px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(242, 207, 126, 0.14);
+      box-shadow: inset 0 0 0 60px transparent, inset 0 0 0 61px rgba(242, 207, 126, 0.08);
+      pointer-events: none;
+    }
+    .a-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .a-yol {
+      fill: none;
+      stroke: rgba(242, 207, 126, 0.45);
+      stroke-width: 0.45;
+      stroke-dasharray: 1.5 1.3;
+    }
+    .a-yol.gelecek {
+      stroke: rgba(159, 176, 196, 0.28);
+      stroke-dasharray: 1 1.6;
+    }
+    .a-madalyon {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--yazi);
+      transition: transform 0.16s;
+    }
+    .a-madalyon:hover { transform: translate(-50%, -52%) scale(1.04); }
+    .a-cember {
+      width: 148px; height: 148px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--renk, #c29b52);
+      background: #071923;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65), 0 0 0 3px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .a-madalyon.secili .a-cember {
+      border-width: 4px;
+      box-shadow: 0 0 28px var(--renk, #ffd670), 0 14px 32px rgba(0,0,0,0.75);
+    }
+    .a-cember canvas { width: 100%; height: 100%; display: block; }
+    .a-madalyon.gelecek .a-cember {
+      width: 96px; height: 96px;
+      border-style: dashed;
+      border-color: rgba(160, 180, 200, 0.38);
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(10, 18, 28, 0.65);
+      color: rgba(180, 198, 218, 0.55);
+      font-size: 26px;
+    }
+    .a-etiket {
+      background: rgba(9, 13, 19, 0.92);
+      border: 1px solid rgba(210, 174, 98, 0.45);
+      border-radius: 6px;
+      padding: 4px 10px;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    }
+    .a-etiket b { display: block; font-size: 12px; color: var(--altin); font-family: Georgia, serif; }
+    .a-etiket small { font-size: 10.5px; color: #b7d2e4; }
+
+    .a-yan {
+      width: 310px;
+      padding: 16px;
+      border-left: 1px solid rgba(212, 175, 102, 0.25);
+      background: linear-gradient(180deg, #13110e, #0b0d12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .a-detay-canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      border: 1.5px solid rgba(212, 175, 102, 0.45);
+      display: block;
+    }
+    .a-yan h3 { font-family: Georgia, serif; font-size: 17px; color: var(--altin); }
+    .a-yan p { font-size: 12px; line-height: 1.45; color: #d6ccb4; }
+    .a-meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      font-size: 11px; color: #a7d9ed;
+    }
+    .a-meta div {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 5px; padding: 6px 8px;
+    }
+    .a-meta b { display: block; color: var(--altin); font-size: 10px; margin-bottom: 1px; }
+    .aks-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1.5px solid #ffd36e;
+      background: linear-gradient(180deg, #754416, #3d2108);
+      color: #fff6dc;
+      font-family: Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: auto;
+    }
+    .aks-btn:hover { filter: brightness(1.12); }
+
+    /* ---- SEÇENEK B: 2×2 / 4×2 Çoklu Harita Kartları ---- */
+    #gor-b {
+      padding: 16px;
+      overflow-y: auto;
+      display: none;
+    }
+    #gor-b.aktif { display: block; }
+    .b-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      height: 100%;
+      min-height: 520px;
+    }
+    @media (max-width: 1100px) { .b-grid { grid-template-columns: repeat(2, 1fr); } }
+    .b-kart {
+      border: 1.5px solid #53432b;
+      border-radius: 8px;
+      background: rgba(12, 16, 22, 0.94);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .b-kart:hover { border-color: var(--altin); transform: translateY(-2px); }
+    .b-kart.gelecek {
+      border-style: dashed;
+      border-color: rgba(140, 160, 180, 0.3);
+      background: rgba(10, 14, 20, 0.55);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      color: rgba(180, 198, 218, 0.58);
+      cursor: default;
+    }
+    .b-kart.gelecek:hover { transform: none; border-color: rgba(140, 160, 180, 0.3); }
+    .b-kart-ust {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(212, 175, 102, 0.22);
+      background: rgba(24, 19, 14, 0.9);
+    }
+    .b-kart-ust b { font-family: Georgia, serif; font-size: 13px; color: var(--altin); display: block; }
+    .b-kart-ust small { font-size: 10.5px; color: #9ecce0; }
+    .b-tuval { flex: 1; min-height: 150px; position: relative; }
+    .b-tuval canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .b-kart-alt {
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #c8d6e6;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .b-git {
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid #c99d4a;
+      background: #3a210a;
+      color: #ffe8b0;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ---- SEÇENEK C: Tek Dev Dünya Tuvali (Tüm Bölgeler Tek Denizde) ---- */
+    #gor-c { position: relative; }
+    #c-canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    #c-hud {
+      position: absolute;
+      left: 16px; bottom: 16px;
+      background: rgba(10, 14, 20, 0.9);
+      border: 1px solid var(--altin-koyu);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #e6d7b4;
+      pointer-events: none;
+    }
+    #c-ipucu {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(8, 12, 18, 0.94);
+      border: 1px solid var(--altin);
+      font-size: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.65);
+    }
+    #c-ipucu b { color: var(--altin); display: block; font-family: Georgia, serif; }
+  </style>
+</head>
+<body>
+  <div id="secenek-bar">
+    <div class="bar-sol">
+      <h1>[M] Yeni Büyük Dünya Haritası — Seçenek Önizlemesi</h1>
+      <small>Oyun koduna dokunulmadı · Tüm mevcut haritalar gerçek adalarıyla gösteriliyor · Seçtiğiniz düzeni <code>dunyaHaritasi.js</code> içine uygulayacağım</small>
+    </div>
+    <div class="sekme-grup">
+      <button class="sekme-btn aktif" data-sec="a">Seçenek A · Madalyonlu Atlas</button>
+      <button class="sekme-btn" data-sec="b">Seçenek B · 8 Kartlı Bölge Izgarası</button>
+      <button class="sekme-btn" data-sec="c">Seçenek C · Tek Dev Dünya Haritası</button>
+    </div>
+  </div>
+
+  <div id="sahne">
+    <div class="m-modal">
+      <div class="m-ust">
+        <div class="m-ust-sol">
+          <div class="eyebrow">BATIK İMPARATORLUK · BÜYÜK DÜNYA HARİTASI [M]</div>
+          <h2 id="m-baslik">Seçenek A — Madalyonlu Okyanus Atlası</h2>
+        </div>
+        <div class="m-ust-sag">
+          <span>4 Aktif Bölge + 4 Yakında (Toplam 8 Durak Yuvası)</span>
+          <button class="m-kapat" title="Önizleme kapatma simgesi">✕</button>
+        </div>
+      </div>
+
+      <div class="m-govde">
+        <!-- SEÇENEK A -->
+        <div id="gor-a" class="gorunum aktif">
+          <div class="a-harita">
+            <div class="a-pusula"></div>
+            <svg class="a-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M 21 56 Q 38 35 55 26" class="a-yol"/>
+              <path d="M 55 26 Q 69 36 80 48" class="a-yol"/>
+              <path d="M 21 56 Q 32 76 47 78" class="a-yol"/>
+              <path d="M 80 48 Q 76 74 68 82" class="a-yol gelecek"/>
+              <path d="M 55 26 Q 34 16 18 22" class="a-yol gelecek"/>
+            </svg>
+            <div id="a-madalyonlar"></div>
+          </div>
+          <aside class="a-yan">
+            <canvas id="a-detay" class="a-detay-canvas"></canvas>
+            <h3 id="a-ad"></h3>
+            <p id="a-aciklama"></p>
+            <div class="a-meta">
+              <div><b>LİMAN</b><span id="a-liman"></span></div>
+              <div><b>ADA SAYISI</b><span id="a-adasay"></span></div>
+              <div><b>BOYUT</b><span>1200 × 1200m</span></div>
+              <div><b>DURUM</b><span id="a-durum"></span></div>
+            </div>
+            <button class="aks-btn" id="a-git-btn">⚓ Bu Haritaya Yelken Aç</button>
+          </aside>
+        </div>
+
+        <!-- SEÇENEK B -->
+        <div id="gor-b" class="gorunum">
+          <div class="b-grid" id="b-grid"></div>
+        </div>
+
+        <!-- SEÇENEK C -->
+        <div id="gor-c" class="gorunum">
+          <canvas id="c-canvas"></canvas>
+          <div id="c-hud">İmleci herhangi bir bölgenin üzerine getir — tıklayınca o haritaya geçiş yapar (önizleme)</div>
+          <div id="c-ipucu"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { HARITALAR, HARITA_SIRASI } from '../shared/haritalar.js';
+
+    const RENK = {
+      map1: { kenar: '#52e5a8', ust: '#0c5c5d', orta: '#0a464b', alt: '#062f35', etiket: '1. Durak' },
+      map2: { kenar: '#7fd4ee', ust: '#123e59', orta: '#0c2d45', alt: '#081e30', etiket: '2. Durak' },
+      map3: { kenar: '#69d9ff', ust: '#0d6f85', orta: '#0b5170', alt: '#073552', etiket: '3. Durak' },
+      ruh:  { kenar: '#c495ff', ust: '#171738', orta: '#10102a', alt: '#09091c', etiket: 'Gizli Boyut' }
+    };
+
+    const A_KONUM = {
+      map1: { x: 21, y: 56 },
+      map2: { x: 55, y: 26 },
+      map3: { x: 80, y: 48 },
+      ruh:  { x: 47, y: 78 }
+    };
+
+    const GELECEK = [
+      { id: 'yakinda5', ad: '5. Durak · Yakında', x: 18, y: 22 },
+      { id: 'yakinda6', ad: '6. Durak · Yakında', x: 84, y: 18 },
+      { id: 'yakinda7', ad: '7. Durak · Yakında', x: 74, y: 80 },
+      { id: 'yakinda8', ad: '8. Durak · Final',   x: 16, y: 84 }
+    ];
+
+    const imgCache = new Map();
+    const redrawList = [];
+
+    function getImg(url) {
+      if (imgCache.has(url)) return imgCache.get(url);
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => redrawList.forEach(fn => fn());
+      img.src = url;
+      imgCache.set(url, img);
+      return img;
+    }
+
+    function cizMiniHarita(canvas, harita, { etiketli = false, padding = 10 } = {}) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width, h = rect.height;
+      const rInfo = RENK[harita.id] || RENK.map1;
+      const grad = ctx.createRadialGradient(w * 0.5, h * 0.4, 8, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      grad.addColorStop(0, rInfo.ust);
+      grad.addColorStop(0.65, rInfo.orta);
+      grad.addColorStop(1, rInfo.alt);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const yari = harita.yaricap || 600;
+      const alan = Math.min(w, h) - padding * 2;
+      const ox = (w - alan) / 2;
+      const oy = (h - alan) / 2;
+      const s = alan / (yari * 2);
+
+      // Hafif kare sınır
+      ctx.strokeStyle = 'rgba(242,207,126,0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ox, oy, alan, alan);
+
+      // Liman halkası
+      if (harita.liman?.guvenli) {
+        const g = harita.liman.guvenli;
+        ctx.fillStyle = 'rgba(108,232,156,0.18)';
+        ctx.strokeStyle = 'rgba(108,232,156,0.85)';
+        ctx.beginPath();
+        ctx.arc(ox + (g.x + yari) * s, oy + (g.z + yari) * s, g.r * s, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Adalar
+      harita.adalar.forEach(([x, z, r], i) => {
+        const g = harita.adaGorsel[i];
+        const px = ox + (x + yari) * s;
+        const py = oy + (z + yari) * s;
+        if (g?.url) {
+          const img = getImg(g.url);
+          if (img.complete && img.naturalWidth > 0) {
+            const gw = (g.genislik || r * 2.8) * s;
+            const oran = (g.boy && g.en) ? (g.boy / g.en) : (img.naturalHeight / img.naturalWidth);
+            const gh = gw * oran;
+            ctx.save();
+            ctx.translate(px, py);
+            if (g.ayna) ctx.scale(-1, 1);
+            ctx.drawImage(img, -gw / 2, -gh / 2, gw, gh);
+            ctx.restore();
+          }
+        }
+        if (etiketli) {
+          ctx.fillStyle = 'rgba(10,14,20,0.85)';
+          ctx.strokeStyle = i === 0 ? '#6ce89c' : '#f2cf7e';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(px, py, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(i), px, py + 0.5);
+        }
+      });
+    }
+
+    // ---- SEÇENEK A KURULUM ----
+    let seciliA = 'map1';
+    const aWrap = document.getElementById('a-madalyonlar');
+    const aDetayCanvas = document.getElementById('a-detay');
+    const aMadalyonMap = new Map();
+
+    function aGuncelle(id) {
+      seciliA = id;
+      const h = HARITALAR[id];
+      aMadalyonMap.forEach((el, k) => el.classList.toggle('secili', k === id));
+      document.getElementById('a-ad').textContent = h.ad;
+      document.getElementById('a-aciklama').textContent = h.aciklama || '';
+      document.getElementById('a-liman').textContent = h.limanAd;
+      document.getElementById('a-adasay').textContent = `${h.adalar.length} ada`;
+      document.getElementById('a-durum').textContent = h.id === 'map2' ? 'Parça ile açılır' : 'Açık';
+      cizMiniHarita(aDetayCanvas, h, { etiketli: true, padding: 12 });
+    }
+
+    for (const id of HARITA_SIRASI) {
+      const h = HARITALAR[id];
+      const pos = A_KONUM[id];
+      const rInfo = RENK[id];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'a-madalyon';
+      btn.style.left = pos.x + '%';
+      btn.style.top = pos.y + '%';
+      btn.style.setProperty('--renk', rInfo.kenar);
+      btn.innerHTML = `
+        <div class="a-cember"><canvas></canvas></div>
+        <div class="a-etiket"><b>${h.ad}</b><small>${rInfo.etiket} · ${h.adalar.length} ada</small></div>
+      `;
+      btn.addEventListener('click', () => aGuncelle(id));
+      aWrap.appendChild(btn);
+      aMadalyonMap.set(id, btn);
+      const c = btn.querySelector('canvas');
+      redrawList.push(() => cizMiniHarita(c, h, { padding: 8 }));
+    }
+
+    for (const g of GELECEK) {
+      const btn = document.createElement('div');
+      btn.className = 'a-madalyon gelecek';
+      btn.style.left = g.x + '%';
+      btn.style.top = g.y + '%';
+      btn.innerHTML = `<div class="a-cember">?</div><div class="a-etiket"><b>${g.ad}</b><small>Planlanan yuva</small></div>`;
+      aWrap.appendChild(btn);
+    }
+    redrawList.push(() => cizMiniHarita(aDetayCanvas, HARITALAR[seciliA], { etiketli: true, padding: 12 }));
+
+    // ---- SEÇENEK B KURULUM ----
+    const bGrid = document.getElementById('b-grid');
+    for (const id of HARITA_SIRASI) {
+      const h = HARITALAR[id];
+      const rInfo = RENK[id];
+      const kart = document.createElement('div');
+      kart.className = 'b-kart';
+      kart.innerHTML = `
+        <div class="b-kart-ust">
+          <b>${h.ad}</b>
+          <small>${rInfo.etiket} · ${h.limanAd}</small>
+        </div>
+        <div class="b-tuval"><canvas></canvas></div>
+        <div class="b-kart-alt">
+          <span>${h.adalar.length} ada · 1200×1200m</span>
+          <button type="button" class="b-git">Yelken Aç</button>
+        </div>
+      `;
+      bGrid.appendChild(kart);
+      const c = kart.querySelector('canvas');
+      redrawList.push(() => cizMiniHarita(c, h, { etiketli: true, padding: 10 }));
+    }
+    for (const g of GELECEK) {
+      const kart = document.createElement('div');
+      kart.className = 'b-kart gelecek';
+      kart.innerHTML = `<div style="font-size:28px;margin-bottom:8px;">🗺️</div><b style="font-family:Georgia,serif;color:#b6c6d8;">${g.ad}</b><small style="margin-top:4px;">Yeni bölge yuvası</small>`;
+      bGrid.appendChild(kart);
+    }
+
+    // ---- SEÇENEK C KURULUM (TEK DEV HARİTA) ----
+    const cCanvas = document.getElementById('c-canvas');
+    const cIpucu = document.getElementById('c-ipucu');
+    let cHover = null;
+    const C_BOLGE = [
+      { id: 'map1', x: 0.04, y: 0.08, w: 0.44, h: 0.44 },
+      { id: 'map2', x: 0.52, y: 0.08, w: 0.44, h: 0.44 },
+      { id: 'ruh',  x: 0.04, y: 0.54, w: 0.44, h: 0.40 },
+      { id: 'map3', x: 0.52, y: 0.54, w: 0.44, h: 0.40 }
+    ];
+
+    function cizC() {
+      const rect = cCanvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cCanvas.width = Math.round(rect.width * dpr);
+      cCanvas.height = Math.round(rect.height * dpr);
+      const ctx = cCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = rect.width, H = rect.height;
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      bg.addColorStop(0, '#0f364a');
+      bg.addColorStop(0.65, '#081d2b');
+      bg.addColorStop(1, '#040e16');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Bölgeler arası rota çizgileri
+      ctx.save();
+      ctx.strokeStyle = 'rgba(242,207,126,0.38)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(W * 0.48, H * 0.30); ctx.lineTo(W * 0.52, H * 0.30);
+      ctx.moveTo(W * 0.26, H * 0.52); ctx.lineTo(W * 0.26, H * 0.54);
+      ctx.moveTo(W * 0.74, H * 0.52); ctx.lineTo(W * 0.74, H * 0.54);
+      ctx.stroke();
+      ctx.restore();
+
+      for (const b of C_BOLGE) {
+        const h = HARITALAR[b.id];
+        const rInfo = RENK[b.id];
+        const bx = b.x * W, by = b.y * H, bw = b.w * W, bh = b.h * H;
+        const hover = cHover === b.id;
+
+        // Deniz lekesi
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 12);
+        const lg = ctx.createRadialGradient(bx + bw * 0.5, by + bh * 0.5, 16, bx + bw * 0.5, by + bh * 0.5, Math.max(bw, bh) * 0.6);
+        lg.addColorStop(0, rInfo.ust);
+        lg.addColorStop(0.7, rInfo.orta);
+        lg.addColorStop(1, rInfo.alt);
+        ctx.fillStyle = lg;
+        ctx.fill();
+        ctx.lineWidth = hover ? 3 : 1.5;
+        ctx.strokeStyle = hover ? '#ffe07d' : rInfo.kenar + '88';
+        ctx.stroke();
+        ctx.clip();
+
+        const yari = h.yaricap || 600;
+        const alan = Math.min(bw, bh) - 24;
+        const ox = bx + (bw - alan) / 2;
+        const oy = by + (bh - alan) / 2 + 8;
+        const s = alan / (yari * 2);
+
+        h.adalar.forEach(([x, z, r], i) => {
+          const g = h.adaGorsel[i];
+          const px = ox + (x + yari) * s;
+          const py = oy + (z + yari) * s;
+          if (g?.url) {
+            const img = getImg(g.url);
+            if (img.complete && img.naturalWidth > 0) {
+              const gw = (g.genislik || r * 2.8) * s;
+              const oran = (g.boy && g.en) ? (g.boy / g.en) : (img.naturalHeight / img.naturalWidth);
+              const gh = gw * oran;
+              ctx.save();
+              ctx.translate(px, py);
+              if (g.ayna) ctx.scale(-1, 1);
+              ctx.drawImage(img, -gw / 2, -gh / 2, gw, gh);
+              ctx.restore();
+            }
+          }
+        });
+
+        // Başlık bandı
+        ctx.fillStyle = 'rgba(8, 12, 18, 0.82)';
+        ctx.fillRect(bx, by, bw, 28);
+        ctx.fillStyle = '#f2cf7e';
+        ctx.font = 'bold 13px Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${h.ad}  (${h.adalar.length} ada)`, bx + 12, by + 14);
+        ctx.restore();
+      }
+    }
+    redrawList.push(cizC);
+
+    cCanvas.addEventListener('mousemove', e => {
+      const rect = cCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let hit = null;
+      for (const b of C_BOLGE) {
+        if (mx >= b.x * rect.width && mx <= (b.x + b.w) * rect.width && my >= b.y * rect.height && my <= (b.y + b.h) * rect.height) {
+          hit = b.id; break;
+        }
+      }
+      if (hit !== cHover) { cHover = hit; cizC(); }
+      if (hit) {
+        const h = HARITALAR[hit];
+        cIpucu.style.display = 'block';
+        cIpucu.style.left = Math.min(rect.width - 230, mx + 14) + 'px';
+        cIpucu.style.top = Math.min(rect.height - 70, my + 14) + 'px';
+        cIpucu.innerHTML = `<b>${h.ad}</b><span>Liman: ${h.limanAd} · ${h.adalar.length} ada</span>`;
+      } else {
+        cIpucu.style.display = 'none';
+      }
+    });
+    cCanvas.addEventListener('mouseleave', () => { cHover = null; cIpucu.style.display = 'none'; cizC(); });
+
+    // Sekme geçişi
+    const basliklar = {
+      a: 'Seçenek A — Madalyonlu Okyanus Atlası',
+      b: 'Seçenek B — 8 Kartlı Bölge Izgarası',
+      c: 'Seçenek C — Tek Dev Dünya Haritası'
+    };
+    document.querySelectorAll('[data-sec]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.sec;
+        document.querySelectorAll('[data-sec]').forEach(b => b.classList.toggle('aktif', b === btn));
+        document.querySelectorAll('.gorunum').forEach(g => g.classList.remove('aktif'));
+        document.getElementById('gor-' + k).classList.add('aktif');
+        document.getElementById('m-baslik').textContent = basliklar[k];
+        requestAnimationFrame(() => redrawList.forEach(fn => fn()));
+      });
+    });
+
+    window.addEventListener('resize', () => redrawList.forEach(fn => fn()));
+    aGuncelle('map1');
+    requestAnimationFrame(() => redrawList.forEach(fn => fn()));
+  </script>
+</body>
+</html>

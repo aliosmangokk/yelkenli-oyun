@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filo Kale & Kule Adası — 4 Şekil Seçeneği (Nano Banana 3 Önizleme)</title>
+<style>
+  :root{
+    --serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:18px 22px 44px;background:#070b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(22,86,102,.32),transparent 62%);
+  }
+  header{
+    max-width:1360px;margin:0 auto 14px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.38);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px;margin-top:3px}
+
+  .kontrol-bar{
+    max-width:1360px;margin:0 auto 16px;padding:11px 14px;border-radius:7px;
+    background:linear-gradient(180deg,#1d1610,#100c08);
+    border:1.5px solid #a88649;box-shadow:0 10px 26px rgba(0,0,0,.72);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .btn-grup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .aksiyon-btn{
+    cursor:pointer;padding:8px 14px;border-radius:4px;
+    font:700 12.5px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffd978,#d49b35);
+    border:1px solid #fff0be;box-shadow:0 4px 14px rgba(0,0,0,.55);
+    transition:transform .1s, filter .12s;
+  }
+  .aksiyon-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .aksiyon-btn.ikincil{
+    color:#d8f6ff;background:linear-gradient(180deg,#1d4558,#102936);border-color:#68d8f5;
+  }
+  .aksiyon-btn.aktif{
+    color:#fff5d4;background:linear-gradient(180deg,#6e3614,#391908);border-color:#ffd066;
+  }
+  .sv-grup{display:flex;align-items:center;gap:4px}
+  .sv-etiket{font-size:11.5px;color:#d8c39b;margin-right:4px;font-weight:700}
+  .sv-btn{
+    cursor:pointer;padding:6px 10px;border-radius:4px;
+    font:700 11.5px/1 var(--ui);color:#e8d7b2;
+    background:linear-gradient(180deg,#2a2117,#16110c);
+    border:1px solid rgba(196,154,82,.5);
+  }
+  .sv-btn:hover{border-color:#ffd875;color:#fff}
+  .sv-btn.aktif{
+    background:linear-gradient(180deg,#723a15,#3a1b08);
+    border-color:#ffd166;color:#fff4d2;box-shadow:0 0 10px rgba(255,196,74,.28);
+  }
+
+  .grid{
+    max-width:1360px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+  }
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:8px;overflow:hidden;
+    background:linear-gradient(180deg,#131b21,#090f14);
+    border:1.5px solid rgba(192,155,88,.48);
+    box-shadow:0 16px 38px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;
+  }
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#221a12,#130e0a);
+    border-bottom:1px solid rgba(196,154,82,.35);
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--serif);color:#ffe39e}
+  .kart-ust small{display:block;font-size:11.5px;color:#b8ab92;margin-top:2px}
+  .kart-ust button{
+    cursor:pointer;padding:6px 11px;border-radius:4px;white-space:nowrap;
+    font:700 11.5px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.14);border:1px solid rgba(235,186,88,.62);
+  }
+  .kart-ust button:hover{background:rgba(255,196,76,.28);color:#fff}
+
+  .sahne-kutu{
+    position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;cursor:pointer;
+    background:radial-gradient(circle at 50% 48%, #157e8c 0%, #0e6372 48%, #0a4957 100%);
+  }
+  .sahne-kutu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .rozet-sol{
+    position:absolute;top:10px;left:10px;z-index:4;pointer-events:none;
+    padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;
+    background:rgba(14,11,8,.82);border:1px solid rgba(224,182,96,.55);color:#ffe4a0;
+  }
+  .rozet-sag{
+    position:absolute;top:10px;right:10px;z-index:4;pointer-events:none;
+    padding:4px 9px;border-radius:4px;font-size:11px;font-weight:700;
+    background:rgba(15,34,44,.84);border:1px solid rgba(120,224,255,.5);color:#a7eeff;
+  }
+
+  .kart-alt{
+    padding:10px 14px;background:#100d09;border-top:1px solid rgba(196,154,82,.22);
+    font-size:12px;color:#d2c5ab;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .kart-alt b{color:#ffe094}
+  .eski-link{
+    color:#8fe8ff;text-decoration:none;font-size:12px;font-weight:700;
+    padding:6px 10px;border-radius:4px;border:1px solid rgba(126,224,255,.42);
+    background:rgba(18,45,58,.65);
+  }
+  .eski-link:hover{border-color:#9cf0ff;color:#fff}
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Filo Kale &amp; Kule Adası — Google Flow · Nano Banana 3 (2K · Yağmur Ormanı)</h1>
+      <div class="alt">Doğrudan senin Flow hesabından üretilen 4 yeni ormanlı kale adası · PvP rakip gemisine kule ateşi, ölçek ve 5 seviye simülasyonu · Sahneye tıkla ateş et</div>
+    </div>
+    <a class="eski-link" href="/adalar-seviye-onizleme.html" target="_blank">↗ Eski 4K Sv.0–5 Prototipini Gör</a>
+  </header>
+
+  <div class="kontrol-bar">
+    <div class="btn-grup">
+      <button class="aksiyon-btn" id="btn-hepsi-ates">🔥 Tümünde PvP Salvosu Oynat</button>
+      <button class="aksiyon-btn ikincil aktif" id="btn-menzil">◎ Menzil Halkası: Açık</button>
+      <button class="aksiyon-btn ikincil aktif" id="btn-gemi">⛵ Rakip PvP Gemisi: Açık</button>
+    </div>
+    <div class="sv-grup">
+      <span class="sv-etiket">Kule Seviyesi:</span>
+      <button class="sv-btn" data-sv="1">Sv.1</button>
+      <button class="sv-btn" data-sv="2">Sv.2</button>
+      <button class="sv-btn aktif" data-sv="3">Sv.3</button>
+      <button class="sv-btn" data-sv="4">Sv.4</button>
+      <button class="sv-btn" data-sv="5">Sv.5</button>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+<script>
+const SEVIYE_BILGI = {
+  1: { ad: 'Sv.1 · Taş Burç',    hp: '25.000', hasar: 380,  menzil: 0.36, renk: '#d9c8a2' },
+  2: { ad: 'Sv.2 · Zırhlı',      hp: '45.000', hasar: 580,  menzil: 0.39, renk: '#9ee2ff' },
+  3: { ad: 'Sv.3 · Savaş',       hp: '75.000', hasar: 840,  menzil: 0.42, renk: '#ffd573' },
+  4: { ad: 'Sv.4 · Kraliyet',    hp: '115.000',hasar: 1150, menzil: 0.45, renk: '#ff9d52' },
+  5: { ad: 'Sv.5 · İmparator',   hp: '170.000',hasar: 1550, menzil: 0.48, renk: '#ff5e5e' }
+};
+
+const SECENEKLER = [
+  {
+    id: 'f1',
+    baslik: 'Seçenek 1 · Surlu Yağmur Ormanı Kalesi',
+    alt: '4 Ateşli Taş Kule + Yosunlu Sur + Mangrov Kökleri & Çift İskele',
+    url: '/kule-onizleme/flow_1.webp',
+    olcek: 0.72,
+    kuleAdet: '4 Kıyı Kulesi + Merkez Kale',
+    not: 'Surlarla bağlı klasik ada kalesi · Zengin mangrov kökleri, begonvil ve kızıl ağaçlar',
+    kuleler: [
+      { ad: 'KB',   u: 0.33, v: 0.14 },
+      { ad: 'Batı', u: 0.16, v: 0.37 },
+      { ad: 'Güney',u: 0.48, v: 0.72 },
+      { ad: 'Doğu', u: 0.88, v: 0.50 }
+    ],
+    merkez: { u: 0.60, v: 0.16 }
+  },
+  {
+    id: 'f2',
+    baslik: 'Seçenek 2 · Şelaleli & Ahşap Köprülü Kale',
+    alt: '4 Bağımsız Burç Kulesi + Şelale Deresi + Geniş İkmal Koyu',
+    url: '/kule-onizleme/flow_2.webp',
+    olcek: 0.74,
+    kuleAdet: '4 Bağımsız Kule + Merkez Kale',
+    not: 'En doğal organik ada silueti · Kuleler arası açık kaya/orman, bağımsız Sv.0–5 yamaya çok rahat',
+    kuleler: [
+      { ad: 'Batı', u: 0.16, v: 0.36 },
+      { ad: 'KD',   u: 0.76, v: 0.16 },
+      { ad: 'Güney',u: 0.41, v: 0.71 },
+      { ad: 'Doğu', u: 0.86, v: 0.49 }
+    ],
+    merkez: { u: 0.53, v: 0.22 }
+  },
+  {
+    id: 'f3',
+    baslik: 'Seçenek 3 · Yuvarlak Burçlu Orman Hisarı',
+    alt: '4 Yuvarlak Top Kulesi (KB/KD/GB/GD) + Yoğun Orman + Turkuaz Koy',
+    url: '/kule-onizleme/flow_3.webp',
+    olcek: 0.72,
+    kuleAdet: '4 Yuvarlak Kule + Merkez Kale',
+    not: '360° en dengeli 4 köşe yerleşimi · Yuvarlak kuleler Sv.1→5 yükseldikçe çok net okunur',
+    kuleler: [
+      { ad: 'KB', u: 0.17, v: 0.31 },
+      { ad: 'KD', u: 0.83, v: 0.26 },
+      { ad: 'GB', u: 0.25, v: 0.62 },
+      { ad: 'GD', u: 0.80, v: 0.65 }
+    ],
+    merkez: { u: 0.53, v: 0.24 }
+  },
+  {
+    id: 'f4',
+    baslik: 'Seçenek 4 · Taş Kemer Köprülü Şelale Kalesi',
+    alt: '4 Köşe Ateşli Kule + Taş Kemer Köprüler + Çift Şelale',
+    url: '/kule-onizleme/flow_4.webp',
+    olcek: 0.72,
+    kuleAdet: '4 Köşe Kule + Merkez Kale',
+    not: 'Map 1 taş köprülü ada diliyle birebir uyumlu · Çift şelale + 4 köşede net kule silueti',
+    kuleler: [
+      { ad: 'KB', u: 0.15, v: 0.33 },
+      { ad: 'KD', u: 0.86, v: 0.28 },
+      { ad: 'GB', u: 0.19, v: 0.67 },
+      { ad: 'GD', u: 0.85, v: 0.64 }
+    ],
+    merkez: { u: 0.57, v: 0.18 }
+  }
+];
+
+let aktifSv = 3;
+let menzilAcik = true;
+let gemiAcik = true;
+
+const gemiImg = new Image();
+gemiImg.src = '/map2/npcler/1_ayaz_akincisi.png';
+
+const grid = document.getElementById('grid');
+const sahneler = [];
+
+for (const s of SECENEKLER) {
+  const kart = document.createElement('section');
+  kart.className = 'kart';
+  kart.innerHTML = `
+    <div class="kart-ust">
+      <div>
+        <b>${s.baslik}</b>
+        <small>${s.alt}</small>
+      </div>
+      <button type="button" data-ates="${s.id}">🔥 Salvo Oynat</button>
+    </div>
+    <div class="sahne-kutu" data-kutu="${s.id}">
+      <div class="rozet-sol" id="rsol-${s.id}">${s.kuleAdet}</div>
+      <div class="rozet-sag" id="rsag-${s.id}">Sv.3 · Savaş</div>
+      <canvas></canvas>
+    </div>
+    <div class="kart-alt">
+      <span>${s.not}</span>
+      <span><b>İhale Haracı:</b> %5</span>
+    </div>
+  `;
+  grid.appendChild(kart);
+
+  const img = new Image();
+  img.src = s.url;
+
+  const canvas = kart.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const st = {
+    cfg: s,
+    img,
+    canvas,
+    ctx,
+    aci: Math.random() * Math.PI * 2,
+    gulleler: [],
+    efektler: [],
+    yazilar: [],
+    otoTimer: 1.4 + Math.random() * 1.4
+  };
+  sahneler.push(st);
+
+  kart.querySelector(`[data-ates="${s.id}"]`).addEventListener('click', (e) => {
+    e.stopPropagation();
+    salvoAt(st);
+  });
+  kart.querySelector(`[data-kutu="${s.id}"]`).addEventListener('click', () => salvoAt(st));
+}
+
+function boyutlariAyarla() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const st of sahneler) {
+    const r = st.canvas.getBoundingClientRect();
+    const w = Math.max(320, Math.round(r.width * dpr));
+    const h = Math.max(200, Math.round(r.height * dpr));
+    if (st.canvas.width !== w || st.canvas.height !== h) {
+      st.canvas.width = w;
+      st.canvas.height = h;
+    }
+  }
+}
+window.addEventListener('resize', boyutlariAyarla);
+boyutlariAyarla();
+
+function adaRect(st) {
+  const W = st.canvas.width, H = st.canvas.height;
+  const iw = st.img.naturalWidth || 1000, ih = st.img.naturalHeight || 600;
+  const maxW = W * st.cfg.olcek;
+  const maxH = H * 0.72;
+  const sc = Math.min(maxW / iw, maxH / ih);
+  const dw = iw * sc, dh = ih * sc;
+  return { x: (W - dw) * 0.5, y: (H - dh) * 0.5, w: dw, h: dh };
+}
+
+function gemiKonum(st) {
+  const W = st.canvas.width, H = st.canvas.height;
+  const rx = W * 0.41, ry = H * 0.39;
+  return {
+    x: W * 0.5 + Math.cos(st.aci) * rx,
+    y: H * 0.5 + Math.sin(st.aci) * ry
+  };
+}
+
+function salvoAt(st) {
+  const rect = adaRect(st);
+  const target = gemiKonum(st);
+  const sv = SEVIYE_BILGI[aktifSv];
+  st.cfg.kuleler.forEach((k, idx) => {
+    const ox = rect.x + k.u * rect.w;
+    const oy = rect.y + k.v * rect.h;
+    const gecikme = idx * 0.11;
+    st.gulleler.push({
+      ox, oy,
+      tx: target.x + (Math.random() - 0.5) * 18,
+      ty: target.y + (Math.random() - 0.5) * 14,
+      t: -gecikme,
+      sure: 0.62,
+      hasar: Math.round(sv.hasar * (0.92 + Math.random() * 0.16)),
+      flas: false
+    });
+  });
+}
+
+function rozetGuncelle() {
+  const sv = SEVIYE_BILGI[aktifSv];
+  for (const st of sahneler) {
+    const el = document.getElementById(`rsag-${st.cfg.id}`);
+    if (el) {
+      el.textContent = `${sv.ad} · ${sv.hp} HP · ${sv.hasar} Hasar`;
+      el.style.color = sv.renk;
+    }
+  }
+}
+rozetGuncelle();
+
+document.getElementById('btn-hepsi-ates').addEventListener('click', () => sahneler.forEach(salvoAt));
+const btnMenzil = document.getElementById('btn-menzil');
+btnMenzil.addEventListener('click', () => {
+  menzilAcik = !menzilAcik;
+  btnMenzil.classList.toggle('aktif', menzilAcik);
+  btnMenzil.textContent = `◎ Menzil Halkası: ${menzilAcik ? 'Açık' : 'Kapalı'}`;
+});
+const btnGemi = document.getElementById('btn-gemi');
+btnGemi.addEventListener('click', () => {
+  gemiAcik = !gemiAcik;
+  btnGemi.classList.toggle('aktif', gemiAcik);
+  btnGemi.textContent = `⛵ Rakip PvP Gemisi: ${gemiAcik ? 'Açık' : 'Kapalı'}`;
+});
+document.querySelectorAll('.sv-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    aktifSv = Number(b.dataset.sv);
+    document.querySelectorAll('.sv-btn').forEach(x => x.classList.toggle('aktif', x === b));
+    rozetGuncelle();
+    sahneler.forEach(salvoAt);
+  });
+});
+
+let son = performance.now();
+function ciz(now) {
+  requestAnimationFrame(ciz);
+  const dt = Math.min(0.05, (now - son) / 1000);
+  son = now;
+  const T = now / 1000;
+  const sv = SEVIYE_BILGI[aktifSv];
+
+  for (const st of sahneler) {
+    const ctx = st.ctx, W = st.canvas.width, H = st.canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Canlı deniz dalga şeritleri
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.08, W * 0.5, H * 0.5, W * 0.65);
+    g.addColorStop(0, '#168494');
+    g.addColorStop(0.55, '#0e6575');
+    g.addColorStop(1, '#094452');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(175, 245, 255, 0.09)';
+    ctx.lineWidth = Math.max(1.2, W * 0.002);
+    for (let i = 0; i < 14; i++) {
+      const y = ((i / 14) * H + (T * 10 + i * 19) % 28);
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 28) {
+        const wy = y + Math.sin(x * 0.02 + T * 1.6 + i) * 3.5;
+        if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const rect = adaRect(st);
+
+    // Menzil halkası
+    if (menzilAcik) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 212, 108, 0.32)';
+      ctx.fillStyle = 'rgba(255, 212, 108, 0.04)';
+      ctx.setLineDash([8, 7]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, H * 0.5, W * sv.menzil, H * (sv.menzil * 1.15), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ada görseli
+    if (st.img.complete && st.img.naturalWidth) {
+      ctx.drawImage(st.img, rect.x, rect.y, rect.w, rect.h);
+    }
+
+    // Kule işaretçileri & Seviye rozeti
+    for (const k of st.cfg.kuleler) {
+      const kx = rect.x + k.u * rect.w;
+      const ky = rect.y + k.v * rect.h;
+      ctx.save();
+      ctx.fillStyle = 'rgba(16, 12, 8, 0.78)';
+      ctx.strokeStyle = sv.renk;
+      ctx.lineWidth = 1.6;
+      const bw = 36, bh = 16;
+      ctx.beginPath();
+      ctx.roundRect(kx - bw / 2, ky - 22, bw, bh, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = sv.renk;
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`Sv.${aktifSv}`, kx, ky - 14);
+      ctx.restore();
+    }
+
+    // Merkez Filo Sancağı (örnek: [KRL] Filosu)
+    const mx = rect.x + st.cfg.merkez.u * rect.w;
+    const my = rect.y + st.cfg.merkez.v * rect.h - 28;
+    ctx.save();
+    ctx.fillStyle = 'rgba(18, 12, 8, 0.88)';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(mx - 44, my - 11, 88, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffe599';
+    ctx.font = '700 11px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚔ [FİLO] KALESİ', mx, my);
+    ctx.restore();
+
+    // Rakip PvP Gemisi (ölçek + hedef)
+    if (gemiAcik) {
+      st.aci += dt * 0.42;
+      const gp = gemiKonum(st);
+      const sz = Math.max(44, W * 0.088);
+      ctx.save();
+      ctx.translate(gp.x, gp.y);
+      // Gölge
+      ctx.fillStyle = 'rgba(0, 18, 26, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, sz * 0.28, sz * 0.36, sz * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (gemiImg.complete && gemiImg.naturalWidth) {
+        const yon = Math.sin(st.aci) > 0 ? -1 : 1;
+        ctx.scale(yon, 1);
+        ctx.drawImage(gemiImg, -sz * 0.5, -sz * 0.55, sz, sz);
+      }
+      ctx.restore();
+
+      // Rakip PvP isim plakası
+      ctx.save();
+      ctx.fillStyle = 'rgba(26, 8, 8, 0.85)';
+      ctx.strokeStyle = '#ff6458';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(gp.x - 36, gp.y - sz * 0.62, 72, 16, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffb5ad';
+      ctx.font = '700 10px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('☠ RAKİP PvP', gp.x, gp.y - sz * 0.62 + 8);
+      ctx.restore();
+
+      // Otomatik periyodik kule ateşi
+      st.otoTimer -= dt;
+      if (st.otoTimer <= 0) {
+        st.otoTimer = 3.2;
+        salvoAt(st);
+      }
+    }
+
+    // Gülleler
+    for (let i = st.gulleler.length - 1; i >= 0; i--) {
+      const b = st.gulleler[i];
+      b.t += dt;
+      if (b.t < 0) continue;
+      if (!b.flas) {
+        b.flas = true;
+        st.efektler.push({ x: b.ox, y: b.oy, r: 4, maxR: 22, t: 0, sure: 0.24, renk: '255,210,110' });
+      }
+      const u = b.t / b.sure;
+      if (u >= 1) {
+        st.efektler.push({ x: b.tx, y: b.ty, r: 6, maxR: 32, t: 0, sure: 0.36, renk: '255,115,60' });
+        st.yazilar.push({ x: b.tx, y: b.ty - 12, metin: `-${b.hasar}`, t: 0, sure: 0.95 });
+        st.gulleler.splice(i, 1);
+        continue;
+      }
+      const x = b.ox + (b.tx - b.ox) * u;
+      const y = b.oy + (b.ty - b.oy) * u - Math.sin(u * Math.PI) * 58;
+      ctx.save();
+      ctx.fillStyle = '#ff9c42';
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff5cc';
+      ctx.beginPath();
+      ctx.arc(x - 1, y - 1, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Patlama / namlu parlaması
+    for (let i = st.efektler.length - 1; i >= 0; i--) {
+      const e = st.efektler[i];
+      e.t += dt;
+      const u = e.t / e.sure;
+      if (u >= 1) { st.efektler.splice(i, 1); continue; }
+      const r = e.r + (e.maxR - e.r) * u;
+      ctx.save();
+      ctx.fillStyle = `rgba(${e.renk}, ${(1 - u) * 0.72})`;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Hasar yazıları
+    for (let i = st.yazilar.length - 1; i >= 0; i--) {
+      const yz = st.yazilar[i];
+      yz.t += dt;
+      const u = yz.t / yz.sure;
+      if (u >= 1) { st.yazilar.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = 1 - u;
+      ctx.font = '800 13px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.strokeText(yz.metin, yz.x, yz.y - u * 34);
+      ctx.fillStyle = '#ffdf78';
+      ctx.fillText(yz.metin, yz.x, yz.y - u * 34);
+      ctx.restore();
+    }
+  }
+}
+requestAnimationFrame(ciz);
+</script>
+</body>
+</html>

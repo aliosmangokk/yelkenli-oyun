@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Santorini · Gündüz ↔ Akşam Gün Batımı &amp; Loş Işıklar (10 dk Döngü · 30 sn Geçiş Önizleme)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #wrap {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0a2239;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f4efe6;
+      user-select: none;
+    }
+    #wrap canvas { width: 100% !important; height: 100% !important; display: block; }
+
+    /* Sağ taraftaki sabit güneş yönünden gelen yumuşak sinematik atmosfer halesi */
+    #sag-gunes-hale {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5;
+      opacity: 0;
+      transition: opacity 0.2s linear;
+      background:
+        radial-gradient(ellipse 46% 62% at 96% 36%, rgba(255, 152, 72, 0.26) 0%, rgba(255, 108, 54, 0.11) 42%, rgba(12, 24, 48, 0) 76%),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 56%, rgba(5, 11, 24, 0.36) 100%);
+    }
+
+    /* Üst Bilgi & Canlı Döngü Barı */
+    #ust-bar {
+      position: fixed; top: 10px; left: 12px; right: 12px; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; pointer-events: none;
+    }
+    .kutu {
+      pointer-events: auto;
+      background: rgba(11, 23, 38, 0.84);
+      border: 1px solid rgba(255, 198, 122, 0.32);
+      border-radius: 10px;
+      padding: 9px 13px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    }
+    #baslik-kutu h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px; font-weight: 700; color: #ffdca2;
+      letter-spacing: 0.02em;
+    }
+    #baslik-kutu .alt-satir {
+      font-size: 11.5px; color: #c7d6e8; margin-top: 3px;
+    }
+    #baslik-kutu .ipucu {
+      font-size: 10.5px; color: #9ab2cc; margin-top: 3px;
+    }
+    #baslik-kutu .ipucu b { color: #ffe2b0; }
+
+    /* Sağ Üst: 10 dk Döngü & 30 sn Geçiş Kontrolcüsü */
+    #dongu-kutu {
+      min-width: 350px; max-width: 440px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .dongu-ust {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .faz-etiket {
+      font-size: 12.5px; font-weight: 700; color: #ffe0a6;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sayac-rozet {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px;
+      background: rgba(255, 174, 82, 0.16);
+      border: 1px solid rgba(255, 186, 102, 0.4);
+      color: #ffd89a;
+    }
+    .ilerleme-cubuk {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden; position: relative;
+    }
+    .ilerleme-ic {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #4fd2e8 0%, #ffb35c 50%, #ff7b47 75%, #5b7cff 100%);
+      transition: width 0.1s linear;
+    }
+    .btn-satir {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 206, 140, 0.3);
+      background: rgba(22, 40, 62, 0.85);
+      color: #e9f1fb;
+      font-size: 11.5px; font-weight: 600;
+      padding: 5px 9px; border-radius: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: rgba(42, 68, 98, 0.95);
+      border-color: rgba(255, 212, 148, 0.65);
+    }
+    .btn.aktif {
+      background: linear-gradient(180deg, rgba(235, 134, 52, 0.92), rgba(178, 82, 28, 0.92));
+      border-color: #ffd79a;
+      color: #fffaf0;
+      box-shadow: 0 0 12px rgba(255, 146, 64, 0.38);
+    }
+    .btn.vurgu {
+      border-color: rgba(255, 176, 92, 0.62);
+      color: #ffe2b3;
+    }
+    .btn.gunduz-vurgu {
+      border-color: rgba(110, 224, 245, 0.58);
+      color: #ccf7ff;
+    }
+
+    .ayar-satir {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; color: #c9d7e8;
+    }
+    .ayar-satir input[type="range"] {
+      flex: 1; accent-color: #ff9f4a; cursor: pointer;
+    }
+    .ayar-deger {
+      min-width: 44px; text-align: right;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #ffdca4; font-weight: 700;
+    }
+
+    /* Sol Alt: Adalara Hızlı Odak & Kamera */
+    #sol-alt {
+      position: fixed; left: 12px; bottom: 112px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* Alt: 4 Gün Batımı & Deniz Seçeneği Karşılaştırma Barı */
+    #alt-secenekler {
+      position: fixed; left: 12px; right: 12px; bottom: 10px; z-index: 20;
+      display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 8px;
+      pointer-events: none;
+    }
+    .stil-kart {
+      pointer-events: auto;
+      cursor: pointer; text-align: left;
+      background: rgba(10, 21, 36, 0.86);
+      border: 1px solid rgba(190, 212, 238, 0.24);
+      border-radius: 10px;
+      padding: 8px 11px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      color: #eef4fc;
+    }
+    .stil-kart:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 198, 126, 0.62);
+    }
+    .stil-kart.secili {
+      border-color: #ffbe6b;
+      background: linear-gradient(180deg, rgba(36, 32, 54, 0.92), rgba(16, 26, 44, 0.94));
+      box-shadow: 0 0 18px rgba(255, 156, 68, 0.32);
+    }
+    .kart-ust {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;
+    }
+    .kart-no {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+      color: #ffc980; text-transform: uppercase;
+    }
+    .renk-noktalar { display: flex; gap: 4px; }
+    .renk-noktalar i {
+      width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .kart-ad {
+      font-family: Georgia, serif; font-size: 13px; font-weight: 700; color: #fff0d2;
+    }
+    .kart-aciklama {
+      font-size: 10.5px; color: #b7c7dc; margin-top: 2px; line-height: 1.3;
+    }
+
+    @media (max-width: 960px) {
+      #alt-secenekler { grid-template-columns: repeat(2, 1fr); }
+      #sol-alt { bottom: 185px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap"></div>
+  <div id="sag-gunes-hale"></div>
+
+  <header id="ust-bar">
+    <div class="kutu" id="baslik-kutu">
+      <h1>🏛️ Santorini &amp; Ege · Gündüz ↔ Akşam Gün Batımı &amp; Loş Işıklar</h1>
+      <div class="alt-satir" id="hud-stat">Yükleniyor... (Ana oyuna dokunmayan bağımsız 3D önizleme)</div>
+      <div class="ipucu">
+        <b>Sağ Tık / WASD:</b> Gemi Sür · <b>Tekerlek:</b> Yakınlaş · <b>Güneş Yönü:</b> Haritanın Sağında (+X) Sabit · <b>[1–4]</b> Atmosfer Seçeneği · <b>[H]</b> Arayüz Gizle
+      </div>
+    </div>
+
+    <div class="kutu" id="dongu-kutu">
+      <div class="dongu-ust">
+        <span class="faz-etiket" id="faz-etiket">☀️ Gündüz · Parlak Ege</span>
+        <span class="sayac-rozet" id="sayac-rozet">00:00 / 10:00</span>
+      </div>
+      <div class="ilerleme-cubuk">
+        <div class="ilerleme-ic" id="ilerleme-ic"></div>
+      </div>
+
+      <!-- Tek Tıkla 30 Saniyelik Geçiş Test Butonları -->
+      <div class="btn-satir">
+        <button class="btn vurgu" id="btn-30sn-batir">🌅 30 sn Gün Batımını Oynat</button>
+        <button class="btn gunduz-vurgu" id="btn-30sn-ac">☀️ 30 sn Güneş Açmasını Oynat</button>
+      </div>
+
+      <!-- Döngü Modları -->
+      <div class="btn-satir">
+        <button class="btn aktif" id="btn-mod-10dk">⏱️ 10 dk Gerçek Döngü</button>
+        <button class="btn" id="btn-mod-hizli">⚡ Hızlı Test (60 sn)</button>
+        <button class="btn" id="btn-tam-gunduz">☀️ Gündüz Tut</button>
+        <button class="btn" id="btn-tam-aksam">🏮 Akşam Tut</button>
+      </div>
+
+      <!-- Manuel Gün Batımı & Loş Işık Kontrolleri -->
+      <div class="ayar-satir">
+        <span>Gün Batımı Oranı:</span>
+        <input type="range" id="r-aksam" min="0" max="100" value="0" />
+        <span class="ayar-deger" id="v-aksam">%0</span>
+      </div>
+      <div class="ayar-satir">
+        <span>Loş Işık Şiddeti:</span>
+        <input type="range" id="r-los" min="40" max="180" value="100" />
+        <span class="ayar-deger" id="v-los">%100</span>
+      </div>
+    </div>
+  </header>
+
+  <aside id="sol-alt" class="kutu">
+    <div style="font-size:10.5px;font-weight:700;color:#ffdca2;margin-bottom:2px">📍 Noktaya Odaklan &amp; Kamera</div>
+    <div class="btn-satir">
+      <button class="btn aktif" data-odak="liman">⚓ Ana Liman (Kaldera)</button>
+      <button class="btn" data-odak="bogaz">🌉 Mavi Kubbeli Boğaz</button>
+      <button class="btn" data-odak="fener">🗼 Deniz Feneri &amp; Köy</button>
+      <button class="btn" data-odak="degirmen">🌀 İkiz Değirmen &amp; Sağ Ufuk</button>
+    </div>
+    <div class="btn-satir" style="margin-top:2px">
+      <button class="btn" id="btn-kamera-mod">🎮 Kamera: 1:1 Oyun (270m)</button>
+      <button class="btn aktif" id="btn-canli-efekt">🕊️🐬 Martı &amp; Yunus: Açık</button>
+    </div>
+  </aside>
+
+  <section id="alt-secenekler" aria-label="Gün Batımı ve Deniz Seçenekleri"></section>
+
+  <script type="module" src="/src/santoriniGunbatimiOnizleme.js"></script>
+</body>
+</html>

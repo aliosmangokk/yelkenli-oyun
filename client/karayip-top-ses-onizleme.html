@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karayip Korsanları — Gerçek Kayıt + Sinematik Top Sesi Önerileri</title>
+<style>
+  :root {
+    --serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --gold: #f5d17a;
+    --gold-dim: #b8924e;
+    --bg: #080b10;
+    --card: linear-gradient(180deg, rgba(24, 19, 14, 0.96), rgba(12, 10, 8, 0.98));
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 24px 56px;
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(44, 88, 112, 0.28), transparent 58%),
+      radial-gradient(ellipse at 85% 100%, rgba(155, 86, 30, 0.14), transparent 52%);
+    color: #f3e5c8;
+    font: 500 13px/1.45 var(--ui);
+  }
+  header {
+    max-width: 1260px; margin: 0 auto 14px; padding-bottom: 12px;
+    border-bottom: 1.5px solid rgba(202, 162, 88, 0.35);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  h1 { margin: 0; font: 700 22px/1.2 var(--serif); color: #ffe5a3; letter-spacing: 0.3px; }
+  .alt { color: #b9ad96; font-size: 12.5px; margin-top: 3px; }
+
+  .ust-bar {
+    max-width: 1260px; margin: 0 auto 18px; padding: 12px 16px; border-radius: 8px;
+    background: var(--card); border: 1.5px solid rgba(184, 146, 78, 0.72);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .bar-sol, .bar-sag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .durum-pil {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    background: rgba(25, 44, 52, 0.8); border: 1px solid rgba(125, 216, 255, 0.4); color: #9de4ff;
+  }
+  .durum-pil.hazir { background: rgba(24, 56, 36, 0.85); border-color: rgba(114, 232, 152, 0.45); color: #96f2b2; }
+  .btn {
+    cursor: pointer; padding: 8px 13px; border-radius: 5px;
+    font: 700 12px/1.1 var(--ui); transition: transform .08s, filter .12s, border-color .12s;
+    border: 1px solid #fff0be; color: #1b1105;
+    background: linear-gradient(180deg, #ffd978, #cf942d);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .btn:hover { filter: brightness(1.09); }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn.koyu {
+    background: linear-gradient(180deg, #27221b, #17130f);
+    color: #f3e2be; border-color: rgba(184, 146, 78, 0.55);
+  }
+  .btn.koyu:hover { border-color: #ffd978; color: #fff2ce; }
+  .btn.kizil {
+    background: linear-gradient(180deg, #b83d28, #781f13);
+    color: #fff2dc; border-color: #ff9c78;
+  }
+  .btn.mavi {
+    background: linear-gradient(180deg, #23495c, #142c38);
+    color: #d9f4ff; border-color: rgba(126, 216, 255, 0.5);
+  }
+
+  .viz-wrap {
+    max-width: 1260px; margin: 0 auto 18px; border-radius: 8px; overflow: hidden;
+    border: 1px solid rgba(184, 146, 78, 0.35); background: #0c0f14; position: relative;
+  }
+  #viz { display: block; width: 100%; height: 68px; }
+  .viz-etiket {
+    position: absolute; top: 6px; left: 12px; font-size: 11px; color: #bfa97e;
+    letter-spacing: 0.4px; pointer-events: none;
+  }
+
+  .izgara {
+    max-width: 1260px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px;
+  }
+  .kart {
+    background: var(--card); border: 1.5px solid rgba(184, 146, 78, 0.38); border-radius: 8px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.52); transition: border-color .15s, box-shadow .15s;
+  }
+  .kart.aktif {
+    border-color: #ffd978;
+    box-shadow: 0 0 0 1px rgba(255, 217, 120, 0.4), 0 12px 28px rgba(0, 0, 0, 0.72);
+  }
+  .kart-ust { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .kart-baslik { font: 700 16px/1.25 var(--serif); color: #ffe6a8; margin: 0; }
+  .rozet {
+    flex-shrink: 0; padding: 3px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 700;
+    background: rgba(212, 155, 53, 0.18); border: 1px solid rgba(245, 209, 122, 0.45); color: #ffe093;
+  }
+  .rozet.onerilen { background: rgba(46, 152, 86, 0.22); border-color: rgba(114, 232, 152, 0.55); color: #9cf5b6; }
+  .kart-aciklama { margin: 0; color: #cbbfa8; font-size: 12.5px; line-height: 1.5; }
+  .katmanlar {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .katman {
+    font-size: 11px; padding: 2px 7px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); color: #c7bca7;
+  }
+  .kart-butonlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 2px; }
+  .kart-butonlar .btn { padding: 8px 6px; font-size: 11.5px; text-align: center; }
+
+  .ses-slider { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d8ccb4; }
+  input[type="range"] { accent-color: #f0be55; cursor: pointer; }
+  .ipucu { max-width: 1260px; margin: 16px auto 0; color: #9c927e; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>⚓ Karayip Korsanları — Gerçek Kayıt + Sinematik Top Sesi Önerileri</h1>
+    <div class="alt">Gerçek kaydedilmiş kara barut deniz topu kayıtları (7 farklı namlu örneği) + film tarzı göğüs bası, güverte tepmesi ve deniz yankısı katmanları</div>
+  </div>
+  <div id="durum" class="durum-pil">Örnekler yükleniyor…</div>
+</header>
+
+<div class="ust-bar">
+  <div class="bar-sol">
+    <button class="btn mavi" id="btn-mevcut-tek">🔊 Mevcut Oyun Sesi (Tek)</button>
+    <button class="btn mavi" id="btn-mevcut-salvo">💥 Mevcut Oyun Sesi (5'li Borda)</button>
+    <span style="color:#8f8470;font-size:12px;">← Karşılaştırma referansı</span>
+  </div>
+  <div class="bar-sag">
+    <label class="ses-slider">
+      Ses:
+      <input type="range" id="vol" min="20" max="130" value="95">
+      <span id="vol-val">%95</span>
+    </label>
+  </div>
+</div>
+
+<div class="viz-wrap">
+  <canvas id="viz" width="1260" height="68"></canvas>
+  <div class="viz-etiket" id="viz-etiket">Bir seçeneğe tıkla — dalga formu ve kuyruk sönümü canlı görünür (Kısayollar: 1–6 tek atış · Space seçili seçenek 5'li borda)</div>
+</div>
+
+<div class="izgara" id="izgara"></div>
+
+<div class="ipucu">
+  İpucu: Bir seçeneği beğenirsen numarasını söyle (ör. <b>"1 olsun"</b> veya <b>"1'in bası + 4'ün güverte tepmesi birleşsin"</b>) — doğrudan oyunun <code>ses.js</code> motoruna (Zero-GC, tek/ağır/uzak mesafe uyumlu) entegre edelim.
+</div>
+
+<script>
+const SAMPLE_URLS = {
+  c1: '/test-ses/top/cannon_01.ogg',
+  c2: '/test-ses/top/cannon_02.ogg',
+  c3: '/test-ses/top/cannon_03.ogg',
+  c4: '/test-ses/top/cannon_04.ogg',
+  c5: '/test-ses/top/cannon_05.ogg',
+  f0: '/test-ses/top/cannon_fire_0.ogg',
+  f1: '/test-ses/top/cannon_fire_1.ogg',
+  kundak: '/test-ses/demirci_4_top_kundak_zincir.ogg'
+};
+
+const SECENEKLER = [
+  {
+    id: 1,
+    ad: '1 · Siyah İnci (Black Pearl Borda)',
+    rozet: 'Önerilen · Karayip Dengeli',
+    onerilen: true,
+    aciklama: 'Gerçek kara barut patlaması + sıcak 52 Hz göğüs bası + açık denizde yuvarlanan dengeli film yankısı. Pirates of the Caribbean klasik gemi savaşı dengesi.',
+    katmanlar: ['Gerçek 5 Namlu Varyasyonu', '52 Hz Göğüs Yumruğu', 'Temiz Deniz Yankısı', 'Çoklu Gemide Çamurlaşmaz']
+  },
+  {
+    id: 2,
+    ad: '2 · Uçan Hollandalı (36-Libre Dev Kalyon)',
+    rozet: 'Çok Derin · Ağır Bas',
+    aciklama: 'Ağırlaştırılmış gerçek deniz topu (0.80× perde) + 38 Hz derin sinema sub-bas düşüşü ve uzun gök gürültüsü kuyruğu. Davy Jones’un ağır topları gibi yeri titretir.',
+    katmanlar: ['Ağır Perde (0.80×)', '38 Hz Sub-Bas Darbe', 'Uzun Okyanus Gürlemesi', 'Elit/Boss Hissi']
+  },
+  {
+    id: 3,
+    ad: '3 · Tortuga Baskını (Keskin PvP & Hızlı Borda)',
+    rozet: 'Keskin · Net PvP',
+    aciklama: 'Kuru ve yırtıcı gerçek kara barut kırbacı, sıkı alt-bas ve kısa temiz kuyruk. 10 gemi aynı anda sıkarken bile her atış jilet gibi seçilir, kulağı hiç yormaz.',
+    katmanlar: ['Kuru Kara Barut Çatlaması', 'Kısa Sıkı Kuyruk', 'Yüksek Netlik', 'MMO Kalabalık Dostu']
+  },
+  {
+    id: 4,
+    ad: '4 · Kraliyet Donanması (Tunç Namlu & Ahşap Tepme)',
+    rozet: 'Foley · Gerçekçi',
+    aciklama: 'Gerçek top atışının hemen peşinden dökme demir/tunç namlu tınısı ve ahşap top kundağı + halat/zincir geri tepme mekaniği duyulur. Güvertedeymiş hissi verir.',
+    katmanlar: ['Gerçek Top Kaydı', 'Tunç Namlu Rezonansı', 'Gerçek Kundak/Zincir Tepmesi', 'Sinematik Detay']
+  },
+  {
+    id: 5,
+    ad: '5 · Fırtına Salvosu (IMAX Sinema Patlaması)',
+    rozet: 'Agresif · Güçlü',
+    aciklama: 'Çift katmanlı gerçek top kaydı (keskin saldırı + geniş stereo gürleme) + sıcak analog barut doygunluğu. En yüksek darbe ve hollywood aksiyon enerjisi.',
+    katmanlar: ['Çift Katmanlı Gerçek Kayıt', 'Analog Barut Doygunluğu', 'Geniş Stereo Kuyruk', 'Maksimum Etki']
+  },
+  {
+    id: 6,
+    ad: '6 · Saf Gerçek Deniz Topu (Organik Ham Kayıt)',
+    rozet: 'Sıfır Yapay Efekt',
+    aciklama: 'Yapay osilatör veya ekstra bas takviyesi olmadan yalnız gerçek kaydedilmiş kara barut topları (hafif EQ ve doğal mesafe filtresiyle). Tamamen doğal ve organik.',
+    katmanlar: ['%100 Gerçek Kayıt', 'Sıfır Sentetik Osilatör', 'Doğal Hava Basıncı', 'Sade & Gerçekçi']
+  }
+];
+
+let ctx = null, master = null, analyser = null, comp = null;
+let yanki = null, yankiKisa = null, koyuGurultu = null, gurultu = null, sokDalga = null, sertDoygun = null, sicakDoygun = null;
+const bufs = {};
+let yuklendi = false;
+let seciliId = 1;
+let masterVol = 0.95;
+
+const r = (a, b) => a + Math.random() * (b - a);
+const sec = arr => arr[Math.floor(Math.random() * arr.length)];
+
+async function audioHazirla() {
+  if (ctx) {
+    if (ctx.state === 'suspended') await ctx.resume();
+    return;
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -5; comp.knee.value = 10; comp.ratio.value = 5.5; comp.attack.value = 0.002; comp.release.value = 0.16;
+
+  master = ctx.createGain();
+  master.gain.value = masterVol;
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 1024;
+  master.connect(comp); comp.connect(analyser); analyser.connect(ctx.destination);
+
+  const sr = ctx.sampleRate;
+  // Beyaz gürültü
+  gurultu = ctx.createBuffer(1, sr * 2, sr);
+  const g0 = gurultu.getChannelData(0);
+  for (let i = 0; i < g0.length; i++) g0[i] = Math.random() * 2 - 1;
+
+  // Koyu kahverengi-pembe gürültü
+  koyuGurultu = ctx.createBuffer(2, sr * 3, sr);
+  for (let c = 0; c < 2; c++) {
+    const k = koyuGurultu.getChannelData(c);
+    let b0 = 0, b1 = 0, b2 = 0, max = 0;
+    for (let i = 0; i < k.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = .988 * b0 + w * .085; b1 = .94 * b1 + w * .14; b2 = .72 * b2 + w * .22;
+      k[i] = b0 * 1.45 + b1 * .75 + b2 * .35;
+      const a = Math.abs(k[i]); if (a > max) max = a;
+    }
+    if (max > 0) for (let i = 0; i < k.length; i++) k[i] /= max;
+  }
+
+  // N-dalgası şok darbesi
+  const sL = Math.floor(sr * 0.14);
+  sokDalga = ctx.createBuffer(1, sL, sr);
+  const sd = sokDalga.getChannelData(0);
+  for (let i = 0; i < sL; i++) {
+    const t = i / sr;
+    const onCephe = Math.exp(-t * 145) * (1 - Math.exp(-t * 2800));
+    const negatif = -0.45 * Math.exp(-Math.max(0, t - .006) * 42) * (t > .006 ? 1 : 0);
+    const tur = (Math.random() * 2 - 1) * Math.exp(-t * 38) * .55;
+    sd[i] = Math.tanh((onCephe * 2.2 + negatif + tur) * 1.8);
+  }
+
+  // Açık deniz yankıları (uzun + kısa)
+  function irYap(sure, decay) {
+    const L = Math.floor(sr * sure), ir = ctx.createBuffer(2, L, sr);
+    for (let c = 0; c < 2; c++) {
+      const k = ir.getChannelData(c); let lp1 = 0, lp2 = 0;
+      for (let i = 0; i < L; i++) {
+        const t = i / sr, w = Math.random() * 2 - 1;
+        const kesim = .035 + .26 * Math.exp(-t * 2.4);
+        lp1 += (w - lp1) * kesim;
+        lp2 += (lp1 - lp2) * (kesim * .75 + .014);
+        const env = Math.exp(-t * decay) * (t < .018 ? t / .018 : 1);
+        k[i] = lp2 * env * 2.4;
+      }
+    }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    const g = ctx.createGain(); g.gain.value = 0.65;
+    conv.connect(g); g.connect(master);
+    return conv;
+  }
+  yanki = irYap(2.8, 1.55);
+  yankiKisa = irYap(1.1, 3.2);
+
+  // Doygunluk eğrileri
+  sertDoygun = new Float32Array(1024);
+  sicakDoygun = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) {
+    const x = i / 511.5 - 1;
+    sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
+    sicakDoygun[i] = Math.tanh(x * 2.2) / Math.tanh(2.2);
+  }
+
+  await ornekleriYukle();
+}
+
+async function ornekleriYukle() {
+  if (yuklendi || !ctx) return;
+  const durum = document.getElementById('durum');
+  durum.textContent = 'Gerçek top kayıtları çözülüyor…';
+  await Promise.all(Object.entries(SAMPLE_URLS).map(async ([k, url]) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const ab = await res.arrayBuffer();
+      bufs[k] = await ctx.decodeAudioData(ab);
+    } catch {}
+  }));
+  yuklendi = true;
+  durum.textContent = `✓ ${Object.keys(bufs).length} Gerçek Kayıt Hazır`;
+  durum.classList.add('hazir');
+}
+
+// Sayfa açılınca ham dosyaları önbelleğe çek (ilk tıkta anında çalsın)
+Promise.all(Object.values(SAMPLE_URLS).map(u => fetch(u).catch(() => {}))).then(() => {
+  const d = document.getElementById('durum');
+  if (!yuklendi) { d.textContent = '✓ Hazır — Dinlemek için tıkla'; d.classList.add('hazir'); }
+});
+
+function zarf(g, t, a, tepe, bitis) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, tepe), t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + bitis);
+}
+
+function yumruk(hedef, t, { fr = 72, frBitis = 26, tepe = 0.7, sure = 0.14, tip = 'sine' } = {}) {
+  const o = ctx.createOscillator(); o.type = tip;
+  o.frequency.setValueAtTime(fr, t);
+  o.frequency.exponentialRampToValueAtTime(frBitis, t + sure);
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 170;
+  const g = ctx.createGain(); zarf(g, t, 0.003, tepe, sure);
+  o.connect(f); f.connect(g); g.connect(hedef);
+  o.start(t); o.stop(t + sure + 0.04);
+}
+
+function sampleCal(hedef, buf, t, { rate = 1, gain = 1, lp = 14000, hp = 25, sure = null, offset = 0 } = {}) {
+  if (!buf) return;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = rate;
+  const hpF = ctx.createBiquadFilter(); hpF.type = 'highpass'; hpF.frequency.value = hp;
+  const lpF = ctx.createBiquadFilter(); lpF.type = 'lowpass'; lpF.frequency.value = lp;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  if (sure) {
+    g.gain.setValueAtTime(gain, t + sure * 0.55);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + sure);
+  }
+  src.connect(hpF); hpF.connect(lpF); lpF.connect(g); g.connect(hedef);
+  src.start(t, offset);
+  if (sure) src.stop(t + sure + 0.05);
+}
+
+function yolKur(s = 1, { yankiPay = 0.45, kisaYanki = false, doygun = null, pan = 0 } = {}) {
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+  lp.frequency.value = 460 + 14500 * s * s; // uzak gemide tizler sönümlenir
+  const g = ctx.createGain(); g.gain.value = 0.25 + 0.75 * s;
+  const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+  let giris = lp;
+  if (doygun) {
+    const ws = ctx.createWaveShaper(); ws.curve = doygun; ws.oversample = '2x';
+    ws.connect(lp); giris = ws;
+  }
+  lp.connect(g); g.connect(p); p.connect(master);
+  if (yankiPay > 0.01) {
+    const yg = ctx.createGain(); yg.gain.value = yankiPay * (1.15 - 0.3 * s);
+    p.connect(yg); yg.connect(kisaYanki ? yankiKisa : yanki);
+  }
+  return giris;
+}
+
+// MEVCUT OYUN SESİ (ses.js birebir kopyası)
+function calMevcut(s = 1, agir = false, delay = 0) {
+  const t = ctx.currentTime + delay + r(0, 0.008);
+  const z = yolKur(s, { yankiPay: agir ? 0.9 : 0.7, doygun: sertDoygun, pan: r(-0.25, 0.25) });
+  const k = agir ? 1.2 : 0.95;
+  const dSrc = ctx.createBufferSource(); dSrc.buffer = sokDalga; dSrc.playbackRate.value = agir ? r(.58, .7) : r(.78, .98);
+  const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = agir ? 1800 : 2400;
+  const dg = ctx.createGain(); dg.gain.value = 1.25 * k;
+  dSrc.connect(df); df.connect(dg); dg.connect(z); dSrc.start(t);
+
+  yumruk(z, t, { fr: agir ? 70 : 88, frBitis: 26, tepe: 1.05 * k, sure: agir ? .16 : .115, tip: 'triangle' });
+  const g1 = ctx.createBufferSource(); g1.buffer = koyuGurultu; g1.playbackRate.value = agir ? .42 : .55;
+  const f1 = ctx.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.setValueAtTime(640, t); f1.frequency.exponentialRampToValueAtTime(54, t + 1.1);
+  const gn1 = ctx.createGain(); zarf(gn1, t, .005, 1.25 * k, 1.2);
+  g1.connect(f1); f1.connect(gn1); gn1.connect(z); g1.start(t, Math.random()); g1.stop(t + 1.3);
+}
+
+// 6 KARAYİP KORSANLARI PROFİLİ
+function calProfil(id, s = 1, agir = false, delay = 0, pan = 0) {
+  const t = ctx.currentTime + delay + r(0, 0.008);
+  const kisaHavuz = [bufs.c1, bufs.c2, bufs.c3, bufs.c4, bufs.c5].filter(Boolean);
+  const uzunHavuz = [bufs.f0, bufs.f1].filter(Boolean);
+  const k = agir ? 1.18 : 1.0;
+
+  if (id === 1) {
+    // 1 · Siyah İnci (Black Pearl Borda) — Gerçek patlama + 52 Hz göğüs bası + temiz deniz yankısı
+    const z = yolKur(s, { yankiPay: agir ? 0.55 : 0.42, doygun: sicakDoygun, pan });
+    sampleCal(z, sec(kisaHavuz), t, { rate: (agir ? r(0.84, 0.92) : r(0.94, 1.06)), gain: 1.05 * k, lp: 9200, hp: 32 });
+    sampleCal(z, sec(uzunHavuz), t + 0.006, { rate: agir ? r(0.86, 0.94) : r(0.95, 1.04), gain: 0.46 * k, lp: 1600, hp: 35, sure: agir ? 2.1 : 1.45 });
+    yumruk(z, t, { fr: agir ? r(52, 58) : r(60, 68), frBitis: 28, tepe: 0.55 * k, sure: agir ? 0.17 : 0.12 });
+  } else if (id === 2) {
+    // 2 · Uçan Hollandalı (36-Libre Dev Kalyon) — Ağır perde + 38 Hz sub-bas + okyanus gök gürültüsü
+    const z = yolKur(s, { yankiPay: agir ? 0.80 : 0.65, doygun: sicakDoygun, pan });
+    sampleCal(z, sec(uzunHavuz), t, { rate: agir ? r(0.70, 0.78) : r(0.78, 0.86), gain: 1.02 * k, lp: 4200, hp: 24, sure: 2.7 });
+    sampleCal(z, sec(kisaHavuz), t, { rate: r(0.76, 0.84), gain: 0.75 * k, lp: 5500, hp: 28 });
+    yumruk(z, t, { fr: agir ? 48 : 54, frBitis: 22, tepe: 0.82 * k, sure: 0.24 });
+    yumruk(z, t + 0.025, { fr: 38, frBitis: 20, tepe: 0.52 * k, sure: 0.34 });
+  } else if (id === 3) {
+    // 3 · Tortuga Baskını (Keskin PvP & Hızlı Borda) — Kuru kara barut + kısa net kuyruk
+    const z = yolKur(s, { yankiPay: 0.22, kisaYanki: true, doygun: sicakDoygun, pan });
+    const hizli = [bufs.c3, bufs.c4, bufs.c5, bufs.c1].filter(Boolean);
+    sampleCal(z, sec(hizli), t, { rate: agir ? r(0.92, 1.00) : r(1.02, 1.14), gain: 1.12 * k, lp: 11500, hp: 48, sure: agir ? 0.92 : 0.72 });
+    yumruk(z, t, { fr: agir ? 72 : 84, frBitis: 36, tepe: 0.58 * k, sure: 0.095 });
+  } else if (id === 4) {
+    // 4 · Kraliyet Donanması (Tunç Namlu & Güverte Tepmesi) — Top + namlu metal rezonansı + ahşap/zincir geri tepme
+    const z = yolKur(s, { yankiPay: 0.44, doygun: sicakDoygun, pan });
+    sampleCal(z, sec(kisaHavuz), t, { rate: agir ? r(0.88, 0.95) : r(0.96, 1.06), gain: 1.0 * k, lp: 10500, hp: 35 });
+    yumruk(z, t, { fr: 66, frBitis: 30, tepe: 0.48 * k, sure: 0.13 });
+    // Tunç namlu kısa tınısı (hafif)
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = agir ? r(380, 460) : r(490, 620); bp.Q.value = 6.5;
+    const ng = ctx.createGain(); zarf(ng, t + 0.002, 0.002, 0.24 * k, 0.14);
+    const ns = ctx.createBufferSource(); ns.buffer = gurultu;
+    ns.connect(bp); bp.connect(ng); ng.connect(z); ns.start(t, Math.random()); ns.stop(t + 0.16);
+    // Yakın gemide ahşap kundak / zincir geri tepmesi
+    if (s > 0.65 && bufs.kundak) {
+      sampleCal(z, bufs.kundak, t + 0.045, { rate: r(0.95, 1.12), gain: 0.34 * k, lp: 2800, hp: 140, sure: 0.36, offset: 0.02 });
+    }
+  } else if (id === 5) {
+    // 5 · Fırtına Salvosu (IMAX Sinema Patlaması) — Çift katman + sıcak overdrive + geniş stereo
+    const z = yolKur(s, { yankiPay: 0.68, doygun: sertDoygun, pan });
+    sampleCal(z, sec(kisaHavuz), t, { rate: agir ? r(0.82, 0.90) : r(0.92, 1.02), gain: 0.92 * k, lp: 11000, hp: 35 });
+    sampleCal(z, sec(uzunHavuz), t + 0.004, { rate: agir ? r(0.82, 0.90) : r(0.90, 0.98), gain: 0.72 * k, lp: 3400, hp: 28, sure: 2.2 });
+    yumruk(z, t, { fr: agir ? 58 : 66, frBitis: 23, tepe: 0.72 * k, sure: 0.18, tip: 'triangle' });
+  } else {
+    // 6 · Saf Gerçek Deniz Topu (Sıfır Yapay Efekt)
+    const z = yolKur(s, { yankiPay: 0.18, kisaYanki: true, pan });
+    const hepsi = agir ? uzunHavuz : kisaHavuz;
+    sampleCal(z, sec(hepsi.length ? hepsi : kisaHavuz), t, { rate: r(0.94, 1.06), gain: 1.15 * k, lp: 13000, hp: 28 });
+  }
+}
+
+async function tetikle(id, mod) {
+  await audioHazirla();
+  if (id > 0) seciliId = id;
+  document.querySelectorAll('.kart').forEach(k => k.classList.toggle('aktif', Number(k.dataset.id) === seciliId));
+  const baslik = id === 0 ? 'Mevcut Oyun Sesi' : SECENEKLER.find(x => x.id === id).ad;
+  const modAd = mod === 'tek' ? 'Tek Atış' : mod === 'borda' ? "5'li Borda Yaylımı" : mod === 'agir' ? "8'li Ağır / Elit Salvo" : 'Uzak Düşman Atışı';
+  document.getElementById('viz-etiket').textContent = `Çalınıyor: ${baslik} — ${modAd}`;
+
+  if (id === 0) {
+    if (mod === 'tek') calMevcut(1, false, 0);
+    else for (let i = 0; i < 5; i++) calMevcut(0.92, i === 0, i * 0.055 + r(0, 0.025));
+    return;
+  }
+  if (mod === 'tek') {
+    calProfil(id, 1, false, 0, 0);
+  } else if (mod === 'borda') {
+    for (let i = 0; i < 5; i++) {
+      const pan = ((i / 4) * 2 - 1) * 0.55;
+      calProfil(id, 0.88, false, i * 0.058 + r(0, 0.024), pan);
+    }
+  } else if (mod === 'agir') {
+    for (let i = 0; i < 8; i++) {
+      const pan = ((i / 7) * 2 - 1) * 0.7;
+      calProfil(id, 0.85, i % 2 === 0, i * 0.048 + r(0, 0.022), pan);
+    }
+  } else if (mod === 'uzak') {
+    for (let i = 0; i < 3; i++) {
+      calProfil(id, 0.36, false, i * 0.08 + r(0, 0.03), r(-0.6, 0.6));
+    }
+  }
+}
+
+// Kartları çiz
+const izgara = document.getElementById('izgara');
+SECENEKLER.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'kart' + (s.id === seciliId ? ' aktif' : '');
+  el.dataset.id = s.id;
+  el.innerHTML = `
+    <div class="kart-ust">
+      <h2 class="kart-baslik">${s.ad}</h2>
+      <span class="rozet ${s.onerilen ? 'onerilen' : ''}">${s.rozet}</span>
+    </div>
+    <p class="kart-aciklama">${s.aciklama}</p>
+    <div class="katmanlar">${s.katmanlar.map(k => `<span class="katman">${k}</span>`).join('')}</div>
+    <div class="kart-butonlar">
+      <button class="btn" data-m="tek">Tek Atış</button>
+      <button class="btn kizil" data-m="borda">5'li Borda</button>
+      <button class="btn koyu" data-m="agir">8'li Ağır</button>
+      <button class="btn koyu" data-m="uzak">Uzak Gemi</button>
+    </div>
+  `;
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => tetikle(s.id, b.dataset.m)));
+  izgara.appendChild(el);
+});
+
+document.getElementById('btn-mevcut-tek').addEventListener('click', () => tetikle(0, 'tek'));
+document.getElementById('btn-mevcut-salvo').addEventListener('click', () => tetikle(0, 'borda'));
+
+const volEl = document.getElementById('vol');
+volEl.addEventListener('input', () => {
+  masterVol = Number(volEl.value) / 100;
+  document.getElementById('vol-val').textContent = `%${volEl.value}`;
+  if (master) master.gain.value = masterVol;
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key >= '1' && e.key <= '6') tetikle(Number(e.key), 'tek');
+  else if (e.code === 'Space') { e.preventDefault(); tetikle(seciliId, 'borda'); }
+});
+
+// Canlı dalga formu
+const cv = document.getElementById('viz'), g = cv.getContext('2d');
+const wave = new Uint8Array(512);
+function ciz() {
+  requestAnimationFrame(ciz);
+  g.fillStyle = '#0c0f14';
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = 'rgba(202,162,88,0.16)';
+  g.beginPath(); g.moveTo(0, cv.height / 2); g.lineTo(cv.width, cv.height / 2); g.stroke();
+  if (!analyser) return;
+  analyser.getByteTimeDomainData(wave);
+  g.strokeStyle = '#ffd978';
+  g.lineWidth = 2;
+  g.beginPath();
+  for (let i = 0; i < wave.length; i++) {
+    const x = (i / (wave.length - 1)) * cv.width;
+    const y = (wave[i] / 255) * cv.height;
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+}
+ciz();
+</script>
+</body>
+</html>

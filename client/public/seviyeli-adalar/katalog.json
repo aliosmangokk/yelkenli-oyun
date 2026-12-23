@@ -1,0 +1,288 @@
+{
+  "kule": {
+    "id": "kule",
+    "sameShape": true,
+    "w": 3000,
+    "h": 2145,
+    "seviyeler": [
+      {
+        "id": "sv0",
+        "ad": "Sv.0 Yıkık",
+        "url": "/seviyeli-adalar/kule/kule_sv0.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1259
+      },
+      {
+        "id": "sv1",
+        "ad": "Sv.1 Taş",
+        "url": "/seviyeli-adalar/kule/kule_sv1.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1335
+      },
+      {
+        "id": "sv2",
+        "ad": "Sv.2 Zırhlı",
+        "url": "/seviyeli-adalar/kule/kule_sv2.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1297
+      },
+      {
+        "id": "sv3",
+        "ad": "Sv.3 Savaş",
+        "url": "/seviyeli-adalar/kule/kule_sv3.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1302
+      },
+      {
+        "id": "sv4",
+        "ad": "Sv.4 Kraliyet",
+        "url": "/seviyeli-adalar/kule/kule_sv4.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1331
+      },
+      {
+        "id": "sv5",
+        "ad": "Sv.5 Zirve",
+        "url": "/seviyeli-adalar/kule/kule_sv5.webp",
+        "w": 3000,
+        "h": 2145,
+        "kb": 1272
+      }
+    ],
+    "kuleler": {
+      "nw": {
+        "ad": "Kuzeybatı",
+        "u": 0.23,
+        "v": 0.72,
+        "yamalar": {
+          "sv2": {
+            "url": "/seviyeli-adalar/kule/p_nw_sv2.webp",
+            "x": 0.07067,
+            "y": 0.11655,
+            "w": 0.35933,
+            "h": 0.36317
+          },
+          "sv3": {
+            "url": "/seviyeli-adalar/kule/p_nw_sv3.webp",
+            "x": 0.07367,
+            "y": 0.0951,
+            "w": 0.35633,
+            "h": 0.38462
+          },
+          "sv4": {
+            "url": "/seviyeli-adalar/kule/p_nw_sv4.webp",
+            "x": 0.07067,
+            "y": 0.04615,
+            "w": 0.35933,
+            "h": 0.43357
+          },
+          "sv5": {
+            "url": "/seviyeli-adalar/kule/p_nw_sv5.webp",
+            "x": 0.04767,
+            "y": 0.0,
+            "w": 0.38233,
+            "h": 0.47972
+          }
+        }
+      },
+      "ne": {
+        "ad": "Kuzeydoğu",
+        "u": 0.77,
+        "v": 0.72,
+        "yamalar": {
+          "sv2": {
+            "url": "/seviyeli-adalar/kule/p_ne_sv2.webp",
+            "x": 0.56967,
+            "y": 0.11329,
+            "w": 0.42033,
+            "h": 0.36643
+          },
+          "sv3": {
+            "url": "/seviyeli-adalar/kule/p_ne_sv3.webp",
+            "x": 0.56967,
+            "y": 0.09091,
+            "w": 0.41967,
+            "h": 0.38881
+          },
+          "sv4": {
+            "url": "/seviyeli-adalar/kule/p_ne_sv4.webp",
+            "x": 0.56967,
+            "y": 0.04429,
+            "w": 0.421,
+            "h": 0.43543
+          },
+          "sv5": {
+            "url": "/seviyeli-adalar/kule/p_ne_sv5.webp",
+            "x": 0.56967,
+            "y": 0.0,
+            "w": 0.41467,
+            "h": 0.47972
+          }
+        }
+      },
+      "sw": {
+        "ad": "Güneybatı",
+        "u": 0.23,
+        "v": 0.26,
+        "yamalar": {
+          "sv2": {
+            "url": "/seviyeli-adalar/kule/p_sw_sv2.webp",
+            "x": 0.01267,
+            "y": 0.47972,
+            "w": 0.41733,
+            "h": 0.47552
+          },
+          "sv3": {
+            "url": "/seviyeli-adalar/kule/p_sw_sv3.webp",
+            "x": 0.01267,
+            "y": 0.47972,
+            "w": 0.41733,
+            "h": 0.46807
+          },
+          "sv4": {
+            "url": "/seviyeli-adalar/kule/p_sw_sv4.webp",
+            "x": 0.01267,
+            "y": 0.47972,
+            "w": 0.41733,
+            "h": 0.46434
+          },
+          "sv5": {
+            "url": "/seviyeli-adalar/kule/p_sw_sv5.webp",
+            "x": 0.00733,
+            "y": 0.47972,
+            "w": 0.42267,
+            "h": 0.4951
+          }
+        }
+      },
+      "se": {
+        "ad": "Güneydoğu",
+        "u": 0.77,
+        "v": 0.26,
+        "yamalar": {
+          "sv2": {
+            "url": "/seviyeli-adalar/kule/p_se_sv2.webp",
+            "x": 0.56967,
+            "y": 0.47972,
+            "w": 0.41533,
+            "h": 0.50723
+          },
+          "sv3": {
+            "url": "/seviyeli-adalar/kule/p_se_sv3.webp",
+            "x": 0.56967,
+            "y": 0.47972,
+            "w": 0.41533,
+            "h": 0.50676
+          },
+          "sv4": {
+            "url": "/seviyeli-adalar/kule/p_se_sv4.webp",
+            "x": 0.56967,
+            "y": 0.47972,
+            "w": 0.41533,
+            "h": 0.50583
+          },
+          "sv5": {
+            "url": "/seviyeli-adalar/kule/p_se_sv5.webp",
+            "x": 0.56967,
+            "y": 0.47972,
+            "w": 0.42433,
+            "h": 0.52028
+          }
+        }
+      }
+    }
+  },
+  "kizilbas": {
+    "id": "kizilbas",
+    "sameShape": true,
+    "w": 3235,
+    "h": 2128,
+    "seviyeler": [
+      {
+        "id": "sv0",
+        "ad": "Yıkılmış",
+        "url": "/seviyeli-adalar/kizilbas/kizilbas_sv0.webp",
+        "w": 3235,
+        "h": 2128,
+        "kb": 1231
+      },
+      {
+        "id": "sv1",
+        "ad": "Sv.1",
+        "url": "/seviyeli-adalar/kizilbas/kizilbas_sv1.webp",
+        "w": 3235,
+        "h": 2128,
+        "kb": 1256
+      },
+      {
+        "id": "sv2",
+        "ad": "Sv.2",
+        "url": "/seviyeli-adalar/kizilbas/kizilbas_sv2.webp",
+        "w": 3235,
+        "h": 2128,
+        "kb": 1224
+      },
+      {
+        "id": "sv3",
+        "ad": "Sv.3",
+        "url": "/seviyeli-adalar/kizilbas/kizilbas_sv3.webp",
+        "w": 3235,
+        "h": 2128,
+        "kb": 1188
+      },
+      {
+        "id": "sv4",
+        "ad": "Sv.4",
+        "url": "/seviyeli-adalar/kizilbas/kizilbas_sv4.webp",
+        "w": 3235,
+        "h": 2128,
+        "kb": 1174
+      }
+    ]
+  },
+  "unutulmuslar": {
+    "id": "unutulmuslar",
+    "sameShape": true,
+    "w": 3751,
+    "h": 1627,
+    "seviyeler": [
+      {
+        "id": "sv1",
+        "ad": "Sv.1 Liman",
+        "url": "/seviyeli-adalar/unutulmuslar/unutulmuslar_sv1.webp",
+        "w": 3751,
+        "h": 1627,
+        "kb": 913
+      },
+      {
+        "id": "sv3",
+        "ad": "Sv.3 Liman",
+        "url": "/seviyeli-adalar/unutulmuslar/unutulmuslar_sv3.webp",
+        "w": 3751,
+        "h": 1627,
+        "kb": 1084
+      },
+      {
+        "id": "sv4",
+        "ad": "Sv.4 Liman",
+        "url": "/seviyeli-adalar/unutulmuslar/unutulmuslar_sv4.webp",
+        "w": 3751,
+        "h": 1627,
+        "kb": 1247
+      },
+      {
+        "id": "sv5",
+        "ad": "Sv.5 Liman",
+        "url": "/seviyeli-adalar/unutulmuslar/unutulmuslar_sv5.webp",
+        "w": 3751,
+        "h": 1627,
+        "kb": 1212
+      }
+    ]
+  }
+}

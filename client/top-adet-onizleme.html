@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Top Logoları + Adet Seçici — 5 Seçenek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{--serif:"Cinzel",Georgia,serif;--korsan:"Pirata One","Cinzel",Georgia,serif;--v1:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#040608;color:#f3e6cc;font:500 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:20px}
+.sayfa{width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+
+/* ---------- Sinematik sahne ---------- */
+.sahne{position:relative;height:640px;overflow:hidden;border-radius:10px;isolation:isolate;
+  background:radial-gradient(ellipse 70% 60% at 50% 52%,#1d3038 0%,#0d171d 50%,#05080b 100%);
+  border:1px solid #3a2c1a;box-shadow:0 0 0 3px #0b0806,0 0 0 4px #6e5532,0 24px 60px rgba(0,0,0,.9)}
+.sahne::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 28%,rgba(255,196,110,.07) 42%,transparent 56%),linear-gradient(68deg,transparent 52%,rgba(140,200,255,.05) 64%,transparent 76%)}
+.sahne::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 180px 40px rgba(0,0,0,.92)}
+.kivilcim{position:absolute;z-index:1;border-radius:50%;background:#ffb04a;box-shadow:0 0 6px 2px rgba(255,150,50,.7);pointer-events:none}
+.sahne-etiket{position:absolute;left:22px;top:18px;z-index:6;display:flex;align-items:center;gap:10px}
+.sahne-etiket .harf{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#c58d36 55%,#6b4211);color:#1b1006;font:900 17px/1 var(--serif);border:1.5px solid #fff0bd;box-shadow:0 0 14px rgba(255,190,80,.45)}
+.sahne-etiket b{font:400 26px/1 var(--korsan);color:#ffe7a2;letter-spacing:.6px;text-shadow:0 2px 6px #000}
+.sahne-etiket small{display:block;font:600 11px/1.2 -apple-system,sans-serif;color:#b9a682;margin-top:3px}
+
+/* Arkadaki bulanık envanter */
+.arka{position:absolute;inset:70px 40px 30px;z-index:1;filter:blur(3px) brightness(.38) saturate(.7);display:flex;flex-direction:column;gap:18px}
+.arka-borda{display:flex;gap:14px}
+.arka-borda div{flex:1;height:120px;border-radius:8px;border:2px solid #8a6d40;background:linear-gradient(180deg,#2a1d12,#120c08)}
+.arka-ambar{flex:1;border-radius:8px;border:2px solid #8a6d40;background:linear-gradient(180deg,#1d150d,#0c0906);display:flex;gap:26px;padding:30px}
+.arka-ambar span{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#6b5230,#21170c);border:3px solid #c59b52}
+
+/* ---------- Modal kart (oyma ahşap + pirinç) ---------- */
+.modal{position:absolute;z-index:4;left:50%;top:54%;transform:translate(-50%,-50%);padding:22px 26px 20px;border-radius:10px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,180,90,.12),transparent 60%),linear-gradient(180deg,#24180e 0%,#140d08 70%,#0c0805 100%);
+  border:2px solid #c59b52;box-shadow:inset 0 1px 0 rgba(255,228,158,.5),inset 0 0 40px rgba(0,0,0,.6),0 0 0 3px #0d0805,0 0 0 4.5px rgba(182,140,72,.55),0 30px 70px rgba(0,0,0,.95),0 0 80px rgba(255,170,70,.12)}
+.modal::before,.modal::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #ffe29a;opacity:.85}
+.modal::before{top:6px;left:6px;border-right:none;border-bottom:none}
+.modal::after{bottom:6px;right:6px;border-left:none;border-top:none}
+.m-bas{display:flex;align-items:center;gap:16px;text-align:left}
+.m-baslik{font:400 30px/1 var(--korsan);color:#ffe7a2;letter-spacing:.7px;text-shadow:0 2px 8px #000,0 0 18px rgba(255,190,90,.25)}
+.m-yol{display:flex;align-items:center;gap:7px;margin-top:6px;font:700 12px/1 var(--v1);color:#e8d4a8}
+.m-yol i{font-style:normal;color:#ffcf6a;text-shadow:0 0 8px rgba(255,180,70,.8)}
+.m-alt{margin-top:5px;font:600 11px/1.2 -apple-system,sans-serif;color:#a8977a}
+.m-ayrac{height:12px;margin:14px 0 10px;background:radial-gradient(ellipse at center,rgba(214,171,90,.8) 0,rgba(214,171,90,0) 70%) center/100% 1px no-repeat;position:relative}
+.m-ayrac::after{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);color:#ffd978;font-size:11px;background:#1a110a;padding:0 8px}
+.dugmeler{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn{padding:11px 26px;border-radius:5px;font:400 19px/1 var(--korsan);letter-spacing:.8px;color:#fff8e6;cursor:pointer;
+  background:linear-gradient(180deg,#e7a740 0%,#b56c1a 48%,#7a3e0b 100%);border:1.5px solid #ffe08c;text-shadow:0 1px 3px rgba(0,0,0,.85);
+  box-shadow:inset 0 1px 1px rgba(255,248,214,.65),0 0 22px rgba(242,162,48,.38),0 6px 14px rgba(0,0,0,.8)}
+.btn.inci{background:linear-gradient(180deg,#2a78a8 0%,#164c72 52%,#0c2b44 100%);border-color:#8ee6ff;box-shadow:inset 0 1px 1px rgba(210,248,255,.55),0 0 22px rgba(96,210,255,.35),0 6px 14px rgba(0,0,0,.8)}
+.btn.koyu{background:linear-gradient(180deg,#33261a,#18110b);border-color:#8a7048;color:#d9c59e;box-shadow:0 6px 14px rgba(0,0,0,.8)}
+.hizli{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.hizli span{padding:5px 12px;border-radius:14px;border:1px solid #7a6039;background:rgba(0,0,0,.45);color:#e2cfa6;font:700 11.5px/1 var(--v1)}
+.hizli span.on{border-color:#ffd978;color:#fff3c8;background:rgba(80,54,18,.75);box-shadow:0 0 10px rgba(255,200,90,.35)}
+.buyuk-sayi{font:400 64px/1 var(--korsan);color:#fff1c4;text-shadow:0 0 24px rgba(255,190,80,.6),0 3px 8px #000}
+.buyuk-sayi small{font-size:26px;color:#b49a6c;text-shadow:none}
+
+/* Logo sayfası */
+.logo-tablo{position:absolute;inset:76px 30px 26px;z-index:4;display:grid;grid-template-columns:120px repeat(5,1fr);gap:0 10px;align-items:center}
+.logo-tablo .kol{text-align:center;font:400 21px/1.05 var(--korsan);color:#ffe7a2;text-shadow:0 2px 6px #000;padding-bottom:8px}
+.logo-tablo .kol small{display:block;font:600 10px/1.2 -apple-system,sans-serif;color:#a8977a;margin-top:3px}
+.logo-tablo .sat{font:400 20px/1 var(--korsan);text-align:right;padding-right:6px}
+.logo-hucre{display:flex;justify-content:center;align-items:center;height:138px}
+.logo{position:relative;display:inline-block}
+.logo svg{display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.85))}
+.rozet{position:absolute;top:2px;right:-6px;min-width:34px;height:23px;padding:0 7px;border-radius:12px;display:flex;align-items:center;justify-content:center;z-index:3;
+  background:linear-gradient(180deg,#3a2810,#150d05);border:1.5px solid #ffd978;color:#fff3c8;font:800 12px/1 -apple-system,sans-serif;text-shadow:0 1px 2px #000;
+  box-shadow:0 3px 8px rgba(0,0,0,.9),0 0 10px rgba(255,200,90,.4)}
+.rozet.inci{border-color:#8ee6ff;color:#e6fbff;background:linear-gradient(180deg,#123a55,#071a28);box-shadow:0 3px 8px rgba(0,0,0,.9),0 0 10px rgba(110,215,255,.45)}
+.rozet.demir{border-color:#c8d2de;color:#eef3f8;background:linear-gradient(180deg,#2e343c,#14181d)}
+
+/* A: gülle dizisi */
+.gulleler{display:flex;gap:9px;justify-content:center;margin:6px 0 4px}
+.gulle{width:36px;height:36px;border-radius:50%;position:relative}
+.gulle.eski{background:radial-gradient(circle at 35% 30%,#8f969e,#3a3f45 55%,#15181b);opacity:.55}
+.gulle.secili{background:radial-gradient(circle at 35% 30%,#fff3c2,#f0be4e 40%,#8c5410 85%);box-shadow:0 0 16px rgba(255,190,70,.75),0 0 3px #fff2b8}
+.gulle.bos{border:2px dashed #6b5536;background:rgba(0,0,0,.35)}
+.gulle-etk{display:flex;justify-content:space-between;width:430px;margin:0 auto;font:700 10px/1 -apple-system,sans-serif;color:#8f7d60}
+.halat{position:relative;width:430px;height:12px;margin:16px auto 4px;border-radius:6px;
+  background:repeating-linear-gradient(-55deg,#8a6a3e 0 5px,#5c4426 5px 9px);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 0 0 1px #2a1d10}
+.halat .dolu{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:repeating-linear-gradient(-55deg,#ffd978 0 5px,#c8922e 5px 9px);box-shadow:0 0 12px rgba(255,190,70,.6)}
+.halat .topuz{position:absolute;top:50%;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 30%,#fff1c0,#d8a646 45%,#7a4c10);border:2px solid #2a1a08;box-shadow:0 4px 10px rgba(0,0,0,.8),0 0 14px rgba(255,200,90,.6)}
+</style>
+</head>
+<body>
+<div class="sayfa" id="sayfa"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Yandan top silueti (namlu + kızak + tekerlek + gülle) -->
+    <symbol id="topS" viewBox="0 0 100 64">
+      <circle cx="7" cy="24" r="3.8" fill="currentColor"/>
+      <path d="M12 16.5 C5.5 18.5 5 29.5 12 31.5 L79 28 L79 20 Z" fill="currentColor"/>
+      <rect x="78" y="17.5" width="9" height="13" rx="2" fill="currentColor"/>
+      <rect x="29" y="15.5" width="4.5" height="17.5" rx="1.2" fill="currentColor"/>
+      <rect x="55" y="17.2" width="4" height="14" rx="1.2" fill="currentColor"/>
+      <path d="M17 31 L63 30 L59 42 L24 44 Z" fill="currentColor"/>
+      <circle cx="27" cy="48" r="9.5" fill="currentColor"/><circle cx="54" cy="48" r="8.5" fill="currentColor"/>
+      <circle cx="77" cy="55" r="5.2" fill="currentColor"/><circle cx="88" cy="55" r="5.2" fill="currentColor"/><circle cx="82.5" cy="46" r="5.2" fill="currentColor"/>
+    </symbol>
+    <!-- Yalnız namlu (çapraz toplar için) -->
+    <symbol id="namluS" viewBox="0 0 100 24">
+      <circle cx="5" cy="12" r="4" fill="currentColor"/>
+      <path d="M10 3.5 C3 6 3 18 10 20.5 L88 16 L88 8 Z" fill="currentColor"/>
+      <rect x="87" y="5.5" width="10" height="13" rx="2" fill="currentColor"/>
+      <rect x="30" y="2.5" width="5" height="19" rx="1.2" fill="currentColor"/>
+      <rect x="60" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+const PAL = {
+  demir: { ad: 'Demir Top', a: '#eef2f6', b: '#8d97a3', c: '#2a3038', d: '#14181d', g: '#a9b8c8', rn: 'I',   n: 37,  mum: ['#6c737c', '#30353b'] },
+  altin: { ad: 'Altın Top', a: '#fff0b8', b: '#d6a03c', c: '#5a3a0c', d: '#2a1a06', g: '#ffc04a', rn: 'II',  n: 100, mum: ['#d9902a', '#6e340a'] },
+  inci:  { ad: 'İnci Top',  a: '#e8fbff', b: '#58bde8', c: '#0e3a58', d: '#06182a', g: '#7fdcff', rn: 'III', n: 24,  mum: ['#2f95c0', '#0b2f4a'] }
+};
+const IMG = { demir: '/src/assets/toplar/top_sv1.png', altin: '/src/assets/toplar/top_sv2.png', inci: '/src/assets/toplar/top_sv3.png' };
+let uid = 0;
+const kabart = (sym, x, y, w, h, koyu, acik, ekstra = '') =>
+  `<use href="#${sym}" x="${x}" y="${y + 1.2}" width="${w}" height="${h}" color="${acik}" opacity=".55" ${ekstra}/>
+   <use href="#${sym}" x="${x}" y="${y}" width="${w}" height="${h}" color="${koyu}" ${ekstra}/>`;
+
+// ===== 5 LOGO STİLİ =====
+const LOGO = {
+  // 1) Pirinç Sikke
+  sikke(t, s = 120) { const p = PAL[t], i = ++uid; return `
+    <svg width="${s}" height="${s}" viewBox="0 0 120 120">
+      <defs>
+        <radialGradient id="sy${i}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${p.a}"/><stop offset=".55" stop-color="${p.b}"/><stop offset="1" stop-color="${p.c}"/></radialGradient>
+        <linearGradient id="sk${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.a}"/><stop offset=".5" stop-color="${p.c}"/><stop offset="1" stop-color="${p.b}"/></linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="57" fill="url(#sk${i})"/>
+      <circle cx="60" cy="60" r="49" fill="url(#sy${i})" stroke="${p.d}" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="44" fill="none" stroke="${p.c}" stroke-width="2" stroke-dasharray="1.2 4.2" stroke-linecap="round" opacity=".8"/>
+      ${kabart('topS', 22, 30, 76, 49, p.c, p.a)}
+      <text x="60" y="101" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="11" fill="${p.c}">${p.rn}</text>
+      <path d="M28 30 Q60 6 92 30" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+    </svg>`; },
+
+  // 2) Balmumu Mühür
+  muhur(t, s = 120) { const p = PAL[t], i = ++uid; const N = 30, pts = [];
+    for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2, r = 50 + 3.4 * Math.sin(k * 2.7 + 1) + 2.2 * Math.cos(k * 5.3); pts.push([60 + Math.cos(a) * r, 58 + Math.sin(a) * r]); }
+    let d = `M${((pts[0][0] + pts[N - 1][0]) / 2).toFixed(1)} ${((pts[0][1] + pts[N - 1][1]) / 2).toFixed(1)}`;
+    for (let k = 0; k < N; k++) { const a = pts[k], b = pts[(k + 1) % N]; d += ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; }
+    return `
+    <svg width="${s}" height="${s * 1.1}" viewBox="0 0 120 132">
+      <defs><radialGradient id="mm${i}" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="${p.a}" stop-opacity=".9"/><stop offset=".18" stop-color="${p.mum[0]}"/><stop offset="1" stop-color="${p.mum[1]}"/></radialGradient></defs>
+      <path d="M44 96 L32 130 L44 122 L52 131 L58 98 Z" fill="#a8312a"/><path d="M76 96 L88 130 L76 122 L68 131 L62 98 Z" fill="#8a2620"/>
+      <path d="${d}" fill="url(#mm${i})"/>
+      <circle cx="60" cy="58" r="37" fill="none" stroke="${p.mum[1]}" stroke-width="3"/>
+      <circle cx="60" cy="59.2" r="37" fill="none" stroke="${p.a}" stroke-opacity=".35" stroke-width="1.2"/>
+      ${kabart('topS', 27, 36, 66, 42, p.mum[1], p.a)}
+      <text x="60" y="88" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="9" fill="${p.mum[1]}" letter-spacing="1">${p.rn}</text>
+    </svg>`; },
+
+  // 3) Arma Kalkanı
+  kalkan(t, s = 120) { const p = PAL[t], i = ++uid; const yildiz = { demir: 1, altin: 2, inci: 3 }[t];
+    const yz = Array.from({ length: yildiz }, (_, k) => { const x = 60 + (k - (yildiz - 1) / 2) * 16; return `<path d="M${x} 1 L${x + 2.6} 7 L${x + 8.6} 7 L${x + 3.8} 10.7 L${x + 5.6} 16.6 L${x} 13 L${x - 5.6} 16.6 L${x - 3.8} 10.7 L${x - 8.6} 7 L${x - 2.6} 7 Z" fill="#ffe08a" stroke="#6b4211" stroke-width=".8"/>`; }).join('');
+    return `
+    <svg width="${s}" height="${s * 1.15}" viewBox="0 0 120 138">
+      <defs>
+        <linearGradient id="ka${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.b}"/><stop offset="1" stop-color="${p.d}"/></linearGradient>
+        <linearGradient id="kb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#9a6a24"/><stop offset="1" stop-color="#e8c070"/></linearGradient>
+      </defs>
+      ${yz}
+      <path d="M16 22 H104 V64 C104 94 84 112 60 122 C36 112 16 94 16 64 Z" fill="url(#ka${i})" stroke="url(#kb${i})" stroke-width="5"/>
+      <path d="M24 29 H96 V64 C96 89 80 104 60 113 C40 104 24 89 24 64 Z" fill="none" stroke="${p.a}" stroke-opacity=".35" stroke-width="1.2"/>
+      ${kabart('topS', 26, 44, 68, 44, p.d, p.a)}
+      <path d="M6 104 L22 98 L98 98 L114 104 L104 111 L114 118 L96 113 L24 113 L6 118 L16 111 Z" fill="#7a1e18" stroke="#ffd978" stroke-width="1.2"/>
+      <text x="60" y="109.5" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="8.5" fill="#ffe8b0" letter-spacing=".8">${p.ad.toLocaleUpperCase('tr')}</text>
+    </svg>`; },
+
+  // 4) Çapraz Toplar (halat çerçeve)
+  capraz(t, s = 120) { const p = PAL[t], i = ++uid; return `
+    <svg width="${s}" height="${s}" viewBox="0 0 120 120">
+      <defs><radialGradient id="cz${i}" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1c3a4a"/><stop offset="1" stop-color="#07131b"/></radialGradient>
+        <radialGradient id="cg${i}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="${p.a}"/><stop offset=".5" stop-color="${p.b}"/><stop offset="1" stop-color="${p.d}"/></radialGradient></defs>
+      <circle cx="60" cy="60" r="55" fill="url(#cz${i})"/>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#c9a36a" stroke-width="8"/>
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#5c4022" stroke-width="8" stroke-dasharray="3.5 3.5" transform="rotate(8 60 60)"/>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="${p.g}" stroke-opacity=".35" stroke-width="1"/>
+      <g transform="rotate(35 60 60)"><use href="#namluS" x="12" y="49" width="96" height="23" color="${p.b}"/></g>
+      <g transform="rotate(145 60 60)"><use href="#namluS" x="12" y="49" width="96" height="23" color="${p.b}"/></g>
+      <circle cx="60" cy="74" r="13" fill="url(#cg${i})" stroke="${p.d}" stroke-width="1.5"/>
+      <path d="M60 61 Q63 52 58 46" fill="none" stroke="#c9a36a" stroke-width="2"/>
+      <circle cx="58" cy="45" r="4" fill="#ffd36a"/><circle cx="58" cy="45" r="8" fill="#ff9a2e" opacity=".35"/>
+      <text x="60" y="104" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="9.5" fill="${p.g}">${p.rn}</text>
+    </svg>`; },
+
+  // 5) Lomboz (mevcut 3D çizim, pirinç perçinli lomboz içinde)
+  lomboz(t, s = 120) { const p = PAL[t], i = ++uid;
+    const percin = Array.from({ length: 10 }, (_, k) => { const a = k / 10 * Math.PI * 2; return `<circle cx="${(60 + Math.cos(a) * 52).toFixed(1)}" cy="${(60 + Math.sin(a) * 52).toFixed(1)}" r="2.6" fill="#ffe6a0" stroke="#5a3a10" stroke-width=".8"/>`; }).join('');
+    return `
+    <svg width="${s}" height="${s}" viewBox="0 0 120 120">
+      <defs>
+        <linearGradient id="lb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".45" stop-color="#a8742c"/><stop offset="1" stop-color="#e0b25c"/></linearGradient>
+        <radialGradient id="ld${i}" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="${p.c}"/><stop offset="1" stop-color="#05090c"/></radialGradient>
+        <clipPath id="lc${i}"><circle cx="60" cy="60" r="43"/></clipPath>
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="url(#lb${i})"/>
+      <circle cx="60" cy="60" r="46" fill="url(#ld${i})" stroke="#3a250c" stroke-width="3"/>
+      ${percin}
+      <image href="${IMG[t]}" x="14" y="16" width="92" height="92" clip-path="url(#lc${i})" preserveAspectRatio="xMidYMid meet"/>
+      <circle cx="60" cy="60" r="43" fill="none" stroke="${p.g}" stroke-opacity=".55" stroke-width="2"/>
+      <path d="M30 42 Q44 22 70 20" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round" clip-path="url(#lc${i})"/>
+    </svg>`; }
+};
+const logoKutu = (stil, t, s, n) => `<span class="logo">${LOGO[stil](t, s)}${n != null ? `<span class="rozet ${t === 'inci' ? 'inci' : t === 'demir' ? 'demir' : ''}">×${n}</span>` : ''}</span>`;
+
+// ===== Sahne iskeleti =====
+let kv = 0;
+function kivilcimlar(adet = 26) { let h = ''; for (let k = 0; k < adet; k++) { kv++;
+  const x = (Math.sin(kv * 12.9898) * 43758.5453) % 1, y = (Math.sin(kv * 78.233) * 12543.123) % 1, r = 1 + ((kv * 7) % 3);
+  h += `<i class="kivilcim" style="left:${Math.abs(x) * 100}%;top:${Math.abs(y) * 100}%;width:${r}px;height:${r}px;opacity:${.25 + (kv % 5) / 8}"></i>`; } return h; }
+const arka = stil => `<div class="arka"><div class="arka-borda"><div></div><div style="flex:.5"></div><div></div></div>
+  <div class="arka-ambar"><span></span><span></span><span></span><span></span><span></span></div></div>`;
+const sahne = (harf, baslik, alt, ic, arkaVar = true) => `
+  <section class="sahne" id="s-${harf}">${kivilcimlar()}${arkaVar ? arka() : ''}
+    <div class="sahne-etiket"><div class="harf">${harf}</div><div><b>${baslik}</b><small>${alt}</small></div></div>
+    ${ic}
+  </section>`;
+const modalBas = (stil, t, baslik, kaynak, hedef, alt, n) => `
+  <div class="m-bas">${logoKutu(stil, t, 92, n)}
+    <div><div class="m-baslik">${baslik}</div>
+      <div class="m-yol">${kaynak} <i>➜</i> ${hedef}</div>
+      <div class="m-alt">${alt}</div></div></div>
+  <div class="m-ayrac"></div>`;
+
+// ===== 0) LOGO SAYFASI =====
+const STILLER = [['sikke', 'Pirinç Sikke', 'Kabartma para'], ['muhur', 'Balmumu Mühür', 'Kurdeleli mühür'], ['kalkan', 'Arma Kalkanı', 'Yıldız = kademe'],
+  ['capraz', 'Çapraz Toplar', 'Halat çerçeve'], ['lomboz', 'Lomboz', 'Mevcut 3D çizim']];
+const logoSayfa = `
+  <section class="sahne" id="s-logo">${kivilcimlar(34)}
+    <div class="sahne-etiket"><div class="harf">✦</div><div><b>Top Logoları — 5 Stil</b><small>Her stil 3 kademe: Demir · Altın · İnci (sayı rozeti sağ üstte)</small></div></div>
+    <div class="logo-tablo">
+      <div></div>${STILLER.map(([k, ad, a], j) => `<div class="kol"><span style="color:#ffcf6a">${j + 1}.</span> ${ad}<small>${a}</small></div>`).join('')}
+      ${['demir', 'altin', 'inci'].map(t => `<div class="sat" style="color:${PAL[t].g}">${PAL[t].ad}</div>` +
+        STILLER.map(([k]) => `<div class="logo-hucre">${logoKutu(k, t, k === 'muhur' || k === 'kalkan' ? 104 : 112, PAL[t].n)}</div>`).join('')).join('')}
+    </div>
+  </section>`;
+
+// ===== A) Gülle Dizisi + Halat Kaydırıcı (Ambar → Sol Borda) =====
+const A = sahne('A', 'Gülle Dizisi', 'Logo: Pirinç Sikke · Bordaya yüklerken', `
+  <div class="modal" style="width:560px">
+    ${modalBas('sikke', 'altin', 'Sol Bordaya Yükle', 'Ambar', 'Sol Borda', 'Bordada 2 top var · 8 yuva boş', 100)}
+    <div style="text-align:center"><span class="buyuk-sayi">6 <small>/ 8</small></span></div>
+    <div class="gulleler">
+      <span class="gulle eski"></span><span class="gulle eski"></span>
+      ${'<span class="gulle secili"></span>'.repeat(6)}${'<span class="gulle bos"></span>'.repeat(2)}
+    </div>
+    <div class="halat"><div class="dolu" style="width:75%"></div><div class="topuz" style="left:75%"></div></div>
+    <div class="gulle-etk"><span>0</span><span>Halatı kaydır</span><span>8</span></div>
+    <div class="hizli"><span>1</span><span>5</span><span class="on">Yarısı</span><span>Hepsi</span></div>
+    <div class="dugmeler"><span class="btn koyu">Vazgeç</span><span class="btn">⚓ Yükle</span></div>
+  </div>`);
+
+// ===== B) Dümen Çarkı (Sağ Borda → Ambar) =====
+function dumen(sec, max) {
+  const cx = 160, cy = 160; let h = '';
+  // ölçek halkası (220°)
+  const bas = 160, son = 380, R = 150;
+  const nok = (deg, r) => [cx + Math.cos(deg * Math.PI / 180) * r, cy + Math.sin(deg * Math.PI / 180) * r];
+  const yay = (d1, d2, r) => { const [x1, y1] = nok(d1, r), [x2, y2] = nok(d2, r); return `M${x1} ${y1} A${r} ${r} 0 ${d2 - d1 > 180 ? 1 : 0} 1 ${x2} ${y2}`; };
+  h += `<path d="${yay(bas, son, R)}" fill="none" stroke="#2a1d10" stroke-width="10" stroke-linecap="round"/>`;
+  h += `<path d="${yay(bas, bas + (son - bas) * sec / max, R)}" fill="none" stroke="url(#dmy)" stroke-width="10" stroke-linecap="round" filter="url(#dmp)"/>`;
+  for (let k = 0; k <= max; k++) { const d = bas + (son - bas) * k / max, [x, y] = nok(d, R), [tx, ty] = nok(d, R + 20);
+    h += `<circle cx="${x}" cy="${y}" r="${k <= sec ? 5 : 3.5}" fill="${k <= sec ? '#fff1c0' : '#6b5536'}"/>`;
+    h += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="12" fill="${k === sec ? '#ffe28a' : '#8f7d60'}">${k}</text>`; }
+  // çark (döndürülmüş)
+  let ck = '';
+  for (let k = 0; k < 8; k++) { const d = k * 45 + 12, [x1, y1] = nok(d, 26), [x2, y2] = nok(d, 122), [x3, y3] = nok(d, 104);
+    ck += `<line x1="${x1}" y1="${y1}" x2="${x3}" y2="${y3}" stroke="url(#dmt)" stroke-width="9" stroke-linecap="round"/>`;
+    ck += `<line x1="${x3}" y1="${y3}" x2="${x2}" y2="${y2}" stroke="#8a5a2a" stroke-width="12" stroke-linecap="round"/>`;
+    ck += `<circle cx="${x2}" cy="${y2}" r="7" fill="#b07a3a" stroke="#3a210c" stroke-width="1.5"/>`; }
+  return `
+  <svg width="340" height="330" viewBox="-10 -10 340 330">
+    <defs>
+      <linearGradient id="dmy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8922e"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+      <linearGradient id="dmt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87442"/><stop offset="1" stop-color="#5a3518"/></linearGradient>
+      <radialGradient id="dmg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff1c0"/><stop offset=".5" stop-color="#c8922e"/><stop offset="1" stop-color="#5a3a0c"/></radialGradient>
+      <filter id="dmp" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    ${h}
+    ${ck}
+    <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="#6e4520" stroke-width="16"/>
+    <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="#a87442" stroke-width="3" stroke-dasharray="2 10"/>
+    <circle cx="${cx}" cy="${cy}" r="40" fill="url(#dmg)" stroke="#3a250c" stroke-width="3"/>
+    <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-family="Pirata One,Georgia" font-size="42" fill="#2a1606">${sec}</text>
+  </svg>`;
+}
+const B = sahne('B', 'Dümen Çarkı', 'Logo: Balmumu Mühür · Ambara indirirken', `
+  <div class="modal" style="width:620px;display:flex;flex-direction:column">
+    ${modalBas('muhur', 'altin', 'Ambara İndir', 'Sağ Borda', 'Ambar', 'Sağ bordada 7 Altın Top takılı', 7)}
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="margin:-14px -4px -18px -10px">${dumen(4, 7)}</div>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:center;flex:1">
+        <div class="buyuk-sayi">4 <small>/ 7</small></div>
+        <div style="font:600 11px/1.4 -apple-system,sans-serif;color:#a8977a;text-align:center">Çarkı çevir · fare tekerleği<br>her tık 1 top</div>
+        <div class="hizli" style="flex-wrap:wrap;width:190px"><span>1</span><span class="on">Yarısı</span><span>Hepsi</span></div>
+        <div class="dugmeler" style="flex-direction:column;width:190px;margin-top:6px"><span class="btn" style="text-align:center">⤓ Ambara İndir</span><span class="btn koyu" style="text-align:center">Vazgeç</span></div>
+      </div>
+    </div>
+  </div>`);
+
+// ===== C) Borda Kesiti — Top Lombozları (Ambar → Sağ Borda) =====
+function bordaKesit(dolu, yeni, kap, t) {
+  const p = PAL[t]; let ports = '';
+  for (let k = 0; k < kap; k++) { const x = 92 + k * 58, y = 98;
+    if (k < dolu) ports += `
+      <rect x="${x - 17}" y="${y - 14}" width="34" height="28" rx="3" fill="#120a05" stroke="#2a1a0c" stroke-width="2"/>
+      <circle cx="${x}" cy="${y}" r="10" fill="#c8922e" stroke="#4a2e08" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#0a0603"/>`;
+    else if (k < dolu + yeni) ports += `
+      <rect x="${x - 19}" y="${y - 48}" width="38" height="12" rx="2" fill="#6e4520" stroke="#2a1a0c" stroke-width="1.5" transform="rotate(-8 ${x} ${y - 40})"/>
+      <rect x="${x - 17}" y="${y - 14}" width="34" height="28" rx="3" fill="#1e1003" stroke="#ffd978" stroke-width="2.5" filter="url(#bkp)"/>
+      <circle cx="${x}" cy="${y}" r="11" fill="url(#bkg)" stroke="#fff0b8" stroke-width="1.5" filter="url(#bkp)"/><circle cx="${x}" cy="${y}" r="5" fill="#2a1606"/>
+      <text x="${x}" y="${y + 34}" text-anchor="middle" font-family="Pirata One,Georgia" font-size="15" fill="#ffe28a">+1</text>`;
+    else ports += `<rect x="${x - 17}" y="${y - 14}" width="34" height="28" rx="3" fill="#4a2e14" stroke="#2a1a0c" stroke-width="2"/>
+      <line x1="${x - 17}" y1="${y}" x2="${x + 17}" y2="${y}" stroke="#2a1a0c" stroke-width="1.5"/>`; }
+  return `
+  <svg width="700" height="210" viewBox="0 0 700 210">
+    <defs>
+      <linearGradient id="bkh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4e26"/><stop offset=".55" stop-color="#4f3016"/><stop offset="1" stop-color="#24150a"/></linearGradient>
+      <linearGradient id="bkd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2f40"/><stop offset="1" stop-color="#04121a"/></linearGradient>
+      <radialGradient id="bkg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#f0be4e"/><stop offset="1" stop-color="#8c5410"/></radialGradient>
+      <filter id="bkp" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect x="0" y="150" width="700" height="60" fill="url(#bkd)"/>
+    <path d="M26 40 L674 40 L652 150 Q350 176 48 150 Z" fill="url(#bkh)" stroke="#1a0e05" stroke-width="3"/>
+    ${[62, 76, 124, 138].map(y => `<line x1="40" y1="${y}" x2="662" y2="${y}" stroke="#2a1708" stroke-width="1.2" opacity=".7"/>`).join('')}
+    <rect x="22" y="32" width="656" height="10" rx="2" fill="#8a5a2a" stroke="#1a0e05" stroke-width="2"/>
+    <path d="M20 112 L680 112" stroke="#c8922e" stroke-width="2.5" opacity=".75"/>
+    ${ports}
+    <path d="M0 160 Q40 152 80 160 T160 160 T240 160 T320 160 T400 160 T480 160 T560 160 T640 160 T720 160" fill="none" stroke="#7fd4f0" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M0 176 Q50 168 100 176 T200 176 T300 176 T400 176 T500 176 T600 176 T700 176" fill="none" stroke="#7fd4f0" stroke-opacity=".22" stroke-width="2"/>
+  </svg>`;
+}
+const yuvarlakBtn = (s, aktif) => `<span style="width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px/1 var(--serif);color:${aktif ? '#2a1606' : '#d9c59e'};
+  background:${aktif ? 'radial-gradient(circle at 35% 30%,#fff1c0,#d8a646 45%,#7a4c10)' : 'radial-gradient(circle at 35% 30%,#4a3a26,#1a120a)'};border:2px solid ${aktif ? '#fff0bd' : '#7a6039'};box-shadow:0 6px 14px rgba(0,0,0,.8)${aktif ? ',0 0 16px rgba(255,200,90,.5)' : ''}">${s}</span>`;
+const C = sahne('C', 'Top Lombozları', 'Logo: Lomboz · Bordaya yüklerken (geminin yan kesiti)', `
+  <div class="modal" style="width:760px">
+    ${modalBas('lomboz', 'altin', 'Sağ Bordaya Yükle', 'Ambar', 'Sağ Borda', 'Açılan her lomboz = 1 top · tıkla ya da sürükle', 100)}
+    <div style="display:flex;justify-content:center;margin:-6px 0 0">${bordaKesit(7, 3, 10, 'altin')}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px">
+      ${yuvarlakBtn('−', false)}<span class="buyuk-sayi" style="font-size:54px">+3 <small>Altın Top → 10/10</small></span>${yuvarlakBtn('+', true)}
+    </div>
+    <div class="dugmeler"><span class="btn koyu">Vazgeç</span><span class="btn">⚓ Lombozları Aç</span></div>
+  </div>`);
+
+// ===== D) Kumanda Telgrafı (Sol Borda → Ambar) =====
+function telgraf(sec, max) {
+  const cx = 170, cy = 170, R = 140; let dil = '';
+  for (let k = 0; k <= max; k++) { const d = 180 + 180 * k / max, a = d * Math.PI / 180;
+    const x1 = cx + Math.cos(a) * (R - 6), y1 = cy + Math.sin(a) * (R - 6), x2 = cx + Math.cos(a) * (R - 26), y2 = cy + Math.sin(a) * (R - 26);
+    const tx = cx + Math.cos(a) * (R - 44), ty = cy + Math.sin(a) * (R - 44);
+    dil += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${k <= sec ? '#ffe28a' : '#6b5536'}" stroke-width="${k % 4 === 0 ? 4 : 2.5}"/>`;
+    dil += `<text x="${tx}" y="${ty + 5 - (k === 0 || k === max ? 14 : 0)}" text-anchor="middle" font-family="Cinzel,Georgia" font-weight="900" font-size="${k === sec ? 17 : 12}" fill="${k === sec ? '#fff1c0' : '#8f7d60'}">${k}</text>`; }
+  const aS = (180 + 180 * sec / max) * Math.PI / 180;
+  const lx = cx + Math.cos(aS) * (R + 4), ly = cy + Math.sin(aS) * (R + 4);
+  const yay = (k) => { const a = (180 + 180 * k / max) * Math.PI / 180; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; };
+  const [sx, sy] = yay(0), [ex, ey] = yay(sec);
+  return `
+  <svg width="340" height="196" viewBox="0 0 340 196">
+    <defs>
+      <linearGradient id="tgk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset=".45" stop-color="#a8742c"/><stop offset="1" stop-color="#e0b25c"/></linearGradient>
+      <radialGradient id="tgy" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#2a1d12"/><stop offset="1" stop-color="#0e0a07"/></radialGradient>
+      <filter id="tgp" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path d="M${cx - R - 14} ${cy} A${R + 14} ${R + 14} 0 0 1 ${cx + R + 14} ${cy} Z" fill="url(#tgk)"/>
+    <path d="M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy} Z" fill="url(#tgy)"/>
+    <path d="M${sx} ${sy} A${R} ${R} 0 0 1 ${ex} ${ey}" fill="none" stroke="#ffc04a" stroke-width="7" filter="url(#tgp)"/>
+    ${dil}
+    <line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="#2a1606" stroke-width="11" stroke-linecap="round"/>
+    <line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="url(#tgk)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${lx}" cy="${ly}" r="11" fill="#7a1e18" stroke="#ffd978" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="20" fill="url(#tgk)" stroke="#3a250c" stroke-width="3"/>
+    <rect x="${cx - R - 14}" y="${cy}" width="${2 * R + 28}" height="10" rx="3" fill="#5a3a10"/>
+  </svg>`;
+}
+const D = sahne('D', 'Kumanda Telgrafı', 'Logo: Arma Kalkanı · Ambara indirirken (gemi telgraf kolu)', `
+  <div class="modal" style="width:600px;text-align:center">
+    ${modalBas('kalkan', 'altin', 'Ambara İndir', 'Sol Borda', 'Ambar', 'Sol bordada 8 Altın Top takılı · kolu çek', 8)}
+    <div style="display:flex;justify-content:center;margin-top:-4px">${telgraf(5, 8)}</div>
+    <div class="buyuk-sayi" style="margin-top:4px">5 <small>top ambara</small></div>
+    <div class="hizli"><span>1</span><span>Yarısı</span><span>Hepsi (8)</span></div>
+    <div class="dugmeler"><span class="btn koyu">Vazgeç</span><span class="btn">⤓ Ambara İndir</span></div>
+  </div>`);
+
+// ===== E) Pirinç Sayaç Tamburu (Ambar → Ön Borda, İnci) =====
+const tambur = (ust, orta, alt) => `
+  <div style="position:relative;width:74px;height:118px;border-radius:8px;overflow:hidden;border:2px solid #c59b52;
+    background:linear-gradient(180deg,#05090c 0%,#16222a 28%,#e8dcc0 44%,#fff6e0 50%,#e8dcc0 56%,#16222a 72%,#05090c 100%);box-shadow:inset 0 0 12px rgba(0,0,0,.8),0 0 0 3px #1a110a,0 0 0 4.5px #8a6d40">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+      <span style="font:400 26px/1 var(--korsan);color:#5c6b74;opacity:.6">${ust}</span>
+      <span style="font:400 58px/1 var(--korsan);color:#1a0e04">${orta}</span>
+      <span style="font:400 26px/1 var(--korsan);color:#5c6b74;opacity:.6">${alt}</span>
+    </div>
+  </div>`;
+const okBtn = (s) => `<span style="width:74px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#2a1606;font-size:15px;
+  background:linear-gradient(180deg,#ffe6a0,#c8922e 60%,#7a4c10);border:1.5px solid #fff0bd;box-shadow:0 4px 10px rgba(0,0,0,.8)">${s}</span>`;
+const E = sahne('E', 'Pirinç Sayaç Tamburu', 'Logo: Çapraz Toplar · Bordaya yüklerken (inci top örneği)', `
+  <div class="modal" style="width:580px">
+    ${modalBas('capraz', 'inci', 'Ön Bordaya Yükle', 'Ambar', 'Ön Borda', 'Ön bordada 4 yuva boş · en fazla 4', 24)}
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">${okBtn('▲')}${tambur(9, 0, 1)}${okBtn('▼')}</div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">${okBtn('▲')}${tambur(2, 3, 4)}${okBtn('▼')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+        <div style="font:400 24px/1 var(--korsan);color:#bfefff;text-shadow:0 0 14px rgba(110,215,255,.5)">3 İnci Top</div>
+        <div style="display:flex;gap:6px">${'<span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fbff,#58bde8 45%,#0e3a58);box-shadow:0 0 12px rgba(110,215,255,.7)"></span>'.repeat(3)}<span style="width:30px;height:30px;border-radius:50%;border:2px dashed #3d6a80"></span></div>
+        <div style="font:600 11px/1.4 -apple-system,sans-serif;color:#a8977a">Ön Borda 0/4 → <b style="color:#bfefff">3/4</b><br>Tambur: tekerlek ya da ▲▼</div>
+      </div>
+    </div>
+    <div class="hizli"><span>1</span><span class="on">3</span><span>Hepsi (4)</span></div>
+    <div class="dugmeler"><span class="btn koyu">Vazgeç</span><span class="btn inci">⚓ Yükle</span></div>
+  </div>`);
+
+document.getElementById('sayfa').innerHTML = logoSayfa + A + B + C + D + E;
+</script>
+</body>
+</html>

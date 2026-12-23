@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi Üstü 8 Güverte Kareleri — Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --maun: repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2d2014 0%,#17100a 60%,#0c0805 100%);
+    --kare: 18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:20px 24px 52px;background:#080b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(28,88,108,.26),transparent 60%);
+  }
+  .kapsayici{max-width:1360px;margin:0 auto}
+  header{
+    margin-bottom:14px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0 0 4px;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px}
+
+  /* Kontrol Barı */
+  .panel{
+    margin-bottom:16px;padding:12px 15px;border-radius:6px;
+    background:var(--maun);border:1.5px solid #a98344;outline:2px solid #080604;
+    box-shadow:0 10px 26px rgba(0,0,0,.72);
+    display:flex;flex-direction:column;gap:11px;
+  }
+  .satir{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .grup{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .etiket{font:700 12px/1 var(--v1-serif);color:#ffe29a;margin-right:3px;white-space:nowrap}
+  .btn{
+    cursor:pointer;padding:7px 12px;border-radius:4px;
+    font:700 12px/1.1 var(--ui);color:#f5e6c8;
+    background:linear-gradient(180deg,#2c2116,#17110b);
+    border:1.5px solid rgba(196,154,82,.52);
+    transition:transform .1s,border-color .14s,background .14s;
+  }
+  .btn:hover{border-color:#ffd875;transform:translateY(-1px)}
+  .btn.aktif{
+    background:linear-gradient(180deg,#4f3818,#281b0a);
+    border-color:#ffd970;color:#fff5d6;
+    box-shadow:0 0 12px rgba(255,198,74,.28);
+  }
+  .btn.inci{border-color:rgba(126,224,255,.55);color:#ccf5ff;background:linear-gradient(180deg,#163242,#0c1c26)}
+  .btn.inci.aktif{border-color:#8ceeff;box-shadow:0 0 14px rgba(126,228,255,.35);color:#fff}
+
+  /* İnteraktif 8 Slot Seçici */
+  .slot-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .slot-btn{
+    position:relative;width:36px;height:36px;padding:0;border-radius:4px;cursor:pointer;
+    background:#0b0e12;border:1.5px solid rgba(160,136,96,.42);overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .1s,border-color .14s,box-shadow .14s;
+  }
+  .slot-btn:hover{transform:translateY(-1px);border-color:#ffe08a}
+  .slot-btn img{width:100%;height:100%;object-fit:cover;display:block}
+  .slot-btn.bos{background:repeating-linear-gradient(135deg,#12151a 0 5px,#0c0e12 5px 10px)}
+  .slot-btn.ahsap{border-color:#e5a94c;box-shadow:0 0 8px rgba(229,169,76,.35)}
+  .slot-btn.inci{border-color:#7ee4ff;box-shadow:0 0 10px rgba(126,228,255,.48)}
+  .slot-no{
+    position:absolute;left:2px;top:1px;font:800 9.5px/1 var(--ui);color:#fff;
+    text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;
+  }
+  .slot-tur{
+    position:absolute;right:2px;bottom:1px;font:800 8.5px/1 var(--ui);
+    padding:1px 3px;border-radius:2px;background:rgba(6,8,12,.78);pointer-events:none;
+  }
+  .slot-btn.bos .slot-tur{color:#8c8272}
+  .slot-btn.ahsap .slot-tur{color:#ffd678}
+  .slot-btn.inci .slot-tur{color:#8ceeff}
+
+  .ozet-chip{
+    padding:5px 10px;border-radius:4px;background:rgba(7,10,14,.75);
+    border:1px solid rgba(188,152,88,.38);font:700 12px/1 var(--ui);font-variant-numeric:tabular-nums;
+    display:flex;align-items:center;gap:10px;
+  }
+  .ozet-chip .a{color:#ffd275}
+  .ozet-chip .i{color:#8ceeff}
+
+  /* 2×2 Sahne Izgarası */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:7px;overflow:hidden;
+    background:#120e0a;border:1.5px solid rgba(188,152,88,.48);
+    box-shadow:0 16px 38px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;
+  }
+  .kart.oneri{border-color:#e8be66;box-shadow:0 0 0 1px rgba(255,213,107,.28),0 16px 38px rgba(0,0,0,.85)}
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#231a12,#140f0a);
+    border-bottom:1px solid rgba(196,154,82,.32);
+  }
+  .kart-ust b{font:700 14.5px/1.2 var(--v1-serif);color:#ffe39e}
+  .rozet-oneri{
+    padding:3px 7px;border-radius:3px;font:700 10.5px/1 var(--ui);
+    background:#17422c;color:#9effca;border:1px solid #4bd28c;white-space:nowrap;
+  }
+  .kart-alt-btn{
+    cursor:pointer;padding:4px 9px;border-radius:3px;
+    font:700 11px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.14);border:1px solid rgba(235,186,88,.55);
+  }
+  .kart-alt-btn:hover{background:rgba(255,196,76,.28)}
+  .kart-not{
+    padding:9px 14px;font-size:12px;color:#cbbda4;background:#100c09;
+    border-top:1px solid rgba(196,154,82,.22);line-height:1.45;
+  }
+  .kart-not b{color:#ffe6aa}
+
+  /* Gerçek Oyun Deniz & Gemi Sahnesi */
+  .sahne{
+    position:relative;height:330px;overflow:hidden;user-select:none;
+    background:#145c6f;
+  }
+  .sahne img.gemi-bg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+    pointer-events:none;
+  }
+  /* Oyuncu gemisi için hafif sıcak/turkuaz parlaklık dengesi */
+  .sahne::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 36px rgba(4,14,20,.45);
+  }
+  .sahne-etiket{
+    position:absolute;right:10px;bottom:8px;z-index:8;
+    padding:3px 8px;border-radius:3px;background:rgba(6,10,14,.74);
+    border:1px solid rgba(255,255,255,.14);font:700 11px/1 var(--ui);color:#b9cad4;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* =========================================================
+     OYUNDAKİ BİREBİR İSİM & CAN BARI (.ge-kutu)
+     ========================================================= */
+  .ge-kutu{
+    position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;
+    display:flex;flex-direction:column;align-items:stretch;padding:2px 8px 3px;white-space:nowrap;
+  }
+  .ge-ust{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 3px 18px;
+    padding:2.5px 8px;border-radius:4px;
+    background:linear-gradient(90deg,rgba(6,10,14,.84),rgba(6,10,14,.68) 55%,rgba(6,10,14,.84));
+    font:800 11.5px/1.18 var(--ui);letter-spacing:.3px;color:#fff7dc;
+    text-shadow:0 1.5px 3px #000,0 0 2px #000;
+  }
+  .ge-kutu.uzak .ge-ust{color:#c4faff}
+  .ge-hp-yazi{font:800 11.5px/1 var(--ui);color:#fff;font-variant-numeric:tabular-nums;margin-left:auto}
+  .ge-bar-satir{position:relative;display:flex;align-items:center}
+  .ge-madalyon{
+    position:relative;z-index:3;width:24px;height:24px;border-radius:50%;flex-shrink:0;margin-right:-7px;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 34%,#2a5a52 0%,#0b1c1a 100%);
+    border:2px solid #cfa968;outline:1.5px solid #080604;
+    box-shadow:0 2px 6px rgba(0,0,0,.9),inset 0 1px 2px rgba(255,232,175,.38);
+  }
+  .ge-kutu.uzak .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1d5a6e 0%,#091b22 100%)}
+  .ge-madalyon svg{width:13px;height:13px;display:block}
+  .ge-bar-cerceve{
+    position:relative;padding:2px;border-radius:2px;
+    background:linear-gradient(180deg,#d8bc82 0%,#8e7449 48%,#3e3222 100%);
+    border:1.5px solid #060504;box-shadow:0 3px 10px rgba(0,0,0,.92);
+  }
+  .ge-bar{
+    position:relative;width:176px;height:12px;overflow:hidden;
+    background:linear-gradient(180deg,#0a0908 0%,#171411 50%,#0e0c0a 100%);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.95);
+  }
+  .ge-bar-dolgu{
+    position:absolute;inset:0 auto 0 0;width:86%;
+    background:linear-gradient(180deg,#72f0b0 0%,#28b878 38%,#14784d 82%,#0b4a30 100%);
+  }
+  .ge-kutu.uzak .ge-bar-dolgu{
+    background:linear-gradient(180deg,#76f2ff 0%,#28a8d4 40%,#146282 84%,#0a384c 100%);
+  }
+  .ge-bar-dolgu::after{
+    content:"";position:absolute;inset:0 0 52% 0;
+    background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0));
+  }
+  .ge-bar-seg{
+    position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - 1.5px),rgba(8,6,4,.75) calc(20% - .5px),rgba(225,198,142,.26) calc(20% - .5px),rgba(225,198,142,.26) 20%);
+  }
+  .ge-bar-centik{
+    position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:4;
+    border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid #e2c588;
+  }
+  .ge-percin{
+    width:0;height:0;margin-left:1px;flex-shrink:0;
+    border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5.5px solid #d4b578;
+    filter:drop-shadow(0 1px 2px #000);
+  }
+
+  /* =========================================================
+     ORTAK MİNİ GÜVERTE KARESİ (PBR İkon & Minimal Stil)
+     ========================================================= */
+  .gv-kare{
+    position:relative;width:var(--kare);height:var(--kare);flex-shrink:0;
+    border-radius:2.5px;overflow:hidden;
+    background:#090c12;
+    transition:transform .16s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .gv-kare.yeni{animation:gvPop .28s cubic-bezier(.18,.92,.32,1.25)}
+  @keyframes gvPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:1}}
+  .gv-kare img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Ahşap Güverte Karesi */
+  .gv-kare.ahsap{
+    border:1.5px solid #e2aa52;
+    box-shadow:0 0 0 1px #0a0704,0 2px 5px rgba(0,0,0,.92);
+  }
+  /* İnci Güverte Karesi */
+  .gv-kare.inci{
+    border:1.5px solid #82e8ff;
+    box-shadow:0 0 0 1px #06131a,0 0 8px rgba(114,232,255,.62),0 2px 5px rgba(0,0,0,.92);
+  }
+  /* Boş Yuva (opsiyonel gösterim açıkken) */
+  .gv-kare.bos{
+    background:rgba(7,12,16,.58);
+    border:1.5px solid rgba(168,144,104,.38);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.85);
+  }
+  .gv-kare.bos::after{
+    content:"";position:absolute;inset:3px;border:1px dashed rgba(188,162,118,.26);border-radius:1px;
+  }
+
+  /* Minimal Simgesel Kare Stili (PBR yerine net geometrik lumboz/taş) */
+  .gv-kare.minimal img{display:none}
+  .gv-kare.minimal.ahsap{
+    background:linear-gradient(145deg,#c9863a 0%,#7a4718 52%,#3c1f09 100%);
+    border:1.5px solid #f2c472;
+    box-shadow:inset 0 1px 0 rgba(255,235,180,.55),0 0 0 1px #0b0704,0 2px 5px rgba(0,0,0,.92);
+  }
+  .gv-kare.minimal.ahsap::before{
+    content:"";position:absolute;inset:3px;border-radius:1px;
+    border:1px solid rgba(44,20,6,.68);
+    background:radial-gradient(circle at 42% 38%,#ffd68a 0%,#a86420 55%,#4f290c 100%);
+  }
+  .gv-kare.minimal.inci{
+    background:linear-gradient(145deg,#b6f8ff 0%,#35b8e0 48%,#0c4968 100%);
+    border:1.5px solid #b8f6ff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px #05131c,0 0 9px rgba(118,236,255,.78),0 2px 5px rgba(0,0,0,.92);
+  }
+  .gv-kare.minimal.inci::before{
+    content:"";position:absolute;inset:3px;border-radius:1px;
+    background:radial-gradient(circle at 40% 35%,#ffffff 0%,#7beaff 48%,#14688e 100%);
+    box-shadow:0 0 4px rgba(210,252,255,.95);
+  }
+
+  /* =========================================================
+     SEÇENEK 1: GEMİ ALTINDA SADE MİNİ KARELER (ÖNERİLEN)
+     ========================================================= */
+  .s1-sira{
+    position:absolute;left:50%;top:70%;transform:translate(-50%,0);z-index:6;
+    display:inline-flex;align-items:center;gap:4px;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.85));
+  }
+  .s1-sira.bos-hepsi{display:none}
+
+  /* =========================================================
+     SEÇENEK 2: CAN BARI ALTINA BÜTÜNLEŞİK İNCE KARELER
+     ========================================================= */
+  .s2-sira{
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    margin:4px 4px 0 18px;
+  }
+  .s2-sira.bos-hepsi{display:none}
+  .s2-sira .gv-kare{width:calc(var(--kare) - 2px);height:calc(var(--kare) - 2px)}
+
+  /* =========================================================
+     SEÇENEK 3: GEMİ ALTINDA OYMA MAUN & PİRİNÇ ZIRH PLAKASI
+     ========================================================= */
+  .s3-kasa{
+    position:absolute;left:50%;top:69%;transform:translate(-50%,0);z-index:6;
+    display:inline-flex;align-items:center;gap:4px;
+    padding:4px 7px;border-radius:4px;
+    background:linear-gradient(180deg,rgba(36,24,14,.94) 0%,rgba(16,11,7,.96) 100%);
+    border:1.5px solid #b58d4b;outline:1.5px solid #090604;
+    box-shadow:0 6px 16px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,226,160,.32);
+  }
+  .s3-kasa.tam-inci{
+    border-color:#7ce4ff;
+    box-shadow:0 6px 16px rgba(0,0,0,.88),0 0 14px rgba(114,230,255,.42),inset 0 1px 0 rgba(210,252,255,.45);
+  }
+  .s3-kasa.bos-hepsi{display:none}
+  .s3-sayac{
+    padding:0 5px 0 2px;margin-right:2px;
+    border-right:1px solid rgba(196,156,88,.38);
+    font:800 10.5px/1 var(--ui);color:#ffe29b;font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 2px #000;
+  }
+  .s3-kasa.tam-inci .s3-sayac{color:#96f2ff;border-right-color:rgba(126,228,255,.45)}
+
+  /* =========================================================
+     SEÇENEK 4: GEMİNİN YANINDA 2×4 DİKEY GÜVERTE KULESİ
+     ========================================================= */
+  .s4-kule{
+    position:absolute;top:52%;transform:translateY(-50%);z-index:6;
+    display:grid;grid-template-columns:repeat(2,auto);gap:4px;
+    padding:4px;border-radius:4px;
+    background:rgba(10,14,18,.52);
+    border:1px solid rgba(196,158,92,.4);
+    box-shadow:0 6px 16px rgba(0,0,0,.75);
+  }
+  .s4-kule.sol{left:calc(50% - 148px)}
+  .s4-kule.sag{left:calc(50% + 106px)}
+  .s4-kule.bos-hepsi{display:none}
+</style>
+</head>
+<body>
+<div class="kapsayici">
+  <header>
+    <div>
+      <h1>🛡️ Gemi Üstü 8 Güverte Kareleri — Tasarım & Konum Önizlemesi</h1>
+      <div class="alt">Gemi sahibi güverte (Ahşap / İnci) taktıkça geminin altında, can barı altında veya yanında küçük kareler hâlinde nasıl görüneceğini canlı test et.</div>
+    </div>
+    <div class="ozet-chip" id="ozet-chip"></div>
+  </header>
+
+  <section class="panel">
+    <div class="satir">
+      <div class="grup">
+        <span class="etiket">Hazır Dizilim:</span>
+        <button class="btn" data-preset="0,0,0,0,0,0,0,0">0 Güverte</button>
+        <button class="btn" data-preset="1,1,1,0,0,0,0,0">3 Ahşap</button>
+        <button class="btn aktif" data-preset="2,2,2,1,1,1,0,0">3 İnci + 3 Ahşap</button>
+        <button class="btn" data-preset="2,2,2,2,2,2,1,1">6 İnci + 2 Ahşap</button>
+        <button class="btn inci" data-preset="2,2,2,2,2,2,2,2">8/8 Tam İnci</button>
+      </div>
+      <div class="grup">
+        <span class="etiket">8 Yuvaya Tıkla (Boş → Ahşap → İnci):</span>
+        <div class="slot-bar" id="slot-bar"></div>
+      </div>
+    </div>
+
+    <div class="satir">
+      <div class="grup">
+        <span class="etiket">Boş Yuvalar:</span>
+        <button class="btn aktif" id="btn-bos-gizle">Yalnız Takılılar Görünsün</button>
+        <button class="btn" id="btn-bos-goster">8 Sabit Yuva (Boşlar Silik)</button>
+      </div>
+      <div class="grup">
+        <span class="etiket">Kare İçi Görsel:</span>
+        <button class="btn aktif" id="btn-stil-ikon">Gerçek PBR Güverte İkonu</button>
+        <button class="btn" id="btn-stil-minimal">Minimal Parlak Kare</button>
+      </div>
+      <div class="grup">
+        <span class="etiket">Kare Boyutu:</span>
+        <button class="btn" data-boyut="14">14 px</button>
+        <button class="btn aktif" data-boyut="18">18 px</button>
+        <button class="btn" data-boyut="22">22 px</button>
+      </div>
+      <div class="grup">
+        <span class="etiket">Can Barı:</span>
+        <button class="btn aktif" id="btn-bar-oyuncu">Kendi Gemin</button>
+        <button class="btn" id="btn-bar-rakip">Rakip Oyuncu</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- SEÇENEK 1 -->
+    <article class="kart oneri">
+      <div class="kart-ust">
+        <b>Seçenek 1 · Gemi Altında Sade Mini Kareler</b>
+        <span class="rozet-oneri">Önerilen</span>
+      </div>
+      <div class="sahne" id="sahne-1">
+        <img class="gemi-bg" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+        <div class="ge-kutu oyuncu" data-bar></div>
+        <div class="s1-sira" id="s1-sira"></div>
+        <span class="sahne-etiket">Konum: Gemi Altı · Kutusuz Saf Kare</span>
+      </div>
+      <div class="kart-not">
+        Geminin hemen altında su yüzeyinde ortalanmış tek yatay sıra. <b>Arka plan kutusu yok</b>, yalnızca ince koyu gölgeli kareler; Ahşap sıcak kehribar, İnci parlak turkuaz kenarlıkla 100 metreden seçilir.
+      </div>
+    </article>
+
+    <!-- SEÇENEK 2 -->
+    <article class="kart">
+      <div class="kart-ust">
+        <b>Seçenek 2 · Can Barının Altına Bütünleşik Kareler</b>
+      </div>
+      <div class="sahne" id="sahne-2">
+        <img class="gemi-bg" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+        <div class="ge-kutu oyuncu" data-bar="s2"></div>
+        <span class="sahne-etiket">Konum: Can Barı Altı · Tek Bakışta Bilgi</span>
+      </div>
+      <div class="kart-not">
+        Mevcut isim & can barının hemen altına yapışır. <b>Gemi gövdesi ve deniz yüzeyi tamamen açık kalır</b>; savaşırken rakibin canına baktığın an kaç İnci/Ahşap güvertesi olduğunu aynı noktada görürsün.
+      </div>
+    </article>
+
+    <!-- SEÇENEK 3 -->
+    <article class="kart">
+      <div class="kart-ust">
+        <b>Seçenek 3 · Gemi Altında Oyma Maun & Pirinç Plaka</b>
+      </div>
+      <div class="sahne" id="sahne-3">
+        <img class="gemi-bg" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+        <div class="ge-kutu oyuncu" data-bar></div>
+        <div class="s3-kasa" id="s3-kasa"></div>
+        <span class="sahne-etiket">Konum: Gemi Altı · V1 Maun Çerçeve</span>
+      </div>
+      <div class="kart-not">
+        Geminin altında V1 oyma maun + antik pirinç tepsi ve başında <b>6/8</b> sayacı. <b>8/8 Tam İnci</b> takıldığında tepsinin çerçevesi prestijli buz-turkuaz parıltıya döner.
+      </div>
+    </article>
+
+    <!-- SEÇENEK 4 -->
+    <article class="kart">
+      <div class="kart-ust">
+        <b>Seçenek 4 · Geminin Yanında 2×4 Dikey Güverte Kulesi</b>
+        <button class="kart-alt-btn" id="btn-s4-yon" type="button">⇄ Taraf Değiştir (Sol)</button>
+      </div>
+      <div class="sahne" id="sahne-4">
+        <img class="gemi-bg" src="/map2/npcler/1_ayaz_akincisi.png" alt="Gemi">
+        <div class="ge-kutu oyuncu" data-bar></div>
+        <div class="s4-kule sol" id="s4-kule"></div>
+        <span class="sahne-etiket" id="s4-etiket">Konum: Gemi Sol Yanı · 2×4 Blok</span>
+      </div>
+      <div class="kart-not">
+        Geminin sol (veya sağ) borda yanında <b>2 sütun × 4 satır</b> kompakt kare kulesi. Üstteki can barı ve alttaki top/duman izlerinden tamamen ayrıdır; doluluk kule yüksekliğinden hemen okunur.
+      </div>
+    </article>
+  </div>
+</div>
+
+<script type="module">
+  import ahsapImg from './src/assets/guverte/guverte_ahsap.webp';
+  import inciImg from './src/assets/guverte/guverte_inci.webp';
+
+  const durum = {
+    // 0: Boş, 1: Ahşap, 2: İnci
+    guverteler: [2, 2, 2, 1, 1, 1, 0, 0],
+    bosGoster: false,
+    minimal: false,
+    boyut: 18,
+    rakip: false,
+    s4Sag: false,
+    sonDegisen: -1
+  };
+
+  const pusulaSvg = `<svg viewBox="0 0 24 24"><polygon points="12,1 14.7,8.5 22,12 14.7,15.5 12,23 9.3,15.5 2,12 9.3,8.5" fill="#f0d8a2"/><circle cx="12" cy="12" r="2.7" fill="#15302c"/></svg>`;
+
+  function barlariCiz() {
+    document.querySelectorAll('[data-bar]').forEach(kutu => {
+      const s2 = kutu.dataset.bar === 's2';
+      kutu.className = 'ge-kutu ' + (durum.rakip ? 'uzak' : 'oyuncu');
+      const ad = durum.rakip ? 'KARA SAKAL' : 'KAPTAN ALİ';
+      const hp = durum.rakip ? '612 / 710' : '648 / 752';
+      kutu.innerHTML = `
+        <div class="ge-ust"><span>${ad}</span><span class="ge-hp-yazi">${hp}</span></div>
+        <div class="ge-bar-satir">
+          <div class="ge-madalyon">${pusulaSvg}</div>
+          <div class="ge-bar-cerceve">
+            <div class="ge-bar-centik"></div>
+            <div class="ge-bar">
+              <div class="ge-bar-dolgu"></div>
+              <div class="ge-bar-seg"></div>
+            </div>
+          </div>
+          <div class="ge-percin"></div>
+        </div>
+        ${s2 ? '<div class="s2-sira" id="s2-sira"></div>' : ''}`;
+    });
+  }
+
+  function kareHtml(tip, idx) {
+    const cls = tip === 2 ? 'inci' : tip === 1 ? 'ahsap' : 'bos';
+    const minCls = durum.minimal ? ' minimal' : '';
+    const yeniCls = idx === durum.sonDegisen ? ' yeni' : '';
+    const title = tip === 2 ? `${idx + 1}. Güverte · İnci` : tip === 1 ? `${idx + 1}. Güverte · Ahşap` : `${idx + 1}. Güverte · Boş`;
+    const img = tip === 2 ? `<img src="${inciImg}" alt="İnci">` : tip === 1 ? `<img src="${ahsapImg}" alt="Ahşap">` : '';
+    return `<span class="gv-kare ${cls}${minCls}${yeniCls}" title="${title}">${img}</span>`;
+  }
+
+  function slotBarCiz() {
+    const bar = document.getElementById('slot-bar');
+    bar.innerHTML = durum.guverteler.map((t, i) => {
+      const cls = t === 2 ? 'inci' : t === 1 ? 'ahsap' : 'bos';
+      const etiket = t === 2 ? 'İnci' : t === 1 ? 'Ahş' : 'Boş';
+      const img = t === 2 ? `<img src="${inciImg}" alt="">` : t === 1 ? `<img src="${ahsapImg}" alt="">` : '';
+      return `<button type="button" class="slot-btn ${cls}" data-slot="${i}" title="${i + 1}. Güverte (Tıkla değiştir)">
+        ${img}
+        <span class="slot-no">${i + 1}</span>
+        <span class="slot-tur">${etiket}</span>
+      </button>`;
+    }).join('');
+    bar.querySelectorAll('[data-slot]').forEach(b => {
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.slot);
+        durum.guverteler[i] = (durum.guverteler[i] + 1) % 3;
+        durum.sonDegisen = i;
+        document.querySelectorAll('[data-preset]').forEach(p => p.classList.remove('aktif'));
+        hepsiniCiz();
+      });
+    });
+  }
+
+  function hepsiniCiz() {
+    document.documentElement.style.setProperty('--kare', durum.boyut + 'px');
+
+    // Sıralama: Önce İnci (2), sonra Ahşap (1), sonra Boş (0) — deniz üstünde çok daha düzenli okunur
+    const sirali = durum.guverteler
+      .map((t, i) => ({ t, i }))
+      .filter(x => durum.bosGoster || x.t > 0);
+
+    const ahsapSayi = durum.guverteler.filter(t => t === 1).length;
+    const inciSayi = durum.guverteler.filter(t => t === 2).length;
+    const topSayi = ahsapSayi + inciSayi;
+    const tamInci = inciSayi === 8;
+
+    document.getElementById('ozet-chip').innerHTML =
+      `<span>Toplam: <b>${topSayi} / 8</b></span>` +
+      `<span class="i">İnci: ${inciSayi}</span>` +
+      `<span class="a">Ahşap: ${ahsapSayi}</span>`;
+
+    const bosHepsi = sirali.length === 0;
+    const karelerHtml = sirali.map(x => kareHtml(x.t, x.i)).join('');
+
+    // Seçenek 1: Gemi altı sade
+    const s1 = document.getElementById('s1-sira');
+    s1.classList.toggle('bos-hepsi', bosHepsi);
+    s1.innerHTML = karelerHtml;
+
+    // Seçenek 2: Can barı altı
+    const s2 = document.getElementById('s2-sira');
+    if (s2) {
+      s2.classList.toggle('bos-hepsi', bosHepsi);
+      s2.innerHTML = karelerHtml;
+    }
+
+    // Seçenek 3: Maun & Pirinç Plaka
+    const s3 = document.getElementById('s3-kasa');
+    s3.classList.toggle('bos-hepsi', bosHepsi);
+    s3.classList.toggle('tam-inci', tamInci);
+    s3.innerHTML = `<span class="s3-sayac">${topSayi}/8</span>${karelerHtml}`;
+
+    // Seçenek 4: Gemi Yanı 2×4 Kule
+    const s4 = document.getElementById('s4-kule');
+    s4.classList.toggle('bos-hepsi', bosHepsi);
+    s4.classList.toggle('sol', !durum.s4Sag);
+    s4.classList.toggle('sag', durum.s4Sag);
+    s4.innerHTML = karelerHtml;
+
+    slotBarCiz();
+    durum.sonDegisen = -1;
+  }
+
+  // Preset butonları
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      durum.guverteler = btn.dataset.preset.split(',').map(Number);
+      durum.sonDegisen = -1;
+      hepsiniCiz();
+    });
+  });
+
+  // Boş yuva toggle
+  const btnBosGizle = document.getElementById('btn-bos-gizle');
+  const btnBosGoster = document.getElementById('btn-bos-goster');
+  btnBosGizle.addEventListener('click', () => {
+    durum.bosGoster = false;
+    btnBosGizle.classList.add('aktif');
+    btnBosGoster.classList.remove('aktif');
+    hepsiniCiz();
+  });
+  btnBosGoster.addEventListener('click', () => {
+    durum.bosGoster = true;
+    btnBosGoster.classList.add('aktif');
+    btnBosGizle.classList.remove('aktif');
+    hepsiniCiz();
+  });
+
+  // Kare görsel stili toggle
+  const btnIkon = document.getElementById('btn-stil-ikon');
+  const btnMinimal = document.getElementById('btn-stil-minimal');
+  btnIkon.addEventListener('click', () => {
+    durum.minimal = false;
+    btnIkon.classList.add('aktif');
+    btnMinimal.classList.remove('aktif');
+    hepsiniCiz();
+  });
+  btnMinimal.addEventListener('click', () => {
+    durum.minimal = true;
+    btnMinimal.classList.add('aktif');
+    btnIkon.classList.remove('aktif');
+    hepsiniCiz();
+  });
+
+  // Boyut butonları
+  document.querySelectorAll('[data-boyut]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-boyut]').forEach(b => b.classList.remove('aktif'));
+      btn.classList.add('aktif');
+      durum.boyut = Number(btn.dataset.boyut);
+      hepsiniCiz();
+    });
+  });
+
+  // Can barı tipi
+  const btnOyuncu = document.getElementById('btn-bar-oyuncu');
+  const btnRakip = document.getElementById('btn-bar-rakip');
+  btnOyuncu.addEventListener('click', () => {
+    durum.rakip = false;
+    btnOyuncu.classList.add('aktif');
+    btnRakip.classList.remove('aktif');
+    barlariCiz();
+    hepsiniCiz();
+  });
+  btnRakip.addEventListener('click', () => {
+    durum.rakip = true;
+    btnRakip.classList.add('aktif');
+    btnOyuncu.classList.remove('aktif');
+    barlariCiz();
+    hepsiniCiz();
+  });
+
+  // Seçenek 4 sol/sağ taraf değiştir
+  document.getElementById('btn-s4-yon').addEventListener('click', e => {
+    durum.s4Sag = !durum.s4Sag;
+    e.currentTarget.textContent = durum.s4Sag ? '⇄ Taraf Değiştir (Sağ)' : '⇄ Taraf Değiştir (Sol)';
+    document.getElementById('s4-etiket').textContent = durum.s4Sag
+      ? 'Konum: Gemi Sağ Yanı · 2×4 Blok'
+      : 'Konum: Gemi Sol Yanı · 2×4 Blok';
+    hepsiniCiz();
+  });
+
+  barlariCiz();
+  hepsiniCiz();
+</script>
+</body>
+</html>

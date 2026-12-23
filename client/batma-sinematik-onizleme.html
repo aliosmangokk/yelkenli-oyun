@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 Sinematik Gemi Batma Efekti — Full Cinematic Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --gold: #ffd978;
+    --gold-dim: #c59b4f;
+    --bg: #060a0e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:18px 22px 54px;background:var(--bg);color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(28,104,126,.34), transparent 55%),
+      radial-gradient(ellipse at 85% 30%, rgba(180,86,28,.12), transparent 45%);
+  }
+  header{
+    max-width:1480px;margin:0 auto 14px;padding-bottom:13px;
+    border-bottom:1.5px solid rgba(202,162,88,.36);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 22px/1.2 var(--v1-serif);color:#ffe6a3;letter-spacing:.25px}
+  .alt{color:#bfb29a;font-size:12.5px;margin-top:4px;max-width:860px}
+  .sayac-rozet{
+    padding:6px 12px;border-radius:4px;
+    background:linear-gradient(180deg,#2a1e12,#171009);
+    border:1px solid rgba(226,182,98,.5);
+    color:#ffe49e;font:700 12px/1.2 var(--ui);
+  }
+
+  .kontrol-bar{
+    position:sticky;top:10px;z-index:40;
+    max-width:1480px;margin:0 auto 18px;padding:11px 14px;border-radius:7px;
+    background:linear-gradient(180deg,rgba(29,22,16,.96),rgba(14,10,8,.96));
+    backdrop-filter:blur(8px);
+    border:1.5px solid #b8924e;box-shadow:0 12px 30px rgba(0,0,0,.8);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .btn-grup{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .aksiyon-btn{
+    cursor:pointer;padding:8px 14px;border-radius:4px;
+    font:700 12px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffe08a,#d49830);
+    border:1px solid #fff0be;box-shadow:0 4px 14px rgba(0,0,0,.55);
+    transition:transform .1s,filter .15s;
+  }
+  .aksiyon-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .aksiyon-btn.ikincil{
+    color:#f2e4c7;background:linear-gradient(180deg,#2d2217,#18120c);
+    border:1.5px solid rgba(196,154,82,.5);box-shadow:none;
+  }
+  .aksiyon-btn.ikincil.aktif{
+    background:linear-gradient(180deg,#523a19,#281b0b);
+    border-color:#ffd970;color:#fff5d6;
+    box-shadow:0 0 12px rgba(255,198,74,.28);
+  }
+  select.secici{
+    padding:7px 10px;border-radius:4px;cursor:pointer;
+    background:#1a140e;color:#f4e6ca;border:1.5px solid rgba(196,154,82,.55);
+    font:600 12px/1.1 var(--ui);outline:none;
+  }
+  .ipucu{font-size:11.5px;color:#cbbba0}
+
+  .grid{
+    max-width:1480px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(2,1fr);gap:18px;
+  }
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:8px;overflow:hidden;
+    background:linear-gradient(180deg,#151d24,#0b1015);
+    border:1.5px solid rgba(194,156,90,.46);
+    box-shadow:0 18px 40px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;
+    transition:border-color .18s,box-shadow .18s,transform .18s;
+  }
+  .kart:hover{
+    border-color:rgba(255,214,120,.85);
+    box-shadow:0 22px 46px rgba(0,0,0,.92), 0 0 24px rgba(255,198,90,.12);
+  }
+  .kart.onerilen{
+    border-color:rgba(255,204,92,.78);
+    box-shadow:0 18px 42px rgba(0,0,0,.9), 0 0 20px rgba(255,180,60,.16);
+  }
+
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#231a12,#140f0a);
+    border-bottom:1px solid rgba(196,154,82,.35);
+  }
+  .kart-baslik{display:flex;align-items:center;gap:9px;min-width:0}
+  .rozet{
+    font:700 10.5px/1 var(--ui);padding:4px 8px;border-radius:3px;letter-spacing:.35px;
+    background:rgba(255,205,96,.16);color:#ffd978;border:1px solid rgba(255,205,96,.48);
+    flex-shrink:0;
+  }
+  .kart.onerilen .rozet{
+    background:linear-gradient(180deg,#ffcf62,#c9861f);color:#1c1104;border-color:#fff2c2;
+  }
+  .kart-ust b{
+    font:700 15px/1.2 var(--v1-serif);color:#ffe6a3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kart-butonlar{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .kart-ust button{
+    cursor:pointer;padding:5px 10px;border-radius:3px;
+    font:700 11.5px/1 var(--ui);color:#ffe7ad;
+    background:rgba(255,196,76,.14);border:1px solid rgba(235,186,88,.55);
+    transition:background .15s;
+  }
+  .kart-ust button:hover{background:rgba(255,196,76,.3)}
+  .kart-ust button.sinema-btn{
+    color:#cbeeff;background:rgba(76,186,230,.14);border-color:rgba(104,210,248,.48);
+  }
+  .kart-ust button.sinema-btn:hover{background:rgba(76,186,230,.28)}
+
+  .sahne{
+    position:relative;height:330px;overflow:hidden;cursor:pointer;
+    background:#093746;user-select:none;
+  }
+  .sahne canvas{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+  }
+  /* Sinematik üst-alt film şeridi (ince) */
+  .sahne::before,.sahne::after{
+    content:"";position:absolute;left:0;right:0;height:14px;pointer-events:none;z-index:3;
+    background:linear-gradient(180deg,rgba(4,7,10,.78),rgba(4,7,10,0));
+  }
+  .sahne::before{top:0}
+  .sahne::after{bottom:0;transform:rotate(180deg)}
+
+  .etiket-ust-sol{
+    position:absolute;left:10px;top:10px;z-index:4;padding:3px 9px;border-radius:3px;
+    background:rgba(6,10,14,.74);border:1px solid rgba(255,205,96,.34);
+    font:600 11px/1.2 var(--ui);color:#ffe5a8;pointer-events:none;
+  }
+  .etiket-alt-sol{
+    position:absolute;left:10px;bottom:10px;z-index:4;padding:3px 9px;border-radius:3px;
+    background:rgba(6,10,14,.76);border:1px solid rgba(130,220,245,.28);
+    font:600 11px/1.2 var(--ui);color:#c2f1ff;pointer-events:none;
+  }
+  .etiket-alt-sag{
+    position:absolute;right:10px;bottom:10px;z-index:4;padding:3px 9px;border-radius:3px;
+    background:rgba(6,10,14,.76);border:1px solid rgba(255,255,255,.16);
+    font:600 11px/1.2 var(--ui);color:#dcd0b8;pointer-events:none;
+  }
+
+  .kart-not{
+    padding:10px 14px 12px;font-size:12.2px;color:#ccbfa6;background:#100d0a;
+    border-top:1px solid rgba(196,154,82,.22);min-height:66px;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .kart-not strong{color:#f8e5be}
+  .asama-satir{font-size:11.3px;color:#9fc6d4}
+
+  /* Büyük Sinema Modal */
+  .modal-kaplama{
+    position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+    background:rgba(3,6,9,.88);backdrop-filter:blur(7px);padding:20px;
+  }
+  .modal-kaplama.acik{display:flex}
+  .modal-kutu{
+    width:min(1180px,96vw);border-radius:9px;overflow:hidden;
+    background:#0d1217;border:2px solid #cfa457;
+    box-shadow:0 30px 90px rgba(0,0,0,.95);display:flex;flex-direction:column;
+  }
+  .modal-ust{
+    padding:12px 16px;background:linear-gradient(180deg,#251b12,#140e09);
+    border-bottom:1px solid rgba(207,164,87,.4);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .modal-ust h2{margin:0;font:700 18px/1.2 var(--v1-serif);color:#ffe7a8}
+  .modal-sahne{position:relative;height:min(62vh,540px);background:#083342;cursor:pointer}
+  .modal-sahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .modal-alt{
+    padding:12px 16px;background:#110d0a;border-top:1px solid rgba(207,164,87,.25);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    color:#d6c8ae;font-size:12.5px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>10 Full Cinematic Gemi Batma Efekti — Önizleme Stüdyosu</h1>
+    <div class="alt">
+      Her seçenek ayrı bir sinematik fizik koreografisi (ikiye yarılma, zincirleme cephanelik, yanan katran gölü, okyanus girdabı, su altı basınç gayzeri, pruva şahlanması, buhar kırbacı, yanan yelken meşalesi, hayalet yutuşu ve tam paket final), su altı siluet gölgesi ve özel ses tasarımı taşır.
+    </div>
+  </div>
+  <div class="sayac-rozet">10 Yeni Sinematik Tasarım · 120 FPS Zero-GC Uyumlu</div>
+</header>
+
+<div class="kontrol-bar">
+  <div class="btn-grup">
+    <button class="aksiyon-btn" id="btn-hepsi">▶ 10'unu Birden Patlat</button>
+    <button class="aksiyon-btn ikincil" id="btn-sira">🎬 Sırayla Sinematik Tur (1 → 10)</button>
+    <button class="aksiyon-btn ikincil" id="btn-hiz">⏱ Hız: 1.0× Normal</button>
+    <select class="secici" id="sel-gemi" title="Önizleme Gemisi">
+      <option value="karisik">Gemi: Karışık Filo</option>
+      <option value="/map2/npcler/5_donmus_amiral_boss.png">Gemi: Amiral Boss</option>
+      <option value="/map2/npcler/4_karli_fiyort_boss.png">Gemi: Karlı Fiyort Boss</option>
+      <option value="/map2/npcler/2_fiyort_muhafizi.png">Gemi: Fiyort Muhafızı</option>
+      <option value="/map2/npcler/3_donmus_hayalet_korvet.png">Gemi: Hayalet Korvet</option>
+      <option value="/map2/npcler/1_ayaz_akincisi.png">Gemi: Ayaz Akıncısı</option>
+    </select>
+    <button class="aksiyon-btn ikincil aktif" id="btn-dongu">🔁 Otomatik Tekrar: Açık</button>
+    <button class="aksiyon-btn ikincil aktif" id="btn-ses">🔊 Ses: Açık</button>
+  </div>
+  <div class="ipucu">Herhangi bir sahneye tıkla veya <b>⛶ Büyük Sinema</b> aç; beğendiğin numarayı veya karışımı söyle (örn. "1 + 10 karışımı")!</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- Büyük Sinema Modal -->
+<div class="modal-kaplama" id="modal">
+  <div class="modal-kutu">
+    <div class="modal-ust">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="rozet" id="m-rozet">SEÇENEK</span>
+        <h2 id="m-baslik">Başlık</h2>
+      </div>
+      <div class="btn-grup">
+        <button class="aksiyon-btn" id="m-tekrar">▶ Tekrar Oynat</button>
+        <button class="aksiyon-btn ikincil" id="m-onceki">← Önceki</button>
+        <button class="aksiyon-btn ikincil" id="m-sonraki">Sonraki →</button>
+        <button class="aksiyon-btn ikincil" id="m-kapat">✕ Kapat</button>
+      </div>
+    </div>
+    <div class="modal-sahne" id="m-sahne">
+      <canvas id="m-canvas"></canvas>
+      <span class="etiket-ust-sol" id="m-etiket">Sinematik</span>
+      <span class="etiket-alt-sol" id="m-asama">Hazır</span>
+      <span class="etiket-alt-sag" id="m-zaman">0.00 sn</span>
+    </div>
+    <div class="modal-alt">
+      <div id="m-not"></div>
+      <div style="color:#ffd978;font-weight:700">Sahneye tıkla: Anında tekrar patlat · ESC: Kapat</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GEMILER = [
+  '/map2/npcler/5_donmus_amiral_boss.png',
+  '/map2/npcler/2_fiyort_muhafizi.png',
+  '/map2/npcler/4_karli_fiyort_boss.png',
+  '/map2/npcler/3_donmus_hayalet_korvet.png',
+  '/map2/npcler/1_ayaz_akincisi.png'
+];
+
+const SECENEKLER = [
+  {
+    id: 'omurga_kirilma',
+    rozet: 'SEÇENEK 1',
+    ad: 'Omurga Kırılması — Ortadan İkiye Bölünme',
+    etiket: 'İkonik • Fiziksel Parçalanma',
+    sure: 3.8,
+    gemi: GEMILER[0],
+    onerilen: true,
+    not: '<strong>Sinematik Koreografi:</strong> Orta güvertede şiddetli çekirdek patlaması omurgayı ikiye yarar. Pruva ve kıç zıt açılara şahlanıp bir an havada asılı kalır, aradan fıçı & kıymık fışkırır ve iki parça ters yönlerde su altı gölgesine gömülür.',
+    asamalar: '0.0s Çekirdek Yarılması → 0.3s İkiye Ayrılma & Şahlanma → 1.4s Zıt Yönlü Gömülme + Kabarcık'
+  },
+  {
+    id: 'zincirleme_kiyamet',
+    rozet: 'SEÇENEK 2',
+    ad: 'Cephanelik Zincirleme Kıyameti (4 Perde)',
+    etiket: 'Aksiyon Filmi • 4 Aşamalı',
+    sure: 4.1,
+    gemi: GEMILER[1],
+    not: '<strong>Sinematik Koreografi:</strong> Pruva barutu → Orta borda → Ana Cephanelik Çöküşü (mikro hit-stop + anamorfik parlama + dikey alev sütunu) → Kıç parçalanması. Her darbede gemi yana savrulur, yanan kalaslar suya düşüp cızırdayan buhar çıkarır.',
+    asamalar: '0.0s Pruva → 0.36s Borda → 0.78s Cephanelik Dev Patlama → 1.35s Kıç & Buharlı Batış'
+  },
+  {
+    id: 'yanan_katran',
+    rozet: 'SEÇENEK 3',
+    ad: 'Kızgın Katran & Yanan Deniz Gölü',
+    etiket: 'Atmosferik • Yüzey Yangını',
+    sure: 4.2,
+    gemi: GEMILER[2],
+    not: '<strong>Sinematik Koreografi:</strong> Patlayan yağ ve katran varilleri deniz yüzeyinde titreşen turuncu-kızıl ateş havuzu yakar. Gemi yan yatıp bu yanan çemberin içine gömülür, yükselen siyah is ve kor sütununun ardından su yüzeyinde beyaz buhar tabakası kalır.',
+    asamalar: '0.0s Katran Saçılması → 0.3s Yanan Deniz Çemberi → 1.5s Alevler İçinde Batış → 2.8s Buhar Sönümü'
+  },
+  {
+    id: 'abyssal_anafor',
+    rozet: 'SEÇENEK 4',
+    ad: 'Abyssal Anafor — Okyanus Girdabı Yutuşu',
+    etiket: 'Karayip Korsanları • Saf Deniz Gücü',
+    sure: 4.2,
+    gemi: GEMILER[3],
+    not: '<strong>Sinematik Koreografi:</strong> Gemi altında koyu lacivert derinlik anaforu açılır. Çok katmanlı dönen köpük spiralleri gemiyi hafifçe döndürerek içine çeker; kırık kalaslar ve fıçılar girdap yörüngesinde dönerek emilir, kapanışta beyaz basınç köpüğü patlar.',
+    asamalar: '0.0s Girdap Açılışı → 0.6s Spiral Emiş & Enkaz Yörüngesi → 2.2s Derin Yutuş → 3.0s Basınç Köpüğü'
+  },
+  {
+    id: 'derinlik_soku',
+    rozet: 'SEÇENEK 5',
+    ad: 'Derinlik Şoku & Dev Su Duvarı Gayzeri',
+    etiket: 'Hidro-Dinamik • Ultra Temiz Görüş',
+    sure: 3.7,
+    gemi: GEMILER[4],
+    not: '<strong>Sinematik Koreografi:</strong> Su altında kör edici turkuaz-beyaz basınç patlaması su kubbesini şişirip gemiyi havaya fırlatır! Ardından göğe yükselen 3 kademeli dev beyaz su sütunu ve binlerce damla tacı dökülürken gemi su perdesi altında ezilip batar.',
+    asamalar: '0.0s Su Altı Parıltı → 0.16s Gemi Sıçraması → 0.28s Dev Su Gayzeri → 1.4s Köpük Krateri'
+  },
+  {
+    id: 'pruva_sahlanis',
+    rozet: 'SEÇENEK 6',
+    ad: 'Pruva Şahlanması & Yavaş Alabora',
+    etiket: 'Ağır Kütle • Gerçekçi Trajedi',
+    sure: 4.3,
+    gemi: GEMILER[0],
+    not: '<strong>Sinematik Koreografi:</strong> Ağır borda darbesiyle gemi önce sertçe yana alabora olur, kıçı su alırken pruva 50° göğe dikilir. Kırılan direk suya devrilip köpük sıçratır; gövde ağır ağır derinlere kayarken su altından fokurdayan dev hava kabarcığı sütunu çıkar.',
+    asamalar: '0.0s Borda Darbesi → 0.5s 50° Pruva Dikilmesi & Direk Devrilmesi → 1.7s Ağır Batış & Hava Kabarcıkları'
+  },
+  {
+    id: 'kazan_buhar',
+    rozet: 'SEÇENEK 7',
+    ad: 'Basınç Patlaması & Alev Kırbacı',
+    etiket: 'Gerilim → Patlama • 3 Perde',
+    sure: 3.9,
+    gemi: GEMILER[1],
+    not: '<strong>Sinematik Koreografi:</strong> Önce gövde yarıklarından 3 yöne kor-buhar jetleri fışkırır (0.45 sn gerilim!). Sonra içten dışa patlayan şok kubbesi + 360° yüksek hızlı kor kırbaçları açılır; beyaz buhar perdesi dağılırken kararmış gemi silueti hızla dibe çöker.',
+    asamalar: '0.0s Basınç Kaçağı Jetleri → 0.45s Çekirdek Şok Patlaması → 1.1s Buhar Kubbesi & Hızlı Çöküş'
+  },
+  {
+    id: 'yelken_mesale',
+    rozet: 'SEÇENEK 8',
+    ad: 'Alevli Yelken Meşalesi & Altın Kül Yağmuru',
+    etiket: 'Sanatsal • Epik Sinema',
+    sure: 4.1,
+    gemi: GEMILER[2],
+    not: '<strong>Sinematik Koreografi:</strong> Son vuruşta geminin yelkenleri ve arması saniyeler içinde kor turuncusu meşale gibi tutuşur. Rüzgârla göğe yükselen yüzlerce yanan yelken parçası ve altın kül taneciği ağır çekim şiiri yaratırken su üstünde turuncu ışık yansıması titreşir.',
+    asamalar: '0.0s Yelken Tutuşması → 0.4s Kor Meşale & Kül Yükselişi → 1.6s Yansıyan Ateşle Batış'
+  },
+  {
+    id: 'hayalet_yutus',
+    rozet: 'SEÇENEK 9',
+    ad: 'Lanetli Zümrüt Alev & Hayalet Yutuşu',
+    etiket: 'Uçan Hollandalı • Boss / Özel',
+    sure: 4.1,
+    gemi: GEMILER[3],
+    not: '<strong>Sinematik Koreografi:</strong> Ateş yerine zümrüt-turkuaz hayalet alevleri ve soğuk okyanus sisi patlar. Su yüzeyinde mistik çift rün-halkası açılır; göğe yükselen hayalet ruh kıvılcımları eşliğinde gemi spektral bir parıltıyla çözünerek derinlere çekilir.',
+    asamalar: '0.0s Zümrüt Şok → 0.35s Rün Halkası & Ruh Yükselişi → 1.4s Spektral Çözünme & Sis Kapanışı'
+  },
+  {
+    id: 'hukumdar_kiyamet',
+    rozet: 'SEÇENEK 10 ★',
+    ad: 'Hükümdar Kıyameti — Tam Paket Final',
+    etiket: 'AAA Final • Hepsinin Zirvesi',
+    sure: 4.5,
+    gemi: GEMILER[0],
+    onerilen: true,
+    not: '<strong>Sinematik Koreografi:</strong> 45ms mikro hit-stop + anamorfik altın lens parlaması → omurga çatlayıp ikiye ayrılır → zincirleme borda patlaması + 360° uzun kor fırtınası + yanan katran halkası + fırlayan fıçı/direk enkazı → dev su köpüğü ve su altı gölge kabarcıkları!',
+    asamalar: '0.0s Hit-Stop & Lens Flare → 0.2s Yarılma & Zincir Patlama → 0.9s Kor & Katran → 2.0s Su Altı Gölge & Enkaz'
+  }
+];
+
+// ================= PROSEDÜREL SİNEMATİK WEB AUDIO MOTORU =================
+let actx = null;
+let sesAcik = true;
+function ctxAl() {
+  if (!sesAcik) return null;
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function gurultuBuf(ctx, sure, renk = 'pembe') {
+  const len = Math.floor(ctx.sampleRate * sure);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const w = Math.random() * 2 - 1;
+    if (renk === 'kahve') { last = (last + 0.04 * w) / 1.04; d[i] = last * 4.2; }
+    else if (renk === 'pembe') { last = (last + 0.12 * w) / 1.12; d[i] = last * 2.8; }
+    else d[i] = w;
+  }
+  return buf;
+}
+function patlamaSesiCal(id) {
+  const ctx = ctxAl(); if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const subBas = (t0, f1, f2, g, d) => {
+      const o = ctx.createOscillator(), gn = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f1, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(18, f2), t0 + d);
+      gn.gain.setValueAtTime(g, t0);
+      gn.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(gn).connect(ctx.destination);
+      o.start(t0); o.stop(t0 + d + 0.02);
+    };
+    const gurultu = (t0, d, tip, f1, f2, g, renk = 'pembe') => {
+      const s = ctx.createBufferSource(); s.buffer = gurultuBuf(ctx, d, renk);
+      const fl = ctx.createBiquadFilter(); fl.type = tip;
+      fl.frequency.setValueAtTime(f1, t0);
+      fl.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + d);
+      const gn = ctx.createGain();
+      gn.gain.setValueAtTime(0.001, t0);
+      gn.gain.linearRampToValueAtTime(g, t0 + Math.min(0.03, d * 0.15));
+      gn.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      s.connect(fl).connect(gn).connect(ctx.destination);
+      s.start(t0);
+    };
+    const ahSapCatirti = (t0) => {
+      for (let i = 0; i < 4; i++) {
+        gurultu(t0 + i * 0.06, 0.11, 'bandpass', 1100 - i * 160, 260, 0.14, 'beyaz');
+      }
+    };
+
+    if (id === 'omurga_kirilma') {
+      subBas(now, 120, 24, 0.34, 0.7);
+      gurultu(now, 1.1, 'lowpass', 420, 75, 0.24, 'kahve');
+      ahSapCatirti(now + 0.18);
+      gurultu(now + 0.65, 1.4, 'bandpass', 380, 120, 0.14, 'pembe');
+    } else if (id === 'zincirleme_kiyamet') {
+      subBas(now, 95, 36, 0.20, 0.28); gurultu(now, 0.32, 'lowpass', 500, 120, 0.16);
+      subBas(now + 0.36, 108, 30, 0.26, 0.36); gurultu(now + 0.36, 0.45, 'lowpass', 460, 100, 0.20);
+      subBas(now + 0.78, 138, 22, 0.38, 0.85); gurultu(now + 0.78, 1.35, 'lowpass', 520, 65, 0.28, 'kahve');
+      ahSapCatirti(now + 0.88);
+    } else if (id === 'yanan_katran') {
+      subBas(now, 105, 28, 0.28, 0.55);
+      gurultu(now, 2.2, 'bandpass', 340, 180, 0.18, 'pembe'); // yangın uğultusu
+      gurultu(now + 0.12, 1.8, 'highpass', 1800, 900, 0.06, 'beyaz'); // çıtırtı
+    } else if (id === 'abyssal_anafor') {
+      subBas(now, 74, 22, 0.30, 1.8);
+      gurultu(now, 2.5, 'bandpass', 220, 560, 0.18, 'kahve');
+      gurultu(now + 1.8, 1.0, 'bandpass', 680, 160, 0.15, 'pembe');
+    } else if (id === 'derinlik_soku') {
+      subBas(now, 88, 20, 0.38, 0.62);
+      gurultu(now + 0.14, 1.65, 'bandpass', 920, 170, 0.26, 'pembe'); // dev su fışkırması
+      gurultu(now + 0.9, 1.1, 'lowpass', 620, 220, 0.14, 'beyaz'); // düşen damlalar
+    } else if (id === 'pruva_sahlanis') {
+      subBas(now, 100, 26, 0.26, 0.5);
+      ahSapCatirti(now + 0.22);
+      ahSapCatirti(now + 0.85);
+      gurultu(now + 1.1, 1.7, 'bandpass', 320, 110, 0.16, 'kahve');
+    } else if (id === 'kazan_buhar') {
+      gurultu(now, 0.46, 'highpass', 1600, 3200, 0.14, 'beyaz'); // basınç tıslaması
+      subBas(now + 0.45, 132, 22, 0.38, 0.72);
+      gurultu(now + 0.45, 1.4, 'lowpass', 680, 85, 0.26, 'kahve');
+    } else if (id === 'yelken_mesale') {
+      subBas(now, 96, 32, 0.22, 0.42);
+      gurultu(now, 2.0, 'bandpass', 580, 240, 0.16, 'pembe');
+      gurultu(now + 0.1, 1.6, 'highpass', 2200, 1100, 0.05, 'beyaz');
+    } else if (id === 'hayalet_yutus') {
+      // Mistik rezonans + sub-drop
+      subBas(now, 148, 28, 0.30, 1.2);
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(520, now);
+      o2.frequency.exponentialRampToValueAtTime(165, now + 1.7);
+      g2.gain.setValueAtTime(0.09, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+      o2.connect(g2).connect(ctx.destination); o2.start(now); o2.stop(now + 1.85);
+      gurultu(now, 2.0, 'bandpass', 780, 240, 0.14, 'pembe');
+    } else {
+      // Hükümdar Kıyameti: hit-stop sonrası dev final
+      subBas(now + 0.04, 152, 20, 0.42, 0.95);
+      gurultu(now + 0.04, 1.6, 'lowpass', 600, 68, 0.30, 'kahve');
+      ahSapCatirti(now + 0.20);
+      subBas(now + 0.45, 110, 24, 0.28, 0.55);
+      gurultu(now + 0.9, 1.5, 'bandpass', 480, 140, 0.16, 'pembe');
+    }
+  } catch (_) {}
+}
+
+// ================= SİNEMATİK SAHNE MOTORU =================
+const HIZLAR = [
+  { val: 1.0, txt: '⏱ Hız: 1.0× Normal' },
+  { val: 0.5, txt: '🐢 Hız: 0.5× Sinematik' },
+  { val: 0.3, txt: '🎬 Hız: 0.3× Ultra Ağır Çekim' }
+];
+let hizIdx = 0;
+let hizCarpani = 1.0;
+let donguAcik = true;
+let seciliGemi = 'karisik';
+
+const imgCache = new Map();
+function gemiResmiAl(src) {
+  if (!imgCache.has(src)) {
+    const im = new Image();
+    im.src = src;
+    imgCache.set(src, im);
+  }
+  return imgCache.get(src);
+}
+GEMILER.forEach(gemiResmiAl);
+
+class SinematikBatmaSahnesi {
+  constructor(cfg, canvas, container, uiRefs = {}) {
+    this.cfg = cfg;
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.container = container;
+    this.ui = uiRefs;
+    this.t = 99;
+    this.sure = cfg.sure || 4.0;
+    this.parcaciklar = [];
+    this.halkalar = [];
+    this.zamanli = [];
+    this.yuzeyAtes = [];
+    this.kabarciklar = [];
+    this.sarsinti = 0;
+    this.hitStop = 0;
+    this.flare = 0;
+    this.flareRenk = '#ffe8a4';
+    this.suIsik = 0;
+    this.suIsikRenk = '255,140,42';
+    this.girdapGuc = 0;
+    this.direkDevrilme = null;
+    this.asamaMetni = 'Hazır';
+    this.gemiSrc = cfg.gemi;
+
+    this.boyutlandir();
+  }
+
+  boyutlandir() {
+    const r = this.container.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = Math.max(280, r.width || 560);
+    this.h = Math.max(240, r.height || 330);
+    this.canvas.width = Math.round(this.w * dpr);
+    this.canvas.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  ekleP(p) {
+    this.parcaciklar.push(Object.assign({
+      x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0.985,
+      s1: 10, s2: 24, t: 0, L: 1,
+      c1: '#ffd27a', c2: '#3a1a0a',
+      a: 1, add: false, tip: 'daire',
+      rot: Math.random() * 6.28, vr: 0, w: 12, h: 3,
+      kuyruk: false, suBuhar: false, spiral: false,
+      sx: 0, sy: 0, aci: 0, yaricap: 0, aciHiz: 0, emilme: 0,
+      onPlan: true
+    }, p));
+  }
+
+  ekleHalka(h) {
+    this.halkalar.push(Object.assign({
+      x: 0, y: 0, r1: 12, r2: 140, t: 0, L: 1.1,
+      renk: '255,220,140', kalinlik: 3, add: false, a: 0.85,
+      kesikli: false, donus: 0, rDonus: 0
+    }, h));
+  }
+
+  baslat(sesCal = false) {
+    this.t = 0;
+    this.sure = this.cfg.sure || 4.0;
+    this.parcaciklar.length = 0;
+    this.halkalar.length = 0;
+    this.zamanli.length = 0;
+    this.yuzeyAtes.length = 0;
+    this.kabarciklar.length = 0;
+    this.sarsinti = 0;
+    this.hitStop = 0;
+    this.flare = 0;
+    this.suIsik = 0;
+    this.girdapGuc = 0;
+    this.direkDevrilme = null;
+    this.gemiSrc = seciliGemi === 'karisik' ? this.cfg.gemi : seciliGemi;
+
+    const cx = this.w * 0.5;
+    const cy = this.h * 0.56;
+    const suY = this.h * 0.67;
+    if (sesCal) patlamaSesiCal(this.cfg.id);
+
+    const fn = this['kur_' + this.cfg.id];
+    if (fn) fn.call(this, cx, cy, suY);
+  }
+
+  // Yardımcı: Zengin enkaz (kalas + fıçı + yanan parça)
+  enkazFirlat(ox, oy, adet, guc = 1, yanan = true, buhar = true) {
+    for (let i = 0; i < adet; i++) {
+      const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.25;
+      const spd = (95 + Math.random() * 190) * guc;
+      const ficiMi = i % 7 === 0;
+      this.ekleP({
+        x: ox + (Math.random() - 0.5) * 32, y: oy + (Math.random() - 0.5) * 14,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35 * guc, g: 310, drag: 0.992,
+        w: ficiMi ? 9 : (9 + Math.random() * 13), h: ficiMi ? 7 : (2.4 + Math.random() * 2.8),
+        L: 1.2 + Math.random() * 0.85,
+        c1: ficiMi ? '#8f592c' : (yanan && i % 3 === 0 ? '#ff8b2b' : '#6f4222'),
+        c2: '#23130a', vr: (Math.random() - 0.5) * 18,
+        tip: ficiMi ? 'fici' : 'tahta', suBuhar: buhar && (yanan || i % 2 === 0)
+      });
+    }
+  }
+
+  korFirtinasi(ox, oy, adet, guc = 1, c1 = '#fff4ba', c2 = '#ff540c') {
+    for (let i = 0; i < adet; i++) {
+      const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 3.0;
+      const spd = (120 + Math.random() * 240) * guc;
+      this.ekleP({
+        x: ox + (Math.random() - 0.5) * 22, y: oy + (Math.random() - 0.5) * 12,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20, g: 225, drag: 0.985,
+        s1: 2.8 + Math.random() * 1.4, s2: 0.7, L: 0.7 + Math.random() * 0.75,
+        c1: i % 3 === 0 ? '#ffffff' : c1, c2, add: true, kuyruk: true, tip: 'kivilcim'
+      });
+    }
+  }
+
+  kabarcikSutu(cx, suY, adet, sure = 1.6) {
+    for (let i = 0; i < adet; i++) {
+      this.zamanli.push({
+        k: 0.9 + Math.random() * sure,
+        f: () => {
+          this.kabarciklar.push({
+            x: cx + (Math.random() - 0.5) * 95,
+            y: suY + (Math.random() - 0.5) * 24,
+            r: 2 + Math.random() * 5.5,
+            t: 0, L: 0.55 + Math.random() * 0.6
+          });
+        }
+      });
+    }
+  }
+
+  // ===== 1. OMURGA KIRILMASI (ORTADAN İKİYE BÖLÜNME) =====
+  kur_omurga_kirilma(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Omurga Çekirdek Patlaması';
+    this.hitStop = 0.04;
+    this.sarsinti = 13;
+    this.flare = 1.0; this.flareRenk = '#ffe6a0';
+    this.suIsik = 0.95; this.suIsikRenk = '255,148,46';
+
+    this.ekleP({ x: cx, y: cy, s1: 20, s2: 112, L: 0.22, c1: '#ffffff', c2: '#ff9c2a', a: 1, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 14, r2: 165, L: 0.55, renk: '255,212,126', kalinlik: 4.2, add: true, a: 0.95 });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 16, r2: 130, L: 1.45, renk: '215,248,255', kalinlik: 3, a: 0.78 });
+
+    // Ortadan dikey fışkıran yarık alevi
+    for (let i = 0; i < 14; i++) {
+      const k = i / 13;
+      this.ekleP({
+        x: cx + (Math.random() - 0.5) * 16, y: cy + 4 - k * 16,
+        vx: (Math.random() - 0.5) * 30, vy: -95 - k * 135, g: 65, drag: 0.96,
+        s1: 12 + (1 - k) * 10, s2: 28 + k * 16, L: 0.45 + Math.random() * 0.3,
+        c1: '#fff4bd', c2: '#d43a08', a: 0.95, add: true, tip: 'alev'
+      });
+    }
+    this.enkazFirlat(cx, cy - 4, 30, 1.15, true, true);
+    this.korFirtinasi(cx, cy - 6, 46, 1.1);
+
+    this.zamanli.push({ k: 0.32, f: () => {
+      this.asamaMetni = '2/3 • Gövde İkiye Ayrılıp Şahlanıyor';
+      this.sarsinti = 7;
+      // İki yarının kırılma dumanı
+      for (let i = 0; i < 9; i++) {
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 28, y: cy - 12,
+          vx: (Math.random() - 0.5) * 24, vy: -40 - Math.random() * 44, drag: 0.98,
+          s1: 12, s2: 42, L: 1.8 + Math.random() * 0.6,
+          c1: '#42362d', c2: '#12151a', a: 0.52, tip: 'duman'
+        });
+      }
+      this.enkazFirlat(cx, cy + 4, 16, 0.85, false, true);
+    }});
+
+    this.zamanli.push({ k: 1.35, f: () => {
+      this.asamaMetni = '3/3 • İki Yarı Zıt Yönde Derinlere Gömülüyor';
+      this.ekleHalka({ x: cx - 34, y: suY + 6, r1: 12, r2: 88, L: 1.4, renk: '220,250,255', kalinlik: 2.5, a: 0.65 });
+      this.ekleHalka({ x: cx + 34, y: suY + 6, r1: 12, r2: 88, L: 1.4, renk: '220,250,255', kalinlik: 2.5, a: 0.65 });
+    }});
+    this.kabarcikSutu(cx, suY + 6, 28, 2.0);
+  }
+
+  // ===== 2. CEPHANELİK ZİNCİRLEME KIYAMETİ (4 PERDE) =====
+  kur_zincirleme_kiyamet(cx, cy, suY) {
+    const miniPat = (ox, oy, guc, buyuk = false) => {
+      this.sarsinti = Math.max(this.sarsinti, (buyuk ? 14 : 7) * guc);
+      this.suIsik = Math.max(this.suIsik, buyuk ? 1.0 : 0.65);
+      this.suIsikRenk = '255,134,36';
+      if (buyuk) { this.hitStop = 0.045; this.flare = 1.0; this.flareRenk = '#ffdf88'; }
+      this.ekleP({ x: ox, y: oy, s1: 16 * guc, s2: (buyuk ? 115 : 58) * guc, L: buyuk ? 0.22 : 0.14, c1: '#ffffff', c2: '#ff9924', a: 1, add: true, tip: 'parlama' });
+      this.ekleHalka({ x: ox, y: suY + 4, r1: 12 * guc, r2: (buyuk ? 170 : 84) * guc, L: buyuk ? 0.55 : 0.45, renk: '255,204,110', kalinlik: buyuk ? 4.4 : 2.6, add: true, a: 0.9 });
+      for (let i = 0; i < (buyuk ? 14 : 7); i++) {
+        this.ekleP({
+          x: ox + (Math.random() - 0.5) * 18, y: oy,
+          vx: (Math.random() - 0.5) * 46 * guc, vy: (-65 - Math.random() * (buyuk ? 140 : 80)) * guc, g: 55, drag: 0.96,
+          s1: 10 * guc, s2: (buyuk ? 34 : 24) * guc, L: 0.42 + Math.random() * 0.28,
+          c1: '#fff1ae', c2: '#cc3008', a: 0.94, add: true, tip: 'alev'
+        });
+      }
+      this.enkazFirlat(ox, oy, buyuk ? 26 : 11, guc, true, true);
+      this.korFirtinasi(ox, oy, buyuk ? 44 : 16, guc);
+      for (let i = 0; i < (buyuk ? 8 : 3); i++) {
+        this.ekleP({
+          x: ox + (Math.random() - 0.5) * 18, y: oy - 12,
+          vx: (Math.random() - 0.5) * 18, vy: -36 - Math.random() * 32, drag: 0.98,
+          s1: 12 * guc, s2: 38 * guc, L: 1.6 + Math.random() * 0.5,
+          c1: '#42352c', c2: '#111519', a: 0.48, tip: 'duman'
+        });
+      }
+    };
+    this.asamaMetni = '1/4 • Pruva Barut Fıçısı Tutuştu';
+    miniPat(cx - 46, cy + 2, 0.78, false);
+    this.zamanli.push({ k: 0.36, f: () => { this.asamaMetni = '2/4 • Orta Borda Yarıldı'; miniPat(cx + 34, cy - 2, 0.95, false); }});
+    this.zamanli.push({ k: 0.78, f: () => {
+      this.asamaMetni = '3/4 • ANA CEPHANELİK ÇÖKÜŞÜ!';
+      miniPat(cx, cy - 10, 1.32, true);
+      this.ekleHalka({ x: cx, y: suY + 6, r1: 20, r2: 145, L: 1.5, renk: '215,248,255', kalinlik: 3, a: 0.72 });
+    }});
+    this.zamanli.push({ k: 1.38, f: () => {
+      this.asamaMetni = '4/4 • Kıç Patlaması & Buharlı Batış';
+      miniPat(cx + 42, cy + 8, 0.82, false);
+    }});
+    this.kabarcikSutu(cx, suY + 6, 22, 1.8);
+  }
+
+  // ===== 3. KIZGIN KATRAN & YANAN DENİZ GÖLÜ =====
+  kur_yanan_katran(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Katran & Yağ Varilleri Patladı';
+    this.sarsinti = 11;
+    this.flare = 0.8; this.flareRenk = '#ff9c38';
+    this.suIsik = 1.0; this.suIsikRenk = '255,96,24';
+
+    this.ekleP({ x: cx, y: cy - 4, s1: 20, s2: 96, L: 0.22, c1: '#fff6c8', c2: '#ff6414', a: 1, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 6, r1: 18, r2: 145, L: 0.65, renk: '255,112,32', kalinlik: 5, add: true, a: 0.95 });
+    this.enkazFirlat(cx, cy, 22, 1.05, true, true);
+    this.korFirtinasi(cx, cy - 4, 38, 1.0, '#ffd478', '#e02804');
+
+    // Su yüzeyinde yanan katran lekeleri (2.8 sn yanar)
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * 6.28 + Math.random() * 0.3;
+      const r = 18 + Math.random() * 88;
+      this.yuzeyAtes.push({
+        x: cx + Math.cos(ang) * r,
+        y: suY + 4 + Math.sin(ang) * r * 0.28,
+        r: 12 + Math.random() * 18,
+        t: -0.15 - Math.random() * 0.25,
+        L: 2.6 + Math.random() * 1.1,
+        faz: Math.random() * 6.28
+      });
+    }
+
+    this.zamanli.push({ k: 0.45, f: () => {
+      this.asamaMetni = '2/3 • Deniz Yüzeyi Alev Gölüne Döndü';
+    }});
+    this.zamanli.push({ k: 2.35, f: () => {
+      this.asamaMetni = '3/3 • Alevler Sönerken Yoğun Deniz Buharı';
+      for (let i = 0; i < 14; i++) {
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 145, y: suY + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 16, vy: -26 - Math.random() * 24, drag: 0.985,
+          s1: 10, s2: 36, L: 1.45 + Math.random() * 0.4,
+          c1: '#e6f9ff', c2: '#6ab4c8', a: 0.42, tip: 'su'
+        });
+      }
+    }});
+  }
+
+  // ===== 4. ABYSSAL ANAFOR — GİRDAP YUTUŞU =====
+  kur_abyssal_anafor(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Derinlik Anaforu Açılıyor';
+    this.sarsinti = 7;
+    this.girdapGuc = 1.0;
+
+    // İlk köpük halkaları
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 120, r2: 18, L: 1.8, renk: '165,238,255', kalinlik: 3.2, a: 0.72, kesikli: true, donus: 0, rDonus: 2.4 });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 95, r2: 12, L: 1.4, renk: '235,252,255', kalinlik: 2.4, a: 0.65, kesikli: true, donus: 1.6, rDonus: 3.1 });
+
+    // Spiral yörüngede dönüp merkeze emilen kalas ve fıçılar
+    for (let i = 0; i < 24; i++) {
+      this.ekleP({
+        spiral: true, sx: cx, sy: suY + 4,
+        aci: Math.random() * 6.28,
+        yaricap: 48 + Math.random() * 96,
+        aciHiz: 2.2 + Math.random() * 2.0,
+        emilme: 0.52 + Math.random() * 0.35,
+        w: 9 + Math.random() * 10, h: 2.8, L: 2.4 + Math.random() * 0.9,
+        c1: i % 4 === 0 ? '#9e6835' : '#633c1e', c2: '#1a2f3a',
+        vr: 6, tip: i % 5 === 0 ? 'fici' : 'tahta'
+      });
+    }
+
+    // Dönen su spreyi
+    for (let i = 0; i < 36; i++) {
+      const a = Math.random() * 6.28;
+      this.ekleP({
+        spiral: true, sx: cx, sy: suY + 4,
+        aci: a, yaricap: 26 + Math.random() * 105, aciHiz: 3.2 + Math.random() * 1.8, emilme: 0.45,
+        s1: 4, s2: 11, L: 1.8 + Math.random() * 1.2,
+        c1: '#e6fbff', c2: '#3bb2cc', a: 0.75, tip: 'su'
+      });
+    }
+
+    this.zamanli.push({ k: 0.85, f: () => {
+      this.asamaMetni = '2/3 • Gemi & Enkaz Girdaba Çekiliyor';
+      this.ekleHalka({ x: cx, y: suY + 4, r1: 130, r2: 14, L: 1.6, renk: '190,245,255', kalinlik: 3.5, a: 0.78, kesikli: true, donus: 0.8, rDonus: 3.6 });
+    }});
+    this.zamanli.push({ k: 2.35, f: () => {
+      this.asamaMetni = '3/3 • Kapanış Basınç Köpüğü Patlaması';
+      this.sarsinti = 9;
+      this.ekleHalka({ x: cx, y: suY + 4, r1: 14, r2: 138, L: 1.25, renk: '232,252,255', kalinlik: 4.5, a: 0.92 });
+      for (let i = 0; i < 24; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.6;
+        const spd = 85 + Math.random() * 145;
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 26, y: suY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20, g: 290,
+          s1: 3.2, s2: 1.2, L: 0.8 + Math.random() * 0.4, c1: '#ffffff', c2: '#7ce2f4', kuyruk: true, tip: 'kivilcim'
+        });
+      }
+    }});
+    this.kabarcikSutu(cx, suY + 4, 30, 2.3);
+  }
+
+  // ===== 5. DERİNLİK ŞOKU & DEV SU DUVARI GAYZERİ =====
+  kur_derinlik_soku(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Su Altı Basınç Parıltısı & Kubbe';
+    this.sarsinti = 12;
+    this.flare = 0.85; this.flareRenk = '#b8f6ff';
+    this.suIsik = 1.0; this.suIsikRenk = '120,238,255';
+
+    // Su altı kör edici turkuaz-beyaz patlama
+    this.ekleP({ x: cx, y: suY + 2, s1: 22, s2: 118, L: 0.24, c1: '#ffffff', c2: '#5ae4ff', a: 1, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 16, r2: 175, L: 0.72, renk: '235,253,255', kalinlik: 5.2, add: true, a: 0.95 });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 10, r2: 132, L: 1.45, renk: '125,232,250', kalinlik: 3.0, a: 0.78 });
+
+    // 0.18s: 3 kademeli dev su duvarı gayzeri
+    this.zamanli.push({ k: 0.16, f: () => {
+      this.asamaMetni = '2/3 • Dev Su Duvarı & Damla Tacı!';
+      this.sarsinti = 10;
+      for (let i = 0; i < 34; i++) {
+        const k = i / 33;
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * (54 - k * 24), y: suY + 4 - k * 18,
+          vx: (Math.random() - 0.5) * 48, vy: -155 - k * 195 - Math.random() * 60, g: 295, drag: 0.985,
+          s1: 12 + (1 - k) * 14, s2: 28 + k * 16, L: 1.05 + Math.random() * 0.55,
+          c1: '#ffffff', c2: '#4ec4dc', a: 0.88, tip: 'su'
+        });
+      }
+      // Binlerce parlayan damla tacı
+      for (let i = 0; i < 68; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
+        const spd = 150 + Math.random() * 240;
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 44, y: suY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40, g: 340, drag: 0.992,
+          s1: 3.2 + Math.random() * 2.0, s2: 1.1, L: 0.95 + Math.random() * 0.65,
+          c1: '#ffffff', c2: '#8de9fa', a: 0.92, kuyruk: true, tip: 'kivilcim'
+        });
+      }
+      this.enkazFirlat(cx, cy + 4, 20, 1.1, false, false);
+    }});
+
+    this.zamanli.push({ k: 1.15, f: () => {
+      this.asamaMetni = '3/3 • Su Perdesi Çöküşü & Köpük Krateri';
+      this.ekleHalka({ x: cx, y: suY + 6, r1: 22, r2: 155, L: 1.5, renk: '230,252,255', kalinlik: 3.5, a: 0.72 });
+    }});
+    this.kabarcikSutu(cx, suY + 6, 26, 1.8);
+  }
+
+  // ===== 6. PRUVA ŞAHLANMASI & YAVAŞ ALABORA =====
+  kur_pruva_sahlanis(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Ağır Borda Darbesi & Alabora';
+    this.sarsinti = 9;
+    this.suIsik = 0.72; this.suIsikRenk = '255,146,52';
+    this.ekleP({ x: cx - 22, y: cy + 6, s1: 16, s2: 72, L: 0.18, c1: '#fff7d4', c2: '#ff8a28', a: 0.95, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx - 18, y: suY + 4, r1: 14, r2: 112, L: 0.7, renk: '255,212,135', kalinlik: 3, add: true, a: 0.8 });
+    this.enkazFirlat(cx - 20, cy + 4, 18, 0.95, true, true);
+    this.korFirtinasi(cx - 20, cy + 4, 24, 0.85);
+
+    // Kırılıp suya devrilen ana direk animasyonu
+    this.direkDevrilme = { x: cx + 6, y: cy - 2, basT: 0.42, sure: 0.95, sicradi: false };
+
+    this.zamanli.push({ k: 0.45, f: () => {
+      this.asamaMetni = '2/3 • Pruva 50° Şahlandı, Direk Devriliyor';
+      for (let i = 0; i < 8; i++) {
+        this.ekleP({
+          x: cx - 12 + (Math.random() - 0.5) * 26, y: cy,
+          vx: (Math.random() - 0.5) * 16, vy: -32 - Math.random() * 28, drag: 0.985,
+          s1: 11, s2: 34, L: 1.9 + Math.random() * 0.5,
+          c1: '#493c33', c2: '#14171c', a: 0.46, tip: 'duman'
+        });
+      }
+    }});
+    this.zamanli.push({ k: 1.55, f: () => {
+      this.asamaMetni = '3/3 • Dik Açıyla Derinlere Kayış & Fokurdayan Kabarcıklar';
+      this.ekleHalka({ x: cx, y: suY + 6, r1: 16, r2: 118, L: 1.7, renk: '220,250,255', kalinlik: 2.8, a: 0.72 });
+    }});
+    this.kabarcikSutu(cx, suY + 6, 40, 2.4);
+  }
+
+  // ===== 7. BASINÇ PATLAMASI & ALEV KIRBACI =====
+  kur_kazan_buhar(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Gövde Çatlaklarından Basınç Jetleri!';
+    this.sarsinti = 4;
+    // 0.00 - 0.45s: 3 yöne tıslayan kor+buhar jetleri (gerilim!)
+    const jetAcilar = [-Math.PI * 0.78, -Math.PI * 0.5, -Math.PI * 0.22];
+    for (let k = 0; k < 6; k++) {
+      this.zamanli.push({ k: k * 0.07, f: () => {
+        for (const a of jetAcilar) {
+          this.ekleP({
+            x: cx + Math.cos(a) * 14, y: cy + 2,
+            vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, drag: 0.95,
+            s1: 6, s2: 20, L: 0.34, c1: '#ffffff', c2: '#ffbc54', a: 0.9, add: true, tip: 'alev'
+          });
+          this.ekleP({
+            x: cx + Math.cos(a) * 14, y: cy + 2,
+            vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, drag: 0.96,
+            s1: 8, s2: 24, L: 0.55, c1: '#eefcff', c2: '#8ed6e8', a: 0.65, tip: 'su'
+          });
+        }
+      }});
+    }
+
+    // 0.45s: DEV BASINÇ PATLAMASI + ALEV KIRBAÇLARI
+    this.zamanli.push({ k: 0.45, f: () => {
+      this.asamaMetni = '2/3 • ŞOK KUBBESİ & 360° ALEV KIRBACI!';
+      this.hitStop = 0.04;
+      this.sarsinti = 15;
+      this.flare = 1.0; this.flareRenk = '#fff1c4';
+      this.suIsik = 1.0; this.suIsikRenk = '255,190,96';
+
+      this.ekleP({ x: cx, y: cy - 4, s1: 24, s2: 132, L: 0.24, c1: '#ffffff', c2: '#ffaa38', a: 1, add: true, tip: 'parlama' });
+      this.ekleHalka({ x: cx, y: suY + 4, r1: 14, r2: 185, L: 0.48, renk: '255,232,166', kalinlik: 5.5, add: true, a: 1 });
+      this.ekleHalka({ x: cx, y: suY + 4, r1: 20, r2: 150, L: 1.15, renk: '232,252,255', kalinlik: 3.5, a: 0.82 });
+
+      // 360° ultra hızlı kıvılcım kırbaçları
+      this.korFirtinasi(cx, cy - 4, 62, 1.32, '#fffbe0', '#ff6410');
+      this.enkazFirlat(cx, cy, 24, 1.2, true, true);
+
+      // Genişleyen temiz beyaz buhar kubbesi
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * 6.28;
+        this.ekleP({
+          x: cx + Math.cos(a) * 16, y: cy - 2 + Math.sin(a) * 8,
+          vx: Math.cos(a) * (65 + Math.random() * 55), vy: Math.sin(a) * 28 - 34, drag: 0.94,
+          s1: 16, s2: 48, L: 1.25 + Math.random() * 0.45,
+          c1: '#f4feff', c2: '#7ec4d8', a: 0.52, tip: 'su'
+        });
+      }
+    }});
+    this.zamanli.push({ k: 1.35, f: () => { this.asamaMetni = '3/3 • Buhar Perdesi Dağılırken Çöküş'; }});
+    this.kabarcikSutu(cx, suY + 4, 24, 1.8);
+  }
+
+  // ===== 8. ALEVLİ YELKEN MEŞALESİ & ALTIN KÜL YAĞMURU =====
+  kur_yelken_mesale(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Yelkenler Kor Meşale Gibi Tutuştu';
+    this.sarsinti = 8;
+    this.flare = 0.75; this.flareRenk = '#ffb84a';
+    this.suIsik = 0.92; this.suIsikRenk = '255,126,34';
+
+    this.ekleP({ x: cx, y: cy - 22, s1: 18, s2: 88, L: 0.22, c1: '#fff6c6', c2: '#ff7b18', a: 0.95, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 6, r1: 14, r2: 118, L: 0.85, renk: '255,180,76', kalinlik: 2.8, add: true, a: 0.85 });
+
+    // Sürekli yükselen alev perdesi + altın küller (0.0 -> 1.8s)
+    for (let k = 0; k < 14; k++) {
+      this.zamanli.push({ k: k * 0.13, f: () => {
+        const yuz = Math.max(0, 1 - k / 14);
+        // Yelken hizasında yükselen ince ateş dilleri
+        for (let i = 0; i < 3; i++) {
+          this.ekleP({
+            x: cx + (Math.random() - 0.5) * 76 * yuz,
+            y: cy - 8 - Math.random() * 44 * yuz + (1 - yuz) * 32,
+            vx: 16 + (Math.random() - 0.5) * 20, vy: -52 - Math.random() * 58, drag: 0.97,
+            s1: 9 + Math.random() * 8, s2: 24, L: 0.45 + Math.random() * 0.35,
+            c1: '#fff0a4', c2: '#d83a08', a: 0.88 * yuz, add: true, tip: 'alev'
+          });
+        }
+        // Rüzgârda süzülen altın kül & yanan yelken parçacıkları
+        for (let i = 0; i < 6; i++) {
+          this.ekleP({
+            x: cx + (Math.random() - 0.5) * 90, y: cy - 16 - Math.random() * 46,
+            vx: 26 + Math.random() * 48, vy: -32 - Math.random() * 54, g: -8, drag: 0.99,
+            s1: 2.2 + Math.random() * 2.2, s2: 0.8, L: 1.5 + Math.random() * 1.0,
+            c1: i % 2 === 0 ? '#fff2b0' : '#ff7c1c', c2: '#9a1e04',
+            add: true, kuyruk: false, tip: 'kul'
+          });
+        }
+      }});
+    }
+    this.enkazFirlat(cx, cy - 12, 16, 0.85, true, true);
+    this.zamanli.push({ k: 0.55, f: () => { this.asamaMetni = '2/3 • Rüzgârda Yükselen Altın Kül Yağmuru'; }});
+    this.zamanli.push({ k: 1.9, f: () => {
+      this.asamaMetni = '3/3 • Kor Yansıması Buharla Sönüyor';
+      this.ekleHalka({ x: cx, y: suY + 6, r1: 16, r2: 110, L: 1.4, renk: '220,248,255', kalinlik: 2.6, a: 0.65 });
+    }});
+  }
+
+  // ===== 9. LANETLİ ZÜMRÜT ALEV & HAYALET YUTUŞU =====
+  kur_hayalet_yutus(cx, cy, suY) {
+    this.asamaMetni = '1/3 • Zümrüt Hayalet Şoku Açıldı';
+    this.sarsinti = 10;
+    this.flare = 0.95; this.flareRenk = '#68ffd6';
+    this.suIsik = 1.0; this.suIsikRenk = '42,245,185';
+
+    this.ekleP({ x: cx, y: cy - 4, s1: 22, s2: 118, L: 0.28, c1: '#e6fff9', c2: '#14e0a0', a: 1, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 16, r2: 158, L: 0.72, renk: '72,255,204', kalinlik: 4.0, add: true, a: 0.95 });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 26, r2: 128, L: 2.1, renk: '64,230,255', kalinlik: 2.6, add: true, a: 0.78, kesikli: true, donus: 0, rDonus: 1.6 });
+
+    // Zümrüt hayalet alev sütunu
+    for (let i = 0; i < 16; i++) {
+      this.ekleP({
+        x: cx + (Math.random() - 0.5) * 62, y: cy + 6 - Math.random() * 18,
+        vx: (Math.random() - 0.5) * 28, vy: -70 - Math.random() * 95, drag: 0.97,
+        s1: 12, s2: 34, L: 0.75 + Math.random() * 0.55,
+        c1: '#d8fff4', c2: '#06a678', a: 0.9, add: true, tip: 'alev'
+      });
+    }
+    // Yukarı süzülen ruh kıvılcımları
+    for (let i = 0; i < 52; i++) {
+      this.ekleP({
+        x: cx + (Math.random() - 0.5) * 110, y: suY - Math.random() * 34,
+        vx: (Math.random() - 0.5) * 34, vy: -55 - Math.random() * 115, g: -15, drag: 0.985,
+        s1: 3.0 + Math.random() * 2.0, s2: 0.6, L: 1.3 + Math.random() * 1.1,
+        c1: i % 2 === 0 ? '#eafffa' : '#40ffb8', c2: '#0aa8d6',
+        add: true, kuyruk: true, tip: 'kivilcim'
+      });
+    }
+    // Soğuk hayalet sisi
+    for (let i = 0; i < 12; i++) {
+      this.ekleP({
+        x: cx + (Math.random() - 0.5) * 90, y: suY - 6,
+        vx: (Math.random() - 0.5) * 32, vy: -22 - Math.random() * 24, drag: 0.985,
+        s1: 18, s2: 52, L: 2.0 + Math.random() * 0.7,
+        c1: '#28d8b0', c2: '#072a36', a: 0.45, tip: 'duman'
+      });
+    }
+    this.zamanli.push({ k: 0.55, f: () => { this.asamaMetni = '2/3 • Mistik Rün Halkası & Ruh Yükselişi'; }});
+    this.zamanli.push({ k: 1.75, f: () => {
+      this.asamaMetni = '3/3 • Spektral Çözünme ile Derinlere Çekildi';
+      this.ekleHalka({ x: cx, y: suY + 4, r1: 115, r2: 10, L: 1.25, renk: '88,255,212', kalinlik: 3, add: true, a: 0.75 });
+    }});
+  }
+
+  // ===== 10. HÜKÜMDAR KIYAMETİ — TAM PAKET SİNEMATİK FİNAL =====
+  kur_hukumdar_kiyamet(cx, cy, suY) {
+    this.asamaMetni = '1/4 • HİT-STOP & ANAMORFİK ÇEKİRDEK PATLAMASI!';
+    this.hitStop = 0.05;
+    this.sarsinti = 16;
+    this.flare = 1.15; this.flareRenk = '#ffe694';
+    this.suIsik = 1.0; this.suIsikRenk = '255,140,34';
+
+    // 1) Ana çekirdek + ikili şok halkası
+    this.ekleP({ x: cx, y: cy - 6, s1: 26, s2: 140, L: 0.26, c1: '#ffffff', c2: '#ff8a1e', a: 1, add: true, tip: 'parlama' });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 16, r2: 195, L: 0.52, renk: '255,214,120', kalinlik: 5.5, add: true, a: 1 });
+    this.ekleHalka({ x: cx, y: suY + 4, r1: 12, r2: 145, L: 1.2, renk: '255,134,42', kalinlik: 3.2, add: true, a: 0.85 });
+
+    // 2) Yüksek kontrastlı dikey+radyal alev çekirdeği
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * 6.28;
+      this.ekleP({
+        x: cx + Math.cos(a) * 14, y: cy - 6 + Math.sin(a) * 6,
+        vx: Math.cos(a) * (34 + Math.random() * 44), vy: -70 - Math.random() * 115, g: 55, drag: 0.955,
+        s1: 14, s2: 36, L: 0.52 + Math.random() * 0.28,
+        c1: '#fff4ba', c2: '#c82604', a: 0.96, add: true, tip: 'alev'
+      });
+    }
+    this.korFirtinasi(cx, cy - 8, 66, 1.35);
+    this.enkazFirlat(cx, cy - 4, 34, 1.25, true, true);
+
+    // 3) 0.32s: İkinci borda patlaması + yanan katran halkası
+    this.zamanli.push({ k: 0.32, f: () => {
+      this.asamaMetni = '2/4 • Omurga İkiye Bölündü & Katran Yangını';
+      this.sarsinti = 11;
+      this.ekleP({ x: cx + 28, y: cy, s1: 16, s2: 78, L: 0.18, c1: '#fffbe0', c2: '#ff7e18', a: 0.95, add: true, tip: 'parlama' });
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * 6.28 + Math.random() * 0.3;
+        const r = 26 + Math.random() * 68;
+        this.yuzeyAtes.push({
+          x: cx + Math.cos(ang) * r, y: suY + 5 + Math.sin(ang) * r * 0.26,
+          r: 11 + Math.random() * 14, t: 0, L: 2.1 + Math.random() * 0.8, faz: Math.random() * 6.28
+        });
+      }
+      for (let i = 0; i < 8; i++) {
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 32, y: cy - 16,
+          vx: (Math.random() - 0.5) * 20, vy: -42 - Math.random() * 36, drag: 0.98,
+          s1: 14, s2: 44, L: 1.9 + Math.random() * 0.5,
+          c1: '#3b2e26', c2: '#0f1217', a: 0.48, tip: 'duman'
+        });
+      }
+    }});
+
+    // 4) 0.95s: Su köpüğü sıçraması & girdap halkası
+    this.zamanli.push({ k: 0.95, f: () => {
+      this.asamaMetni = '3/4 • Dev Deniz Köpüğü & Enkaz Sıçraması';
+      this.ekleHalka({ x: cx, y: suY + 6, r1: 18, r2: 165, L: 1.6, renk: '225,252,255', kalinlik: 3.8, a: 0.82 });
+      for (let i = 0; i < 18; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.5;
+        const spd = 95 + Math.random() * 140;
+        this.ekleP({
+          x: cx + (Math.random() - 0.5) * 48, y: suY,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 20, g: 300,
+          s1: 8, s2: 20, L: 0.75 + Math.random() * 0.35, c1: '#ffffff', c2: '#6ad2e6', a: 0.78, tip: 'su'
+        });
+      }
+    }});
+    this.zamanli.push({ k: 2.1, f: () => { this.asamaMetni = '4/4 • Su Altı Batık Gölge & Fokurdayan Kabarcıklar'; }});
+    this.kabarcikSutu(cx, suY + 6, 36, 2.3);
+  }
+
+  // ================= GÜNCELLEME =================
+  guncelle(dt, zaman) {
+    let dtE = dt * hizCarpani;
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      dtE *= 0.08; // Sinematik mikro darbe donması!
+    }
+    this.t += dtE;
+
+    for (let i = this.zamanli.length - 1; i >= 0; i--) {
+      if (this.t >= this.zamanli[i].k) {
+        const fn = this.zamanli[i].f;
+        this.zamanli.splice(i, 1);
+        fn();
+      }
+    }
+
+    this.sarsinti = Math.max(0, this.sarsinti - dtE * 30);
+    this.flare = Math.max(0, this.flare - dtE * 3.4);
+    this.suIsik = Math.max(0, this.suIsik - dtE * 0.45);
+    if (this.girdapGuc > 0 && this.t > 2.6) {
+      this.girdapGuc = Math.max(0, this.girdapGuc - dtE * 0.9);
+    }
+
+    // Halkalar
+    for (let i = this.halkalar.length - 1; i >= 0; i--) {
+      const h = this.halkalar[i];
+      h.t += dtE;
+      h.donus += h.rDonus * dtE;
+      if (h.t >= h.L) this.halkalar.splice(i, 1);
+    }
+
+    // Yüzey ateşi
+    const suY = this.h * 0.67;
+    for (let i = this.yuzeyAtes.length - 1; i >= 0; i--) {
+      const a = this.yuzeyAtes[i];
+      a.t += dtE;
+      if (a.t >= a.L) { this.yuzeyAtes.splice(i, 1); continue; }
+      if (a.t > 0 && Math.random() < dtE * 7) {
+        this.ekleP({
+          x: a.x + (Math.random() - 0.5) * a.r, y: a.y,
+          vx: (Math.random() - 0.5) * 14, vy: -26 - Math.random() * 34, drag: 0.97,
+          s1: 6 + Math.random() * 5, s2: 14, L: 0.35 + Math.random() * 0.25,
+          c1: '#ffe994', c2: '#cc2804', a: 0.82, add: true, tip: 'alev'
+        });
+      }
+    }
+
+    // Kabarcıklar
+    for (let i = this.kabarciklar.length - 1; i >= 0; i--) {
+      const kb = this.kabarciklar[i];
+      kb.t += dtE;
+      if (kb.t >= kb.L) this.kabarciklar.splice(i, 1);
+    }
+
+    // Devrilen direk suya çarptığında köpük sıçrat
+    if (this.direkDevrilme && !this.direkDevrilme.sicradi) {
+      const k = (this.t - this.direkDevrilme.basT) / this.direkDevrilme.sure;
+      if (k >= 1) {
+        this.direkDevrilme.sicradi = true;
+        const sx = this.direkDevrilme.x - 68;
+        this.ekleHalka({ x: sx, y: suY + 6, r1: 8, r2: 66, L: 1.0, renk: '232,252,255', kalinlik: 2.8, a: 0.85 });
+        for (let i = 0; i < 14; i++) {
+          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.4;
+          const spd = 65 + Math.random() * 110;
+          this.ekleP({
+            x: sx + (Math.random() - 0.5) * 14, y: suY + 2,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, g: 280,
+            s1: 7, s2: 16, L: 0.55 + Math.random() * 0.3, c1: '#ffffff', c2: '#6ed4e8', a: 0.8, tip: 'su'
+          });
+        }
+      }
+    }
+
+    // Parçacıklar
+    for (let i = this.parcaciklar.length - 1; i >= 0; i--) {
+      const p = this.parcaciklar[i];
+      p.t += dtE;
+      if (p.t >= p.L) { this.parcaciklar.splice(i, 1); continue; }
+      if (p.spiral) {
+        p.aci += p.aciHiz * dtE;
+        p.yaricap = Math.max(4, p.yaricap * (1 - p.emilme * dtE));
+        p.x = p.sx + Math.cos(p.aci) * p.yaricap;
+        p.y = p.sy + Math.sin(p.aci) * p.yaricap * 0.32;
+        p.rot += p.vr * dtE;
+        continue;
+      }
+      p.vy += p.g * dtE;
+      const dr = Math.pow(p.drag, dtE * 60);
+      p.vx *= dr; p.vy *= dr;
+      p.x += p.vx * dtE;
+      p.y += p.vy * dtE;
+      p.rot += p.vr * dtE;
+      if (p.tip === 'kul') p.vx += Math.sin(zaman * 5 + i) * 12 * dtE;
+
+      if (p.suBuhar && p.y > suY + 2 && p.vy > 0) {
+        p.suBuhar = false;
+        p.L = p.t + 0.04;
+        this.ekleP({
+          x: p.x, y: suY + 2, vx: (Math.random() - 0.5) * 14, vy: -26 - Math.random() * 20,
+          s1: 5, s2: 18, L: 0.55, c1: '#eefcff', c2: '#6ec0d6', a: 0.58, tip: 'su'
+        });
+        this.ekleHalka({ x: p.x, y: suY + 4, r1: 4, r2: 24, L: 0.55, renk: '220,250,255', kalinlik: 1.6, a: 0.52 });
+      }
+    }
+
+    if (donguAcik && this.t > this.sure + 1.1) {
+      this.baslat(false);
+    }
+
+    this.ciz(zaman);
+    if (this.ui.asama) this.ui.asama.textContent = this.t < this.sure ? this.asamaMetni : 'Bitti · Tıkla Tekrar Oynat';
+    if (this.ui.zaman) this.ui.zaman.textContent = `${Math.min(this.t, this.sure).toFixed(2)} / ${this.sure.toFixed(1)} sn`;
+  }
+
+  // ================= ÇİZİM =================
+  ciz(zaman) {
+    const ctx = this.ctx, w = this.w, h = this.h;
+    const cx = w * 0.5, cy = h * 0.56, suY = h * 0.67;
+    const id = this.cfg.id;
+
+    ctx.save();
+    if (this.sarsinti > 0.1) {
+      ctx.translate((Math.random() - 0.5) * this.sarsinti, (Math.random() - 0.5) * this.sarsinti);
+    }
+
+    // 1. Tropikal Karayip-Turkuaz 2.5D Deniz Zemini + Ufuk Işığı
+    const denizGrd = ctx.createLinearGradient(0, 0, 0, h);
+    if (id === 'hayalet_yutus') {
+      denizGrd.addColorStop(0, '#062632');
+      denizGrd.addColorStop(0.55, '#0b4450');
+      denizGrd.addColorStop(1, '#041a24');
+    } else if (id === 'abyssal_anafor') {
+      denizGrd.addColorStop(0, '#0a4a5e');
+      denizGrd.addColorStop(0.58, '#0c5c70');
+      denizGrd.addColorStop(1, '#042230');
+    } else {
+      denizGrd.addColorStop(0, '#0e6174');
+      denizGrd.addColorStop(0.54, '#177e8e');
+      denizGrd.addColorStop(1, '#093949');
+    }
+    ctx.fillStyle = denizGrd;
+    ctx.fillRect(0, 0, w, h);
+
+    // Kaustik güneş parıltıları + dalga çizgileri
+    ctx.strokeStyle = 'rgba(186,246,255,0.11)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 8; i++) {
+      const yy = h * 0.14 + i * (h * 0.115);
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 22) {
+        const dy = Math.sin(x * 0.024 + zaman * 1.9 + i * 1.3) * 3.4;
+        if (x === 0) ctx.moveTo(x, yy + dy); else ctx.lineTo(x, yy + dy);
+      }
+      ctx.stroke();
+    }
+
+    // 2. Abyssal Anafor (Girdap derinlik çukuru + dönen su şeritleri)
+    if (this.girdapGuc > 0.02) {
+      const gAc = Math.min(1, this.t * 1.4) * this.girdapGuc;
+      ctx.save();
+      ctx.translate(cx, suY + 6);
+      ctx.scale(1, 0.34);
+      const gg = ctx.createRadialGradient(0, 0, 6, 0, 0, 145);
+      gg.addColorStop(0, `rgba(2,12,20,${(0.86 * gAc).toFixed(3)})`);
+      gg.addColorStop(0.5, `rgba(6,44,64,${(0.55 * gAc).toFixed(3)})`);
+      gg.addColorStop(1, 'rgba(6,44,64,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, 0, 145, 0, 6.28); ctx.fill();
+
+      // Dönen köpük kolları
+      ctx.rotate(zaman * 3.2);
+      for (let k = 0; k < 5; k++) {
+        ctx.rotate((Math.PI * 2) / 5);
+        ctx.strokeStyle = `rgba(205,248,255,${(0.36 * gAc).toFixed(3)})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let r = 14; r < 128; r += 8) {
+          const a = r * 0.036;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (r === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Su Yüzeyi Ateş/Işık Yansıması
+    if (this.suIsik > 0.02 || this.yuzeyAtes.length > 0) {
+      const guc = Math.max(this.suIsik, this.yuzeyAtes.length > 0 ? 0.55 : 0);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const yg = ctx.createRadialGradient(cx, suY + 8, 8, cx, suY + 8, 155);
+      yg.addColorStop(0, `rgba(${this.suIsikRenk},${(0.42 * guc).toFixed(3)})`);
+      yg.addColorStop(0.6, `rgba(${this.suIsikRenk},${(0.14 * guc).toFixed(3)})`);
+      yg.addColorStop(1, `rgba(${this.suIsikRenk},0)`);
+      ctx.fillStyle = yg;
+      ctx.beginPath(); ctx.ellipse(cx, suY + 8, 165, 52, 0, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+
+    // 4. Yanan Katran Gölleri (su üstünde parlak ateş çemberleri)
+    for (const a of this.yuzeyAtes) {
+      if (a.t < 0) continue;
+      const k = a.t / a.L;
+      const al = Math.sin(Math.min(1, k * 4) * Math.PI * 0.5) * (1 - k * k);
+      const tit = 0.88 + 0.16 * Math.sin(zaman * 16 + a.faz);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(a.x, a.y, 1, a.x, a.y, a.r * tit);
+      g.addColorStop(0, `rgba(255,244,180,${(al * 0.85).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(255,102,22,${(al * 0.65).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(180,20,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * tit, a.r * 0.36 * tit, 0, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+
+    // 5. Su Halkaları (Perspektifli Elips)
+    for (const hl of this.halkalar) {
+      const k = hl.t / hl.L;
+      const ease = 1 - Math.pow(1 - k, 2.2);
+      const r = hl.r1 + (hl.r2 - hl.r1) * ease;
+      const al = (1 - k) * hl.a;
+      ctx.save();
+      if (hl.add) ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(${hl.renk},${al.toFixed(3)})`;
+      ctx.lineWidth = Math.max(0.8, hl.kalinlik * (1 - k * 0.58));
+      if (hl.kesikli) ctx.setLineDash([12, 9]);
+      ctx.translate(hl.x, hl.y);
+      ctx.scale(1, 0.34);
+      ctx.rotate(hl.donus);
+      ctx.beginPath(); ctx.arc(0, 0, Math.max(2, r), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Batma Sürecinde Su Altı Karanlık Gemi Gölgesi (çok gerçekçi derinlik hissi!)
+    const batSure = id === 'pruva_sahlanis' ? 2.8 : id === 'hukumdar_kiyamet' ? 2.6 : 2.3;
+    const batBas = id === 'kazan_buhar' ? 0.52 : 0.14;
+    const batK = Math.min(1, Math.max(0, (this.t - batBas) / batSure));
+    const batEase = batK * batK;
+
+    if (batK > 0.12 && batK < 1.0) {
+      const golgeAl = Math.sin(batK * Math.PI) * 0.48;
+      ctx.save();
+      ctx.fillStyle = id === 'hayalet_yutus'
+        ? `rgba(14,195,155,${(golgeAl * 0.7).toFixed(3)})`
+        : `rgba(2,18,28,${golgeAl.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, suY + 12 + batEase * 16, 76 * (1 - batK * 0.25), 18 * (1 - batK * 0.2), 0, 0, 6.28);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 7. GEMİ GÖRSELİ & SEÇENEĞE ÖZEL FİZİKSEL BATIŞ KOREOGRAFİSİ
+    const img = gemiResmiAl(this.gemiSrc);
+    const gw = Math.min(225, this.h * 0.66), gh = gw;
+    const yuzme = Math.sin(zaman * 2.3) * 2.6 * (1 - batK);
+
+    if (img && img.complete && img.naturalWidth > 0) {
+      if (id === 'omurga_kirilma' || id === 'hukumdar_kiyamet') {
+        // ORTADAN İKİYE BÖLÜNME!
+        const yarilBas = id === 'hukumdar_kiyamet' ? 0.26 : 0.10;
+        const yK = Math.min(1, Math.max(0, (this.t - yarilBas) / 2.35));
+        const yEase = yK * yK;
+        const alfa = Math.max(0, 1 - Math.max(0, (yK - 0.62) / 0.38));
+        if (alfa > 0.01) {
+          const ayirma = Math.sin(Math.min(1, yK * 1.8) * Math.PI * 0.5) * 24 + yEase * 18;
+          const aciSol = -0.58 * Math.min(1, yK * 1.45);
+          const aciSag = 0.62 * Math.min(1, yK * 1.45);
+          const inis = yEase * 72;
+          const par = Math.max(0, 1 - this.t * 4.5);
+
+          // Sol Yarı (Pruva)
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, w, suY + 18); ctx.clip();
+          ctx.translate(cx - ayirma, cy + yuzme + inis - Math.sin(yK * Math.PI) * 14);
+          ctx.rotate(aciSol);
+          ctx.globalAlpha = alfa;
+          ctx.filter = par > 0.02 ? `brightness(${(1 + par * 1.1).toFixed(2)})` : `brightness(${(1 - yK * 0.45).toFixed(2)})`;
+          ctx.drawImage(img, 0, 0, img.naturalWidth * 0.52, img.naturalHeight, -gw * 0.5, -gh * 0.5, gw * 0.52, gh);
+          ctx.restore();
+
+          // Sağ Yarı (Kıç)
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, w, suY + 18); ctx.clip();
+          ctx.translate(cx + ayirma, cy + yuzme + inis * 1.08 - Math.sin(yK * Math.PI) * 10);
+          ctx.rotate(aciSag);
+          ctx.globalAlpha = alfa;
+          ctx.filter = par > 0.02 ? `brightness(${(1 + par * 1.1).toFixed(2)})` : `brightness(${(1 - yK * 0.48).toFixed(2)})`;
+          ctx.drawImage(img, img.naturalWidth * 0.48, 0, img.naturalWidth * 0.52, img.naturalHeight, -gw * 0.02, -gh * 0.5, gw * 0.52, gh);
+          ctx.restore();
+        }
+      } else {
+        // Diğer 8 seçenek için özelleştirilmiş tam gövde fiziği
+        const gemiAlfa = Math.max(0, 1 - Math.max(0, (batK - 0.58) / 0.42));
+        if (gemiAlfa > 0.01) {
+          let ox = 0, oy = yuzme + batEase * 68, aci = -0.36 * batEase, olcekX = 1, olcekY = 1;
+          let filtre = '';
+          const par = Math.max(0, 1 - this.t * 4.5);
+
+          if (id === 'derinlik_soku') {
+            // İlk 0.45 sn su kubbesi gemiyi havaya sıçratır, sonra sert çöker!
+            const sicra = this.t < 0.65 ? -Math.sin((this.t / 0.65) * Math.PI) * 32 : 0;
+            oy = yuzme + sicra + batEase * 76;
+            aci = (this.t < 0.45 ? 0.22 * Math.sin(this.t * 7) : -0.44 * batEase);
+          } else if (id === 'pruva_sahlanis') {
+            // Dramatik 52° pruva dikilmesi + yavaş batış
+            const sahlan = Math.sin(Math.min(1, batK * 1.65) * Math.PI * 0.5);
+            aci = -0.84 * sahlan;
+            oy = yuzme - Math.sin(Math.min(1, batK * 2.2) * Math.PI) * 14 + batEase * 78;
+          } else if (id === 'abyssal_anafor') {
+            // Girdap içinde dairesel yalpalayarak merkeze daralma
+            const em = batEase;
+            ox = Math.cos(this.t * 5.2) * 14 * (1 - em);
+            oy = yuzme + em * 64;
+            aci = Math.sin(this.t * 4.8) * 0.28 - em * 0.45;
+            olcekX = 1 - em * 0.34;
+            olcekY = 1 - em * 0.34;
+          } else if (id === 'zincirleme_kiyamet') {
+            // Her patlamada sağa-sola sarsılma
+            const sars = Math.sin(this.t * 14) * Math.max(0, 1 - this.t * 0.7) * 0.14;
+            aci = sars - 0.42 * batEase;
+          } else if (id === 'kazan_buhar') {
+            const tit = this.t < 0.45 ? Math.sin(this.t * 55) * 3.5 : 0;
+            ox = tit;
+            aci = this.t < 0.45 ? tit * 0.012 : -0.48 * batEase;
+          } else if (id === 'hayalet_yutus') {
+            oy = yuzme + batEase * 56;
+            aci = -0.22 * batEase;
+            filtre = `hue-rotate(115deg) saturate(1.7) brightness(${(1.25 - batK * 0.4).toFixed(2)})`;
+          }
+
+          if (!filtre) {
+            if (par > 0.02) filtre = `brightness(${(1 + par * 0.95).toFixed(2)})`;
+            else if (id === 'yelken_mesale') filtre = `sepia(${(0.55 * Math.min(1, this.t)).toFixed(2)}) brightness(${(1.15 - batK * 0.55).toFixed(2)})`;
+            else filtre = `brightness(${(1 - batK * 0.48).toFixed(2)})`;
+          }
+
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, w, suY + 20); ctx.clip();
+          ctx.translate(cx + ox, cy + oy);
+          ctx.rotate(aci);
+          ctx.scale(olcekX, olcekY);
+          ctx.globalAlpha = id === 'hayalet_yutus' ? gemiAlfa * (0.85 + 0.15 * Math.sin(zaman * 18)) : gemiAlfa;
+          ctx.filter = filtre;
+          ctx.drawImage(img, -gw * 0.5, -gh * 0.5, gw, gh);
+          ctx.restore();
+        }
+      }
+
+      // Batış su çizgisi beyaz köpük kuşağı
+      if (batK > 0.04 && batK < 0.96) {
+        const kpAl = Math.sin(batK * Math.PI) * 0.68;
+        ctx.save();
+        ctx.strokeStyle = id === 'hayalet_yutus'
+          ? `rgba(110,255,215,${kpAl.toFixed(3)})`
+          : `rgba(225,252,255,${kpAl.toFixed(3)})`;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, suY + 6, 68 * (1 - batK * 0.25), 14, 0, 0, 6.28);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 7b. Devrilen Kırık Direk (Seçenek 6 — Pruva Şahlanması)
+    if (this.direkDevrilme) {
+      const dk = (this.t - this.direkDevrilme.basT) / this.direkDevrilme.sure;
+      if (dk > 0 && dk < 1.35) {
+        const k = Math.min(1, dk);
+        const e = k * k;
+        const aci = -0.15 - e * 1.48;
+        const al = dk > 1 ? Math.max(0, 1 - (dk - 1) / 0.35) : 1;
+        ctx.save();
+        ctx.translate(this.direkDevrilme.x, this.direkDevrilme.y + batEase * 24);
+        ctx.rotate(aci);
+        ctx.globalAlpha = al;
+        ctx.strokeStyle = '#4e2f18';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -82); ctx.stroke();
+        // Kırık seren + yırtık yelken şeridi
+        ctx.strokeStyle = '#6c4424'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-22, -52); ctx.lineTo(22, -52); ctx.stroke();
+        ctx.fillStyle = 'rgba(232,220,195,0.62)';
+        ctx.beginPath(); ctx.moveTo(-20, -52); ctx.lineTo(18, -52); ctx.lineTo(10, -24); ctx.lineTo(-14, -30); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 8. Fokurdayan Su Altı Hava Kabarcıkları
+    for (const kb of this.kabarciklar) {
+      const k = kb.t / kb.L;
+      const al = Math.sin(k * Math.PI) * 0.85;
+      ctx.save();
+      ctx.strokeStyle = `rgba(225,252,255,${al.toFixed(3)})`;
+      ctx.fillStyle = `rgba(225,252,255,${(al * 0.35).toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(kb.x, kb.y, kb.r * (0.6 + k * 0.9), kb.r * 0.45 * (0.6 + k * 0.9), 0, 0, 6.28);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9. Tüm Parçacıklar
+    for (const p of this.parcaciklar) {
+      const k = p.t / p.L;
+      const al = p.a * (1 - k * k);
+      const s = p.s1 + (p.s2 - p.s1) * (1 - Math.pow(1 - k, 1.7));
+      ctx.save();
+      if (p.add) ctx.globalCompositeOperation = 'lighter';
+
+      if (p.tip === 'parlama') {
+        const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, s);
+        g.addColorStop(0, p.c1);
+        g.addColorStop(0.42, p.c2);
+        g.addColorStop(1, 'rgba(255,180,60,0)');
+        ctx.globalAlpha = al;
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, s, 0, 6.28); ctx.fill();
+      } else if (p.tip === 'alev' || p.tip === 'duman' || p.tip === 'su') {
+        const g = ctx.createRadialGradient(p.x, p.y, s * 0.08, p.x, p.y, s);
+        g.addColorStop(0, k < 0.4 ? p.c1 : p.c2);
+        g.addColorStop(0.55, p.c2);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = al * (p.tip === 'duman' ? Math.sin(k * Math.PI) * 1.1 : 1);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(p.x, p.y, s, 0, 6.28); ctx.fill();
+      } else if (p.tip === 'tahta') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.min(1, al * 1.25);
+        ctx.fillStyle = k < 0.35 ? p.c1 : p.c2;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      } else if (p.tip === 'fici') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.min(1, al * 1.25);
+        ctx.fillStyle = p.c1;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.strokeStyle = '#1b1008'; ctx.lineWidth = 1.2;
+        ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      } else if (p.tip === 'kivilcim') {
+        ctx.globalAlpha = al;
+        ctx.strokeStyle = k < 0.42 ? p.c1 : p.c2;
+        ctx.lineWidth = Math.max(1.1, s);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 0.036, p.y - p.vy * 0.036);
+        ctx.stroke();
+      } else if (p.tip === 'kul') {
+        ctx.globalAlpha = al * (0.65 + 0.35 * Math.sin(zaman * 22 + p.x));
+        ctx.fillStyle = k < 0.5 ? p.c1 : p.c2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, s), 0, 6.28); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 10. Anamorfik Sinematik Lens Parlaması (Hit-Stop / Büyük Patlama Anı!)
+    if (this.flare > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const flAl = Math.min(1, this.flare);
+      const lg = ctx.createLinearGradient(cx - w * 0.46, cy, cx + w * 0.46, cy);
+      lg.addColorStop(0, 'rgba(255,220,120,0)');
+      lg.addColorStop(0.5, this.flareRenk);
+      lg.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.globalAlpha = flAl * 0.72;
+      ctx.fillStyle = lg;
+      ctx.fillRect(cx - w * 0.46, cy - 3.5 * flAl, w * 0.92, 7 * flAl);
+      // Kısa ekran parıltısı
+      ctx.globalAlpha = flAl * 0.16;
+      ctx.fillStyle = this.flareRenk;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // 11. İnce Sinematik Vignette
+    const vg = ctx.createRadialGradient(cx, h * 0.5, w * 0.28, cx, h * 0.5, w * 0.68);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(2,6,10,0.48)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.restore();
+  }
+}
+
+// ================= KARTLARI KUR =================
+const grid = document.getElementById('grid');
+const sahneler = [];
+
+SECENEKLER.forEach((cfg, idx) => {
+  const kart = document.createElement('div');
+  kart.className = 'kart' + (cfg.onerilen ? ' onerilen' : '');
+  kart.innerHTML = `
+    <div class="kart-ust">
+      <div class="kart-baslik">
+        <span class="rozet">${cfg.rozet}</span>
+        <b>${cfg.ad}</b>
+      </div>
+      <div class="kart-butonlar">
+        <button type="button" class="oynat-btn">▶ Oynat</button>
+        <button type="button" class="sinema-btn">⛶ Büyük Sinema</button>
+      </div>
+    </div>
+    <div class="sahne">
+      <canvas></canvas>
+      <span class="etiket-ust-sol">${cfg.etiket}</span>
+      <span class="etiket-alt-sol">Hazır</span>
+      <span class="etiket-alt-sag">0.00 sn</span>
+    </div>
+    <div class="kart-not">
+      <div>${cfg.not}</div>
+      <div class="asama-satir">🎬 ${cfg.asamalar}</div>
+    </div>
+  `;
+  grid.appendChild(kart);
+
+  const sahneEl = kart.querySelector('.sahne');
+  const canvas = kart.querySelector('canvas');
+  const s = new SinematikBatmaSahnesi(cfg, canvas, sahneEl, {
+    asama: kart.querySelector('.etiket-alt-sol'),
+    zaman: kart.querySelector('.etiket-alt-sag')
+  });
+  sahneler.push(s);
+
+  const tetik = () => s.baslat(true);
+  kart.querySelector('.oynat-btn').addEventListener('click', (e) => { e.stopPropagation(); tetik(); });
+  sahneEl.addEventListener('click', tetik);
+  kart.querySelector('.sinema-btn').addEventListener('click', (e) => { e.stopPropagation(); modalAc(idx); });
+});
+
+window.addEventListener('resize', () => {
+  sahneler.forEach(s => s.boyutlandir());
+  if (modalSahne) modalSahne.boyutlandir();
+});
+
+// ================= BÜYÜK SİNEMA MODAL =================
+const modalEl = document.getElementById('modal');
+const mCanvas = document.getElementById('m-canvas');
+const mSahneEl = document.getElementById('m-sahne');
+let modalIdx = -1;
+let modalSahne = null;
+
+function modalAc(idx) {
+  modalIdx = (idx + SECENEKLER.length) % SECENEKLER.length;
+  const cfg = SECENEKLER[modalIdx];
+  document.getElementById('m-rozet').textContent = cfg.rozet;
+  document.getElementById('m-baslik').textContent = cfg.ad;
+  document.getElementById('m-etiket').textContent = cfg.etiket;
+  document.getElementById('m-not').innerHTML = `${cfg.not} <div class="asama-satir" style="margin-top:4px">🎬 ${cfg.asamalar}</div>`;
+  modalEl.classList.add('acik');
+  modalSahne = new SinematikBatmaSahnesi(cfg, mCanvas, mSahneEl, {
+    asama: document.getElementById('m-asama'),
+    zaman: document.getElementById('m-zaman')
+  });
+  modalSahne.boyutlandir();
+  modalSahne.baslat(true);
+}
+function modalKapat() {
+  modalEl.classList.remove('acik');
+  modalSahne = null;
+}
+document.getElementById('m-tekrar').addEventListener('click', () => modalSahne?.baslat(true));
+mSahneEl.addEventListener('click', () => modalSahne?.baslat(true));
+document.getElementById('m-onceki').addEventListener('click', () => modalAc(modalIdx - 1));
+document.getElementById('m-sonraki').addEventListener('click', () => modalAc(modalIdx + 1));
+document.getElementById('m-kapat').addEventListener('click', modalKapat);
+modalEl.addEventListener('click', (e) => { if (e.target === modalEl) modalKapat(); });
+window.addEventListener('keydown', (e) => {
+  if (!modalEl.classList.contains('acik')) return;
+  if (e.key === 'Escape') modalKapat();
+  else if (e.key === 'ArrowRight') modalAc(modalIdx + 1);
+  else if (e.key === 'ArrowLeft') modalAc(modalIdx - 1);
+  else if (e.key === ' ') { e.preventDefault(); modalSahne?.baslat(true); }
+});
+
+// ================= ÜST KONTROLLER =================
+let turZamanlayicilar = [];
+function turTemizle() { turZamanlayicilar.forEach(clearTimeout); turZamanlayicilar = []; }
+
+document.getElementById('btn-hepsi').addEventListener('click', () => {
+  turTemizle();
+  patlamaSesiCal('hukumdar_kiyamet');
+  sahneler.forEach(s => s.baslat(false));
+});
+
+document.getElementById('btn-sira').addEventListener('click', () => {
+  turTemizle();
+  sahneler.forEach((s, i) => {
+    const id = setTimeout(() => {
+      s.container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      s.baslat(true);
+    }, i * 1650);
+    turZamanlayicilar.push(id);
+  });
+});
+
+const btnHiz = document.getElementById('btn-hiz');
+btnHiz.addEventListener('click', () => {
+  hizIdx = (hizIdx + 1) % HIZLAR.length;
+  hizCarpani = HIZLAR[hizIdx].val;
+  btnHiz.textContent = HIZLAR[hizIdx].txt;
+  btnHiz.classList.toggle('aktif', hizIdx !== 0);
+});
+
+document.getElementById('sel-gemi').addEventListener('change', (e) => {
+  seciliGemi = e.target.value;
+  sahneler.forEach(s => s.baslat(false));
+  if (modalSahne) modalSahne.baslat(false);
+});
+
+const btnDongu = document.getElementById('btn-dongu');
+btnDongu.addEventListener('click', () => {
+  donguAcik = !donguAcik;
+  btnDongu.classList.toggle('aktif', donguAcik);
+  btnDongu.textContent = `🔁 Otomatik Tekrar: ${donguAcik ? 'Açık' : 'Kapalı'}`;
+});
+
+const btnSes = document.getElementById('btn-ses');
+btnSes.addEventListener('click', () => {
+  sesAcik = !sesAcik;
+  btnSes.classList.toggle('aktif', sesAcik);
+  btnSes.textContent = `🔊 Ses: ${sesAcik ? 'Açık' : 'Kapalı'}`;
+});
+
+// İlk açılışta hepsini dalga dalga başlat
+setTimeout(() => {
+  sahneler.forEach((s, i) => setTimeout(() => s.baslat(false), i * 110));
+}, 140);
+
+let son = performance.now();
+function dongu(simdi) {
+  const dt = Math.min(0.05, (simdi - son) / 1000);
+  son = simdi;
+  const zaman = simdi / 1000;
+  if (modalSahne) {
+    modalSahne.guncelle(dt, zaman);
+  } else {
+    for (const s of sahneler) s.guncelle(dt, zaman);
+  }
+  requestAnimationFrame(dongu);
+}
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>

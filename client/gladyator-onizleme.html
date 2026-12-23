@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gladyatör · Taslak Önizleme</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1319;color:#eef3f8;font:13px -apple-system,BlinkMacSystemFont,sans-serif}
+body{display:flex;flex-direction:column}
+#ust{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;padding:8px 14px;background:#151a21;border-bottom:1px solid #8a6a48}
+h1{font:700 15px Georgia,serif;margin:0}
+.grup{display:flex;flex-wrap:wrap;gap:4px}
+button{font:inherit;color:#e5edf5;background:#222933;border:1px solid #586a7e;border-radius:4px;padding:4px 9px;cursor:pointer}
+button.aktif{background:#6b2a22;border-color:#e0b080;color:#fff}
+#sahne{flex:1;min-height:0;position:relative;overflow:hidden;cursor:grab}
+.et{position:absolute;top:10px;padding:6px 10px;border-radius:5px;background:rgba(12,16,22,.86);pointer-events:none}
+</style></head><body>
+<div id="ust"><h1>Gladyatör · Taslak</h1><div class="grup" id="secim"></div><div class="grup" id="aci"></div><div class="grup" id="mod"></div></div>
+<div id="sahne"></div>
+<script type="module" src="./src/gladyatorOnizleme.js"></script>
+</body></html>

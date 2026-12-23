@@ -1,0 +1,24 @@
+# 52 · Atış ve Batma Efektleri / Animasyonları
+**Bağlı paketler:** 23 (gülle türleri), 61 (atış/batış sesleri), 03 (havuzlar), 20 (hasar yazısı değerleri), 60 (hasar yazısı/HUD dili)
+
+## Kod haritası
+| Yer | Ne |
+|---|---|
+| `client/src/render/gulleHavuz.js` | Zero-GC 120 gülle havuzu + InstancedMesh (3 draw call); `kritikSans` vb. alanlar gülle nesnesinde taşınır |
+| `client/src/render/namlular.js` | Gerçek namlu uçları — alev, duman, gülle ve fitil buradan çıkar |
+| `client/src/render/efektler.js` (`fx`) | `namlu`, `fitil`, `patlama`, `sicrama`, `yangin`, `kritik`, `kalkanKivilcim`, `gemiPatlamasi`, `gemiDogus`, `gulleIzi`, `yaz` (hasar yazısı), `canCubugu`, `kalkanBalonu` |
+| `client/src/main.js` → `gulleEkle`, `ekFlashEkle`, `bordaAtesi`, `salvoYazi`, `topluHasarEkle`, `salvoHasarBas`, `salvoBitti`, `hasarEkrana`, `vurusCross`, `odulEkrana`, `batti` | Atış akışı, toplu hasar yazısı, vuruş işareti, batış sahnesi |
+| `client/src/render/kameraSinematik.js` | Sinematik kamera (`docs/SINEMATIK_AKICILIK.md`) |
+| `client/src/render/isaretler.js` | Nişan yayı (yarım menzilde kor turuncusu), menzil çemberi, gemi halkaları |
+| `client/src/render/yaratiklar.js` → `zipkinEfektKur`, `ficiYap` | Zıpkın halatı, mayın |
+| Önizleme | `client/batma-onizleme.html`, `batma-sinematik-onizleme.html`, `batis-aaa-onizleme.html`, `kritik-zincir-onizleme.html`, `hasar-altbar-onizleme.html`, `odul-onizleme.html`, `public/efekt-secim.html` |
+
+## Kurallar (V1'den)
+- Salvo başı görsel mermi sayısı havuz güvenliği için max `8`; toplam hasar %100 korunur (bkz. 20, 22).
+- Batan geminin havadaki mermileri ve yanması anında silinir (`mermiVeYanmaTemizle`) — görsel de buna uymalı (bkz. 20).
+- NPC batınca ödül görünümü (barut dumanı halesi + Deri Altın Kesesi, `3.45 sn`) → 61.
+- Yarım menzilde nişan yayı kor turuncusu yanar (bkz. 20).
+
+## Kalıcı kullanıcı tercihi (hafızadan)
+- Top atış geri dönüş noktaları: etiketler V1 `589edf4`, V2 `8b6e499`; arka arkaya atış ritmi korunacak.
+- Kamera: orijinal direkt kamera takibi (`takipYayAktif: false`) — izinsiz değiştirilmez (commit `ea43b4b`).

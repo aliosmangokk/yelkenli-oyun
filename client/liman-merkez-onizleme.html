@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liman Merkezi — Önizleme (Seçenek A / B)</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --yazi:#f0e4cc; --soluk:#b8a88c; --altin:#ffe4a0; --cerceve:rgba(184,146,78,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#070c10;color:var(--yazi);font:500 13px/1.45 var(--ui);overflow:hidden}
+
+  /* Test çubuğu (yalnız önizleme için) */
+  .test-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:10px;align-items:center;justify-content:center;
+    padding:7px 12px;background:rgba(10,8,6,.92);border-bottom:1px solid var(--cerceve);font:600 12px/1 var(--ui)}
+  .test-bar b{font:700 13px/1 var(--v1-serif);color:var(--altin);margin-right:6px}
+  .tbtn{padding:6px 11px;border-radius:3px;border:1px solid #6e593d;background:#1b150f;color:#cbb68f;cursor:pointer;font:700 12px/1 var(--ui)}
+  .tbtn.aktif{background:#4d3a22;color:#ffe4a8;border-color:#e5c57e}
+  .test-not{color:#8f826c;font-weight:500;margin-left:8px}
+
+  /* Liman sahnesi */
+  .sahne{position:absolute;inset:48px 0 0 0;overflow:hidden;background:#0b2630}
+  .sahne-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#14566a 0%,#0b2f3c 55%,#061a22 100%)}
+  .ada{position:absolute;left:50%;top:50%;width:min(96vw,1500px);aspect-ratio:3765/1574;transform:translate(-50%,-52%)}
+  .ada img{width:100%;height:100%;display:block;filter:saturate(1.05)}
+  .sahne.b-modu .ada img{filter:blur(3px) brightness(.55) saturate(.9)}
+
+  /* Üst başlık */
+  .baslik{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;z-index:5;pointer-events:none}
+  .baslik h1{margin:0;font:700 24px/1.1 var(--v1-serif);color:var(--altin);text-shadow:0 2px 10px #000}
+  .baslik p{margin:4px 0 0;color:#d8c8a8;font:500 13px/1.2 var(--ui);text-shadow:0 1px 6px #000}
+
+  /* Seçenek A: bina noktaları */
+  .nokta{position:absolute;transform:translate(-50%,-50%);z-index:6;cursor:pointer;background:none;border:0;padding:0}
+  .nokta .halka{display:block;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,228,160,.85);
+    background:radial-gradient(circle,rgba(255,214,120,.28),rgba(255,214,120,.04) 70%);box-shadow:0 0 0 0 rgba(255,214,120,.5);
+    animation:nefes 2.4s ease-in-out infinite;display:grid;place-items:center;font-size:20px}
+  @keyframes nefes{50%{box-shadow:0 0 0 10px rgba(255,214,120,0)}}
+  .nokta .etiket{position:absolute;left:50%;top:52px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:3px;
+    background:linear-gradient(180deg,rgba(38,28,18,.95),rgba(16,12,8,.96));border:1px solid var(--cerceve);
+    font:700 13px/1 var(--v1-serif);color:var(--altin);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .nokta .etiket small{display:block;margin-top:3px;font:500 11px/1 var(--ui);color:var(--soluk)}
+  .nokta:hover .halka{transform:scale(1.12);border-color:#fff;background:radial-gradient(circle,rgba(255,226,150,.55),rgba(255,214,120,.08) 70%)}
+  .nokta:hover .etiket{border-color:#ffe4a0;color:#fff}
+  .nokta.kilitli{cursor:not-allowed;filter:grayscale(1) brightness(.7)}
+  .nokta.kilitli .halka{animation:none;border-style:dashed}
+
+  /* Seçenek B: karakter kartları */
+  .kartlar{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;
+    width:min(1100px,94vw);z-index:6}
+  .kart{position:relative;cursor:pointer;border-radius:6px;overflow:hidden;border:1.5px solid var(--cerceve);
+    background:linear-gradient(180deg,#2a2016,#120d09);transition:transform .15s,border-color .15s,box-shadow .15s;padding:0;color:inherit;text-align:center}
+  .kart:hover{transform:translateY(-8px);border-color:#ffe4a0;box-shadow:0 12px 26px rgba(0,0,0,.65),0 0 18px rgba(255,214,120,.25)}
+  .kart .portre{aspect-ratio:3/4;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2c1c,#120d09 75%)}
+  .kart .portre img{width:100%;height:100%;object-fit:cover}
+  .kart .portre svg{width:62%;opacity:.85}
+  .kart .ad{padding:8px 6px 2px;font:700 14px/1.1 var(--v1-serif);color:var(--altin)}
+  .kart .is{padding:0 6px 10px;font:500 11.5px/1.25 var(--ui);color:var(--soluk)}
+  .kart.kilitli{cursor:not-allowed;filter:grayscale(1) brightness(.6)}
+  .kart.kilitli:hover{transform:none;box-shadow:none;border-color:var(--cerceve)}
+  .kilit-rozet{position:absolute;top:8px;right:8px;padding:3px 7px;border-radius:3px;background:rgba(0,0,0,.75);border:1px solid #8a7656;font:700 11px/1 var(--ui);color:#e8d6b0}
+
+  /* Alt çubuk: denize açıl */
+  .alt{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;z-index:7}
+  .aks{padding:11px 22px;border-radius:4px;border:1.5px solid #e5c57e;background:linear-gradient(180deg,#5b4328,#2d2214);
+    color:#ffe4a8;font:700 14px/1 var(--v1-serif);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+  .aks:hover{filter:brightness(1.15)}
+
+  /* NPC paneli */
+  .perde{position:absolute;inset:0;background:rgba(3,6,8,.55);z-index:20;display:none}
+  .perde.acik{display:block}
+  .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(940px,94vw);min-height:440px;z-index:21;display:none;
+    border:1.5px solid var(--cerceve);border-radius:6px;background:linear-gradient(180deg,#221a12,#100c08);box-shadow:0 24px 60px rgba(0,0,0,.75)}
+  .panel.acik{display:block}
+  .panel-ust{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid rgba(184,146,78,.3)}
+  .panel-ust .mini{width:64px;height:64px;border-radius:4px;border:1.5px solid var(--cerceve);overflow:hidden;background:#140f0a;display:grid;place-items:center}
+  .panel-ust .mini img{width:100%;height:100%;object-fit:cover}
+  .panel-ust .mini svg{width:70%}
+  .yol{font:500 12px/1 var(--ui);color:var(--soluk);margin-bottom:5px}
+  .panel-ust h2{margin:0;font:700 20px/1.1 var(--v1-serif);color:var(--altin)}
+  .panel-ust .soz{margin-top:4px;color:#d9c9a8;font:italic 500 13px/1.3 var(--v1-serif)}
+  .geri{margin-left:auto;padding:9px 14px;border-radius:3px;border:1px solid #8a7656;background:#1d160f;color:#f0dcae;font:700 13px/1 var(--ui);cursor:pointer}
+  .geri:hover{border-color:#ffe4a0;color:#fff}
+  .sekmeler{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:12px 16px 0}
+  .sekme{padding:9px 6px;border:1.5px solid #6e593d;background:linear-gradient(180deg,#241d16,#130f0c);color:#cbb68f;font:700 12px/1 var(--v1-serif);
+    text-transform:uppercase;letter-spacing:.5px;cursor:pointer;border-radius:2px}
+  .sekme.aktif{background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e}
+  .icerik{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .esya{border:1px solid rgba(184,146,78,.4);border-radius:4px;background:#17110b;padding:12px}
+  .esya b{display:block;font:700 14px/1.2 var(--v1-serif);color:var(--altin);margin-bottom:4px}
+  .esya span{color:var(--soluk);font-size:12px}
+  .esya .al{margin-top:10px;width:100%;padding:8px;border:1px solid #c9a35c;border-radius:3px;background:#3d2d18;color:#ffe4a8;font:700 12px/1 var(--ui)}
+  .panel-not{padding:0 16px 16px;color:#8f826c;font-size:12px}
+
+  .ipucu-kutu{position:absolute;left:16px;top:14px;z-index:7;max-width:330px;padding:10px 12px;border-radius:4px;
+    background:rgba(16,12,8,.9);border:1px solid var(--cerceve);color:#d8c8a8;font-size:12px}
+  .ipucu-kutu b{color:var(--altin)}
+</style>
+</head>
+<body>
+<div class="test-bar">
+  <b>Liman Merkezi Önizleme</b>
+  <button class="tbtn aktif" data-mod="a">Seçenek A · Liman Haritası</button>
+  <button class="tbtn" data-mod="b">Seçenek B · Karakter Meydanı</button>
+  <span class="test-not">Oyuncu seviyesi:</span>
+  <button class="tbtn" data-sv="1">Sv.1</button>
+  <button class="tbtn aktif" data-sv="5">Sv.5</button>
+  <button class="tbtn" data-sv="10">Sv.10</button>
+  <span class="test-not">Karakter portreleri yer tutucu · son hali Google Flow ile çizilecek</span>
+</div>
+
+<div class="sahne" id="sahne">
+  <div class="sahne-bg"></div>
+  <div class="ada" id="ada">
+    <img src="/unutulmuslar/flow4k/flow_l_kita.webp" alt="Başkent Limanı">
+  </div>
+  <div class="baslik">
+    <h1>Başkent Tersanesi Limanı</h1>
+    <p id="alt-baslik">Kiminle konuşmak istersin? Bir binaya tıkla.</p>
+  </div>
+  <div id="noktalar"></div>
+  <div class="kartlar" id="kartlar" hidden></div>
+  <div class="ipucu-kutu" id="ipucu"></div>
+  <div class="alt"><button class="aks">⛵ Denize Açıl</button></div>
+
+  <div class="perde" id="perde"></div>
+  <div class="panel" id="panel">
+    <div class="panel-ust">
+      <div class="mini" id="p-portre"></div>
+      <div>
+        <div class="yol" id="p-yol">Liman › Demirci</div>
+        <h2 id="p-ad">Demirci</h2>
+        <div class="soz" id="p-soz"></div>
+      </div>
+      <button class="geri" id="geri">← Limana Dön</button>
+    </div>
+    <div class="sekmeler" id="p-sekmeler"></div>
+    <div class="icerik" id="p-icerik"></div>
+    <div class="panel-not" id="p-not"></div>
+  </div>
+</div>
+
+<script>
+const SIL = renk => `<svg viewBox="0 0 64 80" fill="none"><circle cx="32" cy="22" r="12" fill="${renk}"/><path d="M10 78c0-16 10-28 22-28s22 12 22 28" fill="${renk}"/><path d="M18 16c4-8 24-8 28 0l-2 3H20z" fill="${renk}" opacity=".8"/></svg>`;
+// Konumlar limandaki gerçek binalara göre (görsel yüzdesi)
+const NPC = [
+  { id:'tersane', ad:'Tersaneci Usta', ikon:'⚓', is:'Gemiler · Güverteler', x:43, y:58, sv:1, renk:'#8a6a44',
+    soz:'"Gövdeni güçlendir, yeni gemi al — denizde seni bu tahtalar taşır."',
+    sekmeler:['Gemiler','Güverteler'], esya:[['Hızlı Korvet','265 Can · 16 Top'],['Savaş Kalyonu','410 Can · 24 Top'],['Elit Gemi','560 Can · 32 Top']] },
+  { id:'demirci', ad:'Demirci', ikon:'🔨', is:'Top Satın Al · Top Yükselt', x:64, y:69, sv:1, renk:'#7a4a2c',
+    soz:'"Top al, örsüme getir — bir sonraki seviyeye ben dövüp çıkarırım."',
+    sekmeler:['Top Satın Al','Top Yükselt'], esya:[['Demir Top','350 Altın · 70 m'],['Altın Top','1.400 Altın · 90 m'],['İnci Top','800 İnci · 130 m']] },
+  { id:'tuccar', ad:'Tüccar', ikon:'⚖', is:'Gülle · Barut · Mayın', x:56, y:43, sv:1, renk:'#6a5a2a',
+    soz:'"Cephanesiz kaptan, rüzgârsız yelken gibidir."',
+    sekmeler:['Cephane'], esya:[['Demir Gülle','×1.000 · 2.000 Altın'],['Kara Barut','×1.000 · 2.500 Altın'],['Deniz Mayını','×10 · 240 Altın']] },
+  { id:'amiral', ad:'Amiral Rodrigo', ikon:'📜', is:'Görevler', x:54.5, y:20, sv:1, portre:'/yemin-ikon/amiral_rodrigo.webp',
+    soz:'"Denizler seni bekliyor kaptan. Önce şu işi halledelim."',
+    sekmeler:['Aktif Görev','Tamamlananlar'], esya:[['Kara Lotus Gözcüsü','1 gemi batır · 120 Altın'],['Kızılbaş Akıncısı','2 gemi batır · 300 Altın'],['Sancak Gemisi','Harita parçası']] },
+  { id:'depo', ad:'Depocu', ikon:'🎒', is:'Envanter · Takım', x:23, y:72, sv:1, renk:'#4a5a5a',
+    soz:'"Ne getirdiysen burada; toplarını bordana ben yerleştiririm."',
+    sekmeler:['Toplar','Yelkenler','Gülleler'], esya:[['Sol Borda','8 / 16 top'],['Sağ Borda','8 / 16 top'],['Çanta','12 top']] },
+  { id:'yelkenci', ad:'Yelkenci', ikon:'⛵', is:'Elit Yelkenler', x:70, y:31, sv:5, renk:'#2f5a6a',
+    soz:'"İyi bir yelken, kötü bir rüzgârı bile yener."',
+    sekmeler:['Elit Yelkenler'], esya:[['1. Seviye Yelken','Hız +%10'],['2. Seviye Yelken','Hız +%12'],['3. Seviye Yelken','Hız +%14']] },
+  { id:'koy', ad:'Gizli Koy Loncası', ikon:'☠', is:'Kral Katili Sikkesi · PvP', x:30, y:38, sv:10, renk:'#5a2a2a',
+    soz:'"Burada sadece kanla kazanılan sikke geçer."',
+    sekmeler:['Karaborsa','Sıralama'], esya:[['Perçin Kiti','12 Sikke'],['PvP Sıralaması','Haftalık'],['Kral Katili','Lider avı']] },
+];
+let mod='a', sv=5;
+const $=s=>document.querySelector(s);
+const portreHTML=n=>n.portre?`<img src="${n.portre}" alt="${n.ad}">`:SIL(n.renk||'#6a5a3a');
+
+function ciz(){
+  const sahne=$('#sahne'), noktalar=$('#noktalar'), kartlar=$('#kartlar');
+  sahne.classList.toggle('b-modu', mod==='b');
+  $('#alt-baslik').textContent = mod==='a' ? 'Kiminle konuşmak istersin? Bir binaya tıkla.' : 'Limandakiler seni bekliyor. Bir kişiye tıkla.';
+  noktalar.innerHTML=''; kartlar.hidden = mod!=='b';
+  if(mod==='a'){
+    const ada=$('#ada').getBoundingClientRect(), s=sahne.getBoundingClientRect();
+    NPC.forEach(n=>{
+      const kilit=sv<n.sv;
+      const b=document.createElement('button'); b.className='nokta'+(kilit?' kilitli':'');
+      b.style.left=(ada.left-s.left+ada.width*n.x/100)+'px'; b.style.top=(ada.top-s.top+ada.height*n.y/100)+'px';
+      b.innerHTML=`<span class="halka">${kilit?'🔒':n.ikon}</span><span class="etiket">${n.ad}<small>${kilit?n.sv+'. seviyede açılır':n.is}</small></span>`;
+      if(!kilit) b.onclick=()=>panelAc(n);
+      noktalar.appendChild(b);
+    });
+  } else {
+    kartlar.innerHTML=NPC.slice(0,6).map(n=>{
+      const kilit=sv<n.sv;
+      return `<button class="kart${kilit?' kilitli':''}" data-id="${n.id}">
+        ${kilit?`<span class="kilit-rozet">🔒 Sv.${n.sv}</span>`:''}
+        <div class="portre">${portreHTML(n)}</div><div class="ad">${n.ad}</div><div class="is">${kilit?n.sv+'. seviyede açılır':n.is}</div></button>`;
+    }).join('');
+    kartlar.querySelectorAll('.kart').forEach(k=>{const n=NPC.find(x=>x.id===k.dataset.id); if(sv>=n.sv) k.onclick=()=>panelAc(n);});
+  }
+  const acik=NPC.filter(n=>sv>=n.sv).length;
+  $('#ipucu').innerHTML = `<b>Adım adım:</b> Sv.${sv} kaptan için limanda <b>${acik}</b> kişi açık. Yeni kişiler seviye atladıkça kapısını açar; her biri tek bir işe bakar.`;
+}
+function panelAc(n){
+  $('#p-portre').innerHTML=portreHTML(n); $('#p-yol').textContent='Liman › '+n.ad; $('#p-ad').textContent=n.ad; $('#p-soz').textContent=n.soz;
+  $('#p-sekmeler').innerHTML=n.sekmeler.map((s,i)=>`<button class="sekme${i?'':' aktif'}">${s}</button>`).join('');
+  $('#p-sekmeler').querySelectorAll('.sekme').forEach(b=>b.onclick=()=>{$('#p-sekmeler').querySelectorAll('.sekme').forEach(x=>x.classList.toggle('aktif',x===b));});
+  $('#p-icerik').innerHTML=n.esya.map(e=>`<div class="esya"><b>${e[0]}</b><span>${e[1]}</span><button class="al">Seç</button></div>`).join('');
+  $('#p-not').textContent='Önizleme: içerik örnektir; gerçek satın alma/yükseltme ekranları buraya taşınır.';
+  $('#perde').classList.add('acik'); $('#panel').classList.add('acik');
+}
+function kapat(){ $('#perde').classList.remove('acik'); $('#panel').classList.remove('acik'); }
+$('#geri').onclick=kapat; $('#perde').onclick=kapat;
+addEventListener('keydown',e=>{ if(e.key==='Escape') kapat(); });
+document.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{mod=b.dataset.mod; document.querySelectorAll('[data-mod]').forEach(x=>x.classList.toggle('aktif',x===b)); kapat(); ciz();});
+document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{sv=+b.dataset.sv; document.querySelectorAll('[data-sv]').forEach(x=>x.classList.toggle('aktif',x===b)); ciz();});
+addEventListener('resize',ciz);
+$('#ada img').addEventListener('load',ciz); ciz();
+</script>
+</body>
+</html>

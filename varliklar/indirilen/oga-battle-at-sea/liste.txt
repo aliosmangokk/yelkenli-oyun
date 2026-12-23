@@ -1,0 +1,12 @@
+https://opengameart.org/sites/default/files/cannon_fire_1.ogg
+https://opengameart.org/sites/default/files/cannon_hit_1.ogg
+https://opengameart.org/sites/default/files/cannon_hit_cannon_1.ogg
+https://opengameart.org/sites/default/files/cannon_hit_ship_short.ogg
+https://opengameart.org/sites/default/files/cannon_hit_wall_1.ogg
+https://opengameart.org/sites/default/files/cannon_hit_wall_no_splash.ogg
+https://opengameart.org/sites/default/files/cannon_miss_1.ogg
+https://opengameart.org/sites/default/files/ship_destroyed_1.ogg
+https://opengameart.org/sites/default/files/ship_destroyed_short.ogg
+https://opengameart.org/sites/default/files/ship_fx_preview.ogg
+https://opengameart.org/sites/default/files/ship_ram_ship_1.ogg
+https://opengameart.org/sites/default/files/ship_ram_ship_shortened.ogg

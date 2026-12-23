@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Görkemli Boss Can Barı V2 (C1–C3) — Önizleme</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:24px 28px 54px;background:#090807;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(42,88,118,.22),transparent 58%);
+  }
+  header{
+    max-width:1280px;margin:0 auto 22px;padding-bottom:14px;
+    border-bottom:1.5px solid rgba(130,200,224,.35);
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 22px/1.15 var(--v1-serif);color:#e4f8ff;letter-spacing:.3px}
+  .alt{color:#a8c4d4;font-size:12.5px}
+  .stack{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+
+  .kart{
+    border-radius:8px;overflow:hidden;
+    background:linear-gradient(180deg,#161c22,#0b0f13);
+    border:1.5px solid rgba(130,200,224,.45);box-shadow:0 16px 40px rgba(0,0,0,.85);
+  }
+  .kart-ust{
+    padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:linear-gradient(180deg,rgba(24,38,48,.96),rgba(11,18,24,.98));
+    border-bottom:1px solid rgba(130,200,224,.3);
+  }
+  .kart-ust b{font:700 15px/1.15 var(--v1-serif);color:#ffe4a0}
+  .kart-ust small{color:#a8c4d4;font-size:12px}
+
+  .ikili{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#081016}
+  @media (max-width:920px){.ikili{grid-template-columns:1fr}}
+  .sahne{position:relative;height:330px;overflow:hidden;background:#091720}
+  .sahne img.gemi{width:100%;height:100%;object-fit:cover;object-position:center 58%;display:block;filter:brightness(.93) contrast(1.05)}
+  .bar-alan{position:absolute;left:50%;top:18px;transform:translateX(-50%);pointer-events:none;z-index:4}
+
+  /* =====================================================================
+     C1 · İMPARATORLUK BUZUL ZIRHI & ÇİFT KANATLI KALKAN (Görkemli Oymalı)
+     ===================================================================== */
+  .c1{
+    position:relative;width:368px;padding:10px 22px 11px 58px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 14px,rgba(0,0,0,.12) 14px 16px),
+      linear-gradient(180deg,#23313d 0%,#131b22 52%,#0a0e12 100%);
+    border:2px solid #8ad4ec;border-radius:4px;
+    box-shadow:
+      inset 0 1px 0 rgba(220,250,255,.55),
+      inset 0 -2px 5px rgba(0,0,0,.85),
+      0 0 0 2.5px #070b0e,
+      0 0 0 4px rgba(176,136,68,.55),
+      0 0 28px rgba(96,210,255,.32),
+      0 12px 28px rgba(0,0,0,.92);
+  }
+  .c1.koyu{border-color:#d8b062;box-shadow:inset 0 1px 0 rgba(255,236,182,.5),inset 0 -2px 5px rgba(0,0,0,.85),0 0 0 2.5px #070b0e,0 0 0 4px rgba(130,200,224,.45),0 0 30px rgba(240,185,80,.28),0 12px 28px rgba(0,0,0,.95)}
+  .c1 .kanat{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:52px;pointer-events:none}
+  .c1 .kanat.sol{left:-26px}.c1 .kanat.sag{right:-26px;transform:translateY(-50%) scaleX(-1)}
+  .c1 .taç-kemer{
+    position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+    padding:2px 12px;border-radius:3px;
+    background:linear-gradient(180deg,#3a2714,#1a1109);
+    border:1.5px solid #e6be6c;color:#ffe6a2;
+    font:800 9.5px/1 var(--ui);letter-spacing:1.2px;text-transform:uppercase;
+    box-shadow:0 3px 10px rgba(0,0,0,.9);white-space:nowrap;
+  }
+  .c1 .arma{
+    position:absolute;left:-14px;top:50%;transform:translateY(-50%);
+    width:56px;height:56px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 5px 12px rgba(0,0,0,.95));
+  }
+  .c1 .ust{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;margin-top:2px}
+  .c1 .ad{font:700 14px/1.1 var(--v1-serif);color:#f0faff;text-shadow:0 2px 4px #000;letter-spacing:.25px}
+  .c1 .hp-txt{font:700 11px/1 var(--ui);color:#9ce8ff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+  .c1.koyu .ad{color:#ffe8ad}.c1.koyu .hp-txt{color:#ffd982}
+  .c1 .oluk{
+    position:relative;height:14px;border-radius:3px;overflow:hidden;
+    background:#060a0e;border:1.5px solid #69a4be;box-shadow:inset 0 2px 6px #000;
+  }
+  .c1.koyu .oluk{border-color:#b88d42}
+  .c1 .dolgu{
+    height:100%;width:76%;
+    background:linear-gradient(180deg,#6ce0ff 0%,#2292be 52%,#0e4a6b 100%);
+    box-shadow:inset 0 1px 0 rgba(230,252,255,.75),0 0 14px rgba(90,218,255,.6);
+  }
+  .c1.koyu .dolgu{
+    width:82%;
+    background:linear-gradient(180deg,#ff6a42 0%,#b82418 52%,#640c06 100%);
+    box-shadow:inset 0 1px 0 rgba(255,220,180,.7),0 0 14px rgba(255,95,60,.55);
+  }
+  .c1 .oluk::after{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,transparent 0 24%,rgba(0,0,0,.38) 24% 25%);
+  }
+
+  /* =====================================================================
+     C2 · OYMALI ABANOZ & PENÇELİ KORSAN KALKANI (Ağır Korsan Namı)
+     ===================================================================== */
+  .c2{
+    position:relative;width:376px;padding:12px 24px 12px 24px;
+    background:
+      linear-gradient(180deg,#2a221c 0%,#16181d 45%,#0b0e12 100%);
+    border:2px solid #c69a50;border-radius:6px;
+    box-shadow:
+      inset 0 0 22px rgba(0,0,0,.85),
+      inset 0 1px 0 rgba(255,232,168,.48),
+      0 0 0 3px #080a0d,
+      0 0 26px rgba(100,200,240,.28),
+      0 14px 30px rgba(0,0,0,.95);
+    text-align:center;
+  }
+  .c2 .kose{position:absolute;width:18px;height:18px;border:3px solid #96dcff;pointer-events:none;filter:drop-shadow(0 0 4px rgba(130,220,255,.55))}
+  .c2 .k1{left:-4px;top:-4px;border-right:none;border-bottom:none;border-top-left-radius:4px}
+  .c2 .k2{right:-4px;top:-4px;border-left:none;border-bottom:none;border-top-right-radius:4px}
+  .c2 .k3{left:-4px;bottom:-4px;border-right:none;border-top:none;border-bottom-left-radius:4px}
+  .c2 .k4{right:-4px;bottom:-4px;border-left:none;border-top:none;border-bottom-right-radius:4px}
+  .c2 .nisan{
+    position:absolute;left:50%;top:-22px;transform:translateX(-50%);
+    width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.95));
+  }
+  .c2 .unvan{margin-top:8px;font:700 10px/1 var(--ui);letter-spacing:1.3px;color:#8ee6ff;text-transform:uppercase}
+  .c2 .ad{margin:3px 0 7px;font:700 15px/1.1 var(--v1-serif);color:#ffe8ab;text-shadow:0 2px 5px #000}
+  .c2 .oluk{
+    position:relative;height:15px;border-radius:3px;overflow:hidden;
+    background:#070a0d;border:1.5px solid #c69a50;box-shadow:inset 0 2px 6px #000;
+  }
+  .c2 .dolgu{
+    height:100%;width:72%;
+    background:linear-gradient(90deg,#12567a 0%,#2ea4d4 55%,#7ee8ff 100%);
+    box-shadow:inset 0 1px 0 rgba(235,252,255,.7);
+  }
+  .c2.koyu .dolgu{
+    width:85%;
+    background:linear-gradient(90deg,#6e110a 0%,#c82c1c 58%,#ff9048 100%);
+  }
+  .c2 .hp{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:800 10.5px/1 var(--ui);color:#fff;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums;
+  }
+
+  /* =====================================================================
+     C3 · AĞIR KALYON SANCAĞI & DEMİR PERÇİNLİ OYMALI KEMER
+     ===================================================================== */
+  .c3{
+    position:relative;width:386px;padding:0;
+    filter:drop-shadow(0 12px 24px rgba(0,0,0,.94));
+  }
+  .c3 svg.cerceve{display:block;width:386px;height:86px}
+  .c3 .ic{
+    position:absolute;inset:0;padding:17px 34px 14px 68px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .c3 .ust{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .c3 .ad{font:700 14px/1.1 var(--v1-serif);color:#fff2cc;text-shadow:0 2px 4px #000}
+  .c3 .sv{font:800 10px/1 var(--ui);color:#8ceeff;letter-spacing:.8px}
+  .c3 .oluk{
+    position:relative;height:14px;border-radius:2px;overflow:hidden;
+    background:#05080c;border:1.5px solid #96c8dc;box-shadow:inset 0 2px 6px #000;
+  }
+  .c3 .dolgu{
+    height:100%;width:79%;
+    background:linear-gradient(180deg,#5ee0ff 0%,#1f82ae 55%,#0e425e 100%);
+  }
+  .c3.koyu .oluk{border-color:#d8ae5c}
+  .c3.koyu .dolgu{background:linear-gradient(180deg,#ff6a3c 0%,#b82016 55%,#5e0a05 100%)}
+  .c3 .hp{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:800 10.5px/1 var(--ui);color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Görkemli Boss Adı &amp; Can Barı — V2 (Seçenek C Evrimi)</h1>
+    <div class="alt">Daha oymalı, zırhlı, korsan gücünü ve namını hissettiren 3 varyant (C1 · C2 · C3) — solda Karlı Boss, sağda Gece 12 Büyük Boss.</div>
+  </header>
+
+  <div class="stack">
+    <!-- C1 -->
+    <div class="kart">
+      <div class="kart-ust">
+        <b>C1 · İmparatorluk Buzul Zırhı &amp; Çift Kanatlı Kalkan</b>
+        <small>İki yanda sivri oymalı zırh kanatları, üstte pirinç unvan kemeri, solda 8 köşeli kalkan arması ve 4 bölmeli zırh can barı</small>
+      </div>
+      <div class="ikili">
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/4_karli_fiyort_boss.png" alt="Buzul Fiyort Lordu">
+          <div class="bar-alan">
+            <div class="c1">
+              <svg class="kanat sol" viewBox="0 0 28 52"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#18242e" stroke="#8ad4ec" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0d151b" stroke="#c69a50" stroke-width="1.2"/></svg>
+              <svg class="kanat sag" viewBox="0 0 28 52"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#18242e" stroke="#8ad4ec" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0d151b" stroke="#c69a50" stroke-width="1.2"/></svg>
+              <div class="taç-kemer">❄️ SV.8 KARLI BOSS</div>
+              <div class="arma">
+                <svg viewBox="0 0 56 56" width="56" height="56">
+                  <polygon points="28,2 44,10 54,28 44,46 28,54 12,46 2,28 12,10" fill="#14232e" stroke="#8ad4ec" stroke-width="2.5"/>
+                  <polygon points="28,7 40,13 48,28 40,43 28,49 16,43 8,28 16,13" fill="#0c151c" stroke="#d8b062" stroke-width="1.4"/>
+                  <text x="28" y="34" text-anchor="middle" font-size="20">☠️</text>
+                </svg>
+              </div>
+              <div class="ust"><span class="ad">Buzul Fiyort Lordu</span><span class="hp-txt">11.020 / 14.500</span></div>
+              <div class="oluk"><div class="dolgu"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/5_donmus_amiral_boss.png" alt="Donmuş Amiral">
+          <div class="bar-alan">
+            <div class="c1 koyu">
+              <svg class="kanat sol" viewBox="0 0 28 52"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#1f1812" stroke="#d8b062" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0e0c0a" stroke="#8ad4ec" stroke-width="1.2"/></svg>
+              <svg class="kanat sag" viewBox="0 0 28 52"><path d="M28 4 L12 10 L2 26 L12 42 L28 48 Z" fill="#1f1812" stroke="#d8b062" stroke-width="2"/><path d="M26 12 L14 18 L8 26 L14 34 L26 40 Z" fill="#0e0c0a" stroke="#8ad4ec" stroke-width="1.2"/></svg>
+              <div class="taç-kemer">👑 SV.9 GECE YARISI BÜYÜK BOSS</div>
+              <div class="arma">
+                <svg viewBox="0 0 56 56" width="56" height="56">
+                  <polygon points="28,2 44,10 54,28 44,46 28,54 12,46 2,28 12,10" fill="#231911" stroke="#e6be6c" stroke-width="2.5"/>
+                  <polygon points="28,7 40,13 48,28 40,43 28,49 16,43 8,28 16,13" fill="#0f0b08" stroke="#8ad4ec" stroke-width="1.4"/>
+                  <text x="28" y="35" text-anchor="middle" font-size="21">👑</text>
+                </svg>
+              </div>
+              <div class="ust"><span class="ad">Donmuş Amiral Gemisi</span><span class="hp-txt">16.400 / 20.000</span></div>
+              <div class="oluk"><div class="dolgu"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C2 -->
+    <div class="kart">
+      <div class="kart-ust">
+        <b>C2 · Oymalı Abanoz &amp; 4 Pençeli Korsan Kalkanı</b>
+        <small>4 köşede keskin buz-çelik pençe zırhları, tepede oturan korsan/taç arması, ortalanmış ağır nam başlığı</small>
+      </div>
+      <div class="ikili">
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/4_karli_fiyort_boss.png" alt="Buzul Fiyort Lordu">
+          <div class="bar-alan" style="top:30px">
+            <div class="c2">
+              <span class="kose k1"></span><span class="kose k2"></span><span class="kose k3"></span><span class="kose k4"></span>
+              <div class="nisan">
+                <svg viewBox="0 0 44 44" width="44" height="44">
+                  <path d="M22 2 L38 10 L35 30 L22 42 L9 30 L6 10 Z" fill="#172834" stroke="#96dcff" stroke-width="2.2"/>
+                  <path d="M22 6 L34 12 L32 28 L22 37 L12 28 L10 12 Z" fill="#0d161d" stroke="#d8b062" stroke-width="1.2"/>
+                  <text x="22" y="27" text-anchor="middle" font-size="16">⚓</text>
+                </svg>
+              </div>
+              <div class="unvan">SV.8 · KARLI FİYORT HAKİMİ</div>
+              <div class="ad">Buzul Fiyort Lordu</div>
+              <div class="oluk"><div class="dolgu"></div><div class="hp">10.440 / 14.500</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/5_donmus_amiral_boss.png" alt="Donmuş Amiral">
+          <div class="bar-alan" style="top:30px">
+            <div class="c2 koyu">
+              <span class="kose k1" style="border-color:#ffe08c"></span><span class="kose k2" style="border-color:#ffe08c"></span><span class="kose k3" style="border-color:#ffe08c"></span><span class="kose k4" style="border-color:#ffe08c"></span>
+              <div class="nisan">
+                <svg viewBox="0 0 44 44" width="44" height="44">
+                  <path d="M22 2 L38 10 L35 30 L22 42 L9 30 L6 10 Z" fill="#2c1b10" stroke="#ffe08c" stroke-width="2.2"/>
+                  <path d="M22 6 L34 12 L32 28 L22 37 L12 28 L10 12 Z" fill="#120c08" stroke="#8ceeff" stroke-width="1.2"/>
+                  <text x="22" y="27" text-anchor="middle" font-size="17">👑</text>
+                </svg>
+              </div>
+              <div class="unvan" style="color:#ffd878">SV.9 · BUZ TACI MUHAFIZI</div>
+              <div class="ad">İmparatorluğun Donmuş Amiral Gemisi</div>
+              <div class="oluk"><div class="dolgu"></div><div class="hp">17.000 / 20.000</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C3 -->
+    <div class="kart">
+      <div class="kart-ust">
+        <b>C3 · Ağır Kalyon Sancağı &amp; Oymalı Demir Kemer</b>
+        <small>Tamamen özel SVG oymalı kalyon gövdesi: çift perçinli kanatlı ahşap-çelik çerçeve ve kılıçlı madalyon</small>
+      </div>
+      <div class="ikili">
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/4_karli_fiyort_boss.png" alt="Buzul Fiyort Lordu">
+          <div class="bar-alan">
+            <div class="c3">
+              <svg class="cerceve" viewBox="0 0 386 86">
+                <defs>
+                  <linearGradient id="gC3" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#273642"/><stop offset="55%" stop-color="#141c23"/><stop offset="100%" stop-color="#090d11"/>
+                  </linearGradient>
+                </defs>
+                <path d="M30 14 L56 8 L334 8 L360 14 L382 43 L360 72 L334 78 L56 78 L30 72 L16 43 Z" fill="url(#gC3)" stroke="#8ad4ec" stroke-width="2.4"/>
+                <path d="M40 20 L346 20 L368 43 L346 66 L40 66 Z" fill="none" stroke="#c69a50" stroke-width="1.2" opacity=".85"/>
+                <circle cx="34" cy="43" r="24" fill="#13202a" stroke="#e6be6c" stroke-width="2.6"/>
+                <circle cx="34" cy="43" r="19" fill="#0a1218" stroke="#8ad4ec" stroke-width="1.3"/>
+                <text x="34" y="50" text-anchor="middle" font-size="20">⚔️</text>
+                <circle cx="364" cy="43" r="3.2" fill="#e6be6c"/><circle cx="344" cy="18" r="2.2" fill="#e6be6c"/><circle cx="344" cy="68" r="2.2" fill="#e6be6c"/>
+              </svg>
+              <div class="ic">
+                <div class="ust"><span class="ad">Buzul Fiyort Lordu</span><span class="sv">SV.8 BOSS</span></div>
+                <div class="oluk"><div class="dolgu"></div><div class="hp">11.455 / 14.500</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sahne">
+          <img class="gemi" src="/map2/npcler/5_donmus_amiral_boss.png" alt="Donmuş Amiral">
+          <div class="bar-alan">
+            <div class="c3 koyu">
+              <svg class="cerceve" viewBox="0 0 386 86">
+                <defs>
+                  <linearGradient id="gC3k" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#302116"/><stop offset="55%" stop-color="#17120e"/><stop offset="100%" stop-color="#090705"/>
+                  </linearGradient>
+                </defs>
+                <path d="M30 14 L56 8 L334 8 L360 14 L382 43 L360 72 L334 78 L56 78 L30 72 L16 43 Z" fill="url(#gC3k)" stroke="#e6be6c" stroke-width="2.4"/>
+                <path d="M40 20 L346 20 L368 43 L346 66 L40 66 Z" fill="none" stroke="#8ad4ec" stroke-width="1.2" opacity=".8"/>
+                <circle cx="34" cy="43" r="24" fill="#24170e" stroke="#ffe28a" stroke-width="2.6"/>
+                <circle cx="34" cy="43" r="19" fill="#0d0906" stroke="#8ad4ec" stroke-width="1.3"/>
+                <text x="34" y="50" text-anchor="middle" font-size="21">👑</text>
+                <circle cx="364" cy="43" r="3.2" fill="#8ad4ec"/><circle cx="344" cy="18" r="2.2" fill="#ffe28a"/><circle cx="344" cy="68" r="2.2" fill="#ffe28a"/>
+              </svg>
+              <div class="ic">
+                <div class="ust"><span class="ad">Donmuş Amiral Gemisi</span><span class="sv" style="color:#ffd878">SV.9 BÜYÜK BOSS</span></div>
+                <div class="oluk"><div class="dolgu"></div><div class="hp">15.800 / 20.000</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

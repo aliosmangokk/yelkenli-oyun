@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elit Gemi V2 · Pruva Demiri & Ön Yelken Önizleme</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1720; color: #f4e8ce; font: 13px -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #ust {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    padding: 8px 14px; background: linear-gradient(180deg, #1f1a16, #14110f);
+    border-bottom: 2px solid #c5983e; box-sizing: border-box; z-index: 10;
+  }
+  h1 { font: 700 15px Georgia, serif; margin: 0 6px 0 0; color: #ffd97a; letter-spacing: .3px; white-space: nowrap; }
+  .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .etiket { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #b7a482; margin-right: 2px; }
+  button {
+    font: inherit; color: #f0e4cc; background: #2a231c; border: 1px solid #7d6230;
+    border-radius: 4px; padding: 4px 9px; cursor: pointer; transition: .12s;
+  }
+  button:hover { background: #3d3023; border-color: #d6a94e; }
+  button.aktif { background: #b56514; border-color: #ffd370; color: #fff; font-weight: 600; }
+  button.eski.aktif { background: #4a515c; border-color: #b7c4d4; }
+  #sahne { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; user-select: none; }
+  #sahne:active { cursor: grabbing; }
+  #grid-etiketler {
+    position: absolute; inset: 0; pointer-events: none; display: none;
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+  }
+  #grid-etiketler.acik { display: grid; }
+  .kart-katman {
+    position: relative; border: 1px solid rgba(212, 168, 76, .38); box-sizing: border-box;
+  }
+  .kart-baslik {
+    position: absolute; left: 10px; top: 10px; pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 10px; border-radius: 5px;
+    background: rgba(14, 18, 24, .82); border: 1px solid rgba(212, 168, 76, .55);
+    color: #ffe3a0; font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+  .kart-baslik:hover { background: rgba(181, 101, 20, .88); color: #fff; }
+  .kart-alt {
+    position: absolute; left: 10px; bottom: 10px; max-width: 85%;
+    padding: 4px 8px; border-radius: 4px;
+    background: rgba(14, 18, 24, .74); border: 1px solid rgba(160, 175, 195, .28);
+    color: #d9e0ea; font-size: 11px;
+  }
+  #bilgi {
+    position: absolute; left: 14px; bottom: 12px; max-width: 720px;
+    padding: 7px 12px; border-radius: 5px;
+    background: rgba(14, 18, 24, .80); border: 1px solid rgba(212, 168, 76, .48);
+    font-size: 12px; color: #f0e2c2; pointer-events: none; line-height: 1.45;
+  }
+  #bilgi b { color: #ffd97a; }
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>Elit Gemi V2 · Pruva Demiri</h1>
+  <div class="grup" id="mod"></div>
+  <div class="grup" id="secenek"></div>
+  <div class="grup" id="aci"></div>
+  <div class="grup" id="yelken"></div>
+  <div class="grup" id="pruvaY"></div>
+</div>
+<div id="sahne">
+  <div id="grid-etiketler"></div>
+  <div id="bilgi">Yükleniyor...</div>
+</div>
+<script type="module" src="./src/elitPruvaOnizleme.js"></script>
+</body>
+</html>

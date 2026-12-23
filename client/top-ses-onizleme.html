@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korsan Top Sesi — 10 Canlı Öneri & Karşılaştırma</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:20px 24px 56px;background:#080b0f;color:#f3e5c8;
+    font:500 13px/1.45 var(--ui);
+    background-image:radial-gradient(ellipse at 50% 0%,rgba(28,74,96,.30),transparent 62%);
+  }
+  header{
+    max-width:1320px;margin:0 auto 14px;padding-bottom:12px;
+    border-bottom:1.5px solid rgba(202,162,88,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  h1{margin:0;font:700 20px/1.2 var(--v1-serif);color:#ffe4a0;letter-spacing:.2px}
+  .alt{color:#b9ad96;font-size:12.5px}
+
+  .kontrol-bar{
+    max-width:1320px;margin:0 auto 16px;padding:11px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1d1610,#100c08);
+    border:1.5px solid #b8924e;box-shadow:0 10px 24px rgba(0,0,0,.72);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .btn-grup{display:flex;gap:8px;flex-wrap:wrap}
+  .aksiyon-btn{
+    cursor:pointer;padding:8px 14px;border-radius:4px;
+    font:700 12.5px/1.1 var(--ui);color:#1b1105;
+    background:linear-gradient(180deg,#ffd978,#d49b35);
+    border:1px solid #fff0be;box-shadow:0 4px 12px rgba(0,0,0,.55);
+  }
+  .aksiyon-btn:hover{filter:brightness(1.08)}
+  .aksiyon-btn.ikincil{
+    color:#ffe8b8;background:linear-gradient(180deg,#3a2916,#1d140a);border-color:#c99c4e;
+  }
+  .seviye-kutu{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--ui);color:#e4d3b3}
+  .seviye-kutu input{accent-color:#e8b44c;cursor:pointer}
+
+  .grid{
+    max-width:1320px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  }
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+
+  .kart{
+    border-radius:7px;overflow:hidden;
+    background:linear-gradient(180deg,#151c22,#0b1015);
+    border:1.5px solid rgba(188,152,88,.48);
+    box-shadow:0 14px 32px rgba(0,0,0,.8);
+    display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s;
+  }
+  .kart.caliyor{border-color:#ffd978;box-shadow:0 0 0 1px #ffd978,0 16px 36px rgba(255,180,60,.25)}
+  .kart-ust{
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:linear-gradient(180deg,#241a11,#130d08);
+    border-bottom:1px solid rgba(196,154,82,.34);
+  }
+  .kart-ust b{font:700 14px/1.2 var(--v1-serif);color:#ffe39e}
+  .kart-ust span{
+    padding:3px 8px;border-radius:3px;font:700 11px/1 var(--ui);
+    background:rgba(255,204,92,.14);border:1px solid rgba(226,178,86,.45);color:#ffd97a;
+    white-space:nowrap;
+  }
+  .sahne{
+    position:relative;height:152px;overflow:hidden;cursor:pointer;
+    background:radial-gradient(ellipse at 55% 65%,#19697c 0%,#0d4254 58%,#07232e 100%);
+    display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;
+  }
+  .sahne::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(175deg,rgba(255,255,255,.03) 0 2px,transparent 2px 18px);
+    pointer-events:none;
+  }
+  .flas{
+    position:absolute;right:82px;top:50%;width:92px;height:92px;border-radius:50%;
+    transform:translate(50%,-50%) scale(.2);opacity:0;pointer-events:none;
+    background:radial-gradient(circle,#fffbe0 0%,#ffae36 36%,rgba(255,80,20,.35) 68%,transparent 100%);
+  }
+  .flas.patla{animation:flasAnim .26s ease-out forwards}
+  @keyframes flasAnim{
+    0%{opacity:1;transform:translate(50%,-50%) scale(.45)}
+    35%{opacity:.92;transform:translate(50%,-50%) scale(1.25)}
+    100%{opacity:0;transform:translate(50%,-50%) scale(1.75)}
+  }
+  .gemi-svg{
+    position:absolute;right:18px;top:52%;transform:translateY(-50%);width:132px;height:84px;
+    pointer-events:none;transition:transform .08s ease-out;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));
+  }
+  .gemi-svg.tep{transform:translate(9px,-50%) rotate(2.5deg)}
+  .aciklama{
+    position:relative;z-index:2;max-width:66%;color:#e7dcc6;font-size:12px;line-height:1.45;
+    text-shadow:0 1px 4px rgba(0,0,0,.85);
+  }
+  .kart-alt{
+    position:relative;z-index:2;display:flex;gap:8px;align-items:center;
+  }
+  .kart-btn{
+    cursor:pointer;padding:6px 12px;border-radius:4px;font:700 12px/1.1 var(--ui);
+    border:1px solid #d4a756;background:linear-gradient(180deg,#523915,#2a1c09);color:#ffefc8;
+  }
+  .kart-btn:hover{background:#6e4d1e;color:#fff;border-color:#ffe08a}
+  .kart-btn.salvo{
+    border-color:#e06848;background:linear-gradient(180deg,#5c2216,#30100a);color:#ffd8cc;
+  }
+  .kart-btn.salvo:hover{background:#7d2e1e;color:#fff;border-color:#ff9476}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>⚓ Korsan Top Sesi — 10 Canlı Öneri</h1>
+    <div class="alt">Her kartta <b>Tek Atış</b> veya <b>3'lü Borda Salvosu</b> dinle; beğendiğin numarayı söyle, hemen oyuna bağlayalım.</div>
+  </div>
+</header>
+
+<div class="kontrol-bar">
+  <div class="btn-grup">
+    <button class="aksiyon-btn" id="btn-sirayla">▶ Tümünü Sırayla Dinle (Tek Atış)</button>
+    <button class="aksiyon-btn ikincil" id="btn-sirayla-salvo">🔥 Tümünü Sırayla Dinle (3'lü Salvo)</button>
+    <button class="aksiyon-btn ikincil" id="btn-durdur">■ Durdur</button>
+  </div>
+  <label class="seviye-kutu">🔊 Ses <input id="vol" type="range" min="0.1" max="1" step="0.05" value="0.9"><span id="vol-yazi">%90</span></label>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const ONERILER = [
+  { id: 1, ad: '1 · Karayip Kalyon Göğüs Darbesi', etiket: 'Sinematik · Ağır Bas', aciklama: 'Derin sub-bas yumruğu (48 Hz), tok kara barut patlaması ve geniş açık deniz yankısı. Pirates of the Caribbean ağır kalyon hissi.' },
+  { id: 2, ad: '2 · Kuru Kara Barut Çatlaması', etiket: 'Keskin · Hızlı PvP', aciklama: 'Yüksek basınçlı kırbaç şoku ve çok temiz kısa kuyruk. Yoğun PvP savaşında 10 gemi sıkarken bile çamurlaşmaz.' },
+  { id: 3, ad: '3 · Dökme Demir Namlu Çınlaması', etiket: 'Metalik · Gerçekçi', aciklama: 'Patlama anında ağır dökme demir namlu rezonansı + güverteye vuran ahşap kundak küt sesi.' },
+  { id: 4, ad: '4 · 36-Libre Kuşatma Topu', etiket: 'Dev · Yeri Titreten', aciklama: 'En kalın, en ağır gövdeli dev top gümbürtüsü. Uzun yuvarlanan gök gürültüsü kuyruğu.' },
+  { id: 5, ad: '5 · Kısa Fitil & Ahşap Geri Tepme', etiket: 'Foley · Detaylı', aciklama: 'Minik barut kıvılcımı (25 ms) hemen ardından tok patlama ve ahşap tekerlek/halat geri tepme takırtısı.' },
+  { id: 6, ad: '6 · Tunç Kraliyet Topu', etiket: 'Temiz · Parlak', aciklama: 'Sıcak orta frekanslı tunç namlu tınısı, dengeli barut vuruşu ve zarif deniz ufku yankısı.' },
+  { id: 7, ad: '7 · Çift Barutlu Fırtına Salvosu', etiket: 'Sert · Agresif', aciklama: 'Sert barut doygunluğu (overdrive), yırtıcı şok dalgası ve koyu fırtına gürlemesi.' },
+  { id: 8, ad: '8 · Tok Küt & Sıfır Hışırtı', etiket: 'MMO Dostu · Net', aciklama: 'Tiz hışırtısı tamamen temizlenmiş, kulağı hiç yormayan tok "KÜT-GÜM!" top yumruğu.' },
+  { id: 9, ad: '9 · Korsan Havanı (Derin Tüp)', etiket: 'Boğuk · "THOOMP!"', aciklama: 'Namlu borusundan çıkan karakteristik boşluklu havan basıncı + kısa gülle hava yarma ıslığı.' },
+  { id: 10, ad: '10 · Tarihsel Borda Yaylımı', etiket: 'Dengeli · Önerilen', aciklama: 'Kırbaç şoku + derin göğüs vuruşu + hafif demir/ahşap tepme + geniş ama temiz deniz yankısı. Her gemiye uyar.' }
+];
+
+let ctx = null, ana = null, whiteBuf = null, darkBuf = null, shockBuf = null, reverb = null, satSoft = null, satHard = null;
+
+function sesHazirla() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -5; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.16;
+  ana = ctx.createGain();
+  ana.gain.value = Number(document.getElementById('vol').value);
+  ana.connect(comp); comp.connect(ctx.destination);
+  const sr = ctx.sampleRate;
+
+  whiteBuf = ctx.createBuffer(1, sr * 2.5, sr);
+  const wd = whiteBuf.getChannelData(0);
+  for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+
+  darkBuf = ctx.createBuffer(2, sr * 3.5, sr);
+  for (let c = 0; c < 2; c++) {
+    const k = darkBuf.getChannelData(c);
+    let b0 = 0, b1 = 0, b2 = 0, mx = 0;
+    for (let i = 0; i < k.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.988 * b0 + w * 0.085;
+      b1 = 0.935 * b1 + w * 0.14;
+      b2 = 0.72 * b2 + w * 0.22;
+      k[i] = b0 * 1.45 + b1 * 0.75 + b2 * 0.35;
+      if (Math.abs(k[i]) > mx) mx = Math.abs(k[i]);
+    }
+    for (let i = 0; i < k.length; i++) k[i] /= mx || 1;
+  }
+
+  const sL = Math.floor(sr * 0.15);
+  shockBuf = ctx.createBuffer(1, sL, sr);
+  const sd = shockBuf.getChannelData(0);
+  for (let i = 0; i < sL; i++) {
+    const t = i / sr;
+    const on = Math.exp(-t * 140) * (1 - Math.exp(-t * 2800));
+    const neg = -0.45 * Math.exp(-Math.max(0, t - 0.006) * 42) * (t > 0.006 ? 1 : 0);
+    const tur = (Math.random() * 2 - 1) * Math.exp(-t * 36) * 0.55;
+    sd[i] = Math.tanh((on * 2.2 + neg + tur) * 1.8);
+  }
+
+  const L = Math.floor(sr * 2.8), ir = ctx.createBuffer(2, L, sr);
+  for (let c = 0; c < 2; c++) {
+    const k = ir.getChannelData(c); let l1 = 0, l2 = 0;
+    for (let i = 0; i < L; i++) {
+      const t = i / sr, w = Math.random() * 2 - 1;
+      const cut = 0.04 + 0.28 * Math.exp(-t * 2.3);
+      l1 += (w - l1) * cut; l2 += (l1 - l2) * (cut * 0.75 + 0.015);
+      k[i] = l2 * Math.exp(-t * 1.6) * (t < 0.02 ? t / 0.02 : 1) * 2.4;
+    }
+  }
+  reverb = ctx.createConvolver(); reverb.buffer = ir;
+  const rg = ctx.createGain(); rg.gain.value = 0.65; reverb.connect(rg); rg.connect(ana);
+
+  satSoft = new Float32Array(1024); satHard = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) {
+    const x = i / 511.5 - 1;
+    satSoft[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
+    satHard[i] = Math.tanh((x + 0.14 * x * x) * 5.6);
+  }
+}
+
+function bus(revSend = 0.55, hard = false) {
+  const g = ctx.createGain(); g.gain.value = 1;
+  let inp = g;
+  if (hard !== null) {
+    const ws = ctx.createWaveShaper(); ws.curve = hard ? satHard : satSoft; ws.oversample = '2x';
+    ws.connect(g); inp = ws;
+  }
+  g.connect(ana);
+  if (revSend > 0) { const rs = ctx.createGain(); rs.gain.value = revSend; g.connect(rs); rs.connect(reverb); }
+  return inp;
+}
+function env(g, t, a, peak, dur) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function noise(dst, t, { buf = whiteBuf, type = 'lowpass', f0 = 800, f1 = null, q = 0.7, peak = 0.6, a = 0.003, dur = 0.45, rate = 1 }) {
+  const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
+  const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f0, t); fl.Q.value = q;
+  if (f1) fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur * 0.85);
+  const g = ctx.createGain(); env(g, t, a, peak, dur);
+  s.connect(fl); fl.connect(g); g.connect(dst);
+  s.start(t, Math.random() * 1.2); s.stop(t + dur + 0.08);
+}
+function shock(dst, t, { rate = 1, peak = 1.2, fr = 2000 }) {
+  const s = ctx.createBufferSource(); s.buffer = shockBuf; s.playbackRate.value = rate;
+  const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(fr, t);
+  const g = ctx.createGain(); g.gain.setValueAtTime(peak, t);
+  s.connect(fl); fl.connect(g); g.connect(dst); s.start(t);
+}
+function thump(dst, t, { type = 'triangle', f0 = 96, f1 = 30, peak = 0.9, dur = 0.16, lp = 220 }) {
+  const o = ctx.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(18, f1), t + dur);
+  const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp;
+  const g = ctx.createGain(); env(g, t, 0.002, peak, dur);
+  o.connect(fl); fl.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + 0.04);
+}
+function ring(dst, t, freqs, peak = 0.14, dur = 0.35) {
+  freqs.forEach((f, idx) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = idx % 2 ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.96, t + dur);
+    env(g, t, 0.002, peak / (idx + 1), dur / (1 + idx * 0.25));
+    o.connect(g); g.connect(dst); o.start(t); o.stop(t + dur + 0.03);
+  });
+}
+
+function topCal(id, t) {
+  const jitter = 0.96 + Math.random() * 0.08;
+  if (id === 1) { // Karayip Kalyon Göğüs Darbesi
+    const d = bus(0.85, false);
+    shock(d, t, { rate: 0.72 * jitter, peak: 1.35, fr: 1650 });
+    thump(d, t, { f0: 88 * jitter, f1: 26, peak: 1.15, dur: 0.24, lp: 170 });
+    noise(d, t, { buf: darkBuf, f0: 620, f1: 70, peak: 0.95, dur: 0.85, rate: 0.8 });
+    noise(d, t, { f0: 2100, f1: 280, peak: 0.42, dur: 0.14 });
+  } else if (id === 2) { // Kuru Kara Barut Çatlaması
+    const d = bus(0.24, true);
+    shock(d, t, { rate: 1.25 * jitter, peak: 1.55, fr: 3800 });
+    thump(d, t, { f0: 125 * jitter, f1: 42, peak: 0.85, dur: 0.09, lp: 260 });
+    noise(d, t, { f0: 3600, f1: 520, peak: 0.72, dur: 0.11 });
+    noise(d, t, { buf: darkBuf, f0: 520, f1: 110, peak: 0.55, dur: 0.26 });
+  } else if (id === 3) { // Dökme Demir Namlu Çınlaması
+    const d = bus(0.58, false);
+    shock(d, t, { rate: 0.92 * jitter, peak: 1.25, fr: 2200 });
+    thump(d, t, { f0: 102 * jitter, f1: 32, peak: 0.95, dur: 0.15 });
+    ring(d, t, [310 * jitter, 588 * jitter, 940 * jitter], 0.24, 0.42);
+    noise(d, t + 0.035, { type: 'bandpass', f0: 420, q: 2.2, peak: 0.35, dur: 0.14 });
+    noise(d, t, { buf: darkBuf, f0: 580, f1: 85, peak: 0.75, dur: 0.55 });
+  } else if (id === 4) { // 36-Libre Kuşatma Topu
+    const d = bus(1.0, true);
+    shock(d, t, { rate: 0.52 * jitter, peak: 1.55, fr: 1200 });
+    thump(d, t, { type: 'sine', f0: 76 * jitter, f1: 22, peak: 1.35, dur: 0.32, lp: 140 });
+    noise(d, t, { buf: darkBuf, f0: 480, f1: 48, peak: 1.15, dur: 1.35, rate: 0.65 });
+    noise(d, t + 0.01, { f0: 1450, f1: 180, peak: 0.48, dur: 0.22 });
+  } else if (id === 5) { // Kısa Fitil & Ahşap Geri Tepme
+    const d = bus(0.55, false);
+    noise(d, t, { type: 'bandpass', f0: 4200, q: 1.8, peak: 0.22, a: 0.002, dur: 0.032 });
+    const p = t + 0.028;
+    shock(d, p, { rate: 0.95 * jitter, peak: 1.3, fr: 2300 });
+    thump(d, p, { f0: 100 * jitter, f1: 34, peak: 0.95, dur: 0.15 });
+    noise(d, p, { buf: darkBuf, f0: 660, f1: 90, peak: 0.82, dur: 0.52 });
+    // Ahşap kundak geri tepme küt + gıcırtı
+    thump(d, p + 0.075, { f0: 185, f1: 68, peak: 0.38, dur: 0.08, lp: 340 });
+    noise(d, p + 0.09, { type: 'bandpass', f0: 680, f1: 340, q: 3.5, peak: 0.22, dur: 0.12 });
+  } else if (id === 6) { // Tunç Kraliyet Topu
+    const d = bus(0.62, false);
+    shock(d, t, { rate: 1.05 * jitter, peak: 1.25, fr: 2700 });
+    thump(d, t, { f0: 112 * jitter, f1: 38, peak: 0.88, dur: 0.14, lp: 240 });
+    ring(d, t, [440 * jitter, 760 * jitter, 1290 * jitter], 0.16, 0.34);
+    noise(d, t, { buf: darkBuf, f0: 880, f1: 140, peak: 0.72, dur: 0.48 });
+  } else if (id === 7) { // Çift Barutlu Fırtına Salvosu
+    const d = bus(0.88, true);
+    shock(d, t, { rate: 0.84 * jitter, peak: 1.65, fr: 3100 });
+    thump(d, t, { f0: 96 * jitter, f1: 25, peak: 1.25, dur: 0.21, lp: 190 });
+    noise(d, t, { f0: 2900, f1: 240, peak: 0.78, dur: 0.22 });
+    noise(d, t, { buf: darkBuf, f0: 740, f1: 58, peak: 1.05, dur: 0.95, rate: 0.75 });
+  } else if (id === 8) { // Tok Küt & Sıfır Hışırtı (MMO Dostu)
+    const d = bus(0.32, false);
+    shock(d, t, { rate: 0.88 * jitter, peak: 1.2, fr: 1050 });
+    thump(d, t, { f0: 115 * jitter, f1: 34, peak: 1.15, dur: 0.15, lp: 175 });
+    noise(d, t, { buf: darkBuf, f0: 440, f1: 78, peak: 0.85, dur: 0.34 });
+  } else if (id === 9) { // Korsan Havanı (Derin Tüp "THOOMP!")
+    const d = bus(0.65, false);
+    thump(d, t, { type: 'sine', f0: 148 * jitter, f1: 36, peak: 1.25, dur: 0.20, lp: 280 });
+    noise(d, t, { buf: darkBuf, type: 'bandpass', f0: 260, f1: 95, q: 1.8, peak: 1.05, dur: 0.46 });
+    // Kısa gülle hava yarma ıslığı
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(920 * jitter, t + 0.03); o.frequency.exponentialRampToValueAtTime(340, t + 0.24);
+    env(g, t + 0.03, 0.015, 0.075, 0.22); o.connect(g); g.connect(d); o.start(t + 0.03); o.stop(t + 0.27);
+  } else { // 10 · Tarihsel Borda Yaylımı (Dengeli Önerilen)
+    const d = bus(0.68, true);
+    shock(d, t, { rate: 0.90 * jitter, peak: 1.42, fr: 2400 });
+    thump(d, t, { f0: 98 * jitter, f1: 31, peak: 1.08, dur: 0.17, lp: 195 });
+    noise(d, t, { f0: 2500, f1: 360, peak: 0.46, dur: 0.13 });
+    noise(d, t, { buf: darkBuf, f0: 640, f1: 78, peak: 0.88, dur: 0.68, rate: 0.86 });
+    ring(d, t, [330 * jitter, 620 * jitter], 0.09, 0.22);
+    thump(d, t + 0.065, { f0: 160, f1: 60, peak: 0.24, dur: 0.07, lp: 300 });
+  }
+}
+
+function kartEfekt(el) {
+  const fl = el.querySelector('.flas'), gm = el.querySelector('.gemi-svg');
+  el.classList.add('caliyor');
+  fl.classList.remove('patla'); void fl.offsetWidth; fl.classList.add('patla');
+  gm.classList.add('tep');
+  setTimeout(() => gm.classList.remove('tep'), 130);
+  setTimeout(() => el.classList.remove('caliyor'), 420);
+}
+
+function oynat(id, salvoMu) {
+  sesHazirla();
+  const el = document.querySelector(`.kart[data-id="${id}"]`);
+  const simdi = ctx.currentTime + 0.01;
+  if (!salvoMu) {
+    topCal(id, simdi);
+    kartEfekt(el);
+  } else {
+    [0, 0.075, 0.16].forEach((dt, i) => {
+      topCal(id, simdi + dt);
+      setTimeout(() => kartEfekt(el), Math.round(dt * 1000));
+    });
+  }
+}
+
+const grid = document.getElementById('grid');
+grid.innerHTML = ONERILER.map(o => `
+  <div class="kart" data-id="${o.id}">
+    <div class="kart-ust"><b>${o.ad}</b><span>${o.etiket}</span></div>
+    <div class="sahne" data-tek="${o.id}">
+      <div class="flas"></div>
+      <svg class="gemi-svg" viewBox="0 0 150 96" fill="none">
+        <path d="M18 68 L134 68 L120 84 L32 84 Z" fill="#2c2119" stroke="#d4a756" stroke-width="2"/>
+        <path d="M134 68 L148 56 L130 68 Z" fill="#2c2119" stroke="#d4a756" stroke-width="1.5"/>
+        <rect x="68" y="16" width="4" height="52" fill="#18120d"/>
+        <rect x="102" y="24" width="3.5" height="44" fill="#18120d"/>
+        <path d="M48 24 Q70 30 70 58 Q48 52 48 24 Z" fill="#ebe2ce" stroke="#a69578" stroke-width="1.2"/>
+        <path d="M84 30 Q104 35 104 58 Q84 53 84 30 Z" fill="#e2d7c0" stroke="#a69578" stroke-width="1.2"/>
+        <circle cx="48" cy="74" r="3" fill="#ff9c48"/><circle cx="72" cy="74" r="3" fill="#ff9c48"/><circle cx="96" cy="74" r="3" fill="#ff9c48"/>
+      </svg>
+      <div class="aciklama">${o.aciklama}</div>
+      <div class="kart-alt">
+        <button class="kart-btn" data-tek="${o.id}">💥 Tek Atış</button>
+        <button class="kart-btn salvo" data-salvo="${o.id}">🔥🔥🔥 3'lü Borda Salvosu</button>
+      </div>
+    </div>
+  </div>`).join('');
+
+grid.addEventListener('click', e => {
+  const bSalvo = e.target.closest('[data-salvo]');
+  if (bSalvo) { e.stopPropagation(); oynat(Number(bSalvo.dataset.salvo), true); return; }
+  const bTek = e.target.closest('[data-tek]');
+  if (bTek) oynat(Number(bTek.dataset.tek), false);
+});
+
+let siraZamanlar = [];
+function durdur() { siraZamanlar.forEach(clearTimeout); siraZamanlar = []; }
+function siraylaCal(salvoMu) {
+  durdur();
+  sesHazirla();
+  ONERILER.forEach((o, i) => {
+    siraZamanlar.push(setTimeout(() => {
+      const el = document.querySelector(`.kart[data-id="${o.id}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      oynat(o.id, salvoMu);
+    }, i * (salvoMu ? 1550 : 1200)));
+  });
+}
+document.getElementById('btn-sirayla').onclick = () => siraylaCal(false);
+document.getElementById('btn-sirayla-salvo').onclick = () => siraylaCal(true);
+document.getElementById('btn-durdur').onclick = durdur;
+
+const volEl = document.getElementById('vol'), volYazi = document.getElementById('vol-yazi');
+volEl.oninput = () => {
+  const v = Number(volEl.value);
+  volYazi.textContent = `%${Math.round(v * 100)}`;
+  if (ana) ana.gain.value = v;
+};
+</script>
+</body>
+</html>

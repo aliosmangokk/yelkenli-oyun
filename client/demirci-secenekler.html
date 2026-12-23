@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demirci Yükseltme Arayüzü — 5 Farklı Önizleme Seçeneği</title>
+<style>
+  :root{
+    --v1-serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --yazi: #f0e4cc;
+    --soluk: #baa98c;
+    --altin: #ffe28a;
+    --inci: #7ee4ff;
+    --yesil: #72ffb8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%;background:#070b0f;color:var(--yazi);font:500 13px/1.4 var(--ui)}
+  body{
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(28,88,108,.28),transparent 54%),
+      #070b0f;
+    padding:14px 20px 44px;
+  }
+
+  /* Üst Seçim & Kontrol Çubuğu */
+  .secim-bar{
+    max-width:1180px;margin:0 auto 14px;padding:12px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1e1711,#100c08);
+    border:1.5px solid #a68144;box-shadow:0 12px 30px rgba(0,0,0,.78);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .secim-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .secim-ust h1{margin:0;font:700 17px/1.15 var(--v1-serif);color:#ffe7a8}
+  .secim-ust .alt{font:500 12px/1.2 var(--ui);color:#c4b396}
+  .secim-sag{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+  .aoe-bar{
+    display:inline-flex;align-items:center;border-radius:4px;overflow:hidden;
+    background:linear-gradient(180deg,#2b1f14,#120d08);border:1.5px solid #a68144;
+  }
+  .aoe-bolme{display:flex;align-items:center;gap:6px;padding:5px 11px;border-right:1px solid rgba(166,129,68,.35);font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums}
+  .aoe-bolme:last-child{border-right:none}
+  .aoe-bolme.inci{color:#8ceeff}
+  .aoe-bolme.altin{color:#ffe494}
+
+  .tbtn{
+    cursor:pointer;padding:6px 11px;border-radius:3px;
+    font:700 12px/1.1 var(--ui);color:#f2e2c2;
+    background:linear-gradient(180deg,#2c2116,#17110b);
+    border:1.5px solid rgba(188,148,80,.48);transition:all .13s;
+  }
+  .tbtn:hover{border-color:#ffd978;filter:brightness(1.14)}
+  .tbtn.inci{background:linear-gradient(180deg,#183f56,#0d2332);border-color:#7ce4ff;color:#dbf7ff}
+
+  /* 5 Tasarım Sekme Butonları */
+  .tasarim-sekmeler{display:flex;gap:7px;flex-wrap:wrap}
+  .ts-btn{
+    cursor:pointer;padding:8px 14px;border-radius:4px;
+    font:700 12.5px/1.15 var(--v1-serif);color:#cbb68f;
+    background:linear-gradient(180deg,#251d15,#130f0b);
+    border:1.5px solid #6b563a;transition:all .14s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .ts-btn:hover{color:#fff2cc;border-color:#d8ba7c}
+  .ts-btn.aktif{
+    background:linear-gradient(180deg,#5b4324,#2c2011);
+    color:#ffe7a8;border-color:#ffe084;
+    box-shadow:0 0 16px rgba(255,216,112,.22);
+  }
+  .ts-btn.hepsi{margin-left:auto;border-color:#5ec4e0;color:#bcefff}
+  .ts-btn.hepsi.aktif{background:linear-gradient(180deg,#1a4860,#0e2838);border-color:#84ecff;color:#e6faff}
+
+  /* Ses Önizleme & Seçim Paneli */
+  .ses-bar{
+    max-width:1180px;margin:0 auto 14px;padding:11px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#182026,#0e1317);
+    border:1.5px solid rgba(126,228,255,.48);
+    box-shadow:0 10px 26px rgba(0,0,0,.72);
+    display:flex;flex-direction:column;gap:9px;
+  }
+  .ses-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ses-ust b{font:700 14px/1.15 var(--v1-serif);color:#9eeeff}
+  .ses-ust span{font:500 12px/1.2 var(--ui);color:#b7ccd8}
+  .ses-butonlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media (max-width:860px){.ses-butonlar{grid-template-columns:1fr}}
+  .ses-kart{
+    cursor:pointer;padding:9px 12px;border-radius:5px;text-align:left;
+    background:linear-gradient(180deg,#231c15,#130f0b);
+    border:1.5px solid rgba(176,142,84,.45);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    transition:all .14s;
+  }
+  .ses-kart:hover{border-color:#ffe084;transform:translateY(-1px)}
+  .ses-kart.aktif{
+    background:linear-gradient(180deg,#193b4f,#0e212e);
+    border-color:#7ee4ff;box-shadow:0 0 16px rgba(126,228,255,.26);
+  }
+  .ses-kart.caldi{animation:sesVurus .36s ease}
+  @keyframes sesVurus{
+    0%{box-shadow:0 0 0 rgba(114,255,184,0)}
+    35%{box-shadow:0 0 22px rgba(114,255,184,.6),inset 0 0 18px rgba(114,255,184,.25);border-color:#72ffb8}
+    100%{box-shadow:0 0 16px rgba(126,228,255,.26)}
+  }
+  .ses-kart-sol b{display:block;font:700 12.5px/1.2 var(--v1-serif);color:#ffe7a8}
+  .ses-kart.aktif .ses-kart-sol b{color:#dcf9ff}
+  .ses-kart-sol small{display:block;margin-top:2px;font:500 11px/1.25 var(--ui);color:#baa98e}
+  .ses-oynat{
+    flex-shrink:0;padding:5px 9px;border-radius:3px;font:700 11px/1 var(--ui);
+    background:rgba(126,228,255,.14);border:1px solid rgba(126,228,255,.5);color:#aef2ff;
+  }
+  .ses-kart.aktif .ses-oynat{background:rgba(114,255,184,.18);border-color:#72ffb8;color:#c8ffe4}
+
+  /* Ortak Liman Paneli Çerçevesi (SIFIR KESİLME: height:auto!) */
+  .onizleme-alan{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+  .tasarim-sarmal{display:none;flex-direction:column;gap:8px}
+  .tasarim-sarmal.gorunur{display:flex}
+
+  .tasarim-etiket{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:0 4px;
+  }
+  .tasarim-etiket b{font:700 15px/1.2 var(--v1-serif);color:#ffe4a0}
+  .tasarim-etiket span{font:500 12px/1.2 var(--ui);color:#b9a788}
+
+  .panel{
+    border-radius:6px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
+    border:2px solid #a68144;outline:2px solid #090705;
+    box-shadow:0 24px 64px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.2);
+  }
+
+  /* Ortak Mini Liman Üst Şeridi */
+  .p-ust{
+    position:relative;height:62px;overflow:hidden;
+    border-bottom:1.5px solid #8a6c40;
+    display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  }
+  .p-ust img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:brightness(.36)}
+  .p-ust .grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,9,7,.92),rgba(14,11,8,.48),rgba(12,9,7,.92))}
+  .p-ust > *:not(.bg):not(.grad){position:relative;z-index:2}
+  .p-ust-sol{display:flex;align-items:center;gap:10px}
+  .p-ust-sol b{font:700 17px/1.1 var(--v1-serif);color:#ffe7a8}
+  .p-ust-sol small{font:500 12px/1 var(--ui);color:#cbbba0;margin-left:6px}
+  .p-ust-sag{display:flex;align-items:center;gap:10px;font:700 13px/1 var(--ui);color:#8ceeff;font-variant-numeric:tabular-nums}
+
+  /* Seviye Çerçeve Stilleri (1.–5. Seviye) */
+  .sv-c1{border-color:#5ec4e0 !important;box-shadow:0 6px 14px rgba(0,0,0,.8),inset 0 0 10px rgba(94,196,224,.18)}
+  .sv-c2{border-color:#4cd8ff !important;box-shadow:0 6px 16px rgba(0,0,0,.82),0 0 12px rgba(76,216,255,.26)}
+  .sv-c3{border-color:#42e8dc !important;box-shadow:0 6px 16px rgba(0,0,0,.84),0 0 14px rgba(66,232,220,.3)}
+  .sv-c4{border-color:#d8b25a !important;box-shadow:0 6px 18px rgba(0,0,0,.86),0 0 16px rgba(84,234,255,.28)}
+  .sv-c5{border-color:#ffe074 !important;box-shadow:0 8px 20px rgba(0,0,0,.9),0 0 20px rgba(255,216,104,.4),0 0 12px rgba(84,240,255,.32)}
+
+  /* Ortak Adet Seçici + Yükselt Butonu */
+  .adet-grup{display:inline-flex;align-items:center;gap:5px}
+  .adet-grup span{font:600 12px/1 var(--ui);color:#b9a788;margin-right:3px}
+  .adet-b{
+    cursor:pointer;padding:6px 11px;border-radius:3px;
+    font:700 12px/1 var(--ui);color:#dfd0b2;font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#281f16,#15100b);border:1.5px solid #6e593d;transition:all .12s;
+  }
+  .adet-b:hover:not(:disabled){border-color:#e6bf72;color:#fff}
+  .adet-b.aktif{background:linear-gradient(180deg,#594326,#2d2111);border-color:#ffe28a;color:#fff4d2}
+  .adet-b:disabled{opacity:.35;cursor:not-allowed}
+
+  .yuk-btn{
+    cursor:pointer;padding:10px 18px;border-radius:4px;
+    font:700 13px/1 var(--v1-serif);color:#fff5d6;
+    background:linear-gradient(180deg,#1f648a,#0e334a);
+    border:1.5px solid #7ee4ff;box-shadow:0 6px 16px rgba(0,0,0,.55);
+    display:inline-flex;align-items:center;gap:7px;transition:all .13s;
+  }
+  .yuk-btn:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+  .yuk-btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.45)}
+  .yuk-btn.yesil{background:linear-gradient(180deg,#1c6343,#0e3423);border-color:#72ffb8;color:#e6fff2}
+
+  .aksiyon-bandi{
+    padding:11px 18px;background:linear-gradient(180deg,#241b12,#120d08);
+    border-top:1.5px solid #8a6c40;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .maliyet-satir{display:flex;align-items:center;gap:12px}
+  .maliyet-yazi{text-align:right}
+  .maliyet-yazi small{display:block;font:600 11px/1 var(--ui);color:#b9a788}
+  .maliyet-yazi b{display:block;margin-top:2px;font:800 14.5px/1 var(--ui);color:#8ceeff;font-variant-numeric:tabular-nums}
+  .maliyet-yazi b.eksik{color:#ff8478}
+
+  /* =========================================================================
+     TASARIM 1: SOLDAN SAĞA YATAY GELİŞİM YOLU (1 → 2 → 3 → 4 → 5)
+     ========================================================================= */
+  .t1-govde{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+  .t1-yol{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .t1-kart{
+    flex:1;cursor:pointer;padding:10px 8px 11px;border-radius:6px;text-align:center;
+    background:linear-gradient(180deg,#211a13,#120e0a);
+    border:1.5px solid rgba(132,106,66,.52);transition:all .14s;
+    display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;
+  }
+  .t1-kart:hover{border-color:#e4be70;transform:translateY(-2px)}
+  .t1-kart.secili{
+    background:linear-gradient(180deg,#332618,#19120b);
+    border-color:var(--renk,#7ee4ff);
+    box-shadow:0 0 0 1.5px var(--renk,#7ee4ff),0 0 18px color-mix(in srgb,var(--renk,#7ee4ff) 28%,transparent);
+  }
+  .t1-kare{
+    position:relative;width:96px;height:96px;border-radius:6px;overflow:hidden;
+    background:#070c12;border:2px solid #5ec4e0;
+  }
+  .t1-kare img{width:100%;height:100%;object-fit:cover;display:block}
+  .t1-adet{
+    position:absolute;right:4px;bottom:4px;padding:2px 6px;border-radius:3px;
+    background:rgba(7,9,13,.92);border:1px solid rgba(232,196,120,.65);
+    font:800 11.5px/1 var(--ui);color:#fff2cc;font-variant-numeric:tabular-nums;
+  }
+  .t1-ok-rozet{
+    position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;
+    background:linear-gradient(180deg,#247a52,#11402a);border:1.5px solid #72ffb8;
+    color:#d8ffec;font:900 11px/1 var(--ui);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 10px rgba(114,255,184,.45);
+  }
+  .t1-kart b{font:700 13.5px/1.15 var(--v1-serif);color:#f7e7c4}
+  .t1-kart small{font:700 12px/1 var(--ui);color:var(--renk,#7ee4ff)}
+  .t1-ara-ok{
+    font:900 20px/1 var(--ui);color:#9f875e;flex-shrink:0;
+    transition:color .14s,transform .14s;
+  }
+  .t1-ara-ok.aktif{color:#72ffb8;text-shadow:0 0 12px rgba(114,255,184,.65);transform:scale(1.18)}
+
+  /* T1 Alt 2 Sütunlu Kompakt 7 Özellik Izgarası (Sıfır Scroll!) */
+  .t1-stat-kutu{
+    border-radius:5px;padding:12px 16px;
+    background:linear-gradient(180deg,rgba(20,16,12,.94),rgba(13,10,8,.98));
+    border:1.5px solid rgba(166,129,68,.4);
+  }
+  .t1-stat-bas{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(166,129,68,.28);
+  }
+  .t1-stat-bas b{font:700 14.5px/1 var(--v1-serif);color:#ffe7a8}
+  .t1-stat-bas span{font:700 12.5px/1 var(--ui);color:#72ffb8}
+  .iki-sutun-stat{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 26px;
+  }
+  .st-satir{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:5px 0;border-bottom:1px solid rgba(150,120,72,.14);
+    font:500 13px/1.2 var(--ui);font-variant-numeric:tabular-nums;
+  }
+  .st-satir .ad{color:#d8c8ab;font-weight:600}
+  .st-satir .deg{display:flex;align-items:center;gap:7px}
+  .st-satir .eski{color:#b9aa8f}
+  .st-satir .ok{color:#72ffb8;font-weight:800}
+  .st-satir .yeni{color:#72ffb8;font-weight:800}
+
+  /* =========================================================================
+     TASARIM 2: KUTUNUN SAĞINDA YUKARI OK (▲) İLE HIZLI YÜKSELTME (2. FOTO FİKRİ)
+     ========================================================================= */
+  .t2-izgara{display:grid;grid-template-columns:390px 1fr}
+  .t2-sol{
+    padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+    background:linear-gradient(180deg,rgba(18,14,10,.96),rgba(11,9,7,.98));
+    border-right:1.5px solid rgba(166,129,68,.4);
+  }
+  .t2-kart{
+    cursor:pointer;display:flex;align-items:center;gap:11px;padding:7px 9px;border-radius:6px;
+    background:linear-gradient(180deg,#211a13,#120e0a);
+    border:1.5px solid rgba(128,102,65,.5);transition:all .14s;
+  }
+  .t2-kart:hover{border-color:#d9b56c}
+  .t2-kart.secili{
+    background:linear-gradient(180deg,#302418,#19120b);
+    border-color:var(--renk,#7ee4ff);
+    box-shadow:0 0 0 1px var(--renk,#7ee4ff),0 0 14px color-mix(in srgb,var(--renk,#7ee4ff) 24%,transparent);
+  }
+  .t2-kare{
+    position:relative;width:68px;height:68px;flex-shrink:0;border-radius:6px;overflow:hidden;
+    background:#070c12;border:2px solid #5ec4e0;
+  }
+  .t2-kare img{width:100%;height:100%;object-fit:cover;display:block}
+  .t2-kare .adet{
+    position:absolute;right:3px;bottom:3px;padding:2px 5px;border-radius:3px;
+    background:rgba(7,9,13,.92);border:1px solid rgba(232,196,120,.6);
+    font:800 11px/1 var(--ui);color:#fff2cc;font-variant-numeric:tabular-nums;
+  }
+  .t2-meta{flex:1;min-width:0}
+  .t2-meta b{display:block;font:700 14px/1.15 var(--v1-serif);color:#f7e7c4}
+  .t2-meta span{display:block;margin-top:4px;font:700 12px/1 var(--ui);color:var(--renk,#7ee4ff)}
+
+  /* Kutunun Sağındaki Yükseltme İşareti (▲) */
+  .t2-sag-yuk{
+    cursor:pointer;flex-shrink:0;min-width:86px;padding:8px 10px;border-radius:5px;
+    background:linear-gradient(180deg,#1d5d40,#0f3323);
+    border:1.5px solid #72ffb8;color:#e6fff2;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:all .13s;
+  }
+  .t2-sag-yuk:hover:not(:disabled){filter:brightness(1.18);transform:translateY(-1px);box-shadow:0 0 14px rgba(114,255,184,.36)}
+  .t2-sag-yuk:disabled{opacity:.34;cursor:not-allowed;filter:grayscale(.5)}
+  .t2-sag-yuk .ok{font:900 15px/1 var(--ui);color:#72ffb8}
+  .t2-sag-yuk .fiyat{font:700 11px/1 var(--ui);color:#bff7ff;font-variant-numeric:tabular-nums}
+  .t2-zirve-rozet{
+    flex-shrink:0;min-width:86px;padding:8px 10px;border-radius:5px;text-align:center;
+    background:rgba(255,216,104,.12);border:1px solid rgba(255,216,104,.55);
+    font:700 11.5px/1.2 var(--ui);color:#ffe494;
+  }
+
+  .t2-sag{display:flex;flex-direction:column;justify-content:space-between}
+  .t2-sag-ic{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+  .t2-hero{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:12px 15px;border-radius:6px;
+    background:linear-gradient(180deg,rgba(30,23,17,.92),rgba(15,11,8,.96));
+    border:1.5px solid rgba(180,142,78,.42);
+  }
+  .t2-hero-sol{display:flex;align-items:center;gap:14px}
+  .t2-hero-img{width:96px;height:96px;border-radius:6px;overflow:hidden;border:2px solid #5ec4e0;background:#070c12}
+  .t2-hero-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .t2-hero-txt h3{margin:0;font:700 19px/1.15 var(--v1-serif);color:#ffe7a8}
+  .t2-hero-txt div{margin-top:5px;font:700 13.5px/1 var(--ui);color:var(--renk,#7ee4ff)}
+
+  /* =========================================================================
+     TASARIM 3: SOLDA MEVCUT · ORTADA BÜYÜK ▲ YÜKSELT · SAĞDA YENİ SEVİYE
+     ========================================================================= */
+  .t3-ust-serit{
+    padding:10px 18px;background:rgba(16,12,9,.94);
+    border-bottom:1px solid rgba(166,129,68,.35);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .t3-pill{
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:4px;
+    background:linear-gradient(180deg,#241c14,#130f0b);border:1.5px solid #6b563a;
+    color:#dfd0b2;font:700 12.5px/1 var(--ui);transition:all .13s;
+  }
+  .t3-pill img{width:28px;height:28px;border-radius:3px;object-fit:cover}
+  .t3-pill.aktif{background:linear-gradient(180deg,#4c371c,#24190c);border-color:var(--renk,#7ee4ff);color:#fff5d6}
+
+  .t3-arena{
+    padding:18px 20px;display:grid;grid-template-columns:1fr 220px 1fr;gap:16px;align-items:stretch;
+  }
+  .t3-kutu{
+    padding:14px 16px;border-radius:6px;
+    background:linear-gradient(180deg,#1f1812,#110d09);
+    border:1.5px solid rgba(166,129,68,.44);display:flex;flex-direction:column;gap:12px;
+  }
+  .t3-kutu.yeni{
+    border-color:rgba(114,255,184,.58);
+    background:linear-gradient(180deg,#15241e,#0c1411);
+  }
+  .t3-kutu-ust{display:flex;align-items:center;gap:14px}
+  .t3-kutu-img{width:96px;height:96px;border-radius:6px;overflow:hidden;border:2px solid #5ec4e0;flex-shrink:0;background:#070c12}
+  .t3-kutu-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .t3-kutu-ust b{display:block;font:700 17px/1.15 var(--v1-serif);color:#ffe7a8}
+  .t3-kutu-ust span{display:block;margin-top:4px;font:700 13px/1 var(--ui)}
+  .t3-liste{display:flex;flex-direction:column;gap:6px}
+  .t3-satir{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:5px 0;border-bottom:1px solid rgba(150,120,72,.14);
+    font:600 13px/1.15 var(--ui);font-variant-numeric:tabular-nums;
+  }
+  .t3-satir:last-child{border-bottom:none}
+  .t3-satir span{color:#c9b89c;font-weight:500}
+  .t3-kutu.yeni .t3-satir b{color:#72ffb8}
+
+  .t3-orta{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:14px 12px;border-radius:6px;
+    background:radial-gradient(circle at 50% 35%,rgba(114,255,184,.12),rgba(18,14,10,.92) 70%);
+    border:1.5px dashed rgba(180,146,84,.48);text-align:center;
+  }
+  .t3-buyuk-ok{
+    width:58px;height:58px;border-radius:50%;
+    background:linear-gradient(180deg,#216b4a,#0f3624);
+    border:2px solid #72ffb8;color:#d6ffeb;
+    font:900 26px/1 var(--ui);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 22px rgba(114,255,184,.36);
+  }
+  .t3-orta .fiyat{font:800 15px/1 var(--ui);color:#8ceeff;font-variant-numeric:tabular-nums}
+  .t3-orta .adet-satir{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+
+  /* =========================================================================
+     TASARIM 4: 5 SÜTUNLU TEK EKRAN KART GALERİSİ (SIFIR SEKME, HER ŞEY ÖNÜNDE)
+     ========================================================================= */
+  .t4-ust-bar{
+    padding:10px 18px;background:rgba(16,12,9,.94);
+    border-bottom:1px solid rgba(166,129,68,.35);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .t4-ust-bar small{font:500 12.5px/1.2 var(--ui);color:#cbbba0}
+  .t4-izgara{
+    padding:16px 16px 18px;display:grid;grid-template-columns:repeat(5,1fr);gap:11px;
+  }
+  .t4-kart{
+    border-radius:6px;padding:11px 10px;
+    background:linear-gradient(180deg,#211a13,#120e0a);
+    border:1.5px solid rgba(140,112,70,.52);
+    display:flex;flex-direction:column;gap:9px;
+  }
+  .t4-kart-ust{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .t4-img{
+    position:relative;width:110px;height:110px;border-radius:6px;overflow:hidden;
+    background:#070c12;border:2px solid #5ec4e0;
+  }
+  .t4-img img{width:100%;height:100%;object-fit:cover;display:block}
+  .t4-img .adet{
+    position:absolute;right:4px;bottom:4px;padding:2px 6px;border-radius:3px;
+    background:rgba(7,9,13,.92);border:1px solid rgba(232,196,120,.68);
+    font:800 11.5px/1 var(--ui);color:#fff2cc;font-variant-numeric:tabular-nums;
+  }
+  .t4-kart-ust b{font:700 14.5px/1.1 var(--v1-serif);color:#ffe7a8}
+  .t4-kart-ust span{font:700 12px/1 var(--ui);color:var(--renk,#7ee4ff)}
+
+  .t4-statlar{display:flex;flex-direction:column;gap:4px;flex:1;padding:6px 0;border-top:1px solid rgba(166,129,68,.25);border-bottom:1px solid rgba(166,129,68,.25)}
+  .t4-st{display:flex;justify-content:space-between;font:600 11.5px/1.2 var(--ui);font-variant-numeric:tabular-nums}
+  .t4-st span{color:#b7a78a;font-weight:500}
+  .t4-st b{color:#f2e5c9}
+  .t4-st b.artti{color:#72ffb8}
+
+  .t4-btn{
+    cursor:pointer;width:100%;padding:9px 8px;border-radius:4px;
+    font:700 12px/1.15 var(--ui);color:#e6fff2;text-align:center;
+    background:linear-gradient(180deg,#1d6042,#0f3322);
+    border:1.5px solid #72ffb8;transition:all .13s;
+  }
+  .t4-btn:hover:not(:disabled){filter:brightness(1.16);transform:translateY(-1px)}
+  .t4-btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.5)}
+  .t4-btn.zirve{
+    background:rgba(255,216,104,.12);border-color:rgba(255,216,104,.55);color:#ffe494;cursor:default;opacity:1;filter:none;
+  }
+
+  /* =========================================================================
+     TASARIM 5: ÜSTTE 92x92 DEPO TOPLARI (YEŞİL ▲ ROZETLİ) · ALTTA ÖRS TEZGÂHI
+     ========================================================================= */
+  .t5-depo{
+    padding:14px 18px;background:rgba(15,12,9,.94);
+    border-bottom:1.5px solid rgba(166,129,68,.38);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .t5-slotlar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .t5-slot{
+    cursor:pointer;position:relative;width:92px;height:92px;border-radius:6px;overflow:hidden;
+    background:#070c12;border:2px solid #5ec4e0;transition:all .14s;
+  }
+  .t5-slot:hover{transform:translateY(-2px)}
+  .t5-slot.secili{transform:translateY(-3px) scale(1.04);outline:2px solid #ffe49c;outline-offset:2px}
+  .t5-slot img{width:100%;height:100%;object-fit:cover;display:block}
+  .t5-slot .sv{
+    position:absolute;left:4px;top:4px;padding:2px 5px;border-radius:3px;
+    background:rgba(7,10,14,.88);border:1px solid rgba(126,228,255,.7);
+    font:700 10px/1 var(--ui);color:#bdf3ff;
+  }
+  .t5-slot .up{
+    position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;
+    background:linear-gradient(180deg,#247d54,#11422b);border:1.5px solid #72ffb8;
+    color:#e6fff2;font:900 10.5px/1 var(--ui);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 8px rgba(114,255,184,.55);
+  }
+  .t5-slot .ad{
+    position:absolute;right:4px;bottom:4px;padding:2px 6px;border-radius:3px;
+    background:rgba(7,9,13,.92);border:1px solid rgba(232,196,120,.7);
+    font:800 11.5px/1 var(--ui);color:#fff2cc;font-variant-numeric:tabular-nums;
+  }
+  .t5-ipucu{font:500 12px/1.4 var(--ui);color:#cbbba0;max-width:290px;text-align:right}
+  .t5-ipucu b{color:#72ffb8}
+
+  .t5-alt{
+    padding:16px 18px;display:grid;grid-template-columns:230px 1fr 240px;gap:18px;align-items:center;
+  }
+  .t5-gorsel-sutun{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:12px;border-radius:6px;background:rgba(28,21,15,.88);border:1.5px solid rgba(166,129,68,.4);
+  }
+  .t5-dikey-gecis{display:flex;align-items:center;gap:10px}
+  .t5-kare{width:84px;height:84px;border-radius:6px;overflow:hidden;border:2px solid #5ec4e0;background:#070c12}
+  .t5-kare img{width:100%;height:100%;object-fit:cover;display:block}
+  .t5-gorsel-sutun b{font:700 15px/1.1 var(--v1-serif);color:#ffe7a8}
+  .t5-gorsel-sutun small{font:700 12.5px/1 var(--ui);color:#72ffb8}
+
+  .t5-aks-sutun{
+    padding:14px;border-radius:6px;
+    background:linear-gradient(180deg,#231a12,#120d08);
+    border:1.5px solid #967746;display:flex;flex-direction:column;align-items:stretch;gap:11px;text-align:center;
+  }
+  .t5-aks-sutun .tutar{font:800 17px/1 var(--ui);color:#8ceeff;font-variant-numeric:tabular-nums}
+  .t5-aks-sutun .tutar.eksik{color:#ff8478}
+  .t5-aks-sutun .adet-grup{justify-content:center}
+
+  /* Yükseltme Akış Geri Bildirimi (+1 / +5 / +10 & Hedef Kart Parlaması) */
+  @keyframes kartHedefParla{
+    0%{box-shadow:0 0 0 rgba(114,255,184,0)}
+    25%{box-shadow:0 0 26px rgba(114,255,184,.72),inset 0 0 22px rgba(114,255,184,.28);border-color:#72ffb8 !important}
+    100%{box-shadow:0 0 0 rgba(114,255,184,0)}
+  }
+  .hedef-parla{animation:kartHedefParla 1.15s ease-out}
+
+  @keyframes artisUc{
+    0%{opacity:0;transform:translateY(6px) scale(.75)}
+    18%{opacity:1;transform:translateY(-2px) scale(1.12)}
+    72%{opacity:1;transform:translateY(-10px) scale(1)}
+    100%{opacity:0;transform:translateY(-20px) scale(.95)}
+  }
+  .artis-rozet{
+    position:absolute;z-index:20;pointer-events:none;
+    padding:3px 8px;border-radius:4px;white-space:nowrap;
+    font:900 13px/1 var(--ui);font-variant-numeric:tabular-nums;
+    background:linear-gradient(180deg,#1f7a4e,#0e3d26);
+    border:1.5px solid #8effc8;color:#e6fff2;
+    box-shadow:0 6px 18px rgba(0,0,0,.85),0 0 14px rgba(114,255,184,.6);
+    animation:artisUc 1.45s cubic-bezier(.18,.82,.28,1) forwards;
+  }
+  .artis-rozet.eksi{
+    background:linear-gradient(180deg,#5c3a16,#2c1a08);
+    border-color:#ffbe6b;color:#ffe6bd;
+    box-shadow:0 4px 12px rgba(0,0,0,.8);
+  }
+  .artis-inline{
+    display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:3px;
+    font:900 12px/1 var(--ui);font-variant-numeric:tabular-nums;
+    background:rgba(30,122,78,.92);border:1px solid #8effc8;color:#e6fff2;
+    box-shadow:0 0 12px rgba(114,255,184,.55);
+    animation:artisUc 1.45s cubic-bezier(.18,.82,.28,1) forwards;
+  }
+  .artis-inline.eksi{
+    background:rgba(92,58,22,.88);border-color:#ffbe6b;color:#ffe6bd;box-shadow:none;
+  }
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);
+    padding:10px 18px;border-radius:5px;z-index:50;pointer-events:none;
+    background:linear-gradient(180deg,#2a2016,#130e09);border:1.5px solid #e6bf72;
+    color:#fff2cc;font:700 13px/1.2 var(--ui);box-shadow:0 12px 30px rgba(0,0,0,.9);
+    opacity:0;transition:all .18s ease;
+  }
+  .toast.acik{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:980px){
+    .t2-izgara,.t3-arena,.t5-alt,.iki-sutun-stat{grid-template-columns:1fr}
+    .t4-izgara{grid-template-columns:repeat(2,1fr)}
+    .t1-yol{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+  <!-- Üst Seçici -->
+  <div class="secim-bar">
+    <div class="secim-ust">
+      <div>
+        <h1>🔨 Demirci Yükseltme Arayüzü — 5 Farklı Seçenek</h1>
+        <div class="alt">Hepsi canlı ve tıklanabilir; ortak 80 top envanteri ve İnci bakiyesi üzerinde istediğin kadar test edebilirsin.</div>
+      </div>
+      <div class="secim-sag">
+        <div class="aoe-bar">
+          <div class="aoe-bolme inci">💎 <span id="ust-inci">35.000</span></div>
+          <div class="aoe-bolme altin">💣 <span id="ust-top">80 Top</span></div>
+        </div>
+        <button class="tbtn inci" id="btn-inci">+25.000 İnci</button>
+        <button class="tbtn" id="btn-sifirla">↺ Sıfırla</button>
+      </div>
+    </div>
+    <div class="tasarim-sekmeler" id="tasarim-sekmeler">
+      <button class="ts-btn aktif" data-mod="1">1. Soldan Sağa Gelişim Yolu</button>
+      <button class="ts-btn" data-mod="2">2. Kutu Sağında ▲ Hızlı Yükselt</button>
+      <button class="ts-btn" data-mod="3">3. İkili Örs Kıyaslama</button>
+      <button class="ts-btn" data-mod="4">4. 5 Sütunlu Tek Ekran Galeri</button>
+      <button class="ts-btn" data-mod="5">5. Üstte 92×92 Depo · Altta Örs</button>
+      <button class="ts-btn hepsi" data-mod="hepsi">☰ 5'ini Birden Alt Alta Gör</button>
+    </div>
+  </div>
+
+  <!-- 6 Gerçek Kayıt (1300–1900 Dönemi) Korsan Demirci Yükseltme Sesi -->
+  <div class="ses-bar">
+    <div class="ses-ust">
+      <div>
+        <b>🔊 Gerçek Kayıt Demirci & Tersane Yükseltme Sesleri (Sıfır Sentetik · 1300–1900)</b>
+        <span style="margin-left:8px">Bir sese tıkla: hemen dinle ve aşağıdaki tüm ▲ Yükselt butonlarına bağla.</span>
+      </div>
+      <div style="display:flex;gap:7px">
+        <button class="tbtn" id="btn-ses-tek">▶ Tekrar Dinle</button>
+        <button class="tbtn inci" id="btn-ses-zirve">⚓ Ağır / 5. Sv Tonu</button>
+      </div>
+    </div>
+    <div class="ses-butonlar" id="ses-butonlar"></div>
+  </div>
+
+  <div class="onizleme-alan">
+    <div class="tasarim-sarmal gorunur" id="sarmal-1"></div>
+    <div class="tasarim-sarmal" id="sarmal-2"></div>
+    <div class="tasarim-sarmal" id="sarmal-3"></div>
+    <div class="tasarim-sarmal" id="sarmal-4"></div>
+    <div class="tasarim-sarmal" id="sarmal-5"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const MAX_SV = 5;
+  const SV = [
+    null,
+    { sv:1, img:'/src/assets/toplar/top_inci.webp',     renk:'#68d4ee', isabet:75.0, menzil:130, kritik:22.0, kritHasar:45, dolum:2.50, zirhDelme:8.0,  boss:0,  maliyet:0   },
+    { sv:2, img:'/src/assets/toplar/top_inci_sv2.webp', renk:'#4cd8ff', isabet:75.7, menzil:132, kritik:23.5, kritHasar:47, dolum:2.48, zirhDelme:8.5,  boss:2,  maliyet:150 },
+    { sv:3, img:'/src/assets/toplar/top_inci_sv3.webp', renk:'#42e8dc', isabet:76.4, menzil:134, kritik:25.0, kritHasar:49, dolum:2.46, zirhDelme:9.0,  boss:4,  maliyet:240 },
+    { sv:4, img:'/src/assets/toplar/top_inci_sv4.webp', renk:'#e8c46c', isabet:77.1, menzil:136, kritik:26.5, kritHasar:51, dolum:2.44, zirhDelme:9.5,  boss:6,  maliyet:360 },
+    { sv:5, img:'/src/assets/toplar/top_inci_sv5.webp', renk:'#ffe074', isabet:78.5, menzil:140, kritik:29.5, kritHasar:54, dolum:2.39, zirhDelme:10.5, boss:10, maliyet:520 }
+  ];
+
+  const STAT_DEF = [
+    { ad:'İsabet',                f:t=>`%${t.isabet.toFixed(1)}` },
+    { ad:'Menzil',                f:t=>`${t.menzil} m` },
+    { ad:'Kritik Şansı',          f:t=>`%${t.kritik.toFixed(1)}` },
+    { ad:'Kritik Hasar',          f:t=>`+%${t.kritHasar}` },
+    { ad:'Doldurma Süresi',       f:t=>`${t.dolum.toFixed(2)} sn` },
+    { ad:'Zırh Delme',            f:t=>`%${t.zirhDelme.toFixed(1)}` },
+    { ad:'Canavar & Boss Hasarı', f:t=>`+%${t.boss}` }
+  ];
+
+  let durum = {
+    mod: '1',
+    sesId: 'ors_cift',
+    inci: 35000,
+    seciliSv: 1,
+    adetMod: '1', // '1' | '5' | '10' | 'hepsi'
+    sayilar: { 1: 40, 2: 18, 3: 12, 4: 6, 5: 4 },
+    sonAkis: null // { kaynakSv, hedefSv, adet, ts }
+  };
+  let akisTemizleT = null;
+
+  // ==================== 6 GERÇEK KAYIT 1300–1900 DEMİRCİ & TERSANE SESİ (SIFIR SENTETİK) ====================
+  const SES_LISTE = [
+    { id:'ors_cift',     url:'/test-ses/demirci_1_ors_cift.ogg',        ad:'1. Çift Demirci Çekici (Gerçek Örs)',   alt:'Gerçek demir örs üzerinde tak-TANK çekiç darbesi + meşe blok ağırlığı' },
+    { id:'tunc_can',     url:'/test-ses/demirci_2_tunc_can_ors.ogg',    ad:'2. Ağır Örs & Gemi Tunç Çanı',          alt:'Çelik örs darbesi ardından gerçek gemi tunç çanı yankısı (Tersane)' },
+    { id:'celik_kilic',  url:'/test-ses/demirci_3_celik_kilic_muhur.ogg', ad:'3. Çelik Dövme & Bıçak Keskinliği',   alt:'Ağır çekiç vuruşu + dövme çelik çınlaması (Korsan silah ustası)' },
+    { id:'top_kundak',   url:'/test-ses/demirci_4_top_kundak_zincir.ogg', ad:'4. Top Kundağı, Demir Zincir & Kilit',alt:'Demir zincir + dökme demir top kundağı kilidi (Gemi güvertesi)' },
+    { id:'sikke_ors',    url:'/test-ses/demirci_5_sikke_ve_ors.ogg',    ad:'5. Korsan Altın Sikkesi & Örs Damgası', alt:'Gerçek altın sikke şıngırtısı + hemen ardından tok demirci örsü' },
+    { id:'seri_celik',   url:'/test-ses/demirci_6_seri_celik_vurus.ogg',ad:'6. Tekil Ağır Çelik Vuruşu',            alt:'Kısa, tok, gerçek örs darbesi (80 topu seri basarken yormaz)' }
+  ];
+
+  let sesCtx = null;
+  const hamCache = new Map();
+  const bufCache = new Map();
+
+  // Tüm gerçek .ogg kayıtlarını sayfa açılışında ön-yükle (0 ms gecikme!)
+  SES_LISTE.forEach(s => {
+    fetch(s.url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => {
+      if (ab) hamCache.set(s.id, ab);
+    }).catch(() => {});
+  });
+
+  async function sesCal(sesId = durum.sesId, agirMi = false) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!sesCtx) sesCtx = new AC();
+      if (sesCtx.state === 'suspended') await sesCtx.resume();
+      let buf = bufCache.get(sesId);
+      if (!buf) {
+        let ab = hamCache.get(sesId);
+        if (!ab) {
+          const item = SES_LISTE.find(x => x.id === sesId);
+          if (!item) return;
+          const res = await fetch(item.url);
+          if (!res.ok) return;
+          ab = await res.arrayBuffer();
+          hamCache.set(sesId, ab);
+        }
+        buf = await sesCtx.decodeAudioData(ab.slice(0));
+        bufCache.set(sesId, buf);
+      }
+      const src = sesCtx.createBufferSource();
+      src.buffer = buf;
+      // Doğal çok hafif varyasyon (art arda tıklamada mekanik tekrarı kırar); ağır/5.Sv için biraz daha tok
+      src.playbackRate.value = agirMi ? 0.92 : (0.98 + Math.random() * 0.04);
+      const g = sesCtx.createGain();
+      g.gain.value = agirMi ? 1.0 : 0.92;
+      src.connect(g).connect(sesCtx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  function orsSesi(coklu = false) {
+    sesCal(durum.sesId, coklu);
+  }
+
+  function sesPaneliCiz() {
+    const kap = document.getElementById('ses-butonlar');
+    kap.innerHTML = SES_LISTE.map(s => `
+      <button class="ses-kart${durum.sesId === s.id ? ' aktif' : ''}" data-ses="${s.id}">
+        <div class="ses-kart-sol">
+          <b>${s.ad}</b>
+          <small>${s.alt}</small>
+        </div>
+        <span class="ses-oynat">${durum.sesId === s.id ? '✓ Aktif' : '▶ Dinle'}</span>
+      </button>
+    `).join('');
+    kap.querySelectorAll('[data-ses]').forEach(btn => {
+      btn.onclick = () => {
+        durum.sesId = btn.dataset.ses;
+        sesPaneliCiz();
+        const yeniBtn = kap.querySelector(`[data-ses="${durum.sesId}"]`);
+        yeniBtn?.classList.add('caldi');
+        sesCal(durum.sesId, false);
+        const ad = SES_LISTE.find(x => x.id === durum.sesId)?.ad || '';
+        bildir(`🔊 Aktif ses: ${ad}`);
+      };
+    });
+  }
+  document.getElementById('btn-ses-tek').onclick = () => sesCal(durum.sesId, false);
+  document.getElementById('btn-ses-zirve').onclick = () => sesCal(durum.sesId, true);
+
+  let toastT = null;
+  function bildir(txt) {
+    const el = document.getElementById('toast');
+    el.textContent = txt;
+    el.classList.add('acik');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove('acik'), 2100);
+  }
+
+  function hesapAdet(sv, mod = durum.adetMod) {
+    const sahip = durum.sayilar[sv] || 0;
+    if (sv >= MAX_SV || sahip <= 0) return 0;
+    const birim = SV[sv + 1].maliyet;
+    const maxPara = Math.floor(durum.inci / birim);
+    if (mod === 'hepsi') return Math.max(1, Math.min(sahip, maxPara || sahip));
+    return Math.min(sahip, Number(mod) || 1);
+  }
+
+  function yukselt(sv, zorlaAdet = null) {
+    if (sv >= MAX_SV) return;
+    const sahip = durum.sayilar[sv] || 0;
+    if (sahip <= 0) { bildir(`${sv}. Seviye topun kalmadı.`); return; }
+    const adet = zorlaAdet !== null ? Math.min(sahip, zorlaAdet) : hesapAdet(sv);
+    const tutar = adet * SV[sv + 1].maliyet;
+    if (adet <= 0 || durum.inci < tutar) { bildir('Yeterli İnci yok!'); return; }
+    durum.inci -= tutar;
+    durum.sayilar[sv] -= adet;
+    durum.sayilar[sv + 1] = (durum.sayilar[sv + 1] || 0) + adet;
+    // Seri tıklamada aynı hedefe gelen artışları biriktir (örn: +1 → +2 → +3)
+    const ayni = durum.sonAkis && durum.sonAkis.kaynakSv === sv && durum.sonAkis.hedefSv === sv + 1 && (Date.now() - durum.sonAkis.ts < 1400);
+    durum.sonAkis = {
+      kaynakSv: sv,
+      hedefSv: sv + 1,
+      adet: (ayni ? durum.sonAkis.adet : 0) + adet,
+      ts: Date.now()
+    };
+    clearTimeout(akisTemizleT);
+    akisTemizleT = setTimeout(() => { durum.sonAkis = null; }, 1550);
+    if (durum.sayilar[sv] === 0 && durum.seciliSv === sv) durum.seciliSv = sv + 1;
+    orsSesi(adet > 1 || (sv + 1) === MAX_SV);
+    bildir(`▲ ${adet} adet İnci Top → ${sv + 1}. Seviye oldu! (-${tutar.toLocaleString('tr-TR')} İnci)`);
+    hepsiniCiz();
+  }
+
+  function akisRozet(sv, konum = 'ust') {
+    const a = durum.sonAkis;
+    if (!a || (Date.now() - a.ts > 1450)) return '';
+    if (sv === a.hedefSv) {
+      if (konum === 'inline') return `<span class="artis-inline">+${a.adet}</span>`;
+      return `<span class="artis-rozet" style="top:6px;left:8px">+${a.adet}</span>`;
+    }
+    if (sv === a.kaynakSv) {
+      if (konum === 'inline') return `<span class="artis-inline eksi">-${a.adet}</span>`;
+      return `<span class="artis-rozet eksi" style="top:6px;left:8px">-${a.adet}</span>`;
+    }
+    return '';
+  }
+  function hedefParlaSinif(sv) {
+    const a = durum.sonAkis;
+    return (a && sv === a.hedefSv && (Date.now() - a.ts <= 1450)) ? ' hedef-parla' : '';
+  }
+
+  function ustSeritHtml(baslik) {
+    return `
+      <div class="p-ust">
+        <img class="bg" src="/map1/liman1_demir_tac.webp" alt="">
+        <div class="grad"></div>
+        <div class="p-ust-sol">
+          <b>🔨 Demirci</b>
+          <small>Demir Taç Limanı · ${baslik}</small>
+        </div>
+        <div class="p-ust-sag">💎 ${durum.inci.toLocaleString('tr-TR')} İnci</div>
+      </div>`;
+  }
+
+  function adetSeciciHtml(sv) {
+    const sahip = durum.sayilar[sv] || 0;
+    const maxMi = sv >= MAX_SV;
+    return `
+      <div class="adet-grup">
+        <span>Adet:</span>
+        ${['1','5','10','hepsi'].map(k => {
+          const dis = maxMi || sahip <= 0 || (k !== 'hepsi' && k !== '1' && sahip < Number(k));
+          const lbl = k === 'hepsi' ? 'Tümü' : k;
+          return `<button class="adet-b${durum.adetMod === k ? ' aktif' : ''}" data-adet="${k}" ${dis ? 'disabled' : ''}>${lbl}</button>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function ikiSutunStatHtml(sv) {
+    const cur = SV[sv];
+    const maxMi = sv >= MAX_SV;
+    const nxt = maxMi ? cur : SV[sv + 1];
+    return `
+      <div class="iki-sutun-stat">
+        ${STAT_DEF.map(s => `
+          <div class="st-satir">
+            <span class="ad">${s.ad}</span>
+            <span class="deg">
+              <span class="eski">${s.f(cur)}</span>
+              ${maxMi ? '' : `<span class="ok">→</span><span class="yeni">${s.f(nxt)}</span>`}
+            </span>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  /* ==================== TASARIM 1: SOLDAN SAĞA GELİŞİM YOLU ==================== */
+  function ciz1() {
+    const el = document.getElementById('sarmal-1');
+    const sv = durum.seciliSv;
+    const maxMi = sv >= MAX_SV;
+    const adet = hesapAdet(sv);
+    const tutar = maxMi ? 0 : adet * SV[sv + 1].maliyet;
+    const yeter = !maxMi && adet > 0 && durum.inci >= tutar;
+
+    let yolHtml = '';
+    for (let i = 1; i <= MAX_SV; i++) {
+      const t = SV[i], n = durum.sayilar[i] || 0;
+      const yukVar = i < MAX_SV && n > 0;
+      yolHtml += `
+        <div class="t1-kart${sv === i ? ' secili' : ''}${hedefParlaSinif(i)}" style="--renk:${t.renk}" data-sec="${i}">
+          ${akisRozet(i, 'ust')}
+          ${yukVar ? '<span class="t1-ok-rozet" title="Yükseltilebilir">▲</span>' : ''}
+          <div class="t1-kare sv-c${i}">
+            <img src="${t.img}" alt="">
+            <span class="t1-adet">×${n}</span>
+          </div>
+          <b>İnci Top</b>
+          <small>${i}. Seviye</small>
+        </div>`;
+      if (i < MAX_SV) {
+        yolHtml += `<span class="t1-ara-ok${sv === i ? ' aktif' : ''}">➜</span>`;
+      }
+    }
+
+    el.innerHTML = `
+      <div class="tasarim-etiket">
+        <b>Seçenek 1 — Soldan Sağa Gelişim Yolu (1 → 2 → 3 → 4 → 5)</b>
+        <span>Tüm 5 seviye tek sırada soldan sağa dizilir; yeşil ▲ rozeti yükseltilebilecek topları gösterir, altta 7 özellik kesilmeden yan yana açılır.</span>
+      </div>
+      <div class="panel">
+        ${ustSeritHtml('Yatay Gelişim Yolu')}
+        <div class="t1-govde">
+          <div class="t1-yol">${yolHtml}</div>
+          <div class="t1-stat-kutu">
+            <div class="t1-stat-bas">
+              <b>İnci Top · ${sv}. Seviye ${maxMi ? '(En Yüksek Seviye)' : `→ ${sv + 1}. Seviye`}</b>
+              <span>${maxMi ? '★ Tamamlandı' : `${durum.sayilar[sv] || 0} adet yükseltilebilir`}</span>
+            </div>
+            ${ikiSutunStatHtml(sv)}
+          </div>
+        </div>
+        <div class="aksiyon-bandi">
+          ${adetSeciciHtml(sv)}
+          <div class="maliyet-satir">
+            <div class="maliyet-yazi">
+              <small>${maxMi ? 'Durum' : `${adet} top için toplam`}</small>
+              <b class="${!maxMi && !yeter ? 'eksik' : ''}">${maxMi ? 'En Yüksek' : `💎 ${tutar.toLocaleString('tr-TR')} İnci`}</b>
+            </div>
+            <button class="yuk-btn yesil" data-yuk="${sv}" ${!yeter ? 'disabled' : ''}>
+              ${maxMi ? '★ En Yüksek Seviye' : `▲ ${sv + 1}. Seviyeye Yükselt`}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ==================== TASARIM 2: KUTUNUN SAĞINDA ▲ HIZLI YÜKSELT ==================== */
+  function ciz2() {
+    const el = document.getElementById('sarmal-2');
+    const sv = durum.seciliSv;
+    const cur = SV[sv];
+    const maxMi = sv >= MAX_SV;
+    const adet = hesapAdet(sv);
+    const tutar = maxMi ? 0 : adet * SV[sv + 1].maliyet;
+    const yeter = !maxMi && adet > 0 && durum.inci >= tutar;
+
+    const solKartlar = [1,2,3,4,5].map(i => {
+      const t = SV[i], n = durum.sayilar[i] || 0;
+      const tekFiyat = i < MAX_SV ? SV[i + 1].maliyet : 0;
+      const tekBas = i < MAX_SV && n > 0 && durum.inci >= tekFiyat;
+      return `
+        <div class="t2-kart${sv === i ? ' secili' : ''}${hedefParlaSinif(i)}" style="--renk:${t.renk};position:relative" data-sec="${i}">
+          <div class="t2-kare sv-c${i}">
+            <img src="${t.img}" alt="">
+            <span class="adet">×${n}</span>
+          </div>
+          <div class="t2-meta">
+            <b>İnci Top</b>
+            <span>${i}. Seviye ${akisRozet(i, 'inline')}</span>
+          </div>
+          ${i < MAX_SV
+            ? `<button class="t2-sag-yuk" data-hizli="${i}" ${!tekBas ? 'disabled' : ''} title="1 adet ${i + 1}. Seviyeye yükselt">
+                 <span class="ok">▲</span>
+                 <span class="fiyat">💎 ${tekFiyat}</span>
+               </button>`
+            : `<div class="t2-zirve-rozet">★<br>Zirve</div>`}
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="tasarim-etiket">
+        <b>Seçenek 2 — Kutunun Sağında ▲ Hızlı Yükseltme (2. Foto Fikri)</b>
+        <span>5 seviyenin tamamı kesilmeden solda görünür; her kutunun sağındaki yeşil ▲ butonuyla tek tıkla (+1) veya sağ panelden toplu yükseltilir.</span>
+      </div>
+      <div class="panel">
+        ${ustSeritHtml('Hızlı Kart Yükseltme')}
+        <div class="t2-izgara">
+          <div class="t2-sol">${solKartlar}</div>
+          <div class="t2-sag">
+            <div class="t2-sag-ic">
+              <div class="t2-hero">
+                <div class="t2-hero-sol">
+                  <div class="t2-hero-img sv-c${sv}"><img src="${cur.img}" alt=""></div>
+                  <div class="t2-hero-txt" style="--renk:${cur.renk}">
+                    <h3>İnci Top</h3>
+                    <div>${sv}. Seviye${maxMi ? ' · En Yüksek' : ` → ${sv + 1}. Seviye`}</div>
+                  </div>
+                </div>
+                ${maxMi ? '' : `<div class="t2-hero-img sv-c${sv + 1}" style="width:74px;height:74px"><img src="${SV[sv + 1].img}" alt=""></div>`}
+              </div>
+              <div class="t1-stat-kutu">${ikiSutunStatHtml(sv)}</div>
+            </div>
+            <div class="aksiyon-bandi">
+              ${adetSeciciHtml(sv)}
+              <div class="maliyet-satir">
+                <div class="maliyet-yazi">
+                  <small>${maxMi ? 'Durum' : `${adet} top için`}</small>
+                  <b class="${!maxMi && !yeter ? 'eksik' : ''}">${maxMi ? 'En Yüksek' : `💎 ${tutar.toLocaleString('tr-TR')}`}</b>
+                </div>
+                <button class="yuk-btn yesil" data-yuk="${sv}" ${!yeter ? 'disabled' : ''}>
+                  ${maxMi ? '★ Tamamlandı' : `▲ Toplu Yükselt`}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ==================== TASARIM 3: İKİLİ ÖRS KIYASLAMA ==================== */
+  function ciz3() {
+    const el = document.getElementById('sarmal-3');
+    const sv = durum.seciliSv;
+    const cur = SV[sv];
+    const maxMi = sv >= MAX_SV;
+    const nxt = maxMi ? cur : SV[sv + 1];
+    const adet = hesapAdet(sv);
+    const tutar = maxMi ? 0 : adet * nxt.maliyet;
+    const yeter = !maxMi && adet > 0 && durum.inci >= tutar;
+
+    const pillHtml = [1,2,3,4,5].map(i => `
+      <button class="t3-pill${sv === i ? ' aktif' : ''}${hedefParlaSinif(i)}" style="--renk:${SV[i].renk};position:relative" data-sec="${i}">
+        <img src="${SV[i].img}" alt="">
+        ${i}. Seviye (${durum.sayilar[i] || 0}) ${akisRozet(i, 'inline')}
+      </button>
+    `).join('');
+
+    el.innerHTML = `
+      <div class="tasarim-etiket">
+        <b>Seçenek 3 — İkili Örs Kıyaslama (Mevcut [Sol] → ▲ Yükselt [Orta] → Yeni [Sağ])</b>
+        <span>Klasik RPG demircisi: solda elindeki top, ortada yükseltme oku ve maliyeti, sağda dönüşeceği yeni top net biçimde karşılaştırılır.</span>
+      </div>
+      <div class="panel">
+        ${ustSeritHtml('İkili Örs Kıyaslama')}
+        <div class="t3-ust-serit">${pillHtml}</div>
+        <div class="t3-arena">
+          <div class="t3-kutu">
+            <div class="t3-kutu-ust">
+              <div class="t3-kutu-img sv-c${sv}"><img src="${cur.img}" alt=""></div>
+              <div>
+                <b>İnci Top</b>
+                <span style="color:${cur.renk}">${sv}. Seviye · ${durum.sayilar[sv] || 0} Adet</span>
+              </div>
+            </div>
+            <div class="t3-liste">
+              ${STAT_DEF.map(s => `<div class="t3-satir"><span>${s.ad}</span><b>${s.f(cur)}</b></div>`).join('')}
+            </div>
+          </div>
+
+          <div class="t3-orta">
+            <div class="t3-buyuk-ok">${maxMi ? '★' : '▲'}</div>
+            <div style="font:700 13px/1.2 var(--v1-serif);color:#ffe7a8">
+              ${maxMi ? 'En Yüksek Seviye' : `${sv}. Seviye → ${sv + 1}. Seviye`}
+            </div>
+            <div class="adet-satir">${adetSeciciHtml(sv)}</div>
+            <div class="fiyat" style="${!maxMi && !yeter ? 'color:#ff8478' : ''}">
+              ${maxMi ? 'Tamamlandı' : `💎 ${tutar.toLocaleString('tr-TR')} İnci`}
+            </div>
+            <button class="yuk-btn yesil" style="width:100%;justify-content:center" data-yuk="${sv}" ${!yeter ? 'disabled' : ''}>
+              ${maxMi ? '★ Zirve' : `▲ ${adet} Adet Yükselt`}
+            </button>
+          </div>
+
+          <div class="t3-kutu yeni">
+            <div class="t3-kutu-ust">
+              <div class="t3-kutu-img sv-c${nxt.sv}"><img src="${nxt.img}" alt=""></div>
+              <div>
+                <b>İnci Top</b>
+                <span style="color:#72ffb8">${maxMi ? '5. Seviye (Zirve)' : `${nxt.sv}. Seviye (Yeni)`}</span>
+              </div>
+            </div>
+            <div class="t3-liste">
+              ${STAT_DEF.map(s => `<div class="t3-satir"><span>${s.ad}</span><b>${s.f(nxt)}</b></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ==================== TASARIM 4: 5 SÜTUNLU TEK EKRAN GALERİ ==================== */
+  function ciz4() {
+    const el = document.getElementById('sarmal-4');
+    const kartlar = [1,2,3,4,5].map(i => {
+      const t = SV[i], n = durum.sayilar[i] || 0;
+      const maxMi = i >= MAX_SV;
+      const adet = hesapAdet(i);
+      const tutar = maxMi ? 0 : adet * SV[i + 1].maliyet;
+      const yeter = !maxMi && adet > 0 && durum.inci >= tutar;
+      return `
+        <div class="t4-kart${hedefParlaSinif(i)}" style="--renk:${t.renk};position:relative">
+          ${akisRozet(i, 'ust')}
+          <div class="t4-kart-ust">
+            <div class="t4-img sv-c${i}">
+              <img src="${t.img}" alt="">
+              <span class="adet">×${n}</span>
+            </div>
+            <b>İnci Top</b>
+            <span>${i}. Seviye</span>
+          </div>
+          <div class="t4-statlar">
+            ${STAT_DEF.map(s => `
+              <div class="t4-st">
+                <span>${s.ad.replace('Canavar & Boss Hasarı','Boss Hasarı').replace('Doldurma Süresi','Dolum')}</span>
+                <b class="${i > 1 ? 'artti' : ''}">${s.f(t)}</b>
+              </div>
+            `).join('')}
+          </div>
+          ${maxMi
+            ? `<button class="t4-btn zirve" disabled>★ En Yüksek Seviye</button>`
+            : `<button class="t4-btn" data-yuk="${i}" ${!yeter ? 'disabled' : ''}>
+                 ▲ ${i + 1}. Seviye (${adet || 1})<br>💎 ${(tutar || SV[i+1].maliyet).toLocaleString('tr-TR')}
+               </button>`}
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="tasarim-etiket">
+        <b>Seçenek 4 — 5 Sütunlu Tek Ekran Kart Galerisi (Sıfır Tıklama, Her Şey Göz Önünde)</b>
+        <span>Hiçbir şey gizli değil: 5 seviyenin tamamı, tüm özellikleri ve yükseltme butonları tek ekranda yan yana.</span>
+      </div>
+      <div class="panel">
+        ${ustSeritHtml('5 Sütunlu Tek Ekran')}
+        <div class="t4-ust-bar">
+          <small>Üstten yükseltme adedini seçip istediğin seviyenin altındaki <b>▲</b> butonuna basman yeterli.</small>
+          <div class="adet-grup">
+            <span>Toplu Adet:</span>
+            ${['1','5','10','hepsi'].map(k => `<button class="adet-b${durum.adetMod === k ? ' aktif' : ''}" data-adet="${k}">${k === 'hepsi' ? 'Tümü' : k}</button>`).join('')}
+          </div>
+        </div>
+        <div class="t4-izgara">${kartlar}</div>
+      </div>`;
+  }
+
+  /* ==================== TASARIM 5: ÜSTTE 92×92 DEPO (▲ ROZETLİ) · ALTTA ÖRS ==================== */
+  function ciz5() {
+    const el = document.getElementById('sarmal-5');
+    const sv = durum.seciliSv;
+    const cur = SV[sv];
+    const maxMi = sv >= MAX_SV;
+    const nxt = maxMi ? cur : SV[sv + 1];
+    const adet = hesapAdet(sv);
+    const tutar = maxMi ? 0 : adet * nxt.maliyet;
+    const yeter = !maxMi && adet > 0 && durum.inci >= tutar;
+
+    const slotHtml = [1,2,3,4,5].map(i => {
+      const n = durum.sayilar[i] || 0;
+      const yuk = i < MAX_SV && n > 0;
+      return `
+        <div class="t5-slot sv-c${i}${sv === i ? ' secili' : ''}${hedefParlaSinif(i)}" data-sec="${i}" title="İnci Top · ${i}. Seviye" style="overflow:visible">
+          <div style="width:100%;height:100%;border-radius:4px;overflow:hidden;position:relative">
+            <img src="${SV[i].img}" alt="">
+            <span class="sv">${i}. Sv</span>
+            ${yuk ? '<span class="up">▲</span>' : ''}
+            <span class="ad">×${n}</span>
+          </div>
+          ${durum.sonAkis && i === durum.sonAkis.hedefSv && (Date.now() - durum.sonAkis.ts <= 1450)
+            ? `<span class="artis-rozet" style="top:-12px;left:50%;transform:translateX(-50%)">+${durum.sonAkis.adet}</span>`
+            : durum.sonAkis && i === durum.sonAkis.kaynakSv && (Date.now() - durum.sonAkis.ts <= 1450)
+              ? `<span class="artis-rozet eksi" style="top:-12px;left:50%;transform:translateX(-50%)">-${durum.sonAkis.adet}</span>`
+              : ''}
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="tasarim-etiket">
+        <b>Seçenek 5 — Üstte 92×92 Depo Kutuları (Yeşil ▲ Rozetli) · Altta Örs Tezgâhı</b>
+        <span>Oyunun gerçek [Z] Depo 92×92 kutularıyla birebir aynı dil: yeşil ▲ rozetli topu seç, altta yükselt.</span>
+      </div>
+      <div class="panel">
+        ${ustSeritHtml('Depo Uyumlu Demirci')}
+        <div class="t5-depo">
+          <div class="t5-slotlar">${slotHtml}</div>
+          <div class="t5-ipucu">Üstte <b>▲</b> işareti olan toplar bir üst seviyeye yükseltilebilir. Bir top seçip aşağıdan dövebilirsin.</div>
+        </div>
+        <div class="t5-alt">
+          <div class="t5-gorsel-sutun">
+            <div class="t5-dikey-gecis">
+              <div class="t5-kare sv-c${sv}"><img src="${cur.img}" alt=""></div>
+              ${maxMi ? '' : `<span style="font:900 18px/1 var(--ui);color:#72ffb8">➜</span><div class="t5-kare sv-c${sv+1}"><img src="${nxt.img}" alt=""></div>`}
+            </div>
+            <b>İnci Top</b>
+            <small>${maxMi ? '5. Seviye · En Yüksek' : `${sv}. Seviye → ${sv + 1}. Seviye`}</small>
+          </div>
+
+          <div class="t1-stat-kutu">${ikiSutunStatHtml(sv)}</div>
+
+          <div class="t5-aks-sutun">
+            ${adetSeciciHtml(sv)}
+            <div class="tutar${!maxMi && !yeter ? ' eksik' : ''}">
+              ${maxMi ? '★ Zirve' : `💎 ${tutar.toLocaleString('tr-TR')} İnci`}
+            </div>
+            <button class="yuk-btn yesil" style="justify-content:center" data-yuk="${sv}" ${!yeter ? 'disabled' : ''}>
+              ${maxMi ? 'En Yüksek Seviye' : `▲ ${sv + 1}. Seviyeye Yükselt`}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function olayBagla() {
+    document.querySelectorAll('[data-sec]').forEach(el => {
+      el.onclick = () => { durum.seciliSv = Number(el.dataset.sec); hepsiniCiz(); };
+    });
+    document.querySelectorAll('[data-adet]').forEach(el => {
+      el.onclick = () => { durum.adetMod = el.dataset.adet; hepsiniCiz(); };
+    });
+    document.querySelectorAll('[data-yuk]').forEach(el => {
+      el.onclick = () => yukselt(Number(el.dataset.yuk));
+    });
+    document.querySelectorAll('[data-hizli]').forEach(el => {
+      el.onclick = e => { e.stopPropagation(); yukselt(Number(el.dataset.hizli), 1); };
+    });
+  }
+
+  function gorunumUygula() {
+    document.querySelectorAll('.ts-btn').forEach(b => b.classList.toggle('aktif', b.dataset.mod === durum.mod));
+    for (let i = 1; i <= 5; i++) {
+      const s = document.getElementById('sarmal-' + i);
+      s.classList.toggle('gorunur', durum.mod === 'hepsi' || durum.mod === String(i));
+    }
+  }
+
+  function hepsiniCiz() {
+    document.getElementById('ust-inci').textContent = durum.inci.toLocaleString('tr-TR');
+    const topSay = Object.values(durum.sayilar).reduce((a, b) => a + b, 0);
+    document.getElementById('ust-top').textContent = `${topSay} Top`;
+    ciz1(); ciz2(); ciz3(); ciz4(); ciz5();
+    olayBagla();
+    gorunumUygula();
+  }
+
+  document.querySelectorAll('.ts-btn').forEach(btn => {
+    btn.onclick = () => { durum.mod = btn.dataset.mod; gorunumUygula(); };
+  });
+  document.getElementById('btn-inci').onclick = () => {
+    durum.inci += 25000; bildir('+25.000 İnci eklendi'); hepsiniCiz();
+  };
+  document.getElementById('btn-sifirla').onclick = () => {
+    durum.inci = 35000; durum.seciliSv = 1; durum.adetMod = '1';
+    durum.sayilar = { 1: 40, 2: 18, 3: 12, 4: 6, 5: 4 };
+    bildir('↺ Önizleme sıfırlandı'); hepsiniCiz();
+  };
+
+  sesPaneliCiz();
+  hepsiniCiz();
+})();
+</script>
+</body>
+</html>

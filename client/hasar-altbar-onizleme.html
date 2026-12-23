@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barut Hasar Simgesi ve Alt Bar Önizlemesi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{--v1:Georgia,"Times New Roman",serif;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--korsan:"Pirata One","Cinzel",Georgia,serif;
+ --maun:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#322416 0%,#1b130c 58%,#0e0a06 100%)}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 24px 60px;background:#0b0e11;color:#e8dcc4;font:400 13px/1.45 var(--ui)}
+main{max-width:1440px;margin:auto}
+h1{font:700 20px/1.2 var(--v1);color:#ffe4a0;margin:0}
+.bas{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+section+section{margin-top:34px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{cursor:pointer;padding:9px 14px;border-radius:3px;font:700 13px/1 var(--ui);color:#f6e3b4;background:var(--maun);border:1.5px solid #a98344}
+.b:hover{border-color:#ffe291}.b:focus-visible{outline:2px solid #7ee4ff}
+.g2{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.kart{border:1.5px solid #5f4b2c;border-radius:4px;overflow:hidden;background:#14100b}
+.kart>header{padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.kart>header b{font:700 15px/1.2 var(--v1);color:#ffe4a0;white-space:nowrap}.kart>header span{color:#b9aa8b;font-size:12px}
+.deniz{position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#2d9ba3,transparent 60%),radial-gradient(ellipse at 80% 90%,#0c6478,transparent 60%),#177f90}
+.sahne{height:250px;cursor:pointer}
+.sahne img.gemi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.buyuk{position:absolute;right:12px;top:12px;width:76px;height:76px;padding:8px;background:rgba(8,14,18,.6);border:1px solid rgba(230,190,108,.4);border-radius:3px}
+.buyuk svg{width:100%;height:100%}
+/* oyundaki hasar yazısının birebir ölçüleri */
+.h{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;pointer-events:none;
+ font:400 28px/1 var(--korsan);letter-spacing:1.1px;font-variant-numeric:tabular-nums;color:#ffe296;
+ text-shadow:0 2.5px 0 #1e0a02,-1.6px -1.6px 0 #1e0a02,1.6px -1.6px 0 #1e0a02,-1.6px 1.6px 0 #1e0a02,1.6px 1.6px 0 #1e0a02,0 5px 12px rgba(0,0,0,.96);animation:hs 1.38s cubic-bezier(.18,.84,.32,1) forwards}
+.h .ik{width:32px;height:32px;flex-shrink:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.85))}
+.h.kr{gap:8px;padding:4px 12px 4px 8px;font-size:42px;color:#ff6530;background:radial-gradient(ellipse,rgba(28,8,5,.74),rgba(16,5,3,.34) 65%,transparent);animation:hk 1.95s cubic-bezier(.16,.86,.3,1) forwards}
+.h.kr .ik{width:38px;height:38px}.h.kr .kafa{width:32px;height:32px}
+.h.sabit{animation:none!important}
+@keyframes hs{0%{opacity:0;transform:translate(-50%,-30%) scale(.78)}16%{opacity:1;transform:translate(-50%,-62%) scale(1.08)}34%{opacity:1;transform:translate(-50%,-78%)}76%{opacity:.95;transform:translate(-50%,-122%)}100%{opacity:0;transform:translate(-50%,-152%) scale(.96)}}
+@keyframes hk{0%{opacity:0;transform:translate(-50%,-20%) scale(1.65)}14%{opacity:1;transform:translate(-50%,-62%) scale(.95)}78%{opacity:1;transform:translate(-50%,-100%)}100%{opacity:0;transform:translate(-50%,-130%)}}
+
+/* ---------- ALT BAR ---------- */
+.bar-sahne{height:212px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px}
+.s{position:relative;cursor:pointer;padding:0;border:0;background:none;color:inherit;font:inherit;flex-shrink:0}
+.s .kutu{position:relative;display:block;width:60px;height:60px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#4a3419,#22170b 62%,#0e0904);border:1.5px solid #a98344;transition:border-color .15s,filter .15s}
+.s svg{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);filter:drop-shadow(0 2px 3px #000)}
+.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.45) brightness(.7)}
+.s:hover .kutu{border-color:#ffe291;filter:brightness(1.18)}.s:focus-visible{outline:2px solid #7ee4ff;outline-offset:2px}
+.s.acik .kutu{border-color:#ffce6a;box-shadow:inset 0 0 0 1.5px #ffce6a}.s.acik img{filter:none}
+.tus{font:700 11px/1 var(--ui);color:#f6e1ad}.ad{font:600 11px/1 var(--ui);color:#d9c8a2}.st{font:700 11px/1 var(--ui);font-variant-numeric:tabular-nums;color:#ffe9b4;text-shadow:0 1px 2px #000,0 0 4px #000}
+.cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:700 19px/1 var(--v1);color:#fff0c8;text-shadow:0 2px 4px #000;background:conic-gradient(rgba(6,5,4,.84) var(--p,0deg),rgba(6,5,4,.25) 0)}
+.s.dolu .cd{display:flex}
+.can{position:relative;overflow:hidden;background:#0a0806;border:1px solid #7d6644}
+.can i{position:absolute;inset:0 auto 0 0;width:var(--hp,72%);background:linear-gradient(180deg,#5fd79b,#239c64 48%,#115a3a);transition:width .25s}
+.can.az i{background:linear-gradient(180deg,#ff8a75,#c93226 48%,#6d120d)}
+.num{font:700 12px/1 var(--ui);font-variant-numeric:tabular-nums;color:#fff4d2;text-shadow:0 1px 2px #000,0 0 4px #000}
+.kad{font:700 13px/1 var(--v1);color:#ffe4a0;text-shadow:0 1px 2px #000}
+.xp{height:3px;background:#0a0806}.xp i{display:block;height:100%;width:41%;background:#e0aa45}
+
+/* A: Maun Konsol */
+.A{background:var(--maun);border:2px solid #c99e52;outline:2px solid #080604;border-radius:4px;box-shadow:0 12px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,232,170,.38);padding:9px 12px 8px}
+.A .can{height:20px;margin-bottom:9px;border-color:#a98344}.A .can .kad,.A .can .num{position:absolute;top:3px}.A .can .kad{left:9px}.A .can .num{right:9px;top:4px}
+.A .sira{display:flex;gap:7px}.A .bol{width:1.5px;margin:2px 5px;background:linear-gradient(transparent,#c99e52 20% 80%,transparent)}
+.A .kutu{border-radius:3px}.A .ad{display:block;text-align:center;margin-top:5px}
+.A .tus{position:absolute;left:0;top:0;padding:3px 5px;background:#120c07;border:solid #a98344;border-width:0 1px 1px 0}
+.A .st{position:absolute;right:4px;bottom:4px}.A .xp{margin:8px -12px -8px}
+/* B: Kaptan Madalyonu */
+.B{display:flex;align-items:center}
+.B .kanat{display:flex;gap:6px;padding:9px 12px;background:var(--maun);border:2px solid #c99e52;box-shadow:0 12px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,232,170,.38)}
+.B .kanat.l{padding-right:44px;border-right:0;border-radius:4px 0 0 4px}.B .kanat.r{padding-left:44px;border-left:0;border-radius:0 4px 4px 0}
+.B .mad{position:relative;z-index:2;width:124px;height:124px;margin:0 -36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;background:conic-gradient(from 180deg,#2fae73 var(--hp,72%),#17100a 0);border:3px solid #c99e52;box-shadow:0 0 0 2px #080604,0 10px 22px rgba(0,0,0,.65)}
+.B .mad.az{background:conic-gradient(from 180deg,#cf392b var(--hp,72%),#17100a 0)}
+.B .ic{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3b2a17,#130d08 75%);border:2px solid #a98344;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.B .ic .num{font-size:20px}.B .ic small{font:600 11px/1 var(--ui);color:#b9aa8b}
+.B .kutu{width:56px;height:56px;border-radius:3px}.B .ad{display:block;text-align:center;margin-top:5px;font-size:11px}
+.B .tus{position:absolute;left:4px;top:4px;text-shadow:0 1px 2px #000,0 0 4px #000}.B .st{position:absolute;right:4px;bottom:4px}
+/* C: Sade Şerit */
+.C{background:linear-gradient(180deg,rgba(18,16,14,.93),rgba(9,8,7,.96));border:1px solid #b08a4a;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.C .ust{display:flex;justify-content:space-between;padding:7px 10px 6px}.C .can{height:7px;border-width:1px 0}
+.C .sira{display:flex}.C .s+.s{border-left:1px solid rgba(176,138,74,.38)}.C .s.ayr{border-left:3px double #b08a4a}
+.C .kutu{width:66px;height:62px;border:0;background:none}.C .s:hover .kutu{background:rgba(255,212,130,.1)}.C .s.acik .kutu{box-shadow:inset 0 -3px 0 #ffce6a}
+.C .tus{position:absolute;left:6px;top:5px;color:#c9b27f}.C .st{position:absolute;right:6px;bottom:6px}.C .ad{position:absolute;left:50%;bottom:calc(100% + 34px);transform:translateX(-50%);padding:6px 9px;background:#120e0a;border:1px solid #b08a4a;white-space:nowrap;opacity:0;pointer-events:none}.C .s:hover .ad,.C .s:focus-visible .ad{opacity:1}
+/* D: Sekizgen Mühürler */
+.D{position:relative;padding:0 18px 9px;background:linear-gradient(180deg,transparent 30px,#080604 30px)}
+.D{background:none}.D .plaka{position:absolute;inset:38px 0 0;background:var(--maun);border:2px solid #c99e52;outline:2px solid #080604;border-radius:4px;box-shadow:0 12px 26px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,232,170,.38)}
+.D .can{height:22px;margin:0 46px 7px;border:2px solid #c99e52;outline:2px solid #080604;border-radius:3px}.D .can .kad{position:absolute;left:10px;top:3px}.D .can .num{position:absolute;right:10px;top:4px}
+.D .sira{position:relative;display:flex;gap:8px}.D .sek{display:block;padding:2px;background:#c99e52;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.D .kutu{width:62px;height:62px;border:0;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.D .s:hover .sek,.D .s.acik .sek{background:#ffe291}.D .s.acik .kutu{box-shadow:none}.D .alt{display:flex;justify-content:center;gap:5px;margin-top:5px}.D .alt .tus{color:#ffce6a}
+.D .st{position:absolute;left:0;right:0;top:48px;text-align:center}
+@media(max-width:1330px){.g2.barlar{grid-template-columns:1fr}}@media(max-width:820px){.g2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.h{animation-duration:2s}}
+</style></head><body><main>
+<section><div class="bas"><h1>Hasar sayısının yanındaki barut simgesi</h1><div class="btns"><button class="b" id="n">Normal vuruş</button><button class="b" id="k">Kritik vuruş</button><button class="b" id="d">Sabit göster</button></div></div><div class="g2" id="ik"></div></section>
+<section><div class="bas"><h1>Alt bar</h1><div class="btns"><button class="b" id="hp">Hasar al</button><button class="b" id="ba">Barut aç / kapat</button><button class="b" id="cd">Bekleme süresi</button></div></div><div class="g2 barlar" id="bar"></div></section>
+</main>
+<script type="module">
+import barutImg from './src/assets/barut.webp';
+const K='#2a0c04';
+const IK=[
+['1. Barut Fıçısı','Demir çemberli fıçı, tepesinde yanan fitil',`<path d="M9 12h18c3 5 3 14 0 20H9c-3-6-3-15 0-20z" fill="#b9793a" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M14.5 13c-1.4 5-1.4 13 0 18M21.5 13c1.4 5 1.4 13 0 18" stroke="#6b3a14" stroke-width="1.4"/><path d="M7.6 16.2h20.8M7.6 27.4h20.8" stroke="${K}" stroke-width="4.6"/><path d="M7.9 16.2h20.2M7.9 27.4h20.2" stroke="#f2dfc0" stroke-width="2"/><path d="M18 12c0-4 2-5 5-5" stroke="${K}" stroke-width="4"/><path d="M18 12c0-4 2-5 5-5" stroke="#f2dfc0" stroke-width="1.7"/><path d="M26 1l1.4 3.6L31 6l-3.6 1.5L26 11l-1.5-3.5L21 6l3.5-1.4z" fill="#ffd34d" stroke="${K}" stroke-width="1.3" stroke-linejoin="round"/>`],
+['2. Barut Boynuzu','Denizcinin belinde taşıdığı pirinç ağızlı boynuz',`<path d="M4 9c2 13 10 21 23 20l4-9C21 22 14 17 12 6z" fill="#f2dfc0" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 11c2.500 8 8 13 16 13.600" stroke="#b58d58" stroke-width="2" stroke-linecap="round"/><path d="M25.600 30.500l5.600-12.300 3 1.600-5 12z" fill="#e0a53a" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/><path d="M3.300 10.200l9.400-3.500-1.500-4L2 6z" fill="#e0a53a" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/><path d="M5 2.800L8.300 1.500" stroke="${K}" stroke-width="3.500" stroke-linecap="round"/>`],
+['3. Kor Patlama','Koyu barut çekirdeğinden saçılan altın alev',`<path d="M18 1l3.500 8.500L29 4.500l-1.500 8.800 7.500 1.700-6.500 5 5 7.500-8.800-.8L23 35l-5.500-6.500L11 34l-.5-8.500-8.500.5 5-6.800L1 14l8-1.500L7.500 4l7 5z" fill="#ff8a24" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M18 8l2.200 5.500 5-2.500-1.200 5.500 5 2.500-5.200 2 1.200 5.500-5-2.500-3 5-1.700-5.500-5.800 1.500 2.500-5-4.500-3 5.500-1-.5-5.500 4 3z" fill="#ffe07a"/><circle cx="17.800" cy="19" r="4.300" fill="#2a0c04"/><circle cx="16.500" cy="17.600" r="1.200" fill="#ffb14a"/>`],
+['4. Yanan Barut','Kara barut yığınının üstünde tek alev',`<path d="M18.500 1c1 5 8.500 8.500 8.500 16.500 0 5-4 8.500-9 8.500s-9-3.500-9-8.500c0-4 2.500-6 3.500-9 1.500 1 2.300 2.500 2.500 4 2.500-3 3.800-7 3.500-11.500z" fill="#ff7a1f" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M18.500 11c.5 3.500 4.300 5 4.300 9 0 3-2 5-4.800 5s-4.800-2-4.800-4.800c0-2.700 1.800-3.700 2.500-5.700 1 .7 1.500 1.500 1.600 2.300.8-1.800 1.300-3.800 1.200-5.800z" fill="#ffe07a"/><path d="M2 33c3-2 4-6 8-7.500 2-.8 3.500.8 5.500-.2 2-1 3.500-1 5.500 0s3-.5 5 .5c4 1.500 5 5.200 8 7.200z" fill="#3a3430" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><path d="M10 29.500h.1M15 28.500h.1M20.500 29.200h.1M25 29h.1M13 31.500h.1M22.500 31.500h.1" stroke="#ffc46a" stroke-width="1.900" stroke-linecap="round"/>`]];
+const svg=(p,c='ik')=>`<svg class="${c}" viewBox="0 0 36 36" fill="none">${p}</svg>`;
+const kafa=svg(`<path d="M18 4C10.500 4 6 9.200 6 15.800 6 20 8 23 11 24.800l.6 5.400c.2 1.200 1.200 1.800 2.400 1.800h8c1.200 0 2.200-.6 2.400-1.800l.6-5.400c3-1.800 5-4.800 5-9C30 9.200 25.500 4 18 4z" fill="#f2dfc0" stroke="${K}" stroke-width="2"/><ellipse cx="13.200" cy="16.200" rx="3.100" ry="3.600" fill="#210600"/><ellipse cx="22.800" cy="16.200" rx="3.100" ry="3.600" fill="#210600"/><path d="M18 20l-1.800 3.600h3.600zM14.200 27.500v4M18 27.500v4M21.800 27.500v4" fill="#210600" stroke="#210600" stroke-width="1.600"/>`,'kafa');
+const gemiler=['1_ayaz_akincisi','2_fiyort_muhafizi','3_donmus_hayalet_korvet','1_ayaz_akincisi'];
+ik.innerHTML=IK.map((x,i)=>`<article class="kart"><header><b>${x[0]}</b><span>${x[1]}</span></header><div class="deniz sahne"><img class="gemi" src="/map2/npcler/${gemiler[i]}.png" alt=""><div class="buyuk">${svg(x[2])}</div></div></article>`).join('');
+const sah=[...document.querySelectorAll('.sahne')];let sabit=true,sonKr=false;
+function vur(i,kr){const s=sah[i];s.querySelectorAll('.h').forEach(e=>e.remove());const e=document.createElement('div');e.className='h'+(kr?' kr':'')+(sabit?' sabit':'');
+ e.innerHTML=svg(IK[i][2])+(kr?kafa:'')+`<span></span>`;const sp=e.lastElementChild;s.append(e);let t=kr?31:21,n=1;sp.textContent='-'+t;if(sabit){sp.textContent='-'+t*3;return}
+ const id=setInterval(()=>{n++;sp.textContent='-'+t*n;if(n>=3)clearInterval(id)},60);setTimeout(()=>e.remove(),kr?1950:1380)}
+const hepsi=kr=>{sonKr=kr;sah.forEach((_,i)=>vur(i,kr))};
+n.onclick=()=>{sabit=false;hepsi(false)};k.onclick=()=>{sabit=false;hepsi(true)};d.onclick=()=>{sabit=true;hepsi(sonKr)};sah.forEach((s,i)=>s.onclick=()=>{sabit=false;vur(i,sonKr)});hepsi(false);
+
+const G='url(#alt-g)';
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="alt-g" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#fff4c8"/><stop offset=".5" stop-color="#e8b656"/><stop offset="1" stop-color="#8c601e"/></linearGradient></defs></svg>`);
+const p=(d,x='')=>`<path d="${d}" stroke="${G}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const S={
+barut:['1','Barut','4.955'],
+kalkan:['2','Kalkan','',p('M22 4l15 6v12c0 9-6.500 15-15 18C13.500 37 7 31 7 22V10z')+p('M22 11v22M13 19h18')],
+mayin:['3','Mayın','2',`<circle cx="22" cy="22" r="11" stroke="${G}" stroke-width="2.600"/>`+p('M22 4v6M22 34v6M4 22h6M34 22h6M9.500 9.500l4 4M30.500 30.500l4 4M34.500 9.500l-4 4M13.500 30.500l-4 4')+`<circle cx="22" cy="22" r="3.500" fill="${G}"/>`],
+tamir:['R','Tamir','',p('M8 38L24 20')+p('M18 10l8-5 14 14-5 6z',`fill="${G}" fill-opacity=".25"`)],
+gulle:['6','Gülle','5.002',`<circle cx="22" cy="22" r="15" fill="${G}" fill-opacity=".18" stroke="${G}" stroke-width="2.600"/>`+p('M13.500 18c1.500-3.500 4-5.500 7.500-6')],
+yetenek:['K','Yetenek','19',p('M22 4l5.200 11.500L39.500 17l-9 8.500L33 38l-11-6.500L11 38l2.500-12.500-9-8.500 12.300-1.500z')],
+tersane:['B','Tersane','',`<circle cx="22" cy="8" r="4" stroke="${G}" stroke-width="2.600"/>`+p('M22 12v28M14 18h16M6 25c0 9 7 15 16 15s16-6 16-15M6 25l-2 5M6 25l5 3M38 25l2 5M38 25l-5 3')],
+envanter:['Z','Envanter','',p('M5 18h34v20H5zM5 18c0-8 4-12 10-12h14c6 0 10 4 10 12M5 26h13M26 26h13')+`<rect x="18" y="22" width="8" height="9" rx="1" stroke="${G}" stroke-width="2.400"/>`]};
+const slot=(id,tip,ek='')=>{const[t,a,st,ic]=S[id];const kutu=`<span class="kutu">${ic?`<svg viewBox="0 0 44 44" fill="none">${ic}</svg>`:`<img src="${barutImg}" alt="">`}<span class="cd"></span></span>`;
+ const stk=st?`<span class="st">${st}</span>`:'';
+ return `<button class="s ${ek}${id==='barut'?' acik':''}" data-id="${id}" aria-label="${a} (${t})">${tip==='D'?`<span class="sek">${kutu}</span>${stk}<span class="alt"><span class="tus">${t}</span><span class="ad">${a}</span></span>`
+ :tip==='C'?`${kutu}<span class="tus">${t}</span>${stk}<span class="ad">${a}</span>`:`<span style="position:relative;display:block">${kutu}<span class="tus">${t}</span>${stk}</span><span class="ad">${a}</span>`}</button>`};
+const sv=['barut','gulle','kalkan','mayin','tamir'],pn=['yetenek','tersane','envanter'];const L=(a,t)=>a.map(x=>slot(x,t)).join('');
+const can=(ic='')=>`<div class="can"><i></i>${ic}</div>`,AD='<span class="kad">Yeşil</span>',N='<span class="num hpn"></span>';
+const BAR=[
+['A. Maun Konsol','Market butonuyla aynı maun ve pirinç; can barı panelin içinde',`<div class="A">${can(AD+N)}<div class="sira">${L(sv,'A')}<span class="bol"></span>${L(pn,'A')}</div><div class="xp"><i></i></div></div>`],
+['B. Kaptan Madalyonu','Can ortadaki madalyonda; solda savaş, sağda gülle ve paneller',`<div class="B"><div class="kanat l">${L(['barut','kalkan','mayin','tamir'],'B')}</div><div class="mad"><div class="ic">${N}<small class="mx">/ 575 can</small><span class="kad">Sv. 20</span></div></div><div class="kanat r">${L(['gulle','yetenek','tersane','envanter'],'B')}</div></div>`],
+['C. Sade Şerit','En az yer kaplayan; adlar üzerine gelince çıkar',`<div class="C"><div class="ust">${AD+N}</div>${can()}<div class="sira">${L(sv,'C')}${slot('yetenek','C','ayr')}${L(['tersane','envanter'],'C')}</div><div class="xp"><i></i></div></div>`],
+['D. Sekizgen Mühürler','Avcı Mührü hedef işaretinin sekizgen dili',`<div class="D"><div class="plaka"></div>${can(AD+N)}<div class="sira">${L(sv,'D')}${L(pn,'D')}</div></div>`]];
+bar.innerHTML=BAR.map(b=>`<article class="kart"><header><b>${b[0]}</b><span>${b[1]}</span></header><div class="deniz bar-sahne">${b[2]}</div></article>`).join('');
+let can0=412;const ciz=()=>{const o=can0/575;document.querySelectorAll('.can,.mad').forEach(e=>{e.style.setProperty('--hp',o*100+'%');e.classList.toggle('az',o<.3)});document.querySelectorAll('.hpn').forEach(e=>e.textContent=e.closest('.mad')?can0:`${can0} / 575`)};ciz();
+hp.onclick=()=>{can0=can0<90?575:can0-85;ciz()};
+const barut=()=>document.querySelectorAll('[data-id=barut]').forEach(e=>e.classList.toggle('acik'));ba.onclick=barut;
+const bekle=(id,sn)=>{const els=document.querySelectorAll(`[data-id=${id}]`);if(els[0].classList.contains('dolu'))return;const t0=performance.now();(function f(){const q=(performance.now()-t0)/1000/sn;els.forEach(e=>{e.classList.toggle('dolu',q<1);const c=e.querySelector('.cd');c.style.setProperty('--p',360*(1-q)+'deg');c.textContent=Math.ceil(sn*(1-q))});if(q<1)requestAnimationFrame(f)})()};
+cd.onclick=()=>{bekle('kalkan',8);bekle('mayin',6);bekle('tamir',10)};
+bar.onclick=e=>{const s=e.target.closest('.s');if(!s)return;const i=s.dataset.id;if(i==='barut')barut();else if(i==='kalkan'||i==='mayin'||i==='tamir')bekle(i,6)};
+</script></body></html>

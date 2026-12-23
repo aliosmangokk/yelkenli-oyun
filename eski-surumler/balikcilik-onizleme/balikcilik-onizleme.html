@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balıkçılık: 5 Ağ Önizlemesi</title>
+<style>
+  :root{--v1-serif:Georgia,"Times New Roman",serif;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;padding:18px 24px 48px;background:#0b0f13;color:#f3e5c8;font:500 13px/1.45 var(--ui)}
+  h1{margin:0;font:700 22px/1.2 var(--v1-serif);color:#ffe4a0}
+  h2{margin:0;font:700 17px/1.2 var(--v1-serif);color:#ffe39e}
+  .ust,.grid{max-width:1320px;margin:0 auto}
+  .ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:10px 0 12px;background:#0b0f13;border-bottom:1px solid #5d4a2b}
+  .ust h1{margin-right:auto}
+  button{cursor:pointer;font:700 13px/1.1 var(--ui);padding:9px 14px;border-radius:4px;color:#ffe7ad;background:#2a1f14;border:1px solid #a98548}
+  button:hover{background:#3a2b1a}
+  button:focus-visible{outline:2px solid #8ceeff;outline-offset:2px}
+  button:disabled{opacity:.45;cursor:default}
+  button.ana{color:#1b1105;background:#e5b552;border-color:#ffe9b0}
+  button.ana:hover{background:#f2c766}
+  .ambar{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+  .ambar b{font-weight:700;color:#fff3cf}
+  .cubuk{width:150px;height:10px;border:1px solid #a98548;border-radius:3px;background:#120d08;overflow:hidden}
+  .cubuk i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:#58c4cf;transition:transform .35s ease-out}
+  .ambar.dolu .cubuk i{background:#e58a3c}
+  .grid{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:940px){.grid{grid-template-columns:1fr}body{padding:12px 14px 40px}.ust{position:static}}
+  .kart{display:flex;flex-direction:column;border-radius:6px;overflow:hidden;background:#17110b;border:1px solid #7d6239}
+  .kart header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+  .kart header h2{margin-right:auto}
+  .fiyat{font-weight:700;color:#ffdf8c}.fiyat.inci{color:#8ef0ff}
+  .sahne{position:relative;height:350px;overflow:hidden;cursor:pointer;background:#16798b}
+  .sahne canvas{display:block;width:100%;height:100%}
+  .durum{position:absolute;left:10px;bottom:10px;padding:5px 9px;border-radius:3px;background:rgba(8,12,15,.8);font:600 12px/1.2 var(--ui);color:#eaf6f7;pointer-events:none}
+  .durum:empty{display:none}
+  .ucan{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;white-space:nowrap;pointer-events:none;
+    font:800 18px/1 var(--ui);color:#fff6dc;text-shadow:0 2px 0 #0c0905,1px 1px 0 #0c0905,-1px -1px 0 #0c0905,0 0 8px #0c0905}
+  .ucan img{height:26px}
+  .ucan.kotu{color:#ff9a86}.ucan.nadir{color:#ffe074;font-size:21px}
+  .sayac{position:absolute;left:0;top:0;padding:4px 8px;border-radius:3px;background:rgba(8,12,15,.8);font:700 12px/1.2 var(--ui);font-variant-numeric:tabular-nums;pointer-events:none}
+  .kart footer{padding:11px 14px 13px;display:grid;gap:8px}
+  .kart footer p{margin:0;color:#e3d5b8}
+  .bilgi{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0}
+  .bilgi div{display:flex;gap:6px}.bilgi dt{color:#b3a382}.bilgi dd{margin:0;font-weight:700;color:#fbeac4}
+  .satis{position:absolute;right:12px;top:12px;width:262px;padding:12px;border-radius:5px;background:#1b130c;border:1px solid #a98548;cursor:default}
+  .satis table{width:100%;border-collapse:collapse;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+  .satis td{padding:3px 0;height:30px}.satis td:first-child{width:50px}.satis td:last-child{text-align:right;font-weight:700;color:#ffdf8c}
+  .satis img{width:42px;display:block}.satis tr.yok{opacity:.4}
+  .satis button{width:100%}
+  .kart.genis{grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 10px) 1fr;border-color:#c79d52}
+  .kart.genis header{grid-column:1/-1}
+  .av-panel{display:flex;flex-direction:column;gap:10px;padding:2px 16px 14px;justify-content:space-between}
+  .av-panel p{margin:0;color:#e3d5b8}
+  .sureler{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kademeler{display:grid;gap:5px}
+  .kademeler button{display:grid;grid-template-columns:1fr auto 92px;gap:12px;align-items:center;text-align:left;font-variant-numeric:tabular-nums}
+  .kademeler .tahmin{font-weight:500;color:#d8c8a6}.kademeler .fiyat{text-align:right}
+  button.secili{background:#4d3817;border-color:#ffd970;color:#fff3cf}
+  .secili:disabled{opacity:.85}
+  .av-dugme{display:flex;flex-wrap:wrap;gap:8px}.av-dugme .ana{flex:1 1 130px}
+  .av-hud{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:4px;background:rgba(8,12,15,.82);font-variant-numeric:tabular-nums;pointer-events:none}
+  .av-hud b{font:700 19px/1 var(--ui);color:#fff3cf}.av-hud .cubuk i{transition:none}
+  .agir{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 16px 14px;font-size:15px;white-space:nowrap;color:#fff3cf;background:rgba(20,14,8,.9);border-color:#a37c3c;overflow:hidden}
+  .agir:hover{background:#33240f}
+  .agir kbd{font:800 14px/1 var(--ui);padding:3px 8px;border-radius:3px;background:#f3dfae;color:#1b1105}
+  .agir i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:#7ee4ff;transform-origin:0 50%}
+  .agir:is([data-tip=dolu],[data-tip=agir]){color:#1b1105;background:#ffcf5c;border-color:#fff0be}
+  .agir:is([data-tip=dolu],[data-tip=agir]) kbd{background:#1b1105;color:#ffe7ad}
+  .agir:is([data-tip=dolu],[data-tip=agir]) i{background:#8c3b12}
+  .agir[data-tip=agir]{font-size:18px}
+  .agir[data-tip=kaciyor]{background:#7c2313;border-color:#f0a184}.agir[data-tip=kaciyor] i{background:#ffc2a8}
+  [hidden]{display:none!important}
+  @media (max-width:940px){.kart.genis{grid-template-columns:1fr}.av-panel{padding-top:12px}}
+  @media (max-width:480px){.kademeler button{grid-template-columns:1fr auto}.kademeler .tahmin{grid-row:2;grid-column:1/-1}}
+  #motor{position:fixed;left:-4000px;top:0;width:10px;height:10px;overflow:hidden}
+</style>
+</head>
+<body>
+<div class="ust">
+  <h1>Balıkçılık: 5 Ağ</h1>
+  <div class="ambar" id="ambar"><span>Ambar <b id="ambar-sayi">0 / 120</b></span><span class="cubuk"><i id="ambar-bar"></i></span></div>
+  <span>Altın <b id="altin">0</b></span>
+  <button class="ana" id="hepsi">Hepsini Oynat</button>
+  <button id="ses" aria-pressed="true">Ses Açık</button>
+</div>
+<main class="grid" id="grid"></main>
+<div id="motor" aria-hidden="true"></div>
+<script type="module" src="/src/balikcilikOnizleme.js"></script>
+</body>
+</html>
