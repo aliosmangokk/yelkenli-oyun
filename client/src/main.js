@@ -70,7 +70,7 @@ import { ticaretSistemiKur } from './ticaretSistemi.js';
 import { refakatBayragiTak, refakatBayragiDalgala, sancakYonuKur } from './render/refakatBayrak.js';
 import { REFAKAT_TIPLERI, refakatGemiKur, refakatAdim } from '../../shared/refakat.js';
 import { altinIkonHTML, inciIkonHTML, ruhKristalIkonHTML } from './paraIkon.js';
-import { savasGucuHesapla, batisSikkeKaybi, KANUNSUZ_SURE_MS } from '../../shared/faz2Ekonomi.js';
+import { savasGucuHesapla, batisSikkeKaybi } from '../../shared/faz2Ekonomi.js';
 import { hazirlikDinle, hazirlikHazirMi, hazirlikEfektBitti } from './hazirlik.js';
 import {
   HARITA_AKINTILAR, FILO_ADALARI, FILO_KUSATMA_MAX_TARAF, FILO_KUSATMA_SURE_SN,
@@ -3128,16 +3128,6 @@ ticaretSistemi = ticaretSistemiKur({
   kalkanYap: () => kalkanBalonu(S, 0xf0c464),
   fx,
   hasarEkrana,
-  kanunsuzYap: sebep => {
-    const bitis = Date.now() + KANUNSUZ_SURE_MS;
-    if ((Number(profil.veri.kanunsuzBitisMs) || 0) < bitis) {
-      profil.veri.kanunsuzBitisMs = bitis;
-      profil.kaydet();
-      durumSimdiYolla();
-      kralKatiliLonca?.yenile?.();
-    }
-    ganimetBildir(`ARANIYOR! ${sebep || 'Güvenli liman 10 dk kilitli!'}`, '#e86f5e');
-  },
   hedefAyarla: (x, z) => {
     hedef = new THREE.Vector3(x, 0, z);
     if (ag?.bagli) ag.rotaYolla(x, z, false);

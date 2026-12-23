@@ -14,6 +14,21 @@ function stilEkle() {
   const s = document.createElement('style');
   s.id = 'ticaret-dunya-css';
   s.textContent = `
+/* Kervan terfisi: gemiden yükselen üç ince pirinç rütbe oku, ardından can çubuğunun üstünde tek satır levha */
+.tc-terfi-ok{position:absolute;left:50%;bottom:-62px;width:64px;height:78px;margin-left:-32px;pointer-events:none;z-index:6}
+.tc-terfi-ok svg{position:absolute;left:0;top:52px;width:64px;height:26px;opacity:0;
+  filter:drop-shadow(0 1px 1px rgba(5,13,19,.9)) drop-shadow(0 0 9px rgba(240,190,96,.85));animation:tcTerfiOk 1.45s cubic-bezier(.22,.7,.3,1) both}
+.tc-terfi-ok svg:nth-child(2){animation-delay:.16s}
+.tc-terfi-ok svg:nth-child(3){animation-delay:.32s}
+.tc-terfi-ad{position:absolute;left:50%;bottom:calc(100% + 24px);display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9px;border-radius:5px;white-space:nowrap;
+  pointer-events:none;z-index:5;background:linear-gradient(180deg,rgba(13,32,44,.95),rgba(5,13,19,.95));
+  border:1px solid var(--v2-brass-mid,rgba(212,174,104,.64));box-shadow:0 6px 18px rgba(0,0,0,.5);
+  font:700 14px/1.2 var(--v1-serif,Georgia,serif);letter-spacing:.4px;color:var(--v2-gold,#f5db98);
+  animation:tcTerfiAd .4s cubic-bezier(.2,.8,.3,1) .85s both,tcTerfiCik .45s ease-in 3.1s forwards}
+.tc-terfi-ad svg{width:20px;height:9px}
+@keyframes tcTerfiOk{0%{transform:translateY(34px) scale(.7);opacity:0}22%{opacity:1}62%{opacity:1}100%{transform:translateY(-104px) scale(1);opacity:0}}
+@keyframes tcTerfiAd{0%{transform:translateX(-50%) scaleX(.55);opacity:0}100%{transform:translateX(-50%);opacity:1}}
+@keyframes tcTerfiCik{0%{transform:translateX(-50%);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}
 .tc-dunya-et{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);pointer-events:none;z-index:2}
 .tc-dunya-ic{transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:3px;white-space:nowrap}
 .tc-muh-rozet{padding:3px 8px;border-radius:4px;background:rgba(7,19,26,.92);border:1px solid #e8c67c;color:#f5db98;
@@ -65,7 +80,6 @@ export function ticaretDunyaKur({
   hasarEkrana,
   ses,
   bildir,
-  kanunsuzYap,
   onNpcTeslim,
   onKutuSac
 }) {
@@ -187,6 +201,7 @@ export function ticaretDunyaKur({
   let kervanHarita = '';
 
   function kervanTemizle() {
+    terfiTemizle();
     const dusmanlar = dusmanlarAl?.();
     while (npcKervanlar.length) {
       const k = npcKervanlar.pop();
@@ -219,13 +234,13 @@ export function ticaretDunyaKur({
     const teklif = bolge.teklifler[Math.floor(Math.random() * bolge.teklifler.length)];
     // Harita genelinde gerçek açık deniz durakları: harita geçidi + dış ada açık kıyıları
     const noktalar = [];
-    if (h.buzGecidi) noktalar.push({ x: h.buzGecidi.x, z: h.buzGecidi.z, ad: teklif.hedefAd || 'Harita Geçidi' });
+    if (h.buzGecidi) noktalar.push({ x: h.buzGecidi.x, z: h.buzGecidi.z, ad: teklif.hedefAd || 'Harita Geçidi', gecit: true });
     for (const isk of iskeleler) noktalar.push({ x: isk.x, z: isk.z, ad: isk.ad });
     const farkli = haricAd ? noktalar.filter(n => n.ad !== haricAd) : noktalar;
     const havuz = farkli.length ? farkli : noktalar;
     const hedef = havuz[(slotIdx + Math.floor(Math.random() * havuz.length)) % Math.max(1, havuz.length)]
       || { x: limX + 220, z: limZ + 220, ad: teklif.hedefAd };
-    return { teklif, limX, limZ, hx: hedef.x, hz: hedef.z, hedefAd: hedef.ad };
+    return { teklif, limX, limZ, hx: hedef.x, hz: hedef.z, hedefAd: hedef.ad, gecitMi: !!hedef.gecit };
   }
 
   function kervanYukDurumAyarla(k, yuklu) {
@@ -297,6 +312,77 @@ export function ticaretDunyaKur({
     }
   }
 
+  // ==================== KERVAN TERFİSİ (mal teslim edilince: ışık yükselir → ZANK ile gemi büyür → pirinç ok) ====================
+  const TERFI_BEKLE = 0.55, TERFI_VURUS = 0.38, TERFI_SURE = 1.5;
+  const terfiGeo = new THREE.CylinderGeometry(6.5, 8.5, 30, 28, 1, true);
+  terfiGeo.translate(0, 15, 0);
+  const terfiOlay = [];
+  // Yumuşak kenarlı altın ışık sütunu; ilk karede görünmeden derlenir ki terfi anında takılma olmasın
+  const isikHavuz = [0, 1].map(() => {
+    const m = new THREE.Mesh(terfiGeo, new THREE.ShaderMaterial({
+      uniforms: { uG: { value: 0 }, uBoy: { value: 0 }, uRenk: { value: new THREE.Color(0xe0a03c) } },
+      vertexShader: 'varying float vY;varying float vK;void main(){vY=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);vK=abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
+      fragmentShader: 'uniform float uG;uniform float uBoy;uniform vec3 uRenk;varying float vY;varying float vK;void main(){float a=pow(vK,1.5)*pow(1.-vY,1.3)*smoothstep(0.,.3,vY)*(1.-smoothstep(uBoy-.35,uBoy,vY))*uG;gl_FragColor=vec4(uRenk*a,a);}',
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    }));
+    m.frustumCulled = false;
+    S.add(m);
+    return m;
+  });
+  const TERFI_OK_SVG = `<svg viewBox="0 0 64 26" aria-hidden="true"><defs><linearGradient id="tcTerfiG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".5" stop-color="#f0cd80"/><stop offset="1" stop-color="#b8863a"/></linearGradient></defs><path d="M32 1 63 19V25L32 9 1 25V19Z" fill="url(#tcTerfiG)"/></svg>`;
+
+  function terfiTemizle() {
+    for (const o of terfiOlay) { o.el?.remove(); if (o.isik) o.isik.visible = false; }
+    terfiOlay.length = 0;
+  }
+
+  function terfiAdim(T, dt) {
+    for (let i = terfiOlay.length - 1; i >= 0; i--) {
+      const o = terfiOlay[i], k = o.k;
+      o.t += dt;
+      if (k.s.hp <= 0) { o.el?.remove(); if (o.isik) o.isik.visible = false; terfiOlay.splice(i, 1); continue; }
+      const oy = oyuncuAl?.();
+      const u = oy ? Math.hypot(oy.x - k.s.x, oy.z - k.s.z) : 0;
+      const t = o.t - TERFI_BEKLE;
+      if (t < 0) continue;
+      if (!o.basladi) {
+        o.basladi = true;
+        if (u < 340) o.isik = isikHavuz.find(m => !m.visible) || null;
+        if (o.isik) o.isik.visible = true;
+      }
+      if (!o.vurdu && t >= TERFI_VURUS) {
+        o.vurdu = true;
+        kervanModelGuncelle(k, k.sv + 1);
+        o.olcek = k.mesh.scale.x;
+        if (u < 340) {
+          fx?.gemiDogus?.(k.s.x, k.s.z, 0xe0a03c, (k.s.gemiOlcek || 1) * 1.15, T);
+          ses?.zank?.(Math.max(0, Math.min(1, 1.15 - u / 160)));
+          const kutu = k.can?.el?.firstElementChild;
+          if (kutu) {
+            o.el = document.createElement('div');
+            o.el.style.display = 'contents';
+            o.el.innerHTML = `<div class="tc-terfi-ok">${TERFI_OK_SVG.repeat(3)}</div><div class="tc-terfi-ad">${TERFI_OK_SVG}<span>${k.svAd}</span></div>`;
+            kutu.appendChild(o.el);
+          }
+        }
+      }
+      if (o.isik) {
+        const un = o.isik.material.uniforms;
+        o.isik.position.set(k.s.x, dalga(k.s.x, k.s.z, T), k.s.z);
+        un.uBoy.value = Math.min(1.35, t / TERFI_VURUS * 1.35);
+        un.uG.value = t < TERFI_VURUS ? 0.9 * t / TERFI_VURUS : 1.25 * Math.max(0, 1 - (t - TERFI_VURUS) / (TERFI_SURE - TERFI_VURUS)) ** 1.6;
+        if (t >= TERFI_SURE) { o.isik.visible = false; o.isik = null; }
+      }
+      // Yeni gemi vuruşta hafifçe taşıp yerine oturur
+      if (o.vurdu && o.olcek && !o.oturdu) {
+        const q = Math.min(1, (t - TERFI_VURUS) / 0.55);
+        k.mesh.scale.setScalar(o.olcek * (1 + 0.16 * Math.sin(q * Math.PI) * (1 - q) - 0.1 * (1 - q) ** 6));
+        if (q >= 1) { k.mesh.scale.setScalar(o.olcek); o.oturdu = true; }
+      }
+      if (t >= 4.1) { o.el?.remove(); terfiOlay.splice(i, 1); }
+    }
+  }
+
   function kervanlariKur(hid) {
     if (!NPC_KERVAN_AKTIF) { kervanTemizle(); return; }
     if (kervanHarita === hid) return;
@@ -344,6 +430,7 @@ export function ticaretDunyaKur({
         limX: r.limX, limZ: r.limZ,
         tx, tz,
         hedefAd: r.hedefAd,
+        gecitMi: r.gecitMi,
         donus: donusBas,
         yuklu: true,
         bekleyenYukle: false,
@@ -376,10 +463,7 @@ export function ticaretDunyaKur({
         can,
         kalkan,
         onKervanHasar: () => {
-          if (!k.oyuncuVurdu) {
-            k.oyuncuVurdu = true;
-            kanunsuzYap?.('Lonca Kervanına saldırdın! Güvenli liman 10 dk kilitli!');
-          }
+          k.oyuncuVurdu = true; // Kervan karşılık verir; Kanunsuz damgası yalnız oyuncu batırınca çıkar
         },
         onKervanBatti: () => {
           // Yalnızca kutu taşıyorsa kutu bırakır — başka ödül / altın / XP / görev yok
@@ -423,6 +507,8 @@ export function ticaretDunyaKur({
     const oy = oyuncuAl?.();
     const hid = aktifHaritaAl?.() || 'map3';
     if (kervanHarita !== hid) kervanlariKur(hid);
+    if (kare === 2) for (const m of isikHavuz) m.visible = false;
+    terfiAdim(T, dt);
     muhafizSenkronla();
 
     // 1) Liman teslimat altın halka + kıvılcım efektleri
@@ -509,7 +595,7 @@ export function ticaretDunyaKur({
             const r = kervanRotaSec(k.haritaId, k.slotIdx, diger?.hedefAd || '');
             if (r) {
               k.teklif = r.teklif; k.limX = r.limX; k.limZ = r.limZ;
-              k.tx = r.hx; k.tz = r.hz; k.hedefAd = r.hedefAd; k.donus = false;
+              k.tx = r.hx; k.tz = r.hz; k.hedefAd = r.hedefAd; k.gecitMi = r.gecitMi; k.donus = false;
               k.s.x = r.limX; k.s.z = r.limZ; k.oyuncuVurdu = false;
               k.yuklu = true; k.bekleyenYukle = false; k.demirT = 1.0;
               kervanModelGuncelle(k, 1); // Batan kervan Sv.1 olarak sıfırdan başlar
@@ -542,12 +628,7 @@ export function ticaretDunyaKur({
         k.demirT -= dt;
         if (k.demirT <= 0 && k.bekleyenYukle) {
           k.bekleyenYukle = false;
-          if (k.sv < 5) {
-            k.yuklu = true;
-            kervanModelGuncelle(k, k.sv + 1);
-          } else {
-            kervanYukDurumAyarla(k, true);
-          }
+          kervanYukDurumAyarla(k, true);
           k.s.hp = k.maxHp; k.oyuncuVurdu = false;
           k.can?.ciz?.(1);
         }
@@ -562,6 +643,8 @@ export function ticaretDunyaKur({
           if (k.yuklu) {
             limanTeslimEfekti(k.s.x, k.s.z, T);
             kervanYukDurumAyarla(k, false);
+            // Malını limanda veya iskelede teslim eden kervan terfi eder (açık denizdeki harita geçidinde değil)
+            if (k.sv < 5 && (k.donus || !k.gecitMi)) terfiOlay.push({ k, t: 0 });
           }
           if (!k.donus) {
             onNpcTeslim?.(k.haritaId, k.teklif.id, k.teklif.mal, k.hedefAd);
@@ -571,7 +654,7 @@ export function ticaretDunyaKur({
             const diger = npcKervanlar.find(x => x !== k);
             const r = kervanRotaSec(k.haritaId, k.slotIdx, diger?.hedefAd || '');
             if (r) {
-              k.teklif = r.teklif; k.tx = r.hx; k.tz = r.hz; k.hedefAd = r.hedefAd; k.donus = false;
+              k.teklif = r.teklif; k.tx = r.hx; k.tz = r.hz; k.hedefAd = r.hedefAd; k.gecitMi = r.gecitMi; k.donus = false;
             }
           }
           oyuncuSur(k.s, null, dt);

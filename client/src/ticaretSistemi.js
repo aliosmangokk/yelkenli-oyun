@@ -51,7 +51,7 @@ function kupKaynaklariAl() {
 
   _kupGeo = new THREE.BoxGeometry(1.85, 1.65, 1.85);
   _kupGeo.translate(0, 0.825, 0);
-  _kupMat = new THREE.MeshLambertMaterial({ map: tex });
+  _kupMat = new THREE.MeshLambertMaterial({ map: tex, color: 0x9a8f86 }) /* güneşte turuncuya kaçmasın: koyu sıcak ahşap */;
   _halkaGeo = new THREE.RingGeometry(1.55, 2.05, 18);
   _halkaGeo.rotateX(-Math.PI / 2);
   _halkaMat = new THREE.MeshBasicMaterial({ color: 0xe8c67c, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
@@ -248,10 +248,7 @@ function stilEkle() {
 .tc-iskele-et b{display:block;font:700 11px/1.1 var(--v1-serif,Georgia,serif);color:#f5db98}
 .tc-iskele-et small{display:block;font:600 9.5px/1.1 sans-serif;color:#9ab0ba;margin-top:1px}
 .tc-iskele-is.hedef .tc-iskele-mad{border-color:#72dba8;box-shadow:0 0 0 2px rgba(5,13,19,.85),0 0 18px rgba(114,219,168,.75)}
-.tc-kup-et{position:absolute;left:0;top:0;transform:translate3d(-9999px,-9999px,0);pointer-events:none;z-index:2}
-.tc-kup-et span{display:inline-block;transform:translate(-50%,-100%);padding:3px 7px;border-radius:4px;background:rgba(14,11,6,.9);
-  border:1px solid #e8c67c;color:#ffe8a3;font:700 10.5px/1 sans-serif;white-space:nowrap}
-body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is,body.panel-acik .tc-kup-et{display:none!important}
+body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!important}
 `;
   document.head.appendChild(s);
 }
@@ -275,7 +272,6 @@ export function ticaretSistemiKur({
   kalkanYap,
   fx,
   hasarEkrana,
-  kanunsuzYap,
   hedefAyarla,
   ekonomiGuncelle,
   durumYolla,
@@ -965,12 +961,8 @@ export function ticaretSistemiKur({
       sar.add(halka);
       sar.position.set(x, 0, z);
       S.add(sar);
-      const etEl = document.createElement('div');
-      etEl.className = 'tc-kup-et';
-      etEl.innerHTML = `<span>${slotMiktar} Sandık ${mal}</span>`;
-      katman.appendChild(etEl);
       yuzenKutular.push({
-        mesh: sar, etEl, x, z, paketSlot: slotMiktar, haritaId,
+        mesh: sar, x, z, paketSlot: slotMiktar, haritaId,
         mal, birimSermaye: birimYagma, faz: i * 1.3, omur: 180, toplaBekle
       });
     });
@@ -1001,7 +993,6 @@ export function ticaretSistemiKur({
     iskeleleriKur(yeniHaritaId);
     for (let i = yuzenKutular.length - 1; i >= 0; i--) {
       S.remove(yuzenKutular[i].mesh);
-      yuzenKutular[i].etEl.remove();
       yuzenKutular.splice(i, 1);
     }
     dunyaMotor?.haritaDegisti?.(yeniHaritaId);
@@ -1010,7 +1001,7 @@ export function ticaretSistemiKur({
 
   const _v3 = new THREE.Vector3();
   function proj(item, wx, wy, wz, gor) {
-    const domEl = item.el || item.etEl;
+    const domEl = item.el;
     if (!gor || !C) {
       if (!item._gizli) { domEl.style.transform = 'translate3d(-9999px,-9999px,0)'; item._gizli = true; }
       return;
@@ -1053,7 +1044,7 @@ export function ticaretSistemiKur({
       const k = yuzenKutular[i];
       k.omur -= dt;
       if (k.omur <= 0) {
-        S.remove(k.mesh); k.etEl.remove(); yuzenKutular.splice(i, 1);
+        S.remove(k.mesh); yuzenKutular.splice(i, 1);
         continue;
       }
       k.mesh.position.y = dalga(k.x, k.z, T) - 0.14;
@@ -1082,11 +1073,10 @@ export function ticaretSistemiKur({
           durumYolla?.();
           ses?.satinAl?.();
           bildir?.(`+${alinan} Sandık ${k.mal} ambara alındı!`, '#f5db98');
-          S.remove(k.mesh); k.etEl.remove(); yuzenKutular.splice(i, 1);
+          S.remove(k.mesh); yuzenKutular.splice(i, 1);
           continue;
         }
       }
-      if ((kareSay & 1) === 0 && !acik) proj(k, k.x, k.mesh.position.y + 5.2, k.z, true);
     }
 
     if ((kareSay & 1) === 0 && !acik) {
@@ -1158,7 +1148,7 @@ export function ticaretSistemiKur({
   const dunyaMotor = ana ? ticaretDunyaKur({
     S, C, ana, kupKaynaklariAl, oyuncuAl, aktifHaritaAl,
     aktifSeferAl: () => veriAl().aktifSefer,
-    dusmanlarAl, agBagliMi, canCubugu, canBariOturt, gulleEkle, halkaYap, halkaSil, kalkanYap, fx, hasarEkrana, ses, bildir, kanunsuzYap,
+    dusmanlarAl, agBagliMi, canCubugu, canBariOturt, gulleEkle, halkaYap, halkaSil, kalkanYap, fx, hasarEkrana, ses, bildir,
     onNpcTeslim: (hid, teklifId) => {
       const v = veriAl();
       v.stoklar[teklifId] = Math.min(90, stokAl(teklifId) + 12);

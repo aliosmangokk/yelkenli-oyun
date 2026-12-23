@@ -512,6 +512,13 @@ export function sesKur() {
       k.buffer = gorevBuf; g.gain.value = .7;
       k.connect(g); g.connect(efektGain); k.start();
     },
+    // Yalnız "ZANK" darbesi (görev kaydının 1.08. sn'si); s = yakınlık 0..1
+    zank(s = 1) {
+      if (s < .06 || !gorevBuf || !hazir('zank', .3)) return;
+      const k = ctx.createBufferSource(), g = ctx.createGain();
+      k.buffer = gorevBuf; g.gain.value = .6;
+      k.connect(g); g.connect(zincir(s, { yankiPay: .3 })); k.start(0, 1.08);
+    },
     // Seviye atlama: tok pirinç çan akoru.
     seviye() {
       if (!hazir('seviye', .4)) return; const t = ctx.currentTime;
