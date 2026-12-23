@@ -1603,7 +1603,12 @@ export function canCubugu(_S, ayar = {}) {
   // Kervan muhafızı: gemisindeki sancaktan tanınır; plakası yalnız kısa can barı (sahibininkini örtmez)
   if (opt.muhafiz && kutuEl) {
     kutuEl.classList.add('muhafiz', opt.muhafiz);
-    kutuEl.querySelector('.ge-bar-satir')?.insertAdjacentHTML('beforeend', `<img class="ge-flama" src="${bayrakUrl(opt.muhafiz)}" alt="" draggable="false">`);
+    // Bayrak 10 dikey dilime bölünür; dilimler sırayla inip çıkınca kumaş dalgalanır
+    const flama = document.createElement('span');
+    flama.className = 'ge-flama';
+    flama.style.setProperty('--f', `url("${bayrakUrl(opt.muhafiz)}")`);
+    for (let i = 0; i < 10; i++) flama.appendChild(document.createElement('i')).style.setProperty('--i', i);
+    kutuEl.querySelector('.ge-bar-satir')?.appendChild(flama);
   }
   let sonFilo = '';
   const filoAyarla = (kisaltma, renk) => {
