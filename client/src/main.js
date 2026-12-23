@@ -3965,7 +3965,7 @@ function zipkinAt(fareP) {
   if (!hedefD) {
     let enDd = zMenzil;
     for (const d of dusmanlar) {
-      if (d.s.hp <= 0 || d.dost) continue;
+      if (d.s.hp <= 0 || d.dost || d.kervanMi) continue;
       const dist = Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z);
       if (dist < enDd) { enDd = dist; hedefD = d; }
     }
@@ -4256,7 +4256,8 @@ function enYakinSaldiriHedefiBul() {
   let en = null, enD = AYAR.kilitMenzil;
   for (let i = 0; i < dusmanlar.length; i++) {
     const d = dusmanlar[i];
-    if (d.s.hp <= 0 || d.aoiAktif === false || d.dost) continue;
+    // Kervan yalnız fareyle seçilince hedef olur; SPACE kendiliğinden ona kilitlenmez
+    if (d.s.hp <= 0 || d.aoiAktif === false || d.dost || d.kervanMi) continue;
     const dist = Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z);
     if (dist <= enD) { enD = dist; en = d; }
   }
@@ -5828,7 +5829,8 @@ function adim(dt) {
       return (u && u.aoiAktif) ? u.s : null;
     }
     if (tip === 'npc') {
-      const d = dusmanById.get(id);
+      // Kervan gemileri dusmanById'de yoktur; gülle onları da uçuşta takip etmezse eski yerlerine düşer
+      const d = dusmanById.get(id) || dusmanlar.find(k => k.kervanMi && k.id === id);
       return (d && (!ag.bagli || d.aoiAktif)) ? d.s : null;
     }
     return null;
