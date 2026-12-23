@@ -62,6 +62,7 @@ import { statTopla, kartVeKaptanStat } from '../../shared/kaptanKartlari.js';
 import { kaptanKartModallariKur, aktifKartPaketiAl, kartSistemiVarsayilan } from './kaptanKart/oyunBagla.js';
 import { kkSesBagla } from './kaptanKart/ses.js';
 import { egitimKur } from './egitim.js';
+import { yeniEsyaRehberiKur } from './sevronOk.js';
 import { ozellikStatHesapla } from '../../shared/ozellikler.js';
 import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
@@ -2794,6 +2795,7 @@ tersane = tersaneKur({
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik) || !!profil.veri.kuzeyGirisGoruldu || aktifHaritaId === 'map2',
   limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z)
 });
+yeniEsyaRehberiKur({ profil, env });
 egitim = egitimKur({
   profil, env, tersane, filoPanel, yeminModal,
   digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); ayarlarAcKapa(false); },

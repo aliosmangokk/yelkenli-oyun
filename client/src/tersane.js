@@ -274,8 +274,19 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     p.inci += g.inci || 0;
     if (g.ruhKristal > 0) p.ruhKristal = Math.max(0, Math.round((p.ruhKristal || 0) + g.ruhKristal));
     xpEkle(g.xp || 0, true);
+    if (g.yelken) yelkenHediye(g.yelken);
   }
-  const gorevOdulMetni = g => `+${g.altin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${g.xp} XP`;
+  const gorevOdulMetni = g => `+${g.altin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${g.xp} XP${g.yelken ? `, ${g.yelken.ad}` : ''}`;
+
+  // Görev ödülü yelken: elit gemi ve sıra kilidi aranmaz; Gemim'de YENİ etiketi ve ok rehberi açılır
+  function yelkenHediye({ paket, kademe }) {
+    const anahtar = `${paket}:${kademe}`;
+    if (p.sahipYelkenKademeler.includes(anahtar)) return;
+    p.sahipYelkenKademeler.push(anahtar);
+    if (!p.sahipYelkenPaketleri.includes(paket)) p.sahipYelkenPaketleri.push(paket);
+    p.yelkenRehberi = paket;
+    yeniIsaretle('yelkenler', paket);
+  }
 
   // Görev bittiği anda ödülü verilir; yeni görev Görevler panelinden alınır
   function gorevBitir(g, yeniEmir = '', renk = '#ffd874') {
@@ -292,6 +303,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
 
   function yeniIsaretle(grup, anahtar) {
     if (!anahtar || !p.yeniGorulmemis?.[grup]) return;
+    if (grup !== 'gemiler') { p.gemimYeni = true; if (grup === 'yelkenler') p.yelkenSekmeYeni = true; kaydet(); }
     if (!p.yeniGorulmemis[grup].includes(anahtar)) {
       p.yeniGorulmemis[grup].push(anahtar);
       kaydet();
@@ -579,6 +591,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       return true;
     },
     gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,
+    yeniGorulduGemim() { p.gemimYeni = false; kaydet(); },
+    yeniGorulduSekme() { p.yelkenSekmeYeni = false; kaydet(); },
+    yelkenRehberiBitti() { p.yelkenRehberi = ''; kaydet(); },
     guverteAl(slotIdx, hedefSv) {
       const idx = Math.floor(Number(slotIdx));
       if (!Number.isFinite(idx) || idx < 0 || idx >= GUVERTE_SAYISI) return { ok: false, hata: 'Geçersiz güverte yuvası' };

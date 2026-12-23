@@ -3,6 +3,7 @@
 //       → Temel Savaş Düğmeleri (Barut [2], Tamir [8]) → 1. Görev (Ödül Seçimi: 1× İnci Yelken VEYA 1× İnci Top)
 //       → (Top seçildiyse Depodan Tak) → Marketten Gülle Al → 2. Görev (1× İnci Top)
 //       → Filo Sayfası & Başvuru → İnci Top Tak & Menzil/Güç Anlatımı
+import { sevronSVG } from './sevronOk.js';
 import { topUret } from '../../shared/ekipman.js';
 import { yelkenOlustur } from './envanter.js';
 
@@ -30,11 +31,7 @@ const ODUL_YELKENLER = [
 ];
 
 function okSvg(yon) {
-  const rot = yon === 'yukari' ? 180 : yon === 'sol' ? 90 : yon === 'sag' ? -90 : 0;
-  return `<svg class="eg-ok-svg" viewBox="0 0 44 44" style="transform:rotate(${rot}deg)" aria-hidden="true">
-    <path d="M22 4 V31 M10 21 L22 35 L34 21" stroke="#181006" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M22 4 V31 M10 21 L22 35 L34 21" stroke="#ffe46b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </svg>`;
+  return sevronSVG(yon === 'yukari' ? 0 : yon === 'sol' ? -90 : yon === 'sag' ? 90 : 180, 'eg-ok-svg');
 }
 
 export function egitimKur({

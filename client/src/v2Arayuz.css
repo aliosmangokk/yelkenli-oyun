@@ -4678,3 +4678,17 @@ body.liman-fon #env-panel,
 body.liman-fon #tersane-panel,
 body.liman-fon #skill-panel { box-shadow: 0 0 0 9999px rgba(3, 9, 14, .12), var(--v2-shadow-modal); }
 body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3, 9, 14, .2); }
+
+/* ---- Yeni eşya etiketi ve akan şevron rehberi (sevronOk.js) ---- */
+.sv-ok { display: block; width: 46px; margin: 0 auto; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)) drop-shadow(0 0 8px rgba(232,198,124,.45)); }
+.sv-uc { animation: sv-yan 1.1s ease-in-out infinite; }
+@keyframes sv-yan { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
+#yeni-ok { position: fixed; z-index: 90; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+#yeni-ok[hidden] { display: none; }
+.yeni-plaket { padding: 4px 12px; border: 1px solid var(--v2-brass-hi); border-radius: 3px; background: var(--v2-bar); color: var(--v2-gold); font: 700 12px/1.2 Georgia, serif; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.7); }
+.yeni-hedef { animation: yeni-hale 1.4s ease-out infinite; }
+@keyframes yeni-hale { 0% { box-shadow: 0 0 0 0 rgba(232,198,124,.85), 0 0 12px rgba(232,198,124,.6); } 100% { box-shadow: 0 0 0 11px rgba(232,198,124,0), 0 0 12px rgba(232,198,124,.6); } }
+#um-depo, #env-sekmeler button { position: relative; }
+.yeni-etiket { position: absolute; top: -7px; right: -4px; z-index: 2; padding: 3px 6px; border: 1px solid #ffe79e; border-radius: 3px; background: linear-gradient(180deg, #d8962c, #7d470d); color: #fff9e4; font: 800 9.5px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: .6px; text-shadow: none; pointer-events: none; }
+#um-depo .yeni-etiket { display: block; } /* dar ekranda üst menü yazıları gizlenir, etiket kalır */
+#env-sekmeler .yeni-etiket { top: 4px; right: 8px; }

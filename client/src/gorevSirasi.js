@@ -22,7 +22,7 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
 
   const sayi = n => n.toLocaleString('tr-TR');
   function odulHTML(g) {
-    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}${g.xp ? `<span>${sayi(g.xp)} XP</span>` : ''}</div>`;
+    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}${g.xp ? `<span>${sayi(g.xp)} XP</span>` : ''}${g.yelken ? `<span>⛵ ${g.yelken.ad}</span>` : ''}</div>`;
   }
 
   // Listenin altındaki mühür: sıradaki haritayı ve gerçek kilit koşulunu gösterir

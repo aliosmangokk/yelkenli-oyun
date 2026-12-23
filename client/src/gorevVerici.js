@@ -349,6 +349,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
           <div class="gv-odul"><span class="gv-ik">${ALTIN_SVG}</span>${sayi(g.altin)} Altın</div>
           <div class="gv-odul"><span class="gv-ik gv-inci">${INCI_SVG}</span>${sayi(g.inci)} İnci</div>
           <div class="gv-odul"><span class="gv-ik">✦</span>${sayi(g.xp)} XP</div>
+          ${g.yelken ? `<div class="gv-odul"><span class="gv-ik">⛵</span>${g.yelken.ad}</div>` : ''}
         </div>`;
       dugmeler = kod === 'yeni'
         ? `<button type="button" class="gv-btn" data-gv="kabul">⚓ Emri Kabul Et</button><button type="button" class="gv-btn ikincil" data-gv="kapat">Sonra Konuşalım</button>`
