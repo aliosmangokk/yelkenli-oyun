@@ -18,7 +18,7 @@ import {
 import { kartIkon, kartTur, KAPTAN_ASAMA_IKON, GEMI_GORSEL, GEMI_AD, KAPTAN_PORTRE } from './varliklar.js';
 import { ALTIN_SVG, INCI_SVG, altinIkonHTML, inciIkonHTML, paraMetinHTML } from '../paraIkon.js';
 import { kkSes } from './ses.js';
-import topInciImg from '../assets/toplar/top_inci.webp';
+import topInciImg from '../assets/toplar/top_inci_sv3.webp';
 import topAltinImg from '../assets/toplar/top_altin.webp';
 import topDemirImg from '../assets/toplar/top_demir.webp';
 import karGulleImg from '../assets/hud/kar.webp';

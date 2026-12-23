@@ -13,11 +13,7 @@ import { gemiProfilSekmeCiz } from './kaptanKart/oyunBagla.js';
 import { paraMetinHTML } from './paraIkon.js';
 import topSv1Img from './assets/toplar/top_demir.webp';
 import topSv2Img from './assets/toplar/top_altin.webp';
-import topSv3Img from './assets/toplar/top_inci.webp';
-import topInciSv2Img from './assets/toplar/top_inci_sv2.webp';
 import topInciSv3Img from './assets/toplar/top_inci_sv3.webp';
-import topInciSv4Img from './assets/toplar/top_inci_sv4.webp';
-import topInciSv5Img from './assets/toplar/top_inci_sv5.webp';
 import topSv4Img from './assets/toplar/top_sv4.png';
 import topSv5Img from './assets/toplar/top_sv5.png';
 import guverteAhsapImg from './assets/guverte/guverte_ahsap.webp';
@@ -28,13 +24,13 @@ import barutSeffafImg from './assets/barut_seffaf.webp';
 import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
 
-const TOP_GORSEL = [topSv1Img, topSv2Img, topSv3Img, topSv4Img, topSv5Img];
+const TOP_GORSEL = [topSv1Img, topSv2Img, topInciSv3Img, topSv4Img, topSv5Img];
 export const INCI_TOP_GORSEL = {
-  1: topSv3Img,
-  2: topInciSv2Img,
+  1: topInciSv3Img,
+  2: topInciSv3Img,
   3: topInciSv3Img,
-  4: topInciSv4Img,
-  5: topInciSv5Img
+  4: topInciSv3Img,
+  5: topInciSv3Img
 };
 export const INCI_TOP_RENK = {
   1: '#68d4ee',
@@ -48,8 +44,8 @@ export function inciTopGelisimSv(esya) {
   const g = Math.floor(Number(esya.gelisimSv) || 1);
   return Math.max(1, Math.min(5, g));
 }
-export function inciTopGorselAl(gSv = 1) {
-  return INCI_TOP_GORSEL[Math.max(1, Math.min(5, Math.floor(Number(gSv) || 1)))] || topSv3Img;
+export function inciTopGorselAl() {
+  return topInciSv3Img;
 }
 
 export { barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi };
