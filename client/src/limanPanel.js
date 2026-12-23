@@ -298,7 +298,7 @@ export function limanPanelKur({ marketAc,
             : '/unutulmuslar/flow4k/flow_l_kita.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
-    if (armaEl) armaEl.textContent = cam ? '🌫️' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
+    if (armaEl) armaEl.textContent = cam ? '🏔️' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
     if (adEl) adEl.textContent = cam ? 'Niflheim Limanı' : ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Limanı' : 'Başkent Tersanesi Limanı';
     if (altEl) altEl.textContent = cam ? 'Niflheim Fiyordu Lagün İskelesi · Gemi Demirledi' : ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Adalar Denizi Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }

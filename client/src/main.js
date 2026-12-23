@@ -3289,7 +3289,7 @@ function haritaGecis(hedefHaritaId) {
   } else if (aktifHaritaId === 'map3') {
     ganimetBildir('🏛️ 1. DURAK: Adalar Denizi\'ne döndün · Santorini Limanı', '#9cf2ff');
   } else if (aktifHaritaId === 'cam') {
-    ganimetBildir('🌫️ 4. DURAK: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
+    ganimetBildir('🏔️ 4. DURAK: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
