@@ -432,6 +432,7 @@ export function agKur({
     yetenekYolla: tur => gonder('yetenek', { tur }),
     zipkinYolla: veri => gonder('zipkin', veri),
     bossCagirYolla: () => gonder('boss_cagir', {}),
+    dirilYolla: () => gonder('diril', {}),
     grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
     grupCevapYolla: (gonderenId, kabul) => gonder('grup_cevap', { gonderenId, kabul: !!kabul }),
     grupAyrilYolla: () => gonder('grup_ayril', {}),

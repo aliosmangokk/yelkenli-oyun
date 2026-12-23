@@ -672,6 +672,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
       };
     });
 
+    // Batan oyuncu "Yeniden Yelken Aç" dedi (dirilme süresi oyuncuOlumAdim içinde yine denetlenir)
+    this.onMessage('diril', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (oy && oy.s.hp <= 0) oy.s.dirilIstek = true;
+    });
+
     this.onMessage('ekipman', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || typeof veri !== 'object') return;

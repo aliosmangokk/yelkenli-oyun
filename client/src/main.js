@@ -6,7 +6,7 @@ import {
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
-import { haritaBul, haritaParcaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
@@ -78,10 +78,18 @@ import {
   muhurluSiseUret, siseHazineKontrol, filoAdalariTemizle
 } from '../../shared/haritaCanlilik.js';
 import './v2Arayuz.css';
+import { batisEkraniKur } from './batisEkrani.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
 const hudKutu = document.getElementById('hud-kutu');
+const batisEkrani = batisEkraniKur({
+  sure: AYAR.oyuncuDirilme,
+  yenidenDogus() {
+    if (ag?.bagli) ag.dirilYolla();
+    else oyuncu.dirilIstek = true;
+  },
+});
 const mhAileBant = document.getElementById('mh-aile-bant');
 const mhBaslikEl = document.getElementById('mh-baslik');
 const uiSeviye = document.getElementById('ui-seviye'), uiRutbe = document.getElementById('ui-rutbe'), uiXpDolgu = document.getElementById('xp-dolgu'), altXpDolgu = document.getElementById('alt-xp-dolgu');
@@ -6507,12 +6515,9 @@ function adim(dt) {
       if (uiBolgeNam.dataset.txt !== bTxt) { uiBolgeNam.dataset.txt = bTxt; uiBolgeNam.textContent = bTxt; }
       if (uiBolgeNam.dataset.renk !== bRenk) { uiBolgeNam.dataset.renk = bRenk; uiBolgeNam.style.borderColor = bRenk; }
     }
+    batisEkrani.guncelle(oyuncu.hp <= 0, HARITALAR[aktifHaritaId]?.ad || '', profil.veri.batirilan || 0);
     if (hud && hudKutu) {
-      const uyariTxt = bildirimSure > 0
-        ? bildirim
-        : oyuncu.hp <= 0
-          ? 'Gemin battı · ' + Math.max(0, Math.ceil(AYAR.oyuncuDirilme - oyuncu.dead)) + ' sn sonra yeniden'
-          : '';
+      const uyariTxt = bildirimSure > 0 ? bildirim : '';
       hudKutu.style.display = uyariTxt ? '' : 'none';
       if (uyariTxt && hud.textContent !== uyariTxt) hud.textContent = uyariTxt;
     }

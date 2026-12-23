@@ -1586,12 +1586,12 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   return null;
 }
 
-// Oyuncu battıysa süre sayar; dirilince true döner (çağıran düşmanları uzağa taşır).
+// Oyuncu battıysa süre sayar; süre dolup oyuncu isteyince (dirilIstek) dirilir ve true döner (çağıran düşmanları uzağa taşır).
 export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
   p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.cikis = null;
   p.dead += dt;
-  if (p.dead > AYAR.oyuncuDirilme) { p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
+  if (p.dead >= AYAR.oyuncuDirilme && p.dirilIstek) { p.dirilIstek = false; p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
   return false;
 }
 
