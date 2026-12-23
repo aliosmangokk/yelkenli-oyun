@@ -373,6 +373,10 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu{position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:stretch;
   padding:2px 8px 3px;transition:transform .14s cubic-bezier(.2,.9,.3,1)}
 .ge-kutu.kilitli{transform:translate(-50%,-100%) scale(1.08)}
+.ge-araniyor{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 1px;transform:translateX(9px)}
+.ge-araniyor::before,.ge-araniyor::after{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,#e6bd70)}
+.ge-araniyor::after{transform:scaleX(-1)}
+.ge-araniyor svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 5px rgba(215,40,40,.65))}
 .ge-kutu.kilitli::before,.ge-kutu.kilitli::after{content:"";position:absolute;top:2px;bottom:2px;width:6px;
   border:2px solid #ffdc8a;filter:drop-shadow(0 0 6px rgba(245,190,90,.92))}
 .ge-kutu.kilitli::before{left:0;border-right:none}
@@ -590,6 +594,10 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu.filolu .ge-ust{padding-right:18px}
 .ge-kutu[class*="pvp-k"] .ge-ust{padding-left:18px}
 .ge-kutu.filolu .ge-rozet{display:none} /* GRUP yazısının yerini filo kalkanı alır; grup yeşil renginden yine belli olur */
+.ge-kutu:not(.boss) .ge-ust{justify-content:center}
+.ge-kutu:not(.boss):not(.muhafiz) .ge-bar{height:15px}
+.ge-kutu:not(.boss) .ge-bar-cerceve .ge-hp-yazi{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;z-index:2;font-size:11px;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 2px #000}
+.ge-kutu.muhafiz .ge-bar-cerceve .ge-hp-yazi{display:none}
 .ge-kutu.muhafiz{align-items:center}
 .ge-kutu.muhafiz .ge-ust,.ge-kutu.muhafiz .ge-madalyon{display:none}
 .ge-kutu.muhafiz .ge-bar{width:72px;height:8px}
@@ -2975,6 +2983,10 @@ body.liman-acik .lp-bakiye{display:none}
         <path d="M22 9 C25.5 11.5 29.5 12.5 33 12.5 V21 C33 28 28 32.5 22 35 C16 32.5 11 28 11 21 V12.5 C14.5 12.5 18.5 11.5 22 9 Z" fill="#21160a" stroke="#f2cf7e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <span>Filo</span>
+    </button>
+    <button type="button" class="um-btn" id="um-aranan" title="Aranan Kaptanlar" aria-label="Aranıyor">
+      <svg fill="none" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 13 C8 8 4 8 1 6 C2 12 3 13 6 15 L3 15.5 C5 19 7 19.5 9 20 L7 21.5 C10 23 12 22 13 21 Z M19 13 C24 8 28 8 31 6 C30 12 29 13 26 15 L29 15.5 C27 19 25 19.5 23 20 L25 21.5 C22 23 20 22 19 21 Z" fill="#7d131b" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 31 L13.8 26 V10 H18.2 V26 Z" fill="#dfe6e8" stroke="#2a1a0c" stroke-width=".8"/><path d="M16 11 V27" stroke="#8b979c" stroke-width=".7"/><path d="M9.5 9.5 H22.5 L20.5 12.5 H11.5 Z" fill="#e6bd70" stroke="#2a1a0c" stroke-width=".8"/><rect x="14.6" y="3.6" width="2.8" height="6" fill="#5a0a10" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="3" r="2.2" fill="#c32430" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span>Aranıyor</span>
     </button>
   </div>
 <button type="button" id="market-ust-btn" title="Market &amp; Satın Alma">

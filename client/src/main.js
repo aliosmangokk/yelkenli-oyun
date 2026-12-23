@@ -1246,6 +1246,7 @@ function pvpLiderEtiketleriYenile() {
   for (const [, u] of uzakOyuncular) {
     const seri = (pvpLiderId && u.id === pvpLiderId && (u.pvpSeri || 0) >= 1) ? u.pvpSeri : 0;
     u.can.pvpSeriAyarla?.(seri);
+    u.can.araniyorAyarla?.(u.kanunsuz);
   }
 }
 
@@ -2100,6 +2101,7 @@ const agOlaylar = {
       }
       if (!!o.kanunsuz !== !!u.kanunsuz) {
         u.kanunsuz = !!o.kanunsuz;
+        u.can.araniyorAyarla?.(u.kanunsuz);
         kralKatiliLonca?.yenile?.();
       }
       const yeniKargo = Number(o.kargoDolu) || 0;
@@ -3338,6 +3340,10 @@ const kralKatiliLonca = kralKatiliLoncaKur({
   ekonomiGuncelle: () => { ekonomiUiGuncelle(); tersane?.ciz?.(); durumSimdiYolla(); },
   bildir: ganimetBildir,
   ses
+});
+document.getElementById('um-aranan')?.addEventListener('click', () => {
+  kralKatiliLonca.arananlarAc();
+  ses.esyaSec('panel');
 });
 ['um-siralama'].forEach(id => document.getElementById(id)?.addEventListener('click', () => {
   kralKatiliLonca.tabloAcKapa();
@@ -5690,6 +5696,7 @@ function adim(dt) {
   oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik && !limanPanel.acik;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
+  oyuncuG.can.araniyorAyarla?.(kanunsuzAktifMi());
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt, .4); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);

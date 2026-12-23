@@ -332,11 +332,11 @@ export function kralKatiliLoncaKur({
           <button type="button" class="kkl-kapat" data-kkl-kapat="lonca" aria-label="Kapat">✕</button>
         </div>
       </div>
-      <div class="fp-sekmeler kkl-sekmeler">
+      <div class="fp-sekmeler kkl-sekmeler"${yalnizArananlar ? ' hidden style="display:none"' : ''}>
         <button type="button" class="fp-tab${loncaSekme === 'pazar' ? ' aktif' : ''}" data-kkl-sekme="pazar">🗡️ Karaborsa Pazarı</button>
         <button type="button" class="fp-tab${loncaSekme === 'araniyor' ? ' aktif' : ''}" data-kkl-sekme="araniyor">☠ Aranıyor! (${arananlar.length})</button>
       </div>
-      ${loncaSekme === 'araniyor' ? araniyorHtml : pazarHtml}
+      ${yalnizArananlar || loncaSekme === 'araniyor' ? araniyorHtml : pazarHtml}
     `;
 
     loncaPencere.querySelector('[data-kkl-kapat="lonca"]')?.addEventListener('click', () => loncaAcKapa(false));
@@ -690,11 +690,14 @@ export function kralKatiliLoncaKur({
     tabloPencere.querySelector('[data-kkl-kapat="tablo"]')?.addEventListener('click', () => tabloAcKapa(false));
   }
 
-  function loncaAcKapa(zorla) {
+  let yalnizArananlar = false; // üst menüden açılınca yalnız pano: karaborsa iskelede kalır
+  function loncaAcKapa(zorla, yalniz = false) {
     const hedef = typeof zorla === 'boolean' ? zorla : !loncaAcik;
     if (hedef) {
       tabloAcik = false;
       tabloArka.classList.remove('acik');
+      yalnizArananlar = yalniz;
+      if (!yalniz && loncaSekme !== 'araniyor') loncaSekme = 'pazar';
       digerPanelleriKapat?.();
     }
     loncaAcik = hedef;
@@ -763,6 +766,7 @@ export function kralKatiliLoncaKur({
     get loncaAcik() { return loncaAcik; },
     get tabloAcik() { return tabloAcik; },
     loncaAcKapa,
+    arananlarAc: () => loncaAcKapa(true, true),
     tabloAcKapa,
     kapat: kapatHepsi,
     yenile: () => { if (loncaAcik) loncaCiz(); if (tabloAcik) tabloCiz(); },

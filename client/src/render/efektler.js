@@ -1426,6 +1426,7 @@ export function canCubugu(_S, ayar = {}) {
     kutuEl = el.firstElementChild;
     adEl = el.querySelector('.ge-ad');
     hpEl = el.querySelector('.ge-hp-yazi');
+    if (tip !== 'boss') el.querySelector('.ge-bar-cerceve').append(hpEl); // can miktarı barın içinde (boss kendi düzeninde)
     izEl = el.querySelector('.ge-bar-iz');
     dolguEl = el.querySelector('.ge-bar-dolgu');
     flasEl = el.querySelector('.ge-bar-flas');
@@ -1656,9 +1657,19 @@ export function canCubugu(_S, ayar = {}) {
       yer.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="#7a4f22" stroke="#f0cc7a" stroke-width="1.4"/><path d="M1.5 5.2h13M5.2 5.2v9.3M10.8 5.2v9.3M2.2 13.8L13.8 5.8" stroke="#f5db98" stroke-width="1.15" stroke-linecap="square"/></svg>';
     }
   };
+  // Kanunsuz kaptan: ismin üstünde Kanatlı Kılıç arması (yazısız)
+  let araniyorEl = null;
+  const araniyorAyarla = aktif => {
+    if (!!aktif === !!araniyorEl || !kutuEl) return;
+    if (araniyorEl) { araniyorEl.remove(); araniyorEl = null; return; }
+    araniyorEl = document.createElement('div');
+    araniyorEl.className = 'ge-araniyor';
+    araniyorEl.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 13 C8 8 4 8 1 6 C2 12 3 13 6 15 L3 15.5 C5 19 7 19.5 9 20 L7 21.5 C10 23 12 22 13 21 Z M19 13 C24 8 28 8 31 6 C30 12 29 13 26 15 L29 15.5 C27 19 25 19.5 23 20 L25 21.5 C22 23 20 22 19 21 Z" fill="#7d131b" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 31 L13.8 26 V10 H18.2 V26 Z" fill="#dfe6e8" stroke="#2a1a0c" stroke-width=".8"/><path d="M16 11 V27" stroke="#8b979c" stroke-width=".7"/><path d="M9.5 9.5 H22.5 L20.5 12.5 H11.5 Z" fill="#e6bd70" stroke="#2a1a0c" stroke-width=".8"/><rect x="14.6" y="3.6" width="2.8" height="6" fill="#5a0a10" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="3" r="2.2" fill="#c32430" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    kutuEl.prepend(araniyorEl);
+  };
   const sil = () => { if (el && el.parentNode) el.remove(); };
 
-  return { s, el, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
+  return { s, el, araniyorAyarla, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)
