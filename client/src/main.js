@@ -2831,7 +2831,27 @@ tersane = tersaneKur({
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik) || !!profil.veri.kuzeyGirisGoruldu || aktifHaritaId === 'map2',
   limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z)
 });
-yeniEsyaRehberiKur({ profil, env });
+const _rehberP = new THREE.Vector3();
+yeniEsyaRehberiKur({ profil, env, savas: {
+  harita: () => aktifHaritaId,
+  canli: () => oyuncu.hp > 0,
+  konum: () => oyuncu,
+  kilitli: () => !!isaretDusman,
+  saldiriyor: () => spaceSaldiriAktif,
+  // En yakın zayıf düşmanın ekrandaki yeri (rehber oku için); ekran dışındaysa disarida: true
+  dusmanEkran: () => {
+    let n = null, enAz = Infinity;
+    for (const x of dusmanlar) {
+      if (x.s.hp <= 0 || x.s.tip === 'boss' || x.kervanMi) continue;
+      _rehberP.set(x.s.x, 14, x.s.z).project(C);
+      const disarida = _rehberP.z > 1 || Math.abs(_rehberP.x) > .92 || _rehberP.y > .72 || _rehberP.y < -.78;
+      // Önce ekrandaki, sonra zayıf ve yakın olan
+      const puan = Math.hypot(x.s.x - oyuncu.x, x.s.z - oyuncu.z) + (x.kademe - 1) * 250 + (disarida ? 5000 : 0);
+      if (puan < enAz) { enAz = puan; n = { x: (_rehberP.x + 1) / 2 * innerWidth, y: (1 - _rehberP.y) / 2 * innerHeight, disarida }; }
+    }
+    return n;
+  }
+} });
 egitim = egitimKur({
   profil, env, tersane, filoPanel, yeminModal,
   digerPanelleriKapat: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); dunyaAtlas?.kapat?.(); kralKatiliLonca.kapat(); filoPanel.kapat(); kaptanProfil.kapat(); ayarlarAcKapa(false); },
@@ -3687,6 +3707,8 @@ document.getElementById('adm-sifirla')?.addEventListener('click', () => {
   profil.veri.egitim = { adim: 'seyir', oldurme: 0, tamam: false };
   oyuncu.barutAktif = false;
   profil.gorevleriSifirla();
+  profil.veri.yelkenRehberi = ''; profil.veri.topRehberi = null;
+  profil.rehberAyarla({ yuzdu: false });
   haritaGecis('map3');
   profil.kaydet();
   oyuncu.sk = skiller.statAl();

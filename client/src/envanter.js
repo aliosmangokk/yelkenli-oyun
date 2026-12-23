@@ -535,8 +535,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   };
 
   function varsayilanYukle() {
-    takili.solToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < 1 ? topUret(1) : null);
-    takili.sagToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < 1 ? topUret(1) : null);
+    takili.solToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < 4 ? topUret(1) : null);
+    takili.sagToplar = Array.from({ length: MAX_BORDA_SLOT }, (_, i) => i < 4 ? topUret(1) : null);
     takili.onToplar  = Array.from({ length: MAX_ON_SLOT }, (_, i) => i < 1 ? topUret(1) : null);
     takili.yelkenler = [sadeYelkenUret()];
     takili.govde = govdeOlustur('mese');

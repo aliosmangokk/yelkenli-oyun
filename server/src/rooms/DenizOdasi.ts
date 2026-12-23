@@ -389,7 +389,7 @@ function varsayilanBordalar(model: any) {
   const mkTop = () => ({ ...demir, canCalma: 0, zirhDelme: 0 });
   const sol = Array.from({ length: Math.min(4, model.solKap) }, mkTop);
   const sag = Array.from({ length: Math.min(4, model.sagKap) }, mkTop);
-  const on = Array.from({ length: Math.min(2, model.onKap) }, mkTop);
+  const on = Array.from({ length: Math.min(1, model.onKap) }, mkTop); // yeni oyuncu 9 topla başlar
   return {
     sol: bordaStatHesapla(sol, model.solKap),
     sag: bordaStatHesapla(sag, model.sagKap),

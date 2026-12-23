@@ -87,11 +87,11 @@ export function gulleCarpaniAl(muhimmat = 'demir') {
   return GULLE_HASAR_CARPANI[muhimmat] || 1.00;
 }
 
-// V2 Kuralı: Havada her 10 top için 1 görsel gülle gider (10→1, 20→2, ..., 60→6, 70→7; üst sınır 8)
+// V2 Kuralı: 1-9 top → 1 gülle, 10. toptan itibaren 2 gülle; sonrası her 10 top için 1 (30→3, ..., 70→7; üst sınır 8)
 export function v2GorselGulleSayisi(topAdet) {
   const n = Math.max(0, Math.floor(Number(topAdet) || 0));
   if (n <= 0) return 0;
-  return Math.max(1, Math.min(8, Math.round(n / 10)));
+  return Math.max(n >= 10 ? 2 : 1, Math.min(8, Math.round(n / 10)));
 }
 
 // Kayıtlı V1 Yetenek Metinleri (V1 moduna dönüldüğünde kullanılır)

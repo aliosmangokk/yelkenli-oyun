@@ -242,6 +242,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     p.cephane = { demir: 150, fici: 2, barut: 60 };
     p.barutAktif = false;
     p.skiller = { '0': 1 };
+    p.rehber = { yuzdu: false }; // adım adım yeni oyuncu rehberi (sevronOk.js)
     davetHosgeldin = true;
     kaydet();
   }
@@ -595,6 +596,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     yeniGorulduGemim() { p.gemimYeni = false; kaydet(); },
     yeniGorulduSekme() { p.yelkenSekmeYeni = false; kaydet(); },
     topRehberiAyarla(deger) { p.topRehberi = deger; kaydet(); },
+    rehberAyarla(deger) { p.rehber = deger; kaydet(); },
     yelkenRehberiBitti() { p.yelkenRehberi = ''; kaydet(); },
     guverteAl(slotIdx, hedefSv) {
       const idx = Math.floor(Number(slotIdx));

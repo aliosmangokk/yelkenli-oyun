@@ -619,7 +619,7 @@ export function bordaStatHesapla(liste, kapasite = 10) {
   const zirhDelme = Math.min(MAX_ZIRH_DELME, +(Math.max(hamZirh, maxZirh * .35)).toFixed(1));
 
   // Havadaki gülle kalabalığını önleyen kural:
-  // · V2 Space: Her 10 top için 1 görsel gülle (10→1, 20→2, ..., 60→6, 70→7)
+  // · V2 Space: 10. toptan itibaren 2 gülle, sonrası her 10 top için 1 (30→3, ..., 70→7)
   // · V1 QWE:   Her 3 Demir/Altın top için 1 gülle · Her 2 İnci top için 1 gülle
   const inciSayi = toplar.filter(t => t.para === 'inci' || (t.sv || 1) >= 3).length;
   const altinSayi = toplar.length - inciSayi;
