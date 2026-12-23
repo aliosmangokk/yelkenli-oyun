@@ -67,7 +67,6 @@ import { skillIkonHTML, MUHUR_ROZET } from './render/skillIkon.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 import { limanPanelKur } from './limanPanel.js';
 import { ticaretSistemiKur } from './ticaretSistemi.js';
-import { refakatBayragiTak, refakatBayragiDalgala, sancakYonuKur } from './render/refakatBayrak.js';
 import { REFAKAT_TIPLERI, refakatGemiKur, refakatAdim } from '../../shared/refakat.js';
 import { altinIkonHTML, inciIkonHTML, ruhKristalIkonHTML } from './paraIkon.js';
 import { savasGucuHesapla, batisSikkeKaybi } from '../../shared/faz2Ekonomi.js';
@@ -78,7 +77,6 @@ import {
   muhurluSiseUret, siseHazineKontrol, filoAdalariTemizle
 } from '../../shared/haritaCanlilik.js';
 import './v2Arayuz.css';
-sancakYonuKur(KAMERA_YON);
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
@@ -337,7 +335,6 @@ function refakatNesneKur(t) {
   const model = REFAKAT_TIPLERI[tur].gemiModeli;
   const dost = !t.sahipId || t.sahipId === ag?.id || !!(benimGrupId && uzakOyuncular.get(t.sahipId)?.grupId === benimGrupId);
   const mesh = uzakKaptanGemisi(ana, { gemiModeli: model });
-  refakatBayragiTak(mesh, tur);
   S.add(mesh);
   const halka = gemiHalkasi(S, !dost ? 0xe2483d : tur === 'inci' ? 0x7ee4ff : 0xf2c864);
   halka.scale.setScalar(t.olcek);
@@ -6266,7 +6263,6 @@ function adim(dt) {
       }
     } else {
       eh = s.tip === 'kraken' ? krakenPoz(d.mesh, s, T) : gemiPoz(d.mesh, s, T, false, dt);
-      if (d.refakat) refakatBayragiDalgala(d.mesh, T);
       if (d.parcalandi) d.mesh.visible = false; // V4.1: gemi parçalarına ayrıldı, gövde parçalar olarak batıyor
       else if (s.tip !== 'kraken') fx.gemiSuIzi(s, eh, T, fr, false, dt, d.mesh.userData?.boyC || 1);
     }

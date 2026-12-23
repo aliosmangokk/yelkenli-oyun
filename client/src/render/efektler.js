@@ -6,6 +6,7 @@ import guverteAhsapImg from '../assets/guverte/guverte_ahsap.webp';
 import guverteInciImg from '../assets/guverte/guverte_inci.webp';
 import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 import { filoArma } from '../filoArma.js';
+import { bayrakUrl } from './refakatBayrak.js';
 import { filoRenkDogrula, kisaltmaTemizle } from '../../../shared/filo.js';
 import { npcRutbeBilgi } from '../../../shared/aileler.js';
 import { grafikAyarAl } from './grafikProfil.js';
@@ -1600,7 +1601,10 @@ export function canCubugu(_S, ayar = {}) {
     madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
   };
   // Kervan muhafızı: gemisindeki sancaktan tanınır; plakası yalnız kısa can barı (sahibininkini örtmez)
-  if (opt.muhafiz) kutuEl?.classList.add('muhafiz', opt.muhafiz);
+  if (opt.muhafiz && kutuEl) {
+    kutuEl.classList.add('muhafiz', opt.muhafiz);
+    kutuEl.querySelector('.ge-bar-satir')?.insertAdjacentHTML('beforeend', `<img class="ge-flama" src="${bayrakUrl(opt.muhafiz)}" alt="" draggable="false">`);
+  }
   let sonFilo = '';
   const filoAyarla = (kisaltma, renk) => {
     const k = kisaltmaTemizle(kisaltma), r = filoRenkDogrula(renk), anahtar = k && k + r, yer = kutuEl?.querySelector('.filo-arma');

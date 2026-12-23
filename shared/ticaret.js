@@ -98,11 +98,12 @@ export function arzTalepDurum(stok = 50) {
 }
 
 // Muhafız kiralanınca ve ambar yarı-boş çıkılınca ticari itibar orantılı ayarlanır (tam ambar = %100 itibar)
-export function korumaItibarHesapla(bazItibar = 6, korumaTipi = 'yok', doluSlot = 0, maxSlot = 0) {
+export function korumaItibarHesapla(bazItibar = 6, korumaTipi = 'yok', doluSlot = 0, maxSlot = 0, adet = 1) {
   const baz = Math.max(1, Math.round(Number(bazItibar) || 1));
   const yukOran = (doluSlot > 0 && maxSlot > 0) ? Math.max(0.25, Math.min(1, doluSlot / maxSlot)) : 1;
-  const korC = korumaTipi === 'altin' ? 0.75 : korumaTipi === 'inci' ? 0.55 : 1;
-  const dususYuzde = korumaTipi === 'altin' ? 25 : korumaTipi === 'inci' ? 45 : 0;
+  const iki = adet >= 2; // ikinci muhafız itibardan biraz daha yer
+  const dususYuzde = korumaTipi === 'altin' ? (iki ? 40 : 25) : korumaTipi === 'inci' ? (iki ? 65 : 45) : 0;
+  const korC = 1 - dususYuzde / 100;
   return {
     itibar: Math.max(1, Math.round(baz * yukOran * korC)),
     dususYuzde,
@@ -127,16 +128,16 @@ export function batisPaketleriHesapla(doluSlot = 0) {
   return { ziyan, sacilan, kutuSayi, paketler };
 }
 
-export function korumaFiyatHesapla(malDegeri = 0, doluSlot = 1, risk = 'dusuk') {
+export function korumaFiyatHesapla(malDegeri = 0, doluSlot = 1, risk = 'dusuk', adet = 1) {
   const s = Math.max(0, Number(malDegeri) || 0);
   const d = Math.max(1, Number(doluSlot) || 1);
-  const gemiAdet = d >= 8 ? 2 : 1;
+  const gemiAdet = adet >= 2 ? 2 : 1;
   const altinOran = risk === 'dusuk' ? 0.08 : risk === 'orta' ? 0.14 : 0.20;
   const inciC = risk === 'dusuk' ? 0.75 : risk === 'orta' ? 1.15 : 1.55;
   return {
     gemiAdet,
-    altin: Math.round(s * altinOran),
-    inci: Math.max(5, Math.min(32, Math.round((3 + d * 0.95) * inciC)))
+    altin: Math.round(s * altinOran) * gemiAdet,
+    inci: Math.max(5, Math.min(32, Math.round((3 + d * 0.95) * inciC))) * gemiAdet
   };
 }
 
@@ -235,6 +236,9 @@ export function rastgeleTekliflerSec(haritaId = 'map3', adet = 5) {
   secilen.sort((a, b) => (sira[a.risk] - sira[b.risk]));
   return secilen;
 }
+
+// Zorlu (yüksek riskli) uzak seferlerin inci primi. İki muhafız ve Fırkateyn bedelinin altında kalır.
+export const seferInciOdulu = (risk, kutu = 1) => (risk === 'yuksek' ? 3 + Math.max(1, Math.min(4, kutu)) : 0);
 
 export function ticaretVarsayilan() {
   return {
