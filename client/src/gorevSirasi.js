@@ -1,5 +1,6 @@
 // Üst menüdeki Görevler düğmesi: bulunulan haritanın görev zincirini sırayla gösteren açılır liste (stil: v2Arayuz.css).
 // Hafif: kapalıyken DOM boştur ve yalnız rozet sayısı karşılaştırılır; liste açıkken de ancak görev değişince yeniden yazılır.
+import { yelkenKaresi } from './sevronOk.js';
 import { MUHUR_MAP1, MUHUR_MAP2 } from './gorevVerici.js';
 import { paraMetinHTML } from './paraIkon.js';
 import { haritaBul, HARITA_SIRASI, HARITA_PARCALARI } from '../../shared/haritalar.js';
@@ -22,7 +23,7 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
 
   const sayi = n => n.toLocaleString('tr-TR');
   function odulHTML(g) {
-    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}${g.xp ? `<span>${sayi(g.xp)} XP</span>` : ''}${g.yelken ? `<span>⛵ ${g.yelken.ad}</span>` : ''}</div>`;
+    return `<div class="gs-odul">${g.altin ? paraMetinHTML(g.altin, 'altin', { boyut: 13 }) : ''}${g.inci ? paraMetinHTML(g.inci, 'inci', { boyut: 13 }) : ''}${g.ruhKristal ? paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 }) : ''}${g.xp ? `<span>${sayi(g.xp)} XP</span>` : ''}${g.yelken ? yelkenKaresi(g.yelken) : ''}</div>`;
   }
 
   // Listenin altındaki mühür: sıradaki haritayı ve gerçek kilit koşulunu gösterir

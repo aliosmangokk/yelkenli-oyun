@@ -3,7 +3,7 @@
 
 export const SANTORINI_GOREV_SABLON = [
   { id: 'snt_ilk_av',    tip: 'santorini_batir', ad: 'Adalar Denizi\'nde 3 Beyaz Filo Gemisi Batır',              hedef: 3, altin: 900,  xp: 260,  inci: 6,  ruhKristal: 0,
-    yelken: { paket: 'ana_elit_1', kademe: 2, ad: 'Beyaz Pamuk Yelkeni' } },
+    yelken: { paket: 'muhafiz', kademe: 2, ad: 'Muhafız Yelkeni' } },
   { id: 'snt_sandik',    tip: 'santorini_agir',  ad: '2 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 2, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
   { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Beyaz Filo Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
   { id: 'snt_amaterasu', tip: 'santorini_agir',  ad: '5 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 5, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },

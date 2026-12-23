@@ -593,6 +593,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,
     yeniGorulduGemim() { p.gemimYeni = false; kaydet(); },
     yeniGorulduSekme() { p.yelkenSekmeYeni = false; kaydet(); },
+    topRehberiAyarla(deger) { p.topRehberi = deger; kaydet(); },
     yelkenRehberiBitti() { p.yelkenRehberi = ''; kaydet(); },
     guverteAl(slotIdx, hedefSv) {
       const idx = Math.floor(Number(slotIdx));

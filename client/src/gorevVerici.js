@@ -1,6 +1,7 @@
 // Görev Verici (Santorini · Aurelia Marina, Kuzey · Magnus Eisenbart, Unutulmuşlar · Amiral Rodrigo de Solis):
 // İskelede altın "!" / "?" işareti + mühürlü emir penceresi + #sol-panel görev takip kartı.
 // İşaret, zaten var olan #isim-katman DOM katmanında 2 karede bir ekrana yansıtılır (0 ağ paketi, kare başına 0 nesne).
+import { yelkenKaresi } from './sevronOk.js';
 import * as THREE from 'three';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
@@ -349,7 +350,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
           <div class="gv-odul"><span class="gv-ik">${ALTIN_SVG}</span>${sayi(g.altin)} Altın</div>
           <div class="gv-odul"><span class="gv-ik gv-inci">${INCI_SVG}</span>${sayi(g.inci)} İnci</div>
           <div class="gv-odul"><span class="gv-ik">✦</span>${sayi(g.xp)} XP</div>
-          ${g.yelken ? `<div class="gv-odul"><span class="gv-ik">⛵</span>${g.yelken.ad}</div>` : ''}
+          ${g.yelken ? `<div class="gv-odul">${yelkenKaresi(g.yelken)}</div>` : ''}
         </div>`;
       dugmeler = kod === 'yeni'
         ? `<button type="button" class="gv-btn" data-gv="kabul">⚓ Emri Kabul Et</button><button type="button" class="gv-btn ikincil" data-gv="kapat">Sonra Konuşalım</button>`

@@ -4692,3 +4692,6 @@ body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3
 .yeni-etiket { position: absolute; top: -7px; right: -4px; z-index: 2; padding: 3px 6px; border: 1px solid #ffe79e; border-radius: 3px; background: linear-gradient(180deg, #d8962c, #7d470d); color: #fff9e4; font: 800 9.5px/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: .6px; text-shadow: none; pointer-events: none; }
 #um-depo .yeni-etiket { display: block; } /* dar ekranda üst menü yazıları gizlenir, etiket kalır */
 #env-sekmeler .yeni-etiket { top: 4px; right: 8px; }
+
+.odul-yelken{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+.odul-yelken img{width:44px;height:44px;box-sizing:border-box;border:2px solid #e8c67c;border-radius:5px;background:#07131a;box-shadow:0 0 0 1px #07131a,0 2px 6px rgba(0,0,0,.6)}
