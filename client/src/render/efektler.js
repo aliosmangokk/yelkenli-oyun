@@ -1598,6 +1598,8 @@ export function canCubugu(_S, ayar = {}) {
     madalyonEl.classList.toggle('rozet-buz-taci', r === 'buz_taci');
     madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
   };
+  // Kervan muhafızı: gemisindeki sancaktan tanınır; plakası yalnız kısa can barı (sahibininkini örtmez)
+  if (opt.muhafiz) kutuEl?.classList.add('muhafiz', opt.muhafiz);
   let sonFilo = '';
   const filoAyarla = (kisaltma, renk) => {
     const k = kisaltmaTemizle(kisaltma), r = filoRenkDogrula(renk), anahtar = k && k + r, yer = kutuEl?.querySelector('.filo-arma');

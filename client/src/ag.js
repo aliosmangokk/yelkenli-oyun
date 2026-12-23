@@ -54,6 +54,7 @@ export function agKur({
   sandikEklendi,
   sandikSilindi,
   ficiEklendi,
+  refakatBattiGeldi,
   ficiGuncellendi,
   ficiSilindi,
   atesGeldi,
@@ -190,7 +191,8 @@ export function agKur({
             sv: n.sv || 1,
             olcek: n.olcek || 1,
             zafer: n.zafer || 0,
-            rutbe: n.rutbe || 0
+            rutbe: n.rutbe || 0,
+            sahipId: n.sahipId || ''
           });
         };
         bildir();
@@ -216,6 +218,8 @@ export function agKur({
         });
       });
       r.state.sandiklar.onRemove((_sd, id) => { if (gecerliMi()) sandikSilindi?.(id); });
+
+      r.onMessage('refakat_batti', () => { if (gecerliMi()) refakatBattiGeldi?.(); });
 
       r.state.ficilar.onAdd((f, id) => {
         if (!gecerliMi()) return;

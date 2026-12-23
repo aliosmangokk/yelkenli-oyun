@@ -543,3 +543,9 @@ declare module "*shared/haritaCanlilik.js" {
   export function filoAdalariTemizle(ham: any): Record<string, any>;
   export function filoHaracPayiHesapla(o?: { filoId?: string; filoAdalari?: any; ihaleHaracHavuzu?: number; simdiMs?: number }): any;
 }
+
+declare module "*shared/refakat.js" {
+  export const REFAKAT_TIPLERI: Record<'altin' | 'inci', { ad: string; gemiModeli: string; sv: number; maxHp: number; zirh: number; salvoHasar: number; gulle: number; olcek: number; renk: string }>;
+  export function refakatGemiKur(tip: string, sira: number, sahip: any): any;
+  export function refakatAdim(E: any, sahip: any, sira: number, hedefAl: (id: string) => any, dt: number, rnd?: () => number, tehditAl?: () => string): { atis: any[]; hedefId: string } | null;
+}

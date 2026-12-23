@@ -228,7 +228,10 @@ export function miniharitaKur({ canvas, tiklandi }) {
       const dx = mx(d.s.x), dy = my(d.s.z);
       const aile = d.aileId ? aileBul(d.aileId) : null;
       g.beginPath();
-      if (d.s.tip === 'boss') {
+      if (d.dost) {
+        g.arc(dx, dy, 3 * K, 0, 6.283); g.fillStyle = '#7fe3ff'; g.fill();
+        g.strokeStyle = '#140d07'; g.lineWidth = 1 * K; g.stroke();
+      } else if (d.s.tip === 'boss') {
         g.arc(dx, dy, 5 * K, 0, 6.283); g.fillStyle = '#ff3b2f'; g.fill();
         g.strokeStyle = '#ffe07a'; g.lineWidth = 1.6 * K; g.stroke();
       } else if (aile) {

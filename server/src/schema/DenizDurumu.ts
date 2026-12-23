@@ -44,6 +44,7 @@ export class NpcSchema extends Schema {
   @type('float32') olcek: number = 1;
   @type('uint8') zafer: number = 0;
   @type('uint8') rutbe: number = 0;
+  @type('string') sahipId: string = '';
 }
 
 export class SandikSchema extends Schema {

@@ -178,8 +178,9 @@ function stilEkle() {
 .tc-kbtn:hover{border-color:rgba(212,174,104,.55);background:linear-gradient(180deg,#132b3a,#08151e)}
 .tc-kbtn.aktif{border-color:var(--v2-brass-hi,#e8c67c);background:linear-gradient(180deg,#19394d,#0b1c26);box-shadow:0 0 0 1px rgba(232,198,124,.32)}
 .tc-kbtn.aktif.inci-k{border-color:#7ee4ff;background:linear-gradient(180deg,#123d52,#081e29);box-shadow:0 0 0 1px rgba(126,228,255,.35)}
-.tc-kgorsel{width:58px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2);overflow:hidden}
-.tc-kgorsel img{max-width:52px;max-height:42px;object-fit:contain;display:block}
+.tc-kgorsel{width:100%;height:66px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2);overflow:hidden}
+.tc-kgorsel img{max-width:100%;max-height:52px;object-fit:contain;display:block}
+.tc-kgorsel img[data-portre]{width:100%;height:100%;max-height:none;object-fit:cover}
 .tc-kbtn.inci-k .tc-kgorsel{background:radial-gradient(circle,rgba(126,228,255,.2),rgba(5,13,19,.6) 76%);border-color:rgba(126,228,255,.28)}
 .tc-kbtn b{font:700 11.5px/1.15 sans-serif;color:#fff3d2;margin-top:1px}
 .tc-ksev{font:600 10px/1 sans-serif;color:#9ab0ba}
@@ -280,12 +281,15 @@ export function ticaretSistemiKur({
   durumYolla,
   bildir,
   ses,
-  denizeCik
+  denizeCik,
+  gemiPortreleri = {}
 }) {
   stilEkle();
   profil.veri.ticaret = ticaretVeriTemizle(profil.veri.ticaret);
 
   const katman = document.getElementById('isim-katman') || document.body;
+  // Muhafız kartları gemi satın alma ekranının resimlerini kullanır (çekilene kadar temiz kesim)
+  const muhafizResmi = id => gemiPortreleri[id] || `/kaptan-kart/gemi/${id === 'kalyon' ? 'kalyon' : 'elit'}-temiz.webp`;
   let acik = false;
   let seciliTeklifIdx = 0;
   let seciliYuk = 4;
@@ -546,6 +550,7 @@ export function ticaretSistemiKur({
       itibarOdul: itbHesap.itibar,
       koruma: seciliKoruma,
       korumaAdet: seciliKoruma === 'yok' ? 0 : kor.gemiAdet,
+      seferNo: Date.now() % 1e9,
       ganimetMi: false
     };
     profil.kaydet();
@@ -605,7 +610,7 @@ export function ticaretSistemiKur({
     const hk = hedefKoordinatBul(sf);
     const dist = (oy && hk) ? Math.round(Math.hypot(oy.x - hk.x, oy.z - hk.z)) : 0;
     const teslimHazir = teslimYakinMi(sf);
-    const imza = `${sf.id}|${sf.dolu}|${maxS}|${sf.koruma}|${sf.hedefHarita}|${teslimHazir ? 1 : 0}`;
+    const imza = `${sf.id}|${sf.dolu}|${maxS}|${sf.koruma}|${sf.korumaAdet}|${sf.hedefHarita}|${teslimHazir ? 1 : 0}`;
     if (!zorla && imza === hudImza) {
       if (hudMesafeEl && dist !== sonHudDist) {
         sonHudDist = dist;
@@ -633,7 +638,7 @@ export function ticaretSistemiKur({
         <b>→ ${sf.ganimetMi ? 'En Yakın İskele' : sf.hedefAd}</b>
         <span id="tch-dist">${hk ? `${dist} m` : ''}</span>
       </div>
-      ${sf.koruma !== 'yok' ? `<div class="tch-koruma">Muhafız: ${sf.korumaAdet}× ${sf.koruma === 'inci' ? 'Fırkateyn' : 'Kalyon'}</div>` : ''}
+      ${sf.korumaAdet > 0 ? `<div class="tch-koruma">Muhafız: ${sf.korumaAdet}× ${sf.koruma === 'inci' ? 'Fırkateyn' : 'Kalyon'}</div>` : ''}
       <div class="tch-aks">
         ${teslimHazir
           ? `<button type="button" class="tch-btn teslim" id="tch-teslim-btn">Yükü Teslim Et</button>`
@@ -830,14 +835,14 @@ export function ticaretSistemiKur({
                       <span class="tc-kitb">Tam İtibar (+${itbTam.itibar})</span>
                     </button>
                     <button type="button" class="tc-kbtn ${seciliKoruma === 'altin' ? 'aktif' : ''}" data-kor="altin">
-                      <div class="tc-kgorsel"><img src="/kaptan-kart/gemi/kalyon-temiz.webp" alt="Altın Muhafızı" draggable="false"></div>
+                      <div class="tc-kgorsel"><img data-portre="kalyon" src="${muhafizResmi('kalyon')}" alt="Altın Muhafızı" draggable="false"></div>
                       <b>${kor.gemiAdet}× Kalyon</b>
                       <span class="tc-ksev">Orta Koruma</span>
                       ${paraHTML(kor.altin, 'altin')}
                       <span class="tc-kitb dusuk">-%25 İtibar (+${itbAltin.itibar})</span>
                     </button>
                     <button type="button" class="tc-kbtn inci-k ${seciliKoruma === 'inci' ? 'aktif' : ''}" data-kor="inci">
-                      <div class="tc-kgorsel"><img src="/kaptan-kart/gemi/elit-temiz.webp" alt="İnci Muhafızı" draggable="false"></div>
+                      <div class="tc-kgorsel"><img data-portre="elit_gemi" src="${muhafizResmi('elit_gemi')}" alt="İnci Muhafızı" draggable="false"></div>
                       <b>${kor.gemiAdet}× Fırkateyn</b>
                       <span class="tc-ksev">Ağır Koruma</span>
                       ${paraHTML(kor.inci, 'inci')}
@@ -1178,6 +1183,7 @@ export function ticaretSistemiKur({
     oyuncuBatti,
     haritaDegisti,
     senkronla: hizVeGemiSenkronla,
+    portreleriTazele: () => { if (acik) for (const i of arka.querySelectorAll('[data-portre]')) i.src = muhafizResmi(i.dataset.portre); },
     uzakKargoGuncelle: (mesh, kargoDolu) => dunyaMotor?.uzakKargoGuncelle?.(mesh, kargoDolu),
     aktifHedefHaritaAl: () => veriAl().aktifSefer?.hedefHarita || '',
     kargoDurumAl: () => {
@@ -1185,6 +1191,21 @@ export function ticaretSistemiKur({
       const maxS = maxSlotAl();
       const dolu = sf ? Math.min(maxS, sf.dolu) : 0;
       return { dolu, maxSlot: maxS, hizCarpan: kargoHizBilgi(dolu, maxS).hizCarpan };
+    },
+    // Denizde yanında seyreden muhafızlar: yalnız koruması kalan aktif seferde
+    korumaPaketi: () => {
+      const sf = veriAl().aktifSefer;
+      if (!sf || !(sf.korumaAdet > 0) || (sf.koruma !== 'altin' && sf.koruma !== 'inci')) return { seferNo: 0, koruma: 'yok', korumaAdet: 0 };
+      sf.seferNo ||= Date.now() % 1e9; // muhafızlar gelmeden önce başlamış sefer
+      return { seferNo: sf.seferNo, koruma: sf.koruma, korumaAdet: sf.korumaAdet };
+    },
+    refakatBatti: () => {
+      const sf = veriAl().aktifSefer;
+      if (!sf || !(sf.korumaAdet > 0)) return;
+      sf.korumaAdet--;
+      profil.kaydet();
+      hudCiz();
+      bildir?.(sf.korumaAdet > 0 ? 'Bir koruma gemin battı!' : 'Koruma gemilerin battı, kervan savunmasız!', '#e86f5e');
     }
   };
 }
