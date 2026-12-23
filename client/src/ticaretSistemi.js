@@ -922,7 +922,7 @@ export function ticaretSistemiKur({
                   <div class="tc-kart ${i === seciliTeklifIdx ? 'secili' : ''}" data-risk="${t.risk}" data-ti="${i}" title="${t.mal} → ${t.hedefAd} (${t.riskAd})">
                     <div class="tc-ik"><img src="/ticaret-ikon/${t.ikon}.webp" alt="${t.mal}" draggable="false"></div>
                     <div class="tc-kart-ad">${t.mal}</div>
-                    ${odulKutu('kar', 'Kâr', paraIkonHTML('altin', 24), `+${tl(Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100)))}`)}
+                    ${odulKutu('kar', 'Altın', paraIkonHTML('altin', 24), `+${tl(Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100)))}`)}
                     ${odulKutu('inci', 'İnci', paraIkonHTML('inci', 24), seferInciOdulu(t.risk, seciliYuk) ? `+${seferInciOdulu(t.risk, seciliYuk)}` : '—', seferInciOdulu(t.risk, seciliYuk) ? '' : 'bos')}
                     ${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${t.itibar}`)}
                     ${arzTalepDurum(stokAl(t.id)).sinif ? `<div class="tc-pazar"><span class="tc-talep ${arzTalepDurum(stokAl(t.id)).sinif}">${arzTalepDurum(stokAl(t.id)).ad}</span></div>` : ''}
@@ -959,7 +959,7 @@ export function ticaretSistemiKur({
                   <div class="tc-kefeler">
                     <div class="tc-kefe kazan">
                       <h4>${HAZINE_SVG}Ganimet Senin</h4>
-                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Kâr</small><strong>+${tl(brutKar)}</strong></span></div>
+                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Altın</small><strong>+${tl(brutKar)}</strong></span></div>
                       <div><span>Teminat geri döner</span><b>${paraIkonHTML('altin', 14)}+${tl(tem.tutar)}</b></div>
                       ${inciOdul ? `<div class="tc-inci-odul"><span>İnci primi</span><b>${paraIkonHTML('inci', 14)}+${inciOdul}</b></div>` : ''}
                       <div><span>İtibar</span><b>${itibarIkonHTML(14)}+${itbSecili.itibar}</b></div>
