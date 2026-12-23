@@ -112,19 +112,7 @@ function varisKur(S) {
   const grup = new THREE.Group(); grup.visible = false; S.add(grup);
   const pusula = new THREE.Mesh(new THREE.PlaneGeometry(17, 17), new THREE.MeshBasicMaterial({ map: pusulaDoku(), transparent: true, depthWrite: false }));
   pusula.rotation.x = -Math.PI / 2; pusula.renderOrder = 4; grup.add(pusula);
-  const u = { uT: { value: 0 }, uYas: { value: 0 }, uRenk: { value: new THREE.Color(0xe6d3a6) }, uGuc: { value: .55 } };
-  const UV = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-  const dalgalar = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.ShaderMaterial({
-    uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: UV,
-    fragmentShader: `varying vec2 vUv; uniform float uT, uYas, uGuc; uniform vec3 uRenk;
-      void main(){ float r = length(vUv-.5)*2.; float a = 0.;
-        for(int i=0;i<3;i++){ float c = fract(uT*.45 + float(i)/3.); float d = (r - (.16 + c*.8))*34.; a += exp(-d*d)*(1.-c)*(1.-c); }
-        float vur = (r - min(1., uYas*1.9))*14.; a += exp(-vur*vur)*max(0., 1.-uYas*1.6)*1.6;
-        a += exp(-r*r*26.)*.35;
-        gl_FragColor = vec4(uRenk, a*.55*uGuc*smoothstep(1., .86, r)); }`
-  }));
-  dalgalar.rotation.x = -Math.PI / 2; dalgalar.position.y = -.12; dalgalar.renderOrder = 3; grup.add(dalgalar);
-  return { grup, pusula, u };
+  return { grup, pusula };
 }
 
 export function rotaCizgisiKur(S) {
@@ -165,7 +153,6 @@ export function rotaCizgisiKur(S) {
       varis.pusula.scale.setScalar(1.45 - .45 * k);
       varis.pusula.material.opacity = .88 * k;
       varis.pusula.rotation.z = t * .12 + (1 - k) * 1.4;
-      varis.u.uT.value = t; varis.u.uYas.value = tikYas;
     }
   };
 }
