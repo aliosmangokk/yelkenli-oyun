@@ -268,6 +268,10 @@ export function ticaretSistemiKur({
   agBagliMi,
   canCubugu,
   canBariOturt,
+  gulleEkle,
+  halkaYap,
+  halkaSil,
+  kalkanYap,
   fx,
   hasarEkrana,
   kanunsuzYap,
@@ -1149,7 +1153,7 @@ export function ticaretSistemiKur({
   const dunyaMotor = ana ? ticaretDunyaKur({
     S, C, ana, kupKaynaklariAl, oyuncuAl, aktifHaritaAl,
     aktifSeferAl: () => veriAl().aktifSefer,
-    dusmanlarAl, agBagliMi, canCubugu, canBariOturt, fx, hasarEkrana, ses, bildir, kanunsuzYap,
+    dusmanlarAl, agBagliMi, canCubugu, canBariOturt, gulleEkle, halkaYap, halkaSil, kalkanYap, fx, hasarEkrana, ses, bildir, kanunsuzYap,
     onNpcTeslim: (hid, teklifId) => {
       const v = veriAl();
       v.stoklar[teklifId] = Math.min(90, stokAl(teklifId) + 12);
