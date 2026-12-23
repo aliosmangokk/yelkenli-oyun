@@ -3517,10 +3517,13 @@ body.liman-acik #filo-isaret-bar { display: none; }
   position: absolute;
   top: calc(100% + 12px);
   left: 0;
-  width: 412px;
+  width: 540px;
+  max-width: calc(100vw / var(--ui-olcek, 1) - 24px);
   box-sizing: border-box;
   max-height: calc(80vh / var(--ui-olcek, 1));
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-brass-dim) transparent;
   background: var(--v2-panel);
   border: 1px solid var(--v2-brass-mid);
   border-radius: 8px;
@@ -3529,7 +3532,7 @@ body.liman-acik #filo-isaret-bar { display: none; }
   font: 500 13px/1.35 -apple-system, "Segoe UI", sans-serif;
 }
 #gorev-sirasi[hidden] { display: none; }
-@media (max-width: 1320px) { #gorev-sirasi { left: -90px; } }
+@media (max-width: 1320px) { #gorev-sirasi { left: -160px; } }
 /* Panel açıkken bildirim ve ödül yazısı panelin soluna kayar, üstüne binmez */
 body.gorev-acik { --gorev-sol: 46px; }
 @media (max-width: 1320px) { body.gorev-acik { --gorev-sol: -44px; } }

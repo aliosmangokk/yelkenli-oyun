@@ -115,7 +115,22 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
     const dinle = ac ? addEventListener : removeEventListener;
     dinle('pointerdown', disari, true);
     dinle('keydown', tus);
-    if (ac) { sonHid = ''; guncelle(); } else panel.textContent = '';
+    dinle('resize', yerlestir);
+    if (ac) { sonHid = ''; guncelle(); yerlestir(); } else panel.textContent = '';
+  }
+
+  // Panel mini haritanın ve alttaki butonların üzerine binmesin: gerekirse sola kayar, kısalıp kaydırılır
+  function yerlestir() {
+    panel.style.left = panel.style.maxHeight = '';
+    const r = panel.getBoundingClientRect();
+    if (!r.width) return;
+    const k = r.width / panel.offsetWidth; // arayüz ölçeği
+    const kutu = id => { const x = document.getElementById(id)?.getBoundingClientRect(); return x?.width && x.height ? x : null; };
+    const tasma = r.right - ((kutu('miniharita-kutu')?.left ?? innerWidth) - 10);
+    if (tasma > 0) panel.style.left = `${panel.offsetLeft - tasma / k}px`;
+    // Liman butonu yalnız limana yakınken çıkar; kapalıyken de ona yer bırakılır
+    const alt = kutu('liman-btn')?.top ?? (kutu('oyuncu-can-hud')?.top ?? innerHeight) - 44;
+    panel.style.maxHeight = `${Math.max(240, (alt - r.top - 10) / k)}px`;
   }
 
   panel.addEventListener('click', e => {
