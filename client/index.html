@@ -608,6 +608,7 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu:is(.oyuncu,.uzak):is(.filolu,[class*="pvp-k"]) .ge-ust{padding-left:18px;padding-right:18px} /* isim, bar ile aynı ortada kalsın */
 .ge-ust .ge-kargo-ik.aktif{position:absolute;right:calc(100% - 10px);bottom:15px;translate:0 50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:34px;height:32px;border-radius:5px;border:1.5px solid #f0cc7a;background:linear-gradient(180deg,#5c3a17,#2a1808);box-shadow:0 2px 8px rgba(0,0,0,.9)}
 .ge-ust .ge-kargo-ik svg{width:25px;height:25px}
+.ge-ust .ge-kargo-ik.aktif[data-adet]:not([data-adet=""])::after{content:attr(data-adet);position:absolute;right:-7px;bottom:-7px;min-width:17px;height:17px;box-sizing:border-box;padding:0 3px;border-radius:9px;border:1.5px solid #f0cc7a;background:#1a0e04;color:#ffe9b0;font:800 11px/14px sans-serif;text-align:center}
 .ge-kutu[class*="pvp-k"] .ge-ust .ge-kargo-ik.aktif{right:calc(100% + 46px)}
 .ge-kutu.muhafiz{align-items:center}
 .ge-kutu.muhafiz .ge-ust,.ge-kutu.muhafiz .ge-madalyon{display:none}

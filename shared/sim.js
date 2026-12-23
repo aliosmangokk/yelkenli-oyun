@@ -1246,7 +1246,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
 
 // ── Kervan kuşatması: yük taşıyan gemiyi en çok 3 korsan görüş alanı dışından fark eder, farklı yönlerden yaklaşıp çevresini sarar ──
 const KERVAN_AVCI = 3, KERVAN_FARK_M = 330, KERVAN_GORUNMEZ_M = 300;
-const kervanMi = p => !!p && (p.kargoHizC < 1 || p.tip === 'refakat');
+const kervanMi = p => !!p && (p.kargoDolu > 0 || p.kargoHizC < 1 || p.tip === 'refakat');
 function kervanAvci(E, p, mes, digerleri) {
   if (mes > (E.kervanAv ? KERVAN_FARK_M + 60 : KERVAN_FARK_M)) return false;
   if (E.kervanAv || !digerleri) return !!E.kervanAv;

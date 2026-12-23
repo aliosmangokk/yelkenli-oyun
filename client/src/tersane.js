@@ -829,7 +829,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
   const kapatBtn = document.getElementById('ter-kapat');
   const bakiyeEl = document.getElementById('ter-bakiye');
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
-  let acik = false, sekme = 'gemiler', seciliGemiId = null, seciliGuverteIdx = null, seciliTopSv = 3, onizleInciSv = 1, seciliItemId = 'demir', itemCarpan = 1;
+  let acik = false, sekme = 'gemiler', seciliGemiId = null, seciliGuverteIdx = null, seciliTopSv = 3, seciliItemId = 'demir', itemCarpan = 1;
 
   // Satın alma denizde ve limanda her yerden açıktır
   function limanAlimKontrol() { return true; }
@@ -1288,7 +1288,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         return `<button type="button" class="m3-kart${secili ? ' secili' : ''}" data-top-sec="${s.sv}" data-esya-hover="${hoverKaydet('top_' + s.sv, ornek)}" style="--renk:${s.renkKod}">
           <div class="m3-kart-ust">
             <span class="m3-etiket">${s.sv}. Kademe</span>
-            ${inciMi ? `<span class="m3-rozet inci">1→${AKTIF_MAX_INCI_TOP_SV} Sv</span>` : ''}
           </div>
           <div class="m3-kare">${esyaIkonSVG(ornek)}</div>
           <div class="m3-ad">${ornek.ad}</div>
@@ -1303,7 +1302,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       const yetiyor = inciMi ? v.inci >= topFiyat : v.altin >= topFiyat;
       const fiyatYazi = paraMetinHTML(topFiyat, inciMi ? 'inci' : 'altin', { boyut: 14 });
 
-      const gSv = inciMi ? Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, onizleInciSv)) : 1;
+      const gSv = 1; // markette yalnız Sv.1; üst seviyeler limandaki Demirci'de
       const inciVeri = inciMi ? inciTopSeviyeVeri(gSv) : null;
       const vitrinRenk = inciMi ? (INCI_TOP_RENK[gSv] || inciVeri.renk || s.renkKod) : s.renkKod;
       const vitrinGorsel = inciMi
@@ -1313,38 +1312,26 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         ? { isabet: inciVeri.isabet, kritik: inciVeri.kritik, menzil: inciVeri.menzil, kHasar: inciVeri.kritikHasar, dolum: inciVeri.dolum, zirh: inciVeri.zirhDelme }
         : { isabet: ornek.isabet, kritik: ornek.kritik, menzil: ornek.menzil, kHasar: ornek.kritikHasar ?? 45, dolum: ornek.dolum, zirh: ornek.zirhDelme };
 
-      const gelisimBar = inciMi ? `
-        <div class="m3-kademe-gezgin">
-          <div class="m3-kademe-baslik"><span>🔨 Demirci Gelişim Önizlemesi</span><span style="color:${vitrinRenk}">${gSv}. Seviye</span></div>
-          <div class="m3-kademe-btnler">
-            ${Array.from({ length: AKTIF_MAX_INCI_TOP_SV }, (_, i) => {
-              const no = i + 1;
-              const r = INCI_TOP_RENK[no] || '#7ee4ff';
-              return `<button type="button" class="m3-kademe-btn${gSv === no ? ' aktif' : ''}" data-inci-sv="${no}" style="--renk:${r}">Sv.${no}</button>`;
-            }).join('')}
-          </div>
-        </div>` : '';
 
       icerik.innerHTML = `
         <div class="m3-split">
           <section class="m3-katalog">
             <div class="m3-kat-ust">
               <span class="m3-kat-baslik">⚔ 3 Kademeli Savaş Topları</span>
-              <span class="m3-kat-alt">İnci Top'u seçerek Demirci'deki 5. Seviye parıltısını canlı incele.</span>
+              <span class="m3-kat-alt">İnci Top seviyeleri limandaki Demirci'de yükseltilir.</span>
             </div>
             <div class="m3-kart-izgara uclu">${kartlar}</div>
           </section>
           <aside class="m3-vitrin" style="--renk:${vitrinRenk}">
             <div class="m3-vitrin-sahne kare">
-              <span class="m3-vitrin-nadir">${inciMi ? `Sv.${gSv} Önizleme` : `${s.sv}. Kademe`}</span>
+              <span class="m3-vitrin-nadir">${s.sv}. Kademe</span>
               ${vitrinGorsel}
             </div>
             <div class="m3-vitrin-baslik">
-              <h2>${inciMi ? `İnci Top (${gSv}. Sv)` : ornek.ad}</h2>
+              <h2>${inciMi ? 'İnci Top' : ornek.ad}</h2>
               <small>${fiyatYazi}</small>
             </div>
             <p class="m3-vitrin-hikaye">${TOP_HIKAYE[s.sv] || ''}</p>
-            ${gelisimBar}
             <div class="m3-stat-grid">
               <div class="m3-stat-mini"><span>İsabet</span><b>%${Number(st.isabet).toFixed(1).replace(/\.0$/, '')}</b></div>
               <div class="m3-stat-mini"><span>Kritik</span><b>%${Number(st.kritik).toFixed(1).replace(/\.0$/, '')}</b></div>
@@ -1354,8 +1341,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
               <div class="m3-stat-mini"><span>Zırh Delme</span><b style="color:${st.zirh > 0 ? '#7ee4ff' : 'inherit'}">%${Number(st.zirh).toFixed(1).replace(/\.0$/, '')}</b></div>
             </div>
             <div class="m3-vitrin-alt">
-              <div class="m3-hedef-not">${inciMi && gSv > 1 ? `Sv.1 alınır; Sv.${gSv} limandaki Demirci'de dövülür.` : 'Alınan toplar doğrudan Gemim → Çanta Deposuna eklenir.'}</div>
-              <button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al${inciMi ? ' (Sv.1)' : ''} · ${fiyatYazi}</button>
+              <div class="m3-hedef-not">Alınan toplar doğrudan Gemim → Çanta Deposuna eklenir.</div>
+              <button type="button" class="m3-cta${inciMi ? ' inci' : ''}" data-topal="${s.sv}" ${yetiyor ? '' : 'disabled'}>Satın Al · ${fiyatYazi}</button>
             </div>
           </aside>
         </div>`;
@@ -1364,10 +1351,6 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       icerik.querySelectorAll('[data-top-sec]').forEach(b => b.addEventListener('click', () => {
         seciliTopSv = Number(b.dataset.topSec);
         env.tooltipGizle?.();
-        ciz();
-      }));
-      icerik.querySelectorAll('[data-inci-sv]').forEach(b => b.addEventListener('click', () => {
-        onizleInciSv = Number(b.dataset.inciSv);
         ciz();
       }));
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {

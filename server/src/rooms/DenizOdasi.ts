@@ -1313,6 +1313,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (veri.kargoDolu !== undefined) {
       oy.kargoDolu = clamp(Math.round(Number(veri.kargoDolu) || 0), 0, 16);
       oy.schema.kargoDolu = oy.kargoDolu;
+      (oy.s as any).kargoDolu = oy.kargoDolu; // NPC'ler yüklü gemiyi (yavaşlamasa da) kervan sayar
     }
     if (veri.ticariItibar !== undefined) {
       oy.schema.ticariItibar = clamp(Math.round(Number(veri.ticariItibar) || 0), 0, 65535);

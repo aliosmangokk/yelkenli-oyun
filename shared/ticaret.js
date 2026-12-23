@@ -40,11 +40,11 @@ export function ticariItibarBilgi(puan = 0) {
 }
 
 export function gemiAmbarSlotu(gemiModeliId = 'korvet') {
-  if (gemiModeliId === 'korvet') return 4;
-  if (gemiModeliId === 'kalyon') return 7;
-  if (gemiModeliId === 'elit_gemi') return 11;
-  // Büyük Fırkateyn ('elit_gemi_v2') ve tüm Özel Koleksiyon / harita özel gemileri eşit 16 slot
-  return 16;
+  if (gemiModeliId === 'korvet') return 1;
+  if (gemiModeliId === 'kalyon') return 2;
+  if (gemiModeliId === 'elit_gemi') return 3;
+  // Büyük Fırkateyn ('elit_gemi_v2', Elit Gemi) ve tüm özel gemiler 4 kutu
+  return 4;
 }
 
 export function kargoHizBilgi(doluSlot = 0, maxSlot = 4) {

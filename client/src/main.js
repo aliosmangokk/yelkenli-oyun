@@ -2089,7 +2089,7 @@ const agOlaylar = {
       uzakOyuncular.set(o.id, u);
       if (u.kargoDolu > 0) {
         ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
-        u.can?.kargoAyarla?.(true);
+        u.can?.kargoAyarla?.(u.kargoDolu);
       }
       pvpLiderEtiketleriYenile();
       grupDurumYenile();
@@ -2108,7 +2108,7 @@ const agOlaylar = {
       if (yeniKargo !== (u.kargoDolu || 0)) {
         u.kargoDolu = yeniKargo;
         ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
-        u.can?.kargoAyarla?.(u.kargoDolu > 0);
+        u.can?.kargoAyarla?.(u.kargoDolu);
       }
       if ((o.pvpSeri || 0) !== (u.pvpSeri || 0)) {
         u.pvpSeri = o.pvpSeri || 0;
@@ -2204,7 +2204,7 @@ const agOlaylar = {
       uzakOyuncular.set(o.id, u);
       if (u.kargoDolu > 0) {
         ticaretSistemi?.uzakKargoGuncelle?.(u.mesh, u.kargoDolu);
-        u.can?.kargoAyarla?.(true);
+        u.can?.kargoAyarla?.(u.kargoDolu);
       }
       pvpLiderEtiketleriYenile();
       grupDurumYenile();

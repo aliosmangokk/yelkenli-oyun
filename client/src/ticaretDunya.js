@@ -488,7 +488,7 @@ export function ticaretDunyaKur({
   // ==================== 3. UZAK OYUNCU KARGO KÜPÜ GÖSTERGESİ ====================
   function uzakKargoGuncelle(mesh, kargoDolu = 0) {
     if (!mesh) return;
-    const adet = Math.min(3, kargoDolu <= 0 ? 0 : kargoDolu >= 10 ? 3 : kargoDolu >= 4 ? 2 : 1);
+    const adet = Math.max(0, Math.min(3, kargoDolu));
     if (mesh.userData._tcKargoAdet === adet) return;
     mesh.userData._tcKargoAdet = adet;
     const eski = mesh.getObjectByName('tc_uzak_kup');

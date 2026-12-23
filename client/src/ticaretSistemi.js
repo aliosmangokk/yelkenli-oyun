@@ -381,18 +381,21 @@ export function ticaretSistemiKur({
     return v.stoklar[teklifId];
   }
 
+  // Yalnız limandan kabul edilen görevin yükü gemiyi yavaşlatır; denizden toplanan sandıklar yavaşlatmaz
+  const yavaslatanSlot = (sf, maxS) => !sf || sf.ganimetMi ? 0 : Math.min(maxS, sf.gorevDolu ?? sf.dolu);
+
   function hizVeGemiSenkronla() {
     const oy = oyuncuAl?.();
     const sefer = veriAl().aktifSefer;
     const maxS = maxSlotAl();
     const dolu = sefer ? Math.min(maxS, sefer.dolu) : 0;
-    const hb = kargoHizBilgi(dolu, maxS);
+    const hb = kargoHizBilgi(yavaslatanSlot(sefer, maxS), maxS);
     if (oy) {
       oy.kargoHizC = hb.hizCarpan;
       oy.kargoDolu = dolu;
       oy.kargoMax = maxS;
     }
-    oyuncuCanAl?.()?.kargoAyarla?.(dolu > 0);
+    oyuncuCanAl?.()?.kargoAyarla?.(dolu);
     guverteKupuGuncelle(dolu, maxS);
     hudCiz(true);
     dunyaMotor?.senkronla?.();
@@ -402,7 +405,7 @@ export function ticaretSistemiKur({
     const gemi = oyuncuGemiAl?.();
     if (!gemi) return;
     // Güvertede MAKS 3 küp (tek mesh 12 üçgen, gölgesiz)
-    const kupAdet = Math.min(3, dolu <= 0 ? 0 : (dolu / maxS > 0.66 ? 3 : dolu / maxS > 0.30 ? 2 : 1));
+    const kupAdet = Math.max(0, Math.min(3, dolu));
     if (gemi === sonGemiRef && kupAdet === sonGuverteKupAdet && (kupAdet === 0 || guverteKargoGrup?.parent === gemi)) return;
     if (guverteKargoGrup && guverteKargoGrup.parent) guverteKargoGrup.parent.remove(guverteKargoGrup);
     guverteKargoGrup = null;
@@ -413,10 +416,11 @@ export function ticaretSistemiKur({
     const { geo, mat } = kupKaynaklariAl();
     const g = new THREE.Group();
     g.name = 'ticaret_guverte_kup';
-    const noktalar = maxS <= 4 ? [[-1.0, 2.2, 0], [2.4, 2.2, 0], [0.7, 2.2, 1.15]]
-      : maxS <= 7 ? [[0.8, 2.7, 0], [-3.8, 2.7, 0], [2.8, 2.7, 0]]
+    const model = profil.veri.gemiModeli || 'korvet';
+    const noktalar = model === 'korvet' ? [[-1.0, 2.2, 0], [2.4, 2.2, 0], [0.7, 2.2, 1.15]]
+      : model === 'kalyon' ? [[0.8, 2.7, 0], [-3.8, 2.7, 0], [2.8, 2.7, 0]]
       : [[2.4, 3.0, 0], [-4.2, 3.0, 0], [0.7, 3.0, 1.25]];
-    const sc = maxS <= 4 ? 0.76 : 0.92;
+    const sc = model === 'korvet' ? 0.76 : 0.92;
     for (let i = 0; i < Math.min(3, kupAdet, noktalar.length); i++) {
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = false; m.receiveShadow = false;
@@ -538,6 +542,7 @@ export function ticaretSistemiKur({
       hedefAd: teklif.hedefAd,
       risk: teklif.risk,
       dolu,
+      gorevDolu: dolu,
       maxSlot: maxS,
       sermaye: malDegeri,
       teminat: tem.tutar,
@@ -616,7 +621,7 @@ export function ticaretSistemiKur({
     }
     hudImza = imza;
     sonHudDist = dist;
-    const hb = kargoHizBilgi(sf.dolu, maxS);
+    const hb = kargoHizBilgi(yavaslatanSlot(sf, maxS), maxS);
     const ikonSrc = sf.ikon ? `/ticaret-ikon/${sf.ikon}.webp` : '/ticaret-ikon/s_muhur.webp';
     hud.classList.add('acik');
     hud.innerHTML = `
@@ -744,7 +749,7 @@ export function ticaretSistemiKur({
             <div class="tc-aktif-kutu">
               <div>
                 <h3>Aktif Sefer: ${sf.dolu} Sandık ${sf.mal}</h3>
-                <p>Hedef: <b>${sf.hedefAd}</b> · Teminat: ${(sf.teminat || 0).toLocaleString('tr-TR')} Altın · Hız -%${kargoHizBilgi(sf.dolu, maxS).yavaslamaYuzde}</p>
+                <p>Hedef: <b>${sf.hedefAd}</b> · Teminat: ${(sf.teminat || 0).toLocaleString('tr-TR')} Altın · Hız -%${kargoHizBilgi(yavaslatanSlot(sf, maxS), maxS).yavaslamaYuzde}</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 ${teslimHazir
@@ -1065,6 +1070,7 @@ export function ticaretSistemiKur({
               itibarOdul: 0, koruma: 'yok', korumaAdet: 0, ganimetMi: true
             };
           } else {
+            v.aktifSefer.gorevDolu ??= v.aktifSefer.dolu;
             v.aktifSefer.dolu += alinan;
             v.aktifSefer.sermaye += alinan * k.birimSermaye;
           }
@@ -1180,7 +1186,7 @@ export function ticaretSistemiKur({
       const sf = veriAl().aktifSefer;
       const maxS = maxSlotAl();
       const dolu = sf ? Math.min(maxS, sf.dolu) : 0;
-      return { dolu, maxSlot: maxS, hizCarpan: kargoHizBilgi(dolu, maxS).hizCarpan };
+      return { dolu, maxSlot: maxS, hizCarpan: kargoHizBilgi(yavaslatanSlot(sf, maxS), maxS).hizCarpan };
     },
     // Denizde yanında seyreden muhafızlar: yalnız koruması kalan aktif seferde
     korumaPaketi: () => {
