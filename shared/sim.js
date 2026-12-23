@@ -244,12 +244,63 @@ export function yolBul(x0, z0, x1, z1, npcMi = false) {
   return yol;
 }
 // Gemi s'yi (x,z) hedefine yol üzerinden götürür: o anki ara noktayı döndürür (varınca null).
+// --- Oyuncu rotası: A*'ın köşeli yolunu kıyıdan açılan geniş kavise çevirir (NPC'ler yolBul'u olduğu gibi kullanır) ---
+function kiyidanYon(x, z, pay) {
+  let dx = 0, dz = 0;
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * 6.2832, c = Math.cos(a), sn = Math.sin(a);
+    if (adaya(x + c * pay * .6, z + sn * pay * .6, pay * .5)) { dx -= c; dz -= sn; }
+  }
+  const n = Math.hypot(dx, dz);
+  return n ? [dx / n, dz / n] : [0, 0];
+}
+export function rotaBul(x0, z0, x1, z1) {
+  const ham = yolBul(x0, z0, x1, z1);
+  if (!ham || ham.length < 2) return ham; // açık denizde düz rota: ek hesap yok
+  const P = [{ x: x0, z: z0 }];
+  for (const w of ham) {
+    const o = P[P.length - 1], n = Math.max(1, Math.ceil(Math.hypot(w.x - o.x, w.z - o.z) / 4));
+    for (let k = 1; k <= n; k++) P.push({ x: o.x + (w.x - o.x) * k / n, z: o.z + (w.z - o.z) * k / n });
+  }
+  // Açık sudaki nokta kıyı payına (A* engeli) asla geri çekilmez: yoksa yumuşatma ince kayaların üstünden keser
+  const tasi = (i, x, z) => {
+    const p = P[i];
+    if (adaya(x, z, 5.2) && !(adaya(p.x, p.z, 5.2) && !adaya(x, z, 2))) return;
+    if (adaya(x, z, 8)) { // kıyı yakını: nokta suda kalsa da komşu parçalardan biri kayanın üstünden geçmesin
+      const a = P[i - 1], b = P[i + 1];
+      if ((!gorusAcik(a.x, a.z, x, z, 2) && gorusAcik(a.x, a.z, p.x, p.z, 2)) || (!gorusAcik(x, z, b.x, b.z, 2) && gorusAcik(p.x, p.z, b.x, b.z, 2))) return;
+    }
+    p.x = x; p.z = z;
+  };
+  for (let t = 0; t < 110; t++) {
+    for (let i = 1; i < P.length - 1; i++) {
+      const p = P[i];
+      tasi(i, p.x + ((P[i - 1].x + P[i + 1].x) / 2 - p.x) * .5, p.z + ((P[i - 1].z + P[i + 1].z) / 2 - p.z) * .5);
+      const pay = Math.min(20, 6 + Math.min(i, P.length - 1 - i) * 2);
+      if (adaya(p.x, p.z, pay)) { const [dx, dz] = kiyidanYon(p.x, p.z, pay); tasi(i, p.x + dx * 1.6, p.z + dz * 1.6); }
+    }
+  }
+  for (let t = 0; t < 24; t++) for (let i = 1; i < P.length - 1; i++) {
+    const p = P[i], x = (P[i - 1].x + P[i + 1].x) / 2, z = (P[i - 1].z + P[i + 1].z) / 2;
+    if (!adaya(x, z, 7)) tasi(i, p.x + (x - p.x) * .5, p.z + (z - p.z) * .5);
+  }
+  return P.slice(1);
+}
 function yolTakip(s, hx, hz, dt, npcMi = false) {
   s.yolT = (s.yolT || 0) - dt;
   const degisti = !s.yolH || Math.hypot(s.yolH.x - hx, s.yolH.z - hz) > 6;
-  if ((degisti && s.yolT <= 0) || (s.takildi || 0) > (npcMi ? .32 : .24)) { s.yol = yolBul(s.x, s.z, hx, hz, npcMi); s.yolH = { x: hx, z: hz }; s.yolT = .25; s.takildi = 0; }
+  if ((degisti && s.yolT <= 0) || (s.takildi || 0) > (npcMi ? .32 : .24)) {
+    if (npcMi) s.yol = yolBul(s.x, s.z, hx, hz, true);
+    else { const yol = rotaBul(s.x, s.z, hx, hz); s.rota = yol && [{ x: s.x, z: s.z }, ...yol]; s.yol = yol && yol.slice(); } // s.rota: çizim için tam rota
+    s.yolH = { x: hx, z: hz }; s.yolT = .25; s.takildi = 0;
+  }
   if (!s.yol || !s.yol.length) return null;
-  while (s.yol.length > 1 && Math.hypot(s.yol[0].x - s.x, s.yol[0].z - s.z) < 9) s.yol.shift();
+  while (s.yol.length > 1) {
+    const d = Math.hypot(s.yol[0].x - s.x, s.yol[0].z - s.z);
+    // Oyuncu, arada kara varken sonraki noktaya atlamaz (köşeyi kesip kayaya dayanmasın)
+    if (d >= 9 || (!npcMi && d >= 2.5 && !gorusAcik(s.x, s.z, s.yol[1].x, s.yol[1].z, 2))) break;
+    s.yol.shift();
+  }
   const w = s.yol[0]; if (s.yol.length === 1 && Math.hypot(w.x - s.x, w.z - s.z) < 4) { s.yol = []; return null; }
   return w;
 }
@@ -475,12 +526,13 @@ export function oyuncuSur(s, hedef0, dt) {
     s.v += Math.max(-MAX * 3 * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
   } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= Math.exp(-3.4 * dt); }
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6);
-  const ox = s.x, oz = s.z;
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
   if (aktifHaritaId === 'cam' && s.hp > 0) govdeItKaradan(s, dt);
-  s.durT = (go && Math.hypot(s.x - ox, s.z - oz) < 1.8 * dt) ? (s.durT || 0) + dt : 0;
+  // Sıkışma, gerçek ilerlemeden ölçülür: kıyı sınırında ileri-geri titreyen gemi her karede kımıldar ama yol almaz
+  if (go && Math.hypot(s.x - s.capaX, s.z - s.capaZ) <= 1.2) s.durT = (s.durT || 0) + dt;
+  else { s.durT = 0; s.capaX = s.x; s.capaZ = s.z; }
   if (s.durT > 0.65 && go) { s.yolH = null; s.yolT = 0; }
 }
 

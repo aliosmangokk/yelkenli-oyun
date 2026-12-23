@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { AYAR, dalga } from '../../../shared/sim.js';
 import { grafikAyarAl } from './grafikProfil.js';
+import { rotaCizgisiKur } from './rotaCizgisi.js';
 
-// Zemindeki işaretler: gemi halkaları, S2 Kızıl Korsan Kıskacı, M1 AoE4 Altın Rota İşareti, nişan yayı, menzil çemberi.
+// Zemindeki işaretler: gemi halkaları, S2 Kızıl Korsan Kıskacı, seyir rotası, nişan yayı, menzil çemberi.
 // Tümü tek seferlik önbellekli Zero-GC geometri ve paylaşımlı shader/materyal kullanır (120+ FPS).
 const halkaG = new THREE.RingGeometry(10.2, 10.9, 72);
 const dolguG = new THREE.CircleGeometry(10.2, 72);
@@ -214,97 +215,8 @@ function s2KilitOlustur() {
   return { grup, dolguMesh, dolguMat, sekizgenMesh, sekizgenMat, kiskaclar, braketMat, kor1, kor2 };
 }
 
-// M1 — Age of Empires 4 Altın Ok & Işık Sütunu (3D GLSL + Zero-GC Havuz!)
-function m1RotaOlustur(S) {
-  const grup = new THREE.Group();
-  grup.visible = false;
-
-  const halkaUniforms = { uAge: { value: 0 }, uTime: { value: 0 } };
-  const suHalka = new THREE.Mesh(
-    new THREE.PlaneGeometry(22, 22),
-    new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: halkaUniforms,
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        varying vec2 vUv; uniform float uAge; uniform float uTime;
-        void main() {
-          vec2 p = (vUv - 0.5) * 2.0;
-          float r = length(p);
-          float a = atan(p.y, p.x);
-          // Genişleyen Fresnel su dalga halkası + nefes alan altın iç çember
-          float cyc = fract(uAge * 0.75);
-          float rWave = 0.25 + cyc * 0.68;
-          float d1 = (r - rWave) * 16.0;
-          float w1 = exp(-(d1 * d1)) * (1.0 - cyc) * 0.95;
-          float rIn = 0.44 + 0.03 * sin(uTime * 4.5);
-          float d2 = (r - rIn) * 18.0;
-          float w2 = exp(-(d2 * d2)) * 0.92;
-          float sec = abs(mod(a + 0.7854, 1.5708) - 0.7854);
-          float chev = smoothstep(0.16, 0.04, abs(r - (0.32 + sec * 0.40))) * smoothstep(0.24, 0.06, sec);
-          float core = exp(-r * r * 32.0) * (1.25 - 0.35 * min(1.0, uAge));
-          vec3 col = vec3(0.45, 0.92, 1.0) * w1 + vec3(1.0, 0.84, 0.42) * (w2 + chev * 1.45) + vec3(1.0, 0.96, 0.80) * core;
-          float alpha = clamp(w1 + w2 + chev * 1.2 + core, 0.0, 1.0) * smoothstep(1.0, 0.88, r);
-          gl_FragColor = vec4(col, alpha);
-        }
-      `
-    })
-  );
-  suHalka.rotation.x = -Math.PI / 2;
-  grup.add(suHalka);
-
-  const sutunUniforms = { uOp: { value: 0.75 } };
-  const sutun = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 1.35, 15, 16, 1, true),
-    new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: sutunUniforms,
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `
-        varying vec2 vUv; uniform float uOp;
-        void main() {
-          float v = vUv.y;
-          float glow = pow(max(1e-4, 1.0 - v), 2.1) * uOp;
-          gl_FragColor = vec4(mix(vec3(1.0, 0.74, 0.24), vec3(1.0, 0.96, 0.80), 1.0 - v), glow);
-        }
-      `
-    })
-  );
-  sutun.position.y = 7.6;
-  grup.add(sutun);
-
-  // 4 adet 3D yontulmuş altın ok ucu (tıklanınca dıştan merkeze kilitlenir!)
-  const okMat = new THREE.MeshStandardMaterial({
-    color: 0xffe07c, emissive: 0xff9a28, emissiveIntensity: 0.85, metalness: 0.55, roughness: 0.24
-  });
-  const okGeo = new THREE.ConeGeometry(0.82, 2.5, 4);
-  const oklar = [];
-  for (let i = 0; i < 4; i++) {
-    const ang = i * Math.PI / 2;
-    const c = new THREE.Mesh(okGeo, okMat);
-    c.rotation.z = Math.PI / 2;
-    c.rotation.y = -ang + Math.PI;
-    grup.add(c);
-    oklar.push({ m: c, ang });
-  }
-  S.add(grup);
-
-  // Gemiden hedefe kesikli altın rota izi (8 adet yeniden kullanılan Zero-GC çizgi)
-  const izMat = new THREE.MeshBasicMaterial({ color: 0xffdc78, transparent: true, opacity: 0.72, depthWrite: false });
-  const izGeo = new THREE.BoxGeometry(2.0, 0.16, 0.55);
-  const izler = [];
-  for (let i = 0; i < 8; i++) {
-    const m = new THREE.Mesh(izGeo, izMat);
-    m.visible = false;
-    S.add(m);
-    izler.push(m);
-  }
-
-  return { grup, halkaUniforms, sutunUniforms, sutun, oklar, izler };
-}
-
 export function isaretlerKur(S) {
-  const m1 = m1RotaOlustur(S);
+  const rotaC = rotaCizgisiKur(S);
   const s2 = s2KilitOlustur();
   S.add(s2.grup);
 
@@ -399,49 +311,9 @@ export function isaretlerKur(S) {
   return {
     hedefTikla(t) { sonTikZaman = t; },
     kilitTikla(t) { sonKilitZaman = t; },
+    // Seyir rotası ve varış pusulası (rotaCizgisi.js)
     hedefGoster(p, t, gemi = null) {
-      const acik = !!p;
-      m1.grup.visible = acik;
-      if (!acik) {
-        for (let i = 0; i < m1.izler.length; i++) m1.izler[i].visible = false;
-        return;
-      }
-      const hy = dalga(p.x, p.z, t) + 0.45;
-      const yas = Math.max(0, t - sonTikZaman);
-      m1.grup.position.set(p.x, hy, p.z);
-      m1.halkaUniforms.uAge.value = yas;
-      m1.halkaUniforms.uTime.value = t;
-      // İlk 0.35 sn'de oklar merkeze sıkı kapanır, sonra hafifçe nefes alır
-      const k = Math.min(1, yas / 0.34);
-      const ease = 1 - Math.pow(1 - k, 3);
-      const okR = (8.6 - 3.9 * ease) + Math.sin(t * 5.2) * 0.32;
-      const okY = 1.2 + (1 - ease) * 1.4;
-      for (let i = 0; i < 4; i++) {
-        const o = m1.oklar[i];
-        o.m.position.set(Math.cos(o.ang) * okR, okY, Math.sin(o.ang) * okR);
-      }
-      // Dikey altın ışık sütunu tıklama anında parlak, seyirde zarif
-      m1.sutunUniforms.uOp.value = 0.28 + 0.56 * Math.exp(-yas * 1.4);
-      m1.sutun.scale.y = 0.65 + 0.45 * Math.exp(-yas * 1.6);
-
-      // Gemiden hedefe kesikli altın rota izi
-      if (gemi) {
-        const dx = p.x - gemi.x, dz = p.z - gemi.z;
-        const mes = Math.hypot(dx, dz);
-        const aci = -Math.atan2(dz, dx);
-        const adet = mes > 16 ? Math.min(m1.izler.length, Math.floor((mes - 12) / 9)) : 0;
-        for (let i = 0; i < m1.izler.length; i++) {
-          const iz = m1.izler[i];
-          if (i >= adet) { iz.visible = false; continue; }
-          const f = (i + 1) / (adet + 1.3);
-          const ix = gemi.x + dx * f, izz = gemi.z + dz * f;
-          iz.visible = true;
-          iz.position.set(ix, dalga(ix, izz, t) + 0.55, izz);
-          iz.rotation.y = aci;
-        }
-      } else {
-        for (let i = 0; i < m1.izler.length; i++) m1.izler[i].visible = false;
-      }
+      rotaC.guncelle(p, gemi, t, Math.max(0, t - sonTikZaman));
     },
     // D — Sekizgen Avcı Mührü: Seçili (altın #ffd166) / Space Ateş Açık (kor kızıl #ff4438 + 2 dönen kor izi)
     kilitGoster(hedefObj, h0, t, saldiriAktif = false) {

@@ -205,7 +205,10 @@ export function miniharitaKur({ canvas, tiklandi }) {
     if (hedef) {
       const ox = mx(oyuncu.x), oy = my(oyuncu.z), hx = mx(hedef.x), hy = my(hedef.z);
       g.save(); g.setLineDash([3 * K, 3 * K]); g.strokeStyle = 'rgba(255,222,135,.75)'; g.lineWidth = 1.2 * K;
-      g.beginPath(); g.moveTo(ox, oy); g.lineTo(hx, hy); g.stroke();
+      g.beginPath(); g.moveTo(ox, oy);
+      if (oyuncu.yol?.length) for (const q of oyuncu.yol) g.lineTo(mx(q.x), my(q.z)); // geminin gerçek kavisli yolu
+      else g.lineTo(hx, hy);
+      g.stroke();
       g.restore();
     }
 
