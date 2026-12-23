@@ -103,8 +103,9 @@ input[type="text"],textarea{cursor:text !important}
 #ust-menu .um-btn,#ust-menu #market-ust-btn{width:var(--um-gen);box-sizing:border-box;justify-content:center}
 #ust-menu #market-ust-btn{overflow:hidden}
 #ust-menu .um-btn{overflow:visible}
+#ust-menu #um-aranan{width:auto;padding:0 4px;gap:0} /* Kaptan'ın sağında yalnız logo */
 /* Dar ekranda (MacBook 1512 px) sol üstteki Altın/İnci barına binmesin diye eşit barlar daralır */
-@media (max-width:1725px){#ust-menu{--um-gen:114px}#ust-menu .um-btn{padding:0 5px;gap:5px;font-size:11px;letter-spacing:.1px}#ust-menu .um-btn svg{width:26px;height:26px;padding:3px}
+@media (max-width:1780px){#ust-menu{--um-gen:114px}#ust-menu .um-btn{padding:0 5px;gap:5px;font-size:11px;letter-spacing:.1px}#ust-menu .um-btn svg{width:26px;height:26px;padding:3px}
   #ust-menu #market-ust-btn{padding:4px 5px;gap:5px}#ust-menu #market-ust-btn .mk-ikon-kutu{width:30px;height:30px}#ust-menu #market-ust-btn .mk-ikon-kutu svg{width:22px;height:22px}#ust-menu #market-ust-btn .mk-ust{font-size:9px}#ust-menu #market-ust-btn .mk-ad{font-size:12.5px;letter-spacing:.3px}}
 .um-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 6px;border-radius:4px;user-select:none;white-space:nowrap;
   font:700 13px/1 var(--serif);letter-spacing:.4px;color:#f0d79c;text-shadow:0 1px 3px #000;
@@ -3006,10 +3007,6 @@ body.liman-acik .lp-bakiye{display:none}
       </svg>
       <span>Filo</span>
     </button>
-    <button type="button" class="um-btn" id="um-aranan" title="Aranan Kaptanlar" aria-label="Aranıyor">
-      <svg fill="none" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 13 C8 8 4 8 1 6 C2 12 3 13 6 15 L3 15.5 C5 19 7 19.5 9 20 L7 21.5 C10 23 12 22 13 21 Z M19 13 C24 8 28 8 31 6 C30 12 29 13 26 15 L29 15.5 C27 19 25 19.5 23 20 L25 21.5 C22 23 20 22 19 21 Z" fill="#7d131b" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 31 L13.8 26 V10 H18.2 V26 Z" fill="#dfe6e8" stroke="#2a1a0c" stroke-width=".8"/><path d="M16 11 V27" stroke="#8b979c" stroke-width=".7"/><path d="M9.5 9.5 H22.5 L20.5 12.5 H11.5 Z" fill="#e6bd70" stroke="#2a1a0c" stroke-width=".8"/><rect x="14.6" y="3.6" width="2.8" height="6" fill="#5a0a10" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="3" r="2.2" fill="#c32430" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/></svg>
-      <span>Aranıyor</span>
-    </button>
   </div>
 <button type="button" id="market-ust-btn" title="Market &amp; Satın Alma">
   <span class="mk-ikon-kutu">
@@ -3059,6 +3056,9 @@ body.liman-acik .lp-bakiye{display:none}
         <path d="M22 5 V12 M22 32 V39 M5 22 H12 M32 22 H39 M10 10 L15 15 M29 29 L34 34 M34 10 L29 15 M15 29 L10 34" stroke="#f2cf7e" stroke-width="2.1" stroke-linecap="round"/>
       </svg>
       <span>Kaptan</span>
+    </button>
+    <button type="button" class="um-btn" id="um-aranan" title="Aranan Kaptanlar" aria-label="Aranıyor">
+      <svg fill="none" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 13 C8 8 4 8 1 6 C2 12 3 13 6 15 L3 15.5 C5 19 7 19.5 9 20 L7 21.5 C10 23 12 22 13 21 Z M19 13 C24 8 28 8 31 6 C30 12 29 13 26 15 L29 15.5 C27 19 25 19.5 23 20 L25 21.5 C22 23 20 22 19 21 Z" fill="#7d131b" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 31 L13.8 26 V10 H18.2 V26 Z" fill="#dfe6e8" stroke="#2a1a0c" stroke-width=".8"/><path d="M16 11 V27" stroke="#8b979c" stroke-width=".7"/><path d="M9.5 9.5 H22.5 L20.5 12.5 H11.5 Z" fill="#e6bd70" stroke="#2a1a0c" stroke-width=".8"/><rect x="14.6" y="3.6" width="2.8" height="6" fill="#5a0a10" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="3" r="2.2" fill="#c32430" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/></svg>
     </button>
   </div>
 </div>
