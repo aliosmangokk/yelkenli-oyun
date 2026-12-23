@@ -92,24 +92,50 @@ function arkaAlani(kara) {
   };
 }
 
+// Rengi koyu suyla aynı olan kayalar renkten seçilemiyor: kaynak resmin 1024'lük ızgarasında elle çokgen (yalnız çarpışma)
+const ELLE_KAYA = {
+  hilal: [
+    [[144, 426], [157, 405], [187, 392], [195, 415], [226, 412], [235, 439], [226, 468], [199, 477], [170, 473], [140, 456]],
+    [[113, 608], [132, 574], [164, 566], [166, 608], [201, 642], [250, 658], [254, 705], [208, 701], [187, 680], [157, 675], [147, 646], [119, 637]]
+  ]
+};
+// Kule anteni gibi ince, yüksekte duran parçalar: çarpışmadan çıkarılır (gemi üstüne geçip sıkışmasın)
+const ELLE_SU = { ana: [[[556, 60], [628, 60], [628, 98], [556, 98]]] };
+function cokgenDoldur(kara, kose, deger = 1) {
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    let ic = false;
+    for (let i = 0, j = kose.length - 1; i < kose.length; j = i++) {
+      const [ax, ay] = kose[i], [bx, by] = kose[j];
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) ic = !ic;
+    }
+    if (ic) kara[y * G + x] = deger;
+  }
+}
+
 // sol: karadan bu uzaklıkta (ızgara px) resmin suyu oyun denizine karışır; kenar: resim kenarında yumuşama
 function analiz(img, sol = [90, 230], kenar = 90) {
   const c = Object.assign(document.createElement('canvas'), { width: G, height: G }), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, G, G);
   const d = g.getImageData(0, 0, G, G).data, N = G * G;
-  // 1) Turkuaz/petrol su pikselleri, yalnız resim kenarına bağlı olanlar gerçek su (liman ağzından içeri dolar)
-  const aday = new Uint8Array(N);
-  for (let i = 0; i < N; i++) { const r = d[i * 4], gr = d[i * 4 + 1], b = d[i * 4 + 2]; aday[i] = (Math.min(gr, b) - r > 14 && b > gr * .8) || (gr < 52 && b >= gr * .95 && gr >= r) ? 1 : 0; }
-  const ham = kenardanDol(aday);
-  // 2) Kara maskesi: orman/kaya gölgesindeki dar "su" çatlaklarını kapat (genişlet → daralt), küçük lekeleri at
-  const kara0 = kucukleriSil(ham.map(v => 1 - v), 60);
-  const genis = uzaklik(kara0).map(v => v <= 5 ? 1 : 0);
-  const daral = uzaklik(Uint8Array.from(genis, v => 1 - v));
-  const kapali = Uint8Array.from(kara0, (v, i) => v || daral[i] > 5 ? 1 : 0);
-  const acikSu = kenardanDol(kapali.map(v => 1 - v));
-  const buyukKara = kucukleriSil(acikSu.map(v => 1 - v), 260);
+  // 1-2) Kara: resim kenarına bağlı su dışarıda (bkz. karaBul). kayaSart: koyu pikselin su sayılması için ek şart
+  const karaBul = kayaSart => {
+    const aday = new Uint8Array(N);
+    for (let i = 0; i < N; i++) { const r = d[i * 4], gr = d[i * 4 + 1], b = d[i * 4 + 2]; aday[i] = ((Math.min(gr, b) - r > 14 && b > gr * .8) || (gr < 52 && b >= gr * .95 && gr >= r)) && kayaSart(r, gr) ? 1 : 0; }
+    const ham = kenardanDol(aday); // yalnız resim kenarına bağlı olanlar gerçek su (liman ağzından içeri dolar)
+    // Kara maskesi: orman/kaya gölgesindeki dar "su" çatlaklarını kapat (genişlet → daralt), küçük lekeleri at
+    const kara0 = kucukleriSil(ham.map(v => 1 - v), 60);
+    const genis = uzaklik(kara0).map(v => v <= 5 ? 1 : 0);
+    const daral = uzaklik(Uint8Array.from(genis, v => 1 - v));
+    const kapali = Uint8Array.from(kara0, (v, i) => v || daral[i] > 5 ? 1 : 0);
+    const acikSu = kenardanDol(kapali.map(v => 1 - v));
+    return { ham, acikSu, kara: kucukleriSil(acikSu.map(v => 1 - v), 260) };
+  };
+  const { ham, acikSu, kara: buyukKara } = karaBul(() => true);
   const kiyi = uzaklik(buyukKara);
   const su = Uint8Array.from(acikSu, (v, i) => v && (ham[i] || kiyi[i] > 4) ? 1 : 0);
+  // Çarpışma karası: gölgedeki gri / mavimsi kaya da yukarıda su sayılıyor. Koyu ve orta tonlu suyun
+  // kızılı yeşilinin yarısından azdır; fazlası kayadır. Yalnız çarpışmayı etkiler, görsel maske değişmez.
+  const engel = karaBul((r, gr) => gr > 110 || r < gr * .5 + 4).kara.map((v, i) => v | buyukKara[i]);
   // 3) Karaya uzaklık (kıyı efektleri için yumuşatılmış)
   let uz = uzaklik(buyukKara);
   for (let tur = 0; tur < 2; tur++) {
@@ -137,7 +163,7 @@ function analiz(img, sol = [90, 230], kenar = 90) {
   }
   let a0 = G, b0 = G, a1 = 0, b1 = 0; // karanın sınır kutusu
   for (let i = 0; i < N; i++) if (buyukKara[i]) { const x = i % G, y = i / G | 0; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
-  return { maske, bg, kutu: [x0, y0, x1 + 1, y1 + 1], kara: buyukKara, karaKutu: [a0, b0, a1 + 1, b1 + 1] };
+  return { maske, bg, kutu: [x0, y0, x1 + 1, y1 + 1], kara: buyukKara, engel, karaKutu: [a0, b0, a1 + 1, b1 + 1] };
 }
 
 
@@ -156,6 +182,8 @@ for (const [k, d] of ADALAR.entries()) {
   if (!sonuc[ad]) {
     const img = Object.assign(new Image(), { src: d.src }); await img.decode();
     const a = analiz(img), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
+    for (const kose of ELLE_KAYA[ad] || []) cokgenDoldur(a.engel, kose);
+    for (const kose of ELLE_SU[ad] || []) cokgenDoldur(a.engel, kose, 0);
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const rc = tuval((x1 - x0) * K, (y1 - y0) * K);
     rc.getContext('2d').drawImage(img, x0 * K, y0 * K, rc.width, rc.height, 0, 0, rc.width, rc.height);
@@ -176,7 +204,7 @@ for (const [k, d] of ADALAR.entries()) {
     sonuc[ad] = { ...a, maske: null, px: [rc.width, rc.height], kpx: [kw, kh] };
     gunluk(`${ad}: ${rc.width}×${rc.height}`);
   }
-  const { bg, kutu: [x0, y0, x1, y1], kara, karaKutu: [a0, b0, a1, b1], kpx } = sonuc[ad];
+  const { bg, kutu: [x0, y0, x1, y1], engel, karaKutu: [a0, b0, a1, b1], kpx } = sonuc[ad];
   const EN = d.en * G / (a1 - a0), mx = (a0 + a1) / 2, my = (b0 + b1) / 2;
   const sx = d.konum[0] - (mx / G - .5) * EN, sy = d.konum[1] - (.5 - my / G) * EN;
   const [x, z] = zeminden(sx + ((x0 + x1) / 2 / G - .5) * EN, sy + (.5 - (y0 + y1) / 2 / G) * EN);
@@ -197,7 +225,7 @@ for (const [k, d] of ADALAR.entries()) {
     let top = 0;
     for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) {
       const px = Math.min(G - 1, Math.floor(x0 + (ix + (u + .5) / 3) / kw * (x1 - x0))), py = Math.min(G - 1, Math.floor(y0 + (iy + (v + .5) / 3) / kh * (y1 - y0)));
-      top += kara[py * G + px];
+      top += engel[py * G + px];
     }
     if (top >= 4) bit[(iy * kw + ix) >> 3] |= 1 << ((iy * kw + ix) & 7);
   }

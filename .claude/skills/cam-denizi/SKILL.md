@@ -71,6 +71,8 @@ Kullanıcı büyük adanın yanında geminin kaybolduğunu ve kameranın yakın 
 
 Adalar resimden geldiği için oyuncunun merkez payı pruva ve kıça yetmez. `shared/sim.js` içindeki `GOVDE_UC` noktaları yalnız `cam` haritasında gövdeyi adadan uzak tutar (elit gemide en kötü durumda giriş %9,4 → %0,13). Yeni bir resim-adalı haritada aynı koşula haritayı ekle ve gövdeyi simülasyonla yeniden ölç.
 
+**Kara maskesini resmin üstüne bindirip gözle bak.** Sürüş testi maskeye göre ölçtüğü için maskede eksik kayayı göremez: gölgedeki gri/mavimsi kayalar su sayılmış, gemi içlerinden geçmişti. `pisir.js` bunun için çarpışmaya ayrı bir `engel` karası çıkarır (görsel maskeye dokunmaz). Renkten seçilemeyen kaya `ELLE_KAYA`, gemiyi sıkıştıran ince parça (kule anteni) `ELLE_SU` listesine yazılır. Yalnız çarpışma değiştiyse pişirdikten sonra `git checkout -- client/public/cam shared/camYerlesim.js`.
+
 ## Flow ile ada üretimi
 
 Kullanıcının Chrome'unda Google Flow, **Nano Banana**, 1:1, **4K** indir. 8K ek detay vermiyor.
