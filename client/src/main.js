@@ -391,6 +391,7 @@ function npcNesneKur(t, ph = 0) {
     bolgeX: t.bolgeX,
     bolgeZ: t.bolgeZ,
     bolgeR: t.bolgeR,
+    bolgeOran: t.bolgeOran,
     dogusX: t.dogusX,
     dogusZ: t.dogusZ,
     dogusMinR: t.dogusMinR,
@@ -1943,7 +1944,7 @@ const agOlaylar = {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
       if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
       dunyaAtlas?.yenile?.();
-    } else {
+    } else if (aktifHaritaId !== 'cam') {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
       if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
       if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -5355,7 +5356,7 @@ function batti(d, kritikSon = false) {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
     if ((d.kademe || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
     dunyaAtlas?.yenile?.();
-  } else {
+  } else if (aktifHaritaId !== 'cam') {
     profil.gorevIlerlet('map1_batir', 1, 'map1');
     if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
     if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');

@@ -646,6 +646,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } else if (this.haritaId === 'ruh') {
       // Ruh Ağacı Koyu (Gizli Gece Boyutu): 6 × B1 Abis Hayaleti + 2 × A1 Obsidyen Ruh Muhafızı
       this.haritaDevriyeKur('ruh');
+    } else if (this.haritaId === 'cam') {
+      this.haritaDevriyeKur('cam');
     }
 
     this.onMessage('kuzey_test_olay', (client, veri: any) => {
@@ -4646,6 +4648,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bolgeX: tanim.bolgeX,
       bolgeZ: tanim.bolgeZ,
       bolgeR: tanim.bolgeR,
+      bolgeOran: tanim.bolgeOran,
       yenidenSn: tanim.yenidenSn || 0,
       dalisSureSn: tanim.dalisSureSn || 0,
       dogusX: dx, dogusZ: dz, dogusMinR: tanim.dogusMinR || 10, dogusMaxR: tanim.dogusMaxR || 26
@@ -4676,7 +4679,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh') {
+  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam') {
     const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;

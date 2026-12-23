@@ -6,7 +6,22 @@ import { SANTORINI_FILO_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
 export function haritaNpcTanimlari(haritaId = 'map3') {
-  if (haritaId === 'cam') return []; // Çam Denizi'nde henüz NPC yok
+  if (haritaId === 'cam') {
+    // Niflheim Fiyordu: liman önünde (güvenli bölgenin hemen dışında) birkaç gemi; vurulmadan saldırmaz
+    const [kd1, kd2] = SANTORINI_FILO_AILE.kademeler;
+    return [[kd1, -40, 250], [kd1, 62, 262], [kd1, 165, 248], [kd2, -55, 342], [kd2, 75, 335]].map(([kd, x, z], j) => ({
+      id: `cam_${j}`,
+      sv: kd.sv, ad: kd.ad, tip: kd.tip,
+      maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
+      altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
+      gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
+      aileId: 'santorini_filo', kademe: kd.kademe,
+      serbestGez: true, agresifGorus: 160, savunmaModu: true, hizCarpani: 0.6,
+      yenidenSn: 15,
+      bolgeX: x, bolgeZ: z, bolgeR: 20, bolgeOran: 1, // liman önünden ayrılmaz
+      dogusX: x, dogusZ: z, dogusMinR: 0, dogusMaxR: 20
+    }));
+  }
 
   if (haritaId === 'ruh') {
     // Ruh Ağacı Koyu: 6 × B1 Abis Hayaleti (7.600 HP · 30 sn doğuş · 110 sn dalış) + 2 × A1 Obsidyen Ruh Muhafızı (18.500 HP · 2.5 dk doğuş)
