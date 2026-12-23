@@ -28,6 +28,14 @@ body.panel-acik .tc-dunya-et{display:none!important}
 export const CANLI_MUHAFIZ_AKTIF = false;
 export const NPC_KERVAN_AKTIF = true;
 
+// Her haritanın gerçek iç liman koyu (ahşap rıhtım önü) yanaşma merkezi
+const IC_LIMAN_RIHTIM = {
+  map3: { x: -248, z: -574 },
+  map2: { x: 6, z: -290 },
+  map1: { x: -260, z: -578 },
+  ruh: { x: -8, z: -148 }
+};
+
 // Haritanın kendi yerleşik NPC ailesini ve adını döndürür (Santorini → Beyaz Filo, Kuzey → Buzul Filo, Unutulmuşlar → Lotus/Kızılbaş)
 function haritaYerlesikKervan(hid, slotIdx) {
   if (hid === 'map2') return { aileId: 'kuzey_filo', ad: 'BUZUL FİLO KERVANI', maxKad: 2 };
@@ -200,13 +208,14 @@ export function ticaretDunyaKur({
     const bolge = TICARET_TEKLIFLERI[hid];
     const iskeleler = TICARET_ISKELELERI[hid] || [];
     if (!h || !bolge || !bolge.teklifler.length) return null;
-    // Doğrudan limanın iç havzasına (guvenli merkezine) yan yana ayrı 2 yanaşma noktası
-    const bazX = h.liman?.guvenli?.x ?? h.liman?.baslangic?.x ?? 0;
-    const bazZ = h.liman?.guvenli?.z ?? h.liman?.baslangic?.z ?? 0;
+    // Doğrudan haritanın gerçek iç liman koyuna (ahşap rıhtım önüne) yan yana ayrı 2 yanaşma noktası
+    const ic = IC_LIMAN_RIHTIM[hid];
+    const bazX = ic ? ic.x : (h.liman?.guvenli?.x ?? h.liman?.baslangic?.x ?? 0);
+    const bazZ = ic ? ic.z : (h.liman?.guvenli?.z ?? h.liman?.baslangic?.z ?? 0);
     const bazH = h.liman?.baslangic?.h ?? 0;
     const yan = slotIdx % 2 === 0 ? 1 : -1;
-    const limX = bazX + Math.sin(bazH) * (14 * yan);
-    const limZ = bazZ + Math.cos(bazH) * (14 * yan);
+    const limX = bazX + Math.sin(bazH) * (12 * yan);
+    const limZ = bazZ + Math.cos(bazH) * (12 * yan);
     const teklif = bolge.teklifler[Math.floor(Math.random() * bolge.teklifler.length)];
     // Harita genelinde gerçek açık deniz durakları: harita geçidi + dış ada açık kıyıları
     const noktalar = [];
@@ -592,7 +601,7 @@ export function ticaretDunyaKur({
               kacZ += (dz / d + dx / d * 0.4) * g;
             }
           }
-          if (oy && oy.hp > 0) {
+          if (oy && oy.hp > 0 && !(k.donus && dist < 95)) {
             const dx = k.s.x - oy.x, dz = k.s.z - oy.z;
             const d = Math.hypot(dx, dz);
             if (d > 0.1 && d < 56) {
