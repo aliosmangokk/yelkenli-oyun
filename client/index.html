@@ -373,7 +373,7 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu{position:relative;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:stretch;
   padding:2px 8px 3px;transition:transform .14s cubic-bezier(.2,.9,.3,1)}
 .ge-kutu.kilitli{transform:translate(-50%,-100%) scale(1.08)}
-.ge-araniyor{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 1px;transform:translateX(9px)}
+.ge-araniyor{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 1px;transform:translateX(7px)}
 .ge-araniyor::before,.ge-araniyor::after{content:'';width:34px;height:1px;background:linear-gradient(90deg,transparent,#e6bd70)}
 .ge-araniyor::after{transform:scaleX(-1)}
 .ge-araniyor svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px #000) drop-shadow(0 0 5px rgba(215,40,40,.65))}
@@ -598,6 +598,11 @@ input[type="text"],textarea{cursor:text !important}
 .ge-kutu:not(.boss):not(.muhafiz) .ge-bar{height:15px}
 .ge-kutu:not(.boss) .ge-bar-cerceve .ge-hp-yazi{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;z-index:2;font-size:11px;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 2px #000}
 .ge-kutu.muhafiz .ge-bar-cerceve .ge-hp-yazi{display:none}
+.ge-kutu:not(.boss) .ge-ust{position:relative}
+.ge-kutu:is(.oyuncu,.uzak):is(.filolu,[class*="pvp-k"]) .ge-ust{padding-left:18px;padding-right:18px} /* isim, bar ile aynı ortada kalsın */
+.ge-ust .ge-kargo-ik.aktif{position:absolute;right:calc(100% - 10px);bottom:15px;translate:0 50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:34px;height:32px;border-radius:5px;border:1.5px solid #f0cc7a;background:linear-gradient(180deg,#5c3a17,#2a1808);box-shadow:0 2px 8px rgba(0,0,0,.9)}
+.ge-ust .ge-kargo-ik svg{width:25px;height:25px}
+.ge-kutu[class*="pvp-k"] .ge-ust .ge-kargo-ik.aktif{right:calc(100% + 46px)}
 .ge-kutu.muhafiz{align-items:center}
 .ge-kutu.muhafiz .ge-ust,.ge-kutu.muhafiz .ge-madalyon{display:none}
 .ge-kutu.muhafiz .ge-bar{width:72px;height:8px}

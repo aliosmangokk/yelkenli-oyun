@@ -1654,7 +1654,7 @@ export function canCubugu(_S, ayar = {}) {
     if (!yer) return;
     yer.classList.toggle('aktif', a);
     if (a && !yer.firstChild) {
-      yer.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" fill="#7a4f22" stroke="#f0cc7a" stroke-width="1.4"/><path d="M1.5 5.2h13M5.2 5.2v9.3M10.8 5.2v9.3M2.2 13.8L13.8 5.8" stroke="#f5db98" stroke-width="1.15" stroke-linecap="square"/></svg>';
+      yer.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="#c08a42" stroke="#2a1606" stroke-width="1.2"/><path d="M7.5 7.5H24.5V24.5H7.5Z" fill="#8a5a22" stroke="#2a1606" stroke-width="1.2" stroke-linejoin="round"/><path d="M13.2 8V24M18.8 8V24" stroke="#4a2c0c" stroke-width=".9"/><path d="M7.5 21L21 7.5H24.5V11L11 24.5H7.5Z" fill="#d9a85a" stroke="#2a1606" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.5 4.8H27.5" stroke="#f7dfa4" stroke-width="1.1" stroke-linecap="round"/><g fill="#2a1606"><circle cx="5.3" cy="5.3" r=".9"/><circle cx="26.7" cy="5.3" r=".9"/><circle cx="5.3" cy="26.7" r=".9"/><circle cx="26.7" cy="26.7" r=".9"/><circle cx="16" cy="5.3" r=".9"/><circle cx="16" cy="26.7" r=".9"/></g></svg>';
     }
   };
   // Kanunsuz kaptan: ismin üstünde Kanatlı Kılıç arması (yazısız)
