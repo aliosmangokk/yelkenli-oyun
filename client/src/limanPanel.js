@@ -77,10 +77,10 @@ const LIMAN_KISILERI = {
   cam: {
     oran: 764 / 430,
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 45, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 39, y: 59, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 63, y: 66, portre: 'kazan' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 16, y: 76, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 71, y: 38, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 37, y: 57, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 62, y: 69, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 13, y: 74, portre: 'kral_katili' }
     ]
   },
   ruh: {
