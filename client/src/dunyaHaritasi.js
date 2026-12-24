@@ -42,6 +42,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Niflheim Limanı', filo: 'Niflheim Sis Devriyesi',
     boss: 'Henüz uyanmadı',
     hikaye: 'Sisli, soğuk kuzey diyarı. Koyu petrol sularda çamlı sarp adalar, şelaleler ve zümrüt bir lagün.'
+  },
+  {
+    id: 'baharat', roma: 'V. Durak', kisa: 'V', ad: 'Baharat Denizi', alt: 'Altın Saat & Hürmüz Boğazı',
+    hazir: true, x: 57.0, y: 43.0,
+    liman: 'Baharat Limanı', filo: 'Kervan Muhafızları (Savunma)',
+    boss: '—',
+    hikaye: 'Akşam güneşinde baharat yolu: kervan limanı, fenerin çevresindeki açık sular, Hürmüz\'ün dar boğazı ve dibi görünen batık şehir.'
   }
 ];
 
@@ -57,7 +64,8 @@ const ATLAS_RUH = {
 const ATLAS_YAYLAR = [
   ['map3', 'map2', 24.0, 40.5],
   ['map2', 'map1', 46.5, 52.0],
-  ['map1', 'cam', 62.0, 52.0]
+  ['map1', 'cam', 62.0, 52.0],
+  ['cam', 'baharat', 69.0, 41.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

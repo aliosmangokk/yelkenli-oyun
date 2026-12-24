@@ -582,8 +582,11 @@ export function efektlerKur(S) {
 
   // İsabet parlaması: önceden ısınmış materyal şablonu + yalnız ana gövde/yelken üzerinde (ilk hedef geçişinde 0 shader donması!)
   const PARLA_SABLON = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  function parla(grup, sure = .12) {
+  function parla(grup, sure = .12, renk = 0xffffff, guc = .85) {
     let P = grup.userData.parlama;
+    if (P && (!P.meshler.length || !P.meshler[0].parent?.parent)) {
+      P = grup.userData.parlama = null;
+    }
     if (!P) {
       const mat = PARLA_SABLON.clone();
       mat.visible = false;
@@ -599,8 +602,10 @@ export function efektlerKur(S) {
         o.add(m);
         meshler.push(m);
       });
-      P = grup.userData.parlama = { mat, meshler, l: 0, L: sure };
+      P = grup.userData.parlama = { mat, meshler, l: 0, L: sure, guc };
     }
+    P.mat.color.setHex(renk);
+    P.guc = guc;
     P.l = P.L = sure;
     P.mat.visible = true;
     for (let i = 0; i < P.meshler.length; i++) P.meshler[i].visible = true;
@@ -820,8 +825,10 @@ export function efektlerKur(S) {
       const asimAci = R() * 6.283; // Her kritikte farklı asimetrik fışkırma yönü
       const jetX = Math.cos(asimAci), jetZ = Math.sin(asimAci);
 
-      // 1) Keskin sıcak beyaz-altın barut flaşı + gövde parlaması
-      if (mesh) parla(mesh, .16);
+      // 1) Keskin sıcak beyaz-altın barut flaşı + gövde parlaması (özel renk verildiyse örn. Boğulmuş turkuazı onu korur!)
+      const pRenk = sec?.parlaRenk ?? 0xffffff;
+      const pGuc = sec?.parlaGuc ?? .85;
+      if (mesh) parla(mesh, .16, pRenk, pGuc);
       puf2({ x: p.x, y: y + 1.2, z: p.z, tile: T_YUMUSAK, c: 0xfffce0, s: 5.8, s2: 16.0, L: .18, add: true, egri: 0, ust: true });
       puf2({ x: p.x + jetX * 1.4, y: y + 1.6, z: p.z + jetZ * 1.4, tile: T_YUMUSAK, c: 0xffd27a, s: 4.0, s2: 11.5, L: .24, add: true, egri: 0, ust: true });
 
@@ -886,7 +893,7 @@ export function efektlerKur(S) {
           if (mesh) {
             const w = mesh.localToWorld(tmp.set(ik.lx, guverteY(ik.lx) + .8, ik.lz));
             tx = w.x; ty = w.y; tz = w.z;
-            parla(mesh, .09);
+            parla(mesh, .09, pRenk, pGuc);
           }
           // Keskin parlak flaş çekirdeği + asimetrik kıvılcım fışkırması
           puf2({ x: tx, y: ty + 1.1, z: tz, tile: T_YUMUSAK, c: 0xfffbe2, s: 4.2 * ik.b, s2: 11.2 * ik.b, L: .15, add: true, egri: 0, ust: true });
@@ -1162,7 +1169,7 @@ export function efektlerKur(S) {
     guncelle(dt, t, gorunurTest = null) {
       for (let i = parlayan.length - 1; i >= 0; i--) {
         const P = parlayan[i]; P.l -= dt;
-        const o = Math.max(0, P.l / P.L) * .85;
+        const o = Math.max(0, P.l / P.L) * (P.guc ?? .85);
         P.mat.opacity = o; P.mat.visible = o > 0;
         if (P.l <= 0) {
           if (P.meshler) for (let j = 0; j < P.meshler.length; j++) P.meshler[j].visible = false;

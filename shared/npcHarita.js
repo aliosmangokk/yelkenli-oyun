@@ -8,7 +8,7 @@ import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 export function haritaNpcTanimlari(haritaId = 'map3') {
   if (haritaId === 'cam') {
     // Niflheim Fiyordu: liman önünde (güvenli bölgenin hemen dışında) birkaç gemi; vurulmadan saldırmaz
-    // Son durak: buzul gemileri Amazon hanedanlarından güçlüdür
+    // 4. durak: buzul gemileri Unutulmuşların Adası hanedanlarından güçlüdür
     const [ayaz, muhafiz] = KUZEY_FILO_AILE.kademeler;
     const kd1 = { ...ayaz, sv: 10, ad: 'Niflheim Sis Devriyesi', maxHp: 1100, zirh: 9, bazHasar: 74, altin: 3000, xp: 620 };
     const kd2 = { ...muhafiz, sv: 11, ad: 'Niflheim Muhafızı', maxHp: 1450, zirh: 11, bazHasar: 86, altin: 4300, xp: 860 };
@@ -22,6 +22,27 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
       serbestGez: true, agresifGorus: 160, savunmaModu: true, hizCarpani: 0.6,
       yenidenSn: 15,
       bolgeX: x, bolgeZ: z, bolgeR: 20, bolgeOran: 1, // liman önünden ayrılmaz
+      dogusX: x, dogusZ: z, dogusMinR: 0, dogusMaxR: 20
+    }));
+  }
+
+  if (haritaId === 'baharat') {
+    // Baharat Denizi: Santorini filosunun aynı kademeleri. Kolaydan zora: liman önü → fenerin çevresi → Hürmüz boğazı; vurulmadan saldırmaz
+    const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
+    return [
+      [kd1, 'Kervan Gözcüsü', -90, 400, 45], [kd1, 'Kervan Gözcüsü', -70, 235, 45], [kd1, 'Kervan Gözcüsü', -440, 120, 40],
+      [kd2, 'Kervan Fırkateyni', 200, 75, 60], [kd2, 'Kervan Fırkateyni', -70, -60, 60], [kd2, 'Kervan Fırkateyni', 215, 470, 40],
+      [kd3, 'Kervan Kalyonu', 410, -400, 45], [kd3, 'Kervan Kalyonu', 40, -300, 60]
+    ].map(([kd, ad, x, z, r], j) => ({
+      id: `baharat_${j}`,
+      sv: kd.sv, ad, tip: kd.tip,
+      maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
+      altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
+      gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
+      aileId: 'santorini_filo', kademe: kd.kademe,
+      serbestGez: true, agresifGorus: 160, savunmaModu: true, hizCarpani: 0.6,
+      yenidenSn: 15,
+      bolgeX: x, bolgeZ: z, bolgeR: r, bolgeOran: 1,
       dogusX: x, dogusZ: z, dogusMinR: 0, dogusMaxR: 20
     }));
   }

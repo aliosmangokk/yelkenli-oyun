@@ -419,7 +419,7 @@ declare module "*shared/haritalar.js" {
   export const HARITALAR: Record<string, any>;
   export const HARITA_SIRASI: string[];
   export function haritaBul(haritaId?: string): any;
-  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh' | 'cam';
+  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat';
 }
 
 declare module "*shared/npc/ruhFilo.js" {
@@ -552,7 +552,17 @@ declare module "*shared/refakat.js" {
 }
 
 declare module "*shared/bogulmus.js" {
-  export const BOGULMUS_BASKIN: { yalnizSn: number; gorusM: number; kilitSn: number; bitisSn: number };
+  export const BOGULMUS_BASKIN: {
+    yalnizSn: number;
+    gorusM: number;
+    cikisSn: number;
+    zincirSn: number;
+    kilitSn: number;
+    bitisSn: number;
+    muzikOfset: number;
+  };
+  export function bogulmusHareketCarpani(baskinT: number): { hizC: number; donusC: number };
+  export function bogulmusKalanSureEtkin(baskinT: number): number;
   export function baskinAlaniUygunMu(x: number, z: number): boolean;
   export function yalnizlikAdim(s: any, dt: number, oyuncuGordu: boolean): boolean;
 }

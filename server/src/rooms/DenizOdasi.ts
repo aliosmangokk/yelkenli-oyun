@@ -515,7 +515,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
-  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' = 'map3';
+  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' = 'map3';
   private ruhB1Kesilen = 0;
   private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
   private tipiKalan = 0;
@@ -647,8 +647,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } else if (this.haritaId === 'ruh') {
       // Ruh Ağacı Koyu (Gizli Gece Boyutu): 6 × B1 Abis Hayaleti + 2 × A1 Obsidyen Ruh Muhafızı
       this.haritaDevriyeKur('ruh');
-    } else if (this.haritaId === 'cam') {
-      this.haritaDevriyeKur('cam');
+    } else if (this.haritaId === 'cam' || this.haritaId === 'baharat') {
+      this.haritaDevriyeKur(this.haritaId);
     }
 
     this.onMessage('kuzey_test_olay', (client, veri: any) => {
@@ -3774,7 +3774,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     oy.client.send('bogulmus_basla', {});
   }
 
-  // Yalnız kalan kaptan avlanır: 25.4 sn'de kilitlenir, 46 sn'de batar (kayıp yok)
+  // Yalnız kalan kaptan izole Abis Denizi'ne çekilir: limana kaçış yok, 17.9 sn'de kilitlenir, 42.8 sn'de kararmayla doğrudan limanda başlar (kayıp yok)
   private bogulmusAdim(oy: OyuncuSim, dt: number) {
     const s = oy.s as any;
     if (!s.baskinda) {
@@ -3785,12 +3785,29 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (yalnizlikAdim(s, dt, gordu)) this.bogulmusBaslat(oy);
       return;
     }
-    if (s.hp <= 0 || (s.baskinT < BOGULMUS_BASKIN.kilitSn && limanda(s.x, s.z))) { s.baskinda = false; return; }
+    if (s.hp <= 0) { s.baskinda = false; return; }
     s.baskinT += dt;
     if (s.baskinT >= BOGULMUS_BASKIN.kilitSn) { oy.hedef = null; s.v = 0; }
     if (s.baskinT >= BOGULMUS_BASKIN.bitisSn) {
       s.baskinda = false;
-      s.hp = 0; s.dead = 0; s.sh = 0; s.tamir = 0; s.yanmaSure = 0; s.yavasSure = 0;
+      s.baskinT = 0;
+      s.yalnizSn = 0;
+      s.hp = s.maxHp || 100;
+      s.dead = 0;
+      s.v = 0;
+      s.turn = 0;
+      s.sh = 0;
+      s.tamir = 0;
+      s.yanmaSure = 0;
+      s.yavasSure = 0;
+      s.x = LIMAN.baslangic.x;
+      s.z = LIMAN.baslangic.z;
+      s.h = LIMAN.baslangic.h;
+      oy.hedef = null;
+      oy.limanIcinde = this.oyuncuLimanKorumadaMi(oy);
+      oy.korumaSure = 8;
+      oy.benZorla = true;
+      this.mermiVeYanmaTemizle('oyuncu', oy.id);
       oy.client.send('bogulmus_bitti', {});
     }
   }
@@ -3832,7 +3849,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.bogulmusAdim(oy, dt);
         if (s.hp <= 0) continue;
         oyuncuSur(s, oy.hedef, dt);
-        const simdiLimanda = this.oyuncuLimanKorumadaMi(oy);
+        const simdiLimanda = !(s as any).baskinda && this.oyuncuLimanKorumadaMi(oy);
         if (simdiLimanda) {
           oy.limanIcinde = true;
           oy.korumaSure = 8;
@@ -4504,7 +4521,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.tmpNpcStates.length = 0;
     for (let i = 0; i < this.npcSim.length; i++) this.tmpNpcStates.push(this.npcSim[i].s);
     this.tmpOyStates.length = 0;
-    for (let i = 0; i < canliKalan.length; i++) this.tmpOyStates.push(canliKalan[i].s);
+    for (let i = 0; i < canliKalan.length; i++) {
+      if (!(canliKalan[i].s as any).baskinda) this.tmpOyStates.push(canliKalan[i].s);
+    }
     gemiAyirAdim(this.tmpNpcStates, this.tmpOyStates, dt, this.tmpCarpismalar);
     for (const n of this.npcSim) {
       if (n.s.hp > 0) {
@@ -4718,7 +4737,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam') {
+  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat') {
     const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;

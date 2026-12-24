@@ -389,17 +389,17 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
     const r = havuz[imlec];
     imlec = (imlec + 1) % MAX;
     r.aktif = true;
-    // Uzunluk 4'te 1 kısaltıldı (%75 ömür) -> geminin arkasında daha toplu, daha keskin ve net okunan ruh kavisi!
-    r.omur = 1.62 + Math.random() * 0.74;
+    // 3B arkadan abis ruh izi %25 azaltıldı (aynı görsel kalite, daha temiz sarmal okunurluğu!)
+    r.omur = 1.35 + Math.random() * 0.60;
     const t0 = Math.max(0, Math.min(0.92, yasOran)) * r.omur;
-    r.vx = -Math.cos(gemiH) * (1.35 + Math.random() * 1.35) + (Math.random() - 0.5) * 1.2;
-    r.vy = 2.15 + Math.random() * 1.85;
-    r.vz = Math.sin(gemiH) * (1.35 + Math.random() * 1.35) + (Math.random() - 0.5) * 1.2;
-    r.x = x + (Math.random() - 0.5) * 2.8 + r.vx * t0;
-    r.y = 0.45 + r.vy * t0 * (1.0 - yasOran * 0.25);
-    r.z = z + (Math.random() - 0.5) * 2.8 + r.vz * t0;
+    r.vx = -Math.cos(gemiH) * (1.22 + Math.random() * 1.20) + (Math.random() - 0.5) * 1.05;
+    r.vy = 1.98 + Math.random() * 1.65;
+    r.vz = Math.sin(gemiH) * (1.22 + Math.random() * 1.20) + (Math.random() - 0.5) * 1.05;
+    r.x = x + (Math.random() - 0.5) * 2.5 + r.vx * t0;
+    r.y = 0.42 + r.vy * t0 * (1.0 - yasOran * 0.25);
+    r.z = z + (Math.random() - 0.5) * 2.5 + r.vz * t0;
     r.rotY = Math.random() * Math.PI * 2;
-    r.olc = olcek * (0.90 + Math.random() * 0.48);
+    r.olc = olcek * (0.84 + Math.random() * 0.42);
     r.t = t0;
     r.faz = Math.random() * 6.28;
   }
@@ -451,7 +451,7 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
 // • Zero-GC ön-ayrılmış 8 patlama slotu (aynı anda birden fazla gemiden gelen borda salvosu!)
 // • Merkezde sıcak altın-turuncu + abis turkuaz çekirdek alev küresi, genişleyen su şok diski ve anlık ışık flaşı
 // =============================================================================
-export function gullePatlamaKur(S, ruhHex = 0x14f0ff) {
+export function gullePatlamaKur(S, ruhHex = 0x14f0ff, isikYak = null) {
   const MAX_SLOT = 8;
   const grup = new THREE.Group();
   S.add(grup);
@@ -474,9 +474,6 @@ export function gullePatlamaKur(S, ruhHex = 0x14f0ff) {
   sc.fillStyle = g1;
   sc.fillRect(0, 0, 128, 128);
   const sokTex = new THREE.CanvasTexture(sokCv);
-
-  const flasIsik = new THREE.PointLight(0xffb454, 0, 68, 1.5);
-  grup.add(flasIsik);
 
   const slotlar = Array.from({ length: MAX_SLOT }, () => {
     const cekMat = new THREE.MeshBasicMaterial({
@@ -520,6 +517,7 @@ export function gullePatlamaKur(S, ruhHex = 0x14f0ff) {
     sl.olcek = olcek * (0.92 + Math.random() * 0.25);
     sl.rot = Math.random() * 6.28;
     sl.cek.visible = sl.alev.visible = sl.duman.visible = sl.sok.visible = true;
+    if (isikYak) isikYak(sl.x, sl.y + 2.8, sl.z, 3.2 * sl.olcek, 0.22);
   }
 
   function sifirla() {
@@ -527,7 +525,6 @@ export function gullePatlamaKur(S, ruhHex = 0x14f0ff) {
       sl.aktif = false;
       sl.cek.visible = sl.alev.visible = sl.duman.visible = sl.sok.visible = false;
     }
-    flasIsik.intensity = 0;
   }
 
   function tonUygula(hex) {
@@ -573,12 +570,7 @@ export function gullePatlamaKur(S, ruhHex = 0x14f0ff) {
       sl.sok.position.set(sl.x, Math.max(0.55, sl.y * 0.35), sl.z);
       sl.sok.scale.setScalar((3.8 + e * 14.5) * s);
       sl.sokMat.opacity = Math.pow(1.0 - u, 1.45) * 0.95;
-
-      const flas = Math.pow(1.0 - uCek, 2.0) * 95 * s;
-      if (flas > maxFlas) { maxFlas = flas; fxX = sl.x; fxY = sl.y + 3.2; fxZ = sl.z; }
     }
-    flasIsik.intensity = maxFlas;
-    if (maxFlas > 0.5) flasIsik.position.set(fxX, fxY, fxZ);
   }
 
   return { patlat, guncelle, sifirla, tonUygula };
