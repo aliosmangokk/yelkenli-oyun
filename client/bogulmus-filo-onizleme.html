@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Boğulmuş Filo · Dipsiz Hükümdar &amp; Lanetli Boğulmuşlar (51sn Soundtrack Senkronlu)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --serif: 'Cinzel', Georgia, serif;
+      --kitap: 'EB Garamond', Georgia, serif;
+      --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --vurgu: #14f0ff;
+      --av-rgb: 20, 240, 255;
+      --av: 0;
+      --nabiz: 0.5;
+      --darbe: 0;
+      --tunel: 0;
+      --sinema: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #02080d;
+      color: #e6f7fc;
+      font: 500 12.5px/1.35 var(--ui);
+      user-select: none;
+    }
+
+    #sahne {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+    #sahne:active { cursor: grabbing; }
+
+    /* Vinyet artık tek Three.js WebGL sahnesinde çizilir (Safari çift-WebGL takılması yok!) */
+
+    /* Sinematik üst/alt şerit */
+    .sinema-serit {
+      position: fixed;
+      left: 0; right: 0;
+      height: 5.2vh;
+      background: linear-gradient(180deg, rgba(1, 5, 9, 0.94), rgba(1, 5, 9, 0));
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      will-change: opacity;
+    }
+    .sinema-serit.alt {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(1, 5, 9, 0.94), rgba(1, 5, 9, 0));
+    }
+    .sinema-serit.ust { top: 0; }
+
+    /* Yüksek Kontrastlı Parlak Turkuaz Abis Sinematik Şerit (Prangalandın stili · 3 fazda tek dil!) */
+    #bildirim-kutu {
+      position: fixed;
+      left: 50%;
+      top: 146px;
+      transform: translateX(-50%) translateY(-8px) scale(0.96);
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.36s cubic-bezier(.16, .88, .28, 1);
+      max-width: min(94vw, 880px);
+    }
+    #bildirim-kutu.gorunur {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .bildirim-serit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 28px;
+      border-radius: 5px;
+      white-space: nowrap;
+      background: linear-gradient(90deg, rgba(1, 10, 16, 0.32), rgba(2, 16, 26, 0.96) 14%, rgba(2, 20, 32, 0.98) 50%, rgba(2, 16, 26, 0.96) 86%, rgba(1, 10, 16, 0.32));
+      border-top: 2px solid rgba(var(--av-rgb), 0.96);
+      border-bottom: 2px solid rgba(var(--av-rgb), 0.78);
+      box-shadow: 0 0 28px rgba(var(--av-rgb), 0.42), 0 8px 26px rgba(0, 0, 0, 0.94);
+      font: 800 clamp(17px, 2.2vw, 25px)/1.18 var(--serif);
+      letter-spacing: 0.18em;
+      color: #f4ffff;
+      text-shadow: 0 0 18px rgba(var(--av-rgb), 0.95), 0 0 6px rgba(var(--av-rgb), 0.75), 0 2px 5px #000;
+      text-transform: uppercase;
+    }
+    .bildirim-serit .vurgu-turkuaz {
+      color: var(--vurgu);
+      text-shadow: 0 0 22px rgba(var(--av-rgb), 1.0), 0 2px 6px #000;
+    }
+    .bildirim-alt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 7px;
+      padding: 5px 18px;
+      border-radius: 4px;
+      background: rgba(2, 14, 22, 0.92);
+      border: 1px solid rgba(var(--av-rgb), 0.76);
+      box-shadow: 0 0 18px rgba(var(--av-rgb), 0.32), 0 4px 14px rgba(0, 0, 0, 0.92);
+      font: 800 12.5px/1.2 var(--ui);
+      letter-spacing: 0.14em;
+      color: #6ef7ff;
+      text-shadow: 0 0 12px rgba(var(--av-rgb), 0.85), 0 1px 4px #000;
+      text-transform: uppercase;
+    }
+    .bildirim-alt:empty { display: none; }
+
+    #boss-kart { display: none; }
+      position: fixed;
+      left: 50%;
+      top: 12.5vh;
+      transform: translateX(-50%) scale(0.96);
+      z-index: 11;
+      pointer-events: none;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.9s cubic-bezier(.16, .84, .28, 1);
+    }
+    #boss-kart.gorunur {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    #boss-kart .bk-ust {
+      font: 600 12px/1 var(--serif);
+      letter-spacing: 0.52em;
+      color: #82efff;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px #000;
+    }
+    #boss-kart .bk-ad {
+      margin-top: 6px;
+      font: 800 clamp(30px, 4.8vw, 58px)/1.05 var(--serif);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #f4feff 0%, #8cf2ff 45%, #16b7d4 85%, #083e54 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(var(--av-rgb), 0.68)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.98));
+      padding-left: 0.24em;
+    }
+    #boss-kart .bk-cizgi {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px auto 7px;
+      width: min(64vw, 520px);
+    }
+    #boss-kart .bk-cizgi span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(var(--av-rgb), 0.9), transparent);
+    }
+    #boss-kart .bk-cizgi i {
+      width: 8px; height: 8px;
+      transform: rotate(45deg);
+      background: #041521;
+      border: 1.5px solid #9ef6ff;
+      box-shadow: 0 0 14px rgba(var(--av-rgb), 0.95);
+    }
+    #boss-kart .bk-soz {
+      font: 800 clamp(22px, 3.0vw, 34px)/1.1 var(--serif);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #ffe8a8;
+      text-shadow: 0 0 22px rgba(255, 162, 64, 0.85), 0 3px 12px #000;
+      padding-left: 0.28em;
+    }
+    #boss-kart .bk-debuff {
+      display: none;
+      margin-top: 10px;
+      padding: 6px 16px;
+      border-radius: 4px;
+      background: rgba(6, 16, 26, 0.88);
+      border: 1px solid rgba(var(--av-rgb), 0.65);
+      box-shadow: 0 0 20px rgba(var(--av-rgb), 0.28), 0 4px 16px rgba(0, 0, 0, 0.9);
+      font: 700 12.5px/1.2 var(--ui);
+      letter-spacing: 0.12em;
+      color: #a6f6ff;
+      text-transform: uppercase;
+    }
+    #boss-kart.hasat .bk-ad {
+      background: linear-gradient(180deg, #fff6e0 0%, #ffb56b 42%, #18e6ff 86%, #07394d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 28px rgba(var(--av-rgb), 0.78)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.98));
+    }
+    #boss-kart.hasat .bk-soz { display: none; }
+    #boss-kart.hasat .bk-debuff { display: inline-flex; align-items: center; gap: 8px; }
+
+    /* 3D Dünya Üstü Gemi İsim Plakaları */
+    #etiketler {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      overflow: hidden;
+    }
+    .gemi-plaka {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-9999px, -9999px, 0) translate(-50%, -100%);
+      padding: 3px 9px;
+      border-radius: 4px;
+      white-space: nowrap;
+      text-align: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.2s ease;
+    }
+    .gemi-plaka.boss {
+      background: linear-gradient(180deg, rgba(3, 18, 28, 0.90), rgba(1, 9, 16, 0.95));
+      border: 1px solid rgba(var(--av-rgb), 0.78);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(var(--av-rgb), 0.34);
+    }
+    .gemi-plaka.boss .ad {
+      font: 700 11.5px/1.2 var(--serif);
+      letter-spacing: 0.08em;
+      color: #e2fcff;
+      text-shadow: 0 0 10px rgba(var(--av-rgb), 0.8);
+    }
+    .gemi-plaka.boss .alt {
+      font: 600 9.5px/1.1 var(--ui);
+      color: #84dcf0;
+    }
+    .gemi-plaka.muhafiz {
+      background: rgba(2, 13, 21, 0.82);
+      border: 1px solid rgba(var(--av-rgb), 0.48);
+    }
+    .gemi-plaka.muhafiz .ad {
+      font: 700 10.5px/1.2 var(--serif);
+      color: #b5eefc;
+    }
+    .gemi-plaka.oyuncu {
+      background: rgba(16, 13, 9, 0.84);
+      border: 1px solid rgba(235, 194, 118, 0.62);
+    }
+    .gemi-plaka.oyuncu .ad {
+      font: 700 10.5px/1.2 var(--serif);
+      color: #ffe9be;
+    }
+    .gemi-plaka.oyuncu .zincir-durum {
+      margin-top: 2px;
+      font: 700 9.5px/1.1 var(--ui);
+      letter-spacing: 0.05em;
+      color: #78f2ff;
+      text-shadow: 0 0 8px rgba(20, 240, 255, 0.85);
+    }
+    .gemi-plaka.oyuncu .zincir-durum.kilitli {
+      color: #c2fbff;
+      text-shadow: 0 0 10px rgba(var(--av-rgb), 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      animation: kilitSnap 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+    }
+    .kilit-svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 5px rgba(var(--av-rgb), 0.95));
+    }
+    @keyframes kilitSnap {
+      0%   { transform: scale(1.48); opacity: 0.25; }
+      55%  { transform: scale(0.92); opacity: 1; }
+      100% { transform: scale(1.0); opacity: 1; }
+    }
+
+    /* Üst Yönetmen Kontrol Barı */
+    #ust-bar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(4, 14, 22, 0.94), rgba(2, 8, 14, 0.97));
+      border: 1px solid rgba(var(--av-rgb), 0.36);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.82);
+      transition: opacity 0.25s ease;
+    }
+    body.sinema-gizli #ust-bar,
+    body.sinema-gizli #alt-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #sinema-cikis {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: none;
+    }
+    body.sinema-gizli #sinema-cikis { display: inline-flex; }
+
+    .marka {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .marka h1 {
+      font: 700 14px/1.1 var(--serif);
+      letter-spacing: 0.06em;
+      color: #e4fbff;
+    }
+    .rozet {
+      font: 800 9.5px/1 var(--ui);
+      letter-spacing: 0.06em;
+      padding: 3px 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #18eaff, #1388b8);
+      color: #02121a;
+      text-transform: uppercase;
+    }
+
+    .grup {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .ayir {
+      width: 1px;
+      height: 18px;
+      background: rgba(110, 200, 224, 0.24);
+      margin: 0 3px;
+    }
+
+    button, .dosya-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      border: 1px solid rgba(92, 178, 204, 0.36);
+      background: rgba(8, 22, 32, 0.90);
+      color: #cdebf5;
+      font: 600 11.5px/1.15 var(--ui);
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    button:hover, .dosya-btn:hover {
+      border-color: rgba(var(--av-rgb), 0.82);
+      background: rgba(12, 42, 58, 0.95);
+      color: #ffffff;
+    }
+    button[aria-pressed="true"], button.aktif {
+      border-color: var(--vurgu);
+      background: linear-gradient(180deg, rgba(16, 108, 138, 0.88), rgba(8, 56, 78, 0.95));
+      color: #f2fdff;
+      box-shadow: 0 0 12px rgba(var(--av-rgb), 0.32);
+    }
+    button.ana-btn {
+      border-color: rgba(var(--av-rgb), 0.78);
+      background: linear-gradient(180deg, #148cb0, #0a4d68);
+      color: #f2fdff;
+      font-weight: 700;
+    }
+    #mp3-giris { display: none; }
+
+    /* Alt 45 Saniyelik Zaman Çizelgesi */
+    #alt-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(96vw, 1150px);
+      z-index: 25;
+      padding: 9px 14px 10px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(4, 14, 22, 0.94), rgba(2, 8, 14, 0.97));
+      border: 1px solid rgba(var(--av-rgb), 0.36);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: opacity 0.25s ease;
+    }
+    .alt-ust {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .zaman-bilgi {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    #zaman-sayac {
+      font: 700 13px/1 var(--serif);
+      color: #82f4ff;
+      min-width: 78px;
+    }
+    #faz-etiket {
+      font-size: 11.5px;
+      color: #a8dfee;
+    }
+    #mp3-durum {
+      font-size: 11px;
+      color: #7cb6c9;
+    }
+
+    .cizelge-sar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 2px 0;
+    }
+    #zaman-cubuk {
+      width: 100%;
+      accent-color: #14f0ff;
+      cursor: pointer;
+      height: 6px;
+    }
+    .faz-isaretler {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #7cb0c2;
+      margin-top: -2px;
+      padding: 0 2px;
+    }
+    .faz-isaretler strong { color: #82f4ff; }
+  </style>
+</head>
+<body>
+  <div id="sahne"></div>
+  <div class="sinema-serit ust"></div>
+  <div class="sinema-serit alt"></div>
+  <div id="etiketler"></div>
+
+  <div id="bildirim-kutu">
+    <div class="bildirim-serit" id="bildirim-metin">⚓ ABİS YARILDI · LANETLİ BOĞULMUŞLAR YALNIZ BİR KAPTANI AVLADI</div>
+    <div class="bildirim-alt" id="bildirim-alt">Fırtına çöküyor, uzak sulardan hayalet çığlıkları ve karga sesleri yükseliyor...</div>
+  </div>
+
+  <div id="boss-kart">
+    <div class="bk-ust" id="bk-ust">Dipsiz Hükümdar · Boğulmuş Filo</div>
+    <div class="bk-ad" id="bk-ad">Lanetli Boğulmuşlar!</div>
+    <div class="bk-cizgi"><span></span><i></i><span></span></div>
+    <div class="bk-soz" id="bk-soz">EYVAHHH!</div>
+    <div class="bk-debuff" id="bk-debuff">☠ ABİS LANETİ · RUHU ÇALINMIŞ (−%20 HIZ · −%15 HASAR)</div>
+  </div>
+
+  <button type="button" id="sinema-cikis">✕ Kontrolleri Göster</button>
+
+  <header id="ust-bar">
+    <div class="marka">
+      <h1>Dipsiz Hükümdar &amp; Lanetli Boğulmuşlar</h1>
+      <span class="rozet">Özgün Filo · V6.9 · AAA Master</span>
+    </div>
+
+    <div class="grup" id="aci-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="final-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="ton-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup">
+      <a class="dosya-btn" href="./bogulmus-gemi-atolye.html" style="text-decoration:none">⚓ Gemi Atölyesi</a>
+      <label class="dosya-btn" for="mp3-giris" title="İndirdiğin 45sn Suno MP3 dosyasını zaman çizelgesine ve vinyet bas darbesine senkronla">🎵 Suno MP3 Yükle</label>
+      <input type="file" id="mp3-giris" accept="audio/*" />
+      <button type="button" id="btn-ses" class="ana-btn">🔊 Müziği Aç</button>
+      <button type="button" id="btn-sinema">🎬 UI Gizle</button>
+    </div>
+  </header>
+
+  <footer id="alt-bar">
+    <div class="alt-ust">
+      <div class="grup">
+        <button type="button" class="ana-btn" id="btn-oynat">⏸ Duraklat</button>
+        <button type="button" id="btn-basa">↺ 0:00</button>
+        <div class="ayir"></div>
+        <button type="button" data-atla="0">0:00 Seyir</button>
+        <button type="button" data-atla="15.2">0:15 Çıkış</button>
+        <button type="button" data-atla="22.6">0:22.8 Zincir Atışı</button>
+        <button type="button" data-atla="25.2">0:25.4 Kilit &amp; Ateş</button>
+        <button type="button" data-atla="36.2">0:36 Ruh Hasadı &amp; Zoom Out</button>
+        <button type="button" data-atla="45.8">0:46 Soprano &amp; Dalış</button>
+      </div>
+      <div class="zaman-bilgi">
+        <span id="mp3-durum">🎵 Abis Soundtrack Hazır (Başlatmak için tıkla)</span>
+        <span id="faz-etiket">0:00–0:15 · İşaretlenme &amp; Koro Yükselişi</span>
+        <span id="zaman-sayac">00.0 / 51.3s</span>
+      </div>
+    </div>
+
+    <div class="cizelge-sar">
+      <input type="range" id="zaman-cubuk" min="0" max="51.31" step="0.05" value="0" />
+    </div>
+    <div class="faz-isaretler">
+      <span>0:00 Fırtına</span>
+      <span><strong>0:15.2 · Lanetli Boğulmuşlar!</strong></span>
+      <span><strong>0:22.8 · Zincir Atışı</strong></span>
+      <span><strong>0:25.4 · Kilit → Borda Ateşi</strong></span>
+      <span><strong>0:36.2 · Ruhun Hasat Edildi + Zoom Out</strong></span>
+      <span>0:51.3 Dalış</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/bogulmusFiloOnizleme.js"></script>
+</body>
+</html>

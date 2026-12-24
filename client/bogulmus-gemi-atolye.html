@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Boğulmuş Filo · 3B Gemi İnceleme &amp; Geliştirme Atölyesi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --serif: 'Cinzel', Georgia, serif;
+      --ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --vurgu: #14f0ff;
+      --av-rgb: 20, 240, 255;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #030b12;
+      color: #e6f7fc;
+      font: 500 12px/1.35 var(--ui);
+      user-select: none;
+    }
+    #sahne {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+    #sahne:active { cursor: grabbing; }
+
+    #ust-bar {
+      position: fixed;
+      top: 10px; left: 12px; right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(6, 17, 25, 0.90), rgba(3, 10, 16, 0.84));
+      border: 1px solid rgba(var(--av-rgb), 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+    }
+    .marka {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 6px;
+    }
+    .marka h1 {
+      font: 800 13.5px/1 var(--serif);
+      letter-spacing: 0.06em;
+      color: #e6fbff;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .rozet {
+      font: 700 10px/1 var(--ui);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: rgba(var(--av-rgb), 0.16);
+      border: 1px solid rgba(var(--av-rgb), 0.45);
+      color: #9bf7ff;
+      white-space: nowrap;
+    }
+    .ayir {
+      width: 1px;
+      height: 20px;
+      background: rgba(var(--av-rgb), 0.22);
+    }
+    .grup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .etiket {
+      font: 700 10px/1 var(--ui);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7ab3c6;
+      margin-right: 2px;
+    }
+    button, a.link-btn {
+      font: 600 11.5px/1 var(--ui);
+      color: #d0eef7;
+      background: rgba(11, 31, 45, 0.78);
+      border: 1px solid rgba(112, 198, 224, 0.28);
+      border-radius: 6px;
+      padding: 6px 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    button:hover, a.link-btn:hover {
+      background: rgba(19, 54, 76, 0.92);
+      border-color: rgba(var(--av-rgb), 0.7);
+      color: #ffffff;
+    }
+    button[aria-pressed="true"], button.aktif {
+      background: linear-gradient(180deg, rgba(var(--av-rgb), 0.30), rgba(10, 58, 76, 0.88));
+      border-color: var(--vurgu);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(var(--av-rgb), 0.28);
+    }
+    button.aksiyon {
+      background: linear-gradient(180deg, rgba(20, 148, 178, 0.45), rgba(8, 52, 68, 0.92));
+      border-color: rgba(var(--av-rgb), 0.65);
+      color: #ecfdff;
+    }
+
+    #alt-bilgi {
+      position: fixed;
+      left: 14px;
+      bottom: 12px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .bilgi-kutu {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(4, 13, 20, 0.80);
+      border: 1px solid rgba(var(--av-rgb), 0.24);
+      backdrop-filter: blur(6px);
+      color: #b4dce8;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bilgi-kutu strong { color: #e8fcff; font-weight: 700; }
+    .bilgi-kutu .vurgu { color: #6cf4ff; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="sahne"></div>
+
+  <header id="ust-bar">
+    <div class="marka">
+      <h1>Boğulmuş Filo · Gemi Atölyesi</h1>
+      <span class="rozet">3B Detay &amp; Efekt Stüdyosu</span>
+    </div>
+    <div class="ayir"></div>
+    <div class="grup" id="gemi-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="aci-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="isik-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="ton-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup" id="efekt-grup"></div>
+    <div class="ayir"></div>
+    <div class="grup">
+      <button type="button" class="aksiyon" id="btn-cikis">🌊 Su Altından Çıkış</button>
+      <a class="link-btn" href="./bogulmus-filo-onizleme.html">← 45sn Baskın Sahnesi</a>
+    </div>
+  </header>
+
+  <div id="alt-bilgi">
+    <div class="bilgi-kutu" id="istatistik">Yükleniyor...</div>
+    <div class="bilgi-kutu">
+      <span><strong>Sol Sürükle:</strong> 360° Çevir</span>
+      <span><strong>Tekerlek:</strong> Yakınlaş / Uzaklaş</span>
+      <span class="vurgu" id="efekt-ozet">Su Süzülmesi · Pruva Ruhu · AAA Parlama</span>
+    </div>
+  </div>
+
+  <script type="module" src="./src/bogulmusGemiAtolye.js"></script>
+</body>
+</html>
