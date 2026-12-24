@@ -356,6 +356,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   const _arka1 = new THREE.Color(0x1c0e12), _arka = new THREE.Color();
   const _ruhArka = new THREE.Color(0x040413);
   let _sonTut = -1, _sonFlas = -1, _ruhModu = false;
+  let _hava = null, _gunesG = 1.38, _hemiG = .95;
   function ruhAtmosferAyarla(aktif) {
     const a = !!aktif;
     if (_ruhModu === a) return;
@@ -371,16 +372,33 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     } else {
       _sonTut = -1;
       namluIsik.color.setHex(0xff9e38);
-      gunes.intensity = 1.38 * ESKI_ISIK;
+      gunes.intensity = _gunesG * ESKI_ISIK;
       gunes.color.copy(_gunesR0);
-      hemi.intensity = 0.95 * ESKI_ISIK;
+      hemi.intensity = _hemiG * ESKI_ISIK;
       hemi.color.copy(_hemiU0);
       hemi.groundColor.copy(_hemiA0);
       S.background = SIS;
     }
   }
-  function tutulmaAtmosfer(k = 0, flas = 0) {
+  // Haritaya özel gün ışığı (Baharat · Altın Saat). null: normal gün; yalnız taban değerler değişir
+  function havaIsigiAyarla(h = null) {
+    if (_hava === h) return;
+    _hava = h;
+    _gunesR0.setHex(h ? h.gunes : 0xfff3dc);
+    _hemiU0.setHex(h ? h.gok : 0xf2f9ff);
+    _hemiA0.setHex(h ? h.zemin : 0x245566);
+    _gunesG = h ? h.gunesGuc : 1.38;
+    _hemiG = h ? h.gokGuc : .95;
+    _sonTut = -1;
     if (_ruhModu) return;
+    gunes.intensity = _gunesG * ESKI_ISIK;
+    gunes.color.copy(_gunesR0);
+    hemi.intensity = _hemiG * ESKI_ISIK;
+    hemi.color.copy(_hemiU0);
+    hemi.groundColor.copy(_hemiA0);
+  }
+  function tutulmaAtmosfer(k = 0, flas = 0) {
+    if (_ruhModu || _hava) return;
     k = Math.max(0, Math.min(1, k)); flas = Math.max(0, Math.min(1.4, flas));
     if (Math.abs(k - _sonTut) < 1e-4 && Math.abs(flas - _sonFlas) < 1e-4) return;
     _sonTut = k; _sonFlas = flas;
@@ -394,5 +412,5 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     hemi.groundColor.copy(_hemiA0).lerp(_hemiA1, e);
     S.background = k > 0.001 ? _arka.copy(SIS).lerp(_arka1, e) : SIS;
   }
-  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla, gunes, hemi };
+  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla, havaIsigiAyarla, gunes, hemi };
 }

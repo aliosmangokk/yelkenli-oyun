@@ -374,7 +374,7 @@ function npcUcKara(s, x, z, h) {
     + (adaya(x + fx * om - yx * yan, z + fz * om - yz * yan, 1.5) ? 1 : 0)
     + (adaya(x - fx * kc, z - fz * kc, 1.5) ? 1 : 0);
 }
-// Niflheim Fiyordu ('cam'): adalar resimden geliyor ve oyuncunun merkez payı (~9 m) pruva/kıça yetmez.
+// Niflheim Fiyordu ('cam') ve Baharat Denizi: adalar resimden geliyor ve oyuncunun merkez payı (~9 m) pruva/kıça yetmez.
 // Gövde boyunca 4 nokta (× gemiOlcek) adanın içine giremez. Diğer haritalarda davranış aynı.
 const GOVDE_UC = [12, 7, -7, -11];
 // (x, z)'ye adım, karadaki bir uca doğru ilerletiyorsa engeldir (pruva karadaysa ileri, kıç karadaysa geri gidilemez).
@@ -402,7 +402,7 @@ export function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
     ? Math.max(10.5, (s.durT || 0) > 1.5 ? npcKaraPay(s) - 1.8 : npcKaraPay(s))
     : ((s.durT || 0) > 2.5 ? 1.2 : (s.durT || 0) > 1.0 ? 2.8 : 4.6);
   // NPC: gövde uçlarından karaya giren sayısı artmamalı (zaten girmişse çıkışa izin verir)
-  const govdeli = !npcMi && aktifHaritaId === 'cam';
+  const govdeli = !npcMi && (aktifHaritaId === 'cam' || aktifHaritaId === 'baharat');
   const ucSimdi = npcMi ? npcUcKara(s, s.x, s.z, s.h) : 0;
   const engel = npcMi
     ? (x, z) => adaya(x, z, pay) || npcUcKara(s, x, z, s.h) > ucSimdi
@@ -533,7 +533,7 @@ export function oyuncuSur(s, hedef0, dt) {
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
-  if (aktifHaritaId === 'cam' && s.hp > 0) govdeItKaradan(s, dt);
+  if ((aktifHaritaId === 'cam' || aktifHaritaId === 'baharat') && s.hp > 0) govdeItKaradan(s, dt);
   // Savaş kilidi: dışarıdan gelen gemi liman sınırında tutulur (zaten içerideki gemi dışarı atılmaz)
   s.limanKilitli = limanDisinda && s.hp > 0 && limanKilitSn(s) > 0 && limanYakinMi(s.x, s.z);
   if (s.limanKilitli) {

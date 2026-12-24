@@ -113,6 +113,15 @@ python3 .claude/skills/cam-denizi/sunucu.py
 
 Kayıt yerleri: `shared/` (`haritalar.js`, `ilerleme.js`, `adaMaskeleri.js`, `aileler.js`, `npcHarita.js`), `client/src/` (`main.js`, `miniharita.js`, `dunyaHaritasi.js`, `limanPanel.js`, `tersane.js`, `render/dunya.js`, `kaptanKart/oyunBagla.js`), `server/src/` (`rooms/DenizOdasi.ts`, `shared.d.ts`). Aramak için: `grep -rn "'cam'" shared client/src server/src`.
 
+## Baharat Denizi (harita `baharat`, 2026-12-25)
+
+Aynı teknik, kendi adaları ve havası. Ayrıntı: `docs/BAHARAT_HARITASI.md`.
+
+- Kurulum: `camDeniziKur(S, { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA })`; ilk girişte kurulur. Yeni harita için kendi `hava` nesnesini yaz.
+- Pişirme: `pisir.html?harita=baharat`. Sekme takılırsa yeni sekmede aç.
+- Ham Flow resminin denizi düz değildir: önce `denetim/denizDuzle.py`, sonra `denetim/denetle.py`.
+- Işık yönü soldan ve hafif alttan (oyunun gemi güneşi), Niflheim'deki gibi sağ üstten değil.
+
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.

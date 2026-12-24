@@ -2,6 +2,7 @@
 // Yeni duraklar (Map 3, Map 4...) doğrudan HARITALAR nesnesine eklenebilir.
 
 import { CAM_ADALAR } from './camYerlesim.js';
+import { BAHARAT_ADALAR } from './baharatYerlesim.js';
 
 // Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
 // kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
@@ -281,15 +282,43 @@ export const HARITALAR = {
     kameraUzaklik: 1.25, // bu haritada kamera daha uzak (gemi-ada dengesi)
     atlasKonum: { x: 73.8, y: 27 },
     aciklama: 'Sisli, soğuk kuzey diyarı: çamlı sarp adalar, şelaleler ve koyu petrol denizde zümrüt lagün.'
+  },
+
+  baharat: {
+    id: 'baharat',
+    durakNo: 5,
+    ad: 'Baharat Denizi',
+    altBaslik: '5. Durak · Altın Saat & Hürmüz Boğazı',
+    limanAd: 'Baharat Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske)
+    adalar: BAHARAT_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]), // 0: liman adası
+    adaGorsel: BAHARAT_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: -214, z: 488, h: 0.6 },
+      duvarlar: [],
+      guvenli: { x: -228, z: 486, r: 70 }
+    },
+    kameraUzaklik: 1.25, // Niflheim ile aynı gemi-ada dengesi
+    atlasKonum: { x: 57, y: 43 },
+    aciklama: 'Akşam güneşinde baharat yolu: kervan limanı, fenerin çevresindeki açık sular, Hürmüz\'ün dar boğazı ve dibi görünen batık şehir.'
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam' ve 'baharat' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : 'map3';
 }

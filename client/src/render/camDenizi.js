@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam'): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam') ve Baharat Denizi (harita 'baharat', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -146,7 +146,33 @@ function kiyiShader(fs) {
   return fs;
 }
 
-export function camDeniziKur(S, { santorini = false } = {}) {
+// Baharat Denizi · Altın Saat: deniz tonu onaylanan ada resminin açık suyuna kilitli (ekranda ≈ 20,62,74)
+export const BAHARAT_HAVA = {
+  deniz: { koyu: [11, 66, 79], acik: [17, 77, 90], sig: [42, 150, 154], sisSu: [27, 72, 83], sisHava: [52, 92, 102], vurgu: 0xffdfae, kostik: .05, parilti: .14, dalga: .8, kirisik: .10 },
+  gunes: 0xffdcb0, gunesGuc: 1.48, gok: 0xe6ecf0, zemin: 0x33505a, gokGuc: .86,
+  isikli: [1.03, 1.0, .965], golge: [.88, .89, .895] // seyrek bulut gölgesi yalnız koyultur, renk kaydırmaz
+};
+// Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
+function havaOrtusuKur(S, hava) {
+  const v3 = a => new THREE.Vector3(...a);
+  const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: `uniform vec3 uYon;varying vec2 vP;void main(){gl_Position=vec4(position.xy,0.,1.);
+      vec4 w=inverse(projectionMatrix*viewMatrix)*vec4(position.xy,0.,1.);vP=w.xz-uYon.xz*(w.y/uYon.y);}`,
+    fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;varying vec2 vP;
+      float n(vec2 p){return texture2D(uNoise,p*.0625).r;}
+      void main(){vec2 p=vP+vec2(uT*3.2,uT*1.1);float b=n(p*.0062)*.72+n(p*.0151+3.7)*.28;
+      gl_FragColor=vec4(mix(uIsikli,uGolge,smoothstep(.52,.72,b))*.5,1.);}`,
+    transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor
+  }));
+  m.frustumCulled = false; m.renderOrder = 6; m.visible = false; S.add(m);
+  return m;
+}
+
+export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava = null } = {}) {
   const once = S.children.length;
   const deniz = denizKur(S);
   const yeni = S.children.slice(once);
@@ -188,7 +214,7 @@ export function camDeniziKur(S, { santorini = false } = {}) {
     };
     U.uDalgaDoku.value || doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
       .then(t => { if (t) U.uDalgaDoku.value = t; });
-    for (const a of santorini ? [] : CAM_ADALAR) {
+    for (const a of santorini ? [] : adalar) {
       Promise.all([
         doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
         doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
@@ -217,11 +243,13 @@ export function camDeniziKur(S, { santorini = false } = {}) {
   }
 
   const arkaplan = KOYU.clone();
-  return {
+  const ortu = hava && havaOrtusuKur(S, hava);
+  const api = {
     arkaplan,
     tonAyarla(t) {
       const r = (hedef, c) => hedef.setRGB(c[0] / 255, c[1] / 255, c[2] / 255);
       r(U.uKoyu.value, t.koyu); r(U.uAcik.value, t.acik); r(U.uSig.value, t.sig); r(arkaplan, t.koyu);
+      adaU.uDeniz.value.copy(U.uKoyu.value).lerp(U.uAcik.value, .5); // ada resminin suyu da aynı tona taşınır
       r(U.uSisRenk.value, t.sisSu); r(sisMesh.material.uniforms.uRenk.value, t.sisHava);
       U.uKostik.value = t.kostik; U.uParilti.value = t.parilti;  U.uCam.value = t.cam || 0;
       U.uAkisHiz.value = t.akis?.hiz || 0;
@@ -240,13 +268,17 @@ export function camDeniziKur(S, { santorini = false } = {}) {
     gorunurAyarla(gorunur) {
       deniz.gorunurAyarla(gorunur);
       grup.visible = !!gorunur;
+      if (ortu) ortu.visible = !!gorunur;
       if (gorunur && !acik) adalariYukle();
       else if (!gorunur && acik) adalariSil();
       acik = !!gorunur;
     },
     guncelle(t, kamera, x, z, sisBas, sisBit) {
       adaU.uT.value = t;
+      if (ortu) ortu.material.uniforms.uT.value = t;
       deniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     }
   };
+  if (hava) api.tonAyarla(hava.deniz);
+  return api;
 }

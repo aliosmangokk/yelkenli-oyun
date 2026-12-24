@@ -4,7 +4,7 @@ Depo kökünden: python3 .claude/skills/cam-denizi/sunucu.py  →  http://127.0.
 import http.server, os, re, urllib.parse
 
 KOK = os.getcwd()
-IZIN = re.compile(r'^(client/public/cam/[a-z0-9_]+\.webp|shared/camYerlesim\.js|shared/adaMaskeleriCam\.js)$')
+IZIN = re.compile(r'^(client/public/(cam|baharat)/[a-z0-9_]+\.webp|shared/(cam|baharat)Yerlesim\.js|shared/adaMaskeleri(Cam|Baharat)\.js)$')
 
 
 class Isleyici(http.server.SimpleHTTPRequestHandler):
