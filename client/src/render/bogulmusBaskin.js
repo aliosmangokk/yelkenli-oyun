@@ -52,43 +52,39 @@ const TONLAR = {
   }
 };
 
-const TOPLAM_SURE = 51.31;
-const T_CIKIS = 15.20;
-const T_ZINCIR = 22.80; // 0:22.80'de zincirler fırlatılır -> gövdeyi kavrar -> 0:25.40'ta tam kilitlenir!
-const T_KILIT = 25.40;
-const T_HASAT = 36.20;
-const T_MUHUR = 41.40;
-const T_DALIS = 42.00;
-export { TONLAR, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, T_MUHUR, T_DALIS };
+const MUZIK_OFSET = 11.40; // soundtrack 11.40 sn ileri kaydırılır (51.31 -> 39.91 sn; tüm davul ve DROP vuruşları %100 korunur!)
+const TOPLAM_SURE = 39.91;
+const T_CIKIS = 6.00;   // 0:06.00'da 4 Boğulmuş gemi fırtınadan yırtıcı çıkış yapar (oyuncu hızı bu anda onlara eşitlenir!)
+const T_ZINCIR = 11.40; // 0:11.40 müzik kutusu geriliminde zincirler fırlatılır -> gövdeyi kavrar
+const T_KILIT = 14.00;  // 0:14.00 DROP patlamasında prangalar tam kilitlenir!
+const T_HASAT = 24.80;  // 0:24.80 operatik zirvede ruh hasadı
+const T_MUHUR = 30.00;  // 0:30.00 Abis Kasası mühür darbesi
+const T_DALIS = 30.60;  // 0:30.60 filonun abise dalışı
+export { TONLAR, MUZIK_OFSET, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, T_MUHUR, T_DALIS };
 
-// 4 Özgün Boğulmuş Filo Gemisi — +%30 DAHA UZAK, BİRBİRİNİN İZİNİ TAKİP ETMEYEN BAĞIMSIZ AVCI HATLARI & %100 DOĞRU PRUVA TEĞETİ!
-// • Her geminin kendi yarıçapı (86m, 94m, 102m, 110m -> ortalama ~98m, eskisinden +%30 daha uzak!)
-// • Her geminin kendi hızı, eliptik/dalgalı avcı şeridi ve fazı -> tek halka treni YOK, baskılayan doğal kuşatma!
-// • Pruva açısı (h) her milisaniyede gerçek dünya hız vektöründen atan2(-vz, vx) alınır -> 0.00° çapraz/yan kayma!
+// 4 Özgün Boğulmuş Filo Gemisi — -%20 AĞIR AVCI SARMAL HIZI + YIRTICI HIZLI ÇIKIŞ -> YUMUŞAK YERLEŞME + BAĞIMSIZ DÜNYA SARMALI!
+// • Oyuncunun anlık yönüne (oyuncu.h) yapışık bağ YOK -> oyuncu dönünce paralel kopya gibi dönmezler!
+// • Çıkışta hızlı atılımla (1.42x) suyu yarıp ~4.2 sn'de pürüzsüzce -%20 ağır avcı hızına (~13.5–15.2 m/sn) otururlar; prangada aniden yavaşlamazlar!
 const FILO_DUZEN = [
-  { ad: 'Dipsiz Hükümdar', alt: 'Sv.9 · Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.24, aci0: -0.78, rBas: 124, rOrbit: 102, rDalga: 10.5, rFrek: 0.26, omega: 0.165, elipsX: 1.07, elipsZ: 0.94, cikisGecikme: 0.0,  rFaz: 0.3 },
-  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  0.84, rBas: 112, rOrbit:  86, rDalga:  8.5, rFrek: 0.37, omega: 0.205, elipsX: 0.95, elipsZ: 1.08, cikisGecikme: 0.30, rFaz: 1.8 },
-  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  2.42, rBas: 128, rOrbit: 110, rDalga:  9.5, rFrek: 0.31, omega: 0.178, elipsX: 1.08, elipsZ: 0.93, cikisGecikme: 0.58, rFaz: 3.4 },
-  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  3.96, rBas: 118, rOrbit:  94, rDalga: 11.0, rFrek: 0.42, omega: 0.192, elipsX: 0.94, elipsZ: 1.06, cikisGecikme: 0.85, rFaz: 5.0 }
+  { ad: 'Dipsiz Hükümdar', alt: 'Sv.9 · Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.24, aci0: -0.78, rBas: 126, rOrbit: 102, rDalga:  8.5, rFrek: 0.22, omega: 0.132, elipsX: 1.07, elipsZ: 0.94, cikisGecikme: 0.0,  rFaz: 0.3 },
+  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  0.84, rBas: 114, rOrbit:  86, rDalga:  7.0, rFrek: 0.30, omega: 0.164, elipsX: 0.95, elipsZ: 1.08, cikisGecikme: 0.24, rFaz: 1.8 },
+  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  2.42, rBas: 130, rOrbit: 110, rDalga:  7.8, rFrek: 0.25, omega: 0.142, elipsX: 1.08, elipsZ: 0.93, cikisGecikme: 0.46, rFaz: 3.4 },
+  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  3.96, rBas: 120, rOrbit:  94, rDalga:  8.8, rFrek: 0.34, omega: 0.154, elipsX: 0.94, elipsZ: 1.06, cikisGecikme: 0.68, rFaz: 5.0 }
 ];
 
 const wrapAci = a => Math.atan2(Math.sin(a), Math.cos(a));
 
-// Oyuncuya göreli yollar modül yüklenirken bir kez hesaplanır
-let oyuncuDurumBul = null; // ev sahibinin oyuncu konumu (T anında)
+// Bağımsız 360° sarmal yolları modül yüklenirken bir kez hesaplanır
 const OY_DT = 0.02;
 const OY_ADIM = Math.ceil((TOPLAM_SURE + 0.25) / OY_DT);
 const FILO_YOLLAR = FILO_DUZEN.map(f => {
   const tx = new Float32Array(OY_ADIM + 1);
   const tz = new Float32Array(OY_ADIM + 1);
-  const th = new Float32Array(OY_ADIM + 1);
-  const tv = new Float32Array(OY_ADIM + 1);
-  const tTurn = new Float32Array(OY_ADIM + 1);
 
   const tBas = T_CIKIS + f.cikisGecikme;
   const iBas = Math.min(OY_ADIM, Math.round(tBas / OY_DT));
 
-  // 1) Önce her zaman adımının pürüzsüz bağımsız avcı konumunu (x, z) üret
+  // 1) En başta yırtıcı ve hızlı çıkış atılımı (1.42x) -> yüzeye otururken ~4.2 sn'de pürüzsüzce -%20 ağır sarmal hızına geçiş!
   let ang = f.aci0;
   for (let i = 0; i <= OY_ADIM; i++) {
     const t = i * OY_DT;
@@ -96,20 +92,19 @@ const FILO_YOLLAR = FILO_DUZEN.map(f => {
     const tDalis = Math.max(0, t - (T_DALIS + f.cikisGecikme * 0.7));
 
     if (i > iBas) {
-      const cikisRamp = lerp(0.58, 1.0, qst(0.0, 2.0, tRel));
-      const dalisFren = tDalis > 0 ? lerp(1.0, 0.52, qst(0.0, 5.2, tDalis)) : 1.0;
-      const hizMod = 1.0 + 0.12 * Math.sin(tRel * 0.45 + f.rFaz);
-      ang += f.omega * cikisRamp * dalisFren * hizMod * OY_DT;
+      const cikisAtilim = lerp(1.42, 1.0, qst(0.0, 4.2, tRel));
+      const dalisFren = tDalis > 0 ? lerp(1.0, 0.54, qst(0.0, 5.2, tDalis)) : 1.0;
+      const hizMod = 1.0 + 0.09 * Math.sin(tRel * 0.38 + f.rFaz);
+      ang += f.omega * cikisAtilim * dalisFren * hizMod * OY_DT;
     }
 
-    const rTemel = lerp(f.rBas, f.rOrbit, qst(0.0, 6.5, tRel));
-    const rOrgu = f.rDalga * Math.sin(tRel * f.rFrek + f.rFaz) * qst(1.2, 4.8, tRel);
+    const rTemel = lerp(f.rBas, f.rOrbit, qst(0.0, 4.6, tRel));
+    const rOrgu = f.rDalga * Math.sin(tRel * f.rFrek + f.rFaz) * qst(1.4, 5.0, tRel);
     const r = rTemel + rOrgu;
     tx[i] = Math.cos(ang) * r * f.elipsX;
     tz[i] = Math.sin(ang) * r * f.elipsZ;
   }
 
-  // Çıkıştan önce gemi tam çıkış noktasında bekler
   const xCikis = tx[iBas];
   const zCikis = tz[iBas];
   for (let i = 0; i < iBas; i++) {
@@ -120,43 +115,45 @@ const FILO_YOLLAR = FILO_DUZEN.map(f => {
   return { tx, tz, xCikis, zCikis };
 });
 
-// Pruva açısı her karede gerçek dünya hızından (yörünge + oyuncunun hızı) hesaplanır: gemi asla yan kaymaz
 function _relHiz(yol, i, iBas) {
   const i0 = Math.max(iBas, i - 2), i1 = Math.min(OY_ADIM, Math.max(i + 2, iBas + 2));
   const dtSpan = Math.max(OY_DT, (i1 - i0) * OY_DT);
   return [(yol.tx[i1] - yol.tx[i0]) / dtSpan, (yol.tz[i1] - yol.tz[i0]) / dtSpan];
 }
 
+let _ortakIrBuffer = null;
+
+// ev: { S, C, fx, oyuncuKok, oyState, oyFenerler, isikUygula(k, simsek), oyuncuBul(T), merkezBul?(T), namluIsigiYak?, sesBaglamAl?, oyunSes, sesAcikMi(), muzik(), kesme, oyuncuAd }
+export function bogulmusBaskinKur(ev) {
+const { C, fx, oyuncuKok, oyState, oyFenerler = [], isikUygula, oyunSes, sesAcikMi, muzik } = ev;
+const oyuncuDurumBul = ev.oyuncuBul;
+const merkezDurumBul = ev.merkezBul || (T => oyuncuDurumBul(Math.max(T, T_KILIT)));
+
+// Pruva açısı ve hız yalnızca bağımsız dünya sarmalından hesaplanır: oyuncunun dönüşü veya pranga kilidi gemileri ASLA sarsmaz!
 function filoPozBul(f, T) {
   const yol = FILO_YOLLAR[f.idx];
-  const oy = oyuncuDurumBul(T);
+  const mkz = merkezDurumBul(T);
   const fl = clamp(T, 0, TOPLAM_SURE) / OY_DT;
   const i0 = Math.min(OY_ADIM - 1, Math.floor(fl));
   const u = fl - i0;
   const iBas = Math.min(OY_ADIM, Math.round((T_CIKIS + f.cikisGecikme) / OY_DT));
   const hizAci = i => {
     const [rx, rz] = _relHiz(yol, Math.max(iBas, i), iBas);
-    const vx = rx + (oy.vx || 0), vz = rz + (oy.vz || 0);
-    return { h: Math.atan2(-vz, vx), v: Math.hypot(vx, vz) };
+    return { h: Math.atan2(-rz, rx), v: Math.hypot(rx, rz) };
   };
   const bas = hizAci(i0), son = hizAci(i0 + 1);
   const h = wrapAci(bas.h + wrapAci(son.h - bas.h) * u);
   const once = hizAci(i0 - 3), sonra = hizAci(i0 + 3);
   const turn = i0 >= iBas ? clamp(wrapAci(sonra.h - once.h) / (6 * OY_DT) * 1.65, -1, 1) : 0;
   const v = i0 >= iBas ? lerp(bas.v, son.v, u) : 0;
-  const x = oy.x + lerp(yol.tx[i0], yol.tx[i0 + 1], u);
-  const z = oy.z + lerp(yol.tz[i0], yol.tz[i0 + 1], u);
+  const x = mkz.x + lerp(yol.tx[i0], yol.tx[i0 + 1], u);
+  const z = mkz.z + lerp(yol.tz[i0], yol.tz[i0 + 1], u);
   const tCikis = T - (T_CIKIS + f.cikisGecikme);
   const tDalis = Math.max(0, T - (T_DALIS + f.cikisGecikme * 0.7));
-  return { x, z, vx: Math.cos(h) * v, vz: -Math.sin(h) * v, v, h, turn, tCikis, tDalis, xCikis: oy.x + yol.xCikis, zCikis: oy.z + yol.zCikis };
+  return { x, z, vx: Math.cos(h) * v, vz: -Math.sin(h) * v, v, h, turn, tCikis, tDalis, xCikis: mkz.x + yol.xCikis, zCikis: mkz.z + yol.zCikis };
 }
 
-
-// ev: { S, C, fx, oyuncuKok, oyState, oyFenerler, isikUygula(k, simsek), oyuncuBul(T), oyunSes, sesAcikMi(), muzik(), kesme, oyuncuAd }
-export function bogulmusBaskinKur(ev) {
-const { C, fx, oyuncuKok, oyState, oyFenerler, isikUygula, oyunSes, sesAcikMi, muzik } = ev;
-oyuncuDurumBul = ev.oyuncuBul;
-const SU_KESME = ev.kesme || new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.02);
+const SU_KESME = ev.kesme || null;
 const S = new THREE.Group();
 ev.S.add(S);
 
@@ -173,11 +170,6 @@ const etiketlerEl = $('etiketler');
 const sinemaSeritEls = Array.from(katman.querySelectorAll('.sinema-serit'));
 
 const durum = { ton: ev.ton || 'abis_kabuk', final: 'batis', zaman: 0, oynuyor: true, sarsinti: 0, darbeVinyet: 0, davulVinyet: 0, darbeAci: -0.65, simsek: 0 };
-const abisRimIsik = new THREE.DirectionalLight(TONLAR.abis_kabuk.ruhColor, 0.0);
-abisRimIsik.position.set(130, 105, -140);
-const abisDolguIsik = new THREE.DirectionalLight(0x52a8c2, 0.0);
-abisDolguIsik.position.set(-100, 130, 120);
-S.add(abisRimIsik, abisDolguIsik);
 
 // Tek WebGL konteksti içi AAA baskıcı vinyet (Safari 2. canvas senkron takılmasını bitirir!)
 const vinyet = bogulmusVinyetKur(S);
@@ -376,11 +368,7 @@ const filo = FILO_DUZEN.map((cfg, idx) => {
   // YXZ dönüş sırası: pruva açısı (rotation.y) dışta kalır -> çıkış pitch'i gemiyi ASLA yana yatırmaz!
   g.kok.rotation.order = 'YXZ';
 
-  // Kıç fenerleri için gerçek atmosferik abis nokta ışığı
-  const fenerLight = new THREE.PointLight(TONLAR.abis_kabuk.ruhColor, cfg.boss ? 42 : 24, cfg.boss ? 72 : 46, 1.5);
-  fenerLight.position.set(cfg.boss ? -11.4 : -9.0, cfg.boss ? 10.6 : 8.2, 0);
-  g.kok.add(fenerLight);
-
+  // SIFIR dinamik PointLight -> sahnedeki hiçbir ada/gemi shader'ı yeniden derlenmez (takılma 0 ms; parlama hale + emissive + kalipMalzeme'den gelir!)
   S.add(g.kok);
 
   const s = {
@@ -398,7 +386,7 @@ const filo = FILO_DUZEN.map((cfg, idx) => {
   plaka.style.opacity = '0';
   etiketlerEl.appendChild(plaka);
 
-  return { ...cfg, idx, g, fenerLight, s, boyC, vx: 0, vz: 0, plaka, ruhAkum: 0 };
+  return { ...cfg, idx, g, s, boyC, vx: 0, vz: 0, plaka, ruhAkum: 0 };
 });
 
 const oyuncuPlaka = document.createElement('div');
@@ -457,22 +445,21 @@ const girdapHalkalar = filo.map(f => {
   return { m, mat };
 });
 
-// 20.15s müzik kutusu başlangıcında fırlatılıp 25.40s patlamasında kilitleyen 3B dövme prangalar
+// 11.40s müzik kutusu geriliminde fırlatılıp 14.00s DROP patlamasında kilitleyen 3B dövme prangalar
 const pranga = bogulmusPrangaKur(S, oyuncuKok, filo, {
   ruhHex: TONLAR.abis_kabuk.ruhHex,
-  zaman: { atis: T_ZINCIR, kilit: T_KILIT, coz: T_DALIS, bitis: 45.2 }
+  zaman: { atis: T_ZINCIR, kilit: T_KILIT, coz: T_DALIS, bitis: 33.8 }
 });
-// 36.2s+ operatik zirvede AAA Ruh Hasadı & Abise Batış (41.40s Kasa Mühür Darbesi!)
+// 24.80s+ operatik zirvede AAA Ruh Hasadı & Abise Batış (30.00s Kasa Mühür Darbesi!)
 const finalSis = bogulmusFinalKur(S, oyuncuKok, filo[0], SU_KESME, {
   ruhHex: TONLAR.abis_kabuk.ruhHex,
-  zaman: { hasatBas: T_HASAT, muhur: T_MUHUR, hasatBit: 42.4, batisBas: 36.6, batisBit: 44.8, infilak: 38.80, geriBas: 49.5, toplam: TOPLAM_SURE }
+  zaman: { hasatBas: T_HASAT, muhur: T_MUHUR, hasatBit: 31.0, batisBas: 25.2, batisBit: 33.4, infilak: 27.40, geriBas: 38.1, toplam: TOPLAM_SURE }
 });
 
 function tonUygula(tonId) {
   const ton = TONLAR[tonId] || TONLAR.abis_kabuk;
   katman.style.setProperty('--vurgu', ton.ruhHex);
   katman.style.setProperty('--av-rgb', ton.avRgb);
-  abisRimIsik.color.setHex(ton.ruhColor);
   firtinaGolgeU.uAbisRenk.value.setHex(ton.denizAbis);
   firtinaGolgeU.uAbisParlak.value.setHex(ton.denizParlak);
   firtinaGolgeU.uRuhRenk.value.setHex(ton.ruhColor);
@@ -481,7 +468,6 @@ function tonUygula(tonId) {
 
   for (const f of filo) {
     f.g.tonUygula(ton.id);
-    f.fenerLight.color.setHex(ton.ruhColor);
   }
   for (const h of girdapHalkalar) h.mat.uniforms.uRuh.value.setHex(ton.ruhColor);
   pranga.tonUygula(ton);
@@ -493,37 +479,36 @@ function tonUygula(tonId) {
 }
 
 // =============================================================================
-// 5. DOĞAL, SIRALI OLMAYAN AVCI BORDA ATEŞİ — ZİNCİR SABİTLENDİKTEN (0:25.40) HEMEN SONRA BAŞLAR!
+// 5. DOĞAL, SIRALI OLMAYAN AVCI BORDA ATEŞİ — ZİNCİR SABİTLENDİKTEN (0:14.00) HEMEN SONRA BAŞLAR!
 // =============================================================================
-// Tüm atışlar tBas >= 25.55s (kilit kapandıktan hemen sonra!) -> düzensiz doğal avcı salvoları & 3B patlamalar!
 const ATIS_PLAN = [
-  { tVurus: 26.12, gemiIdx: 0, sure: 0.56 }, // Kilit sonrası ilk ağır salvo: Dipsiz Hükümdar!
-  { tVurus: 26.36, gemiIdx: 2, sure: 0.58 }, // 0.24sn sonra karşı kanattan eşlik eden çifte salvo!
-  { tVurus: 27.05, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 27.38, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 27.78, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 28.42, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 28.76, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 29.06, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 29.85, gemiIdx: 3, sure: 0.55 },
-  { tVurus: 30.60, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 30.86, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 31.48, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 32.12, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 32.48, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 33.78, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 34.10, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 34.98, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 35.34, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 36.22, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 36.52, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 37.60, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 38.18, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 38.80, gemiIdx: 0, sure: 0.56 }
+  { tVurus: 14.72, gemiIdx: 0, sure: 0.56 }, // Kilit sonrası ilk ağır salvo: Dipsiz Hükümdar!
+  { tVurus: 14.96, gemiIdx: 2, sure: 0.58 }, // 0.24sn sonra karşı kanattan eşlik eden çifte salvo!
+  { tVurus: 15.65, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 15.98, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 16.38, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 17.02, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 17.36, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 17.66, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 18.45, gemiIdx: 3, sure: 0.55 },
+  { tVurus: 19.20, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 19.46, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 20.08, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 20.72, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 21.08, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 22.38, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 22.70, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 23.58, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 23.94, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 24.82, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 25.12, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 26.20, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 26.78, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 27.40, gemiIdx: 0, sure: 0.56 }
 ];
 const GULLE_MAX = ATIS_PLAN.length;
 const gulleVfx = bogulmusGulleVfxKur(S, GULLE_MAX, TONLAR.abis_kabuk.ruhColor);
-const gullePatlama = gullePatlamaKur(S, TONLAR.abis_kabuk.ruhColor);
+const gullePatlama = gullePatlamaKur(S, TONLAR.abis_kabuk.ruhColor, ev.namluIsigiYak || null);
 
 const ATIS_TAKVIM = ATIS_PLAN.map((p, k) => ({
   id: k,
@@ -641,37 +626,43 @@ function bordaNamluAtesle(f, oy) {
 // =============================================================================
 // 6. HOLLYWOOD SES MOTORU (KATEDRAL/OKYANUS REVERB + SARSICI DÖVME DEMİR PRANGA + SİSMİK SUB-BASS!)
 // =============================================================================
-let sesCtx = null, sesAcik = false;
+let sesCtx = null, ozelSesCtx = false, sesAcik = false;
 let sunoAudio = null, mp3Analyser = null, mp3Fft = null;
-let yagmurSesGain = null, abisReverb = null, sertDist = null;
+let yagmurSesGain = null, yagmurSrc = null, abisReverb = null, abisReverbGain = null, sertDist = null;
 const sesTetik = { boru: false, peak: false, kilit: false, dalis: false, sonKarga: -10 };
 
 function sesHazirla() {
-  if (!sesCtx) sesCtx = new AudioContext();
+  if (!sesCtx) {
+    const disCtx = ev.sesBaglamAl?.();
+    if (disCtx) { sesCtx = disCtx; ozelSesCtx = false; }
+    else { sesCtx = new AudioContext(); ozelSesCtx = true; }
+  }
   if (sesCtx.state === 'suspended') sesCtx.resume();
   if (!abisReverb) {
-    // Karanlık okyanus katedrali yankı dürtüsü (ConvolverNode -> metalik demir darbelerine devasa derinlik!)
-    const sr = sesCtx.sampleRate, len = Math.floor(sr * 2.2);
-    const ir = sesCtx.createBuffer(2, len, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      let lp = 0;
-      for (let i = 0; i < len; i++) {
-        const u = i / len;
-        const w = (Math.random() * 2 - 1) * Math.pow(1 - u, 2.8);
-        lp = lp * 0.76 + w * 0.24;
-        d[i] = lp;
+    const sr = sesCtx.sampleRate;
+    if (!_ortakIrBuffer || _ortakIrBuffer.sampleRate !== sr) {
+      const len = Math.floor(sr * 0.88);
+      const ir = sesCtx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const u = i / len;
+          const w = (Math.random() * 2 - 1) * Math.pow(1 - u, 2.6);
+          lp = lp * 0.76 + w * 0.24;
+          d[i] = lp;
+        }
       }
+      _ortakIrBuffer = ir;
     }
     abisReverb = sesCtx.createConvolver();
-    abisReverb.buffer = ir;
-    const rg = sesCtx.createGain();
-    rg.gain.value = 0.58;
-    abisReverb.connect(rg);
-    rg.connect(sesCtx.destination);
+    abisReverb.buffer = _ortakIrBuffer;
+    abisReverbGain = sesCtx.createGain();
+    abisReverbGain.gain.value = 0.54;
+    abisReverb.connect(abisReverbGain);
+    abisReverbGain.connect(sesCtx.destination);
   }
   if (!sertDist) {
-    // Sıcak sinematik saturasyon eğrisi (sub-bass ve demir çarpışmalarını göğüste hissettirir!)
     const curve = new Float32Array(256);
     for (let i = 0; i < 256; i++) {
       const x = (i / 128) - 1;
@@ -682,15 +673,15 @@ function sesHazirla() {
     sertDist.connect(sesCtx.destination);
   }
   if (!yagmurSesGain) {
-    const buf = sesCtx.createBuffer(1, sesCtx.sampleRate * 3, sesCtx.sampleRate);
+    const buf = sesCtx.createBuffer(1, sesCtx.sampleRate * 2, sesCtx.sampleRate);
     const d = buf.getChannelData(0);
     let son = 0;
     for (let i = 0; i < d.length; i++) { son = (son + 0.06 * (Math.random() * 2 - 1)) / 1.06; d[i] = son * 3.5; }
-    const src = sesCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    yagmurSrc = sesCtx.createBufferSource(); yagmurSrc.buffer = buf; yagmurSrc.loop = true;
     const f = sesCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 0.55;
     yagmurSesGain = sesCtx.createGain(); yagmurSesGain.gain.value = 0.0;
-    src.connect(f); f.connect(yagmurSesGain); yagmurSesGain.connect(sesCtx.destination);
-    src.start();
+    yagmurSrc.connect(f); f.connect(yagmurSesGain); yagmurSesGain.connect(sesCtx.destination);
+    yagmurSrc.start();
   }
   return sesCtx;
 }
@@ -863,13 +854,13 @@ function sisBorusuCal(frek = 52, sure = 3.6, guc = 0.40) {
 // 7. KAMERA AÇILARI (ÖZGÜN GEMİ DETAY İNCELEME PRESETLERİ) & 45SN SEKANS
 // =============================================================================
 
-// Soundtrack'in hareketli kısmındaki (0:25.4–0:44.0) gerçek davul vuruş anları -> ritmik "DAN! DAN!" vinyet darbesi!
+// Soundtrack'in (11.40 sn kaydırılmış) gerçek davul vuruş anları -> ritmik "DAN! DAN!" vinyet darbesi!
 const DAVUL_RITIM = [
-  15.20, 16.05, 16.90, 17.75, 18.60, 19.45,
-  25.40, 26.08, 26.78, 27.40, 28.00, 28.60, 29.20, 29.90,
-  30.58, 31.20, 31.80, 32.42, 33.10, 33.78, 34.40, 35.00,
-  35.60, 36.20, 36.90, 37.60, 38.20, 38.80, 39.50, 40.20,
-  40.80, 41.40, 42.10, 42.80, 43.50
+  3.80, 4.65, 5.50, 6.35, 7.20, 8.05,
+  14.00, 14.68, 15.38, 16.00, 16.60, 17.20, 17.80, 18.50,
+  19.18, 19.80, 20.40, 21.02, 21.70, 22.38, 23.00, 23.60,
+  24.20, 24.80, 25.50, 26.20, 26.80, 27.40, 28.10, 28.80,
+  29.40, 30.00, 30.70, 31.40, 32.10
 ];
 let _oncekiBas = 0;
 
@@ -887,11 +878,11 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   const oy = oyuncuDurumBul(T);
   const haritaModu = haritaModuG;
 
-  // 1) Kararma, Yağmur, Daralan Fırtına Bulutları & Gerçek Deniz Sisi (51.31s soundtrack eğrisine birebir kilitli!)
-  const kararma = st(1.2, 13.8, T) * (1.0 - st(46.2, 51.0, T));
-  const yagmurGuc = st(3.2, 11.5, T) * (1.0 - st(46.5, 51.0, T));
-  // 0:20.2'den itibaren kuşatma daralması; 0:25.40 DROP'ta tam baskıcı kapanma!
-  const daralma = st(20.2, T_KILIT + 0.35, T) * (1.0 - st(44.5, 49.5, T));
+  // 1) Kararma, Yağmur, Daralan Fırtına Bulutları & Gerçek Deniz Sisi (39.91s akışına birebir kilitli!)
+  const kararma = st(0.3, 5.2, T) * (1.0 - st(34.8, 39.6, T));
+  const yagmurGuc = st(0.8, 4.8, T) * (1.0 - st(35.1, 39.6, T));
+  // 0:08.8'den itibaren kuşatma daralması; 0:14.00 DROP'ta tam baskıcı kapanma!
+  const daralma = st(8.8, T_KILIT + 0.35, T) * (1.0 - st(33.1, 38.1, T));
 
   const simsekNabiz = (kararma > 0.5 && Math.sin(T * 1.37) > 0.975 && Math.sin(T * 11.3) > 0.3) ? 1.0 : 0.0;
   durum.simsek = Math.max(simsekNabiz, durum.simsek - dt * 4.5);
@@ -904,18 +895,16 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     let top = 0;
     for (let i = 0; i < 8; i++) top += mp3Fft[i];
     basEnerji = clamp((top / (8 * 255) - 0.18) * 1.95, 0, 1);
-    // Gerçek zamanlı bas yükselme (onset) dedektörü -> her gerçek davul darbesinde anlık tetik!
     const deltaBas = basEnerji - _oncekiBas;
     _oncekiBas = _oncekiBas * 0.78 + basEnerji * 0.22;
-    if (T >= T_KILIT - 0.1 && T <= 44.5 && deltaBas > 0.075 && basEnerji > 0.34) {
+    if (T >= T_KILIT - 0.1 && T <= 33.1 && deltaBas > 0.075 && basEnerji > 0.34) {
       mp3Davul = clamp(deltaBas * 5.2, 0, 1);
     }
   } else {
-    const vurus = Math.pow(Math.max(0, Math.sin(T * Math.PI * (114 / 60))), 6);
-    basEnerji = vurus * (T >= T_KILIT && T <= 44 ? 0.85 : (T >= 20.2 && T < T_KILIT ? 0.22 : 0.42));
+    const vurus = Math.pow(Math.max(0, Math.sin((T + MUZIK_OFSET) * Math.PI * (114 / 60))), 6);
+    basEnerji = vurus * (T >= T_KILIT && T <= 32.6 ? 0.85 : (T >= 8.8 && T < T_KILIT ? 0.22 : 0.42));
   }
 
-  // Parçanın ölçülen davul tepelerine kilitli ritmik vinyet vurumu ("DAN! ... DAN! ... DAN!")
   let ritimDarbe = 0;
   for (let i = 0; i < DAVUL_RITIM.length; i++) {
     const dtB = T - DAVUL_RITIM[i];
@@ -928,8 +917,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   durum.davulVinyet = Math.max(ritimDarbe, mp3Davul, durum.davulVinyet - dt * 5.2);
   durum.darbeVinyet = Math.max(0, durum.darbeVinyet - dt * 2.4);
 
-  const avGuc = st(1.8, 4.4, T) * (1.0 - st(46.8, 51.0, T));
-  // Safari CSS kaskad yeniden-hesaplamasını önlemek için <html> CSS değişkeni yerine doğrudan şerit opacity güncelle!
+  const avGuc = st(0.5, 2.8, T) * (1.0 - st(35.4, 39.6, T));
   const yeniSinema = Math.round(kararma * (haritaModu ? 90 : 14)) / 100;
   if (Math.abs(yeniSinema - _sonSinema) >= 0.015) {
     _sonSinema = yeniSinema;
@@ -950,7 +938,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     ruhRenk: [_vinyetRuh.r, _vinyetRuh.g, _vinyetRuh.b]
   });
 
-  // 3) Fırtına Kararma Katmanı + 2 Paralaks Bulut + Işıklar (deniz ev sahibinin)
+  // 3) Fırtına Kararma Katmanı + 2 Paralaks Bulut + Işıklar (0 ek ışık, 0 shader yeniden derleme!)
   const k = haritaModu ? kararma : Math.min(kararma, 0.70);
   firtinaGolgeMesh.position.set(oy.x, 0.08, oy.z);
   firtinaGolgeU.uT.value = tGercek;
@@ -958,14 +946,12 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   firtinaGolgeU.uSimsek.value = durum.simsek;
 
   sisU.uT.value = tGercek;
-  sisU.uGuc.value = st(2.0, 12.5, T) * (1.0 - st(46.0, 50.8, T)) * (haritaModu ? 1.0 : 0.30);
+  sisU.uGuc.value = st(0.6, 5.0, T) * (1.0 - st(34.6, 39.4, T)) * (haritaModu ? 1.0 : 0.30);
   sisU.uDaralma.value = haritaModu ? daralma : 0.0;
   sisU.uSimsek.value = durum.simsek;
   for (const sm of sisKatmanlar) { sm.position.x = oy.x; sm.position.z = oy.z; }
 
   isikUygula(k, durum.simsek);
-  abisRimIsik.intensity = (lerp(0.18, 1.55, k) + durum.simsek * 0.9) * ESKI_ISIK;
-  abisDolguIsik.intensity = lerp(0.16, 0.86, k) * ESKI_ISIK;
 
   // 4) Eğik 3D Yağmur & Su Damlası Halkaları
   yagmurMat.opacity = yagmurGuc * 0.34;
@@ -999,7 +985,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   }
 
   // 5) Havada Uçuşan 24 Küçük Kıvrık Kanatlı Karga / Akbaba Sürüsü
-  const kargaOpak = st(5.5, 11.5, T) * (1.0 - st(45.5, 50.5, T));
+  const kargaOpak = st(1.8, 5.2, T) * (1.0 - st(34.1, 39.1, T));
   kargaMat.opacity = kargaOpak * 0.92;
   if (kargaOpak > 0.01) {
     let idx = 0;
@@ -1027,7 +1013,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       }
     }
     kargaGeo.attributes.position.needsUpdate = true;
-    if (!anlik && T - sesTetik.sonKarga > 4.2 && T > 6.5 && T < 45.0) {
+    if (!anlik && T - sesTetik.sonKarga > 4.2 && T > 2.4 && T < 33.6) {
       sesTetik.sonKarga = T;
       kargaSesiCal();
     }
@@ -1036,9 +1022,9 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 6) Tek Dil · Yüksek Kontrastlı Parlak Turkuaz Abis Sinematik Şeritler ("PRANGALANDIN!" stili!)
   let bildirimKey = '';
   if (haritaModu) {
-    if (T >= T_CIKIS - 0.15 && T <= T_CIKIS + 3.6) bildirimKey = 'cikis';
+    if (T >= T_CIKIS - 0.15 && T <= T_CIKIS + 3.2) bildirimKey = 'cikis';
     else if (T >= T_KILIT - 0.15 && T < T_KILIT + 2.4) bildirimKey = 'kilit';
-    else if (T >= 39.2 && T <= 47.4) bildirimKey = 'hasat';
+    else if (T >= 27.8 && T <= 36.0) bildirimKey = 'hasat';
   }
   if (bildirimKey !== _sonBildirimKey) {
     _sonBildirimKey = bildirimKey;
@@ -1062,27 +1048,27 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 7) Faz yazısı & Ses Tetikleri
   let yeniFaz = '';
   if (T < T_CIKIS) {
-    yeniFaz = '0:00–0:15.2 · Fırtına & Koro Yükselişi';
-    if (!anlik && T > 2.0 && !sesTetik.boru) { sesTetik.boru = true; sisBorusuCal(54, 3.8, 0.36); }
+    yeniFaz = '0:00–0:06.0 · Fırtına & Abise Çekiliş';
+    if (!anlik && T > 0.9 && !sesTetik.boru) { sesTetik.boru = true; sisBorusuCal(54, 3.4, 0.36); }
   } else if (T < T_ZINCIR) {
-    yeniFaz = '0:15.2–0:22.8 · Lanetli Boğulmuşlar! · Kuşatma';
-    if (!anlik && !sesTetik.peak) { sesTetik.peak = true; darbeSesiCal(); sisBorusuCal(46, 4.2, 0.48); durum.sarsinti = 1.0; durum.darbeVinyet = 0.85; }
+    yeniFaz = '0:06.0–0:11.4 · Lanetli Boğulmuşlar! · 360° Sarmal';
+    if (!anlik && !sesTetik.peak) { sesTetik.peak = true; darbeSesiCal(); sisBorusuCal(46, 4.0, 0.48); durum.sarsinti = 1.0; durum.darbeVinyet = 0.85; }
   } else if (T < T_KILIT) {
-    yeniFaz = '0:22.8–0:25.4 · Abis Prangaları Atıldı · Gerilim';
+    yeniFaz = '0:11.4–0:14.0 · Abis Prangaları Atıldı · Gerilim';
   } else if (T < T_HASAT) {
-    yeniFaz = '0:25.4 DROP · PRANGALANDIN · Borda Salvosu';
+    yeniFaz = '0:14.0 DROP · PRANGALANDIN · Borda Salvosu';
     if (!anlik && !sesTetik.kilit) { sesTetik.kilit = true; zincirKilitSesiCal(); durum.darbeVinyet = 1.0; durum.sarsinti = 1.15; }
-  } else if (T < 46.0) {
-    yeniFaz = '0:36.2–0:46.0 · Ruhun Hasat Edildi · Zoom Out';
+  } else if (T < 34.6) {
+    yeniFaz = '0:24.8–0:34.6 · Ruhun Hasat Edildi · Zoom Out';
     if (!anlik && T > T_DALIS && !sesTetik.dalis) { sesTetik.dalis = true; sisBorusuCal(42, 3.8, 0.32); }
   } else {
-    yeniFaz = '0:46.0–0:51.3 · Derinliğe Çekiliş';
+    yeniFaz = '0:34.6–0:39.9 · Derinliğe Çekiliş';
   }
   if (yeniFaz !== _sonFazMetin) {
     _sonFazMetin = yeniFaz;
   }
 
-  // 9) 4 Özgün Boğulmuş Filo Gemisi — gemiPoz + Oyun İçi Su İzi (abis tonlu) + Kısa & Net Ruh İzi
+  // 9) 4 Özgün Boğulmuş Filo Gemisi — gemiPoz + Oyun İçi Su İzi (abis tonlu) + -%25 Azaltılmış Net 3B Ruh İzi
   const bossKartAcik = haritaModu && (bildirimKey === 'cikis' || bildirimKey === 'hasat');
   if (anlik) izRuhlar.sifirla();
 
@@ -1092,15 +1078,14 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.vz = fp.vz;
     const { x: gx, z: gz, tCikis, tDalis } = fp;
 
-    // Organik girdap halkaları YALNIZCA çıkış (6..22.5s) ve dalış (41..49.5s) pencerelerinde!
-    const gOn = st(6.0 + i * 0.45, T_CIKIS, T) * (1.0 - st(T_CIKIS + 3.8, T_CIKIS + 7.0, T));
-    const gDalis = st(T_DALIS - 1.2, T_DALIS + 1.8, T) * (1.0 - st(47.2, 50.0, T));
+    // Organik girdap halkaları YALNIZCA çıkış (2.4..12.2s) ve dalış (29.4..38.6s) pencerelerinde!
+    const gOn = st(2.4 + i * 0.32, T_CIKIS, T) * (1.0 - st(T_CIKIS + 3.2, T_CIKIS + 6.2, T));
+    const gDalis = st(T_DALIS - 1.2, T_DALIS + 1.8, T) * (1.0 - st(35.8, 38.6, T));
     const gGuc = clamp(Math.max(gOn, gDalis), 0, 1);
 
     const gh = girdapHalkalar[i];
     gh.m.visible = gGuc > 0.005;
     if (gh.m.visible) {
-      // Çıkış girdabı geminin su yüzeyini yardığı gerçek noktada sabit kalır (gemi girdaptan tam pruva öne çıkar, yan kaymaz!)
       const gX = gOn >= gDalis ? fp.xCikis : gx;
       const gZ = gOn >= gDalis ? fp.zCikis : gz;
       gh.m.position.set(gX, 0.16, gZ);
@@ -1113,21 +1098,20 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.s.z = gz;
     f.s.h = fp.h;
     f.s.v = fp.v;
-    f.s.turn = fp.turn; // Doğal avcı dönüş & salınım yatışı!
+    f.s.turn = fp.turn;
     const h0 = gemiPoz(f.g.kok, f.s, tGercek, false, dt);
 
-    // Su altı çıkış (3.4s) ve abis dalışı (6.0s): C² quintic ofset — yüzeye ulaşırken SIFIR sıçrama!
+    // Su altı yırtıcı çıkış (2.8s) ve abis dalışı (6.0s): C² quintic ofset — yüzeye ulaşırken SIFIR sıçrama!
     let cikisY = 0, cikisPitch = 0, gorunur = false;
     if (tCikis >= 0 && tDalis < 6.0) {
       gorunur = true;
-      if (tCikis < 3.4) {
-        const u = clamp(tCikis / 3.4);
+      if (tCikis < 2.8) {
+        const u = clamp(tCikis / 2.8);
         const e = qst(0, 1, u);
-        // u=1'de değer ve eğim tam 0 -> gemiPoz dalga salınımına kusursuz geçiş!
         const kabarma = Math.sin(u * Math.PI) * (1 - e) * 2.2;
         cikisY = lerp(-28.0, 0.0, e) + kabarma;
         cikisPitch = Math.sin(u * Math.PI) * (1 - e) * 0.44;
-        if (!anlik && Math.random() < 0.85) agirDumanVeSelale(f, f.boss ? 1.3 : 0.95);
+        if (!anlik && Math.random() < 0.85) agirDumanVeSelale(f, f.boss ? 1.25 : 0.92);
       } else if (tDalis > 0) {
         const u = clamp(tDalis / 6.0);
         const e = qst(0, 1, u);
@@ -1141,38 +1125,34 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.g.kok.position.y += cikisY;
     f.g.kok.rotation.z += cikisPitch;
 
-    // Canlı bayrak dalgalanması + abis çekirdek/vitray/amblem nefesi (bogulmusFilo.js)
     if (gorunur) f.g.guncelle(tGercek + i * 0.7);
-    const ruhNefes = 0.86 + 0.22 * Math.sin(tGercek * 3.1 + i * 1.5) + basEnerji * 0.24;
-    f.fenerLight.intensity = gorunur ? (f.boss ? 44 : 24) * ruhNefes * (0.55 + kararma * 0.65) : 0;
 
-    // Oyun içi gerçek gemi su izi (su hattı AO + pruva köpüğü + V-şerit, soğuk abis tonuyla çakışmasız!)
+    // Oyun içi gerçek gemi su izi
     const yuzeyde = gorunur && f.g.kok.position.y > -2.0;
     if (!anlik && yuzeyde) fx.gemiSuIzi(f.s, h0, tGercek, kareSay, false, dt, f.boyC);
     else if (!yuzeyde) fx.kurdeleGizle(f.s);
 
-    // Eski ikinci su şeridini gizle (oyun içi su iziyle sıfır çakışma!) -> yalnızca üstte yükselen net 2B/3B ruhlar!
+    // 3B arkadan yükselen abis ruh izi (-%25 azaltılmış, sarmalı boğmayan temiz yoğunluk!)
     const iz = lanetliIzler[i];
     iz.mesh.visible = false;
-    const izGuc = yuzeyde ? st(T_CIKIS + 1.5 + f.cikisGecikme, T_CIKIS + 3.8 + f.cikisGecikme, T) * (1.0 - st(T_DALIS + 0.5, T_DALIS + 3.8, T)) : 0;
+    const izGuc = yuzeyde ? st(T_CIKIS + 1.2 + f.cikisGecikme, T_CIKIS + 3.2 + f.cikisGecikme, T) * (1.0 - st(T_DALIS + 0.5, T_DALIS + 3.8, T)) : 0;
     if (izGuc > 0.01) {
       const cY = Math.cos(fp.h), sY = Math.sin(fp.h);
       const arkX = gx - cY * 12.6 * f.olcek;
       const arkZ = gz + sY * 12.6 * f.olcek;
-      // 4'te 1 kısaltılmış, daha net ve toplu yükselen ruh silüeti kavisi (oyun içi su izinin üstünde net okunur!)
       if (!anlik && durum.oynuyor) {
-        const ruhHiz = f.boss ? 12.0 : 9.0;
+        const ruhHiz = f.boss ? 9.0 : 6.75; // %25 azaltıldı (12 -> 9, 9 -> 6.75)
         f.ruhAkum += dt * ruhHiz;
         while (f.ruhAkum >= 1.0) {
           f.ruhAkum -= 1.0;
-          izRuhlar.birak(arkX, arkZ, fp.h, f.boss ? 1.58 : 1.28, 0.0);
+          izRuhlar.birak(arkX, arkZ, fp.h, f.boss ? 1.46 : 1.18, 0.0);
         }
       } else if (anlik) {
-        for (let r = 0; r < 6; r++) {
-          const dtGeri = 0.14 + r * 0.25;
-          const ptR = filoPozBul(f, Math.max(15.2, T - dtGeri));
+        for (let r = 0; r < 4; r++) {
+          const dtGeri = 0.16 + r * 0.28;
+          const ptR = filoPozBul(f, Math.max(T_CIKIS, T - dtGeri));
           const cR = Math.cos(ptR.h), sR = Math.sin(ptR.h);
-          izRuhlar.birak(ptR.x - cR * 12.6 * f.olcek, ptR.z + sR * 12.6 * f.olcek, ptR.h, f.boss ? 1.56 : 1.26, 0.08 + r * 0.14);
+          izRuhlar.birak(ptR.x - cR * 12.6 * f.olcek, ptR.z + sR * 12.6 * f.olcek, ptR.h, f.boss ? 1.46 : 1.18, 0.08 + r * 0.18);
         }
       }
     }
@@ -1192,7 +1172,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
 
   // 9b) AAA 3B Dövme Pranga Zincirleri, 3 Pençeli Abis Zıpkınları & Oyuncu Gövde Sargı Prangaları
   pranga.guncelle(T, tGercek, oyState, anlik, {
-    tCozBas: durum.final === 'parcalanma' ? 38.75 : T_DALIS,
+    tCozBas: durum.final === 'parcalanma' ? 27.35 : T_DALIS,
     onFirlat: (i, p0, p1, f) => {
       const dx = p1.x - p0.x, dz = p1.z - p0.z;
       const dLen = Math.max(1, Math.hypot(dx, dz));
@@ -1205,7 +1185,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     },
     onSaplan: (i, p1, p0) => {
       fx.patlama({ x: p1.x, z: p1.z }, tGercek, 0.56, oy.vx, oy.vz);
-      fx.parla(oyuncuKok, 0.10);
+      fx.parla(oyuncuKok, 0.16, ton.ruhColor, 0.96);
       fx.suHalkasi(p1.x, p1.z, 2.2, 3.6, 0.62, 0.74, ton.ruhColor, true, 0.35);
       oyState.recoilRollV += (i % 2 ? 1 : -1) * 0.74;
       oyState.recoilPitchV += (i < 2 ? 0.22 : -0.22);
@@ -1230,6 +1210,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       }
     },
     onKilitKapan: (kx, kz) => {
+      fx.parla(oyuncuKok, 0.24, ton.ruhColor, 1.0);
       fx.suHalkasi(kx, kz, 6.2, 13.5, 0.72, 0.92, ton.ruhColor, true, 0.48);
       for (let k = 0; k < 18; k++) {
         const a = (k / 18) * Math.PI * 2;
@@ -1351,7 +1332,8 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
         oyState.recoilRollV += (a.gemiIdx % 2 ? 1 : -1) * 1.32;
         oyState.recoilPitchV += (Math.random() - 0.5) * 0.40;
         fx.patlama({ x: oy.x, z: oy.z }, tGercek, 2.35, oy.vx, oy.vz);
-        fx.kritik({ x: oy.x, z: oy.z }, tGercek, oyuncuKok);
+        fx.kritik({ x: oy.x, z: oy.z }, tGercek, oyuncuKok, { parlaRenk: ton.ruhColor, parlaGuc: 1.0 });
+        fx.parla(oyuncuKok, 0.22, ton.ruhColor, 1.0);
         fx.suHalkasi(oy.x, oy.z, 4.2, 14.5, 0.92, 0.95, 0xffaa44, true, 0.56);
         fx.suHalkasi(oy.x, oy.z, 3.6, 11.5, 0.88, 0.92, ton.ruhColor, true, 0.48);
         gulleVurusPatlamasi(oy.x, oy.z, a.gemiIdx === 0);
@@ -1429,11 +1411,19 @@ function yokEt() {
   for (const f of filo) fx.kurdeleGizle(f.s);
   S.removeFromParent();
   S.traverse(o => {
-    o.geometry?.dispose?.();
-    for (const m of [].concat(o.material || [])) m.dispose?.();
+    if (o.geometry && !o.geometry.userData?.paylasimli) o.geometry.dispose?.();
+    for (const m of [].concat(o.material || [])) {
+      if (m && !m.userData?.paylasimli) m.dispose?.();
+    }
   });
   stil.remove(); katman.remove();
-  sesCtx?.close?.(); sesCtx = null;
+  try { yagmurSrc?.stop?.(); } catch {}
+  try { yagmurSesGain?.disconnect?.(); } catch {}
+  try { abisReverbGain?.disconnect?.(); abisReverb?.disconnect?.(); } catch {}
+  try { sertDist?.disconnect?.(); } catch {}
+  yagmurSrc = yagmurSesGain = abisReverb = abisReverbGain = sertDist = null;
+  if (ozelSesCtx) sesCtx?.close?.();
+  sesCtx = null;
 }
 
 tonUygula(durum.ton);

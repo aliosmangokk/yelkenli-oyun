@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { kalipParca, kalipSerit, kalipDoku, kalipMalzeme } from './gemiKalip.js';
 import { yansimaUniform } from './kraliyetKalyonuGovde.js';
 import { PARCA, SERIT, DUZ } from './bogulmusFiloKalip.js';
+import { GIZLI_HUKUMDAR, GIZLI_MUHAFIZ, gizliSil } from './bogulmusFiloGizli.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R = (a, b, t) => a + (b - a) * t;
@@ -283,13 +284,27 @@ export function yosunDokusuUret() {
   return tex;
 }
 
-// Per-instance malzemeler (her gemi kendi kesmeDuzlemi ve tonUygula rengine sahip olabilir; dokular paylaşılır)
-function malzemelerKur(kesmeDuzlemi) {
+export function bogulmusDokulariOnIsit() {
+  ortakDokular();
+}
+
+// Tip başına paylaşımlı malzemeler (3 Muhafız aynı malzemeyi ve GPU shader programını paylaşır!)
+const _govdeMatCache = new Map();
+function malzemelerKur(tip, kesmeDuzlemi) {
+  const anahtar = tip + '|' + (kesmeDuzlemi ? (kesmeDuzlemi.constant ?? '1') : '0');
+  if (_govdeMatCache.has(anahtar)) {
+    const k = _govdeMatCache.get(anahtar);
+    if (kesmeDuzlemi) {
+      for (const m of Object.values(k)) m.clippingPlanes = [kesmeDuzlemi];
+    }
+    return k;
+  }
   const d = ortakDokular();
   const clip = kesmeDuzlemi ? [kesmeDuzlemi] : [];
   const uyg = m => {
     m.clippingPlanes = clip;
-    m.clipShadows = true;
+    m.clipShadows = !!kesmeDuzlemi;
+    m.userData.paylasimli = true;
     return m;
   };
   const m = {
@@ -308,6 +323,7 @@ function malzemelerKur(kesmeDuzlemi) {
   m.guverte.color.setRGB(1.42, 1.54, 1.64);
   m.kalip.color.setRGB(1.32, 1.38, 1.46);
   m.kalip.vertexColors = true;
+  _govdeMatCache.set(anahtar, m);
   return m;
 }
 
@@ -346,8 +362,10 @@ const TIPLER = {
 
 const geoCache = new Map();
 
-function govdeKur(tip) {
-  if (geoCache.has(tip)) return geoCache.get(tip);
+function govdeKur(hamTip) {
+  if (geoCache.has(hamTip)) return geoCache.get(hamTip);
+  const eskiMi = String(hamTip).endsWith(':eski');
+  const tip = eskiMi ? String(hamTip).slice(0, -5) : hamTip;
   const T = TIPLER[tip] || TIPLER.hukumdar;
   const { YARI_EN, SU, TABAN, HAT, KIC_S, BAS_S } = T;
 
@@ -938,6 +956,13 @@ function govdeKur(tip) {
       if (k === 'cam' || k === 'cekirdek' || k === 'yosun') g.deleteAttribute('color');
       return g;
     }), false);
+    geo[k].userData.paylasimli = true;
+  }
+
+  // Adım 7: Hiçbir kamera açısından görünmeyen gömülü iç üçgenleri sil (0 piksel görsel fark!)
+  if (!eskiMi && geo.govde && geo.guverte && geo.kalip) {
+    const liste = tip === 'muhafiz' ? GIZLI_MUHAFIZ : GIZLI_HUKUMDAR;
+    gizliSil([{ geometry: geo.govde }, { geometry: geo.guverte }, { geometry: geo.kalip }], liste);
   }
 
   const sG = x => sBul(x, HAT + .6);
@@ -959,15 +984,16 @@ function govdeKur(tip) {
     },
   };
   const sonuc = { geo, uclar, olcu };
-  geoCache.set(tip, sonuc);
+  geoCache.set(hamTip, sonuc);
   return sonuc;
 }
 
 export function bogulmusFiloGovde(tip = 'hukumdar', { kesmeDuzlemi = null } = {}) {
+  const temelTip = String(tip).endsWith(':eski') ? String(tip).slice(0, -5) : tip;
   const { geo, uclar, olcu } = govdeKur(tip);
-  const mat = malzemelerKur(kesmeDuzlemi);
+  const mat = malzemelerKur(temelTip, kesmeDuzlemi);
   const grup = new THREE.Group();
-  grup.name = 'bogulmus_govde_' + tip;
+  grup.name = 'bogulmus_govde_' + temelTip;
 
   for (const k of Object.keys(geo)) {
     const o = new THREE.Mesh(geo[k], mat[k]);

@@ -3771,7 +3771,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     oy.client.send('bogulmus_basla', {});
   }
 
-  // Yalnız kalan kaptan avlanır: 25.4 sn'de kilitlenir, 46 sn'de batar (kayıp yok)
+  // Yalnız kalan kaptan izole Abis Denizi'ne çekilir: limana kaçış yok, 14.0 sn'de kilitlenir, 34.6 sn'de batar (kayıp yok)
   private bogulmusAdim(oy: OyuncuSim, dt: number) {
     const s = oy.s as any;
     if (!s.baskinda) {
@@ -3782,7 +3782,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (yalnizlikAdim(s, dt, gordu)) this.bogulmusBaslat(oy);
       return;
     }
-    if (s.hp <= 0 || (s.baskinT < BOGULMUS_BASKIN.kilitSn && limanda(s.x, s.z))) { s.baskinda = false; return; }
+    if (s.hp <= 0) { s.baskinda = false; return; }
     s.baskinT += dt;
     if (s.baskinT >= BOGULMUS_BASKIN.kilitSn) { oy.hedef = null; s.v = 0; }
     if (s.baskinT >= BOGULMUS_BASKIN.bitisSn) {
@@ -3829,7 +3829,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.bogulmusAdim(oy, dt);
         if (s.hp <= 0) continue;
         oyuncuSur(s, oy.hedef, dt);
-        const simdiLimanda = this.oyuncuLimanKorumadaMi(oy);
+        const simdiLimanda = !(s as any).baskinda && this.oyuncuLimanKorumadaMi(oy);
         if (simdiLimanda) {
           oy.limanIcinde = true;
           oy.korumaSure = 8;
@@ -4501,7 +4501,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.tmpNpcStates.length = 0;
     for (let i = 0; i < this.npcSim.length; i++) this.tmpNpcStates.push(this.npcSim[i].s);
     this.tmpOyStates.length = 0;
-    for (let i = 0; i < canliKalan.length; i++) this.tmpOyStates.push(canliKalan[i].s);
+    for (let i = 0; i < canliKalan.length; i++) {
+      if (!(canliKalan[i].s as any).baskinda) this.tmpOyStates.push(canliKalan[i].s);
+    }
     gemiAyirAdim(this.tmpNpcStates, this.tmpOyStates, dt, this.tmpCarpismalar);
     for (const n of this.npcSim) {
       if (n.s.hp > 0) {

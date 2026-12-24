@@ -4,8 +4,8 @@
 // • Pruva kurukafa, borda kaburga yarığı ve kıç fenerlerinde yumuşak volümetrik soğuk ruh halesi
 import * as THREE from 'three';
 import { kalipDokuHazir } from './gemiKalip.js';
-import { bogulmusFiloGovde } from './bogulmusFiloGovde.js';
-import { bogulmusFiloArma, bogulmusBayrakDalga } from './bogulmusFiloArma.js';
+import { bogulmusFiloGovde, bogulmusDokulariOnIsit } from './bogulmusFiloGovde.js';
+import { bogulmusFiloArma, bogulmusBayrakDalga, bogulmusYelkenOnIsit } from './bogulmusFiloArma.js';
 
 export const BOGULMUS_TONLAR = {
   abis_kabuk: {
@@ -50,7 +50,16 @@ export const BOGULMUS_TONLAR = {
 };
 
 export function bogulmusDokuHazir() {
+  bogulmusDokulariOnIsit();
   return kalipDokuHazir();
+}
+
+// Oyun açıldıktan sonra boşta (requestIdleCallback) küçük dilimler halinde kalıp dokularını, yelken kanvaslarını ve gövde/arma ağlarını ısıtır -> baskın anında 0 ms takılma!
+export function bogulmusOnIsitAdim(adimNo) {
+  if (adimNo === 0) bogulmusDokulariOnIsit();
+  else if (adimNo === 1) bogulmusYelkenOnIsit();
+  else if (adimNo === 2) { const g = bogulmusFiloGovde('hukumdar'); bogulmusFiloArma(g.olcu, 'hukumdar'); }
+  else if (adimNo === 3) { const g = bogulmusFiloGovde('muhafiz'); bogulmusFiloArma(g.olcu, 'muhafiz'); }
 }
 
 // =============================================================================
@@ -130,6 +139,7 @@ function kargaSuruGeoAl(tip) {
   geo.setAttribute('aKenar', new THREE.BufferAttribute(kenar, 2));
   geo.setAttribute('aYorunge', new THREE.BufferAttribute(yorunge, 4));
   geo.setAttribute('aFaz', new THREE.BufferAttribute(fazlar, 3));
+  geo.userData.paylasimli = true;
   KARGA_GEO_CACHE.set(tip, geo);
   return geo;
 }
@@ -233,19 +243,28 @@ function haleDokuAl() {
   return _haleDoku;
 }
 
+const _haleMatCache = new Map();
 function haleGrubuKur(tip, kesmeDuzlemi) {
   const boss = tip === 'hukumdar';
   const grup = new THREE.Group();
   grup.name = 'abis_ruh_haleleri';
-  const mat = new THREE.SpriteMaterial({
-    map: haleDokuAl(),
-    color: new THREE.Color('#14f0ff'),
-    transparent: true,
-    opacity: 0.34,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    clippingPlanes: kesmeDuzlemi ? [kesmeDuzlemi] : []
-  });
+  const anahtar = tip + '|' + (kesmeDuzlemi ? (kesmeDuzlemi.constant ?? '1') : '0');
+  let mat = _haleMatCache.get(anahtar);
+  if (!mat) {
+    mat = new THREE.SpriteMaterial({
+      map: haleDokuAl(),
+      color: new THREE.Color('#14f0ff'),
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      clippingPlanes: kesmeDuzlemi ? [kesmeDuzlemi] : []
+    });
+    mat.userData.paylasimli = true;
+    _haleMatCache.set(anahtar, mat);
+  } else if (kesmeDuzlemi) {
+    mat.clippingPlanes = [kesmeDuzlemi];
+  }
 
   // [x, y, z, boy] — pruva kurukafa çene, borda kaburga yarığı iki yan, kıç fenerler/kasa
   const noktalar = boss

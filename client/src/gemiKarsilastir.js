@@ -5,7 +5,18 @@ import { sahneKur, KAMERA_YON } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
 import { yelkenGorselleriHazir } from './render/gemi.js';
 import { kalyonGovde, kalyonArma, kalyonYelkenGiydir } from './render/kraliyetKalyonu.js';
-const GEMI = { eski: () => kalyonGovde('kraliyet:eski'), yeni: () => kalyonGovde('kraliyet:tam'), arma: () => kalyonArma(), yelken: mat => kalyonYelkenGiydir(mat, 'orijinal') };
+import { bogulmusFiloGovde } from './render/bogulmusFiloGovde.js';
+import { bogulmusFiloArma } from './render/bogulmusFiloArma.js';
+
+const _qsGemi = new URLSearchParams(location.search).get('gemi');
+const GEMI = (_qsGemi === 'hukumdar' || _qsGemi === 'muhafiz')
+  ? {
+      eski: () => bogulmusFiloGovde(_qsGemi + ':eski').grup,
+      yeni: () => bogulmusFiloGovde(_qsGemi).grup,
+      arma: () => bogulmusFiloArma(bogulmusFiloGovde(_qsGemi).olcu, _qsGemi),
+      yelken: () => {}
+    }
+  : { eski: () => kalyonGovde('kraliyet:eski'), yeni: () => kalyonGovde('kraliyet:tam'), arma: () => kalyonArma(), yelken: mat => kalyonYelkenGiydir(mat, 'orijinal') };
 
 const el = id => document.getElementById(id), kap = el('sahne'), qs = new URLSearchParams(location.search);
 const SURUM = { U: 'Yeni' };
@@ -30,7 +41,7 @@ const ucgen = g => { let n = 0; g.traverse(m => { if (m.isMesh) n += (m.geometry
 const gemiler = { asil };
 const kok = new THREE.Group(); kok.scale.setScalar(1.22); kok.add(asil, arma.grup); o.S.add(kok);
 gemiler.U = GEMI.yeni(); kok.add(gemiler.U); window.gemiler = gemiler; // oyunun kendi kodu
-window.kalipAyar = gemiler.U.children.at(-1).material.userData.ayar;
+window.kalipAyar = gemiler.U.children.find(c => c.material?.userData?.ayar)?.material.userData.ayar || gemiler.U.children.at(-1).material.userData?.ayar;
 
 let azimut, egim, gorus; const hedef = V(0, 0, 0);
 function kameraSec() { const [, d, h, g] = ACI[durum.aci]; azimut = Math.atan2(d.x, d.z); egim = Math.asin(d.y); gorus = g; hedef.copy(h); }
