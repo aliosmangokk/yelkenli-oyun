@@ -52,14 +52,14 @@ const TONLAR = {
   }
 };
 
-const MUZIK_OFSET = 11.40; // soundtrack 11.40 sn ileri kaydırılır (51.31 -> 39.91 sn; tüm davul ve DROP vuruşları %100 korunur!)
-const TOPLAM_SURE = 39.91;
-const T_CIKIS = 6.00;   // 0:06.00'da 4 Boğulmuş gemi fırtınadan yırtıcı çıkış yapar (oyuncu hızı bu anda onlara eşitlenir!)
-const T_ZINCIR = 11.40; // 0:11.40 müzik kutusu geriliminde zincirler fırlatılır -> gövdeyi kavrar
-const T_KILIT = 14.00;  // 0:14.00 DROP patlamasında prangalar tam kilitlenir!
-const T_HASAT = 24.80;  // 0:24.80 operatik zirvede ruh hasadı
-const T_MUHUR = 30.00;  // 0:30.00 Abis Kasası mühür darbesi
-const T_DALIS = 30.60;  // 0:30.60 filonun abise dalışı
+const MUZIK_OFSET = 7.50; // soundtrack 7.50 sn kaydırılır (51.31 -> 43.81 sn; tam 360° sarmal + davul DROP + tam 5 sn soprano ağıdı!)
+const TOPLAM_SURE = 43.81;
+const T_CIKIS = 6.20;   // 0:06.20'de 4 Boğulmuş gemi fırtınadan yırtıcı çıkış yapar (koro/boru zirvesinde suyu yarar!)
+const T_ZINCIR = 15.30; // 0:15.30 müzik kutusu geriliminde zincirler fırlatılır -> gövdeyi kavrar
+const T_KILIT = 17.90;  // 0:17.90 DROP patlamasında prangalar tam kilitlenir!
+const T_HASAT = 28.70;  // 0:28.70 operatik zirvede ruh hasadı
+const T_MUHUR = 33.90;  // 0:33.90 Abis Kasası mühür darbesi
+const T_DALIS = 34.50;  // 0:34.50 filonun abise dalışı (38.75..43.81 sn kadın soprano ağıdı!)
 export { TONLAR, MUZIK_OFSET, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, T_MUHUR, T_DALIS };
 
 // 4 Özgün Boğulmuş Filo Gemisi — -%20 AĞIR AVCI SARMAL HIZI + YIRTICI HIZLI ÇIKIŞ -> YUMUŞAK YERLEŞME + BAĞIMSIZ DÜNYA SARMALI!
@@ -445,15 +445,15 @@ const girdapHalkalar = filo.map(f => {
   return { m, mat };
 });
 
-// 11.40s müzik kutusu geriliminde fırlatılıp 14.00s DROP patlamasında kilitleyen 3B dövme prangalar
+// 15.30s müzik kutusu geriliminde fırlatılıp 17.90s DROP patlamasında kilitleyen 3B dövme prangalar
 const pranga = bogulmusPrangaKur(S, oyuncuKok, filo, {
   ruhHex: TONLAR.abis_kabuk.ruhHex,
-  zaman: { atis: T_ZINCIR, kilit: T_KILIT, coz: T_DALIS, bitis: 33.8 }
+  zaman: { atis: T_ZINCIR, kilit: T_KILIT, coz: T_DALIS, bitis: 37.7 }
 });
-// 24.80s+ operatik zirvede AAA Ruh Hasadı & Abise Batış (30.00s Kasa Mühür Darbesi!)
+// 28.70s+ operatik zirvede AAA Ruh Hasadı & Abise Batış (33.90s Kasa Mühür Darbesi!)
 const finalSis = bogulmusFinalKur(S, oyuncuKok, filo[0], SU_KESME, {
   ruhHex: TONLAR.abis_kabuk.ruhHex,
-  zaman: { hasatBas: T_HASAT, muhur: T_MUHUR, hasatBit: 31.0, batisBas: 25.2, batisBit: 33.4, infilak: 27.40, geriBas: 38.1, toplam: TOPLAM_SURE }
+  zaman: { hasatBas: T_HASAT, muhur: T_MUHUR, hasatBit: 34.9, batisBas: 29.1, batisBit: 37.3, infilak: 31.30, geriBas: 42.9, toplam: TOPLAM_SURE }
 });
 
 function tonUygula(tonId) {
@@ -479,32 +479,32 @@ function tonUygula(tonId) {
 }
 
 // =============================================================================
-// 5. DOĞAL, SIRALI OLMAYAN AVCI BORDA ATEŞİ — ZİNCİR SABİTLENDİKTEN (0:14.00) HEMEN SONRA BAŞLAR!
+// 5. DOĞAL, SIRALI OLMAYAN AVCI BORDA ATEŞİ — ZİNCİR SABİTLENDİKTEN (0:17.90) HEMEN SONRA BAŞLAR!
 // =============================================================================
 const ATIS_PLAN = [
-  { tVurus: 14.72, gemiIdx: 0, sure: 0.56 }, // Kilit sonrası ilk ağır salvo: Dipsiz Hükümdar!
-  { tVurus: 14.96, gemiIdx: 2, sure: 0.58 }, // 0.24sn sonra karşı kanattan eşlik eden çifte salvo!
-  { tVurus: 15.65, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 15.98, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 16.38, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 17.02, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 17.36, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 17.66, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 18.45, gemiIdx: 3, sure: 0.55 },
-  { tVurus: 19.20, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 19.46, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 20.08, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 20.72, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 21.08, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 22.38, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 22.70, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 23.58, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 23.94, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 24.82, gemiIdx: 0, sure: 0.56 },
-  { tVurus: 25.12, gemiIdx: 2, sure: 0.58 },
-  { tVurus: 26.20, gemiIdx: 3, sure: 0.56 },
-  { tVurus: 26.78, gemiIdx: 1, sure: 0.54 },
-  { tVurus: 27.40, gemiIdx: 0, sure: 0.56 }
+  { tVurus: 18.62, gemiIdx: 0, sure: 0.56 }, // Kilit sonrası ilk ağır salvo: Dipsiz Hükümdar!
+  { tVurus: 18.86, gemiIdx: 2, sure: 0.58 }, // 0.24sn sonra karşı kanattan eşlik eden çifte salvo!
+  { tVurus: 19.55, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 19.88, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 20.28, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 20.92, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 21.26, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 21.56, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 22.35, gemiIdx: 3, sure: 0.55 },
+  { tVurus: 23.10, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 23.36, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 23.98, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 24.62, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 24.98, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 26.28, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 26.60, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 27.48, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 27.84, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 28.72, gemiIdx: 0, sure: 0.56 },
+  { tVurus: 29.02, gemiIdx: 2, sure: 0.58 },
+  { tVurus: 30.10, gemiIdx: 3, sure: 0.56 },
+  { tVurus: 30.68, gemiIdx: 1, sure: 0.54 },
+  { tVurus: 31.30, gemiIdx: 0, sure: 0.56 }
 ];
 const GULLE_MAX = ATIS_PLAN.length;
 const gulleVfx = bogulmusGulleVfxKur(S, GULLE_MAX, TONLAR.abis_kabuk.ruhColor);
@@ -854,13 +854,13 @@ function sisBorusuCal(frek = 52, sure = 3.6, guc = 0.40) {
 // 7. KAMERA AÇILARI (ÖZGÜN GEMİ DETAY İNCELEME PRESETLERİ) & 45SN SEKANS
 // =============================================================================
 
-// Soundtrack'in (11.40 sn kaydırılmış) gerçek davul vuruş anları -> ritmik "DAN! DAN!" vinyet darbesi!
+// Soundtrack'in (7.50 sn kaydırılmış) gerçek davul vuruş anları -> ritmik "DAN! DAN!" vinyet darbesi!
 const DAVUL_RITIM = [
-  3.80, 4.65, 5.50, 6.35, 7.20, 8.05,
-  14.00, 14.68, 15.38, 16.00, 16.60, 17.20, 17.80, 18.50,
-  19.18, 19.80, 20.40, 21.02, 21.70, 22.38, 23.00, 23.60,
-  24.20, 24.80, 25.50, 26.20, 26.80, 27.40, 28.10, 28.80,
-  29.40, 30.00, 30.70, 31.40, 32.10
+  2.65, 5.20, 7.70, 8.55, 9.40, 10.25, 11.10, 11.95,
+  17.90, 18.58, 19.28, 19.90, 20.50, 21.10, 21.70, 22.40,
+  23.08, 23.70, 24.30, 24.92, 25.60, 26.28, 26.90, 27.50,
+  28.10, 28.70, 29.40, 30.10, 30.70, 31.30, 32.00, 32.70,
+  33.30, 33.90, 34.60, 35.30, 36.00, 38.25
 ];
 let _oncekiBas = 0;
 
@@ -878,13 +878,13 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   const oy = oyuncuDurumBul(T);
   const haritaModu = haritaModuG;
 
-  // 1) Kararma, Yağmur, Daralan Fırtına Bulutları & Gerçek Deniz Sisi (39.91s akışına birebir kilitli!)
-  const kararma = st(0.3, 5.2, T) * (1.0 - st(34.8, 39.6, T));
-  const yagmurGuc = st(0.8, 4.8, T) * (1.0 - st(35.1, 39.6, T));
-  // 0:08.8'den itibaren kuşatma daralması; 0:14.00 DROP'ta tam baskıcı kapanma!
-  const daralma = st(8.8, T_KILIT + 0.35, T) * (1.0 - st(33.1, 38.1, T));
+  // 1) Kararma, Yağmur, Daralan Fırtına Bulutları & Gerçek Deniz Sisi (43.81s akışına birebir kilitli!)
+  const kararma = st(0.3, 5.2, T) * (1.0 - st(42.3, 43.7, T));
+  const yagmurGuc = st(0.8, 4.8, T) * (1.0 - st(39.0, 43.2, T));
+  // 0:11.5'ten itibaren kuşatma daralması; 0:17.90 DROP'ta tam baskıcı kapanma!
+  const daralma = st(11.5, T_KILIT + 0.35, T) * (1.0 - st(38.0, 42.8, T));
 
-  const simsekNabiz = (kararma > 0.5 && Math.sin(T * 1.37) > 0.975 && Math.sin(T * 11.3) > 0.3) ? 1.0 : 0.0;
+  const simsekNabiz = (kararma > 0.5 && T < 38.6 && Math.sin(T * 1.37) > 0.975 && Math.sin(T * 11.3) > 0.3) ? 1.0 : 0.0;
   durum.simsek = Math.max(simsekNabiz, durum.simsek - dt * 4.5);
 
   // 2) Müzik Bas Enerjisi + Hareketli Kısımda Ritmik Davul Vinyeti ("DAN! DAN!") + Darbe Vinyeti
@@ -897,12 +897,12 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     basEnerji = clamp((top / (8 * 255) - 0.18) * 1.95, 0, 1);
     const deltaBas = basEnerji - _oncekiBas;
     _oncekiBas = _oncekiBas * 0.78 + basEnerji * 0.22;
-    if (T >= T_KILIT - 0.1 && T <= 33.1 && deltaBas > 0.075 && basEnerji > 0.34) {
+    if (T >= T_KILIT - 0.1 && T <= 38.4 && deltaBas > 0.075 && basEnerji > 0.34) {
       mp3Davul = clamp(deltaBas * 5.2, 0, 1);
     }
   } else {
     const vurus = Math.pow(Math.max(0, Math.sin((T + MUZIK_OFSET) * Math.PI * (114 / 60))), 6);
-    basEnerji = vurus * (T >= T_KILIT && T <= 32.6 ? 0.85 : (T >= 8.8 && T < T_KILIT ? 0.22 : 0.42));
+    basEnerji = vurus * (T >= T_KILIT && T <= 38.3 ? 0.85 : (T >= 12.6 && T < T_KILIT ? 0.22 : (T > 38.6 ? 0.08 : 0.42)));
   }
 
   let ritimDarbe = 0;
@@ -917,7 +917,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   durum.davulVinyet = Math.max(ritimDarbe, mp3Davul, durum.davulVinyet - dt * 5.2);
   durum.darbeVinyet = Math.max(0, durum.darbeVinyet - dt * 2.4);
 
-  const avGuc = st(0.5, 2.8, T) * (1.0 - st(35.4, 39.6, T));
+  const avGuc = st(0.5, 2.8, T) * (1.0 - st(42.3, 43.7, T));
   const yeniSinema = Math.round(kararma * (haritaModu ? 90 : 14)) / 100;
   if (Math.abs(yeniSinema - _sonSinema) >= 0.015) {
     _sonSinema = yeniSinema;
@@ -946,7 +946,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   firtinaGolgeU.uSimsek.value = durum.simsek;
 
   sisU.uT.value = tGercek;
-  sisU.uGuc.value = st(0.6, 5.0, T) * (1.0 - st(34.6, 39.4, T)) * (haritaModu ? 1.0 : 0.30);
+  sisU.uGuc.value = st(0.6, 5.0, T) * (1.0 - st(42.2, 43.6, T)) * (haritaModu ? 1.0 : 0.30);
   sisU.uDaralma.value = haritaModu ? daralma : 0.0;
   sisU.uSimsek.value = durum.simsek;
   for (const sm of sisKatmanlar) { sm.position.x = oy.x; sm.position.z = oy.z; }
@@ -985,7 +985,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   }
 
   // 5) Havada Uçuşan 24 Küçük Kıvrık Kanatlı Karga / Akbaba Sürüsü
-  const kargaOpak = st(1.8, 5.2, T) * (1.0 - st(34.1, 39.1, T));
+  const kargaOpak = st(1.8, 5.2, T) * (1.0 - st(39.2, 43.0, T));
   kargaMat.opacity = kargaOpak * 0.92;
   if (kargaOpak > 0.01) {
     let idx = 0;
@@ -1013,7 +1013,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       }
     }
     kargaGeo.attributes.position.needsUpdate = true;
-    if (!anlik && T - sesTetik.sonKarga > 4.2 && T > 2.4 && T < 33.6) {
+    if (!anlik && T - sesTetik.sonKarga > 4.2 && T > 2.4 && T < 37.5) {
       sesTetik.sonKarga = T;
       kargaSesiCal();
     }
@@ -1022,9 +1022,9 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 6) Tek Dil · Yüksek Kontrastlı Parlak Turkuaz Abis Sinematik Şeritler ("PRANGALANDIN!" stili!)
   let bildirimKey = '';
   if (haritaModu) {
-    if (T >= T_CIKIS - 0.15 && T <= T_CIKIS + 3.2) bildirimKey = 'cikis';
-    else if (T >= T_KILIT - 0.15 && T < T_KILIT + 2.4) bildirimKey = 'kilit';
-    else if (T >= 27.8 && T <= 36.0) bildirimKey = 'hasat';
+    if (T >= T_CIKIS - 0.15 && T <= T_CIKIS + 3.4) bildirimKey = 'cikis';
+    else if (T >= T_KILIT - 0.15 && T < T_KILIT + 2.5) bildirimKey = 'kilit';
+    else if (T >= 31.7 && T <= 39.2) bildirimKey = 'hasat';
   }
   if (bildirimKey !== _sonBildirimKey) {
     _sonBildirimKey = bildirimKey;
@@ -1048,21 +1048,21 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 7) Faz yazısı & Ses Tetikleri
   let yeniFaz = '';
   if (T < T_CIKIS) {
-    yeniFaz = '0:00–0:06.0 · Fırtına & Abise Çekiliş';
+    yeniFaz = '0:00–0:06.2 · Fırtına & Abise Çekiliş';
     if (!anlik && T > 0.9 && !sesTetik.boru) { sesTetik.boru = true; sisBorusuCal(54, 3.4, 0.36); }
   } else if (T < T_ZINCIR) {
-    yeniFaz = '0:06.0–0:11.4 · Lanetli Boğulmuşlar! · 360° Sarmal';
+    yeniFaz = '0:06.2–0:15.3 · Lanetli Boğulmuşlar! · 360° Sarmal';
     if (!anlik && !sesTetik.peak) { sesTetik.peak = true; darbeSesiCal(); sisBorusuCal(46, 4.0, 0.48); durum.sarsinti = 1.0; durum.darbeVinyet = 0.85; }
   } else if (T < T_KILIT) {
-    yeniFaz = '0:11.4–0:14.0 · Abis Prangaları Atıldı · Gerilim';
+    yeniFaz = '0:15.3–0:17.9 · Abis Prangaları Atıldı · Gerilim';
   } else if (T < T_HASAT) {
-    yeniFaz = '0:14.0 DROP · PRANGALANDIN · Borda Salvosu';
+    yeniFaz = '0:17.9 DROP · PRANGALANDIN · Borda Salvosu';
     if (!anlik && !sesTetik.kilit) { sesTetik.kilit = true; zincirKilitSesiCal(); durum.darbeVinyet = 1.0; durum.sarsinti = 1.15; }
-  } else if (T < 34.6) {
-    yeniFaz = '0:24.8–0:34.6 · Ruhun Hasat Edildi · Zoom Out';
+  } else if (T < 38.7) {
+    yeniFaz = '0:28.7–0:38.7 · Ruhun Hasat Edildi · Abise Dalış';
     if (!anlik && T > T_DALIS && !sesTetik.dalis) { sesTetik.dalis = true; sisBorusuCal(42, 3.8, 0.32); }
   } else {
-    yeniFaz = '0:34.6–0:39.9 · Derinliğe Çekiliş';
+    yeniFaz = '0:38.7–0:43.8 · Abis Ağıdı · Kararma & Liman';
   }
   if (yeniFaz !== _sonFazMetin) {
     _sonFazMetin = yeniFaz;
@@ -1078,9 +1078,9 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.vz = fp.vz;
     const { x: gx, z: gz, tCikis, tDalis } = fp;
 
-    // Organik girdap halkaları YALNIZCA çıkış (2.4..12.2s) ve dalış (29.4..38.6s) pencerelerinde!
-    const gOn = st(2.4 + i * 0.32, T_CIKIS, T) * (1.0 - st(T_CIKIS + 3.2, T_CIKIS + 6.2, T));
-    const gDalis = st(T_DALIS - 1.2, T_DALIS + 1.8, T) * (1.0 - st(35.8, 38.6, T));
+    // Organik girdap halkaları YALNIZCA çıkış (2.5..12.4s) ve dalış (33.3..42.5s) pencerelerinde!
+    const gOn = st(2.5 + i * 0.32, T_CIKIS, T) * (1.0 - st(T_CIKIS + 3.2, T_CIKIS + 6.2, T));
+    const gDalis = st(T_DALIS - 1.2, T_DALIS + 1.8, T) * (1.0 - st(39.7, 42.5, T));
     const gGuc = clamp(Math.max(gOn, gDalis), 0, 1);
 
     const gh = girdapHalkalar[i];
@@ -1172,7 +1172,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
 
   // 9b) AAA 3B Dövme Pranga Zincirleri, 3 Pençeli Abis Zıpkınları & Oyuncu Gövde Sargı Prangaları
   pranga.guncelle(T, tGercek, oyState, anlik, {
-    tCozBas: durum.final === 'parcalanma' ? 27.35 : T_DALIS,
+    tCozBas: durum.final === 'parcalanma' ? 31.25 : T_DALIS,
     onFirlat: (i, p0, p1, f) => {
       const dx = p1.x - p0.x, dz = p1.z - p0.z;
       const dLen = Math.max(1, Math.hypot(dx, dz));

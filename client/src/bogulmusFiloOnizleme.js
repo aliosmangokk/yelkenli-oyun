@@ -227,11 +227,16 @@ function fizikSifirla() {
 
 let sesCtx = null, sesAcik = false;
 let sunoAudio = null, mp3Analyser = null, mp3Fft = null;
+let mp3AnaGain = null, mp3AgitSend = null, mp3AgitReverb = null, donguBekleT = 0;
 function sesHazirla() {
   if (!sesCtx) sesCtx = new AudioContext();
   if (sesCtx.state === 'suspended') sesCtx.resume();
   return sesCtx;
 }
+
+const onizlemePerdeEl = document.createElement('div');
+onizlemePerdeEl.style.cssText = 'position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#020a12 0%,#010408 72%,#000205 100%);pointer-events:none;z-index:16;opacity:0;will-change:opacity;';
+document.body.appendChild(onizlemePerdeEl);
 
 // Baskının kendisi (fırtına, filo, pranga, atışlar, final) oyunla ortak modülde
 const baskin = bogulmusBaskinKur({
@@ -332,6 +337,7 @@ kap.addEventListener('wheel', e => {
 }, { passive: false });
 
 function zamanAyarla(t) {
+  donguBekleT = 0;
   durum.zaman = clamp(Number(t) || 0, 0, TOPLAM_SURE);
   zamanCubukEl.value = durum.zaman.toFixed(2);
   fizikSifirla();
@@ -402,7 +408,7 @@ function soundtrackYukle(srcUrl, etiket) {
   sunoAudio = new Audio();
   sunoAudio.crossOrigin = 'anonymous';
   sunoAudio.src = srcUrl;
-  sunoAudio.loop = true;
+  sunoAudio.loop = false;
   sunoAudio.preload = 'auto';
   sunoAudio.volume = MUZIK_SEVIYE;
   sunoAudio.addEventListener('loadedmetadata', () => {
@@ -414,6 +420,7 @@ function soundtrackYukle(srcUrl, etiket) {
   sunoAudio.load();
   soundtrackBaglandi = false;
   mp3Analyser = null;
+  mp3AnaGain = mp3AgitSend = mp3AgitReverb = null;
   mp3DurumEl.textContent = etiket;
 }
 
@@ -450,10 +457,32 @@ function soundtrackCalBaslat() {
       mp3Analyser = ctx.createAnalyser();
       mp3Analyser.fftSize = 128;
       mp3Fft = new Uint8Array(mp3Analyser.frequencyBinCount);
+      mp3AnaGain = ctx.createGain();
+      mp3AgitSend = ctx.createGain();
+      mp3AgitSend.gain.value = 0;
+      mp3AgitReverb = ctx.createConvolver();
+      const sr = ctx.sampleRate, len = Math.floor(sr * 2.35);
+      const ir = ctx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = ir.getChannelData(ch);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const u = i / len;
+          const w = (Math.random() * 2 - 1) * Math.min(1, i / (sr * 0.035)) * Math.pow(1 - u, 2.35);
+          lp = lp * 0.84 + w * 0.16;
+          d[i] = lp * 0.92;
+        }
+      }
+      mp3AgitReverb.buffer = ir;
       src.connect(mp3Analyser);
-      mp3Analyser.connect(ctx.destination);
+      mp3Analyser.connect(mp3AnaGain);
+      mp3AnaGain.connect(ctx.destination);
+      mp3Analyser.connect(mp3AgitSend);
+      mp3AgitSend.connect(mp3AgitReverb);
+      mp3AgitReverb.connect(ctx.destination);
     } catch {
       mp3Analyser = null;
+      mp3AnaGain = mp3AgitSend = mp3AgitReverb = null;
     }
   }
 
@@ -571,27 +600,51 @@ function dongu(simdi) {
   kareSay++;
 
   if (durum.oynuyor) {
-    if (sunoAudio && !sunoAudio.paused && sunoAudio.readyState >= 2 && !sunoAudio.seeking && isFinite(sunoAudio.currentTime)) {
-      if (sunoAudio.currentTime < MUZIK_OFSET - 0.25 || sunoAudio.currentTime >= MUZIK_OFSET + TOPLAM_SURE - 0.05) {
-        soundtrackSeek(0);
+    if (donguBekleT > 0) {
+      donguBekleT -= dt;
+      if (donguBekleT <= 0) {
+        donguBekleT = 0;
         durum.zaman = 0;
         fizikSifirla();
         baskin.sifirla();
+        if (sunoAudio && sesAcik) {
+          soundtrackSeek(0);
+          sunoAudio.play().catch(() => {});
+        }
+      }
+    } else if (sunoAudio && !sunoAudio.paused && sunoAudio.readyState >= 2 && !sunoAudio.seeking && isFinite(sunoAudio.currentTime)) {
+      if (sunoAudio.currentTime < MUZIK_OFSET - 0.25) {
+        soundtrackSeek(0);
+      } else if (sunoAudio.currentTime >= MUZIK_OFSET + TOPLAM_SURE - 0.03) {
+        durum.zaman = TOPLAM_SURE;
+        donguBekleT = 1.65;
       } else {
         durum.zaman = clamp(sunoAudio.currentTime - MUZIK_OFSET, 0, TOPLAM_SURE);
       }
-      sunoAudio.volume = MUZIK_SEVIYE * st(0.0, 1.25, durum.zaman);
+    } else if (sunoAudio && sunoAudio.ended && sesAcik) {
+      durum.zaman = TOPLAM_SURE;
+      donguBekleT = 1.65;
     } else {
       durum.zaman += dt;
-      if (durum.zaman >= TOPLAM_SURE) { durum.zaman = 0; fizikSifirla(); baskin.sifirla(); }
+      if (durum.zaman >= TOPLAM_SURE) { durum.zaman = TOPLAM_SURE; donguBekleT = 1.65; }
+    }
+    const kuru = st(0.0, 1.25, durum.zaman) * (1.0 - st(TOPLAM_SURE - 1.33, TOPLAM_SURE - 0.03, durum.zaman));
+    if (mp3AnaGain) {
+      sunoAudio.volume = MUZIK_SEVIYE;
+      mp3AnaGain.gain.value = sesAcik ? kuru : 0;
+      if (mp3AgitSend) mp3AgitSend.gain.value = sesAcik ? st(38.55, 40.25, durum.zaman) * 0.44 : 0;
+    } else if (sunoAudio) {
+      sunoAudio.volume = MUZIK_SEVIYE * kuru;
     }
   }
-  // Sinematik yavaş 360° kamera dönüşü: gemiler çıkarken (~4.2s) oyun temposunda başlar (~0.105 rad/s), kullanıcı sürüklerken durur!
+  const perdeOpak = donguBekleT > 0 ? st(0.0, 1.1, donguBekleT) : qst(39.20, 42.60, durum.zaman);
+  onizlemePerdeEl.style.opacity = perdeOpak > 0.004 ? perdeOpak.toFixed(3) : '0';
+  // Sinematik yavaş 360° kamera dönüşü: gemiler çıkarken (~4.4s) oyun temposunda başlar (~0.105 rad/s), kullanıcı sürüklerken durur!
   if (!surukle) {
     if (durum.don) {
       azimut += dt * 0.18;
     } else if (durum.otoDon && durum.oynuyor && ACILAR[durum.aci].hedefIdx === -1) {
-      const otoHiz = 0.105 * qst(4.2, 7.6, durum.zaman) * (1.0 - qst(34.1, 39.2, durum.zaman));
+      const otoHiz = 0.105 * qst(4.4, 7.8, durum.zaman) * (1.0 - qst(38.0, 43.0, durum.zaman));
       azimut += dt * otoHiz;
     }
   }
@@ -618,7 +671,7 @@ function dongu(simdi) {
   } else {
     hedef.set(oy.x, 4, oy.z);
     // Oyun içi en uzak kamera (310m) + son gemi batarken Hollywood sinematik zoom-out (310m -> 396m)!
-    const finalZoomOut = lerp(1.0, 1.28, qst(25.4, 35.4, durum.zaman));
+    const finalZoomOut = lerp(1.0, 1.28, qst(29.3, 39.3, durum.zaman));
     gorus = OYUN_EN_UZAK_GORUS * finalZoomOut * kullaniciZoom;
   }
 

@@ -3771,7 +3771,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     oy.client.send('bogulmus_basla', {});
   }
 
-  // Yalnız kalan kaptan izole Abis Denizi'ne çekilir: limana kaçış yok, 14.0 sn'de kilitlenir, 34.6 sn'de batar (kayıp yok)
+  // Yalnız kalan kaptan izole Abis Denizi'ne çekilir: limana kaçış yok, 17.9 sn'de kilitlenir, 42.8 sn'de kararmayla doğrudan limanda başlar (kayıp yok)
   private bogulmusAdim(oy: OyuncuSim, dt: number) {
     const s = oy.s as any;
     if (!s.baskinda) {
@@ -3787,7 +3787,24 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (s.baskinT >= BOGULMUS_BASKIN.kilitSn) { oy.hedef = null; s.v = 0; }
     if (s.baskinT >= BOGULMUS_BASKIN.bitisSn) {
       s.baskinda = false;
-      s.hp = 0; s.dead = 0; s.sh = 0; s.tamir = 0; s.yanmaSure = 0; s.yavasSure = 0;
+      s.baskinT = 0;
+      s.yalnizSn = 0;
+      s.hp = s.maxHp || 100;
+      s.dead = 0;
+      s.v = 0;
+      s.turn = 0;
+      s.sh = 0;
+      s.tamir = 0;
+      s.yanmaSure = 0;
+      s.yavasSure = 0;
+      s.x = LIMAN.baslangic.x;
+      s.z = LIMAN.baslangic.z;
+      s.h = LIMAN.baslangic.h;
+      oy.hedef = null;
+      oy.limanIcinde = this.oyuncuLimanKorumadaMi(oy);
+      oy.korumaSure = 8;
+      oy.benZorla = true;
+      this.mermiVeYanmaTemizle('oyuncu', oy.id);
       oy.client.send('bogulmus_bitti', {});
     }
   }

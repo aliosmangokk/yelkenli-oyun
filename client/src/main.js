@@ -259,19 +259,50 @@ const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic });
-// Boğulmuş Filo: uzun süre yalnız kalan kaptanı izole Abis Denizi'ne çekip avlayan baskın (kayıp yok)
+// Boğulmuş Filo: uzun süre yalnız kalan kaptanı izole Abis Denizi'ne çekip kararmayla doğrudan limanda başlatan baskın (kayıp yok)
 const bogulmus = bogulmusOyunKur({
   S, C, fx, gunes, hemi, oyuncuKok: ana.grup, oyuncu, ses, sarsit, namluIsigiYak,
-  harita: () => aktifHaritaId, bat: () => bogulmusBatir()
+  harita: () => aktifHaritaId, bat: () => bogulmusLimanaDon()
 });
-function bogulmusBatir() {
-  if (oyuncu.hp <= 0) return;
-  oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0; oyuncu.yavasSure = 0; oyuncu.tamir = 0;
-  oncekiOyuncuCanli = false; // kayıp yok: güverte, sikke ve sefer cezası işlenmez
+function bogulmusLimanaDon() {
+  oyuncu.baskinda = false;
+  oyuncu.baskinT = 0;
+  oyuncu.yalnizSn = 0;
+  oyuncu.hp = oyuncu.maxHp || 100;
+  oyuncu.dead = 0;
+  oyuncu.v = 0;
+  oyuncu.turn = 0;
+  oyuncu.donusHizi = 0;
+  oyuncu.sh = 0;
+  oyuncu.yanmaSure = 0;
+  oyuncu.yavasSure = 0;
+  oyuncu.tamir = 0;
+  oyuncu.x = LIMAN.baslangic.x;
+  oyuncu.z = LIMAN.baslangic.z;
+  oyuncu.h = LIMAN.baslangic.h;
+  oyuncu.suY = oyuncu.pitch = oyuncu.roll = undefined;
+  oyuncu.recoilRoll = oyuncu.recoilRollV = oyuncu.recoilPitch = oyuncu.recoilPitchV = 0;
+  sunucuBen.x = oyuncu.x;
+  sunucuBen.z = oyuncu.z;
+  sunucuBen.h = oyuncu.h;
+  sunucuBen.v = 0;
+  sunucuBen.yas = 0;
+  oncekiOyuncuCanli = true;
+  limanGirisKilidi = true;
   topluSifaTemizle();
-  hedef = null; isaretP = null; isaretDusman = null; spaceSaldiriKapat();
-  ses.batma(1);
-  ganimetBildir('☠ Boğulmuş Filo gemini abise çekti. Kayıp yok.', '#8cf2ff');
+  hedef = null;
+  otoSaldiriHedef = null;
+  isaretP = null;
+  isaretDusman = null;
+  spaceSaldiriKapat();
+  fx.kurdeleGizle(oyuncu);
+  ana.grup.visible = true;
+  ana.grup.position.set(oyuncu.x, 0, oyuncu.z);
+  ana.grup.rotation.set(0, oyuncu.h, 0);
+  oyuncuG.can.ciz(1);
+  hasarG.gemi(ana.grup, 1, 1);
+  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * kameraCarpani(), 10, 0, 0, 0, 0);
+  ganimetBildir('⚓ Boğulmuş Filo gemini abise çekti — gözünü limanda açtın. Kayıp yok.', '#8cf2ff');
 }
 let T = 0, fr = 0, mhSonT = -1;
 let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
@@ -6562,7 +6593,7 @@ function adim(dt) {
   const binmeYakin = binmeAni ? 1 - .5 * binmeAni.guncelle(dt) : 1;
   kameraTakip(oyuncu.x, oyuncu.z, bogulmus.kameraGorus(yakinlik * kameraCarpani() * binmeYakin), dt, 0, 0, kamVx, kamVz);
   bogulmus.kare(dt, T, !!ag?.bagli);
-  if (bogulmus.T > 26.6) { oyuncuG.halka.visible = false; oyuncuG.can.s.visible = false; }
+  if (bogulmus.T > 30.5) { oyuncuG.halka.visible = false; oyuncuG.can.s.visible = false; }
   const _ptHud0 = performance.now();
   _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);

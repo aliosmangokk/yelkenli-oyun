@@ -4,11 +4,11 @@ import { karada, limanda, limanYakinMi } from './sim.js';
 export const BOGULMUS_BASKIN = {
   yalnizSn: 600,    // bu kadar süre hiç oyuncu görmeyen kaptanı avlar
   gorusM: 400,      // "oyuncu görme" mesafesi
-  cikisSn: 6.00,    // 4 Boğulmuş geminin denizden fırladığı an (oyuncu hızı Boğulmuşlara eşitlenir)
-  zincirSn: 11.40,  // müzik kutusu geriliminde pranga zincirlerinin fırlatıldığı an
-  kilitSn: 14.00,   // müzik DROP patlaması: prangalar tam kilitlenir, oyuncu hızı 0 olur
-  bitisSn: 34.60,   // gemi abise çekilir (kayıp yok; soundtrack 46.00 - 11.40)
-  muzikOfset: 11.40 // soundtrack başlangıç kaydırması (51.31 -> 39.91 sn, vuruşlar %100 korunur)
+  cikisSn: 6.20,    // 4 Boğulmuş geminin denizden fırladığı an (oyuncu hızı Boğulmuşlara eşitlenir)
+  zincirSn: 15.30,  // 9.1 sn tam 360° sarmal kuşatma sonrası müzik kutusu geriliminde pranga atışı
+  kilitSn: 17.90,   // müzik DROP patlaması: prangalar tam kilitlenir, oyuncu hızı 0 olur
+  bitisSn: 42.80,   // tam kararma perdesi altında ölüm ekranı açılmadan doğrudan limanda doğar (kayıp yok)
+  muzikOfset: 7.50  // soundtrack başlangıç kaydırması (51.31 -> 43.81 sn + soprano katedral yankı kuyruğu)
 };
 
 const clamp01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -17,9 +17,9 @@ const st = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (
 const qst = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 // Baskındaki oyuncunun adım adım sindirilme eğrisi (sunucu ve istemci birebir aynı çarpanı uygular, Zero-GC):
-// • 0.0 -> 6.0 sn (fırtına çöküşü): hız %100 -> %49 (~28.5 -> ~14.0 m/sn, gemiler çıktığı an Boğulmuşların -%20 hızına eşit!), dümen %100 -> %20
-// • 6.0 -> 11.4 sn (360° sarmal kuşatma): hız %49 -> %16 (~14.0 -> ~4.5 m/sn), dümen %20 -> %5
-// • 11.4 -> 14.0 sn (prangalar saplanır): zincir yüküyle kalan hız yumuşakça 0'a erir (14.0 sn DROP anında tam 0!)
+// • 0.0 -> 6.2 sn (fırtına çöküşü): hız %100 -> %49 (~28.5 -> ~14.0 m/sn, gemiler çıktığı an Boğulmuşların -%20 hızına eşit!), dümen %100 -> %20
+// • 6.2 -> 15.3 sn (9.1 sn tam 360° sarmal kuşatma): hız %49 -> %12 (~14.0 -> ~3.4 m/sn), dümen %20 -> %5
+// • 15.3 -> 17.9 sn (prangalar saplanır): zincir yüküyle kalan hız yumuşakça 0'a erir (17.9 sn DROP anında tam 0!)
 const _HAREKET = { hizC: 1, donusC: 1 };
 export function bogulmusHareketCarpani(baskinT) {
   const t = Number(baskinT) || 0;
@@ -33,12 +33,13 @@ export function bogulmusHareketCarpani(baskinT) {
     _HAREKET.hizC = lerp(1.0, 0.49, u);
     _HAREKET.donusC = lerp(1.0, 0.20, u);
   } else if (t < BOGULMUS_BASKIN.zincirSn) {
-    const u = st(BOGULMUS_BASKIN.cikisSn, BOGULMUS_BASKIN.zincirSn, t);
-    _HAREKET.hizC = lerp(0.49, 0.16, u);
+    const u0 = clamp01((t - BOGULMUS_BASKIN.cikisSn) / (BOGULMUS_BASKIN.zincirSn - BOGULMUS_BASKIN.cikisSn));
+    const u = st(0, 1, 1 - Math.pow(1 - u0, 2.2));
+    _HAREKET.hizC = lerp(0.49, 0.12, u);
     _HAREKET.donusC = lerp(0.20, 0.05, u);
   } else {
     const u = qst(BOGULMUS_BASKIN.zincirSn, BOGULMUS_BASKIN.kilitSn, t);
-    _HAREKET.hizC = lerp(0.16, 0.0, u);
+    _HAREKET.hizC = lerp(0.12, 0.0, u);
     _HAREKET.donusC = lerp(0.05, 0.0, u);
   }
   return _HAREKET;
