@@ -57,67 +57,7 @@
     }
     .sinema-serit.ust { top: 0; }
 
-    /* Yüksek Kontrastlı Parlak Turkuaz Abis Sinematik Şerit (Prangalandın stili · 3 fazda tek dil!) */
-    #bildirim-kutu {
-      position: fixed;
-      left: 50%;
-      top: 146px;
-      transform: translateX(-50%) translateY(-8px) scale(0.96);
-      z-index: 12;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      opacity: 0;
-      transition: opacity 0.28s ease, transform 0.36s cubic-bezier(.16, .88, .28, 1);
-      max-width: min(94vw, 880px);
-    }
-    #bildirim-kutu.gorunur {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-    .bildirim-serit {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 10px 28px;
-      border-radius: 5px;
-      white-space: nowrap;
-      background: linear-gradient(90deg, rgba(1, 10, 16, 0.32), rgba(2, 16, 26, 0.96) 14%, rgba(2, 20, 32, 0.98) 50%, rgba(2, 16, 26, 0.96) 86%, rgba(1, 10, 16, 0.32));
-      border-top: 2px solid rgba(var(--av-rgb), 0.96);
-      border-bottom: 2px solid rgba(var(--av-rgb), 0.78);
-      box-shadow: 0 0 28px rgba(var(--av-rgb), 0.42), 0 8px 26px rgba(0, 0, 0, 0.94);
-      font: 800 clamp(17px, 2.2vw, 25px)/1.18 var(--serif);
-      letter-spacing: 0.18em;
-      color: #f4ffff;
-      text-shadow: 0 0 18px rgba(var(--av-rgb), 0.95), 0 0 6px rgba(var(--av-rgb), 0.75), 0 2px 5px #000;
-      text-transform: uppercase;
-    }
-    .bildirim-serit .vurgu-turkuaz {
-      color: var(--vurgu);
-      text-shadow: 0 0 22px rgba(var(--av-rgb), 1.0), 0 2px 6px #000;
-    }
-    .bildirim-alt {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 7px;
-      padding: 5px 18px;
-      border-radius: 4px;
-      background: rgba(2, 14, 22, 0.92);
-      border: 1px solid rgba(var(--av-rgb), 0.76);
-      box-shadow: 0 0 18px rgba(var(--av-rgb), 0.32), 0 4px 14px rgba(0, 0, 0, 0.92);
-      font: 800 12.5px/1.2 var(--ui);
-      letter-spacing: 0.14em;
-      color: #6ef7ff;
-      text-shadow: 0 0 12px rgba(var(--av-rgb), 0.85), 0 1px 4px #000;
-      text-transform: uppercase;
-    }
-    .bildirim-alt:empty { display: none; }
-
+    /* Eski bildirim stilleri bogulmusBaskinDom.js üzerinden tek merkezden yönetilir */
     #boss-kart { display: none; }
       position: fixed;
       left: 50%;
@@ -454,11 +394,6 @@
   <div class="sinema-serit ust"></div>
   <div class="sinema-serit alt"></div>
   <div id="etiketler"></div>
-
-  <div id="bildirim-kutu">
-    <div class="bildirim-serit" id="bildirim-metin">⚓ ABİS YARILDI · LANETLİ BOĞULMUŞLAR YALNIZ BİR KAPTANI AVLADI</div>
-    <div class="bildirim-alt" id="bildirim-alt">Fırtına çöküyor, uzak sulardan hayalet çığlıkları ve karga sesleri yükseliyor...</div>
-  </div>
 
   <div id="boss-kart">
     <div class="bk-ust" id="bk-ust">Dipsiz Hükümdar · Boğulmuş Filo</div>

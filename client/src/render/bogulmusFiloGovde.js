@@ -342,7 +342,7 @@ const TIPLER = {
     orgSayi: 9, orgYuk: 4.35, orgEn: 2.30,
     kasaVar: true,
     pruvaTopu: true,
-    kaburgaS: [.14, .25, .36, .47, .58, .69, .79, .88],
+    kaburgaS: [.13, .23, .34, .45, .56, .67, .78, .88],
   },
   muhafiz: {
     YARI_EN: 2.08, SU: -.15, TABAN: -1.9, HAT: 4.25,
@@ -448,7 +448,7 @@ function govdeKur(hamTip) {
       * (1 - .22 * st(.35, .08, kupeste(s) - y));
   };
 
-  iki('govde', ag(N, 16, (u, v) => {
+  iki('govde', ag(N, 12, (u, v) => {
     const s = sAl(u), y = R(SU, kupeste(s), v), p = nokta(s, y);
     return [p, p.x / 8, (y - HAT + 6) / 8];
   }), golge);
@@ -505,12 +505,12 @@ function govdeKur(hamTip) {
   iki('kalip', kalipSerit(SERIT.baslik, N, basNokta, p => p.x / 8, true), .96);
 
   // ==== 3. DIŞ LEVİATHAN KEMİK-DEMİR KABURGALARI + PARLAYAN ABİS KABURGA YARIĞI ====
-  // Gövde yanlarına tutunan eğri dış kemik-demir kaburgalar (PARCA.dis_kaburga)
+  // Gövde yanlarına tutunan eğri dış kemik-demir kaburgalar (PARCA.dis_kaburga) — alt/üst ucu gövdeye gömülü, 0 kopuk sopa!
   for (const s of T.kaburgaS) {
-    const yMid = R(SU + 1.0, kupeste(s) - .95, .48);
-    const ySpan = (kupeste(s) - SU) * .36;
-    const p = nokta(s, yMid, -.02), n = dik(s, yMid), ya = Math.atan2(n.x, n.z);
-    iki('kalip', koy(kalipParca(PARCA.dis_kaburga).scale(1.15, ySpan / 1.35, 1.25), p, ya));
+    const yMid = R(SU + .85, kupeste(s) - .85, .50);
+    const ySpan = (kupeste(s) - SU) * .33;
+    const p = nokta(s, yMid, -.06), n = dik(s, yMid), ya = Math.atan2(n.x, n.z);
+    iki('kalip', koy(kalipParca(PARCA.dis_kaburga).scale(.98, ySpan / 1.35, 1.02), p, ya));
   }
 
   // Gövde alt-orta yanlarında PARLAYAN ABİS KABURGA YARIĞI (batık geminin içinden sızan ruh ışığı!)
@@ -525,26 +525,26 @@ function govdeKur(hamTip) {
       const p = nokta(s, yA, .035 + .018 * Math.sin(v * Math.PI));
       return [p, u, v];
     }));
-    // Yarığın üstünden geçen 7 adet eğri karanlık iskelet kaburga çubuğu (ışık aralarından parlar!)
-    const kabN = tip === 'hukumdar' ? 8 : 6;
+    // Yarığın üstünden geçen eğri karanlık iskelet kaburga çubuğu (ışık aralarından parlar!)
+    const kabN = tip === 'hukumdar' ? 7 : 5;
     for (let i = 0; i < kabN; i++) {
       const s = R(s0 + .02, s1 - .02, i / (kabN - 1));
       const egri = [];
-      for (let k = 0; k <= 6; k++) {
-        const t = k / 6;
-        const y = R(yBot - .15, yTop + .18, t);
-        const cik = .14 + .22 * Math.sin(t * Math.PI);
-        egri.push(nokta(s + (t - .5) * .014, y, cik));
+      for (let k = 0; k <= 5; k++) {
+        const t = k / 5;
+        const y = R(yBot - .12, yTop + .14, t);
+        const cik = .08 + .15 * Math.sin(t * Math.PI);
+        egri.push(nokta(s + (t - .5) * .010, y, cik));
       }
-      iki('kalip', maden(boru(egri, .095, .072, 10, 6), i % 2 === 0 ? 'kemik' : 'celik'));
+      iki('kalip', maden(boru(egri, .078, .060, 8, 5), i % 2 === 0 ? 'kemik' : 'celik'));
     }
-    // Yarığın üst ve alt kırık tahta dişleri
-    for (const [yy, yon] of [[yTop + .08, -1], [yBot - .04, 1]]) {
-      for (let i = 0; i < 10; i++) {
-        const s = R(s0 + .01, s1 - .01, i / 9);
-        const p = nokta(s, yy, .08), n = dik(s, yy), ya = Math.atan2(n.x, n.z);
-        const hDis = .22 + ((i * 7) % 4) * .06;
-        iki('kalip', maden(koy(new THREE.ConeGeometry(.09, hDis, 4).rotateZ(yon > 0 ? 0 : Math.PI), p, ya), 'koyu'));
+    // Yarığın üst ve alt kırık tahta kıymıkları (sivri piramit yerine ince eğimli ahşap parçalar)
+    for (const [yy, yon] of [[yTop + .06, -1], [yBot - .02, 1]]) {
+      for (let i = 0; i < 8; i++) {
+        const s = R(s0 + .02, s1 - .02, i / 7);
+        const p = nokta(s, yy, .045), n = dik(s, yy), ya = Math.atan2(n.x, n.z);
+        const hDis = .16 + ((i * 7) % 4) * .045;
+        iki('kalip', maden(koy(new THREE.BoxGeometry(.09, hDis, .05).rotateZ((i % 2 ? .18 : -.18) * yon), p, ya), 'koyu'));
       }
     }
   }
@@ -620,38 +620,38 @@ function govdeKur(hamTip) {
       ceneKol(HAT - .45, HAT + 1.45, 1.38 * sc, 4.45, .19, 6, false);
     }
 
-    // 4c. Blender'da pişirilmiş BÖLÜNMÜŞ İMPARATORLUK TAÇLI KURUKAFA (çene boğazının üstünde görkemli konum!)
+    // 4c. Blender'da pişirilmiş yüksek kaliteli BÖLÜNMÜŞ İMPARATORLUK TAÇLI KURUKAFA (2.300 üçgen temiz simetrik ağ!)
     const kS = T.kurukafaOlcek;
-    const kfX = xBas(HAT + .3) + 1.65 * sc;
-    const kfY = HAT + .85 * sc;
+    const kfX = xBas(HAT + .3) + (tip === 'hukumdar' ? 1.48 : .95) * sc;
+    const kfY = HAT + (tip === 'hukumdar' ? .88 : .72) * sc;
     ekle('kalip', kalipParca(PARCA.kurukafa).scale(kS, kS, kS).rotateZ(-.08).translate(kfX, kfY, 0));
     // Kurukafanın derin göz çukurlarında parlayan abis ruh korları!
-    iki('cekirdek', new THREE.SphereGeometry(.105 * kS, 8, 6).translate(kfX + .45 * kS, kfY + .03 * kS, .205 * kS));
-    // Kurukafanın alın yarığından sızan ince abis ışığı
-    ekle('cekirdek', new THREE.BoxGeometry(.22 * kS, .38 * kS, .04 * kS).rotateZ(.18).translate(kfX + .26 * kS, kfY + .44 * kS, 0));
+    iki('cekirdek', new THREE.SphereGeometry(.10 * kS, 8, 6).translate(kfX + .45 * kS, kfY + .03 * kS, .205 * kS));
+    // Kurukafanın alın yarığının İÇİNDEN sızan ince abis ışığı (dışarı taşmaz!)
+    ekle('cekirdek', new THREE.BoxGeometry(.13 * kS, .28 * kS, .026 * kS).rotateZ(.18).translate(kfX + .20 * kS, kfY + .42 * kS, 0));
 
-    // 4d. Kurukafa çenesinden yan borda loçalarına sarkan ağır 3B dövme çapa zincirleri!
-    const loca1 = nokta(.84, HAT - 1.15, .16);
-    const loca2 = nokta(.75, HAT - 1.75, .14);
+    // 4d. Kurukafa çenesinden yan borda loçalarına sarkan ağır 3B dövme çapa zincirleri (çene kollarının ALTINDAN, 0 clipping!)
+    const loca1 = nokta(.84, HAT - 1.25, .18);
+    const loca2 = nokta(.75, HAT - 1.85, .18);
     const zn1 = zincirEgrisi([
-      V(kfX + .15 * sc, kfY - .65 * sc, .55 * sc),
-      V(kfX - .85 * sc, kfY - 1.75 * sc, 1.35 * sc),
-      V(loca1.x + .3, loca1.y - .35, loca1.z + .18),
+      V(kfX + .05 * sc, kfY - .82 * sc, .52 * sc),
+      V(kfX - .88 * sc, kfY - 2.05 * sc, 1.52 * sc),
+      V(loca1.x + .3, loca1.y - .48, loca1.z + .24),
       loca1,
-    ], .15 * sc, .046 * sc, .30 * sc);
+    ], .15 * sc, .046 * sc, .38 * sc);
     for (const g of zn1) iki('kalip', maden(g, 'celik'));
 
     const zn2 = zincirEgrisi([
-      V(altUc.x - .9 * sc, altUc.y - .35 * sc, .75 * sc),
-      V(x0 + 1.2 * sc, HAT - 2.55 * sc, 1.85 * sc),
+      V(altUc.x - 1.0 * sc, altUc.y - .58 * sc, .82 * sc),
+      V(x0 + 1.2 * sc, HAT - 2.88 * sc, 2.02 * sc),
       loca2,
-    ], .13 * sc, .040 * sc, .30 * sc);
+    ], .13 * sc, .040 * sc, .38 * sc);
     for (const g of zn2) iki('kalip', maden(g, 'sus'));
 
-    // Hükümdar pruva çene topu
+    // Hükümdar pruva çene topu — kurukafa çenesinin hemen ALTINDA temiz konum (çeneyi delmez!)
     if (T.pruvaTopu) {
-      const px = kfX - .15, py = kfY - 1.25;
-      ekle('kalip', kalipParca(PARCA.top).scale(1.02, 1.02, 1.05).rotateY(Math.PI / 2).translate(px, py, 0));
+      const px = kfX - .08, py = kfY - 1.62;
+      ekle('kalip', kalipParca(PARCA.top).scale(.96, .96, 1.02).rotateY(Math.PI / 2).translate(px, py, 0));
     }
   }
 
@@ -789,8 +789,14 @@ function govdeKur(hamTip) {
   if (T.kasaVar) {
     const vx = -8.15, vy = gY(vx, 0);
     const vw = 1.62, vh = 1.02, vd = 2.15;
-    // Ağır demir-bronz kasa tabanı + demir köşebentler
+    // Ağır demir-bronz kasa tabanı + demir köşebentler + yan kulplar
     ekle('kalip', maden(pahli(vw, vh * .72, vd, .05).translate(vx, vy + vh * .36, 0), 'koyu'));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      ekle('kalip', maden(pahli(.20, vh * 1.06, .20, .02).translate(vx + sx * (vw * .48), vy + vh * .53, sz * (vd * .48)), 'sus'));
+    }
+    for (const sz of [-1, 1]) {
+      ekle('kalip', maden(new THREE.TorusGeometry(.16, .035, 5, 10).rotateY(Math.PI / 2).translate(vx, vy + vh * .50, sz * (vd * .56)), 'susP'));
+    }
     // Hafif aralık kapağın altından dışarı taşan PARLAYAN ABİS TURKUAZI IŞIK YARIĞI!
     ekle('cekirdek', new THREE.BoxGeometry(vw * 1.03, .14, vd * 1.03).translate(vx, vy + vh * .74, 0));
     // Kemerli ağır kasa kapağı (hafif aralık + zırh şeritleri)
@@ -805,7 +811,7 @@ function govdeKur(hamTip) {
         V(vx + vw * .58, vy + vh * 1.08, s * (vd * .28)),
         V(vx - vw * .58, vy + vh * 1.08, -s * (vd * .28)),
         V(vx - vw * .56, vy + .08, -s * (vd * .56)),
-      ], .11, .035, .28);
+      ], .11, .035, .36);
       for (const g of kZn) ekle('kalip', maden(g, 'celik'));
     }
     ekle('kalip', maden(pahli(.16, .34, .34, .03).translate(vx + vw * .55, vy + vh * .70, 0), 'susP'));
@@ -893,12 +899,16 @@ function govdeKur(hamTip) {
         ), 'celik'));
       }
     };
-    const fS = tip === 'hukumdar' ? 1.08 : .86;
-    // Ortadaki büyük katedral feneri (en arkada, org borularının hemen arkasında parlar!)
-    fenerKoy(xKicUst - 1.15, yKicTepe + .88, 0, fS * 1.18);
-    // İki kanat feneri
+    const fS = tip === 'hukumdar' ? 1.04 : .84;
+    // Ortadaki büyük katedral feneri (org borularının hemen arkasında, sağlam konsol ayaklı!)
+    const fOrtX = xKicUst - 1.22, fOrtY = yKicTepe + .92;
+    fenerKoy(fOrtX, fOrtY, 0, fS * 1.15);
+    ekle('kalip', maden(cubuk(V(xKicUst - .52, yKicTepe + .05, 0), V(fOrtX, fOrtY - .42 * fS, 0), .09, .06, 6), 'celik'));
+    // İki kanat feneri (org borularından temiz ayrık + küpeşteye sağlam konsol çubuğu!)
     for (const s of [-1, 1]) {
-      fenerKoy(xKicUst - .72, yKicTepe + .52, s * (eKic * .88), fS * .92);
+      const fx = xKicUst - .78, fy = yKicTepe + .58, fz = s * (eKic * 1.02);
+      fenerKoy(fx, fy, fz, fS * .90);
+      ekle('kalip', maden(cubuk(V(xKicUst - .25, yKicTepe - .05, s * (eKic * .86)), V(fx, fy - .38 * fS, fz), .075, .05, 6), 'celik'));
     }
 
     // 8e. Dışa asılı ağır demir menteşeli lanetli dümen

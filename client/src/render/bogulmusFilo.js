@@ -17,7 +17,7 @@ export const BOGULMUS_TONLAR = {
     parlama: '#14f0ff',
     cam: '#28f4ff',
     yelken: '#dceef4',
-    yelkenEm: '#1eeeff',
+    yelkenEm: '#38faff',
     bayrak: '#143b4a',
     bayrakEm: '#14d8ec',
   },
@@ -63,59 +63,58 @@ export function bogulmusOnIsitAdim(adimNo) {
 }
 
 // =============================================================================
-// 1. GPU TABANLI ABİS KARGA / AKBABA SÜRÜSÜ (0 CPU YÜKÜ · 1 DRAW CALL)
-// Her kuş yalnızca 4 kıvrık kanat üçgenidir; yörünge, dönüş yatışı ve kanat çırpma
-// tamamen vertex shader'da (uT ile) döner. Koyu gölge çekirdek + abis turkuazı kanat uçları!
+// 1. GPU TABANLI ABİS TURKUAZ KARGA SÜRÜSÜ (0 CPU YÜKÜ · 1 DRAW CALL)
+// Animasyonun ortasındaki kıvrık kanatlı kargalarla BİREBİR aynı şekil & kanat ritmi,
+// ancak parlak turkuaz ruh rengiyle geminin tepesinde döner!
 // =============================================================================
 const KARGA_GEO_CACHE = new Map();
 
 function kargaSuruGeoAl(tip) {
   if (KARGA_GEO_CACHE.has(tip)) return KARGA_GEO_CACHE.get(tip);
   const boss = tip === 'hukumdar';
-  const adet = boss ? 16 : 11;
-  // Her kuş 4 üçgen = 12 köşe (sağ iç/dış kanat + sol iç/dış kanat + kuyruk kama etkisi)
-  const vSay = adet * 12;
-  const pos = new Float32Array(vSay * 3);     // yerel kuş şekli: x = ileri (gaga->kuyruk), z = kanat açıklığı, y = 0
-  const kenar = new Float32Array(vSay * 2);   // x = kanat açıklık oranı (0 gövde..1 kanat ucu), y = ön/arka kenar (1 uç/arka, 0 iç)
-  const yorunge = new Float32Array(vSay * 4); // x = rx, y = rz, z = yBaz, w = hiz
-  const fazlar = new Float32Array(vSay * 3);  // x = faz0, y = kanatHiz, z = boy
+  const adet = boss ? 14 : 10;
+
+  // bogulmusBaskin.js'deki kargalarla birebir aynı 4 üçgen şablonu:
+  // L = 0.72, W1 = 1.15, W2 = 2.25; kanatU: 0 = gövde, 0.5 = dirsek, 1 = uç
+  const L = 0.72, W1 = 1.15, W2 = 2.25;
+  const sablon = [
+    // Sağ iç kanat
+    [ L,         0,         0.0, 0.0],
+    [-L * 0.7,   0,         0.0, 0.0],
+    [ L * 0.25,  W1,        0.5, 1.0],
+    // Sağ dış kanat
+    [ L * 0.25,  W1,        0.5, 1.0],
+    [-L * 0.55,  W1 * 0.65, 0.5, 0.65],
+    [-L * 0.75,  W2,        1.0, 1.0],
+    // Sol iç kanat
+    [ L,         0,         0.0, 0.0],
+    [ L * 0.25, -W1,        0.5, 1.0],
+    [-L * 0.7,   0,         0.0, 0.0],
+    // Sol dış kanat
+    [ L * 0.25, -W1,        0.5, 1.0],
+    [-L * 0.75, -W2,        1.0, 1.0],
+    [-L * 0.55, -W1 * 0.65, 0.5, 0.65],
+  ];
+
+  const vSay = adet * sablon.length;
+  const pos = new Float32Array(vSay * 3);
+  const kenar = new Float32Array(vSay * 2);
+  const yorunge = new Float32Array(vSay * 4);
+  const fazlar = new Float32Array(vSay * 3);
 
   let seed = boss ? 4177 : 8321;
   const rn = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-  // Tek kuş şablonu (4 üçgen, kıvrık avcı akbaba/karga silüeti)
-  // [lx, lz, kanatU, kenarV]
-  const sablon = [
-    // Sağ iç kanat
-    [ 0.68,  0.00, 0.00, 0.25],
-    [-0.58,  0.00, 0.00, 0.45],
-    [ 0.16,  0.92, 0.52, 0.72],
-    // Sağ dış kanat (geriye süpürülmüş keskin akbaba ucu)
-    [ 0.16,  0.92, 0.52, 0.72],
-    [-0.42,  0.54, 0.36, 0.85],
-    [-0.56,  1.88, 1.00, 1.00],
-    // Sol iç kanat
-    [ 0.68,  0.00, 0.00, 0.25],
-    [ 0.16, -0.92, 0.52, 0.72],
-    [-0.58,  0.00, 0.00, 0.45],
-    // Sol dış kanat
-    [ 0.16, -0.92, 0.52, 0.72],
-    [-0.56, -1.88, 1.00, 1.00],
-    [-0.42, -0.54, 0.36, 0.85],
-  ];
-
   let vi = 0;
   for (let b = 0; b < adet; b++) {
-    const halka = b % 4;
-    const rx = (boss ? 9.2 : 7.2) + halka * 2.0 + rn() * 1.8;
-    const rz = (boss ? 5.8 : 4.5) + ((b + 1) % 4) * 1.45 + rn() * 1.4;
-    const yBaz = (boss ? 19.6 : 15.4) + (b % 4) * 2.15 + rn() * 1.9;
-    const yon = b % 3 === 0 ? -1 : 1;
-    const hiz = (0.54 + rn() * 0.28) * yon;
-    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.55;
-    const kanatHiz = 5.8 + rn() * 2.6;
-    // 55° oyun haritası kamerasından direklerin üstünde dolgun ve net okunan karga sürüsü!
-    const boy = (boss ? 1.12 : 0.96) + rn() * 0.36;
+    const halka = b % 3;
+    const rx = (boss ? 10.2 : 8.0) + halka * 2.5 + rn() * 2.0;
+    const rz = (boss ? 7.0 : 5.4) + ((b + 1) % 3) * 1.9 + rn() * 1.5;
+    const yBaz = (boss ? 21.0 : 16.5) + halka * 2.4 + rn() * 2.0;
+    const hiz = (0.34 + rn() * 0.18) * (b % 2 === 0 ? 1 : -1);
+    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.45;
+    const kanatHiz = 5.4 + rn() * 2.4;
+    const boy = (boss ? 0.46 : 0.40) + rn() * (boss ? 0.16 : 0.14);
 
     for (let k = 0; k < sablon.length; k++) {
       const [lx, lz, ku, kv] = sablon[k];
@@ -171,28 +170,20 @@ function kargaSurusuKur(tip, kesmeDuzlemi) {
         float rx = aYorunge.x, rz = aYorunge.y, yBaz = aYorunge.z, hiz = aYorunge.w;
         float faz = aFaz.x, kHiz = aFaz.y, boy = aFaz.z;
 
-        // Elips yörünge + hafif süzülme dalgası (gemi yerel uzayında direk tepelerini sarar!)
+        // bogulmusBaskin.js kargalarıyla birebir aynı yörünge + kanat çırpma ritmi
         float a = faz + uT * hiz;
         float ca = cos(a), sa = sin(a);
-        vec3 merkez = vec3(ca * rx + 0.6, yBaz + sin(a * 2.0 + faz) * 1.15, sa * rz);
+        vec3 merkez = vec3(ca * rx + 0.5, yBaz + sin(uT * 1.4 + faz) * 2.2, sa * rz);
 
-        // Hareket teğeti ve kanat yatışı (dönüşe doğru doğal bank açısı!)
-        vec3 fwd = normalize(vec3(-sa * rx * hiz, cos(a * 2.0 + faz) * 1.15 * hiz, ca * rz * hiz));
-        vec3 up0 = vec3(0.0, 1.0, 0.0);
-        vec3 right = normalize(cross(fwd, up0));
-        vec3 up = normalize(cross(right, fwd));
+        vec3 fwd = normalize(vec3(-sa * sign(hiz), 0.0, ca * sign(hiz)));
+        vec3 right = vec3(-fwd.z, 0.0, fwd.x);
 
-        // Kıvrık kanat çırpma (iç kanat hafif, dış kanat ucu gecikmeli ve geniş)
-        float cirp = sin(uT * kHiz + faz - aKenar.x * 0.72);
-        float kanatY = cirp * (0.24 + 0.76 * aKenar.x) * aKenar.x * boy * 1.25;
-        // Dönüş yönüne doğru yumuşak yatış
-        float bank = -sign(hiz) * 0.28;
-        float cb = cos(bank), sb = sin(bank);
-        vec3 rB = right * cb + up * sb;
-        vec3 uB = up * cb - right * sb;
+        float dirsekY = sin(uT * kHiz + faz) * 0.48 * boy;
+        float ucY = sin(uT * kHiz + faz - 0.55) * 1.05 * boy;
+        float kanatY = (aKenar.x < 0.1) ? 0.0 : (aKenar.x < 0.75 ? dirsekY * aKenar.y : ucY);
 
-        vec3 yerel = merkez + fwd * position.x + rB * position.z + uB * kanatY;
-        vNabiz = 0.74 + 0.26 * sin(uT * 3.1 + faz * 2.0);
+        vec3 yerel = merkez + fwd * position.x + right * position.z + vec3(0.0, kanatY, 0.0);
+        vNabiz = 0.86 + 0.14 * sin(uT * 2.6 + faz * 2.0);
 
         vec4 mvPosition = modelViewMatrix * vec4(yerel, 1.0);
         gl_Position = projectionMatrix * mvPosition;
@@ -206,13 +197,12 @@ function kargaSurusuKur(tip, kesmeDuzlemi) {
       #include <clipping_planes_pars_fragment>
       void main() {
         #include <clipping_planes_fragment>
-        // Koyu abis karga gövdesi + kanat uçlarında ve kenarlarda belirgin biyolüminesan abis turkuazı parlaması!
-        float ucParla = smoothstep(0.24, 0.96, vKenar.x) * (0.54 + 0.46 * vKenar.y);
-        float omurga = (1.0 - smoothstep(0.0, 0.36, vKenar.x)) * 0.28;
-        vec3 koyu = vec3(0.012, 0.040, 0.064);
-        vec3 col = mix(koyu, uRuh * 1.48, clamp(ucParla * 0.95 + omurga, 0.0, 1.0));
-        col += vec3(0.82, 0.99, 1.0) * pow(ucParla, 2.2) * 0.62 * vNabiz;
-        float alfa = clamp((0.92 - vKenar.x * 0.10) * uGuc, 0.0, 0.96);
+        // Siyahımsı karga gövdesi + kanat uçlarında kontrastlı ince turkuaz parıltı!
+        float uc = smoothstep(0.45, 1.0, vKenar.x);
+        vec3 koyu = vec3(0.012, 0.026, 0.040);
+        vec3 col = mix(koyu, uRuh * 1.15, uc * 0.88);
+        col += vec3(0.35, 0.92, 1.0) * pow(uc, 2.2) * 0.30 * vNabiz;
+        float alfa = clamp((0.94 - vKenar.x * 0.06) * uGuc, 0.0, 0.96);
         gl_FragColor = vec4(col, alfa);
       }`
   });
@@ -334,7 +324,7 @@ export function bogulmusGemiYap(tip = 'hukumdar', { kesmeDuzlemi = null } = {}) 
     yelkenArmali: a.mat.yelkenArmali,
     bayrak: a.mat.bayrak,
     hale: haleler.mat,
-    baz: { cam: .92, cekirdek: 1.35, yelkenArmali: .72, bayrak: .34, hale: .32 },
+    baz: { cam: 1.15, cekirdek: 2.35, yelkenArmali: 2.35, bayrak: .34, hale: tip === 'hukumdar' ? .68 : .42 },
   };
 
   function tonUygula(tonAd = 'abis_kabuk') {

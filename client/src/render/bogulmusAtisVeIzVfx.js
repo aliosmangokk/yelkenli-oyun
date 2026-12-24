@@ -287,9 +287,9 @@ export function ruhIziSeritKur(S, renkHex, genislik) {
 // Gemilerin arkasında suya bırakılıp kıvrılarak göğe yükselen Hayalet Ruh Silüetleri (1 InstancedMesh · Zero-GC!)
 export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
   const MAX = 148;
-  // 310m uzak kameradan bile net okunan, kıvrılarak yükselen 3B hayalet ruh silüetleri (çapraz X-şekli)
-  const p1 = new THREE.PlaneGeometry(4.8, 11.6, 2, 8);
-  p1.translate(0, 5.8, 0);
+  // 310m baskın kamerasında geminin ARKASINDA su yüzeyinden alçak yükselen heybetli AAA 3B VFX izi
+  const p1 = new THREE.PlaneGeometry(2.95, 7.2, 2, 8);
+  p1.translate(0, 3.6, 0);
   const p2 = p1.clone();
   p2.rotateY(Math.PI * 0.5);
 
@@ -327,11 +327,11 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
         vUv = uv;
         vOmur = aOmur;
         vFaz = aFaz;
-        // Rüzgârda ve yükselişte yılan gibi kıvrılan hayalet silüeti!
+        // Rüzgârda ve yükselişte ekseni koruyarak kıvrılan keskin hayalet silüeti
         vec3 p = position;
-        float kivr = sin(uv.y * 5.2 - uT * 4.4 + aFaz) * (0.28 + uv.y * 0.95);
+        float kivr = sin(uv.y * 5.2 - uT * 4.4 + aFaz) * (0.20 + uv.y * 0.72);
         p.x += kivr;
-        p.z += cos(uv.y * 4.1 - uT * 3.6 + aFaz * 1.4) * (0.18 + uv.y * 0.65);
+        p.z += cos(uv.y * 4.1 - uT * 3.6 + aFaz * 1.4) * (0.14 + uv.y * 0.50);
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
       }`,
@@ -341,24 +341,33 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
       varying vec2 vUv;
       varying float vOmur;
       varying float vFaz;
-      float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y); }
       void main() {
-        // Üstte yoğunlaşan hayalet baş/omuz formu, altta suya uzanan incelen yırtık duman kuyruğu!
-        float xMerkez = abs(vUv.x - 0.5) * 2.0;
-        float siluetGen = mix(0.28, 0.78, smoothstep(0.0, 0.68, vUv.y)) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
-        float duman = vn(vec2(vUv.x * 4.2 + vFaz, vUv.y * 6.5 - uT * 2.8));
-        float form = 1.0 - smoothstep(siluetGen * 0.25, siluetGen + 0.08, xMerkez + (duman - 0.5) * 0.34);
+        // AAA Sinematik Keskin VFX Ruh İzi: sis/duman YOK — 3 katmanlı yüksek kontrast!
+        float xM = abs(vUv.x - 0.5) * 2.0;
+        // Hafif S-kıvrımlı akış çizgisi
+        float akis = sin(vUv.y * 9.5 - uT * 6.5 + vFaz) * (0.04 + vUv.y * 0.14);
+        float xA = abs((vUv.x - 0.5) * 2.0 - akis);
 
-        // Hayalet üst gövdesinde keskin odak + parlak dış ruh halesi (310m'de kristal netlik!)
-        float basY = exp(-pow((vUv.y - 0.72) / 0.13, 2.0));
-        float basParla = basY * exp(-pow(xMerkez / 0.30, 2.0));
-        float dikFade = smoothstep(0.0, 0.18, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));
-        float omurFade = sin(clamp(vOmur, 0.0, 1.0) * 3.14159) * (1.0 - vOmur * 0.25);
+        // Sivri alev/ruh silueti (altta geniş keskin enerji tabanı, üstte jilet gibi sivrilen uç)
+        float en = mix(0.88, 0.04, pow(vUv.y, 0.68));
+        float dis = 1.0 - smoothstep(en * 0.78, en, xA);
+        // Parlak iç çekirdek + iki yanda ince keskin enerji damarı
+        float cekirdek = 1.0 - smoothstep(0.0, en * 0.34, xA);
+        float damar = exp(-pow((xM - en * 0.58) / 0.11, 2.0)) * (1.0 - smoothstep(0.55, 0.96, vUv.y));
+        // Yukarı doğru koşan keskin ışık nabızları (sinematik hız hissi!)
+        float nabiz = 0.72 + 0.28 * sin(vUv.y * 22.0 - uT * 12.0 + vFaz * 1.3);
+        float kivilcim = step(0.88, fract(sin(floor(vUv.y * 14.0 - uT * 5.0 + vFaz) * 91.7) * 43758.5)) * (1.0 - smoothstep(0.0, 0.22, xA)) * smoothstep(0.35, 0.85, vUv.y);
 
-        vec3 col = mix(uRuh * 1.28, vec3(0.96, 1.0, 1.0), clamp(basParla * 0.94 + duman * 0.34, 0.0, 1.0));
-        float a = clamp(form * dikFade * (0.72 + 0.64 * duman + basParla * 0.66) * omurFade * 0.96, 0.0, 0.98);
-        if (a < 0.008) discard;
+        float dik = smoothstep(0.0, 0.06, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));
+        float omur = sin(clamp(vOmur, 0.0, 1.0) * 3.14159);
+
+        // 3 renkli sinematik kontrast: koyu abis mavi dış -> canlı turkuaz kenar -> akkor beyaz çekirdek
+        vec3 koyuMavi = vec3(0.02, 0.18, 0.28);
+        vec3 col = mix(koyuMavi, uRuh * 1.45, clamp(dis * 0.85 + damar * 0.9, 0.0, 1.0));
+        col = mix(col, vec3(0.94, 1.0, 1.0), clamp(cekirdek * 0.88 + kivilcim * 0.95, 0.0, 1.0));
+
+        float a = clamp((dis * (0.58 + 0.42 * cekirdek) + damar * 0.55 + kivilcim * 0.75) * dik * omur * nabiz, 0.0, 0.98);
+        if (a < 0.015) discard;
         gl_FragColor = vec4(col * a, a);
       }`
   });
@@ -375,7 +384,7 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
   const im = new THREE.InstancedMesh(geo, mat, MAX);
   im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   im.frustumCulled = false;
-  im.renderOrder = 13;
+  im.renderOrder = 5;
   im.count = 0;
   S.add(im);
 
@@ -392,12 +401,15 @@ export function izRuhSiluetleriKur(S, ruhHex = 0x14f0ff) {
     // 3B arkadan abis ruh izi %25 azaltıldı (aynı görsel kalite, daha temiz sarmal okunurluğu!)
     r.omur = 1.35 + Math.random() * 0.60;
     const t0 = Math.max(0, Math.min(0.92, yasOran)) * r.omur;
-    r.vx = -Math.cos(gemiH) * (1.22 + Math.random() * 1.20) + (Math.random() - 0.5) * 1.05;
-    r.vy = 1.98 + Math.random() * 1.65;
-    r.vz = Math.sin(gemiH) * (1.22 + Math.random() * 1.20) + (Math.random() - 0.5) * 1.05;
-    r.x = x + (Math.random() - 0.5) * 2.5 + r.vx * t0;
-    r.y = 0.42 + r.vy * t0 * (1.0 - yasOran * 0.25);
-    r.z = z + (Math.random() - 0.5) * 2.5 + r.vz * t0;
+    const cH = Math.cos(gemiH), sH = Math.sin(gemiH);
+    const yanHiz = (Math.random() - 0.5) * 0.22;
+    const yanOfs = (Math.random() - 0.5) * 0.55;
+    r.vx = -cH * (2.6 + Math.random() * 1.4) + sH * yanHiz;
+    r.vy = 0.45 + Math.random() * 0.55;
+    r.vz = sH * (2.6 + Math.random() * 1.4) + cH * yanHiz;
+    r.x = x + sH * yanOfs + r.vx * t0;
+    r.y = 0.15 + r.vy * t0 * (1.0 - yasOran * 0.25);
+    r.z = z + cH * yanOfs + r.vz * t0;
     r.rotY = Math.random() * Math.PI * 2;
     r.olc = olcek * (0.84 + Math.random() * 0.42);
     r.t = t0;

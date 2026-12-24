@@ -101,48 +101,41 @@ function yelkenDokulariAl() {
     g.closePath();
     g.clip();
 
-    // Ana bez geçişi: koyu ıslak lacivert-petrol kefen (LinearSRGB'de okunur kontrast)
+    // Ana bez geçişi: TAM SİYAH yırtık kefen yelken (ortadaki turkuaz işaret güçlü parlar!)
     const gr = g.createLinearGradient(0, 0, 0, W);
-    gr.addColorStop(0, '#1c313f');
-    gr.addColorStop(.28, '#284152');
-    gr.addColorStop(.68, '#1b2f3c');
-    gr.addColorStop(1, '#0e1d26');
+    gr.addColorStop(0, '#07090c');
+    gr.addColorStop(.32, '#0c1015');
+    gr.addColorStop(.70, '#070a0d');
+    gr.addColorStop(1, '#030406');
     g.fillStyle = gr;
     g.fillRect(0, 0, W, W);
 
-    // İnce dokuma iplikleri ve dikey bez dikiş panelleri
+    // İnce dokuma iplikleri ve dikey bez dikiş panelleri (tam siyahın içinde çok hafif derinlik)
     for (let i = 1; i < 8; i++) {
       const x = (W / 8) * i;
-      g.fillStyle = 'rgba(6, 14, 20, 0.34)'; g.fillRect(x, 0, 3, W);
-      g.fillStyle = 'rgba(130, 180, 198, 0.12)'; g.fillRect(x + 3, 0, 2, W);
+      g.fillStyle = 'rgba(0, 0, 0, 0.55)'; g.fillRect(x, 0, 3, W);
+      g.fillStyle = 'rgba(90, 120, 138, 0.08)'; g.fillRect(x + 3, 0, 2, W);
     }
     for (const y of [W * .32, W * .62]) {
-      g.fillStyle = 'rgba(8, 16, 22, 0.25)'; g.fillRect(0, y, W, 2.5);
+      g.fillStyle = 'rgba(0, 0, 0, 0.45)'; g.fillRect(0, y, W, 2.5);
     }
 
-    // Dikey akan ıslak yosun ve tuz akıntı izleri (ASLA yuvarlak nokta değil — dikey damla şeritleri!)
-    for (let s = 0; s < 160; s++) {
+    // Hafif dikey ıslak akıntı izleri
+    for (let s = 0; s < 110; s++) {
       const sx = rn() * W;
       const sy = rn() * W * .72;
-      const sh = 90 + rn() * 360;
-      const sw = 2 + rn() * 9;
-      const tuzMu = rn() < .42;
+      const sh = 90 + rn() * 340;
+      const sw = 2 + rn() * 8;
       const sg = g.createLinearGradient(sx, sy, sx, sy + sh);
-      if (tuzMu) {
-        sg.addColorStop(0, 'rgba(135, 184, 200, 0)');
-        sg.addColorStop(.25, 'rgba(135, 184, 200, 0.14)');
-        sg.addColorStop(1, 'rgba(95, 142, 158, 0)');
-      } else {
-        sg.addColorStop(0, 'rgba(14, 48, 42, 0)');
-        sg.addColorStop(.30, 'rgba(18, 58, 48, 0.30)');
-        sg.addColorStop(1, 'rgba(10, 32, 28, 0)');
-      }
+      sg.addColorStop(0, 'rgba(65, 110, 128, 0)');
+      sg.addColorStop(.30, 'rgba(65, 110, 128, 0.07)');
+      sg.addColorStop(1, 'rgba(30, 60, 72, 0)');
       g.fillStyle = sg;
       g.fillRect(sx, sy, sw, sh);
     }
 
     // Kenar halat şeridi
-    g.fillStyle = '#0f202a';
+    g.fillStyle = '#040507';
     g.fillRect(0, 0, W, 14);
     g.fillRect(0, 0, 14, W);
     g.fillRect(W - 14, 0, 14, W);
@@ -158,8 +151,8 @@ function yelkenDokulariAl() {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         if (parilti) {
-          ctx.shadowColor = golgeRenk;
-          ctx.shadowBlur = 24;
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
         }
 
         // Alt: Lanetli Keskin Çapa
@@ -213,8 +206,8 @@ function yelkenDokulariAl() {
         ctx.stroke();
         ctx.restore();
       };
-      cizAmblem(g, 'rgba(182, 245, 255, 0.88)', '#2ef4ff', true);
-      cizAmblem(gE, 'rgba(215, 252, 255, 0.92)', '#18e8ff', true);
+      cizAmblem(g, '#52fbff', '#000000', false);
+      cizAmblem(gE, '#d4ffff', '#000000', false);
     }
 
     // 3. Düzensiz top güllesi yırtıkları ve çatlak delikler (destination-out ile şeffaf kesim)
@@ -252,7 +245,7 @@ function yelkenDokulariAl() {
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 16;
     const emMap = new THREE.CanvasTexture(cEm);
-    emMap.anisotropy = 8;
+    emMap.anisotropy = 16;
     return { map, emMap };
   };
 
@@ -276,7 +269,7 @@ const geoYap = (pos, uv, renk, idx) => {
 };
 
 function kefenYelkenAg(ust, alt, boy, derin) {
-  const NU = 30, NV = 14, pos = [], uv = [], renk = [], idx = [];
+  const NU = 18, NV = 10, pos = [], uv = [], renk = [], idx = [];
   for (let j = 0; j <= NV; j++) {
     for (let i = 0; i <= NU; i++) {
       const v = j / NV, u = (i / NU) * 2 - 1, k = Math.abs(u);
@@ -305,7 +298,7 @@ function kefenYelkenAg(ust, alt, boy, derin) {
 }
 
 function boyunaKefenAg(p00, p10, p01, p11, sis, kavis = .06) {
-  const N = 12, pos = [], uv = [], renk = [], idx = [];
+  const N = 8, pos = [], uv = [], renk = [], idx = [];
   for (let j = 0; j <= N; j++) {
     for (let i = 0; i <= N; i++) {
       const u = i / N, v = j / N;
@@ -396,12 +389,12 @@ function armaMalzemelerAl(tip, kesmeDuzlemi) {
   const kumasYap = (doku, parlak = false) => uyg(new THREE.MeshStandardMaterial({
     map: doku.map,
     emissiveMap: doku.emMap,
-    emissive: new THREE.Color(parlak ? '#1eeeff' : '#0b3848'),
-    emissiveIntensity: parlak ? .72 : .16,
-    color: new THREE.Color(parlak ? '#dceef4' : '#c6dce6'),
+    emissive: new THREE.Color(parlak ? '#14f0ff' : '#000000'),
+    emissiveIntensity: parlak ? 2.35 : 0.0,
+    color: new THREE.Color('#ffffff'),
     alphaTest: .42,
-    roughness: .82,
-    metalness: .04,
+    roughness: .88,
+    metalness: .02,
     vertexColors: true,
     side: THREE.DoubleSide,
   }));

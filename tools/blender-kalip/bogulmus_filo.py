@@ -358,8 +358,8 @@ def parcalar():
     lo = bpy.context.view_layer.objects.active
     lo.name = 'kurukafa'
 
-    uygula(lo, 'REMESH', mode='VOXEL', voxel_size=.024)
-    uygula(lo, 'SMOOTH', factor=.45, iterations=2)
+    uygula(lo, 'REMESH', mode='VOXEL', voxel_size=.017)
+    uygula(lo, 'SMOOTH', factor=.38, iterations=2)
     bm = bmesh.new()
     bm.from_mesh(lo.data)
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
@@ -367,7 +367,7 @@ def parcalar():
     bm.free()
 
     mevcut_uc = max(1, sum(len(p.vertices) - 2 for p in lo.data.polygons))
-    uygula(lo, 'DECIMATE', ratio=min(1.0, 260 / mevcut_uc), use_collapse_triangulate=True)
+    uygula(lo, 'DECIMATE', ratio=min(1.0, 1150 / mevcut_uc), use_collapse_triangulate=True)
 
     bpy.ops.object.select_all(action='DESELECT')
     lo.select_set(True)

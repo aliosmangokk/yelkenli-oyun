@@ -66,10 +66,10 @@ export { TONLAR, MUZIK_OFSET, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, 
 // • Oyuncunun anlık yönüne (oyuncu.h) yapışık bağ YOK -> oyuncu dönünce paralel kopya gibi dönmezler!
 // • Çıkışta hızlı atılımla (1.42x) suyu yarıp ~4.2 sn'de pürüzsüzce -%20 ağır avcı hızına (~13.5–15.2 m/sn) otururlar; prangada aniden yavaşlamazlar!
 const FILO_DUZEN = [
-  { ad: 'Dipsiz Hükümdar', alt: 'Sv.9 · Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.42, aci0: -0.78, rBas: 128, rOrbit: 104, rDalga:  8.5, rFrek: 0.22, omega: 0.132, elipsX: 1.07, elipsZ: 0.94, cikisGecikme: 0.0,  rFaz: 0.3 },
-  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  0.84, rBas: 116, rOrbit:  88, rDalga:  7.0, rFrek: 0.30, omega: 0.164, elipsX: 0.95, elipsZ: 1.08, cikisGecikme: 0.24, rFaz: 1.8 },
-  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  2.42, rBas: 132, rOrbit: 112, rDalga:  7.8, rFrek: 0.25, omega: 0.142, elipsX: 1.08, elipsZ: 0.93, cikisGecikme: 0.46, rFaz: 3.4 },
-  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  3.96, rBas: 122, rOrbit:  96, rDalga:  8.8, rFrek: 0.34, omega: 0.154, elipsX: 0.94, elipsZ: 1.06, cikisGecikme: 0.68, rFaz: 5.0 }
+  { ad: 'Abis Laneti', alt: 'Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.42, aci0: -Math.PI * 0.25, rBas: 122, rOrbit: 102, rDalga: 7.5, rFrek: 0.22, omega: 0.132, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.0,  rFaz: 0.3 },
+  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.25, rBas: 122, rOrbit:  92, rDalga: 6.5, rFrek: 0.30, omega: 0.160, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.20, rFaz: 1.8 },
+  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.75, rBas: 122, rOrbit: 106, rDalga: 7.2, rFrek: 0.25, omega: 0.142, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.40, rFaz: 3.4 },
+  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0: -Math.PI * 0.75, rBas: 122, rOrbit:  96, rDalga: 7.8, rFrek: 0.34, omega: 0.152, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.60, rFaz: 5.0 }
 ];
 
 const wrapAci = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -382,7 +382,26 @@ const filo = FILO_DUZEN.map((cfg, idx) => {
 
   const plaka = document.createElement('div');
   plaka.className = 'gemi-plaka ' + (cfg.boss ? 'boss' : 'muhafiz');
-  plaka.innerHTML = `<div class="ad">${cfg.ad}</div>${cfg.boss ? `<div class="alt">${cfg.alt}</div>` : ''}`;
+  if (cfg.boss) {
+    const filigranSvg = `<svg class="amiral-filigran" viewBox="0 0 38 44" fill="none" aria-hidden="true">
+      <path d="M36 4 C28 4 24 10 26 16 C27.5 20.5 22 23 16 20 C9 16.5 11 7 18 7 C22 7 23 11 20 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M35 20 C26 20 20 26 22 33 C23 37 18 39 14 36 C11 33.5 13 30 16 31" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+      <path d="M36 38 C31 38 28 34 30 30 C31.5 27 35 27.5 34.5 30.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M35 12 C24 12 14 14 7 22 C11 22 15 20 18 17" stroke="currentColor" stroke-width="0.95" stroke-linecap="round" opacity="0.88"/>
+      <path d="M12 10 L14 12 L12 14 L10 12 Z" fill="currentColor" opacity="0.9"/>
+      <path d="M36 4 L36 40" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+      <path d="M29 41 L36 41 L36 36" stroke="currentColor" stroke-width="1.0" stroke-linecap="round" opacity="0.85"/>
+    </svg>`;
+    const tacSvg = `<svg class="amiral-tac" viewBox="0 0 28 11" fill="none" aria-hidden="true">
+      <path d="M2 9.5 L4.5 3 L9.5 6.8 L14 1 L18.5 6.8 L23.5 3 L26 9.5 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" fill="rgba(126,244,255,0.16)"/>
+      <circle cx="14" cy="1" r="1.2" fill="currentColor"/>
+      <circle cx="4.5" cy="3" r="0.95" fill="currentColor"/>
+      <circle cx="23.5" cy="3" r="0.95" fill="currentColor"/>
+    </svg>`;
+    plaka.innerHTML = `${filigranSvg}<div class="amiral-ic">${tacSvg}<div class="ad">${cfg.ad}</div></div>${filigranSvg.replace('class="amiral-filigran"', 'class="amiral-filigran sag"')}`;
+  } else {
+    plaka.innerHTML = `<div class="ad">${cfg.ad}</div>`;
+  }
   plaka.style.opacity = '0';
   etiketlerEl.appendChild(plaka);
 
@@ -734,44 +753,171 @@ function darbeSesiCal() {
 }
 
 function _korsanCaat(c, t, guc = 1.0) {
-  // Korsan kancası / ağır demir pranga meşe güverteye saplandığında çıkan keskin "ÇAAT!" darbesi:
-  // 1) 5ms ultra-keskin "ÇAAT!" ahşap yarılma + demir şamarı (yüksek bant geçişli kırılma darbesi)
-  const crackBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.14), c.sampleRate);
-  const cd = crackBuf.getChannelData(0);
-  for (let i = 0; i < cd.length; i++) {
-    const u = i / c.sampleRate;
-    const cat = Math.exp(-u * 68.0) + 0.45 * Math.exp(-Math.pow((u - 0.014) / 0.006, 2)) + 0.30 * Math.exp(-Math.pow((u - 0.032) / 0.008, 2));
-    cd[i] = (Math.random() * 2 - 1) * cat;
-  }
-  const cSrc = c.createBufferSource(); cSrc.buffer = crackBuf;
-  const cBp = c.createBiquadFilter(); cBp.type = 'bandpass';
-  cBp.frequency.setValueAtTime(1950, t); cBp.frequency.exponentialRampToValueAtTime(640, t + 0.11); cBp.Q.value = 1.45;
-  const cGain = c.createGain(); cGain.gain.setValueAtTime(0.95 * guc, t); cGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-  cSrc.connect(cBp); cBp.connect(cGain); cGain.connect(sertDist); cGain.connect(abisReverb);
-  cSrc.start(t); cSrc.stop(t + 0.14);
+  // Sert ve net: kalın meşe gövdeye gömülen demir pranga + keskin kilitlenme şamarı!
+  const sr = c.sampleRate;
 
-  // 2) Kırılan ıslak meşe gövde tok çatırtısı + ağır paslı demir çapa şakırtısı (asla uzay osilatörü yok!)
-  const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.44), c.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) {
-    const u = i / c.sampleRate;
-    const halka = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(u * 58.0)), 4.0);
-    d[i] = (Math.random() * 2 - 1) * (Math.exp(-u * 15.0) + 0.42 * halka * Math.exp(-u * 5.8));
+  // 1) Sert transient demir kanca + meşe şamarı (ilk 35ms, göğse oturan keskin "ÇAK!")
+  const snapBuf = c.createBuffer(1, Math.floor(sr * 0.16), sr);
+  const sd = snapBuf.getChannelData(0);
+  for (let i = 0; i < sd.length; i++) {
+    const u = i / sr;
+    const hit = Math.exp(-u * 55) + 0.65 * Math.exp(-Math.pow((u - 0.012) / 0.004, 2));
+    sd[i] = Math.tanh((Math.random() * 2 - 1) * hit * 2.4);
   }
-  const src = c.createBufferSource(); src.buffer = buf;
-  const bp1 = c.createBiquadFilter(); bp1.type = 'bandpass'; bp1.frequency.setValueAtTime(420, t); bp1.Q.value = 2.0;
-  const bp2 = c.createBiquadFilter(); bp2.type = 'bandpass'; bp2.frequency.setValueAtTime(1280, t); bp2.Q.value = 3.2;
-  const g1 = c.createGain(); g1.gain.setValueAtTime(0.48 * guc, t); g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.40);
-  const g2 = c.createGain(); g2.gain.setValueAtTime(0.30 * guc, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-  src.connect(bp1); bp1.connect(g1); g1.connect(sertDist); g1.connect(abisReverb);
-  src.connect(bp2); bp2.connect(g2); g2.connect(c.destination); g2.connect(abisReverb);
-  src.start(t); src.stop(t + 0.45);
+  const sSrc = c.createBufferSource(); sSrc.buffer = snapBuf;
+  const sBp = c.createBiquadFilter(); sBp.type = 'bandpass';
+  sBp.frequency.setValueAtTime(1450, t); sBp.frequency.exponentialRampToValueAtTime(480, t + 0.12);
+  sBp.Q.value = 0.85;
+  const sG = c.createGain();
+  sG.gain.setValueAtTime(0.95 * guc, t);
+  sG.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  sSrc.connect(sBp); sBp.connect(sG); sG.connect(c.destination); sG.connect(abisReverb);
+  sSrc.start(t); sSrc.stop(t + 0.16);
 
-  // 3) Ağır gemi omurgası tok darbesi (115Hz -> 32Hz)
+  // 2) Kalın ıslak meşe küt darbesi (112Hz -> 28Hz, daha tok ve sert)
+  const thud = c.createOscillator(); thud.type = 'triangle';
+  thud.frequency.setValueAtTime(112, t);
+  thud.frequency.exponentialRampToValueAtTime(28, t + 0.28);
+  const thLp = c.createBiquadFilter(); thLp.type = 'lowpass'; thLp.frequency.setValueAtTime(340, t);
+  const tg = c.createGain();
+  tg.gain.setValueAtTime(0.001, t);
+  tg.gain.linearRampToValueAtTime(0.78 * guc, t + 0.005);
+  tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+  thud.connect(thLp); thLp.connect(tg); tg.connect(c.destination);
+  thud.start(t); thud.stop(t + 0.36);
+
+  // 3) Kısa sert ahşap kıymık + ağır dövme demir halka çarpması
+  const kirikBuf = c.createBuffer(1, Math.floor(sr * 0.32), sr);
+  const kd = kirikBuf.getChannelData(0);
+  const vuruslar = [0, 0.016, 0.044 + Math.random() * 0.018, 0.095 + Math.random() * 0.025, 0.165 + Math.random() * 0.03];
+  for (let i = 0; i < kd.length; i++) {
+    const u = i / sr;
+    let env = 0;
+    for (let k = 0; k < vuruslar.length; k++) {
+      const dt = u - vuruslar[k];
+      if (dt >= 0) env += Math.exp(-dt * (k === 0 ? 52 : 36 + k * 10)) * (k === 0 ? 1.0 : 0.72 - k * 0.10);
+    }
+    kd[i] = Math.tanh((Math.random() * 2 - 1) * env * 1.9);
+  }
+  const kSrc = c.createBufferSource(); kSrc.buffer = kirikBuf;
+  const kBp = c.createBiquadFilter(); kBp.type = 'bandpass';
+  kBp.frequency.setValueAtTime(920, t); kBp.frequency.exponentialRampToValueAtTime(320, t + 0.28);
+  kBp.Q.value = 0.9;
+  const kG = c.createGain();
+  kG.gain.setValueAtTime(0.82 * guc, t);
+  kG.gain.exponentialRampToValueAtTime(0.0001, t + 0.31);
+  kSrc.connect(kBp); kBp.connect(kG); kG.connect(c.destination); kG.connect(abisReverb);
+  kSrc.start(t); kSrc.stop(t + 0.32);
+
+  // 4) Sert demir kilit şakırtısı
+  const znBuf = c.createBuffer(1, Math.floor(sr * 0.30), sr);
+  const zd = znBuf.getChannelData(0);
+  const halkalar = [0.004, 0.034, 0.082, 0.145, 0.215];
+  for (let i = 0; i < zd.length; i++) {
+    const u = i / sr;
+    let env = 0;
+    for (let k = 0; k < halkalar.length; k++) {
+      const dt = u - halkalar[k];
+      if (dt >= 0) env += Math.exp(-dt * 85) * (0.95 - k * 0.12);
+    }
+    zd[i] = (Math.random() * 2 - 1) * Math.min(1.0, env);
+  }
+  const zSrc = c.createBufferSource(); zSrc.buffer = znBuf;
+  const zBp = c.createBiquadFilter(); zBp.type = 'bandpass';
+  zBp.frequency.setValueAtTime(2150, t); zBp.frequency.exponentialRampToValueAtTime(1180, t + 0.26);
+  zBp.Q.value = 2.6;
+  const zG = c.createGain();
+  zG.gain.setValueAtTime(0.46 * guc, t);
+  zG.gain.exponentialRampToValueAtTime(0.0001, t + 0.29);
+  zSrc.connect(zBp); zBp.connect(zG); zG.connect(c.destination); zG.connect(abisReverb);
+  zSrc.start(t); zSrc.stop(t + 0.30);
+}
+
+function govdePatlamaSesiCal(siddet = 1.0) {
+  // Gerçek SERT gemi gövdesi patlaması: göğüs vuran barut infilakı + yoğun keskin meşe çatırdama kaskadı + enkaz!
+  if (!sesAcik) return;
+  const c = sesHazirla(), t = c.currentTime, sr = c.sampleRate;
+  const big = siddet > 0.9;
+  const guc = (sunoAudio ? 0.95 : 1.18) * siddet;
+
+  // 1) Sert barut patlama darbesi (0–0.22sn, boğuk değil tam spektrumlu vurucu transient!)
+  const blastLen = Math.floor(sr * (big ? 1.35 : 0.72));
+  const bBuf = c.createBuffer(1, blastLen, sr);
+  const bd = bBuf.getChannelData(0);
+  for (let i = 0; i < blastLen; i++) {
+    const u = i / sr;
+    const punch = Math.exp(-u * (big ? 4.2 : 6.8));
+    const roar = Math.exp(-u * (big ? 1.9 : 3.4));
+    const crackle = (Math.random() < 0.04 && u < 0.45) ? (Math.random() * 2 - 1) * 1.8 : 0;
+    bd[i] = Math.tanh(((Math.random() * 2 - 1) * (punch * 2.2 + roar * 0.95) + crackle) * 1.45);
+  }
+  const bSrc = c.createBufferSource(); bSrc.buffer = bBuf;
+  const bLp = c.createBiquadFilter(); bLp.type = 'lowpass';
+  bLp.frequency.setValueAtTime(big ? 4200 : 3200, t);
+  bLp.frequency.exponentialRampToValueAtTime(big ? 160 : 220, t + (big ? 1.25 : 0.65));
+  const bGain = c.createGain();
+  bGain.gain.setValueAtTime(1.0 * guc, t);
+  bGain.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 1.34 : 0.71));
+  bSrc.connect(bLp); bLp.connect(bGain); bGain.connect(c.destination); bGain.connect(abisReverb);
+  bSrc.start(t); bSrc.stop(t + (big ? 1.36 : 0.73));
+
+  // 2) Göğüs sarsan hızlı sub-bass patlama vuruşu (94Hz -> 22Hz)
   const sub = c.createOscillator(); sub.type = 'sine';
-  sub.frequency.setValueAtTime(118, t); sub.frequency.exponentialRampToValueAtTime(32, t + 0.34);
-  const sg = c.createGain(); sg.gain.setValueAtTime(0.58 * guc, t); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-  sub.connect(sg); sg.connect(sertDist); sub.start(t); sub.stop(t + 0.40);
+  sub.frequency.setValueAtTime(big ? 96 : 108, t);
+  sub.frequency.exponentialRampToValueAtTime(36, t + 0.16);
+  sub.frequency.exponentialRampToValueAtTime(22, t + (big ? 1.35 : 0.68));
+  const subG = c.createGain();
+  subG.gain.setValueAtTime(0.001, t);
+  subG.gain.linearRampToValueAtTime(0.95 * guc, t + 0.006);
+  subG.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 1.48 : 0.75));
+  sub.connect(subG); subG.connect(c.destination);
+  sub.start(t); sub.stop(t + (big ? 1.52 : 0.78));
+
+  // 3) Yoğun KESKİN ahşap gövde çatırtısı & kırılan direkler (18 adet net orta-üst frekanslı kırılma!)
+  const cAdet = big ? 18 : 8;
+  for (let k = 0; k < cAdet; k++) {
+    const tk = t + (k < 3 ? k * 0.014 : 0.03 + Math.random() * (big ? 0.85 : 0.36));
+    const sure = 0.045 + Math.random() * 0.085;
+    const cb = c.createBuffer(1, Math.floor(sr * sure), sr);
+    const cd = cb.getChannelData(0);
+    for (let i = 0; i < cd.length; i++) {
+      const u = i / sr;
+      cd[i] = Math.tanh((Math.random() * 2 - 1) * Math.exp(-u * (48 + Math.random() * 35)) * 2.2);
+    }
+    const cs = c.createBufferSource(); cs.buffer = cb;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(680 + Math.random() * 2600, tk);
+    bp.Q.value = 1.0 + Math.random() * 1.4;
+    const cg = c.createGain();
+    cg.gain.setValueAtTime((k < 3 ? 0.78 : 0.42 + Math.random() * 0.34) * guc, tk);
+    cg.gain.exponentialRampToValueAtTime(0.0001, tk + sure);
+    cs.connect(bp); bp.connect(cg); cg.connect(c.destination); cg.connect(abisReverb);
+    cs.start(tk); cs.stop(tk + sure + 0.01);
+  }
+
+  // 4) Parçalanan enkazın suya çarpması & yükselen deniz köpüğü
+  if (big) {
+    const suSure = 1.75;
+    const sBuf = c.createBuffer(1, Math.floor(sr * suSure), sr);
+    const sd = sBuf.getChannelData(0);
+    for (let i = 0; i < sd.length; i++) {
+      const u = i / sr;
+      const env = Math.sin(Math.min(1, u / 0.18) * Math.PI * 0.5) * Math.exp(-u * 1.6);
+      sd[i] = (Math.random() * 2 - 1) * env;
+    }
+    const sSrc = c.createBufferSource(); sSrc.buffer = sBuf;
+    const sBp = c.createBiquadFilter(); sBp.type = 'bandpass';
+    sBp.frequency.setValueAtTime(480, t + 0.10);
+    sBp.frequency.exponentialRampToValueAtTime(1400, t + 0.42);
+    sBp.frequency.exponentialRampToValueAtTime(280, t + suSure);
+    sBp.Q.value = 0.7;
+    const sG = c.createGain();
+    sG.gain.setValueAtTime(0.001, t + 0.10);
+    sG.gain.linearRampToValueAtTime(0.54 * guc, t + 0.30);
+    sG.gain.exponentialRampToValueAtTime(0.0001, t + suSure);
+    sSrc.connect(sBp); sBp.connect(sG); sG.connect(c.destination); sG.connect(abisReverb);
+    sSrc.start(t + 0.10); sSrc.stop(t + suSure + 0.12);
+  }
 }
 
 function zincirFirlatSesiCal() {
@@ -1029,15 +1175,15 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   if (bildirimKey !== _sonBildirimKey) {
     _sonBildirimKey = bildirimKey;
     if (bildirimKey === 'cikis') {
-      bildirimMetinEl.innerHTML = '⚓ <span class="vurgu-turkuaz">LANETLİ BOĞULMUŞLAR!</span>';
-      bildirimAltEl.textContent = 'EYVAHHH!';
+      bildirimMetinEl.textContent = 'BOĞULMUŞ FİLO';
+      bildirimAltEl.textContent = 'ABİS LANETİ UYANDI';
       bildirimEl.classList.add('gorunur');
     } else if (bildirimKey === 'kilit') {
-      bildirimMetinEl.innerHTML = '⛓ <span class="vurgu-turkuaz">PRANGALANDIN!</span>';
-      bildirimAltEl.textContent = '';
+      bildirimMetinEl.textContent = 'PRANGALANDIN';
+      bildirimAltEl.textContent = 'KAÇIŞ YOK';
       bildirimEl.classList.add('gorunur');
     } else if (bildirimKey === 'hasat') {
-      bildirimMetinEl.innerHTML = '💀 <span class="vurgu-turkuaz">RUHUN HASAT EDİLDİ</span>';
+      bildirimMetinEl.textContent = 'RUHUN ALINDI';
       bildirimAltEl.textContent = ev.lanetYazisi || ''; // oyunda ceza yok: yazı yalnız önizlemede
       bildirimEl.classList.add('gorunur');
     } else {
@@ -1138,33 +1284,36 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     const izGuc = yuzeyde ? st(T_CIKIS + 1.2 + f.cikisGecikme, T_CIKIS + 3.2 + f.cikisGecikme, T) * (1.0 - st(T_DALIS + 0.5, T_DALIS + 3.8, T)) : 0;
     if (izGuc > 0.01) {
       const cY = Math.cos(fp.h), sY = Math.sin(fp.h);
-      const arkX = gx - cY * 12.6 * f.olcek;
-      const arkZ = gz + sY * 12.6 * f.olcek;
+      const kicBoy = (f.boss ? 13.0 : 10.6) * f.olcek;
+      const arkX = gx - cY * kicBoy;
+      const arkZ = gz + sY * kicBoy;
       if (!anlik && durum.oynuyor) {
-        const ruhHiz = f.boss ? 9.0 : 6.75; // %25 azaltıldı (12 -> 9, 9 -> 6.75)
+        const ruhHiz = f.boss ? 7.8 : 5.8; // AAA sinematik VFX iz ritmi
         f.ruhAkum += dt * ruhHiz;
         while (f.ruhAkum >= 1.0) {
           f.ruhAkum -= 1.0;
-          izRuhlar.birak(arkX, arkZ, fp.h, f.boss ? 1.46 : 1.18, 0.0);
+          izRuhlar.birak(arkX, arkZ, fp.h, f.boss ? 1.90 : 1.48, 0.0);
         }
       } else if (anlik) {
         for (let r = 0; r < 4; r++) {
           const dtGeri = 0.16 + r * 0.28;
           const ptR = filoPozBul(f, Math.max(T_CIKIS, T - dtGeri));
           const cR = Math.cos(ptR.h), sR = Math.sin(ptR.h);
-          izRuhlar.birak(ptR.x - cR * 12.6 * f.olcek, ptR.z + sR * 12.6 * f.olcek, ptR.h, f.boss ? 1.46 : 1.18, 0.08 + r * 0.18);
+          izRuhlar.birak(ptR.x - cR * kicBoy, ptR.z + sR * kicBoy, ptR.h, f.boss ? 1.46 : 1.18, 0.08 + r * 0.18);
         }
       }
     }
 
-    // İsim plakası (Safari 0-reflow GPU translate3d!)
+    // İsim plakası: tüm filo gemi çıktıktan sonra adım adım ~4sn görünüp jenerik gibi söner
     const yG = f.g.kok.position.y;
-    if (gorunur && yG > -4 && haritaModu && !bossKartAcik) {
-      _proj.set(gx, yG + (f.boss ? 25.0 : 20.8) * f.olcek, gz).project(C);
+    const tPlakaBas = T_CIKIS + 2.6 + f.cikisGecikme;
+    const plakaGuc = st(tPlakaBas, tPlakaBas + 1.0, T) * (1.0 - st(tPlakaBas + 5.0, tPlakaBas + 6.2, T));
+    if (gorunur && plakaGuc > 0.01 && haritaModu && !bossKartAcik) {
+      _proj.set(gx, yG + (f.boss ? 34.5 : 29.0) * f.olcek, gz).project(C);
       const px = (_proj.x * 0.5 + 0.5) * window.innerWidth;
       const py = (-_proj.y * 0.5 + 0.5) * window.innerHeight;
       f.plaka.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-100%)`;
-      f.plaka.style.opacity = String(clamp((yG + 4) / 4));
+      f.plaka.style.opacity = String(plakaGuc);
     } else {
       f.plaka.style.opacity = '0';
     }
@@ -1254,7 +1403,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       fx.parla(oyuncuKok, 0.16);
       durum.sarsinti = Math.max(durum.sarsinti, 0.95);
       durum.darbeVinyet = 0.95;
-      darbeSesiCal();
+      govdePatlamaSesiCal(0.58 + sira * 0.12);
     },
     onAnaInfilak: (px, pz) => {
       fx.patlama({ x: px, z: pz }, tGercek, 2.55, 0, 0);
@@ -1262,7 +1411,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       fx.suHalkasi(px, pz, 3.2, 16.0, 0.95, 0.92, 0xffaa44, true, 0.55);
       durum.sarsinti = 1.65;
       durum.darbeVinyet = 1.0;
-      darbeSesiCal();
+      govdePatlamaSesiCal(1.18);
       for (let k = 0; k < 42; k++) {
         const a = Math.random() * 6.28, spd = 6 + Math.random() * 20;
         const c = k < 14 ? 0xff9238 : (k < 28 ? ton.ruhColor : 0x1a1410);
