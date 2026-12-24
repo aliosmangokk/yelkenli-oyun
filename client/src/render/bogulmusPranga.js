@@ -231,7 +231,7 @@ function demirMalzemeYap(ruhHex, { instanced = false, tutmaBolgesi = false } = {
         #endif
         vPrangaWPos = (modelMatrix * _pw).xyz;
         #ifdef USE_INSTANCING_COLOR
-          vPrangaNabiz = clamp((instanceColor.b - instanceColor.r) * 2.4, 0.0, 1.0);
+          vPrangaNabiz = clamp((instanceColor.b - instanceColor.r) * 1.25, 0.0, 1.0);
         #else
           vPrangaNabiz = 0.0;
         #endif
@@ -252,19 +252,20 @@ function demirMalzemeYap(ruhHex, { instanced = false, tutmaBolgesi = false } = {
         float pFres = pow(1.0 - pNdotV, 3.0);
 
         // Islak fırtına göğü ve derin deniz çelik yansıması (uzun zincir gövdesi ağır koyu ıslak demir!)
-        vec3 pGok = mix(vec3(0.46, 0.64, 0.74), vec3(0.16, 0.28, 0.38), smoothstep(0.05, 0.9, pR.y));
-        vec3 pDeniz = mix(vec3(0.08, 0.22, 0.28), vec3(0.02, 0.06, 0.10), smoothstep(-0.04, -0.7, pR.y));
+        vec3 pGok = mix(vec3(0.36, 0.50, 0.60), vec3(0.12, 0.22, 0.30), smoothstep(0.05, 0.9, pR.y));
+        vec3 pDeniz = mix(vec3(0.06, 0.16, 0.22), vec3(0.015, 0.04, 0.07), smoothstep(-0.04, -0.7, pR.y));
         vec3 pCevre = mix(pDeniz, pGok, smoothstep(-0.18, 0.18, pR.y));
 
-        float pSpec1 = pow(max(dot(pR, pL1), 0.0), 28.0) * 0.95 + pow(max(dot(pR, pL1), 0.0), 140.0) * 1.45;
-        float pSpec2 = pow(max(dot(pR, pL2), 0.0), 20.0) * 0.62;
-        outgoingLight += (pCevre * 0.66 + vec3(0.84, 0.93, 1.0) * pSpec1 + uPrangaRuh * pSpec2 * (0.14 + 0.32 * max(vPrangaNabiz, uPrangaTutma))) * metalnessFactor;
+        float pSpec1 = pow(max(dot(pR, pL1), 0.0), 32.0) * 0.72 + pow(max(dot(pR, pL1), 0.0), 140.0) * 1.15;
+        float pSpec2 = pow(max(dot(pR, pL2), 0.0), 22.0) * 0.52;
+        outgoingLight += (pCevre * 0.52 + vec3(0.78, 0.88, 0.96) * pSpec1 + uPrangaRuh * pSpec2 * (0.04 + 0.55 * max(vPrangaNabiz, uPrangaTutma))) * metalnessFactor;
 
-        // Zincirin uzun orta gövdesi koyu demir kalır; YALNIZCA oyuncuyu kavrayan uç + zıpkın/gövde sargısı yoğun abis turkuazı parlar!
-        float lokalParla = max(vPrangaNabiz, uPrangaTutma * (0.58 + 0.42 * uPrangaGerilim));
-        float disRim = (0.045 + 0.045 * uPrangaGerilim) * pFres;
-        float tutmaRim = lokalParla * (0.58 + 0.62 * uPrangaGerilim + 0.65 * uPrangaKilit) * (0.38 + 0.62 * pFres);
-        outgoingLight += uPrangaRuh * (disRim + tutmaRim);
+        // Dış zincir gövdesi ağır koyu ıslak demir kalır; YALNIZCA oyuncuyu tutan kısım güçlü parlak abis turkuazı parlar!
+        float lokalParla = max(vPrangaNabiz, uPrangaTutma * (0.68 + 0.32 * uPrangaGerilim));
+        float disRim = 0.012 * pFres;
+        float tutmaParlak = pow(lokalParla, 1.15) * (1.55 + 1.15 * uPrangaGerilim + 0.95 * uPrangaKilit) * (0.62 + 0.38 * pFres);
+        vec3 icCekirdek = vec3(0.68, 0.98, 1.0) * pow(lokalParla, 2.3) * (0.72 + 0.45 * uPrangaGerilim + 0.55 * uPrangaKilit);
+        outgoingLight += uPrangaRuh * (disRim + tutmaParlak) + icCekirdek;
         #include <opaque_fragment>
       `);
   };
@@ -923,17 +924,16 @@ export function bogulmusPrangaKur(S, oyuncuKok, filo, { ruhHex = '#14f0ff', zama
         _m4.compose(_pos, _q2.multiply(_q1), _sc);
         halkaIM.setMatrixAt(instIdx, _m4);
 
-        // ZİNCİR UÇ PARLAMASI: Zincirin uzun orta gövdesi ağır koyu ıslak demir kalır;
-        // YALNIZCA oyuncuyu kavrayan ilk ~13 halka (zıpkına bitişik tutma bölümü) + loçada çok hafif iz parlar!
-        const tutmaBolge = Math.pow(clamp(1.0 - k / (uUcus < 1.0 ? 8.5 : 13.5), 0, 1), 1.45);
-        const locaUc = k > halkaAdet - 4 ? clamp((k - (halkaAdet - 4)) / 3.5, 0, 1) * 0.24 : 0;
-        const nabizDalga = 0.72 + 0.28 * Math.sin(k * 0.55 - tGercek * (6.0 + gerilim * 6.0) + i * 1.4);
-        const runVurgu = clamp(tutmaBolge * (0.62 + 0.38 * gerilim) * nabizDalga + tutmaBolge * kilitFlas * 0.55 + locaUc, 0, 1.0);
-        const baz = (k & 1) ? 0.78 : 0.70;
+        // ZİNCİR TUTMA BÖLGESİ PARLAMASI: Dış %75 ağır koyu ıslak demir kalır;
+        // YALNIZCA oyuncunun gemisini tutan kısma yakın ilk ~26 halka (~22m) parlak abis turkuazı parlayıp koyu demire söner!
+        const tutmaBolge = Math.pow(clamp(1.0 - k / (uUcus < 1.0 ? 15.0 : 28.0), 0, 1), 1.35);
+        const nabizDalga = 0.80 + 0.20 * Math.sin(k * 0.45 - tGercek * (6.2 + gerilim * 6.0) + i * 1.4);
+        const runVurgu = clamp(tutmaBolge * (0.78 + 0.22 * gerilim) * nabizDalga + tutmaBolge * kilitFlas * 0.45, 0, 1.0);
+        const baz = (k & 1) ? 0.56 : 0.48;
         _col.setRGB(
-          baz * (1.0 - runVurgu * 0.24),
-          baz * 1.04 + runVurgu * 0.28,
-          baz * 1.07 + runVurgu * 0.52
+          baz * (1.0 - runVurgu * 0.55),
+          baz * 1.02 + runVurgu * 0.58,
+          baz * 1.04 + runVurgu * 0.96
         );
         halkaIM.setColorAt(instIdx, _col);
         instIdx++;
