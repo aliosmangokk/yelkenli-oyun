@@ -69,6 +69,8 @@ export function agKur({
   pvpZafer,
   kanDeniziGeldi,
   pvpKayip,
+  bogulmusBasla,
+  bogulmusBitti,
   pvpDuyuru,
   pvpLiderGeldi,
   ficiPatlaGeldi,
@@ -320,6 +322,8 @@ export function agKur({
       r.onMessage('sandik_odul', m => { if (gecerliMi()) sandikOdulGeldi?.(m); });
       r.onMessage('pvp_zafer', m => { if (gecerliMi()) pvpZafer?.(m); });
       r.onMessage('kan_denizi', m => { if (gecerliMi()) kanDeniziGeldi?.(m); });
+      r.onMessage('bogulmus_basla', () => { if (gecerliMi()) bogulmusBasla?.(); });
+      r.onMessage('bogulmus_bitti', () => { if (gecerliMi()) bogulmusBitti?.(); });
       r.onMessage('pvp_kayip', m => { if (gecerliMi()) pvpKayip?.(m); });
       r.onMessage('pvp_duyuru', m => { if (gecerliMi()) pvpDuyuru?.(m); });
       r.onMessage('fici_patla', m => { if (gecerliMi()) ficiPatlaGeldi?.(m); });
@@ -433,6 +437,7 @@ export function agKur({
     zipkinYolla: veri => gonder('zipkin', veri),
     bossCagirYolla: () => gonder('boss_cagir', {}),
     dirilYolla: () => gonder('diril', {}),
+    bogulmusTestYolla: () => gonder('bogulmus_test', {}),
     grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
     grupCevapYolla: (gonderenId, kabul) => gonder('grup_cevap', { gonderenId, kabul: !!kabul }),
     grupAyrilYolla: () => gonder('grup_ayril', {}),

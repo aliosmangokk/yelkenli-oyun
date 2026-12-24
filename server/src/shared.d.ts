@@ -550,3 +550,9 @@ declare module "*shared/refakat.js" {
   export function refakatGemiKur(tip: string, sira: number, sahip: any): any;
   export function refakatAdim(E: any, sahip: any, sira: number, hedefAl: (id: string) => any, dt: number, rnd?: () => number, tehditAl?: () => string): { atis: any[]; hedefId: string } | null;
 }
+
+declare module "*shared/bogulmus.js" {
+  export const BOGULMUS_BASKIN: { yalnizSn: number; gorusM: number; kilitSn: number; bitisSn: number };
+  export function baskinAlaniUygunMu(x: number, z: number): boolean;
+  export function yalnizlikAdim(s: any, dt: number, oyuncuGordu: boolean): boolean;
+}

@@ -394,5 +394,5 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     hemi.groundColor.copy(_hemiA0).lerp(_hemiA1, e);
     S.background = k > 0.001 ? _arka.copy(SIS).lerp(_arka1, e) : SIS;
   }
-  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla };
+  return { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla, gunes, hemi };
 }

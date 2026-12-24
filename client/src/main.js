@@ -80,6 +80,8 @@ import {
 } from '../../shared/haritaCanlilik.js';
 import './v2Arayuz.css';
 import { batisEkraniKur } from './batisEkrani.js';
+import { bogulmusOyunKur } from './bogulmusOyun.js';
+import { yalnizlikAdim } from '../../shared/bogulmus.js';
 
 // ---- kurulum ----
 const hud = document.getElementById('hud');
@@ -116,7 +118,7 @@ let spaceSaldiriAktif = false, otoYaklasimAktif = false;
 const ses = sesKur();
 kkSesBagla(ses);
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
-const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
+const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla, gunes, hemi } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 R.localClippingEnabled = true;
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
 const buzEtki = buzEtkiKur(document.getElementById('oyuncu-can-hud'));
@@ -237,6 +239,20 @@ const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic });
+// Boğulmuş Filo: uzun süre yalnız kalan kaptanı avlayan baskın (kayıp yok)
+const bogulmus = bogulmusOyunKur({
+  S, C, fx, gunes, hemi, oyuncuKok: ana.grup, oyuncu, ses, sarsit,
+  harita: () => aktifHaritaId, bat: () => bogulmusBatir()
+});
+function bogulmusBatir() {
+  if (oyuncu.hp <= 0) return;
+  oyuncu.hp = 0; oyuncu.dead = 0; oyuncu.sh = 0; oyuncu.yanmaSure = 0; oyuncu.yavasSure = 0; oyuncu.tamir = 0;
+  oncekiOyuncuCanli = false; // kayıp yok: güverte, sikke ve sefer cezası işlenmez
+  topluSifaTemizle();
+  hedef = null; isaretP = null; isaretDusman = null; spaceSaldiriKapat();
+  ses.batma(1);
+  ganimetBildir('☠ Boğulmuş Filo gemini abise çekti. Kayıp yok.', '#8cf2ff');
+}
 let T = 0, fr = 0, mhSonT = -1;
 let kaplamaNo = 0, bildirim = '', bildirimSure = 0;
 kaplamaUygula(KAPLAMALAR[0]);
@@ -2353,6 +2369,8 @@ const agOlaylar = {
       etiket: 'Günlük Görev Ödülü'
     });
   },
+  bogulmusBasla() { bogulmus.basla(); },
+  bogulmusBitti() { bogulmus.batti(); },
   pvpKayip(m) {
     if (m?.kanunsuzTemizlendi && profil.veri.kanunsuzBitisMs) {
       profil.veri.kanunsuzBitisMs = 0;
@@ -2426,6 +2444,7 @@ const agOlaylar = {
       durumSimdiYolla();
     } else {
       sunucuBen.hazir = false;
+      bogulmus.iptal();
       benimGrupId = '';
       pvpLiderId = '';
       benimPvpSeri = 0;
@@ -3556,6 +3575,13 @@ document.getElementById('adm-boss')?.addEventListener('click', () => {
   ganimetBildir('⚙ Admin: Dev Amiral Kalyonu (Boss) çağrıldı!', '#ff9642');
 });
 // Admin: Amaterasu'yu doğrudan aktif et (Map 3 · Santorini bossu; tutulma sinematiği ve boss müziğiyle gelir)
+document.getElementById('adm-bogulmus')?.addEventListener('click', () => {
+  adminPanel?.classList.remove('acik');
+  if (bogulmus.aktif) return;
+  if (limanda(oyuncu.x, oyuncu.z)) { ganimetBildir('⚙ Admin: Baskın için önce limandan açığa çık.', '#ffe07a'); return; }
+  if (ag.bagli) ag.bogulmusTestYolla();
+  else bogulmus.basla();
+});
 document.getElementById('adm-amaterasu')?.addEventListener('click', () => {
   if (aktifHaritaId !== 'map3') { ganimetBildir('☀️ Amaterasu yalnız Map 1\'de (Santorini) çağrılabilir.', '#ffb070'); return; }
   if (ag.bagli) { ag.bossCagirYolla(); return; }
@@ -4593,7 +4619,7 @@ function hedefKilitle(p, sessiz = false) {
 
 const girdi = girdiKur(cv, C, {
   hedef: p => {
-    if (oyuncu.hp <= 0) return 'iptal';
+    if (oyuncu.hp <= 0 || bogulmus.kilitli) return 'iptal';
     const vurulan = fareAltindakiDusman(p);
     if (vurulan) {
       if (v2SpaceAktifMi()) {
@@ -5537,6 +5563,12 @@ function adim(dt) {
   const _pt0 = performance.now();
   T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
+  if (!ag?.bagli && !bogulmus.aktif && yalnizlikAdim(oyuncu, dt, false)) bogulmus.basla();
+  if (bogulmus.kilitli && oyuncu.hp > 0) { // prangalar kapandı: gemi yerinde
+    if (hedef && ag?.bagli) ag.rotaDurYolla();
+    hedef = null; otoSaldiriHedef = null; oyuncu.v = 0;
+    if (spaceSaldiriAktif) spaceSaldiriKapat();
+  }
 
   // LoL tarzı düşman üstü hitmarker imleci (Zero-GC)
   const yeniUst = oyuncu.hp > 0 && !env.acik && !tersane.acik && !skiller.acik ? fareAltindakiDusman(fare) : null;
@@ -6500,7 +6532,9 @@ function adim(dt) {
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
   const binmeYakin = binmeAni ? 1 - .5 * binmeAni.guncelle(dt) : 1;
-  kameraTakip(oyuncu.x, oyuncu.z, yakinlik * kameraCarpani() * binmeYakin, dt, 0, 0, kamVx, kamVz);
+  kameraTakip(oyuncu.x, oyuncu.z, bogulmus.kameraGorus(yakinlik * kameraCarpani() * binmeYakin), dt, 0, 0, kamVx, kamVz);
+  bogulmus.kare(dt, T, !!ag?.bagli);
+  if (bogulmus.T > 38) { oyuncuG.halka.visible = false; oyuncuG.can.s.visible = false; }
   const _ptHud0 = performance.now();
   _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);

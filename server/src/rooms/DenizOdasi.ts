@@ -4,6 +4,7 @@ import {
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
   dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
+import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
@@ -712,6 +713,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy || !veri || oy.s.hp <= 0) return;
       this.zipkinIsle(oy, veri);
+    });
+
+    // Admin testi: baskını beklemeden yalnız isteyen kaptanın üstüne çağırır
+    this.onMessage('bogulmus_test', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (oy && oy.s.hp > 0 && !(oy.s as any).baskinda) this.bogulmusBaslat(oy);
     });
 
     this.onMessage('boss_cagir', (client) => {
@@ -3758,6 +3765,33 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
 
   // ---- 20 Hz Sunucu-Yetkili Simülasyon Adımı ----
+  private bogulmusBaslat(oy: OyuncuSim) {
+    const s = oy.s as any;
+    s.baskinda = true; s.baskinT = 0; s.yalnizSn = 0;
+    oy.client.send('bogulmus_basla', {});
+  }
+
+  // Yalnız kalan kaptan avlanır: 25.4 sn'de kilitlenir, 46 sn'de batar (kayıp yok)
+  private bogulmusAdim(oy: OyuncuSim, dt: number) {
+    const s = oy.s as any;
+    if (!s.baskinda) {
+      let gordu = false;
+      for (const o of this.oyuncuSim.values()) {
+        if (o !== oy && o.s.hp > 0 && Math.hypot(o.s.x - s.x, o.s.z - s.z) < BOGULMUS_BASKIN.gorusM) { gordu = true; break; }
+      }
+      if (yalnizlikAdim(s, dt, gordu)) this.bogulmusBaslat(oy);
+      return;
+    }
+    if (s.hp <= 0 || (s.baskinT < BOGULMUS_BASKIN.kilitSn && limanda(s.x, s.z))) { s.baskinda = false; return; }
+    s.baskinT += dt;
+    if (s.baskinT >= BOGULMUS_BASKIN.kilitSn) { oy.hedef = null; s.v = 0; }
+    if (s.baskinT >= BOGULMUS_BASKIN.bitisSn) {
+      s.baskinda = false;
+      s.hp = 0; s.dead = 0; s.sh = 0; s.tamir = 0; s.yanmaSure = 0; s.yavasSure = 0;
+      oy.client.send('bogulmus_bitti', {});
+    }
+  }
+
   private adim(dt: number) {
     if (this.oyuncuSim.size === 0) return;
     simHaritaSec(this.haritaId);
@@ -3792,6 +3826,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (oy.hedef && Math.hypot(oy.hedef.x - s.x, oy.hedef.z - s.z) < 6) {
           oy.hedef = null;
         }
+        this.bogulmusAdim(oy, dt);
+        if (s.hp <= 0) continue;
         oyuncuSur(s, oy.hedef, dt);
         const simdiLimanda = this.oyuncuLimanKorumadaMi(oy);
         if (simdiLimanda) {

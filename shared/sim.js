@@ -1129,7 +1129,7 @@ export function vurusKutusuTest(s, px, pz) {
 // Gemiye / canavara isabet: 0 = ıska, 1 = hasar, 2 = kalkan sönümledi (%65 veya Kusursuz Siper %85!).
 // yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez.
 export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true, kaynakId = null, moralSavunmaCeza = 0) {
-  if (!vurusKutusuTest(s, px, pz)) return 0;
+  if (s.baskinda || !vurusKutusuTest(s, px, pz)) return 0; // Boğulmuş Filo baskınındaki gemiye başkası dokunamaz
   {
     s.sonHasarSure = 0;
     s.tamir = 0; s.tamirTik = 0;
@@ -1681,7 +1681,7 @@ export function oyuncuOlumAdim(p, dt) {
 
 // Doğrudan ek hasar (kritik atış / zıpkın / barut fıçısı). Gemi batarsa true döner.
 export function hasarVer(s, miktar) {
-  if (s.hp <= 0) return false;
+  if (s.hp <= 0 || s.baskinda) return false;
   if (miktar > 0) { s.tamir = 0; s.tamirTik = 0; }
   s.hp = Math.max(0, s.hp - miktar);
   if (s.hp === 0) { s.dead = 0; s.sh = 0; s.tamir = 0; s.tamirTik = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
