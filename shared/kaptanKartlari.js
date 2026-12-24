@@ -238,7 +238,7 @@ export const KAPTAN_MUHUR_YUVA = 3;
 export const KAPTAN_MUHUR_TANIM = [
   { no: 1, ad: 'Açılış Mührü',    yer: 'Santorini',            rehber: 'Aurelia Marina',   acik: true },
   { no: 2, ad: 'Kuzey Mührü',     yer: 'Donmuş Kuzey',         rehber: 'Magnus Eisenbart', acik: false },
-  { no: 3, ad: 'Amazon Mührü',    yer: 'Unutulmuşların Adası', rehber: 'Amiral Rodrigo',   acik: false }
+  { no: 3, ad: 'Unutulmuşlar Mührü', yer: 'Unutulmuşların Adası', rehber: 'Amiral Rodrigo',   acik: false }
 ];
 export function kaptanMuhurStat(muhurler) {
   return statTopla(...(muhurler || []).slice(0, KAPTAN_MUHUR_YUVA).filter(Boolean).map(id => kartBul(id)?.stat));

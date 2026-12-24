@@ -9,5 +9,5 @@
 ## Kodla doğrulanmış (`HARITALAR.map3`)
 - 6 ada: 0 Demir Taç Başkenti `[-10,-370]` (287m) · 1 İkiz Zirve · 2 Kara Falez `[-385,-35]` · 3 Zümrüt Kemer Koyu · 4 Rüzgârlı Yel Değirmeni · 5 Güney Fener Kalesi.
 - Liman başlangıç `(5, -255)`, güvenli `(5, -250) r: 72`, `limanKoruma: true`, `doygunluk: 1.12`, `buzGecidi: null`.
-- Durum: "3. Durak — Yakında"; `gecerliHaritaId` henüz `map3`'e izin vermez.
+- Durum: `map3` artık oyunun başlangıç haritası **Santorini**'dir (bkz. 10); bu paketteki Demir Taç bilgileri eski tasarımdır, sayıları `shared/haritalar.js`'ten doğrula.
 - Ada maskesi: `shared/adaMaskeleri.js` `HAM_MASKELER`.

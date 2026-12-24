@@ -7,7 +7,7 @@ export const HARITA_GIRIS_SV = {
   map3: 1,
   map2: 1,
   map1: 6,
-  cam: 1,
+  cam: 10,
   ruh: 1 // bilerek herkese açık, kilit konmaz
 };
 
@@ -53,6 +53,14 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
       };
     }
     return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
+  }
+  if (id === 'cam' && (!kuzeyAcik || sv < gerekSv)) {
+    return {
+      acik: false,
+      sebep: `Niflheim Fiyordu son duraktır: Donmuş Kuzey açık olmalı ve ${gerekSv}. Seviyeye ulaşmalısın (Şu an: Sv.${sv}).`,
+      kisa: kuzeyAcik ? `Sv.${gerekSv} Gerek` : `Kuzey + Sv.${gerekSv}`,
+      gerekSv
+    };
   }
   return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
 }

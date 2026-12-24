@@ -27,4 +27,5 @@
 ## Ekonomi (kod)
 - Para birimleri: **Altın**, **İnci**, ayrıca Kral Katili Sikkesi (73). Gülle 2, barut 3 altın (`AYAR`).
 - Güverte: Ahşap 4.500 Altın, İnci 120 İnci. Filo kurma 30.000 Altın (70). Yetenek sıfırlama 250 Altın (Sv.8 sonrası).
+- Altın gemi basamakları: Savaş Kalyonu 12.000, Buzkıran 26.000 altın (`shared/ekipman.js`, `shared/kuzeyIcerik.js`).
 - NPC batınca ekipman düşme olasılığı `AYAR.yelkenDusmeSansi = .35`; ödül çarpanları aile kademesi × rütbe `odulCarpan` (40); kaptan özelliği `altinYuzde`, `inciXpYuzde` (25); yetenek `altinCarpan 1.05`, IV-4 `aileInciEk`.

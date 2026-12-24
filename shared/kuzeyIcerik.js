@@ -8,7 +8,7 @@ export { KUZEY_BOYA_BUZUL, KUZEY_BOYA_HAYALET, KUZEY_FILO_AILE, DONMUS_FILO_REF,
 // Map 2'ye özgü görev şablonları (ileride kolayca genişletilebilir)
 export const KUZEY_GOREV_SABLON = [
   { id: 'kuzey_devriye',  tip: 'kuzey_batir', ad: '5 Kuzey Buzul Devriyesi Batır', hedef: 5, altin: 2800, xp: 900, inci: 18 },
-  { id: 'kuzey_tipi',     tip: 'tipi_hayatta',ad: 'Tipi Fırtınasında Hayatta Kal', hedef: 1, altin: 2600, xp: 800, inci: 16 },
+  { id: 'kuzey_tipi',     tip: 'tipi_hayatta',ad: 'Tipi Fırtınasında Hayatta Kal', hedef: 1, altin: 3000, xp: 950, inci: 20 },
   { id: 'kuzey_hayalet',  tip: 'kuzey_muhafiz', ad: '3 Fiyort Muhafızı Batır',   hedef: 3, altin: 4400, xp: 1250, inci: 36 },
   { id: 'kuzey_buz_taci', tip: 'buz_taci',    ad: 'Buz Tacı\'nı Ele Geçir (Her Gece 00:00)', hedef: 1, altin: 6200, xp: 1650, inci: 45 }
 ];
@@ -64,7 +64,7 @@ export const KUZEY_OZEL_GEMILER = [
     sinif: 'Kuzey Tersanesi · Zırhlı Fırkateyn',
     gerekSv: 1,
     para: 'altin',
-    fiyat: 9500,
+    fiyat: 26000,
     maxHp: 1320,
     zirh: 8,
     olcek: 1.18,

@@ -32,7 +32,7 @@ export const SANTORINI_FILO_AILE = {
   kademeler: [
     {
       kademe: 1, sv: 2, ad: 'Beyaz Filo Gözcüsü', rol: 'gozcu', tip: 'normal',
-      maxHp: 120, zirh: 0, bazHasar: 14, olcek: 0.95, altin: 320, xp: 85, inci: 0, inciKademe: 'yok', gulleIkmal: 14, muhimmat: 'demir',
+      maxHp: 90, zirh: 0, bazHasar: 14, olcek: 0.95, altin: 320, xp: 85, inci: 0, inciKademe: 'yok', gulleIkmal: 14, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.10 },
       armaDna: { govdeTip: 'firtina_avcisi', direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'flama', yelkenOlcek: 1.02, kavis: 1.05 }

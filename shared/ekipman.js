@@ -192,7 +192,7 @@ export const GEMI_MODELLERI = [
   },
   {
     id: 'kalyon', ad: 'Savaş Kalyonu', sinif: 'Altın Savaş Kalyonu', gerekSv: 1,
-    para: 'altin', fiyat: 30000, maxHp: 950, zirh: 5, olcek: 1.12, govdeUzunluk: 1.06,
+    para: 'altin', fiyat: 12000, maxHp: 950, zirh: 5, olcek: 1.12, govdeUzunluk: 1.06,
     solKap: 6, sagKap: 6, onKap: 3, toplamKap: 15,
     hizEk: 7, donusEk: 9, hasarC: 1.00, menzilEk: 2,
     renkKod: '#f2ca70', kaliteSinif: 3,
@@ -424,7 +424,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Yalnız Filo Kaçakçısı\'ndan (10+ Gün Ada Hakimiyeti) açılan lider filo sancak gemisi: 3 katlı zırhlı batarya, çelik kurukafa mahmuz, armalı kalkan, vitraylı kubbeli köşk ve 3×3 imparator armalı yelkenler · 2.250 Can · 12 Zırh · 35 Top (14+14+7) · +%10 Hız · +7m Menzil.'
   },
   {
-    id: 'celik_ruzgar', ad: 'Yacumama', sinif: 'Özel Gemi · Amazon', koleksiyon: true, sabitGovde: true, amazonOzel: true, gerekSv: 1,
+    id: 'celik_ruzgar', ad: 'Yacumama', sinif: 'Özel Gemi · Unutulmuşlar', koleksiyon: true, sabitGovde: true, amazonOzel: true, gerekSv: 1,
     para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
     solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
@@ -435,7 +435,7 @@ export const GEMI_MODELLERI = [
     },
     armaDna: { celikRuzgar: 'kizil:yesim', kat: 3, yelkenOlcek: 1.77, govdeUzunluk: 1.24 },
     dnaOzet: 'Gövdeyi Saran Yeşim Tüylü Yılan · Obsidyen Siyahı Ahşap · Sarmal Kuyruklu Kıç · 3 Direk Yeşim Kanat Yelken',
-    aciklama: 'Deniz onu değil, o denizi doğurdu. Suların Anası deri değiştirdi; bu gemi o deriden uyandı. Dümenine geç, sular önünde eğilsin! · Yalnız Amazon\'da, Başkent Tersanesi\'nde satılır.'
+    aciklama: 'Deniz onu değil, o denizi doğurdu. Suların Anası deri değiştirdi; bu gemi o deriden uyandı. Dümenine geç, sular önünde eğilsin! · Yalnız Unutulmuşların Adası\'nda, Başkent Tersanesi\'nde satılır.'
   },
   {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Gemi · Santorini', koleksiyon: true, santoriniOzel: true, gerekSv: 1,

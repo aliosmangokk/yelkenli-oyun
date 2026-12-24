@@ -200,7 +200,7 @@ export const TICARET_TEKLIFLERI = {
     ]
   },
   ruh: {
-    durakNo: 4, baslik: 'Ruh Koyu Kervan Loncası', kaynakAd: 'Ruh Koyu',
+    durakNo: 0, baslik: 'Ruh Koyu Kervan Loncası', kaynakAd: 'Ruh Koyu',
     teklifler: [
       { id: 'r_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kutsal Ruh Özü',       hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.26, itibar: 12 },
       { id: 'r_lanet',   ikon: 'u_lanet',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Abis Feneri Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.28, itibar: 14 },

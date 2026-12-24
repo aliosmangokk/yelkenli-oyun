@@ -41,5 +41,6 @@
 - Map 1'de artık **2 aile** var: `MAP1_AILELERI = [LOTUS, KIZILBAS]`. Uzak Doğu tanımı (`uzakDogu.js`) duruyor ama haritada değil.
 - `MAX_AILE_NPC = 9` (V1: 6), `MAX_TOPLAM_NPC = 18`.
 - Ada konumları değişti (kod `map1`): Lotus adası `adaIdx 2` `[-345, -45]`, liman ağzı `(-262, 15)`, `takipMaxR 245`; Kızılbaş `adaIdx 7` `[296, 259]`, liman ağzı `(247, 210)`, `takipMaxR 235`.
-- Kızılbaş kademeleri: SV.4 Kızılbaş Akıncısı (300 can, 14 hasar, zırh 4, ölçek 1.04) → SV.5 Kara Kan Zırhlısı (460, 18, 7, 1.20) → SV.7 Kara Kanlı Sancakbeyi (680, 24, 9, 1.38). Lotus kademeleri V1 ile aynı (zırh 0/2/4/6).
+- **Güncel basamaklar (2026-12-25, durak sırasına göre):** Santorini gözcüsü Sv.2, 90 can. Lotus Sv.7/8/8/10 → 440/520/620/900 can. Kızılbaş Sv.8/9/10 → 560/720/1.050 can. Niflheim Sis Devriyesi Sv.10, 1.100 can; Niflheim Muhafızı Sv.11, 1.450 can (`shared/npcHarita.js`). Yukarıdaki V1 sayıları eskidir; hasar, zırh ve ödül `shared/npc/*.js` içindedir.
+- Santorini'de gözcü ve fırkateynler yalnız vurulunca (ya da çarpılınca) karşılık verir (`savunmaModu`); dış sulardaki Kalyonlar (kademe 3) 118 m içine giren gemiye kendiliğinden ateş açar.
 - Sancak gemileri Kuzey Haritası parçası düşürür (`HARITA_PARCALARI`, bkz. 10).

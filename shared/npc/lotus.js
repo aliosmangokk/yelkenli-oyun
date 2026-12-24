@@ -49,8 +49,8 @@ export const LOTUS = {
   boya: KARA_LOTUS_GRI,
   kademeler: [
     {
-      kademe: 1, sv: 2, ad: 'Kül Lotusu Gözcüsü', rol: 'gozcu', tip: 'korsan',
-      maxHp: 130, zirh: 0, bazHasar: 17, olcek: 1.40, altin: 220, xp: 65, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
+      kademe: 1, sv: 7, ad: 'Kül Lotusu Gözcüsü', rol: 'gozcu', tip: 'korsan',
+      maxHp: 440, zirh: 5, bazHasar: 46, olcek: 1.40, altin: 1100, xp: 290, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.16 },
       armaDna: {
@@ -60,8 +60,8 @@ export const LOTUS = {
       }
     },
     {
-      kademe: 2, sv: 3, ad: 'Kor Lotus Akıncısı', rol: 'akinci', tip: 'korsan',
-      maxHp: 220, zirh: 2, bazHasar: 25, olcek: 1.10, altin: 450, xp: 120, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
+      kademe: 2, sv: 8, ad: 'Kor Lotus Akıncısı', rol: 'akinci', tip: 'korsan',
+      maxHp: 520, zirh: 6, bazHasar: 50, olcek: 1.10, altin: 1400, xp: 330, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.10 },
       armaDna: {
@@ -71,8 +71,8 @@ export const LOTUS = {
       }
     },
     {
-      kademe: 3, sv: 4, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
-      maxHp: 300, zirh: 4, bazHasar: 33, olcek: 1.44, altin: 900, xp: 180, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      kademe: 3, sv: 8, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
+      maxHp: 620, zirh: 7, bazHasar: 56, olcek: 1.44, altin: 1800, xp: 420, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.04 },
       armaDna: {
@@ -82,8 +82,8 @@ export const LOTUS = {
       }
     },
     {
-      kademe: 4, sv: 6, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
-      maxHp: 460, zirh: 6, bazHasar: 44, olcek: 1.52, altin: 2150, xp: 300, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      kademe: 4, sv: 10, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
+      maxHp: 900, zirh: 9, bazHasar: 72, olcek: 1.52, altin: 3600, xp: 700, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.03 },
       armaDna: {

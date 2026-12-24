@@ -4,7 +4,7 @@
 ## Kod haritası
 | Yer | Ne |
 |---|---|
-| `client/src/gorevVerici.js` → `gorevVericiKur` | Görev verici: Map 1 **Amiral Rodrigo de Solis**, Map 2 **Magnus Eisenbart** |
+| `client/src/gorevVerici.js` → `gorevVericiKur` | Görev verici: Santorini **Aurelia Marina**, Kuzey **Magnus Eisenbart**, Unutulmuşların Adası **Amiral Rodrigo de Solis** |
 | `shared/map1Gorevler.js` → `MAP1_GOREV_SABLON`, `MAP1_GOREV_VERICI` | Map 1 görevleri |
 | `shared/kuzeyIcerik.js` → `KUZEY_GOREV_SABLON`, `KUZEY_GOREV_VERICI` | Map 2 görevleri |
 | `client/src/egitim.js` → `egitimKur` | Rodrigo de Solis ile sıfırdan yeni oyuncu eğitimi + SVG ok rehberi. **Şimdilik kapalı** (2026-12-13): `main.js` → `EGITIM_ACIK = false`; yemin seçimi yine açılır |

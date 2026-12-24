@@ -1042,13 +1042,16 @@ export class DenizOdasi extends Room<DenizDurumu> {
     // Aynı noktada üst üste binmeyi önlemek için liman içinde ufak doğal dağılım
     const aci = (this.oyuncuSim.size * 2.1) % 6.283;
     const r = this.oyuncuSim.size === 0 ? 0 : 4.2;
-    const sx = LIMAN.baslangic.x + Math.cos(aci) * r;
-    const sz = LIMAN.baslangic.z + Math.sin(aci) * r;
+    // Yükle ya da savaşın içinden geçitten gelen gemi limanda değil geçidin önünde, kalan canıyla belirir
+    const gecitGiris = options?.gecittenGir ? HARITALAR[this.haritaId]?.gecitGiris : null;
+    const dogus = gecitGiris || LIMAN.baslangic;
+    const sx = dogus.x + Math.cos(aci) * r;
+    const sz = dogus.z + Math.sin(aci) * r;
 
     const s = yeniGemi({
       x: sx,
       z: sz,
-      h: LIMAN.baslangic.h,
+      h: dogus.h,
       maxHp: model.maxHp,
       hp: model.maxHp,
       zirh: model.zirh || 0,
@@ -1102,7 +1105,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     s.guverteHizEk = ilkGuv.hizYuzde;
     s.guverteHasarEngel = ilkGuv.hasarEngel;
     s.maxHp = Math.round((model.maxHp + (s.sk.maxHpEk || 0)) * (1 + ((s.sk.maxHpYuzde || 0) + ilkGuv.hpYuzde + (s.oz.hpYuzde || 0)) / 100));
-    s.hp = s.maxHp;
+    s.hp = gecitGiris ? Math.max(1, Math.round(s.maxHp * clamp(Number(options?.hpOran) || 1, 0.01, 1))) : s.maxHp;
     s.barutAktif = !!options?.barutAktif;
     schema.maxHp = s.maxHp;
     schema.muhur = s.sk.muhur || '';
@@ -1149,7 +1152,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       sohbetHazir: false,
       sohbetZamanlar: [],
       geriBildirimZamanlar: [],
-      limanIcinde: !schema.kanunsuz,
+      limanIcinde: !schema.kanunsuz && !gecitGiris,
       korumaSure: 8,
       sonKesilenler: new Map<string, number[]>(),
       hedef: null,
@@ -3873,7 +3876,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             oy.otoSaldiri.aktif = false;
             s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0; s.yanmaKaynakId = '';
             this.mermiVeYanmaTemizle('oyuncu', oy.id);
-            this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(s.x), z: r2(s.z) }, [oy.id]);
+            this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: katilNpc?.tanim.ad, katilSv: katilNpc?.tanim.sv, x: r2(s.x), z: r2(s.z) }, [oy.id]);
             if (katilNpc && katilNpc.s.hp > 0) this.npcZaferIsle(katilNpc, oy.ad, true);
           }
         }
@@ -4264,7 +4267,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
               oy.hedef = null;
               oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
               this.mermiVeYanmaTemizle('oyuncu', oy.id);
-              this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
+              this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: aticiNpc.tanim.ad, katilSv: aticiNpc.tanim.sv, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
               this.npcZaferIsle(aticiNpc, oy.ad, true);
             }
             break;
@@ -4583,7 +4586,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           this.pvpSeriSifirla(oy);
           oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
           this.mermiVeYanmaTemizle('oyuncu', oy.id);
-          this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
+          this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: n.tanim.ad, katilSv: n.tanim.sv, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
           if (n.s.hp > 0) this.npcZaferIsle(n, oy.ad, true);
         }
       }

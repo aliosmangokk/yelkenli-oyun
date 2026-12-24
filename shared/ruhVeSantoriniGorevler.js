@@ -8,7 +8,7 @@ export const SANTORINI_GOREV_SABLON = [
   { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Beyaz Filo Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
   { id: 'snt_amaterasu', tip: 'santorini_agir',  ad: '5 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 5, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
   // parca: görev bitince verilen harita parçası (Kuzey'in kilidi tek başına da açılabilsin; Amaterasu isteğe bağlı grup boss'udur)
-  { id: 'snt_kuzey_harita', tip: 'santorini_kalyon', parca: 'amaterasu', ad: 'Kayıp Kuzey Haritası İçin 3 Beyaz Filo Kalyonu Batır', hedef: 3, altin: 4500, xp: 1200, inci: 35, ruhKristal: 0 }
+  { id: 'snt_kuzey_harita', tip: 'santorini_kalyon', parca: 'amaterasu', ad: 'Kayıp Kuzey Haritası İçin 3 Beyaz Filo Kalyonu Batır', hedef: 3, altin: 5000, xp: 1500, inci: 38, ruhKristal: 0 }
 ];
 
 // Santorini Limanı görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
@@ -62,8 +62,8 @@ export const SANTORINI_GOREV_VERICI = {
 };
 
 export const RUH_GOREV_SABLON = [
-  { id: 'ruh_hayalet_av', tip: 'ruh_b1_batir',       ad: 'Ruh Ağacı Koyu\'nda 5 Abis Hayaleti (B1) Batır',      hedef: 5,  altin: 3500,  xp: 900,  inci: 12, ruhKristal: 15 },
-  { id: 'ruh_muhafiz_av', tip: 'ruh_a1_batir',       ad: '2 Obsidyen Ruh Muhafızı (A1) Batır',                  hedef: 2,  altin: 6500,  xp: 1800, inci: 25, ruhKristal: 30 },
+  { id: 'ruh_hayalet_av', tip: 'ruh_b1_batir',       ad: 'Ruh Ağacı Koyu\'nda 5 Abis Hayaleti Batır',      hedef: 5,  altin: 3500,  xp: 900,  inci: 12, ruhKristal: 15 },
+  { id: 'ruh_muhafiz_av', tip: 'ruh_a1_batir',       ad: '2 Obsidyen Ruh Muhafızı Batır',                  hedef: 2,  altin: 6500,  xp: 1800, inci: 25, ruhKristal: 30 },
   { id: 'ruh_buyuk_av',   tip: 'ruh_herhangi_batir', ad: 'Saf Ruh Filosundan Toplam 15 Gemi Batır',             hedef: 15, altin: 9000,  xp: 2600, inci: 35, ruhKristal: 45 },
-  { id: 'ruh_boss_sefer', tip: 'ruh_boss_katil',     ad: '30/30 Abis Hükümdarı Bossu\'nun Batışına Katıl',      hedef: 1,  altin: 16000, xp: 4500, inci: 60, ruhKristal: 80 }
+  { id: 'ruh_boss_sefer', tip: 'ruh_boss_katil',     ad: '30 Ruhu Uyandır, Abis Hükümdarı\'nı Batır',      hedef: 1,  altin: 16000, xp: 4500, inci: 60, ruhKristal: 80 }
 ];

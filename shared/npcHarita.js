@@ -8,14 +8,17 @@ import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 export function haritaNpcTanimlari(haritaId = 'map3') {
   if (haritaId === 'cam') {
     // Niflheim Fiyordu: liman önünde (güvenli bölgenin hemen dışında) birkaç gemi; vurulmadan saldırmaz
-    const [kd1, kd2] = SANTORINI_FILO_AILE.kademeler;
+    // Son durak: buzul gemileri Amazon hanedanlarından güçlüdür
+    const [ayaz, muhafiz] = KUZEY_FILO_AILE.kademeler;
+    const kd1 = { ...ayaz, sv: 10, ad: 'Niflheim Sis Devriyesi', maxHp: 1100, zirh: 9, bazHasar: 74, altin: 3000, xp: 620 };
+    const kd2 = { ...muhafiz, sv: 11, ad: 'Niflheim Muhafızı', maxHp: 1450, zirh: 11, bazHasar: 86, altin: 4300, xp: 860 };
     return [[kd1, -40, 250], [kd1, 62, 262], [kd1, 165, 248], [kd2, -55, 342], [kd2, 75, 335]].map(([kd, x, z], j) => ({
       id: `cam_${j}`,
       sv: kd.sv, ad: kd.ad, tip: kd.tip,
       maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
       altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
       gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
-      aileId: 'santorini_filo', kademe: kd.kademe,
+      aileId: 'kuzey_filo', kademe: kd.kademe,
       serbestGez: true, agresifGorus: 160, savunmaModu: true, hizCarpani: 0.6,
       yenidenSn: 15,
       bolgeX: x, bolgeZ: z, bolgeR: 20, bolgeOran: 1, // liman önünden ayrılmaz
@@ -117,8 +120,9 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
         altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
         gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
         aileId: 'santorini_filo', kademe: kd.kademe,
-        serbestGez: true, dogalSeyir: true, agresifGorus: 160,
-        hizCarpani, savunmaModu: true,
+        // Dış kuşaktaki Kalyonlar yaklaşan gemiye ateş açar; gözcü ve fırkateynler yalnız vurulunca karşılık verir
+        serbestGez: true, dogalSeyir: true, agresifGorus: kd.kademe >= 3 ? 118 : 160,
+        hizCarpani, savunmaModu: kd.kademe < 3,
         ...kusak,
         bolgeX: sx, bolgeZ: sz, bolgeR: sr,
         dogusX: sx, dogusZ: sz,

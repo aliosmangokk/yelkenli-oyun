@@ -56,6 +56,7 @@ export function batisEkraniKur({ sure, yenidenDogus }) {
     <h2>GEMİN BATTI</h2>
     <div class="ayrac"><i></i></div>
     <p class="soz"></p>
+    <p class="batiran"></p>
     <svg class="yol" viewBox="0 0 340 52" aria-hidden="true"></svg>
     <div class="btn-kap">${kanat('sol')}<button type="button"></button>${kanat('sag')}</div>
     <svg class="isleme alt-susu" viewBox="0 0 240 22" aria-hidden="true">${ALT}</svg>
@@ -124,6 +125,7 @@ export function batisEkraniKur({ sure, yenidenDogus }) {
   const damla = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), h: .7 + Math.random() * .8 }));
   const sira = [0, 0, 0];
   let acik = false, kare = 0, bas = 0, sonrakiSimsek = 0, seri = 0, sonBatirilan = 0;
+  const batiranEl = kok.querySelector('.batiran');
 
   function ciz(t) {
     if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
@@ -150,7 +152,10 @@ export function batisEkraniKur({ sure, yenidenDogus }) {
 
   return {
     // Her HUD karesinde çağrılır. batirilan: toplam batırılan gemi (arttıysa üst üste batış serisi sıfırlanır)
-    guncelle(batik, haritaAd, batirilan) {
+    // batiran: { ad, ipucu } — kimin batırdığı ve bir dahaki sefere ne yapılabileceği
+    guncelle(batik, haritaAd, batirilan, batiran) {
+      const yazi = batik && batiran ? [batiran.ad ? `Batıran: ${batiran.ad}` : '', batiran.ipucu].filter(Boolean).join(' · ') : '';
+      if (batik && batiranEl.textContent !== yazi) batiranEl.textContent = yazi;
       if (batik === acik) return;
       acik = batik;
       kok.classList.toggle('acik', acik);

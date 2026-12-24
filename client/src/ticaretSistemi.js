@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { dalga, limanYakinMi } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
+import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import {
   TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec,
   gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
@@ -343,7 +344,7 @@ body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!importan
 }
 
 // Atlas görselindeki liman noktaları (yüzde)
-const HARITA_NOKTA = { map3: [21.5, 62], map2: [37, 24], map1: [42, 70], ruh: [77, 50] };
+const HARITA_NOKTA = { map3: [21.5, 62], map2: [37, 24], map1: [42, 70], ruh: [12, 81], cam: [73, 24] };
 function rotaYolu(a, b) {
   const [x1, y1] = HARITA_NOKTA[a], [x2, y2] = HARITA_NOKTA[b];
   return `M${x1} ${y1 * .5625} Q${(x1 + x2) / 2 + (y2 - y1) * .18} ${((y1 + y2) / 2 - (x2 - x1) * .18) * .5625} ${x2} ${y2 * .5625}`;
@@ -387,7 +388,9 @@ export function ticaretSistemiKur({
   bildir,
   ses,
   denizeCik,
-  gemiPortreleri = {}
+  gemiPortreleri = {},
+  kuzeyAcikKontrol,
+  testKuzeyAcik = false
 }) {
   stilEkle();
   profil.veri.ticaret = ticaretVeriTemizle(profil.veri.ticaret);
@@ -614,10 +617,20 @@ export function ticaretSistemiKur({
     if (acik) ciz();
   }
 
+  // Hedef deniz henüz açılmadıysa kontrat imzalanmaz (teminat boşa bağlanmasın)
+  const hedefGiris = teklif => haritaGirisKontrol(teklif.hedefHarita, {
+    seviye: profil.veri.seviye || 1, kuzeyAcik: !!kuzeyAcikKontrol?.(), zorlaAcik: !!testKuzeyAcik
+  });
+
   function seferBaslat(teklif) {
     const v = veriAl();
     if (v.aktifSefer) {
       bildir?.('Zaten aktif bir ticaret seferin var!', '#e8b85c');
+      return;
+    }
+    const giris = hedefGiris(teklif);
+    if (!giris.acik) {
+      bildir?.(`🔒 ${giris.sebep}`, '#e86f5e');
       return;
     }
     const hid = aktifHaritaAl();
@@ -1062,7 +1075,7 @@ export function ticaretSistemiKur({
     }));
     pencere.querySelector('#tc-baslat')?.addEventListener('click', e => {
       // Para yetmiyorsa mühür basılmaz, seferBaslat uyarıyı verir
-      if (v.aktifSefer || (profil.veri.altin || 0) < cikisAltin || (profil.veri.inci || 0) < korInci) return seferBaslat(teklif);
+      if (v.aktifSefer || !hedefGiris(teklif).acik || (profil.veri.altin || 0) < cikisAltin || (profil.veri.inci || 0) < korInci) return seferBaslat(teklif);
       e.currentTarget.disabled = true;
       pencere.insertAdjacentHTML('beforeend', '<div class="tc-muhur"><span>Mühürlendi</span></div>');
       ses?.esyaSec?.('kapat');

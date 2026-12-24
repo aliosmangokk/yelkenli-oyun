@@ -477,8 +477,9 @@ export const seviyeGerek = lvl => {
   const n = Math.max(0, Math.floor(Number(lvl) || 1) - 1);
   return Math.round(120 + 55 * n + 18 * Math.pow(n, 1.85));
 };
-const RUTBELER = ['Miço', 'Denizci', 'Topçu Başı', 'Reis', 'Kaptan', 'Kıdemli Kaptan', 'Korsan Beyi', 'Filo Amirali', 'Efsane Amiral'];
-export const rutbeAdi = lvl => RUTBELER[Math.min(RUTBELER.length - 1, Math.floor((Math.max(1, lvl) - 1) / 2))];
+// Unvanlar bütün yolculuğa yayılır: ilk ikisi hızlı gelir, sonuncusu azami seviyenin ödülüdür
+const RUTBELER = [[1, 'Miço'], [3, 'Denizci'], [5, 'Topçu Başı'], [8, 'Reis'], [11, 'Kaptan'], [15, 'Kıdemli Kaptan'], [19, 'Korsan Beyi'], [24, 'Filo Amirali'], [30, 'Efsane Amiral']];
+export const rutbeAdi = lvl => RUTBELER.findLast(r => lvl >= r[0])?.[1] || RUTBELER[0][1];
 
 // Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %94, %25-50 %87, %0-25 %80 (maksimum %20 hız kaybı).
 export function canHizCarpani(hp, maxHp = 100) {

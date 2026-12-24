@@ -37,7 +37,7 @@ export const HARITALAR = {
     id: 'map1',
     durakNo: 3,
     ad: 'Unutulmuşların Adası',
-    altBaslik: '3. Durak · Amazon Yağmurlu Sular',
+    altBaslik: '3. Durak · Eski Başkentin Yağmurlu Suları',
     limanAd: 'Başkent Tersanesi',
     limanKoruma: true,
     doygunluk: 1.15,
@@ -88,6 +88,7 @@ export const HARITALAR = {
       r: 34,
       ad: 'Adalar Geçidi → Adalar Denizi · Santorini'
     },
+    gecitGiris: { x: 225, z: -855, h: -1.57 }, // yükle ya da savaştan gelen gemi burada belirir, limana kendisi yelken açar
     atlasKonum: { x: 87, y: 18 }, // [M] Büyük Dünya Haritası yüzde koordinatı (3. Durak)
     aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinin arasında Amiral Rodrigo\'nun emirlerini yerine getir.'
   },
@@ -135,6 +136,7 @@ export const HARITALAR = {
       r: 34,
       ad: 'Güney Geçidi → Unutulmuşların Adası'
     },
+    gecitGiris: { x: -105, z: 540, h: 1.57 },
     atlasKonum: { x: 64, y: 31 },
     aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
     girisHikaye: {
@@ -142,7 +144,7 @@ export const HARITALAR = {
       altBaslik: '2. Durak · Kayıp Tacın İzinde',
       paragraflar: [
         'Batık İmparatorluk batmadan önce son imparator, hazinesini ve tacının diğer yarısını kuzeye kaçırmıştı. O kayıp yarıya Buz Tacı denir.',
-        'İmparatorluk filosu kuzey buzlarında donup kaldı ve o günden beri kimse geri dönemedi. Bir şeylerini mi kaybettin ki buraya geri döndün?',
+        'İmparatorluk filosu kuzey buzlarında donup kaldı ve o günden beri kimse geri dönemedi. Sen neyini kaybettin ki buraya geldin?',
         'Gözünü saat kulesinden ayırma kaptan: tipi bastırdığında pusulan bulanır, görüş daralır. Ve TSİ gece yarısı 00:00\'da Kuzey Işıkları göğü yardığında, Donmuş Filo ile İmparatorluğun Amiral Gemisi buzu kırıp çıkar. Onu deviren, Buz Tacı\'na uzanır.'
       ],
       ipucuListe: [
@@ -205,13 +207,14 @@ export const HARITALAR = {
       r: 34,
       ad: 'Buz Geçidi → Donmuş Kuzey Fiyordu'
     },
+    gecitGiris: { x: -90, z: 825, h: 1.57 },
     atlasKonum: { x: 26, y: 66 },
     aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
   },
 
   ruh: {
     id: 'ruh',
-    durakNo: 4,
+    durakNo: 0, // sıradaki duraklardan değil: gizli gece boyutu
     ad: 'Ruh Ağacı Koyu',
     altBaslik: 'Gizli Gece Boyutu · Karanlık Suların Nefes Alan Mabedi',
     limanAd: 'Kutsal Ağaç İskelesi',
@@ -251,8 +254,9 @@ export const HARITALAR = {
       r: 36,
       ad: 'Abis Yarığı → Adalar Denizi · Santorini'
     },
+    gecitGiris: { x: -105, z: 555, h: 1.57 },
     atlasKonum: { x: 46, y: 82 },
-    aciklama: 'Yakamozsuz koyu çivit abis suları. Derinlikten 3D uçurumla uyanan B1 Abis Hayaletleri (7.600 HP) ve A1 Obsidyen Ruh Muhafızlarını (18.500 HP) avlayarak Ruh Kristali topla.'
+    aciklama: 'Yakamozsuz koyu çivit abis suları. Denizin dibindeki uçurumdan uyanan Abis Hayaletleri ve Obsidyen Ruh Muhafızlarını avlayarak Ruh Kristali topla.'
   },
 
   cam: {

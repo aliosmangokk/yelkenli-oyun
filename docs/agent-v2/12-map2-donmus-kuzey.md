@@ -11,6 +11,7 @@
 ## Kodla doğrulanmış
 - `HARITALAR.map2`: 6 ada (0 Buzul Kraliyet Tersanesi `[-5,-380]` 365m, 1 Karlı Kale & Köprülü Fener, 2 Kereste & Değirmen Köyü, 3 Gözcü Hisarı & Balıkçı Koyu, 4 Karlı Kış Pazarı, 5 Buzul Zirve). Liman başlangıç `(12, -225)`, `r: 74`, `limanKoruma: false`, `karYagisi`, `tipiDestek`, `auroraDestek: true`. Güney Geçidi → Map 1: `(0, 545)`.
 - Sunucu olayları (`DenizOdasi.ts`): `kuzeyNpcEkle`, `kuzeyDevriyeKur`, `tipiBaslat` (varsayılan 75 sn), `karliBossCagir`, `geceYarisiBaslat` (TSİ 00:00 Donmuş Filo + Amiral Boss; `tsiSaatBilgi` `shared/kuzeyIcerik.js`), `kuzeyOlayAdim`. Kar Boss tetik sayısı `KAR_BOSS_TETIK_SAYI = 25` (`shared/npc/donmusFilo.js`).
+- Tek oyunculuda aynı olaylar istemcide yürür (`client/src/main.js` `yerelKuzey*`): tipi döngüsü ve gece yarısı MORS (can ve ganimet ×0.3 = 6.000 can, 1 eşlikçi). Böylece 2. ve 4. Kuzey görevi çevrimdışı da biter. Kar Boss sayacı yalnız çevrimiçidir.
 - Kuzey içerikleri: `shared/kuzeyIcerik.js` → `KUZEY_GOREV_SABLON`, `KUZEY_GOREV_VERICI`, `KUZEY_OZEL_GEMILER`, `KUZEY_OZEL_YELKENLER` (bkz. 30, 31, 72). Buz Tacı rozeti: `schema.buzTaci`.
 - Kar güllesi hasar bonusu hedefte `isabet()` içinde uygulanır (bkz. 20/23).
 - Önizleme: `client/karli-adalar-test.html` (`karliAdalarTest.js`).

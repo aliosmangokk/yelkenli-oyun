@@ -6,12 +6,12 @@ Kod haritaları yeniden sıraladı; klasör adları eski sırada kaldı. Karış
 
 | Oyun ID (`shared/haritalar.js`) | Ad | Görsel klasörü | Ada maskesi | Paket |
 |---|---|---|---|---|
-| `map1` (1. Durak, açık) | Unutulmuşların Adası · liman **Başkent Tersanesi** | `client/public/unutulmuslar/` (`flow4k/`) | `shared/adaMaskeleriUnutulmuslar.js` | 11 |
+| `map1` (3. Durak) | Unutulmuşların Adası · liman **Başkent Tersanesi** | `client/public/unutulmuslar/` (`flow4k/`) | `shared/adaMaskeleriUnutulmuslar.js` | 11 |
 | `map2` (2. Durak, parçalarla açılır) | Donmuş Kuzey Fiyordu · liman **Buzul Kraliyet Tersanesi** | `client/public/map2/` | `shared/adaMaskeleriMap2.js` | 12 |
-| `map3` (3. Durak, "Yakında") | Demir Taç Suları · liman **Demir Taç Tersanesi** | `client/public/map1/` (!) | `shared/adaMaskeleri.js` `HAM_MASKELER` | 13 |
+| `map3` (1. Durak, başlangıç) | Adalar Denizi · Santorini · liman **Santorini Limanı** | `client/public/map1/` (!) | `shared/adaMaskeleri.js` `HAM_MASKELER` | 13 |
 
-- `gecerliHaritaId` yalnız `map1` / `map2` döndürür → `map3` henüz oynanamaz.
-- Haritalar arası geçiş: `buzGecidi` alanı (map1 `(90, -530)` → map2; map2 `(0, 545)` → map1), istemcide `haritaGecis` (`client/src/main.js`).
+- Giriş şartları `shared/ilerleme.js` `haritaGirisKontrol` içindedir; atlas, geçit, ticaret seferi ve `haritaGecis` hep bunu kullanır.
+- Haritalar arası geçiş: `buzGecidi` alanı ya da atlas; ikisi de istemcide `haritaGecis` (`client/src/main.js`) ile biter. Atlas (`atlastanGecis`) gemi batıkken, savaş kilidinde (15 sn) ve ambarda yük varken kapalıdır. Yükle ya da savaşta geçitten geçen gemi yeni haritada limana değil `gecitGiris` noktasına, kalan canıyla çıkar (sunucu: `onJoin` `gecittenGir`, `hpOran`).
 
 ## Kurallar (V1 §4'ten taşındı)
 - **Takımada Genişliği (Kare Harita Sınırı — Sabit):** **`1.200m × 1.200m`** (`HARITA_YARI = 600`, `x ∈ [-600, +600]`, `z ∈ [-600, +600]`) — tüm mevcut ve gelecek haritalar aynı kare kenar uzunluğuyla ve 3D görsel deniz sınır çizgisiyle üretilir.

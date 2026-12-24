@@ -50,3 +50,5 @@
 - Klavye kısayolları yalnız: **Space** saldırı, **C** saldırıyı kes, **R** tamir, **M** dünya haritası, **Tab** sıralama (+ Esc panel kapatır, Enter sohbet). P/Z/K/B/X/1/2/3/8/N/U/Q/W/E kaldırıldı; arayüz yazılarında `[Z]`, `[B]` gibi tuş etiketi kullanılmaz. Alt barda yalnız Tamir kutusunda `R` etiketi var.
 - Sol üstteki kaptan portresi ve üst menüdeki **Kaptan** düğmesi aynı **Kaptan Geliştirme** ekranını açar.
 - Gemim sekmeleri emojili; Yelken sekmesi `⛵ Yelken`.
+- **Batış ekranı (`client/src/batisEkrani.js`):** Sözün altında "Batıran: ad · ipucu" yazar. Metni `batiranYaz` (`main.js`) kurar; çevrimiçi ad ve seviye `batma` mesajındaki `katilAd` / `katilSv`'den gelir. Batınca ayrıca bildirim basılmaz (başlığı örtüyordu).
+- **Önemli bildirim:** `ganimetBildir(metin, renk, ms)` üçüncü değerle verilirse o süre ekranda kalır, sonrakiler sıraya girer (harita parçası: 6,5 sn).

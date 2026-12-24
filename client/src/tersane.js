@@ -28,7 +28,7 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
 // Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Santorini)
-const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
+const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Unutulmuşların Adası\'nda', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
   : m?.santoriniOzel ? { harita: 'map3', bolge: 'Santorini\'de', tersanede: 'Santorini Limanı\'nda', tersaneye: 'Santorini Limanı\'na' }
   : null;
 

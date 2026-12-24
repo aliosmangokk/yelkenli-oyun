@@ -17,8 +17,8 @@ const ATLAS_SVG_IKON = {
 const ATLAS_DURAKLAR = [
   {
     id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Adalar Denizi · Santorini', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
-    hazir: true, x: 21.5, y: 65.5,
-    liman: 'Santorini Limanı', filo: 'Santorini Beyaz Filosu (Savunma)',
+    hazir: true, x: 20.5, y: 63.5,
+    liman: 'Santorini Limanı', filo: 'Santorini Beyaz Filosu',
     boss: 'Amaterasu',
     hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği Adalar Denizi. Yolculuğun başladığı güvenli başlangıç limanı.'
   },
@@ -30,17 +30,17 @@ const ATLAS_DURAKLAR = [
     hikaye: 'Tipi fırtınaları ve kuzey ışıkları altında buzullara gömülü fiyortlar. Gece yarısı saat kulesi çaldığında Donmuş Filo ve MORS uyanır.'
   },
   {
-    id: 'map1', roma: 'III. Durak', kisa: 'III', ad: 'Unutulmuşlar · Amazon', alt: 'Yağmur Ormanları & Rakip Kaleler',
-    hazir: true, x: 40.5, y: 73.5,
+    id: 'map1', roma: 'III. Durak', kisa: 'III', ad: 'Unutulmuşların Adası', alt: 'Yağmur Ormanları & Rakip Kaleler',
+    hazir: true, x: 44, y: 75,
     liman: 'Başkent Tersanesi', filo: 'Kara Lotus & Kızılbaşlar',
     boss: 'Aile Sancak Gemileri',
-    hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında iki kadim korsan hanedanının bitmeyen hakimiyet savaşı.'
+    hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında batan imparatorluğun eski başkenti. Boş kalan taht için iki kadim korsan hanedanı bitmeyen bir savaş veriyor.'
   },
   {
     id: 'cam', roma: 'IV. Durak', kisa: 'IV', ad: 'Niflheim Fiyordu', alt: 'Sisli Kuzey Diyarı & Zümrüt Lagün',
     hazir: true, x: 73.8, y: 27.0,
-    liman: 'Niflheim Limanı', filo: 'Henüz devriye yok',
-    boss: '—',
+    liman: 'Niflheim Limanı', filo: 'Niflheim Sis Devriyesi',
+    boss: 'Henüz uyanmadı',
     hikaye: 'Sisli, soğuk kuzey diyarı. Koyu petrol sularda çamlı sarp adalar, şelaleler ve zümrüt bir lagün.'
   }
 ];
@@ -48,9 +48,9 @@ const ATLAS_DURAKLAR = [
 const ATLAS_RUH = {
   id: 'ruh', roma: 'Gizli Gece Boyutu', kisa: '✦', ad: 'Ruh Ağacı Koyu', alt: 'Karanlık Suların Nefes Alan Mabedi',
   hazir: true,
-  liman: 'Kutsal Ağaç İskelesi', filo: 'B1 Abis Hayaleti · A1 Obsidyen Muhafız',
+  liman: 'Kutsal Ağaç İskelesi', filo: 'Saf Ruh Filosu',
   boss: 'Abis Hükümdarı (Ruh Kristali)',
-  hikaye: 'Haritanın normal rotalarının ötesindeki yakamozsuz çivit boyut. Derinlikten 3D uçurumla uyanan Saf Ruh gemilerinin diyarı.'
+  hikaye: 'Haritanın normal rotalarının ötesindeki yakamozsuz çivit boyut. Denizin dibindeki uçurumdan uyanan Saf Ruh gemilerinin diyarı.'
 };
 
 // Kraken'in ve adaların etrafından doğal yay çizen deniz rotaları (V2 Minimal)
@@ -116,8 +116,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     const tsi = tsiSaatBilgi();
     if (elSaat) elSaat.textContent = `TSİ ${tsi.etiket}`;
     if (elKalan) {
-      elKalan.textContent = (tsi.geceYarisiPenceresi || sonKuzeyDurum.auroraAktif)
+      elKalan.textContent = sonKuzeyDurum.auroraAktif
         ? 'ŞU AN AKTİF!'
+        : tsi.geceYarisiPenceresi ? 'BU GECE UYANIK'
         : sureBicimle(tsi.kalanGeceYarisiSn);
     }
   }
@@ -153,8 +154,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     const toplananSay = HARITA_PARCALARI.filter(p => !!parcalar[p.id]).length;
     const kuzeyAcik = profil.kuzeyAcikMi(testKuzeyAcik);
     const tsi = tsiSaatBilgi();
-    const kalanTxt = tsi.geceYarisiPenceresi || sonKuzeyDurum.auroraAktif
+    const kalanTxt = sonKuzeyDurum.auroraAktif
       ? 'ŞU AN AKTİF!'
+      : tsi.geceYarisiPenceresi ? 'BU GECE UYANIK'
       : sureBicimle(tsi.kalanGeceYarisiSn);
 
     const parcaRozetler = HARITA_PARCALARI.map(p => {
