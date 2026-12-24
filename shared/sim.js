@@ -76,6 +76,9 @@ const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
 export let HARITA_YARI = HARITALAR.map3.yaricap; // Kare harita sınırı (±yarı): haritaya özel, simHaritaSec günceller (map1/map3 900 · map2/ruh 600)
 const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) => parcaUzaklik(x, z, c[i], p) < 1.6 + pay));
 export const limanYakinMi = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
+// Savaştaki (ateş eden / vurulan) oyuncu, son çatışmadan 15 sn geçmeden hiçbir limanın alanına dışarıdan giremez.
+export const LIMAN_SAVAS_KILIDI = 15;
+export const limanKilitSn = s => Math.max(0, LIMAN_SAVAS_KILIDI - Math.min(s.sonHasarSure ?? 99, s.sonAtisSure ?? 99));
 // Map 2'de (limanKoruma: false) liman koruma kalkanı yoktur; NPC'ler tüm haritada serbest & agresif saldırır!
 export const limanda = (x, z) => (HARITALAR[aktifHaritaId]?.limanKoruma === false) ? false : limanYakinMi(x, z);
 // NPC'lerin ana liman koyunun içine girip iskelede ateş etmesini önleyen mesafe halkası (Map 1 & Map 2 ortak!)
@@ -526,10 +529,17 @@ export function oyuncuSur(s, hedef0, dt) {
     s.v += Math.max(-MAX * 3 * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
   } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= Math.exp(-3.4 * dt); }
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6);
+  const limanDisinda = !limanYakinMi(s.x, s.z);
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
   if (aktifHaritaId === 'cam' && s.hp > 0) govdeItKaradan(s, dt);
+  // Savaş kilidi: dışarıdan gelen gemi liman sınırında tutulur (zaten içerideki gemi dışarı atılmaz)
+  s.limanKilitli = limanDisinda && s.hp > 0 && limanKilitSn(s) > 0 && limanYakinMi(s.x, s.z);
+  if (s.limanKilitli) {
+    const g = LIMAN.guvenli, d = Math.hypot(s.x - g.x, s.z - g.z) || 1, k = (g.r + .1) / d;
+    s.x = g.x + (s.x - g.x) * k; s.z = g.z + (s.z - g.z) * k;
+  }
   // Sıkışma, gerçek ilerlemeden ölçülür: kıyı sınırında ileri-geri titreyen gemi her karede kımıldar ama yol almaz
   if (go && Math.hypot(s.x - s.capaX, s.z - s.capaZ) <= 1.2) s.durT = (s.durT || 0) + dt;
   else { s.durT = 0; s.capaX = s.x; s.capaZ = s.z; }
@@ -1665,7 +1675,7 @@ export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
   p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.cikis = null;
   p.dead += dt;
-  if (p.dead >= AYAR.oyuncuDirilme && p.dirilIstek) { p.dirilIstek = false; p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; return true; }
+  if (p.dead >= AYAR.oyuncuDirilme && p.dirilIstek) { p.dirilIstek = false; p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sonHasarSure = 99; p.sonAtisSure = 99; return true; }
   return false;
 }
 

@@ -2,7 +2,7 @@ import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import {
   AYAR, LIMAN, ADALAR, HARITA_YARI, limanda, limanYakinMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi, OYUN_MAX_SEVIYE,
-  oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, hizAc, ficiBirak,
+  oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, limanKilitSn, hizAc, ficiBirak,
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
@@ -3147,6 +3147,7 @@ function limanGirisAlaniMi(x, z) {
   return limanYakinMi(x, z);
 }
 let panelSinifAcik = false;
+let limanKilitUyariT = 0;
 let limanGirisKilidi = true; // Doğuşta/kapatışta kilitli; liman alanından çıkınca açılır, geri dönünce otomatik Liman açılır!
 const limanPanel = limanPanelKur({
   profil,
@@ -5775,6 +5776,10 @@ function adim(dt) {
   isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
 
   // Ana limana (havuz veya ana ada kıyısı) yaklaşınca gemiyi durdurup Liman & Demirci ekranını otomatik aç
+  if (oyuncu.limanKilitli && T - limanKilitUyariT > 1) {
+    limanKilitUyariT = T;
+    ganimetBildir(`⚔ Savaştasın! Limana giriş için ${Math.ceil(limanKilitSn(oyuncu))} sn bekle.`, '#ff9a52');
+  }
   const simdiLimanda = oyuncu.hp > 0 && limanGirisAlaniMi(oyuncu.x, oyuncu.z);
   const baskaPanelAcik = !!(env.acik || tersane.acik || skiller.acik || limanPanel.acik || dunyaAtlas?.acik || gorevVerici?.acik || kaptanKart.acikMi() || kralKatiliLonca?.acik || ticaretSistemi?.acik || filoPanel?.acik || kaptanProfil?.acik || ayarlarPanel?.classList.contains('acik'));
   // Limandaki kişiden açılan pencere (Market / Görev / Envanter) kapanınca liman ekranına dön

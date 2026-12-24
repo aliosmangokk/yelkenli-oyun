@@ -2,7 +2,7 @@ import { Room, Client } from '@colyseus/core';
 import {
   AYAR, LIMAN, HARITA_YARI, OYUN_MAX_SEVIYE, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
-  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi
+  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
@@ -3606,8 +3606,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const zipkinCd = r2(Math.max(0, s.zipkinCd || 0));
     // Hızı etkileyen savaş sayaçları: istemci tahmini sunucuyla aynı hızda kalsın (8 sn'den sonra sabit → boşta ek paket yok)
     const yavasSure = r2(Math.max(0, s.yavasSure || 0));
-    const sonHasarSure = r2(Math.min(8, s.sonHasarSure ?? 8));
-    const sonAtisSure = r2(Math.min(8, s.sonAtisSure ?? 8));
+    const sonHasarSure = r2(Math.min(LIMAN_SAVAS_KILIDI, s.sonHasarSure ?? LIMAN_SAVAS_KILIDI));
+    const sonAtisSure = r2(Math.min(LIMAN_SAVAS_KILIDI, s.sonAtisSure ?? LIMAN_SAVAS_KILIDI));
     const imza = `${x}|${z}|${h}|${v}|${hp}|${maxHp}|${sh}|${shCd}|${solCd}|${ortaCd}|${sagCd}|${tamir}|${tamirCd}|${hizSure}|${hizCd}|${ficiCd}|${dead}|${limanTamir}|${gazapIstif}|${Math.ceil(gazapSure)}|${Math.ceil(firtinaSure)}|${Math.ceil(sonSancakSure)}|${fermanIstif}|${armadaHazir}|${zipkinCd}|${yavasSure > 0 ? 1 : 0}`;
     if (!oy.benZorla && imza === oy.sonBenImza) return null;
     oy.sonBenImza = imza;

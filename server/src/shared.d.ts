@@ -59,6 +59,7 @@ declare module "*shared/sim.js" {
   export const OPTIMUM_MENZIL_FARK: number;
   export function optimumMenzildeMi(d: number, menzil: number): boolean;
   export function limanYakinMi(x: number, z: number): boolean;
+  export const LIMAN_SAVAS_KILIDI: number;
   export const AYAR: {
     hasar: number;
     ortaHasar: number;
