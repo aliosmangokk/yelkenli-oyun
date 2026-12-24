@@ -1,5 +1,6 @@
 import { HARITALAR } from './haritalar.js';
 import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK } from './atisMekanik.js';
+import { bogulmusHareketCarpani } from './bogulmus.js';
 export { MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK };
 
 // 20m Optimum Atış Halkası: her topun [Azami Menzil - 20m .. Azami Menzil] aralığı en verimli atış kuşağıdır!
@@ -511,24 +512,36 @@ export function oyuncuSur(s, hedef0, dt) {
   const donusBonus = Math.max(0.55, 1 + ((s.donusYuzde || 0) + (s.gemiDonusEk || 0) + (sk?.donusYuzde || 0) + (ozel?.donusYuzde || 0) + catismaDonus + (s.hizSure > 0 ? (sk?.hizDonusEk || 0) : 0) + ((s.firtinaSure || 0) > 0 ? 30 : 0) + kiyiDonus) / 100);
   const yavas = s.yavasSure > 0 ? .68 : 1;
   const kargoC = Math.max(0.5, Math.min(1, Number(s.kargoHizC) || 1));
-  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC;
-  // Yalnız gerçekten karaya girmişse (kaydir'in en dar payı 1.2'nin altı) kurtar; yumuşak itme, ışınlama yok
-  if (s.hp > 0 && (s.cikis || adaya(s.x, s.z, .6))) karadanCikar(s, 4.1, false, dt);
-  const hedef = hedef0 && s.hp > 0 ? yolTakip(s, hedef0.x, hedef0.z, dt) : (s.yolH = null, null);
-  const go = !!hedef && s.hp > 0;
+  const baskinda = !!s.baskinda;
+  const bh = baskinda ? bogulmusHareketCarpani(s.baskinT || 0) : null;
+  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC * (bh ? bh.hizC : 1);
+  const frenIvme = baskinda ? Math.max(MAX * 3, 24) : MAX * 3;
+  // Baskında oyuncu izole Abis Denizi'ne çekilir: ada çarpışması, kıyı itmesi ve liman kilidi devre dışıdır
+  if (!baskinda && s.hp > 0 && (s.cikis || adaya(s.x, s.z, .6))) karadanCikar(s, 4.1, false, dt);
+  const hedef = hedef0 && s.hp > 0 ? (baskinda ? (s.yolH = null, hedef0) : yolTakip(s, hedef0.x, hedef0.z, dt)) : (s.yolH = null, null);
+  const go = !!hedef && s.hp > 0 && (!bh || bh.hizC > 0);
   if (go) {
     const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0, hedefHiz = MAX;
     if (dx * dx + dz * dz > 16) {
-      const da = aciFark(Math.atan2(-dz, dx) - s.h), lim = (1.1 + .9 * Math.min(1, s.v / 5)) * AYAR.donus * donusBonus * dt;
+      const da = aciFark(Math.atan2(-dz, dx) - s.h);
+      const lim = (1.1 + .9 * Math.min(1, s.v / 5)) * AYAR.donus * donusBonus * (bh ? bh.donusC : 1) * dt;
       tr = Math.max(-lim, Math.min(lim, da));
-      hedefHiz = MAX * Math.max(.3, 1 - Math.abs(da) / Math.PI * 1.4);
+      hedefHiz = MAX * (baskinda ? 1 : Math.max(.3, 1 - Math.abs(da) / Math.PI * 1.4));
     }
     s.h += tr;
     const tYum = 1 - Math.exp(-6.5 * dt);
     s.turn += (tr / Math.max(0.004, dt) - s.turn) * tYum;
-    s.v += Math.max(-MAX * 3 * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
-  } else { s.v = Math.max(0, s.v - MAX * 3 * dt); s.turn *= Math.exp(-3.4 * dt); }
+    s.v += Math.max(-frenIvme * dt, Math.min(MAX * 4 * dt, hedefHiz - s.v));
+  } else { s.v = Math.max(0, s.v - frenIvme * dt); s.turn *= Math.exp(-3.4 * dt); }
+  if (baskinda && s.v > MAX) s.v = Math.max(MAX, s.v - frenIvme * dt);
   s.open += ((go ? 1 : s.v > 1.5 ? .55 : .4) - s.open) * Math.min(1, dt * 1.6);
+  if (baskinda) {
+    s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, s.x + Math.cos(s.h) * s.v * dt));
+    s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, s.z - Math.sin(s.h) * s.v * dt));
+    s.limanKilitli = false;
+    s.durT = 0; s.capaX = s.x; s.capaZ = s.z;
+    return;
+  }
   const limanDisinda = !limanYakinMi(s.x, s.z);
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));

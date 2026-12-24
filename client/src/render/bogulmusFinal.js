@@ -442,14 +442,27 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
   const kasaGirdap = kasaGirdapKur(ruhHex);
   S.add(kasaGirdap.disk, kasaGirdap.sutun);
 
-  // 2) 3 AAA Final bileşenleri
+  // 2) 3 AAA Final bileşenleri (oyunda yalnız 'batis' çalışır -> 'donusum' ve 'parcalanma' tembel kurulur; oyuncu gemisinin shader malzemeleri gereksiz klonlanmaz!)
   const oyGirdap = oyuncuGirdapKur(ruhHex);
   S.add(oyGirdap.mesh);
 
-  const donusum = donusumHazirla(oyuncuKok, kesmeDuzlemi, ruhHex);
-  S.add(donusum.auraMesh);
-
-  const enkaz = enkazSistemiKur(S, ruhHex);
+  let donusum = null;
+  let enkaz = null;
+  let aktifTonHex = 0x14f0ff;
+  const donusumAl = () => {
+    if (!donusum) {
+      donusum = donusumHazirla(oyuncuKok, kesmeDuzlemi, ruhHex);
+      S.add(donusum.auraMesh);
+    }
+    return donusum;
+  };
+  const enkazAl = () => {
+    if (!enkaz) {
+      enkaz = enkazSistemiKur(S, ruhHex);
+      enkaz.kumasMat.emissive.setHex(aktifTonHex);
+    }
+    return enkaz;
+  };
 
   const tetik = { onPat1: false, onPat2: false, onPat3: false, anaInfilak: false, muhurKapandi: false };
   const _kasaW = V(0, 0, 0);
@@ -461,16 +474,17 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
 
   function sifirla() {
     tetik.onPat1 = tetik.onPat2 = tetik.onPat3 = tetik.anaInfilak = tetik.muhurKapandi = false;
-    enkaz.sifirla();
+    enkaz?.sifirla();
   }
 
   function tonUygula(ton) {
     const hex = ton?.ruhColor ?? 0x14f0ff;
+    aktifTonHex = hex;
     for (const a of akimlar) a.mat.uniforms.uRuh.value.setHex(hex);
     kasaGirdap.mat.uniforms.uRuh.value.setHex(hex);
     kasaGirdap.sutunMat.uniforms.uRuh.value.setHex(hex);
     oyGirdap.mat.uniforms.uRuh.value.setHex(hex);
-    enkaz.kumasMat.emissive.setHex(hex);
+    if (enkaz) enkaz.kumasMat.emissive.setHex(hex);
   }
 
   function guncelle(T, tGercek, finalMod, oyState, oyFenerler, ton, anlik, olaylar = {}) {
@@ -547,8 +561,8 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
 
     if (finalMod === 'batis') {
       // 1 · ABİSE BATIŞ: Operatik zirvede açılan devasa koyu abis girdabıyla burun üstü yutulma!
-      donusum.uygula(0, tGercek, ruhHexNum, oyuncuKok.position, 0);
-      enkaz.grup.visible = false;
+      if (donusum) donusum.uygula(0, tGercek, ruhHexNum, oyuncuKok.position, 0);
+      if (enkaz) enkaz.grup.visible = false;
 
       const gAc = st(Z.hasatBas, Z.hasatBas + 2.2, T) * (1.0 - st(Z.batisBit + 0.5, Z.toplam - 1.2, T));
       oyGirdap.mesh.visible = gAc > 0.01;
@@ -577,7 +591,7 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
     } else if (finalMod === 'donusum') {
       // 2 · LANETE DÖNÜŞÜM
       oyGirdap.mesh.visible = false;
-      enkaz.grup.visible = false;
+      if (enkaz) enkaz.grup.visible = false;
 
       const donOran = qst(Z.hasatBas, Z.muhur, T) * (1.0 - qst(Z.geriBas, Z.toplam, T));
       const auraGuc = st(Z.hasatBas, Z.hasatBas + 1.5, T) * (1.0 - st(Z.muhur, Z.muhur + 1.8, T));
@@ -588,7 +602,7 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
       oyuncuKok.position.y += hayaletKalkis - dalisU * 20.0;
       oyuncuKok.rotation.z -= dalisU * 0.38;
 
-      donusum.uygula(donOran, tGercek, ruhHexNum, oyuncuKok.position, auraGuc);
+      donusumAl().uygula(donOran, tGercek, ruhHexNum, oyuncuKok.position, auraGuc);
 
       for (const fl of oyFenerler) {
         fl.color.setHex(0xffb454).lerp(new THREE.Color(ruhHexNum), donOran);
@@ -599,9 +613,9 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
       }
 
     } else {
-      // 3 · PARÇALANIP DAĞILMA (38.80s zirve davul darbesinde dev infilak!)
+      // 3 · PARÇALANIP DAĞILMA (zirve davul darbesinde dev infilak!)
       oyGirdap.mesh.visible = false;
-      donusum.uygula(0, tGercek, ruhHexNum, oyuncuKok.position, 0);
+      if (donusum) donusum.uygula(0, tGercek, ruhHexNum, oyuncuKok.position, 0);
 
       if (!anlik) {
         if (T >= Z.infilak - 0.85 && !tetik.onPat1) { tetik.onPat1 = true; olaylar.onAraPatlama?.(oyState.x + 3.2, oyState.z - 1.2, 1); }
@@ -616,7 +630,7 @@ export function bogulmusFinalKur(S, oyuncuKok, bossGemi, kesmeDuzlemi, { ruhHex 
         fl.color.setHex(0xffb454);
         fl.intensity = dagildi ? 0 : fl.userData.baz;
       }
-      enkaz.guncelle(T, tGercek, oyState.x, oyState.z, anlik, olaylar.onEnkazSu, Z.infilak);
+      enkazAl().guncelle(T, tGercek, oyState.x, oyState.z, anlik, olaylar.onEnkazSu, Z.infilak);
     }
 
     return { hasatGuc, muhurDarbe };

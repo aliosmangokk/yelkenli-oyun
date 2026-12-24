@@ -373,14 +373,26 @@ export function bogulmusBayrakDalga(g, T, boy = 6.2) {
   p.needsUpdate = n.needsUpdate = true;
 }
 
-export function bogulmusFiloArma(olcu, tip = 'hukumdar', { kesmeDuzlemi = null } = {}) {
-  const A = ARMA_TIP[tip] || ARMA_TIP.hukumdar;
-  const grup = new THREE.Group();
-  grup.name = 'bogulmus_arma_' + tip;
+const _armaGeoCache = new Map();
+const _armaMatCache = new Map();
+
+function armaMalzemelerAl(tip, kesmeDuzlemi) {
+  const anahtar = tip + '|' + (kesmeDuzlemi ? (kesmeDuzlemi.constant ?? '1') : '0');
+  if (_armaMatCache.has(anahtar)) {
+    const k = _armaMatCache.get(anahtar);
+    if (kesmeDuzlemi) {
+      for (const m of Object.values(k)) m.clippingPlanes = [kesmeDuzlemi];
+    }
+    return k;
+  }
   const yd = yelkenDokulariAl();
   const clip = kesmeDuzlemi ? [kesmeDuzlemi] : [];
-  const uyg = m => { m.clippingPlanes = clip; m.clipShadows = true; return m; };
-
+  const uyg = m => {
+    m.clippingPlanes = clip;
+    m.clipShadows = !!kesmeDuzlemi;
+    m.userData.paylasimli = true;
+    return m;
+  };
   const kumasYap = (doku, parlak = false) => uyg(new THREE.MeshStandardMaterial({
     map: doku.map,
     emissiveMap: doku.emMap,
@@ -393,7 +405,6 @@ export function bogulmusFiloArma(olcu, tip = 'hukumdar', { kesmeDuzlemi = null }
     vertexColors: true,
     side: THREE.DoubleSide,
   }));
-
   const mat = {
     yelken: kumasYap(yd.duz, false),
     yelkenArmali: kumasYap(yd.armali, true),
@@ -406,182 +417,212 @@ export function bogulmusFiloArma(olcu, tip = 'hukumdar', { kesmeDuzlemi = null }
     bayrak: uyg(new THREE.MeshStandardMaterial({ color: '#143b4a', emissive: new THREE.Color('#14d8ec'), emissiveIntensity: .34, roughness: .72, side: THREE.DoubleSide })),
   };
   inceIpEkle(mat.halat);
+  _armaMatCache.set(anahtar, mat);
+  return mat;
+}
 
-  const mk = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; grup.add(o); return o; };
-  const cubuk = (a, b, r0, r1, m, k = 10, acik = false) => {
-    const y = b.clone().sub(a), l = y.length();
-    const g = new THREE.CylinderGeometry(r1, r0, l, k, 1, acik);
-    // inceIp şartı: uv.x ipin yarıçapıdır
-    if (m === mat.halat) {
-      const u = g.attributes.uv;
-      for (let i = 0; i < u.count; i++) u.setX(i, r0);
-    }
-    const o = mk(g, m);
-    o.position.copy(a).addScaledVector(y, .5);
-    o.quaternion.setFromUnitVectors(YUKARI, y.normalize());
-    return o;
-  };
-  const ip = (a, b, r = .036) => cubuk(a, b, r, r, mat.halat, r < .03 ? 3 : 4, true);
-  const yelkenler = [];
-  const yelken = (g, ad = 'yelken') => {
-    const o = mk(g, mat[ad]);
-    o.receiveShadow = ad !== 'flok';
-    Object.assign(o.userData, { rol: 'yelken', kumas: ad });
-    yelkenler.push(o);
-    return o;
-  };
-  const boyuna = g => {
-    const p = g.attributes.position, x = p.getX(0), y = p.getY(0);
-    g.translate(-x, -y, 0);
-    yelken(g, 'flok').position.set(x, y, 0);
-  };
-  const seren = (x, y, en, r) => {
-    for (const s of [-1, 1]) {
-      cubuk(V(x, y, 0), V(x, y - .08, (s * en) / 2), r, r * .44, mat.direk);
-      cubuk(V(x, y - .07, s * en * .455), V(x, y - .08, s * en * .48), r * .88, r * .88, mat.sus, 8);
-      // Seren ucundan sarkan ıslak yosun tutamı
-      const ys = mk(serenYosunGeo(.78, 1.85), mat.yosun);
-      ys.position.set(x - .05, y - .12, s * en * .44);
+export function bogulmusYelkenOnIsit() {
+  yelkenDokulariAl();
+}
+
+export function bogulmusFiloArma(olcu, tip = 'hukumdar', { kesmeDuzlemi = null } = {}) {
+  const A = ARMA_TIP[tip] || ARMA_TIP.hukumdar;
+  const mat = armaMalzemelerAl(tip, kesmeDuzlemi);
+
+  // Sabit arma + yelken ağlarını tip başına yalnız 1 kez kur ve tüm Muhafız/Hükümdar kopyalarında 0 ms paylaş!
+  let kalip = _armaGeoCache.get(tip);
+  if (!kalip) {
+    const sablonGrup = new THREE.Group();
+    const sMat = armaMalzemelerAl(tip, null);
+    const matAnahtar = new Map(Object.entries(sMat).map(([k, v]) => [v, k]));
+
+    const mk = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; sablonGrup.add(o); return o; };
+    const cubuk = (a, b, r0, r1, m, k = 10, acik = false) => {
+      const y = b.clone().sub(a), l = y.length();
+      const g = new THREE.CylinderGeometry(r1, r0, l, k, 1, acik);
+      if (m === sMat.halat) {
+        const u = g.attributes.uv;
+        for (let i = 0; i < u.count; i++) u.setX(i, r0);
+      }
+      const o = mk(g, m);
+      o.position.copy(a).addScaledVector(y, .5);
+      o.quaternion.setFromUnitVectors(YUKARI, y.normalize());
+      return o;
+    };
+    const ip = (a, b, r = .036) => cubuk(a, b, r, r, sMat.halat, r < .03 ? 3 : 4, true);
+    const yelken = (g, ad = 'yelken') => {
+      const o = mk(g, sMat[ad]);
+      o.receiveShadow = ad !== 'flok';
+      Object.assign(o.userData, { rol: 'yelken', kumas: ad });
+      return o;
+    };
+    const boyuna = g => {
+      const p = g.attributes.position, x = p.getX(0), y = p.getY(0);
+      g.translate(-x, -y, 0);
+      yelken(g, 'flok').position.set(x, y, 0);
+    };
+    const seren = (x, y, en, r) => {
+      for (const s of [-1, 1]) {
+        cubuk(V(x, y, 0), V(x, y - .08, (s * en) / 2), r, r * .44, sMat.direk);
+        cubuk(V(x, y - .07, s * en * .455), V(x, y - .08, s * en * .48), r * .88, r * .88, sMat.sus, 8);
+        const ys = mk(serenYosunGeo(.78, 1.85), sMat.yosun);
+        ys.position.set(x - .05, y - .12, s * en * .44);
+        ys.castShadow = false;
+      }
+      cubuk(V(x, y, -.42), V(x, y, .42), r * 1.32, r * 1.32, sMat.koyu);
+    };
+
+    const tepeler = A.direkler.map(d => {
+      const y0 = olcu.guverte(d.x), kr = d.kalin;
+      const p = (t, dx = 0) => V(d.x + d.boy * t * d.egim + dx, y0 + d.boy * t, 0);
+      cubuk(p(-.02), p(.58), .44 * kr, .31 * kr, sMat.direk, 12);
+      cubuk(p(.50, .14), p(.83, .14), .25 * kr, .16 * kr, sMat.direk, 10);
+      cubuk(p(.78, .14), p(1.0, .14), .13 * kr, .06 * kr, sMat.direk, 8);
+      cubuk(p(0), p(0).add(V(0, .36, 0)), .66 * kr, .52 * kr, sMat.sus, 14);
+      for (const t of [.12, .24, .36, .46]) {
+        cubuk(p(t), p(t).add(V(0, .16, 0)), (.46 - t * .16) * kr, (.46 - t * .16) * kr, sMat.koyu, 12);
+      }
+      for (const [t, dx, r] of [[.55, .04, 1.05], [.80, .14, .64]]) {
+        const cP = p(t, dx);
+        cubuk(cP.clone().add(V(0, -.32, 0)), cP, r * .46 * kr, r * kr, sMat.koyu, 12);
+        const h = mk(new THREE.TorusGeometry(r * kr, .062, 5, 16), sMat.sus);
+        h.rotation.x = Math.PI / 2; h.position.copy(cP).add(V(0, .03, 0));
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          const dx_ = Math.cos(ang) * r * kr, dz_ = Math.sin(ang) * r * kr;
+          cubuk(cP.clone().add(V(dx_, .02, dz_)), cP.clone().add(V(dx_ * 1.18, .38 * kr, dz_ * 1.18)), .034, .006, sMat.koyu, 4);
+        }
+      }
+      cubuk(p(1.0, .14), p(1.0, .14).add(V(0, .95 * kr, 0)), .085 * kr, .01, sMat.sus, 6);
+
+      {
+        const xb = d.x - 1.55, ad = .54, N = 5, pU = p(.54);
+        const bz = x => olcu.borda(x);
+        for (const s of [-1, 1]) {
+          const a = [], u = [];
+          for (let i = 0; i < N; i++) {
+            const x = xb + i * ad, b = bz(x);
+            a.push(V(x, b.y + .20, s * (b.z + .02)));
+            u.push(V(pU.x - .22 + i * .10, pU.y, s * .74 * kr));
+            ip(a[i], u[i], .042);
+            const m = mk(new THREE.CylinderGeometry(.11, .11, .09, 8), sMat.koyu);
+            m.rotation.x = Math.PI / 2;
+            m.position.set(x, b.y + .15, s * (b.z + .02));
+          }
+          const B = Math.max(4, Math.round((pU.y - a[0].y) / .72));
+          for (let k = 1; k < B; k++) {
+            ip(a[0].clone().lerp(u[0], k / B), a[N - 1].clone().lerp(u[N - 1], k / B), .022);
+          }
+        }
+        for (const s of [-1, 1]) {
+          for (const q of [-.28, 0, .28]) {
+            ip(p(.55, .04 + q).add(V(0, 0, s * .95 * kr)), p(.80, .14 + q * .1), .028);
+            ip(p(.80, .14 + q * .6).add(V(0, 0, s * .60 * kr)), p(.98, .14), .022);
+          }
+        }
+      }
+
+      for (const k of d.katlar) {
+        const sP = p(k.t, .46), boy = k.boy * d.boy;
+        seren(sP.x, sP.y, k.ust + 1.0, k.r);
+        const yMesh = yelken(kefenYelkenAg(k.ust, k.alt, boy, k.derin), k.nisan ? 'yelkenArmali' : 'yelken');
+        yMesh.position.set(sP.x + .06, sP.y - .08, 0);
+        for (const s of [-1, 1]) {
+          ip(V(sP.x, sP.y - .06, (s * k.ust) / 2), p(Math.min(.99, k.t + .17), .14), .022);
+          if (k.iskota) {
+            const b = olcu.borda(d.x - 2.2);
+            ip(V(sP.x + k.derin * .12, sP.y - .08 - boy * .90, s * k.alt * .46), V(d.x - 2.2, b.y, s * (b.z - .05)), .030);
+          }
+        }
+      }
+      const tepeP = p(1.0, .14);
+      return { x: tepeP.x, y: tepeP.y, y0, d, p };
+    });
+
+    const C = A.civ;
+    const yon = V(Math.cos(C.aci), Math.sin(C.aci), 0);
+    const dk = V(-yon.y, yon.x, 0);
+    const civP = (t, h = 0) => V(C.x, C.y, 0).addScaledVector(yon, C.boy * t).addScaledVector(dk, h);
+    cubuk(civP(-.16), civP(.66), .30, .20, sMat.direk, 10);
+    cubuk(civP(.55, .20), civP(1.0, .20), .15, .055, sMat.direk, 8);
+    for (const t of [.16, .34, .52]) cubuk(civP(t), civP(t + .025), .32 - t * .14, .32 - t * .14, sMat.sus, 10);
+    {
+      const ys = mk(serenYosunGeo(.75, 1.75), sMat.yosun);
+      ys.position.copy(civP(.92, .16));
       ys.castShadow = false;
     }
-    cubuk(V(x, y, -.42), V(x, y, .42), r * 1.32, r * 1.32, mat.koyu);
-  };
-
-  // Direkler (fırtına-eğimli, dikenli demir çanaklıklı)
-  const tepeler = A.direkler.map(d => {
-    const y0 = olcu.guverte(d.x), kr = d.kalin;
-    // Fırtına eğimi: yükseldikçe hafif geriye (-X) yaslanır!
-    const p = (t, dx = 0) => V(d.x + d.boy * t * d.egim + dx, y0 + d.boy * t, 0);
-
-    cubuk(p(-.02), p(.58), .44 * kr, .31 * kr, mat.direk, 12);
-    cubuk(p(.50, .14), p(.83, .14), .25 * kr, .16 * kr, mat.direk, 10);
-    cubuk(p(.78, .14), p(1.0, .14), .13 * kr, .06 * kr, mat.direk, 8);
-    // Direk yakası + demir çemberler
-    cubuk(p(0), p(0).add(V(0, .36, 0)), .66 * kr, .52 * kr, mat.sus, 14);
-    for (const t of [.12, .24, .36, .46]) {
-      cubuk(p(t), p(t).add(V(0, .16, 0)), (.46 - t * .16) * kr, (.46 - t * .16) * kr, mat.koyu, 12);
+    for (const s of [-1, 1]) {
+      const b = olcu.borda(C.x - .2);
+      ip(civP(.55), V(C.x - .2, b.y - .85, s * (b.z + .02)), .028);
     }
-    // Dikenli Gotik demir çanaklıklar (kafes görünümü)
-    for (const [t, dx, r] of [[.55, .04, 1.05], [.80, .14, .64]]) {
-      const cP = p(t, dx);
-      cubuk(cP.clone().add(V(0, -.32, 0)), cP, r * .46 * kr, r * kr, mat.koyu, 12);
-      const h = mk(new THREE.TorusGeometry(r * kr, .062, 5, 16), mat.sus);
-      h.rotation.x = Math.PI / 2; h.position.copy(cP).add(V(0, .03, 0));
-      // Çanaklık kenarında 8 sivri Gotik demir diken
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2;
-        const dx_ = Math.cos(ang) * r * kr, dz_ = Math.sin(ang) * r * kr;
-        cubuk(cP.clone().add(V(dx_, .02, dz_)), cP.clone().add(V(dx_ * 1.18, .38 * kr, dz_ * 1.18)), .034, .006, mat.koyu, 4);
-      }
-    }
-    // Direk tepesinde sivri mızrak alemi
-    cubuk(p(1.0, .14), p(1.0, .14).add(V(0, .95 * kr, 0)), .085 * kr, .01, mat.sus, 6);
 
-    // Çarmıh ve basamak ipleri (inceIp ile uzaktan sıfır titreme!)
-    {
-      const xb = d.x - 1.55, ad = .54, N = 5, pU = p(.54);
-      const bz = x => olcu.borda(x);
-      for (const s of [-1, 1]) {
-        const a = [], u = [];
-        for (let i = 0; i < N; i++) {
-          const x = xb + i * ad, b = bz(x);
-          a.push(V(x, b.y + .20, s * (b.z + .02)));
-          u.push(V(pU.x - .22 + i * .10, pU.y, s * .74 * kr));
-          ip(a[i], u[i], .042);
-          const m = mk(new THREE.CylinderGeometry(.11, .11, .09, 8), mat.koyu);
-          m.rotation.x = Math.PI / 2;
-          m.position.set(x, b.y + .15, s * (b.z + .02));
-        }
-        const B = Math.max(4, Math.round((pU.y - a[0].y) / .72));
-        for (let k = 1; k < B; k++) {
-          ip(a[0].clone().lerp(u[0], k / B), a[N - 1].clone().lerp(u[N - 1], k / B), .022);
-        }
-      }
-      for (const s of [-1, 1]) {
-        for (const q of [-.28, 0, .28]) {
-          ip(p(.55, .04 + q).add(V(0, 0, s * .95 * kr)), p(.80, .14 + q * .1), .028);
-          ip(p(.80, .14 + q * .6).add(V(0, 0, s * .60 * kr)), p(.98, .14), .022);
-        }
+    const on = tepeler[0];
+    const ana = tepeler[1];
+    const arka = tepeler[2];
+    for (const [t0, tb, h, s, w] of A.floklar) {
+      const a = civP(t0, .18), b = on.p(tb, .14), d = b.clone().sub(a);
+      ip(a, b, .032);
+      const tack = a.clone().addScaledVector(d, .04);
+      const bas = a.clone().addScaledVector(d, s);
+      const l = d.length();
+      const clew = tack.clone().add(V(-l * w, l * h * .55, 0));
+      boyuna(boyunaKefenAg(bas, bas.clone().add(V(-.12, -.10, 0)), tack, clew, .50, .03));
+      for (const z of [-1, 1]) {
+        const q = olcu.borda(on.d.x + 1.4);
+        ip(clew, V(on.d.x + 1.4, q.y, z * (q.z - .05)), .022);
       }
     }
 
-    // Serenler + yırtık kefen yelkenler
-    for (const k of d.katlar) {
-      const sP = p(k.t, .46), boy = k.boy * d.boy;
-      seren(sP.x, sP.y, k.ust + 1.0, k.r);
-      const yMesh = yelken(kefenYelkenAg(k.ust, k.alt, boy, k.derin), k.nisan ? 'yelkenArmali' : 'yelken');
-      yMesh.position.set(sP.x + .06, sP.y - .08, 0);
-      for (const s of [-1, 1]) {
-        ip(V(sP.x, sP.y - .06, (s * k.ust) / 2), p(Math.min(.99, k.t + .17), .14), .022);
-        if (k.iskota) {
-          const b = olcu.borda(d.x - 2.2);
-          ip(V(sP.x + k.derin * .12, sP.y - .08 - boy * .90, s * k.alt * .46), V(d.x - 2.2, b.y, s * (b.z - .05)), .030);
-        }
-      }
+    if (A.randaVar && arka) {
+      const d = arka.d, y0 = arka.y0, x = d.x - .36;
+      const b0 = V(x, y0 + 3.8, 0), b1 = V(x - 4.8, y0 + 5.1, 0);
+      const g0 = V(x - .4, y0 + d.boy * .45, 0), g1 = V(x - 4.0, y0 + d.boy * .62, 0);
+      cubuk(b0, b1, .14, .08, sMat.direk);
+      cubuk(g0, g1, .13, .07, sMat.direk);
+      boyuna(boyunaKefenAg(g0.clone().add(V(-.12, -.12, 0)), g1.clone().add(V(.22, -.16, 0)), b0.clone().add(V(-.12, .18, 0)), b1.clone().add(V(.32, .18, 0)), .50, .02));
+      ip(g1, arka.p(.80, .14), .024);
+      ip(b1, arka.p(.80, .14), .024);
     }
-    const tepeP = p(1.0, .14);
-    return { x: tepeP.x, y: tepeP.y, y0, d, p };
-  });
 
-  // Kısa agresif cıvadra (baş figürünün üstünden değil, arkasından yükselir!)
-  const C = A.civ;
-  const yon = V(Math.cos(C.aci), Math.sin(C.aci), 0);
-  const dk = V(-yon.y, yon.x, 0);
-  const civP = (t, h = 0) => V(C.x, C.y, 0).addScaledVector(yon, C.boy * t).addScaledVector(dk, h);
-  cubuk(civP(-.16), civP(.66), .30, .20, mat.direk, 10);
-  cubuk(civP(.55, .20), civP(1.0, .20), .15, .055, mat.direk, 8);
-  for (const t of [.16, .34, .52]) cubuk(civP(t), civP(t + .025), .32 - t * .14, .32 - t * .14, mat.sus, 10);
-  // Cıvadra ucundan sarkan yosun tutamı
-  {
-    const ys = mk(serenYosunGeo(.75, 1.75), mat.yosun);
-    ys.position.copy(civP(.92, .16));
-    ys.castShadow = false;
-  }
-  for (const s of [-1, 1]) {
-    const b = olcu.borda(C.x - .2);
-    ip(civP(.55), V(C.x - .2, b.y - .85, s * (b.z + .02)), .028);
-  }
-
-  // Ön flok yelkenleri
-  const on = tepeler[0];
-  const ana = tepeler[1];
-  const arka = tepeler[2];
-  for (const [t0, tb, h, s, w] of A.floklar) {
-    const a = civP(t0, .18), b = on.p(tb, .14), d = b.clone().sub(a);
-    ip(a, b, .032);
-    const tack = a.clone().addScaledVector(d, .04);
-    const bas = a.clone().addScaledVector(d, s);
-    const l = d.length();
-    const clew = tack.clone().add(V(-l * w, l * h * .55, 0));
-    boyuna(boyunaKefenAg(bas, bas.clone().add(V(-.12, -.10, 0)), tack, clew, .50, .03));
-    for (const z of [-1, 1]) {
-      const q = olcu.borda(on.d.x + 1.4);
-      ip(clew, V(on.d.x + 1.4, q.y, z * (q.z - .05)), .022);
+    for (let i = 0; i < tepeler.length - 1; i++) {
+      const a = tepeler[i], b = tepeler[i + 1];
+      ip(a.p(.98, .14), b.p(.98, .14), .030);
+      ip(b.p(.55, .04), a.p(.04), .036);
     }
+    ip(on.p(.98, .14), civP(.98, .22), .032);
+
+    // Sabit tüm parçaları (aynı malzemeli yelkenler dahil!) malzemeye göre tek draw-call ağlarda birleştir (0 görsel fark!)
+    birlestir(sablonGrup);
+
+    const parcalar = sablonGrup.children.map(o => {
+      const mAd = matAnahtar.get(o.material) || 'direk';
+      o.geometry.userData.paylasimli = true;
+      return {
+        geo: o.geometry,
+        mAd,
+        kumas: (mAd === 'yelken' || mAd === 'yelkenArmali' || mAd === 'flok') ? mAd : null,
+        castShadow: mAd !== 'yosun',
+        receiveShadow: mAd !== 'flok' && mAd !== 'yosun',
+      };
+    });
+    kalip = { parcalar, anaX: ana.x, anaY: ana.y };
+    _armaGeoCache.set(tip, kalip);
   }
 
-  // Kıç randası (hukumdar)
-  if (A.randaVar && arka) {
-    const d = arka.d, y0 = arka.y0, x = d.x - .36;
-    const b0 = V(x, y0 + 3.8, 0), b1 = V(x - 4.8, y0 + 5.1, 0);
-    const g0 = V(x - .4, y0 + d.boy * .45, 0), g1 = V(x - 4.0, y0 + d.boy * .62, 0);
-    cubuk(b0, b1, .14, .08, mat.direk);
-    cubuk(g0, g1, .13, .07, mat.direk);
-    boyuna(boyunaKefenAg(g0.clone().add(V(-.12, -.12, 0)), g1.clone().add(V(.22, -.16, 0)), b0.clone().add(V(-.12, .18, 0)), b1.clone().add(V(.32, .18, 0)), .50, .02));
-    ip(g1, arka.p(.80, .14), .024);
-    ip(b1, arka.p(.80, .14), .024);
+  const grup = new THREE.Group();
+  grup.name = 'bogulmus_arma_' + tip;
+  const yelkenler = [];
+  for (const p of kalip.parcalar) {
+    const o = new THREE.Mesh(p.geo, mat[p.mAd]);
+    o.name = p.mAd;
+    o.castShadow = p.castShadow;
+    o.receiveShadow = p.receiveShadow;
+    if (p.kumas) {
+      Object.assign(o.userData, { rol: 'yelken', kumas: p.kumas });
+      yelkenler.push(o);
+    }
+    grup.add(o);
   }
-
-  // Direkler arası gergi halatları
-  for (let i = 0; i < tepeler.length - 1; i++) {
-    const a = tepeler[i], b = tepeler[i + 1];
-    ip(a.p(.98, .14), b.p(.98, .14), .030);
-    ip(b.p(.55, .04), a.p(.04), .036);
-  }
-  ip(on.p(.98, .14), civP(.98, .22), .032);
-
-  // Sabit parçaları malzemeye göre birleştir (yelkenler hariç)
-  birlestir(grup, o => !!o.userData.kumas);
 
   // Yırtık çatallı lanetli flama/bayrak
   const bayrakG = new THREE.PlaneGeometry(1, 1, FN, 2);
@@ -592,7 +633,7 @@ export function bogulmusFiloArma(olcu, tip = 'hukumdar', { kesmeDuzlemi = null }
   bayrakG.boundingSphere.radius += 1.5;
   const bayrak = new THREE.Mesh(bayrakG, mat.bayrak);
   bayrak.castShadow = true;
-  bayrak.position.set(ana.x - .12, ana.y - .42, 0);
+  bayrak.position.set(kalip.anaX - .12, kalip.anaY - .42, 0);
   bayrak.rotation.y = Math.PI;
   Object.assign(bayrak.userData, { rol: 'bayrak', bayrak: true, kumas: 'bayrak' });
   grup.add(bayrak);

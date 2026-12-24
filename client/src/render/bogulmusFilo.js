@@ -4,8 +4,8 @@
 // • Pruva kurukafa, borda kaburga yarığı ve kıç fenerlerinde yumuşak volümetrik soğuk ruh halesi
 import * as THREE from 'three';
 import { kalipDokuHazir } from './gemiKalip.js';
-import { bogulmusFiloGovde } from './bogulmusFiloGovde.js';
-import { bogulmusFiloArma, bogulmusBayrakDalga } from './bogulmusFiloArma.js';
+import { bogulmusFiloGovde, bogulmusDokulariOnIsit } from './bogulmusFiloGovde.js';
+import { bogulmusFiloArma, bogulmusBayrakDalga, bogulmusYelkenOnIsit } from './bogulmusFiloArma.js';
 
 export const BOGULMUS_TONLAR = {
   abis_kabuk: {
@@ -50,7 +50,16 @@ export const BOGULMUS_TONLAR = {
 };
 
 export function bogulmusDokuHazir() {
+  bogulmusDokulariOnIsit();
   return kalipDokuHazir();
+}
+
+// Oyun açıldıktan sonra boşta (requestIdleCallback) küçük dilimler halinde kalıp dokularını, yelken kanvaslarını ve gövde/arma ağlarını ısıtır -> baskın anında 0 ms takılma!
+export function bogulmusOnIsitAdim(adimNo) {
+  if (adimNo === 0) bogulmusDokulariOnIsit();
+  else if (adimNo === 1) bogulmusYelkenOnIsit();
+  else if (adimNo === 2) { const g = bogulmusFiloGovde('hukumdar'); bogulmusFiloArma(g.olcu, 'hukumdar'); }
+  else if (adimNo === 3) { const g = bogulmusFiloGovde('muhafiz'); bogulmusFiloArma(g.olcu, 'muhafiz'); }
 }
 
 // =============================================================================
@@ -63,7 +72,7 @@ const KARGA_GEO_CACHE = new Map();
 function kargaSuruGeoAl(tip) {
   if (KARGA_GEO_CACHE.has(tip)) return KARGA_GEO_CACHE.get(tip);
   const boss = tip === 'hukumdar';
-  const adet = boss ? 6 : 4;
+  const adet = boss ? 16 : 11;
   // Her kuş 4 üçgen = 12 köşe (sağ iç/dış kanat + sol iç/dış kanat + kuyruk kama etkisi)
   const vSay = adet * 12;
   const pos = new Float32Array(vSay * 3);     // yerel kuş şekli: x = ileri (gaga->kuyruk), z = kanat açıklığı, y = 0
@@ -97,15 +106,16 @@ function kargaSuruGeoAl(tip) {
 
   let vi = 0;
   for (let b = 0; b < adet; b++) {
-    const rx = (boss ? 10.6 : 8.2) + (b % 3) * 2.4 + rn() * 1.6;
-    const rz = (boss ? 6.8 : 5.2) + ((b + 1) % 3) * 1.8 + rn() * 1.3;
-    const yBaz = (boss ? 21.0 : 16.5) + (b % 3) * 2.6 + rn() * 1.8;
-    const yon = b % 2 === 0 ? 1 : -1;
-    const hiz = (0.56 + rn() * 0.24) * yon;
-    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.6;
-    const kanatHiz = 5.8 + rn() * 2.4;
-    // 55° oyun haritası kamerasından diğer kargalarla eş netlikte okunacak ölçek!
-    const boy = (boss ? 1.06 : 0.90) + rn() * 0.34;
+    const halka = b % 4;
+    const rx = (boss ? 9.2 : 7.2) + halka * 2.0 + rn() * 1.8;
+    const rz = (boss ? 5.8 : 4.5) + ((b + 1) % 4) * 1.45 + rn() * 1.4;
+    const yBaz = (boss ? 19.6 : 15.4) + (b % 4) * 2.15 + rn() * 1.9;
+    const yon = b % 3 === 0 ? -1 : 1;
+    const hiz = (0.54 + rn() * 0.28) * yon;
+    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.55;
+    const kanatHiz = 5.8 + rn() * 2.6;
+    // 55° oyun haritası kamerasından direklerin üstünde dolgun ve net okunan karga sürüsü!
+    const boy = (boss ? 1.12 : 0.96) + rn() * 0.36;
 
     for (let k = 0; k < sablon.length; k++) {
       const [lx, lz, ku, kv] = sablon[k];
@@ -130,6 +140,7 @@ function kargaSuruGeoAl(tip) {
   geo.setAttribute('aKenar', new THREE.BufferAttribute(kenar, 2));
   geo.setAttribute('aYorunge', new THREE.BufferAttribute(yorunge, 4));
   geo.setAttribute('aFaz', new THREE.BufferAttribute(fazlar, 3));
+  geo.userData.paylasimli = true;
   KARGA_GEO_CACHE.set(tip, geo);
   return geo;
 }
@@ -233,19 +244,28 @@ function haleDokuAl() {
   return _haleDoku;
 }
 
+const _haleMatCache = new Map();
 function haleGrubuKur(tip, kesmeDuzlemi) {
   const boss = tip === 'hukumdar';
   const grup = new THREE.Group();
   grup.name = 'abis_ruh_haleleri';
-  const mat = new THREE.SpriteMaterial({
-    map: haleDokuAl(),
-    color: new THREE.Color('#14f0ff'),
-    transparent: true,
-    opacity: 0.34,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    clippingPlanes: kesmeDuzlemi ? [kesmeDuzlemi] : []
-  });
+  const anahtar = tip + '|' + (kesmeDuzlemi ? (kesmeDuzlemi.constant ?? '1') : '0');
+  let mat = _haleMatCache.get(anahtar);
+  if (!mat) {
+    mat = new THREE.SpriteMaterial({
+      map: haleDokuAl(),
+      color: new THREE.Color('#14f0ff'),
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      clippingPlanes: kesmeDuzlemi ? [kesmeDuzlemi] : []
+    });
+    mat.userData.paylasimli = true;
+    _haleMatCache.set(anahtar, mat);
+  } else if (kesmeDuzlemi) {
+    mat.clippingPlanes = [kesmeDuzlemi];
+  }
 
   // [x, y, z, boy] — pruva kurukafa çene, borda kaburga yarığı iki yan, kıç fenerler/kasa
   const noktalar = boss

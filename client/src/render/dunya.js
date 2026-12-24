@@ -74,6 +74,7 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
   karaAyarla(karaTestFn, aktifHaritaId);
 
   // Tropikal, Karlı, Santorini & Ruh Ağacı Koyu Ada Shader'ı (Map 1/2/3 birebir korunur; 'ruh' derin gece ametist kristali)
+  const uAbisGorunur = { value: 1.0 };
   const adaMatYap = (tex, karli = false, santorini = false, ruh = false) => new THREE.ShaderMaterial({
     uniforms: {
       uTex: { value: tex },
@@ -84,11 +85,12 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
       uSantorini: { value: santorini ? 1.0 : 0.0 },
       uRuh: { value: ruh ? 1.0 : 0.0 },
       uT: { value: 0.0 },
+      uAbis: uAbisGorunur,
       uKenar: ADA_KIYI.uKenar, uEtek: ADA_KIYI.uEtek,
       uMesafe: { value: null }, uMesafeM: { value: 0 }, uUvM: { value: new THREE.Vector2(1, 1) }, uNoise: { value: gurultuDokusuAl() }
     },
     vertexShader: `varying vec2 vUv; varying vec2 vW; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT; uniform vec3 uKenar; uniform vec3 uEtek;
+    fragmentShader: `uniform sampler2D uTex; uniform vec3 uLagun; uniform vec3 uGunes; uniform float uDoygun; uniform float uMipBias; uniform float uSantorini; uniform float uRuh; uniform float uT; uniform float uAbis; uniform vec3 uKenar; uniform vec3 uEtek;
 uniform float uMesafeM; uniform sampler2D uMesafe; uniform sampler2D uNoise; uniform vec2 uUvM;
 varying vec2 vUv;
 varying vec2 vW;
@@ -118,7 +120,7 @@ void main(){
     kenarA = smoothstep(0.02, 0.48, c.a);
     float kiyiTint = (1.0 - smoothstep(0.12, 0.72, c.a)) * 0.52;
     col = mix(col, vec3(0.016, 0.032, 0.105), kiyiTint);
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
+    gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA * uAbis);
     return;
   }
   float luma = dot(col, vec3(0.299, 0.587, 0.114));
@@ -192,7 +194,7 @@ void main(){
     float k4 = kopuk * 0.70;   float A2 = k4 + A4 * (1.0 - k4);
     rgb = mix(rgb, mix(vec3(0.62, 0.80, 0.83), vec3(0.88, 0.95, 0.96), kopuk), k4 / max(A2, 1e-4));
     if (A2 < 0.004) discard;
-    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), A2);
+    gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), A2 * uAbis);
     return;
   }
   if (uSantorini > 0.5) {
@@ -235,7 +237,7 @@ void main(){
     float kiyiTint = (1.0 - smoothstep(0.12, 0.78, c.a)) * 0.47;
     col = mix(col, vec3(0.10, 0.53, 0.60), kiyiTint);
   }
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), kenarA * uAbis);
 }`,
     transparent: true,
     depthTest: true,
@@ -804,11 +806,23 @@ void main(){
       return true;
     },
     guncelle(t, dt, px, pz, kamera, sisYaricap = 360, ortam = null) {
+      const abisGor = ortam?.abisGorunurluk !== undefined ? ortam.abisGorunurluk : 1.0;
+      uAbisGorunur.value = abisGor;
+      if (abisGor <= 0.005) {
+        adaGrup.visible = false;
+        sinirMesh.visible = false;
+        limanCizgiMesh.visible = false;
+        gecitMesh.visible = false;
+        karPoints.visible = false;
+        bulutInst.visible = golgeInst.visible = fenerInst.visible = martiInst.visible = dumanInst.visible = false;
+        return;
+      }
+      adaGrup.visible = true;
       // V3: Harita kenarından uzaktayken 1840x1840 tam-ekran sınır düzlemini tamamen kapat (0 overdraw, 0 görsel fark!)
       const sinirPay = Math.max(360, sisYaricap + 45);
-      const sinirGorunur = grafikAyarAl().denizNoiseDoku
+      const sinirGorunur = abisGor > 0.5 && (grafikAyarAl().denizNoiseDoku
         ? (Math.abs(px) > HARITA_YARI - sinirPay || Math.abs(pz) > HARITA_YARI - sinirPay)
-        : true;
+        : true);
       sinirMesh.visible = sinirGorunur;
       if (sinirGorunur) sinirMat.uniforms.uT.value = t;
       const gorR = sisYaricap + 90;
@@ -855,11 +869,11 @@ void main(){
         limanGirisCizgisiKur();
       }
       if (limanCizgiMesh.visible) {
-        limanCizgiMat.opacity = 0.50 + 0.14 * Math.sin(t * 2.1);
+        limanCizgiMat.opacity = (0.50 + 0.14 * Math.sin(t * 2.1)) * abisGor;
       }
       // 3D Buz Geçidi / Ruh Geçidi Portalı
       const bg = haritaCfg.buzGecidi;
-      const gecitGoster = !!bg && (bg.hedefHarita !== 'map2' || !!ortam?.gecitAcik);
+      const gecitGoster = abisGor > 0.25 && !!bg && (bg.hedefHarita !== 'map2' || !!ortam?.gecitAcik);
       gecitMesh.visible = gecitGoster;
       if (gecitGoster) {
         gecitMesh.position.set(bg.x, 1.2, bg.z);
@@ -869,7 +883,7 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat';
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || abisGor < 0.45;
       bulutInst.visible = !sadeMi;
       golgeInst.visible = !sadeMi;
       fenerInst.visible = !sadeMi;
