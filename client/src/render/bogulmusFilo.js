@@ -72,7 +72,7 @@ const KARGA_GEO_CACHE = new Map();
 function kargaSuruGeoAl(tip) {
   if (KARGA_GEO_CACHE.has(tip)) return KARGA_GEO_CACHE.get(tip);
   const boss = tip === 'hukumdar';
-  const adet = boss ? 6 : 4;
+  const adet = boss ? 16 : 11;
   // Her kuş 4 üçgen = 12 köşe (sağ iç/dış kanat + sol iç/dış kanat + kuyruk kama etkisi)
   const vSay = adet * 12;
   const pos = new Float32Array(vSay * 3);     // yerel kuş şekli: x = ileri (gaga->kuyruk), z = kanat açıklığı, y = 0
@@ -106,15 +106,16 @@ function kargaSuruGeoAl(tip) {
 
   let vi = 0;
   for (let b = 0; b < adet; b++) {
-    const rx = (boss ? 10.6 : 8.2) + (b % 3) * 2.4 + rn() * 1.6;
-    const rz = (boss ? 6.8 : 5.2) + ((b + 1) % 3) * 1.8 + rn() * 1.3;
-    const yBaz = (boss ? 21.0 : 16.5) + (b % 3) * 2.6 + rn() * 1.8;
-    const yon = b % 2 === 0 ? 1 : -1;
-    const hiz = (0.56 + rn() * 0.24) * yon;
-    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.6;
-    const kanatHiz = 5.8 + rn() * 2.4;
-    // 55° oyun haritası kamerasından diğer kargalarla eş netlikte okunacak ölçek!
-    const boy = (boss ? 1.06 : 0.90) + rn() * 0.34;
+    const halka = b % 4;
+    const rx = (boss ? 9.2 : 7.2) + halka * 2.0 + rn() * 1.8;
+    const rz = (boss ? 5.8 : 4.5) + ((b + 1) % 4) * 1.45 + rn() * 1.4;
+    const yBaz = (boss ? 19.6 : 15.4) + (b % 4) * 2.15 + rn() * 1.9;
+    const yon = b % 3 === 0 ? -1 : 1;
+    const hiz = (0.54 + rn() * 0.28) * yon;
+    const faz0 = (b / adet) * Math.PI * 2 + rn() * 0.55;
+    const kanatHiz = 5.8 + rn() * 2.6;
+    // 55° oyun haritası kamerasından direklerin üstünde dolgun ve net okunan karga sürüsü!
+    const boy = (boss ? 1.12 : 0.96) + rn() * 0.36;
 
     for (let k = 0; k < sablon.length; k++) {
       const [lx, lz, ku, kv] = sablon[k];

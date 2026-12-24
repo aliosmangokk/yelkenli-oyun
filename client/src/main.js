@@ -3809,7 +3809,7 @@ const _balonHavuz = Array.from({ length: 10 }, () => {
   return { el, ic: el.firstElementChild, npcId: '', sure: 0, renk: '#d4a756', tr: '' };
 });
 function npcBalonGoster(npcId, metin, renk = '#d4a756', sure = 3.4) {
-  if (!npcId || !metin || !_balonKatman) return;
+  if (!npcId || !metin || !_balonKatman || bogulmus.aktif) return;
   let slot = _balonHavuz.find(b => b.npcId === npcId && b.sure > 0)
     || _balonHavuz.find(b => b.sure <= 0)
     || _balonHavuz.reduce((a, b) => (a.sure < b.sure ? a : b));
@@ -3824,7 +3824,7 @@ function npcBalonGoster(npcId, metin, renk = '#d4a756', sure = 3.4) {
 const YUK_SOZLERI = ['Ambarı dolu bunun, sarın!', 'Yükünü bırak, canın kalsın!', 'O mallar artık bizim!'];
 let sonKorsanSoz = 0;
 function korsanSozuAdim() {
-  if (T - sonKorsanSoz < 5 || oyuncu.hp <= 0 || limanda(oyuncu.x, oyuncu.z)) return;
+  if (T - sonKorsanSoz < 5 || oyuncu.hp <= 0 || bogulmus.aktif || limanda(oyuncu.x, oyuncu.z)) return;
   let en = null, enM = 150;
   for (const d of dusmanlar) {
     if (d.refakat || d.kervanMi || d.s.hp <= 0 || d.aoiAktif === false || T - (d.sozT ?? -99) < 22) continue;
@@ -3839,7 +3839,7 @@ function korsanSozuAdim() {
   npcBalonGoster(en.id, l[Math.floor(Math.random() * l.length)], aile.renkHex);
 }
 function npcBalonlarGuncelle(dt) {
-  const gizle = env.acik || tersane.acik || skiller.acik;
+  const gizle = env.acik || tersane.acik || skiller.acik || bogulmus.aktif;
   const vpW = innerWidth || 1, vpH = innerHeight || 1;
   for (let i = 0; i < _balonHavuz.length; i++) {
     const b = _balonHavuz[i];
@@ -3847,7 +3847,7 @@ function npcBalonlarGuncelle(dt) {
     b.sure -= dt;
     const d = dusmanById.get(b.npcId);
     if (b.sure <= 0 || !d || d.s.hp <= 0 || gizle) {
-      if (b.sure <= 0 || !d || d.s.hp <= 0) { b.sure = 0; b.npcId = ''; }
+      if (b.sure <= 0 || !d || d.s.hp <= 0 || bogulmus.aktif) { b.sure = 0; b.npcId = ''; }
       b.el.classList.remove('acik');
       continue;
     }
@@ -4342,20 +4342,22 @@ function aaaCanHudGuncelle(dt) {
   // Sol panel: yalnızca kilitli hedef + en fazla 5 saldıranın adı & mesafesi (can barı 3D gemi üstünde!)
   _hedefSirali.length = 0;
   _hedefAktifSet.clear();
-  if (isaretDusman && isaretDusman.s.hp > 0) {
-    _hedefSirali.push(isaretDusman);
-    _hedefAktifSet.add(isaretDusman);
-  }
-  for (let i = 0; i < dusmanlar.length && _hedefSirali.length < MAX_SOL_KART; i++) {
-    const d = dusmanlar[i];
-    if (d.s.hp > 0 && d.s.saldiriSure > 0 && !d.dost && !_hedefAktifSet.has(d)) {
-      _hedefSirali.push(d); _hedefAktifSet.add(d);
+  if (!bogulmus.aktif) {
+    if (isaretDusman && isaretDusman.s.hp > 0) {
+      _hedefSirali.push(isaretDusman);
+      _hedefAktifSet.add(isaretDusman);
     }
-  }
-  for (const u of uzakOyuncular.values()) {
-    if (_hedefSirali.length >= MAX_SOL_KART) break;
-    if (u.s.hp > 0 && u.s.saldiriSure > 0 && !_hedefAktifSet.has(u)) {
-      _hedefSirali.push(u); _hedefAktifSet.add(u);
+    for (let i = 0; i < dusmanlar.length && _hedefSirali.length < MAX_SOL_KART; i++) {
+      const d = dusmanlar[i];
+      if (d.s.hp > 0 && d.s.saldiriSure > 0 && !d.dost && !_hedefAktifSet.has(d)) {
+        _hedefSirali.push(d); _hedefAktifSet.add(d);
+      }
+    }
+    for (const u of uzakOyuncular.values()) {
+      if (_hedefSirali.length >= MAX_SOL_KART) break;
+      if (u.s.hp > 0 && u.s.saldiriSure > 0 && !_hedefAktifSet.has(u)) {
+        _hedefSirali.push(u); _hedefAktifSet.add(u);
+      }
     }
   }
   for (const [d, k] of dusmanKartlar) {
@@ -5576,7 +5578,7 @@ function yonOklari() {
   for (let i = 0; i < oklar.length; i++) {
     const o = oklar[i];
     const d = dusmanlar[i];
-    if (!d || (ag.bagli && !d.aoiAktif) || d.s.hp <= 0) {
+    if (!d || bogulmus.aktif || (ag.bagli && !d.aoiAktif) || d.s.hp <= 0) {
       if (o.gorunur) { o.el.style.display = 'none'; o.gorunur = false; }
       continue;
     }

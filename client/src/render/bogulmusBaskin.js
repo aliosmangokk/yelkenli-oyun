@@ -66,10 +66,10 @@ export { TONLAR, MUZIK_OFSET, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, 
 // • Oyuncunun anlık yönüne (oyuncu.h) yapışık bağ YOK -> oyuncu dönünce paralel kopya gibi dönmezler!
 // • Çıkışta hızlı atılımla (1.42x) suyu yarıp ~4.2 sn'de pürüzsüzce -%20 ağır avcı hızına (~13.5–15.2 m/sn) otururlar; prangada aniden yavaşlamazlar!
 const FILO_DUZEN = [
-  { ad: 'Dipsiz Hükümdar', alt: 'Sv.9 · Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.24, aci0: -0.78, rBas: 126, rOrbit: 102, rDalga:  8.5, rFrek: 0.22, omega: 0.132, elipsX: 1.07, elipsZ: 0.94, cikisGecikme: 0.0,  rFaz: 0.3 },
-  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  0.84, rBas: 114, rOrbit:  86, rDalga:  7.0, rFrek: 0.30, omega: 0.164, elipsX: 0.95, elipsZ: 1.08, cikisGecikme: 0.24, rFaz: 1.8 },
-  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  2.42, rBas: 130, rOrbit: 110, rDalga:  7.8, rFrek: 0.25, omega: 0.142, elipsX: 1.08, elipsZ: 0.93, cikisGecikme: 0.46, rFaz: 3.4 },
-  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.06, aci0:  3.96, rBas: 120, rOrbit:  94, rDalga:  8.8, rFrek: 0.34, omega: 0.154, elipsX: 0.94, elipsZ: 1.06, cikisGecikme: 0.68, rFaz: 5.0 }
+  { ad: 'Dipsiz Hükümdar', alt: 'Sv.9 · Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.42, aci0: -0.78, rBas: 128, rOrbit: 104, rDalga:  8.5, rFrek: 0.22, omega: 0.132, elipsX: 1.07, elipsZ: 0.94, cikisGecikme: 0.0,  rFaz: 0.3 },
+  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  0.84, rBas: 116, rOrbit:  88, rDalga:  7.0, rFrek: 0.30, omega: 0.164, elipsX: 0.95, elipsZ: 1.08, cikisGecikme: 0.24, rFaz: 1.8 },
+  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  2.42, rBas: 132, rOrbit: 112, rDalga:  7.8, rFrek: 0.25, omega: 0.142, elipsX: 1.08, elipsZ: 0.93, cikisGecikme: 0.46, rFaz: 3.4 },
+  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  3.96, rBas: 122, rOrbit:  96, rDalga:  8.8, rFrek: 0.34, omega: 0.154, elipsX: 0.94, elipsZ: 1.06, cikisGecikme: 0.68, rFaz: 5.0 }
 ];
 
 const wrapAci = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -342,8 +342,8 @@ const damlalar = Array.from({ length: DAMLA_N }, () => ({
 }));
 const _dm = new THREE.Matrix4(), _dp = new THREE.Vector3(), _dq = new THREE.Quaternion(), _ds = new THREE.Vector3();
 
-// Havada Uçuşan 24 Küçük Kıvrık Kanatlı Karga / Akbaba Sürüsü (1 Draw Call)
-const KARGA_N = 24;
+// Havada Uçuşan 36 Kıvrık Kanatlı Karga / Akbaba Sürüsü (1 Draw Call)
+const KARGA_N = 36;
 const kargaPos = new Float32Array(KARGA_N * 4 * 3 * 3);
 const kargaGeo = new THREE.BufferGeometry();
 kargaGeo.setAttribute('position', new THREE.BufferAttribute(kargaPos, 3));
@@ -435,7 +435,7 @@ const girdapHalkalar = filo.map(f => {
         gl_FragColor = vec4(col, alpha);
       }`
   });
-  const boyut = f.boss ? 86 : 70;
+  const boyut = f.boss ? 98 : 80;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(boyut, boyut), mat);
   m.rotation.x = -Math.PI / 2;
   m.position.y = 0.16;
@@ -1160,7 +1160,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     // İsim plakası (Safari 0-reflow GPU translate3d!)
     const yG = f.g.kok.position.y;
     if (gorunur && yG > -4 && haritaModu && !bossKartAcik) {
-      _proj.set(gx, yG + (f.boss ? 31 : 22), gz).project(C);
+      _proj.set(gx, yG + (f.boss ? 25.0 : 20.8) * f.olcek, gz).project(C);
       const px = (_proj.x * 0.5 + 0.5) * window.innerWidth;
       const py = (-_proj.y * 0.5 + 0.5) * window.innerHeight;
       f.plaka.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-100%)`;
