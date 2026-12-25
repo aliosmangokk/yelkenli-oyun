@@ -6,6 +6,7 @@ import { KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js'
 import { denizKur } from './deniz.js';
 import { grafikAyarAl, gurultuDokusuAl } from './grafikProfil.js';
 import { CAM_ADALAR } from '../../../shared/camYerlesim.js';
+import { derinlikDokusuYap, DERINLIK_GLSL } from './denizDerinligi.js';
 
 const renk = (r, g, b) => new THREE.Color(r / 255, g / 255, b / 255);
 const KOYU = renk(6, 50, 62), ACIK = renk(10, 61, 74), SIS_SU = renk(12, 66, 79), SIS_HAVA = renk(72, 114, 126);
@@ -154,10 +155,14 @@ export const BAHARAT_HAVA = {
 };
 // Fırtına Kıyısı · fırtına yeni dinmiş: tropikal mavi deniz, ıslak taşa vuran güneş, açıkta gezen belirgin bulut gölgeleri
 export const KARAYIP_HAVA = {
-  deniz: { koyu: [9, 78, 115], acik: [17, 93, 130], sig: [38, 158, 170], sisSu: [25, 86, 119], sisHava: [74, 113, 136], vurgu: 0xffe9c8, kostik: .05, parilti: .14, dalga: .9, kirisik: .11 },
+  deniz: { koyu: [13, 70, 93], acik: [21, 84, 106], sig: [38, 158, 170], sisSu: [31, 82, 100], sisHava: [86, 116, 130], vurgu: 0xffe9c8, kostik: .05, parilti: .1, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'karayip', orta: [20, 98, 113], sig: [48, 144, 142], genislik: 62,
+    // kıyının derinliği (m): kayalıklar derinden yükselir, turkuazı dar kalır; yazılmayan (resif, atol, kum, mangrov) 0
+    dik: { kale: 34, burun: 30, magara: 34, fener: 14, liman: 16, seker: 12, batik: 12, balikci: 10 },
+    cukur: [[372, 446, 26]] }, // atolün mavi deliği derin kalır
   gunes: 0xffe6c4, gunesGuc: 1.5, gok: 0xdfeaf5, zemin: 0x2c4a63, gokGuc: .84,
-  isikli: [1.19, 1.145, 1.06], golge: [.79, .85, .905],
-  bulut: { esik: [.5, .68], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
+  isikli: [1.15, 1.12, 1.06], golge: [.82, .865, .905],
+  bulut: { esik: [.46, .74], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
 };
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
 function havaOrtusuKur(S, hava) {
@@ -196,6 +201,9 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   U.uSisRenk.value.copy(SIS_SU);
   sisMesh.material.uniforms.uRenk.value.copy(SIS_HAVA);
   denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader);
+  if (hava?.derinlik) denizMesh.material.fragmentShader = denizMesh.material.fragmentShader
+    .replace('void main(){', DERINLIK_GLSL + 'void main(){')
+    .replace('col=mix(uKoyu,uAcik,smoothstep(.28,.72,b));', 'col=derinRenk(mix(uKoyu,uAcik,smoothstep(.28,.72,b)),p);');
   if (santorini) denizMesh.material.fragmentShader = kiyiShader(denizMesh.material.fragmentShader);
   deniz.gorunurAyarla(false);
 
@@ -203,6 +211,14 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uCanli: { value: 1 },
     uYon: { value: KAMERA_YON }, uKirisik: U.uKirisik, uDeniz: { value: KOYU.clone().lerp(ACIK, .5) }
   };
+  const derinU = hava?.derinlik && {
+    uDerinlik: { value: derinlikDokusuYap(hava.derinlik, adalar) },
+    uOrta: { value: renk(...hava.derinlik.orta) }, uSigT: { value: renk(...hava.derinlik.sig) }
+  };
+  if (derinU) { Object.assign(U, derinU); Object.assign(adaU, derinU); }
+  const adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
+    // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); resmin kendi turkuazına ikinci kez turkuaz eklenmez (fosforlu olmaz)
+    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt),smoothstep(0.,9.,dt),acikSu),0.);') : ADA_FS;
   const grup = new THREE.Group(); S.add(grup);
   const yukleyici = new THREE.TextureLoader();
   let dokular = [], nesil = 0, acik = false;
@@ -234,7 +250,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
             uKirp: { value: new THREE.Vector4(...a.kirp) }, uPx: { value: new THREE.Vector2(...a.uPx) },
             uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }
           },
-          transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: ADA_FS
+          transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: adaFs
         });
         const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.boyM), mat);
         m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;

@@ -70,7 +70,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     } else if (aktifHaritaId === 'baharat') {
       bg.addColorStop(0, '#1b5563'); bg.addColorStop(.7, '#143e4a'); bg.addColorStop(1, '#0b2831');
     } else if (aktifHaritaId === 'karayip') {
-      bg.addColorStop(0, '#1a5f88'); bg.addColorStop(.7, '#124766'); bg.addColorStop(1, '#0a2a41');
+      bg.addColorStop(0, '#1c5f73'); bg.addColorStop(.7, '#144a5e'); bg.addColorStop(1, '#0b2c3b');
     } else if (aktifHaritaId === 'ruh') {
       bg.addColorStop(0, '#101230'); bg.addColorStop(.68, '#08091b'); bg.addColorStop(1, '#03030d');
     } else {

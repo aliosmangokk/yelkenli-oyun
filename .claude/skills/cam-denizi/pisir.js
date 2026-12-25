@@ -35,13 +35,14 @@ const BAHARAT = [
 // Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
 // renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
 const KARAYIP = [
-  // Boylar Baharat ölçeğinde: ana ada 330, büyükler 210-270, fener 92, adacıklar 66-82.
+  // Boy, adanın kendi genişliğine göre değil resimdeki ev / ağaç / batık boyunun oyuncu gemisine oranına göre seçildi (Baharat oranı).
+  // _yamac: su altı yamacı derine uzatılmış imza adaları (denetim/yamacUzat.py)
   // Düzen hikâyeye göre: batıda mağara → kale boğazı → batık mezarlığı → kaçakçı koyu; güneyde resif + atol tek mercan kuşağı; orta açık savaş suyu
-  ['liman', 470, -470, 330, 4096], ['kale', -575, -50, 230, 2048], ['burun', -320, -110, 250, 2048],
-  ['resif', 90, 480, 270, 2304, { duz: true }], ['atol', 415, 455, 265, 2304, { duz: true }], ['batik', -310, 345, 245, 2048],
-  ['mangrov', -610, 620, 215, 2048, { duz: true }], ['seker', -60, -610, 240, 2048], ['magara', -590, -480, 240, 2048],
-  ['balikci', 680, 90, 210, 2048], ['fener', 215, -240, 92, 1536],
-  ['kum', -100, -350, 66, 1280, { duz: true }], ['kum', -770, 230, 78, 1280, { duz: true }], ['kum', 700, 610, 70, 1280, { duz: true }], ['kum', -250, 700, 82, 1280, { duz: true }]
+  ['liman', 459, -462, 290, 4096], ['kale', -562, -50, 205, 2048], ['burun', -335, -110, 220, 2048],
+  ['resif_yamac', 100, 480, 250, 2880, { duz: true, sol: [110, 300], gecis: [4, 44] }], ['atol_yamac', 400, 455, 245, 2880, { duz: true, sol: [110, 300], gecis: [5, 30] }], ['batik', -310, 335, 185, 1792],
+  ['mangrov', -590, 600, 185, 2048, { duz: true }], ['seker', -60, -600, 150, 1536], ['magara', -580, -470, 205, 2048],
+  ['balikci_yamac', 680, 90, 185, 2240, { sol: [110, 300], gecis: [4, 44] }], ['fener', 215, -240, 80, 1536],
+  ['kum', -100, -350, 60, 1280, { duz: true }], ['kum', -770, 230, 70, 1280, { duz: true }], ['kum', 700, 610, 64, 1280, { duz: true }], ['kum', -250, 690, 74, 1280, { duz: true }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/karayip/ada_${ad}.webp`, konum: dunya(x, z), en, px, ek }));
 const ADALAR = HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
@@ -139,7 +140,7 @@ function cokgenDoldur(kara, kose, deger = 1) {
 }
 
 // sol: karadan bu uzaklıkta (ızgara px) resmin suyu oyun denizine karışır; kenar: resim kenarında yumuşama
-// ek (yalnız Karayip): duz, karaDizi (1024×1024 0/1 kara), sol
+// ek (yalnız Karayip): duz, karaDizi (1024×1024 0/1 kara), sol, gecis (su altı lekelerinin kenar yumuşaklığı)
 function analiz(img, ek = {}, sol = ek.sol || [90, 230], kenar = 90) {
   const c = Object.assign(document.createElement('canvas'), { width: G, height: G }), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, G, G);
@@ -183,7 +184,7 @@ function analiz(img, ek = {}, sol = ek.sol || [90, 230], kenar = 90) {
     let fark = 0;
     for (let k = 0; k < 3; k++) { const z = (bg[0][k] * (1 - u) + bg[1][k] * u) * (1 - v) + (bg[2][k] * (1 - u) + bg[3][k] * u) * v; fark = Math.max(fark, Math.abs(d[i * 4 + k] - z)); }
     const gorunmez = su[i] && !ek.duz ? sm(.25, .75, arka(x, y)) : 0; // arkadaki su çizilmez, ada net kesilir
-    let a = su[i] ? Math.max(1 - sm(8, 60, uz[i]), sm(5, 26, fark) * (1 - sm(sol[0], sol[1], uz[i]))) * (1 - gorunmez) : 1;
+    let a = su[i] ? Math.max(1 - sm(8, 60, uz[i]), sm(...(ek.gecis || [5, 26]), fark) * (1 - sm(sol[0], sol[1], uz[i]))) * (1 - gorunmez) : 1;
     a *= sm(0, kenar, Math.min(x, y, G - 1 - x, G - 1 - y));
     const j = Math.min(G - 3, Math.max(2, y)) * G + Math.min(G - 3, Math.max(2, x)); // en dış sıralarda uzaklık hesaplanmaz
     m[i * 4] = a * 255; m[i * 4 + 1] = Math.min(255, uz[j]); m[i * 4 + 2] = su[j] * (1 - gorunmez) * 255; m[i * 4 + 3] = 255;
@@ -206,7 +207,7 @@ const yuvarla = (v, n = 3) => +v.toFixed(n);
 
 const sonuc = {}, ada = [], maske = [];
 for (const [k, d] of ADALAR.entries()) {
-  const ad = d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace('.webp', '');
+  const ad = d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
   if (!sonuc[ad]) {
     const img = Object.assign(new Image(), { src: d.src }); await img.decode();
     const ek = { ...d.ek };
