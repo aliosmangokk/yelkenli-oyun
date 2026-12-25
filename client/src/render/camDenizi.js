@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam') ve Baharat Denizi (harita 'baharat', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat') ve Fırtına Kıyısı ('karayip', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -6,6 +6,7 @@ import { KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js'
 import { denizKur } from './deniz.js';
 import { grafikAyarAl, gurultuDokusuAl } from './grafikProfil.js';
 import { CAM_ADALAR } from '../../../shared/camYerlesim.js';
+import { derinlikDokusuYap, DERINLIK_GLSL } from './denizDerinligi.js';
 
 const renk = (r, g, b) => new THREE.Color(r / 255, g / 255, b / 255);
 const KOYU = renk(6, 50, 62), ACIK = renk(10, 61, 74), SIS_SU = renk(12, 66, 79), SIS_HAVA = renk(72, 114, 126);
@@ -152,18 +153,30 @@ export const BAHARAT_HAVA = {
   gunes: 0xffdcb0, gunesGuc: 1.48, gok: 0xe6ecf0, zemin: 0x33505a, gokGuc: .86,
   isikli: [1.03, 1.0, .965], golge: [.88, .89, .895] // seyrek bulut gölgesi yalnız koyultur, renk kaydırmaz
 };
+// Fırtına Kıyısı · fırtına yeni dinmiş: tropikal mavi deniz, ıslak taşa vuran güneş, açıkta gezen belirgin bulut gölgeleri
+export const KARAYIP_HAVA = {
+  deniz: { koyu: [13, 70, 93], acik: [21, 84, 106], sig: [38, 158, 170], sisSu: [31, 82, 100], sisHava: [86, 116, 130], vurgu: 0xffe9c8, kostik: .05, parilti: .1, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'karayip', orta: [20, 98, 113], sig: [48, 144, 142], genislik: 62,
+    // kıyının derinliği (m): kayalıklar derinden yükselir, turkuazı dar kalır; yazılmayan (resif, atol, kum, mangrov) 0
+    dik: { kale: 34, burun: 30, magara: 34, fener: 14, liman: 16, seker: 12, batik: 12, balikci: 10 },
+    cukur: [[372, 446, 26]] }, // atolün mavi deliği derin kalır
+  gunes: 0xffe6c4, gunesGuc: 1.5, gok: 0xdfeaf5, zemin: 0x2c4a63, gokGuc: .84,
+  isikli: [1.15, 1.12, 1.06], golge: [.82, .865, .905],
+  bulut: { esik: [.46, .74], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
+};
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
 function havaOrtusuKur(S, hava) {
-  const v3 = a => new THREE.Vector3(...a);
-  const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) } };
+  const v3 = a => new THREE.Vector3(...a), b = hava.bulut || { esik: [.52, .72], olcek: .0062, ruzgar: [3.2, 1.1] };
+  const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) },
+    uEsik: { value: new THREE.Vector2(...b.esik) }, uRuzgar: { value: new THREE.Vector2(...b.ruzgar) }, uOlcek: { value: b.olcek } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `uniform vec3 uYon;varying vec2 vP;void main(){gl_Position=vec4(position.xy,0.,1.);
       vec4 w=inverse(projectionMatrix*viewMatrix)*vec4(position.xy,0.,1.);vP=w.xz-uYon.xz*(w.y/uYon.y);}`,
-    fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;varying vec2 vP;
+    fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;uniform vec2 uEsik;uniform vec2 uRuzgar;uniform float uOlcek;varying vec2 vP;
       float n(vec2 p){return texture2D(uNoise,p*.0625).r;}
-      void main(){vec2 p=vP+vec2(uT*3.2,uT*1.1);float b=n(p*.0062)*.72+n(p*.0151+3.7)*.28;
-      gl_FragColor=vec4(mix(uIsikli,uGolge,smoothstep(.52,.72,b))*.5,1.);}`,
+      void main(){vec2 p=vP+uT*uRuzgar;float b=n(p*uOlcek)*.72+n(p*uOlcek*2.4355+3.7)*.28;
+      gl_FragColor=vec4(mix(uIsikli,uGolge,smoothstep(uEsik.x,uEsik.y,b))*.5,1.);}`,
     transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor
@@ -188,6 +201,9 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   U.uSisRenk.value.copy(SIS_SU);
   sisMesh.material.uniforms.uRenk.value.copy(SIS_HAVA);
   denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader);
+  if (hava?.derinlik) denizMesh.material.fragmentShader = denizMesh.material.fragmentShader
+    .replace('void main(){', DERINLIK_GLSL + 'void main(){')
+    .replace('col=mix(uKoyu,uAcik,smoothstep(.28,.72,b));', 'col=derinRenk(mix(uKoyu,uAcik,smoothstep(.28,.72,b)),p);');
   if (santorini) denizMesh.material.fragmentShader = kiyiShader(denizMesh.material.fragmentShader);
   deniz.gorunurAyarla(false);
 
@@ -195,6 +211,14 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uCanli: { value: 1 },
     uYon: { value: KAMERA_YON }, uKirisik: U.uKirisik, uDeniz: { value: KOYU.clone().lerp(ACIK, .5) }
   };
+  const derinU = hava?.derinlik && {
+    uDerinlik: { value: derinlikDokusuYap(hava.derinlik, adalar) },
+    uOrta: { value: renk(...hava.derinlik.orta) }, uSigT: { value: renk(...hava.derinlik.sig) }
+  };
+  if (derinU) { Object.assign(U, derinU); Object.assign(adaU, derinU); }
+  const adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
+    // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); resmin kendi turkuazına ikinci kez turkuaz eklenmez (fosforlu olmaz)
+    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt),smoothstep(0.,9.,dt),acikSu),0.);') : ADA_FS;
   const grup = new THREE.Group(); S.add(grup);
   const yukleyici = new THREE.TextureLoader();
   let dokular = [], nesil = 0, acik = false;
@@ -226,7 +250,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
             uKirp: { value: new THREE.Vector4(...a.kirp) }, uPx: { value: new THREE.Vector2(...a.uPx) },
             uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }
           },
-          transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: ADA_FS
+          transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: adaFs
         });
         const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.boyM), mat);
         m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;

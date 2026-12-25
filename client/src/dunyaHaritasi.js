@@ -49,6 +49,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Baharat Limanı', filo: 'Kervan Muhafızları (Savunma)',
     boss: '—',
     hikaye: 'Akşam güneşinde baharat yolu: kervan limanı, fenerin çevresindeki açık sular, Hürmüz\'ün dar boğazı ve dibi görünen batık şehir.'
+  },
+  {
+    id: 'karayip', roma: 'VI. Durak', kisa: 'VI', ad: 'Fırtına Kıyısı', alt: 'Dinen Fırtına & Resif Labirenti',
+    hazir: true, x: 79.5, y: 56.0,
+    liman: 'Korsan Limanı', filo: 'Fırtına Filosu (Savunma)',
+    boss: '—',
+    hikaye: 'Fırtına yeni dindi: ıslak taşta güneş, açıkta gezen bulut gölgeleri. Harap kalenin boğazı, batık gemi mezarlığı, mercan labirenti ve mavi delik.'
   }
 ];
 
@@ -65,7 +72,8 @@ const ATLAS_YAYLAR = [
   ['map3', 'map2', 24.0, 40.5],
   ['map2', 'map1', 46.5, 52.0],
   ['map1', 'cam', 62.0, 52.0],
-  ['cam', 'baharat', 69.0, 41.0]
+  ['cam', 'baharat', 69.0, 41.0],
+  ['baharat', 'karayip', 67.0, 55.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

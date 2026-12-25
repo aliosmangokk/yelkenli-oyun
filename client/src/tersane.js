@@ -166,7 +166,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         }
         gorevSirala(liste);
       }
-      if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh' && p.aktifHarita !== 'cam' && p.aktifHarita !== 'baharat') p.aktifHarita = 'map3';
+      if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh' && p.aktifHarita !== 'cam' && p.aktifHarita !== 'baharat' && p.aktifHarita !== 'karayip') p.aktifHarita = 'map3';
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.pvpBatirilan !== 'number') p.pvpBatirilan = 0;
       if (typeof p.kralKatiliPuan !== 'number') p.kralKatiliPuan = 0;
@@ -535,12 +535,12 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       if (hid === 'map2') return p.kuzeyGorevler || [];
       if (hid === 'map3') return p.santoriniGorevler || [];
       if (hid === 'ruh') return p.ruhGorevler || [];
-      if (hid === 'cam' || hid === 'baharat') return []; // bu haritalarda henüz görev yok
+      if (hid === 'cam' || hid === 'baharat' || hid === 'karayip') return []; // bu haritalarda henüz görev yok
       return p.map1Gorevler || [];
     },
     gorevIlerlet(tip, miktar = 1, hid = null) {
       let degisti = false;
-      const gruplar = hid === 'cam' || hid === 'baharat' ? [] : hid === 'map1'
+      const gruplar = hid === 'cam' || hid === 'baharat' || hid === 'karayip' ? [] : hid === 'map1'
         ? [[p.map1Gorevler || [], YENI_GOREV, '#ffe08a']]
         : hid === 'map2'
           ? [[p.kuzeyGorevler || [], YENI_GOREV, '#8ef5d4']]

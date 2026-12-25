@@ -2,8 +2,9 @@
 // Çıktı: client/public/cam/*.webp, shared/camYerlesim.js, shared/adaMaskeleriCam.js
 // Çalıştırma: SKILL.md "Pişirme" bölümü.
 // ?harita=baharat: Baharat Denizi → client/public/baharat/, shared/baharatYerlesim.js, shared/adaMaskeleriBaharat.js
+// ?harita=karayip: Fırtına Kıyısı → client/public/karayip/, shared/karayipYerlesim.js, shared/adaMaskeleriKarayip.js
 const G = 1024;
-const HARITA = new URLSearchParams(location.search).get('harita') === 'baharat' ? 'baharat' : 'cam';
+const HARITA = ['baharat', 'karayip'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
 const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
@@ -31,7 +32,19 @@ const BAHARAT = [
   ['mangrov', 640, 110, 270, 2304], ['vaha', -690, -20, 215, 2304], ['kum', 560, 640, 215, 2304],
   ['kayalar', 355, 300, 240, 2304], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -240, -180, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280]
 ].map(([ad, x, z, en, px]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/baharat/ada_${ad}.webp`, konum: dunya(x, z), en, px }));
-const ADALAR = HARITA === 'baharat' ? BAHARAT : [
+// Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
+// renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
+const KARAYIP = [
+  // Boy, adanın kendi genişliğine göre değil resimdeki ev / ağaç / batık boyunun oyuncu gemisine oranına göre seçildi (Baharat oranı).
+  // _yamac: su altı yamacı derine uzatılmış imza adaları (denetim/yamacUzat.py)
+  // Düzen hikâyeye göre: batıda mağara → kale boğazı → batık mezarlığı → kaçakçı koyu; güneyde resif + atol tek mercan kuşağı; orta açık savaş suyu
+  ['liman', 459, -462, 290, 4096], ['kale', -562, -50, 205, 2048], ['burun', -335, -110, 220, 2048],
+  ['resif_yamac', 100, 480, 250, 2880, { duz: true, sol: [110, 300], gecis: [4, 44] }], ['atol_yamac', 400, 455, 245, 2880, { duz: true, sol: [110, 300], gecis: [5, 30] }], ['batik', -310, 335, 185, 1792],
+  ['mangrov', -590, 600, 185, 2048, { duz: true }], ['seker', -60, -600, 150, 1536], ['magara', -580, -470, 205, 2048],
+  ['balikci_yamac', 680, 90, 185, 2240, { sol: [110, 300], gecis: [4, 44] }], ['fener', 215, -240, 80, 1536],
+  ['kum', -100, -350, 60, 1280, { duz: true }], ['kum', -770, 230, 70, 1280, { duz: true }], ['kum', 700, 610, 64, 1280, { duz: true }], ['kum', -250, 690, 74, 1280, { duz: true }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/karayip/ada_${ad}.webp`, konum: dunya(x, z), en, px, ek }));
+const ADALAR = HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
   { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
@@ -127,7 +140,8 @@ function cokgenDoldur(kara, kose, deger = 1) {
 }
 
 // sol: karadan bu uzaklıkta (ızgara px) resmin suyu oyun denizine karışır; kenar: resim kenarında yumuşama
-function analiz(img, sol = [90, 230], kenar = 90) {
+// ek (yalnız Karayip): duz, karaDizi (1024×1024 0/1 kara), sol, gecis (su altı lekelerinin kenar yumuşaklığı)
+function analiz(img, ek = {}, sol = ek.sol || [90, 230], kenar = 90) {
   const c = Object.assign(document.createElement('canvas'), { width: G, height: G }), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, G, G);
   const d = g.getImageData(0, 0, G, G).data, N = G * G;
@@ -144,12 +158,13 @@ function analiz(img, sol = [90, 230], kenar = 90) {
     const acikSu = kenardanDol(kapali.map(v => 1 - v));
     return { ham, acikSu, kara: kucukleriSil(acikSu.map(v => 1 - v), 260) };
   };
-  const { ham, acikSu, kara: buyukKara } = karaBul(() => true);
+  const elle = ek.duz && ek.karaDizi && { kara: ek.karaDizi, ham: ek.karaDizi.map(v => 1 - v), acikSu: ek.karaDizi.map(v => 1 - v) };
+  const { ham, acikSu, kara: buyukKara } = elle || karaBul(() => true);
   const kiyi = uzaklik(buyukKara);
   const su = Uint8Array.from(acikSu, (v, i) => v && (ham[i] || kiyi[i] > 4) ? 1 : 0);
   // Çarpışma karası: gölgedeki gri / mavimsi kaya da yukarıda su sayılıyor. Koyu ve orta tonlu suyun
   // kızılı yeşilinin yarısından azdır; fazlası kayadır. Yalnız çarpışmayı etkiler, görsel maske değişmez.
-  const engel = karaBul((r, gr) => gr > 110 || r < gr * .5 + 4).kara.map((v, i) => v | buyukKara[i]);
+  const engel = ek.karaDizi ? ek.karaDizi.slice() : karaBul((r, gr) => gr > 110 || r < gr * .5 + 4).kara.map((v, i) => v | buyukKara[i]);
   // 3) Karaya uzaklık (kıyı efektleri için yumuşatılmış)
   let uz = uzaklik(buyukKara);
   for (let tur = 0; tur < 2; tur++) {
@@ -168,8 +183,8 @@ function analiz(img, sol = [90, 230], kenar = 90) {
     const i = y * G + x, u = x / (G - 1), v = y / (G - 1);
     let fark = 0;
     for (let k = 0; k < 3; k++) { const z = (bg[0][k] * (1 - u) + bg[1][k] * u) * (1 - v) + (bg[2][k] * (1 - u) + bg[3][k] * u) * v; fark = Math.max(fark, Math.abs(d[i * 4 + k] - z)); }
-    const gorunmez = su[i] ? sm(.25, .75, arka(x, y)) : 0; // arkadaki su çizilmez, ada net kesilir
-    let a = su[i] ? Math.max(1 - sm(8, 60, uz[i]), sm(5, 26, fark) * (1 - sm(sol[0], sol[1], uz[i]))) * (1 - gorunmez) : 1;
+    const gorunmez = su[i] && !ek.duz ? sm(.25, .75, arka(x, y)) : 0; // arkadaki su çizilmez, ada net kesilir
+    let a = su[i] ? Math.max(1 - sm(8, 60, uz[i]), sm(...(ek.gecis || [5, 26]), fark) * (1 - sm(sol[0], sol[1], uz[i]))) * (1 - gorunmez) : 1;
     a *= sm(0, kenar, Math.min(x, y, G - 1 - x, G - 1 - y));
     const j = Math.min(G - 3, Math.max(2, y)) * G + Math.min(G - 3, Math.max(2, x)); // en dış sıralarda uzaklık hesaplanmaz
     m[i * 4] = a * 255; m[i * 4 + 1] = Math.min(255, uz[j]); m[i * 4 + 2] = su[j] * (1 - gorunmez) * 255; m[i * 4 + 3] = 255;
@@ -192,10 +207,16 @@ const yuvarla = (v, n = 3) => +v.toFixed(n);
 
 const sonuc = {}, ada = [], maske = [];
 for (const [k, d] of ADALAR.entries()) {
-  const ad = d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace('.webp', '');
+  const ad = d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
   if (!sonuc[ad]) {
     const img = Object.assign(new Image(), { src: d.src }); await img.decode();
-    const a = analiz(img), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
+    const ek = { ...d.ek };
+    if (HARITA === 'karayip') {
+      const ki = Object.assign(new Image(), { src: d.src.replace('/ada_', '/kara_').replace('.webp', '.png') }); await ki.decode();
+      const kc = tuval(G, G), kg = kc.getContext('2d'); kg.drawImage(ki, 0, 0, G, G);
+      const kd = kg.getImageData(0, 0, G, G).data; ek.karaDizi = Uint8Array.from({ length: G * G }, (_, i) => kd[i * 4] > 127 ? 1 : 0);
+    }
+    const a = analiz(img, ek), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
     for (const kose of ELLE_KAYA[ad] || []) cokgenDoldur(a.engel, kose);
     for (const kose of ELLE_SU[ad] || []) cokgenDoldur(a.engel, kose, 0);
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
@@ -227,13 +248,13 @@ for (const [k, d] of ADALAR.entries()) {
     r: Math.round(d.en * .36), ayna: true,
     url: `/${HARITA}/${ad}_k.webp`, doku: `/${HARITA}/${ad}.webp`, maske: `/${HARITA}/${ad}_m.webp`,
     x: yuvarla(x, 2), z: yuvarla(z, 2), genislik: yuvarla(genislik, 2), en: kpx[0], boy: kpx[1], boyM: yuvarla(boyM, 2),
-    texelM: yuvarla(EN / G, 5), uOn: yuvarla(1 - (b0 + (b1 - b0) * .55) / G, 4),
+    texelM: yuvarla(EN / G, 5), uOn: d.ek?.duz ? 1.2 : yuvarla(1 - (b0 + (b1 - b0) * .55) / G, 4),
     kirp: [x0 / G, 1 - y1 / G, (x1 - x0) / G, (y1 - y0) / G].map(v => yuvarla(v, 6)),
     uPx: [1 / (x1 - x0), 1 / (y1 - y0)].map(v => yuvarla(v, 7)),
     bg: bg.map(c => c.map(v => yuvarla(v / 255, 4)))
   });
   // Çarpışma: kara ızgarası, görünen dikdörtgen üzerinde 1 bit (satır 0 = ekranda üst)
-  const kw = k === 0 ? 360 : HARITA === 'baharat' ? Math.max(200, Math.round(genislik)) : 240, kh = Math.round(kw * boyM / genislik);
+  const kw = k === 0 ? 360 : HARITA !== 'cam' ? Math.max(200, Math.round(genislik)) : 240, kh = Math.round(kw * boyM / genislik);
   const bit = new Uint8Array(Math.ceil(kw * kh / 8));
   for (let iy = 0; iy < kh; iy++) for (let ix = 0; ix < kw; ix++) {
     let top = 0;
@@ -260,6 +281,23 @@ ${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 `);
   await yaz('shared/adaMaskeleriBaharat.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=baharat · 1-bit kara maskeleri (ayna: ekran sağı)
 export const HAM_MASKELER_BAHARAT = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'karayip') {
+  // Liman ekranı görseli: koy, iskeleler ve koloni evleri (764:430)
+  const liman = Object.assign(new Image(), { src: ADALAR[0].src }); await liman.decode();
+  const L = liman.naturalWidth / 1024, lc = tuval(3056, 1720);
+  lc.getContext('2d').imageSmoothingQuality = 'high'; lc.getContext('2d').drawImage(liman, 60 * L, 370 * L, 764 * L, 430 * L, 0, 0, lc.width, lc.height);
+  await yaz('client/public/karayip/liman_sahne.webp', await blob(lc, 'image/webp', .9));
+  await yaz('shared/karayipYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=karayip (elle düzenleme)
+export const KARAYIP_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriKarayip.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=karayip · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_KARAYIP = [
 ${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 ];
 `);

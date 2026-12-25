@@ -515,7 +515,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private catismaSayac = 8;
   private catismaCiftIdx = 0;
   private aktifCatismalar: { id: string; aIds: string[]; bIds: string[]; baslangicMs: number }[] = [];
-  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' = 'map3';
+  private haritaId: 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip' = 'map3';
   private ruhB1Kesilen = 0;
   private tipiSayac = 160; // Map 2: ilk tipi 160 sn sonra, devamında 360 sn'de bir 75 sn sürer
   private tipiKalan = 0;
@@ -647,7 +647,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } else if (this.haritaId === 'ruh') {
       // Ruh Ağacı Koyu (Gizli Gece Boyutu): 6 × B1 Abis Hayaleti + 2 × A1 Obsidyen Ruh Muhafızı
       this.haritaDevriyeKur('ruh');
-    } else if (this.haritaId === 'cam' || this.haritaId === 'baharat') {
+    } else if (this.haritaId === 'cam' || this.haritaId === 'baharat' || this.haritaId === 'karayip') {
       this.haritaDevriyeKur(this.haritaId);
     }
 
@@ -4737,7 +4737,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat') {
+  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip') {
     const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;
