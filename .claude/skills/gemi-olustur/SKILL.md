@@ -161,6 +161,8 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - **Üç şart:** ipin normali eksenden dışa bakar · `uv.x` ipin yarıçapıdır (`cubuk` fonksiyonuna bak) · ip malzemesini direk veya seren kullanmaz (saydam olurlar).
 - Ekran yüksekliğini `onBeforeRender` ile verme; gemi kopyalanınca kaybolur. Hazır kod bunu çözüyor.
 
+- **Gövde iddialıysa yelken de iddialı olmalı (Baba Ölüm dersi):** küçük, dar, katlı veya düz gri yelkenler "sıradan, berbat" diye üst üste reddedildi. Onaylanan: bir dev ana kanat + daha alçak iki yan kanat, borda süsüyle aynı kemik dili, koyu gövde tonu; tepe yüksekliği Paladin'i aşmaz (kullanıcı şartı). Kod: `babaOlumYelken.js`.
+
 **Bitti:** uzak kamerada (270) halat merdiveni kesintisiz; yakında (120) ip kalınlaşmış görünmüyor; yelkenler piramit, beyaz patlamıyor; Elit Yelken Sv.1, 5 ve 10 doğru giyiyor.
 
 ## 7. Görünmeyeni sil
@@ -208,7 +210,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 | Satış yeri | Market veya `shared/filo.js` (kaçakçı); karttaki sayılar gerçek değerle aynı olsun |
 
 - **Kaçakçı gemisi (Paladin örneği):** `armaDna` anahtarı `kraliyetKalyonu`, mal kaydı `FILO_KACAKCI_MALLAR` içinde `gemiId` ile. Kaçakçı resmi, listedeki bütün gemilerin portresi hazır olunca çizilir.
-- **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter (Santorini için `santoriniOzel: true`, örnek Sis Hayaleti `sis_hayaleti_amiral`; satış yerleri `tersane.js` → `ozelSatisYeri`); `profil.gemiAl` haritayı denetler, tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
+- **Haritaya özel gemi (Yacumama, kod kimliği `celik_ruzgar`):** `amazonOzel: true` yeter (Santorini için `santoriniOzel: true`, örnek Sis Hayaleti `sis_hayaleti_amiral`; satış yerleri `tersane.js` → `ozelSatisYeri`); `profil.gemiAl` haritayı denetler, Baharat Denizi için `baharatOzel: true` (örnek Baba Ölüm `baba_olum`); tersane listesi gemiyi yalnız o haritada (ya da sahibine) gösterir, satın alma limana yanaşınca açılır.
 - **Gemiye özel binme anı:** `client/src/yacumamaAni.js`, bağlantısı `main.js` → `gemiyeBinildi`. Yalnız tersaneden gemiye geçince oynar (açılışta ve stat tazelemede oynamaz). Göstergeler an boyunca söner, çünkü yazı alt barın arkasında kalıyordu; tıklama, Esc veya hasar anı keser.
 - **`olcek` oynanış sayısıdır (ilk üç gemi dersi):** isabet, çarpışma ve can barı ona bağlıdır. Gemi yenilenince `olcek` değiştirilmez; kalıp `1 / olcek` küçük kurulur (`buyukFirkateyn.js` → `ilkUcKalip`), ekrandaki boy onaylanan boy kalır. İpin `uv.x` yarıçapı da aynı oranda küçülür.
 - **İlk üç gemi:** `armaDna.buyukFirkateyn: 'korvet' | 'kalyon' | 'firkateyn'`; ölçüler `ilkUcGemi.js` → `ILK_UC`. Seviyeyle büyüyen üç şey: borda yüksekliği, top boyu, kıç kamarası. Kod resmi ayrı yüklüyorsa market kartı onu da beklemeli (`firkateynDokuHazir`).

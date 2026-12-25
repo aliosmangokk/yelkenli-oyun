@@ -27,9 +27,10 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 // Açık Artırma, Kendi Eşyanı Satışa Koy, Görevler ve Liderlik tamamen kaldırıldı.
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
-// Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Santorini)
+// Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Santorini, Baba Ölüm → Baharat)
 const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Unutulmuşların Adası\'nda', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
   : m?.santoriniOzel ? { harita: 'map3', bolge: 'Santorini\'de', tersanede: 'Santorini Limanı\'nda', tersaneye: 'Santorini Limanı\'na' }
+  : m?.baharatOzel ? { harita: 'baharat', bolge: 'Baharat Denizi\'nde', tersanede: 'Baharat Limanı\'nda', tersaneye: 'Baharat Limanı\'na' }
   : null;
 
 const YENI_GOREV = 'Yeni görevin Görevler menüsünde';

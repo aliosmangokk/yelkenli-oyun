@@ -438,6 +438,20 @@ export const GEMI_MODELLERI = [
     aciklama: 'Deniz onu değil, o denizi doğurdu. Suların Anası deri değiştirdi; bu gemi o deriden uyandı. Dümenine geç, sular önünde eğilsin! · Yalnız Unutulmuşların Adası\'nda, Başkent Tersanesi\'nde satılır.'
   },
   {
+    id: 'baba_olum', ad: 'Baba Ölüm', sinif: 'Özel Gemi · Baharat Yolu', koleksiyon: true, sabitGovde: true, baharatOzel: true, gerekSv: 1,
+    para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
+    solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
+    hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
+    renkKod: '#3f8f86', kaliteSinif: 5,
+    varsayilanYelken: {
+      paketId: 'baba_olum', gorselId: 'baba_olum', ad: 'Ölüm Kanadı Yelkeni',
+      temelRenk: '#1d2937', amblem: '#e8e0cc', amblem2: '#b08a46', desen: 'duz', float: 0.04
+    },
+    armaDna: { babaOlum: 'hayalet:kara', kat: 3, yelkenOlcek: 1.77, govdeUzunluk: 1.24 },
+    dnaOzet: 'Taçlı Boynuzlu Kurukafa · Kemik Kanatlı Borda · Üç Direk Ölüm Kanadı Yelken',
+    aciklama: 'Baharat yolunun kervanları bu yelkenleri görünce yükünü denize bırakır. · Yalnız Baharat Denizi\'nde, Baharat Limanı\'nda satılır.'
+  },
+  {
     id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Gemi · Santorini', koleksiyon: true, santoriniOzel: true, gerekSv: 1,
     para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
     solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
