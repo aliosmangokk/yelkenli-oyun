@@ -426,7 +426,7 @@ export function uzakKaptanGemisi(_ana, opt = {}) {
     if (o.userData?.rol === 'yelken' && Array.isArray(o.material)) return; // Shark'ın iki kumaşlı yelkeni kendi malzemesini korur
     if (o.userData?.bayrak) {
       o.geometry = o.geometry.clone(); // Her kaptanın bayrağı bağımsız dalgalanır
-      o.material = UZAK_BAYRAK;
+      if (!o.userData.bayrakSabit) o.material = UZAK_BAYRAK;
       bayrakMesh = o;
       bayrakGeo = o.geometry;
     } else if (o.material === M.yelken) {

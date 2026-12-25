@@ -104,6 +104,21 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 
    - İlk üç geminin sade ahşap takımı `ilkUcKalip.js` içinde (`ilk_uc.py`): döküm namlu, cıvatalı top çemberi, camlı pencere, menteşeli kapı, fener, ahşap/maden şeritleri ve döşenen uzun tahta dokusu (`ilkuc-tahta`).
 
+**5 renk parçası (her yeni gemide, kullanıcı isteği):** parçalar Blender'da bu beş başlık altında ayrı koleksiyonda durur ve her başlık oyunda tek renkle değişir. Renk kararı böylece yeniden pişirmeden, önizlemedeki panelden verilir.
+
+| Başlık | İçindekiler |
+|---|---|
+| Top | Namlu, ağız, top çemberi |
+| Gövde | Borda, yanlar, kıç |
+| Güverte ve direk | Güverte, direk, seren |
+| Yelken işlemesi | Yelken bordürü, dikiş, tepedeki bayrağın şeridi |
+| İp, halka, lamba | Merdiven, ip, direk halkası, gözcü sepeti halkası, direk lambası |
+
+- Beşin dışında kalan (süs kuşağı, cam, su altı, yelken resmi) sabit renktir; hangileri olduğu kullanıcıya baştan söylenir.
+- Renk, dokunun üstüne çarpan olarak biner: taban rengi orta-açık pişir. Çok koyu pişen parça sonradan açılmaz.
+- Başlık başına ayrı çizim açma; aynı dokuyu paylaşan parça köşe rengiyle boyanır (Sis Hayaleti topları).
+- `M.*` malzemeleri bütün gemilerle ortaktır, doğrudan boyama; gemiye özel kopya giydir. Örnek: `sisHayaletiGovde.js` → `SIS_RENK`, `sisRenkVer` · `gemi.js` → `sisArmaBoya` · panel `sis-hayaleti-onizleme.html`.
+
 **Kurallar (her biri yaşanmış hatadan):**
 - Üst-ön kenara 45° **gerçek pah** ver ve cilala. Yalnız dokuya işlenen kenar parıltısı uzakta silinir.
 - Pahın önüne köşe, inci veya halat taşmasın; ışık önce ona çarpar, kenar söner.
@@ -112,6 +127,10 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - Açık yüzeyde `kapali=False`; yoksa ters döner. Dokuda zeytin rengi bölge bunun işaretidir.
 - Simetrik heykelde yarısını yap, `pisir(..., ayna=True)` ile aynala. Bütününü azaltmak çatlak gibi iz bırakır.
 - Yüksek ayrıntı işlemeden önce tek gövdede birleşir (kitaplık yapıyor); yoksa işleme dakikalar sürer.
+- **Renk ham pişirilir (Sis Hayaleti dersi):** oyun dokuları dönüştürmeden okur; onaltılık renk doğrusala çevrilirse gemi kapkara çıkar (`tools/blender-kalip/sis_hayaleti.py` → `hx`).
+- **Kuşak siyah çıkarsa** yüksek detaylı şeridin yüzü içe bakıyordur; köşe sırası ters çevrilir.
+- **Topun içeride kalan yarısı kesilir:** kuyruk halkaları iç duvarı delip güvertede beyaz yay gibi görünür. Kalıp yalnız bordadan görünen parçadır.
+- **Hazır parçalar (`sisHayaletiKalip.js`):** sekizgen lombarlı top, dikme, kayış, kuşak şeridi, pencere, baba, fener.
 
 **Bitti:** parçalar yakından temiz, delik ve ters yüz yok, doku ve üçgen sayısı planda.
 
@@ -143,6 +162,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 **Neye yarar:** ekranda en çok yer kaplayan yelkendir, tırtığı en çok gösteren iptir.
 
 - Örnek: `client/src/render/kraliyetKalyonuArma.js`.
+- **Halat merdiveni direğe yakın ve ince (Sis Hayaleti dersi):** bordaya kadar açılan geniş merdiven güverteyi ve direği kapattı, "çok yer kaplıyor" dendi. Ortak armada `merdivenEn: .5, merdivenIc: .72`.
 
 **Yelken**
 - **Piramit kademe:** orta direk zirve (×1.00), ön direk alçak (boy ×.85, en ×.94), arka direk en kısa (×.76, ×.89). Boyu değil **dünya tepe yüksekliğini** (`y0 + direkBoy`) karşılaştır; arka direk yüksek kasarada durduğu için aynı hizaya gelip kalıp gibi görünür.

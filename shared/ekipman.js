@@ -466,7 +466,7 @@ export const GEMI_MODELLERI = [
       govdeTip: 'sis_hayaleti',
       boya: OBSIDYEN_KOR_BOYA,
       glbGovde: {
-        duzelt: 'gumus', // model yerinde düzeltilir (sisHayaletiGovde.js); renk paleti
+        duzelt: 'buzgri', // model yerinde düzeltilir (sisHayaletiGovde.js); renk paleti
         url: '/modeller3d/elit_uzun_amiral.glb',
         hedefBoy: 25.6,
         donmeY: 90,
@@ -477,11 +477,11 @@ export const GEMI_MODELLERI = [
         tema: 'orijinal'
       },
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', flokOne: 3.6, flokTepe: [.66, .54, .4], direkX: [5.3, 1.8, -2.1, -5.9], guverteY: .95, bordaZ: 2.0,
-      civ: { x: 10.7, y: 2.1, aci: .27, boy: 6.4, floklar: [[.97, .82], [.66, .64], [.36, .46]], koseler: [[13.2, 4.6], [12, 4.2], [11, 3.9]] }, tepe: 'fener', yelkenOlcek: 1.48, kavis: 2.35, egimDeg: 6, govdeUzunluk: 1.24
+      pruva: 'uclu', serenOturt: true, yelkenEn: 1.03, kicX: -9.95, kicY: 2.4, randaUz: 4.4, flokOne: 3.6, flokTepe: [.66, .54, .4], direkX: [5.3, 1.8, -2.1, -5.9], guverteY: .95, bordaZ: [[-8, 1.6], [-4.3, 1.83], [2.5, 1.83], [4, 1.62], [5.2, 1.28], [6.5, .73]], sisDonanim: true, merdivenEn: .5, merdivenIc: .72, suUstu: 1.1, direkBoy: .95, yelkenAlt: .285, randaAltEk: 1.2,
+      civ: { x: 10.7, y: 2.1, aci: .27, boy: 6.4, floklar: [[.97, .82], [.66, .64], [.36, .46]], koseler: [[13.2, 5.2], [12, 4.9], [11, 4.6]] }, tepe: 'fener', yelkenOlcek: 1.89, kavis: 2.35, egimDeg: 6, govdeUzunluk: 1.24
     },
-    dnaOzet: 'Sis Grisi Gövde · 4+4 Gümüş Top · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
-    aciklama: 'Koyu bronz işlemeli gövdesi, dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Santorini\'de, Santorini Limanı\'nda satılır.'
+    dnaOzet: 'Gece Laciverti Gövde ve Güverte · 4+4 Buz Grisi Top · Gümüş İşlemeli Yelken · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
+    aciklama: 'Gece laciverti gövdesi, buz grisi topları, gümüş işlemeli dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Santorini\'de, Santorini Limanı\'nda satılır.'
   },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER

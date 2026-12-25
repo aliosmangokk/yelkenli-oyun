@@ -1,27 +1,46 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><title>Sis Hayaleti · Gövde Önizleme</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d1014;color:#e9e4da;font:13px -apple-system,sans-serif}body{display:flex;flex-direction:column}#ust{display:flex;flex-wrap:wrap;gap:5px;padding:8px;background:#141416}button{font:inherit;color:#e9e4da;background:#24211f;border:1px solid #6a5a44;border-radius:4px;padding:5px 10px;cursor:pointer}#sahne{flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none}</style></head>
-<body><div id="ust"></div><div id="sahne"></div>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0d1014;color:#e9e4da;font:13px -apple-system,sans-serif}body{display:flex;flex-direction:column}#ust{display:flex;flex-wrap:wrap;gap:5px;padding:8px;background:#141416}button{font:inherit;color:#e9e4da;background:#24211f;border:1px solid #6a5a44;border-radius:4px;padding:5px 10px;cursor:pointer}#renk{position:fixed;right:12px;bottom:12px;z-index:9;width:262px;padding:12px;background:#141416ee;border:1px solid #6a5a44;border-radius:8px}#renk h3{margin:0 0 8px;font-size:14px}#renk label{display:flex;align-items:center;gap:8px;margin:7px 0}#renk label span{flex:1}#renk input[type=color]{width:42px;height:28px;padding:0;border:1px solid #6a5a44;background:none;cursor:pointer}#renk input[type=text]{width:72px;font:12px ui-monospace,monospace;color:#e9e4da;background:#0d1014;border:1px solid #6a5a44;border-radius:4px;padding:5px}#renk div{display:flex;gap:6px;margin-top:9px}#renk div button{flex:1;padding:6px 4px}#sahne{flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none}</style></head>
+<body><div id="ust"></div><div id="sahne"></div><div id="renk"></div>
 <script type="module">
 import './src/render/renkYonetimi.js';
 import * as THREE from 'three';
 import { sahneKur, KAMERA_YON } from './src/render/sahne.js';
 import { denizKur } from './src/render/deniz.js';
-import { gemiYap } from './src/render/gemi.js';
-import { SIS_PALETLER } from './src/render/sisHayaletiGovde.js';
+import { gemiYap, yelkenFloatUygula, yelkenGorselleriHazir, sisYelkenDokuTemizle, sisArmaBoya } from './src/render/gemi.js';
+import { SIS_RENK, sisRenkVer } from './src/render/sisHayaletiGovde.js';
 import { GEMI_MODELLERI } from '../shared/ekipman.js';
 const kap = document.getElementById('sahne'), m = GEMI_MODELLERI.find(g => g.id === 'sis_hayaleti_amiral');
 const o = sahneKur(kap, { genislik: () => kap.clientWidth, yukseklik: () => kap.clientHeight }), deniz = denizKur(o.S);
-const kur = duzelt => gemiYap({ ...m.armaDna, glbGovde: { ...m.armaDna.glbGovde, duzelt }, govdeUzunluk: m.govdeUzunluk, prototip: true });
-const gemi = kur(null); o.S.add(gemi.grup); const yeni = new THREE.Group(); gemi.grup.add(yeni); let yeniMi = true;
-const renk = id => { yeni.clear(); yeni.add(kur(id).govde); }; renk('gumus');
+const gemi = { grup: new THREE.Group() }; o.S.add(gemi.grup);
+// kıyas gemisi: ekranda Sis Hayaleti'nin üstünde durur
+const pm = GEMI_MODELLERI.find(g => g.id === 'kraliyet_kalyonu'), pal = gemiYap({ ...pm.armaDna, govdeUzunluk: pm.govdeUzunluk, prototip: true }); let palAc = false; o.S.add(pal.grup); window.PAL = pal;
+const g = gemiYap({ ...m.armaDna, govdeUzunluk: m.govdeUzunluk, prototip: true }); gemi.grup.add(g.grup); window.SIS = { g, THREE, o };
 let yelkenAc = true;
 const hedef = new THREE.Vector3(0, 6, 0); let az, eg, gorus, don = false;
-const bak = (d, g, y) => { az = Math.atan2(d.x, d.z); eg = Math.asin(d.y / d.length()); gorus = g; hedef.y = y; gemi.grup.rotation.y = 0; };
+const bak = (d, g, y) => { az = Math.atan2(d.x, d.z); eg = Math.asin(d.y / d.length()); gorus = g; hedef.set(0, y, 0); gemi.grup.rotation.y = 0; };
+window.BAK = (d, g, h) => { bak(d, g, 0); hedef.set(...h); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
-const DUGME = { ...Object.fromEntries(Object.entries(SIS_PALETLER).map(([id, p]) => [p.ad, () => renk(id)])), 'Eski / Yeni gövde': () => yeniMi = !yeniMi, 'Oyun kamerası': () => bak(KAMERA_YON, 62, 9), 'Yakın': () => bak(V(.45, .52, .73), 42, 6), 'Yandan': () => bak(V(0, .1, 1), 46, 9), 'Üstten': () => bak(V(0, 1, .02), 40, 2), 'Pruva': () => bak(V(.8, .3, .5), 26, 5), 'Kıç': () => bak(V(-.82, .36, .44), 24, 5), 'Yalnız gövde': () => yelkenAc = !yelkenAc, 'Döndür': () => don = !don };
+const DUGME = { 'Oyun kamerası': () => bak(KAMERA_YON, 66, 12), 'Yakın': () => bak(V(.45, .52, .73), 52, 11), 'Yandan': () => bak(V(0, .1, 1), 52, 14), 'Üstten': () => bak(V(0, 1, .02), 40, 2), 'Pruva': () => bak(V(.8, .3, .5), 26, 5), 'Kıç': () => bak(V(-.82, .36, .44), 24, 5), 'Kıç yakın': () => { bak(V(-.55, .3, .8), 13, 2); hedef.x = -6.5; }, 'Pruva yakın': () => { bak(V(.35, .4, .85), 13, 2); hedef.x = 8; }, 'Tam arka': () => bak(V(-1, .35, .02), 22, 3), 'Yalnız gövde': () => yelkenAc = !yelkenAc, 'Paladin ile yan yana': () => { palAc = !palAc; yelkenAc = !palAc; }, 'Döndür': () => don = !don };
 document.getElementById('ust').replaceChildren(...Object.entries(DUGME).map(([ad, f]) => Object.assign(document.createElement('button'), { textContent: ad, onclick: f })));
+yelkenGorselleriHazir(() => yelkenFloatUygula(m.varsayilanYelken));
 bak(V(.45, .6, .66), 58, 10);
+// ---- Renk paneli: seçim gemide anında görünür, bu tarayıcıda saklanır ----
+const ILK = { ...SIS_RENK }, KAYIT = 'sis_renk', renk = document.getElementById('renk'), satir = {};
+renk.append(Object.assign(document.createElement('h3'), { textContent: 'Renk ayarı' }));
+let bekliyor = false; // sürüklerken karede en çok bir kez çizilir
+const yelkenBoya = () => { if (bekliyor) return; bekliyor = true; requestAnimationFrame(() => { bekliyor = false; sisYelkenDokuTemizle(); yelkenFloatUygula(m.varsayilanYelken); }); };
+const uygula = y => { const eski = SIS_RENK.yelken; sisRenkVer(y); sisArmaBoya(); if (SIS_RENK.yelken !== eski) yelkenBoya(); for (const k in satir) for (const i of satir[k]) i.value = SIS_RENK[k]; localStorage.setItem(KAYIT, JSON.stringify(SIS_RENK)); };
+for (const [k, ad] of [['top', 'Toplar'], ['govde', 'Gövde'], ['guverte', 'Güverte ve direk'], ['yelken', 'Yelken işlemesi'], ['donanim', 'İp, halka, lamba']]) {
+  const l = document.createElement('label'), c = Object.assign(document.createElement('input'), { type: 'color' }), t = Object.assign(document.createElement('input'), { type: 'text', maxLength: 7, ariaLabel: ad + ' renk kodu' });
+  c.oninput = () => uygula({ [k]: c.value }); t.onchange = () => uygula(/^#[0-9a-f]{6}$/i.test(t.value) ? { [k]: t.value.toLowerCase() } : {});
+  l.append(Object.assign(document.createElement('span'), { textContent: ad }), t, c); renk.append(l); satir[k] = [c, t];
+}
+{ const kutu = document.createElement('div'), dug = (ad, f) => { const b = Object.assign(document.createElement('button'), { textContent: ad }); b.onclick = () => f(b); kutu.append(b); };
+  dug('Kopyala', async b => { await navigator.clipboard.writeText(`Top ${SIS_RENK.top} · Gövde ${SIS_RENK.govde} · Güverte ve direk ${SIS_RENK.guverte} · Yelken işlemesi ${SIS_RENK.yelken} · İp, halka, lamba ${SIS_RENK.donanim}`); b.textContent = 'Kopyalandı'; setTimeout(() => b.textContent = 'Kopyala', 1500); });
+  dug('İlk hâli', () => uygula(ILK)); renk.append(kutu); }
+let kayitli = {}; try { kayitli = JSON.parse(localStorage.getItem(KAYIT)) || {}; } catch {}
+uygula(kayitli); const bekle = setInterval(() => { if (g.govde.getObjectByName('kit')) { clearInterval(bekle); uygula({}); } }, 200); // gövde sonradan yüklenir
 let tut = null;
 kap.onpointerdown = e => tut = [e.clientX, e.clientY]; addEventListener('pointerup', () => tut = null);
 addEventListener('pointermove', e => { if (!tut) return; az -= (e.clientX - tut[0]) * .0075; eg = Math.max(.02, Math.min(1.55, eg + (e.clientY - tut[1]) * .006)); tut = [e.clientX, e.clientY]; });
@@ -31,7 +50,7 @@ requestAnimationFrame(function kare(t) {
   requestAnimationFrame(kare);
   const W = kap.clientWidth, H = kap.clientHeight; if (!W || !H) return;
   if (don) gemi.grup.rotation.y += Math.min(.05, (t - son) / 1000) * .5; son = t;
-  gemi.arma.visible = yelkenAc; yeni.visible = yeniMi; gemi.govde.visible = !yeniMi;
+  g.arma.visible = yelkenAc; pal.grup.visible = palAc; if (pal.arma) pal.arma.visible = yelkenAc; pal.grup.rotation.y = gemi.grup.rotation.y; pal.grup.position.set(0, 1, 0).applyQuaternion(o.C.quaternion).multiplyScalar(10);
   o.R.setSize(W, H); o.kameraTakip(0, 0, gorus, 10);
   o.C.position.copy(hedef).addScaledVector(new THREE.Vector3(Math.sin(az) * Math.cos(eg), Math.sin(eg), Math.cos(az) * Math.cos(eg)), 520); o.C.lookAt(hedef);
   const G = gorus * Math.max(1, .66 * H / W); o.C.top = G / 2; o.C.bottom = -G / 2; o.C.left = -G * W / H / 2; o.C.right = G * W / H / 2; o.C.updateProjectionMatrix();
