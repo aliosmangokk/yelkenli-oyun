@@ -664,11 +664,12 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
 // Sis Hayaleti: aynı GLB model, yerinde düzeltilir (küçük toplar tıraşlanır, 6+6 ağır top ve temiz güverte eklenir)
 const SIS_GEO = new Map(), SIS_MAT = new Map();
 function sisDuzelt(govdeGrup, sar, m, palet) {
-  sar.updateMatrixWorld(true);
+  sar.updateWorldMatrix(true, true);
+  const yerel = sar.matrixWorld.clone().invert(); // tıraş gövdeye göre yapılır: gemi o an denizin neresinde olursa olsun aynı sonuç
   m.traverse(o => {
     if (!o.isMesh) return;
     let g = SIS_GEO.get(o.geometry.uuid);
-    if (!g) { g = sisTirasla(o.geometry, o.matrixWorld); SIS_GEO.set(o.geometry.uuid, g); if (GLB_MESH_META.has(o.geometry.uuid)) GLB_MESH_META.set(g.uuid, GLB_MESH_META.get(o.geometry.uuid)); }
+    if (!g) { g = sisTirasla(o.geometry, yerel.clone().multiply(o.matrixWorld)); SIS_GEO.set(o.geometry.uuid, g); if (GLB_MESH_META.has(o.geometry.uuid)) GLB_MESH_META.set(g.uuid, GLB_MESH_META.get(o.geometry.uuid)); }
     o.geometry = g; o.userData.glbPaylasimli = true;
   });
   const { grup, uclar } = sisHayaletiTakim(), sag = uclar.map(u => [...u]).sort((a, c) => a[0] - c[0]);

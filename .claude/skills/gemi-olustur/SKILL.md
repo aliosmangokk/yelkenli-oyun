@@ -234,6 +234,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 - **Gemiye özel binme anı:** `client/src/yacumamaAni.js`, bağlantısı `main.js` → `gemiyeBinildi`. Yalnız tersaneden gemiye geçince oynar (açılışta ve stat tazelemede oynamaz). Göstergeler an boyunca söner, çünkü yazı alt barın arkasında kalıyordu; tıklama, Esc veya hasar anı keser.
 - **`olcek` oynanış sayısıdır (ilk üç gemi dersi):** isabet, çarpışma ve can barı ona bağlıdır. Gemi yenilenince `olcek` değiştirilmez; kalıp `1 / olcek` küçük kurulur (`buyukFirkateyn.js` → `ilkUcKalip`), ekrandaki boy onaylanan boy kalır. İpin `uv.x` yarıçapı da aynı oranda küçülür.
 - **İlk üç gemi:** `armaDna.buyukFirkateyn: 'korvet' | 'kalyon' | 'firkateyn'`; ölçüler `ilkUcGemi.js` → `ILK_UC`. Seviyeyle büyüyen üç şey: borda yüksekliği, top boyu, kıç kamarası. Kod resmi ayrı yüklüyorsa market kartı onu da beklemeli (`firkateynDokuHazir`).
+- **Gövde ağını yerinde düzelten kod dünya konumuna bağlı olmasın (Sis Hayaleti dersi):** matris gövdeye göre alınır. Dünya matrisiyle hesaplanınca gemi denizdeyken ilk kez kurulduğunda gövde 85 birim uzağa düştü. Gemiyi `?harita=<satıldığı harita>` ile, sahip değilken aç; market kartına ve satın alınca denizdeki gemiye bak.
 - **Boya:** gövdesi işlenmiş gemi 3 renkli boyayı giymez; `sabitGovde: true` koy, yoksa panelde işe yaramayan renk seçici kalır.
 - Karşılaştırma gerekiyorsa geçici adres anahtarı koy (`?gemi=eski` gibi); onaydan sonra kaldır.
 - Yelken ve boya için `env.gorunumYelkenAyarla`, `yelkenMatBoya`, `gemiBoyaKodu` yollarını kullan.
