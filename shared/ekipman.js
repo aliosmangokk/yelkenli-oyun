@@ -452,7 +452,7 @@ export const GEMI_MODELLERI = [
     aciklama: 'Baharat yolunun kervanları bu yelkenleri görünce yükünü denize bırakır. · Yalnız Baharat Denizi\'nde, Baharat Limanı\'nda satılır.'
   },
   {
-    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Gemi · Santorini', koleksiyon: true, santoriniOzel: true, gerekSv: 1,
+    id: 'sis_hayaleti_amiral', ad: 'Sis Hayaleti Amiral', sinif: 'Özel Gemi · Niflheim', koleksiyon: true, niflheimOzel: true, gerekSv: 1,
     para: 'inci', fiyat: 10000, maxHp: 2250, zirh: 12, olcek: 1.24, govdeUzunluk: 1.24,
     solKap: 14, sagKap: 14, onKap: 7, toplamKap: 35,
     hizEk: 10, donusEk: 10, hasarC: 1.00, menzilEk: 7,
@@ -481,7 +481,7 @@ export const GEMI_MODELLERI = [
       civ: { x: 10.7, y: 2.1, aci: .27, boy: 6.4, floklar: [[.97, .82], [.66, .64], [.36, .46]], koseler: [[13.2, 5.2], [12, 4.9], [11, 4.6]] }, tepe: 'fener', yelkenOlcek: 1.89, kavis: 2.35, egimDeg: 6, govdeUzunluk: 1.24
     },
     dnaOzet: 'Gece Laciverti Gövde ve Güverte · 4+4 Buz Grisi Top · Gümüş İşlemeli Yelken · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
-    aciklama: 'Gece laciverti gövdesi, buz grisi topları, gümüş işlemeli dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Santorini\'de, Santorini Limanı\'nda satılır.'
+    aciklama: 'Gece laciverti gövdesi, buz grisi topları, gümüş işlemeli dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Niflheim Fiyordu\'nda, Niflheim Limanı\'nda satılır.'
   },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),
   ...KUZEY_OZEL_GEMILER
