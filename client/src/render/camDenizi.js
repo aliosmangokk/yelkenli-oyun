@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam') ve Baharat Denizi (harita 'baharat', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat') ve Fırtına Kıyısı ('karayip', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -152,18 +152,26 @@ export const BAHARAT_HAVA = {
   gunes: 0xffdcb0, gunesGuc: 1.48, gok: 0xe6ecf0, zemin: 0x33505a, gokGuc: .86,
   isikli: [1.03, 1.0, .965], golge: [.88, .89, .895] // seyrek bulut gölgesi yalnız koyultur, renk kaydırmaz
 };
+// Fırtına Kıyısı · fırtına yeni dinmiş: koyu kobalt deniz, ıslak taşa vuran güneş, açıkta gezen belirgin bulut gölgeleri
+export const KARAYIP_HAVA = {
+  deniz: { koyu: [8, 53, 90], acik: [13, 63, 101], sig: [38, 158, 170], sisSu: [22, 58, 92], sisHava: [58, 88, 112], vurgu: 0xffe9c8, kostik: .05, parilti: .14, dalga: .9, kirisik: .11 },
+  gunes: 0xffe6c4, gunesGuc: 1.5, gok: 0xdfeaf5, zemin: 0x2c4a63, gokGuc: .84,
+  isikli: [1.19, 1.145, 1.06], golge: [.72, .79, .87],
+  bulut: { esik: [.5, .68], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
+};
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
 function havaOrtusuKur(S, hava) {
-  const v3 = a => new THREE.Vector3(...a);
-  const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) } };
+  const v3 = a => new THREE.Vector3(...a), b = hava.bulut || { esik: [.52, .72], olcek: .0062, ruzgar: [3.2, 1.1] };
+  const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) },
+    uEsik: { value: new THREE.Vector2(...b.esik) }, uRuzgar: { value: new THREE.Vector2(...b.ruzgar) }, uOlcek: { value: b.olcek } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `uniform vec3 uYon;varying vec2 vP;void main(){gl_Position=vec4(position.xy,0.,1.);
       vec4 w=inverse(projectionMatrix*viewMatrix)*vec4(position.xy,0.,1.);vP=w.xz-uYon.xz*(w.y/uYon.y);}`,
-    fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;varying vec2 vP;
+    fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;uniform vec2 uEsik;uniform vec2 uRuzgar;uniform float uOlcek;varying vec2 vP;
       float n(vec2 p){return texture2D(uNoise,p*.0625).r;}
-      void main(){vec2 p=vP+vec2(uT*3.2,uT*1.1);float b=n(p*.0062)*.72+n(p*.0151+3.7)*.28;
-      gl_FragColor=vec4(mix(uIsikli,uGolge,smoothstep(.52,.72,b))*.5,1.);}`,
+      void main(){vec2 p=vP+uT*uRuzgar;float b=n(p*uOlcek)*.72+n(p*uOlcek*2.4355+3.7)*.28;
+      gl_FragColor=vec4(mix(uIsikli,uGolge,smoothstep(uEsik.x,uEsik.y,b))*.5,1.);}`,
     transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor

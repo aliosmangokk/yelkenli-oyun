@@ -47,6 +47,27 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     }));
   }
 
+  if (haritaId === 'karayip') {
+    // Fırtına Kıyısı: Santorini filosunun aynı kademeleri, kendi adlarıyla; vurulmadan saldırmaz
+    const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
+    return [
+      [kd1, 'Fırtına Gözcüsü', 210, -400, 45], [kd1, 'Fırtına Gözcüsü', 440, -190, 50], [kd1, 'Fırtına Gözcüsü', 110, -90, 45],
+      [kd2, 'Fırtına Fırkateyni', 20, 110, 60], [kd2, 'Fırtına Fırkateyni', 320, 120, 60], [kd2, 'Fırtına Fırkateyni', -190, 140, 45],
+      [kd3, 'Fırtına Kalyonu', -330, -400, 45], [kd3, 'Fırtına Kalyonu', -560, 190, 45]
+    ].map(([kd, ad, x, z, r], j) => ({
+      id: `karayip_${j}`,
+      sv: kd.sv, ad, tip: kd.tip,
+      maxHp: kd.maxHp, zirh: kd.zirh, bazHasar: kd.bazHasar, olcek: kd.olcek,
+      altin: kd.altin, xp: kd.xp, inci: kd.inci, inciKademe: kd.inciKademe,
+      gulleIkmal: kd.gulleIkmal, muhimmat: kd.muhimmat,
+      aileId: 'santorini_filo', kademe: kd.kademe,
+      serbestGez: true, agresifGorus: 160, savunmaModu: true, hizCarpani: 0.6,
+      yenidenSn: 15,
+      bolgeX: x, bolgeZ: z, bolgeR: r, bolgeOran: 1,
+      dogusX: x, dogusZ: z, dogusMinR: 0, dogusMaxR: 20
+    }));
+  }
+
   if (haritaId === 'ruh') {
     // Ruh Ağacı Koyu: 6 × B1 Abis Hayaleti (7.600 HP · 30 sn doğuş · 110 sn dalış) + 2 × A1 Obsidyen Ruh Muhafızı (18.500 HP · 2.5 dk doğuş)
     const b1 = RUH_FILO_AILE.kademeler[0];

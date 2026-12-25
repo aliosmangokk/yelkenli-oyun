@@ -69,6 +69,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#0f4553'); bg.addColorStop(.7, '#0a323e'); bg.addColorStop(1, '#051d26');
     } else if (aktifHaritaId === 'baharat') {
       bg.addColorStop(0, '#1b5563'); bg.addColorStop(.7, '#143e4a'); bg.addColorStop(1, '#0b2831');
+    } else if (aktifHaritaId === 'karayip') {
+      bg.addColorStop(0, '#174a78'); bg.addColorStop(.7, '#103556'); bg.addColorStop(1, '#081f36');
     } else if (aktifHaritaId === 'ruh') {
       bg.addColorStop(0, '#101230'); bg.addColorStop(.68, '#08091b'); bg.addColorStop(1, '#03030d');
     } else {
