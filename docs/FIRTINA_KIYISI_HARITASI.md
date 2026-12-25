@@ -3,7 +3,7 @@
 **Durum (2026-12-25):** oyuna eklendi, kod `karayip`, 6. durak, girişi açık, görevsiz. Deneme: `?harita=karayip` veya `[M]` atlası. Kullanıcı onayı bekliyor; canlıya alma kullanıcının sözüyle.
 
 ## Hava reçetesi
-Hedef kare: `secenekler/karayip/hedef_kare.jpg` (Flow, Nano Banana, 16:9). Oyunla karşılaştırma: `secenekler/karayip/hedef_oyun_yan_yana.jpg`.
+Hedef kare: `secenekler/karayip/hedef_kare.jpg` (Flow, Nano Banana, 16:9). İlk (koyu) sürümle karşılaştırma: `secenekler/karayip/hedef_oyun_yan_yana.jpg`. Kullanıcı koyu denizi beğenmedi ("biraz koyu geldi"); deniz bir ton açıldı: `secenekler/karayip/deniz_ve_olcek_once_sonra.jpg`.
 
 | | Değer |
 |---|---|
@@ -11,10 +11,11 @@ Hedef kare: `secenekler/karayip/hedef_kare.jpg` (Flow, Nano Banana, 16:9). Oyunl
 | Güneş | `0xffe6c4`, güç 1,5 |
 | Gök / zemin | `0xdfeaf5` / `0x2c4a63`, güç 0,84 |
 | Güneşli alan çarpanı | 1,19 · 1,145 · 1,06 |
-| Bulut gölgesi çarpanı | 0,72 · 0,79 · 0,87 |
+| Bulut gölgesi çarpanı | 0,79 · 0,85 · 0,905 |
 | Bulut | eşik 0,50–0,68, ölçek 0,0062, hız 4,6 · 1,8 (Baharat'tan belirgin ve hızlı) |
-| Deniz (ada resimlerinin düzlendiği ton) | `rgb(16,50,84)` |
-| Oyunda ölçülen açık deniz | güneşte `rgb(27,61,95)`, bulut gölgesinde `rgb(20,48,83)` |
+| Deniz (oyun) | koyu `rgb(9,78,115)`, açık `rgb(17,93,130)`; ada resminin suyu oyunda bu tona taşınır |
+| Ada resimlerinin düzlendiği ton (kaynak) | `rgb(16,50,84)` |
+| Oyunda ölçülen açık deniz | güneşte `rgb(42,93,125)`, bulut gölgesinde `rgb(29,65,102)` |
 
 Kaynak: `client/src/render/camDenizi.js` → `KARAYIP_HAVA`. Işık resme değil oyuna aittir. `hava.bulut` yazılmayan haritalar (Baharat) eski bulut değerlerini kullanır.
 
@@ -23,18 +24,18 @@ Kaynak: `client/src/render/camDenizi.js` → `KARAYIP_HAVA`. Işık resme değil
 
 | Yer | Ne için |
 |---|---|
-| Korsan Limanı (kuzeydoğu) | Başlangıç, korumalı koy |
-| Harap kale – burun boğazı (batı) | Dar boğaz, güçlü kalyon |
-| Batık gemi mezarlığı (güneybatı) | Sığlıkta gemi iskeletleri |
-| Resif labirenti (güney) | Turkuaz kanallardan geçilir |
-| Atol ve mavi delik (güneydoğu) | Üç girişli lagün |
-| Mangrov koyu, kaçakçı iskelesi (güneybatı köşe) | İçine girilen koy |
-| Şeker plantasyonu ve yel değirmeni (kuzey) | Keşif |
-| Mağaralı kireçtaşı kayalıklar (kuzeybatı) | Keşif; iç kanala gemi girmez |
-| Balıkçı köyü (doğu), fener (liman önü), 4 kum adacığı | Yön bulma, keşif |
+| Korsan Limanı (kuzeydoğu), önünde fener | Başlangıç, korumalı koy; ilk kolay gemiler |
 | Orta | Açık savaş suyu, yaklaşık 250 m yarıçap |
+| Mağaralı kayalıklar (kuzeybatı) | Tehlikeli batı geçidinin kuzey ağzı; iç kanala gemi girmez |
+| Harap kale – burun boğazı (batı) | Dar boğaz; iki ağzında da güçlü kalyon gezer |
+| Batık gemi mezarlığı (boğazın güney çıkışı) | Boğazı geçemeyenlerin iskeletleri |
+| Mangrov koyu, kaçakçı iskelesi (güneybatı köşe) | Mezarlığın arkasında saklı, içine girilen koy |
+| Mercan kuşağı: resif labirenti + atol (güney) | İkisi arasında dar kanal; kaçış ve pusu hattı, atolde mavi delik |
+| Şeker plantasyonu (kuzey), balıkçı köyü (doğu), 4 kum adacığı | Yön bulma, keşif |
 
-**Gemiler:** Santorini filosunun aynı can, hasar ve ödül değerleri; liman önünde Fırtına Gözcüsü, ortada Fırkateyn, boğazda ve kuzeybatıda Kalyon. Yeni mekanik ve görev yok.
+**Ölçek (kullanıcı isteği: Baharat gibi):** kara genişliği ana ada 330 m, büyükler 210-270 m, fener 92 m, adacıklar 66-82 m. İlk sürümde resif 390, atol 350 m idi, büyük kaldı. Yalnız ölçek aynıdır; düzen Baharat'ın kopyası değildir.
+
+**Gemiler:** Santorini filosunun aynı can, hasar ve ödül değerleri; liman önünde Fırtına Gözcüsü, ortada Fırkateyn, boğazın iki ağzında Kalyon. Yeni mekanik ve görev yok.
 
 ## Üretim
 1. Flow'da 1:1, Flow'un kendi 4K indirmesi. Önce liman seçildi; kalan adaların stil referansı ve ölçüsü odur.
@@ -53,7 +54,7 @@ Kaynak: `client/src/render/camDenizi.js` → `KARAYIP_HAVA`. Işık resme değil
 | batik | 38,8 | | kum | 33,8 |
 
 ## Ölçümler (2026-12-25)
-- **Çarpışma:** iki gemi boyunda, her adaya rastgele rotalarla 675.000 adım; gemi merkezi karaya 0 kez girdi. Bütün geçitler ayrıca oyunda dolaşıldı.
+- **Çarpışma:** son yerleşimde, iki gemi boyunda, her adaya rastgele rotalarla 675.000 adım; gemi merkezi karaya 0 kez girdi. Kale boğazı, batık–resif ve resif–atol geçitleri oyunda gemiyle geçildi. NPC bölgelerinde kara yok.
 - **Çizim süresi (aynı oturum, 4'er nokta):** ortanca 1,0 ms; Baharat 1,2 ms. İkisi de 120 FPS.
 - **Harita değiştirme:** Fırtına Kıyısı → Baharat → Santorini 6 tur; doku sayısı 62 / 60 / 76'da sabit.
 - **Doku yükü (hesap):** ada resimleri 287 MB (Baharat 299); maskelerle 332 MB (Baharat 343).

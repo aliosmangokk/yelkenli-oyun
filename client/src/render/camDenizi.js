@@ -152,11 +152,11 @@ export const BAHARAT_HAVA = {
   gunes: 0xffdcb0, gunesGuc: 1.48, gok: 0xe6ecf0, zemin: 0x33505a, gokGuc: .86,
   isikli: [1.03, 1.0, .965], golge: [.88, .89, .895] // seyrek bulut gölgesi yalnız koyultur, renk kaydırmaz
 };
-// Fırtına Kıyısı · fırtına yeni dinmiş: koyu kobalt deniz, ıslak taşa vuran güneş, açıkta gezen belirgin bulut gölgeleri
+// Fırtına Kıyısı · fırtına yeni dinmiş: tropikal mavi deniz, ıslak taşa vuran güneş, açıkta gezen belirgin bulut gölgeleri
 export const KARAYIP_HAVA = {
-  deniz: { koyu: [8, 53, 90], acik: [13, 63, 101], sig: [38, 158, 170], sisSu: [22, 58, 92], sisHava: [58, 88, 112], vurgu: 0xffe9c8, kostik: .05, parilti: .14, dalga: .9, kirisik: .11 },
+  deniz: { koyu: [9, 78, 115], acik: [17, 93, 130], sig: [38, 158, 170], sisSu: [25, 86, 119], sisHava: [74, 113, 136], vurgu: 0xffe9c8, kostik: .05, parilti: .14, dalga: .9, kirisik: .11 },
   gunes: 0xffe6c4, gunesGuc: 1.5, gok: 0xdfeaf5, zemin: 0x2c4a63, gokGuc: .84,
-  isikli: [1.19, 1.145, 1.06], golge: [.72, .79, .87],
+  isikli: [1.19, 1.145, 1.06], golge: [.79, .85, .905],
   bulut: { esik: [.5, .68], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
 };
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)

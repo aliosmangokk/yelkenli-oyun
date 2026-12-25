@@ -35,11 +35,13 @@ const BAHARAT = [
 // Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
 // renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
 const KARAYIP = [
-  ['liman', 470, -470, 340, 4096], ['kale', -590, -60, 250, 2048], ['burun', -300, -130, 290, 2048],
-  ['resif', 110, 470, 390, 2304, { duz: true }], ['atol', 570, 410, 350, 2304, { duz: true }], ['batik', -420, 350, 270, 2048],
-  ['mangrov', -570, 690, 290, 2048, { duz: true }], ['seker', -60, -610, 280, 2048], ['magara', -560, -560, 300, 2048],
-  ['balikci', 660, 10, 215, 2048], ['fener', 210, -230, 110, 1536],
-  ['kum', -100, -350, 70, 1280, { duz: true }], ['kum', -790, 250, 80, 1280, { duz: true }], ['kum', 790, -250, 72, 1280, { duz: true }], ['kum', -200, 680, 85, 1280, { duz: true }]
+  // Boylar Baharat ölçeğinde: ana ada 330, büyükler 210-270, fener 92, adacıklar 66-82.
+  // Düzen hikâyeye göre: batıda mağara → kale boğazı → batık mezarlığı → kaçakçı koyu; güneyde resif + atol tek mercan kuşağı; orta açık savaş suyu
+  ['liman', 470, -470, 330, 4096], ['kale', -575, -50, 230, 2048], ['burun', -320, -110, 250, 2048],
+  ['resif', 90, 480, 270, 2304, { duz: true }], ['atol', 415, 455, 265, 2304, { duz: true }], ['batik', -310, 345, 245, 2048],
+  ['mangrov', -610, 620, 215, 2048, { duz: true }], ['seker', -60, -610, 240, 2048], ['magara', -590, -480, 240, 2048],
+  ['balikci', 680, 90, 210, 2048], ['fener', 215, -240, 92, 1536],
+  ['kum', -100, -350, 66, 1280, { duz: true }], ['kum', -770, 230, 78, 1280, { duz: true }], ['kum', 700, 610, 70, 1280, { duz: true }], ['kum', -250, 700, 82, 1280, { duz: true }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/karayip/ada_${ad}.webp`, konum: dunya(x, z), en, px, ek }));
 const ADALAR = HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
