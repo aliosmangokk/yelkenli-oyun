@@ -122,6 +122,17 @@ Aynı teknik, kendi adaları ve havası. Ayrıntı: `docs/BAHARAT_HARITASI.md`.
 - Ham Flow resminin denizi düz değildir: önce `denetim/denizDuzle.py`, sonra `denetim/denetle.py`.
 - Işık yönü soldan ve hafif alttan (oyunun gemi güneşi), Niflheim'deki gibi sağ üstten değil.
 
+## Fırtına Kıyısı (harita `karayip`, 2026-12-25)
+
+Aynı teknik, fırtına sonrası havası. Ayrıntı: `docs/FIRTINA_KIYISI_HARITASI.md`.
+
+- Bulut gölgesi haritaya özel ayarlanır: `hava.bulut` (`esik`, `olcek`, `ruzgar`); yazılmazsa Baharat değerleri kalır.
+- Su altında mercan varsa kara maskesini renge bırakma: `denetim/karaMaske.py` + `kaynak/karayip/bolgeler.json`, pişiricide `kara_<ad>.png`.
+- Doğal derinlik geçişi: `hava.derinlik` (`denizDerinligi.js`); yazılmazsa harita eskisi gibi çizilir.
+- Su altı yamacını derine uzatmak: `denetim/yamacUzat.py`. Yalnız bize bakan ön yüzde ve birkaç adada; pişiricide `gecis` leke kenarını yumuşatır.
+- Ada boyunu metreyle değil, resimdeki ev / ağaç ile geminin oranına göre seç.
+- Çarpışmayı Node'da sınarken önce `sunucuKaraKur()` çağır; çağrılmazsa kara hiç yoktur ve sonuç yanlışlıkla temiz çıkar.
+
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.

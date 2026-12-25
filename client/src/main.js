@@ -7,6 +7,7 @@ import {
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
 import { BAHARAT_ADALAR } from '../../shared/baharatYerlesim.js';
+import { KARAYIP_ADALAR } from '../../shared/karayipYerlesim.js';
 import { MAX_TOP_MENZIL } from '../../shared/atisMekanik.js';
 import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
@@ -24,7 +25,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, CAM_SANTORINI, BAHARAT_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, CAM_SANTORINI, BAHARAT_HAVA, KARAYIP_HAVA } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -106,7 +107,7 @@ const agDurumEl = document.getElementById('ag-durum');
 
 const urlParams = new URLSearchParams(location.search);
 const _hParam = urlParams.get('harita');
-const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh' || _hParam === 'cam' || _hParam === 'baharat') ? _hParam : null;
+const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh' || _hParam === 'cam' || _hParam === 'baharat' || _hParam === 'karayip') ? _hParam : null;
 const testKuzeyAcik = urlParams.get('kuzeyAcik') === '1' || testHaritaParam === 'map2' || urlParams.has('olay');
 const testOlayParam = urlParams.get('olay') || '';
 let aktifHaritaId = testHaritaParam || 'map3';
@@ -138,6 +139,7 @@ ruhDeniz.stilUygula('civit_abis');
 ruhDeniz.gorunurAyarla(false);
 const camDeniz = camDeniziKur(S);
 let baharatDeniz = null; // Baharat Denizi: aynı deniz tekniği, kendi adaları ve Altın Saat havası; ilk girişte kurulur
+let karayipDeniz = null; // Fırtına Kıyısı: aynı teknik, kendi adaları ve fırtına sonrası havası
 // Santorini'nin ikinci denizi "Çam Denizi · Santorini" (admin düğmesi / K); ilk geçişte kurulur
 let camSantorini = null, camSantoriniAcik = false;
 const adaMaskeleri = new Map(); // sonradan kurulan deniz adaları tanısın
@@ -154,7 +156,7 @@ ruhAtmosfer.gorunurAyarla(false);
 ruhAdaRuhu.gorunurAyarla(false);
 let _sonDenizModu = '';
 function denizHaritaModuUygula(mod) {
-  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : 'varsayilan';
+  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : 'varsayilan';
   if (_sonDenizModu === m) {
     if (m === 'map3' && !camSantoriniAcik && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
     return;
@@ -164,19 +166,22 @@ function denizHaritaModuUygula(mod) {
   const ruhMu = m === 'ruh';
   const camMu = m === 'cam';
   const baharatMu = m === 'baharat';
-  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu);
+  const karayipMi = m === 'karayip';
+  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi);
   camDeniz.gorunurAyarla(camMu);
   if (baharatMu && !baharatDeniz) baharatDeniz = camDeniziKur(S, { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA });
   baharatDeniz?.gorunurAyarla(baharatMu);
+  if (karayipMi && !karayipDeniz) karayipDeniz = camDeniziKur(S, { adalar: KARAYIP_ADALAR, hava: KARAYIP_HAVA });
+  karayipDeniz?.gorunurAyarla(karayipMi);
   const cam2 = m3 && camSantoriniAcik;
   santoriniDeniz.gorunurAyarla(m3 && !cam2);
   camSantorini?.gorunurAyarla(cam2);
   ruhDeniz.gorunurAyarla(ruhMu);
   ruhAtmosfer.gorunurAyarla(ruhMu);
   ruhAdaRuhu.gorunurAyarla(ruhMu);
-  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : null);
+  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : null);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
+  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
 }
 denizHaritaModuUygula(aktifHaritaId); // map1/map2 → 'varsayilan'
 const simdikiKiyi = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
@@ -231,9 +236,11 @@ const deniz = {
     const ruhMu = !!(ortam && ortam.ruhMu);
     const camMu = !!(ortam && ortam.camMu);
     const baharatMu = !!(ortam && ortam.baharatMu);
-    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
+    const karayipMi = !!(ortam && ortam.karayipMi);
+    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
     if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (baharatMu) baharatDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+    else if (karayipMi) karayipDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
     else if (m3) (camSantoriniAcik ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
     else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
@@ -653,7 +660,7 @@ function bossSayacUiGuncelle() {
     }
   }
   if (!bossSayacEl) return;
-  bossSayacEl.style.display = (ruhMu || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
+  bossSayacEl.style.display = (ruhMu || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
   bossSayacEl.classList.toggle('aktif', aktif);
   if (aktif) {
     const etiket = canliBoss.id === RUH_BOSS_REF.id
@@ -2068,7 +2075,7 @@ const agOlaylar = {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
       if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
       dunyaAtlas?.yenile?.();
-    } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat') {
+    } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip') {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
       if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
       if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -3328,8 +3335,9 @@ function haritaHudGuncelle(hid) {
   const ruh = hid === 'ruh';
   const cam = hid === 'cam';
   const baharat = hid === 'baharat';
-  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
+  const karayip = hid === 'karayip';
+  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat || karayip) ? 'none' : 'flex';
+  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
 }
 haritaHudGuncelle(aktifHaritaId);
 
@@ -3459,6 +3467,8 @@ function haritaGecis(hedefHaritaId) {
     ganimetBildir('🏔️ 4. DURAK: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
   } else if (aktifHaritaId === 'baharat') {
     ganimetBildir('🌅 5. DURAK: Baharat Denizi\'ne ulaştın · Baharat Limanı', '#f0c27a');
+  } else if (aktifHaritaId === 'karayip') {
+    ganimetBildir('⛈️ 6. DURAK: Fırtına Kıyısı\'na ulaştın · Korsan Limanı', '#7fc4e8');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
@@ -5616,7 +5626,7 @@ function batti(d, kritikSon = false) {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
     if ((d.kademe || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
     dunyaAtlas?.yenile?.();
-  } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat') {
+  } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip') {
     profil.gorevIlerlet('map1_batir', 1, 'map1');
     if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
     if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -6079,7 +6089,8 @@ function adim(dt) {
   const tipiDaralt = (map2Mi && tipiAktif);
   const camMu = aktifHaritaId === 'cam';
   const baharatMu = aktifHaritaId === 'baharat';
-  const amazonSis = (!map2Mi && !ruhMu && !camMu && !baharatMu && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
+  const karayipMi = aktifHaritaId === 'karayip';
+  const amazonSis = (!map2Mi && !ruhMu && !camMu && !baharatMu && !karayipMi && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
   const hedefSisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
@@ -6718,7 +6729,7 @@ function adim(dt) {
       if (!yaniyor && kor.guc < .01) { kor.birak(); amaYananlar.delete(d); }
     }
   }
-  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
