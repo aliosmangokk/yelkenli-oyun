@@ -420,6 +420,116 @@ const lanetliIzler = filo.map(f => ruhIziSeritKur(S, TONLAR.abis_kabuk.ruhColor,
 const izRuhlar = izRuhSiluetleriKur(S, TONLAR.abis_kabuk.ruhColor);
 
 // Ortadaki kaptan gemisinin etrafında yavaşça dönen işlemeli mavi-turkuaz mühür halkası (1024×1024, 1 Draw Call)
+// AAA Abis Şok Dalgası Havuzu (basit düz sarı/mavi suHalkasi yerine keskin, parçalı, sinematik şok dalgası!)
+const abisSok = (() => {
+  const MAX = 10;
+  const havuz = [];
+  const geo = new THREE.PlaneGeometry(2, 2);
+  geo.rotateX(-Math.PI / 2);
+  for (let i = 0; i < MAX; i++) {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uU: { value: 1 },
+        uRenk: { value: new THREE.Color(TONLAR.abis_kabuk.ruhColor) },
+        uSeed: { value: i * 3.17 },
+        uSiddet: { value: 1.0 }
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: /* glsl */`
+        uniform float uU, uSeed, uSiddet;
+        uniform vec3 uRenk;
+        varying vec2 vP;
+        float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        void main(){
+          float r = length(vP);
+          if (r > 1.0) discard;
+          float a = atan(vP.y, vP.x);
+
+          // Organik açısal kırılma & fırtına dalgası deformasyonu (düz çember hissi sıfır)
+          float kir = sin(a * 9.0 + uSeed + uU * 4.5) * 0.036
+                    + sin(a * 19.0 - uSeed * 1.9 - uU * 3.0) * 0.020
+                    + sin(a * 33.0 + uSeed * 3.1) * 0.009;
+          float rk = r + kir;
+
+          // 1) Ana keskin şok cephesi (chromatic / 3 katmanlı sinematik derinlik!)
+          float kalin = mix(0.105, 0.020, pow(uU, 0.85));
+          float h1Ic = exp(-pow((rk - 0.82) / (kalin * 0.58), 2.0));
+          float h1Ana = exp(-pow((rk - 0.86) / kalin, 2.0));
+          float h1Dis = exp(-pow((rk - 0.91) / (kalin * 1.25), 2.0));
+
+          // 2) İnce iç yankı halkası + üçüncü çok ince dış dalga
+          float h2 = exp(-pow((rk - 0.62) / (kalin * 0.68), 2.0)) * 0.60;
+          float h3 = exp(-pow((rk - 0.96) / (kalin * 0.45), 2.0)) * 0.42 * (1.0 - uU);
+
+          // 3) Düzensiz çatallı enerji/ruh çatlakları (doğal şimşek gibi fırlayan sivri yarıklar)
+          float c1 = pow(max(0.0, cos(a * 7.0 + uSeed + sin(r * 14.0) * 0.45)), 16.0);
+          float c2 = pow(max(0.0, cos(a * 13.0 - uSeed * 1.4 - sin(r * 18.0) * 0.35)), 22.0);
+          float catlak = (c1 + c2 * 0.8) * smoothstep(0.18, 0.84, rk) * (1.0 - smoothstep(0.84, 0.99, rk)) * (1.0 - uU * 0.78);
+
+          // 4) İlk 20% zamanda kısa keskin merkez darbe flaşı
+          float flas = exp(-pow(r / 0.28, 2.0)) * pow(max(0.0, 1.0 - uU / 0.24), 2.0) * 1.15;
+
+          // 5) Cephe önünde sıçrayan mikro kıvılcım tanecikleri
+          float kGrid = floor((a + 3.14159) / 6.28318 * 56.0);
+          float kRnd = hs(vec2(kGrid, floor(uSeed * 3.0)));
+          float kRad = 0.84 + kRnd * 0.14;
+          float kMask = step(0.76, kRnd) * exp(-pow((rk - kRad) / 0.018, 2.0)) * pow(max(0.0, sin((a + 3.14159) * 28.0)), 8.0) * (1.0 - uU * 0.5);
+
+          // Organik parçalanarak dağılma
+          float parca = smoothstep(uU * 0.58 - 0.16, uU * 0.58 + 0.22, 0.5 + 0.5 * sin(a * 17.0 + uSeed * 2.1 + r * 7.0));
+          float fade = pow(1.0 - uU, 1.28) * smoothstep(0.0, 0.06, uU);
+
+          float guc = (h1Ana * 1.1 + h1Ic * 0.6 + h1Dis * 0.5 + h2 * 0.7 + h3 + catlak * 1.05 + flas + kMask * 0.9) * mix(1.0, parca, uU * 0.62) * fade * uSiddet;
+          if (guc < 0.012) discard;
+
+          // 3 katmanlı chromatic renk: derin elektrik mavi dış -> parlak turkuaz gövde -> akkor beyaz-buz iç & flaş!
+          vec3 disMavi = vec3(0.04, 0.34, 0.92);
+          vec3 col = mix(disMavi, uRenk * 1.48, clamp(h1Ana + h2 * 0.85 + catlak * 0.6, 0.0, 1.0));
+          col = mix(col, vec3(0.95, 1.0, 1.0), clamp(h1Ic * 0.82 + catlak * 0.55 + flas * 0.9 + kMask * 0.85, 0.0, 1.0));
+          gl_FragColor = vec4(col * guc, clamp(guc, 0.0, 0.98));
+        }`
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.visible = false;
+    m.renderOrder = 6;
+    S.add(m);
+    havuz.push({ m, mat, aktif: false, t: 0, sure: 0.7, r0: 2, r1: 12 });
+  }
+  let imlec = 0;
+  return {
+    patlat(x, z, r0, r1, sure, renkHex, siddet = 1.0) {
+      const h = havuz[imlec];
+      imlec = (imlec + 1) % MAX;
+      h.aktif = true; h.t = 0; h.sure = sure; h.r0 = r0; h.r1 = r1;
+      h.m.visible = true;
+      h.m.position.set(x, 0.28, z);
+      h.m.scale.setScalar(r0);
+      h.mat.uniforms.uU.value = 0;
+      h.mat.uniforms.uRenk.value.setHex(renkHex);
+      h.mat.uniforms.uSeed.value = Math.random() * 20;
+      h.mat.uniforms.uSiddet.value = siddet;
+    },
+    guncelle(dt) {
+      for (const h of havuz) {
+        if (!h.aktif) continue;
+        h.t += dt;
+        const u = h.t / h.sure;
+        if (u >= 1) { h.aktif = false; h.m.visible = false; continue; }
+        const e = 1 - Math.pow(1 - u, 2.6);
+        h.m.scale.setScalar(lerp(h.r0, h.r1, e));
+        h.mat.uniforms.uU.value = u;
+      }
+    },
+    sifirla() {
+      for (const h of havuz) { h.aktif = false; h.m.visible = false; }
+    }
+  };
+})();
+
 const oyuncuMuhurHalka = (() => {
   const SZ = 1024, c = document.createElement('canvas'); c.width = c.height = SZ;
   const g = c.getContext('2d'), cx = SZ / 2, cy = SZ / 2;
@@ -1074,6 +1184,87 @@ function zincirKilitSesiCal() {
   src.start(t0); src.stop(t0 + 1.10);
 }
 
+function abisHornSesiCal(sure = 4.4, guc = 0.78) {
+  // Dipten gelen dev korsan / Flying Dutchman gemi borusu (BRAAAAM / HORN) — müzik açıkken de çalar!
+  if (!sesAcik) return;
+  const c = sesHazirla(), t0 = c.currentTime, sr = c.sampleRate;
+  const olc = sunoAudio ? guc * 0.85 : guc;
+
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.8;
+  lp.frequency.setValueAtTime(140, t0);
+  lp.frequency.exponentialRampToValueAtTime(460, t0 + sure * 0.24);
+  lp.frequency.exponentialRampToValueAtTime(115, t0 + sure);
+
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(olc, t0 + 0.22);
+  g.gain.setValueAtTime(olc * 0.88, t0 + sure * 0.42);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + sure);
+
+  lp.connect(g); g.connect(c.destination); g.connect(abisReverb);
+
+  // Kalın detuned bronz boru armonikleri (D1 / 38Hz kök -> devasa derin korsan ambiyansı)
+  const frek = 38.5;
+  for (const [m, tip, sev] of [
+    [1.0, 'sawtooth', 0.42],
+    [1.012, 'sawtooth', 0.36],
+    [0.5, 'sine', 0.55],
+    [1.498, 'triangle', 0.28],
+    [2.004, 'sawtooth', 0.22],
+  ]) {
+    const o = c.createOscillator(); o.type = tip;
+    o.frequency.setValueAtTime(frek * m, t0);
+    o.frequency.linearRampToValueAtTime(frek * m * 0.94, t0 + sure);
+    const og = c.createGain(); og.gain.value = sev;
+    o.connect(og); og.connect(lp);
+    o.start(t0); o.stop(t0 + sure + 0.08);
+  }
+
+  // Boru içindeki ağır nefes/hava sürtünmesi (gerçek pirinç boru dokusu)
+  const nefesBuf = c.createBuffer(1, Math.floor(sr * sure), sr);
+  const nd = nefesBuf.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = c.createBufferSource(); ns.buffer = nefesBuf;
+  const nBp = c.createBiquadFilter(); nBp.type = 'bandpass';
+  nBp.frequency.setValueAtTime(240, t0); nBp.Q.value = 1.4;
+  const ng = c.createGain();
+  ng.gain.setValueAtTime(0.0001, t0);
+  ng.gain.linearRampToValueAtTime(olc * 0.14, t0 + 0.30);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t0 + sure * 0.95);
+  ns.connect(nBp); nBp.connect(ng); ng.connect(c.destination); ng.connect(abisReverb);
+  ns.start(t0); ns.stop(t0 + sure + 0.05);
+}
+
+let _sonKilitCikMs = 0;
+function kilitCikSesiCal() {
+  // Hareket tuşuna basınca pranga kilitliyse çıkan net "cık-cık" demir kilit sesi
+  if (!sesAcik) return;
+  const now = performance.now();
+  if (now - _sonKilitCikMs < 260) return;
+  _sonKilitCikMs = now;
+  const c = sesHazirla(), t0 = c.currentTime, sr = c.sampleRate;
+  for (const [dt, f1, f2] of [[0.0, 1980, 260], [0.075, 1620, 210]]) {
+    const t = t0 + dt;
+    // Kısa demir mandal "cık" tıkırtısı
+    const b = c.createBuffer(1, Math.floor(sr * 0.032), sr);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-(i / sr) * 160);
+    }
+    const s = c.createBufferSource(); s.buffer = b;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(f1, t); bp.Q.value = 4.2;
+    const g = c.createGain(); g.gain.setValueAtTime(0.46, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.030);
+    s.connect(bp); bp.connect(g); g.connect(c.destination);
+    s.start(t); s.stop(t + 0.032);
+    // Küçük kilit gövdesi tok tıkı
+    const o = c.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(f2, t); o.frequency.exponentialRampToValueAtTime(85, t + 0.028);
+    const og = c.createGain(); og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+    o.connect(og); og.connect(c.destination);
+    o.start(t); o.stop(t + 0.034);
+  }
+}
+
 function sisBorusuCal(frek = 52, sure = 3.6, guc = 0.40) {
   if (!sesAcik || sunoAudio) return;
   const c = sesHazirla(), t0 = c.currentTime;
@@ -1317,7 +1508,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
 
   // 9) 4 Özgün Boğulmuş Filo Gemisi — gemiPoz + Oyun İçi Su İzi (abis tonlu) + -%25 Azaltılmış Net 3B Ruh İzi
   const bossKartAcik = haritaModu && (bildirimKey === 'cikis' || bildirimKey === 'hasat');
-  if (anlik) izRuhlar.sifirla();
+  if (anlik) { izRuhlar.sifirla(); abisSok.sifirla(); }
 
   filo.forEach((f, i) => {
     const fp = filoPozBul(f, T);
@@ -1436,7 +1627,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     onSaplan: (i, p1, p0) => {
       fx.patlama({ x: p1.x, z: p1.z }, tGercek, 0.56, oy.vx, oy.vz);
       fx.parla(oyuncuKok, 0.16, ton.ruhColor, 0.96);
-      fx.suHalkasi(p1.x, p1.z, 2.2, 3.6, 0.62, 0.74, ton.ruhColor, true, 0.35);
+      abisSok.patlat(p1.x, p1.z, 2.2, 7.6, 0.58, ton.ruhColor, 0.92);
       oyState.recoilRollV += (i % 2 ? 1 : -1) * 0.74;
       oyState.recoilPitchV += (i < 2 ? 0.22 : -0.22);
       durum.sarsinti = Math.max(durum.sarsinti, 0.56);
@@ -1461,7 +1652,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     },
     onKilitKapan: (kx, kz) => {
       fx.parla(oyuncuKok, 0.24, ton.ruhColor, 1.0);
-      fx.suHalkasi(kx, kz, 6.2, 13.5, 0.72, 0.92, ton.ruhColor, true, 0.48);
+      abisSok.patlat(kx, kz, 5.5, 21.0, 0.85, ton.ruhColor, 1.15);
       for (let k = 0; k < 18; k++) {
         const a = (k / 18) * Math.PI * 2;
         const r = 4.6 + Math.random() * 1.8;
@@ -1504,15 +1695,16 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
       fx.parla(oyuncuKok, 0.16);
       durum.sarsinti = Math.max(durum.sarsinti, 0.95);
       durum.darbeVinyet = 0.95;
-      govdePatlamaSesiCal(0.58 + sira * 0.12);
+      darbeSesiCal();
     },
     onAnaInfilak: (px, pz) => {
       fx.patlama({ x: px, z: pz }, tGercek, 2.55, 0, 0);
-      fx.suHalkasi(px, pz, 4.5, 19.5, 1.15, 0.96, ton.ruhColor, true, 0.65);
-      fx.suHalkasi(px, pz, 3.2, 16.0, 0.95, 0.92, 0xffaa44, true, 0.55);
+      abisSok.patlat(px, pz, 5.2, 36.0, 1.32, ton.ruhColor, 1.45);
+      abisSok.patlat(px, pz, 3.0, 22.0, 0.88, 0x9efaff, 1.15);
       durum.sarsinti = 1.65;
       durum.darbeVinyet = 1.0;
-      govdePatlamaSesiCal(1.18);
+      abisHornSesiCal(4.4, 0.82);
+      darbeSesiCal();
       for (let k = 0; k < 42; k++) {
         const a = Math.random() * 6.28, spd = 6 + Math.random() * 20;
         const c = k < 14 ? 0xff9238 : (k < 28 ? ton.ruhColor : 0x1a1410);
@@ -1584,8 +1776,8 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
         fx.patlama({ x: oy.x, z: oy.z }, tGercek, 2.35, oy.vx, oy.vz);
         fx.kritik({ x: oy.x, z: oy.z }, tGercek, oyuncuKok, { parlaRenk: ton.ruhColor, parlaGuc: 1.0 });
         fx.parla(oyuncuKok, 0.22, ton.ruhColor, 1.0);
-        fx.suHalkasi(oy.x, oy.z, 4.2, 14.5, 0.92, 0.95, 0xffaa44, true, 0.56);
-        fx.suHalkasi(oy.x, oy.z, 3.6, 11.5, 0.88, 0.92, ton.ruhColor, true, 0.48);
+        abisSok.patlat(oy.x, oy.z, 3.8, 22.0, 0.90, ton.ruhColor, 1.25);
+        abisSok.patlat(oy.x, oy.z, 2.4, 14.5, 0.62, 0xd4fcff, 0.92);
         gulleVurusPatlamasi(oy.x, oy.z, a.gemiIdx === 0);
         darbeSesiCal();
       }
@@ -1604,6 +1796,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 11) 3B Gülle Patlamaları + İz Ruh Silüetleri + Sprite Parçacık Fiziği (fx havuzunu ev sahibi günceller)
   gullePatlama.guncelle(anlik ? 0.16 : dt);
   izRuhlar.guncelle((anlik || !durum.oynuyor) ? 0.0 : dt, tGercek);
+  abisSok.guncelle((anlik || !durum.oynuyor) ? 0.0 : dt);
 
   const bossPos = filo[0].g.kok.position;
   const kasaHedefX = bossPos.x - Math.cos(filo[0].s.h) * (8.15 * filo[0].olcek);
@@ -1650,6 +1843,7 @@ function sifirla() {
 function fizikSifirla() {
   oyState.recoilRoll = oyState.recoilRollV = oyState.recoilPitch = oyState.recoilPitchV = 0;
   izRuhlar.sifirla();
+  abisSok.sifirla();
   for (const f of filo) {
     f.s.suY = f.s.pitch = f.s.roll = undefined;
     f.s.recoilRoll = f.s.recoilRollV = f.s.recoilPitch = f.s.recoilPitchV = 0;
@@ -1657,7 +1851,14 @@ function fizikSifirla() {
   }
 }
 
+const _kilitTusDinle = e => {
+  if (!durum.oynuyor || durum.zaman < T_KILIT || durum.zaman >= T_DALIS) return;
+  if (/^(KeyW|KeyA|KeyS|KeyD|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.code)) kilitCikSesiCal();
+};
+window.addEventListener('keydown', _kilitTusDinle);
+
 function yokEt() {
+  window.removeEventListener('keydown', _kilitTusDinle);
   for (const f of filo) fx.kurdeleGizle(f.s);
   S.removeFromParent();
   S.traverse(o => {
