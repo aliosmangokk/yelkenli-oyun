@@ -820,7 +820,7 @@ void main(){
       adaGrup.visible = true;
       // V3: Harita kenarından uzaktayken 1840x1840 tam-ekran sınır düzlemini tamamen kapat (0 overdraw, 0 görsel fark!)
       const sinirPay = Math.max(360, sisYaricap + 45);
-      const sinirGorunur = abisGor > 0.5 && (grafikAyarAl().denizNoiseDoku
+      const sinirGorunur = abisGor > 0.65 && (grafikAyarAl().denizNoiseDoku
         ? (Math.abs(px) > HARITA_YARI - sinirPay || Math.abs(pz) > HARITA_YARI - sinirPay)
         : true);
       sinirMesh.visible = sinirGorunur;
@@ -839,13 +839,13 @@ void main(){
           if (m.visible && m.userData.ustMesh.material?.uniforms?.uT) m.userData.ustMesh.material.uniforms.uT.value = t;
         }
       }
-      // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!)
-      const karAktif = !!haritaCfg.karYagisi;
+      // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!) — Abis geçişinde yumuşakça silinir
+      const karAktif = !!haritaCfg.karYagisi && abisGor > 0.02;
       karPoints.visible = karAktif;
       if (karAktif) {
         const tipi = !!ortam?.tipiAktif;
         karMat.size = tipi ? 6.4 : 5.6;
-        karMat.opacity = tipi ? 1.0 : 0.96;
+        karMat.opacity = (tipi ? 1.0 : 0.96) * abisGor;
         const dusC = tipi ? 1.45 : 1.0;
         const arr = karGeo.attributes.position.array;
         for (let i = 0; i < KAR_SAYI; i++) {
@@ -864,10 +864,11 @@ void main(){
         }
         karGeo.attributes.position.needsUpdate = true;
       }
-      // 3D Liman Giriş Çizgileri: 4K ada maskesi gelince bir kez güncellenir ve yumuşak nefes alır
+      // 3D Liman Giriş Çizgileri: 4K ada maskesi gelince bir kez güncellenir ve yumuşak nefes alır (Abis'te eriyerek kaybolur)
       if (limanCizgiKaraSay !== karaVeri.length && karaVeri.length >= haritaCfg.adalar.length) {
         limanGirisCizgisiKur();
       }
+      limanCizgiMesh.visible = abisGor > 0.02 && limanCizgiKaraSay > 0;
       if (limanCizgiMesh.visible) {
         limanCizgiMat.opacity = (0.50 + 0.14 * Math.sin(t * 2.1)) * abisGor;
       }
@@ -883,7 +884,7 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || abisGor < 0.45;
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || abisGor < 0.72;
       bulutInst.visible = !sadeMi;
       golgeInst.visible = !sadeMi;
       fenerInst.visible = !sadeMi;

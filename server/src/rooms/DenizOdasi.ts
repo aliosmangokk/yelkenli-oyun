@@ -664,7 +664,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('rota', (client, veri: any) => {
       simHaritaSec(this.haritaId); // HARITA_YARI haritaya özel
       const oy = this.oyuncuSim.get(client.sessionId);
-      if (!oy || oy.s.hp <= 0) return;
+      const os = oy?.s as any;
+      if (!oy || os.hp <= 0) return;
+      if (os.baskinda && os.baskinT >= BOGULMUS_BASKIN.durusSn) { oy.hedef = null; return; }
       if (!veri || veri.dur || !Number.isFinite(veri.x) || !Number.isFinite(veri.z)) {
         oy.hedef = null;
         return;

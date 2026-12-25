@@ -5757,9 +5757,9 @@ function adim(dt) {
     otoSaldiriHedef = null; isaretDusman = null;
     if (spaceSaldiriAktif) spaceSaldiriKapat();
   }
-  if (bogulmus.kilitli && oyuncu.hp > 0) { // prangalar kapandı: gemi yerinde
-    if (hedef && ag?.bagli) ag.rotaDurYolla();
-    hedef = null; otoSaldiriHedef = null; oyuncu.v = 0;
+  if (bogulmus.kilitli && oyuncu.hp > 0) { // prangalar kapandı: gemi yerinde (rotaDur yalnızca 1 kez gider!)
+    if (hedef) { hedef = null; if (ag?.bagli) ag.rotaDurYolla(); }
+    otoSaldiriHedef = null; oyuncu.v = 0;
     if (spaceSaldiriAktif) spaceSaldiriKapat();
   }
 
@@ -5861,7 +5861,7 @@ function adim(dt) {
 
   // oyuncu (Online modda 0-ms yerel tahmin + 20 Hz yumuşak sunucu doğrulaması!)
   if (ag.bagli) {
-    if (girdi.durum.sagBasili && oyuncu.hp > 0) {
+    if (girdi.durum.sagBasili && oyuncu.hp > 0 && !bogulmus.kilitli) {
       hedef = fare.clone();
       ag.rotaYolla(fare.x, fare.z, false);
     }
@@ -5942,7 +5942,7 @@ function adim(dt) {
       Object.assign(oyuncu, LIMAN.baslangic); hedef = null; limanGirisKilidi = true; oyuncuG.can.ciz(1);
       dusmanlar.forEach(d => { if (d.s.tip !== 'boss' && !d.refakat) { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });
     }
-    if (girdi.durum.sagBasili && oyuncu.hp > 0) hedef = fare.clone();
+    if (girdi.durum.sagBasili && oyuncu.hp > 0 && !bogulmus.kilitli) hedef = fare.clone();
     if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
     oyuncuSur(oyuncu, hedef, dt); kalkanAdim(oyuncu, dt); if (!oyuncu.baskinda && !kanunsuzAktifMi()) limanTamirAdim(oyuncu, dt); else oyuncu.limanTamir = false; haritaCanlilikAdim(dt); yerelKuzeyAdim(dt);
     // Çevrimdışı modda da NPC–NPC ve Oyuncu–NPC katı gövde ayrımı (Zero-GC yeniden kullanılan diziler)
@@ -6115,8 +6115,8 @@ function adim(dt) {
   const _camZ = _camHazir ? (C.position.z - KAMERA_YON.z * 600) : oyuncu.z;
   const _ekrYariX = C.right + 36, _ekrYariY = C.top + 36;
   const abisOran = bogulmus.abisOran;
-  const abisIzole = abisOran > 0.82;
-  deniz.adalariGizle(abisOran > 0.68);
+  const abisIzole = abisOran > 0.65;
+  deniz.adalariGizle(abisOran > 0.55);
   const gorunurTest = gercekKirma
     ? (x, z) => {
         const dx = x - _camX, dz = z - _camZ;
