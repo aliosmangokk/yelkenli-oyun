@@ -156,7 +156,7 @@ export function sisRenkVer(yeni = {}) {
 export const SIS_EN = .94; // gövdenin eni
 export const SIS_TON = [.6, .8, 1.15]; // eski modelden kalan yüzeylerin tonu
 const TAHTA = { borda: [1, 1, 1], alt: [.255, .265, .3], kusak: [.435, .465, .565] };
-const MADEN = { pirinc: 'sus', demir: 'demir', fildisi: 'serit', vurgu: 'mavi', gulle: 'koyu' };
+const MADEN = { pirinc: 'sus', demir: 'demir', fildisi: 'serit', isik: 'serit', vurgu: 'mavi', gulle: 'koyu' };
 const HAT = { fildisi: 1, pirinc: 1 }, HAT_TON = [.19, .235, .34]; // borda hatları koyu lacivert çelik; açık buz grisi yalnız toplarda
 const agIz = new WeakSet(), ag = (...a) => { const g = agKur(...a); agIz.add(g); return g; }; // kendi doku yerini taşıyan yüzeyler
 
@@ -173,9 +173,11 @@ function buzParlat(m) {
           vec3 aT = texture2D(map, vMapUv).rgb; float aM = smoothstep(.74, .81, aT.r / max(aT.b, .01)) * smoothstep(.12, .25, aT.g); // süs, çelikten daha az mavidir
           vec2 aG = normalize(vec2(viewMatrix[0][2], viewMatrix[2][2])), aS = normalize(vec2(viewMatrix[0][0], viewMatrix[2][0])), aY = normalize(vTopYon.xz);
           float aP = pow(abs(dot(aY, normalize(aG + aS * .75))), 22.0) + pow(abs(dot(aY, normalize(aG - aS * .75))), 22.0);
+          float aI = clamp(vColor.r - 2.0, 0.0, 1.0); vec3 aR = aI > 0.0 ? vec3(1.0) : vColor.rgb; // köşe rengi 2'yi geçerse süs kendi ışığını taşır (3: tam; 4: yüzeyin tamamı), gölgede sönmez
+          if (aI > 0.0) outgoingLight /= vColor.r; if (vColor.r > 3.5) aM = 1.0;
           float aL = dot(outgoingLight, vec3(.3, .55, .15));
-          outgoingLight = mix(outgoingLight, (aL * 1.15 + .04) * vec3(.80, .92, 1.04) * vColor.rgb, aM); // köşe parlaklığı: top ağzı en parlak süs
-          outgoingLight += aM * aP * vec3(.85, .95, 1.0) * min(vColor.rgb, vec3(1.0)) * (.22 + .9 * pow(max(dot(kN, normalize(kV + kL)), 0.0), 6.0)) * uKalipGuc;
+          outgoingLight = mix(outgoingLight, (aL * 1.15 + .04) * vec3(.80, .92, 1.04) * aR, aM); outgoingLight = mix(outgoingLight, vec3(.68, .82, .95) * (.55 + .45 * abs(dot(kN, kV)) + .25 * min(aL, 1.0)), aM * aI); // köşe parlaklığı: top ağzı en parlak süs
+          outgoingLight += (1.0 - aI) * aM * aP * vec3(.85, .95, 1.0) * min(vColor.rgb, vec3(1.0)) * (.22 + .9 * pow(max(dot(kN, normalize(kV + kL)), 0.0), 6.0)) * uKalipGuc;
         }
         #include <opaque_fragment>`);
   };
@@ -215,7 +217,7 @@ function kur() {
   const ya = x => Math.atan2(-(E(x + .3) - E(x - .3)) / .6, 1);
 
   // ---- Borda: kıç galerisinden pruvaya tek yüzey (kasara ile bel arasında ek yeri yok) ----
-  const kicSis = x => 1 + .8 * Math.max(0, Math.min(1, (-5.5 - x) / 4)); // kıç ucu da pruva gibi ağarır: koyu denizde kaybolmaz
+  const kicSis = x => 1 + 1.3 * Math.max(0, Math.min(1, (-5.5 - x) / 4)); // kıç ucu da pruva gibi ağarır: koyu denizde kaybolmaz
   const golge = (x, y) => (.72 + .28 * Math.min(1, y / 1.3)) * (1 + .7 * Math.max(0, Math.min(1, (x - 7.5) / 4))) * kicSis(x); // pruva ucuna doğru sis ağarır
   iki('borda', ag(70, 10, (u, v) => { const x = R(XB, PX, u), y = R(.1, tepeY(x), v); return [V(x, y, disZ(x, y) - (1 - Math.max(0, uc(x))) * .16), x / 8, y / 8]; }), golge);
   iki('borda', ag(40, 10, (u, v) => { const x = R(PX, UX, u), t = Math.min(1, (x - PX) / .8), y = R(altYol(x) - .07, R(tepeY(x), ortaYol(x), t * t * (3 - 2 * t)), v); return [V(x, y, disZ(x, y)), x / 8, y / 8]; }), golge);
@@ -236,16 +238,16 @@ function kur() {
   const oyuk = u => yum((kenar(u) - .15) / .025); // pencere bölümü yüzeyden içeride
   const yuzey = (y0, y1, m, d, golge) => ekle('borda', ag(96, m, (u, v) => { const y = R(y0, typeof y1 === 'function' ? y1(u) : y1, v), k = kic(u, y, d(u)); return [k.p, (XB - k.s) / 8, y / 8]; }), golge);
   yuzey(.1, PY0, 6, () => .08, golge);
-  yuzey(PY0 - .04, PY1 + .06, 2, u => R(.08, -.12, oyuk(u)), x => 1 - .42 * yum((-9 - x) / .4));
+  yuzey(PY0 - .04, PY1 + .06, 2, u => R(.08, -.12, oyuk(u)), (x, y) => golge(x, y) * (1 - .42 * yum((-9 - x) / .4)));
   yuzey(PY1, kicTepe, 4, () => .08, golge);
   const kicS = (u, y, d) => (XB - kic(Math.min(u, 1 - u), y, d).s) / 4; // işleme kıçın ortasında aynalanır
   const kicSilme = (yol, h, d, S = SV, c = 1) => { for (let i = 0; i < 4; i++) ekle('serit', ag(96, 1, (u, v) => { const [dd, dy] = kesit[i + (v > .5 ? 1 : 0)], y = yol(u) + dy * h(u), k = kic(u, y, .05 + dd * d(u)); return [k.p, kicS(u, y, .05 + dd * d(u)), S[i + (v > .5 ? 1 : 0)]]; }), c); };
   kicSilme(() => .17, () => .2, () => .2);
   kicSilme(u => 1.12 - .02 * kalin(u), u => R(.19, .27, kalin(u)), u => R(.17, .23, kalin(u)));
-  kicSilme(kicTepe, u => R(.3, .42, kalin(u)), u => R(.24, .36, kalin(u)), SS, 1.35); // arkada kalın taç silmesi
+  kicSilme(kicTepe, u => R(.3, .42, kalin(u)), u => R(.24, .36, kalin(u)), SS, 2.6); // arkada kalın taç silmesi
   // üst kuşak: bordada sivri uçla doğar, arkada dolgun yuvarlak silme olur (altında ince maden çizgi)
-  const rulo = (mal, y0, h, d) => ekle(mal, ag(80, 8, (q, v) => { const u = R(.055, .945, q), k0 = yum((kenar(u) - .055) / .16), a = (v - .5) * Math.PI, y = y0 + Math.sin(a) * h * .5 * k0; const k = kic(u, y, .06 + Math.cos(a) * d * k0); return [k.p, kicS(u, y, .06 + Math.cos(a) * d * k0), R(SS[0], SS[4], v)]; }), (x, y) => .82 + .18 * yum((y - y0 + h * .5) / h));
-  rulo('serit', USTK, .26, .24); rulo('pirinc', USTK - .15, .07, .15);
+  const rulo = (mal, y0, h, d, isik = 0) => ekle(mal, ag(80, 8, (q, v) => { const u = R(.055, .945, q), k0 = yum((kenar(u) - .055) / .16), a = (v - .5) * Math.PI, y = y0 + Math.sin(a) * h * .5 * k0; const k = kic(u, y, .06 + Math.cos(a) * d * k0); return [k.p, kicS(u, y, .06 + Math.cos(a) * d * k0), R(SS[0], SS[4], v)]; }), (x, y) => .82 + .18 * yum((y - y0 + h * .5) / h) + isik);
+  rulo('serit', USTK, .26, .24, 1.55); rulo('pirinc', USTK - .15, .07, .15);
   // pencereler: maden çerçeve, hayalet ışıklı cam, aralarda dikme
   const PN = 7, PU0 = .185, PU1 = .815, pm = (PY0 + PY1) / 2;
   const kicKoy = (mal, g, u, y, d, c = 1) => { const k = kic(u, y, d); ekle(mal, g.rotateY(k.a).translate(k.p.x, k.p.y, k.p.z), c); };
@@ -257,7 +259,11 @@ function kur() {
     kicKoy('cam', new THREE.PlaneGeometry(en, boy), m, pm, -.055);
     kicKoy('demir', new THREE.BoxGeometry(.03, boy, .03), m, pm, -.05); kicKoy('demir', new THREE.BoxGeometry(en, .03, .03), m, pm, -.05); }
   // küpeşte kapağı, iç duvar (kasara boyunca pruvaya doğru alçalıp güverteyle birleşir) ve üç küçük fener
-  const KAPAK = x => 1.05 * Math.pow(kicSis(x), 1.5); // kapak da kıç ucuna doğru ağarır: üstten bakınca okunur
+  const KAPAK = x => 1.05 * Math.pow(kicSis(x), 1.2);
+  // kapağın üstünde yuvarlak ışıklı hat: kıçın üst çizgisi gölgede ve oyun uzaklığında da okunur
+  const hatP = v => [.01 + Math.cos(v * Math.PI) * .14, .1 + Math.sin(v * Math.PI) * .15];
+  iki('isik', ag(12, 5, (u, v) => { const x = R(XB, KX, u), [dz, dy] = hatP(v), y = tepeY(x); return [V(x, y + dy, yanZ(x, y) + dz), x / 8, v]; }), 4);
+  ekle('isik', ag(64, 5, (u, v) => { const [dz, dy] = hatP(v), k = kic(u, kicTepe(u), dz); return [k.p.setY(k.p.y + dy), k.s / 8, v]; }), 4);
   iki('kusak', ag(12, 1, (u, v) => { const x = R(XB, KX, u); return [V(x, tepeY(x), yanZ(x, tepeY(x)) + R(.1, -.2, v)), x / 8, v * .3]; }), KAPAK);
   iki('borda', ag(12, 1, (u, v) => { const x = R(XB, KX, u), y = R(tepeY(x), YK - .04, v); return [V(x, y, yanZ(x, y) - .2), x / 6, y / 3]; }), .8);
   ekle('kusak', ag(96, 1, (u, v) => { const k = kic(u, kicTepe(u), R(.1, -.2, v)); return [k.p, k.s / 8, v * .3]; }), KAPAK);
