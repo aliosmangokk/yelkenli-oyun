@@ -162,6 +162,7 @@ Adımları sırayla yap. Her adımın "Bitti" şartı sağlanmadan sonrakine ge�
 **Neye yarar:** ekranda en çok yer kaplayan yelkendir, tırtığı en çok gösteren iptir.
 
 - Örnek: `client/src/render/kraliyetKalyonuArma.js`.
+- **Kıç oyun kamerasından denetlenir (Sis Hayaleti dersi):** yandan iyi duran kıç oyunda üstten bakınca "kısa ve kesik" göründü. Üç şey birlikte çözdü: küpeşte arkaya yükselir, üst kat arka yelkenin gerisine taşar, gövde pruva ucu gibi kıçta da biraz ağarır (koyu denizde ve kendi gölgesinde kaybolmaz). Arka yelkenin sereni küpeşteye değmesin.
 - **Halat merdiveni direğe yakın ve ince (Sis Hayaleti dersi):** bordaya kadar açılan geniş merdiven güverteyi ve direği kapattı, "çok yer kaplıyor" dendi. Ortak armada `merdivenEn: .5, merdivenIc: .72`.
 
 **Yelken**

@@ -30,12 +30,15 @@ const X0 = -9, X1 = 7.5, DX0 = -7.0, DX1 = 7.3;
 const deste = x => ara(x, [[-7, .85], [-2, .68], [2.6, .65], [5.4, 1.15], [7.3, 1.9]]);
 const KUPESTE = 2.16; // iç duvarın ve küpeşte kapağının üst yüksekliği
 // yandan siluet: kıç kasara yüksek kalır, orta borda iner, baş kalkar (dikdörtgen durmasın)
-const KX = -5.35, YK = 2.45; // kasaranın iç ucu ve güverte yüksekliği
+// Kıç kasara oyun kamerasından (üstten) da heybetli okunsun: küpeşte arkaya yükselir, üst kat arkaya taşar.
+// yk: güverte, kalk: küpeştenin yükselişi, tac: arka taç, sark: taşma, pen: pencere üstü, fen: fener boyu
+const KIC = { yk: 3.2, kalk: .75, tac: .4, sark: 1.45, pen: 2.2, fen: 1.5 };
+const KX = -5.35, YK = KIC.yk; // kasaranın iç ucu ve güverte yüksekliği
 const B0 = -5.6, B1 = 7.0, DUSUS = .8, GECIS = 1.3; // iniş 4. topun tam ortasında (DUZ0) biter; baş kalkışı 1. topun ortasından (DUZ1) başlar
 const XE = -7, UZA = .75, XB = XE - UZA, UZAT = .58; // XE: eski modelin kesildiği çizgi; UZA: kıç payı (4. toptan kıç ucuna) baş payına (1. toptan su hattındaki uca) eşit
 // XB'nin gerisinde kıç sıfırdan çizilir; UZAT eski modelden kalan su altını ve dümeni kısa kıça sığdırır
 // Kıç yüzeyi: bordanın devamı olan tek yuvarlak yüzey. u: 0 iskele borda, .5 tam arka, 1 sancak borda; d: yüzeyden dışa pay.
-const kicOlcu = y => { const t = Math.max(0, Math.min(1, (y - .17) / .95)), k = t * t * (3 - 2 * t); return { L: R(2, 2.45, k), n: R(2.2, 4.6, k), W: E(XB) * F(Math.min(y, 2.4)) }; };
+const kicOlcu = y => { const t = Math.max(0, Math.min(1, (y - .17) / .95)), k = t * t * (3 - 2 * t); const s = Math.max(0, Math.min(1, (y - 1.2) / (YK + .5 - 1.2))); return { L: R(2, 2.45, k) + KIC.sark * s * s * (3 - 2 * s), n: R(2.2, 4.6, k), W: E(XB) * F(Math.min(y, 2.4)) }; };
 const kicDar = t => 1 - .13 * t - .05 * t * t; // bordanın kıça doğru daralması aynı eğimle sürer (bağlantıda bel oluşmaz)
 // Kıçın su altı: XS'ten geriye yeniden çizilir. Üstte yuvarlak kıça oturur, aşağı indikçe daralıp bodoslamada keskin biter.
 const XS = -4.3, ALT0 = -1.66, ALT1 = .14; // XS: eski gövdenin kesildiği yer; ALT_EN: orada ölçülen yarı genişlik
@@ -60,7 +63,7 @@ function kic(u, y, d = 0) {
   return { p: V(x + nx * d, y, z + nz * d), a: Math.atan2(nx, nz), s: Math.min(u, 1 - u) * top };
 }
 const dusus = x => { const t = Math.max(0, Math.min(1, x < DUZ1 ? (x - B0) / GECIS : (B1 - x) / (B1 - DUZ1))); return DUSUS * t * t * (3 - 2 * t); };
-const tepeY = x => { const t = Math.max(0, Math.min(1, (x - B0) / GECIS)); return R(YK + .15 * Math.max(0, Math.min(1, (KX - x) / (KX - XB))), KUPESTE, t) - dusus(x); };
+const tepeY = x => { const t = Math.max(0, Math.min(1, (x - B0) / GECIS)); return R(YK + KIC.kalk * Math.max(0, Math.min(1, (KX - x) / (KX - XB))), KUPESTE, t) - dusus(x); };
 const bukY = (x, y) => { const t = Math.max(0, Math.min(1, (y - 1.3) / .8)); return y - dusus(x) * t * t * (3 - 2 * t); };
 
 // Eski modelin geometrisi (kopya): fırlayan küçük toplar bordaya, güvertedeki eğri yığınlar döşemenin altına çekilir
@@ -212,7 +215,8 @@ function kur() {
   const ya = x => Math.atan2(-(E(x + .3) - E(x - .3)) / .6, 1);
 
   // ---- Borda: kıç galerisinden pruvaya tek yüzey (kasara ile bel arasında ek yeri yok) ----
-  const golge = (x, y) => (.72 + .28 * Math.min(1, y / 1.3)) * (1 + .7 * Math.max(0, Math.min(1, (x - 7.5) / 4))); // pruva ucuna doğru sis ağarır
+  const kicSis = x => 1 + .8 * Math.max(0, Math.min(1, (-5.5 - x) / 4)); // kıç ucu da pruva gibi ağarır: koyu denizde kaybolmaz
+  const golge = (x, y) => (.72 + .28 * Math.min(1, y / 1.3)) * (1 + .7 * Math.max(0, Math.min(1, (x - 7.5) / 4))) * kicSis(x); // pruva ucuna doğru sis ağarır
   iki('borda', ag(70, 10, (u, v) => { const x = R(XB, PX, u), y = R(.1, tepeY(x), v); return [V(x, y, disZ(x, y) - (1 - Math.max(0, uc(x))) * .16), x / 8, y / 8]; }), golge);
   iki('borda', ag(40, 10, (u, v) => { const x = R(PX, UX, u), t = Math.min(1, (x - PX) / .8), y = R(altYol(x) - .07, R(tepeY(x), ortaYol(x), t * t * (3 - 2 * t)), v); return [V(x, y, disZ(x, y)), x / 8, y / 8]; }), golge);
   // orta ve üst kuşağın arası: pruvanın kendi yan yüzünü izler, eski modelin kahverengisi görünmez
@@ -227,18 +231,18 @@ function kur() {
   // ---- Kıç: bordanın devamı, sıfırdan. Alt kuşak, kalın alt ve üst kuşak arasında pencere sırası, yükselen küpeşte ----
   const yum = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, kenar = u => Math.min(u, 1 - u);
   const kalin = u => yum((kenar(u) - .05) / .17); // kuşaklar bordada ince başlar, arkaya doğru kalınlaşır
-  const kicTepe = u => tepeY(XB) + .2 * yum(kenar(u) / .3);
-  const PY0 = 1.24, PY1 = 1.62, USTK = 1.76; // pencere sırasının altı, üstü ve üst kuşağın ekseni
+  const kicTepe = u => tepeY(XB) + KIC.tac * yum(kenar(u) / .3);
+  const PY0 = 1.24, PY1 = KIC.pen, USTK = PY1 + .14; // pencere sırasının altı, üstü ve üst kuşağın ekseni
   const oyuk = u => yum((kenar(u) - .15) / .025); // pencere bölümü yüzeyden içeride
   const yuzey = (y0, y1, m, d, golge) => ekle('borda', ag(96, m, (u, v) => { const y = R(y0, typeof y1 === 'function' ? y1(u) : y1, v), k = kic(u, y, d(u)); return [k.p, (XB - k.s) / 8, y / 8]; }), golge);
-  yuzey(.1, PY0, 6, () => .08, (x, y) => .72 + .28 * Math.min(1, y / 1.3));
+  yuzey(.1, PY0, 6, () => .08, golge);
   yuzey(PY0 - .04, PY1 + .06, 2, u => R(.08, -.12, oyuk(u)), x => 1 - .42 * yum((-9 - x) / .4));
-  yuzey(PY1, kicTepe, 4, () => .08, 1);
+  yuzey(PY1, kicTepe, 4, () => .08, golge);
   const kicS = (u, y, d) => (XB - kic(Math.min(u, 1 - u), y, d).s) / 4; // işleme kıçın ortasında aynalanır
-  const kicSilme = (yol, h, d, S = SV) => { for (let i = 0; i < 4; i++) ekle('serit', ag(96, 1, (u, v) => { const [dd, dy] = kesit[i + (v > .5 ? 1 : 0)], y = yol(u) + dy * h(u), k = kic(u, y, .05 + dd * d(u)); return [k.p, kicS(u, y, .05 + dd * d(u)), S[i + (v > .5 ? 1 : 0)]]; }), 1); };
+  const kicSilme = (yol, h, d, S = SV, c = 1) => { for (let i = 0; i < 4; i++) ekle('serit', ag(96, 1, (u, v) => { const [dd, dy] = kesit[i + (v > .5 ? 1 : 0)], y = yol(u) + dy * h(u), k = kic(u, y, .05 + dd * d(u)); return [k.p, kicS(u, y, .05 + dd * d(u)), S[i + (v > .5 ? 1 : 0)]]; }), c); };
   kicSilme(() => .17, () => .2, () => .2);
   kicSilme(u => 1.12 - .02 * kalin(u), u => R(.19, .27, kalin(u)), u => R(.17, .23, kalin(u)));
-  kicSilme(kicTepe, u => R(.3, .42, kalin(u)), u => R(.24, .36, kalin(u)), SS); // arkada kalın taç silmesi
+  kicSilme(kicTepe, u => R(.3, .42, kalin(u)), u => R(.24, .36, kalin(u)), SS, 1.35); // arkada kalın taç silmesi
   // üst kuşak: bordada sivri uçla doğar, arkada dolgun yuvarlak silme olur (altında ince maden çizgi)
   const rulo = (mal, y0, h, d) => ekle(mal, ag(80, 8, (q, v) => { const u = R(.055, .945, q), k0 = yum((kenar(u) - .055) / .16), a = (v - .5) * Math.PI, y = y0 + Math.sin(a) * h * .5 * k0; const k = kic(u, y, .06 + Math.cos(a) * d * k0); return [k.p, kicS(u, y, .06 + Math.cos(a) * d * k0), R(SS[0], SS[4], v)]; }), (x, y) => .82 + .18 * yum((y - y0 + h * .5) / h));
   rulo('serit', USTK, .26, .24); rulo('pirinc', USTK - .15, .07, .15);
@@ -248,20 +252,21 @@ function kur() {
   for (let i = 0; i <= PN; i++) { const u = R(PU0, PU1, i / PN);
     kicKoy('fildisi', pahli(.13, PY1 - PY0 + .1, .2), u, pm, -.01, .95);
     if (i === PN) break;
-    const m = R(PU0, PU1, (i + .5) / PN), en = .42, boy = .28;
-    kicKoy('kit', kalipParca(KIT.pencere), m, pm, -.1);
+    const m = R(PU0, PU1, (i + .5) / PN), en = .42, by = (PY1 - PY0) / .38, boy = .28 * by;
+    kicKoy('kit', kalipParca(KIT.pencere).scale(1, by, 1), m, pm, -.1);
     kicKoy('cam', new THREE.PlaneGeometry(en, boy), m, pm, -.055);
     kicKoy('demir', new THREE.BoxGeometry(.03, boy, .03), m, pm, -.05); kicKoy('demir', new THREE.BoxGeometry(en, .03, .03), m, pm, -.05); }
   // küpeşte kapağı, iç duvar (kasara boyunca pruvaya doğru alçalıp güverteyle birleşir) ve üç küçük fener
-  iki('kusak', ag(12, 1, (u, v) => { const x = R(XB, KX, u); return [V(x, tepeY(x), yanZ(x, tepeY(x)) + R(.1, -.2, v)), x / 8, v * .3]; }), 1.05);
+  const KAPAK = 3.4; // buz grisi kapak: kıçın ucu üstten bakınca okunur
+  iki('fildisi', ag(12, 1, (u, v) => { const x = R(XB, KX, u); return [V(x, tepeY(x), yanZ(x, tepeY(x)) + R(.1, -.2, v)), x / 8, v * .3]; }), KAPAK);
   iki('borda', ag(12, 1, (u, v) => { const x = R(XB, KX, u), y = R(tepeY(x), YK - .04, v); return [V(x, y, yanZ(x, y) - .2), x / 6, y / 3]; }), .8);
-  ekle('kusak', ag(96, 1, (u, v) => { const k = kic(u, kicTepe(u), R(.1, -.2, v)); return [k.p, k.s / 8, v * .3]; }), 1.05);
+  ekle('fildisi', ag(96, 1, (u, v) => { const k = kic(u, kicTepe(u), R(.1, -.2, v)); return [k.p, k.s / 8, v * .3]; }), KAPAK);
   ekle('borda', ag(96, 2, (u, v) => { const y = R(kicTepe(u), YK - .04, v), k = kic(u, y, -.2); return [k.p, k.s / 6, y / 3]; }), .8);
   // korkuluk kıçı kesintisiz dolanır; üç dikmenin yerinde fener durur
   { const N = 16, fener = [4, 8, 12], l = []; for (let i = 0; i <= N; i++) { const u = i / N, y = kicTepe(u), F3 = fener.includes(i); l.push(kic(u, y + .52, -.02).p);
       if (!F3) { if (i && i < N) kicKoy('kit', kalipParca(KIT.baba).rotateX(-Math.PI / 2).scale(.8, .9, .8), u, y + .2, -.02, KOYU); continue; }
-      for (const ad of ['fener_alt', 'fener_ust']) kicKoy('kit', kalipParca(KIT[ad]).rotateX(-Math.PI / 2), u, y, -.02, .5);
-      kicKoy('cam', new THREE.OctahedronGeometry(.16).scale(.85, 1.25, .85), u, y + .87, -.02); }
+      for (const ad of ['fener_alt', 'fener_ust']) kicKoy('kit', kalipParca(KIT[ad]).rotateX(-Math.PI / 2).scale(KIC.fen, KIC.fen, KIC.fen), u, y, -.02, .9);
+      kicKoy('cam', new THREE.OctahedronGeometry(.16 * KIC.fen).scale(.85, 1.25, .85), u, y + .87 * KIC.fen, -.02); }
     for (let i = 0; i < N; i++) ekle('demir', cubuk(l[i], l[i + 1], .065, .065, 5)); }
   // ---- Kıçın su altı: keskin dip, altın kenarlı bodoslama ve dümen ----
   iki('alt', ag(48, 26, (u, v) => { const y = R(ALT0, ALT1, v), [x, z] = altZ(u, y); return [V(x, y, z), x / 8, y / 4]; }), (x, y) => .75 + .25 * yum((y + 1.6) / 1.4));
