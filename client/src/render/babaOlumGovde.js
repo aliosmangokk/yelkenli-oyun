@@ -354,3 +354,4 @@ export { TABAN };
 
 // Blender kalıbının girdisi (tools/baba-olum/figur_cikar.mjs)
 export const babaOlumFigurHam = () => kur("kanat");
+export { V, R, st, ara, kis, ag, duzle, ayna, boya, pahli, cubuk, kutuUV, bicak, altinParlat };

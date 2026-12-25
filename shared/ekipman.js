@@ -466,6 +466,7 @@ export const GEMI_MODELLERI = [
       govdeTip: 'sis_hayaleti',
       boya: OBSIDYEN_KOR_BOYA,
       glbGovde: {
+        duzelt: 'gumus', // model yerinde düzeltilir (sisHayaletiGovde.js); renk paleti
         url: '/modeller3d/elit_uzun_amiral.glb',
         hedefBoy: 25.6,
         donmeY: 90,
@@ -476,9 +477,10 @@ export const GEMI_MODELLERI = [
         tema: 'orijinal'
       },
       direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok',
-      pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.48, kavis: 1.65, egimDeg: 6, govdeUzunluk: 1.24
+      pruva: 'uclu', flokOne: 3.6, flokTepe: [.66, .54, .4], direkX: [5.3, 1.8, -2.1, -5.9], guverteY: .95, bordaZ: 2.0,
+      civ: { x: 10.7, y: 2.1, aci: .27, boy: 6.4, floklar: [[.97, .82], [.66, .64], [.36, .46]], koseler: [[13.2, 4.6], [12, 4.2], [11, 3.9]] }, tepe: 'fener', yelkenOlcek: 1.48, kavis: 2.35, egimDeg: 6, govdeUzunluk: 1.24
     },
-    dnaOzet: 'Koyu Bronz İşlemeli Gövde · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
+    dnaOzet: 'Sis Grisi Gövde · 4+4 Gümüş Top · 4 Direk Kalkan Kesim · Üçlü Flok · Direk Fenerleri',
     aciklama: 'Koyu bronz işlemeli gövdesi, dört direkli kalkan kesim yelkenleri ve her şeyi gören göz sancağıyla açık denizlerin korkulu rüyası · Yalnız Santorini\'de, Santorini Limanı\'nda satılır.'
   },
   sharkGemi('v3', 2, 'gece', '', 'Kara Köpekbalığı'),

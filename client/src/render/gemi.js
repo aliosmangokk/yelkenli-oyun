@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { doku } from './doku.js';
 import { birlestir, yelkenleriBirlestir } from './birlestir.js';
+import { sisHayaletiTakim, sisTirasla, SIS_PALETLER } from './sisHayaletiGovde.js';
 import { glbNamlulari } from './namlular.js';
 import { dalga } from '../../../shared/sim.js';
 import { AILE_GORUNUM } from '../../../shared/npc/index.js';
@@ -582,6 +583,7 @@ export function glbBoyaUygula(govdeGrup, boyaObj) {
       : [ham, ham, ham, ham];
     o.material = (typeof o.userData?.segGrup === 'number') ? dortlu[o.userData.segGrup] : [dortlu[0], dortlu[1], dortlu[2]];
   });
+  if (govdeGrup.userData.sisPalet) sisTon(govdeGrup);
 }
 
 export function glbSahneAl(url) {
@@ -652,9 +654,34 @@ function glbPrototipiTak(govdeGrup, proto, glbOpt) {
     govdeGrup.remove(ch);
   }
   govdeGrup.add(sar);
+  govdeGrup.userData.sisPalet = glbOpt.duzelt || null;
+  if (glbOpt.duzelt) sisDuzelt(govdeGrup, sar, m, glbOpt.duzelt);
   if (glbOpt.shark) govdeGrup.userData.namlular = sharkGovdeTak(sar, glbOpt.shark, glbOpt.ton, glbOpt.boyut);
   govdeGrup.userData.sharkTon = glbOpt.ton || null;
   glbBoyaUygula(govdeGrup, boya || (govdeGrup === aktifAnaGlb ? aktifAnaBoya : null));
+}
+
+// Sis Hayaleti: aynı GLB model, yerinde düzeltilir (küçük toplar tıraşlanır, 6+6 ağır top ve temiz güverte eklenir)
+const SIS_GEO = new Map(), SIS_MAT = new Map();
+const sisRenk = id => (typeof location !== 'undefined' && new URLSearchParams(location.search).get('sisRenk')) || id;
+function sisDuzelt(govdeGrup, sar, m, palet) {
+  sar.updateMatrixWorld(true);
+  m.traverse(o => {
+    if (!o.isMesh) return;
+    let g = SIS_GEO.get(o.geometry.uuid);
+    if (!g) { g = sisTirasla(o.geometry, o.matrixWorld); SIS_GEO.set(o.geometry.uuid, g); if (GLB_MESH_META.has(o.geometry.uuid)) GLB_MESH_META.set(g.uuid, GLB_MESH_META.get(o.geometry.uuid)); }
+    o.geometry = g; o.userData.glbPaylasimli = true;
+  });
+  const { grup, uclar } = sisHayaletiTakim(sisRenk(palet)), sag = [...uclar].sort((a, c) => a[0] - c[0]);
+  sar.add(grup);
+  govdeGrup.userData.namlular = { sag, sol: sag.map(([x, y, z]) => [x, y, -z]), pruva: govdeGrup.userData.namlular?.pruva || [10.9, 2.4, 0] };
+}
+// Palet tonu yalnız eski modelin malzemesine uygulanır (boyama her yeniden giydirişte buradan geçer)
+function sisTon(govdeGrup) {
+  const id = sisRenk(govdeGrup.userData.sisPalet), ton = SIS_PALETLER[id]?.ton;
+  if (!ton) return;
+  const boyali = x => { const k = x.uuid + ':' + id; let y = SIS_MAT.get(k); if (!y) { y = x.clone(); y.onBeforeCompile = x.onBeforeCompile; y.customProgramCacheKey = x.customProgramCacheKey; y.color.multiply(new THREE.Color(...ton)); SIS_MAT.set(k, y); SIS_MAT.set(y.uuid + ':' + id, y); } return y; };
+  govdeGrup.traverse(o => { if (o.isMesh && GLB_MESH_META.has(o.geometry.uuid)) o.material = Array.isArray(o.material) ? o.material.map(boyali) : boyali(o.material); });
 }
 
 export function glbGovdeYerlestir(govdeGrup, glbOpt) {
@@ -1524,7 +1551,7 @@ export function yelkenArmasiYap(opt = {}) {
     }
   };
   const gtArma = opt.arma || (opt.govdeTip ? GOVDE_TIPLERI.find(g => g.id === opt.govdeTip)?.arma : null) || null;
-  const bordaZ = gtArma?.bordaZ ?? 2.52;
+  const bordaZ = opt.bordaZ ?? gtArma?.bordaZ ?? 2.52;
   // Direğin iki yanına gerçek 3D trapez merdiven halatı (ratline shrouds) yerleştirir!
   const merdivenHalatEkle = (bx, by, tx, ty, hSepet) => {
     const ustY = by + (ty - by) * hSepet;
@@ -1579,7 +1606,7 @@ export function yelkenArmasiYap(opt = {}) {
 
   // Direk dizilimleri (1 Direk Şalopa → 2 Direk/Eğik → 3 Direk/Yüksek → 4 Direk Dev!)
   const uC = Math.max(.85, Math.min(1.35, opt.govdeUzunluk || 1));
-  const guvTabanY = gtArma?.guverteY ?? 1.6;
+  const guvTabanY = opt.guverteY ?? gtArma?.guverteY ?? 1.6;
   const dKayX = gtArma?.direkKaymaX ?? 0;
   const dYay = gtArma?.direkYayilim ?? 1;
   const gy = x => guvTabanY + .28 * ((x - dKayX) / (8 * uC * dYay)) ** 2;
@@ -1616,6 +1643,7 @@ export function yelkenArmasiYap(opt = {}) {
     ];
   }
 
+  if (opt.direkX) direkler.forEach((dr, i) => { dr.x = opt.direkX[i] ?? dr.x; });
   const tepeNoktalar = [];
   direkler.forEach(({ x, h, g, ana, sepet }, di) => {
     const y0 = gy(x);
@@ -1702,14 +1730,15 @@ export function yelkenArmasiYap(opt = {}) {
 
   // Pruva / Cıvadra & Flok Sistemi (Geminin ucundan öne ve havaya doğru yükselen heybetli pruva direği + uç flama!)
   const on = tepeNoktalar[0], arka = tepeNoktalar[tepeNoktalar.length - 1];
-  const pruvaBasX = gtArma?.pruvaBasX ?? ((pruva === 'kisa' ? 6.4 : 7.1) * uC);
-  const pruvaBasY = gtArma?.pruvaBasY ?? (gy(7.1 * uC) + (pruva === 'kisa' ? .95 : .45));
+  const civ = opt.civ; // gemiye özel cıvadra: kökü pruva ucuna oturur, flok köşeleri kendi oranlarında
+  const pruvaBasX = civ?.x ?? gtArma?.pruvaBasX ?? ((pruva === 'kisa' ? 6.4 : 7.1) * uC);
+  const pruvaBasY = civ?.y ?? gtArma?.pruvaBasY ?? (gy(7.1 * uC) + (pruva === 'kisa' ? .95 : .45));
   if (pruva === 'yok') {
     // Pruva Açık: cıvadra ve ön flok yok, pruva heykeli %100 güneş altında açıkta!
     ipler.push(gtArma?.pruvaBasX ?? (7.6 * uC), gtArma?.pruvaBasY ?? (gy(7.6 * uC) + .55), 0, on.x, on.y, 0);
   } else {
-    const civAci = gtArma?.civAci ?? (pruva === 'kisa' ? .50 : pruva === 'hilal' ? .42 : pruva === 'flama' ? .44 : .40);
-    const civBoy = (pruva === 'kisa' ? 6.4 : pruva === 'hilal' ? 8.2 : pruva === 'flama' ? 9.6 : direkTip === '1' ? 6.8 : pruva === 'tek' ? 8.8 : pruva === 'uclu' ? 11.4 : 10.6) * Math.min(1.42, 1 + (yo - 1) * .58);
+    const civAci = civ?.aci ?? gtArma?.civAci ?? (pruva === 'kisa' ? .50 : pruva === 'hilal' ? .42 : pruva === 'flama' ? .44 : .40);
+    const civBoy = civ?.boy ?? (pruva === 'kisa' ? 6.4 : pruva === 'hilal' ? 8.2 : pruva === 'flama' ? 9.6 : direkTip === '1' ? 6.8 : pruva === 'tek' ? 8.8 : pruva === 'uclu' ? 11.4 : 10.6) * Math.min(1.42, 1 + (yo - 1) * .58);
     const bd = new THREE.Vector3(Math.cos(civAci), Math.sin(civAci), 0);
     const bb = new THREE.Vector3(pruvaBasX, pruvaBasY, 0);
     const uc = bb.clone().addScaledVector(bd, civBoy);
@@ -1727,6 +1756,7 @@ export function yelkenArmasiYap(opt = {}) {
     // Pruva Ucu Bayrak Direği (Jackstaff) & Çatal Kuyruklu Ön Flama!
     const flamaDirekH = 2.55 * Math.min(1.25, yo);
     const flamaKok = bb.clone().addScaledVector(bd, civBoy * .94);
+    if (!civ) {
     mk(new THREE.CylinderGeometry(.035, .052, flamaDirekH, 6), M.kahve, flamaKok.x, flamaKok.y + flamaDirekH * .5, 0);
     mk(new THREE.SphereGeometry(.10, 7, 5), M.altin, flamaKok.x, flamaKok.y + flamaDirekH + .05, 0);
     const pFlamaBoy = 3.1 * Math.min(1.25, yo);
@@ -1742,6 +1772,7 @@ export function yelkenArmasiYap(opt = {}) {
     pFlama.castShadow = true;
     grup.add(pFlama);
 
+    }
     if (pruva === 'kisa') {
       // Kısa Yüksek Flok: pruva heykelinin çok yukarısından başlar, ön tarafı kapatmaz!
       const pU = bb.clone().addScaledVector(bd, civBoy * .94);
@@ -1753,10 +1784,16 @@ export function yelkenArmasiYap(opt = {}) {
         ucgen([pU.x, pU.y, s * .38], [on.bx - Math.sin(egimRad) * on.h * .88, on.by + Math.cos(egimRad) * on.h * .88, s * .55], [on.bx + .7, on.by + 3.8, s * 1.45]);
       });
     } else if (pruva !== 'flama') {
-      const floklar = pruva === 'tek' ? [[.94, .84]] : pruva === 'uclu' ? [[.94, .90], [.68, .72], [.44, .52]] : [[.94, .88], [.58, .64]];
+      const floklar = civ?.floklar ?? (pruva === 'tek' ? [[.94, .84]] : pruva === 'uclu' ? [[.94, .90], [.68, .72], [.44, .52]] : [[.94, .88], [.58, .64]]);
       floklar.forEach(([k, hy], fi) => {
         const pU = bb.clone().addScaledVector(bd, civBoy * k);
-        ucgen(pU.toArray(), [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0], [on.bx + .9 - fi * .2, on.by + 2.8, 0]);
+        let bas = [on.bx + .2 - Math.sin(egimRad) * on.h * hy, on.by + Math.cos(egimRad) * on.h * hy, 0];
+        if (opt.flokOne) { // yelken ön yelkene değmesin: tepesi direkte değil, cıvadradan direk tepesine giden istralyanın üstünde
+          const t = opt.flokTepe?.[fi] ?? .7;
+          bas = [pU.x + (on.x - pU.x) * t, pU.y + (on.y - pU.y) * t, 0];
+          ipler.push(...pU.toArray(), on.x, on.y, 0);
+        }
+        ucgen(pU.toArray(), bas, civ?.koseler?.[fi] ? [...civ.koseler[fi], 0] : [on.bx + .9 + (opt.flokOne || 0) - fi * .2, on.by + 2.8, 0]);
       });
     }
     if (pruva === 'burun') {
@@ -1767,7 +1804,7 @@ export function yelkenArmasiYap(opt = {}) {
 
     // Direk tepeleri arası gerdirme halatları + cıvadra alt destek halatı
     ipler.push(...uc.toArray(), on.x, on.y, 0);
-    ipler.push(flamaKok.x, flamaKok.y, 0, pruvaBasX + 1.2, Math.max(0.4, pruvaBasY - 1.6), 0);
+    ipler.push(flamaKok.x, flamaKok.y, 0, civ ? civ.x + .3 : pruvaBasX + 1.2, civ ? .7 : Math.max(0.4, pruvaBasY - 1.6), 0);
   }
   for (let i = 0; i < tepeNoktalar.length - 1; i++) {
     ipler.push(tepeNoktalar[i].x, tepeNoktalar[i].y, 0, tepeNoktalar[i + 1].x, tepeNoktalar[i + 1].y, 0);
