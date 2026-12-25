@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat') ve Fırtına Kıyısı ('karayip', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') ve Sisli Kuleler ('cin', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -164,6 +164,39 @@ export const KARAYIP_HAVA = {
   isikli: [1.15, 1.12, 1.06], golge: [.82, .865, .905],
   bulut: { esik: [.46, .74], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
 };
+// Sisli Kuleler · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
+export const CIN_HAVA = {
+  deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },
+  derinlik: { harita: 'cin', orta: [42, 119, 101], sig: [56, 144, 122], genislik: 46, dik: {}, cukur: [] },
+  gunes: 0xfff0dc, gunesGuc: 1.4, gok: 0xe6efec, zemin: 0x3a5a52, gokGuc: .9,
+  isikli: [1.05, 1.035, 1.0], golge: [.92, .93, .93],
+  // sis: her adanın <ad>_s.webp haritası sisin yerini söyler (öndeki kule sisi kapatır), gürültü onu yavaşça gezdirir
+  sis: { renk: [222, 228, 223], guc: 2.4, tavan: .86, ruzgar: [1.5, .35], deniz: .32 }
+};
+// Açık denizin üstünden geçen geniş, ince sis bantları: deniz ve ada resminin suyu aynı işlevi okur → dikiş olmaz
+const DENIZ_SISI = `uniform vec3 uSisR;uniform vec4 uSisAyar;uniform vec2 uSag3;uniform vec2 uYuk3;uniform float uSisDeniz;
+float denizSisi(vec2 p,float t){
+  vec2 e=vec2(dot(p,uSag3),dot(p,uYuk3))-t*uSisAyar.zw;
+  float a=vnT(e*vec2(.0055,.0170)+vnT(e*.012+t*.006)*.9),b=vnT(e*vec2(.020,.085)+vnT(e*.03)*.8+vec2(t*.012,2.7));
+  return smoothstep(.50,.90,a*.62+b*.38)*(.55+.45*b)*uSisDeniz;
+}
+`;
+// Sis yalnız hava.sis olan haritada derlenir; ada saydamsa sis tek başına denizin üstünde çizilir
+function sisShader(fs) {
+  const d = (ara, yeni) => { if (!fs.includes(ara)) console.warn('Sis: ada shader değişmiş →', ara); fs = fs.replace(ara, yeni); };
+  d('void main(){', `uniform sampler2D uSis;
+${DENIZ_SISI}void main(){`);
+  d('if(m.r<.004) discard;', `float sis=texture2D(uSis,vUv).r;
+  if(sis>.004){ // ekranda yatay uzanan, ağır gezen sis dilleri; resmin kenarına varmadan dağılır
+    vec2 e=vec2(dot(vW,uSag3),dot(vW,uYuk3))-uT*uSisAyar.zw,kn=min(vUv,1.-vUv);
+    float g1=vnT(e*vec2(.030,.075)+vnT(e*.021+uT*.012)*1.3),g2=vnT(e*vec2(.085,.19)+vec2(uT*.03,4.1));
+    float g=g1*.62+g2*.38;
+    sis=uSisAyar.y*(1.-exp(-sis*uSisAyar.x))*(.42+.58*smoothstep(.28,.74,g))*smoothstep(.0,.17,min(kn.x,kn.y)+(g-.5)*.10);
+  }
+  if(m.r<.004&&sis<.004) discard;`);
+  d('gl_FragColor=vec4(c,m.r);', 'c=mix(c,uSisR,denizSisi(p,t)*smoothstep(1.,12.,dt));float sa=m.r+(1.-m.r)*sis;gl_FragColor=vec4((m.r*c*(1.-sis)+sis*uSisR)/sa,sa);');
+  return fs;
+}
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
 function havaOrtusuKur(S, hava) {
   const v3 = a => new THREE.Vector3(...a), b = hava.bulut || { esik: [.52, .72], olcek: .0062, ruzgar: [3.2, 1.1] };
@@ -216,9 +249,16 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     uOrta: { value: renk(...hava.derinlik.orta) }, uSigT: { value: renk(...hava.derinlik.sig) }
   };
   if (derinU) { Object.assign(U, derinU); Object.assign(adaU, derinU); }
-  const adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
+  let adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
     // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); resmin kendi turkuazına ikinci kez turkuaz eklenmez (fosforlu olmaz)
     'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt),smoothstep(0.,9.,dt),acikSu),0.);') : ADA_FS;
+  if (hava?.sis) {
+    adaFs = sisShader(adaFs);
+    const sisU = { uSisR: { value: renk(...hava.sis.renk) }, uSisAyar: { value: new THREE.Vector4(hava.sis.guc, hava.sis.tavan, ...hava.sis.ruzgar) }, uSag3: U.uSag2, uYuk3: U.uYuk2, uSisDeniz: { value: hava.sis.deniz } };
+    Object.assign(adaU, sisU); Object.assign(U, sisU);
+    denizMesh.material.fragmentShader = denizMesh.material.fragmentShader.replace('void main(){', DENIZ_SISI + 'void main(){')
+      .replace('// Radyal ufuk', 'col=mix(col,uSisR,denizSisi(p,t));\n  // Radyal ufuk');
+  }
   const grup = new THREE.Group(); S.add(grup);
   const yukleyici = new THREE.TextureLoader();
   let dokular = [], nesil = 0, acik = false;
@@ -241,14 +281,15 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     for (const a of santorini ? [] : adalar) {
       Promise.all([
         doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
-        doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
-      ]).then(([tex, maske]) => {
+        doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }),
+        hava?.sis && doku(a.sis, t => { t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
+      ]).then(([tex, maske, sis]) => {
         if (n !== nesil || !tex || !maske) return;
         const mat = new THREE.ShaderMaterial({
           uniforms: {
             ...adaU, uTex: { value: tex }, uMaske: { value: maske }, uBias: { value: -.3 }, uTexelM: { value: a.texelM },
             uKirp: { value: new THREE.Vector4(...a.kirp) }, uPx: { value: new THREE.Vector2(...a.uPx) },
-            uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }
+            uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }, ...(sis && { uSis: { value: sis } })
           },
           transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: adaFs
         });

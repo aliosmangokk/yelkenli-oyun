@@ -1,6 +1,6 @@
-# Çin haritası — sisli kaya kuleleri (üretim planı)
+# Çin haritası — sisli kaya kuleleri
 
-**Durum (2026-12-26):** plan ve pilot ada hazır, oyuna eklenmedi. Kod `cin` (boşta), 7. durak, geçici ad **Sisli Kuleler**. Japon tarafı sonra ayrı bir harita olacak.
+**Durum (2026-12-26):** 15 ada oyuna eklendi. Kod `cin`, 7. durak, geçici ad **Sisli Kuleler**, liman **Hilal Limanı**. Görev, boss ve ticaret yok. Japon tarafı sonra ayrı bir harita olacak.
 
 ## Hedef
 Kullanıcı: "Gerçekten bunun gibi görünsün oyunumuz." Özellikle sevdikleri: kayalar, yeşillik, binalar, sis, **dağın, doğanın ve suyun rengi**.
@@ -22,7 +22,7 @@ Kullanıcı: "Gerçekten bunun gibi görünsün oyunumuz." Özellikle sevdikleri
 | Sis | en parlak `rgb(186,181,171)`, pilotta `rgb(214,219,214)` | sis rengi |
 | Kaya | ışıkta `rgb(105,107,97)`, uzakta `rgb(87,96,101)` | ada resminde, oyunda boyanmaz |
 
-Yeşil, maviden baskın kalır; Niflheim ve Fırtına Kıyısı'ndan ayıran budur. Son değerler oyundan alınan kareyle fotoğraf yan yana ölçülerek kilitlenir. Işık soldan ve hafif alttan, yumuşak sabah güneşi.
+Yeşil, maviden baskın kalır; Niflheim ve Fırtına Kıyısı'ndan ayıran budur. Oyundaki son değerler `CIN_HAVA` içinde. Yakın suyun doygunluğu fotoğrafta 0,40-0,45; ilk değerlerle oyun 0,31-0,36 ve gri kaldığı için deniz doyuruldu, açık deniz sisi inceltildi (`deniz: .32`). Işık soldan ve hafif alttan, yumuşak sabah güneşi.
 
 ## Sis (haritanın imzası)
 Adalar düz resimdir; üstüne serilen tek örtü tepeleri de kapatır ve derinliği bozar. Yöntem:
@@ -32,12 +32,12 @@ Adalar düz resimdir; üstüne serilen tek örtü tepeleri de kapatır ve derinl
 3. Oyun temiz resmi çizer, bu haritanın gösterdiği yerde yavaş akan sis ekler. Resmin içinde sis yoktur.
 4. Adanın arkasındaki sis, ada düzleminin arkasına ayrı ve küçük bir katmanla konur.
 
-**Pilotta doğrulanan:** iki resim arasında kayma 0 piksel; sis kulelerin arasında ve arkasında kalıyor. **Henüz doğrulanmayan:** oyunun içinde görünüm ve hız (2. aşama).
+**Pilotta doğrulanan:** iki resim arasında kayma 0 piksel; sis kulelerin arasında ve arkasında kalıyor. **Oyunda:** ada sisi `<ad>_s.webp` haritasından, açık denizdeki ince tül `DENIZ_SISI` işlevinden gelir (`camDenizi.js`).
 
 Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yavaş hareket. Hesaplanan ek yük ada başına 512² tek kanallı doku, toplam yaklaşık 5 MB.
 
 ## Adalar
-12 özgün resimden 15 ada. Konumlar taslaktır (x sağ, -z ekranda yukarı); pişirmede kara maskesiyle kesinleşir. Kuleler ekranda yukarı doğru yer kapladığı için dizilirken arkalarına boşluk bırakılır.
+12 özgün resimden 15 ada. Konumlar x sağ, -z ekranda yukarı; güncel hâli `pisir.js` ve `shared/cinYerlesim.js`. Kuleler ekranda yukarı doğru yer kapladığı için dizilirken arkalarına boşluk bırakılır.
 
 | Ada | Yapı | Yer (x, z) | Kara eni (m) |
 |---|---|---|---|

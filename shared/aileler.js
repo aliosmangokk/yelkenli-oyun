@@ -173,7 +173,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   const hid = haritaId || aktifHaritaAl();
   const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
     const dMerkez = Math.hypot(x, z);
@@ -191,6 +191,9 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   }
   if (hid === 'karayip') {
     return { tip: 'acik', ad: 'Fırtına Kıyısı', altAd: 'Korsan Suları · PvP Serbest', renkHex: '#7fc4e8', aile: null, mesafe: Math.hypot(x, z) };
+  }
+  if (hid === 'cin') {
+    return { tip: 'acik', ad: 'Sisli Kuleler', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cam') {
     return { tip: 'acik', ad: 'Niflheim Fiyordu', altAd: 'Petrol Sular · PvP Serbest', renkHex: '#7fe0cf', aile: null, mesafe: Math.hypot(x, z) };

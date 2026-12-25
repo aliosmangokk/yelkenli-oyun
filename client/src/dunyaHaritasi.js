@@ -56,6 +56,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Korsan Limanı', filo: 'Fırtına Filosu (Savunma)',
     boss: '—',
     hikaye: 'Fırtına yeni dindi: ıslak taşta güneş, açıkta gezen bulut gölgeleri. Harap kalenin boğazı, batık gemi mezarlığı, mercan labirenti ve mavi delik.'
+  },
+  {
+    id: 'cin', roma: 'VII. Durak', kisa: 'VII', ad: 'Sisli Kuleler', alt: 'Sabah Sisi & Kule Boğazı',
+    hazir: true, x: 84.0, y: 21.0,
+    liman: 'Hilal Limanı', filo: 'Sis Filosu (Savunma)',
+    boss: '—',
+    hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koydaki liman ve kulelerin arasından kıvrılan Kule Boğazı.'
   }
 ];
 
@@ -73,7 +80,8 @@ const ATLAS_YAYLAR = [
   ['map2', 'map1', 46.5, 52.0],
   ['map1', 'cam', 62.0, 52.0],
   ['cam', 'baharat', 69.0, 41.0],
-  ['baharat', 'karayip', 67.0, 55.0]
+  ['baharat', 'karayip', 67.0, 55.0],
+  ['karayip', 'cin', 87.0, 38.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

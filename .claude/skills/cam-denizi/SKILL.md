@@ -133,6 +133,16 @@ Aynı teknik, fırtına sonrası havası. Ayrıntı: `docs/FIRTINA_KIYISI_HARITA
 - Ada boyunu metreyle değil, resimdeki ev / ağaç ile geminin oranına göre seç.
 - Çarpışmayı Node'da sınarken önce `sunucuKaraKur()` çağır; çağrılmazsa kara hiç yoktur ve sonuç yanlışlıkla temiz çıkar.
 
+## Sisli Kuleler (harita `cin`, 2026-12-26)
+
+Aynı teknik, üstüne sis. Ayrıntı: `docs/CIN_HARITASI.md`.
+
+- Flow'da her ada üç adım: temiz ada → aynı adanın sislisi → kara maskesi. Üçü de aynı kadrajda kalmalı; `denetim/adaHazirla.py` kaymayı ölçer, denizi düzler, sis haritasını iki resmin farkından çıkarır.
+- Yeni ada isterken pilotu referans ver ve "SAME HIGH CAMERA" yaz; yazılmazsa kamera alçalır, ışık ısınır, ada diğerlerine uymaz.
+- Aynı şablondan çıkan kıyılar birbirine benzer: pişiricide `cevir` adayı yatay çevirir, `kaynak` başka adanın resmini küçük boyda yeniden kullanır.
+- Doku yoğunluğu 9,5-11 piksel/birim; üstü bellek sınırını (300 MB) aşar.
+- Deniz sisi suyu grileştirir: rengi kapatmadan önce oyundan kare al, suyun doygunluğunu referans fotoğrafla ölç.
+
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.
