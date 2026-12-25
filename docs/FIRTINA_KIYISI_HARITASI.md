@@ -1,6 +1,6 @@
 # Fırtına Kıyısı — fırtına yeni dinmiş
 
-**Durum (2026-12-25):** oyuna eklendi, kod `karayip`, 6. durak, girişi açık, görevsiz. Deneme: `?harita=karayip` veya `[M]` atlası. Kullanıcı onayı bekliyor; canlıya alma kullanıcının sözüyle.
+**Durum (2026-12-25):** oyuna eklendi, kod `karayip`, 6. durak, girişi açık, görevsiz. Deneme: `?harita=karayip` veya `[M]` atlası. Kullanıcı onayladı, yerel main'de; canlıya alma kullanıcının sözüyle.
 
 ## Hava reçetesi
 Hedef kare: `secenekler/karayip/hedef_kare.jpg` (Flow, Nano Banana, 16:9). İlk (koyu) sürümle karşılaştırma: `secenekler/karayip/hedef_oyun_yan_yana.jpg`. Kullanıcı koyu denizi beğenmedi ("biraz koyu geldi"); deniz bir ton açıldı: `secenekler/karayip/deniz_ve_olcek_once_sonra.jpg`. Sonra "bir tık göz alıyor" dedi; tonlar yumuşatıldı, derinlik geçişi ve imza yamaçlar eklendi: `secenekler/karayip/doga_ve_yamac_once_sonra.jpg`.
