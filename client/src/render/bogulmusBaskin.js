@@ -419,6 +419,98 @@ etiketlerEl.appendChild(oyuncuPlaka);
 const lanetliIzler = filo.map(f => ruhIziSeritKur(S, TONLAR.abis_kabuk.ruhColor, f.boss ? 5.0 : 3.9));
 const izRuhlar = izRuhSiluetleriKur(S, TONLAR.abis_kabuk.ruhColor);
 
+// Ortadaki kaptan gemisinin etrafında yavaşça dönen işlemeli mavi-turkuaz mühür halkası (1024×1024, 1 Draw Call)
+const oyuncuMuhurHalka = (() => {
+  const SZ = 1024, c = document.createElement('canvas'); c.width = c.height = SZ;
+  const g = c.getContext('2d'), cx = SZ / 2, cy = SZ / 2;
+  g.clearRect(0, 0, SZ, SZ);
+  g.strokeStyle = '#d4faff';
+  g.fillStyle = '#d4faff';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Çift ince dış ve iç oyma çemberler
+  const daire = (r, w, a = 1) => {
+    g.save(); g.globalAlpha = a; g.lineWidth = w;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore();
+  };
+  daire(470, 5, 0.92);
+  daire(450, 2.2, 0.65);
+  daire(408, 3.2, 0.85);
+  daire(378, 1.8, 0.52);
+
+  // 16 zarif kıvrımlı filigran/taç yaprak kemeri (amiral plakasıyla aynı oyma dili!)
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.lineWidth = 2.6;
+    g.globalAlpha = 0.88;
+    g.beginPath();
+    g.moveTo(0, -408);
+    g.quadraticCurveTo(32, -432, 46, -450);
+    g.quadraticCurveTo(22, -464, 0, -448);
+    g.quadraticCurveTo(-22, -464, -46, -450);
+    g.quadraticCurveTo(-32, -432, 0, -408);
+    g.stroke();
+
+    // İç küçük elmas mühür noktaları
+    g.beginPath();
+    g.moveTo(0, -398); g.lineTo(6, -391); g.lineTo(0, -384); g.lineTo(-6, -391); g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  // 4 ana ve 4 ara yönde keskin pusula / mızrak ucu süslemeleri
+  for (let i = 0; i < 8; i++) {
+    const ana = i % 2 === 0;
+    const a = (i / 8) * Math.PI * 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.globalAlpha = ana ? 0.96 : 0.72;
+    g.lineWidth = ana ? 3.2 : 2.0;
+    const uc = ana ? -504 : -486;
+    g.beginPath();
+    g.moveTo(0, uc);
+    g.lineTo(ana ? 14 : 9, -466);
+    g.lineTo(0, -454);
+    g.lineTo(ana ? -14 : -9, -466);
+    g.closePath();
+    g.stroke();
+    if (ana) {
+      g.beginPath(); g.arc(0, -472, 4.5, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
+  // İç halka arasında ince noktalı yörünge çizgisi
+  g.save();
+  g.setLineDash([4, 14]);
+  daire(429, 2.2, 0.58);
+  g.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 16;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    color: new THREE.Color(0x38e8ff),
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.22;
+  m.renderOrder = 3;
+  m.visible = false;
+  S.add(m);
+  return { m, mat };
+})();
+
 // 4 Organik Su Yüzeyi Girdap Halkası (y = 0.16 — YALNIZCA çıkış 6..22s ve dalış 33..44s sırasında görünür!)
 const girdapHalkalar = filo.map(f => {
   const mat = new THREE.ShaderMaterial({
@@ -489,6 +581,7 @@ function tonUygula(tonId) {
     f.g.tonUygula(ton.id);
   }
   for (const h of girdapHalkalar) h.mat.uniforms.uRuh.value.setHex(ton.ruhColor);
+  oyuncuMuhurHalka.mat.color.setHex(ton.ruhColor);
   pranga.tonUygula(ton);
   finalSis.tonUygula(ton);
   gulleVfx.tonUygula(ton.ruhColor);
@@ -1087,6 +1180,14 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   // 3) Fırtına Kararma Katmanı + 2 Paralaks Bulut + Işıklar (0 ek ışık, 0 shader yeniden derleme!)
   const k = haritaModu ? kararma : Math.min(kararma, 0.70);
   firtinaGolgeMesh.position.set(oy.x, 0.08, oy.z);
+  const muhurGuc = st(T_CIKIS - 1.2, T_CIKIS + 1.2, T) * (1.0 - st(T_DALIS + 2.5, T_DALIS + 5.5, T));
+  oyuncuMuhurHalka.m.visible = muhurGuc > 0.01;
+  if (oyuncuMuhurHalka.m.visible) {
+    const kilitBoost = 1.0 + 0.35 * st(T_KILIT - 0.1, T_KILIT + 0.4, T) * (1.0 - st(T_DALIS, T_DALIS + 2.0, T));
+    oyuncuMuhurHalka.m.position.set(oy.x, 0.22, oy.z);
+    oyuncuMuhurHalka.m.rotation.z = tGercek * 0.16;
+    oyuncuMuhurHalka.mat.opacity = Math.min(0.88, muhurGuc * 0.62 * kilitBoost);
+  }
   firtinaGolgeU.uT.value = tGercek;
   firtinaGolgeU.uKararma.value = k;
   firtinaGolgeU.uSimsek.value = durum.simsek;
