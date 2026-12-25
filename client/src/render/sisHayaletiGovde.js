@@ -257,10 +257,10 @@ function kur() {
     kicKoy('cam', new THREE.PlaneGeometry(en, boy), m, pm, -.055);
     kicKoy('demir', new THREE.BoxGeometry(.03, boy, .03), m, pm, -.05); kicKoy('demir', new THREE.BoxGeometry(en, .03, .03), m, pm, -.05); }
   // küpeşte kapağı, iç duvar (kasara boyunca pruvaya doğru alçalıp güverteyle birleşir) ve üç küçük fener
-  const KAPAK = 3.4; // buz grisi kapak: kıçın ucu üstten bakınca okunur
-  iki('fildisi', ag(12, 1, (u, v) => { const x = R(XB, KX, u); return [V(x, tepeY(x), yanZ(x, tepeY(x)) + R(.1, -.2, v)), x / 8, v * .3]; }), KAPAK);
+  const KAPAK = x => 1.05 * Math.pow(kicSis(x), 1.5); // kapak da kıç ucuna doğru ağarır: üstten bakınca okunur
+  iki('kusak', ag(12, 1, (u, v) => { const x = R(XB, KX, u); return [V(x, tepeY(x), yanZ(x, tepeY(x)) + R(.1, -.2, v)), x / 8, v * .3]; }), KAPAK);
   iki('borda', ag(12, 1, (u, v) => { const x = R(XB, KX, u), y = R(tepeY(x), YK - .04, v); return [V(x, y, yanZ(x, y) - .2), x / 6, y / 3]; }), .8);
-  ekle('fildisi', ag(96, 1, (u, v) => { const k = kic(u, kicTepe(u), R(.1, -.2, v)); return [k.p, k.s / 8, v * .3]; }), KAPAK);
+  ekle('kusak', ag(96, 1, (u, v) => { const k = kic(u, kicTepe(u), R(.1, -.2, v)); return [k.p, k.s / 8, v * .3]; }), KAPAK);
   ekle('borda', ag(96, 2, (u, v) => { const y = R(kicTepe(u), YK - .04, v), k = kic(u, y, -.2); return [k.p, k.s / 6, y / 3]; }), .8);
   // korkuluk kıçı kesintisiz dolanır; üç dikmenin yerinde fener durur
   { const N = 16, fener = [4, 8, 12], l = []; for (let i = 0; i <= N; i++) { const u = i / N, y = kicTepe(u), F3 = fener.includes(i); l.push(kic(u, y + .52, -.02).p);
@@ -297,7 +297,7 @@ function kur() {
   for (let i = 0; i < 4; i++) {
     const x = ORTA + (i - 1.5) * ARA, y = .68, p = V(x, y, yanZ(x, y) + .2), a = ya(x);
     topMu = true; iki('kit', koy(kalipParca(KIT.lombar), p, a));
-    const boy = 2.1, z1 = p.z + .82;
+    const boy = 2.1, z1 = p.z + .64;
     iki('kit', koy(kalipParca(KIT.top).scale(1.36, 1.36, 1.05).translate(0, 0, -(boy - (z1 - p.z))), p, 0), 1.4); topMu = false;
     uclar.push([x, y, z1]);
   }
