@@ -7,6 +7,7 @@ import {
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
 import { BAHARAT_ADALAR } from '../../shared/baharatYerlesim.js';
+import { MAX_TOP_MENZIL } from '../../shared/atisMekanik.js';
 import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
@@ -120,6 +121,12 @@ let spaceSaldiriAktif = false, otoYaklasimAktif = false;
 const ses = sesKur();
 kkSesBagla(ses);
 const sesG = (x, z) => Math.max(0, Math.min(1, 1.15 - Math.hypot(x - oyuncu.x, z - oyuncu.z) / 160));
+// Top ve direkt barut sesleri azami top menziline kadar tam duyulur, ötesinde yumuşakça sönümlenir
+const sesGTopBarut = (x, z) => {
+  const mes = Math.hypot(x - oyuncu.x, z - oyuncu.z);
+  if (mes <= MAX_TOP_MENZIL) return 1;
+  return Math.max(0, Math.min(1, 1 - (mes - MAX_TOP_MENZIL) / 140));
+};
 const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, ruhAtmosferAyarla, havaIsigiAyarla, gunes, hemi } = sahneKur(document.getElementById('wrap'), { genislik: () => innerWidth, yukseklik: () => innerHeight });
 R.localClippingEnabled = true;
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
@@ -5279,8 +5286,8 @@ function kritikFlasTetikle(uzun = false) {
 }
 
 function npcDirektKritikOynat(d, p, S0) {
-  const g = sesG(d.s.x, d.s.z);
-  const gC = Math.max(0, Math.min(1, 1.2 - Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) / 260)); // cızırtı: daha uzaktan duyulur
+  const g = sesGTopBarut(d.s.x, d.s.z);
+  const gC = g; // barut cızırtısı da azami menzile kadar tam duyulur
   const ilkZincir = !S0 || !S0.kritikZincir;
   if (S0) S0.kritikZincir = true;
   if (ilkZincir) {
@@ -5304,9 +5311,9 @@ function npcDirektKritikOynat(d, p, S0) {
 }
 
 function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
-  const g = sesG(d.s.x, d.s.z);
-  // Barut cızırtısı ince/tiz bir ses: genel mesafe eğrisinde uzakta kayboluyordu; kamera görüş alanı boyunca duyulsun diye daha yumuşak sönümlenir
-  const gC = Math.max(0, Math.min(1, 1.2 - Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) / 260));
+  const g = sesGTopBarut(d.s.x, d.s.z);
+  // Barut cızırtısı da azami menzile kadar tam duyulur
+  const gC = g;
   const bossMu = d.s.tip === 'boss';
   const buyukMu = d.s.tip === 'buyuk';
   const v41Acik = !!grafikAyarAl().kritikV41;
@@ -6209,7 +6216,7 @@ function adim(dt) {
         const simdiSes = performance.now();
         if (!k || simdiSes - (k._sonTopSesMs || 0) >= 240) {
           if (k) k._sonTopSesMs = simdiSes;
-          const v = sesG(B.ox, B.oz);
+          const v = sesGTopBarut(B.ox, B.oz);
           if (v > .02) ses.top(v, true, B.sahip === 'p' && !B.dusmanAtisi);
         }
       }

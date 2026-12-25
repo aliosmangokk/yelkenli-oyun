@@ -45,7 +45,7 @@ export const AYAR = {
   solBekleme: 2.4,          // Q: sol borda bekleme süresi (sn)
   ortaBekleme: 3.3,         // W: ön/pruva salvo bekleme süresi (sn) — ileri ±75° koni
   sagBekleme: 2.4,          // E: sağ borda bekleme süresi (sn)
-  ucusSure: 1.30,           // gülle uçuş süresi (sn) — 2026-12-20: gülle hızı %20 yavaşladı (1.04 / 0.80)
+  ucusSure: 1.28,           // gülle uçuş süresi (sn) — 2026-12-25: 1.30 → 1.28
   oyuncuDirilme: 7, dusmanDirilme: 8,
   azamiHiz: 28.50,          // sabit seyir hızı (oyuncu/PvP; 25.91 → +%10)
   donus: 1.48,              // dönüş hızı çarpanı
