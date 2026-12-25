@@ -262,11 +262,20 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     R.shadowMap.needsUpdate = true;
   });
 
+  const _Y_EKSEN = new THREE.Vector3(0, 1, 0);
+  const _kamYonTmp = new THREE.Vector3();
+  const _kamSagTmp = new THREE.Vector3();
+  const _kamYukTmp = new THREE.Vector3();
+
   // Yaylı Kadife Kamera + +%5 Hız Nefesi (5 sn hareketsizlikte geri zoom) — mantık kameraSinematik.js içinde izole!
-  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0, vx = 0, vz = 0) {
+  function kameraTakip(x, z, hedefGorus, dt, sagKayma = 0, yukariKayma = 0, vx = 0, vz = 0, azimut = 0) {
     const step = Math.min(.05, dt || 1 / 60);
     sonDt = step;
-    const { bak, gorus: yeniGorus } = kamSinematik.guncelle(x, z, hedefGorus, dt, sagKayma, yukariKayma, vx, vz, KAMERA_SAG, KAMERA_YUKARI);
+    const don = azimut !== 0;
+    const yon = don ? _kamYonTmp.copy(KAMERA_YON).applyAxisAngle(_Y_EKSEN, azimut) : KAMERA_YON;
+    const sag = don ? _kamSagTmp.copy(KAMERA_SAG).applyAxisAngle(_Y_EKSEN, azimut) : KAMERA_SAG;
+    const yuk = don ? _kamYukTmp.copy(KAMERA_YUKARI).applyAxisAngle(_Y_EKSEN, azimut) : KAMERA_YUKARI;
+    const { bak, gorus: yeniGorus } = kamSinematik.guncelle(x, z, hedefGorus, dt, sagKayma, yukariKayma, vx, vz, sag, yuk);
     if (Math.abs(yeniGorus - gorus) > .02) {
       gorus = yeniGorus;
       boyutla();
@@ -275,7 +284,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       }
     }
 
-    C.position.copy(bak).addScaledVector(KAMERA_YON, 600); C.lookAt(bak);
+    C.position.copy(bak).addScaledVector(yon, 600); C.lookAt(bak);
     if (sars > 0) {
       sars = Math.max(0, sars - step);
       sarsFaz += step;
@@ -284,8 +293,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       const g = sarsGuc * (gorus / 145) * darbe;
       const ox = (Math.sin(sarsFaz * 42) * .68 + Math.cos(sarsFaz * 67 + 1.3) * .32) * 1.45 * g;
       const oy = (Math.cos(sarsFaz * 37 + .7) * .65 + Math.sin(sarsFaz * 59) * .35) * 1.15 * g;
-      C.position.addScaledVector(KAMERA_SAG, ox);
-      C.position.addScaledVector(KAMERA_YUKARI, oy);
+      C.position.addScaledVector(sag, ox);
+      C.position.addScaledVector(yuk, oy);
       if (sars <= 0) { sarsGuc = 0; sarsSure = .35; }
     }
     // Anlık namlu ışığı sönümlemesi

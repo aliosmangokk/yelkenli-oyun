@@ -1,11 +1,12 @@
 // Boğulmuş Filo baskınının oyun içi ev sahibi: müzik + soprano katedral yankı kuyruğu, kararma perdesiyle doğrudan liman geçişi ve sarmal merkez.
 // Arka planda boşta (requestIdleCallback) parça parça ön-ısıtılır -> baskın başladığı karede 0 ms takılma ve 0 shader derlemesi!
 import * as THREE from 'three';
-import { BOGULMUS_BASKIN, bogulmusKalanSureEtkin } from '../../shared/bogulmus.js';
+import { BOGULMUS_BASKIN } from '../../shared/bogulmus.js';
 
 const MUZIK_URL = '/ses/bogulmus_filo_soundtrack.mp3';
 const MUZIK_SEVIYE = 0.85;
-const ACILIS_SURE = 1.85; // limanda göz açarken kararma perdesinin yumuşak kalkış süresi
+const ACILIS_SURE = 2.25; // limanda göz açarken kararma perdesinin ipeksi kalkış süresi
+const BEKLE_SURE = 2.15;  // limana geçişte tam siyah ekranda sinematik nefes (+1.5 sn uzatıldı)
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const st = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -36,9 +37,35 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
   let o = null; // aktif baskın
   let hazirModul = null;
   let kuyrukMuzik = null; // limana geçtikten sonra kadının sesini ani kesmeden katedral yankısıyla bitiren kuyruk
-  let perdeAcilisT = 0;   // > 0 iken limanda kararma perdesi 1 -> 0 açılır
+  let perdeAcilisT = 0;   // > 0 iken limanda kararma perdesi tam siyah bekler ve 1 -> 0 açılır
   let perdeEl = null;
   let sonPerdeOpak = -1;
+  let altBarGizli = false;
+
+  // Sinematik anlarda (T >= 5.0 sn) alt bar ve oyuncu can barını aşağı kaydırıp gizler; baskın bitince eksiksiz geri getirir.
+  function altBarUygula(gizle) {
+    if (altBarGizli === gizle) return;
+    altBarGizli = gizle;
+    const els = [
+      document.getElementById('alt-bar'),
+      document.getElementById('oyuncu-can-hud'),
+      document.getElementById('buff-serit'),
+    ];
+    for (const el of els) {
+      if (!el) continue;
+      if (gizle) {
+        el.style.transition = 'opacity 0.95s ease, transform 0.95s cubic-bezier(.22,.8,.24,1)';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(-50%) translateY(34px)';
+        el.style.pointerEvents = 'none';
+      } else {
+        el.style.transition = '';
+        el.style.opacity = '';
+        el.style.transform = '';
+        el.style.pointerEvents = '';
+      }
+    }
+  }
 
   function perdeUygula(opak) {
     const op = clamp(opak, 0, 1);
@@ -103,14 +130,14 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
     const a = m.audio;
     const acik = !!ses.acik;
     a.muted = !acik;
-    // 1.25 sn yumuşak giriş + kadının yüksek notası bittikten sonra MP3'ün son 1.3 sn'sinde (49.98..51.28s) pürüzsüz sönüm
-    const kuru = st(0.0, 1.25, tM) * (1.0 - st(42.48, 43.78, tM));
+    // 1.25 sn yumuşak giriş + MP3'ün sonuna kadar temiz soprano akışı ve ardından uzun katedral yankı sönümü
+    const kuru = st(0.0, 1.25, tM) * (1.0 - st(42.20, 43.78, tM));
     if (m.anaGain) {
       a.volume = MUZIK_SEVIYE;
       m.anaGain.gain.value = acik ? kuru : 0;
-      // 38.6 sn+ (MP3 46.1 sn+) kadın soprano solosunda sıcak okyanus/katedral yankısını aç -> ses asla bıçak gibi kesilmez!
-      if (m.agitSendGain) m.agitSendGain.gain.value = acik ? st(38.55, 40.25, tM) * 0.44 : 0;
-      if (m.agitOutGain) m.agitOutGain.gain.value = acik ? (1.0 - st(45.2, 46.5, tM)) : 0;
+      // 38.55 sn+ kadın soprano solosunda ve dalış sonrası boş denizde katedral yankısını aç -> ses asla kesilmez!
+      if (m.agitSendGain) m.agitSendGain.gain.value = acik ? st(38.55, 41.20, tM) * 0.54 : 0;
+      if (m.agitOutGain) m.agitOutGain.gain.value = acik ? (1.0 - st(47.60, 49.50, tM)) : 0;
     } else {
       a.volume = acik ? MUZIK_SEVIYE * kuru : 0;
     }
@@ -188,7 +215,7 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
         const v = oyuncu.hp > 0 ? (oyuncu.v || 0) : 0;
         return { x: oyuncu.x, z: oyuncu.z, h: oyuncu.h, v, turn: oyuncu.turn || 0, vx: Math.cos(oyuncu.h) * v, vz: -Math.sin(oyuncu.h) * v };
       },
-      merkezBul: () => ({ x: b.mx, z: b.mz, vx: 0, vz: 0 }),
+      merkezBul: () => ({ x: oyuncu.x, z: oyuncu.z, vx: 0, vz: 0 }),
       isikUygula(k, simsek) {
         // Sahneye ek ışık eklemeden (0 shader derlemesi!) mevcut güneş + gök ışığıyla eşdeğer soğuk abis aydınlatması
         gunes.intensity = isik.gunes * lerp(1, 0.56, k) + simsek * 2.3;
@@ -232,8 +259,9 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
       perdeAcilisT = 0;
       perdeUygula(0);
     }
-    if (!o) return;
+    if (!o) { altBarUygula(false); return; }
     const b = o; o = null;
+    altBarUygula(false);
     oyuncu.baskinda = false;
     oyuncu.baskinT = 0;
     if (zorlaKes) {
@@ -258,8 +286,9 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
 
   return {
     get aktif() { return !!o; },
-    get kilitli() { return !!o && !o.gecildi && o.T >= BOGULMUS_BASKIN.kilitSn; },
+    get kilitli() { return !!o && !o.gecildi && o.T >= BOGULMUS_BASKIN.durusSn; },
     get T() { return o?.T ?? 0; },
+    get kameraAzimut() { return o?.azimut ?? 0; },
     // 0.0 -> 4.5 sn arasında oyuncuyu adım adım izole Abis Denizi'ne çeker; kararma altında limana geçene dek 1.0 kalır (0 ada pop-in!)
     get abisOran() { return o ? st(0.15, 4.5, o.T) : 0; },
     basla() {
@@ -269,37 +298,46 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
       oyuncu.baskinda = true;
       oyuncu.baskinT = 0;
       oyuncu.yalnizSn = 0;
-      const v0 = Math.max(0, oyuncu.v || 0);
-      const tau0 = bogulmusKalanSureEtkin(0);
-      const mx0 = oyuncu.x + Math.cos(oyuncu.h) * v0 * tau0;
-      const mz0 = oyuncu.z - Math.sin(oyuncu.h) * v0 * tau0;
-      o = { T: 0, muzik: muzikKur(), sahne: null, harita: harita(), gecildi: false, sarsinti: 0, kare: 0, sure: 43.81, mx: mx0, mz: mz0 };
+      o = { T: 0, muzik: muzikKur(), sahne: null, harita: harita(), gecildi: false, sarsinti: 0, kare: 0, sure: 43.81, mx: oyuncu.x, mz: oyuncu.z, azimut: 0 };
       const b = o;
       sahneKur(b).catch(e => { console.error('Boğulmuş Filo yüklenemedi', e); if (o === b) bitir(true); });
     },
     iptal: () => bitir(true),
     batti: limanaGec,
-    kameraGorus(normal) { return o ? lerp(normal, 310 * lerp(1, 1.28, st(29.3, 39.3, o.T)), st(0.6, 5.8, o.T)) : normal; },
+    kameraGorus(normal) {
+      if (!o) return normal;
+      const t = o.T;
+      // 0.6..5.8: geniş açılış (310) -> 6.8..25.5: 360° dönüşle hafif sinematik zoom-in (273, %12 — 4 gemi hep kadrajda!) -> 27.5..39.3: epik zoom-out (397)
+      const acilis = st(0.6, 5.8, t);
+      const yakin = qst(6.8, 25.5, t) * (1 - qst(27.5, 34.5, t));
+      const finalAc = st(29.3, 39.3, t);
+      const hedefGorus = 310 * lerp(1, 0.88, yakin) * lerp(1, 1.28, finalAc);
+      return lerp(normal, hedefGorus, acilis);
+    },
     kare(dt, tGercek, cevrimici) {
-      // Limana geçildikten sonra kararma perdesinin yumuşak kalkışı + soprano yankı kuyruğu
+      // Limana geçildikten sonra kısa tam-karanlık nefesi + kararma perdesinin ipeksi kalkışı
       if (perdeAcilisT > 0) {
         perdeAcilisT += dt;
-        if (perdeAcilisT >= ACILIS_SURE) {
+        const toplam = BEKLE_SURE + ACILIS_SURE;
+        if (perdeAcilisT >= toplam) {
           perdeAcilisT = 0;
           perdeUygula(0);
+        } else if (perdeAcilisT <= BEKLE_SURE) {
+          perdeUygula(1);
         } else {
-          perdeUygula(1.0 - qst(0, ACILIS_SURE, perdeAcilisT));
+          perdeUygula(1.0 - qst(BEKLE_SURE, toplam, perdeAcilisT));
         }
       }
       if (kuyrukMuzik) {
         const km = kuyrukMuzik, ka = km.audio, ofset = BOGULMUS_BASKIN.muzikOfset;
+        km.tSon += dt;
         if (!ka.paused && ka.readyState >= 2 && !ka.ended && ka.currentTime >= ofset) {
-          km.tSon = Math.max(km.tSon, ka.currentTime - ofset);
-        } else {
-          km.tSon += dt;
+          const hedefT = ka.currentTime - ofset;
+          if (Math.abs(hedefT - km.tSon) > 0.25) km.tSon = hedefT;
+          else km.tSon += (hedefT - km.tSon) * Math.min(1, dt * 6);
         }
         muzikSeviyeUygula(km, km.tSon);
-        if (km.tSon >= 46.5) {
+        if (km.tSon >= 49.60) {
           muzikKapat(km);
           kuyrukMuzik = null;
         }
@@ -307,34 +345,29 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
 
       if (!o) return;
       const b = o, a = b.muzik.audio, ofset = BOGULMUS_BASKIN.muzikOfset;
+      b.T += dt;
       if (!a.paused && a.readyState >= 2 && !a.ended && a.currentTime >= ofset - 0.05) {
-        b.T = Math.max(b.T, a.currentTime - ofset);
-      } else {
-        b.T += dt;
+        const hedefT = a.currentTime - ofset;
+        if (Math.abs(hedefT - b.T) > 0.25) b.T = hedefT;
+        else b.T += (hedefT - b.T) * Math.min(1, dt * 6);
       }
       muzikSeviyeUygula(b.muzik, b.T);
       oyuncu.baskinT = b.T;
 
-      // 39.20 -> 42.20 sn arasında soprano ağıdı eşliğinde ekran ipeksi biçimde tam karanlığa gömülür
-      perdeUygula(qst(39.20, 42.20, b.T));
+      // Son gemi ~40.92 sn'de tamamen suyun altına iner; +1.5 sn boş deniz sonrası (42.40 -> 44.40) ekran ipeksi kararır
+      perdeUygula(qst(42.40, 44.40, b.T));
+      // Fırtına çökmeye başlar başlamaz (T >= 2.2 sn) alt bar ve can barı yumuşakça aşağı kayıp kaybolur
+      if (b.T >= 2.2) altBarUygula(true);
 
-      // Analitik durma merkezi takibi: gemiler çıktığında (T >= 3.8) sarmal merkezi hızla kaymaz -> paralel kopya hatası SIFIR!
-      const v = oyuncu.hp > 0 ? Math.max(0, oyuncu.v || 0) : 0;
-      const tau = bogulmusKalanSureEtkin(b.T);
-      const hx = oyuncu.x + Math.cos(oyuncu.h) * v * tau;
-      const hz = oyuncu.z - Math.sin(oyuncu.h) * v * tau;
-      if (b.T < 3.8) {
-        const k = 1 - Math.exp(-3.6 * dt);
-        b.mx += (hx - b.mx) * k;
-        b.mz += (hz - b.mz) * k;
-      } else {
-        const dx = hx - b.mx, dz = hz - b.mz;
-        const d = Math.hypot(dx, dz);
-        if (d > 0.01) {
-          const adim = Math.min(d * (1 - Math.exp(-1.6 * dt)), 2.4 * dt);
-          b.mx += (dx / d) * adim;
-          b.mz += (dz / d) * adim;
-        }
+      // Önizlemedeki sinematik yavaş 360° kamera dönüşü: gemiler çıkarken başlar, soprano finalinde yumuşakça durur
+      const otoHiz = 0.105 * qst(4.4, 7.8, b.T) * (1.0 - qst(38.0, 43.0, b.T));
+      b.azimut += dt * otoHiz;
+
+      // 4 girdap halkası ve 4 gemi her zaman oyuncunun tam ortasında kalır (tahmin/gecikme yok!).
+      // durusSn (5.20 sn)'de oyuncu zaten sabitlenir; çıkış sonrası merkez o noktada çakılı kalır.
+      if (b.T < BOGULMUS_BASKIN.cikisSn) {
+        b.mx = oyuncu.x;
+        b.mz = oyuncu.z;
       }
 
       const disOlum = !b.gecildi && b.T < BOGULMUS_BASKIN.kilitSn && oyuncu.hp <= 0;

@@ -555,6 +555,7 @@ declare module "*shared/bogulmus.js" {
   export const BOGULMUS_BASKIN: {
     yalnizSn: number;
     gorusM: number;
+    durusSn: number;
     cikisSn: number;
     zincirSn: number;
     kilitSn: number;

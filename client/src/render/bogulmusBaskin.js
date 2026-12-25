@@ -66,10 +66,10 @@ export { TONLAR, MUZIK_OFSET, TOPLAM_SURE, T_CIKIS, T_ZINCIR, T_KILIT, T_HASAT, 
 // • Oyuncunun anlık yönüne (oyuncu.h) yapışık bağ YOK -> oyuncu dönünce paralel kopya gibi dönmezler!
 // • Çıkışta hızlı atılımla (1.42x) suyu yarıp ~4.2 sn'de pürüzsüzce -%20 ağır avcı hızına (~13.5–15.2 m/sn) otururlar; prangada aniden yavaşlamazlar!
 const FILO_DUZEN = [
-  { ad: 'Abis Laneti', alt: 'Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.42, aci0: -Math.PI * 0.25, rBas: 122, rOrbit: 102, rDalga: 7.5, rFrek: 0.22, omega: 0.132, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.0,  rFaz: 0.3 },
-  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.25, rBas: 122, rOrbit:  92, rDalga: 6.5, rFrek: 0.30, omega: 0.160, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.20, rFaz: 1.8 },
-  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.75, rBas: 122, rOrbit: 106, rDalga: 7.2, rFrek: 0.25, omega: 0.142, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.40, rFaz: 3.4 },
-  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0: -Math.PI * 0.75, rBas: 122, rOrbit:  96, rDalga: 7.8, rFrek: 0.34, omega: 0.152, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.60, rFaz: 5.0 }
+  { ad: 'Abis Laneti', alt: 'Dominus Abyssi', tipKod: 'hukumdar', boss: true,  olcek: 1.42, aci0: -Math.PI * 0.25, rBas: 142, rOrbit: 122, rDalga: 7.5, rFrek: 0.22, omega: 0.132, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.0,  rFaz: 0.3 },
+  { ad: 'Lanetli Muhafız', alt: 'Kuzey Prangası',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.25, rBas: 142, rOrbit: 112, rDalga: 6.5, rFrek: 0.30, omega: 0.160, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.20, rFaz: 1.8 },
+  { ad: 'Lanetli Muhafız', alt: 'Güney Kefeni',          tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0:  Math.PI * 0.75, rBas: 142, rOrbit: 126, rDalga: 7.2, rFrek: 0.25, omega: 0.142, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.40, rFaz: 3.4 },
+  { ad: 'Lanetli Muhafız', alt: 'Abis İnfazcısı',        tipKod: 'muhafiz',  boss: false, olcek: 1.22, aci0: -Math.PI * 0.75, rBas: 142, rOrbit: 116, rDalga: 7.8, rFrek: 0.34, omega: 0.152, elipsX: 1.0, elipsZ: 1.0, cikisGecikme: 0.60, rFaz: 5.0 }
 ];
 
 const wrapAci = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -621,6 +621,144 @@ const oyuncuMuhurHalka = (() => {
   return { m, mat };
 })();
 
+// Dış sinematik işlemeli Abis çemberi (~118 m yarıçap: oyuncunun eski düz menzil halkasının yerine!)
+const disMuhurHalka = (() => {
+  const SZ = 1024, c = document.createElement('canvas'); c.width = c.height = SZ;
+  const g = c.getContext('2d'), cx = SZ / 2, cy = SZ / 2;
+  g.clearRect(0, 0, SZ, SZ);
+  g.strokeStyle = '#d4faff';
+  g.fillStyle = '#d4faff';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  const daire = (r, w, a = 1) => {
+    g.save(); g.globalAlpha = a; g.lineWidth = w;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore();
+  };
+  // Zarif ince dış ve iç oyma çemberler
+  daire(474, 2.6, 0.84);
+  daire(458, 1.4, 0.52);
+  daire(438, 1.9, 0.68);
+  daire(406, 1.3, 0.46);
+
+  // İnce kesikli yörünge hattı (gemilerin tam üzerinden süzüldüğü ana kuşak ~119.9 m)
+  g.save();
+  g.setLineDash([9, 14]);
+  daire(448, 2.0, 0.72);
+  g.setLineDash([3, 14]);
+  daire(422, 1.2, 0.42);
+  g.restore();
+
+  // 16 zarif kıvrımlı abis taç kemeri (ince, asil oyma)
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.lineWidth = 1.6;
+    g.globalAlpha = 0.62;
+    g.beginPath();
+    g.moveTo(0, -406);
+    g.quadraticCurveTo(28, -424, 42, -438);
+    g.quadraticCurveTo(20, -454, 0, -440);
+    g.quadraticCurveTo(-20, -454, -42, -438);
+    g.quadraticCurveTo(-28, -424, 0, -406);
+    g.stroke();
+
+    // Kılçık/abis zıpkın dişi (iç halkada zarif sivri nokta)
+    g.globalAlpha = 0.54;
+    g.beginPath();
+    g.moveTo(0, -404);
+    g.lineTo(4.5, -394);
+    g.lineTo(0, -385);
+    g.lineTo(-4.5, -394);
+    g.closePath();
+    g.stroke();
+    g.restore();
+  }
+
+  // 32 ince pusula/rünik derece çentiği
+  for (let i = 0; i < 32; i++) {
+    const ana = i % 4 === 0;
+    const orta = i % 2 === 0;
+    const a = (i / 32) * Math.PI * 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.globalAlpha = ana ? 0.90 : orta ? 0.56 : 0.34;
+    g.lineWidth = ana ? 2.4 : 1.2;
+    g.beginPath();
+    g.moveTo(0, ana ? -490 : -478);
+    g.lineTo(0, ana ? -442 : orta ? -456 : -462);
+    g.stroke();
+    g.restore();
+  }
+
+  // 8 narin pusula elması + 4 ana yönde zıpkın/trident uç & abis rün kemeri
+  for (let i = 0; i < 8; i++) {
+    const ana = i % 2 === 0;
+    const a = (i / 8) * Math.PI * 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.globalAlpha = ana ? 0.92 : 0.62;
+    g.lineWidth = ana ? 2.1 : 1.4;
+    const uc = ana ? -508 : -492;
+    g.beginPath();
+    g.moveTo(0, uc);
+    g.lineTo(ana ? 10 : 6, -474);
+    g.lineTo(0, -456);
+    g.lineTo(ana ? -10 : -6, -474);
+    g.closePath();
+    g.stroke();
+    if (ana) {
+      g.beginPath();
+      g.arc(0, -474, 3.0, 0, Math.PI * 2);
+      g.fill();
+      // Yan iki küçük trident boynuzu
+      g.globalAlpha = 0.72;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(-16, -472); g.quadraticCurveTo(-24, -482, -18, -492);
+      g.moveTo(16, -472); g.quadraticCurveTo(24, -482, 18, -492);
+      g.stroke();
+      // İç rünik yay
+      g.globalAlpha = 0.50;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(0, 0, 396, -Math.PI * 0.5 - 0.22, -Math.PI * 0.5 + 0.22);
+      g.stroke();
+      g.beginPath();
+      g.arc(0, -422, 4.5, 0, Math.PI * 2);
+      g.stroke();
+    } else {
+      g.beginPath();
+      g.arc(0, -474, 1.9, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 16;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    color: new THREE.Color(0x38e8ff),
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(274, 274), mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.18;
+  m.renderOrder = 2;
+  m.visible = false;
+  S.add(m);
+  return { m, mat };
+})();
+
 // 4 Organik Su Yüzeyi Girdap Halkası (y = 0.16 — YALNIZCA çıkış 6..22s ve dalış 33..44s sırasında görünür!)
 const girdapHalkalar = filo.map(f => {
   const mat = new THREE.ShaderMaterial({
@@ -692,6 +830,7 @@ function tonUygula(tonId) {
   }
   for (const h of girdapHalkalar) h.mat.uniforms.uRuh.value.setHex(ton.ruhColor);
   oyuncuMuhurHalka.mat.color.setHex(ton.ruhColor);
+  disMuhurHalka.mat.color.setHex(ton.ruhColor);
   pranga.tonUygula(ton);
   finalSis.tonUygula(ton);
   gulleVfx.tonUygula(ton.ruhColor);
@@ -827,7 +966,7 @@ function bordaNamluAtesle(f, oy) {
   // Top geri tepme sarsıntısı (ateşlenen bordanın aksi yönüne yatış!)
   f.s.recoilRollV += (sagDot >= 0 ? -0.68 : 0.68) * (f.boss ? 1.1 : 0.92);
   f.s.recoilPitchV += (Math.random() - 0.5) * 0.14;
-  if (sesAcik) oyunSes.top(Math.max(0, Math.min(1, 1.15 - dist / 160)), true); // main.js sesG ile aynı uzaklık eğrisi
+  if (sesAcik) oyunSes.top(Math.max(0.55, Math.min(1, 1.20 - dist / 190)), true, true); // oncelik=true: barutlu namlu sesi asla yutulmaz
 
   f.g.kok.updateMatrixWorld(true);
   const adet = Math.min(3, toplar.length);
@@ -1379,6 +1518,15 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     oyuncuMuhurHalka.m.rotation.z = tGercek * 0.16;
     oyuncuMuhurHalka.mat.opacity = Math.min(0.88, muhurGuc * 0.62 * kilitBoost);
   }
+  // Dış hafif işlemeli sinematik Abis çemberi: yavaşça ters döner, nefes alır, düz menzil halkasının yerini doldurur
+  const disGuc = st(2.2, 5.5, T) * (1.0 - st(35.0, 42.2, T));
+  disMuhurHalka.m.visible = disGuc > 0.01;
+  if (disMuhurHalka.m.visible) {
+    const disNefes = 0.88 + 0.12 * Math.sin(tGercek * 1.15);
+    disMuhurHalka.m.position.set(oy.x, 0.18, oy.z);
+    disMuhurHalka.m.rotation.z = -tGercek * 0.042;
+    disMuhurHalka.mat.opacity = disGuc * 0.38 * disNefes;
+  }
   firtinaGolgeU.uT.value = tGercek;
   firtinaGolgeU.uKararma.value = k;
   firtinaGolgeU.uSimsek.value = durum.simsek;
@@ -1391,10 +1539,10 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
 
   isikUygula(k, durum.simsek);
 
-  // 4) Eğik 3D Yağmur & Su Damlası Halkaları
+  // 4) Eğik 3D Yağmur & Su Damlası Halkaları (tGercek: audio.currentTime adımlarından bağımsız ipeksi 60/120 FPS!)
   yagmurMat.opacity = yagmurGuc * 0.34;
   if (yagmurGuc > 0.01) {
-    const tY = durum.zaman;
+    const tY = tGercek;
     for (let i = 0; i < YAGMUR_MAX; i++) {
       const i3 = i * 3, i6 = i * 6;
       const y = ((yagmurBaz[i3 + 1] - tY * yagmurHiz[i]) % 175 + 175) % 175 + 2;
@@ -1409,7 +1557,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
   if (yagmurGuc > 0.01) {
     for (let i = 0; i < DAMLA_N; i++) {
       const d = damlalar[i];
-      const u = (d.t + T * d.hiz) % 1.0;
+      const u = (d.t + tGercek * d.hiz) % 1.0;
       const r = (0.2 + u * d.rMax) * (1 - u * 0.15);
       _dp.set(oy.x + d.rx, 0.22, oy.z + d.rz);
       _ds.set(r, 1, r);
@@ -1516,8 +1664,8 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.vz = fp.vz;
     const { x: gx, z: gz, tCikis, tDalis } = fp;
 
-    // Organik girdap halkaları YALNIZCA çıkış (2.5..12.4s) ve dalış (33.3..42.5s) pencerelerinde!
-    const gOn = st(2.5 + i * 0.32, T_CIKIS, T) * (1.0 - st(T_CIKIS + 3.2, T_CIKIS + 6.2, T));
+    // Organik girdap halkaları YALNIZCA çıkış (2.5..13.2s) ve dalış (33.3..42.5s) pencerelerinde!
+    const gOn = st(2.5 + i * 0.32, T_CIKIS, T) * (1.0 - st(T_CIKIS + 4.0, T_CIKIS + 7.0, T));
     const gDalis = st(T_DALIS - 1.2, T_DALIS + 1.8, T) * (1.0 - st(39.7, 42.5, T));
     const gGuc = clamp(Math.max(gOn, gDalis), 0, 1);
 
@@ -1539,12 +1687,12 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
     f.s.turn = fp.turn;
     const h0 = gemiPoz(f.g.kok, f.s, tGercek, false, dt);
 
-    // Su altı yırtıcı çıkış (2.8s) ve abis dalışı (6.0s): C² quintic ofset — yüzeye ulaşırken SIFIR sıçrama!
+    // Su altı dengeli sinematik çıkış (3.6s) ve abis dalışı (6.0s): C² quintic ofset — yüzeye ulaşırken SIFIR sıçrama!
     let cikisY = 0, cikisPitch = 0, gorunur = false;
     if (tCikis >= 0 && tDalis < 6.0) {
       gorunur = true;
-      if (tCikis < 2.8) {
-        const u = clamp(tCikis / 2.8);
+      if (tCikis < 3.6) {
+        const u = clamp(tCikis / 3.6);
         const e = qst(0, 1, u);
         const kabarma = Math.sin(u * Math.PI) * (1 - e) * 2.2;
         cikisY = lerp(-28.0, 0.0, e) + kabarma;
@@ -1779,6 +1927,7 @@ function sekansUygula(T, dt, tGercek, anlik = false, g = {}) {
         abisSok.patlat(oy.x, oy.z, 3.8, 22.0, 0.90, ton.ruhColor, 1.25);
         abisSok.patlat(oy.x, oy.z, 2.4, 14.5, 0.62, 0xd4fcff, 0.92);
         gulleVurusPatlamasi(oy.x, oy.z, a.gemiIdx === 0);
+        if (sesAcik) oyunSes.isabet(1.0, true); // barutlu, ahşap kıymıklı ve cızırtılı gerçek vuruş sesi
         darbeSesiCal();
       }
       if (anlik && u > 1.0 && u < 1.55) {

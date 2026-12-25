@@ -3787,7 +3787,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     if (s.hp <= 0) { s.baskinda = false; return; }
     s.baskinT += dt;
-    if (s.baskinT >= BOGULMUS_BASKIN.kilitSn) { oy.hedef = null; s.v = 0; }
+    if (s.baskinT >= BOGULMUS_BASKIN.durusSn) { oy.hedef = null; s.v = 0; }
     if (s.baskinT >= BOGULMUS_BASKIN.bitisSn) {
       s.baskinda = false;
       s.baskinT = 0;

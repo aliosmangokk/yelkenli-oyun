@@ -5991,14 +5991,14 @@ function adim(dt) {
   const hizOran = oyuncu.hp > 0 ? Math.min(1, Math.abs(oyuncu.v || 0) / AYAR.azamiHiz) : 0;
   if (fr % 6 === 0) ses.ortamGuncelle(hizOran);
   if (oyuncu.hp > 0 && oyuncu.v > 2.2) ses.gemiGicirti(hizOran, Math.abs(oyuncu.donusHizi || 0));
-  oyuncuG.halka.visible = oyuncu.hp > 0;
-  oyuncuG.can.s.visible = oyuncu.hp > 0 && !env.acik && !tersane.acik && !limanPanel.acik;
+  oyuncuG.halka.visible = oyuncu.hp > 0 && !bogulmus.aktif;
+  oyuncuG.can.s.visible = oyuncu.hp > 0 && !bogulmus.aktif && !env.acik && !tersane.acik && !limanPanel.acik;
   oyuncuG.halka.position.set(oyuncu.x, h0 + .75, oyuncu.z);
   canBariOturt(oyuncuG.can, oyuncu.x, h0, oyuncu.z, 17.5 * (oyuncu.gemiOlcek || 1) * (oyuncu.gemiArmaYuk || 1));
   oyuncuG.can.araniyorAyarla?.(kanunsuzAktifMi());
   oyuncuG.can.guncelle(oyuncu.hp / (oyuncu.maxHp || 100), dt, { kalkanOran: oyuncu.sh / AYAR.kalkanSure, tamirAktif: oyuncu.tamir > 0 || oyuncu.limanTamir, t: T });
   if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt, .4); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
-  isaret.hedefGoster(hedef, T, oyuncu.hp > 0 ? oyuncu : null);
+  isaret.hedefGoster(bogulmus.aktif ? null : hedef, T, (oyuncu.hp > 0 && !bogulmus.aktif) ? oyuncu : null);
 
   // Ana limana (havuz veya ana ada kıyısı) yaklaşınca gemiyi durdurup Liman & Demirci ekranını otomatik aç
   if (oyuncu.limanKilitli && T - limanKilitUyariT > 1) {
@@ -6051,7 +6051,7 @@ function adim(dt) {
   } else if (isaretP && Math.hypot(isaretP.x - oyuncu.x, isaretP.z - oyuncu.z) > AYAR.kilitMenzil) {
     isaretP = null;
   }
-  const aktifIsaret = isaretDusman ? isaretDusman.s : isaretP;
+  const aktifIsaret = bogulmus.aktif ? null : (isaretDusman ? isaretDusman.s : isaretP);
   if (aktifIsaret && oyuncu.hp > 0) {
     const yan = bordaYonu(oyuncu, aktifIsaret.x, aktifIsaret.z);
     const bMenzil = v2SpaceAktifMi()
@@ -6730,13 +6730,12 @@ function adim(dt) {
     }
   }
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
-  const kamVx = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
-  const kamVz = (!env.acik && !tersane.acik && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
+  const kamVx = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
+  const kamVz = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
   const binmeYakin = binmeAni ? 1 - .5 * binmeAni.guncelle(dt) : 1;
-  kameraTakip(oyuncu.x, oyuncu.z, bogulmus.kameraGorus(yakinlik * kameraCarpani() * binmeYakin), dt, 0, 0, kamVx, kamVz);
+  kameraTakip(oyuncu.x, oyuncu.z, bogulmus.kameraGorus(yakinlik * kameraCarpani() * binmeYakin), dt, 0, 0, kamVx, kamVz, bogulmus.kameraAzimut);
   bogulmus.kare(dt, T, !!ag?.bagli);
-  if (bogulmus.T > 30.5) { oyuncuG.halka.visible = false; oyuncuG.can.s.visible = false; }
   const _ptHud0 = performance.now();
   _pDunyaMs = _ptHud0 - _ptDun0;
   buzEtki(oyuncu);
