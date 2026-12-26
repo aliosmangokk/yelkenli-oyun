@@ -13,23 +13,6 @@ import { grafikAyarAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil
 export const ADA_GORSEL = haritaBul('map3').adaGorsel;
 // Santorini kıyı dalgasının renkleri; deniz değişince (main.js) güncellenir
 export const ADA_KIYI = { uKenar: { value: new THREE.Vector3(0.135, 0.49, 0.545) }, uEtek: { value: new THREE.Vector3(0.115, 0.52, 0.51) } };
-// Kuru kara ızgarasından kıyıya uzaklık dokusu (maske pikseli × 8); tek piksellik benekler sayılmaz
-function mesafeDokusu(kara, w, h) {
-  const d = new Float32Array(w * h), px = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let n = 0;
-    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) n += kara[Math.min(h - 1, Math.max(0, y + v)) * w + Math.min(w - 1, Math.max(0, x + u))] || 0;
-    d[y * w + x] = n >= 5 ? 0 : 1e4;
-  }
-  const bak = (x, y, ek, i) => { if (x >= 0 && y >= 0 && x < w && y < h) d[i] = Math.min(d[i], d[y * w + x] + ek); };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; bak(x - 1, y, 1, i); bak(x, y - 1, 1, i); bak(x - 1, y - 1, 1.414, i); bak(x + 1, y - 1, 1.414, i); }
-  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; bak(x + 1, y, 1, i); bak(x, y + 1, 1, i); bak(x + 1, y + 1, 1.414, i); bak(x - 1, y + 1, 1.414, i); }
-  for (let i = 0; i < px.length; i++) px[i] = Math.min(255, Math.round(d[i] * 8));
-  const t = new THREE.DataTexture(px, w, h, THREE.RedFormat);
-  t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
-  return t;
-}
-
 export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
   let aktifHaritaId = gecerliHaritaId(ilkHaritaId);
   let haritaCfg = haritaBul(aktifHaritaId);
@@ -163,37 +146,28 @@ void main(){
     ca *= 1.0 - disSu * (1.0 - on) * yariSaydam * max(suKarakter, beyazKopuk) * 0.92;
     ca *= 1.0 - smoothstep(5.0, 13.0, dm) * yariSaydam;
     ca *= mix(1.0, kenarFade, yariSaydam);
-    // 3) Kıyı canlılığı, yalnız ön kıyıda: kayaya yapışıp nefes alan köpük + tek sakin dalga
-    float kopuk = 0.0, kabar = 0.0;
-    if (dm > 0.15 && dm < 9.0 && on > 0.0) {
-      float dUst = (texture2D(uMesafe, vUv + ust * 3.0).r + texture2D(uMesafe, vUv + ust * 7.0).r) * 15.9375 * uMesafeM;
-      float onK = smoothstep(0.1, 3.2, dm - dUst);                           // yumuşak ön kıyı: dikey dilim bırakmaz
-      float sahil = vnT(vW * 0.045);
-      vec2 kvr = vec2(vnT(vW * 0.21 + vec2(t * 0.06, 0.0)), vnT(vW * 0.21 + vec2(5.2, -t * 0.05)));
-      vec2 lp = vW * 0.7 + kvr * 2.0;
-      float kopN = vnT(lp * 1.5 - vec2(t * 0.04, 0.0)) * 0.6 + vnT(lp * 3.7 + vec2(0.0, t * 0.06)) * 0.4;
-      float kivrim = dm + (vnT(vW * 0.17 + vec2(t * 0.04, 0.0)) - 0.5) * 1.8;
-      float nefes = 0.5 + 0.5 * sin(t * 0.85 + sahil * 14.0);
-      float yapis = (1.0 - smoothstep(0.4, 1.3 + 1.2 * nefes, kivrim)) * smoothstep(0.30, 0.68, kopN);
-      float faz = t * 0.13 + sahil * 1.6; float x = fract(faz);
-      float cephe = mix(6.5, 0.7, smoothstep(0.0, 0.78, x));
-      float guc = smoothstep(0.05, 0.45, x) * (1.0 - smoothstep(0.70, 1.0, x));
-      float parca = smoothstep(0.30, 0.66, vnT(vW * 0.12 + vec2(t * 0.03, 0.0)));
-      float d = kivrim - cephe;
-      float tepe = smoothstep(-0.8, 0.0, d) * (1.0 - smoothstep(0.0, 1.2, d));
-      float iz = smoothstep(0.0, 0.9, d) * (1.0 - smoothstep(1.0, 3.2, d)) * smoothstep(0.46, 0.70, kopN);
-      float bant = onK * kenarFade * smoothstep(0.15, 0.7, dm) * (1.0 - smoothstep(6.0, 9.0, dm));
-      float karaUstu = 1.0 - smoothstep(0.75, 0.95, c.a) * (1.0 - suKarakter) * (1.0 - beyazKopuk);
-      kopuk = clamp(yapis * 0.85 + (tepe * (0.3 + 0.7 * kopN) + iz * 0.45) * guc * parca * 0.8, 0.0, 1.0) * bant * karaUstu;
-      kabar = smoothstep(-2.4, -0.7, d) * (1.0 - smoothstep(-0.7, 0.0, d)) * guc * parca * bant * karaUstu;
+    // 3) Kıyıya gelip çekilen dantel köpük: Niflheim'daki dalganın aynısı (camDenizi.js ADA_FS), yalnız bize bakan kıyıda
+    float kopuk = 0.0;
+    if (dm > 0.0 && dm < 10.0 && on > 0.0) {
+      float yuz = smoothstep(0.15, 0.7, (dm - texture2D(uMesafe, vUv + ust * 1.5).r * 31.875 * uMesafeM) / 1.5); // 1 = kara ekranda yukarıda
+      float karaUstu = smoothstep(0.0, 0.3, dm); // kayanın üstüne taşmaz
+      float faz = t * 0.19 + vnT(vW * 0.045) * 1.8;                         // kıyı boyunca kayar: her yerde aynı anda vurmaz
+      float x = fract(faz);
+      float cephe = x < 0.65 ? mix(7.5, 0.4, pow(x / 0.65, 1.3)) : mix(0.4, 3.0, (x - 0.65) / 0.35); // gelir, çekilir
+      float guc = smoothstep(0.0, 0.22, x) * (1.0 - smoothstep(0.7, 1.0, x));
+      float b = dm + (vnT(vW * 0.21 + vec2(t * 0.05, 0.0)) - 0.5) * 2.0;
+      float dantel = 1.0 - smoothstep(0.0, 0.22, abs(vnT(vW * 0.55 + vec2(t * 0.09, t * 0.05)) - vnT(vW * 0.68 - vec2(t * 0.07, -t * 0.04) + 5.0)));
+      float parca = smoothstep(0.22, 0.6, vnT(vW * 0.16 + vec2(t * 0.04, -t * 0.03) + 9.0));  // yay kesik kesik
+      float tepe = (1.0 - smoothstep(0.0, 1.05, abs(b - cephe) / 1.25)) * (0.45 + 0.55 * dantel) * parca * (1.0 - 0.35 * smoothstep(2.5, 7.5, cephe));
+      float iz = smoothstep(cephe, cephe + 0.4, b) * (1.0 - smoothstep(cephe + 0.4, cephe + 2.8, b)) * dantel;
+      float dip = (1.0 - smoothstep(0.2, 1.8, b)) * dantel * (0.6 + 0.4 * sin(faz * 6.283 + 2.0));  // kaya dibinde çalkantı
+      kopuk = clamp((tepe * 1.15 + iz * 0.75) * guc + dip * 0.75, 0.0, 1.0) * yuz * karaUstu * kenarFade;
     }
     // alttan üste: etek → ada resmi → köpük
     vec3 rgb = eRenk; float A = ca + eA * (1.0 - ca);
     rgb = mix(rgb, col, ca / max(A, 1e-4));
-    // katmanlar: camsı kabarma → köpük
-    float k3 = kabar * 0.16;   float A4 = k3 + A * (1.0 - k3); rgb = mix(rgb, uEtek * 1.3, k3 / max(A4, 1e-4));
-    float k4 = kopuk * 0.70;   float A2 = k4 + A4 * (1.0 - k4);
-    rgb = mix(rgb, mix(vec3(0.62, 0.80, 0.83), vec3(0.88, 0.95, 0.96), kopuk), k4 / max(A2, 1e-4));
+    float k4 = kopuk * 0.86;   float A2 = k4 + A * (1.0 - k4);
+    rgb = mix(rgb, vec3(0.82, 0.92, 0.92), k4 / max(A2, 1e-4));
     if (A2 < 0.004) discard;
     gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), A2 * uAbis);
     return;
@@ -271,7 +245,7 @@ void main(){
     adaRaf = 0;
     const is = adaKuyruk.shift();
     if (is && is.nesil === yuklemeNesil) {
-      const { i, ayna, M, gecitler, url } = is;
+      const { i, ayna, M, gecitler, url, mesafe } = is;
       const mMesh = adalar[i], ud = mMesh.userData;
       let kayit = urlDokuCache.get(url);
       if (!kayit) {
@@ -296,14 +270,14 @@ void main(){
         kiyi.flipY = true;
         kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
         kiyi.needsUpdate = true;
-        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: aktifHaritaId === 'map3' ? mesafeDokusu(M.kara, M.kw, M.kh) : null };
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe };
         urlDokuCache.set(url, kayit);
       }
       mMesh.material.uniforms.uTex.value = kayit.tex;
       if (kayit.mesafe) {
         const U = mMesh.material.uniforms;
         U.uMesafe.value = ud.mesafeTex = kayit.mesafe;
-        U.uMesafeM.value = ud.genislik / M.kw;
+        U.uMesafeM.value = 0.5; // dosyada gri değer = metre × 16
         U.uUvM.value.set(1 / ud.genislik, 1 / (ud.genislik * ud.oran));
       }
       ud.hazir = true;
@@ -314,6 +288,7 @@ void main(){
       karaYenile(aktifHaritaId);
     } else if (is) {
       is.M?.img?.close?.();
+      is.mesafe?.dispose();
     }
     if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
   }
@@ -357,9 +332,12 @@ void main(){
     adaMaxBoyutAyarla(R?.capabilities?.maxTextureSize || 4096);
     haritaCfg.adalar.forEach(([x, z], i) => {
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
-      adaYukle(a.url, !!a.karli).then(M => {
-        if (nesil !== yuklemeNesil) { M?.img?.close?.(); return; }
-        const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null, url: a.url };
+      // Santorini: kıyıya uzaklık hazır dosyadan gelir (cam-denizi/denetim/santoriniKiyi.py); gelmezse ada köpüksüz çizilir
+      const kiyiUrl = aktifHaritaId === 'map3' ? a.url.replace('/map3/', '/map3/kiyi/').replace('.webp', '.png') : null;
+      const kiyiYukle = kiyiUrl && ustTexYukleyici.loadAsync(kiyiUrl).then(t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }, () => null);
+      Promise.all([adaYukle(a.url, !!a.karli), kiyiYukle]).then(([M, mesafe]) => {
+        if (nesil !== yuklemeNesil) { M?.img?.close?.(); mesafe?.dispose(); return; }
+        const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null, url: a.url, mesafe };
         if (i === 0) adaKuyruk.unshift(oge);
         else adaKuyruk.push(oge);
         if (!adaRaf) adaRaf = requestAnimationFrame(adaKuyrukIsle);
