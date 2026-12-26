@@ -62,7 +62,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     // Derin turkuaz / buz-lacivert deniz + kenarda koyulaşan vinyet
     const bg = sg.createRadialGradient(W / 2, H / 2, 10 * K, W / 2, H / 2, W * .72);
     if (aktifHaritaId === 'map2') {
-      bg.addColorStop(0, '#185b70'); bg.addColorStop(.7, '#0d3849'); bg.addColorStop(1, '#071f2a');
+      bg.addColorStop(0, '#24566d'); bg.addColorStop(.7, '#1a4256'); bg.addColorStop(1, '#0e2735');
     } else if (aktifHaritaId === 'map3') {
       bg.addColorStop(0, '#26728c'); bg.addColorStop(.7, '#164d62'); bg.addColorStop(1, '#0c2c3a');
     } else if (aktifHaritaId === 'cam') {

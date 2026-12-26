@@ -41,8 +41,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm2_kuzey_kanal',
       ad: 'Buzul Kuzey Kanalı',
-      x1: -185, z1: -185,
-      x2: 215, z2: -145,
+      x1: -190, z1: -240,
+      x2: 300, z2: -215,
       yaricap: 48,
       ileriYuzde: 16,
       tersYuzde: -10
@@ -50,8 +50,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm2_fiyort_merkez',
       ad: 'Fiyort Merkez Akıntısı',
-      x1: 245, z1: 65,
-      x2: -195, z2: 155,
+      x1: 540, z1: -50,
+      x2: 40, z2: -5,
       yaricap: 52,
       ileriYuzde: 16,
       tersYuzde: -10
@@ -59,8 +59,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm2_guney_gecit',
       ad: 'Güney Geçidi Akıntısı',
-      x1: -145, z1: 420,
-      x2: 170, z2: 430,
+      x1: -220, z1: 730,
+      x2: 230, z2: 735,
       yaricap: 48,
       ileriYuzde: 15,
       tersYuzde: -10
@@ -196,25 +196,25 @@ export const SISE_BILMECELER = [
   {
     id: 'm2_fener', harita: 'map2', ad: 'Karlı Fenerin Emaneti',
     bilmece: 'Batıdaki karlı kale fenerinin doğu ışığı suya vurduğu noktada, buzun altında donmuş hazine yatar.',
-    x: -255, z: -32, r: 48,
+    x: -425, z: -115, r: 48,
     odul: { altin: 3800, inci: 34, karGulle: 85, xp: 620 }
   },
   {
     id: 'm2_kis_pazari', harita: 'map2', ad: 'Kış Pazarı Kaçak Kasası',
     bilmece: 'Güneybatıdaki taş köprülü kış pazarının kuzey kıyısında, donmuş tüccar teknelerinin arasında.',
-    x: -310, z: 215, r: 48,
+    x: -530, z: 355, r: 48,
     odul: { altin: 3900, inci: 35, karGulle: 85, xp: 640 }
   },
   {
     id: 'm2_gozcu_hisar', harita: 'map2', ad: 'Balıkçı Koyu Fıçısı',
     bilmece: 'Kuzeydoğudaki gözcü hisarı ile balıkçı koyunun güney ağzında, buz kırıklarının hemen ardında.',
-    x: 345, z: -135, r: 48,
+    x: 505, z: -290, r: 48,
     odul: { altin: 4000, inci: 36, karGulle: 90, xp: 660 }
   },
   {
     id: 'm2_buzul_zirve', harita: 'map2', ad: 'Buzul Zirve Mührü',
     bilmece: 'Doğu sınırındaki buz zirvesinin batı eteğinde, fiyort akıntısının kıvrıldığı soğuk sularda.',
-    x: 315, z: 38, r: 48,
+    x: 530, z: 10, r: 48,
     odul: { altin: 4200, inci: 38, karGulle: 95, xp: 700 }
   }
 ];
@@ -329,7 +329,7 @@ export const FILO_ADALARI = [
     harita: 'map2',
     adaIdx: 1,
     ad: 'Karlı Fener Hisarı',
-    x: -258, z: -35, r: 56,
+    x: -440, z: -35, r: 56,
     saatlikTabanHarac: 3600,
     kuleGorsel: '' // Google Flow kule görseli yuvası
   }

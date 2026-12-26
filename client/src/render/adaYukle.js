@@ -55,7 +55,7 @@ export function adaMaxBoyutAyarla(gpuMax) {
 const kucukCache = new Map(); // url → küçük önizleme (mini-harita 4K görseli tekrar çözmesin ve ImageBitmap sızdırmasın)
 function kucukKaydet(url, kucuk) {
   if (!kucuk) return;
-  if (kucukCache.size >= 36) {
+  if (kucukCache.size >= 64) { // en kalabalık harita 39 ada: açık haritanın resmi asla kapatılmaz
     const ilk = kucukCache.keys().next().value;
     const eski = kucukCache.get(ilk);
     eski?.close?.();
@@ -78,7 +78,10 @@ export function adaYukle(url, karli, maxBoyut = aktifMaxBoyut) {
 
 // Mini-harita için hafif küçük resim okuyucu: önbellekte varsa 0 decode, yükleniyorsa bekle, yoksa 512px çözüp ham ImageBitmap'i anında kapat!
 export function adaKucukAl(url, karli) {
-  if (kucukCache.has(url)) return Promise.resolve(kucukCache.get(url));
+  if (kucukCache.has(url)) { // kullanılan sona geçer, en eski haritanınki silinir
+    const k = kucukCache.get(url); kucukCache.delete(url); kucukCache.set(url, k);
+    return Promise.resolve(k);
+  }
   if (suren.has(url)) return suren.get(url).then(M => M?.kucuk || null);
   return isciyle(url, karli, 512).catch(() => anaPencerede(url, karli, 512)).then(M => {
     M?.img?.close?.();

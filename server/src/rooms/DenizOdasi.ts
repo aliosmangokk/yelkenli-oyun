@@ -141,6 +141,7 @@ function bordaNokta(kaynak: any, hedef: any, mesafe = 68) {
 }
 
 const BOSS_TETIK_SAYI = 25;
+const m2FiloSuyu = HARITALAR.map2.donmusFilo; // Donmuş Filo'nun gece yarısı çıktığı su
 
 // Map 1 Rakip Aile Çifti: Kara Lotus Hanedanı ↔ Kara Kanlı Kızılbaşlar (tüm haritada dinamik çarpışma!)
 const CATISMA_CIFTLERI: [string, string][] = [
@@ -4836,12 +4837,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     const kb = KAR_BOSS_REF;
     // Haritanın herhangi bir açık deniz noktasında (adalardan ve limandan güvenli uzaklıkta) rastgele doğuş!
-    let rx = 0, rz = 60;
+    let rx = m2FiloSuyu.x, rz = m2FiloSuyu.z;
     const m2Adalar = HARITALAR.map2?.adalar || [];
     for (let deneme = 0; deneme < 30; deneme++) {
-      const ax = (Math.random() * 2 - 1) * 490;
-      const az = (Math.random() * 2 - 1) * 490;
-      if (limanda(ax, az)) continue;
+      const ax = (Math.random() * 2 - 1) * 740;
+      const az = (Math.random() * 2 - 1) * 740;
+      if (limanYakinMi(ax, az)) continue;
       if (m2Adalar.every((a: number[]) => Math.hypot(ax - a[0], az - a[1]) > (a[2] || 60) + 34)) {
         rx = ax; rz = az; break;
       }
@@ -4894,8 +4895,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         maxHp: b.maxHp, zirh: b.zirh, bazHasar: b.bazHasar, olcek: b.olcek,
         altin: b.altin, xp: b.xp, inci: b.inci, inciKademe: 'amiral',
         gulleIkmal: b.gulleIkmal, aileId: 'kuzey_filo', kademe: 2, muhimmat: b.muhimmat || 'kar',
-        serbestGez: true, agresifGorus: 240, bolgeX: 0, bolgeZ: 25, bolgeR: 340
-      }, 0, 25, 35, 160, 0.8, true);
+        serbestGez: true, agresifGorus: 240, bolgeX: m2FiloSuyu.x, bolgeZ: m2FiloSuyu.z, bolgeR: 340
+      }, m2FiloSuyu.x, m2FiloSuyu.z, 35, 160, 0.8, true);
     }
     // 3 Hayalet Eşlikçi Korvet doğur
     const e = DONMUS_FILO_REF.eslikci;
@@ -4906,8 +4907,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         maxHp: e.maxHp, zirh: e.zirh, bazHasar: e.bazHasar, olcek: e.olcek,
         altin: e.altin, xp: e.xp, inci: e.inci, inciKademe: 'korvet',
         gulleIkmal: e.gulleIkmal, aileId: 'kuzey_filo', kademe: 2, muhimmat: e.muhimmat || 'kar',
-        serbestGez: true, agresifGorus: 200, bolgeX: 0, bolgeZ: 25, bolgeR: 300
-      }, 0, 25, 55, 175, i * 2.1 + 0.3, true);
+        serbestGez: true, agresifGorus: 200, bolgeX: m2FiloSuyu.x, bolgeZ: m2FiloSuyu.z, bolgeR: 300
+      }, m2FiloSuyu.x, m2FiloSuyu.z, 55, 175, i * 2.1 + 0.3, true);
     }
   }
 

@@ -148,8 +148,8 @@ export const TICARET_ISKELELERI = {
     { id: 'm3_bati', ad: 'Batı Hisarı',   x: -435, z: 125, r: 72, risk: 'orta' }
   ],
   map2: [
-    { id: 'm2_dogu', ad: 'Doğu İskelesi', x: 255, z: -175, r: 68, risk: 'dusuk' },
-    { id: 'm2_bati', ad: 'Batı İskelesi', x: -215, z: 255, r: 68, risk: 'orta' }
+    { id: 'm2_dogu', ad: 'Doğu İskelesi', x: 470, z: -285, r: 68, risk: 'dusuk' },
+    { id: 'm2_bati', ad: 'Batı İskelesi', x: -470, z: 365, r: 68, risk: 'orta' }
   ],
   map1: [
     { id: 'm1_dogu', ad: 'Doğu İskelesi', x: 425, z: -495, r: 72, risk: 'dusuk' },

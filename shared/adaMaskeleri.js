@@ -2,7 +2,7 @@
 // Otomatik üretildi: 6 adet 4K ada × 240px 1-bit kuru-kara maskesi + ayna/kamera izdüşüm vektörleri.
 import { karaAyarla } from './sim.js';
 import { HARITALAR } from './haritalar.js';
-import { HAM_MASKELER_MAP2 } from './adaMaskeleriMap2.js';
+import { HAM_MASKELER_KUZEY } from './adaMaskeleriKuzey.js';
 import { HAM_MASKELER_MAP3 } from './adaMaskeleriMap3.js';
 import { HAM_MASKELER_RUH } from './adaMaskeleriRuh.js';
 import { HAM_MASKELER_CAM } from './adaMaskeleriCam.js';
@@ -148,7 +148,7 @@ function haritaKaraFnUret(hamListe, haritaId) {
 export function haritaKaraTestiAl(haritaId = 'map3') {
   const hid = haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'cin' ? 'cin' : 'map3';
   if (!onbellekTest.has(hid)) {
-    const ham = hid === 'map2' ? HAM_MASKELER_MAP2 : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : hid === 'cam' ? HAM_MASKELER_CAM : hid === 'baharat' ? HAM_MASKELER_BAHARAT : hid === 'karayip' ? HAM_MASKELER_KARAYIP : hid === 'cin' ? HAM_MASKELER_CIN : HAM_MASKELER_UNUTULMUSLAR;
+    const ham = hid === 'map2' ? HAM_MASKELER_KUZEY : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : hid === 'cam' ? HAM_MASKELER_CAM : hid === 'baharat' ? HAM_MASKELER_BAHARAT : hid === 'karayip' ? HAM_MASKELER_KARAYIP : hid === 'cin' ? HAM_MASKELER_CIN : HAM_MASKELER_UNUTULMUSLAR;
     onbellekTest.set(hid, haritaKaraFnUret(ham, hid));
   }
   return onbellekTest.get(hid);

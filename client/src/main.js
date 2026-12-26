@@ -9,6 +9,7 @@ import {
 import { BAHARAT_ADALAR } from '../../shared/baharatYerlesim.js';
 import { KARAYIP_ADALAR } from '../../shared/karayipYerlesim.js';
 import { CIN_ADALAR } from '../../shared/cinYerlesim.js';
+import { KUZEY_ADALAR } from '../../shared/kuzeyYerlesim.js';
 import { MAX_TOP_MENZIL } from '../../shared/atisMekanik.js';
 import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
@@ -26,7 +27,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, CAM_SANTORINI, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, CAM_SANTORINI, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -141,6 +142,7 @@ ruhDeniz.gorunurAyarla(false);
 const camDeniz = camDeniziKur(S);
 let baharatDeniz = null; // Baharat Denizi: aynı deniz tekniği, kendi adaları ve Altın Saat havası; ilk girişte kurulur
 let karayipDeniz = null; // Fırtına Kıyısı: aynı teknik, kendi adaları ve fırtına sonrası havası
+let kuzeyDeniz = null; // Donmuş Kuzey Fiyordu: aynı teknik, çelik mavisi kış denizi
 let cinDeniz = null; // Penglai Adaları: aynı teknik, yeşim deniz ve adaların arasında gezen sis
 // Santorini'nin ikinci denizi "Çam Denizi · Santorini" (admin düğmesi / K); ilk geçişte kurulur
 let camSantorini = null, camSantoriniAcik = false;
@@ -158,7 +160,7 @@ ruhAtmosfer.gorunurAyarla(false);
 ruhAdaRuhu.gorunurAyarla(false);
 let _sonDenizModu = '';
 function denizHaritaModuUygula(mod) {
-  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'cin' ? 'cin' : 'varsayilan';
+  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'cin' ? 'cin' : mod === 'map2' ? 'map2' : 'varsayilan';
   if (_sonDenizModu === m) {
     if (m === 'map3' && !camSantoriniAcik && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
     return;
@@ -170,7 +172,8 @@ function denizHaritaModuUygula(mod) {
   const baharatMu = m === 'baharat';
   const karayipMi = m === 'karayip';
   const cinMi = m === 'cin';
-  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi && !cinMi);
+  const kuzeyMi = m === 'map2';
+  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi && !cinMi && !kuzeyMi);
   camDeniz.gorunurAyarla(camMu);
   if (baharatMu && !baharatDeniz) baharatDeniz = camDeniziKur(S, { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA });
   baharatDeniz?.gorunurAyarla(baharatMu);
@@ -178,17 +181,19 @@ function denizHaritaModuUygula(mod) {
   karayipDeniz?.gorunurAyarla(karayipMi);
   if (cinMi && !cinDeniz) cinDeniz = camDeniziKur(S, { adalar: CIN_ADALAR, hava: CIN_HAVA });
   cinDeniz?.gorunurAyarla(cinMi);
+  if (kuzeyMi && !kuzeyDeniz) kuzeyDeniz = camDeniziKur(S, { adalar: KUZEY_ADALAR, hava: KUZEY_HAVA });
+  kuzeyDeniz?.gorunurAyarla(kuzeyMi);
   const cam2 = m3 && camSantoriniAcik;
   santoriniDeniz.gorunurAyarla(m3 && !cam2);
   camSantorini?.gorunurAyarla(cam2);
   ruhDeniz.gorunurAyarla(ruhMu);
   ruhAtmosfer.gorunurAyarla(ruhMu);
   ruhAdaRuhu.gorunurAyarla(ruhMu);
-  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : cinMi ? CIN_HAVA : null);
+  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : cinMi ? CIN_HAVA : kuzeyMi ? KUZEY_HAVA : null);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
+  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : kuzeyMi ? kuzeyDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
 }
-denizHaritaModuUygula(aktifHaritaId); // map1/map2 → 'varsayilan'
+denizHaritaModuUygula(aktifHaritaId); // map1 → 'varsayilan'
 const simdikiKiyi = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
 function santoriniDeniziDegistir() {
   camSantoriniAcik = !camSantoriniAcik;
@@ -243,11 +248,13 @@ const deniz = {
     const baharatMu = !!(ortam && ortam.baharatMu);
     const karayipMi = !!(ortam && ortam.karayipMi);
     const cinMi = !!(ortam && ortam.cinMi);
-    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : cinMi ? 'cin' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
+    const kuzeyMi = !!(ortam && ortam.map2Mi);
+    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : cinMi ? 'cin' : kuzeyMi ? 'map2' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
     if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (baharatMu) baharatDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (karayipMi) karayipDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (cinMi) cinDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+    else if (kuzeyMi) kuzeyDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, !!ortam.tipiAktif, ortam.dt);
     else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
     else if (m3) (camSantoriniAcik ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
     else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
@@ -5403,7 +5410,8 @@ function yerelGeceYarisiBaslat() {
   agOlaylar.kuzeyOlayGeldi({ tip: 'geceyarisi', mesaj: '🔔 SAAT KULESİ GECE YARISINI VURDU! Kuzey Işıkları parladı — Donmuş Filo buzu kırıp çıkıyor!' });
   yerelDonmusFiloSil();
   const { boss: b, eslikci: e } = DONMUS_FILO_REF;
-  const ortak = { aileId: 'kuzey_filo', kademe: 2, serbestGez: true, bolgeX: 0, bolgeZ: 25, dogusX: 0, dogusZ: 25 };
+  const { x: fx0, z: fz0 } = haritaBul('map2').donmusFilo;
+  const ortak = { aileId: 'kuzey_filo', kademe: 2, serbestGez: true, bolgeX: fx0, bolgeZ: fz0, dogusX: fx0, dogusZ: fz0 };
   const ekle = t => {
     const d = npcNesneKur(t, dusmanlar.length * 1.13);
     d.s.otomatikDiril = false;
@@ -6105,7 +6113,7 @@ function adim(dt) {
   const hedefSisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
-      ? Math.max(104, hamSisBas * 0.62)
+      ? Math.max(118, hamSisBas * 0.92)
       : Math.max(122, hamSisBas * (1 - amazonSis * 0.28));
   const hedefSisBit = hedefSisBas + (tipiDaralt ? 118 : map2Mi ? 124 : Math.round(105 - amazonSis * 14));
   const sisYumK = 1 - Math.exp(-4.5 * dt);

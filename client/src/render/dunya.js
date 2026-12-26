@@ -754,7 +754,9 @@ void main(){
   });
   return {
     digerHaritayiOnYukle() {
-      if (haritaCfg.buzGecidi) adaOnYukle(haritaBul(haritaCfg.buzGecidi.hedefHarita).adaGorsel.map(a => a.url));
+      const h = haritaCfg.buzGecidi && haritaBul(haritaCfg.buzGecidi.hedefHarita);
+      if (h?.ozelAda) for (const a of h.adaGorsel) { fetch(a.doku).catch(() => {}); fetch(a.maske).catch(() => {}); } // camDenizi.js önbellekten okur
+      else if (h) adaOnYukle(h.adaGorsel.map(a => a.url));
     },
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
@@ -884,7 +886,7 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'cin' || abisGor < 0.72;
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || abisGor < 0.72;
       bulutInst.visible = !sadeMi;
       golgeInst.visible = !sadeMi;
       fenerInst.visible = !sadeMi;

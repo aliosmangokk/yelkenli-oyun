@@ -22,7 +22,7 @@ export const KUZEY_GOREV_VERICI = {
   kimden: 'Magnus’tan',
   unvan: 'Buzul Tersanesi Liman Reisi',
   imza: 'M. Eisenbart',
-  konum: { x: 3, z: -324 },
+  konum: { x: -14, z: -588 },
   konusmaR: 150,
   hitap: 'Santorini\'den gelen kaptana,',
   mektuplar: {

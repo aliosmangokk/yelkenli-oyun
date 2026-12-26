@@ -7,7 +7,7 @@ Kod haritaları yeniden sıraladı; klasör adları eski sırada kaldı. Karış
 | Oyun ID (`shared/haritalar.js`) | Ad | Görsel klasörü | Ada maskesi | Paket |
 |---|---|---|---|---|
 | `map1` (3. Durak) | Unutulmuşların Adası · liman **Başkent Tersanesi** | `client/public/unutulmuslar/` (`flow4k/`) | `shared/adaMaskeleriUnutulmuslar.js` | 11 |
-| `map2` (2. Durak, parçalarla açılır) | Donmuş Kuzey Fiyordu · liman **Buzul Kraliyet Tersanesi** | `client/public/map2/` | `shared/adaMaskeleriMap2.js` | 12 |
+| `map2` (2. Durak, parçalarla açılır) | Donmuş Kuzey Fiyordu · liman **Buzul Kraliyet Tersanesi** | `client/public/kuzey/` | `shared/adaMaskeleriKuzey.js` | 12 |
 | `map3` (1. Durak, başlangıç) | Adalar Denizi · Santorini · liman **Santorini Limanı** | `client/public/map1/` (!) | `shared/adaMaskeleri.js` `HAM_MASKELER` | 13 |
 
 - Giriş şartları `shared/ilerleme.js` `haritaGirisKontrol` içindedir; atlas, geçit, ticaret seferi ve `haritaGecis` hep bunu kullanır.

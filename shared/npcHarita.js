@@ -200,18 +200,18 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     const adalar = HARITALAR.map2.adalar;
     const kademeler = KUZEY_FILO_AILE.kademeler;
     const liste = [];
-    // Map 2'nin 1.200m × 1.200m karesine doğal yayılan 10 açık deniz/köşe/boğaz devriyesi (ortada toplanmaz!)
+    // Map 2'nin 1.800m × 1.800m karesine doğal yayılan 10 açık deniz/köşe/boğaz devriyesi (ortada toplanmaz!)
     const acikSektorler = [
-      [-430, -350, 220], // Kuzeybatı fiyort açığı
-      [-460,  150, 220], // Batı-güney açıkları
-      [-230,  465, 220], // Güneybatı geçidi
-      [   0,  450, 230], // Güney geçidi açıkları
-      [ 230,  465, 220], // Güneydoğu açıkları
-      [ 465,  185, 220], // Doğu-güney boğazı
-      [ 455, -130, 220], // Doğu-kuzey boğazı
-      [ 260, -455, 210], // Kuzeydoğu suları
-      [-190,  110, 230], // Batı orta boğaz
-      [ 195,   95, 230]  // Doğu orta boğaz
+      [-470, -455, 230], // Kuzeybatı buz boğazı
+      [-420,  130, 230], // Batı açıkları
+      [-450,  690, 220], // Güneybatı açıkları
+      [  60,  745, 220], // Güney geçidi açıkları
+      [ 500,  690, 220], // Güneydoğu açıkları
+      [ 580,  255, 220], // Doğu-güney boğazı
+      [ 540, -170, 230], // Doğu-kuzey boğazı
+      [ 520, -640, 210], // Kuzeydoğu suları
+      [-130, -190, 240], // Liman önü açıkları
+      [ 150,   20, 240]  // Donmuş filonun doğu suları
     ];
     for (let j = 0; j < acikSektorler.length; j++) {
       const [sx, sz, sr] = acikSektorler[j];
@@ -235,8 +235,8 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
       for (let j = 0; j < 2; j++) {
         const kd = kademeler[j % kademeler.length];
         const aci = j * Math.PI + i * 0.7;
-        const dx = Math.max(-555, Math.min(555, ax + Math.cos(aci) * (ar + 72)));
-        const dz = Math.max(-555, Math.min(555, az + Math.sin(aci) * (ar + 72)));
+        const dx = Math.max(-840, Math.min(840, ax + Math.cos(aci) * (ar + 72)));
+        const dz = Math.max(-840, Math.min(840, az + Math.sin(aci) * (ar + 72)));
         liste.push({
           id: `m2_ada${i}_${j}`,
           sv: kd.sv, ad: kd.ad, tip: kd.tip,

@@ -46,7 +46,7 @@ export const NPC_KERVAN_AKTIF = true;
 // Her haritanın gerçek iç liman koyu (ahşap rıhtım önü) yanaşma merkezi
 const IC_LIMAN_RIHTIM = {
   map3: { x: -248, z: -574 },
-  map2: { x: 6, z: -290 },
+  map2: { x: 8, z: -540 },
   map1: { x: -260, z: -578 },
   ruh: { x: -8, z: -148 }
 };

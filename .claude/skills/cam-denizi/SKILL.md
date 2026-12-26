@@ -165,3 +165,9 @@ Santorini'nin ikinci denizi. Asıl deniz oyunun kendi turkuazıdır (`zumrutSabi
 - Kurulum: `camDeniziKur(S, { santorini: true })` + `tonAyarla(CAM_SANTORINI)`; Niflheim adaları yüklenmez, sığlık ve ön yüz maskesi Santorini adalarından gelir.
 - Kıyı dalgası iki denizde de `dunya.js` ada gölgelendiricisinde; yalnız su renkleri (`ADA_KIYI`) değişir.
 - Kullanıcı tercihleri: sarı güneş tonu yok, dalga "daha doğal" (güçlü değil), akış yönü dalga çizgilerinden okunur.
+
+## Donmuş Kuzey (harita `map2`, pişirici adı `kuzey`, 2026-12-26)
+Ayrıntı: `docs/KUZEY_HARITASI.md`.
+- Kar ve buzda kara maskesi renkten çıkmaz: maskeyi aynı resimden Flow'a yaptır, `denetim/kuzeyHazirla.py` ile hazırla.
+- Küçük kaya ve buzları tek resimde 3×2 sayfa iste, `denetim/kuzeySerpme.py` böler; hepsi ayrı parça olur, kopya görünmez.
+- Yeni parçayı `KUZEY_HAVA.derinlik.dik` listesine yazmayı unutma; yazılmazsa çevresinde geniş turkuaz hale çıkar.

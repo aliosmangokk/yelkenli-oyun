@@ -5,6 +5,7 @@ import { CAM_ADALAR } from './camYerlesim.js';
 import { BAHARAT_ADALAR } from './baharatYerlesim.js';
 import { KARAYIP_ADALAR } from './karayipYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
+import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 
 // Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
 // kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
@@ -103,43 +104,34 @@ export const HARITALAR = {
     altBaslik: '2. Durak · Buz Tacı\'nın Suları',
     limanAd: 'Buzul Kraliyet Tersanesi',
     limanKoruma: false,
-    doygunluk: 1.12,
+    doygunluk: 1,
     acik: false, // 2 harita parçası birleşince açılır
-    yaricap: 600,
-    kenarUzunluk: 1200,
+    yaricap: 900,
+    kenarUzunluk: 1800,
     karYagisi: true,
     tipiDestek: true,
     auroraDestek: true,
-    adalar: [
-      [-5,  -380, 118], // 0: Buzul Kraliyet Tersanesi (Tek Ana Liman · 365m)
-      [-375, -35,  96], // 1: Karlı Kale & Köprülü Deniz Feneri (285m)
-      [360,  310,  94], // 2: Kuzey Kereste & Değirmen Köyü (270m)
-      [355, -245,  88], // 3: Gözcü Hisarı & Balıkçı Koyu (255m)
-      [-315, 330,  92], // 4: Karlı Kış Pazarı & Taş Köprülü Çift Ada (270m)
-      [420,   35,  80]  // 5: Buzul Zirve Gözetleme Adası (225m)
-    ],
-    adaGorsel: [
-      { url: '/map2/liman1_buzul_tersanesi.webp',  genislik: 365, en: 3706, boy: 2035, ayna: true, karli: true },
-      { url: '/map2/ada2_karli_kale_fener.webp',   genislik: 285, en: 3713, boy: 1883, ayna: true, karli: true },
-      { url: '/map2/ada3_kereste_degirmen.webp',   genislik: 270, en: 3478, boy: 2039, ayna: true, karli: true },
-      { url: '/map2/ada4_gozcu_hisar_balikci.webp',genislik: 255, en: 3229, boy: 2010, ayna: true, karli: true },
-      { url: '/map2/ada5_kis_pazari.webp',         genislik: 270, en: 3474, boy: 1859, ayna: true, karli: true },
-      { url: '/map2/ada6_buzul_zirve.webp',        genislik: 225, en: 3617, boy: 2096, ayna: true, karli: true }
-    ],
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske)
+    // İlk 6 ada sırası sabittir (şişe bilmeceleri, filo adası ve NPC'ler ada numarasıyla bağlı):
+    // 0 liman · 1 fener kalesi · 2 değirmen köyü · 3 gözcü hisarı · 4 kış pazarı · 5 buzul zirve
+    adalar: KUZEY_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adaGorsel: KUZEY_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 12, z: -225, h: -1.48 },
+      baslangic: { x: 12, z: -500, h: -1.48 },
       duvarlar: [],
-      guvenli: { x: 12, z: -230, r: 74 }
+      guvenli: { x: 12, z: -500, r: 74 }
     },
+    kameraUzaklik: 1.25, // yeni nesil haritalarla aynı gemi-ada dengesi
     buzGecidi: {
       hedefHarita: 'map1',
-      x: 0,
-      z: 545,
+      x: 30,
+      z: 800,
       r: 34,
       ad: 'Güney Geçidi → Unutulmuşların Adası'
     },
-    gecitGiris: { x: -105, z: 540, h: 1.57 },
+    gecitGiris: { x: -75, z: 795, h: 1.57 },
+    donmusFilo: { x: 90, z: -70 }, // gece yarısı Donmuş Filo'nun çıktığı su: buzda donmuş kalyonların önü
     atlasKonum: { x: 64, y: 31 },
     aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
     girisHikaye: {

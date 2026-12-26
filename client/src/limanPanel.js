@@ -53,14 +53,14 @@ const LIMAN_KISILERI = {
     ]
   },
   map2: {
-    oran: 3706 / 2035,
+    oran: 4048 / 1760, boy: '84vh', // adanın tamamı, saydam kenar (pisir.js limanSahnesi)
     kisiler: [
-      { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 21, y: 26, portre: 'magnus' },
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 88, y: 48, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 81, y: 74, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 64, y: 58, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 48, y: 44, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 34, y: 66, portre: 'kral_katili' }
+      { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 67, y: 36, portre: 'magnus' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 87.5, y: 53, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 72, y: 61, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 50.3, y: 49, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 39, y: 54, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 21, y: 71, portre: 'kral_katili' }
     ]
   },
   map3: {
@@ -329,7 +329,7 @@ export function limanPanelKur({ marketAc,
         : ruh
         ? '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp'
         : map2
-          ? '/map2/liman1_buzul_tersanesi.webp'
+          ? '/kuzey/liman_sahne.webp'
           : map3
             ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
             : '/unutulmuslar/flow4k/flow_l_kita.webp';

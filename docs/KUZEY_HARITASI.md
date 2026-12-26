@@ -1,0 +1,34 @@
+# Donmuş Kuzey — yeni nesil harita
+
+**Durum (2026-12-26):** 2. durak (kod `map2`) baştan üretildi. Eski 6 adanın yerleşim fikri ve ruhu (kar, çam, sıcak pencere ışığı) korundu; bütün resimler Flow'da yeniden yapıldı (Nano Banana 3, 4K; ana liman 21:9). Deneme: `?harita=map2`, tipi `&olay=tipi`, gece yarısı `&olay=geceyarisi`. Sıradaki aşama: kar ve ambiyans.
+
+**Yön (kullanıcı):** "Her şeyden önce burası Kuzey." Fantastik değil; AAA his ve durup baktıran birkaç yer. Balina iskeleti balina/orka gibi olmalı, ejderha ya da dinozor gibi değil. Rün taşları düz ve ışıksız.
+
+## Adalar (39 parça, 1800×1800 m)
+İlk altı sıra değişmez: bilmece, filo adası, NPC ve ticaret bu sıraya bağlıdır.
+
+| Yer | Ne için |
+|---|---|
+| `liman` | Ana liman: hisar, saat kulesi, iki kızakta gemi, demirhane, fener |
+| `kale`, `degirmen`, `hisar`, `pazar`, `zirve` | Eski beş adanın yeni hâli |
+| `buzul`, `donanma`, `balina`, `kemik` | Durup baktıran yerler: buzul, buza sıkışmış dört gemi, donmuş balina, balina kemiği kumsalı |
+| `rasathane`, `selale`, `kaplica`, `kemer`, `buzkemer`, `mors` | Köşe adaları ve doğa |
+| `buzdagi`, `foklar`, `canli` | İkişer kez (biri aynalı) |
+| `plaka` … `camkaya` (17 parça) | Açık sudaki küçük karlı kayalar ve buzlar; hepsi ayrı resim |
+
+Orta sular bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından çıkar (`shared/haritalar.js`; sunucu, istemci ve Buzul Çemberi aynı noktayı okur).
+
+## Üretim sırası
+1. Flow'da ada resmi, sonra aynı resimden siyah-beyaz kara maskesi. Kar ile buz renkten ayrılmadığı için kara **hiçbir yerde renkten bulunmaz**. 21:9 liman maskesi 16:9'a tamamlanmış kopyadan alınır.
+2. `denetim/kuzeyHazirla.py`: denizi tek tona (`rgb(27,67,87)`) düzler, kareye tamamlar.
+3. Küçük parçalar: tek resimde 3×2 sayfa, `denetim/kuzeySerpme.py` altıya böler.
+4. `pisir.html?harita=kuzey` → `client/public/kuzey/`, `shared/kuzeyYerlesim.js`, `shared/adaMaskeleriKuzey.js`.
+
+## Dersler
+- Yeni ada eklenince `KUZEY_HAVA.derinlik.dik` listesine de yaz. Yazılmazsa küçük kayanın çevresinde kocaman turkuaz hale oluşur (buz için 40, kaya için 34).
+- Mini haritanın küçük resim belleği (`adaYukle.js`) 36 ada ile sınırlıydı; 39 adada mini harita boş kalıyordu. Sınır 64 oldu ve açık haritanın resmi silinmez.
+- Tipide sis beyaza döner: `KUZEY_HAVA.tipi`.
+
+## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
+Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
+Bakılmayan: gece yarısı filosunun canlı çıkışı ve çevrimiçi oyun.

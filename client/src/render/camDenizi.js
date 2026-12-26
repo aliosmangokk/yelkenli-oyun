@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') ve Penglai Adaları ('cin', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip'), Penglai Adaları ('cin') ve Donmuş Kuzey ('map2', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -173,6 +173,17 @@ export const CIN_HAVA = {
   // sis: her adanın <ad>_s.webp haritası sisin yerini söyler (öndeki kule sisi kapatır), gürültü onu yavaşça gezdirir
   sis: { renk: [222, 228, 223], guc: 2.4, tavan: .86, ruzgar: [1.5, .35], deniz: .32 }
 };
+// Donmuş Kuzey Fiyordu (harita 'map2') · soğuk kış günü: çelik mavisi deniz (ada resimlerinin açık suyu 27,67,87'ye eşitli), solgun güneş, mavi gölge
+export const KUZEY_HAVA = {
+  deniz: { koyu: [21, 58, 77], acik: [33, 76, 97], sig: [52, 146, 156], sisSu: [66, 108, 126], sisHava: [142, 172, 188], vurgu: 0xe6f6ff, kostik: .04, parilti: .1, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'map2', orta: [29, 96, 113], sig: [55, 142, 150], genislik: 44,
+    // buzdağı, kayalık ve sarp adalar derinden yükselir; liman, kaplıca ve pazar sığ kalır
+    dik: { kale: 26, degirmen: 16, hisar: 18, zirve: 30, buzul: 34, donanma: 26, balina: 22, kemik: 10, kemer: 24, rasathane: 28, selale: 18, buzkemer: 34, mors: 24, buzdagi: 34, buzdagi2: 34, foklar: 20, foklar2: 20, canli: 24, canli2: 24,
+      plaka: 42, egik: 40, yuvarlak: 40, buzkaya: 40, ikiz: 40, cam: 40, resif: 34, igne: 38, sirt: 34, tasisaret: 34, basamak: 40, halkabuz: 42, enkaz: 42, bazalt: 38, yassi: 34, yalniz: 34, camkaya: 34 }, cukur: [] },
+  gunes: 0xf6f3ee, gunesGuc: 1.38, gok: 0xdfeaf6, zemin: 0x2f4759, gokGuc: .9,
+  isikli: [1.05, 1.05, 1.06], golge: [.84, .885, .93],
+  tipi: { sisSu: [150, 180, 196], sisHava: [196, 216, 228] } // tipi bastırınca ufuk beyazlar
+};
 // Açık denizin üstünden geçen geniş, ince sis bantları: deniz ve ada resminin suyu aynı işlevi okur → dikiş olmaz
 const DENIZ_SISI = `uniform vec3 uSisR;uniform vec4 uSisAyar;uniform vec2 uSag3;uniform vec2 uYuk3;uniform float uSisDeniz;
 float denizSisi(vec2 p,float t){
@@ -308,6 +319,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   }
 
   const arkaplan = KOYU.clone();
+  let tipiGuc = 0;
   const ortu = hava && havaOrtusuKur(S, hava);
   const api = {
     arkaplan,
@@ -338,8 +350,13 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
       else if (!gorunur && acik) adalariSil();
       acik = !!gorunur;
     },
-    guncelle(t, kamera, x, z, sisBas, sisBit) {
+    guncelle(t, kamera, x, z, sisBas, sisBit, tipiAktif = false, dt = .016) {
       adaU.uT.value = t;
+      if (hava?.tipi && Math.abs(tipiGuc - tipiAktif) > .002) {
+        tipiGuc += (tipiAktif - tipiGuc) * (1 - Math.exp(-1.6 * Math.min(.05, dt)));
+        U.uSisRenk.value.copy(renk(...hava.deniz.sisSu)).lerp(renk(...hava.tipi.sisSu), tipiGuc);
+        sisMesh.material.uniforms.uRenk.value.copy(renk(...hava.deniz.sisHava)).lerp(renk(...hava.tipi.sisHava), tipiGuc);
+      }
       if (ortu) ortu.material.uniforms.uT.value = t;
       deniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     }

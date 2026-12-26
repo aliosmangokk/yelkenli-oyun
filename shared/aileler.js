@@ -176,8 +176,8 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
     return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
-    const dMerkez = Math.hypot(x, z);
-    if (dMerkez < 165) {
+    const dMerkez = Math.hypot(x - hCfg.donmusFilo.x, z - hCfg.donmusFilo.z);
+    if (dMerkez < 200) {
       return { tip: 'acik', ad: 'Buzul Çemberi · Fiyort Merkezi', altAd: 'TSİ 00:00 Donmuş Filo Alanı', renkHex: '#84e8ff', aile: null, mesafe: dMerkez };
     }
     return { tip: 'acik', ad: 'Donmuş Kuzey Fiyordu', altAd: 'Kuzey Suları · PvP Serbest', renkHex: '#9cebff', aile: null, mesafe: dMerkez };
