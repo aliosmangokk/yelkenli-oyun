@@ -173,10 +173,10 @@ export const CIN_HAVA = {
   // sis: her adanın <ad>_s.webp haritası sisin yerini söyler (öndeki kule sisi kapatır), gürültü onu yavaşça gezdirir
   sis: { renk: [222, 228, 223], guc: 2.4, tavan: .86, ruzgar: [1.5, .35], deniz: .32 }
 };
-// Donmuş Kuzey Fiyordu (harita 'map2') · soğuk kış günü: çelik mavisi deniz (ada resimlerinin açık suyu 27,67,87'ye eşitli), solgun güneş, mavi gölge
+// Donmuş Kuzey Fiyordu (harita 'map2') · soğuk kış günü: buzul petrolü deniz (ada resimlerinin açık suyu 27,67,87'ye eşitli), solgun güneş, mavi gölge
 export const KUZEY_HAVA = {
-  deniz: { koyu: [21, 58, 77], acik: [33, 76, 97], sig: [52, 146, 156], sisSu: [66, 108, 126], sisHava: [142, 172, 188], vurgu: 0xe6f6ff, kostik: .04, parilti: .1, dalga: .72, kirisik: .07 },
-  derinlik: { harita: 'map2', orta: [29, 96, 113], sig: [55, 142, 150], genislik: 44,
+  deniz: { koyu: [11, 63, 78], acik: [21, 83, 98], sig: [62, 162, 160], sisSu: [56, 112, 124], sisHava: [140, 176, 186], vurgu: 0xe6f6ff, kostik: .04, parilti: .1, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'map2', orta: [25, 108, 118], sig: [62, 162, 160], genislik: 44,
     // buzdağı, kayalık ve sarp adalar derinden yükselir; liman, kaplıca ve pazar sığ kalır
     dik: { kale: 26, degirmen: 16, hisar: 18, zirve: 30, buzul: 34, donanma: 26, balina: 22, kemik: 10, kemer: 24, rasathane: 28, selale: 18, buzkemer: 34, mors: 24, buzdagi: 34, buzdagi2: 34, foklar: 20, foklar2: 20, canli: 24, canli2: 24,
       plaka: 42, egik: 40, yuvarlak: 40, buzkaya: 40, ikiz: 40, cam: 40, resif: 34, igne: 38, sirt: 34, tasisaret: 34, basamak: 40, halkabuz: 42, enkaz: 42, bazalt: 38, yassi: 34, yalniz: 34, camkaya: 34 }, cukur: [] },
