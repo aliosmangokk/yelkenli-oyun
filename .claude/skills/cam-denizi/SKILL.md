@@ -165,14 +165,16 @@ Ayrıntı `docs/UNUTULMUSLAR_HARITASI.md`. Bu haritada öğrenilenler:
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.
 
-## Santorini sürümü: "Çam Denizi · Santorini" (2026-12-23)
+## Santorini (harita `map3`, 2026-12-27)
 
-Santorini'nin ikinci denizi. Asıl deniz oyunun kendi turkuazıdır (`zumrutSabitDeniz.js` + yeni kıyı); bu sürüm admin panelindeki "Deniz" düğmesi ya da **K** ile açılır (yalnız admin, yalnız map3).
+Santorini'nin denizi de artık bu teknik. Adaları pişirilmemiştir: resimleri `dunya.js` çizer, deniz onların yerini yalnız derinlik geçişi için bilir.
 
-- Ton ve akış: `client/src/render/camDenizi.js` → `CAM_SANTORINI` (koyu zümrüt, akış bize doğru, hafif iki katman + kabarma).
-- Kurulum: `camDeniziKur(S, { santorini: true })` + `tonAyarla(CAM_SANTORINI)`; Niflheim adaları yüklenmez, sığlık ve ön yüz maskesi Santorini adalarından gelir.
-- Kıyı dalgası iki denizde de `dunya.js` ada gölgelendiricisinde; yalnız su renkleri (`ADA_KIYI`) değişir.
-- Kullanıcı tercihleri: sarı güneş tonu yok, dalga "daha doğal" (güçlü değil), akış yönü dalga çizgilerinden okunur.
+- Ton: `camDenizi.js` → `SANTORINI_TONLAR` (A Ege Safiri, B Koyu Petrol, C Açık Kaldera); hava ve derinlik: `SANTORINI_HAVA`. Kıyının su rengi tonla birlikte değişir (`ADA_KIYI`).
+- Admin düğmesi / **K** tonları ve en sonda eski turkuazı (`zumrutSabitDeniz.js`) gezdirir; `?deniz=a|b|c` ile de açılır. Kullanıcı ton seçince ötekiler kaldırılabilir.
+- Kullanıcı B Koyu Petrol'ü seçti (varsayılan) ve "adalara uygun" istedi: kıyı rengi adaların kendi boyalı suyuna (≈ 33,88,97) yakın tutulur; koyu lav kayalı adalar `dik` ile derinden yükselir (şapel, tiyatro, mağara dahil), turkuaz yalnız kumlu koylarda (Zeytin Koyu, Mavi Boğaz) kalır. Kayalığın önünde geniş turkuaz leke = `dik` eksik demektir.
+- `havaIsigiAyarla`'ya Santorini havası **verilmez**: verilirse Amaterasu'nun güneş tutulması ışığı çalışmaz.
+- Eski beyaz bulut lekeleri bu denizde kapalıdır (`deniz.bulutGolgeli`), yerini gezen bulut gölgesi alır.
+- Kullanıcı tercihleri: sarı güneş tonu yok, dalga doğal, akış yönü dalga çizgilerinden okunur.
 
 ## Donmuş Kuzey (harita `map2`, pişirici adı `kuzey`, 2026-12-26)
 Ayrıntı: `docs/KUZEY_HARITASI.md`.

@@ -3,7 +3,7 @@ import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import { aileNpcGemisi } from './render/yaratiklar.js';
 import { sahneKur, KAMERA_YON } from './render/sahne.js';
-import { camDeniziKur, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA, SANTORINI_HAVA } from './render/camDenizi.js';
 import { aileGemiYap, AILE_GEMILERI } from './render/npcAileGemi.js';
 import { firkateynGovde, firkateynArma } from './render/buyukFirkateyn.js';
 import { flamaDalga } from './render/buyukFirkateynArma.js';
@@ -11,7 +11,7 @@ import { flamaDalga } from './render/buyukFirkateynArma.js';
 const el = id => document.getElementById(id), kap = el('sahne'), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ACI = { oyun: ['Oyun kamerası', KAMERA_YON.clone(), 10, 52], yakin: ['Yakın', V(.45, .52, .73), 9, 38], yan: ['Yandan', V(0, .08, 1), 13, 40], ust: ['Üstten', V(0, 1, .02), 4, 36], on: ['Pruva', V(1, .22, .18), 13, 40], kic: ['Kıç', V(-.82, .36, .44), 8, 30] };
 const S = new URLSearchParams(location.search), AILE = {
-  sis: ['Sis Kurtları · Niflheim', ['skoll', 'hati', 'stav', 'managarm'], {}], santorini: ['Beyaz Filo · Santorini', ['gozcu', 'egefirkateyn', 'egekalyon'], { santorini: true }], kuzey: ['Ayaz Filosu · Donmuş Kuzey', ['akinci', 'muhafiz'], { hava: KUZEY_HAVA }],
+  sis: ['Sis Kurtları · Niflheim', ['skoll', 'hati', 'stav', 'managarm'], {}], santorini: ['Beyaz Filo · Santorini', ['gozcu', 'egefirkateyn', 'egekalyon'], { santorini: true, hava: SANTORINI_HAVA }], kuzey: ['Ayaz Filosu · Donmuş Kuzey', ['akinci', 'muhafiz'], { hava: KUZEY_HAVA }],
   lotus: ['Kara Lotus · Unutulmuşlar', ['lotus1', 'lotus2', 'lotus3', 'lotus4'], { hava: AMAZON_HAVA }], kizilbas: ['Kızılbaş · Unutulmuşlar', ['kizil1', 'kizil2', 'kizil3'], { hava: AMAZON_HAVA }], baharat: ['Altın Mevsim Kervanı · Baharat', ['sambuk', 'bagla', 'gurab', 'suheyl'], { hava: BAHARAT_HAVA }],
   firtina: ['Kara Fener Kardeşliği · Fırtına Kıyısı', ['yaralibrik', 'sirensalopa', 'enkaz', 'sonisik'], { hava: KARAYIP_HAVA }], penglai: ['Yeşim Nöbet Donanması · Penglai', ['jiao', 'bixi', 'turna'], { hava: CIN_HAVA }], abis: ['Batık Taç Muhafızları · Abisin Laneti', ['zincirli', 'batikcan', 'yarimtac'], {}] };
 const aile = AILE[S.get('aile')] ? S.get('aile') : 'sis', [AD, TIPLER, DENIZ] = AILE[aile];

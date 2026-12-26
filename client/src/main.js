@@ -28,7 +28,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, CAM_SANTORINI, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -147,8 +147,9 @@ let karayipDeniz = null; // Fırtına Kıyısı: aynı teknik, kendi adaları ve
 let kuzeyDeniz = null; // Donmuş Kuzey Fiyordu: aynı teknik, buzul petrolü kış denizi
 let amazonDeniz = null; // Unutulmuşların Adası (map1): aynı teknik, yağmur altındaki koyu orman denizi
 let cinDeniz = null; // Penglai Adaları: aynı teknik, yeşim deniz ve adaların arasında gezen sis
-// Santorini'nin ikinci denizi "Çam Denizi · Santorini" (admin düğmesi / K); ilk geçişte kurulur
-let camSantorini = null, camSantoriniAcik = false;
+// Santorini'nin denizi: öteki haritalarla aynı teknik, kendi resim adaları; ilk girişte kurulur.
+// Admin düğmesi / K tonları ve en sonda eski turkuaz denizi (santoriniDeniz) gezdirir
+let camSantorini = null, santoriniTon = Math.max(0, ['a', 'b', 'c'].indexOf(new URLSearchParams(location.search).get('deniz') || 'b'));
 const adaMaskeleri = new Map(); // sonradan kurulan deniz adaları tanısın
 const ruhCfgInit = haritaBul('ruh');
 const ruhAdalarYerlesim = (ruhCfgInit?.adalar || []).map(([x, z], idx) => {
@@ -162,10 +163,20 @@ const ruhOyuncuKontur = ruhGemiKonturKur(S, SAF_RUH_STILLERI.a1_obsidyen_ametist
 ruhAtmosfer.gorunurAyarla(false);
 ruhAdaRuhu.gorunurAyarla(false);
 let _sonDenizModu = '';
+const ESKI_KIYI = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
+function camSantoriniHazirla(ton) {
+  if (!camSantorini) {
+    const h = haritaBul('map3'); // adaları dunya.js çizer; deniz yalnız yerlerini derinlik için bilir
+    const adalar = h.adalar.map(([x, z], i) => ({ x, z, genislik: h.adaGorsel[i].genislik, doku: h.adaGorsel[i].url }));
+    camSantorini = camDeniziKur(S, { santorini: true, adalar, hava: SANTORINI_HAVA });
+    for (const [i, a] of adaMaskeleri) camSantorini.adaMaskesi(i, ...a);
+  }
+  camSantorini.tonAyarla(ton);
+}
 function denizHaritaModuUygula(mod) {
   const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'cin' ? 'cin' : mod === 'map2' ? 'map2' : mod === 'map1' ? 'map1' : 'varsayilan';
   if (_sonDenizModu === m) {
-    if (m === 'map3' && !camSantoriniAcik && S.background !== ZUMRUT_SABIT_ARKAPLAN) S.background = ZUMRUT_SABIT_ARKAPLAN;
+    if (m === 'map3') S.background = SANTORINI_TONLAR[santoriniTon] ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN;
     return;
   }
   _sonDenizModu = m;
@@ -189,7 +200,9 @@ function denizHaritaModuUygula(mod) {
   kuzeyDeniz?.gorunurAyarla(kuzeyMi);
   if (amazonMu && !amazonDeniz) amazonDeniz = camDeniziKur(S, { adalar: AMAZON_ADALAR, hava: AMAZON_HAVA });
   amazonDeniz?.gorunurAyarla(amazonMu);
-  const cam2 = m3 && camSantoriniAcik;
+  const ton = SANTORINI_TONLAR[santoriniTon], cam2 = m3 && !!ton;
+  if (cam2) camSantoriniHazirla(ton);
+  if (m3) { const k = ton || ESKI_KIYI; ADA_KIYI.uKenar.value.fromArray(k.kenar); ADA_KIYI.uEtek.value.fromArray(k.etek); }
   santoriniDeniz.gorunurAyarla(m3 && !cam2);
   camSantorini?.gorunurAyarla(cam2);
   ruhDeniz.gorunurAyarla(ruhMu);
@@ -200,20 +213,13 @@ function denizHaritaModuUygula(mod) {
   if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : kuzeyMi ? kuzeyDeniz.arkaplan : amazonMu ? amazonDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
 }
 denizHaritaModuUygula(aktifHaritaId);
-const simdikiKiyi = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
 function santoriniDeniziDegistir() {
-  camSantoriniAcik = !camSantoriniAcik;
-  if (camSantoriniAcik && !camSantorini) {
-    camSantorini = camDeniziKur(S, { santorini: true });
-    camSantorini.tonAyarla(CAM_SANTORINI);
-    for (const [i, a] of adaMaskeleri) camSantorini.adaMaskesi(i, ...a);
-  }
-  const kiyi = camSantoriniAcik ? CAM_SANTORINI : simdikiKiyi;
-  ADA_KIYI.uKenar.value.fromArray(kiyi.kenar); ADA_KIYI.uEtek.value.fromArray(kiyi.etek);
+  santoriniTon = (santoriniTon + 1) % (SANTORINI_TONLAR.length + 1);
   _sonDenizModu = ''; denizHaritaModuUygula(aktifHaritaId);
 }
 let _adaMaskeGizli = false;
 const deniz = {
+  bulutGolgeli: () => aktifHaritaId === 'map3' && !!SANTORINI_TONLAR[santoriniTon], // bu denizin kendi bulut gölgesi var: beyaz bulut lekeleri kapanır
   adaMaskesi(i, kiyi, x, z, en, boy, ayna) {
     adaMaskeleri.set(i, [kiyi, x, z, en, boy, ayna]);
     if (_adaMaskeGizli) return;
@@ -264,7 +270,7 @@ const deniz = {
     else if (kuzeyMi) kuzeyDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, !!ortam.tipiAktif, ortam.dt);
     else if (amazonMu) amazonDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
-    else if (m3) (camSantoriniAcik ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
+    else if (m3) (SANTORINI_TONLAR[santoriniTon] ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
     else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
   }
 };
@@ -3639,7 +3645,7 @@ function adminDenizDegistir() {
   if (!document.getElementById('admin-kutu')?.classList.contains('gorunur')) return; // yalnız admin
   if (aktifHaritaId !== 'map3') { ganimetBildir('⚙ Admin: Deniz değişimi yalnız Santorini haritasında.', '#ffe07a'); return; }
   santoriniDeniziDegistir();
-  const ad = camSantoriniAcik ? CAM_SANTORINI.ad : 'Şimdiki';
+  const ad = SANTORINI_TONLAR[santoriniTon]?.ad || 'Eski turkuaz';
   if (admDeniz) admDeniz.textContent = `🌊 Deniz: ${ad} (K)`;
   ganimetBildir(`🌊 Admin: Deniz → ${ad}`, '#8ce8ff');
 }
