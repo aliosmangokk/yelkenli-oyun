@@ -102,12 +102,12 @@ const LIMAN_KISILERI = {
     ]
   },
   cin: {
-    oran: 1004 / 900, boy: '84vh', // adanın tamamı, saydam kenar (pisir.js limanSahnesi)
+    oran: 985 / 616, tamEkran: true, // köy yakından, ekranı kaplar (pisir.js limanSahnesi)
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 63.4, y: 48, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 78, y: 62, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 23.5, y: 64, portre: 'kazan' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 33.7, y: 46, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 63.6, y: 51.8, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 79, y: 71, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 27, y: 66, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 33.1, y: 47.5, portre: 'kral_katili' }
     ]
   },
   ruh: {
@@ -259,7 +259,7 @@ export function limanPanelKur({ marketAc,
       noktaHarita = hid;
       const tanim = LIMAN_KISILERI[hid] || LIMAN_KISILERI.map1;
       adaKutuEl?.style.setProperty('--oran', String(tanim.oran));
-      adaKutuEl?.style.setProperty('--boy', tanim.boy || '74vh');
+      overlay?.classList.toggle('tam-liman', !!tanim.tamEkran);
       noktalarEl.innerHTML = tanim.kisiler.map(k => `
         <button type="button" class="lp-nokta" data-lp-kisi="${k.id}" style="left:${k.x}%;top:${k.y}%" aria-label="${k.ad} · ${k.is}">
           ${halkaHTML(k)}
