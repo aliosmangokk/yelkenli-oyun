@@ -4,7 +4,7 @@
 
 **Yön (kullanıcı):** "Her şeyden önce burası Kuzey." Fantastik değil; AAA his ve durup baktıran birkaç yer. Balina iskeleti balina/orka gibi olmalı, ejderha ya da dinozor gibi değil. Rün taşları düz ve ışıksız.
 
-## Adalar (39 parça, 1800×1800 m)
+## Adalar (35 parça, 1800×1800 m)
 İlk altı sıra değişmez: bilmece, filo adası, NPC ve ticaret bu sıraya bağlıdır.
 
 | Yer | Ne için |
@@ -14,7 +14,7 @@
 | `buzul`, `donanma`, `balina`, `kemik` | Durup baktıran yerler: buzul, buza sıkışmış dört gemi, donmuş balina, balina kemiği kumsalı |
 | `rasathane`, `selale`, `kaplica`, `kemer`, `buzkemer`, `mors` | Köşe adaları ve doğa |
 | `buzdagi`, `foklar`, `canli` | İkişer kez (biri aynalı) |
-| `plaka` … `camkaya` (17 parça) | Açık sudaki küçük karlı kayalar ve buzlar; hepsi ayrı resim |
+| `plaka` … `camkaya` (13 parça) | Açık sudaki küçük karlı kayalar ve buzlar; hepsi ayrı resim. Karsız dört kaya (`bazalt`, `resif`, `sirt`, `yassi`) kullanıcı isteğiyle çıkarıldı: "gereksiz"; anlamı olan ada tercih edilir |
 
 Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı herkes görsün); buza sıkışmış filo (`donanma`) hemen batısında, bazalt kemer (`kemer`) güneybatıda. Pazarın önü (güney) ve doğusu bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından çıkar (`shared/haritalar.js`; sunucu, istemci ve Buzul Çemberi aynı noktayı okur).
 
@@ -24,11 +24,17 @@ Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı he
 3. Küçük parçalar: tek resimde 3×2 sayfa, `denetim/kuzeySerpme.py` altıya böler.
 4. `pisir.html?harita=kuzey` → `client/public/kuzey/`, `shared/kuzeyYerlesim.js`, `shared/adaMaskeleriKuzey.js`.
 
-## Derine inen su altı yamacı (`pazar`, `buzdagi`, `buzdagi2`)
+## Derine inen su altı yamacı (11 ada)
+`pazar`, `buzdagi` (iki kez), `kale`, `degirmen`, `zirve`, `kemer`, `rasathane`, `selale`, `buzul`, `balina`. Kullanıcı: "hissiyatı katlamış".
 1. `denetim/kuzeyYamac.py hazirla`: ada üstte, altı boş deniz olan tuval. Flow'a "adayı aynen koru, su altındaki gövdeyi derine uzat" denir.
 2. `denetim/kuzeyYamac.py birlestir`: kara eski net resimden, suyun altı yeni resimden gelir; deniz tonu eşitlenir.
    - pazar: tuval `1024`, kayma `0 -215` · buzdagi: tuval `1400`, kayma `188 -65`, iç sınır `190 1210` (Flow resmi yanlarda dikişliydi)
+   - selale: tuval `1400`, kayma `188 -53` · ötekiler tuval `1024`, kayma `0 y`: kale -218, degirmen -182, zirve -186, kemer -228, rasathane -201, buzul -214, balina -219
+   - buzul ve balinada son değer `buz`: su altındaki parlak beyaz buzu söndürür, yoksa yüzeyde duruyor sanılır
 3. `pisir.js` `YAMAC` ayarı. Resim kutusu aşağı büyür, ada merkezi (`merkez` → `mx/mz`) karanın ortasında kalır: çarpışma, sığ su ve NPC noktaları değişmez.
+
+**Yapılmayanlar:** `mors` ve `buzkemer` denendi; su altındaki buz adadan kopuk durdu, eski hâlleri kaldı. Taş adalarda yamaç güzel, düz buz parçalarında değil.
+**Flow buzda yarı su altı kesiti çiziyor** (ufuk çizgisi gibi su hattı). İstemde "aerial view of ONE continuous water surface, NOT split-level, NO horizontal waterline" ve "ONE continuous body" yaz.
 
 ## Dersler
 - Yeni ada eklenince `KUZEY_HAVA.derinlik.dik` listesine de yaz. Yazılmazsa küçük kayanın çevresinde kocaman turkuaz hale oluşur (buz için 40, kaya için 34).

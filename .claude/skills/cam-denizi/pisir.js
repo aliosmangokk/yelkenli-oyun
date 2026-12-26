@@ -64,15 +64,15 @@ const CIN = [
 // YAMAC: su altı derine uzatılmış ada (denetim/kuzeyYamac.py). Resim kutusu aşağı büyür; merkez = oyunun kullandığı ada merkezi, yerinde kalır
 const YAMAC = { sol: [330, 500], gecis: [3, 26] };
 const KUZEY = [
-  ['liman', -20, -610, 360, 4096], ['kale', -600, -90, 270, 2720], ['degirmen', 520, 470, 255, 2800], ['hisar', 480, -400, 205, 2120], ['pazar', -120, 80, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 235, 2520],
-  ['buzul', -640, -615, 300, 2880], ['donanma', -278, -92, 205, 2140], ['balina', 235, 225, 175, 1720], ['kemik', 40, 590, 235, 2300], ['kemer', -530, 470, 225, 2250],
-  ['rasathane', 755, -640, 205, 2360], ['selale', 760, 690, 205, 1960], ['kaplica', -775, 190, 165, 1650], ['buzkemer', -335, -330, 185, 1870], ['mors', -660, -345, 155, 1760],
+  ['liman', -20, -610, 360, 4096], ['kale', -600, -90, 270, 2720, { ...YAMAC, dosya: 'kale_yamac', merkez: [-599.73, -79.55] }], ['degirmen', 520, 470, 255, 2800, { ...YAMAC, dosya: 'degirmen_yamac', merkez: [520.88, 481.37] }], ['hisar', 480, -400, 205, 2120], ['pazar', -120, 80, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 235, 2520, { ...YAMAC, dosya: 'zirve_yamac', merkez: [695.74, 18.51] }],
+  ['buzul', -640, -615, 300, 2880, { ...YAMAC, dosya: 'buzul_yamac', merkez: [-636.97, -603.94] }], ['donanma', -278, -92, 205, 2140], ['balina', 235, 225, 175, 1720, { ...YAMAC, dosya: 'balina_yamac', merkez: [235.93, 231.54] }], ['kemik', 40, 590, 235, 2300], ['kemer', -530, 470, 225, 2250, { ...YAMAC, dosya: 'kemer_yamac', merkez: [-530.34, 478.93] }],
+  ['rasathane', 755, -640, 205, 2360, { ...YAMAC, dosya: 'rasathane_yamac', merkez: [755.74, -631] }], ['selale', 760, 690, 205, 1960, { ...YAMAC, dosya: 'selale_yamac', merkez: [762.3, 702.77] }], ['kaplica', -775, 190, 165, 1650], ['buzkemer', -335, -330, 185, 1870], ['mors', -660, -345, 155, 1760],
   ['buzdagi', 330, -690, 125, 1840, { ...YAMAC, dosya: 'buzdagi_yamac', merkez: [332.74, -676.85] }], ['buzdagi2', 420, 160, 74, 1100, { ...YAMAC, dosya: 'buzdagi_yamac', cevir: true, merkez: [421.71, 167.77] }], ['foklar', 330, -110, 92, 960], ['foklar2', -790, 670, 78, 832, { kaynak: 'foklar', cevir: true }],
   ['canli', 320, 700, 72, 896], ['canli2', -320, 720, 66, 800, { kaynak: 'canli', cevir: true }],
   // serpme: açık sudaki küçük karlı kayalar ve buzlar (kuzeySerpme.py)
   ['plaka', -545, -462, 46, 640], ['egik', -440, -545, 36, 640], ['yuvarlak', -790, -440, 38, 640], ['buzkaya', -400, -740, 40, 640], ['ikiz', 455, -775, 44, 640], ['cam', 420, -625, 24, 448],
-  ['resif', 610, -740, 46, 640], ['igne', 845, -470, 30, 640], ['sirt', 800, -200, 46, 640], ['tasisaret', 845, 300, 28, 512], ['basamak', 545, 262, 40, 640], ['halkabuz', 140, 372, 42, 640],
-  ['enkaz', -375, 115, 44, 640], ['bazalt', -385, 285, 34, 640], ['yassi', -830, 10, 44, 640], ['yalniz', -640, 770, 36, 640], ['camkaya', 520, 770, 42, 640]
+  ['igne', 845, -470, 30, 640], ['tasisaret', 845, 300, 28, 512], ['basamak', 545, 262, 40, 640], ['halkabuz', 140, 372, 42, 640],
+  ['enkaz', -375, 115, 44, 640], ['yalniz', -640, 770, 36, 640], ['camkaya', 520, 770, 42, 640]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kuzey/ada_${ek?.dosya || ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 // Unutulmuşların Adası. Sıra 0-11 oyunda anlam taşır (kaleler, görev ve hazine yerleri: shared/aileler.js, haritaCanlilik.js); bozma, yenisini sona ekle
 const AMAZON = [

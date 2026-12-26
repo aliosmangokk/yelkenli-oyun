@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Kuzey'de su altı yamacını derine uzatır: kara eski net kaynaktan, suyun altı Flow'un uzattığı resimden gelir.
 1) kuzeyYamac.py hazirla <ad> <tuval> <sx> <sy> <çıktı.jpg>   ada üstte, altı boş deniz (Flow'a yüklenir)
-2) kuzeyYamac.py birlestir <ad> <tuval> <sx> <sy> <flow.jpg> [iç sol] [iç sağ]
-   ada_<ad>_yamac.webp + kara_<ad>_yamac.png yazar. Tuval ve kayma 1024'lük ızgara birimi. İç sol/sağ: Flow resminde dikey dikiş varsa dikişin içi.
+2) kuzeyYamac.py birlestir <ad> <tuval> <sx> <sy> <flow.jpg> [iç sol] [iç sağ] [buz]
+   ada_<ad>_yamac.webp + kara_<ad>_yamac.png yazar. Tuval ve kayma 1024'lük ızgara birimi. İç sol/sağ: Flow resminde dikey dikiş varsa dikişin içi. buz: su altındaki parlak buzu yumuşatır (buzul, balina).
 """
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
 KAY = '.claude/skills/cam-denizi/kaynak/kuzey'; HEDEF = np.array([27., 67., 87.]); EN = 4096
+BUZ = sys.argv[-1] == 'buz'; sys.argv = [a for a in sys.argv if a != 'buz']
 is_, ad = sys.argv[1:3]; T, sx, sy = map(int, sys.argv[3:6]); yol = sys.argv[6]
 def yerlestir(im, en, zemin):
     k = en / T; n = round(1024 * k); c = Image.new(im.mode, (en, en), zemin)
@@ -36,6 +37,9 @@ u = np.clip((np.arange(EN) - s0) / (s1 - s0), 0, 1)[None, :, None]
 zemin = L[:, None] * (1 - u) + R[:, None] * u
 fark = N - zemin
 fark = np.where(fark < 0, fark * .55, fark)                       # koyu yarıklar açık denizi delmesin
+if BUZ:  # yalnız adanın alt ucundan aşağısı: suyun altındaki buz yüzeydeymiş gibi beyaz parlamasın, yandaki yüzen buzlar beyaz kalsın
+    t = np.array([54., 92., 94.]); alt = np.nonzero((kara > .5).any(1))[0].max()
+    fark += (np.where(fark > 0, t * (1 - np.exp(-np.maximum(fark, 0) / t)), fark) - fark) * sm(alt - 120, alt + 160, np.arange(EN))[:, None, None]
 x = np.arange(EN); y = np.arange(EN)
 kenar = (sm(s0, s0 + 420, x) * sm(0, 420, s1 - x))[None, :] * sm(0, 420, EN - y)[:, None]
 su = HEDEF + fark * kenar[..., None]

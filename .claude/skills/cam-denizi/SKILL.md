@@ -130,6 +130,7 @@ Aynı teknik, fırtına sonrası havası. Ayrıntı: `docs/FIRTINA_KIYISI_HARITA
 - Su altında mercan varsa kara maskesini renge bırakma: `denetim/karaMaske.py` + `kaynak/karayip/bolgeler.json`, pişiricide `kara_<ad>.png`.
 - Doğal derinlik geçişi: `hava.derinlik` (`denizDerinligi.js`); yazılmazsa harita eskisi gibi çizilir.
 - Su altı yamacını derine uzatmak: `denetim/yamacUzat.py`. Yalnız bize bakan ön yüzde ve birkaç adada; pişiricide `gecis` leke kenarını yumuşatır.
+- Yamacı Flow'a çizdirip eski net karayla birleştirmek (Kuzey, en güzel sonuç): `denetim/kuzeyYamac.py`, ayrıntı `docs/KUZEY_HARITASI.md`.
 - Ada boyunu metreyle değil, resimdeki ev / ağaç ile geminin oranına göre seç.
 - Çarpışmayı Node'da sınarken önce `sunucuKaraKur()` çağır; çağrılmazsa kara hiç yoktur ve sonuç yanlışlıkla temiz çıkar.
 
