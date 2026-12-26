@@ -97,9 +97,9 @@ export const HARITALAR = {
     adaGorsel: KUZEY_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 12, z: -500, h: -1.48 },
+      baslangic: { x: -30, z: -500, h: -1.48 },
       duvarlar: [],
-      guvenli: { x: 12, z: -500, r: 74 }
+      guvenli: { x: -30, z: -500, r: 74 }
     },
     kameraUzaklik: 1.25, // yeni nesil haritalarla aynı gemi-ada dengesi
     buzGecidi: {

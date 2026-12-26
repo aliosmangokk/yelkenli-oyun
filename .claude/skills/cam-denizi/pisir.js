@@ -64,7 +64,7 @@ const CIN = [
 // YAMAC: su altı derine uzatılmış ada (denetim/kuzeyYamac.py). Resim kutusu aşağı büyür; merkez = oyunun kullandığı ada merkezi, yerinde kalır
 const YAMAC = { sol: [330, 500], gecis: [3, 26] };
 const KUZEY = [
-  ['liman', -20, -610, 360, 4096], ['kale', -600, -90, 270, 2720, { ...YAMAC, dosya: 'kale_yamac', merkez: [-599.73, -79.55] }], ['degirmen', 520, 470, 255, 2800, { ...YAMAC, dosya: 'degirmen_yamac', merkez: [520.88, 481.37] }], ['hisar', 480, -400, 205, 2120], ['pazar', -120, 80, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 235, 2520, { ...YAMAC, dosya: 'zirve_yamac', merkez: [695.74, 18.51] }],
+  ['liman', -40, -610, 457, 5376], ['kale', -600, -90, 270, 2720, { ...YAMAC, dosya: 'kale_yamac', merkez: [-599.73, -79.55] }], ['degirmen', 520, 470, 255, 2800, { ...YAMAC, dosya: 'degirmen_yamac', merkez: [520.88, 481.37] }], ['hisar', 480, -400, 205, 2120], ['pazar', -120, 80, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 235, 2520, { ...YAMAC, dosya: 'zirve_yamac', merkez: [695.74, 18.51] }],
   ['buzul', -640, -615, 300, 2880, { ...YAMAC, dosya: 'buzul_yamac', merkez: [-636.97, -603.94] }], ['donanma', -278, -92, 205, 2140], ['balina', 235, 225, 175, 1720, { ...YAMAC, dosya: 'balina_yamac', merkez: [235.93, 231.54] }], ['kemik', 40, 590, 235, 2300], ['kemer', -530, 470, 225, 2250, { ...YAMAC, dosya: 'kemer_yamac', merkez: [-530.34, 478.93] }],
   ['rasathane', 755, -640, 205, 2360, { ...YAMAC, dosya: 'rasathane_yamac', merkez: [755.74, -631] }], ['selale', 760, 690, 205, 1960, { ...YAMAC, dosya: 'selale_yamac', merkez: [762.3, 702.77] }], ['kaplica', -775, 190, 165, 1650], ['buzkemer', -335, -330, 185, 1870], ['mors', -660, -345, 155, 1760],
   ['buzdagi', 330, -690, 125, 1840, { ...YAMAC, dosya: 'buzdagi_yamac', merkez: [332.74, -676.85] }], ['buzdagi2', 420, 160, 74, 1100, { ...YAMAC, dosya: 'buzdagi_yamac', cevir: true, merkez: [421.71, 167.77] }], ['foklar', 330, -110, 92, 960], ['foklar2', -790, 670, 78, 832, { kaynak: 'foklar', cevir: true }],
@@ -271,7 +271,7 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'kuzey' ? [6, 296, 1012, 440, 4, 505, 640, 230, 70, 480, 610] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
     const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);

@@ -53,14 +53,14 @@ const LIMAN_KISILERI = {
     ]
   },
   map2: {
-    oran: 4048 / 1760, tamEkran: true, enFazla: '115vw', // ada ekranı kaplar; enFazla: kenardaki kişiler taşmasın
+    oran: 968 / 336, tamEkran: true, enFazla: '115vw', // ada ekranı kaplar; enFazla: kenardaki kişiler taşmasın
     kisiler: [
-      { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 67, y: 36, portre: 'magnus' },
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 87.5, y: 53, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 72, y: 61, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 50.3, y: 49, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 39, y: 54, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 21, y: 71, portre: 'kral_katili' }
+      { id: 'gorev', ad: 'Magnus Eisenbart', is: 'Görevler', x: 74, y: 33, portre: 'magnus' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 89, y: 53, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 79, y: 61, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 43.7, y: 53, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 55, y: 51, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 17, y: 71, portre: 'kral_katili' }
     ]
   },
   map3: {
