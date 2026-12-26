@@ -884,7 +884,7 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'cin' || abisGor < 0.72;
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'map1' || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'cin' || abisGor < 0.72;
       bulutInst.visible = !sadeMi;
       golgeInst.visible = !sadeMi;
       fenerInst.visible = !sadeMi;

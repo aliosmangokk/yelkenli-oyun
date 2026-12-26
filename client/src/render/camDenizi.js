@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') ve Penglai Adaları ('cin', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') Penglai Adaları ('cin') ve Unutulmuşların Adası ('map1', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -173,6 +173,19 @@ export const CIN_HAVA = {
   // sis: her adanın <ad>_s.webp haritası sisin yerini söyler (öndeki kule sisi kapatır), gürültü onu yavaşça gezdirir
   sis: { renk: [222, 228, 223], guc: 2.4, tavan: .86, ruzgar: [1.5, .35], deniz: .32 }
 };
+// Unutulmuşların Adası (map1) · yağmur altındaki Amazon: koyu orman yeşili deniz, bulutlu gökten gelen yumuşak ışık, ağaçların arasından tüten nem.
+// Yağmur, şimşek, papağanlar ve sesler render/amazonAtmosfer.js'te
+export const AMAZON_HAVA = {
+  deniz: { koyu: [17, 66, 62], acik: [27, 84, 77], sig: [44, 134, 110], sisSu: [34, 82, 76], sisHava: [96, 126, 120], vurgu: 0xe6efe6, kostik: .04, parilti: .07, dalga: .78, kirisik: .09 },
+  derinlik: { harita: 'map1', orta: [27, 98, 86], sig: [40, 122, 104], genislik: 46, dik: {}, cukur: [] },
+  gunes: 0xf4f1e2, gunesGuc: 1.3, gok: 0xdde8e6, zemin: 0x2f4f48, gokGuc: .92,
+  isikli: [1.05, 1.05, 1.02], golge: [.84, .87, .88],
+  bulut: { esik: [.44, .74], olcek: .0056, ruzgar: [4.2, 1.6] },
+  sis: { renk: [205, 216, 212], guc: 2.2, tavan: .82, ruzgar: [1.9, .5], deniz: .2 }
+};
+// Köprü gibi yüksekte duran parçalar: aynı ada resminden, geçen gemilerin üstüne çizilir
+const UST_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const UST_FS = 'uniform sampler2D uTex;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTex,vUv);}';
 // Açık denizin üstünden geçen geniş, ince sis bantları: deniz ve ada resminin suyu aynı işlevi okur → dikiş olmaz
 const DENIZ_SISI = `uniform vec3 uSisR;uniform vec4 uSisAyar;uniform vec2 uSag3;uniform vec2 uYuk3;uniform float uSisDeniz;
 float denizSisi(vec2 p,float t){
@@ -297,6 +310,14 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
         m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;
         m.position.set(a.x, 0, a.z).addScaledVector(KAMERA_YON, -95);
         grup.add(m);
+        if (a.ust) doku(a.ust, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }).then(t => {
+          if (n !== nesil || !t) return;
+          const [u, v, en, boy] = a.ustKutu, um = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik * en, a.boyM * boy),
+            new THREE.ShaderMaterial({ uniforms: { uTex: { value: t } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: UST_VS, fragmentShader: UST_FS }));
+          um.quaternion.copy(m.quaternion); um.renderOrder = 5; // gemilerin üstünde, bulut gölgesinin (6) altında
+          um.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
+          grup.add(um);
+        }).catch(e => console.warn('Köprü katmanı yüklenemedi:', a.ust, e));
       }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e));
     }
   }

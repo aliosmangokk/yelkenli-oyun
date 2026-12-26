@@ -42,14 +42,14 @@ const halkaHTML = k => {
 // Haritaya göre limandaki kişiler (x, y: liman görselindeki bina konumu, %)
 const LIMAN_KISILERI = {
   map1: {
-    oran: 3765 / 1574,
+    oran: 985 / 616, tamEkran: true, // köy yakından, ekranı kaplar (pisir.js limanSahnesi)
     kisiler: [
-      { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 54.5, y: 21, portre: 'rodrigo' },
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 69, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 23, y: 72, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 37, y: 54, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 52, y: 48, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 78, y: 40, portre: 'kral_katili' }
+      { id: 'gorev', ad: 'Amiral Rodrigo', is: 'Görevler', x: 50.8, y: 52.5, portre: 'rodrigo' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 55, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 66.5, y: 72, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 35.5, y: 63, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 61, y: 59, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 32.2, y: 46.5, portre: 'kral_katili' }
     ]
   },
   map2: {
@@ -332,7 +332,7 @@ export function limanPanelKur({ marketAc,
           ? '/map2/liman1_buzul_tersanesi.webp'
           : map3
             ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
-            : '/unutulmuslar/flow4k/flow_l_kita.webp';
+            : '/amazon/liman_sahne.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
     if (armaEl) armaEl.textContent = cam ? '🏔️' : baharat ? '🌅' : karayip ? '⛈️' : cin ? '🏮' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';

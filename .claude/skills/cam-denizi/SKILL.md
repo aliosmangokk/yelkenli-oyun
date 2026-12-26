@@ -153,6 +153,13 @@ Aynı teknik, üstüne sis. Ayrıntı: `docs/CIN_HARITASI.md`.
 - Doku yoğunluğu 9,5-11 piksel/birim; üstü bellek sınırını (300 MB) aşar.
 - Deniz sisi suyu grileştirir: rengi kapatmadan önce oyundan kare al, suyun doygunluğunu referans fotoğrafla ölç.
 
+## Unutulmuşların Adası (harita `map1`, pişirici adı `amazon`, 2026-12-26)
+Ayrıntı `docs/UNUTULMUSLAR_HARITASI.md`. Bu haritada öğrenilenler:
+- **Kapıyı paylaşma:** 5199 başka bir oturumun sunucusu olabilir; o zaman pişen dosyalar onun klasörüne yazılır. Önce `lsof -nP -iTCP:5199 -sTCP:LISTEN` bak, doluysa `PORT=5198 python3 .claude/skills/cam-denizi/sunucu.py`.
+- `pisir.js` değişince tarayıcı eskisini tutabilir: sayfada `fetch('pisir.js',{cache:'reload'})`, sonra yenile.
+- Flow 16:9 verirse `adaHazirla.py` kenarları denizle doldurur; `--sari` saz çatı ve toprak yolun sarısını azaltır; sissiz tek resim de kabul edilir.
+- **Köprü altından geçiş:** köprü `ust` katmanı olarak ayrı pişer ve geminin üstüne çizilir. Uçurumun örttüğü su `gecit` + `gecitYari` ile yalnız çarpışmada açılır; koordinatlar 1024'lük ızgaradadır. Yarı genişliği tıklayıp rota buldurarak dene, elle geçmek yetmez.
+
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.

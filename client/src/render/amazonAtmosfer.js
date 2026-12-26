@@ -287,6 +287,21 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
     return buf;
   }
 
+  // Ormana yağan yağmur: tok gövde + yaprakların ince hışırtısı. Tek tek damla ("şıp") sesi YOK (kullanıcı kapattırdı, geri koyma)
+  function yagmurSesiKur() {
+    pinkBuf = gurultuBufferYap(sesCtx, 5.0, 'pink');
+    brownBuf = gurultuBufferYap(sesCtx, 4.6, 'brown');
+    const katman = (tip, hz, hp, q) => {
+      const src = sesCtx.createBufferSource(), g = sesCtx.createGain(), f = sesCtx.createBiquadFilter();
+      src.buffer = pinkBuf; src.loop = true; src.playbackRate.value = hp ? 1.13 : 1; // iki katman aynı anda başa sarmasın
+      f.type = tip; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(anaGain); src.start();
+      return g;
+    };
+    yagmurGain = katman('lowpass', 1100, false, .4);
+    yaprakGain = katman('bandpass', 3600, true, .5);
+  }
+
   function sesBaslat() {
     if (typeof baglamAl === 'function') {
       const b = baglamAl();
@@ -296,6 +311,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
         anaGain = sesCtx.createGain();
         anaGain.gain.value = 0.0;
         anaGain.connect(b.hedef || sesCtx.destination);
+        yagmurSesiKur();
       }
       return;
     }
@@ -306,11 +322,11 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
-      // Yalnızca hafif tropikal kuş cıvıltıları (yağmur, yaprak rüzgârı ve gök gürültüsü kapalı)
       sesCtx = new AC();
       anaGain = sesCtx.createGain();
       anaGain.gain.value = 0.0;
       anaGain.connect(sesCtx.destination);
+      yagmurSesiKur();
     } catch {}
   }
 
@@ -489,7 +505,8 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
     firtinaZorla(k) { zorFirtina = Math.max(0, Math.min(1, k || 0)); },
     simsekCak(sert = true) { zorSimsek = sert ? 2 : 1; },
     sesBaslat,
-    guncelle(dt, t, odakX, odakZ, aktif, zoom = 1) {
+    // orman: Unutulmuşların Adası (yağmur sesi ve her şimşekte gök gürültüsü); tutulma sağanağında ses eskisi gibi
+    guncelle(dt, t, odakX, odakZ, aktif, zoom = 1, orman = false) {
       grup.visible = !!aktif;
       const sesC = aktif ? sesCarpanAl() : 0;
       if (sesCtx && anaGain) {
@@ -511,7 +528,15 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       const yog = bulutMat.uniforms.uYogunluk.value;
 
       if (sesCtx && anaGain && sesC > 0.005) {
-        // Arka planda yalnızca doğal tropikal kuş sesleri çalar (yağmur / rüzgâr / gök gürültüsü kapalı)
+        if (yagmurGain) {
+          yagmurGain.gain.setTargetAtTime(orman ? (saganak ? .15 : .09) : 0, sesCtx.currentTime, 1.2);
+          yaprakGain.gain.setTargetAtTime(orman ? (saganak ? .10 : .055) : 0, sesCtx.currentTime, 1.2);
+        }
+        // Şimşekten sonra gelen gök gürültüsü
+        if (gurultuGecikme > 0) {
+          gurultuGecikme -= dt;
+          if (gurultuGecikme <= 0) { gokGurultusuCal(gurultuSiddet, simsekSertMi); gurultuGecikme = -1; }
+        }
         kusSesTimer -= dt;
         if (kusSesTimer <= 0) {
           amazonHayvanSesiCal();
@@ -580,7 +605,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       // 3) Sürekli koyu fırtına bulut gölgesi & çift darbeli şimşek
       bulutMat.uniforms.uT.value = t;
       bulutMesh.position.set(odakX, 34, odakZ);
-      const tabanKararma = saganak ? 0.68 : 0.42;
+      const tabanKararma = orman ? (saganak ? 0.40 : 0.16) : saganak ? 0.68 : 0.42; // yeni adaların renkleri bulut altında boğulmasın
       bulutKararma = Math.max(tabanKararma, bulutKararma - dt * 0.12);
       bulutMat.uniforms.uKararma.value = bulutKararma;
 
@@ -591,9 +616,10 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
         zorSimsek = 0;
         simsekParilti = simsekSertMi ? 1.4 : (saganak ? 0.95 : 0.72);
         simsekIkinci = simsekSertMi ? 0.13 : 0.18;
-        if (simsekSertMi) { bulutKararma = 1.0; saganakSonrasiSisT = Math.max(saganakSonrasiSisT, 11.0); }
-        gurultuSiddet = simsekSertMi ? 1.0 : (saganak ? 0.85 : 0.68);
-        gurultuGecikme = simsekSertMi ? 0.03 : 0.20;
+        if (simsekSertMi) { bulutKararma = orman ? 0.35 : 1.0; saganakSonrasiSisT = Math.max(saganakSonrasiSisT, 11.0); }
+        // Yakına düşen hemen çatlar, uzaktaki birkaç saniye sonra yuvarlanarak gelir
+        gurultuSiddet = (simsekSertMi ? 1.0 : (saganak ? 0.85 : 0.68)) * (.8 + Math.random() * .4);
+        gurultuGecikme = !orman ? -1 : simsekSertMi ? .15 + Math.random() * .35 : 1.1 + Math.random() * 1.8;
         simsekTimer = zorFirtina > 0.5 ? 3.2 + Math.random() * 4.5 : (saganak ? 5.5 : 8.5) + Math.random() * 6.0;
       }
       if (simsekIkinci > 0) {
@@ -608,7 +634,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       const cizgiBoy = saganak ? 13.0 : 9.5;
       const ruzgarX = saganak ? -2.5 : -1.5;
       const ruzgarZ = saganak ? -1.6 : -0.9;
-      const aktifAdet = saganak ? 740 : 460;
+      const aktifAdet = saganak ? 820 : orman ? 620 : 460;
       yagmurGeo.setDrawRange(0, aktifAdet * 2);
       yagmurMat.opacity = (saganak ? 0.36 : 0.26) * Math.min(1, yog * 1.25);
 

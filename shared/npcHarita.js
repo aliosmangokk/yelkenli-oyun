@@ -5,7 +5,12 @@ import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { SANTORINI_FILO_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js';
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
 
+// Bu haritalarda NPC gemisi çıkmaz (çevrimdışı ve sunucu). Kullanıcı kararı 2026-12-26: Unutulmuşların Adası'nın NPC'leri
+// yeniden ayarlanana kadar kapalı. Geri açmak için 'map1'i listeden sil.
+export const NPC_KAPALI_HARITALAR = ['map1'];
+
 export function haritaNpcTanimlari(haritaId = 'map3') {
+  if (NPC_KAPALI_HARITALAR.includes(haritaId)) return [];
   if (haritaId === 'cam') {
     // Niflheim Fiyordu: liman önünde (güvenli bölgenin hemen dışında) birkaç gemi; vurulmadan saldırmaz
     // 4. durak: buzul gemileri Unutulmuşların Adası hanedanlarından güçlüdür

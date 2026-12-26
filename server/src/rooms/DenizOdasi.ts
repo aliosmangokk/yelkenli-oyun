@@ -8,7 +8,7 @@ import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
-import { haritaNpcTanimlari } from '../../../shared/npcHarita.js';
+import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
@@ -591,7 +591,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.bossNpc = this.npcSim.find(n => n.tanim.tip === 'boss') || null;
 
     // 2) Harita-bazlı NPC Filosu
-    if (this.haritaId === 'map1') {
+    if (NPC_KAPALI_HARITALAR.includes(this.haritaId)) {
+      // NPC'ler bu haritada şimdilik kapalı (shared/npcHarita.js)
+    } else if (this.haritaId === 'map1') {
       // Map 1: Yalnızca Kara Lotus & Kızılbaşlar (aile başı 7 kalıcı gezgin gemi = 14 aktif gemi; tüm haritada gezer & savaşırlar!)
       for (let aIdx = 0; aIdx < KORSAN_AILELERI.length; aIdx++) {
         const aile = KORSAN_AILELERI[aIdx];
@@ -3935,7 +3937,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kuzeyOlayAdim(canliOyuncular);
       } else if (this.haritaId === 'ruh') {
         this.ruhOlayAdim();
-      } else if (this.haritaId === 'map1') {
+      } else if (this.haritaId === 'map1' && !NPC_KAPALI_HARITALAR.includes('map1')) {
         this.kaleSavunmaAdim(canliOyuncular);
         this.aileCatismaAdim();
         this.aileDestekAdim();

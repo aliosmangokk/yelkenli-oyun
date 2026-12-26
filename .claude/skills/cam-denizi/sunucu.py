@@ -4,7 +4,8 @@ Depo kökünden: python3 .claude/skills/cam-denizi/sunucu.py  →  http://127.0.
 import http.server, os, re, urllib.parse
 
 KOK = os.getcwd()
-IZIN = re.compile(r'^(client/public/(cam|baharat|karayip|cin)/[a-z0-9_]+\.webp|shared/(cam|baharat|karayip|cin)Yerlesim\.js|shared/adaMaskeleri(Cam|Baharat|Karayip|Cin)\.js)$')
+PORT = int(os.environ.get('PORT', 5199))  # başka oturum 5199'u tutuyorsa: PORT=5198 (yoksa sayfa ONUN klasörüne yazar)
+IZIN = re.compile(r'^(client/public/(cam|baharat|karayip|cin|amazon)/[a-z0-9_]+\.webp|shared/(cam|baharat|karayip|cin|amazon)Yerlesim\.js|shared/adaMaskeleri(Cam|Baharat|Karayip|Cin|Amazon)\.js)$')
 
 
 class Isleyici(http.server.SimpleHTTPRequestHandler):
@@ -24,4 +25,4 @@ class Isleyici(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
 
-http.server.ThreadingHTTPServer(('127.0.0.1', 5199), Isleyici).serve_forever()
+http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Isleyici).serve_forever()

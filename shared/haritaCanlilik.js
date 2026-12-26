@@ -12,7 +12,7 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm1_kuzey_bogaz',
       ad: 'Obsidyen Boğaz Akıntısı',
-      x1: -68, z1: -488,
+      x1: -68, z1: -400,
       x2: 330, z2: -428,
       yaricap: 48,
       ileriYuzde: 16,
@@ -30,8 +30,8 @@ export const HARITA_AKINTILAR = {
     {
       id: 'm1_guney_firtina',
       ad: 'Güney Fırtına Akıntısı',
-      x1: 308, z1: 533,
-      x2: -360, z2: 465,
+      x1: 290, z1: 440,
+      x2: -250, z2: 480,
       yaricap: 48,
       ileriYuzde: 15,
       tersYuzde: -10
@@ -147,7 +147,7 @@ export const SISE_BILMECELER = [
   {
     id: 'm1_jaguar', harita: 'map1', ad: 'Jaguar Şelalesi Mührü',
     bilmece: 'Jaguar\'ın gürlediği şelalenin doğu yakasında, köpüren suların hemen açığında batık altın sandığı uyur.',
-    x: 423, z: -239, r: 46,
+    x: 466, z: -230, r: 46,
     odul: { altin: 2800, inci: 24, karGulle: 60, xp: 450 }
   },
   {
@@ -159,7 +159,7 @@ export const SISE_BILMECELER = [
   {
     id: 'm1_cenote', harita: 'map1', ad: 'Turkuaz Cenote Emaneti',
     bilmece: 'Kutsal turkuaz çukurun kuzey kıyısında, rüzgârın durduğu durgun sularda unutulmuş gümüş sandık saklıdır.',
-    x: -692, z: 565, r: 46,
+    x: -695, z: 532, r: 46,
     odul: { altin: 3100, inci: 28, karGulle: 65, xp: 480 }
   },
   {
@@ -171,7 +171,7 @@ export const SISE_BILMECELER = [
   {
     id: 'm1_obsidyen', harita: 'map1', ad: 'Asma Köprü Kaçakçısı',
     bilmece: 'Kuzeydoğudaki asma köprülü obsidyen boğazın batı ağzında, akıntının kırdığı taşların dibinde.',
-    x: 424, z: -584, r: 46,
+    x: 336, z: -580, r: 46,
     odul: { altin: 3200, inci: 28, karGulle: 70, xp: 500 }
   },
   {
@@ -183,13 +183,13 @@ export const SISE_BILMECELER = [
   {
     id: 'm1_gunes_rasathane', harita: 'map1', ad: 'Güneş Rasathanesi Sunusu',
     bilmece: 'Güneydeki Altın Güneş Rasathanesi\'nin batı burnuna yanaş; gölge suya düştüğünde hazine kendini açar.',
-    x: -217, z: 617, r: 46,
+    x: -235, z: 630, r: 46,
     odul: { altin: 3000, inci: 26, karGulle: 65, xp: 480 }
   },
   {
     id: 'm1_cangil_falez', harita: 'map1', ad: 'Cangıl Falez Ganimeti',
     bilmece: 'En güneydoğudaki cangıl falezinin kuzeybatı açığında, haritanın bittiği suların eşiğinde.',
-    x: 643, z: 631, r: 46,
+    x: 596, z: 626, r: 46,
     odul: { altin: 3500, inci: 32, karGulle: 75, xp: 540 }
   },
   // Map 2 (Donmuş Kuzey Fiyordu — 4 Oksuz Bilmece)
@@ -320,7 +320,7 @@ export const FILO_ADALARI = [
     harita: 'map1',
     adaIdx: 1,
     ad: 'Obsidyen Boğaz Kalesi',
-    x: 424, z: -564, r: 56,
+    x: 330, z: -560, r: 56,
     saatlikTabanHarac: 2800,
     kuleGorsel: '' // Google Flow kule görseli yuvası
   },
