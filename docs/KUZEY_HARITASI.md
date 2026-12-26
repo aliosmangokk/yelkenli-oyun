@@ -41,6 +41,12 @@ Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı he
 - Mini haritanın küçük resim belleği (`adaYukle.js`) 36 ada ile sınırlıydı; 39 adada mini harita boş kalıyordu. Sınır 64 oldu ve açık haritanın resmi silinmez.
 - Tipide sis beyaza döner: `KUZEY_HAVA.tipi`.
 
+## Kar (2026-12-26, seçim bekliyor)
+`client/src/render/kuzeyKar.js`: taneler tek `Points`, havadaki kar tülü tek ekran düzlemi; hareketin tamamı ekran kartında. Türler `KAR_TURLERI`: `sakin`, `ruzgar`, `lapa`, `canli` (üçü sırayla), tipide kendiliğinden `tipi`.
+- Şimdilik yalnız `?harita=map2&kar=sakin|ruzgar|lapa|canli|eski` ile açılır (`client/src/karOnizleme.js` seçim paneli). Parametresiz oyun eski karı kullanır. Seçimden sonra panel ve eski kar (`dunya.js` `karPoints`) kaldırılır.
+- Dersler: kristal desenli tane küçükken nokta gibi durur, düzensiz yumuşak yumak doğal görünür. Öndeki flu tane düzgün daire olursa su damlası sanılır. Kamera dik izdüşümlü; derinlik boy, hız ve gemi gidince kayma payıyla verilir.
+- Chrome 1728×817 2×: dururken dört tür ve tipi 120-130 FPS (eski kar 126).
+
 ## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
 Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
 Bakılmayan: gece yarısı filosunun canlı çıkışı ve çevrimiçi oyun.

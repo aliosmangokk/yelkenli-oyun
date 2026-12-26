@@ -842,7 +842,7 @@ void main(){
         }
       }
       // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!) — Abis geçişinde yumuşakça silinir
-      const karAktif = !!haritaCfg.karYagisi && abisGor > 0.02;
+      const karAktif = !!haritaCfg.karYagisi && abisGor > 0.02 && !ortam?.yeniKar;
       karPoints.visible = karAktif;
       if (karAktif) {
         const tipi = !!ortam?.tipiAktif;
