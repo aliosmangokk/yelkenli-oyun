@@ -16,7 +16,7 @@
 | `buzdagi`, `foklar`, `canli` | İkişer kez (biri aynalı) |
 | `plaka` … `camkaya` (17 parça) | Açık sudaki küçük karlı kayalar ve buzlar; hepsi ayrı resim |
 
-Orta sular bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından çıkar (`shared/haritalar.js`; sunucu, istemci ve Buzul Çemberi aynı noktayı okur).
+Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı herkes görsün); buza sıkışmış filo (`donanma`) hemen batısında, bazalt kemer (`kemer`) güneybatıda. Pazarın önü (güney) ve doğusu bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından çıkar (`shared/haritalar.js`; sunucu, istemci ve Buzul Çemberi aynı noktayı okur).
 
 ## Üretim sırası
 1. Flow'da ada resmi, sonra aynı resimden siyah-beyaz kara maskesi. Kar ile buz renkten ayrılmadığı için kara **hiçbir yerde renkten bulunmaz**. 21:9 liman maskesi 16:9'a tamamlanmış kopyadan alınır.

@@ -131,7 +131,7 @@ export const HARITALAR = {
       ad: 'Güney Geçidi → Unutulmuşların Adası'
     },
     gecitGiris: { x: -75, z: 795, h: 1.57 },
-    donmusFilo: { x: 90, z: -70 }, // gece yarısı Donmuş Filo'nun çıktığı su: buzda donmuş kalyonların önü
+    donmusFilo: { x: 90, z: -70 }, // gece yarısı Donmuş Filo'nun çıktığı su: ortadaki kış pazarının doğusu
     atlasKonum: { x: 64, y: 31 },
     aciklama: 'İmparatorluğun donmuş kuzey sınırları. Tek güvenli liman Buzul Kraliyet Tersanesi; gece yarısı (TSİ 00:00) saat kulesi çaldığında Donmuş Filo ve Buz Tacı\'nın Muhafızı uyanır.',
     girisHikaye: {

@@ -201,8 +201,8 @@ export const SISE_BILMECELER = [
   },
   {
     id: 'm2_kis_pazari', harita: 'map2', ad: 'Kış Pazarı Kaçak Kasası',
-    bilmece: 'Güneybatıdaki taş köprülü kış pazarının kuzey kıyısında, donmuş tüccar teknelerinin arasında.',
-    x: -530, z: 355, r: 48,
+    bilmece: 'Haritanın ortasındaki taş köprülü kış pazarının kuzey kıyısında, donmuş tüccar teknelerinin arasında.',
+    x: -123, z: -45, r: 48,
     odul: { altin: 3900, inci: 35, karGulle: 85, xp: 640 }
   },
   {
