@@ -37,7 +37,7 @@ Her haritanın kendi denizcileri olacak: kendi gövdesi, kendi yelkeni, kendi sa
 7. **Yelken ve gövde rengi haritanın paletinden gelir.** Niflheim'da kırmızı yok: sis beyazı, gece petrolü, çam yeşili, soluk ay.
 8. **Gemi küt ya da dikdörtgen durmaz.** Pruva sivri; kıç dik, yuvarlak ve bodoslamalı; güverte hattı kesintisiz.
 9. **Deniz nefes alır.** Batan gemi aynı yerde 15 saniyede belirmez; 45 saniye sonra, gözden uzakta doğar. (Oyuncu doğum yerinden ayrılmazsa en geç 90 saniyede doğar.)
-10. **Her aile tek yelken resmi taşır (27 Aralık, kullanıcı kararı).** Santorini 3 yaba, Kuzey 4 baykuş, Niflheim 9 uluyan kurt, Baharat 13 pusula yıldızı, Fırtına 16 kurukafa dümen, Kara Lotus 21, Kızılbaş 24 palalı boğa, Penglai 27 turna, Abis 30 kırık taç. Rütbeyi boy, direk, top ve kıç ayırır. Diğer 21 resim saklı: numaralı tablo `docs/npc-yelkenleri.jpg`, değiştirme yeri `npcAileGemi.js` içindeki `AILE_YELKENI`. Aşağıdaki tablolarda gemi gemi anlatılan yelkenler bu saklı resimlerdir.
+10. **Yelkenleri kullanıcı numarayla seçti (27 Aralık, ikinci seçim).** Santorini 2 ahtapot, Kuzey 5 kar kristali, Niflheim 8 rün, Fırtına 16 kurukafa dümen, Kızılbaş 22 çapraz pala, Abis 30 kırık taç. İki yelkenli aileler: Baharat 11 (Sambuk, Bağla) ve 12 (Gurab, Süheyl); Kara Lotus 20 (Kül, Kor) ve 21 (Gölge, Hükümdar); Penglai 25 (Jiao, Bixi) ve 27 (Turna). Rütbeyi boy, direk, top ve kıç ayırır. Öteki resimler saklı: numaralı tablo `docs/npc-yelkenleri.jpg`, değiştirme yeri `npcAileGemi.js` içindeki `AILE_YELKENI`. Aşağıdaki tablolarda gemi gemi anlatılan yelkenler ilk tasarımlardır.
 
 ## 4. Aileler
 

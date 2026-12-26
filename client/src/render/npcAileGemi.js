@@ -183,13 +183,15 @@ const ABIS = {
   batikcan: gemi('Batık Çan', 1.24, 1.7, 'batikcan', AGIR({ tohum: 193, en: 3.4, nervur: [.36, .52, .68, .83], renk: boyali({ ...BAZALT, alt: '#5f7b7c' }, '#1b3036'), ekGovde: EK.zincir(0x7b8e8f) }), { flama: .9, direkler: [D(4.54, 22.8, .88, kat(.955, .60, 13.8, 15.6, 3.3, .18)), D(-1.27, 27.0, 1.0, kat(.96, .63, 16.2, 18.4, 3.9, .20)), D(-5.96, 16.8, .72)], gaff: [{ x: -5.96, alt: 3.0, ust: 10.6, en: 4.57, enUst: 4.2, kalkis: 2.8, derin: .45 }] }),
   yarimtac: gemi('Yarım Taç', 1.24, 2.1, 'yarimtac', SANCAK({ tohum: 197, basKalkis: 1.9, kicKalkis: 2.1, fener: [], renk: boyali({ ...BAZALT, govde: '#2e393b', alt: '#b9ab84' }, '#17363c'), ekGovde: ekler(EK.zincir(0x8fa3a3), EK.kule(2.2, 1.0)) }), { flama: 1, direkler: [D(5.14, 26.8, .9, ustKat(.97, .25, 10.4, 12.6, 1.9, .14), kat(.735, .48, 14.4, 16.2, 3.4, .19)), D(-0.55, 32.0, 1.06, ustKat(.97, .25, 12.2, 15.0, 2.2, .16), kat(.735, .505, 16.8, 19.2, 4.1, .21)), D(-5.83, 22.6, .8, kat(.955, .56, 11.0, 12.6, 2.8, .16))] }, { fenerCami: 'abis' })
 };
-// Bir ailenin bütün gemileri tek yelken resmi taşır. Değiştirmek için yalnız buradaki adı değiştir: 30 resmin hepsi AILE_YELKEN'de
-// duruyor, numaralı tablo docs/npc-yelkenleri.jpg. Baharat üçgen yelkenlidir; ona yalnız `latin: true` olanlar uyar
-const AILE_YELKENI = { sis: 'managarm', baharat: 'suheyl', firtina: 'enkaz', penglai: 'turna', lotus: 'lotus4', kizilbas: 'kizil3', kuzey: 'akinci', santorini: 'egekalyon', abis: 'yarimtac' };
-const tekYelken = (aile, gemiler) => Object.fromEntries(Object.entries(gemiler).map(([k, g]) => [k, { ...g, yelken: AILE_YELKENI[aile] }]));
+// Aile yelkenleri (kullanıcı seçimi): tek ad, ailenin bütün gemilerine takılır; iki yelkenli ailede [küçükler, büyükler, büyük gemiler].
+// Değiştirmek için yalnız buradaki adı değiştir: 30 resmin hepsi AILE_YELKEN'de duruyor, numaralı tablo docs/npc-yelkenleri.jpg.
+// Baharat üçgen yelkenlidir; ona yalnız `latin: true` olanlar uyar
+const AILE_YELKENI = { sis: 'stav', baharat: ['bagla', 'gurab', ['gurab', 'suheyl']], firtina: 'enkaz', penglai: ['jiao', 'turna', ['turna']], lotus: ['lotus3', 'lotus4', ['lotus3', 'lotus4']], kizilbas: 'kizil1', kuzey: 'muhafiz', santorini: 'egefirkateyn', abis: 'yarimtac' };
+const yelkenSec = (y, gemi) => typeof y === 'string' ? y : y[2].includes(gemi) ? y[1] : y[0];
+const aileYelkeni = (aile, gemiler) => Object.fromEntries(Object.entries(gemiler).map(([k, g]) => [k, { ...g, yelken: yelkenSec(AILE_YELKENI[aile], k) }]));
 const { kizil1, kizil2, kizil3, ...LOTUS } = ORMAN;
-export const AILE_GEMILERI = { ...tekYelken('sis', SIS_KURTLARI), ...tekYelken('baharat', BAHARAT), ...tekYelken('firtina', FIRTINA), ...tekYelken('penglai', PENGLAI), ...tekYelken('lotus', LOTUS), ...tekYelken('kizilbas', { kizil1, kizil2, kizil3 }),
-  ...tekYelken('kuzey', AYAZ), ...tekYelken('santorini', EGE), ...tekYelken('abis', ABIS) };
+export const AILE_GEMILERI = { ...aileYelkeni('sis', SIS_KURTLARI), ...aileYelkeni('baharat', BAHARAT), ...aileYelkeni('firtina', FIRTINA), ...aileYelkeni('penglai', PENGLAI), ...aileYelkeni('lotus', LOTUS), ...aileYelkeni('kizilbas', { kizil1, kizil2, kizil3 }),
+  ...aileYelkeni('kuzey', AYAZ), ...aileYelkeni('santorini', EGE), ...aileYelkeni('abis', ABIS) };
 // Kıç fenerinin camı: tek küçük ışıklı ağ. Kara Fener tuzağı kurulunca kehribardan kora döner (feneriKizart)
 const CAM = { kehribar: new THREE.MeshBasicMaterial({ color: 0xffb04a }), kor: new THREE.MeshBasicMaterial({ color: 0xff3a1c }), abis: new THREE.MeshBasicMaterial({ color: 0x5fe9ee }) };
 export const feneriKizart = (g, kor) => g.traverse(o => { if (o.userData.fenerCami) o.material = kor ? CAM.kor : CAM.kehribar; });
