@@ -28,8 +28,8 @@ export const LOTUS = {
   kisaAd: 'Kara Lotus',
   harf: 'L',
   adaIdx: 2,
-  // Unutulmuşların Adası · Ada 2 (Aztek Güneş Piramidi [-518, -68]) doğu-güneydoğu açık su koyu (>=30m açık su)
-  limanX: -435, limanZ: -8,
+  // Unutulmuşların Adası · Ada 2'nin güneyindeki açık su (kıyıya 60 m): takviyeler buradan çıkar
+  limanX: -510, limanZ: 100,
   devriyeMinR: 138,
   devriyeMaxR: 215,
   takipMaxR: 245,
@@ -97,6 +97,7 @@ export const LOTUS = {
 
 // Yalnız istemcinin çizdiği görünüm (statlara etkisi yoktur)
 export const LOTUS_GORUNUM = {
+  ozelGemiler: ['lotus1', 'lotus2', 'lotus3', 'lotus4'], // kademe sırasıyla → client/src/render/npcAileGemi.js
   gemiTipleri: ['korvet', 'kalyon', 'avci', 'elit'], // kademe sırasıyla → gemiTipleri.js
   glbBoya: KARA_LOTUS_GRI,
   kademeGlbBoya: {

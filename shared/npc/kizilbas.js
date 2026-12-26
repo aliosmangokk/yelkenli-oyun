@@ -1,12 +1,12 @@
-// Kara Kanlı Kızılbaşlar · Map 1, Ada 5
+// Kara Kanlı Kızılbaşlar · Map 1, Ada 7
 export const KIZILBAS = {
   id: 'kizilbas',
   ad: 'Kara Kanlı Kızılbaşlar',
   kisaAd: 'Kızılbaşlar',
   harf: 'K',
   adaIdx: 7,
-  // Unutulmuşların Adası · Ada 7 (Doğu Altın Güneş Rasathanesi [444, 389]) kuzeybatı açık su koyu (>=30m açık su)
-  limanX: 395, limanZ: 340,
+  // Unutulmuşların Adası · Ada 7'nin batısındaki açık su (kıyıya 60 m): takviyeler buradan çıkar
+  limanX: 283, limanZ: 390,
   devriyeMinR: 128,
   devriyeMaxR: 205,
   takipMaxR: 235,
@@ -47,6 +47,7 @@ export const KIZILBAS = {
 
 // Yalnız istemcinin çizdiği görünüm (statlara etkisi yoktur)
 export const KIZILBAS_GORUNUM = {
+  ozelGemiler: ['kizil1', 'kizil2', 'kizil3'], // kademe sırasıyla → client/src/render/npcAileGemi.js
   gemiTipleri: ['kalyon', 'avci', 'elit'], // kademe sırasıyla → gemiTipleri.js
   glbBoya: { bitis: 'zirhli', govde: '#3a1414', guverte: '#4a281e', serit: '#d87a38', susleme: '#ffa45c' },
   koyuBoya: { id: 'kizilbas_koyu',  bitis: 'zirhli',  govde: '#1d0d0e', guverte: '#261414', serit: '#9e2620', susleme: '#d24438', direk: '#110909' },

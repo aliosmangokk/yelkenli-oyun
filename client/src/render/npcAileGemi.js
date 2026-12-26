@@ -1,0 +1,239 @@
+// NPC AİLE GEMİLERİ: ilk üç geminin gövde kurucusunu ve işlenmiş dokularını paylaşır; ek model ya da doku dosyası inmez.
+// Aile kimliği silüet (ölçü + arma) ve bütün yelkeni kaplayan işlemeden gelir.
+import * as THREE from 'three';
+import './gemi.js'; // önce yüklenir: gemi.js ↔ buyukFirkateyn.js ↔ ilkUcGemi.js döngüsü yalnız bu sırayla kurulur
+import { ilkUcGemi, ILK_UC } from './ilkUcGemi.js';
+import { yuzIsigiEkle } from './celikRuzgarArma.js';
+import { flamaDalga } from './buyukFirkateynArma.js';
+import { aileYelkenResmi, LATIN } from './npcAileYelken.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+// Dolgun kare yelken: seren altından şişer, eteği derin oyuk; köşeler aşağıda kalır, altından güverte ve gök görünür
+// yan: yan kenarın dışa (+) ya da içe (-) kavisi
+function genisYelken(ust, alt, boy, derin, etek, yan = -.06) {
+  const NU = 22, NV = 13, P = [], U = [], C = [], I = [];
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+    const v = j / NV, u = i / NU * 2 - 1, k = Math.abs(u), en = (ust + (alt - ust) * Math.pow(v, .85)) * (1 + yan * Math.sin(Math.PI * v));
+    const karin = v < .6 ? Math.sin(v / .6 * Math.PI / 2) : 1 - .50 * Math.pow((v - .6) / .4, 1.7), enine = Math.pow(Math.max(0, 1 - Math.pow(k, 2.4)), .8);
+    P.push(derin * karin * (.20 + .80 * enine) + Math.cos(u * Math.PI * 7) * .06 * Math.pow(1 - v, 3), -v * boy + Math.pow(v, 2.6) * (1 - Math.pow(k, 1.8)) * boy * etek, u * en / 2); U.push(1 - i / NU, 1 - v);
+    const g = (.74 + .26 * Math.min(1, v * 4.5)) * (1 - .14 * Math.pow(k, 5)); C.push(g, g, g);
+  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, c = a + NU + 1; I.push(a, c, a + 1, a + 1, c, c + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+const kat = (t, boy, ust, alt, derin, r = .17) => ({ t, boy, ust, alt, derin, r, iskota: true });
+
+// Ailenin ortak tonu: fiyort köyünün koyu meşesi, çam yeşili küpeşte kuşağı, oksit bronz top ağzı
+const RENK = { govde: '#4d4136', karina: '#1a1c1b', guverte: '#675b4c', kusak: 0x2b2621, demir: 0x8d9c98, ic: 0x443a30, kapak: 0x4c4237, basamak: 0x6d6151, direk: 0x54493d, altin: 0x8b9a94, halka: 0x9fb3aa, cati: '#2b4743' };
+const CAM_YESILI = '#2c4a45';
+// Ortak hat: savaş gemisi yandan okunur. Kıçta basamaklı yüksek kasara, alçak orta güverte, yükselen baş, öne uzanan gaga.
+// Boy/en 3,5 dolayında kalır: uzun gövde kayık gibi durur, dönerken de ağır görünür. Kıç dik ve yuvarlak, pruva sivri
+const HAT = { basDolgun: .45, kicDar: .30, kicUs: 1.9, kicKavis: .85, kicYatik: .14, kicAlt: 1.3, basTop: 0, gulle: [], nervur: [] };
+const boyali = (o, kusak) => ({ ...RENK, ...o, bantlar: [{ a: .86, b: 1.9, renk: kusak, duz: true }, ...(o.alt ? [{ a: .24, b: .36, renk: o.alt }] : [])] });
+// Üç gövde sınıfı aynı hattı paylaşır; harita ruhu renkten, yelken biçiminden ve gövde ekinden gelir
+const DIREK = .93; // gövde kısaldı: direk de onunla alçalır, yelken boyu korunur
+const sinif = (temel, o, gaga) => ({ ...temel, ...o, top: { ...temel.top, ...o.top }, arma: undefined, ekGovde: h => { if (o.gaga !== 0) EK.gaga(o.gaga || gaga, o.gagaKalk)(h); o.ekGovde?.(h); } });
+const INCE = o => sinif({ ...ILK_UC.korvet, ...HAT, dokuOlcek: .5, xk: -7.9, xb: 8.7, en: 2.45, yuk: 2.6, basKalkis: 1.6, kicKalkis: 1.5, pruvaYatik: 3.7, dolgun: .48, kasara: { s: .34, h: 1.9 }, basKasara: { s: .80, h: .6 },
+  renk: boyali({}, CAM_YESILI), top: { ...ILK_UC.korvet.top, x0: -1.7, x1: 2.1, olcek: .84, kundak: false }, kusaklar: [{ f: .86, h: .2, d: .15 }, { f: .24, h: .16, d: .1 }], pencere: [{ n: 3, ara: .82, y: 1.25, h: .72, w: .5 }],
+  izgara: [[-.6, 1.3, 1.3], [3.0, 1.2, 1.1]], irgat: 4.9, yukler: [], fener: [-.5, .5], kamara: { x0: -5.6, x1: -3.8, en: .9, duvar: .45, kaburga: 2 }, dumen: .24, kicIc: { sade: true } }, o, 4.0);
+const AGIR = o => sinif({ ...ILK_UC.kalyon, ...HAT, dokuOlcek: .5, xk: -8.9, xb: 9.5, en: 3.0, yuk: 3.2, basKalkis: 1.7, kicKalkis: 1.6, pruvaYatik: 4.2, dolgun: .50, kasara: { s: .38, h: 1.8, ust: { s: .19, h: 1.7 } }, basKasara: { s: .79, h: .95 }, pencere: [{ n: 4, ara: .84, y: 1.3, h: .8, w: .52 }, { n: 4, ara: .84, y: 2.95, h: .8, w: .52 }],
+  renk: boyali({ lombarDemir: true }, CAM_YESILI), top: { ...ILK_UC.kalyon.top, x0: -2.4, x1: 2.9, olcek: .94 }, izgara: [[.5, 1.5, 1.5], [3.0, 1.3, 1.4]], irgat: 4.7, kamara: { x0: -4.8, x1: -3.0, en: 1.15, duvar: .6, kaburga: 3 }, dumen: .23, kicIc: { kaporta: [], yanPencere: [.10, .25, .32] } }, o, 4.2);
+const SANCAK = o => AGIR({ xk: -9.3, xb: 9.9, en: 3.2, yuk: 3.4, basKalkis: 1.9, kicKalkis: 1.8, kasara: { s: .38, h: 2.0, ust: { s: .20, h: 2.0 } }, basKasara: { s: .79, h: 1.15 }, fener: [-.72, 0, .72], gaga: 4.5, kamara: { x0: -5.0, x1: -3.0, en: 1.2, duvar: .64, kaburga: 3 }, ...o, top: { n: 4, x0: -2.9, x1: 3.7, olcek: .92, ...o.top } });
+
+// ---- Aileye özel yelkenler: Latin (Baharat) ve çıtalı yelpaze (Penglai). Direk eksenine asılır, don kadar yana açılır ----
+const V = (x, y, z) => new THREE.Vector3(x, y, z), YUK = V(0, 1, 0);
+const agKur = (P, U, C, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); return g; };
+const izgara = (NU, NV) => { const I = []; for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, c = a + NU + 1; I.push(a, c, a + 1, a + 1, c, c + 1); } return I; };
+const cubuk = (arma, a, b, r0, r1, mat = arma.mat.ahsap, n = 8) => { const y = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r0, y.length(), n), o = new THREE.Mesh(g, mat); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(YUK, y.clone().normalize())); y.multiplyScalar(.5).add(a); g.translate(y.x, y.y, y.z); o.castShadow = true; arma.grup.add(o); return o; };
+const ip = (arma, a, b, r = .035) => cubuk(arma, a, b, r, r, arma.mat.halat, 4);
+const kumasKoy = (arma, g) => { const o = new THREE.Mesh(g, arma.mat.yelken); o.castShadow = o.receiveShadow = true; Object.assign(o.userData, { kumas: 'yelken', hazir: true }); arma.grup.add(o); };
+const carmik = (arma, olcu, x, y) => { for (const s of [-1, 1]) for (const q of [-1.5, -.7, .1]) { const b = olcu.borda(x + q); ip(arma, V(x + q, b.y, s * (b.z - .1)), V(x + .12, y, s * .1), .04); } };
+
+function latinEkle(arma, olcu, { x, boy: direk, alt = 1.5, en, don = .5, kay = .40, derin = 1.7 }) {
+  const [A, T, K, E] = LATIN, y0 = olcu.guverte(x) + alt, vK = A[1] + (T[1] - A[1]) * (kay - A[0]) / (T[0] - A[0]), boy = (olcu.guverte(x) + direk * .94 - y0) / vK, cs = Math.cos(don), sn = Math.sin(don), n = V(sn, 0, cs);
+  const yer = (u, v, d = 0) => V(x + .1 - (u - kay) * en * cs, y0 + v * boy, (u - kay) * en * sn).addScaledVector(n, .42 + d), NU = 20, NV = 14, P = [], U = [], C = [];
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+    const s = i / NU, t = j / NV, u = (A[0] + (T[0] - A[0]) * s) * (1 - t) + (E[0] + (K[0] - E[0]) * s) * t, v = (A[1] + (T[1] - A[1]) * s) * (1 - t) + (E[1] + (K[1] - E[1]) * s) * t;
+    const q = yer(u - .035 * Math.sin(Math.PI * t) * s ** 4, v + .055 * Math.sin(Math.PI * s) * t ** 3, derin * Math.sin(Math.PI * Math.pow(s, .75)) ** .8 * Math.sin(Math.PI * Math.min(1, .06 + t * .82)) + Math.cos(s * Math.PI * 16) * .05 * (1 - t) ** 3);
+    P.push(q.x, q.y, q.z); U.push(u, v); const g = .74 + .26 * Math.min(1, t * 4); C.push(g, g, g);
+  }
+  kumasKoy(arma, agKur(P, U, C, izgara(NU, NV)));
+  const S = k => yer(A[0] + (T[0] - A[0]) * k, A[1] + (T[1] - A[1]) * k + .006), o = S(.5); cubuk(arma, o, S(-.06), .23, .13, arma.mat.ahsap, 10); cubuk(arma, o, S(1.09), .23, .08, arma.mat.ahsap, 10); for (const k of [.36, .42, .58, .64]) cubuk(arma, S(k), S(k + .012), .27, .27, arma.mat.koyu);
+  const y1 = olcu.guverte(x) + direk; ip(arma, V(x + .1, y1, 0), S(.72), .04); ip(arma, V(x + .1, y1, 0), S(.30), .04); carmik(arma, olcu, x, y1 - 1.2);
+  const kx = x - (1 - kay) * en * cs - .8, b = olcu.borda(Math.max(olcu.kutu.min.x + 1.2, kx)); ip(arma, yer(K[0], K[1]), V(Math.max(olcu.kutu.min.x + 1.2, kx), b.y, b.z - .1), .045); const bx = Math.min(olcu.kutu.max.x - 1, x + kay * en * cs), bb = olcu.borda(bx); for (const z of [-1, 1]) ip(arma, S(-.03), V(bx, bb.y, z * Math.max(.1, bb.z - .1)), .035);
+}
+function yelpazeEkle(arma, olcu, { x, boy: direk, alt = 1.7, en, don = .95, kay = .40, derin = .9, cita = 7 }) {
+  const y0 = olcu.guverte(x) + alt, boy = (direk * .97 - alt) / .92, cs = Math.cos(don), sn = Math.sin(don), n = V(sn, 0, cs), L = { a: V(-cs, 0, sn) };
+  const yer = (u, t, d = 0) => { const on = -kay * (1 - .34 * t ** 1.8), ar = (1 - kay) * (1 - .10 * t - .30 * t ** 3), w = on + (ar - on) * u; return V(x, y0 + boy * (t * .80 + (.05 + .15 * t) * u * t + .02 * u), 0).addScaledVector(L.a, w * en).addScaledVector(n, .46 + d); };
+  const NU = 16, NV = cita * 3, P = [], U = [], C = [], kar = (u, t) => derin * Math.sin(Math.PI * Math.pow(u, .85)) * (.55 + .45 * Math.sin(Math.PI * t));
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const u = i / NU, t = 1 - j / NV, ara = Math.sin(Math.PI * ((t * cita) % 1)), q = yer(u * (1 - .035 * ara) + .012 * ara, t, kar(u, t) + .16 * ara); P.push(q.x, q.y, q.z); U.push(u, t); const g = .80 + .20 * ara; C.push(g, g, g); }
+  kumasKoy(arma, agKur(P, U, C, izgara(NU, NV)));
+  for (let k = 0; k <= cita; k++) { const t = k / cita, r = k === 0 || k === cita ? .15 : .075; for (let i = 0; i < 4; i++) { const f = u => yer(-.02 + u * 1.04, t, kar(Math.min(1, Math.max(0, -.02 + u * 1.04)), t) - .07); cubuk(arma, f(i / 4), f((i + 1) / 4), r, r, k === 0 || k === cita ? arma.mat.ahsap : arma.mat.koyu, 6); } }
+  const y1 = olcu.guverte(x) + direk; carmik(arma, olcu, x, y1 - .8); ip(arma, V(x, y1, 0), yer(.30, 1), .04);
+  const uc = yer(1.02, .1), kx = Math.max(olcu.kutu.min.x + 1, uc.x - 2.2), b = olcu.borda(kx); for (let k = 0; k < cita; k += 1) ip(arma, yer(1.02, k / cita), V(kx, b.y + .1, (b.z - .1) * Math.sign(uc.z)), .026);
+}
+// Aile armasını kurar, sonradan eklenen ipleri motorun ip ağıyla tek çizimde toplar
+const armaEk = p => (arma, olcu) => {
+  for (const y of p.latin || []) latinEkle(arma, olcu, { ...p.direkler.find(d => d.x === y.x), ...y }); for (const y of p.yelpaze || []) yelpazeEkle(arma, olcu, { ...p.direkler.find(d => d.x === y.x), ...y });
+  const l = arma.grup.children.filter(o => o.isMesh && o.material === arma.mat.halat); if (l.length < 2) return;
+  const g = mergeGeometries(l.map(o => { o.updateMatrix(); const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(o.matrix); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; })); l.forEach(o => arma.grup.remove(o)); arma.grup.add(new THREE.Mesh(g, arma.mat.halat));
+};
+
+// ---- Aileye özel gövde parçaları: hepsi gövdenin ortak ağına karışır, ek çizim açmaz ----
+const EK = {
+  // Gagalı baş: bodoslamadan öne süzülen oyma diz, ucunda sarmal; iki yanda gövdeye oturan baş kemerleri
+  gaga: (boyu = 4, kalk = 1.0) => h => { const y0 = h.kup(.995), xa = h.xb(y0 * .55), ya = y0 * .30, yb = y0 * .86, uc = h.V(h.xb(y0) + boyu, y0 + kalk, 0), N = 12, P = [], I = [];
+    const eg = (a, b, t, c) => h.V(h.R(a.x, b.x, t), h.R(a.y, b.y, t) - c * Math.sin(Math.PI * t), 0), alt = t => eg(h.V(xa - .1, ya, 0), uc, t, -.02 * boyu + .34 * boyu * (1 - t) * .5), ust = t => eg(h.V(h.xb(yb) - .1, yb, 0), h.V(uc.x, uc.y + .34, 0), t, .22 * boyu);
+    for (let i = 0; i <= N; i++) { const t = i / N, a = alt(t), b = ust(t), e = h.R(.40, .18, t); for (const [q, z] of [[a, -e * .5], [a, e * .5], [b, e], [b, -e]]) P.push(q.x, q.y, z); }
+    for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + (k + 1) % 4; I.push(a, a + 4, b, b, a + 4, b + 4); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); const d = g.toNonIndexed(); d.computeVertexNormals(); h.mk(d, h.M.koyu);
+    const cizgi = (yol, n, r0, r1, m, kose = 5) => { for (let i = 0; i < n; i++) { const a = yol(i / n), y = yol((i + 1) / n).sub(a), c = new THREE.CylinderGeometry(h.R(r0, r1, (i + 1) / n), h.R(r0, r1, i / n), y.length() * 1.06, kose, 1, true); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(YUK, y.clone().normalize())); h.mk(c, m).position.copy(a).addScaledVector(y, .5); } };
+    const mr = uc.clone().add(h.V(.05, .52, 0)); cizgi(t => { const a = -Math.PI / 2 + t * Math.PI * 2.9, q = .62 * (1 - t * .78); return h.V(mr.x + Math.cos(a) * q, mr.y + Math.sin(a) * q, 0); }, 14, .19, .09, h.M.demir);
+    h.cift(z => { for (const [f, s, k] of [[.98, .90, .97], [.72, .93, .80]]) { const y = h.sal(s) * f, q = h.nokta(s, y).addScaledVector(h.dik(s, y), .06), b = ust(k); cizgi(t => h.V(h.R(q.x, b.x, t), h.R(q.y, b.y - (1 - f) * .9, t) - Math.sin(Math.PI * t) * .10 * boyu, z * h.R(q.z, .16, Math.pow(t, .8))), 9, .15, .09, h.M.demir); }
+      for (const t of [.22, .46, .68]) { const a = ust(t), w = h.R(1.0, .2, t); cizgi(u => h.V(a.x, a.y - .12 + u * .30, z * w * u), 2, .09, .09, h.M.koyu, 4); } }); },
+  // Demir mahmuz ve baş zırhı
+  mahmuz: (boyu = 3.2, renk = 0x5f6467, y = .95) => h => { const m = h.dm(renk), g = new THREE.CylinderGeometry(.06, .82, boyu, 6); g.rotateZ(-Math.PI / 2); g.scale(1, .92, .62); const o = h.mk(g, m); o.position.set(h.xb(y) + boyu * .5 - .35, y, 0); o.rotation.z = .05;
+    h.cift(z => { for (const [f, a] of [[.24, .70], [.44, .76], [.64, .82]]) h.kusak(h.boy(s => h.sal(s) * f, a, .994), 26, .34, .16, h.M.demirK, .1, z); }); for (const [x, e] of [[-.1, .95], [.55, .74]]) { const c = h.mk(new THREE.CylinderGeometry(e, e, .26, 6), h.M.demir); c.rotation.z = -Math.PI / 2; c.scale.set(.92, 1, .62); c.position.set(h.xb(y) + x, y, 0); } },
+  // Lotus kıçı: aynanın çevresinde açılan beş taç yaprağı
+  yaprak: (renk, ic) => h => { const sekil = new THREE.Shape(); sekil.moveTo(0, 0); sekil.bezierCurveTo(1.0, .7, 1.0, 2.0, 0, 3.3); sekil.bezierCurveTo(-1.0, 2.0, -1.0, .7, 0, 0);
+    for (const [w, k] of [[-.92, .72], [.92, .72], [-.50, .90], [.50, .90], [0, 1.08]]) for (const [m, b, d] of [[renk, 1, 0], [ic, .62, .1]]) { const g = new THREE.ExtrudeGeometry(sekil, { depth: .14, bevelEnabled: false, curveSegments: 6 }), q = h.ayna(h.kup(0) - .75, w, .02 + d), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + p.getY(i) ** 2 * .10); g.scale(k * b, k * b, 1); g.rotateY(-Math.PI / 2); g.computeVertexNormals(); const o = h.mk(g, h.ah(m)); o.position.copy(q); o.rotation.y = w * .85; } },
+  // Kervan yükü: baskılı balyalar ve tepsi sandıklar
+  balya: renkler => h => { let i = 0; for (const [x, z, e, y, b] of [[-3.6, -.95, 1.3, .9, 1.1], [-3.5, .85, 1.2, .8, 1.2], [-2.1, 0, 1.4, 1.1, 1.3], [-.6, -1.0, 1.2, .8, 1.1], [-.5, .95, 1.3, .9, 1.0], [1.0, .1, 1.3, 1.0, 1.4], [2.3, -.75, 1.1, .75, 1.0], [2.4, .8, 1.1, .8, 1.0], [-2.8, -.05, 1.1, 1.7, 1.0]]) { const y0 = h.gy(x), c = h.ah(renkler[i++ % renkler.length]), g = new THREE.CylinderGeometry(.5, .5, 1, 8); g.rotateX(Math.PI / 2); const o = h.mk(g, c); o.scale.set(e, y, b); o.position.set(x, y0 + (y > 1.5 ? 1.25 : y / 2), z); if (y > 1.5) o.scale.y = .8; for (const q of [-.28, .28]) { const k = h.mk(new THREE.CylinderGeometry(.515, .515, .07, 8, 1, true).rotateX(Math.PI / 2), h.M.koyu); k.scale.copy(o.scale); k.scale.z = 1; k.position.copy(o.position); k.position.z += q * b; } } },
+  // Bordadan sarkan çapa zinciri
+  zincir: (renk = 0x6d7f80, kemer = 3) => h => { const m = h.dm(renk), yol = t => { const s = .10 + .84 * t, y = h.sal(s) * (.84 - .24 * Math.abs(Math.sin(t * Math.PI * kemer)) ** .8), q = h.nokta(s, y); return q.addScaledVector(h.dik(s, y), .14); };
+    const Q = Array.from({ length: 241 }, (_, i) => yol(i / 240)), adim = .95; let gecen = 0, son = 0; for (let i = 1; i < 241; i++) { gecen += Q[i].distanceTo(Q[i - 1]); if (gecen < adim) continue; gecen = 0; const a = Q[son], b = Q[i], d = b.clone().sub(a); son = i;
+      h.cift(z => { const g = new THREE.TorusGeometry(.36, .11, 3, 6); g.scale(1.5, son % 2 ? 1 : .55, 1); g.rotateZ(Math.atan2(d.y, Math.hypot(d.x, d.z))); g.rotateY(-Math.atan2(d.z, d.x)); if (z < 0) { g.scale(1, 1, -1); const I = g.index.array; for (let k = 0; k < I.length; k += 3) [I[k], I[k + 1]] = [I[k + 1], I[k]]; g.computeVertexNormals(); } h.mk(g, m).position.set((a.x + b.x) / 2, (a.y + b.y) / 2, z * (a.z + b.z) / 2); }); } },
+  // Kıçta fener kulesi: camı ayrı ve ışıklıdır (fenerCami)
+  kule: (y = 2.6, b = 1) => h => { const q = h.ayna(h.kup(0), 0, -.55), k = h.guv(.02); h.kutu(q.x, (q.y + y + k) / 2, 0, .42 * b, q.y + y - k, .42 * b, h.M.koyu); for (const z of [-1, 1]) { const o = h.kutu(q.x + .1, q.y + y * .42, z * .62 * b, .2, y * 1.05, .2, h.M.koyu); o.rotation.x = z * .42; } const c = q.y + y; for (const [d, r] of [[0, .92], [1.72 * b, .98]]) { const o = h.mk(new THREE.CylinderGeometry(r * b, r * b, .2, 8), h.M.demir); o.position.set(q.x, c + d, 0); } for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + .39; h.kutu(q.x + Math.cos(a) * .82 * b, c + .86 * b, Math.sin(a) * .82 * b, .11, 1.7 * b, .11, h.M.demir); } const t = h.mk(new THREE.CylinderGeometry(.10, 1.08 * b, .82 * b, 8), h.M.demir); t.position.set(q.x, c + 2.2 * b, 0); h.cam = [q.x, c + .86 * b, b]; },
+  // Buz: kuşak altından sarkan sarkıtlar
+  buz: (renk = 0xd6e8ee) => h => { const m = h.ah(renk); h.cift(z => { for (let i = 0; i < 24; i++) { const s = .05 + .90 * i / 23, y = h.sal(s) * .86, q = h.nokta(s, y), u = .42 + .5 * Math.abs(Math.sin(i * 2.4)), o = h.mk(new THREE.ConeGeometry(.13, u, 4), m); o.rotation.x = Math.PI; o.position.set(q.x, y - u / 2 - .04, z * (q.z + .14)); } }); }
+};
+const ekler = (...l) => h => l.forEach(f => f(h));
+
+// boy: ekrandaki büyüklük · olcek: oyunun gemi ölçeği (isabet alanı ona bağlı); kalıp o oranda küçük kurulur
+const gemi = (ad, boy, olcek, yelken, govde, arma, o = {}) => ({ ad, boy, olcek, yelken, etek: .20, ...o, govde: { ...govde, ekArma: arma.latin || arma.yelpaze ? armaEk(arma) : undefined, arma: { flama: .8, civadra: { aci: .34, boy: 5.4, ileri: 1.0, flokArka: 2.4, flokDerin: 1.2 }, ...arma, direkler: arma.direkler.map(d => ({ ...d, boy: d.boy * DIREK, katlar: d.katlar.map(k => ({ ...k, boy: k.boy * 1.05 })) })) } } });
+const D = (x, boy, kalin, ...katlar) => ({ x, boy, kalin, katlar }), DS = (x, boy, kalin) => ({ x, boy, kalin, sade: true, katlar: [] });
+const ustKat = (t, boy, ust, alt, derin, r) => ({ ...kat(t, boy, ust, alt, derin, r), iskota: false, duz: true });
+
+// Niflheim: koyu meşe, çam yeşili küpeşte. Hati'nin gövdesi Sköll ile aynı kalıp; silüeti yelkeni ayırır
+const KURT = INCE({ tohum: 53, basKalkis: 1.9 });
+export const SIS_KURTLARI = {
+  skoll: gemi('Sköll', 1.10, 1.2, 'skoll', KURT, { flama: .7, direkler: [D(4.3, 17.4, .68, kat(.95, .62, 10.4, 12.4, 2.8, .15)), D(-1.6, 21.6, .8, kat(.955, .64, 12.4, 14.8, 3.3, .17))] }, { etek: .24 }),
+  hati: gemi('Hati', 1.10, 1.2, 'hati', KURT, { flama: .7, direkler: [D(2.0, 22.0, .82, kat(.955, .65, 13.2, 15.8, 3.5, .18)), D(-4.4, 13.6, .6)], gaff: [{ x: -4.4, alt: 2.3, ust: 8.4, en: 4.8, enUst: 3.6, kalkis: 2.6, derin: .45 }] }, { ikiz: 'skoll', etek: .22 }),
+  stav: gemi('Stav Muhafızı', 1.18, 1.4, 'stav', AGIR({ tohum: 61 }), { flama: .9, direkler: [D(4.73, 21.4, .8, kat(.955, .585, 12.0, 14.0, 3.1, .17)), D(-1.18, 26.4, .94, kat(.96, .62, 14.4, 16.8, 3.7, .19)), D(-6.01, 14.6, .7)], gaff: [{ x: -6.01, alt: 2.4, ust: 9.2, en: 4.7, enUst: 3.9, kalkis: 2.6, derin: .45 }] }),
+  managarm: gemi('Mánagarm', 1.21, 1.7, 'managarm', SANCAK({ tohum: 67, renk: boyali({ ...RENK, govde: '#3b332c', guverte: '#5d5346', alt: CAM_YESILI }, CAM_YESILI) }), { flama: 1, direkler: [D(5.16, 24.4, .86, kat(.955, .60, 13.4, 15.6, 3.4, .18)), D(-0.8, 29.6, 1.0, kat(.96, .63, 16.0, 18.6, 4.0, .21)), D(-5.87, 19.0, .76, kat(.955, .55, 10.8, 12.4, 2.7, .15))] })
+};
+
+// ---- ÖTEKİ HARİTALARIN AİLELERİ ----
+
+
+// Baharat: bal rengi tik, pirinç, tarçın. Alçak ve uzun baş, yüksek kıç: Arap denizi gemisi
+const TIK = { govde: '#7d5a38', karina: '#2a211a', guverte: '#83694a', kusak: 0x3d2a1b, demir: 0xa9874c, ic: 0x5d4530, kapak: 0x6b4c30, basamak: 0x8a6a47, direk: 0x6d5033, altin: 0xb08a45, halka: 0xc2a162, cati: '#5a3524' };
+const BAHARAT = {
+  sambuk: gemi('Sambuk', 1.06, 1.2, 'sambuk', INCE({ tohum: 71, en: 2.34, basKalkis: 1.35, kicKalkis: 1.65, pruvaYatik: 5.6, kicBodoslama: 1.2, renk: boyali(TIK, '#3c4554') }), { direkler: [DS(2.34, 17.2, .74), DS(-4.21, 12.6, .58)], latin: [{ x: 2.34, en: 15.05 }, { x: -4.21, en: 9.46, alt: 1.3, derin: 1.1 }] }),
+  bagla: gemi('Bağla', 1.16, 1.4, 'bagla', AGIR({ tohum: 73, en: 3.3, basKalkis: 1.3, kicKalkis: 2.1, pruvaYatik: 4.65, dolgun: .47, izgara: [], irgat: 6.6, renk: boyali({ ...TIK, govde: '#6f4c30', alt: '#a07a45' }, '#6a3422'), top: { n: 0 }, ekGovde: EK.balya([0xb9803a, 0x7c3a26, 0x3b4a6a, 0xc9a96a, 0x8a5a34]) }), { direkler: [DS(3.12, 20.2, .88), DS(-4.11, 14.6, .66)], latin: [{ x: 3.12, en: 16.57, alt: 2.4 }, { x: -4.11, en: 10.19, alt: 1.5, derin: 1.2 }] }),
+  gurab: gemi('Gurab', 1.16, 1.4, 'gurab', AGIR({ tohum: 79, en: 2.75, yuk: 3.35, basKalkis: 1.25, kicKalkis: 1.85, pruvaYatik: 5.77, renk: boyali({ ...TIK, govde: '#543c29', alt: '#b08a45' }, '#343d50'), ekGovde: EK.mahmuz(3.2, 0xa9874c, 2.5) }), { direkler: [DS(3.83, 19.6, .82), DS(-2.56, 17.4, .74)], latin: [{ x: 3.83, en: 14.96, alt: 1.8 }, { x: -2.56, en: 12.53, alt: 1.8 }] }),
+  suheyl: gemi('Süheyl', 1.2, 1.7, 'suheyl', SANCAK({ tohum: 83, basKalkis: 1.45, kicKalkis: 2.25, pruvaYatik: 5.91, renk: boyali({ ...TIK, govde: '#66452c', alt: '#c19a50' }, '#6a2f1e') }), { flama: 1, direkler: [DS(4.86, 21.6, .88), DS(-0.97, 24.0, 1.0), DS(-6.25, 15.4, .7)], latin: [{ x: 4.86, en: 14.55, alt: 2.0 }, { x: -0.97, en: 16.57, alt: 2.0 }, { x: -6.25, en: 9.3, alt: 1.6, derin: 1.2 }], civadra: { aci: .30, boy: 6.4, ileri: .9, flokArka: 2.6, flokDerin: 1.2 } })
+};
+// Fırtına Kıyısı: katran, pas, yıpranmış demir
+const KATRAN = { govde: '#37322d', karina: '#171615', guverte: '#5a5247', kusak: 0x1f1c1a, demir: 0x7a5a45, ic: 0x3a332c, kapak: 0x3e362f, basamak: 0x625647, direk: 0x463d33, altin: 0x8a6a4c, halka: 0x946f55, cati: '#33302d' };
+const FIRTINA = {
+  yaralibrik: gemi('Yaralı Brik', 1.08, 1.2, 'yaralibrik', INCE({ tohum: 89, en: 2.75, basKalkis: 1.35, kicKalkis: 1.2, fener: [], renk: boyali({ ...KATRAN, govde: '#5a4f43' }, '#3a332d'), ekGovde: EK.kule(1.5, .72) }), { direkler: [D(3.74, 10.6, .7), D(-0.94, 21.4, .8, kat(.955, .60, 13.0, 15.0, 3.2, .17)), D(-4.84, 13.2, .56)], gaff: [{ x: -4.84, alt: 2.4, ust: 8.2, en: 4.32, enUst: 3.6, kalkis: 2.2, derin: .4 }] }, { etek: .26, fenerCami: 'kehribar' }),
+  sirensalopa: gemi('Siren Şalopası', 1.12, 1.2, 'sirensalopa', INCE({ tohum: 97, en: 2.29, basKalkis: 1.6, kicKalkis: 1.1, pruvaYatik: 5.12, renk: boyali(KATRAN, '#23292c'), top: { ...ILK_UC.korvet.top, n: 3, x0: -3.12, x1: 2.03, olcek: .84, kundak: false } }), { direkler: [D(1.56, 23.6, .84, kat(.955, .60, 12.4, 14.6, 3.3, .18)), DS(0.94, 15.2, .5)], gaff: [{ x: 0.78, alt: 2.4, ust: 11.6, en: 8.46, enUst: 6.6, kalkis: 3.4, derin: .9 }], civadra: { aci: .30, boy: 7.2, ileri: 1.0, flokArka: 2.6, flokDerin: 1.4 } }),
+  enkaz: gemi('Enkaz Kalyonu', 1.20, 1.5, 'enkaz', AGIR({ tohum: 101, en: 3.35, basKalkis: 1.4, kicKalkis: 1.6, nervur: [.30, .44, .58, .72, .86], renk: boyali({ ...KATRAN, govde: '#4a3b30', alt: '#6b4028' }, '#2c2724') }), { flama: .9, direkler: [D(4.4, 21.0, .86, kat(.955, .57, 13.0, 14.4, 3.1, .18)), D(-1.27, 24.6, .98, kat(.96, .61, 15.4, 17.0, 3.7, .20)), D(-5.96, 15.8, .7)], gaff: [{ x: -5.96, alt: 2.8, ust: 9.6, en: 4.57, enUst: 4.2, kalkis: 2.4, derin: .45 }] }, { etek: .24 }),
+  sonisik: gemi('Son Işık', 1.21, 1.8, 'sonisik', SANCAK({ tohum: 103, basKalkis: 1.65, kicKalkis: 1.8, fener: [], renk: boyali({ ...KATRAN, govde: '#2c2926', alt: '#7c4a2a' }, '#1b1d1e'), ekGovde: EK.kule(2.4, 1.15) }), { flama: 1, direkler: [D(5, 25.2, .88, kat(.955, .60, 13.6, 15.8, 3.5, .18)), D(-0.55, 30.0, 1.02, kat(.96, .64, 16.2, 18.8, 4.1, .21)), D(-5.55, 19.8, .76)], gaff: [{ x: -5.55, alt: 3.2, ust: 12.0, en: 4.23, enUst: 3.8, kalkis: 2.6, derin: .4 }], civadra: { aci: .38, boy: 6.8, ileri: .9, flokArka: 2.6, flokDerin: 1.4 } }, { fenerCami: 'kehribar' })
+};
+// Penglai: bal rengi ağaç, seladon kuşak, çıtalı yelpaze yelken. Kırmızı ve koyu ağaç yok
+const BAL = { govde: '#8a6b47', karina: '#2c2a24', guverte: '#8f7755', kusak: 0x55402b, demir: 0x8fa79a, ic: 0x6d553b, kapak: 0x7b603f, basamak: 0x9a7d58, direk: 0x7d6142, altin: 0xa98f55, halka: 0xa8bfae, cati: '#3d6a60' };
+const PENGLAI = {
+  jiao: gemi('Jiao Cunku', 1.10, 1.3, 'jiao', INCE({ tohum: 107, en: 2.39, basKalkis: 1.8, kicKalkis: 1.95, pruvaYatik: 4.64, renk: boyali(BAL, '#3d6a60'), top: { ...ILK_UC.korvet.top, n: 3, x0: -3.12, x1: 1.87, olcek: .82, kundak: false } }), { direkler: [DS(4.37, 14.6, .62), DS(-1.09, 20.4, .82)], yelpaze: [{ x: 4.37, en: 9.4, cita: 6, alt: 2.2 }, { x: -1.09, en: 13.4, cita: 7, alt: 2.0 }] }),
+  bixi: gemi('Bixi Kulesi', 1.20, 1.6, 'bixi', AGIR({ tohum: 109, en: 3.4, basKalkis: 1.8, kicKalkis: 2.1, renk: boyali({ ...BAL, govde: '#7d6243', alt: '#a98f55' }, '#35594f'), kamara: { x0: -5.19, x1: -2.91, en: 1.7, duvar: .85, kaburga: 4 } }), { flama: .9, direkler: [DS(4.54, 17.6, .8), DS(-1.27, 23.4, 1.0)], yelpaze: [{ x: 4.54, en: 10.9, cita: 6, alt: 2.4 }, { x: -1.27, en: 15.04, cita: 8, alt: 2.4 }] }),
+  turna: gemi('Deniz Turnası', 1.22, 2.0, 'turna', SANCAK({ tohum: 113, basKalkis: 2.05, kicKalkis: 2.4, renk: boyali({ ...BAL, govde: '#94744d', alt: '#b59a5e' }, '#33564e') }), { flama: 1, direkler: [DS(5.55, 18.8, .82), DS(0.14, 26.2, 1.06), DS(-5.55, 17.4, .76)], yelpaze: [{ x: 5.55, en: 10.72, cita: 6, alt: 2.4 }, { x: 0.14, en: 15.79, cita: 8, alt: 2.6 }, { x: -5.55, en: 9.59, cita: 6, alt: 1.8 }] })
+};
+// Unutulmuşlar: Kara Lotus ince ve uzun, taç yaprağı gibi şişkin kenarlı yelken; Kızılbaş alçak, geniş, demir mahmuzlu, üstü geniş yelken
+const OBSIDYEN = { govde: '#2b322f', karina: '#121615', guverte: '#57574a', kusak: 0x171c1a, demir: 0x93a59a, ic: 0x323a35, kapak: 0x38423c, basamak: 0x5d6457, direk: 0x3f443c, altin: 0xa38f5c, halka: 0xa9b8ae, cati: '#24443a' };
+const KIL = { govde: '#5c3b2d', karina: '#1f1816', guverte: '#6d5642', kusak: 0x2a1d18, demir: 0x7f7a72, ic: 0x4a342a, kapak: 0x523a2d, basamak: 0x765a45, direk: 0x523c2d, altin: 0xa57c42, halka: 0x9a948a, cati: '#5a2c20' };
+const YAP = [0x26302c, 0x84978b], TAC = { yan: .10 };
+const ORMAN = {
+  lotus1: gemi('Kül Lotusu Gözcüsü', 1.0, 1.4, 'lotus1', INCE({ tohum: 127, en: 2.27, basKalkis: 1.55, kicBodoslama: 0, renk: boyali({ ...OBSIDYEN, govde: '#4a4e45' }, '#33443b'), ekGovde: EK.yaprak(...YAP) }), { direkler: [D(1.25, 21.6, .74, kat(.96, .70, 9.6, 11.2, 2.9, .16))], randa: { boy: 6.2, alt: 3.0, tepeT: .7, derin: .5 } }, { ...TAC, etek: .26 }),
+  lotus2: gemi('Kor Lotus Akıncısı', 1.08, 1.1, 'lotus2', INCE({ tohum: 131, en: 2.29, kicBodoslama: 0, renk: boyali({ ...OBSIDYEN, govde: '#37413b' }, '#22433a'), ekGovde: EK.yaprak(...YAP) }), { direkler: [D(3.59, 19.6, .72, kat(.96, .69, 8.8, 10.4, 2.7, .15)), D(-2.34, 23.6, .82, kat(.96, .71, 10.6, 12.4, 3.1, .17))] }, { ...TAC, etek: .24 }),
+  lotus3: gemi('Gölge Lotus Korveti', 1.16, 1.44, 'lotus3', AGIR({ tohum: 137, en: 2.6, yuk: 3.3, kicBodoslama: 0, renk: boyali({ ...OBSIDYEN, alt: '#4f6a5e' }, '#1a2b26'), ekGovde: EK.yaprak(...YAP) }), { direkler: [D(4.69, 22.0, .78, kat(.96, .67, 9.8, 11.4, 2.9, .16)), D(-0.71, 26.6, .92, kat(.96, .70, 12.0, 14.0, 3.5, .18)), D(-5.68, 16.4, .66)], gaff: [{ x: -5.68, alt: 3.0, ust: 10.2, en: 4.4, enUst: 4.2, kalkis: 3.0, derin: .45 }] }, { ...TAC, etek: .22 }),
+  lotus4: gemi('Kara Lotus Hükümdarı', 1.19, 1.52, 'lotus4', SANCAK({ tohum: 139, en: 2.9, kicBodoslama: 0, renk: boyali({ ...OBSIDYEN, govde: '#1f2523', alt: '#a38f5c' }, '#161c1b'), ekGovde: EK.yaprak(0x1c2422, 0xa38f5c) }), { flama: 1, direkler: [D(5.14, 25.0, .86, kat(.96, .67, 11.4, 13.0, 3.2, .18)), D(-0.42, 30.4, 1.0, kat(.96, .70, 13.8, 16.0, 3.9, .20)), D(-5.55, 22.4, .76, kat(.96, .62, 9.6, 11.0, 2.7, .15))] }, { ...TAC, etek: .20 }),
+  kizil1: gemi('Kızılbaş Akıncısı', 1.10, 1.04, 'kizil1', INCE({ tohum: 149, en: 2.8, basKalkis: 1.3, kicKalkis: 1.3, pruvaYatik: 2.88, renk: boyali(KIL, '#3a2620'), ekGovde: EK.mahmuz(3.0) }), { direkler: [D(3.43, 17.4, .74, kat(.95, .58, 13.6, 12.6, 2.9, .17)), D(-2.34, 19.6, .82, kat(.955, .60, 15.4, 14.2, 3.2, .18))] }, { etek: .28 }),
+  kizil2: gemi('Kara Kan Zırhlısı', 1.20, 1.2, 'kizil2', AGIR({ tohum: 151, en: 3.4, basKalkis: 1.35, kicKalkis: 1.5, pruvaYatik: 2.68, nervur: [.36, .52, .68, .83], renk: boyali({ ...KIL, govde: '#4a2f25', alt: '#8a6337' }, '#2a1d19'), ekGovde: EK.mahmuz(3.6) }), { flama: .9, direkler: [D(4.26, 20.0, .86, kat(.95, .58, 15.2, 14.2, 3.2, .18)), D(-1.42, 22.8, .98, kat(.955, .60, 17.4, 16.2, 3.6, .20)), D(-6.11, 15.0, .7)], gaff: [{ x: -6.11, alt: 2.8, ust: 9.2, en: 4.4, enUst: 4.2, kalkis: 2.2, derin: .45 }] }, { etek: .26 }),
+  kizil3: gemi('Kızılbaş Sancakbeyi', 1.2, 1.38, 'kizil3', SANCAK({ tohum: 157, en: 3.5, basKalkis: 1.5, kicKalkis: 1.8, pruvaYatik: 2.96, nervur: [.36, .52, .68, .83], renk: boyali({ ...KIL, govde: '#33211b', alt: '#a57c42' }, '#5a2c20'), ekGovde: EK.mahmuz(4.2) }), { flama: 1, direkler: [D(4.86, 22.8, .9, kat(.95, .59, 16.2, 15.0, 3.4, .19)), D(-0.69, 26.6, 1.04, kat(.955, .62, 18.8, 17.4, 3.9, .21)), D(-5.83, 19.2, .78, kat(.95, .50, 13.2, 12.2, 2.7, .16))] }, { etek: .24 })
+};
+// Donmuş Kuzey: buz mavisi kumaş, iki katlı yelken; Muhafız demir buzkıran burunlu, bordası sarkıtlı
+const BUZUL = { govde: '#56616a', karina: '#1c2327', guverte: '#6d7170', kusak: 0x2b353c, demir: 0x9db0ba, ic: 0x465057, kapak: 0x4b565e, basamak: 0x707a80, direk: 0x545c60, altin: 0x8fa3ae, halka: 0xb9ccd6, cati: '#2f4a5c' };
+const AYAZ = {
+  akinci: gemi('Ayaz Akıncısı', 1.12, 1.24, 'akinci', INCE({ tohum: 163, en: 2.37, pruvaYatik: 4.96, renk: boyali({ ...BUZUL, govde: '#66727a' }, '#3f5a6b'), ekGovde: EK.buz() }), { direkler: [D(2.03, 25.0, .84, ustKat(.97, .27, 9.0, 11.2, 1.7, .13), kat(.72, .46, 12.4, 14.4, 3.2, .18)), D(-4.52, 14.8, .6)], gaff: [{ x: -4.52, alt: 2.7, ust: 9.4, en: 4.5, enUst: 3.8, kalkis: 2.8, derin: .45 }] }, { etek: .20 }),
+  muhafiz: gemi('Ayaz Muhafızı', 1.24, 1.36, 'muhafiz', AGIR({ tohum: 167, en: 3.3, pruvaYatik: 4.51, renk: boyali({ ...BUZUL, alt: '#8fb4c6' }, '#2b4454'), ekGovde: ekler(EK.mahmuz(3.4, 0x8fa3ae), EK.buz()) }), { flama: .9, direkler: [D(4.54, 24.6, .88, ustKat(.97, .27, 9.4, 11.6, 1.8, .14), kat(.72, .455, 13.0, 14.8, 3.2, .18)), D(-1.14, 28.8, 1.0, ustKat(.97, .27, 10.8, 13.4, 2.0, .15), kat(.72, .475, 15.2, 17.2, 3.8, .20)), D(-5.96, 16.6, .7)], gaff: [{ x: -5.96, alt: 3.0, ust: 10.4, en: 4.57, enUst: 4.2, kalkis: 2.8, derin: .45 }] })
+};
+// Santorini: kireç beyazı borda, Ege mavisi kuşak, ince altın
+const KIREC = { govde: '#b9ae9a', karina: '#28394a', guverte: '#8f7a5e', kusak: 0x5a4a38, demir: 0xb39a62, ic: 0x7f6f5a, kapak: 0x8a7860, basamak: 0xa39074, direk: 0x7a6248, altin: 0xb8944f, halka: 0xcdb479, cati: '#2b6796' };
+const EGE = {
+  gozcu: gemi('Ege Gözcüsü', .98, 0.95, 'gozcu', INCE({ tohum: 173, en: 2.34, renk: boyali(KIREC, '#3f6b88') }), { direkler: [D(1.4, 20.0, .74, kat(.955, .62, 11.8, 13.8, 3.1, .17))], randa: { boy: 6.4, alt: 2.8, tepeT: .74, derin: .5 } }, { etek: .24 }),
+  egefirkateyn: gemi('Ege Fırkateyni', 1.10, 1.04, 'egefirkateyn', AGIR({ tohum: 179, en: 2.8, yuk: 3.4, renk: boyali({ ...KIREC, alt: '#b8944f' }, '#34597a') }), { direkler: [D(3.98, 22.0, .8, kat(.955, .60, 12.4, 14.4, 3.2, .17)), D(-2.13, 25.4, .92, kat(.96, .63, 14.4, 16.6, 3.6, .19))], randa: { boy: 6.6, alt: 4.6, tepeT: .74, derin: .5 } }, { etek: .22 }),
+  egekalyon: gemi('Ege Kalyonu', 1.24, 1.08, 'egekalyon', SANCAK({ tohum: 181, en: 3.3, top: { n: 3, x0: -3.47, x1: 2.63 }, renk: boyali({ ...KIREC, govde: '#c0b5a1', alt: '#b8944f' }, '#2b4a66') }), { flama: 1, direkler: [D(5, 25.6, .88, ustKat(.97, .25, 9.8, 12.0, 1.8, .14), kat(.735, .475, 13.6, 15.4, 3.3, .18)), D(-0.55, 30.2, 1.02, ustKat(.97, .25, 11.6, 14.2, 2.1, .15), kat(.735, .50, 16.0, 18.2, 3.9, .20)), D(-5.7, 18.4, .74)], gaff: [{ x: -5.7, alt: 3.2, ust: 11.6, en: 4.4, enUst: 4.0, kalkis: 2.8, derin: .45 }] })
+};
+// Abisin Laneti: Batık İmparatorluk. Bazalt borda, tuzlu demir, kendi çapasına zincirli
+const BAZALT = { govde: '#3d4a4c', karina: '#12191b', guverte: '#5f665f', kusak: 0x1c2527, demir: 0x86999a, ic: 0x374243, kapak: 0x3d494a, basamak: 0x616d6c, direk: 0x465050, altin: 0x7f9a98, halka: 0x9fb8b8, cati: '#204a50' };
+const ABIS = {
+  zincirli: gemi('Zincirli', 1.12, 1.4, 'zincirli', INCE({ tohum: 191, en: 2.6, renk: boyali(BAZALT, '#1f3c43'), top: { ...ILK_UC.korvet.top, n: 3, x0: -3.12, x1: 2.03, olcek: .86, kundak: false }, ekGovde: EK.zincir() }), { direkler: [D(3.74, 20.0, .76, kat(.955, .64, 11.6, 13.6, 3.0, .16)), D(-2.34, 23.4, .86, kat(.96, .66, 13.6, 15.8, 3.4, .18))] }, { etek: .24 }),
+  batikcan: gemi('Batık Çan', 1.24, 1.7, 'batikcan', AGIR({ tohum: 193, en: 3.4, nervur: [.36, .52, .68, .83], renk: boyali({ ...BAZALT, alt: '#5f7b7c' }, '#1b3036'), ekGovde: EK.zincir(0x7b8e8f) }), { flama: .9, direkler: [D(4.54, 22.8, .88, kat(.955, .60, 13.8, 15.6, 3.3, .18)), D(-1.27, 27.0, 1.0, kat(.96, .63, 16.2, 18.4, 3.9, .20)), D(-5.96, 16.8, .72)], gaff: [{ x: -5.96, alt: 3.0, ust: 10.6, en: 4.57, enUst: 4.2, kalkis: 2.8, derin: .45 }] }),
+  yarimtac: gemi('Yarım Taç', 1.24, 2.1, 'yarimtac', SANCAK({ tohum: 197, basKalkis: 1.9, kicKalkis: 2.1, fener: [], renk: boyali({ ...BAZALT, govde: '#2e393b', alt: '#b9ab84' }, '#17363c'), ekGovde: ekler(EK.zincir(0x8fa3a3), EK.kule(2.2, 1.0)) }), { flama: 1, direkler: [D(5.14, 26.8, .9, ustKat(.97, .25, 10.4, 12.6, 1.9, .14), kat(.735, .48, 14.4, 16.2, 3.4, .19)), D(-0.55, 32.0, 1.06, ustKat(.97, .25, 12.2, 15.0, 2.2, .16), kat(.735, .505, 16.8, 19.2, 4.1, .21)), D(-5.83, 22.6, .8, kat(.955, .56, 11.0, 12.6, 2.8, .16))] }, { fenerCami: 'abis' })
+};
+// Bir ailenin bütün gemileri tek yelken resmi taşır. Değiştirmek için yalnız buradaki adı değiştir: 30 resmin hepsi AILE_YELKEN'de
+// duruyor, numaralı tablo docs/npc-yelkenleri.jpg. Baharat üçgen yelkenlidir; ona yalnız `latin: true` olanlar uyar
+const AILE_YELKENI = { sis: 'managarm', baharat: 'suheyl', firtina: 'enkaz', penglai: 'turna', lotus: 'lotus4', kizilbas: 'kizil3', kuzey: 'akinci', santorini: 'egekalyon', abis: 'yarimtac' };
+const tekYelken = (aile, gemiler) => Object.fromEntries(Object.entries(gemiler).map(([k, g]) => [k, { ...g, yelken: AILE_YELKENI[aile] }]));
+const { kizil1, kizil2, kizil3, ...LOTUS } = ORMAN;
+export const AILE_GEMILERI = { ...tekYelken('sis', SIS_KURTLARI), ...tekYelken('baharat', BAHARAT), ...tekYelken('firtina', FIRTINA), ...tekYelken('penglai', PENGLAI), ...tekYelken('lotus', LOTUS), ...tekYelken('kizilbas', { kizil1, kizil2, kizil3 }),
+  ...tekYelken('kuzey', AYAZ), ...tekYelken('santorini', EGE), ...tekYelken('abis', ABIS) };
+// Kıç fenerinin camı: tek küçük ışıklı ağ. Kara Fener tuzağı kurulunca kehribardan kora döner (feneriKizart)
+const CAM = { kehribar: new THREE.MeshBasicMaterial({ color: 0xffb04a }), kor: new THREE.MeshBasicMaterial({ color: 0xff3a1c }), abis: new THREE.MeshBasicMaterial({ color: 0x5fe9ee }) };
+export const feneriKizart = (g, kor) => g.traverse(o => { if (o.userData.fenerCami) o.material = kor ? CAM.kor : CAM.kehribar; });
+
+// Kumaş: oyundaki yeni gemilerle aynı iki yüzlü ışık; gölgede kalan yüz çamurlaşmaz
+const kumasDepo = new Map();
+function kumasAl(ad) {
+  if (kumasDepo.has(ad)) return kumasDepo.get(ad);
+  const s = aileYelkenResmi(ad), yelken = yuzIsigiEkle(new THREE.MeshStandardMaterial({ map: s.kare, roughness: .84, metalness: 0, vertexColors: true, side: THREE.DoubleSide }));
+  yelken.userData.uYuz.value.set(...(s.yuz || [.62, .9]));
+  const k = { yelken, flok: new THREE.MeshStandardMaterial({ map: s.flok, roughness: .88, metalness: 0, side: THREE.DoubleSide }), flama: new THREE.MeshStandardMaterial({ color: new THREE.Color(s.flama).multiplyScalar(.6), roughness: .85, side: THREE.DoubleSide }) };
+  kumasDepo.set(ad, k); return k;
+}
+const kaliplar = new Map();
+export function aileGemiKalip(tip) {
+  if (kaliplar.has(tip)) return kaliplar.get(tip);
+  const t = AILE_GEMILERI[tip], p = t.govde, c = t.boy / t.olcek, kumas = kumasAl(t.yelken), ek = {}, { govde: ham, arma, boy, uclar } = ilkUcGemi({ ...p, ekGovde: h => { p.ekGovde?.(h); ek.cam = h.cam; ek.y = h.gy(0); } }), direkler = p.arma.direkler, kareler = direkler.flatMap(d => d.katlar);
+  let govde = ham, i = 0;
+  for (const o of arma.grup.children) {
+    const ad = o.userData.kumas; if (!ad) continue;
+    let duz = false;
+    if (ad === 'yelken' && !o.userData.hazir) { const k = kareler[i++]; o.geometry = genisYelken(k.ust, k.alt, k.boy * direkler.find(d => d.katlar.includes(k)).boy, k.derin, k.duz ? .10 : t.etek, t.yan);
+      if (duz = k.duz) { const u = o.geometry.attributes.uv; for (let q = 0; q < u.count; q++) { const a = u.getX(q), b = u.getY(q); u.setXY(q, Math.min(a, 1 - a, b, 1 - b) * 2.2, b); } } } // üst kat işlemesiz: resim yalnız ana yelkende
+    o.material = kumas[duz ? 'flok' : ad]; if (ad === 'flama') o.userData.bayrak = true; else o.userData.rol = 'yelken';
+  }
+  arma.mat.halat.color.set(0x3b3f3f);
+  // İkizler tek gövdeyi (köşe + doku) paylaşır
+  if (t.ikiz) { ham.traverse(o => o.isMesh && o.geometry.dispose()); ham.getObjectByName('govde').material.map.dispose(); govde = aileGemiKalip(t.ikiz).children[0].clone(); }
+  else {
+    for (const o of govde.children) o.userData.rol = 'govde';
+    if (ek.cam) { const [x, y, b] = ek.cam, m = new THREE.Mesh(new THREE.CylinderGeometry(.66 * b, .66 * b, 1.5 * b, 8), CAM[t.fenerCami]); m.position.set(x, y, 0); m.userData.fenerCami = true; govde.add(m); }
+    const sag = uclar.map(u => u.map(v => v * c)).sort((a, b) => a[0] - b[0]);
+    govde.userData = { govde: true, boyC: +(boy * c / 16).toFixed(2), enC: +(p.en * c / 2.52).toFixed(3), topY: +(p.yuk * p.top.f * c).toFixed(2), pruvaX: +(p.xb * c * .86).toFixed(2),
+      guverteY: +(ek.y * c).toFixed(2), namlular: { sag, sol: sag.map(([x, y, z]) => [x, y, -z]), pruva: [p.xb * c, (p.yuk + p.basKalkis) * c, 0] } };
+  }
+  // Köşe ve malzeme kalıbın malıdır: gemi batınca silinmez
+  const dis = new THREE.Group(); dis.rotation.order = 'YXZ'; dis.userData.boyC = govde.userData.boyC; dis.userData.guverteY = govde.userData.guverteY; // sandıklar güverteye otursun
+  for (const g of [govde, arma.grup]) { g.scale.setScalar(c); g.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; }); dis.add(g); }
+  kaliplar.set(tip, dis); return dis;
+}
+// Flama köşeleri aynı tipteki gemilerde ortaktır; karede bir kez dalgalanır
+function dalgalan() { const t = performance.now(), u = this.geometry.userData; if (t - (u.son || 0) < 12) return; u.son = t; flamaDalga(this.geometry, t / 1000); }
+export function aileGemiYap(tip) {
+  const g = aileGemiKalip(tip).clone(); g.rotation.order = 'YXZ';
+  g.traverse(o => { if (o.userData.kumas === 'flama') o.onBeforeRender = dalgalan; });
+  return g;
+}
