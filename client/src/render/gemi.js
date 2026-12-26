@@ -2466,8 +2466,11 @@ export function floatYelkenOnizlemeURL(esya) {
 
 // Özel 1:1 yelken görselinin kenar/zemin kumaş rengini bir kez örnekler (ön üçgen flok & arka randa her zaman tam uyumlu olsun!)
 const gorselBaskinRenkCache = new Map();
+// Altın bordürü kumaş rengini açık gösteren yelkenler: üçgen yelkenler ölçüm yerine bezin kendi rengini alır
+const KUMAS_SABIT = { lotus_hukumdari: '#1c2627' };
 export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
   if (!gorselId) return yedek;
+  if (KUMAS_SABIT[gorselId]) return KUMAS_SABIT[gorselId];
   if (gorselBaskinRenkCache.has(gorselId)) return gorselBaskinRenkCache.get(gorselId);
   const img = YELKEN_IMG[gorselId];
   if (!img || !img.complete || !img.naturalWidth) return yedek;

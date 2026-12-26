@@ -112,7 +112,7 @@ function sancakKilitHTML() {
   return `<div class="fv-kilit-katman"><img src="${kilitZincirImg}" alt="Kilitli" draggable="false"></div>`;
 }
 
-// 10 Seviyeli Elit Gemi Yelken Koleksiyonu (1. Seviye Beyaz Pamuk → 10. Seviye Efsanevi · Adım adım açılır · Elit Gemi şartı!)
+// 11 Seviyeli Elit Gemi Yelken Koleksiyonu (1. Seviye Beyaz Pamuk → 11. Seviye Lotus Hükümdarı · Adım adım açılır · Elit Gemi şartı!)
 // Görev hediyesi: kervan muhafızının temiz düz beyaz yelkeni. Markette satılmaz, canlı yelken listesinden etkilenmez.
 export const HEDIYE_YELKEN = {
   id: 'muhafiz', gorselId: 'muhafiz', hediye: true, ad: 'Muhafız Yelkeni', float: .22,
@@ -208,7 +208,16 @@ export const OZEL_YELKEN_PAKETLERI = [
     gorselId: 'elit_sv7',
     temelRenk: '#5e0e1e', amblem: '#ffe266', amblem2: '#7ce4ff', desen: 'tac',
     renkKod: '#ffe878',
-    aciklama: '10. Seviye Zirve Elit Yelken — Kraliyet bordosu üzerine ağır altın barok çerçeveli, taçlı ejderha armalı en nadir imparator sancağı.'
+    aciklama: '10. Seviye Elit Yelken — Kraliyet bordosu üzerine ağır altın barok çerçeveli, taçlı ejderha armalı en nadir imparator sancağı.'
+  },
+  {
+    id: 'lotus_hukumdari', elitSira: 11,
+    ad: 'Lotus Hükümdarı', kisaAd: '11 · Lotus Hükümdarı',
+    fiyat: 80, minFiyat: 80, maxFiyat: 250, para: 'inci',
+    gorselId: 'lotus_hukumdari',
+    temelRenk: '#2b3839', amblem: '#dde3dc', amblem2: '#c9ae67', desen: 'gunes',
+    renkKod: '#e0c57c',
+    aciklama: '11. Seviye Elit Yelken — Kara Lotus filosunun sancağı: obsidyen kumaşta altın güneş halkasının önünde açan gümüş lotus.'
   }
 ];
 // <<<ELIT_YELKENLER_BITIS>>>
