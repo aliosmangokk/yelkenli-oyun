@@ -3,7 +3,7 @@
 // Çalıştırma: SKILL.md "Pişirme" bölümü.
 // ?harita=baharat: Baharat Denizi → client/public/baharat/, shared/baharatYerlesim.js, shared/adaMaskeleriBaharat.js
 // ?harita=karayip: Fırtına Kıyısı → client/public/karayip/, shared/karayipYerlesim.js, shared/adaMaskeleriKarayip.js
-// ?harita=cin: Sisli Kuleler → client/public/cin/ (+ <ad>_s.webp sis dokusu), shared/cinYerlesim.js, shared/adaMaskeleriCin.js
+// ?harita=cin: Penglai Adaları → client/public/cin/ (+ <ad>_s.webp sis dokusu), shared/cinYerlesim.js, shared/adaMaskeleriCin.js
 const G = 1024;
 const HARITA = ['baharat', 'karayip', 'cin'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -45,10 +45,10 @@ const KARAYIP = [
   ['balikci_yamac', 680, 90, 185, 2240, { sol: [110, 300], gecis: [4, 44] }], ['fener', 215, -240, 80, 1536],
   ['kum', -100, -350, 60, 1280, { duz: true }], ['kum', -770, 230, 70, 1280, { duz: true }], ['kum', 700, 610, 64, 1280, { duz: true }], ['kum', -250, 690, 74, 1280, { duz: true }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/karayip/ada_${ad}.webp`, konum: dunya(x, z), en, px, ek }));
-// Sisli Kuleler. Kara (görünürlük + çarpışma) ve sis kaynak/cin/kara_<ad>.png, sis_<ad>.png'den gelir (denetim/adaHazirla.py)
+// Penglai Adaları. Kara (görünürlük + çarpışma) ve sis kaynak/cin/kara_<ad>.png, sis_<ad>.png'den gelir (denetim/adaHazirla.py)
 // cevir: resim yatay aynalanır (adaların kıyısı birbirine benzemesin); kaynak: aynı resmi kullanan başka ada
 const CIN = [
-  ['liman', -440, -430, 300, 3584], ['uclu', 230, -520, 210, 2240], ['ikiz', 600, -500, 190, 2048], ['kemer', -90, -690, 200, 2048],
+  ['liman', -440, -430, 300, 4096], ['uclu', 230, -520, 210, 2240], ['ikiz', 600, -500, 190, 2048], ['kemer', -90, -690, 200, 2048],
   ['sira', 690, -90, 230, 2432, { cevir: true }], ['teras', -660, 50, 250, 2560], ['kopru', 600, 380, 220, 2304, { cevir: true }],
   ['hisar', 90, 620, 220, 2304], ['bambu', -430, 510, 210, 2176, { cevir: true }], ['tek', 330, -120, 120, 1408],
   ['igne', -210, -190, 80, 1024], ['igne2', 740, 700, 62, 896, { kaynak: 'igne', cevir: true }], ['igne3', -760, 720, 70, 896, { kaynak: 'igne' }],

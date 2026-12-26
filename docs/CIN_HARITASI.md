@@ -1,6 +1,6 @@
 # Çin haritası — sisli kaya kuleleri
 
-**Durum (2026-12-26):** 16 ada oyuna eklendi. Kod `cin`, 7. durak, geçici ad **Sisli Kuleler**, liman **Hilal Limanı**. Görev, boss ve ticaret yok. Japon tarafı sonra ayrı bir harita olacak.
+**Durum (2026-12-26):** 16 ada oyuna eklendi. Kod `cin`, 7. durak, ad **Penglai Adaları** (Çin mitolojisinde sisler içindeki ölümsüzler adası), liman **Hilal Limanı**. Görev, boss ve ticaret yok. Japon tarafı sonra ayrı bir harita olacak.
 
 ## Hedef
 Kullanıcı: "Gerçekten bunun gibi görünsün oyunumuz." Özellikle sevdikleri: kayalar, yeşillik, binalar, sis, **dağın, doğanın ve suyun rengi**.
@@ -41,7 +41,7 @@ Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yav
 
 | Ada | Yapı | Yer (x, z) | Kara eni (m) |
 |---|---|---|---|
-| `liman`: hilal liman kasabası, yamaca tırmanan beyaz duvarlı evler, iskeleler | bol | -440, -430 | 300 |
+| `liman`: **ana liman**, hilal koy; renkli sırlı çatılar, kırmızı akçaağaçlar, tersane (kızakta büyük kalyon ve küçük brik, vinç, kereste) | bol | -440, -430 | 300 |
 | `sehir`: renkli sırlı çatılı büyük kasaba, kırmızı akçaağaçlar (kullanıcı isteği, haritanın ortası) | en bol | -60, 180 | 290 |
 | `uclu`: üç kule, dibinde köy (**pilot**) | sade | 230, -520 | 210 |
 | `ikiz`: iki dev kule | yok | 600, -500 | 190 |
@@ -57,8 +57,9 @@ Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yav
 
 - **Kule Boğazı** (kuzeydoğu): `uclu`, `ikiz`, `tek`, `sira` arasından kıvrılan geçit. Haritanın hatırlanacak yeri; hayranlık hissi yapıdan değil kulelerden ve sisten gelir.
 - **Açık savaş suyu:** ortadaki `sehir` adasının çevresi; komşu adalarla arasında en az 190 birim su var.
+- **Ana liman kararı (2026-12-26):** kullanıcı ada şeklini beğendi, aynı kaldı; sağ ön kaya, evleri kapatmasın diye sağa alındı (Flow taşımadı, 4K resimde ve maskede aynı kaydırmayla yapıldı). Amaç: oyuncu büyük bir limana geldiğini ilk bakışta anlasın. Şehre sur ekleme denemesi kullanılmadı.
 - Boylar metreyle değil, resimdeki evin ve ağacın gemiye oranıyla kesinleşir.
-- Niflheim'den ayrım: siyah pagoda, kırmızı torii, koyu ahşap yok; beyaz duvar, gri kiremit, açık gri kaya.
+- Niflheim'den ayrım: siyah pagoda, kırmızı torii, koyu ahşap yok; beyaz duvar, gri ya da renkli sırlı kiremit, açık gri kaya.
 
 ## Aşamalar
 | # | İş | Bitti sayılması için |

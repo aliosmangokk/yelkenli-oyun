@@ -141,7 +141,7 @@ ruhDeniz.gorunurAyarla(false);
 const camDeniz = camDeniziKur(S);
 let baharatDeniz = null; // Baharat Denizi: aynı deniz tekniği, kendi adaları ve Altın Saat havası; ilk girişte kurulur
 let karayipDeniz = null; // Fırtına Kıyısı: aynı teknik, kendi adaları ve fırtına sonrası havası
-let cinDeniz = null; // Sisli Kuleler: aynı teknik, yeşim deniz ve adaların arasında gezen sis
+let cinDeniz = null; // Penglai Adaları: aynı teknik, yeşim deniz ve adaların arasında gezen sis
 // Santorini'nin ikinci denizi "Çam Denizi · Santorini" (admin düğmesi / K); ilk geçişte kurulur
 let camSantorini = null, camSantoriniAcik = false;
 const adaMaskeleri = new Map(); // sonradan kurulan deniz adaları tanısın
@@ -3345,7 +3345,7 @@ function haritaHudGuncelle(hid) {
   const karayip = hid === 'karayip';
   const cin = hid === 'cin';
   if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat || karayip || cin) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : cin ? 'Sisli Kuleler' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
+  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : cin ? 'Penglai Adaları' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
 }
 haritaHudGuncelle(aktifHaritaId);
 
@@ -3478,7 +3478,7 @@ function haritaGecis(hedefHaritaId) {
   } else if (aktifHaritaId === 'karayip') {
     ganimetBildir('⛈️ 6. DURAK: Fırtına Kıyısı\'na ulaştın · Korsan Limanı', '#7fc4e8');
   } else if (aktifHaritaId === 'cin') {
-    ganimetBildir('🌫️ 7. DURAK: Sisli Kuleler\'e ulaştın · Hilal Limanı', '#a9d8c4');
+    ganimetBildir('🌫️ 7. DURAK: Penglai Adaları\'na ulaştın · Hilal Limanı', '#a9d8c4');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {

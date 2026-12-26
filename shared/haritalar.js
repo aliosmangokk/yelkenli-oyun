@@ -349,7 +349,7 @@ export const HARITALAR = {
   cin: {
     id: 'cin',
     durakNo: 7,
-    ad: 'Sisli Kuleler',
+    ad: 'Penglai Adaları',
     altBaslik: '7. Durak · Sabah Sisi & Kule Boğazı',
     limanAd: 'Hilal Limanı',
     limanKoruma: true,

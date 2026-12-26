@@ -1,4 +1,4 @@
-// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') ve Sisli Kuleler ('cin', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
+// Çam Denizi (harita 'cam'), Baharat Denizi ('baharat'), Fırtına Kıyısı ('karayip') ve Penglai Adaları ('cin', aynı teknik): koyu petrol deniz + resimden pişirilmiş adalar (zümrüt sığlık, ön kıyı köpüğü).
 // Deniz, oyunun deniz.js'inin AYRI bir örneğidir; renk ve dalga ayarları yalnız bu haritada geçerlidir.
 // Ada dosyaları harita açılınca yüklenir, başka haritaya geçince GPU'dan silinir.
 import * as THREE from 'three';
@@ -164,7 +164,7 @@ export const KARAYIP_HAVA = {
   isikli: [1.15, 1.12, 1.06], golge: [.82, .865, .905],
   bulut: { esik: [.46, .74], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
 };
-// Sisli Kuleler · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
+// Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },
   derinlik: { harita: 'cin', orta: [42, 119, 101], sig: [56, 144, 122], genislik: 46, dik: {}, cukur: [] },

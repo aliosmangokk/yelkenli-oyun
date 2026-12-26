@@ -69,7 +69,7 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
   }
 
   if (haritaId === 'cin') {
-    // Sisli Kuleler: Santorini filosunun aynı kademeleri, kendi adlarıyla; vurulmadan saldırmaz
+    // Penglai Adaları: Santorini filosunun aynı kademeleri, kendi adlarıyla; vurulmadan saldırmaz
     const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
     return [
       [kd1, 'Sis Gözcüsü', -150, -400, 45], [kd1, 'Sis Gözcüsü', -330, -130, 50], [kd1, 'Sis Gözcüsü', 60, -40, 45],

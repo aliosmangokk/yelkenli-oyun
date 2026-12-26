@@ -133,7 +133,9 @@ Aynı teknik, fırtına sonrası havası. Ayrıntı: `docs/FIRTINA_KIYISI_HARITA
 - Ada boyunu metreyle değil, resimdeki ev / ağaç ile geminin oranına göre seç.
 - Çarpışmayı Node'da sınarken önce `sunucuKaraKur()` çağır; çağrılmazsa kara hiç yoktur ve sonuç yanlışlıkla temiz çıkar.
 
-## Sisli Kuleler (harita `cin`, 2026-12-26)
+## Penglai Adaları (harita `cin`, 2026-12-26)
+
+**8K indirme (ölçüldü, 2026-12-26):** Flow'un 4K ve 8K'sı aynı 2K aslından büyütülür. Oyundaki boya indirilince 8K daha yumuşak kaldı (keskinlik 4K 26,0, 8K 20,3). 8192'lik doku tek adada 358 MB ister. 4K indir; en önemli ada tam 4096, ötekiler daha küçük pişer.
 
 Aynı teknik, üstüne sis. Ayrıntı: `docs/CIN_HARITASI.md`.
 

@@ -193,7 +193,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
     return { tip: 'acik', ad: 'Fırtına Kıyısı', altAd: 'Korsan Suları · PvP Serbest', renkHex: '#7fc4e8', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cin') {
-    return { tip: 'acik', ad: 'Sisli Kuleler', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };
+    return { tip: 'acik', ad: 'Penglai Adaları', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cam') {
     return { tip: 'acik', ad: 'Niflheim Fiyordu', altAd: 'Petrol Sular · PvP Serbest', renkHex: '#7fe0cf', aile: null, mesafe: Math.hypot(x, z) };
