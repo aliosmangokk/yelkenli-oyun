@@ -29,29 +29,37 @@ export function adaMaskeUret(img, karli, tuval, esik238 = false) {
     kiyi[i + 3] = 255;
   }
 
-  const kw = 240, kh = Math.max(2, Math.round(kw * oran));
-  const kg = tuval(kw, kh).getContext('2d');
-  kg.imageSmoothingQuality = 'high';
-  kg.drawImage(img, 0, 0, kw, kh);
-  const d = kg.getImageData(0, 0, kw, kh).data;
-  const kara = new Uint8Array(kw * kh);
   // shared/adaMaskeleri.js ile birebir kuru-kara kuralı: dış şeffaf su yüzülebilir, kara kesin katı!
-  for (let i = 0; i < kara.length; i++) {
-    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
-    if (esik238) {
-      const acikSu = (b > r + 10 && g > r + 6 && a < 248);
-      kara[i] = (a >= 238 && !acikSu) ? 1 : 0;
-    } else {
-      const acikSu = karli
-        ? (b > r + 24 && g > r + 18 && a < 245)
-        : (b > r + 14 && g > r + 10 && a < 245);
-      kara[i] = (a > 120 && !acikSu) ? 1 : 0;
+  const karaUret = (kw, kh) => {
+    const kg = tuval(kw, kh).getContext('2d');
+    kg.imageSmoothingQuality = 'high';
+    kg.drawImage(img, 0, 0, kw, kh);
+    const d = kg.getImageData(0, 0, kw, kh).data;
+    const kara = new Uint8Array(kw * kh);
+    for (let i = 0; i < kara.length; i++) {
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
+      if (esik238) {
+        const acikSu = (b > r + 10 && g > r + 6 && a < 248);
+        kara[i] = (a >= 238 && !acikSu) ? 1 : 0;
+      } else {
+        const acikSu = karli
+          ? (b > r + 24 && g > r + 18 && a < 245)
+          : (b > r + 14 && g > r + 10 && a < 245);
+        kara[i] = (a > 120 && !acikSu) ? 1 : 0;
+      }
     }
-  }
+    return kara;
+  };
+  const kw = 240, kh = Math.max(2, Math.round(kw * oran));
+  const kara = karaUret(kw, kh);
+  // Kıyı dalgası için ince ızgara (yalnız Santorini'nin geniş adaları): 240 sütun orada 2 metrelik karelere düşüyor. Çarpışma yine 240'tan okunur.
+  const inceKw = esik238 && img.width >= 4096 ? img.width >> 3 : 0;
+  const ince = inceKw ? { w: inceKw, h: Math.round(inceKw * oran) } : null;
+  if (ince) ince.kara = karaUret(ince.w, ince.h);
 
   const kucuk = tuval(KUCUK_EN, Math.round(KUCUK_EN * oran));
   const sg = kucuk.getContext('2d');
   sg.imageSmoothingQuality = 'high';
   sg.drawImage(img, 0, 0, kucuk.width, kucuk.height);
-  return { kiyi, W, H, kara, kw, kh, kucuk };
+  return { kiyi, W, H, kara, kw, kh, ince, kucuk };
 }

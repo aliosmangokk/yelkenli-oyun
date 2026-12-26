@@ -163,37 +163,28 @@ void main(){
     ca *= 1.0 - disSu * (1.0 - on) * yariSaydam * max(suKarakter, beyazKopuk) * 0.92;
     ca *= 1.0 - smoothstep(5.0, 13.0, dm) * yariSaydam;
     ca *= mix(1.0, kenarFade, yariSaydam);
-    // 3) Kıyı canlılığı, yalnız ön kıyıda: kayaya yapışıp nefes alan köpük + tek sakin dalga
-    float kopuk = 0.0, kabar = 0.0;
-    if (dm > 0.15 && dm < 9.0 && on > 0.0) {
-      float dUst = (texture2D(uMesafe, vUv + ust * 3.0).r + texture2D(uMesafe, vUv + ust * 7.0).r) * 15.9375 * uMesafeM;
-      float onK = smoothstep(0.1, 3.2, dm - dUst);                           // yumuşak ön kıyı: dikey dilim bırakmaz
-      float sahil = vnT(vW * 0.045);
-      vec2 kvr = vec2(vnT(vW * 0.21 + vec2(t * 0.06, 0.0)), vnT(vW * 0.21 + vec2(5.2, -t * 0.05)));
-      vec2 lp = vW * 0.7 + kvr * 2.0;
-      float kopN = vnT(lp * 1.5 - vec2(t * 0.04, 0.0)) * 0.6 + vnT(lp * 3.7 + vec2(0.0, t * 0.06)) * 0.4;
-      float kivrim = dm + (vnT(vW * 0.17 + vec2(t * 0.04, 0.0)) - 0.5) * 1.8;
-      float nefes = 0.5 + 0.5 * sin(t * 0.85 + sahil * 14.0);
-      float yapis = (1.0 - smoothstep(0.4, 1.3 + 1.2 * nefes, kivrim)) * smoothstep(0.30, 0.68, kopN);
-      float faz = t * 0.13 + sahil * 1.6; float x = fract(faz);
-      float cephe = mix(6.5, 0.7, smoothstep(0.0, 0.78, x));
-      float guc = smoothstep(0.05, 0.45, x) * (1.0 - smoothstep(0.70, 1.0, x));
-      float parca = smoothstep(0.30, 0.66, vnT(vW * 0.12 + vec2(t * 0.03, 0.0)));
-      float d = kivrim - cephe;
-      float tepe = smoothstep(-0.8, 0.0, d) * (1.0 - smoothstep(0.0, 1.2, d));
-      float iz = smoothstep(0.0, 0.9, d) * (1.0 - smoothstep(1.0, 3.2, d)) * smoothstep(0.46, 0.70, kopN);
-      float bant = onK * kenarFade * smoothstep(0.15, 0.7, dm) * (1.0 - smoothstep(6.0, 9.0, dm));
-      float karaUstu = 1.0 - smoothstep(0.75, 0.95, c.a) * (1.0 - suKarakter) * (1.0 - beyazKopuk);
-      kopuk = clamp(yapis * 0.85 + (tepe * (0.3 + 0.7 * kopN) + iz * 0.45) * guc * parca * 0.8, 0.0, 1.0) * bant * karaUstu;
-      kabar = smoothstep(-2.4, -0.7, d) * (1.0 - smoothstep(-0.7, 0.0, d)) * guc * parca * bant * karaUstu;
+    // 3) Kıyıya gelip çekilen dantel köpük: Niflheim'daki dalganın aynısı (camDenizi.js ADA_FS), yalnız bize bakan kıyıda
+    float kopuk = 0.0;
+    if (dm > 0.0 && dm < 10.0 && on > 0.0) {
+      float yuz = smoothstep(0.15, 0.7, (dm - texture2D(uMesafe, vUv + ust * 1.5).r * 31.875 * uMesafeM) / 1.5); // 1 = kara ekranda yukarıda
+      float karaUstu = 1.0 - smoothstep(0.75, 0.95, c.a) * (1.0 - suKarakter) * (1.0 - beyazKopuk); // kayanın üstüne taşmaz
+      float faz = t * 0.19 + vnT(vW * 0.045) * 1.8;                         // kıyı boyunca kayar: her yerde aynı anda vurmaz
+      float x = fract(faz);
+      float cephe = x < 0.65 ? mix(7.5, 0.4, pow(x / 0.65, 1.3)) : mix(0.4, 3.0, (x - 0.65) / 0.35); // gelir, çekilir
+      float guc = smoothstep(0.0, 0.22, x) * (1.0 - smoothstep(0.7, 1.0, x));
+      float b = dm + (vnT(vW * 0.21 + vec2(t * 0.05, 0.0)) - 0.5) * 2.0;
+      float dantel = 1.0 - smoothstep(0.0, 0.22, abs(vnT(vW * 0.55 + vec2(t * 0.09, t * 0.05)) - vnT(vW * 0.68 - vec2(t * 0.07, -t * 0.04) + 5.0)));
+      float parca = smoothstep(0.22, 0.6, vnT(vW * 0.16 + vec2(t * 0.04, -t * 0.03) + 9.0));  // yay kesik kesik
+      float tepe = (1.0 - smoothstep(0.0, 1.05, abs(b - cephe) / 1.25)) * (0.45 + 0.55 * dantel) * parca * (1.0 - 0.35 * smoothstep(2.5, 7.5, cephe));
+      float iz = smoothstep(cephe, cephe + 0.4, b) * (1.0 - smoothstep(cephe + 0.4, cephe + 2.8, b)) * dantel;
+      float dip = (1.0 - smoothstep(0.2, 1.8, b)) * dantel * (0.6 + 0.4 * sin(faz * 6.283 + 2.0));  // kaya dibinde çalkantı
+      kopuk = clamp((tepe * 1.15 + iz * 0.75) * guc + dip * 0.75, 0.0, 1.0) * yuz * karaUstu * kenarFade;
     }
     // alttan üste: etek → ada resmi → köpük
     vec3 rgb = eRenk; float A = ca + eA * (1.0 - ca);
     rgb = mix(rgb, col, ca / max(A, 1e-4));
-    // katmanlar: camsı kabarma → köpük
-    float k3 = kabar * 0.16;   float A4 = k3 + A * (1.0 - k3); rgb = mix(rgb, uEtek * 1.3, k3 / max(A4, 1e-4));
-    float k4 = kopuk * 0.70;   float A2 = k4 + A4 * (1.0 - k4);
-    rgb = mix(rgb, mix(vec3(0.62, 0.80, 0.83), vec3(0.88, 0.95, 0.96), kopuk), k4 / max(A2, 1e-4));
+    float k4 = kopuk * 0.86;   float A2 = k4 + A * (1.0 - k4);
+    rgb = mix(rgb, vec3(0.82, 0.92, 0.92), k4 / max(A2, 1e-4));
     if (A2 < 0.004) discard;
     gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), A2 * uAbis);
     return;
@@ -296,14 +287,14 @@ void main(){
         kiyi.flipY = true;
         kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
         kiyi.needsUpdate = true;
-        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: aktifHaritaId === 'map3' ? mesafeDokusu(M.kara, M.kw, M.kh) : null };
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe: aktifHaritaId !== 'map3' ? null : M.ince ? mesafeDokusu(M.ince.kara, M.ince.w, M.ince.h) : mesafeDokusu(M.kara, M.kw, M.kh) };
         urlDokuCache.set(url, kayit);
       }
       mMesh.material.uniforms.uTex.value = kayit.tex;
       if (kayit.mesafe) {
         const U = mMesh.material.uniforms;
         U.uMesafe.value = ud.mesafeTex = kayit.mesafe;
-        U.uMesafeM.value = ud.genislik / M.kw;
+        U.uMesafeM.value = ud.genislik / kayit.mesafe.image.width;
         U.uUvM.value.set(1 / ud.genislik, 1 / (ud.genislik * ud.oran));
       }
       ud.hazir = true;
