@@ -102,12 +102,12 @@ const LIMAN_KISILERI = {
     ]
   },
   cin: {
-    oran: 764 / 430,
+    oran: 1004 / 900, boy: '84vh', // adanın tamamı, saydam kenar (pisir.js limanSahnesi)
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 65, y: 51, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 70, y: 74, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 24, y: 76, portre: 'kazan' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 26, y: 43, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 63.4, y: 48, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 78, y: 62, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 23.5, y: 64, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 33.7, y: 46, portre: 'kral_katili' }
     ]
   },
   ruh: {
@@ -259,6 +259,7 @@ export function limanPanelKur({ marketAc,
       noktaHarita = hid;
       const tanim = LIMAN_KISILERI[hid] || LIMAN_KISILERI.map1;
       adaKutuEl?.style.setProperty('--oran', String(tanim.oran));
+      adaKutuEl?.style.setProperty('--boy', tanim.boy || '74vh');
       noktalarEl.innerHTML = tanim.kisiler.map(k => `
         <button type="button" class="lp-nokta" data-lp-kisi="${k.id}" style="left:${k.x}%;top:${k.y}%" aria-label="${k.ad} · ${k.is}">
           ${halkaHTML(k)}
@@ -334,7 +335,7 @@ export function limanPanelKur({ marketAc,
             : '/unutulmuslar/flow4k/flow_l_kita.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
-    if (armaEl) armaEl.textContent = cam ? '🏔️' : baharat ? '🌅' : karayip ? '⛈️' : cin ? '🌫️' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
+    if (armaEl) armaEl.textContent = cam ? '🏔️' : baharat ? '🌅' : karayip ? '⛈️' : cin ? '🏮' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
     if (adEl) adEl.textContent = cam ? 'Niflheim Limanı' : baharat ? 'Baharat Limanı' : karayip ? 'Korsan Limanı' : cin ? 'Hilal Limanı' : ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Limanı' : 'Başkent Tersanesi Limanı';
     if (altEl) altEl.textContent = cam ? 'Niflheim Fiyordu Lagün İskelesi · Gemi Demirledi' : baharat ? 'Baharat Denizi Kervan İskelesi · Gemi Demirledi' : karayip ? 'Fırtına Kıyısı Ahşap İskelesi · Gemi Demirledi' : cin ? 'Penglai Adaları Hilal Koyu İskelesi · Gemi Demirledi' : ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Adalar Denizi Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }
