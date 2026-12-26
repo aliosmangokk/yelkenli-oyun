@@ -114,7 +114,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
         sg.fillStyle = aktifHaritaId === 'map2' ? '#b8d7e6' : '#4a4332'; sg.fill();
         return;
       }
-      const A = { x: ax, z: az, en: a.genislik, boy: a.genislik * a.boy / a.en, ayna: !!a.ayna };
+      const A = { x: a.mx != null ? a.x : ax, z: a.mx != null ? a.z : az, en: a.genislik, boy: a.genislik * a.boy / a.en, ayna: !!a.ayna };
       const [o0, o1] = dunyaToPx(...uvDunya(A, 0, 1));
       const [r0, r1] = dunyaToPx(...uvDunya(A, 1, 1));
       const [b0, b1] = dunyaToPx(...uvDunya(A, 0, 0));

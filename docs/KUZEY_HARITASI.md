@@ -24,6 +24,12 @@ Orta sular bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından 
 3. Küçük parçalar: tek resimde 3×2 sayfa, `denetim/kuzeySerpme.py` altıya böler.
 4. `pisir.html?harita=kuzey` → `client/public/kuzey/`, `shared/kuzeyYerlesim.js`, `shared/adaMaskeleriKuzey.js`.
 
+## Derine inen su altı yamacı (`pazar`, `buzdagi`, `buzdagi2`)
+1. `denetim/kuzeyYamac.py hazirla`: ada üstte, altı boş deniz olan tuval. Flow'a "adayı aynen koru, su altındaki gövdeyi derine uzat" denir.
+2. `denetim/kuzeyYamac.py birlestir`: kara eski net resimden, suyun altı yeni resimden gelir; deniz tonu eşitlenir.
+   - pazar: tuval `1024`, kayma `0 -215` · buzdagi: tuval `1400`, kayma `188 -65`, iç sınır `190 1210` (Flow resmi yanlarda dikişliydi)
+3. `pisir.js` `YAMAC` ayarı. Resim kutusu aşağı büyür, ada merkezi (`merkez` → `mx/mz`) karanın ortasında kalır: çarpışma, sığ su ve NPC noktaları değişmez.
+
 ## Dersler
 - Yeni ada eklenince `KUZEY_HAVA.derinlik.dik` listesine de yaz. Yazılmazsa küçük kayanın çevresinde kocaman turkuaz hale oluşur (buz için 40, kaya için 34).
 - Mini haritanın küçük resim belleği (`adaYukle.js`) 36 ada ile sınırlıydı; 39 adada mini harita boş kalıyordu. Sınır 64 oldu ve açık haritanın resmi silinmez.

@@ -114,7 +114,7 @@ export const HARITALAR = {
     ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske)
     // İlk 6 ada sırası sabittir (şişe bilmeceleri, filo adası ve NPC'ler ada numarasıyla bağlı):
     // 0 liman · 1 fener kalesi · 2 değirmen köyü · 3 gözcü hisarı · 4 kış pazarı · 5 buzul zirve
-    adalar: KUZEY_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adalar: KUZEY_ADALAR.map(a => [Math.round(a.mx ?? a.x), Math.round(a.mz ?? a.z), a.r]), // mx/mz: su altı uzatılan adada karanın merkezi
     adaGorsel: KUZEY_ADALAR,
     liman: {
       ada: 0,

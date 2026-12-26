@@ -93,11 +93,11 @@ function b64Coz(b64) {
 }
 
 function haritaKaraFnUret(hamListe, haritaId) {
-  const adalar = HARITALAR[haritaId]?.adalar || [];
+  const adalar = HARITALAR[haritaId]?.adalar || [], gorsel = HARITALAR[haritaId]?.adaGorsel || [];
   const veri = hamListe.map((m, i) => ({
     adaIdx: i,
-    x: adalar[i]?.[0] ?? m.x,
-    z: adalar[i]?.[1] ?? m.z,
+    x: gorsel[i]?.mx != null ? m.x : adalar[i]?.[0] ?? m.x, // mx: resim kutusunun merkezi ada merkezinden ayrı
+    z: gorsel[i]?.mx != null ? m.z : adalar[i]?.[1] ?? m.z,
     en: m.en,
     boy: m.boy,
     ayna: !!m.ayna,

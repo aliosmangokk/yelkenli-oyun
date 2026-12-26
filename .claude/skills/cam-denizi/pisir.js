@@ -59,17 +59,19 @@ const CIN = [
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/cin/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
 // Donmuş Kuzey. Kara maskesi kaynak/kuzey/kara_<ad>.png (denetim/kuzeyHazirla.py): kar ve buz renkten ayrılamaz.
 // İlk 6 adanın sırası sabit: görev bilmeceleri, filo adası ve ticaret iskeleleri bu sırayı ve yönleri kullanır.
+// YAMAC: su altı derine uzatılmış ada (denetim/kuzeyYamac.py). Resim kutusu aşağı büyür; merkez = oyunun kullandığı ada merkezi, yerinde kalır
+const YAMAC = { sol: [330, 500], gecis: [3, 26] };
 const KUZEY = [
-  ['liman', -20, -610, 360, 4096], ['kale', -600, -90, 270, 2720], ['degirmen', 520, 470, 255, 2800], ['hisar', 480, -400, 205, 2120], ['pazar', -530, 480, 245, 2620], ['zirve', 690, 10, 235, 2520],
+  ['liman', -20, -610, 360, 4096], ['kale', -600, -90, 270, 2720], ['degirmen', 520, 470, 255, 2800], ['hisar', 480, -400, 205, 2120], ['pazar', -530, 480, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-532.94, 490.77] }], ['zirve', 690, 10, 235, 2520],
   ['buzul', -640, -615, 300, 2880], ['donanma', -110, 90, 205, 2140], ['balina', 235, 225, 175, 1720], ['kemik', 40, 590, 235, 2300], ['kemer', -215, 390, 225, 2250],
   ['rasathane', 755, -640, 205, 2360], ['selale', 760, 690, 205, 1960], ['kaplica', -775, 190, 165, 1650], ['buzkemer', -335, -330, 185, 1870], ['mors', -660, -345, 155, 1760],
-  ['buzdagi', 330, -690, 125, 1344], ['buzdagi2', 420, 160, 74, 800, { kaynak: 'buzdagi', cevir: true }], ['foklar', 330, -110, 92, 960], ['foklar2', -790, 670, 78, 832, { kaynak: 'foklar', cevir: true }],
+  ['buzdagi', 330, -690, 125, 1840, { ...YAMAC, dosya: 'buzdagi_yamac', merkez: [332.74, -676.85] }], ['buzdagi2', 420, 160, 74, 1100, { ...YAMAC, dosya: 'buzdagi_yamac', cevir: true, merkez: [421.71, 167.77] }], ['foklar', 330, -110, 92, 960], ['foklar2', -790, 670, 78, 832, { kaynak: 'foklar', cevir: true }],
   ['canli', 320, 700, 72, 896], ['canli2', -320, 720, 66, 800, { kaynak: 'canli', cevir: true }],
   // serpme: açık sudaki küçük karlı kayalar ve buzlar (kuzeySerpme.py)
   ['plaka', -545, -462, 46, 640], ['egik', -440, -545, 36, 640], ['yuvarlak', -790, -440, 38, 640], ['buzkaya', -400, -740, 40, 640], ['ikiz', 455, -775, 44, 640], ['cam', 420, -625, 24, 448],
   ['resif', 610, -740, 46, 640], ['igne', 845, -470, 30, 640], ['sirt', 800, -200, 46, 640], ['tasisaret', 845, 300, 28, 512], ['basamak', 545, 262, 40, 640], ['halkabuz', 140, 372, 42, 640],
   ['enkaz', -300, 150, 44, 640], ['bazalt', -385, 285, 34, 640], ['yassi', -830, 10, 44, 640], ['yalniz', -640, 770, 36, 640], ['camkaya', 520, 770, 42, 640]
-].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kuzey/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kuzey/ada_${ek?.dosya || ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 const ADALAR = HARITA === 'kuzey' ? KUZEY : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
@@ -333,7 +335,7 @@ for (const [k, d] of ADALAR.entries()) {
   ada.push({
     r: Math.round(d.en * .36), ayna: true,
     url: `/${HARITA}/${ad}_k.webp`, doku: `/${HARITA}/${ad}.webp`, maske: `/${HARITA}/${ad}_m.webp`, ...(HARITA === 'cin' && { sis: `/${HARITA}/${ad}_s.webp` }),
-    x: yuvarla(x, 2), z: yuvarla(z, 2), genislik: yuvarla(genislik, 2), en: kpx[0], boy: kpx[1], boyM: yuvarla(boyM, 2),
+    x: yuvarla(x, 2), z: yuvarla(z, 2), ...(d.ek?.merkez && { mx: d.ek.merkez[0], mz: d.ek.merkez[1] }), genislik: yuvarla(genislik, 2), en: kpx[0], boy: kpx[1], boyM: yuvarla(boyM, 2),
     texelM: yuvarla(EN / G, 5), uOn: d.ek?.duz ? 1.2 : yuvarla(1 - (b0 + (b1 - b0) * .55) / G, 4),
     kirp: [x0 / G, 1 - y1 / G, (x1 - x0) / G, (y1 - y0) / G].map(v => yuvarla(v, 6)),
     uPx: [1 / (x1 - x0), 1 / (y1 - y0)].map(v => yuvarla(v, 7)),

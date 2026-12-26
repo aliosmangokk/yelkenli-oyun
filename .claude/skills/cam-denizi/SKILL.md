@@ -170,4 +170,5 @@ Santorini'nin ikinci denizi. Asıl deniz oyunun kendi turkuazıdır (`zumrutSabi
 Ayrıntı: `docs/KUZEY_HARITASI.md`.
 - Kar ve buzda kara maskesi renkten çıkmaz: maskeyi aynı resimden Flow'a yaptır, `denetim/kuzeyHazirla.py` ile hazırla.
 - Küçük kaya ve buzları tek resimde 3×2 sayfa iste, `denetim/kuzeySerpme.py` böler; hepsi ayrı parça olur, kopya görünmez.
+- Adayı derinden yükselen dağ gibi göstermek (en iyi yöntem): su altını Flow'a uzattır, `denetim/kuzeyYamac.py` ile eski net karayla birleştir, `pisir.js`'te `YAMAC` + `merkez` ver.
 - Yeni parçayı `KUZEY_HAVA.derinlik.dik` listesine yazmayı unutma; yazılmazsa çevresinde geniş turkuaz hale çıkar.
