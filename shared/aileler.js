@@ -2,7 +2,7 @@
 import { ADALAR, aktifHaritaAl } from './sim.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { haritaBul } from './haritalar.js';
-import { MAP1_AILELERI, SANTORINI_FILO_AILE } from './npc/index.js';
+import { MAP1_AILELERI, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE } from './npc/index.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Santorini Limanı';
@@ -17,7 +17,7 @@ export const KORSAN_AILELERI = MAP1_AILELERI.map(a => {
   return { ...a, merkezX: ada[0], merkezZ: ada[1] };
 });
 
-export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE].map(a => [a.id, a]));
+export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE].map(a => [a.id, a]));
 
 export function aileBul(aileId) {
   return (aileId && AILE_BY_ID[aileId]) || null;
@@ -124,6 +124,11 @@ const AILE_RUTBE_UNVAN = {
   kizilbas:       ['Kanlı Akıncı',   'Boğaz Kasabı', 'Kızıl Cehennem'],
   uzak_dogu:      ['Usta Korsan',    'Boğaz Kasabı', 'Doğu Fırtınası'],
   kuzey_filo:     ['Buz Avcısı',     'Fiyort Kasabı', 'Kuzeyin Belası'],
+  sis_kurtlari:   ['İz Süren', 'Fiyort Boğan', 'Ragnarök Habercisi'],
+  altin_kervan:   ['Kervan Muhafızı', 'Boğaz Bekçisi', 'Musonun Kılıcı'],
+  kara_fener:     ['Işık Hırsızı', 'Gemi Söken', 'Kayalıkların Efendisi'],
+  yesim_nobet:    ['Nöbet Onbaşısı', 'Hat Komutanı', 'Penglai Fırtınası'],
+  batik_tac:      ['Zincir Kıran', 'Dibin Sesi', 'Abisin Elçisi'],
   santorini_filo: ['Adalar Avcısı',  'Kaldera Muhafızı', 'Beyaz Filo Komutanı']
 };
 

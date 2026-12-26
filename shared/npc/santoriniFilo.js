@@ -56,6 +56,7 @@ export const SANTORINI_FILO_AILE = {
 
 // Yalnız istemcinin çizdiği görünüm: kademeye göre büyüyen beyaz-mavi Ege gemileri
 export const SANTORINI_FILO_GORUNUM = {
+  ozelGemiler: ['gozcu', 'egefirkateyn', 'egekalyon'], // kademe sırasıyla → client/src/render/npcAileGemi.js
   gemiTipleri: ['korvet', 'kalyon', 'amiral'],
   glbBoya: { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' },
   koyuBoya: null,

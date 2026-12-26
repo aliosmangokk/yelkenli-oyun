@@ -262,6 +262,11 @@ export function miniharitaKur({ canvas, tiklandi }) {
         }
         g.arc(dx, dy, r, 0, 6.283); g.fillStyle = aile.renkHex; g.fill();
         g.lineWidth = (buyuk || rutbe >= 1 ? 1.3 : 1) * K; g.strokeStyle = (buyuk || rutbe >= 1) ? '#fff1c4' : '#140d07'; g.stroke();
+        // Filo sancağı: tepesinde küçük altın flama
+        if (d.sancak) {
+          g.beginPath(); g.moveTo(dx, dy - r); g.lineTo(dx, dy - r - 7 * K); g.strokeStyle = '#ffe07a'; g.lineWidth = 1.2 * K; g.stroke();
+          g.beginPath(); g.moveTo(dx, dy - r - 7 * K); g.lineTo(dx + 5 * K, dy - r - 5 * K); g.lineTo(dx, dy - r - 3 * K); g.fillStyle = '#ffd24a'; g.fill();
+        }
       } else if (d.s.tip === 'kraken') {
         g.arc(dx, dy, 4 * K, 0, 6.283); g.fillStyle = '#c56eff'; g.fill();
         g.strokeStyle = '#f5d0ff'; g.lineWidth = 1 * K; g.stroke();

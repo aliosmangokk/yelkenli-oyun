@@ -375,6 +375,23 @@ export function sesKur() {
       citirti(z, t, 22, .45, { fr: 3500, q: 1.5, tepe: .2, sure: .012 });
       gurultu_(z, t, { tip: 'highpass', fr: 4000, tepe: .05, a: .3, sure: .46 });
     },
+    // Yeşim Nöbet: ortak salvodan 1,5 sn önce tek davul vuruşu (gergin deri + göğüs altı)
+    npcDavul(s = 1) {
+      if (s < .06 || !hazir('npcDavul', 1.2) || !sesYuvaAl(.7, s, false)) return; const t = ctx.currentTime, z = zincir(Math.max(.4, s), { yankiPay: .8 });
+      yumruk(z, t, { fr: 96, frBitis: 40, tepe: 1.35, sure: .42 });
+      gurultu_(z, t, { buf: koyuGurultu, tip: 'bandpass', fr: 260, frBitis: 110, q: 1.1, tepe: .55, sure: .3 });
+    },
+    // Uzak savaş borusu: Sis Kurtları saldırıya geçince, Kara Fener tuzağı kurulunca
+    npcBoru(s = 1) {
+      if (s < .06 || !hazir('npcBoru', 4) || !sesYuvaAl(1.9, s, false)) return; const t = ctx.currentTime, z = zincir(Math.max(.35, s), { yankiPay: .95 });
+      [98, 147].forEach((fr, i) => {
+        const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(fr * .94, t); o.frequency.exponentialRampToValueAtTime(fr, t + .35);
+        f.type = 'lowpass'; f.frequency.setValueAtTime(220, t); f.frequency.exponentialRampToValueAtTime(720, t + .6);
+        zarf(g, t, .22, .3 / (i + 1), 1.75);
+        o.connect(f); f.connect(g); g.connect(z); o.start(t); o.stop(t + 1.9);
+      });
+    },
     // Antik pirinç / ahşap arayüz tıklama sesi (hafif, tok, asla yormaz).
     tik() {
       if (!hazir('tik', .04)) return; const t = ctx.currentTime;
@@ -776,7 +793,7 @@ export function sesKur() {
   }
   // Limandayken dışarıdaki savaş sesleri susar (top, isabet, batma…); arayüz sesleri (tık, satın alma, demirci) çalar.
   let savasSessiz = false;
-  for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani', 'ruhGemiCikis', 'ruhGemiDalis']) {
+  for (const ad of ['top', 'sicrama', 'isabet', 'kritik', 'kalkan', 'fitil', 'npcDavul', 'npcBoru', 'vurusTik', 'zipkin', 'npcDogus', 'batma', 'saatKulesiCani', 'ruhGemiCikis', 'ruhGemiDalis']) {
     const asil = api[ad];
     api[ad] = (...a) => (savasSessiz ? undefined : asil.apply(api, a));
   }

@@ -126,9 +126,9 @@ export function buyukFirkateynArma(olcu, sec = {}) {
     for (const t of [.06, .16, .27, .38, .49]) cubuk(p(t), p(t).add(V(0, .2, 0)), (.42 - t * .16) * kr, (.42 - t * .16) * kr, t === .06 || t === .49 ? mat.altin : mat.koyu, 14);
     for (const t of [.53, .88]) cubuk(p(t, .08), p(t, .08).add(V(0, .16, 0)), .34 * kr * (t > .6 ? .72 : 1), .34 * kr * (t > .6 ? .72 : 1), mat.koyu, 10);
     const top = mk(new THREE.SphereGeometry(.17 * kr, 10, 8), mat.altin); top.position.copy(p(1, .16));
-    canak(d.x + .05, y0 + d.boy * .595, .86 * kr);
-    carmih(d.x, y0 + d.boy * .585, .74 * kr);
-    for (const s of [-1, 1]) for (const q of [-.35, 0, .3]) ip(V(d.x + q, y0 + d.boy * .63, s * .84 * kr), p(.885, .16 + q * .12), .032);
+    if (!d.sade) canak(d.x + .05, y0 + d.boy * .595, .86 * kr); // sade: Latin ve yelpaze yelkenli NPC direği
+    if (!d.sade) carmih(d.x, y0 + d.boy * .585, .74 * kr);
+    if (!d.sade) for (const s of [-1, 1]) for (const q of [-.35, 0, .3]) ip(V(d.x + q, y0 + d.boy * .63, s * .84 * kr), p(.885, .16 + q * .12), .032);
     // Yelken katları: üst katın eteği alt katın serenini örter, arada gök görünmez
     for (const k of d.katlar) {
       const yS = y0 + d.boy * k.t, ust = k.ust * yelkenC, alt = k.alt * yelkenC, boy = k.boy * d.boy;

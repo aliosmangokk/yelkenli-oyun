@@ -8,7 +8,10 @@
 | `shared/npc/lotus.js`, `kizilbas.js`, `uzakDogu.js` | Aile kimliği, sınırlar (`adaIdx`, `limanX/Z`, `takipMaxR`), `kademeler` (can, hasar, zırh, ölçek, ödül, rol), `..._GORUNUM` (gövde, boya, yelken, bayrak) |
 | `shared/npc/kuzeyFilo.js`, `donmusFilo.js`, `gemiTipleri.js` | Map 2 devriyesi, gece yarısı Donmuş Filo + Kar Boss, ortak 6 gemi tipi (`NPC_GLB_HARITA`, `MODERN_NPC_SABLONLAR`) |
 | `shared/aileler.js` → `KORSAN_AILELERI`, `AILE_BY_ID`, `aileBul`, `aileKademeBul`, `aileDusmanlikBilgi`, `korsanNamiUnvan`, `NPC_RUTBE_ESIKLER`, `npcRutbeBilgi`, `npcTerfiKademeHesapla`, `bolgeBilgisiBul`, `MAX_AILE_NPC`, `MAX_TOPLAM_NPC` | Aile kuralları |
-| `shared/npcHarita.js` → `haritaNpcTanimlari` | Haritaya göre NPC listesi |
+| `shared/npc/sisKurtlari.js` + `client/src/render/npcAileGemi.js`, `npcAileYelken.js` | Niflheim ailesi: sayılar + kendi gövde ve yelkenleri. `ozelGemiler` olan aile hazır gemi tiplerini kullanmaz; `terfiYok` ailede sınıf atlanmaz |
+| `shared/npc/baharatKervani.js`, `karaFener.js`, `yesimNobet.js`, `batikMuhafizlar.js` | Baharat, Fırtına Kıyısı, Penglai ve Abis aileleri (sayılar). Görünümleri aynı kurucudan: `npcAileGemi.js`, `npcAileYelken.js`, `npcAileDesen.js` |
+| `client/src/main.js` → `aileIsareti`, `haritaAileleriIsit` | Davul, boru, kırmızı fener; ailelerin önceden yüklenmesi |
+| `shared/npcHarita.js` → `haritaNpcTanimlari` | Haritaya göre NPC listesi (Santorini 14, Kuzey 12, Unutulmuşlar 12, Niflheim 10, Baharat 11, Fırtına 12, Penglai 10, Abis 10). Unutulmuşlar cepheleri `MAP1_FILO`. `cift`/`ciftOnder` birlikte gezme, `vurKac` açılıp dönme, `gizliDogus` gözden uzak doğuş |
 | `server/src/rooms/DenizOdasi.ts` → `npcKademeVeRutbeUygula`, `npcRutbeSifirla`, `npcZaferIsle`, `npcBatti`, `bossCagir`, `karliBossCagir`, `geceYarisiBaslat`, `dinamikNpcSil`, `canliNpcSayisi`, `canliAileNpcSayisi` | Sunucu NPC yaşam döngüsü |
 | `client/src/render/yaratiklar.js` → `aileNpcGemisi`, `aileNpcRutbeGuncelle`, `bossGemisi`, `krakenYap`, `krakenPoz` | NPC çizimi |
 | `client/src/main.js` → `npcNesneKur`, `sunucuNpcEkle/Kur/Uygula/Sil`, `temizGemiAdi`, `bossSayacUiGuncelle`, `npcBalonGoster` | İstemci NPC'leri |
@@ -40,7 +43,9 @@
 ## ⚠ V1 ile kod farkları (kod esas alınmalı, ama kural değişikliği için kullanıcıya sor)
 - Map 1'de artık **2 aile** var: `MAP1_AILELERI = [LOTUS, KIZILBAS]`. Uzak Doğu tanımı (`uzakDogu.js`) duruyor ama haritada değil.
 - `MAX_AILE_NPC = 9` (V1: 6), `MAX_TOPLAM_NPC = 18`.
-- Ada konumları değişti (kod `map1`): Lotus adası `adaIdx 2` `[-345, -45]`, liman ağzı `(-262, 15)`, `takipMaxR 245`; Kızılbaş `adaIdx 7` `[296, 259]`, liman ağzı `(247, 210)`, `takipMaxR 235`.
-- **Güncel basamaklar (2026-12-25, durak sırasına göre):** Santorini gözcüsü Sv.2, 90 can. Lotus Sv.7/8/8/10 → 440/520/620/900 can. Kızılbaş Sv.8/9/10 → 560/720/1.050 can. Niflheim Sis Devriyesi Sv.10, 1.100 can; Niflheim Muhafızı Sv.11, 1.450 can (`shared/npcHarita.js`). Yukarıdaki V1 sayıları eskidir; hasar, zırh ve ödül `shared/npc/*.js` içindedir.
+- Unutulmuşlar (kod `map1`): aile başı 6 kalıcı gemi; liman ağızları Lotus `(-510, 100)`, Kızılbaş `(283, 390)`; cepheler `shared/npcHarita.js` → `MAP1_FILO`.
+- **Güncel basamaklar (2026-12-25, durak sırasına göre):** Santorini gözcüsü Sv.2, 90 can. Lotus Sv.7/8/8/10 → 440/520/620/900 can. Kızılbaş Sv.8/9/10 → 560/720/1.050 can. Niflheim'da Sis Kurtları: Sköll/Hati Sv.11/12, 1.050 can · Stav Muhafızı Sv.13, 1.950 can · Mánagarm Sv.15, 6.000 can. Baharat Sv.13–17 (sancak 6.900 can), Fırtına Sv.14–20 (10.400), Penglai Sv.17–22 (13.800), Abis Sv.20–25 (17.000). Yukarıdaki V1 sayıları eskidir; hasar, zırh ve ödül `shared/npc/*.js` içindedir.
 - Santorini'de gözcü ve fırkateynler yalnız vurulunca (ya da çarpılınca) karşılık verir (`savunmaModu`); dış sulardaki Kalyonlar (kademe 3) 118 m içine giren gemiye kendiliğinden ateş açar.
 - Sancak gemileri Kuzey Haritası parçası düşürür (`HARITA_PARCALARI`, bkz. 10).
+- **Aile davranışları (2026-12-26):** Baharat kervanında Bağla kaçar, Sambuklar korur · Fırtına'da Yaralı Brik vurulunca feneri kızarır, 2 sn sonra Sirenler gelir · Penglai'de üç Jiao, 1,5 sn önce davulla aynı anda ateş eder · sancaklar 12 dakikada doğar, mini haritada altın flama taşır. Plan ve gerekçe: `docs/NPC_AILELERI_PLANI.md`.
+- **Donmuş Filo eskortları** (`donmus_eslikci_*`) `kuzey_filo` kademesini kullanır ama eski görünümünü korur (`donmusEslikciMi`).

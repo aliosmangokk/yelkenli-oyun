@@ -19,7 +19,7 @@ const gemiler = Object.values(AILE_BY_ID).flatMap(a => a.kademeler.map(k => ({
   yap: () => aileNpcGemisi(null, a.id, k.kademe, k.olcek)
 })));
 const eslikci = DONMUS_FILO_REF.eslikci;
-gemiler.push({ id: 'donmus_hayalet_korvet', ad: `Donmuş Filo · ${eslikci.ad}`, k: eslikci, yap: () => aileNpcGemisi(null, 'kuzey_filo', 2, eslikci.olcek) });
+gemiler.push({ id: 'donmus_hayalet_korvet', ad: `Donmuş Filo · ${eslikci.ad}`, k: eslikci, yap: () => aileNpcGemisi(null, 'kuzey_filo', 2, eslikci.olcek, true) });
 gemiler.push({ id: 'karli_fiyort_boss', ad: `Karlı Boss · ${KAR_BOSS_REF.ad}`, k: KAR_BOSS_REF, yap: () => bossGemisi(null, { ...KAR_BOSS_REF, aileId: 'kuzey_filo' }) });
 const boss = DONMUS_FILO_REF.boss;
 gemiler.push({ id: 'donmus_amiral_boss', ad: `Gece 12 Boss · ${boss.ad}`, k: boss, yap: () => bossGemisi(null, { ...boss, aileId: 'kuzey_filo' }) });

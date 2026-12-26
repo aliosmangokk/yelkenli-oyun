@@ -39,28 +39,28 @@ const ATLAS_DURAKLAR = [
   {
     id: 'cam', roma: 'IV. Durak', kisa: 'IV', ad: 'Niflheim Fiyordu', alt: 'Sisli Kuzey Diyarı & Zümrüt Lagün',
     hazir: true, x: 73.8, y: 27.0,
-    liman: 'Niflheim Limanı', filo: 'Niflheim Sis Devriyesi',
+    liman: 'Niflheim Limanı', filo: 'Sis Kurtları',
     boss: 'Henüz uyanmadı',
     hikaye: 'Sisli, soğuk kuzey diyarı. Koyu petrol sularda çamlı sarp adalar, şelaleler ve zümrüt bir lagün.'
   },
   {
     id: 'baharat', roma: 'V. Durak', kisa: 'V', ad: 'Baharat Denizi', alt: 'Altın Saat & Hürmüz Boğazı',
     hazir: true, x: 57.0, y: 43.0,
-    liman: 'Baharat Limanı', filo: 'Kervan Muhafızları (Savunma)',
+    liman: 'Baharat Limanı', filo: 'Altın Mevsim Kervanı',
     boss: '—',
     hikaye: 'Akşam güneşinde baharat yolu: kervan limanı, fenerin çevresindeki açık sular, Hürmüz\'ün dar boğazı ve dibi görünen batık şehir.'
   },
   {
     id: 'karayip', roma: 'VI. Durak', kisa: 'VI', ad: 'Fırtına Kıyısı', alt: 'Dinen Fırtına & Resif Labirenti',
     hazir: true, x: 79.5, y: 56.0,
-    liman: 'Korsan Limanı', filo: 'Fırtına Filosu (Savunma)',
+    liman: 'Korsan Limanı', filo: 'Kara Fener Kardeşliği',
     boss: '—',
     hikaye: 'Fırtına yeni dindi: ıslak taşta güneş, açıkta gezen bulut gölgeleri. Harap kalenin boğazı, batık gemi mezarlığı, mercan labirenti ve mavi delik.'
   },
   {
     id: 'cin', roma: 'VII. Durak', kisa: 'VII', ad: 'Penglai Adaları', alt: 'Sabah Sisi & Kule Boğazı',
     hazir: true, x: 84.0, y: 21.0,
-    liman: 'Penglai Limanı', filo: 'Sis Filosu (Savunma)',
+    liman: 'Penglai Limanı', filo: 'Yeşim Nöbet Donanması',
     boss: '—',
     hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koyda tersaneli liman, kulelerin arasından kıvrılan Kule Boğazı ve ortada renkli çatılı büyük şehir.'
   }

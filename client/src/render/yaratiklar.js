@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { aileGemiYap } from './npcAileGemi.js';
 import { dalga } from '../../../shared/sim.js';
 import { GEMI_MODELLERI, elitSinifGemiMi, govdeBoyanabilirMi } from '../../../shared/ekipman.js';
 import { aileBul, aileKademeBul } from '../../../shared/aileler.js';
@@ -139,7 +140,7 @@ function aileBayrakMatAl(aile, rutbe = 0) {
 export function aileNpcRutbeGuncelle(mesh, aileId, rutbe = 0) {
   if (!mesh || !aileId) return;
   const aile = aileBul(aileId);
-  if (!aile) return;
+  if (!aile || AILE_GORUNUM[aile.id]?.ozelGemiler) return; // özel gemide zafer, can barındaki yıldızla görünür
   const r = Math.max(0, Math.min(3, Math.floor(Number(rutbe) || 0)));
   if (mesh.userData._sonRutbe === r && mesh.userData._sonRutbeAile === aileId) return;
   mesh.userData._sonRutbe = r;
@@ -255,13 +256,22 @@ function ailePrototipSec(aileId, kt) {
   return tipler[Math.min(tipler.length, k) - 1];
 }
 
-export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1) {
+// eskiGorunum: Donmuş Filo eşlikçileri Kuzey ailesinin eski gövdesini kullanmaya devam eder
+export function aileNpcGemisi(ana, aileId, kademe = 1, olcek = 1, eskiGorunum = false) {
   const aile = aileBul(aileId);
   const kt = aileKademeBul(aileId, kademe);
   if (!aile || !kt) {
     const yedek = dusmanGemisi(ana, { yelken: 0xefe9dc, bayrak: 0xb3261e });
     yedek.scale.setScalar(olcek || 1);
     return yedek;
+  }
+
+  // Kendi gövdesi ve yelkeni olan aile
+  const ozel = !eskiGorunum && AILE_GORUNUM[aile.id]?.ozelGemiler?.[kt.kademe - 1];
+  if (ozel) {
+    const gemi = aileGemiYap(ozel);
+    gemi.scale.setScalar(olcek || kt.olcek || 1);
+    return gemi;
   }
 
   const protoTip = ailePrototipSec(aile.id, kt);

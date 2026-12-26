@@ -34,8 +34,8 @@ function ortakAl() {
 
 // ---- Borda dokusu: işlenmiş tahta + geminin boya kuşakları + ıslak su hattı ----
 export const ilkUcDokuHazir = () => ortakAl().resim;
-function bordaDoku(r, tohum, sira) { // renk uzayı bilerek ham: ahşap onaylanan açık tonda kalır
-  const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), h = H / sira, Y = f => H - f / KAT * H;
+function bordaDoku(r, tohum, sira, k = 1) { // renk uzayı bilerek ham: ahşap onaylanan açık tonda kalır
+  const W = 2048 * k, H = 1024 * k, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), h = H / sira, Y = f => H - f / KAT * H;
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 16;
   const ciz = resim => {
     const rn = rastgele(tohum), ort = [175, 169, 160];
@@ -70,14 +70,14 @@ export function ilkUcGemi(p) {
   const r = p.renk, grup = new THREE.Group(), L = p.xb - p.xk, K = p.kasara, B = p.basKasara, Z = p.zengin, ort = ortakAl();
   // ---- Gövde yüzeyi ----
   const sal = s => p.yuk + p.basKalkis * Math.pow(Math.max(0, (s - .42) / .58), 2) + p.kicKalkis * Math.pow(Math.max(0, (.46 - s) / .46), 1.8);
-  const kup = s => sal(s) + K.h * st(K.s + .02, K.s - .02, s) + (K.ust ? K.ust.h * st(K.ust.s + .018, K.ust.s - .018, s) : 0) + (B ? B.h * st(B.s - .02, B.s + .02, s) : 0);
+  const kup = s => sal(s) + K.h * st(K.s + (K.gecis ?? .02), K.s - .02, s) + (K.ust ? K.ust.h * st(K.ust.s + .018, K.ust.s - .018, s) : 0) + (B ? B.h * st(B.s - .02, B.s + .02, s) : 0);
   const kat = (k, s) => k.h * st(k.s - .006, k.s - .014, s);
   const guv = s => sal(s) + kat(K, s) + (K.ust ? kat(K.ust, s) : 0) + (B ? (B.h + (B.korkuluk ? .6 : 0)) * st(B.s + .006, B.s + .014, s) : 0) - p.kupeste;
   const xk = y => p.xk - p.kicYatik * (y - p.yuk) + p.kicAlt * Math.pow(1 - kis(y / p.yuk), 2), xb = y => p.xb - p.pruvaYatik * Math.pow(1 - kis((y - TABAN) / (p.yuk + p.basKalkis - TABAN)), 1.55);
   const X = (s, y) => R(xk(y), xb(y), s), alt = p.altDar ?? .70;
   const yariEn = (s, y) => {
     const t = Math.min(1, kis(y / p.yuk, 0, 1.6)), q = Math.max(0, (s - p.dolgun) / (1 - p.dolgun)), k = Math.max(0, 1 - s / .42);
-    const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.55 + .75 * t)), 1.02 - .2 * t), kic = 1 - (p.kicDar + .42 * (1 - t) * (1 - t)) * Math.pow(k, 1.8), tk = kis(y / sal(s), 0, 2);
+    const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.55 + (p.basDolgun ?? .75) * t)), 1.02 - .2 * t), kic = Math.max(.05, 1 - (p.kicDar + .42 * (1 - t) * (1 - t)) * Math.pow(k, p.kicUs ?? 1.8)), tk = kis(y / sal(s), 0, 2);
     return p.en * bas * kic * (tk < .38 ? alt + (1 - alt) * Math.sin(Math.max(0, tk + .16) / .54 * Math.PI / 2) : Math.max(.66, 1 - p.devrik * Math.pow((tk - .38) / .62, 1.15)));
   };
   const nokta = (s, y) => V(X(s, y), y, yariEn(s, y));
@@ -122,12 +122,12 @@ export function ilkUcGemi(p) {
     const sira = (sf, y0, y1, NU) => ag(NU, 1, (u, v) => { const s = sf(u), y = v ? y1(s) : y0(s) - .03, q = nokta(s, y).addScaledVector(dik(s, y), v ? 0 : p.lata); q.z *= z; return q; }, (q, u) => [q.x / UB, q.y / (sal(sf(u)) * KAT) + .012], GOVDE, z < 0, .01);
     for (let i = -1; i < 10; i++) sira(sU(0, 1), s => i < 0 ? TABAN : sal(s) * i / 10, s => sal(s) * (i + 1) / 10, 100);
     const ust = (a, b, n) => { for (let i = 0; i < n; i++) sira(sU(a, b), s => R(sal(s), kup(s), i / n), s => R(sal(s), kup(s), (i + 1) / n), 60); };
-    ust(0, K.s + .03, K.ust ? 7 : 4); if (B) ust(B.s - .03, 1, 3);
+    ust(0, K.s + .01 + (K.gecis ?? .02), K.ust ? 7 : 4); if (B) ust(B.s - .03, 1, 3);
     ag(110, 1, (u, v) => { const s = u * .985, y = R(guv(s) - .05, kup(s), v); return V(X(s, y), y, z * Math.max(0, yariEn(s, y) - .16)); }, null, M.ic, z > 0);
   });
   ag(260, 2, (u, v) => { const s = R(.004, .975, u), y = guv(s); return V(X(s, y), y, (v * 2 - 1) * Math.max(0, yariEn(s, y) - .1)); }, q => [q.x / TAHTA_BOY, q.z / TAHTA_EN], M.zemin, true);
   // Kıç aynası, içeriden görünen yüzü ve güverteyle arası
-  const ayna = (y, w, d = 0) => V(xk(y) - d - .38 * (1 - w * w), y, w * yariEn(0, y));
+  const KV = p.kicKavis ?? .38, ayna = (y, w, d = 0) => V(xk(y) - d - KV * (1 - w * w), y, w * yariEn(0, y)); // kicKavis: kıç aynasının dışa kavisi (NPC aileleri)
   ag(12, 10, (u, v) => ayna(R(TABAN, kup(0), v), u * 2 - 1), q => [q.z / UB + .3, q.y / (sal(0) * KAT)], GOVDE, false);
   ag(12, 1, (u, v) => { const w = u * 2 - 1, y = guv(.004), a = ayna(y, w, -.02), b = V(X(.02, y), y, w * Math.max(0, yariEn(.02, y) - .1)); return a.lerp(b, v).add(V(0, .015, 0)); }, q => [q.x / TAHTA_BOY, q.z / TAHTA_EN], M.zemin, true);
   ag(12, 1, (u, v) => ayna(R(guv(.004) - .05, kup(0), v), (u * 2 - 1) * .985, -.06), q => [q.z / TAHTA_BOY, q.y / TAHTA_EN], M.ic);
@@ -141,8 +141,12 @@ export function ilkUcGemi(p) {
   const omurga = t => { const y = R(TABAN, kup(.995) + .25, t); return V(xb(y) + .1, y, 0); }, OM = noktaSec(Array.from({ length: 25 }, (_, i) => [omurga(i / 24).toArray()]), .03);
   OM.slice(1).forEach((k, i) => { const a = omurga(OM[i] / 24), y = omurga(k / 24).sub(a), o = kutu(0, 0, 0, .62, y.length() + .09, .34, M.koyu); o.position.copy(a).addScaledVector(y, .5); o.rotation.z = Math.atan2(y.y, y.x) - Math.PI / 2; });
 
+  // Kıç bodoslaması (NPC aileleri): aynanın ortasından küpeştenin üstüne yükselir, tepesi içe kıvrılır
+  if (p.kicBodoslama) { const N = 14, yol = i => { const y = R(TABAN, kup(0) + p.kicBodoslama, i / N), u = Math.max(0, (y - kup(0)) / p.kicBodoslama); return V(xk(Math.min(y, kup(0))) - KV - .1 + u * u * .7, y, 0); };
+    for (let i = 0; i < N; i++) { const a = yol(i), y = yol(i + 1).sub(a), o = kutu(0, 0, 0, R(.6, .34, i / N), y.length() + .08, .32, M.koyu); o.position.copy(a).addScaledVector(y, .5); o.rotation.z = Math.atan2(y.y, y.x) - Math.PI / 2; } }
+
   // ---- Kıç: pencereler, silmeler, fener ----
-  for (const w of p.pencere) for (let i = 0; i < w.n; i++) { const y = kup(0) - w.y, q = ayna(y, (i - (w.n - 1) / 2) * w.ara, -.03); pencere(q.x, y, q.z, w.w + .22, w.h + .22, -Math.PI / 2); }
+  for (const w of p.pencere) for (let i = 0; i < w.n; i++) { const y = kup(0) - w.y, q = ayna(y, (i - (w.n - 1) / 2) * w.ara, -.03); pencere(q.x, y, q.z, w.w + .22, w.h + .22, -Math.PI / 2 - (p.kicKavis ? Math.atan(2 * KV * q.z / yariEn(0, y) ** 2) : 0)); }
   for (const [yy, h] of [[kup(0), .22], ...p.pencere.map(w => [kup(0) - w.y - w.h / 2 - .3, .16])]) for (let i = 0; i < 8; i++) { const a = ayna(yy, i / 4 - 1, .06), d = ayna(yy, (i + 1) / 4 - 1, .06).sub(a), o = kutu(0, 0, 0, .34, h, d.length() + .05, M.koyu); o.position.copy(a).addScaledVector(d, .5); o.rotation.y = Math.atan2(d.x, d.z); }
   for (const z of p.fener) { const q = ayna(kup(0), z, .12); kutu(q.x, q.y + .3, q.z, .1, .6, .1, M.demir); const f = parca('fener'); f.position.set(q.x, q.y + .52, q.z); f.rotation.x = -Math.PI / 2; f.scale.setScalar(.95); }
 
@@ -157,7 +161,7 @@ export function ilkUcGemi(p) {
     kutu(x - .04, y1 + .74, 0, .16, .13, b * 2 + .16, M.koyu); for (let i = 0; i <= m; i++) kutu(x - .04, y1 + .38, R(-b, b, i / m), .11, .72, .11, M.koyu);
   }
   if (!p.kicIc.sade) {
-    cift(z => { kusak(t => { const y = R(.5, kup(0) + .1, t); return { p: nokta(.008, y), n: dik(.008, y), u: V(1, 0, 0) }; }, 16, .5, .2, M.kusak, .12, z);
+    cift(z => { if (!p.kicBodoslama) kusak(t => { const y = R(.5, kup(0) + .1, t); return { p: nokta(.008, y), n: dik(.008, y), u: V(1, 0, 0) }; }, 16, .5, .2, M.kusak, .12, z);
       for (const sp of p.kicIc.yanPencere) { const y = sal(sp) + (kup(sp) - sal(sp)) * .42, q = nokta(sp, y), n = dik(sp, y), a = Math.atan2(n.x, n.z); pencere(q.x, y, z * q.z, .92, .98, z > 0 ? a : Math.PI - a); } });
     const N = 10, tac = i => { const w = i / N * 2 - 1, q = ayna(kup(0), w, .06); q.y += .15 + .6 * (1 - w * w); return q; };
     for (let i = 0; i < N; i++) { const a = tac(i), b = tac(i + 1), d = b.clone().sub(a), ya = kup(0) - .1, yo = (a.y + b.y) / 2, o = kutu((a.x + b.x) / 2 + .06, (yo + ya) / 2, (a.z + b.z) / 2, .2, yo - ya, Math.hypot(d.x, d.z) + .04, M.ahsap); o.rotation.y = Math.atan2(d.x, d.z); const u = kutu(0, 0, 0, .42, .2, d.length() + .07, M.koyu); u.position.copy(a).addScaledVector(d, .5); u.lookAt(b); }
@@ -226,7 +230,9 @@ export function ilkUcGemi(p) {
   for (const [x, z] of p.gulle || []) for (const [a, b, c] of [[-.16, 0, -.16], [.16, 0, -.16], [-.16, 0, .16], [.16, 0, .16], [0, .24, 0]]) mk(new THREE.SphereGeometry(.17, 8, 6), M.top).position.set(x + a, gy(x) + .2 + b, z + c);
   cift(z => { const y = sal(.93) * .72, q = nokta(.93, y), g = new THREE.Group(); g.position.set(q.x - .3, y, z * (q.z + .28)); g.rotation.y = z * .3; g.scale.setScalar(p.capa); grup.add(g); kutu(0, 0, 0, .16, 1.7, .14, M.demir, g); kutu(0, .72, 0, 1.0, .15, .15, M.ahsap, g); for (const e of [-1, 1]) kutu(e * .34, -.72, 0, .8, .15, .14, M.demir, g).rotation.z = e * .5; });
 
-  const govde = kovala(grup, { ...ort, zemin: ort.tahta, govde: new THREE.MeshStandardMaterial({ map: bordaDoku(r, p.tohum, p.sira), normalMap: ort.normal, roughnessMap: ort.orm, roughness: 1.1, metalness: 0 }) }, p.sira);
+  p.ekGovde?.({ grup, mk, kutu, kusak, boy, parca, nokta, dik, ayna, kup, sal, guv, X, xk, xb, sBul, gy, yariEn, cift, M, ah, dm, th, V, R, KV }); // NPC ailelerinin mahmuzu, balyası, zinciri
+
+  const govde = kovala(grup, { ...ort, zemin: ort.tahta, govde: new THREE.MeshStandardMaterial({ map: bordaDoku(r, p.tohum, p.sira, p.dokuOlcek), normalMap: ort.normal, roughnessMap: ort.orm, roughness: 1.1, metalness: 0 }) }, p.sira);
 
   // ---- Arma: oyunun ortak motoru ----
   const yB = kup(.99), sk = x => sBul(x, p.yuk), a = p.arma, c = a.civadra;
@@ -234,6 +240,7 @@ export function ilkUcGemi(p) {
   const arma = buyukFirkateynArma(olcu, { direkler: a.direkler, randa: a.randa, renk: { direk: r.direk, altin: r.altin }, civadra: { ...c, x: p.xb - 1 + c.ileri, y: yB - .1 + c.ileri * Math.tan(c.aci), alt: [xb(.9) + .2, .9] } });
   arma.flama.scale.setScalar(a.flama); arma.mat.halat.color.set(0x5b4a38); arma.mat.koyu.color.set(0x3a2e25);
   for (const g of a.gaff || []) gaffEkle(arma, olcu, g);
+  p.ekArma?.(arma, olcu);
   armaSade(arma, ort.takim);
   const kok = new THREE.Group(); kok.add(govde, arma.grup); kok.scale.setScalar(p.boyut || 1);
   return { kok, govde, arma, giydir: esya => yelkenGiydir(arma.mat, esya), boy: L, uclar };

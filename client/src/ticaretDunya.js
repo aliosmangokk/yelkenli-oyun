@@ -257,7 +257,8 @@ export function ticaretDunyaKur({
     const { geo, mat } = kupKaynaklariAl();
     const g = new THREE.Group();
     g.name = 'tc_npc_kup';
-    const noktalar = [[1.4, 2.75, 0], [-2.8, 2.75, 0], [0.2, 2.75, 1.15]];
+    const gy = hedefMesh.userData.guverteY || 2.75; // aile gemilerinde ölçülmüş güverte yüksekliği
+    const noktalar = [[1.4, gy, 0], [-2.8, gy, 0], [0.2, gy, 1.15]];
     for (let i = 0; i < Math.min(3, adet); i++) {
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = false; m.receiveShadow = false;

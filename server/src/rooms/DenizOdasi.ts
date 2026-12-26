@@ -8,7 +8,7 @@ import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
-import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } from '../../../shared/npcHarita.js';
+import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, MAP1_FILO, MAP1_BOLGE_R } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
@@ -147,17 +147,8 @@ const m2FiloSuyu = HARITALAR.map2.donmusFilo; // Donmuş Filo'nun gece yarısı 
 const CATISMA_CIFTLERI: [string, string][] = [
   ['lotus', 'kizilbas']
 ];
-// Unutulmuşların Adası (Map 1) — 5 Bağımsız Savaş Cephesi (tüm haritada aynı anda savaş, tek noktada toplanma = 0!)
-const MAP1_CEPHELER: [number, number, number][] = [
-  [ 113, -548, 185], // 0: Kuzey Cephesi
-  [-278, -338, 180], // 1: Batı-Kuzeybatı Cephesi
-  [ 585, -105, 195], // 2: Doğu Cephesi
-  [-390,  300, 195], // 3: Güneybatı Cephesi
-  [ 165,  323, 195]  // 4: Güney-Güneydoğu Cephesi
-];
-// Her ailenin 7 kalıcı gemisinin 5 cepheye dengeli dağılımı (her cephede Lotus + Kızılbaş karşılıklı!)
-const LOTUS_CEPHE_SIRA = [0, 1, 1, 2, 3, 3, 4];
-const KIZILBAS_CEPHE_SIRA = [0, 1, 2, 2, 3, 4, 4];
+// Unutulmuşların Adası: filonun gezdiği sular (shared/npcHarita.js MAP1_FILO). İki ailenin aynı noktada gemisi varsa orası cephedir
+const MAP1_CEPHELER: [number, number][] = [...new Map(MAP1_FILO.map(([, , x, z]) => [`${x},${z}`, [x, z] as [number, number]])).values()];
 function cepheIcindeMi(s: any, x: number, z: number, pay = 290) {
   if (!Number.isFinite(s?.bolgeX) || !Number.isFinite(s?.bolgeZ)) return true;
   return Math.hypot(x - s.bolgeX, z - s.bolgeZ) <= pay;
@@ -595,7 +586,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (NPC_KAPALI_HARITALAR.includes(this.haritaId)) {
       // NPC'ler bu haritada şimdilik kapalı (shared/npcHarita.js)
     } else if (this.haritaId === 'map1') {
-      // Map 1: Yalnızca Kara Lotus & Kızılbaşlar (aile başı 7 kalıcı gezgin gemi = 14 aktif gemi; tüm haritada gezer & savaşırlar!)
+      // Map 1: Yalnızca Kara Lotus & Kızılbaşlar (aile başı 6 kalıcı gemi: kendi suları + iki ortak cephe)
       for (let aIdx = 0; aIdx < KORSAN_AILELERI.length; aIdx++) {
         const aile = KORSAN_AILELERI[aIdx];
         this.kaleDurum.set(aile.id, {
@@ -608,31 +599,20 @@ export class DenizOdasi extends Room<DenizDurumu> {
           hakimiyet: 10
         });
         const maxK = aile.kademeler.length;
-        const ortaK = Math.max(2, maxK - 1);
-        const kadro: Array<{ kademe: number; rol: NpcSim['rol'] }> = [
-          { kademe: 1, rol: 'gozcu' },
-          { kademe: 1, rol: 'gozcu' },
-          { kademe: Math.min(2, maxK), rol: 'akinci' },
-          { kademe: Math.min(2, maxK), rol: 'akinci' },
-          { kademe: ortaK, rol: 'muhafiz' },
-          { kademe: ortaK, rol: 'muhafiz' },
-          { kademe: maxK, rol: 'sancak' }
-        ];
-        const cepheSira = aile.id === 'lotus' ? LOTUS_CEPHE_SIRA : KIZILBAS_CEPHE_SIRA;
-        for (let i = 0; i < kadro.length; i++) {
-          const [sx, sz, sr] = MAP1_CEPHELER[cepheSira[i % cepheSira.length]];
-          filoRol(this.aileNpcUret(aile.id, kadro[i].kademe, {
+        for (const [aileId, kademe, sx, sz] of MAP1_FILO) {
+          if (aileId !== aile.id) continue;
+          filoRol(this.aileNpcUret(aile.id, kademe, {
             gecici: false,
             sessiz: true,
             serbestGez: true,
             ilkSektorDogus: true,
-            cephedeDiril: true, // Batınca kendi cephesinin açık sularında yeniden doğar → hiçbir cephe boş kalmaz!
+            cephedeDiril: true, // Batınca kendi sularında yeniden doğar → hiçbir cephe boş kalmaz!
             agresifGorus: 118,
             bolgeX: sx,
             bolgeZ: sz,
-            bolgeR: sr,
+            bolgeR: MAP1_BOLGE_R,
             bolgeOran: 0.90
-          }), kadro[i].rol);
+          }), kademe === maxK ? 'sancak' : kademe === 1 ? 'gozcu' : kademe === maxK - 1 && maxK > 3 ? 'muhafiz' : 'akinci');
         }
       }
     } else if (this.haritaId === 'map2') {
@@ -2520,7 +2500,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const aileTumGemiler = this.npcSim.filter(n => n.tanim.aileId === aile.id);
       const kaleGemileri = aileTumGemiler.filter(n => !n.catismaId);
       const canliKale = kaleGemileri.filter(n => n.s.hp > 0);
-      const gerideMi = kd.hakimiyet < ortHak - 1 || aileTumGemiler.filter(n => n.s.hp > 0).length < 7;
+      const gerideMi = kd.hakimiyet < ortHak - 1 || aileTumGemiler.filter(n => n.s.hp > 0).length < 6;
       const uretimHizC = gerideMi ? 0.60 : 1.0;
 
       // Kalıcı filo gemisi batmışsa 14–20 sn sonra kendi ana limanından yeniden doğar ve açık denize açılır!
@@ -2599,7 +2579,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         }
       }
 
-      // Dengeli Ada Savunma Eşikleri (normalde 7 kalıcı gezgin gemi, Kırmızı Alarm 3'te +2 takviye = en fazla 9!)
+      // Dengeli Ada Savunma Eşikleri (normalde 6 kalıcı gezgin gemi, Kırmızı Alarm 3'te +2 takviye = en fazla 9!)
       const hedefSayi = alarm === 3 ? MAX_AILE_NPC : MAX_AILE_NPC - 2;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
         const maxKademe = aile.kademeler.length;
@@ -2658,7 +2638,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
   }
 
-  // 5 Cepheli Dünya Geneli Aile Savaşları: Her gemi kendi cephesindeki rakip filoyla çarpışır → tüm harita canlı, yığılma 0!
+  // Aile Savaşları: Her gemi kendi cephesindeki rakip filoyla çarpışır → tüm harita canlı, yığılma 0!
   private aileCatismaAdim() {
     const simdi = Date.now();
     // 1) Kendi cephesi içinde (<= 295m) ve 230m görüş mesafesinde rakip aile gemisi gören her boşta gemi savaşa girer!
@@ -2717,7 +2697,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
 
-    // 5 cephenin her birinde sırayla boşta olan Lotus + Kızılbaş çiftini kendi cephesinde buluştur!
+    // Cephelerin her birinde sırayla boşta olan Lotus + Kızılbaş çiftini kendi cephesinde buluştur!
     if (this.aktifCatismalar.length >= 5) return;
     if (this.oyuncuSim.size === 0) return;
     this.catismaSayac -= 1;
@@ -3456,7 +3436,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const oncekiRutbe = kazanan.rutbe || 0;
 
     kazanan.zafer = Math.min(99, (kazanan.zafer || 0) + 1);
-    const yeniKademe = npcTerfiKademeHesapla(kazanan.baslangicKademe || oncekiKademe, kazanan.zafer, aile.kademeler.length);
+    const yeniKademe = npcTerfiKademeHesapla(kazanan.baslangicKademe || oncekiKademe, kazanan.zafer, aile.terfiYok ? 1 : aile.kademeler.length);
     const rb = npcRutbeBilgi(kazanan.zafer, aile.id);
     kazanan.rutbe = rb.rutbe;
     kazanan.tanim.kademe = yeniKademe;
@@ -4517,7 +4497,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         n.vuranlar.clear();
         this.npcRutbeSifirla(n);
       }
-      n.nisanId = hedefTip === 'oyuncu' && (n.s.fitil || 0) > 0 ? hedefId : '';
+      n.nisanId = hedefTip === 'oyuncu' && (n.s.fitil || 0) > 0 && n.s.fitil <= AYAR.fitilSure ? hedefId : '';
       if (n.s.hp > 0 && atis && atis.length && hedefId) this.npcAtisYayinla(n, atis, hedefTip, hedefId);
       this.npcSchemaYaz(n.schema, n.s);
     }
@@ -4701,6 +4681,17 @@ export class DenizOdasi extends Room<DenizDurumu> {
       agresifGorus: tanim.agresifGorus || 165,
       hizCarpani: Number.isFinite(tanim.hizCarpani) ? tanim.hizCarpani : 1,
       savunmaModu: !!tanim.savunmaModu,
+      cift: tanim.cift || 0,
+      ciftOnder: !!tanim.ciftOnder,
+      vurKac: !!tanim.vurKac,
+      yardim: tanim.yardim,
+      yardimGecikme: tanim.yardimGecikme,
+      rota: tanim.rota,
+      saf: tanim.saf,
+      seyirHiz: tanim.seyirHiz,
+      esUzak: tanim.esUzak,
+      ortakSalvo: tanim.ortakSalvo,
+      gizliDogus: !!tanim.gizliDogus,
       kusakTip: tanim.kusakTip,
       kusakMerkezX: tanim.kusakMerkezX,
       kusakMerkezZ: tanim.kusakMerkezZ,

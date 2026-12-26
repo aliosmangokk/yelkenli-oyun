@@ -39,6 +39,7 @@ import { gemiYap, gemiArmasiDegistir, gemiKaynakTemizle, dusmanGemisi, gemiPoz, 
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
+import { feneriKizart } from './render/npcAileGemi.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur, ADA_KIYI } from './render/dunya.js';
 import { yacumamaAni } from './yacumamaAni.js';
@@ -509,6 +510,7 @@ function refakatNesneKur(t) {
   };
 }
 
+const donmusEslikciMi = id => String(id).startsWith('donmus_eslikci_');
 function npcNesneKur(t, ph = 0) {
   if (t.tip === 'refakat') return refakatNesneKur(t);
   const aile = t.aileId ? aileBul(t.aileId) : null;
@@ -529,6 +531,17 @@ function npcNesneKur(t, ph = 0) {
     agresifGorus: t.agresifGorus || 155,
     hizCarpani: Number.isFinite(t.hizCarpani) ? t.hizCarpani : 1,
     savunmaModu: !!t.savunmaModu,
+    cift: t.cift || 0,
+    ciftOnder: !!t.ciftOnder,
+    vurKac: !!t.vurKac,
+    yardim: t.yardim,
+    yardimGecikme: t.yardimGecikme,
+    rota: t.rota,
+    saf: t.saf,
+    seyirHiz: t.seyirHiz,
+    esUzak: t.esUzak,
+    ortakSalvo: t.ortakSalvo,
+    gizliDogus: !!t.gizliDogus,
     kusakTip: t.kusakTip,
     kusakMerkezX: t.kusakMerkezX,
     kusakMerkezZ: t.kusakMerkezZ,
@@ -562,7 +575,7 @@ function npcNesneKur(t, ph = 0) {
     ? dusmanGemisi(ana, { protoTip: 'elit', yelken: ruhStil.yelkenRenk, gorselId: 'mor_kraken', float: 0.03, glbTema: 'kara_lotus', bayrak: ruhStil.bayrakRenk })
     : t.tip === 'kraken' ? krakenYap()
     : t.tip === 'boss' ? bossGemisi(ana, t)
-    : aile ? aileNpcGemisi(ana, aile.id, t.kademe || 1, t.olcek || 1)
+    : aile ? aileNpcGemisi(ana, aile.id, t.kademe || 1, t.olcek || 1, donmusEslikciMi(t.id))
     : dusmanGemisi(ana, t);
   if ((ruhFiloMu || (!aile && t.tip !== 'kraken' && t.tip !== 'boss')) && t.olcek) mesh.scale.setScalar(t.olcek);
   if (t.tip === 'boss') mesh.visible = false;
@@ -610,7 +623,7 @@ function npcNesneKur(t, ph = 0) {
     if (aile) aileNpcRutbeGuncelle(mesh, aile.id, basRutbe);
   }
   return {
-    id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, zafer: basZafer, rutbe: basRutbe, offlineOnly: t.offlineOnly !== false,
+    id: t.id, ad: t.ad, aileId: t.aileId || '', kademe: t.kademe || 1, sancak: aile?.kademeler[(t.kademe || 1) - 1]?.rol === 'sancak', zafer: basZafer, rutbe: basRutbe, offlineOnly: t.offlineOnly !== false,
     odul: t, s, tx: s.x, tz: s.z, th: s.h, tv: 0, aoiAktif: true, mesh, halka,
     can,
     ruhKontur, ruhEfekt, ruhBoyaYenile, ruhKayit, ruhStil,
@@ -1020,7 +1033,7 @@ function sunucuNpcEkle(sn) {
       const eskiPos = d.mesh.position.clone();
       const eskiRot = d.mesh.rotation.clone();
       S.remove(d.mesh);
-      d.mesh = aileNpcGemisi(ana, yeniAile, yeniKademe, yeniOlcek);
+      d.mesh = aileNpcGemisi(ana, yeniAile, yeniKademe, yeniOlcek, donmusEslikciMi(sn.id));
       d.mesh.position.copy(eskiPos);
       d.mesh.rotation.copy(eskiRot);
       d.mesh.visible = eskiGor;
@@ -1070,7 +1083,28 @@ function dokulariHazirla(mesh) {
 }
 // Kuzey filosunun yelken/gövde dokularını geçiş anından önce hazırlar (ilk yelken yüklemesi tek başına ~28 ms)
 const kuzeyGemileriIsit = () => [1, 2].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'kuzey_filo', k)));
+const HARITA_AILELERI = { cam: ['sis_kurtlari'], baharat: ['altin_kervan'], karayip: ['kara_fener'], cin: ['yesim_nobet'], abis: ['batik_tac'], map1: ['lotus', 'kizilbas'] };
+// Gemi kalıpları yükleme ve geçiş perdesinde kurulur, denizde takılma olmaz
+const haritaAileleriIsit = h => HARITA_AILELERI[h]?.forEach(id => aileBul(id).kademeler.forEach(k => dokulariHazirla(aileNpcGemisi(ana, id, k.kademe))));
 const santoriniGemileriIsit = () => [1, 2, 3].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', k)));
+// Ailelerin saldırı işaretleri (çevrimiçi ve çevrimdışı aynı): davul, boru, kızaran fener
+function aileIsareti(d) {
+  const s = d.s, fitil = s.fitil || 0, onceki = d.isaretFitil || 0;
+  if (fitil > 1 && onceki <= 1) ses.npcDavul(sesG(s.x, s.z));
+  if (fitil > 0 && onceki <= 0) {
+    if (d.aileId === 'sis_kurtlari' && T - (d.isaretAtesT ?? -99) > 20) ses.npcBoru(sesG(s.x, s.z));
+    d.isaretAtesT = T;
+  }
+  d.isaretFitil = fitil;
+  if (d.aileId !== 'kara_fener') return;
+  if (s.hp > 0 && s.hp < (d.isaretCan ?? s.hp)) d.korBitis = T + 25;
+  d.isaretCan = s.hp;
+  const kor = s.hp > 0 && T < (d.korBitis || 0);
+  if (kor === !!d.korFener) return;
+  d.korFener = kor;
+  feneriKizart(d.mesh, kor);
+  if (kor && d.kademe === 1) ses.npcBoru(sesG(s.x, s.z));
+}
 function npcKuyrukIsle() {
   if (!npcKuyruk.size) return;
   const [id, { sn, konum }] = npcKuyruk.entries().next().value;
@@ -3006,6 +3040,7 @@ yelkenGorselleriHazir(() => {
   env.vitrinYenile();
   if (tersane?.acik) tersane.ciz();
   if (aktifHaritaId === 'map2' || profil.kuzeyAcikMi(testKuzeyAcik)) kuzeyGemileriIsit();
+  haritaAileleriIsit(aktifHaritaId);
   santoriniGemileriIsit();
 });
 
@@ -3396,6 +3431,7 @@ function haritaGecis(hedefHaritaId) {
   profil.haritaAyarla(aktifHaritaId);
   const hCfg = haritaBul(aktifHaritaId);
   dunya.haritaDegistir(aktifHaritaId);
+  haritaAileleriIsit(aktifHaritaId);
   fx.biyoModuAyarla(aktifHaritaId === 'ruh');
   if (aktifHaritaId === 'ruh') ruhSinemaOynat();
   miniharita.haritaYenile(aktifHaritaId);
@@ -5485,7 +5521,7 @@ function yerelRefakatEslestir() {
   dokulariHazirla(d.mesh);
 }
 // Fitili yanan (top doğrultan) en yakın korsan
-const yerelTehditAl = () => dusmanlar.find(d => !d.refakat && !d.refakatRakip && d.s.hp > 0 && d.s.fitil > 0 && Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) < 150)?.id || '';
+const yerelTehditAl = () => dusmanlar.find(d => !d.refakat && !d.refakatRakip && d.s.hp > 0 && d.s.fitil > 0 && d.s.fitil <= AYAR.fitilSure && Math.hypot(d.s.x - oyuncu.x, d.s.z - oyuncu.z) < 150)?.id || '';
 const yerelRefakatHedefAl = id => { const h = dusmanById.get(id); return h && !h.refakat && h.s.hp > 0 ? h.s : null; };
 function yerelRefakatAdim(d, dt) {
   const sonuc = refakatAdim(d.s, oyuncu, d.sira, yerelRefakatHedefAl, dt, Math.random, yerelTehditAl);
@@ -6565,6 +6601,7 @@ function adim(dt) {
       if (s.fitilBasladi) { s.fitilBasladi = false; ses.fitil(sesG(s.x, s.z)); }
     }
 
+    aileIsareti(d);
     const canliVeyaBatik = d.ruhEfekt
       ? (s.hp > 0 || s.dead < 7.8 || d.ruhEfekt.sekans.mod !== 'yuzey')
       : (s.hp > 0 || s.dead < 3.25);
@@ -6579,7 +6616,7 @@ function adim(dt) {
     }
 
     d.mesh.visible = true;
-    if (s.fitil > 0 && s.hp > 0 && s.tip !== 'kraken' && !d.ruhEfekt) {
+    if (s.fitil > 0 && s.fitil <= AYAR.fitilSure && s.hp > 0 && s.tip !== 'kraken' && !d.ruhEfekt) {
       const hx = Math.cos(s.h), hz = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h), hedef = (d.hedefId && hedefKonumBul(d.hedefTip, d.hedefId)) || oyuncu, sg = Math.sign((hedef.x - s.x) * sx + (hedef.z - s.z) * sz) || 1, k = 1 - s.fitil / AYAR.fitilSure;
       // Fitiller borda boyunca 5 gerçek namluda yanar; gülle ve alev bu beşten birinden çıkar
       if (!d.fitilYaniyor) { d.fitilYaniyor = true; d.atesTopu = Math.floor(Math.random() * 5) / 4; }
