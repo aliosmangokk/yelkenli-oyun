@@ -145,7 +145,8 @@ void main(){
     guncelle(dt, t, C, gorunur, ortam) {
       grup.visible = gorunur > .02;
       if (!grup.visible) { ilk = true; return; }
-      const hedef = ortam?.tipiAktif ? KAR_TURLERI.tipi : ortam?.bossVar ? KAR_TURLERI.lapa : KAR_TURLERI.sakin;
+      // Sunucu her bossla birlikte tipi de başlatır; boss varken kar yine lapa lapa kalır.
+      const hedef = ortam?.bossVar ? KAR_TURLERI.lapa : ortam?.tipiAktif ? KAR_TURLERI.tipi : KAR_TURLERI.sakin;
       const yum = ilk ? 1 : 1 - Math.exp(-dt * .9); // birkaç saniyede yumuşak geçiş
       for (const ad of ALANLAR) simdi[ad] += (hedef[ad] - simdi[ad]) * yum;
 

@@ -43,7 +43,7 @@ Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı he
 
 ## Kar (2026-12-26)
 `client/src/render/kuzeyKar.js`, `dunya.js` içinden çağrılır. Taneler tek `Points`, havadaki kar tülü tek ekran düzlemi; hareketin tamamı ekran kartında.
-- Kullanıcı kararı: normalde **sakin**; haritada canlı boss varken (Fiyort Lordu veya gece yarısı Donmuş Amiral) **lapa lapa**. Tipi olayı ikisinden de önce gelir. Geçişler birkaç saniyede yumuşak. Ayarlar `KAR_TURLERI`.
+- Kullanıcı kararı: normalde **sakin**; haritada canlı boss varken (Fiyort Lordu veya gece yarısı Donmuş Amiral) **lapa lapa**. Boss tipiden önce gelir: sunucu her bossla 120-150 sn tipi de başlatır, o sırada kar yine lapa lapadır (tipinin sisi ve dar görüşü aynen sürer). Çevrimiçinde uzaktaki bossun canı 0 görünür; `main.js` listede durmasını canlı sayar. Geçişler birkaç saniyede yumuşak. Ayarlar `KAR_TURLERI`.
 - Rüzgârlı ve sırayla değişen "yaşayan hava" seçilmedi; ayarları git geçmişinde (`d9ad2f5`).
 - Deneme: Dünya Haritası → Görevler → "Donmuş Filo + Boss" ve "Tipi" test düğmeleri (`?harita=map2`).
 - Dersler: kristal desenli tane küçükken nokta gibi durur, düzensiz yumuşak yumak doğal görünür. Öndeki flu tane düzgün daire olursa su damlası sanılır. Kamera dik izdüşümlü; derinlik boy, hız ve gemi gidince kayma payıyla verilir.
