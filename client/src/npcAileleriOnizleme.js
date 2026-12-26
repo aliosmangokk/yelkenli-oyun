@@ -1,7 +1,7 @@
 // NPC aileleri önizlemesi: oyunun ışığı, Niflheim denizi ve oyun kamerası. Oyun koduna dokunmaz.
 import './render/renkYonetimi.js';
 import * as THREE from 'three';
-import { aileNpcGemisi } from './render/yaratiklar.js';
+import { aileNpcGemisi, uzakKaptanGemisi } from './render/yaratiklar.js';
 import { sahneKur, KAMERA_YON } from './render/sahne.js';
 import { camDeniziKur, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA, SANTORINI_HAVA } from './render/camDenizi.js';
 import { aileGemiYap, AILE_GEMILERI } from './render/npcAileGemi.js';
@@ -11,26 +11,28 @@ import { flamaDalga } from './render/buyukFirkateynArma.js';
 const el = id => document.getElementById(id), kap = el('sahne'), V = (x, y, z) => new THREE.Vector3(x, y, z);
 const ACI = { oyun: ['Oyun kamerası', KAMERA_YON.clone(), 10, 52], yakin: ['Yakın', V(.45, .52, .73), 9, 38], yan: ['Yandan', V(0, .08, 1), 13, 40], ust: ['Üstten', V(0, 1, .02), 4, 36], on: ['Pruva', V(1, .22, .18), 13, 40], kic: ['Kıç', V(-.82, .36, .44), 8, 30] };
 const S = new URLSearchParams(location.search), AILE = {
-  sis: ['Sis Kurtları · Niflheim', ['skoll', 'hati', 'stav', 'managarm'], {}], santorini: ['Beyaz Filo · Santorini', ['gozcu', 'egefirkateyn', 'egekalyon'], { santorini: true, hava: SANTORINI_HAVA }], kuzey: ['Ayaz Filosu · Donmuş Kuzey', ['akinci', 'muhafiz'], { hava: KUZEY_HAVA }],
-  lotus: ['Kara Lotus · Unutulmuşlar', ['lotus1', 'lotus2', 'lotus3', 'lotus4'], { hava: AMAZON_HAVA }], kizilbas: ['Kızılbaş · Unutulmuşlar', ['kizil1', 'kizil2', 'kizil3'], { hava: AMAZON_HAVA }], baharat: ['Altın Mevsim Kervanı · Baharat', ['sambuk', 'bagla', 'gurab', 'suheyl'], { hava: BAHARAT_HAVA }],
-  firtina: ['Kara Fener Kardeşliği · Fırtına Kıyısı', ['yaralibrik', 'sirensalopa', 'enkaz', 'sonisik'], { hava: KARAYIP_HAVA }], penglai: ['Yeşim Nöbet Donanması · Penglai', ['jiao', 'bixi', 'turna'], { hava: CIN_HAVA }], abis: ['Batık Taç Muhafızları · Abisin Laneti', ['zincirli', 'batikcan', 'yarimtac'], {}] };
+  sis: ['Sis Kurtları · Niflheim', ['skoll', 'hati', 'stav', 'managarm', 'garm'], {}], santorini: ['Beyaz Filo · Santorini', ['gozcu', 'egefirkateyn', 'egekalyon', 'talos'], { santorini: true, hava: SANTORINI_HAVA }], kuzey: ['Ayaz Filosu · Donmuş Kuzey', ['akinci', 'muhafiz', 'ymir'], { hava: KUZEY_HAVA }],
+  lotus: ['Kara Lotus · Unutulmuşlar', ['lotus1', 'lotus2', 'lotus3', 'lotus4'], { hava: AMAZON_HAVA }], kizilbas: ['Kızılbaş · Unutulmuşlar', ['kizil1', 'kizil2', 'kizil3'], { hava: AMAZON_HAVA }], baharat: ['Altın Mevsim Kervanı · Baharat', ['sambuk', 'bagla', 'gurab', 'suheyl', 'simurg'], { hava: BAHARAT_HAVA }],
+  firtina: ['Kara Fener Kardeşliği · Fırtına Kıyısı', ['yaralibrik', 'sirensalopa', 'enkaz', 'sonisik', 'karibdis'], { hava: KARAYIP_HAVA }], penglai: ['Yeşim Nöbet Donanması · Penglai', ['jiao', 'bixi', 'turna', 'kunpeng'], { hava: CIN_HAVA }], abis: ['Batık Taç Muhafızları · Abisin Laneti', ['zincirli', 'batikcan', 'yarimtac', 'batiktaht'], {}] };
 const aile = AILE[S.get('aile')] ? S.get('aile') : 'sis', [AD, TIPLER, DENIZ] = AILE[aile];
-const LISTE = { ...Object.fromEntries(TIPLER.map(t => [t, AILE_GEMILERI[t].ad])), hepsi: 'Hepsi yan yana', ...(aile === 'sis' ? { eski: 'Eski NPC ile kıyas' } : {}) };
+const LISTE = { ...Object.fromEntries(TIPLER.map(t => [t, AILE_GEMILERI[t].ad])), hepsi: 'Hepsi yan yana', kiyas: 'Bizim gemilerle kıyas', ...(aile === 'sis' ? { eski: 'Eski NPC ile kıyas' } : {}) };
 const durum = { gemi: 'hepsi', aci: 'oyun', don: -.55 }, M0 = [Number(S.get('x') ?? 300), Number(S.get('z') ?? -60)];
 const o = sahneKur(kap, { genislik: () => kap.clientWidth, yukseklik: () => kap.clientHeight }), deniz = camDeniziKur(o.S, DENIZ);
 deniz.gorunurAyarla(true); if (deniz.arkaplan) o.S.background = deniz.arkaplan;
 const kok = new THREE.Group(); o.S.add(kok); const depo = {};
 const YER = { ...Object.fromEntries(TIPLER.map(t => [t, [[t, 0, 0]]])), hepsi: TIPLER.map((t, i) => [t, (i - (TIPLER.length - 1) / 2) * 34, 0]), eski: [['hati', -26, 0], ['stav', 4, 0], ['eski1', 34, 0], ['firkateyn', 64, 0]] };
+const BIZIM = ['elit_gemi', 'elit_gemi_v2', 'kraliyet_kalyonu'], SIRA = [...TIPLER, ...BIZIM]; YER.kiyas = SIRA.map((t, i) => [t, (i % 4 - 1.5) * 56, (i < 4 ? -1 : 1) * 34]);
 const DON = { hati: .12, skoll: -.06 };
 function yap(ad) {
   if (AILE_GEMILERI[ad]) { const g = aileGemiYap(ad); g.scale.setScalar(AILE_GEMILERI[ad].olcek); return g; }
+  if (BIZIM.includes(ad)) return uzakKaptanGemisi(null, { gemiModeli: ad });
   if (ad === 'eski1') return aileNpcGemisi(null, 'kuzey_filo', 2, 1.36);
   const g = new THREE.Group(); g.add(firkateynGovde('firkateyn'), firkateynArma('firkateyn').grup); return g;
 }
 function al() { if (!depo[durum.gemi]) { const g = depo[durum.gemi] = new THREE.Group(); for (const [ad, x, z] of YER[durum.gemi]) { const m = yap(ad); m.position.set(x, 0, z); m.userData.don = DON[ad] || 0; g.add(m); } kok.add(g); } for (const [k, g] of Object.entries(depo)) g.visible = k === durum.gemi; return depo[durum.gemi]; }
 const say = g => { let u = 0, c = 0; g.traverse(m => { if (m.isMesh) { u += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; c++; } }); return [Math.round(u), c]; };
 let az, eg, gorus; const hedef = V(0, 0, 0);
-function kameraSec() { const [, d, y, g] = ACI[durum.aci], n = d.clone().normalize(); az = Math.atan2(n.x, n.z); eg = Math.asin(n.y); gorus = g * ((durum.gemi === 'hepsi' ? .45 + TIPLER.length * .36 : durum.gemi === 'eski' ? 2.3 : Math.max(1, .72 * AILE_GEMILERI[durum.gemi].boy ** 1.6))); hedef.set(durum.gemi === 'eski' ? 19 : 0, y, 0); }
+function kameraSec() { const [, d, y, g] = ACI[durum.aci], n = d.clone().normalize(); az = Math.atan2(n.x, n.z); eg = Math.asin(n.y); gorus = g * ((durum.gemi === 'hepsi' ? .45 + TIPLER.length * .36 : durum.gemi === 'kiyas' ? 2.9 : durum.gemi === 'eski' ? 2.3 : Math.max(1, .72 * AILE_GEMILERI[durum.gemi].boy ** 1.6))); hedef.set(durum.gemi === 'eski' ? 19 : 0, y, 0); }
 let tut = null;
 kap.addEventListener('pointerdown', e => { tut = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { tut = null; });
 addEventListener('pointermove', e => { if (!tut) return; az -= (e.clientX - tut[0]) * .0075; eg = Math.max(.02, Math.min(1.55, eg + (e.clientY - tut[1]) * .006)); tut = [e.clientX, e.clientY]; });

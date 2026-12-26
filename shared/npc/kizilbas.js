@@ -38,7 +38,7 @@ export const KIZILBAS = {
     },
     {
       kademe: 3, sv: 10, ad: 'Kara Kanlı Sancakbeyi', rol: 'amiral', tip: 'buyuk',
-      maxHp: 1050, zirh: 10, bazHasar: 76, olcek: 1.38, altin: 3900, xp: 760, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 1500, zirh: 10, bazHasar: 86, olcek: 1.38, altin: 5200, xp: 950, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }
     }

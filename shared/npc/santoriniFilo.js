@@ -23,6 +23,7 @@ export const SANTORINI_FILO_AILE = {
   dogusRenk: 0xf6efe0,
   halkaRenk: 0x72d8f0,
   boya: SANTORINI_BOYA_BEYAZ,
+  terfiUst: 3, // zaferle en çok bu kademeye çıkılır; ağır gemi kendi başına doğar
   sozler: [
     ['Kaldera suları Beyaz Filo\'ya aittir!', 'Beyaz yelkenler göründü, demir al yabancı!', 'Bu boğazlardan geçiş yok!'],
     ['Mavi kubbelerin gölgesinde batacaksın!', 'Tam borda ateş! Kalderayı koruyun!', 'Zümrüt sular mezarın olacak!'],
@@ -50,13 +51,15 @@ export const SANTORINI_FILO_AILE = {
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.06 },
       armaDna: { govdeTip: 'altin_amiral', direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.18, kavis: 1.12 }
-    }
+    },
+    // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
+    { kademe: 4, sv: 8, ad: 'Talos', rol: 'agir', tip: 'normal', maxHp: 900, zirh: 7, bazHasar: 62, olcek: 1.3, altin: 2400, xp: 600, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
   ]
 };
 
 // Yalnız istemcinin çizdiği görünüm: kademeye göre büyüyen beyaz-mavi Ege gemileri
 export const SANTORINI_FILO_GORUNUM = {
-  ozelGemiler: ['gozcu', 'egefirkateyn', 'egekalyon'], // kademe sırasıyla → client/src/render/npcAileGemi.js
+  ozelGemiler: ['gozcu', 'egefirkateyn', 'egekalyon', 'talos'], // kademe sırasıyla → client/src/render/npcAileGemi.js
   gemiTipleri: ['korvet', 'kalyon', 'amiral'],
   glbBoya: { bitis: 'eskitme', govde: '#231a14', guverte: '#34251a', serit: '#a88446', susleme: '#cc9f54' },
   koyuBoya: null,

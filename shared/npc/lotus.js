@@ -83,7 +83,7 @@ export const LOTUS = {
     },
     {
       kademe: 4, sv: 10, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
-      maxHp: 900, zirh: 9, bazHasar: 72, olcek: 1.52, altin: 3600, xp: 700, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 1400, zirh: 9, bazHasar: 84, olcek: 1.52, altin: 5000, xp: 900, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.03 },
       armaDna: {

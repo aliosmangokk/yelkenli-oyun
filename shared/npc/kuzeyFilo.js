@@ -23,6 +23,7 @@ export const KUZEY_FILO_AILE = {
   dogusRenk: 0x8beeff,
   halkaRenk: 0x6fd8ff,
   boya: KUZEY_BOYA_BUZUL,
+  terfiUst: 2, // zaferle en çok bu kademeye çıkılır; ağır gemi kendi başına doğar
   sozler: [
     ['Buzul sularına hoş geldin yabancı...', 'Geri dön, kuzey affetmez!', 'Ayaz seni yutmadan yelken kır!'],
     ['Kuzey topları donmaz, ateş!', 'Buzul hattını geçemezsin!', 'Gövdeni fiyort dibine indireceğiz!'],
@@ -42,13 +43,15 @@ export const KUZEY_FILO_AILE = {
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.03 },
       armaDna: { govdeTip: 'okyanus_hukumdari', direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'tam', pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.34, kavis: 1.30 }
-    }
+    },
+    // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
+    { kademe: 3, sv: 9, ad: 'Ymir', rol: 'agir', tip: 'normal', maxHp: 1100, zirh: 8, bazHasar: 62, olcek: 1.5, altin: 3100, xp: 720, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'kar', armaDna: {} }
   ]
 };
 
 // Yalnız istemcinin çizdiği görünüm (statlara etkisi yoktur)
 export const KUZEY_FILO_GORUNUM = {
-  ozelGemiler: ['akinci', 'muhafiz'], // kademe sırasıyla → client/src/render/npcAileGemi.js
+  ozelGemiler: ['akinci', 'muhafiz', 'ymir'], // kademe sırasıyla → client/src/render/npcAileGemi.js
   gemiTipleri: ['kalyon', 'elit'], // kademe sırasıyla → gemiTipleri.js
   glbBoya: { bitis: 'zirhli', govde: '#6d7e8d', guverte: '#8a9aa8', serit: '#b8d6e6', susleme: '#e0f2fc' },
   koyuBoya: null, // kademenin kendi boyası kullanılır

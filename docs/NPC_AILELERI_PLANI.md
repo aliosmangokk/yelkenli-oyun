@@ -145,18 +145,42 @@ Başlangıç denizi sakin kalır, gemiler yine ilk ateşi açmaz.
 ### 4.9 Ruh Ağacı Koyu
 6 Abis Hayaleti, 2 Obsidyen Muhafız ve boss aynen kalır.
 
+### 4.10 Başa baş ağır gemiler ve yeni boylar (27 Aralık)
+
+Kullanıcı bazı haritalarda NPC'leri çok küçük buldu ve oyuncuyla başa baş dövüşecek heybetli gemi istedi.
+
+- **Boylar:** küçük gemi 30–33 m, ağır gemi 38–44 m, sancak 49–53 m (bizim Büyük Fırkateyn 48,5 m, Paladin 54,5 m). Santorini daha yumuşak: 26 / 33 / 40 m. Yalnız görünüş büyüdü (`boy`); vuruş kutusu (`olcek`) aynı kaldı.
+- **Kervanlar:** ticaret kervanları yanlış ölçekle 15–21 m çiziliyordu; artık ailenin o kademedeki gemisiyle aynı boyda (`ticaretDunya.js`).
+- **Yeni gemiler** ortak `HEYBET` gövdesini kullanır: çift sıra 9 top, üç basamaklı kıç. Boya, yelken ve süs aileden gelir.
+
+| Gemi | Harita | Sv | Can | Zırh | Hasar | Altın | XP | Adet |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Talos | Santorini | 8 | 900 | 7 | 62 | 2.400 | 600 | 1 |
+| Ymir | Donmuş Kuzey | 9 | 1.100 | 8 | 62 | 3.100 | 720 | 2 |
+| Garm | Niflheim | 14 | 3.100 | 12 | 100 | 7.400 | 780 | 2 |
+| Simurg | Baharat | 16 | 3.400 | 12 | 102 | 7.800 | 820 | 2 |
+| Karibdis | Fırtına Kıyısı | 18 | 4.700 | 13 | 125 | 9.600 | 1.000 | 2 |
+| Kunpeng | Penglai | 20 | 6.100 | 14 | 150 | 11.500 | 1.180 | 2 |
+| Batık Taht | Abisin Laneti | 23 | 7.400 | 15 | 165 | 13.800 | 1.380 | 2 |
+
+- **Unutulmuşlar'a yeni gemi eklenmedi;** iki sancak güçlendi: Kara Lotus Hükümdarı 1.400 can / 84 hasar / 5.000 altın, Kızılbaş Sancakbeyi 1.500 / 86 / 5.200.
+- **Davranış:** 115 metreye (Ymir 130) girene ateş açar, batınca 3 dakikada döner. Talos yalnız vurulunca karşılık verir.
+- **Hedef:** yaklaşık 72–79 saniyelik dövüş; hiç kaçınmayan oyuncu canının %116–130'unu yer. Bu, 6. bölümdeki tablodan orantıyla hesaplandı; gerçek oyuncuyla denenmedi.
+- **Sınıf atlama:** Santorini ve Kuzey gemileri zaferle ağır gemiye dönüşmez (`terfiUst`).
+- **Açık kalan:** Abis haritası bu dalda olmadığından Batık Taht'ın yerleri kıyı maskesiyle sınanamadı.
+
 ## 5. Sayılar
 
 | Harita | Bugün | Yeni | Diziliş |
 |---|---:|---:|---|
-| Santorini | 18 | **14** | 5 Gözcü, 5 Fırkateyn, 4 Kalyon |
-| Donmuş Kuzey | 20 | **12** | 3 çift Akıncı, 6 Muhafız |
+| Santorini | 18 | **15** | 5 Gözcü, 5 Fırkateyn, 4 Kalyon, 1 Talos |
+| Donmuş Kuzey | 20 | **12** | 3 çift Akıncı, 4 Muhafız, 2 Ymir |
 | Unutulmuşların Adası | 0 | **12** | 6 Lotus, 6 Kızılbaş |
-| Abisin Laneti | – | **10** | 3 Zincirli çifti, 3 Çan, 1 sancak |
-| Niflheim | 5 | **10** | 3 çift Kurt, 3 Muhafız, 1 sancak |
-| Baharat | 8 | **11** | 2 kervan (3'er gemi), 4 Gurab, 1 sancak |
-| Fırtına Kıyısı | 8 | **12** | 3 tuzak (3'er gemi), 2 Kalyon, 1 sancak |
-| Penglai | 8 | **10** | 2 hat (3'er gemi), 3 Kule, 1 sancak |
+| Abisin Laneti | – | **12** | 3 Zincirli çifti, 3 Çan, 2 Batık Taht, 1 sancak |
+| Niflheim | 5 | **12** | 3 çift Kurt, 3 Muhafız, 2 Garm, 1 sancak |
+| Baharat | 8 | **13** | 2 kervan (3'er gemi), 4 Gurab, 2 Simurg, 1 sancak |
+| Fırtına Kıyısı | 8 | **14** | 3 tuzak (3'er gemi), 2 Kalyon, 2 Karibdis, 1 sancak |
+| Penglai | 8 | **12** | 2 hat (3'er gemi), 3 Kule, 2 Kunpeng, 1 sancak |
 | Ruh Ağacı Koyu | 8 | **8** | değişmez |
 
 Bosslar bu sayılara dahil değil. Haritada en fazla 18 NPC sınırı hiçbir yerde aşılmıyor.
@@ -174,13 +198,13 @@ Hesap, oyunun kendi formülleriyle yapıldı; NPC atış hızı oyun kodu çalı
 | **Kuzey** · Fırkateyn, 22 altın top | Akıncı | 360 | 5 | 40 | 1.020 | 270 | 28 sn | %28 |
 | | Akıncı çifti | | | | 2.040 | 540 | 55 sn | %84 |
 | | Muhafız (sık ateş) | 600 | 7 | 40 | 1.720 | 400 | 47 sn | %83 |
-| **Unutulmuşlar** (sayılar değişmedi) | Kül Lotusu Gözcüsü | 440 | 5 | 46 | 1.100 | 290 | – | – |
+| **Unutulmuşlar** (27 Aralık'ta yalnız iki sancak güçlendi) | Kül Lotusu Gözcüsü | 440 | 5 | 46 | 1.100 | 290 | – | – |
 | | Kor Lotus Akıncısı | 520 | 6 | 50 | 1.400 | 330 | – | – |
 | | Gölge Lotus Korveti | 620 | 7 | 56 | 1.800 | 420 | – | – |
-| | Kara Lotus Hükümdarı | 900 | 9 | 72 | 3.600 | 700 | – | – |
+| | Kara Lotus Hükümdarı | 1.400 | 9 | 84 | 5.000 | 900 | – | – |
 | | Kızılbaş Akıncısı | 560 | 6 | 48 | 1.400 | 340 | – | – |
 | | Kara Kan Zırhlısı | 720 | 8 | 60 | 1.900 | 440 | – | – |
-| | Kara Kanlı Sancakbeyi | 1.050 | 10 | 76 | 3.900 | 760 | – | – |
+| | Kara Kanlı Sancakbeyi | 1.500 | 10 | 86 | 5.200 | 950 | – | – |
 | **Niflheim** · Büyük Fırkateyn, 35 inci top | Sköll / Hati | 1.050 | 8 | 74 | 2.300 | 280 | 23 sn | %28 |
 | | Kurt çifti | | | | 4.600 | 560 | 47 sn | %84 |
 | | Stav Muhafızı (sık ateş) | 1.950 | 11 | 68 | 4.400 | 480 | 45 sn | %86 |
@@ -251,7 +275,7 @@ Noktaların, kervan yollarının ve cephelerin asıl kaydı `shared/npcHarita.js
 | Stav Muhafızı | 16.536 | 11 |
 | Mánagarm (haritada tek) | 18.208 | 11 |
 
-Diğer ailelerin sınırı: ince gemi 15.000, ağır gemi 21.000, sancak 23.000 üçgen (gagalı ve kasaralı yeni gövdeyle ölçüldü). Sis Kurtları'nın dokuları hesaben 63 MB; yaklaşık yarısı oyunun zaten kullandığı ortak dokular.
+Diğer ailelerin sınırı: ince gemi 15.000, ağır gemi 21.000, çift top sıralı ağır gemi ve sancak 29.000 üçgen. Niflheim'da 12 gemi birden ekrandayken kare 3,6–3,8 ms, gemisiz 3,4 ms (27 Aralık). Sis Kurtları'nın dokuları hesaben 63 MB; yaklaşık yarısı oyunun zaten kullandığı ortak dokular.
 
 - **Yeni model dosyası inmez.** Gövdeler oyundaki kurucudan, ayrıntı Blender'da işlenmiş ortak dokudan gelir. Yelken resmi her tipte bir kez çizilir, aynı tipteki bütün gemiler paylaşır.
 - **Baş oymaları kodla çizilmez.** Gerekirse Blender'da yontulur; Tripo için ayrıca sorarım.

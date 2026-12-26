@@ -1088,11 +1088,11 @@ function dokulariHazirla(mesh) {
   });
 }
 // Kuzey filosunun yelken/gövde dokularını geçiş anından önce hazırlar (ilk yelken yüklemesi tek başına ~28 ms)
-const kuzeyGemileriIsit = () => [1, 2].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'kuzey_filo', k)));
+const kuzeyGemileriIsit = () => [1, 2, 3].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'kuzey_filo', k)));
 const HARITA_AILELERI = { cam: ['sis_kurtlari'], baharat: ['altin_kervan'], karayip: ['kara_fener'], cin: ['yesim_nobet'], abis: ['batik_tac'], map1: ['lotus', 'kizilbas'] };
 // Gemi kalıpları yükleme ve geçiş perdesinde kurulur, denizde takılma olmaz
 const haritaAileleriIsit = h => HARITA_AILELERI[h]?.forEach(id => aileBul(id).kademeler.forEach(k => dokulariHazirla(aileNpcGemisi(ana, id, k.kademe))));
-const santoriniGemileriIsit = () => [1, 2, 3].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', k)));
+const santoriniGemileriIsit = () => [1, 2, 3, 4].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', k)));
 // Ailelerin saldırı işaretleri (çevrimiçi ve çevrimdışı aynı): davul, boru, kızaran fener
 function aileIsareti(d) {
   const s = d.s, fitil = s.fitil || 0, onceki = d.isaretFitil || 0;

@@ -334,6 +334,7 @@ declare module "*shared/aileler.js" {
     govdeTip: string;
     boya?: Record<string, any>;
     terfiYok?: boolean;
+    terfiUst?: number;
     kademeler: AileKademeTanim[];
   }
   export const KORSAN_AILELERI: KorsanAilesiTanim[];

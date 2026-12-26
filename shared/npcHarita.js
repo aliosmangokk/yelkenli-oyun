@@ -34,13 +34,15 @@ const aileGemisi = (aileId, id, kd, x, z, r, ek) => ({
 // Yerini bekleyen gemi: yalnız vurulunca karşılık verir. Sancak gemisi 12 dakikada bir döner
 const BEKCI = { agresifGorus: 160, savunmaModu: true, hizCarpani: 0.7 };
 const SANCAK = { agresifGorus: 170, savunmaModu: true, hizCarpani: 0.75, yenidenSn: 720 };
+// Başa baş ağır gemi: yaklaşana ateş açar, 3 dakikada bir döner
+const AGIR = { agresifGorus: 115, hizCarpani: 0.9, yenidenSn: 180 };
 
 export function haritaNpcTanimlari(haritaId = 'map3') {
   if (NPC_KAPALI_HARITALAR.includes(haritaId)) return [];
   if (haritaId === 'cam') {
-    // Niflheim Fiyordu · Sis Kurtları (10 gemi): 3 Sköll + Hati çifti, 3 Stav Muhafızı, 1 Mánagarm.
+    // Niflheim Fiyordu · Sis Kurtları (12 gemi): 3 Sköll + Hati çifti, 3 Stav Muhafızı, 2 Garm, 1 Mánagarm.
     // Çiftler yaklaşana saldırır; Muhafızlar ve Mánagarm yalnız vurulunca karşılık verir. Liman önü boştur.
-    const [skoll, hati, stav, managarm] = SIS_KURTLARI_AILE.kademeler;
+    const [skoll, hati, stav, managarm, garm] = SIS_KURTLARI_AILE.kademeler;
     const gemi = (...a) => aileGemisi('sis_kurtlari', ...a);
     // Sköll ve Hati art arda durur: sıra numarası (ph) ikisini ters yönden dolandırır
     const kurtlar = [[-270, 30], [240, -120], [360, 480]].flatMap(([x, z], j) => {
@@ -49,14 +51,14 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     });
     const muhafizlar = [[390, -420], [-540, 60], [-390, 570]].map(([x, z], j) =>
       gemi(`cam_stav_${j}`, stav, x, z, 90, BEKCI));
-    return [...kurtlar, ...muhafizlar,
+    return [...kurtlar, ...muhafizlar, ...[[720, -120], [0, 720]].map(([x, z], j) => gemi(`cam_garm_${j}`, garm, x, z, 100, AGIR)),
       gemi('cam_managarm', managarm, -300, -420, 140, SANCAK)];
   }
 
   if (haritaId === 'baharat') {
-    // Baharat Denizi · Altın Mevsim Kervanı (11 gemi): 2 kervan (Bağla + 2 Sambuk), 4 Gurab, 1 Süheyl.
+    // Baharat Denizi · Altın Mevsim Kervanı (13 gemi): 2 kervan (Bağla + 2 Sambuk), 4 Gurab, 2 Simurg, 1 Süheyl.
     // Kervan yolunda gezer; biri vurulunca Bağla kaçar, Sambuklar araya girer. Gurablar geçidine yaklaşana saldırır.
-    const [sambuk, bagla, gurab, suheyl] = BAHARAT_AILE.kademeler;
+    const [sambuk, bagla, gurab, suheyl, simurg] = BAHARAT_AILE.kademeler;
     const gemi = (...a) => aileGemisi('altin_kervan', ...a);
     const kervanlar = [
       [[-150, 300], [90, 150], [450, -210], [90, 150]],
@@ -68,13 +70,13 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     });
     const gurablar = [[450, -210], [660, -390], [150, -150], [-660, 240]].map(([x, z], j) =>
       gemi(`baharat_gurab_${j}`, gurab, x, z, 80, { agresifGorus: 105, hizCarpani: 0.75 }));
-    return [...kervanlar, ...gurablar, gemi('baharat_suheyl', suheyl, 570, 330, 120, SANCAK)];
+    return [...kervanlar, ...gurablar, ...[[-450, 720], [390, -720]].map(([x, z], j) => gemi(`baharat_simurg_${j}`, simurg, x, z, 100, AGIR)), gemi('baharat_suheyl', suheyl, 570, 330, 120, SANCAK)];
   }
 
   if (haritaId === 'karayip') {
-    // Fırtına Kıyısı · Kara Fener Kardeşliği (12 gemi): 3 tuzak (Yaralı Brik + 2 Siren Şalopası), 2 Enkaz Kalyonu, 1 Son Işık.
+    // Fırtına Kıyısı · Kara Fener Kardeşliği (14 gemi): 3 tuzak (Yaralı Brik + 2 Siren Şalopası), 2 Enkaz Kalyonu, 2 Karibdis, 1 Son Işık.
     // Brik'e ateş edilince feneri kızarır, 2 sn sonra uzakta bekleyen Sirenler gelir.
-    const [brik, siren, enkaz, sonIsik] = KARA_FENER_AILE.kademeler;
+    const [brik, siren, enkaz, sonIsik, karibdis] = KARA_FENER_AILE.kademeler;
     const gemi = (...a) => aileGemisi('kara_fener', ...a);
     const tuzaklar = [[120, -210], [510, 210], [-540, 180]].flatMap(([x, z], j) => {
       const ek = { cift: j + 1, savunmaModu: true, yardim: true, agresifGorus: 160 };
@@ -83,29 +85,29 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     });
     const kalyonlar = [[-150, -750], [-30, 600]].map(([x, z], j) =>
       gemi(`karayip_enkaz_${j}`, enkaz, x, z, 90, { agresifGorus: 110, hizCarpani: 0.7 }));
-    return [...tuzaklar, ...kalyonlar, gemi('karayip_sonisik', sonIsik, -420, -330, 120, SANCAK)];
+    return [...tuzaklar, ...kalyonlar, ...[[720, -450], [-720, 720]].map(([x, z], j) => gemi(`karayip_karibdis_${j}`, karibdis, x, z, 100, AGIR)), gemi('karayip_sonisik', sonIsik, -420, -330, 120, SANCAK)];
   }
 
   if (haritaId === 'cin') {
-    // Penglai Adaları · Yeşim Nöbet Donanması (10 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 1 Deniz Turnası.
+    // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.
-    const [jiao, bixi, turna] = YESIM_NOBET_AILE.kademeler;
+    const [jiao, bixi, turna, kunpeng] = YESIM_NOBET_AILE.kademeler;
     const gemi = (...a) => aileGemisi('yesim_nobet', ...a);
     const hatlar = CIN_HAT_YOLLARI.flatMap((rota, j) => [0, 1, 2].map(i => gemi(`cin_jiao_${j}${i}`, jiao, ...rota[0], 90, {
       cift: j + 1, ciftOnder: i === 0, rota, saf: i ? [i * 50, 0] : undefined, seyirHiz: 9.5, ortakSalvo: true, yardim: true, agresifGorus: 125, hizCarpani: 0.85
     })));
     const kuleler = [[330, -330], [-240, 630], [450, -30]].map(([x, z], j) => gemi(`cin_bixi_${j}`, bixi, x, z, 80, BEKCI));
-    return [...hatlar, ...kuleler, gemi('cin_turna', turna, 240, 480, 120, SANCAK)];
+    return [...hatlar, ...kuleler, ...[[-390, -720], [-720, 570]].map(([x, z], j) => gemi(`cin_kunpeng_${j}`, kunpeng, x, z, 100, AGIR)), gemi('cin_turna', turna, 240, 480, 120, SANCAK)];
   }
 
   if (haritaId === 'abis') {
-    // Abisin Laneti · Batık Taç Muhafızları (10 gemi): 3 Zincirli çifti, 3 Batık Çan, 1 Yarım Taç. Harita bu dala gelince kendiliğinden açılır.
-    const [zincirli, can, tac] = BATIK_TAC_AILE.kademeler;
+    // Abisin Laneti · Batık Taç Muhafızları (12 gemi): 3 Zincirli çifti, 3 Batık Çan, 2 Batık Taht, 1 Yarım Taç. Harita bu dala gelince kendiliğinden açılır.
+    const [zincirli, can, tac, taht] = BATIK_TAC_AILE.kademeler;
     const gemi = (...a) => aileGemisi('batik_tac', ...a);
     const ciftler = ABIS_YERLERI.zincirli.flatMap(([x, z], j) => [0, 1].map(i => gemi(`abis_zincirli_${j}${i}`, zincirli, x, z, 100, {
       cift: j + 1, ciftOnder: i === 0, yardim: true, agresifGorus: 125, hizCarpani: 0.9
     })));
-    return [...ciftler, ...ABIS_YERLERI.can.map(([x, z], j) => gemi(`abis_can_${j}`, can, x, z, 80, BEKCI)),
+    return [...ciftler, ...ABIS_YERLERI.can.map(([x, z], j) => gemi(`abis_can_${j}`, can, x, z, 80, BEKCI)), ...[[720, -720], [-720, 330]].map(([x, z], j) => gemi(`abis_taht_${j}`, taht, x, z, 100, AGIR)),
       gemi('abis_yarimtac', tac, ...ABIS_YERLERI.tac, 110, SANCAK)];
   }
 
@@ -155,8 +157,8 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
   }
 
   if (haritaId === 'map3') {
-    // Map 3 (Santorini & Ege Suları): 3 kademeli adım adım zorluk kuşağı (5 Liman Önü · 5 Orta Boğaz · 4 Dış Kenar = 14 gemi)
-    const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
+    // Map 3 (Santorini & Ege Suları): 3 kademeli adım adım zorluk kuşağı (5 Liman Önü · 5 Orta Boğaz · 4 Dış Kenar + 1 Talos = 15 gemi)
+    const [kd1, kd2, kd3, talos] = SANTORINI_FILO_AILE.kademeler;
     const kusakPlan = [
       {
         kd: kd1, prefix: 'm3_gozcu', hizCarpani: 0.88,
@@ -209,18 +211,19 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
       }))
     );
     // Map 3 (Santorini) Dünya Boss'u: Amaterasu (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
-    return [...santoriniGemileri, { ...MAP1_BOSS_REF, offlineOnly: true }];
+    return [...santoriniGemileri, aileGemisi('santorini_filo', 'm3_talos', talos, -720, 300, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 }), { ...MAP1_BOSS_REF, offlineOnly: true }];
   }
 
   if (haritaId === 'map2') {
-    // Donmuş Kuzey (12 gemi): 3 Ayaz Akıncısı çifti + tek gezen 6 Fiyort Muhafızı; bütün denize yayılır
-    const [akinci, muhafiz] = KUZEY_FILO_AILE.kademeler;
+    // Donmuş Kuzey (12 gemi): 3 Ayaz Akıncısı çifti + tek gezen 4 Fiyort Muhafızı ve 2 Ymir; bütün denize yayılır
+    const [akinci, muhafiz, ymir] = KUZEY_FILO_AILE.kademeler;
     const gemi = (id, kd, x, z, r, ek) => aileGemisi('kuzey_filo', id, kd, x, z, r, { agresifGorus: 165, bolgeOran: undefined, dogusMaxR: 60, ...ek });
     return [
       ...[[210, -150], [-450, 30], [270, 600]].flatMap(([x, z], j) => [
         gemi(`m2_akinci_${j}a`, akinci, x, z, 210, { cift: j + 1, ciftOnder: true }), gemi(`m2_akinci_${j}b`, akinci, x, z, 210, { cift: j + 1 })
       ]),
-      ...[[480, -600], [-480, -270], [390, 60], [-270, 510], [660, 210], [-30, 720]].map(([x, z], j) => gemi(`m2_muhafiz_${j}`, muhafiz, x, z, 220))
+      ...[[480, -600], [-480, -270], [660, 210], [-30, 720]].map(([x, z], j) => gemi(`m2_muhafiz_${j}`, muhafiz, x, z, 220)),
+      ...[[720, -240], [-480, 720]].map(([x, z], j) => gemi(`m2_ymir_${j}`, ymir, x, z, 100, { ...AGIR, agresifGorus: 130 }))
     ];
   }
 

@@ -3436,7 +3436,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const oncekiRutbe = kazanan.rutbe || 0;
 
     kazanan.zafer = Math.min(99, (kazanan.zafer || 0) + 1);
-    const yeniKademe = npcTerfiKademeHesapla(kazanan.baslangicKademe || oncekiKademe, kazanan.zafer, aile.terfiYok ? 1 : aile.kademeler.length);
+    const yeniKademe = npcTerfiKademeHesapla(kazanan.baslangicKademe || oncekiKademe, kazanan.zafer, aile.terfiYok ? 1 : (aile.terfiUst || aile.kademeler.length));
     const rb = npcRutbeBilgi(kazanan.zafer, aile.id);
     kazanan.rutbe = rb.rutbe;
     kazanan.tanim.kademe = yeniKademe;
@@ -3485,7 +3485,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       });
     }
 
-    if ((rutbeAtladi && rb.rutbe >= 2) || (sinifAtladi && yeniKademe >= aile.kademeler.length) || (kurbanOyuncuMu && rutbeAtladi)) {
+    if ((rutbeAtladi && rb.rutbe >= 2) || (sinifAtladi && yeniKademe >= (aile.terfiUst || aile.kademeler.length)) || (kurbanOyuncuMu && rutbeAtladi)) {
       const hedefYazi = kurbanOyuncuMu ? `Kaptan ${kurbanAd}` : kurbanAd;
       const detay = sinifAtladi
         ? `${aile.kisaAd || aile.ad} — ${oncekiAd}, ${hedefYazi} gemisini batırıp ${kazanan.tanim.ad} sınıfına terfi etti! (${rb.etiket})`

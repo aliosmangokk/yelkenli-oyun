@@ -9,6 +9,7 @@ import { NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
 import { TICARET_ISKELELERI, TICARET_TEKLIFLERI, batisPaketleriHesapla, npcKervanSeviyeVeri } from '../../shared/ticaret.js';
 import { dusmanGemisi, gemiPoz, gemiKaynakTemizle } from './render/gemi.js';
 import { aileNpcGemisi, aileNpcRutbeGuncelle } from './render/yaratiklar.js';
+import { aileKademeBul } from '../../shared/aileler.js';
 
 function stilEkle() {
   if (document.getElementById('ticaret-dunya-css')) return;
@@ -288,13 +289,15 @@ export function ticaretDunyaKur({
     // Haritanın gerçek yerleşik NPC gemisi (Santorini → Beyaz Filo, Kuzey → Buzul Filo, Unutulmuşlar → Lotus/Kızılbaş)
     const kademe = Math.min(k.maxKad || 3, svVeri.sv >= 4 ? 3 : svVeri.sv >= 2 ? 2 : 1);
     const rutbe = svVeri.sv >= 5 ? 3 : svVeri.sv >= 3 ? 2 : 1;
-    const mesh = aileNpcGemisi(ana, k.aileId, kademe, svVeri.olcek);
+    // Kervan, ailenin o kademedeki gemisiyle aynı boydadır (gemi kalıbı kendi ölçeğine göre kurulur)
+    const olcek = aileKademeBul(k.aileId, kademe)?.olcek || svVeri.olcek;
+    const mesh = aileNpcGemisi(ana, k.aileId, kademe, olcek);
     aileNpcRutbeGuncelle(mesh, k.aileId, rutbe); // Eski Kara Lotus/Kızılbaş rütbe altın süsleme & sancak parlaması
     k.kupGrup = guverteKupuEkle(mesh, svVeri.kupAdet);
     k.kupGrup.visible = k.yuklu !== false;
     S.add(mesh);
     k.mesh = mesh;
-    k.s.gemiOlcek = svVeri.olcek;
+    k.s.gemiOlcek = olcek;
     k.s.maxHp = svVeri.maxHp;
     k.s.hp = svVeri.maxHp;
     k.s.dead = 0;
