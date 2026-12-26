@@ -239,11 +239,18 @@ function yaprakAc(rc, a, D, bpx) {
   }
   g.putImageData(im, 0, 0);
 }
-// Liman ekranı görseli: köy yakından, tam ekran. Kenar kararması index.html'de (.tam-liman), kişilerin yeri limanPanel.js'te.
-// Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616)
+// Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
+// Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const X = 20, Y = 185, W = 985, H = 616, B = 3.6, lc = tuval(W * B, H * B), g = lc.getContext('2d');
-  g.imageSmoothingQuality = 'high'; g.drawImage(rc, (X - a.kutu[0]) * D, (Y - a.kutu[1]) * D, W * D, H * D, 0, 0, lc.width, lc.height);
+  const X = 20, Y = 185, W = 985, H = 616, B = 3.6, uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const gx = x + X, gy = y + Y, i = gy * G + gx, on = sm(430, 640, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - 600) / 190, (gy - 655) / 115));
+    al.data[(y * W + x) * 4 + 3] = 255 * Math.max((1 - sm(3 * on, 7 + 43 * on, uz[i])) * (a.kara[i] ? 1 : .5 + .5 * on), koy) * Math.min(1, Math.min(x, W - 1 - x) / 24);
+  }
+  ag.putImageData(al, 0, 0);
+  const lc = tuval(W * B, H * B), g = lc.getContext('2d'); g.imageSmoothingQuality = 'high';
+  g.drawImage(rc, (a.kutu[0] - X) * B, (a.kutu[1] - Y) * B, rc.width / D * B, rc.height / D * B);
+  g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${B * 1.1}px)`; g.drawImage(at, 0, 0, lc.width, lc.height);
   await yaz('client/public/cin/liman_sahne.webp', await blob(lc, 'image/webp', .9));
 }
 const sonuc = {}, ada = [], maske = [];
