@@ -48,5 +48,5 @@ Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı he
 - Chrome 1728×817 2×: dururken dört tür ve tipi 120-130 FPS (eski kar 126).
 
 ## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
-Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
+Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). Sekiz yeni yamaç dosyaların açılmış boyunu yaklaşık %13 büyüttü; oyunda yeniden ölçülmedi. `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
 Bakılmayan: gece yarısı filosunun canlı çıkışı ve çevrimiçi oyun.
