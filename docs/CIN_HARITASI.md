@@ -1,6 +1,6 @@
 # Çin haritası — sisli kaya kuleleri
 
-**Durum (2026-12-26):** 16 ada oyuna eklendi. Kod `cin`, 7. durak, ad **Penglai Adaları** (Çin mitolojisinde sisler içindeki ölümsüzler adası), liman **Hilal Limanı**. Görev, boss ve ticaret yok. Japon tarafı sonra ayrı bir harita olacak.
+**Durum (2026-12-26):** 16 ada oyuna eklendi. Kod `cin`, 7. durak, ad **Penglai Adaları** (Çin mitolojisinde sisler içindeki ölümsüzler adası), liman **Penglai Limanı**. Görev, boss ve ticaret yok. Japon tarafı sonra ayrı bir harita olacak.
 
 ## Hedef
 Kullanıcı: "Gerçekten bunun gibi görünsün oyunumuz." Özellikle sevdikleri: kayalar, yeşillik, binalar, sis, **dağın, doğanın ve suyun rengi**.

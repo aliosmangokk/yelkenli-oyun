@@ -3485,7 +3485,7 @@ function haritaGecis(hedefHaritaId) {
   } else if (aktifHaritaId === 'karayip') {
     ganimetBildir('⛈️ 6. DURAK: Fırtına Kıyısı\'na ulaştın · Korsan Limanı', '#7fc4e8');
   } else if (aktifHaritaId === 'cin') {
-    ganimetBildir('🌫️ 7. DURAK: Penglai Adaları\'na ulaştın · Hilal Limanı', '#a9d8c4');
+    ganimetBildir('🌫️ 7. DURAK: Penglai Adaları\'na ulaştın · Penglai Limanı', '#a9d8c4');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {

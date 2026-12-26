@@ -343,7 +343,7 @@ export const HARITALAR = {
     durakNo: 7,
     ad: 'Penglai Adaları',
     altBaslik: '7. Durak · Sabah Sisi & Kule Boğazı',
-    limanAd: 'Hilal Limanı',
+    limanAd: 'Penglai Limanı',
     limanKoruma: true,
     doygunluk: 1,
     acik: true,

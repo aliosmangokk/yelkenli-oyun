@@ -60,7 +60,7 @@ const ATLAS_DURAKLAR = [
   {
     id: 'cin', roma: 'VII. Durak', kisa: 'VII', ad: 'Penglai Adaları', alt: 'Sabah Sisi & Kule Boğazı',
     hazir: true, x: 84.0, y: 21.0,
-    liman: 'Hilal Limanı', filo: 'Sis Filosu (Savunma)',
+    liman: 'Penglai Limanı', filo: 'Sis Filosu (Savunma)',
     boss: '—',
     hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koyda tersaneli liman, kulelerin arasından kıvrılan Kule Boğazı ve ortada renkli çatılı büyük şehir.'
   }
