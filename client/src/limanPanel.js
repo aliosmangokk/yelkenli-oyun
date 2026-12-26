@@ -64,14 +64,14 @@ const LIMAN_KISILERI = {
     ]
   },
   map3: {
-    oran: 4096 / 1800,
+    oran: 5120 / 1956,
     kisiler: [
-      { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 40, y: 22, portre: 'aurelia' },
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 44, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 56, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 58, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 47, y: 40, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 76, y: 64, portre: 'kral_katili' }
+      { id: 'gorev', ad: 'Aurelia Marina', is: 'Görevler', x: 32, y: 23, portre: 'aurelia' },
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 43, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 25, y: 54, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 65, y: 56, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 54, y: 46, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 81, y: 61, portre: 'kral_katili' }
     ]
   },
   cam: {
@@ -332,7 +332,7 @@ export function limanPanelKur({ marketAc,
         : map2
           ? '/kuzey/liman_sahne.webp'
           : map3
-            ? '/atolye_haritalar/map3/santorini_01_ana_liman.webp'
+            ? '/atolye_haritalar/map3/santorini_01_ana_liman_genis.webp'
             : '/amazon/liman_sahne.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }

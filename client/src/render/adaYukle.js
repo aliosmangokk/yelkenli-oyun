@@ -46,10 +46,10 @@ async function anaPencerede(url, karli, maxBoyut) {
 }
 
 const cihazDusuk = typeof navigator !== 'undefined' && (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
-let aktifMaxBoyut = cihazDusuk ? 2048 : 4096;
+let aktifMaxBoyut = cihazDusuk ? 2048 : 5120; // 5120: geniş Santorini limanı, metre başına keskinlik öteki adalarla aynı kalsın
 
 export function adaMaxBoyutAyarla(gpuMax) {
-  if (gpuMax > 0) aktifMaxBoyut = Math.min(gpuMax, cihazDusuk ? 2048 : 4096);
+  if (gpuMax > 0) aktifMaxBoyut = Math.min(gpuMax, cihazDusuk ? 2048 : 5120);
 }
 
 const kucukCache = new Map(); // url → küçük önizleme (mini-harita 4K görseli tekrar çözmesin ve ImageBitmap sızdırmasın)

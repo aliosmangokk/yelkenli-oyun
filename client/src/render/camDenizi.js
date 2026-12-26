@@ -179,7 +179,7 @@ export const KUZEY_HAVA = {
   derinlik: { harita: 'map2', orta: [25, 108, 118], sig: [62, 162, 160], genislik: 44,
     // buzdağı, kayalık ve sarp adalar derinden yükselir; liman, kaplıca ve pazar sığ kalır
     dik: { kale: 26, degirmen: 16, hisar: 18, zirve: 30, buzul: 34, donanma: 26, balina: 22, kemik: 10, kemer: 24, rasathane: 28, selale: 18, buzkemer: 34, mors: 24, buzdagi: 34, buzdagi2: 34, foklar: 20, foklar2: 20, canli: 24, canli2: 24,
-      plaka: 42, egik: 40, yuvarlak: 40, buzkaya: 40, ikiz: 40, cam: 40, resif: 34, igne: 38, sirt: 34, tasisaret: 34, basamak: 40, halkabuz: 42, enkaz: 42, bazalt: 38, yassi: 34, yalniz: 34, camkaya: 34 }, cukur: [] },
+      plaka: 42, egik: 40, yuvarlak: 40, buzkaya: 40, ikiz: 40, cam: 40, igne: 38, tasisaret: 34, basamak: 40, halkabuz: 42, enkaz: 42, yalniz: 34, camkaya: 34 }, cukur: [] },
   gunes: 0xf6f3ee, gunesGuc: 1.38, gok: 0xdfeaf6, zemin: 0x2f4759, gokGuc: .9,
   isikli: [1.05, 1.05, 1.06], golge: [.84, .885, .93],
   tipi: { sisSu: [150, 180, 196], sisHava: [196, 216, 228] } // tipi bastırınca ufuk beyazlar

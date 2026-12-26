@@ -3,6 +3,7 @@ import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, simHaritaSec } from '../..
 import { haritaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
+import { kuzeyKarKur } from './kuzeyKar.js';
 import { MPAY } from './adaMaske.js';
 import { adaYukle, adaOnYukle, adaMaxBoyutAyarla } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
@@ -548,46 +549,8 @@ void main(){
   const cwx = 1.4, cwz = -.9; // bulutların yavaş, sabit süzülüşü (yalnız görsel)
   const gunesOranX = GUNES.x / GUNES.y, gunesOranZ = GUNES.z / GUNES.y;
 
-  // ---- 4) Map 2 Kış Atmosferi: Zero-GC Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, 6 kollu kristal doku, rüzgârla savrulma yok!) + 3D Buz Geçidi ----
-  const KAR_SAYI = 620;
-  const karPos = new Float32Array(KAR_SAYI * 3);
-  const karHiz = new Float32Array(KAR_SAYI * 2);
-  for (let i = 0; i < KAR_SAYI; i++) {
-    karPos[i * 3]     = (Math.random() - 0.5) * 440;
-    karPos[i * 3 + 1] = Math.random() * 130 + 4;
-    karPos[i * 3 + 2] = (Math.random() - 0.5) * 440;
-    karHiz[i * 2]     = 14 + Math.random() * 15;
-    karHiz[i * 2 + 1] = Math.random() * Math.PI * 2;
-  }
-  // Doğal 6 kollu kristal kar tanesi dokusu (yuvarlak top gibi değil, size 4.0 ölçeğinde net okunur!)
-  const karDoku = doku(64, 64, g => {
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 24);
-    gr.addColorStop(0, 'rgba(255,255,255,0.96)');
-    gr.addColorStop(0.35, 'rgba(242,250,255,0.62)');
-    gr.addColorStop(0.72, 'rgba(220,242,255,0.16)');
-    gr.addColorStop(1, 'rgba(205,238,255,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    g.save();
-    g.translate(32, 32);
-    g.strokeStyle = 'rgba(255,255,255,0.95)';
-    g.lineCap = 'round';
-    for (let k = 0; k < 6; k++) {
-      g.rotate(Math.PI / 3);
-      g.lineWidth = 3.6;
-      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24); g.stroke();
-      g.lineWidth = 2.4;
-      g.beginPath(); g.moveTo(0, -13); g.lineTo(-7, -19); g.moveTo(0, -13); g.lineTo(7, -19); g.stroke();
-    }
-    g.restore();
-  });
-  const karGeo = new THREE.BufferGeometry();
-  karGeo.setAttribute('position', new THREE.BufferAttribute(karPos, 3));
-  const karMat = new THREE.PointsMaterial({ map: karDoku, color: 0xf4fbff, size: 5.6, transparent: true, opacity: 0.96, depthWrite: false, fog: false });
-  const karPoints = new THREE.Points(karGeo, karMat);
-  karPoints.renderOrder = 9;
-  karPoints.frustumCulled = false;
-  karPoints.visible = !!haritaCfg.karYagisi;
-  S.add(karPoints);
+  // ---- 4) Map 2 kar yağışı: normalde sakin, boss denizdeyken lapa lapa, tipide sert (kuzeyKar.js) ----
+  let kar = haritaCfg.karYagisi ? kuzeyKarKur(S) : null;
 
   // ---- 5) Oyun İçi Görsel Kare Harita Sınır Çizgisi (±HARITA_YARI · 1 Draw Call, Zero-GC!) ----
   const sinirMat = new THREE.ShaderMaterial({
@@ -761,7 +724,7 @@ void main(){
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
       adaMikroDetayKur();
-      karPoints.visible = !!haritaCfg.karYagisi;
+      if (haritaCfg.karYagisi && !kar) kar = kuzeyKarKur(S);
       sinirMat.uniforms.uRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x8e56ff : aktifHaritaId === 'map2' ? 0x7ceaff : 0xffd072);
       sinirMat.uniforms.uDisRenk.value.setHex(aktifHaritaId === 'ruh' ? 0x040413 : aktifHaritaId === 'map2' ? 0x051420 : 0x06151b);
       sinirBoyutla();
@@ -815,7 +778,7 @@ void main(){
         sinirMesh.visible = false;
         limanCizgiMesh.visible = false;
         gecitMesh.visible = false;
-        karPoints.visible = false;
+        kar?.guncelle(dt, t, kamera, 0);
         bulutInst.visible = golgeInst.visible = fenerInst.visible = martiInst.visible = dumanInst.visible = false;
         return;
       }
@@ -841,31 +804,7 @@ void main(){
           if (m.visible && m.userData.ustMesh.material?.uniforms?.uT) m.userData.ustMesh.material.uniforms.uT.value = t;
         }
       }
-      // Kar Yağışı (620 adet sabit, boyut 5.6, opaklık 0.96, rüzgârla savrulma yok!) — Abis geçişinde yumuşakça silinir
-      const karAktif = !!haritaCfg.karYagisi && abisGor > 0.02;
-      karPoints.visible = karAktif;
-      if (karAktif) {
-        const tipi = !!ortam?.tipiAktif;
-        karMat.size = tipi ? 6.4 : 5.6;
-        karMat.opacity = (tipi ? 1.0 : 0.96) * abisGor;
-        const dusC = tipi ? 1.45 : 1.0;
-        const arr = karGeo.attributes.position.array;
-        for (let i = 0; i < KAR_SAYI; i++) {
-          const i3 = i * 3;
-          arr[i3 + 1] -= karHiz[i * 2] * dusC * dt;
-          if (arr[i3 + 1] < 1) {
-            arr[i3]     = px + (Math.random() - 0.5) * 420;
-            arr[i3 + 1] = 120 + Math.random() * 35;
-            arr[i3 + 2] = pz + (Math.random() - 0.5) * 420;
-          } else {
-            if (arr[i3] - px > 220) arr[i3] -= 440;
-            else if (arr[i3] - px < -220) arr[i3] += 440;
-            if (arr[i3 + 2] - pz > 220) arr[i3 + 2] -= 440;
-            else if (arr[i3 + 2] - pz < -220) arr[i3 + 2] += 440;
-          }
-        }
-        karGeo.attributes.position.needsUpdate = true;
-      }
+      kar?.guncelle(dt, t, kamera, haritaCfg.karYagisi ? abisGor : 0, ortam); // Abis geçişinde yumuşakça silinir
       // 3D Liman Giriş Çizgileri: 4K ada maskesi gelince bir kez güncellenir ve yumuşak nefes alır (Abis'te eriyerek kaybolur)
       if (limanCizgiKaraSay !== karaVeri.length && karaVeri.length >= haritaCfg.adalar.length) {
         limanGirisCizgisiKur();
