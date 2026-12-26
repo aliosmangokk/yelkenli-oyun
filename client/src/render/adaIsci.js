@@ -37,7 +37,7 @@ onmessage = async ({ data: { id, url, karli, maxBoyut, onYukle } }) => {
     const esik238 = String(url || '').includes('/unutulmuslar/') || String(url || '').includes('/atolye_haritalar/');
     const m = adaMaskeUret(img, karli, tuval, esik238);
     m.kucuk = m.kucuk.transferToImageBitmap();
-    postMessage({ id, veri: { ...m, img } }, [img, m.kucuk, m.kiyi.buffer, m.kara.buffer, ...(m.ince ? [m.ince.kara.buffer] : [])]);
+    postMessage({ id, veri: { ...m, img } }, [img, m.kucuk, m.kiyi.buffer, m.kara.buffer]);
   } catch (e) {
     postMessage({ id, hata: String(e) });
   }
