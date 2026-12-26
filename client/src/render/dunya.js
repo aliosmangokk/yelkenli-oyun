@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, simHaritaSec } from '../../../shared/sim.js';
+import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, limanOndenMi, simHaritaSec } from '../../../shared/sim.js';
 import { haritaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
@@ -625,15 +625,16 @@ void main(){
   limanCizgiMesh.renderOrder = 4;
   limanCizgiMesh.frustumCulled = false;
   S.add(limanCizgiMesh);
-  let limanCizgiKaraSay = -1;
+  let limanCizgiKaraSay = -1, limanCizgiDolu = false;
+  const LIMAN_ON_YAY = 110 * Math.PI / 180; // liman ağzının önünde çizilen yayın yarısı
 
   function limanGirisCizgisiKur() {
     const g = haritaCfg.liman?.guvenli;
     const adaIdx = haritaCfg.liman?.ada ?? 0;
     const ada0 = haritaCfg.adalar?.[adaIdx];
-    if (!g) { limanCizgiMesh.visible = false; return; }
+    if (!g) { limanCizgiDolu = limanCizgiMesh.visible = false; return; }
     const gx = g.x, gz = g.z, gr = g.r || 74;
-    const ax = ada0 ? ada0[0] : gx, az = ada0 ? ada0[1] : gz, ar = ada0 ? (ada0[2] + 38) : 0;
+    const ax = ada0 ? ada0[0] : gx, az = ada0 ? ada0[1] : gz - 1;
     const cizgiBoy = 4.2, cizgiEn = 0.85, adim = 8.4;
     const verts = [];
     const parcaEkle = (cx, cz, tx, tz) => {
@@ -650,32 +651,23 @@ void main(){
         x1, 0, z1,  x3, 0, z3,  x4, 0, z4
       );
     };
-    // 1) Ana liman güvenli havuz yayı (ada0+38 dairesinin dışındaki kısım)
-    const n1 = Math.max(24, Math.round((2 * Math.PI * gr) / adim));
-    for (let i = 0; i < n1; i++) {
-      const a = (i / n1) * Math.PI * 2;
+    // Yalnız liman ağzının önündeki yay: adanın arkası, burun arkası ve rıhtım tarafı çizilmez (kural: limanOndenMi)
+    const onAci = Math.atan2(gz - az, gx - ax);
+    const n = Math.round((LIMAN_ON_YAY * 2 * gr) / adim);
+    for (let i = 0; i <= n; i++) {
+      const a = onAci - LIMAN_ON_YAY + (i / n) * LIMAN_ON_YAY * 2;
       const cx = gx + Math.cos(a) * gr;
       const cz = gz + Math.sin(a) * gr;
-      if (ar > 0 && Math.hypot(cx - ax, cz - az) < ar - 0.5) continue;
+      if (!limanOndenMi(gx + Math.cos(a) * (gr - 0.5), gz + Math.sin(a) * (gr - 0.5))) continue;
       parcaEkle(cx, cz, -Math.sin(a), Math.cos(a));
-    }
-    // 2) Liman adası giriş kuşağı yayı (güvenli havuzun dışındaki kısım)
-    if (ar > 0) {
-      const n2 = Math.max(28, Math.round((2 * Math.PI * ar) / adim));
-      for (let i = 0; i < n2; i++) {
-        const a = (i / n2) * Math.PI * 2;
-        const cx = ax + Math.cos(a) * ar;
-        const cz = az + Math.sin(a) * ar;
-        if (Math.hypot(cx - gx, cz - gz) < gr - 0.5) continue;
-        parcaEkle(cx, cz, -Math.sin(a), Math.cos(a));
-      }
     }
     const yeniGeo = new THREE.BufferGeometry();
     yeniGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
     limanCizgiMesh.geometry.dispose();
     limanCizgiMesh.geometry = yeniGeo;
     limanCizgiMat.color.setHex(aktifHaritaId === 'ruh' ? 0xb47cff : aktifHaritaId === 'map2' ? 0xb8f0ff : 0xffe08a);
-    limanCizgiMesh.visible = verts.length > 0;
+    limanCizgiDolu = verts.length > 0;
+    limanCizgiMesh.visible = limanCizgiDolu;
     limanCizgiKaraSay = karaVeri.length;
   }
   limanGirisCizgisiKur();
@@ -787,7 +779,7 @@ void main(){
       if (limanCizgiKaraSay !== karaVeri.length && karaVeri.length >= haritaCfg.adalar.length) {
         limanGirisCizgisiKur();
       }
-      limanCizgiMesh.visible = abisGor > 0.02 && limanCizgiKaraSay > 0;
+      limanCizgiMesh.visible = abisGor > 0.02 && limanCizgiDolu;
       if (limanCizgiMesh.visible) {
         limanCizgiMat.opacity = (0.50 + 0.14 * Math.sin(t * 2.1)) * abisGor;
       }

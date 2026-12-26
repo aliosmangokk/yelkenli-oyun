@@ -77,6 +77,8 @@ const parcaUzaklik = (x, z, [ax, az], [bx, bz]) => {
 export let HARITA_YARI = HARITALAR.map3.yaricap; // Kare harita sınırı (±yarı): haritaya özel, simHaritaSec günceller (map1/map3 900 · map2/ruh 600)
 const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) => parcaUzaklik(x, z, c[i], p) < 1.6 + pay));
 export const limanYakinMi = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
+// Limana yalnız önden girilir: havuzun ortasını araya kara girmeden gören gemi "önde"dir (burnun, falezin ardındaki gemi değildir)
+export const limanOndenMi = (x, z) => limanYakinMi(x, z) && gorusAcik(LIMAN.guvenli.x, LIMAN.guvenli.z, x, z, 1);
 // Savaştaki (ateş eden / vurulan) oyuncu, son çatışmadan 15 sn geçmeden hiçbir limanın alanına dışarıdan giremez.
 export const LIMAN_SAVAS_KILIDI = 15;
 export const limanKilitSn = s => Math.max(0, LIMAN_SAVAS_KILIDI - Math.min(s.sonHasarSure ?? 99, s.sonAtisSure ?? 99));

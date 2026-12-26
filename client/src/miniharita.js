@@ -58,6 +58,22 @@ export function miniharitaKur({ canvas, tiklandi }) {
     statikCiz();
   }
 
+  function limanMuhru(x, y) {
+    sg.save();
+    sg.translate(x, y); sg.scale(K, K);
+    sg.beginPath(); sg.arc(0, 0, 7, 0, 6.283);
+    sg.fillStyle = '#0b2a3d'; sg.shadowColor = 'rgba(0,0,0,.7)'; sg.shadowBlur = 5; sg.fill();
+    sg.shadowBlur = 0; sg.lineWidth = 1.5; sg.strokeStyle = '#ffd46e'; sg.stroke();
+    // Çapa: halka, gövde, kol, tırnaklar
+    sg.lineWidth = 1.25; sg.lineCap = 'round'; sg.strokeStyle = '#ffe9b0';
+    sg.beginPath(); sg.arc(0, -3.6, 1.1, 0, 6.283);
+    sg.moveTo(0, -2.5); sg.lineTo(0, 4.3);
+    sg.moveTo(-2, -1); sg.lineTo(2, -1);
+    sg.moveTo(-3.7, 1.2); sg.quadraticCurveTo(-3.2, 4.3, 0, 4.3); sg.quadraticCurveTo(3.2, 4.3, 3.7, 1.2);
+    sg.stroke();
+    sg.restore();
+  }
+
   function statikCiz() {
     const hCfg = haritaBul(aktifHaritaId);
     // Derin turkuaz / buz-lacivert deniz + kenarda koyulaşan vinyet
@@ -129,15 +145,6 @@ export function miniharitaKur({ canvas, tiklandi }) {
       sg.restore();
     });
 
-    // Başlangıç limanı güvenli bölgesi (yalnız limanKoruma: true haritalarda!)
-    if (hCfg.limanKoruma !== false) {
-      const [lx, ly] = dunyaToPx(hCfg.liman.guvenli.x, hCfg.liman.guvenli.z);
-      sg.save();
-      sg.setLineDash([2.5 * K, 2.5 * K]);
-      sg.strokeStyle = '#6effb0'; sg.lineWidth = 1.1 * K;
-      sg.beginPath(); sg.arc(lx, ly, (hCfg.liman.guvenli.r / YARICAP) * R, 0, 6.283); sg.stroke();
-      sg.restore();
-    }
     // Kare harita dış sınırı (net görünür çerçeve)
     sg.save();
     sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : aktifHaritaId === 'ruh' ? 'rgba(168,98,255,.78)' : 'rgba(255,212,120,.65)';
@@ -169,6 +176,9 @@ export function miniharitaKur({ canvas, tiklandi }) {
       sg.font = `700 ${7.8 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';
       sg.fillText('⚔', lx, ly + .4 * K);
     }
+
+    // Ana liman işareti: liman ağzında altın çapalı mühür (statik katman; tıklayınca rota limana gider)
+    limanMuhru(...dunyaToPx(hCfg.liman.guvenli.x, hCfg.liman.guvenli.z));
 
     // K / G / D / B pusula harfleri
     sg.fillStyle = 'rgba(240,214,150,.78)'; sg.font = `700 ${8 * K}px Georgia,serif`; sg.textAlign = 'center'; sg.textBaseline = 'middle';

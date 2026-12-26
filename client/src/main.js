@@ -1,7 +1,7 @@
 import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import {
-  AYAR, LIMAN, ADALAR, HARITA_YARI, limanda, limanYakinMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi, OYUN_MAX_SEVIYE,
+  AYAR, LIMAN, ADALAR, HARITA_YARI, limanda, limanYakinMi, limanOndenMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi, OYUN_MAX_SEVIYE,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, limanKilitSn, hizAc, ficiBirak,
   salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
@@ -6082,7 +6082,7 @@ function adim(dt) {
   if (tamPanelAcik !== panelSinifAcik) { panelSinifAcik = tamPanelAcik; document.body.classList.toggle('panel-acik', tamPanelAcik); if (tamPanelAcik) gorevSirasi.kapat(); }
   if (!simdiLimanda) {
     limanGirisKilidi = false;
-  } else if (!limanGirisKilidi && !baskaPanelAcik) {
+  } else if (!limanGirisKilidi && !baskaPanelAcik && limanOndenMi(oyuncu.x, oyuncu.z)) {
     limanGirisKilidi = true;
     if (!kanunsuzLimanEngelMi()) {
       hedef = null;
@@ -6105,7 +6105,7 @@ function adim(dt) {
   }
 
   // Limana yanaşınca "Liman & Demirci" butonu görünür (panel kapalıyken)
-  limanBtn?.classList.toggle('acik', simdiLimanda && !baskaPanelAcik);
+  limanBtn?.classList.toggle('acik', simdiLimanda && limanGirisKilidi && !baskaPanelAcik); // kilit = önden girildi
 
   // atış işareti / hedef kilidi
   if (isaretDusman) {
