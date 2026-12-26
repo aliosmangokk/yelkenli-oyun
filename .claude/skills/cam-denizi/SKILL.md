@@ -135,6 +135,10 @@ Aynı teknik, fırtına sonrası havası. Ayrıntı: `docs/FIRTINA_KIYISI_HARITA
 
 ## Penglai Adaları (harita `cin`, 2026-12-26)
 
+**Ağaçlar bulanık görünüyorsa (2026-12-26):** sebep çözünürlük değil. Koyu yapraklar (parlaklık 53, taş 123) ekrana küçülünce tek leke oluyor. `pisir.js` içindeki `yaprakAc` yalnız yeşil ve doygun kırmızı piksellerde gölgeyi biraz açar, yaprak kümesi boyunda (0,4 birim) kontrast ekler; oyunda ek yük yok. Şimdilik yalnız `cin`; daha güçlüsü beyaz benek yapar.
+
+**Resimden ada ayırma:** ada çokgenle kesilir, yeri çevredeki suyun yayılmasıyla (Laplace) ve boş denizin dalga dokusuyla doldurulur; kara ve sis haritaları da aynı çokgenle ayrılır. Flow'a "yarı boy" demek yetmeyebilir: küçülmeyi ölç, gerekirse ikinci düzenleme iste.
+
 **8K indirme (ölçüldü, 2026-12-26):** Flow'un 4K ve 8K'sı aynı 2K aslından büyütülür. Oyundaki boya indirilince 8K daha yumuşak kaldı (keskinlik 4K 26,0, 8K 20,3). 8192'lik doku tek adada 358 MB ister. 4K indir; en önemli ada tam 4096, ötekiler daha küçük pişer.
 
 Aynı teknik, üstüne sis. Ayrıntı: `docs/CIN_HARITASI.md`.

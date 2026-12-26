@@ -53,7 +53,8 @@ const CIN = [
   ['hisar', 90, 620, 220, 2304], ['bambu', -430, 510, 210, 2176, { cevir: true }], ['tek', 330, -120, 120, 1408],
   ['igne', -210, -190, 80, 1024], ['igne2', 740, 700, 62, 896, { kaynak: 'igne', cevir: true }], ['igne3', -760, 720, 70, 896, { kaynak: 'igne' }],
   ['kaya', -760, -640, 75, 1024], ['kaya2', 330, 330, 66, 896, { kaynak: 'kaya', cevir: true }],
-  ['sehir', -60, 180, 290, 3200]
+  ['sehir', -60, 180, 290, 3200],
+  ['akca', -750, 390, 80, 1536] // limanın önünden ayrılan kırmızı akçaağaçlı kaya
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/cin/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
 const ADALAR = HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
@@ -221,6 +222,23 @@ async function yaz(yol, veri) {
 const blob = (c, tip, q) => new Promise(r => c.toBlob(r, tip, q));
 const yuvarla = (v, n = 3) => +v.toFixed(n);
 
+// Koyu yaprak kütleleri oyunda ekrana küçülünce tek leke oluyor: gölge biraz açılır, yaprak kümelerinin yerel kontrastı artar.
+// Yalnız karadaki yeşil ve doygun kırmızı (akçaağaç) pikseller; kaya, çatı ve su aynı kalır. bpx: dokuda bir birim kaç piksel
+function yaprakAc(rc, a, D, bpx) {
+  const w = rc.width, h = rc.height, [x0, y0] = a.kutu, g = rc.getContext('2d'), bc = tuval(w, h), bg = bc.getContext('2d', { willReadFrequently: true });
+  bg.filter = `blur(${(bpx * .4).toFixed(2)}px)`; bg.drawImage(rc, 0, 0);
+  const B = bg.getImageData(0, 0, w, h).data, im = g.getImageData(0, 0, w, h), d = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!a.kara[Math.min(G - 1, y0 + (y / D | 0)) * G + Math.min(G - 1, x0 + (x / D | 0))]) continue;
+    const i = (y * w + x) * 4, br = B[i] / 255, bgr = B[i + 1] / 255, bb = B[i + 2] / 255; // renk kararı yumuşak resimden: benek olmaz
+    const yes = sm(.01, .06, bgr - bb) * sm(-.04, .02, bgr - br), kir = sm(.20, .32, br - Math.max(bgr, bb));
+    const y1 = Math.max(yes, kir); if (y1 <= 0) continue;
+    const lu = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, lg = br * .3 + bgr * .59 + bb * .11;
+    const k = 1 + y1 * (.38 * (1 - sm(.06, .42, lg)) + Math.max(-.30, Math.min(.34, .75 * (lu - lg) / (lg + .08))));
+    d[i] *= k; d[i + 1] *= k; d[i + 2] *= k;
+  }
+  g.putImageData(im, 0, 0);
+}
 const sonuc = {}, ada = [], maske = [];
 for (const [k, d] of ADALAR.entries()) {
   const ad = HARITA === 'cin' ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
@@ -250,6 +268,7 @@ for (const [k, d] of ADALAR.entries()) {
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const D = d.px ? d.px / G : K, rc = tuval((x1 - x0) * D, (y1 - y0) * D);
     rc.getContext('2d').imageSmoothingQuality = 'high'; rc.getContext('2d').drawImage(img, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, 0, 0, rc.width, rc.height);
+    if (HARITA === 'cin') yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
     await yaz(`client/public/${HARITA}/${ad}.webp`, await blob(rc, 'image/webp', .92));
     // maske (kayıpsız): R görünürlük, G kıyıya uzaklık, B hareketli su
     const mc = tuval(x1 - x0, y1 - y0);

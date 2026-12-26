@@ -37,11 +37,11 @@ Adalar düz resimdir; üstüne serilen tek örtü tepeleri de kapatır ve derinl
 Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yavaş hareket. Hesaplanan ek yük ada başına 512² tek kanallı doku, toplam yaklaşık 5 MB.
 
 ## Adalar
-13 özgün resimden 16 ada. Konumlar x sağ, -z ekranda yukarı; güncel hâli `pisir.js` ve `shared/cinYerlesim.js`. Kuleler ekranda yukarı doğru yer kapladığı için dizilirken arkalarına boşluk bırakılır.
+14 özgün resimden 17 ada. Konumlar x sağ, -z ekranda yukarı; güncel hâli `pisir.js` ve `shared/cinYerlesim.js`. Kuleler ekranda yukarı doğru yer kapladığı için dizilirken arkalarına boşluk bırakılır.
 
 | Ada | Yapı | Yer (x, z) | Kara eni (m) |
 |---|---|---|---|
-| `liman`: **ana liman**, hilal koy; renkli sırlı çatılar, kırmızı akçaağaçlar, tersane (kızakta büyük kalyon ve küçük brik, vinç, kereste) | bol | -440, -430 | 300 |
+| `liman`: **ana liman**, hilal koy; renkli sırlı çatılar, kırmızı akçaağaçlar, tersane (solda ayaklı eski ahşap vincin altında kaburgaları açık küçük tekne, sağda küçük brik, kereste) | bol | -440, -430 | 300 |
 | `sehir`: renkli sırlı çatılı büyük kasaba, kırmızı akçaağaçlar (kullanıcı isteği, haritanın ortası) | en bol | -60, 180 | 290 |
 | `uclu`: üç kule, dibinde köy (**pilot**) | sade | 230, -520 | 210 |
 | `ikiz`: iki dev kule | yok | 600, -500 | 190 |
@@ -55,9 +55,10 @@ Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yav
 | `igne` × 3: iğne kayalar | yok | -210, -190 · 740, 700 · -760, 720 | 60-80 |
 | `kaya` × 2: çamlı alçak adacık | yok | -760, -640 · 330, 330 | 60-75 |
 
+- **`akca`** (-750, 390 · 80 m): kırmızı akçaağaçlı tek kaya. Limanın sağ önündeydi; koyun önü açılsın diye liman resminden ayrılıp terasların güneyine taşındı (kullanıcı isteği).
 - **Kule Boğazı** (kuzeydoğu): `uclu`, `ikiz`, `tek`, `sira` arasından kıvrılan geçit. Haritanın hatırlanacak yeri; hayranlık hissi yapıdan değil kulelerden ve sisten gelir.
 - **Açık savaş suyu:** ortadaki `sehir` adasının çevresi; komşu adalarla arasında en az 190 birim su var.
-- **Ana liman kararı (2026-12-26):** kullanıcı ada şeklini beğendi, aynı kaldı; sağ ön kaya, evleri kapatmasın diye sağa alındı (Flow taşımadı, 4K resimde ve maskede aynı kaydırmayla yapıldı). Amaç: oyuncu büyük bir limana geldiğini ilk bakışta anlasın. Şehre sur ekleme denemesi kullanılmadı.
+- **Ana liman kararı (2026-12-26):** kullanıcı ada şeklini beğendi, aynı kaldı; sağ ön kaya önce sağa alındı, sonra ayrı ada oldu (`akca`). Amaç: oyuncu büyük bir limana geldiğini ilk bakışta anlasın. Şehre sur ekleme denemesi kullanılmadı.
 - Boylar metreyle değil, resimdeki evin ve ağacın gemiye oranıyla kesinleşir.
 - Niflheim'den ayrım: siyah pagoda, kırmızı torii, koyu ahşap yok; beyaz duvar, gri ya da renkli sırlı kiremit, açık gri kaya.
 
