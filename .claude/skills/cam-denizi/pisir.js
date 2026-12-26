@@ -5,8 +5,10 @@
 // ?harita=karayip: Fırtına Kıyısı → client/public/karayip/, shared/karayipYerlesim.js, shared/adaMaskeleriKarayip.js
 // ?harita=kuzey: Donmuş Kuzey (oyunda 'map2') → client/public/kuzey/, shared/kuzeyYerlesim.js, shared/adaMaskeleriKuzey.js
 // ?harita=cin: Penglai Adaları → client/public/cin/ (+ <ad>_s.webp sis dokusu), shared/cinYerlesim.js, shared/adaMaskeleriCin.js
+// ?harita=amazon: Unutulmuşların Adası (oyundaki kodu map1) → client/public/amazon/ (+ <ad>_s sis, obsidyen_ust köprü), shared/amazonYerlesim.js, shared/adaMaskeleriAmazon.js
 const G = 1024;
-const HARITA = ['baharat', 'karayip', 'cin', 'kuzey'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
+const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
+const SISLI = HARITA === 'cin' || HARITA === 'amazon'; // kaynakları denetim/adaHazirla.py'den gelen haritalar (kara + sis resmi)
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
 const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
@@ -72,7 +74,18 @@ const KUZEY = [
   ['resif', 610, -740, 46, 640], ['igne', 845, -470, 30, 640], ['sirt', 800, -200, 46, 640], ['tasisaret', 845, 300, 28, 512], ['basamak', 545, 262, 40, 640], ['halkabuz', 140, 372, 42, 640],
   ['enkaz', -375, 115, 44, 640], ['bazalt', -385, 285, 34, 640], ['yassi', -830, 10, 44, 640], ['yalniz', -640, 770, 36, 640], ['camkaya', 520, 770, 42, 640]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kuzey/ada_${ek?.dosya || ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
-const ADALAR = HARITA === 'kuzey' ? KUZEY : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
+// Unutulmuşların Adası. Sıra 0-11 oyunda anlam taşır (kaleler, görev ve hazine yerleri: shared/aileler.js, haritaCanlilik.js); bozma, yenisini sona ekle
+const AMAZON = [
+  ['liman', -300, -640, 345, 4096], ['obsidyen', 545, -570, 350, 3200, { gecitYari: 54, gecit: [[656, 250], [652, 300], [652, 350], [648, 375], [634, 410], [620, 440], [603, 480], [600, 550], [593, 580], [582, 625], [575, 655]] }], ['lotus', -520, -70, 270, 2624],
+  ['rasathane', -105, 625, 235, 2368], ['selale', 310, -235, 250, 2496], ['cenote', -690, 665, 215, 2112],
+  ['teras', -70, 160, 265, 2560], ['kizilbas', 450, 395, 265, 2688], ['tasbas', -705, -400, 145, 1600],
+  ['kaya', 720, 60, 95, 1152], ['bazalt', -680, 320, 215, 2176], ['kemer', 700, 690, 170, 1792],
+  ['koy', -395, 420, 205, 2112],
+  ['mangrov', 120, -480, 75, 896], ['mangrov2', 735, -235, 68, 896, { kaynak: 'mangrov', cevir: true }],
+  ['kaya2', 195, 520, 66, 896, { kaynak: 'kaya', cevir: true }], ['mangrov3', 330, 745, 72, 896, { kaynak: 'mangrov' }],
+  ['kaya3', -795, -120, 62, 896, { kaynak: 'kaya' }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/amazon/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
+const ADALAR = HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
   { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
@@ -258,21 +271,21 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'kuzey' ? [6, 296, 1012, 440, 4, 505, 640, 230, 70, 480, 610] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'kuzey' ? [6, 296, 1012, 440, 4, 505, 640, 230, 70, 480, 610] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
-    const kn = Math.min(1, (HARITA === 'cin' ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
+    const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
     al.data[(y * W + x) * 4 + 3] = 255 * Math.max((1 - sm(3 * on, 7 + 43 * on, uz[gy * G + gx])) * (a.kara[gy * G + gx] ? 1 : .5 + .5 * on), koy) * kn;
   }
   ag.putImageData(al, 0, 0);
   const lc = tuval(W * B, H * B), g = lc.getContext('2d'); g.imageSmoothingQuality = 'high';
   g.drawImage(rc, (a.kutu[0] - X) * B, (a.kutu[1] - Y) * B, rc.width / D * B, rc.height / D * B);
   g.globalCompositeOperation = 'destination-in'; g.filter = `blur(${B * 1.1}px)`; g.drawImage(at, 0, 0, lc.width, lc.height);
-  await yaz(`client/public/${HARITA}/liman_sahne.webp`, await blob(lc, 'image/webp', HARITA === 'cin' ? .9 : .92));
+  await yaz(`client/public/${HARITA}/liman_sahne.webp`, await blob(lc, 'image/webp', SISLI ? .9 : .92));
 }
 const sonuc = {}, ada = [], maske = [];
 for (const [k, d] of ADALAR.entries()) {
-  const ad = HARITA === 'cin' || HARITA === 'kuzey' ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
+  const ad = SISLI || HARITA === 'kuzey' ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
   const resim = async src => {
     const i = Object.assign(new Image(), { src }); await i.decode();
     if (!d.ek?.cevir) return i;
@@ -282,7 +295,7 @@ for (const [k, d] of ADALAR.entries()) {
   if (!sonuc[ad]) {
     const img = await resim(d.src);
     const ek = { ...d.ek };
-    if (HARITA === 'karayip' || HARITA === 'cin' || HARITA === 'kuzey') {
+    if (HARITA === 'karayip' || HARITA === 'kuzey' || SISLI) {
       const ki = await resim(d.src.replace('/ada_', '/kara_').replace('.webp', '.png'));
       const kc = tuval(G, G), kg = kc.getContext('2d'); kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; ek.karaDizi = Uint8Array.from({ length: G * G }, (_, i) => kd[i * 4] > 127 ? 1 : 0);
@@ -301,9 +314,22 @@ for (const [k, d] of ADALAR.entries()) {
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const D = d.px ? d.px / G : K, rc = tuval((x1 - x0) * D, (y1 - y0) * D);
     rc.getContext('2d').imageSmoothingQuality = 'high'; rc.getContext('2d').drawImage(img, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, 0, 0, rc.width, rc.height);
-    if (HARITA === 'cin') yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
+    if (SISLI) yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
     await yaz(`client/public/${HARITA}/${ad}.webp`, await blob(rc, 'image/webp', .92));
-    if ((HARITA === 'cin' || HARITA === 'kuzey') && ad === 'liman') await limanSahnesi(rc, a, D);
+    if ((SISLI || HARITA === 'kuzey') && ad === 'liman') await limanSahnesi(rc, a, D);
+    // köprü: geçen gemilerin üstüne ayrıca çizilir (yalnız köprünün kutusu)
+    let ust = null;
+    if (HARITA === 'amazon' && ad === 'obsidyen') {
+      const ki = await resim(d.src.replace('/ada_', '/kopru_').replace('.webp', '.png')), kc = tuval(G, G), kg = kc.getContext('2d', { willReadFrequently: true });
+      kg.drawImage(ki, 0, 0, G, G);
+      const kd = kg.getImageData(0, 0, G, G).data; let u0 = G, v0 = G, u1 = 0, v1 = 0;
+      for (let i = 0; i < G * G; i++) if (kd[i * 4 + 3] > 8) { const x = i % G, y = i / G | 0; u0 = Math.min(u0, x - 2); u1 = Math.max(u1, x + 3); v0 = Math.min(v0, y - 2); v1 = Math.max(v1, y + 3); }
+      const uc = tuval((u1 - u0) * D, (v1 - v0) * D), ug = uc.getContext('2d'); ug.imageSmoothingQuality = 'high';
+      ug.drawImage(ki, -u0 * D, -v0 * D, G * D, G * D);
+      ug.globalCompositeOperation = 'source-in'; ug.drawImage(rc, (x0 - u0) * D, (y0 - v0) * D);
+      await yaz(`client/public/${HARITA}/${ad}_ust.webp`, await blob(uc, 'image/webp', .92));
+      ust = [(u0 - x0) / (x1 - x0), (v0 - y0) / (y1 - y0), (u1 - u0) / (x1 - x0), (v1 - v0) / (y1 - y0)].map(v => yuvarla(v, 5)); // görünen kutuya oranla [sol, üst, en, boy]
+    }
     // maske (kayıpsız): R görünürlük, G kıyıya uzaklık, B hareketli su
     const mc = tuval(x1 - x0, y1 - y0);
     mc.getContext('2d').putImageData(a.maske, -x0, -y0);
@@ -324,7 +350,7 @@ for (const [k, d] of ADALAR.entries()) {
     ag.putImageData(al, 0, 0);
     g.globalCompositeOperation = 'destination-in'; g.drawImage(at, 0, 0, kw, kh);
     await yaz(`client/public/${HARITA}/${ad}_k.webp`, await blob(kc, 'image/webp', .9));
-    sonuc[ad] = { ...a, maske: null, px: [rc.width, rc.height], kpx: [kw, kh] };
+    sonuc[ad] = { ...a, ust, maske: null, px: [rc.width, rc.height], kpx: [kw, kh] };
     gunluk(`${ad}: ${rc.width}×${rc.height}`);
   }
   const { bg, kutu: [x0, y0, x1, y1], engel, karaKutu: [a0, b0, a1, b1], kpx } = sonuc[ad];
@@ -334,7 +360,7 @@ for (const [k, d] of ADALAR.entries()) {
   const genislik = (x1 - x0) / G * EN, boyM = (y1 - y0) / G * EN;
   ada.push({
     r: Math.round(d.en * .36), ayna: true,
-    url: `/${HARITA}/${ad}_k.webp`, doku: `/${HARITA}/${ad}.webp`, maske: `/${HARITA}/${ad}_m.webp`, ...(HARITA === 'cin' && { sis: `/${HARITA}/${ad}_s.webp` }),
+    url: `/${HARITA}/${ad}_k.webp`, doku: `/${HARITA}/${ad}.webp`, maske: `/${HARITA}/${ad}_m.webp`, ...(SISLI && { sis: `/${HARITA}/${ad}_s.webp` }), ...(sonuc[ad].ust && { ust: `/${HARITA}/${ad}_ust.webp`, ustKutu: sonuc[ad].ust }),
     x: yuvarla(x, 2), z: yuvarla(z, 2), ...(d.ek?.merkez && { mx: d.ek.merkez[0], mz: d.ek.merkez[1] }), genislik: yuvarla(genislik, 2), en: kpx[0], boy: kpx[1], boyM: yuvarla(boyM, 2),
     texelM: yuvarla(EN / G, 5), uOn: d.ek?.duz ? 1.2 : yuvarla(1 - (b0 + (b1 - b0) * .55) / G, 4),
     kirp: [x0 / G, 1 - y1 / G, (x1 - x0) / G, (y1 - y0) / G].map(v => yuvarla(v, 6)),
@@ -351,6 +377,16 @@ for (const [k, d] of ADALAR.entries()) {
       top += engel[py * G + px];
     }
     if (top >= 4) bit[(iy * kw + ix) >> 3] |= 1 << ((iy * kw + ix) & 7);
+  }
+  // Geçit: resimde köprünün ve uçurumun örttüğü suda gemi geçebilsin (yalnız çarpışma; görüntü değişmez)
+  for (const [i, [bx, by]] of (d.ek?.gecit || []).entries()) {
+    const [cx, cy] = d.ek.gecit[i + 1] || [bx, by], P = kw / (x1 - x0), R = d.ek.gecitYari * P;
+    for (let k = 0; k <= 40; k++) {
+      const mx2 = (bx + (cx - bx) * k / 40 - x0) * P, my2 = (by + (cy - by) * k / 40 - y0) * P;
+      for (let iy = Math.max(0, Math.floor(my2 - R)); iy <= Math.min(kh - 1, my2 + R); iy++) for (let ix = Math.max(0, Math.floor(mx2 - R)); ix <= Math.min(kw - 1, mx2 + R); ix++) {
+        if (Math.hypot(ix - mx2, iy - my2) <= R) bit[(iy * kw + ix) >> 3] &= ~(1 << ((iy * kw + ix) & 7));
+      }
+    }
   }
   let ikili = ''; for (const b of bit) ikili += String.fromCharCode(b);
   maske.push({ x: yuvarla(x, 2), z: yuvarla(z, 2), en: yuvarla(genislik, 2), boy: yuvarla(boyM, 2), ayna: true, kw, kh, b64: btoa(ikili) });
@@ -410,6 +446,18 @@ ${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 `);
   await yaz('shared/adaMaskeleriCin.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=cin · 1-bit kara maskeleri (ayna: ekran sağı)
 export const HAM_MASKELER_CIN = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'amazon') {
+  await yaz('shared/amazonYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=amazon (elle düzenleme)
+export const AMAZON_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriAmazon.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=amazon · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_AMAZON = [
 ${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 ];
 `);

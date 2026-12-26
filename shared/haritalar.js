@@ -6,6 +6,7 @@ import { BAHARAT_ADALAR } from './baharatYerlesim.js';
 import { KARAYIP_ADALAR } from './karayipYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
+import { AMAZON_ADALAR } from './amazonYerlesim.js';
 
 // Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
 // kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
@@ -44,46 +45,24 @@ export const HARITALAR = {
     altBaslik: '3. Durak · Eski Başkentin Yağmurlu Suları',
     limanAd: 'Başkent Tersanesi',
     limanKoruma: true,
-    doygunluk: 1.15,
+    doygunluk: 1,
     acik: true,
     yaricap: 900,
     kenarUzunluk: 1800,
     karYagisi: false,
     tipiDestek: false,
     auroraDestek: false,
-    adalar: [
-      [-288, -632, 111.6], // 0: Başkent Tersanesi (Ana Liman · flow_l_kita · 4K · 382.5m)
-      [ 537, -596,  88.2], // 1: Obsidyen Boğaz & Asma Köprü (flow_07 · 4K · 292.5m)
-      [-518,  -68, 102.6], // 2: Kara Lotus Hanedanı (Aztek Güneş Piramidi · flow_01 · 4K · 346.5m)
-      [-105,  615,  91.8], // 3: Güney Altın Güneş Rasathanesi (flow_09 · 4K · 310.5m)
-      [ 303, -243,  97.2], // 4: El Dorado Jaguar Şelalesi (flow_08 · 4K · 328.5m)
-      [-710,  669,  82.8], // 5: Kutsal Turkuaz Cenote (flow_04 · 4K · 256.5m)
-      [ -80,  150,  79.2], // 6: İnka Kavisli Teras & Kemer (flow_03 · 4K · 247.5m)
-      [ 444,  389,  90.0], // 7: Kara Kanlı Kızılbaşlar (Doğu Rasathane · flow_09 · 4K · 297m)
-      [-698, -398,  50.4], // 8: Yosunlu Kafatası Burnu (lego_kafatasi · 4K · 157.5m)
-      [ 713,   53,  48.6], // 9: Orman Şelale Kayası (lego_selale · 4K · 148.5m)
-      [-668,  323,  64.8], // 10: Uzun Bazalt Orman Sırtı (lego_sirt · 4K · 211.5m)
-      [ 713,  698,  54.0]  // 11: Cangıl Falez Kayası (lego_kaya · 4K · 166.5m)
-    ],
-    adaGorsel: [
-      { url: '/unutulmuslar/flow4k/flow_l_kita.webp',   ustKatman: '/unutulmuslar/flow4k/flow_l_kita_kopru_ust.webp', gecitler: [[0.810, 0.55, 0.872, 0.79]], genislik: 382.5, en: 3765, boy: 1574, ayna: false },
-      { url: '/unutulmuslar/flow4k/flow_07.webp',       ustKatman: '/unutulmuslar/flow4k/flow_07_kopru_ust.webp',     gecitler: [[0.402, 0.22, 0.612, 0.49]], genislik: 292.5, en: 3685, boy: 1537, ayna: false },
-      { url: '/unutulmuslar/flow4k/flow_01.webp',       ustKatman: '/unutulmuslar/flow4k/flow_01_kopru_ust.webp',     gecitler: [[0.848, 0.51, 0.896, 0.74], [0.898, 0.57, 0.942, 0.78]], genislik: 346.5, en: 3777, boy: 1567, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_09.webp',       ustKatman: '/unutulmuslar/flow4k/flow_09_kopru_ust.webp',     gecitler: [[0.656, 0.39, 0.708, 0.65], [0.712, 0.42, 0.758, 0.67]], genislik: 310.5, en: 3778, boy: 1436, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_08.webp',       genislik: 328.5, en: 3709, boy: 1573, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_04.webp',       genislik: 256.5, en: 3693, boy: 2087, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_03.webp',       ustKatman: '/unutulmuslar/flow4k/flow_03_kopru_ust.webp',     gecitler: [[0.542, 0.20, 0.668, 0.50]], genislik: 247.5, en: 3696, boy: 2020, ayna: true },
-      { url: '/unutulmuslar/flow4k/flow_09.webp',       ustKatman: '/unutulmuslar/flow4k/flow_09_kopru_ust.webp',     gecitler: [[0.656, 0.39, 0.708, 0.65], [0.712, 0.42, 0.758, 0.67]], genislik: 297, en: 3778, boy: 1436, ayna: false },
-      { url: '/unutulmuslar/flow4k/lego_kafatasi.webp', genislik: 157.5, en: 2607, boy: 1530, ayna: false },
-      { url: '/unutulmuslar/flow4k/lego_selale.webp',   genislik: 148.5, en: 2103, boy: 1513, ayna: true },
-      { url: '/unutulmuslar/flow4k/lego_sirt.webp',     genislik: 211.5, en: 3729, boy: 1598, ayna: false },
-      { url: '/unutulmuslar/flow4k/lego_kaya.webp',     genislik: 166.5, en: 2782, boy: 1595, ayna: false }
-    ],
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske + sis + köprü katmanı)
+    kameraUzaklik: 1.25, // Niflheim, Baharat, Fırtına Kıyısı ve Penglai ile aynı gemi-ada dengesi
+    // 0 Başkent Tersanesi · 1 Obsidyen Boğaz · 2 Kara Lotus · 3 Rasathane · 4 Jaguar Şelalesi · 5 Cenote · 6 Teras Şehir & Kemer · 7 Kızılbaşlar
+    // 8 Taş Baş Burnu · 9 Şelale Kayası · 10 Bazalt Sırt · 11 Su Kemeri Falezi · 12 Nehir Köyü · 13+ mangrov ve kaya adacıkları
+    adalar: AMAZON_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adaGorsel: AMAZON_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -249, z: -555, h: -0.92 },
+      baslangic: { x: -290, z: -495, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -249, z: -555, r: 74 }
+      guvenli: { x: -290, z: -500, r: 74 }
     },
     buzGecidi: {
       hedefHarita: 'map3',

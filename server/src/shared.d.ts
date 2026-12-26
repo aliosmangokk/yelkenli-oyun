@@ -450,6 +450,7 @@ declare module "*shared/kuzeyIcerik.js" {
 }
 
 declare module "*shared/npcHarita.js" {
+  export const NPC_KAPALI_HARITALAR: string[];
   export function haritaNpcTanimlari(haritaId?: string): any[];
 }
 

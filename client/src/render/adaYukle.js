@@ -56,10 +56,8 @@ const kucukCache = new Map(); // url → küçük önizleme (mini-harita 4K gör
 function kucukKaydet(url, kucuk) {
   if (!kucuk) return;
   if (kucukCache.size >= 64) { // en kalabalık harita 39 ada: açık haritanın resmi asla kapatılmaz
-    const ilk = kucukCache.keys().next().value;
-    const eski = kucukCache.get(ilk);
-    eski?.close?.();
-    kucukCache.delete(ilk);
+    // close() çağrılmaz: resmi mini harita hâlâ çiziyor olabilir; kullanan kalmayınca bellek kendiliğinden boşalır
+    kucukCache.delete(kucukCache.keys().next().value);
   }
   kucukCache.set(url, kucuk);
 }

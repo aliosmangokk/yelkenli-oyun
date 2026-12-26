@@ -1,23 +1,33 @@
 #!/usr/bin/env python3
-"""Flow'un üç resminden (temiz + sisli + maske) pişiricinin kaynaklarını çıkarır (Çin haritası).
-Kullanım: python3 adaHazirla.py <ham klasörü> <kaynak klasörü> <ad> [R G B]
+"""Flow'un üç resminden (temiz + sisli + maske) pişiricinin kaynaklarını çıkarır (Çin ve Amazon haritaları).
+Kullanım: python3 adaHazirla.py <ham klasörü> <kaynak klasörü> <ad> [R G B] [--sari]
 Girdi:  <ham>/<ad>.jpg (4K temiz), <ad>_sis.jpg (aynı ada sisli), <ad>_kara.jpg (beyaz = su üstündeki kara)
 Çıktı:  ada_<ad>.webp (denizi düzlenmiş), kara_<ad>.png (yumuşak kenarlı kara), sis_<ad>.png (sisin yeri ve gücü)
+Kare olmayan resim (16:9 liman) deniz rengiyle kareye tamamlanır. <ad>_sis.jpg yoksa sis boş kalır;
+sisli resim temiz resmin eski bir sürümünden yapıldıysa o sürüm <ad>_sistemiz.jpg olarak verilir.
+--sari: saz çatı ve toprak yolun sarısı ıslak griye/kahveye çekilir (yaprak ve çiçek aynı kalır).
 Kara maskeden geldiği için gri kaya suya, sığlık karaya karışmaz (renk kuralının iki hatası)."""
-import sys
+import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 np.seterr(all='ignore')
-ham, kay, ad = sys.argv[1:4]
-hedef = np.array([float(v) for v in sys.argv[4:7]] or [42., 91., 83.])
+sari = '--sari' in sys.argv; arg = [v for v in sys.argv[1:] if v != '--sari']
+ham, kay, ad = arg[:3]
+hedef = np.array([float(v) for v in arg[3:6]] or [42., 91., 83.])
 K = 1024
-im = Image.open(f'{ham}/{ad}.jpg').convert('RGB'); W, H = im.size
+def ac(yol, tip='RGB'): # kare değilse kenar pikselini uzatarak kareye tamamlar
+    d = Image.open(yol).convert(tip); w, h = d.size
+    if w == h: return d
+    ust = (w - h) // 2; bos = ((ust, w - h - ust), (0, 0)) + (((0, 0),) if tip == 'RGB' else ())
+    return Image.fromarray(np.pad(np.asarray(d), bos, mode='edge'))
+w0, h0 = Image.open(f'{ham}/{ad}.jpg').size
+im = ac(f'{ham}/{ad}.jpg'); W, H = im.size
 bul = lambda d, r: d.filter(ImageFilter.GaussianBlur(r))
 kucuk = lambda d: np.asarray(d.resize((K, K), Image.LANCZOS)).astype(np.float32)
 buyut = lambda d: np.asarray(Image.fromarray(d.astype(np.float32)).resize((W, H), Image.BICUBIC))
 
 # 1) kara: maske resmi temiz resme oturuyor mu? (kenar benzerliği, ±6 px arama)
-mk = Image.open(f'{ham}/{ad}_kara.jpg').convert('L')
+mk = ac(f'{ham}/{ad}_kara.jpg', 'L')
 kara = np.clip((kucuk(mk) - 64) / 128, 0, 1)
 t = kucuk(im)
 def kenar(a): g = np.gradient(a); return np.hypot(*g)
@@ -48,10 +58,24 @@ zemin = buyut(np.exp(taban(xx, yy) @ np.mean(kat, 0)))
 o = np.clip((a.mean(2) / zemin - 1.35) / .9, 0, 1); parlak = o * o * (3 - 2 * o)   # köpük, kum: renk kaymaz
 ort = buyut(kaz.mean(-1))
 for c in range(3): out[..., c] = a[..., c] * np.exp((buyut(kaz[..., c]) * (1 - parlak) + ort * parlak * .4) * ag)
+if h0 < w0: # eklenen bant düz deniz rengi; gerçek resme 160 pikselde karışır
+    y = np.arange(H); u = (w0 - h0) // 2; bant = np.clip((np.minimum(y - u, u + h0 - 1 - y) - 8) / 160, 0, 1)
+    bant = (bant * bant * (3 - 2 * bant))[:, None, None]; karali = 1 - ag[..., None]
+    q_ = np.maximum(bant, karali); out = out * q_ + hedef * (1 - q_)
+if sari:
+    ka = 1 - ag; mx, mn = out.max(2), out.min(2); dl = np.maximum(mx - mn, 1e-3); doy = dl / np.maximum(mx, 1)
+    ton = np.where(mx == out[..., 0], 60 * (out[..., 1] - out[..., 2]) / dl, 999)       # yalnız kırmızı-sarı aralık
+    st = lambda a_, b_, v: np.clip((v - a_) / (b_ - a_), 0, 1)
+    g_ = ka * st(18, 28, ton) * (1 - st(50, 57, ton)) * st(.10, .20, doy) * (1 - st(.58, .72, doy))
+    g_ = np.asarray(bul(Image.fromarray((g_ * 255).astype('uint8')), 2)).astype(np.float32) / 255
+    gri = out @ np.array([.3, .59, .11]); yeni = gri[..., None] + (out - gri[..., None]) * .58
+    yeni *= np.array([1.0, .965, .985]); out = out * (1 - g_[..., None]) + yeni * g_[..., None]
 Image.fromarray(np.clip(out + .5, 0, 255).astype('uint8')).save(f'{kay}/ada_{ad}.webp', quality=93, method=5)
 
 # 3) sis: sisli - temiz farkı. Resmin tümüne binen hafif pus (açık denizde) çıkarılır
-s = kucuk(Image.open(f'{ham}/{ad}_sis.jpg').convert('RGB'))
+sisli = os.path.exists(f'{ham}/{ad}_sis.jpg')
+if os.path.exists(f'{ham}/{ad}_sistemiz.jpg'): t = kucuk(ac(f'{ham}/{ad}_sistemiz.jpg'))
+s = kucuk(ac(f'{ham}/{ad}_sis.jpg')) if sisli else t.copy()
 k2 = kayma(kenar(t.mean(2)), kenar(s.mean(2)))
 if max(k2, key=abs): s = np.roll(s, (-k2[1], -k2[0]), (0, 1))
 M = np.array([214., 219., 214.])

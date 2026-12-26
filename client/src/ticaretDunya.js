@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { dalga, yeniGemi, oyuncuSur, gemiAyirAdim, salvo } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
+import { NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
 import { TICARET_ISKELELERI, TICARET_TEKLIFLERI, batisPaketleriHesapla, npcKervanSeviyeVeri } from '../../shared/ticaret.js';
 import { dusmanGemisi, gemiPoz, gemiKaynakTemizle } from './render/gemi.js';
 import { aileNpcGemisi, aileNpcRutbeGuncelle } from './render/yaratiklar.js';
@@ -47,7 +48,7 @@ export const NPC_KERVAN_AKTIF = true;
 const IC_LIMAN_RIHTIM = {
   map3: { x: -248, z: -574 },
   map2: { x: 8, z: -540 },
-  map1: { x: -260, z: -578 },
+  map1: { x: -285, z: -545 },
   ruh: { x: -8, z: -148 }
 };
 
@@ -388,7 +389,7 @@ export function ticaretDunyaKur({
     if (kervanHarita === hid) return;
     kervanTemizle();
     kervanHarita = hid;
-    if (!TICARET_TEKLIFLERI[hid]) return;
+    if (!TICARET_TEKLIFLERI[hid] || NPC_KAPALI_HARITALAR.includes(hid)) return;
 
     const dusmanlar = dusmanlarAl?.();
     let oncekiHedefAd = '';

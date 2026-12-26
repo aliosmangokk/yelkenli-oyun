@@ -1,5 +1,6 @@
 import { ADALAR, LIMAN, aktifHaritaAl } from '../../shared/sim.js';
 import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
+import { NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
 import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
 import { haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
 import { adaKucukAl } from './render/adaYukle.js';
@@ -73,6 +74,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#1c5f73'); bg.addColorStop(.7, '#144a5e'); bg.addColorStop(1, '#0b2c3b');
     } else if (aktifHaritaId === 'cin') {
       bg.addColorStop(0, '#2b5f55'); bg.addColorStop(.7, '#1f4a43'); bg.addColorStop(1, '#11302c');
+    } else if (aktifHaritaId === 'map1') {
+      bg.addColorStop(0, '#1c4c46'); bg.addColorStop(.7, '#143a37'); bg.addColorStop(1, '#0a2423');
     } else if (aktifHaritaId === 'ruh') {
       bg.addColorStop(0, '#101230'); bg.addColorStop(.68, '#08091b'); bg.addColorStop(1, '#03030d');
     } else {
@@ -93,7 +96,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     sg.beginPath(); sg.arc(W / 2, H / 2, W * .44, 0, 6.283); sg.stroke();
 
     // Map 1: Aile devriye halkaları (Map 2'de yok!)
-    if (aktifHaritaId === 'map1') {
+    if (aktifHaritaId === 'map1' && !NPC_KAPALI_HARITALAR.includes('map1')) {
       for (const aile of KORSAN_AILELERI) {
         const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
         sg.save();
@@ -143,7 +146,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
     sg.restore();
 
     // Map 1: Aile kale mühürleri
-    if (aktifHaritaId === 'map1') {
+    if (aktifHaritaId === 'map1' && !NPC_KAPALI_HARITALAR.includes('map1')) {
       for (const aile of KORSAN_AILELERI) {
         const [fx, fy] = dunyaToPx(aile.merkezX, aile.merkezZ);
         sg.beginPath(); sg.arc(fx, fy, 6.2 * K, 0, 6.283);

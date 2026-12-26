@@ -209,7 +209,7 @@ console.log('\n4) Sv.1 → Sv.30 İlerleme, 4 Harita, Görevler & Disk Varlıkla
 
 const { seviyeGerek, OYUN_MAX_SEVIYE } = await import('../shared/sim.js');
 const { HARITALAR } = await import('../shared/haritalar.js');
-const { haritaNpcTanimlari } = await import('../shared/npcHarita.js');
+const { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } = await import('../shared/npcHarita.js');
 const { MAP1_GOREV_SABLON } = await import('../shared/map1Gorevler.js');
 const { KUZEY_GOREV_SABLON } = await import('../shared/kuzeyIcerik.js');
 const { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } = await import('../shared/ruhVeSantoriniGorevler.js');
@@ -239,6 +239,7 @@ for (const hid of haritaIdler) {
     continue;
   }
   const npcler = haritaNpcTanimlari(hid);
+  if (NPC_KAPALI_HARITALAR.includes(hid)) continue; // bu haritada NPC bilerek kapalı
   if (!Array.isArray(npcler) || npcler.length === 0) npcSorun += `${hid} NPC boş; `;
   for (const ag of h.adaGorsel) {
     const yol = path.join('client/public', String(ag.url || '').replace(/^\/+/, ''));
