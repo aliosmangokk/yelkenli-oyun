@@ -62,7 +62,7 @@ const ATLAS_DURAKLAR = [
     hazir: true, x: 84.0, y: 21.0,
     liman: 'Hilal Limanı', filo: 'Sis Filosu (Savunma)',
     boss: '—',
-    hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koydaki liman ve kulelerin arasından kıvrılan Kule Boğazı.'
+    hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koydaki liman ve kulelerin arasından kıvrılan Kule Boğazı ve ortada renkli çatılı büyük şehir.'
   }
 ];
 

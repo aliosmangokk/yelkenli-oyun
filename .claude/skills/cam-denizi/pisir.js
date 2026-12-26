@@ -52,7 +52,8 @@ const CIN = [
   ['sira', 690, -90, 230, 2432, { cevir: true }], ['teras', -660, 50, 250, 2560], ['kopru', 600, 380, 220, 2304, { cevir: true }],
   ['hisar', 90, 620, 220, 2304], ['bambu', -430, 510, 210, 2176, { cevir: true }], ['tek', 330, -120, 120, 1408],
   ['igne', -210, -190, 80, 1024], ['igne2', 740, 700, 62, 896, { kaynak: 'igne', cevir: true }], ['igne3', -760, 720, 70, 896, { kaynak: 'igne' }],
-  ['kaya', -760, -640, 75, 1024], ['kaya2', 330, 330, 66, 896, { kaynak: 'kaya', cevir: true }]
+  ['kaya', -760, -640, 75, 1024], ['kaya2', 330, 330, 66, 896, { kaynak: 'kaya', cevir: true }],
+  ['sehir', -60, 180, 290, 3200]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/cin/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
 const ADALAR = HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },

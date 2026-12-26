@@ -72,8 +72,8 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     // Sisli Kuleler: Santorini filosunun aynı kademeleri, kendi adlarıyla; vurulmadan saldırmaz
     const [kd1, kd2, kd3] = SANTORINI_FILO_AILE.kademeler;
     return [
-      [kd1, 'Sis Gözcüsü', -150, -400, 45], [kd1, 'Sis Gözcüsü', -330, -130, 50], [kd1, 'Sis Gözcüsü', -120, 60, 50],
-      [kd2, 'Sis Fırkateyni', 60, -180, 60], [kd2, 'Sis Fırkateyni', 140, 160, 60], [kd2, 'Sis Fırkateyni', -200, 330, 50],
+      [kd1, 'Sis Gözcüsü', -150, -400, 45], [kd1, 'Sis Gözcüsü', -330, -130, 50], [kd1, 'Sis Gözcüsü', 60, -40, 45],
+      [kd2, 'Sis Fırkateyni', 60, -180, 60], [kd2, 'Sis Fırkateyni', 260, 170, 40], [kd2, 'Sis Fırkateyni', -200, 420, 40],
       [kd3, 'Sis Kalyonu', 420, -300, 45], [kd3, 'Sis Kalyonu', 340, 600, 45]
     ].map(([kd, ad, x, z, r], j) => ({
       id: `cin_${j}`,
