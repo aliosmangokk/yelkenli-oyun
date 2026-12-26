@@ -1,6 +1,6 @@
 # Donmuş Kuzey — yeni nesil harita
 
-**Durum (2026-12-26):** 2. durak (kod `map2`) baştan üretildi. Eski 6 adanın yerleşim fikri ve ruhu (kar, çam, sıcak pencere ışığı) korundu; bütün resimler Flow'da yeniden yapıldı (Nano Banana 3, 4K; ana liman 21:9). Deneme: `?harita=map2`, tipi `&olay=tipi`, gece yarısı `&olay=geceyarisi`. Sıradaki aşama: kar ve ambiyans.
+**Durum (2026-12-26):** 2. durak (kod `map2`) baştan üretildi. Eski 6 adanın yerleşim fikri ve ruhu (kar, çam, sıcak pencere ışığı) korundu; bütün resimler Flow'da yeniden yapıldı (Nano Banana 3, 4K; ana liman 21:9). Deneme: `?harita=map2`, tipi `&olay=tipi`, gece yarısı `&olay=geceyarisi`.
 
 **Yön (kullanıcı):** "Her şeyden önce burası Kuzey." Fantastik değil; AAA his ve durup baktıran birkaç yer. Balina iskeleti balina/orka gibi olmalı, ejderha ya da dinozor gibi değil. Rün taşları düz ve ışıksız.
 
@@ -41,11 +41,13 @@ Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı he
 - Mini haritanın küçük resim belleği (`adaYukle.js`) 36 ada ile sınırlıydı; 39 adada mini harita boş kalıyordu. Sınır 64 oldu ve açık haritanın resmi silinmez.
 - Tipide sis beyaza döner: `KUZEY_HAVA.tipi`.
 
-## Kar (2026-12-26, seçim bekliyor)
-`client/src/render/kuzeyKar.js`: taneler tek `Points`, havadaki kar tülü tek ekran düzlemi; hareketin tamamı ekran kartında. Türler `KAR_TURLERI`: `sakin`, `ruzgar`, `lapa`, `canli` (üçü sırayla), tipide kendiliğinden `tipi`.
-- Şimdilik yalnız `?harita=map2&kar=sakin|ruzgar|lapa|canli|eski` ile açılır (`client/src/karOnizleme.js` seçim paneli). Parametresiz oyun eski karı kullanır. Seçimden sonra panel ve eski kar (`dunya.js` `karPoints`) kaldırılır.
+## Kar (2026-12-26)
+`client/src/render/kuzeyKar.js`, `dunya.js` içinden çağrılır. Taneler tek `Points`, havadaki kar tülü tek ekran düzlemi; hareketin tamamı ekran kartında.
+- Kullanıcı kararı: normalde **sakin**; haritada canlı boss varken (Fiyort Lordu veya gece yarısı Donmuş Amiral) **lapa lapa**. Tipi olayı ikisinden de önce gelir. Geçişler birkaç saniyede yumuşak. Ayarlar `KAR_TURLERI`.
+- Rüzgârlı ve sırayla değişen "yaşayan hava" seçilmedi; ayarları git geçmişinde (`d9ad2f5`).
+- Deneme: Dünya Haritası → Görevler → "Donmuş Filo + Boss" ve "Tipi" test düğmeleri (`?harita=map2`).
 - Dersler: kristal desenli tane küçükken nokta gibi durur, düzensiz yumuşak yumak doğal görünür. Öndeki flu tane düzgün daire olursa su damlası sanılır. Kamera dik izdüşümlü; derinlik boy, hız ve gemi gidince kayma payıyla verilir.
-- Chrome 1728×817 2×: dururken dört tür ve tipi 120-130 FPS (eski kar 126).
+- Chrome 1728×817 2×: sakin, lapa lapa ve tipi 120-130 FPS (eski kar 126).
 
 ## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
 Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). Sekiz yeni yamaç dosyaların açılmış boyunu yaklaşık %13 büyüttü; oyunda yeniden ölçülmedi. `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).

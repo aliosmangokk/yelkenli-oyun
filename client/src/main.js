@@ -43,7 +43,6 @@ import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, 
 import { dunyaKur, ADA_KIYI } from './render/dunya.js';
 import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
-import { kuzeyKarKur } from './render/kuzeyKar.js';
 import { bossKorKur } from './render/bossKor.js';
 import { tutulmaKur } from './render/tutulma.js';
 import { tutulmaMuzikKur } from './tutulmaMuzik.js';
@@ -274,9 +273,6 @@ const amazonAtmosfer = amazonAtmosferKur(S, {
   sesAyarAl: () => ses.ayarlar || { acik: ses.acik, ana: 0.92, ortam: 1 },
   baglamAl: () => ses.baglamAl?.()
 });
-// Yeni kar yağışı yalnız ?kar=... önizlemesinde açılır; seçim yapılana kadar oyunun karı eskisi gibidir
-const karOnizle = urlParams.get('kar');
-const kuzeyKar = karOnizle ? kuzeyKarKur(S) : null;
 const santoriniAtmosfer = santoriniAtmosferKur(S, { karaVarMi: (x, z) => karada(x, z, 2.5) });
 // Güneş Tutulması: Map 1 bossu denize inince gökyüzü kararır, şimşekte boss belirir, boss müziği çalar
 const tutulma = tutulmaKur({
@@ -6715,8 +6711,7 @@ function adim(dt) {
   fx.guncelle(dt * v41K, T, gorunurTest); isaret.halkaBatchGuncelle?.(); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
-  dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik, abisGorunurluk: 1 - abisOran, yeniKar: !!kuzeyKar && kuzeyKar.tur !== 'eski' });
-  kuzeyKar?.guncelle(dt, T, C, map2Mi && kuzeyKar.tur !== 'eski' ? 1 - abisOran : 0, tipiDaralt);
+  dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik, abisGorunurluk: 1 - abisOran, bossVar: map2Mi && dusmanlar.some(d => d.s.tip === 'boss' && d.s.hp > 0) });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1' || (aktifHaritaId === 'map3' && tutulma.aktif), yakinlik / UZAK, aktifHaritaId === 'map1');
   santoriniAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, map3Mi);
   ses.ruhAmbiyansGuncelle?.(ruhMu, dt, ruhGerilimOran);
@@ -7060,8 +7055,6 @@ window.oyun = {
     };
   }
 };
-
-if (kuzeyKar) import('./karOnizleme.js').then(m => m.karOnizlemeKur({ kuzeyKar, oyuncu, dusmanlar, ilk: karOnizle, tipiAyarla: (v) => { tipiAktif = v; } }));
 
 // Faz 1 Canlı 50-Gemi Stres & V4.2 ↔ V4.3 ↔ V4.4 A/B/C Denetim Paneli (yalnız ?stres veya ?denetim ile tembel yüklenir; normal oyunda 0 KB / 0 ms)
 if (_stresModu) {

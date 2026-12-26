@@ -1,4 +1,4 @@
-// Donmuş Kuzey — doğal kar yağışı. İki çizim: kar taneleri (tek Points) ve havadaki ince kar tülü (tek ekran düzlemi).
+// Donmuş Kuzey — doğal kar yağışı: normalde sakin, boss denizdeyken lapa lapa, tipide sert. İki çizim: kar taneleri (tek Points) ve havadaki ince kar tülü (tek ekran düzlemi).
 // Bütün hareket ekran kartında; işlemci karede yalnız birkaç sayı günceller. Oynanışa ve çarpışmaya dokunmaz.
 // Kamera dik izdüşümlü olduğu için derinlik üç şeyle verilir: tane boyu, düşüş hızı ve gemi gidince kayma payı.
 import * as THREE from 'three';
@@ -9,9 +9,8 @@ const EN_COK = 4200;
 // yogun: ekran boyu karesi başına tane · boy: tane çarpanı · iri: yakın (iri, flu) tanelerin payı
 // dusus: ekran boyu / sn · ruzgar: yana sürüklenme (ekran boyu / sn) · hamle: rüzgârın soluk alma payı
 // savrul: süzülme genişliği · iz: hızla uzama · tul: havadaki kar tülü · serit: tülün rüzgârla şeritlenmesi · sut: havanın sütlenmesi
-export const KAR_TURLERI = {
+const KAR_TURLERI = {
   sakin: { yogun: 620, boy: 1.0, iri: .55, dusus: .062, ruzgar: .012, hamle: .5, savrul: .017, iz: 0, tul: .10, serit: 0, sut: .012, tulHiz: 5 },
-  ruzgar: { yogun: 1150, boy: .84, iri: .45, dusus: .125, ruzgar: .17, hamle: .75, savrul: .021, iz: .55, tul: .30, serit: 1, sut: .02, tulHiz: 46 },
   lapa: { yogun: 1500, boy: 1.5, iri: .9, dusus: .094, ruzgar: .020, hamle: .5, savrul: .024, iz: 0, tul: .30, serit: .12, sut: .10, tulHiz: 7 },
   tipi: { yogun: 1750, boy: .95, iri: .8, dusus: .20, ruzgar: .46, hamle: .45, savrul: .026, iz: 1.2, tul: .52, serit: 1, sut: .10, tulHiz: 95 }
 };
@@ -137,29 +136,17 @@ void main(){
   const tul = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), tulMat); tul.frustumCulled = false; tul.renderOrder = 40;
   grup.add(tul, taneler);
 
-  const simdi = { ...KAR_TURLERI.sakin }, hedef = { ...simdi };
+  const simdi = { ...KAR_TURLERI.sakin };
   const sag = new THREE.Vector3(), yukari = new THREE.Vector3();
-  let tur = 'sakin', ilk = true, eskiX = 0, eskiY = 0, saat = 0;
+  let ilk = true, eskiX = 0, eskiY = 0;
   const u = mat.uniforms, v = tulMat.uniforms;
 
-  // Yaşayan hava: sakin → rüzgârlı → lapa lapa → sakin, yumuşak geçişli
-  const SIRA = ['sakin', 'ruzgar', 'sakin', 'lapa'], SURE = 38;
-  function hedefSec(tipi) {
-    if (tipi) { Object.assign(hedef, KAR_TURLERI.tipi); return; }
-    if (tur !== 'canli') { Object.assign(hedef, KAR_TURLERI[tur] || KAR_TURLERI.sakin); return; }
-    const k = saat / SURE, i = Math.floor(k), f = THREE.MathUtils.smoothstep(k - i, .55, 1);
-    const p = KAR_TURLERI[SIRA[i % 4]], s = KAR_TURLERI[SIRA[(i + 1) % 4]];
-    for (const ad of ALANLAR) hedef[ad] = p[ad] + (s[ad] - p[ad]) * f;
-  }
-
   return {
-    get tur() { return tur; },
-    turSec(ad) { if (ad !== tur) { tur = ad; saat = 0; } },
-    guncelle(dt, t, C, gorunur, tipi) {
+    guncelle(dt, t, C, gorunur, ortam) {
       grup.visible = gorunur > .02;
       if (!grup.visible) { ilk = true; return; }
-      saat += dt; hedefSec(tipi);
-      const yum = ilk ? 1 : 1 - Math.exp(-dt * 1.1);
+      const hedef = ortam?.tipiAktif ? KAR_TURLERI.tipi : ortam?.bossVar ? KAR_TURLERI.lapa : KAR_TURLERI.sakin;
+      const yum = ilk ? 1 : 1 - Math.exp(-dt * .9); // birkaç saniyede yumuşak geçiş
       for (const ad of ALANLAR) simdi[ad] += (hedef[ad] - simdi[ad]) * yum;
 
       const boyM = (C.top - C.bottom) / C.zoom, en = (C.right - C.left) / (C.top - C.bottom);
