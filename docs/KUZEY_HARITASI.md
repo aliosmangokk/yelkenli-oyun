@@ -18,6 +18,13 @@
 
 Haritanın ortasında `pazar` durur (kullanıcı isteği: derine inen yamacı herkes görsün); buza sıkışmış filo (`donanma`) hemen batısında, bazalt kemer (`kemer`) güneybatıda. Pazarın önü (güney) ve doğusu bilerek açık: Donmuş Filo gece yarısı `donmusFilo` noktasından çıkar (`shared/haritalar.js`; sunucu, istemci ve Buzul Çemberi aynı noktayı okur).
 
+## Geniş ana liman (2026-12-27)
+Kullanıcı seçimi **B**: `liman` 360 m yerine **457 m**, evler aynı boyda, derinlik aynı (ada boydan boya uzadı). Hisar, saat kulesi, tersane, demirhane, fener korundu; ortaya evler, çamlı tepe, ateşli meydan ve iskele eklendi.
+- Genişletme yöntemi: ada koydan ikiye ayrılır, aradaki boşluk düz bantla doldurulmuş taslak Flow'a verilir ("fill the middle, keep both sides").
+- Buzdağına yaklaşmasın diye merkez batıya kaydı (`-40, -610`); başlangıç ve güvenli su `-30, -500`.
+- Pişirme 5376 px: metre başına netlik eskisiyle aynı. Liman ekranı oranı `968 / 336` (`pisir.js` `limanSahnesi` ile `limanPanel.js` birlikte değişir).
+- `main.js`: "adaya tıklayınca liman açılır" yarıçapı 130 ile sınırlı; ada büyüyünce açık suya tıklamak limanı açmasın.
+
 ## Üretim sırası
 1. Flow'da ada resmi, sonra aynı resimden siyah-beyaz kara maskesi. Kar ile buz renkten ayrılmadığı için kara **hiçbir yerde renkten bulunmaz**. 21:9 liman maskesi 16:9'a tamamlanmış kopyadan alınır.
 2. `denetim/kuzeyHazirla.py`: denizi tek tona (`rgb(27,67,87)`) düzler, kareye tamamlar.

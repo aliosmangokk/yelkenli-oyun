@@ -6094,7 +6094,7 @@ function adim(dt) {
   } else if (limanGirisKilidi && !baskaPanelAcik && hedef) {
     // Liman sularındayken oyuncu doğrudan ana liman adasına doğru tıklayıp yanaşmak isterse de aç
     const ada0 = ADALAR[LIMAN.ada ?? 0];
-    if (ada0 && Math.hypot(hedef.x - ada0[0], hedef.z - ada0[1]) < ada0[2] * 0.92) {
+    if (ada0 && Math.hypot(hedef.x - ada0[0], hedef.z - ada0[1]) < Math.min(ada0[2], 130) * 0.92) {
       if (!kanunsuzLimanEngelMi()) {
         hedef = null;
         oyuncu.v = 0;
