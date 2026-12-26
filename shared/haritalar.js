@@ -145,7 +145,7 @@ export const HARITALAR = {
     tipiDestek: false,
     auroraDestek: false,
     adalar: [
-      [-278, -623, 112], // 0: Santorini Hilal Kaldera & Ana Liman (380m)
+      [-278, -623, 112], // 0: Santorini Hilal Kaldera & Ana Liman (476m)
       [ 203, -690,  52], // 1: İkiz Dev Yel Değirmeni Adacığı (155m)
       [ 608, -458,  90], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (300m)
       [-713, -315,  52], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (155m)
@@ -157,7 +157,7 @@ export const HARITALAR = {
       [ 105,  675,  52]  // 9: Antik Mermer Pharos Ateş Kulesi & Gözcü Adacığı (8K · 155m)
     ],
     adaGorsel: [
-      { url: '/atolye_haritalar/map3/santorini_01_ana_liman.webp',      genislik: 380, en: 4096, boy: 1800, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_01_ana_liman_genis.webp', genislik: 476, en: 5120, boy: 1956, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_06_ikiz_degirmen.webp',  genislik: 155, en: 3072, boy: 1793, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_03_zeytin_koyu.webp',    genislik: 300, en: 4096, boy: 1662, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_04_dev_degirmen.webp',   genislik: 155, en: 3072, boy: 1740, ayna: true, santorini: true },

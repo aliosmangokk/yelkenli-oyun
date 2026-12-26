@@ -11,3 +11,4 @@
 - Liman başlangıç `(5, -255)`, güvenli `(5, -250) r: 72`, `limanKoruma: true`, `doygunluk: 1.12`, `buzGecidi: null`.
 - Durum: `map3` artık oyunun başlangıç haritası **Santorini**'dir (bkz. 10); bu paketteki Demir Taç bilgileri eski tasarımdır, sayıları `shared/haritalar.js`'ten doğrula.
 - Ada maskesi: `shared/adaMaskeleri.js` `HAM_MASKELER`.
+- **Santorini ana limanı (2026-12-27):** geniş hâli `santorini_01_ana_liman_genis.webp` (476 m, 5120×1956; ev boyu eskisiyle aynı). Kaynak `kaynak/santorini_01_ana_liman_genis_4K.jpg`, maske `shared/adaMaskeleriMap3.js` 0. kayıt. Eski dar resim yalnız eski önizleme sahnelerinde kullanılır. Resmin 5120 px yüklenmesi için `adaYukle.js` sınırı 5120'dir.
