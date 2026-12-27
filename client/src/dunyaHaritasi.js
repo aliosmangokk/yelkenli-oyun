@@ -1,5 +1,6 @@
-// [M] Büyük Dünya Haritası (AAA Korsan Parşömen Atlası · Stil C V2 Minimal), İlk Giriş Hikâye Penceresi & Tipi/Aurora Kontrolcüsü
+// [M] Büyük Dünya Haritası (15 deniz tek parça, 5×3 bitişik kare), İlk Giriş Hikâye Penceresi & Tipi/Aurora Kontrolcüsü
 import { HARITALAR, HARITA_PARCALARI } from '../../shared/haritalar.js';
+import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
@@ -10,114 +11,113 @@ import { paraMetinHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
 const ATLAS_SVG_IKON = {
   gemi: `<svg viewBox="0 0 24 24"><path d="M12 3v12M12 4l6 8h-6M12 6l-5 6h5M4 16h16l-2 4H6l-2-4z"/></svg>`,
-  capa: `<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M8 10h8M5 14c0 4 3 6 7 6s7-2 7-6"/></svg>`,
   kilit: `<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`
 };
 
-// 7 Ana Durak + Gizli Gece Boyutu (Stil C V2 Minimal parşömen koordinatları)
+// 15 harita (5×3, Türkiye merkezli) + Gizli Gece Boyutu. Karelerin sırası HARITA_DUZENI'dedir.
 const ATLAS_DURAKLAR = [
   {
-    id: 'map3', roma: 'I. Durak', kisa: 'I', ad: 'Adalar Denizi · Santorini', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
-    hazir: true, x: 20.5, y: 63.5,
+    id: 'map3', roma: '3. Harita', no: 3, kisa: 'Santorini', ad: 'Adalar Denizi · Santorini', alt: 'Beyaz Kaldera & Zümrüt Boğazlar',
+    hazir: true,
     liman: 'Santorini Limanı', filo: 'Santorini Beyaz Filosu',
     boss: 'Amaterasu',
     hikaye: 'Kireçtaşı falezleri, mavi kubbeli kasabalar ve yel değirmenlerinin çevrelediği Adalar Denizi. Yolculuğun başladığı güvenli başlangıç limanı.'
   },
   {
-    id: 'map2', roma: 'II. Durak', kisa: 'II', ad: 'Donmuş Kuzey', alt: 'Buz Tacı\'nın Fiyortları',
-    hazir: true, x: 37.5, y: 25.5,
+    id: 'map2', roma: '8. Harita', no: 8, kisa: 'Donmuş Kuzey', ad: 'Donmuş Kuzey', alt: 'Buz Tacı\'nın Fiyortları',
+    hazir: true,
     liman: 'Buzul Kraliyet Tersanesi', filo: 'Kuzey Buzul Devriyesi',
     boss: 'TSİ 00:00 Donmuş Filo · MORS',
     hikaye: 'Tipi fırtınaları ve kuzey ışıkları altında buzullara gömülü fiyortlar. Gece yarısı saat kulesi çaldığında Donmuş Filo ve MORS uyanır.'
   },
   {
-    id: 'map1', roma: 'III. Durak', kisa: 'III', ad: 'Unutulmuşların Adası', alt: 'Yağmur Ormanları & Rakip Kaleler',
-    hazir: true, x: 44, y: 75,
+    id: 'map1', roma: '11. Harita', no: 11, kisa: 'Amazon', ad: 'Amazon', alt: 'Yağmur Ormanları & Rakip Kaleler',
+    hazir: true,
     liman: 'Başkent Tersanesi', filo: 'Kara Lotus & Kızılbaşlar',
     boss: 'Aile Sancak Gemileri',
     hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında batan imparatorluğun eski başkenti. Boş kalan taht için iki kadim korsan hanedanı bitmeyen bir savaş veriyor.'
   },
   {
-    id: 'cam', roma: 'IV. Durak', kisa: 'IV', ad: 'Niflheim Fiyordu', alt: 'Sisli Kuzey Diyarı & Zümrüt Lagün',
-    hazir: true, x: 73.8, y: 27.0,
+    id: 'cam', roma: '9. Harita', no: 9, kisa: 'Niflheim', ad: 'Niflheim Fiyordu', alt: 'Sisli Kuzey Diyarı & Zümrüt Lagün',
+    hazir: true,
     liman: 'Niflheim Limanı', filo: 'Sis Kurtları',
     boss: 'Henüz uyanmadı',
     hikaye: 'Sisli, soğuk kuzey diyarı. Koyu petrol sularda çamlı sarp adalar, şelaleler ve zümrüt bir lagün.'
   },
   {
-    id: 'baharat', roma: 'V. Durak', kisa: 'V', ad: 'Baharat Denizi', alt: 'Altın Saat & Hürmüz Boğazı',
-    hazir: true, x: 57.0, y: 43.0,
+    id: 'baharat', roma: '4. Harita', no: 4, kisa: 'Baharat Denizi', ad: 'Baharat Denizi', alt: 'Altın Saat & Hürmüz Boğazı',
+    hazir: true,
     liman: 'Baharat Limanı', filo: 'Altın Mevsim Kervanı',
     boss: '—',
     hikaye: 'Akşam güneşinde baharat yolu: kervan limanı, fenerin çevresindeki açık sular, Hürmüz\'ün dar boğazı ve dibi görünen batık şehir.'
   },
   {
-    id: 'karayip', roma: 'VI. Durak', kisa: 'VI', ad: 'Fırtına Kıyısı', alt: 'Dinen Fırtına & Resif Labirenti',
-    hazir: true, x: 79.5, y: 56.0,
+    id: 'karayip', roma: '1. Harita', no: 1, kisa: 'Karayip', ad: 'Karayip', alt: 'Dinen Fırtına & Resif Labirenti',
+    hazir: true,
     liman: 'Korsan Limanı', filo: 'Kara Fener Kardeşliği',
     boss: '—',
     hikaye: 'Fırtına yeni dindi: ıslak taşta güneş, açıkta gezen bulut gölgeleri. Harap kalenin boğazı, batık gemi mezarlığı, mercan labirenti ve mavi delik.'
   },
   {
-    id: 'cin', roma: 'VII. Durak', kisa: 'VII', ad: 'Penglai Adaları', alt: 'Sabah Sisi & Kule Boğazı',
-    hazir: true, x: 84.0, y: 21.0,
-    liman: 'Penglai Limanı', filo: 'Yeşim Nöbet Donanması',
+    id: 'cin', roma: '5. Harita', no: 5, kisa: 'Doğu Çin', ad: 'Doğu Çin', alt: 'Sabah Sisi & Kule Boğazı',
+    hazir: true,
+    liman: 'Doğu Çin Limanı', filo: 'Yeşim Nöbet Donanması',
     boss: '—',
     hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koyda tersaneli liman, kulelerin arasından kıvrılan Kule Boğazı ve ortada renkli çatılı büyük şehir.'
   },
   {
-    id: 'endulus', roma: 'VIII. Durak', kisa: 'VIII', ad: 'Endülüs Kıyıları', alt: 'Altın Kule & Köprülü Boğaz',
-    hazir: true, x: 8.5, y: 44.0,
-    liman: 'Endülüs Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'endulus', roma: '2. Harita', no: 2, kisa: 'Endülüs', ad: 'Endülüs Kıyıları', alt: 'Altın Kule & Köprülü Boğaz',
+    hazir: true,
+    liman: 'Endülüs Limanı', filo: 'Herkül Sütunları',
     boss: '—',
     hikaye: 'Akdeniz\'in altın çağı. Mağara tersaneli başkent limanı, Altın Kule\'nin beklediği kanal şehri, altından gemi geçen köprülü boğaz, bilginlerin yıldız evi; çevrede lavanta tepeleri, portakal bahçeleri, badem çiçekleri ve hurma vahası.'
   },
   {
-    id: 'avustralya', roma: 'XV. Durak', kisa: 'XV', ad: 'Avustralya · Kızıl Mercan', alt: 'Kızıl Yarık & Büyük Mercan Bahçesi',
-    hazir: true, x: 86.0, y: 78.0,
-    liman: 'Kızıl Yarık Limanı', filo: 'Güney Keşif Filosu',
+    id: 'avustralya', roma: '15. Harita', no: 15, kisa: 'Avustralya', ad: 'Avustralya · Kızıl Mercan', alt: 'Kızıl Yarık & Büyük Mercan Bahçesi',
+    hazir: true,
+    liman: 'Kızıl Yarık Limanı', filo: 'Güneyin Dişleri',
     boss: '—',
     hikaye: 'Dünyanın öbür ucunda keskin güney güneşi. Alev-kızıl uçurumların böldüğü Kızıl Yarık Limanı, altından gemi geçen doğal kızıl taş kemer, kristal Büyük Mercan Bahçesi, beyaz silika kum girdabı, pembe tuz gölü ve 1629 Hollanda enkazı.'
   },
   {
-    id: 'misir', roma: 'XIII. Harita', kisa: 'XIII', ad: 'Mısır · Altın Delta', alt: 'Sütunlu Kanal & Batık Piramit',
-    hazir: true, x: 50.0, y: 78.0,
-    liman: 'Sütunlu Kanal Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'misir', roma: '13. Harita', no: 13, kisa: 'Mısır', ad: 'Mısır · Altın Delta', alt: 'Sütunlu Kanal & Batık Piramit',
+    hazir: true,
+    liman: 'Sütunlu Kanal Limanı', filo: 'Apofis Filosu',
     boss: '—',
     hikaye: 'Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor. Denizin ortasında yarısı suya batmış bir piramit var; basamakları aşağıda, karanlıkta kayboluyor.'
   },
   {
-    id: 'japonya', roma: 'VI. Harita', kisa: 'VI', ad: 'Japonya · Kiraz Denizi', alt: 'Su Hisarı & Beş Kemer Boğazı',
-    hazir: true, x: 91.5, y: 29.0,
-    liman: 'Su Hisarı Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'japonya', roma: '6. Harita', no: 6, kisa: 'Japonya', ad: 'Japonya · Kiraz Denizi', alt: 'Su Hisarı & Beş Kemer Boğazı',
+    hazir: true,
+    liman: 'Su Hisarı Limanı', filo: 'Dokuz Kuyruk Klanı',
     boss: '—',
     hikaye: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
   },
   {
-    id: 'afrika', roma: 'XII. Harita', kisa: 'XII', ad: 'Batı Afrika · Baobab Kıyısı', alt: 'Nehir Ağzı Limanı & Altın Pazarı',
-    hazir: true, x: 32.0, y: 78.0,
-    liman: 'Nehir Ağzı Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'afrika', roma: '12. Harita', no: 12, kisa: 'Batı Afrika', ad: 'Batı Afrika · Baobab Kıyısı', alt: 'Nehir Ağzı Limanı & Altın Pazarı',
+    hazir: true,
+    liman: 'Nehir Ağzı Limanı', filo: 'Anansi Kardeşliği',
     boss: '—',
     hikaye: 'Toprak kızıl, ağaçlar ihtiyar, uzaktan davul geliyor; burası senden çok önce de zengindi. Yukarıdan bakınca bir ada dev bir ağaca benziyor; dalları gelgitin suyla çizdiği kanallar.'
   },
   {
-    id: 'sibirya', roma: 'VII. Harita', kisa: 'VII', ad: 'Sibirya · Buz Kapısı Denizi', alt: 'Mamut Kıyısı & Uyuyan Yanardağ',
-    hazir: true, x: 68.0, y: 22.0,
-    liman: 'Buz Kapısı Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'sibirya', roma: '7. Harita', no: 7, kisa: 'Sibirya', ad: 'Sibirya · Buz Kapısı Denizi', alt: 'Mamut Kıyısı & Uyuyan Yanardağ',
+    hazir: true,
+    liman: 'Buz Kapısı Limanı', filo: 'Mamut Dişi Tayfası',
     boss: '—',
     hikaye: 'Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun. Eriyen kıyıdan dev dişler çıkıyor; daha içeride ormanın ortasında kusursuz yuvarlak, kapkara bir çukur var.'
   },
   {
-    id: 'kanada', roma: 'X. Harita', kisa: 'X', ad: 'Kanada · Akçaağaç Kıyısı', alt: 'Çağlayan Limanı & Kızıl Orman',
-    hazir: true, x: 14.0, y: 22.0,
-    liman: 'Çağlayan Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'kanada', roma: '10. Harita', no: 10, kisa: 'Kanada', ad: 'Kanada · Akçaağaç Kıyısı', alt: 'Çağlayan Limanı & Kızıl Orman',
+    hazir: true,
+    liman: 'Çağlayan Limanı', filo: 'Lanetli Kürkçüler',
     boss: '—',
     hikaye: 'Soğuk temiz hava, yaprak hışırtısı ve uzakta bir sobanın dumanı: uzun yoldan eve dönmek gibi. Orman kıpkızıl yanıyor; ama tepelerin en üstüne gece ilk kar düşmüş.'
   },
   {
-    id: 'muson', roma: 'XIV. Harita', kisa: 'XIV', ad: 'Muson Adaları', alt: 'Yüzen Pazar & Yaşayan Köprü',
-    hazir: true, x: 68.0, y: 78.0,
-    liman: 'Yüzen Pazar Limanı', filo: 'Santorini Beyaz Filosu',
+    id: 'muson', roma: '14. Harita', no: 14, kisa: 'Muson Adaları', ad: 'Muson Adaları', alt: 'Yüzen Pazar & Yaşayan Köprü',
+    hazir: true,
+    liman: 'Yüzen Pazar Limanı', filo: 'Muson Kaplanları',
     boss: '—',
     hikaye: 'Hava ıslak ve çiçek kokuyor; yağmur az önce dindi, her kayadan ince bir su iniyor. İki kayanın arasında bir köprü var; ama kimse yapmamış, ağaç kökleri kendi örmüş.'
   }
@@ -130,24 +130,6 @@ const ATLAS_RUH = {
   boss: 'Abis Hükümdarı (Ruh Kristali)',
   hikaye: 'Haritanın normal rotalarının ötesindeki yakamozsuz çivit boyut. Denizin dibindeki uçurumdan uyanan Saf Ruh gemilerinin diyarı.'
 };
-
-// Kraken'in ve adaların etrafından doğal yay çizen deniz rotaları (V2 Minimal)
-const ATLAS_YAYLAR = [
-  ['map3', 'map2', 24.0, 40.5],
-  ['map2', 'map1', 46.5, 52.0],
-  ['map1', 'cam', 62.0, 52.0],
-  ['cam', 'baharat', 69.0, 41.0],
-  ['baharat', 'karayip', 67.0, 55.0],
-  ['karayip', 'cin', 87.0, 38.0],
-  ['map3', 'endulus', 10.0, 56.0],
-  ['karayip', 'avustralya', 85.0, 68.0],
-  ['map1', 'misir', 47.5, 79.0],
-  ['cin', 'japonya', 88.5, 22.0],
-  ['endulus', 'afrika', 15.0, 66.0],
-  ['cam', 'sibirya', 71.0, 20.0],
-  ['map2', 'kanada', 22.0, 22.0],
-  ['misir', 'muson', 59.0, 81.0]
-];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
   // ---- 1) Tipi & Kuzey Işıkları (Aurora) Atmosferik Ekran Katmanları (GPU-only, 0 layout maliyet!) ----
@@ -183,10 +165,10 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
   }
 
   let atlasAcik = false;
+  let kenarMod = null; // sınırdan açıldıysa { komsular: [{ id, dx, dz }], git }
   let hikayeAcik = false;
   let aktifSekme = 'atlas'; // 'atlas' | 'gorevler'
   let seciliId = 'map3';
-  let hoverId = null;
   let sonKuzeyDurum = { tipiAktif: false, auroraAktif: false, buzTaciSahip: '' };
   let sayacTimer = 0;
 
@@ -212,13 +194,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     }
   }
 
-  function rotaVurguGuncelle() {
-    const odak = hoverId || seciliId;
-    const yollar = atlasModal.querySelectorAll('.atlas-p-rota');
-    ATLAS_YAYLAR.forEach(([aId, bId], idx) => {
-      if (yollar[idx]) yollar[idx].classList.toggle('vurgulu', odak === aId || odak === bId);
-    });
-  }
+  // 15 harita yalnız kenarlardan gezilir; [M]'den ancak düzenin dışındaki Ruh Ağacı Koyu'na gidilir, oradan Santorini'ye dönülür
+  const gidilirMi = (hedefId, aktifId) => kenarMod ? kenarMod.komsular.some(k => k.id === hedefId)
+    : hedefId === 'ruh' || (aktifId === 'ruh' && hedefId === 'map3');
 
   function haritayaGit(hedefId) {
     const aktifId = aktifHaritaAl();
@@ -230,9 +208,11 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       kuzeyAcik,
       zorlaAcik: !!testKuzeyAcik
     });
-    if (!giris.acik) return;
+    if (!giris.acik || !gidilirMi(hedefId, aktifId)) return;
+    const git = kenarMod ? kenarMod.git : onHaritaSec;
+    atlasModal.classList.toggle('sonerek', !!kenarMod); // kenardan geçişte panel kararan ekranın içinde erir
     kapat();
-    if (hedefId !== aktifId) onHaritaSec?.(hedefId);
+    if (hedefId !== aktifId) git?.(hedefId);
   }
 
   function atlasCiz() {
@@ -285,9 +265,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     // Bulunulan haritanın görevleri en üstte, diğerleri durak sırasıyla
     const gorevBloklar = [
       ...(HARITA_GOREVLERI[aktifId] ? [[aktifId, `⚓ ${HARITALAR[aktifId].ad.toLocaleUpperCase('tr-TR')} GÖREVLERİ`, profil.haritaGorevleri(aktifId), 'Görevler menüsünden']] : []),
-      ['map3', '☀️ ADALAR DENİZİ · SANTORİNİ GÖREVLERİ (1. DURAK · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
-      ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
-      ['map1', '🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],
+      ['map3', '☀️ ADALAR DENİZİ · SANTORİNİ GÖREVLERİ (3. HARİTA · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
+      ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (8. HARİTA · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
+      ['map1', '🌧️ AMAZON GÖREVLERİ (11. HARİTA · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],
       ['ruh', '🔮 RUH AĞACI KOYU GÖREVLERİ (GİZLİ GECE BOYUTU)', v.ruhGorevler, '']
     ].sort((a, b) => (b[0] === aktifId) - (a[0] === aktifId))
       .map(([, baslik, liste, kimden]) => `
@@ -295,40 +275,35 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
               <div class="atlas-gorev-liste" style="margin-bottom:14px">${gorevSatirYap(liste, kimden)}</div>`).join('');
 
     const durakById = Object.fromEntries(ATLAS_DURAKLAR.map(d => [d.id, d]));
-    const odak = hoverId || seciliId;
-    const yollarSvg = ATLAS_YAYLAR.map(([aId, bId, cx, cy]) => {
-      const a = durakById[aId], b = durakById[bId];
-      const vurgulu = odak === aId || odak === bId;
-      return `<path d="M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}" class="atlas-p-rota${b.hazir ? '' : ' yakinda'}${vurgulu ? ' vurgulu' : ''}" />`;
-    }).join('');
-
-    const halkalarHtml = ATLAS_DURAKLAR.filter(d => !d.hazir).map(d =>
-      `<div class="atlas-p-halka" style="left:${d.x}%;top:${d.y}%"></div>`
-    ).join('');
-
     const seviye = profil.veri.seviye || 1;
     const girisDurum = id => haritaGirisKontrol(id, { seviye, kuzeyAcik, zorlaAcik: !!testKuzeyAcik });
 
-    const pinlerHtml = ATLAS_DURAKLAR.map(d => {
-      const aktif = d.id === aktifId;
-      const secili = d.id === seciliId;
-      const g = d.hazir ? girisDurum(d.id) : { acik: false, kisa: 'Yakında' };
-      const kilitli = !d.hazir || !g.acik;
-      const ikon = aktif ? ATLAS_SVG_IKON.gemi : kilitli ? ATLAS_SVG_IKON.kilit : ATLAS_SVG_IKON.capa;
-      const altDurum = aktif ? 'Bulunduğun Liman'
-        : !d.hazir ? 'Yakında'
-        : (d.id === 'map2' && !kuzeyAcik) ? `${toplananSay}/${HARITA_PARCALARI.length} Parça`
-        : !g.acik ? `🔒 ${g.kisa}`
-        : 'Açık Deniz';
-      return `<button type="button" class="atlas-p-durak${aktif ? ' aktif' : ''}${secili ? ' secili' : ''}${kilitli ? ' yakinda' : ''}" style="left:${d.x}%;top:${d.y}%" data-durak-sec="${d.id}">
-        <span class="atlas-p-nokta">${ikon}</span>
-        <span class="atlas-p-yazi">
-          <span class="roma">${d.roma}</span>
-          <span class="ad">${d.ad}</span>
-          <span class="durum">${altDurum}</span>
-        </span>
+    const karelerHtml = HARITA_DUZENI.flat().map(id => {
+      const d = durakById[id];
+      const aktif = id === aktifId;
+      const g = d.hazir ? girisDurum(id) : { acik: false, kisa: 'Yakında' };
+      const altDurum = g.acik ? ''
+        : (id === 'map2' && !kuzeyAcik) ? `${toplananSay}/${HARITA_PARCALARI.length} Parça`
+        : g.kisa;
+      return `<button type="button" class="atlas-k${aktif ? ' aktif' : ''}${id === seciliId ? ' secili' : ''}${g.acik ? '' : ' kilitli'}${kenarMod?.komsular.some(k => k.id === id) ? ' komsu' : ''}" data-durak-sec="${id}" title="${d.ad}">
+        <span class="atlas-k-ad"><b>${d.no}</b>${d.kisa}</span>
+        ${aktif ? `<span class="atlas-k-gemi">${ATLAS_SVG_IKON.gemi}</span>` : ''}
+        ${!aktif && altDurum ? `<span class="atlas-k-durum">${ATLAS_SVG_IKON.kilit}${altDurum}</span>` : ''}
       </button>`;
     }).join('');
+
+    // Sınırdan açılınca bulunulan kareden gidilebilen komşulara akan oklar (kare 416×386 birim)
+    let oklarHtml = '';
+    if (kenarMod) {
+      const r = HARITA_DUZENI.findIndex(s => s.includes(aktifId)), x = (HARITA_DUZENI[r].indexOf(aktifId) + .5) * 416, y = (r + .5) * 386;
+      oklarHtml = `<svg class="atlas-k-ok" viewBox="0 0 2080 1158" preserveAspectRatio="none">${kenarMod.komsular.map(({ dx, dz }) => {
+        const a = [x + dx * 118, y + (dz > 0 ? 178 : dz * 70)], b = [x + dx * 312, y + (dz > 0 ? 318 : dz * 212)], // dikey oklar ada adlarına binmez
+          o = [(a[0] + b[0]) / 2 - dz * 30, (a[1] + b[1]) / 2 - Math.abs(dx) * 30];
+        const l = Math.hypot(b[0] - o[0], b[1] - o[1]), ux = (b[0] - o[0]) / l, uy = (b[1] - o[1]) / l;
+        const yol = `M${a}Q${o} ${b}`, uc = `M${b[0] - ux * 34 - uy * 25} ${b[1] - uy * 34 + ux * 25}L${b}L${b[0] - ux * 34 + uy * 25} ${b[1] - uy * 34 - ux * 25}`;
+        return `<path class="hale" d="${yol}${uc}"/><path class="yol" d="${yol}"/><path class="uc" d="${uc}"/>`;
+      }).join('')}</svg>`;
+    }
 
     const ruhGiris = girisDurum('ruh');
     const sec = seciliId === 'ruh' ? ATLAS_RUH : (durakById[seciliId] || ATLAS_DURAKLAR[0]);
@@ -337,7 +312,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     const secSuAn = sec.id === aktifId;
     const hapCls = !sec.hazir || secKilit ? 'yakinda' : 'hazir';
     const hapTxt = secSuAn ? 'BURADASIN' : !sec.hazir ? 'YAKINDA' : secKilit ? 'KİLİTLİ' : 'HAZIR';
-    const btnPasif = !sec.hazir || secKilit || secSuAn;
+    const secGidilir = gidilirMi(sec.id, aktifId);
+    const secKomsu = haritaKomsulari(aktifId).find(k => k.id === sec.id);
+    const btnPasif = !sec.hazir || secKilit || secSuAn || !secGidilir;
     const btnTxt = secSuAn
       ? `⚓ ŞU AN BU SULARDA YELKEN AÇIYORSUN`
       : !sec.hazir
@@ -346,19 +323,20 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       ? `🔒 ÖNCE ${HARITA_PARCALARI.length} HARİTA PARÇASINI TOPLA (${toplananSay}/${HARITA_PARCALARI.length})`
       : secKilit
       ? `🔒 ${secGiris.sebep.toLocaleUpperCase('tr-TR')}`
-      : `YELKEN AÇ · ${sec.ad.toLocaleUpperCase('tr-TR')}`;
-
-    const miniSerit = [...ATLAS_DURAKLAR, ATLAS_RUH].map(x => {
-      const kilit = !x.hazir || !girisDurum(x.id).acik;
-      return `<button type="button" class="atlas-lb-mini${x.id === sec.id ? ' aktif' : ''}${kilit ? ' yakinda' : ''}" data-durak-sec="${x.id}" title="${x.ad}">${x.kisa}</button>`;
-    }).join('');
+      : secGidilir
+      ? `YELKEN AÇ · ${sec.ad.toLocaleUpperCase('tr-TR')}`
+      : secKomsu
+      ? `🧭 ${secKomsu.dx ? (secKomsu.dx > 0 ? 'DOĞU' : 'BATI') : secKomsu.dz > 0 ? 'GÜNEY' : 'KUZEY'} KENARINDAN GEÇİLİR`
+      : aktifId === 'ruh'
+      ? '🧭 ÖNCE SANTORİNİ\'YE DÖN'
+      : '🧭 KOMŞU DEĞİL · DENİZ DENİZ GİDİLİR';
 
     atlasModal.innerHTML = `
       <div class="kuzey-cerceve atlas-genis">
         <div class="kuzey-ust">
           <div>
             <div class="kuzey-eyebrow">BATIK İMPARATORLUK · DENİZCİ ATLASI [M]</div>
-            <h2>Büyük Dünya Haritası &amp; Seyir Defteri</h2>
+            <h2>${kenarMod ? `Rota: ${durakById[kenarMod.komsular[0].id].kisa}` : 'Büyük Dünya Haritası &amp; Seyir Defteri'}</h2>
           </div>
           <div class="kuzey-ust-sag">
             <button type="button" class="ylk-filtre-btn${aktifSekme === 'atlas' ? ' aktif' : ''}" data-atlas-sekme="atlas">🧭 Dünya Haritası</button>
@@ -370,18 +348,8 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         ${aktifSekme === 'atlas' ? `
           <div class="atlas-p-govde">
             <div class="atlas-p-cerceve">
-              <div class="atlas-p-tuval">
-                <img src="/atlas/stil_c_7harita_v2.jpg" alt="Batık İmparatorluk Korsan Parşömen Haritası" draggable="false" />
-                ${halkalarHtml}
-                <svg class="atlas-p-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${yollarSvg}</svg>
-                ${pinlerHtml}
-                <button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}${!ruhGiris.acik ? ' yakinda' : ''}" data-durak-sec="ruh">
-                  <span class="atlas-p-ruh-ik">${ruhGiris.acik ? '✦' : '🔒'}</span>
-                  <span>Ruh Ağacı Koyu${!ruhGiris.acik ? ` (${ruhGiris.kisa})` : ''}</span>
-                </button>
-                <div class="atlas-p-fener"></div>
-                <div class="atlas-p-vinyet"></div>
-              </div>
+              <img class="atlas-k-deniz" src="/atlas/deniz15.webp" alt="15 denizin haritası" draggable="false" />
+              <div class="atlas-k-izgara${kenarMod ? ' kenar' : ''}">${karelerHtml}${oklarHtml}</div>
             </div>
 
             <aside class="atlas-lb">
@@ -415,7 +383,10 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                   ${sonKuzeyDurum.buzTaciSahip ? `<small>👑 Buz Hükümdarı: ${sonKuzeyDurum.buzTaciSahip}</small>` : ''}
                 </div>
 
-                <div class="atlas-lb-serit">${miniSerit}</div>
+                ${kenarMod ? '' : `<button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}" data-durak-sec="ruh">
+                  <span class="atlas-p-ruh-ik">${ruhGiris.acik ? '✦' : '🔒'}</span>
+                  <span>Ruh Ağacı Koyu${!ruhGiris.acik ? ` (${ruhGiris.kisa})` : ''}</span>
+                </button>`}
               </div>
 
               <div class="atlas-lb-alt-aks">
@@ -444,12 +415,11 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     });
     atlasModal.querySelectorAll('[data-durak-sec]').forEach(b => {
       b.addEventListener('click', () => {
+        if (kenarMod?.komsular.some(k => k.id === b.dataset.durakSec)) return haritayaGit(b.dataset.durakSec);
         seciliId = b.dataset.durakSec;
         atlasCiz();
       });
       b.addEventListener('dblclick', () => haritayaGit(b.dataset.durakSec));
-      b.addEventListener('mouseenter', () => { hoverId = b.dataset.durakSec; rotaVurguGuncelle(); });
-      b.addEventListener('mouseleave', () => { hoverId = null; rotaVurguGuncelle(); });
     });
     atlasModal.querySelector('[data-harita-git]')?.addEventListener('click', e => {
       haritayaGit(e.currentTarget.dataset.haritaGit);
@@ -479,7 +449,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       <div class="kuzey-cerceve hikaye">
         <div class="kuzey-ust">
           <div>
-            <div class="kuzey-eyebrow">❄️ 2. DURAK · KEŞFEDİLDİ</div>
+            <div class="kuzey-eyebrow">❄️ 8. HARİTA · KEŞFEDİLDİ</div>
             <h2>${h.baslik}</h2>
           </div>
           <button type="button" class="kuzey-kapat" data-hikaye-kapat>✕</button>
@@ -512,10 +482,19 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     hikayeModal.classList.add('acik');
   }
 
-  function ac() {
+  // Sınırdaki "Harita Değiştir" butonu: yalnız o kenarın komşusu oklu ve tıklanır
+  function kenarAc(komsular, git) {
+    kenarMod = { komsular, git };
+    atlasModal.classList.add('gelerek');
+    aktifSekme = 'atlas';
+    ac(komsular[0].id);
+  }
+
+  function ac(secili = aktifHaritaAl()) {
     atlasAcik = true;
-    seciliId = aktifHaritaAl();
-    hoverId = null;
+    seciliId = secili;
+    atlasModal.classList.remove('sonerek');
+    if (!kenarMod) atlasModal.classList.remove('gelerek');
     atlasModal.classList.add('acik');
     atlasCiz();
     clearInterval(sayacTimer);
@@ -524,7 +503,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
 
   function kapat() {
     atlasAcik = false;
-    hoverId = null;
+    kenarMod = null;
     atlasModal.classList.remove('acik');
     clearInterval(sayacTimer);
     if (hikayeAcik) {
@@ -543,7 +522,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
 
   return {
     get acik() { return atlasAcik || hikayeAcik; },
-    ac, kapat, acKapa, hikayeAc, kuzeyDurumAyarla,
+    ac, kenarAc, kapat, acKapa, hikayeAc, kuzeyDurumAyarla,
     yenile() { if (atlasAcik) atlasCiz(); }
   };
 }

@@ -127,7 +127,7 @@ const AILE_RUTBE_UNVAN = {
   sis_kurtlari:   ['İz Süren', 'Fiyort Boğan', 'Ragnarök Habercisi'],
   altin_kervan:   ['Kervan Muhafızı', 'Boğaz Bekçisi', 'Musonun Kılıcı'],
   kara_fener:     ['Işık Hırsızı', 'Gemi Söken', 'Kayalıkların Efendisi'],
-  yesim_nobet:    ['Nöbet Onbaşısı', 'Hat Komutanı', 'Penglai Fırtınası'],
+  yesim_nobet:    ['Nöbet Onbaşısı', 'Hat Komutanı', 'Doğu Çin Fırtınası'],
   batik_tac:      ['Zincir Kıran', 'Dibin Sesi', 'Abisin Elçisi'],
   herkul_sutunlari: ['Elma Hırsızı', 'Boğaz Bekçisi', 'Sütunların Efendisi'],
   apofis_filosu: ['Kum Akıncısı', 'Yürek Tartan', 'Güneş Yutan'],
@@ -203,7 +203,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
     return { tip: 'acik', ad: 'Baharat Denizi', altAd: 'Kervan Suları · PvP Serbest', renkHex: '#f0c27a', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'karayip') {
-    return { tip: 'acik', ad: 'Fırtına Kıyısı', altAd: 'Korsan Suları · PvP Serbest', renkHex: '#7fc4e8', aile: null, mesafe: Math.hypot(x, z) };
+    return { tip: 'acik', ad: 'Karayip', altAd: 'Korsan Suları · PvP Serbest', renkHex: '#7fc4e8', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'endulus') {
     return { tip: 'acik', ad: 'Endülüs Kıyıları', altAd: 'Kervansaray Suları · PvP Serbest', renkHex: '#f2b36b', aile: null, mesafe: Math.hypot(x, z) };
@@ -230,7 +230,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
     return { tip: 'acik', ad: 'Muson Adaları', altAd: 'Muson Suları · PvP Serbest', renkHex: '#8fdcc0', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cin') {
-    return { tip: 'acik', ad: 'Penglai Adaları', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };
+    return { tip: 'acik', ad: 'Doğu Çin', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cam') {
     return { tip: 'acik', ad: 'Niflheim Fiyordu', altAd: 'Petrol Sular · PvP Serbest', renkHex: '#7fe0cf', aile: null, mesafe: Math.hypot(x, z) };

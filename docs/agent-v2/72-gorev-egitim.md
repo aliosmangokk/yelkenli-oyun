@@ -4,7 +4,7 @@
 ## Kod haritası
 | Yer | Ne |
 |---|---|
-| `client/src/gorevVerici.js` → `gorevVericiKur` | Görev verici: Santorini **Aurelia Marina**, Kuzey **Magnus Eisenbart**, Unutulmuşların Adası **Amiral Rodrigo de Solis** |
+| `client/src/gorevVerici.js` → `gorevVericiKur` | Görev verici: Santorini **Aurelia Marina**, Kuzey **Magnus Eisenbart**, Amazon **Amiral Rodrigo de Solis** |
 | `shared/map1Gorevler.js` → `MAP1_GOREV_SABLON`, `MAP1_GOREV_VERICI` | Map 1 görevleri |
 | `shared/kuzeyIcerik.js` → `KUZEY_GOREV_SABLON`, `KUZEY_GOREV_VERICI` | Map 2 görevleri |
 | `shared/haritaGorevleri.js` → `HARITA_GOREVLERI` | Diğer 12 haritanın görevleri (harita başına 5). Görev vericileri yoktur: görev üst menüdeki Görevler panelinden alınır, sol kartta portre yerine mühür durur |

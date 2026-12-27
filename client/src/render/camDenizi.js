@@ -325,6 +325,18 @@ function havaOrtusuKur(S, hava) {
   return m;
 }
 
+let bekleyenAda = 0; // resmi henüz gelmemiş ada sayısı: harita geçişi karanlıkta bunu bekler
+export const bekleyenAdaSayisi = () => bekleyenAda;
+// Geçişin karanlığında yakındaki adaların resmi ekran kartına önceden yüklenir: gemi içeri süzülürken takılma görünmez
+let yeniAdalar = [];
+export function yakinAdalariIsit(R, x, z, r) {
+  for (const m of yeniAdalar) {
+    if (Math.hypot(m.userData.ax - x, m.userData.az - z) > r) continue;
+    const u = m.material.uniforms;
+    for (const d of [u.uTex, u.uMaske, u.uSis]) if (d?.value) R.initTexture(d.value);
+  }
+  yeniAdalar = [];
+}
 export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava = null } = {}) {
   const once = S.children.length;
   const deniz = denizKur(S);
@@ -388,6 +400,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     U.uDalgaDoku.value || doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
       .then(t => { if (t) U.uDalgaDoku.value = t; });
     for (const a of santorini ? [] : adalar) {
+      bekleyenAda++;
       Promise.all([
         doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
         doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }),
@@ -405,7 +418,8 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
         const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.boyM), mat);
         m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;
         m.position.set(a.x, 0, a.z).addScaledVector(KAMERA_YON, -95);
-        grup.add(m);
+        m.userData.ax = a.x; m.userData.az = a.z;
+        grup.add(m); yeniAdalar.push(m);
         if (a.ust) doku(a.ust, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }).then(t => {
           if (n !== nesil || !t) return;
           const [u, v, en, boy] = a.ustKutu, um = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik * en, a.boyM * boy),
@@ -414,11 +428,12 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
           um.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
           grup.add(um);
         }).catch(e => console.warn('Köprü katmanı yüklenemedi:', a.ust, e));
-      }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e));
+      }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e)).finally(() => bekleyenAda--);
     }
   }
   function adalariSil() {
     nesil++;
+    yeniAdalar = yeniAdalar.filter(m => m.parent !== grup);
     for (const m of [...grup.children]) { grup.remove(m); m.geometry.dispose(); m.material.dispose(); }
     dokular.forEach(t => t.dispose()); dokular = [];
     U.uDalgaDoku.value = null;

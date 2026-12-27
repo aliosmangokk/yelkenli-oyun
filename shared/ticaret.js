@@ -163,9 +163,9 @@ export const TICARET_TEKLIFLERI = {
   map3: {
     durakNo: 1, baslik: 'Santorini Kervan Loncası', kaynakAd: 'Santorini',
     teklifler: [
-      { id: 's_sedef',   ikon: 's_sedef',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Poseidon Sedefi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.22, itibar: 10 },
-      { id: 's_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Olimpos Nektarı',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.24, itibar: 11 },
-      { id: 's_apollon', ikon: 's_apollon', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Apollon Külçesi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.26, itibar: 12 },
+      { id: 's_sedef',   ikon: 's_sedef',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Poseidon Sedefi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 10 },
+      { id: 's_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Olimpos Nektarı',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 11 },
+      { id: 's_apollon', ikon: 's_apollon', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Apollon Külçesi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 12 },
       { id: 's_athena',  ikon: 's_athena',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Athena Zırh Parçası',  hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.42, itibar: 22 },
       { id: 's_medusa',  ikon: 's_medusa',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Medusa Yılan Taşı',    hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.45, itibar: 24 },
       { id: 's_kaldera', ikon: 's_kaldera', risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kaldera Ateş Özü',     hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.40, itibar: 20 },
@@ -176,9 +176,9 @@ export const TICARET_TEKLIFLERI = {
   map2: {
     durakNo: 2, baslik: 'Donmuş Kuzey Kervan Loncası', kaynakAd: 'Donmuş Kuzey',
     teklifler: [
-      { id: 'k_run',      ikon: 'k_run',      risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Runik Buz Taşı',    hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.22, itibar: 10 },
-      { id: 'k_kehribar', ikon: 'k_kehribar', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kuzey Kehribarı',   hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.24, itibar: 11 },
-      { id: 'k_celik',    ikon: 'k_celik',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Fiyort Çeliği',     hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.26, itibar: 12 },
+      { id: 'k_run',      ikon: 'k_run',      risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Runik Buz Taşı',    hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 10 },
+      { id: 'k_kehribar', ikon: 'k_kehribar', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kuzey Kehribarı',   hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 11 },
+      { id: 'k_celik',    ikon: 'k_celik',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Fiyort Çeliği',     hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 12 },
       { id: 'k_ymir',     ikon: 'k_ymir',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Ymir Buz Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.42, itibar: 22 },
       { id: 'k_kurk',     ikon: 'k_kurk',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Valkür Kürkü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.45, itibar: 24 },
       { id: 'k_kraken',   ikon: 'k_kraken',   risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kraken Mürekkebi',  hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.40, itibar: 20 },
@@ -187,7 +187,7 @@ export const TICARET_TEKLIFLERI = {
     ]
   },
   map1: {
-    durakNo: 3, baslik: 'Unutulmuşlar Kervan Loncası', kaynakAd: 'Unutulmuşlar',
+    durakNo: 3, baslik: 'Amazon Kervan Loncası', kaynakAd: 'Amazon',
     teklifler: [
       { id: 'u_obsidyen', ikon: 'u_obsidyen', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Aztek Obsidyeni',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.22, itibar: 10 },
       { id: 'u_tutsu',    ikon: 'u_tutsu',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Tapınak Tütsüsü',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.24, itibar: 11 },
@@ -206,8 +206,8 @@ export const TICARET_TEKLIFLERI = {
       { id: 'r_lanet',   ikon: 'u_lanet',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Abis Feneri Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.28, itibar: 14 },
       { id: 'r_aurora',  ikon: 'k_aurora',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Ruh Kristali Sandığı', hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.46, itibar: 24 },
       { id: 'r_odin',    ikon: 'k_odin',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kuzgun Kehaneti',      hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.48, itibar: 26 },
-      { id: 'r_tac',     ikon: 'u_tac',     risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Ebedi Ruh Tacı',       hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.76, itibar: 44 },
-      { id: 'r_muhur',   ikon: 's_muhur',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Abis Hükümdar Mührü',  hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Unutulmuşlar', bazKar: 0.80, itibar: 48 }
+      { id: 'r_tac',     ikon: 'u_tac',     risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Ebedi Ruh Tacı',       hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.76, itibar: 44 },
+      { id: 'r_muhur',   ikon: 's_muhur',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Abis Hükümdar Mührü',  hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.80, itibar: 48 }
     ]
   }
 };

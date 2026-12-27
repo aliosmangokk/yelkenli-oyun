@@ -14,7 +14,7 @@ Bu liste V2 hazırlanırken kod okunarak çıkarıldı. **Hiçbiri düzeltilmedi
 ## V1'de yazan ama kodda değişmiş olanlar
 | Konu | V1 | Kod | Paket |
 |---|---|---|---|
-| Harita sırası | Map 1 = Demir Taç, Map 3 = Unutulmuşlar | `map1` = Unutulmuşlar, `map3` = Demir Taç (klasör adları eski) | 10 |
+| Harita sırası | Map 1 = Demir Taç, Map 3 = Amazon | `map1` = Amazon, `map3` = Demir Taç (klasör adları eski) | 10 |
 | Three.js | 0.128 | ^0.187.0 | 01 |
 | `MAX_BORDA_SLOT` | 30 | 40 | 22 |
 | `MAX_AILE_NPC` | 6 | 9 | 40 |

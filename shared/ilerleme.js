@@ -42,7 +42,7 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
     if (!kuzeyAcik && sv < gerekSv) {
       return {
         acik: false,
-        sebep: `Unutulmuşların Adası için önce Donmuş Kuzey açılmalı ve ${gerekSv}. Seviyeye ulaşmalısın (Şu an: Sv.${sv}).`,
+        sebep: `Amazon için önce Donmuş Kuzey açılmalı ve ${gerekSv}. Seviyeye ulaşmalısın (Şu an: Sv.${sv}).`,
         kisa: `Kuzey + Sv.${gerekSv}`,
         gerekSv
       };
@@ -50,7 +50,7 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
     if (!kuzeyAcik) {
       return {
         acik: false,
-        sebep: 'Unutulmuşların Adası için önce Donmuş Kuzey haritasını açmalısın ([M]).',
+        sebep: 'Amazon için önce Donmuş Kuzey haritasını açmalısın ([M]).',
         kisa: 'Önce Kuzey',
         gerekSv
       };
@@ -58,7 +58,7 @@ export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zor
     if (sv < gerekSv) {
       return {
         acik: false,
-        sebep: `Unutulmuşların Adası ${gerekSv}. Seviyede açılır (Şu an: Sv.${sv}).`,
+        sebep: `Amazon ${gerekSv}. Seviyede açılır (Şu an: Sv.${sv}).`,
         kisa: `Sv.${gerekSv} Gerek`,
         gerekSv
       };

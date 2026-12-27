@@ -28,9 +28,9 @@ export const FILO_SEFER_AYAKLAR = [
   {
     id: 'ayak_map1',
     haritalar: ['map1'],
-    haritaAd: 'Unutulmuşların Adası',
+    haritaAd: 'Amazon',
     ad: 'Başkent Suları Temizliği',
-    aciklama: 'Unutulmuşların Adası sularında korsan / aile gemileri batır.',
+    aciklama: 'Amazon sularında korsan / aile gemileri batır.',
     bazHedef: 8,
     odulAltin: 2500,
     odulInci: 25,

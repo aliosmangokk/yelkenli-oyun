@@ -593,7 +593,7 @@ void main(){
   sinirMesh.frustumCulled = false;
   S.add(sinirMesh);
 
-  // 3D Buz Geçidi / Güney Geçidi Portal Halkası (yalnız Map 1 geçit açıldığında veya Map 2 güney ucunda görünür)
+  // 3D Buz Geçidi / Güney Geçidi Portal Halkası (yalnız ambarda başka haritaya yük varken ve Ruh Ağacı Koyu'nda görünür)
   const gecitDoku = doku(128, 128, g => {
     const gr = g.createRadialGradient(64, 64, 24, 64, 64, 62);
     gr.addColorStop(0, 'rgba(130,240,255,0.08)');
@@ -686,11 +686,13 @@ void main(){
     }
   });
   return {
-    digerHaritayiOnYukle() {
-      const h = haritaCfg.buzGecidi && haritaBul(haritaCfg.buzGecidi.hedefHarita);
+    digerHaritayiOnYukle(haritaId = haritaCfg.buzGecidi?.hedefHarita) {
+      const h = haritaId && haritaBul(haritaId);
       if (h?.ozelAda) for (const a of h.adaGorsel) { fetch(a.doku).catch(() => {}); fetch(a.maske).catch(() => {}); } // camDenizi.js önbellekten okur
       else if (h) adaOnYukle(h.adaGorsel.map(a => a.url));
     },
+    // Bu haritanın bütün adaları çizilmeye hazır mı? (özel adaları camDenizi.js yükler: bekleyenAdaSayisi)
+    adalarHazirMi: () => haritaCfg.ozelAda || karaVeri.length >= haritaCfg.adalar.length,
     haritaDegistir(yeniHaritaId) {
       adalariYukle(yeniHaritaId);
       adaMikroDetayKur();
@@ -755,7 +757,7 @@ void main(){
       adaGrup.visible = true;
       // V3: Harita kenarından uzaktayken 1840x1840 tam-ekran sınır düzlemini tamamen kapat (0 overdraw, 0 görsel fark!)
       const sinirPay = Math.max(360, sisYaricap + 45);
-      const sinirGorunur = abisGor > 0.65 && (grafikAyarAl().denizNoiseDoku
+      const sinirGorunur = aktifHaritaId === 'ruh' && abisGor > 0.65 && (grafikAyarAl().denizNoiseDoku
         ? (Math.abs(px) > HARITA_YARI - sinirPay || Math.abs(pz) > HARITA_YARI - sinirPay)
         : true);
       sinirMesh.visible = sinirGorunur;
@@ -785,7 +787,7 @@ void main(){
       }
       // 3D Buz Geçidi / Ruh Geçidi Portalı
       const bg = haritaCfg.buzGecidi;
-      const gecitGoster = abisGor > 0.25 && !!bg && (bg.hedefHarita !== 'map2' || !!ortam?.gecitAcik);
+      const gecitGoster = abisGor > 0.25 && !!bg && !!ortam?.gecitAcik;
       gecitMesh.visible = gecitGoster;
       if (gecitGoster) {
         gecitMesh.position.set(bg.x, 1.2, bg.z);

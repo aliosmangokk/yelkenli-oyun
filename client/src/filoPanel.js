@@ -33,7 +33,7 @@ const CEVRIMDISI_FILOLAR = [
 ];
 
 const HARITA_AD = {
-  map1: 'Unutulmuşların Adası',
+  map1: 'Amazon',
   map2: 'Donmuş Kuzey',
   map3: 'Adalar Denizi · Santorini',
   ruh: 'Ruh Ağacı Koyu'
@@ -952,7 +952,7 @@ export function filoPanelKur({
       const d = adalar[a.id];
       const benimki = d.sahipFiloId && d.sahipFiloId === yerelFiloId;
       const ayniHarita = a.harita === aktifHarita;
-      const haritaAd = a.harita === 'map3' ? 'Adalar Denizi · Santorini' : a.harita === 'map2' ? 'Donmuş Kuzey' : a.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Unutulmuşların Adası';
+      const haritaAd = a.harita === 'map3' ? 'Adalar Denizi · Santorini' : a.harita === 'map2' ? 'Donmuş Kuzey' : a.harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Amazon';
       return `<div class="fp-liste-kart">
         <div class="fp-liste-ust">
           <span class="fp-liste-arma">${filoArma(d.sahipKisaltma || 'ADA', d.sahipRenk || '#d4a756')}</span>

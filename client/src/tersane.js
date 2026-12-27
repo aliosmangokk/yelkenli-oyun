@@ -29,7 +29,7 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
 
 // Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Niflheim, Baba Ölüm → Baharat)
-const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Unutulmuşların Adası\'nda', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
+const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
   : m?.niflheimOzel ? { harita: 'cam', bolge: 'Niflheim Fiyordu\'nda', tersanede: 'Niflheim Limanı\'nda', tersaneye: 'Niflheim Limanı\'na' }
   : m?.baharatOzel ? { harita: 'baharat', bolge: 'Baharat Denizi\'nde', tersanede: 'Baharat Limanı\'nda', tersaneye: 'Baharat Limanı\'na' }
   : null;
@@ -364,7 +364,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       return { ok: false, hata: 'Bu sancak gemisi yalnızca Filo Kaçakçısı (10+ Gün Ada Hakimiyeti) tezgâhından açılır!' };
     }
     if (m.kuzeyOzel && aktifHaritaAl() !== 'map2') {
-      return { ok: false, hata: 'Bu gemi yalnızca 2. Durak · Buzul Kraliyet Tersanesi\'nde üretilir!' };
+      return { ok: false, hata: 'Bu gemi yalnızca Donmuş Kuzey · Buzul Kraliyet Tersanesi\'nde üretilir!' };
     }
     const ozelYer = ozelSatisYeri(m);
     if (ozelYer && aktifHaritaAl() !== ozelYer.harita) {

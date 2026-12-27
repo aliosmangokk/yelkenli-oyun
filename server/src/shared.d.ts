@@ -424,6 +424,11 @@ declare module "*shared/haritalar.js" {
   export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip' | 'cin' | 'endulus' | 'avustralya' | 'misir' | 'japonya' | 'afrika' | 'sibirya' | 'kanada' | 'muson';
 }
 
+declare module "*shared/haritaDuzeni.js" {
+  export function kenarDogrula(k: any): { dx: number; dz: number; ox: number; oz: number; h: number } | null;
+  export function kenarGiris(haritaId: string, kenar: any, karada: (x: number, z: number, pay?: number) => boolean): { x: number; z: number; h: number };
+}
+
 declare module "*shared/npc/ruhFilo.js" {
   export const RUH_FILO_AILE: any;
   export const RUH_BOSS_REF: any;

@@ -34,7 +34,7 @@ input[type="text"],textarea{cursor:text !important}
 /* ---- Arayüz Ölçeği: tek değişken (--ui-olcek). JS ekran boyutundan hesaplar (main.js arayuzOlcekGuncelle).
    Yalnız ekrana sabit HUD parçaları ölçeklenir; dünyaya bağlı isim/can barları ve hasar yazıları ölçeklenmez. ---- */
 :root{--ui-olcek:1}
-#ust,#ust-menu,#yetenekler,#sol-panel,#ganimet-toast,#perf-sayac,#miniharita-kutu,#liman-btn,#oyuncu-can-hud,#alt-bar,#sohbet-kutu,#buff-serit,#filo-isaret-bar,#filo-isaret-uyari{zoom:var(--ui-olcek)}
+#ust,#ust-menu,#yetenekler,#sol-panel,#ganimet-toast,#perf-sayac,#miniharita-kutu,#liman-btn,#kenar-btn,#oyuncu-can-hud,#alt-bar,#sohbet-kutu,#buff-serit,#filo-isaret-bar,#filo-isaret-uyari{zoom:var(--ui-olcek)}
 #ust .kutu{background:linear-gradient(180deg,rgba(26,21,16,.9),rgba(13,11,9,.95));border:1.5px solid rgba(166,130,68,.72);box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),0 6px 16px rgba(0,0,0,.68);padding:5px 11px;border-radius:3px}
 /* Uyarı kutusu (Toplar güncellendi, Gemin battı…) üst menünün altında kalıyordu → Limana Gir düğmesinin üstüne, ortaya alındı */
 #hud-kutu{position:fixed;left:50%;bottom:220px;transform:translateX(-50%);white-space:nowrap}
@@ -1086,13 +1086,14 @@ input[type="text"],textarea{cursor:text !important}
 .adm-btn.tehlike{border-color:#9e4a3c;color:#ffaba0;background:linear-gradient(180deg,#3a1915,#1b0b09)}
 
 /* ---- Limana Demirle [B] Parlayan Buton (Can barının ve açılır gülle kutusunun üstünde, asla çakışmaz!) ---- */
-#liman-btn{position:fixed;left:50%;bottom:174px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:12;
+#liman-btn,#kenar-btn{position:fixed;left:50%;bottom:174px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:12;
   padding:7px 18px;border-radius:3px;cursor:pointer;white-space:nowrap;
   background:linear-gradient(180deg,#3d5232,#1c2b17);border:2px solid #88e09c;outline:1.5px solid #0b0907;
   color:#e8ffec;font:700 12px/1 var(--serif);letter-spacing:1.1px;text-transform:uppercase;
   box-shadow:0 8px 24px rgba(0,0,0,.78),0 0 18px rgba(100,235,140,.35);transition:opacity .18s,transform .18s}
-#liman-btn.acik{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
-#liman-btn:hover{filter:brightness(1.15)}
+#liman-btn.acik,#kenar-btn.acik{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+#liman-btn:hover,#kenar-btn:hover{filter:brightness(1.15)}
+#kenar-btn{padding:17px 42px;font-size:21px;letter-spacing:.1em;border-width:2px}
 
 /* ---- Üst Ekonomi & XP Çubuğu ---- */
 #ekonomi-kutu{display:flex;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
@@ -2229,6 +2230,11 @@ body.panel-acik #itibar-toast{top:72px}
 #ao-kod.acik{display:block}
 .kuzey-modal{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;background:rgba(4,9,14,.84);backdrop-filter:none;padding:16px}
 .kuzey-modal.acik{display:flex}
+/* Kenardan geçiş: harita yumuşakça belirir, yol seçilince kararan ekranın içinde erir */
+.kuzey-modal.gelerek.acik{animation:atlasGel .35s ease-out}
+.kuzey-modal.sonerek:not(.acik){display:flex;pointer-events:none;visibility:hidden;animation:atlasGit 1.3s ease-in-out}
+@keyframes atlasGel{from{opacity:0}}
+@keyframes atlasGit{from{opacity:1;visibility:visible}to{opacity:0;visibility:visible}}
 .kuzey-cerceve{width:min(960px,96vw);max-height:90vh;overflow-y:auto;border-radius:8px;border:2px solid #b89452;background:linear-gradient(180deg,#1c1610 0%,#100c09 100%);box-shadow:0 22px 60px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,228,164,.16);padding:16px 18px;color:#efe2c4}
 .kuzey-cerceve.hikaye{width:min(680px,94vw);border-color:#7fd4ee;background:linear-gradient(180deg,#121c25 0%,#0a1017 100%)}
 .kuzey-ust{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(214,174,98,.3);padding-bottom:10px;margin-bottom:12px}
@@ -2328,42 +2334,35 @@ body.panel-acik #itibar-toast{top:72px}
 .gv-modal.gv-map1 .gv-bar i{background:linear-gradient(90deg,#1f8f66,#52e5a8)}
 .gv-modal.gv-map1 .gv-btn:not(.altin):not(.ikincil){background:linear-gradient(180deg,#1f7d5b,#114734);border-color:#52e5a8;box-shadow:0 0 18px rgba(82,229,168,.28),inset 0 1px 0 rgba(255,255,255,.25)}
 @media (max-width:720px){.gv-ust{flex-direction:column;align-items:center}.gv-parsomen{width:100%}}
-.kuzey-cerceve.atlas-genis{width:min(1260px,96vw);max-height:92vh;background:linear-gradient(180deg,#1f150e 0%,#100a06 100%);border-color:rgba(214,172,98,.58)}
+.kuzey-cerceve.atlas-genis{width:min(1560px,96vw,calc((92vh - 120px)*16/9 + 350px));max-height:92vh;background:linear-gradient(180deg,#1f150e 0%,#100a06 100%);border-color:rgba(214,172,98,.58)}
 .atlas-p-govde{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:stretch}
 @media(max-width:980px){.atlas-p-govde{grid-template-columns:1fr}}
-.atlas-p-cerceve{position:relative;border-radius:10px;border:1.5px solid rgba(208,166,92,.45);background:#120c08;box-shadow:0 16px 40px rgba(0,0,0,.65);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.atlas-p-tuval{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;user-select:none}
-.atlas-p-tuval>img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.03) saturate(.98)}
-.atlas-p-fener{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 38% 58% at 96% 42%,rgba(255,192,92,.22) 0%,rgba(255,152,54,.07) 45%,transparent 78%),radial-gradient(ellipse 92% 90% at 50% 50%,transparent 56%,rgba(12,7,3,.42) 100%);mix-blend-mode:screen;animation:atlasFener 5.2s ease-in-out infinite}
-.atlas-p-vinyet{position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 64px rgba(10,6,3,.6)}
-@keyframes atlasFener{0%,100%{opacity:.78}35%{opacity:.96}62%{opacity:.84}82%{opacity:1}}
-.atlas-p-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:multiply}
-.atlas-p-rota{fill:none;stroke:rgba(74,41,18,.48);stroke-width:.36;stroke-dasharray:1.05 1.35;stroke-linecap:round;opacity:.14;transition:opacity .25s,stroke .25s,stroke-width .25s}
-.atlas-p-rota.yakinda{stroke:rgba(82,56,32,.34);stroke-dasharray:.55 1.65}
-.atlas-p-rota.vurgulu{opacity:.92;stroke:rgba(128,30,16,.85);stroke-width:.54;stroke-dasharray:1.3 1.1;animation:atlasRotaCiz .9s linear infinite}
-@keyframes atlasRotaCiz{from{stroke-dashoffset:4.8}to{stroke-dashoffset:0}}
-.atlas-p-halka{position:absolute;width:14.5%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:2;border-radius:50%;border:1px dashed rgba(94,62,30,.36);background:radial-gradient(circle,rgba(219,192,146,.24) 0%,rgba(212,182,134,.12) 55%,transparent 74%)}
-.atlas-p-durak{position:absolute;transform:translate(-50%,-50%);background:none;border:none;cursor:pointer;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;transition:transform .18s ease}
-.atlas-p-durak:hover,.atlas-p-durak.secili{transform:translate(-50%,-50%) scale(1.09);z-index:8}
-.atlas-p-nokta{position:relative;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(164,48,30,.95) 0%,rgba(108,22,14,.96) 70%,rgba(62,11,7,.98) 100%);border:1.4px solid rgba(236,198,120,.88);box-shadow:0 3px 8px rgba(24,12,4,.55),inset 0 1px 2px rgba(255,224,164,.4)}
-.atlas-p-nokta svg{width:13px;height:13px;fill:none;stroke:#fae7be;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.atlas-p-durak.aktif .atlas-p-nokta{width:30px;height:30px;background:radial-gradient(circle at 35% 30%,#f0c35a 0%,#a96d14 70%,#5c3707 100%);border:1.8px solid #fff3c7;box-shadow:0 0 16px rgba(255,212,108,.78),0 4px 10px rgba(20,10,3,.65);animation:atlasGemi 2.8s ease-in-out infinite}
-.atlas-p-durak.aktif .atlas-p-nokta::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px dashed rgba(246,206,114,.74);animation:atlasDon 18s linear infinite}
-.atlas-p-durak.aktif .atlas-p-nokta svg{width:16px;height:16px;stroke:#fff9e6}
-.atlas-p-durak.secili:not(.aktif) .atlas-p-nokta{box-shadow:0 0 14px rgba(255,216,120,.72),0 3px 9px rgba(24,12,4,.6)}
-.atlas-p-durak.yakinda .atlas-p-nokta{width:21px;height:21px;background:radial-gradient(circle at 35% 30%,rgba(88,70,50,.85),rgba(48,36,24,.9));border:1.2px solid rgba(196,166,118,.65)}
-.atlas-p-durak.yakinda .atlas-p-nokta svg{width:11px;height:11px;stroke:#d9c39b}
-@keyframes atlasGemi{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-2px) rotate(3deg)}}
-@keyframes atlasDon{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.atlas-p-yazi{text-align:center;pointer-events:none;line-height:1.06;margin-top:1px;padding:2px 6px 3px;border-radius:3px;background:radial-gradient(ellipse at center,rgba(234,210,168,.78) 0%,rgba(226,198,152,.45) 62%,transparent 100%)}
-.atlas-p-yazi .roma{display:block;font:700 8px/1 var(--v1-serif);letter-spacing:1.1px;color:#7c2514;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,244,218,.85)}
-.atlas-p-yazi .ad{display:block;font:700 11px/1.12 var(--v1-serif);color:#241307;white-space:nowrap;text-shadow:0 0 6px rgba(244,224,184,.96),0 1px 0 rgba(255,245,222,.9)}
-.atlas-p-yazi .durum{display:block;font:italic 600 9.5px/1.1 var(--v1-serif);color:#5b3818;margin-top:1px;text-shadow:0 0 5px rgba(244,224,184,.95)}
-.atlas-p-durak.yakinda .atlas-p-yazi .roma{color:#6c5134}
-.atlas-p-durak.yakinda .atlas-p-yazi .ad{color:#4a331d;opacity:.88}
-.atlas-p-durak.yakinda .atlas-p-yazi .durum{color:#7a4b22}
-.atlas-p-durak:hover .atlas-p-yazi,.atlas-p-durak.secili .atlas-p-yazi{background:radial-gradient(ellipse at center,rgba(250,234,198,.94) 0%,rgba(238,214,170,.72) 72%,transparent 100%)}
-.atlas-p-ruh{position:absolute;left:11%;bottom:8%;z-index:6;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 7px;border-radius:22px;border:1px solid rgba(196,144,255,.65);background:linear-gradient(180deg,rgba(32,16,52,.92),rgba(16,8,28,.95));color:#ecd8ff;font:700 10.5px/1.1 var(--v1-serif);letter-spacing:.35px;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.6),0 0 12px rgba(154,88,255,.28);transition:transform .15s,border-color .15s}
+.atlas-p-cerceve{position:relative;align-self:start;border-radius:10px;border:1.5px solid rgba(208,166,92,.45);background:#120c08;box-shadow:0 16px 40px rgba(0,0,0,.65);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.atlas-k-deniz{display:block;width:100%;height:auto;user-select:none}
+.atlas-k-izgara{position:absolute;left:6.72%;top:7.35%;width:86.72%;height:85.7%;display:grid;grid-template:repeat(3,1fr)/repeat(5,1fr);user-select:none}
+.atlas-k{position:relative;min-width:0;margin:3.6%;padding:0;border:0;background:none;cursor:pointer;transition:background .15s}
+.atlas-k:hover{background:rgba(255,240,200,.2)}
+.atlas-k.secili{z-index:1;background:rgba(255,240,200,.16);box-shadow:inset 0 0 0 1.5px rgba(92,54,22,.75)}
+.atlas-k.aktif{z-index:1;background:rgba(226,166,60,.2);box-shadow:inset 0 0 0 2px #9a6420,inset 0 0 28px rgba(196,132,36,.42)}
+.atlas-k-ad{position:absolute;left:0;right:0;bottom:11px;text-align:center;white-space:nowrap;font:italic 600 17px/1 var(--v1-serif);letter-spacing:.02em;color:#3d2412;text-shadow:0 0 5px rgba(236,216,176,.95),0 0 2px rgba(236,216,176,.9)}
+.atlas-k-ad b{margin-right:7px;font-weight:700;font-style:normal;font-size:.82em;color:#8a3a1c}
+.atlas-k-gemi{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f0c35a,#a96d14 70%,#5c3707);border:1.8px solid #fff3c7;box-shadow:0 3px 9px rgba(10,6,2,.6)}
+.atlas-k-gemi svg,.atlas-k-durum svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.atlas-k-gemi svg{width:17px;height:17px;color:#fff9e6}
+.atlas-k-durum{position:absolute;inset:0;padding-bottom:22px;display:flex;align-items:center;justify-content:center;gap:5px;font:700 13px/1 var(--v1-serif);color:#3d2412;text-shadow:0 0 5px rgba(226,204,162,.95)}
+.atlas-k-durum svg{width:16px;height:16px}
+.atlas-k.kilitli{background:rgba(120,104,82,.5)}
+.atlas-k.kilitli .atlas-k-ad{opacity:.75}
+.atlas-k-izgara.kenar .atlas-k:not(.komsu):not(.aktif){background:rgba(38,26,16,.5);pointer-events:none}
+.atlas-k-izgara.kenar .atlas-k.komsu:hover{background:rgba(255,232,170,.38);box-shadow:inset 0 0 0 2px #9a6420}
+.atlas-k-ok{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.atlas-k-ok .hale{stroke:rgba(240,222,184,.8);stroke-width:21}
+.atlas-k-ok .yol{stroke:#80200f;stroke-width:9;stroke-dasharray:26 21;animation:atlasOk .9s linear infinite}
+.atlas-k-ok .uc{stroke:#80200f;stroke-width:11}
+@keyframes atlasOk{from{stroke-dashoffset:47}to{stroke-dashoffset:0}}
+@media(max-width:1100px){.atlas-k-ad{font-size:10.5px;letter-spacing:0;bottom:7px}.atlas-k-ad b{margin-right:3px}.atlas-k-durum{font-size:10px}}
+@media(max-width:700px){.atlas-k-ad{font-size:7.5px;padding:2px 3px;bottom:2px}.atlas-k-ad b{margin-right:2px}.atlas-k-durum{font-size:0;padding-bottom:10px}.atlas-k-gemi{width:16px;height:16px;right:2px;top:2px}.atlas-k-gemi svg{width:9px;height:9px}}
+.atlas-p-ruh{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px 5px 7px;border-radius:22px;border:1px solid rgba(196,144,255,.65);background:linear-gradient(180deg,rgba(32,16,52,.92),rgba(16,8,28,.95));color:#ecd8ff;font:700 10.5px/1.1 var(--v1-serif);letter-spacing:.35px;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.6),0 0 12px rgba(154,88,255,.28);transition:transform .15s,border-color .15s}
 .atlas-p-ruh:hover,.atlas-p-ruh.secili{transform:translateY(-1px) scale(1.05);border-color:#e5c4ff}
 .atlas-p-ruh.aktif{box-shadow:0 0 18px rgba(186,120,255,.65),0 5px 16px rgba(0,0,0,.6)}
 .atlas-p-ruh-ik{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#b474ff 0%,#5a229e 75%);box-shadow:0 0 8px rgba(186,120,255,.7);font-size:10px}
@@ -2384,11 +2383,6 @@ body.panel-acik #itibar-toast{top:72px}
 .atlas-lb-tsi{margin-top:10px;padding:8px 10px;border-radius:7px;background:rgba(9,18,26,.65);border:1px solid rgba(132,222,250,.28);display:flex;flex-direction:column;gap:2px;font-size:11px;color:#c7e5f2}
 .atlas-lb-tsi em{font-style:normal;color:#8ef5d4;font-weight:700}
 .atlas-lb-tsi small{color:#f2d896;font-size:10.5px}
-.atlas-lb-serit{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
-.atlas-lb-mini{padding:6px 4px;border-radius:5px;border:1px solid rgba(214,174,98,.24);background:rgba(255,232,184,.04);color:#cbb58d;font:700 10.5px/1 var(--v1-serif);cursor:pointer;text-align:center;transition:all .14s}
-.atlas-lb-mini:hover{border-color:rgba(244,204,118,.65);color:#fff2ce}
-.atlas-lb-mini.aktif{background:rgba(162,46,26,.42);border-color:#f0c872;color:#fff3d2}
-.atlas-lb-mini.yakinda{opacity:.62}
 .atlas-lb-alt-aks{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .atlas-yelken-btn{width:100%;padding:11px 12px;border-radius:7px;border:1.5px solid #ecc26c;background:linear-gradient(180deg,#9d2419 0%,#65120b 100%);color:#fff4d8;font:700 12.5px/1.2 var(--v1-serif);letter-spacing:.45px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,224,166,.35);transition:filter .15s,transform .12s}
 .atlas-yelken-btn:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
@@ -3207,7 +3201,7 @@ body.liman-acik .lp-bakiye{display:none}
       <button class="adm-btn tam tehlike" id="adm-pvp-seri">☠ PvP Lider Arması Test</button>
       <button class="adm-btn tam tehlike" id="adm-lonca">🗡️ Gizli Koy Loncası (Dükkan)</button>
       <button class="adm-btn tam altin" id="adm-sikke">+50 Kral Katili Sikkesi</button>
-      <button class="adm-btn tam inci" id="adm-kuzey">❄️ 2. Durak: Donmuş Kuzey (Test)</button>
+      <button class="adm-btn tam inci" id="adm-kuzey">❄️ Donmuş Kuzey (Test)</button>
       <button class="adm-btn tam altin" id="adm-ada-olcek">🏝️ Ada Ölçekleyici (Canlı Boyut)</button>
       <button class="adm-btn tam altin" id="adm-float-vitrin">★ Yelken Vitrini &amp; Float</button>
       <button class="adm-btn tam" id="adm-sifirla">↺ Sıfırdan Başlat</button>
@@ -3217,6 +3211,7 @@ body.liman-acik .lp-bakiye{display:none}
 
 <!-- Limana Yanaşınca Parlayan Demirleme Butonu -->
 <button id="liman-btn">⚓ Limana Gir</button>
+<button id="kenar-btn">🧭 Harita Değiştir</button>
 <div id="liman-panel-overlay">
   <!-- 1) Liman Merkezi: tek ekran, binaların üstünde tıklanır kişiler -->
   <div class="lp-merkez" id="lp-merkez">

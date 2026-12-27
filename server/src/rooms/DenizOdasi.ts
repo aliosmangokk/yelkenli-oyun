@@ -6,6 +6,7 @@ import {
 } from '../../../shared/sim.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
+import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R } from '../../../shared/npcHarita.js';
@@ -1028,7 +1029,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const aci = (this.oyuncuSim.size * 2.1) % 6.283;
     const r = this.oyuncuSim.size === 0 ? 0 : 4.2;
     // Yükle ya da savaşın içinden geçitten gelen gemi limanda değil geçidin önünde, kalan canıyla belirir
-    const gecitGiris = options?.gecittenGir ? HARITALAR[this.haritaId]?.gecitGiris : null;
+    // Komşu haritadan kenarı aşarak gelen gemi karşı kenarda belirir
+    const kenar = options?.gecittenGir ? kenarDogrula(options?.kenar) : null;
+    const gecitGiris = kenar ? kenarGiris(this.haritaId, kenar, karada) : options?.gecittenGir ? HARITALAR[this.haritaId]?.gecitGiris : null;
     const dogus = gecitGiris || LIMAN.baslangic;
     const sx = dogus.x + Math.cos(aci) * r;
     const sz = dogus.z + Math.sin(aci) * r;

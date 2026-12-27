@@ -303,6 +303,7 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
       sahneKur(b).catch(e => { console.error('Boğulmuş Filo yüklenemedi', e); if (o === b) bitir(true); });
     },
     iptal: () => bitir(true),
+    perde: perdeUygula, // harita geçişi de aynı kararma perdesini kullanır
     batti: limanaGec,
     kameraGorus(normal) {
       if (!o) return normal;

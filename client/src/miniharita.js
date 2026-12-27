@@ -3,6 +3,7 @@ import { KORSAN_AILELERI, aileBul } from '../../shared/aileler.js';
 import { NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
 import { LONCA_KONUMLAR } from './kralKatiliLonca.js';
 import { haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
+import { haritaKomsu } from '../../shared/haritaDuzeni.js';
 import { adaKucukAl } from './render/adaYukle.js';
 import { KAMERA_SAG, KAMERA_YUKARI } from './render/sahne.js';
 
@@ -165,7 +166,17 @@ export function miniharitaKur({ canvas, tiklandi }) {
     sg.save();
     sg.strokeStyle = aktifHaritaId === 'map2' ? 'rgba(130,236,255,.72)' : aktifHaritaId === 'ruh' ? 'rgba(168,98,255,.78)' : 'rgba(255,212,120,.65)';
     sg.lineWidth = 1.6 * K;
-    sg.strokeRect(W / 2 - R, H / 2 - R, R * 2, R * 2);
+    // Komşu denize açılan kenar altın çizgi, kapalı kenar kırmızı (Ruh Ağacı Koyu düzende yok, tek renk kalır)
+    const duzende = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => haritaKomsu(aktifHaritaId, dx, dz));
+    if (!duzende) sg.strokeRect(W / 2 - R, H / 2 - R, R * 2, R * 2);
+    else for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const acik = !!haritaKomsu(aktifHaritaId, dx, dz);
+      sg.strokeStyle = acik ? 'rgba(255,212,120,.85)' : 'rgba(196,62,44,.85)';
+      sg.beginPath();
+      sg.moveTo(W / 2 + (dx || -1) * R, H / 2 + (dz || -1) * R);
+      sg.lineTo(W / 2 + (dx || 1) * R, H / 2 + (dz || 1) * R);
+      sg.stroke();
+    }
     sg.restore();
 
     // Map 1: Aile kale mühürleri
@@ -219,7 +230,7 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Buz Geçidi / Güney Geçidi işareti
     const bg = haritaBul(aktifHaritaId).buzGecidi;
-    if (bg && (bg.hedefHarita !== 'map2' || gecitAcik)) {
+    if (bg && gecitAcik) {
       const gxP = mx(bg.x), gyP = my(bg.z);
       const nabiz = 4.6 + 1.4 * Math.sin(t * 4);
       g.save();

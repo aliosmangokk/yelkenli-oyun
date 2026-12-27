@@ -15,7 +15,7 @@ export const MAP1_GOREV_VERICI = {
   harita: 'map1',
   tema: 'map1',
   simge: '⚓',
-  bolgeAd: 'UNUTULMUŞLAR GÖREVLERİ',
+  bolgeAd: 'AMAZON GÖREVLERİ',
   limanAd: 'Başkent Tersanesi',
   kime: 'Amiral Rodrigo’ya',
   kimden: 'Amiral Rodrigo’dan',

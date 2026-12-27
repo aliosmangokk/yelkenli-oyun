@@ -49,7 +49,7 @@ export const KUZEY_GOREV_VERICI = {
   },
   bitis: {
     baslik: 'Kuzeyin Dostu',
-    metin: 'Verdiğim bütün emirleri yerine getirdin. Bu limanın kapısı sana her zaman açık kaptan. Şimdi rüzgâr güneyden yağmur ormanının kokusunu getiriyor. Güney Geçidi\'nden geçip Unutulmuşların Adası\'na yelken aç; Başkent Tersanesi\'nde eski dostum Amiral Rodrigo seni bekliyor.'
+    metin: 'Verdiğim bütün emirleri yerine getirdin. Bu limanın kapısı sana her zaman açık kaptan. Şimdi rüzgâr güneyden yağmur ormanının kokusunu getiriyor. Haritanı aç, Amazon\'a yelken aç; Başkent Tersanesi\'nde eski dostum Amiral Rodrigo seni bekliyor.'
   }
 };
 
@@ -140,7 +140,7 @@ export const KUZEY_OZEL_GEMILER = [
     id: 'buzul_fiyort_lordu',
     kuzeyOzel: true,
     bossDrop: true,
-    bossKaynak: 'Buzul Fiyort Lordu (Map 2 · %66 Şans)',
+    bossKaynak: 'Buzul Fiyort Lordu (Donmuş Kuzey · %66 Şans)',
     harita: 'map2',
     ad: 'Buzul Fiyort Lordu',
     sinif: 'Boss Tasarımı · Buz Grisi Zırhlı',
@@ -177,7 +177,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.20,
       boya: KUZEY_BOYA_BUZUL
     },
-    aciklama: 'Satın alınamaz! Map 2\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 2.250 Can · 35 Top (14+14+7) · 12 Zırh · +%10 Hız · +7m Menzil.'
+    aciklama: 'Satın alınamaz! Donmuş Kuzey\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 2.250 Can · 35 Top (14+14+7) · 12 Zırh · +%10 Hız · +7m Menzil.'
   }
 ];
 

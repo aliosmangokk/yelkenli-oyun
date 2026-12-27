@@ -52,7 +52,7 @@ export const SANTORINI_GOREV_VERICI = {
     snt_kuzey_harita: {
       baslik: 'Kuzeye Giden Yol',
       metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın son parçasını Beyaz Filo\'nun kalyonları saklıyor. Dış sularda dolaşırlar; üçünü batır, harita tamamlansın, Buz Geçidi sana açılsın.',
-      tamam: 'İki parça birleşti ve Buz Geçidi açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Rüzgârını kuzeye çevir kaptan.'
+      tamam: 'İki parça birleşti ve Kuzeyin yolu açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Rüzgârını kuzeye çevir kaptan.'
     }
   },
   bitis: {

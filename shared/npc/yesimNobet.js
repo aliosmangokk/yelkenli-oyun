@@ -14,7 +14,7 @@ export const YESIM_NOBET_AILE = {
   halkaRenk: 0x8cc7ac,
   terfiYok: true,
   sozler: [
-    ['Sabah sisi nöbeti saklar.', 'Penglai davetsiz gemi sevmez.', 'Turna geçti, yol kapandı.'],
+    ['Sabah sisi nöbeti saklar.', 'Doğu Çin davetsiz gemi sevmez.', 'Turna geçti, yol kapandı.'],
     ['Hat bozulmasın, davulu bekleyin!', 'Tek vuruş, üç gemi!', 'Jiao uyandı, sel geliyor!'],
     ['Kule yerinden oynamaz!', 'Yazıt burada, son sözün de burada!', 'Turnanın gölgesinden çık!']
   ],

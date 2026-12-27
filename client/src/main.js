@@ -22,6 +22,7 @@ import { AMAZON_ADALAR } from '../../shared/amazonYerlesim.js';
 import { MAX_TOP_MENZIL } from '../../shared/atisMekanik.js';
 import { HARITALAR, haritaBul, haritaParcaBul, HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
+import { haritaKomsulari, kenarGiris, kenarYakin, ICERI_YOL } from '../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
@@ -36,7 +37,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA, MISIR_HAVA, JAPONYA_HAVA, AFRIKA_HAVA, SIBIRYA_HAVA, KANADA_HAVA, MUSON_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, bekleyenAdaSayisi, yakinAdalariIsit, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA, MISIR_HAVA, JAPONYA_HAVA, AFRIKA_HAVA, SIBIRYA_HAVA, KANADA_HAVA, MUSON_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -50,6 +51,8 @@ import { hudIkonlariniUygula } from './render/hudIkon.js';
 import { feneriKizart } from './render/npcAileGemi.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur, ADA_KIYI } from './render/dunya.js';
+import { kenarBulutKur } from './render/kenarBulut.js';
+import { gecisPerdesiKur } from './gecisPerdesi.js';
 import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
 import { endulusAtmosferKur } from './render/endulusAtmosfer.js'; // martı, çiçek yaprağı, fırın dumanı
@@ -136,6 +139,7 @@ let tipiAktif = testOlayParam === 'tipi';
 let auroraAktif = testOlayParam === 'geceyarisi';
 let buzTaciSahipAd = '';
 let gecitBeklemeT = 0;
+let kenarGirisBilgi = null; // komşu haritaya kenardan geçerken yön ve hiza; sunucu aynı noktayı hesaplar
 let gecittenGir = false; // sıradaki bağlantıda sunucu gemiyi limana değil geçidin önüne koyar
 let spaceSaldiriAktif = false, otoYaklasimAktif = false;
 
@@ -340,6 +344,7 @@ const deniz = {
 };
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, deniz, aktifHaritaId, R);
+const kenarBulut = kenarBulutKur(S, () => kenarSecenekleri());
 const amazonAtmosfer = amazonAtmosferKur(S, {
   sesAyarAl: () => ses.ayarlar || { acik: ses.acik, ana: 0.92, ortam: 1 },
   baglamAl: () => ses.baglamAl?.()
@@ -379,6 +384,7 @@ const bogulmus = bogulmusOyunKur({
   S, C, fx, gunes, hemi, oyuncuKok: ana.grup, oyuncu, ses, sarsit, namluIsigiYak,
   harita: () => aktifHaritaId, bat: () => bogulmusLimanaDon()
 });
+const gecisPerdesi = gecisPerdesiKur(bogulmus.perde);
 // Batış ekranında gösterilir: gemiyi kim batırdı ve kaptan bir dahaki sefere ne yapabilir
 let batiran = null;
 let _batisIpucuNo = 0;
@@ -1608,8 +1614,9 @@ function durumSimdiYolla() { ag?.ekipmanYolla(ekipmanPaketi()); }
 
 const agOlaylar = {
   baslangicSecenek: () => {
-    const gecit = gecittenGir ? { gecittenGir: true, hpOran: oyuncu.hp / Math.max(1, oyuncu.maxHp) } : null;
+    const gecit = gecittenGir ? { gecittenGir: true, kenar: kenarGirisBilgi, hpOran: oyuncu.hp / Math.max(1, oyuncu.maxHp) } : null;
     gecittenGir = false;
+    kenarGirisBilgi = null;
     return { ...ekipmanPaketi(), ...filoGirisBilgisi(profil), ...gecit };
   },
   surumGeldi(v) {
@@ -3498,13 +3505,13 @@ function haritaHudGuncelle(hid) {
   const kanada = hid === 'kanada';
   const muson = hid === 'muson';
   if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat || karayip || cin || endulus || avustralya || misir || japonya || afrika || sibirya || kanada || muson || NPC_KAPALI_HARITALAR.includes(aktifHaritaId)) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : endulus ? 'Endülüs Kıyıları' : avustralya ? 'Avustralya · Kızıl Mercan' : misir ? 'Mısır · Altın Delta' : japonya ? 'Japonya · Kiraz Denizi' : afrika ? 'Batı Afrika · Baobab Kıyısı' : sibirya ? 'Sibirya · Buz Kapısı Denizi' : kanada ? 'Kanada · Akçaağaç Kıyısı' : muson ? 'Muson Adaları' : cin ? 'Penglai Adaları' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
+  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Karayip' : endulus ? 'Endülüs Kıyıları' : avustralya ? 'Avustralya · Kızıl Mercan' : misir ? 'Mısır · Altın Delta' : japonya ? 'Japonya · Kiraz Denizi' : afrika ? 'Batı Afrika · Baobab Kıyısı' : sibirya ? 'Sibirya · Buz Kapısı Denizi' : kanada ? 'Kanada · Akçaağaç Kıyısı' : muson ? 'Muson Adaları' : cin ? 'Doğu Çin' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Amazon';
 }
 haritaHudGuncelle(aktifHaritaId);
 
 // ---- [M] Büyük Dünya Haritası, İlk Giriş Hikâye Penceresi & Harita Geçiş Motoru ----
 let dunyaAtlas = null;
-// Atlastan yolculuk limandan limana olur: savaşta, batıkken ya da ambarda yük varken kaçış yolu değildir.
+// Atlastan yalnız düzenin dışındaki Ruh Ağacı Koyu'na gidilir ve oradan Santorini'ye dönülür (15 harita kenarlardan gezilir): savaşta, batıkken ya da ambarda yük varken kaçış yolu değildir.
 function atlastanGecis(hedefHaritaId) {
   if (gecerliHaritaId(hedefHaritaId) === aktifHaritaId) return;
   if (oyuncu.hp <= 0) return ganimetBildir('Gemin battı! Önce yeniden yelken aç.', '#ff9b7a');
@@ -3514,7 +3521,61 @@ function atlastanGecis(hedefHaritaId) {
   if (gecit && ticaretSistemi?.aktifHedefHaritaAl?.()) return ganimetBildir('📦 Ambarında yük var! Başka denize ancak geçitten yelkenle geçebilirsin.', '#e8b85c');
   haritaGecis(hedefHaritaId);
 }
-function haritaGecis(hedefHaritaId) {
+// Kenardan geçiş: gemi sınırdaki sise girince "Harita Değiştir" butonu çıkar, buton oklu haritayı açar
+const kenarBtn = document.getElementById('kenar-btn');
+const kargoHedefAl = () => ticaretSistemi?.aktifHedefHaritaAl?.();
+const kenarGirisAl = id => haritaGirisKontrol(id, { seviye: profil.veri.seviye || 1, kuzeyAcik: profil.kuzeyAcikMi(testKuzeyAcik), zorlaAcik: !!testKuzeyAcik });
+// Yük, geçidi olan haritada yalnız kendi hedefine taşınır (atlas kuralıyla aynı)
+const yukEngelMi = id => { const h = kargoHedefAl(); return !!h && h !== id && !!haritaBul(aktifHaritaId).buzGecidi; };
+const kenarSecenekleri = () => haritaKomsulari(aktifHaritaId).filter(k => kenarGirisAl(k.id).acik && !yukEngelMi(k.id));
+let kenarBtnAcik = false;
+function kenarBtnAdim(uygun) {
+  const k = uygun && oyuncu.hp > 0 && !panelSinifAcik && !bogulmus.aktif && !gecisPerdesi.aktif ? kenarYakin(aktifHaritaId, oyuncu.x, oyuncu.z) : null;
+  const acik = !!k?.id; // o kenarın ötesinde harita yoksa buton çıkmaz
+  if (acik === kenarBtnAcik) return;
+  kenarBtnAcik = acik;
+  kenarBtn?.classList.toggle('acik', acik);
+  if (acik && kenarGirisAl(k.id).acik) dunya.digerHaritayiOnYukle(k.id);
+}
+kenarBtn?.addEventListener('click', () => {
+  const yakin = kenarYakin(aktifHaritaId, oyuncu.x, oyuncu.z), secenek = kenarSecenekleri().filter(k => k.id === yakin?.id); // her kenar yalnız kendi yönündeki haritaya açılır
+  if (!yakin?.id || oyuncu.hp <= 0) return;
+  if (!secenek.length) {
+    const yuk = yukEngelMi(yakin.id);
+    return ganimetBildir(!yuk ? `🔒 ${kenarGirisAl(yakin.id).sebep}`
+      : kargoHedefAl() === aktifHaritaId ? '📦 Ambarında yük var! Önce onu bu denizde teslim et.' : '📦 Ambarında yük var! Başka denize ancak geçitten yelkenle geçebilirsin.', yuk ? '#e8b85c' : '#ff9b7a');
+  }
+  hedef = null;
+  if (ag?.bagli) ag.rotaDurYolla?.();
+  dunyaAtlas.kenarAc(secenek, kenardanGit);
+  ses.esyaSec('panel');
+});
+// Ekran yumuşakça kararır, harita değişir, aydınlanırken gemi geldiği yönün kenarındaki sisten çıkıp içeri süzülür
+function kenardanGit(id) {
+  const k = kenarSecenekleri().find(s => s.id === id);
+  if (!k || oyuncu.hp <= 0) return;
+  dunya.digerHaritayiOnYukle(id);
+  const cevrimici = !!ag?.bagli;
+  gecisPerdesi.basla(() => {
+    if (oyuncu.hp > 0) haritaGecis(id, { dx: k.dx, dz: k.dz, ox: oyuncu.x / HARITA_YARI, oz: oyuncu.z / HARITA_YARI });
+    denizHaritaModuUygula(aktifHaritaId); // yeni haritanın adaları hemen istensin, hazır mı sorusu onları beklesin
+  }, () => {
+    if (!dunya.adalarHazirMi() || bekleyenAdaSayisi() || (cevrimici && !ag.bagli)) return false;
+    yakinAdalariIsit(R, oyuncu.x, oyuncu.z, 800);
+    return true;
+  }, () => {
+    if (aktifHaritaId === id && oyuncu.hp > 0 && !hedef) kenarIceriRota(k);
+  });
+}
+// Sisten çıkan gemi kendiliğinden içeri süzülür; oyuncunun ilk tıklaması rotayı devralır
+function kenarIceriRota({ dx, dz }) {
+  const x = oyuncu.x + dx * ICERI_YOL, z = oyuncu.z + dz * ICERI_YOL;
+  if (karada(x, z, 16)) return;
+  hedef = new THREE.Vector3(x, 0, z);
+  if (ag?.bagli) ag.rotaYolla(x, z, true);
+  else oyuncu.v = AYAR.azamiHiz * .6; // sisten yelken açık çıkar
+}
+function haritaGecis(hedefHaritaId, kenar = null) {
   const yeniId = gecerliHaritaId(hedefHaritaId);
   if (yeniId === aktifHaritaId) return;
   const giris = haritaGirisKontrol(yeniId, {
@@ -3528,7 +3589,8 @@ function haritaGecis(hedefHaritaId) {
   }
   const bagliydi = !!ag?.bagli;
   // Yükle ya da savaşın içinden geçen gemi limana ışınlanmaz: yeni denizde geçidin önünde belirir, canı da aynı kalır
-  gecittenGir = !!haritaBul(yeniId).gecitGiris && (limanKilitSn(oyuncu) > 0 || !!ticaretSistemi?.aktifHedefHaritaAl?.());
+  kenarGirisBilgi = kenar;
+  gecittenGir = !!kenar || !!haritaBul(yeniId).gecitGiris && (limanKilitSn(oyuncu) > 0 || !!ticaretSistemi?.aktifHedefHaritaAl?.());
   aktifHaritaId = yeniId;
   haritaHudGuncelle(aktifHaritaId);
   simHaritaSec(aktifHaritaId);
@@ -3546,8 +3608,8 @@ function haritaGecis(hedefHaritaId) {
   bossSayacUiGuncelle();
   dunyaAtlas?.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
 
-  // Gemiyi yeni haritanın güvenli limanına yerleştir & eski haritanın geçici hedeflerini/varlıklarını anında sıfırla
-  const dogus = gecittenGir ? hCfg.gecitGiris : LIMAN.baslangic;
+  // Gemiyi yeni haritanın limanına, kenardan geldiyse karşı kenarına yerleştir & eski haritanın geçici hedeflerini/varlıklarını anında sıfırla
+  const dogus = kenar ? kenarGiris(aktifHaritaId, kenar, karada) : gecittenGir ? hCfg.gecitGiris : LIMAN.baslangic;
   oyuncu.x = dogus.x;
   oyuncu.z = dogus.z;
   oyuncu.h = dogus.h;
@@ -3561,7 +3623,7 @@ function haritaGecis(hedefHaritaId) {
   sunucuBen.x = oyuncu.x;
   sunucuBen.z = oyuncu.z;
   sunucuBen.h = oyuncu.h;
-  sunucuBen.v = 0;
+  sunucuBen.v = oyuncu.v;
   sunucuBen.hazir = false;
   fx.kurdeleGizle(oyuncu);
   ana.grup.position.set(oyuncu.x, 0, oyuncu.z);
@@ -3621,22 +3683,22 @@ function haritaGecis(hedefHaritaId) {
   ag?.haritaDegistir?.();
   if (aktifHaritaId === 'map2') {
     ses.saatKulesiCani(3);
-    ganimetBildir('❄️ 2. DURAK: Donmuş Kuzey Fiyordu\'na ulaştın · Buzul Kraliyet Tersanesi', '#8ef0ff');
+    ganimetBildir('❄️ 8. HARİTA: Donmuş Kuzey Fiyordu\'na ulaştın · Buzul Kraliyet Tersanesi', '#8ef0ff');
     if (!profil.veri.kuzeyGirisGoruldu) setTimeout(() => dunyaAtlas?.hikayeAc(false), 650);
   } else if (aktifHaritaId === 'map3') {
-    ganimetBildir('🏛️ 1. DURAK: Adalar Denizi\'ne döndün · Santorini Limanı', '#9cf2ff');
+    ganimetBildir('🏛️ 3. HARİTA: Adalar Denizi\'ne döndün · Santorini Limanı', '#9cf2ff');
   } else if (aktifHaritaId === 'cam') {
-    ganimetBildir('🏔️ 4. DURAK: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
+    ganimetBildir('🏔️ 9. HARİTA: Niflheim Fiyordu\'na ulaştın · Niflheim Limanı', '#7fe0cf');
   } else if (aktifHaritaId === 'baharat') {
-    ganimetBildir('🌅 5. DURAK: Baharat Denizi\'ne ulaştın · Baharat Limanı', '#f0c27a');
+    ganimetBildir('🌅 4. HARİTA: Baharat Denizi\'ne ulaştın · Baharat Limanı', '#f0c27a');
   } else if (aktifHaritaId === 'karayip') {
-    ganimetBildir('⛈️ 6. DURAK: Fırtına Kıyısı\'na ulaştın · Korsan Limanı', '#7fc4e8');
+    ganimetBildir('⛈️ 1. HARİTA: Karayip\'e ulaştın · Korsan Limanı', '#7fc4e8');
   } else if (aktifHaritaId === 'cin') {
-    ganimetBildir('🌫️ 7. DURAK: Penglai Adaları\'na ulaştın · Penglai Limanı', '#a9d8c4');
+    ganimetBildir('🌫️ 5. HARİTA: Doğu Çin\'e ulaştın · Doğu Çin Limanı', '#a9d8c4');
   } else if (aktifHaritaId === 'endulus') {
-    ganimetBildir('🌇 8. DURAK: Endülüs Kıyıları\'na ulaştın · Endülüs Limanı', '#f2b36b');
+    ganimetBildir('🌇 2. HARİTA: Endülüs Kıyıları\'na ulaştın · Endülüs Limanı', '#f2b36b');
   } else if (aktifHaritaId === 'avustralya') {
-    ganimetBildir('🪸 15. DURAK: Avustralya · Kızıl Mercan Denizi\'ne ulaştın · Kızıl Yarık Limanı', '#5ce0f0');
+    ganimetBildir('🪸 15. HARİTA: Avustralya · Kızıl Mercan Denizi\'ne ulaştın · Kızıl Yarık Limanı', '#5ce0f0');
   } else if (aktifHaritaId === 'misir') {
     ganimetBildir('🏺 13. HARİTA: Mısır · Altın Delta\'ya ulaştın · Sütunlu Kanal Limanı', '#e9c98a');
   } else if (aktifHaritaId === 'japonya') {
@@ -3652,7 +3714,7 @@ function haritaGecis(hedefHaritaId) {
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
-    ganimetBildir('🌧️ 3. DURAK: Unutulmuşların Adası\'na ulaştın · Yağmur Ormanı Suları', '#ffd878');
+    ganimetBildir('🌧️ 11. HARİTA: Amazon\'a ulaştın · Yağmur Ormanı Suları', '#ffd878');
   }
   tersane?.ciz?.();
   if (typeof adaOlcekYenile === 'function') adaOlcekYenile();
@@ -3881,7 +3943,7 @@ document.getElementById('adm-bogulmus')?.addEventListener('click', () => {
   else bogulmus.basla();
 });
 document.getElementById('adm-amaterasu')?.addEventListener('click', () => {
-  if (aktifHaritaId !== 'map3') { ganimetBildir('☀️ Amaterasu yalnız Map 1\'de (Santorini) çağrılabilir.', '#ffb070'); return; }
+  if (aktifHaritaId !== 'map3') { ganimetBildir('☀️ Amaterasu yalnız Santorini\'de çağrılabilir.', '#ffb070'); return; }
   if (ag.bagli) { ag.bossCagirYolla(); return; }
   if (!bossDusman || bossDusman.id !== MAP1_BOSS_REF.id) return;
   if (bossDusman.s.hp > 0) { ganimetBildir('☀️ Amaterasu zaten denizde!', '#ffb070'); return; }
@@ -5550,7 +5612,7 @@ function haritaParcaIsle(parcaId, ad) {
     dunya.digerHaritayiOnYukle();
     kuzeyGemileriIsit();
     ses.saatKulesiCani(4);
-    ganimetBildir(`🗺️ KUZEY HARİTASI TAMAMLANDI (${res.toplam}/${HARITA_PARCALARI.length})! Haritanın güneyinde BUZ GEÇİDİ açıldı — [M] ile Donmuş Kuzey Fiyordu'na yelken aç!`, '#8ef5ff', 6500);
+    ganimetBildir(`🗺️ KUZEY HARİTASI TAMAMLANDI (${res.toplam}/${HARITA_PARCALARI.length})! Kuzeyin yolu açıldı — haritanın üst kenarından ya da [M] ile Donmuş Kuzey Fiyordu'na yelken aç!`, '#8ef5ff', 6500);
   } else {
     ses.seviye();
     ganimetBildir(`🗺️ ${ad || 'Kuzey Haritası Parçası'} ele geçirildi! (${res.toplam}/${HARITA_PARCALARI.length} · [M] Dünya Haritası)`, '#ffe07a', 6500);
@@ -6879,7 +6941,9 @@ function adim(dt) {
   const kuzeyAcikMi = profil.kuzeyAcikMi(testKuzeyAcik);
   const kargoHedefH = ticaretSistemi?.aktifHedefHaritaAl?.();
   const kargoGecitte = !!kargoHedefH && kargoHedefH !== aktifHaritaId;
-  const gecitAcik = kuzeyAcikMi || kargoGecitte; // yük geçitten taşınır: Kuzey kilitliyken de geçit görünmeli
+  // Haritalar arası yol kenarlardır; geçit halkası yalnız ambarda başka denize yük varken ve Ruh Ağacı Koyu'nda açılır
+  const gecitAcik = kargoGecitte || aktifHaritaId === 'ruh';
+  kenarBtnAdim(gecitBeklemeT <= 0);
   if (gecitBeklemeT > 0) gecitBeklemeT = Math.max(0, gecitBeklemeT - dt);
   else if (oyuncu.hp > 0) {
     const bg = haritaBul(aktifHaritaId).buzGecidi;
@@ -6887,7 +6951,7 @@ function adim(dt) {
     const bgGiris = bg && hedefH
       ? haritaGirisKontrol(hedefH, { seviye: profil.veri.seviye || 1, kuzeyAcik: kuzeyAcikMi, zorlaAcik: !!testKuzeyAcik })
       : null;
-    if (bg && bgGiris?.acik && Math.hypot(oyuncu.x - bg.x, oyuncu.z - bg.z) < (bg.r || 32)) {
+    if (bg && gecitAcik && bgGiris?.acik && Math.hypot(oyuncu.x - bg.x, oyuncu.z - bg.z) < (bg.r || 32)) {
       haritaGecis(hedefH);
     }
   }
@@ -6898,6 +6962,8 @@ function adim(dt) {
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.
+  gecisPerdesi.guncelle(dt);
+  kenarBulut.guncelle(T, aktifHaritaId, oyuncu.x, oyuncu.z, sisBas, sisBit, !ruhMu && abisOran < .35);
   dunya.guncelle(T, dt, oyuncu.x, oyuncu.z, C, sisBit, { tipiAktif: tipiDaralt, auroraAktif, gecitAcik, abisGorunurluk: 1 - abisOran, bossVar: map2Mi && dusmanlar.some(d => d.s.tip === 'boss' && (d.s.hp > 0 || (ag?.bagli && !d.aoiAktif))) });
   amazonAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, aktifHaritaId === 'map1' || (aktifHaritaId === 'map3' && tutulma.aktif), yakinlik / UZAK, aktifHaritaId === 'map1');
   santoriniAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, map3Mi);
