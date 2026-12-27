@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
-import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
+import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
 
 export const VERICI_BY_HARITA = {
@@ -200,7 +200,22 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   const [gtSira, gtSay, gtAd, gtBar, gtAlt] = ['.gt-sira', '.gt-say', '.gt-ad', '.gt-bar i', '.gt-alt'].map(q => takip.querySelector(q));
 
   let sonIsaretHarita = '', sonTakipHarita = '';
-  let tkG = null, tkIl = -1, tkTamam = false, tkMesafe = -1;
+  let tkG = null, tkIl = -1, tkTamam = false, tkMesafe = -1, tkSay = '';
+
+  // Kartın sağ üstündeki sayaç: geçit görevinde yön ve mesafe, süreli seride kalan süre de yazılır
+  const OKLAR = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗']; // mini haritadaki yönler: +x sağ, +z aşağı
+  function sayacYazi(g, il) {
+    if (g.nokta) {
+      const o = oyuncuAl(), dx = g.nokta[0] - o.x, dz = g.nokta[1] - o.z;
+      return `${OKLAR[(Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8]} ${Math.round(Math.hypot(dx, dz) / 10) * 10} m`;
+    }
+    let ek = '';
+    if (g.sure && il) {
+      const sn = Math.max(0, Math.ceil(g.sure - (Date.now() - seriTaze(g)[0]) / 1000)) || 0;
+      ek = ` · ${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
+    }
+    return `${sayi(il)} / ${sayi(g.hedef)}${ek}`;
+  }
 
   function haritaGorunumuEslestir(hid, gv) {
     if (sonIsaretHarita !== hid) {
@@ -238,7 +253,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       gtPortre.innerHTML = kartResmi(hid);
     }
     gtSira.textContent = `Görev ${sira + 1} / ${liste.length}`;
-    gtSay.textContent = `${g.hedef} / ${g.hedef}`;
+    gtSay.textContent = `${sayi(g.hedef)} / ${sayi(g.hedef)}`;
     gtBar.style.width = '100%';
     gtAd.innerHTML = '<span class="gt-cizgi"></span>';
     gtAd.firstChild.textContent = g.ad;
@@ -301,16 +316,17 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     if (g !== tkG || il !== tkIl || tamam !== tkTamam) {
       const ilerledi = g === tkG && il > tkIl;
       const yeni = g !== tkG;
-      tkG = g; tkIl = il; tkTamam = tamam; tkMesafe = -1;
+      tkG = g; tkIl = il; tkTamam = tamam; tkMesafe = -1; tkSay = '';
       gtSira.textContent = tamam ? 'Görev Tamamlandı' : `Görev ${liste.indexOf(g) + 1} / ${liste.length}`;
-      gtSay.textContent = tamam ? '✓' : `${il} / ${g.hedef}`;
       gtAd.textContent = g.ad;
       gtBar.style.width = `${il / Math.max(1, g.hedef) * 100}%`;
       if (!tamam) gtAlt.innerHTML = `${paraMetinHTML(g.altin, 'altin', { boyut: 13 })} · ${paraMetinHTML(g.inci, 'inci', { boyut: 13 })} · ${sayi(g.xp)} XP`;
       takip.classList.toggle('tamam', tamam);
       if (yeni) takip.classList.add('acik');
-      if (ilerledi) takip.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
+      if (ilerledi && g.hedef < 100) takip.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
     }
+    const say = tamam ? '✓' : sayacYazi(g, il);
+    if (say !== tkSay) gtSay.textContent = tkSay = say;
     if (tamam && gv) { // ödül için dönüş mesafesi, 10 m adımlı
       const o = oyuncuAl();
       const m = Math.round(Math.hypot(o.x - gv.konum.x, o.z - gv.konum.z) / 10) * 10;

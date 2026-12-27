@@ -213,7 +213,8 @@ const { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } = await import('../shared/npc
 const { MAP1_GOREV_SABLON } = await import('../shared/map1Gorevler.js');
 const { KUZEY_GOREV_SABLON } = await import('../shared/kuzeyIcerik.js');
 const { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } = await import('../shared/ruhVeSantoriniGorevler.js');
-const { HARITA_GOREVLERI } = await import('../shared/haritaGorevleri.js');
+const { HARITA_GOREVLERI, GECIT_YARICAP } = await import('../shared/haritaGorevleri.js');
+const { HARITALAR: gorevHaritalari } = await import('../shared/haritalar.js');
 const { haritaNpcTanimlari: gorevNpcleri } = await import('../shared/npcHarita.js');
 const { aileBul: gorevAilesi } = await import('../shared/aileler.js');
 
@@ -272,12 +273,43 @@ const gorevIdler = new Set(tumGorevler.map(g => g.id));
 const gorevOk = gorevIdler.size === tumGorevler.length && tumGorevler.every(g => g.hedef > 0 && (g.altin > 0 || g.xp > 0 || g.inci > 0 || g.ruhKristal > 0));
 kontrol(gorevOk, 'Harita görev zincirleri benzersiz ve pozitif ödüllü', `${tumGorevler.length} görev`);
 // Görevde istenen gemi o haritada gerçekten doğuyor, sancak gemisi istenmiyor
+const SARTLI_GOREV = ['filo_hasar', 'filo_kritik', 'filo_seri', 'filo_saglam'];
 const olmayan = Object.entries(HARITA_GOREVLERI).flatMap(([hid, h]) => h.gorevler.filter(g => {
   const gemiler = gorevNpcleri(hid).filter(n => n.aileId === h.aile);
+  if (!g.tip.startsWith('filo_') || SARTLI_GOREV.includes(g.tip)) return false;
   const rol = g.tip.slice(5);
   return rol === 'sancak' || !gemiler.some(n => rol === 'batir' || gorevAilesi(h.aile).kademeler[n.kademe - 1].rol === rol);
 }).map(g => g.id));
 kontrol(!olmayan.length, '12 yeni haritada görevin istediği gemi haritada var', olmayan.join(', '));
+// Köprü altı görevleri: nokta suda ve limandan oyuncu gemisiyle ulaşılıyor (4 m ızgarada yayılma)
+const { haritaKaraTestiAl: gorevKara } = await import('../shared/adaMaskeleri.js');
+const kapaliGecit = Object.entries(HARITA_GOREVLERI).flatMap(([hid, h]) => h.gorevler.filter(g => {
+  if (g.tip !== 'gecit') return false;
+  const kara = gorevKara(hid), { x, z } = gorevHaritalari[hid].liman.baslangic, Q = 4, YARI = 896 / Q;
+  const kuyruk = [[Math.round(x / Q), Math.round(z / Q)]], gorulen = new Set([kuyruk[0].join()]);
+  for (const [i, j] of kuyruk) {
+    if (Math.hypot(i * Q - g.nokta[0], j * Q - g.nokta[1]) < GECIT_YARICAP / 2) return false;
+    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+      const k = `${a},${b}`;
+      if (Math.abs(a) > YARI || Math.abs(b) > YARI || gorulen.has(k) || kara(a * Q, b * Q, 4.6)) continue;
+      gorulen.add(k); kuyruk.push([a, b]);
+    }
+  }
+  return true;
+}).map(g => g.id));
+kontrol(!kapaliGecit.length, 'Köprü altı görevlerinin geçidine limandan ulaşılıyor', kapaliGecit.join(', '));
+// Ödül dengesi: görev altını, o iş için batırılan gemilerin kendi altınını aşmaz (süreli seride en çok %20 fazlası)
+const dengesiz = Object.entries(HARITA_GOREVLERI).flatMap(([hid, h]) => {
+  const ks = gorevAilesi(h.aile).kademeler, rol = r => ks.find(k => k.rol === r);
+  const altinHp = ['akinci', 'muhafiz', 'agir'].reduce((t, r) => t + rol(r).altin / rol(r).maxHp / 3, 0);
+  return h.gorevler.filter(g => {
+    const kazanc = g.tip === 'gecit' ? rol('akinci').altin : g.tip === 'filo_hasar' ? g.hedef * altinHp : g.tip === 'filo_kritik' ? g.hedef * altinHp * 2
+      : g.hedef * (rol(g.tip.slice(5)) || rol('akinci')).altin;
+    const oran = g.altin / kazanc;
+    return oran < .6 || oran > (g.tip === 'filo_seri' ? 1.2 : 1.1);
+  }).map(g => g.id);
+});
+kontrol(!dengesiz.length, '12 yeni haritada görev ödülleri dengeli', dengesiz.join(', '));
 
 // ---------------------------------------------------------------------------
 // BÖLÜM 5: FAZ 4 (V4.4.1) KRİTİK SAVAŞ, HARİTA & ÜÇLÜ-SENKRON KURALLARI

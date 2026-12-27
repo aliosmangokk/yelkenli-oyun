@@ -8,7 +8,7 @@ import { ticaretVarsayilan, ticaretVeriTemizle } from '../../shared/ticaret.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
-import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
+import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
 import { kaptanStat } from '../../shared/kaptanKartlari.js';
 import { kartSistemiVarsayilan, kartSistemiTemizle } from './kaptanKart/oyunBagla.js';
@@ -161,7 +161,10 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       const yeniZincirler = yeniGorevler().haritaGorevler;
       for (const [hid, liste] of Object.entries(yeniZincirler)) {
         const eski = Array.isArray(ham.haritaGorevler?.[hid]) ? ham.haritaGorevler[hid] : [];
-        for (const g of liste) Object.assign(g, eski.find(x => x?.id === g.id));
+        for (const g of liste) {
+          const e = eski.find(x => x?.id === g.id);
+          Object.assign(g, e, e && e.tip !== g.tip && !e.tamam ? { ilerleme: 0 } : null); // görevin türü değiştiyse eski sayım geçmez
+        }
       }
       p.haritaGorevler = yeniZincirler;
       // Görev tanımı kayıtta da durur: ad, hedef ve ödül şablondan tazelenir; ilerleme ve ödül durumu korunur
@@ -567,11 +570,23 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       for (const [liste, yonlendirme, renk] of gruplar) {
         const g = liste.find(x => !x.alindi); // yalnız sıradaki görev ilerler: 1 bitmeden 2 sayılmaz
         if (!g || g.tip !== tip || g.tamam || !g.kabul) continue;
-        g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
+        if (g.sure) { // süreli seri: yalnız son `sure` saniyedeki batırmalar
+          g.anlar = [...seriTaze(g), ...Array(miktar).fill(Date.now())];
+          g.ilerleme = Math.min(g.hedef, g.anlar.length);
+        } else g.ilerleme = Math.min(g.hedef, (g.ilerleme || 0) + miktar);
         if (g.ilerleme >= g.hedef) gorevBitir(g, liste.some(x => !x.kabul) ? yonlendirme : '', renk);
         degisti = true;
       }
       if (degisti) kaydet();
+    },
+    // Süreli seride penceresi dolan batırmayı düşürür
+    gorevSuresiIsle(hid) {
+      const g = this.aktifGorev(hid);
+      if (!g?.sure || g.tamam || !g.ilerleme) return;
+      const taze = seriTaze(g);
+      if (taze.length === g.ilerleme) return;
+      g.anlar = taze; g.ilerleme = taze.length;
+      kaydet();
     },
     // Görev vericinin sıradaki emri: ödülü alınmamış ilk görev (görevler sırayla verilir)
     aktifGorev(hid = 'map1') {

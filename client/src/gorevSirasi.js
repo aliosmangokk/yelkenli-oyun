@@ -7,6 +7,7 @@ import { haritaBul, HARITA_SIRASI, HARITA_PARCALARI } from '../../shared/harital
 import { KAN_DENIZI, KAN_AYNI_KAPTAN, kanAd } from '../../shared/gunlukGorev.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
+import { gorevIpucu } from '../../shared/haritaGorevleri.js';
 
 const TIK = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 L10 17.5 L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const KILIT = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 11 V8 a4 4 0 0 1 8 0 V11" stroke="currentColor" stroke-width="2.2"/><rect x="5.5" y="11" width="13" height="9" rx="1.5" fill="currentColor"/></svg>';
@@ -67,13 +68,14 @@ export function gorevSirasiKur({ profil, aktifHaritaAl, testKuzeyAcik = false, b
       const hal = g.alindi ? 'bitti' : g === siradaki ? 'aktif' : 'kilitli';
       const il = Math.min(g.hedef, g.ilerleme || 0);
       let alt = '';
-      if (hal === 'aktif') alt = g.kabul
+      if (hal === 'aktif' && gorevIpucu(g)) alt = `<p class="gs-ipucu">${gorevIpucu(g)}</p>`;
+      if (hal === 'aktif') alt += g.kabul
         ? `<div class="gs-bar"><i style="width:${il / Math.max(1, g.hedef) * 100}%"></i></div>`
         : '';
       if (hal !== 'bitti') alt += odulHTML(g);
       if (hal === 'aktif' && !g.kabul) alt += `<button type="button" class="gv-btn gs-kabul" data-gs-kabul="${g.id}">⚓ Görevi Kabul Et</button>`;
       return `<li class="gs-${hal}"><span class="gs-no">${hal === 'bitti' ? TIK : hal === 'kilitli' ? KILIT : i + 1}</span>
-        <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${g.ad}</span>${hal === 'aktif' && g.kabul ? `<b class="gs-sayac">${il} / ${g.hedef}</b>` : ''}</div>${alt}</div></li>`;
+        <div class="gs-govde"><div class="gs-satir"><span class="gs-ad">${g.ad}</span>${hal === 'aktif' && g.kabul ? `<b class="gs-sayac">${sayi(il)} / ${sayi(g.hedef)}</b>` : ''}</div>${alt}</div></li>`;
     }).join('');
     panel.innerHTML = `${sekmeHTML()}<div class="gs-bas"><b>${haritaBul(hid).ad}</b><span>${kalan ? `${kalan} görev kaldı` : liste.length ? 'Bütün görevler bitti' : 'Bu haritada henüz görev yok'}</span></div><ol>${satirlar}</ol>${muhurHTML(hid)}`;
   }

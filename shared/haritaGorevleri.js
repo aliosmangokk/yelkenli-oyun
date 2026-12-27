@@ -1,93 +1,115 @@
 // Haritaya özel görev zincirleri: Santorini, Kuzey, Unutulmuşlar ve Ruh dışındaki 12 harita (o dördü kendi dosyalarında).
-// Zincir: akıncı → bekçi → ağır gemi → büyük av → son görev. Sancak gemisi istenmez (12 dakikada bir doğar).
-// tip 'filo_<rol>': ailenin o roldeki gemisi (shared/npc → kademeler[].rol); 'filo_batir': ailenin herhangi bir gemisi.
-// Görev altını, o gemileri batırınca zaten kazanılan altının yaklaşık %72'sidir; avlanmak hep değerli kalır.
-const gorev = (harita, no, rol, hedef, ad, altin, xp, inci) => ({ id: `${harita}_gorev_${no}`, tip: `filo_${rol}`, ad, hedef, altin, xp, inci });
+// Görev türleri (hepsi haritanın kendi ailesine karşı; sancak gemisi istenmez, 12 dakikada bir doğar):
+//   filo_<rol>   ailenin o roldeki gemisini batır (shared/npc → kademeler[].rol)
+//   filo_hasar   aile gemilerine toplam hasar ver            filo_kritik  yalnız kritik vuruşların hasarı sayılır
+//   filo_seri    `sure` saniye içinde `hedef` gemi batır     filo_saglam  can yarının üstündeyken batırılan gemi sayılır
+//   gecit        haritanın köprüsünün altından geç (`nokta`: kanalın ortası)
+// Hiçbir görev kaybedilmez: süre dolunca yalnız eskiyen batırma düşer.
+// Ödül: göreve giden gemilerin kendi altınının %72'si; şartlı görevde %75-115. Ölçüyü `npm run check` denetler.
+const gorev = (harita, no, tip, hedef, ad, altin, xp, inci, ek) => ({ id: `${harita}_gorev_${no}`, tip, ad, hedef, altin, xp, inci, ...ek });
+const gecit = (harita, no, x, z, ad, altin, xp, inci) => gorev(harita, no, 'gecit', 1, ad, altin, xp, inci, { nokta: [x, z] });
+const seri = (harita, no, hedef, dk, ad, altin, xp, inci) => gorev(harita, no, 'filo_seri', hedef, ad, altin, xp, inci, { sure: dk * 60 });
+
+export const GECIT_YARICAP = 16;   // kanal yaklaşık 25 m geniş
+export const SAGLAM_CAN_ORANI = .5; // filo_saglam: batırma anında canın en az bu kadarı durmalı
+
+// Görev adının altında, yalnız sıradaki görevde görünen kısa açıklama
+const IPUCU = {
+  filo_hasar: 'Haritanın filosuna verdiğin her hasar sayılır, sancak gemisi dahil.',
+  filo_kritik: 'Yalnız kritik vuruşların hasarı sayılır. Yarım menzile gir, kritik şansın artar.',
+  filo_seri: 'Süre ilk batırmayla başlar. Yetişmezse yalnız en eski batırma düşer.',
+  filo_saglam: 'Canın yarının altındayken batırdığın gemi sayılmaz. Önce tamir ol.',
+  gecit: 'Yön ve mesafe soldaki görev kartında.'
+};
+export const gorevIpucu = g => IPUCU[g?.tip] || '';
+
+// Süreli seri: penceresi dolan batırmalar düşer
+export const seriTaze = (g, simdi = Date.now()) => (g.anlar || []).filter(t => simdi - t < g.sure * 1000);
 
 // Kolaydan zora
 export const HARITA_GOREVLERI = {
   endulus: { aile: 'herkul_sutunlari', gorevler: [
-    gorev('endulus', 1, 'akinci', 5, 'Altın Elma: 5 Hesperia Batır', 5000, 850, 25),
-    gorev('endulus', 2, 'muhafiz', 4, 'İki Sütun: 4 Kalpe Batır', 6000, 800, 30),
-    gorev('endulus', 3, 'agir', 2, 'Yüz Başlı Ladon: 2 Ladon Batır', 6500, 500, 35),
-    gorev('endulus', 4, 'batir', 8, 'Boğazı Aç: 8 Herkül Sütunları Gemisi Batır', 9000, 1450, 40),
-    gorev('endulus', 5, 'muhafiz', 6, 'Dünyanın Ucu: 6 Kalpe Batır', 10000, 1200, 55)
+    gorev('endulus', 1, 'filo_akinci', 5, 'Altın Elma: 5 Hesperia Batır', 5000, 850, 25),
+    gecit('endulus', 2, 537, -445, 'İki Yaka: Kemerli Boğaz\'ın Altından Geç', 1500, 350, 30),
+    gorev('endulus', 3, 'filo_agir', 2, 'Yüz Başlı Ladon: 2 Ladon Batır', 6000, 500, 35),
+    seri('endulus', 4, 4, 6, 'Boğazı Aç: 6 Dakikada 4 Gemi Batır', 6500, 1050, 40),
+    gorev('endulus', 5, 'filo_hasar', 9000, 'Dünyanın Ucu: Filoya 9.000 Hasar Ver', 15500, 1900, 55)
   ] },
   misir: { aile: 'apofis_filosu', gorevler: [
-    gorev('misir', 1, 'akinci', 5, 'Güneşi İten: 5 Skarabe Batır', 6000, 700, 30),
-    gorev('misir', 2, 'muhafiz', 3, 'Timsahın Payı: 3 Sobek Batır', 7500, 650, 35),
-    gorev('misir', 3, 'agir', 2, 'Yürek Yiyen: 2 Ammit Batır', 8500, 650, 40),
-    gorev('misir', 4, 'batir', 8, 'Nil Ağzında Temizlik: 8 Apofis Gemisi Batır', 12000, 1300, 45),
-    gorev('misir', 5, 'muhafiz', 5, 'Güneş Kayığı: 5 Sobek Batır', 13500, 1050, 60)
+    gecit('misir', 1, -20, -410, 'Nil Yolu: Dev Kapı\'nın Altından Geç', 1500, 250, 30),
+    gorev('misir', 2, 'filo_hasar', 5000, 'Güneşi İten: Filoya 5.000 Hasar Ver', 8500, 750, 35),
+    gorev('misir', 3, 'filo_agir', 2, 'Yürek Yiyen: 2 Ammit Batır', 8000, 650, 40),
+    gorev('misir', 4, 'filo_saglam', 6, 'Kalbin Tartısı: Canın Yarıdan Fazlayken 6 Gemi Batır', 9000, 1050, 45),
+    gorev('misir', 5, 'filo_muhafiz', 6, 'Güneş Kayığı: 6 Sobek Batır', 14500, 1250, 60)
   ] },
   afrika: { aile: 'anansi_kardesligi', gorevler: [
-    gorev('afrika', 1, 'akinci', 6, 'Ağın Ucu: 6 Ağ Ören Batır', 8000, 800, 35),
-    gorev('afrika', 2, 'muhafiz', 3, 'Nehrin Ejderi: 3 Ninki Nanka Batır', 8500, 700, 40),
-    gorev('afrika', 3, 'agir', 2, 'Ormanın Gölgesi: 2 Sasabonsam Batır', 9500, 700, 45),
-    gorev('afrika', 4, 'batir', 8, 'Ağı Yırt: 8 Anansi Gemisi Batır', 13500, 1300, 55),
-    gorev('afrika', 5, 'muhafiz', 5, 'Altın Yolu: 5 Ninki Nanka Batır', 15500, 1150, 70)
+    gorev('afrika', 1, 'filo_akinci', 6, 'Ağın Ucu: 6 Ağ Ören Batır', 8000, 800, 35),
+    gecit('afrika', 2, -23, -435, 'Altın Yolu: Toron Köprüsü\'nün Altından Geç', 2000, 250, 40),
+    gorev('afrika', 3, 'filo_kritik', 2500, 'Zayıf Düğüm: Kritik Vuruşla 2.500 Hasar Ver', 8500, 700, 45),
+    seri('afrika', 4, 5, 8, 'Ağı Yırt: 8 Dakikada 5 Gemi Batır', 11000, 1100, 55),
+    gorev('afrika', 5, 'filo_hasar', 14000, 'Masalın Sonu: Filoya 14.000 Hasar Ver', 23000, 1950, 70)
   ] },
   cam: { aile: 'sis_kurtlari', gorevler: [
-    gorev('cam', 1, 'akinci', 4, 'Sisteki Fenerler: 4 Sköll veya Hati Batır', 6500, 550, 40),
-    gorev('cam', 2, 'muhafiz', 3, 'Rün Kıran: 3 Stav Muhafızı Batır', 9500, 700, 45),
-    gorev('cam', 3, 'agir', 2, 'Zinciri Kopan: 2 Garm Batır', 11000, 800, 55),
-    gorev('cam', 4, 'akinci', 8, 'Sürü Dağılıyor: 8 Sköll veya Hati Batır', 12000, 1100, 65),
-    gorev('cam', 5, 'muhafiz', 5, 'Fiyordun Kapısı: 5 Stav Muhafızı Batır', 17500, 1200, 85)
+    gorev('cam', 1, 'filo_hasar', 4500, 'Sisteki Fenerler: Filoya 4.500 Hasar Ver', 7500, 600, 40),
+    gorev('cam', 2, 'filo_kritik', 2500, 'Rün Kıran: Kritik Vuruşla 2.500 Hasar Ver', 8500, 650, 45),
+    gorev('cam', 3, 'filo_agir', 2, 'Zinciri Kopan: 2 Garm Batır', 10500, 800, 55),
+    seri('cam', 4, 5, 8, 'Sürü Dağılıyor: 8 Dakikada 5 Gemi Batır', 13000, 1100, 65),
+    gorev('cam', 5, 'filo_muhafiz', 6, 'Fiyordun Kapısı: 6 Stav Muhafızı Batır', 19000, 1450, 85)
   ] },
   sibirya: { aile: 'mamut_disi', gorevler: [
-    gorev('sibirya', 1, 'akinci', 4, 'İlk Ayaz: 4 Samur Batır', 7500, 600, 45),
-    gorev('sibirya', 2, 'muhafiz', 3, 'Ayaz Dede: 3 Morozko Batır', 10000, 750, 50),
-    gorev('sibirya', 3, 'agir', 2, 'Buzun Altındaki Dişler: 2 Mamut Batır', 12500, 850, 60),
-    gorev('sibirya', 4, 'batir', 8, 'Yalnız Avcılar: 8 Mamut Dişi Gemisi Batır', 19500, 1600, 70),
-    gorev('sibirya', 5, 'muhafiz', 5, 'Buz Kapısı: 5 Morozko Batır', 20000, 1250, 95)
+    gecit('sibirya', 1, 437, -452, 'Buz Kapısı: Taş Kemerin Altından Geç', 2500, 300, 45),
+    gorev('sibirya', 2, 'filo_akinci', 5, 'İlk Ayaz: 5 Samur Batır', 9500, 750, 50),
+    gorev('sibirya', 3, 'filo_hasar', 10000, 'Buzun Altındaki Dişler: Filoya 10.000 Hasar Ver', 15000, 1150, 60),
+    gorev('sibirya', 4, 'filo_saglam', 6, 'Yalnız Avcı: Canın Yarıdan Fazlayken 6 Gemi Batır', 14500, 1150, 70),
+    gorev('sibirya', 5, 'filo_muhafiz', 6, 'Ayaz Dede: 6 Morozko Batır', 20000, 1450, 95)
   ] },
   baharat: { aile: 'altin_kervan', gorevler: [
-    gorev('baharat', 1, 'akinci', 5, 'Kervanın Kalkanı: 5 Sambuk Batır', 8500, 650, 50),
-    gorev('baharat', 2, 'hazine', 2, 'Kaçan Hazine: 2 Bağla Batır', 9000, 450, 55),
-    gorev('baharat', 3, 'muhafiz', 3, 'Boğaz Bekçileri: 3 Gurab Batır', 10500, 750, 65),
-    gorev('baharat', 4, 'agir', 2, 'Simurg\'un Kanadı: 2 Simurg Batır', 11000, 800, 75),
-    gorev('baharat', 5, 'muhafiz', 5, 'Boğaz Bizim: 5 Gurab Batır', 19000, 1250, 100)
+    gorev('baharat', 1, 'filo_akinci', 5, 'Kervanın Kalkanı: 5 Sambuk Batır', 8500, 650, 50),
+    gorev('baharat', 2, 'filo_hazine', 2, 'Kaçan Hazine: 2 Bağla Batır', 9000, 450, 55),
+    gorev('baharat', 3, 'filo_saglam', 5, 'Boğaz Bekçisi: Canın Yarıdan Fazlayken 5 Gemi Batır', 11000, 850, 65),
+    gorev('baharat', 4, 'filo_kritik', 4500, 'Simurg\'un Kanadı: Kritik Vuruşla 4.500 Hasar Ver', 15000, 1050, 75),
+    gorev('baharat', 5, 'filo_hasar', 14000, 'Boğaz Bizim: Filoya 14.000 Hasar Ver', 22000, 1650, 100)
   ] },
   kanada: { aile: 'lanetli_kurkculer', gorevler: [
-    gorev('kanada', 1, 'akinci', 6, 'Dolunay Sürüsü: 6 Loup-Garou Batır', 11000, 800, 55),
-    gorev('kanada', 2, 'muhafiz', 3, 'Ormanın Devi: 3 Sasquatch Batır', 11500, 850, 60),
-    gorev('kanada', 3, 'agir', 2, 'Doymayan Açlık: 2 Wendigo Batır', 13000, 900, 70),
-    gorev('kanada', 4, 'batir', 8, 'Kürk Yolu: 8 Lanetli Kürkçü Gemisi Batır', 19000, 1450, 85),
-    gorev('kanada', 5, 'muhafiz', 5, 'Lanet Bozulur: 5 Sasquatch Batır', 21500, 1400, 110)
+    seri('kanada', 1, 4, 6, 'Dolunay Sürüsü: 6 Dakikada 4 Gemi Batır', 12000, 850, 55),
+    gecit('kanada', 2, 113, -271, 'Kürk Yolu: Kapalı Köprü\'nün Altından Geç', 2500, 250, 60),
+    gorev('kanada', 3, 'filo_agir', 2, 'Doymayan Açlık: 2 Wendigo Batır', 12500, 900, 70),
+    gorev('kanada', 4, 'filo_kritik', 5000, 'Gümüş Gülle: Kritik Vuruşla 5.000 Hasar Ver', 15500, 1050, 85),
+    gorev('kanada', 5, 'filo_hasar', 18000, 'Lanet Bozulur: Filoya 18.000 Hasar Ver', 26500, 1900, 110)
   ] },
   karayip: { aile: 'kara_fener', gorevler: [
-    gorev('karayip', 1, 'yem', 4, 'Sahte Işık: 4 Yaralı Brik Batır', 7000, 500, 55),
-    gorev('karayip', 2, 'akinci', 6, 'Sirenleri Sustur: 6 Siren Şalopası Batır', 14500, 1100, 65),
-    gorev('karayip', 3, 'muhafiz', 3, 'Yağmacının Payı: 3 Enkaz Kalyonu Batır', 15000, 950, 80),
-    gorev('karayip', 4, 'agir', 2, 'Girdabın Ağzı: 2 Karibdis Batır', 15500, 1000, 90),
-    gorev('karayip', 5, 'muhafiz', 5, 'Kıyı Temizliği: 5 Enkaz Kalyonu Batır', 24000, 1550, 120)
+    gorev('karayip', 1, 'filo_yem', 4, 'Sahte Işık: 4 Yaralı Brik Batır', 7000, 500, 55),
+    gorev('karayip', 2, 'filo_kritik', 3500, 'Sirenleri Sustur: Kritik Vuruşla 3.500 Hasar Ver', 10500, 750, 65),
+    gorev('karayip', 3, 'filo_agir', 2, 'Girdabın Ağzı: 2 Karibdis Batır', 14000, 1000, 80),
+    seri('karayip', 4, 4, 6, 'Tuzağı Boz: 6 Dakikada 4 Gemi Batır', 15500, 1150, 90),
+    gorev('karayip', 5, 'filo_hasar', 20000, 'Kıyı Temizliği: Filoya 20.000 Hasar Ver', 29000, 2100, 120)
   ] },
   muson: { aile: 'muson_kaplanlari', gorevler: [
-    gorev('muson', 1, 'akinci', 5, 'Dalgalı Hançer: 5 Kris Batır', 10500, 800, 65),
-    gorev('muson', 2, 'muhafiz', 3, 'Dar Geçitler: 3 Makara Batır', 12500, 900, 75),
-    gorev('muson', 3, 'agir', 2, 'Yağmurun Yılanı: 2 Naga Batır', 14000, 1000, 85),
-    gorev('muson', 4, 'batir', 8, 'Kaplan Avı: 8 Muson Kaplanı Gemisi Batır', 21000, 1650, 100),
-    gorev('muson', 5, 'muhafiz', 5, 'Yüzen Pazarın Yolu: 5 Makara Batır', 23500, 1550, 130)
+    gorev('muson', 1, 'filo_kritik', 4000, 'Dalgalı Hançer: Kritik Vuruşla 4.000 Hasar Ver', 12000, 850, 65),
+    gecit('muson', 2, 237, -516, 'Dar Geçitler: Yaşayan Kök Köprü\'nün Altından Geç', 3000, 300, 75),
+    gorev('muson', 3, 'filo_agir', 2, 'Yağmurun Yılanı: 2 Naga Batır', 13500, 1000, 85),
+    seri('muson', 4, 5, 8, 'Kaplan Avı: 8 Dakikada 5 Gemi Batır', 17500, 1300, 100),
+    gorev('muson', 5, 'filo_muhafiz', 6, 'Yüzen Pazarın Yolu: 6 Makara Batır', 25500, 1850, 130)
   ] },
   cin: { aile: 'yesim_nobet', gorevler: [
-    gorev('cin', 1, 'akinci', 5, 'Davulun Sesi: 5 Jiao Cunku Batır', 12500, 950, 70),
-    gorev('cin', 2, 'muhafiz', 3, 'Taş Kaplumbağa: 3 Bixi Kulesi Batır', 15500, 1100, 80),
-    gorev('cin', 3, 'agir', 2, 'Kunpeng\'in Gölgesi: 2 Kunpeng Batır', 17000, 1200, 95),
-    gorev('cin', 4, 'akinci', 8, 'Sabah Nöbeti: 8 Jiao Cunku Batır', 19000, 1500, 110),
-    gorev('cin', 5, 'muhafiz', 5, 'Yeşim Kapı: 5 Bixi Kulesi Batır', 29000, 1850, 145)
+    gorev('cin', 1, 'filo_akinci', 5, 'Davulun Sesi: 5 Jiao Cunku Batır', 13000, 950, 70),
+    gorev('cin', 2, 'filo_hasar', 12000, 'Taş Kaplumbağa: Filoya 12.000 Hasar Ver', 16000, 1150, 80),
+    gorev('cin', 3, 'filo_agir', 2, 'Kunpeng\'in Gölgesi: 2 Kunpeng Batır', 16500, 1200, 95),
+    seri('cin', 4, 5, 8, 'Sabah Nöbeti: 8 Dakikada 5 Gemi Batır', 20500, 1500, 110),
+    gorev('cin', 5, 'filo_kritik', 9000, 'Yeşim Kapı: Kritik Vuruşla 9.000 Hasar Ver', 25000, 1700, 145)
   ] },
   japonya: { aile: 'dokuz_kuyruk', gorevler: [
-    gorev('japonya', 1, 'akinci', 5, 'Tilki Ateşi: 5 Kitsune Batır', 13500, 1000, 80),
-    gorev('japonya', 2, 'muhafiz', 3, 'Geçidin Bekçisi: 3 Oni Batır', 17000, 1200, 90),
-    gorev('japonya', 3, 'agir', 2, 'Sekiz Başlı Orochi: 2 Orochi Batır', 18500, 1250, 105),
-    gorev('japonya', 4, 'batir', 8, 'Klanın Hesabı: 8 Dokuz Kuyruk Gemisi Batır', 27500, 2100, 125),
-    gorev('japonya', 5, 'muhafiz', 5, 'Kiraz Denizi: 5 Oni Batır', 31500, 2000, 160)
+    gecit('japonya', 1, 424, -463, 'Kiraz Denizi: Beş Kemer Boğazı\'nın Altından Geç', 4000, 400, 80),
+    gorev('japonya', 2, 'filo_kritik', 5000, 'Tilki Ateşi: Kritik Vuruşla 5.000 Hasar Ver', 14000, 950, 90),
+    gorev('japonya', 3, 'filo_agir', 2, 'Sekiz Başlı Orochi: 2 Orochi Batır', 18000, 1250, 105),
+    gorev('japonya', 4, 'filo_saglam', 7, 'Geçidin Bekçisi: Canın Yarıdan Fazlayken 7 Gemi Batır', 24500, 1800, 125),
+    gorev('japonya', 5, 'filo_hasar', 28000, 'Klanın Hesabı: Filoya 28.000 Hasar Ver', 37000, 2600, 160)
   ] },
   avustralya: { aile: 'guneyin_disleri', gorevler: [
-    gorev('avustralya', 1, 'akinci', 5, 'Resifin Üstünde: 5 Vatoz Batır', 14500, 1050, 85),
-    gorev('avustralya', 2, 'muhafiz', 3, 'Pusudaki Diş: 3 Tuzlu Diş Batır', 18000, 1250, 100),
-    gorev('avustralya', 3, 'agir', 2, 'Bataklığın Sesi: 2 Bunyip Batır', 19500, 1300, 120),
-    gorev('avustralya', 4, 'batir', 8, 'Bilinmeyen Güney: 8 Güneyin Dişleri Gemisi Batır', 32500, 2500, 135),
-    gorev('avustralya', 5, 'muhafiz', 5, 'Dünyanın Öbür Ucu: 5 Tuzlu Diş Batır', 33000, 2050, 180)
+    gorev('avustralya', 1, 'filo_saglam', 5, 'Resifin Üstünde: Canın Yarıdan Fazlayken 5 Gemi Batır', 18500, 1350, 85),
+    gecit('avustralya', 2, 489, -512, 'Kızıl Sütunlar: Doğal Kemerin Altından Geç', 4000, 400, 100),
+    gorev('avustralya', 3, 'filo_agir', 2, 'Bataklığın Sesi: 2 Bunyip Batır', 19000, 1300, 120),
+    seri('avustralya', 4, 5, 8, 'Bilinmeyen Güney: 8 Dakikada 5 Gemi Batır', 23500, 1650, 135),
+    gorev('avustralya', 5, 'filo_hasar', 32000, 'Dünyanın Öbür Ucu: Filoya 32.000 Hasar Ver', 42000, 2950, 180)
   ] }
 };

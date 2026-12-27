@@ -76,7 +76,7 @@ import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
-import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
+import { HARITA_GOREVLERI, GECIT_YARICAP, SAGLAM_CAN_ORANI } from '../../shared/haritaGorevleri.js';
 import { gorevSirasiKur } from './gorevSirasi.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
@@ -495,7 +495,22 @@ function filoGemisiSay({ aileId, kademe }) {
   const rol = aileBul(aileId)?.kademeler[(Number(kademe) || 1) - 1]?.rol;
   profil.gorevIlerlet('filo_batir', 1, aktifHaritaId);
   if (rol) profil.gorevIlerlet(`filo_${rol}`, 1, aktifHaritaId);
+  profil.gorevIlerlet('filo_seri', 1, aktifHaritaId);
+  if (oyuncu.hp >= (oyuncu.maxHp || 100) * SAGLAM_CAN_ORANI) profil.gorevIlerlet('filo_saglam', 1, aktifHaritaId);
   dunyaAtlas?.yenile?.();
+}
+// Oyuncunun haritanın filosuna verdiği hasar
+function filoHasariSay(d, hasar, kritik) {
+  if (!(hasar > 0) || !d.aileId || d.aileId !== HARITA_GOREVLERI[aktifHaritaId]?.aile) return;
+  profil.gorevIlerlet('filo_hasar', hasar, aktifHaritaId);
+  if (kritik) profil.gorevIlerlet('filo_kritik', hasar, aktifHaritaId);
+}
+// Süreli seri ve köprü altı geçişi (saniyede birkaç kez)
+function haritaGoreviAdim() {
+  if (!HARITA_GOREVLERI[aktifHaritaId]) return;
+  profil.gorevSuresiIsle(aktifHaritaId);
+  const g = profil.aktifGorev(aktifHaritaId);
+  if (g?.nokta && g.kabul && oyuncu.hp > 0 && Math.hypot(oyuncu.x - g.nokta[0], oyuncu.z - g.nokta[1]) < GECIT_YARICAP) profil.gorevIlerlet('gecit', 1, aktifHaritaId);
 }
 oyuncu.barutAktif = !!(profil.veri.barutAktif && (profil.veri.cephane?.barut || 0) > 0);
 
@@ -1922,6 +1937,7 @@ const agOlaylar = {
       const d = dusmanById.get(m.hedefId);
       if (!d) return;
       if (m.yanma && d.s.hp <= 0 && m.yeniHp <= 0) return;
+      if (benVurdum) filoHasariSay(d, m.hasar, m.kritik);
       d.s.hp = m.yeniHp;
       d.can.ciz(m.yeniHp / (m.maxHp || d.s.maxHp));
       if (!gorunurVurus) return;
@@ -4367,7 +4383,8 @@ function zipkinAt(fareP) {
     const kritikEk = kritikMi ? (AYAR.kritikBonusMin + Math.random() * (AYAR.kritikBonusMax - AYAR.kritikBonusMin)) : 0;
     const bazZipkin = (krakenMi ? guc * 3 : guc * 1.15) * (1 + kritikEk) * delmeC;
     const hasar = hasarSapma(bazZipkin);
-    const zatenBatti = hedefD.s.hp <= 0, bitti = hasarVer(hedefD.s, hasar);
+    const oncekiHp = hedefD.s.hp, zatenBatti = oncekiHp <= 0, bitti = hasarVer(hedefD.s, hasar);
+    filoHasariSay(hedefD, Math.round(oncekiHp - hedefD.s.hp), kritikMi);
     hedefD.can.ciz(hedefD.s.hp / hedefD.s.maxHp);
     fx.parla(hedefD.mesh, .18);
     if (kritikMi) hasarEkrana(`-${hasar}`, hedefD.s.x, hedefD.mesh.position.y + 18, hedefD.s.z, { tip: 'kritik', ek: `+%${Math.round(kritikEk * 100)} ZIPKIN` });
@@ -6146,6 +6163,7 @@ function adim(dt) {
         const dmgOtoN = Math.max(1, Math.min(Math.round((d.s.maxHp || 120) * 0.25), Math.round(oncekiO * (0.08 + Math.random() * 0.04))));
         const dmgNtoO = Math.max(1, Math.min(Math.round((oyuncu.maxHp || 165) * 0.25), Math.round(oncekiN * (0.08 + Math.random() * 0.04))));
         const battiN = hasarVer(d.s, dmgOtoN);
+        filoHasariSay(d, Math.round(oncekiN - d.s.hp));
         const battiO = hasarVer(oyuncu, dmgNtoO);
         oyuncu.sonHasarSure = 0;
         yerelNpcSaldiriUyar(d);
@@ -6514,6 +6532,7 @@ function adim(dt) {
             d.kalkan.vur(); vurusCross(p.x, p.y + 4, p.z, 'kalkan');
             if (d.s.hp < onceki) {
               const delici = Math.max(1, Math.round(onceki - d.s.hp));
+              filoHasariSay(d, delici, tekKritik);
               d.can.ciz(d.s.hp / d.s.maxHp);
               if (hasarMod === 'toplam' && S0) {
                 let k = S0.toplam.get(d);
@@ -6528,6 +6547,7 @@ function adim(dt) {
             }
           } else {
             const gercek = Math.max(1, Math.round(onceki - d.s.hp));
+            filoHasariSay(d, gercek, tekKritik);
             const hRenk = B.muhimmat === 'alev' ? '#ff9c4a' : '#f7ebd0';
             d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh);
             if (tekKritik) {
@@ -6607,6 +6627,7 @@ function adim(dt) {
           const onceki = d.s.hp;
           const mayinDmg = hasarSapma(AYAR.ficiHasar);
           const bitti = hasarVer(d.s, mayinDmg);
+          filoHasariSay(d, Math.round(onceki - d.s.hp));
           yerelNpcSaldiriUyar(d);
           d.can.ciz(d.s.hp / d.s.maxHp); fx.parla(d.mesh, .22);
           hasarEkrana(`MAYIN -${mayinDmg}`, d.s.x, d.mesh.position.y + 18, d.s.z, { renk: '#ff7840' });
@@ -6849,7 +6870,7 @@ function adim(dt) {
   if (!isaretDusman || isaretDusman.s.hp <= 0) isaret.kilitGoster(null, 0, T);
   npcBalonlarGuncelle(dt);
   gorevVerici.guncelle();
-  if (fr % 15 === 0) gorevSirasi.guncelle();
+  if (fr % 15 === 0) { haritaGoreviAdim(); gorevSirasi.guncelle(); }
   kralKatiliLonca.adim();
   ticaretSistemi?.adim?.(T, dt);
   if (fr % 20 === 0) { yerelRefakatEslestir(); korsanSozuAdim(); }

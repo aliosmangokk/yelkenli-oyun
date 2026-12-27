@@ -3550,6 +3550,7 @@ body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olc
 .gs-satir { display: flex; gap: 12px; justify-content: space-between; }
 .gs-ad { font-weight: 600; color: var(--v2-ink-dim); }
 .gs-aktif .gs-ad { color: var(--v2-gold); }
+.gs-ipucu { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--v2-pearl); }
 .gs-sayac { color: var(--v2-gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gs-bar {
   height: 6px;

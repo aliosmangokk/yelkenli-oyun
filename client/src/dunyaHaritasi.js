@@ -268,7 +268,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         ? `<button type="button" class="ylk-aks-btn" data-kgorev-al="${g.id}">Ödülü Al</button>`
         : g.kabul === false
         ? `<span class="atlas-badge">📜 ${kimden} Al</span>`
-        : `<span class="atlas-badge">${g.ilerleme || 0} / ${g.hedef}</span>`;
+        : `<span class="atlas-badge">${(g.ilerleme || 0).toLocaleString('tr-TR')} / ${g.hedef.toLocaleString('tr-TR')}</span>`;
       const rkParca = (g.ruhKristal || 0) > 0
         ? ` · <span style="color:#dfb6ff">${paraMetinHTML(g.ruhKristal, 'ruh', { boyut: 13 })}</span>`
         : '';

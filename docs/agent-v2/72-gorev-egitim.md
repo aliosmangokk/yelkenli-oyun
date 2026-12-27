@@ -20,8 +20,11 @@
 
 ## 12 yeni haritanın görevleri (2026-12-28)
 - Haritalar: `endulus`, `misir`, `afrika`, `cam`, `sibirya`, `baharat`, `kanada`, `karayip`, `muson`, `cin`, `japonya`, `avustralya` (kolaydan zora).
-- Her zincir 5 sıralı gemi batırma görevidir. Sancak gemisi istenmez (12 dakikada bir doğar).
-- Sayım: `main.js` → `filoGemisiSay`; yalnız haritanın kendi ailesi sayılır, `tip: 'filo_<rol>'` ailenin `kademeler[].rol` alanıyla eşleşir. Yeni harita eklemek için yalnız `HARITA_GOREVLERI`'ne satır eklenir; `npm run check` istenen geminin haritada doğduğunu denetler.
-- Ödül ölçüsü: görev altını, o gemilerin kendi altınının yaklaşık %72'si. XP yaklaşık %50'si.
+- Her zincir 5 sıralı görevdir ve türler karışıktır. Sancak gemisi istenmez (12 dakikada bir doğar). Başarısız olma durumu yoktur.
+- Türler (`tip`): `filo_<rol>` (ailenin `kademeler[].rol` alanıyla eşleşir), `filo_hasar`, `filo_kritik` (kritik vuruşların hasarı), `filo_seri` (`sure` saniyede `hedef` gemi; kayan pencere, süresi dolan batırma düşer), `filo_saglam` (gemi batarken oyuncunun canı en az %50), `gecit` (`nokta` [x, z] çevresinde `GECIT_YARICAP` kadar yaklaşmak: üst parçası olan köprü ve kemerler).
+- Sayım: `main.js` → `filoGemisiSay` (batırma), `filoHasariSay` (hasar), `haritaGoreviAdim` (süre ve geçit). Yalnız haritanın kendi ailesi sayılır. Sol kart geçitte ok ve mesafe, seride kalan süre gösterir (`gorevVerici.js`); paneldeki ipucu `gorevIpucu`'dan gelir.
+- Görev eklemek veya değiştirmek için yalnız `HARITA_GOREVLERI` satırı yazılır. `id` değişmez. Türü değişen yarım görev açılışta sıfırdan sayar, biten görev bitmiş kalır (`tersane.js`).
+- `npm run check` üç şeyi denetler: istenen gemi haritada doğuyor, geçit noktasına limandan gemiyle varılıyor, ödül dengede.
+- Ödül ölçüsü: görev altını, o gemilerin kendi altınının yaklaşık %72'si; koşullu görevlerde (`filo_seri`, `filo_saglam`, `filo_kritik`) %75–115. XP yaklaşık %50'si.
 - İlerleme kaydı: `profil.veri.haritaGorevler[harita]`.
 - Harita kilitleri değişmedi; görevler harita açmaz. Sıralı kilit kullanıcı kararı bekliyor.
