@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Tek resimdeki 3×2 küçük kayalık/buz sayfasını altı ayrı ada kaynağına böler (Kuzey serpmeleri).
 Kullanım: python3 kuzeySerpme.py <kuzeyHazirla çıktısı ada_sN.webp> <Flow maskesi 16:9> <kaynak klasörü> <ad1,ad2,...,ad6; '-' atlar>"""
-import sys
+import sys, os
 import numpy as np
 from PIL import Image, ImageFilter
 yol, myol, kay, adlar = sys.argv[1:5]
-HEDEF = np.array([27., 67., 87.])
+HEDEF = np.array([float(v) for v in os.environ.get('DENIZ', '27,67,87').split(',')])
 a = Image.open(yol).convert('RGB'); W = a.width; H = round(W * 9 / 16); y0 = (W - H) // 2
 a = np.asarray(a.crop((0, y0, W, y0 + H))).astype(np.float32)
 m = np.asarray(Image.open(myol).convert('L').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255

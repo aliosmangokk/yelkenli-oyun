@@ -63,6 +63,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Penglai Limanı', filo: 'Yeşim Nöbet Donanması',
     boss: '—',
     hikaye: 'Yağmur sonrası bahar sabahı. Yeşim denizden dimdik yükselen kireçtaşı kuleler, aralarında gezen süt beyazı sis, hilal koyda tersaneli liman, kulelerin arasından kıvrılan Kule Boğazı ve ortada renkli çatılı büyük şehir.'
+  },
+  {
+    id: 'endulus', roma: 'VIII. Durak', kisa: 'VIII', ad: 'Endülüs Kıyıları', alt: 'Altın Kule & Köprülü Boğaz',
+    hazir: true, x: 8.5, y: 44.0,
+    liman: 'Endülüs Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Akdeniz\'in altın çağı. Mağara tersaneli başkent limanı, Altın Kule\'nin beklediği kanal şehri, altından gemi geçen köprülü boğaz, bilginlerin yıldız evi; çevrede lavanta tepeleri, portakal bahçeleri, badem çiçekleri ve hurma vahası.'
   }
 ];
 
@@ -81,7 +88,8 @@ const ATLAS_YAYLAR = [
   ['map1', 'cam', 62.0, 52.0],
   ['cam', 'baharat', 69.0, 41.0],
   ['baharat', 'karayip', 67.0, 55.0],
-  ['karayip', 'cin', 87.0, 38.0]
+  ['karayip', 'cin', 87.0, 38.0],
+  ['map3', 'endulus', 10.0, 56.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

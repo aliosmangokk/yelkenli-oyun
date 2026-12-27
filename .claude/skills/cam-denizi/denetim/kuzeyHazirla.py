@@ -3,14 +3,14 @@
 Kullanım: python3 kuzeyHazirla.py <ada.jpg> <maske.webp> <kaynak klasörü> <ad> [en px]
 Maske Flow'dan gelir (beyaz = su üstündeki her şey). 21:9 resmin maskesi 16:9'a tamamlanmış kopyadan alınır; ortalanınca aynı yere düşer.
 Kar ve buz renkten ayrılamadığı için kara hiçbir yerde renkten bulunmaz."""
-import sys
+import sys, os
 import numpy as np
 from PIL import Image, ImageFilter
 from collections import deque
 np.seterr(all='ignore')
 yol, myol, kay, ad = sys.argv[1:5]
 EN = int(sys.argv[5]) if len(sys.argv) > 5 else 4096
-HEDEF = np.array([27., 67., 87.])   # Kuzey'in açık denizi (camDenizi.js KUZEY_HAVA deniz tonunun ortası)
+HEDEF = np.array([float(v) for v in os.environ.get('DENIZ', '27,67,87').split(',')])   # Kuzey'in açık denizi (camDenizi.js KUZEY_HAVA deniz tonunun ortası)
 K = 1024
 bul = lambda d, r: d.filter(ImageFilter.GaussianBlur(r))
 img = Image.open(yol).convert('RGB'); EN = min(EN, img.width); H = round(EN * img.height / img.width)

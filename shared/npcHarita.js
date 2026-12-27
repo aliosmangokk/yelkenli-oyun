@@ -88,6 +88,20 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     return [...tuzaklar, ...kalyonlar, ...[[720, -450], [-720, 720]].map(([x, z], j) => gemi(`karayip_karibdis_${j}`, karibdis, x, z, 100, AGIR)), gemi('karayip_sonisik', sonIsik, -420, -330, 120, SANCAK)];
   }
 
+  if (haritaId === 'endulus') {
+    // Endülüs Kıyıları · Santorini Beyaz Filosu'nun batı kolu, sayılar aynı (12 gemi): 4 Gözcü + 4 Fırkateyn ticaret yollarında, 3 Kalyon dış sularda, 1 Talos.
+    // Gözcü ve Fırkateyn yalnız vurulunca karşılık verir; Kalyon yaklaşana ateş açar. Liman önü boştur.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`endulus_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[-110, 120], [-520, 740], [150, 480], [-100, 760]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[180, -340], [560, 90], [-240, -250], [330, -150]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[-330, -760], [-650, 430], [700, -100]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('endulus_talos', talos, 560, -700, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'cin') {
     // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.

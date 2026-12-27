@@ -4,6 +4,7 @@
 import { CAM_ADALAR } from './camYerlesim.js';
 import { BAHARAT_ADALAR } from './baharatYerlesim.js';
 import { KARAYIP_ADALAR } from './karayipYerlesim.js';
+import { ENDULUS_ADALAR } from './endulusYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from './amazonYerlesim.js';
@@ -343,15 +344,43 @@ export const HARITALAR = {
     kameraUzaklik: 1.25, // Niflheim, Baharat ve Fırtına Kıyısı ile aynı gemi-ada dengesi
     atlasKonum: { x: 84, y: 21 },
     aciklama: 'Yağmur sonrası bahar sabahı: yeşim denizden yükselen kireçtaşı kuleler, aralarında gezen sis ve hilal koydaki liman.'
+  },
+
+  endulus: {
+    id: 'endulus',
+    durakNo: 8,
+    ad: 'Endülüs Kıyıları',
+    altBaslik: '8. Durak · Altın Kule & Köprülü Boğaz',
+    limanAd: 'Endülüs Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske)
+    adalar: ENDULUS_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]), // 0: liman adası
+    adaGorsel: ENDULUS_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: -300, z: 640, h: -1.36 },
+      duvarlar: [],
+      guvenli: { x: -300, z: 640, r: 70 }
+    },
+    kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
+    atlasKonum: { x: 8.5, y: 44 },
+    aciklama: 'Akdeniz\'in altın çağı: mağara tersaneli başkent limanı, Altın Kule\'nin beklediği kanal şehri, altından gemi geçen köprü ve çevrede lavanta, portakal, badem çiçeği ve hurma adaları.'
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip' ve 'cin' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin' ve 'endulus' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'cin' ? 'cin' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'cin' ? 'cin' : 'map3';
 }

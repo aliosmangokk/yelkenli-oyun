@@ -5,10 +5,12 @@
 // ?harita=karayip: Fırtına Kıyısı → client/public/karayip/, shared/karayipYerlesim.js, shared/adaMaskeleriKarayip.js
 // ?harita=kuzey: Donmuş Kuzey (oyunda 'map2') → client/public/kuzey/, shared/kuzeyYerlesim.js, shared/adaMaskeleriKuzey.js
 // ?harita=cin: Penglai Adaları → client/public/cin/ (+ <ad>_s.webp sis dokusu), shared/cinYerlesim.js, shared/adaMaskeleriCin.js
+// ?harita=endulus: Endülüs → client/public/endulus/ (+ bogaz_ust köprü), shared/endulusYerlesim.js, shared/adaMaskeleriEndulus.js
 // ?harita=amazon: Unutulmuşların Adası (oyundaki kodu map1) → client/public/amazon/ (+ <ad>_s sis, obsidyen_ust köprü), shared/amazonYerlesim.js, shared/adaMaskeleriAmazon.js
 const G = 1024;
-const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
+const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon', 'endulus'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
 const SISLI = HARITA === 'cin' || HARITA === 'amazon'; // kaynakları denetim/adaHazirla.py'den gelen haritalar (kara + sis resmi)
+const MASKELI = HARITA === 'kuzey' || HARITA === 'endulus'; // kara maskesi hazır gelir, sis yok
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
 const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
@@ -85,7 +87,18 @@ const AMAZON = [
   ['kaya2', 195, 520, 66, 896, { kaynak: 'kaya', cevir: true }], ['mangrov3', 330, 745, 72, 896, { kaynak: 'mangrov' }],
   ['kaya3', -795, -120, 62, 896, { kaynak: 'kaya' }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/amazon/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
-const ADALAR = HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
+// Endülüs. Kara maskesi kaynak/endulus/kara_<ad>.png (denetim/kizilMaske.py + kuzeyHazirla.py, DENIZ=22,64,95). Sıra: 0 liman; yenisini sona ekle
+// Denge: üç şehir (liman, isbiliye, bogaz), kalanların her biri kendi rengi ve bitki örtüsüyle ayrı bir yer
+const ENDULUS = [
+  ['liman', -330, 500, 450, 4736], ['isbiliye', 30, -110, 335, 3360], ['bogaz', 540, -430, 350, 3560, { gecitYari: 48, gecit: [[505, 285], [503, 330], [502, 380], [502, 640], [500, 700], [495, 760], [500, 830]] }],
+  ['kizilsaray', -500, -165, 290, 3008], ['yildizevi', -150, -640, 240, 2480], ['cini', 700, 190, 235, 2432],
+  ['vaha', 370, 570, 300, 3040], ['lavanta', -540, -540, 290, 3340], ['portakal', 120, 255, 270, 2776], ['badem', 205, -560, 245, 2544],
+  ['tuzla', -715, 200, 285, 2888], ['beyazkoy', 440, -40, 250, 2512], ['magara', 770, -710, 205, 2216], ['herkul', -345, 145, 235, 2496],
+  // serpme: açık sudaki küçük kayalar
+  ['camlik', -270, -370, 74, 1024], ['sutun', 335, -290, 46, 768], ['kumluk', -780, -290, 80, 1024], ['kule', 20, 720, 62, 896], ['zeytinlik', 330, 170, 62, 896], ['kizilkaya', -760, 690, 56, 768],
+  ['camlik2', 545, 375, 60, 768, { kaynak: 'camlik', cevir: true }], ['kizilkaya2', 420, -760, 48, 704, { kaynak: 'kizilkaya', cevir: true }], ['zeytinlik2', 690, 610, 56, 768, { kaynak: 'zeytinlik', cevir: true }], ['kizilkaya3', 800, -130, 52, 704, { kaynak: 'kizilkaya' }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/endulus/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
+const ADALAR = HARITA === 'endulus' ? ENDULUS : HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
   { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
@@ -248,6 +261,18 @@ async function yaz(yol, veri) {
   const r = await fetch('/yaz?yol=' + encodeURIComponent(yol), { method: 'POST', body: veri });
   if (!r.ok) throw new Error(yol + ' yazılamadı: ' + r.status);
 }
+// Küçülürken yumuşayan taş, çatı ve yaprak dokusunu geri kazandırır; yalnız karada (su ve kıyı geçişi değişmez), renk kaydırmadan parlaklıkta
+function karaKeskin(rc, ortu, x0, y0, D, guc = .7) {
+  const W = rc.width, H = rc.height, g = rc.getContext('2d', { willReadFrequently: true }), im = g.getImageData(0, 0, W, H), d = im.data, L = new Float32Array(W * H), Y = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) L[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2];
+  for (let y = 0; y < H; y++) for (let x = 0, i = y * W; x < W; x++, i++) Y[i] = (L[x ? i - 1 : i] + 2 * L[i] + L[x < W - 1 ? i + 1 : i]) / 4;
+  for (let y = 0; y < H; y++) for (let x = 0, i = y * W; x < W; x++, i++) {
+    const o = ortu[Math.min(G - 1, y0 + (y / D | 0)) * G + Math.min(G - 1, x0 + (x / D | 0))]; if (o < .02) continue;
+    const f = Math.max(-26, Math.min(26, L[i] - (Y[y ? i - W : i] + 2 * Y[i] + Y[y < H - 1 ? i + W : i]) / 4)) * guc * o;
+    d[i * 4] += f; d[i * 4 + 1] += f; d[i * 4 + 2] += f;
+  }
+  g.putImageData(im, 0, 0);
+}
 const blob = (c, tip, q) => new Promise(r => c.toBlob(r, tip, q));
 const yuvarla = (v, n = 3) => +v.toFixed(n);
 
@@ -271,7 +296,7 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
     const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
@@ -285,7 +310,7 @@ async function limanSahnesi(rc, a, D) {
 }
 const sonuc = {}, ada = [], maske = [];
 for (const [k, d] of ADALAR.entries()) {
-  const ad = SISLI || HARITA === 'kuzey' ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
+  const ad = SISLI || MASKELI ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
   const resim = async src => {
     const i = Object.assign(new Image(), { src }); await i.decode();
     if (!d.ek?.cevir) return i;
@@ -295,7 +320,7 @@ for (const [k, d] of ADALAR.entries()) {
   if (!sonuc[ad]) {
     const img = await resim(d.src);
     const ek = { ...d.ek };
-    if (HARITA === 'karayip' || HARITA === 'kuzey' || SISLI) {
+    if (HARITA === 'karayip' || MASKELI || SISLI) {
       const ki = await resim(d.src.replace('/ada_', '/kara_').replace('.webp', '.png'));
       const kc = tuval(G, G), kg = kc.getContext('2d'); kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; ek.karaDizi = Uint8Array.from({ length: G * G }, (_, i) => kd[i * 4] > 127 ? 1 : 0);
@@ -314,12 +339,13 @@ for (const [k, d] of ADALAR.entries()) {
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const D = d.px ? d.px / G : K, rc = tuval((x1 - x0) * D, (y1 - y0) * D);
     rc.getContext('2d').imageSmoothingQuality = 'high'; rc.getContext('2d').drawImage(img, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, 0, 0, rc.width, rc.height);
+    if (HARITA === 'endulus') karaKeskin(rc, ek.ortu, x0, y0, D);
     if (SISLI) yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
     await yaz(`client/public/${HARITA}/${ad}.webp`, await blob(rc, 'image/webp', .92));
-    if ((SISLI || HARITA === 'kuzey') && ad === 'liman') await limanSahnesi(rc, a, D);
+    if ((SISLI || MASKELI) && ad === 'liman') await limanSahnesi(rc, a, D);
     // köprü: geçen gemilerin üstüne ayrıca çizilir (yalnız köprünün kutusu)
     let ust = null;
-    if (HARITA === 'amazon' && ad === 'obsidyen') {
+    if ((HARITA === 'amazon' && ad === 'obsidyen') || (HARITA === 'endulus' && ad === 'bogaz')) {
       const ki = await resim(d.src.replace('/ada_', '/kopru_').replace('.webp', '.png')), kc = tuval(G, G), kg = kc.getContext('2d', { willReadFrequently: true });
       kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; let u0 = G, v0 = G, u1 = 0, v1 = 0;
@@ -434,6 +460,18 @@ ${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 `);
   await yaz('shared/adaMaskeleriKuzey.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=kuzey · 1-bit kara maskeleri (ayna: ekran sağı)
 export const HAM_MASKELER_KUZEY = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'endulus') {
+  await yaz('shared/endulusYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=endulus (elle düzenleme)
+export const ENDULUS_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriEndulus.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=endulus · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_ENDULUS = [
 ${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 ];
 `);

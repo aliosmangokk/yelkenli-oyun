@@ -177,6 +177,15 @@ Santorini'nin denizi de artık bu teknik. Adaları pişirilmemiştir: resimleri 
 - Eski beyaz bulut lekeleri bu denizde kapalıdır (`deniz.bulutGolgeli`), yerini gezen bulut gölgesi alır.
 - Kullanıcı tercihleri: sarı güneş tonu yok, dalga doğal, akış yönü dalga çizgilerinden okunur.
 
+## Endülüs Kıyıları (harita `endulus`, 2026-12-27)
+Ayrıntı: `docs/ENDULUS_HARITASI.md`.
+- Her adanın hatırlanacak tek bir rengi olsun (kullanıcı mor lavanta adasını örnek gösterdi); solgun gelirse `denetim/renkAc.py` yalnız o rengi açar.
+- Köprü altından gemi geçecekse köprüyü ayrı üst katman pişir (`ust` + `ustKutu`), maskede geçidi açık bırak ve geçişi üç gemi boyunda sına.
+- Netlik: büyük adayı 9 piksel/metrenin altına küçültme (kullanıcı 7,8'i bulanık buldu); küçültünce `karaKeskin` uygula. Uçuşan ögeler (yaprak, kuş) sisin altında çizilir, görüş sınırında erir.
+- Geniş (21:9) limanda kenar binaları dışa yatıksa önce eğimi ölç, `denetim/dikle.py` ile düzelt; Flow'a yeniden çizdirmek işe yaramadı.
+- Kızıl taşlı adada maske: `denetim/kizilMaske.py`.
+- Kuzey araçları başka denizde `DENIZ` ortam değişkeniyle kullanılır.
+
 ## Donmuş Kuzey (harita `map2`, pişirici adı `kuzey`, 2026-12-26)
 Ayrıntı: `docs/KUZEY_HARITASI.md`.
 - Kar ve buzda kara maskesi renkten çıkmaz: maskeyi aynı resimden Flow'a yaptır, `denetim/kuzeyHazirla.py` ile hazırla.

@@ -167,6 +167,16 @@ export const KARAYIP_HAVA = {
   isikli: [1.15, 1.12, 1.06], golge: [.82, .865, .905],
   bulut: { esik: [.46, .74], olcek: .0062, ruzgar: [4.6, 1.8] } // aralanan bulutlar: gölge daha belirgin ve daha hızlı gezer
 };
+// Endülüs Kıyıları · ikindi güneşi: derin Akdeniz mavisi (ada resimlerinin açık suyu 22,64,95'e eşitli), kireçtaşına vuran bal rengi ışık
+export const ENDULUS_HAVA = {
+  deniz: { koyu: [8, 64, 103], acik: [16, 86, 125], sig: [52, 166, 168], sisSu: [54, 92, 124], sisHava: [146, 146, 166], vurgu: 0xffe6bc, kostik: .05, parilti: .13, dalga: .72, kirisik: .08 },
+  derinlik: { harita: 'endulus', orta: [18, 114, 141], sig: [50, 162, 166], genislik: 52,
+    // kayalık şehirler ve uçurumlar derinden yükselir; kum, tuzla, vaha ve bahçe kıyıları sığ kalır
+    dik: { liman: 18, isbiliye: 20, bogaz: 30, kizilsaray: 18, yildizevi: 20, beyazkoy: 20, magara: 24, herkul: 26, cini: 10, lavanta: 10, badem: 8, portakal: 8, sutun: 40, kizilkaya: 40, kizilkaya2: 40, kizilkaya3: 40, camlik: 36, camlik2: 36, kule: 34, zeytinlik: 34, zeytinlik2: 34, kumluk: 12 }, cukur: [] },
+  gunes: 0xffe2b6, gunesGuc: 1.5, gok: 0xe4ebf4, zemin: 0x2e4c66, gokGuc: .85,
+  isikli: [1.08, 1.045, .985], golge: [.86, .88, .90],
+  bulut: { esik: [.50, .75], olcek: .0060, ruzgar: [3.6, 1.3] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },

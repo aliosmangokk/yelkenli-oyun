@@ -88,6 +88,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#1b5563'); bg.addColorStop(.7, '#143e4a'); bg.addColorStop(1, '#0b2831');
     } else if (aktifHaritaId === 'karayip') {
       bg.addColorStop(0, '#1c5f73'); bg.addColorStop(.7, '#144a5e'); bg.addColorStop(1, '#0b2c3b');
+    } else if (aktifHaritaId === 'endulus') {
+      bg.addColorStop(0, '#1d5b7d'); bg.addColorStop(.7, '#154663'); bg.addColorStop(1, '#0b2a3f');
     } else if (aktifHaritaId === 'cin') {
       bg.addColorStop(0, '#2b5f55'); bg.addColorStop(.7, '#1f4a43'); bg.addColorStop(1, '#11302c');
     } else if (aktifHaritaId === 'map1') {
