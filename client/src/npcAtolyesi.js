@@ -5,7 +5,7 @@ import { AILE_BY_ID } from '../../shared/aileler.js';
 import { DONMUS_FILO_REF, KAR_BOSS_REF } from '../../shared/kuzeyIcerik.js';
 import { sahneKur } from './render/sahne.js';
 import { denizKur } from './render/deniz.js';
-import { gemiPoz, yelkenGorselleriHazir } from './render/gemi.js';
+import { gemiPoz, yelkenGorselleriHazir, NPC_TEPME } from './render/gemi.js';
 import { aileNpcGemisi, bossGemisi, aileYelkenleriniTazele } from './render/yaratiklar.js';
 import { efektlerKur } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
@@ -61,7 +61,7 @@ function sahne(kapId) {
       const { cikan, inen } = havuz.adim(dt, null, (B, ...p) => fx.gulleIzi(...p, true, B.agir, B.muhimmat === 'kar'), null, B => {
         if (!namluUcu(mesh, s, B.sg, top, 0, v3)) return;
         B.ox = B.cx = v3.x; B.oy = B.cy = v3.y; B.oz = B.cz = v3.z;
-        s.recoilRollV -= B.sg * (s.tip === 'boss' ? 1.4 : s.tip === 'buyuk' ? 1.7 : 1.95);
+        s.recoilRollV -= B.sg * NPC_TEPME;
       });
       for (const B of cikan) {
         fx.namlu(v3.set(B.ox, B.oy, B.oz), y.sx * B.sg, y.sz * B.sg, B.agir, y.hx * s.v, y.hz * s.v, s.gemiOlcek);

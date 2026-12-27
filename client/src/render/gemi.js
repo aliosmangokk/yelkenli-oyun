@@ -2016,6 +2016,8 @@ export function gemiYap(opt = {}) {
 
 // Elit Gemi V2 armasının tepesi 45,0, Gecekırağı'nınki 32,9 birim: aynı açıda daha çok savrulur. Yan yatışı bu oranla küçülür, savrulma eşitlenir.
 const FIRKATEYN_YATIS = .73;
+// NPC top ateşi geri tepmesi: Elit geminin görünen değeri (2.35 itme × Elit yatış oranı). Salvo başına bir kez uygulanır.
+export const NPC_TEPME = 2.35 * FIRKATEYN_YATIS;
 // Elit Gemi V2 & Kraliyet Kalyonu: namlu, dümen suyu ve gölge ölçüleri gövdenin kendisinden gelir
 function firkateynOlcuYaz(grup, govde) {
   const { boyC, enC, topY, pruvaX } = govde.userData;

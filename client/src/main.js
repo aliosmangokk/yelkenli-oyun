@@ -44,7 +44,7 @@ import { biyoDenizKur } from './render/biyoDeniz.js';
 import { biyoAtmosferKur } from './render/biyoAtmosfer.js';
 import { biyoAdaRuhuKur } from './render/biyoAdaRuhu.js';
 import { SAF_RUH_STILLERI, ruhGemiKonturKur, npcSuKesmeVeStilBagla, ruhSavasVeCikisKur } from './render/ruhGemiVeEfekt.js';
-import { gemiYap, gemiArmasiDegistir, gemiKaynakTemizle, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, glbBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle } from './render/gemi.js';
+import { gemiYap, gemiArmasiDegistir, gemiKaynakTemizle, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, glbBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle, NPC_TEPME } from './render/gemi.js';
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
@@ -1868,13 +1868,6 @@ const agOlaylar = {
       y0 = d.mesh.position.y + 1.55 * (d.s.gemiOlcek || 1);
       if (m.hedefId === ag.id) d.s.saldiriSure = 12;
       d.hedefTip = m.hedefTip || ''; d.hedefId = m.hedefId || '';
-      // NPC geri tepmesi: ateş ettikleri bordaya göre tok yan yatma (büyük gemide ağır, küçükte çevik!)
-      if (d.s.tip !== 'kraken') {
-        const ilkG = m.gulleler?.[0];
-        const sg = ilkG?.sg || 1;
-        const guc = d.s.tip === 'boss' ? 1.55 : d.s.tip === 'buyuk' ? 1.85 : 2.15;
-        d.s.recoilRollV = (d.s.recoilRollV || 0) - sg * guc;
-      }
     }
 
     const liste = (m.gulleler || []).map(g => ({
@@ -4214,6 +4207,10 @@ function ekFlashEkle(kaynak, sg, idx, topSayi, barutlu, gecikme) {
 function gulleEkle(liste, y0, kaynak = null) {
   let doluMask = 0, topSayi = 0, sg = 0, barutlu = false;
   const ilk = liste[0];
+  // NPC ve refakat gemisi: gülle sayısı kaç olursa olsun tek geri tepme
+  if (kaynak?.s && (ilk?.dusmanAtisi || ilk?.sahip === 'e') && kaynak.s.tip !== 'kraken') {
+    kaynak.s.recoilRollV = (kaynak.s.recoilRollV || 0) - (ilk.sg || 1) * NPC_TEPME;
+  }
   const bordaTamFlash = !!(
     ilk && kaynak?.s && kaynak.mesh &&
     !ilk.agir && ilk.sg && kaynak.s.tip !== 'kraken' &&
@@ -6470,10 +6467,6 @@ function adim(dt) {
     B._olcek = olcek;
     B._gvx = hx * (ks.v || 0);
     B._gvz = hz * (ks.v || 0);
-    if (B.sahip === 'e' && ks.tip !== 'kraken') {
-      const guc = ks.tip === 'boss' ? 1.4 : ks.tip === 'buyuk' ? 1.7 : 1.95;
-      ks.recoilRollV = (ks.recoilRollV || 0) - sg * guc;
-    }
     B.cx = B.ox; B.cy = B.oy; B.cz = B.oz;
   };
   const { cikan, inen, iptal } = gulleHavuz.adim(dt, dunyaGorunurTest, (B, ax, ay, az, nx, ny, nz) => {
