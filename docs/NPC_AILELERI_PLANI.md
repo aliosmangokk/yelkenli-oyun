@@ -202,6 +202,19 @@ Oyun 15 haritaya çıkıyor; filosu olmayan sekiz haritanın ailesi hazırlandı
 - **Denenenler:** 69 gemi tipinin hepsinde gövde iki yana eşit; en ağırı 27.494 üçgen, 14 çizimi aşan yok. Endülüs'te 7 NPC ekrandayken çizim 3,4–3,6 ms, NPC'siz 3,0 ms. Endülüs ve Avustralya'da karaya çıkan ya da takılan gemi yok; ikisi de yerel sunucuda açıldı.
 - **Açık kalan:** altı haritanın adaları henüz yok; konumlar haritanın planına göre seçildi, harita gelince kıyı maskesiyle yeniden sınanmalı (`FILOLAR`, `shared/npcHarita.js`). Denge gerçek oyuncuyla oynanmadı; çift ve üçlüler hesapta canın yaklaşık %58–120'sini alıyor.
 
+### 4.12 Yerleşim: sekiz yeni harita (28 Aralık)
+
+Adalar yeniden ölçeklendiği için yerler haritaların son hâline göre seçildi; koordinatların asıl kaydı `shared/npcHarita.js` → `FILOLAR`. Bekçiler köprü ve boğaz ağızlarında, sancak gemisi limandan en az 1.240 m uzakta, saldırgan gemi en az 320 m uzakta durur. Merkezler kıyıdan 90 m ve üstünde.
+
+- **Endülüs Kıyıları:** Hesperia Işbiliye batısı · Hesperia Liman batısı · Hesperia Portakal Bahçesi güneyi · Hesperia Kızıl Saray doğusu · Kalpe ×2 Köprülü Boğaz güney ağzı · Kalpe ×2 Badem Bahçesi güneybatısı · Ladon Vaha ile Çini Ocakları arası · Ladon Lavanta ile Yıldız Evi arası · Ladon Beyaz Köy doğusu · Geryon Köprülü Boğaz kuzey ağzı
+- **Mısır · Altın Delta:** Skarabe ×2 Papirüs Bataklığı kuzeyi · Skarabe ×2 Liman ile Delta Tarlaları arası · Skarabe ×2 Orta deniz · Sobek Taş Geçit güney ağzı · Sobek Papirüs Bataklığı doğusu · Sobek Sütunlu Sığlık · Ammit Reşid Evleri dışı · Ammit Beyaz Çöl güneyi · Apofis Batık Piramit güneyi
+- **Batı Afrika · Baobab Kıyısı:** Ağ Ören ×3 Toron Köprüsü güney ağzı · Ağ Ören ×3 Kabuk Adası ile Gelgit Ağı arası · Ninki Nanka Altın Pazarı doğusu · Ninki Nanka Boyalı Avlular doğusu · Ninki Nanka Çivit Kuyuları doğusu · Sasabonsam Baobab Ormanı · Sasabonsam Dev Kapok doğusu · Anansi Alev Ağaçları Tepesi
+- **Sibirya · Buz Kapısı Denizi:** Samur Liman güneydoğusu · Samur Petek Tundra kuzeyi · Samur Altın Karaçam Koyu · Samur Orta deniz doğusu · Morozko Tek Pencere batısı · Morozko Yanardağ ile Taş Kapı arası · Morozko Taş Kapı güney ağzı · Morozko Buz ovası · Mamut Mamut Kıyısı · Mamut Cam Buz Gölü · Mamut Kürk Şehri · Koşçey Gök Taşı Çukuru
+- **Japonya · Kiraz Denizi:** Kitsune ×2 Kiraz Vadisi · Kitsune ×2 Kiraz Gemisi · Kitsune ×2 Orta açık su · Oni Beş Kemer Boğazı kuzey ağzı · Oni Beş Kemer Boğazı güney ağzı · Oni Çamlı Adacıklar güneyi · Orochi Dumanlı Dağ batısı · Orochi Saz Çatılı Köy · Umibozu Güneybatı açığı
+- **Avustralya · Kızıl Mercan:** Vatoz Mercan Bahçesi kuzeyi · Vatoz Mercan Bahçesi doğusu · Vatoz Balina Koyu kuzeyi · Vatoz Rasat Adası güneyi · Tuzlu Diş Pembe Göl ile Balina arası · Tuzlu Diş Kızıl Kemer kuzey ağzı · Tuzlu Diş Mercan Bahçesi güneyi · Tuzlu Diş Kızıl Kemer güney ağzı · Bunyip Kızıl Kemer dışı · Bunyip Pembe Göl · Bunyip İnci Kıyısı · Terra Australis Güney açığı
+- **Kanada · Akçaağaç Kıyısı:** Loup-Garou ×3 Akça Köyü güneyi, Kapalı Köprü batısı · Loup-Garou ×3 Balıkçı Köyü batısı · Sasquatch Kapalı Köprü güney ağzı · Sasquatch Kunduz Gölü doğusu · Sasquatch Tomruk Yolu batısı · Wendigo Ayna Göl batısı · Wendigo Kızılcık Tarlaları doğusu · Lanetli Kano Güneybatı açığı
+- **Muson Adaları:** Kris ×2 Liman doğusu · Kris ×2 Liman kuzeyi · Kris ×2 Orta deniz · Makara Yaşayan Kök Köprü güney ağzı · Makara Muskat Adası güneyi · Makara Pinisi Tersanesi ile Göçebe Köy arası · Naga Teraslar ile Boynuz arası · Naga Kök Köprü doğusu · Harimau Güneydoğu açığı
+
 ## 5. Sayılar
 
 | Harita | Bugün | Yeni | Diziliş |
@@ -330,7 +343,7 @@ Diğer ailelerin sınırı: ince gemi 15.000, ağır gemi 21.000, çift top sır
 | 6 ✔ | Kara Lotus ve Kızılbaş yenilendi, harita NPC'lere açıldı |
 | 7 ✔ | Kuzey ve Santorini görünümü yenilendi |
 | 8 ✔ | Batık Taç Muhafızları hazır; harita birleşince açılır |
-| 9 ✔ | Sekiz yeni haritanın ailesi; Endülüs ve Avustralya oyunda, altısı haritasını bekliyor |
+| 9 ✔ | Sekiz yeni haritanın ailesi; sekizi de haritasında |
 
 **Denenenler:** yedi harita tek oyunculu; Baharat, Fırtına, Penglai ve Unutulmuşlar ayrıca yerel sunucuda çevrimiçi. Kervanın kaçışı, tuzak ve kırmızı fener, davullu ortak salvo, iki ailenin savaşı ve terfisi, batma, ödül ve geri doğma çalıştı.
 

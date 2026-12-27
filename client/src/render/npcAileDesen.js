@@ -241,13 +241,18 @@ function baobab(g, r) { // kök salmış baobab, ardında harmattan güneşi
   oyma(g, r, P('M452 500 C480 470 544 470 572 500 C590 560 628 620 632 710 C636 790 700 850 900 900 C780 916 700 896 640 878 C620 910 640 940 660 970 C600 950 560 910 512 900 C464 910 424 950 364 970 C384 940 404 910 384 878 C324 896 244 916 124 900 C324 850 388 790 392 710 C396 620 434 560 452 500 Z'), r.islem, 18);
   for (const d of ['M476 540 C450 640 440 740 400 830', 'M500 520 C492 640 484 760 472 870', 'M524 520 C532 640 540 760 552 870', 'M548 540 C574 640 584 740 624 830']) cizgi(g, d, r.orta, 7);
 }
-function anansi(g, r) { // ağın ortasında bekleyen örümcek
-  const kol = i => i * PI / 6 + PI / 12, R = [120, 200, 286, 378, 470]; for (let i = 0; i < 12; i++) cizgi(g, `M512 500 L${512 + Math.cos(kol(i)) * 640} ${500 + Math.sin(kol(i)) * 640}`, r.ag, 8);
-  for (const q of R) for (let i = 0; i < 12; i++) { const a = kol(i), b = kol(i + 1), m = (a + b) / 2; cizgi(g, `M${512 + Math.cos(a) * q} ${500 + Math.sin(a) * q} Q${512 + Math.cos(m) * q * .82} ${500 + Math.sin(m) * q * .82} ${512 + Math.cos(b) * q} ${500 + Math.sin(b) * q}`, r.ag, 7); }
-  const bacak = ['M470 440 C380 380 330 300 350 190 C356 150 330 110 300 80', 'M460 470 C340 440 230 400 170 300 C150 260 120 240 80 236', 'M462 510 C340 520 230 560 170 660 C150 700 120 720 76 724', 'M474 540 C400 600 340 690 350 800 C354 850 330 890 296 926'];
-  ayna(g, () => { for (const d of bacak) cizgi(g, d, r.orta, 46); }); ayna(g, () => { for (const d of bacak) { cizgi(g, d, r.islem, 28); g.setLineDash([26, 30]); cizgi(g, d, r.orta, 7); g.setLineDash([]); } });
-  oyma(g, r, P('M512 500 C628 500 672 600 654 700 C638 800 570 856 512 860 C454 856 386 800 370 700 C352 600 396 500 512 500 Z'), r.islem, 18); oyma(g, r, P('M512 344 C580 344 608 400 600 450 C592 506 556 534 512 536 C468 534 432 506 424 450 C416 400 444 344 512 344 Z'), r.islem, 16);
-  for (const [y, w] of [[590, 88], [650, 104], [710, 92], [768, 62]]) { oyma(g, r, P(`M${512 - w} ${y} L512 ${y - 30} L${512 + w} ${y} L512 ${y + 30} Z`), y % 100 === 90 || y === 710 ? r.kirmizi : r.isik, 7); } ayna(g, () => { g.fillStyle = r.kirmizi; daire(g, 482, 402, 15); g.fill(); daire(g, 456, 440, 10); g.fill(); cizgi(g, 'M492 350 C480 316 484 300 470 280', r.islem, 13); });
+function anansi(g, r) { // ağını germiş bekleyen örümcek: bacaklar köşeli ve sivri, uçları yelkenin kenarına uzanır
+  const kol = i => i * PI / 6 + PI / 12, n = (i, q) => `${512 + Math.cos(kol(i)) * q} ${470 + Math.sin(kol(i)) * q}`;
+  for (let i = 0; i < 12; i++) { cizgi(g, `M512 470 L${n(i, 700)}`, r.ag, 5); for (const q of [150, 250, 350, 450, 560]) cizgi(g, `M${n(i, q)} L${n(i + 1, q)}`, r.ag, 5); }
+  // Bacak: kökten uca incelen üç boğum
+  const bacak = noktalar => { const sol = [], sag = [], w = [15, 25, 17, 2]; noktalar.forEach(([x, y], i) => { const a = noktalar[Math.max(0, i - 1)], b = noktalar[Math.min(noktalar.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * w[i], ny = (b[0] - a[0]) / L * w[i]; sol.push(`${x + nx} ${y + ny}`); sag.unshift(`${x - nx} ${y - ny}`); }); return P(`M${[...sol, ...sag].join(' L')} Z`); };
+  const B = [[[486, 372], [404, 236], [330, 178], [392, 44]], [[470, 398], [300, 300], [196, 262], [92, 96]], [[470, 430], [292, 486], [190, 560], [84, 800]], [[484, 456], [372, 600], [300, 720], [262, 962]]];
+  ayna(g, () => { for (const b of B) { oyma(g, r, bacak(b), r.islem, 18); const [p, q, t] = b; cizgi(g, `M${(p[0] + q[0]) / 2} ${(p[1] + q[1]) / 2} L${q[0]} ${q[1]} L${t[0]} ${t[1]}`, r.orta, 5); g.save(); g.translate(...t); g.rotate(PI / 4); g.fillStyle = r.kirmizi; g.fillRect(-9, -9, 18, 18); g.restore(); } });
+  oyma(g, r, P('M512 478 C566 470 632 540 640 628 C646 716 580 810 512 900 C444 810 378 716 384 628 C392 540 458 470 512 478 Z'), r.islem, 20);
+  // Karın: iç içe kente dilimleri
+  g.save(); g.clip(P('M512 502 C556 496 610 556 616 630 C620 704 566 784 512 862 C458 784 404 704 408 630 C414 556 468 496 512 502 Z')); for (const [i, renk] of [r.koyu, r.kirmizi, r.isik, r.koyu, r.kirmizi].entries()) { const y = 470 + i * 62; g.fillStyle = renk; g.fill(P(`M380 ${y} L512 ${y + 74} L644 ${y} L644 ${y + 30} L512 ${y + 104} L380 ${y + 30} Z`)); } g.restore();
+  oyma(g, r, P('M512 322 C552 322 580 352 578 398 C576 444 548 486 512 496 C476 486 448 444 446 398 C444 352 472 322 512 322 Z'), r.islem, 16);
+  ayna(g, () => { oyma(g, r, P('M508 344 L470 338 C452 304 462 270 492 246 C484 284 490 310 508 324 Z'), r.isik, 8); g.fillStyle = r.kirmizi; g.fill(P('M500 392 L462 366 L468 396 L496 412 Z')); g.fill(P('M500 424 L476 414 L482 432 L500 440 Z')); });
 }
 // ---- Sibirya: Mamut Dişi ----
 function atesKusu(g, r) { // tayganın ateş kuşu: kuyruğu yelkenin eteğine dökülür
@@ -291,13 +296,20 @@ function kris(g, r) { // dalgalı hançer, iki yanında alev ağacı dalları
   oyma(g, r, P('M512 636 C580 640 650 616 690 570 C706 640 664 720 580 724 L444 724 C360 720 318 640 334 570 C374 616 444 640 512 636 Z'), r.isik, 14); for (const x of [420, 466, 512, 558, 604]) { g.fillStyle = r.krem; daire(g, x, 682, 10); g.fill(); }
   oyma(g, r, P('M468 724 L556 724 C548 780 552 820 580 866 C610 920 566 972 512 972 C458 972 414 920 444 866 C472 820 476 780 468 724 Z'), r.islem, 14); for (const y of [752, 786, 820]) cizgi(g, `M480 ${y} L544 ${y}`, r.isik, 9); g.fillStyle = r.isik; daire(g, 512, 904, 26); g.fill();
 }
-function kaplan(g, r) { // cephe kaplan başı: çizgiler yüzü ortadan açar
-  ayna(g, () => { oyma(g, r, P('M300 300 C230 240 220 150 262 90 C340 100 400 150 420 220 Z'), r.islem, 16); g.fillStyle = r.koyu; g.fill(P('M306 254 C268 214 262 160 282 126 C326 140 358 170 372 212 Z')); });
-  oyma(g, r, P('M512 150 C650 150 760 220 800 330 C850 400 850 470 900 520 C850 540 850 580 860 630 C810 640 790 690 780 740 C740 740 700 780 670 830 C620 900 560 930 512 934 C464 930 404 900 354 830 C324 780 284 740 244 740 C234 690 214 640 164 630 C174 580 174 540 124 520 C174 470 174 400 224 330 C264 220 374 150 512 150 Z'), r.islem, 20);
-  g.fillStyle = r.krem; ayna(g, () => { g.fill(P('M500 640 C440 600 360 620 340 690 C330 760 400 830 500 830 Z')); g.fill(P('M330 400 C370 360 440 370 470 420 C430 400 380 400 330 430 Z')); g.fill(P('M200 540 C240 560 280 640 280 710 C240 690 212 630 200 540 Z')); }); g.fill(P('M440 820 C470 850 554 850 584 820 C580 890 550 914 512 916 C474 914 444 890 440 820 Z'));
-  g.fillStyle = r.koyu; ayna(g, () => { for (const d of ['M512 170 L530 170 L516 300 Z', 'M470 176 C480 240 470 290 440 330 C446 280 440 230 420 190 Z', 'M370 210 C400 260 400 310 380 350 C366 310 340 280 310 250 Z', 'M250 340 C310 350 340 380 350 410 C310 400 260 400 214 420 Z', 'M180 480 C240 460 300 470 330 500 C280 500 230 510 170 540 Z', 'M196 600 C240 560 290 550 330 560 C290 590 250 620 222 670 Z', 'M262 720 C280 670 310 640 340 630 C320 670 310 710 310 760 Z', 'M400 860 C380 840 366 820 356 790 C400 830 430 846 460 850 Z']) g.fill(P(d));
-    g.fill(P('M356 474 C396 428 456 442 486 500 C440 520 390 516 356 474 Z')); g.fillStyle = r.isik; g.beginPath(); g.ellipse(426, 478, 34, 24, .25, 0, TAU); g.fill(); g.fillStyle = r.koyu; daire(g, 430, 478, 12); g.fill(); for (const [x, y] of [[400, 700], [440, 724], [396, 744]]) { daire(g, x, y, 7); g.fill(); } g.fillStyle = r.krem; g.fill(P('M430 796 L470 806 L448 880 Z')); g.fillStyle = r.koyu; });
-  oyma(g, r, P('M512 706 C480 690 446 660 444 626 C470 606 554 606 580 626 C578 660 544 690 512 706 Z'), r.burun, 8); cizgi(g, 'M512 706 L512 760 C500 800 450 808 410 786 M512 760 C524 800 574 808 614 786', r.koyu, 11);
+function kaplan(g, r) { // kükreyen kaplan: çatık kaş, açık çene, sivri yanak tüyleri
+  ayna(g, () => { oyma(g, r, P('M330 262 C262 226 232 160 238 84 C318 92 392 130 430 186 Z'), r.islem, 16); g.fillStyle = r.koyu; g.fill(P('M330 226 C290 196 272 158 272 120 C322 132 362 156 386 186 Z')); });
+  oyma(g, r, P('M512 128 C630 124 730 176 776 268 L858 300 L826 366 L916 432 L848 482 L922 580 L838 604 L876 706 L786 706 L794 800 L706 782 C680 870 610 934 512 952 C414 934 344 870 318 782 L230 800 L238 706 L148 706 L186 604 L102 580 L176 482 L108 432 L198 366 L166 300 L248 268 C294 176 394 124 512 128 Z'), r.islem, 20);
+  g.fillStyle = r.krem; ayna(g, () => { g.fill(P('M494 566 C420 548 336 580 306 650 C288 716 300 772 330 800 C350 742 404 690 494 684 Z')); g.fill(P('M256 380 C318 330 404 344 466 424 C400 392 330 392 270 424 Z')); g.fill(P('M150 588 L216 600 L250 690 L188 684 L204 620 Z')); });
+  // Ağız: üstte burundan sarkan dudak, altta çene
+  oyma(g, r, P('M512 664 C594 664 668 690 690 742 C684 830 610 900 512 910 C414 900 340 830 334 742 C356 690 430 664 512 664 Z'), r.koyu, 10);
+  g.fillStyle = r.burun; g.fill(P('M512 776 C570 766 612 796 610 830 C586 868 552 884 512 886 C472 884 438 868 414 830 C412 796 454 766 512 776 Z')); cizgi(g, 'M512 796 L512 868', r.koyu, 7);
+  g.fillStyle = r.krem; ayna(g, () => { g.fill(P('M372 692 L448 672 L420 822 Z')); g.fill(P('M408 884 L460 902 L424 800 Z')); for (const x of [462, 488]) g.fill(P(`M${x - 11} 668 L${x + 12} 666 L${x} 702 Z`)); g.fill(P('M476 908 L500 910 L488 878 Z')); });
+  g.fillStyle = r.koyu; ayna(g, () => {
+    for (const d of ['M512 138 L534 142 L512 330 Z', 'M452 146 L494 148 C500 220 494 280 478 344 C472 270 466 210 452 146 Z', 'M360 180 L412 156 C442 220 448 280 440 336 C420 270 396 222 360 180 Z', 'M196 372 L262 300 C308 306 344 320 372 348 C316 340 256 346 196 372 Z', 'M124 434 L186 398 C222 412 246 432 258 456 C214 442 170 436 124 434 Z', 'M122 576 L184 496 C238 492 280 506 304 534 C240 526 180 540 122 576 Z', 'M204 616 C238 574 280 560 318 570 C272 592 242 622 226 660 Z', 'M168 698 L200 664 C240 652 270 664 284 690 C246 680 206 682 168 698 Z', 'M250 786 L258 730 C274 712 290 710 304 722 C282 740 264 760 250 786 Z',
+      'M250 398 C330 350 410 372 494 462 L488 486 C410 420 330 398 250 398 Z', 'M300 436 C360 420 430 446 476 508 C410 528 338 504 300 436 Z']) g.fill(P(d));
+    g.fillStyle = r.isik; g.fill(P('M330 448 C380 440 426 464 454 502 C404 508 358 490 330 448 Z')); g.fillStyle = r.koyu; g.fill(P('M398 450 L414 460 L410 502 L394 498 Z')); for (const [x, y] of [[372, 628], [412, 612], [398, 652]]) { daire(g, x, y, 7); g.fill(); }
+    cizgi(g, 'M470 520 C440 540 420 556 404 580', r.koyu, 9); });
+  oyma(g, r, P('M512 668 C492 640 452 622 440 584 C462 556 562 556 584 584 C572 622 532 640 512 668 Z'), r.burun, 10); ayna(g, () => { g.fillStyle = r.koyu; g.fill(P('M458 590 C474 580 494 588 498 606 C482 612 466 606 458 590 Z')); });
 }
 // ---- Japonya: Dokuz Kuyruk ----
 function kitsune(g, r) { // dokuz kuyruklu tilki: kuyruklar yelpaze gibi yelkeni kaplar

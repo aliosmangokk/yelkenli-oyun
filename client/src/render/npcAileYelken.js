@@ -156,7 +156,7 @@ export const AILE_YELKEN = {
   kobra: { zemin: ['#24807c', '#319690', '#1e6e6b'], orta: '#2a8a85', islem: '#ecd9a6', isik: '#c4943a', kirmizi: '#8e3524', desen: 'kobra', kenar: ['blok', '#ecd9a6', '#1b3558'], flok: ['#359690', '#ecd9a6'], flama: 0xecd9a6 },
   // Batı Afrika: laterit, baobab · çivit, altın kumaş
   baobab: { zemin: ['#a9502f', '#bd6240', '#9a4629'], orta: '#b35938', islem: '#2a1c18', isik: '#e0a844', yaprak: '#46542b', acikYaprak: '#7f8a44', desen: 'baobab', kenar: ['kente', '#e8d3a2', '#1f1a1c'], flok: ['#b86040', '#e8d3a2'], flama: 0xe0a844 },
-  anansi: { zemin: ['#28336b', '#354284', '#212a5b'], orta: '#2e3a77', islem: '#dfa63c', isik: '#efd9a0', kirmizi: '#b4482a', ag: 'rgba(226,216,190,.50)', desen: 'anansi', kenar: ['kente', '#dfa63c', '#17191f'], flok: ['#3b4888', '#dfa63c'], flama: 0xb4482a },
+  anansi: { zemin: ['#28336b', '#354284', '#212a5b'], orta: '#2e3a77', islem: '#dfa63c', isik: '#efd9a0', kirmizi: '#b4482a', koyu: '#17191f', ag: 'rgba(226,216,190,.34)', desen: 'anansi', kenar: ['kente', '#dfa63c', '#17191f'], flok: ['#3b4888', '#dfa63c'], flama: 0xb4482a },
   // Sibirya: kızılcık, karaçam altını · huş kabuğu, kütük
   ateskusu: { zemin: ['#78303a', '#8e3e48', '#692932'], orta: '#833741', islem: '#dba545', isik: '#f0d79c', desen: 'atesKusu', kenar: ['dis', '#e6d9bc', '#2f2a2c'], flok: ['#8b3f49', '#e6d9bc'], flama: 0xdba545 },
   mamut: { zemin: ['#cfc4aa', '#ded5be', '#c2b699'], orta: '#d7cdb5', islem: '#43332b', golge: '#86705d', isik: '#cb8a2b', goz: '#8a2f35', desen: 'mamut', kenar: ['dis', '#e6dcc4', '#5a2229'], flok: ['#d7cdb5', '#5a2229'], flama: 0xcb8a2b },

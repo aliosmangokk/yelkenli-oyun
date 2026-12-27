@@ -45,44 +45,44 @@ const UZAK_ES = { esUzak: 110, yardimGecikme: 2, seyirHiz: 10, hizCarpani: 1.2, 
 const FILOLAR = {
   // Endülüs · Herkül Sütunları: Kalpe çifti iki sütun gibi durur, davuldan sonra aynı anda ateş eder
   endulus: [HERKUL_AILE, [
-    ['hesperia', 1, [[-110, 120], [-520, 740], [150, 480], [-100, 760]], 110, SAKIN],
-    ['kalpe', 2, [[180, -340], [560, 90]], 90, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.8, yardim: true, ortakSalvo: true }, 2],
-    ['ladon', 4, [[-330, -760], [-650, 430], [700, -100]], 100, AGIR], ['geryon', 3, [[560, -700]], 110, SANCAK]]],
+    ['hesperia', 1, [[-120, 120], [-540, 750], [130, 520], [-260, -190]], 110, SAKIN],
+    ['kalpe', 2, [[549, -175], [-20, -370]], 90, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.8, yardim: true, ortakSalvo: true }, 2],
+    ['ladon', 4, [[590, 520], [-330, -750], [720, 0]], 100, AGIR], ['geryon', 3, [[560, -670]], 110, SANCAK]]],
   // Mısır · Apofis: Skarabe çiftleri birbirine yardıma koşar
   misir: [APOFIS_AILE, [
-    ['skarabe', 1, [[-700, -280], [-180, -730], [-110, 60]], 100, { ...AKINCI, yardim: true }, 2],
-    ['sobek', 2, [[210, -190], [160, 260], [-180, 450]], 90, BEKCI],
-    ['ammit', 4, [[740, -570], [500, 480]], 100, AGIR], ['apofis', 3, [[130, 750]], 110, SANCAK]]],
+    ['skarabe', 1, [[-710, -260], [-110, -720], [-130, 70]], 100, { ...AKINCI, yardim: true }, 2],
+    ['sobek', 2, [[20, -110], [-430, 130], [530, 20]], 90, BEKCI],
+    ['ammit', 4, [[750, -560], [-490, 690]], 100, AGIR], ['apofis', 3, [[450, 470]], 110, SANCAK]]],
   // Batı Afrika · Anansi: ortadaki gemiye vurulunca iki uçtakiler 2 sn sonra ağı kapatır
   afrika: [ANANSI_AILE, [
-    ['agoren', 1, [[200, -410], [440, 140]], 60, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.75, yardim: true }, 3, UZAK_ES],
-    ['ninkinanka', 2, [[-320, -160], [-40, 280], [-680, -670]], 90, BEKCI],
-    ['sasabonsam', 4, [[550, 790], [-710, 250]], 100, AGIR], ['anansi', 3, [[-490, 710]], 110, SANCAK]]],
+    ['agoren', 1, [[-10, -220], [480, 230]], 60, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.75, yardim: true }, 3, UZAK_ES],
+    ['ninkinanka', 2, [[-420, -60], [-110, 230], [710, 510]], 90, BEKCI],
+    ['sasabonsam', 4, [[-690, -640], [380, 650]], 100, AGIR], ['anansi', 3, [[-430, 650]], 110, SANCAK]]],
   // Sibirya · Mamut Dişi: herkes yalnız gezer; Samur vurup açılır
   sibirya: [MAMUT_AILE, [
-    ['samur', 1, [[660, 800], [100, 490], [480, 240], [790, 420]], 110, { ...AKINCI, hizCarpani: 1.05, vurKac: true }],
-    ['morozko', 2, [[-20, 140], [580, -250], [110, -250], [-420, 0]], 90, BEKCI],
-    ['mamut', 4, [[-650, 770], [-780, 280], [-560, -370]], 100, AGIR], ['koscey', 3, [[450, -800]], 110, SANCAK]]],
+    ['samur', 1, [[650, 790], [60, 520], [470, 10], [170, 180]], 110, { ...AKINCI, hizCarpani: 1.05, vurKac: true }],
+    ['morozko', 2, [[-250, 150], [230, -540], [450, -180], [-420, -60]], 90, BEKCI],
+    ['mamut', 4, [[-560, -350], [-770, 380], [-540, 760]], 100, AGIR], ['koscey', 3, [[480, -690]], 110, SANCAK]]],
   // Kanada · Lanetli Kürkçüler: Loup-Garou üçlü sürü hâlinde avlanır
   kanada: [KURKCU_AILE, [
-    ['lupgaru', 1, [[410, -790], [370, 170]], 110, { ...AKINCI, vurKac: true, yardim: true }, 3],
-    ['sasquatch', 2, [[-310, -200], [-130, 200], [600, 480]], 90, BEKCI],
-    ['vendigo', 4, [[-740, -620], [-560, 220]], 100, AGIR], ['kano', 3, [[-630, 620]], 110, SANCAK]]],
+    ['lupgaru', 1, [[-20, -440], [420, 250]], 110, { ...AKINCI, vurKac: true, yardim: true }, 3],
+    ['sasquatch', 2, [[124, -10], [-320, -130], [440, 660]], 90, BEKCI],
+    ['vendigo', 4, [[-760, -550], [-460, 250]], 100, AGIR], ['kano', 3, [[-630, 630]], 110, SANCAK]]],
   // Muson · Kaplanlar: Kris çifti en hızlı akıncıdır, vurur ve açılır
   muson: [KAPLAN_AILE, [
-    ['kris', 1, [[-790, -80], [-250, -260], [-390, -600]], 110, { ...AKINCI, hizCarpani: 1.15, vurKac: true }, 2],
-    ['makara', 2, [[-230, 180], [-680, 330], [-260, 640]], 90, BEKCI],
-    ['naga', 4, [[430, 30], [470, -570]], 100, AGIR], ['harimau', 3, [[540, 660]], 110, SANCAK]]],
+    ['kris', 1, [[-240, -130], [-410, -680], [50, -60]], 110, { ...AKINCI, hizCarpani: 1.15, vurKac: true }, 2],
+    ['makara', 2, [[253, -240], [-610, 310], [-240, 600]], 90, BEKCI],
+    ['naga', 4, [[680, 40], [480, -570]], 100, AGIR], ['harimau', 3, [[500, 740]], 110, SANCAK]]],
   // Japonya · Dokuz Kuyruk: Kitsune'nin biri görünür, eşi uzaktan gecikerek gelir
   japonya: [KUYRUK_AILE, [
-    ['kitsune', 1, [[150, -670], [150, -30], [-500, -90]], 100, { ...AKINCI, vurKac: true, yardim: true }, 2, { ...UZAK_ES, yardimGecikme: 1.5 }],
-    ['oni', 2, [[-160, 100], [-790, -510], [750, -580]], 90, BEKCI],
-    ['orochi', 4, [[300, 470], [-800, 360]], 100, AGIR], ['umibozu', 3, [[-690, 710]], 120, SANCAK]]],
+    ['kitsune', 1, [[-470, -120], [-150, 110], [210, -50]], 100, { ...AKINCI, vurKac: true, yardim: true }, 2, { ...UZAK_ES, yardimGecikme: 1.5 }],
+    ['oni', 2, [[440, -630], [440, -195], [-70, 520]], 90, BEKCI],
+    ['orochi', 4, [[390, 280], [-740, 300]], 100, AGIR], ['umibozu', 3, [[-500, 720]], 120, SANCAK]]],
   // Avustralya · Güneyin Dişleri: Tuzlu Diş pusuda durur, çok yaklaşana birden kapanır
   avustralya: [GUNEY_AILE, [
-    ['vatoz', 1, [[-80, -50], [120, -260], [-240, 60], [320, 40]], 110, { ...AKINCI, vurKac: true }],
-    ['tuzludis', 2, [[120, 380], [-360, 310], [450, -210], [360, 490]], 50, { agresifGorus: 85, hizCarpani: 1.05 }],
-    ['bunyip', 4, [[760, -520], [-740, 650], [760, 620]], 100, AGIR], ['terra', 3, [[140, -110]], 110, SANCAK]]]
+    ['vatoz', 1, [[90, -40], [370, 60], [-230, 60], [170, -390]], 110, { ...AKINCI, vurKac: true }],
+    ['tuzludis', 2, [[-310, 470], [500, -655], [150, 340], [510, -270]], 50, { agresifGorus: 85, hizCarpani: 1.05 }],
+    ['bunyip', 4, [[750, -600], [-700, 690], [740, 530]], 100, AGIR], ['terra', 3, [[340, 710]], 110, SANCAK]]]
 };
 // Kendi NPC filosu olan haritalar: sunucu devriyeyi bu listeden açar
 export const FILO_HARITALARI = ['cam', 'baharat', 'karayip', 'cin', 'abis', ...Object.keys(FILOLAR)];
