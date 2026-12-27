@@ -37,7 +37,7 @@ input[type="text"],textarea{cursor:text !important}
 #ust,#ust-menu,#yetenekler,#sol-panel,#ganimet-toast,#perf-sayac,#miniharita-kutu,#liman-btn,#oyuncu-can-hud,#alt-bar,#sohbet-kutu,#buff-serit,#filo-isaret-bar,#filo-isaret-uyari{zoom:var(--ui-olcek)}
 #ust .kutu{background:linear-gradient(180deg,rgba(26,21,16,.9),rgba(13,11,9,.95));border:1.5px solid rgba(166,130,68,.72);box-shadow:inset 0 0 0 1px rgba(0,0,0,.85),0 6px 16px rgba(0,0,0,.68);padding:5px 11px;border-radius:3px}
 /* Uyarı kutusu (Toplar güncellendi, Gemin battı…) üst menünün altında kalıyordu → Limana Gir düğmesinin üstüne, ortaya alındı */
-#hud-kutu{position:fixed;left:50%;bottom:222px;transform:translateX(-50%);white-space:nowrap}
+#hud-kutu{position:fixed;left:50%;bottom:220px;transform:translateX(-50%);white-space:nowrap}
 #ust .sag{margin-left:auto;font-variant-numeric:tabular-nums}
 #ekonomi-kutu.aoe-bar{display:inline-flex;align-items:center;padding:0;gap:0;overflow:hidden;border-radius:3px;
   background:repeating-linear-gradient(2deg,rgba(255,212,142,.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#2e2216 0%,#19120c 58%,#0e0a06 100%);
@@ -215,40 +215,24 @@ input[type="text"],textarea{cursor:text !important}
   animation:kritikFlas .86s cubic-bezier(.16,.84,.3,1) forwards}
 @keyframes kritikFlas{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 
-/* ---- Aşağıda 8 Kutulu (1 Gülle · 2 Barut · 3 Mayın · 4–7 Boş · 8 Tamir) Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Sinematik Alt Bar ---- */
-#alt-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:18;
-  display:flex;flex-direction:column;gap:5px;padding:9px 26px 9px 44px;border-radius:6px;
-  background:
-    repeating-linear-gradient(2deg,rgba(255,212,142,.028) 0,rgba(255,212,142,.028) 2px,transparent 2px,transparent 8px),
-    linear-gradient(180deg,#2a1e13 0%,#17100a 56%,#0d0905 100%);
-  border:2px solid #9c7944;outline:2px solid #090705;
-  box-shadow:0 16px 38px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,228,162,.34),inset 0 -2px 8px rgba(0,0,0,.85),0 0 0 3.5px rgba(152,118,62,.35)}
-.alt-ust-oyma{position:absolute;left:50%;transform:translateX(-50%);top:-11px;height:11px;width:176px;pointer-events:none;
-  background:linear-gradient(180deg,#342619,#1a120b);
-  border:1.5px solid #9c7944;border-bottom:none;border-radius:4px 10px 0 0;
-  box-shadow:inset 0 1px 0 rgba(255,226,158,.32);display:flex;align-items:center;justify-content:space-evenly;padding:0 14px;box-sizing:border-box}
-.alt-ust-oyma i{width:4px;height:4px;border-radius:50%;background:#c89f56;box-shadow:0 0 4px rgba(255,214,116,.55)}
-.alt-dumen{position:absolute;left:-42px;top:50%;transform:translateY(-50%);width:104px;height:104px;pointer-events:none;z-index:8;
-  filter:drop-shadow(0 8px 14px rgba(0,0,0,.92))}
-.alt-halat{position:absolute;right:-26px;top:50%;transform:translateY(-50%);width:54px;height:106px;pointer-events:none;z-index:8;
-  filter:drop-shadow(0 6px 12px rgba(0,0,0,.88))}
-.alt-slotlar{display:flex;align-items:center;gap:6px;position:relative;z-index:3}
-.alt-xp-oluk{position:relative;height:6px;border-radius:2px;overflow:hidden;z-index:3;
-  background:linear-gradient(180deg,#070504,#16110c);
-  border:1px solid #755b35;box-shadow:inset 0 1px 4px rgba(0,0,0,.95)}
-#alt-xp-dolgu{position:absolute;inset:0 auto 0 0;width:0%;border-radius:1px;
-  background:linear-gradient(90deg,#c9861f 0%,#ffd866 65%,#fff4b8 100%);
-  box-shadow:0 0 10px rgba(255,204,78,.85);transition:width .25s ease}
+/* ---- Alt Bar + Can Paneli: boyalı lacivert-pirinç çerçeve, çapa & halat (görseller assets/hud/altbar_*.webp) ---- */
+#alt-bar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:18;width:600px;height:113px;
+  background:url(./src/assets/hud/altbar_alt.webp) center/100% 100% no-repeat}
+.alt-slotlar{position:absolute;left:99px;top:30px;display:flex;align-items:center;gap:5px;z-index:3}
+#alt-bar .alt-kutu{width:46px;height:46px}
+#alt-bar .alt-kutu svg{padding:7px 6px 11px}
+.alt-xp-oluk{position:absolute;left:99px;top:81px;width:402px;height:5px;overflow:hidden;z-index:3;background:#050d13;border:1px solid rgba(212,174,104,.3);border-radius:99px;box-sizing:border-box}
+#alt-xp-dolgu{position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#9b6f2b 0%,#f2d184 100%);transition:width .25s ease}
 
-/* ---- AAA Oyuncu Ana Can Baremi (Alt Barın Hemen Üstü — Uyumlu Oyma Ahşap & Pirinç) ---- */
-#oyuncu-can-hud{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);width:552px;pointer-events:none;z-index:10;
-  padding:6px 12px 7px;border-radius:5px;
-  background:
-    repeating-linear-gradient(2deg,rgba(255,212,142,.024) 0,rgba(255,212,142,.024) 2px,transparent 2px,transparent 8px),
-    linear-gradient(180deg,rgba(38,27,18,.96),rgba(14,10,7,.98));
-  border:1.5px solid #a68248;outline:1.5px solid #090705;
-  box-shadow:0 10px 26px rgba(0,0,0,.84),inset 0 1px 0 rgba(255,228,168,.3)}
-#oyuncu-can-hud.kritik{border-color:#d94a38;box-shadow:0 0 18px rgba(225,55,40,.55),0 6px 18px rgba(0,0,0,.85)}
+/* ---- Oyuncu Ana Can Paneli (alt barın üst parçası) ---- */
+#oyuncu-can-hud{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);width:358px;height:56px;box-sizing:border-box;pointer-events:none;z-index:10;
+  border-radius:8px;border:1px solid var(--v2-brass);background:radial-gradient(circle at 50% 38%,#132836 0%,#09151e 62%,#050c12 100%);
+  box-shadow:inset 0 1px 0 rgba(255,234,184,.12),0 6px 14px rgba(0,0,0,.7)}
+#oyuncu-can-hud.kritik{border-color:#e86f5e;box-shadow:0 0 16px rgba(232,111,94,.6),0 6px 14px rgba(0,0,0,.7)}
+#oyuncu-can-hud .aaa-bar-ust{position:absolute;left:14px;right:14px;top:8px;height:16px;margin:0}
+#oyuncu-can-hud .aaa-oluk{position:absolute;left:11px;width:334px;top:27px;height:13px;border:0;border-radius:0;
+  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,5px 100%,0 50%)}
+#oyuncu-can-hud .aaa-alt-serit{position:absolute;left:17px;width:322px;top:43px;margin:0}
 .aaa-bar-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font:800 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.6px;color:#fff4d2;text-shadow:0 1px 3px #000}
 .aaa-bar-ust .aaa-durum{display:flex;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .aaa-rozet{padding:1.5px 5px;border-radius:2px;font:700 9px/1 var(--serif);letter-spacing:.5px;text-transform:uppercase;display:none}
@@ -1102,7 +1086,7 @@ input[type="text"],textarea{cursor:text !important}
 .adm-btn.tehlike{border-color:#9e4a3c;color:#ffaba0;background:linear-gradient(180deg,#3a1915,#1b0b09)}
 
 /* ---- Limana Demirle [B] Parlayan Buton (Can barının ve açılır gülle kutusunun üstünde, asla çakışmaz!) ---- */
-#liman-btn{position:fixed;left:50%;bottom:176px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:12;
+#liman-btn{position:fixed;left:50%;bottom:174px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:12;
   padding:7px 18px;border-radius:3px;cursor:pointer;white-space:nowrap;
   background:linear-gradient(180deg,#3d5232,#1c2b17);border:2px solid #88e09c;outline:1.5px solid #0b0907;
   color:#e8ffec;font:700 12px/1 var(--serif);letter-spacing:1.1px;text-transform:uppercase;
@@ -1796,7 +1780,7 @@ body.panel-acik #itibar-toast{top:72px}
 .ay-btn-grup button.aktif{background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e}
 
 /* ---- Canlı Savaş İçi Buff & İstif İkon Şeridi (Can Barının Hemen Üstü) ---- */
-#buff-serit{position:fixed;left:50%;bottom:154px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;pointer-events:none;z-index:11}
+#buff-serit{position:fixed;left:50%;bottom:152px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;pointer-events:none;z-index:11}
 .buff-kutu{position:relative;width:42px;height:42px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:linear-gradient(180deg,rgba(28,22,16,.95),rgba(10,8,6,.98));
   border:1.5px solid var(--b-renk,#d4b67c);outline:1.5px solid #080604;
@@ -3368,7 +3352,6 @@ body.liman-acik .lp-bakiye{display:none}
   <div class="aaa-bar-ust">
     <span id="oy-kaptan-ad">SANCAK GEMİSİ</span>
     <span class="aaa-durum">
-      <span class="aaa-rozet barut" id="oy-rozet-barut">Barut +%6</span>
       <span class="aaa-rozet hiz" id="oy-rozet-hiz">Hız -%15</span>
       <span class="aaa-rozet kalkan" id="oy-rozet-kalkan">Kalkan</span>
       <span class="aaa-rozet tamir" id="oy-rozet-tamir">Tamir</span>
@@ -3384,55 +3367,8 @@ body.liman-acik .lp-bakiye{display:none}
   <div class="aaa-alt-serit"><div class="aaa-alt-dolgu" id="oy-alt-dolgu"></div></div>
 </div>
 
-<!-- Aşağıda 8 Kutulu Oyma Ahşap, Antik Bronz Dümen & Denizci Halatlı Alt Bar -->
+<!-- Aşağıda 8 Kutulu Alt Bar (boyalı çerçeve) -->
 <div id="alt-bar">
-  <div class="alt-ust-oyma"><i></i><i></i><i></i><i></i></div>
-  <!-- Sol Antik Bronz Gemi Dümeni (8 Kollu) -->
-  <svg class="alt-dumen" viewBox="0 0 120 120" fill="none">
-    <defs>
-      <linearGradient id="dm-bronz" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#f3d089"/><stop offset="45%" stop-color="#a87c3b"/><stop offset="100%" stop-color="#3c2610"/>
-      </linearGradient>
-      <radialGradient id="dm-gobek" cx="38%" cy="32%" r="68%">
-        <stop offset="0%" stop-color="#ffe7aa"/><stop offset="48%" stop-color="#9e7234"/><stop offset="100%" stop-color="#2a190a"/>
-      </radialGradient>
-    </defs>
-    <!-- 8 Dış Dümen Kolu -->
-    <g stroke="url(#dm-bronz)" stroke-width="5.2" stroke-linecap="round">
-      <line x1="60" y1="7" x2="60" y2="113"/><line x1="7" y1="60" x2="113" y2="60"/>
-      <line x1="22.5" y1="22.5" x2="97.5" y2="97.5"/><line x1="97.5" y1="22.5" x2="22.5" y2="97.5"/>
-    </g>
-    <!-- Kol Uç Topuzları -->
-    <g fill="#e5be72" stroke="#2d1c0c" stroke-width="1.2">
-      <circle cx="60" cy="8" r="4"/><circle cx="60" cy="112" r="4"/><circle cx="8" cy="60" r="4"/><circle cx="112" cy="60" r="4"/>
-      <circle cx="23" cy="23" r="4"/><circle cx="97" cy="97" r="4"/><circle cx="97" cy="23" r="4"/><circle cx="23" cy="97" r="4"/>
-    </g>
-    <!-- Çift Katmanlı Dış Çember -->
-    <circle cx="60" cy="60" r="39" stroke="#261709" stroke-width="11"/>
-    <circle cx="60" cy="60" r="39" stroke="url(#dm-bronz)" stroke-width="7.5"/>
-    <circle cx="60" cy="60" r="39" stroke="#ffe7a8" stroke-width="1.1" stroke-dasharray="6 14" opacity=".65"/>
-    <!-- İç Çember & Merkez Göbek -->
-    <circle cx="60" cy="60" r="15" fill="url(#dm-gobek)" stroke="#231408" stroke-width="2.2"/>
-    <circle cx="60" cy="60" r="6.5" fill="#1b1108" stroke="#f0c878" stroke-width="1.6"/>
-  </svg>
-
-  <!-- Sağ Denizci Halat Düğümü -->
-  <svg class="alt-halat" viewBox="0 0 64 120" fill="none">
-    <defs>
-      <linearGradient id="hlt-ip" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#e3be82"/><stop offset="50%" stop-color="#9b723f"/><stop offset="100%" stop-color="#3c2612"/>
-      </linearGradient>
-    </defs>
-    <path d="M8 14 C36 6, 56 26, 48 60 C42 88, 28 108, 6 104" stroke="#1e1208" stroke-width="13" stroke-linecap="round"/>
-    <path d="M8 14 C36 6, 56 26, 48 60 C42 88, 28 108, 6 104" stroke="url(#hlt-ip)" stroke-width="9" stroke-linecap="round"/>
-    <path d="M8 14 C36 6, 56 26, 48 60 C42 88, 28 108, 6 104" stroke="#4a3016" stroke-width="7" stroke-dasharray="3 6" opacity=".55"/>
-    <path d="M16 18 C46 18, 52 54, 34 94" stroke="#1c1108" stroke-width="10" stroke-linecap="round"/>
-    <path d="M16 18 C46 18, 52 54, 34 94" stroke="url(#hlt-ip)" stroke-width="6.5" stroke-linecap="round"/>
-    <path d="M16 18 C46 18, 52 54, 34 94" stroke="#ffe2a8" stroke-width="1.5" stroke-dasharray="4 7" opacity=".5"/>
-    <path d="M24 6 C38 22, 42 40, 26 52" stroke="#1e1208" stroke-width="9" stroke-linecap="round"/>
-    <path d="M24 6 C38 22, 42 40, 26 52" stroke="url(#hlt-ip)" stroke-width="5.8" stroke-linecap="round"/>
-  </svg>
-
   <div class="alt-slotlar">
   <!-- 1: GÜLLE [1] (Yukarı Açılır Gülle Seçici!) -->
   <div class="alt-slot-sarma" id="alt-demir-sarma">

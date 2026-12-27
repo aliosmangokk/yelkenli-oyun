@@ -317,17 +317,6 @@ html, body {
 /* ============================================================================
    3) ALT MERKEZ — CAN BARI, BUFF, LİMANA GİR, 7'Lİ ALT BAR & GÜLLE SEÇİCİ
    ============================================================================ */
-#oyuncu-can-hud {
-  background: var(--v2-panel);
-  border: 1px solid var(--v2-brass);
-  outline: none;
-  border-radius: 7px;
-  box-shadow: var(--v2-shadow-hud);
-}
-#oyuncu-can-hud.kritik {
-  border-color: var(--v2-danger);
-  box-shadow: 0 0 18px rgba(232, 111, 94, .42), 0 8px 22px rgba(0, 0, 0, .75);
-}
 .aaa-oluk {
   background: var(--v2-bg0);
   border: 1px solid var(--v2-brass-dim);
@@ -365,24 +354,6 @@ html, body {
   border-color: #fff0be;
 }
 
-#alt-bar {
-  border-radius: 8px;
-  background: var(--v2-panel);
-  border: 1px solid var(--v2-brass-mid);
-  outline: none;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, .82), inset 0 1px 0 rgba(255, 234, 184, .2);
-}
-.alt-ust-oyma {
-  background: linear-gradient(180deg, #112633, #09161f);
-  border: 1px solid var(--v2-brass-mid);
-  border-bottom: none;
-  border-radius: 5px 5px 0 0;
-  box-shadow: none;
-}
-.alt-ust-oyma i {
-  background: var(--v2-brass-hi);
-  box-shadow: none;
-}
 .alt-kutu {
   border-radius: 5px;
   background: radial-gradient(circle at 50% 38%, #132836 0%, #09151e 62%, #050c12 100%);
@@ -417,17 +388,6 @@ html, body {
   border-radius: 3px;
   color: var(--v2-gold);
 }
-.alt-xp-oluk {
-  background: var(--v2-bg0);
-  border: 1px solid var(--v2-brass-dim);
-  border-radius: 99px;
-  box-shadow: none;
-}
-#alt-xp-dolgu {
-  background: linear-gradient(90deg, #9b6f2b 0%, #f2d184 100%);
-  box-shadow: none;
-}
-
 #gulle-secici-yukari {
   border-radius: 7px;
   border: 1px solid var(--v2-brass-mid);
@@ -4710,3 +4670,49 @@ body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3
 .gs-aktif .oy-yazi b{font-size:16px;color:#ffdf8e;text-shadow:0 0 10px rgba(255,206,110,.35)}
 .gs-aktif .oy-yazi small{color:#f0d596}
 #gorev-sirasi .gs-aktif .gs-odul:has(.odul-yelken) ~ .gs-kabul{margin-top:18px}
+
+/* ---- Üst menü çerçevesi: Flow boyaması (incili taç). Gövde uçlarıyla esner, taç Market'in altında durur ---- */
+#ust-menu {
+  top: calc(6px + var(--hud-ust-safe));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 2px;
+  border-style: solid;
+  border-width: 7px 20px;
+  border-color: transparent;
+  border-image: url(./assets/hud/ustbar.webp) 60 180 fill / 24px 46px / 0 8px stretch;
+}
+#ust-menu::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 32px;
+  width: 222px;
+  height: 37px;
+  transform: translateX(-50%);
+  background: url(./assets/hud/ust_tac.webp) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+#ust-menu .um-yan { position: static; align-items: center; }
+#ust-menu .um-yan .um-btn { height: 34px; border-radius: 5px; box-shadow: none; }
+#ust-menu #market-ust-btn {
+  width: calc(var(--um-gen) + 22px);
+  height: 42px;
+  margin: -2px 2px;
+  border-radius: 5px;
+}
+@media (min-width: 1321px) {
+  /* Market ekranın tam ortasında: sol (küçük Aranan + 2) ile sağ (3) arasındaki fark kadar kaydır.
+     İki yanı eşitlemek çerçeveyi altın/inci göstergelerinin üstüne taşırıyordu. */
+  #ust-menu { transform: translateX(calc(-81px - 2.5 * var(--um-gen))); }
+  #ust-menu #um-aranan { width: 40px; }
+  #ust-menu::before { left: calc(61px + 2.5 * var(--um-gen)); }
+}
+@media (min-width: 1321px) and (max-width: 1780px) {
+  #ust-menu { --um-gen: 92px; }
+  #ust-menu .um-btn,
+  #ust-menu #market-ust-btn { padding-left: 3px; padding-right: 3px; }
+}
