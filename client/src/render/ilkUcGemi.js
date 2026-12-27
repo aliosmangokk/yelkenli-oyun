@@ -78,12 +78,12 @@ export function ilkUcGemi(p) {
   // keskin (NPC aileleri, Paladin yöntemi): düz ve paralel orta gövde, köşeli karina, düz kıç aynası ve altında içeri çekilen dümen bodoslaması
   // Deniz gövdeyi örtmez: keskin hat su hattının hemen altında (TB) biter, orada da dolgundur; yoksa gemi havada kama gibi durur
   const KES = p.keskin, KOSE = .30, TAS = [.44, .68], TB = KES ? -.12 : TABAN;
-  const xk = y => KES ? p.xk - p.kicYatik * (y - p.yuk) + p.tasma * Math.pow(1 - dz(TB / p.yuk, TAS[1], y / p.yuk), 1.45) : p.xk - p.kicYatik * (y - p.yuk) + p.kicAlt * Math.pow(1 - kis(y / p.yuk), 2), xb = y => p.xb - p.pruvaYatik * Math.pow(1 - kis((y - TB) / (p.yuk + p.basKalkis - TB)), KES ? 1.3 : 1.55);
+  const xk = y => KES ? p.xk - p.kicYatik * (y - p.yuk) + p.tasma * p.yuk * Math.pow(1 - dz(TB / p.yuk, TAS[1], y / p.yuk), 1.15) : p.xk - p.kicYatik * (y - p.yuk) + p.kicAlt * Math.pow(1 - kis(y / p.yuk), 2), xb = y => p.xb - p.pruvaYatik * Math.pow(1 - kis((y - TB) / (p.yuk + p.basKalkis - TB)), KES ? 1.3 : 1.55);
   const X = (s, y) => R(xk(y), xb(y), s), alt = p.altDar ?? .70;
   const yariEn = (s, y) => {
     if (KES) {
-      const t = kis(y / p.yuk), q = Math.max(0, (s - p.dolgun) / (1 - p.dolgun)), k = Math.max(0, 1 - s / .36), ka = Math.max(0, 1 - s / .36), kose = sal(s) * KOSE;
-      const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.5 + .85 * t)), 1 - .20 * t), kic = (1 - p.kicDar * Math.pow(k, 1.9)) * (1 - .74 * Math.pow(ka, 2.1) * Math.pow(1 - dz(TB / p.yuk, TAS[1], y / p.yuk), 1.45)) * (1 - (p.kicUstDar ?? .03) * Math.pow(k, 1.6) * dz(p.yuk * TAS[1], kup(0), y));
+      const t = kis(y / p.yuk), q = Math.max(0, (s - p.dolgun) / (1 - p.dolgun)), k = Math.max(0, 1 - s / .36), ka = Math.max(0, 1 - s / .40), kose = sal(s) * KOSE;
+      const bas = Math.pow(Math.max(0, 1 - Math.pow(q, 1.5 + .85 * t)), 1 - .20 * t), kic = (1 - p.kicDar * Math.pow(k, 1.9)) * (1 - .93 * Math.pow(ka, 1.65) * Math.pow(1 - dz(TB / p.yuk, TAS[1], y / p.yuk), .66)) * (1 - (p.kicUstDar ?? .03) * Math.pow(k, 1.6) * dz(p.yuk * TAS[1], kup(0), y));
       return p.en * bas * kic * (y < kose ? R(p.altDar ?? .90, 1, dz(TB, kose, y)) : Math.max(.7, 1 - p.devrik * dz(kose, sal(s), y) - .03 * Math.max(0, y - sal(s)) / p.yuk));
     }
     const t = Math.min(1, kis(y / p.yuk, 0, 1.6)), q = Math.max(0, (s - p.dolgun) / (1 - p.dolgun)), k = Math.max(0, 1 - s / .42);
@@ -99,7 +99,7 @@ export function ilkUcGemi(p) {
   const ser = (c, tur) => ({ kova: 'takim', tur, renk: boya(c, tur) }), GOVDE = { kova: 'govde' }, HAZIR = { kova: 'takim', renk: [1, 1, 1] };
   const M = { kusak: ser(r.kusak, 'kusak'), demirK: ser(r.demir, 'demir'), pirincK: ser(0x755f3d, 'demir'), basamakK: ser(r.basamak || r.kapak, 'kusak'), ahsapK: ser(r.kapak, 'kusak'),
     koyu: ah(r.kusak), demir: dm(r.demir), pirinc: dm(0x8f7347), top: dm(0x6f767e), ahsap: ah(r.kapak), basamak: ah(r.basamak || r.kapak), bos: ah(0x0b0a0a),
-    duvar: th(r.kapak), ic: th(r.ic), bolme: th(0x4a382b), cati: { ...th(r.cati), renk: hamBoya(r.cati, .8) }, kosk: { ...th(r.govde), renk: hamBoya(r.govde) }, zemin: { ...th(r.guverte, 'zemin'), renk: hamBoya(r.guverte, .68) } };
+    duvar: th(r.kapak), ic: th(r.ic), bolme: th(0x4a382b), cati: { ...th(r.cati), renk: hamBoya(r.cati, .8) }, kosk: { ...th(r.govde), renk: hamBoya(r.govde) }, kicAlt: { ...th(r.kusak), renk: hamBoya(r.kusak, 1.7) }, zemin: { ...th(r.guverte, 'zemin'), renk: hamBoya(r.guverte, .68) } };
 
   const mk = (g, m, ana = grup) => { const o = new THREE.Mesh(g, m); ana.add(o); return o; };
   const parca = (ad, ana = grup, renk) => mk(kalipParca(PARCA[ad]), renk ? { ...HAZIR, renk } : HAZIR, ana);
@@ -139,8 +139,10 @@ export function ilkUcGemi(p) {
   // Kıç aynası, içeriden görünen yüzü ve güverteyle arası
   const KV = p.kicKavis ?? .38, PAH = .74, ayna = (y, w, d = 0) => V(xk(y) - d - KV * (KES ? Math.min(1, (1 - Math.abs(w)) / (1 - PAH)) : 1 - w * w), y, w * yariEn(0, y));
   if (KES) { // düz orta pano + iki pahlı köşe; her kat ayrı ağ olduğu için kenarlar keskin durur
-    const kat = [TB, ...Array.from({ length: 11 }, (_, i) => sal(0) * i / 10), kup(0)], pano = [-1, -PAH, PAH, 1];
-    for (let j = 0; j < kat.length - 1; j++) for (let i = 0; i < 3; i++) ag(1, 1, (u, v) => ayna(R(kat[j], kat[j + 1], v), R(pano[i], pano[i + 1], u)), q => [q.z / UB + .3, q.y / (sal(0) * KAT)], GOVDE, false);
+    const yk = p.yuk * TAS[1], kat = [...Array.from({ length: 8 }, (_, i) => R(TB, yk, i / 7)), sal(0), kup(0)], pano = [-1, -PAH, PAH, 1];
+    for (let j = 0; j < kat.length - 1; j++) for (let i = 0; i < 3; i++) ag(1, 1, (u, v) => ayna(R(kat[j], kat[j + 1], v), R(pano[i], pano[i + 1], u)), q => j < 7 ? [q.z / TAHTA_BOY, q.y / TAHTA_EN] : [q.z / UB + .3, q.y / (sal(0) * KAT)], j < 7 ? M.kicAlt : GOVDE, false);
+    // Kıç altının pervazı: aynanın kenarını kuşaktan dümene kadar izler, kadeh kavisini okutur
+    cift(z => kusak(t => { const y = R(TB, yk + .05, t); return { p: nokta(.003, y), n: dik(.003, y), u: V(1, 0, 0) }; }, 12, .24, .12, M.kusak, .1, z));
   } else ag(12, 10, (u, v) => ayna(R(TB, kup(0), v), u * 2 - 1), q => [q.z / UB + .3, q.y / (sal(0) * KAT)], GOVDE, false);
   ag(12, 1, (u, v) => { const w = u * 2 - 1, y = guv(.004), a = ayna(y, w, -.02), b = V(X(.02, y), y, w * Math.max(0, yariEn(.02, y) - .1)); return a.lerp(b, v).add(V(0, .015, 0)); }, q => [q.x / TAHTA_BOY, q.z / TAHTA_EN], M.zemin, true);
   ag(12, 1, (u, v) => ayna(R(guv(.004) - .05, kup(0), v), (u * 2 - 1) * .985, -.06), q => [q.z / TAHTA_BOY, q.y / TAHTA_EN], M.ic);
