@@ -160,7 +160,7 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
     let ctx = null, ozelCtx = false, analyser = null, fft = null, srcNode = null;
     let anaGain = null, agitSendGain = null, agitReverb = null, agitOutGain = null;
     try {
-      const disCtx = ses.baglamAl?.();
+      const disCtx = ses.baglamAl?.()?.ctx;
       if (disCtx) { ctx = disCtx; ozelCtx = false; }
       else { ctx = new AudioContext(); ozelCtx = true; }
       analyser = ctx.createAnalyser();
@@ -208,7 +208,7 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
     b.sahne = bogulmusBaskinKur({
       S, C, fx, oyuncuKok, oyState: oyuncu, oyFenerler: [], kesme: null, oyunSes: ses,
       namluIsigiYak,
-      sesBaglamAl: () => ses.baglamAl?.(),
+      sesBaglamAl: () => ses.baglamAl?.()?.ctx,
       sesAcikMi: () => !!ses.acik,
       muzik: () => b.muzik,
       oyuncuBul: () => {
