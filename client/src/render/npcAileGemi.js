@@ -28,7 +28,7 @@ const RENK = { govde: '#4d4136', karina: '#1a1c1b', guverte: '#675b4c', kusak: 0
 const CAM_YESILI = '#2c4a45';
 // Ortak hat: savaş gemisi yandan okunur. Kıçta basamaklı yüksek kasara, alçak orta güverte, yükselen baş, öne uzanan gaga.
 // Hat keskindir (ilkUcGemi `keskin`), nizam Paladin'inki: yanlar paralel, orta genişlemez, güverte ve kuşaklar düz, kıç yukarı ve suya doğru yumuşakça incelir
-const HAT = { keskin: true, kicDar: .13, kicKavis: .40, kicYatik: .27, tasma: .95, devrik: .20, basTop: 0, gulle: [], nervur: [] };
+const HAT = { keskin: true, kicDar: .13, kicKavis: .40, kicYatik: .17, tasma: .80, devrik: .20, basTop: 0, gulle: [], nervur: [] };
 // Ailenin verdiği eğimler keskin hatta oranlanır: güverte hattı düzleşir, pruva dikleşir; aileler arası fark korunur
 const EGIM = { basKalkis: .42, kicKalkis: .12, pruvaYatik: .50, en: .75 }, duzle = o => ({ ...o, ...Object.fromEntries(Object.entries(EGIM).map(([k, c]) => [k, o[k] * c])) });
 const boyali = (o, kusak) => ({ ...RENK, ...o, bantlar: [{ a: .86, b: 1.9, renk: kusak, duz: true }, ...(o.alt ? [{ a: .24, b: .36, renk: o.alt }] : [])] });
