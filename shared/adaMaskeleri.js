@@ -14,6 +14,7 @@ import { HAM_MASKELER_MISIR } from './adaMaskeleriMisir.js';
 import { HAM_MASKELER_JAPONYA } from './adaMaskeleriJaponya.js';
 import { HAM_MASKELER_AFRIKA } from './adaMaskeleriAfrika.js';
 import { HAM_MASKELER_SIBIRYA } from './adaMaskeleriSibirya.js';
+import { HAM_MASKELER_KANADA } from './adaMaskeleriKanada.js';
 import { HAM_MASKELER_CIN } from './adaMaskeleriCin.js';
 import { HAM_MASKELER_AMAZON } from './adaMaskeleriAmazon.js'; // map1
 
@@ -152,9 +153,9 @@ function haritaKaraFnUret(hamListe, haritaId) {
 }
 
 export function haritaKaraTestiAl(haritaId = 'map3') {
-  const hid = haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'afrika' ? 'afrika' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'cin' ? 'cin' : 'map3';
+  const hid = haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'afrika' ? 'afrika' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'kanada' ? 'kanada' : haritaId === 'cin' ? 'cin' : 'map3';
   if (!onbellekTest.has(hid)) {
-    const ham = hid === 'map2' ? HAM_MASKELER_KUZEY : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : hid === 'cam' ? HAM_MASKELER_CAM : hid === 'baharat' ? HAM_MASKELER_BAHARAT : hid === 'karayip' ? HAM_MASKELER_KARAYIP : hid === 'endulus' ? HAM_MASKELER_ENDULUS : hid === 'avustralya' ? HAM_MASKELER_AVUSTRALYA : hid === 'misir' ? HAM_MASKELER_MISIR : hid === 'japonya' ? HAM_MASKELER_JAPONYA : hid === 'afrika' ? HAM_MASKELER_AFRIKA : hid === 'sibirya' ? HAM_MASKELER_SIBIRYA : hid === 'cin' ? HAM_MASKELER_CIN : HAM_MASKELER_AMAZON;
+    const ham = hid === 'map2' ? HAM_MASKELER_KUZEY : hid === 'map3' ? HAM_MASKELER_MAP3 : hid === 'ruh' ? HAM_MASKELER_RUH : hid === 'cam' ? HAM_MASKELER_CAM : hid === 'baharat' ? HAM_MASKELER_BAHARAT : hid === 'karayip' ? HAM_MASKELER_KARAYIP : hid === 'endulus' ? HAM_MASKELER_ENDULUS : hid === 'avustralya' ? HAM_MASKELER_AVUSTRALYA : hid === 'misir' ? HAM_MASKELER_MISIR : hid === 'japonya' ? HAM_MASKELER_JAPONYA : hid === 'afrika' ? HAM_MASKELER_AFRIKA : hid === 'sibirya' ? HAM_MASKELER_SIBIRYA : hid === 'kanada' ? HAM_MASKELER_KANADA : hid === 'cin' ? HAM_MASKELER_CIN : HAM_MASKELER_AMAZON;
     onbellekTest.set(hid, haritaKaraFnUret(ham, hid));
   }
   return onbellekTest.get(hid);
@@ -176,5 +177,6 @@ export function sunucuKaraKur() {
   karaAyarla(haritaKaraTestiAl('japonya'), 'japonya');
   karaAyarla(haritaKaraTestiAl('afrika'), 'afrika');
   karaAyarla(haritaKaraTestiAl('sibirya'), 'sibirya');
+  karaAyarla(haritaKaraTestiAl('kanada'), 'kanada');
   karaAyarla(haritaKaraTestiAl('cin'), 'cin');
 }

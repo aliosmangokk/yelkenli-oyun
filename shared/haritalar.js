@@ -10,6 +10,7 @@ import { MISIR_ADALAR } from './misirYerlesim.js';
 import { JAPONYA_ADALAR } from './japonyaYerlesim.js';
 import { AFRIKA_ADALAR } from './afrikaYerlesim.js';
 import { SIBIRYA_ADALAR } from './sibiryaYerlesim.js';
+import { KANADA_ADALAR } from './kanadaYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from './amazonYerlesim.js';
@@ -517,15 +518,44 @@ export const HARITALAR = {
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 22 },
     aciklama: 'Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun. Eriyen kıyıdan dev dişler çıkıyor; daha içeride ormanın ortasında kusursuz yuvarlak, kapkara bir çukur var.'
+  },
+
+  kanada: {
+    id: 'kanada',
+    durakNo: 14,
+    ad: 'Kanada · Akçaağaç Kıyısı',
+    altBaslik: '10. Harita · Çağlayan Limanı & Kızıl Orman',
+    limanAd: 'Çağlayan Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true,
+    adalar: KANADA_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adaGorsel: KANADA_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: 450, z: -440, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: 450, z: -448, r: 70 }
+    },
+    kameraUzaklik: 1.25,
+    atlasKonum: { x: 14, y: 22 },
+    aciklama: 'Soğuk temiz hava, yaprak hışırtısı ve uzakta bir sobanın dumanı: uzun yoldan eve dönmek gibi. Orman kıpkızıl yanıyor; ama tepelerin en üstüne gece ilk kar düşmüş.'
+  }
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya', 'misir', 'japonya', 'afrika' ve 'sibirya' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya', 'misir', 'japonya', 'afrika', 'sibirya' ve 'kanada' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'afrika' ? 'afrika' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'cin' ? 'cin' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'afrika' ? 'afrika' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'kanada' ? 'kanada' : haritaId === 'cin' ? 'cin' : 'map3';
 }

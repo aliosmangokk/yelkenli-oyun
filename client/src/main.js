@@ -13,6 +13,7 @@ import { MISIR_ADALAR } from '../../shared/misirYerlesim.js';
 import { JAPONYA_ADALAR } from '../../shared/japonyaYerlesim.js';
 import { AFRIKA_ADALAR } from '../../shared/afrikaYerlesim.js';
 import { SIBIRYA_ADALAR } from '../../shared/sibiryaYerlesim.js';
+import { KANADA_ADALAR } from '../../shared/kanadaYerlesim.js';
 import { KARAYIP_ADALAR } from '../../shared/karayipYerlesim.js';
 import { CIN_ADALAR } from '../../shared/cinYerlesim.js';
 import { KUZEY_ADALAR } from '../../shared/kuzeyYerlesim.js';
@@ -34,7 +35,7 @@ import { kritikV41Kur } from './render/kritikV41.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
-import { camDeniziKur, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA, MISIR_HAVA, JAPONYA_HAVA, AFRIKA_HAVA, SIBIRYA_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA, MISIR_HAVA, JAPONYA_HAVA, AFRIKA_HAVA, SIBIRYA_HAVA, KANADA_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
 import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
 import { biyoDenizKur } from './render/biyoDeniz.js';
@@ -55,6 +56,7 @@ import { misirAtmosferKur } from './render/misirAtmosfer.js'; // kum tülü, alt
 import { japonyaAtmosferKur } from './render/japonyaAtmosfer.js'; // kiraz yaprağı, yaprak suyu, yanardağ dumanı, kaplıca buharı, turna çifti
 import { afrikaAtmosferKur } from './render/afrikaAtmosfer.js'; // bakır akşam tozu, alev çiçeği, kapok tüyü, ocak dumanı, pelikan ve arıkuşu sürüsü
 import { sibiryaAtmosferKur } from './render/sibiryaAtmosfer.js'; // buz tozu, sıcak pencere ışıkları, yanardağ dumanı, gayzer, deniz dumanı, karaçam iğnesi, kartal
+import { kanadaAtmosferKur } from './render/kanadaAtmosfer.js'; // akçaağaç yaprağı, ilk kar, çağlayan serpintisi, sabah pusu, soba dumanı, yaban kazları ve martılar
 import { bossKorKur } from './render/bossKor.js';
 import { tutulmaKur } from './render/tutulma.js';
 import { tutulmaMuzikKur } from './tutulmaMuzik.js';
@@ -122,7 +124,7 @@ const agDurumEl = document.getElementById('ag-durum');
 
 const urlParams = new URLSearchParams(location.search);
 const _hParam = urlParams.get('harita');
-const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh' || _hParam === 'cam' || _hParam === 'baharat' || _hParam === 'karayip' || _hParam === 'endulus' || _hParam === 'avustralya' || _hParam === 'misir' || _hParam === 'japonya' || _hParam === 'afrika' || _hParam === 'sibirya' || _hParam === 'cin') ? _hParam : null;
+const testHaritaParam = (_hParam === 'map1' || _hParam === 'map2' || _hParam === 'map3' || _hParam === 'ruh' || _hParam === 'cam' || _hParam === 'baharat' || _hParam === 'karayip' || _hParam === 'endulus' || _hParam === 'avustralya' || _hParam === 'misir' || _hParam === 'japonya' || _hParam === 'afrika' || _hParam === 'sibirya' || _hParam === 'kanada' || _hParam === 'cin') ? _hParam : null;
 const testKuzeyAcik = urlParams.get('kuzeyAcik') === '1' || testHaritaParam === 'map2' || urlParams.has('olay');
 const testOlayParam = urlParams.get('olay') || '';
 let aktifHaritaId = testHaritaParam || 'map3';
@@ -161,6 +163,7 @@ let misirDeniz = null, misirAtmosfer = null; // Mısır · Altın Delta: derin l
 let japonyaDeniz = null, japonyaAtmosfer = null; // Japonya · Kiraz Denizi: sakin koyu çivit-petrol deniz, kiraz yaprağı, duman ve turnalar
 let afrikaDeniz = null, afrikaAtmosfer = null; // Batı Afrika · Baobab Kıyısı: koyu yeşilimsi petrol deniz, bakır akşam tozu, alev çiçeği, kapok tüyü, pelikan ve arıkuşları
 let sibiryaDeniz = null, sibiryaAtmosfer = null; // Sibirya · Buz Kapısı Denizi: koyu soğuk arktik deniz, buz tozu, sıcak pencere ışıkları, yanardağ dumanı ve gayzerler
+let kanadaDeniz = null, kanadaAtmosfer = null; // Kanada · Akçaağaç Kıyısı: koyu kuzey denizi, akçaağaç yaprakları, çağlayan serpintisi, sabah pusu ve yaban kazları
 let kuzeyDeniz = null; // Donmuş Kuzey Fiyordu: aynı teknik, buzul petrolü kış denizi
 let amazonDeniz = null; // Unutulmuşların Adası (map1): aynı teknik, yağmur altındaki koyu orman denizi
 let cinDeniz = null; // Penglai Adaları: aynı teknik, yeşim deniz ve adaların arasında gezen sis
@@ -191,7 +194,7 @@ function camSantoriniHazirla(ton) {
   camSantorini.tonAyarla(ton);
 }
 function denizHaritaModuUygula(mod) {
-  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'endulus' ? 'endulus' : mod === 'avustralya' ? 'avustralya' : mod === 'misir' ? 'misir' : mod === 'japonya' ? 'japonya' : mod === 'afrika' ? 'afrika' : mod === 'sibirya' ? 'sibirya' : mod === 'cin' ? 'cin' : mod === 'map2' ? 'map2' : mod === 'map1' ? 'map1' : 'varsayilan';
+  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'endulus' ? 'endulus' : mod === 'avustralya' ? 'avustralya' : mod === 'misir' ? 'misir' : mod === 'japonya' ? 'japonya' : mod === 'afrika' ? 'afrika' : mod === 'sibirya' ? 'sibirya' : mod === 'kanada' ? 'kanada' : mod === 'cin' ? 'cin' : mod === 'map2' ? 'map2' : mod === 'map1' ? 'map1' : 'varsayilan';
   if (_sonDenizModu === m) {
     if (m === 'map3') S.background = SANTORINI_TONLAR[santoriniTon] ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN;
     return;
@@ -209,9 +212,10 @@ function denizHaritaModuUygula(mod) {
   const japonyaMi = m === 'japonya';
   const afrikaMi = m === 'afrika';
   const sibiryaMi = m === 'sibirya';
+  const kanadaMi = m === 'kanada';
   const kuzeyMi = m === 'map2';
   const amazonMu = m === 'map1';
-  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !cinMi && !kuzeyMi && !amazonMu);
+  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !kanadaMi && !cinMi && !kuzeyMi && !amazonMu);
   camDeniz.gorunurAyarla(camMu);
   if (baharatMu && !baharatDeniz) baharatDeniz = camDeniziKur(S, { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA });
   baharatDeniz?.gorunurAyarla(baharatMu);
@@ -231,6 +235,8 @@ function denizHaritaModuUygula(mod) {
   afrikaDeniz?.gorunurAyarla(afrikaMi); afrikaAtmosfer?.gorunurAyarla(afrikaMi);
   if (sibiryaMi && !sibiryaDeniz) sibiryaDeniz = camDeniziKur(S, { adalar: SIBIRYA_ADALAR, hava: SIBIRYA_HAVA }), sibiryaAtmosfer = sibiryaAtmosferKur(S);
   sibiryaDeniz?.gorunurAyarla(sibiryaMi); sibiryaAtmosfer?.gorunurAyarla(sibiryaMi);
+  if (kanadaMi && !kanadaDeniz) kanadaDeniz = camDeniziKur(S, { adalar: KANADA_ADALAR, hava: KANADA_HAVA }), kanadaAtmosfer = kanadaAtmosferKur(S);
+  kanadaDeniz?.gorunurAyarla(kanadaMi); kanadaAtmosfer?.gorunurAyarla(kanadaMi);
   if (kuzeyMi && !kuzeyDeniz) kuzeyDeniz = camDeniziKur(S, { adalar: KUZEY_ADALAR, hava: KUZEY_HAVA });
   kuzeyDeniz?.gorunurAyarla(kuzeyMi);
   if (amazonMu && !amazonDeniz) amazonDeniz = camDeniziKur(S, { adalar: AMAZON_ADALAR, hava: AMAZON_HAVA });
@@ -243,9 +249,9 @@ function denizHaritaModuUygula(mod) {
   ruhDeniz.gorunurAyarla(ruhMu);
   ruhAtmosfer.gorunurAyarla(ruhMu);
   ruhAdaRuhu.gorunurAyarla(ruhMu);
-  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : endulusMu ? ENDULUS_HAVA : avustralyaMi ? AVUSTRALYA_HAVA : misirMi ? MISIR_HAVA : japonyaMi ? JAPONYA_HAVA : afrikaMi ? AFRIKA_HAVA : sibiryaMi ? SIBIRYA_HAVA : cinMi ? CIN_HAVA : kuzeyMi ? KUZEY_HAVA : amazonMu ? AMAZON_HAVA : null);
+  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : endulusMu ? ENDULUS_HAVA : avustralyaMi ? AVUSTRALYA_HAVA : misirMi ? MISIR_HAVA : japonyaMi ? JAPONYA_HAVA : afrikaMi ? AFRIKA_HAVA : sibiryaMi ? SIBIRYA_HAVA : kanadaMi ? KANADA_HAVA : cinMi ? CIN_HAVA : kuzeyMi ? KUZEY_HAVA : amazonMu ? AMAZON_HAVA : null);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : endulusMu ? endulusDeniz.arkaplan : avustralyaMi ? avustralyaDeniz.arkaplan : misirMi ? misirDeniz.arkaplan : japonyaMi ? japonyaDeniz.arkaplan : afrikaMi ? afrikaDeniz.arkaplan : sibiryaMi ? sibiryaDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : kuzeyMi ? kuzeyDeniz.arkaplan : amazonMu ? amazonDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
+  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : endulusMu ? endulusDeniz.arkaplan : avustralyaMi ? avustralyaDeniz.arkaplan : misirMi ? misirDeniz.arkaplan : japonyaMi ? japonyaDeniz.arkaplan : afrikaMi ? afrikaDeniz.arkaplan : sibiryaMi ? sibiryaDeniz.arkaplan : kanadaMi ? kanadaDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : kuzeyMi ? kuzeyDeniz.arkaplan : amazonMu ? amazonDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
 }
 denizHaritaModuUygula(aktifHaritaId);
 function santoriniDeniziDegistir() {
@@ -301,9 +307,10 @@ const deniz = {
     const japonyaMi = !!(ortam && ortam.japonyaMi);
     const afrikaMi = !!(ortam && ortam.afrikaMi);
     const sibiryaMi = !!(ortam && ortam.sibiryaMi);
+    const kanadaMi = !!(ortam && ortam.kanadaMi);
     const kuzeyMi = !!(ortam && ortam.map2Mi);
     const amazonMu = !!(ortam && ortam.amazonMu);
-    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : endulusMu ? 'endulus' : avustralyaMi ? 'avustralya' : misirMi ? 'misir' : japonyaMi ? 'japonya' : afrikaMi ? 'afrika' : sibiryaMi ? 'sibirya' : cinMi ? 'cin' : kuzeyMi ? 'map2' : amazonMu ? 'map1' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
+    denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : endulusMu ? 'endulus' : avustralyaMi ? 'avustralya' : misirMi ? 'misir' : japonyaMi ? 'japonya' : afrikaMi ? 'afrika' : sibiryaMi ? 'sibirya' : kanadaMi ? 'kanada' : cinMi ? 'cin' : kuzeyMi ? 'map2' : amazonMu ? 'map1' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
     if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (baharatMu) baharatDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (karayipMi) karayipDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
@@ -314,6 +321,7 @@ const deniz = {
     else if (japonyaMi) { japonyaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); japonyaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
     else if (afrikaMi) { afrikaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); afrikaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
     else if (sibiryaMi) { sibiryaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); sibiryaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
+    else if (kanadaMi) { kanadaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); kanadaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
     else if (kuzeyMi) kuzeyDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, !!ortam.tipiAktif, ortam.dt);
     else if (amazonMu) amazonDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
@@ -747,7 +755,7 @@ function bossSayacUiGuncelle() {
     }
   }
   if (!bossSayacEl) return;
-  bossSayacEl.style.display = (ruhMu || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'cin' || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
+  bossSayacEl.style.display = (ruhMu || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'kanada' || aktifHaritaId === 'cin' || (aktifHaritaId === 'map1' && !aktif)) ? 'none' : '';
   bossSayacEl.classList.toggle('aktif', aktif);
   if (aktif) {
     const etiket = canliBoss.id === RUH_BOSS_REF.id
@@ -1136,7 +1144,7 @@ function dokulariHazirla(mesh) {
 }
 // Kuzey filosunun yelken/gövde dokularını geçiş anından önce hazırlar (ilk yelken yüklemesi tek başına ~28 ms)
 const kuzeyGemileriIsit = () => [1, 2, 3].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'kuzey_filo', k)));
-const HARITA_AILELERI = { cam: ['sis_kurtlari'], baharat: ['altin_kervan'], karayip: ['kara_fener'], cin: ['yesim_nobet'], endulus: ['santorini_filo'], avustralya: ['santorini_filo'], misir: ['santorini_filo'], japonya: ['santorini_filo'], afrika: ['santorini_filo'], sibirya: ['santorini_filo'], abis: ['batik_tac'], map1: ['lotus', 'kizilbas'] };
+const HARITA_AILELERI = { cam: ['sis_kurtlari'], baharat: ['altin_kervan'], karayip: ['kara_fener'], cin: ['yesim_nobet'], endulus: ['santorini_filo'], avustralya: ['santorini_filo'], misir: ['santorini_filo'], japonya: ['santorini_filo'], afrika: ['santorini_filo'], sibirya: ['santorini_filo'], kanada: ['santorini_filo'], abis: ['batik_tac'], map1: ['lotus', 'kizilbas'] };
 // Gemi kalıpları yükleme ve geçiş perdesinde kurulur, denizde takılma olmaz
 const haritaAileleriIsit = h => HARITA_AILELERI[h]?.forEach(id => aileBul(id).kademeler.forEach(k => dokulariHazirla(aileNpcGemisi(ana, id, k.kademe))));
 const santoriniGemileriIsit = () => [1, 2, 3, 4].forEach(k => dokulariHazirla(aileNpcGemisi(ana, 'santorini_filo', k)));
@@ -2183,7 +2191,7 @@ const agOlaylar = {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
       if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
       dunyaAtlas?.yenile?.();
-    } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'cin') {
+    } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'kanada' && aktifHaritaId !== 'cin') {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
       if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
       if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -3452,8 +3460,9 @@ function haritaHudGuncelle(hid) {
   const japonya = hid === 'japonya';
   const afrika = hid === 'afrika';
   const sibirya = hid === 'sibirya';
-  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat || karayip || cin || endulus || avustralya || misir || japonya || afrika || sibirya || NPC_KAPALI_HARITALAR.includes(aktifHaritaId)) ? 'none' : 'flex';
-  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : endulus ? 'Endülüs Kıyıları' : avustralya ? 'Avustralya · Kızıl Mercan' : misir ? 'Mısır · Altın Delta' : japonya ? 'Japonya · Kiraz Denizi' : afrika ? 'Batı Afrika · Baobab Kıyısı' : sibirya ? 'Sibirya · Buz Kapısı Denizi' : cin ? 'Penglai Adaları' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
+  const kanada = hid === 'kanada';
+  if (mhAileBant) mhAileBant.style.display = (map2 || map3 || ruh || cam || baharat || karayip || cin || endulus || avustralya || misir || japonya || afrika || sibirya || kanada || NPC_KAPALI_HARITALAR.includes(aktifHaritaId)) ? 'none' : 'flex';
+  if (mhBaslikEl) mhBaslikEl.textContent = cam ? 'Niflheim Fiyordu' : baharat ? 'Baharat Denizi' : karayip ? 'Fırtına Kıyısı' : endulus ? 'Endülüs Kıyıları' : avustralya ? 'Avustralya · Kızıl Mercan' : misir ? 'Mısır · Altın Delta' : japonya ? 'Japonya · Kiraz Denizi' : afrika ? 'Batı Afrika · Baobab Kıyısı' : sibirya ? 'Sibirya · Buz Kapısı Denizi' : kanada ? 'Kanada · Akçaağaç Kıyısı' : cin ? 'Penglai Adaları' : ruh ? 'Ruh Ağacı Koyu' : map2 ? 'Donmuş Kuzey' : map3 ? 'Adalar Denizi · Santorini' : 'Unutulmuşların Adası';
 }
 haritaHudGuncelle(aktifHaritaId);
 
@@ -3600,6 +3609,8 @@ function haritaGecis(hedefHaritaId) {
     ganimetBildir('🥁 12. HARİTA: Batı Afrika · Baobab Kıyısı\'na ulaştın · Nehir Ağzı Limanı', '#e6a35c');
   } else if (aktifHaritaId === 'sibirya') {
     ganimetBildir('🦣 7. HARİTA: Sibirya · Buz Kapısı Denizi\'ne ulaştın · Buz Kapısı Limanı', '#a9d6dc');
+  } else if (aktifHaritaId === 'kanada') {
+    ganimetBildir('🍁 10. HARİTA: Kanada · Akçaağaç Kıyısı\'na ulaştın · Çağlayan Limanı', '#e07b45');
   } else if (aktifHaritaId === 'ruh') {
     ganimetBildir('🔮 RUH BOYUTU: Ruh Ağacı Koyu\'na adım attın · Saf Ruh avından Ruh Kristali topla!', '#d49cff');
   } else {
@@ -5758,7 +5769,7 @@ function batti(d, kritikSon = false) {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
     if ((d.kademe || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
     dunyaAtlas?.yenile?.();
-  } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'cin') {
+  } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'kanada' && aktifHaritaId !== 'cin') {
     profil.gorevIlerlet('map1_batir', 1, 'map1');
     if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
     if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -6243,7 +6254,8 @@ function adim(dt) {
   const japonyaMi = aktifHaritaId === 'japonya';
   const afrikaMi = aktifHaritaId === 'afrika';
   const sibiryaMi = aktifHaritaId === 'sibirya';
-  const amazonSis = (!map2Mi && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !cinMi && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
+  const kanadaMi = aktifHaritaId === 'kanada';
+  const amazonSis = (!map2Mi && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !kanadaMi && !cinMi && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
   const hedefSisBas = tipiDaralt
     ? Math.max(82, hamSisBas * 0.50)
     : map2Mi
@@ -6884,7 +6896,7 @@ function adim(dt) {
       if (!yaniyor && kor.guc < .01) { kor.birak(); amaYananlar.delete(d); }
     }
   }
-  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, cinMi, endulusMu, avustralyaMi, misirMi, japonyaMi, afrikaMi, sibiryaMi, amazonMu: aktifHaritaId === 'map1', yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, cinMi, endulusMu, avustralyaMi, misirMi, japonyaMi, afrikaMi, sibiryaMi, kanadaMi, amazonMu: aktifHaritaId === 'map1', yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
