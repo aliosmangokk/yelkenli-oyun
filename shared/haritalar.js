@@ -398,9 +398,9 @@ export const HARITALAR = {
     adaGorsel: AVUSTRALYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -245, z: -425, h: -1.42 },
+      baslangic: { x: -245, z: -450, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -245, z: -435, r: 66 }
+      guvenli: { x: -245, z: -460, r: 66 }
     },
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 86, y: 78 },
@@ -454,9 +454,9 @@ export const HARITALAR = {
     adaGorsel: JAPONYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -90, z: -450, h: -1.42 },
+      baslangic: { x: -90, z: -466, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -90, z: -458, r: 70 }
+      guvenli: { x: -90, z: -474, r: 70 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 86, y: 22 },
@@ -510,9 +510,9 @@ export const HARITALAR = {
     adaGorsel: SIBIRYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 430, z: 580, h: -1.42 },
+      baslangic: { x: 430, z: 562, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 430, z: 572, r: 70 }
+      guvenli: { x: 430, z: 554, r: 70 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 22 },

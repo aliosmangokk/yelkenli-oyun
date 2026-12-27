@@ -179,8 +179,8 @@ export const ENDULUS_HAVA = {
 };
 // Avustralya · Kızıl Mercan Denizi · keskin güney güneşi: kızıl kumtaşı ve mercan raflarıyla uyumlu güneşli güney turkuaz-safir denizi
 export const AVUSTRALYA_HAVA = {
-  deniz: { koyu: [14, 76, 98], acik: [24, 96, 116], sig: [56, 168, 168], sisSu: [34, 96, 112], sisHava: [112, 146, 156], vurgu: 0xfff0d4, kostik: .05, parilti: .13, dalga: .72, kirisik: .07 },
-  derinlik: { harita: 'avustralya', orta: [28, 118, 132], sig: [62, 164, 160], genislik: 64,
+  deniz: { koyu: [16, 46, 54], acik: [25, 58, 65], sig: [84, 122, 114], sisSu: [34, 60, 67], sisHava: [104, 104, 98], vurgu: 0xfff0d4, kostik: .05, parilti: .13, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'avustralya', orta: [40, 80, 84], sig: [84, 122, 114], genislik: 64, sigKoru: .4, sigMat: .75, // sığ su yeşile kaymaz, parlamaz
     // kızıl uçurumlar ve sütunlar derinden yükselir; mercan bahçesi, beyaz kum girdabı, inci koyu ve enkaz resifi sığ kalır
     dik: { liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
   gunes: 0xfff0d6, gunesGuc: 1.52, gok: 0xe8f1f5, zemin: 0x2d5466, gokGuc: .86,
@@ -189,8 +189,8 @@ export const AVUSTRALYA_HAVA = {
 };
 // Mısır · Altın Delta: Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor.
 export const MISIR_HAVA = {
-  deniz: { koyu: [19, 54, 66], acik: [30, 74, 86], sig: [64, 128, 122], sisSu: [42, 78, 88], sisHava: [132, 136, 126], vurgu: 0xffe0a8, kostik: .05, parilti: .15, dalga: .58, kirisik: .06 },
-  derinlik: { harita: 'misir', orta: [36, 92, 98], sig: [64, 128, 122], genislik: 46,
+  deniz: { koyu: [20, 60, 57], acik: [30, 75, 70], sig: [84, 134, 110], sisSu: [36, 74, 70], sisHava: [100, 116, 100], vurgu: 0xffe0a8, kostik: .05, parilti: .15, dalga: .58, kirisik: .06 },
+  derinlik: { harita: 'misir', orta: [44, 94, 84], sig: [84, 134, 110], genislik: 46,
     // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
     dik: { liman: 30, kapi: 30, piramit: 30, papirus: 8, tarla: 8, resid: 10, beyazcol: 8, dikilitas: 26, sutunlu: 8, kanyon: 28, fener: 30, sutunlar: 36, granittop: 36, tebesir: 36, sazlik: 12, kumtepe: 12, blokkaya: 36, sutunlar2: 36, granittop2: 36, tebesir2: 36, sazlik2: 12 }, cukur: [] },
   gunes: 0xffdfb0, gunesGuc: 1.55, gok: 0xe9e8e4, zemin: 0x3c4c5a, gokGuc: .82,
@@ -199,8 +199,8 @@ export const MISIR_HAVA = {
 };
 // Japonya · Kiraz Denizi: Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var.
 export const JAPONYA_HAVA = {
-  deniz: { koyu: [22, 60, 82], acik: [32, 78, 100], sig: [70, 146, 148], sisSu: [46, 84, 104], sisHava: [112, 126, 144], vurgu: 0xffe9e2, kostik: .04, parilti: .10, dalga: .60, kirisik: .06 },
-  derinlik: { harita: 'japonya', orta: [40, 104, 122], sig: [72, 144, 146], genislik: 48,
+  deniz: { koyu: [12, 56, 67], acik: [20, 70, 81], sig: [58, 134, 134], sisSu: [28, 70, 82], sisHava: [74, 108, 118], vurgu: 0xffe9e2, kostik: .04, parilti: .10, dalga: .60, kirisik: .06 },
+  derinlik: { harita: 'japonya', orta: [30, 90, 99], sig: [58, 134, 134], genislik: 48,
     // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
     dik: { liman: 30, kiraz: 20, bogaz: 30, gassho: 10, kayikhane: 20, matsu: 26, morsalkim: 10, yanardag: 30, kaplica: 20, semsiye: 10, gemi: 8, camkaya: 36, ikizkaya: 36, kirazkaya: 36, bazalt: 36, fenertas: 36, yosunkaya: 36, camkaya2: 36, ikizkaya2: 36, kirazkaya2: 36, bazalt2: 36 }, cukur: [] },
   gunes: 0xfff0e4, gunesGuc: 1.48, gok: 0xe8edf4, zemin: 0x32505f, gokGuc: .88,
@@ -209,8 +209,8 @@ export const JAPONYA_HAVA = {
 };
 // Batı Afrika · Baobab Kıyısı: Toprak kızıl, ağaçlar ihtiyar, uzaktan davul geliyor; burası senden çok önce de zengindi.
 export const AFRIKA_HAVA = {
-  deniz: { koyu: [22, 66, 72], acik: [34, 86, 90], sig: [112, 142, 104], sisSu: [62, 94, 92], sisHava: [142, 128, 106], vurgu: 0xffd9a6, kostik: .03, parilti: .12, dalga: .66, kirisik: .08 },
-  derinlik: { harita: 'afrika', orta: [56, 108, 98], sig: [110, 138, 102], genislik: 60,
+  deniz: { koyu: [23, 58, 51], acik: [33, 72, 63], sig: [104, 136, 96], sisSu: [40, 72, 64], sisHava: [106, 112, 90], vurgu: 0xffd9a6, kostik: .03, parilti: .12, dalga: .66, kirisik: .08 },
+  derinlik: { harita: 'afrika', orta: [50, 92, 77], sig: [104, 136, 96], genislik: 60,
     // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
     dik: { liman: 30, kopru: 30, baobab: 10, gelgit: 6, altin: 12, kabuk: 6, boyali: 10, civit: 10, alev: 28, kapok: 22, kuleler: 24, baobabkaya: 36, laterit: 36, kumdil: 12, mangrovtop: 12, kapokkok: 36, direkler: 36, baobabkaya2: 36, laterit2: 36, kumdil2: 12, mangrovtop2: 12 }, cukur: [] },
   gunes: 0xffdcae, gunesGuc: 1.52, gok: 0xe8e6de, zemin: 0x40483e, gokGuc: .86,
@@ -219,8 +219,8 @@ export const AFRIKA_HAVA = {
 };
 // Sibirya · Buz Kapısı Denizi: Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun.
 export const SIBIRYA_HAVA = {
-  deniz: { koyu: [9, 32, 46], acik: [17, 46, 62], sig: [62, 138, 146], sisSu: [34, 62, 78], sisHava: [112, 128, 140], vurgu: 0xffe8c8, kostik: .02, parilti: .13, dalga: .54, kirisik: .06 },
-  derinlik: { harita: 'sibirya', orta: [28, 76, 90], sig: [62, 134, 140], genislik: 34,
+  deniz: { koyu: [9, 46, 58], acik: [16, 59, 72], sig: [58, 130, 134], sisSu: [26, 62, 74], sisHava: [74, 102, 112], vurgu: 0xffe8c8, kostik: .02, parilti: .13, dalga: .54, kirisik: .06 },
+  derinlik: { harita: 'sibirya', orta: [27, 80, 90], sig: [58, 130, 134], genislik: 34,
     // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
     dik: { liman: 30, karacam: 20, kapi: 30, yanardag: 30, gayzer: 20, mamut: 24, baykal: 12, kurk: 18, petek: 8, goktasi: 22, hus: 16, buzplaka: 14, buzyigin: 36, sutunkaya: 36, karacamkaya: 36, disler: 12, kaburga: 36, buzplaka2: 14, buzyigin2: 36, sutunkaya2: 36, karacamkaya2: 36, disler2: 12 }, cukur: [] },
   gunes: 0xffe0b4, gunesGuc: 1.50, gok: 0xdbe5ee, zemin: 0x283843, gokGuc: .88,
@@ -338,7 +338,9 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   if (derinU) { Object.assign(U, derinU); Object.assign(adaU, derinU); }
   let adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
     // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); resmin kendi turkuazına ikinci kez turkuaz eklenmez (fosforlu olmaz)
-    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt),smoothstep(0.,9.,dt),acikSu),0.);') : ADA_FS;
+    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt)*SIGKORU,smoothstep(0.,9.,dt),acikSu),0.);'.replace('SIGKORU', (hava.derinlik.sigKoru ?? 1).toFixed(2))
+    // sigMat: resmin kendi parlak turkuazı haritanın sığ su tonuna çekilir ve kısılır (kızıl/sarı toprağın yanında patlamaz)
+    + (hava.derinlik.sigMat ? `c=mix(c,uSigT*dot(c,vec3(.3,.59,.11))/dot(uSigT,vec3(.3,.59,.11))*.8,smoothstep(0.,5.,dt)*(1.-acikSu)*${hava.derinlik.sigMat.toFixed(2)});` : '')) : ADA_FS;
   if (hava?.sis) {
     adaFs = sisShader(adaFs);
     const sisU = { uSisR: { value: renk(...hava.sis.renk) }, uSisAyar: { value: new THREE.Vector4(hava.sis.guc, hava.sis.tavan, ...hava.sis.ruzgar) }, uSag3: U.uSag2, uYuk3: U.uYuk2, uSisDeniz: { value: hava.sis.deniz } };
