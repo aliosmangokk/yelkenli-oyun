@@ -4671,53 +4671,54 @@ body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3
 .gs-aktif .oy-yazi small{color:#f0d596}
 #gorev-sirasi .gs-aktif .gs-odul:has(.odul-yelken) ~ .gs-kabul{margin-top:18px}
 
-/* ---- Üst menü çerçevesi: Flow boyaması (incili taç). Uçlar sade yuvarlak pirinç ---- */
+/* ---- Üst menü: sol üstteki Altın/İnci şeridiyle aynı tarz ve yükseklik; ayrı kutu yok, ince ayraç ---- */
 #ust-menu {
-  top: calc(6px + var(--hud-ust-safe));
   display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 58px;
+  align-items: stretch;
+  gap: 0;
+  width: max-content;
+  height: 40px;
   box-sizing: border-box;
-  padding: 0 2px;
-  border-style: solid;
-  border-width: 7px;
-  border-color: transparent;
-  border-image: url(./assets/hud/ustbar.webp) 30 fill / 12px stretch;
-}
-#ust-menu .um-yan { position: static; align-items: center; }
-/* Eşit bölmeler: ikon üstte, yazı altta; iki yanda üçer bölme, Market ortada */
-#ust-menu { --um-bolme: 100px; }
-#ust-menu .um-btn {
-  width: var(--um-bolme);
-  height: 44px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
   padding: 0;
+  border: 1px solid var(--v2-brass);
+  border-radius: 6px;
+  background: var(--v2-bar);
+  box-shadow: var(--v2-shadow-hud);
+}
+#ust-menu .um-yan { position: static; align-items: stretch; gap: 0; }
+#ust-menu { --um-bolme: 106px; --um-market: 116px; }
+#ust-menu .um-btn,
+#ust-menu #market-ust-btn {
+  flex: none;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: var(--um-bolme);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  gap: 7px;
   font-size: 11px;
   letter-spacing: 0;
-  border-radius: 5px;
+  border: 0;
+  border-right: 1px solid rgba(166, 129, 68, .38);
+  border-radius: 0;
+  background: none;
   box-shadow: none;
 }
-#ust-menu #um-aranan { width: 40px; padding: 0; }
-#ust-menu .um-btn svg { width: 23px; height: 23px; padding: 2px; }
-#ust-menu #um-aranan svg { width: 34px; height: 34px; }
-#ust-menu #market-ust-btn {
-  width: max(calc(var(--um-bolme) + 34px), 116px);
-  height: 46px;
-  margin: -1px 2px;
-  padding-left: 4px;
-  padding-right: 4px;
-  border-radius: 5px;
-}
-@media (max-width: 1780px) { #ust-menu { --um-bolme: 76px; } }
-@media (max-width: 1430px) { #ust-menu { --um-bolme: 62px; } }
+#ust-menu .um-btn:hover,
+#ust-menu .um-btn.aktif { background: rgba(232, 198, 124, .13); }
+#ust-menu .um-btn svg { width: 26px; height: 26px; padding: 3px; }
+#ust-menu #um-aranan { width: 40px; border-radius: 5px 0 0 5px; }
+#ust-menu #um-aranan svg { width: 32px; height: 32px; padding: 1px; }
+#ust-menu .um-yan:last-child > .um-btn:last-child { border-right: 0; border-radius: 0 5px 5px 0; }
+#ust-menu #market-ust-btn { width: var(--um-market); background: rgba(166, 129, 68, .14); }
+#ust-menu #market-ust-btn:hover,
+#ust-menu #market-ust-btn.aktif { background: rgba(232, 198, 124, .26); }
+#ust-menu #market-ust-btn .mk-ikon-kutu { width: 30px; height: 30px; }
+#ust-menu #market-ust-btn .mk-ikon-kutu svg { width: 22px; height: 22px; }
+#ust-menu #market-ust-btn .mk-ust { font-size: 9px; }
+#ust-menu #market-ust-btn .mk-ad { font-size: 12.5px; letter-spacing: .3px; }
 @media (max-width: 1320px) { #ust-menu { --um-bolme: 46px; } }
-/* Market ekranın tam ortasında: solunda logo + 2 bölme var (57px = çerçeve + boşluklar + logo) */
-#ust-menu {
-  --um-market: max(calc(var(--um-bolme) + 34px), 116px);
-  --um-sol: calc(57px + 2 * var(--um-bolme) + var(--um-market) / 2);
-  transform: translateX(calc(-1 * var(--um-sol)));
-}
-#ust-menu #market-ust-btn { width: var(--um-market); }
+/* Market ekranın tam ortasında: solunda çerçeve (1px) + logo (40px) + 2 bölme var */
+#ust-menu { transform: translateX(calc(var(--um-kay, 0px) - (41px + 2 * var(--um-bolme) + var(--um-market) / 2))); }
