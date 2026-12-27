@@ -8,7 +8,7 @@ import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
-import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, MAP1_FILO, MAP1_BOLGE_R } from '../../../shared/npcHarita.js';
+import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
@@ -630,7 +630,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     } else if (this.haritaId === 'ruh') {
       // Ruh Ağacı Koyu (Gizli Gece Boyutu): 6 × B1 Abis Hayaleti + 2 × A1 Obsidyen Ruh Muhafızı
       this.haritaDevriyeKur('ruh');
-    } else if (this.haritaId === 'cam' || this.haritaId === 'baharat' || this.haritaId === 'karayip' || this.haritaId === 'endulus' || this.haritaId === 'avustralya' || this.haritaId === 'cin') {
+    } else if (FILO_HARITALARI.includes(this.haritaId)) {
       this.haritaDevriyeKur(this.haritaId);
     }
 
@@ -4733,7 +4733,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private haritaDevriyeKur(hid: 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip' | 'cin' | 'endulus' | 'avustralya') {
+  private haritaDevriyeKur(hid: string) {
     const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;

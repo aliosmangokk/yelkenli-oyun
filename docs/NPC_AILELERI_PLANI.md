@@ -35,7 +35,7 @@ Her haritanın kendi denizcileri olacak: kendi gövdesi, kendi yelkeni, kendi sa
 5. **Dövüş biçimi haritadan doğar:** siste pusu, boğazda kervan, fırtınada tuzak, nöbet denizinde düzenli hat.
 6. **Tehlike önceden belli olur.** Her saldırının görünür ya da duyulur bir işareti vardır; oyuncu "haksızlık" demez.
 7. **Yelken ve gövde rengi haritanın paletinden gelir.** Niflheim'da kırmızı yok: sis beyazı, gece petrolü, çam yeşili, soluk ay.
-8. **Gemi küt ya da dikdörtgen durmaz.** Pruva sivri; kıç dik, yuvarlak ve bodoslamalı; güverte hattı kesintisiz.
+8. **Gemi küt ya da dikdörtgen durmaz.** Pruva sivri; kıç dik ve düz aynalı, kavisli ya da kayık gibi değil; yanlar düz, tombulluk yok; güverte hattı kesintisiz (27 Aralık'ta yuvarlak kıç reddedildi).
 9. **Deniz nefes alır.** Batan gemi aynı yerde 15 saniyede belirmez; 45 saniye sonra, gözden uzakta doğar. (Oyuncu doğum yerinden ayrılmazsa en geç 90 saniyede doğar.)
 10. **Yelkenleri kullanıcı numarayla seçti (27 Aralık, ikinci seçim).** Santorini 2 ahtapot, Kuzey 5 kar kristali, Niflheim 8 rün, Fırtına 16 kurukafa dümen, Kızılbaş 22 çapraz pala, Abis 30 kırık taç. İki yelkenli aileler: Baharat 11 (Sambuk, Bağla) ve 12 (Gurab, Süheyl); Kara Lotus 20 (Kül, Kor) ve 21 (Gölge, Hükümdar); Penglai 25 (Jiao, Bixi) ve 27 (Turna). Rütbeyi boy, direk, top ve kıç ayırır. Öteki resimler saklı: numaralı tablo `docs/npc-yelkenleri.jpg`, değiştirme yeri `npcAileGemi.js` içindeki `AILE_YELKENI`. Aşağıdaki tablolarda gemi gemi anlatılan yelkenler ilk tasarımlardır.
 
@@ -169,6 +169,38 @@ Kullanıcı bazı haritalarda NPC'leri çok küçük buldu ve oyuncuyla başa ba
 - **Sınıf atlama:** Santorini ve Kuzey gemileri zaferle ağır gemiye dönüşmez (`terfiUst`).
 - **Açık kalan:** Abis haritası bu dalda olmadığından Batık Taht'ın yerleri kıyı maskesiyle sınanamadı.
 
+### 4.11 Yeni sekiz harita (27 Aralık, ikinci tur)
+
+Oyun 15 haritaya çıkıyor; filosu olmayan sekiz haritanın ailesi hazırlandı. Endülüs ve Avustralya oyunda. Öbür altısının filosu kodda bekler: harita `shared/haritalar.js`'e aynı kodla eklenince kendiliğinden açılır, **geçici Santorini filosu koymaya gerek yoktur**.
+
+| Harita (kod) | Aile | Efsane | Kimlik işareti |
+|---|---|---|---|
+| Endülüs (`endulus`) | Herkül Sütunları | Hesperidlerin altın elması, Kalpe kayası, Ladon, Geryon | Turuncu sütun ve elma, lacivert bez |
+| Mısır (`misir`) | Apofis Filosu | Güneşi yutan yılan, Sobek, Ammit | Kıçta papirüs sütunları, kobra |
+| Batı Afrika (`afrika`) | Anansi Kardeşliği | Ağ ören hilekâr örümcek, Ninki Nanka, Sasabonsam | Bordada örme kalkan, kente bordürü |
+| Sibirya (`sibirya`) | Mamut Dişi Tayfası | Ateş kuşu, Morozko, ölümsüz Koşçey | Pruvada mamut dişi |
+| Kanada (`kanada`) | Lanetli Kürkçüler | Uçan lanetli kano, Loup-Garou, Wendigo | Pruvada geyik boynuzu |
+| Muson (`muson`) | Muson Kaplanları | Harimau, Makara, Naga | Kıçta semer çatı, kaplan yüzü |
+| Japonya (`japonya`) | Dokuz Kuyruk Klanı | Kitsune, Oni, Orochi, Umibozu | Kiremitli savaş köşkü, maske |
+| Avustralya (`avustralya`) | Güneyin Dişleri | Bunyip, tuzlu su timsahı, Terra Australis | Mercan ve pas kızılı bez, timsah |
+
+| Harita | Akıncı | Muhafız | Ağır | Sancak |
+|---|---|---|---|---|
+| Endülüs | Hesperia Sv.8 · 620 can | Kalpe 9 · 900 | Ladon 10 · 1.700 | Geryon 12 · 3.400 |
+| Mısır | Skarabe 9 · 760 | Sobek 11 · 1.450 | Ammit 12 · 2.300 | Apofis 13 · 4.700 |
+| Batı Afrika | Ağ Ören 10 · 880 | Ninki Nanka 12 · 1.700 | Sasabonsam 13 · 2.700 | Anansi 14 · 5.300 |
+| Sibirya | Samur 12 · 1.250 | Morozko 14 · 2.200 | Mamut 16 · 4.000 | Koşçey 17 · 7.000 |
+| Kanada | Loup-Garou 14 · 1.300 | Sasquatch 16 · 2.600 | Wendigo 17 · 4.200 | Lanetli Kano 19 · 8.800 |
+| Muson | Kris 15 · 1.500 | Makara 17 · 2.900 | Naga 18 · 4.600 | Harimau 20 · 10.200 |
+| Japonya | Kitsune 19 · 2.150 | Oni 21 · 4.300 | Orochi 22 · 6.700 | Umibozu 24 · 15.200 |
+| Avustralya | Vatoz 20 · 2.300 | Tuzlu Diş 22 · 4.500 | Bunyip 23 · 7.100 | Terra Australis 25 · 16.200 |
+
+- **Davranış:** Kalpe çifti ortak salvo atar (ölçüm: salvoların %91'i aynı anda) · Skarabe ve Kitsune çiftleri birbirine yardıma gelir · Ağ Ören üçlüsünün eşleri uzaktan 2 sn sonra yetişir · Samur, Loup-Garou ve Kris vurup kaçar · Tuzlu Diş yerinde bekler, 85 m'ye girene saldırır · sancaklar yalnız vurulunca karşılık verir.
+- **Gövde yenilendi (bütün ailelerde, eskiler dahil):** kıç düz ve dik ayna, yanlar düz levha, pruva bıçak gibi. Kullanıcı eski kıçı "kavisli ve kayık gibi", gövdeyi "tombul" bulmuştu. Kurucuda `keskin` ayarı, değerleri `npcAileGemi.js` → `HAT`. Oyuncu gemileri bu ayarı almaz; nokta nokta karşılaştırıldı, birebir aynı.
+- **Dinî, sömürge ve köle ticareti çağrışımı yoktur:** tanrıya tapınma sahnesi, zincir, kale kullanılmadı.
+- **Denenenler:** 69 gemi tipinin hepsinde gövde iki yana eşit; en ağırı 27.494 üçgen, 14 çizimi aşan yok. Endülüs'te 7 NPC ekrandayken çizim 3,4–3,6 ms, NPC'siz 3,0 ms. Endülüs ve Avustralya'da karaya çıkan ya da takılan gemi yok; ikisi de yerel sunucuda açıldı.
+- **Açık kalan:** altı haritanın adaları henüz yok; konumlar haritanın planına göre seçildi, harita gelince kıyı maskesiyle yeniden sınanmalı (`FILOLAR`, `shared/npcHarita.js`). Denge gerçek oyuncuyla oynanmadı; çift ve üçlüler hesapta canın yaklaşık %58–120'sini alıyor.
+
 ## 5. Sayılar
 
 | Harita | Bugün | Yeni | Diziliş |
@@ -182,6 +214,7 @@ Kullanıcı bazı haritalarda NPC'leri çok küçük buldu ve oyuncuyla başa ba
 | Fırtına Kıyısı | 8 | **14** | 3 tuzak (3'er gemi), 2 Kalyon, 2 Karibdis, 1 sancak |
 | Penglai | 8 | **12** | 2 hat (3'er gemi), 3 Kule, 2 Kunpeng, 1 sancak |
 | Ruh Ağacı Koyu | 8 | **8** | değişmez |
+| Sekiz yeni harita | – | **12'şer** | 4.11'e bak |
 
 Bosslar bu sayılara dahil değil. Haritada en fazla 18 NPC sınırı hiçbir yerde aşılmıyor.
 
@@ -296,6 +329,7 @@ Diğer ailelerin sınırı: ince gemi 15.000, ağır gemi 21.000, çift top sır
 | 6 ✔ | Kara Lotus ve Kızılbaş yenilendi, harita NPC'lere açıldı |
 | 7 ✔ | Kuzey ve Santorini görünümü yenilendi |
 | 8 ✔ | Batık Taç Muhafızları hazır; harita birleşince açılır |
+| 9 ✔ | Sekiz yeni haritanın ailesi; Endülüs ve Avustralya oyunda, altısı haritasını bekliyor |
 
 **Denenenler:** yedi harita tek oyunculu; Baharat, Fırtına, Penglai ve Unutulmuşlar ayrıca yerel sunucuda çevrimiçi. Kervanın kaçışı, tuzak ve kırmızı fener, davullu ortak salvo, iki ailenin savaşı ve terfisi, batma, ödül ve geri doğma çalıştı.
 
@@ -323,4 +357,4 @@ Diğer ailelerin sınırı: ince gemi 15.000, ağır gemi 21.000, çift top sır
 
 **Korunacaklar:** `santorini_filo`, `kuzey_filo`, `lotus` ve `kizilbas` kimlikleri değişmez; görevler bunlara bağlı. Akıncı'nın tipi normale döndü; Kuzey görev sayaçları denendi, çalışıyor.
 
-**Bu planda olmayanlar:** yeni haritalara boss, görev zinciri, ticaret ve harita sırası. Japonya ailesi, harita yapılırken tasarlanır.
+**Bu planda olmayanlar:** yeni haritalara boss, görev zinciri, ticaret ve harita sırası.

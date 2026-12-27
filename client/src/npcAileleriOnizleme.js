@@ -3,7 +3,7 @@ import './render/renkYonetimi.js';
 import * as THREE from 'three';
 import { aileNpcGemisi, uzakKaptanGemisi } from './render/yaratiklar.js';
 import { sahneKur, KAMERA_YON } from './render/sahne.js';
-import { camDeniziKur, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA, SANTORINI_HAVA } from './render/camDenizi.js';
+import { camDeniziKur, BAHARAT_HAVA, KARAYIP_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA, SANTORINI_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA } from './render/camDenizi.js';
 import { aileGemiYap, AILE_GEMILERI } from './render/npcAileGemi.js';
 import { firkateynGovde, firkateynArma } from './render/buyukFirkateyn.js';
 import { flamaDalga } from './render/buyukFirkateynArma.js';
@@ -13,7 +13,9 @@ const ACI = { oyun: ['Oyun kamerası', KAMERA_YON.clone(), 10, 52], yakin: ['Yak
 const S = new URLSearchParams(location.search), AILE = {
   sis: ['Sis Kurtları · Niflheim', ['skoll', 'hati', 'stav', 'managarm', 'garm'], {}], santorini: ['Beyaz Filo · Santorini', ['gozcu', 'egefirkateyn', 'egekalyon', 'talos'], { santorini: true, hava: SANTORINI_HAVA }], kuzey: ['Ayaz Filosu · Donmuş Kuzey', ['akinci', 'muhafiz', 'ymir'], { hava: KUZEY_HAVA }],
   lotus: ['Kara Lotus · Unutulmuşlar', ['lotus1', 'lotus2', 'lotus3', 'lotus4'], { hava: AMAZON_HAVA }], kizilbas: ['Kızılbaş · Unutulmuşlar', ['kizil1', 'kizil2', 'kizil3'], { hava: AMAZON_HAVA }], baharat: ['Altın Mevsim Kervanı · Baharat', ['sambuk', 'bagla', 'gurab', 'suheyl', 'simurg'], { hava: BAHARAT_HAVA }],
-  firtina: ['Kara Fener Kardeşliği · Fırtına Kıyısı', ['yaralibrik', 'sirensalopa', 'enkaz', 'sonisik', 'karibdis'], { hava: KARAYIP_HAVA }], penglai: ['Yeşim Nöbet Donanması · Penglai', ['jiao', 'bixi', 'turna', 'kunpeng'], { hava: CIN_HAVA }], abis: ['Batık Taç Muhafızları · Abisin Laneti', ['zincirli', 'batikcan', 'yarimtac', 'batiktaht'], {}] };
+  firtina: ['Kara Fener Kardeşliği · Fırtına Kıyısı', ['yaralibrik', 'sirensalopa', 'enkaz', 'sonisik', 'karibdis'], { hava: KARAYIP_HAVA }], penglai: ['Yeşim Nöbet Donanması · Penglai', ['jiao', 'bixi', 'turna', 'kunpeng'], { hava: CIN_HAVA }], abis: ['Batık Taç Muhafızları · Abisin Laneti', ['zincirli', 'batikcan', 'yarimtac', 'batiktaht'], {}],
+  endulus: ['Herkül Sütunları · Endülüs', ['hesperia', 'kalpe', 'ladon', 'geryon'], { hava: ENDULUS_HAVA }], misir: ['Apofis Filosu · Mısır', ['skarabe', 'sobek', 'ammit', 'apofis'], { hava: ENDULUS_HAVA }], afrika: ['Anansi Kardeşliği · Batı Afrika', ['agoren', 'ninkinanka', 'sasabonsam', 'anansi'], { hava: AMAZON_HAVA }], sibirya: ['Mamut Dişi Tayfası · Sibirya', ['samur', 'morozko', 'mamutgemi', 'koscey'], { hava: KUZEY_HAVA }],
+  kanada: ['Lanetli Kürkçüler · Kanada', ['lupgaru', 'sasquatch', 'vendigo', 'lanetlikano'], { hava: KARAYIP_HAVA }], muson: ['Muson Kaplanları · Muson', ['kris', 'makara', 'naga', 'harimau'], { hava: CIN_HAVA }], japonya: ['Dokuz Kuyruk Klanı · Japonya', ['kitsune', 'onigemi', 'orochi', 'umibozu'], { hava: KARAYIP_HAVA }], avustralya: ['Güneyin Dişleri · Avustralya', ['vatoz', 'tuzludis', 'bunyip', 'terra'], { hava: AVUSTRALYA_HAVA }] };
 const aile = AILE[S.get('aile')] ? S.get('aile') : 'sis', [AD, TIPLER, DENIZ] = AILE[aile];
 const LISTE = { ...Object.fromEntries(TIPLER.map(t => [t, AILE_GEMILERI[t].ad])), hepsi: 'Hepsi yan yana', kiyas: 'Bizim gemilerle kıyas', ...(aile === 'sis' ? { eski: 'Eski NPC ile kıyas' } : {}) };
 const durum = { gemi: 'hepsi', aci: 'oyun', don: -.55 }, M0 = [Number(S.get('x') ?? 300), Number(S.get('z') ?? -60)];
@@ -50,6 +52,13 @@ function kare(T) {
 document.title = AD; el('ad').textContent = AD; el('aile').replaceChildren(...Object.entries(AILE).map(([k, a]) => { const b = document.createElement('button'); b.textContent = a[0]; b.setAttribute('aria-pressed', k === aile); b.onclick = () => { location.search = '?aile=' + k; }; return b; }));
 kameraSec(); ui(); requestAnimationFrame(function f(t) { if (!window.anDur) kare(t / 1000); requestAnimationFrame(f); });
 window.sec = (gemi, aci, don = -.55) => { durum.don = don; durum.gemi = gemi; durum.aci = aci; kameraSec(); ui(); kare(2); }; window.olc = { say, al, o, kare };
+// Gövde incelemesi: yelkenler gizli, açılar yakın. acilar: [yatay, dikey] derece
+window.govde = (gemiler = TIPLER, acilar = [[90, 6], [-60, 28], [200, 30], [270, 14], [35, 40], [90, 89]], yelkenli = false, en = 22, y = 4) => {
+  const w0 = innerWidth * 1.6 | 0, h0 = innerHeight * 1.6 | 0; window.anDur = true; let k = el('foy'); if (!k) { k = document.createElement('canvas'); k.id = 'foy'; k.style.cssText = 'position:fixed;inset:0;z-index:9;width:100vw;height:100vh'; document.body.append(k); }
+  k.width = w0; k.height = h0; const g = k.getContext('2d'), w = w0 / acilar.length, h = h0 / gemiler.length;
+  gemiler.forEach((t, j) => acilar.forEach(([a, e], i) => { window.sec(t, 'yan', 0); const m = al(); m.traverse(q => { if (q.userData.rol === 'yelken' || q.userData.kumas) q.visible = yelkenli; }); az = (a - 90) * Math.PI / 180; eg = Math.min(1.55, e * Math.PI / 180); gorus = en * AILE_GEMILERI[t].boy; hedef.set(0, y, 0); kare(2);
+    m.traverse(q => { q.visible = true; }); const c = o.R.domElement, oran = Math.min(c.width / w, c.height / h), sw = w * oran, sh = h * oran; g.drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, i * w, j * h, w - 3, h - 3); if (!i) { g.fillStyle = '#fff'; g.font = '20px system-ui'; g.fillText(`${LISTE[t]} · ${say(m)}`, 10, j * h + 24); } }));
+};
 // Kontrol tablosu: seçilen gemiler × açılar tek resimde
 window.foy = (gemiler = TIPLER, acilar = ['oyun', 'yan', 'on', 'kic'], don = [-.55]) => {
   window.anDur = true; let k = el('foy'); if (!k) { k = document.createElement('canvas'); k.id = 'foy'; k.style.cssText = 'position:fixed;inset:0;z-index:9;width:100vw;height:100vh'; document.body.append(k); }
