@@ -187,6 +187,16 @@ export const AVUSTRALYA_HAVA = {
   isikli: [1.08, 1.06, 1.01], golge: [.86, .89, .91],
   bulut: { esik: [.56, .78], olcek: .0058, ruzgar: [3.8, 1.4] }
 };
+// Mısır · Altın Delta: Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor.
+export const MISIR_HAVA = {
+  deniz: { koyu: [19, 54, 66], acik: [30, 74, 86], sig: [64, 128, 122], sisSu: [42, 78, 88], sisHava: [132, 136, 126], vurgu: 0xffe0a8, kostik: .05, parilti: .15, dalga: .58, kirisik: .06 },
+  derinlik: { harita: 'misir', orta: [36, 92, 98], sig: [64, 128, 122], genislik: 46,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, kapi: 30, piramit: 30, papirus: 8, tarla: 8, resid: 10, beyazcol: 8, dikilitas: 26, sutunlu: 8, kanyon: 28, fener: 30, sutunlar: 36, granittop: 36, tebesir: 36, sazlik: 12, kumtepe: 12, blokkaya: 36, sutunlar2: 36, granittop2: 36, tebesir2: 36, sazlik2: 12 }, cukur: [] },
+  gunes: 0xffdfb0, gunesGuc: 1.55, gok: 0xe9e8e4, zemin: 0x3c4c5a, gokGuc: .82,
+  isikli: [1.10, 1.07, 1.02], golge: [.86, .875, .90],
+  bulut: { esik: [.62, .86], olcek: .0050, ruzgar: [2.2, .8] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },

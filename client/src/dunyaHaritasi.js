@@ -77,6 +77,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Kızıl Yarık Limanı', filo: 'Güney Keşif Filosu',
     boss: '—',
     hikaye: 'Dünyanın öbür ucunda keskin güney güneşi. Alev-kızıl uçurumların böldüğü Kızıl Yarık Limanı, altından gemi geçen doğal kızıl taş kemer, kristal Büyük Mercan Bahçesi, beyaz silika kum girdabı, pembe tuz gölü ve 1629 Hollanda enkazı.'
+  },
+  {
+    id: 'misir', roma: 'XIII. Harita', kisa: 'XIII', ad: 'Mısır · Altın Delta', alt: 'Sütunlu Kanal & Batık Piramit',
+    hazir: true, x: 50.0, y: 78.0,
+    liman: 'Sütunlu Kanal Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor. Denizin ortasında yarısı suya batmış bir piramit var; basamakları aşağıda, karanlıkta kayboluyor.'
   }
 ];
 
@@ -97,7 +104,8 @@ const ATLAS_YAYLAR = [
   ['baharat', 'karayip', 67.0, 55.0],
   ['karayip', 'cin', 87.0, 38.0],
   ['map3', 'endulus', 10.0, 56.0],
-  ['karayip', 'avustralya', 85.0, 68.0]
+  ['karayip', 'avustralya', 85.0, 68.0],
+  ['map1', 'misir', 47.5, 79.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
