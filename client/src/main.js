@@ -5709,6 +5709,20 @@ function arayuzOlcekGuncelle() {
 }
 arayuzOlcekGuncelle();
 addEventListener('resize', arayuzOlcekGuncelle);
+// Sol üstteki şerit (uzun altın/inci sayısı, rütbe adı) üst menüye binerse menü yalnız o kadar sağa kayar; yoksa Market tam ortada.
+const solSerit = document.getElementById('ekonomi-kutu'), ustMenu = document.getElementById('ust-menu');
+let umKay = 0;
+function ustMenuKaydir() {
+  if (!ustMenu.offsetWidth) return;
+  const o = parseFloat(document.documentElement.style.getPropertyValue('--ui-olcek')) || 1;
+  const kaymasizSol = ustMenu.getBoundingClientRect().left - umKay * o;
+  umKay = Math.max(0, Math.ceil((solSerit.getBoundingClientRect().right + 6 - kaymasizSol) / o));
+  ustMenu.style.setProperty('--um-kay', umKay + 'px');
+}
+const umGozcu = new ResizeObserver(ustMenuKaydir);
+umGozcu.observe(solSerit);
+umGozcu.observe(ustMenu);
+addEventListener('resize', ustMenuKaydir);
 function yonOklari() {
   const W = okVpW, H = okVpH;
   for (let i = 0; i < oklar.length; i++) {
