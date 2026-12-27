@@ -178,7 +178,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   const hid = haritaId || aktifHaritaAl();
   const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'endulus' ? '#f2b36b' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'endulus' ? '#f2b36b' : hid === 'avustralya' ? '#5ce0f0' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
     const dMerkez = Math.hypot(x - hCfg.donmusFilo.x, z - hCfg.donmusFilo.z);
@@ -199,6 +199,9 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   }
   if (hid === 'endulus') {
     return { tip: 'acik', ad: 'Endülüs Kıyıları', altAd: 'Kervansaray Suları · PvP Serbest', renkHex: '#f2b36b', aile: null, mesafe: Math.hypot(x, z) };
+  }
+  if (hid === 'avustralya') {
+    return { tip: 'acik', ad: 'Avustralya · Kızıl Mercan', altAd: 'Güney Safir Suları · PvP Serbest', renkHex: '#5ce0f0', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cin') {
     return { tip: 'acik', ad: 'Penglai Adaları', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };

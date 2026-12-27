@@ -110,6 +110,15 @@ const LIMAN_KISILERI = {
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 72.5, y: 71, portre: 'kral_katili' }
     ]
   },
+  avustralya: {
+    oran: 988 / 404, tamEkran: true, enFazla: '115vw', // Kızıl Yarık Limanı tam ekran; kişiler rıhtım, tersane, kale ve koya oturur
+    kisiler: [
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64.5, y: 66, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 56.5, y: 69, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 35.5, y: 59, portre: 'kazan' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 83.5, y: 68, portre: 'kral_katili' }
+    ]
+  },
   cin: {
     oran: 985 / 616, tamEkran: true, // köy yakından, ekranı kaplar (pisir.js limanSahnesi)
     kisiler: [
@@ -326,8 +335,9 @@ export function limanPanelKur({ marketAc,
     const karayip = hid === 'karayip';
     const cin = hid === 'cin';
     const endulus = hid === 'endulus';
+    const avustralya = hid === 'avustralya';
     overlay?.classList.toggle('ruh-liman', ruh);
-    noktalariCiz(cam ? 'cam' : baharat ? 'baharat' : karayip ? 'karayip' : cin ? 'cin' : endulus ? 'endulus' : ruh ? 'ruh' : map2 ? 'map2' : map3 ? 'map3' : 'map1');
+    noktalariCiz(cam ? 'cam' : baharat ? 'baharat' : karayip ? 'karayip' : cin ? 'cin' : endulus ? 'endulus' : avustralya ? 'avustralya' : ruh ? 'ruh' : map2 ? 'map2' : map3 ? 'map3' : 'map1');
     if (bgImg) {
       const yeniSrc = cam
         ? '/cam/liman_sahne.webp'
@@ -339,6 +349,8 @@ export function limanPanelKur({ marketAc,
         ? '/cin/liman_sahne.webp'
         : endulus
         ? '/endulus/liman_sahne.webp'
+        : avustralya
+        ? '/avustralya/liman_sahne.webp'
         : ruh
         ? '/ruh-agaci-koyu/liman1_ruh_agaci_koyu.webp'
         : map2
@@ -348,9 +360,9 @@ export function limanPanelKur({ marketAc,
             : '/amazon/liman_sahne.webp';
       if (!bgImg.src.endsWith(yeniSrc)) bgImg.src = yeniSrc;
     }
-    if (armaEl) armaEl.textContent = cam ? '🏔️' : baharat ? '🌅' : karayip ? '⛈️' : cin ? '🏮' : endulus ? '🌇' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
-    if (adEl) adEl.textContent = cam ? 'Niflheim Limanı' : baharat ? 'Baharat Limanı' : karayip ? 'Korsan Limanı' : cin ? 'Penglai Limanı' : endulus ? 'Endülüs Limanı' : ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Limanı' : 'Başkent Tersanesi Limanı';
-    if (altEl) altEl.textContent = cam ? 'Niflheim Fiyordu Lagün İskelesi · Gemi Demirledi' : baharat ? 'Baharat Denizi Kervan İskelesi · Gemi Demirledi' : karayip ? 'Fırtına Kıyısı Ahşap İskelesi · Gemi Demirledi' : cin ? 'Penglai Adaları Koy İskelesi · Gemi Demirledi' : endulus ? 'Endülüs Kıyıları Başkent Rıhtımı · Gemi Demirledi' : ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Adalar Denizi Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
+    if (armaEl) armaEl.textContent = cam ? '🏔️' : baharat ? '🌅' : karayip ? '⛈️' : cin ? '🏮' : endulus ? '🌇' : avustralya ? '🪸' : ruh ? '🔮' : map2 ? '❄️' : map3 ? '🏛️' : '⚓';
+    if (adEl) adEl.textContent = cam ? 'Niflheim Limanı' : baharat ? 'Baharat Limanı' : karayip ? 'Korsan Limanı' : cin ? 'Penglai Limanı' : endulus ? 'Endülüs Limanı' : avustralya ? 'Kızıl Yarık Limanı' : ruh ? 'Kutsal Ağaç İskelesi' : map2 ? 'Buzul Kraliyet Limanı' : map3 ? 'Santorini Limanı' : 'Başkent Tersanesi Limanı';
+    if (altEl) altEl.textContent = cam ? 'Niflheim Fiyordu Lagün İskelesi · Gemi Demirledi' : baharat ? 'Baharat Denizi Kervan İskelesi · Gemi Demirledi' : karayip ? 'Fırtına Kıyısı Ahşap İskelesi · Gemi Demirledi' : cin ? 'Penglai Adaları Koy İskelesi · Gemi Demirledi' : endulus ? 'Endülüs Kıyıları Başkent Rıhtımı · Gemi Demirledi' : avustralya ? 'Avustralya Kızıl Yarık İskelesi · Gemi Demirledi' : ruh ? 'Ruh Ağacı Koyu Ana İskelesi · Gemi Demirledi' : map2 ? 'Kuzey Fiyordu Ana İskelesi · Gemi Demirledi' : map3 ? 'Adalar Denizi Kaldera İskelesi · Gemi Demirledi' : 'Güvenli Başkent İskelesi · Gemi Demirledi';
   }
 
   function ciz() {

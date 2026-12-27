@@ -177,6 +177,16 @@ export const ENDULUS_HAVA = {
   isikli: [1.08, 1.045, .985], golge: [.86, .88, .90],
   bulut: { esik: [.50, .75], olcek: .0060, ruzgar: [3.6, 1.3] }
 };
+// Avustralya · Kızıl Mercan Denizi · keskin güney güneşi: kızıl kumtaşı ve mercan raflarıyla uyumlu güneşli güney turkuaz-safir denizi
+export const AVUSTRALYA_HAVA = {
+  deniz: { koyu: [14, 76, 98], acik: [24, 96, 116], sig: [56, 168, 168], sisSu: [34, 96, 112], sisHava: [112, 146, 156], vurgu: 0xfff0d4, kostik: .05, parilti: .13, dalga: .72, kirisik: .07 },
+  derinlik: { harita: 'avustralya', orta: [28, 118, 132], sig: [62, 164, 160], genislik: 64,
+    // kızıl uçurumlar ve sütunlar derinden yükselir; mercan bahçesi, beyaz kum girdabı, inci koyu ve enkaz resifi sığ kalır
+    dik: { liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
+  gunes: 0xfff0d6, gunesGuc: 1.52, gok: 0xe8f1f5, zemin: 0x2d5466, gokGuc: .86,
+  isikli: [1.08, 1.06, 1.01], golge: [.86, .89, .91],
+  bulut: { esik: [.56, .78], olcek: .0058, ruzgar: [3.8, 1.4] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },

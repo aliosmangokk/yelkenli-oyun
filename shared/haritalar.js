@@ -5,6 +5,7 @@ import { CAM_ADALAR } from './camYerlesim.js';
 import { BAHARAT_ADALAR } from './baharatYerlesim.js';
 import { KARAYIP_ADALAR } from './karayipYerlesim.js';
 import { ENDULUS_ADALAR } from './endulusYerlesim.js';
+import { AVUSTRALYA_ADALAR } from './avustralyaYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from './amazonYerlesim.js';
@@ -372,15 +373,43 @@ export const HARITALAR = {
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 8.5, y: 44 },
     aciklama: 'Akdeniz\'in altın çağı: mağara tersaneli başkent limanı, Altın Kule\'nin beklediği kanal şehri, altından gemi geçen köprü ve çevrede lavanta, portakal, badem çiçeği ve hurma adaları.'
+  },
+
+  avustralya: {
+    id: 'avustralya',
+    durakNo: 9,
+    ad: 'Avustralya · Kızıl Mercan',
+    altBaslik: '15. Durak · Kızıl Yarık & Büyük Mercan Bahçesi',
+    limanAd: 'Kızıl Yarık Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske + doğal taş kemer)
+    adalar: AVUSTRALYA_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]), // 0: liman adası
+    adaGorsel: AVUSTRALYA_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: -245, z: -425, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: -245, z: -435, r: 66 }
+    },
+    kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
+    atlasKonum: { x: 86, y: 78 },
+    aciklama: 'Dünyanın öbür ucunda keskin güney güneşi: alev-kızıl yarık limanı, altından gemi geçen doğal kızıl kemer, Büyük Mercan Bahçesi, beyaz silika kum girdabı, pembe tuz gölü ve erken keşif döneminin kereste iskeleleri.'
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin' ve 'endulus' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus' ve 'avustralya' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'cin' ? 'cin' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'cin' ? 'cin' : 'map3';
 }

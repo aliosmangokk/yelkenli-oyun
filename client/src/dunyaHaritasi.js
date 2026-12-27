@@ -70,6 +70,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Endülüs Limanı', filo: 'Santorini Beyaz Filosu',
     boss: '—',
     hikaye: 'Akdeniz\'in altın çağı. Mağara tersaneli başkent limanı, Altın Kule\'nin beklediği kanal şehri, altından gemi geçen köprülü boğaz, bilginlerin yıldız evi; çevrede lavanta tepeleri, portakal bahçeleri, badem çiçekleri ve hurma vahası.'
+  },
+  {
+    id: 'avustralya', roma: 'XV. Durak', kisa: 'XV', ad: 'Avustralya · Kızıl Mercan', alt: 'Kızıl Yarık & Büyük Mercan Bahçesi',
+    hazir: true, x: 86.0, y: 78.0,
+    liman: 'Kızıl Yarık Limanı', filo: 'Güney Keşif Filosu',
+    boss: '—',
+    hikaye: 'Dünyanın öbür ucunda keskin güney güneşi. Alev-kızıl uçurumların böldüğü Kızıl Yarık Limanı, altından gemi geçen doğal kızıl taş kemer, kristal Büyük Mercan Bahçesi, beyaz silika kum girdabı, pembe tuz gölü ve 1629 Hollanda enkazı.'
   }
 ];
 
@@ -89,7 +96,8 @@ const ATLAS_YAYLAR = [
   ['cam', 'baharat', 69.0, 41.0],
   ['baharat', 'karayip', 67.0, 55.0],
   ['karayip', 'cin', 87.0, 38.0],
-  ['map3', 'endulus', 10.0, 56.0]
+  ['map3', 'endulus', 10.0, 56.0],
+  ['karayip', 'avustralya', 85.0, 68.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

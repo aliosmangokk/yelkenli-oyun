@@ -102,6 +102,20 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     ];
   }
 
+  if (haritaId === 'avustralya') {
+    // Avustralya · Kızıl Mercan Denizi (12 gemi): 4 Gözcü + 4 Fırkateyn merkez ve resif koridorlarında, 3 Kalyon dış sularda, 1 Talos.
+    // Gözcü ve Fırkateyn yalnız vurulunca karşılık verir; Kalyon yaklaşana ateş açar. Liman önü boştur.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`avustralya_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[-80, -50], [120, -260], [-240, 60], [320, 40]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[120, 380], [-360, 310], [450, -210], [360, 490]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[760, -520], [-740, 650], [760, 620]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('avustralya_talos', talos, 140, -110, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'cin') {
     // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.

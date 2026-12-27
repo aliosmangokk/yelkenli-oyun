@@ -7,10 +7,11 @@
 // ?harita=cin: Penglai Adaları → client/public/cin/ (+ <ad>_s.webp sis dokusu), shared/cinYerlesim.js, shared/adaMaskeleriCin.js
 // ?harita=endulus: Endülüs → client/public/endulus/ (+ bogaz_ust köprü), shared/endulusYerlesim.js, shared/adaMaskeleriEndulus.js
 // ?harita=amazon: Unutulmuşların Adası (oyundaki kodu map1) → client/public/amazon/ (+ <ad>_s sis, obsidyen_ust köprü), shared/amazonYerlesim.js, shared/adaMaskeleriAmazon.js
+// ?harita=avustralya: Avustralya (Kızıl Mercan Denizi) → client/public/avustralya/ (+ sutun_ust doğal kemer), shared/avustralyaYerlesim.js, shared/adaMaskeleriAvustralya.js
 const G = 1024;
-const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon', 'endulus'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
+const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon', 'endulus', 'avustralya'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
 const SISLI = HARITA === 'cin' || HARITA === 'amazon'; // kaynakları denetim/adaHazirla.py'den gelen haritalar (kara + sis resmi)
-const MASKELI = HARITA === 'kuzey' || HARITA === 'endulus'; // kara maskesi hazır gelir, sis yok
+const MASKELI = HARITA === 'kuzey' || HARITA === 'endulus' || HARITA === 'avustralya'; // kara maskesi hazır gelir, sis yok
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
 const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
@@ -98,7 +99,33 @@ const ENDULUS = [
   ['camlik', -270, -370, 74, 1024], ['sutun', 335, -290, 46, 768], ['kumluk', -780, -290, 80, 1024], ['kule', 20, 720, 62, 896], ['zeytinlik', 330, 170, 62, 896], ['kizilkaya', -760, 690, 56, 768],
   ['camlik2', 545, 375, 60, 768, { kaynak: 'camlik', cevir: true }], ['kizilkaya2', 420, -760, 48, 704, { kaynak: 'kizilkaya', cevir: true }], ['zeytinlik2', 690, 610, 56, 768, { kaynak: 'zeytinlik', cevir: true }], ['kizilkaya3', 800, -130, 52, 704, { kaynak: 'kizilkaya' }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/endulus/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
-const ADALAR = HARITA === 'endulus' ? ENDULUS : HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
+// Avustralya (Kızıl Mercan Denizi). Kara maskesi kaynak/avustralya/kara_<ad>.png (DENIZ=18,76,118). Sıra: 0 liman; sutun doğal taş kemer üst katmanı
+// Ölçekler Kuzey (map2) ve Niflheim (cam) ev/gemi/ağaç oranına göre kalibre edildi (batik gemisi, liman tersanesi, kulübe ve ağaçlar gemi boyuyla birebir uyumlu)
+const AVUSTRALYA = [
+  ['liman', -260, -575, 365, 4352],
+  ['sutun', 495, -490, 265, 2560, { gecitYari: 64, gecit: [[535, 220], [535, 270], [528, 320], [525, 375], [514, 420], [501, 465], [490, 515], [492, 565], [504, 620], [504, 680], [485, 745], [480, 795]] }],
+  ['kizilkaya', -620, -45, 225, 2304],
+  ['mercan', 150, 120, 135, 2560, { duz: true, sol: [170, 340], gecis: [4, 34] }],
+  ['silika', 615, 50, 225, 2304, { duz: true, sol: [140, 290], gecis: [4, 34] }],
+  ['pembe', -485, 520, 215, 2176],
+  ['inci', 555, 560, 195, 2048, { sol: [120, 270], gecis: [4, 36] }],
+  ['batik', 115, 625, 145, 1792, { sol: [120, 270], gecis: [4, 36] }],
+  ['rasat', 180, -645, 165, 1792],
+  ['kereste', -705, -515, 205, 2048],
+  ['balina', -170, 290, 185, 1920],
+  ['opal', -695, 290, 185, 1920],
+  // serpme: açık sudaki 6 özgün Avustralya kayası + 3 aynalı vurgu
+  ['kizilstak', -40, -210, 40, 640],
+  ['mercanraf', 370, 290, 56, 832, { duz: true, sol: [130, 270] }],
+  ['okaliptuskaya', -340, -160, 60, 832],
+  ['isaretkaya', 330, -180, 50, 768],
+  ['otkaya', -180, 685, 62, 832],
+  ['uclublok', 765, -240, 54, 768],
+  ['kizilstak2', 760, 340, 38, 640, { kaynak: 'kizilstak', cevir: true }],
+  ['mercanraf2', -430, 240, 52, 768, { kaynak: 'mercanraf', cevir: true, duz: true, sol: [130, 270] }],
+  ['uclublok2', 410, -760, 48, 704, { kaynak: 'uclublok', cevir: true }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/avustralya/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
+const ADALAR = HARITA === 'avustralya' ? AVUSTRALYA : HARITA === 'endulus' ? ENDULUS : HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
   { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
@@ -296,7 +323,7 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'avustralya' ? [18, 306, 988, 404, 4.25, 505, 585, 160, 145, 555, 690] : HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
     const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
@@ -345,7 +372,7 @@ for (const [k, d] of ADALAR.entries()) {
     if ((SISLI || MASKELI) && ad === 'liman') await limanSahnesi(rc, a, D);
     // köprü: geçen gemilerin üstüne ayrıca çizilir (yalnız köprünün kutusu)
     let ust = null;
-    if ((HARITA === 'amazon' && ad === 'obsidyen') || (HARITA === 'endulus' && ad === 'bogaz')) {
+    if ((HARITA === 'amazon' && ad === 'obsidyen') || (HARITA === 'endulus' && ad === 'bogaz') || (HARITA === 'avustralya' && ad === 'sutun')) {
       const ki = await resim(d.src.replace('/ada_', '/kopru_').replace('.webp', '.png')), kc = tuval(G, G), kg = kc.getContext('2d', { willReadFrequently: true });
       kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; let u0 = G, v0 = G, u1 = 0, v1 = 0;
@@ -460,6 +487,18 @@ ${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 `);
   await yaz('shared/adaMaskeleriKuzey.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=kuzey · 1-bit kara maskeleri (ayna: ekran sağı)
 export const HAM_MASKELER_KUZEY = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'avustralya') {
+  await yaz('shared/avustralyaYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=avustralya (elle düzenleme)
+export const AVUSTRALYA_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriAvustralya.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=avustralya · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_AVUSTRALYA = [
 ${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 ];
 `);
