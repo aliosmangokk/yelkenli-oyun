@@ -91,6 +91,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Su Hisarı Limanı', filo: 'Santorini Beyaz Filosu',
     boss: '—',
     hikaye: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
+  },
+  {
+    id: 'sibirya', roma: 'VII. Harita', kisa: 'VII', ad: 'Sibirya · Buz Kapısı Denizi', alt: 'Mamut Kıyısı & Uyuyan Yanardağ',
+    hazir: true, x: 68.0, y: 22.0,
+    liman: 'Buz Kapısı Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun. Eriyen kıyıdan dev dişler çıkıyor; daha içeride ormanın ortasında kusursuz yuvarlak, kapkara bir çukur var.'
   }
 ];
 
@@ -113,7 +120,8 @@ const ATLAS_YAYLAR = [
   ['map3', 'endulus', 10.0, 56.0],
   ['karayip', 'avustralya', 85.0, 68.0],
   ['map1', 'misir', 47.5, 79.0],
-  ['cin', 'japonya', 88.5, 22.0]
+  ['cin', 'japonya', 88.5, 22.0],
+  ['cam', 'sibirya', 71.0, 20.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

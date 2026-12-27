@@ -405,7 +405,7 @@ export function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
     ? Math.max(10.5, (s.durT || 0) > 1.5 ? npcKaraPay(s) - 1.8 : npcKaraPay(s))
     : ((s.durT || 0) > 2.5 ? 1.2 : (s.durT || 0) > 1.0 ? 2.8 : 4.6);
   // NPC: gövde uçlarından karaya giren sayısı artmamalı (zaten girmişse çıkışa izin verir)
-  const govdeli = !npcMi && (aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1');
+  const govdeli = !npcMi && (aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1');
   const ucSimdi = npcMi ? npcUcKara(s, s.x, s.z, s.h) : 0;
   const engel = npcMi
     ? (x, z) => adaya(x, z, pay) || npcUcKara(s, x, z, s.h) > ucSimdi
@@ -549,7 +549,7 @@ export function oyuncuSur(s, hedef0, dt) {
   const [nx, nz] = kaydir(s, s.x + Math.cos(s.h) * s.v * dt, s.z - Math.sin(s.h) * s.v * dt, false, dt);
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
-  if ((aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1') && s.hp > 0) govdeItKaradan(s, dt);
+  if ((aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1') && s.hp > 0) govdeItKaradan(s, dt);
   // Savaş kilidi: dışarıdan gelen gemi liman sınırında tutulur (zaten içerideki gemi dışarı atılmaz)
   s.limanKilitli = limanDisinda && s.hp > 0 && limanKilitSn(s) > 0 && limanYakinMi(s.x, s.z);
   if (s.limanKilitli) {

@@ -178,7 +178,7 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   const hid = haritaId || aktifHaritaAl();
   const hCfg = haritaBul(hid);
   if (typeof limandaFn === 'function' && limandaFn(x, z)) {
-    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'endulus' ? '#f2b36b' : hid === 'avustralya' ? '#5ce0f0' : hid === 'misir' ? '#e9c98a' : hid === 'japonya' ? '#f0b7c6' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
+    return { tip: 'liman', ad: hCfg.limanAd || BASLANGIC_LIMAN_ADI, altAd: 'Güvenli Liman', renkHex: hid === 'map2' ? '#8ef0ff' : hid === 'map3' ? '#9cf2ff' : hid === 'ruh' ? '#b87aff' : hid === 'cam' ? '#7fe0cf' : hid === 'baharat' ? '#f0c27a' : hid === 'karayip' ? '#7fc4e8' : hid === 'endulus' ? '#f2b36b' : hid === 'avustralya' ? '#5ce0f0' : hid === 'misir' ? '#e9c98a' : hid === 'japonya' ? '#f0b7c6' : hid === 'sibirya' ? '#a9d6dc' : hid === 'cin' ? '#a9d8c4' : '#72ffb8', aile: null, mesafe: 0 };
   }
   if (hid === 'map2') {
     const dMerkez = Math.hypot(x - hCfg.donmusFilo.x, z - hCfg.donmusFilo.z);
@@ -208,6 +208,9 @@ export function bolgeBilgisiBul(x, z, limandaFn, haritaId = null) {
   }
   if (hid === 'japonya') {
     return { tip: 'acik', ad: 'Japonya · Kiraz Denizi', altAd: 'Kiraz Denizi Suları · PvP Serbest', renkHex: '#f0b7c6', aile: null, mesafe: Math.hypot(x, z) };
+  }
+  if (hid === 'sibirya') {
+    return { tip: 'acik', ad: 'Sibirya · Buz Kapısı Denizi', altAd: 'Buz Kapısı Suları · PvP Serbest', renkHex: '#a9d6dc', aile: null, mesafe: Math.hypot(x, z) };
   }
   if (hid === 'cin') {
     return { tip: 'acik', ad: 'Penglai Adaları', altAd: 'Yeşim Sular · PvP Serbest', renkHex: '#a9d8c4', aile: null, mesafe: Math.hypot(x, z) };

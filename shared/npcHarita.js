@@ -142,6 +142,19 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     ];
   }
 
+  if (haritaId === 'sibirya') {
+    // Sibirya · Buz Kapısı Denizi (12 gemi · geçici Santorini Beyaz Filosu, aynı can/hasar/ödül): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`sibirya_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[660, 800], [100, 490], [480, 240], [790, 420]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[-20, 140], [580, -250], [110, -250], [-420, 0]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[-650, 770], [-780, 280], [-560, -370]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('sibirya_talos', talos, 450, -800, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'cin') {
     // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.

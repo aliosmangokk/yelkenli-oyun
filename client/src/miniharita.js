@@ -96,6 +96,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#1e4a56'); bg.addColorStop(.7, '#133642'); bg.addColorStop(1, '#091f27');
     } else if (aktifHaritaId === 'japonya') {
       bg.addColorStop(0, '#2a4c62'); bg.addColorStop(.7, '#1d394c'); bg.addColorStop(1, '#0e212e');
+    } else if (aktifHaritaId === 'sibirya') {
+      bg.addColorStop(0, '#14394c'); bg.addColorStop(.7, '#0d2837'); bg.addColorStop(1, '#061620');
     } else if (aktifHaritaId === 'cin') {
       bg.addColorStop(0, '#2b5f55'); bg.addColorStop(.7, '#1f4a43'); bg.addColorStop(1, '#11302c');
     } else if (aktifHaritaId === 'map1') {

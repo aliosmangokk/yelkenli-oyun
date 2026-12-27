@@ -207,6 +207,16 @@ export const JAPONYA_HAVA = {
   isikli: [1.10, 1.075, 1.05], golge: [.86, .88, .905],
   bulut: { esik: [.54, .80], olcek: .0056, ruzgar: [2.4, 1.0] }
 };
+// Sibirya · Buz Kapısı Denizi: Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun.
+export const SIBIRYA_HAVA = {
+  deniz: { koyu: [9, 32, 46], acik: [17, 46, 62], sig: [62, 138, 146], sisSu: [34, 62, 78], sisHava: [112, 128, 140], vurgu: 0xffe8c8, kostik: .02, parilti: .13, dalga: .54, kirisik: .06 },
+  derinlik: { harita: 'sibirya', orta: [28, 76, 90], sig: [62, 134, 140], genislik: 34,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, karacam: 20, kapi: 30, yanardag: 30, gayzer: 20, mamut: 24, baykal: 12, kurk: 18, petek: 8, goktasi: 22, hus: 16, buzplaka: 14, buzyigin: 36, sutunkaya: 36, karacamkaya: 36, disler: 12, kaburga: 36, buzplaka2: 14, buzyigin2: 36, sutunkaya2: 36, karacamkaya2: 36, disler2: 12 }, cukur: [] },
+  gunes: 0xffe0b4, gunesGuc: 1.50, gok: 0xdbe5ee, zemin: 0x283843, gokGuc: .88,
+  isikli: [1.12, 1.08, 1.04], golge: [.83, .87, .915],
+  bulut: { esik: [.58, .84], olcek: .0050, ruzgar: [2.6, .9] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },
