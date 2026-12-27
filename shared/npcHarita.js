@@ -129,6 +129,19 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     ];
   }
 
+  if (haritaId === 'japonya') {
+    // Japonya · Kiraz Denizi (12 gemi · geçici Santorini Beyaz Filosu, endulus ile aynı can/hasar/ödül/hız): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`japonya_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[150, -670], [-300, -780], [150, -30], [-500, -90]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[-160, 100], [-790, -510], [-450, 270], [750, -580]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[300, 470], [-800, 360], [210, 800]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('japonya_talos', talos, -690, 710, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'cin') {
     // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.

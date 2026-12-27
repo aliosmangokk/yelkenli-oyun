@@ -5,7 +5,7 @@ import http.server, os, re, urllib.parse
 
 KOK = os.getcwd()
 PORT = int(os.environ.get('PORT', 5199))  # başka oturum 5199'u tutuyorsa: PORT=5198 (yoksa sayfa ONUN klasörüne yazar)
-IZIN = re.compile(r'^(client/public/(cam|baharat|karayip|cin|kuzey|amazon|endulus|avustralya|misir)/[a-z0-9_]+\.webp|shared/(cam|baharat|karayip|cin|kuzey|amazon|endulus|avustralya|misir)Yerlesim\.js|shared/adaMaskeleri(Cam|Baharat|Karayip|Cin|Kuzey|Amazon|Endulus|Avustralya|Misir)\.js)$')
+IZIN = re.compile(r'^(client/public/(cam|baharat|karayip|cin|kuzey|amazon|endulus|avustralya|misir|japonya|afrika)/[a-z0-9_]+\.webp|shared/(cam|baharat|karayip|cin|kuzey|amazon|endulus|avustralya|misir|japonya|afrika)Yerlesim\.js|shared/adaMaskeleri(Cam|Baharat|Karayip|Cin|Kuzey|Amazon|Endulus|Avustralya|Misir|Japonya|Afrika)\.js)$')
 
 
 class Isleyici(http.server.SimpleHTTPRequestHandler):

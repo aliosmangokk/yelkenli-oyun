@@ -8,10 +8,12 @@
 // ?harita=endulus: Endülüs → client/public/endulus/ (+ bogaz_ust köprü), shared/endulusYerlesim.js, shared/adaMaskeleriEndulus.js
 // ?harita=amazon: Unutulmuşların Adası (oyundaki kodu map1) → client/public/amazon/ (+ <ad>_s sis, obsidyen_ust köprü), shared/amazonYerlesim.js, shared/adaMaskeleriAmazon.js
 // ?harita=avustralya: Avustralya (Kızıl Mercan Denizi) → client/public/avustralya/ (+ sutun_ust doğal kemer), shared/avustralyaYerlesim.js, shared/adaMaskeleriAvustralya.js
+// ?harita=japonya: Japonya · Kiraz Denizi → client/public/japonya/ (+ bogaz_ust beş kemerli köprü), shared/japonyaYerlesim.js, shared/adaMaskeleriJaponya.js
+// ?harita=afrika: Batı Afrika · Baobab Kıyısı → client/public/afrika/ (+ kopru_ust toron köprüsü), shared/afrikaYerlesim.js, shared/adaMaskeleriAfrika.js
 const G = 1024;
-const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon', 'endulus', 'avustralya', 'misir'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
+const HARITA = ['baharat', 'karayip', 'cin', 'kuzey', 'amazon', 'endulus', 'avustralya', 'misir', 'japonya', 'afrika'].find(h => h === new URLSearchParams(location.search).get('harita')) || 'cam';
 const SISLI = HARITA === 'cin' || HARITA === 'amazon'; // kaynakları denetim/adaHazirla.py'den gelen haritalar (kara + sis resmi)
-const MASKELI = HARITA === 'kuzey' || HARITA === 'endulus' || HARITA === 'avustralya' || HARITA === 'misir'; // kara maskesi hazır gelir, sis yok
+const MASKELI = HARITA === 'kuzey' || HARITA === 'endulus' || HARITA === 'avustralya' || HARITA === 'misir' || HARITA === 'japonya' || HARITA === 'afrika'; // kara maskesi hazır gelir, sis yok
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Oyun kamerası (client/src/render/sahne.js ile aynı): ekran sağı = -KAMERA_SAG
 const SAG = { x: 0.9778024140774095, z: -0.20952908873087345 }, YUK = { x: -0.17177950029416045, z: -0.8016376680394156 };
@@ -149,7 +151,55 @@ const MISIR = [
   ['tebesir2', -250, 560, 50, 704, { kaynak: 'tebesir', cevir: true }],
   ['sazlik2', 360, -250, 52, 736, { kaynak: 'sazlik', cevir: true, duz: true }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/misir/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
-const ADALAR = HARITA === 'misir' ? MISIR : HARITA === 'avustralya' ? AVUSTRALYA : HARITA === 'endulus' ? ENDULUS : HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
+// Japonya · Kiraz Denizi. Kara maskesi kaynak/japonya/kara_<ad>.png (DENIZ=42,76,98). Sıra: 0 liman; bogaz beş kemerli taş köprü üst katmanı
+const JAPONYA = [
+  ['liman', -90, -600, 445, 4672],
+  ['kiraz', -600, -330, 310, 3520],
+  ['bogaz', 430, -430, 340, 3872, { keskin: .95, gecitYari: 58, gecit: [[506, 210], [508, 260], [511, 320], [512, 365], [512, 415], [515, 465], [510, 515], [512, 565], [516, 620], [514, 680], [508, 750], [512, 800]] }],
+  ['gassho', -650, 60, 240, 2720],
+  ['kayikhane', -480, 440, 235, 3040, { sol: [170, 340], gecis: [4, 34] }],
+  ['matsu', 20, 380, 210, 2720, { sol: [170, 340], gecis: [4, 34] }],
+  ['morsalkim', -90, 690, 235, 2656],
+  ['yanardag', 610, 380, 330, 3744, { keskin: 1.1 }],
+  ['kaplica', 330, 690, 190, 2144],
+  ['semsiye', 660, -60, 215, 2432],
+  ['gemi', -330, 190, 120, 1536, { keskin: 1.15, duz: true, sol: [170, 340], gecis: [4, 34] }],
+  ['camkaya', -330, -330, 60, 832],
+  ['ikizkaya', 180, -330, 54, 768],
+  ['kirazkaya', -770, -610, 60, 832],
+  ['bazalt', 800, 620, 54, 768],
+  ['fenertas', 60, -370, 46, 704],
+  ['yosunkaya', -740, 640, 62, 864],
+  ['camkaya2', 640, 140, 50, 704, { kaynak: 'camkaya', cevir: true }],
+  ['ikizkaya2', -200, 480, 50, 704, { kaynak: 'ikizkaya', cevir: true }],
+  ['kirazkaya2', 770, -690, 56, 768, { kaynak: 'kirazkaya', cevir: true }],
+  ['bazalt2', 240, 520, 46, 704, { kaynak: 'bazalt', cevir: true }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/japonya/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
+// Batı Afrika · Baobab Kıyısı. Kara maskesi kaynak/afrika/kara_<ad>.png (DENIZ=38,82,84). Sıra: 0 liman; kopru toron köprüsü üst katmanı
+const AFRIKA = [
+  ['liman', 480, -560, 445, 4672],
+  ['kopru', -20, -420, 340, 3872, { gecitYari: 44, gecit: [[512, 120], [518, 198], [506, 276], [511, 355], [512, 433], [510, 512], [512, 590], [512, 668], [506, 747], [494, 825], [510, 904]] }],
+  ['baobab', -480, -610, 300, 3392],
+  ['gelgit', 680, 60, 300, 3392],
+  ['altin', -630, -190, 265, 3008],
+  ['kabuk', 300, 100, 190, 2464, { duz: true, sol: [170, 340], gecis: [4, 34] }],
+  ['boyali', -330, 190, 225, 2560],
+  ['civit', 520, 500, 215, 2432],
+  ['alev', -650, 440, 240, 2720],
+  ['kapok', 150, 520, 150, 1696],
+  ['kuleler', -180, 690, 225, 2560],
+  ['baobabkaya', -230, -740, 58, 800],
+  ['laterit', 150, -760, 54, 768],
+  ['kumdil', 330, 330, 56, 768, { duz: true }],
+  ['mangrovtop', 790, 300, 56, 768, { duz: true }],
+  ['kapokkok', -330, -300, 48, 704],
+  ['direkler', 430, -50, 44, 704],
+  ['baobabkaya2', -790, 120, 54, 768, { kaynak: 'baobabkaya', cevir: true }],
+  ['laterit2', -760, 690, 54, 768, { kaynak: 'laterit', cevir: true }],
+  ['kumdil2', 250, 720, 54, 768, { kaynak: 'kumdil', cevir: true, duz: true }],
+  ['mangrovtop2', 760, 680, 54, 768, { kaynak: 'mangrovtop', cevir: true, duz: true }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/afrika/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
+const ADALAR = HARITA === 'afrika' ? AFRIKA : HARITA === 'japonya' ? JAPONYA : HARITA === 'misir' ? MISIR : HARITA === 'avustralya' ? AVUSTRALYA : HARITA === 'endulus' ? ENDULUS : HARITA === 'kuzey' ? KUZEY : HARITA === 'amazon' ? AMAZON : HARITA === 'baharat' ? BAHARAT : HARITA === 'karayip' ? KARAYIP : HARITA === 'cin' ? CIN : [
   { ad: 'ana', src: '/.claude/skills/cam-denizi/kaynak/ada_ana.webp', konum: [0, 0], en: adaM },
   { ad: 'tapinak', src: '/.claude/skills/cam-denizi/kaynak/adacik_tapinak.webp', konum: [336, -102], en: 112 },
   { ad: 'hilal', src: '/.claude/skills/cam-denizi/kaynak/adacik_hilal.webp', konum: [-344, -77], en: 135 },
@@ -347,7 +397,7 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'misir' ? [14, 306, 996, 404, 4.25, 506, 584, 185, 130, 560, 690] : HARITA === 'avustralya' ? [18, 306, 988, 404, 4.25, 505, 585, 160, 145, 555, 690] : HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'afrika' ? [14, 306, 996, 404, 4.25, 496, 575, 200, 115, 560, 690] : HARITA === 'japonya' ? [14, 306, 996, 404, 4.25, 520, 605, 190, 135, 570, 690] : HARITA === 'misir' ? [14, 306, 996, 404, 4.25, 506, 584, 185, 130, 560, 690] : HARITA === 'avustralya' ? [18, 306, 988, 404, 4.25, 505, 585, 160, 145, 555, 690] : HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
     const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
@@ -390,13 +440,13 @@ for (const [k, d] of ADALAR.entries()) {
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const D = d.px ? d.px / G : K, rc = tuval((x1 - x0) * D, (y1 - y0) * D);
     rc.getContext('2d').imageSmoothingQuality = 'high'; rc.getContext('2d').drawImage(img, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, 0, 0, rc.width, rc.height);
-    if (HARITA === 'endulus' || HARITA === 'misir') karaKeskin(rc, ek.ortu, x0, y0, D);
+    if (HARITA === 'endulus' || HARITA === 'misir' || HARITA === 'japonya' || HARITA === 'afrika') karaKeskin(rc, ek.ortu, x0, y0, D, ek.keskin);
     if (SISLI) yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
     await yaz(`client/public/${HARITA}/${ad}.webp`, await blob(rc, 'image/webp', .92));
     if ((SISLI || MASKELI) && ad === 'liman') await limanSahnesi(rc, a, D);
     // köprü: geçen gemilerin üstüne ayrıca çizilir (yalnız köprünün kutusu)
     let ust = null;
-    if ((HARITA === 'amazon' && ad === 'obsidyen') || (HARITA === 'endulus' && ad === 'bogaz') || (HARITA === 'avustralya' && ad === 'sutun') || (HARITA === 'misir' && ad === 'kapi')) {
+    if ((HARITA === 'amazon' && ad === 'obsidyen') || (HARITA === 'endulus' && ad === 'bogaz') || (HARITA === 'avustralya' && ad === 'sutun') || (HARITA === 'misir' && ad === 'kapi') || (HARITA === 'japonya' && ad === 'bogaz') || (HARITA === 'afrika' && ad === 'kopru')) {
       const ki = await resim(d.src.replace('/ada_', '/kopru_').replace('.webp', '.png')), kc = tuval(G, G), kg = kc.getContext('2d', { willReadFrequently: true });
       kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; let u0 = G, v0 = G, u1 = 0, v1 = 0;
@@ -547,6 +597,30 @@ ${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 `);
   await yaz('shared/adaMaskeleriMisir.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=misir · 1-bit kara maskeleri (ayna: ekran sağı)
 export const HAM_MASKELER_MISIR = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'japonya') {
+  await yaz('shared/japonyaYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=japonya (elle düzenleme)
+export const JAPONYA_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriJaponya.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=japonya · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_JAPONYA = [
+${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+}
+else if (HARITA === 'afrika') {
+  await yaz('shared/afrikaYerlesim.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=afrika (elle düzenleme)
+export const AFRIKA_ADALAR = [
+${ada.map(a => '  ' + JSON.stringify(a)).join(',\n')}
+];
+`);
+  await yaz('shared/adaMaskeleriAfrika.js', `// Otomatik üretildi: .claude/skills/cam-denizi/pisir.js?harita=afrika · 1-bit kara maskeleri (ayna: ekran sağı)
+export const HAM_MASKELER_AFRIKA = [
 ${maske.map(a => '  ' + JSON.stringify(a)).join(',\n')}
 ];
 `);

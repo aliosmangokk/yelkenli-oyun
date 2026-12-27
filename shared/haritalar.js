@@ -7,6 +7,7 @@ import { KARAYIP_ADALAR } from './karayipYerlesim.js';
 import { ENDULUS_ADALAR } from './endulusYerlesim.js';
 import { AVUSTRALYA_ADALAR } from './avustralyaYerlesim.js';
 import { MISIR_ADALAR } from './misirYerlesim.js';
+import { JAPONYA_ADALAR } from './japonyaYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from './amazonYerlesim.js';
@@ -430,15 +431,43 @@ export const HARITALAR = {
     kameraUzaklik: 1.25,
     atlasKonum: { x: 50, y: 78 },
     aciklama: 'Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor. Denizin ortasında yarısı suya batmış bir piramit var; basamakları aşağıda, karanlıkta kayboluyor.'
+  },
+
+  japonya: {
+    id: 'japonya',
+    durakNo: 11,
+    ad: 'Japonya · Kiraz Denizi',
+    altBaslik: '6. Harita · Su Hisarı & Beş Kemer Boğazı',
+    limanAd: 'Su Hisarı Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true,
+    adalar: JAPONYA_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adaGorsel: JAPONYA_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: -90, z: -450, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: -90, z: -458, r: 70 }
+    },
+    kameraUzaklik: 1.25,
+    atlasKonum: { x: 86, y: 22 },
+    aciklama: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya' ve 'misir' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya', 'misir' ve 'japonya' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'cin' ? 'cin' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'cin' ? 'cin' : 'map3';
 }

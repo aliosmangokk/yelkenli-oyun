@@ -84,6 +84,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Sütunlu Kanal Limanı', filo: 'Santorini Beyaz Filosu',
     boss: '—',
     hikaye: 'Zaman durmuş: taş çok büyük, insan küçük, su hiç ses çıkarmıyor. Denizin ortasında yarısı suya batmış bir piramit var; basamakları aşağıda, karanlıkta kayboluyor.'
+  },
+  {
+    id: 'japonya', roma: 'VI. Harita', kisa: 'VI', ad: 'Japonya · Kiraz Denizi', alt: 'Su Hisarı & Beş Kemer Boğazı',
+    hazir: true, x: 91.5, y: 29.0,
+    liman: 'Su Hisarı Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
   }
 ];
 
@@ -105,7 +112,8 @@ const ATLAS_YAYLAR = [
   ['karayip', 'cin', 87.0, 38.0],
   ['map3', 'endulus', 10.0, 56.0],
   ['karayip', 'avustralya', 85.0, 68.0],
-  ['map1', 'misir', 47.5, 79.0]
+  ['map1', 'misir', 47.5, 79.0],
+  ['cin', 'japonya', 88.5, 22.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {

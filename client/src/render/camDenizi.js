@@ -197,6 +197,16 @@ export const MISIR_HAVA = {
   isikli: [1.10, 1.07, 1.02], golge: [.86, .875, .90],
   bulut: { esik: [.62, .86], olcek: .0050, ruzgar: [2.2, .8] }
 };
+// Japonya · Kiraz Denizi: Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var.
+export const JAPONYA_HAVA = {
+  deniz: { koyu: [22, 60, 82], acik: [32, 78, 100], sig: [70, 146, 148], sisSu: [46, 84, 104], sisHava: [112, 126, 144], vurgu: 0xffe9e2, kostik: .04, parilti: .10, dalga: .60, kirisik: .06 },
+  derinlik: { harita: 'japonya', orta: [40, 104, 122], sig: [72, 144, 146], genislik: 48,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, kiraz: 20, bogaz: 30, gassho: 10, kayikhane: 20, matsu: 26, morsalkim: 10, yanardag: 30, kaplica: 20, semsiye: 10, gemi: 8, camkaya: 36, ikizkaya: 36, kirazkaya: 36, bazalt: 36, fenertas: 36, yosunkaya: 36, camkaya2: 36, ikizkaya2: 36, kirazkaya2: 36, bazalt2: 36 }, cukur: [] },
+  gunes: 0xfff0e4, gunesGuc: 1.48, gok: 0xe8edf4, zemin: 0x32505f, gokGuc: .88,
+  isikli: [1.10, 1.075, 1.05], golge: [.86, .88, .905],
+  bulut: { esik: [.54, .80], olcek: .0056, ruzgar: [2.4, 1.0] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },

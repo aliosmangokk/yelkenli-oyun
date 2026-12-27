@@ -421,7 +421,7 @@ declare module "*shared/haritalar.js" {
   export const HARITALAR: Record<string, any>;
   export const HARITA_SIRASI: string[];
   export function haritaBul(haritaId?: string): any;
-  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip' | 'cin' | 'endulus' | 'avustralya' | 'misir';
+  export function gecerliHaritaId(haritaId?: string): 'map1' | 'map2' | 'map3' | 'ruh' | 'cam' | 'baharat' | 'karayip' | 'cin' | 'endulus' | 'avustralya' | 'misir' | 'japonya';
 }
 
 declare module "*shared/npc/ruhFilo.js" {
