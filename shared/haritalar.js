@@ -8,6 +8,7 @@ import { ENDULUS_ADALAR } from './endulusYerlesim.js';
 import { AVUSTRALYA_ADALAR } from './avustralyaYerlesim.js';
 import { MISIR_ADALAR } from './misirYerlesim.js';
 import { JAPONYA_ADALAR } from './japonyaYerlesim.js';
+import { AFRIKA_ADALAR } from './afrikaYerlesim.js';
 import { SIBIRYA_ADALAR } from './sibiryaYerlesim.js';
 import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
@@ -462,6 +463,34 @@ export const HARITALAR = {
     aciklama: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
   },
 
+  afrika: {
+    id: 'afrika',
+    durakNo: 12,
+    ad: 'Batı Afrika · Baobab Kıyısı',
+    altBaslik: '12. Harita · Nehir Ağzı Limanı & Altın Pazarı',
+    limanAd: 'Nehir Ağzı Limanı',
+    limanKoruma: true,
+    doygunluk: 1,
+    acik: true,
+    yaricap: 900,
+    kenarUzunluk: 1800,
+    karYagisi: false,
+    tipiDestek: false,
+    auroraDestek: false,
+    ozelAda: true,
+    adalar: AFRIKA_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
+    adaGorsel: AFRIKA_ADALAR,
+    liman: {
+      ada: 0,
+      baslangic: { x: 480, z: -410, h: -1.42 },
+      duvarlar: [],
+      guvenli: { x: 480, z: -418, r: 70 }
+    },
+    kameraUzaklik: 1.25,
+    atlasKonum: { x: 32, y: 78 },
+    aciklama: 'Toprak kızıl, ağaçlar ihtiyar, uzaktan davul geliyor; burası senden çok önce de zengindi. Yukarıdan bakınca bir ada dev bir ağaca benziyor; dalları gelgitin suyla çizdiği kanallar.'
+  },
+
   sibirya: {
     id: 'sibirya',
     durakNo: 13,
@@ -491,12 +520,12 @@ export const HARITALAR = {
   }
 };
 
-export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya', 'misir', 'japonya' ve 'sibirya' görevsiz, sırada değil)
+export const HARITA_SIRASI = ['map3', 'map2', 'map1', 'ruh']; // görev mührü sırası ('cam', 'baharat', 'karayip', 'cin', 'endulus', 'avustralya', 'misir', 'japonya', 'afrika' ve 'sibirya' görevsiz, sırada değil)
 
 export function haritaBul(haritaId = 'map3') {
   return HARITALAR[haritaId] || HARITALAR.map3;
 }
 
 export function gecerliHaritaId(haritaId) {
-  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'cin' ? 'cin' : 'map3';
+  return haritaId === 'map1' ? 'map1' : haritaId === 'map2' ? 'map2' : haritaId === 'ruh' ? 'ruh' : haritaId === 'cam' ? 'cam' : haritaId === 'baharat' ? 'baharat' : haritaId === 'karayip' ? 'karayip' : haritaId === 'endulus' ? 'endulus' : haritaId === 'avustralya' ? 'avustralya' : haritaId === 'misir' ? 'misir' : haritaId === 'japonya' ? 'japonya' : haritaId === 'afrika' ? 'afrika' : haritaId === 'sibirya' ? 'sibirya' : haritaId === 'cin' ? 'cin' : 'map3';
 }

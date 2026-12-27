@@ -93,6 +93,13 @@ const ATLAS_DURAKLAR = [
     hikaye: 'Fırtınadan çıkıp bir bahçeye girdin: ses kesildi, yalnız suya düşen yapraklar var. Pembe bir bulut gibi görünen vadi uzaktan parlar; yaklaşınca yüzlerce kiraz ağacı olduğu anlaşılır.'
   },
   {
+    id: 'afrika', roma: 'XII. Harita', kisa: 'XII', ad: 'Batı Afrika · Baobab Kıyısı', alt: 'Nehir Ağzı Limanı & Altın Pazarı',
+    hazir: true, x: 32.0, y: 78.0,
+    liman: 'Nehir Ağzı Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Toprak kızıl, ağaçlar ihtiyar, uzaktan davul geliyor; burası senden çok önce de zengindi. Yukarıdan bakınca bir ada dev bir ağaca benziyor; dalları gelgitin suyla çizdiği kanallar.'
+  },
+  {
     id: 'sibirya', roma: 'VII. Harita', kisa: 'VII', ad: 'Sibirya · Buz Kapısı Denizi', alt: 'Mamut Kıyısı & Uyuyan Yanardağ',
     hazir: true, x: 68.0, y: 22.0,
     liman: 'Buz Kapısı Limanı', filo: 'Santorini Beyaz Filosu',
@@ -121,6 +128,7 @@ const ATLAS_YAYLAR = [
   ['karayip', 'avustralya', 85.0, 68.0],
   ['map1', 'misir', 47.5, 79.0],
   ['cin', 'japonya', 88.5, 22.0],
+  ['endulus', 'afrika', 15.0, 66.0],
   ['cam', 'sibirya', 71.0, 20.0]
 ];
 

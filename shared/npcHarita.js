@@ -142,6 +142,19 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     ];
   }
 
+  if (haritaId === 'afrika') {
+    // Batı Afrika · Baobab Kıyısı (12 gemi · geçici Santorini Beyaz Filosu, aynı can/hasar/ödül): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`afrika_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[200, -410], [600, -740], [440, 140], [-100, -760]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[-320, -160], [-40, 280], [760, 490], [-680, -670]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[550, 790], [20, 780], [-710, 250]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('afrika_talos', talos, -490, 710, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'sibirya') {
     // Sibirya · Buz Kapısı Denizi (12 gemi · geçici Santorini Beyaz Filosu, aynı can/hasar/ödül): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
     const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;

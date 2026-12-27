@@ -207,6 +207,16 @@ export const JAPONYA_HAVA = {
   isikli: [1.10, 1.075, 1.05], golge: [.86, .88, .905],
   bulut: { esik: [.54, .80], olcek: .0056, ruzgar: [2.4, 1.0] }
 };
+// Batı Afrika · Baobab Kıyısı: Toprak kızıl, ağaçlar ihtiyar, uzaktan davul geliyor; burası senden çok önce de zengindi.
+export const AFRIKA_HAVA = {
+  deniz: { koyu: [22, 66, 72], acik: [34, 86, 90], sig: [112, 142, 104], sisSu: [62, 94, 92], sisHava: [142, 128, 106], vurgu: 0xffd9a6, kostik: .03, parilti: .12, dalga: .66, kirisik: .08 },
+  derinlik: { harita: 'afrika', orta: [56, 108, 98], sig: [110, 138, 102], genislik: 60,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, kopru: 30, baobab: 10, gelgit: 6, altin: 12, kabuk: 6, boyali: 10, civit: 10, alev: 28, kapok: 22, kuleler: 24, baobabkaya: 36, laterit: 36, kumdil: 12, mangrovtop: 12, kapokkok: 36, direkler: 36, baobabkaya2: 36, laterit2: 36, kumdil2: 12, mangrovtop2: 12 }, cukur: [] },
+  gunes: 0xffdcae, gunesGuc: 1.52, gok: 0xe8e6de, zemin: 0x40483e, gokGuc: .86,
+  isikli: [1.11, 1.075, 1.01], golge: [.85, .87, .875],
+  bulut: { esik: [.56, .84], olcek: .0054, ruzgar: [3.0, 1.1] }
+};
 // Sibirya · Buz Kapısı Denizi: Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun.
 export const SIBIRYA_HAVA = {
   deniz: { koyu: [9, 32, 46], acik: [17, 46, 62], sig: [62, 138, 146], sisSu: [34, 62, 78], sisHava: [112, 128, 140], vurgu: 0xffe8c8, kostik: .02, parilti: .13, dalga: .54, kirisik: .06 },

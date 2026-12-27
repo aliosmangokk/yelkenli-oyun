@@ -14,13 +14,14 @@ export const HARITA_GIRIS_SV = {
   avustralya: 1,
   misir: 1,
   japonya: 1,
+  afrika: 1,
   sibirya: 1,
   cin: 1,
   ruh: 1 // bilerek herkese açık, kilit konmaz
 };
 
 export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zorlaAcik = false } = {}) {
-  const id = hedefId === 'map1' || hedefId === 'map2' || hedefId === 'ruh' || hedefId === 'cam' || hedefId === 'baharat' || hedefId === 'karayip' || hedefId === 'endulus' || hedefId === 'avustralya' || hedefId === 'misir' || hedefId === 'japonya' || hedefId === 'sibirya' || hedefId === 'cin' ? hedefId : 'map3';
+  const id = hedefId === 'map1' || hedefId === 'map2' || hedefId === 'ruh' || hedefId === 'cam' || hedefId === 'baharat' || hedefId === 'karayip' || hedefId === 'endulus' || hedefId === 'avustralya' || hedefId === 'misir' || hedefId === 'japonya' || hedefId === 'afrika' || hedefId === 'sibirya' || hedefId === 'cin' ? hedefId : 'map3';
   const sv = Math.max(1, Math.floor(Number(seviye) || 1));
   const gerekSv = HARITA_GIRIS_SV[id] || 1;
   if (zorlaAcik) return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
