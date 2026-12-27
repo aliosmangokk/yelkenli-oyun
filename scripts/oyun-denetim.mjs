@@ -213,6 +213,9 @@ const { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } = await import('../shared/npc
 const { MAP1_GOREV_SABLON } = await import('../shared/map1Gorevler.js');
 const { KUZEY_GOREV_SABLON } = await import('../shared/kuzeyIcerik.js');
 const { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } = await import('../shared/ruhVeSantoriniGorevler.js');
+const { HARITA_GOREVLERI } = await import('../shared/haritaGorevleri.js');
+const { haritaNpcTanimlari: gorevNpcleri } = await import('../shared/npcHarita.js');
+const { aileBul: gorevAilesi } = await import('../shared/aileler.js');
 
 let xpOk = true;
 let oncekiXp = 0;
@@ -264,10 +267,17 @@ const eksikGlb = [...glbUrlSet].filter(u => !varMi(path.join('client/public', u.
 kontrol(eksikGlb.length === 0 && glbUrlSet.size > 0, `Tüm GLB gemi modelleri client/public/modeller3d altında mevcut`, eksikGlb.join(', ') || `${glbUrlSet.size} GLB kontrol edildi`);
 
 // 4 harita görev zinciri bütünlüğü
-const tumGorevler = [...SANTORINI_GOREV_SABLON, ...KUZEY_GOREV_SABLON, ...MAP1_GOREV_SABLON, ...RUH_GOREV_SABLON];
+const tumGorevler = [...SANTORINI_GOREV_SABLON, ...KUZEY_GOREV_SABLON, ...MAP1_GOREV_SABLON, ...RUH_GOREV_SABLON, ...Object.values(HARITA_GOREVLERI).flatMap(h => h.gorevler)];
 const gorevIdler = new Set(tumGorevler.map(g => g.id));
 const gorevOk = gorevIdler.size === tumGorevler.length && tumGorevler.every(g => g.hedef > 0 && (g.altin > 0 || g.xp > 0 || g.inci > 0 || g.ruhKristal > 0));
-kontrol(gorevOk, '4 harita görev zincirleri benzersiz ve pozitif ödüllü', `${tumGorevler.length} görev`);
+kontrol(gorevOk, 'Harita görev zincirleri benzersiz ve pozitif ödüllü', `${tumGorevler.length} görev`);
+// Görevde istenen gemi o haritada gerçekten doğuyor, sancak gemisi istenmiyor
+const olmayan = Object.entries(HARITA_GOREVLERI).flatMap(([hid, h]) => h.gorevler.filter(g => {
+  const gemiler = gorevNpcleri(hid).filter(n => n.aileId === h.aile);
+  const rol = g.tip.slice(5);
+  return rol === 'sancak' || !gemiler.some(n => rol === 'batir' || gorevAilesi(h.aile).kademeler[n.kademe - 1].rol === rol);
+}).map(g => g.id));
+kontrol(!olmayan.length, '12 yeni haritada görevin istediği gemi haritada var', olmayan.join(', '));
 
 // ---------------------------------------------------------------------------
 // BÖLÜM 5: FAZ 4 (V4.4.1) KRİTİK SAVAŞ, HARİTA & ÜÇLÜ-SENKRON KURALLARI

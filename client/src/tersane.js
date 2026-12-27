@@ -8,6 +8,7 @@ import { ticaretVarsayilan, ticaretVeriTemizle } from '../../shared/ticaret.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
+import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
 import { kaptanStat } from '../../shared/kaptanKartlari.js';
 import { kartSistemiVarsayilan, kartSistemiTemizle } from './kaptanKart/oyunBagla.js';
@@ -41,7 +42,8 @@ const yeniGorevler = () => {
     map1Gorevler: zincir(MAP1_GOREV_SABLON),
     kuzeyGorevler: zincir(KUZEY_GOREV_SABLON),
     santoriniGorevler: zincir(SANTORINI_GOREV_SABLON),
-    ruhGorevler: zincir(RUH_GOREV_SABLON, true)
+    ruhGorevler: zincir(RUH_GOREV_SABLON, true),
+    haritaGorevler: Object.fromEntries(Object.entries(HARITA_GOREVLERI).map(([hid, h]) => [hid, zincir(h.gorevler)]))
   };
 };
 
@@ -155,8 +157,16 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         const eskiRuh = new Map((Array.isArray(ham.ruhGorevler) ? ham.ruhGorevler : []).map(g => [g.id, g]));
         p.ruhGorevler = RUH_GOREV_SABLON.map(s => ({ ...s, ilerleme: 0, tamam: false, alindi: false, kabul: true, ...(eskiRuh.get(s.id) || {}) }));
       }
+      // 12 yeni haritanın zincirleri: kayıttaki ilerleme görev kimliğiyle eşleşir, kayıtta olmayan harita sıfırdan başlar
+      const yeniZincirler = yeniGorevler().haritaGorevler;
+      for (const [hid, liste] of Object.entries(yeniZincirler)) {
+        const eski = Array.isArray(ham.haritaGorevler?.[hid]) ? ham.haritaGorevler[hid] : [];
+        for (const g of liste) Object.assign(g, eski.find(x => x?.id === g.id));
+      }
+      p.haritaGorevler = yeniZincirler;
       // Görev tanımı kayıtta da durur: ad, hedef ve ödül şablondan tazelenir; ilerleme ve ödül durumu korunur
-      for (const [liste, sablon] of [[p.map1Gorevler, MAP1_GOREV_SABLON], [p.kuzeyGorevler, KUZEY_GOREV_SABLON], [p.santoriniGorevler, SANTORINI_GOREV_SABLON], [p.ruhGorevler, RUH_GOREV_SABLON]]) {
+      for (const [liste, sablon] of [[p.map1Gorevler, MAP1_GOREV_SABLON], [p.kuzeyGorevler, KUZEY_GOREV_SABLON], [p.santoriniGorevler, SANTORINI_GOREV_SABLON], [p.ruhGorevler, RUH_GOREV_SABLON],
+        ...Object.entries(HARITA_GOREVLERI).map(([hid, h]) => [p.haritaGorevler[hid], h.gorevler])]) {
         for (const g of liste) {
           Object.assign(g, sablon.find(x => x.id === g.id));
           if (g.tamam) {
@@ -535,12 +545,12 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       if (hid === 'map2') return p.kuzeyGorevler || [];
       if (hid === 'map3') return p.santoriniGorevler || [];
       if (hid === 'ruh') return p.ruhGorevler || [];
-      if (hid === 'cam' || hid === 'baharat' || hid === 'karayip' || hid === 'endulus' || hid === 'avustralya' || hid === 'misir' || hid === 'japonya' || hid === 'afrika' || hid === 'sibirya' || hid === 'kanada' || hid === 'muson' || hid === 'cin') return []; // bu haritalarda henüz görev yok
+      if (HARITA_GOREVLERI[hid]) return p.haritaGorevler?.[hid] || [];
       return p.map1Gorevler || [];
     },
     gorevIlerlet(tip, miktar = 1, hid = null) {
       let degisti = false;
-      const gruplar = hid === 'cam' || hid === 'baharat' || hid === 'karayip' || hid === 'endulus' || hid === 'avustralya' || hid === 'misir' || hid === 'japonya' || hid === 'afrika' || hid === 'sibirya' || hid === 'kanada' || hid === 'muson' || hid === 'cin' ? [] : hid === 'map1'
+      const gruplar = HARITA_GOREVLERI[hid] ? [[this.haritaGorevleri(hid), YENI_GOREV, '#ffd874']] : hid === 'map1'
         ? [[p.map1Gorevler || [], YENI_GOREV, '#ffe08a']]
         : hid === 'map2'
           ? [[p.kuzeyGorevler || [], YENI_GOREV, '#8ef5d4']]
@@ -586,7 +596,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       const g = (p.map1Gorevler || []).find(x => x.id === id)
         || (p.kuzeyGorevler || []).find(x => x.id === id)
         || (p.santoriniGorevler || []).find(x => x.id === id)
-        || (p.ruhGorevler || []).find(x => x.id === id);
+        || (p.ruhGorevler || []).find(x => x.id === id)
+        || Object.values(p.haritaGorevler || {}).flat().find(x => x.id === id);
       if (!g || !g.tamam || g.alindi) return false;
       gorevOdulVer(g);
       kaydet();

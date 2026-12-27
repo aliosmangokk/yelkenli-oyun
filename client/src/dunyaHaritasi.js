@@ -4,6 +4,7 @@ import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
+import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
 import { tsiSaatBilgi, sureBicimle } from '../../shared/kuzeyIcerik.js';
 import { paraMetinHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
@@ -283,6 +284,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     }).join('');
     // Bulunulan haritanın görevleri en üstte, diğerleri durak sırasıyla
     const gorevBloklar = [
+      ...(HARITA_GOREVLERI[aktifId] ? [[aktifId, `⚓ ${HARITALAR[aktifId].ad.toLocaleUpperCase('tr-TR')} GÖREVLERİ`, profil.haritaGorevleri(aktifId), 'Görevler menüsünden']] : []),
       ['map3', '☀️ ADALAR DENİZİ · SANTORİNİ GÖREVLERİ (1. DURAK · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
       ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (2. DURAK · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
       ['map1', '🌧️ UNUTULMUŞLARIN ADASI GÖREVLERİ (3. DURAK · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],

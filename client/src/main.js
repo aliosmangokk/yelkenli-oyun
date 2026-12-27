@@ -76,6 +76,7 @@ import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
+import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
 import { gorevSirasiKur } from './gorevSirasi.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
@@ -488,6 +489,14 @@ const profil = profilKur({
     return kartta;
   }
 });
+// 12 yeni haritada batan gemi: yalnız haritanın kendi filosu göreve sayılır (kervanlar sayılmaz)
+function filoGemisiSay({ aileId, kademe }) {
+  if (aileId !== HARITA_GOREVLERI[aktifHaritaId].aile) return;
+  const rol = aileBul(aileId)?.kademeler[(Number(kademe) || 1) - 1]?.rol;
+  profil.gorevIlerlet('filo_batir', 1, aktifHaritaId);
+  if (rol) profil.gorevIlerlet(`filo_${rol}`, 1, aktifHaritaId);
+  dunyaAtlas?.yenile?.();
+}
 oyuncu.barutAktif = !!(profil.veri.barutAktif && (profil.veri.cephane?.barut || 0) > 0);
 
 function etkinBarutAktifMi() {
@@ -2199,7 +2208,9 @@ const agOlaylar = {
       profil.gorevIlerlet('kuzey_batir', 1, 'map2');
       if ((Number(m.kademe) || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
       dunyaAtlas?.yenile?.();
-    } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'kanada' && aktifHaritaId !== 'muson' && aktifHaritaId !== 'cin') {
+    } else if (HARITA_GOREVLERI[aktifHaritaId]) {
+      filoGemisiSay(m);
+    } else {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
       if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
       if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
@@ -5780,7 +5791,9 @@ function batti(d, kritikSon = false) {
     profil.gorevIlerlet('kuzey_batir', 1, 'map2');
     if ((d.kademe || 0) >= 2) profil.gorevIlerlet('kuzey_muhafiz', 1, 'map2');
     dunyaAtlas?.yenile?.();
-  } else if (aktifHaritaId !== 'cam' && aktifHaritaId !== 'baharat' && aktifHaritaId !== 'karayip' && aktifHaritaId !== 'endulus' && aktifHaritaId !== 'avustralya' && aktifHaritaId !== 'misir' && aktifHaritaId !== 'japonya' && aktifHaritaId !== 'afrika' && aktifHaritaId !== 'sibirya' && aktifHaritaId !== 'kanada' && aktifHaritaId !== 'muson' && aktifHaritaId !== 'cin') {
+  } else if (HARITA_GOREVLERI[aktifHaritaId]) {
+    filoGemisiSay(d);
+  } else {
     profil.gorevIlerlet('map1_batir', 1, 'map1');
     if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
     if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');

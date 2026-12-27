@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
+import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
 import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
 
 export const VERICI_BY_HARITA = {
@@ -147,6 +148,9 @@ export const MUHUR_MAP1 = `<svg class="gv-muhur" viewBox="0 0 78 78"><path d="M3
 const KRISTAL_MAP2 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#c9f4ff" stroke="#8ee4ff" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#f5d88e"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
 const KRISTAL_MAP1 = `<svg class="gv-kristal" viewBox="0 0 230 230"><g fill="#ffe29a" stroke="#52e5a8" stroke-width="1"><path d="M115 0 l6 16 l-6 6 l-6 -6Z"/><path d="M115 230 l6 -16 l-6 -6 l-6 6Z"/><path d="M0 115 l16 6 l6 -6 l-6 -6Z"/><path d="M230 115 l-16 6 l-6 -6 l6 -6Z"/></g><g fill="#52e5a8"><circle cx="33" cy="33" r="5"/><circle cx="197" cy="33" r="5"/><circle cx="33" cy="197" r="5"/><circle cx="197" cy="197" r="5"/></g></svg>`;
 
+// Takip kartının yuvarlağı: görev vericisi olmayan haritada portre yerine mühür durur
+const kartResmi = hid => VERICI_BY_HARITA[hid] ? portreHTML(hid, '58 62 124 124') : MUHUR_MAP1;
+
 const sayi = n => Number(n || 0).toLocaleString('tr-TR');
 
 export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelAcikMi, bildir, ses, onOdul, onMuhur }) {
@@ -215,7 +219,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
   let kutlama = null, bekleyenKutlama = null;
   function kutla(g) {
     const hid = aktifHaritaAl(), liste = gorevler(hid), sira = liste.indexOf(g);
-    if (!VERICI_BY_HARITA[hid] || sira < 0) return false;
+    if (!(VERICI_BY_HARITA[hid] || HARITA_GOREVLERI[hid]) || sira < 0) return false;
     if (acik) { bekleyenKutlama = g; return true; } // emir penceresi açıkken kart görünmez: kapanınca oynar
     kutlama?.();
     const anim = [], zaman = [], gecici = [];
@@ -231,7 +235,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     if (sonTakipHarita !== hid) {
       sonTakipHarita = hid;
       takip.classList.toggle('gv-map1', hid === 'map1');
-      gtPortre.innerHTML = portreHTML(hid, '58 62 124 124');
+      gtPortre.innerHTML = kartResmi(hid);
     }
     gtSira.textContent = `Görev ${sira + 1} / ${liste.length}`;
     gtSay.textContent = `${g.hedef} / ${g.hedef}`;
@@ -284,13 +288,13 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     if (kutlama) return;
     const hid = aktifHaritaAl();
     const gv = VERICI_BY_HARITA[hid];
-    const a = gv ? profil.aktifGorev(hid) : null;
+    const a = gv || HARITA_GOREVLERI[hid] ? profil.aktifGorev(hid) : null;
     const g = a && a.kabul ? a : null;
     if (!g) { if (tkG) { tkG = null; takip.classList.remove('acik'); } return; }
     if (sonTakipHarita !== hid) {
       sonTakipHarita = hid;
       takip.classList.toggle('gv-map1', hid === 'map1');
-      gtPortre.innerHTML = portreHTML(hid, '58 62 124 124');
+      gtPortre.innerHTML = kartResmi(hid);
     }
     const liste = gorevler(hid);
     const il = Math.min(g.hedef, g.ilerleme || 0), tamam = !!g.tamam;
@@ -307,7 +311,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
       if (yeni) takip.classList.add('acik');
       if (ilerledi) takip.animate([{ filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], { duration: 600, easing: 'ease-out' });
     }
-    if (tamam) { // ödül için dönüş mesafesi, 10 m adımlı
+    if (tamam && gv) { // ödül için dönüş mesafesi, 10 m adımlı
       const o = oyuncuAl();
       const m = Math.round(Math.hypot(o.x - gv.konum.x, o.z - gv.konum.z) / 10) * 10;
       if (m !== tkMesafe) {
