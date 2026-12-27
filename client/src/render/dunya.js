@@ -795,7 +795,7 @@ void main(){
       }
       // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
-      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1' || abisGor < 0.72;
+      const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'kanada' || aktifHaritaId === 'muson' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1' || abisGor < 0.72;
       bulutInst.visible = golgeInst.visible = !sadeMi && !deniz.bulutGolgeli?.();
       fenerInst.visible = !sadeMi;
       martiInst.visible = !sadeMi;

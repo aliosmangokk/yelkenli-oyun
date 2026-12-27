@@ -227,6 +227,26 @@ export const SIBIRYA_HAVA = {
   isikli: [1.12, 1.08, 1.04], golge: [.83, .87, .915],
   bulut: { esik: [.58, .84], olcek: .0050, ruzgar: [2.6, .9] }
 };
+// Kanada · Akçaağaç Kıyısı: Soğuk temiz hava, yaprak hışırtısı ve uzakta bir sobanın dumanı: uzun yoldan eve dönmek gibi.
+export const KANADA_HAVA = {
+  deniz: { koyu: [12, 42, 62], acik: [20, 58, 78], sig: [84, 120, 104], sisSu: [38, 68, 86], sisHava: [112, 128, 142], vurgu: 0xffe6c4, kostik: .03, parilti: .11, dalga: .68, kirisik: .08 },
+  derinlik: { harita: 'kanada', orta: [34, 82, 92], sig: [80, 116, 100], genislik: 40,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, akca: 20, kopru: 30, ayna: 30, sedir: 20, kunduz: 10, balikci: 26, kale: 20, kizilcik: 10, saksi: 28, tomruk: 14, fener: 30, saksikaya: 36, granitkubbe: 36, akcakaya: 36, ladinkaya: 36, tomrukkaya: 36, balikkafes: 36, saksikaya2: 36, granitkubbe2: 36, akcakaya2: 36, ladinkaya2: 36 }, cukur: [] },
+  gunes: 0xffe8c6, gunesGuc: 1.52, gok: 0xe0e8f0, zemin: 0x2e4049, gokGuc: .86,
+  isikli: [1.12, 1.08, 1.04], golge: [.83, .865, .905],
+  bulut: { esik: [.52, .78], olcek: .0058, ruzgar: [4.0, 1.5] }
+};
+// Muson Adaları: Hava ıslak ve çiçek kokuyor; yağmur az önce dindi, her kayadan ince bir su iniyor.
+export const MUSON_HAVA = {
+  deniz: { koyu: [18, 78, 80], acik: [28, 98, 98], sig: [70, 162, 146], sisSu: [44, 100, 98], sisHava: [116, 146, 138], vurgu: 0xfff0d2, kostik: .05, parilti: .10, dalga: .62, kirisik: .08 },
+  derinlik: { harita: 'muson', orta: [40, 122, 116], sig: [72, 158, 142], genislik: 54,
+    // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
+    dik: { liman: 30, kokkopru: 30, teras: 10, gol: 30, kokev: 24, boynuz: 10, yesilkaya: 32, cicek: 22, gocebe: 6, pinisi: 10, muskat: 10, porselen: 6, yesiltop: 36, ikizyesil: 36, palmkum: 12, mercantop: 14, kokagac: 36, bambuiskele: 36, yesiltop2: 36, ikizyesil2: 36, palmkum2: 12, mercantop2: 14 }, cukur: [] },
+  gunes: 0xfff1d8, gunesGuc: 1.48, gok: 0xe2ece8, zemin: 0x2c4e48, gokGuc: .90,
+  isikli: [1.10, 1.09, 1.03], golge: [.83, .87, .87],
+  bulut: { esik: [.46, .74], olcek: .0058, ruzgar: [4.4, 1.6] }
+};
 // Penglai Adaları · yağmur sonrası bahar sabahı: yeşim deniz (ilk önizlemeden ölçüldü), yumuşak ışık, kulelerin arasında gezen sis
 export const CIN_HAVA = {
   deniz: { koyu: [30, 90, 77], acik: [43, 111, 96], sig: [62, 148, 122], sisSu: [54, 114, 101], sisHava: [128, 160, 150], vurgu: 0xfff0d8, kostik: .05, parilti: .08, dalga: .7, kirisik: .07 },

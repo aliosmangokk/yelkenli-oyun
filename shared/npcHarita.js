@@ -168,6 +168,32 @@ export function haritaNpcTanimlari(haritaId = 'map3') {
     ];
   }
 
+  if (haritaId === 'kanada') {
+    // Kanada · Akçaağaç Kıyısı (12 gemi · geçici Santorini Beyaz Filosu, aynı can/hasar/ödül): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`kanada_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[410, -790], [780, -800], [370, 170], [760, 100]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[-310, -200], [-130, 200], [600, 480], [110, 510]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[-740, -620], [-560, 220], [-740, -180]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('kanada_talos', talos, -630, 620, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
+  if (haritaId === 'muson') {
+    // Muson Adaları (12 gemi · geçici Santorini Beyaz Filosu, aynı can/hasar/ödül): 4 Gözcü + 4 Fırkateyn + 3 Kalyon + 1 Talos.
+    const [gozcu, firkateyn, kalyon, talos] = SANTORINI_FILO_AILE.kademeler;
+    const gemi = (...a) => aileGemisi('santorini_filo', ...a);
+    const dizi = (ad, kd, yerler, r, ek) => yerler.map(([x, z], j) => gemi(`muson_${ad}_${j}`, kd, x, z, r, ek));
+    return [
+      ...dizi('gozcu', gozcu, [[-790, -80], [-250, -260], [-390, -600], [-790, -600]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.88 }),
+      ...dizi('firkateyn', firkateyn, [[-230, 180], [-680, 330], [40, -100], [-260, 640]], 110, { savunmaModu: true, agresifGorus: 160, hizCarpani: 0.9 }),
+      ...dizi('kalyon', kalyon, [[430, 30], [470, -570], [190, 660]], 100, { agresifGorus: 118, hizCarpani: 0.92 }),
+      gemi('muson_talos', talos, 540, 660, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 })
+    ];
+  }
+
   if (haritaId === 'cin') {
     // Penglai Adaları · Yeşim Nöbet Donanması (12 gemi): 2 üçlü hat (Jiao Cunku), 3 Bixi Kulesi, 2 Kunpeng, 1 Deniz Turnası.
     // Üçlü hat tek sıra gezer; önderin davulundan 1,5 sn sonra üçü aynı anda ateş eder.

@@ -105,6 +105,20 @@ const ATLAS_DURAKLAR = [
     liman: 'Buz Kapısı Limanı', filo: 'Santorini Beyaz Filosu',
     boss: '—',
     hikaye: 'Saatlerdir kimse yok. Sonra karanlık suyun ucunda tek bir pencere ışığı görüyorsun. Eriyen kıyıdan dev dişler çıkıyor; daha içeride ormanın ortasında kusursuz yuvarlak, kapkara bir çukur var.'
+  },
+  {
+    id: 'kanada', roma: 'X. Harita', kisa: 'X', ad: 'Kanada · Akçaağaç Kıyısı', alt: 'Çağlayan Limanı & Kızıl Orman',
+    hazir: true, x: 14.0, y: 22.0,
+    liman: 'Çağlayan Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Soğuk temiz hava, yaprak hışırtısı ve uzakta bir sobanın dumanı: uzun yoldan eve dönmek gibi. Orman kıpkızıl yanıyor; ama tepelerin en üstüne gece ilk kar düşmüş.'
+  },
+  {
+    id: 'muson', roma: 'XIV. Harita', kisa: 'XIV', ad: 'Muson Adaları', alt: 'Yüzen Pazar & Yaşayan Köprü',
+    hazir: true, x: 68.0, y: 78.0,
+    liman: 'Yüzen Pazar Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Hava ıslak ve çiçek kokuyor; yağmur az önce dindi, her kayadan ince bir su iniyor. İki kayanın arasında bir köprü var; ama kimse yapmamış, ağaç kökleri kendi örmüş.'
   }
 ];
 
@@ -129,7 +143,9 @@ const ATLAS_YAYLAR = [
   ['map1', 'misir', 47.5, 79.0],
   ['cin', 'japonya', 88.5, 22.0],
   ['endulus', 'afrika', 15.0, 66.0],
-  ['cam', 'sibirya', 71.0, 20.0]
+  ['cam', 'sibirya', 71.0, 20.0],
+  ['map2', 'kanada', 22.0, 22.0],
+  ['misir', 'muson', 59.0, 81.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
