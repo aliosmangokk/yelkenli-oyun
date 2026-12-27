@@ -102,6 +102,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
       bg.addColorStop(0, '#14394c'); bg.addColorStop(.7, '#0d2837'); bg.addColorStop(1, '#061620');
     } else if (aktifHaritaId === 'kanada') {
       bg.addColorStop(0, '#1b485b'); bg.addColorStop(.7, '#143a49'); bg.addColorStop(1, '#081d26');
+    } else if (aktifHaritaId === 'muson') {
+      bg.addColorStop(0, '#1d6262'); bg.addColorStop(.7, '#144c4d'); bg.addColorStop(1, '#0a2b2c');
     } else if (aktifHaritaId === 'cin') {
       bg.addColorStop(0, '#2b5f55'); bg.addColorStop(.7, '#1f4a43'); bg.addColorStop(1, '#11302c');
     } else if (aktifHaritaId === 'map1') {

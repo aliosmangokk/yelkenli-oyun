@@ -112,6 +112,13 @@ const ATLAS_DURAKLAR = [
     liman: 'Çağlayan Limanı', filo: 'Santorini Beyaz Filosu',
     boss: '—',
     hikaye: 'Soğuk temiz hava, yaprak hışırtısı ve uzakta bir sobanın dumanı: uzun yoldan eve dönmek gibi. Orman kıpkızıl yanıyor; ama tepelerin en üstüne gece ilk kar düşmüş.'
+  },
+  {
+    id: 'muson', roma: 'XIV. Harita', kisa: 'XIV', ad: 'Muson Adaları', alt: 'Yüzen Pazar & Yaşayan Köprü',
+    hazir: true, x: 68.0, y: 78.0,
+    liman: 'Yüzen Pazar Limanı', filo: 'Santorini Beyaz Filosu',
+    boss: '—',
+    hikaye: 'Hava ıslak ve çiçek kokuyor; yağmur az önce dindi, her kayadan ince bir su iniyor. İki kayanın arasında bir köprü var; ama kimse yapmamış, ağaç kökleri kendi örmüş.'
   }
 ];
 
@@ -137,7 +144,8 @@ const ATLAS_YAYLAR = [
   ['cin', 'japonya', 88.5, 22.0],
   ['endulus', 'afrika', 15.0, 66.0],
   ['cam', 'sibirya', 71.0, 20.0],
-  ['map2', 'kanada', 22.0, 22.0]
+  ['map2', 'kanada', 22.0, 22.0],
+  ['misir', 'muson', 59.0, 81.0]
 ];
 
 export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onKuzeyGorevAl, onTestOlay }) {
