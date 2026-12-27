@@ -27,18 +27,18 @@ const kat = (t, boy, ust, alt, derin, r = .17) => ({ t, boy, ust, alt, derin, r,
 const RENK = { govde: '#4d4136', karina: '#1a1c1b', guverte: '#675b4c', kusak: 0x2b2621, demir: 0x8d9c98, ic: 0x443a30, kapak: 0x4c4237, basamak: 0x6d6151, direk: 0x54493d, altin: 0x8b9a94, halka: 0x9fb3aa, cati: '#2b4743' };
 const CAM_YESILI = '#2c4a45';
 // Ortak hat: savaş gemisi yandan okunur. Kıçta basamaklı yüksek kasara, alçak orta güverte, yükselen baş, öne uzanan gaga.
-// Boy/en 3,5 dolayında kalır. Hat keskindir (ilkUcGemi `keskin`): düz borda, köşeli karina, düz kıç aynası; kayık gibi kavis yok
-const HAT = { keskin: true, kicDar: .15, kicKavis: .40, kicYatik: .15, tasma: .8, devrik: .13, basTop: 0, gulle: [], nervur: [] };
+// Hat keskindir (ilkUcGemi `keskin`), nizam Paladin'inki: yanlar paralel, orta genişlemez, güverte ve kuşaklar düz, kıç yukarı ve suya doğru yumuşakça incelir
+const HAT = { keskin: true, kicDar: .13, kicKavis: .40, kicYatik: .27, tasma: .95, devrik: .20, basTop: 0, gulle: [], nervur: [] };
 // Ailenin verdiği eğimler keskin hatta oranlanır: güverte hattı düzleşir, pruva dikleşir; aileler arası fark korunur
-const EGIM = { basKalkis: .70, kicKalkis: .45, pruvaYatik: .66 }, duzle = o => ({ ...o, ...Object.fromEntries(Object.entries(EGIM).map(([k, c]) => [k, o[k] * c])) });
+const EGIM = { basKalkis: .42, kicKalkis: .12, pruvaYatik: .50, en: .75 }, duzle = o => ({ ...o, ...Object.fromEntries(Object.entries(EGIM).map(([k, c]) => [k, o[k] * c])) });
 const boyali = (o, kusak) => ({ ...RENK, ...o, bantlar: [{ a: .86, b: 1.9, renk: kusak, duz: true }, ...(o.alt ? [{ a: .24, b: .36, renk: o.alt }] : [])] });
 // Üç gövde sınıfı aynı hattı paylaşır; harita ruhu renkten, yelken biçiminden ve gövde ekinden gelir
 const DIREK = .93; // gövde kısaldı: direk de onunla alçalır, yelken boyu korunur
-const sinif = (temel, o, gaga) => ({ ...duzle({ ...temel, ...o }), top: { ...temel.top, ...o.top }, arma: undefined, ekGovde: h => { if (o.gaga !== 0) EK.gaga(o.gaga || gaga, o.gagaKalk)(h); o.ekGovde?.(h); } });
-const INCE = o => sinif({ ...ILK_UC.korvet, ...HAT, dokuOlcek: .5, xk: -7.9, xb: 8.7, en: 2.45, yuk: 2.6, basKalkis: 1.6, kicKalkis: 1.5, pruvaYatik: 3.7, dolgun: .56, kasara: { s: .34, h: 1.9 }, basKasara: { s: .80, h: .6 },
+const sinif = (temel, o, gaga) => ({ ...duzle({ ...temel, ...o }), top: { ...temel.top, ...o.top, cik: -.34 }, arma: undefined, ekGovde: h => { if (o.gaga !== 0) EK.gaga(o.gaga || gaga, o.gagaKalk)(h); o.ekGovde?.(h); } });
+const INCE = o => sinif({ ...ILK_UC.korvet, ...HAT, dokuOlcek: .5, xk: -7.9, xb: 8.7, en: 2.58, yuk: 2.6, basKalkis: 1.6, kicKalkis: 1.5, pruvaYatik: 3.7, dolgun: .62, kasara: { s: .34, h: 1.9 }, basKasara: { s: .80, h: .6 },
   renk: boyali({}, CAM_YESILI), top: { ...ILK_UC.korvet.top, x0: -1.7, x1: 2.1, olcek: .84, kundak: false }, kusaklar: [{ f: .86, h: .2, d: .15 }, { f: .24, h: .16, d: .1 }], pencere: [{ n: 3, ara: .82, y: 1.25, h: .72, w: .5 }],
   izgara: [[-.6, 1.3, 1.3], [3.0, 1.2, 1.1]], irgat: 4.9, yukler: [], fener: [-.5, .5], kamara: { x0: -5.6, x1: -3.8, en: .9, duvar: .45, kaburga: 2 }, dumen: .24, kicIc: { sade: true } }, o, 4.0);
-const AGIR = o => sinif({ ...ILK_UC.kalyon, ...HAT, dokuOlcek: .5, xk: -8.9, xb: 9.5, en: 3.0, yuk: 3.2, basKalkis: 1.7, kicKalkis: 1.6, pruvaYatik: 4.2, dolgun: .58, kosk: {}, kasara: { s: .38, h: 1.8, ust: { s: .19, h: 1.7 } }, basKasara: { s: .79, h: .95 }, pencere: [{ n: 4, ara: .84, y: 1.3, h: .8, w: .52 }, { n: 4, ara: .84, y: 2.95, h: .8, w: .52 }],
+const AGIR = o => sinif({ ...ILK_UC.kalyon, ...HAT, dokuOlcek: .5, xk: -8.9, xb: 9.5, en: 3.0, yuk: 3.2, basKalkis: 1.7, kicKalkis: 1.6, pruvaYatik: 4.2, dolgun: .63, kosk: {}, kasara: { s: .38, h: 1.8, ust: { s: .19, h: 1.7 } }, basKasara: { s: .79, h: .95 }, pencere: [{ n: 4, ara: .84, y: 1.3, h: .8, w: .52 }, { n: 4, ara: .84, y: 2.95, h: .8, w: .52 }],
   renk: boyali({ lombarDemir: true }, CAM_YESILI), top: { ...ILK_UC.kalyon.top, x0: -2.4, x1: 2.9, olcek: .94 }, izgara: [[.5, 1.5, 1.5], [3.0, 1.3, 1.4]], irgat: 4.7, kamara: { x0: -4.8, x1: -3.0, en: 1.15, duvar: .6, kaburga: 3 }, dumen: .23, kicIc: { kaporta: [], yanPencere: [.25, .32] } }, o, 4.2);
 const SANCAK = o => AGIR({ xk: -9.3, xb: 9.9, en: 3.2, yuk: 3.4, basKalkis: 1.9, kicKalkis: 1.8, kasara: { s: .38, h: 2.0, ust: { s: .20, h: 2.0 } }, basKasara: { s: .79, h: 1.15 }, fener: [-.72, 0, .72], gaga: 4.5, kamara: { x0: -5.0, x1: -3.0, en: 1.2, duvar: .64, kaburga: 3 }, ...o, top: { n: 4, x0: -2.9, x1: 3.7, olcek: .92, ...o.top } });
 
@@ -87,7 +87,7 @@ const armaEk = p => (arma, olcu) => {
 // ---- Aileye özel gövde parçaları: hepsi gövdenin ortak ağına karışır, ek çizim açmaz ----
 const EK = {
   // İkinci top sırası: alt sıranın aralarına denk gelir
-  ustTop: (n = 4, x0 = -2.6, x1 = 3.4, f = .74, olcek = .74) => h => { for (let i = 0; i < n; i++) { const x = h.R(x0, x1, i / (n - 1)), y = h.topY(x, f), q = h.nokta(h.sBul(x, y), y); h.lombar(x, y, .74 * olcek); h.cift(z => { const don = z > 0 ? 0 : Math.PI, b = h.parca('namlu'); b.position.set(q.x, q.y, z * (q.z - .08)); b.rotation.y = don; b.scale.setScalar(olcek); }); } },
+  ustTop: (n = 4, x0 = -2.6, x1 = 3.4, f = .74, olcek = .74) => h => { for (let i = 0; i < n; i++) { const x = h.R(x0, x1, i / (n - 1)), y = h.topY(x, f), q = h.nokta(h.sBul(x, y), y); h.lombar(x, y, .74 * olcek); h.cift(z => { const don = z > 0 ? 0 : Math.PI, b = h.parca('namlu'); b.position.set(q.x, q.y, z * (q.z - .30)); b.rotation.y = don; b.scale.setScalar(olcek); }); } },
   // Gagalı baş: bodoslamadan öne süzülen oyma diz, ucunda sarmal; iki yanda gövdeye oturan baş kemerleri
   gaga: (boyu = 4, kalk = 1.0) => h => { const y0 = h.kup(.995), xa = h.xb(y0 * .55), ya = y0 * .30, yb = y0 * .86, uc = h.V(h.xb(y0) + boyu, y0 + kalk, 0), N = 12, P = [], I = [];
     const eg = (a, b, t, c) => h.V(h.R(a.x, b.x, t), h.R(a.y, b.y, t) - c * Math.sin(Math.PI * t), 0), alt = t => eg(h.V(xa - .1, ya, 0), uc, t, -.02 * boyu + .34 * boyu * (1 - t) * .5), ust = t => eg(h.V(h.xb(yb) - .1, yb, 0), h.V(uc.x, uc.y + .34, 0), t, .22 * boyu);

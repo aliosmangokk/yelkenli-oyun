@@ -23,7 +23,7 @@ const o = sahneKur(kap, { genislik: () => kap.clientWidth, yukseklik: () => kap.
 deniz.gorunurAyarla(true); if (deniz.arkaplan) o.S.background = deniz.arkaplan;
 const kok = new THREE.Group(); o.S.add(kok); const depo = {};
 const YER = { ...Object.fromEntries(TIPLER.map(t => [t, [[t, 0, 0]]])), hepsi: TIPLER.map((t, i) => [t, (i - (TIPLER.length - 1) / 2) * 34, 0]), eski: [['hati', -26, 0], ['stav', 4, 0], ['eski1', 34, 0], ['firkateyn', 64, 0]] };
-const BIZIM = ['elit_gemi', 'elit_gemi_v2', 'kraliyet_kalyonu'], SIRA = [...TIPLER, ...BIZIM]; YER.kiyas = SIRA.map((t, i) => [t, (i % 4 - 1.5) * 56, (i < 4 ? -1 : 1) * 34]);
+const BIZIM = ['elit_gemi', 'elit_gemi_v2', 'kraliyet_kalyonu'], SIRA = [...TIPLER, ...BIZIM]; BIZIM.forEach(t => { YER[t] = [[t, 0, 0]]; }); YER.kiyas = SIRA.map((t, i) => [t, (i % 4 - 1.5) * 56, (i < 4 ? -1 : 1) * 34]);
 const DON = { hati: .12, skoll: -.06 };
 function yap(ad) {
   if (AILE_GEMILERI[ad]) { const g = aileGemiYap(ad); g.scale.setScalar(AILE_GEMILERI[ad].olcek); return g; }
@@ -34,7 +34,7 @@ function yap(ad) {
 function al() { if (!depo[durum.gemi]) { const g = depo[durum.gemi] = new THREE.Group(); for (const [ad, x, z] of YER[durum.gemi]) { const m = yap(ad); m.position.set(x, 0, z); m.userData.don = DON[ad] || 0; g.add(m); } kok.add(g); } for (const [k, g] of Object.entries(depo)) g.visible = k === durum.gemi; return depo[durum.gemi]; }
 const say = g => { let u = 0, c = 0; g.traverse(m => { if (m.isMesh) { u += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; c++; } }); return [Math.round(u), c]; };
 let az, eg, gorus; const hedef = V(0, 0, 0);
-function kameraSec() { const [, d, y, g] = ACI[durum.aci], n = d.clone().normalize(); az = Math.atan2(n.x, n.z); eg = Math.asin(n.y); gorus = g * ((durum.gemi === 'hepsi' ? .45 + TIPLER.length * .36 : durum.gemi === 'kiyas' ? 2.9 : durum.gemi === 'eski' ? 2.3 : Math.max(1, .72 * AILE_GEMILERI[durum.gemi].boy ** 1.6))); hedef.set(durum.gemi === 'eski' ? 19 : 0, y, 0); }
+function kameraSec() { const [, d, y, g] = ACI[durum.aci], n = d.clone().normalize(); az = Math.atan2(n.x, n.z); eg = Math.asin(n.y); gorus = g * ((durum.gemi === 'hepsi' ? .45 + TIPLER.length * .36 : durum.gemi === 'kiyas' ? 2.9 : durum.gemi === 'eski' ? 2.3 : Math.max(1, .72 * (AILE_GEMILERI[durum.gemi]?.boy ?? 1) ** 1.6))); hedef.set(durum.gemi === 'eski' ? 19 : 0, y, 0); }
 let tut = null;
 kap.addEventListener('pointerdown', e => { tut = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { tut = null; });
 addEventListener('pointermove', e => { if (!tut) return; az -= (e.clientX - tut[0]) * .0075; eg = Math.max(.02, Math.min(1.55, eg + (e.clientY - tut[1]) * .006)); tut = [e.clientX, e.clientY]; });
@@ -53,10 +53,10 @@ document.title = AD; el('ad').textContent = AD; el('aile').replaceChildren(...Ob
 kameraSec(); ui(); requestAnimationFrame(function f(t) { if (!window.anDur) kare(t / 1000); requestAnimationFrame(f); });
 window.sec = (gemi, aci, don = -.55) => { durum.don = don; durum.gemi = gemi; durum.aci = aci; kameraSec(); ui(); kare(2); }; window.olc = { say, al, o, kare };
 // Gövde incelemesi: yelkenler gizli, açılar yakın. acilar: [yatay, dikey] derece
-window.govde = (gemiler = TIPLER, acilar = [[90, 6], [-60, 28], [200, 30], [270, 14], [35, 40], [90, 89]], yelkenli = false, en = 22, y = 4) => {
+window.govde = (gemiler = TIPLER, acilar = [[90, 6], [-60, 28], [200, 30], [270, 14], [35, 40], [90, 89]], yelkenli = false, en = 22, y = 4, x = 0) => {
   const w0 = innerWidth * 1.6 | 0, h0 = innerHeight * 1.6 | 0; window.anDur = true; let k = el('foy'); if (!k) { k = document.createElement('canvas'); k.id = 'foy'; k.style.cssText = 'position:fixed;inset:0;z-index:9;width:100vw;height:100vh'; document.body.append(k); }
   k.width = w0; k.height = h0; const g = k.getContext('2d'), w = w0 / acilar.length, h = h0 / gemiler.length;
-  gemiler.forEach((t, j) => acilar.forEach(([a, e], i) => { window.sec(t, 'yan', 0); const m = al(); m.traverse(q => { if (q.userData.rol === 'yelken' || q.userData.kumas) q.visible = yelkenli; }); az = (a - 90) * Math.PI / 180; eg = Math.min(1.55, e * Math.PI / 180); gorus = en * AILE_GEMILERI[t].boy; hedef.set(0, y, 0); kare(2);
+  gemiler.forEach((t, j) => acilar.forEach(([a, e], i) => { window.sec(t, 'yan', 0); const m = al(); m.traverse(q => { if (q.userData.rol === 'yelken' || q.userData.kumas) q.visible = yelkenli; }); az = (a - 90) * Math.PI / 180; eg = Math.min(1.55, e * Math.PI / 180); gorus = en * (AILE_GEMILERI[t]?.boy ?? 1); hedef.set(x * (AILE_GEMILERI[t]?.boy ?? 1), y, 0); kare(2);
     m.traverse(q => { q.visible = true; }); const c = o.R.domElement, oran = Math.min(c.width / w, c.height / h), sw = w * oran, sh = h * oran; g.drawImage(c, (c.width - sw) / 2, (c.height - sh) / 2, sw, sh, i * w, j * h, w - 3, h - 3); if (!i) { g.fillStyle = '#fff'; g.font = '20px system-ui'; g.fillText(`${LISTE[t]} · ${say(m)}`, 10, j * h + 24); } }));
 };
 // Kontrol tablosu: seçilen gemiler × açılar tek resimde
