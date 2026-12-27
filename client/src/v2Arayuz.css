@@ -4671,48 +4671,53 @@ body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3
 .gs-aktif .oy-yazi small{color:#f0d596}
 #gorev-sirasi .gs-aktif .gs-odul:has(.odul-yelken) ~ .gs-kabul{margin-top:18px}
 
-/* ---- Üst menü çerçevesi: Flow boyaması (incili taç). Gövde uçlarıyla esner, taç Market'in altında durur ---- */
+/* ---- Üst menü çerçevesi: Flow boyaması (incili taç). Uçlar sade yuvarlak pirinç ---- */
 #ust-menu {
   top: calc(6px + var(--hud-ust-safe));
   display: flex;
   align-items: center;
   gap: 2px;
-  height: 52px;
+  height: 58px;
   box-sizing: border-box;
   padding: 0 2px;
   border-style: solid;
-  border-width: 7px 20px;
+  border-width: 7px;
   border-color: transparent;
-  border-image: url(./assets/hud/ustbar.webp) 60 180 fill / 24px 46px / 0 8px stretch;
-}
-#ust-menu::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 32px;
-  width: 222px;
-  height: 37px;
-  transform: translateX(-50%);
-  background: url(./assets/hud/ust_tac.webp) center / 100% 100% no-repeat;
-  pointer-events: none;
+  border-image: url(./assets/hud/ustbar.webp) 30 fill / 12px stretch;
 }
 #ust-menu .um-yan { position: static; align-items: center; }
-#ust-menu .um-yan .um-btn { height: 34px; border-radius: 5px; box-shadow: none; }
+/* Eşit bölmeler: ikon üstte, yazı altta; iki yanda üçer bölme, Market ortada */
+#ust-menu { --um-bolme: 100px; }
+#ust-menu .um-btn {
+  width: var(--um-bolme);
+  height: 44px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  font-size: 11px;
+  letter-spacing: 0;
+  border-radius: 5px;
+  box-shadow: none;
+}
+#ust-menu #um-aranan { width: 40px; padding: 0; }
+#ust-menu .um-btn svg { width: 23px; height: 23px; padding: 2px; }
+#ust-menu #um-aranan svg { width: 34px; height: 34px; }
 #ust-menu #market-ust-btn {
-  width: calc(var(--um-gen) + 22px);
-  height: 42px;
-  margin: -2px 2px;
+  width: max(calc(var(--um-bolme) + 34px), 116px);
+  height: 46px;
+  margin: -1px 2px;
+  padding-left: 4px;
+  padding-right: 4px;
   border-radius: 5px;
 }
-@media (min-width: 1321px) {
-  /* Market ekranın tam ortasında: sol (küçük Aranan + 2) ile sağ (3) arasındaki fark kadar kaydır.
-     İki yanı eşitlemek çerçeveyi altın/inci göstergelerinin üstüne taşırıyordu. */
-  #ust-menu { transform: translateX(calc(-81px - 2.5 * var(--um-gen))); }
-  #ust-menu #um-aranan { width: 40px; }
-  #ust-menu::before { left: calc(61px + 2.5 * var(--um-gen)); }
+@media (max-width: 1780px) { #ust-menu { --um-bolme: 76px; } }
+@media (max-width: 1430px) { #ust-menu { --um-bolme: 62px; } }
+@media (max-width: 1320px) { #ust-menu { --um-bolme: 46px; } }
+/* Market ekranın tam ortasında: solunda logo + 2 bölme var (57px = çerçeve + boşluklar + logo) */
+#ust-menu {
+  --um-market: max(calc(var(--um-bolme) + 34px), 116px);
+  --um-sol: calc(57px + 2 * var(--um-bolme) + var(--um-market) / 2);
+  transform: translateX(calc(-1 * var(--um-sol)));
 }
-@media (min-width: 1321px) and (max-width: 1780px) {
-  #ust-menu { --um-gen: 92px; }
-  #ust-menu .um-btn,
-  #ust-menu #market-ust-btn { padding-left: 3px; padding-right: 3px; }
-}
+#ust-menu #market-ust-btn { width: var(--um-market); }
