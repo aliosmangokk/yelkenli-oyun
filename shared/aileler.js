@@ -2,7 +2,7 @@
 import { ADALAR, aktifHaritaAl } from './sim.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { haritaBul } from './haritalar.js';
-import { MAP1_AILELERI, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE } from './npc/index.js';
+import { MAP1_AILELERI, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE, HERKUL_AILE, APOFIS_AILE, ANANSI_AILE, MAMUT_AILE, KURKCU_AILE, KAPLAN_AILE, KUYRUK_AILE, GUNEY_AILE } from './npc/index.js';
 
 export const EVREN_ADI = 'Batık İmparatorluk';
 export const BASLANGIC_LIMAN_ADI = 'Santorini Limanı';
@@ -17,7 +17,7 @@ export const KORSAN_AILELERI = MAP1_AILELERI.map(a => {
   return { ...a, merkezX: ada[0], merkezZ: ada[1] };
 });
 
-export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE].map(a => [a.id, a]));
+export const AILE_BY_ID = Object.fromEntries([...KORSAN_AILELERI, KUZEY_FILO_AILE, SANTORINI_FILO_AILE, SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE, HERKUL_AILE, APOFIS_AILE, ANANSI_AILE, MAMUT_AILE, KURKCU_AILE, KAPLAN_AILE, KUYRUK_AILE, GUNEY_AILE].map(a => [a.id, a]));
 
 export function aileBul(aileId) {
   return (aileId && AILE_BY_ID[aileId]) || null;
@@ -129,6 +129,14 @@ const AILE_RUTBE_UNVAN = {
   kara_fener:     ['Işık Hırsızı', 'Gemi Söken', 'Kayalıkların Efendisi'],
   yesim_nobet:    ['Nöbet Onbaşısı', 'Hat Komutanı', 'Penglai Fırtınası'],
   batik_tac:      ['Zincir Kıran', 'Dibin Sesi', 'Abisin Elçisi'],
+  herkul_sutunlari: ['Elma Hırsızı', 'Boğaz Bekçisi', 'Sütunların Efendisi'],
+  apofis_filosu: ['Kum Akıncısı', 'Yürek Tartan', 'Güneş Yutan'],
+  anansi_kardesligi: ['Ağ Kuran', 'Masal Bozan', 'Sekiz Kollu Bela'],
+  mamut_disi: ['Diş Avcısı', 'Ayaz Yürekli', 'Ölümsüzün Kılıcı'],
+  lanetli_kurkculer: ['Kürk Hırsızı', 'Sürü Başı', 'Uçan Kanonun Laneti'],
+  muson_kaplanlari: ['Kris Ustası', 'Geçit Kaplanı', 'Musonun Pençesi'],
+  dokuz_kuyruk: ['Tilki Gözü', 'Maske Kıran', 'Dokuzuncu Kuyruk'],
+  guneyin_disleri: ['Resif Kurdu', 'Çene Kıran', 'Bilinmeyen Kıtanın Fatihi'],
   santorini_filo: ['Adalar Avcısı',  'Kaldera Muhafızı', 'Beyaz Filo Komutanı']
 };
 

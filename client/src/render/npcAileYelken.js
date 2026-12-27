@@ -35,6 +35,10 @@ const SUS = {
   cift: (g, b) => { g.fillRect(-1, -b * .34, b + 2, b * .10); g.fillRect(-1, b * .24, b + 2, b * .10); },
   elmas: (g, b) => { g.beginPath(); g.moveTo(b * .5, -b * .36); g.lineTo(b * .92, 0); g.lineTo(b * .5, b * .36); g.lineTo(b * .08, 0); g.fill(); },
   dis: (g, b) => { g.beginPath(); g.moveTo(0, b * .5); g.lineTo(b * .5, -b * .44); g.lineTo(b, b * .5); g.fill(); },
+  yildiz: (g, b) => { g.save(); g.translate(b * .5, 0); for (const a of [0, Math.PI / 4]) { g.save(); g.rotate(a); g.fillRect(-b * .25, -b * .25, b * .5, b * .5); g.restore(); } g.restore(); }, // sekiz köşeli çini yıldızı
+  kente: (g, b) => { for (let i = 0; i < 3; i++) g.fillRect(b * (.06 + i * .15), -b * .36, b * .08, b * .72); for (let i = 0; i < 3; i++) g.fillRect(b * .54, b * (-.36 + i * .27), b * .40, b * .15); }, // dokuma karesi
+  blok: (g, b) => { g.fillRect(b * .10, -b * .36, b * .52, b * .72); g.fillRect(b * .76, -b * .36, b * .10, b * .72); },
+  pul: (g, b) => { g.lineWidth = b * .09; g.strokeStyle = g.fillStyle; for (const q of [.46, .28, .10]) { g.beginPath(); g.arc(b * .5, b * .36, b * q, Math.PI, Math.PI * 2); g.stroke(); } },
   zincir: (g, b) => { g.lineWidth = b * .16; g.strokeStyle = g.fillStyle; g.beginPath(); g.ellipse(b * .5, 0, b * .50, b * .28, 0, 0, 7); g.stroke(); },
   dalga: (g, b) => { g.lineWidth = b * .17; g.strokeStyle = g.fillStyle; g.beginPath(); g.arc(b * .5, b * .16, b * .34, Math.PI, Math.PI * 2.55); g.moveTo(0, b * .34); g.lineTo(b, b * .34); g.stroke(); }
 };
@@ -143,7 +147,31 @@ export const AILE_YELKEN = {
   // Abisin Laneti: çevre karanlık olduğu için bez açık; tek ışık abis camgöbeği
   zincirli: { zemin: ['#8fa3a3', '#a7baba', '#829696'], orta: '#9aadad', islem: '#12262c', isik: '#2f8f92', desen: 'zincirliCapa', kenar: ['zincir', '#a7baba', '#16303a'], flok: ['#9aadad', '#16303a'], flama: 0x2f8f92 },
   batikcan: { zemin: ['#b3ad97', '#c6c0aa', '#a59f89'], orta: '#bcb6a0', islem: '#1b3036', isik: '#3aa6a4', desen: 'can', kenar: ['zincir', '#c6c0aa', '#1b3036'], flok: ['#bcb6a0', '#1b3036'], flama: 0x3aa6a4 },
-  yarimtac: { zemin: ['#3d6873', '#50838d', '#355b65'], orta: '#46757f', islem: '#e4dcc2', golge: '#c0b590', isik: '#7fe9ea', desen: 'yarimTac', kenar: ['zincir', '#e4dcc2', '#14272d'], flok: ['#50828d', '#e4dcc2'], flama: 0xe4dcc2 }
+  yarimtac: { zemin: ['#3d6873', '#50838d', '#355b65'], orta: '#46757f', islem: '#e4dcc2', golge: '#c0b590', isik: '#7fe9ea', desen: 'yarimTac', kenar: ['zincir', '#e4dcc2', '#14272d'], flok: ['#50828d', '#e4dcc2'], flama: 0xe4dcc2 },
+  // Endülüs: kayısı bez, yaprak yeşili, portakal · kobalt, kireçtaşı
+  hesperia: { zemin: ['#d3ab86', '#e1be9b', '#c79d78'], orta: '#d9b491', islem: '#2e4a36', isik: '#cc6a22', parlak: 'rgba(255,226,170,.75)', desen: 'altinElma', kenar: ['yildiz', '#ecd6b4', '#2c4f7e'], flok: ['#d9b491', '#2c4f7e'], flama: 0x2c4f7e },
+  sutun: { zemin: ['#29496f', '#375c88', '#223e60'], orta: '#30527c', islem: '#e6d6b4', isik: '#d98a35', desen: 'sutunlar', kenar: ['yildiz', '#e6d6b4', '#8c3b28'], flok: ['#3a5f8a', '#e6d6b4'], flama: 0xd98a35 },
+  // Mısır: altın kum, turkuaz, kızıl
+  skarabe: { zemin: ['#d3b47c', '#e2c692', '#c6a56c'], orta: '#dabd87', islem: '#176b69', isik: '#c08a2e', kirmizi: '#a63f28', desen: 'skarabe', kenar: ['blok', '#ead6a8', '#176b69'], flok: ['#dabd87', '#176b69'], flama: 0xa63f28 },
+  kobra: { zemin: ['#24807c', '#319690', '#1e6e6b'], orta: '#2a8a85', islem: '#ecd9a6', isik: '#c4943a', kirmizi: '#8e3524', desen: 'kobra', kenar: ['blok', '#ecd9a6', '#1b3558'], flok: ['#359690', '#ecd9a6'], flama: 0xecd9a6 },
+  // Batı Afrika: laterit, baobab · çivit, altın kumaş
+  baobab: { zemin: ['#a9502f', '#bd6240', '#9a4629'], orta: '#b35938', islem: '#2a1c18', isik: '#e0a844', yaprak: '#46542b', acikYaprak: '#7f8a44', desen: 'baobab', kenar: ['kente', '#e8d3a2', '#1f1a1c'], flok: ['#b86040', '#e8d3a2'], flama: 0xe0a844 },
+  anansi: { zemin: ['#28336b', '#354284', '#212a5b'], orta: '#2e3a77', islem: '#dfa63c', isik: '#efd9a0', kirmizi: '#b4482a', ag: 'rgba(226,216,190,.50)', desen: 'anansi', kenar: ['kente', '#dfa63c', '#17191f'], flok: ['#3b4888', '#dfa63c'], flama: 0xb4482a },
+  // Sibirya: kızılcık, karaçam altını · huş kabuğu, kütük
+  ateskusu: { zemin: ['#78303a', '#8e3e48', '#692932'], orta: '#833741', islem: '#dba545', isik: '#f0d79c', desen: 'atesKusu', kenar: ['dis', '#e6d9bc', '#2f2a2c'], flok: ['#8b3f49', '#e6d9bc'], flama: 0xdba545 },
+  mamut: { zemin: ['#cfc4aa', '#ded5be', '#c2b699'], orta: '#d7cdb5', islem: '#43332b', golge: '#86705d', isik: '#cb8a2b', goz: '#8a2f35', desen: 'mamut', kenar: ['dis', '#e6dcc4', '#5a2229'], flok: ['#d7cdb5', '#5a2229'], flama: 0xcb8a2b },
+  // Kanada: gece mürekkebi, hasat ayı · akçaağaç, kemik
+  kano: { zemin: ['#2b4b60', '#386077', '#234052'], orta: '#325670', islem: '#d9c49a', isik: '#e2ab4a', koyu: '#16242c', cam: '#22433f', desen: 'kano', kenar: ['dikis', '#e4cf9f', '#8d3322'], flok: ['#3c647b', '#e4cf9f'], flama: 0xc0501f },
+  vendigo: { zemin: ['#ad4d1f', '#c4612c', '#9c431a'], orta: '#ba5726', islem: '#eadcbd', golge: '#b09472', isik: '#edb23d', koyu: '#2a1a14', desen: 'vendigo', kenar: ['dikis', '#eadcbd', '#1c3a3c'], flok: ['#bd5d2c', '#eadcbd'], flama: 0xeadcbd },
+  // Muson: altın saz, alev ağacı · yağmur ormanı yeşili
+  kris: { zemin: ['#cdb57e', '#dcc795', '#bfa66e'], orta: '#d4be89', islem: '#1f5239', isik: '#cf5526', krem: '#f3e4b4', celik: '#39444a', desen: 'kris', kenar: ['baski', '#efe0b2', '#1f5239'], flok: ['#d4be89', '#1f5239'], flama: 0xcf5526 },
+  kaplan: { zemin: ['#22573d', '#2f6d4e', '#1c4a33'], orta: '#28634a', islem: '#dd8a34', isik: '#e9d36a', krem: '#f0e2bd', koyu: '#1d1b18', burun: '#a84c44', desen: 'kaplan', kenar: ['baski', '#e3c987', '#1d1b18'], flok: ['#327254', '#e3c987'], flama: 0xe3c987 },
+  // Japonya: kiraz çiçeği, fildişi · gece çividi, kiraz kızılı
+  kitsune: { zemin: ['#c98d99', '#dba4ae', '#bd7f8c'], orta: '#d299a4', islem: '#f0e5d8', golge: '#c0a49c', isik: '#a5304e', koyu: '#33262c', desen: 'kitsune', kenar: ['pul', '#f0e5d8', '#7c2a40'], flok: ['#d299a4', '#7c2a40'], flama: 0x7c2a40 },
+  oni: { zemin: ['#333a4b', '#434c60', '#2b3140'], orta: '#3a4254', islem: '#b53a57', golge: '#7a2239', kemik: '#ece0cb', isik: '#e3b34d', koyu: '#15161c', desen: 'oni', kenar: ['pul', '#e6b4bf', '#191b23'], flok: ['#485165', '#e6b4bf'], flama: 0xe6b4bf },
+  // Avustralya: mercan, gece safiri · kızıl kaya, ağaç kabuğu gümüşü
+  vatoz: { zemin: ['#cc7f6a', '#dd9681', '#bf725e'], orta: '#d58b76', islem: '#1d3a52', golge: '#4c7389', krem: '#f2e4cd', isik: '#f0d3a8', desen: 'vatoz', kenar: ['dalga', '#f2e4cd', '#1d3a52'], flok: ['#d58b76', '#1d3a52'], flama: 0x1d3a52 },
+  timsah: { zemin: ['#8f3b25', '#a64c33', '#82331f'], orta: '#9b432b', islem: '#e2d3b4', golge: '#2b4450', krem: '#fff0d2', isik: '#c56f2a', desen: 'timsah', kenar: ['dalga', '#e4d6bb', '#23313a'], flok: ['#a24b33', '#e4d6bb'], flama: 0xe4d6bb }
 };
 
 const depo = new Map();

@@ -455,6 +455,7 @@ declare module "*shared/npcHarita.js" {
   export const NPC_KAPALI_HARITALAR: string[];
   export const MAP1_BOLGE_R: number;
   export const MAP1_FILO: [string, number, number, number][];
+  export const FILO_HARITALARI: string[];
   export function haritaNpcTanimlari(haritaId?: string): any[];
 }
 
