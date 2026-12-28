@@ -5,6 +5,7 @@ import { ruzgarDokuHazir } from './celikRuzgar.js';
 import { babaOlumDokuHazir } from './babaOlum.js';
 import { kalipDokuHazir } from './gemiKalip.js';
 import { firkateynDokuHazir } from './buyukFirkateyn.js';
+import { gemiSprite, sahneCekiciKaydet, KORSAN_BOYA, KORSAN_YELKEN } from './kervanSahne.js';
 
 // AAA Obsidyen Vitrin 3D Gemi Stüdyosu (Sabit Ortografik Açı):
 // - Kilitli sabit açı: GEMI_ACI = { azimut: 125.0, egim: 5.0, gorus: 50.0, hedefY: 22.0, dir: [0.816, 0.087, -0.571] }
@@ -75,6 +76,14 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   const SABIT_ILERI = SABIT_YON.clone().negate();
   const SABIT_SAG = new THREE.Vector3().crossVectors(SABIT_ILERI, new THREE.Vector3(0, 1, 0)).normalize();
   const SABIT_UST = new THREE.Vector3().crossVectors(SABIT_SAG, SABIT_ILERI).normalize();
+  const SABIT = { yon: SABIT_YON, sag: SABIT_SAG, ust: SABIT_UST };
+  // Kervan sahnesi: gövde boyu ve yelkenler birlikte görünsün diye daha yandan bakar
+  const SAHNE = (() => {
+    const a = THREE.MathUtils.degToRad(142), e = THREE.MathUtils.degToRad(7);
+    const yon = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+    const sag = new THREE.Vector3().crossVectors(yon.clone().negate(), new THREE.Vector3(0, 1, 0)).normalize();
+    return { yon, sag, ust: new THREE.Vector3().crossVectors(yon, sag).normalize() };
+  })();
 
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1400);
   const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), hedef = new THREE.Vector3();
@@ -171,7 +180,8 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   }
 
   // Analitik ortografik kadraj: her gemiyi aynı sabit açıda (GEMI_ACI.dir) ve aynı tutarlı çerçeve oranında oturtur
-  function kadrajla(asp) {
+  function kadrajla(asp, eksen = SABIT) {
+    const { yon: SABIT_YON, sag: SABIT_SAG, ust: SABIT_UST } = eksen;
     let minS = 1e9, maxS = -1e9, minU = 1e9, maxU = -1e9, minD = 1e9, maxD = -1e9;
     for (let i = 0; i < noktalar.length; i++) {
       const p = noktalar[i];
@@ -242,7 +252,9 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     anaGrup.scale.setScalar(1);
 
     gorunurKutu(anaGrup);
-    kadrajla(outW / outH);
+    kadrajla(outW / outH, o.eksen);
+    // Su çizgisinin ham çekimdeki piksel yüksekliği (kervan sahnesi gövdeyi buradan keser)
+    const suY = (1 - new THREE.Vector3((kutu.min.x + kutu.max.x) / 2, 0.25, (kutu.min.z + kutu.max.z) / 2).project(cam).y) / 2 * rtH;
 
     const eskiRT = R.getRenderTarget();
     R.getClearColor(eskiClear);
@@ -277,6 +289,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       d.set(buf.subarray(srcRow, srcRow + rowBytes), dstRow);
     }
     ssCtx.putImageData(ssImg, 0, 0);
+    if (o.ham) return suY;
 
     // 1) Göz yormayan Obsidyen Vitrin arka planı
     hedefCtx.save();
@@ -369,6 +382,16 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     saydam[m.id] = syCv.toDataURL(webpOk ? 'image/webp' : 'image/png', 0.92);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
+    // Kervan korsan sahnesi: yalnız istenince çekilir
+    sahneCekiciKaydet(R, m.id, korsan => {
+      const s = modelStilHazirla(m, idx);
+      armaDegisCb?.(s.dna || null);
+      gemiBoyaCb?.(korsan ? KORSAN_BOYA : s.boya, korsan ? KORSAN_YELKEN : s.yelken);
+      const suY = cizKare(tCtx, KW, KH, rtK, tamponK, KSW, KSH, { eksen: SAHNE, ham: true });
+      armaDegisCb?.('__geri__');
+      gemiBoyaCb?.(null, null);
+      return gemiSprite(ssCv, suY, korsan);
+    });
   }
 
   // Dışarıdaki herhangi bir tuvale de aynı sabit açıyla çizer
