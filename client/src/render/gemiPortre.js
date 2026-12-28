@@ -320,6 +320,10 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   };
 
   const katalog = {};
+  const saydam = {}; // aynı çekimin zeminsiz hâli (kervan pusu masası)
+  const syCv = document.createElement('canvas');
+  syCv.width = 230; syCv.height = 240;
+  const syCtx = syCv.getContext('2d');
   const tmpCv = document.createElement('canvas');
   tmpCv.width = KW; tmpCv.height = KH;
   const tCtx = tmpCv.getContext('2d');
@@ -360,6 +364,9 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     gemiBoyaCb?.(st.boya, st.yelken);
     cizKare(tCtx, KW, KH, rtK, tamponK, KSW, KSH, st);
     katalog[m.id] = webpOk ? tmpCv.toDataURL('image/webp', 0.92) : tmpCv.toDataURL('image/jpeg', 0.92);
+    syCtx.clearRect(0, 0, syCv.width, syCv.height);
+    syCtx.drawImage(ssCv, KSW * 0.2, 0, KSW * 0.6, KSH, 0, 0, syCv.width, syCv.height);
+    saydam[m.id] = syCv.toDataURL(webpOk ? 'image/webp' : 'image/png', 0.92);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
   }
@@ -432,5 +439,5 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     return katalog;
   }
 
-  return { guncelle, canliModelCiz, katalogUret, katalogUretKademeli, katalog };
+  return { guncelle, canliModelCiz, katalogUret, katalogUretKademeli, katalog, saydam };
 }

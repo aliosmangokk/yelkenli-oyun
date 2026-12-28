@@ -3470,6 +3470,7 @@ ticaretSistemi = ticaretSistemiKur({
   ses,
   denizeCik: () => { limanPanel.denizeCik(); limanGirisKilidi = true; },
   gemiPortreleri: gemiKatalogPortreleri,
+  gemiSaydam: gemiPortre.saydam,
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik),
   testKuzeyAcik
 });
