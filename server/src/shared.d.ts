@@ -192,6 +192,7 @@ declare module "*shared/sim.js" {
   ): number;
   export function dusmanYerlestir(E: any, p: any, ilk: boolean, rnd?: () => number): void;
   export function dusmanAdim(E: any, p: any, dt: number, rnd?: () => number, digerleri?: any[] | null): any[] | null;
+  export function yardimaGelenler(kurban: any, digerleri: any[]): any[];
   export function gemiAyirAdim(npcler: any[], oyuncular: any[], dt: number, carpismaOlaylari?: any[]): void;
   export function oyuncuOlumAdim(p: any, dt: number): boolean;
   export function hasarVer(s: any, miktar: number): boolean;
@@ -462,6 +463,7 @@ declare module "*shared/npcHarita.js" {
   export const MAP1_FILO: [string, number, number, number][];
   export const FILO_HARITALARI: string[];
   export function haritaNpcTanimlari(haritaId?: string): any[];
+  export function dogalGezi(aileId: string, kademe: number, x: number, z: number, r: number): Record<string, any>;
 }
 
 declare module "*shared/filo.js" {

@@ -2,14 +2,14 @@ import { Room, Client } from '@colyseus/core';
 import {
   AYAR, LIMAN, HARITA_YARI, OYUN_MAX_SEVIYE, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
-  dusmanYerlestir, dusmanAdim, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
+  dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
-import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R } from '../../../shared/npcHarita.js';
+import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R, dogalGezi } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
@@ -288,6 +288,7 @@ interface NpcSim {
   destekDostId?: string;
   destekHedefId?: string;
   destekTip?: 'npc' | 'oyuncu';
+  yardimOyId?: string; // savunmadaki yardımcının karşılık vereceği oyuncu (vuranlar'a yazılmaz: ödül payı doğurmaz)
   // Aile içi zafer & sınıf terfisi (2/4/6 zaferde rütbe + aile içi üst sınıfa terfi; batıp doğunca baslangicKademe'ye döner)
   baslangicKademe: number;
   zafer: number;
@@ -612,7 +613,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
             bolgeX: sx,
             bolgeZ: sz,
             bolgeR: MAP1_BOLGE_R,
-            bolgeOran: 0.90
+            bolgeOran: 0.90,
+            gezi: dogalGezi(aile.id, kademe, sx, sz, MAP1_BOLGE_R)
           }), kademe === maxK ? 'sancak' : kademe === 1 ? 'gozcu' : kademe === maxK - 1 && maxK > 3 ? 'muhafiz' : 'akinci');
         }
       }
@@ -1767,6 +1769,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       bolgeZ?: number;
       bolgeR?: number;
       bolgeOran?: number;
+      gezi?: Record<string, any>;
     } = {}
   ): NpcSim | null {
     if (this.canliNpcSayisi() >= MAX_TOPLAM_NPC) return null;
@@ -1840,7 +1843,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       maxMenzil,
       takipMax,
       dogusAci: limanVar ? undefined : opt.dogusAci,
-      otomatikDiril: false
+      otomatikDiril: false,
+      ...opt.gezi
     });
     dusmanYerlestir(s, REFERANS_MERKEZ, false);
     // Cephede dirilme kapalıysa (kale takviyeleri) yeniden doğuşlar kendi ana limanından çıkar
@@ -2760,23 +2764,27 @@ export class DenizOdasi extends Room<DenizDurumu> {
   // Oyuncu bir aile NPC'sine saldırdığında yakındaki aynı aile gemilerini anında yardıma çağırır!
   private aileYardimCagir(hedefNpc: NpcSim, saldiranOyId?: string) {
     if (!saldiranOyId) return;
-    if (hedefNpc.s?.savunmaModu) return; // Savunma modundaki NPC'ler (Santorini) yalnız kendisine sıkan oyuncuyla savaşır
+    const dayanisma = !!hedefNpc.s?.dayanisma;
+    if (hedefNpc.s?.savunmaModu && !dayanisma) return; // Santorini: savunma modundaki NPC yalnız kendisine sıkan oyuncuyla savaşır
     const aileId = hedefNpc.tanim.aileId;
     if (!aileId) return;
     const oy = this.oyuncuSim.get(saldiranOyId);
     if (!oy || oy.s.hp <= 0 || limanda(oy.s.x, oy.s.z)) return;
     const simdi = Date.now();
     const YARDIM_MENZIL = 290;
-    for (const dost of this.npcSim) {
+    // En yakın iki boş gemi (shared/sim.js yardimaGelenler). Santorini'de eski kural: 290 m içindekiler
+    const gelenler: NpcSim[] | null = dayanisma ? yardimaGelenler(hedefNpc.s, this.npcSim) : null;
+    for (const dost of gelenler || this.npcSim) {
       if (dost === hedefNpc || dost.s.hp <= 0 || dost.tanim.aileId !== aileId) continue;
       if (oyuncuMesgul(dost, simdi) && dost.sonOyuncuVuranId !== saldiranOyId) continue;
       const mesDosta = Math.hypot(dost.s.x - hedefNpc.s.x, dost.s.z - hedefNpc.s.z);
       const mesOy = Math.hypot(dost.s.x - oy.s.x, dost.s.z - oy.s.z);
-      if (mesDosta <= YARDIM_MENZIL || mesOy <= YARDIM_MENZIL) {
+      if (gelenler || mesDosta <= YARDIM_MENZIL || mesOy <= YARDIM_MENZIL) {
         const yeniDestek = dost.destekHedefId !== saldiranOyId || (dost.s.saldiriSure || 0) <= 0;
         dost.destekDostId = hedefNpc.tanim.id;
         dost.destekHedefId = saldiranOyId;
         dost.destekTip = 'oyuncu';
+        dost.yardimOyId = saldiranOyId;
         dost.rakipNpcId = '';
         dost.s.saldiriSure = Math.max(dost.s.saldiriSure || 0, 20);
         if (yeniDestek) {
@@ -4403,6 +4411,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       // Rakip NPC uzaktayken dibinde açık deniz oyuncusu varsa NPC dönüp oyalanmadan yakındaki tehdide ateş eder
       const yakinOyOncelik = !!(enYakinOy && !limanda(enYakinOy.s.x, enYakinOy.s.z) && enYakinOyD < 96 && rakipD > 115);
       const rakipAktif = !saldiranAktif && !yakinOyOncelik && !!(rakipNpc && rakipNpc.s.hp > 0 && !oyuncuMesgul(n, adimMs));
+      // Dövüş bitti: yardımcı oyuncuyu bırakır, kendi sularına döner (Unutulmuşların Adası dışında bunu yapan başka adım yok)
+      if (n.s.dayanisma && n.destekTip === 'oyuncu' && !(n.s.saldiriSure > 0)) this.destekBirak(n);
       const destekOy = !saldiranAktif && !rakipAktif && n.destekTip === 'oyuncu' && n.destekHedefId ? this.oyuncuSim.get(n.destekHedefId) : undefined;
       const destekAktif = !!(destekOy && destekOy.s.hp > 0 && !limanda(destekOy.s.x, destekOy.s.z));
       if (n.s.savunmaModu) {
@@ -4412,9 +4422,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (saldiranAktif && saldiranOy) {
           vuranOy = saldiranOy;
           vuranD = Math.hypot(saldiranOy.s.x - n.s.x, saldiranOy.s.z - n.s.z);
-        } else if ((n.s.saldiriSure || 0) > 0 && n.vuranlar.size > 0) {
+        } else if (destekAktif && destekOy && n.s.dayanisma) {
+          vuranOy = destekOy;
+          vuranD = Math.hypot(destekOy.s.x - n.s.x, destekOy.s.z - n.s.z);
+        } else if ((n.s.saldiriSure || 0) > 0 && (n.vuranlar.size > 0 || n.yardimOyId)) {
           for (const oy of adaylar) {
-            if (!n.vuranlar.has(oy.id)) continue;
+            if (!n.vuranlar.has(oy.id) && n.yardimOyId !== oy.id) continue;
             const d = Math.hypot(oy.s.x - n.s.x, oy.s.z - n.s.z);
             if (d < 240 && d < vuranD) { vuranD = d; vuranOy = oy; }
           }
@@ -4683,6 +4696,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
       kademe: tanim.kademe || 1,
       serbestGez: tanim.serbestGez !== false,
       dogalSeyir: !!tanim.dogalSeyir,
+      dayanisma: !!tanim.dayanisma,
+      yerinde: !!tanim.yerinde,
       agresifGorus: tanim.agresifGorus || 165,
       hizCarpani: Number.isFinite(tanim.hizCarpani) ? tanim.hizCarpani : 1,
       savunmaModu: !!tanim.savunmaModu,
