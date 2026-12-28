@@ -82,13 +82,7 @@
 #ticaret-arka .kv-yolda{display:flex;gap:10px;flex-wrap:wrap}
 #ticaret-arka .kv-yolda span{padding:7px 12px;border-radius:6px;background:#050d13;border:1px solid rgba(212,174,104,.22);font:600 12px/1 system-ui;color:#c9d6dc}
 #ticaret-arka .kv-yolda b{color:#ff8a78}
-#ticaret-arka .kv-bahis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
-#ticaret-arka .kv-bahis>div{padding:12px 14px;border-radius:9px;background:#050d13;border:1px solid rgba(212,174,104,.22)}
-#ticaret-arka .kv-bahis small{display:block;font:700 10px/1 var(--serif);letter-spacing:1.2px;text-transform:uppercase;color:#b89a64}
-#ticaret-arka .kv-bahis b{display:flex;align-items:center;gap:9px;margin-top:9px;font:900 30px/1 var(--serif);font-variant-numeric:tabular-nums}
-#ticaret-arka .kv-bahis .kv-kaz b{color:var(--ok)}
-#ticaret-arka .kv-bahis .kv-kay{border-color:rgba(232,111,94,.4)}
-#ticaret-arka .kv-bahis .kv-kay b{color:#ff8a78}
+
 #ticaret-arka .kv-kartlar{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-height:0}
 #ticaret-arka .kv-satir{display:flex;justify-content:space-between;align-items:center}
 #ticaret-arka .kv-kart-sira{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;flex:1;min-height:0}
@@ -113,7 +107,7 @@
 #ticaret-arka .kv-sandik svg{width:40px;height:40px;opacity:.18;filter:grayscale(1)}
 #ticaret-arka .kv-sandik.kv-dolu{border-color:var(--v2-brass-hi);background:var(--v2-card-hi);box-shadow:inset 0 1px 0 rgba(255,234,184,.22),0 4px 12px rgba(0,0,0,.55)}
 #ticaret-arka .kv-sandik.kv-dolu svg{opacity:1;filter:none}
-#ticaret-arka .kv-sandik:hover{transform:translateY(-2px);border-color:var(--v2-brass-hi)}
+#ticaret-arka button.kv-sandik:hover{transform:translateY(-2px);border-color:var(--v2-brass-hi)}
 #ticaret-arka .kv-olcu{display:flex;justify-content:space-between;align-items:baseline;font:600 12px/1.2 system-ui;color:var(--sonuk)}
 #ticaret-arka .kv-olcu b{font:700 17px/1 var(--serif);color:var(--altin)}
 #ticaret-arka .kv-olcu b.kv-kotu{color:var(--kirmizi)}
@@ -183,7 +177,6 @@
 #ticaret-arka .kv-teslim .kv-hb b{color:var(--ok)}
 #ticaret-arka .kv-batar .kv-hb b{color:#ff7a66}
 #ticaret-arka .kv-odul{display:grid;gap:6px;margin-top:8px}
-#ticaret-arka .kv-odul.kv-uc{grid-template-columns:repeat(3,1fr)}
 #ticaret-arka .kv-odul.kv-iki{grid-template-columns:1fr 1fr}
 #ticaret-arka .kv-odul .kv-kutu small{white-space:nowrap}
 #ticaret-arka .kv-odul .kv-kutu .kv-pi{display:grid;place-items:center;width:24px;height:24px;flex-shrink:0}
@@ -221,3 +214,50 @@
 #ticaret-arka .kv-sefer p{font:600 14px/1.5 system-ui;color:var(--sonuk)}
 #ticaret-arka .kv-sefer p b{display:block;font:700 17px/1.2 var(--serif);color:var(--altin)}
 #ticaret-arka .kv-sefer>div{display:flex;gap:10px}
+
+/* İstihbarat panosu: başlık, ardından iki sonuç kartı (sağ varırsan / batarsan) */
+#ticaret-arka .kv-istih{padding:16px 18px;gap:10px}
+#ticaret-arka .kv-istih h3{margin-top:5px;font-size:30px}
+#ticaret-arka .kv-istih-bas{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+#ticaret-arka .kv-bahis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+#ticaret-arka .kv-bahis>div{--c:#72dba8;--c-rgb:114,219,168;border-radius:9px;overflow:hidden;background:#050d13;border:1px solid var(--v2-brass,rgba(212,174,104,.46));border-top:3px solid var(--c);box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,226,160,.08)}
+#ticaret-arka .kv-bahis>div.kv-kay{--c:#e86f5e;--c-rgb:232,111,94}
+#ticaret-arka .kv-bahis .kv-sonuc-bas{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"arma baslik baslik" "arma toplam tur";align-items:center;column-gap:11px;row-gap:5px;padding:10px 12px 11px;background:linear-gradient(180deg,rgba(var(--c-rgb),.22),rgba(var(--c-rgb),.04));border-bottom:1px solid rgba(212,174,104,.28)}
+#ticaret-arka .kv-bahis .kv-sonuc-bas i{grid-area:arma;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;color:var(--c);border:1px solid var(--v2-brass-mid,rgba(212,174,104,.64));background:radial-gradient(circle at 50% 35%,rgba(var(--c-rgb),.28),#050d13 75%)}
+#ticaret-arka .kv-bahis .kv-sonuc-bas i svg{width:28px;height:28px;fill:none}
+#ticaret-arka .kv-bahis .kv-kay .kv-sonuc-bas i svg{fill:currentColor}
+#ticaret-arka .kv-bahis small{grid-area:baslik;font:700 11px/1 var(--serif);letter-spacing:1.6px;text-transform:uppercase;color:var(--altin)}
+#ticaret-arka .kv-bahis .kv-sonuc-bas b{grid-area:toplam;display:flex;align-items:center;gap:7px;font:900 29px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--c);text-shadow:0 2px 8px #000}
+#ticaret-arka .kv-bahis em{grid-area:tur;align-self:end;padding-bottom:3px;font:700 10px/1 var(--serif);letter-spacing:1.4px;text-transform:uppercase;font-style:normal;color:var(--sonuk)}
+#ticaret-arka .kv-bahis ul{list-style:none;padding:3px 12px 5px}
+#ticaret-arka .kv-bahis li{display:flex;align-items:center;gap:9px;height:31px;font:600 12.5px/1 system-ui;color:#c9d6dc}
+#ticaret-arka .kv-bahis li+li{border-top:1px solid rgba(212,174,104,.14)}
+#ticaret-arka .kv-bahis li img{width:22px;height:22px;object-fit:contain}
+#ticaret-arka .kv-bahis li b{margin-left:auto;font:700 15px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--c)}
+#ticaret-arka .kv-bahis li.kv-bos{opacity:.45}
+#ticaret-arka .kv-bahis li.kv-bos b{color:var(--sonuk)}
+
+/* Düğme dengesi: iri düğmeler oyuncak gibi duruyordu */
+#ticaret-arka .kv-ileri{height:44px;min-width:216px;padding:0 24px;font-size:13px;letter-spacing:1.6px;box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,224,166,.3),inset 0 0 0 2px rgba(5,13,19,.34)}
+#ticaret-arka .kv-geri{height:40px;padding:0 20px;font-size:12px}
+#ticaret-arka .kv-kucuk{height:30px;font-size:10px}
+#ticaret-arka .kv-adim{font-size:12.5px}
+#ticaret-arka .kv-adim i{width:28px;height:28px;font-size:13px}
+#ticaret-arka .kv-sec-btn{height:34px;font-size:11.5px;letter-spacing:1.2px}
+#ticaret-arka .kv-adet button{width:34px;height:34px;font-size:12.5px}
+#ticaret-arka .kv-muhurle{width:280px;height:46px}
+#ticaret-arka .kv-muhurle span{font-size:14px;letter-spacing:2px}
+/* 1. adımda yük miktarı seçici */
+#ticaret-arka .kv-miktar{display:flex;align-items:center;gap:12px}
+#ticaret-arka .kv-miktar>span{font:700 11px/1 var(--serif);letter-spacing:1.4px;text-transform:uppercase;color:#b89a64}
+#ticaret-arka .kv-miktar>div{display:flex;gap:5px}
+#ticaret-arka .kv-miktar .kv-sandik{width:32px;height:30px}
+#ticaret-arka .kv-miktar .kv-sandik svg{width:20px;height:20px}
+#ticaret-arka .kv-miktar b{font:700 14px/1 var(--serif);color:var(--altin);font-variant-numeric:tabular-nums}
+#ticaret-arka .kv-miktar small{font:600 11.5px/1 system-ui;color:var(--sonuk);font-variant-numeric:tabular-nums}
+
+/* Sözleşme: net kâr, net zarar ve hesapları */
+#ticaret-arka .kv-hb em{font:italic 500 13px/1 var(--kitap);color:#c7b68d;margin-left:6px}
+#ticaret-arka .kv-hesap{margin-top:8px;font:600 11.5px/1.3 system-ui;color:var(--sonuk);text-align:right;font-variant-numeric:tabular-nums}
+#ticaret-arka .kv-hesap b{color:var(--ok)}
+#ticaret-arka .kv-teslim .kv-hb b.kv-eksi,#ticaret-arka .kv-hesap b.kv-eksi{color:#ff9484}

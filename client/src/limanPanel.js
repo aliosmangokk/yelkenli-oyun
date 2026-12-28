@@ -200,7 +200,6 @@ const LIMAN_KISILERI = {
       { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 74, portre: 'depocu' },
       { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 60, y: 72, portre: 'kazan' },
       { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 74, y: 54, portre: 'demirci' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 33, y: 52, portre: 'tuccar' },
       { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 50, y: 44, portre: 'kral_katili' }
     ]
   }
