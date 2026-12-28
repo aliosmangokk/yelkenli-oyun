@@ -626,20 +626,15 @@ void main(){
   limanCizgiMesh.frustumCulled = false;
   S.add(limanCizgiMesh);
   let limanCizgiKaraSay = -1, limanCizgiDolu = false;
-  const LIMAN_ON_YAY = 110 * Math.PI / 180; // liman ağzının önünde çizilen yayın yarısı
+  const LIMAN_ON_ACI = Math.atan2(KAMERA_YON.z, KAMERA_YON.x); // adanın oyuncuya bakan önü
 
   function limanGirisCizgisiKur() {
     const g = haritaCfg.liman?.guvenli;
-    const adaIdx = haritaCfg.liman?.ada ?? 0;
-    const ada0 = haritaCfg.adalar?.[adaIdx];
     if (!g) { limanCizgiDolu = limanCizgiMesh.visible = false; return; }
     const gx = g.x, gz = g.z, gr = g.r || 74;
-    const ax = ada0 ? ada0[0] : gx, az = ada0 ? ada0[1] : gz - 1;
     const cizgiBoy = 4.2, cizgiEn = 0.85, adim = 8.4;
     const verts = [];
     const parcaEkle = (cx, cz, tx, tz) => {
-      // Yalnız açık su yüzeyindeki çizgileri çiz (adanın üstüne taşmaz)
-      if (karaTestFn(cx, cz, 2.2)) return;
       const hx = tx * (cizgiBoy * 0.5), hz = tz * (cizgiBoy * 0.5);
       const nx = -tz * (cizgiEn * 0.5), nz = tx * (cizgiEn * 0.5);
       const x1 = cx - hx - nx, z1 = cz - hz - nz;
@@ -651,15 +646,13 @@ void main(){
         x1, 0, z1,  x3, 0, z3,  x4, 0, z4
       );
     };
-    // Yalnız liman ağzının önündeki yay: adanın arkası, burun arkası ve rıhtım tarafı çizilmez (kural: limanOndenMi)
-    const onAci = Math.atan2(gz - az, gx - ax);
-    const n = Math.round((LIMAN_ON_YAY * 2 * gr) / adim);
-    for (let i = 0; i <= n; i++) {
-      const a = onAci - LIMAN_ON_YAY + (i / n) * LIMAN_ON_YAY * 2;
-      const cx = gx + Math.cos(a) * gr;
-      const cz = gz + Math.sin(a) * gr;
-      if (!limanOndenMi(gx + Math.cos(a) * (gr - 0.5), gz + Math.sin(a) * (gr - 0.5))) continue;
-      parcaEkle(cx, cz, -Math.sin(a), Math.cos(a));
+    // Liman ağzı: önden iki yana, kıyıya değene kadar tek parça yay (koyun içi ve adanın arkası çizilmez; kural: limanOndenMi)
+    for (const yon of [1, -1]) {
+      for (let i = yon > 0 ? 0 : 1; i * adim < Math.PI * gr; i++) {
+        const a = LIMAN_ON_ACI + yon * i * adim / gr, c = Math.cos(a), s = Math.sin(a);
+        if (karaTestFn(gx + c * gr, gz + s * gr, 2.2) || !limanOndenMi(gx + c * (gr - 0.5), gz + s * (gr - 0.5))) break;
+        parcaEkle(gx + c * gr, gz + s * gr, -s, c);
+      }
     }
     const yeniGeo = new THREE.BufferGeometry();
     yeniGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));

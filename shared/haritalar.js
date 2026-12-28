@@ -68,9 +68,9 @@ export const HARITALAR = {
     adaGorsel: AMAZON_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -290, z: -495, h: -1.42 },
+      baslangic: { x: -279, z: -540, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -290, z: -500, r: 74 }
+      guvenli: { x: -283, z: -558, r: 60 }
     },
     buzGecidi: {
       hedefHarita: 'map3',
@@ -107,7 +107,7 @@ export const HARITALAR = {
       ada: 0,
       baslangic: { x: -30, z: -500, h: -1.48 },
       duvarlar: [],
-      guvenli: { x: -30, z: -500, r: 74 }
+      guvenli: { x: -35, z: -549, r: 74 }
     },
     kameraUzaklik: 1.25, // yeni nesil haritalarla aynı gemi-ada dengesi
     buzGecidi: {
@@ -178,9 +178,9 @@ export const HARITALAR = {
     ],
     liman: {
       ada: 0,
-      baslangic: { x: -273, z: -513, h: -1.42 },
+      baslangic: { x: -252, z: -565, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -273, z: -520, r: 74 }
+      guvenli: { x: -256, z: -583, r: 84 }
     },
     buzGecidi: {
       hedefHarita: 'map2',
@@ -225,9 +225,9 @@ export const HARITALAR = {
     ],
     liman: {
       ada: 0,
-      baslangic: { x: -8, z: -140, h: -1.42 },
+      baslangic: { x: 10, z: -173, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -8, z: -148, r: 56 }
+      guvenli: { x: 6, z: -191, r: 50 }
     },
     buzGecidi: {
       hedefHarita: 'map3',
@@ -262,7 +262,7 @@ export const HARITALAR = {
       ada: 0,
       baslangic: { x: 32, z: 152, h: -1.5708 },
       duvarlar: [],
-      guvenli: { x: 23, z: 127, r: 70 }
+      guvenli: { x: 21, z: 88, r: 90 }
     },
     kameraUzaklik: 1.25, // bu haritada kamera daha uzak (gemi-ada dengesi)
     atlasKonum: { x: 73.8, y: 27 },
@@ -288,9 +288,9 @@ export const HARITALAR = {
     adaGorsel: BAHARAT_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -214, z: 488, h: 0.6 },
+      baslangic: { x: -214, z: 488, h: -1.2 },
       duvarlar: [],
-      guvenli: { x: -228, z: 486, r: 70 }
+      guvenli: { x: -234, z: 481, r: 56 }
     },
     kameraUzaklik: 1.25, // Niflheim ile aynı gemi-ada dengesi
     atlasKonum: { x: 57, y: 43 },
@@ -316,9 +316,9 @@ export const HARITALAR = {
     adaGorsel: KARAYIP_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 352, z: -375, h: -2.4 },
+      baslangic: { x: 406, z: -386, h: -2.4 },
       duvarlar: [],
-      guvenli: { x: 352, z: -375, r: 70 }
+      guvenli: { x: 402, z: -404, r: 64 }
     },
     kameraUzaklik: 1.25, // Niflheim ve Baharat ile aynı gemi-ada dengesi
     atlasKonum: { x: 25.5, y: 66 },
@@ -344,9 +344,9 @@ export const HARITALAR = {
     adaGorsel: CIN_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -400, z: -322, h: -1.2 },
+      baslangic: { x: -401, z: -353, h: -1.2 },
       duvarlar: [],
-      guvenli: { x: -400, z: -322, r: 70 }
+      guvenli: { x: -405, z: -371, r: 66 }
     },
     kameraUzaklik: 1.25, // Niflheim, Baharat ve Fırtına Kıyısı ile aynı gemi-ada dengesi
     atlasKonum: { x: 84, y: 21 },
@@ -372,9 +372,9 @@ export const HARITALAR = {
     adaGorsel: ENDULUS_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -300, z: 640, h: -1.36 },
+      baslangic: { x: -310, z: 589, h: -1.36 },
       duvarlar: [],
-      guvenli: { x: -300, z: 640, r: 70 }
+      guvenli: { x: -314, z: 561, r: 66 }
     },
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 8.5, y: 44 },
@@ -400,9 +400,9 @@ export const HARITALAR = {
     adaGorsel: AVUSTRALYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -245, z: -450, h: -1.42 },
+      baslangic: { x: -248, z: -500, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -245, z: -460, r: 66 }
+      guvenli: { x: -252, z: -518, r: 56 }
     },
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 86, y: 78 },
@@ -428,9 +428,9 @@ export const HARITALAR = {
     adaGorsel: MISIR_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -450, z: -450, h: -1.42 },
+      baslangic: { x: -437, z: -529, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -450, z: -458, r: 70 }
+      guvenli: { x: -441, z: -547, r: 64 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 50, y: 78 },
@@ -456,9 +456,9 @@ export const HARITALAR = {
     adaGorsel: JAPONYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -90, z: -466, h: -1.42 },
+      baslangic: { x: -71, z: -531, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -90, z: -474, r: 70 }
+      guvenli: { x: -75, z: -549, r: 60 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 86, y: 22 },
@@ -484,9 +484,9 @@ export const HARITALAR = {
     adaGorsel: AFRIKA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 480, z: -410, h: -1.42 },
+      baslangic: { x: 493, z: -489, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 480, z: -418, r: 70 }
+      guvenli: { x: 484, z: -515, r: 73 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 32, y: 78 },
@@ -512,9 +512,9 @@ export const HARITALAR = {
     adaGorsel: SIBIRYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 430, z: 562, h: -1.42 },
+      baslangic: { x: 425, z: 505, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 430, z: 554, r: 70 }
+      guvenli: { x: 421, z: 487, r: 56 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 22 },
@@ -540,9 +540,9 @@ export const HARITALAR = {
     adaGorsel: KANADA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 450, z: -440, h: -1.42 },
+      baslangic: { x: 495, z: -514, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 450, z: -448, r: 70 }
+      guvenli: { x: 487, z: -543, r: 76 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 14, y: 22 },
@@ -568,9 +568,9 @@ export const HARITALAR = {
     adaGorsel: MUSON_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -560, z: -180, h: -1.42 },
+      baslangic: { x: -540, z: -261, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -560, z: -188, r: 70 }
+      guvenli: { x: -544, z: -279, r: 66 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 78 },

@@ -79,7 +79,7 @@ const duvara = (x, z, pay) => LIMAN.duvarlar.some(c => c.slice(1).some((p, i) =>
 export const limanYakinMi = (x, z) => Math.hypot(x - LIMAN.guvenli.x, z - LIMAN.guvenli.z) < LIMAN.guvenli.r;
 // Limana yalnız önden girilir: havuzun ortasını araya kara girmeden gören gemi "önde"dir (burnun, falezin ardındaki gemi değildir)
 export const limanOndenMi = (x, z) => limanYakinMi(x, z) && gorusAcik(LIMAN.guvenli.x, LIMAN.guvenli.z, x, z, 1);
-// Savaştaki (ateş eden / vurulan) oyuncu, son çatışmadan 15 sn geçmeden hiçbir limanın alanına dışarıdan giremez.
+// Savaştaki (ateş eden / vurulan) oyuncu limana serbestçe girer, ama son çatışmadan 15 sn geçmeden liman onu korumaz, tamir etmez, ekranı da açılmaz (s.limanSavasta).
 export const LIMAN_SAVAS_KILIDI = 15;
 export const limanKilitSn = s => Math.max(0, LIMAN_SAVAS_KILIDI - Math.min(s.sonHasarSure ?? 99, s.sonAtisSure ?? 99));
 // Map 2'de (limanKoruma: false) liman koruma kalkanı yoktur; NPC'ler tüm haritada serbest & agresif saldırır!
@@ -541,7 +541,7 @@ export function oyuncuSur(s, hedef0, dt) {
   if (baskinda) {
     s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, s.x + Math.cos(s.h) * s.v * dt));
     s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, s.z - Math.sin(s.h) * s.v * dt));
-    s.limanKilitli = false;
+    s.limanSavasta = false;
     s.durT = 0; s.capaX = s.x; s.capaZ = s.z;
     return;
   }
@@ -550,12 +550,8 @@ export function oyuncuSur(s, hedef0, dt) {
   s.x = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nx));
   s.z = Math.max(-HARITA_YARI, Math.min(HARITA_YARI, nz));
   if ((aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'kanada' || aktifHaritaId === 'muson' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1') && s.hp > 0) govdeItKaradan(s, dt);
-  // Savaş kilidi: dışarıdan gelen gemi liman sınırında tutulur (zaten içerideki gemi dışarı atılmaz)
-  s.limanKilitli = limanDisinda && s.hp > 0 && limanKilitSn(s) > 0 && limanYakinMi(s.x, s.z);
-  if (s.limanKilitli) {
-    const g = LIMAN.guvenli, d = Math.hypot(s.x - g.x, s.z - g.z) || 1, k = (g.r + .1) / d;
-    s.x = g.x + (s.x - g.x) * k; s.z = g.z + (s.z - g.z) * k;
-  }
+  // Limana savaşarak giren gemi işaretlenir; işaret çatışma bitince (15 sn) ya da limandan çıkınca silinir
+  s.limanSavasta = (limanDisinda || !!s.limanSavasta) && s.hp > 0 && limanKilitSn(s) > 0 && limanYakinMi(s.x, s.z);
   // Sıkışma, gerçek ilerlemeden ölçülür: kıyı sınırında ileri-geri titreyen gemi her karede kımıldar ama yol almaz
   if (go && Math.hypot(s.x - s.capaX, s.z - s.capaZ) <= 1.2) s.durT = (s.durT || 0) + dt;
   else { s.durT = 0; s.capaX = s.x; s.capaZ = s.z; }
@@ -660,7 +656,7 @@ export function hizAc(s) {
 // Liman güvenli bölgesine girildiğinde gemi otomatik olarak tamir olur ve yangın söner.
 export function limanTamirAdim(s, dt) {
   const maxHp = s.maxHp || 100;
-  if (limanda(s.x, s.z)) {
+  if (limanda(s.x, s.z) && !s.limanSavasta) {
     s.yanmaSure = 0;
     s.yanmaTik = 0;
     if (s.hp > 0 && s.hp < maxHp) {

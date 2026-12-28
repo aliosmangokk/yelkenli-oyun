@@ -123,6 +123,7 @@ function rotaYolu(a, b) {
 }
 
 const SANDIK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="#c08a42" stroke="#4a2c0c" stroke-width="2"/><path d="M6 6l20 20M26 6L6 26" stroke="#7a4e1c" stroke-width="3"/><rect x="3" y="3" width="26" height="26" rx="2" fill="none" stroke="#e8c67c" stroke-width="1"/></svg>';
+const KILIT_SVG = '<svg class="kv-kilit-ikon" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M10 14v-3a6 6 0 0 1 12 0v3"/><rect x="6" y="14" width="20" height="13" rx="3"/><path d="M16 19v3.5"/></svg>';
 const CAPA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6.5" r="3.2"/><path d="M16 9.7V28M10.5 13.5h11M5 19c1 6 5.5 9 11 9s10-3 11-9M3.5 21.5L5 18.5l3.2 1.6M28.5 21.5L27 18.5l-3.2 1.6"/></svg>';
 const kalkan = n => `<span class="kv-kalkan" aria-label="Koruma ${n} / 3">${[0, 1, 2].map(i => `<i class="${i < n ? 'kv-dolu' : ''}"></i>`).join('')}</span>`;
 const RENK = { dusuk: ['#72dba8', '114,219,168'], orta: ['#e8b85c', '232,184,92'], yuksek: ['#e86f5e', '232,111,94'] };
@@ -187,12 +188,16 @@ export function ticaretSistemiKur({
     const simdi = Date.now();
     const suresiDoldu = (simdi - (panoSonYenileMs[hid] || 0)) > 300000;
     if (zorlaYenile || suresiDoldu || !panoHaritaTeklifleri[hid] || panoHaritaTeklifleri[hid].length !== 5) {
-      panoHaritaTeklifleri[hid] = rastgeleTekliflerSec(hid, 5);
+      panoHaritaTeklifleri[hid] = rastgeleTekliflerSec(hid, h => hedefGiris({ hedefHarita: h }).acik);
       panoSonYenileMs[hid] = simdi;
       seciliTeklifIdx = 0;
     }
     return panoHaritaTeklifleri[hid];
   }
+
+  // Kartlar ticari itibar rütbesiyle açılır; itibar düşerse yeniden kilitlenir
+  const kilitliMi = t => (veriAl().itibar || 0) < t.gerekItibar;
+  const kilitBildir = t => bildir?.(`🔒 ${ticariItibarBilgi(t.gerekItibar).ad} rütbesi gerekli: ${t.gerekItibar.toLocaleString('tr-TR')} ticari itibar (sende ${(veriAl().itibar || 0).toLocaleString('tr-TR')}).`, '#e8b85c');
 
   // Denizdeki MAKS 3 büyük koyu ahşap küp (batış ganimeti)
   const yuzenKutular = [];
@@ -460,6 +465,7 @@ export function ticaretSistemiKur({
       bildir?.('Zaten aktif bir ticaret seferin var!', '#e8b85c');
       return;
     }
+    if (kilitliMi(teklif)) { kilitBildir(teklif); return; }
     const giris = hedefGiris(teklif);
     if (!giris.acik) {
       bildir?.(`🔒 ${giris.sebep}`, '#e86f5e');
@@ -665,7 +671,8 @@ export function ticaretSistemiKur({
     const itb = ticariItibarBilgi(v.itibar);
     const maxS = maxSlotAl();
     seciliYuk = Math.max(1, Math.min(maxS, seciliYuk || maxS));
-    const teklif = teklifler[seciliTeklifIdx] || teklifler[0];
+    if (!teklifler[seciliTeklifIdx] || kilitliMi(teklifler[seciliTeklifIdx])) seciliTeklifIdx = 0;
+    const teklif = teklifler[seciliTeklifIdx];
     const malDegeri = seciliYuk * yukDegeri(hid);
     const tem = teminatHesapla(malDegeri, teklif.risk, teklif.rota).tutar;
     const brutKarAl = t => Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100));
@@ -725,7 +732,7 @@ export function ticaretSistemiKur({
 
     function cizYuk() {
       const [x1, y1] = HARITA_NOKTA[hid];
-      const duraklar = [...new Map(teklifler.map(t => [t.hedefHarita, t])).values()];
+      const duraklar = [...new Map(teklifler.filter(t => !kilitliMi(t)).map(t => [t.hedefHarita, t])).values()];
       el('kv-harita').innerHTML = `<img src="/atlas/ticaret15.webp" alt="Deniz haritası" draggable="false">
         <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">${duraklar.map(t => `<path class="${t.hedefHarita === teklif.hedefHarita ? 'kv-secili' : ''}" style="stroke:${RENK[t.risk][0]};color:${RENK[t.risk][0]}" vector-effect="non-scaling-stroke" d="${rotaYolu(hid, t.hedefHarita)}"/>`).join('')}</svg>
         <div class="kv-pin kv-burada" style="left:${x1}%;top:${y1}%"><i></i><span><b>${kaynakAd}</b><small style="color:#f5db98">Buradasın</small></span></div>
@@ -752,10 +759,12 @@ export function ticaretSistemiKur({
         <div class="kv-miktar"><span>Yük miktarı</span><div>${Array.from({ length: maxS }, (_, i) => `<button type="button" class="kv-sandik ${i < seciliYuk ? 'kv-dolu' : ''}" data-yuk="${i + 1}" title="${i + 1} kutu" aria-label="${i + 1} kutu" aria-pressed="${i < seciliYuk}">${SANDIK_SVG}</button>`).join('')}</div><b>${seciliYuk} / ${maxS} kutu</b><small>Değer ${tl(malDegeri)} · Hız -%${hiz}</small></div><button type="button" class="kv-kucuk" id="tc-yenile" ${kalan ? 'disabled' : ''}>${kalan ? `Yenile (${kalan}s)` : 'Teklifleri yenile'}</button></div>
         <div class="kv-kart-sira">${teklifler.map((t, i) => {
           const inci = seferInciOdulu(t.risk, seciliYuk, itb.bonus, t.rota), talep = arzTalepDurum(stokAl(t.id));
-          return `<button type="button" class="kv-kart tc-kart ${i === seciliTeklifIdx ? 'kv-secili' : ''}" data-ti="${i}" style="--c:${RENK[t.risk][0]}" title="${t.mal} → ${t.hedefAd} (${t.riskAd})">
+          const kilit = kilitliMi(t), rutbe = kilit ? ticariItibarBilgi(t.gerekItibar).ad : '';
+          return `<button type="button" class="kv-kart tc-kart ${i === seciliTeklifIdx ? 'kv-secili' : ''} ${kilit ? 'kv-kilitli' : ''}" data-ti="${i}" style="--c:${RENK[t.risk][0]}" title="${kilit ? `${rutbe} rütbesinde açılır (${tl(t.gerekItibar)} itibar)` : `${t.mal} → ${t.hedefAd} (${t.riskAd})`}">
             <span class="kv-sol"><img src="/ticaret-ikon/${t.ikon}.webp" alt="" draggable="false"><b>${t.mal}</b><span>→ ${t.hedefAd}</span></span>
             <span class="kv-kutular">${kutu('kv-kar', 'Altın', ikon('altin'), '+' + tl(brutKarAl(t)))}${kutu(inci ? 'kv-inci' : 'kv-inci kv-bos', 'İnci', ikon('inci'), inci ? '+' + inci : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + korumaItibarHesapla(t.itibar, 'yok', seciliYuk, maxS).itibar)}</span>
-            ${talep.sinif ? `<span class="kv-talep kv-${talep.sinif}">${talep.ad}</span>` : ''}
+            ${talep.sinif && !kilit ? `<span class="kv-talep kv-${talep.sinif}">${talep.ad}</span>` : ''}
+            ${kilit ? `<span class="kv-kilit">${KILIT_SVG}<b>${rutbe}</b><span>${ikon('itibar', 18)}${tl(veriAl().itibar || 0)} / ${tl(t.gerekItibar)}</span><small>${t.riskAd}</small></span>` : ''}
           </button>`;
         }).join('')}</div>`;
     }
@@ -836,10 +845,13 @@ export function ticaretSistemiKur({
       if (kalan > 0) { bildir?.(`Teklif yenilemek için ${kalan} sn bekle.`, '#e8b85c'); return; }
       sonManuelYenileMs = Date.now();
       aktifTekliflerAl(aktifHaritaAl(), true);
-    } else if (d.ti !== undefined) seciliTeklifIdx = Number(d.ti);
-    else if (d.hedef) {
+    } else if (d.ti !== undefined) {
+      const t = gorunen.teklifler[Number(d.ti)];
+      if (kilitliMi(t)) { kilitBildir(t); return; }
+      seciliTeklifIdx = Number(d.ti);
+    } else if (d.hedef) {
       // Haritadaki limana tıklayınca o limanın teklifleri sırayla seçilir
-      const sira = gorunen.teklifler.map((t, i) => t.hedefHarita === d.hedef ? i : -1).filter(i => i >= 0);
+      const sira = gorunen.teklifler.map((t, i) => t.hedefHarita === d.hedef && !kilitliMi(t) ? i : -1).filter(i => i >= 0);
       seciliTeklifIdx = sira[(sira.indexOf(seciliTeklifIdx) + 1) % sira.length];
     } else if (d.yuk) seciliYuk = Number(d.yuk);
     else if (d.adet) { seciliKoruma = d.tip; seciliAdet[d.tip] = Number(d.adet); }
@@ -1138,6 +1150,7 @@ export function ticaretSistemiKur({
       if (!acik) return;
       for (const i of arka.querySelectorAll('[data-portre]')) i.src = muhafizResmi(i.dataset.portre);
       for (const i of arka.querySelectorAll('[data-saydam]')) i.src = saydamResmi(i.dataset.saydam);
+      efekt.masaTazele();
     },
     uzakKargoGuncelle: (mesh, kargoDolu) => dunyaMotor?.uzakKargoGuncelle?.(mesh, kargoDolu),
     aktifHedefHaritaAl: () => veriAl().aktifSefer?.hedefHarita || '',

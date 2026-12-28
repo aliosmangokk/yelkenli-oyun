@@ -261,3 +261,25 @@
 #ticaret-arka .kv-hesap{margin-top:8px;font:600 11.5px/1.3 system-ui;color:var(--sonuk);text-align:right;font-variant-numeric:tabular-nums}
 #ticaret-arka .kv-hesap b{color:var(--ok)}
 #ticaret-arka .kv-teslim .kv-hb b.kv-eksi,#ticaret-arka .kv-hesap b.kv-eksi{color:#ff9484}
+
+/* İtibarı yetmeyen teklif: içerik karartılır, üstünde kilit ve gereken rütbe */
+#ticaret-arka .kv-kart.kv-kilitli{cursor:default}
+#ticaret-arka .kv-kart.kv-kilitli:hover{transform:none;border-color:rgba(212,174,104,.24)}
+#ticaret-arka .kv-kart.kv-kilitli::before{opacity:.35}
+#ticaret-arka .kv-kart.kv-kilitli .kv-sol,#ticaret-arka .kv-kart.kv-kilitli .kv-kutular{opacity:.14;filter:grayscale(1) blur(1px)}
+#ticaret-arka .kv-kilit{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+#ticaret-arka .kv-kilit .kv-kilit-ikon{width:30px;height:30px;color:var(--altin)}
+#ticaret-arka .kv-kilit b{font:700 15px/1.15 var(--kitap);color:#fff3d2}
+#ticaret-arka .kv-kilit>span{display:flex;align-items:center;gap:6px;font:700 13px/1 system-ui;color:var(--altin)}
+#ticaret-arka .kv-kilit small{font:700 9px/1 var(--serif);letter-spacing:1px;text-transform:uppercase;color:var(--sonuk)}
+
+/* Korsan sahnesi: gemi resimleri hazır olunca harita yerine fırtınalı deniz */
+#ticaret-arka .kv-masa.kv-deniz>img{left:0;top:0;width:100%;height:100%;object-fit:cover;filter:none}
+#ticaret-arka .kv-masa.kv-deniz::after{background:linear-gradient(180deg,rgba(2,8,13,.5),transparent 26%,transparent 82%,rgba(2,8,13,.55));box-shadow:inset 0 0 54px rgba(var(--risk-rgb),.3),inset 0 1px 0 rgba(255,234,184,.18)}
+#ticaret-arka .kv-masa>p,#ticaret-arka .kv-masa>.kv-guc{z-index:30}
+#ticaret-arka .kv-tas.kv-sprite{display:block}
+#ticaret-arka .kv-tas.kv-sprite img{display:block;width:100%;filter:drop-shadow(0 0 12px rgba(150,200,235,.35))}
+#ticaret-arka .kv-tas.kv-sprite.kv-ben img{filter:drop-shadow(0 0 14px rgba(245,219,152,.45))}
+#ticaret-arka .kv-tas.kv-sprite.kv-dost img{filter:drop-shadow(0 0 12px rgba(114,219,168,.45))}
+#ticaret-arka .kv-tas.kv-sprite.kv-korsan img{filter:drop-shadow(0 0 11px rgba(236,62,40,.75))}
+#ticaret-arka .kv-tas.kv-sprite em{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.6)}

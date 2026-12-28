@@ -14,9 +14,9 @@ import { HARITALAR } from './haritalar.js';
 export const TICARI_ITIBAR_KADEMELER = [
   { sv: 1, ad: 'Çırak Tüccar', min: 0, bonus: 0 },
   { sv: 2, ad: 'Kıyı Kaptanı', min: 100, bonus: 33 },
-  { sv: 3, ad: 'Kervan Ustası', min: 300, bonus: 67 },
-  { sv: 4, ad: 'Deniz Tekeli', min: 700, bonus: 87 },
-  { sv: 5, ad: 'İmparatorluk Armatörü', min: 1500, bonus: 108 }
+  { sv: 3, ad: 'Kervan Ustası', min: 400, bonus: 67 },
+  { sv: 4, ad: 'Deniz Tekeli', min: 900, bonus: 87 },
+  { sv: 5, ad: 'İmparatorluk Armatörü', min: 1700, bonus: 108 }
 ];
 
 // Haritada doğal ticaret yaptıkça güçlenen NPC Lonca Kervanı kademeleri (Sv.1 → Sv.5)
@@ -271,35 +271,27 @@ for (const [hid, mallar] of Object.entries(YENI_LIMAN_MALLARI)) {
   };
 }
 
-// Her 3 risk seviyesinden en az 1 garanti edecek şekilde havuzdan rastgele 5 teklif seç
-export function rastgeleTekliflerSec(haritaId = 'map3', adet = 5) {
+// Pano hep 5 kart: 2 düşük, 1 orta, 2 yüksek risk. Son üçü ticari itibar rütbesiyle açılır (Sv.3, Sv.4, Sv.5);
+// günde 5 seferle kabaca 2, 4 ve 6 haftada ulaşılır.
+const KART_SIRASI = [['dusuk', 1], ['dusuk', 1], ['orta', 3], ['yuksek', 4], ['yuksek', 5]]; // [risk, gereken rütbe]
+
+// acikMi: hedef deniz oyuncuya açık mı (kapalı denize kart düşmesin)
+export function rastgeleTekliflerSec(haritaId = 'map3', acikMi = () => true) {
   const bolge = TICARET_TEKLIFLERI[haritaId] || TICARET_TEKLIFLERI.map3;
+  const rastgele = L => L[Math.floor(Math.random() * L.length)];
   const havuz = bolge.teklifler.slice();
-  const karistir = arr => {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-    }
-    return arr;
-  };
-  const dusuk = karistir(havuz.filter(t => t.risk === 'dusuk'));
-  const orta = karistir(havuz.filter(t => t.risk === 'orta'));
-  const yuksek = karistir(havuz.filter(t => t.risk === 'yuksek'));
-  const secilen = [];
-  if (dusuk.length) secilen.push(dusuk.pop());
-  if (orta.length) secilen.push(orta.pop());
-  if (yuksek.length) secilen.push(yuksek.pop());
-  const kalan = karistir([...dusuk, ...orta, ...yuksek]);
-  while (secilen.length < adet && kalan.length) secilen.push(kalan.pop());
-  const sira = { dusuk: 0, orta: 1, yuksek: 2 };
-  secilen.sort((a, b) => (sira[a.risk] - sira[b.risk]));
-  // Her limanda hedef, riskin gerektirdiği uzaklıktaki denizlerden seçilir
-  return secilen.map(t => {
-    const aday = Object.keys(DENIZ_ADI).filter(h => h !== haritaId && uzaklikRiski(denizUzakligi(haritaId, h)) === t.risk);
-    const h = aday[Math.floor(Math.random() * aday.length)];
-    const rota = rotaCarpani(haritaId, h, t.risk);
+  const secilen = KART_SIRASI.map(([risk]) => {
+    const t = havuz.splice(havuz.indexOf(rastgele(havuz.filter(x => x.risk === risk))), 1)[0];
+    // Her limanda hedef, riskin gerektirdiği uzaklıktaki denizlerden seçilir
+    const uygun = Object.keys(DENIZ_ADI).filter(h => h !== haritaId && uzaklikRiski(denizUzakligi(haritaId, h)) === risk);
+    const acik = uygun.filter(acikMi);
+    const h = rastgele(acik.length ? acik : uygun);
+    const rota = rotaCarpani(haritaId, h, risk);
     return { ...t, bazKar: +(t.bazKar * rota).toFixed(2), rota, hedefHarita: h, hedefId: `${h}_liman`, hedefAd: DENIZ_ADI[h] };
   });
+  // İki yüksek riskli karttan çok kazandıran en son açılır
+  secilen.push(...secilen.splice(3).sort((a, b) => a.bazKar - b.bazKar));
+  return secilen.map((t, i) => ({ ...t, gerekItibar: TICARI_ITIBAR_KADEMELER[KART_SIRASI[i][1] - 1].min }));
 }
 
 // İnci primi: Kervan Ustası'nda 4 kutuyla 7 / 12 / 23; kâr gibi rütbe ve rota süresiyle büyür

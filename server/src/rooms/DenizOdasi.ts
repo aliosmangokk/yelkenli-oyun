@@ -2168,7 +2168,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
 
   private oyuncuLimanKorumadaMi(oy: OyuncuSim, simdiMs = Date.now()): boolean {
-    return !this.kanunsuzAktifMi(oy, simdiMs) && limanda(oy.s.x, oy.s.z);
+    return !this.kanunsuzAktifMi(oy, simdiMs) && !(oy.s as any).limanSavasta && limanda(oy.s.x, oy.s.z);
   }
 
   private pvpSaldiriKaydet(saldiran: OyuncuSim, hedef: OyuncuSim, simdiMs = Date.now()) {
@@ -3845,6 +3845,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.bogulmusAdim(oy, dt);
         if (s.hp <= 0) continue;
         oyuncuSur(s, oy.hedef, dt);
+        const limanSavasta = !!(s as any).limanSavasta;
+        if (oy.schema.limanSavasta !== limanSavasta) oy.schema.limanSavasta = limanSavasta;
         const simdiLimanda = !(s as any).baskinda && this.oyuncuLimanKorumadaMi(oy);
         if (simdiLimanda) {
           oy.limanIcinde = true;

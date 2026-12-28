@@ -1,5 +1,7 @@
 // Kervan panelinin canlı tarafı: riskle gelen yağmur ve şimşek, pusu masasındaki gemiler,
 // basılı tutarak imza. Yalnız panel açıkken döner.
+import { kervanSprite, kervanDenizi } from './render/kervanSahne.js';
+
 const MUHUR_SESI = '/ses/kervan_muhur.ogg';
 const TUTMA_MS = 1400;
 
@@ -71,21 +73,56 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
       taslar.push({ ...t, el });
     }
     if (masaAnahtar !== anahtar) { masaBas = performance.now(); masaAnahtar = anahtar; }
+    masaTazele();
+  }
+  // Gemi resimleri hazır oldukça harita taşlarının yerini fırtınalı deniz sahnesi alır
+  function masaTazele() {
+    const masa = taslar[0]?.el.parentNode;
+    if (!masa) return;
+    const zemin = kervanDenizi();
+    if (zemin) { masa.classList.add('kv-deniz'); masa.querySelector(':scope > img').src = zemin; }
+    for (const x of taslar) {
+      const sp = kervanSprite(x.gemi, x.rol === 'korsan');
+      if (!sp) continue;
+      const img = x.el.querySelector('img');
+      x.sp = sp; x.el.classList.add('kv-sprite');
+      img.removeAttribute('data-saydam');
+      img.src = sp.url;
+    }
     masaOynat(performance.now());
   }
+  // [yatay, su çizgisi (oran), genişlik px, aynalı mı] — gemiler sola bakar; soldaki korsanlar aynalanıp sana döner
+  const KORSAN_YERI = [[.09, .70, 112, true], [.91, .73, 122, false], [.365, .52, 68, true]];
   function masaOynat(zaman) {
     const masa = taslar[0]?.el.parentNode;
     if (!masa) return;
     const W = masa.clientWidth, H = masa.clientHeight, s = azHareket ? 0 : zaman / 1000;
     const gec = azHareket ? 1 : Math.max(0, Math.min(1, (zaman - masaBas) / 3200)), yum = 1 - Math.pow(1 - gec, 3);
+    const dostSay = taslar.filter(x => x.rol === 'dost').length;
+    let dost = 0;
     for (const x of taslar) {
-      let px = W / 2, py = H * .5;
-      if (x.rol === 'dost') { px += Math.cos(x.aci) * 150; py += Math.sin(x.aci) * 66; }
-      if (x.rol === 'korsan') { const uzak = 1.95 - .9 * yum, a = x.aci + Math.sin(s * .35 + x.i) * .09; px += Math.cos(a) * 300 * uzak; py += Math.sin(a) * 112 * uzak; x.el.style.opacity = .25 + .75 * yum; }
-      py += Math.sin(s * 1.6 + px * .02) * 3;
-      py = Math.max(x.el.offsetHeight / 2 + 40, Math.min(H - x.el.offsetHeight / 2 - 6, py));
-      x.el.style.transform = `translate(${px - x.el.offsetWidth / 2}px,${py - x.el.offsetHeight / 2}px)`;
-      x.el.style.zIndex = 2 + Math.round(py / 50);
+      let fx = .5, fy = .85, gen = 170, ayna = false, olcek = 1;
+      if (x.rol === 'dost') { fx = .5 + (dostSay === 2 && dost === 0 ? -.235 : .235); fy = .78; gen = 134; dost++; }
+      if (x.rol === 'korsan') {
+        [fx, fy, gen, ayna] = KORSAN_YERI[x.i];
+        const uzak = 1 - yum;   // ufuktan yaklaşır
+        fx += (fx < .5 ? -1 : 1) * uzak * .1; fy -= uzak * .08; olcek = 1 - uzak * .4;
+        x.el.style.opacity = .2 + .8 * yum;
+      }
+      const sal = Math.sin(s * 1.5 + fx * 9);
+      const py = H * fy + sal * 2;
+      x.el.style.zIndex = 2 + Math.round(fy * 20);
+      const img = x.el.querySelector('img');
+      if (x.sp) {
+        const boy = gen * x.sp.boy / x.sp.en;
+        x.el.style.width = gen + 'px';
+        x.el.style.transform = `translate(${W * fx - gen / 2}px,${py - boy * x.sp.su}px)`;
+        img.style.transformOrigin = `50% ${x.sp.su * 100}%`;
+        img.style.transform = `scale(${ayna ? -olcek : olcek},${olcek}) rotate(${Math.sin(s * 1.1 + fx * 7) * .9}deg)`;
+        x.el.querySelector('em').style.top = `${boy * x.sp.su + 6}px`;
+      } else {
+        x.el.style.transform = `translate(${W * fx - x.el.offsetWidth / 2}px,${Math.max(40, Math.min(H - x.el.offsetHeight - 6, py - x.el.offsetHeight * .7))}px)`;
+      }
     }
   }
 
@@ -121,6 +158,7 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
 
   return {
     masaKur,
+    masaTazele,
     // Yüksek riskli rota yeni seçildiğinde gök gürler
     tehlike() { gok(.3); simsek = 1; kalp(.45); },
     ac() {
