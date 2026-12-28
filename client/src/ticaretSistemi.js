@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { dalga, limanYakinMi } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
+import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import {
-  TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec,
+  TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI, denizUzakligi,
   gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
   batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, ticariItibarBilgi, ticaretVeriTemizle
 } from '../../shared/ticaret.js';
@@ -116,8 +117,8 @@ function stilEkle() {
 .tc-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:14px;align-items:start}
 /* Fırtına gecesi deniz haritası: parşömen atlas lacivert örtü altında, rotalar risk renginde */
 .tc-harita{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#050d13;border:1.5px solid var(--v2-brass-mid,rgba(212,174,104,.64));box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
-.tc-harita>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.55) contrast(1.12)}
-.tc-harita::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,44,62,.28),rgba(4,11,17,.82) 100%)}
+.tc-harita>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72)}
+.tc-harita::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,44,62,.1),rgba(4,11,17,.45) 100%)}
 .tc-harita svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .tc-harita path{fill:none;stroke-width:2;stroke-dasharray:5 6;opacity:.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .tc-harita path.dusuk{stroke:#72dba8}.tc-harita path.orta{stroke:#e8b85c}.tc-harita path.yuksek{stroke:#e86f5e}
@@ -343,8 +344,9 @@ body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!importan
   document.head.appendChild(s);
 }
 
-// Atlas görselindeki liman noktaları (yüzde)
-const HARITA_NOKTA = { map3: [21.5, 62], map2: [37, 24], map1: [42, 70], ruh: [12, 81], cam: [73, 24] };
+// 15 karelik deniz görselindeki liman noktaları (yüzde); Ruh Koyu karelerin dışında, sol alt köşede
+const HARITA_NOKTA = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, [[15, 32.6, 50.1, 67.5, 85.1][c], [25, 54, 80][r]]])));
+HARITA_NOKTA.ruh = [5, 87];
 function rotaYolu(a, b) {
   const [x1, y1] = HARITA_NOKTA[a], [x2, y2] = HARITA_NOKTA[b];
   return `M${x1} ${y1 * .5625} Q${(x1 + x2) / 2 + (y2 - y1) * .18} ${((y1 + y2) / 2 - (x2 - x1) * .18) * .5625} ${x2} ${y2 * .5625}`;
@@ -549,16 +551,37 @@ export function ticaretSistemiKur({
   function hedefKoordinatBul(sefer) {
     if (!sefer) return null;
     const hid = aktifHaritaAl();
-    if (sefer.hedefHarita !== hid) {
-      const bg = HARITALAR[hid]?.buzGecidi;
-      return bg ? { x: bg.x, z: bg.z, r: bg.r || 42, ad: bg.ad || 'Harita Geçidi', gecitMi: true } : null;
-    }
-    if (sefer.hedefTur === 'liman') {
+    // Denizden toplanan kargo her limanda bozdurulur; kontrat yükü başka denizdeyse sıradaki geçiş gösterilir
+    if (!sefer.ganimetMi && sefer.hedefHarita !== hid) return siradakiGecis(hid, sefer.hedefHarita);
+    if (sefer.ganimetMi || sefer.hedefTur === 'liman') {
       const lim = HARITALAR[hid]?.liman?.guvenli;
       return lim ? { x: lim.x, z: lim.z, r: (lim.r || 74) + 18, ad: HARITALAR[hid].limanAd, gecitMi: false } : null;
     }
     const isk = (TICARET_ISKELELERI[hid] || []).find(x => x.id === sefer.hedefId);
     return isk ? { x: isk.x, z: isk.z, r: isk.r, ad: isk.ad, gecitMi: false } : null;
+  }
+
+  // Hedefe giden en kısa açık yoldaki ilk adım: o kenar (Ruh Koyu'nda geçit halkası)
+  function siradakiGecis(hid, hedefH) {
+    if (hid === 'ruh') {
+      const bg = HARITALAR.ruh.buzGecidi;
+      return { x: bg.x, z: bg.z, r: bg.r || 42, ad: bg.ad || 'Harita Geçidi', gecitMi: true };
+    }
+    const son = hedefH === 'ruh' ? 'map3' : hedefH;
+    if (hid === son) return null; // Santorini'den Ruh Koyu'na [M] haritasından geçilir
+    const kuyruk = haritaKomsulari(hid).map(k => ({ id: k.id, ilk: k })), gorulen = new Set([hid]);
+    while (kuyruk.length) {
+      const { id, ilk } = kuyruk.shift();
+      if (gorulen.has(id) || !hedefGiris({ hedefHarita: id }).acik) continue;
+      gorulen.add(id);
+      if (id === son) {
+        const sinir = HARITALAR[hid].yaricap - 20, oy = oyuncuAl?.(), boy = v => Math.max(-sinir + 160, Math.min(sinir - 160, v || 0));
+        const yon = ilk.dx > 0 ? 'Doğu' : ilk.dx < 0 ? 'Batı' : ilk.dz > 0 ? 'Güney' : 'Kuzey';
+        return { x: ilk.dx ? ilk.dx * sinir : boy(oy?.x), z: ilk.dz ? ilk.dz * sinir : boy(oy?.z), r: 60, ad: `${DENIZ_ADI[ilk.id]} (${yon} kenarı)`, yon, gecitMi: true };
+      }
+      for (const k of haritaKomsulari(id)) kuyruk.push({ id: k.id, ilk });
+    }
+    return null;
   }
 
   function teslimYakinMi(sefer) {
@@ -688,7 +711,7 @@ export function ticaretSistemiKur({
     acKapa(false);
     const k = hedefKoordinatBul(v.aktifSefer);
     if (k && hedefAyarla) hedefAyarla(k.x, k.z);
-    bildir?.(`Sefer Başladı: ${dolu} Sandık ${teklif.mal} (Teminat ${tem.tutar.toLocaleString('tr-TR')} Altın)`, '#f5db98');
+    bildir?.(`Sefer Başladı: ${dolu} Sandık ${teklif.mal} (Teminat ${tem.tutar.toLocaleString('tr-TR')} Altın)${k ? '' : ' · [M] haritasından Ruh Koyu\'na geç'}`, '#f5db98');
   }
 
   // Acil kaçış: gemideki tüm malları denize at → anında tam hıza dön (teminat yanar, maks 3 büyük kutu denize düşer)
@@ -756,11 +779,12 @@ export function ticaretSistemiKur({
     const hk = hedefKoordinatBul(sf);
     const dist = (oy && hk) ? Math.round(Math.hypot(oy.x - hk.x, oy.z - hk.z)) : 0;
     const teslimHazir = teslimYakinMi(sf);
+    const mesafeYazi = !hk ? '[M] Ruh Koyu' : hk.yon ? `${hk.yon} · ${dist} m` : `${dist} m`;
     const imza = `${sf.id}|${sf.dolu}|${maxS}|${sf.koruma}|${sf.korumaAdet}|${sf.hedefHarita}|${teslimHazir ? 1 : 0}`;
     if (!zorla && imza === hudImza) {
       if (hudMesafeEl && dist !== sonHudDist) {
         sonHudDist = dist;
-        hudMesafeEl.textContent = hk ? `${dist} m` : '';
+        hudMesafeEl.textContent = mesafeYazi;
       }
       return;
     }
@@ -782,7 +806,7 @@ export function ticaretSistemiKur({
       </div>
       <div class="tch-hedef">
         <b>→ ${sf.ganimetMi ? 'En Yakın İskele' : sf.hedefAd}</b>
-        <span id="tch-dist">${hk ? `${dist} m` : ''}</span>
+        <span id="tch-dist">${mesafeYazi}</span>
       </div>
       ${sf.korumaAdet > 0 ? `<div class="tch-koruma">Muhafız: ${sf.korumaAdet}× ${sf.koruma === 'inci' ? 'Fırkateyn' : 'Kalyon'}</div>` : ''}
       <div class="tch-aks">
@@ -913,7 +937,7 @@ export function ticaretSistemiKur({
           <div class="tc-grid">
             <div class="tc-sol">
               <div class="tc-harita">
-                <img src="/atlas/stil_c_7harita_v2.jpg" alt="Deniz haritası" draggable="false">
+                <img src="/atlas/deniz15.webp" alt="Deniz haritası" draggable="false">
                 <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">
                   ${duraklar.map(d => `<path class="${d.risk}${d.hid === teklif.hedefHarita ? ' secili' : ''}" d="${rotaYolu(hid, d.hid)}"/>`).join('')}
                 </svg>
@@ -921,7 +945,7 @@ export function ticaretSistemiKur({
                 ${seciliKoruma === 'yok' ? '' : `<div class="tc-harita-muhafiz" style="left:${HARITA_NOKTA[hid][0]}%;top:${HARITA_NOKTA[hid][1]}%">${`<img src="${muhafizResmi(seciliKoruma === 'inci' ? 'elit_gemi' : 'kalyon')}" alt="Muhafız">`.repeat(kor.gemiAdet)}</div>`}
                 ${duraklar.map(d => `
                   <button type="button" class="tc-pin ${d.risk}${d.hid === teklif.hedefHarita ? ' secili' : ''}" data-hedef="${d.hid}" style="left:${HARITA_NOKTA[d.hid][0]}%;top:${HARITA_NOKTA[d.hid][1]}%">
-                    <i></i><span><b>${d.ad}</b><small>${d.riskAd} · +%${d.yuzde}</small></span>
+                    <i></i><span><b>${d.ad}</b><small>${denizUzakligi(hid, d.hid)} deniz · +%${d.yuzde}</small></span>
                   </button>`).join('')}
               </div>
 

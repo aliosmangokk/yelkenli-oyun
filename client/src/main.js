@@ -3518,17 +3518,14 @@ function atlastanGecis(hedefHaritaId) {
   if (oyuncu.hp <= 0) return ganimetBildir('Gemin battı! Önce yeniden yelken aç.', '#ff9b7a');
   const kilit = limanKilitSn(oyuncu);
   if (kilit > 0) return ganimetBildir(`⚔ Savaştasın! Haritadan yolculuk için ${Math.ceil(kilit)} sn çatışmadan uzak dur.`, '#ff9a52');
-  const gecit = haritaBul(aktifHaritaId).buzGecidi;
-  if (gecit && ticaretSistemi?.aktifHedefHaritaAl?.()) return ganimetBildir('📦 Ambarında yük var! Başka denize ancak geçitten yelkenle geçebilirsin.', '#e8b85c');
+  const yuk = ticaretSistemi?.aktifHedefHaritaAl?.(); // yükle yalnız yükün hedefine geçilir (Ruh Koyu seferi)
+  if (yuk && yuk !== hedefHaritaId) return ganimetBildir('📦 Ambarında yük var! Harita kenarından yelkenle git.', '#e8b85c');
   haritaGecis(hedefHaritaId);
 }
 // Kenardan geçiş: gemi sınırdaki sise girince "Harita Değiştir" butonu çıkar, buton oklu haritayı açar
 const kenarBtn = document.getElementById('kenar-btn');
-const kargoHedefAl = () => ticaretSistemi?.aktifHedefHaritaAl?.();
 const kenarGirisAl = id => haritaGirisKontrol(id, { seviye: profil.veri.seviye || 1, kuzeyAcik: profil.kuzeyAcikMi(testKuzeyAcik), zorlaAcik: !!testKuzeyAcik });
-// Yük, geçidi olan haritada yalnız kendi hedefine taşınır (atlas kuralıyla aynı)
-const yukEngelMi = id => { const h = kargoHedefAl(); return !!h && h !== id && !!haritaBul(aktifHaritaId).buzGecidi; };
-const kenarSecenekleri = () => haritaKomsulari(aktifHaritaId).filter(k => kenarGirisAl(k.id).acik && !yukEngelMi(k.id));
+const kenarSecenekleri = () => haritaKomsulari(aktifHaritaId).filter(k => kenarGirisAl(k.id).acik);
 let kenarBtnAcik = false;
 function kenarBtnAdim(uygun) {
   const k = uygun && oyuncu.hp > 0 && !panelSinifAcik && !bogulmus.aktif && !gecisPerdesi.aktif ? kenarYakin(aktifHaritaId, oyuncu.x, oyuncu.z) : null;
@@ -3541,11 +3538,7 @@ function kenarBtnAdim(uygun) {
 kenarBtn?.addEventListener('click', () => {
   const yakin = kenarYakin(aktifHaritaId, oyuncu.x, oyuncu.z), secenek = kenarSecenekleri().filter(k => k.id === yakin?.id); // her kenar yalnız kendi yönündeki haritaya açılır
   if (!yakin?.id || oyuncu.hp <= 0) return;
-  if (!secenek.length) {
-    const yuk = yukEngelMi(yakin.id);
-    return ganimetBildir(!yuk ? `🔒 ${kenarGirisAl(yakin.id).sebep}`
-      : kargoHedefAl() === aktifHaritaId ? '📦 Ambarında yük var! Önce onu bu denizde teslim et.' : '📦 Ambarında yük var! Başka denize ancak geçitten yelkenle geçebilirsin.', yuk ? '#e8b85c' : '#ff9b7a');
-  }
+  if (!secenek.length) return ganimetBildir(`🔒 ${kenarGirisAl(yakin.id).sebep}`, '#ff9b7a');
   hedef = null;
   if (ag?.bagli) ag.rotaDurYolla?.();
   dunyaAtlas.kenarAc(secenek, kenardanGit);
@@ -6940,15 +6933,13 @@ function adim(dt) {
 
   // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü
   const kuzeyAcikMi = profil.kuzeyAcikMi(testKuzeyAcik);
-  const kargoHedefH = ticaretSistemi?.aktifHedefHaritaAl?.();
-  const kargoGecitte = !!kargoHedefH && kargoHedefH !== aktifHaritaId;
-  // Haritalar arası yol kenarlardır; geçit halkası yalnız ambarda başka denize yük varken ve Ruh Ağacı Koyu'nda açılır
-  const gecitAcik = kargoGecitte || aktifHaritaId === 'ruh';
+  // Haritalar arası yol kenarlardır (yükle de); geçit halkası yalnız Ruh Ağacı Koyu'nda açılır
+  const gecitAcik = aktifHaritaId === 'ruh';
   kenarBtnAdim(gecitBeklemeT <= 0);
   if (gecitBeklemeT > 0) gecitBeklemeT = Math.max(0, gecitBeklemeT - dt);
   else if (oyuncu.hp > 0) {
     const bg = haritaBul(aktifHaritaId).buzGecidi;
-    const hedefH = kargoGecitte ? kargoHedefH : bg?.hedefHarita;
+    const hedefH = bg?.hedefHarita;
     const bgGiris = bg && hedefH
       ? haritaGirisKontrol(hedefH, { seviye: profil.veri.seviye || 1, kuzeyAcik: kuzeyAcikMi, zorlaAcik: !!testKuzeyAcik })
       : null;

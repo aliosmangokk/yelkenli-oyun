@@ -7,6 +7,8 @@
 // · NPC Lonca Kervanları: harita genelinde ticaret yaptıkça Sv.1 → Sv.5 gemi/can/ateş gücü büyütür
 // · Batışta %40 ziyan, kalan %60 yük denizde EN FAZLA 3 büyük koyu ahşap küp paketine bölünür
 
+import { HARITA_DUZENI } from './haritaDuzeni.js';
+
 export const TICARI_ITIBAR_KADEMELER = [
   { sv: 1, ad: 'Çırak Tüccar', min: 0, bonus: 0 },
   { sv: 2, ad: 'Kıyı Kaptanı', min: 100, bonus: 5 },
@@ -212,6 +214,52 @@ export const TICARET_TEKLIFLERI = {
   }
 };
 
+// ---- 15 haritalık dünya: sefer riski uzaklığa göre (1 deniz düşük, 2 deniz orta, 3+ yüksek) ----
+export const DENIZ_ADI = {
+  karayip: 'Karayip', endulus: 'Endülüs', map3: 'Santorini', baharat: 'Baharat Denizi', cin: 'Doğu Çin',
+  kanada: 'Kanada', cam: 'Niflheim', map2: 'Donmuş Kuzey', sibirya: 'Sibirya', japonya: 'Japonya',
+  map1: 'Amazon', afrika: 'Batı Afrika', misir: 'Mısır', muson: 'Muson Adaları', avustralya: 'Avustralya',
+  ruh: 'Ruh Koyu'
+};
+const HARITA_KARE = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, [c, r]])));
+
+// Kaç deniz ötede (yalnız kenardan geçilir, çapraz yok). Düzenin dışındaki Ruh Koyu, Santorini'nin 1 deniz ötesi sayılır.
+export function denizUzakligi(a, b) {
+  if (a === b) return 0;
+  if (a === 'ruh') return 1 + denizUzakligi('map3', b);
+  if (b === 'ruh') return 1 + denizUzakligi(a, 'map3');
+  const x = HARITA_KARE[a], y = HARITA_KARE[b];
+  return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]);
+}
+const uzaklikRiski = d => (d === 1 ? 'dusuk' : d === 2 ? 'orta' : 'yuksek');
+
+// Yeni limanların malları "Ad:ikon". Sıra: 3 düşük, 3 orta, 2 yüksek
+const YENI_LIMAN_MALLARI = {
+  karayip: ['Şeker Romu:s_nektar', 'Resif İncisi:s_sedef', 'Yelken Bezi:u_dokuma', 'Korsan Barutu:s_kaldera', 'Fırtına Pusulası:k_run', 'Batık Dublonu:u_eldorado', 'Kaptan Mührü:s_muhur', 'Lanetli Hazine:u_tac'],
+  endulus: ['Zeytinyağı Küpü:s_nektar', 'Kurtuba Tütsüsü:u_tutsu', 'Gırnata İpeği:s_ipek', 'Toledo Çeliği:k_celik', 'Safran Kesesi:u_gunes', 'Mozaik Çini:k_run', 'Altın Kule Külçesi:s_apollon', 'Halife Mührü:s_muhur'],
+  baharat: ['Zencefil Küpü:s_nektar', 'Tarçın Balyası:s_kaldera', 'Sandal Ağacı Özü:u_tutsu', 'Hint Dokuması:u_dokuma', 'Kehribar Reçinesi:k_kehribar', 'Hürmüz İncisi:s_sedef', 'Yakut Sandığı:s_muhur', 'Sultan Tacı:u_tac'],
+  cin: ['Yeşil Çay Sandığı:s_nektar', 'Porselen Vazo:s_sedef', 'Çin İpeği:s_ipek', 'Yeşim Heykeli:u_zumrut', 'Havai Fişek Barutu:s_kaldera', 'Ejder Tütsüsü:u_tutsu', 'İmparator Mührü:s_muhur', 'Ejder İncisi:k_aurora'],
+  japonya: ['Kiraz Çiçeği Özü:s_nektar', 'Pirinç Kâğıdı:u_dokuma', 'Kimono İpeği:s_ipek', 'Samuray Çeliği:k_celik', 'Lake Kutu:u_obsidyen', 'Tapınak Zırhı:s_athena', 'Gece İncisi:k_aurora', 'Şogun Mührü:s_muhur'],
+  cam: ['Çam Reçinesi:k_kehribar', 'Bal Likörü:s_nektar', 'Tilki Kürkü:k_kurk', 'Rün Tableti:k_run', 'Savaş Baltası:k_celik', 'Kuzgun Tılsımı:k_odin', 'Buz Yüreği:k_ymir', 'Jarl Tacı:u_tac'],
+  sibirya: ['Samur Kürkü:k_kurk', 'Huş Balı:s_nektar', 'Kutup Amberi:k_kehribar', 'Gök Demiri:k_celik', 'Mamut Oyması:k_run', 'Şaman Tılsımı:k_odin', 'Buz Elması:k_aurora', 'Çar Mührü:s_muhur'],
+  kanada: ['Akçaağaç Şurubu:s_nektar', 'Kunduz Kürkü:k_kurk', 'Somon Fıçısı:s_sedef', 'Battaniye Balyası:u_dokuma', 'Irmak Altını:u_gunes', 'Totem Oyması:s_medusa', 'Kuzey Safiri:k_aurora', 'Şef Mührü:s_muhur'],
+  afrika: ['Kakao Çuvalı:s_nektar', 'Kola Cevizi:k_kehribar', 'Boyalı Kumaş:u_dokuma', 'Baobab Yağı:s_sedef', 'Kaya Tuzu:k_ymir', 'Tunç Kalkan:s_athena', 'Kral Altını:u_eldorado', 'Ata Maskesi:s_medusa'],
+  misir: ['Papirüs Tomarı:u_dokuma', 'Lotus Yağı:s_nektar', 'Mür Reçinesi:u_tutsu', 'Lacivert Taşı:k_aurora', 'Skarabe Taşı:u_zumrut', 'Bronz Ayna:s_athena', 'Firavun Altını:u_eldorado', 'Firavun Tacı:u_tac'],
+  muson: ['Yasemin Özü:s_nektar', 'Hindistan Cevizi:k_kehribar', 'Batik Kumaşı:u_dokuma', 'Muson İncisi:s_sedef', 'Kaplan Gözü:u_gunes', 'Tik Oyması:s_medusa', 'Tapınak Zümrüdü:u_zumrut', 'Raca Tacı:u_tac'],
+  avustralya: ['Okaliptüs Yağı:s_nektar', 'Kızıl Mercan:s_sedef', 'Yün Balyası:k_kurk', 'Demir Cevheri:k_celik', 'Kızıl Toprak Özü:s_kaldera', 'Opal Taşı:k_aurora', 'Altın Damarı:s_apollon', 'Yıldız Opali:s_muhur']
+};
+const MAL_KADEME = [['dusuk', 0.22, 10], ['dusuk', 0.24, 11], ['dusuk', 0.26, 12], ['orta', 0.42, 22], ['orta', 0.45, 24], ['orta', 0.40, 20], ['yuksek', 0.72, 40], ['yuksek', 0.78, 44]];
+const RISK_AD = { dusuk: 'Düşük Risk', orta: 'Orta Risk', yuksek: 'Yüksek Risk' };
+for (const [hid, mallar] of Object.entries(YENI_LIMAN_MALLARI)) {
+  TICARET_TEKLIFLERI[hid] = {
+    baslik: `${DENIZ_ADI[hid]} Kervan Loncası`, kaynakAd: DENIZ_ADI[hid],
+    teklifler: mallar.map((m, i) => {
+      const [mal, ikon] = m.split(':'), [risk, bazKar, itibar] = MAL_KADEME[i];
+      return { id: `${hid}_${i}`, ikon, risk, riskAd: RISK_AD[risk], mal, hedefTur: 'liman', bazKar, itibar };
+    })
+  };
+}
+
 // Her 3 risk seviyesinden en az 1 garanti edecek şekilde havuzdan rastgele 5 teklif seç
 export function rastgeleTekliflerSec(haritaId = 'map3', adet = 5) {
   const bolge = TICARET_TEKLIFLERI[haritaId] || TICARET_TEKLIFLERI.map3;
@@ -234,7 +282,12 @@ export function rastgeleTekliflerSec(haritaId = 'map3', adet = 5) {
   while (secilen.length < adet && kalan.length) secilen.push(kalan.pop());
   const sira = { dusuk: 0, orta: 1, yuksek: 2 };
   secilen.sort((a, b) => (sira[a.risk] - sira[b.risk]));
-  return secilen;
+  // Her limanda hedef, riskin gerektirdiği uzaklıktaki denizlerden seçilir
+  return secilen.map(t => {
+    const aday = Object.keys(DENIZ_ADI).filter(h => h !== haritaId && uzaklikRiski(denizUzakligi(haritaId, h)) === t.risk);
+    const h = aday[Math.floor(Math.random() * aday.length)];
+    return { ...t, hedefHarita: h, hedefId: `${h}_liman`, hedefAd: DENIZ_ADI[h] };
+  });
 }
 
 // Zorlu (yüksek riskli) uzak seferlerin inci primi. İki muhafız ve Fırkateyn bedelinin altında kalır.
