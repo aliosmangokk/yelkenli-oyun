@@ -1454,6 +1454,11 @@ function kusatmaNoktasi(E, p, digerleri, rnd) {
   return sec;
 }
 
+// Vurulan gemi, oyuncunun son isabetinden sonra bir süre (saldiriSure) ve yalnız görüş alanındaki oyuncuyu takip eder.
+const TAKIP_GORUS = 240; // m; sunucudaki savunma hedef seçimiyle aynı
+// Kendi atışı savunmadaki geminin süresini uzatmaz: uzatsaydı oyuncu ateşi kesse de menzilde kaldıkça takip hiç bitmezdi
+function atisKavgasi(E) { if (!E.savunmaModu) E.saldiriSure = Math.max(E.saldiriSure || 0, 12); }
+
 // Düşman yapay zekâsı: Normal NPC'ler 1'er gülle sıkar; Büyük NPC'ler (Büyük Kalyon / Kraken / Aile Amirali) saniyede 1 "tak-tak" sıkar; Boss 10'da 1 çağrılır!
 export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   // Her tikin başında sonYanma sıfırlanır: batan NPC'de eski alev tikinin sonsuz tekrarlanması önlenir!
@@ -1486,7 +1491,6 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
 
   // Sıkı Bölge Tasması: Map 1 aile gemileri kendi kalesini korur; Map 2 serbestGez NPC'leri tüm haritada gezer!
   const sinirNpc = HARITA_YARI - 14;
-  if ((E.saldiriSure || 0) > 0) E.saldiriSure = Math.max(0, E.saldiriSure - dt);
   // Eşik (pay − 3.5) kaydir'in en dar NPC payının altında: kıyı boyunca kayan gemi ışınlanıp geri dönmez
   karadanCikar(E, npcKaraPay(E), false, dt);
   const bolgeli = !E.serbestGez && Number.isFinite(E.evX) && Number.isFinite(E.evZ);
@@ -1611,7 +1615,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
       E.wt = cokYakin ? 2.2 : bordaYakin ? 4.2 + rnd() * 2.6 : tasmaAsildi ? Math.max(3.8, Math.min(24, wMes / 9 + 3)) : Math.max(5, Math.min(Number.isFinite(E.gorevX) ? 6 : 28, wMes / 9 + 3)); // görev/eskort merkezi hareketliyse sık tazelenir
     } else {
       const kaciyor = E.tip === 'tuccar' && kiskirtildi;
-      const gorusR = (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
+      const gorusR = E.savunmaModu ? TAKIP_GORUS : (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
       const agresifTakip = !siraBekler && !kaciyor && !E.ateskesHedef && !savunmaBekle && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
       // Çift gezen gemi: önder yol seçer, eşi onun çevresinde kalır
       const dost = !agresifTakip && E.yardimDost?.hp > 0 ? E.yardimDost : null; // vurulan dosta doğru yelken açar
@@ -1739,7 +1743,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
     E.fitil -= dt;
     if (E.fitil <= 0) {
       E.fitil = 0; if (!uygunAtis) { E.cd = .2; return null; }
-      E.saldiriSure = 12;
+      atisKavgasi(E);
       const sv = E.sv || 1;
       const yuksekSv = sv >= 6 || E.tip === 'boss';
       const tx = p.x;
@@ -1778,12 +1782,12 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
     if (uygun && (bas === E ? E.cd <= 0 : bas.fitil > .3 || yalniz)) {
       E.fitil = bas === E ? ORTAK_SALVO_SN : yalniz ? .25 : bas.fitil;
       E.davulBasladi = bas === E;
-      E.saldiriSure = 12;
+      atisKavgasi(E);
     }
   } else if (E.cd <= 0 && uygun) {
     E.fitil = seriBuyuk ? .2 : .25;
     E.fitilBasladi = !seriBuyuk;
-    E.saldiriSure = 12;
+    atisKavgasi(E);
   }
   return null;
 }

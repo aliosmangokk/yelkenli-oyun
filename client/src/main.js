@@ -6230,7 +6230,9 @@ function adim(dt) {
         filoHasariSay(d, Math.round(oncekiN - d.s.hp));
         const battiO = hasarVer(oyuncu, dmgNtoO);
         oyuncu.sonHasarSure = 0;
-        yerelNpcSaldiriUyar(d);
+        // Savunmadaki gemiye ancak oyuncu yürürken bindirirse saldırı sayılır; takip sürerken ya da duran oyuncuya
+        // geminin kendisi sürtünürse sayılmaz (yoksa takip hiç bitmez)
+        if (!(d.s.savunmaModu && (d.s.saldiriSure > 0 || Math.abs(oyuncu.v || 0) < 2))) yerelNpcSaldiriUyar(d);
         hasarEkrana(`💥 -${dmgOtoN}`, d.s.x, d.mesh.position.y + 18, d.s.z, { renk: '#ffb25c' });
         hasarEkrana(`💥 -${dmgNtoO}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
         ses.isabet(1); sarsit(0.52, 0.22);

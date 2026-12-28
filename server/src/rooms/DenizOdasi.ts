@@ -4410,7 +4410,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const yakinOyOncelik = !!(enYakinOy && !limanda(enYakinOy.s.x, enYakinOy.s.z) && enYakinOyD < 96 && rakipD > 115);
       const rakipAktif = !saldiranAktif && !yakinOyOncelik && !!(rakipNpc && rakipNpc.s.hp > 0 && !oyuncuMesgul(n, adimMs));
       // Dövüş bitti: yardımcı oyuncuyu bırakır, kendi sularına döner (Unutulmuşların Adası dışında bunu yapan başka adım yok)
-      if (n.s.dayanisma && n.destekTip === 'oyuncu' && !(n.s.saldiriSure > 0)) this.destekBirak(n);
+      if (n.destekTip === 'oyuncu' && !(n.s.saldiriSure > 0)) this.destekBirak(n);
       const destekOy = !saldiranAktif && !rakipAktif && n.destekTip === 'oyuncu' && n.destekHedefId ? this.oyuncuSim.get(n.destekHedefId) : undefined;
       const destekAktif = !!(destekOy && destekOy.s.hp > 0 && !limanda(destekOy.s.x, destekOy.s.z));
       if (n.s.savunmaModu) {
@@ -4583,8 +4583,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const dmgNtoO = Math.max(1, Math.min(Math.round((oy.s.maxHp || 165) * 0.25), Math.round(oncekiN * (0.08 + Math.random() * 0.04))));
         const battiN = hasarVer(n.s, dmgOtoN);
         const battiO = hasarVer(oy.s, dmgNtoO);
-        n.s.saldiriSure = Math.max(n.s.saldiriSure || 0, 22); n.s.wt = 0; n.vuranlar.add(oy.id); n.sonOyuncuVurusMs = adimMs; n.sonOyuncuVuranId = oy.id;
-        this.aileYardimCagir(n, oy.id);
+        // Savunmadaki gemiye ancak oyuncu yürürken bindirirse saldırı sayılır; takip sürerken ya da duran oyuncuya
+        // geminin kendisi sürtünürse sayılmaz (yoksa takip hiç bitmez)
+        const surtunme = !!n.s.savunmaModu && ((n.s.saldiriSure || 0) > 0 || Math.abs(oy.s.v || 0) < 2);
+        n.s.wt = 0; n.vuranlar.add(oy.id); n.sonOyuncuVurusMs = adimMs; n.sonOyuncuVuranId = oy.id;
+        if (!surtunme) {
+          n.s.saldiriSure = Math.max(n.s.saldiriSure || 0, 22);
+          this.aileYardimCagir(n, oy.id);
+        }
         if ((n.s.cd || 0) > 0.35) n.s.cd = 0.35;
         oy.s.sonHasarSure = 0;
         this.npcSchemaYaz(n.schema, n.s);
