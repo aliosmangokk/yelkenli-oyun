@@ -2,19 +2,21 @@
 // · 4 Ana Gemi Ambar Slotu (4 / 7 / 11 / 16) + Tüm Özel Gemiler Büyük Fırkateyn ile eşit (16 Slot)
 // · Yük arttıkça seyir hızı %0 → -%50 düşer
 // · 3 Risk Seviyesi (Yeşil Düşük → Kehribar Orta → Kızıl Yüksek; mor yok) — TÜM TESLİMATLAR DİĞER LİMANLARA
-// · Teminat Yatırma (%30 / %40 / %50): teslimde tam iade + kâr, batışta yanar
+// · Teminat Yatırma (%40 / %60 / %80): teslimde tam iade + kâr, batışta yanar
+// · Kazanç, aynı sürede o haritada avlanmaya denk: Kervan Ustası (Sv.3) tam eşit, rütbeyle %60 → %125
 // · Anti-sömürü: yağma değeri yanan teminatın %68'ini aşamaz, itibar yük oranına ve muhafıza göre ölçeklenir
 // · NPC Lonca Kervanları: harita genelinde ticaret yaptıkça Sv.1 → Sv.5 gemi/can/ateş gücü büyütür
 // · Batışta %40 ziyan, kalan %60 yük denizde EN FAZLA 3 büyük koyu ahşap küp paketine bölünür
 
 import { HARITA_DUZENI } from './haritaDuzeni.js';
+import { HARITALAR } from './haritalar.js';
 
 export const TICARI_ITIBAR_KADEMELER = [
   { sv: 1, ad: 'Çırak Tüccar', min: 0, bonus: 0 },
-  { sv: 2, ad: 'Kıyı Kaptanı', min: 100, bonus: 5 },
-  { sv: 3, ad: 'Kervan Ustası', min: 300, bonus: 10 },
-  { sv: 4, ad: 'Deniz Tekeli', min: 700, bonus: 17 },
-  { sv: 5, ad: 'İmparatorluk Armatörü', min: 1500, bonus: 25 }
+  { sv: 2, ad: 'Kıyı Kaptanı', min: 100, bonus: 33 },
+  { sv: 3, ad: 'Kervan Ustası', min: 300, bonus: 67 },
+  { sv: 4, ad: 'Deniz Tekeli', min: 700, bonus: 87 },
+  { sv: 5, ad: 'İmparatorluk Armatörü', min: 1500, bonus: 108 }
 ];
 
 // Haritada doğal ticaret yaptıkça güçlenen NPC Lonca Kervanı kademeleri (Sv.1 → Sv.5)
@@ -68,13 +70,21 @@ export function slotSermaye(haritaId = 'map3') {
   return 320; // map3 (1. Durak · Santorini)
 }
 
-// Teminat Yatırma: mal değerinin riske göre belirli oranı (%30 / %40 / %50)
-export function teminatHesapla(malDegeri = 0, risk = 'dusuk') {
+// Oyuncu sözleşmesinde bir kutunun değeri: limanın av kazancıyla orantılı (Santorini 830). NPC kervan ganimeti slotSermaye'de kalır.
+const YUK_DEGERI = {
+  map3: 830, map2: 1600, endulus: 2400, map1: 2900, misir: 2900, afrika: 3300, karayip: 3600, cam: 3800,
+  muson: 4000, kanada: 4500, baharat: 4700, cin: 4800, sibirya: 4900, japonya: 5300, avustralya: 6200
+};
+export const yukDegeri = haritaId => YUK_DEGERI[haritaId] || YUK_DEGERI.map3;
+
+// Teminat Yatırma: mal değerinin riske göre belirli oranı (%40 / %60 / %80)
+// rota: uzun yol hem daha çok kazandırır hem daha büyük teminat ister (kayıp/kazanç oranı aynı kalır)
+export function teminatHesapla(malDegeri = 0, risk = 'dusuk', rota = 1) {
   const d = Math.max(0, Number(malDegeri) || 0);
-  const oran = risk === 'dusuk' ? 0.30 : risk === 'orta' ? 0.40 : 0.50;
+  const oran = risk === 'dusuk' ? 0.40 : risk === 'orta' ? 0.60 : 0.80;
   return {
     oranYuzde: Math.round(oran * 100),
-    tutar: Math.max(60, Math.round(d * oran))
+    tutar: Math.max(60, Math.round(d * oran * rota))
   };
 }
 
@@ -112,6 +122,10 @@ export function korumaItibarHesapla(bazItibar = 6, korumaTipi = 'yok', doluSlot 
     yukOranYuzde: Math.round(yukOran * 100)
   };
 }
+
+// Başarısız sefer (batma, iptal, yükü denize atma) o seferin itibar kazancından çeyrek fazlasını götürür.
+// Kazanç zaten riske, yüke ve muhafıza göre ölçekli olduğu için kayıp da zorlukla birlikte büyür.
+export const seferItibarKaybi = odul => Math.ceil(Math.max(0, odul) * 1.25);
 
 export function batisPaketleriHesapla(doluSlot = 0) {
   const dolu = Math.max(0, Math.floor(Number(doluSlot) || 0));
@@ -165,51 +179,40 @@ export const TICARET_TEKLIFLERI = {
   map3: {
     durakNo: 1, baslik: 'Santorini Kervan Loncası', kaynakAd: 'Santorini',
     teklifler: [
-      { id: 's_sedef',   ikon: 's_sedef',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Poseidon Sedefi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 10 },
-      { id: 's_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Olimpos Nektarı',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 11 },
-      { id: 's_apollon', ikon: 's_apollon', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Apollon Külçesi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 12 },
-      { id: 's_athena',  ikon: 's_athena',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Athena Zırh Parçası',  hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.42, itibar: 22 },
-      { id: 's_medusa',  ikon: 's_medusa',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Medusa Yılan Taşı',    hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.45, itibar: 24 },
-      { id: 's_kaldera', ikon: 's_kaldera', risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kaldera Ateş Özü',     hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.40, itibar: 20 },
-      { id: 's_ipek',    ikon: 's_ipek',    risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Kraliyet İpeği',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.70, itibar: 40 },
-      { id: 's_muhur',   ikon: 's_muhur',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Poseidon Mührü',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.76, itibar: 44 }
+      { id: 's_sedef',   ikon: 's_sedef',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Poseidon Sedefi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 5 },
+      { id: 's_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Olimpos Nektarı',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 6 },
+      { id: 's_apollon', ikon: 's_apollon', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Apollon Külçesi',      hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 7 },
+      { id: 's_athena',  ikon: 's_athena',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Athena Zırh Parçası',  hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.42, itibar: 12 },
+      { id: 's_medusa',  ikon: 's_medusa',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Medusa Yılan Taşı',    hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.45, itibar: 13 },
+      { id: 's_kaldera', ikon: 's_kaldera', risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kaldera Ateş Özü',     hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.40, itibar: 11 },
+      { id: 's_ipek',    ikon: 's_ipek',    risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Kraliyet İpeği',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.78, itibar: 21 },
+      { id: 's_muhur',   ikon: 's_muhur',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Poseidon Mührü',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.84, itibar: 23 }
     ]
   },
   map2: {
     durakNo: 2, baslik: 'Donmuş Kuzey Kervan Loncası', kaynakAd: 'Donmuş Kuzey',
     teklifler: [
-      { id: 'k_run',      ikon: 'k_run',      risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Runik Buz Taşı',    hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 10 },
-      { id: 'k_kehribar', ikon: 'k_kehribar', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kuzey Kehribarı',   hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 11 },
-      { id: 'k_celik',    ikon: 'k_celik',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Fiyort Çeliği',     hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 12 },
-      { id: 'k_ymir',     ikon: 'k_ymir',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Ymir Buz Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.42, itibar: 22 },
-      { id: 'k_kurk',     ikon: 'k_kurk',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Valkür Kürkü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.45, itibar: 24 },
-      { id: 'k_kraken',   ikon: 'k_kraken',   risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kraken Mürekkebi',  hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.40, itibar: 20 },
-      { id: 'k_odin',     ikon: 'k_odin',     risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Odin Kuzgun Mührü', hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.72, itibar: 40 },
-      { id: 'k_aurora',   ikon: 'k_aurora',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Aurora Kristali',   hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.78, itibar: 44 }
+      { id: 'k_run',      ikon: 'k_run',      risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Runik Buz Taşı',    hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.22, itibar: 5 },
+      { id: 'k_kehribar', ikon: 'k_kehribar', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kuzey Kehribarı',   hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.24, itibar: 6 },
+      { id: 'k_celik',    ikon: 'k_celik',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Fiyort Çeliği',     hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.26, itibar: 7 },
+      { id: 'k_ymir',     ikon: 'k_ymir',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Ymir Buz Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.42, itibar: 12 },
+      { id: 'k_kurk',     ikon: 'k_kurk',     risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Valkür Kürkü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.45, itibar: 13 },
+      { id: 'k_kraken',   ikon: 'k_kraken',   risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kraken Mürekkebi',  hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.40, itibar: 11 },
+      { id: 'k_odin',     ikon: 'k_odin',     risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Odin Kuzgun Mührü', hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.78, itibar: 21 },
+      { id: 'k_aurora',   ikon: 'k_aurora',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Aurora Kristali',   hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.84, itibar: 23 }
     ]
   },
   map1: {
     durakNo: 3, baslik: 'Amazon Kervan Loncası', kaynakAd: 'Amazon',
     teklifler: [
-      { id: 'u_obsidyen', ikon: 'u_obsidyen', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Aztek Obsidyeni',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.22, itibar: 10 },
-      { id: 'u_tutsu',    ikon: 'u_tutsu',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Tapınak Tütsüsü',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.24, itibar: 11 },
-      { id: 'u_dokuma',   ikon: 'u_dokuma',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'İnka Dokuması',           hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.26, itibar: 12 },
-      { id: 'u_zumrut',   ikon: 'u_zumrut',   risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Quetzal Zümrüdü',         hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.42, itibar: 22 },
-      { id: 'u_gunes',    ikon: 'u_gunes',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Güneş Kurbanı Altını',    hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.45, itibar: 24 },
-      { id: 'u_lanet',    ikon: 'u_lanet',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Lanetli Şişe Özü',        hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.40, itibar: 20 },
-      { id: 'u_eldorado', ikon: 'u_eldorado', risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'El Dorado Külçesi',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.72, itibar: 40 },
-      { id: 'u_tac',      ikon: 'u_tac',      risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Kayıp İmparatorluk Tacı', hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.78, itibar: 46 }
-    ]
-  },
-  ruh: {
-    durakNo: 0, baslik: 'Ruh Koyu Kervan Loncası', kaynakAd: 'Ruh Koyu',
-    teklifler: [
-      { id: 'r_nektar',  ikon: 's_nektar',  risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Kutsal Ruh Özü',       hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.26, itibar: 12 },
-      { id: 'r_lanet',   ikon: 'u_lanet',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Abis Feneri Özü',      hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.28, itibar: 14 },
-      { id: 'r_aurora',  ikon: 'k_aurora',  risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Ruh Kristali Sandığı', hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.46, itibar: 24 },
-      { id: 'r_odin',    ikon: 'k_odin',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Kuzgun Kehaneti',      hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.48, itibar: 26 },
-      { id: 'r_tac',     ikon: 'u_tac',     risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Ebedi Ruh Tacı',       hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.76, itibar: 44 },
-      { id: 'r_muhur',   ikon: 's_muhur',   risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Abis Hükümdar Mührü',  hedefTur: 'liman', hedefHarita: 'map1', hedefId: 'map1_liman', hedefAd: 'Amazon', bazKar: 0.80, itibar: 48 }
+      { id: 'u_obsidyen', ikon: 'u_obsidyen', risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Aztek Obsidyeni',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.22, itibar: 5 },
+      { id: 'u_tutsu',    ikon: 'u_tutsu',    risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'Tapınak Tütsüsü',         hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.24, itibar: 6 },
+      { id: 'u_dokuma',   ikon: 'u_dokuma',   risk: 'dusuk',  riskAd: 'Düşük Risk',  mal: 'İnka Dokuması',           hedefTur: 'liman', hedefHarita: 'map3', hedefId: 'map3_liman', hedefAd: 'Santorini',    bazKar: 0.26, itibar: 7 },
+      { id: 'u_zumrut',   ikon: 'u_zumrut',   risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Quetzal Zümrüdü',         hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.42, itibar: 12 },
+      { id: 'u_gunes',    ikon: 'u_gunes',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Güneş Kurbanı Altını',    hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.45, itibar: 13 },
+      { id: 'u_lanet',    ikon: 'u_lanet',    risk: 'orta',   riskAd: 'Orta Risk',   mal: 'Lanetli Şişe Özü',        hedefTur: 'liman', hedefHarita: 'map2', hedefId: 'map2_liman', hedefAd: 'Donmuş Kuzey', bazKar: 0.40, itibar: 11 },
+      { id: 'u_eldorado', ikon: 'u_eldorado', risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'El Dorado Külçesi',       hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.78, itibar: 21 },
+      { id: 'u_tac',      ikon: 'u_tac',      risk: 'yuksek', riskAd: 'Yüksek Risk', mal: 'Kayıp İmparatorluk Tacı', hedefTur: 'liman', hedefHarita: 'ruh',  hedefId: 'ruh_liman',  hedefAd: 'Ruh Koyu',     bazKar: 0.84, itibar: 23 }
     ]
   }
 };
@@ -218,20 +221,28 @@ export const TICARET_TEKLIFLERI = {
 export const DENIZ_ADI = {
   karayip: 'Karayip', endulus: 'Endülüs', map3: 'Santorini', baharat: 'Baharat Denizi', cin: 'Doğu Çin',
   kanada: 'Kanada', cam: 'Niflheim', map2: 'Donmuş Kuzey', sibirya: 'Sibirya', japonya: 'Japonya',
-  map1: 'Amazon', afrika: 'Batı Afrika', misir: 'Mısır', muson: 'Muson Adaları', avustralya: 'Avustralya',
-  ruh: 'Ruh Koyu'
+  map1: 'Amazon', afrika: 'Batı Afrika', misir: 'Mısır', muson: 'Muson Adaları', avustralya: 'Avustralya'
 };
 const HARITA_KARE = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, [c, r]])));
 
-// Kaç deniz ötede (yalnız kenardan geçilir, çapraz yok). Düzenin dışındaki Ruh Koyu, Santorini'nin 1 deniz ötesi sayılır.
+// Kaç deniz ötede (yalnız kenardan geçilir, çapraz yok). Ruh Koyu ve Abis kervanın dışındadır: ne liman ne hedef.
 export function denizUzakligi(a, b) {
   if (a === b) return 0;
-  if (a === 'ruh') return 1 + denizUzakligi('map3', b);
-  if (b === 'ruh') return 1 + denizUzakligi(a, 'map3');
   const x = HARITA_KARE[a], y = HARITA_KARE[b];
   return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]);
 }
 const uzaklikRiski = d => (d === 1 ? 'dusuk' : d === 2 ? 'orta' : 'yuksek');
+
+// Kazanç yolda geçen süreye göre ölçeklenir: limandan limana uzun rota daha çok, kısa rota daha az öder
+const ROTA_ORT = { dusuk: 1810, orta: 2890, yuksek: 5040 }; // o riskteki rotaların ortalama mesafesi
+function limanYeri(h) {
+  const [c, r] = HARITA_KARE[h], l = HARITALAR[h].liman, x = l.x ?? l.baslangic.x, z = l.z ?? l.baslangic.z;
+  return [c * HARITALAR[h].yaricap * 2 + x, r * HARITALAR[h].yaricap * 2 + z];
+}
+export function rotaCarpani(a, b, risk = 'dusuk') {
+  const [ax, az] = limanYeri(a), [bx, bz] = limanYeri(b);
+  return Math.max(0.6, Math.min(1.5, Math.hypot(ax - bx, az - bz) / ROTA_ORT[risk]));
+}
 
 // Yeni limanların malları "Ad:ikon". Sıra: 3 düşük, 3 orta, 2 yüksek
 const YENI_LIMAN_MALLARI = {
@@ -248,7 +259,7 @@ const YENI_LIMAN_MALLARI = {
   muson: ['Yasemin Özü:s_nektar', 'Hindistan Cevizi:k_kehribar', 'Batik Kumaşı:u_dokuma', 'Muson İncisi:s_sedef', 'Kaplan Gözü:u_gunes', 'Tik Oyması:s_medusa', 'Tapınak Zümrüdü:u_zumrut', 'Raca Tacı:u_tac'],
   avustralya: ['Okaliptüs Yağı:s_nektar', 'Kızıl Mercan:s_sedef', 'Yün Balyası:k_kurk', 'Demir Cevheri:k_celik', 'Kızıl Toprak Özü:s_kaldera', 'Opal Taşı:k_aurora', 'Altın Damarı:s_apollon', 'Yıldız Opali:s_muhur']
 };
-const MAL_KADEME = [['dusuk', 0.22, 10], ['dusuk', 0.24, 11], ['dusuk', 0.26, 12], ['orta', 0.42, 22], ['orta', 0.45, 24], ['orta', 0.40, 20], ['yuksek', 0.72, 40], ['yuksek', 0.78, 44]];
+const MAL_KADEME = [['dusuk', 0.22, 5], ['dusuk', 0.24, 6], ['dusuk', 0.26, 7], ['orta', 0.42, 12], ['orta', 0.45, 13], ['orta', 0.40, 11], ['yuksek', 0.78, 21], ['yuksek', 0.84, 23]];
 const RISK_AD = { dusuk: 'Düşük Risk', orta: 'Orta Risk', yuksek: 'Yüksek Risk' };
 for (const [hid, mallar] of Object.entries(YENI_LIMAN_MALLARI)) {
   TICARET_TEKLIFLERI[hid] = {
@@ -286,12 +297,15 @@ export function rastgeleTekliflerSec(haritaId = 'map3', adet = 5) {
   return secilen.map(t => {
     const aday = Object.keys(DENIZ_ADI).filter(h => h !== haritaId && uzaklikRiski(denizUzakligi(haritaId, h)) === t.risk);
     const h = aday[Math.floor(Math.random() * aday.length)];
-    return { ...t, hedefHarita: h, hedefId: `${h}_liman`, hedefAd: DENIZ_ADI[h] };
+    const rota = rotaCarpani(haritaId, h, t.risk);
+    return { ...t, bazKar: +(t.bazKar * rota).toFixed(2), rota, hedefHarita: h, hedefId: `${h}_liman`, hedefAd: DENIZ_ADI[h] };
   });
 }
 
-// Zorlu (yüksek riskli) uzak seferlerin inci primi. İki muhafız ve Fırkateyn bedelinin altında kalır.
-export const seferInciOdulu = (risk, kutu = 1) => (risk === 'yuksek' ? 3 + Math.max(1, Math.min(4, kutu)) : 0);
+// İnci primi: Kervan Ustası'nda 4 kutuyla 7 / 12 / 23; kâr gibi rütbe ve rota süresiyle büyür
+const INCI_USTA = { dusuk: 7, orta: 12, yuksek: 23 };
+export const seferInciOdulu = (risk, kutu = 1, bonus = 0, rota = 1) =>
+  Math.max(1, Math.round((INCI_USTA[risk] || INCI_USTA.dusuk) * Math.max(1, Math.min(4, kutu)) / 4 * (1 + bonus / 100) / 1.67 * rota));
 
 export function ticaretVarsayilan() {
   return {

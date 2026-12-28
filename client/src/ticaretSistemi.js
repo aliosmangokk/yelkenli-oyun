@@ -10,8 +10,8 @@ import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import {
   TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI,
-  gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
-  batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, ticariItibarBilgi, ticaretVeriTemizle
+  gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, yukDegeri, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
+  batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, seferItibarKaybi, ticariItibarBilgi, ticaretVeriTemizle
 } from '../../shared/ticaret.js';
 import { ticaretDunyaKur } from './ticaretDunya.js';
 import { ALTIN_SVG, INCI_SVG } from './paraIkon.js';
@@ -110,20 +110,20 @@ body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!importan
   document.head.appendChild(s);
 }
 
-// ticaret15.webp üzerindeki liman noktaları (yüzde), HARITA_DUZENI sırasıyla; Ruh Koyu düzenin dışında, sol kenarda
+// ticaret15.webp üzerindeki liman noktaları (yüzde), HARITA_DUZENI sırasıyla
 const HARITA_YERI = [
   [[16, 28], [32.5, 22], [50, 26], [67.5, 21], [84, 27]],
   [[17.5, 54], [33, 49], [49, 52], [67, 49.5], [83.5, 53]],
   [[16.5, 79], [32, 75], [50, 79.5], [67.5, 72], [83, 80]]
 ];
 const HARITA_NOKTA = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, HARITA_YERI[r][c]])));
-HARITA_NOKTA.ruh = [8.5, 67];
 function rotaYolu(a, b) {
   const [x1, y1] = HARITA_NOKTA[a], [x2, y2] = HARITA_NOKTA[b];
   return `M${x1} ${y1 * .5625} Q${(x1 + x2) / 2 + (y2 - y1) * .18} ${((y1 + y2) / 2 - (x2 - x1) * .18) * .5625} ${x2} ${y2 * .5625}`;
 }
 
 const SANDIK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="#c08a42" stroke="#4a2c0c" stroke-width="2"/><path d="M6 6l20 20M26 6L6 26" stroke="#7a4e1c" stroke-width="3"/><rect x="3" y="3" width="26" height="26" rx="2" fill="none" stroke="#e8c67c" stroke-width="1"/></svg>';
+const CAPA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="6.5" r="3.2"/><path d="M16 9.7V28M10.5 13.5h11M5 19c1 6 5.5 9 11 9s10-3 11-9M3.5 21.5L5 18.5l3.2 1.6M28.5 21.5L27 18.5l-3.2 1.6"/></svg>';
 const kalkan = n => `<span class="kv-kalkan" aria-label="Koruma ${n} / 3">${[0, 1, 2].map(i => `<i class="${i < n ? 'kv-dolu' : ''}"></i>`).join('')}</span>`;
 const RENK = { dusuk: ['#72dba8', '114,219,168'], orta: ['#e8b85c', '232,184,92'], yuksek: ['#e86f5e', '232,111,94'] };
 const TEHLIKE = {
@@ -220,7 +220,7 @@ export function ticaretSistemiKur({
       <section class="kv-a1"><div class="kv-harita"></div><aside class="kv-istih"></aside><div class="kv-kartlar"></div></section>
       <section class="kv-a2">
         <aside class="kv-ambar"></aside>
-        <div class="kv-masa"><img src="/atlas/ticaret15.webp" alt="" draggable="false"><p>Yük taşıyan gemiyi en çok 3 korsan uzaktan fark eder ve sarar.</p><div class="kv-guc"></div></div>
+        <div class="kv-masa"><img src="/atlas/ticaret15.webp" alt="" draggable="false"><p>Yüklü gemi korsanların gözünden kaçmaz.</p><div class="kv-guc"></div></div>
         <div class="kv-muhafizlar"></div>
       </section>
       <section class="kv-a3"></section>
@@ -468,8 +468,8 @@ export function ticaretSistemiKur({
     const hid = aktifHaritaAl();
     const maxS = maxSlotAl();
     const dolu = Math.max(1, Math.min(maxS, seciliYuk));
-    const malDegeri = dolu * slotSermaye(hid);
-    const tem = teminatHesapla(malDegeri, teklif.risk);
+    const malDegeri = dolu * yukDegeri(hid);
+    const tem = teminatHesapla(malDegeri, teklif.risk, teklif.rota);
     const kor = korumaFiyatHesapla(malDegeri, dolu, teklif.risk, seciliAdet[seciliKoruma]);
     const gerekAltin = tem.tutar + (seciliKoruma === 'altin' ? kor.altin : 0);
     const gerekInci = seciliKoruma === 'inci' ? kor.inci : 0;
@@ -505,7 +505,7 @@ export function ticaretSistemiKur({
       bazKar: teklif.bazKar,
       atc: at.carpan,
       itibarOdul: itbHesap.itibar,
-      inciOdul: seferInciOdulu(teklif.risk, dolu),
+      inciOdul: seferInciOdulu(teklif.risk, dolu, ticariItibarBilgi(v.itibar).bonus, teklif.rota),
       koruma: seciliKoruma,
       korumaAdet: seciliKoruma === 'yok' ? 0 : kor.gemiAdet,
       seferNo: Date.now() % 1e9,
@@ -524,11 +524,11 @@ export function ticaretSistemiKur({
   }
 
   // Acil kaçış: gemideki tüm malları denize at → anında tam hıza dön (teminat yanar, maks 3 büyük kutu denize düşer)
-  // Başarısız sefer, teslimde kazanılacak kadar itibar götürür (denizden toplanan ganimet görev sayılmaz)
+  // Başarısız sefer, teslimde kazanılacaktan biraz fazla itibar götürür (denizden toplanan ganimet görev sayılmaz)
   let itibarToast = null, itibarToastZaman = 0;
   function itibarKaybet(v, sf, sebep) {
     if (!sf || sf.ganimetMi) return;
-    const kayip = Math.min(v.itibar || 0, sf.itibarOdul || 6);
+    const kayip = Math.min(v.itibar || 0, seferItibarKaybi(sf.itibarOdul || 6));
     if (kayip <= 0) return;
     v.itibar -= kayip;
     profil.kaydet();
@@ -666,8 +666,8 @@ export function ticaretSistemiKur({
     const maxS = maxSlotAl();
     seciliYuk = Math.max(1, Math.min(maxS, seciliYuk || maxS));
     const teklif = teklifler[seciliTeklifIdx] || teklifler[0];
-    const malDegeri = seciliYuk * slotSermaye(hid);
-    const tem = teminatHesapla(malDegeri, teklif.risk).tutar;
+    const malDegeri = seciliYuk * yukDegeri(hid);
+    const tem = teminatHesapla(malDegeri, teklif.risk, teklif.rota).tutar;
     const brutKarAl = t => Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100));
     const brutKar = brutKarAl(teklif);
     const kor = korumaFiyatHesapla(malDegeri, seciliYuk, teklif.risk, seciliAdet[seciliKoruma]);
@@ -675,7 +675,7 @@ export function ticaretSistemiKur({
     const itibarAl = tip => korumaItibarHesapla(teklif.itibar, tip, seciliYuk, maxS, seciliAdet[tip] || 1).itibar;
     const korAltin = seciliKoruma === 'altin' ? kor.altin : 0;
     const korInci = seciliKoruma === 'inci' ? kor.inci : 0;
-    const inciOdul = seferInciOdulu(teklif.risk, seciliYuk);
+    const inciOdul = seferInciOdulu(teklif.risk, seciliYuk, itb.bonus, teklif.rota);
     const hiz = kargoHizBilgi(seciliYuk, maxS).yavaslamaYuzde;
     const kaynakAd = bolge.kaynakAd || HARITALAR[hid]?.limanAd || 'Liman';
     const kafa = TEHLIKE[teklif.risk].kafa;
@@ -730,13 +730,28 @@ export function ticaretSistemiKur({
         <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">${duraklar.map(t => `<path class="${t.hedefHarita === teklif.hedefHarita ? 'kv-secili' : ''}" style="stroke:${RENK[t.risk][0]};color:${RENK[t.risk][0]}" vector-effect="non-scaling-stroke" d="${rotaYolu(hid, t.hedefHarita)}"/>`).join('')}</svg>
         <div class="kv-pin kv-burada" style="left:${x1}%;top:${y1}%"><i></i><span><b>${kaynakAd}</b><small style="color:#f5db98">Buradasın</small></span></div>
         ${duraklar.map(t => `<button type="button" class="kv-pin ${t.hedefHarita === teklif.hedefHarita ? 'kv-secili' : ''}" data-hedef="${t.hedefHarita}" style="--c:${RENK[t.risk][0]};left:${HARITA_NOKTA[t.hedefHarita][0]}%;top:${HARITA_NOKTA[t.hedefHarita][1]}%"><i></i><span><b>${t.hedefAd}</b><small>${t.riskAd}</small></span></button>`).join('')}`;
-      el('kv-istih').innerHTML = `<div><span class="kv-etiket">${teklif.riskAd}</span><h3>${teklif.hedefAd}</h3></div>${kafalar}<p class="kv-soz">“${TEHLIKE[teklif.risk].soz}”</p>
-        <div class="kv-yolda"><span>Yolda <b>en çok 3 korsan</b> peşine düşer</span><span>Gemin ağırlaşır: <b>Hız -%${hiz}</b></span></div>
-        <div class="kv-bahis"><div class="kv-kaz"><small>Sağ varırsan</small><b>${ikon('altin', 30)}+${tl(brutKar)}</b></div><div class="kv-kay"><small>Batarsan</small><b>${ikon('altin', 30)}-${tl(tem)}</b></div></div>`;
+      const itibarKazanc = korumaItibarHesapla(teklif.itibar, 'yok', seciliYuk, maxS).itibar;
+      const itibarKayip = seferItibarKaybi(itibarKazanc);
+      const satir = (ikonHTML, ad, deger, bos) => `<li class="${bos ? 'kv-bos' : ''}">${ikonHTML}<span>${ad}</span><b>${deger}</b></li>`;
+      const sonuc = (sinif, armaSVG, baslik, toplam, tur, satirlar) => `<div class="${sinif}">
+        <div class="kv-sonuc-bas"><i>${armaSVG}</i><small>${baslik}</small><b>${ikon('altin', 28)}${toplam}</b><em>${tur}</em></div><ul>${satirlar}</ul></div>`;
+      el('kv-istih').innerHTML = `<div class="kv-istih-bas"><div><span class="kv-etiket">${teklif.riskAd}</span><h3>${teklif.hedefAd}</h3></div>${kafalar}</div><p class="kv-soz">“${TEHLIKE[teklif.risk].soz}”</p>
+        <div class="kv-yolda"><span>Gemin ağırlaşır: <b>Hız -%${hiz}</b></span></div>
+        <div class="kv-bahis">
+          ${sonuc('kv-kaz', CAPA_SVG, 'Sağ varırsan', '+' + tl(brutKar), 'kâr',
+            satir(ikon('altin', 22), 'Teminat geri döner', '+' + tl(tem)) +
+            satir(ikon('inci', 22), 'İnci ödülü', inciOdul ? '+' + inciOdul : '—', !inciOdul) +
+            satir(ikon('itibar', 22), 'İtibar', '+' + itibarKazanc))}
+          ${sonuc('kv-kay', KURUKAFA_SVG, 'Batarsan', '-' + tl(tem), 'kayıp',
+            satir(ikon('altin', 22), 'Teminat yanar', '-' + tl(tem)) +
+            satir(`<img src="/ticaret-ikon/${teklif.ikon}.webp" alt="" draggable="false">`, 'Yük dibe gider', `${batisPaketleriHesapla(seciliYuk).ziyan} / ${seciliYuk} kutu`) +
+            satir(ikon('itibar', 22), 'İtibar', '-' + tl(itibarKayip)))}
+        </div>`;
       const kalan = Math.max(0, Math.ceil((sonManuelYenileMs + 45000 - Date.now()) / 1000));
-      el('kv-kartlar').innerHTML = `<div class="kv-satir"><h2>Yükünü seç</h2><button type="button" class="kv-kucuk" id="tc-yenile" ${kalan ? 'disabled' : ''}>${kalan ? `Yenile (${kalan}s)` : 'Teklifleri yenile'}</button></div>
+      el('kv-kartlar').innerHTML = `<div class="kv-satir"><h2>Yükünü seç</h2>
+        <div class="kv-miktar"><span>Yük miktarı</span><div>${Array.from({ length: maxS }, (_, i) => `<button type="button" class="kv-sandik ${i < seciliYuk ? 'kv-dolu' : ''}" data-yuk="${i + 1}" title="${i + 1} kutu" aria-label="${i + 1} kutu" aria-pressed="${i < seciliYuk}">${SANDIK_SVG}</button>`).join('')}</div><b>${seciliYuk} / ${maxS} kutu</b><small>Değer ${tl(malDegeri)} · Hız -%${hiz}</small></div><button type="button" class="kv-kucuk" id="tc-yenile" ${kalan ? 'disabled' : ''}>${kalan ? `Yenile (${kalan}s)` : 'Teklifleri yenile'}</button></div>
         <div class="kv-kart-sira">${teklifler.map((t, i) => {
-          const inci = seferInciOdulu(t.risk, seciliYuk), talep = arzTalepDurum(stokAl(t.id));
+          const inci = seferInciOdulu(t.risk, seciliYuk, itb.bonus, t.rota), talep = arzTalepDurum(stokAl(t.id));
           return `<button type="button" class="kv-kart tc-kart ${i === seciliTeklifIdx ? 'kv-secili' : ''}" data-ti="${i}" style="--c:${RENK[t.risk][0]}" title="${t.mal} → ${t.hedefAd} (${t.riskAd})">
             <span class="kv-sol"><img src="/ticaret-ikon/${t.ikon}.webp" alt="" draggable="false"><b>${t.mal}</b><span>→ ${t.hedefAd}</span></span>
             <span class="kv-kutular">${kutu('kv-kar', 'Altın', ikon('altin'), '+' + tl(brutKarAl(t)))}${kutu(inci ? 'kv-inci' : 'kv-inci kv-bos', 'İnci', ikon('inci'), inci ? '+' + inci : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + korumaItibarHesapla(t.itibar, 'yok', seciliYuk, maxS).itibar)}</span>
@@ -747,7 +762,7 @@ export function ticaretSistemiKur({
 
     function cizKoruma() {
       el('kv-ambar').innerHTML = `<div class="kv-yuk"><img src="/ticaret-ikon/${teklif.ikon}.webp" alt="" draggable="false"><div><b>${teklif.mal}</b><span>${kaynakAd} → ${teklif.hedefAd}</span></div></div>
-        <h2>Ambarın</h2><div class="kv-sandiklar">${Array.from({ length: maxS }, (_, i) => `<button type="button" class="kv-sandik ${i < seciliYuk ? 'kv-dolu' : ''}" data-yuk="${i + 1}" aria-label="${i + 1} kutu" aria-pressed="${i < seciliYuk}">${SANDIK_SVG}</button>`).join('')}</div>
+        <h2>Ambarın</h2><div class="kv-sandiklar">${Array.from({ length: maxS }, (_, i) => `<span class="kv-sandik ${i < seciliYuk ? 'kv-dolu' : ''}">${SANDIK_SVG}</span>`).join('')}</div>
         <div class="kv-olcu"><span>Yük değeri</span><b>${tl(malDegeri)}</b></div>
         <div class="kv-olcu"><span>Gemin ağırlaşır</span><b class="kv-kotu">Hız -%${hiz}</b></div><div class="kv-cubuk"><i style="width:${hiz * 2}%"></i></div>
         <p class="kv-soz" style="margin-top:auto;font-size:16px">Çok yük, çok kazanç; ama kaçamayacak kadar ağır bir gemi.</p>`;
@@ -766,12 +781,19 @@ export function ticaretSistemiKur({
       efekt.masaKur(el('kv-masa'), [
         { rol: 'ben', gemi: model, res: saydamResmi(model), w: 118, renk: '#f5db98', etiket: 'SEN' },
         ...Array.from({ length: muhafizSay }, (_, i) => ({ rol: 'dost', gemi: muhafizGemi, res: saydamResmi(muhafizGemi), w: 96, renk: '#72dba8', etiket: 'MUHAFIZ', aci: muhafizSay === 1 ? -.25 : (i ? Math.PI - .5 : -.35) })),
-        ...[-2.55, -.45, 1.45].map((aci, i) => ({ rol: 'korsan', gemi: 'kalyon', res: saydamResmi('kalyon'), w: 88, renk: '#ff7a66', etiket: 'KORSAN', aci, i }))
+        ...[-2.55, -.45, 1.95].map((aci, i) => ({ rol: 'korsan', gemi: 'kalyon', res: saydamResmi('kalyon'), w: 88, renk: '#ff7a66', etiket: 'KORSAN', aci, i }))
       ], teklif.id);
     }
 
     function cizKontrat() {
       const ucret = korAltin ? `${tl(korAltin)} altın` : `${tl(korInci)} inci`;
+      // Teminat kaptanın kendi parasıdır, kârdan ayrı gösterilir. Muhafız ücreti kârdan düşer.
+      const net = brutKar - korAltin;
+      const hesap = korAltin ? `${tl(brutKar)} kâr − ${tl(korAltin)} muhafız ücreti = <b class="${net < 0 ? 'kv-eksi' : ''}">${tl(net)} altın</b>`
+        : !korInci ? '' : inciOdul ? `${tl(inciOdul)} inci kârı − ${tl(korInci)} muhafız ücreti = <b class="${inciOdul < korInci ? 'kv-eksi' : ''}">${tl(inciOdul - korInci)} inci</b>`
+        : `Muhafız ücreti <b class="kv-eksi">${tl(korInci)} inci</b> · bu seferde inci kârı yok`;
+      const zarar = korAltin ? `${tl(tem)} teminat + ${tl(korAltin)} muhafız ücreti = <b class="kv-eksi">${tl(tem + korAltin)} altın</b>`
+        : korInci ? `<b class="kv-eksi">${tl(tem)} altın</b> teminat + <b class="kv-eksi">${tl(korInci)} inci</b> muhafız ücreti` : '';
       const madde = (no, ad, metin, ek = '<span></span>') => `<div class="kv-madde"><i>${no}</i><small>${ad}</small><p>${metin}</p>${ek}</div>`;
       el('kv-a3').innerHTML = `<div class="kv-sozlesme">
         <div class="kv-sz-bas"><h3>Taşıma Sözleşmesi</h3><p>Aşağıda yazılı yükün taşınması için ${bolge.baslik} ile Kaptan arasında düzenlenmiştir.</p></div>
@@ -781,13 +803,15 @@ export function ticaretSistemiKur({
             ${madde('II', 'Güzergâh', `<b>${kaynakAd} → ${teklif.hedefAd}</b> · ${teklif.riskAd}`, kafalar)}
             ${madde('III', 'Teminat', `Kaptan imzada <b>${tl(tem)} altın</b> bırakır; yük teslim edilirse geri alır.`)}
             ${madde('IV', 'Muhafız', muhafizSay ? `<b>${muhafizSay}× ${muhafizAd}</b> eşlik eder; ${ucret} imzada ödenir.` : 'Muhafız yoktur; yolun tehlikesi <em>Kaptana aittir.</em>')}
-            ${madde('V', 'Yol hali', `Gemin ağırlaşır <em>(Hız -%${hiz})</em>; yolda en çok 3 korsan peşine düşer.`)}
+            ${madde('V', 'Yol hali', `Yük gemiyi ağırlaştırır <em>(Hız -%${hiz})</em>.`)}
           </div>
           <div class="kv-sz-hukum">
-            <div class="kv-hukum kv-teslim"><header class="kv-hb"><small>Teslim edersen</small><b>${ikon('altin', 26)}+${tl(brutKar - korAltin)}</b></header>
-              <div class="kv-odul kv-uc">${kutu('kv-kar', 'Teminat döner', ikon('altin'), '+' + tl(tem))}${kutu(inciOdul ? 'kv-inci' : 'kv-inci kv-bos', 'İnci ödülü', ikon('inci'), inciOdul ? '+' + inciOdul : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + itibarAl(seciliKoruma))}</div></div>
-            <div class="kv-hukum kv-batar"><header class="kv-hb"><small>Yük batarsa</small><b>${ikon('altin', 26)}-${tl(tem + korAltin)}</b></header>
-              <div class="kv-odul kv-iki">${kutu('kv-gider', 'Teminat kalır', ikon('altin'), '-' + tl(tem))}${muhafizSay ? kutu('kv-gider', 'Muhafız ücreti', ikon(korInci ? 'inci' : 'altin'), '-' + tl(korInci || korAltin)) : kutu('kv-gider kv-bos', 'Muhafız ücreti', ikon('altin'), '—')}${kutu('kv-gider', 'Dibe giden yük', `<span class="kv-pi">${SANDIK_SVG}</span>`, `${batisPaketleriHesapla(seciliYuk).ziyan} / ${seciliYuk} kutu`)}${kutu('kv-gider', 'İtibar', ikon('itibar'), '-' + tl(Math.min(v.itibar || 0, itibarAl(seciliKoruma))))}</div></div>
+            <div class="kv-hukum kv-teslim"><header class="kv-hb"><small>Teslim edersen</small><b class="${net < 0 ? 'kv-eksi' : ''}">${ikon('altin', 26)}${net < 0 ? '' : '+'}${tl(net)}<em>net kâr</em></b></header>
+              <div class="kv-odul kv-iki">${kutu('', 'Teminat döner', ikon('altin'), '+' + tl(tem))}${kutu('kv-kar', 'Altın kârı', ikon('altin'), '+' + tl(brutKar))}${kutu(inciOdul ? 'kv-inci' : 'kv-inci kv-bos', 'İnci kârı', ikon('inci'), inciOdul ? '+' + inciOdul : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + itibarAl(seciliKoruma))}</div>
+              ${hesap ? `<p class="kv-hesap">${hesap}</p>` : ''}</div>
+            <div class="kv-hukum kv-batar"><header class="kv-hb"><small>Yük batarsa</small><b>${ikon('altin', 26)}-${tl(tem + korAltin)}<em>net zarar</em></b></header>
+              <div class="kv-odul kv-iki">${kutu('kv-gider', 'Teminat kalır', ikon('altin'), '-' + tl(tem))}${muhafizSay ? kutu('kv-gider', 'Muhafız ücreti', ikon(korInci ? 'inci' : 'altin'), '-' + tl(korInci || korAltin)) : kutu('kv-gider kv-bos', 'Muhafız ücreti', ikon('altin'), '—')}${kutu('kv-gider', 'Dibe giden yük', `<span class="kv-pi">${SANDIK_SVG}</span>`, `${batisPaketleriHesapla(seciliYuk).ziyan} / ${seciliYuk} kutu`)}${kutu('kv-gider', 'İtibar', ikon('itibar'), '-' + tl(seferItibarKaybi(itibarAl(seciliKoruma))))}</div>
+              ${zarar ? `<p class="kv-hesap">${zarar}</p>` : ''}</div>
           </div>
         </div>
         <div class="kv-sz-imza">
@@ -1067,7 +1091,7 @@ export function ticaretSistemiKur({
       const teklifler = aktifTekliflerAl(hid);
       const t0 = teklifler[seciliTeklifIdx] || teklifler[0];
       const maxS = maxSlotAl();
-      const birimTeminat = teminatHesapla(slotSermaye(hid), t0.risk).tutar;
+      const birimTeminat = teminatHesapla(yukDegeri(hid), t0.risk, t0.rota).tutar;
       const alinabilir = Math.floor((profil.veri.altin || 0) / Math.max(1, birimTeminat));
       seciliYuk = Math.max(1, Math.min(maxS, alinabilir > 0 ? alinabilir : 1));
       adimNo = 1; sonAdim = 0; imzali = false; gorunen = null;

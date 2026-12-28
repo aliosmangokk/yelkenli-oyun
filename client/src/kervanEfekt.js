@@ -115,7 +115,8 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
     }
   }
 
-  const olcekle = () => pencere.style.setProperty('--kv-olcek', Math.min((innerWidth - 20) / 1440, (innerHeight - 20) / 810));
+  // Oyunun arayüz ölçeği gibi: büyük ekranda büyümez, yalnız sığmadığında küçülür
+  const olcekle = () => pencere.style.setProperty('--kv-olcek', Math.min(1, (innerWidth - 20) / 1440, (innerHeight - 20) / 810));
   addEventListener('resize', olcekle);
 
   return {
