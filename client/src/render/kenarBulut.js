@@ -55,7 +55,7 @@ void main(){
   float ac=mix(.22,1.,smoothstep(14.,66.,d+(n-.5)*22.));
   float o=(1.-(1.-duvar*.97)*(1.-tul*.62))*ac;
   float l=.46+((A.r*.6+B.r*.4-.5)*.30+(n-.5)*.20)*(1.-duvar*.45)+tul*.10; // derine indikçe düz ve gizemli griye oturur
-  o*=1.-smoothstep(uSis.x+20.,uSis.y+20.,d)*.85; // uzakta denizin sisine karışır
+  o*=(1.-smoothstep(uSis.x+20.,uSis.y+20.,d)*.85)*(1.-smoothstep(uSis.y-20.,uSis.y+30.,d)); // uzakta denizin sisine karışır, kesildiği yerde iz bırakmaz
   // Geçilebilen kenarda sisin içinden seçilen beyaz oklar: "bu taraftan geçebilirsin"
   bool yanda=abs(e.x)>abs(e.y);
   float izin=yanda?(e.x<0.?uAcik.x:uAcik.y):(e.y<0.?uAcik.z:uAcik.w);

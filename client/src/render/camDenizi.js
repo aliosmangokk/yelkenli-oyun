@@ -32,6 +32,9 @@ function denizShader(orj) {
   // v3 ince dalga ışığı da aynı yöne aksın (ekranda dikey)
   fs = degistir(fs, 'p*.016+vec2(t*.015,-t*.010)', 'p*.016+(uAkisHiz>0.?-.016*uAkisHiz*t*(uAkisYon.x*uSag2+uAkisYon.y*normalize(uYuk2)):vec2(t*.015,-t*.010))');
   fs = degistir(fs, 'p*.029+vec2(-t*.012,t*.014)', 'p*.029+(uAkisHiz>0.?-.0189*uAkisHiz*t*(uAkisYon.x*uSag2+uAkisYon.y*normalize(uYuk2)):vec2(-t*.012,t*.014))');
+  // Sis perdesinin tam kapattığı yerde su ayrıntısı hesaplanmaz: aynı sis rengi doğrudan yazılır
+  fs = degistir(fs, 'void main(){vec2 p=vW.xz;', `void main(){vec2 p=vW.xz;
+if(length(p-uOyuncu)>uSisBit+30.){gl_FragColor=vec4(mix(mix(uKoyu,uAcik,smoothstep(.28,.72,vB)),uSisRenk*(.86+.14*vB),.86),1.);return;}`);
   fs = degistir(fs, '// Radyal ufuk', `${KIRISIK}
   if(uAkisHiz>0.){ // çizgiler uCizgi boyunca, hareket uAkisYon yönünde
     vec2 ek0=vec2(dot(p,uSag2),dot(p,uYuk2)),N0=vec2(-uCizgi.y,uCizgi.x);
