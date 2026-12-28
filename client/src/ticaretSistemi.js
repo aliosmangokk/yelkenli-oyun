@@ -9,7 +9,7 @@ import { HARITALAR } from '../../shared/haritalar.js';
 import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import {
-  TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI, denizUzakligi,
+  TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI,
   gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
   batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, ticariItibarBilgi, ticaretVeriTemizle
 } from '../../shared/ticaret.js';
@@ -26,7 +26,6 @@ const paraHTML = (tutar, para = 'altin', isaret = '', ekSinif = '') => {
 const itibarIkonHTML = (boyut = 16) => `<span class="para-ik itibar" style="--pi:${boyut}px" role="img" aria-label="İtibar"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 6 6.4.8-4.7 4.4 1.3 6.4L12 16.9l-5.8 3.2 1.3-6.4-4.7-4.4 6.4-.8z" fill="#ffe49a" stroke="#c0453a" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
 
 // Teklif ve muhafız kartlarında altın, itibar, inci aynı ölçülü kutularda alt alta durur
-const odulKutu = (tur, etiket, ikon, deger, sinif = '') => `<span class="tc-kutu ${tur}${sinif ? ' ' + sinif : ''}">${ikon || '<span class="tc-ik-yer"></span>'}<span class="tc-kutu-yazi"><small>${etiket}</small><b>${deger}</b></span></span>`;
 
 const TERAZI_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="#f5db98" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M6 20h12M4 8h16"/><path d="M4 8l-2 5h4L4 8zm16 0l-2 5h4l-2-5z" fill="rgba(245,219,152,.22)"/></svg>`;
 const KARGO_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`;
@@ -73,7 +72,7 @@ function stilEkle() {
   s.textContent = `
 #ticaret-arka{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(4,10,15,.76)}
 #ticaret-arka.acik{display:flex}
-.tc-pencere{position:relative;width:min(1440px,97vw);max-height:min(900px,95vh);display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:11px;overflow:hidden;
+.tc-pencere{position:relative;width:min(1440px,97vw);max-height:min(900px,95vh);display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:11px;overflow:hidden;
   background:var(--v2-panel,linear-gradient(155deg,#0b1c26 0%,#07131a 56%,#050d13 100%));
   border:1px solid var(--v2-brass-mid,rgba(212,174,104,.64));box-shadow:var(--v2-shadow-modal,0 28px 78px rgba(0,0,0,.86));
   color:var(--v2-ink,#ece3d2);font:500 13.5px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -113,12 +112,9 @@ function stilEkle() {
 .tc-kapat{cursor:pointer;width:32px;height:32px;border-radius:6px;border:1px solid var(--v2-brass,rgba(212,174,104,.46));
   background:rgba(8,21,29,.92);color:var(--v2-gold,#f5db98);font:700 14px/1 sans-serif}
 .tc-kapat:hover{border-color:#ffe4a0;color:#fff}
-.tc-govde{flex:1;min-height:0;overflow-y:auto;padding:15px 18px;display:flex;flex-direction:column;gap:12px}
-.tc-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:14px;align-items:start}
 /* Fırtına gecesi deniz haritası: parşömen atlas lacivert örtü altında, rotalar risk renginde */
-.tc-harita{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#050d13;border:1.5px solid var(--v2-brass-mid,rgba(212,174,104,.64));box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
-.tc-harita>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72)}
-.tc-harita::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,44,62,.1),rgba(4,11,17,.45) 100%)}
+.tc-harita>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.55) contrast(1.12)}
+.tc-harita::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,44,62,.28),rgba(4,11,17,.82) 100%)}
 .tc-harita svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .tc-harita path{fill:none;stroke-width:2;stroke-dasharray:5 6;opacity:.6;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .tc-harita path.dusuk{stroke:#72dba8}.tc-harita path.orta{stroke:#e8b85c}.tc-harita path.yuksek{stroke:#e86f5e}
@@ -132,30 +128,11 @@ function stilEkle() {
 .tc-pin small{display:block;font:700 11px/1.3 sans-serif;color:currentColor}
 .tc-pin.secili i{background:currentColor}
 .tc-pin.secili span{border-color:currentColor;box-shadow:0 0 0 1px currentColor}
-@media (max-width:860px){.tc-grid{grid-template-columns:minmax(0,1fr)}}
-.tc-sol,.tc-sag-sut{display:flex;flex-direction:column;gap:10px;min-width:0}
-.tc-bas{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tc-bas span{font:700 11px/1 sans-serif;color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:.9px}
-.tc-yenile{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:5px;
   border:1px solid var(--v2-brass,rgba(212,174,104,.42));background:rgba(12,28,38,.9);color:var(--v2-gold,#f5db98);font:700 11px/1 sans-serif}
-.tc-yenile:hover{border-color:#ffe4a0;background:#163345}
-.tc-yenile svg{width:13px;height:13px}
-.tc-liste{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
-@media (max-width:760px){.tc-liste{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tc-kart{cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
   padding:9px 6px 8px;border-radius:8px;background:var(--v2-card,linear-gradient(180deg,#0d1f2a,#071219));
   border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22));transition:border-color .14s,background .14s}
-.tc-kart::before{content:"";position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px}
-.tc-kart .tc-ik{width:52px;height:52px}
-.tc-kart-ad{font:700 12px/1.2 var(--v1-serif,Georgia,serif);color:#fff3d2;min-height:29px;display:flex;align-items:center}
-.tc-kart[data-risk="dusuk"]::before{background:#72dba8}
-.tc-kart[data-risk="orta"]::before{background:#e8b85c}
-.tc-kart[data-risk="yuksek"]::before{background:#e86f5e}
-.tc-kart:hover{border-color:var(--v2-brass,rgba(212,174,104,.46));background:var(--v2-card-hi,linear-gradient(180deg,#132b3a,#091720))}
-.tc-kart.secili{border-color:var(--v2-brass-hi,#e8c67c);background:linear-gradient(180deg,#173547,#0a1a26);box-shadow:0 0 0 1px rgba(232,198,124,.28)}
 .tc-ik{width:62px;height:62px;border-radius:7px;overflow:hidden;border:1px solid var(--v2-brass,rgba(212,174,104,.46));background:#061018;flex-shrink:0}
 .tc-ik img{width:100%;height:100%;object-fit:cover;display:block}
-.tc-orta{min-width:0;display:flex;flex-direction:column;gap:4px}
 .tc-ad-sat{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tc-ad-sat b{font:700 14.5px/1.15 var(--v1-serif,Georgia,serif);color:#fff3d2}
 .tc-risk{padding:2.5px 7px;border-radius:4px;font:700 10px/1 sans-serif;letter-spacing:.45px;text-transform:uppercase}
@@ -166,42 +143,19 @@ function stilEkle() {
 .tc-rota .tc-kaynak{color:#9ab0ba;font-weight:500}
 .tc-rota .tc-ok{color:#e8c67c;font-weight:800}
 .tc-rota .tc-hedef-ad{color:#f5ebd4;font-weight:700}
-.tc-pazar{display:flex;align-items:center;gap:8px;font:600 11px/1 sans-serif}
 .tc-talep.kitlik{color:#72dba8}
 .tc-talep.doygun{color:#e86f5e}
-.tc-sag{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.tc-yuzde{font:700 14.5px/1 sans-serif;color:#72dba8;font-variant-numeric:tabular-nums}
-.tc-itb{display:inline-flex;align-items:center;gap:5px;font:700 14px/1 var(--serif);color:var(--v2-gold,#f5db98)}
-.tc-kutu{align-self:stretch;display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:4px;text-align:left;background:#050d13;border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22))}
 .tc-ik-yer{width:24px;height:24px;flex-shrink:0}
 .tc-kutu-yazi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left}
 .tc-kutu-yazi small{font:600 9px/1 var(--serif);color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:.6px}
 .tc-kutu .tc-kutu-yazi b,.tc-alt-blok .tc-kutu-yazi b{margin:0;font:700 15px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tc-kutu.kar{background:linear-gradient(180deg,rgba(114,219,168,.16),rgba(114,219,168,.05));border-color:rgba(114,219,168,.42)}
-.tc-kutu.kar small{color:#a9d9c2}
-.tc-kutu.kar .tc-kutu-yazi b{color:var(--v2-ok,#72dba8)}
-.tc-kutu.inci .tc-kutu-yazi b{color:var(--v2-pearl,#7ee4ff)}
-.tc-kutu.bos{opacity:.4}
 .para-ik.itibar{border-color:#c0705f}
-.tc-yuk-ust b{display:inline-flex;align-items:center;gap:5px}
 .tc-para{display:inline-flex;align-items:center;gap:5px;font:700 13px/1 sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tc-para.altin{color:var(--v2-gold,#f5db98)}
 .tc-para.inci{color:var(--v2-pearl,#7ee4ff)}
 .tc-para.kar-yesil{color:#72dba8}
 .tc-para.gider-kehribar{color:#f2b85c}
-.tc-kontrol{padding:13px 14px;border-radius:8px;background:rgba(5,13,19,.86);border:1px solid var(--v2-brass-dim,rgba(212,174,104,.24));display:flex;flex-direction:column;gap:11px}
-.tc-secili-ozet{display:flex;align-items:center;gap:11px;padding-bottom:10px;border-bottom:1px solid rgba(212,174,104,.18)}
-.tc-secili-ozet .tc-ik{width:50px;height:50px}
-.tc-secili-ozet h3{margin:0;font:700 15.5px/1.15 var(--v1-serif,Georgia,serif);color:#fff3d2}
-.tc-yuk-ust{display:flex;justify-content:space-between;align-items:center}
-.tc-yuk-ust span{font:700 12.5px/1 var(--v1-serif,Georgia,serif);color:var(--v2-gold,#f5db98)}
-.tc-yuk-ust b{font:700 13px/1 sans-serif;font-variant-numeric:tabular-nums;color:#fff3d2}
 .tc-surgu{width:100%;height:7px;cursor:pointer;accent-color:#e8c67c}
-.tc-terazi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.tc-tk{padding:7px 9px;border-radius:6px;background:linear-gradient(180deg,#0d1f2a,#071219);border:1px solid rgba(212,174,104,.2)}
-.tc-tk span{display:block;font:600 10.5px/1.1 sans-serif;color:var(--v2-ink-dim,#9ab0ba)}
-.tc-tk b{display:block;font:700 12.5px/1.2 sans-serif;margin-top:3px;font-variant-numeric:tabular-nums}
-.tc-tk b.ok{color:#72dba8}.tc-tk b.warn{color:#e8b85c}.tc-tk b.danger{color:#e86f5e}
 .tc-teminat-kutu{padding:10px 12px;border-radius:7px;background:linear-gradient(180deg,#132836,#08151e);border:1px solid rgba(232,198,124,.5);display:flex;flex-direction:column;gap:6px}
 .tc-teminat-ust{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tc-teminat-ust strong{font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#f5db98}
@@ -209,22 +163,12 @@ function stilEkle() {
 .tc-teminat-not{font:500 11.5px/1.35 sans-serif;color:#b7c6ce;padding-top:6px;border-top:1px solid rgba(212,174,104,.16)}
 .tc-teminat-not b{color:#e86f5e;font-weight:600}
 .tc-teminat-oran{display:inline-block;margin-left:6px;padding:1.5px 6px;border-radius:4px;background:rgba(232,184,92,.14);border:1px solid rgba(232,184,92,.35);font:700 10.5px/1.1 sans-serif;color:#e8b85c}
-/* Görselli Muhafız Seçim Kartları */
-.tc-kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tc-kbtn{cursor:pointer;text-align:center;padding:8px 8px 9px;border-radius:7px;background:var(--v2-card,linear-gradient(180deg,#0d1f2a,#071219));
   border:1px solid var(--v2-brass-dim,rgba(212,174,104,.24));color:var(--v2-ink,#ece3d2);display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .14s,background .14s}
 .tc-kbtn:hover{border-color:rgba(212,174,104,.55);background:linear-gradient(180deg,#132b3a,#08151e)}
 .tc-kbtn.aktif{border-color:var(--v2-brass-hi,#e8c67c);background:linear-gradient(180deg,#19394d,#0b1c26);box-shadow:0 0 0 1px rgba(232,198,124,.32)}
 .tc-kbtn.aktif.inci-k{border-color:#7ee4ff;background:linear-gradient(180deg,#123d52,#081e29);box-shadow:0 0 0 1px rgba(126,228,255,.35)}
-.tc-kgorsel{width:100%;aspect-ratio:8/5;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2);overflow:hidden}
-.tc-kgorsel img{max-width:100%;max-height:52px;object-fit:contain;display:block}
-.tc-kgorsel img[data-portre]{width:100%;height:100%;max-height:none;object-fit:cover}
-.tc-kbtn.inci-k .tc-kgorsel{background:radial-gradient(circle,rgba(126,228,255,.2),rgba(5,13,19,.6) 76%);border-color:rgba(126,228,255,.28)}
 .tc-kbtn b{font:700 11.5px/1.15 sans-serif;color:#fff3d2;margin-top:1px}
-.tc-ksev{font:600 10px/1 sans-serif;color:#9ab0ba}
-.tc-kitb{font:700 10.5px/1.1 sans-serif;color:#72dba8}
-.tc-kitb.dusuk{color:#e8b85c}
-.tc-kitb.orta-dusuk{color:#e86f5e}
 /* Alt Özet & Renk Ayrımı (Gider: Kehribar · Net Kâr + Oran: Yeşil) */
 .tc-alt{padding:12px 18px;background:linear-gradient(180deg,#0e212d 0%,#071219 100%);border-top:1px solid var(--v2-brass,rgba(212,174,104,.46));
   display:flex;align-items:center;justify-content:flex-end;gap:14px}
@@ -251,53 +195,89 @@ function stilEkle() {
 .tc-aktif-kutu p{margin:3px 0 0;font-size:12.5px;color:var(--v2-ink-dim,#9ab0ba)}
 .tc-harita-muhafiz{position:absolute;z-index:2;display:flex;gap:3px;transform:translate(14px,-36px);pointer-events:none}
 .tc-harita-muhafiz img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid #f0cc7a;background:#061018;box-shadow:0 2px 8px #000}
-/* Ambar sandıkları */
-.tc-yuk-ust b i{font-style:normal;color:#e86f5e}
-.tc-sandiklar{display:flex;gap:8px;margin-top:8px}
-.tc-sandik{cursor:pointer;width:52px;height:52px;padding:6px;border-radius:8px;border:1.5px dashed rgba(212,174,104,.35);background:rgba(5,13,19,.7)}
-.tc-sandik svg{width:100%;height:100%;opacity:.16;filter:grayscale(1)}
-.tc-sandik.dolu{border-style:solid;border-color:#f0cc7a;background:linear-gradient(180deg,#5c3a17,#2a1808)}
-.tc-sandik.dolu svg{opacity:1;filter:none}
-/* Kader anı: ganimet ya da dip */
-.tc-kader{display:flex;flex-direction:column;gap:8px}
 .tc-kader-bas{display:flex;align-items:center;gap:10px}
 .tc-kader-bas q{font:italic 600 12px/1.3 var(--v1-serif,Georgia,serif);color:#e8d3a2}
-.tc-kurukafalar{display:flex;gap:3px;flex-shrink:0}
-.tc-kurukafalar i{width:19px;height:19px;color:#3d4a52}
-.tc-kurukafalar svg{width:100%;height:100%}
-.tc-kurukafalar i.dolu{color:#e8dcc0;filter:drop-shadow(0 0 4px rgba(255,90,60,.9))}
-.tc-kefeler{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tc-kefe{display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:6px;background:var(--v2-card,#0b1a23);border:1px solid var(--v2-brass,rgba(212,174,104,.46));border-top:2px solid var(--v2-brass-hi,#e8c67c);box-shadow:inset 0 1px 0 rgba(255,234,184,.1)}
-.tc-kefe.bat{border-top-color:var(--v2-danger,#e86f5e)}
-.tc-kefe h4{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font:700 11.5px/1 var(--serif);color:var(--v2-gold,#f5db98);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
-.tc-kefe h4 svg{width:16px;height:16px;flex-shrink:0}
-.tc-kefe.bat h4{color:var(--v2-danger,#e86f5e)}
-.tc-kefe div{display:flex;justify-content:space-between;align-items:center;gap:6px;font:500 11.5px/1.3 sans-serif;color:var(--v2-ink-dim,#9ab0ba)}
-.tc-kefe div b{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tc-kefe div:not(.tc-tutar) b{min-width:58px;justify-content:flex-start}
-.tc-kefe.bat div b{color:var(--v2-ink,#ece3d2)}
-.tc-kefe div.tc-tutar{justify-content:flex-start;gap:9px;padding:7px 9px;border-radius:4px;background:#050d13;border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22))}
-.tc-tutar small{display:block;margin-bottom:3px;font:600 9px/1 var(--serif);color:var(--v2-gold-dim,#b89a64);text-transform:uppercase;letter-spacing:.55px}
-.tc-tutar strong{display:flex;align-items:center;gap:8px;font:700 21px/1 var(--serif);color:var(--v2-gold,#f5db98);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tc-kefe.bat .tc-tutar strong{color:var(--v2-danger,#e86f5e)}
-.tc-carpisma{position:absolute;left:50%;top:3px;width:26px;height:26px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#050d13;border:1px solid var(--v2-brass,rgba(212,174,104,.46))}
-.tc-carpisma svg{width:18px;height:18px}
-.tc-kwrap{position:relative;display:flex}
-.tc-kwrap .tc-kbtn{flex:1;padding-bottom:34px}
-.tc-adet{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:6px;border:1px solid rgba(212,174,104,.45);background:#050d13}
-.tc-adet button{cursor:pointer;width:22px;height:21px;border:0;border-radius:4px;background:#12303f;color:#ffe49a;font:700 15px/1 sans-serif}
-.tc-adet button:hover:not(:disabled){background:#1d4a60}
-.tc-adet button:disabled{opacity:.3;cursor:default}
-.tc-adet b{min-width:18px;text-align:center;font:700 13px/1 var(--v1-serif,Georgia,serif);color:#fff3d2}
-.tc-inci-odul{font:700 11px/1.3 sans-serif;color:#7ee4ff}
-.tc-kefe div.tc-inci-odul b{color:var(--v2-pearl,#7ee4ff)}
-.tc-kalkan{display:flex;gap:2px}
-.tc-kalkan svg{width:13px;height:13px;fill:none;stroke:#6f858f;stroke-width:1.2}
-.tc-kalkan svg.dolu{fill:#f0cc7a;stroke:#f0cc7a}
 /* Mühür */
 .tc-muhur{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(4,10,15,.45)}
 .tc-muhur span{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 38% 34%,#b23a30,#6e1b19 60%,#3d0d0c);border:6px double #f0cc7a;color:#ffe9b0;font:700 21px/1 var(--v1-serif,Georgia,serif);box-shadow:0 18px 50px #000;animation:tc-muhur .32s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes tc-muhur{from{transform:scale(2.6) rotate(-28deg);opacity:0}to{transform:scale(1) rotate(-9deg);opacity:1}}
+/* Ferah düzen: solda harita + teklifler, sağda üç adımda sefer */
+.tc-govde{flex:1;min-height:0;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.tc-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.tc-grid{grid-template-columns:minmax(0,1fr)}}
+.tc-sol,.tc-sag-sut{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tc-harita{position:relative;align-self:center;width:100%;max-width:max(420px,calc((95vh - 428px) * 16 / 9));aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#050d13;border:1.5px solid var(--v2-brass-mid,rgba(212,174,104,.64));box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+.tc-bas{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tc-bas>span{font:700 14px/1 var(--v1-serif,Georgia,serif);color:var(--v2-gold,#f5db98);letter-spacing:.3px}
+.tc-bas>b{display:inline-flex;align-items:center;gap:5px;font:600 12.5px/1 sans-serif;color:#c9d6dc;font-variant-numeric:tabular-nums}
+.tc-bas>b i{font-style:normal;color:#e86f5e}
+.tc-yenile{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:5px;
+  border:1px solid var(--v2-brass,rgba(212,174,104,.42));background:rgba(12,28,38,.9);color:var(--v2-gold,#f5db98);font:700 11.5px/1 sans-serif}
+.tc-yenile:hover{border-color:#ffe4a0;background:#163345}
+.tc-yenile svg{width:13px;height:13px}
+.tc-liste{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.tc-liste{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tc-kart{cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;
+  padding:13px 8px 11px;border-radius:9px;background:var(--v2-card,linear-gradient(180deg,#0d1f2a,#071219));
+  border:1px solid var(--v2-brass-dim,rgba(212,174,104,.22));transition:border-color .14s,background .14s}
+.tc-kart::before{content:"";position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:0 0 3px 3px}
+.tc-kart[data-risk="dusuk"]::before{background:#72dba8}
+.tc-kart[data-risk="orta"]::before{background:#e8b85c}
+.tc-kart[data-risk="yuksek"]::before{background:#e86f5e}
+.tc-kart:hover{border-color:var(--v2-brass,rgba(212,174,104,.46));background:var(--v2-card-hi,linear-gradient(180deg,#132b3a,#091720))}
+.tc-kart.secili{border-color:var(--v2-brass-hi,#e8c67c);background:linear-gradient(180deg,#173547,#0a1a26);box-shadow:0 0 0 1px rgba(232,198,124,.28)}
+.tc-kart .tc-ik{width:54px;height:54px}
+.tc-kart-ad{font:700 13px/1.2 var(--v1-serif,Georgia,serif);color:#fff3d2;min-height:31px;display:flex;align-items:center}
+.tc-kart-hedef{font:500 11.5px/1.2 sans-serif;color:#9ab0ba}
+.tc-kart-kar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;font:700 17px/1 var(--serif);color:#72dba8;font-variant-numeric:tabular-nums}
+.tc-kart-kar em{font:700 12px/1 sans-serif;font-style:normal;color:var(--v2-pearl,#7ee4ff)}
+.tc-pazar{font:700 10.5px/1 sans-serif}
+.tc-kontrol{padding:18px;border-radius:10px;background:rgba(5,13,19,.86);border:1px solid var(--v2-brass-dim,rgba(212,174,104,.24));display:flex;flex-direction:column;gap:18px}
+.tc-secili-ozet{display:flex;align-items:center;gap:13px;padding-bottom:14px;border-bottom:1px solid rgba(212,174,104,.18)}
+.tc-secili-ozet .tc-ik{width:54px;height:54px}
+.tc-secili-ozet h3{margin:0;font:700 18px/1.15 var(--v1-serif,Georgia,serif);color:#fff3d2}
+.tc-bolum{display:flex;flex-direction:column;gap:10px}
+.tc-sandiklar{display:flex;gap:10px}
+.tc-sandik{cursor:pointer;width:48px;height:48px;padding:6px;border-radius:8px;border:1.5px dashed rgba(212,174,104,.35);background:rgba(5,13,19,.7)}
+.tc-sandik svg{width:100%;height:100%;opacity:.16;filter:grayscale(1)}
+.tc-sandik.dolu{border-style:solid;border-color:#f0cc7a;background:linear-gradient(180deg,#5c3a17,#2a1808)}
+.tc-sandik.dolu svg{opacity:1;filter:none}
+.tc-kwrap{display:flex;align-items:stretch;gap:8px}
+.tc-kwrap .tc-kbtn{flex:1;min-width:0;flex-direction:row;gap:12px;padding:7px 12px 7px 7px;text-align:left}
+.tc-kgorsel{width:58px;height:40px;flex-shrink:0;border-radius:6px;overflow:hidden;background:radial-gradient(circle,rgba(212,174,104,.16),rgba(5,13,19,.6) 76%);border:1px solid rgba(212,174,104,.2)}
+.tc-kgorsel img{width:100%;height:100%;object-fit:cover;display:block}
+.tc-kad{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.tc-kad b{display:flex;align-items:center;gap:8px;font:700 13px/1.15 sans-serif;color:#fff3d2}
+.tc-kad small{font:500 11.5px/1.1 sans-serif;color:#9ab0ba}
+.tc-kucret{display:inline-flex;align-items:center;gap:5px;font:700 14px/1 var(--serif);color:var(--v2-gold,#f5db98);white-space:nowrap}
+.tc-kbtn.inci-k .tc-kucret{color:var(--v2-pearl,#7ee4ff)}
+.tc-adet{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:1px;width:28px;border-radius:6px;border:1px solid rgba(212,174,104,.35);background:#050d13}
+.tc-adet button{cursor:pointer;width:22px;height:15px;border:0;border-radius:3px;background:#12303f;color:#ffe49a;font:700 12px/1 sans-serif}
+.tc-adet button:disabled{opacity:.3;cursor:default}
+.tc-adet b{font:700 12px/1.1 var(--v1-serif,Georgia,serif);color:#fff3d2}
+.tc-adet-bos{width:28px}
+.tc-kalkan{display:flex;gap:2px}
+.tc-kalkan svg{width:13px;height:13px;fill:none;stroke:#6f858f;stroke-width:1.2}
+.tc-kalkan svg.dolu{fill:#f0cc7a;stroke:#f0cc7a}
+.tc-sonuc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tc-kefe{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:8px;border:1px solid rgba(114,219,168,.42);background:linear-gradient(180deg,rgba(114,219,168,.12),rgba(5,13,19,.6))}
+.tc-kefe.bat{border-color:rgba(232,111,94,.42);background:linear-gradient(180deg,rgba(232,111,94,.12),rgba(5,13,19,.6))}
+.tc-kefe small{font:700 12px/1 sans-serif;color:#a9d9c2}
+.tc-kefe.bat small{color:#f5a79b}
+.tc-kefe strong{display:flex;align-items:center;gap:8px;font:700 26px/1 var(--serif);color:#72dba8;font-variant-numeric:tabular-nums}
+.tc-kefe.bat strong{color:var(--v2-danger,#e86f5e)}
+.tc-kefe span{font:500 11.5px/1.45 sans-serif;color:#b7c6ce}
+/* Alçak ekran (720p): her şey kaydırmadan sığsın, harita etiketleri çakışmasın */
+@media (max-height:760px){
+.tc-govde{padding:11px 16px;gap:9px}.tc-sol,.tc-sag-sut{gap:9px}
+.tc-harita{max-width:max(420px,calc((95vh - 372px) * 16 / 9))}
+.tc-pin b{font-size:11px}.tc-pin small{font-size:10px}.tc-pin span{padding:3px 6px}
+.tc-kart{gap:4px;padding:9px 6px 7px}.tc-kart .tc-ik{width:40px;height:40px}
+.tc-kontrol{padding:12px 14px;gap:11px}.tc-secili-ozet{padding-bottom:9px}.tc-secili-ozet .tc-ik{width:42px;height:42px}
+.tc-bolum{gap:6px}.tc-sandik{width:38px;height:38px}
+.tc-kwrap .tc-kbtn{padding:4px 10px 4px 4px}.tc-kgorsel{height:34px}
+.tc-kefe{gap:4px;padding:8px 12px}.tc-kefe strong{font-size:21px}
+}
 /* Sağ Tarafta Mini Harita Altında Aktif Kargo Kartı (Fırtına Güvertesi) */
 #ticaret-hud{position:relative;display:none;flex-direction:column;gap:7px;width:214px;padding:9px 10px;border-radius:7px;margin-top:2px;
   background:var(--v2-panel,linear-gradient(155deg,#0b1c26,#050d13));border:1px solid var(--v2-brass-mid,rgba(212,174,104,.64));
@@ -344,9 +324,14 @@ body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!importan
   document.head.appendChild(s);
 }
 
-// 15 karelik deniz görselindeki liman noktaları (yüzde); Ruh Koyu karelerin dışında, sol alt köşede
-const HARITA_NOKTA = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, [[15, 32.6, 50.1, 67.5, 85.1][c], [25, 54, 80][r]]])));
-HARITA_NOKTA.ruh = [5, 87];
+// ticaret15.webp üzerindeki liman noktaları (yüzde), HARITA_DUZENI sırasıyla; Ruh Koyu düzenin dışında, sol kenarda
+const HARITA_YERI = [
+  [[16, 28], [32.5, 22], [50, 26], [67.5, 21], [84, 27]],
+  [[17.5, 54], [33, 49], [49, 52], [67, 49.5], [83.5, 53]],
+  [[16.5, 79], [32, 75], [50, 79.5], [67.5, 72], [83, 80]]
+];
+const HARITA_NOKTA = Object.fromEntries(HARITA_DUZENI.flatMap((sira, r) => sira.map((id, c) => [id, HARITA_YERI[r][c]])));
+HARITA_NOKTA.ruh = [8.5, 67];
 function rotaYolu(a, b) {
   const [x1, y1] = HARITA_NOKTA[a], [x2, y2] = HARITA_NOKTA[b];
   return `M${x1} ${y1 * .5625} Q${(x1 + x2) / 2 + (y2 - y1) * .18} ${((y1 + y2) / 2 - (x2 - x1) * .18) * .5625} ${x2} ${y2 * .5625}`;
@@ -355,14 +340,6 @@ function rotaYolu(a, b) {
 const SANDIK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="#c08a42" stroke="#2a1606"/><path d="M7.5 7.5h17v17h-17z" fill="#8a5a22" stroke="#2a1606"/><path d="M7.5 21 21 7.5h3.500V11L11 24.500H7.500z" fill="#d9a85a" stroke="#2a1606"/></svg>';
 const KALKAN = dolu => `<span class="tc-kalkan" aria-label="Koruma ${dolu} / 3">${[0, 1, 2].map(i => `<svg viewBox="0 0 16 16" class="${i < dolu ? 'dolu' : ''}"><path d="M8 1.500 14 4v4c0 3.500-2.500 5.500-6 6.800C4.500 13.500 2 11.500 2 8V4z"/></svg>`).join('')}</span>`;
 
-const TEHLIKE = {
-  dusuk: { kafa: 1, soz: 'Sular sakin. Yine de gözünü ufuktan ayırma.' },
-  orta: { kafa: 2, soz: 'Ufukta kara yelkenler görüldü. Toplar dolu olsun.' },
-  yuksek: { kafa: 3, soz: 'Bu rotaya gidenin çoğu dönmedi. Ya servet, ya deniz dibi.' }
-};
-const KURUKAFA_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M9 30 39 44M39 30 9 44"/></g><path fill-rule="evenodd" d="M24 3C14 3 8 10 8 18c0 5 2 8 6 10v5c0 1.500 1 2.500 2.500 2.500h15c1.500 0 2.500-1 2.500-2.500v-5c4-2 6-5 6-10C40 10 34 3 24 3zM17 16a4.500 4.500 0 100 9 4.500 4.500 0 000-9zm14 0a4.500 4.500 0 100 9 4.500 4.500 0 000-9zm-7 9-2.500 5h5z"/></svg>';
-const HAZINE_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#ffd45a" stroke="#7a5410"><circle cx="17" cy="18" r="6"/><circle cx="31" cy="17" r="6"/><circle cx="24" cy="13" r="6.500"/></g><path d="M6 22h36v18a2 2 0 01-2 2H8a2 2 0 01-2-2z" fill="#7a4a1c" stroke="#2a1606"/><path d="M6 22h36v5H6z" fill="#9a6428"/><g fill="#e2b95a" stroke="#5a3c0c"><path d="M11 22h4v20h-4zM33 22h4v20h-4z"/><rect x="20" y="24" width="8" height="9" rx="1.500"/></g></svg>';
-const KILIC_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M5 4c9 4 15 12 19 20M27 4C18 8 12 16 8 24" stroke="#dfe8ee" stroke-width="2.600"/><path d="M19 26l8-5M13 26l-8-5M24 24l3 4M8 24l-3 4" stroke="#e2b95a" stroke-width="2.600"/></svg>';
 const ARMA_SVG = '<svg class="tc-arma" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 3 6-.5 2 5.5 5 3.5-1.5 6 1.5 6-5 3.5-2 5.5-6-.5-5 3-5-3-6 .5-2-5.5-5-3.5 1.5-6L2 13.5 7 10l2-5.5 6 .5z" fill="#8e2a24" stroke="#f0cc7a" stroke-width="1.2"/><path d="M20 10l3 6.5 7 .8-5.2 4.7 1.5 7-6.3-3.6-6.3 3.6 1.5-7L10 17.3l7-.8z" fill="#ffe49a"/></svg>';
 
 export function ticaretSistemiKur({
@@ -937,7 +914,7 @@ export function ticaretSistemiKur({
           <div class="tc-grid">
             <div class="tc-sol">
               <div class="tc-harita">
-                <img src="/atlas/deniz15.webp" alt="Deniz haritası" draggable="false">
+                <img src="/atlas/ticaret15.webp" alt="Deniz haritası" draggable="false">
                 <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">
                   ${duraklar.map(d => `<path class="${d.risk}${d.hid === teklif.hedefHarita ? ' secili' : ''}" d="${rotaYolu(hid, d.hid)}"/>`).join('')}
                 </svg>
@@ -945,42 +922,40 @@ export function ticaretSistemiKur({
                 ${seciliKoruma === 'yok' ? '' : `<div class="tc-harita-muhafiz" style="left:${HARITA_NOKTA[hid][0]}%;top:${HARITA_NOKTA[hid][1]}%">${`<img src="${muhafizResmi(seciliKoruma === 'inci' ? 'elit_gemi' : 'kalyon')}" alt="Muhafız">`.repeat(kor.gemiAdet)}</div>`}
                 ${duraklar.map(d => `
                   <button type="button" class="tc-pin ${d.risk}${d.hid === teklif.hedefHarita ? ' secili' : ''}" data-hedef="${d.hid}" style="left:${HARITA_NOKTA[d.hid][0]}%;top:${HARITA_NOKTA[d.hid][1]}%">
-                    <i></i><span><b>${d.ad}</b><small>${denizUzakligi(hid, d.hid)} deniz · +%${d.yuzde}</small></span>
+                    <i></i><span><b>${d.ad}</b><small>${d.riskAd} · +%${d.yuzde}</small></span>
                   </button>`).join('')}
               </div>
 
               <div class="tc-bas">
-                <span>Teklifler (${teklifler.length})</span>
+                <span>1 · Yükünü seç</span>
                 <button type="button" class="tc-yenile" id="tc-yenile" ${yenileKalanSn > 0 ? 'disabled style="opacity:.5;cursor:not-allowed"' : ''}>${YENILE_SVG}<span>${yenileKalanSn > 0 ? `Yenile (${yenileKalanSn}s)` : 'Teklifleri Yenile'}</span></button>
               </div>
 
               <div class="tc-liste">
-                ${teklifler.map((t, i) => `
+                ${teklifler.map((t, i) => { const talep = arzTalepDurum(stokAl(t.id)), inci = seferInciOdulu(t.risk, seciliYuk); return `
                   <div class="tc-kart ${i === seciliTeklifIdx ? 'secili' : ''}" data-risk="${t.risk}" data-ti="${i}" title="${t.mal} → ${t.hedefAd} (${t.riskAd})">
                     <div class="tc-ik"><img src="/ticaret-ikon/${t.ikon}.webp" alt="${t.mal}" draggable="false"></div>
                     <div class="tc-kart-ad">${t.mal}</div>
-                    ${odulKutu('kar', 'Altın', paraIkonHTML('altin', 24), `+${tl(Math.round(malDegeri * t.bazKar * arzTalepDurum(stokAl(t.id)).carpan * (1 + itb.bonus / 100)))}`)}
-                    ${odulKutu('inci', 'İnci', paraIkonHTML('inci', 24), seferInciOdulu(t.risk, seciliYuk) ? `+${seferInciOdulu(t.risk, seciliYuk)}` : '—', seferInciOdulu(t.risk, seciliYuk) ? '' : 'bos')}
-                    ${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${t.itibar}`)}
-                    ${arzTalepDurum(stokAl(t.id)).sinif ? `<div class="tc-pazar"><span class="tc-talep ${arzTalepDurum(stokAl(t.id)).sinif}">${arzTalepDurum(stokAl(t.id)).ad}</span></div>` : ''}
-                  </div>`).join('')}
+                    <span class="tc-kart-hedef">→ ${t.hedefAd}</span>
+                    <strong class="tc-kart-kar">${paraIkonHTML('altin', 16)}+${tl(Math.round(malDegeri * t.bazKar * talep.carpan * (1 + itb.bonus / 100)))}${inci ? `<em>+${inci} inci</em>` : ''}</strong>
+                    ${talep.sinif ? `<div class="tc-pazar"><span class="tc-talep ${talep.sinif}">${talep.ad}</span></div>` : ''}
+                  </div>`; }).join('')}
               </div>
             </div>
 
             <div class="tc-sag-sut">
-              <div class="tc-bas"><span>Sefer Hazırlığı</span></div>
               <div class="tc-kontrol">
                 <div class="tc-secili-ozet">
                   <div class="tc-ik"><img src="/ticaret-ikon/${teklif.ikon}.webp" alt="${teklif.mal}" draggable="false"></div>
                   <div>
                     <div class="tc-ad-sat"><h3>${teklif.mal}</h3><span class="tc-risk ${teklif.risk}">${teklif.riskAd}</span></div>
-                    <div class="tc-rota" style="margin-top:4px"><span class="tc-kaynak">${kaynakAd}</span><span class="tc-ok">→</span><span class="tc-hedef-ad">${teklif.hedefAd}</span></div>
+                    <div class="tc-rota" style="margin-top:6px"><span class="tc-kaynak">${kaynakAd}</span><span class="tc-ok">→</span><span class="tc-hedef-ad">${teklif.hedefAd}</span></div>
                   </div>
                 </div>
 
-                <div>
-                  <div class="tc-yuk-ust">
-                    <span>Ambar · ${seciliYuk} / ${maxS} kutu</span>
+                <div class="tc-bolum">
+                  <div class="tc-bas">
+                    <span>2 · Kaç kutu? (${seciliYuk} / ${maxS})</span>
                     <b>Yük ${paraIkonHTML('altin', 14)}${tl(malDegeri)} · <i>Hız -%${hb.yavaslamaYuzde}</i></b>
                   </div>
                   <div class="tc-sandiklar">
@@ -988,59 +963,33 @@ export function ticaretSistemiKur({
                   </div>
                 </div>
 
-                <div class="tc-kader ${teklif.risk}">
-                  <div class="tc-kader-bas">
-                    <span class="tc-kurukafalar" aria-label="Tehlike ${TEHLIKE[teklif.risk].kafa} / 3">${[0, 1, 2].map(i => `<i class="${i < TEHLIKE[teklif.risk].kafa ? 'dolu' : ''}">${KURUKAFA_SVG}</i>`).join('')}</span>
-                    <q>${TEHLIKE[teklif.risk].soz}</q>
-                  </div>
-                  <div class="tc-kefeler">
-                    <div class="tc-kefe kazan">
-                      <h4>${HAZINE_SVG}Ganimet Senin</h4>
-                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Altın</small><strong>+${tl(brutKar)}</strong></span></div>
-                      <div><span>Teminat geri döner</span><b>${paraIkonHTML('altin', 14)}+${tl(tem.tutar)}</b></div>
-                      ${inciOdul ? `<div class="tc-inci-odul"><span>İnci primi</span><b>${paraIkonHTML('inci', 14)}+${inciOdul}</b></div>` : ''}
-                      <div><span>İtibar</span><b>${itibarIkonHTML(14)}+${itbSecili.itibar}</b></div>
-                    </div>
-                    <span class="tc-carpisma">${KILIC_SVG}</span>
-                    <div class="tc-kefe bat">
-                      <h4>${KURUKAFA_SVG}Deniz Yutar</h4>
-                      <div class="tc-tutar">${paraIkonHTML('altin', 32)}<span><small>Dibe Giden</small><strong>-${tl(tem.tutar + korAltin)}</strong></span></div>
-                      ${korInci ? `<div><span>Muhafız ücreti</span><b>${paraIkonHTML('inci', 14)}-${korInci}</b></div>` : ''}
-                    </div>
-                  </div>
+                <div class="tc-bolum">
+                  <div class="tc-bas"><span>3 · Koruma seç</span></div>
+                  ${[
+                    { tip: 'yok', resim: '/yemin-ikon/deniz_kurdu.webp', ad: 'Tek Başına', kalkan: 0, ucret: 'Ücretsiz', itibar: itbTam.itibar },
+                    { tip: 'altin', portre: 'kalyon', resim: muhafizResmi('kalyon'), ad: `${korK.gemiAdet}× Kalyon`, gemi: 'Kalyon', kalkan: 2, ucret: `${paraIkonHTML('altin', 16)}${tl(korK.altin)}`, itibar: itbAltin.itibar },
+                    { tip: 'inci', portre: 'elit_gemi', resim: muhafizResmi('elit_gemi'), ad: `${korF.gemiAdet}× Fırkateyn`, gemi: 'Fırkateyn', kalkan: 3, ucret: `${paraIkonHTML('inci', 16)}${tl(korF.inci)}`, itibar: itbInci.itibar }
+                  ].map(k => `
+                    <div class="tc-kwrap">
+                      <button type="button" class="tc-kbtn${k.tip === 'inci' ? ' inci-k' : ''}${seciliKoruma === k.tip ? ' aktif' : ''}" data-kor="${k.tip}">
+                        <span class="tc-kgorsel"><img ${k.portre ? `data-portre="${k.portre}"` : ''} src="${k.resim}" alt="${k.ad}" draggable="false"></span>
+                        <span class="tc-kad"><b>${k.ad}${KALKAN(k.kalkan)}</b><small>İtibar +${k.itibar}</small></span>
+                        <span class="tc-kucret">${k.ucret}</span>
+                      </button>
+                      ${k.gemi ? adetSecici(k.tip, k.gemi) : '<span class="tc-adet-bos"></span>'}
+                    </div>`).join('')}
                 </div>
 
-                <div>
-                  <div class="tc-bas" style="margin-bottom:7px"><span>Refakatçi Muhafızlar</span>
+                <div class="tc-sonuc">
+                  <div class="tc-kefe kazan">
+                    <small>Sağ varırsan</small>
+                    <strong>${paraIkonHTML('altin', 24)}+${tl(brutKar)}</strong>
+                    <span>Teminat geri döner (+${tl(tem.tutar)})<br>İtibar +${itbSecili.itibar}${inciOdul ? ` · İnci +${inciOdul}` : ''}</span>
                   </div>
-                  <div class="tc-kgrid">
-                    <button type="button" class="tc-kbtn ${seciliKoruma === 'yok' ? 'aktif' : ''}" data-kor="yok">
-                      <div class="tc-kgorsel"><img src="/yemin-ikon/deniz_kurdu.webp" alt="Tek Başına" draggable="false"></div>
-                      <b>Tek Başına</b>
-                      <span class="tc-ksev">Koruma Yok</span>
-                      ${odulKutu('ucret', 'Ücret', '', 'Ücretsiz')}
-                      ${KALKAN(0)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbTam.itibar}`)}
-                    </button>
-                    <div class="tc-kwrap">
-                    <button type="button" class="tc-kbtn ${seciliKoruma === 'altin' ? 'aktif' : ''}" data-kor="altin">
-                      <div class="tc-kgorsel"><img data-portre="kalyon" src="${muhafizResmi('kalyon')}" alt="Altın Muhafızı" draggable="false"></div>
-                      <b>${korK.gemiAdet}× Kalyon</b>
-                      <span class="tc-ksev">Orta Koruma</span>
-                      ${odulKutu('ucret', 'Ücret', paraIkonHTML('altin', 24), tl(korK.altin))}
-                      ${KALKAN(2)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbAltin.itibar}`)}
-                    </button>
-                    ${adetSecici('altin', 'Kalyon')}
-                    </div>
-                    <div class="tc-kwrap">
-                    <button type="button" class="tc-kbtn inci-k ${seciliKoruma === 'inci' ? 'aktif' : ''}" data-kor="inci">
-                      <div class="tc-kgorsel"><img data-portre="elit_gemi" src="${muhafizResmi('elit_gemi')}" alt="İnci Muhafızı" draggable="false"></div>
-                      <b>${korF.gemiAdet}× Fırkateyn</b>
-                      <span class="tc-ksev">Ağır Koruma</span>
-                      ${odulKutu('inci', 'Ücret', paraIkonHTML('inci', 24), tl(korF.inci))}
-                      ${KALKAN(3)}${odulKutu('itibar', 'İtibar', itibarIkonHTML(24), `+${itbInci.itibar}`)}
-                    </button>
-                    ${adetSecici('inci', 'Fırkateyn')}
-                    </div>
+                  <div class="tc-kefe bat">
+                    <small>Batarsan</small>
+                    <strong>${paraIkonHTML('altin', 24)}-${tl(tem.tutar + korAltin)}</strong>
+                    <span>Teminat yanar${korAltin ? ', muhafız ücreti gider' : ''}${korInci ? `<br>Muhafız ${korInci} inci` : ''}</span>
                   </div>
                 </div>
               </div>
