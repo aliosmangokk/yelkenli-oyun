@@ -393,7 +393,8 @@ export function ticaretDunyaKur({
     if (kervanHarita === hid) return;
     kervanTemizle();
     kervanHarita = hid;
-    if (!TICARET_TEKLIFLERI[hid] || NPC_KAPALI_HARITALAR.includes(hid)) return;
+    // NPC lonca kervanları yalnız iskele listesi olan haritalarda dolaşır (yeni limanlarda yok)
+    if (!TICARET_ISKELELERI[hid] || NPC_KAPALI_HARITALAR.includes(hid)) return;
 
     const dusmanlar = dusmanlarAl?.();
     let oncekiHedefAd = '';
