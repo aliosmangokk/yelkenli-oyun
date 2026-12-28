@@ -1207,7 +1207,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   return 0;
 }
 
-// Santorini (dogalSeyir) zorluk kuşağı kontrolü: her gemi kendi kuşağı (liman önü / orta / dış kenar) içinde kalır.
+// Gezi sınırı (dogalSeyir): Santorini'de zorluk kuşağı (liman önü / orta / dış kenar), diğer haritalarda geminin kendi suları.
 function kusakUygunMu(E, x, z) {
   if (!E?.kusakTip) return true;
   const mx = Number.isFinite(E.kusakMerkezX) ? E.kusakMerkezX : LIMAN.guvenli.x;
@@ -1221,7 +1221,7 @@ function kusakUygunMu(E, x, z) {
   return true;
 }
 
-// Santorini doğal yelken seyri: pruva yönüne uyumlu geniş kavisli rota + diğer NPC'lerden uzak boş sulara yayılım
+// Doğal yelken seyri: pruva yönüne uyumlu geniş kavisli rota + diğer NPC'lerden uzak boş sulara yayılım
 function dogalSeyirHedefSec(E, sinirG, rnd, digerleri) {
   if (!E.seyirYon) E.seyirYon = (((E.ph || 0) % 2) < 1 ? 1 : -1);
   else if (rnd() < 0.28) E.seyirYon = -E.seyirYon;
@@ -1341,7 +1341,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   if (!bulundu) { E.x = 30; E.z = 10; karadanCikar(E, 20); }
   const maxHp = E.maxHp || 100;
   const cikisH = E.dogalSeyir ? rnd() * 6.283 : dogusVar ? Math.atan2(-(E.z - E.dogusZ), E.x - E.dogusX) : rnd() * 6.28;
-  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, cikis: null, takildi: 0, yol: null, yolH: null, h: cikisH, cd: 0.8 + rnd() * 0.9, wx: E.x, wz: E.z });
+  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, cikis: null, takildi: 0, yol: null, yolH: null, yardimDost: null, h: cikisH, cd: 0.8 + rnd() * 0.9, wx: E.x, wz: E.z });
 }
 
 // ── Kervan kuşatması: yük taşıyan gemiyi en çok 3 korsan görüş alanı dışından fark eder, farklı yönlerden yaklaşıp çevresini sarar ──
@@ -1370,11 +1370,14 @@ function safHedefi(E, es) {
   E.rotaNo = es.rotaNo;
   const c = Math.cos(es.h), sn = Math.sin(es.h), [geri, yan] = E.saf, yer = (g, y) => [es.x - c * g + sn * y, es.z + sn * g + c * y];
   if (Math.hypot(es.x - E.x, es.z - E.z) > 110) { E.safHiz = 1.7; return [es.x, es.z]; }
+  const kapali = (x, z) => adaya(x, z, 24);
   let n = yer(geri, yan);
-  if (!gorusAcik(E.x, E.z, n[0], n[1], 16) || adaya(n[0], n[1], 24)) n = yer(Math.abs(geri) + 34, 0);
-  // Yerine geride kaldıkça hızlanır, öne geçtikçe yavaşlar
-  E.safHiz = Math.max(.55, Math.min(1.35, 1 + ((n[0] - E.x) * c - (n[1] - E.z) * sn) / 70));
-  return adaya(n[0] + c * 30, n[1] - sn * 30, 24) ? n : [n[0] + c * 30, n[1] - sn * 30];
+  if (!gorusAcik(E.x, E.z, n[0], n[1], 16) || kapali(n[0], n[1])) n = yer(Math.abs(geri) + 34, 0);
+  // Yerine geride kaldıkça hızlanır, öne geçtikçe yavaşlar; öne geçen gemi geri dönmez, aynı yönde bekleyerek süzülür
+  const onde = (E.x - n[0]) * c - (E.z - n[1]) * sn, ileri = Math.max(0, onde) + 45;
+  E.safHiz = Math.max(.45, Math.min(1.35, 1 - onde / 70));
+  const h = [n[0] + c * ileri, n[1] - sn * ileri];
+  return kapali(h[0], h[1]) ? [es.x, es.z] : h;
 }
 function ciftEsi(E, digerleri) {
   const bas = grupBasi(E, digerleri);
@@ -1396,7 +1399,7 @@ function grupBasi(E, digerleri) {
 function grupYardimi(E, digerleri, dt) {
   if ((E.saldiriSure || 0) > 0 || !digerleri) { E.cagriT = undefined; return; }
   if (E.cagriT === undefined) {
-    const o = digerleri.find(d => d.s !== E && d.s.cift === E.cift && d.s.hp > 0 && d.s.saldiriSure > 1 && Math.hypot(d.s.x - E.x, d.s.z - E.z) < 420);
+    const o = digerleri.find(d => d.s !== E && d.s.cift === E.cift && d.s.hp > 0 && d.s.saldiriSure > 1 && !d.s.yardimDost && Math.hypot(d.s.x - E.x, d.s.z - E.z) < 420);
     if (!o) return;
     E.cagriT = E.yardimGecikme || 0; E.cagriSure = o.s.saldiriSure;
     const ben = o.vuranlar && digerleri.find(d => d.s === E); // sunucu: kime karşılık verileceği
@@ -1406,6 +1409,28 @@ function grupYardimi(E, digerleri, dt) {
   if (E.cagriT > 0) return;
   E.cagriT = undefined;
   if (E.cagriSure > 0) { E.saldiriSure = Math.min(20, E.cagriSure); E.wt = 0; }
+}
+// Aile dayanışması (`dayanisma`): oyuncunun vurduğu gemiye en yakın boş aile gemileri gelir; bir dövüşte en çok iki yardımcı olur.
+// Zaten yanında dövüşenler ve kendi grubu (`yardim`) sayıya girer. Yardıma gelen gemi vurulunca yeni yardım çağırmaz.
+// Dönen gemilere (eski ve yeni yardımcılar) çağıran taraf hedefi ve savaş süresini yazar.
+const YARDIM_SAYI = 2, YARDIM_MENZIL = 420;
+export function yardimaGelenler(kurban, digerleri) {
+  if (kurban.yardimDost) return [];
+  const gelen = [], aday = [];
+  let dolu = 0;
+  for (const d of digerleri) {
+    const s = d.s;
+    if (s === kurban || s.hp <= 0 || s.aileId !== kurban.aileId || s.tip === 'tuccar' || s.tip === 'boss') continue;
+    const m = Math.hypot(s.x - kurban.x, s.z - kurban.z), dovuste = s.saldiriSure > 0 && !d.rakipNpcId;
+    if (s.yardimDost === kurban) { gelen.push(d); dolu++; }
+    else if ((s.yardim && s.cift && s.cift === kurban.cift && m < YARDIM_MENZIL) || (dovuste && m < 290)) dolu++;
+    // Eşi olan önder yerinden ayrılmaz, yoksa bütün grubu peşinden sürükler
+    else if (s.dayanisma && !s.yerinde && !dovuste && !s.yardimDost && m < YARDIM_MENZIL
+      && !(s.cift && grupBasi(s, digerleri) === s && digerleri.some(o => o.s !== s && o.s.cift === s.cift && o.s.hp > 0))) aday.push([gorusAcik(s.x, s.z, kurban.x, kurban.z) ? m : m * 1.5, d]); // ada arkasındaki dolanacağı için sona kalır
+  }
+  aday.sort((a, b) => a[0] - b[0]);
+  for (const [, d] of aday.slice(0, Math.max(0, YARDIM_SAYI - dolu))) { d.s.yardimDost = kurban; gelen.push(d); }
+  return gelen;
 }
 // Diğer avcıların yönlerine en uzak, kendi geldiği yöne yakın borda noktası (hepsi aynı yöne döner, yolları kesişmez)
 function kusatmaNoktasi(E, p, digerleri, rnd) {
@@ -1466,6 +1491,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   karadanCikar(E, npcKaraPay(E), false, dt);
   const bolgeli = !E.serbestGez && Number.isFinite(E.evX) && Number.isFinite(E.evZ);
   if (E.yardim) grupYardimi(E, digerleri, dt);
+  if (E.yardimDost && !(E.saldiriSure > 0)) E.yardimDost = null; // dövüş bitti, kendi sularına döner
   const merkezX = Number.isFinite(E.gorevX) ? E.gorevX : E.evX;
   const merkezZ = Number.isFinite(E.gorevZ) ? E.gorevZ : E.evZ;
   const savunmaBekle = !!E.savunmaModu && (E.saldiriSure || 0) <= 0;
@@ -1588,9 +1614,10 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
       const gorusR = (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
       const agresifTakip = !siraBekler && !kaciyor && !E.ateskesHedef && !savunmaBekle && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
       // Çift gezen gemi: önder yol seçer, eşi onun çevresinde kalır
-      const es = !agresifTakip && E.cift && !E.ciftOnder ? ciftEsi(E, digerleri) : null;
-      const gorevX = es ? es.x : E.gorevX, gorevZ = es ? es.z : E.gorevZ;
-      const rotaSer = !agresifTakip && !es && E.rota ? rotaHedefi(E, kaciyor ? p : null) : null;
+      const dost = !agresifTakip && E.yardimDost?.hp > 0 ? E.yardimDost : null; // vurulan dosta doğru yelken açar
+      const es = !agresifTakip && !dost && E.cift && !E.ciftOnder ? ciftEsi(E, digerleri) : null;
+      const gorevX = (dost || es || { x: E.gorevX }).x, gorevZ = (dost || es || { z: E.gorevZ }).z;
+      const rotaSer = !agresifTakip && !es && !dost && E.rota ? rotaHedefi(E, kaciyor ? p : null) : null;
       const saf = es && E.saf && !kaciyor ? safHedefi(E, es) : null;
       if (!saf) E.safHiz = 1;
       if (rotaSer || saf) { [E.wx, E.wz] = rotaSer || saf; secildi = true; }
@@ -1599,7 +1626,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
       const acil = agresifTakip && E.vurKac && (E.vurSay = (E.vurSay || 0) + 1) % 4 === 0;
       const yorungeYon = ((E.ph || 0) % 2) < 1 ? 1 : -1;
       const bolgeOran = Number.isFinite(E.bolgeOran) ? E.bolgeOran : 0.78;
-      if (!agresifTakip && !gorevAktif && !kaciyor && E.dogalSeyir && E.serbestGez) {
+      if (!secildi && !agresifTakip && !gorevAktif && !kaciyor && E.dogalSeyir && E.serbestGez) {
         secildi = dogalSeyirHedefSec(E, HARITA_YARI - 36, rnd, digerleri);
       }
       for (let k = 0; !secildi && k < 28; k++) {
@@ -1610,7 +1637,8 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
           wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.x + Math.cos(a) * r));
           wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, p.z + Math.sin(a) * r));
         } else if (gorevAktif && k < 16) {
-          const gAci = rnd() * 6.283;
+          // Doğal seyirde önderin çevresinde hep aynı yöne dolanır, bir o yana bir bu yana dönmez
+          const gAci = E.dogalSeyir ? Math.atan2(E.z - gorevZ, E.x - gorevX) + yorungeYon * (0.45 + rnd() * 0.5 + k * 0.3) : rnd() * 6.283;
           const gR = (E.esUzak || 36) + rnd() * 54;
           wx = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, gorevX + Math.cos(gAci) * gR));
           wz = Math.max(-HARITA_YARI + 15, Math.min(HARITA_YARI - 15, gorevZ + Math.sin(gAci) * gR));
@@ -1660,7 +1688,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   if (E.kacis) { E.kacis.t -= dt; if (E.kacis.t <= 0 || Math.hypot(E.kacis.x - E.x, E.kacis.z - E.z) < 6) { E.kacis = null; E.yolH = null; E.wt = 0; } else w = E.kacis; }
   if (!w) { w = yolTakip(E, E.wx, E.wz, dt, true); if (!w) E.wt = 0; }
   const da = w ? aciFark(Math.atan2(-(w.z - E.z), w.x - E.x) - E.h) : 0;
-  const sakinDogal = !!(E.dogalSeyir && !E.kacis && !kiskirtildi);
+  // Yaklaşana saldıran gemi menziline girilince savaş manevrasına geçer (Santorini'de sakin seyir ilk atışa kadar sürer)
+  const kovaliyor = !!E.dayanisma && !savunmaBekle && !hedefLimanda && (avci || edNow < (E.agresifGorus || 155));
+  const sakinDogal = !!(E.dogalSeyir && !E.kacis && !kiskirtildi && !kovaliyor);
   const donusHizi = E.kacis ? 3.0 : sakinDogal ? 1.15 : E.tip === 'boss' ? 1.05 : E.tip === 'buyuk' ? 1.25 : 1.55;
   const el = ((sakinDogal ? .52 : .7) + donusHizi * Math.min(1, Math.abs(da))) * dt;
   let tr = Math.max(-el, Math.min(el, da));
@@ -1670,7 +1700,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   E.turn = (E.turn || 0) + (tr / Math.max(0.004, dt) - (E.turn || 0)) * (1 - Math.exp(-6 * dt));
   const keskin = Math.abs(da) > 1.55;
   // NPC_HIZ_C: tüm NPC'ler +%10 daha hızlı (1.3225 × 1.10 = 1.45475, tip oranları korunur); harita/NPC bazlı hizCarpani desteklenir
-  const npcHizC = Number.isFinite(E.hizCarpani) ? E.hizCarpani : 1;
+  const kendiHizC = Number.isFinite(E.hizCarpani) ? E.hizCarpani : 1;
+  // Yardıma giden ağır tempolu gemi dostunun yanına varana kadar tam yelken gider
+  const npcHizC = E.yardimDost?.hp > 0 && Math.hypot(E.yardimDost.x - E.x, E.yardimDost.z - E.z) > 80 ? Math.max(1.05, kendiHizC) : kendiHizC;
   // Kervan ve üçlü hat sakinken ortak seyir hızında gider; dövüşte ve kaçarken kendi hızına döner
   const bazHiz = E.seyirHiz && !kiskirtildi && !E.rakipKilit ? E.seyirHiz * (E.safHiz || 1) : NPC_HIZ_C * npcHizC * (E.tip === 'tuccar' ? 13.5 : E.tip === 'boss' ? 9.6 : E.tip === 'buyuk' ? 10.6 : E.tip === 'kraken' ? 11.2 : 11.8);
   const yavas = E.yavasSure > 0 ? .55 : 1;
@@ -1877,6 +1909,8 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
             a.x = Math.max(-sinir, Math.min(sinir, ax)); a.z = Math.max(-sinir, Math.min(sinir, az));
             b.x = Math.max(-sinir, Math.min(sinir, bx)); b.z = Math.max(-sinir, Math.min(sinir, bz));
           }
+          // Sakin gezen grup arkadaşları birbirinden pruva kaçırmaz: saf hâlinde yan yana yelken açar (gövde ayrımı yukarıda sürer)
+          if (a.dayanisma && a.cift && a.cift === b.cift && a.aileId === b.aileId && !(a.saldiriSure > 0) && !(b.saldiriSure > 0)) continue;
           const guc = (1 - d / kacinMes) * 1.85 * dt;
           const aciA = Math.atan2(-(uz + ux * 0.35), ux - uz * 0.35);
           const aciB = Math.atan2(-(-uz - ux * 0.35), -ux + uz * 0.35);

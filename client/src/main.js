@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {
   AYAR, LIMAN, ADALAR, HARITA_YARI, limanda, limanYakinMi, limanOndenMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi, OYUN_MAX_SEVIYE,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, limanKilitSn, hizAc, ficiBirak,
-  salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, gemiAyirAdim,
+  salvo, bordaAtis, kademeSalvoAtis, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, govdeItmeYonu
 } from '../../shared/sim.js';
 import { BAHARAT_ADALAR } from '../../shared/baharatYerlesim.js';
@@ -635,6 +635,8 @@ function npcNesneKur(t, ph = 0) {
     kademe: t.kademe || 1,
     serbestGez: !!t.serbestGez,
     dogalSeyir: !!t.dogalSeyir,
+    dayanisma: !!t.dayanisma,
+    yerinde: !!t.yerinde,
     agresifGorus: t.agresifGorus || 155,
     hizCarpani: Number.isFinite(t.hizCarpani) ? t.hizCarpani : 1,
     savunmaModu: !!t.savunmaModu,
@@ -5507,16 +5509,17 @@ function yerelNpcSaldiriUyar(hedefD) {
   s.ateskesHedef = false;
   s.wt = 0;
   if ((s.cd || 0) > 0.35) s.cd = 0.35;
-  if (s.savunmaModu) return; // Savunma modundaki NPC'ler (Santorini) yakındakileri çekmez, yalnız vurulan gemi savaşır
-  // Aynı aileden yakındaki diğer NPC gemileri de yardıma koşup oyuncuya ateş açar!
+  if (s.savunmaModu && !s.dayanisma) return; // Santorini: savunma modundaki NPC yakındakileri çekmez, yalnız vurulan gemi savaşır
+  // Aynı aileden en yakın iki boş gemi yardıma gelir (shared/sim.js yardimaGelenler). Santorini'de eski kural: 290 m içindekiler
+  const gelenler = s.dayanisma ? yardimaGelenler(s, dusmanlar) : null;
   const aileId = hedefD.aileId;
   if (!aileId) return;
   const YARDIM_MENZIL = 290;
-  for (const d2 of dusmanlar) {
+  for (const d2 of gelenler || dusmanlar) {
     if (d2 === hedefD || !d2.s || d2.s.hp <= 0 || d2.aileId !== aileId) continue;
     const mesDosta = Math.hypot(d2.s.x - s.x, d2.s.z - s.z);
     const mesOy = Math.hypot(d2.s.x - oyuncu.x, d2.s.z - oyuncu.z);
-    if (mesDosta <= YARDIM_MENZIL || mesOy <= YARDIM_MENZIL) {
+    if (gelenler || mesDosta <= YARDIM_MENZIL || mesOy <= YARDIM_MENZIL) {
       const yeniKiskirt = (d2.s.saldiriSure || 0) <= 0;
       d2.s.saldiriSure = Math.max(d2.s.saldiriSure || 0, 20);
       d2.s.rakipKilit = true;

@@ -1,5 +1,5 @@
 // Harita-Bazlı Bağımsız NPC Üretici (Her haritanın NPC sistemi ayrı tutulur!)
-import { KORSAN_AILELERI } from './aileler.js';
+import { KORSAN_AILELERI, aileBul } from './aileler.js';
 import { HARITALAR } from './haritalar.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE, SANTORINI_FILO_AILE, HERKUL_AILE, APOFIS_AILE, ANANSI_AILE, MAMUT_AILE, KURKCU_AILE, KAPLAN_AILE, KUYRUK_AILE, GUNEY_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js';
@@ -95,7 +95,38 @@ function filoKur(haritaId) {
   }));
 }
 
+// ---- Doğal seyir ve aile dayanışması (Santorini dışındaki bütün haritalar) ----
+// Gemi geniş kavislerle kendi sularında gezer; ailesinden biri vurulunca en yakın iki boş gemi yardıma gelir.
+// Sancak, ağır gemi ve yem yerinden ayrılmaz: kendisi vurulunca yardım alır ama başkasına gitmez.
+const YERINDE_ROLLER = ['sancak', 'amiral', 'agir', 'yem'];
+export const dogalGezi = (aileId, kademe, x, z, r) => ({
+  aileId, dogalSeyir: true, dayanisma: true,
+  yerinde: YERINDE_ROLLER.includes(aileBul(aileId)?.kademeler[kademe - 1]?.rol),
+  kusakTip: 'bolge', kusakMerkezX: x, kusakMerkezZ: z, kusakMaxR: r * 1.6 + 80
+});
+function dogalFilo(liste) {
+  const sira = {};
+  return liste.map(t => {
+    if (t.tip === 'boss') return t;
+    const n = { ...t, ...dogalGezi(t.aileId, t.kademe, t.bolgeX, t.bolgeZ, t.bolgeR) };
+    const es = t.cift && !t.ciftOnder && (sira[t.cift] = (sira[t.cift] || 0) + 1);
+    // Rotalı gemi yolunu, eş gemi önderini izler: ikisine de gezi sınırı konmaz
+    if (t.rota || es) n.kusakTip = undefined;
+    // Çiftler ve üçlüler dağınık dolanmaz, önderin iki yanında, biraz gerisinde yelken açar (uzakta bekleyen eşler hariç)
+    if (t.cift && !t.rota && !t.esUzak) {
+      n.seyirHiz = t.seyirHiz || 11;
+      if (es) n.saf = [40, es % 2 ? 40 : -40];
+    }
+    return n;
+  });
+}
+
 export function haritaNpcTanimlari(haritaId = 'map3') {
+  const liste = filoTanimlari(haritaId);
+  return haritaId === 'map3' ? liste : dogalFilo(liste);
+}
+
+function filoTanimlari(haritaId) {
   if (NPC_KAPALI_HARITALAR.includes(haritaId)) return [];
   if (FILOLAR[haritaId]) return filoKur(haritaId);
   if (haritaId === 'cam') {
