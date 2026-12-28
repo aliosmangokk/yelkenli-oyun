@@ -6365,9 +6365,9 @@ function adim(dt) {
     : map2Mi
       ? Math.max(118, hamSisBas * 0.92)
       : musonMu
-        ? 118 // sabit görüş: kamera payıyla (1,25) sis 148 m'de başlar, 256 m'de kapanır; yağmur 260 m'de biter (musonAtmosfer YAG_ALAN)
+        ? 135 // sabit görüş: kamera payıyla (1,25) sis 169 m'de başlar, 283 m'de kapanır; yağmur 260 m'de sisin içinde söner (musonAtmosfer YAG_ALAN)
         : Math.max(122, hamSisBas * (1 - amazonSis * 0.28));
-  const hedefSisBit = hedefSisBas + (tipiDaralt ? 118 : map2Mi ? 124 : musonMu ? 87 : Math.round(105 - amazonSis * 14));
+  const hedefSisBit = hedefSisBas + (tipiDaralt ? 118 : map2Mi ? 124 : musonMu ? 91 : Math.round(105 - amazonSis * 14));
   const sisYumK = 1 - Math.exp(-4.5 * dt);
   if (!sisBasYum) { sisBasYum = hedefSisBas; sisBitYum = hedefSisBit; }
   else {
