@@ -29,7 +29,8 @@ function kaptanProfilCikar(k, id) {
     guverteler: k.guverteler || '',
     filoKisaltma: k.filoKisaltma || '',
     filoRenk: k.filoRenk || '',
-    kanunsuz: !!k.kanunsuz
+    kanunsuz: !!k.kanunsuz,
+    limanSavasta: !!k.limanSavasta
   };
 }
 

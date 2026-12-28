@@ -340,18 +340,22 @@ html, body {
   border: 1px solid var(--b-renk, var(--v2-brass-hi));
 }
 
+/* Limana Gir: alt barla aynı boyalı çapa & halat çerçevesi, "Harita Değiştir" ile aynı boy yazı */
 #liman-btn {
-  border-radius: 6px;
-  background: var(--v2-cta);
-  border: 1px solid var(--v2-brass-hi);
+  width: 372px;
+  height: 70px;
+  padding: 0 14px 0 0;
+  background: url(./assets/hud/altbar_alt.webp) center / 100% 100% no-repeat;
+  border: 0;
   outline: none;
-  color: #fff4d8;
-  letter-spacing: 1.2px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 224, 166, .34);
+  box-shadow: none;
+  color: #ffe8a8;
+  font-size: 20px;
+  letter-spacing: .1em;
+  text-shadow: 0 2px 4px #000;
 }
 #liman-btn:hover {
-  filter: brightness(1.1);
-  border-color: #fff0be;
+  filter: brightness(1.18);
 }
 
 .alt-kutu {

@@ -428,7 +428,7 @@ function bogulmusLimanaDon() {
   sunucuBen.v = 0;
   sunucuBen.yas = 0;
   oncekiOyuncuCanli = true;
-  limanGirisKilidi = true;
+  limanaGirdi = true;
   topluSifaTemizle();
   hedef = null;
   otoSaldiriHedef = null;
@@ -2378,7 +2378,7 @@ const agOlaylar = {
       };
       u = {
         id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', seciliRozet: o.seciliRozet || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
-        kanunsuz: !!o.kanunsuz,
+        kanunsuz: !!o.kanunsuz, limanSavasta: !!o.limanSavasta,
         kargoDolu: Number(o.kargoDolu) || 0,
         filoKisaltma: o.filoKisaltma || '', filoRenk: o.filoRenk || '',
         aoiAktif: false, s,
@@ -2402,6 +2402,7 @@ const agOlaylar = {
         u.grupId = o.grupId || '';
         grupDurumYenile();
       }
+      u.limanSavasta = !!o.limanSavasta;
       if (!!o.kanunsuz !== !!u.kanunsuz) {
         u.kanunsuz = !!o.kanunsuz;
         u.can.araniyorAyarla?.(u.kanunsuz);
@@ -2493,7 +2494,7 @@ const agOlaylar = {
       };
       u = {
         id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', seciliRozet: o.seciliRozet || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
-        kanunsuz: !!o.kanunsuz,
+        kanunsuz: !!o.kanunsuz, limanSavasta: !!o.limanSavasta,
         kargoDolu: Number(o.kargoDolu) || 0,
         filoKisaltma: o.filoKisaltma || '', filoRenk: o.filoRenk || '',
         aoiAktif: true, s,
@@ -3414,15 +3415,14 @@ document.getElementById('um-filo')?.addEventListener('click', () => {
 
 document.getElementById('btn-yelken-magaza')?.addEventListener('click', () => tersane.acKapa(true, 'yelken'));
 
-// ---- Otomatik Liman Ekranı & 🔨 Demirci (Seçenek 1: Soldan Sağa 1 → 5) ----
-// Limana yalnız ön taraftaki güvenli havuzdan girilir (adanın arkasından / yanlarından giriş yok).
+// ---- Liman Ekranı & 🔨 Demirci (Seçenek 1: Soldan Sağa 1 → 5) ----
+// Limana yalnız ön taraftaki güvenli havuzdan girilir (adanın arkasından / yanlarından giriş yok). Ekran kendiliğinden açılmaz: havuzdaki gemiye "Limana Gir" düğmesi çıkar.
 // Liman ekranı açıkken gemi hep korunan bölgede kalır: NPC'ler ve oyuncular zarar veremez.
 function limanGirisAlaniMi(x, z) {
   return limanYakinMi(x, z);
 }
 let panelSinifAcik = false;
-let limanKilitUyariT = 0;
-let limanGirisKilidi = true; // Doğuşta/kapatışta kilitli; liman alanından çıkınca açılır, geri dönünce otomatik Liman açılır!
+let limanaGirdi = true; // Gemi limana önden girdi (doğuşta zaten içeride); liman alanından çıkınca sıfırlanır
 const limanPanel = limanPanelKur({
   profil,
   env,
@@ -3438,8 +3438,7 @@ const limanPanel = limanPanelKur({
   sesYukselt: agirMi => ses.topYukselt(agirMi),
   sesPanel: tur => ses.esyaSec(tur),
   bildir: ganimetBildir,
-  ekonomiGuncelle: () => { ekonomiUiGuncelle(); durumSimdiYolla(); },
-  kapatildi: () => { limanGirisKilidi = true; }
+  ekonomiGuncelle: () => { ekonomiUiGuncelle(); durumSimdiYolla(); }
 });
 ticaretSistemi = ticaretSistemiKur({
   S,
@@ -3468,15 +3467,15 @@ ticaretSistemi = ticaretSistemiKur({
   durumYolla: durumSimdiYolla,
   bildir: ganimetBildir,
   ses,
-  denizeCik: () => { limanPanel.denizeCik(); limanGirisKilidi = true; },
+  denizeCik: () => limanPanel.denizeCik(),
   gemiPortreleri: gemiKatalogPortreleri,
   gemiSaydam: gemiPortre.saydam,
   kuzeyAcikKontrol: () => profil.kuzeyAcikMi(testKuzeyAcik),
   testKuzeyAcik
 });
 const kanunsuzAktifMi = () => (Number(profil?.veri?.kanunsuzBitisMs) || 0) > Date.now();
-const benLimanKorumadaMi = () => !kanunsuzAktifMi() && limanda(oyuncu.x, oyuncu.z);
-const uzakLimanKorumadaMi = u => !u?.kanunsuz && limanda(u.s.x, u.s.z);
+const benLimanKorumadaMi = () => !kanunsuzAktifMi() && !oyuncu.limanSavasta && limanda(oyuncu.x, oyuncu.z);
+const uzakLimanKorumadaMi = u => !u?.kanunsuz && !u?.limanSavasta && limanda(u.s.x, u.s.z);
 const kanunsuzLimanEngelMi = () => {
   const bitis = Number(profil?.veri?.kanunsuzBitisMs) || 0;
   if (bitis <= Date.now()) return false;
@@ -3485,7 +3484,12 @@ const kanunsuzLimanEngelMi = () => {
   return true;
 };
 limanBtn?.addEventListener('click', () => {
-  if (kanunsuzLimanEngelMi()) return;
+  if (oyuncu.hp <= 0 || !limanaGirdi || kanunsuzLimanEngelMi()) return;
+  if (oyuncu.limanSavasta) return ganimetBildir(`⚔ Savaştasın! Limana giriş için ${Math.ceil(limanKilitSn(oyuncu))} sn bekle.`, '#ff9a52');
+  hedef = null;
+  oyuncu.v = 0;
+  if (ag?.bagli) ag.rotaDurYolla?.();
+  if (spaceSaldiriAktif) spaceSaldiriKapat();
   tersane.acKapa(false); env.acKapa(false); skiller.acKapa(false);
   limanPanel.acKapa(true);
 });
@@ -3609,7 +3613,7 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   oyuncu.z = dogus.z;
   oyuncu.h = dogus.h;
   oyuncu.v = 0;
-  limanGirisKilidi = !gecittenGir;
+  limanaGirdi = !gecittenGir;
   limanPanel?.acKapa?.(false);
   hedef = null;
   otoSaldiriHedef = null;
@@ -3623,7 +3627,6 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   fx.kurdeleGizle(oyuncu);
   ana.grup.position.set(oyuncu.x, 0, oyuncu.z);
   kameraTakip(oyuncu.x, oyuncu.z, yakinlik * kameraCarpani(), 10, 0, 0, 0, 0);
-  if (limanBtn) limanBtn.textContent = `⚓ ${hCfg.limanAd} & Mağaza`;
 
   // Eski haritanın tüm NPC, uzak oyuncu, sandık, fıçı, havadaki gülle, salvo ve sinema zamanlayıcılarını sıfır sızıntıyla temizle
   ruhSinemaTimerlar.forEach(clearTimeout);
@@ -3792,7 +3795,6 @@ document.getElementById('adm-kuzey')?.addEventListener('click', () => {
   haritaGecis(aktifHaritaId === 'map2' ? 'map3' : 'map2');
 });
 if (aktifHaritaId === 'map2' || aktifHaritaId === 'map3') {
-  if (limanBtn) limanBtn.textContent = `⚓ ${haritaBul(aktifHaritaId).limanAd} & Mağaza`;
   if (aktifHaritaId === 'map2') {
     dunyaAtlas.kuzeyDurumAyarla({ tipiAktif, auroraAktif, buzTaciSahip: buzTaciSahipAd });
     if (testOlayParam === 'tipi') setTimeout(() => { if (ag?.bagli) ag.kuzeyTestOlayYolla('tipi'); }, 1500);
@@ -5114,7 +5116,7 @@ function bordaAtesi(yan, hx, hz, fareP) {
     bildirimSure = 2.2;
     return false;
   }
-  if (kilitObj?.pvp && (limanda(oyuncu.x, oyuncu.z) || limanda(kilitObj.s.x, kilitObj.s.z))) {
+  if (kilitObj?.pvp && (benLimanKorumadaMi() || uzakLimanKorumadaMi(kilitObj))) {
     bildirim = '⚓ Liman içi güvenli bölge — PvP açık denizde açılır!';
     bildirimSure = 1.8;
     ganimetBildir('⚓ Liman içi güvenli bölge — PvP için açık denize çık!', '#ffe082');
@@ -6198,7 +6200,7 @@ function adim(dt) {
       oncekiOyuncuCanli = true;
     }
     if (oyuncuOlumAdim(oyuncu, dt)) {
-      Object.assign(oyuncu, LIMAN.baslangic); hedef = null; limanGirisKilidi = true; oyuncuG.can.ciz(1);
+      Object.assign(oyuncu, LIMAN.baslangic); hedef = null; limanaGirdi = true; oyuncuG.can.ciz(1);
       dusmanlar.forEach(d => { if (d.s.tip !== 'boss' && !d.refakat) { dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });
     }
     if (girdi.durum.sagBasili && oyuncu.hp > 0 && !bogulmus.kilitli) hedef = fare.clone();
@@ -6260,11 +6262,6 @@ function adim(dt) {
   if (oyuncu.hp > 0 || oyuncu.dead < 3.25) { fx.yangin(ana.grup, (oyuncu.hp / (oyuncu.maxHp || 100)) * 100, dt); hasarG.gemi(ana.grup, oyuncu.hp / (oyuncu.maxHp || 100), dt, .4); } oyuncuG.kalkan.guncelle(oyuncu, h0, T, dt);
   isaret.hedefGoster(bogulmus.aktif ? null : hedef, T, (oyuncu.hp > 0 && !bogulmus.aktif) ? oyuncu : null);
 
-  // Ana limana (havuz veya ana ada kıyısı) yaklaşınca gemiyi durdurup Liman & Demirci ekranını otomatik aç
-  if (oyuncu.limanKilitli && T - limanKilitUyariT > 1) {
-    limanKilitUyariT = T;
-    ganimetBildir(`⚔ Savaştasın! Limana giriş için ${Math.ceil(limanKilitSn(oyuncu))} sn bekle.`, '#ff9a52');
-  }
   const simdiLimanda = oyuncu.hp > 0 && limanGirisAlaniMi(oyuncu.x, oyuncu.z);
   const baskaPanelAcik = !!(env.acik || tersane.acik || skiller.acik || limanPanel.acik || dunyaAtlas?.acik || gorevVerici?.acik || kaptanKart.acikMi() || kralKatiliLonca?.acik || ticaretSistemi?.acik || filoPanel?.acik || kaptanProfil?.acik || ayarlarPanel?.classList.contains('acik'));
   // Limandaki kişiden açılan pencere (Market / Görev / Envanter) kapanınca liman ekranına dön
@@ -6273,32 +6270,10 @@ function adim(dt) {
   // Tam ekran bir pencere açıkken dünya hasar yazıları gizlenir, bildirim pencerenin üstüne binmez
   const tamPanelAcik = baskaPanelAcik;
   if (tamPanelAcik !== panelSinifAcik) { panelSinifAcik = tamPanelAcik; document.body.classList.toggle('panel-acik', tamPanelAcik); if (tamPanelAcik) gorevSirasi.kapat(); }
-  if (!simdiLimanda) {
-    limanGirisKilidi = false;
-  } else if (!limanGirisKilidi && !baskaPanelAcik && limanOndenMi(oyuncu.x, oyuncu.z)) {
-    limanGirisKilidi = true;
-    if (!kanunsuzLimanEngelMi()) {
-      hedef = null;
-      oyuncu.v = 0;
-      if (ag?.bagli) ag.rotaDurYolla?.();
-      if (spaceSaldiriAktif) spaceSaldiriKapat();
-      limanPanel.acKapa(true);
-    }
-  } else if (limanGirisKilidi && !baskaPanelAcik && hedef) {
-    // Liman sularındayken oyuncu doğrudan ana liman adasına doğru tıklayıp yanaşmak isterse de aç
-    const ada0 = ADALAR[LIMAN.ada ?? 0];
-    if (ada0 && Math.hypot(hedef.x - ada0[0], hedef.z - ada0[1]) < Math.min(ada0[2], 130) * 0.92) {
-      if (!kanunsuzLimanEngelMi()) {
-        hedef = null;
-        oyuncu.v = 0;
-        if (ag?.bagli) ag.rotaDurYolla?.();
-        limanPanel.acKapa(true);
-      }
-    }
-  }
-
-  // Limana yanaşınca "Liman & Demirci" butonu görünür (panel kapalıyken)
-  limanBtn?.classList.toggle('acik', simdiLimanda && limanGirisKilidi && !baskaPanelAcik); // kilit = önden girildi
+  // Liman havuzundaki gemiye "Limana Gir" düğmesi görünür (panel kapalıyken); ekranı yalnız bu düğme açar
+  if (!simdiLimanda) limanaGirdi = false;
+  else if (!limanaGirdi) limanaGirdi = limanOndenMi(oyuncu.x, oyuncu.z);
+  limanBtn?.classList.toggle('acik', simdiLimanda && limanaGirdi && !baskaPanelAcik);
 
   // atış işareti / hedef kilidi
   if (isaretDusman) {
