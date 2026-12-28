@@ -7103,7 +7103,7 @@ function adim(dt) {
   }
   const _gpuT0 = performance.now();
   _pHudMs = _gpuT0 - _ptHud0;
-  if (!_tamEkranUyku) ciz();
+  if (!_tamEkranUyku) { kenarBulut.resimCiz(R, C); ciz(); }
   const _gpuT1 = performance.now();
   _pCizMs = _gpuT1 - _gpuT0;
   _perfCizMs += _pCizMs;

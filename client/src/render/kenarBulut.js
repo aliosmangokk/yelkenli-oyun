@@ -1,11 +1,13 @@
 // Harita kenarı sisi: deniz sınırda düz bir sise erir, önünde ince tüller gezer, geçilebilen kenarda içinden beyaz oklar seçilir.
-// Pişmiş tek dokudan okunur (scripts/bulut_pisir.py): R ışık, G yoğunluk, B tül. Tek çizimdir, yalnız kenara
-// yaklaşınca çizilir; kare başına nesne üretmez.
+// Pişmiş tek dokudan okunur (scripts/bulut_pisir.py): R ışık, G yoğunluk, B tül. Yalnız sis ekrana girince çalışır; kare başına nesne üretmez.
+// Yük (03-performans): sis küçük bir resme çizilir, ekrana o resim basılır; sisin tam kapattığı yerde altındaki deniz hiç boyanmaz.
 import * as THREE from 'three';
 import { HARITA_YARI } from '../../../shared/sim.js';
 import { KAMERA_YON } from './sahne.js';
 
-const IC = 165, DIS = 400; // kuşak: bulut sınır çizgisinin üstünde başlar, içeri en çok 85 m taşar (kalanı eğim payı)
+const IC = 87, DIS = 400;  // kuşak: sis sınır çizgisinin 87 m içinde başlar
+const DOLU = 41;           // sınırın bu kadar dışında sis denizi tam kapatır (shader'daki duvar=1)
+const RESIM_BOY = 560;     // sis resminin satır sayısı: en uzak görüşte ~0,5 m/piksel, bulut dokusunun kendi inceliği
 const EGIM = KAMERA_YON.x / KAMERA_YON.z; // kamera hafif yandan bakar; bulut kenarı bununla ekranda dik ve düz durur
 // secenekler(): o an geçilebilen komşular [{ dx, dz }]; yalnız kenara varınca ya da harita değişince sorulur
 export function kenarBulutKur(S, secenekler) {
@@ -23,10 +25,14 @@ export function kenarBulutKur(S, secenekler) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(yer, 3));
   geo.setIndex(sira);
   const kenarU = { uDoku, uT, uYari: { value: HARITA_YARI }, uOyuncu: { value: new THREE.Vector2() }, uSis: { value: new THREE.Vector2(195, 300) }, uAcik: { value: new THREE.Vector4() }, uOk: { value: new THREE.Vector4() } };
-  const kenar = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+  // Çerçeve, shader'daki eğimin tersiyle kurulur: yalnız sisin gerçekten durduğu yer boyanır
+  const kusakVS = (ic, y) => `uniform float uYari;uniform vec2 uOyuncu;varying vec2 vW;varying vec2 vEkran;
+void main(){vec2 r=position.xz*(uYari+mix(${ic.toFixed(1)},${DIS}.,position.y))-uOyuncu;
+vW=uOyuncu+(r+vec2(1.,-1.)*r.yx*${EGIM.toFixed(4)})/${(1 + EGIM * EGIM).toFixed(6)};
+gl_Position=projectionMatrix*viewMatrix*vec4(vW.x,${y.toFixed(1)},vW.y,1.);vEkran=gl_Position.xy*.5+.5;}`;
+  const sis = new THREE.Mesh(geo, new THREE.ShaderMaterial({
     uniforms: kenarU,
-    vertexShader: `uniform float uYari;varying vec2 vW;
-void main(){vW=position.xz*(uYari+mix(${-IC}.,${DIS}.,position.y));gl_Position=projectionMatrix*viewMatrix*vec4(vW.x,.7,vW.y,1.);}`,
+    vertexShader: kusakVS(-IC, .7),
     fragmentShader: `uniform sampler2D uDoku;uniform float uT;
 const vec3 GOLGE=vec3(.335,.40,.435),ISIK=vec3(.70,.735,.735),OK=vec3(.98,.985,.96);
 float kalin(float g){return g*g*5.;} // karekökle saklanan optik kalınlık
@@ -65,12 +71,33 @@ void main(){
   vec3 c=mix(mix(GOLGE,ISIK,clamp(l,0.,1.)),OK,ok);
   o=max(o,ok);
   if(o<.004) discard;
-  gl_FragColor=vec4(c,o);
+  gl_FragColor=vec4(c*o,o);
 }`,
-    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide
+    blending: THREE.NoBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide
+  }));
+  sis.frustumCulled = false;
+  const resimSahne = new THREE.Scene(); resimSahne.add(sis);
+  const resim = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+
+  // Ekrana basılan sis resmi
+  const kenar = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    uniforms: { uYari: kenarU.uYari, uOyuncu: kenarU.uOyuncu, uResim: { value: resim.texture } },
+    vertexShader: kusakVS(-IC, .7),
+    fragmentShader: `uniform sampler2D uResim;varying vec2 vEkran;
+void main(){vec4 c=texture2D(uResim,vEkran);if(c.a<.004) discard;gl_FragColor=c;}`,
+    transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide
   }));
   kenar.frustumCulled = false; kenar.renderOrder = 8; kenar.visible = false;
-  S.add(kenar);
+  // Denizden önce yalnız derinlik yazar: sisin %97 kapattığı yerde deniz, ada ve gölge boyanmaz (gemiler bu yüzeyin üstündedir)
+  const duvar = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    uniforms: { uYari: kenarU.uYari, uOyuncu: kenarU.uOyuncu, uSis: kenarU.uSis },
+    vertexShader: kusakVS(DOLU, 1.6),
+    fragmentShader: `uniform vec2 uOyuncu;uniform vec2 uSis;varying vec2 vW;
+void main(){float d=length(vW-uOyuncu);if(d<78.||d>uSis.x+20.) discard;gl_FragColor=vec4(0.);}`,
+    colorWrite: false, side: THREE.DoubleSide
+  }));
+  duvar.frustumCulled = false; duvar.renderOrder = -10; duvar.visible = false;
+  S.add(kenar, duvar);
 
   // Oklar: gemi kenara yaklaşınca hizasında bir kez yer tutar; gemi uzaklaşırsa söner, yeni hizada yeniden belirir
   const OK_UZAK = 150, OK_BIRAK = 140;
@@ -88,12 +115,27 @@ void main(){
     kenarU.uOk.value.setComponent(i + 2, okGuc[i] * (1 - THREE.MathUtils.smoothstep(uzak, 80, OK_UZAK)));
   }
 
-  let sonHarita = null, sonT = 0;
+  // Ekranın dört köşesinden en dıştakinin sınıra uzaklığı (shader'daki fark): sis ekranda mı?
+  const _kose = new THREE.Vector3(), _bak = new THREE.Vector3(), _eskiRenk = new THREE.Color();
+  function ekranFarki(kamera) {
+    kamera.updateMatrixWorld();
+    kamera.getWorldDirection(_bak);
+    const o = kenarU.uOyuncu.value;
+    let en = 0;
+    for (let i = 0; i < 4; i++) {
+      _kose.set(i & 1 ? 1 : -1, i & 2 ? 1 : -1, 0).unproject(kamera);
+      _kose.addScaledVector(_bak, (.7 - _kose.y) / _bak.y);
+      en = Math.max(en, Math.abs(_kose.x - (_kose.z - o.y) * EGIM), Math.abs(_kose.z + (_kose.x - o.x) * EGIM));
+    }
+    return en - HARITA_YARI;
+  }
+
+  let sonHarita = null, sonT = 0, yakin = false;
   return {
     guncelle(t, haritaId, px, pz, sisBas, sisBit, acik) {
-      const uzak = HARITA_YARI - IC - sisBit;
-      kenar.visible = acik && (Math.abs(px) > uzak || Math.abs(pz) > uzak);
-      if (!kenar.visible) { sonHarita = null; return; }
+      const uzak = HARITA_YARI - IC - (sisBit + 30) * 1.023;
+      yakin = acik && (Math.abs(px) > uzak || Math.abs(pz) > uzak);
+      if (!yakin) { kenar.visible = duvar.visible = false; sonHarita = null; return; }
       if (sonHarita !== haritaId) {
         sonHarita = haritaId;
         okYeri[0] = okYeri[1] = null;
@@ -107,6 +149,22 @@ void main(){
       okGuncelle(1, pz, px, dt);
       uT.value = t % 3300; // 3300 sn: kayma tam doku katına denk gelir
       kenarU.uYari.value = HARITA_YARI; kenarU.uOyuncu.value.set(px, pz); kenarU.uSis.value.set(sisBas, sisBit);
+    },
+    // Kamera yerine oturduktan sonra, sahne çizilmeden hemen önce: sis bu karenin resmine çizilir
+    resimCiz(R, kamera) {
+      if (!yakin) return;
+      const fark = ekranFarki(kamera);
+      kenar.visible = fark > -IC; duvar.visible = fark > DOLU;
+      if (!kenar.visible) return;
+      const en = Math.max(1, Math.round(RESIM_BOY * kamera.right / kamera.top));
+      if (resim.width !== en) resim.setSize(en, RESIM_BOY);
+      const eskiHedef = R.getRenderTarget(), eskiAlfa = R.getClearAlpha();
+      R.getClearColor(_eskiRenk);
+      R.setClearColor(0x000000, 0);
+      R.setRenderTarget(resim);
+      R.render(resimSahne, kamera);
+      R.setRenderTarget(eskiHedef);
+      R.setClearColor(_eskiRenk, eskiAlfa);
     }
   };
 }
