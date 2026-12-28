@@ -8,10 +8,11 @@
 | `client/src/render/namlular.js` | Gerçek namlu uçları — alev, duman, gülle ve fitil buradan çıkar |
 | `client/src/render/efektler.js` (`fx`) | `namlu`, `fitil`, `patlama`, `sicrama`, `yangin`, `kritik`, `kalkanKivilcim`, `gemiPatlamasi`, `gemiDogus`, `gulleIzi`, `yaz` (hasar yazısı), `canCubugu`, `kalkanBalonu` |
 | `client/src/main.js` → `gulleEkle`, `ekFlashEkle`, `bordaAtesi`, `salvoYazi`, `topluHasarEkle`, `salvoHasarBas`, `salvoBitti`, `hasarEkrana`, `vurusCross`, `odulEkrana`, `batti` | Atış akışı, toplu hasar yazısı, vuruş işareti, batış sahnesi |
+| `client/src/render/batisSu.js` | Normal batışta kırık köpük dalgası (havuz 6, batış başına 1 çizim). `main.js`, `fx.gemiPatlamasi`'nı sarar: su sıçraması (`v41.final`, yalnız `deniz`) + bu dalga. Düz mavi/sarı `suHalkasi` batışta kullanılmaz (kullanıcı kararı) |
 | `client/src/render/kameraSinematik.js` | Sinematik kamera (`docs/SINEMATIK_AKICILIK.md`) |
 | `client/src/render/isaretler.js` | Nişan yayı (yarım menzilde kor turuncusu), menzil çemberi, gemi halkaları |
 | `client/src/render/yaratiklar.js` → `zipkinEfektKur`, `ficiYap` | Zıpkın halatı, mayın |
-| Önizleme | `client/batma-onizleme.html`, `batma-sinematik-onizleme.html`, `batis-aaa-onizleme.html`, `kritik-zincir-onizleme.html`, `hasar-altbar-onizleme.html`, `odul-onizleme.html`, `public/efekt-secim.html` |
+| Önizleme | `client/batis-su-onizleme.html`, `client/batma-onizleme.html`, `batma-sinematik-onizleme.html`, `batis-aaa-onizleme.html`, `kritik-zincir-onizleme.html`, `hasar-altbar-onizleme.html`, `odul-onizleme.html`, `public/efekt-secim.html` |
 
 ## Kurallar (V1'den)
 - Salvo başı görsel mermi sayısı havuz güvenliği için max `8`; toplam hasar %100 korunur (bkz. 20, 22).

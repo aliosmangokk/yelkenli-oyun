@@ -34,6 +34,7 @@ import {
 import { sahneKur, KAMERA_SAG, KAMERA_YUKARI, KAMERA_YON, SIS } from './render/sahne.js';
 import { grafikProfilAl, grafikAyarAl, grafikProfilDinle, COZUNURLUKLER, cozunurlukAl, cozunurlukAyarla } from './render/grafikProfil.js';
 import { kritikV41Kur } from './render/kritikV41.js';
+import { batisSuKur } from './render/batisSu.js';
 import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
@@ -367,6 +368,13 @@ fx.biyoModuAyarla(aktifHaritaId === 'ruh');
 const v41 = kritikV41Kur({ S, C, fx, ses });
 v41.isikHazirla(!!grafikAyarAl().kritikV41);
 grafikProfilDinle((_p, cfg) => v41.isikHazirla(!!cfg.kritikV41));
+// Normal batış: düz halkalar yerine su sıçraması (kritik batıştaki) + kırık köpük dalgası. Bütün batışlar buradan geçer.
+const batisSu = batisSuKur(S), BATIS_SU_SEC = { deniz: true };
+{ const _bat = fx.gemiPatlamasi; fx.gemiPatlamasi = (mesh, t, olcek = 1) => {
+  const m = olcek || 1; _bat(mesh, t, m, true);
+  v41.final(mesh, m, { g: 0, gC: 0, benimVurus: false, sec: BATIS_SU_SEC }); // ses yok: batma sesi zaten çalıyor
+  batisSu.ac(mesh.position.x, mesh.position.z, m, .85);
+}; }
 // V4.2 / V4.3: gemi hasar görünümü (canlı profil değişiminde shader erken-çıkış anahtarı güncellenir)
 const hasarG = hasarYoneticiKur({ stil: 'agirArti' });
 hasarG.ac(!!grafikAyarAl().hasarGorunum);
@@ -6951,7 +6959,7 @@ function adim(dt) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); isaret.halkaBatchGuncelle?.(); hasarG.guncelle(T); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.

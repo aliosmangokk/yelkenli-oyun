@@ -1054,7 +1054,7 @@ export function efektlerKur(S) {
         });
       } });
     },
-    gemiPatlamasi(mesh, t, olcek = 1) {
+    gemiPatlamasi(mesh, t, olcek = 1, dogalSu = false) { // dogalSu: düz halkalar basılmaz (yerine render/batisSu.js)
       const m = olcek || 1;
       const w0 = mesh.position;
       const y0 = dalga(w0.x, w0.z, t) + 2.4;
@@ -1073,9 +1073,9 @@ export function efektlerKur(S) {
           vx: Math.cos(a) * 1.8, vy: (5.0 + R() * 3.5) * m, vz: Math.sin(a) * 1.8,
           tile: T_DUMAN, c: 0x4e3c2e, c2: 0x161310, s: 4.5 * m, s2: (14 + R() * 5) * m, L: 3.1 + R() * 1.1, o: .84, rot: R() * 6.28, vr: (R() - .5) * .5 });
       }
-      suHalkasi(w0.x, w0.z, 6 * m, 6.2, 1.15, .95, 0xffcb78, true, .4);
-      suHalkasi(w0.x, w0.z, 4 * m, 5.2, 1.55, .82, 0xe8fbff, false, -.3);
-      for (let k = 0; k < 3; k++) {
+      if (!dogalSu) suHalkasi(w0.x, w0.z, 6 * m, 6.2, 1.15, .95, 0xffcb78, true, .4);
+      if (!dogalSu) suHalkasi(w0.x, w0.z, 4 * m, 5.2, 1.55, .82, 0xe8fbff, false, -.3);
+      for (let k = 0; k < (dogalSu ? 0 : 3); k++) {
         zamanli.push({ k: .25 + k * .55, f: () => suHalkasi(w0.x, w0.z, (9 + k * 2.5) * m, 1.35, 2.2, .65, 0xd8fbff, false, 1.8) });
       }
       kirikDirekFirlat(w0.x, y0 - 1.5, w0.z, mesh.rotation.y || 0, m);
@@ -1094,7 +1094,7 @@ export function efektlerKur(S) {
       [[.32, 4], [.74, -5], [1.18, 1]].forEach(([gec, x]) => zamanli.push({ k: gec, f: tt => {
         const w = mesh.localToWorld(tmp.set(x, guverteY(x) + .6, (R() - .5) * 2.5));
         e.patlama({ x: w.x, y: w.y, z: w.z }, tt, (2.2 + R() * .6) * m);
-        suHalkasi(w.x, w.z, 4 * m, 3.8, .9, .75, 0xffd482, true, .2);
+        if (!dogalSu) suHalkasi(w.x, w.z, 4 * m, 3.8, .9, .75, 0xffd482, true, .2);
       } }));
     },
     kalkanKivilcim(p, t) { const y = dalga(p.x, p.z, t) + 3; for (let i = 0; i < 10; i++) { const a = R() * 6.283; puf(p.x, y, p.z, Math.cos(a) * 5, 2 + R() * 3, Math.sin(a) * 5, 0x7fe8ff, .5 + R() * .4, .45, 0, 1); } },
@@ -1314,7 +1314,10 @@ export function efektlerKur(S) {
         d.g.position.z += d.vz * dt * Math.max(.1, 1 - d.t * .35);
         if (dev >= 1 && !d.suyaVurdu) {
           d.suyaVurdu = true;
-          suHalkasi(d.g.position.x, d.g.position.z, 3.5 * d.olcek, 3.4, 1.1, .75, 0xe8fbff, false, 0);
+          for (let j = 0; j < 9; j++) { // suya düşen direk: dağınık köpük
+            const a = R() * 6.283, r = R() * 3.2 * d.olcek;
+            iz(d.g.position.x + Math.cos(a) * r, d.g.position.z + Math.sin(a) * r, Math.cos(a) * 1.4, Math.sin(a) * 1.4, (.8 + R() * 1.1) * d.olcek, 1.1 + R() * .7, .5, 1.3);
+          }
         }
         if (d.t > 1.3) d.g.position.y -= dt * 1.8;
       }
