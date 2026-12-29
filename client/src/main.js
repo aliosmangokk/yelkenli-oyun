@@ -1767,7 +1767,8 @@ const agOlaylar = {
     profil.veri.korsanNami = m.korsanNami || 0;
     if (m.aileId) {
       profil.veri.aileKesilen = profil.veri.aileKesilen || { lotus: 0, uzak_dogu: 0, kizilbas: 0 };
-      profil.veri.aileKesilen[m.aileId] = m.kesilen || 0;
+      // Sunucu, dost kalesi olmayan ailelerin sayacını her girişte sıfırdan başlatır; sıralamadaki toplam geriye düşmesin
+      profil.veri.aileKesilen[m.aileId] = Math.max(m.kesilen || 0, (profil.veri.aileKesilen[m.aileId] || 0) + 1);
     }
     if (m.aileItibar && typeof m.aileItibar === 'object') {
       const oncekiDost = aileCephaneciBonusu(profil.veri.aileItibar)?.aileId || '';

@@ -1906,6 +1906,20 @@ html, body {
   flex-wrap: nowrap;
   white-space: nowrap;
 }
+/* 17 aile: sekmeler yerinde kalır, yalnız liste kayar */
+.kkl-uzun-liste {
+  max-height: min(560px, calc(88vh - 220px));
+  overflow-y: auto;
+}
+.kkl-uzun-liste th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #10242f;
+}
+.kkl-aile-harita {
+  color: #b8c6ce;
+}
 /* Aile İtibarları & Filo Sıralaması — birebir aynı dengeli 28px arma yüksekliği */
 .kkl-aile-logo {
   width: 28px;

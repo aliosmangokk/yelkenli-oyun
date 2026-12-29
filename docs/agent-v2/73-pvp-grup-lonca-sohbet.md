@@ -11,3 +11,5 @@
 | `server/src/geriBildirim.ts`, `DenizOdasi.sohbetYayinla`, `cevrimiciYayinla` | Sunucu tarafı |
 - Grup (`grupId`) geçicidir ve dost ateşini kapatır; Filo (70) kalıcıdır ve hasar çarpanı verir — ikisi farklı sistemlerdir.
 - PvP kurukafası isim satırında (bkz. 70 yerleşim kuralı).
+- **Aile İtibarları sekmesi (2026-12-29):** haritası oyunda olan 17 aile. Yeni aile `kralKatiliLonca.js` → `DIGER_AILELER` listesine ve kendi yelkeninden alınmış armasıyla `client/src/assets/aile-arma/<aile id>.webp` olarak eklenir; Abis açılınca `['batik_tac', 'abis']`. Dost kalesi yalnız Kara Lotus ve Kızılbaş'ta; diğerlerinde son sütun ailenin liderini yazar.
+- Sunucu girişte yalnız Lotus ve Kızılbaş `aileKesilen` sayacını okur; diğerlerinin toplamını istemci korur (`main.js` → `namGuncelleGeldi`). Bu ailelerde düşmanlık altın bonusu bu yüzden her girişte sıfırdan başlar.

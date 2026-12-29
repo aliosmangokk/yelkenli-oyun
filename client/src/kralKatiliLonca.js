@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
-import { aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
+import { aileBul, aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
+import { RUH_FILO_AILE, RUH_BOSS_REF } from '../../shared/npc/index.js';
 import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
 import { kanunsuzOdulAltin } from '../../shared/faz2Ekonomi.js';
 import { ticariItibarBilgi } from '../../shared/ticaret.js';
@@ -14,6 +15,20 @@ import suikastciImg from './assets/yelkenler/suikastci.webp';
 import karaLotusYelkenImg from './assets/yelkenler/kara_lotus.webp';
 import kizilKorsanYelkenImg from './assets/yelkenler/kizil_korsan.webp';
 import kuzeyFlamaYelkenImg from './assets/yelkenler/kuzey_flama.webp';
+import ruhYelkenImg from './assets/yelkenler/mor_kraken.webp';
+
+// Ailelerin kendi yelkenlerinden (render/npcAileYelken.js) alınmış küçük armalar: assets/aile-arma/<aile id>.webp
+const AILE_ARMA = Object.fromEntries(Object.entries(import.meta.glob('./assets/aile-arma/*.webp', { eager: true, import: 'default' }))
+  .map(([yol, url]) => [yol.split('/').pop().replace('.webp', ''), url]));
+// Dost kalesi olmayan aileler: [aile, harita]. Abisin Laneti oyuna girince ['batik_tac', 'abis'] eklenir.
+const DIGER_AILELER = [
+  ['santorini_filo', 'map3'], ['herkul_sutunlari', 'endulus'], ['apofis_filosu', 'misir'], ['anansi_kardesligi', 'afrika'],
+  ['sis_kurtlari', 'cam'], ['mamut_disi', 'sibirya'], ['altin_kervan', 'baharat'], ['lanetli_kurkculer', 'kanada'],
+  ['kara_fener', 'karayip'], ['muson_kaplanlari', 'muson'], ['yesim_nobet', 'cin'], ['dokuz_kuyruk', 'japonya'],
+  ['guneyin_disleri', 'avustralya'], ['ruh_filo', 'ruh']
+];
+const AILE_LIDER = { santorini_filo: 'Talos', ruh_filo: RUH_BOSS_REF.ad };
+const AILE_RENK = { dokuz_kuyruk: '#e2718c' }; // ailenin kendi koyu kızılı lacivert zeminde okunmuyor
 
 export const LONCA_KONUMLAR = {
   map1: { x: 297, z: -95, ad: 'Kaplan Koyu · Kral Katili Pazarı', konusmaR: 165 },
@@ -610,6 +625,7 @@ export function kralKatiliLoncaKur({
           ad: 'Kara Lotus Hanedanı',
           yelken: karaLotusYelkenImg,
           renk: '#3ee8c4',
+          harita: 'Amazon',
           puan: itibar.lotus,
           batirilan: kesilen.lotus || 0,
           bonus: '+%6 Hız & Dönüş'
@@ -619,6 +635,7 @@ export function kralKatiliLoncaKur({
           ad: 'Kara Kanlı Kızılbaşlar',
           yelken: kizilKorsanYelkenImg,
           renk: '#ff6e5a',
+          harita: 'Amazon',
           puan: itibar.kizilbas,
           batirilan: kesilen.kizilbas || 0,
           bonus: '+2 Zırh · +%4 Hasar'
@@ -628,10 +645,24 @@ export function kralKatiliLoncaKur({
           ad: 'Kuzey Buzul Filosu',
           yelken: kuzeyFlamaYelkenImg,
           renk: '#7ce4ff',
+          harita: 'Donmuş Kuzey',
           puan: null,
           batirilan: kesilen.kuzey_filo || 0,
           bonus: 'Buzul Fiyort Lordu'
-        }
+        },
+        ...DIGER_AILELER.map(([id, harita]) => {
+          const aile = id === 'ruh_filo' ? RUH_FILO_AILE : aileBul(id);
+          return {
+            id,
+            ad: aile.ad,
+            harita: harita === 'map3' ? 'Santorini' : haritaBul(harita).ad.split(' · ')[0],
+            yelken: AILE_ARMA[id] || ruhYelkenImg,
+            renk: AILE_RENK[id] || aile.renkHex,
+            puan: null,
+            batirilan: kesilen[id] || 0,
+            bonus: AILE_LIDER[id] || aile.kademeler.find(k => k.rol === 'sancak')?.ad || '—'
+          };
+        })
       ];
       const durumBadge = a => {
         if (a.puan === null) return `<span class="kkl-it-rozet dusman-buz">Düşman</span>`;
@@ -640,9 +671,9 @@ export function kralKatiliLoncaKur({
         return `<span class="kkl-it-rozet ateskes">🕊 Ateşkes (${a.puan >= 0 ? '+' : ''}${a.puan})</span>`;
       };
       icerikHtml = `
-        <div class="kkl-tablo-sarma">
+        <div class="kkl-tablo-sarma kkl-uzun-liste">
           <table class="kkl-tablo kkl-sade-tablo">
-            <thead><tr><th>Korsan Ailesi</th><th>Batırılan</th><th>Durum</th><th class="sag">Dost Kale Bonusu</th></tr></thead>
+            <thead><tr><th>Korsan Ailesi</th><th>Harita</th><th>Batırılan</th><th>Durum</th><th class="sag">Dost Kale Bonusu · Lider</th></tr></thead>
             <tbody>
               ${aileler.map(a => `<tr class="${dostId === a.id ? 'benim' : ''}">
                 <td>
@@ -651,6 +682,7 @@ export function kralKatiliLoncaKur({
                     <b style="color:${a.renk}">${escHtml(a.ad)}</b>
                   </span>
                 </td>
+                <td class="kkl-aile-harita">${escHtml(a.harita)}</td>
                 <td><b>${sayi(a.batirilan)}</b></td>
                 <td>${durumBadge(a)}</td>
                 <td class="sag" style="color:${dostId === a.id ? '#72dba8' : '#b8c6ce'}">${escHtml(a.bonus)}</td>
