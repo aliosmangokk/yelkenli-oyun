@@ -40,16 +40,49 @@ export function kenarGiris(haritaId, { dx, dz, ox = 0, oz = 0 }, karada) {
   const yari = HARITALAR[haritaId].yaricap, sinir = yari - GIRIS_PAY, boy = yari - KOSE_PAY, h = Math.atan2(-dz, dx);
   const sik = v => Math.max(-boy, Math.min(boy, v));
   const x0 = dx ? -dx * sinir : sik(ox * yari), z0 = dz ? -dz * sinir : sik(oz * yari);
-  // Önce önü ICERI_YOL kadar açık bir yer aranır ki gemi sisten çıkıp içeri süzülebilsin; yoksa yalnız kendisi açık olan yer
-  for (const yol of [ICERI_YOL, 0]) for (let k = 0; k <= 2 * boy; k += 20) {
-    for (const y of k ? [k, -k] : [0]) {
-      const x = dx ? x0 : sik(x0 + y), z = dx ? sik(z0 + y) : z0;
-      let acik = true;
-      for (let i = 0; i <= yol && acik; i += 20) acik = !karada(x + dx * i, z + dz * i, 26);
-      if (acik) return { x, z, h };
+  // Önce hem gemi hem refakatçiler için geniş koridorlu (ICERI_YOL + yanlar açık), yoksa dar koridor, yoksa kısa/açık nokta aranır
+  for (const [yol, yanPay] of [[ICERI_YOL, 38], [ICERI_YOL, 0], [100, 0], [0, 0]]) {
+    for (let k = 0; k <= 2 * boy; k += 20) {
+      for (const y of k ? [k, -k] : [0]) {
+        const ham = (dx ? z0 : x0) + y;
+        if (ham < -boy || ham > boy) continue;
+        const x = dx ? x0 : ham, z = dx ? ham : z0;
+        let acik = true;
+        for (let i = 0; i <= yol && acik; i += 20) {
+          const px = x + dx * i, pz = z + dz * i;
+          if (karada(px, pz, 26)) { acik = false; break; }
+          if (yanPay && i <= 80 && (karada(px - dz * yanPay, pz + dx * yanPay, 14) || karada(px + dz * yanPay, pz - dx * yanPay, 14))) {
+            acik = false; break;
+          }
+        }
+        if (acik) return { x, z, h };
+      }
     }
   }
   return { ...HARITALAR[haritaId].liman.baslangic };
+}
+
+// Haritadan komşu haritaya çıkarken hedef kenardaki en yakın açık su çıkış noktasını bulur (kıyıdaki adaya hedef koymaz).
+export function kenarCikisNoktasi(haritaId, dx, dz, ox = 0, oz = 0, karada = null) {
+  const yari = HARITALAR[haritaId].yaricap, sinir = yari - 24, boy = yari - 140;
+  const sik = v => Math.max(-boy, Math.min(boy, v || 0));
+  const x0 = dx ? dx * sinir : sik(ox), z0 = dz ? dz * sinir : sik(oz);
+  if (!karada) return { x: x0, z: z0 };
+  for (const derinlik of [100, 40, 0]) {
+    for (let k = 0; k <= 2 * boy; k += 24) {
+      for (const y of k ? [k, -k] : [0]) {
+        const ham = (dx ? z0 : x0) + y;
+        if (ham < -boy || ham > boy) continue;
+        const x = dx ? x0 : ham, z = dx ? ham : z0;
+        let acik = true;
+        for (let i = 0; i <= derinlik && acik; i += 20) {
+          if (karada(x - dx * i, z - dz * i, 18)) acik = false;
+        }
+        if (acik) return { x, z };
+      }
+    }
+  }
+  return { x: x0, z: z0 };
 }
 
 // İstemciden gelen kenar bilgisini doğrular (sunucu)

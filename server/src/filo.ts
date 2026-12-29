@@ -285,6 +285,10 @@ export function filoHazineEkle(f: Filo, miktar: number): number {
   return f.hazineAltin;
 }
 
+export function filoIdIleBul(filoId: string): Filo | null {
+  return filolar.get(String(filoId || '')) || null;
+}
+
 export function filoSeferIlerlet(f: Filo, haritaId: string, bossMu: boolean, uyeNo: string): { degisti: boolean; tamamlananAd?: string } {
   const hafta = filoHaftaAnahtari();
   f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length, hafta);

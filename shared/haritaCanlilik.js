@@ -397,3 +397,71 @@ export function filoHaracPayiHesapla({ filoId = '', filoAdalari = null, ihaleHar
     toplamAltin: ihalePay + adaTabanPay
   };
 }
+
+export const ADA_GOREV_HARAC_ORAN = 0.05;
+
+// Haritada tamamlanan görevlerin %5 Ada Haracı & +%5 Vatan Suları kuralı:
+// · Başka bir filonun tuttuğu adanın haritasında görev ödülünün %5'i kesilip o filoya aktarılır.
+// · Oyuncunun kendi filosunun tuttuğu adanın haritasında kesinti olmaz, +%5 Vatan Suları bonusu eklenir.
+// · Sahipsiz (tarafsız) adada kesinti veya ek bonus uygulanmaz.
+export function adaGorevHaraciHesapla({
+  haritaId = 'map3',
+  altin = 0,
+  xp = 0,
+  filoAdalari = null,
+  oyuncuFiloId = ''
+} = {}) {
+  const hamAltin = Math.max(0, Math.round(Number(altin) || 0));
+  const hamXp = Math.max(0, Math.round(Number(xp) || 0));
+  const durum = filoAdalariTemizle(filoAdalari);
+  const sahipliAda = FILO_ADALARI.find(a => a.harita === haritaId && durum[a.id]?.sahipFiloId);
+  if (!sahipliAda || hamAltin <= 0) {
+    return {
+      durum: 'tarafsiz',
+      netAltin: hamAltin,
+      netXp: hamXp,
+      haracAltin: 0,
+      vatanBonusAltin: 0,
+      vatanBonusXp: 0,
+      adaId: '',
+      sahipFiloId: '',
+      sahipFiloAd: '',
+      sahipKisaltma: ''
+    };
+  }
+  const kayit = durum[sahipliAda.id];
+  const sahipFiloId = String(kayit.sahipFiloId || '');
+  const sahipFiloAd = String(kayit.sahipFiloAd || 'Filo');
+  const sahipKisaltma = String(kayit.sahipKisaltma || '');
+
+  if (oyuncuFiloId && sahipFiloId === oyuncuFiloId) {
+    const vatanBonusAltin = Math.max(1, Math.round(hamAltin * ADA_GOREV_HARAC_ORAN));
+    const vatanBonusXp = hamXp > 0 ? Math.max(1, Math.round(hamXp * ADA_GOREV_HARAC_ORAN)) : 0;
+    return {
+      durum: 'vatan',
+      netAltin: hamAltin + vatanBonusAltin,
+      netXp: hamXp + vatanBonusXp,
+      haracAltin: 0,
+      vatanBonusAltin,
+      vatanBonusXp,
+      adaId: sahipliAda.id,
+      sahipFiloId,
+      sahipFiloAd,
+      sahipKisaltma
+    };
+  }
+
+  const haracAltin = Math.max(1, Math.round(hamAltin * ADA_GOREV_HARAC_ORAN));
+  return {
+    durum: 'harac',
+    netAltin: Math.max(0, hamAltin - haracAltin),
+    netXp: hamXp,
+    haracAltin,
+    vatanBonusAltin: 0,
+    vatanBonusXp: 0,
+    adaId: sahipliAda.id,
+    sahipFiloId,
+    sahipFiloAd,
+    sahipKisaltma
+  };
+}

@@ -4,14 +4,17 @@
 // · Tek tip koyu sıcak ahşap küp (12 üçgen, 1 draw call, gölgesiz), güvertede ve batışta MAKS 3 küp
 // · Teminat Yatırma (%30 / %40 / %50): teslimatta tam iade + kâr, batışta yanar
 import * as THREE from 'three';
-import { dalga, limanYakinMi } from '../../shared/sim.js';
+import { dalga, limanYakinMi, karada } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
-import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
+import { HARITA_DUZENI, haritaKomsulari, kenarCikisNoktasi } from '../../shared/haritaDuzeni.js';
 import {
   TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI,
+  MUHAFIZ_PAY_MIN, MUHAFIZ_PAY_MAX, MUHAFIZ_MAX_TOPLAM, oyuncuMuhafizHesapla, muhafizPayTemizle,
   gemiAmbarSlotu, kargoHizBilgi, seferInciOdulu, slotSermaye, yukDegeri, teminatHesapla, yagmaSlotDegeri, arzTalepDurum,
   batisPaketleriHesapla, korumaFiyatHesapla, korumaItibarHesapla, seferItibarKaybi, ticariItibarBilgi, ticaretVeriTemizle
 } from '../../shared/ticaret.js';
+import { rutbeMadalyonSvg } from '../../shared/rutbe.js';
+const escMuhafiz = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 import { ticaretDunyaKur } from './ticaretDunya.js';
 import { ALTIN_SVG, INCI_SVG } from './paraIkon.js';
 import { kervanEfekt } from './kervanEfekt.js';
@@ -104,7 +107,24 @@ function stilEkle() {
 .tc-iskele-et b{display:block;font:700 11px/1.1 var(--v1-serif,Georgia,serif);color:#f5db98}
 .tc-iskele-et small{display:block;font:600 9.5px/1.1 sans-serif;color:#9ab0ba;margin-top:1px}
 .tc-iskele-is.hedef .tc-iskele-mad{border-color:#72dba8;box-shadow:0 0 0 2px rgba(5,13,19,.85),0 0 18px rgba(114,219,168,.75)}
-body.panel-acik #ticaret-hud,body.panel-acik .tc-iskele-is{display:none!important}
+body.panel-acik #ticaret-hud,body.panel-acik #refakat-hud,body.panel-acik .tc-iskele-is{display:none!important}
+#refakat-hud{position:relative;display:none;flex-direction:column;gap:6px;width:214px;padding:9px 10px;border-radius:7px;margin-top:4px;
+  background:linear-gradient(155deg,#13241e,#061015);border:1px solid rgba(114,219,168,.58);
+  box-shadow:0 10px 26px rgba(0,0,0,.62);color:#ece3d2;font:500 11.5px/1.3 -apple-system,sans-serif;pointer-events:auto}
+#refakat-hud.acik{display:flex}
+#muhafiz-davet-kutu{position:fixed;top:88px;right:18px;z-index:260;width:308px;padding:13px 14px;border-radius:8px;display:none;flex-direction:column;gap:9px;
+  background:linear-gradient(180deg,rgba(28,20,12,.97),rgba(10,16,22,.98));border:1.5px solid #d8ab54;box-shadow:0 14px 36px rgba(0,0,0,.78);color:#f3e6cb;font:500 12px/1.35 -apple-system,sans-serif}
+#muhafiz-davet-kutu.acik{display:flex}
+.mdk-bas{display:flex;align-items:center;gap:8px}
+.mdk-bas span{width:26px;height:26px;flex-shrink:0}
+.mdk-bas span svg{width:100%;height:100%;display:block}
+.mdk-bas b{font:700 14px/1.15 var(--v1-serif,Georgia,serif);color:#ffe39e}
+.mdk-satirlar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:6px;background:rgba(5,12,18,.82);border:1px solid rgba(196,154,84,.3)}
+.mdk-satirlar div small{display:block;font-size:10.5px;color:#99aebd}
+.mdk-satirlar div b{font:700 12.5px/1.2 -apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.mdk-aks{display:flex;gap:7px}
+.mdk-aks button{cursor:pointer;flex:1;padding:7px 10px;border-radius:5px;font:700 12px/1 -apple-system,sans-serif;border:1px solid #c99a48;background:linear-gradient(180deg,#4a3114,#221508);color:#ffe7ac}
+.mdk-aks button.kabul{border-color:#72dba8;background:linear-gradient(180deg,#1d6a46,#0e3824);color:#eafff3}
 `;
   document.head.appendChild(s);
 }
@@ -145,6 +165,8 @@ export function ticaretSistemiKur({
   aktifHaritaAl,
   dusmanlarAl,
   agBagliMi,
+  agAl = () => null,
+  uzakOyuncularAl = () => null,
   canCubugu,
   canBariOturt,
   gulleEkle,
@@ -173,8 +195,11 @@ export function ticaretSistemiKur({
   let acik = false;
   let seciliTeklifIdx = 0;
   let seciliYuk = 4;
-  let seciliKoruma = 'yok'; // 'yok' | 'altin' | 'inci'
-  const seciliAdet = { altin: 1, inci: 1 }; // muhafız gemisi sayısı: 1 | 2
+  let seciliKoruma = 'yok'; // 'yok' | 'altin' | 'inci' | 'oyuncu'
+  const seciliAdet = { altin: 1, inci: 1 };
+  const seciliOyuncuMuhafizlar = new Map();
+  let aktifRefakatGorevi = null;
+  let gelenMuhafizDavet = null;
   let kareSay = 0;
   let sonStokT = performance.now();
 
@@ -236,7 +261,17 @@ export function ticaretSistemiKur({
   const el = sinif => pencere.querySelector('.' + sinif);
   let adimNo = 1, sonAdim = 0, imzali = false, imzaZamani = 0;
   let gorunen = null; // ekrandaki teklif, pano ve yeterlilik; olaylar bunu okur
-  let sonHaritaImza = '';
+  let sonHaritaImza = '', sonMuhafizImza = '';
+  function muhafizAdayImzaAl() {
+    const ag = agAl?.();
+    if (!ag?.bagli || !Array.isArray(ag.profiller)) return '';
+    const benimId = ag.id || '';
+    return ag.profiller
+      .filter(p => p.id !== benimId)
+      .map(p => `${p.id}|${p.ad}|${p.seviye || 1}|${p.rutbeSv || 1}|${p.filoKisaltma || ''}|${p.grupId || ''}|${p.muhafizAcik !== false ? 1 : 0}|${p.muhafizPay ?? 5}|${p.kurtarilanKervan || 0}`)
+      .sort()
+      .join(';');
+  }
   const efekt = kervanEfekt({
     pencere,
     ses,
@@ -250,19 +285,115 @@ export function ticaretSistemiKur({
       imzali = true;
       const teklif = gorunen.teklif;
       ciz();
-      // Mühür görünsün, sonra sefer başlar; başlayamazsa sözleşme imzasız hâline döner
-      imzaZamani = setTimeout(() => { seferBaslat(teklif); if (acik) { imzali = false; ciz(); } }, 900);
+      efekt.muhurVur();
+      // Mühür darbesi (220 ms) + altın halka/ZANK yankısı tam görünsün, sonra sefer başlar
+      imzaZamani = setTimeout(() => { seferBaslat(teklif); if (acik) { imzali = false; ciz(); } }, 1350);
     }
   });
 
   const hud = document.createElement('div');
   hud.id = 'ticaret-hud';
+  const refakatHud = document.createElement('div');
+  refakatHud.id = 'refakat-hud';
   const mhKutu = document.getElementById('miniharita-kutu');
   if (mhKutu) {
     mhKutu.appendChild(hud);
+    mhKutu.appendChild(refakatHud);
   } else {
     hud.classList.add('bagimsiz');
     document.body.appendChild(hud);
+    document.body.appendChild(refakatHud);
+  }
+
+  const davetKutu = document.createElement('div');
+  davetKutu.id = 'muhafiz-davet-kutu';
+  document.body.appendChild(davetKutu);
+
+  function kabulOyuncuMuhafizlarAl() {
+    const ag = agAl?.();
+    const profMap = new Map((ag?.profiller || []).map(p => [p.id, p]));
+    const liste = [];
+    for (const [oid, m] of seciliOyuncuMuhafizlar) {
+      if (ag?.bagli && !profMap.has(oid)) {
+        seciliOyuncuMuhafizlar.delete(oid);
+        continue;
+      }
+      if (m.durum === 'kabul') liste.push(m);
+    }
+    return liste.slice(0, MUHAFIZ_MAX_TOPLAM);
+  }
+
+  function refakatHudGuncelle() {
+    if (!aktifRefakatGorevi) {
+      refakatHud.classList.remove('acik');
+      return;
+    }
+    const g = aktifRefakatGorevi;
+    refakatHud.classList.add('acik');
+    refakatHud.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <b style="color:#8ef2be;font:700 12px/1.15 var(--v1-serif,Georgia,serif)">🛡 Muhafız: ${escMuhafiz(g.tuccarAd)}</b>
+        <span style="font:700 10.5px/1 sans-serif;color:#ffe082">%${g.payYuzde} Pay</span>
+      </div>
+      <div class="tch-hedef">
+        <b>→ ${escMuhafiz(g.hedefAd)}</b>
+        <span>${escMuhafiz(g.mesafeMetin || 'Yakında')}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#b8c9d4;font-variant-numeric:tabular-nums">
+        <span>Kefalet: <b style="color:#ffb4a4">${(g.kefaletAltin || 0).toLocaleString('tr-TR')}</b></span>
+        <span>Kazanç: <b style="color:#72dba8">+${(g.toplamKazancAltin || 0).toLocaleString('tr-TR')}</b></span>
+      </div>
+    `;
+  }
+
+  function davetKutuCiz() {
+    if (!gelenMuhafizDavet) {
+      davetKutu.classList.remove('acik');
+      return;
+    }
+    const d = gelenMuhafizDavet;
+    davetKutu.classList.add('acik');
+    davetKutu.innerHTML = `
+      <div class="mdk-bas">
+        <span>${rutbeMadalyonSvg(d.tuccarRutbe || 1)}</span>
+        <div>
+          <b>⚓ Kervan Muhafız Çağrısı</b>
+          <div style="font-size:11.5px;color:#bfd0dc">${escMuhafiz(d.tuccarAd)} · <b>${escMuhafiz(d.kaynakAd)} → ${escMuhafiz(d.hedefAd)}</b></div>
+        </div>
+      </div>
+      <div class="mdk-satirlar">
+        <div><small>Senin Tarifen</small><b style="color:#ffe28a">%${d.payYuzde} Kâr Payı</b></div>
+        <div><small>Kefalet Teminatın</small><b style="color:#ff9484">-${(d.kefaletAltin || 0).toLocaleString('tr-TR')} Altın</b></div>
+        <div><small>Sağ Varış Kazancın</small><b style="color:#72dba8">+${(d.toplamKazancAltin || 0).toLocaleString('tr-TR')} Altın</b></div>
+        <div><small>Çatışma Bonusu</small><b style="color:#7ee4ff">+%12 Ek Prim</b></div>
+      </div>
+      <div style="font-size:11px;color:#a8bac6">Kervan sağ varırsa kefaletin döner ve kâr payın ödenir; savaşta batarsa kefaletin yanar.</div>
+      <div class="mdk-aks">
+        <button type="button" data-mdk="red">Reddet</button>
+        <button type="button" class="kabul" data-mdk="kabul">⚓ Kefaletle Kabul Et</button>
+      </div>
+    `;
+    davetKutu.querySelector('[data-mdk="red"]')?.addEventListener('click', () => {
+      agAl?.()?.kervanMuhafizCevapYolla?.(d.tuccarId, false);
+      gelenMuhafizDavet = null;
+      davetKutuCiz();
+      ses?.esyaSec?.('kapat');
+    });
+    davetKutu.querySelector('[data-mdk="kabul"]')?.addEventListener('click', () => {
+      if (veriAl().aktifSefer || aktifRefakatGorevi) {
+        bildir?.('Aktif bir seferin veya muhafızlığın varken kabul edemezsin!', '#e86f5e');
+        return;
+      }
+      if ((profil.veri.altin || 0) < (d.kefaletAltin || 0)) {
+        bildir?.(`Yetersiz Altın! Kefalet için ${(d.kefaletAltin || 0).toLocaleString('tr-TR')} Altın gerekli.`, '#e86f5e');
+        return;
+      }
+      agAl?.()?.kervanMuhafizCevapYolla?.(d.tuccarId, true);
+      gelenMuhafizDavet = null;
+      davetKutuCiz();
+      ses?.esyaSec?.('tak');
+      bildir?.(`🛡 ${d.tuccarAd} kaptanının refakat çağrısını onayladın — kontrat imzası bekleniyor.`, '#72dba8');
+    });
   }
 
   // ==================== 3 ŞEFFAF DENİZ YÖN OKU (0-GC · ~18 ÜÇGEN · GÖLGESİZ) ====================
@@ -390,9 +521,10 @@ export function ticaretSistemiKur({
       if (gorulen.has(id) || !hedefGiris({ hedefHarita: id }).acik) continue;
       gorulen.add(id);
       if (id === son) {
-        const sinir = HARITALAR[hid].yaricap - 20, oy = oyuncuAl?.(), boy = v => Math.max(-sinir + 160, Math.min(sinir - 160, v || 0));
+        const oy = oyuncuAl?.();
+        const cikis = kenarCikisNoktasi(hid, ilk.dx, ilk.dz, oy?.x, oy?.z, karada);
         const yon = ilk.dx > 0 ? 'Doğu' : ilk.dx < 0 ? 'Batı' : ilk.dz > 0 ? 'Güney' : 'Kuzey';
-        return { x: ilk.dx ? ilk.dx * sinir : boy(oy?.x), z: ilk.dz ? ilk.dz * sinir : boy(oy?.z), r: 60, ad: `${DENIZ_ADI[ilk.id]} (${yon} kenarı)`, yon, gecitMi: true };
+        return { x: cikis.x, z: cikis.z, r: 60, ad: `${DENIZ_ADI[ilk.id]} (${yon} kenarı)`, yon, gecitMi: true };
       }
       for (const k of haritaKomsulari(id)) kuyruk.push({ id: k.id, ilk });
     }
@@ -414,6 +546,67 @@ export function ticaretSistemiKur({
     return !!isk && Math.hypot(oy.x - isk.x, oy.z - isk.z) <= isk.r + 14;
   }
 
+  let kontratKutlamaEl = null, kontratKutlamaCikT = 0, kontratKutlamaSilT = 0;
+  function kontratTamamKutla({
+    ustEtiket = 'Kervan Loncası · Teslimat',
+    baslik = 'Kontratı Tamamladın',
+    rotaMetin = '',
+    netKar = 0,
+    karEtiket = 'Kâr',
+    teminatIade = 0,
+    teminatEtiket = 'Teminat İadesi',
+    inciOdul = 0,
+    itibarKazanc = 0
+  }) {
+    clearTimeout(kontratKutlamaCikT);
+    clearTimeout(kontratKutlamaSilT);
+    kontratKutlamaEl?.remove();
+    const fmt = n => Math.round(Number(n) || 0).toLocaleString('tr-TR');
+    const cipler = [];
+    if (netKar > 0) cipler.push(`<span class="kt-chip kt-kar" style="--cd:${(.24 + cipler.length * .07).toFixed(2)}s">${ikon('altin', 20)}+${fmt(netKar)} <small>${karEtiket}</small></span>`);
+    if (teminatIade > 0) cipler.push(`<span class="kt-chip" style="--cd:${(.24 + cipler.length * .07).toFixed(2)}s">${ikon('altin', 20)}+${fmt(teminatIade)} <small>${teminatEtiket}</small></span>`);
+    if (inciOdul > 0) cipler.push(`<span class="kt-chip kt-inci" style="--cd:${(.24 + cipler.length * .07).toFixed(2)}s">${ikon('inci', 20)}+${fmt(inciOdul)} <small>İnci</small></span>`);
+    if (itibarKazanc > 0) cipler.push(`<span class="kt-chip kt-itibar" style="--cd:${(.24 + cipler.length * .07).toFixed(2)}s">${ikon('itibar', 20)}+${fmt(itibarKazanc)} <small>İtibar</small></span>`);
+    const kivNoktalar = [
+      [-96, -24, '.08s'], [98, -22, '.1s'], [-66, -48, '.14s'], [68, -46, '.12s'],
+      [-126, 8, '.16s'], [128, 10, '.15s'], [-42, 34, '.18s'], [44, 34, '.17s']
+    ];
+    const kivHTML = kivNoktalar.map(([kx, ky, kd]) => `<i style="--kx:${kx}px;--ky:${ky}px;--kd:${kd}"></i>`).join('');
+    const kutu = document.createElement('div');
+    kutu.id = 'kontrat-tamam-kutlama';
+    kutu.setAttribute('role', 'status');
+    kutu.setAttribute('aria-live', 'polite');
+    kutu.innerHTML = `
+      <div class="kt-hale" aria-hidden="true"></div>
+      <div class="kt-arma-kap" aria-hidden="true">
+        <i class="kt-arma-halka"></i>
+        <i class="kt-arma-halka kt-h2"></i>
+        <div class="kt-kivilcim">${kivHTML}</div>
+        <div class="kt-arma">${TERAZI_SVG}</div>
+      </div>
+      <div class="kt-serit">
+        <i class="kt-cizgi ust" aria-hidden="true"></i>
+        <i class="kt-cizgi alt" aria-hidden="true"></i>
+        <i class="kt-parilti-gecis" aria-hidden="true"></i>
+        <div class="kt-ust-etiket">${escMuhafiz(ustEtiket)}</div>
+        <div class="kt-baslik">${escMuhafiz(baslik)}</div>
+        ${rotaMetin ? `<div class="kt-rota">${escMuhafiz(rotaMetin)}</div>` : ''}
+        ${cipler.length ? `<div class="kt-oduller">${cipler.join('')}</div>` : ''}
+      </div>
+    `;
+    document.body.appendChild(kutu);
+    kontratKutlamaEl = kutu;
+    if (ses?.kontratTamam) ses.kontratTamam();
+    else ses?.satinAl?.();
+    const oy = oyuncuAl?.();
+    if (oy) dunyaMotor?.teslimEfekti?.(oy.x, oy.z);
+    kontratKutlamaCikT = setTimeout(() => kutu.classList.add('kt-cik'), 3350);
+    kontratKutlamaSilT = setTimeout(() => {
+      if (kontratKutlamaEl === kutu) kontratKutlamaEl = null;
+      kutu.remove();
+    }, 4100);
+  }
+
   function seferiTeslimEt() {
     const v = veriAl();
     const sf = v.aktifSefer;
@@ -431,27 +624,52 @@ export function ticaretSistemiKur({
     } else {
       teminatIade = Math.max(0, Math.round(sf.teminat ?? teminatHesapla(sf.sermaye, sf.risk).tutar));
       const brutKar = Math.round(sf.sermaye * sf.bazKar * sf.atc * (1 + itb.bonus / 100));
-      odeme = teminatIade + brutKar;
-      netKar = brutKar;
+      const kesilenPayOran = Array.isArray(sf.oyuncuMuhafizlar)
+        ? Math.min(20, sf.oyuncuMuhafizlar.reduce((t, m) => t + muhafizPayTemizle(m.istenenPay), 0))
+        : 0;
+      const kesilenMuhafizPay = Math.round(brutKar * (kesilenPayOran / 100));
+      netKar = Math.max(0, brutKar - kesilenMuhafizPay);
+      odeme = teminatIade + netKar;
       itibarKazanc = sf.itibarOdul || 6;
       v.itibar += itibarKazanc;
       if (sf.inciOdul) profil.veri.inci = Math.round((profil.veri.inci || 0) + sf.inciOdul);
       v.tamamlanan = (v.tamamlanan || 0) + 1;
       v.stoklar[sf.id] = Math.min(90, stokAl(sf.id) + 18);
+      profil.seyirOlay?.('kervan', { harita: aktifHaritaAl(), mal: sf.mal });
+      if (Array.isArray(sf.oyuncuMuhafizlar) && sf.oyuncuMuhafizlar.length) {
+        agAl?.()?.kervanTeslimYolla?.({
+          seferNo: sf.seferNo,
+          teminat: teminatIade,
+          brutKar,
+          inciOdul: sf.inciOdul || 0,
+          itibarOdul: itibarKazanc,
+          mal: sf.mal,
+          hedefHarita: aktifHaritaAl()
+        });
+      }
     }
     profil.veri.altin = Math.round((profil.veri.altin || 0) + odeme);
     v.aktifSefer = null;
     profil.kaydet();
-    ses?.satinAl?.();
     hizVeGemiSenkronla();
     ekonomiGuncelle?.();
     durumYolla?.();
-    bildir?.(
-      sf.ganimetMi
-        ? `Kaçak Kargo Satıldı: +${odeme.toLocaleString('tr-TR')} Altın!`
-        : `Teslimat Tamamlandı: +${netKar.toLocaleString('tr-TR')} Kâr · ${teminatIade.toLocaleString('tr-TR')} Teminat İadesi · +${itibarKazanc} İtibar${sf.inciOdul ? ` · +${sf.inciOdul} İnci` : ''}!`,
-      '#72dba8'
-    );
+    if (sf.ganimetMi) {
+      ses?.satinAl?.();
+      bildir?.(`Kaçak Kargo Satıldı: +${odeme.toLocaleString('tr-TR')} Altın!`, '#72dba8');
+    } else {
+      kontratTamamKutla({
+        ustEtiket: 'Kervan Loncası · Sefer Tamamlandı',
+        baslik: 'Kontratı Tamamladın',
+        rotaMetin: `${sf.dolu} Sandık ${sf.mal} · ${sf.hedefAd}`,
+        netKar,
+        karEtiket: 'Altın Kâr',
+        teminatIade,
+        teminatEtiket: 'Teminat İadesi',
+        inciOdul: sf.inciOdul || 0,
+        itibarKazanc
+      });
+    }
     if (acik) ciz();
   }
 
@@ -475,6 +693,11 @@ export function ticaretSistemiKur({
     const dolu = Math.max(1, Math.min(maxS, seciliYuk));
     const malDegeri = dolu * yukDegeri(hid);
     const tem = teminatHesapla(malDegeri, teklif.risk, teklif.rota);
+    const kabulMuhafizlar = seciliKoruma === 'oyuncu' ? kabulOyuncuMuhafizlarAl() : [];
+    if (seciliKoruma === 'oyuncu' && !kabulMuhafizlar.length) {
+      bildir?.('Önce en az 1 Kaptan Muhafızı davet edip onayını almalısın (veya başka koruma seç).', '#e8b85c');
+      return;
+    }
     const kor = korumaFiyatHesapla(malDegeri, dolu, teklif.risk, seciliAdet[seciliKoruma]);
     const gerekAltin = tem.tutar + (seciliKoruma === 'altin' ? kor.altin : 0);
     const gerekInci = seciliKoruma === 'inci' ? kor.inci : 0;
@@ -491,7 +714,11 @@ export function ticaretSistemiKur({
     profil.veri.altin -= gerekAltin;
     if (gerekInci > 0) profil.veri.inci -= gerekInci;
     const at = arzTalepDurum(stokAl(teklif.id));
-    const itbHesap = korumaItibarHesapla(teklif.itibar, seciliKoruma, dolu, maxS, seciliAdet[seciliKoruma]);
+    const itbTip = seciliKoruma === 'oyuncu' ? 'yok' : seciliKoruma;
+    const itbHesap = korumaItibarHesapla(teklif.itibar, itbTip, dolu, maxS, seciliAdet[seciliKoruma]);
+    const seferNo = Date.now() % 1e9;
+    const inciOdul = seferInciOdulu(teklif.risk, dolu, ticariItibarBilgi(v.itibar).bonus, teklif.rota);
+    const brutKarTahmin = Math.round(malDegeri * teklif.bazKar * at.carpan * (1 + ticariItibarBilgi(v.itibar).bonus / 100));
     v.aktifSefer = {
       id: teklif.id,
       ikon: teklif.ikon,
@@ -510,12 +737,34 @@ export function ticaretSistemiKur({
       bazKar: teklif.bazKar,
       atc: at.carpan,
       itibarOdul: itbHesap.itibar,
-      inciOdul: seferInciOdulu(teklif.risk, dolu, ticariItibarBilgi(v.itibar).bonus, teklif.rota),
+      inciOdul,
       koruma: seciliKoruma,
-      korumaAdet: seciliKoruma === 'yok' ? 0 : kor.gemiAdet,
-      seferNo: Date.now() % 1e9,
+      korumaAdet: seciliKoruma === 'oyuncu' ? kabulMuhafizlar.length : (seciliKoruma === 'yok' ? 0 : kor.gemiAdet),
+      oyuncuMuhafizlar: kabulMuhafizlar.map(m => ({
+        id: m.id,
+        uyeNo: m.uyeNo || '',
+        ad: m.ad,
+        seviye: m.seviye,
+        istenenPay: muhafizPayTemizle(m.istenenPay)
+      })),
+      seferNo,
       ganimetMi: false
     };
+    if (kabulMuhafizlar.length) {
+      agAl?.()?.kervanSozlesmeBaslatYolla?.({
+        seferNo,
+        mal: teklif.mal,
+        kaynakHarita: hid,
+        hedefHarita: teklif.hedefHarita,
+        hedefAd: teklif.hedefAd,
+        teminat: tem.tutar,
+        brutKar: brutKarTahmin,
+        inciOdul,
+        itibarOdul: itbHesap.itibar,
+        muhafizlar: v.aktifSefer.oyuncuMuhafizlar
+      });
+    }
+    seciliOyuncuMuhafizlar.clear();
     profil.kaydet();
     ses?.satinAl?.();
     hizVeGemiSenkronla();
@@ -622,7 +871,7 @@ export function ticaretSistemiKur({
         <b>→ ${sf.ganimetMi ? 'En Yakın İskele' : sf.hedefAd}</b>
         <span id="tch-dist">${mesafeYazi}</span>
       </div>
-      ${sf.korumaAdet > 0 ? `<div class="tch-koruma">Muhafız: ${sf.korumaAdet}× ${sf.koruma === 'inci' ? 'Fırkateyn' : 'Kalyon'}</div>` : ''}
+      ${sf.korumaAdet > 0 ? `<div class="tch-koruma">Muhafız: ${sf.koruma === 'oyuncu' ? (sf.oyuncuMuhafizlar || []).map(m => `${escMuhafiz(m.ad)} (%${m.istenenPay})`).join(', ') : `${sf.korumaAdet}× ${sf.koruma === 'inci' ? 'Fırkateyn' : 'Kalyon'}`}</div>` : ''}
       <div class="tch-aks">
         ${teslimHazir
           ? `<button type="button" class="tch-btn teslim" id="tch-teslim-btn">Yükü Teslim Et</button>`
@@ -678,7 +927,12 @@ export function ticaretSistemiKur({
     const brutKar = brutKarAl(teklif);
     const kor = korumaFiyatHesapla(malDegeri, seciliYuk, teklif.risk, seciliAdet[seciliKoruma]);
     const fiyat = tip => korumaFiyatHesapla(malDegeri, seciliYuk, teklif.risk, seciliAdet[tip]);
-    const itibarAl = tip => korumaItibarHesapla(teklif.itibar, tip, seciliYuk, maxS, seciliAdet[tip] || 1).itibar;
+    const itibarAl = tip => korumaItibarHesapla(teklif.itibar, tip === 'oyuncu' ? 'yok' : tip, seciliYuk, maxS, seciliAdet[tip] || 1).itibar;
+    const kabulOyuncular = kabulOyuncuMuhafizlarAl();
+    const oyuncuPayOran = seciliKoruma === 'oyuncu'
+      ? Math.min(20, kabulOyuncular.reduce((t, m) => t + muhafizPayTemizle(m.istenenPay), 0))
+      : 0;
+    const oyuncuKesilenAltin = seciliKoruma === 'oyuncu' ? Math.round(brutKar * (oyuncuPayOran / 100)) : 0;
     const korAltin = seciliKoruma === 'altin' ? kor.altin : 0;
     const korInci = seciliKoruma === 'inci' ? kor.inci : 0;
     const inciOdul = seferInciOdulu(teklif.risk, seciliYuk, itb.bonus, teklif.rota);
@@ -686,12 +940,12 @@ export function ticaretSistemiKur({
     const kaynakAd = bolge.kaynakAd || HARITALAR[hid]?.limanAd || 'Liman';
     const kafa = TEHLIKE[teklif.risk].kafa;
     const tl = n => n.toLocaleString('tr-TR');
-    const muhafizSay = seciliKoruma === 'yok' ? 0 : kor.gemiAdet;
-    const muhafizAd = seciliKoruma === 'inci' ? 'Fırkateyn' : 'Kalyon';
+    const muhafizSay = seciliKoruma === 'oyuncu' ? kabulOyuncular.length : (seciliKoruma === 'yok' ? 0 : kor.gemiAdet);
+    const muhafizAd = seciliKoruma === 'oyuncu' ? kabulOyuncular.map(m => m.ad).join(' & ') : (seciliKoruma === 'inci' ? 'Fırkateyn' : 'Kalyon');
     const kafalar = `<span class="kv-kurukafalar" aria-label="Tehlike ${kafa} / 3">${[0, 1, 2].map(i => `<i class="${i < kafa ? 'kv-dolu' : ''}">${KURUKAFA_SVG}</i>`).join('')}</span>`;
     gorunen = {
       teklif, teklifler,
-      imzaEngeli: () => !!veriAl().aktifSefer || !hedefGiris(teklif).acik || (profil.veri.altin || 0) < tem + korAltin || (profil.veri.inci || 0) < korInci
+      imzaEngeli: () => !!veriAl().aktifSefer || !hedefGiris(teklif).acik || (seciliKoruma === 'oyuncu' && !kabulOyuncular.length) || (profil.veri.altin || 0) < tem + korAltin || (profil.veri.inci || 0) < korInci
     };
 
     const [renk, rgb] = RENK[teklif.risk];
@@ -777,61 +1031,130 @@ export function ticaretSistemiKur({
     }
 
     function cizKoruma() {
+      sonMuhafizImza = muhafizAdayImzaAl();
+      const benimPay = muhafizPayTemizle(v.muhafizPay);
+      const benimAcik = v.muhafizAcik !== false;
       el('kv-ambar').innerHTML = `<div class="kv-yuk"><img src="/ticaret-ikon/${teklif.ikon}.webp" alt="" draggable="false"><div><b>${teklif.mal}</b><span>${kaynakAd} → ${teklif.hedefAd}</span></div></div>
         <h2>Ambarın</h2><div class="kv-sandiklar">${Array.from({ length: maxS }, (_, i) => `<span class="kv-sandik ${i < seciliYuk ? 'kv-dolu' : ''}">${SANDIK_SVG}</span>`).join('')}</div>
         <div class="kv-olcu"><span>Yük değeri</span><b>${tl(malDegeri)}</b></div>
         <div class="kv-olcu"><span>Gemin ağırlaşır</span><b class="kv-kotu">Hız -%${hiz}</b></div><div class="kv-cubuk"><i style="width:${hiz * 2}%"></i></div>
-        <p class="kv-soz" style="margin-top:auto;font-size:16px">Çok yük, çok kazanç; ama kaçamayacak kadar ağır bir gemi.</p>`;
+        <div class="kv-tarife-kutu">
+          <div class="kv-tarife-ust">
+            <b>🛡 Muhafız Tarifen</b>
+            <button type="button" class="kv-tarife-acik ${benimAcik ? '' : 'kapali'}" data-mh-toggle="1">${benimAcik ? '✓ Davete Açık' : 'Davete Kapalı'}</button>
+          </div>
+          <div class="kv-tarife-ayar">
+            <span>İstediğin Tazminat</span>
+            <span class="kv-pay-adim">
+              <button type="button" data-mh-pay="-1" ${benimPay <= MUHAFIZ_PAY_MIN ? 'disabled' : ''}>−</button>
+              <b>%${benimPay}</b>
+              <button type="button" data-mh-pay="1" ${benimPay >= MUHAFIZ_PAY_MAX ? 'disabled' : ''}>+</button>
+            </span>
+          </div>
+          <span class="kv-tarife-not">Başka bir kaptana muhafız olursan %${5 + benimPay} kefalet koyar, sağ varışta %${benimPay} pay + Lonca primi alırsın.</span>
+        </div>`;
       const model = profil.veri.gemiModeli || 'korvet';
       const kart = (id, ad, seviye, gemi, ucret, kalkanSay, yazi, sinif) => `<div class="kv-mh ${id === 'inci' ? 'kv-inci-k' : ''} ${seciliKoruma === id ? 'kv-secili' : ''}" data-kor="${id}">
         <div class="kv-mh-bas"><div><b>${ad}</b><span>${seviye}</span></div>${kalkan(kalkanSay)}</div>
         <div class="kv-mh-govde"><div class="kv-vitrin"><img data-portre="${gemi}" src="${muhafizResmi(gemi)}" alt="${ad}" draggable="false"></div><div class="kv-kutular">${ucret}${kutu('', 'İtibar', ikon('itibar'), '+' + itibarAl(id))}</div></div>
         <div class="kv-mh-alt">${id === 'yok' ? '' : `<div class="kv-adet">${[1, 2].map(n => `<button type="button" class="${seciliAdet[id] === n ? 'kv-aktif' : ''}" data-adet="${n}" data-tip="${id}" aria-label="${n} gemi">${n}×</button>`).join('')}</div>`}<button type="button" class="kv-sec-btn ${seciliKoruma === id ? 'kv-secildi' : sinif}" data-kor="${id}">${seciliKoruma === id ? '✓ Seçildi' : yazi}</button></div></div>`;
+
+      const ag = agAl?.();
+      const benimId = ag?.id || '';
+      const benimFilo = profil.veri.filoKopya?.kisaltma || '';
+      const benimGrup = (ag?.profiller || []).find(p => p.id === benimId)?.grupId || '';
+      const adaylar = (ag?.bagli && Array.isArray(ag.profiller))
+        ? ag.profiller
+            .filter(p => p.id !== benimId && (p.muhafizAcik !== false || seciliOyuncuMuhafizlar.has(p.id)))
+            .sort((a, b) => {
+              const aDost = Number((benimFilo && a.filoKisaltma === benimFilo) || (benimGrup && a.grupId === benimGrup));
+              const bDost = Number((benimFilo && b.filoKisaltma === benimFilo) || (benimGrup && b.grupId === benimGrup));
+              return (bDost - aDost) || ((b.seviye || 1) - (a.seviye || 1));
+            })
+        : [];
+
+      const oyuncuKartHtml = `<div class="kv-mh ${seciliKoruma === 'oyuncu' ? 'kv-secili' : ''}" data-kor="oyuncu">
+        <div class="kv-mh-bas"><div><b>⚓ Ortak Muhafız</b><span>Filo &amp; Kaptanlar (${kabulOyuncular.length}/${MUHAFIZ_MAX_TOPLAM})</span></div>${kalkan(3)}</div>
+        <div class="kv-oyuncu-liste">
+          ${adaylar.length ? adaylar.map(p => {
+            const kayit = seciliOyuncuMuhafizlar.get(p.id);
+            const pay = muhafizPayTemizle(kayit ? kayit.istenenPay : p.muhafizPay);
+            const hsp = oyuncuMuhafizHesapla({ teminat: tem, brutKar, inciOdul, itibarOdul: teklif.itibar, istenenPay: pay });
+            const durumSinif = kayit?.durum === 'kabul' ? 'hazir' : kayit?.durum === 'bekliyor' ? 'bekle' : '';
+            const btnYazi = kayit?.durum === 'kabul' ? '✓ Hazır' : kayit?.durum === 'bekliyor' ? 'Bekleniyor…' : 'Davet Et';
+            return `<div class="kv-oy-aday ${kayit?.durum === 'kabul' ? 'kabul' : ''}">
+              <div class="kv-oy-ust">
+                <span class="kv-oy-rtb">${rutbeMadalyonSvg(p.rutbeSv || p.seviye || 1)}</span>
+                <b>${escMuhafiz(p.ad)}${p.filoKisaltma ? ` [${escMuhafiz(p.filoKisaltma)}]` : ''}</b>
+                <small>Sv.${p.seviye || 1} · 🛡${p.kurtarilanKervan || 0}</small>
+              </div>
+              <div class="kv-oy-alt">
+                <span>Pay <span class="kv-oy-pay">%${pay}</span> · Kefalet ${tl(hsp.kefaletAltin)}</span>
+                <button type="button" class="kv-oy-davet ${durumSinif}" data-oy-davet="${p.id}">${btnYazi}</button>
+              </div>
+            </div>`;
+          }).join('') : `<div class="kv-oy-bos">Aynı denizde müsait kaptan yok.<br>Filo veya grup arkadaşların bağlandığında seviyeleri ve istedikleri <b>%0–%10</b> pay burada görünür.</div>`}
+        </div>
+        <div class="kv-mh-alt">
+          <button type="button" class="kv-sec-btn ${seciliKoruma === 'oyuncu' ? 'kv-secildi' : 'kv-altin-b'}" data-kor="oyuncu">${seciliKoruma === 'oyuncu' ? (kabulOyuncular.length ? `✓ ${kabulOyuncular.length} Kaptan Hazır` : 'Davet Bekleniyor') : 'Kaptan Seç'}</button>
+        </div>
+      </div>`;
+
       el('kv-muhafizlar').innerHTML =
         kart('yok', 'Tek Başına', 'Yalnız senin gemin', model, kutu('', 'Ücret', ikon('altin'), 'Ücretsiz'), 0, 'Tek git', 'kv-yalniz') +
         kart('altin', `${fiyat('altin').gemiAdet}× Kalyon`, 'Orta koruma', 'kalyon', kutu('', 'Ücret', ikon('altin'), tl(fiyat('altin').altin)), 2, 'Altınla kirala', 'kv-altin-b') +
-        kart('inci', `${fiyat('inci').gemiAdet}× Fırkateyn`, 'Ağır koruma', 'elit_gemi', kutu('kv-inci', 'Ücret', ikon('inci'), tl(fiyat('inci').inci)), 3, 'İnciyle kirala', 'kv-inci-b');
-      const [durum, durumRenk] = seciliKoruma === 'yok' ? ['Savunmasız', '#ff8a78'] : seciliKoruma === 'altin' ? ['Orta koruma', '#e8b85c'] : ['Ağır koruma', '#72dba8'];
+        kart('inci', `${fiyat('inci').gemiAdet}× Fırkateyn`, 'Ağır koruma', 'elit_gemi', kutu('kv-inci', 'Ücret', ikon('inci'), tl(fiyat('inci').inci)), 3, 'İnciyle kirala', 'kv-inci-b') +
+        oyuncuKartHtml;
+      const [durum, durumRenk] = seciliKoruma === 'yok' ? ['Savunmasız', '#ff8a78'] : seciliKoruma === 'altin' ? ['Orta koruma', '#e8b85c'] : seciliKoruma === 'oyuncu' ? [kabulOyuncular.length ? `Ortak Muhafız (%${oyuncuPayOran})` : 'Muhafız Seçiliyor', '#8ef2be'] : ['Ağır koruma', '#72dba8'];
       el('kv-guc').innerHTML = `Halin<b style="color:${durumRenk}">${durum}</b>`;
       const muhafizGemi = seciliKoruma === 'inci' ? 'elit_gemi' : 'kalyon';
+      const dostGemiler = seciliKoruma === 'oyuncu'
+        ? kabulOyuncular.map((m, i) => ({ rol: 'dost', gemi: m.gemiModeli || 'kalyon', res: saydamResmi(m.gemiModeli || 'kalyon'), w: 98, renk: '#8ef2be', etiket: m.ad.slice(0, 10).toUpperCase(), aci: kabulOyuncular.length === 1 ? -.25 : (i ? Math.PI - .5 : -.35) }))
+        : Array.from({ length: muhafizSay }, (_, i) => ({ rol: 'dost', gemi: muhafizGemi, res: saydamResmi(muhafizGemi), w: 96, renk: '#72dba8', etiket: 'MUHAFIZ', aci: muhafizSay === 1 ? -.25 : (i ? Math.PI - .5 : -.35) }));
       efekt.masaKur(el('kv-masa'), [
         { rol: 'ben', gemi: model, res: saydamResmi(model), w: 118, renk: '#f5db98', etiket: 'SEN' },
-        ...Array.from({ length: muhafizSay }, (_, i) => ({ rol: 'dost', gemi: muhafizGemi, res: saydamResmi(muhafizGemi), w: 96, renk: '#72dba8', etiket: 'MUHAFIZ', aci: muhafizSay === 1 ? -.25 : (i ? Math.PI - .5 : -.35) })),
+        ...dostGemiler,
         ...[-2.55, -.45, 1.95].map((aci, i) => ({ rol: 'korsan', gemi: 'kalyon', res: saydamResmi('kalyon'), w: 88, renk: '#ff7a66', etiket: 'KORSAN', aci, i }))
       ], teklif.id);
     }
 
     function cizKontrat() {
-      const ucret = korAltin ? `${tl(korAltin)} altın` : `${tl(korInci)} inci`;
-      // Teminat kaptanın kendi parasıdır, kârdan ayrı gösterilir. Muhafız ücreti kârdan düşer.
-      const net = brutKar - korAltin;
-      const hesap = korAltin ? `${tl(brutKar)} kâr − ${tl(korAltin)} muhafız ücreti = <b class="${net < 0 ? 'kv-eksi' : ''}">${tl(net)} altın</b>`
+      const oyuncuSeciliMi = seciliKoruma === 'oyuncu' && kabulOyuncular.length > 0;
+      const ucret = oyuncuSeciliMi ? `teslimde kârdan %${oyuncuPayOran} (${tl(oyuncuKesilenAltin)} altın)` : (korAltin ? `${tl(korAltin)} altın` : `${tl(korInci)} inci`);
+      const net = brutKar - korAltin - oyuncuKesilenAltin;
+      const hesap = oyuncuSeciliMi ? `${tl(brutKar)} kâr − ${tl(oyuncuKesilenAltin)} (%${oyuncuPayOran} ortak muhafız payı) = <b class="${net < 0 ? 'kv-eksi' : ''}">${tl(net)} altın</b>`
+        : korAltin ? `${tl(brutKar)} kâr − ${tl(korAltin)} muhafız ücreti = <b class="${net < 0 ? 'kv-eksi' : ''}">${tl(net)} altın</b>`
         : !korInci ? '' : inciOdul ? `${tl(inciOdul)} inci kârı − ${tl(korInci)} muhafız ücreti = <b class="${inciOdul < korInci ? 'kv-eksi' : ''}">${tl(inciOdul - korInci)} inci</b>`
         : `Muhafız ücreti <b class="kv-eksi">${tl(korInci)} inci</b> · bu seferde inci kârı yok`;
       const zarar = korAltin ? `${tl(tem)} teminat + ${tl(korAltin)} muhafız ücreti = <b class="kv-eksi">${tl(tem + korAltin)} altın</b>`
-        : korInci ? `<b class="kv-eksi">${tl(tem)} altın</b> teminat + <b class="kv-eksi">${tl(korInci)} inci</b> muhafız ücreti` : '';
+        : korInci ? `<b class="kv-eksi">${tl(tem)} altın</b> teminat + <b class="kv-eksi">${tl(korInci)} inci</b> muhafız ücreti`
+        : oyuncuSeciliMi ? `Ana sorumlu sensin: <b class="kv-eksi">${tl(tem)} altın</b> teminatın ve muhafızların kefaleti yanar` : '';
       const madde = (no, ad, metin, ek = '<span></span>') => `<div class="kv-madde"><i>${no}</i><small>${ad}</small><p>${metin}</p>${ek}</div>`;
+      const muhafizMaddeMetin = oyuncuSeciliMi
+        ? `<b>${escMuhafiz(muhafizAd)}</b> ortak kefaletle eşlik eder; sağ varışta kârından <b>%${oyuncuPayOran} (${tl(oyuncuKesilenAltin)} altın)</b> pay alır. Ana sorumlu imzayı atan Kaptandır.`
+        : (muhafizSay ? `<b>${muhafizSay}× ${muhafizAd}</b> eşlik eder; ${ucret} imzada ödenir.` : 'Muhafız yoktur; yolun tehlikesi <em>Kaptana aittir.</em>');
       el('kv-a3').innerHTML = `<div class="kv-sozlesme">
+        ${imzali ? '<i class="kv-muhur-parla" aria-hidden="true"></i>' : ''}
         <div class="kv-sz-bas"><h3>Taşıma Sözleşmesi</h3><p>Aşağıda yazılı yükün taşınması için ${bolge.baslik} ile Kaptan arasında düzenlenmiştir.</p></div>
         <div class="kv-sz-govde">
           <div class="kv-sz-maddeler">
             ${madde('I', 'Yük', `<b>${seciliYuk} kutu ${teklif.mal}</b> · değeri ${tl(malDegeri)} altın`, `<img src="/ticaret-ikon/${teklif.ikon}.webp" alt="">`)}
             ${madde('II', 'Güzergâh', `<b>${kaynakAd} → ${teklif.hedefAd}</b> · ${teklif.riskAd}`, kafalar)}
             ${madde('III', 'Teminat', `Kaptan imzada <b>${tl(tem)} altın</b> bırakır; yük teslim edilirse geri alır.`)}
-            ${madde('IV', 'Muhafız', muhafizSay ? `<b>${muhafizSay}× ${muhafizAd}</b> eşlik eder; ${ucret} imzada ödenir.` : 'Muhafız yoktur; yolun tehlikesi <em>Kaptana aittir.</em>')}
+            ${madde('IV', 'Muhafız', muhafizMaddeMetin)}
             ${madde('V', 'Yol hali', `Yük gemiyi ağırlaştırır <em>(Hız -%${hiz})</em>.`)}
           </div>
           <div class="kv-sz-hukum">
             <div class="kv-hukum kv-teslim"><header class="kv-hb"><small>Teslim edersen</small><b class="${net < 0 ? 'kv-eksi' : ''}">${ikon('altin', 26)}${net < 0 ? '' : '+'}${tl(net)}<em>net kâr</em></b></header>
-              <div class="kv-odul kv-iki">${kutu('', 'Teminat döner', ikon('altin'), '+' + tl(tem))}${kutu('kv-kar', 'Altın kârı', ikon('altin'), '+' + tl(brutKar))}${kutu(inciOdul ? 'kv-inci' : 'kv-inci kv-bos', 'İnci kârı', ikon('inci'), inciOdul ? '+' + inciOdul : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + itibarAl(seciliKoruma))}</div>
+              <div class="kv-odul kv-iki">${kutu('', 'Teminat döner', ikon('altin'), '+' + tl(tem))}${kutu('kv-kar', 'Altın kârı', ikon('altin'), '+' + tl(net))}${kutu(inciOdul ? 'kv-inci' : 'kv-inci kv-bos', 'İnci kârı', ikon('inci'), inciOdul ? '+' + inciOdul : '—')}${kutu('', 'İtibar', ikon('itibar'), '+' + itibarAl(seciliKoruma))}</div>
               ${hesap ? `<p class="kv-hesap">${hesap}</p>` : ''}</div>
             <div class="kv-hukum kv-batar"><header class="kv-hb"><small>Yük batarsa</small><b>${ikon('altin', 26)}-${tl(tem + korAltin)}<em>net zarar</em></b></header>
-              <div class="kv-odul kv-iki">${kutu('kv-gider', 'Teminat kalır', ikon('altin'), '-' + tl(tem))}${muhafizSay ? kutu('kv-gider', 'Muhafız ücreti', ikon(korInci ? 'inci' : 'altin'), '-' + tl(korInci || korAltin)) : kutu('kv-gider kv-bos', 'Muhafız ücreti', ikon('altin'), '—')}${kutu('kv-gider', 'Dibe giden yük', `<span class="kv-pi">${SANDIK_SVG}</span>`, `${batisPaketleriHesapla(seciliYuk).ziyan} / ${seciliYuk} kutu`)}${kutu('kv-gider', 'İtibar', ikon('itibar'), '-' + tl(seferItibarKaybi(itibarAl(seciliKoruma))))}</div>
+              <div class="kv-odul kv-iki">${kutu('kv-gider', 'Teminat kalır', ikon('altin'), '-' + tl(tem))}${oyuncuSeciliMi ? kutu('kv-gider', 'Ortak kefalet', ikon('altin'), 'Yanar') : (muhafizSay ? kutu('kv-gider', 'Muhafız ücreti', ikon(korInci ? 'inci' : 'altin'), '-' + tl(korInci || korAltin)) : kutu('kv-gider kv-bos', 'Muhafız ücreti', ikon('altin'), '—'))}${kutu('kv-gider', 'Dibe giden yük', `<span class="kv-pi">${SANDIK_SVG}</span>`, `${batisPaketleriHesapla(seciliYuk).ziyan} / ${seciliYuk} kutu`)}${kutu('kv-gider', 'İtibar', ikon('itibar'), '-' + tl(seferItibarKaybi(itibarAl(seciliKoruma))))}</div>
               ${zarar ? `<p class="kv-hesap">${zarar}</p>` : ''}</div>
           </div>
         </div>
         <div class="kv-sz-imza">
-          <div class="kv-imza"><div class="kv-yazi"><span class="kv-dolu">Kervanbaşı</span></div><small>Lonca adına</small>${imzali ? '<img class="kv-muhur-resim" src="/ticaret-ikon/muhur_balmumu.webp" alt="Lonca mührü">' : ''}</div>
+          <div class="kv-imza"><div class="kv-yazi"><span class="kv-dolu">Kervanbaşı</span></div><small>Lonca adına</small>${imzali ? '<i class="kv-muhur-halka" aria-hidden="true"></i><img class="kv-muhur-resim" src="/ticaret-ikon/muhur_balmumu.webp" alt="Lonca mührü">' : ''}</div>
           <div class="kv-muhur-alan"><button type="button" class="kv-muhurle ${imzali ? 'kv-tamam' : ''}" id="kv-muhurle" ${imzali ? 'disabled' : ''}><i></i><span>${imzali ? '✓ Kontrat İmzalandı' : 'Kontrat İmzala'}</span></button>
             <small>${imzali ? 'Yelkenler fora kaptan; ufku gözle.' : 'İmzalamak için basılı tut; bırakırsan vazgeçersin.'}</small></div>
           <div class="kv-imza"><div class="kv-yazi"><span class="kv-kaptan-imza ${imzali ? 'kv-dolu' : ''}">Kaptan</span></div><small>Kaptan imzası</small></div>
@@ -861,7 +1184,60 @@ export function ticaretSistemiKur({
       const sira = gorunen.teklifler.map((t, i) => t.hedefHarita === d.hedef && !kilitliMi(t) ? i : -1).filter(i => i >= 0);
       seciliTeklifIdx = sira[(sira.indexOf(seciliTeklifIdx) + 1) % sira.length];
     } else if (d.yuk) seciliYuk = Number(d.yuk);
-    else if (d.adet) { seciliKoruma = d.tip; seciliAdet[d.tip] = Number(d.adet); }
+    else if (d.mhToggle) {
+      profil.muhafizAyarGuncelle?.({ acik: veriAl().muhafizAcik === false });
+      durumYolla?.();
+    } else if (d.mhPay) {
+      profil.muhafizAyarGuncelle?.({ pay: muhafizPayTemizle(veriAl().muhafizPay) + Number(d.mhPay) });
+      durumYolla?.();
+    } else if (d.oyDavet) {
+      seciliKoruma = 'oyuncu';
+      const oid = d.oyDavet;
+      const ag = agAl?.();
+      if (seciliOyuncuMuhafizlar.has(oid)) {
+        seciliOyuncuMuhafizlar.delete(oid);
+        ag?.kervanMuhafizDavetIptalYolla?.(oid);
+      } else {
+        if (seciliOyuncuMuhafizlar.size >= MUHAFIZ_MAX_TOPLAM) {
+          bildir?.(`Bir kervana en fazla ${MUHAFIZ_MAX_TOPLAM} ortak muhafız alabilirsin.`, '#e8b85c');
+          return;
+        }
+        const aday = (ag?.profiller || []).find(p => p.id === oid);
+        if (!aday) return;
+        const pay = muhafizPayTemizle(aday.muhafizPay);
+        const teklif = gorunen.teklif;
+        const hid = aktifHaritaAl();
+        const malDegeri = seciliYuk * yukDegeri(hid);
+        const tem = teminatHesapla(malDegeri, teklif.risk, teklif.rota).tutar;
+        const itb = ticariItibarBilgi(veriAl().itibar);
+        const brutKar = Math.round(malDegeri * teklif.bazKar * arzTalepDurum(stokAl(teklif.id)).carpan * (1 + itb.bonus / 100));
+        const inciOdul = seferInciOdulu(teklif.risk, seciliYuk, itb.bonus, teklif.rota);
+        seciliOyuncuMuhafizlar.set(oid, {
+          id: oid,
+          uyeNo: aday.uyeNo || '',
+          ad: aday.ad || 'Kaptan',
+          seviye: aday.seviye || 1,
+          rutbeSv: aday.rutbeSv || aday.seviye || 1,
+          gemiModeli: aday.gemiModeli || 'kalyon',
+          filoKisaltma: aday.filoKisaltma || '',
+          kurtarilanKervan: aday.kurtarilanKervan || 0,
+          istenenPay: pay,
+          durum: 'bekliyor'
+        });
+        ag?.kervanMuhafizDavetYolla?.({
+          hedefId: oid,
+          kaynakAd: DENIZ_ADI[hid] || 'Liman',
+          hedefAd: teklif.hedefAd,
+          hedefHarita: teklif.hedefHarita,
+          teminat: tem,
+          brutKar,
+          inciOdul,
+          itibarOdul: teklif.itibar,
+          payYuzde: pay
+        });
+        bildir?.(`⚓ ${aday.ad} kaptanına muhafızlık teklifi gönderildi (%${pay} pay).`, '#f5db98');
+      }
+    } else if (d.adet) { seciliKoruma = d.tip; seciliAdet[d.tip] = Number(d.adet); }
     else if (d.kor) seciliKoruma = d.kor;
     else if (d.git) adimNo = Math.max(1, Math.min(3, Number(d.git)));
     else return;
@@ -878,6 +1254,9 @@ export function ticaretSistemiKur({
   function seferIptal() {
     const v = veriAl(), sf = v.aktifSefer;
     if (!sf) return;
+    if (Array.isArray(sf.oyuncuMuhafizlar) && sf.oyuncuMuhafizlar.length) {
+      agAl?.()?.kervanIptalYolla?.({ seferNo: sf.seferNo });
+    }
     const iade = Math.round((sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar) * 0.5);
     profil.veri.altin = Math.round((profil.veri.altin || 0) + iade);
     itibarKaybet(v, sf, 'Sefer İptali');
@@ -943,7 +1322,7 @@ export function ticaretSistemiKur({
   }
 
   // Batışta %40 ziyan + kalan %60 denizde MAKS 3 büyük koyu ahşap küp
-  function oyuncuBatti() {
+  function oyuncuBatti(katilBilgi = null) {
     const v = veriAl();
     const sf = v.aktifSefer;
     if (!sf || sf.dolu <= 0) return;
@@ -952,6 +1331,9 @@ export function ticaretSistemiKur({
     const bt = batisPaketleriHesapla(sf.dolu);
     const yananTeminat = sf.teminat ?? teminatHesapla(sf.sermaye || 0, sf.risk).tutar;
     const toplamSlot = sf.dolu;
+    if (Array.isArray(sf.oyuncuMuhafizlar) && sf.oyuncuMuhafizlar.length) {
+      agAl?.()?.kervanBattiYolla?.({ seferNo: sf.seferNo, katilBilgi });
+    }
     itibarKaybet(v, sf, 'Kervan Battı');
     v.aktifSefer = null;
     profil.kaydet();
@@ -1181,6 +1563,117 @@ export function ticaretSistemiKur({
       profil.kaydet();
       hudCiz();
       bildir?.(sf.korumaAdet > 0 ? 'Bir koruma gemin battı!' : 'Koruma gemilerin battı, kervan savunmasız!', '#e86f5e');
-    }
+    },
+    yenile: () => {
+      if (!acik || adimNo !== 2) return;
+      const yeniImza = muhafizAdayImzaAl();
+      if (yeniImza === sonMuhafizImza) return;
+      sonMuhafizImza = yeniImza;
+      ciz();
+    },
+    muhafizDavetGeldi: m => {
+      if (!m) return;
+      gelenMuhafizDavet = m;
+      davetKutuCiz();
+      ses?.esyaSec?.('panel');
+    },
+    muhafizCevapGeldi: m => {
+      if (!m?.muhafizId) return;
+      const k = seciliOyuncuMuhafizlar.get(m.muhafizId);
+      if (!k) return;
+      if (m.kabul) {
+        k.durum = 'kabul';
+        k.istenenPay = muhafizPayTemizle(m.payYuzde ?? k.istenenPay);
+        seciliKoruma = 'oyuncu';
+        ses?.esyaSec?.('tak');
+        bildir?.(`✓ ${k.ad} ortak muhafızlığı kabul etti (%${k.istenenPay} pay)!`, '#72dba8');
+      } else {
+        seciliOyuncuMuhafizlar.delete(m.muhafizId);
+        ses?.esyaSec?.('kapat');
+        bildir?.(`${m.muhafizAd || k.ad} muhafızlık davetini reddetti.`, '#e8b85c');
+      }
+      if (acik) ciz();
+    },
+    muhafizSozlesmeBasladi: m => {
+      if (!m) return;
+      const kefalet = Math.max(0, Math.round(Number(m.kefaletAltin) || 0));
+      if (kefalet > 0) {
+        profil.veri.altin = Math.max(0, Math.round((profil.veri.altin || 0) - kefalet));
+        profil.kaydet();
+        ekonomiGuncelle?.();
+      }
+      aktifRefakatGorevi = { ...m, kefaletAltin: kefalet };
+      refakatHudGuncelle();
+      ses?.satinAl?.();
+      bildir?.(`🛡 Refakat Başladı: ${m.tuccarAd} → ${m.hedefAd} (${kefalet.toLocaleString('tr-TR')} Altın kefalet kilitlendi)!`, '#8ef2be', 5200);
+    },
+    muhafizDurumGuncelle: m => {
+      if (!aktifRefakatGorevi || !m) return;
+      Object.assign(aktifRefakatGorevi, m);
+      refakatHudGuncelle();
+    },
+    muhafizOdulGeldi: m => {
+      const eski = aktifRefakatGorevi;
+      aktifRefakatGorevi = null;
+      refakatHudGuncelle();
+      if (!m) return;
+      const iade = Math.max(0, Math.round(Number(m.kefaletIade) || 0));
+      const kazanc = Math.max(0, Math.round(Number(m.kazancAltin) || 0));
+      const inci = Math.max(0, Math.round(Number(m.primInci) || 0));
+      const itibar = Math.max(0, Math.round(Number(m.primItibar) || 0));
+      profil.veri.altin = Math.round((profil.veri.altin || 0) + iade + kazanc);
+      if (inci > 0) profil.veri.inci = Math.round((profil.veri.inci || 0) + inci);
+      veriAl().itibar = Math.max(0, (veriAl().itibar || 0) + itibar);
+      profil.seyirOlay?.('refakat', { harita: m.hedefHarita || aktifHaritaAl(), tuccarAd: m.tuccarAd, fedakarMi: !!m.fedakarMi });
+      profil.kaydet();
+      ekonomiGuncelle?.();
+      durumYolla?.();
+      kontratTamamKutla({
+        ustEtiket: 'Ortak Refakat · Kervan Kurtarıldı',
+        baslik: 'Refakat Kontratı Tamamlandı',
+        rotaMetin: `${m.tuccarAd || eski?.tuccarAd || 'Tüccar'} · ${eski?.hedefAd || DENIZ_ADI[m.hedefHarita] || 'Liman'}`,
+        netKar: kazanc,
+        karEtiket: 'Pay Kazancı',
+        teminatIade: iade,
+        teminatEtiket: 'Kefalet İadesi',
+        inciOdul: inci,
+        itibarKazanc: itibar
+      });
+    },
+    muhafizKayipGeldi: m => {
+      const eski = aktifRefakatGorevi;
+      aktifRefakatGorevi = null;
+      refakatHudGuncelle();
+      const v = veriAl();
+      const itbKayip = Math.min(v.itibar || 0, Math.max(1, Math.round(Number(m?.itibarKaybi) || 2)));
+      if (itbKayip > 0) v.itibar -= itbKayip;
+      if (m?.katilAd) {
+        profil.kanDavasiBatirildim?.({
+          uyeNo: m.katilUyeNo || '',
+          ad: m.katilAd,
+          seviye: m.katilSv || 1,
+          rutbeSv: m.katilRutbe || m.katilSv || 1,
+          filoKisaltma: m.katilFilo || '',
+          haritaId: m.haritaId || aktifHaritaAl(),
+          sebep: 'kervan'
+        });
+      }
+      profil.kaydet();
+      ekonomiGuncelle?.();
+      ses?.itibarKaybi?.();
+      bildir?.(`☠ Koruduğun kervan battı! ${(eski?.kefaletAltin || m?.kefaletAltin || 0).toLocaleString('tr-TR')} Altın kefaletin yandı${m?.katilAd ? ` · ${m.katilAd} Kan Davası'na yazıldı!` : '.'}`, '#ff7666', 5600);
+    },
+    muhafizIadeGeldi: m => {
+      const iade = Math.max(0, Math.round(Number(m?.kefaletIade ?? aktifRefakatGorevi?.kefaletAltin) || 0));
+      aktifRefakatGorevi = null;
+      refakatHudGuncelle();
+      if (iade > 0) {
+        profil.veri.altin = Math.round((profil.veri.altin || 0) + iade);
+        profil.kaydet();
+        ekonomiGuncelle?.();
+      }
+      bildir?.(`⚓ Tüccar seferi iptal etti — ${iade.toLocaleString('tr-TR')} Altın kefaletin eksiksiz iade edildi.`, '#f5db98');
+    },
+    aktifRefakatAl: () => aktifRefakatGorevi
   };
 }

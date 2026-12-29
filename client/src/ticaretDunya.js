@@ -118,9 +118,10 @@ export function ticaretDunyaKur({
   const teslimParcaGeo = new THREE.OctahedronGeometry(0.55, 0);
   const teslimEfektleri = [];
 
-  function limanTeslimEfekti(x, z, T) {
+  let sonT = 0;
+  function limanTeslimEfekti(x, z, T = sonT, sessiz = false) {
     const oy = oyuncuAl?.();
-    if (!oy || Math.hypot(oy.x - x, oy.z - z) < 380) {
+    if (!sessiz && (!oy || Math.hypot(oy.x - x, oy.z - z) < 380)) {
       ses?.satinAl?.(); // Altın sikke "cıkırt" sesi
     }
     const y0 = dalga(x, z, T) + 0.6;
@@ -509,6 +510,7 @@ export function ticaretDunyaKur({
   const _ayirOyBuf = [];
   let kare = 0;
   function adim(T, dt, modalAcik = false) {
+    sonT = T;
     kare++;
     const oy = oyuncuAl?.();
     const hid = aktifHaritaAl?.() || 'map3';
@@ -724,6 +726,7 @@ export function ticaretDunyaKur({
     adim,
     haritaDegisti,
     senkronla: muhafizSenkronla,
-    uzakKargoGuncelle
+    uzakKargoGuncelle,
+    teslimEfekti: (x, z) => limanTeslimEfekti(x, z, sonT, true)
   };
 }

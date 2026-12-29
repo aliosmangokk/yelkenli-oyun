@@ -8,7 +8,7 @@ const TUTMA_MS = 1400;
 export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let raf = 0, basili = 0, sonVurus = 0, sonKalp = 0, simsek = 0, sonrakiSimsek = 0, havaKirli = false;
-  let cv = null, c2 = null, masaBas = 0, masaAnahtar = '';
+  let cv = null, c2 = null, masaBas = 0, masaAnahtar = '', muhurSesZaman = 0;
   const taslar = [];
   const damlalar = Array.from({ length: 260 }, () => ({ x: Math.random() * 1600, y: Math.random() * 810, u: 14 + Math.random() * 20, v: 12 + Math.random() * 10 }));
 
@@ -154,7 +154,7 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
       imzaCiz(o);
       pencere.classList.toggle('kv-titre', o > .45 && !azHareket);
       if (zaman - sonVurus > 520 - 340 * o) { kalp(.3 + o * .35); sonVurus = zaman; }
-      if (o >= 1) { birak(); muhurSesi(); gok(.45); imzalandi(); }
+      if (o >= 1) { birak(); gok(.45); imzalandi(); }
     }
   }
 
@@ -162,9 +162,45 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
   const olcekle = () => pencere.style.setProperty('--kv-olcek', Math.min(1, (innerWidth - 20) / 1440, (innerHeight - 20) / 810));
   addEventListener('resize', olcekle);
 
+  // Görev tamamlanınca vuran mühür efekti (hızlanarak iniş → 220 ms'de ZANK darbe + altın halka + parlama + kontrat sarsıntısı)
+  function muhurVur() {
+    clearTimeout(muhurSesZaman);
+    const sozlesme = pencere.querySelector('.kv-sozlesme');
+    const muhur = pencere.querySelector('.kv-muhur-resim');
+    const halka = pencere.querySelector('.kv-muhur-halka');
+    const parla = pencere.querySelector('.kv-muhur-parla');
+    const sesCal = () => { if (ses?.muhurVur) ses.muhurVur(); else muhurSesi(); };
+    if (azHareket || !muhur) { sesCal(); return; }
+    const VURUS = 220;
+    muhur.animate([
+      { opacity: 0, transform: 'translateY(-38px) scale(2.8) rotate(-26deg)', easing: 'cubic-bezier(.6,0,1,.7)' },
+      { opacity: 1, transform: 'translateY(-14px) scale(1.75) rotate(-17deg)', offset: .22, easing: 'cubic-bezier(.7,0,1,.8)' },
+      { opacity: 1, transform: 'scale(.86) rotate(-9deg)', offset: .4, easing: 'ease-out' },
+      { opacity: 1, transform: 'scale(1.07) rotate(-9deg)', offset: .62, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'scale(1) rotate(-9deg)' }
+    ], { duration: 550, fill: 'both' });
+    muhurSesZaman = setTimeout(sesCal, VURUS);
+    halka?.animate(
+      [{ opacity: .95, transform: 'scale(.55)' }, { opacity: 0, transform: 'scale(2.8)' }],
+      { delay: VURUS, duration: 700, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }
+    );
+    parla?.animate(
+      [{ opacity: .88 }, { opacity: 0 }],
+      { delay: VURUS, duration: 650, easing: 'ease-out', fill: 'forwards' }
+    );
+    sozlesme?.animate([
+      { transform: 'none' },
+      { transform: 'translate(-4px,5px) rotate(-.65deg)', offset: .14 },
+      { transform: 'translate(2.5px,-2.5px) rotate(.35deg)', offset: .4 },
+      { transform: 'translate(-1px,1px)', offset: .68 },
+      { transform: 'none' }
+    ], { delay: VURUS, duration: 340, fill: 'none' });
+  }
+
   return {
     masaKur,
     masaTazele,
+    muhurVur,
     // Yüksek riskli rota yeni seçildiğinde gök gürler
     tehlike() { gok(.3); simsek = 1; kalp(.45); },
     ac() {
@@ -173,6 +209,6 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
       sonrakiSimsek = performance.now() + 2500; masaAnahtar = '';
       if (!raf) raf = requestAnimationFrame(dongu);
     },
-    kapat() { birak(); cancelAnimationFrame(raf); raf = 0; simsek = 0; }
+    kapat() { birak(); clearTimeout(muhurSesZaman); cancelAnimationFrame(raf); raf = 0; simsek = 0; }
   };
 }

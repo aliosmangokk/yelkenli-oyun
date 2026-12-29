@@ -7,7 +7,9 @@ import { aileBul, aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_IT
 import { RUH_FILO_AILE, RUH_BOSS_REF } from '../../shared/npc/index.js';
 import { filoAdalariTemizle, FILO_ADALARI } from '../../shared/haritaCanlilik.js';
 import { kanunsuzOdulAltin } from '../../shared/faz2Ekonomi.js';
-import { ticariItibarBilgi } from '../../shared/ticaret.js';
+import { ticariItibarBilgi, DENIZ_ADI } from '../../shared/ticaret.js';
+import { kanDavasiOzetHesapla, kanDavasiSebepEtiket } from '../../shared/kanDavasi.js';
+import { rutbeBul, rutbeMadalyonSvg } from '../../shared/rutbe.js';
 import { filoArma } from './filoArma.js';
 import { paraMetinHTML } from './paraIkon.js';
 import cellatSancagiImg from './assets/yelkenler/cellat_sancagi.webp';
@@ -94,9 +96,9 @@ export function kralKatiliLoncaKur({
   ses
 }) {
   let loncaAcik = false;
-  let loncaSekme = 'pazar'; // 'pazar' | 'araniyor'
+  let loncaSekme = 'pazar'; // 'pazar' | 'kan_davasi' | 'araniyor' | 'sikke'
   let tabloAcik = false;
-  let tabloSekme = 'xp'; // 'xp' | 'sikke' | 'filo' | 'itibar'
+  let tabloSekme = 'xp'; // 'xp' | 'sikke' | 'ticaret' | 'filo' | 'itibar'
 
   // Modüler dünya-içi iskele işareti (LONCA_KONUMLAR[haritaId] tanımlandığında otomatik görünür)
   const katman = document.getElementById('isim-katman') || document.body;
@@ -161,8 +163,10 @@ export function kralKatiliLoncaKur({
         const mesafe = (konumVar && oyuncu) ? Math.round(Math.hypot(ux - oyuncu.x, uz - oyuncu.z)) : null;
         sonuc.push({
           id: p.id,
+          uyeNo: p.uyeNo || '',
           ad: p.ad || 'Kaptan',
           seviye: p.seviye || 1,
+          rutbeSv: p.rutbeSv || p.seviye || 1,
           filoKisaltma: p.filoKisaltma || '',
           seri,
           skor,
@@ -311,6 +315,7 @@ export function kralKatiliLoncaKur({
               ${tehlike}
             </div>
             <div class="kkl-ar-kimlik">
+              <span class="kkl-mini-rutbe" title="${escHtml(rutbeBul(a.rutbeSv || a.seviye).ad)}">${rutbeMadalyonSvg(a.rutbeSv || a.seviye)}</span>
               <b>${escHtml(a.ad)}</b>
               ${a.filoKisaltma ? `<span class="kkl-ar-filo">[${escHtml(a.filoKisaltma)}]</span>` : ''}
               <small>Sv.${a.seviye}${a.benim ? ' · Sen' : ''}</small>
@@ -333,13 +338,149 @@ export function kralKatiliLoncaKur({
         </div>`}
       </div>`;
 
+    // 1. Sekme: Kan Davası (seni daha önce batıran oyuncular, skor istatistiği ve öç takibi)
+    const kdVeri = v.kanDavasi || { toplamAlinanOc: 0, toplamBatirilma: 0, kayitlar: [] };
+    const kdOzet = kanDavasiOzetHesapla(kdVeri);
+    const kdKayitlar = Array.isArray(kdVeri.kayitlar) ? kdVeri.kayitlar : [];
+    const ag = agAl?.();
+    const uzaklar = uzakOyuncularAl?.();
+    const oyuncu = oyuncuAl?.();
+    const benimId = ag?.id || 'yerel';
+
+    const kanDavasiHtml = `
+      <div class="kkl-sicil-serit kkl-ar-serit">
+        <div class="kkl-sicil-kutu"><span>Açık Kan Borcu</span><b style="color:${kdOzet.acikKanDavasi > 0 ? '#ff7666' : '#72dba8'}">${sayi(kdOzet.acikKanDavasi)}</b></div>
+        <div class="kkl-sicil-kutu"><span>Alınan Toplam Öç</span><b style="color:#ffd878">${sayi(kdOzet.alinanOc)}</b></div>
+        <div class="kkl-sicil-kutu"><span>Batırılma</span><b>${sayi(kdOzet.toplamBatirilma)}</b></div>
+        <div class="kkl-sicil-kutu"><span>Ezeli Rakip</span><b>${escHtml(kdOzet.ezeliRakip)}</b></div>
+      </div>
+
+      <div class="kkl-ar-bilgi kkl-kd-bilgi">
+        <b>🩸 Kan Davası Defteri · Kişisel Öç İstatistikleri</b>
+        <span>Seni açık denizde, kervan yolunda veya ada kuşatmasında batıran her kaptan buraya kazınır. Açık kan borcu olan rakip görüş alanına girdiğinde gemisinin üstünde <b>🩸 ÖÇ</b> nişanı yanar; batırdığında onur ödülü ve öç çentiği kazanırsın!</span>
+      </div>
+
+      <div class="kkl-aranan-grid">
+        ${kdKayitlar.length ? kdKayitlar.map(k => {
+          let canliProfil = null;
+          if (ag?.bagli && Array.isArray(ag.profiller)) {
+            canliProfil = ag.profiller.find(p => p.id !== benimId && ((k.uyeNo && p.uyeNo && p.uyeNo === k.uyeNo) || p.ad.toLocaleLowerCase('tr-TR') === k.ad.toLocaleLowerCase('tr-TR'))) || null;
+          }
+          const u = canliProfil ? uzaklar?.get?.(canliProfil.id) : null;
+          const ux = u ? (u.s ? u.s.x : u.x) : null;
+          const uz = u ? (u.s ? u.s.z : u.z) : null;
+          const konumVar = Number.isFinite(ux) && Number.isFinite(uz) && (u?.aoiAktif !== false);
+          const mesafe = (konumVar && oyuncu) ? Math.round(Math.hypot(ux - oyuncu.x, uz - oyuncu.z)) : null;
+          const gosterSv = canliProfil?.seviye || k.seviye || 1;
+          const gosterRutbe = canliProfil?.rutbeSv || k.rutbeSv || gosterSv;
+          const gosterFilo = canliProfil?.filoKisaltma ?? k.filoKisaltma ?? '';
+          const haritaAd = DENIZ_ADI[k.sonHarita] || (k.sonHarita === 'ruh' ? 'Ruh Koyu' : 'Açık Deniz');
+
+          return `<div class="kkl-aranan-kart kkl-kd-kart${k.ocBekliyor ? ' yuksek oc-acik' : ' oc-kapali'}">
+            <div class="kkl-ar-ust">
+              <span class="kkl-ar-damga">${k.ocBekliyor ? '🩸 ÖÇ BEKLİYOR' : '✓ ÖÇ ALINDI'}</span>
+              <span class="kkl-ar-etiket ${k.ocBekliyor ? 'kanunsuz' : 'avci'}">Sen ${sayi(k.benBatirdim)} – ${sayi(k.beniBatirdi)} O</span>
+            </div>
+            <div class="kkl-ar-kimlik">
+              <span class="kkl-mini-rutbe" title="${escHtml(rutbeBul(gosterRutbe).ad)}">${rutbeMadalyonSvg(gosterRutbe)}</span>
+              <b>${escHtml(canliProfil?.ad || k.ad)}</b>
+              ${gosterFilo ? `<span class="kkl-ar-filo">[${escHtml(gosterFilo)}]</span>` : ''}
+              <small>Sv.${gosterSv}</small>
+            </div>
+            <div class="kkl-ar-odul">
+              <div><span>Son Çatışma</span><b>${escHtml(kanDavasiSebepEtiket(k.sonSebep))}</b></div>
+              <div><span>Son Görülen Deniz</span><b>${escHtml(haritaAd)}</b></div>
+            </div>
+            <div class="kkl-ar-alt">
+              ${konumVar && onArananRota
+                ? `<button type="button" class="kkl-btn kkl-ar-rota" data-kkl-rota-x="${Math.round(ux)}" data-kkl-rota-z="${Math.round(uz)}" data-kkl-rota-ad="${escHtml(canliProfil?.ad || k.ad)}">🩸 Öç Avla (${mesafe}m)</button>`
+                : canliProfil
+                  ? '<span class="fp-rozet-ben">⚓ Bu Denizde Seyrediyor</span>'
+                  : '<span class="fp-rozet-pasif">Açık Denizde / Diğer Harita</span>'}
+            </div>
+          </div>`;
+        }).join('') : `<div class="kkl-ar-bos">
+          <b>Kan Davası defterin şu an tertemiz kaptan.</b>
+          <span>Seni batıran veya kervanına saldıran her oyuncu istatistikleriyle birlikte burada tutulur; denizde karşılaştığında üstünde <b>🩸 ÖÇ</b> nişanı parlar.</span>
+        </div>`}
+      </div>`;
+
+    // 3. Sekme: Kral Katili Sikkesi Sıralaması
+    let sikkeListe = [];
+    if (ag?.bagli && Array.isArray(ag.profiller) && ag.profiller.length) {
+      const liderId = pvpLiderIdAl?.() || '';
+      sikkeListe = ag.profiller.map(p => ({
+        id: p.id,
+        ad: p.ad || 'Kaptan',
+        seviye: p.seviye || 1,
+        rutbeSv: p.rutbeSv || p.seviye || 1,
+        filoKisaltma: p.filoKisaltma || '',
+        pvpSeri: p.pvpSeri || 0,
+        pvpSkor: p.pvpSkor || 0,
+        sikke: p.id === benimId ? (v.kralKatiliSikke || 0) : (p.kralKatiliSikke || p.kralKatiliPuan || 0),
+        kralKatiliPuan: p.kralKatiliPuan || 0,
+        benim: p.id === benimId,
+        lider: !!(liderId && p.id === liderId && (p.pvpSeri || 0) >= 1)
+      }));
+    } else {
+      sikkeListe = [{
+        id: 'yerel',
+        ad: v.ad || 'Kaptan',
+        seviye: v.seviye || 1,
+        rutbeSv: profil.rutbeBilgiAl?.()?.sv || v.seviye || 1,
+        filoKisaltma: v.filoKopya?.kisaltma || '',
+        pvpSeri: benimSeri,
+        pvpSkor: v.pvpBatirilan || 0,
+        sikke: v.kralKatiliSikke || 0,
+        kralKatiliPuan: v.kralKatiliPuan || 0,
+        benim: true,
+        lider: benimSeri >= 1
+      }];
+    }
+    let tepeKatilPuan = 0;
+    for (const o of sikkeListe) if (o.kralKatiliPuan > tepeKatilPuan) tepeKatilPuan = o.kralKatiliPuan;
+    const sikkeSirali = [...sikkeListe].sort((a, b) => (b.sikke - a.sikke) || (b.kralKatiliPuan - a.kralKatiliPuan) || (b.pvpSkor - a.pvpSkor));
+    const sikkeSiralamaHtml = `
+      <div class="kkl-sicil-serit kkl-ar-serit">
+        <div class="kkl-sicil-kutu"><span>Kral Katili Sikkesi</span><b>${sayi(v.kralKatiliSikke || 0)}</b></div>
+        <div class="kkl-sicil-kutu"><span>PvP Batırma</span><b>${sayi(v.pvpBatirilan || 0)}</b></div>
+        <div class="kkl-sicil-kutu"><span>En İyi Seri</span><b>×${sayi(v.enIyiPvpSeri || 0)}</b></div>
+        <div class="kkl-sicil-kutu"><span>Kral Katili Puanı</span><b>+${sayi(v.kralKatiliPuan || 0)}</b></div>
+      </div>
+      <div class="kkl-tablo-sarma">
+        <table class="kkl-tablo">
+          <thead><tr><th>#</th><th>Kaptan</th><th>Aktif Seri</th><th>PvP Batırma</th><th class="sag">Kral Katili Sikkesi</th></tr></thead>
+          <tbody>
+            ${sikkeSirali.map((o, idx) => {
+              const basKatil = tepeKatilPuan >= 3 && o.kralKatiliPuan === tepeKatilPuan;
+              return `<tr class="${o.benim ? 'benim' : ''}">
+                <td>${idx + 1}</td>
+                <td><span class="kkl-isim-hucre"><span class="kkl-mini-rutbe">${rutbeMadalyonSvg(o.rutbeSv)}</span><b>${escHtml(o.ad)}</b>${o.filoKisaltma ? `<i class="kkl-sv">[${escHtml(o.filoKisaltma)}]</i>` : ''}<i class="kkl-sv">Sv.${o.seviye}</i>${o.lider ? `<span class="kkl-etiket lider">☠ ×${o.pvpSeri} Lider</span>` : ''}${basKatil ? `<span class="kkl-etiket katil">🗡️ Baş Katil</span>` : ''}${o.benim ? '<span class="kkl-etiket katil">Sen</span>' : ''}</span></td>
+                <td>${o.pvpSeri >= 1 ? `×${sayi(o.pvpSeri)}` : '—'}</td>
+                <td>${sayi(o.pvpSkor)}</td>
+                <td class="sag vurgu">${sayi(o.sikke)} Sikke</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    const gosterilenSekme = yalnizArananlar && loncaSekme === 'pazar' ? 'kan_davasi' : loncaSekme;
+    const aktifIcerikHtml = gosterilenSekme === 'kan_davasi'
+      ? kanDavasiHtml
+      : gosterilenSekme === 'araniyor'
+        ? araniyorHtml
+        : gosterilenSekme === 'sikke'
+          ? sikkeSiralamaHtml
+          : pazarHtml;
+
     loncaPencere.innerHTML = `
       <div class="kkl-ust kkl-lonca-ust">
         <div class="kkl-lonca-kimlik">
           <span class="kkl-portre-halka"><img src="/liman-portre/kral_katili.webp" alt="Kral Katili" draggable="false"></span>
           <div>
-            <div class="kkl-baslik">Kral Katili Loncası</div>
-            <p class="kkl-hikaye">"Bu sularda kral yok kaptan; yalnızca henüz batırılmamış olanlar var."</p>
+            <div class="kkl-baslik">${yalnizArananlar ? 'Kan Davası &amp; Aranıyor Panosu' : 'Kral Katili Loncası'}</div>
+            <p class="kkl-hikaye">${yalnizArananlar ? '"Kan borcu unutulmaz kaptan; deniz her hesabı günü gelince tahsil eder."' : '"Bu sularda kral yok kaptan; yalnızca henüz batırılmamış olanlar var."'}</p>
           </div>
         </div>
         <div class="kkl-ust-sag">
@@ -347,11 +488,13 @@ export function kralKatiliLoncaKur({
           <button type="button" class="kkl-kapat" data-kkl-kapat="lonca" aria-label="Kapat">✕</button>
         </div>
       </div>
-      <div class="fp-sekmeler kkl-sekmeler"${yalnizArananlar ? ' hidden style="display:none"' : ''}>
-        <button type="button" class="fp-tab${loncaSekme === 'pazar' ? ' aktif' : ''}" data-kkl-sekme="pazar">🗡️ Karaborsa Pazarı</button>
-        <button type="button" class="fp-tab${loncaSekme === 'araniyor' ? ' aktif' : ''}" data-kkl-sekme="araniyor">☠ Aranıyor! (${arananlar.length})</button>
+      <div class="fp-sekmeler kkl-sekmeler">
+        ${yalnizArananlar ? '' : `<button type="button" class="fp-tab${gosterilenSekme === 'pazar' ? ' aktif' : ''}" data-kkl-sekme="pazar"><span class="kkl-tab-ikon">🗡️</span><span>Karaborsa Pazarı</span></button>`}
+        <button type="button" class="fp-tab${gosterilenSekme === 'kan_davasi' ? ' aktif' : ''}" data-kkl-sekme="kan_davasi"><span class="kkl-tab-ikon">🩸</span><span>Kan Davası</span>${kdOzet.acikKanDavasi > 0 ? `<span class="kkl-tab-sayi">${kdOzet.acikKanDavasi}</span>` : ''}</button>
+        <button type="button" class="fp-tab${gosterilenSekme === 'araniyor' ? ' aktif' : ''}" data-kkl-sekme="araniyor"><span class="kkl-tab-ikon">☠</span><span>Aranıyor!</span><span class="kkl-tab-sayi">${arananlar.length}</span></button>
+        <button type="button" class="fp-tab${gosterilenSekme === 'sikke' ? ' aktif' : ''}" data-kkl-sekme="sikke"><span class="kkl-tab-ikon">🪙</span><span>Kral Katili Sıralaması</span></button>
       </div>
-      ${yalnizArananlar || loncaSekme === 'araniyor' ? araniyorHtml : pazarHtml}
+      ${aktifIcerikHtml}
     `;
 
     loncaPencere.querySelector('[data-kkl-kapat="lonca"]')?.addEventListener('click', () => loncaAcKapa(false));
@@ -722,14 +865,16 @@ export function kralKatiliLoncaKur({
     tabloPencere.querySelector('[data-kkl-kapat="tablo"]')?.addEventListener('click', () => tabloAcKapa(false));
   }
 
-  let yalnizArananlar = false; // üst menüden açılınca yalnız pano: karaborsa iskelede kalır
-  function loncaAcKapa(zorla, yalniz = false) {
+  let yalnizArananlar = false; // üst menüden açılınca 3 sekmeli pano (1. Kan Davası · 2. Aranıyor · 3. Kral Katili); karaborsa iskelede kalır
+  function loncaAcKapa(zorla, yalniz = false, baslangicSekme = '') {
     const hedef = typeof zorla === 'boolean' ? zorla : !loncaAcik;
     if (hedef) {
       tabloAcik = false;
       tabloArka.classList.remove('acik');
       yalnizArananlar = yalniz;
-      if (!yalniz && loncaSekme !== 'araniyor') loncaSekme = 'pazar';
+      if (baslangicSekme) loncaSekme = baslangicSekme;
+      else if (yalniz) loncaSekme = 'kan_davasi';
+      else loncaSekme = 'pazar';
       digerPanelleriKapat?.();
     }
     loncaAcik = hedef;
@@ -798,7 +943,7 @@ export function kralKatiliLoncaKur({
     get loncaAcik() { return loncaAcik; },
     get tabloAcik() { return tabloAcik; },
     loncaAcKapa,
-    arananlarAc: () => loncaAcKapa(true, true),
+    arananlarAc: (sekme = 'kan_davasi') => loncaAcKapa(true, true, sekme),
     tabloAcKapa,
     kapat: kapatHepsi,
     yenile: () => { if (loncaAcik) loncaCiz(); if (tabloAcik) tabloCiz(); },

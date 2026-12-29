@@ -120,7 +120,8 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'client/index.html'),
         onizleme: resolve(__dirname, 'client/onizleme.html'),
-        elitAtolye: resolve(__dirname, 'client/elit-atolye.html')
+        elitAtolye: resolve(__dirname, 'client/elit-atolye.html'),
+        rutbeOnizleme: resolve(__dirname, 'client/rutbe-onizleme.html')
       }
     }
   }

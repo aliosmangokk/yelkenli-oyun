@@ -30,7 +30,16 @@ function kaptanProfilCikar(k, id) {
     filoKisaltma: k.filoKisaltma || '',
     filoRenk: k.filoRenk || '',
     kanunsuz: !!k.kanunsuz,
-    limanSavasta: !!k.limanSavasta
+    limanSavasta: !!k.limanSavasta,
+    kargoDolu: k.kargoDolu || 0,
+    ticariItibar: k.ticariItibar || 0,
+    ticaretSefer: k.ticaretSefer || 0,
+    uyeNo: k.uyeNo || '',
+    rutbeSv: k.rutbeSv || k.seviye || 1,
+    muhafizAcik: k.muhafizAcik !== false,
+    muhafizPay: typeof k.muhafizPay === 'number' ? k.muhafizPay : 5,
+    kurtarilanKervan: k.kurtarilanKervan || 0,
+    refakatTuccarNo: k.refakatTuccarNo || ''
   };
 }
 
@@ -95,6 +104,14 @@ export function agKur({
   canliGuncelleGeldi,
   kuzeyOlayGeldi,
   kuzeyDurumGeldi,
+  rutbeGosterGeldi,
+  kervanMuhafizDavetGeldi,
+  kervanMuhafizCevapGeldi,
+  kervanMuhafizBasladiGeldi,
+  kervanMuhafizDurumGeldi,
+  kervanMuhafizOdulGeldi,
+  kervanMuhafizKayipGeldi,
+  kervanMuhafizIadeGeldi,
   baglantiOncesiTemizle,
   durumDegisti
 }) {
@@ -351,6 +368,14 @@ export function agKur({
       r.onMessage('nam_duyuru', m => { if (gecerliMi()) namDuyuruGeldi?.(m); });
       r.onMessage('canli_guncelle', m => { if (gecerliMi()) canliGuncelleGeldi?.(m); });
       r.onMessage('kuzey_olay', m => { if (gecerliMi()) kuzeyOlayGeldi?.(m); });
+      r.onMessage('rutbe_goster', m => { if (gecerliMi()) rutbeGosterGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_davet', m => { if (gecerliMi()) kervanMuhafizDavetGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_cevap', m => { if (gecerliMi()) kervanMuhafizCevapGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_basladi', m => { if (gecerliMi()) kervanMuhafizBasladiGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_durum', m => { if (gecerliMi()) kervanMuhafizDurumGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_odul', m => { if (gecerliMi()) kervanMuhafizOdulGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_kayip', m => { if (gecerliMi()) kervanMuhafizKayipGeldi?.(m); });
+      r.onMessage('kervan_muhafiz_iade', m => { if (gecerliMi()) kervanMuhafizIadeGeldi?.(m); });
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste
       r.send('aoi_hazir', {});
@@ -455,6 +480,15 @@ export function agKur({
     filoIsaretYolla: tip => gonder('filo_isaret', { tip }),
     filoSeferOdulAlYolla: ayakId => gonder('filo_sefer_odul_al', { ayakId }),
     sohbetYolla: metin => gonder('sohbet', { metin }),
-    geriBildirimYolla: metin => gonder('geri_bildirim', { metin })
+    geriBildirimYolla: metin => gonder('geri_bildirim', { metin }),
+    rutbeGosterYolla: rutbeSv => gonder('rutbe_goster', { rutbeSv }),
+    filoAdaHaracYolla: (filoId, miktar, haritaId) => gonder('filo_ada_harac', { filoId, miktar, haritaId }),
+    kervanMuhafizDavetYolla: veri => gonder('kervan_muhafiz_davet', veri),
+    kervanMuhafizDavetIptalYolla: hedefId => gonder('kervan_muhafiz_davet_iptal', { hedefId }),
+    kervanMuhafizCevapYolla: (tuccarId, kabul) => gonder('kervan_muhafiz_cevap', { tuccarId, kabul: !!kabul }),
+    kervanSozlesmeBaslatYolla: veri => gonder('kervan_sozlesme_baslat', veri),
+    kervanTeslimYolla: veri => gonder('kervan_teslim_bildir', veri),
+    kervanIptalYolla: veri => gonder('kervan_iptal_bildir', veri),
+    kervanBattiYolla: veri => gonder('kervan_batti_bildir', veri)
   };
 }

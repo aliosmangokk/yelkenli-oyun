@@ -9,10 +9,11 @@ import { ruhKristalIkonHTML } from './paraIkon.js';
 const PUSULA_YILDIZ_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" class="sk-yildiz-svg"><path d="M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4L12 1z" fill="currentColor"/><path d="M5 4l5 5M19 4l-5 5M5 18l5-5M19 18l-5-5" stroke="#fff3c8" stroke-width="1.2"/></svg>`;
 
 // [K] Batık İmparatorluk — Ruh Kristali Yetenek Ağacı (4 Doktrin · 60 Kademe · Tam 35.000 Ruh Kristali)
-export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, onKaptanAc = null }) {
+export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, onKaptanAc = null, onSeyirAc = null }) {
   const modal = document.getElementById('skill-panel');
   const kapatBtn = document.getElementById('sk-kapat');
   const kaptanTabBtn = document.getElementById('sk-tab-kaptan');
+  const seyirTabBtn = document.getElementById('sk-tab-seyir');
   const kpSayacEl = document.getElementById('sk-kp-sayac');
   const muhurEl = document.getElementById('sk-muhur-bilgi');
   const respecBtn = document.getElementById('sk-respec');
@@ -352,6 +353,10 @@ export function skillerKur({ profil, limandaMi, bildir, sesTik, skillerDegisti, 
   kaptanTabBtn?.addEventListener('click', () => {
     acKapa(false);
     onKaptanAc?.();
+  });
+  seyirTabBtn?.addEventListener('click', () => {
+    acKapa(false);
+    onSeyirAc?.();
   });
 
   function acKapa(zorla) {
