@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rütbe 10–15 İşlemeli Gemi Altı Halkası (30m) · Önizleme</title>
+<style>
+  :root { --v1-serif: Georgia, "Times New Roman", serif; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 14%, #18101a 0%, #090d14 60%, #04060a 100%);
+    color: #f3e6cb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 18px 22px 36px;
+  }
+  .ust-bar {
+    max-width: 1340px;
+    margin: 0 auto 14px;
+    padding: 14px 18px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(36, 14, 16, .95), rgba(11, 8, 10, .98));
+    border: 1.5px solid #b8333a;
+    box-shadow: 0 10px 28px rgba(0,0,0,.72);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ust-bar h1 { margin: 0; font: 700 18px/1.2 var(--v1-serif); color: #ffdcd2; }
+  .ust-bar small { display: block; margin-top: 4px; color: #c4b8be; font-size: 12px; }
+  .aksiyonlar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    cursor: pointer;
+    padding: 8px 13px;
+    border-radius: 6px;
+    border: 1.5px solid #8f6b47;
+    background: linear-gradient(180deg, #21161d, #0d090d);
+    color: #f6e0b8;
+    font: 700 12.5px/1 -apple-system, sans-serif;
+    transition: transform .12s, border-color .14s, box-shadow .14s;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: #ff7c84; }
+  .btn.aktif {
+    border-color: #ff3a4a;
+    background: linear-gradient(180deg, #64111a, #24060a);
+    color: #fff0ec;
+    box-shadow: 0 0 14px rgba(255, 36, 56, .4);
+  }
+  .secenek-serit {
+    max-width: 1340px;
+    margin: 0 auto 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(14, 17, 24, .88);
+    border: 1px solid rgba(255, 255, 255, .1);
+  }
+  .secenek-serit .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .secenek-serit span.etiket { font-size: 12px; color: #a7b8c6; margin-right: 4px; font-weight: 600; }
+  .izgara {
+    max-width: 1340px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .izgara { grid-template-columns: 1fr; } }
+  .kart {
+    position: relative;
+    height: 360px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 56, 72, .45);
+    background: radial-gradient(circle at 50% 54%, #1a738a 0%, #0b485e 52%, #062535 100%);
+    box-shadow: 0 14px 32px rgba(0,0,0,.72);
+    cursor: pointer;
+    user-select: none;
+  }
+  .kart[data-kademe="kara"] {
+    border-color: #5b4c62;
+    box-shadow: 0 14px 34px rgba(0,0,0,.9), inset 0 0 36px rgba(4, 2, 8, .45);
+  }
+  .kart canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .kart-ust {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .kart-ust b {
+    font: 700 13.5px/1.2 var(--v1-serif);
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(6, 10, 16, .8);
+    border: 1px solid rgba(255, 70, 84, .45);
+    color: #ffe3d8;
+  }
+  .kart-ust span {
+    font: 700 11.5px/1.2 -apple-system, sans-serif;
+    padding: 4px 9px;
+    border-radius: 5px;
+    background: rgba(6, 10, 16, .74);
+    color: #cde8f4;
+    font-variant-numeric: tabular-nums;
+  }
+  .kart-alt {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: #d0e5ef;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .kart-alt em {
+    font-style: normal;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(5, 10, 16, .72);
+  }
+  .plaka-mini {
+    position: absolute;
+    left: 50%;
+    top: 26%;
+    transform: translate(-50%, -100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .plaka-mini .ad {
+    margin-left: 14px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(6, 10, 14, .82);
+    font: 700 10.5px/1.2 -apple-system, sans-serif;
+    color: #fff2d6;
+    margin-bottom: 2px;
+  }
+  .plaka-mini .satir { display: flex; align-items: center; }
+  .plaka-mini .mad {
+    width: 28px; height: 28px; border-radius: 50%; margin-right: -8px; z-index: 2;
+    border: 2px solid #ff2d42; outline: 1.5px solid #040103;
+    background: #140508;
+    box-shadow: 0 0 12px rgba(255, 28, 46, .8);
+  }
+  .plaka-mini .mad.kara {
+    width: 30px; height: 30px; margin-right: -9px;
+    border-color: #2c2432; background: #040206;
+    box-shadow: 0 0 14px #000, 0 0 14px rgba(235, 18, 40, .9);
+  }
+  .plaka-mini .mad svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .plaka-mini .bar {
+    width: 136px; height: 13px; border-radius: 3px; border: 1.5px solid #c59b57;
+    background: linear-gradient(180deg, #74f2a8, #249e5c);
+    display: flex; align-items: center; justify-content: center;
+    font: 700 9.5px/1 -apple-system, sans-serif; color: #fff; text-shadow: 0 1px 2px #000;
+    padding-left: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="ust-bar">
+    <div>
+      <h1>⚓ Rütbe 10 → 15 İşlemeli Gemi Altı Halkası (23.5m → 30m) · Canlı Deniz Önizlemesi</h1>
+      <small>Abis'in Laneti oyma filigran diliyle 10–15. rütbeler arası büyüyen gemi altı mührü (üst sınır <b>30m</b>). Ortadaki kesik yeşil çember eski <b>22m standart halkayı</b>, işlemeli çember yeni <b>23.5m–30m rütbe halkasını</b> gösterir.</small>
+    </div>
+    <div class="aksiyonlar">
+      <button type="button" class="btn aktif" data-stil="abis">A · Abis Filigran (Önerilen)</button>
+      <button type="button" class="btn" data-stil="cift">B · Çift Ters Dönen Pusula</button>
+      <button type="button" class="btn" data-stil="sade">C · İnce Keskin Mühür</button>
+    </div>
+  </div>
+
+  <div class="secenek-serit">
+    <div class="grup">
+      <span class="etiket">Kıyaslama Seti:</span>
+      <button type="button" class="btn aktif" data-set="4lu">10 · 12 · 14 · 15 (4 Kademe)</button>
+      <button type="button" class="btn" data-set="kizil">10 · 11 · 12 · 13 (Geçiş)</button>
+      <button type="button" class="btn" data-set="kara">12 · 13 · 14 · 15 (Kırmızı → Siyah)</button>
+    </div>
+    <div class="grup">
+      <label style="font-size:12px;color:#cde4f0;display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="chk-ref" checked /> 22m Eski Halka Referansını Göster
+      </label>
+    </div>
+  </div>
+
+  <div class="izgara" id="izgara"></div>
+
+  <script type="module" src="/src/rutbeHalkaOnizleme.js"></script>
+</body>
+</html>

@@ -121,7 +121,8 @@ export default defineConfig({
         main: resolve(__dirname, 'client/index.html'),
         onizleme: resolve(__dirname, 'client/onizleme.html'),
         elitAtolye: resolve(__dirname, 'client/elit-atolye.html'),
-        rutbeOnizleme: resolve(__dirname, 'client/rutbe-onizleme.html')
+        rutbeOnizleme: resolve(__dirname, 'client/rutbe-onizleme.html'),
+        rutbeHalkaOnizleme: resolve(__dirname, 'client/rutbe-halka-onizleme.html')
       }
     }
   }

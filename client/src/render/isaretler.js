@@ -3,10 +3,116 @@ import { AYAR, dalga } from '../../../shared/sim.js';
 import { grafikAyarAl } from './grafikProfil.js';
 import { rotaCizgisiKur } from './rotaCizgisi.js';
 
-// Zemindeki işaretler: gemi halkaları, S2 Kızıl Korsan Kıskacı, seyir rotası, nişan yayı, menzil çemberi.
+// Zemindeki işaretler: gemi halkaları, Rütbe 10–15 işlemeli Abis filigran halkası (≤30m), S2 Kızıl Korsan Kıskacı, seyir rotası, nişan yayı, menzil çemberi.
 // Tümü tek seferlik önbellekli Zero-GC geometri ve paylaşımlı shader/materyal kullanır (120+ FPS).
 const halkaG = new THREE.RingGeometry(10.2, 10.9, 72);
 const dolguG = new THREE.CircleGeometry(10.2, 72);
+const rutbeDuzlemG = new THREE.PlaneGeometry(1, 1);
+const RUTBE_HALKA_AYAR = {
+  10: { cap: 23.5, kemer: 8,  uc: 4,  ana: '#ff3444', ikincil: '#ff9676', karaTaban: 0.0,  hiz: 0.15 },
+  11: { cap: 24.8, kemer: 12, uc: 8,  ana: '#ff2438', ikincil: '#ff806a', karaTaban: 0.0,  hiz: 0.18 },
+  12: { cap: 26.1, kemer: 16, uc: 8,  ana: '#f51428', ikincil: '#ff6668', karaTaban: 0.0,  hiz: 0.20 },
+  13: { cap: 27.4, kemer: 16, uc: 8,  ana: '#e0182e', ikincil: '#ff5264', karaTaban: 0.54, hiz: 0.22 },
+  14: { cap: 28.7, kemer: 16, uc: 12, ana: '#ff2036', ikincil: '#e8dae2', karaTaban: 0.76, hiz: 0.25 },
+  15: { cap: 30.0, kemer: 16, uc: 16, ana: '#ff1c34', ikincil: '#fff0ea', karaTaban: 0.92, hiz: 0.28 }
+};
+const _rutbeHalkaMat = new Map();
+function rutbeHalkaMatAl(sv) {
+  const k = Math.max(10, Math.min(15, Math.floor(Number(sv) || 10)));
+  const hazir = _rutbeHalkaMat.get(k);
+  if (hazir) return hazir;
+  const cfg = RUTBE_HALKA_AYAR[k];
+  // 512x512 tek seferlik tembel doku: R10-15 yoksa 0 bayt VRAM, aynı rütbedeki tüm gemiler tek dokuyu & materyali paylaşır
+  const SZ = 512, c = document.createElement('canvas');
+  c.width = c.height = SZ;
+  const g = c.getContext('2d'), cx = SZ / 2, cy = SZ / 2;
+  g.clearRect(0, 0, SZ, SZ);
+  g.scale(0.5, 0.5); // 1024 koordinat uzayı → 512 pikselle 4× daha az bellek, aynı keskin oyma
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  const daire = (r, w, renk, a = 1, kesik = null) => {
+    g.save();
+    g.strokeStyle = renk; g.globalAlpha = a; g.lineWidth = w;
+    if (kesik) g.setLineDash(kesik);
+    g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  };
+
+  if (cfg.karaTaban > 0) {
+    const gr = g.createRadialGradient(512, 512, 290, 512, 512, 500);
+    gr.addColorStop(0.0, 'rgba(2, 1, 5, 0)');
+    gr.addColorStop(0.35, `rgba(4, 2, 7, ${(cfg.karaTaban * 0.72).toFixed(2)})`);
+    gr.addColorStop(0.76, `rgba(3, 1, 6, ${(cfg.karaTaban * 0.88).toFixed(2)})`);
+    gr.addColorStop(0.92, `rgba(45, 5, 12, ${(cfg.karaTaban * 0.42).toFixed(2)})`);
+    gr.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(512, 512, 500, 0, Math.PI * 2); g.fill();
+  }
+
+  daire(468, k >= 13 ? 7 : 5, k >= 14 ? '#08050b' : cfg.ana, 0.95);
+  daire(468, 3.2, cfg.ana, 0.96);
+  daire(448, 2.4, cfg.ikincil, 0.72);
+  daire(404, 3.4, cfg.ana, 0.88);
+  daire(376, 1.8, cfg.ikincil, 0.56);
+  daire(426, 2.2, cfg.ikincil, 0.6, [4, 14]);
+
+  for (let i = 0; i < cfg.kemer; i++) {
+    const a = (i / cfg.kemer) * Math.PI * 2;
+    g.save();
+    g.translate(512, 512); g.rotate(a);
+    g.strokeStyle = i % 2 === 0 ? cfg.ana : cfg.ikincil;
+    g.fillStyle = cfg.ikincil;
+    g.lineWidth = k >= 14 ? 3.2 : 2.6;
+    g.globalAlpha = 0.9;
+    g.beginPath();
+    g.moveTo(0, -404);
+    g.quadraticCurveTo(32, -430, 46, -448);
+    g.quadraticCurveTo(22, -462, 0, -446);
+    g.quadraticCurveTo(-22, -462, -46, -448);
+    g.quadraticCurveTo(-32, -430, 0, -404);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(0, -396); g.lineTo(6.5, -389); g.lineTo(0, -382); g.lineTo(-6.5, -389); g.closePath();
+    g.fill();
+    g.restore();
+  }
+
+  for (let i = 0; i < cfg.uc; i++) {
+    const ana = i % 2 === 0;
+    const a = (i / cfg.uc) * Math.PI * 2;
+    g.save();
+    g.translate(512, 512); g.rotate(a);
+    g.strokeStyle = ana ? cfg.ikincil : cfg.ana;
+    g.fillStyle = ana ? cfg.ana : cfg.ikincil;
+    g.globalAlpha = ana ? 0.98 : 0.78;
+    g.lineWidth = ana ? 3.4 : 2.1;
+    g.beginPath();
+    g.moveTo(0, ana ? -504 : -486);
+    g.lineTo(ana ? 15 : 9, -464);
+    g.lineTo(0, -450);
+    g.lineTo(ana ? -15 : -9, -464);
+    g.closePath();
+    if (k >= 13 && ana) { g.save(); g.fillStyle = '#07040a'; g.fill(); g.restore(); }
+    g.stroke();
+    if (ana) { g.beginPath(); g.arc(0, -470, 4.8, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  tex.generateMipmaps = true;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity: k >= 13 ? 0.94 : 0.86,
+    blending: k >= 13 ? THREE.NormalBlending : THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  _rutbeHalkaMat.set(k, mat);
+  return mat;
+}
 const duz = (geo, renk, op) => {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: op, depthWrite: false }));
   m.rotation.x = -Math.PI / 2;
@@ -72,7 +178,7 @@ function halkaBatchAl(S) {
   return b;
 }
 
-export function halkaBatchGuncelle(S) {
+export function halkaBatchGuncelle(S, T = 0) {
   const b = _halkaBatches.get(S);
   if (!b) return;
   const instMod = !!grafikAyarAl().instancedHalkaKalkan;
@@ -81,10 +187,18 @@ export function halkaBatchGuncelle(S) {
       b.halkaInst.count = 0; b.halkaInst.visible = false;
       b.dolguInst.count = 0; b.dolguInst.visible = false;
       for (const e of b.kayitlar.values()) {
-        e.r.visible = true;
-        if (e.d) e.d.visible = true;
+        const islemeli = e.rutbeSv >= 10 && !!e.rutbeM;
+        e.r.visible = !islemeli;
+        if (e.d) e.d.visible = !islemeli;
       }
       b.sonInst = false;
+    }
+    for (const e of b.kayitlar.values()) {
+      if (e.rutbeM && e.rutbeSv >= 10 && e.g.visible && e.g.parent) {
+        const inv = 1 / Math.max(0.25, e.g.scale.x || 1);
+        e.rutbeM.scale.setScalar(e.rutbeCap * inv);
+        e.rutbeM.rotation.z = T * e.rutbeHiz;
+      }
     }
     return;
   }
@@ -94,6 +208,13 @@ export function halkaBatchGuncelle(S) {
     if (e.r.visible) e.r.visible = false;
     if (e.d && e.d.visible) e.d.visible = false;
     if (!e.g.visible || !e.g.parent) continue;
+    // Rütbe 10-15 işlemeli Abis filigran halkası: sade halkayı çizmez (0 fazla çizim), kesin ≤30m çapta döner
+    if (e.rutbeM && e.rutbeSv >= 10) {
+      const inv = 1 / Math.max(0.25, e.g.scale.x || 1);
+      e.rutbeM.scale.setScalar(e.rutbeCap * inv);
+      e.rutbeM.rotation.z = T * e.rutbeHiz;
+      continue;
+    }
     if (hSay < HALKA_BATCH_MAX) {
       _hM.compose(e.g.position, _hQuat, e.g.scale);
       b.halkaInst.setMatrixAt(hSay, _hM);
@@ -139,8 +260,52 @@ export function gemiHalkasi(S, renk, dolgu) {
     if (d) d.visible = false;
   }
   S.add(g);
-  halkaBatchAl(S).kayitlar.set(g, { g, r, d, rC: new THREE.Color(renk), rOp: op, dC: dolgu ? new THREE.Color(dolgu) : null });
+  halkaBatchAl(S).kayitlar.set(g, {
+    g, r, d, rC: new THREE.Color(renk), rOp: op, dC: dolgu ? new THREE.Color(dolgu) : null,
+    rutbeSv: 0, rutbeM: null, rutbeCap: 0, rutbeHiz: 0
+  });
   return g;
+}
+
+// Rütbe 10–15 arası gemi altı halkasını 23.5m → 30.0m işlemeli Abis filigran mührüne geçirir (R1-9 için 0 ek yük)
+export function gemiHalkaRutbeAyarla(S, g, rutbeSv = 1) {
+  if (!S || !g) return;
+  const e = _halkaBatches.get(S)?.kayitlar.get(g);
+  if (!e) return;
+  const sv = Math.floor(Number(rutbeSv) || 1);
+  if (sv < 10) {
+    if (e.rutbeSv === 0) return;
+    e.rutbeSv = 0;
+    if (e.rutbeM) e.rutbeM.visible = false;
+    if (!grafikAyarAl().instancedHalkaKalkan) {
+      e.r.visible = true;
+      if (e.d) e.d.visible = true;
+    }
+    return;
+  }
+  const hedefSv = Math.min(15, sv);
+  if (e.rutbeSv === hedefSv && e.rutbeM) return;
+  const cfg = RUTBE_HALKA_AYAR[hedefSv];
+  const mat = rutbeHalkaMatAl(hedefSv);
+  if (!e.rutbeM) {
+    const m = new THREE.Mesh(rutbeDuzlemG, mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.02;
+    m.renderOrder = 2;
+    m.userData.paylasilan = true;
+    g.add(m);
+    e.rutbeM = m;
+  } else {
+    e.rutbeM.material = mat;
+    e.rutbeM.visible = true;
+  }
+  e.rutbeSv = hedefSv;
+  e.rutbeCap = cfg.cap;
+  e.rutbeHiz = cfg.hiz;
+  e.r.visible = false;
+  if (e.d) e.d.visible = false;
+  const inv = 1 / Math.max(0.25, g.scale.x || 1);
+  e.rutbeM.scale.setScalar(cfg.cap * inv);
 }
 
 export function gemiHalkasiSil(S, g) {
@@ -148,7 +313,7 @@ export function gemiHalkasiSil(S, g) {
   _halkaBatches.get(S)?.kayitlar.delete(g);
   S?.remove(g);
   g.traverse(o => {
-    if (o.isMesh && o.material) {
+    if (o.isMesh && o.material && !o.userData?.paylasilan) {
       if (Array.isArray(o.material)) o.material.forEach(m => m?.dispose?.());
       else o.material.dispose?.();
     }
@@ -401,8 +566,8 @@ export function isaretlerKur(S) {
         altMenzil2.visible = false;
       }
     },
-    halkaBatchGuncelle() {
-      halkaBatchGuncelle(S);
+    halkaBatchGuncelle(T = 0) {
+      halkaBatchGuncelle(S, T);
     }
   };
 }

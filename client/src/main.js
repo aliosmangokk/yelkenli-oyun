@@ -68,7 +68,7 @@ import { tutulmaMuzikKur } from './tutulmaMuzik.js';
 import { buzEtkiKur } from './buzEtki.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
-import { isaretlerKur, gemiHalkasi, gemiHalkasiSil } from './render/isaretler.js';
+import { isaretlerKur, gemiHalkasi, gemiHalkasiSil, gemiHalkaRutbeAyarla } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
 import karGulleImg from './assets/hud/kar.webp';
@@ -502,6 +502,7 @@ const profil = profilKur({
   },
   onRutbeDegisti: (sv, terfi) => {
     oyuncuG?.can?.rutbeAyarla?.(sv);
+    gemiHalkaRutbeAyarla(S, oyuncuG?.halka, sv);
     if (terfi) oyuncuG?.can?.rutbeGosterOynat?.(sv);
     if (typeof durumSimdiYolla === 'function') durumSimdiYolla();
   },
@@ -1564,7 +1565,9 @@ function pvpLiderEtiketleriYenile() {
     ? yerelTestPvpSeri
     : (ag?.bagli && pvpLiderId && pvpLiderId === ag.id && benimPvpSeri >= 1 ? benimPvpSeri : 0);
   oyuncuG.can.pvpSeriAyarla?.(kendiGosterilen);
-  oyuncuG.can.rutbeAyarla?.(profil.rutbeBilgiAl?.()?.sv || 1);
+  const kendiRutbeSv = profil.rutbeBilgiAl?.()?.sv || 1;
+  oyuncuG.can.rutbeAyarla?.(kendiRutbeSv);
+  gemiHalkaRutbeAyarla(S, oyuncuG.halka, kendiRutbeSv);
   const aktifRef = ticaretSistemi?.aktifRefakatAl?.();
   oyuncuG.can.muhafizKalkanAyarla?.(!!aktifRef);
   const benimProfil = (ag?.profiller || []).find(p => p.id === ag?.id);
@@ -1574,6 +1577,7 @@ function pvpLiderEtiketleriYenile() {
     u.can.pvpSeriAyarla?.(seri);
     u.can.araniyorAyarla?.(u.kanunsuz);
     u.can.rutbeAyarla?.(u.rutbeSv || 1);
+    gemiHalkaRutbeAyarla(S, u.halka, u.rutbeSv || 1);
     u.can.ocHedefiAyarla?.(kanDavasiAcikHedefMi(profil.veri.kanDavasi, { uyeNo: u.uyeNo, ad: u.ad }));
     u.can.muhafizKalkanAyarla?.(!!u.refakatTuccarNo);
     const uAnahtar = u.uyeNo || `id:${u.id}`;
@@ -2443,6 +2447,7 @@ const agOlaylar = {
       if ((o.rutbeSv || 1) !== (u.rutbeSv || 1)) {
         u.rutbeSv = o.rutbeSv || 1;
         u.can.rutbeAyarla?.(u.rutbeSv);
+        gemiHalkaRutbeAyarla(S, u.halka, u.rutbeSv);
       }
       if ((o.refakatTuccarNo || '') !== (u.refakatTuccarNo || '')) {
         u.refakatTuccarNo = o.refakatTuccarNo || '';
@@ -2544,7 +2549,8 @@ const agOlaylar = {
         gemiOlcek: model.olcek || 1, saldiriSure: 0, dead: o.dead || 0
       };
       u = {
-        id: o.id, ad: o.ad || 'Kaptan', muhur: o.muhur || '', seciliRozet: o.seciliRozet || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
+        id: o.id, uyeNo: o.uyeNo || '', rutbeSv: o.rutbeSv || o.seviye || 1, refakatTuccarNo: o.refakatTuccarNo || '', refakatBag: false,
+        ad: o.ad || 'Kaptan', muhur: o.muhur || '', seciliRozet: o.seciliRozet || '', pvpSeri: o.pvpSeri || 0, pvp: true, grupId: o.grupId || '', ayniGrup: false,
         kanunsuz: !!o.kanunsuz, limanSavasta: !!o.limanSavasta,
         kargoDolu: Number(o.kargoDolu) || 0,
         filoKisaltma: o.filoKisaltma || '', filoRenk: o.filoRenk || '',
@@ -3324,6 +3330,7 @@ function ekonomiUiGuncelle() {
   const rtbBilgi = profil.rutbeBilgiAl?.();
   if (uiRutbe) uiRutbe.textContent = rtbBilgi ? `${rtbBilgi.romen} · ${rtbBilgi.ad}` : rutbeAdi(v.seviye);
   oyuncuG?.can?.rutbeAyarla?.(rtbBilgi?.sv || 1);
+  gemiHalkaRutbeAyarla(S, oyuncuG?.halka, rtbBilgi?.sv || 1);
   const xpYuzde = v.seviye >= OYUN_MAX_SEVIYE ? '100%' : Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
   if (uiXpDolgu) uiXpDolgu.style.width = xpYuzde;
   if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
@@ -7042,7 +7049,7 @@ function adim(dt, limanSakin = false) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(); hasarG.guncelle(T); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.
