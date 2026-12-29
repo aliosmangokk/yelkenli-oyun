@@ -51,25 +51,31 @@ export function endulusAtmosferKur(S) {
   const kare = new THREE.PlaneGeometry(1, 1);
 
   // 1) Çiçek yaprakları: bahçeden kalkar, rüzgârla ekranda sağa süzülür, denize inerken erir
-  const yBas = [], yRenk = [], yTohum = [], c = new THREE.Color();
+  const yBas = [], yRenk = [], yTohum = [], yaprakAdalar = [], c = new THREE.Color();
   for (const [ad, adet, renk] of YAPRAK) {
+    const a = ada(ad); if (!a) continue;
+    yaprakAdalar.push([a.x, a.z, Math.hypot(a.genislik, a.boyM) * .45 + 15]);
     c.setHex(renk, THREE.LinearSRGBColorSpace);
     for (let i = 0; i < adet; i++) {
-      const aci = rnd() * 6.283, r = Math.sqrt(rnd()) * .34, [x, z] = nokta(ada(ad), .5 + Math.cos(aci) * r, .45 + Math.sin(aci) * r * .8);
+      const aci = rnd() * 6.283, r = Math.sqrt(rnd()) * .34, [x, z] = nokta(a, .5 + Math.cos(aci) * r, .45 + Math.sin(aci) * r * .8);
       yBas.push(x, z); yRenk.push(c.r, c.g, c.b); yTohum.push(rnd(), rnd(), rnd(), rnd());
     }
   }
-  grup.add(kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum]], malzeme(`
+  const yaprakMesh = kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum]], malzeme(`
     uniform float uT;attribute vec2 aBas;attribute vec3 aRenk;attribute vec4 aTohum;varying vec2 vP;varying vec4 vC;varying float vN;
     void main(){${KAMERAYA}
-      float f=fract(uT*(.075+.045*aTohum.y)+aTohum.x),d=uT*(1.1+aTohum.z*1.4)+aTohum.w*6.283;
+      float f=fract(uT*(.075+.045*aTohum.y)+aTohum.x);
+      float al=smoothstep(0.,.1,f)*(1.-smoothstep(.72,1.,f))*.92*gorus(aBas);
+      if(al<.008){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
+      float d=uT*(1.1+aTohum.z*1.4)+aTohum.w*6.283;
       vec3 o=vec3(aBas.x,3.+10.*f*(1.-f)*4.,aBas.y);
       o+=sagE*(f*(62.+46.*aTohum.z)+sin(d*.8)*2.6)-yukE*(f*f*(20.+24.*aTohum.w)-sin(d*.55+1.7)*2.2);
       float b=1.9+.9*aTohum.w,ca=cos(d),sa=sin(d);
       vec2 q=position.xy*vec2(1.,.62)*b*vec2(1.,.35+.65*abs(cos(d*1.3))); // havada takla: yaprak incelip açılır
       q=mat2(ca,sa,-sa,ca)*q;
-      vN=0.;vP=position.xy*2.;vC=vec4(aRenk*(.86+.14*sa),smoothstep(0.,.1,f)*(1.-smoothstep(.72,1.,f))*.92*gorus(aBas));
-      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, YAPRAK_FS), 5.3));
+      vN=0.;vP=position.xy*2.;vC=vec4(aRenk*(.86+.14*sa),al);
+      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, YAPRAK_FS), 5.3);
+  grup.add(yaprakMesh);
 
   // 1b) Görüş sınırı: denizde sabit duran bir yaprak tarlası geminin çevresinde kendini tekrarlar; yalnız sis kuşağına düşenler görünür
   const sBas = [], sRenk = [], sTohum = [];
@@ -86,8 +92,9 @@ export function endulusAtmosferKur(S) {
       float kusak=smoothstep(uSinir.x*.45,uSinir.x*.85,r)*gorus(w);
       float esinti=.5+.25*(sin(w.x*.021+w.y*.009+uT*.10)+sin(w.y*.027-w.x*.012-uT*.07)); // yapraklar öbek öbek gelir
       float a=kusak*mix(.16,1.,smoothstep(.34,.66,esinti+(aTohum.w-.5)*.22));
+      if(a<.02){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
       float yakin=step(.94,aTohum.z),d=uT*(.9+aTohum.z*1.3)+aTohum.w*6.283; // yirmide biri göze yakın: iri ve yumuşak
-      float b=mix(2.3+1.9*aTohum.y,6.5+2.*aTohum.y,yakin)*step(.02,a),ca=cos(d),sa=sin(d);
+      float b=mix(2.3+1.9*aTohum.y,6.5+2.*aTohum.y,yakin),ca=cos(d),sa=sin(d);
       vec2 q=position.xy*vec2(1.,.62)*b*vec2(1.,.35+.65*abs(cos(d*1.3)));q=mat2(ca,sa,-sa,ca)*q;
       vec3 o=vec3(w.x,8.,w.y)+sagE*sin(d*.7)*3.-yukE*sin(d*.5+1.7)*2.6;
       vN=.55*yakin;vP=position.xy*2.;vC=vec4(aRenk*(.86+.14*sa),a*mix(1.,.5,yakin));
@@ -95,18 +102,22 @@ export function endulusAtmosferKur(S) {
   grup.add(kopya(kare, [['aBas', 2, sBas], ['aRenk', 3, sRenk], ['aTohum', 4, sTohum]], sinirMat, 5.3));
 
   // 2) Duman: ağızdan ince çıkar, rüzgârla yatarak genişler ve dağılır
-  const dBas = [], dTohum = [];
+  const dBas = [], dTohum = [], bacaNoktalar = [];
   for (const [ad, u, v, guc] of BACA) {
-    const n = guc > .6 ? 11 : 7, [x, z] = nokta(ada(ad), u, v);
+    const a = ada(ad); if (!a) continue;
+    const n = guc > .6 ? 11 : 7, [x, z] = nokta(a, u, v);
+    bacaNoktalar.push([x, z, 10]);
     for (let i = 0; i < n; i++) { dBas.push(x, z, guc); dTohum.push(i / n, rnd(), rnd()); }
   }
-  grup.add(kopya(kare, [['aBas', 3, dBas], ['aTohum', 3, dTohum]], malzeme(`
+  const dumanMesh = kopya(kare, [['aBas', 3, dBas], ['aTohum', 3, dTohum]], malzeme(`
     uniform float uT;attribute vec3 aBas;attribute vec3 aTohum;varying vec2 vP;varying float vA;varying float vF;varying float vS;
     void main(){${KAMERAYA}
       float f=fract(uT*.10+aTohum.x),g=aBas.z;
+      vA=smoothstep(0.,.06,f)*pow(1.-f,1.5)*(g>.6?.62:.44)*gorus(aBas.xy);
+      if(vA<.003){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vF=0.;vS=0.;return;}
       vec3 o=vec3(aBas.x,.5,aBas.y)+yukE*(f*30.*g*(1.-.28*f))+sagE*(f*f*30.*g+sin(uT*.6+aTohum.y*6.283)*1.4*f*g);
       float b=g*(3.2+14.*pow(f,.8))*(.85+.3*aTohum.z);
-      vP=position.xy*2.;vF=f;vS=aTohum.y*40.;vA=smoothstep(0.,.06,f)*pow(1.-f,1.5)*(g>.6?.62:.44)*gorus(aBas.xy);
+      vP=position.xy*2.;vF=f;vS=aTohum.y*40.;
       gl_Position=projectionMatrix*viewMatrix*vec4(o+(sagE*position.x+yukE*position.y)*b,1.);}`, `
     uniform float uT;varying vec2 vP;varying float vA;varying float vF;varying float vS;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -114,7 +125,8 @@ export function endulusAtmosferKur(S) {
     void main(){float g=n(vP*1.7+vS+vec2(0.,-uT*.25))*.65+n(vP*3.6+vS*2.)*.35,r=length(vP)+(g-.5)*.75;
       float a=(1.-smoothstep(.12,.92,r))*vA*(.55+.75*g);if(a<.004) discard;
       vec3 c=mix(vec3(.50,.46,.43),vec3(.90,.86,.80),clamp(vF*1.2+(g-.4)*.5-vP.x*.12,0.,1.)); // ışık soldan
-      gl_FragColor=vec4(c,a);}`), 5.2));
+      gl_FragColor=vec4(c,a);}`), 5.2);
+  grup.add(dumanMesh);
 
   // 3) Martılar: iki kanatlı ince ağ; kimi süzülür kimi kanat çırpar. Aynı ağ, denizde gölge olarak bir kez daha
   const kus = new THREE.BufferGeometry(); // x: kanat açıklığı, z: ileri; y kanat eğimi gölgelendiricide
@@ -123,9 +135,10 @@ export function endulusAtmosferKur(S) {
     kus.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3));
     kus.setIndex([1, 3, 4, 1, 4, 10, 3, 5, 4, 6, 8, 7, 6, 11, 8, 7, 8, 9, 0, 1, 10, 0, 10, 11, 0, 11, 6, 11, 10, 2, 10, 12, 2, 11, 2, 13]);
   }
-  const kMerkez = [], kYol = [], kTohum = [];
+  const kMerkez = [], kYol = [], kTohum = [], kusAdalar = [];
   for (const [ad, adet, R] of MARTI) {
-    const a = ada(ad);
+    const a = ada(ad); if (!a) continue;
+    kusAdalar.push([a.x, a.z, R * 2.1 + 40]);
     for (let i = 0; i < adet; i++) {
       kMerkez.push(a.x + (rnd() - .5) * R * .8, a.z + (rnd() - .5) * R * .8);
       kYol.push(Math.max(50, R * (.65 + .7 * rnd())), 26 + 20 * rnd(), (rnd() < .5 ? -1 : 1) * (24 + 8 * rnd())); // yarıçap, yükseklik, m/sn (rüzgârla ±%30 değişir)
@@ -145,15 +158,30 @@ export function endulusAtmosferKur(S) {
       float b=5.2;
       vec3 o=vec3(o0.x,aYol.y+sin(uT*.35+aTohum.y*6.283)*4.-cirp*.35*sin(faz-.4),o0.y);
       vec2 q=ya*position.x*b*(1.-.14*cirp*kanat*(.5-.5*cos(faz-kanat*1.15)))+il*(position.z-.10*cirp*kanat*cos(faz))*b;vK=kanat;vG=gorus(o.xz);
+      if(vG<.002){gl_Position=vec4(2.,2.,2.,1.);return;}
       ${golge ? 'vec3 s=vec3(o.x+q.x+o.y*.42,.4,o.z+q.y-o.y*.16);' : 'vec3 s=o+vec3(q.x,(y+position.x*yatis)*b,q.y);'}
       gl_Position=projectionMatrix*viewMatrix*vec4(s,1.);}`;
   const kusOz = [['aMerkez', 2, kMerkez], ['aYol', 3, kYol], ['aTohum', 2, kTohum]];
-  grup.add(kopya(kus, kusOz, malzeme(KUS_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.12,.20*vG);}'), 5.1));
-  grup.add(kopya(kus, kusOz, malzeme(KUS_VS(false), 'varying float vK;varying float vG;void main(){vec3 c=mix(vec3(.97,.96,.93),vec3(.74,.77,.80),smoothstep(.12,.6,vK));c=mix(c,vec3(.16,.17,.19),smoothstep(.80,.92,vK));gl_FragColor=vec4(c,vG);}'), 5.4));
+  const kusGolgeMesh = kopya(kus, kusOz, malzeme(KUS_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.12,.20*vG);}'), 5.1);
+  const kusGovdeMesh = kopya(kus, kusOz, malzeme(KUS_VS(false), 'varying float vK;varying float vG;void main(){vec3 c=mix(vec3(.97,.96,.93),vec3(.74,.77,.80),smoothstep(.12,.6,vK));c=mix(c,vec3(.16,.17,.19),smoothstep(.80,.92,vK));gl_FragColor=vec4(c,vG);}'), 5.4);
+  grup.add(kusGolgeMesh, kusGovdeMesh);
+
+  const menzildeMi = (liste, x, z, r) => {
+    for (let i = 0; i < liste.length; i++) {
+      const m = liste[i], dx = m[0] - x, dz = m[1] - z, mr = r + m[2];
+      if (dx * dx + dz * dz <= mr * mr) return true;
+    }
+    return false;
+  };
 
   S.add(grup);
   return {
-    guncelle(t, x, z, sisBas, sisBit) { uT.value = t; uOyuncu.value.set(x, z); uSinir.value.set(sisBas, sisBit); },
+    guncelle(t, x, z, sisBas, sisBit) {
+      uT.value = t; uOyuncu.value.set(x, z); uSinir.value.set(sisBas, sisBit);
+      yaprakMesh.visible = menzildeMi(yaprakAdalar, x, z, sisBit);
+      dumanMesh.visible = menzildeMi(bacaNoktalar, x, z, sisBit);
+      kusGolgeMesh.visible = kusGovdeMesh.visible = menzildeMi(kusAdalar, x, z, sisBit);
+    },
     gorunurAyarla(v) { grup.visible = v; }
   };
 }

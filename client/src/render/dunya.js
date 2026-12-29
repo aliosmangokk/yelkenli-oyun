@@ -375,15 +375,7 @@ void main(){
   }
   adalariYukle(aktifHaritaId);
 
-  // ---- 3) Canlı 3D Ada Mikro Detayları (InstancedMesh: Fener Işıkları + Uçan Martılar + Liman/Volkan Dumanı = Toplam 3 Draw Call!) ----
-  const fenerDoku = doku(64, 64, g => {
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,248,200,1)');
-    gr.addColorStop(0.28, 'rgba(255,186,74,0.82)');
-    gr.addColorStop(0.62, 'rgba(255,122,36,0.26)');
-    gr.addColorStop(1, 'rgba(255,90,20,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  });
+  // ---- 3) Canlı 3D Ada Mikro Detayları (InstancedMesh: Uçan Martılar + Liman/Volkan Dumanı = Toplam 2 Draw Call!) ----
   const martiDoku = doku(64, 64, g => {
     g.strokeStyle = 'rgba(252,250,242,0.95)';
     g.lineWidth = 4.5; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -397,34 +389,17 @@ void main(){
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   });
 
-  const FENER_KAP = 96, MARTI_KAP = 64, DUMAN_KAP = 48;
-  const fenerler = [];
+  const MARTI_KAP = 64, DUMAN_KAP = 48;
   const martilar = [];
   const dumanlar = [];
   function adaMikroDetayKur() {
-    fenerler.length = 0;
     martilar.length = 0;
     dumanlar.length = 0;
-    if (haritaCfg.ozelAda) return; // fener/martı/duman yok
+    if (haritaCfg.ozelAda) return; // martı/duman yok
     const hAdalar = haritaCfg.adalar || ADALAR;
     const hGorsel = haritaCfg.adaGorsel || ADA_GORSEL;
     hAdalar.forEach(([ax, az], i) => {
       const a = hGorsel[i % hGorsel.length];
-      const r = a.genislik * 0.28;
-      // Fenerler: Ana kale limanında 8 sıcak liman feneri, diğer adalarda 3'er fener/meşale
-      const fSay = i === 0 ? 8 : 3;
-      for (let k = 0; k < fSay && fenerler.length < FENER_KAP; k++) {
-        const aci = (k / fSay) * Math.PI * 2 + i * 0.7;
-        const uzak = i === 0 ? r * (0.72 + (k % 2) * 0.28) : r * (0.45 + (k % 2) * 0.35);
-        fenerler.push({
-          x: ax + Math.cos(aci) * uzak,
-          z: az + Math.sin(aci) * uzak,
-          y: 2.8 + (k % 3) * 1.4,
-          boy: i === 0 ? 6.8 : 5.4,
-          faz: i * 1.9 + k * 2.3,
-          hiz: 2.2 + (k % 3) * 0.7
-        });
-      }
       // Martılar: Her ada üstünde süzülen 3'er deniz kuşu
       for (let k = 0; k < 3 && martilar.length < MARTI_KAP; k++) {
         martilar.push({
@@ -455,14 +430,6 @@ void main(){
   adaMikroDetayKur();
 
   const billGeo = new THREE.PlaneGeometry(1, 1);
-  const fenerInst = new THREE.InstancedMesh(
-    billGeo,
-    new THREE.MeshBasicMaterial({ map: fenerDoku, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 0.78, fog: false }),
-    FENER_KAP
-  );
-  fenerInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  fenerInst.frustumCulled = false;
-  fenerInst.renderOrder = 2;
 
   const martiGeo = new THREE.PlaneGeometry(1, 1);
   martiGeo.rotateX(-Math.PI / 2);
@@ -484,7 +451,7 @@ void main(){
   dumanInst.frustumCulled = false;
   dumanInst.renderOrder = 3;
 
-  S.add(fenerInst, martiInst, dumanInst);
+  S.add(martiInst, dumanInst);
 
   const bulutDoku = doku(256, 256, g => { for (let i = 0; i < 16; i++) { const x = 50 + Math.random() * 156, y = 70 + Math.random() * 116, r = 28 + Math.random() * 48, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } });
   // InstancedMesh Batching: 12 bulut + 12 gölge = 24 draw call yerine 2 draw call!
@@ -665,7 +632,7 @@ void main(){
   }
   limanGirisCizgisiKur();
 
-  let oncekiFn = 0, oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
+  let oncekiMarti = 0, oncekiDuman = 0, mikroKare = 0;
   grafikProfilDinle((_profil, cfg) => {
     const bias = cfg.adaMipBias || 0.0;
     // NOT: 4K ada ImageBitmap'leri GPU yüklemesi sonrası close() edildiği için tex.needsUpdate ASLA tetiklenmez (siyah doku olur!)
@@ -744,7 +711,7 @@ void main(){
         limanCizgiMesh.visible = false;
         gecitMesh.visible = false;
         kar?.guncelle(dt, t, kamera, 0);
-        bulutInst.visible = golgeInst.visible = fenerInst.visible = martiInst.visible = dumanInst.visible = false;
+        bulutInst.visible = golgeInst.visible = martiInst.visible = dumanInst.visible = false;
         return;
       }
       adaGrup.visible = true;
@@ -788,30 +755,14 @@ void main(){
         const sc = 0.94 + 0.08 * Math.sin(t * 2.6);
         gecitMesh.scale.set(sc, 1, sc);
       }
-      // Ruh Ağacı Koyu gece atmosferi: gündüz sarı fenerleri, martıları, bacaları ve beyaz bulutları gizle
+      // Ruh Ağacı Koyu gece atmosferi: martıları, bacaları ve beyaz bulutları gizle
       const ruhHaritaMi = aktifHaritaId === 'ruh';
       const sadeMi = ruhHaritaMi || aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'kanada' || aktifHaritaId === 'muson' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1' || abisGor < 0.72;
       bulutInst.visible = golgeInst.visible = !sadeMi && !deniz.bulutGolgeli?.();
-      fenerInst.visible = !sadeMi;
       martiInst.visible = !sadeMi;
       dumanInst.visible = !sadeMi;
-      // Yavaş ortam detayları (fener, martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
+      // Yavaş ortam detayları (martı, duman) 2 karede 1 güncellenir + boşken GPU upload atlanır!
       if (!sadeMi && (mikroKare++ & 1) === 0) {
-        let fnSay = 0;
-        for (let i = 0; i < fenerler.length; i++) {
-          const f = fenerler[i];
-          const dx = f.x - px, dz = f.z - pz;
-          if (dx * dx + dz * dz > gorRKare) continue;
-          const nabiz = 0.84 + 0.16 * Math.sin(t * f.hiz + f.faz) + 0.06 * Math.sin(t * f.hiz * 2.7 + f.faz);
-          const s = f.boy * nabiz;
-          _pos.set(f.x, f.y, f.z);
-          _scl.set(s, s, 1);
-          _bm.compose(_pos, KAMERA_DONUS, _scl);
-          fenerInst.setMatrixAt(fnSay++, _bm);
-        }
-        fenerInst.count = fnSay;
-        if (fnSay > 0 || oncekiFn > 0) { fenerInst.instanceMatrix.needsUpdate = true; oncekiFn = fnSay; }
-
         let mSay = 0;
         for (let i = 0; i < martilar.length; i++) {
           const g = martilar[i];

@@ -6,6 +6,7 @@ import { ilkUcGemi, ILK_UC } from './ilkUcGemi.js';
 import { yuzIsigiEkle } from './celikRuzgarArma.js';
 import { flamaDalga } from './buyukFirkateynArma.js';
 import { aileYelkenResmi, LATIN } from './npcAileYelken.js';
+import { yelkenleriBirlestir } from './birlestir.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Dolgun kare yelken: seren altından şişer, eteği derin oyuk; köşeler aşağıda kalır, altından güverte ve gök görünür
@@ -318,10 +319,11 @@ export function aileGemiKalip(tip) {
   for (const o of arma.grup.children) {
     const ad = o.userData.kumas; if (!ad) continue;
     let duz = false;
-    if (ad === 'yelken' && !o.userData.hazir) { const k = kareler[i++]; o.geometry = genisYelken(k.ust, k.alt, k.boy * direkler.find(d => d.katlar.includes(k)).boy, k.derin, k.duz ? .10 : t.etek, t.yan);
+    if (ad === 'yelken' && !o.userData.hazir) { const k = kareler[i++]; o.geometry.dispose(); o.geometry = genisYelken(k.ust, k.alt, k.boy * direkler.find(d => d.katlar.includes(k)).boy, k.derin, k.duz ? .10 : t.etek, t.yan);
       if (duz = k.duz) { const u = o.geometry.attributes.uv; for (let q = 0; q < u.count; q++) { const a = u.getX(q), b = u.getY(q); u.setXY(q, Math.min(a, 1 - a, b, 1 - b) * 2.2, b); } } } // üst kat işlemesiz: resim yalnız ana yelkende
     o.material = kumas[duz || t.sadeLatin && o.userData.hazir ? 'flok' : ad]; if (ad === 'flama') o.userData.bayrak = true; else o.userData.rol = 'yelken';
   }
+  yelkenleriBirlestir(arma.grup);
   arma.mat.halat.color.set(0x3b3f3f);
   // İkizler tek gövdeyi (köşe + doku) paylaşır
   if (t.ikiz) { ham.traverse(o => o.isMesh && o.geometry.dispose()); ham.getObjectByName('govde').material.map.dispose(); govde = aileGemiKalip(t.ikiz).children[0].clone(); }

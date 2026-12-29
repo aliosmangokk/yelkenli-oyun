@@ -320,7 +320,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
     if (araKopyasiz) araKopyasiz.samples = 0;
   };
   // Pencere sıfır boyuttayken (arka plan sekmesi) çizme; boyut değişmişse önce uyarla.
-  function ciz() {
+  function ciz(limanSakin = false) {
     const w = genislik(), h = yukseklik(); if (!w || !h) return;
     const b = w + 'x' + h;
     if (b !== sonBoyut) {
@@ -331,8 +331,8 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       renkGecis.uniforms.uKeskinBuyut.value = (gAyar.keskinBuyutme && sahneDpr < dpr - 0.01) ? 1.0 : 0.0;
       kompozitorBoyutla(w, h);
     }
-    // V3: 75+ FPS'te gölge haritası 2 karede 1 (~60 Hz) güncellenir → %50 daha az gölge geçişi, texel-snapped sıfır titreme!
-    const ciftKare = gAyar.golgeCiftKare && sonDt < 0.0135;
+    // V3: 75+ FPS'te (veya 60 FPS güvenli liman modunda) gölge haritası 2 karede 1 güncellenir → %50 daha az gölge geçişi, texel-snapped sıfır titreme!
+    const ciftKare = gAyar.golgeCiftKare && sonDt < (limanSakin ? 0.021 : 0.0135);
     if (!ciftKare || (golgeKare++ & 1) === 0) {
       R.shadowMap.needsUpdate = true;
     }

@@ -17,12 +17,23 @@ float kr2=vnT(p*1.9-vec2(t*.40,t*.65))-.5;
 float kb=vnT(p*.03-vec2(0.,t*.01));`;
 
 // Oyun denizinin shader metninde yalnız bu haritanın farkları: renk, kostik/parıltı kısma, doğal dalga dokusu
-function denizShader(orj) {
+function denizShader(orj, santorini = false) {
   const degistir = (metin, ara, yeni) => {
     if (!metin.includes(ara)) { console.warn('Çam denizi: deniz shader değişmiş →', ara); return metin; }
     return metin.replace(ara, yeni);
   };
+  const blokSil = (metin, bas, son, koru = '') => {
+    const i = metin.indexOf(bas), j = i >= 0 ? metin.indexOf(son, i) : -1;
+    return (i >= 0 && j >= 0) ? metin.slice(0, i) + koru + metin.slice(j) : metin;
+  };
   let fs = orj;
+  if (!santorini) {
+    // Özel adalı haritalarda ada maskeleri (mk0..mk5) kullanılmaz: 6 boş örnekleyici ve AABB taraması çıkarılır
+    fs = blokSil(fs, 'uniform vec2 ac[', 'varying vec3 vW;');
+    fs = blokSil(fs, 'vec2 adaUV(', 'void main(){');
+    fs = blokSil(fs, 'vec2 gKay=', 'bool v3=uV3>.5;');
+    fs = blokSil(fs, '// 1) Adanın kıyı turkuazına', 'col+=vec3(.04)*clamp(vW.y*2.,-1.,1.);');
+  }
   fs = degistir(fs, 'uniform float t;', 'uniform float t;uniform vec3 uKoyu;uniform vec3 uAcik;uniform float uKostik;uniform float uKirisik;uniform float uParilti;uniform float uKabar;uniform float uDalga;uniform sampler2D uDalgaDoku;uniform vec2 uSag2;uniform vec2 uYuk2;uniform vec2 uAkisYon;uniform vec2 uCizgi;uniform vec2 uAkisYon2;uniform vec2 uCizgi2;uniform float uKabarma;uniform float uAkisHiz;');
   fs = degistir(fs, 'col=mix(vec3(.06,.46,.54),vec3(.13,.57,.62),smoothstep(.28,.72,b));', 'col=mix(uKoyu,uAcik,smoothstep(.28,.72,b));');
   fs = fs.replaceAll('*ca*.34;', '*ca*.34*uKostik;');
@@ -89,16 +100,22 @@ void main(){
   vec2 g=uKirp.xy+vUv*uKirp.zw;
   vec3 bg=mix(mix(uBg[2],uBg[3],g.x),mix(uBg[0],uBg[1],g.x),g.y);
   c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);
-  if(su>0.){
-    // Sığlıkta yumuşak güneş ağı
-    float n1=vnT(p*.20+vec2(t*.24,t*.15)+vnT(p*.07)*2.),n2=vnT(p*.24-vec2(t*.19,-t*.22)+4.7);
-    c+=vec3(.08,.19,.16)*pow(max(0.,1.-abs(n1-n2)*3.2),4.)*su*on*uCanli*smoothstep(.24,.62,c.g)*.34;
-    ${KIRISIK}
-    float derin=1.-smoothstep(.16,.36,c.g);
-    c*=1.+su*on*uKirisik*(kr*.22+kr2*.12)*mix(.25,1.,derin)*smoothstep(8.,60.,dt);
-    c+=su*on*derin*smoothstep(10.,70.,dt)*uKirisik*vec3(.10,.17,.19)*smoothstep(.28,.47,kr)*smoothstep(.35,.8,kb);
+  float suOn=su*on;
+  if(suOn>0.){
+    // Sığlıkta yumuşak güneş ağı (yalnız ön su ve çarpan > 0 iken)
+    float kostikG=uCanli*smoothstep(.24,.62,c.g);
+    if(kostikG>0.){
+      float n1=vnT(p*.20+vec2(t*.24,t*.15)+vnT(p*.07)*2.),n2=vnT(p*.24-vec2(t*.19,-t*.22)+4.7);
+      c+=vec3(.08,.19,.16)*pow(max(0.,1.-abs(n1-n2)*3.2),4.)*suOn*kostikG*.34;
+    }
+    if(dt>8.&&uKirisik>0.){
+      ${KIRISIK}
+      float derin=1.-smoothstep(.16,.36,c.g);
+      c*=1.+suOn*uKirisik*(kr*.22+kr2*.12)*mix(.25,1.,derin)*smoothstep(8.,60.,dt);
+      c+=suOn*derin*smoothstep(10.,70.,dt)*uKirisik*vec3(.10,.17,.19)*smoothstep(.28,.47,kr)*smoothstep(.35,.8,kb);
+    }
     // Kıyıya gelip çekilen köpük: yalnız kıyının bize bakan yüzünde ve yalnız su renginde
-    if(dm<10.&&on>0.&&uCanli>0.){
+    if(dm<10.&&uCanli>0.){
       float yuz=smoothstep(.15,.7,(dt-texture2D(uMaske,vUv+vec2(0.,4.*uPx.y)).g*255.)/4.); // 1 = kara ekranda yukarıda
       float suRengi=smoothstep(.02,.08,c.g-c.r); // kayanın üstüne taşmaz
       if(yuz*suRengi>0.){
@@ -282,7 +299,7 @@ export const AMAZON_HAVA = {
 };
 // Köprü gibi yüksekte duran parçalar: aynı ada resminden, geçen gemilerin üstüne çizilir
 const UST_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const UST_FS = 'uniform sampler2D uTex;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTex,vUv);}';
+const UST_FS = 'uniform sampler2D uTex;varying vec2 vUv;void main(){vec4 t=texture2D(uTex,vUv);if(t.a<.004)discard;gl_FragColor=t;}';
 // Açık denizin üstünden geçen geniş, ince sis bantları: deniz ve ada resminin suyu aynı işlevi okur → dikiş olmaz
 const DENIZ_SISI = `uniform vec3 uSisR;uniform vec4 uSisAyar;uniform vec2 uSag3;uniform vec2 uYuk3;uniform float uSisDeniz;
 float denizSisi(vec2 p,float t){
@@ -304,18 +321,18 @@ ${DENIZ_SISI}void main(){`);
     sis=uSisAyar.y*(1.-exp(-sis*uSisAyar.x))*(.42+.58*smoothstep(.28,.74,g))*smoothstep(.0,.17,min(kn.x,kn.y)+(g-.5)*.10);
   }
   if(m.r<.004&&sis<.004) discard;`);
-  d('gl_FragColor=vec4(c,m.r);', 'c=mix(c,uSisR,denizSisi(p,t)*smoothstep(1.,12.,dt));float sa=m.r+(1.-m.r)*sis;gl_FragColor=vec4((m.r*c*(1.-sis)+sis*uSisR)/sa,sa);');
+  d('gl_FragColor=vec4(c,m.r);', 'if(dt>1.)c=mix(c,uSisR,denizSisi(p,t)*smoothstep(1.,12.,dt));float sa=m.r+(1.-m.r)*sis;gl_FragColor=vec4((m.r*c*(1.-sis)+sis*uSisR)/sa,sa);');
   return fs;
 }
 // Seyrek bulut gölgesi + sıcak ışık: gemi, ada ve denize birlikte düşen tek çizimlik örtü (2·kaynak·hedef)
 function havaOrtusuKur(S, hava) {
   const v3 = a => new THREE.Vector3(...a), b = hava.bulut || { esik: [.52, .72], olcek: .0062, ruzgar: [3.2, 1.1] };
   const uniforms = { uNoise: { value: gurultuDokusuAl() }, uT: { value: 0 }, uYon: { value: KAMERA_YON }, uIsikli: { value: v3(hava.isikli) }, uGolge: { value: v3(hava.golge) },
-    uEsik: { value: new THREE.Vector2(...b.esik) }, uRuzgar: { value: new THREE.Vector2(...b.ruzgar) }, uOlcek: { value: b.olcek } };
+    uEsik: { value: new THREE.Vector2(...b.esik) }, uRuzgar: { value: new THREE.Vector2(...b.ruzgar) }, uOlcek: { value: b.olcek }, uTersPV: { value: new THREE.Matrix4() } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: `uniform vec3 uYon;varying vec2 vP;void main(){gl_Position=vec4(position.xy,0.,1.);
-      vec4 w=inverse(projectionMatrix*viewMatrix)*vec4(position.xy,0.,1.);vP=w.xz-uYon.xz*(w.y/uYon.y);}`,
+    vertexShader: `uniform vec3 uYon;uniform mat4 uTersPV;varying vec2 vP;void main(){gl_Position=vec4(position.xy,0.,1.);
+      vec4 w=uTersPV*vec4(position.xy,0.,1.);vP=w.xz-uYon.xz*(w.y/uYon.y);}`,
     fragmentShader: `uniform sampler2D uNoise;uniform float uT;uniform vec3 uIsikli;uniform vec3 uGolge;uniform vec2 uEsik;uniform vec2 uRuzgar;uniform float uOlcek;varying vec2 vP;
       float n(vec2 p){return texture2D(uNoise,p*.0625).r;}
       void main(){vec2 p=vP+uT*uRuzgar;float b=n(p*uOlcek)*.72+n(p*uOlcek*2.4355+3.7)*.28;
@@ -324,6 +341,9 @@ function havaOrtusuKur(S, hava) {
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor,
     blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor
   }));
+  m.onBeforeRender = (_r, _s, cam) => {
+    uniforms.uTersPV.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert();
+  };
   m.frustumCulled = false; m.renderOrder = 6; m.visible = false; S.add(m);
   return m;
 }
@@ -355,7 +375,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   });
   U.uSisRenk.value.copy(SIS_SU);
   sisMesh.material.uniforms.uRenk.value.copy(SIS_HAVA);
-  denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader);
+  denizMesh.material.fragmentShader = denizShader(denizMesh.material.fragmentShader, santorini);
   if (hava?.derinlik) denizMesh.material.fragmentShader = denizMesh.material.fragmentShader
     .replace('void main(){', DERINLIK_GLSL + 'void main(){')
     .replace('col=mix(uKoyu,uAcik,smoothstep(.28,.72,b));', 'col=derinRenk(mix(uKoyu,uAcik,smoothstep(.28,.72,b)),p);');
@@ -372,8 +392,8 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   };
   if (derinU) { Object.assign(U, derinU); Object.assign(adaU, derinU); }
   let adaFs = derinU ? ADA_FS.replace('void main(){', DERINLIK_GLSL + 'void main(){').replace('c=max(c+(uDeniz-bg)*smoothstep(2.,45.,dt),0.);',
-    // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); resmin kendi turkuazına ikinci kez turkuaz eklenmez (fosforlu olmaz)
-    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg));c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*mix(smoothstep(2.,45.,dt)*SIGKORU,smoothstep(0.,9.,dt),acikSu),0.);'.replace('SIGKORU', (hava.derinlik.sigKoru ?? 1).toFixed(2))
+    // açık suya benzeyen pikseller kıyının dibine kadar taşınır (koyu halka kalmaz); kuru karada (suGecis=0) derinlik okunmaz
+    'float acikSu=1.-smoothstep(.05,.22,distance(c,bg)),suGecis=mix(smoothstep(2.,45.,dt)*SIGKORU,smoothstep(0.,9.,dt),acikSu);if(suGecis>0.)c=max(c+(mix(uDeniz,derinRenk(uDeniz,p),.3+.7*acikSu)-bg)*suGecis,0.);'.replace('SIGKORU', (hava.derinlik.sigKoru ?? 1).toFixed(2))
     // sigMat: resmin kendi parlak turkuazı haritanın sığ su tonuna çekilir ve kısılır (kızıl/sarı toprağın yanında patlamaz)
     + (hava.derinlik.sigMat ? `c=mix(c,uSigT*dot(c,vec3(.3,.59,.11))/dot(uSigT,vec3(.3,.59,.11))*.8,smoothstep(0.,5.,dt)*(1.-acikSu)*${hava.derinlik.sigMat.toFixed(2)});` : '')) : ADA_FS;
   if (hava?.sis) {

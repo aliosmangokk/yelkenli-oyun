@@ -83,9 +83,10 @@ export function japonyaAtmosferKur(S) {
   const c = new THREE.Color();
 
   // 1) Adalardaki kiraz yaprakları (kiraz 150 + liman 60 + gemi 30) — rüzgâr nefesinde hızlanır
-  const yBas = [], yRenk = [], yTohum = [];
+  const yBas = [], yRenk = [], yTohum = [], yaprakAdalar = [];
   for (const [ad, adet] of YAPRAK_ADA) {
     const a = ada(ad); if (!a) continue;
+    yaprakAdalar.push([a.x, a.z, Math.hypot(a.genislik, a.boyM) * .45 + 160]);
     for (let i = 0; i < adet; i++) {
       c.setHex(KIRAZ_RENK[i % KIRAZ_RENK.length], THREE.LinearSRGBColorSpace);
       const aci = rnd() * 6.283, r = Math.sqrt(rnd()) * .36;
@@ -93,17 +94,20 @@ export function japonyaAtmosferKur(S) {
       yBas.push(x, z); yRenk.push(c.r, c.g, c.b); yTohum.push(rnd(), rnd(), rnd(), rnd());
     }
   }
-  grup.add(kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum]], malzeme(`
+  const yaprakMesh = kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum]], malzeme(`
     uniform float uT;uniform float uRuzgarT;attribute vec2 aBas;attribute vec3 aRenk;attribute vec4 aTohum;varying vec2 vP;varying vec4 vC;varying float vN;
     void main(){${KAMERAYA}
       float f=fract(uRuzgarT*(.068+.042*aTohum.y)+aTohum.x),d=uRuzgarT*(1.05+aTohum.z*1.35)+aTohum.w*6.283;
       vec3 o=vec3(aBas.x,2.8+9.5*f*(1.-f)*4.,aBas.y);
       o+=sagE*(f*(58.+44.*aTohum.z)+sin(d*.75)*2.4)-yukE*(f*f*(18.+22.*aTohum.w)-sin(d*.55+1.7)*2.0);
+      float al=smoothstep(0.,.1,f)*(1.-smoothstep(.72,1.,f))*.92*gorus(o.xz);
+      if(al<.008){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
       float b=1.85+.85*aTohum.w,ca=cos(d),sa=sin(d);
       vec2 q=position.xy*vec2(1.,.62)*b*vec2(1.,.35+.65*abs(cos(d*1.25)));
       q=mat2(ca,sa,-sa,ca)*q;
-      vN=0.;vP=position.xy*2.;vC=vec4(aRenk*(.88+.12*sa),smoothstep(0.,.1,f)*(1.-smoothstep(.72,1.,f))*.92*gorus(o.xz));
-      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, YAPRAK_FS), 5.3));
+      vN=0.;vP=position.xy*2.;vC=vec4(aRenk*(.88+.12*sa),al);
+      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, YAPRAK_FS), 5.3);
+  grup.add(yaprakMesh);
 
   // 2) Görüş sınırındaki kiraz yaprağı halkası (1100 yaprak, Endülüs SINIR düzeni + rüzgâr nefesi)
   const sBas = [], sRenk = [], sTohum = [];
@@ -120,18 +124,20 @@ export function japonyaAtmosferKur(S) {
       float kusak=smoothstep(uSinir.x*.45,uSinir.x*.85,r)*gorus(w);
       float esinti=.5+.25*(sin(w.x*.021+w.y*.009+uT*.10)+sin(w.y*.027-w.x*.012-uT*.07));
       float a=kusak*mix(.16,1.,smoothstep(.34,.66,esinti+(aTohum.w-.5)*.22));
+      if(a<.02){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
       float yakin=step(.94,aTohum.z),d=uRuzgarT*(.9+aTohum.z*1.3)+aTohum.w*6.283;
-      float b=mix(2.2+1.8*aTohum.y,6.2+1.9*aTohum.y,yakin)*step(.02,a),ca=cos(d),sa=sin(d);
+      float b=mix(2.2+1.8*aTohum.y,6.2+1.9*aTohum.y,yakin),ca=cos(d),sa=sin(d);
       vec2 q=position.xy*vec2(1.,.62)*b*vec2(1.,.35+.65*abs(cos(d*1.25)));q=mat2(ca,sa,-sa,ca)*q;
       vec3 o=vec3(w.x,8.,w.y)+sagE*sin(d*.7)*2.8-yukE*sin(d*.5+1.7)*2.4;
       vN=.55*yakin;vP=position.xy*2.;vC=vec4(aRenk*(.88+.12*sa),a*mix(1.,.5,yakin));
       gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, YAPRAK_FS), 5.3));
 
   // 3) Yaprak suyu: kiraz deresi ağzı (120) ve gemi yanı (40) — su üstünde çok yavaş süzülür, kıyıdan 70 m sonra erir
-  const wBas = [], wYon = [], wRenk = [], wTohum = [];
+  const wBas = [], wYon = [], wRenk = [], wTohum = [], suNoktalar = [];
   for (const [ad, u, v, adet, [ys, yy]] of YAPRAK_SUYU) {
     const a = ada(ad); if (!a) continue;
     const [bx, bz] = nokta(a, u, v);
+    suNoktalar.push([bx, bz, 115]);
     const vx = (ys * YUK[1] - SAG[1] * yy) / DET, vz = (SAG[0] * yy - ys * YUK[0]) / DET;
     const vLen = Math.hypot(vx, vz) || 1;
     const dx = vx / vLen, dz = vz / vLen;
@@ -144,7 +150,7 @@ export function japonyaAtmosferKur(S) {
       wTohum.push(rnd(), rnd(), rnd(), rnd());
     }
   }
-  grup.add(kopya(kare, [['aBas', 2, wBas], ['aYon', 2, wYon], ['aRenk', 3, wRenk], ['aTohum', 4, wTohum]], malzeme(`
+  const suYaprakMesh = kopya(kare, [['aBas', 2, wBas], ['aYon', 2, wYon], ['aRenk', 3, wRenk], ['aTohum', 4, wTohum]], malzeme(`
     uniform float uT;uniform float uRuzgarT;attribute vec2 aBas;attribute vec2 aYon;attribute vec3 aRenk;attribute vec4 aTohum;varying vec2 vP;varying vec4 vC;varying float vN;
     void main(){
       float f=fract(uRuzgarT*(.018+.010*aTohum.y)+aTohum.x);
@@ -152,25 +158,29 @@ export function japonyaAtmosferKur(S) {
       vec2 yan=vec2(-aYon.y,aYon.x);
       float salinim=(aTohum.z-.5)*(10.+f*28.)+sin(uT*.45+aTohum.w*6.283+f*4.)*2.2;
       vec2 p=aBas+aYon*mes+yan*salinim;
+      float al=smoothstep(0.,.08,f)*(1.-smoothstep(.72,1.,f))*.78*gorus(p);
+      if(al<.008){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
       float aci=uT*(.22+.18*aTohum.z)+aTohum.w*6.283,ca=cos(aci),sa=sin(aci);
       float b=1.15+.65*aTohum.w;
       vec2 q=mat2(ca,sa,-sa,ca)*(position.xy*vec2(1.,.68)*b);
       vec3 o=vec3(p.x+q.x,.38,p.y+q.y); // suyun hemen üstünde yatar
       vN=.08;vP=position.xy*2.;
-      vC=vec4(aRenk*(.86+.10*sin(aci)),smoothstep(0.,.08,f)*(1.-smoothstep(.72,1.,f))*.78*gorus(p));
-      gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`, YAPRAK_FS), 5.15));
+      vC=vec4(aRenk*(.86+.10*sin(aci)),al);
+      gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`, YAPRAK_FS), 5.15);
+  grup.add(suYaprakMesh);
 
   // 4) Dağın dumanı (12), kaplıca buharı (10) ve ocak bacaları (liman + gassho) — tek çizim
-  const dBas = [], dTohum = [];
+  const dBas = [], dTohum = [], dumanNoktalar = [];
   for (const [ad, u, v, n, guc, tip] of DUMAN) {
     const a = ada(ad); if (!a) continue;
     const [x, z] = nokta(a, u, v);
+    dumanNoktalar.push([x, z, 135]);
     for (let i = 0; i < n; i++) {
       dBas.push(x, z, guc, tip);
       dTohum.push(i / n, rnd(), rnd());
     }
   }
-  grup.add(kopya(kare, [['aBas', 4, dBas], ['aTohum', 3, dTohum]], malzeme(`
+  const dumanMesh = kopya(kare, [['aBas', 4, dBas], ['aTohum', 3, dTohum]], malzeme(`
     uniform float uT;attribute vec4 aBas;attribute vec3 aTohum;varying vec2 vP;varying float vA;varying float vF;varying float vS;varying float vTip;
     void main(){${KAMERAYA}
       float tip=aBas.w,g=aBas.z;
@@ -179,11 +189,12 @@ export function japonyaAtmosferKur(S) {
       float yuk=tip<.5?54.*g:tip<1.5?14.*g:24.*g;
       float egim=tip<.5?36.*g:tip<1.5?7.*g:18.*g;
       vec3 o=vec3(aBas.x,.6,aBas.y)+yukE*(f*yuk*(1.-.22*f))+sagE*(f*f*egim+sin(uT*.45+aTohum.y*6.283)*1.6*f*g);
+      float tabanA=tip<.5?.46:tip<1.5?.34:.36;
+      vA=smoothstep(0.,.08,f)*pow(1.-f,1.45)*tabanA*gorus(o.xz);
+      if(vA<.003){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vF=0.;vS=0.;vTip=0.;return;}
       float b=tip<.5?g*(3.6+15.*pow(f,.85)):tip<1.5?g*(2.4+7.5*pow(f,.8)):g*(2.0+9.5*pow(f,.8));
       b*=.85+.3*aTohum.z;
-      float tabanA=tip<.5?.46:tip<1.5?.34:.36;
       vP=position.xy*2.;vF=f;vS=aTohum.y*40.;vTip=tip;
-      vA=smoothstep(0.,.08,f)*pow(1.-f,1.45)*tabanA*gorus(o.xz);
       gl_Position=projectionMatrix*viewMatrix*vec4(o+(sagE*position.x+yukE*position.y)*b,1.);}`, `
     uniform float uT;varying vec2 vP;varying float vA;varying float vF;varying float vS;varying float vTip;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -193,7 +204,8 @@ export function japonyaAtmosferKur(S) {
       vec3 koyu=vTip<.5?vec3(.44,.43,.45):vTip<1.5?vec3(.78,.84,.88):vec3(.56,.54,.52);
       vec3 acik=vTip<.5?vec3(.82,.81,.82):vTip<1.5?vec3(.96,.98,1.0):vec3(.90,.88,.84);
       vec3 c=mix(koyu,acik,clamp(vF*1.15+(g-.4)*.45-vP.x*.12,0.,1.));
-      gl_FragColor=vec4(c,a);}`), 5.2));
+      gl_FragColor=vec4(c,a);}`), 5.2);
+  grup.add(dumanMesh);
 
   // 5–6) Turna çifti: 3 çift beyaz turna (gassho, morsalkim, matsu üstünde), 14–17 m/sn, geniş ve sakin yol + deniz gölgesi
   const turna = new THREE.BufferGeometry();
@@ -218,9 +230,10 @@ export function japonyaAtmosferKur(S) {
     turna.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3));
     turna.setIndex([1, 3, 4, 1, 4, 10, 3, 5, 4, 6, 8, 7, 6, 11, 8, 7, 8, 9, 0, 1, 10, 0, 10, 11, 0, 11, 6, 11, 10, 2, 10, 12, 2, 11, 2, 13]);
   }
-  const kMerkez = [], kYol = [], kTohum = [];
+  const kMerkez = [], kYol = [], kTohum = [], turnaAdalar = [];
   for (const [ad, R, yuk, hiz] of TURNA_CIFTLER) {
     const a = ada(ad); if (!a) continue;
+    turnaAdalar.push([a.x, a.z, (R + 7) * 1.2 + 35]);
     const faz0 = rnd(), faz1 = rnd(), yon = rnd() < .5 ? -1 : 1;
     // Her çift iki kuş: eş olan turna önderinin 0.045 faz gerisinde ve hafif yanda sakin uçar
     for (let es = 0; es < 2; es++) {
@@ -242,18 +255,28 @@ export function japonyaAtmosferKur(S) {
       vec3 o=vec3(o0.x,aYol.y+sin(uT*.28+aTohum.y*6.283)*3.-cirp*.30*sin(faz-.4),o0.y);
       vec2 q=ya*position.x*b*(1.-.12*cirp*kanat*(.5-.5*cos(faz-kanat*1.1)))+il*(position.z-.08*cirp*kanat*cos(faz))*b;
       vK=kanat;vZ=position.z;vG=gorus(o.xz);
+      if(vG<.002){gl_Position=vec4(2.,2.,2.,1.);return;}
       ${golge ? 'vec3 s=vec3(o.x+q.x+o.y*.42,.4,o.z+q.y-o.y*.16);' : 'vec3 s=o+vec3(q.x,(y+position.x*yatis)*b,q.y);'}
       gl_Position=projectionMatrix*viewMatrix*vec4(s,1.);}`;
   const kusOz = [['aMerkez', 2, kMerkez], ['aYol', 3, kYol], ['aTohum', 2, kTohum]];
-  grup.add(kopya(turna, kusOz, malzeme(TURNA_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.12,.18*vG);}'), 5.1));
-  grup.add(kopya(turna, kusOz, malzeme(TURNA_VS(false), `
+  const turnaGolgeMesh = kopya(turna, kusOz, malzeme(TURNA_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.12,.18*vG);}'), 5.1);
+  const turnaGovdeMesh = kopya(turna, kusOz, malzeme(TURNA_VS(false), `
     varying float vK;varying float vZ;varying float vG;
     void main(){
       vec3 c=mix(vec3(.98,.97,.95),vec3(.88,.90,.92),smoothstep(.15,.72,vK));
       c=mix(c,vec3(.12,.13,.15),smoothstep(.76,.96,vK)); // siyah kanat uçları (Japon turnası)
       c=mix(c,vec3(.78,.18,.22),smoothstep(.46,.58,vZ)*(1.-smoothstep(.04,.10,vK))); // kırmızı taç noktası
       gl_FragColor=vec4(c,vG);
-    }`), 5.4));
+    }`), 5.4);
+  grup.add(turnaGolgeMesh, turnaGovdeMesh);
+
+  const menzildeMi = (liste, x, z, r) => {
+    for (let i = 0; i < liste.length; i++) {
+      const m = liste[i], dx = m[0] - x, dz = m[1] - z, mr = r + m[2];
+      if (dx * dx + dz * dz <= mr * mr) return true;
+    }
+    return false;
+  };
 
   S.add(grup);
   return {
@@ -262,6 +285,10 @@ export function japonyaAtmosferKur(S) {
       uRuzgarT.value = ruzgarZamani(t);
       uOyuncu.value.set(x, z);
       uSinir.value.set(sisBas, sisBit);
+      yaprakMesh.visible = menzildeMi(yaprakAdalar, x, z, sisBit);
+      suYaprakMesh.visible = menzildeMi(suNoktalar, x, z, sisBit);
+      dumanMesh.visible = menzildeMi(dumanNoktalar, x, z, sisBit);
+      turnaGolgeMesh.visible = turnaGovdeMesh.visible = menzildeMi(turnaAdalar, x, z, sisBit);
     },
     gorunurAyarla(v) { grup.visible = v; }
   };

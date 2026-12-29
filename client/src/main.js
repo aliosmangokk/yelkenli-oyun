@@ -6003,7 +6003,7 @@ const saat = new THREE.Clock(), o3 = new THREE.Vector3(), p3 = new THREE.Vector3
 const _yerelNpcStates = [], _yerelCarpList = [], _yerelOyTek = [null];
 let _pFizikMs = 0, _pFxMs = 0, _pDunyaMs = 0, _pHudMs = 0, _pCizMs = 0;
 let sisBasYum = 0, sisBitYum = 0;
-function adim(dt) {
+function adim(dt, limanSakin = false) {
   const _pt0 = performance.now();
   T += dt; fr++;
   girdi.guncelle(); const fare = girdi.durum.fare;
@@ -7075,7 +7075,7 @@ function adim(dt) {
   }
   const _gpuT0 = performance.now();
   _pHudMs = _gpuT0 - _ptHud0;
-  if (!_tamEkranUyku) { kenarBulut.resimCiz(R, C); ciz(); }
+  if (!_tamEkranUyku) { kenarBulut.resimCiz(R, C); ciz(limanSakin); }
   const _gpuT1 = performance.now();
   _pCizMs = _gpuT1 - _gpuT0;
   _perfCizMs += _pCizMs;
@@ -7169,7 +7169,7 @@ function dongu(simdi) {
   );
   const modalAcik = akilliUyku ? tumModal : temelModal;
   // V4.3: %100 opak tam ekran kapak (Giriş veya Liman Merkezi) açılıp geçişi bitince 3D sahneyi uyut
-  const opakKapak = akilliUyku && !portreKirli && (girisAcik || (!!limanPanel?.acik && !env.acik));
+  const opakKapak = akilliUyku && (girisAcik || (!!limanPanel?.acik && !env.acik));
   if (opakKapak) _kapakKare++; else _kapakKare = 0;
   _tamEkranUyku = opakKapak && _kapakKare > 18;
   // Liman bölgesinde (yalnız gerçek güvenli liman içi; savaş haritalarında merkezde 60'a düşmez) veya liman menüsünde 60 FPS
@@ -7202,6 +7202,7 @@ function dongu(simdi) {
         }
         if (hazir || bozuk) { _glCtx.deleteQuery(_gpuSorgu); _gpuSorgu = null; }
       }
+      if (_tamEkranUyku && !_gpuSorgu) _gpuDonanimMs = -1;
       if (!_gpuSorgu && (_perfKare & 15) === 1 && !_tamEkranUyku) {
         _gpuSorgu = _glCtx.createQuery();
         _glCtx.beginQuery(_gpuExt.TIME_ELAPSED_EXT, _gpuSorgu);
@@ -7213,7 +7214,7 @@ function dongu(simdi) {
   const _npcT0 = performance.now();
   npcKuyrukIsle();
   const _npcMs = performance.now() - _npcT0;
-  if (!durakli) adim(dt);
+  if (!durakli) adim(dt, limanSakin);
 
   if (_gpuAktif && _gpuExt && _glCtx) {
     _glCtx.endQuery(_gpuExt.TIME_ELAPSED_EXT);

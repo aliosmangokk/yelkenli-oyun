@@ -73,10 +73,11 @@ export function afrikaAtmosferKur(S) {
   const kare = new THREE.PlaneGeometry(1, 1);
 
   // 1) Alev çiçeği yaprakları (alev 80 + liman 20) + Kapok tüyleri (kapok 60)
-  const yBas = [], yRenk = [], yTohum = [], yTip = [], c = new THREE.Color();
+  const yBas = [], yRenk = [], yTohum = [], yTip = [], ucanAdalar = [], c = new THREE.Color();
   for (const [ad, adet, renk, tip] of UCAN) {
     const a = ada(ad);
     if (!a) continue;
+    ucanAdalar.push([a.x, a.z, Math.hypot(a.genislik, a.boyM) * .45 + 15]);
     c.setHex(renk, THREE.LinearSRGBColorSpace);
     for (let i = 0; i < adet; i++) {
       const aci = rnd() * 6.283, r = Math.sqrt(rnd()) * (tip ? .42 : .34);
@@ -84,12 +85,15 @@ export function afrikaAtmosferKur(S) {
       yBas.push(x, z); yRenk.push(c.r, c.g, c.b); yTohum.push(rnd(), rnd(), rnd(), rnd()); yTip.push(tip);
     }
   }
-  grup.add(kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum], ['aTip', 1, yTip]], malzeme(`
+  const ucanMesh = kopya(kare, [['aBas', 2, yBas], ['aRenk', 3, yRenk], ['aTohum', 4, yTohum], ['aTip', 1, yTip]], malzeme(`
     uniform float uT;attribute vec2 aBas;attribute vec3 aRenk;attribute vec4 aTohum;attribute float aTip;
     varying vec2 vP;varying vec4 vC;varying float vN;
     void main(){${KAMERAYA}
       float hiz=mix(.072+.042*aTohum.y,.024+.016*aTohum.y,aTip);
-      float f=fract(uT*hiz+aTohum.x),d=uT*mix(1.1+aTohum.z*1.3,.45+aTohum.z*.55,aTip)+aTohum.w*6.283;
+      float f=fract(uT*hiz+aTohum.x);
+      float alfa=smoothstep(0.,.12,f)*(1.-smoothstep(.74,1.,f))*mix(.90,.74,aTip)*gorus(aBas);
+      if(alfa<.007){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
+      float d=uT*mix(1.1+aTohum.z*1.3,.45+aTohum.z*.55,aTip)+aTohum.w*6.283;
       vec3 o=vec3(aBas.x,mix(3.+10.*f*(1.-f)*4.,5.+6.*sin(d*.8)+4.*f,aTip),aBas.y);
       float yatay=mix(f*(58.+44.*aTohum.z)+sin(d*.8)*2.4,f*(26.+18.*aTohum.z)+sin(d*.65)*4.2,aTip);
       float dikey=mix(f*f*(18.+22.*aTohum.w)-sin(d*.55+1.7)*2.2,-sin(d*.9+aTohum.y*6.283)*4.8,aTip);
@@ -98,9 +102,9 @@ export function afrikaAtmosferKur(S) {
       vec2 sekil=mix(vec2(1.,.60)*vec2(1.,.38+.62*abs(cos(d*1.3))),vec2(1.,1.),aTip);
       vec2 q=mat2(ca,sa,-sa,ca)*(position.xy*sekil*b);
       vN=mix(0.,.65,aTip);vP=position.xy*2.;
-      float alfa=smoothstep(0.,.12,f)*(1.-smoothstep(.74,1.,f))*mix(.90,.74,aTip)*gorus(aBas);
       vC=vec4(aRenk*(.88+.12*sa),alfa);
-      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, PARCA_FS), 5.3));
+      gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, PARCA_FS), 5.3);
+  grup.add(ucanMesh);
 
   // 2) Görüş sınırı: bakır akşam tozu (imza) + kapok tüyü; geminin yakın çevresi tamamen temiz
   const sBas = [], sRenk = [], sTohum = [], sTip = [];
@@ -124,8 +128,9 @@ export function afrikaAtmosferKur(S) {
       float kusak=smoothstep(uSinir.x*.52,uSinir.x*.92,r)*gorus(w);
       float esinti=.5+.25*(sin(w.x*.019+w.y*.011+uT*.09)+sin(w.y*.023-w.x*.014-uT*.06));
       float a=kusak*mix(.20,1.,smoothstep(.32,.68,esinti+(aTohum.w-.5)*.22));
+      if(a<.015){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vC=vec4(0.);vN=0.;return;}
       float yakin=step(.93,aTohum.z),d=uT*mix(.45+.5*aTohum.z,.7+.8*aTohum.z,aTip)+aTohum.w*6.283;
-      float b=mix(mix(1.8+1.4*aTohum.y,4.6+1.8*aTohum.y,yakin),mix(2.2+2.0*aTohum.y,6.2+2.2*aTohum.y,yakin),aTip)*step(.015,a);
+      float b=mix(mix(1.8+1.4*aTohum.y,4.6+1.8*aTohum.y,yakin),mix(2.2+2.0*aTohum.y,6.2+2.2*aTohum.y,yakin),aTip);
       float ca=cos(d),sa=sin(d);
       vec2 q=mat2(ca,sa,-sa,ca)*(position.xy*b);
       vec3 o=vec3(w.x,7.5,w.y)+sagE*sin(d*.6)*2.8-yukE*sin(d*.55+1.4)*2.4;
@@ -134,20 +139,23 @@ export function afrikaAtmosferKur(S) {
       gl_Position=projectionMatrix*viewMatrix*vec4(o+sagE*q.x+yukE*q.y,1.);}`, PARCA_FS), 5.3));
 
   // 3) Ocak dumanı: liman 2, altin 1, boyali 1
-  const dBas = [], dTohum = [];
+  const dBas = [], dTohum = [], bacaNoktalar = [];
   for (const [ad, u, v, guc] of BACA) {
     const a = ada(ad);
     if (!a) continue;
     const n = 7, [x, z] = nokta(a, u, v);
+    bacaNoktalar.push([x, z, 10]);
     for (let i = 0; i < n; i++) { dBas.push(x, z, guc); dTohum.push(i / n, rnd(), rnd()); }
   }
-  grup.add(kopya(kare, [['aBas', 3, dBas], ['aTohum', 3, dTohum]], malzeme(`
+  const dumanMesh = kopya(kare, [['aBas', 3, dBas], ['aTohum', 3, dTohum]], malzeme(`
     uniform float uT;attribute vec3 aBas;attribute vec3 aTohum;varying vec2 vP;varying float vA;varying float vF;varying float vS;
     void main(){${KAMERAYA}
       float f=fract(uT*.095+aTohum.x),g=aBas.z;
+      vA=smoothstep(0.,.07,f)*pow(1.-f,1.55)*.40*gorus(aBas.xy);
+      if(vA<.003){gl_Position=vec4(2.,2.,2.,1.);vP=vec2(0.);vF=0.;vS=0.;return;}
       vec3 o=vec3(aBas.x,.5,aBas.y)+yukE*(f*28.*g*(1.-.28*f))+sagE*(f*f*28.*g+sin(uT*.55+aTohum.y*6.283)*1.3*f*g);
       float b=g*(3.0+13.*pow(f,.8))*(.85+.3*aTohum.z);
-      vP=position.xy*2.;vF=f;vS=aTohum.y*40.;vA=smoothstep(0.,.07,f)*pow(1.-f,1.55)*.40*gorus(aBas.xy);
+      vP=position.xy*2.;vF=f;vS=aTohum.y*40.;
       gl_Position=projectionMatrix*viewMatrix*vec4(o+(sagE*position.x+yukE*position.y)*b,1.);}`, `
     uniform float uT;varying vec2 vP;varying float vA;varying float vF;varying float vS;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -155,7 +163,8 @@ export function afrikaAtmosferKur(S) {
     void main(){float g=n(vP*1.7+vS+vec2(0.,-uT*.24))*.65+n(vP*3.6+vS*2.)*.35,r=length(vP)+(g-.5)*.75;
       float a=(1.-smoothstep(.12,.92,r))*vA*(.55+.75*g);if(a<.004) discard;
       vec3 c=mix(vec3(.52,.46,.41),vec3(.92,.86,.78),clamp(vF*1.2+(g-.4)*.5-vP.x*.12,0.,1.));
-      gl_FragColor=vec4(c,a);}`), 5.2));
+      gl_FragColor=vec4(c,a);}`), 5.2);
+  grup.add(dumanMesh);
 
   // 4 & 5) Pelikan grupları (3×4, suya yakın, uzun süzülüş) + Arıkuşu sürüsü (10 küçük hızlı turkuaz-kızıl kuş) + deniz gölgeleri
   const kus = new THREE.BufferGeometry();
@@ -164,11 +173,12 @@ export function afrikaAtmosferKur(S) {
     kus.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3));
     kus.setIndex([1, 3, 4, 1, 4, 10, 3, 5, 4, 6, 8, 7, 6, 11, 8, 7, 8, 9, 0, 1, 10, 0, 10, 11, 0, 11, 6, 11, 10, 2, 10, 12, 2, 11, 2, 13]);
   }
-  const kMerkez = [], kYol = [], kTohum = [], kTur = [];
+  const kMerkez = [], kYol = [], kTohum = [], kTur = [], kusAdalar = [];
   // Pelikanlar: 3 sıkı grup × 4 büyük kuş (aynı yön/hız etrafında V-hattı, 13–16 m/sn, suya yakın)
   for (const [ad, adet, R] of PELIKAN) {
     const a = ada(ad);
     if (!a) continue;
+    kusAdalar.push([a.x, a.z, R * 1.8 + 40]);
     const yon = rnd() < .5 ? -1 : 1, grupFaz = rnd(), grupHiz = 13 + 3 * rnd(), grupYuk = 13 + 5 * rnd();
     const gx = a.x + (rnd() - .5) * R * .4, gz = a.z + (rnd() - .5) * R * .4;
     for (let i = 0; i < adet; i++) {
@@ -182,6 +192,7 @@ export function afrikaAtmosferKur(S) {
   for (const [ad, adet, R] of ARIKUSU) {
     const a = ada(ad);
     if (!a) continue;
+    kusAdalar.push([a.x, a.z, R * 1.9 + 40]);
     for (let i = 0; i < adet; i++) {
       kMerkez.push(a.x + (rnd() - .5) * R * .75, a.z + (rnd() - .5) * R * .75);
       kYol.push(Math.max(42, R * (.55 + .55 * rnd())), 22 + 12 * rnd(), (rnd() < .5 ? -1 : 1) * (25 + 6 * rnd()));
@@ -211,22 +222,37 @@ export function afrikaAtmosferKur(S) {
       vec3 o=vec3(o0.x,aYol.y+sin(uT*.32+aTohum.y*6.283)*mix(2.2,4.2,aTur)-cirp*.30*sin(faz-.4),o0.y);
       vec2 q=ya*position.x*b*(1.-.14*cirp*kanat*(.5-.5*cos(faz-kanat*1.15)))+il*(position.z-.10*cirp*kanat*cos(faz))*b;
       vK=kanat;vG=gorus(o.xz);vT=aTur;
+      if(vG<.002){gl_Position=vec4(2.,2.,2.,1.);return;}
       ${golge ? 'vec3 s=vec3(o.x+q.x+o.y*.42,.4,o.z+q.y-o.y*.16);' : 'vec3 s=o+vec3(q.x,(y+position.x*yatis)*b,q.y);'}
       gl_Position=projectionMatrix*viewMatrix*vec4(s,1.);}`;
   const kusOz = [['aMerkez', 2, kMerkez], ['aYol', 3, kYol], ['aTohum', 2, kTohum], ['aTur', 1, kTur]];
-  grup.add(kopya(kus, kusOz, malzeme(KUS_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.10,.20*vG);}'), 5.1));
-  grup.add(kopya(kus, kusOz, malzeme(KUS_VS(false), `
+  const kusGolgeMesh = kopya(kus, kusOz, malzeme(KUS_VS(true), 'varying float vG;void main(){gl_FragColor=vec4(.03,.08,.10,.20*vG);}'), 5.1);
+  const kusGovdeMesh = kopya(kus, kusOz, malzeme(KUS_VS(false), `
     varying float vK;varying float vG;varying float vT;
     void main(){
       vec3 pel=mix(vec3(.96,.93,.86),vec3(.78,.74,.68),smoothstep(.15,.62,vK));
       pel=mix(pel,vec3(.18,.16,.15),smoothstep(.76,.92,vK));
       vec3 ari=mix(vec3(.14,.74,.76),vec3(.88,.26,.18),smoothstep(.18,.68,vK));
       ari=mix(ari,vec3(.96,.76,.22),smoothstep(.78,.95,vK));
-      gl_FragColor=vec4(mix(pel,ari,vT),vG);}`), 5.4));
+      gl_FragColor=vec4(mix(pel,ari,vT),vG);}`), 5.4);
+  grup.add(kusGolgeMesh, kusGovdeMesh);
+
+  const menzildeMi = (liste, x, z, r) => {
+    for (let i = 0; i < liste.length; i++) {
+      const m = liste[i], dx = m[0] - x, dz = m[1] - z, mr = r + m[2];
+      if (dx * dx + dz * dz <= mr * mr) return true;
+    }
+    return false;
+  };
 
   S.add(grup);
   return {
-    guncelle(t, x, z, sisBas, sisBit) { uT.value = t; uOyuncu.value.set(x, z); uSinir.value.set(sisBas, sisBit); },
+    guncelle(t, x, z, sisBas, sisBit) {
+      uT.value = t; uOyuncu.value.set(x, z); uSinir.value.set(sisBas, sisBit);
+      ucanMesh.visible = menzildeMi(ucanAdalar, x, z, sisBit);
+      dumanMesh.visible = menzildeMi(bacaNoktalar, x, z, sisBit);
+      kusGolgeMesh.visible = kusGovdeMesh.visible = menzildeMi(kusAdalar, x, z, sisBit);
+    },
     gorunurAyarla(v) { grup.visible = v; }
   };
 }
