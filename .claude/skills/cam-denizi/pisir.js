@@ -254,7 +254,7 @@ const KANADA = [
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kanada/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 // Muson Adaları. Kara maskesi kaynak/muson/kara_<ad>.png (DENIZ=31,100,100). Sıra: 0 liman; kokkopru yaşayan kök köprü üst katmanı
 const MUSON = [
-  ['liman', -560, -330, 365, 4000, { keskin: 0.9 }],
+  ['liman', -560, -330, 330, 3456, { keskin: 0.9 }],
   ['kokkopru', 250, -460, 270, 2848, { keskin: 1.35, gecitYari: 68, gecit: [[504, 150], [505, 192], [508, 256], [512, 320], [514, 384], [514, 448], [516, 512], [516, 576], [520, 640], [524, 704], [528, 768], [532, 832], [536, 896], [538, 940]] }],
   ['teras', 630, -200, 230, 2720, { keskin: 0.9 }],
   ['gol', -60, -700, 260, 2688, { keskin: 1.65 }],
@@ -353,6 +353,11 @@ const ELLE_KAYA = {
     [[113, 608], [132, 574], [164, 566], [166, 608], [201, 642], [250, 658], [254, 705], [208, 701], [187, 680], [157, 675], [147, 646], [119, 637]]
   ]
 };
+// Muson limanı (2026-12-30): köprülü kanal ve mağara gölü gemiye kapalı, resimde su olarak kalır
+if (HARITA === 'muson') ELLE_KAYA.liman = [
+  [[157, 393], [267, 400], [380, 467], [420, 543], [357, 553], [320, 513], [220, 460], [153, 433]],
+  [[593, 383], [773, 383], [773, 453], [593, 427]]
+];
 const kare = (x, y, r) => [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]];
 // Kule anteni gibi ince, yüksekte duran parçalar: çarpışmadan çıkarılır (gemi üstüne geçip sıkışmasın)
 const ELLE_SU = {
@@ -475,11 +480,11 @@ function yaprakAc(rc, a, D, bpx) {
 // Liman ekranı görseli: köy yakından, tam ekran; arkada deniz Santorini'deki gibi koyu zemine karışır, koyun yeşim suyu kalır.
 // Kutu 1024'lük ızgarada (oran limanPanel.js ile aynı: 985/616). Yazıların arkası index.html'de (.tam-liman) koyulaşır.
 async function limanSahnesi(rc, a, D) {
-  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'muson' ? [14, 306, 996, 404, 4.25, 495, 585, 195, 120, 560, 695] : HARITA === 'kanada' ? [14, 306, 996, 404, 4.25, 495, 575, 195, 120, 560, 690] : HARITA === 'sibirya' ? [10, 315, 996, 404, 4.25, 495, 575, 195, 130, 565, 690] : HARITA === 'afrika' ? [14, 306, 996, 404, 4.25, 496, 575, 200, 115, 560, 690] : HARITA === 'japonya' ? [14, 306, 996, 404, 4.25, 520, 605, 190, 135, 570, 690] : HARITA === 'misir' ? [14, 306, 996, 404, 4.25, 506, 584, 185, 130, 560, 690] : HARITA === 'avustralya' ? [18, 306, 988, 404, 4.25, 505, 585, 160, 145, 555, 690] : HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], uz = uzaklik(a.kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
+  const [X, Y, W, H, B, KX, KY, KA, KB, S0, S1] = HARITA === 'muson' ? [20, 250, 985, 616, 3.6, 500, 640, 150, 130, 640, 820] : HARITA === 'kanada' ? [14, 306, 996, 404, 4.25, 495, 575, 195, 120, 560, 690] : HARITA === 'sibirya' ? [10, 315, 996, 404, 4.25, 495, 575, 195, 130, 565, 690] : HARITA === 'afrika' ? [14, 306, 996, 404, 4.25, 496, 575, 200, 115, 560, 690] : HARITA === 'japonya' ? [14, 306, 996, 404, 4.25, 520, 605, 190, 135, 570, 690] : HARITA === 'misir' ? [14, 306, 996, 404, 4.25, 506, 584, 185, 130, 560, 690] : HARITA === 'avustralya' ? [18, 306, 988, 404, 4.25, 505, 585, 160, 145, 555, 690] : HARITA === 'endulus' ? [14, 306, 996, 404, 4.25, 520, 590, 200, 150, 575, 690] : HARITA === 'kuzey' ? [28, 364, 968, 336, 4.25, 525, 620, 250, 55, 505, 603] : HARITA === 'amazon' ? [20, 226, 985, 616, 3.6, 487, 672, 135, 95, 430, 640] : [20, 185, 985, 616, 3.6, 600, 655, 190, 115, 430, 640], kara = HARITA === 'muson' ? a.engel : a.kara, uz = uzaklik(kara), at = tuval(W, H), ag = at.getContext('2d'), al = ag.createImageData(W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x + X, gy = y + Y, on = sm(S0, S1, gy), koy = 1 - sm(.4, 1.42, Math.hypot((gx - KX) / KA, (gy - KY) / KB));
-    const kn = Math.min(1, (SISLI ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
-    al.data[(y * W + x) * 4 + 3] = 255 * Math.max((1 - sm(3 * on, 7 + 43 * on, uz[gy * G + gx])) * (a.kara[gy * G + gx] ? 1 : .5 + .5 * on), koy) * kn;
+    const kn = Math.min(1, (SISLI || HARITA === 'muson' ? Math.min(x, W - 1 - x) : Math.min(x, W - 1 - x, y, H - 1 - y)) / 24);
+    al.data[(y * W + x) * 4 + 3] = 255 * Math.max((1 - sm(3 * on, 7 + 43 * on, uz[gy * G + gx])) * (kara[gy * G + gx] ? 1 : .5 + .5 * on), koy) * kn;
   }
   ag.putImageData(al, 0, 0);
   const lc = tuval(W * B, H * B), g = lc.getContext('2d'); g.imageSmoothingQuality = 'high';

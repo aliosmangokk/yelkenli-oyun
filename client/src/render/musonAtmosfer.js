@@ -36,12 +36,12 @@ const BUGU_NOKTA = [
   ['gol', .38, .24, 38], ['gol', .62, .26, 36], ['gol', .50, .18, 40],
   ['kokkopru', .28, .24, 34], ['kokkopru', .72, .24, 34],
   ['cicek', .42, .20, 34], ['cicek', .58, .22, 32],
-  ['liman', .34, .22, 36], ['liman', .50, .18, 38], ['liman', .66, .22, 36]
+  ['liman', .42, .12, 36], ['liman', .59, .13, 38], ['liman', .78, .20, 36]
 ];
 // Şelale serpintisi: cicek (2), liman (1), teras (1), pinisi (1)
 const SELALE = [
   ['cicek', .47, .47, 1.0], ['cicek', .55, .48, 1.0],
-  ['liman', .59, .45, .75], ['teras', .60, .42, .80], ['pinisi', .59, .40, .80]
+  ['liman', .64, .32, .55], ['teras', .60, .42, .80], ['pinisi', .59, .40, .80]
 ];
 // Kırlangıç sürüsü: yesilkaya ve liman kayasında toplam 12 küçük hızlı kuş (28–34 m/sn), sık kıvrılan yol
 const KIRLANGIC = [['yesilkaya', 6, 74], ['liman', 6, 88]];

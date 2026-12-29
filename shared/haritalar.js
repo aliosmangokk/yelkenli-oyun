@@ -539,9 +539,9 @@ export const HARITALAR = {
     adaGorsel: MUSON_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -540, z: -261, h: -1.42 },
+      baslangic: { x: -546, z: -258, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -544, z: -279, r: 66 }
+      guvenli: { x: -543, z: -258, r: 66 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 78 },
