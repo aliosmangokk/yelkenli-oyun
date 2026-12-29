@@ -6267,30 +6267,7 @@ function adim(dt, limanSakin = false) {
     }
     oyuncuSur(oyuncu, hedef, dt);
     haritaCanlilikAdim(dt);
-    // İstemci öngörüsünde diğer online kaptanların ve NPC'lerin içinden geçmeyi önle (0 paket, pürüzsüz gövde çarpışması)
-    // Sunucudaki gemiAyirAdim ile aynı: itme ≤ 40 m/sn, hız kesilmez (yalnız konum), karaya itmez
-    if (oyuncu.hp > 0 && !oyuncu.baskinda && !limanda(oyuncu.x, oyuncu.z)) {
-      const oBen = oyuncu.gemiOlcek || 1;
-      const itMax = 40 * dt;
-      const govdeIt = (ox, oz, minM) => {
-        const dx = oyuncu.x - ox, dz = oyuncu.z - oz, d2 = dx * dx + dz * dz;
-        if (d2 >= minM * minM) return;
-        const d = Math.sqrt(d2) || 0.05;
-        const [px, pz] = govdeItmeYonu(oyuncu.h, -dx / d, -dz / d);
-        const it = Math.min(itMax, (minM - d) * 0.78);
-        const nx = oyuncu.x + px * it, nz = oyuncu.z + pz * it;
-        if (!karada(nx, nz, 1.2)) { oyuncu.x = nx; oyuncu.z = nz; }
-      };
-      for (const [, u] of uzakOyuncular) {
-        if (!u?.s || !u.aoiAktif || u.s.hp <= 0 || limanda(u.s.x, u.s.z)) continue;
-        govdeIt(u.s.x, u.s.z, 19.0 * ((oBen + (u.s.gemiOlcek || 1)) * 0.5));
-      }
-      for (let i = 0; i < dusmanlar.length; i++) {
-        const ds = dusmanlar[i]?.s;
-        if (!ds || ds.hp <= 0 || !dusmanlar[i].aoiAktif || dusmanlar[i].refakat) continue;
-        govdeIt(ds.x, ds.z, 21.0 * ((oBen + (ds.gemiOlcek || 1)) * 0.5));
-      }
-    }
+    // İttirme kapalı: gemiler birbirini itmez (sunucudaki gemiAyirAdim ile birebir uyumlu)
     if (sunucuBen.hazir) {
       // 20 Hz paketler arasında sunucu konumunu kendi hızıyla ilerlet → düzeltme basamak basamak değil, akıcı
       if (sunucuBen.yas < .2) {
@@ -6358,8 +6335,9 @@ function adim(dt, limanSakin = false) {
         if (simdiC - (d._carpismaMs || 0) < 2200) continue;
         d._carpismaMs = simdiC;
         const oncekiN = d.s.hp, oncekiO = oyuncu.hp;
-        const dmgOtoN = Math.max(1, Math.min(Math.round((d.s.maxHp || 120) * 0.25), Math.round(oncekiO * (0.08 + Math.random() * 0.04))));
-        const dmgNtoO = Math.max(1, Math.min(Math.round((oyuncu.maxHp || 165) * 0.25), Math.round(oncekiN * (0.08 + Math.random() * 0.04))));
+        // Çarpışma hasarı %80 azaltıldı (%1.6–%2.4 · tavan %5 maxHp)
+        const dmgOtoN = Math.max(1, Math.min(Math.round((d.s.maxHp || 120) * 0.05), Math.round(oncekiO * (0.016 + Math.random() * 0.008))));
+        const dmgNtoO = Math.max(1, Math.min(Math.round((oyuncu.maxHp || 165) * 0.05), Math.round(oncekiN * (0.016 + Math.random() * 0.008))));
         const battiN = hasarVer(d.s, dmgOtoN);
         filoHasariSay(d, Math.round(oncekiN - d.s.hp));
         const battiO = hasarVer(oyuncu, dmgNtoO);

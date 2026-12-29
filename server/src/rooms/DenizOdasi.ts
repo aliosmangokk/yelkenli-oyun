@@ -4906,7 +4906,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     }
-    // Çarpışma sırasında her iki taraf mevcut canına göre ~%10 (%8–%12) aralığında birbirine hasar verir (çift başına 2.2 sn bekleme)
+    // Çarpışma sırasında her iki taraf azaltılmış (-%80) hasar verir: mevcut canın %1.6–%2.4'ü, tavan %5 maxHp (çift başına 2.2 sn bekleme)
     for (let ci = 0; ci < this.tmpCarpismalar.length; ci++) {
       const c = this.tmpCarpismalar[ci];
       if (c.aTip === 'oyuncu' && c.bTip === 'oyuncu') {
@@ -4917,8 +4917,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (adimMs - (this.carpismaCd.get(anahtar) || 0) < 2200) continue;
         this.carpismaCd.set(anahtar, adimMs);
         const oncekiA = oyA.s.hp, oncekiB = oyB.s.hp;
-        const dmgAtoB = Math.max(1, Math.min(Math.round((oyB.s.maxHp || 165) * 0.25), Math.round(oncekiA * (0.08 + Math.random() * 0.04))));
-        const dmgBtoA = Math.max(1, Math.min(Math.round((oyA.s.maxHp || 165) * 0.25), Math.round(oncekiB * (0.08 + Math.random() * 0.04))));
+        const dmgAtoB = Math.max(1, Math.min(Math.round((oyB.s.maxHp || 165) * 0.05), Math.round(oncekiA * (0.016 + Math.random() * 0.008))));
+        const dmgBtoA = Math.max(1, Math.min(Math.round((oyA.s.maxHp || 165) * 0.05), Math.round(oncekiB * (0.016 + Math.random() * 0.008))));
         const battiB = hasarVer(oyB.s, dmgAtoB);
         const battiA = hasarVer(oyA.s, dmgBtoA);
         this.kanSay(oyA, oyB, oncekiB - Math.max(0, oyB.s.hp));
@@ -4947,8 +4947,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (adimMs - (this.carpismaCd.get(anahtar) || 0) < 2200) continue;
         this.carpismaCd.set(anahtar, adimMs);
         const oncekiN = n.s.hp, oncekiO = oy.s.hp;
-        const dmgOtoN = Math.max(1, Math.min(Math.round((n.tanim.maxHp || 120) * 0.25), Math.round(oncekiO * (0.08 + Math.random() * 0.04))));
-        const dmgNtoO = Math.max(1, Math.min(Math.round((oy.s.maxHp || 165) * 0.25), Math.round(oncekiN * (0.08 + Math.random() * 0.04))));
+        const dmgOtoN = Math.max(1, Math.min(Math.round((n.tanim.maxHp || 120) * 0.05), Math.round(oncekiO * (0.016 + Math.random() * 0.008))));
+        const dmgNtoO = Math.max(1, Math.min(Math.round((oy.s.maxHp || 165) * 0.05), Math.round(oncekiN * (0.016 + Math.random() * 0.008))));
         const battiN = hasarVer(n.s, dmgOtoN);
         const battiO = hasarVer(oy.s, dmgNtoO);
         // Savunmadaki gemiye ancak oyuncu yürürken bindirirse saldırı sayılır; takip sürerken ya da duran oyuncuya
