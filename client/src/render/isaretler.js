@@ -9,25 +9,114 @@ const halkaG = new THREE.RingGeometry(10.2, 10.9, 72);
 const dolguG = new THREE.CircleGeometry(10.2, 72);
 const rutbeDuzlemG = new THREE.PlaneGeometry(1, 1);
 const RUTBE_HALKA_AYAR = {
-  10: { cap: 23.5, kemer: 8,  uc: 4,  ana: '#ff3444', ikincil: '#ff9676', karaTaban: 0.0,  hiz: 0.15 },
-  11: { cap: 24.8, kemer: 12, uc: 8,  ana: '#ff2438', ikincil: '#ff806a', karaTaban: 0.0,  hiz: 0.18 },
-  12: { cap: 26.1, kemer: 16, uc: 8,  ana: '#f51428', ikincil: '#ff6668', karaTaban: 0.0,  hiz: 0.20 },
-  13: { cap: 27.4, kemer: 16, uc: 8,  ana: '#e0182e', ikincil: '#ff5264', karaTaban: 0.54, hiz: 0.22 },
-  14: { cap: 28.7, kemer: 16, uc: 12, ana: '#ff2036', ikincil: '#e8dae2', karaTaban: 0.76, hiz: 0.25 },
-  15: { cap: 30.0, kemer: 16, uc: 16, ana: '#ff1c34', ikincil: '#fff0ea', karaTaban: 0.92, hiz: 0.28 }
+  10: { cap: 23.5, kemer: 8,  uc: 4,  ana: 0xe61e2e, kor: 0xff6b4a, kara: 0.24, hiz: 0.16, duman: 0.42 },
+  11: { cap: 24.8, kemer: 12, uc: 8,  ana: 0xe81426, kor: 0xff5a3c, kara: 0.34, hiz: 0.19, duman: 0.50 },
+  12: { cap: 26.1, kemer: 16, uc: 8,  ana: 0xff1224, kor: 0xff4832, kara: 0.46, hiz: 0.22, duman: 0.60 },
+  13: { cap: 27.4, kemer: 16, uc: 8,  ana: 0xd90e22, kor: 0xff4234, kara: 0.72, hiz: 0.24, duman: 0.74 },
+  14: { cap: 28.7, kemer: 16, uc: 12, ana: 0xc80a1c, kor: 0xff362e, kara: 0.88, hiz: 0.27, duman: 0.86 },
+  15: { cap: 30.0, kemer: 16, uc: 16, ana: 0xd8081e, kor: 0xff4e38, kara: 1.00, hiz: 0.30, duman: 1.00 }
 };
-const _rutbeHalkaMat = new Map();
-function rutbeHalkaMatAl(sv) {
+
+const RUTBE_AAA_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+// AAA Abis Filigran Su Yüzeyi Çemberi: tek 2-üçgen düzlemde 2 ters dönen oyma katmanı (R+G) + akan kor dalgası +
+// organik koyu kontrast/obsidyen tutulma dumanı (gündüz turkuaz suda bile kristal görünür) + Ctrl+1 / terfi darbe şoku!
+const RUTBE_AAA_FRAG = `
+  uniform sampler2D uMask;
+  uniform float uT;
+  uniform float uHiz;
+  uniform float uKara;
+  uniform float uDuman;
+  uniform float uParlak;
+  uniform float uDarbe;
+  uniform vec3 uAna;
+  uniform vec3 uKor;
+  varying vec2 vUv;
+
+  float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+  vec2 rotUv(vec2 uv, float ang) {
+    vec2 p = uv - 0.5;
+    float c = cos(ang), s = sin(ang);
+    return vec2(p.x * c - p.y * s, p.x * s + p.y * c) + 0.5;
+  }
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    if (r > 1.0) discard;
+    float a = atan(p.y, p.x);
+
+    float oymaDis = texture2D(uMask, rotUv(vUv,  uT * uHiz)).r;
+    float oymaIc  = texture2D(uMask, rotUv(vUv, -uT * uHiz * 0.72)).g;
+
+    float akis = 0.5 + 0.5 * sin(a * 3.0 - uT * 2.3 + sin(r * 10.0) * 0.6);
+    float nabiz = 0.88 + 0.12 * sin(uT * 2.8 + a * 2.0);
+    float darbeBoost = uDarbe > 0.001 ? (1.0 + sin(uDarbe * 3.14159) * 1.15) : 1.0;
+
+    float kir = sin(a * 7.0 + uT * 1.3) * 0.028
+              + sin(a * 13.0 - uT * 1.9) * 0.016
+              + sin(a * 23.0 + uT * 0.9) * 0.008;
+    float rk = r + kir;
+
+    // Koyu kontrast / Obsidyen tutulma tabanı: R10-12 sıcak kızıl-gölge çerçeve, R13-15 zifiri obsidyen tutulma
+    float karaBand = smoothstep(0.44, 0.72, rk) * (1.0 - smoothstep(0.87, 1.00, rk));
+    float karaDalga = 0.78 + 0.22 * sin(a * 9.0 - uT * 1.6 + r * 8.0);
+    float karaAlpha = karaBand * karaDalga * uKara * 0.92;
+
+    float disHale = exp(-pow((rk - 0.87) / 0.064, 2.0)) * (0.34 + 0.26 * akis) * uDuman;
+    float kGrid = floor((a + 3.14159 + uT * 0.25) / 6.28318 * 48.0);
+    float kRnd = hs(vec2(kGrid, 7.0));
+    float kR = 0.84 + fract(kRnd * 13.7 + uT * 0.18) * 0.14;
+    float kMask = step(0.68, kRnd) * exp(-pow((r - kR) / 0.018, 2.0)) * pow(max(0.0, sin((a + uT * 0.25) * 24.0)), 10.0) * uDuman;
+
+    float sokGuc = 0.0;
+    if (uDarbe > 0.001 && uDarbe < 0.999) {
+      float sR = mix(0.28, 0.97, pow(uDarbe, 0.65));
+      float sKalin = mix(0.085, 0.024, uDarbe);
+      float sHalka = exp(-pow((rk - sR) / sKalin, 2.0));
+      float sCatlak = pow(max(0.0, cos(a * 9.0 + sin(r * 16.0) * 0.5)), 14.0) * smoothstep(0.22, sR, rk) * (1.0 - smoothstep(sR, sR + 0.08, rk));
+      float sFade = pow(1.0 - uDarbe, 1.35) * smoothstep(0.0, 0.08, uDarbe);
+      sokGuc = (sHalka * 1.3 + sCatlak * 0.95) * sFade;
+    }
+
+    float oymaTop = clamp(oymaDis * 1.2 + oymaIc * 0.86, 0.0, 1.45);
+    float korVurgu = pow(akis, 2.2) * 0.72 + sokGuc * 0.45;
+    vec3 oymaBase = mix(uAna, mix(vec3(0.14, 0.04, 0.08), uAna, 0.42 + 0.58 * akis), smoothstep(0.55, 0.95, uKara) * 0.65);
+    vec3 oymaRenk = mix(oymaBase, uKor, clamp(korVurgu, 0.0, 1.0));
+    vec3 parilti = oymaRenk * (oymaTop * (0.96 + 0.34 * akis) * nabiz * uParlak * darbeBoost);
+    parilti += mix(uAna, uKor, 0.35) * (disHale * (1.0 - smoothstep(0.55, 0.95, uKara) * 0.42) * 0.88 * uParlak);
+    parilti += uKor * (kMask * 1.5 * uParlak);
+    parilti += mix(uAna, uKor, 0.62) * (sokGuc * 1.4);
+
+    float isikAlpha = clamp(oymaTop * 0.94 + disHale * 0.62 + kMask * 0.95 + sokGuc * 0.96, 0.0, 1.0);
+    float sonAlpha = clamp(max(karaAlpha, isikAlpha), 0.0, 0.97);
+    if (sonAlpha < 0.01) discard;
+
+    vec3 tabanTon = mix(vec3(0.08, 0.012, 0.02), vec3(0.012, 0.008, 0.018), smoothstep(0.45, 0.85, uKara));
+    float cizgiKarisim = clamp(oymaTop * 1.18 + kMask + sokGuc + disHale * (1.0 - smoothstep(0.5, 0.9, uKara) * 0.6), 0.0, 1.0);
+    vec3 sonRenk = mix(tabanTon, parilti, cizgiKarisim);
+    gl_FragColor = vec4(sonRenk, sonAlpha);
+  }
+`;
+
+const _rutbeMaske = new Map();
+function rutbeMaskeAl(sv) {
   const k = Math.max(10, Math.min(15, Math.floor(Number(sv) || 10)));
-  const hazir = _rutbeHalkaMat.get(k);
+  const hazir = _rutbeMaske.get(k);
   if (hazir) return hazir;
   const cfg = RUTBE_HALKA_AYAR[k];
-  // 512x512 tek seferlik tembel doku: R10-15 yoksa 0 bayt VRAM, aynı rütbedeki tüm gemiler tek dokuyu & materyali paylaşır
-  const SZ = 512, c = document.createElement('canvas');
+  // Tek seferlik tembel 1024×1024 2-kanallı maske (R: dış Abis oyma · G: iç ters rün): R10-15 yoksa 0 bayt VRAM
+  const SZ = 1024, c = document.createElement('canvas');
   c.width = c.height = SZ;
-  const g = c.getContext('2d'), cx = SZ / 2, cy = SZ / 2;
+  const g = c.getContext('2d'), cx = 512, cy = 512;
   g.clearRect(0, 0, SZ, SZ);
-  g.scale(0.5, 0.5); // 1024 koordinat uzayı → 512 pikselle 4× daha az bellek, aynı keskin oyma
   g.lineCap = 'round';
   g.lineJoin = 'round';
 
@@ -35,45 +124,48 @@ function rutbeHalkaMatAl(sv) {
     g.save();
     g.strokeStyle = renk; g.globalAlpha = a; g.lineWidth = w;
     if (kesik) g.setLineDash(kesik);
-    g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
     g.restore();
   };
 
-  if (cfg.karaTaban > 0) {
-    const gr = g.createRadialGradient(512, 512, 290, 512, 512, 500);
-    gr.addColorStop(0.0, 'rgba(2, 1, 5, 0)');
-    gr.addColorStop(0.35, `rgba(4, 2, 7, ${(cfg.karaTaban * 0.72).toFixed(2)})`);
-    gr.addColorStop(0.76, `rgba(3, 1, 6, ${(cfg.karaTaban * 0.88).toFixed(2)})`);
-    gr.addColorStop(0.92, `rgba(45, 5, 12, ${(cfg.karaTaban * 0.42).toFixed(2)})`);
-    gr.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-    g.fillStyle = gr;
-    g.beginPath(); g.arc(512, 512, 500, 0, Math.PI * 2); g.fill();
-  }
+  // === DIŞ ANA OYMA (R kanalı) ===
+  const DIS = '#ff0000';
+  daire(456, 4.4, DIS, 0.98);
+  daire(438, 2.5, DIS, 0.72);
+  daire(414, 3.4, DIS, 0.90);
+  daire(384, 2.2, DIS, 0.62);
+  daire(426, 2.8, DIS, 0.78, [10, 14]);
+  daire(399, 2.0, DIS, 0.56, [4, 13]);
 
-  daire(468, k >= 13 ? 7 : 5, k >= 14 ? '#08050b' : cfg.ana, 0.95);
-  daire(468, 3.2, cfg.ana, 0.96);
-  daire(448, 2.4, cfg.ikincil, 0.72);
-  daire(404, 3.4, cfg.ana, 0.88);
-  daire(376, 1.8, cfg.ikincil, 0.56);
-  daire(426, 2.2, cfg.ikincil, 0.6, [4, 14]);
+  for (let i = 0; i < 32; i++) {
+    const ana = i % 4 === 0, orta = i % 2 === 0;
+    const a = (i / 32) * Math.PI * 2;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    g.strokeStyle = DIS;
+    g.globalAlpha = ana ? 0.96 : orta ? 0.64 : 0.40;
+    g.lineWidth = ana ? 3.4 : 1.8;
+    g.beginPath();
+    g.moveTo(0, ana ? -472 : -460);
+    g.lineTo(0, ana ? -422 : orta ? -436 : -443);
+    g.stroke();
+    g.restore();
+  }
 
   for (let i = 0; i < cfg.kemer; i++) {
     const a = (i / cfg.kemer) * Math.PI * 2;
-    g.save();
-    g.translate(512, 512); g.rotate(a);
-    g.strokeStyle = i % 2 === 0 ? cfg.ana : cfg.ikincil;
-    g.fillStyle = cfg.ikincil;
-    g.lineWidth = k >= 14 ? 3.2 : 2.6;
-    g.globalAlpha = 0.9;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    g.strokeStyle = DIS; g.fillStyle = DIS;
+    g.lineWidth = 2.8; g.globalAlpha = 0.92;
     g.beginPath();
-    g.moveTo(0, -404);
-    g.quadraticCurveTo(32, -430, 46, -448);
-    g.quadraticCurveTo(22, -462, 0, -446);
-    g.quadraticCurveTo(-22, -462, -46, -448);
-    g.quadraticCurveTo(-32, -430, 0, -404);
+    g.moveTo(0, -384);
+    g.quadraticCurveTo(30, -406, 44, -422);
+    g.quadraticCurveTo(21, -438, 0, -423);
+    g.quadraticCurveTo(-21, -438, -44, -422);
+    g.quadraticCurveTo(-30, -406, 0, -384);
     g.stroke();
+    g.globalAlpha = 0.82;
     g.beginPath();
-    g.moveTo(0, -396); g.lineTo(6.5, -389); g.lineTo(0, -382); g.lineTo(-6.5, -389); g.closePath();
+    g.moveTo(0, -382); g.lineTo(6, -371); g.lineTo(0, -361); g.lineTo(-6, -371); g.closePath();
     g.fill();
     g.restore();
   }
@@ -81,37 +173,95 @@ function rutbeHalkaMatAl(sv) {
   for (let i = 0; i < cfg.uc; i++) {
     const ana = i % 2 === 0;
     const a = (i / cfg.uc) * Math.PI * 2;
-    g.save();
-    g.translate(512, 512); g.rotate(a);
-    g.strokeStyle = ana ? cfg.ikincil : cfg.ana;
-    g.fillStyle = ana ? cfg.ana : cfg.ikincil;
-    g.globalAlpha = ana ? 0.98 : 0.78;
-    g.lineWidth = ana ? 3.4 : 2.1;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    g.strokeStyle = DIS; g.fillStyle = DIS;
+    g.globalAlpha = ana ? 1.0 : 0.78;
+    g.lineWidth = ana ? 3.4 : 2.2;
+    const ucY = ana ? -502 : -482;
     g.beginPath();
-    g.moveTo(0, ana ? -504 : -486);
-    g.lineTo(ana ? 15 : 9, -464);
-    g.lineTo(0, -450);
-    g.lineTo(ana ? -15 : -9, -464);
+    g.moveTo(0, ucY);
+    g.lineTo(ana ? 13 : 8, -456);
+    g.lineTo(0, -436);
+    g.lineTo(ana ? -13 : -8, -456);
     g.closePath();
-    if (k >= 13 && ana) { g.save(); g.fillStyle = '#07040a'; g.fill(); g.restore(); }
     g.stroke();
-    if (ana) { g.beginPath(); g.arc(0, -470, 4.8, 0, Math.PI * 2); g.fill(); }
+    if (ana) {
+      g.beginPath(); g.arc(0, -458, 4.6, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 0.88; g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(-18, -456); g.quadraticCurveTo(-28, -468, -20, -482);
+      g.moveTo(18, -456);  g.quadraticCurveTo(28, -468, 20, -482);
+      g.stroke();
+      g.globalAlpha = 0.74; g.lineWidth = 2.2;
+      g.beginPath(); g.arc(0, 0, 372, -Math.PI * 0.5 - 0.22, -Math.PI * 0.5 + 0.22); g.stroke();
+    }
     g.restore();
   }
+
+  // === İÇ TERS DÖNEN RÜN HALKASI (G kanalı) ===
+  g.globalCompositeOperation = 'lighter';
+  const IC = '#00ff00';
+  daire(352, 3.0, IC, 0.84);
+  daire(326, 2.0, IC, 0.62, [6, 14]);
+  const rAdet = k >= 14 ? 16 : k >= 12 ? 12 : 8;
+  for (let i = 0; i < rAdet; i++) {
+    const a = (i / rAdet) * Math.PI * 2;
+    g.save(); g.translate(cx, cy); g.rotate(a);
+    g.strokeStyle = IC; g.fillStyle = IC;
+    g.globalAlpha = i % 2 === 0 ? 0.92 : 0.60;
+    g.lineWidth = 2.3;
+    g.beginPath();
+    g.moveTo(0, -365); g.lineTo(7.5, -350); g.lineTo(0, -337); g.lineTo(-7.5, -350); g.closePath();
+    g.stroke();
+    if (i % 2 === 0) { g.beginPath(); g.arc(0, -350, 3.2, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+  g.globalCompositeOperation = 'source-over';
 
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
   tex.generateMipmaps = true;
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex,
+  _rutbeMaske.set(k, tex);
+  return tex;
+}
+
+function rutbeHalkaMatKur(sv) {
+  const k = Math.max(10, Math.min(15, Math.floor(Number(sv) || 10)));
+  const cfg = RUTBE_HALKA_AYAR[k];
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uMask:   { value: rutbeMaskeAl(k) },
+      uT:      { value: 0 },
+      uHiz:    { value: cfg.hiz },
+      uKara:   { value: cfg.kara },
+      uDuman:  { value: cfg.duman },
+      uParlak: { value: 1.28 },
+      uDarbe:  { value: 0 },
+      uAna:    { value: new THREE.Color(cfg.ana) },
+      uKor:    { value: new THREE.Color(cfg.kor) }
+    },
+    vertexShader: RUTBE_AAA_VERT,
+    fragmentShader: RUTBE_AAA_FRAG,
     transparent: true,
-    opacity: k >= 13 ? 0.94 : 0.86,
-    blending: k >= 13 ? THREE.NormalBlending : THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide
   });
-  _rutbeHalkaMat.set(k, mat);
-  return mat;
+}
+
+function rutbeHalkaGuncelle(e, T) {
+  const gOlcek = Math.max(0.25, e.g.scale.x || 1);
+  // Büyük gemilerde (1.24× Amiral vb.) işlemeli altlık gövdenin altında kalmasın; kesin ≤30.0m sınırı korunur
+  const etkinCap = Math.min(30.0, Math.max(e.rutbeCap, 21.8 * gOlcek + (e.rutbeSv - 10) * 0.6));
+  e.rutbeM.scale.setScalar(etkinCap / gOlcek);
+  const u = e.rutbeM.material?.uniforms;
+  if (!u) return;
+  u.uT.value = T;
+  if (e.rutbeDarbeBas === -1) e.rutbeDarbeBas = T;
+  if (e.rutbeDarbeBas >= 0) {
+    const p = (T - e.rutbeDarbeBas) / 1.15;
+    if (p >= 1) { e.rutbeDarbeBas = -2; u.uDarbe.value = 0; }
+    else u.uDarbe.value = Math.max(0.001, p);
+  }
 }
 const duz = (geo, renk, op) => {
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: op, depthWrite: false }));
@@ -195,9 +345,7 @@ export function halkaBatchGuncelle(S, T = 0) {
     }
     for (const e of b.kayitlar.values()) {
       if (e.rutbeM && e.rutbeSv >= 10 && e.g.visible && e.g.parent) {
-        const inv = 1 / Math.max(0.25, e.g.scale.x || 1);
-        e.rutbeM.scale.setScalar(e.rutbeCap * inv);
-        e.rutbeM.rotation.z = T * e.rutbeHiz;
+        rutbeHalkaGuncelle(e, T);
       }
     }
     return;
@@ -208,11 +356,9 @@ export function halkaBatchGuncelle(S, T = 0) {
     if (e.r.visible) e.r.visible = false;
     if (e.d && e.d.visible) e.d.visible = false;
     if (!e.g.visible || !e.g.parent) continue;
-    // Rütbe 10-15 işlemeli Abis filigran halkası: sade halkayı çizmez (0 fazla çizim), kesin ≤30m çapta döner
+    // Rütbe 10-15 işlemeli Abis filigran halkası: sade halkayı çizmez (0 fazla çizim), kesin ≤30m çapta shader ile döner
     if (e.rutbeM && e.rutbeSv >= 10) {
-      const inv = 1 / Math.max(0.25, e.g.scale.x || 1);
-      e.rutbeM.scale.setScalar(e.rutbeCap * inv);
-      e.rutbeM.rotation.z = T * e.rutbeHiz;
+      rutbeHalkaGuncelle(e, T);
       continue;
     }
     if (hSay < HALKA_BATCH_MAX) {
@@ -262,12 +408,12 @@ export function gemiHalkasi(S, renk, dolgu) {
   S.add(g);
   halkaBatchAl(S).kayitlar.set(g, {
     g, r, d, rC: new THREE.Color(renk), rOp: op, dC: dolgu ? new THREE.Color(dolgu) : null,
-    rutbeSv: 0, rutbeM: null, rutbeCap: 0, rutbeHiz: 0
+    rutbeSv: 0, rutbeM: null, rutbeCap: 0, rutbeHiz: 0, rutbeDarbeBas: -2
   });
   return g;
 }
 
-// Rütbe 10–15 arası gemi altı halkasını 23.5m → 30.0m işlemeli Abis filigran mührüne geçirir (R1-9 için 0 ek yük)
+// Rütbe 10–15 arası gemi altı halkasını 23.5m → 30.0m AAA işlemeli Abis filigran mührüne geçirir (R1-9 için 0 ek yük)
 export function gemiHalkaRutbeAyarla(S, g, rutbeSv = 1) {
   if (!S || !g) return;
   const e = _halkaBatches.get(S)?.kayitlar.get(g);
@@ -276,6 +422,7 @@ export function gemiHalkaRutbeAyarla(S, g, rutbeSv = 1) {
   if (sv < 10) {
     if (e.rutbeSv === 0) return;
     e.rutbeSv = 0;
+    e.rutbeDarbeBas = -2;
     if (e.rutbeM) e.rutbeM.visible = false;
     if (!grafikAyarAl().instancedHalkaKalkan) {
       e.r.visible = true;
@@ -284,19 +431,29 @@ export function gemiHalkaRutbeAyarla(S, g, rutbeSv = 1) {
     return;
   }
   const hedefSv = Math.min(15, sv);
-  if (e.rutbeSv === hedefSv && e.rutbeM) return;
+  if (e.rutbeSv === hedefSv && e.rutbeM) {
+    e.rutbeM.visible = true;
+    return;
+  }
   const cfg = RUTBE_HALKA_AYAR[hedefSv];
-  const mat = rutbeHalkaMatAl(hedefSv);
   if (!e.rutbeM) {
-    const m = new THREE.Mesh(rutbeDuzlemG, mat);
+    const m = new THREE.Mesh(rutbeDuzlemG, rutbeHalkaMatKur(hedefSv));
     m.rotation.x = -Math.PI / 2;
-    m.position.y = 0.02;
+    m.position.y = 0.04;
     m.renderOrder = 2;
-    m.userData.paylasilan = true;
+    m.frustumCulled = false;
     g.add(m);
     e.rutbeM = m;
   } else {
-    e.rutbeM.material = mat;
+    const u = e.rutbeM.material?.uniforms;
+    if (u) {
+      u.uMask.value = rutbeMaskeAl(hedefSv);
+      u.uHiz.value = cfg.hiz;
+      u.uKara.value = cfg.kara;
+      u.uDuman.value = cfg.duman;
+      u.uAna.value.setHex(cfg.ana);
+      u.uKor.value.setHex(cfg.kor);
+    }
     e.rutbeM.visible = true;
   }
   e.rutbeSv = hedefSv;
@@ -304,8 +461,17 @@ export function gemiHalkaRutbeAyarla(S, g, rutbeSv = 1) {
   e.rutbeHiz = cfg.hiz;
   e.r.visible = false;
   if (e.d) e.d.visible = false;
-  const inv = 1 / Math.max(0.25, g.scale.x || 1);
-  e.rutbeM.scale.setScalar(cfg.cap * inv);
+  const gOlcek = Math.max(0.25, g.scale.x || 1);
+  const etkinCap = Math.min(30.0, Math.max(cfg.cap, 21.8 * gOlcek + (hedefSv - 10) * 0.6));
+  e.rutbeM.scale.setScalar(etkinCap / gOlcek);
+}
+
+// Ctrl+1 / ⌥+1 veya rütbe terfisinde işlemeli Abis halkasında anlık çatlaklı şok dalgası oynatır
+export function gemiHalkaDarbeOynat(S, g) {
+  if (!S || !g) return;
+  const e = _halkaBatches.get(S)?.kayitlar.get(g);
+  if (!e || !e.rutbeM || e.rutbeSv < 10) return;
+  e.rutbeDarbeBas = -1;
 }
 
 export function gemiHalkasiSil(S, g) {

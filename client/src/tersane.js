@@ -7,7 +7,7 @@ import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.
 import { filoVergiAyir } from '../../shared/filo.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle, adaGorevHaraciHesapla } from '../../shared/haritaCanlilik.js';
 import { ticaretVarsayilan, ticaretVeriTemizle, muhafizPayTemizle, DENIZ_ADI } from '../../shared/ticaret.js';
-import { rutbeBilgi } from '../../shared/rutbe.js';
+import { MAX_RUTBE, rutbeBilgi } from '../../shared/rutbe.js';
 import { seyirVarsayilan, seyirTemizle, seyirGemiSicilAl, seyirGunlukEkle, seyirBasarimKontrol } from '../../shared/seyirDefteri.js';
 import { kanDavasiVarsayilan, kanDavasiTemizle, kanDavasiBatirildimKaydet, kanDavasiZaferKaydet } from '../../shared/kanDavasi.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
@@ -80,6 +80,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     inci: 0,
     ruhKristal: 0,
     seviye: 1,
+    adminRutbeSv: 0,
     xp: 0,
     batirilan: 0,
     pvpBatirilan: 0,
@@ -929,6 +930,17 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     },
     rutbeBilgiAl() {
       return rutbeBilgi(p);
+    },
+    adminRutbeAtla(hedefSv = null) {
+      const mevcut = rutbeBilgi(p).sv;
+      const yeniSv = hedefSv == null
+        ? (mevcut >= MAX_RUTBE ? 1 : mevcut + 1)
+        : Math.max(1, Math.min(MAX_RUTBE, Math.floor(Number(hedefSv) || 1)));
+      p.adminRutbeSv = yeniSv;
+      kaydet();
+      const bilgi = rutbeBilgi(p);
+      onRutbeDegisti?.(bilgi.sv, true);
+      return bilgi;
     },
     unvanSec(unvan = '') {
       if (!p.seyirDefteri) p.seyirDefteri = seyirVarsayilan();

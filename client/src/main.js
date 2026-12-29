@@ -68,7 +68,7 @@ import { tutulmaMuzikKur } from './tutulmaMuzik.js';
 import { buzEtkiKur } from './buzEtki.js';
 import { efektlerKur, canCubugu, canCubuguKameraAyarla, kalkanBalonu } from './render/efektler.js';
 import { gulleHavuzKur } from './render/gulleHavuz.js';
-import { isaretlerKur, gemiHalkasi, gemiHalkasiSil, gemiHalkaRutbeAyarla } from './render/isaretler.js';
+import { isaretlerKur, gemiHalkasi, gemiHalkasiSil, gemiHalkaRutbeAyarla, gemiHalkaDarbeOynat } from './render/isaretler.js';
 import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
 import karGulleImg from './assets/hud/kar.webp';
@@ -503,7 +503,10 @@ const profil = profilKur({
   onRutbeDegisti: (sv, terfi) => {
     oyuncuG?.can?.rutbeAyarla?.(sv);
     gemiHalkaRutbeAyarla(S, oyuncuG?.halka, sv);
-    if (terfi) oyuncuG?.can?.rutbeGosterOynat?.(sv);
+    if (terfi) {
+      oyuncuG?.can?.rutbeGosterOynat?.(sv);
+      gemiHalkaDarbeOynat(S, oyuncuG?.halka);
+    }
     if (typeof durumSimdiYolla === 'function') durumSimdiYolla();
   },
   onGorevTamam: g => {
@@ -2754,6 +2757,7 @@ const agOlaylar = {
     const u = m?.id ? uzakOyuncular.get(m.id) : null;
     if (!u) return;
     u.can.rutbeGosterOynat?.(m.rutbeSv || u.rutbeSv || 1);
+    gemiHalkaDarbeOynat(S, u.halka);
     ses.rutbeGoster?.(m.rutbeSv || u.rutbeSv || 1, true);
   },
   kervanMuhafizDavetGeldi(m) { ticaretSistemi?.muhafizDavetGeldi?.(m); },
@@ -3331,6 +3335,10 @@ function ekonomiUiGuncelle() {
   if (uiRutbe) uiRutbe.textContent = rtbBilgi ? `${rtbBilgi.romen} · ${rtbBilgi.ad}` : rutbeAdi(v.seviye);
   oyuncuG?.can?.rutbeAyarla?.(rtbBilgi?.sv || 1);
   gemiHalkaRutbeAyarla(S, oyuncuG?.halka, rtbBilgi?.sv || 1);
+  const admRutbeBtn = document.getElementById('adm-rutbe-atla');
+  if (admRutbeBtn) admRutbeBtn.textContent = `🎖 +1 Rütbe (R${rtbBilgi?.sv || 1}/15)`;
+  const admRutbeSec = document.getElementById('adm-rutbe-sec');
+  if (admRutbeSec) admRutbeSec.value = String(v.adminRutbeSv >= 1 && v.adminRutbeSv <= 15 ? v.adminRutbeSv : 0);
   const xpYuzde = v.seviye >= OYUN_MAX_SEVIYE ? '100%' : Math.min(100, (v.xp / seviyeGerek(v.seviye)) * 100).toFixed(1) + '%';
   if (uiXpDolgu) uiXpDolgu.style.width = xpYuzde;
   if (altXpDolgu) altXpDolgu.style.width = xpYuzde;
@@ -3985,15 +3993,18 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   v.ruhKristal = Math.max(v.ruhKristal || 0, 5000);
   const aktM = GEMI_MODELLERI.find(x => x.id === 'sis_hayaleti_amiral') || GEMI_MODELLERI[0];
   v.gemiModeli = aktM.id;
+  if (!(v.adminRutbeSv >= 1 && v.adminRutbeSv <= 15)) v.adminRutbeSv = 15;
   profil.kaydet();
   oyuncu.sk = skiller.statAl(); // yeni yetenek dağılımı can/hız statlarına hemen yansısın
   gemiModeliUygula(aktM, false);
   oyuncu.hp = oyuncu.maxHp;
   // Tüm bordalar ve çanta: Sv.5 İnci Top
   env.toplariFulle(3, 5, true);
-  ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); env.ciz?.(); durumSimdiYolla();
+  ekonomiUiGuncelle(); pvpLiderEtiketleriYenile(); tersane.ciz(); skiller.ciz(); env.ciz?.(); kaptanProfil?.yenile?.(); durumSimdiYolla();
+  gemiHalkaDarbeOynat(S, oyuncuG?.halka);
   ses.seviye();
-  ganimetBildir('⚡ Admin: Sis Hayaleti Amiral, 60/60 Yetenek (4 Dal Full), Sv.5 İnci Toplar, Güverte, Yelken, Zıpkın, Altın/İnci/Ruh FULLENDİ!', '#ffe88a');
+  const fulRtb = profil.rutbeBilgiAl?.();
+  ganimetBildir(`⚡ Admin: Sis Hayaleti Amiral, R${fulRtb?.sv || 15} (${fulRtb?.ad || 'Denizlerin Hükümdarı'}), 60/60 Yetenek, Sv.5 İnci Toplar & Tüm Eşyalar FULLENDİ!`, '#ffe88a');
 });
 document.getElementById('adm-kraliyet-kalyonu')?.addEventListener('click', () => {
   const m = GEMI_MODELLERI.find(x => x.id === 'kraliyet_kalyonu');
@@ -4039,6 +4050,44 @@ document.getElementById('adm-sv20')?.addEventListener('click', () => {
   profil.kaydet();
   ekonomiUiGuncelle(); tersane.ciz(); skiller.ciz(); durumSimdiYolla(); ses.seviye();
   ganimetBildir('⚙ Admin: Sv.15 ve +500 Gülle eklendi! Yetenekler ekranından dağıt.', '#ffe278');
+});
+function adminRutbeUygula(hedefSv = null) {
+  const rtb = profil.adminRutbeAtla?.(hedefSv);
+  if (!rtb) return;
+  ekonomiUiGuncelle();
+  pvpLiderEtiketleriYenile();
+  tersane.ciz();
+  kaptanProfil?.yenile?.();
+  gemiHalkaRutbeAyarla(S, oyuncuG?.halka, rtb.sv);
+  gemiHalkaDarbeOynat(S, oyuncuG?.halka);
+  ses.rutbeGoster?.(rtb.sv, false);
+  durumSimdiYolla();
+  if (rtb.sv >= 10) {
+    ganimetBildir(`🎖 Admin Rütbe: ${rtb.romen} · ${rtb.ad} (R${rtb.sv}/15) — İşlemeli Abis gemi altlığı aktif!`, '#ff8892');
+  } else {
+    ganimetBildir(`🎖 Admin Rütbe: ${rtb.romen} · ${rtb.ad} (R${rtb.sv}/15) · İşlemeli altlık Rütbe 10'da açılır.`, '#ffe07a');
+  }
+}
+document.getElementById('adm-rutbe-atla')?.addEventListener('click', () => adminRutbeUygula(null));
+document.getElementById('adm-rutbe-15')?.addEventListener('click', () => {
+  const mevcut = profil.rutbeBilgiAl?.()?.sv || 1;
+  adminRutbeUygula(mevcut >= 15 ? 10 : 15);
+});
+document.getElementById('adm-rutbe-sec')?.addEventListener('change', e => {
+  const val = Math.floor(Number(e.target?.value) || 0);
+  if (val <= 0) {
+    profil.veri.adminRutbeSv = 0;
+    profil.kaydet();
+    ekonomiUiGuncelle();
+    pvpLiderEtiketleriYenile();
+    tersane.ciz();
+    kaptanProfil?.yenile?.();
+    durumSimdiYolla();
+    const rtb = profil.rutbeBilgiAl?.();
+    ganimetBildir(`🎖 Admin Rütbe: Doğal hesaplamaya dönüldü (${rtb?.romen || 'I'} · ${rtb?.ad || 'Miço'})`, '#ffe07a');
+    return;
+  }
+  adminRutbeUygula(val);
 });
 document.getElementById('adm-top-altin')?.addEventListener('click', () => {
   env.toplariFulle(1); const k = env.aktifKap;
@@ -5165,6 +5214,7 @@ const girdi = girdiKur(cv, C, {
     oyuncu._sonRutbeGosterMs = simdi;
     const rSv = profil.rutbeBilgiAl?.()?.sv || 1;
     oyuncuG?.can?.rutbeGosterOynat?.(rSv);
+    gemiHalkaDarbeOynat(S, oyuncuG?.halka);
     ses.rutbeGoster?.(rSv, false);
     if (ag?.bagli) ag.rutbeGosterYolla?.(rSv);
   },

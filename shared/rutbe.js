@@ -126,14 +126,24 @@ export function rutbePuanHesapla(veri = {}) {
 }
 
 export function rutbeBilgi(puanVeyaVeri = 0) {
-  const puan = typeof puanVeyaVeri === 'object' && puanVeyaVeri !== null
+  const adminSv = (typeof puanVeyaVeri === 'object' && puanVeyaVeri !== null)
+    ? Math.floor(Number(puanVeyaVeri.adminRutbeSv) || 0)
+    : 0;
+  const hamPuan = typeof puanVeyaVeri === 'object' && puanVeyaVeri !== null
     ? rutbePuanHesapla(puanVeyaVeri)
     : Math.max(0, Math.floor(Number(puanVeyaVeri) || 0));
   let secili = RUTBELER[0];
-  for (let i = 0; i < RUTBELER.length; i++) {
-    if (puan >= RUTBELER[i].minPuan) secili = RUTBELER[i];
+  if (adminSv >= 1 && adminSv <= MAX_RUTBE) {
+    secili = RUTBELER[adminSv - 1];
+  } else {
+    for (let i = 0; i < RUTBELER.length; i++) {
+      if (hamPuan >= RUTBELER[i].minPuan) secili = RUTBELER[i];
+    }
   }
   const sonraki = RUTBELER.find(r => r.sv === secili.sv + 1) || null;
+  const puan = (adminSv >= 1 && adminSv <= MAX_RUTBE)
+    ? (hamPuan >= secili.minPuan && (!sonraki || hamPuan < sonraki.minPuan) ? hamPuan : secili.minPuan)
+    : hamPuan;
   const taban = secili.minPuan;
   const tavan = sonraki ? sonraki.minPuan : secili.minPuan;
   const oran = sonraki ? Math.max(0, Math.min(1, (puan - taban) / Math.max(1, tavan - taban))) : 1;
