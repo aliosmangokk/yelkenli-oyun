@@ -1205,7 +1205,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
               ${statKutu('Dönüş Hızı', g.donusEk || 0, mevcutModel.donusEk || 0, maxDonusRef, { onEk: '+%', farkOnEk: '%' })}
             </div>
             <div class="m3-vitrin-alt m3-gemi-alt">
-              <div class="m3-gemi-kiyas-not">${g.id === mevcutModel.id ? 'Denizde aktif gemin' : `Aktif gemin (${mevcutModel.ad}) ile kıyaslanıyor`}</div>
+              ${g.id === mevcutModel.id ? '' : `<div class="m3-gemi-kiyas-not">Aktif gemin (${mevcutModel.ad}) ile kıyaslanıyor</div>`}
               ${aksBtnHTML}
             </div>
           </aside>
@@ -1336,7 +1336,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
                 <span><b class="inci">%${guv.hasarEngel}</b> Engel</span>
               </div>
               ${tamir.gerekli
-                ? `<button type="button" class="m3-mini-onar" data-guv-onar="1" ${tamirYeter ? '' : 'disabled'}>🛡 Tümünü Onar · ${tamirFiyatTxt}</button>`
+                ? `<button type="button" class="m3-mini-onar" data-guv-onar="1" ${tamirYeter ? '' : 'disabled'}>🔧 Tümünü Tamir Et · ${tamirFiyatTxt}</button>`
                 : `<span class="m3-mini-onar tam">✓ Tüm Güverteler Sağlam</span>`}
             </div>
             <div class="m3-kart-izgara">${kartlar}</div>
@@ -1447,8 +1447,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           : !siraAcik && !acik
           ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-sira-kilit="${pkt.elitSira - 1}" disabled>🔒 Önce ${pkt.elitSira - 1}. Seviye</button>`
           : siradakiK
-          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-kademeal="${pkt.id}" data-kidx="${siradakiIdx}" data-kfiyat="${siradakiK.fiyat}" ${v.inci >= siradakiFiyat ? '' : 'disabled'}>${acik ? `Yükselt · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}` : `Kilidi Aç · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}`}</button>`
-          : `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-paketbak="${pkt.id}">✓ 3/3 · Gemimde Kuşan</button>`;
+          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn inci" data-kademeal="${pkt.id}" data-kidx="${siradakiIdx}" data-kfiyat="${siradakiK.fiyat}" ${v.inci >= siradakiFiyat ? '' : 'disabled'}>${acik ? `Yükselt · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}` : `Kilidi Aç · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}`}</button>`
+          : `<button type="button" class="ylk-aks-btn ylk-kart-btn tam" data-paketbak="${pkt.id}">✓ 3/3 · Gemimde Kuşan</button>`;
         const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
           const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
           const snrAcik = elitYelkenSiraAcikMi(snr, kademeSet, elitGemiVar);
