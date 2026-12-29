@@ -19,11 +19,11 @@ export const HERKUL_AILE = {
     ['Geryon üç kez vurur!', 'Dünyanın sonuna hoş geldin!', 'Sürün artık bizim!']
   ],
   kademeler: [
-    { kademe: 1, sv: 8, ad: 'Hesperia', rol: 'akinci', tip: 'normal', maxHp: 620, zirh: 6, bazHasar: 52, olcek: 1.1, altin: 1400, xp: 330, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 9, ad: 'Kalpe', rol: 'muhafiz', tip: 'buyuk', maxHp: 900, zirh: 8, bazHasar: 64, olcek: 1.4, altin: 2100, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 12, ad: 'Geryon', rol: 'sancak', tip: 'buyuk', maxHp: 3400, zirh: 11, bazHasar: 84, olcek: 1.7, altin: 9000, xp: 1000, inci: 0, inciKademe: 'amiral', gulleIkmal: 50, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 6, ad: 'Hesperia', rol: 'akinci', tip: 'normal', maxHp: 400, zirh: 5, bazHasar: 42, olcek: 1.1, altin: 1100, xp: 280, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 7, ad: 'Kalpe', rol: 'muhafiz', tip: 'buyuk', maxHp: 650, zirh: 7, bazHasar: 44, olcek: 1.4, altin: 1800, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Geryon', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.7, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 50, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 10, ad: 'Ladon', rol: 'agir', tip: 'normal', maxHp: 1700, zirh: 10, bazHasar: 86, olcek: 1.5, altin: 4200, xp: 520, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 9, ad: 'Ladon', rol: 'agir', tip: 'normal', maxHp: 1200, zirh: 8, bazHasar: 66, olcek: 1.5, altin: 3300, xp: 685, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const HERKUL_GORUNUM = { ozelGemiler: ['hesperia', 'kalpe', 'geryon', 'ladon'] };

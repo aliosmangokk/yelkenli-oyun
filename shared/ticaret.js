@@ -72,8 +72,8 @@ export function slotSermaye(haritaId = 'map3') {
 
 // Oyuncu sözleşmesinde bir kutunun değeri: limanın av kazancıyla orantılı (Santorini 830). NPC kervan ganimeti slotSermaye'de kalır.
 const YUK_DEGERI = {
-  map3: 830, map2: 1600, endulus: 2400, map1: 2900, misir: 2900, afrika: 3300, karayip: 3600, cam: 3800,
-  muson: 4000, kanada: 4500, baharat: 4700, cin: 4800, sibirya: 4900, japonya: 5300, avustralya: 6200
+  map3: 830, endulus: 1750, misir: 1750, baharat: 1850, afrika: 2150, map1: 2250, karayip: 2250, muson: 2250,
+  map2: 2400, cam: 3050, sibirya: 3450, cin: 3450, avustralya: 4200, kanada: 4300, japonya: 4700
 };
 export const yukDegeri = haritaId => YUK_DEGERI[haritaId] || YUK_DEGERI.map3;
 

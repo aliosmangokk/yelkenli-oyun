@@ -19,11 +19,11 @@ export const APOFIS_AILE = {
     ['Yüreğin tüyden ağır!', 'Ammit doymadı!', 'Gece bizim, deniz bizim!']
   ],
   kademeler: [
-    { kademe: 1, sv: 9, ad: 'Skarabe', rol: 'akinci', tip: 'normal', maxHp: 760, zirh: 7, bazHasar: 58, olcek: 1.2, altin: 1700, xp: 270, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 11, ad: 'Sobek', rol: 'muhafiz', tip: 'buyuk', maxHp: 1450, zirh: 10, bazHasar: 60, olcek: 1.5, altin: 3400, xp: 420, inci: 0, inciKademe: 'korvet', gulleIkmal: 38, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 13, ad: 'Apofis', rol: 'sancak', tip: 'buyuk', maxHp: 4700, zirh: 12, bazHasar: 88, olcek: 1.8, altin: 11500, xp: 1200, inci: 0, inciKademe: 'amiral', gulleIkmal: 54, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 6, ad: 'Skarabe', rol: 'akinci', tip: 'normal', maxHp: 400, zirh: 5, bazHasar: 42, olcek: 1.2, altin: 1100, xp: 280, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 7, ad: 'Sobek', rol: 'muhafiz', tip: 'buyuk', maxHp: 650, zirh: 7, bazHasar: 44, olcek: 1.5, altin: 1800, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 38, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Apofis', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.8, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 54, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 12, ad: 'Ammit', rol: 'agir', tip: 'normal', maxHp: 2300, zirh: 11, bazHasar: 92, olcek: 1.6, altin: 5600, xp: 640, inci: 0, inciKademe: 'korvet', gulleIkmal: 42, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 9, ad: 'Ammit', rol: 'agir', tip: 'normal', maxHp: 1200, zirh: 8, bazHasar: 66, olcek: 1.6, altin: 3300, xp: 685, inci: 0, inciKademe: 'korvet', gulleIkmal: 42, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const APOFIS_GORUNUM = { ozelGemiler: ['skarabe', 'sobek', 'apofis', 'ammit'] };

@@ -19,11 +19,11 @@ export const KURKCU_AILE = {
     ['Wendigo hâlâ aç!', 'Ruhunu kürkünün yanına asarız!', 'Lanet artık senin!']
   ],
   kademeler: [
-    { kademe: 1, sv: 14, ad: 'Loup-Garou', rol: 'akinci', tip: 'normal', maxHp: 1300, zirh: 8, bazHasar: 72, olcek: 1.2, altin: 2650, xp: 270, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 16, ad: 'Sasquatch', rol: 'muhafiz', tip: 'buyuk', maxHp: 2600, zirh: 12, bazHasar: 80, olcek: 1.5, altin: 5400, xp: 560, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 19, ad: 'Lanetli Kano', rol: 'sancak', tip: 'buyuk', maxHp: 8800, zirh: 14, bazHasar: 110, olcek: 1.8, altin: 19500, xp: 1750, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 13, ad: 'Loup-Garou', rol: 'akinci', tip: 'normal', maxHp: 1180, zirh: 8, bazHasar: 74, olcek: 1.2, altin: 2500, xp: 275, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 15, ad: 'Sasquatch', rol: 'muhafiz', tip: 'buyuk', maxHp: 2170, zirh: 12, bazHasar: 71, olcek: 1.5, altin: 4650, xp: 495, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Lanetli Kano', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.8, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 17, ad: 'Wendigo', rol: 'agir', tip: 'normal', maxHp: 4200, zirh: 13, bazHasar: 116, olcek: 1.6, altin: 8700, xp: 910, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 15, ad: 'Wendigo', rol: 'agir', tip: 'normal', maxHp: 3600, zirh: 12, bazHasar: 104, olcek: 1.6, altin: 7950, xp: 835, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const KURKCU_GORUNUM = { ozelGemiler: ['lupgaru', 'sasquatch', 'lanetlikano', 'vendigo'] };

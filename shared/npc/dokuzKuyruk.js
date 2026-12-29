@@ -19,11 +19,11 @@ export const KUYRUK_AILE = {
     ['Oni kapıyı kapattı!', 'Umibozu ayağa kalktı!', 'Son gördüğün şey maske olacak!']
   ],
   kademeler: [
-    { kademe: 1, sv: 19, ad: 'Kitsune', rol: 'akinci', tip: 'normal', maxHp: 2150, zirh: 10, bazHasar: 96, olcek: 1.3, altin: 3900, xp: 395, inci: 0, inciKademe: 'akinci', gulleIkmal: 32, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 21, ad: 'Oni', rol: 'muhafiz', tip: 'buyuk', maxHp: 4300, zirh: 13, bazHasar: 108, olcek: 1.6, altin: 7900, xp: 790, inci: 0, inciKademe: 'korvet', gulleIkmal: 46, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 24, ad: 'Umibozu', rol: 'sancak', tip: 'buyuk', maxHp: 15200, zirh: 15, bazHasar: 152, olcek: 2.0, altin: 31000, xp: 2600, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 14, ad: 'Kitsune', rol: 'akinci', tip: 'normal', maxHp: 1300, zirh: 8, bazHasar: 72, olcek: 1.3, altin: 2650, xp: 270, inci: 0, inciKademe: 'akinci', gulleIkmal: 32, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 15, ad: 'Oni', rol: 'muhafiz', tip: 'buyuk', maxHp: 2600, zirh: 12, bazHasar: 80, olcek: 1.6, altin: 5400, xp: 560, inci: 0, inciKademe: 'korvet', gulleIkmal: 46, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Umibozu', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 2.0, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 22, ad: 'Orochi', rol: 'agir', tip: 'normal', maxHp: 6700, zirh: 15, bazHasar: 157, olcek: 1.7, altin: 12600, xp: 1260, inci: 0, inciKademe: 'korvet', gulleIkmal: 50, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 15, ad: 'Orochi', rol: 'agir', tip: 'normal', maxHp: 4200, zirh: 13, bazHasar: 116, olcek: 1.7, altin: 8700, xp: 910, inci: 0, inciKademe: 'korvet', gulleIkmal: 50, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const KUYRUK_GORUNUM = { ozelGemiler: ['kitsune', 'onigemi', 'umibozu', 'orochi'] };

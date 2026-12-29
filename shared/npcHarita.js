@@ -36,6 +36,8 @@ const BEKCI = { agresifGorus: 160, savunmaModu: true, hizCarpani: 0.7 };
 const SANCAK = { agresifGorus: 170, savunmaModu: true, hizCarpani: 0.75, yenidenSn: 720 };
 // Başa baş ağır gemi: yaklaşana ateş açar, 3 dakikada bir döner
 const AGIR = { agresifGorus: 115, hizCarpani: 0.9, yenidenSn: 180 };
+// Unutulmuşlar'ın iki büyük gemisi: Kızılbaş Sancakbeyi sancak, Kara Lotus Hükümdarı ağır gemi (sunucu da buradan okur)
+export const map1GemiEk = (aileId, kademe) => aileId === 'kizilbas' && kademe === 3 ? SANCAK : aileId === 'lotus' && kademe === 4 ? { yenidenSn: AGIR.yenidenSn } : {};
 
 // ---- 15 haritanın son sekiz filosu (harita başına 12 gemi) ----
 // Her satır: [ad, kademe, doğuş yerleri, gezme yarıçapı, davranış, gemi sayısı, eşin farkı]. Harita oyuna gelince filosu kendiliğinden açılır.
@@ -323,7 +325,8 @@ function filoTanimlari(haritaId) {
     return aileGemisi(aileId, `offline_${aileId}_${i}`, kd, x, z, MAP1_BOLGE_R, {
       offlineOnly: true, agresifGorus: 118, bolgeOran: 0.9,
       evX: aile.merkezX, evZ: aile.merkezZ,
-      minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR
+      minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR,
+      ...map1GemiEk(aileId, kademe)
     });
   });
 }

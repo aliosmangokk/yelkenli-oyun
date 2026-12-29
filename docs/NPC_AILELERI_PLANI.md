@@ -145,6 +145,8 @@ Başlangıç denizi sakin kalır, gemiler yine ilk ateşi açmaz.
 ### 4.9 Ruh Ağacı Koyu
 6 Abis Hayaleti, 2 Obsidyen Muhafız ve boss aynen kalır.
 
+> **2026-12-29:** 4.10, 4.11 ve bölüm 6 içindeki seviye, can, hasar ve ödül sayıları eskidir. Güncel tablo: `docs/agent-v2/40-npc-aileleri.md` → "Harita zorluğu".
+
 ### 4.10 Başa baş ağır gemiler ve yeni boylar (27 Aralık)
 
 Kullanıcı bazı haritalarda NPC'leri çok küçük buldu ve oyuncuyla başa baş dövüşecek heybetli gemi istedi.

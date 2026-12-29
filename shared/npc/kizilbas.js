@@ -23,6 +23,7 @@ export const KIZILBAS = {
   dogusRenk: 0xff2a2a,
   halkaRenk: 0xff2e2e,
   govdeTip: 'pirate_storm',
+  terfiUst: 2, // zaferle en çok bu kademeye çıkılır; sancak gemisi kendi başına doğar
   kademeler: [
     {
       kademe: 1, sv: 8, ad: 'Kızılbaş Akıncısı', rol: 'gozcu', tip: 'korsan',
@@ -32,13 +33,13 @@ export const KIZILBAS = {
     },
     {
       kademe: 2, sv: 9, ad: 'Kara Kan Zırhlısı', rol: 'akinci', tip: 'buyuk',
-      maxHp: 720, zirh: 8, bazHasar: 60, olcek: 1.20, altin: 1900, xp: 440, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      maxHp: 850, zirh: 8, bazHasar: 60, olcek: 1.20, altin: 2050, xp: 420, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '3egik', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.20, kavis: 1.18 }
     },
     {
-      kademe: 3, sv: 10, ad: 'Kara Kanlı Sancakbeyi', rol: 'amiral', tip: 'buyuk',
-      maxHp: 1500, zirh: 10, bazHasar: 86, olcek: 1.38, altin: 5200, xp: 950, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      kademe: 3, sv: 15, ad: 'Kara Kanlı Sancakbeyi', rol: 'sancak', tip: 'buyuk',
+      maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.38, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }
     }

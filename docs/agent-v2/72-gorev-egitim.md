@@ -19,7 +19,7 @@
 - Limandaki Rodrigo'ya tıklanınca liman kapanmaz: `limanPanel.js` → `gorevAc({ limandan: true })` → `gorevVerici.ac(secenek)`. Pencere `.gv-modal.limanda` ile kararmış limanın üstünde açılır, ✕ yerine "← Limana Dön" vardır. ESC yalnız görev penceresini kapatır (`main.js` ESC: görev açıksa liman geri gitmez).
 
 ## 12 yeni haritanın görevleri (2026-12-28)
-- Haritalar: `endulus`, `misir`, `afrika`, `cam`, `sibirya`, `baharat`, `kanada`, `karayip`, `muson`, `cin`, `japonya`, `avustralya` (kolaydan zora).
+- Haritalar: `endulus`, `misir`, `afrika`, `cam`, `sibirya`, `baharat`, `kanada`, `karayip`, `muson`, `cin`, `japonya`, `avustralya`. Zorluk sırası 40 numaralı pakette.
 - Her zincir 5 sıralı görevdir ve türler karışıktır. Sancak gemisi istenmez (12 dakikada bir doğar). Başarısız olma durumu yoktur.
 - Türler (`tip`): `filo_<rol>` (ailenin `kademeler[].rol` alanıyla eşleşir), `filo_hasar`, `filo_kritik` (kritik vuruşların hasarı), `filo_seri` (`sure` saniyede `hedef` gemi; kayan pencere, süresi dolan batırma düşer), `filo_saglam` (gemi batarken oyuncunun canı en az %50), `gecit` (`nokta` [x, z] çevresinde `GECIT_YARICAP` kadar yaklaşmak: üst parçası olan köprü ve kemerler).
 - Sayım: `main.js` → `filoGemisiSay` (batırma), `filoHasariSay` (hasar), `haritaGoreviAdim` (süre ve geçit). Yalnız haritanın kendi ailesi sayılır. Sol kart geçitte ok ve mesafe, seride kalan süre gösterir (`gorevVerici.js`); paneldeki ipucu `gorevIpucu`'dan gelir.

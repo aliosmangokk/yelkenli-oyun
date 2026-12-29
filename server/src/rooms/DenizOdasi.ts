@@ -9,7 +9,7 @@ import { HARITALAR, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
-import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R, dogalGezi } from '../../../shared/npcHarita.js';
+import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR, FILO_HARITALARI, MAP1_FILO, MAP1_BOLGE_R, dogalGezi, map1GemiEk } from '../../../shared/npcHarita.js';
 import {
   MAX_BORDA_SLOT, AKTIF_MAX_INCI_TOP_SV, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, inciTopSeviyeVeri,
   GEMI_MODELLERI, TOP_SEVIYELER, guverteBonusHesapla, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, v2SpaceAktifMi
@@ -614,7 +614,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             bolgeZ: sz,
             bolgeR: MAP1_BOLGE_R,
             bolgeOran: 0.90,
-            gezi: dogalGezi(aile.id, kademe, sx, sz, MAP1_BOLGE_R)
+            gezi: { ...dogalGezi(aile.id, kademe, sx, sz, MAP1_BOLGE_R), ...map1GemiEk(aile.id, kademe) }
           }), kademe === maxK ? 'sancak' : kademe === 1 ? 'gozcu' : kademe === maxK - 1 && maxK > 3 ? 'muhafiz' : 'akinci');
         }
       }
@@ -2510,9 +2510,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       const gerideMi = kd.hakimiyet < ortHak - 1 || aileTumGemiler.filter(n => n.s.hp > 0).length < 6;
       const uretimHizC = gerideMi ? 0.60 : 1.0;
 
-      // Kalıcı filo gemisi batmışsa 14–20 sn sonra kendi ana limanından yeniden doğar ve açık denize açılır!
+      // Kalıcı filo gemisi batmışsa 14–20 sn sonra (sancak ve ağır gemi kendi süresinde) yeniden doğar ve açık denize açılır!
       if (kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
-        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (gerideMi ? 14 : 20));
+        const oluKalici = kaleGemileri.find(n => !n.gecici && n.s.hp <= 0 && n.s.dead >= (n.s.yenidenSn || (gerideMi ? 14 : 20)));
         if (oluKalici) {
           oluKalici.s.gorevX = undefined;
           oluKalici.s.gorevZ = undefined;
@@ -2589,7 +2589,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       // Dengeli Ada Savunma Eşikleri (normalde 6 kalıcı gezgin gemi, Kırmızı Alarm 3'te +2 takviye = en fazla 9!)
       const hedefSayi = alarm === 3 ? MAX_AILE_NPC : MAX_AILE_NPC - 2;
       if (canliKale.length < hedefSayi && kd.uretimBekleme <= 0 && this.canliNpcSayisi() < MAX_TOPLAM_NPC && this.canliAileNpcSayisi(aile.id) < MAX_AILE_NPC) {
-        const maxKademe = aile.kademeler.length;
+        const maxKademe = aile.kademeler.length - 1; // en büyük gemi (sancak, ağır) takviye gelmez: yalnız kendi süresinde doğar
         const ustVar = canliKale.some(n => (n.tanim.kademe || 1) >= maxKademe);
         const ortaKademe = Math.max(2, maxKademe - 1);
         const ortaSay = canliKale.filter(n => (n.tanim.kademe || 1) === ortaKademe).length;

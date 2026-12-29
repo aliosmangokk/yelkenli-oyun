@@ -1,6 +1,38 @@
 # 40 · NPC Aileleri, NPC Gemileri, Kademe, Rütbe, Boss
 **Bağlı paketler:** 20 (NPC `bazHasar`, `zirh`, `maxHp` → hasar), 41 (hareket/yapay zekâ), 30 (gövde görünümü), 26 (ödüller), 12 (Map 2 NPC'leri)
 
+## Harita zorluğu (2026-12-29, GÜNCEL)
+
+Kullanıcı kararı: **zor haritalar Kuzey, Niflheim, Sibirya, Kanada, Japonya, Doğu Çin ve Avustralya**; kalanlar kolay ya da orta. Bu bölüm aşağıdaki eski basamak sayılarını geçersiz kılar.
+
+- **Ortak sancak:** her haritada sancak gemisi aynıdır (Sv.15, 6.500 can, zırh 13, 94 hasar, 16.000 altın, 1.500 XP, 12 dakikada bir). Sebep: ileri seviye oyuncu tek bir uzak haritaya sıkışmasın, her yerde işi olsun. Kuzey ve Santorini'de sancak yoktur, orada bosslar vardır. Abis ayrı tutulur.
+- **Unutulmuşlar:** Kızılbaş Sancakbeyi ortak sancak, Kara Lotus Hükümdarı ağır gemidir (3 dakikada döner). İkisinin doğuş süresi `shared/npcHarita.js` → `map1GemiEk`. Çevrimiçi kale takviyelerinde ailenin son kademesi gelmez (`DenizOdasi.ts` → `kaleSavunmaAdim`), yoksa sancak ödülü sürekli toplanırdı.
+- NPC seviyesi en çok 15'tir (oyuncu tavanıyla aynı); Abis hariç.
+- Bir geminin canı veya altını değişirse birlikte bakılacaklar: görev hedefi ve altını (`haritaGorevleri.js`), kervan kutu değeri (`ticaret.js` → `YUK_DEGERI`), `npm run check`.
+
+**Zor haritalar (kolaydan zora)**
+
+| Harita | Akıncı (can/hasar) | Muhafız | Ağır | Sancak |
+|---|---|---|---|---|
+| Donmuş Kuzey | Ayaz Akıncısı Sv.8 · 620/52 | Fiyort Muhafızı Sv.9 · 900/64 | Ymir Sv.10 · 1.700/86 | — |
+| Niflheim | Sköll Sv.9 · 800/60 | Stav Muhafızı Sv.11 · 1.530/61 | Garm Sv.12 · 2.430/93 | Mánagarm Sv.15 · 6.500/94 |
+| Sibirya | Samur Sv.11 · 940/67 | Morozko Sv.12 · 1.780/65 | Mamut Sv.13 · 2.830/97 | Koşçey Sv.15 · 6.500/94 |
+| Doğu Çin | Jiao Cunku Sv.11 · 940/67 | Bixi Kulesi Sv.12 · 1.780/65 | Kunpeng Sv.13 · 2.830/97 | Deniz Turnası Sv.15 · 6.500/94 |
+| Avustralya | Vatoz Sv.13 · 1.150/72 | Tuzlu Diş Sv.15 · 2.150/70 | Bunyip Sv.15 · 3.400/102 | Terra Australis Sv.15 · 6.500/94 |
+| Kanada | Loup-Garou Sv.13 · 1.180/74 | Sasquatch Sv.15 · 2.170/71 | Wendigo Sv.15 · 3.600/104 | Lanetli Kano Sv.15 · 6.500/94 |
+| Japonya | Kitsune Sv.14 · 1.300/72 | Oni Sv.15 · 2.600/80 | Orochi Sv.15 · 4.200/116 | Umibozu Sv.15 · 6.500/94 |
+
+**Kolay ve orta haritalar**
+
+| Harita | Akıncı (can/hasar) | Muhafız | Ağır | Sancak |
+|---|---|---|---|---|
+| Endülüs | Hesperia Sv.6 · 400/42 | Kalpe Sv.7 · 650/44 | Ladon Sv.9 · 1.200/66 | Geryon Sv.15 · 6.500/94 |
+| Mısır | Skarabe Sv.6 · 400/42 | Sobek Sv.7 · 650/44 | Ammit Sv.9 · 1.200/66 | Apofis Sv.15 · 6.500/94 |
+| Baharat | Sambuk Sv.7 · 450/44 | Gurab Sv.8 · 700/48 | Simurg Sv.9 · 1.300/70 | Süheyl Sv.15 · 6.500/94 |
+| Batı Afrika | Ağ Ören Sv.7 · 530/48 | Ninki Nanka Sv.8 · 800/56 | Sasabonsam Sv.10 · 1.500/78 | Anansi Sv.15 · 6.500/94 |
+| Fırtına Kıyısı | Siren Şalopası Sv.8 · 580/50 | Enkaz Kalyonu Sv.9 · 850/60 | Karibdis Sv.10 · 1.600/82 | Son Işık Sv.15 · 6.500/94 |
+| Muson | Kris Sv.8 · 580/50 | Makara Sv.9 · 850/60 | Naga Sv.10 · 1.600/82 | Harimau Sv.15 · 6.500/94 |
+
 ## Kod haritası
 | Yer | Ne |
 |---|---|

@@ -19,11 +19,11 @@ export const KAPLAN_AILE = {
     ['Pençe değdi mi bırakmaz!', 'Harimau avını kimseyle paylaşmaz!', 'Gemini yağmur gömer!']
   ],
   kademeler: [
-    { kademe: 1, sv: 15, ad: 'Kris', rol: 'akinci', tip: 'normal', maxHp: 1500, zirh: 8, bazHasar: 76, olcek: 1.3, altin: 3000, xp: 320, inci: 0, inciKademe: 'akinci', gulleIkmal: 30, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 17, ad: 'Makara', rol: 'muhafiz', tip: 'buyuk', maxHp: 2900, zirh: 12, bazHasar: 86, olcek: 1.6, altin: 5900, xp: 610, inci: 0, inciKademe: 'korvet', gulleIkmal: 42, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 20, ad: 'Harimau', rol: 'sancak', tip: 'buyuk', maxHp: 10200, zirh: 14, bazHasar: 118, olcek: 1.9, altin: 21800, xp: 1950, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 8, ad: 'Kris', rol: 'akinci', tip: 'normal', maxHp: 580, zirh: 6, bazHasar: 50, olcek: 1.3, altin: 1350, xp: 320, inci: 0, inciKademe: 'akinci', gulleIkmal: 30, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 9, ad: 'Makara', rol: 'muhafiz', tip: 'buyuk', maxHp: 850, zirh: 8, bazHasar: 60, olcek: 1.6, altin: 2050, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 42, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Harimau', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.9, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 18, ad: 'Naga', rol: 'agir', tip: 'normal', maxHp: 4600, zirh: 13, bazHasar: 124, olcek: 1.7, altin: 9500, xp: 980, inci: 0, inciKademe: 'korvet', gulleIkmal: 46, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 10, ad: 'Naga', rol: 'agir', tip: 'normal', maxHp: 1600, zirh: 10, bazHasar: 82, olcek: 1.7, altin: 4000, xp: 555, inci: 0, inciKademe: 'korvet', gulleIkmal: 46, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const KAPLAN_GORUNUM = { ozelGemiler: ['kris', 'makara', 'harimau', 'naga'] };

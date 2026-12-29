@@ -18,13 +18,13 @@ export const BAHARAT_AILE = {
     ['Boğazın geçiş hakkı bizim!', 'Baş topları doldur!', 'Yıldız bize yol gösterir, sana değil!']
   ],
   kademeler: [
-    { kademe: 1, sv: 13, ad: 'Sambuk', rol: 'akinci', tip: 'normal', maxHp: 1150, zirh: 8, bazHasar: 72, olcek: 1.2, altin: 2400, xp: 260, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 7, ad: 'Sambuk', rol: 'akinci', tip: 'normal', maxHp: 450, zirh: 5, bazHasar: 44, olcek: 1.2, altin: 1150, xp: 290, inci: 0, inciKademe: 'akinci', gulleIkmal: 28, muhimmat: 'demir', armaDna: {} },
     // Hazine gemisi: silahsızdır, vurulunca kaçar
-    { kademe: 2, sv: 13, ad: 'Bağla', rol: 'hazine', tip: 'tuccar', maxHp: 2200, zirh: 10, bazHasar: 0, olcek: 1.4, altin: 6200, xp: 460, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 15, ad: 'Gurab', rol: 'muhafiz', tip: 'buyuk', maxHp: 2150, zirh: 12, bazHasar: 70, olcek: 1.4, altin: 4700, xp: 500, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
-    { kademe: 4, sv: 17, ad: 'Süheyl', rol: 'sancak', tip: 'buyuk', maxHp: 6900, zirh: 13, bazHasar: 94, olcek: 1.7, altin: 17000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 7, ad: 'Bağla', rol: 'hazine', tip: 'tuccar', maxHp: 720, zirh: 6, bazHasar: 0, olcek: 1.4, altin: 2450, xp: 370, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 8, ad: 'Gurab', rol: 'muhafiz', tip: 'buyuk', maxHp: 700, zirh: 7, bazHasar: 48, olcek: 1.4, altin: 1850, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'demir', armaDna: {} },
+    { kademe: 4, sv: 15, ad: 'Süheyl', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.7, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 5, sv: 16, ad: 'Simurg', rol: 'agir', tip: 'normal', maxHp: 3400, zirh: 12, bazHasar: 102, olcek: 1.6, altin: 7800, xp: 820, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
+    { kademe: 5, sv: 9, ad: 'Simurg', rol: 'agir', tip: 'normal', maxHp: 1300, zirh: 9, bazHasar: 70, olcek: 1.6, altin: 3450, xp: 655, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const BAHARAT_GORUNUM = { ozelGemiler: ['sambuk', 'bagla', 'gurab', 'suheyl', 'simurg'] };

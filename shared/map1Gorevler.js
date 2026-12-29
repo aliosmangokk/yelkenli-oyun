@@ -2,11 +2,11 @@
 // Map 2'deki KUZEY_GOREV_SABLON / KUZEY_GOREV_VERICI ile birebir aynı veri şablonunu kullanır.
 
 export const MAP1_GOREV_SABLON = [
-  { id: 'map1_ilk_av',       tip: 'map1_batir',     ad: 'Açık Denizde 3 Korsan Gemisi Batır',            hedef: 3, altin: 3200,  xp: 1000,  inci: 20  },
-  { id: 'map1_lotus_av',     tip: 'lotus_batir',    ad: 'Kara Lotus Filosundan 4 Gemi Batır',            hedef: 4, altin: 3600, xp: 1150,  inci: 24  },
-  { id: 'map1_sandik',       tip: 'map1_batir',     ad: 'Açık Denizde 5 Korsan Gemisi Batır',            hedef: 5, altin: 4200, xp: 1300,  inci: 28  },
-  { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kara Kanlı Kızılbaşlardan 4 Gemi Batır',        hedef: 4, altin: 5200, xp: 1500,  inci: 36 },
-  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 7500, xp: 2200,  inci: 55 }
+  { id: 'map1_ilk_av',       tip: 'map1_batir',     ad: 'Açık Denizde 3 Korsan Gemisi Batır',            hedef: 3, altin: 4500,  xp: 1000,  inci: 40  },
+  { id: 'map1_lotus_av',     tip: 'lotus_batir',    ad: 'Kara Lotus Filosundan 4 Gemi Batır',            hedef: 4, altin: 5000, xp: 1150,  inci: 50  },
+  { id: 'map1_sandik',       tip: 'map1_batir',     ad: 'Açık Denizde 5 Korsan Gemisi Batır',            hedef: 5, altin: 6000, xp: 1300,  inci: 60  },
+  { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kara Kanlı Kızılbaşlardan 4 Gemi Batır',        hedef: 4, altin: 6500, xp: 1500,  inci: 70 },
+  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 8000, xp: 2200,  inci: 80 }
 ];
 
 // Başkent Tersanesi görev vericisi: Unutulmuşların Adası (Map 1) görevlerini iskelede sırayla, mühürlü emir olarak verir.

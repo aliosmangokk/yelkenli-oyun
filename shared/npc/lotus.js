@@ -50,7 +50,7 @@ export const LOTUS = {
   kademeler: [
     {
       kademe: 1, sv: 7, ad: 'Kül Lotusu Gözcüsü', rol: 'gozcu', tip: 'korsan',
-      maxHp: 440, zirh: 5, bazHasar: 46, olcek: 1.40, altin: 1100, xp: 290, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
+      maxHp: 490, zirh: 5, bazHasar: 46, olcek: 1.40, altin: 1150, xp: 290, inci: 0, inciKademe: 'yok', gulleIkmal: 12, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.16 },
       armaDna: {
@@ -61,7 +61,7 @@ export const LOTUS = {
     },
     {
       kademe: 2, sv: 8, ad: 'Kor Lotus Akıncısı', rol: 'akinci', tip: 'korsan',
-      maxHp: 520, zirh: 6, bazHasar: 50, olcek: 1.10, altin: 1400, xp: 330, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
+      maxHp: 580, zirh: 6, bazHasar: 50, olcek: 1.10, altin: 1350, xp: 320, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       boya: KARA_LOTUS_GRI,
       yelken: { paketId: 'kara_lotus', float: 0.10 },
       armaDna: {
@@ -71,8 +71,8 @@ export const LOTUS = {
       }
     },
     {
-      kademe: 3, sv: 8, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
-      maxHp: 620, zirh: 7, bazHasar: 56, olcek: 1.44, altin: 1800, xp: 420, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
+      kademe: 3, sv: 9, ad: 'Gölge Lotus Korveti', rol: 'muhafiz', tip: 'korsan',
+      maxHp: 850, zirh: 8, bazHasar: 60, olcek: 1.44, altin: 2050, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.04 },
       armaDna: {
@@ -83,7 +83,7 @@ export const LOTUS = {
     },
     {
       kademe: 4, sv: 10, ad: 'Kara Lotus Hükümdarı', rol: 'amiral', tip: 'buyuk',
-      maxHp: 1400, zirh: 9, bazHasar: 84, olcek: 1.52, altin: 5000, xp: 900, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
+      maxHp: 1600, zirh: 10, bazHasar: 60, olcek: 1.52, altin: 5000, xp: 900, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       boya: KARA_LOTUS_SIYAH,
       yelken: { paketId: 'kara_lotus', float: 0.03 },
       armaDna: {

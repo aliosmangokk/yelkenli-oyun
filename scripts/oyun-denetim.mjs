@@ -310,6 +310,15 @@ const dengesiz = Object.entries(HARITA_GOREVLERI).flatMap(([hid, h]) => {
   }).map(g => g.id);
 });
 kontrol(!dengesiz.length, '12 yeni haritada görev ödülleri dengeli', dengesiz.join(', '));
+// Harita zorluğu: sancak her yerde aynı; seçilen yedi harita kalanlardan güçlü (kullanıcı kararı, 2026-12-29)
+{
+  const aile = hid => gorevAilesi(hid === 'map2' ? 'kuzey_filo' : hid === 'map1' ? 'kizilbas' : HARITA_GOREVLERI[hid].aile).kademeler;
+  const sancaklar = new Set([...Object.keys(HARITA_GOREVLERI), 'map1'].map(h => { const s = aile(h).find(k => k.rol === 'sancak'); return [s.sv, s.maxHp, s.zirh, s.bazHasar, s.altin, s.xp].join('/'); }));
+  const guc = h => ['akinci', 'muhafiz', 'agir'].reduce((t, r) => { const k = aile(h).find(x => x.rol === r); return t + Math.sqrt(k.maxHp * k.bazHasar); }, 0);
+  const zor = ['map2', 'cam', 'sibirya', 'cin', 'avustralya', 'kanada', 'japonya'];
+  const enKolayZor = Math.min(...zor.map(guc)), enZorKolay = Math.max(...Object.keys(HARITA_GOREVLERI).filter(h => !zor.includes(h)).map(guc));
+  kontrol(sancaklar.size === 1 && enKolayZor > enZorKolay, 'Harita zorluğu: ortak sancak ve yedi zor harita', `${[...sancaklar].join(' | ')} · zor ${Math.round(enKolayZor)} > kolay ${Math.round(enZorKolay)}`);
+}
 
 // ---------------------------------------------------------------------------
 // BÖLÜM 5: FAZ 4 (V4.4.1) KRİTİK SAVAŞ, HARİTA & ÜÇLÜ-SENKRON KURALLARI

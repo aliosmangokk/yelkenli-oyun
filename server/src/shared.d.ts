@@ -463,6 +463,7 @@ declare module "*shared/npcHarita.js" {
   export const FILO_HARITALARI: string[];
   export function haritaNpcTanimlari(haritaId?: string): any[];
   export function dogalGezi(aileId: string, kademe: number, x: number, z: number, r: number): Record<string, any>;
+  export function map1GemiEk(aileId: string, kademe: number): Record<string, any>;
 }
 
 declare module "*shared/filo.js" {
