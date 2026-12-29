@@ -17,7 +17,7 @@ Ayrıntı: `docs/UNUTULMUSLAR_HARITASI.md`. Aşağıdaki eski bölümler yalnız
 - 12 ada: 0 Başkent Tersanesi `[-192,-421]` · 1 Obsidyen Boğaz & Asma Köprü · 2 **Kara Lotus Hanedanı** (Aztek Güneş Piramidi) `[-345,-45]` · 3 Güney Altın Güneş Rasathanesi · 4 El Dorado Jaguar Şelalesi · 5 Kutsal Turkuaz Cenote · 6 İnka Kavisli Teras & Kemer · 7 **Kara Kanlı Kızılbaşlar** (Doğu Rasathane) `[296,259]` · 8–11 küçük `lego_*` kayalar.
 - Liman: başlangıç `(-153, -344)`, güvenli alan `r: 74`, `limanKoruma: true`. Liman ekranı yalnız bu ön güvenli havuzdan açılır (`main.js` → `limanGirisAlaniMi` = `limanYakinMi`; adanın arkasından/yanlarından giriş yok, 2026-12-14). Limandayken üst bar ve üst menü liman ekranının üstünde kalır (`body.liman-acik`).
 - Buz Geçidi → Map 2: `(90, -530)`, `r: 34`.
-- NPC aileleri: yalnız **Kara Lotus** ve **Kızılbaşlar** (`MAP1_AILELERI = [LOTUS, KIZILBAS]`). Sancak gemileri batırılınca Kuzey Haritası parçaları düşer (`HARITA_PARCALARI`).
+- NPC aileleri: yalnız **Kara Lotus** ve **Kızılbaşlar** (`MAP1_AILELERI = [LOTUS, KIZILBAS]`).
 - Atmosfer kodu: `client/src/render/amazonAtmosfer.js` (bkz. 50).
 
 ## ⚠ Fark

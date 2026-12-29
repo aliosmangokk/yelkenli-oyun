@@ -1,77 +1,76 @@
-// Pirates of Goktuga — Harita Giriş Koşulları (Tek Kaynak)
+// Pirates of Goktuga — Harita Açma Kuralı (Tek Kaynak)
+// Oyun ortadaki Santorini'de başlar. Görevleri biten her harita, bir komşu harita açma hakkı verir; hangisi açılacağını oyuncu seçer.
 // Menü ve sistemlerde seviye kilidi yoktur; Elit Yelkenler elit gemi sahipliğine bağlıdır (elitGemiyeSahipMi, ekipman.js).
 
-import { HARITA_PARCALARI } from './haritalar.js';
+import { haritaBul } from './haritalar.js';
+import { HARITA_DUZENI, haritaKomsulari } from './haritaDuzeni.js';
 
-export const HARITA_GIRIS_SV = {
-  map3: 1,
-  map2: 1,
-  map1: 6,
-  cam: 10,
-  baharat: 1,
-  karayip: 1,
-  endulus: 1,
-  avustralya: 1,
-  misir: 1,
-  japonya: 1,
-  afrika: 1,
-  sibirya: 1,
-  kanada: 1,
-  muson: 1,
-  cin: 1,
-  ruh: 1 // bilerek herkese açık, kilit konmaz
-};
+export const BASLANGIC_HARITASI = 'map3';
+const DUZEN = HARITA_DUZENI.flat();
+// Kuzey'in son görevi (Buz Tacı) yalnız gece 00:00 olayında yapılır: hak ilk 3 görevle gelir
+const HAK_GOREV_SAYISI = { map2: 3 };
 
-export function haritaGirisKontrol(hedefId, { seviye = 1, kuzeyAcik = false, zorlaAcik = false } = {}) {
-  const id = hedefId === 'map1' || hedefId === 'map2' || hedefId === 'ruh' || hedefId === 'cam' || hedefId === 'baharat' || hedefId === 'karayip' || hedefId === 'endulus' || hedefId === 'avustralya' || hedefId === 'misir' || hedefId === 'japonya' || hedefId === 'afrika' || hedefId === 'sibirya' || hedefId === 'kanada' || hedefId === 'muson' || hedefId === 'cin' ? hedefId : 'map3';
-  const sv = Math.max(1, Math.floor(Number(seviye) || 1));
-  const gerekSv = HARITA_GIRIS_SV[id] || 1;
-  if (zorlaAcik) return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
-  if (id === 'map2') {
-    if (!kuzeyAcik) {
-      return {
-        acik: false,
-        sebep: `Donmuş Kuzey Fiyordu kilitli! Önce Santorini'de ${HARITA_PARCALARI.length} Kuzey Haritası parçasını topla ([M]).`,
-        kisa: `${HARITA_PARCALARI.length} Parça`,
-        gerekSv
-      };
-    }
-    return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
+// Haritanın hakkı için bitmesi gereken görev sayısı
+export const hakGorevSayisi = (haritaId, gorevler) => HAK_GOREV_SAYISI[haritaId] || (gorevler || []).length;
+export function haritaBittiMi(haritaId, gorevler) {
+  const n = hakGorevSayisi(haritaId, gorevler);
+  return n > 0 && gorevler.slice(0, n).every(g => g.alindi);
+}
+
+// Kayıt: acik = açılmış haritalar, kullanilan = { hakkı veren harita: açtığı harita }
+export const haritaAcilisVarsayilan = () => ({ acik: [BASLANGIC_HARITASI], kullanilan: {} });
+export function haritaAcilisTemizle(ham) {
+  const v = haritaAcilisVarsayilan();
+  if (Array.isArray(ham?.acik)) v.acik = [...new Set([BASLANGIC_HARITASI, ...ham.acik.filter(id => DUZEN.includes(id))])];
+  for (const [kaynak, hedef] of Object.entries(ham?.kullanilan || {})) {
+    if (DUZEN.includes(kaynak) && v.acik.includes(hedef)) v.kullanilan[kaynak] = hedef;
   }
-  if (id === 'map1') {
-    if (!kuzeyAcik && sv < gerekSv) {
-      return {
-        acik: false,
-        sebep: `Amazon için önce Donmuş Kuzey açılmalı ve ${gerekSv}. Seviyeye ulaşmalısın (Şu an: Sv.${sv}).`,
-        kisa: `Kuzey + Sv.${gerekSv}`,
-        gerekSv
-      };
-    }
-    if (!kuzeyAcik) {
-      return {
-        acik: false,
-        sebep: 'Amazon için önce Donmuş Kuzey haritasını açmalısın ([M]).',
-        kisa: 'Önce Kuzey',
-        gerekSv
-      };
-    }
-    if (sv < gerekSv) {
-      return {
-        acik: false,
-        sebep: `Amazon ${gerekSv}. Seviyede açılır (Şu an: Sv.${sv}).`,
-        kisa: `Sv.${gerekSv} Gerek`,
-        gerekSv
-      };
-    }
-    return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
+  return v;
+}
+
+// Santorini'den hedefe giden kareler (hedef dahil): eski kayıtta girilmiş harita, yolu kapalı kalmasın diye yoluyla açılır
+export function haritaYolu(hedefId) {
+  const kuyruk = [[BASLANGIC_HARITASI]], gorulen = new Set([BASLANGIC_HARITASI]);
+  while (kuyruk.length) {
+    const yol = kuyruk.shift(), son = yol[yol.length - 1];
+    if (son === hedefId) return yol;
+    for (const { id } of haritaKomsulari(son)) if (!gorulen.has(id)) { gorulen.add(id); kuyruk.push([...yol, id]); }
   }
-  if (id === 'cam' && (!kuzeyAcik || sv < gerekSv)) {
-    return {
-      acik: false,
-      sebep: `Niflheim Fiyordu için Donmuş Kuzey açık olmalı ve ${gerekSv}. Seviyeye ulaşmalısın (Şu an: Sv.${sv}).`,
-      kisa: kuzeyAcik ? `Sv.${gerekSv} Gerek` : `Kuzey + Sv.${gerekSv}`,
-      gerekSv
-    };
+  return [];
+}
+
+// Kullanılmamış haklar: [{ kaynak, hedefler }]. Komşularının hepsi açıksa hak yanmaz, açık haritalardan birinin kapalı komşusunda kullanılır.
+export function haritaHaklari(acilis, gorevlerAl) {
+  const kapali = id => haritaKomsulari(id).map(k => k.id).filter(k => !acilis.acik.includes(k));
+  const haklar = [];
+  for (const kaynak of acilis.acik) {
+    if (acilis.kullanilan[kaynak] || !haritaBittiMi(kaynak, gorevlerAl(kaynak))) continue;
+    const komsu = kapali(kaynak), hedefler = komsu.length ? komsu : [...new Set(acilis.acik.flatMap(kapali))];
+    if (hedefler.length) haklar.push({ kaynak, hedefler });
   }
-  return { acik: true, sebep: '', kisa: 'Açık Deniz', gerekSv };
+  return haklar;
+}
+
+// Hakkı harcayıp haritayı açar; önce hedefin kendi komşusunun hakkı kullanılır. Hak yoksa null.
+export function haritaHakkiKullan(acilis, haklar, hedefId) {
+  const uygun = haklar.filter(h => h.hedefler.includes(hedefId));
+  const hak = uygun.find(h => haritaKomsulari(h.kaynak).some(k => k.id === hedefId)) || uygun[0];
+  if (!hak) return null;
+  return { acik: [...acilis.acik, hedefId], kullanilan: { ...acilis.kullanilan, [hak.kaynak]: hedefId } };
+}
+
+// Ruh Ağacı Koyu düzenin dışındadır ve herkese açıktır.
+export function haritaGirisKontrol(hedefId, { acilis = haritaAcilisVarsayilan(), haklar = [], zorlaAcik = false } = {}) {
+  if (zorlaAcik || !DUZEN.includes(hedefId) || acilis.acik.includes(hedefId)) return { acik: true, acilabilir: false, sebep: '', kisa: 'Açık Deniz' };
+  const ad = haritaBul(hedefId).ad;
+  if (haklar.some(h => h.hedefler.includes(hedefId))) {
+    return { acik: false, acilabilir: true, sebep: `${ad} henüz kapalı. Harita açma hakkın var: [M] haritasından açabilirsin.`, kisa: 'Açılabilir' };
+  }
+  const komsu = haritaKomsulari(hedefId).map(k => k.id).filter(id => acilis.acik.includes(id) && !acilis.kullanilan[id]);
+  return {
+    acik: false, acilabilir: false, kisa: 'Kapalı',
+    sebep: komsu.length
+      ? `${ad} kapalı. ${komsu.map(id => haritaBul(id).ad).join(' ya da ')} görevlerini bitir, bir komşu harita açma hakkı kazan.`
+      : `${ad} kapalı. Önce bu haritanın bir komşusunu açmalısın.`
+  };
 }

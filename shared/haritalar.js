@@ -16,35 +16,6 @@ import { CIN_ADALAR } from './cinYerlesim.js';
 import { KUZEY_ADALAR } from './kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from './amazonYerlesim.js';
 
-// Kuzey'i (2. Durak) açan harita parçaları 1. Durak'ta (Santorini) toplanır.
-// kaynakId: batırılınca parçayı veren NPC ailesi ya da boss kimliği.
-export const HARITA_PARCALARI = [
-  {
-    id: 'ege_kalyon',
-    parcaNo: 1,
-    ad: 'Kuzey Haritası · I. Parça',
-    harita: 'map3',
-    kaynakId: 'santorini_filo',
-    sancakGemisi: 'Santorini Beyaz Filosu',
-    renkHex: '#f4ecdc',
-    ipucu: 'Santorini\'de bir Beyaz Filo gemisi batırarak I. parçayı ele geçir.'
-  },
-  {
-    id: 'amaterasu',
-    parcaNo: 2,
-    ad: 'Kuzey Haritası · II. Parça',
-    harita: 'map3',
-    kaynakId: 'gunes_tutulmasi_boss',
-    sancakGemisi: 'Beyaz Filo Kalyonları',
-    renkHex: '#ff9a3b',
-    ipucu: 'Aurelia\'nın son emrini tamamla (3 Kalyon) ya da Amaterasu\'nun batışına katıl.'
-  }
-];
-
-// Batan NPC'nin verdiği harita parçası (yoksa undefined) — sunucu ve tek oyunculu mod aynı kuralı kullanır.
-export const haritaParcaBul = (haritaId, npc) =>
-  HARITA_PARCALARI.find(p => p.harita === haritaId && (p.kaynakId === npc?.aileId || p.kaynakId === npc?.id));
-
 export const HARITALAR = {
   map1: {
     id: 'map1',
@@ -92,7 +63,7 @@ export const HARITALAR = {
     limanAd: 'Buzul Kraliyet Tersanesi',
     limanKoruma: false,
     doygunluk: 1,
-    acik: false, // 2 harita parçası birleşince açılır
+    acik: false,
     yaricap: 900,
     kenarUzunluk: 1800,
     karYagisi: true,

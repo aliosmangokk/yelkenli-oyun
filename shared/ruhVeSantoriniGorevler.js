@@ -7,8 +7,7 @@ export const SANTORINI_GOREV_SABLON = [
   { id: 'snt_sandik',    tip: 'santorini_agir',  ad: '2 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 2, altin: 1400, xp: 360,  inci: 8,  ruhKristal: 0 },
   { id: 'snt_devriye',   tip: 'santorini_batir', ad: 'Kaldera Boğazlarında 8 Beyaz Filo Gemisi Batır',         hedef: 8, altin: 2200, xp: 620,  inci: 14, ruhKristal: 0 },
   { id: 'snt_amaterasu', tip: 'santorini_agir',  ad: '5 Beyaz Filo Fırkateyni veya Kalyonu Batır',               hedef: 5, altin: 4800, xp: 1400, inci: 35, ruhKristal: 0 },
-  // parca: görev bitince verilen harita parçası (Kuzey'in kilidi tek başına da açılabilsin; Amaterasu isteğe bağlı grup boss'udur)
-  { id: 'snt_kuzey_harita', tip: 'santorini_kalyon', parca: 'amaterasu', ad: 'Kayıp Kuzey Haritası İçin 3 Beyaz Filo Kalyonu Batır', hedef: 3, altin: 5000, xp: 1500, inci: 38, ruhKristal: 0 }
+  { id: 'snt_kuzey_harita', tip: 'santorini_kalyon', ad: 'Açık Denize Yol İçin 3 Beyaz Filo Kalyonu Batır', hedef: 3, altin: 5000, xp: 1500, inci: 38, ruhKristal: 0 }
 ];
 
 // Santorini Limanı görev vericisi (Antik Roma: Aurelia "altın", Marina "denizden gelen").
@@ -50,14 +49,14 @@ export const SANTORINI_GOREV_VERICI = {
       tamam: 'Beş ağır gemi daha eksildi. Battıklarını falezlerden izledim kaptan.'
     },
     snt_kuzey_harita: {
-      baslik: 'Kuzeye Giden Yol',
-      metin: 'İmparatorluğun kayıp tacının yarısı kuzey buzlarında yatıyor. Oraya giden haritanın son parçasını Beyaz Filo\'nun kalyonları saklıyor. Dış sularda dolaşırlar; üçünü batır, harita tamamlansın, Buz Geçidi sana açılsın.',
-      tamam: 'İki parça birleşti ve Kuzeyin yolu açıldı. Kuzeyde, Buzul Kraliyet Tersanesi\'nde Magnus Eisenbart seni bekliyor. Rüzgârını kuzeye çevir kaptan.'
+      baslik: 'Açık Denize Yol',
+      metin: 'Bu denizden dört yöne yol çıkar, dördünü de Beyaz Filo\'nun kalyonları tutuyor. Dış sularda dolaşırlar; üçünü batır, yollar açılsın.',
+      tamam: 'Kalyonlar battı, dört yön de senin. Rotanı seç kaptan.'
     }
   },
   bitis: {
     baslik: 'Santorini\'nin Dostu',
-    metin: 'Sana verdiğim bütün emirleri yerine getirdin kaptan. Bu limanın feneri senin için hep yanacak. [M] ile Donmuş Kuzey Fiyordu\'na yelken aç; Magnus Eisenbart\'ın emirleri seni bekliyor.'
+    metin: 'Sana verdiğim bütün emirleri yerine getirdin kaptan. Bu limanın feneri senin için hep yanacak. Kuzeyde Donmuş Kuzey, batıda Endülüs, doğuda Baharat, güneyde Mısır var. Dört yön de senin: [M] haritasını aç, rotanı seç.'
   }
 };
 

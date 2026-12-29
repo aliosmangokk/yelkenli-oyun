@@ -93,7 +93,6 @@ export function agKur({
   ozellikDurumGeldi,
   npcSeslenGeldi,
   canliGuncelleGeldi,
-  haritaParcaGeldi,
   kuzeyOlayGeldi,
   kuzeyDurumGeldi,
   baglantiOncesiTemizle,
@@ -351,7 +350,6 @@ export function agKur({
       r.onMessage('nam_guncelle', m => { if (gecerliMi()) namGuncelleGeldi?.(m); });
       r.onMessage('nam_duyuru', m => { if (gecerliMi()) namDuyuruGeldi?.(m); });
       r.onMessage('canli_guncelle', m => { if (gecerliMi()) canliGuncelleGeldi?.(m); });
-      r.onMessage('harita_parca', m => { if (gecerliMi()) haritaParcaGeldi?.(m); });
       r.onMessage('kuzey_olay', m => { if (gecerliMi()) kuzeyOlayGeldi?.(m); });
 
       // Tüm dinleyiciler hazır → sunucudan 0ms başlangıç AOI paketini iste

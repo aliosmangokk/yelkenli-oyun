@@ -3,7 +3,7 @@
 // 1) V4.2 ve V4.3 kilit bütünlüğü & V4.4 50-gemi bayrakları
 // 2) Faz 2 termal, tekil AudioContext, CSS blur & bellek/VRAM sızıntı kuralları
 // 3) Faz 3 (V4.4) 50-gemi ölçekleme kuralları (512 FIFO, yelken birleştirme, Instanced halka/kalkan, polifoni, GPU bar, sunucu ızgara/batch)
-// 4) Sv.1 → Sv.30 ilerleme, 4 harita, görev zincirleri ve disk varlıkları
+// 4) Sv.1 → Sv.15 ilerleme, 4 harita, görev zincirleri ve disk varlıkları
 // 5) Faz 4 (V4.4.1) kritik savaş isabet sırası, Map 1 aile koordinatları, reconnect/duvar & Kanunsuz üçlü-senkron kuralları
 // 6) Faz 5 (V4.5) 80-top 0-B yeteneği, III-4 tamir hızı, harita/lonca kilitleri, market indirimi, liman güverte tamiri, kaçakçı & UI/HUD tutarlılığı
 
@@ -203,9 +203,9 @@ kontrol(
 );
 
 // ---------------------------------------------------------------------------
-// BÖLÜM 4: SV.1 → SV.30 İLERLEME, 4 HARİTA, GÖREV & DİSK VARLIKLARI
+// BÖLÜM 4: SV.1 → SV.15 İLERLEME, 4 HARİTA, GÖREV & DİSK VARLIKLARI
 // ---------------------------------------------------------------------------
-console.log('\n4) Sv.1 → Sv.30 İlerleme, 4 Harita, Görevler & Disk Varlıkları');
+console.log('\n4) Sv.1 → Sv.15 İlerleme, 4 Harita, Görevler & Disk Varlıkları');
 
 const { seviyeGerek, OYUN_MAX_SEVIYE } = await import('../shared/sim.js');
 const { HARITALAR } = await import('../shared/haritalar.js');
@@ -222,7 +222,7 @@ let xpOk = true;
 let oncekiXp = 0;
 for (let sv = 1; sv <= OYUN_MAX_SEVIYE; sv++) {
   const g = seviyeGerek(sv);
-  if (!Number.isFinite(g) || g <= 0 || g < oncekiXp) { xpOk = false; break; }
+  if (!Number.isFinite(g) || g <= 0 || g <= oncekiXp) { xpOk = false; break; }
   oncekiXp = g;
 }
 kontrol(xpOk, `Sv.1 → Sv.${OYUN_MAX_SEVIYE} XP eğrisi monoton ve pozitif`, `Sv.1=${seviyeGerek(1)}, Sv.${OYUN_MAX_SEVIYE}=${seviyeGerek(OYUN_MAX_SEVIYE)}`);
@@ -391,7 +391,7 @@ kontrol(pkg.version === '4.5.1' && htmlSrc.includes('V4.5.1'), 'Sürüm damgası
 
 const { MAX_KP, TOPLAM_YETENEK_KRISTAL, SKILL_BY_ID, skillKristalBedel, skillAgaciDogrula, skillStatHesapla } = await import('../shared/skiller.js');
 const { GEMI_MODELLERI, MAX_BORDA_SLOT, guverteBonusHesapla } = await import('../shared/ekipman.js');
-const { haritaGirisKontrol } = await import('../shared/ilerleme.js');
+const { haritaGirisKontrol, haritaAcilisVarsayilan, haritaHaklari, haritaHakkiKullan, haritaBittiMi } = await import('../shared/ilerleme.js');
 const { FILO_KACAKCI_MALLAR } = await import('../shared/filo.js');
 
 const elitModel = GEMI_MODELLERI.find(m => m.id === 'elit_gemi');
@@ -431,21 +431,42 @@ kontrol(
   `baz=+${gBazTamir.hp - 100}, III-4(3)=+${gSkillTamir.hp - 100}`
 );
 
+// Komşu harita açma hakkı: biten harita bir komşu açar, hiçbir sırada tıkanma olmaz, 15 harita da açılır
+const bitmis = [{ alindi: true }, { alindi: true }, { alindi: true }, { alindi: true }, { alindi: true }];
+const { acik: baslangicAcik } = haritaAcilisVarsayilan();
+const ilkHak = haritaHaklari(haritaAcilisVarsayilan(), () => bitmis);
+const ilkAcilis = haritaHakkiKullan(haritaAcilisVarsayilan(), ilkHak, 'misir');
+const kuzeyHakki = n => haritaBittiMi('map2', bitmis.slice(0, 4).map((g, k) => ({ alindi: k < n })));
+let acilisTikandi = 0;
+for (let deneme = 0; deneme < 500; deneme++) {
+  let a = haritaAcilisVarsayilan();
+  for (;;) {
+    const h = haritaHaklari(a, () => bitmis);
+    if (!h.length) break;
+    const secenek = h.flatMap(x => x.hedefler);
+    a = haritaHakkiKullan(a, h, secenek[(deneme * 7 + a.acik.length * 13 + Math.floor(deneme / 3)) % secenek.length]);
+  }
+  if (new Set(a.acik).size !== 15) acilisTikandi++;
+}
 const haritaKilitOk =
-  haritaGirisKontrol('map2', { seviye: 1, kuzeyAcik: false }).acik === false &&
-  haritaGirisKontrol('map2', { seviye: 1, kuzeyAcik: true }).acik === true &&
-  haritaGirisKontrol('map1', { seviye: 1, kuzeyAcik: false }).acik === false &&
-  haritaGirisKontrol('map1', { seviye: 5, kuzeyAcik: true }).acik === false &&
-  haritaGirisKontrol('map1', { seviye: 6, kuzeyAcik: false }).acik === false &&
-  haritaGirisKontrol('map1', { seviye: 6, kuzeyAcik: true }).acik === true &&
-  haritaGirisKontrol('ruh', { seviye: 1, kuzeyAcik: false }).acik === true;
+  baslangicAcik.join() === 'map3' &&
+  haritaHaklari(haritaAcilisVarsayilan(), () => [{ alindi: false }]).length === 0 &&
+  ilkHak.length === 1 && [...ilkHak[0].hedefler].sort().join() === 'baharat,endulus,map2,misir' &&
+  haritaHakkiKullan(haritaAcilisVarsayilan(), ilkHak, 'cin') === null &&
+  haritaHaklari(ilkAcilis, h => h === 'map3' ? bitmis : [{ alindi: false }]).length === 0 &&
+  !kuzeyHakki(2) && kuzeyHakki(3) &&
+  acilisTikandi === 0 &&
+  haritaGirisKontrol('misir').acik === false &&
+  haritaGirisKontrol('misir', { haklar: ilkHak }).acilabilir === true &&
+  haritaGirisKontrol('misir', { acilis: ilkAcilis }).acik === true &&
+  haritaGirisKontrol('ruh').acik === true;
 const dunyaHarSrc = oku('client/src/dunyaHaritasi.js');
 const loncaSrc = oku('client/src/kralKatiliLonca.js');
 kontrol(
   haritaKilitOk &&
-  dunyaHarSrc.includes('haritaGirisKontrol(') &&
-  mainSrc.includes('haritaGirisKontrol('),
-  '[M] Dünya Haritası, deniz geçitleri (map1: Kuzey+Sv.6 · ruh: herkese açık) kilitleri doğru'
+  dunyaHarSrc.includes('profil.haritaGiris(') &&
+  mainSrc.includes('profil.haritaGiris('),
+  'Harita açma hakkı: biten harita bir komşu açar, 500 farklı sırada 15 harita da açılıyor (ruh herkese açık)'
 );
 
 const tersaneSrc = oku('client/src/tersane.js');

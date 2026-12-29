@@ -5,7 +5,7 @@ import {
   dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
-import { HARITALAR, haritaParcaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
+import { HARITALAR, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, KAR_BOSS_REF, KAR_BOSS_TETIK_SAYI, tsiSaatBilgi } from '../../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, RUH_DOGUS_AYAR, ruhKristaliHesapla } from '../../../shared/npc/ruhFilo.js';
@@ -3107,10 +3107,6 @@ export class DenizOdasi extends Room<DenizDurumu> {
           yildizAtladi: yeniDus.seviye > oncekiDus.seviye
         });
 
-        // Santorini: Beyaz Filo gemisi batınca Kuzey Haritası'nın I. parçası (II. parça Amaterasu'da, boss ödülüyle gider)
-        const parca = haritaParcaBul(this.haritaId, t);
-        if (parca) oy.client.send('harita_parca', { parcaId: parca.id, ad: parca.ad });
-
         if (yeniDus.seviye > oncekiDus.seviye && yeniDus.seviye >= 2) {
           this.broadcast('nam_duyuru', {
             mesaj: `☠ KORSAN NAMI YAYILDI! ${oy.ad}, ${aile?.ad || t.aileId} için ${yeniDus.yildiz} ${yeniDus.ad} ilan edildi!`,
@@ -3276,9 +3272,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         });
         this.geceYarisiKalan = Math.min(this.geceYarisiKalan, 12);
       }
-      const bossParca = haritaParcaBul(this.haritaId, t);
       hasarlilar.forEach((k, idx) => {
-        if (bossParca) k.client.send('harita_parca', { parcaId: bossParca.id, ad: bossParca.ad });
         const oran = k.bossHasar / toplamHasar;
         const pay = Math.max(karliBossMu ? 25 : 15, Math.round(inciHavuz * oran));
         const prim = (siraPrim[idx] || 0) + (k.id === etkinSonVuranId ? (karliBossMu ? 35 : 15) : 0);

@@ -472,16 +472,17 @@ export function yeniGemi(o = {}) {
   }, o);
 }
 
-// Oyunun toplam seviye tavanı: her seviye 1 Kaptan Geliştirme puanı verir (maks 30 seviye).
-export const OYUN_MAX_SEVIYE = 30;
+// Oyunun toplam seviye tavanı: her seviye 1 Kaptan Geliştirme puanı verir (maks 15 seviye).
+export const OYUN_MAX_SEVIYE = 15;
 
-// Polinom Kaptan Seviyesi Eğrisi (Sv.1 → Sv.20+ · Üstel duvar yok, Sv.30+ Prestij uyumlu!)
+// Bir sonraki seviye için gereken XP: her seviyede büyüyen eğri (190 → 17.200, toplam ~75.000).
+// Santorini'nin görevleri ve o görevlerde batan gemiler Sv.8'e getirir; sonra her harita yaklaşık bir seviye, Sv.15 yedinci haritada.
 export const seviyeGerek = lvl => {
-  const n = Math.max(0, Math.floor(Number(lvl) || 1) - 1);
-  return Math.round(120 + 55 * n + 18 * Math.pow(n, 1.85));
+  const n = Math.max(1, Math.floor(Number(lvl) || 1));
+  return Math.round((180 + 12 * Math.pow(n, 2.75)) / 10) * 10;
 };
 // Unvanlar bütün yolculuğa yayılır: ilk ikisi hızlı gelir, sonuncusu azami seviyenin ödülüdür
-const RUTBELER = [[1, 'Miço'], [3, 'Denizci'], [5, 'Topçu Başı'], [8, 'Reis'], [11, 'Kaptan'], [15, 'Kıdemli Kaptan'], [19, 'Korsan Beyi'], [24, 'Filo Amirali'], [30, 'Efsane Amiral']];
+const RUTBELER = [[1, 'Miço'], [2, 'Denizci'], [3, 'Topçu Başı'], [5, 'Reis'], [7, 'Kaptan'], [9, 'Kıdemli Kaptan'], [11, 'Korsan Beyi'], [13, 'Filo Amirali'], [15, 'Efsane Amiral']];
 export const rutbeAdi = lvl => RUTBELER.findLast(r => lvl >= r[0])?.[1] || RUTBELER[0][1];
 
 // Can yüzdesine göre kademeli hız çarpanı: %75+ tam hız, %50-75 %94, %25-50 %87, %0-25 %80 (maksimum %20 hız kaybı).

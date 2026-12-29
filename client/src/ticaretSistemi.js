@@ -6,7 +6,6 @@
 import * as THREE from 'three';
 import { dalga, limanYakinMi } from '../../shared/sim.js';
 import { HARITALAR } from '../../shared/haritalar.js';
-import { haritaGirisKontrol } from '../../shared/ilerleme.js';
 import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import {
   TICARET_ISKELELERI, TICARET_TEKLIFLERI, rastgeleTekliflerSec, DENIZ_ADI,
@@ -162,7 +161,6 @@ export function ticaretSistemiKur({
   denizeCik,
   gemiPortreleri = {},
   gemiSaydam = {},
-  kuzeyAcikKontrol,
   testKuzeyAcik = false
 }) {
   stilEkle();
@@ -182,14 +180,16 @@ export function ticaretSistemiKur({
 
   // Harita başına rastgele 5 teklif panosu (5 dk otomatik, manuel yenileme 45 sn bekleme — sınırsız yenileme sömürüsü yok)
   const panoHaritaTeklifleri = {};
-  const panoSonYenileMs = {};
+  const panoSonYenileMs = {}, panoAcikSayi = {};
   let sonManuelYenileMs = 0;
   function aktifTekliflerAl(hid, zorlaYenile = false) {
     const simdi = Date.now();
-    const suresiDoldu = (simdi - (panoSonYenileMs[hid] || 0)) > 300000;
+    const acikSayi = profil.veri.haritaAcilis.acik.length; // yeni harita açılınca pano hemen tazelenir
+    const suresiDoldu = (simdi - (panoSonYenileMs[hid] || 0)) > 300000 || panoAcikSayi[hid] !== acikSayi;
     if (zorlaYenile || suresiDoldu || !panoHaritaTeklifleri[hid] || panoHaritaTeklifleri[hid].length !== 5) {
       panoHaritaTeklifleri[hid] = rastgeleTekliflerSec(hid, h => hedefGiris({ hedefHarita: h }).acik);
       panoSonYenileMs[hid] = simdi;
+      panoAcikSayi[hid] = acikSayi;
       seciliTeklifIdx = 0;
     }
     return panoHaritaTeklifleri[hid];
@@ -455,9 +455,7 @@ export function ticaretSistemiKur({
   }
 
   // Hedef deniz henüz açılmadıysa kontrat imzalanmaz (teminat boşa bağlanmasın)
-  const hedefGiris = teklif => haritaGirisKontrol(teklif.hedefHarita, {
-    seviye: profil.veri.seviye || 1, kuzeyAcik: !!kuzeyAcikKontrol?.(), zorlaAcik: !!testKuzeyAcik
-  });
+  const hedefGiris = teklif => profil.haritaGiris(teklif.hedefHarita, testKuzeyAcik);
 
   function seferBaslat(teklif) {
     const v = veriAl();

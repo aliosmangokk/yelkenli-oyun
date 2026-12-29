@@ -9,7 +9,6 @@ Bu liste V2 hazırlanırken kod okunarak çıkarıldı. **Hiçbiri düzeltilmedi
 
 ## İncelendi, hata değil
 - Yarım menzilde kritik şansı %60'ı aşabiliyor: bilinçli. `shared/atisMekanik.js` yorumu: "Normal Kritik Tavanı: %60 (yarım menzil hariç)".
-- Map 2 "3 harita parçası": yalnız eski bir yorum (`shared/haritalar.js` `map2.acik`). Kilit mantığı `HARITA_PARCALARI.length` (2) kullanıyor.
 
 ## V1'de yazan ama kodda değişmiş olanlar
 | Konu | V1 | Kod | Paket |

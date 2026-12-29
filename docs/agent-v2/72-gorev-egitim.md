@@ -27,4 +27,9 @@
 - `npm run check` üç şeyi denetler: istenen gemi haritada doğuyor, geçit noktasına limandan gemiyle varılıyor, ödül dengede.
 - Ödül ölçüsü: görev altını, o gemilerin kendi altınının yaklaşık %72'si; koşullu görevlerde (`filo_seri`, `filo_saglam`, `filo_kritik`) %75–115. XP yaklaşık %50'si.
 - İlerleme kaydı: `profil.veri.haritaGorevler[harita]`.
-- Harita kilitleri değişmedi; görevler harita açmaz. Sıralı kilit kullanıcı kararı bekliyor.
+- Zinciri biten harita bir komşu harita açma hakkı verir (bkz. 10).
+
+## Seviye ve XP (2026-12-29)
+- Tavan **15** (`OYUN_MAX_SEVIYE`, `KAPTAN_MAX_SEVIYE`). `seviyeGerek` her seviyede büyür: 190 → 17.200, toplam yaklaşık 75.000 XP.
+- Ölçü (görev XP'si + o görevlerde batan gemiler): Santorini Sv.8, sonra harita başına yaklaşık bir seviye, Sv.15 yedinci haritada.
+- Tavanın üstünde dağıtılmış kaptan puanı açılışta geri verilir, oyuncu yeniden dağıtır.

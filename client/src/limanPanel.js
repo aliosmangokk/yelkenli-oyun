@@ -224,7 +224,6 @@ export function limanPanelKur({ marketAc,
   sesPanel,
   bildir,
   ekonomiGuncelle,
-  kuzeyAcikKontrol,
   kapatildi
 }) {
   const overlay = document.getElementById('liman-panel-overlay');

@@ -1,5 +1,7 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl, OYUN_MAX_SEVIYE } from '../../shared/sim.js';
-import { HARITA_PARCALARI, gecerliHaritaId } from '../../shared/haritalar.js';
+import { HARITALAR, gecerliHaritaId } from '../../shared/haritalar.js';
+import { haritaAcilisVarsayilan, haritaAcilisTemizle, haritaHaklari, haritaHakkiKullan, haritaGirisKontrol, haritaYolu, hakGorevSayisi } from '../../shared/ilerleme.js';
+import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
@@ -10,7 +12,7 @@ import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
 import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
-import { kaptanStat } from '../../shared/kaptanKartlari.js';
+import { kaptanStat, kaptanPuan, kaptanHarcananPuan } from '../../shared/kaptanKartlari.js';
 import { kartSistemiVarsayilan, kartSistemiTemizle } from './kaptanKart/oyunBagla.js';
 import { AKTIF_MAX_INCI_TOP_SV, inciTopSeviyeVeri } from '../../shared/ekipman.js';
 import {
@@ -27,6 +29,7 @@ import { aoeMiniBakiyeHTML, paraMetinHTML } from './paraIkon.js';
 // 4 net sekme: GEMİLER (Heybetli 3D Vitrin) · YELKENLER (500 İnci Float Paketleri) · TOPLAR · İKMAL & SATIŞ
 // Açık Artırma, Kendi Eşyanı Satışa Koy, Görevler ve Liderlik tamamen kaldırıldı.
 const PROFIL_ANAHTAR = 'yelkenli_profil_v2';
+const PROFIL_YEDEK_ANAHTAR = 'yelkenli_profil_v2_yedek_sv30';
 
 // Haritaya özel gemilerin satış yeri (Yacumama → Amazon, Sis Hayaleti → Niflheim, Baba Ölüm → Baharat)
 const ozelSatisYeri = m => m?.amazonOzel ? { harita: 'map1', bolge: 'Amazon\'da', tersanede: 'Başkent Tersanesi\'nde', tersaneye: 'Başkent Tersanesi\'ne' }
@@ -55,6 +58,16 @@ function gorevSirala(liste) {
     else if (g.alindi) Object.assign(g, { ilerleme: 0, tamam: false, alindi: false, kabul: false });
     if (i > biten && !g.tamam) Object.assign(g, { ilerleme: 0, kabul: RUH_GOREV_SABLON.some(s => s.id === g.id) }); // Ruh Koyu'nda emir kendiliğinden gelir
   });
+}
+
+// Hak kuralından önceki kayıt: girilmiş haritalar (kabul edilmiş ya da ilerlemiş görev, yük hedefi, eski Kuzey parçaları) yollarıyla açık kalır
+function eskiAcilis(ham, p) {
+  const zincirler = { map1: p.map1Gorevler, map2: p.kuzeyGorevler, ...p.haritaGorevler };
+  const girilen = Object.keys(zincirler).filter(id => zincirler[id].some(g => g.kabul || g.ilerleme > 0 || g.alindi));
+  const hp = ham.haritaParcalari || {};
+  if (ham.kuzeyGirisGoruldu || ham.buzTaci || ((hp.ege_kalyon || hp.lotus) && (hp.amaterasu || hp.kizilbas))) girilen.push('map2');
+  girilen.push(ham.aktifHarita, ham.ticaret?.aktifSefer?.hedefHarita);
+  return haritaAcilisTemizle({ acik: girilen.filter(id => HARITALAR[id]).flatMap(haritaYolu) });
 }
 
 export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
@@ -101,7 +114,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     barutAktif: false,
     gorevler: [],
     aktifHarita: 'map3',
-    haritaParcalari: {},
+    haritaAcilis: haritaAcilisVarsayilan(),
     kuzeyGirisGoruldu: false,
     buzTaci: false,
     ...yeniGorevler(),
@@ -125,11 +138,6 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         muhurluSiseler: muhurluSiseleriTemizle(ham.muhurluSiseler),
         filoAdalari: filoAdalariTemizle(ham.filoAdalari),
         ticaret: ticaretVeriTemizle(ham.ticaret),
-        // Parçalar 2026-12-19'da Amazon'dan Santorini'ye taşındı: eski kayıtta toplanmış parça geçerli kalır
-        haritaParcalari: {
-          ege_kalyon: !!(ham.haritaParcalari?.ege_kalyon || ham.haritaParcalari?.lotus),
-          amaterasu: !!(ham.haritaParcalari?.amaterasu || ham.haritaParcalari?.kizilbas)
-        },
         skiller: { '0': 1, ...(ham.skiller || {}) }
       };
       if (!Array.isArray(p.map1Gorevler) || p.map1Gorevler.length !== MAP1_GOREV_SABLON.length) {
@@ -172,10 +180,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         ...Object.entries(HARITA_GOREVLERI).map(([hid, h]) => [p.haritaGorevler[hid], h.gorevler])]) {
         for (const g of liste) {
           Object.assign(g, sablon.find(x => x.id === g.id));
-          if (g.tamam) {
-            g.ilerleme = g.hedef; // hedefi sonradan değişen bitmiş görev yarım görünmesin
-            if (g.parca) p.haritaParcalari[g.parca] = true; // parça duyurulmadan oyun kapandıysa kaybolmasın
-          }
+          if (g.tamam) g.ilerleme = g.hedef; // hedefi sonradan değişen bitmiş görev yarım görünmesin
         }
         gorevSirala(liste);
       }
@@ -191,6 +196,12 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       if (typeof p.sahipCellatYelken !== 'boolean') p.sahipCellatYelken = false;
       if (typeof p.cephane.demir !== 'number') p.cephane.demir = 120;
       p.ozellikSlotlari = ozellikSlotlariDogrula(ham.ozellikSlotlari);
+      // 2026-12-29: seviye tavanı 15 oldu, haritalar hakla açılıyor. Dokunmadan önce eski kaydın bir kopyası saklanır.
+      if (!ham.haritaAcilis) {
+        try { localStorage.setItem(PROFIL_YEDEK_ANAHTAR, JSON.stringify(ham)); } catch {}
+        p.haritaAcilis = eskiAcilis(ham, p);
+      } else p.haritaAcilis = haritaAcilisTemizle(ham.haritaAcilis);
+      delete p.haritaParcalari;
       p.seviye = Math.max(1, Math.min(OYUN_MAX_SEVIYE, Math.floor(Number(p.seviye) || 1)));
       if (p.seviye >= OYUN_MAX_SEVIYE) p.xp = 0;
       if (ham.egitim && typeof ham.egitim === 'object') {
@@ -219,6 +230,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       // Oyundan kaldırılmış gemi kayıtlıysa korvete dön; yoksa takılan yelken olmayan gemiye kaydolur ve geri gelir
       if (!GEMI_MODELLERI.some(m => m.id === p.gemiModeli)) p.gemiModeli = 'korvet';
       p.kartSistemi = kartSistemiTemizle(ham.kartSistemi);
+      // Tavanın üstünde dağıtılmış puan: hepsi geri verilir, oyuncu yeniden dağıtır
+      if (kaptanHarcananPuan(p.kartSistemi.kaptanDagilimi) > kaptanPuan(p.seviye)) p.kartSistemi.kaptanDagilimi.fill(0);
     }
   } catch {}
 
@@ -278,7 +291,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     kaydet();
     if (atladi) {
       sesSeviye?.(gorevden);
-      const kpNot = ` · +${kazanilanSv} Geliştirme Puanı` + (p.seviye <= 20 ? ` · +${kazanilanSv} Mühür` : '');
+      const kpNot = ` · +${kazanilanSv} Geliştirme Puanı · +${kazanilanSv} Mühür`;
       if (!gorevden) bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
     }
   }
@@ -496,20 +509,30 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     xpEkle,
     haritaAyarla(hid) { p.aktifHarita = gecerliHaritaId(hid); kaydet(); },
     kuzeyGirisIsaretle() { p.kuzeyGirisGoruldu = true; kaydet(); },
-    kuzeyAcikMi(testKuzey = false) {
-      if (testKuzey) return true;
-      const hp = p.haritaParcalari || {};
-      return HARITA_PARCALARI.every(x => !!hp[x.id]);
+    haritaHaklari() { return haritaHaklari(p.haritaAcilis, id => this.haritaGorevleri(id)); },
+    // Haritaya girilebilir mi, girilemiyorsa hakla açılabilir mi
+    haritaGiris(id, zorlaAcik = false) {
+      return haritaGirisKontrol(id, { acilis: p.haritaAcilis, haklar: p.haritaAcilis.acik.includes(id) ? [] : this.haritaHaklari(), zorlaAcik: !!zorlaAcik });
     },
-    haritaParcaEkle(parcaId) {
-      if (!p.haritaParcalari) p.haritaParcalari = {};
-      if (!HARITA_PARCALARI.some(x => x.id === parcaId)) return { yeni: false, toplam: 0, tamAcildi: false };
-      const onceki = !!p.haritaParcalari[parcaId];
-      p.haritaParcalari[parcaId] = true;
-      const toplam = HARITA_PARCALARI.filter(x => !!p.haritaParcalari[x.id]).length;
-      const tamAcildi = !onceki && toplam >= HARITA_PARCALARI.length;
+    // Hakkı harcayıp seçilen haritayı açar
+    haritaAc(id) {
+      const yeni = haritaHakkiKullan(p.haritaAcilis, this.haritaHaklari(), id);
+      if (!yeni) return false;
+      p.haritaAcilis = yeni;
       kaydet();
-      return { yeni: !onceki, toplam, tamAcildi };
+      return true;
+    },
+    // Admin ve test: haritaları hak harcamadan açar
+    haritaAcZorla(...idler) {
+      p.haritaAcilis = haritaAcilisTemizle({ ...p.haritaAcilis, acik: [...p.haritaAcilis.acik, ...idler] });
+      kaydet();
+    },
+    // Bu görev, haritasının açma hakkını kazandıran görev mi? Öyleyse haritanın kimliği
+    hakKazandiran(g) {
+      return HARITA_DUZENI.flat().find(id => {
+        const liste = this.haritaGorevleri(id);
+        return liste[hakGorevSayisi(id, liste) - 1] === g;
+      }) || null;
     },
     buzTaciKazan() {
       const yeni = !p.buzTaci;
@@ -520,9 +543,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       kaydet();
       return yeni;
     },
-    // Sıfırdan Başlat: bütün görev zincirleri, harita parçaları ve Kuzey ilerlemesi ilk haline döner
+    // Sıfırdan Başlat: bütün görev zincirleri, açılan haritalar ve Kuzey ilerlemesi ilk haline döner
     gorevleriSifirla() {
-      Object.assign(p, yeniGorevler(), { haritaParcalari: {}, kuzeyGirisGoruldu: false, buzTaci: false, kanDenizi: null });
+      Object.assign(p, yeniGorevler(), { haritaAcilis: haritaAcilisVarsayilan(), kuzeyGirisGoruldu: false, buzTaci: false, kanDenizi: null });
       kaydet();
     },
     // Günlük görev · Kan Denizi: gün (TSİ) değişince sıfırdan başlar
@@ -868,7 +891,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, kuzeyAcikKontrol = null, limandaMi = () => true}) {
+export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, limandaMi = () => true}) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');

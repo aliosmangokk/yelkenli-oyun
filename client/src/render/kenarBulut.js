@@ -132,6 +132,7 @@ void main(){float d=length(vW-uOyuncu);if(d<78.||d>uSis.x+20.) discard;gl_FragCo
 
   let sonHarita = null, sonT = 0, yakin = false;
   return {
+    yenile() { sonHarita = null; }, // yeni harita açıldı: açık kenarlar yeniden sorulur
     guncelle(t, haritaId, px, pz, sisBas, sisBit, acik) {
       const uzak = HARITA_YARI - IC - (sisBit + 30) * 1.023;
       yakin = acik && (Math.abs(px) > uzak || Math.abs(pz) > uzak);

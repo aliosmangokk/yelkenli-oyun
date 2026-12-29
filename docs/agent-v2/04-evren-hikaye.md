@@ -7,9 +7,9 @@
 
 ## Kodla doğrulanmış
 - `shared/aileler.js`: `EVREN_ADI = 'Batık İmparatorluk'`, `BASLANGIC_LIMAN_ADI = 'Demir Taç Tersanesi'`.
-- Rütbe adları (`shared/sim.js` `RUTBELER`): Miço (1) → Denizci (3) → Topçu Başı (5) → Reis (8) → Kaptan (11) → Kıdemli Kaptan (15) → Korsan Beyi (19) → Filo Amirali (24) → Efsane Amiral (30). Parantez içi: unvanın geldiği seviye.
+- Rütbe adları (`shared/sim.js` `RUTBELER`): Miço (1) → Denizci (2) → Topçu Başı (3) → Reis (5) → Kaptan (7) → Kıdemli Kaptan (9) → Korsan Beyi (11) → Filo Amirali (13) → Efsane Amiral (15). Parantez içi: unvanın geldiği seviye. Seviye tavanı 15.
 - Korsan Namı unvanı `korsanNamiUnvan`, aile düşmanlığı `aileDusmanlikBilgi` (`shared/aileler.js`).
-- Dünya turu sırası (2026-12-26): 1. Durak **Santorini** (`map3`) → 2. Durak **Donmuş Kuzey** (`map2`, 3 harita parçası) → 3. Durak **Amazon** (`map1`) → 4. Durak **Niflheim Fiyordu** (`cam`, Kuzey açık + Sv.10) → 5. Durak **Baharat Denizi** (`baharat`, girişi açık) → 6. Durak **Karayip** (`karayip`, girişi açık; `docs/FIRTINA_KIYISI_HARITASI.md`) → 7. Durak **Doğu Çin** (`cin`, girişi açık; `docs/CIN_HARITASI.md`) → 8. Durak **Endülüs Kıyıları** (`endulus`, girişi açık; `docs/ENDULUS_HARITASI.md`). **Ruh Ağacı Koyu** (`ruh`) durak değildir, bilerek herkese açıktır.
+- Dünya turu (2026-12-29): sabit sıra yoktur. Oyun ortadaki **Santorini**'de (`map3`) başlar; görevleri biten her harita bir komşu harita açma hakkı verir, rotayı oyuncu seçer (bkz. 10). Harita belgeleri: `docs/FIRTINA_KIYISI_HARITASI.md` (Karayip), `docs/CIN_HARITASI.md`, `docs/ENDULUS_HARITASI.md`. **Ruh Ağacı Koyu** (`ruh`) düzenin dışındadır, bilerek herkese açıktır.
 - Hikâye bağı: son imparator batarken tacın yarısı kuzeye kaçırıldı (Buz Tacı, MORS'ta); Lotus ile Kızılbaşlar boş kalan taht için savaşıyor. Aurelia → Magnus → Rodrigo mektupları bu sırayla birbirine bağlanır; ekranda "Amazon" değil **Amazon** yazılır.
 - Görev veren karakterler: Santorini **Aurelia Marina**, Kuzey **Magnus Eisenbart**, Amazon **Amiral Rodrigo de Solis** (bkz. 72).
 
