@@ -7,7 +7,7 @@ const TUTMA_MS = 1400;
 
 export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let raf = 0, basili = 0, sonVurus = 0, sonKalp = 0, simsek = 0, sonrakiSimsek = 0;
+  let raf = 0, basili = 0, sonVurus = 0, sonKalp = 0, simsek = 0, sonrakiSimsek = 0, havaKirli = false;
   let cv = null, c2 = null, masaBas = 0, masaAnahtar = '';
   const taslar = [];
   const damlalar = Array.from({ length: 260 }, () => ({ x: Math.random() * 1600, y: Math.random() * 810, u: 14 + Math.random() * 20, v: 12 + Math.random() * 10 }));
@@ -131,13 +131,19 @@ export function kervanEfekt({ pencere, ses, imzaBaslayabilir, imzalandi }) {
     raf = requestAnimationFrame(dongu);
     const { risk, adim, imzali } = pencere.dataset;
     if (c2) {
-      c2.clearRect(0, 0, 1440, 810);
       const adet = azHareket ? 0 : risk === 'yuksek' ? 260 : risk === 'orta' ? 80 : 0;
-      c2.strokeStyle = risk === 'yuksek' ? 'rgba(190,210,230,.2)' : 'rgba(190,210,230,.12)'; c2.lineWidth = 1.1; c2.beginPath();
-      for (let i = 0; i < adet; i++) { const d = damlalar[i]; d.y += d.v; d.x -= d.v * .28; if (d.y > 830) { d.y = -30; d.x = Math.random() * 1700; } c2.moveTo(d.x, d.y); c2.lineTo(d.x - d.u * .28, d.y + d.u); }
-      c2.stroke();
       if (risk === 'yuksek' && !azHareket && zaman > sonrakiSimsek) { simsek = 1; sonrakiSimsek = zaman + 4500 + Math.random() * 4000; setTimeout(() => gok(.22), 260); }
-      if (simsek > .02) { c2.fillStyle = `rgba(200,220,255,${simsek * .2 * (Math.random() > .35 ? 1 : .3)})`; c2.fillRect(0, 0, 1440, 810); simsek *= .9; }
+      const cizilecek = adet > 0 || simsek > .02;
+      if (havaKirli || cizilecek) {
+        c2.clearRect(0, 0, 1440, 810);
+        if (adet > 0) {
+          c2.strokeStyle = risk === 'yuksek' ? 'rgba(190,210,230,.2)' : 'rgba(190,210,230,.12)'; c2.lineWidth = 1.1; c2.beginPath();
+          for (let i = 0; i < adet; i++) { const d = damlalar[i]; d.y += d.v; d.x -= d.v * .28; if (d.y > 830) { d.y = -30; d.x = Math.random() * 1700; } c2.moveTo(d.x, d.y); c2.lineTo(d.x - d.u * .28, d.y + d.u); }
+          c2.stroke();
+        }
+        if (simsek > .02) { c2.fillStyle = `rgba(200,220,255,${simsek * .2 * (Math.random() > .35 ? 1 : .3)})`; c2.fillRect(0, 0, 1440, 810); simsek *= .9; }
+        havaKirli = cizilecek;
+      }
     }
     if (risk === 'yuksek' && !basili && adim === '3' && !imzali && zaman - sonKalp > 1500) { kalp(.28); sonKalp = zaman; }
     if (adim === '2') masaOynat(zaman);

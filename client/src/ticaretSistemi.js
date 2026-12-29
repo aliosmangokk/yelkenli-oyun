@@ -222,7 +222,7 @@ export function ticaretSistemiKur({
       <div class="kv-sag-ust"><div class="tc-itibar-ust-kutu"></div><button type="button" class="tc-kapat" id="tc-kapat" aria-label="Kapat">✕</button></div>
     </header>
     <main>
-      <section class="kv-a1"><div class="kv-harita"></div><aside class="kv-istih"></aside><div class="kv-kartlar"></div></section>
+      <section class="kv-a1"><div class="kv-harita"><img src="/atlas/ticaret15.webp" alt="Deniz haritası" draggable="false" decoding="async"><div class="kv-harita-katman"></div></div><aside class="kv-istih"></aside><div class="kv-kartlar"></div></section>
       <section class="kv-a2">
         <aside class="kv-ambar"></aside>
         <div class="kv-masa"><img src="/atlas/ticaret15.webp" alt="" draggable="false"><p>Yüklü gemi korsanların gözünden kaçmaz.</p><div class="kv-guc"></div></div>
@@ -236,6 +236,7 @@ export function ticaretSistemiKur({
   const el = sinif => pencere.querySelector('.' + sinif);
   let adimNo = 1, sonAdim = 0, imzali = false, imzaZamani = 0;
   let gorunen = null; // ekrandaki teklif, pano ve yeterlilik; olaylar bunu okur
+  let sonHaritaImza = '';
   const efekt = kervanEfekt({
     pencere,
     ses,
@@ -731,10 +732,18 @@ export function ticaretSistemiKur({
     function cizYuk() {
       const [x1, y1] = HARITA_NOKTA[hid];
       const duraklar = [...new Map(teklifler.filter(t => !kilitliMi(t)).map(t => [t.hedefHarita, t])).values()];
-      el('kv-harita').innerHTML = `<img src="/atlas/ticaret15.webp" alt="Deniz haritası" draggable="false">
-        <svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">${duraklar.map(t => `<path class="${t.hedefHarita === teklif.hedefHarita ? 'kv-secili' : ''}" style="stroke:${RENK[t.risk][0]};color:${RENK[t.risk][0]}" vector-effect="non-scaling-stroke" d="${rotaYolu(hid, t.hedefHarita)}"/>`).join('')}</svg>
+      const haritaImza = `${hid}|${kaynakAd}|${teklif.hedefHarita}|${teklif.risk}|${duraklar.map(t => `${t.hedefHarita}:${t.risk}:${t.hedefAd}:${t.riskAd}`).join(',')}`;
+      if (haritaImza !== sonHaritaImza) {
+        sonHaritaImza = haritaImza;
+        el('kv-harita-katman').innerHTML = `<svg viewBox="0 0 100 56.25" preserveAspectRatio="none" aria-hidden="true">${duraklar.map(t => {
+          const d = rotaYolu(hid, t.hedefHarita), c = RENK[t.risk][0], sec = t.hedefHarita === teklif.hedefHarita;
+          return sec
+            ? `<path class="kv-secili-hale" style="stroke:${c}" vector-effect="non-scaling-stroke" d="${d}"/><path class="kv-secili" style="stroke:${c}" vector-effect="non-scaling-stroke" d="${d}"/>`
+            : `<path style="stroke:${c}" vector-effect="non-scaling-stroke" d="${d}"/>`;
+        }).join('')}</svg>
         <div class="kv-pin kv-burada" style="left:${x1}%;top:${y1}%"><i></i><span><b>${kaynakAd}</b><small style="color:#f5db98">Buradasın</small></span></div>
         ${duraklar.map(t => `<button type="button" class="kv-pin ${t.hedefHarita === teklif.hedefHarita ? 'kv-secili' : ''}" data-hedef="${t.hedefHarita}" style="--c:${RENK[t.risk][0]};left:${HARITA_NOKTA[t.hedefHarita][0]}%;top:${HARITA_NOKTA[t.hedefHarita][1]}%"><i></i><span><b>${t.hedefAd}</b><small>${t.riskAd}</small></span></button>`).join('')}`;
+      }
       const itibarKazanc = korumaItibarHesapla(teklif.itibar, 'yok', seciliYuk, maxS).itibar;
       const itibarKayip = seferItibarKaybi(itibarKazanc);
       const satir = (ikonHTML, ad, deger, bos) => `<li class="${bos ? 'kv-bos' : ''}">${ikonHTML}<span>${ad}</span><b>${deger}</b></li>`;

@@ -63,10 +63,12 @@
 #ticaret-arka .kv-harita{position:relative;width:683px;height:384px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(212,174,104,.6);background:#050d13}
 #ticaret-arka .kv-harita>img{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.56) saturate(.62) contrast(1.12)}
 #ticaret-arka .kv-harita::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,44,62,.18),rgba(4,11,17,.74) 100%)}
+#ticaret-arka .kv-harita-katman{position:absolute;inset:0;z-index:1}
 #ticaret-arka .kv-harita svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #ticaret-arka .kv-harita path{fill:none;stroke-width:2;stroke-dasharray:5 7;opacity:.45;stroke-linecap:round}
-#ticaret-arka .kv-harita path.kv-secili{stroke-width:4;stroke-dasharray:11 8;opacity:1;animation:kv-akis 1s linear infinite;filter:drop-shadow(0 0 6px currentColor)}
-@keyframes kv-akis{to{stroke-dashoffset:-38}}
+#ticaret-arka .kv-harita path.kv-secili-hale{stroke-width:11;stroke-dasharray:none;opacity:.24}
+#ticaret-arka .kv-harita path.kv-secili{stroke-width:4;stroke-dasharray:11 8;opacity:1;animation:kv-akis 1s linear infinite}
+@keyframes kv-akis{from{stroke-dashoffset:0}to{stroke-dashoffset:-38}}
 #ticaret-arka .kv-pin{position:absolute;z-index:2;transform:translate(-50%,-11px);display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
 #ticaret-arka .kv-pin i{width:20px;height:20px;border-radius:50%;background:#061018;border:3px solid var(--c);box-shadow:0 0 0 3px rgba(4,11,17,.7)}
 #ticaret-arka .kv-pin span{padding:4px 9px;border-radius:5px;background:rgba(5,13,19,.92);border:1px solid rgba(212,174,104,.35);text-align:center}
