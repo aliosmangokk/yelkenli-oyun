@@ -5,8 +5,11 @@ import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
-import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle } from '../../shared/haritaCanlilik.js';
-import { ticaretVarsayilan, ticaretVeriTemizle } from '../../shared/ticaret.js';
+import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle, adaGorevHaraciHesapla } from '../../shared/haritaCanlilik.js';
+import { ticaretVarsayilan, ticaretVeriTemizle, muhafizPayTemizle, DENIZ_ADI } from '../../shared/ticaret.js';
+import { MAX_RUTBE, rutbeBilgi } from '../../shared/rutbe.js';
+import { seyirVarsayilan, seyirTemizle, seyirGemiSicilAl, seyirGunlukEkle, seyirBasarimKontrol } from '../../shared/seyirDefteri.js';
+import { kanDavasiVarsayilan, kanDavasiTemizle, kanDavasiBatirildimKaydet, kanDavasiZaferKaydet } from '../../shared/kanDavasi.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
@@ -70,13 +73,14 @@ function eskiAcilis(ham, p) {
   return haritaAcilisTemizle({ acik: girilen.filter(id => HARITALAR[id]).flatMap(haritaYolu) });
 }
 
-export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
+export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null, onRutbeDegisti = null }) {
   let p = {
     ad: 'Kaptan',
     altin: 450,
     inci: 0,
     ruhKristal: 0,
     seviye: 1,
+    adminRutbeSv: 0,
     xp: 0,
     batirilan: 0,
     pvpBatirilan: 0,
@@ -96,6 +100,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     muhurluSiseler: [],
     filoAdalari: filoAdalariVarsayilan(),
     ticaret: ticaretVarsayilan(),
+    seyirDefteri: seyirVarsayilan(),
+    kanDavasi: kanDavasiVarsayilan(),
     skiller: { '0': 1 },
     guverteler: Array(GUVERTE_SAYISI).fill(0),
     guverteCanlar: Array(GUVERTE_SAYISI).fill(0),
@@ -138,6 +144,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         muhurluSiseler: muhurluSiseleriTemizle(ham.muhurluSiseler),
         filoAdalari: filoAdalariTemizle(ham.filoAdalari),
         ticaret: ticaretVeriTemizle(ham.ticaret),
+        seyirDefteri: seyirTemizle(ham.seyirDefteri),
+        kanDavasi: kanDavasiTemizle(ham.kanDavasi),
         skiller: { '0': 1, ...(ham.skiller || {}) }
       };
       if (!Array.isArray(p.map1Gorevler) || p.map1Gorevler.length !== MAP1_GOREV_SABLON.length) {
@@ -296,15 +304,48 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
     }
   }
 
+  function gorevHaritaBul(g) {
+    if (!g) return p.aktifHarita || 'map3';
+    if ((p.map1Gorevler || []).includes(g)) return 'map1';
+    if ((p.kuzeyGorevler || []).includes(g)) return 'map2';
+    if ((p.santoriniGorevler || []).includes(g)) return 'map3';
+    if ((p.ruhGorevler || []).includes(g)) return 'ruh';
+    for (const [hid, liste] of Object.entries(p.haritaGorevler || {})) {
+      if (Array.isArray(liste) && liste.includes(g)) return hid;
+    }
+    return p.aktifHarita || 'map3';
+  }
+
   function gorevOdulVer(g) {
     g.alindi = true;
-    p.altin += g.altin || 0;
+    const ghid = gorevHaritaBul(g);
+    const harac = adaGorevHaraciHesapla({
+      haritaId: ghid,
+      altin: g.altin || 0,
+      xp: g.xp || 0,
+      filoAdalari: p.filoAdalari,
+      oyuncuFiloId: p.filoKopya?.id || ''
+    });
+    p.altin += harac.netAltin;
     p.inci += g.inci || 0;
     if (g.ruhKristal > 0) p.ruhKristal = Math.max(0, Math.round((p.ruhKristal || 0) + g.ruhKristal));
-    xpEkle(g.xp || 0, true);
+    xpEkle(harac.netXp, true);
     if (g.yelken) yelkenHediye(g.yelken);
+    if (harac.durum === 'harac' && harac.haracAltin > 0) {
+      onAdaHaraci?.(harac);
+    }
+    return harac;
   }
-  const gorevOdulMetni = g => `+${g.altin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${g.xp} XP${g.yelken ? `, ${g.yelken.ad}` : ''}`;
+  const gorevOdulMetni = (g, harac = null) => {
+    const netAltin = harac ? harac.netAltin : (g.altin || 0);
+    const netXp = harac ? harac.netXp : (g.xp || 0);
+    const haracNot = harac?.durum === 'harac'
+      ? ` · -%5 Ada Haracı: -${harac.haracAltin} Altın → [${harac.sahipKisaltma || 'FLO'}]`
+      : harac?.durum === 'vatan'
+        ? ` · +%5 Vatan Suları: +${harac.vatanBonusAltin} Altın`
+        : '';
+    return `+${netAltin} Altın, +${g.inci} İnci${g.ruhKristal > 0 ? `, +${g.ruhKristal} Ruh Kristali` : ''}, +${netXp} XP${g.yelken ? `, ${g.yelken.ad}` : ''}${haracNot}`;
+  };
 
   // Görev ödülü yelken: elit gemi ve sıra kilidi aranmaz; Gemim'de YENİ etiketi ve ok rehberi açılır
   function yelkenHediye({ paket, kademe }) {
@@ -638,9 +679,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         || (p.ruhGorevler || []).find(x => x.id === id)
         || Object.values(p.haritaGorevler || {}).flat().find(x => x.id === id);
       if (!g || !g.tamam || g.alindi) return false;
-      gorevOdulVer(g);
+      const harac = gorevOdulVer(g);
       kaydet();
-      bildir?.(`✓ ${g.ad} ödülü alındı (${gorevOdulMetni(g)})`, g.ruhKristal > 0 ? '#dfb6ff' : '#ffd874');
+      bildir?.(`✓ ${g.ad} ödülü alındı (${gorevOdulMetni(g, harac)})`, g.ruhKristal > 0 ? '#dfb6ff' : '#ffd874');
       return true;
     },
     gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,
@@ -888,6 +929,134 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
       kaydet();
       return { ok: true };
     },
+    rutbeBilgiAl() {
+      return rutbeBilgi(p);
+    },
+    adminRutbeAtla(hedefSv = null) {
+      const mevcut = rutbeBilgi(p).sv;
+      const yeniSv = hedefSv == null
+        ? (mevcut >= MAX_RUTBE ? 1 : mevcut + 1)
+        : Math.max(1, Math.min(MAX_RUTBE, Math.floor(Number(hedefSv) || 1)));
+      p.adminRutbeSv = yeniSv;
+      kaydet();
+      const bilgi = rutbeBilgi(p);
+      onRutbeDegisti?.(bilgi.sv, true);
+      return bilgi;
+    },
+    unvanSec(unvan = '') {
+      if (!p.seyirDefteri) p.seyirDefteri = seyirVarsayilan();
+      const temiz = String(unvan || '').trim();
+      p.seyirDefteri.seciliUnvan = temiz && (p.seyirDefteri.acilanUnvanlar || []).includes(temiz) ? temiz : '';
+      kaydet();
+      return p.seyirDefteri.seciliUnvan;
+    },
+    basarimlariKontrolEt(harita = p.aktifHarita) {
+      const oncekiRutbe = rutbeBilgi(p).sv;
+      const yeni = seyirBasarimKontrol(p, { harita });
+      if (!yeni.length) return [];
+      for (const b of yeni) {
+        if (b.altin > 0) p.altin += b.altin;
+        if (b.inci > 0) p.inci += b.inci;
+        const odulEk = [
+          `+${b.seref} Şeref`,
+          b.altin > 0 ? `+${b.altin.toLocaleString('tr-TR')} Altın` : '',
+          b.inci > 0 ? `+${b.inci} İnci` : '',
+          b.unvan ? `Unvan: «${b.unvan}»` : ''
+        ].filter(Boolean).join(' · ');
+        bildir?.(`🏆 SEYİR DEFTERİ BAŞARIMI: ${b.ad} (${odulEk})`, '#ffe28a', 5200);
+      }
+      const yeniRutbe = rutbeBilgi(p);
+      if (yeniRutbe.sv > oncekiRutbe) {
+        sesSeviye?.(false);
+        bildir?.(`🎖 RÜTBE TERFİSİ! ${yeniRutbe.romen} · ${yeniRutbe.ad}`, '#7ee4ff', 5800);
+        onRutbeDegisti?.(yeniRutbe.sv, true);
+      }
+      kaydet();
+      return yeni;
+    },
+    seyirOlay(tur, ek = {}) {
+      if (!p.seyirDefteri) p.seyirDefteri = seyirVarsayilan();
+      const oncekiRutbe = rutbeBilgi(p).sv;
+      const sd = p.seyirDefteri;
+      const gid = ek.gemiModeli || p.gemiModeli || 'korvet';
+      const sicil = seyirGemiSicilAl(sd, gid, p);
+      const harita = ek.harita || p.aktifHarita || 'map3';
+      const haritaAd = DENIZ_ADI[harita] || (harita === 'ruh' ? 'Ruh Ağacı Koyu' : 'Açık Deniz');
+
+      if (tur === 'npc') {
+        sicil.npcBatirilan = (sicil.npcBatirilan || 0) + 1;
+        if (ek.sancakMi) {
+          sicil.sancakBatirilan = (sicil.sancakBatirilan || 0) + 1;
+          seyirGunlukEkle(sd, { harita, ikon: '👑', metin: `${haritaAd} sularında ${ek.hedefAd || 'Sancak Gemisi'} batırıldı.` });
+        }
+      } else if (tur === 'pvp') {
+        sicil.pvpBatirilan = (sicil.pvpBatirilan || 0) + 1;
+        if ((ek.seri || 0) > (sicil.enUzunSeri || 0)) sicil.enUzunSeri = ek.seri;
+        if (ek.hedefAd) {
+          seyirGunlukEkle(sd, { harita, ikon: '⚔️', metin: `${haritaAd} sularında ${ek.hedefAd} gemisi batırıldı.` });
+        }
+      } else if (tur === 'kervan') {
+        sicil.kervanTamam = (sicil.kervanTamam || 0) + 1;
+        seyirGunlukEkle(sd, { harita, ikon: '📦', metin: `${ek.mal || 'Ticaret kervanı'} ${haritaAd} limanına sağ salim teslim edildi.` });
+      } else if (tur === 'refakat') {
+        sicil.kervanRefakat = (sicil.kervanRefakat || 0) + 1;
+        p.ticaret.kurtarilanKervan = (p.ticaret.kurtarilanKervan || 0) + 1;
+        if (ek.fedakarMi) sd.fedakarRefakat = (sd.fedakarRefakat || 0) + 1;
+        seyirGunlukEkle(sd, { harita, ikon: '🛡️', metin: `${ek.tuccarAd || 'Dost'} kervanı muhafızlığınla ${haritaAd} limanına ulaştı.` });
+      } else if (tur === 'ada') {
+        sicil.adaSavunma = (sicil.adaSavunma || 0) + 1;
+        sd.toplamAda = (sd.toplamAda || 0) + 1;
+        seyirGunlukEkle(sd, { harita, ikon: '🏰', metin: `${ek.adaAd || haritaAd} filo adası mücadelesinde zafer kazanıldı.` });
+      } else if (tur === 'oc') {
+        sicil.alinanOc = (sicil.alinanOc || 0) + 1;
+        seyirGunlukEkle(sd, { harita, ikon: '🩸', metin: `${haritaAd} sularında ${ek.hedefAd || 'rakip'} kaptanından kan borcu tahsil edildi!` });
+      } else if (tur === 'gunluk' && ek.metin) {
+        seyirGunlukEkle(sd, { harita, ikon: ek.ikon || '⚓', metin: ek.metin });
+      }
+
+      this.basarimlariKontrolEt(harita);
+      const yeniRutbe = rutbeBilgi(p);
+      if (yeniRutbe.sv > oncekiRutbe) {
+        sesSeviye?.(false);
+        bildir?.(`🎖 RÜTBE TERFİSİ! ${yeniRutbe.romen} · ${yeniRutbe.ad}`, '#7ee4ff', 5800);
+        onRutbeDegisti?.(yeniRutbe.sv, true);
+      } else if (yeniRutbe.sv !== oncekiRutbe) {
+        onRutbeDegisti?.(yeniRutbe.sv, false);
+      }
+      kaydet();
+    },
+    kanDavasiBatirildim(bilgi = {}) {
+      if (!p.kanDavasi) p.kanDavasi = kanDavasiVarsayilan();
+      const kayit = kanDavasiBatirildimKaydet(p.kanDavasi, bilgi);
+      if (kayit) {
+        if (!p.seyirDefteri) p.seyirDefteri = seyirVarsayilan();
+        const haritaAd = DENIZ_ADI[bilgi.haritaId] || 'Açık Deniz';
+        seyirGunlukEkle(p.seyirDefteri, {
+          harita: bilgi.haritaId || p.aktifHarita,
+          ikon: '☠️',
+          metin: `${haritaAd} sularında ${kayit.ad} tarafından batırıldın — Kan Davası defterine yazıldı.`
+        });
+        kaydet();
+      }
+      return kayit;
+    },
+    kanDavasiZafer(bilgi = {}) {
+      if (!p.kanDavasi) p.kanDavasi = kanDavasiVarsayilan();
+      const sonuc = kanDavasiZaferKaydet(p.kanDavasi, bilgi);
+      if (sonuc.ocAlindi) {
+        this.seyirOlay('oc', { harita: bilgi.haritaId || p.aktifHarita, hedefAd: sonuc.kayit?.ad || bilgi.ad });
+      } else if (sonuc.kayitVar) {
+        kaydet();
+      }
+      return sonuc;
+    },
+    muhafizAyarGuncelle({ acik, pay } = {}) {
+      if (!p.ticaret) p.ticaret = ticaretVarsayilan();
+      if (typeof acik === 'boolean') p.ticaret.muhafizAcik = acik;
+      if (pay !== undefined) p.ticaret.muhafizPay = muhafizPayTemizle(pay);
+      kaydet();
+      return { muhafizAcik: p.ticaret.muhafizAcik, muhafizPay: p.ticaret.muhafizPay };
+    },
     yelkenPaketiAl, yelkenKademeAl, marketIndirimYuzde, marketFiyat
   };
 }
@@ -1049,7 +1218,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
               ${statKutu('Dönüş Hızı', g.donusEk || 0, mevcutModel.donusEk || 0, maxDonusRef, { onEk: '+%', farkOnEk: '%' })}
             </div>
             <div class="m3-vitrin-alt m3-gemi-alt">
-              <div class="m3-gemi-kiyas-not">${g.id === mevcutModel.id ? 'Denizde aktif gemin' : `Aktif gemin (${mevcutModel.ad}) ile kıyaslanıyor`}</div>
+              ${g.id === mevcutModel.id ? '' : `<div class="m3-gemi-kiyas-not">Aktif gemin (${mevcutModel.ad}) ile kıyaslanıyor</div>`}
               ${aksBtnHTML}
             </div>
           </aside>
@@ -1180,7 +1349,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
                 <span><b class="inci">%${guv.hasarEngel}</b> Engel</span>
               </div>
               ${tamir.gerekli
-                ? `<button type="button" class="m3-mini-onar" data-guv-onar="1" ${tamirYeter ? '' : 'disabled'}>🛡 Tümünü Onar · ${tamirFiyatTxt}</button>`
+                ? `<button type="button" class="m3-mini-onar" data-guv-onar="1" ${tamirYeter ? '' : 'disabled'}>🔧 Tümünü Tamir Et · ${tamirFiyatTxt}</button>`
                 : `<span class="m3-mini-onar tam">✓ Tüm Güverteler Sağlam</span>`}
             </div>
             <div class="m3-kart-izgara">${kartlar}</div>
@@ -1291,8 +1460,8 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
           : !siraAcik && !acik
           ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-sira-kilit="${pkt.elitSira - 1}" disabled>🔒 Önce ${pkt.elitSira - 1}. Seviye</button>`
           : siradakiK
-          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-kademeal="${pkt.id}" data-kidx="${siradakiIdx}" data-kfiyat="${siradakiK.fiyat}" ${v.inci >= siradakiFiyat ? '' : 'disabled'}>${acik ? `Yükselt · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}` : `Kilidi Aç · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}`}</button>`
-          : `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-paketbak="${pkt.id}">✓ 3/3 · Gemimde Kuşan</button>`;
+          ? `<button type="button" class="ylk-aks-btn ylk-kart-btn inci" data-kademeal="${pkt.id}" data-kidx="${siradakiIdx}" data-kfiyat="${siradakiK.fiyat}" ${v.inci >= siradakiFiyat ? '' : 'disabled'}>${acik ? `Yükselt · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}` : `Kilidi Aç · ${paraMetinHTML(siradakiFiyat, 'inci', { boyut: 14 })}`}</button>`
+          : `<button type="button" class="ylk-aks-btn ylk-kart-btn tam" data-paketbak="${pkt.id}">✓ 3/3 · Gemimde Kuşan</button>`;
         const bag = gi < OZEL_YELKEN_PAKETLERI.length - 1 ? (() => {
           const snr = OZEL_YELKEN_PAKETLERI[gi + 1];
           const snrAcik = elitYelkenSiraAcikMi(snr, kademeSet, elitGemiVar);

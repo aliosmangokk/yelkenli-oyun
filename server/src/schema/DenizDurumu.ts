@@ -32,6 +32,12 @@ export class KaptanSchema extends Schema {
   @type('uint8') kargoDolu: number = 0;
   @type('uint16') ticariItibar: number = 0;
   @type('uint16') ticaretSefer: number = 0;
+  @type('string') uyeNo: string = '';
+  @type('uint8') rutbeSv: number = 1;
+  @type('boolean') muhafizAcik: boolean = true;
+  @type('uint8') muhafizPay: number = 5;
+  @type('uint16') kurtarilanKervan: number = 0;
+  @type('string') refakatTuccarNo: string = '';
 }
 
 export class NpcSchema extends Schema {

@@ -104,7 +104,6 @@ function kaydet() {
 export const uyeNoUret = (kimlik: any): string =>
   typeof kimlik === 'string' && /^[0-9a-f]{32}$/.test(kimlik) ? createHash('sha256').update(kimlik).digest('hex').slice(0, 16) : '';
 export const filoBul = (no: string): Filo | null => (no && filolar.get(uyeFilo.get(no) || '')) || null;
-export const filoIdBul = (id: string): Filo | null => filolar.get(id) || null;
 export const aktifUyeSay = (f: Filo): number => { const g = bugun(); return f.uyeler.filter(u => u.gun === g).length; };
 
 /** Üyenin kendi kopyası filoyu yalnız sunucuda yoksa (ya da kopyadan kurulmuş daha eski hâli varsa) geri getirir. */
@@ -289,6 +288,10 @@ export function filoHazineEkle(f: Filo, miktar: number): number {
   f.surum++;
   kaydet();
   return f.hazineAltin;
+}
+
+export function filoIdIleBul(filoId: string): Filo | null {
+  return filolar.get(String(filoId || '')) || null;
 }
 
 export function filoSeferIlerlet(f: Filo, haritaId: string, bossMu: boolean, uyeNo: string): { degisti: boolean; tamamlananAd?: string } {

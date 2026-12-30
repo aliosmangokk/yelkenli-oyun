@@ -175,13 +175,13 @@ const LIMAN_KISILERI = {
     ]
   },
   muson: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Yüzen Pazar Limanı tam ekran; kişiler sağ tersane kızağı, orta büyük pazar rıhtımı, sol banyan avlusu ve sağ gölgeli iskele köşesine oturur
+    oran: 985 / 616, tamEkran: true, // Yüzen Pazar Limanı: köy yakından; kişiler kızak tersanesi, sağ iskele, köy yolu, büyük pazar ve sol sahil evlerine oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 70, y: 74, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 50, y: 49, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 24, y: 58, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 36, y: 76, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 78, y: 52, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 43, y: 40, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 63, y: 69, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 23, y: 46, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 71, y: 43, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 30, y: 74, portre: 'kral_katili' }
     ]
   },
   cin: {

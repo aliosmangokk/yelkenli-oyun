@@ -319,7 +319,7 @@ function npcKaraPay(s) {
 // dt verilirse (oyun içi) gemi ışınlanmaz: CIKIS_HIZ ile birkaç tikte yumuşakça itilir, pruvası değişmez.
 // dt verilmezse (doğuş yerleşimi) eski anlık yerleştirme yapılır.
 const CIKIS_HIZ = 14; // m/sn
-function karadanCikar(s, minPay = 14, zorla = false, dt = 0) {
+export function karadanCikar(s, minPay = 14, zorla = false, dt = 0) {
   if (dt > 0 && s.cikis) {
     const dx = s.cikis.x - s.x, dz = s.cikis.z - s.z, d = Math.hypot(dx, dz), adim = CIKIS_HIZ * dt;
     if (d > 120) { s.cikis = null; } // dirilme/ışınlanma sonrası bayat hedef
@@ -346,7 +346,7 @@ function karadanCikar(s, minPay = 14, zorla = false, dt = 0) {
   return false;
 }
 // Kıyıya sıkışan gemi için: 16 yönde hem yakın çıkışı (kaydir ile uyumlu) hem açık denizi doğrula!
-function kacisNoktasi(s, npcMi = false) {
+export function kacisNoktasi(s, npcMi = false) {
   let en = null, enPuan = -1e9;
   const nPay = npcMi ? npcKaraPay(s) : 5;
   const yakinPay = npcMi ? Math.max(10.5, nPay - 1.5) : 4.2;
@@ -381,11 +381,13 @@ function npcUcKara(s, x, z, h) {
 // Niflheim Fiyordu ('cam'), Baharat Denizi ve Fırtına Kıyısı: adalar resimden geliyor ve oyuncunun merkez payı (~9 m) pruva/kıça yetmez.
 // Gövde boyunca 4 nokta (× gemiOlcek) adanın içine giremez. Diğer haritalarda davranış aynı.
 const GOVDE_UC = [12, 7, -7, -11];
+const GOVDE_UC_DAR = [6.5, -6.5];
 // (x, z)'ye adım, karadaki bir uca doğru ilerletiyorsa engeldir (pruva karadaysa ileri, kıç karadaysa geri gidilemez).
 const govdeGirer = (s, x, z) => {
   const o = s.gemiOlcek || 1, fx = Math.cos(s.h), fz = -Math.sin(s.h);
   const ilerleme = (x - s.x) * fx + (z - s.z) * fz;
-  return GOVDE_UC.some(u => ilerleme * u > 0 && adaya(x + fx * u * o, z + fz * u * o, 2.5));
+  const uclar = (s.durT || 0) > 1.1 ? GOVDE_UC_DAR : GOVDE_UC;
+  return uclar.some(u => ilerleme * u > 0 && adaya(x + fx * u * o, z + fz * u * o, 2.5));
 };
 // Yerinde dönerken pruva/kıç kıyıya girerse gemiyi yumuşakça dışarı kaydır (ışınlama yok).
 function govdeItKaradan(s, dt) {
@@ -523,7 +525,13 @@ export function oyuncuSur(s, hedef0, dt) {
   const frenIvme = baskinda ? Math.max(MAX * 3, 24) : MAX * 3;
   // Baskında oyuncu izole Abis Denizi'ne çekilir: ada çarpışması, kıyı itmesi ve liman kilidi devre dışıdır
   if (!baskinda && s.hp > 0 && (s.cikis || adaya(s.x, s.z, .6))) karadanCikar(s, 4.1, false, dt);
-  const hedef = hedef0 && s.hp > 0 ? (baskinda ? (s.yolH = null, hedef0) : yolTakip(s, hedef0.x, hedef0.z, dt)) : (s.yolH = null, null);
+  if (!baskinda && s.kacis) {
+    s.kacis.t -= dt;
+    if (s.kacis.t <= 0 || !hedef0 || Math.hypot(s.kacis.x - s.x, s.kacis.z - s.z) < 8) s.kacis = null;
+  }
+  const hedef = hedef0 && s.hp > 0
+    ? (baskinda ? (s.yolH = null, hedef0) : s.kacis ? s.kacis : yolTakip(s, hedef0.x, hedef0.z, dt))
+    : (s.yolH = null, s.kacis = null, null);
   const go = !!hedef && s.hp > 0 && (!bh || bh.hizC > 0);
   if (go) {
     const dx = hedef.x - s.x, dz = hedef.z - s.z; let tr = 0, hedefHiz = MAX;
@@ -558,6 +566,10 @@ export function oyuncuSur(s, hedef0, dt) {
   if (go && Math.hypot(s.x - s.capaX, s.z - s.capaZ) <= 1.2) s.durT = (s.durT || 0) + dt;
   else { s.durT = 0; s.capaX = s.x; s.capaZ = s.z; }
   if (s.durT > 0.65 && go) { s.yolH = null; s.yolT = 0; }
+  if (s.durT > 1.15 && go && !s.kacis) {
+    const k = kacisNoktasi(s, false);
+    if (k) { k.t = 0.85; s.kacis = k; s.durT = 0.4; }
+  }
 }
 
 export function kalkanAdim(s, dt) {
@@ -1887,18 +1899,27 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
   // İtmeler saniye başı hızla sınırlı (eskiden tik başı 3.2–4.2 m = 64–84 m/sn yanal akma).
   // Çarpışma hızı KESMEZ: gemiler birbirini NPC'ler gibi hafifçe iter, yalnız konum düzeltilir;
   // pruvadan çarpan gemi karşı gövdenin yanından süzülür.
-  // Gövde itmeleri kaydir'a dt = 0 verir: itme karaya denk gelse de sürtünme/takılma sayacı işlemez (hız korunur)
-  const npcAyirMax = 7 * dt;   // NPC–NPC ayrışma: gemi başı en fazla 7 m/sn
-  const govdeItMax = 40 * dt;  // gövde çarpışması geri sekme: en fazla 40 m/sn (azami seyir hızının üstünde)
+  // İttirme kapalı: oyuncu-NPC ve oyuncu-oyuncu arasında gövde itmesi yapılmaz; yalnız NPC-NPC üst üste binmesin diye çok hafif ayrışma kalır
+  const npcAyirMax = 3.5 * dt;  // NPC–NPC hafif ayrışma (en fazla 3.5 m/sn)
+  const itUygula = (g, ux, uz, miktar, npcMi, tavan = npcAyirMax) => {
+    const kalan = Math.max(0, tavan - (g._tikIt || 0));
+    const it = Math.min(miktar, kalan);
+    if (it <= 0.001) return;
+    const [nx, nz] = kaydir(g, g.x + ux * it, g.z + uz * it, npcMi, 0);
+    g.x = Math.max(-sinir, Math.min(sinir, nx));
+    g.z = Math.max(-sinir, Math.min(sinir, nz));
+    g._tikIt = (g._tikIt || 0) + it;
+  };
 
   // Oyuncuların itme bütçelerini izle + canlı oyuncuları ızgaraya yerleştir
   for (let k = 0; k < oLen; k++) {
     const p = oyuncular[k];
     if (!p) continue;
+    p._tikIt = 0;
     if (p._oyTemas) p._oyTemas = false;
-    else p._oyItmeKalan = Math.min(1, (p._oyItmeKalan ?? 1) + dt / 1.4);
+    else p._oyItmeKalan = Math.min(1, (p._oyItmeKalan ?? 1) + dt / 2.4);
     if (p._npcTemas) p._npcTemas = false;
-    else p._npcItmeKalan = Math.min(1, (p._npcItmeKalan ?? 1) + dt / 1.4);
+    else p._npcItmeKalan = Math.min(1, (p._npcItmeKalan ?? 1) + dt / 2.4);
     if (p.hp > 0 && !limanda(p.x, p.z)) {
       const h = _ayHucreIdx(p.x, p.z);
       _ayOySon[k] = _ayOyBas[h];
@@ -1908,6 +1929,7 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
   for (let i = 0; i < nLen; i++) {
     const a = npcler[i];
     if (!a || a.hp <= 0 || a.tip === 'kule') continue; // kule karada durur, kimseyi itmez
+    a._tikIt = 0;
     const h = _ayHucreIdx(a.x, a.z);
     _ayNpcSon[i] = _ayNpcBas[h];
     _ayNpcBas[h] = i;
@@ -1940,13 +1962,12 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
           const ux = d > 0.05 ? dx / d : Math.cos((a.ph || i) * 1.7);
           const uz = d > 0.05 ? dz / d : Math.sin((a.ph || i) * 1.7);
           if (d < minMes) {
-            const it = Math.min(3.2, (minMes - d) * 0.48, npcAyirMax);
-            const [ax, az] = kaydir(a, a.x + ux * it, a.z + uz * it, true, 0);
-            const [bx, bz] = kaydir(b, b.x - ux * it, b.z - uz * it, true, 0);
-            a.x = Math.max(-sinir, Math.min(sinir, ax)); a.z = Math.max(-sinir, Math.min(sinir, az));
-            b.x = Math.max(-sinir, Math.min(sinir, bx)); b.z = Math.max(-sinir, Math.min(sinir, bz));
+            const it = Math.min(0.85, (minMes - d) * 0.36, npcAyirMax);
+            itUygula(a, ux, uz, it, true, npcAyirMax);
+            itUygula(b, -ux, -uz, it, true, npcAyirMax);
           }
-          // Sakin gezen grup arkadaşları birbirinden pruva kaçırmaz: saf hâlinde yan yana yelken açar (gövde ayrımı yukarıda sürer)
+          // Sakin gezen grup arkadaşları veya kervan refakatçileri birbirinden pruva kaçırmaz: saf hâlinde yan yana yelken açar (gövde ayrımı yukarıda sürer)
+          if (a.tip === 'refakat' && b.tip === 'refakat') continue;
           if (a.dayanisma && a.cift && a.cift === b.cift && a.aileId === b.aileId && !(a.saldiriSure > 0) && !(b.saldiriSure > 0)) continue;
           const guc = (1 - d / kacinMes) * 1.85 * dt;
           const aciA = Math.atan2(-(uz + ux * 0.35), ux - uz * 0.35);
@@ -1957,44 +1978,21 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
           if (d < minMes * 1.45 && b.wt > 0.5) b.wt = 0.5;
         }
 
-        // 2) Oyuncu–NPC Katı Gövde Çarpışması + İttirme Koruması (NPC'yi sürükleyemez!)
+        // 2) Oyuncu–NPC Çarpışma Tespiti (ittirme kapalı: gemiler birbirini itmez, yalnız çarpışma olayı bildirilir)
         for (let k = _ayOyBas[h]; k !== -1; k = _ayOySon[k]) {
           const p = oyuncular[k];
-          if (!p || p.hp <= 0 || limanda(p.x, p.z)) continue;
+          if (!p || p.hp <= 0 || limanda(p.x, p.z) || a.tip === 'refakat') continue;
           const dx = a.x - p.x;
           const dz = a.z - p.z;
           const minMes = 21.0 * ((oA + (p.gemiOlcek || 1)) * 0.5);
-          const d2 = dx * dx + dz * dz;
-          if (d2 >= minMes * minMes) continue;
-          const d = Math.sqrt(d2);
-          const ux = d > 0.05 ? dx / d : Math.cos(a.ph || 0);
-          const uz = d > 0.05 ? dz / d : Math.sin(a.ph || 0);
-          const bindirme = minMes - d;
-          const [pyx, pyz] = govdeItmeYonu(p.h, ux, uz);
-          p._npcTemas = true;
-          const butce = p._npcItmeKalan ?? 1;
-          if (butce > 0) {
-            // İlk çarpma anı: NPC yalnızca hafifçe (~%25, en fazla 0.75m) itilir, oyuncu %75 geri seker (hız korunur)
-            const npcPay = Math.min(0.75, bindirme * 0.25, npcAyirMax);
-            const oyPay = Math.min(3.5, bindirme * 0.78, govdeItMax);
-            const [ax, az] = kaydir(a, a.x + ux * npcPay, a.z + uz * npcPay, true, 0);
-            const [px, pz] = kaydir(p, p.x + pyx * oyPay, p.z + pyz * oyPay, false, 0);
-            a.x = Math.max(-sinir, Math.min(sinir, ax)); a.z = Math.max(-sinir, Math.min(sinir, az));
-            p.x = Math.max(-sinir, Math.min(sinir, px)); p.z = Math.max(-sinir, Math.min(sinir, pz));
-            p._npcItmeKalan = Math.max(0, butce - dt / 0.32);
-          } else {
-            // İlk küçük itmeden sonra NPC sürüklenmez: oyuncu yalnız konumca geri itilir (hız korunur)
-            const oyPay = Math.min(4.2, bindirme + 0.15, govdeItMax);
-            const [px, pz] = kaydir(p, p.x + pyx * oyPay, p.z + pyz * oyPay, false, 0);
-            p.x = Math.max(-sinir, Math.min(sinir, px)); p.z = Math.max(-sinir, Math.min(sinir, pz));
-          }
+          if (dx * dx + dz * dz >= minMes * minMes) continue;
           if (carpismaOlaylari) carpismaOlaylari.push({ aTip: 'npc', aIdx: i, bTip: 'oyuncu', bIdx: k });
         }
       }
     }
   }
 
-  // 3) Oyuncu–Oyuncu Katı Gövde Çarpışması + İttirme Koruması (3×3 komşu hücre O(N) — Online gemiler birbirinin içinden geçmez!)
+  // 3) Oyuncu–Oyuncu Çarpışma Tespiti (ittirme kapalı: gemiler birbirini itmez, yalnız çarpışma olayı bildirilir)
   for (let i = 0; i < oLen; i++) {
     const a = oyuncular[i];
     if (!a || a.hp <= 0 || limanda(a.x, a.z)) continue;
@@ -2013,47 +2011,7 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
           const dx = a.x - b.x;
           const dz = a.z - b.z;
           const minMes = 19.0 * ((oA + (b.gemiOlcek || 1)) * 0.5);
-          const d2 = dx * dx + dz * dz;
-          if (d2 >= minMes * minMes) continue;
-          const d = Math.sqrt(d2);
-          const ux = d > 0.05 ? dx / d : Math.cos((i + 1) * 1.9);
-          const uz = d > 0.05 ? dz / d : Math.sin((i + 1) * 1.9);
-          const bindirme = minMes - d;
-          a._oyTemas = true;
-          b._oyTemas = true;
-          // Kim kime doğru sürüyorsa (pruva bileşeni) onun itme bütçesi tüketilir
-          const aB = -(Math.cos(a.h || 0) * ux - Math.sin(a.h || 0) * uz) * (a.v || 0);
-          const bA = (Math.cos(b.h || 0) * ux - Math.sin(b.h || 0) * uz) * (b.v || 0);
-          let payA = 0.5, payB = 0.5;
-          if (aB > bA + 2.0) {
-            const butA = a._oyItmeKalan ?? 1;
-            if (butA > 0) {
-              payA = 0.72; payB = 0.28;
-              a._oyItmeKalan = Math.max(0, butA - dt / 0.32);
-            } else {
-              payA = 1.0; payB = 0.0;
-            }
-          } else if (bA > aB + 2.0) {
-            const butB = b._oyItmeKalan ?? 1;
-            if (butB > 0) {
-              payA = 0.28; payB = 0.72;
-              b._oyItmeKalan = Math.max(0, butB - dt / 0.32);
-            } else {
-              payA = 0.0; payB = 1.0;
-            }
-          }
-          const itA = Math.min(4.2, bindirme * payA + (payA >= 1 ? 0.12 : 0), govdeItMax);
-          const itB = Math.min(4.2, bindirme * payB + (payB >= 1 ? 0.12 : 0), govdeItMax);
-          if (itA > 0.001) {
-            const [ayx, ayz] = govdeItmeYonu(a.h, -ux, -uz);
-            const [ax, az] = kaydir(a, a.x + ayx * itA, a.z + ayz * itA, false, 0);
-            a.x = Math.max(-sinir, Math.min(sinir, ax)); a.z = Math.max(-sinir, Math.min(sinir, az));
-          }
-          if (itB > 0.001) {
-            const [byx, byz] = govdeItmeYonu(b.h, ux, uz);
-            const [bx, bz] = kaydir(b, b.x + byx * itB, b.z + byz * itB, false, 0);
-            b.x = Math.max(-sinir, Math.min(sinir, bx)); b.z = Math.max(-sinir, Math.min(sinir, bz));
-          }
+          if (dx * dx + dz * dz >= minMes * minMes) continue;
           if (carpismaOlaylari) carpismaOlaylari.push({ aTip: 'oyuncu', aIdx: i, bTip: 'oyuncu', bIdx: j });
         }
       }

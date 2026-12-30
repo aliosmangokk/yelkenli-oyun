@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>15 Rütbe Sistemi · Danger Kırmızı &amp; Obsidyen Önizleme</title>
+<style>
+  :root { --v1-serif: Georgia, "Times New Roman", serif; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 15%, #19121a 0%, #090d14 60%, #04060a 100%);
+    color: #f3e6cb;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 18px 22px 36px;
+  }
+  .ust-bar {
+    max-width: 1320px;
+    margin: 0 auto 16px;
+    padding: 14px 18px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(36, 16, 16, .94), rgba(12, 8, 9, .97));
+    border: 1.5px solid #b8333a;
+    box-shadow: 0 10px 28px rgba(0,0,0,.7), inset 0 1px 0 rgba(255, 130, 120, .2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ust-bar h1 {
+    margin: 0;
+    font: 700 18px/1.2 var(--v1-serif);
+    color: #ffdcd2;
+  }
+  .ust-bar small { color: #c4b8be; font-size: 12px; display: block; margin-top: 3px; }
+  .aksiyonlar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1.5px solid #e0323e;
+    background: linear-gradient(180deg, #5e1119, #24060a);
+    color: #ffe2dc;
+    font: 700 13px/1 -apple-system, sans-serif;
+    box-shadow: 0 3px 12px rgba(0,0,0,.55);
+    transition: transform .12s, border-color .14s;
+  }
+  .btn:hover { border-color: #ff6e78; transform: translateY(-1px); }
+  .btn.ikincil { background: linear-gradient(180deg, #21161d, #0d090d); border-color: #8f6b47; color: #f6e0b8; }
+  .btn.aktif { border-color: #ffd978; background: linear-gradient(180deg, #3c2614, #1c1008); color: #fff1c2; box-shadow: 0 0 12px rgba(255,212,96,.35); }
+  .sahne-izgara {
+    max-width: 1320px;
+    margin: 0 auto 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 860px) { .sahne-izgara { grid-template-columns: 1fr; } }
+  .deniz-kart {
+    position: relative;
+    height: 325px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid rgba(196, 152, 82, .45);
+    background:
+      radial-gradient(circle at 50% 66%, rgba(56, 178, 198, .34), rgba(11, 58, 78, .88) 64%, #062130 100%);
+    box-shadow: 0 12px 28px rgba(0,0,0,.65);
+    cursor: pointer;
+    user-select: none;
+  }
+  .deniz-kart[data-kademe="alev"] { border-color: rgba(255, 102, 42, .72); }
+  .deniz-kart[data-kademe="kizil"] { border-color: rgba(255, 38, 56, .85); box-shadow: 0 12px 30px rgba(0,0,0,.7), inset 0 0 28px rgba(255, 24, 44, .12); }
+  .deniz-kart[data-kademe="kara"] { border-color: #5b4d60; box-shadow: 0 14px 34px rgba(0,0,0,.92), inset 0 0 46px rgba(4, 2, 8, .55); }
+  .deniz-kart::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(162deg, rgba(255,255,255,.03) 0 2px, transparent 2px 18px);
+    pointer-events: none;
+  }
+  .deniz-baslik {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #d6e9f2;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .deniz-baslik b {
+    font-family: var(--v1-serif);
+    color: #ffe39e;
+    font-size: 13px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(5, 12, 18, .68);
+    text-shadow: 0 1px 3px #000;
+  }
+  .deniz-baslik span {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(5, 12, 18, .62);
+    text-shadow: 0 1px 2px #000;
+  }
+  .deniz-kart[data-kademe="kizil"] .deniz-baslik b { color: #ff8e94; border: 1px solid rgba(255,44,64,.4); }
+  .deniz-kart[data-kademe="kara"] .deniz-baslik b { color: #f2e4ea; background: rgba(6, 4, 10, .86); border: 1px solid rgba(255,34,54,.45); }
+  .gemi-siluet {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    width: 94px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 10px 10px rgba(0,0,0,.65));
+  }
+  .plaka-ornek {
+    position: absolute;
+    left: 50%;
+    bottom: 66px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 5;
+  }
+  .plaka-ad {
+    margin-left: 16px;
+    padding: 2.5px 10px;
+    border-radius: 4px;
+    background: rgba(6, 10, 14, .84);
+    font: 700 11.5px/1.2 -apple-system, sans-serif;
+    letter-spacing: .4px;
+    color: #fff3d6;
+    margin-bottom: 3px;
+    text-shadow: 0 1px 2px #000;
+  }
+  .plaka-bar-satir {
+    display: flex;
+    align-items: center;
+  }
+  /* Ana oyundaki .ge-madalyon yuvarlak düzeniyle birebir */
+  .plaka-madalyon {
+    position: relative;
+    z-index: 3;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-right: -7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #98a6b5;
+    outline: 1.5px solid #080604;
+    background: radial-gradient(circle at 50% 34%, #262e38 0%, #0b0f14 100%);
+    box-shadow: 0 2px 6px rgba(0,0,0,.9);
+  }
+  .plaka-madalyon svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .plaka-madalyon[data-rtb-kademe="bronz"] { width: 25px; height: 25px; border-color: #e0934a; background: radial-gradient(circle at 50% 34%, #3d200e 0%, #120803 100%); box-shadow: 0 0 6px rgba(255,152,66,.42), 0 2px 6px rgba(0,0,0,.92); }
+  .plaka-madalyon[data-rtb-kademe="alev"] { width: 26px; height: 26px; border-color: #ff6a2b; background: radial-gradient(circle at 50% 34%, #561708 0%, #180402 100%); box-shadow: 0 0 10px rgba(255,86,30,.72), 0 2px 7px rgba(0,0,0,.94); }
+  .plaka-madalyon[data-rtb-kademe="kizil"] { width: 28px; height: 28px; margin-right: -8px; border-color: #ff2d42; background: radial-gradient(circle at 50% 34%, #660812 0%, #160204 100%); animation: geRtbKizilNabiz 1.9s ease-in-out infinite alternate; }
+  .plaka-madalyon[data-rtb-kademe="kara"] { width: 30px; height: 30px; margin-right: -9px; border-color: #26202b; outline: 2px solid #020103; background: radial-gradient(circle at 50% 34%, #140f17 0%, #010102 100%); animation: geRtbKaraNabiz 1.65s ease-in-out infinite alternate; }
+  @keyframes geRtbKizilNabiz { from { box-shadow: 0 0 9px rgba(255,24,46,.68), 0 2px 7px rgba(0,0,0,.95); } to { box-shadow: 0 0 16px rgba(255,36,56,.98), 0 0 5px rgba(255,150,140,.72), 0 2px 7px rgba(0,0,0,.96); } }
+  @keyframes geRtbKaraNabiz { from { box-shadow: 0 0 12px rgba(0,0,0,.98), 0 0 8px rgba(190,14,32,.62), inset 0 0 4px rgba(255,28,46,.35); } to { box-shadow: 0 0 18px rgba(0,0,0,1), 0 0 18px rgba(255,24,46,.95), inset 0 0 8px rgba(255,46,66,.65); } }
+  .plaka-bar {
+    width: 152px;
+    height: 15px;
+    border-radius: 3px;
+    background: #140d08;
+    border: 1.5px solid #c59b57;
+    position: relative;
+    overflow: hidden;
+  }
+  .plaka-bar > i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #74f2a8, #249e5c);
+  }
+  .plaka-bar > span {
+    position: absolute;
+    inset: 0;
+    padding-left: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 10.5px/1 -apple-system, sans-serif;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  /* Ctrl+1 / ⌥+1 Rütbe Gösterisi (Ana oyunla birebir aynı kademe ölçekleri ve animasyon) */
+  .ge-rutbe-arma {
+    --rtb-olcek: 1;
+    position: absolute;
+    left: 50%;
+    bottom: 126px;
+    transform: translateX(-50%) scale(.35);
+    width: 118px;
+    height: 118px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ge-rutbe-arma[data-rtb-kademe="demir"] { --rtb-olcek: .84; }
+  .ge-rutbe-arma[data-rtb-kademe="bronz"] { --rtb-olcek: .92; }
+  .ge-rutbe-arma[data-rtb-kademe="alev"]  { --rtb-olcek: 1.02; }
+  .ge-rutbe-arma[data-rtb-kademe="kizil"] { --rtb-olcek: 1.10; }
+  .ge-rutbe-arma[data-rtb-kademe="kara"]  { --rtb-olcek: 1.16; }
+  .ge-rutbe-arma.oyna { animation: rtbGoster 3.2s cubic-bezier(.18,.92,.24,1) forwards; }
+  .ge-rutbe-arma[data-rtb-kademe="kara"].oyna { animation: rtbGosterKara 3.6s cubic-bezier(.16,.94,.22,1) forwards; }
+  .ge-rutbe-arma.sabit {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: translateX(-50%) translateY(0) scale(var(--rtb-olcek)) !important;
+  }
+  .ge-rutbe-tutulma {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    display: none;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(2,1,4,.96) 28%, rgba(12,6,14,.92) 48%, rgba(190,14,34,.55) 62%, transparent 76%);
+    filter: blur(1.5px);
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kizil"] .ge-rutbe-tutulma {
+    display: block;
+    background: radial-gradient(circle, rgba(48,4,8,.76) 24%, rgba(255,26,46,.42) 52%, transparent 72%);
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-tutulma { display: block; }
+  .ge-rutbe-halka, .ge-rutbe-halka2 {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 2.2px solid var(--rtb-isik, #ff3b4a);
+    box-shadow: 0 0 22px var(--rtb-parlama, rgba(255,40,56,.75)), inset 0 0 14px var(--rtb-parlama, rgba(255,40,56,.5));
+    opacity: 0;
+  }
+  .ge-rutbe-halka2 { display: none; border-width: 1.6px; }
+  .ge-rutbe-arma[data-rtb-kademe="alev"] .ge-rutbe-halka2,
+  .ge-rutbe-arma[data-rtb-kademe="kizil"] .ge-rutbe-halka2,
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-halka2 { display: block; }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-halka {
+    border-color: #1c1620;
+    box-shadow: 0 0 22px #000, 0 0 16px rgba(235,18,40,.88), inset 0 0 14px rgba(0,0,0,.9);
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-halka2 {
+    border-color: #ff2236;
+    box-shadow: 0 0 18px rgba(255,22,42,.82);
+  }
+  .ge-rutbe-arma.oyna .ge-rutbe-halka { animation: rtbHalka 1.3s ease-out forwards; }
+  .ge-rutbe-arma.oyna .ge-rutbe-halka2 { animation: rtbHalka 1.55s .22s ease-out forwards; }
+  .ge-rutbe-isin {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, var(--rtb-parlama, rgba(255,86,30,.5)) 0deg 10deg, transparent 10deg 28deg);
+    mask-image: radial-gradient(circle, transparent 30%, #000 45%, transparent 74%);
+    -webkit-mask-image: radial-gradient(circle, transparent 30%, #000 45%, transparent 74%);
+    animation: rtbDon 6.5s linear infinite;
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kizil"] .ge-rutbe-isin { animation-duration: 4.6s; }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-isin {
+    inset: -12px;
+    background: repeating-conic-gradient(from 0deg, rgba(4,2,6,.95) 0deg 11deg, rgba(220,18,38,.78) 11deg 14deg, transparent 14deg 24deg);
+    animation-duration: 4.2s;
+  }
+  .ge-rutbe-gobek {
+    width: 68px;
+    height: 68px;
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 5px 12px rgba(0,0,0,.95)) drop-shadow(0 0 12px var(--rtb-parlama, rgba(255,86,30,.75)));
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-gobek {
+    filter: drop-shadow(0 6px 16px #000) drop-shadow(0 0 12px rgba(235,20,42,.82));
+  }
+  .ge-rutbe-gobek svg { width: 100%; height: 100%; display: block; }
+  .ge-rutbe-kurdele {
+    margin-top: 4px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--rtb-zemin, linear-gradient(90deg, rgba(12,8,5,.95), rgba(36,22,10,.96), rgba(12,8,5,.95)));
+    border: 1.2px solid var(--rtb-isik, #ff6426);
+    color: #fff2dc;
+    font: 800 10.5px/1.15 var(--v1-serif);
+    white-space: nowrap;
+    letter-spacing: .5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.92), 0 0 10px var(--rtb-parlama, rgba(255,86,30,.35));
+    z-index: 3;
+  }
+  .ge-rutbe-arma[data-rtb-kademe="kara"] .ge-rutbe-kurdele {
+    color: #f5e7ec;
+    background: linear-gradient(90deg, #030205, #140a12, #030205);
+    border-color: #5a4a5e;
+    box-shadow: 0 5px 18px #000, 0 0 12px rgba(220,18,38,.7);
+  }
+  @keyframes rtbGoster {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(16px) scale(calc(var(--rtb-olcek) * .32)); }
+    14%  { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(calc(var(--rtb-olcek) * 1.12)); }
+    24%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(var(--rtb-olcek)); }
+    80%  { opacity: 1; transform: translateX(-50%) translateY(-3px) scale(calc(var(--rtb-olcek) * 1.02)); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(calc(var(--rtb-olcek) * .84)); }
+  }
+  @keyframes rtbGosterKara {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(18px) scale(calc(var(--rtb-olcek) * .28)); }
+    12%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(calc(var(--rtb-olcek) * 1.16)); }
+    18%  { opacity: 1; transform: translateX(-50%) translateY(-1px) scale(calc(var(--rtb-olcek) * .97)); }
+    25%  { opacity: 1; transform: translateX(-50%) translateY(-3px) scale(var(--rtb-olcek)); }
+    82%  { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(calc(var(--rtb-olcek) * 1.04)); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(calc(var(--rtb-olcek) * .86)); }
+  }
+  @keyframes rtbHalka {
+    0%   { opacity: .98; transform: scale(.42); }
+    100% { opacity: 0; transform: scale(1.75); }
+  }
+  @keyframes rtbDon { to { transform: rotate(360deg); } }
+
+  /* 15 Rütbe 5 Sütunlu Katalog (Demir → Tunç → Danger Turuncu-Kızıl → Kan Kırmızısı → Obsidyen Siyah) */
+  .katalog-baslik {
+    max-width: 1320px;
+    margin: 0 auto 10px;
+    font: 700 16px/1.2 var(--v1-serif);
+    color: #ffdcd0;
+  }
+  .rutbe-grid {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 980px) { .rutbe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .rutbe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rutbe-kart {
+    padding: 11px 12px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(22, 22, 26, .92), rgba(10, 12, 16, .96));
+    border: 1px solid rgba(155, 168, 182, .38);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color .14s, transform .12s, box-shadow .14s;
+  }
+  .rutbe-kart[data-kademe="bronz"] { border-color: rgba(224, 147, 74, .52); background: linear-gradient(180deg, rgba(36, 20, 11, .92), rgba(14, 9, 6, .96)); }
+  .rutbe-kart[data-kademe="alev"]  { border-color: rgba(255, 100, 38, .65); background: linear-gradient(180deg, rgba(54, 17, 7, .92), rgba(18, 6, 3, .97)); }
+  .rutbe-kart[data-kademe="kizil"] { border-color: rgba(255, 36, 56, .78); background: linear-gradient(180deg, rgba(64, 7, 13, .94), rgba(18, 3, 5, .98)); box-shadow: 0 4px 16px rgba(220, 18, 36, .18); }
+  .rutbe-kart[data-kademe="kara"]  { border-color: #4f4355; background: linear-gradient(180deg, rgba(14, 11, 18, .99), rgba(2, 1, 4, .99)); box-shadow: 0 6px 20px rgba(0, 0, 0, .88), inset 0 0 12px rgba(220, 18, 38, .1); }
+  .rutbe-kart:hover, .rutbe-kart.secili {
+    border-color: #ff6e78;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(255, 24, 44, .28);
+  }
+  .rk-ikon { width: 46px; height: 46px; flex-shrink: 0; }
+  .rk-ikon svg { width: 100%; height: 100%; display: block; }
+  .rk-bilgi { min-width: 0; }
+  .rk-bilgi b { display: block; font: 700 12.5px/1.2 var(--v1-serif); color: #f6e7cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rutbe-kart[data-kademe="kizil"] .rk-bilgi b,
+  .rutbe-kart[data-kademe="kara"] .rk-bilgi b { color: #f5e2e6; }
+  .rk-bilgi small { display: block; margin-top: 2px; font: 600 11px/1.2 -apple-system, sans-serif; color: #9ab0bf; font-variant-numeric: tabular-nums; }
+  .rk-bilgi span { display: inline-block; margin-top: 4px; font: 700 10.5px/1 -apple-system, sans-serif; }
+</style>
+</head>
+<body>
+  <div class="ust-bar">
+    <div>
+      <h1>⚓ 15 Rütbe Evrimi · Demir → Danger Kırmızı → Obsidyen Siyah</h1>
+      <small>Kartlara tıklayarak veya klavyede <b>Ctrl + 1</b> (Mac'te <b>Option ⌥ + 1</b> veya <b>Shift + 1</b>) tuşuna basarak yuvarlak madalyonu ve gösteriyi canlı kıyasla.</small>
+    </div>
+    <div class="aksiyonlar">
+      <button type="button" class="btn" id="btn-hepsi">✨ 4 Kademeyi Birden Oynat (Ctrl+1 / ⌥+1)</button>
+      <button type="button" class="btn ikincil" id="btn-sabit">📌 Ekranda Sabit İncele</button>
+      <button type="button" class="btn ikincil" id="btn-tur">🔁 1 → 15 Sırayla Göster</button>
+    </div>
+  </div>
+
+  <div class="sahne-izgara" id="sahneler"></div>
+
+  <div class="katalog-baslik">15 Rütbe Tam Katalog (Demir → Tunç → Danger Turuncu-Kızıl → Kan Kırmızısı → Kara Sancak Obsidyen)</div>
+  <div class="rutbe-grid" id="katalog"></div>
+
+  <script type="module" src="/src/rutbeOnizleme.js"></script>
+</body>
+</html>

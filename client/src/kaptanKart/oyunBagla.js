@@ -5,6 +5,7 @@
 import './tema.css';
 import { temaUygula } from './varliklar.js';
 import { baslangicCiz, gemiProfiliCiz, kaptanGelistirmeCiz, kazanCiz } from './arayuz.js';
+import { seyirDefteriCiz } from '../seyirDefteriPanel.js';
 import { GEMI_MODELLERI, topUret } from '../../../shared/ekipman.js';
 import { baslangicCekilisi, KAPTAN_MUHUR_YUVA, KAPTAN_ASAMALARI } from '../../../shared/kaptanKartlari.js';
 import { SISE_BY_ID, MAX_MUHURLU_SISE, siseKazandaErit } from '../../../shared/haritaCanlilik.js';
@@ -111,6 +112,7 @@ export function kaptanKartModallariKur({
   gemiResimAl = () => '',
   onYeminSec = null,
   onYetenekAc = null,
+  ses = null,
   bildir = () => {}
 }) {
   temaUygula();
@@ -140,7 +142,7 @@ export function kaptanKartModallariKur({
     if (tur === 'kazan') kazanSekme = opts.sekme === 'sise' ? 'sise' : 'cekilis';
     zorunlu = !!opts.zorunlu;
     arka.classList.add('acik');
-    if (tur === 'kaptan') document.getElementById('um-kaptan')?.classList.add('aktif');
+    if (tur === 'kaptan' || tur === 'seyir') document.getElementById('um-kaptan')?.classList.add('aktif');
     ciz(opts);
   }
 
@@ -196,10 +198,26 @@ export function kaptanKartModallariKur({
         onKapat: kapatCb,
         onYeminSec,
         onYetenekAc: onYetenekAc ? () => { kapat(); onYetenekAc(); } : null,
+        onSeyirAc: () => { aktifTur = 'seyir'; ciz(); },
         yeniMuhur: !!opts.yeniMuhur,
         durumDegisti: y => {
           ks.kaptanDagilimi = [...y.dagilim];
           profil.kartSistemiKaydet?.();
+          onDegisti();
+        }
+      });
+      return;
+    }
+    if (aktifTur === 'seyir') {
+      seyirDefteriCiz(icerik, {
+        profil,
+        gemiResimAl,
+        ses,
+        onKapat: kapatCb,
+        onKaptanGec: () => { aktifTur = 'kaptan'; ciz(); },
+        onYetenekGec: onYetenekAc ? () => { kapat(); onYetenekAc(); } : null,
+        onUnvanSec: yeniUnvan => {
+          profil.unvanSec?.(yeniUnvan);
           onDegisti();
         }
       });
@@ -337,6 +355,7 @@ export function kaptanKartModallariKur({
   return {
     baslangicAc: (o = {}) => ac('baslangic', o),
     kaptanAc: (o = {}) => ac('kaptan', o),
+    seyirAc: (o = {}) => ac('seyir', o),
     kazanAc: (o = {}) => ac('kazan', o),
     kapat,
     acikMi: () => !!aktifTur,

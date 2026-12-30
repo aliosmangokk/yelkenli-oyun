@@ -21,5 +21,5 @@
 - Yarım menzilde nişan yayı kor turuncusu yanar (bkz. 20).
 
 ## Kalıcı kullanıcı tercihi (hafızadan)
-- Top atış geri dönüş noktaları: etiketler V1 `589edf4`, V2 `8b6e499`; arka arkaya atış ritmi korunacak.
+- Top atış geri dönüş noktaları: eski etiketler V1 `589edf4`, V2 `8b6e499`; güncel atış efekti etiketleri **`atis-efekti-v2`** (`0fa2cac`, flash düzenlemesi öncesi) ve **`atis-efekti-v2.1`** (+%8 boyut, +%15 beyaz ışık çekirdeği & namlu ışığı, ×1.25 sinematik süre, `0.84` yayılım); arka arkaya atış ritmi korunacak.
 - Kamera: orijinal direkt kamera takibi (`takipYayAktif: false`) — izinsiz değiştirilmez (commit `ea43b4b`).

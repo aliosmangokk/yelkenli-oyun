@@ -299,10 +299,65 @@ const INCI_USTA = { dusuk: 7, orta: 12, yuksek: 23 };
 export const seferInciOdulu = (risk, kutu = 1, bonus = 0, rota = 1) =>
   Math.max(1, Math.round((INCI_USTA[risk] || INCI_USTA.dusuk) * Math.max(1, Math.min(4, kutu)) / 4 * (1 + bonus / 100) / 1.67 * rota));
 
+export const MUHAFIZ_PAY_MIN = 0;
+export const MUHAFIZ_PAY_MAX = 10;
+export const MUHAFIZ_VARSAYILAN_PAY = 5;
+export const MUHAFIZ_MAX_TOPLAM = 2;
+export const MUHAFIZ_MESAFE_M = 240;
+export const MUHAFIZ_MIN_KATILIM_ORAN = 0.50;
+export const MUHAFIZ_HARITA_GECIS_SN = 55;
+
+export function muhafizPayTemizle(v = MUHAFIZ_VARSAYILAN_PAY) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return MUHAFIZ_VARSAYILAN_PAY;
+  return Math.max(MUHAFIZ_PAY_MIN, Math.min(MUHAFIZ_PAY_MAX, Math.round(n)));
+}
+
+// Ortak Muhafız Kazan / Kaybet Hesabı:
+// · Ana sorumlu sözleşmeyi imzalayan tüccardır (%100 ana teminat tüccardadır).
+// · Muhafız istediği paya (%0–%10) göre %5 + pay (%5–%15) kefalet teminatı kilitler.
+// · Teslimde kefaleti iade edilir, tüccarın kârından anlaşılan pay + Lonca koruma/çatışma primi ödenir.
+// · Savaşta kervan batarsa muhafızın kefaleti de yanar; tüccar kendi iptal ederse kefalet %100 iade edilir.
+export function oyuncuMuhafizHesapla({
+  teminat = 0,
+  brutKar = 0,
+  inciOdul = 0,
+  itibarOdul = 4,
+  istenenPay = MUHAFIZ_VARSAYILAN_PAY,
+  catismaVarMi = false,
+  muhafizSayisi = 1
+} = {}) {
+  const payYuzde = muhafizPayTemizle(istenenPay);
+  const kefaletOranYuzde = 5 + payYuzde;
+  const kefaletAltin = Math.max(40, Math.round(Math.max(0, Number(teminat) || 0) * (kefaletOranYuzde / 100)));
+  const tuccardanKesilenAltin = Math.round(Math.max(0, Number(brutKar) || 0) * (payYuzde / 100));
+  const loncaTabanOran = muhafizSayisi > 1 ? 0.16 : 0.22;
+  const catismaEkOran = catismaVarMi ? 0.12 : 0;
+  const loncaPrimAltin = Math.max(50, Math.round(Math.max(0, Number(brutKar) || 0) * (loncaTabanOran + catismaEkOran)));
+  const toplamKazancAltin = tuccardanKesilenAltin + loncaPrimAltin;
+  const primInci = inciOdul > 0 ? Math.max(1, Math.round(Number(inciOdul) * (catismaVarMi ? 0.35 : 0.25))) : 0;
+  const primItibar = Math.max(1, Math.round(Math.max(1, Number(itibarOdul) || 1) * (catismaVarMi ? 0.55 : 0.40)));
+  const batistaItibarKaybi = Math.max(1, Math.ceil(primItibar * 0.85));
+  return {
+    payYuzde,
+    kefaletOranYuzde,
+    kefaletAltin,
+    tuccardanKesilenAltin,
+    loncaPrimAltin,
+    toplamKazancAltin,
+    primInci,
+    primItibar,
+    batistaItibarKaybi
+  };
+}
+
 export function ticaretVarsayilan() {
   return {
     itibar: 0,
     tamamlanan: 0,
+    kurtarilanKervan: 0,
+    muhafizAcik: true,
+    muhafizPay: MUHAFIZ_VARSAYILAN_PAY,
     aktifSefer: null,
     stoklar: {}
   };
@@ -313,6 +368,9 @@ export function ticaretVeriTemizle(ham) {
   if (!ham || typeof ham !== 'object') return v;
   v.itibar = Math.max(0, Math.floor(Number(ham.itibar) || 0));
   v.tamamlanan = Math.max(0, Math.floor(Number(ham.tamamlanan) || 0));
+  v.kurtarilanKervan = Math.max(0, Math.floor(Number(ham.kurtarilanKervan) || 0));
+  v.muhafizAcik = typeof ham.muhafizAcik === 'boolean' ? ham.muhafizAcik : true;
+  v.muhafizPay = muhafizPayTemizle(ham.muhafizPay);
   if (ham.stoklar && typeof ham.stoklar === 'object') {
     for (const [k, s] of Object.entries(ham.stoklar)) {
       v.stoklar[k] = Math.max(10, Math.min(90, Math.round(Number(s) || 50)));

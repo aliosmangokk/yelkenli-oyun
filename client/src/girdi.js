@@ -46,6 +46,7 @@ export function girdiKur(cv, kamera, olaylar) {
     // Kısayollar (kullanıcı kararı 2026-12-13): yalnız Space (saldırı), C (saldırıyı kes), R (tamir), M (harita), Tab (sıralama).
     // K (2026-12-23): yalnız admin, Santorini denizini değiştirir.
     // Esc panelleri kapatır, Enter sohbete yazar.
+    if (e.code === 'Digit1' && !e.metaKey && (e.ctrlKey || e.altKey || e.shiftKey)) { e.preventDefault(); olaylar.rutbeGoster?.(); return; }
     if (e.code === 'Space') { e.preventDefault(); zemineIsin(); olaylar.otomatikAtes?.(durum.fare.clone()); }
     if (e.code === 'KeyC') { e.preventDefault(); olaylar.saldiriDurdur?.(); }
     if (e.code === 'KeyR') olaylar.tamir();

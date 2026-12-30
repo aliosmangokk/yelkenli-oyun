@@ -587,6 +587,107 @@ declare module "*shared/haritaCanlilik.js" {
   export function filoAdalariVarsayilan(): Record<string, any>;
   export function filoAdalariTemizle(ham: any): Record<string, any>;
   export function filoHaracPayiHesapla(o?: { filoId?: string; filoAdalari?: any; ihaleHaracHavuzu?: number; simdiMs?: number }): any;
+  export const ADA_GOREV_HARAC_ORAN: number;
+  export function adaGorevHaraciHesapla(o?: { haritaId?: string; altin?: number; xp?: number; filoAdalari?: any; oyuncuFiloId?: string }): {
+    durum: 'tarafsiz' | 'vatan' | 'harac';
+    netAltin: number;
+    netXp: number;
+    haracAltin: number;
+    vatanBonusAltin: number;
+    vatanBonusXp: number;
+    adaId: string;
+    sahipFiloId: string;
+    sahipFiloAd: string;
+    sahipKisaltma: string;
+  };
+}
+
+declare module "*shared/rutbe.js" {
+  export const MAX_RUTBE: number;
+  export const RUTBE_GOSTERI_BEKLEME_MS: number;
+  export const RUTBE_GOSTERI_SURE_MS: number;
+  export const RUTBE_KADEMELER: Record<string, any>;
+  export const RUTBELER: { sv: number; ad: string; kademe: string; minPuan: number; sembol: string; aciklama: string }[];
+  export function rutbeRomen(sv?: number): string;
+  export function rutbeBul(sv?: number): any;
+  export function rutbePuanHesapla(veri?: any): number;
+  export function rutbeBilgi(puanVeyaVeri?: any): any;
+  export function rutbeMadalyonSvg(sv?: number, opt?: { romenGoster?: boolean }): string;
+}
+
+declare module "*shared/seyirDefteri.js" {
+  export const SEYIR_GUNLUK_MAX: number;
+  export const SEYIR_KATEGORILER: { id: string; ad: string; ikon: string }[];
+  export const SEYIR_BASARIMLARI: any[];
+  export function gemiSicilBos(simdiMs?: number): any;
+  export function seyirVarsayilan(): any;
+  export function seyirTemizle(ham: any): any;
+  export function seyirGemiSicilAl(seyir: any, gemiModelId?: string, profilVeri?: any): any;
+  export function seyirGemiToplamBatirma(sicil: any): number;
+  export function seyirGemiOzetMetni(sicil: any): string;
+  export function seyirGunlukEkle(seyir: any, o?: { harita?: string; ikon?: string; metin?: string; simdiMs?: number }): void;
+  export function seyirIlerlemeHaritasi(profilVeri?: any): Record<string, number>;
+  export function seyirBasarimKontrol(profilVeri: any, o?: { harita?: string; simdiMs?: number }): any[];
+}
+
+declare module "*shared/kanDavasi.js" {
+  export const KAN_DAVASI_MAX_KAYIT: number;
+  export const OC_SOGUMA_MS: number;
+  export const OC_ODUL_ALTIN: number;
+  export const OC_ODUL_INCI: number;
+  export const OC_ODUL_XP: number;
+  export const OC_ODUL_SIKKE: number;
+  export function kanDavasiVarsayilan(): any;
+  export function kanDavasiKimlikUret(uyeNo?: string, ad?: string): string;
+  export function kanDavasiSebepBelirle(o?: { haritaId?: string; kurbanKargoDolu?: number; x?: number; z?: number }): 'acik_deniz' | 'kervan' | 'ada';
+  export function kanDavasiSebepEtiket(sebep?: string): string;
+  export function kanDavasiTemizle(ham: any): any;
+  export function kanDavasiBatirildimKaydet(veri: any, o?: any): any;
+  export function kanDavasiZaferKaydet(veri: any, o?: any): { kayitVar: boolean; ocAlindi: boolean; odulHakki: boolean; kayit: any };
+  export function kanDavasiAcikHedefMi(veri: any, o?: { uyeNo?: string; ad?: string }): boolean;
+  export function kanDavasiAcikUyeNolar(veri: any): string[];
+  export function kanDavasiOzetHesapla(veri: any): { acikKanDavasi: number; alinanOc: number; toplamBatirilma: number; ezeliRakip: string };
+}
+
+declare module "*shared/ticaret.js" {
+  export const TICARI_ITIBAR_KADEMELER: { sv: number; ad: string; min: number; bonus: number }[];
+  export const NPC_KERVAN_SEVIYELER: any[];
+  export const DENIZ_ADI: Record<string, string>;
+  export const MUHAFIZ_PAY_MIN: number;
+  export const MUHAFIZ_PAY_MAX: number;
+  export const MUHAFIZ_VARSAYILAN_PAY: number;
+  export const MUHAFIZ_MAX_TOPLAM: number;
+  export const MUHAFIZ_MESAFE_M: number;
+  export const MUHAFIZ_MIN_KATILIM_ORAN: number;
+  export const MUHAFIZ_HARITA_GECIS_SN: number;
+  export function muhafizPayTemizle(v?: any): number;
+  export function oyuncuMuhafizHesapla(o?: {
+    teminat?: number;
+    brutKar?: number;
+    inciOdul?: number;
+    itibarOdul?: number;
+    istenenPay?: number;
+    catismaVarMi?: boolean;
+    muhafizSayisi?: number;
+  }): {
+    payYuzde: number;
+    kefaletOranYuzde: number;
+    kefaletAltin: number;
+    tuccardanKesilenAltin: number;
+    loncaPrimAltin: number;
+    toplamKazancAltin: number;
+    primInci: number;
+    primItibar: number;
+    batistaItibarKaybi: number;
+  };
+  export function ticariItibarBilgi(puan?: number): any;
+  export function gemiAmbarSlotu(gemiModeliId?: string): number;
+  export function kargoHizBilgi(doluSlot?: number, maxSlot?: number): { yavaslamaYuzde: number; hizCarpan: number };
+  export function teminatHesapla(malDegeri?: number, risk?: string, rota?: number): { oranYuzde: number; tutar: number };
+  export function yagmaSlotDegeri(teminatTutar?: number, toplamSlot?: number, haritaId?: string, npcCarpan?: number): number;
+  export function batisPaketleriHesapla(doluSlot?: number): { ziyan: number; sacilan: number; kutuSayi: number; paketler: number[] };
+  export function ticaretVarsayilan(): any;
+  export function ticaretVeriTemizle(ham: any): any;
 }
 
 declare module "*shared/refakat.js" {

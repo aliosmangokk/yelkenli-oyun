@@ -321,13 +321,23 @@ export function miniharitaKur({ canvas, tiklandi }) {
     // Çevrimiçi diğer kaptanlar: filo üyesi (filo rengi elmas + altın çerçeve, harita genelinde görünür),
     // grup üyesi (zümrüt daire), AOI içindeki diğer kaptanlar (turkuaz nokta)
     if (uzakOyuncular) {
+      const ox0 = mx(oyuncu.x), oy0 = my(oyuncu.z);
       for (const u of uzakOyuncular.values()) {
         const ayniFilo = !!(benimFiloKisaltma && u.filoKisaltma && u.filoKisaltma === benimFiloKisaltma);
-        if (!u.aoiAktif && !u.ayniGrup && !ayniFilo) continue;
+        const refakatBag = !!u.refakatBag;
+        if (!u.aoiAktif && !u.ayniGrup && !ayniFilo && !refakatBag) continue;
         if ((u.s?.hp ?? 1) <= 0) continue;
         const uwx = u.s ? u.s.x : u.x, uwz = u.s ? u.s.z : u.z;
-        if (!u.ayniGrup && !ayniFilo && !gorulur(uwx, uwz)) continue;
+        if (!u.ayniGrup && !ayniFilo && !refakatBag && !gorulur(uwx, uwz)) continue;
         const ux = mx(uwx), uy = my(uwz);
+        if (refakatBag) {
+          g.save();
+          g.setLineDash([3.5 * K, 3 * K]);
+          g.strokeStyle = 'rgba(255, 224, 130, 0.85)';
+          g.lineWidth = 1.4 * K;
+          g.beginPath(); g.moveTo(ox0, oy0); g.lineTo(ux, uy); g.stroke();
+          g.restore();
+        }
         if (ayniFilo) {
           const r = 4.9 * K;
           g.save();

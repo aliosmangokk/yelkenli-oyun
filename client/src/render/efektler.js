@@ -9,6 +9,7 @@ import { filoArma } from '../filoArma.js';
 import { bayrakUrl } from './refakatBayrak.js';
 import { filoRenkDogrula, kisaltmaTemizle } from '../../../shared/filo.js';
 import { npcRutbeBilgi } from '../../../shared/aileler.js';
+import { rutbeBul, rutbeMadalyonSvg } from '../../../shared/rutbe.js';
 import { grafikAyarAl } from './grafikProfil.js';
 
 // Parçacıklar (duman, alev, su), köpük izi, can çubukları ve kalkan balonları.
@@ -777,23 +778,25 @@ export function efektlerKur(S) {
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
     namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, _barutlu = false, hafif = false) {
-      // Barutlu ve barutsuz tüm gemi atışları için tek standart güçlü kor-alev namlu flashı (ust:true, namludan dışa açık)
-      const m = (agir ? 1.32 : 1) * 1.36 * Math.max(.86, Math.min(1.32, olcek));
+      // Barutlu ve barutsuz tüm gemi atışları için +%8 boyut, +%15 beyaz ışık çekirdekli ve x1.25 sinematik süreli namlu flashı (ust:true)
+      const m = (agir ? 1.32 : 1) * 1.36 * 1.08 * Math.max(.86, Math.min(1.32, olcek));
       const mvx = gemiVx * .48, mvz = gemiVz * .48;
-      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0, vz: dz * 3.0, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffe8a6, s: 1.85 * m, s2: 5.1 * m, L: .17, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6, vz: dz * 5.6, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffef9e, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2, vy: .45, vz: dz * 7.2, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffc85c, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .30, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8, vy: 1.3, vz: mvz * .7 + dz * 3.8, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: .95, o: .72, rot: R() * 6.28, vr: (R() - .5) * .7, egri: 0 });
+      const hc = .84; // C yayılım dengesi
+      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0 * hc, vz: dz * 3.0 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xfff5d6, s: 1.85 * m * 1.15, s2: 5.1 * m * 1.15, L: .21, o: 1.0, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .82, y: o.y + .24, z: o.z + dz * .82, vx: dx * 2.1 * hc, vz: dz * 2.1 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffffff, s: 1.25 * m * 1.15, s2: 2.95 * m * 1.15, L: .15, o: .92, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6 * hc, vz: dz * 5.6 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff3b8, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .35, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2 * hc, vy: .45 * hc, vz: dz * 7.2 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffcc62, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .38, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8 * hc, vy: 1.2 * hc, vz: mvz * .7 + dz * 3.8 * hc, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: 1.18, o: .72, rot: R() * 6.28, vr: (R() - .5) * .65, egri: 0 });
       const halkaSay = hafif ? 1 : 3;
       for (let i = 0; i < halkaSay; i++) {
-        const sp = (4.6 + i * 2.6) * m;
-        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
-          tile: T_HALKA, c: 0xffe0b2, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .55 + i * .12, o: .76, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
+        const sp = (4.6 + i * 2.6) * m * hc;
+        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: (.5 + i * .3) * hc, vz: mvz * .82 + dz * sp,
+          tile: T_HALKA, c: 0xffe4bc, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .68 + i * .15, o: .76, rot: R() * 6.28, vr: (R() - .5) * .55, egri: 0 });
       }
       const kivSay = hafif ? 4 : (agir ? 13 : 10);
       for (let i = 0; i < kivSay; i++) {
-        const sp = (10.5 + R() * 12.5) * m;
-        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xffe896 : 0xff6218, s: (.27 + R() * .14) * m, L: .48 + R() * .22, g: .95, add: true, egri: 0, ust: true });
+        const sp = (10.5 + R() * 12.5) * m * hc;
+        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xfff0a8 : 0xff681a, s: (.27 + R() * .14) * m, L: .58 + R() * .24, g: .88, add: true, egri: 0, ust: true });
       }
     },
     patlama(p, t, b = 1.65, vx = 0, vz = 0, yuk = dalga(p.x, p.z, t) + 2.2) {
@@ -1382,9 +1385,10 @@ export function canCubugu(_S, ayar = {}) {
   const el = typeof document !== 'undefined' ? document.createElement('div') : null;
   let kutuEl = null, adEl = null, hpEl = null, izEl = null, dolguEl = null, flasEl = null, altBarEl = null, altDolguEl = null;
   let pvpArmaEl = null, pvpSkullEl = null, pvpSayiEl = null, madalyonEl = null, sonPvpSeri = 0, sonPvpKademe = 0, sonRozet = '';
+  let aktifRutbeSv = Math.max(1, Math.min(15, Math.floor(Number(opt.rutbeSv) || 1)));
   const dostArma = tip === 'oyuncu' || tip === 'uzak';
   const armaSvg = dostArma
-    ? `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1 14.7,8.5 22,12 14.7,15.5 12,23 9.3,15.5 2,12 9.3,8.5" fill="#f0d8a2"/><circle cx="12" cy="12" r="2.7" fill="#15302c"/></svg>`
+    ? rutbeMadalyonSvg(aktifRutbeSv)
     : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#f0d8a2" stroke-width="2.4" stroke-linecap="round"/><path d="M5 15l4 4M19 15l-4 4" stroke="#f0d8a2" stroke-width="2.6" stroke-linecap="round"/></svg>`;
   if (el && katman) {
     el.className = 'gemi-etiket';
@@ -1416,7 +1420,7 @@ export function canCubugu(_S, ayar = {}) {
     } else {
       el.innerHTML = `<div class="ge-kutu ${tip}">
         <div class="ge-npc-rutbe"></div>
-        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-kargo-ik" title="Ticari Yük Taşıyor"></span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
+        <div class="ge-ust"><span class="ge-ust-sol"><span class="ge-pvp-arma"><span class="ge-pvp-skull"></span><span class="ge-pvp-sayi"></span></span><span class="ge-rozet">GRUP</span><span class="ge-kargo-ik" title="Ticari Yük Taşıyor"></span><span class="ge-muhafiz-ik" title="Kervan Muhafızı"></span><span class="ge-ad"></span></span><span class="ge-hp-yazi"></span><span class="filo-arma"></span></div>
         <div class="ge-bar-satir">
           <div class="ge-madalyon">${armaSvg}</div>
           <div class="ge-bar-cerceve">
@@ -1603,13 +1607,65 @@ export function canCubugu(_S, ayar = {}) {
     if (pvpSayiEl) pvpSayiEl.textContent = `×${sayi}`;
     pvpArmaEl.classList.add('aktif');
   };
+  const madalyonCiz = () => {
+    if (!madalyonEl) return;
+    madalyonEl.classList.toggle('rozet-kral-katili', sonRozet === 'kral_katili');
+    madalyonEl.classList.toggle('rozet-buz-taci', sonRozet === 'buz_taci');
+    if (sonRozet && _MADALYON_ROZET_SVG[sonRozet]) {
+      delete madalyonEl.dataset.rtbKademe;
+      madalyonEl.innerHTML = _MADALYON_ROZET_SVG[sonRozet];
+      return;
+    }
+    if (dostArma) {
+      const rb = rutbeBul(aktifRutbeSv);
+      madalyonEl.dataset.rtbKademe = rb.kademe;
+      madalyonEl.title = `${rb.romen} · ${rb.ad}`;
+      madalyonEl.innerHTML = rutbeMadalyonSvg(aktifRutbeSv);
+    } else {
+      madalyonEl.innerHTML = armaSvg;
+    }
+  };
+  if (dostArma && madalyonEl) madalyonCiz();
   const rozetAyarla = rozetId => {
     const r = String(rozetId || '');
     if (r === sonRozet || !madalyonEl) return;
     sonRozet = r;
-    madalyonEl.classList.toggle('rozet-kral-katili', r === 'kral_katili');
-    madalyonEl.classList.toggle('rozet-buz-taci', r === 'buz_taci');
-    madalyonEl.innerHTML = _MADALYON_ROZET_SVG[r] || armaSvg;
+    madalyonCiz();
+  };
+  const rutbeAyarla = sv => {
+    const yeni = Math.max(1, Math.min(15, Math.floor(Number(sv) || 1)));
+    if (yeni === aktifRutbeSv || !madalyonEl || !dostArma) return;
+    aktifRutbeSv = yeni;
+    if (!sonRozet) madalyonCiz();
+  };
+  let rutbeArmaEl = null, rutbeArmaTimer = 0;
+  const rutbeGosterOynat = sv => {
+    if (!kutuEl) return;
+    const r = rutbeBul(sv || aktifRutbeSv);
+    if (!rutbeArmaEl) {
+      rutbeArmaEl = document.createElement('div');
+      rutbeArmaEl.className = 'ge-rutbe-arma';
+      kutuEl.appendChild(rutbeArmaEl);
+    }
+    rutbeArmaEl.dataset.rtbKademe = r.kademe;
+    rutbeArmaEl.dataset.rtbSv = String(r.sv);
+    rutbeArmaEl.style.setProperty('--rtb-isik', r.palet.isik);
+    rutbeArmaEl.style.setProperty('--rtb-parlama', r.palet.parlama);
+    rutbeArmaEl.style.setProperty('--rtb-zemin', r.palet.kurdeleZemin);
+    rutbeArmaEl.innerHTML = `
+      <div class="ge-rutbe-tutulma"></div>
+      <div class="ge-rutbe-isin"></div>
+      <div class="ge-rutbe-halka"></div>
+      <div class="ge-rutbe-halka2"></div>
+      <div class="ge-rutbe-gobek">${rutbeMadalyonSvg(r.sv, { romenGoster: true })}</div>
+      <div class="ge-rutbe-kurdele">${r.romen} · ${r.ad}</div>`;
+    rutbeArmaEl.classList.remove('oyna');
+    void rutbeArmaEl.offsetWidth;
+    rutbeArmaEl.classList.add('oyna');
+    clearTimeout(rutbeArmaTimer);
+    rutbeArmaTimer = setTimeout(() => {
+      if (rutbeArmaEl) rutbeArmaEl.classList.remove('oyna');
+    }, r.kademe === 'kara' ? 3650 : 3250);
   };
   // Kervan muhafızı: gemisindeki sancaktan tanınır; plakası yalnız kısa can barı (sahibininkini örtmez)
   if (opt.muhafiz && kutuEl) {
@@ -1689,9 +1745,37 @@ export function canCubugu(_S, ayar = {}) {
     araniyorEl.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 13 C8 8 4 8 1 6 C2 12 3 13 6 15 L3 15.5 C5 19 7 19.5 9 20 L7 21.5 C10 23 12 22 13 21 Z M19 13 C24 8 28 8 31 6 C30 12 29 13 26 15 L29 15.5 C27 19 25 19.5 23 20 L25 21.5 C22 23 20 22 19 21 Z" fill="#7d131b" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 31 L13.8 26 V10 H18.2 V26 Z" fill="#dfe6e8" stroke="#2a1a0c" stroke-width=".8"/><path d="M16 11 V27" stroke="#8b979c" stroke-width=".7"/><path d="M9.5 9.5 H22.5 L20.5 12.5 H11.5 Z" fill="#e6bd70" stroke="#2a1a0c" stroke-width=".8"/><rect x="14.6" y="3.6" width="2.8" height="6" fill="#5a0a10" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="3" r="2.2" fill="#c32430" stroke="#e6bd70" stroke-width="1.2" stroke-linejoin="round"/></svg>';
     kutuEl.prepend(araniyorEl);
   };
-  const sil = () => { if (el && el.parentNode) el.remove(); };
+  // Kan Davası Öç İşareti: seni daha önce batırmış ve öç bekleyen kaptanın üstünde kızıl çapraz hançer mührü
+  let ocEl = null;
+  const ocHedefiAyarla = aktif => {
+    if (!!aktif === !!ocEl || !kutuEl) return;
+    if (ocEl) { ocEl.remove(); ocEl = null; return; }
+    ocEl = document.createElement('div');
+    ocEl.className = 'ge-oc-nisan';
+    ocEl.title = 'Kan Davası · Öç Hedefi';
+    ocEl.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="11.5" fill="#290608" stroke="#ff5e4d" stroke-width="1.6"/>
+      <path d="M7.5 7.5 L20.5 20.5 M20.5 7.5 L7.5 20.5" stroke="#ffd89c" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M14 5.2 C16.4 8.8 17.5 10.8 17.5 12.7 C17.5 14.7 15.9 16.2 14 16.2 C12.1 16.2 10.5 14.7 10.5 12.7 C10.5 10.8 11.6 8.8 14 5.2 Z" fill="#ff2f24" stroke="#ffe1a8" stroke-width=".9"/>
+    </svg><span>ÖÇ</span>`;
+    kutuEl.prepend(ocEl);
+  };
+  // Oyuncu Kervan Muhafızı: isim satırının solunda altın muhafız kalkanı
+  let sonMuhafizKalkan = false;
+  const muhafizKalkanAyarla = aktif => {
+    const a = !!aktif;
+    if (a === sonMuhafizKalkan || !kutuEl) return;
+    sonMuhafizKalkan = a;
+    const yer = kutuEl.querySelector('.ge-muhafiz-ik');
+    if (!yer) return;
+    yer.classList.toggle('aktif', a);
+    if (a && !yer.firstChild) {
+      yer.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 L23 6.8 V14.2 C23 19.6 19.2 23.4 14 25.4 C8.8 23.4 5 19.6 5 14.2 V6.8 Z" fill="#3b260c" stroke="#ffe08a" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6.6 V21.6 M8.6 13.4 H19.4" stroke="#ffd25c" stroke-width="2" stroke-linecap="round"/></svg>';
+    }
+  };
+  const sil = () => { clearTimeout(rutbeArmaTimer); if (el && el.parentNode) el.remove(); };
 
-  return { s, el, araniyorAyarla, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
+  return { s, el, araniyorAyarla, ocHedefiAyarla, muhafizKalkanAyarla, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, rutbeAyarla, rutbeGosterOynat, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)

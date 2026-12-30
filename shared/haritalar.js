@@ -76,9 +76,9 @@ export const HARITALAR = {
     adaGorsel: KUZEY_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -30, z: -500, h: -1.48 },
+      baslangic: { x: -30, z: -518, h: -1.48 },
       duvarlar: [],
-      guvenli: { x: -35, z: -549, r: 74 }
+      guvenli: { x: -35, z: -549, r: 62 }
     },
     kameraUzaklik: 1.25, // yeni nesil haritalarla aynı gemi-ada dengesi
     buzGecidi: {
@@ -343,9 +343,9 @@ export const HARITALAR = {
     adaGorsel: ENDULUS_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -310, z: 589, h: -1.36 },
+      baslangic: { x: -314, z: 571, h: -1.36 },
       duvarlar: [],
-      guvenli: { x: -314, z: 561, r: 66 }
+      guvenli: { x: -317, z: 549, r: 54 }
     },
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 8.5, y: 44 },
@@ -483,9 +483,9 @@ export const HARITALAR = {
     adaGorsel: SIBIRYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 425, z: 505, h: -1.42 },
+      baslangic: { x: 414, z: 522, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: 421, z: 487, r: 56 }
+      guvenli: { x: 412, z: 502, r: 54 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 22 },
@@ -539,9 +539,9 @@ export const HARITALAR = {
     adaGorsel: MUSON_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -540, z: -261, h: -1.42 },
+      baslangic: { x: -546, z: -258, h: -1.42 },
       duvarlar: [],
-      guvenli: { x: -544, z: -279, r: 66 }
+      guvenli: { x: -543, z: -258, r: 66 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 78 },

@@ -39,9 +39,17 @@ import {
   statTopla, kartVeKaptanStat, gemiYuvaDogrula, kaptanDagilimDogrula, kartBul, KAPTAN_MUHUR_YUVA, KAPTAN_ASAMALARI
 } from '../../../shared/kaptanKartlari.js';
 import {
-  Filo, filoIdBul, aktifUyeSay, filoAktifIsaretle, filoBul, filoGiris, filoKur, filoRenkDegistir, filoVergiDegistir, filodanCikar, filoyaKatil, uyeNoUret,
-  filoListesiAl, filoBasvur, filoBasvuruYanitla, filoSubayDegistir, filoDuyuruGuncelle, filoSeferIlerlet, filoSeferOdulAl, filoDegisti, filoHazineEkle
+  Filo, aktifUyeSay, filoAktifIsaretle, filoBul, filoIdIleBul, filoHazineEkle, filoGiris, filoKur, filoRenkDegistir, filoVergiDegistir, filodanCikar, filoyaKatil, uyeNoUret,
+  filoListesiAl, filoBasvur, filoBasvuruYanitla, filoSubayDegistir, filoDuyuruGuncelle, filoSeferIlerlet, filoSeferOdulAl, filoDegisti
 } from '../filo.js';
+import { MAX_RUTBE, RUTBE_GOSTERI_BEKLEME_MS } from '../../../shared/rutbe.js';
+import {
+  OC_SOGUMA_MS, OC_ODUL_ALTIN, OC_ODUL_INCI, OC_ODUL_XP, OC_ODUL_SIKKE, kanDavasiSebepBelirle
+} from '../../../shared/kanDavasi.js';
+import {
+  MUHAFIZ_MAX_TOPLAM, MUHAFIZ_MESAFE_M, MUHAFIZ_MIN_KATILIM_ORAN, MUHAFIZ_HARITA_GECIS_SN,
+  DENIZ_ADI, muhafizPayTemizle, oyuncuMuhafizHesapla
+} from '../../../shared/ticaret.js';
 import { filoAda, filoAdaKaydet } from '../filoAda.js';
 import {
   FILO_ADA_AD, FILO_ADA_HARITA, SAVUNMA_DONUS_SN, SAVUNMA_TAKIP, ADA_UYARI_SN, adaAdim, adaBagis, adaDostMu, adaInsaatBitir, insaSureMetni, adaKuleDustu, adaKuleGelistir,
@@ -246,6 +254,11 @@ interface OyuncuSim {
   govdeBoya: string;
   grupId: string;
   uyeNo: string; // Filo kaydındaki kalıcı numara (oturumdan bağımsız)
+  rutbeSv: number;
+  sonRutbeGosterMs?: number;
+  acikOcUyeNolar: Set<string>;
+  sonOcOdulMap: Map<string, number>;
+  sonAdaHaracMs?: number;
   filoId: string;
   filoHazir: boolean;
   filoDavet: { filoId: string; gonderenNo: string; bitis: number } | null;
@@ -443,6 +456,60 @@ export class DenizOdasi extends Room<DenizDurumu> {
     for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) if (no && oy.uyeNo === no) yield oy;
   }
 
+  private static kervanSozlesmeleri = new Map<string, {
+    anahtar: string;
+    seferNo: number;
+    tuccarUyeNo: string;
+    tuccarId: string;
+    tuccarAd: string;
+    haritaId: string;
+    hedefHarita: string;
+    hedefAd: string;
+    teminat: number;
+    brutKar: number;
+    inciOdul: number;
+    itibarOdul: number;
+    baslangicMs: number;
+    muhafizlar: Map<string, {
+      anahtar: string;
+      uyeNo: string;
+      oyuncuId: string;
+      ad: string;
+      payYuzde: number;
+      kefaletAltin: number;
+      yakinSn: number;
+      toplamSn: number;
+      ayriHaritaSn: number;
+      catismaVar: boolean;
+      fedakarBatti: boolean;
+    }>;
+  }>();
+
+  private static oyuncuAnahtar(oy: OyuncuSim): string {
+    return oy.uyeNo || `id:${oy.id}`;
+  }
+
+  private static oyuncuBulAnahtarla(anahtar: string): { oda: DenizOdasi; oy: OyuncuSim } | null {
+    for (const oda of DenizOdasi.aktifOdalar) {
+      for (const oy of oda.oyuncuSim.values()) {
+        if ((oy.uyeNo && oy.uyeNo === anahtar) || `id:${oy.id}` === anahtar || oy.id === anahtar) {
+          return { oda, oy };
+        }
+      }
+    }
+    return null;
+  }
+
+  private ayniRefakatDostuMu(a: OyuncuSim, b: OyuncuSim): boolean {
+    const rtA = a.schema.refakatTuccarNo;
+    const rtB = b.schema.refakatTuccarNo;
+    const kA = DenizOdasi.oyuncuAnahtar(a);
+    const kB = DenizOdasi.oyuncuAnahtar(b);
+    if (rtA && (rtA === kB || rtA === rtB)) return true;
+    if (rtB && rtB === kA) return true;
+    return false;
+  }
+
   private static filoUygula(oy: OyuncuSim, f: Filo | null) {
     oy.filoId = f?.id || '';
     oy.schema.filoKisaltma = f?.kisaltma || '';
@@ -522,7 +589,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       tip: 'ada', ad: `${FILO_ADA_AD} Saldırı Altında`, ikon: '⚔️', renk: '#e2483d', mesaj: 'adaya saldırıyor!', gonderenAd: oy.ad, filoKisaltma: filoBul(oy.uyeNo)?.kisaltma || '—',
       haritaId: this.haritaId, x: Math.round(oy.s.x), z: Math.round(oy.s.z), zaman: simdi
     };
-    for (const u of filoIdBul(sahip.id)?.uyeler || []) for (const h of DenizOdasi.uyeBaglantilari(u.no)) h.client.send('filo_isaret_geldi', paket);
+    for (const u of filoIdIleBul(sahip.id)?.uyeler || []) for (const h of DenizOdasi.uyeBaglantilari(u.no)) h.client.send('filo_isaret_geldi', paket);
   }
   // Saniyede bir: ada kuralları, savunma gemilerinin çıkışı, hedefi ve limana dönüşü
   private adaSnAdim() {
@@ -530,10 +597,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const biten = adaInsaatBitir(filoAda, simdi);
     if (biten.length) {
       filoAdaKaydet();
-      const filo = filoAda.sahip && filoIdBul(filoAda.sahip.id);
+      const filo = filoAda.sahip && filoIdIleBul(filoAda.sahip.id);
       if (filo) for (const b of biten) DenizOdasi.filoYayinla(filo, `${b.sira + 1}. kule ${b.onarim ? 'yeniden kuruldu' : `Sv.${b.seviye} oldu`}.`);
     }
-    if (adaAdim(filoAda, simdi, filoIdBul)) filoAdaKaydet();
+    if (adaAdim(filoAda, simdi, filoIdIleBul)) filoAdaKaydet();
     let hedef: OyuncuSim | null = null, son = 0;
     for (const [id, ms] of this.adaSaldiranlar) {
       const oy = this.oyuncuSim.get(id);
@@ -1155,6 +1222,204 @@ export class DenizOdasi extends Room<DenizDurumu> {
       this.tekOyuncuAoiGonder(oy, true);
     });
 
+    this.onMessage('rutbe_goster', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy || oy.s.hp <= 0) return;
+      const simdi = Date.now();
+      if (simdi - (oy.sonRutbeGosterMs || 0) < RUTBE_GOSTERI_BEKLEME_MS - 400) return;
+      oy.sonRutbeGosterMs = simdi;
+      this.aoiYayinla(oy.s.x, oy.s.z, 'rutbe_goster', {
+        id: oy.id,
+        rutbeSv: oy.rutbeSv || 1
+      }, [oy.id]);
+    });
+
+    this.onMessage('filo_ada_harac', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const simdi = Date.now();
+      if (simdi - (oy.sonAdaHaracMs || 0) < 1200) return;
+      const miktar = clamp(Math.round(Number(veri?.miktar) || 0), 0, 4000);
+      const filoId = String(veri?.filoId || '').slice(0, 32);
+      if (miktar <= 0 || !filoId) return;
+      const f = filoIdIleBul(filoId);
+      if (!f) return;
+      oy.sonAdaHaracMs = simdi;
+      filoHazineEkle(f, miktar);
+      DenizOdasi.filoYayinla(f);
+    });
+
+    this.onMessage('kervan_muhafiz_davet', (client, veri: any) => {
+      const tuccar = this.oyuncuSim.get(client.sessionId);
+      const hedef = this.oyuncuSim.get(String(veri?.hedefId || ''));
+      if (!tuccar || !hedef || tuccar.id === hedef.id) return;
+      const payYuzde = muhafizPayTemizle(hedef.schema.muhafizPay);
+      const teminat = clamp(Math.round(Number(veri?.teminat) || 600), 60, 500000);
+      const brutKar = clamp(Math.round(Number(veri?.brutKar) || 400), 40, 500000);
+      const inciOdul = clamp(Math.round(Number(veri?.inciOdul) || 0), 0, 500);
+      const itibarOdul = clamp(Math.round(Number(veri?.itibarOdul) || 6), 1, 100);
+      const hsp = oyuncuMuhafizHesapla({ teminat, brutKar, inciOdul, itibarOdul, istenenPay: payYuzde });
+      hedef.client.send('kervan_muhafiz_davet', {
+        tuccarId: tuccar.id,
+        tuccarAd: tuccar.ad,
+        tuccarRutbe: tuccar.rutbeSv || 1,
+        kaynakAd: String(veri?.kaynakAd || DENIZ_ADI[this.haritaId] || 'Liman').slice(0, 28),
+        hedefAd: String(veri?.hedefAd || 'Hedef Liman').slice(0, 28),
+        hedefHarita: String(veri?.hedefHarita || 'map3').slice(0, 20),
+        payYuzde,
+        kefaletAltin: hsp.kefaletAltin,
+        toplamKazancAltin: hsp.toplamKazancAltin
+      });
+    });
+
+    this.onMessage('kervan_muhafiz_cevap', (client, veri: any) => {
+      const muhafiz = this.oyuncuSim.get(client.sessionId);
+      const tuccar = this.oyuncuSim.get(String(veri?.tuccarId || ''));
+      if (!muhafiz || !tuccar) return;
+      tuccar.client.send('kervan_muhafiz_cevap', {
+        muhafizId: muhafiz.id,
+        muhafizUyeNo: muhafiz.uyeNo || '',
+        muhafizAd: muhafiz.ad,
+        payYuzde: muhafizPayTemizle(muhafiz.schema.muhafizPay),
+        kabul: !!veri?.kabul
+      });
+    });
+
+    this.onMessage('kervan_sozlesme_baslat', (client, veri: any) => {
+      const tuccar = this.oyuncuSim.get(client.sessionId);
+      if (!tuccar) return;
+      const tAnahtar = DenizOdasi.oyuncuAnahtar(tuccar);
+      const gelenListe = Array.isArray(veri?.muhafizlar) ? veri.muhafizlar.slice(0, MUHAFIZ_MAX_TOPLAM) : [];
+      if (!gelenListe.length) return;
+      const teminat = clamp(Math.round(Number(veri?.teminat) || 600), 60, 500000);
+      const brutKar = clamp(Math.round(Number(veri?.brutKar) || 400), 40, 500000);
+      const inciOdul = clamp(Math.round(Number(veri?.inciOdul) || 0), 0, 500);
+      const itibarOdul = clamp(Math.round(Number(veri?.itibarOdul) || 6), 1, 100);
+      const hedefHarita = String(veri?.hedefHarita || 'map3').slice(0, 20);
+      const hedefAd = String(veri?.hedefAd || DENIZ_ADI[hedefHarita] || 'Liman').slice(0, 28);
+      const muhafizMap = new Map<string, any>();
+
+      for (const gm of gelenListe) {
+        const mOy = this.oyuncuSim.get(String(gm?.id || ''));
+        if (!mOy || mOy.id === tuccar.id) continue;
+        const mAnahtar = DenizOdasi.oyuncuAnahtar(mOy);
+        const payYuzde = muhafizPayTemizle(gm?.istenenPay ?? mOy.schema.muhafizPay);
+        const hsp = oyuncuMuhafizHesapla({
+          teminat, brutKar, inciOdul, itibarOdul, istenenPay: payYuzde, muhafizSayisi: gelenListe.length
+        });
+        mOy.schema.refakatTuccarNo = tAnahtar;
+        muhafizMap.set(mAnahtar, {
+          anahtar: mAnahtar,
+          uyeNo: mOy.uyeNo || '',
+          oyuncuId: mOy.id,
+          ad: mOy.ad,
+          payYuzde,
+          kefaletAltin: hsp.kefaletAltin,
+          yakinSn: 1,
+          toplamSn: 1,
+          ayriHaritaSn: 0,
+          catismaVar: false,
+          fedakarBatti: false
+        });
+        mOy.client.send('kervan_muhafiz_basladi', {
+          seferNo: Number(veri?.seferNo) || 0,
+          tuccarAd: tuccar.ad,
+          tuccarNo: tAnahtar,
+          hedefHarita,
+          hedefAd,
+          payYuzde,
+          kefaletAltin: hsp.kefaletAltin,
+          toplamKazancAltin: hsp.toplamKazancAltin
+        });
+      }
+
+      if (muhafizMap.size > 0) {
+        DenizOdasi.kervanSozlesmeleri.set(tAnahtar, {
+          anahtar: tAnahtar,
+          seferNo: Number(veri?.seferNo) || 0,
+          tuccarUyeNo: tuccar.uyeNo || '',
+          tuccarId: tuccar.id,
+          tuccarAd: tuccar.ad,
+          haritaId: this.haritaId,
+          hedefHarita,
+          hedefAd,
+          teminat,
+          brutKar,
+          inciOdul,
+          itibarOdul,
+          baslangicMs: Date.now(),
+          muhafizlar: muhafizMap
+        });
+      }
+    });
+
+    this.onMessage('kervan_teslim_bildir', (client, veri: any) => {
+      const tuccar = this.oyuncuSim.get(client.sessionId);
+      if (!tuccar) return;
+      const tAnahtar = DenizOdasi.oyuncuAnahtar(tuccar);
+      const sz = DenizOdasi.kervanSozlesmeleri.get(tAnahtar);
+      if (!sz) return;
+      DenizOdasi.kervanSozlesmeleri.delete(tAnahtar);
+      const brutKar = clamp(Math.round(Number(veri?.brutKar) || sz.brutKar), 0, 500000);
+      const inciOdul = clamp(Math.round(Number(veri?.inciOdul) || sz.inciOdul), 0, 500);
+      const itibarOdul = clamp(Math.round(Number(veri?.itibarOdul) || sz.itibarOdul), 1, 100);
+      const muhafizSayisi = sz.muhafizlar.size;
+
+      for (const m of sz.muhafizlar.values()) {
+        const bul = DenizOdasi.oyuncuBulAnahtarla(m.anahtar);
+        if (bul) bul.oy.schema.refakatTuccarNo = '';
+        const katilimOran = m.yakinSn / Math.max(1, m.toplamSn);
+        const hakKazandi = m.fedakarBatti || (katilimOran >= MUHAFIZ_MIN_KATILIM_ORAN && (!bul || bul.oda.haritaId === this.haritaId));
+        if (!bul) continue;
+        if (hakKazandi) {
+          const hsp = oyuncuMuhafizHesapla({
+            teminat: sz.teminat,
+            brutKar,
+            inciOdul,
+            itibarOdul,
+            istenenPay: m.payYuzde,
+            catismaVarMi: m.catismaVar,
+            muhafizSayisi
+          });
+          bul.oy.client.send('kervan_muhafiz_odul', {
+            tuccarAd: sz.tuccarAd,
+            hedefHarita: this.haritaId,
+            kefaletIade: m.kefaletAltin,
+            kazancAltin: hsp.toplamKazancAltin,
+            primInci: hsp.primInci,
+            primItibar: hsp.primItibar,
+            fedakarMi: m.fedakarBatti
+          });
+        } else {
+          bul.oy.client.send('kervan_muhafiz_iade', {
+            kefaletIade: Math.round(m.kefaletAltin * 0.5)
+          });
+        }
+      }
+    });
+
+    this.onMessage('kervan_iptal_bildir', (client) => {
+      const tuccar = this.oyuncuSim.get(client.sessionId);
+      if (!tuccar) return;
+      const tAnahtar = DenizOdasi.oyuncuAnahtar(tuccar);
+      const sz = DenizOdasi.kervanSozlesmeleri.get(tAnahtar);
+      if (!sz) return;
+      DenizOdasi.kervanSozlesmeleri.delete(tAnahtar);
+      for (const m of sz.muhafizlar.values()) {
+        const bul = DenizOdasi.oyuncuBulAnahtarla(m.anahtar);
+        if (bul) {
+          bul.oy.schema.refakatTuccarNo = '';
+          bul.oy.client.send('kervan_muhafiz_iade', { kefaletIade: m.kefaletAltin });
+        }
+      }
+    });
+
+    this.onMessage('kervan_batti_bildir', (client, veri: any) => {
+      const tuccar = this.oyuncuSim.get(client.sessionId);
+      if (!tuccar) return;
+      this.kervanSozlesmeBatir(DenizOdasi.oyuncuAnahtar(tuccar), veri?.katilBilgi || null);
+    });
+
     // 20 Hz sunucu simülasyon döngüsü (50 ms sabit adım)
     this.setSimulationInterval((dtMs) => {
       this.adim(Math.min(0.1, dtMs / 1000));
@@ -1173,8 +1438,10 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const kenar = options?.gecittenGir ? kenarDogrula(options?.kenar) : null;
     const gecitGiris = kenar ? kenarGiris(this.haritaId, kenar, karada) : options?.gecittenGir ? HARITALAR[this.haritaId]?.gecitGiris : null;
     const dogus = gecitGiris || LIMAN.baslangic;
-    const sx = dogus.x + Math.cos(aci) * r;
-    const sz = dogus.z + Math.sin(aci) * r;
+    const adayX = dogus.x + Math.cos(aci) * r;
+    const adayZ = dogus.z + Math.sin(aci) * r;
+    const sx = karada(adayX, adayZ, 10) ? dogus.x : adayX;
+    const sz = karada(adayX, adayZ, 10) ? dogus.z : adayZ;
 
     const s = yeniGemi({
       x: sx,
@@ -1219,6 +1486,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const ilkSkiller = skillAgaciDogrula(options?.skiller);
     const ilkGuv = guverteBonusHesapla(options?.guverteler);
     const ilkUyeNo = uyeNoUret(options?.filoKimlik);
+    schema.uyeNo = ilkUyeNo;
+    schema.rutbeSv = clamp(Math.round(Number(options?.rutbeSv) || schema.seviye || 1), 1, MAX_RUTBE);
+    schema.muhafizAcik = options?.muhafizAcik !== false;
+    schema.muhafizPay = muhafizPayTemizle(options?.muhafizPay);
+    schema.kurtarilanKervan = clamp(Math.round(Number(options?.kurtarilanKervan) || 0), 0, 65535);
     const ilkOzellikSlotlari = kaptanOzellikSenkronla(ilkUyeNo, schema.ad, options?.ozellikSlotlari);
     const ilkSinif = this.gemiSinifKodu(model);
     const ilkKartSistemi = this.kartSistemiDogrula(ilkSinif, schema.seviye, options?.kartSistemi);
@@ -1274,6 +1546,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
       govdeBoya: schema.govdeBoya,
       grupId: '',
       uyeNo: ilkUyeNo,
+      rutbeSv: schema.rutbeSv,
+      acikOcUyeNolar: new Set<string>(Array.isArray(options?.acikOcUyeNolar) ? options.acikOcUyeNolar.filter((x: any) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x)).slice(0, 40) : []),
+      sonOcOdulMap: new Map<string, number>(),
       filoId: '',
       filoHazir: false,
       filoDavet: null,
@@ -1301,6 +1576,20 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     if (options && (options.bordalar || options.yelkenSpec)) {
       this.ekipmanUygula(oy, options);
+    }
+
+    const benAnahtar = DenizOdasi.oyuncuAnahtar(oy);
+    const benimKervan = DenizOdasi.kervanSozlesmeleri.get(benAnahtar);
+    if (benimKervan) {
+      benimKervan.tuccarId = oy.id;
+      benimKervan.haritaId = this.haritaId;
+    }
+    for (const sz of DenizOdasi.kervanSozlesmeleri.values()) {
+      const mh = sz.muhafizlar.get(benAnahtar);
+      if (mh) {
+        mh.oyuncuId = oy.id;
+        oy.schema.refakatTuccarNo = sz.anahtar;
+      }
     }
 
     const eskiFilo = filoBul(oy.uyeNo);
@@ -1466,6 +1755,22 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     if (veri.ticaretSefer !== undefined) {
       oy.schema.ticaretSefer = clamp(Math.round(Number(veri.ticaretSefer) || 0), 0, 65535);
+    }
+    if (veri.rutbeSv !== undefined) {
+      oy.rutbeSv = clamp(Math.round(Number(veri.rutbeSv) || oy.seviye || 1), 1, MAX_RUTBE);
+      oy.schema.rutbeSv = oy.rutbeSv;
+    }
+    if (veri.muhafizAcik !== undefined) {
+      oy.schema.muhafizAcik = !!veri.muhafizAcik;
+    }
+    if (veri.muhafizPay !== undefined) {
+      oy.schema.muhafizPay = muhafizPayTemizle(veri.muhafizPay);
+    }
+    if (veri.kurtarilanKervan !== undefined) {
+      oy.schema.kurtarilanKervan = clamp(Math.round(Number(veri.kurtarilanKervan) || 0), 0, 65535);
+    }
+    if (Array.isArray(veri.acikOcUyeNolar)) {
+      oy.acikOcUyeNolar = new Set(veri.acikOcUyeNolar.filter((x: any) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x)).slice(0, 40));
     }
     if (veri.seferNo !== undefined) {
       oy.seferNo = clamp(Math.round(Number(veri.seferNo) || 0), 0, 1e9);
@@ -2494,19 +2799,79 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const kelleInci = kelleKademe * 2;
     const altinOdul = Math.round(550 * odulOran) + kelleAltin;
     const bazInci = clamp(10 + Math.floor(Math.max(0, (hOy.s.maxHp || 750) - 750) / 140) + Math.floor((hOy.korsanNami || 0) / 25), 10, 25);
-    const inciOdul = (tekrar === 0 ? bazInci : tekrar === 1 ? Math.round(bazInci * 0.5) : 0) + kelleInci;
-    const xpOdul = Math.round(180 * odulOran);
+    let inciOdul = (tekrar === 0 ? bazInci : tekrar === 1 ? Math.round(bazInci * 0.5) : 0) + kelleInci;
+    let xpOdul = Math.round(180 * odulOran);
+    let toplamAltinOdul = altinOdul;
+    let toplamSikke = kazanilanSikke;
+
+    const pvpSebep = kanDavasiSebepBelirle({
+      haritaId: this.haritaId,
+      kurbanKargoDolu: hOy.kargoDolu || 0,
+      x: hOy.s.x,
+      z: hOy.s.z
+    });
+    const kurbanAnahtar = hOy.uyeNo || hOy.id;
+    let ocAlindi = false;
+    let ocOdulVerildi = false;
+    if (hOy.uyeNo && atici.acikOcUyeNolar.has(hOy.uyeNo)) {
+      ocAlindi = true;
+      atici.acikOcUyeNolar.delete(hOy.uyeNo);
+      const sonOcTs = atici.sonOcOdulMap.get(kurbanAnahtar) || 0;
+      if (!kanunsuzOldu && (!sonOcTs || simdiMs - sonOcTs >= OC_SOGUMA_MS)) {
+        ocOdulVerildi = true;
+        atici.sonOcOdulMap.set(kurbanAnahtar, simdiMs);
+        toplamAltinOdul += OC_ODUL_ALTIN;
+        inciOdul += OC_ODUL_INCI;
+        xpOdul += OC_ODUL_XP;
+        toplamSikke += OC_ODUL_SIKKE;
+        atici.kralKatiliPuan = Math.min(65535, (atici.kralKatiliPuan || 0) + OC_ODUL_SIKKE);
+        atici.schema.kralKatiliPuan = atici.kralKatiliPuan;
+      }
+    }
+
+    const hAnahtar = DenizOdasi.oyuncuAnahtar(hOy);
+    if (DenizOdasi.kervanSozlesmeleri.has(hAnahtar)) {
+      this.kervanSozlesmeBatir(hAnahtar, {
+        katilUyeNo: atici.uyeNo || '',
+        katilAd: atici.ad,
+        katilSv: atici.seviye || 1,
+        katilRutbe: atici.rutbeSv || 1,
+        katilFilo: atici.schema.filoKisaltma || '',
+        haritaId: this.haritaId
+      });
+    }
+    if (hOy.schema.refakatTuccarNo) {
+      const aktifSz = DenizOdasi.kervanSozlesmeleri.get(hOy.schema.refakatTuccarNo);
+      const mhKayit = aktifSz?.muhafizlar.get(hAnahtar);
+      if (mhKayit) mhKayit.fedakarBatti = true;
+    }
+
     hOy.client.send('pvp_kayip', {
+      katilId: atici.id,
+      katilUyeNo: atici.uyeNo || '',
       katilAd: atici.ad,
+      katilSv: atici.seviye || 1,
+      katilRutbe: atici.rutbeSv || 1,
+      katilFilo: atici.schema.filoKisaltma || '',
+      haritaId: this.haritaId,
+      sebep: pvpSebep,
       sikkeKaybi: kurbanSikkeKaybi,
       savasGucu: kurbanGuc,
       kanunsuzTemizlendi: kurbanKanunsuzdu
     });
     atici.client.send('pvp_zafer', {
       kurbanId: hOy.id,
+      kurbanUyeNo: hOy.uyeNo || '',
       kurbanAd: hOy.ad,
+      kurbanSv: hOy.seviye || 1,
+      kurbanRutbe: hOy.rutbeSv || 1,
+      kurbanFilo: hOy.schema.filoKisaltma || '',
+      haritaId: this.haritaId,
+      sebep: pvpSebep,
+      ocAlindi,
+      ocOdulVerildi,
       odulOran,
-      altinOdul,
+      altinOdul: toplamAltinOdul,
       inciOdul,
       xpOdul,
       tekrar,
@@ -2514,14 +2879,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       kirilanSeri,
       kelleAltin,
       kelleInci,
-      kazanilanSikke,
+      kazanilanSikke: toplamSikke,
       seriSikke,
       suikastSikke,
       kralKatiliPuan: atici.kralKatiliPuan,
       kanunsuzOldu,
       kanunsuzBitisMs: atici.kanunsuzBitisMs || 0
     });
-    this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
+    this.aoiYayinla(hOy.s.x, hOy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: hOy.id, ad: hOy.ad, katilId: atici.id, katilAd: atici.ad, katilSv: atici.seviye || 1, x: r2(hOy.s.x), z: r2(hOy.s.z) }, [atici.id, hOy.id]);
     this.broadcast('pvp_duyuru', {
       katilId: atici.id,
       katilAd: atici.ad,
@@ -2530,6 +2895,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       aticiSeri: atici.pvpSeri,
       kirilanSeri,
       suikastSikke,
+      ocAlindi,
       liderId: this.state.pvpLiderId
     });
   }
@@ -4239,6 +4605,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
             const hOy = this.oyuncuSim.get(hId);
             if (!hOy || hOy.s.hp <= 0 || this.oyuncuLimanKorumadaMi(hOy)) continue;
             if (atici.grupId && atici.grupId === hOy.grupId) continue;
+            if (this.ayniRefakatDostuMu(atici, hOy)) continue;
+            if (atici.schema.refakatTuccarNo) {
+              const aktifSz = DenizOdasi.kervanSozlesmeleri.get(atici.schema.refakatTuccarNo);
+              const mhK = aktifSz?.muhafizlar.get(DenizOdasi.oyuncuAnahtar(atici));
+              if (mhK) mhK.catismaVar = true;
+            }
             if (hOy.korumaSure > 0) continue;
             // V4.4.1: Vuruş kutusu testi — ıskalayan mermi zırh kırma, Ferman veya Armada şifası tetikleyemez!
             if (!vurusKutusuTest(hOy.s, B.px, B.pz)) continue;
@@ -4711,7 +5083,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.kaptanSchemaYaz(oy.schema, oy.s);
       }
     }
-    // Çarpışma sırasında her iki taraf mevcut canına göre ~%10 (%8–%12) aralığında birbirine hasar verir (çift başına 2.2 sn bekleme)
+    // Çarpışma sırasında her iki taraf azaltılmış (-%80) hasar verir: mevcut canın %1.6–%2.4'ü, tavan %5 maxHp (çift başına 2.2 sn bekleme)
     for (let ci = 0; ci < this.tmpCarpismalar.length; ci++) {
       const c = this.tmpCarpismalar[ci];
       if (c.aTip === 'oyuncu' && c.bTip === 'oyuncu') {
@@ -4722,8 +5094,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (adimMs - (this.carpismaCd.get(anahtar) || 0) < 2200) continue;
         this.carpismaCd.set(anahtar, adimMs);
         const oncekiA = oyA.s.hp, oncekiB = oyB.s.hp;
-        const dmgAtoB = Math.max(1, Math.min(Math.round((oyB.s.maxHp || 165) * 0.25), Math.round(oncekiA * (0.08 + Math.random() * 0.04))));
-        const dmgBtoA = Math.max(1, Math.min(Math.round((oyA.s.maxHp || 165) * 0.25), Math.round(oncekiB * (0.08 + Math.random() * 0.04))));
+        const dmgAtoB = Math.max(1, Math.min(Math.round((oyB.s.maxHp || 165) * 0.05), Math.round(oncekiA * (0.016 + Math.random() * 0.008))));
+        const dmgBtoA = Math.max(1, Math.min(Math.round((oyA.s.maxHp || 165) * 0.05), Math.round(oncekiB * (0.016 + Math.random() * 0.008))));
         const battiB = hasarVer(oyB.s, dmgAtoB);
         const battiA = hasarVer(oyA.s, dmgBtoA);
         this.kanSay(oyA, oyB, oncekiB - Math.max(0, oyB.s.hp));
@@ -4752,8 +5124,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (adimMs - (this.carpismaCd.get(anahtar) || 0) < 2200) continue;
         this.carpismaCd.set(anahtar, adimMs);
         const oncekiN = n.s.hp, oncekiO = oy.s.hp;
-        const dmgOtoN = Math.max(1, Math.min(Math.round((n.tanim.maxHp || 120) * 0.25), Math.round(oncekiO * (0.08 + Math.random() * 0.04))));
-        const dmgNtoO = Math.max(1, Math.min(Math.round((oy.s.maxHp || 165) * 0.25), Math.round(oncekiN * (0.08 + Math.random() * 0.04))));
+        const dmgOtoN = Math.max(1, Math.min(Math.round((n.tanim.maxHp || 120) * 0.05), Math.round(oncekiO * (0.016 + Math.random() * 0.008))));
+        const dmgNtoO = Math.max(1, Math.min(Math.round((oy.s.maxHp || 165) * 0.05), Math.round(oncekiN * (0.016 + Math.random() * 0.008))));
         const battiN = hasarVer(n.s, dmgOtoN);
         const battiO = hasarVer(oy.s, dmgNtoO);
         // Savunmadaki gemiye ancak oyuncu yürürken bindirirse saldırı sayılır; takip sürerken ya da duran oyuncuya
@@ -4850,9 +5222,75 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
 
 
-    // 6) Uzamsal Izgara AOI 20Hz Senkronu + 2 Hz Boss Hasar Şema Flaşlama
+    // 6) Uzamsal Izgara AOI 20Hz Senkronu + 2 Hz Boss Hasar Şema Flaşlama + 1 Hz Kervan Refakat Takibi
     if (this.tickSayac % 10 === 0) this.bossHasarSchemaSenkron();
+    if (this.tickSayac % 20 === 0) this.kervanRefakatAdim();
     this.aoiSenkronla();
+  }
+
+  private kervanSozlesmeBatir(tAnahtar: string, katilBilgi: any = null) {
+    const sz = DenizOdasi.kervanSozlesmeleri.get(tAnahtar);
+    if (!sz) return;
+    DenizOdasi.kervanSozlesmeleri.delete(tAnahtar);
+    for (const m of sz.muhafizlar.values()) {
+      const bul = DenizOdasi.oyuncuBulAnahtarla(m.anahtar);
+      if (bul) {
+        bul.oy.schema.refakatTuccarNo = '';
+        const hsp = oyuncuMuhafizHesapla({
+          teminat: sz.teminat,
+          brutKar: sz.brutKar,
+          inciOdul: sz.inciOdul,
+          itibarOdul: sz.itibarOdul,
+          istenenPay: m.payYuzde
+        });
+        bul.oy.client.send('kervan_muhafiz_kayip', {
+          tuccarAd: sz.tuccarAd,
+          kefaletAltin: m.kefaletAltin,
+          itibarKaybi: hsp.batistaItibarKaybi,
+          ...(katilBilgi || {})
+        });
+      }
+    }
+  }
+
+  private kervanRefakatAdim() {
+    for (const [tAnahtar, sz] of DenizOdasi.kervanSozlesmeleri) {
+      if (sz.haritaId !== this.haritaId) continue;
+      const tBul = DenizOdasi.oyuncuBulAnahtarla(tAnahtar);
+      if (!tBul) {
+        if (Date.now() - sz.baslangicMs > 180000) DenizOdasi.kervanSozlesmeleri.delete(tAnahtar);
+        continue;
+      }
+      const tuccar = tBul.oy;
+      for (const [mAnahtar, m] of sz.muhafizlar) {
+        const mBul = DenizOdasi.oyuncuBulAnahtarla(mAnahtar);
+        if (!mBul) continue;
+        if (mBul.oy.s.hp <= 0) {
+          m.fedakarBatti = true;
+          continue;
+        }
+        m.toplamSn++;
+        if (mBul.oda.haritaId === tBul.oda.haritaId) {
+          m.ayriHaritaSn = 0;
+          const dist = Math.round(Math.hypot(mBul.oy.s.x - tuccar.s.x, mBul.oy.s.z - tuccar.s.z));
+          if (dist <= MUHAFIZ_MESAFE_M) m.yakinSn++;
+          mBul.oy.client.send('kervan_muhafiz_durum', {
+            mesafeMetin: `${dist} m · %${Math.round((m.yakinSn / Math.max(1, m.toplamSn)) * 100)} Yakın`
+          });
+        } else {
+          m.ayriHaritaSn++;
+          const kalan = Math.max(0, MUHAFIZ_HARITA_GECIS_SN - m.ayriHaritaSn);
+          mBul.oy.client.send('kervan_muhafiz_durum', {
+            mesafeMetin: `${DENIZ_ADI[tBul.oda.haritaId] || 'Diğer Deniz'} (${kalan}s)`
+          });
+          if (m.ayriHaritaSn > MUHAFIZ_HARITA_GECIS_SN) {
+            sz.muhafizlar.delete(mAnahtar);
+            mBul.oy.schema.refakatTuccarNo = '';
+            mBul.oy.client.send('kervan_muhafiz_iade', { kefaletIade: Math.round(m.kefaletAltin * 0.5) });
+          }
+        }
+      }
+    }
   }
 
   // ---- Map 2 (Donmuş Kuzey Fiyordu): Ayrı Agresif Serbest NPC Sistemi (10+2+2+2+2 = 18 NPC, liman korumasız!) ----

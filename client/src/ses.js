@@ -542,6 +542,61 @@ export function sesKur() {
       k.buffer = gorevBuf; g.gain.value = .7;
       k.connect(g); g.connect(efektGain); k.start();
     },
+    // Kontrat imzalama: görev tamamlanma kaydındaki "ZANK" mühür darbesini (1.08 sn) net arayüz kanalından vurur
+    muhurVur() {
+      if (!acik) return;
+      baslat();
+      if (ctx && gorevBuf) {
+        if (!hazir('muhurVur', .25)) return;
+        const k = ctx.createBufferSource(), g = ctx.createGain();
+        k.buffer = gorevBuf; g.gain.value = .78;
+        k.connect(g); g.connect(efektGain); k.start(0, 1.08);
+        return;
+      }
+      const a = new Audio(gorevTamamUrl);
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * .78));
+      a.addEventListener('loadedmetadata', () => {
+        try { a.currentTime = 1.08; } catch {}
+        a.play().catch(() => {});
+      }, { once: true });
+      a.load();
+    },
+    // Ticaret kontratı tamamlandı: dökme altın sikke sağanağı + sıcak liman pirinç çan/akoru (görev mühründen ayrı, kutlama tınısı)
+    kontratTamam() {
+      if (!acik) return;
+      baslat();
+      if (ctx && hazir('kontratTamam', .4)) {
+        const t = ctx.currentTime;
+        const z = zincir(.92, { yankiPay: .58 });
+        // 1) Gerçek kayıt altın sikke dökülmesi (çift katmanlı zengin kâr hissi)
+        if (satinalBuf) {
+          [0, .15].forEach((gec, i) => {
+            const k = ctx.createBufferSource(), g = ctx.createGain();
+            k.buffer = satinalBuf;
+            k.playbackRate.value = i ? 1.08 : 0.99;
+            g.gain.setValueAtTime(i ? .48 : .76, t + gec);
+            k.connect(g); g.connect(efektGain); k.start(t + gec);
+          });
+        }
+        // 2) Sıcak antik pirinç lonca zafer akoru (D4 → F#4 → A4 → D5, deniz yankılı)
+        const notalar = [293.66, 369.99, 440.0, 587.33];
+        notalar.forEach((fr, idx) => {
+          const t0 = t + .05 + idx * .075;
+          const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = idx === 0 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(fr, t0);
+          f.type = 'lowpass'; f.frequency.setValueAtTime(2200, t0);
+          f.frequency.exponentialRampToValueAtTime(780, t0 + 1.15);
+          zarf(g, t0, .016, idx === 3 ? .22 : .17, idx === 3 ? 1.35 : .95);
+          o.connect(f); f.connect(g); g.connect(z);
+          o.start(t0); o.stop(t0 + 1.45);
+        });
+        return;
+      }
+      const a = new Audio(satinalSikkeUrl);
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * .8));
+      a.play().catch(() => {});
+    },
     // Yalnız "ZANK" darbesi (görev kaydının 1.08. sn'si); s = yakınlık 0..1
     zank(s = 1) {
       if (s < .06 || !gorevBuf || !hazir('zank', .3)) return;
@@ -776,6 +831,65 @@ export function sesKur() {
         o.connect(g); g.connect(yanki || ana);
         o.start(t); o.stop(t + 2.6);
       }
+    },
+    // Ctrl+1 Rütbe Gösterisi — Gerçek kayıt demirci/tunç çan katmanı (rütbe yükseldikçe ağırlaşan yankılı mühür)
+    rutbeGoster(sv = 1, uzakMi = false) {
+      if (!acik) return;
+      if (!hazir(uzakMi ? 'rtb_uzak' : 'rtb_ben', uzakMi ? 0.35 : 0.9)) return;
+      baslat();
+      const siddet = (uzakMi ? 0.38 : 0.72) * (0.82 + Math.min(15, Math.max(1, sv)) * 0.018);
+      if (ctx && (demirciBuf || kaleCaniBuf)) {
+        const t = ctx.currentTime;
+        const z = zincir(siddet, { yankiPay: sv >= 10 ? 0.62 : 0.36 });
+        if (demirciBuf) {
+          const k = ctx.createBufferSource();
+          k.buffer = demirciBuf;
+          k.playbackRate.value = 0.92 + Math.min(15, sv) * 0.012;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.68, t);
+          k.connect(g); g.connect(z); k.start(t);
+        }
+        if (sv >= 7 && kaleCaniBuf) {
+          const c = ctx.createBufferSource();
+          c.buffer = kaleCaniBuf;
+          c.playbackRate.value = sv >= 13 ? 0.88 : 1.04;
+          const cg = ctx.createGain();
+          cg.gain.setValueAtTime(sv >= 13 ? 0.56 : 0.36, t + 0.05);
+          c.connect(cg); cg.connect(z); c.start(t + 0.05);
+        }
+        return;
+      }
+      const a = new Audio(sv >= 10 ? kaleCaniUrl : demirciYukseltUrl);
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * 0.5));
+      a.play().catch(() => {});
+    },
+    // Kan Davası Öç Alma Anı — Ağır dökme tunç çan + çelik mühür vuruşu
+    ocAlindi() {
+      if (!acik || !hazir('oc_alindi', 0.8)) return;
+      baslat();
+      if (ctx && (kaleCaniBuf || demirciBuf)) {
+        const t = ctx.currentTime;
+        const z = zincir(0.92, { yankiPay: 0.68 });
+        if (demirciBuf) {
+          const d = ctx.createBufferSource();
+          d.buffer = demirciBuf;
+          d.playbackRate.value = 0.86;
+          d.connect(z); d.start(t);
+        }
+        if (kaleCaniBuf) {
+          const c = ctx.createBufferSource();
+          c.buffer = kaleCaniBuf;
+          c.playbackRate.value = 0.82;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.74, t + 0.08);
+          c.connect(g); g.connect(z); c.start(t + 0.08);
+        }
+        return;
+      }
+      const a = new Audio(kaleCaniUrl);
+      a.playbackRate = 0.85;
+      a.volume = Math.max(0, Math.min(1, anaSeviye * efektSeviye * 0.65));
+      a.play().catch(() => {});
     }
   };
   let ruhAmbSeviye = 0, ruhDroneGain = null, ruhDroneKaynaklar = [], ruhDroneKapatTimer = 0, ruhBalinaT = 5.5, ruhKristalT = 3.0;
