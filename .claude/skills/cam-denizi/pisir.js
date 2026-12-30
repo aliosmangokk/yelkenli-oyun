@@ -102,7 +102,7 @@ const ENDULUS = [
   ['tuzla', -715, 200, 180, 2112], ['beyazkoy', 440, -40, 165, 1920], ['magara', 770, -710, 140, 1664], ['herkul', -345, 145, 155, 1856],
   // serpme: açık sudaki küçük kayalar
   ['camlik', -270, -370, 74, 1024], ['sutun', 335, -290, 46, 768], ['kumluk', -780, -290, 80, 1024], ['kule', 20, 720, 62, 896], ['zeytinlik', 330, 170, 62, 896], ['kizilkaya', -760, 690, 56, 768],
-  ['camlik2', 545, 375, 60, 768, { kaynak: 'camlik', cevir: true }], ['kizilkaya2', 420, -760, 48, 704, { kaynak: 'kizilkaya', cevir: true }], ['zeytinlik2', 690, 610, 56, 768, { kaynak: 'zeytinlik', cevir: true }], ['kizilkaya3', 800, -130, 52, 704, { kaynak: 'kizilkaya' }]
+  ['camlik2', 545, 375, 60, 768, { kaynak: 'camlik', cevir: true }], ['kizilkaya2', 420, -760, 48, 704, { kaynak: 'kizilkaya', cevir: true }], ['zeytinlik2', 720, 440, 56, 768, { kaynak: 'zeytinlik', cevir: true }], ['kizilkaya3', 800, -130, 52, 704, { kaynak: 'kizilkaya' }]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/endulus/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 // Avustralya (Kızıl Mercan Denizi). Kara maskesi kaynak/avustralya/kara_<ad>.png (DENIZ=18,76,118). Sıra: 0 liman; sutun doğal taş kemer üst katmanı
 // Ölçekler Kuzey (map2) ve Niflheim (cam) ev/gemi/ağaç oranına göre kalibre edildi (batik gemisi, liman tersanesi, kulübe ve ağaçlar gemi boyuyla birebir uyumlu)
