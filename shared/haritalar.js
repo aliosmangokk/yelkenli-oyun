@@ -371,9 +371,9 @@ export const HARITALAR = {
     adaGorsel: AVUSTRALYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -248, z: -500, h: -1.42 },
+      baslangic: { x: -272, z: -530, h: -2.03 },
       duvarlar: [],
-      guvenli: { x: -252, z: -518, r: 56 }
+      guvenli: { x: -272, z: -528, r: 58 }
     },
     kameraUzaklik: 1.25, // öteki yeni haritalarla aynı gemi-ada dengesi
     atlasKonum: { x: 86, y: 78 },
@@ -399,9 +399,9 @@ export const HARITALAR = {
     adaGorsel: MISIR_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -437, z: -529, h: -1.42 },
+      baslangic: { x: -482, z: -548, h: -2.8 },
       duvarlar: [],
-      guvenli: { x: -441, z: -547, r: 64 }
+      guvenli: { x: -482, z: -548, r: 60 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 50, y: 78 },
@@ -427,9 +427,9 @@ export const HARITALAR = {
     adaGorsel: JAPONYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: -71, z: -531, h: -1.42 },
+      baslangic: { x: -128, z: -526, h: 2.94 },
       duvarlar: [],
-      guvenli: { x: -75, z: -549, r: 60 }
+      guvenli: { x: -122, z: -524, r: 60 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 86, y: 22 },
@@ -455,9 +455,9 @@ export const HARITALAR = {
     adaGorsel: AFRIKA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 493, z: -489, h: -1.42 },
+      baslangic: { x: 530, z: -490, h: -1.5 },
       duvarlar: [],
-      guvenli: { x: 484, z: -515, r: 73 }
+      guvenli: { x: 530, z: -482, r: 62 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 32, y: 78 },
@@ -483,9 +483,9 @@ export const HARITALAR = {
     adaGorsel: SIBIRYA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 414, z: 522, h: -1.42 },
+      baslangic: { x: 500, z: 440, h: 0.05 },
       duvarlar: [],
-      guvenli: { x: 412, z: 502, r: 54 }
+      guvenli: { x: 505, z: 438, r: 60 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 68, y: 22 },
@@ -511,9 +511,9 @@ export const HARITALAR = {
     adaGorsel: KANADA_ADALAR,
     liman: {
       ada: 0,
-      baslangic: { x: 495, z: -514, h: -1.42 },
+      baslangic: { x: 512, z: -488, h: -1.11 },
       duvarlar: [],
-      guvenli: { x: 487, z: -543, r: 76 }
+      guvenli: { x: 514, z: -484, r: 64 }
     },
     kameraUzaklik: 1.25,
     atlasKonum: { x: 14, y: 22 },

@@ -72,7 +72,7 @@ export const HARITA_GOREVLERI = {
   ] },
   kanada: { aile: 'lanetli_kurkculer', gorevler: [
     seri('kanada', 1, 4, 6, 'Dolunay Sürüsü: 6 Dakikada 4 Gemi Batır', 11500, 850, 55),
-    gecit('kanada', 2, 113, -271, 'Kürk Yolu: Kapalı Köprü\'nün Altından Geç', 2500, 250, 60),
+    gecit('kanada', 2, 130, -240, 'Kürk Yolu: Kapalı Köprü\'nün Altından Geç', 2500, 250, 60),
     gorev('kanada', 3, 'filo_agir', 2, 'Doymayan Açlık: 2 Wendigo Batır', 11500, 900, 70),
     gorev('kanada', 4, 'filo_kritik', 4500, 'Gümüş Gülle: Kritik Vuruşla 4.500 Hasar Ver', 14500, 1050, 85),
     gorev('kanada', 5, 'filo_hasar', 15500, 'Lanet Bozulur: Filoya 15.500 Hasar Ver', 24000, 1900, 110)

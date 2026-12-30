@@ -26,21 +26,21 @@ const SINIR = [[400, 0xc9341c], [340, 0xec7a1c], [260, 0xf3b72c]], SINIR_ALAN = 
 
 // Soba dumanı: liman 3, balikci 2, kale 2, akca 1 — ince ve dümdüz yükselir
 const BACA = [
-  ['liman', .62, .36, .48], ['liman', .74, .42, .46], ['liman', .58, .50, .44],
-  ['balikci', .42, .42, .45], ['balikci', .62, .54, .45],
+  ['liman', .615, .28, .48], ['liman', .68, .43, .46], ['liman', .835, .38, .44],
+  ['balikci', .595, .27, .45], ['balikci', .53, .39, .45],
   ['kale', .50, .46, .52], ['kale', .34, .62, .46],
   ['akca', .43, .58, .50]
 ];
 // Çağlayan serpintisi: liman dibinde 3 öbek, kunduz ve ayna şelalesinde birer küçük öbek
 const SERPINTI = [
-  ['liman', .37, .44, 1.05], ['liman', .385, .47, 1.15], ['liman', .40, .50, .95],
+  ['liman', .46, .56, 1.05], ['liman', .49, .565, 1.15], ['liman', .52, .555, .95],
   ['kunduz', .44, .79, .62],
   ['ayna', .47, .77, .68]
 ];
 // Sabah pusu: suyun hemen üstünde 9 uzun, alçak, çok yavaş bant (kunduz, kopru, saksi, fener çevresi; saydamlık ≤ .22)
 const PUS_BANT = [
   ['kunduz', .22, .82, 130, 26], ['kunduz', .78, .24, 120, 24],
-  ['kopru', .52, .20, 115, 24], ['kopru', .54, .84, 125, 26], ['kopru', .18, .56, 110, 22],
+  ['kopru', .52, .20, 115, 24], ['kopru', .54, .84, 125, 26], ['kopru', .02, .58, 110, 22],
   ['saksi', .24, .82, 130, 25], ['saksi', .78, .74, 120, 24],
   ['fener', .20, .74, 105, 22], ['fener', .82, .30, 115, 24]
 ];

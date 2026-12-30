@@ -115,63 +115,63 @@ const LIMAN_KISILERI = {
     ]
   },
   avustralya: {
-    oran: 988 / 404, tamEkran: true, enFazla: '115vw', // Kızıl Yarık Limanı tam ekran; kişiler rıhtım, tersane, kale ve koya oturur
+    oran: 985 / 616, tamEkran: true, // Kızıl Yarık liman şehri; kişiler tersane, uzun rıhtım, vinç, çarşı ve fener kalesine oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64.5, y: 66, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 56.5, y: 69, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 35.5, y: 59, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 47, y: 50, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 83.5, y: 68, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 79, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 29, y: 64, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 62, y: 32, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 45, y: 41, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 20, y: 78, portre: 'kral_katili' }
     ]
   },
   misir: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Sütunlu Kanal Limanı tam ekran; kişiler rıhtım, sütunlu iskele, avlu ve antik köşeye oturur
+    oran: 985 / 616, tamEkran: true, // Sütunlu Kanal Limanı; kişiler kızak tersanesi, dikilitaş rıhtımı, sütunlu avlu, kemerli ambarlar ve kanal ağzına oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64.5, y: 55, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 41.5, y: 50, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 28, y: 46, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 53, y: 39, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 72, y: 36, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 57, y: 73, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 31, y: 46, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 34, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 64, y: 58, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 14, y: 50, portre: 'kral_katili' }
     ]
   },
   japonya: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Su Hisarı Limanı tam ekran; kişiler tersane, rıhtım, kasaba avlusu ve kale merdivenine oturur
+    oran: 985 / 616, tamEkran: true, // Su Hisarı Limanı; kişiler tersane, rıhtım, kırmızı köprü, depo önü ve hisar merdivenine oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 69.5, y: 74, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 34.5, y: 70, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 61, y: 50, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 52, y: 41, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 28, y: 42, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 72, y: 80, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 63, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 62, y: 45, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 56, y: 69, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 42, y: 31, portre: 'kral_katili' }
     ]
   },
   afrika: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Nehir Ağzı Limanı tam ekran; kişiler kızak tersanesi, rıhtım, dev baobab meydanı ve doğu avlusuna oturur
+    oran: 985 / 616, tamEkran: true, // Nehir Ağzı Limanı; kişiler kızak tersanesi, iskele, rıhtım, baobab meydanı ve doğu kumsalına oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 54, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 33, y: 53, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 52.5, y: 45, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 40, y: 35, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 75.5, y: 42, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 66, y: 40, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 43, y: 62, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 54, y: 33, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 46, y: 24, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 77, y: 57, portre: 'kral_katili' }
     ]
   },
   sibirya: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Buz Kapısı Limanı tam ekran; kişiler tersane kızağı, orta kütük rıhtım, gümrük avlusu ve sağ palisad gölgesine oturur
+    oran: 985 / 616, tamEkran: true, // Buz Kapısı Limanı: doğal koy; kişiler kızak tersanesi, iskele, köy yolu, büyük ambar ve batı kulübelerine oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 24.5, y: 54, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 56, y: 40, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 49, y: 27, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 42, y: 58, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 68, y: 63, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 64, y: 80, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 53.5, y: 60, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 33, y: 47, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 56, y: 44, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 27, y: 69, portre: 'kral_katili' }
     ]
   },
   kanada: {
-    oran: 996 / 404, tamEkran: true, enFazla: '115vw', // Çağlayan Limanı tam ekran; kişiler tersane kızağı, sol iskele, orta kereste rıhtımı ve üst köy yoluna oturur
+    oran: 985 / 616, tamEkran: true, // Çağlayan Limanı; kişiler kızak tersanesi, fener iskelesi, köy yolu, büyük iskele ve batı ambarına oturur
     kisiler: [
-      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 68, y: 67, portre: 'demirci' },
-      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 38, y: 69, portre: 'depocu' },
-      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 56, y: 55, portre: 'kazan' },
-      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 46, y: 50, portre: 'tuccar' },
-      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 78, y: 45, portre: 'kral_katili' }
+      { id: 'demirci', ad: 'Demirci', is: 'Top Yükseltme', x: 62, y: 53, portre: 'demirci' },
+      { id: 'depo', ad: 'Gemim', is: 'Toplar & Ekipman', x: 43, y: 72, portre: 'depocu' },
+      { id: 'kazan', ad: 'Kara Bakır Kazanı', is: 'Ganimet · Çekiliş', x: 74, y: 43, portre: 'kazan' },
+      { id: 'tuccar', ad: 'Kervanbaşı', is: 'Ticaret · Seferler', x: 79, y: 65, portre: 'tuccar' },
+      { id: 'kral_katili', ad: 'Kral Katili', is: 'Karaborsa · Aranıyor', x: 29, y: 53, portre: 'kral_katili' }
     ]
   },
   muson: {

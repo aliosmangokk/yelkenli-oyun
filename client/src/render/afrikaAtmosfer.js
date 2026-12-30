@@ -29,8 +29,8 @@ const SINIR = [
 
 // Ocak dumanı: liman 2, altin 1, boyali 1
 const BACA = [
-  ['liman', .45, .45, .50],
-  ['liman', .72, .51, .48],
+  ['liman', .50, .205, .50],
+  ['liman', .30, .47, .48],
   ['altin', .56, .59, .52],
   ['boyali', .44, .50, .52]
 ];
