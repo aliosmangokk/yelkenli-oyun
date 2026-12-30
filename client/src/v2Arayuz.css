@@ -2855,63 +2855,17 @@ html, body {
 #filo-fetih i { display: block; height: 100%; transition: width 1s linear; }
 #filo-fetih span { font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--v2-ink); }
 
-/* Üyeler: Başkan ve Yönetici kartları, kadro, sekme sayacı, bonus */
-.fp-onderler { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 26px; }
-.fp-onder {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 20px;
-  padding: 22px 24px 18px;
-  border-radius: 8px;
-  background: linear-gradient(150deg, rgba(20, 44, 58, .92), rgba(8, 20, 29, .95));
-  border: 1px solid rgba(206, 164, 92, .42);
-}
-.fp-onder.reis {
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: 38px;
-  margin-bottom: 16px;
-  padding: 28px 48px;
-  background: linear-gradient(100deg, #1f4154 0%, #0f2735 52%, #0a1a24 100%);
-  border-color: rgba(232, 198, 124, .75);
-  box-shadow: inset 0 1px 0 rgba(255, 234, 184, .22), 0 8px 24px rgba(0, 0, 0, .4);
-}
-#filo-modal .fp-onder .kose { width: 46px; height: 46px; }
-#filo-modal .fp-onder .tl { top: 5px; left: 5px; }
-#filo-modal .fp-onder .tr { top: 5px; right: 5px; }
-#filo-modal .fp-onder .bl { bottom: 5px; left: 5px; }
-#filo-modal .fp-onder .br { bottom: 5px; right: 5px; }
-.fp-onder-rutbe { width: 78px; height: 78px; }
-.fp-onder.reis .fp-onder-rutbe { width: 118px; height: 118px; }
-.fp-onder-rutbe svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .55)); }
-.fp-onder h3 { margin: 9px 0 5px; font: 700 20px/1.1 var(--serif); letter-spacing: .4px; color: #fff2d2; }
-.fp-onder.reis h3 { font-size: 32px; letter-spacing: 1px; }
-.fp-onder h3 i, .fp-uye b i { margin-left: 10px; vertical-align: middle; }
-.fp-unvan { font: 600 14px/1.2 -apple-system, sans-serif; color: var(--v2-gold); }
-.fp-onder.reis .fp-unvan { font-size: 17px; }
-.fp-onder-deger { display: flex; gap: 34px; margin: 0; }
-.fp-onder-deger dt { font: 500 12.5px/1 -apple-system, sans-serif; color: var(--v2-ink-dim); }
-.fp-onder-deger dd { display: flex; align-items: center; gap: 10px; min-height: 26px; margin: 7px 0 0; font: 700 14px/1 -apple-system, sans-serif; color: var(--v2-ink); }
-.fp-onder-deger div:first-child dd { font: 700 24px/1 var(--serif); color: #fff2d2; }
-.fp-onder.reis .fp-onder-deger div:first-child dd { font-size: 32px; }
-.fp-onder.subay .fp-onder-deger, .fp-onder.subay .fp-onder-yan { grid-column: 1 / -1; }
-.fp-onder-yan { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
-.fp-onder.reis .fp-onder-yan { flex-direction: column; justify-content: center; align-items: flex-end; min-width: 130px; }
+/* Üyeler: tek liste, sekme sayacı, bonus */
+.fp-uye b i { margin-left: 10px; vertical-align: middle; }
 #filo-modal .fp-durum { font-size: 13px; }
-@media (max-width: 900px) {
-  .fp-onderler { grid-auto-flow: row; }
-  .fp-onder.reis { grid-template-columns: auto minmax(0, 1fr); padding: 20px; }
-  .fp-onder.reis .fp-onder-deger, .fp-onder.reis .fp-onder-yan { grid-column: 1 / -1; align-items: flex-start; }
-}
-.kkl-tablo.fp-uyeler td { padding: 11px 18px; vertical-align: middle; }
+.kkl-tablo.fp-uyeler td { padding: 8px 18px; vertical-align: middle; }
 .kkl-tablo.fp-uyeler th { padding: 12px 18px; font-size: 13px; }
 .fp-uyeler .orta { text-align: center; }
 .fp-uyeler .sag { text-align: right; }
-.fp-uyeler tr.kapali td > :not(.fp-rutbe), .fp-onder.kapali .fp-onder-rutbe { opacity: .62; }
-.fp-uyeler .fp-rutbe, .fp-onder .fp-rutbe { min-width: 74px; padding: 5px 8px; text-align: center; font-size: 11.5px; }
+.fp-uyeler tr.kapali td > :not(.fp-rutbe) { opacity: .62; }
+.fp-uyeler .fp-rutbe { min-width: 74px; padding: 5px 8px; text-align: center; font-size: 11.5px; }
 .fp-uye { display: inline-flex; align-items: center; gap: 13px; }
-.fp-uye svg { flex: none; width: 46px; height: 46px; }
+.fp-uye svg { flex: none; width: 40px; height: 40px; }
 .fp-uye b { display: block; font: 700 16px/1.1 var(--serif); color: #fff2d2; }
 .fp-uye small { display: block; margin-top: 5px; font: 600 12px/1 -apple-system, sans-serif; color: var(--v2-gold); }
 .fp-uye-sv { font: 700 20px/1 var(--serif); color: var(--v2-ink); }

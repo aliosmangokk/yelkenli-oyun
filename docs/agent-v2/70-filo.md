@@ -43,7 +43,7 @@
 ## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)
 - **1 Başkan + 3 Yönetici**, toplam 20 üye. Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
 - **Komutlar:** Yardım'ı her üye ister, **Toplan'ı yalnız Başkan** verir (`filoIsaretEngeli`; sunucu da denetler).
-- **Üyeler ilk sayfadır:** Başkan ve Yönetici kartları, altında kadro (konum, rütbe madalyonu, seviye, katkı, deniz). Aynı denizdeki üyeye "Grup Daveti Gönder" düğmesi çıkar. Üyeye gurur ve aidiyet hissettirmeli.
+- **Üyeler ilk sayfadır:** herkes aynı boyda tek listede; sırayla Başkan, Yöneticiler, üyeler (konum, rütbe madalyonu, seviye, deniz). Çevrimiçi her üyenin satırında "Gruba Davet Et" düğmesi vardır; katkılar Filo Kasası sekmesindedir. Üyeye gurur ve aidiyet hissettirmeli. Büyük Başkan/Yönetici kartları denendi, kullanıcı istemedi.
 - **Düzen:** başlık ve sekmeler sabit, içerik `.fp-govde` içinde tek yönde aşağı akar; kutu içinde kutu kaydırma yok. 1920×1080'de gövde %112 büyür. Filo Kaçakçısı en sağda.
 - Sunucu her üyenin haritasını, son seviyesini ve rütbesini `filo_durum` ile yollar.
 - **Haftalık Sefer kaldırıldı** (kullanıcı isteği): Kasaya sefer ödülü de girmiyor. Yerine daha gelişmiş bir sefer tasarlanacak.

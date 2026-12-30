@@ -412,6 +412,8 @@ function varsayilanBordalar(model: any) {
   };
 }
 
+const GRUP_CAGRI_MS = 10 * 60000; // Başka denizdeki üyeye giden grup daveti bu süre geçerli
+
 export class DenizOdasi extends Room<DenizDurumu> {
   static aktifOyuncuSayisi = 0;
   static aoiTasarrufYuzde = 0;
@@ -452,6 +454,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
   }
 
+  // Filo sayfasından gönderilen grup davetleri: davet edilen üye no -> davet
+  private static grupCagrilari = new Map<string, { gonderenId: string; gonderenNo: string; kabul: boolean; bitis: number }>();
   private static *uyeBaglantilari(no: string) {
     for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) if (no && oy.uyeNo === no) yield oy;
   }
@@ -907,12 +911,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
     });
 
     // ---- Grup Daveti & Eşit Ödül Bölüşüm Sistemi ----
+    // Hedef aynı denizde oturum numarasıyla, filo sayfasından ise üye numarasıyla (her denizde) bulunur
     this.onMessage('grup_davet', (client, veri: any) => {
       const gonderen = this.oyuncuSim.get(client.sessionId);
-      const hedefId = String(veri?.hedefId || '');
-      const hedef = this.oyuncuSim.get(hedefId);
-      if (!gonderen || !hedef || hedef.id === gonderen.id) return;
-      if (gonderen.grupId && gonderen.grupId === hedef.grupId) {
+      if (!gonderen) return;
+      const uyeNo = String(veri?.uyeNo || '');
+      const hedef = !uyeNo ? this.oyuncuSim.get(String(veri?.hedefId || ''))
+        : filoBul(gonderen.uyeNo)?.uyeler.some(u => u.no === uyeNo) ? this.uyeBul(uyeNo) : undefined;
+      if (!hedef || hedef.id === gonderen.id) return;
+      if (gonderen.grupId && gonderen.grupId === hedef.grupId && this.oyuncuSim.has(hedef.id)) {
         gonderen.client.send('grup_bilgi', { mesaj: `${hedef.ad} zaten grubunda!` });
         return;
       }
@@ -921,38 +928,33 @@ export class DenizOdasi extends Room<DenizDurumu> {
         gonderen.client.send('grup_bilgi', { mesaj: 'Grup dolu! (En fazla 5 kaptan)' });
         return;
       }
-      hedef.client.send('grup_davet_geldi', { gonderenId: gonderen.id, gonderenAd: gonderen.ad });
+      const uzakta = !this.oyuncuSim.has(hedef.id);
+      if (uyeNo) DenizOdasi.grupCagrilari.set(uyeNo, { gonderenId: gonderen.id, gonderenNo: gonderen.uyeNo, kabul: false, bitis: Date.now() + GRUP_CAGRI_MS });
+      hedef.client.send('grup_davet_geldi', { gonderenId: gonderen.id, gonderenAd: gonderen.ad, harita: uzakta ? this.haritaId : '' });
       gonderen.client.send('grup_bilgi', { mesaj: `🤝 ${hedef.ad} kaptanına grup daveti gönderildi!` });
     });
 
     this.onMessage('grup_cevap', (client, veri: any) => {
       const alan = this.oyuncuSim.get(client.sessionId);
-      const gonderen = this.oyuncuSim.get(String(veri?.gonderenId || ''));
-      if (!alan || !gonderen || alan.id === gonderen.id) return;
+      if (!alan) return;
+      const gonderenId = String(veri?.gonderenId || '');
+      const kayit = DenizOdasi.grupCagrilari.get(alan.uyeNo);
+      const cagri = kayit && kayit.gonderenId === gonderenId && kayit.bitis > Date.now() ? kayit : null;
+      const gonderen = this.oyuncuSim.get(gonderenId) || (cagri ? this.uyeBul(cagri.gonderenNo) : undefined);
+      if (!gonderen || alan.id === gonderen.id) {
+        if (veri?.kabul) alan.client.send('grup_bilgi', { mesaj: 'Grup davetinin süresi doldu.' });
+        return;
+      }
       if (!veri?.kabul) {
+        if (cagri) DenizOdasi.grupCagrilari.delete(alan.uyeNo);
         gonderen.client.send('grup_bilgi', { mesaj: `${alan.ad} grup davetini reddetti.` });
         return;
       }
-      if (alan.grupId) this.gruptanCikar(alan);
-      let gid = gonderen.grupId;
-      if (!gid || !this.gruplar.has(gid)) {
-        gid = 'grp_' + (this.grupSeq++);
-        this.gruplar.set(gid, new Set([gonderen.id]));
-        gonderen.grupId = gid;
-        gonderen.schema.grupId = gid;
-      }
-      const uyeler = this.gruplar.get(gid)!;
-      if (uyeler.size >= 5) {
-        alan.client.send('grup_bilgi', { mesaj: 'Grup dolmuş (maksimum 5 üye).' });
-        return;
-      }
-      uyeler.add(alan.id);
-      alan.grupId = gid;
-      alan.schema.grupId = gid;
-      for (const uid of uyeler) {
-        const u = this.oyuncuSim.get(uid);
-        if (u) u.client.send('grup_bilgi', { mesaj: `🤝 ${alan.ad} gruba katıldı! (${uyeler.size} Kaptan · NPC ödülleri eşit bölünür)` });
-      }
+      if (this.oyuncuSim.has(gonderen.id)) { this.grubaKat(gonderen, alan); return; }
+      cagri!.kabul = true;
+      cagri!.bitis = Date.now() + GRUP_CAGRI_MS;
+      alan.client.send('grup_bilgi', { mesaj: `🤝 Daveti kabul ettin. ${gonderen.ad} ile aynı denize gelince grup kurulur.` });
+      gonderen.client.send('grup_bilgi', { mesaj: `🤝 ${alan.ad} daveti kabul etti. Aynı denize gelince grup kurulur.` });
     });
 
     this.onMessage('grup_ayril', (client) => {
@@ -1217,6 +1219,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         const filo = filoBul(oy.uyeNo);
         if (filo) DenizOdasi.filoYayinla(filo);
         else client.send('filo_durum', { benNo: oy.uyeNo, filo: null });
+        this.grupCagriTamamla(oy);
       }
       if (!oy.sohbetHazir) {
         oy.sohbetHazir = true;
@@ -1634,6 +1637,46 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const ayrilan = filo && filo.uyeler.find(u => u.no === oy.uyeNo);
     if (ayrilan) { ayrilan.seviye = oy.seviye; ayrilan.rutbeSv = oy.rutbeSv; }
     if (filo) DenizOdasi.filoYayinla(filo);
+  }
+
+  /** Üyenin bağlantısı; önce bu denizde, yoksa başka denizde aranır */
+  private uyeBul(no: string): OyuncuSim | undefined {
+    const hepsi = [...DenizOdasi.uyeBaglantilari(no)];
+    return hepsi.find(o => this.oyuncuSim.has(o.id)) || hepsi[0];
+  }
+
+  private grubaKat(gonderen: OyuncuSim, alan: OyuncuSim) {
+    DenizOdasi.grupCagrilari.delete(alan.uyeNo);
+    if (alan.grupId) this.gruptanCikar(alan);
+    let gid = gonderen.grupId;
+    if (!gid || !this.gruplar.has(gid)) {
+      gid = 'grp_' + (this.grupSeq++);
+      this.gruplar.set(gid, new Set([gonderen.id]));
+      gonderen.grupId = gid;
+      gonderen.schema.grupId = gid;
+    }
+    const uyeler = this.gruplar.get(gid)!;
+    if (uyeler.size >= 5) {
+      alan.client.send('grup_bilgi', { mesaj: 'Grup dolmuş (maksimum 5 üye).' });
+      return;
+    }
+    uyeler.add(alan.id);
+    alan.grupId = gid;
+    alan.schema.grupId = gid;
+    for (const uid of uyeler) {
+      const u = this.oyuncuSim.get(uid);
+      if (u) u.client.send('grup_bilgi', { mesaj: `🤝 ${alan.ad} gruba katıldı! (${uyeler.size} Kaptan · NPC ödülleri eşit bölünür)` });
+    }
+  }
+
+  /** Denize gelen kaptanın başka denizdeyken kabul edilmiş davetleri burada gruba dönüşür */
+  private grupCagriTamamla(oy: OyuncuSim) {
+    for (const [alanNo, c] of DenizOdasi.grupCagrilari) {
+      if (c.bitis <= Date.now()) { DenizOdasi.grupCagrilari.delete(alanNo); continue; }
+      if (!c.kabul || (alanNo !== oy.uyeNo && c.gonderenNo !== oy.uyeNo)) continue;
+      const alan = this.uyeBul(alanNo), gonderen = this.uyeBul(c.gonderenNo);
+      if (alan && gonderen && this.oyuncuSim.has(alan.id) && this.oyuncuSim.has(gonderen.id)) this.grubaKat(gonderen, alan);
+    }
   }
 
   private gruptanCikar(oy: OyuncuSim) {

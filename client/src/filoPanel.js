@@ -99,8 +99,7 @@ export function filoPanelKur({
   arka.id = 'filo-modal';
   arka.className = 'kkl-arka';
   const isleme = (sinif, kutu, cizgi) => `<svg class="isleme ${sinif}" viewBox="0 0 ${kutu}" aria-hidden="true">${cizgi}</svg>`;
-  const koseler = ['tl', 'tr', 'bl', 'br'].map(k => isleme(`kose ${k}`, '96 96', KOSE)).join('');
-  arka.innerHTML = `<div class="kkl-pencere fp-genis-pencere" role="dialog" aria-modal="true" aria-label="Filo">${koseler}
+  arka.innerHTML = `<div class="kkl-pencere fp-genis-pencere" role="dialog" aria-modal="true" aria-label="Filo">${['tl', 'tr', 'bl', 'br'].map(k => isleme(`kose ${k}`, '96 96', KOSE)).join('')}
     <svg class="fp-pusula" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="74" stroke-width=".6" stroke-dasharray="3 5"/><path d="M100 6L112 88L194 100L112 112L100 194L88 112L6 100L88 88Z" stroke-width="1.2"/></svg>
     <div class="fp-ic"></div></div>`;
   document.body.appendChild(arka);
@@ -505,7 +504,7 @@ export function filoPanelKur({
     setTimeout(() => inp?.focus(), 0);
   }
 
-  // ---- 1) Üyeler: Başkan ve Yöneticiler kartla önde, altında kadro ----
+  // ---- 1) Üyeler: tek liste; Başkan, Yöneticiler, sonra üyeler ----
   /** Aynı denizdeki üyenin canlı bilgisi (seviye, rütbe, grup); başka denizdeyse sunucunun son bildirdiği */
   function uyeleriAl() {
     const ag = agAl();
@@ -518,8 +517,7 @@ export function filoPanelKur({
         no: u.no, ad: u.ad, ben, konum: filoRutbeBul(filo, u.no),
         seviye: Number(v.seviye) || 1, rutbeSv: Number(v.rutbeSv) || 1,
         acik: ben || !!u.cevrimici, harita: ben ? aktifHaritaAl() : u.harita || '',
-        altin: u.bagisAltin || 0, inci: u.bagisInci || 0,
-        oyuncuId: ben ? '' : p?.id || '', grupId: p?.grupId || ''
+        grupId: p?.grupId || ''
       };
     }).sort((a, b) => SIRA[a.konum] - SIRA[b.konum] || b.acik - a.acik || b.rutbeSv - a.rutbeSv || b.seviye - a.seviye);
   }
@@ -529,51 +527,32 @@ export function filoPanelKur({
     const ag = agAl();
     const uyeler = uyeleriAl();
     const grubum = ag?.bagli ? ag.profiller.find(p => p.id === ag.id)?.grupId || '' : '';
-    const imza = JSON.stringify(['filom', filo, benNo, onay, duyuruDuzenle, grubum, uyeler, uyeler.map(u => davetGonderildiMi(`grup:${u.oyuncuId}`))]);
+    const imza = JSON.stringify(['filom', filo, benNo, onay, duyuruDuzenle, !!ag?.bagli, grubum, uyeler, uyeler.map(u => davetGonderildiMi(`grup:${u.no}`))]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = kaydirAl();
 
     const grupHucre = u => {
-      if (u.ben || !u.acik) return '';
-      if (!u.oyuncuId) return '<span class="fp-durum">Başka denizde</span>';
+      if (u.ben || !u.acik || !ag?.bagli) return '';
       if (grubum && u.grupId === grubum) return '<span class="fp-durum acik">Grubunda</span>';
-      const yollandi = davetGonderildiMi(`grup:${u.oyuncuId}`);
-      return `<button type="button" class="fp-mini-btn" data-fp="grup_davet" data-v="${esc(u.oyuncuId)}"${yollandi ? ' disabled' : ''}>${yollandi ? 'Gönderildi' : 'Grup Daveti Gönder'}</button>`;
+      const yollandi = davetGonderildiMi(`grup:${u.no}`);
+      return `<button type="button" class="fp-mini-btn" data-fp="grup_davet" data-v="${esc(u.no)}"${yollandi ? ' disabled' : ''}>${yollandi ? 'Gönderildi' : 'Gruba Davet Et'}</button>`;
     };
     const durum = u => `<span class="fp-durum${u.acik ? ' acik' : ''}">${u.acik ? `● ${esc(HARITA_AD[u.harita] || 'Denizde')}` : 'Çevrimdışı'}</span>`;
-    const katki = u => u.altin || u.inci
-      ? `${u.altin ? paraMetinHTML(u.altin, 'altin', { boyut: 14 }) : ''} ${u.inci ? paraMetinHTML(u.inci, 'inci', { boyut: 14 }) : ''}`
-      : '<span class="fp-durum">Henüz yok</span>';
-    const kart = u => `<div class="fp-onder ${u.konum}${u.acik ? '' : ' kapali'}">
-        ${u.konum === 'reis' ? koseler : ''}
-        <span class="fp-onder-rutbe">${rutbeMadalyonSvg(u.rutbeSv)}</span>
-        <div class="fp-onder-metin">
-          <span class="fp-rutbe ${u.konum}">${KONUM_AD[u.konum]}</span>
-          <h3>${esc(u.ad)}${u.ben ? '<i class="kkl-sv">Sen</i>' : ''}</h3>
-          <div class="fp-unvan">${esc(rutbeBul(u.rutbeSv).ad)}</div>
-        </div>
-        <dl class="fp-onder-deger"><div><dt>Seviye</dt><dd>${u.seviye}</dd></div><div><dt>Katkı</dt><dd>${katki(u)}</dd></div></dl>
-        <div class="fp-onder-yan">${durum(u)}${grupHucre(u)}</div>
-      </div>`;
     const satir = u => `<tr class="${u.ben ? 'benim' : ''}${u.acik ? '' : ' kapali'}">
         <td><span class="fp-rutbe ${u.konum}">${KONUM_AD[u.konum]}</span></td>
         <td><span class="fp-uye">${rutbeMadalyonSvg(u.rutbeSv)}<span><b>${esc(u.ad)}${u.ben ? '<i class="kkl-sv">Sen</i>' : ''}</b><small>${esc(rutbeBul(u.rutbeSv).ad)}</small></span></span></td>
         <td class="orta"><b class="fp-uye-sv">${u.seviye}</b></td>
-        <td>${katki(u)}</td>
         <td>${durum(u)}</td>
         <td class="sag">${grupHucre(u)}</td>
       </tr>`;
-    const yoneticiler = uyeler.filter(u => u.konum === 'subay'), kadro = uyeler.filter(u => u.konum === 'kaptan');
 
     const aktifSay = filo.aktif ?? filo.uyeler.filter(u => u.aktif).length;
     const bonus = Math.round((filoHasarCarpani(aktifSay) - 1) * 100), pvpBonus = +((filoPvpHasarCarpani(aktifSay) - 1) * 100).toFixed(1);
     pencere.innerHTML = `${filoUstBaslik()}
       ${duyuruBandHtml()}
       <div class="fp-bolum-bas"><b>${uyeler.filter(u => u.acik).length} kaptan denizde</b><span>Bugünkü hasar bonusu <em>+%${bonus}</em> · oyunculara karşı <em>+%${pvpBonus}</em></span></div>
-      ${uyeler.filter(u => u.konum === 'reis').map(kart).join('')}
-      ${yoneticiler.length ? `<div class="fp-onderler">${yoneticiler.map(kart).join('')}</div>` : ''}
-      ${kadro.length ? `<div class="kkl-tablo-sarma"><table class="kkl-tablo fp-uyeler"><thead><tr><th>Konum</th><th>Kaptan</th><th class="orta">Seviye</th><th>Katkı</th><th>Durum</th><th></th></tr></thead><tbody>${kadro.map(satir).join('')}</tbody></table></div>` : ''}
+      <div class="kkl-tablo-sarma"><table class="kkl-tablo fp-uyeler"><thead><tr><th>Konum</th><th>Kaptan</th><th class="orta">Seviye</th><th>Durum</th><th></th></tr></thead><tbody>${uyeler.map(satir).join('')}</tbody></table></div>
       ${!yoneticiMi ? `<div class="fp-alt"><span class="${onay === 'ayril' ? 'hata' : ''}">${onay === 'ayril' ? 'Geri dönmek için yeniden davet veya başvuru gerekir.' : ''}</span>
         <button type="button" class="kkl-btn" data-fp="ayril">${onay === 'ayril' ? 'Evet, Ayrıl' : 'Filodan Ayrıl'}</button></div>` : ''}`;
     duyuruFormBagla();
@@ -859,7 +838,7 @@ export function filoPanelKur({
           <div class="fp-bagislar">${BAGIS_ALTIN.map(m => dugme('altin', m)).join('')}${BAGIS_INCI.map(m => dugme('inci', m)).join('')}</div>
       </section>
       <section class="fp-bolum">
-        <div class="fp-bolum-bas"><b>Bağış Yapanlar</b><span>En çok katkı üstte</span></div>
+        <div class="fp-bolum-bas"><b>Üyelerin Katkısı</b><span>En çok katkı üstte</span></div>
         ${bagiscilar.length ? bagiscilar.map((u, i) => `<div class="fp-satir"><span class="fp-satir-ad"><i class="fp-sira">${i + 1}</i><b>${esc(u.ad)}</b></span><span class="fp-satir-aks">${u.bagisAltin ? paraMetinHTML(u.bagisAltin, 'altin', { boyut: 15 }) : ''} ${u.bagisInci ? paraMetinHTML(u.bagisInci, 'inci', { boyut: 15 }) : ''}</span></div>`).join('') : '<p class="fp-bos">Henüz bağış yok.</p>'}
       </section>`;
     kaydirVer(kaydir);
@@ -1039,7 +1018,7 @@ export function filoPanelKur({
       }
     }
     if (fp === 'grup_davet') {
-      if (ag?.bagli && ag.grupDavetYolla(v) !== false) gonderilenDavetler.set(`grup:${v}`, Date.now() + 15000);
+      if (ag?.bagli && ag.grupUyeDavetYolla(v) !== false) gonderilenDavetler.set(`grup:${v}`, Date.now() + 15000);
       ciz();
       return;
     }

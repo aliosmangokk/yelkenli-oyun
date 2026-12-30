@@ -466,6 +466,7 @@ export function agKur({
     dirilYolla: () => gonder('diril', {}),
     bogulmusTestYolla: () => gonder('bogulmus_test', {}),
     grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
+    grupUyeDavetYolla: uyeNo => gonder('grup_davet', { uyeNo }),
     grupCevapYolla: (gonderenId, kabul) => gonder('grup_cevap', { gonderenId, kabul: !!kabul }),
     grupAyrilYolla: () => gonder('grup_ayril', {}),
     filoKurYolla: veri => gonder('filo_kur', veri),

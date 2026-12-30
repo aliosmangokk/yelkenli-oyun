@@ -84,6 +84,7 @@ import { gorevSirasiKur } from './gorevSirasi.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
 import { filoGirisBilgisi, filoPanelKur } from './filoPanel.js';
 import { filoAdaIstemciKur } from './filoAda.js';
+import { DENIZ_ADI } from '../../shared/ticaret.js';
 import { FILO_ADA_AD, FILO_ADA_HARITA, SAVUNMA_DONUS_SN, adaAcikMi, adaDostMu, filoLimanindaMi, savunmaGemisiTanimi, tersaneBilgi } from '../../shared/filoAda.js';
 import { sohbetKur } from './sohbet.js';
 import { yeminSecimModalKur, kaptanProfilKur } from './kaptanProfil.js';
@@ -1580,7 +1581,7 @@ function grupDavetKutuCiz() {
   const d = bekleyenDavet;
   grupDavetKutuEl.innerHTML = `<div class="grup-kart davet">
     <div class="grup-baslik"><span>🤝 Grup Daveti Geldi</span></div>
-    <div class="grup-alt-not"><b>${d.gonderenAd}</b> seni grubuna davet ediyor. Kabul edersen NPC ödülleri eşit bölünür!</div>
+    <div class="grup-alt-not"><b>${d.gonderenAd}</b> seni grubuna davet ediyor${d.deniz ? ` (${d.deniz})` : ''}. ${d.deniz ? 'Kabul edersen aynı denize gelince grup kurulur; ' : 'Kabul edersen '}NPC ödülleri eşit bölünür!</div>
     <div class="grup-btn-satir">
       <button class="grup-btn" id="btn-grup-kabul">✓ Kabul Et</button>
       <button class="grup-btn red" id="btn-grup-red">✕ Reddet</button>
@@ -2512,7 +2513,7 @@ const agOlaylar = {
     ekonomiUiGuncelle(); tersane?.ciz();
   },
   grupDavetGeldi(m) {
-    bekleyenDavet = { gonderenId: m.gonderenId, gonderenAd: m.gonderenAd || 'Kaptan' };
+    bekleyenDavet = { gonderenId: m.gonderenId, gonderenAd: m.gonderenAd || 'Kaptan', deniz: DENIZ_ADI[m.harita] || '' };
     ses.isaret();
     grupDavetKutuCiz();
   },
