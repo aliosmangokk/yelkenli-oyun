@@ -94,6 +94,10 @@ export function agKur({
   filoIsaretGeldi,
   filoAdaGeldi,
   filoBagisOkGeldi,
+  ihaleDurumGeldi,
+  ihaleTeklifSonucGeldi,
+  ihaleGecildinGeldi,
+  ihaleOdulGeldi,
   sohbetGeldi,
   sohbetGecmisGeldi,
   sohbetCevrimiciGeldi,
@@ -355,6 +359,10 @@ export function agKur({
       r.onMessage('filo_isaret_geldi', m => { if (gecerliMi()) filoIsaretGeldi?.(m); });
       r.onMessage('filo_ada', m => { if (gecerliMi()) filoAdaGeldi?.(m); });
       r.onMessage('filo_bagis_ok', m => { if (gecerliMi()) filoBagisOkGeldi?.(m); });
+      r.onMessage('ihale_durum', m => { if (gecerliMi()) ihaleDurumGeldi?.(m); });
+      r.onMessage('ihale_teklif_sonuc', m => { if (gecerliMi()) ihaleTeklifSonucGeldi?.(m); });
+      r.onMessage('ihale_gecildin', m => { if (gecerliMi()) ihaleGecildinGeldi?.(m); });
+      r.onMessage('ihale_odul', m => { if (gecerliMi()) ihaleOdulGeldi?.(m); });
       r.onMessage('sohbet', m => { if (gecerliMi()) sohbetGeldi?.(m); });
       r.onMessage('sohbet_gecmis', m => { if (gecerliMi()) sohbetGecmisGeldi?.(m); });
       r.onMessage('sohbet_cevrimici', m => { if (gecerliMi()) sohbetCevrimiciGeldi?.(m); });
@@ -489,6 +497,8 @@ export function agKur({
     geriBildirimYolla: metin => gonder('geri_bildirim', { metin }),
     rutbeGosterYolla: rutbeSv => gonder('rutbe_goster', { rutbeSv }),
     filoAdaHaracYolla: (filoId, miktar, haritaId) => gonder('filo_ada_harac', { filoId, miktar, haritaId }),
+    ihaleIsteYolla: () => gonder('ihale_iste', {}),
+    ihaleTeklifYolla: (urunId, tutar) => gonder('ihale_teklif', { urunId, tutar }),
     kervanMuhafizDavetYolla: veri => gonder('kervan_muhafiz_davet', veri),
     kervanMuhafizDavetIptalYolla: hedefId => gonder('kervan_muhafiz_davet_iptal', { hedefId }),
     kervanMuhafizCevapYolla: (tuccarId, kabul) => gonder('kervan_muhafiz_cevap', { tuccarId, kabul: !!kabul }),

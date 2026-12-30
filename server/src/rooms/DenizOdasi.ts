@@ -51,6 +51,7 @@ import {
   DENIZ_ADI, muhafizPayTemizle, oyuncuMuhafizHesapla
 } from '../../../shared/ticaret.js';
 import { filoAda, filoAdaKaydet } from '../filoAda.js';
+import { ihaleBekleyenOdulleriAl, ihaleIstemciPaketi, ihaleSaatKontrol, ihaleTeklifIsle } from '../ihale.js';
 import {
   FILO_ADA_AD, FILO_ADA_HARITA, SAVUNMA_DONUS_SN, SAVUNMA_TAKIP, ADA_UYARI_SN, adaAcikMi, adaAdim, adaBagis, adaDostMu, adaInsaatBitir, insaSureMetni, adaKuleDustu, adaKuleGelistir,
   adaFetihAdim, adaSaldiriAltinda, adaSavunmaCagir, adaVuruldu, filoLimanindaMi, savunmaGemisiTanimi
@@ -259,6 +260,7 @@ interface OyuncuSim {
   acikOcUyeNolar: Set<string>;
   sonOcOdulMap: Map<string, number>;
   sonAdaHaracMs?: number;
+  sonIhaleTeklifMs?: number;
   filoId: string;
   filoHazir: boolean;
   filoDavet: { filoId: string; gonderenNo: string; bitis: number } | null;
@@ -566,6 +568,35 @@ export class DenizOdasi extends Room<DenizDurumu> {
     DenizOdasi.sonAdaPaket = imza;
     filoAdaKaydet();
     for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) if (oy.filoHazir) oy.client.send('filo_ada', { ...paket, simdi: Date.now(), duyuru });
+  }
+  // ---- Seafight Kapalı Teklif İhale: durum server/src/ihale.ts'te tektir ----
+  private static sonIhaleAdimMs = 0;
+  private static ihaleYayinlaHerkese(simdi = Date.now()) {
+    for (const oda of DenizOdasi.aktifOdalar) {
+      for (const oy of oda.oyuncuSim.values()) {
+        if (!oy.filoHazir) continue;
+        oy.client.send('ihale_durum', ihaleIstemciPaketi(oy.uyeNo, simdi));
+      }
+    }
+  }
+  private static ihaleOdulleriTeslimEt(uyeNo: string) {
+    if (!uyeNo) return;
+    let hedefClient: any = null;
+    for (const h of DenizOdasi.uyeBaglantilari(uyeNo)) {
+      if (h.filoHazir) { hedefClient = h.client; break; }
+    }
+    if (!hedefClient) return;
+    const oduller = ihaleBekleyenOdulleriAl(uyeNo);
+    if (!oduller.length) return;
+    hedefClient.send('ihale_odul', { oduller });
+  }
+  private static ihaleSnAdim(simdi: number) {
+    if (simdi - DenizOdasi.sonIhaleAdimMs < 950) return;
+    DenizOdasi.sonIhaleAdimMs = simdi;
+    const r = ihaleSaatKontrol(simdi);
+    if (!r.sonuclandi) return;
+    for (const uyeNo of r.kazananUyeler) DenizOdasi.ihaleOdulleriTeslimEt(uyeNo);
+    DenizOdasi.ihaleYayinlaHerkese(simdi);
   }
   private adaEsitle() {
     for (const n of this.npcSim) {
@@ -1213,13 +1244,15 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('aoi_hazir', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       if (!oy) return;
-      if (!oy.filoHazir) { // İstemci dinleyicilerini kurdu: ilk filo durumu şimdi gider
+      if (!oy.filoHazir) { // İstemci dinleyicilerini kurdu: ilk filo & ihale durumu şimdi gider
         oy.filoHazir = true;
         client.send('filo_ada', { ...DenizOdasi.adaPaketi(), simdi: Date.now() });
         const filo = filoBul(oy.uyeNo);
         if (filo) DenizOdasi.filoYayinla(filo);
         else client.send('filo_durum', { benNo: oy.uyeNo, filo: null });
         this.grupCagriTamamla(oy);
+        client.send('ihale_durum', ihaleIstemciPaketi(oy.uyeNo, Date.now()));
+        DenizOdasi.ihaleOdulleriTeslimEt(oy.uyeNo);
       }
       if (!oy.sohbetHazir) {
         oy.sohbetHazir = true;
@@ -1259,6 +1292,51 @@ export class DenizOdasi extends Room<DenizDurumu> {
       oy.sonAdaHaracMs = simdi;
       filoHazineEkle(f, miktar);
       DenizOdasi.filoYayinla(f);
+    });
+
+    this.onMessage('ihale_iste', (client) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      client.send('ihale_durum', ihaleIstemciPaketi(oy.uyeNo, Date.now()));
+      DenizOdasi.ihaleOdulleriTeslimEt(oy.uyeNo);
+    });
+
+    this.onMessage('ihale_teklif', (client, veri: any) => {
+      const oy = this.oyuncuSim.get(client.sessionId);
+      if (!oy) return;
+      const simdi = Date.now();
+      if (simdi - (oy.sonIhaleTeklifMs || 0) < 350) {
+        client.send('ihale_teklif_sonuc', { ok: false, urunId: String(veri?.urunId || ''), hata: 'Çok hızlı teklif veriyorsun.' });
+        return;
+      }
+      oy.sonIhaleTeklifMs = simdi;
+      const r: any = ihaleTeklifIsle({
+        uyeNo: oy.uyeNo,
+        ad: oy.ad || oy.schema.ad || 'Kaptan',
+        urunId: String(veri?.urunId || ''),
+        tutar: veri?.tutar,
+        simdiMs: simdi
+      });
+      if (!r.ok) {
+        client.send('ihale_teklif_sonuc', { ok: false, urunId: String(veri?.urunId || ''), hata: r.hata || 'Teklif verilemedi.' });
+        return;
+      }
+      client.send('ihale_teklif_sonuc', {
+        ok: true,
+        oneGecti: !!r.oneGecti,
+        urunId: r.urun.id,
+        ad: r.urun.ad,
+        tutar: r.tutar,
+        harac: r.harac
+      });
+      if (r.eskiLiderUyeNo) {
+        for (const h of DenizOdasi.uyeBaglantilari(r.eskiLiderUyeNo)) {
+          if (h.filoHazir) {
+            h.client.send('ihale_gecildin', { urunId: r.urun.id, ad: r.urun.ad, yeniLiderAd: r.yeniLiderAd });
+          }
+        }
+      }
+      DenizOdasi.ihaleYayinlaHerkese(simdi);
     });
 
     this.onMessage('kervan_muhafiz_davet', (client, veri: any) => {
@@ -4491,6 +4569,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     // 1.5) Saniyede 1 kez: Süresi dolan Kanunsuz damgalarını temizle + Map 1/2/Ruh harita olayları
     if (this.tickSayac % 20 === 0) {
       const simdiSnMs = Date.now();
+      DenizOdasi.ihaleSnAdim(simdiSnMs);
       for (const oy of this.oyuncuSim.values()) {
         if (oy.schema.kanunsuz && !this.kanunsuzAktifMi(oy, simdiSnMs)) {
           oy.kanunsuzBitisMs = 0;

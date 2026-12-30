@@ -3,7 +3,7 @@ import { HARITALAR, gecerliHaritaId } from '../../shared/haritalar.js';
 import { haritaAcilisVarsayilan, haritaAcilisTemizle, haritaHaklari, haritaHakkiKullan, haritaGirisKontrol, haritaYolu, hakGorevSayisi } from '../../shared/ilerleme.js';
 import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
-import { aktifIhaleSlotlariAl, ihaleHaracDagit } from '../../shared/faz2Ekonomi.js';
+import { IHALE_URUNLERI, ihaleSaatBilgi, ihaleTeklifTutarTemizle, ihaleHaracPayi } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle, adaGorevHaraciHesapla } from '../../shared/haritaCanlilik.js';
 import { ticaretVarsayilan, ticaretVeriTemizle, muhafizPayTemizle, DENIZ_ADI } from '../../shared/ticaret.js';
@@ -1061,7 +1061,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
   };
 }
 
-export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, limandaMi = () => true}) {
+export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti, guverteDegisti, zipkinDegisti, govdeDegisti, vitrinAc, sansCekilisAc, ekonomiGuncelle, gemiPortreleri = {}, gemiCanliCiz = null, onAcildi = null, onItemAlindi = null, limandaMi = () => true}) {
   const modal = document.getElementById('tersane-panel');
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
@@ -1069,6 +1069,228 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
   const bakiyeEl = document.getElementById('ter-bakiye');
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
   let acik = false, sekme = 'gemiler', seciliGemiId = null, seciliGuverteIdx = null, seciliTopSv = 3, seciliItemId = 'demir', itemCarpan = 1;
+  let ihaleAltSekme = 'ihale';
+  let sunucuIhale = null;
+  let sunucuSaatFarkMs = 0;
+  const ihaleTaslak = {};
+  const ihaleBekleyen = new Set();
+
+  const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ihaleSureYaz = sn => {
+    const s = Math.max(0, Math.floor(sn));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const ihaleGorselAl = u => {
+    if (u.id === 'buyuk_firkateyn') return { src: gemiPortreleri['elit_gemi_v2'] || '/kaptan-kart/gemi/elit-temiz.webp', gemi: true };
+    if (u.id === 'inci_top') return { src: inciTopGorselAl(1), gemi: false };
+    if (u.id === 'inci_guverte') return { src: guverteInciImg, gemi: false };
+    if (u.id === 'kar_gullesi') return { src: karGulleImg, gemi: false };
+    if (u.id === 'kara_barut') return { src: barutImg, gemi: false };
+    return { src: barutImg, gemi: false };
+  };
+  function ihaleVeriAl() {
+    const v = profil.veri;
+    if (!v.ihaleVeri || typeof v.ihaleVeri !== 'object') v.ihaleVeri = { gecmis: [], kazanilan: 0, filoHaracHavuz: 0 };
+    if (!Array.isArray(v.ihaleVeri.gecmis)) v.ihaleVeri.gecmis = [];
+    if (!Array.isArray(v.ihaleVeri.alinanOduller)) v.ihaleVeri.alinanOduller = [];
+    if (!v.ihaleVeri.yerelSlotlar || typeof v.ihaleVeri.yerelSlotlar !== 'object') v.ihaleVeri.yerelSlotlar = {};
+    return v.ihaleVeri;
+  }
+  function ihaleOdulTeslimEt(odul) {
+    if (!odul?.kod) return;
+    const v = profil.veri;
+    const iv = ihaleVeriAl();
+    if (odul.odulId && iv.alinanOduller.includes(odul.odulId)) return;
+    if (odul.odulId) {
+      iv.alinanOduller.push(odul.odulId);
+      if (iv.alinanOduller.length > 40) iv.alinanOduller.splice(0, iv.alinanOduller.length - 40);
+    }
+    let odulAd = odul.ad || 'İhale Ödülü';
+    if (odul.kod === 'buyuk_firkateyn') {
+      const r = profil.gemiHediyeAc?.('elit_gemi_v2');
+      if (r?.zaten) {
+        profil.inciEkle(8000);
+        odulAd = '8.000 İnci (Büyük Fırkateyn zaten mevcut)';
+      } else {
+        odulAd = 'Büyük Fırkateyn ★';
+      }
+    } else if (odul.kod === 'inci_top') {
+      env.esyaEkle(topOlustur(3), true);
+      odulAd = '1× İnci Top';
+    } else if (odul.kod === 'inci_guverte') {
+      const bosIdx = (v.guverteler || []).findIndex(g => g < 2);
+      if (bosIdx >= 0) {
+        v.guverteler[bosIdx] = 2;
+        v.guverteCanlar[bosIdx] = GUVERTE_DAYANIKLILIK[2] || 60;
+        guverteDegisti?.(v.guverteler);
+        odulAd = `${bosIdx + 1}. Yuva İnci Güverte`;
+      } else {
+        profil.inciEkle(120);
+        odulAd = '120 İnci (8/8 İnci Güverte dolu)';
+      }
+    } else if (odul.kod === 'kar_gullesi_10000' || odul.kod === 'kar_gullesi_250') {
+      v.cephane.kar = (v.cephane.kar || 0) + 10000;
+      odulAd = '10.000× Kar Güllesi';
+    } else if (odul.kod === 'kara_barut_1000') {
+      v.cephane.barut = (v.cephane.barut || 0) + 1000;
+      odulAd = '1.000× Kara Barut';
+    }
+    iv.kazanilan = (iv.kazanilan || 0) + 1;
+    profil.kaydet();
+    sesSat?.();
+    ekonomiGuncelle?.();
+    bildir(`🏆 İhale Kazanıldı: ${odulAd}!`, '#72ffb8', 5500);
+    if (acik) ciz();
+    if (env?.acik) env.ciz?.();
+  }
+  function yerelIhaleSaatKontrol() {
+    if (ag?.bagli) return false;
+    const iv = ihaleVeriAl();
+    const { saatAnahtar } = ihaleSaatBilgi();
+    if (!iv.yerelSaatAnahtar) {
+      iv.yerelSaatAnahtar = saatAnahtar;
+      return false;
+    }
+    if (iv.yerelSaatAnahtar === saatAnahtar) return false;
+    const bitenAnahtar = iv.yerelSaatAnahtar;
+    const slotlar = iv.yerelSlotlar || {};
+    const v = profil.veri;
+    for (const u of IHALE_URUNLERI) {
+      const s = slotlar[u.id];
+      if (s && s.benimTeklif > 0) {
+        iv.gecmis.unshift({
+          zamanMs: Date.now(),
+          urunId: u.id,
+          ad: u.ad,
+          kazananAd: v.ad || 'Kaptan',
+          kazandim: true,
+          benimTutar: s.benimTeklif
+        });
+        ihaleOdulTeslimEt({
+          odulId: `yerel_${bitenAnahtar}_${u.id}`,
+          kod: u.kod,
+          ad: u.ad,
+          tutar: s.benimTeklif
+        });
+      }
+    }
+    if (iv.gecmis.length > 25) iv.gecmis.length = 25;
+    iv.yerelSlotlar = {};
+    iv.yerelSaatAnahtar = saatAnahtar;
+    profil.kaydet();
+    return true;
+  }
+  function ihaleOdakKoruyarakCiz() {
+    if (!acik || sekme !== 'ihale') return;
+    const akt = document.activeElement;
+    const odakId = akt?.dataset?.ihGirdi || '';
+    const sBas = odakId ? akt.selectionStart : null;
+    const sBit = odakId ? akt.selectionEnd : null;
+    ciz();
+    if (odakId) {
+      const yeniInp = icerik?.querySelector(`[data-ih-girdi="${odakId}"]`);
+      if (yeniInp && !yeniInp.disabled) {
+        yeniInp.focus();
+        if (typeof sBas === 'number' && typeof sBit === 'number') {
+          try { yeniInp.setSelectionRange(sBas, sBit); } catch {}
+        }
+      }
+    }
+  }
+  function ihaleTeklifGonder(urunId, hamTutar) {
+    const v = profil.veri;
+    const u = IHALE_URUNLERI.find(x => x.id === urunId);
+    if (!u) return;
+    const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
+    if (u.gemiId && sahipSet.has(u.gemiId)) {
+      bildir(`Zaten ${u.ad} gemisine sahipsin.`, '#72ffb8');
+      return;
+    }
+    const tutar = ihaleTeklifTutarTemizle(hamTutar);
+    if (tutar <= 0) {
+      bildir('Bir Altın miktarı yaz.', '#ff7866');
+      return;
+    }
+    if ((v.altin || 0) < tutar) {
+      bildir(`Yeterli Altın yok! Kasanda ${Math.floor(v.altin || 0).toLocaleString('tr-TR')} Altın var.`, '#ff7866');
+      return;
+    }
+    if (ag?.bagli) {
+      if (ihaleBekleyen.has(urunId)) return;
+      ihaleBekleyen.add(urunId);
+      ag.ihaleTeklifYolla?.(urunId, tutar);
+      setTimeout(() => {
+        if (ihaleBekleyen.delete(urunId) && acik && sekme === 'ihale') ihaleOdakKoruyarakCiz();
+      }, 5000);
+      ihaleOdakKoruyarakCiz();
+      return;
+    }
+    // Çevrimdışı yerel mod
+    yerelIhaleSaatKontrol();
+    const iv = ihaleVeriAl();
+    const s = iv.yerelSlotlar[urunId] || { benimTeklif: 0 };
+    if (s.benimTeklif > 0) {
+      bildir('Zaten en yüksek teklif sende.', '#72ffb8');
+      return;
+    }
+    profil.altinEkle(-tutar);
+    iv.filoHaracHavuz = (iv.filoHaracHavuz || 0) + ihaleHaracPayi(tutar);
+    iv.yerelSlotlar[urunId] = { benimTeklif: tutar };
+    ihaleTaslak[urunId] = '';
+    profil.kaydet();
+    sesSat?.();
+    ekonomiGuncelle?.();
+    bildir(`🔨 ${u.ad} için ${tutar.toLocaleString('tr-TR')} Altın teklif verildi — en yüksek teklif sende!`, '#72ffb8');
+    ciz();
+  }
+  function ihaleDurumGeldi(m) {
+    if (!m) return;
+    sunucuIhale = m;
+    if (typeof m.simdiMs === 'number') sunucuSaatFarkMs = m.simdiMs - Date.now();
+    const iv = ihaleVeriAl();
+    if (typeof m.filoHaracHavuz === 'number') iv.filoHaracHavuz = Math.max(0, Math.round(m.filoHaracHavuz));
+    if (acik && sekme === 'ihale') ihaleOdakKoruyarakCiz();
+  }
+  function ihaleTeklifSonucGeldi(r) {
+    if (!r) return;
+    if (r.urunId) ihaleBekleyen.delete(r.urunId);
+    if (!r.ok) {
+      bildir(r.hata || 'Teklif verilemedi.', '#ff7866');
+      if (acik && sekme === 'ihale') ihaleOdakKoruyarakCiz();
+      return;
+    }
+    const tutar = ihaleTeklifTutarTemizle(r.tutar);
+    if (tutar > 0) profil.altinEkle(-tutar);
+    if (r.urunId) ihaleTaslak[r.urunId] = '';
+    profil.kaydet();
+    sesSat?.();
+    ekonomiGuncelle?.();
+    if (r.oneGecti) {
+      bildir(`🔨 ${r.ad} için ${tutar.toLocaleString('tr-TR')} Altın teklif verildi — en yüksek teklif sende!`, '#72ffb8');
+    } else {
+      bildir(`❌ ${tutar.toLocaleString('tr-TR')} Altın mevcut en yüksek teklifi geçemedi — teklifin yandı!`, '#ff8470');
+    }
+    if (acik && sekme === 'ihale') ihaleOdakKoruyarakCiz();
+  }
+  function ihaleGecildinGeldi(m) {
+    if (!m) return;
+    bildir(`🔥 GEÇİLDİN! ${m.yeniLiderAd || 'Bir kaptan'}, "${m.ad || 'İhale'}" ihalesinde öne geçti.`, '#ff8470', 4800);
+  }
+  function ihaleOdulGeldi(m) {
+    const liste = Array.isArray(m?.oduller) ? m.oduller : [];
+    for (const odul of liste) ihaleOdulTeslimEt(odul);
+  }
+  // Canlı 1 sn geri sayım (DOM'u yeniden çizmeden sadece sayacı günceller; input odağı asla bozulmaz)
+  setInterval(() => {
+    if (!ag?.bagli && yerelIhaleSaatKontrol() && acik && sekme === 'ihale') ciz();
+    if (!acik || sekme !== 'ihale') return;
+    const { kalanSn } = ihaleSaatBilgi(Date.now() + (ag?.bagli ? sunucuSaatFarkMs : 0));
+    const timerTxt = icerik?.querySelector('#ih-timer-txt');
+    const timerKutu = icerik?.querySelector('#ih-timer');
+    if (timerTxt) timerTxt.textContent = ihaleSureYaz(kalanSn);
+    if (timerKutu) timerKutu.classList.toggle('son-saniye', kalanSn <= 15);
+  }, 1000);
+  if (ag?.bagli) ag.ihaleIsteYolla?.();
 
   // Satın alma denizde ve limanda her yerden açıktır
   function limanAlimKontrol() { return true; }
@@ -1096,7 +1318,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
       });
     };
 
-    const v3SplitMi = ['gemiler', 'guverte', 'toplar', 'ikmal'].includes(sekme);
+    const v3SplitMi = ['gemiler', 'guverte', 'toplar', 'ikmal', 'ihale'].includes(sekme);
     icerik.classList.toggle('ter-v3-split', v3SplitMi);
 
     if (sekme === 'gemiler') {
@@ -1603,116 +1825,190 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
         sesSat?.(); ekonomiGuncelle?.(); ciz();
       }));
     } else if (sekme === 'ihale') {
-      const slot = aktifIhaleSlotlariAl();
-      if (!v.ihaleVeri || typeof v.ihaleVeri !== 'object') v.ihaleVeri = { gecmis: [], kazanilan: 0, teklifler: {}, filoHaracHavuz: 0 };
-      if (!v.ihaleVeri.teklifler) v.ihaleVeri.teklifler = {};
-      const teklifler = v.ihaleVeri.teklifler;
-      const filoHaracHavuz = Math.round(Number(v.ihaleVeri.filoHaracHavuz) || 0);
+      yerelIhaleSaatKontrol();
+      const iv = ihaleVeriAl();
+      const cevrimici = !!(ag?.bagli && sunucuIhale);
+      const { kalanSn } = ihaleSaatBilgi(Date.now() + (cevrimici ? sunucuSaatFarkMs : 0));
+      const filoHaracHavuz = Math.round(Number(cevrimici ? sunucuIhale.filoHaracHavuz : iv.filoHaracHavuz) || 0);
+      const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));
+      const sunucuMap = new Map((cevrimici && Array.isArray(sunucuIhale.urunler) ? sunucuIhale.urunler : []).map(x => [x.id, x]));
+      const gecmis = cevrimici ? (sunucuIhale.gecmis || []) : (iv.gecmis || []);
 
-      const ihaleOdulVer = kod => {
-        if (kod === 'kar_gullesi_250') {
-          v.cephane.kar = (v.cephane.kar || 0) + 250;
-          return '+250 Kar Güllesi';
-        }
-        if (kod === 'inci_top') {
-          env.esyaEkle(topOlustur(3), true);
-          return '1× İnci Top (Sv.1)';
-        }
-        if (kod === 'run_anahtari') {
-          if (v.kartSistemi) v.kartSistemi.kazanAnahtar = (v.kartSistemi.kazanAnahtar || 0) + 1;
-          return '1× Rün Anahtarı';
-        }
-        if (kod === 'inci_guverte') {
-          const bosIdx = (v.guverteler || []).findIndex(g => g < 2);
-          if (bosIdx >= 0) {
-            v.guverteler[bosIdx] = 2;
-            v.guverteCanlar[bosIdx] = GUVERTE_DAYANIKLILIK[2] || 60;
-            guverteDegisti?.(v.guverteler);
-            return `${bosIdx + 1}. Yuva İnci Güverte`;
+      const satirlarHTML = IHALE_URUNLERI.map(u => {
+        const gorsel = ihaleGorselAl(u);
+        const sahip = !!(u.gemiId && sahipSet.has(u.gemiId));
+        let liderAd = '';
+        let ondeMi = false;
+        let benimTeklif = 0;
+        let gecildim = false;
+        if (cevrimici) {
+          const s = sunucuMap.get(u.id);
+          if (s) {
+            liderAd = s.liderAd || '';
+            ondeMi = !!s.ondeMi;
+            benimTeklif = Number(s.benimTeklif) || 0;
+            gecildim = !!s.gecildim;
           }
-          profil.inciEkle(120);
-          return '120 İnci (8/8 İnci Güverte dolu)';
+        } else {
+          const s = iv.yerelSlotlar?.[u.id];
+          if (s && s.benimTeklif > 0) {
+            liderAd = v.ad || 'Kaptan';
+            ondeMi = true;
+            benimTeklif = s.benimTeklif;
+          }
         }
-        return 'İhale Ödülü';
-      };
+        const bekliyor = ihaleBekleyen.has(u.id);
+        const kapali = ondeMi || sahip || bekliyor;
+        const yazili = ihaleTaslak[u.id] || '';
+        const sayi = ihaleTeklifTutarTemizle(yazili);
+        const yetersiz = !kapali && sayi > (v.altin || 0);
 
-      const kartlar = slot.urunler.map(u => {
-        const kayit = teklifler[u.id] || { benimTeklif: 0, rakipTeklif: u.tabanFiyat, sonuclandi: false };
-        const mevcutEnYuksek = Math.max(u.tabanFiyat, kayit.benimTeklif || 0, kayit.rakipTeklif || 0);
-        const siradakiTeklif = kayit.benimTeklif > 0 ? mevcutEnYuksek + u.minArtis : u.tabanFiyat;
-        const farkOdeme = Math.max(0, siradakiTeklif - (kayit.benimTeklif || 0));
-        const yetiyor = u.acik && !kayit.sonuclandi && v.altin >= farkOdeme;
-        const ondeMi = kayit.benimTeklif >= mevcutEnYuksek && kayit.benimTeklif > 0;
-        const haracOnizleme = ihaleHaracDagit(siradakiTeklif, kayit.rakipTeklif || 0, 2);
-        return `<div class="ter-satir${u.tur === 'gunluk22' ? ' inci-kart' : ''}" style="opacity:${u.acik ? '1' : '.72'}">
-          <div class="ter-ikon kare-esya kalite-${u.tur === 'gunluk22' ? 4 : 3}" style="display:flex;align-items:center;justify-content:center;font-size:22px">${u.kod === 'inci_guverte' ? '🛡' : u.kod === 'kar_gullesi_250' ? '❄️' : u.kod === 'inci_top' ? '💣' : '🔑'}</div>
-          <div class="ter-bilgi">
-            <b style="color:${u.tur === 'gunluk22' ? '#7ee4ff' : '#ffe28a'}">${u.ad} <span style="font-size:11px;opacity:.85">(${u.tur === 'gunluk22' ? 'TSİ 22:00 Günlük' : 'Saatlik'} · ⏱ ${sureBicimle(u.kalanSn)})</span></b>
-            <small>${u.aciklama}</small>
-            <small style="color:#d9c8a2">Mevcut Teklif: <b style="color:#ffe28a">${paraMetinHTML(mevcutEnYuksek, 'altin', { boyut: 13 })}</b>${kayit.benimTeklif > 0 ? ` · Senin Teklifin: <b style="color:${ondeMi ? '#72ffb8' : '#ff9468'}">${paraMetinHTML(kayit.benimTeklif, 'altin', { boyut: 13 })}</b>` : ''} · Filo Adası Pazar Haracı (%5): <b>${paraMetinHTML(haracOnizleme.toplamHarac, 'altin', { boyut: 13, isaret: '+' })}</b></small>
+        return `<div class="sf-satir${ondeMi ? ' onde' : ''}${gecildim ? ' gecildi' : ''}" style="--renk:${u.renk}">
+          <div class="sf-esya">
+            <div class="sf-ikon${gorsel.gemi ? ' gemi' : ''}"><img src="${gorsel.src}" alt="${u.ad}" draggable="false"></div>
+            <div class="sf-esya-yazi">
+              <div class="sf-esya-ad"><b>${u.ad}</b>${u.elit ? '<span class="sf-elit">★</span>' : ''}</div>
+              <div class="sf-stat">${u.stat}</div>
+            </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:6px;min-width:168px">
-            <button type="button" class="ter-btn altin" data-ihale-teklif="${u.id}" ${yetiyor ? '' : 'disabled'}>
-              ${kayit.sonuclandi ? '✓ Sonuçlandı' : !u.acik ? '🔒 22:00 Bekleniyor' : `Teklif Ver · ${paraMetinHTML(siradakiTeklif, 'altin', { boyut: 14 })}`}
+          <div class="sf-lider">
+            <div class="sf-lider-ad${ondeMi ? ' ben' : !liderAd ? ' bos' : ''}">${ondeMi ? `${escHtml(v.ad || 'Sen')} (Sen)` : liderAd ? escHtml(liderAd) : '—'}</div>
+            <div class="sf-durum-satir">
+              ${sahip ? '<span class="sf-rozet onde">✓ Sahipsin</span>'
+                : ondeMi ? `<span class="sf-rozet onde">✓ Öndesin</span><span class="sf-benim-tut">${benimTeklif.toLocaleString('tr-TR')} A</span>`
+                : gecildim ? '<span class="sf-rozet gecildi">⚠ Geçildin</span>'
+                : ''}
+            </div>
+          </div>
+          <div class="sf-girdi-satir">
+            <div class="ih-input-kutu${yetersiz ? ' hata' : ''}">
+              <input class="ih-input" type="text" inputmode="numeric" autocomplete="off" data-ih-girdi="${u.id}" value="${escHtml(yazili)}" placeholder="Altın miktarı..." ${kapali ? 'disabled' : ''}>
+              <span class="ih-input-birim">Altın</span>
+            </div>
+            <button type="button" class="ih-btn${(ondeMi || sahip) ? ' onde' : ''}" data-ih-ver="${u.id}" ${kapali ? 'disabled' : ''}>
+              ${sahip ? '✓ Sahipsin' : ondeMi ? '✓ Öndesin' : bekliyor ? '...' : 'Teklif Ver'}
             </button>
-            ${kayit.benimTeklif > 0 && !kayit.sonuclandi ? `<button type="button" class="ter-btn inci" data-ihale-bitir="${u.id}">⚡ Turu Sonuçlandır</button>` : ''}
           </div>
         </div>`;
       }).join('');
 
-      icerik.innerHTML = `
-        <div class="ter-ust-not">
-          <b>🔨 Gizli Koy Saatlik &amp; TSİ 22:00 Altın İhalesi</b> — Kazananın Altını silinir; kaybeden tekliflerin <b>%85'i iade edilir</b>, <b>%15'i kesilir</b> (<b>%10</b> kalıcı yanar · <b>%5</b> Filo Adası sahibi filolara eşit <b>Pazar Haracı</b> olarak dağıtılır).
-          <span style="display:inline-block;margin-left:8px;color:#8ef0ba">Biriken Filo Pazar Haracı: <b>${paraMetinHTML(filoHaracHavuz, 'altin', { boyut: 13 })}</b></span>
-        </div>
-        <div class="ter-liste">${kartlar}</div>`;
+      const gecmisHTML = gecmis.length === 0
+        ? `<div class="ih-bos"><b>Henüz sonuçlanan ihale yok</b>Süre dolduğunda kazananlar ve teslim edilen eşyalar burada listelenir.</div>`
+        : `<div class="sf-liste">${gecmis.map(g => {
+            const saat = g.zamanMs ? new Date(g.zamanMs).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+            return `<div class="ih-gecmis-kart${g.kazandim ? ' kazandi' : ''}">
+              <div>
+                <b style="color:${g.kazandim ? '#72dba8' : '#f5db98'}">${escHtml(g.ad)}</b>
+                <div class="ih-gecmis-alt">Kazanan: <span>${escHtml(g.kazananAd)}</span>${saat ? ` · ${saat}` : ''}</div>
+              </div>
+              <div class="ih-gecmis-sag">
+                ${g.kazandim && g.benimTutar > 0 ? `<div class="ih-gecmis-tut">${Number(g.benimTutar).toLocaleString('tr-TR')} Altın</div>` : ''}
+                <div class="ih-gecmis-durum${g.kazandim ? ' ok' : ''}">${g.kazandim ? '🏆 Teslim Edildi' : 'Tamamlandı'}</div>
+              </div>
+            </div>`;
+          }).join('')}</div>`;
 
-      icerik.querySelectorAll('[data-ihale-teklif]').forEach(btn => btn.addEventListener('click', () => {
-        if (!limanAlimKontrol()) return;
-        const uid = btn.dataset.ihaleTeklif;
-        const u = slot.urunler.find(x => x.id === uid);
-        if (!u || !u.acik) return;
-        const kayit = teklifler[uid] || { benimTeklif: 0, rakipTeklif: u.tabanFiyat, sonuclandi: false };
-        if (kayit.sonuclandi) return;
-        const enYuksek = Math.max(u.tabanFiyat, kayit.benimTeklif || 0, kayit.rakipTeklif || 0);
-        const yeniTeklif = kayit.benimTeklif > 0 ? enYuksek + u.minArtis : u.tabanFiyat;
-        const fark = Math.max(0, yeniTeklif - (kayit.benimTeklif || 0));
-        if (v.altin < fark) { bildir('Yeterli Altın yok!', '#ff7866'); return; }
-        profil.altinEkle(-fark);
-        kayit.benimTeklif = yeniTeklif;
-        teklifler[uid] = kayit;
-        profil.kaydet();
-        sesSat?.();
-        ekonomiGuncelle?.();
-        bildir(`🔨 ${u.ad} için ${yeniTeklif.toLocaleString('tr-TR')} Altın teklif verildi!`, '#ffe28a');
+      icerik.innerHTML = `
+        <div class="ih-kapsa">
+          <div class="ih-ust">
+            <div class="ih-sol-grup">
+              <div class="ih-alt-sekmeler">
+                <button type="button" class="ih-tab${ihaleAltSekme === 'ihale' ? ' aktif' : ''}" data-ih-tab="ihale">🔨 İhale</button>
+                <button type="button" class="ih-tab${ihaleAltSekme === 'gecmis' ? ' aktif' : ''}" data-ih-tab="gecmis">🏆 Sonuçlar <span class="say">${gecmis.length}</span></button>
+              </div>
+              <div class="bilgi-sar">
+                <button type="button" class="bilgi-i-btn" data-ih-pop="pop-ihale-bilgi" aria-label="İhale nasıl çalışır?" title="İhale nasıl çalışır?">i</button>
+                <div class="bilgi-pop sol" id="pop-ihale-bilgi">
+                  <div class="bilgi-pop-bas">
+                    <b>İhale Nasıl Çalışır?</b>
+                    <button type="button" class="bilgi-pop-kapat" data-ih-pop-kapat>✕</button>
+                  </div>
+                  <ul class="bilgi-madde-liste">
+                    <li><b>Kapalı Teklif:</b> Mevcut en yüksek teklif tutarı gizlidir; yalnızca öndeki kaptanın adı görünür.</li>
+                    <li><b>Serbest Miktar:</b> Kutucuğa istediğin Altın tutarını yaz ve <b>Teklif Ver</b>'e bas. Gizli tutarı geçersen öne geçersin.</li>
+                    <li><b>Seafight Kuralı:</b> <b class="uyari">Teklif verdiğin Altın geri dönmez</b> — geçilirsen veya gizli teklifi aşamazsan yanar.</li>
+                    <li><b>Otomatik Teslimat:</b> Süre bittiğinde en yüksek teklif sahibi eşyayı doğrudan hesabına alır.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="ih-sag-grup">
+              <div class="bilgi-sar">
+                <div class="harac-hap">
+                  <span>Filo Haracı</span>
+                  <b>${filoHaracHavuz.toLocaleString('tr-TR')} A</b>
+                </div>
+                <button type="button" class="bilgi-i-btn" data-ih-pop="pop-ihale-harac" aria-label="Filo Adası Haracı nedir?" title="Filo Adası Haracı nedir?">i</button>
+                <div class="bilgi-pop" id="pop-ihale-harac">
+                  <div class="bilgi-pop-bas">
+                    <b>Filo Adası Pazar Haracı (%5)</b>
+                    <button type="button" class="bilgi-pop-kapat" data-ih-pop-kapat>✕</button>
+                  </div>
+                  <ul class="bilgi-madde-liste">
+                    <li>İhalelerde harcanan Altının <b class="ok">%5'i</b> bu haraç havuzunda birikir.</li>
+                    <li><b>Kale Adası</b> tutan filolar sahip oldukları ada oranında havuzdan pay alır.</li>
+                    <li>Biriken Altın, <b>Filo → Adalar</b> ekranındaki <b>Haracı Topla</b> butonuyla alınır.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="ih-timer${kalanSn <= 15 ? ' son-saniye' : ''}" id="ih-timer">
+                <small>Kalan Süre</small>
+                <b id="ih-timer-txt">${ihaleSureYaz(kalanSn)}</b>
+              </div>
+            </div>
+          </div>
+          <div class="ih-govde">
+            ${ihaleAltSekme === 'gecmis' ? gecmisHTML : `
+              <div class="sf-tablo-bas">
+                <span>Eşya</span>
+                <span>En Yüksek Teklif Veren</span>
+                <span>Teklif Ver (Altın)</span>
+              </div>
+              <div class="sf-liste">${satirlarHTML}</div>`}
+          </div>
+        </div>`;
+
+      const popKapat = () => {
+        icerik.querySelectorAll('.bilgi-pop.acik').forEach(p => p.classList.remove('acik'));
+        icerik.querySelectorAll('.bilgi-i-btn.acik').forEach(b => b.classList.remove('acik'));
+      };
+      icerik.querySelectorAll('[data-ih-pop]').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = icerik.querySelector('#' + btn.dataset.ihPop);
+        const acikti = pop?.classList.contains('acik');
+        popKapat();
+        if (!acikti && pop) { pop.classList.add('acik'); btn.classList.add('acik'); }
+      }));
+      icerik.querySelectorAll('[data-ih-pop-kapat]').forEach(b => b.addEventListener('click', e => {
+        e.stopPropagation();
+        popKapat();
+      }));
+      icerik.querySelectorAll('.bilgi-pop').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+      icerik.querySelector('.ih-kapsa')?.addEventListener('click', popKapat);
+
+      icerik.querySelectorAll('[data-ih-tab]').forEach(b => b.addEventListener('click', () => {
+        ihaleAltSekme = b.dataset.ihTab;
         ciz();
       }));
 
-      icerik.querySelectorAll('[data-ihale-bitir]').forEach(btn => btn.addEventListener('click', () => {
-        const uid = btn.dataset.ihaleBitir;
-        const u = slot.urunler.find(x => x.id === uid);
-        const kayit = teklifler[uid];
-        if (!u || !kayit || kayit.sonuclandi || !(kayit.benimTeklif > 0)) return;
-        const kazandiMi = kayit.benimTeklif >= (kayit.rakipTeklif || u.tabanFiyat);
-        kayit.sonuclandi = true;
-        if (kazandiMi) {
-          const dagilim = ihaleHaracDagit(kayit.benimTeklif, kayit.rakipTeklif || 0, 1);
-          v.ihaleVeri.filoHaracHavuz = (v.ihaleVeri.filoHaracHavuz || 0) + dagilim.toplamHarac;
-          v.ihaleVeri.kazanilan = (v.ihaleVeri.kazanilan || 0) + 1;
-          const odulAd = ihaleOdulVer(u.kod);
-          profil.kaydet();
-          sesSat?.();
-          ekonomiGuncelle?.();
-          bildir(`🏆 İHALE KAZANILDI: ${odulAd}! (%5 Filo Pazar Haracı: +${dagilim.toplamHarac.toLocaleString('tr-TR')} Altın)`, '#72ffb8');
-        } else {
-          const dagilim = ihaleHaracDagit(kayit.rakipTeklif, kayit.benimTeklif, 1);
-          v.ihaleVeri.filoHaracHavuz = (v.ihaleVeri.filoHaracHavuz || 0) + dagilim.toplamHarac;
-          profil.altinEkle(dagilim.kayipIade);
-          profil.kaydet();
-          ekonomiGuncelle?.();
-          bildir(`🔨 İhale kaybedildi: ${dagilim.kayipIade.toLocaleString('tr-TR')} Altın (%85) iade edildi, %15 kesildi (%5 Filo Pazar Haracı).`, '#ffad5c');
-        }
-        ciz();
+      icerik.querySelectorAll('[data-ih-girdi]').forEach(inp => {
+        const uid = inp.dataset.ihGirdi;
+        inp.addEventListener('input', () => {
+          const ham = ihaleTeklifTutarTemizle(inp.value);
+          ihaleTaslak[uid] = ham ? ham.toLocaleString('tr-TR') : '';
+          inp.value = ihaleTaslak[uid];
+          inp.parentElement?.classList.toggle('hata', ham > (v.altin || 0));
+        });
+        inp.addEventListener('keydown', e => {
+          e.stopPropagation();
+          if (e.key === 'Enter') { e.preventDefault(); ihaleTeklifGonder(uid, inp.value); }
+        });
+      });
+
+      icerik.querySelectorAll('[data-ih-ver]').forEach(btn => btn.addEventListener('click', () => {
+        const uid = btn.dataset.ihVer;
+        const inp = icerik.querySelector(`[data-ih-girdi="${uid}"]`);
+        ihaleTeklifGonder(uid, inp ? inp.value : ihaleTaslak[uid]);
       }));
     } else {
       // Gülleler en üstte ve herkese açık; diğer savaş itemleri aşağıda
@@ -1896,6 +2192,7 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     const hedef = b.dataset.sekme;
     sekme = hedef;
     sekmeler.forEach(x => x.classList.toggle('aktif', x === b));
+    if (sekme === 'ihale' && ag?.bagli) ag.ihaleIsteYolla?.();
     ciz();
   }));
   kapatBtn?.addEventListener('click', () => acKapa(false));
@@ -1909,14 +2206,21 @@ export function tersaneKur({ profil, env, bildir, sesSat, gemiDegisti, guverteDe
     acik = hedefAcik;
     modal?.classList.toggle('acik', acik);
     marketUstBtn?.classList.toggle('aktif', acik);
-    if (acik) { ciz(); onAcildi?.(); }
-    else env.tooltipGizle?.();
+    if (acik) {
+      if (sekme === 'ihale' && ag?.bagli) ag.ihaleIsteYolla?.();
+      ciz();
+      onAcildi?.();
+    } else env.tooltipGizle?.();
   }
 
   return {
     get acik() { return acik; },
     acKapa,
     ciz: () => { if (acik) ciz(); },
+    ihaleDurumGeldi,
+    ihaleTeklifSonucGeldi,
+    ihaleGecildinGeldi,
+    ihaleOdulGeldi,
     pazarGuncelle() {},
     liderlikGuncelle() {},
     // Liman · Tüccar vitrini: her kategoriden öne çıkan ürün (tıklanınca Market'in o sekmesi açılır)

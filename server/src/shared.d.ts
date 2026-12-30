@@ -545,11 +545,15 @@ declare module "*shared/faz2Ekonomi.js" {
   export const IHALE_KAYIP_KESINTI: number;
   export const IHALE_YANAN_ORAN: number;
   export const IHALE_FILO_HARAC_ORAN: number;
+  export const IHALE_URUNLERI: Array<{ id: string; kod: string; ad: string; stat: string; renk: string; elit?: boolean; gemiId?: string }>;
   export function savasGucuHesapla(o?: { maxHp?: number; topAdet?: number; inciTopAdet?: number; seviye?: number }): number;
   export function pvpMoralCarpaniHesapla(o?: { saldiranGuc?: number; hedefGuc?: number; cokluSavunma?: boolean }): { carpan: number; cezaOran: number; cezaYuzde: number; kademe: number; farkYuzde: number; aktif: boolean };
   export function batisSikkeKaybi(savasGucu?: number): number;
   export function kanunsuzTetiklenirMi(o?: { haritaId?: string; saldiranGuc?: number; kurbanGuc?: number; kurbanSancakli?: boolean; kurbanIlkVurdu?: boolean }): boolean;
   export function kanunsuzOdulAltin(saldiranGuc?: number): number;
+  export function ihaleTeklifTutarTemizle(deger: any): number;
+  export function ihaleSaatBilgi(simdiMs?: number): { saatAnahtar: string; kalanSn: number };
+  export function ihaleHaracPayi(tutar?: number): number;
   export function aktifIhaleSlotlariAl(simdiMs?: number): any;
   export function ihaleHaracDagit(kazananTeklif?: number, kaybedenToplam?: number, adaSahibiFilolar?: any): {
     kazananTeklif: number;

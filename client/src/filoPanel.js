@@ -898,9 +898,26 @@ export function filoPanelKur({
           </div>`}
         </aside>
       </div>
-      <div class="fp-bolum-bas fp-ara"><b>Kale Adaları</b>${harac.toplamAltin > 0
+      <div class="fp-bolum-bas fp-ara">
+        <span class="bilgi-sar">
+          <b>Kale Adaları</b>
+          <button type="button" class="bilgi-i-btn" data-fp="harac_bilgi" aria-label="Filo Adası Haracı nedir?" title="Filo Adası Haracı nedir?">i</button>
+          <div class="bilgi-pop sol" id="fp-harac-pop">
+            <div class="bilgi-pop-bas">
+              <b>Filo Adası Pazar Haracı (%5)</b>
+              <button type="button" class="bilgi-pop-kapat" data-fp="harac_bilgi_kapat">✕</button>
+            </div>
+            <ul class="bilgi-madde-liste">
+              <li><b>İhale</b> sekmesinde harcanan tüm Altınların <b class="ok">%5'i</b> ortak haraç havuzunda birikir.</li>
+              <li>Kale Adalarını tutan filolar sahip oldukları ada oranında havuzdan pay + saatlik taban haraç kazanır.</li>
+              <li>Biriken tutar <b>Haracı Topla</b> butonuyla alınır.</li>
+            </ul>
+          </div>
+        </span>
+        ${harac.toplamAltin > 0
         ? `<button type="button" class="fp-mini-btn" data-fp="harac_al">Haracı Topla · ${paraMetinHTML(harac.toplamAltin, 'altin', { boyut: 13 })}</button>`
-        : `<span>Çemberinde ${FILO_KUSATMA_SURE_SN} saniye kalan alır</span>`}</div>
+        : `<span>Çemberinde ${FILO_KUSATMA_SURE_SN} saniye kalan alır</span>`}
+      </div>
       ${FILO_ADALARI.map(a => {
         const x = kaleler[a.id];
         return `<div class="fp-kale">
@@ -953,8 +970,24 @@ export function filoPanelKur({
   function tikla(e) {
     if (e.target === arka) { kapat(); return; }
     const b = e.target.closest('[data-fp]');
+    if (!e.target.closest('.bilgi-sar')) {
+      pencere.querySelectorAll('.bilgi-pop.acik').forEach(p => p.classList.remove('acik'));
+      pencere.querySelectorAll('.bilgi-i-btn.acik').forEach(btn => btn.classList.remove('acik'));
+    }
     if (!b || b.disabled) return;
     const { fp, v } = b.dataset, ag = agAl(), onayli = onay;
+    if (fp === 'harac_bilgi') {
+      const pop = bul('#fp-harac-pop');
+      const acikti = pop?.classList.contains('acik');
+      pop?.classList.toggle('acik', !acikti);
+      b.classList.toggle('acik', !acikti);
+      return;
+    }
+    if (fp === 'harac_bilgi_kapat') {
+      bul('#fp-harac-pop')?.classList.remove('acik');
+      pencere.querySelectorAll('.bilgi-i-btn.acik').forEach(btn => btn.classList.remove('acik'));
+      return;
+    }
     onay = '';
     if (fp === 'kapat') { kapat(); ses?.esyaSec?.('kapat'); return; }
     if (fp === 'sekme') {

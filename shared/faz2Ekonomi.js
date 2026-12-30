@@ -68,90 +68,86 @@ export function kanunsuzOdulAltin(saldiranGuc = 1000) {
   return Math.max(600, Math.min(4500, Math.round((Number(saldiranGuc) || 1000) * 0.75)));
 }
 
-// ─── Gizli Koy Saatlik & Günlük (TSİ 22:00) Altın İhalesi + %5 Filo Adası Pazar Haracı ───
-export const IHALE_KAYIP_KESINTI = 0.15;   // Kaybeden tekliflerden toplam %15 kesilir (%85 iade!)
-export const IHALE_YANAN_ORAN = 0.10;      // %10 kalıcı yanar (Altın/İnci lavabosu)
+// ─── Seafight Mantığı Kapalı Teklif İhale + %5 Filo Adası Pazar Haracı ───
+export const IHALE_KAYIP_KESINTI = 1.00;   // Klasik Seafight: verilen teklif altını geri dönmez (yanar)
+export const IHALE_YANAN_ORAN = 0.95;      // %95 kalıcı yanar (Altın lavabosu)
 export const IHALE_FILO_HARAC_ORAN = 0.05; // %5 Filo Adası sahibi filolara eşit "Pazar Haracı"!
 
-const TSI_OFSET_MS = 3 * 3600 * 1000;
+export const IHALE_URUNLERI = [
+  {
+    id: 'buyuk_firkateyn',
+    kod: 'buyuk_firkateyn',
+    gemiId: 'elit_gemi_v2',
+    elit: true,
+    ad: 'Büyük Fırkateyn',
+    stat: '2.250 Can · 35 Top · 12 Zırh · +7m Menzil',
+    renk: '#ffe278'
+  },
+  {
+    id: 'inci_top',
+    kod: 'inci_top',
+    ad: '1× İnci Top',
+    stat: '130m · %75 İsabet · 2.50 sn · %8 Zırh Delme',
+    renk: '#7ee4ff'
+  },
+  {
+    id: 'inci_guverte',
+    kod: 'inci_guverte',
+    ad: '1× İnci Güverte',
+    stat: '+4 Top · +%4 Can · +%2 Hız · %1.5 Engel',
+    renk: '#7ee4ff'
+  },
+  {
+    id: 'kar_gullesi',
+    kod: 'kar_gullesi_10000',
+    ad: '10.000× Kar Güllesi',
+    stat: '+%8 Buz Hasarı & 3.5 sn Yavaşlatma',
+    renk: '#8ceeff'
+  },
+  {
+    id: 'kara_barut',
+    kod: 'kara_barut_1000',
+    ad: '1.000× Kara Barut',
+    stat: '+%6 Salvo Hasarı',
+    renk: '#ffb866'
+  }
+];
+
+export function ihaleTeklifTutarTemizle(deger) {
+  if (typeof deger === 'number') {
+    if (!Number.isFinite(deger)) return 0;
+    return Math.max(0, Math.min(999999999, Math.floor(deger)));
+  }
+  const rakam = String(deger ?? '').replace(/[^\d]/g, '');
+  if (!rakam) return 0;
+  return Math.max(0, Math.min(999999999, parseInt(rakam, 10) || 0));
+}
+
+export function ihaleSaatBilgi(simdiMs = Date.now()) {
+  const d = new Date(simdiMs);
+  const gunAnahtar = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  const saatAnahtar = `${gunAnahtar}_${String(d.getUTCHours()).padStart(2, '0')}`;
+  const kalanSn = Math.max(1, 3600 - (d.getUTCMinutes() * 60 + d.getUTCSeconds()));
+  return { saatAnahtar, kalanSn };
+}
+
+export function ihaleHaracPayi(tutar = 0) {
+  const t = Math.max(0, Math.round(Number(tutar) || 0));
+  return Math.round(t * IHALE_FILO_HARAC_ORAN);
+}
 
 export function aktifIhaleSlotlariAl(simdiMs = Date.now()) {
-  const d = new Date(simdiMs + TSI_OFSET_MS);
-  const saat = d.getUTCHours();
-  const dk = d.getUTCMinutes();
-  const sn = d.getUTCSeconds();
-  const kalanSaatSn = Math.max(1, 3600 - (dk * 60 + sn));
-  const gunAnahtar = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-  const saatAnahtar = `${gunAnahtar}_${String(saat).padStart(2, '0')}`;
-
-  // 22:00 özel günlük penceresi (22:00–22:59 TSİ)
-  const gunlukAcik = saat === 22;
-  const gece22KalanSn = gunlukAcik
-    ? kalanSaatSn
-    : (((22 - saat + 24) % 24) * 3600 - (dk * 60 + sn));
-
+  const { saatAnahtar, kalanSn } = ihaleSaatBilgi(simdiMs);
   return {
     saatAnahtar,
-    gunAnahtar,
-    kalanSaatSn,
-    gece22KalanSn,
-    gunlukAcik,
-    urunler: [
-      {
-        id: `saat_guverte_${saatAnahtar}`,
-        tur: 'saatlik',
-        kod: 'inci_guverte',
-        ad: '1× İnci Güverte',
-        aciklama: '+4 Top Yuvası · +%4 Can · +%2 Hız · %1.5 Hasar Engel (60 Batma Dayanıklılık)',
-        para: 'altin',
-        tabanFiyat: 18000,
-        minArtis: 1000,
-        kalanSn: kalanSaatSn,
-        acik: true
-      },
-      {
-        id: `saat_kargulle_${saatAnahtar}`,
-        tur: 'saatlik',
-        kod: 'kar_gullesi_250',
-        ad: '250× Kar Güllesi',
-        aciklama: '+%8 Buz Hasarı & 3.5 sn Yavaşlatma (Altın ile İnci Mühimmatına Ulaş!)',
-        para: 'altin',
-        tabanFiyat: 7500,
-        minArtis: 500,
-        kalanSn: kalanSaatSn,
-        acik: true
-      },
-      {
-        id: `gun_incitop_${gunAnahtar}`,
-        tur: 'gunluk22',
-        kod: 'inci_top',
-        ad: '1× İnci Top (Sv.1)',
-        aciklama: 'Her akşam TSİ 22:00 Özel İhalesi · 130m · %75 İsabet · 2.50 sn · %8 Zırh Delme',
-        para: 'altin',
-        tabanFiyat: 65000,
-        minArtis: 2500,
-        kalanSn: gece22KalanSn,
-        acik: gunlukAcik
-      },
-      {
-        id: `gun_anahtar_${gunAnahtar}`,
-        tur: 'gunluk22',
-        kod: 'run_anahtari',
-        ad: '1× Kazan Anahtarı',
-        aciklama: 'Her akşam TSİ 22:00 Özel İhalesi · Kara Bakır Kazanı Özel Çekiliş Anahtarı',
-        para: 'altin',
-        tabanFiyat: 24000,
-        minArtis: 1000,
-        kalanSn: gece22KalanSn,
-        acik: gunlukAcik
-      }
-    ]
+    kalanSn,
+    kalanSaatSn: kalanSn,
+    urunler: IHALE_URUNLERI.map(u => ({ ...u, kalanSn }))
   };
 }
 
 // Teklif sonucu kesinti ve Filo Adası Pazar Haracı dağılımı hesaplayıcı
-// · Kazanan teklif: tamamı yanar; bunun %5'i Filo Adası sahibi filolara Pazar Haracı olarak ayrılır!
-// · Kaybeden teklifler: %85 iade edilir, %15 kesilir (%10 yanar + %5 Filo Adası Pazar Haracı)!
+// · Klasik Seafight: harcanan tüm teklif altınının %5'i Filo Adası sahibi filolara Pazar Haracı olarak ayrılır, %95'i yanar.
 export function ihaleHaracDagit(kazananTeklif = 0, kaybedenToplam = 0, adaSahibiFilolar = []) {
   const k = Math.max(0, Math.round(Number(kazananTeklif) || 0));
   const kay = Math.max(0, Math.round(Number(kaybedenToplam) || 0));
