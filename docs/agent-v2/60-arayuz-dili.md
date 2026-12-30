@@ -52,3 +52,4 @@
 - Gemim sekmeleri emojili; Yelken sekmesi `⛵ Yelken`.
 - **Batış ekranı (`client/src/batisEkrani.js`):** Sözün altında "Batıran: ad · ipucu" yazar. Metni `batiranYaz` (`main.js`) kurar; çevrimiçi ad ve seviye `batma` mesajındaki `katilAd` / `katilSv`'den gelir. Batınca ayrıca bildirim basılmaz (başlığı örtüyordu).
 - **Önemli bildirim:** `ganimetBildir(metin, renk, ms)` üçüncü değerle verilirse o süre ekranda kalır, sonrakiler sıraya girer (harita açma hakkı: 6,5 sn).
+- **Filo düğmeleri (`filoSayfa.css`):** `fd` sıradan, `fd ana` sayfanın asıl işi (kızıl), `fd tehlike` geri dönüşü olmayan iş (kırmızı çizgi), `fd aktif` seçili. Filo sayfasına yeni düğme bu dördünden biriyle eklenir, yeni düğme stili yazılmaz.

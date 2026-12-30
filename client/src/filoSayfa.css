@@ -32,11 +32,12 @@
 #filo-modal.kkl-arka .fp-arma { position: relative; display: grid; place-items: center; width: 134px; height: 134px; flex: none; }
 #filo-modal.kkl-arka .fp-arma .fa { width: 112px; height: 77px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .75)); }
 #filo-modal.kkl-arka .fp-arma .fc { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .7)); }
-#filo-modal.kkl-arka .fp-kimlik { position: relative; flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; }
-#filo-modal.kkl-arka .fp-kimlik > :not(.fp-sayilar) { grid-column: 1; }
+#filo-modal.kkl-arka .fp-kimlik { position: relative; flex: 1; display: grid; gap: 0 20px; grid-template: 1fr auto auto 1fr / 1fr auto; align-items: center; text-align: left; }
+#filo-modal.kkl-arka .fp-kimlik h2 { grid-area: 2 / 1; }
+#filo-modal.kkl-arka .fp-kimlik .kkl-alt-baslik { grid-area: 3 / 1; }
 #filo-modal.kkl-arka .fp-kimlik h2 { font-size: 40px; letter-spacing: 3px; }
 #filo-modal.kkl-arka .kkl-alt-baslik { margin-top: 2px; font-size: 14px; color: #e4d9c2; text-shadow: 0 1px 4px #000; }
-#filo-modal.kkl-arka .fp-sayilar { grid-area: 1 / 2 / span 2; display: flex; gap: 34px; }
+#filo-modal.kkl-arka .fp-sayilar { grid-area: 1 / 2 / -1; display: flex; gap: 34px; }
 #filo-modal.kkl-arka .fp-sayilar span { display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #d9d0bd; text-shadow: 0 1px 4px #000; }
 #filo-modal.kkl-arka .fp-sayilar span + span { padding-left: 34px; border-left: 1px solid rgba(232, 198, 124, .4); }
 #filo-modal.kkl-arka .fp-sayilar b { font: 700 30px/1 var(--serif); color: #ffe6ab; }
@@ -98,14 +99,15 @@
 
 @media (max-width: 1100px) { .fp-uye-sayfa { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) {
-  #filo-modal.kkl-arka .fp-ust { height: 128px; margin: 0 -16px; padding: 0 54px 0 20px; gap: 14px; }
+  #filo-modal.kkl-arka .fp-ust { height: auto; min-height: 128px; margin: 0 -16px; padding: 12px 54px 12px 20px; gap: 14px; }
   #filo-modal.kkl-arka .fp-arma { width: 84px; height: 84px; }
   #filo-modal.kkl-arka .fp-arma .fa { width: 70px; height: 48px; }
+  #filo-modal.kkl-arka .fp-kimlik { gap: 0; }
   #filo-modal.kkl-arka .fp-kimlik h2 { font-size: 24px; letter-spacing: 1px; }
-  #filo-modal.kkl-arka .fp-sayilar { grid-area: 3 / 1; justify-self: start; gap: 10px; margin-top: 7px; }
-  #filo-modal.kkl-arka .fp-sayilar span { flex-direction: row; gap: 4px; white-space: nowrap; font-size: 11px; }
-  #filo-modal.kkl-arka .fp-sayilar span + span { padding-left: 10px; }
-  #filo-modal.kkl-arka .fp-sayilar b { font-size: 16px; }
+  #filo-modal.kkl-arka .fp-sayilar { grid-area: 4 / 1 / auto / -1; justify-self: start; gap: 6px; margin: 7px -44px 0 0; }
+  #filo-modal.kkl-arka .fp-sayilar span { flex-direction: row; gap: 4px; white-space: nowrap; font-size: 10.5px; }
+  #filo-modal.kkl-arka .fp-sayilar span + span { padding-left: 6px; }
+  #filo-modal.kkl-arka .fp-sayilar b { font-size: 15px; }
   #filo-modal.kkl-arka .kkl-kapat { top: 14px; right: 14px; }
 }
 
