@@ -1,6 +1,7 @@
-// Filo Adası kuleleri: tek tür, dört seviye, sekiz sabit yer (Baharat Denizi · kod baharat).
+// Filo Adası kuleleri: tek tür, dört seviye, ada başına sekiz sabit yer (yerler: filoAdaYer.js).
 // Sunucu ve istemci aynı tabloyu okur; seviye görselleri client/public/atolye_haritalar/map3/kule/.
 import { HARITALAR } from './haritalar.js';
+import { FILO_ADALAR } from './filoAdaYer.js';
 
 export const KULE_MAX_SEVIYE = 4;
 export const KULE_MENZIL = 140;       // m
@@ -19,23 +20,16 @@ export const KULE_SEVIYELERI = [
 ];
 export const kuleSeviyesi = n => KULE_SEVIYELERI[Math.max(1, Math.min(KULE_MAX_SEVIYE, n || 1)) - 1];
 
-// Ada resmindeki yerler: [soldan, üstten] (resme oranla), kulenin genişliği (m; ada boyutu değişirse aynı oranda ölçeklenir) ve açılış seviyesi
-export const KULE_ADASI = { baharat: 15 };
-const KULE_YERLERI = [
-  [.3686, .0335, 18.3, 1], [.4976, .039, 16.5, 1],
-  [.7226, .1281, 18.3, 2], [.1486, .3242, 22.2, 2],
-  [.5602, .5093, 22.1, 3], [.8888, .4671, 21.8, 3],
-  [.761, .5507, 22.9, 4], [.6326, .71, 24.1, 4]
-];
 // Kamera ekseninin deniz düzlemindeki izi (client/src/render/sahne.js · KAMERA_SAG / KAMERA_YUKARI)
 const SX = -.9778024140774095, SZ = .20952908873087345, YX = -.17177950029416045, YZ = -.8016376680394156;
 const DET = SX * YZ - SZ * YX;
-export const KULE_ACILIS = KULE_YERLERI.map(y => y[3]); // sahipsiz adada kulelerin seviyesi
+export const KULE_ACILIS = [1, 1, 2, 2, 3, 3, 4, 4]; // sahipsiz adada kulelerin seviyesi
 
 // Ada resminin [soldan, üstten] noktası → dünya konumu
-export function adaNoktasi(haritaId, ix, iy) {
-  const sira = KULE_ADASI[haritaId], harita = HARITALAR[haritaId];
-  const [ax, az] = harita.adalar[sira], g = harita.adaGorsel[sira];
+export const adaNoktasi = (haritaId, ix, iy) => resimNoktasi(haritaId, FILO_ADALAR[haritaId].sira, ix, iy);
+// Haritadaki herhangi bir ada resminin [soldan, üstten] noktası zeminde nereye düşer
+export function resimNoktasi(haritaId, sira, ix, iy) {
+  const harita = HARITALAR[haritaId], [ax, az] = harita.adalar[sira], g = harita.adaGorsel[sira];
   const a = ((g.ayna ? 1 - ix : ix) - .5) * g.genislik, b = (.5 - iy) * g.genislik * g.boy / g.en;
   return { x: ax + (a * YZ - b * SZ) / DET, z: az + (b * SX - a * YX) / DET };
 }
@@ -43,9 +37,9 @@ export function adaNoktasi(haritaId, ix, iy) {
 const yerler = new Map();
 export function kuleYerleri(haritaId) {
   if (yerler.has(haritaId)) return yerler.get(haritaId);
-  const sira = KULE_ADASI[haritaId], harita = HARITALAR[haritaId], liste = [];
-  if (sira !== undefined && harita?.adalar?.[sira]) {
-    KULE_YERLERI.forEach(([ix, iy, w, seviye], i) => liste.push({ id: `kule_${i + 1}`, ...adaNoktasi(haritaId, ix, iy), ix, iy, w, seviye }));
+  const ada = Object.hasOwn(FILO_ADALAR, haritaId) && FILO_ADALAR[haritaId], liste = [];
+  if (ada && HARITALAR[haritaId]?.adalar?.[ada.sira]) {
+    ada.kuleler.forEach(([ix, iy, w], i) => liste.push({ id: `kule_${i + 1}`, ...adaNoktasi(haritaId, ix, iy), ix, iy, w, seviye: KULE_ACILIS[i] }));
   }
   yerler.set(haritaId, liste);
   return liste;

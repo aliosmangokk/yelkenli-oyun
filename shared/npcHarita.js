@@ -83,7 +83,7 @@ const FILOLAR = {
     ['orochi', 4, [[390, 280], [-740, 300]], 100, AGIR], ['umibozu', 3, [[-500, 720]], 120, SANCAK]]],
   // Avustralya · Güneyin Dişleri: Tuzlu Diş pusuda durur, çok yaklaşana birden kapanır
   avustralya: [GUNEY_AILE, [
-    ['vatoz', 1, [[90, -40], [370, 60], [-230, 60], [170, -390]], 110, { ...AKINCI, vurKac: true }],
+    ['vatoz', 1, [[90, -40], [370, 60], [-90, 150], [170, -390]], 110, { ...AKINCI, vurKac: true }],
     ['tuzludis', 2, [[-310, 470], [500, -655], [150, 340], [510, -270]], 50, { agresifGorus: 85, hizCarpani: 1.05 }],
     ['bunyip', 4, [[750, -600], [-700, 690], [740, 530]], 100, AGIR], ['terra', 3, [[340, 710]], 110, SANCAK]]]
 };

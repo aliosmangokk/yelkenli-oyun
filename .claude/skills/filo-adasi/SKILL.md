@@ -88,8 +88,26 @@ Taş, çatı ve kumaş rengi o denizin malzemesiyle yazılır.
 - Ada resmini dört kez yüklemek. Yalnız değişen yer katmandır.
 - Kodda dışarıdan gelen bina adını denetlemeden nesneye sormak: `Object.hasOwn` şart (`__proto__` sunucuyu düşürmüştü).
 
-## İkinci adadan önce bir kez yapılacak
-Bugünkü kod **tek ada** tutar. Yapılmadan ikinci ada oyuna konmaz:
-- `FILO_ADA_HARITA` tek değer; ortak kayıt (`server/filoAda.json`) haritaya göre anahtarlanmalı.
-- `KULE_YERLERI` (`shared/kule.js`), `IC_LIMAN` ve gemi çıkış noktaları (`shared/filoAda.js`), `KUTU` ve `/baharat/` resim yolu (`filoBina.js`, `filoPanel.js`, `v2Arayuz.css`), `baharatDeniz.adaKatmanlari` (`main.js`) haritaya göre okunmalı.
-- `SAVUNMA_AILE`, `SAVUNMA_YELKEN` ve `gemi` kademeleri haritaya göre olmalı.
+## Durum (2026-12-30)
+- **Oyunda:** Baharat, Unutulmuşlar (`map1`, pişirici adı `amazon`), Niflheim (`cam`), Penglai (`cin`), Endülüs, Avustralya, Mısır.
+- **Flow'da çizildi, indirilmedi:** Kuzey (`map2`, pişirici adı `kuzey`), Fırtına Kıyısı (`karayip`), Japonya, Batı Afrika, Sibirya (Sv.3 eksik), Kanada, Muson. Japonya ve Kanada'nın bir kısmı indi. Santorini PvE'dir, ada almaz.
+- **Flow'u hızlı betikle sürme:** art arda otomatik indirme ve üretim "olağan dışı etkinlik" uyarısı çıkardı. Uyarı gelince dur, aşmaya çalışma; indirmeyi kullanıcı elle yapar.
+
+## Hızlı hat (resimler indikten sonra, ada başına birkaç dakika)
+Kod çok adalıdır: yeni ada = `shared/filoAdaYer.js` içine bir satır. `$PY` numpy ve Pillow olan Python, `D` = `denetim/` (cam-denizi), `K` = `kaynak/<pişirici adı>`.
+1. Bir klasöre `s1.jpg` … `s4.jpg`; `$PY D/filoAdaOlc.py kayma s1.jpg s2.jpg s3.jpg s4.jpg`, sonra `$PY filo-adasi/fark.py <klasör>`. **Kule yerlerini say: sekiz olmalı.** Flow iki adada yedi çizdi; eksik yer, var olan yerin dört resme de yumuşak kenarla kopyalanmasıyla tamamlandı.
+2. `fark.png` ızgarasından `K/filo_bolge.json` (dört bina çokgeni) ve kule merkezleri. Bölge **Sv.1'deki binayı da** içine alsın, yoksa ilk iki seviye boş görünür.
+3. `$PY D/filoKara.py <klasör> K <denetim.jpg>` kara maskesi; çıktıya bak, gölgedeki kaya eksikse `K/filo_elle.json`.
+4. `DENIZ=r,g,b KARA=<klasör>/kara.png $PY D/filoAdaHazirla.py <klasör> K`, sonra `pisir.html?harita=<ad>&tek=filo` (yalnız bu adayı pişirir, 6 sn) ve `$PY D/filoSatir.py <ad>` (yerleşim ve çarpışma satırını ekler).
+5. `filoAdaHazirla.py <klasör> K <kirp> 4352 client/public/<ad>`: bina katmanları ve `yamalar.json`.
+6. `tarif.json` içine kuleler (zayıftan güçlüye: arka ve uzak olan önce, kanal ağzı en son), koy, çıkışlar, bekleme yeri, savunma ailesi ve panel denizi; `node filo-adasi/satir.mjs tarif.json <ad> yamalar.json` satırı yazar. Koy ve çıkışı en açık suya, panel yazılarını birbirinden uzağa kendisi çeker.
+7. `DENIZ=r,g,b KARA=K/kara_filo.png KIRP=K/filo_satir.json $PY filo-adasi/ikon.py client/public/<ad>/ yamalar.json <önizleme> $(cat K/ikon.txt)`.
+8. `node filo-adasi/dene.mjs <oyun kodu>`, sonra oyunda tek bakış.
+
+Takılınan yerler:
+- **Dar kanal:** resimde 16-20 m su, güvenlik payıyla gemiye kapanır. `pisir.js` → `FILO_GECIT` kanalın ortasını yalnız çarpışmada açar; resme dokunmaz.
+- **Bekleme yeri (`acik`)** başka adanın üstüne düşebilir; `dene.mjs` söyler, adanın öteki yanına al.
+- **NPC doğuş yeri** yeni adanın altında kalabilir (Avustralya'da `vatoz_2` taşındı): `shared/npcHarita.js`.
+- **Turkuaz hale:** haritanın `derinlik.dik` listesi varsa `filo` satırını ekle (`camDenizi.js`, 22-26).
+- **Panelin denizi** oyundan ölçülür (açık suyun rengi), Flow resminden alınmaz.
+- Test profilinde filo yoksa oyun adayı sahipsize çevirir: seviyeleri oyunda görmek için `sahip: null` bırak.

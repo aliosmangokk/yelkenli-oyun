@@ -44,3 +44,6 @@ NPC kapalıyken Rodrigo'nun NPC batırma görevleri ilerlemez.
 
 ## Eski dosyalar
 `client/public/unutulmuslar/` (209 MB) ve `shared/adaMaskeleriUnutulmuslar.js` artık bu haritada kullanılmıyor. Klasörü yalnız önizleme sayfaları okuyor; silinmesi kullanıcının sözüyle.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

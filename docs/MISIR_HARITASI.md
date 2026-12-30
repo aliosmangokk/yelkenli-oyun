@@ -55,3 +55,6 @@ Kaynak: `client/src/render/camDenizi.js` → `MISIR_HAVA`.
 - Kendi gemi filosu yok (şimdilik Santorini Beyaz Filosu kullanılıyor).
 - Görev zinciri ve boss yok.
 - `kalite.py` netlik ortalaması (28,0) rehber eşiği 36'nın altında; istenirse çöl/taş adaları için hafif yüksek-geçiş keskinleştirme uygulanıp yeniden pişirilebilir.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

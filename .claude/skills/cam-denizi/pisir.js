@@ -42,9 +42,7 @@ const BAHARAT = [
   ['sirt', -390, 360, 305, 3840], ['pazar', 70, 610, 175, 1984], ['fener', 70, -20, 92, 1536],
   ['hurmuz', 250, -520, 190, 2176], ['kemer', 560, -590, 180, 2048], ['siraf', -190, -590, 195, 2176], ['sokotra', -600, -440, 180, 2048],
   ['mangrov', 640, 110, 195, 2176], ['vaha', -690, -20, 170, 1920], ['kum', 560, 640, 170, 1920],
-  ['kayalar', 355, 300, 180, 2048], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -330, 735, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280],
-  // Filo Adası: hep sonda durur. Maske dolu (Sv.4) resimden, renk boş (Sv.1) resimden; bina seviyeleri denetim/filoAdaHazirla.py
-  ['filo', -300, -165, 425, 4352, { dolu: true }]
+  ['kayalar', 355, 300, 180, 2048], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -330, 735, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, ek, src: `/.claude/skills/cam-denizi/kaynak/baharat/ada_${ad}.webp`, konum: dunya(x, z), en, px }));
 // Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
 // renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
@@ -289,6 +287,26 @@ const ADALAR = HARITA === 'muson' ? MUSON : HARITA === 'kanada' ? KANADA : HARIT
   ...BUYUK.map(b => ({ ad: b.ad, src: `/.claude/skills/cam-denizi/kaynak/adacik_${b.ad}.webp`, konum: dunya(b.x, b.z), en: b.en })),
   ...SERPME.map(([ad, x, z, en]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/adacik_${ad}.webp`, konum: dunya(x, z), en }))
 ];
+// Filo Adası (zemin x,z): her haritada listenin hep sonunda durur. Maske dolu (Sv.4) resimden, renk boş (Sv.1) resimden;
+// bina seviyeleri denetim/filoAdaHazirla.py, kara maskesi denetim/filoKara.py. ?tek=filo yalnız bu adayı pişirir, öteki adalara
+// dokunmaz: satırı kaynak/<harita>/filo_satir.json'a yazar, denetim/filoSatir.py iki shared dosyasının sonuna koyar.
+const FILO_YER = {
+  baharat: [-300, -165], amazon: [-200, -240], kuzey: [-220, 320], cam: [-600, 420], karayip: [-400, -720], cin: [320, 140], endulus: [620, 700],
+  avustralya: [-260, 60], misir: [-260, -40], japonya: [-300, -40], afrika: [-280, 440], sibirya: [-200, -180], kanada: [-280, 320], muson: [-240, 20]
+};
+// Kanalı dar adalarda su yolunun ortası (yalnız çarpışma, 1024'lük ızgara): gemi 8 m enindedir, kıyının güvenlik payı yolu kapatmasın
+const FILO_GECIT = {
+  amazon: [[640, 477], [601, 481], [569, 509], [544, 533], [504, 561], [453, 572], [401, 585], [356, 606], [310, 645]],
+  cin: [[401, 551], [440, 543], [491, 542], [549, 551], [592, 564], [621, 585], [672, 611], [708, 638], [731, 706]],
+  endulus: [[653, 527], [601, 530], [562, 551], [517, 571], [453, 590], [414, 605], [368, 619], [310, 642], [259, 674]],
+  avustralya: [[336, 509], [388, 520], [440, 533], [501, 555], [549, 585], [608, 594], [666, 629], [711, 667]],
+  misir: [[394, 516], [446, 527], [491, 546], [525, 583], [562, 625], [582, 687]]
+};
+const TEK = new URLSearchParams(location.search).get('tek') === 'filo';
+const FILO = {
+  ad: 'filo', src: `/.claude/skills/cam-denizi/kaynak/${HARITA}/ada_filo.webp`, konum: dunya(...FILO_YER[HARITA]), en: 425, px: 4352,
+  ek: { dolu: true, ...(HARITA !== 'baharat' && { maskeli: true, gecis: [5, 40], sol: [110, 260] }), ...(FILO_GECIT[HARITA] && { gecit: FILO_GECIT[HARITA], gecitYari: 32 }) }
+};
 if (HARITA === 'cam') for (const d of ADALAR.slice(1)) d.en = Math.round(d.en * OLCEK);
 
 // Her pikselin kaynak==1 olan en yakın piksele uzaklığı (ızgara pikseli)
@@ -517,8 +535,10 @@ async function limanSahnesi(rc, a, D) {
   await yaz(`client/public/${HARITA}/liman_sahne.webp`, await blob(lc, 'image/webp', SISLI ? .9 : .92));
 }
 const sonuc = {}, ada = [], maske = [];
+if (TEK) ADALAR.length = 0;
+if (TEK || HARITA === 'baharat') ADALAR.push(FILO); // tam pişirmede öteki haritaların filo satırı denetim/filoSatir.py ile geri eklenir
 for (const [k, d] of ADALAR.entries()) {
-  const ad = SISLI || MASKELI ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
+  const ad = d === FILO || SISLI || MASKELI ? d.ad : d.src.split('/').pop().replace(/^ada(cik)?_/, '').replace(/(_yamac)?\.webp$/, '');
   const resim = async src => {
     const i = Object.assign(new Image(), { src }); await i.decode();
     if (!d.ek?.cevir) return i;
@@ -528,13 +548,14 @@ for (const [k, d] of ADALAR.entries()) {
   if (!sonuc[ad]) {
     const img = await resim(d.src);
     const ek = { ...d.ek };
-    if (HARITA === 'karayip' || MASKELI || SISLI) {
+    if (d === FILO ? ek.maskeli : HARITA === 'karayip' || MASKELI || SISLI) {
       const ki = await resim(d.src.replace('/ada_', '/kara_').replace('.webp', '.png'));
       const kc = tuval(G, G), kg = kc.getContext('2d'); kg.drawImage(ki, 0, 0, G, G);
       const kd = kg.getImageData(0, 0, G, G).data; ek.karaDizi = Uint8Array.from({ length: G * G }, (_, i) => kd[i * 4] > 127 ? 1 : 0);
       if (ek.maskeli) {
         ek.ortu = Float32Array.from({ length: G * G }, (_, i) => kd[i * 4] / 255);
-        if (HARITA === 'cin') {
+        if (SISLI && d === FILO) ek.sis = new Float32Array(G * G); // filo adası sissiz: boş sis dokusu
+        else if (HARITA === 'cin') {
         const si = await resim(d.src.replace('/ada_', '/sis_').replace('.webp', '.png'));
         kg.drawImage(si, 0, 0, G, G); const sd = kg.getImageData(0, 0, G, G).data;
         ek.sis = Float32Array.from({ length: G * G }, (_, i) => sd[i * 4] / 255);
@@ -547,7 +568,7 @@ for (const [k, d] of ADALAR.entries()) {
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)
     const D = d.px ? d.px / G : K, rc = tuval((x1 - x0) * D, (y1 - y0) * D);
     rc.getContext('2d').imageSmoothingQuality = 'high'; rc.getContext('2d').drawImage(img, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K, 0, 0, rc.width, rc.height);
-    if (HARITA === 'endulus' || HARITA === 'avustralya' || HARITA === 'misir' || HARITA === 'japonya' || HARITA === 'afrika' || HARITA === 'sibirya' || HARITA === 'kanada' || HARITA === 'muson') karaKeskin(rc, ek.ortu, x0, y0, D, ek.keskin);
+    if (HARITA === 'endulus' || HARITA === 'avustralya' || HARITA === 'misir' || HARITA === 'japonya' || HARITA === 'afrika' || HARITA === 'sibirya' || HARITA === 'kanada' || HARITA === 'muson') if (d !== FILO) karaKeskin(rc, ek.ortu, x0, y0, D, ek.keskin);
     if (SISLI) yaprakAc(rc, a, D, (a.karaKutu[2] - a.karaKutu[0]) * D / d.en);
     await yaz(`client/public/${HARITA}/${ad}.webp`, await blob(rc, 'image/webp', .92));
     if ((SISLI || MASKELI) && ad === 'liman') await limanSahnesi(rc, a, D);
@@ -602,7 +623,7 @@ for (const [k, d] of ADALAR.entries()) {
     bg: bg.map(c => c.map(v => yuvarla(v / 255, 4)))
   });
   // Çarpışma: kara ızgarası, görünen dikdörtgen üzerinde 1 bit (satır 0 = ekranda üst)
-  const kw = k === 0 ? 360 : HARITA !== 'cam' ? Math.max(200, Math.round(genislik)) : 240, kh = Math.round(kw * boyM / genislik);
+  const kw = k === 0 && !TEK ? 360 : HARITA !== 'cam' ? Math.max(200, Math.round(genislik)) : 240, kh = Math.round(kw * boyM / genislik);
   const bit = new Uint8Array(Math.ceil(kw * kh / 8));
   for (let iy = 0; iy < kh; iy++) for (let ix = 0; ix < kw; ix++) {
     let top = 0;
@@ -626,7 +647,8 @@ for (const [k, d] of ADALAR.entries()) {
   maske.push({ x: yuvarla(x, 2), z: yuvarla(z, 2), en: yuvarla(genislik, 2), boy: yuvarla(boyM, 2), ayna: true, kw, kh, b64: btoa(ikili) });
 }
 
-if (HARITA === 'baharat') {
+if (TEK) await yaz(`.claude/skills/cam-denizi/kaynak/${HARITA}/filo_satir.json`, JSON.stringify({ ada: ada[0], maske: maske[0] }));
+else if (HARITA === 'baharat') {
   // Liman ekranı görseli: köyün, kumsalın ve iskelenin olduğu alt sağ yüz (764:430)
   const liman = Object.assign(new Image(), { src: ADALAR[0].src }); await liman.decode();
   const L = liman.naturalWidth / 1024, lc = tuval(3056, 1720);

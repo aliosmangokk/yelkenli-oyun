@@ -2959,7 +2959,12 @@ html, body {
   overflow: hidden;
   background: #153e4b;
 }
-.fp-ada-harita > div { position: relative; aspect-ratio: 640 / 279; background: url("/baharat/filo_panel.webp") center / 100% 100% no-repeat; }
+.fp-ada-harita > div { position: relative; background: center / 100% 100% no-repeat; }
+.fp-ada-liste { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px; }
+.fp-ada-deniz { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 10px; text-align: left; cursor: pointer; border-radius: 5px; border: 1px solid var(--v2-brass-dim); background: rgba(8, 20, 28, .5); }
+.fp-ada-deniz b, .fp-ada-deniz small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px/1.2 -apple-system, sans-serif; color: var(--v2-ink); }
+.fp-ada-deniz small { font-weight: 500; color: var(--v2-ink-dim); }
+.fp-ada-deniz:hover, .fp-ada-deniz.aktif { border-color: var(--v2-brass-hi); background: #2b3f45; }
 .fp-ada-harita img { position: absolute; pointer-events: none; }
 .fp-ada-bina {
   position: absolute; display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 9px; transform: translate(-50%, -50%); cursor: pointer; white-space: nowrap;

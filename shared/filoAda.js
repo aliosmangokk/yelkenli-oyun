@@ -1,11 +1,13 @@
-// Filo Adası kuralları (Baharat Denizi · kod baharat): sahiplik, kuleler, dört bina, savunma gemisi, pazar kesintisi.
+// Filo Adası kuralları (her denizin adası ayrı kayıttır; yerleri filoAdaYer.js): sahiplik, kuleler, dört bina, savunma gemisi, pazar kesintisi.
 // Sunucu (server/src/filoAda.ts) ve tek oyunculu mod (client/src/filoAda.js) aynı durum nesnesi üzerinde aynı işlevleri çalıştırır.
+import { FILO_ADALAR, FILO_ADA_HARITALAR, filoAdasiVar } from './filoAdaYer.js';
+import { haritaBul } from './haritalar.js';
 import { FILO_ORAN_KILIT_MS, filoYoneticiMi } from './filo.js';
 import { keresteEmek, keresteSaatlik } from './filoEmek.js';
 import { KULE_ACILIS, KULE_ALARM_SN, KULE_MAX_SEVIYE, KULE_YENIDEN_SN, adaNoktasi } from './kule.js';
 
 export const FILO_ADA_AD = 'Filo Adası';
-export const FILO_ADA_HARITA = 'baharat'; // kayıt tek adalıktır; ikinci ada gelince kayıt haritaya göre anahtarlanmalı
+export const filoAdaAdi = haritaId => `${haritaBul(haritaId).ad} ${FILO_ADA_AD}`;
 // Kule bedeli Filo Kasasından çıkar. 1: yıkılan kuleyi yeniden kurmak, diğerleri o seviyeye geçmek
 export const KULE_BEDELLERI = [null, { altin: 15000, inci: 0 }, { altin: 25000, inci: 30 }, { altin: 45000, inci: 75 }, { altin: 80000, inci: 150 }];
 // İnşaat süresi (sn), aynı sırayla: seviye yükseldikçe uzar. Kule bu sürede eski seviyesiyle savaşmayı sürdürür
@@ -21,14 +23,13 @@ export const BINALAR = {
 };
 export const BINA_MAX_SEVIYE = 4;
 // hazir: tersanede bekleyen gemi · ayni: saldırıda aynı anda denizde olan · cikis: iki gemi arasında geçen süre (sn)
-// gemi: Baharat ailesinin kademesi (Sambuk, Gurab, Simurg, Süheyl); gövde ve boy o denizin NPC'siyle aynıdır, ayrı model yüklenmez
+// Gövde o denizin NPC ailesinden gelir (filoAdaYer.js · savunma), ayrı model yüklenmez
 export const TERSANE_SEVIYELERI = [
-  { seviye: 1, hazir: 2, ayni: 1, cikis: 120, maxHp: 3000, zirh: 5, bazHasar: 60, gemi: 1, olcek: 1.2 },
-  { seviye: 2, hazir: 3, ayni: 2, cikis: 80, maxHp: 4500, zirh: 7, bazHasar: 75, gemi: 3, olcek: 1.4 },
-  { seviye: 3, hazir: 5, ayni: 2, cikis: 45, maxHp: 6000, zirh: 9, bazHasar: 90, gemi: 5, olcek: 1.6 },
-  { seviye: 4, hazir: 6, ayni: 3, cikis: 20, maxHp: 7500, zirh: 11, bazHasar: 105, gemi: 4, olcek: 1.7 }
+  { seviye: 1, hazir: 2, ayni: 1, cikis: 120, maxHp: 3000, zirh: 5, bazHasar: 60, olcek: 1.2 },
+  { seviye: 2, hazir: 3, ayni: 2, cikis: 80, maxHp: 4500, zirh: 7, bazHasar: 75, olcek: 1.4 },
+  { seviye: 3, hazir: 5, ayni: 2, cikis: 45, maxHp: 6000, zirh: 9, bazHasar: 90, olcek: 1.6 },
+  { seviye: 4, hazir: 6, ayni: 3, cikis: 20, maxHp: 7500, zirh: 11, bazHasar: 105, olcek: 1.7 }
 ];
-export const SAVUNMA_AILE = 'altin_kervan', SAVUNMA_YELKEN = 'gurab'; // bütün savunma gemileri aynı yelkeni taşır: lacivert kumaş, altın işleme
 export const GEMI_YENILE_SN = 1200;  // tersane eksilen gemiyi bu sürede tamamlar
 export const KERESTE_SAAT_MS = 3600000;
 const KERESTE_BIRIKIM = 24;          // sunucu kapalı kaldıysa en çok bu kadar saat geriye yazılır
@@ -67,6 +68,14 @@ export function filoAdaTemizle(h) {
     sonSaldiri: tam(h?.sonSaldiri), sonGemi: tam(h?.sonGemi), fetihMs: tam(h?.fetihMs)
   };
 }
+
+// Bütün adaların kaydı: { baharat: {...}, ... }. Tek adalı eski kayıt Baharat'a taşınır
+export function adaKayitlariTemizle(h) {
+  const eski = Array.isArray(h?.kuleler) ? { baharat: h } : h;
+  return Object.fromEntries(FILO_ADA_HARITALAR.map(k => [k, filoAdaTemizle(eski?.[k])]));
+}
+// Filonun elindeki adalardan binası en gelişmiş olanın seviyesi (0: adası yok)
+export const filoBinaSeviyesi = (adalar, filoId, bina) => Math.max(0, ...Object.values(adalar).filter(d => adaDostMu(d, filoId)).map(d => d.binalar[bina].seviye));
 
 export const tersaneBilgi = d => TERSANE_SEVIYELERI[d.binalar.tersane.seviye - 1];
 export const adaDostMu = (d, filoId) => !!filoId && d.sahip?.id === filoId;
@@ -256,12 +265,21 @@ export function adaGemiYenile(d, simdi, denizde) {
   return true;
 }
 // Adanın iç limanı: buraya giren kaptan Filo sayfasını açabilir, kuleler yıkıkken adayı doldurur
-export const IC_LIMAN = { ...adaNoktasi(FILO_ADA_HARITA, .64, .53), r: 46 };
-export const filoLimanindaMi = (haritaId, x, z) => haritaId === FILO_ADA_HARITA && Math.hypot(x - IC_LIMAN.x, z - IC_LIMAN.z) < IC_LIMAN.r;
+const icLimanlar = {};
+export function icLiman(haritaId) {
+  const [ix, iy, r] = FILO_ADALAR[haritaId].icLiman;
+  return icLimanlar[haritaId] ||= { ...adaNoktasi(haritaId, ix, iy), r };
+}
+export function filoLimanindaMi(haritaId, x, z) {
+  if (!filoAdasiVar(haritaId)) return false;
+  const l = icLiman(haritaId);
+  return Math.hypot(x - l.x, z - l.z) < l.r;
+}
+export const adaAcigi = haritaId => adaNoktasi(haritaId, ...FILO_ADALAR[haritaId].acik);
 
 // Tersanenin önünden, koyun içinden çıkar; ada açığında dolanır, yalnız adaya saldıranla savaşır
-export function savunmaGemisiTanimi(d, sira, id) {
-  const t = tersaneBilgi(d), koy = adaNoktasi(FILO_ADA_HARITA, ...[[.62, .505], [.65, .555], [.667, .6]][sira % 3]), acik = adaNoktasi(FILO_ADA_HARITA, .76, 1.1);
+export function savunmaGemisiTanimi(haritaId, d, sira, id) {
+  const t = tersaneBilgi(d), koy = adaNoktasi(haritaId, ...FILO_ADALAR[haritaId].cikis[sira % 3]), acik = adaAcigi(haritaId);
   return {
     id, ad: 'Filo Savunma Gemisi', tip: 'savunma', sv: 6, kademe: t.seviye, maxHp: t.maxHp, zirh: t.zirh, bazHasar: t.bazHasar, olcek: t.olcek,
     altin: 0, xp: 0, inci: 0, aileId: '', serbestGez: true, savunmaModu: true, agresifGorus: 200, takipGorus: SAVUNMA_TAKIP, hizCarpani: 1.1,

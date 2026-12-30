@@ -50,10 +50,10 @@ import {
   MUHAFIZ_MAX_TOPLAM, MUHAFIZ_MESAFE_M, MUHAFIZ_MIN_KATILIM_ORAN, MUHAFIZ_HARITA_GECIS_SN,
   DENIZ_ADI, muhafizPayTemizle, oyuncuMuhafizHesapla
 } from '../../../shared/ticaret.js';
-import { filoAda, filoAdaKaydet } from '../filoAda.js';
+import { filoAdalar, filoAdaKaydet } from '../filoAda.js';
 import { ihaleBekleyenOdulleriAl, ihaleIstemciPaketi, ihaleSaatKontrol, ihaleTeklifIsle } from '../ihale.js';
 import {
-  FILO_ADA_AD, FILO_ADA_HARITA, SAVUNMA_DONUS_SN, SAVUNMA_TAKIP, ADA_UYARI_SN, adaAcikMi, adaAdim, adaBagis, adaDostMu, adaInsaatBitir, insaSureMetni, adaKuleDustu, adaKuleGelistir,
+  filoAdaAdi, filoBinaSeviyesi, SAVUNMA_DONUS_SN, SAVUNMA_TAKIP, ADA_UYARI_SN, adaAcikMi, adaAdim, adaBagis, adaDostMu, adaInsaatBitir, insaSureMetni, adaKuleDustu, adaKuleGelistir,
   adaBinaGelistir, adaFetihAdim, adaGemiBatti, adaGemiDondu, adaGemiYenile, adaKeresteAdim, adaSaldiriAltinda, adaSavunmaCagir, adaVuruldu, filoLimanindaMi, insaBittiMetni,
   kesintiDegistir, kesintiHesapla, kesintiOrani, KESINTI_GUN_TAVAN, savunmaGemisiTanimi
 } from '../../../shared/filoAda.js';
@@ -559,20 +559,21 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
   }
 
-  // ---- Filo Adası: durum server/src/filoAda.ts'te tektir; kuleler bütün Baharat odalarında ona uyar ----
-  private static sonAdaPaket = '';
-  private static sonAdaUyariMs = 0;
+  // ---- Filo Adası: durum server/src/filoAda.ts'te deniz başına tektir; o denizin bütün odaları ona uyar ----
+  private get ada() { return filoAdalar[this.haritaId]; } // bu denizin adası; yoksa undefined
+  private static sonAdaPaket = new Map<string, string>();
+  private static sonAdaUyariMs = new Map<string, number>();
   private static kesintiGun = '';
   private static kesintiToplam = new Map<string, number>(); // kaptan|para → bugün ödediği kesinti
-  private static adaPaketi() {
-    const { sahip, kuleler, binalar, gemiStok, gemiMs, kesinti, keresteMs, fetih, fetihMs } = filoAda;
-    return { sahip, kuleler, binalar, gemiStok, gemiMs: sahip && gemiMs, kesinti, keresteMs: sahip && keresteMs, fetihMs, fetih: fetih && { ...fetih, yuzde: Math.floor(fetih.yuzde) }, saldiri: adaSaldiriAltinda(filoAda, Date.now()) };
+  private static adaPaketi(haritaId: string) {
+    const filoAda = filoAdalar[haritaId], { sahip, kuleler, binalar, gemiStok, gemiMs, kesinti, keresteMs, fetih, fetihMs } = filoAda;
+    return { haritaId, sahip, kuleler, binalar, gemiStok, gemiMs: sahip && gemiMs, kesinti, keresteMs: sahip && keresteMs, fetihMs, fetih: fetih && { ...fetih, yuzde: Math.floor(fetih.yuzde) }, saldiri: adaSaldiriAltinda(filoAda, Date.now()) };
   }
-  private static adaYayinla(duyuru = '') {
-    for (const oda of DenizOdasi.aktifOdalar) if (oda.haritaId === FILO_ADA_HARITA) oda.adaEsitle();
-    const paket = DenizOdasi.adaPaketi(), imza = JSON.stringify(paket);
-    if (imza === DenizOdasi.sonAdaPaket && !duyuru) return;
-    DenizOdasi.sonAdaPaket = imza;
+  private static adaYayinla(haritaId: string, duyuru = '') {
+    for (const oda of DenizOdasi.aktifOdalar) if (oda.haritaId === haritaId) oda.adaEsitle();
+    const paket = DenizOdasi.adaPaketi(haritaId), imza = JSON.stringify(paket);
+    if (imza === DenizOdasi.sonAdaPaket.get(haritaId) && !duyuru) return;
+    DenizOdasi.sonAdaPaket.set(haritaId, imza);
     filoAdaKaydet();
     for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) if (oy.filoHazir) oy.client.send('filo_ada', { ...paket, simdi: Date.now(), duyuru });
   }
@@ -608,7 +609,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
   private adaEsitle() {
     for (const n of this.npcSim) {
       if (n.s.tip !== 'kule') continue;
-      const k = filoAda.kuleler[kuleSirasi(n.tanim.id)];
+      const k = this.ada?.kuleler[kuleSirasi(n.tanim.id)];
       if (!k) continue;
       if (kuleEsitle(n.s, k)) { n.vuranlar.clear(); n.sonOyuncuVuranId = undefined; }
       if (n.tanim.kademe !== k.seviye) {
@@ -621,23 +622,23 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
   private adaSaldiranlar = new Map<string, number>(); // bu odada kulelere vuran oyuncu → son vuruş
   private adaKuleVuruldu(oy: OyuncuSim) {
-    const simdi = Date.now(), sahip = filoAda.sahip;
-    adaVuruldu(filoAda, simdi);
+    const simdi = Date.now(), sahip = this.ada.sahip;
+    adaVuruldu(this.ada, simdi);
     this.adaSaldiranlar.set(oy.id, simdi);
-    if (!sahip || simdi - DenizOdasi.sonAdaUyariMs < ADA_UYARI_SN * 1000) return;
-    DenizOdasi.sonAdaUyariMs = simdi;
+    if (!sahip || simdi - (DenizOdasi.sonAdaUyariMs.get(this.haritaId) || 0) < ADA_UYARI_SN * 1000) return;
+    DenizOdasi.sonAdaUyariMs.set(this.haritaId, simdi);
     const paket = {
-      tip: 'ada', ad: `${FILO_ADA_AD} Saldırı Altında`, ikon: '⚔️', renk: '#e2483d', mesaj: 'adaya saldırıyor!', gonderenAd: oy.ad, filoKisaltma: filoBul(oy.uyeNo)?.kisaltma || '—',
+      tip: 'ada', ad: `${filoAdaAdi(this.haritaId)} Saldırı Altında`, ikon: '⚔️', renk: '#e2483d', mesaj: 'adaya saldırıyor!', gonderenAd: oy.ad, filoKisaltma: filoBul(oy.uyeNo)?.kisaltma || '—',
       haritaId: this.haritaId, x: Math.round(oy.s.x), z: Math.round(oy.s.z), zaman: simdi
     };
     for (const u of filoIdIleBul(sahip.id)?.uyeler || []) for (const h of DenizOdasi.uyeBaglantilari(u.no)) h.client.send('filo_isaret_geldi', paket);
   }
-  // Kuleler yıkıkken iç limandaki filoları bütün Baharat odalarında sayar, adayı doldurur
-  private static sonFetihMs = 0;
-  private static adaFetih(simdi: number): string {
-    const dt = Math.min(2, (simdi - DenizOdasi.sonFetihMs) / 1000), icerde = new Map<string, any>();
-    DenizOdasi.sonFetihMs = simdi;
-    if (adaAcikMi(filoAda)) for (const oda of DenizOdasi.aktifOdalar) for (const oy of oda.oyuncuSim.values()) {
+  // Kuleler yıkıkken iç limandaki filoları o denizin bütün odalarında sayar, adayı doldurur
+  private static sonFetihMs = new Map<string, number>();
+  private static adaFetih(haritaId: string, simdi: number): string {
+    const filoAda = filoAdalar[haritaId], dt = Math.min(2, (simdi - (DenizOdasi.sonFetihMs.get(haritaId) || 0)) / 1000), icerde = new Map<string, any>();
+    DenizOdasi.sonFetihMs.set(haritaId, simdi);
+    if (adaAcikMi(filoAda)) for (const oda of DenizOdasi.aktifOdalar) if (oda.haritaId === haritaId) for (const oy of oda.oyuncuSim.values()) {
       const filo = oy.s.hp > 0 && filoLimanindaMi(oda.haritaId, oy.s.x, oy.s.z) && filoBul(oy.uyeNo);
       if (!filo) continue;
       if (!adaDostMu(filoAda, filo.id)) oda.adaSaldiranlar.set(oy.id, simdi);
@@ -646,22 +647,25 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     const r = adaFetihAdim(filoAda, dt, simdi, [...icerde.values()]);
     if (!r) return '';
-    for (const oda of DenizOdasi.aktifOdalar) oda.adaSaldiranlar.clear();
-    return `${r.yeni.ad} filosu ${FILO_ADA_AD}'nı ele geçirdi!`;
+    for (const oda of DenizOdasi.aktifOdalar) if (oda.haritaId === haritaId) oda.adaSaldiranlar.clear();
+    return `${r.yeni.ad} filosu ${filoAdaAdi(haritaId)}'nı ele geçirdi!`;
   }
   // Saniyede bir, hangi denizde oyuncu olursa olsun: biten inşaatlar ve saat başı kereste
   private static sonAdaIsMs = 0;
   private static adaIsAdim(simdi: number) {
     if (simdi - DenizOdasi.sonAdaIsMs < 950) return;
     DenizOdasi.sonAdaIsMs = simdi;
+    for (const [haritaId, filoAda] of Object.entries(filoAdalar)) DenizOdasi.adaIs(haritaId, filoAda, simdi);
+  }
+  private static adaIs(haritaId: string, filoAda: (typeof filoAdalar)[string], simdi: number) {
     const biten = adaInsaatBitir(filoAda, simdi);
     let degisti = adaAdim(filoAda, simdi, filoIdIleBul) || biten.length > 0;
     const filo = filoAda.sahip && filoIdIleBul(filoAda.sahip.id);
-    if (filo) for (const b of biten) DenizOdasi.filoYayinla(filo, insaBittiMetni(b));
+    if (filo) for (const b of biten) DenizOdasi.filoYayinla(filo, `${filoAdaAdi(haritaId)}: ${insaBittiMetni(b)}`);
     const once = filoAda.keresteMs, kereste = adaKeresteAdim(filoAda, filo || null, simdi, tsiSaatBilgi(simdi).gunAnahtar);
     if (filo && kereste) { filoDegisti(filo); DenizOdasi.filoYayinla(filo, `Kereste Kampı: +${kereste} Kereste Filo Kasasına girdi.`); }
     if (filo && filoAda.keresteMs !== once) degisti = true;
-    if (degisti) DenizOdasi.adaYayinla();
+    if (degisti) DenizOdasi.adaYayinla(haritaId);
   }
   /** Üyenin emeği: Filo Seviyesi, kereste ve gülle payı bundan büyür. */
   private static emekVer(oy: OyuncuSim, tur: string, miktar = 1) {
@@ -670,8 +674,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
   }
   // Saniyede bir: savunma gemilerinin çıkışı, hedefi, limana dönüşü ve adanın fethi
   private adaSnAdim() {
-    const simdi = Date.now();
-    const duyuru = DenizOdasi.adaFetih(simdi);
+    const simdi = Date.now(), filoAda = this.ada;
+    const duyuru = DenizOdasi.adaFetih(this.haritaId, simdi);
     let hedef: OyuncuSim | null = null, son = 0;
     for (const [id, ms] of this.adaSaldiranlar) {
       const oy = this.oyuncuSim.get(id);
@@ -689,12 +693,12 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     if (filoAda.sahip) adaGemiYenile(filoAda, simdi, denizde);
     if (hedef) for (let adet = adaSavunmaCagir(filoAda, simdi, denizde), i = 0; i < adet; i++) {
-      this.kuzeyNpcEkle(savunmaGemisiTanimi(filoAda, denizde + i, `ada_savunma_${this.npcSeq++}`), 0, 0, 0, 0, i, true);
+      this.kuzeyNpcEkle(savunmaGemisiTanimi(this.haritaId, filoAda, denizde + i, `ada_savunma_${this.npcSeq++}`), 0, 0, 0, 0, i, true);
       const n = this.npcSim[this.npcSim.length - 1];
       n.s.takipGorus = SAVUNMA_TAKIP;
       this.savunmaHedefle(n, hedef, simdi);
     }
-    DenizOdasi.adaYayinla(duyuru);
+    DenizOdasi.adaYayinla(this.haritaId, duyuru);
   }
   private savunmaHedefle(n: NpcSim, oy: OyuncuSim, simdi: number) {
     n.s.saldiriSure = KULE_ALARM_SN;
@@ -845,6 +849,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           }), kademe === maxK ? 'sancak' : kademe === 1 ? 'gozcu' : kademe === maxK - 1 && maxK > 3 ? 'muhafiz' : 'akinci');
         }
       }
+      this.haritaDevriyeKur('map1', true); // Filo Adası kuleleri
     } else if (this.haritaId === 'map2') {
       // Map 2 (Donmuş Kuzey Fiyordu): Kuzey Buzul Devriyesi
       this.kuzeyDevriyeKur();
@@ -956,9 +961,9 @@ export class DenizOdasi extends Room<DenizDurumu> {
         return;
       }
       if (n.s.kademe >= KULE_MAX_SEVIYE) return;
-      const k = filoAda.kuleler[kuleSirasi(n.tanim.id)];
+      const k = this.ada.kuleler[kuleSirasi(n.tanim.id)];
       k.seviye++; k.bitis = 0;
-      DenizOdasi.adaYayinla();
+      DenizOdasi.adaYayinla(this.haritaId);
     });
 
     // ---- Grup Daveti & Eşit Ödül Bölüşüm Sistemi ----
@@ -1111,28 +1116,31 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('filo_ada_kule', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       const filo = oy && filoBul(oy.uyeNo), sira = Math.floor(Number(veri?.sira));
-      if (!oy || !filo) return;
-      const r = adaKuleGelistir(filoAda, filo, oy.uyeNo, sira, Date.now());
+      const haritaId = String(veri?.haritaId), d = Object.hasOwn(filoAdalar, haritaId) && filoAdalar[haritaId]; // ad istemciden gelir
+      if (!oy || !filo || !d) return;
+      const r = adaKuleGelistir(d, filo, oy.uyeNo, sira, Date.now());
       if (r.hata) { client.send('filo_bilgi', { hata: r.hata }); return; }
       filoDegisti(filo);
-      DenizOdasi.adaYayinla();
-      DenizOdasi.filoYayinla(filo, `${oy.ad}, ${sira + 1}. kulede Sv.${r.seviye} inşaatını başlattı (${insaSureMetni(r.sn || 0)}).`);
+      DenizOdasi.adaYayinla(haritaId);
+      DenizOdasi.filoYayinla(filo, `${filoAdaAdi(haritaId)}: ${oy.ad}, ${sira + 1}. kulede Sv.${r.seviye} inşaatını başlattı (${insaSureMetni(r.sn || 0)}).`);
     });
 
     this.onMessage('filo_ada_bina', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId), filo = oy && filoBul(oy.uyeNo);
-      if (!oy || !filo) return;
-      const r = adaBinaGelistir(filoAda, filo, oy.uyeNo, String(veri?.bina), Date.now());
+      const haritaId = String(veri?.haritaId), d = Object.hasOwn(filoAdalar, haritaId) && filoAdalar[haritaId];
+      if (!oy || !filo || !d) return;
+      const r = adaBinaGelistir(d, filo, oy.uyeNo, String(veri?.bina), Date.now());
       if (r.hata) { client.send('filo_bilgi', { hata: r.hata }); return; }
       filoDegisti(filo);
-      DenizOdasi.adaYayinla();
-      DenizOdasi.filoYayinla(filo, `${oy.ad}, ${r.ad} için Sv.${r.seviye} inşaatını başlattı (${insaSureMetni(r.sn || 0)}).`);
+      DenizOdasi.adaYayinla(haritaId);
+      DenizOdasi.filoYayinla(filo, `${filoAdaAdi(haritaId)}: ${oy.ad}, ${r.ad} için Sv.${r.seviye} inşaatını başlattı (${insaSureMetni(r.sn || 0)}).`);
     });
 
     this.onMessage('filo_gulle_al', (client) => {
       const oy = this.oyuncuSim.get(client.sessionId), filo = oy && filoBul(oy.uyeNo);
       if (!oy || !filo) return;
-      const r = adaDostMu(filoAda, filo.id) ? gulleAl(filo, oy.uyeNo, filoAda.binalar.dokumhane.seviye, tsiSaatBilgi().gunAnahtar) : { hata: 'Dökümhane yalnız adanın sahibi filoya çalışır.' };
+      const sv = filoBinaSeviyesi(filoAdalar, filo.id, 'dokumhane'); // çok adası olan filoda en gelişmiş dökümhane sayılır
+      const r = sv ? gulleAl(filo, oy.uyeNo, sv, tsiSaatBilgi().gunAnahtar) : { hata: 'Dökümhane yalnız adanın sahibi filoya çalışır.' };
       if (r.hata) { client.send('filo_bilgi', { hata: r.hata }); return; }
       filoDegisti(filo);
       client.send('filo_gulle_ok', { adet: r.adet });
@@ -1141,17 +1149,18 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
     this.onMessage('filo_kesinti', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId), filo = oy && filoBul(oy.uyeNo);
-      if (!oy || !filo) return;
-      const r = kesintiDegistir(filoAda, filo, oy.uyeNo, veri?.oran, Date.now());
+      const haritaId = String(veri?.haritaId), d = Object.hasOwn(filoAdalar, haritaId) && filoAdalar[haritaId];
+      if (!oy || !filo || !d) return;
+      const r = kesintiDegistir(d, filo, oy.uyeNo, veri?.oran, Date.now());
       if (r.hata) { client.send('filo_bilgi', { hata: r.hata }); return; }
-      DenizOdasi.adaYayinla();
-      DenizOdasi.filoYayinla(filo, `Pazar kesintisi %${r.oran} oldu. 12 saat değiştirilemez.`);
+      DenizOdasi.adaYayinla(haritaId);
+      DenizOdasi.filoYayinla(filo, `${filoAdaAdi(haritaId)}: Pazar kesintisi %${r.oran} oldu. 12 saat değiştirilemez.`);
     });
 
     // Market alışverişi alıcının tarayıcısında olur; kesinti payını sunucu tavanlarla sınırlayıp sahip filoya yazar
     this.onMessage('filo_kesinti_pay', (client, veri: any) => {
-      const oy = this.oyuncuSim.get(client.sessionId), oran = kesintiOrani(filoAda), sahip = filoAda.sahip && filoIdIleBul(filoAda.sahip.id);
-      if (!oy || !sahip || !oran || this.haritaId !== FILO_ADA_HARITA) return;
+      const oy = this.oyuncuSim.get(client.sessionId), ada = this.ada, oran = kesintiOrani(ada), sahip = ada?.sahip && filoIdIleBul(ada.sahip.id);
+      if (!oy || !sahip || !oran) return;
       const para: 'altin' | 'inci' = veri?.para === 'inci' ? 'inci' : 'altin', gun = tsiSaatBilgi().gunAnahtar, anahtar = `${oy.uyeNo || oy.id}|${para}`;
       if (DenizOdasi.kesintiGun !== gun) { DenizOdasi.kesintiGun = gun; DenizOdasi.kesintiToplam.clear(); }
       const once = DenizOdasi.kesintiToplam.get(anahtar) || 0, pay = Math.min(KESINTI_GUN_TAVAN[para] - once, kesintiHesapla(veri?.fiyat, para, oran));
@@ -1311,7 +1320,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       if (!oy) return;
       if (!oy.filoHazir) { // İstemci dinleyicilerini kurdu: ilk filo & ihale durumu şimdi gider
         oy.filoHazir = true;
-        client.send('filo_ada', { ...DenizOdasi.adaPaketi(), simdi: Date.now() });
+        for (const h of Object.keys(filoAdalar)) client.send('filo_ada', { ...DenizOdasi.adaPaketi(h), simdi: Date.now() });
         const filo = filoBul(oy.uyeNo);
         if (filo) DenizOdasi.filoYayinla(filo);
         else client.send('filo_durum', { benNo: oy.uyeNo, filo: null });
@@ -2827,7 +2836,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
 
   // ---- Kervan refakatçileri ----
   private dostRefakatMi(n: NpcSim, oy: OyuncuSim) {
-    if (n.s.tip === 'kule' || n.s.tip === 'savunma') return adaDostMu(filoAda, oy.filoId); // kendi filosunun adası
+    if (n.s.tip === 'kule' || n.s.tip === 'savunma') return adaDostMu(this.ada, oy.filoId); // kendi filosunun adası
     if (!n.refakatSahibi) return false;
     if (n.refakatSahibi === oy.id) return true;
     return !!oy.grupId && this.oyuncuSim.get(n.refakatSahibi)?.grupId === oy.grupId;
@@ -3759,14 +3768,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
       npc.s.dead = 0;
       npc.vuranlar.clear();
       this.aoiYayinla(npc.s.x, npc.s.z, 'batma', { hedefTip: 'npc', hedefId: t.id, ad: t.ad, sonVuranId, x: r2(npc.s.x), z: r2(npc.s.z) });
-      const f = adaKuleDustu(filoAda, kuleSirasi(t.id));
-      DenizOdasi.adaYayinla(f.acildi ? `${FILO_ADA_AD}'nın bütün kuleleri yıkıldı! İç limanı dolduran filo adayı alır.` : '');
+      const f = adaKuleDustu(this.ada, kuleSirasi(t.id));
+      DenizOdasi.adaYayinla(this.haritaId, f.acildi ? `${filoAdaAdi(this.haritaId)}'nın bütün kuleleri yıkıldı! İç limanı dolduran filo adayı alır.` : '');
       return;
     }
 
     if (t.tip === 'savunma') { // Filo Savunma Gemisi: ganimet bırakmaz
       npc.s.dead = 0;
-      adaGemiBatti(filoAda, Date.now());
+      adaGemiBatti(this.ada, Date.now());
       this.npcSchemaYaz(npc.schema, npc.s);
       this.aoiYayinla(npc.s.x, npc.s.z, 'batma', { hedefTip: 'npc', hedefId: t.id, ad: t.ad, sonVuranId, x: r2(npc.s.x), z: r2(npc.s.z) });
       return;
@@ -4663,12 +4672,11 @@ export class DenizOdasi extends Room<DenizDurumu> {
         this.refakatEslestir(oy);
         if (oy.kanBekleyen) { oy.client.send('kan_denizi', oy.kanBekleyen); oy.kanBekleyen = undefined; }
       }
+      if (this.ada) this.adaSnAdim();
       if (this.haritaId === 'map2') {
         this.kuzeyOlayAdim(canliOyuncular);
       } else if (this.haritaId === 'ruh') {
         this.ruhOlayAdim();
-      } else if (this.haritaId === FILO_ADA_HARITA) {
-        this.adaSnAdim();
       } else if (this.haritaId === 'map1' && !NPC_KAPALI_HARITALAR.includes('map1')) {
         this.kaleSavunmaAdim(canliOyuncular);
         this.aileCatismaAdim();
@@ -5571,8 +5579,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
     return nSim;
   }
 
-  private haritaDevriyeKur(hid: string) {
-    const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss');
+  private haritaDevriyeKur(hid: string, yalnizKule = false) {
+    const tanimlar = haritaNpcTanimlari(hid).filter((t: any) => !t.offlineOnly && t.tip !== 'boss' && (!yalnizKule || t.tip === 'kule'));
     tanimlar.forEach((t: any, idx: number) => {
       const id = `${t.id}_${this.npcSeq++}`;
       this.kuzeyNpcEkle({ ...t, id }, t.dogusX || 0, t.dogusZ || 0, 40, 220, idx * 1.15, false);

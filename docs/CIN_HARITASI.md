@@ -75,3 +75,6 @@ Sınırlar: gemilerin gezdiği su ve gemiler sise girmez; limanda ince tül; yav
 Kullanıcı süreci devretti (2026-12-26); ara onay beklenmez, 2. aşamanın oyun karesi ve son hâl gösterilir. Main'e alma ve canlıya alma ayrıca kullanıcının sözüyle.
 
 **Diğer haritalara etki:** sis yalnız kendi `hava` nesnesinde sis yazan haritada çalışır; Niflheim, Baharat ve Fırtına aynı çizilir. Görev, boss, ticaret ve yeni mekanik yok.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

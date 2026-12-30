@@ -476,7 +476,9 @@ declare module "*shared/filoEmek.js" {
 
 declare module "*shared/filoAda.js" {
   export const FILO_ADA_AD: string;
-  export const FILO_ADA_HARITA: string;
+  export function filoAdaAdi(haritaId: string): string;
+  export function adaKayitlariTemizle(h: any): Record<string, AdaDurum>;
+  export function filoBinaSeviyesi(adalar: Record<string, AdaDurum>, filoId: string, bina: 'kamp' | 'tersane' | 'dokumhane' | 'pazar'): number;
   export const SAVUNMA_DONUS_SN: number;
   export const SAVUNMA_TAKIP: number;
   export const ADA_UYARI_SN: number;
@@ -507,7 +509,7 @@ declare module "*shared/filoAda.js" {
   export function insaSureMetni(sn: number): string;
   export function adaBagis(filo: any, uyeNo: string, veri: any): { hata: string; altin?: number; inci?: number };
   export function adaSavunmaCagir(d: AdaDurum, simdi: number, denizde: number): number;
-  export function savunmaGemisiTanimi(d: AdaDurum, sira: number, id: string): any;
+  export function savunmaGemisiTanimi(haritaId: string, d: AdaDurum, sira: number, id: string): any;
 }
 
 declare module "*shared/npcHarita.js" {

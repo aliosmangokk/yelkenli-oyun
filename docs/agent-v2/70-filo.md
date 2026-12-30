@@ -22,15 +22,16 @@
 ## Filo Adası (2026-12-30)
 | Yer | Ne |
 |---|---|
-| `shared/kule.js` | 8 kule yeri (resme oranla), 4 seviye, can/hasar/menzil; `kuleEsitle` |
+| `shared/filoAdaYer.js` | Denize göre ada tablosu: 8 kule yeri, iç liman, çıkışlar, savunma ailesi, bina resimlerinin yeri |
+| `shared/kule.js` | 4 seviye, can/hasar/menzil; `kuleEsitle` |
 | `shared/filoAda.js` | Sahiplik, fetih, bedeller, bağış, dört bina (`BINALAR`), savunma gemisi (`TERSANE_SEVIYELERI`), pazar kesintisi, iç liman alanı (`filoLimanindaMi`) |
 | `shared/filoEmek.js` | Emek: günlük sayaçlar, kereste üretimi, gülle payı, Filo Seviyesi, aylık ödüller |
-| `client/src/filoBina.js` | Bina seviye katmanlarının yeri (`KUTU`) ve resmi |
+| `client/src/filoBina.js` | Bina seviye katmanları ve resimleri |
 | `server/src/filoAda.ts` | Tek ortak kayıt (`server/filoAda.json`, git dışı; deneme için `FILO_ADA_DOSYA`) |
 | `DenizOdasi.ts` → `adaYayinla`, `adaEsitle`, `adaSnAdim` | Mesajlar: `filo_ada`, `filo_ada_kule`, `filo_bagis`, `filo_bagis_ok`, `filo_hazine_pay` |
 | `client/src/filoAda.js`, `filoPanel.js` → `adaCiz`, `render/kule.js` | Tek oyunculu kayıt, "Adalar" sekmesi, kule görseli |
 
-- **Baharat Denizi'nde** (`FILO_ADA_HARITA`, 461 m; Santorini PvE kaldı, oradaki eski ada boş durur). Liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
+- **Yedi denizde ada var:** Baharat, Unutulmuşlar (`map1`), Niflheim, Penglai, Endülüs, Avustralya, Mısır. Yerleri tek tabloda: `shared/filoAdaYer.js` (`FILO_ADALAR`). Her adanın sahibi, kuleleri ve binaları ayrı kayıttır; çizimi ve planı ayrı, kuralı ortaktır. Santorini PvE kaldı, oradaki eski ada boş durur. Öteki yedi denizin adası bekliyor (durum: `filo-adasi` skill'i). Liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
 - **Ele geçirme:** sekiz kule yıkılınca ada açılır. İç limandaki filo yüzdeyi doldurur: tek gemi saniyede %1 (`FETIH_YUZDE_SN`), her ek gemi +%25 hız (`FETIH_UYE_EK`). Birden çok filo varsa gemisi çok olan ilerler, eşitlikte durur; rakibin doldurduğu önce boşalır. Kural `adaFetihAdim`, ekrandaki çubuk `#filo-fetih` (`main.js`). El değişince kuleler Sv.1'e, tersane bir seviye aşağı iner. Kule ve savunma gemisi ganimet bırakmaz.
 - Kuleyi yalnız Başkan ve Yöneticiler geliştirir (Filo Kasasından altın + inci). Kasaya her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
 - **İnşaat süresi (kullanıcı isteği):** `KULE_INSA_SN` · yeniden kurma 10 dk, Sv.2 30 dk, Sv.3 2 sa, Sv.4 6 sa. Bedel başta çekilir; kule süre boyunca eski seviyesiyle savaşır; yıkılırsa inşaat da yanar, bedel dönmez. Bitiş anı `kuleler[].bitis` (ms), `adaInsaatBitir` saniyede bir tamamlar; istemci sunucu saatine göre düzeltir (`filo_ada.simdi`).
@@ -43,10 +44,10 @@
 - Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
 - Vergi oranı değişince **12 saat kilitlenir** (`FILO_ORAN_KILIT_MS`, `filoVergiKilidi`; kayıtta `vergiZaman`). Kararı sunucu verir, aynı orana basmak kilidi başlatmaz.
 
-- **Yeni ada üretimi ve hızlı denetim:** `.claude/skills/filo-adasi/SKILL.md` (istemler, sıra, `dene.mjs`). Kod bugün tek ada tutar; ikinci adadan önce yapılacaklar orada yazılı.
+- **Yeni ada üretimi ve hızlı denetim:** `.claude/skills/filo-adasi/SKILL.md` (istemler, sıra, `dene.mjs`).
 - **Dört bina, dört seviye:** Kereste Kampı (saatlik kereste), Tersane (savunma gemisi; kereste ister), Dökümhane (günlük gülle payı), Pazar (kesinti tavanı %2-5). Bedel ve süre `BINALAR`; Başkan ve Yöneticiler geliştirir, düzenli çalışan filo yaklaşık 10 günde tamamlar.
 - **Emek:** seyir, gemi batırma, kervan ve günlük görev; kişi başı günde en çok 100. Hiçbir kazanç üye sayısına bölünmez (üye atmayı özendirmesin).
-- **Savunma gemileri (kullanıcı isteği):** gövdeler Baharat'ın NPC ailesinden (Sv.1-4: Sambuk, Gurab, Simurg, Süheyl), hepsi aynı yelkeni taşır (`SAVUNMA_YELKEN`, lacivert Gurab); ek model ve resim yok. Tek tek çıkarlar: ilki hemen, sonrakiler son çıkan ya da batan gemiden 120 / 80 / 45 / 20 sn sonra (`cikis`). Tersane eksilen gemiyi 20 dakikada bir tamamlar.
+- **Savunma gemileri (kullanıcı isteği):** gövdeler o denizin NPC ailesinden, hepsi aynı yelkeni taşır (`filoAdaYer.js` → `savunma`; Baharat'ta Sambuk, Gurab, Simurg, Süheyl ve lacivert Gurab yelkeni); ek model ve resim yok. Tek tek çıkarlar: ilki hemen, sonrakiler son çıkan ya da batan gemiden 120 / 80 / 45 / 20 sn sonra (`cikis`). Tersane eksilen gemiyi 20 dakikada bir tamamlar.
 - **Pazar kesintisi:** kod hazır, oran sahibin elinde ve 0'dan başlar; 12 saat kilitlidir. Filonun gelir kaynakları ve Ticari Harita kullanıcıyla yeniden konuşulacak.
 
 ## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)

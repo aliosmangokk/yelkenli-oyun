@@ -11,6 +11,7 @@ D, KAYNAK = sys.argv[1:3]
 OLCU = 1584   # bölge çokgenleri bu genişlikteki resme göre
 BOLGE = {ad: [tuple(k) for k in kose] for ad, kose in json.load(open(f'{KAYNAK}/filo_bolge.json')).items()}  # dört iş yerinin çevresi
 once = lambda yol: Image.open(yol).convert('RGB')
+HEDEF = [float(v) for v in os.environ.get('DENIZ', '20,62,74').split(',')]  # haritanın ada resimlerindeki açık deniz tonu
 im = [once(f'{D}/s{i}.jpg') for i in (1, 2, 3, 4)]
 W, H = im[0].size
 a = [np.asarray(i).astype(np.float32) for i in im]
@@ -34,8 +35,8 @@ def yama(taban, n):
 def kareYap(d, yol):
     # denizi düzle, sonra kenarları deniz tonuna eriterek kareye tamamla
     Image.fromarray(np.clip(d + .5, 0, 255).astype('uint8')).save(f'{D}/_g.png')
-    subprocess.run([sys.executable, f'{KOK}/denizDuzle.py', f'{D}/_g.png', f'{D}/_c.png'], check=True)
-    c = np.asarray(once(f'{D}/_c.png')).astype(np.float32); hedef = np.array([20., 62., 74.])
+    subprocess.run([sys.executable, f'{KOK}/denizDuzle.py', f'{D}/_g.png', f'{D}/_c.png', *map(str, HEDEF)], check=True)
+    c = np.asarray(once(f'{D}/_c.png')).astype(np.float32); hedef = np.array(HEDEF)
     y, x = np.mgrid[0:H, 0:W]; k = np.clip(np.minimum(np.minimum(y, H - 1 - y), np.minimum(x, W - 1 - x)) / 190., 0, 1); k = (k * k * (3 - 2 * k))[..., None]
     kare = np.empty((W, W, 3), np.float32); kare[:] = hedef; o = (W - H) // 2
     kare[o:o + H] = c * k + hedef * (1 - k)

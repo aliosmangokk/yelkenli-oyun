@@ -57,3 +57,6 @@ Köprü ayrı bir üst katmandır (`bogaz_ust.webp`, yerleşimde `ust` + `ustKut
 - Doku yükü (hesap): 520 MB (Kuzey 410); netlik için bilerek yükseltildi.
 - `npm run check`: 44 geçti, 5 hata; önceki durumla aynı hatalar.
 - **Yapılmadı:** gerçek ekranda FPS ölçümü ve çok oyunculu oda denemesi.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

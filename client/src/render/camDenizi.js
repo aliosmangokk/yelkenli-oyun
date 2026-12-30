@@ -192,7 +192,7 @@ export const ENDULUS_HAVA = {
   deniz: { koyu: [8, 64, 103], acik: [16, 86, 125], sig: [52, 166, 168], sisSu: [54, 92, 124], sisHava: [146, 146, 166], vurgu: 0xffe6bc, kostik: .05, parilti: .13, dalga: .72, kirisik: .08 },
   derinlik: { harita: 'endulus', orta: [18, 114, 141], sig: [50, 162, 166], genislik: 52,
     // kayalık şehirler ve uçurumlar derinden yükselir; kum, tuzla, vaha ve bahçe kıyıları sığ kalır
-    dik: { liman: 18, isbiliye: 20, bogaz: 30, kizilsaray: 18, yildizevi: 20, beyazkoy: 20, magara: 24, herkul: 26, cini: 10, lavanta: 10, badem: 8, portakal: 8, sutun: 40, kizilkaya: 40, kizilkaya2: 40, kizilkaya3: 40, camlik: 36, camlik2: 36, kule: 34, zeytinlik: 34, zeytinlik2: 34, kumluk: 12 }, cukur: [] },
+    dik: { filo: 26, liman: 18, isbiliye: 20, bogaz: 30, kizilsaray: 18, yildizevi: 20, beyazkoy: 20, magara: 24, herkul: 26, cini: 10, lavanta: 10, badem: 8, portakal: 8, sutun: 40, kizilkaya: 40, kizilkaya2: 40, kizilkaya3: 40, camlik: 36, camlik2: 36, kule: 34, zeytinlik: 34, zeytinlik2: 34, kumluk: 12 }, cukur: [] },
   gunes: 0xffe2b6, gunesGuc: 1.5, gok: 0xe4ebf4, zemin: 0x2e4c66, gokGuc: .85,
   isikli: [1.08, 1.045, .985], golge: [.86, .88, .90],
   bulut: { esik: [.50, .75], olcek: .0060, ruzgar: [3.6, 1.3] }
@@ -202,7 +202,7 @@ export const AVUSTRALYA_HAVA = {
   deniz: { koyu: [16, 46, 54], acik: [25, 58, 65], sig: [84, 122, 114], sisSu: [34, 60, 67], sisHava: [104, 104, 98], vurgu: 0xfff0d4, kostik: .05, parilti: .13, dalga: .72, kirisik: .07 },
   derinlik: { harita: 'avustralya', orta: [40, 80, 84], sig: [84, 122, 114], genislik: 64, sigKoru: .4, sigMat: .75, // sığ su yeşile kaymaz, parlamaz
     // kızıl uçurumlar ve sütunlar derinden yükselir; mercan bahçesi, beyaz kum girdabı ve enkaz resifi sığ kalır
-    dik: { liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, inci: 18, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
+    dik: { filo: 26, liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, inci: 18, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
   gunes: 0xfff0d6, gunesGuc: 1.52, gok: 0xe8f1f5, zemin: 0x2d5466, gokGuc: .86,
   isikli: [1.08, 1.06, 1.01], golge: [.86, .89, .91],
   bulut: { esik: [.56, .78], olcek: .0058, ruzgar: [3.8, 1.4] }
@@ -212,7 +212,7 @@ export const MISIR_HAVA = {
   deniz: { koyu: [20, 60, 57], acik: [30, 75, 70], sig: [84, 134, 110], sisSu: [36, 74, 70], sisHava: [100, 116, 100], vurgu: 0xffe0a8, kostik: .05, parilti: .15, dalga: .58, kirisik: .06 },
   derinlik: { harita: 'misir', orta: [44, 94, 84], sig: [84, 134, 110], genislik: 46,
     // kıyının derinliği (m): sarp kayalar derinden yükselir; listede olmayan kaya turkuaz hale yapar
-    dik: { liman: 30, kapi: 30, piramit: 30, papirus: 8, tarla: 8, resid: 10, beyazcol: 8, dikilitas: 26, sutunlu: 8, kanyon: 28, fener: 30, sutunlar: 36, granittop: 36, tebesir: 36, sazlik: 12, kumtepe: 12, blokkaya: 36, sutunlar2: 36, granittop2: 36, tebesir2: 36, sazlik2: 12 }, cukur: [] },
+    dik: { filo: 22, liman: 30, kapi: 30, piramit: 30, papirus: 8, tarla: 8, resid: 10, beyazcol: 8, dikilitas: 26, sutunlu: 8, kanyon: 28, fener: 30, sutunlar: 36, granittop: 36, tebesir: 36, sazlik: 12, kumtepe: 12, blokkaya: 36, sutunlar2: 36, granittop2: 36, tebesir2: 36, sazlik2: 12 }, cukur: [] },
   gunes: 0xffdfb0, gunesGuc: 1.55, gok: 0xe9e8e4, zemin: 0x3c4c5a, gokGuc: .82,
   isikli: [1.10, 1.07, 1.02], golge: [.86, .875, .90],
   bulut: { esik: [.62, .86], olcek: .0050, ruzgar: [2.2, .8] }

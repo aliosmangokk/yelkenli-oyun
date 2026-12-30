@@ -34,3 +34,6 @@ Güncel koordinatlar: `.claude/skills/cam-denizi/pisir.js` (`AVUSTRALYA`) ve `sh
 - **Canlı Performans (Chrome):** `120 FPS`, `RAM ~122–129 MB`, `GPU %8–9`.
 - **Doku Belleği (RGBA + mipmap):** Renk `259,4 MB` + maske `81,1 MB` = `340,5 MB` (Baharat `343 MB` · Fırtına Kıyısı `332 MB` ile aynı bantta).
 - **`npm run check`:** `44 GEÇTİ · 5 HATA` (mevcut tabanla birebir aynı, yeni hata 0).
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

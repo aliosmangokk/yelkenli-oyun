@@ -2,7 +2,7 @@
 """Ada resmindeki açık denizin ton geçişini düzler (üst açık / alt koyu), kara piksellerine dokunmaz.
 Kullanım: python3 denizDuzle.py girdi.jpg cikti.webp [R G B]   (varsayılan hedef deniz 20 62 74)
 Yöntem: derin suya ikinci derece yumuşak yüzey oturtulur, su o yüzeye bölünüp hedef tona taşınır; dalga dokusu ve sığlık kalır."""
-import sys
+import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -13,6 +13,7 @@ im = Image.open(girdi).convert('RGB'); W, H = im.size
 K = 1024
 k = np.asarray(im.resize((K, K), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1))).astype(float)
 su = (k[..., 2] - k[..., 0] > 6) & (k[..., 1] - k[..., 0] > 4)
+if os.environ.get('KARA'): su = np.asarray(Image.open(os.environ['KARA']).convert('L').resize((K, K), Image.BILINEAR)) < 128  # hazır kara maskesi (aynı kadraj)
 # küçük kara lekeleri / delikler kapanır, kıyı 1-2 px yumuşar
 m = Image.fromarray((su * 255).astype('uint8')).filter(ImageFilter.MedianFilter(5))
 uzak = np.asarray(m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.BoxBlur(45))) > 253   # karadan uzak su
