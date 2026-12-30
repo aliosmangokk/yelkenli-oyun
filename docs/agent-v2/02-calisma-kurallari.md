@@ -20,6 +20,7 @@
 
 - **Deneme En Güncel Nihai Sürümde Yapılır (KRİTİK, kullanıcı kararı 2026-12-30):**
   - Oyun denemesini worktree kopyasında değil, **ana klasörün o anki hâlinde** yap (yerel main + kaydedilmemiş değişiklikler). Worktree'deki iş önce oraya alınır, `npm run build` yapılır, sonra denenir. Denemeden önce `git -C <ana klasör> log -1` ve `git status` ile sürüme bak.
+  - **Sunucular da güncel olacak:** 5173 ve 8080 yalnız ana klasörden çalışır. Sunucu veya `shared/` kodu değişince derle ve 8080'i yeniden başlat; çalışan sunucunun başlama saati son koddan eskiyse sonuç geçersizdir. Worktree'den sunucu açık bırakma.
   - Çevrimiçi dene: ana klasörün derlemesini ayrı kapıda ve ayrı kayıt dosyalarıyla aç (`PORT`, `FILO_DOSYA`, `FILO_ADA_DOSYA`, `IHALE_DOSYA`, `GERI_BILDIRIM_DOSYA`, `OZELLIK_DOSYA`), kullanıcının 8080 sunucusuna ve kayıtlarına dokunma.
   - **Oyuncu gibi oyna:** hedefe tıkla, SPACE ile ateş et. `oyun.ates()` hedefe kilitlenmez, gülle hareketli gemiyi takip etmez ve boşa düşer; bununla "gülleler ıskalıyor" sonucu çıkarma (kervanda bu hata yapıldı).
   - Bir hatayı kullanıcıya söylemeden önce bu yolla doğrula.
