@@ -336,6 +336,7 @@ export function filoListesiAl(benNo: string) {
         uyeSayi: f.uyeler.length,
         maxUye: FILO_MAX_UYE,
         aktif,
+        emek: f.emek || 0,
         vergiOran: filoVergiTemizle(f.vergiOran),
         hazineAltin: Math.max(0, Math.round(Number(f.hazineAltin) || 0)),
         duyuru: filoDuyuruTemizle(f.duyuru || ''),

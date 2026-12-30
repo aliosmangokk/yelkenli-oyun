@@ -1979,7 +1979,6 @@ html, body {
 .sk-kart,
 .kkl-kart,
 .kkl-sicil-kutu,
-.fp-liste-kart,
 .kp-slot,
 .kp-kutu,
 .atlas-kutu {
@@ -3034,9 +3033,6 @@ html, body {
 /* Yönetim, Filtre, Kurma & Kuşatma */
 #filo-modal #fp-davet-yer > * { margin-bottom: 22px; }
 #filo-modal #fp-davet-yer button { flex: 0 0 180px; min-height: 36px; }
-#filo-modal .fp-liste-ad b { font: 700 17px/1.2 var(--serif); }
-#filo-modal .fp-liste-meta { margin-top: 5px; font-size: 13px; }
-#filo-modal .fp-liste-kart { padding: 16px 20px; margin-bottom: 12px; }
 .fp-vergi-satir {
   display: flex;
   flex-wrap: wrap;
@@ -3064,37 +3060,6 @@ html, body {
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
-}
-.fp-liste-duyuru {
-  margin-top: 5px;
-  font: italic 500 11.5px/1.35 var(--v1-serif, Georgia, serif);
-  color: var(--v2-gold-dim);
-}
-.fp-kural-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 16px;
-}
-@media (max-width: 720px) {
-  .fp-kural-grid { grid-template-columns: 1fr; }
-}
-.fp-kural-kutu {
-  padding: 11px 12px;
-  border-radius: 6px;
-  background: var(--v2-card);
-  border: 1px solid var(--v2-brass-dim);
-}
-.fp-kural-kutu b {
-  display: block;
-  margin-bottom: 4px;
-  font: 700 12.5px/1.2 var(--v1-serif, Georgia, serif);
-  color: var(--v2-gold);
-}
-.fp-kural-kutu span b { display: inline; margin: 0; font: inherit; font-weight: 700; }
-.fp-kural-kutu span {
-  font: 500 11.5px/1.4 -apple-system, sans-serif;
-  color: var(--v2-ink-dim);
 }
 /* Filo Kaçakçısı (1+ Ada · 10+ Gün Hakimiyet Özel Tezgâhı) */
 .fp-kac-banner {

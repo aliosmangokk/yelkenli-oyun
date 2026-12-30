@@ -293,6 +293,8 @@ export function filoPanelKur({
       <div class="fp-davet-not"><b>${esc(davet.gonderenAd)}</b> seni filosuna çağırıyor (${davet.uye}/${FILO_MAX_UYE} kaptan).</div>
       <div class="grup-btn-satir"><button type="button" class="fd ana" data-fp="kabul">Katıl</button><button type="button" class="fd tehlike" data-fp="red">Reddet</button></div></div></div>`;
 
+  const nedenler = (baslik, liste) => `<section class="fp-kart fp-neden"><h3>${baslik}</h3>${liste.map(([ad, metin]) => `<p><b>${ad}</b>${metin}</p>`).join('')}</section>`;
+
   // ---- Tüm Filolar listesi + Arama/Filtre + Başvuru ----
   function listeCiz() {
     const ag = agAl();
@@ -303,7 +305,7 @@ export function filoPanelKur({
       if (aranan && !(`${f.ad} ${f.kisaltma} ${f.reisAd}`.toLocaleLowerCase('tr-TR').includes(aranan))) return false;
       return true;
     });
-    const imza = JSON.stringify(['liste', !!filo, filo?.id || '', basvuruAcikId, listeArama, sadeceBosYer, [...yerelBasvurular], !!ag?.bagli, kaynak]);
+    const imza = JSON.stringify(['liste', !!filo, filo?.id || '', basvuruAcikId, listeArama, sadeceBosYer, [...yerelBasvurular], !!ag?.bagli, kaynak, FILO_ADA_HARITALAR.map(h => ada.al(h).sahip?.id)]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = kaydirAl();
@@ -322,30 +324,41 @@ export function filoPanelKur({
       else if (dolu) aksiyon = '<span class="fp-rozet-pasif">Dolu</span>';
       else aksiyon = `<button type="button" class="fd ana fp-basvur-ac" data-fp="basvur_ac" data-v="${esc(f.id)}">${acikForm ? 'Vazgeç' : 'Başvur'}</button>`;
 
-      return `<div class="fp-liste-kart${acikForm ? ' acik' : ''}">
-        <div class="fp-liste-ust">
-          <span class="fp-liste-arma">${filoArma(f.kisaltma, f.renk)}</span>
-          <div class="fp-liste-bilgi">
-            <div class="fp-liste-ad"><b>${esc(f.ad)}</b> <span class="fp-liste-kisa">[${esc(f.kisaltma)}]</span></div>
-            <div class="fp-liste-meta">Başkan <b>${esc(f.reisAd)}</b> · <b>${f.uyeSayi} / ${f.maxUye || FILO_MAX_UYE}</b> kaptan · Vergi <b>%${vergi}</b></div>
-            ${f.duyuru ? `<div class="fp-liste-duyuru">“${esc(f.duyuru)}”</div>` : ''}
-          </div>
-          <div class="fp-liste-aks">${aksiyon}</div>
+      const tavan = f.maxUye || FILO_MAX_UYE;
+      const denizler = FILO_ADA_HARITALAR.filter(h => ada.al(h).sahip?.id === f.id).map(h => esc(HARITA_AD[h] || h)).join(', ');
+      return `<article class="fl-satir" style="--sancak:${esc(f.renk)}">
+        ${filoArma(f.kisaltma, f.renk)}
+        <div class="fl-bilgi">
+          <h3>${esc(f.ad)}</h3>
+          <p>Başkan <b>${esc(f.reisAd)}</b> · Seviye&nbsp;<b>${filoSeviyeBilgi(f.emek).seviye}</b> · Vergi&nbsp;<b>%${vergi}</b>${denizler ? ` · <b>${denizler}</b>` : ''}</p>
+          ${f.duyuru ? `<p class="fl-duyuru">${esc(f.duyuru)}</p>` : ''}
         </div>
+        <div class="fl-doluluk"><span><b>${f.uyeSayi}/${tavan}</b> kaptan</span><i><i style="width:${Math.min(100, f.uyeSayi / tavan * 100)}%"></i></i></div>
+        <div class="fl-aks">${aksiyon}</div>
         ${acikForm ? `<form class="fp-basvuru-form" data-fp-form="${esc(f.id)}">
           <input type="text" class="fp-basvuru-girdi" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Başvuru mesajın (örn. Aktif kaptanım, katılmak istiyorum!)" value="${esc(basvuruNot)}">
           <button type="submit" class="fd ana fp-basvuru-gonder">Başvuruyu Gönder</button>
         </form>` : ''}
-      </div>`;
+      </article>`;
     }).join('');
 
-    pencere.innerHTML = `${filo ? filoUstBaslik() : ust('Filolar', 'Bir filoya başvur ya da kendi filonu kur')}
+    pencere.innerHTML = `${filo ? filoUstBaslik() : ust('Filolar', 'Bir sancağın altına gir ya da kendi sancağını aç')}
       <div id="fp-davet-yer">${davetHtml()}</div>
+      <div class="${filo ? '' : 'fp-iki'}"><div>
       <div class="fp-filtre-bar">
         <input type="text" id="fp-liste-ara" class="fp-basvuru-girdi" placeholder="Filo adı, kısaltma veya başkan ara..." value="${esc(listeArama)}">
         <button type="button" class="fd${sadeceBosYer ? ' aktif' : ''}" data-fp="filtre_bos">Boş yeri olanlar</button>
       </div>
-      <div class="fp-liste-sar">${satirlar || '<p class="fp-bos">Aramaya uygun filo bulunamadı.</p>'}</div>`;
+      ${satirlar || '<p class="fp-bos">Aramaya uygun filo bulunamadı.</p>'}
+      </div>${filo ? '' : `<aside>
+        ${nedenler('Filoya girince', [
+          ['Her gün gülle', 'Dökümhanesi olan filo, dünkü Emeğine göre sana Demir Gülle ayırır.'],
+          ['Daha çok hasar', 'Denize çıkan her üye için düşman gemilerine +%1 (en çok %10), oyunculara +%0,5 (en çok %5).'],
+          ['Yalnız kalmazsın', 'Yardım istersin, filo arkadaşların haritada yerini görür.'],
+          ['Filo Kaçakçısı', 'Adası olan filoların üyelerine özel mallar satar.']])}
+        <section class="fp-kart fp-sancagin"><h3>Kendi sancağın</h3><p>Adını, kısaltmanı ve rengini seç, ${FILO_MAX_UYE} kaptana kadar topla.</p>
+          <button type="button" class="fd" data-fp="sekme" data-v="kur">Filo Kur · ${paraMetinHTML(FILO_BEDEL, 'altin', { boyut: 14 })}</button></section>
+      </aside>`}</div>`;
 
     const araInp = bul('#fp-liste-ara');
     if (araInp) {
@@ -387,22 +400,29 @@ export function filoPanelKur({
   // ---- Filo kurma formu ----
   function formCiz() {
     sonImza = 'form';
-    pencere.innerHTML = `${ust('Filo Kur', `Aynı sancak altında en fazla ${FILO_MAX_UYE} kaptan · ${FILO_MAX_SUBAY} yönetici`)}
+    pencere.innerHTML = `${ust('Filo Kur', 'Kendi sancağını aç, kaptanlarını topla', { renk: taslak.renk })}
       <div id="fp-davet-yer"></div>
-      <form class="fp-form" id="fp-form">
-        <div class="fp-onizleme"><div id="fp-arma"></div><b id="fp-ad-onizleme"></b><small>Kılıçlı Kalkan Sancağı</small></div>
-        <div class="fp-alanlar">
-          <label>Filo Adı<input id="fp-ad" maxlength="${FILO_AD_EN_COK}" autocomplete="off" spellcheck="false" placeholder="Kara Martılar" value="${esc(taslak.ad)}"></label>
-          <label>Kısaltma (en fazla 3 harf)<input id="fp-kisa" maxlength="3" autocomplete="off" spellcheck="false" placeholder="KRM" value="${esc(taslak.kisaltma)}"></label>
-          <div class="fp-etiket">Arma Rengi</div>${renkler(taslak.renk)}
+      <form class="fp-form fp-iki" id="fp-form">
+        <div>
+          <div class="fp-sancak"><div id="fp-arma"></div><div><h3 id="fp-ad-onizleme"></h3><p>Başkan <b>${esc(profil.veri.ad || 'Kaptan')}</b> · Seviye <b>1</b> · <b>1/${FILO_MAX_UYE}</b> kaptan</p></div></div>
+          <div class="fp-alanlar">
+            <label>Filo Adı<input id="fp-ad" maxlength="${FILO_AD_EN_COK}" autocomplete="off" spellcheck="false" placeholder="Kara Martılar" value="${esc(taslak.ad)}"></label>
+            <label>Kısaltma<input id="fp-kisa" maxlength="3" autocomplete="off" spellcheck="false" placeholder="KRM" value="${esc(taslak.kisaltma)}"></label>
+          </div>
+          <div class="fp-etiket">Sancak Rengi</div>${renkler(taslak.renk)}
         </div>
-      </form>
-      <div class="fp-kural-grid">
-        <div class="fp-kural-kutu"><b>🛡 Sancak &amp; Harita</b><span>Arman geminde görünür; filo arkadaşların mini haritada özel renkle parlar.</span></div>
-        <div class="fp-kural-kutu"><b>⚔ Günlük Aktiflik Bonusu</b><span>O gün denize çıkan her üye için PvE <b>+%1</b> (maks +%10), PvP <b>+%0.5</b> (maks +%5) hasar.</span></div>
-        <div class="fp-kural-kutu"><b>⭐ Yönetici &amp; Filo Komutları</b><span>Yöneticilerin başvuru ve davetlere bakar; her üye Yardım ister, Toplan emrini başkan verir.</span></div>
-      </div>
-      <div class="fp-alt"><span id="fp-not" role="status"></span><button type="submit" form="fp-form" class="fd ana fp-kur">Filo Kur · ${paraMetinHTML(FILO_BEDEL, 'altin', { boyut: 14 })}</button></div>`;
+        <aside>
+          ${nedenler('Başkan olunca', [
+            ['Kaptanlarını seç', 'Başvuruları kabul eder, yakındaki filosuz kaptanları davet edersin.'],
+            ['Yöneticilerini ata', `${FILO_MAX_SUBAY} yönetici başvuru ve davetlere seninle bakar.`],
+            ['Vergiyi belirle', 'Üyelerin kazandığı Altından Filo Kasasına girecek payı sen seçersin.'],
+            ['Denizleri tut', 'Filo Adası alan filonun kasasına o denizin haracı girer.']])}
+          <section class="fp-kart fp-bedel"><h3>Kuruluş bedeli</h3>
+            <div class="fp-yerim-deger"><span>Altının<b id="fp-altin"></b></span><span>Bedel<b>${sayi(FILO_BEDEL)}</b></span></div>
+            <p id="fp-not" role="status"></p>
+            <button type="submit" class="fd ana fp-kur">Filoyu Kur</button></section>
+        </aside>
+      </form>`;
     bul('.fp-form').addEventListener('submit', e => { e.preventDefault(); kur(); });
     bul('#fp-ad').addEventListener('input', e => { taslak.ad = e.target.value; hata = ''; formGuncelle(); });
     bul('#fp-kisa').addEventListener('input', e => {
@@ -421,10 +441,11 @@ export function filoPanelKur({
   function formGuncelle() {
     const engel = formEngeli(), uyari = engel || hata, not = bul('#fp-not'), btn = bul('.fp-kur');
     if (!not || !btn) return;
-    bul('#fp-arma').innerHTML = filoArma(taslak.kisaltma || 'KRM', taslak.renk);
-    bul('#fp-arma').classList.toggle('bos', !taslak.kisaltma);
-    bul('#fp-ad-onizleme').textContent = filoAdTemizle(taslak.ad) || 'Filo Adı';
-    not.textContent = uyari || `Altının: ${sayi(profil.veri.altin)}`;
+    bul('#fp-arma').innerHTML = filoArma(taslak.kisaltma, taslak.renk);
+    bul('#fp-ad-onizleme').textContent = filoAdTemizle(taslak.ad) || 'Filonun Adı';
+    pencere.querySelectorAll('.fp-ust, .fp-sancak').forEach(e => e.style.setProperty('--sancak', taslak.renk));
+    bul('#fp-altin').textContent = sayi(profil.veri.altin);
+    not.textContent = uyari || `Kurunca sana ${sayi((profil.veri.altin || 0) - FILO_BEDEL)} Altın kalır.`;
     not.classList.toggle('hata', !!uyari);
     btn.disabled = !!engel || !!bekliyor;
   }
