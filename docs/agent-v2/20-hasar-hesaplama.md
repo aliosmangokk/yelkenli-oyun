@@ -76,11 +76,12 @@ sonSancak = III-5 aktifse 1 − (.18 / .32) : 1
 KALKAN AÇIK:  hasar = max(1, round(dmg × (1 − azalt) × (1 − efZirh) × guvEngelC × sonSancak))
               azalt = .65 (normal) / .85 (ilk 0.75 sn Kusursuz Siper)  — gülle bonusu YOK
 KALKANSIZ:    hasar = max(1, round(dmg × gülleBonus × (1 − efZirh) × guvEngelC × sonSancak))
-              gülleBonus: kar 1.15 · demir 1 ; kraken × 0.65
+              gülleBonus: kar 1.08 · kor 1.08 · demir 1 (`GULLE_HASAR_CARPANI`) ; kraken × 0.65
 ```
 - `s.zirh`: oyuncuda gemi modeli (30), NPC'de aile kademesi (40). `s.sk.zirh`: III-1 (3/6/9).
 - Can çalma: atıcı `gerçek hasar × min(9, canCalma)/100` iyileşir.
-- Kar güllesi 3.6 sn yavaşlatır (zincir güllesi 2026-12-12'de kaldırıldı) (NPC'nin kar güllesi oyuncuyu yavaşlatmaz: `yavaslat = false`).
+- Kor Güllesi: vuruş hasarı Kar ile aynı (×1.08), yangının **ek hasarı yoktur** (`yanmaTik = 0`). Kalkansız isabette `s.yanmaSure = KOR_YANMA_SN` (5 sn); bu sürede tamir işlemez (`kalkanAdim`, `tamirAc`). Yeni isabet süreyi baştan başlatır, üst üste binmez; limanda söner. Kalkan açıkken, şarapnelde ve kulede yangın çıkmaz.
+- Kar güllesi 3.5 sn yavaşlatır (zincir güllesi 2026-12-12'de kaldırıldı) (NPC'nin kar güllesi oyuncuyu yavaşlatmaz: `yavaslat = false`).
 - III-5 Son Sancak: can %30'un altına inince 3 sn azaltma + top dolumları 0.8 sn (V1: 1.0) ileri sarar, 45 sn bekleme.
 
 ### 7) Can (max HP) — hasarın karşılığı

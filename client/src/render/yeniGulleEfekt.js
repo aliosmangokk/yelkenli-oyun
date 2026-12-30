@@ -742,6 +742,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   const bagla = q => { q.h.tut.add(q.i); bagli.push(q); return q; };
   // Ömrü uzat: yeni isabet yangını ya da bulutu baştan kurmaz, sürdürür. hz: ömrün yazılı olduğu sütun
   const uzat = (q, bit) => { if (bit <= q.bit) return; q.bit = bit; q.h.bit = Math.max(q.h.bit, bit); const b = q.h.a[q.hz], j = q.i * 4; b.array[j + (q.hz === 1 ? 3 : 0)] = bit - q.t0; degisti(b, q.i); };
+  const kisalt = (q, bit) => { if (bit >= q.bit) return; q.bit = bit; const b = q.h.a[q.hz], j = q.i * 4; b.array[j + (q.hz === 1 ? 3 : 0)] = bit - q.t0; degisti(b, q.i); };
   function alev(x, y, z, rx, rz, h, L, { gec = 0, yon = 0, guc = 1, tur = 0, tohum = R() * 7, gemi = null, dx = 0 } = {}) {
     const t0 = uT.value + gec, i = yer(ALV, t0, L);
     if (gemi) tur = 1 + Math.min(1, (gemi.v || 0) / 28.5);
@@ -770,7 +771,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   function gulle(tip, tur, a, b, yay, ft, r, { gec = 0, alevSn = .22, izSn = 1.3, kup = 0 } = {}) {
     r *= 1.5;
     const t0 = uT.value + gec, i = yer(G, t0, ft + izSn);
-    yaz(G, 0, i, a.x, a.y, a.z, t0); yaz(G, 1, i, b.x, b.y, b.z, ft); yaz(G, 2, i, yay, tip, R() * 7, r); yaz(G, 3, i, tur, alevSn, izSn, kup);
+    yaz(G, 0, i, a.x, a.y, a.z, t0); yaz(G, 1, i, b.x, b.y, b.z, ft); yaz(G, 2, i, yay, tip, R() * 7, r); yaz(G, 3, i, tur, alevSn, izSn, kup); return i;
   }
   const bekleyen = [];
   const sonra = (k, f) => bekleyen.push({ an: uT.value + k, f, b: benim });
@@ -933,14 +934,30 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     const ol = b.ol || 1, kb = ft * (.86 + R() * .03), M = b.ileri(kb), M2 = b.ileri(kb + .1), B = b.ileri(ft), g = gec + kb, boy = (b.x - B.x) * Math.cos(B.h) - (b.z - B.z) * Math.sin(B.h);
     const p = { x: M.x + Math.cos(M.h) * boy, y: (15 + R() * 4) * ol, z: M.z - Math.sin(M.h) * boy }, hx = (M2.x - M.x) * 10, hz = (M2.z - M.z) * 10;
     gulle(0, 0, a, p, yay * (.78 + R() * .34), kb, .95, { gec, alevSn: .10, izSn: 1.9, kup: 1 });
+    catla(p, hx, hz, ol, f => b.ileri(kb + f), b, ft - kb, g, 4 * ol); suIsigi(M, g, .5, 46, .34);
+  }
+  // p: çatladığı yer · hx,hz: geminin hızı · ileri(sn): geminin o andan sn sonraki yeri · b: ilk parçanın düştüğü nokta · kal: ona kalan süre · gy: güverte yüksekliği
+  function catla(p, hx, hz, ol, ileri, b, kal, g, gy) {
     const f = ON(10); parca(2, p.x + f[0], p.y + f[1], p.z + f[2], { gec: g, vx: hx, vz: hz, L: .16, s: 12, s2: 17, c: RENK[0].a, c2: RENK[0].b, o: .9 });
     hacim(0, 0, p.x, p.y, p.z, 6.2, 5.4, 5, 1.4, { gec: g, vx: hx, vy: 1, vz: hz, cek: 4 }); kivilcim(p.x, p.y, p.z, 12, 20, 0, { gec: g });
     for (let i = 0; i < 7; i++) { // her parça, düşeceği andaki güverteyi bulur; doğal dursun diye biri küpeşteden denize seker
-      const sf = i ? ft - kb + R() * .26 : ft - kb, Q = b.ileri(kb + sf), dx = (R() - .5) * 13 * ol, dis = i === 6, dz = dis ? (R() < .5 ? -1 : 1) * (3.9 + R() * .9) * ol : (R() - .5) * 3.4 * ol, c = Math.cos(Q.h), s = Math.sin(Q.h);
-      const u = i ? { x: Q.x + c * dx + s * dz, y: dis ? .3 : 4 * ol, z: Q.z - s * dx + c * dz } : b;
+      const sf = i ? kal + R() * .26 : kal, Q = ileri(sf), dx = (R() - .5) * 13 * ol, dis = i === 6, dz = dis ? (R() < .5 ? -1 : 1) * (3.9 + R() * .9) * ol : (R() - .5) * 3.4 * ol, c = Math.cos(Q.h), s = Math.sin(Q.h);
+      const u = i ? { x: Q.x + c * dx + s * dz, y: dis ? .3 : gy, z: Q.z - s * dx + c * dz } : b;
       gulle(0, 0, p, u, 1 + R() * 3, sf, .40 + R() * .22, { gec: g, alevSn: .10 + R() * .05, izSn: 1.1 + R() * .4, kup: 1 }); kivilcim(u.x, u.y + .5, u.z, 5, 13, 0, { gec: g + sf });
     }
-    suIsigi(M, g, .5, 46, .34);
+  }
+  // Oyundaki uçuş: hedef canlıdır. Küpün varacağı yer her karede geminin o anki hızına ve dönüşüne göre düzeltilir, bu yüzden hep geminin üstünde çatlar
+  const ucan = [];
+  const sonrasi = (s, f) => { const v = s.hp > 0 ? s.v || 0 : 0, w = Math.max(-.9, Math.min(.9, s.turn || 0)), h = s.h + w * f / 2; return { x: s.x + Math.cos(h) * v * f, z: s.z - Math.sin(h) * v * f, h: s.h + w * f }; };
+  const gemide = (q, f, y) => { const M = sonrasi(q.s, f); return { x: M.x + Math.cos(M.h) * q.boy + q.dx, y, z: M.z - Math.sin(M.h) * q.boy + q.dz, h: M.h }; };
+  function ucanAdim(t) {
+    for (let i = ucan.length - 1; i >= 0; i--) {
+      const q = ucan[i], kal = q.t0 + q.kb - t;
+      if (kal > 0) { if (q.s?.hp > 0) { q.p = gemide(q, kal, q.y); yaz(G, 1, q.i, q.p.x, q.p.y, q.p.z, q.kb); } continue; }
+      ucan.splice(i, 1); G.tut.delete(q.i); if (q.iska) continue;
+      const s = q.s, H = s ? hizV(s) : { x: 0, z: 0 }, o = benim, k2 = q.ft - q.kb; benim = q.b;
+      catla(q.p, H.x, H.z, q.ol, f => s ? sonrasi(s, f) : q.p, s ? gemide(q, k2, q.gy) : { ...q.p, y: q.gy }, k2, 0, q.gy); suIsigi(q.p, 0, .5, 46, .34); benim = o;
+    }
   }
 
   const yuklu = [];
@@ -950,6 +967,15 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     // Rum Ateşi'nin iki uçuşu: 1 kara duman · 2 ateş yağmuru
     rumUcus: 1,
     rumGulle(a, b, yay, ft, gec = 0) { [rumDuman, rumYagmur][e.rumUcus - 1](a, b, yay, ft, gec); },
+
+    // Oyundaki Kor Güllesi. s: hedefin canlı durumu (yoksa son bilinen p noktasına gider) · boy: geminin boyunca düşeceği yer (m) · gy: güverte yüksekliği
+    // iska: havada çatlamaz, {dx,dz} kadar geminin yanına, suya düşer. Dönen kayıt ucusSil'e verilir
+    korGulle(a, s, p, yay, ft, { boy = 0, dx = 0, dz = 0, gy = 4, ol = 1, iska = false, gec = 0 } = {}) {
+      const kb = iska ? ft : ft * (.86 + R() * .03), y = iska ? .5 : gy + (11 + R() * 4) * ol, q = { s, boy, dx, dz, gy, ol, iska, ft, kb, y, b: benim, t0: uT.value + gec, p: { x: p.x, y, z: p.z } };
+      if (s?.hp > 0) q.p = gemide(q, kb + gec, y);
+      q.i = gulle(0, 0, a, q.p, yay * (.78 + R() * .34), kb, .95, { gec, alevSn: .10, izSn: 1.9, kup: 1 }); G.tut.add(q.i); ucan.push(q); return q;
+    },
+    ucusSil(q) { const i = ucan.indexOf(q); if (i < 0) return; ucan.splice(i, 1); G.tut.delete(q.i); yaz(G, 0, q.i, 0, -999, 0, -999); },
 
     // Yüklü gülleler: uçarken birbirine elektrik atlatır
     firtinaGulle(a, b, yay, ft, gec = 0) {
@@ -964,26 +990,22 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     // ---------- 1 · RUM ATEŞİ ----------
     // gemi: {x,z,h,v,gemiOlcek} canlı nesne · noktalar: {x,y,z,gec} (gec: ilk vuruştan sonra kaç sn) · yan: vurulan borda (+1/-1) · sure: yanma süresi
     // Deniz isabet noktasında yanar; gövdedeki yangın gemiyle gider, kıça yürür ve arkasındaki ize dökülür. Yanarken yeni isabet süreyi baştan başlatır
-    rumIsabet(gemi, noktalar, yan, sure = 5) {
+    // patla: false ise güverte patlaması çizilmez (başka bir efekt çiziyordur) · orta: yangının gemi boyundaki yeri, verilmezse noktaların ortası
+    rumIsabet(gemi, noktalar, yan, sure = 5, { patla = true, orta = null } = {}) {
       const ol = gemi.gemiOlcek || 1, c = Math.cos(gemi.h), s = -Math.sin(gemi.h), ust = e.rumUcus === 2, sx = ust ? 0 : Math.sin(gemi.h) * yan, sz = ust ? 0 : Math.cos(gemi.h) * yan, H = hizV(gemi), kic = -7.6 * ol, t = uT.value;
-      gemiyle(gemi, () => noktalar.forEach(n => {
-        const g = n.gec || 0;
-        hacim(0, 0, n.x, n.y + 1.2, n.z, 7.4, 7.4, 6.8, 1.5, { gec: g, vx: sx * 2, vy: 3.6, vz: sz * 2, cek: 7 });
-        flasla(n.x, n.y + 1, n.z, 17, 0, { gec: g, L: .12, o: .8, yer: .5 });
-        for (let j = 0; j < 8; j++) { const a = R() * TAU, v = 3 + R() * 8; parca(0, n.x, n.y + 1, n.z, { gec: g, vx: Math.cos(a) * v * .6 + sx * v * .5, vy: 3 + R() * 7, vz: Math.sin(a) * v * .6 + sz * v * .5, L: 1.2, s: .42 + R() * .3, s2: .22, dr: .3, g: 15, rot: .13, c: RENK[0].a, c2: RENK[0].b, o: 1.2 }); }
-        kivilcim(n.x, n.y + 1, n.z, 10, 24, 0, { gec: g });
-      }), 0);
-      isik?.(gemi.x + sx * 4, 3.2 * ol + 3, gemi.z + sz * 4, 4, .7, 0xff8a2a); sars(.45, .35);
+      if (patla) e.rumPatla(gemi, noktalar, sx, sz);
+      // Aynı salvonun sonraki gülleleri ya da hemen ardından gelen salvo: yeni şerit açılmaz, süren yangının süresi tazelenir
+      const Y0 = yanan.get(gemi); if (Y0 && Y0.ate.bit > t && t - Y0.son.t < 1) { Y0.ate.bit = t + sure; Y0.b = Y0.b || benim; Y0.parca.forEach(q => uzat(q, t + sure + .6)); Y0.son.sure = t + sure - Y0.son.t; return; }
       // Düştüğü yerde deniz tutuşur ve orada kalır. Tek şerittir: isabette geniş başlar, geminin izine doğru incelir; ince ucundan başlayarak söner
       let dw = 0; for (const n of noktalar) dw += ((n.x - gemi.x) * c + (n.z - gemi.z) * s) / noktalar.length;
       const son = { x: 0, z: 0, yol: 0, yan: ust ? 0 : yan, en: ust ? .74 : 1, t, ol, sure }, bas = d => { const o = izYan(son, d), b = (ust ? kic : dw - 9) + d; return { x: gemi.x + c * b + sx * o, z: gemi.z + s * b + sz * o }; };
       Object.assign(son, bas(0)); son.bx = son.x; son.bz = son.z; if (!ust) for (let d = 3.5; d < 15; d += 3.5) { const q = bas(d); izDilim(son, q.x, q.z, 3.5, 1e4, .06 + Math.abs(d - 9) * .02); }
       { const q = bas(9); parca(5, q.x, .45, q.z, { gec: ust ? .45 : .10, L: sure * 1.3, s: 58, s2: 62, rot: 0, c: [1.3, .42, .07], o: .6, oran: .8 }); kor(q.x, 1, q.z, 20, 7, 0, { gec: ust ? .7 : .2 }); }
       let Y = yanan.get(gemi);
-      if (Y && Y.ate.bit > t) { Y.ate.bit = t + sure; Y.parca.forEach(q => uzat(q, t + sure + .6)); Y.eski = Y.eski || Y.son; Y.son = son; return; }
+      if (Y && Y.ate.bit > t) { Y.ate.bit = t + sure; Y.parca.forEach(q => uzat(q, t + sure + .6)); Y.eski = Y.eski || Y.son; Y.son = son; Y.b = benim; return; }
       // İsabetin gemi boyundaki yeri
-      let dx = 0; for (const n of noktalar) dx += ((n.x - gemi.x - H.x * (n.gec || 0)) * c + (n.z - gemi.z - H.z * (n.gec || 0)) * s) / noktalar.length; dx = Math.max(-6 * ol, Math.min(6 * ol, dx));
-      Y = { parca: [], ate: null, son }; yanan.set(gemi, Y);
+      let dx = orta ?? 0; if (orta == null) for (const n of noktalar) dx += ((n.x - gemi.x - H.x * (n.gec || 0)) * c + (n.z - gemi.z - H.z * (n.gec || 0)) * s) / noktalar.length; dx = Math.max(-6 * ol, Math.min(6 * ol, dx));
+      Y = { parca: [], ate: null, son, b: benim }; yanan.set(gemi, Y);
       const ek = (y, d, rx, rz, h, gec, guc) => Y.parca.push(alev(gemi.x, y * ol, gemi.z, rx * ol, rz * ol, h * ol, sure + .6 - gec, { gec, yon: gemi.h, gemi, dx: d, guc }));
       ek(3.7, dx, 6.5, 3.4, 13, .12, .95); ek(3.6, (dx + kic) / 2, 6.5, 3.2, 10, .75, .92); ek(9, dx - 1.5 * ol, 6, 2.6, 13, 1.3, .72);
       for (let i = 0; i < 3; i++) Y.parca.push(sivi(gemi, dx + (kic * .75 - dx) * i / 2, yan, 3.9 * ol, (4.6 + R() * 1.4) * ol, 4.1 * ol, sure + .6, .08 + i * .22));
@@ -1000,9 +1022,26 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
           karaDuman(gx + w[0], (13 + R() * 8) * ol + w[1], gz + w[2], 12 * ol, 2.3, { o: .22, vy: 9, c: [.13, .115, .105], c2: [.30, .285, .275] });
           if (R() < .7) kor(gx, 5 * ol, gz, 2, 2, 0, { gec: 0, L: 1.6, kalk: 1.2 });
           suIsigi({ x: gemi.x + c * kic * .6, z: gemi.z + s * kic * .6 }, 0, .55, 50, .22);
-          isik?.(gemi.x, 7, gemi.z, 1.7 + R() * .5, .3, 0xff8a2a);
+          if (Y.b) isik?.(gemi.x, 7, gemi.z, 1.7 + R() * .5, .3, 0xff8a2a); // tek ışık var: çok gemi yanarken aralarında gezinmesin
         });
       });
+    },
+
+    // Güllenin değdiği yerdeki patlama, yangın çıkarmadan (yangını rumIsabet başlatır)
+    rumPatla(gemi, noktalar, sx = 0, sz = 0) {
+      const n0 = noktalar[0];
+      gemiyle(gemi, () => noktalar.forEach(n => {
+        const g = n.gec || 0;
+        hacim(0, 0, n.x, n.y + 1.2, n.z, 7.4, 7.4, 6.8, 1.5, { gec: g, vx: sx * 2, vy: 3.6, vz: sz * 2, cek: 7 });
+        flasla(n.x, n.y + 1, n.z, 17, 0, { gec: g, L: .12, o: .8, yer: .5 });
+        for (let j = 0; j < 8; j++) { const a = R() * TAU, v = 3 + R() * 8; parca(0, n.x, n.y + 1, n.z, { gec: g, vx: Math.cos(a) * v * .6 + sx * v * .5, vy: 3 + R() * 7, vz: Math.sin(a) * v * .6 + sz * v * .5, L: 1.2, s: .42 + R() * .3, s2: .22, dr: .3, g: 15, rot: .13, c: RENK[0].a, c2: RENK[0].b, o: 1.2 }); }
+        kivilcim(n.x, n.y + 1, n.z, 10, 24, 0, { gec: g });
+      }), 0);
+      isik?.(n0.x + sx * 4, n0.y + 2, n0.z + sz * 4, 4, .7, 0xff8a2a); sars(.45, .35);
+    },
+    // Gemi battı, limana girdi ya da görünmez oldu: gövdedeki ateş yarım saniyede söner; denizdeki yağ olduğu yerde yanıp biter
+    sondur(gemi) {
+      const Y = yanan.get(gemi); if (!Y) return; const t = uT.value; yanan.delete(gemi); Y.ate.bit = Math.min(Y.ate.bit, t); Y.parca.forEach(q => kisalt(q, q.t0 > t ? q.t0 + .01 : t + .5));
     },
 
     // ---------- 2 · FIRTINA ÇAĞIRAN ----------
@@ -1171,6 +1210,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
         d[j] = g.x + c * b.dx + Math.sin(g.h) * ya; d[j + 1] = b.y; d[j + 2] = g.z + s * b.dx + Math.cos(g.h) * ya;
         b.h.a[1].array[j] = g.h; degisti(b.h.a[1], b.i);
       }
+      ucanAdim(t);
       if (mizrak.acik) { const k = (t - mizrak.t0) / mizrak.ft; if (k >= 1) { mizrak.acik = MIZ.visible = false; } else {
         MIZ.position.lerpVectors(mizrak.a, mizrak.b, Math.max(0, k)); MIZ.quaternion.setFromAxisAngle(mizrak.eks, (t - mizrak.t0) * 16);
       } }
@@ -1183,7 +1223,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
         if (y > girdap.sure + 1.3) girdap.acik = GIR.visible = false;
       }
       for (const h of HEPSI) { h.m.visible = isit > 0 || (h.m.visible && t <= h.bit); yukle(h); }
-      if (isit > 0 && !--isit) GIR.visible = girdap.acik, MIZ.visible = mizrak.acik;
+      if (isit < 0) isit = 0, GIR.visible = girdap.acik, MIZ.visible = mizrak.acik;
     },
     // Yükleme ekranında bir kez çağrılır: bütün programlar ve gürültü dokusu önden hazırlanır, ilk atışta takılma olmaz
     // Derlemenin ardından boş havuzlar iki kare gerçekten çizilir: ekran kartı son hazırlığını ancak ilk çizimde yapar
@@ -1194,6 +1234,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     // Her karede sahneden hemen önce çağrılır. Yanan bir şey yoksa hiçbir iş yapmaz
     olcek: 1,
     tampon(R, C) {
+      if (isit > 0 && !--isit) isit = -1; // ısıtma karesi ancak gerçekten çizilince sayılır (giriş ekranı açıkken sahne çizilmez)
       TAM.visible = ISI.m.visible || ALV.m.visible || H.m.visible; if (!TAM.visible) return;
       // Resmin tam boyu 1 ekran noktası = 1 örnek; Retina ekranda dörtte bir iş, gözle fark yok
       const b = R.getDrawingBufferSize(g2b), kb = Math.min(1, 1 / R.getPixelRatio()), W = Math.max(1, Math.round(b.x * kb)), Y = Math.max(1, Math.round(b.y * kb)), q = e.olcek * KADEME[hz.k][0];
@@ -1225,7 +1266,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       return hz.k;
     },
     kalite(k) { uAdim.value = Math.max(14, Math.round(adim * k)); },
-    temizle() { yanan.clear(); firtinali.clear(); bekleyen.length = surekli.length = bagli.length = yuklu.length = 0; for (const h of HEPSI) h.bos(); GIR.visible = MIZ.visible = girdap.acik = mizrak.acik = false; uT.value = 0; }
+    temizle() { yanan.clear(); firtinali.clear(); bekleyen.length = surekli.length = bagli.length = yuklu.length = ucan.length = 0; for (const h of HEPSI) h.bos(); GIR.visible = MIZ.visible = girdap.acik = mizrak.acik = false; uT.value = 0; }
   };
   return e;
 }

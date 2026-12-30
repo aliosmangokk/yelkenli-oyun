@@ -437,6 +437,8 @@ declare module "*shared/atisMekanik.js" {
   export const DEMIRCI_HAR_TABLO: Record<number, { sans: number; harArtis: number }>;
   export function demirciHarBilgi(kaynakSv?: number): { sans: number; harArtis: number };
   export function gulleCarpaniAl(muhimmat?: string): number;
+  export function gecerliGulle(muhimmat?: any): 'demir' | 'kar' | 'kor';
+  export const KOR_YANMA_SN: number;
 }
 
 declare module "*shared/haritalar.js" {

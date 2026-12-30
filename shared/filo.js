@@ -41,8 +41,8 @@ export const FILO_KACAKCI_MALLAR = [
   {
     id: 'kacak_kar',
     ad: 'Kaçak Kar Güllesi Kasası',
-    ozet: '+1.000 Kar Güllesi (%40 İndirimli)',
-    aciklama: 'Market fiyatı 30 İnci olan Kar Güllesi ada sahiplerine özel 18 İnci.',
+    ozet: '+1.000 Kar Güllesi (%82 İndirimli)',
+    aciklama: 'Market fiyatı 100 İnci olan Kar Güllesi ada sahiplerine özel 18 İnci.',
     para: 'inci',
     fiyat: 18,
     limit: 2,

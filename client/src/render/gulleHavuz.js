@@ -55,11 +55,12 @@ function golgeLekeDoku() {
   return new THREE.CanvasTexture(c);
 }
 
-const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
+const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' || m === 'kor' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
 
 // ozel: efsanevi topların gülle çizimi (ozelTopEfekt.js); verilmezse hepsi olağan gülledir
-export function gulleHavuzKur(S, ozel = null) {
-  const ozelSil = B => { if (B.ozG >= 0) { ozel.gulleSil(B.ozG); B.ozG = -1; } };
+// kor: Kor Güllesi'nin uçuşu (korGulle.js) { at(B, hedefDurumu) → kayıt, sil(kayıt) }
+export function gulleHavuzKur(S, ozel = null, kor = null) {
+  const ozelSil = B => { if (B.ozG >= 0) { ozel.gulleSil(B.ozG); B.ozG = -1; } if (B.korG) { kor.sil(B.korG); B.korG = null; } };
   const geo = new THREE.SphereGeometry(.713, 12, 10); // V3 +%20 büyütülmüş net gülle (.594 → .713)
   const matlar = [
     new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 }),
@@ -288,6 +289,9 @@ export function gulleHavuzKur(S, ozel = null) {
     B.yerelKervan = !!veri.yerelKervan; // kervan sunucuda yok: isabeti istemci işler, taşınmazsa gülle suya düşmüş sayılır
     B.sapX = veri.sapX || 0;
     B.sapZ = veri.sapZ || 0;
+    B.korMu = !!kor && B.muhimmat === 'kor' && !B.yankiAtis; // kendi topu çizilmez, onu korGulle.js uçurur
+    B.korSira = veri.korSira ?? -1;
+    B.korAdet = veri.korAdet || 0;
     return B;
   }
 
@@ -359,8 +363,9 @@ export function gulleHavuzKur(S, ozel = null) {
       if (B.t < 0) continue;
 
       // Kilitli hareketli hedef (PvP/NPC) uçuş sırasında canlı takip edilir → görsel gülle hedefe tam oturur!
+      let hs = null;
       if (hedefBul && B.hedefId && B.hedefTip) {
-        const hs = hedefBul(B.hedefTip, B.hedefId);
+        hs = hedefBul(B.hedefTip, B.hedefId);
         if (hs && hs.hp > 0) {
           B.px = hs.x + B.sapX;
           B.pz = hs.z + B.sapZ;
@@ -375,6 +380,7 @@ export function gulleHavuzKur(S, ozel = null) {
         if (ozel && (B.yankiAtis || (B.ozelTip && B.muhTip === MUH_DEMIR))) {
           B.ozG = ozel.gulle(OZEL_TIP[B.ozelTip] ?? 0, B.ox, B.oy, B.oz, B.px, B.py, B.pz, B.h, B.ft, { hayalet: B.yankiAtis, t: B.t });
         }
+        if (B.korMu) B.korG = kor.at(B, hs);
         cikan.push(B);
       }
 
@@ -382,6 +388,7 @@ export function gulleHavuzKur(S, ozel = null) {
         inen.push(B);
         B.aktif = false;
         B.ozG = -1; // dumanı kendiliğinden söner
+        B.korG = null;
         B.hedefTip = '';
         B.hedefId = '';
         aktifListe[a] = aktifListe[--aktifSayi];
@@ -398,7 +405,7 @@ export function gulleHavuzKur(S, ozel = null) {
 
       // Ekran/AOI dışı mermilerin GPU matrisi ve parçacık izi atlanır
       const gor = !gorunurTest || gorunurTest(nx, nz);
-      if (gor) {
+      if (gor && !B.korMu) {
         // Gülle boyutu mühimmat türüne göre sabit (Demir: 1.265×, Kar Güllesi: 1.69×, diğerleri: 1.15×; barut gülle boyutunu değiştirmez)
         const sc = (B.agir ? 1.32 : 1) * (B.muhTip === MUH_KAR ? 1.69 : B.muhTip === MUH_GUNES ? GUNES_OLCEK : B.muhTip === MUH_DEMIR ? 1.265 : 1.15);
         if (B.muhTip === MUH_KAR) {

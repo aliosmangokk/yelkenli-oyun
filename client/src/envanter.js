@@ -1,4 +1,5 @@
 import { AYAR } from '../../shared/sim.js';
+import { gecerliGulle } from '../../shared/atisMekanik.js';
 import { skillStatHesapla } from '../../shared/skiller.js';
 import { kaptanStat } from '../../shared/kaptanKartlari.js';
 import {
@@ -29,6 +30,7 @@ import barutImg from './assets/barut.webp';
 import barutSeffafImg from './assets/barut_seffaf.webp';
 import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
+import korGulleImg from './assets/hud/kor.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topInciSv3Img, topSv4Img, topSv5Img];
 export const OZEL_TOP_GORSEL = {
@@ -1847,12 +1849,12 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   function gullelerCiz() {
     if (!gulleAlanEl) return;
     const c = profil?.veri?.cephane || {};
-    const hamAktif = aktifMuhimmatAl?.();
-    const aktif = hamAktif === 'kar' ? 'kar' : 'demir';
+    const aktif = gecerliGulle(aktifMuhimmatAl?.());
     // Yalnızca sahip olunan (stok > 0) gülleler sergilenir.
     const kartlar = [
       { id: 'demir', ad: 'Demir Gülle', stok: c.demir || 0, img: demirGulleImg },
-      { id: 'kar', ad: 'Kar Güllesi', stok: c.kar || 0, img: karGulleImg }
+      { id: 'kar', ad: 'Kar Güllesi', stok: c.kar || 0, img: karGulleImg, yildiz: true },
+      { id: 'kor', ad: 'Kor Güllesi', stok: c.kor || 0, img: korGulleImg, yildiz: true }
     ].filter(k => k.stok > 0);
     gulleAlanEl.innerHTML = `
       <div class="env-bolum-ad">Gülleler</div>
@@ -1862,7 +1864,7 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
               const secili = aktif === k.id;
               return `<div class="eg-satir${secili ? ' aktif' : ''}" data-env-muh="${k.id}">
                 <div class="eg-kart-ikon"><img src="${k.img}" alt="${k.ad}" draggable="false"></div>
-                <div class="eg-ad">${k.ad}</div>
+                <div class="eg-ad">${k.ad}${k.yildiz ? ' <span class="m3-elit-yildiz" title="Elit Gülle">★</span>' : ''}</div>
                 <div class="eg-stok">${k.stok.toLocaleString('tr-TR')}</div>
                 <button type="button" class="eg-btn${secili ? ' secili' : ''}" data-env-muh="${k.id}">${secili ? '✓ Aktif' : 'Seç'}</button>
               </div>`;

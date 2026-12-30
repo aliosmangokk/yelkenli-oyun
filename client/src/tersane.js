@@ -30,6 +30,7 @@ import {
 import { YELKEN_GORSEL_URL, GOVDE_PALETLERI } from './render/gemi.js';
 import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
+import korGulleImg from './assets/hud/kor.webp';
 import mayinIkonImg from './assets/hud/mayin.webp';
 import { aoeMiniBakiyeHTML, paraMetinHTML, ALTIN_SVG, INCI_SVG, RUH_KRISTAL_SVG } from './paraIkon.js';
 
@@ -2253,16 +2254,33 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
           id: 'kar',
           grup: 'gulle',
           ad: 'Kar Güllesi',
+          yildiz: true,
           tus: 'Alt Bar · Gülle',
           adet: 1000,
           para: 'inci',
-          fiyat: 30,
+          fiyat: 100,
           renk: '#8ceeff',
           stok: v.cephane.kar || 0,
           acik: true,
           etki: '+%8 Buz & 3.5 sn Yavaşlatma',
           detay: 'İsabette +%8 buz hasarı vurur ve hedef gemiyi 3.5 sn yavaşlatarak manevra kaçınmasını kırar. Herkese açıktır.',
           gorsel: `<img class="ana" src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`
+        },
+        {
+          id: 'kor',
+          grup: 'gulle',
+          ad: 'Kor Güllesi',
+          yildiz: true,
+          tus: 'Alt Bar · Gülle',
+          adet: 1000,
+          para: 'inci',
+          fiyat: 100,
+          renk: '#ff9a4d',
+          stok: v.cephane.kor || 0,
+          acik: true,
+          etki: '+%8 Hasar & 5 sn Yangın',
+          detay: 'Geminin üstünde çatlayıp ateş yağdırır: +%8 hasar vurur, gemi ve ardındaki deniz 5 sn yanar. Yanan gemi tamir edilemez; açık kalkan yangını önler. Herkese açıktır.',
+          gorsel: `<img class="ana" src="${korGulleImg}" alt="Kor Güllesi" draggable="false">`
         },
         {
           id: 'barut',
@@ -2317,6 +2335,8 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
         bildir(
           item.id === 'kar'
             ? `❄️ +${adetTxt} Kar Güllesi alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
+            : item.id === 'kor'
+            ? `🔥 +${adetTxt} Kor Güllesi alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
             : item.id === 'barut'
               ? `🔥 +${adetTxt} Kara Barut alındı! Alt Bar Barut kutusuyla Barutlu Atışı (+%6 Hasar) açabilirsin.`
               : item.id === 'fici'
@@ -2338,7 +2358,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
             <span class="m3-rozet aktif">${it.stok.toLocaleString('tr-TR')}</span>
           </div>
           <div class="m3-kare">${it.gorsel}</div>
-          <div class="m3-ad">${it.ad}</div>
+          <div class="m3-ad">${it.ad}${it.yildiz ? ' <span class="m3-elit-yildiz" title="Elit Gülle">★</span>' : ''}</div>
           <div class="m3-alt">${paraMetinHTML(birimUcret, inciMi ? 'inci' : 'altin', { boyut: 13 })}</div>
         </button>`;
       };
@@ -2357,7 +2377,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
           <section class="m3-katalog">
             <div class="m3-kat-ust">
               <span class="m3-kat-baslik">💣 Gülleler</span>
-              <span class="m3-kat-alt">Demir ve Kar Güllesi tüm kaptanlara açıktır.</span>
+              <span class="m3-kat-alt">Demir, Kar ve Kor Güllesi tüm kaptanlara açıktır.</span>
             </div>
             <div class="m3-kart-izgara ikili">${gulleKartlar}</div>
             <div class="m3-kat-ust" style="margin-top:6px">
@@ -2372,7 +2392,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
               ${secili.gorsel}
             </div>
             <div class="m3-vitrin-baslik">
-              <h2>${secili.ad}</h2>
+              <h2>${secili.ad}${secili.yildiz ? ' <span class="m3-elit-yildiz" title="Elit Gülle">★</span>' : ''}</h2>
               <small>Stok: ${secili.stok.toLocaleString('tr-TR')}</small>
             </div>
             <p class="m3-vitrin-hikaye">${secili.detay}</p>
