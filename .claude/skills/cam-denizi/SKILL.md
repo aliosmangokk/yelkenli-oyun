@@ -75,7 +75,7 @@ Adalar resimden geldiği için oyuncunun merkez payı pruva ve kıça yetmez. `s
 
 ## Flow ile ada üretimi
 
-Kullanıcının Chrome'unda Google Flow, **Nano Banana**, 1:1, **4K** indir. 8K ek detay vermiyor.
+Kullanıcının Chrome'unda Google Flow, **Nano Banana 3**, **21:9**, **4K** indir (kullanıcı kararı, 2026-12-30; eski Çam Denizi adaları 1:1 çizilmişti). 8K ek detay vermiyor. Kalite ve ölçek ölçütü Santorini liman adası: `docs/agent-v2/10-harita-ortak.md`.
 
 - Adayı baştan ürettir. Bulanık resme bağlı "yeniden çiz" istemi bulanık kalır.
 - Stil için net bir adayı referans ekle.
