@@ -1,6 +1,6 @@
 // Filo Adalarının yer tablosu: hangi denizde ada var, kuleler, iç liman, gemi çıkışı ve bina resimleri nerede.
 // Yeni ada = buraya bir satır (üretim sırası: .claude/skills/filo-adasi/SKILL.md). Noktalar ada resminin [soldan, üstten] oranıdır.
-//   sira: haritanın ada listesindeki sırası · kuleler: [sol, üst, genişlik m] zayıftan güçlüye sekiz yer (açılış seviyesi KULE_ACILIS)
+//   sira: haritanın ada listesindeki sırası · tas: kule resmini adanın kayasına uyduran renk çarpanı (yoksa olduğu gibi) · kuleler: [sol, üst, genişlik m] zayıftan güçlüye sekiz yer (açılış seviyesi KULE_ACILIS)
 //   icLiman: [sol, üst, yarıçap m] · cikis: savunma gemisinin çıktığı üç nokta · acik: ada açığındaki bekleme yeri
 //   savunma: o denizin NPC ailesi, ortak yelkeni ve tersane seviyelerine düşen kademeler
 //   binaYer: panelde binanın yazısı · deniz: panel resminin deniz rengi · kutu: seviye resminin [sol, üst, en, boy] yeri
@@ -19,7 +19,7 @@ export const FILO_ADALAR = {
     }
   },
   map1: {
-    sira: 18,
+    sira: 18, tas: [0.83, 0.88, 0.87],
     kuleler: [[0.4558, 0.1663, 16.0], [0.0902, 0.3007, 18.2], [0.7334, 0.2878, 18.2], [0.3141, 0.3608, 19.3], [0.8745, 0.5467, 21.0], [0.1527, 0.5925, 22.8], [0.6747, 0.6411, 24.5], [0.392, 0.6969, 23.9]],
     icLiman: [0.569, 0.369, 40], cikis: [[0.58, 0.351], [0.56, 0.386], [0.403, 0.568]], acik: [0.24, 1.12],
     savunma: { aile: 'lotus', yelken: 'lotus3', gemi: [1, 2, 3, 4] },
@@ -32,7 +32,7 @@ export const FILO_ADALAR = {
     }
   },
   cam: {
-    sira: 20,
+    sira: 20, tas: [0.88, 0.94, 0.95],
     kuleler: [[0.4481, 0.0874, 18.8], [0.7535, 0.1566, 18.8], [0.1161, 0.3947, 21.3], [0.8717, 0.3889, 20.0], [0.8039, 0.6169, 21.9], [0.4384, 0.4798, 20.0], [0.2698, 0.6458, 23.1], [0.5669, 0.6775, 22.5]],
     icLiman: [0.607, 0.504, 40], cikis: [[0.579, 0.516], [0.549, 0.545], [0.489, 0.66]], acik: [0.45, 1.14],
     savunma: { aile: 'sis_kurtlari', yelken: 'stav', gemi: [1, 2, 3, 4] },
@@ -45,7 +45,7 @@ export const FILO_ADALAR = {
     }
   },
   cin: {
-    sira: 17,
+    sira: 17, tas: [0.88, 0.94, 0.95],
     kuleler: [[0.238, 0.2115, 19.4], [0.7816, 0.3222, 18.2], [0.2061, 0.6816, 22.3], [0.8116, 0.616, 21.7], [0.5629, 0.2989, 18.2], [0.6575, 0.4397, 20.5], [0.5162, 0.5518, 22.3], [0.6262, 0.6789, 21.7]],
     icLiman: [0.455, 0.486, 34], cikis: [[0.455, 0.486], [0.564, 0.507], [0.576, 0.51]], acik: [0.72, 1.12],
     savunma: { aile: 'yesim_nobet', yelken: 'turna', gemi: [1, 2, 3, 4] },
@@ -97,7 +97,7 @@ export const FILO_ADALAR = {
     }
   },
   karayip: {
-    sira: 15,
+    sira: 15, tas: [0.92, 0.97, 0.97],
     kuleler: [[0.606, 0.0219, 18.8], [0.4163, 0.0701, 18.2], [0.2451, 0.1424, 18.8], [0.6028, 0.1778, 20.0], [0.8392, 0.3905, 23.5], [0.0963, 0.3706, 21.7], [0.2451, 0.3437, 21.7], [0.6616, 0.5974, 24.7]],
     icLiman: [0.539, 0.516, 38], cikis: [[0.543, 0.521], [0.565, 0.601], [0.601, 0.747]], acik: [0.6, 1.14],
     savunma: { aile: 'kara_fener', yelken: 'enkaz', gemi: [1, 2, 3, 4] },
@@ -110,7 +110,7 @@ export const FILO_ADALAR = {
     }
   },
   map2: {
-    sira: 35,
+    sira: 35, tas: [0.8, 0.89, 1.03],
     kuleler: [[0.5699, 0.0638, 19.6], [0.3176, 0.2149, 20.2], [0.1321, 0.3032, 22.0], [0.4113, 0.7177, 25.0], [0.6084, 0.2224, 21.4], [0.8588, 0.601, 24.4], [0.9024, 0.384, 23.2], [0.6148, 0.4513, 23.2]],
     icLiman: [0.461, 0.384, 36], cikis: [[0.486, 0.394], [0.668, 0.419], [0.824, 0.524]], acik: [1.1, 0.7],
     savunma: { aile: 'kuzey_filo', yelken: 'muhafiz', gemi: [1, 1, 2, 3] },
@@ -123,7 +123,7 @@ export const FILO_ADALAR = {
     }
   },
   japonya: {
-    sira: 21,
+    sira: 21, tas: [0.84, 0.9, 0.92],
     kuleler: [[0.705, 0.1585, 17.6], [0.4073, 0.0585, 16.9], [0.87, 0.3933, 20.0], [0.3029, 0.2629, 18.8], [0.6135, 0.7209, 22.4], [0.1282, 0.547, 20.6], [0.3254, 0.4571, 18.8], [0.3673, 0.6687, 22.4]],
     icLiman: [0.503, 0.47, 34], cikis: [[0.485, 0.475], [0.408, 0.533], [0.275, 0.697]], acik: [0.2, 1.12],
     savunma: { aile: 'dokuz_kuyruk', yelken: 'kitsune', gemi: [1, 2, 3, 4] },
@@ -136,7 +136,7 @@ export const FILO_ADALAR = {
     }
   },
   afrika: {
-    sira: 21,
+    sira: 21, tas: [0.98, 0.93, 0.88],
     kuleler: [[0.2571, 0.1638, 22.1], [0.6132, 0.051, 22.7], [0.1463, 0.4031, 23.9], [0.4168, 0.7085, 25.0], [0.3079, 0.5118, 23.9], [0.8385, 0.2119, 24.5], [0.8565, 0.5104, 24.5], [0.6293, 0.3935, 23.9]],
     icLiman: [0.48, 0.503, 38], cikis: [[0.523, 0.531], [0.69, 0.526], [0.836, 0.444]], acik: [1.1, 0.6],
     savunma: { aile: 'anansi_kardesligi', yelken: 'baobab', gemi: [1, 2, 3, 4] },
@@ -149,7 +149,7 @@ export const FILO_ADALAR = {
     }
   },
   sibirya: {
-    sira: 22,
+    sira: 22, tas: [0.87, 0.91, 0.94],
     kuleler: [[0.4038, 0.0272, 16.2], [0.3023, 0.1969, 21.4], [0.0955, 0.3312, 21.4], [0.9086, 0.2633, 20.3], [0.6354, 0.1172, 19.1], [0.4816, 0.2737, 19.7], [0.8397, 0.5393, 23.8], [0.6852, 0.6589, 24.9]],
     icLiman: [0.579, 0.356, 38], cikis: [[0.628, 0.374], [0.651, 0.437], [0.773, 0.766]], acik: [0.78, 1.14],
     savunma: { aile: 'mamut_disi', yelken: 'ateskusu', gemi: [1, 2, 3, 4] },
@@ -162,7 +162,7 @@ export const FILO_ADALAR = {
     }
   },
   kanada: {
-    sira: 22,
+    sira: 22, tas: [0.93, 0.96, 0.98],
     kuleler: [[0.2736, 0.2147, 16.0], [0.5991, 0.02, 16.0], [0.4548, 0.1043, 16.0], [0.8109, 0.2975, 16.0], [0.1326, 0.4878, 17.5], [0.3706, 0.6447, 17.5], [0.7599, 0.5837, 18.6], [0.5684, 0.7043, 19.2]],
     icLiman: [0.556, 0.516, 34], cikis: [[0.532, 0.505], [0.611, 0.605], [0.671, 0.761]], acik: [0.66, 1.12],
     savunma: { aile: 'lanetli_kurkculer', yelken: 'kano', gemi: [1, 2, 3, 4] },
@@ -175,7 +175,7 @@ export const FILO_ADALAR = {
     }
   },
   muson: {
-    sira: 22,
+    sira: 22, tas: [0.88, 0.94, 0.91],
     kuleler: [[0.7875, 0.1198, 16.0], [0.1468, 0.1635, 16.7], [0.2896, 0.3438, 16.7], [0.4311, 0.7508, 19.0], [0.1035, 0.4748, 17.3], [0.5293, 0.555, 17.3], [0.2711, 0.6269, 18.4], [0.4063, 0.4353, 16.1]],
     icLiman: [0.601, 0.462, 34], cikis: [[0.564, 0.473], [0.441, 0.558], [0.192, 0.605]], acik: [-0.2, 0.65],
     savunma: { aile: 'muson_kaplanlari', yelken: 'kris', gemi: [1, 2, 3, 4] },

@@ -22,7 +22,7 @@ Baharat'ta ölçülen: Flow'da beş resmin istemleri 13.06 - 13.13 arasında, ya
 | Üretim | Flow, Nano Banana 3, 21:9, 4K (6122×2624). Proje: "Yelkenli Oyun - Filo Adası ve Kuleler" (adres `docs/agent-v2/70-filo.md`) |
 | Ölçek | Evler ana limandakilerle aynı boyda (ölçüt Santorini liman adası). Baharat adası 461 m, kule yerleri 16-24 m |
 | Plan | 8 kule yeri, 4 bina (Kereste Kampı, Tersane, Dökümhane, Pazar), 4 seviye, içine girilen geniş kanal |
-| Kuleler | Ortak resimler (`atolye_haritalar/map3/kule/`). **Yeniden çizdirme**; adada yalnız boş yuvarlak yer olur |
+| Kuleler | Ortak resimler (`atolye_haritalar/map3/kule/`). **Yeniden çizdirme**; adada yalnız boş yuvarlak yer olur. Adanın kayası gri, koyu ya da karlıysa satıra `tas: [k, y, m]` ekle (örnekler `shared/filoAdaYer.js`) |
 | Savunma gemisi | O denizin NPC ailesinin gövdeleri, hepsinde **tek yelken**. Ek model ve resim yok |
 
 ## Sıra

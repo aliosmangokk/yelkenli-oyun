@@ -6,10 +6,10 @@ import { gurultuDokusuAl } from './grafikProfil.js';
 
 // Enkaz resminin pikseliyle: r resmin boyu · b alev kökleri [x, y, boy] × 4 · d dumanın çıktığı yer · o duman boyu
 const YER = {
-  1: { r: [567, 480], b: [300, 250, 60, 175, 215, 44, 395, 165, 44, 440, 325, 40], d: [300, 200], o: .8 },
-  2: { r: [594, 741], b: [385, 440, 80, 330, 345, 56, 430, 360, 56, 400, 290, 46], d: [375, 330], o: .92 },
-  3: { r: [586, 786], b: [350, 385, 70, 408, 510, 54, 320, 310, 46, 412, 590, 42], d: [345, 320], o: .95 },
-  4: { r: [585, 976], b: [395, 610, 88, 355, 382, 58, 425, 520, 64, 452, 385, 42], d: [375, 470], o: 1 }
+  1: { r: [565, 494], b: [300, 240, 60, 190, 215, 44, 400, 215, 44, 345, 285, 40], d: [290, 190], o: .8 },
+  2: { r: [566, 589], b: [315, 325, 78, 215, 225, 52, 385, 225, 54, 300, 215, 46], d: [300, 225], o: .92 },
+  3: { r: [566, 551], b: [315, 300, 74, 205, 225, 50, 390, 215, 54, 290, 190, 46], d: [295, 195], o: .95 },
+  4: { r: [567, 543], b: [300, 255, 86, 190, 200, 56, 395, 215, 58, 300, 180, 48], d: [285, 185], o: 1 }
 };
 const PAY = 80, PAY_UST = 260;          // alev ve kıvılcımın resimden taştığı pay (piksel)
 const DUMAN_EN = 3.3, DUMAN_BOY = 4.1;  // kule genişliği
@@ -21,7 +21,7 @@ const ORTAK = `varying vec2 u;uniform sampler2D uG;uniform float t,ates,tohum;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float fb(vec2 p){return texture2D(uG,p/16.).g*1.12;}
 `;
-const ATES_FS = ORTAK + `uniform sampler2D a,m;uniform vec3 B[4];uniform vec4 uL;uniform vec2 uB;uniform float kor,isli,gor,tit,uDoygun;
+const ATES_FS = ORTAK + `uniform sampler2D a,m;uniform vec3 B[4];uniform vec4 uL;uniform vec2 uB;uniform float kor,isli,gor,tit,uDoygun;uniform vec3 uTas;
 float dil(vec2 q,float f){
   float y=q.y;if(y<-.12||y>1.45||abs(q.x)>1.)return 0.;
   float e=t*1.55+f*9.;
@@ -35,7 +35,7 @@ void main(){
   float ic=step(0.,v.x)*step(v.x,1.)*step(0.,v.y)*step(v.y,1.);
   if(ic<.5&&ates<.01)discard;
   vec4 c=texture2D(a,v)*ic;vec3 k=texture2D(m,v).rgb*ic;
-  float l=dot(c.rgb,vec3(.299,.587,.114));
+  c.rgb*=uTas;float l=dot(c.rgb,vec3(.299,.587,.114));
   // Sağlam yüzeyde kule resminin kendi renk ayarı (kule.js) korunur
   c.rgb=mix(vec3(l),c.rgb,uDoygun);
   c.rgb=mix(c.rgb,vec3(.055,.431,.518)*(.62+l*.55),(1.-smoothstep(.16,.68,l))*.11);
@@ -117,7 +117,7 @@ export function kuleYanginKur() {
 
   return (grup, x, z, w) => {
     const tohum = (sayac++ % 16) * 2.3;
-    const atesM = malzeme(ATES_FS, deger({ a: null, m: null, B: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, 1)), uL: new THREE.Vector4(), uB: new THREE.Vector2(1, 1), kor: 0, isli: 0, gor: 0, tit: 1, uDoygun: 1 }));
+    const atesM = malzeme(ATES_FS, deger({ a: null, m: null, B: [0, 1, 2, 3].map(() => new THREE.Vector3(0, 0, 1)), uL: new THREE.Vector4(), uB: new THREE.Vector2(1, 1), kor: 0, isli: 0, gor: 0, tit: 1, uDoygun: 1, uTas: new THREE.Vector3(1, 1, 1) }));
     const dumanM = malzeme(DUMAN_FS, deger({ duman: 0, alt: 2, ust: 0 }));
     atesM.uniforms.tohum.value = dumanM.uniforms.tohum.value = tohum;
     const [ates, duman] = [[atesM, -.45], [dumanM, -.3]].map(([m, sira]) => {
@@ -132,10 +132,10 @@ export function kuleYanginKur() {
     const tepe = { x, z };
     const Y = {
       duman: null,
-      yak(n, [bx, by, en, boy], govde, maske, yeni, doygun) {
+      yak(n, [bx, by, en, boy], govde, maske, yeni, doygun, tas) {
         const { r: [pw, ph], b, d, o } = YER[n], u = atesM.uniforms, px = en / pw, py = boy / ph;
         yandi = simdi() - (yeni ? 0 : ESKI_SN); sondu = -1;
-        u.a.value = govde; u.m.value = maske; u.uB.value.set(pw, ph); u.uDoygun.value = doygun;
+        u.a.value = govde; u.m.value = maske; u.uB.value.set(pw, ph); u.uDoygun.value = doygun; u.uTas.value = tas;
         u.B.value.forEach((v, i) => v.fromArray(b, i * 3));
         const aen = (pw + 2 * PAY) * px * w, aboy = (ph + PAY_UST) * py * w;
         ates.position.set(0, 0, 0).addScaledVector(KAMERA_SAG, -(bx + en / 2) * w).addScaledVector(KAMERA_YUKARI, -(by + boy) * w + aboy / 2).addScaledVector(KAMERA_YON, .05);

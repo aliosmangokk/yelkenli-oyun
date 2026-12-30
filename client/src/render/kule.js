@@ -3,28 +3,31 @@
 import * as THREE from 'three';
 import { KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import { kuleYanginKur } from './kuleYangin.js';
+import { aktifHaritaAl } from '../../../shared/sim.js';
+import { FILO_ADALAR } from '../../../shared/filoAdaYer.js';
 
 const YOL = '/atolye_haritalar/map3/kule/';
 // Görselin yer merkezine göre kutusu [soldan, üstten, en, boy] · birim: yer genişliği (w)
 const GOVDE = {
-  saglam1: [-.4557, -.5385, .9115, .8024], saglam2: [-.4557, -.9992, .9115, 1.2614],
-  saglam3: [-.4557, -1.0122, .9131, 1.2728], saglam4: [-.4557, -1.6209, .9131, 1.8831],
-  yikik1: [-.4557, -.4669, .9229, .7813], yikik2: [-.4557, -.8592, .9668, 1.2061],
-  yikik3: [-.4557, -.9568, .9538, 1.2793], yikik4: [-.4557, -1.2612, .9521, 1.5885]
+  saglam1: [-.4605, -.5985, .9210, .8319], saglam2: [-.4613, -.7700, .9225, 1.0038],
+  saglam3: [-.4798, -.9629, .9572, 1.1969], saglam4: [-.4971, -1.1333, .9927, 1.3673],
+  yikik1: [-.4605, -.5718, .9210, .8051], yikik2: [-.4609, -.7252, .9217, .9588],
+  yikik3: [-.4609, -.6637, .9217, .8973], yikik4: [-.4617, -.6507, .9233, .8847]
 };
 const GOLGE = [-.9001, -1.3507, 2.6986, 2.2493];
-const UST = 1.6 / (KAMERA_YUKARI.x ** 2 + KAMERA_YUKARI.z ** 2);
+const UST = 1.1 / (KAMERA_YUKARI.x ** 2 + KAMERA_YUKARI.z ** 2);
 const YUKSELME_SN = 3.4, YIKILMA_SN = 2.6, TOZ_MAX = 96;
 
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // k: örülme çizgisi (0 taban, 1 tepe) · a: saydamlık · z: boy oranı · f: isabet parlaması. Renk ayarı ada resmiyle aynı (dunya.js)
-const FS = `varying vec2 u;uniform sampler2D t;uniform float k,a,z,f,uDoygun;
+const FS = `varying vec2 u;uniform sampler2D t;uniform float k,a,z,f,uDoygun;uniform vec3 uTas;
 float h(vec2 p){return fract(sin(dot(floor(p),vec2(12.98,78.23)))*43758.5);}
 void main(){
   vec4 c=texture2D(t,u);
   float s=u.y+(h(u*vec2(26.,z*18.+18.))-.5)*.05;
   c.a*=smoothstep(k+.012,k-.012,s)*a;
   if(c.a<.004)discard;
+  c.rgb*=uTas;
   float l=dot(c.rgb,vec3(.299,.587,.114));
   c.rgb=mix(vec3(l),c.rgb,uDoygun);
   c.rgb=mix(c.rgb,vec3(.055,.431,.518)*(.62+l*.55),(1.-smoothstep(.16,.68,l))*.11);
@@ -53,6 +56,7 @@ export function kuleGorselKur(S, R) {
   const kuleler = new Set();
   const yanginKur = kuleYanginKur();
   let nesil = 0, doygunluk = 1.12;
+  const tas = new THREE.Vector3(1, 1, 1); // adanın taş tonu
 
   function dokuAl(ad) {
     let t = dokular.get(ad);
@@ -83,7 +87,7 @@ export function kuleGorselKur(S, R) {
   function levha(grup, sira) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-      uniforms: { t: { value: bosDoku }, k: { value: 2 }, a: { value: 0 }, z: { value: 1 }, f: { value: 0 }, uDoygun: { value: doygunluk } }
+      uniforms: { t: { value: bosDoku }, k: { value: 2 }, a: { value: 0 }, z: { value: 1 }, f: { value: 0 }, uDoygun: { value: doygunluk }, uTas: { value: tas } }
     });
     const m = new THREE.Mesh(duzlem, mat);
     m.quaternion.copy(KAMERA_DONUS); m.renderOrder = sira; m.matrixAutoUpdate = false; m.visible = false;
@@ -139,7 +143,7 @@ export function kuleGorselKur(S, R) {
         if (!govdeDoku.userData.hazir || !golgeDoku.userData.hazir) return; // görsel inince bir sonraki karede geçer
         const eskiBoy = k.boy, eskiVar = !!ad;
         on ^= 1; ad = yeniAd;
-        if (yeniAd[0] === 'y') { const n = yeniAd.slice(-1); yangin.yak(n, GOVDE[yeniAd], govdeDoku, dokuAl(`yangin${n}`), eskiVar, doygunluk); } else yangin.sondur(eskiVar);
+        if (yeniAd[0] === 'y') { const n = yeniAd.slice(-1); yangin.yak(n, GOVDE[yeniAd], govdeDoku, dokuAl(`yangin${n}`), eskiVar, doygunluk, tas); } else yangin.sondur(eskiVar);
         const K = katman[on], [bx, by, en, boy] = K.kutu = GOVDE[yeniAd];
         yerlestir(K.govde, (bx + en / 2) * w, -(by + boy / 2) * w, 0, en * w, boy * w);
         yerlestir(K.golge, (GOLGE[0] + GOLGE[2] / 2) * w, -(GOLGE[1] + GOLGE[3] / 2) * w, -1, GOLGE[2] * w, GOLGE[3] * w);
@@ -163,7 +167,7 @@ export function kuleGorselKur(S, R) {
       // Tepedeki namlunun dünya konumu; yan: hedefin ekrandaki yönü (−1…1)
       namlu(out, dx, dz) {
         const yan = -(dx * KAMERA_SAG.x + dz * KAMERA_SAG.z);
-        return out.copy(grup.position).addScaledVector(KAMERA_SAG, -yan * w * .24).addScaledVector(KAMERA_YUKARI, k.tepe - w * .2).addScaledVector(KAMERA_YON, 4);
+        return out.copy(grup.position).addScaledVector(KAMERA_SAG, -yan * w * .29).addScaledVector(KAMERA_YUKARI, k.tepe - w * .34).addScaledVector(KAMERA_YON, 4);
       },
       guncelle(dt, saydam) {
         if (parla > 0) parla = Math.max(0, parla - dt);
@@ -209,7 +213,7 @@ export function kuleGorselKur(S, R) {
   return {
     ekle,
     // Bütün hâller haritaya girince iner; savaşın ortasında görsel beklenmez
-    hazirla(d = 1.12) { doygunluk = d; for (const ad in GOVDE) { dokuAl(ad); dokuAl(`g_${ad}`); if (ad[0] === 'y') dokuAl(`yangin${ad.slice(-1)}`); } },
+    hazirla(d = 1.12) { doygunluk = d; tas.fromArray(FILO_ADALAR[aktifHaritaAl()]?.tas || [1, 1, 1]); for (const ad in GOVDE) { dokuAl(ad); dokuAl(`g_${ad}`); if (ad[0] === 'y') dokuAl(`yangin${ad.slice(-1)}`); } },
     bosalt() { if (kuleler.size || !dokular.size) return; nesil++; for (const t of dokular.values()) t.dispose(); dokular.clear(); },
     kareBasi() { tozSay = 0; },
     kareSonu() {
