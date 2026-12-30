@@ -20,7 +20,7 @@ const YAPRAK_RENK = [0xc9341c, 0xec7a1c, 0xf3b72c];
 // Ada çevresindeki 160 yaprak: akca, liman, kopru
 const ADA_YAPRAK = [['akca', 72], ['liman', 48], ['kopru', 40]];
 // Yalnız ayna ve akca yüksek sırtlarında 80 küçük, seyrek ilk kar tanesi (haritanın geri kalanında kar yok)
-const ILK_KAR = [['ayna', .48, .22, .22, 44], ['akca', .42, .24, .18, 36]];
+const ILK_KAR = [['ayna', .48, .22, .22, 44], ['akca', .42, .198, .18, 36]];
 // Görüş sınırında 1000 akçaağaç yaprağı
 const SINIR = [[400, 0xc9341c], [340, 0xec7a1c], [260, 0xf3b72c]], SINIR_ALAN = 760;
 
@@ -29,7 +29,7 @@ const BACA = [
   ['liman', .615, .28, .48], ['liman', .68, .43, .46], ['liman', .835, .38, .44],
   ['balikci', .595, .27, .45], ['balikci', .53, .39, .45],
   ['kale', .50, .46, .52], ['kale', .34, .62, .46],
-  ['akca', .43, .58, .50]
+  ['akca', .43, .557, .50]
 ];
 // Çağlayan serpintisi: liman dibinde 3 öbek, kunduz ve ayna şelalesinde birer küçük öbek
 const SERPINTI = [

@@ -201,8 +201,8 @@ export const ENDULUS_HAVA = {
 export const AVUSTRALYA_HAVA = {
   deniz: { koyu: [16, 46, 54], acik: [25, 58, 65], sig: [84, 122, 114], sisSu: [34, 60, 67], sisHava: [104, 104, 98], vurgu: 0xfff0d4, kostik: .05, parilti: .13, dalga: .72, kirisik: .07 },
   derinlik: { harita: 'avustralya', orta: [40, 80, 84], sig: [84, 122, 114], genislik: 64, sigKoru: .4, sigMat: .75, // sığ su yeşile kaymaz, parlamaz
-    // kızıl uçurumlar ve sütunlar derinden yükselir; mercan bahçesi, beyaz kum girdabı, inci koyu ve enkaz resifi sığ kalır
-    dik: { liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
+    // kızıl uçurumlar ve sütunlar derinden yükselir; mercan bahçesi, beyaz kum girdabı ve enkaz resifi sığ kalır
+    dik: { liman: 16, kizilkaya: 20, rasat: 24, balina: 22, opal: 20, sutun: 30, kereste: 14, pembe: 16, inci: 18, kizilstak: 36, kizilstak2: 36, isaretkaya: 32, otkaya: 28, okaliptuskaya: 26, uclublok: 16, uclublok2: 16 }, cukur: [] },
   gunes: 0xfff0d6, gunesGuc: 1.52, gok: 0xe8f1f5, zemin: 0x2d5466, gokGuc: .86,
   isikli: [1.08, 1.06, 1.01], golge: [.86, .89, .91],
   bulut: { esik: [.56, .78], olcek: .0058, ruzgar: [3.8, 1.4] }
