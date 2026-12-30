@@ -6635,7 +6635,7 @@ function adim(dt, limanSakin = false) {
     const gvx = B._gvx || 0, gvz = B._gvz || 0, olcek = B._olcek || 1;
     if (dunyaGorunurTest(B.ox, B.oz)) {
       fx.namlu(o3.set(B.ox, B.oy, B.oz), ndx, ndz, !!B.agir, gvx, gvz, olcek, true);
-      namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, (B.agir ? 3.2 : 2.2) * 1.35, .18);
+      namluIsigiYak(B.ox + ndx * 1.3, B.oy + 1.0, B.oz + ndz * 1.3, (B.agir ? 3.2 : 2.2) * 1.35 * 1.15, .23);
       if (B.tekSes) {
         const k = B.kaynak;
         const simdiSes = performance.now();
@@ -6662,7 +6662,7 @@ function adim(dt, limanSakin = false) {
     const hx = Math.cos(ks.h), hz = -Math.sin(ks.h), sx = Math.sin(ks.h), sz = Math.cos(ks.h);
     const olcek = ks.gemiOlcek || k.mesh.scale?.x || 1;
     fx.namlu(o3.copy(p3), sx * f.sg, sz * f.sg, false, hx * (ks.v || 0), hz * (ks.v || 0), olcek, true, true);
-    namluIsigiYak(p3.x + sx * f.sg * 1.3, p3.y + 1.0, p3.z + sz * f.sg * 1.3, 2.0 * 1.35, .18);
+    namluIsigiYak(p3.x + sx * f.sg * 1.3, p3.y + 1.0, p3.z + sz * f.sg * 1.3, 2.0 * 1.35 * 1.15, .23);
   }
   inen.forEach(B => {
     const p = p3.set(B.px, B.py, B.pz); let r = 0;

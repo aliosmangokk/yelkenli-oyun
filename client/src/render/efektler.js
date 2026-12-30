@@ -777,23 +777,25 @@ export function efektlerKur(S) {
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
     namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, _barutlu = false, hafif = false) {
-      // Barutlu ve barutsuz tüm gemi atışları için tek standart güçlü kor-alev namlu flashı (ust:true, namludan dışa açık)
-      const m = (agir ? 1.32 : 1) * 1.36 * Math.max(.86, Math.min(1.32, olcek));
+      // Barutlu ve barutsuz tüm gemi atışları için +%8 boyut, +%15 beyaz ışık çekirdekli ve x1.25 sinematik süreli namlu flashı (ust:true)
+      const m = (agir ? 1.32 : 1) * 1.36 * 1.08 * Math.max(.86, Math.min(1.32, olcek));
       const mvx = gemiVx * .48, mvz = gemiVz * .48;
-      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0, vz: dz * 3.0, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffe8a6, s: 1.85 * m, s2: 5.1 * m, L: .17, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6, vz: dz * 5.6, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffef9e, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .28, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2, vy: .45, vz: dz * 7.2, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffc85c, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .30, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8, vy: 1.3, vz: mvz * .7 + dz * 3.8, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: .95, o: .72, rot: R() * 6.28, vr: (R() - .5) * .7, egri: 0 });
+      const hc = .84; // C yayılım dengesi
+      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0 * hc, vz: dz * 3.0 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xfff5d6, s: 1.85 * m * 1.15, s2: 5.1 * m * 1.15, L: .21, o: 1.0, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .82, y: o.y + .24, z: o.z + dz * .82, vx: dx * 2.1 * hc, vz: dz * 2.1 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffffff, s: 1.25 * m * 1.15, s2: 2.95 * m * 1.15, L: .15, o: .92, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6 * hc, vz: dz * 5.6 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff3b8, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .35, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2 * hc, vy: .45 * hc, vz: dz * 7.2 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffcc62, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .38, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8 * hc, vy: 1.2 * hc, vz: mvz * .7 + dz * 3.8 * hc, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: 1.18, o: .72, rot: R() * 6.28, vr: (R() - .5) * .65, egri: 0 });
       const halkaSay = hafif ? 1 : 3;
       for (let i = 0; i < halkaSay; i++) {
-        const sp = (4.6 + i * 2.6) * m;
-        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: .5 + i * .3, vz: mvz * .82 + dz * sp,
-          tile: T_HALKA, c: 0xffe0b2, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .55 + i * .12, o: .76, rot: R() * 6.28, vr: (R() - .5) * .6, egri: 0 });
+        const sp = (4.6 + i * 2.6) * m * hc;
+        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: (.5 + i * .3) * hc, vz: mvz * .82 + dz * sp,
+          tile: T_HALKA, c: 0xffe4bc, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .68 + i * .15, o: .76, rot: R() * 6.28, vr: (R() - .5) * .55, egri: 0 });
       }
       const kivSay = hafif ? 4 : (agir ? 13 : 10);
       for (let i = 0; i < kivSay; i++) {
-        const sp = (10.5 + R() * 12.5) * m;
-        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xffe896 : 0xff6218, s: (.27 + R() * .14) * m, L: .48 + R() * .22, g: .95, add: true, egri: 0, ust: true });
+        const sp = (10.5 + R() * 12.5) * m * hc;
+        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xfff0a8 : 0xff681a, s: (.27 + R() * .14) * m, L: .58 + R() * .24, g: .88, add: true, egri: 0, ust: true });
       }
     },
     patlama(p, t, b = 1.65, vx = 0, vz = 0) {
