@@ -781,7 +781,7 @@ function yerelEmek(tur, miktar = 1) {
 }
 const adaHasarSay = d => { if (d.s.hp < d.sonHp) filoAda.vuruldu(); d.sonHp = d.s.hp; };
 // Tek oyunculu, saniyede bir: ada kuralları ve admin denemesinde çıkan savunma gemileri
-let adaDenemeBitis = 0, adaSnT = 0, filoPayT = 0, seyirSn = 0;
+let adaDenemeBitis = 0, adaSnT = 0, filoVergiT = 0, seyirSn = 0;
 function yerelAdaAdim() {
   if (ag.bagli) return;
   if (oyuncu.hp > 0 && Math.abs(oyuncu.v) > 2 && ++seyirSn >= 30) { yerelEmek('seyir', seyirSn); seyirSn = 0; }
@@ -7620,7 +7620,7 @@ function adim(dt, limanSakin = false) {
   ticaretSistemi?.adim?.(T, dt);
   if (fr % 20 === 0) { yerelRefakatEslestir(); korsanSozuAdim(); }
   if (T - adaSnT >= 1) { adaSnT = T; yerelAdaAdim(); fetihKutuGuncelle(); binaResimleri(); }
-  if (ag.bagli && profil.filoPayBekleyen > 0 && T - filoPayT >= 10) { filoPayT = T; ag.filoHazinePayYolla(profil.filoPayBekleyen); profil.filoPayBekleyen = 0; }
+  if (T - filoVergiT >= 10) { filoVergiT = T; filoPanel.vergiAdim(); }
 
   // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü
   // Haritalar arası yol kenarlardır (yükle de); geçit halkası yalnız Ruh Ağacı Koyu'nda açılır

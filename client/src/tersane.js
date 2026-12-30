@@ -4,8 +4,7 @@ import { haritaAcilisVarsayilan, haritaAcilisTemizle, haritaHaklari, haritaHakki
 import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { IHALE_URUNLERI, ihaleSaatBilgi, ihaleTeklifTutarTemizle, ihaleHaracPayi } from '../../shared/faz2Ekonomi.js';
-import { filoVergiAyir } from '../../shared/filo.js';
-import { defterYaz } from '../../shared/filoDefter.js';
+import { filoVergiYaz } from '../../shared/filo.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle, adaGorevHaraciHesapla } from '../../shared/haritaCanlilik.js';
 import { ticaretVarsayilan, ticaretVeriTemizle, muhafizPayTemizle, DENIZ_ADI } from '../../shared/ticaret.js';
 import { MAX_RUTBE, rutbeBilgi } from '../../shared/rutbe.js';
@@ -556,15 +555,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     },
     altinEkle(n, opt = null) {
       const m = Math.round(Number(n) || 0);
-      if (m > 0 && !opt?.vergiMuaf && p.filoKopya && (p.filoKopya.vergiOran || 0) > 0) {
-        const pay = filoVergiAyir(m, p.filoKopya.vergiOran);
-        p.altin = Math.max(0, Math.round(p.altin + pay.uyePay));
-        p.filoKopya.hazineAltin = Math.max(0, Math.round((p.filoKopya.hazineAltin || 0) + pay.filoHazinePay));
-        defterYaz(p.filoKopya, 'vergi', { kim: p.ad || 'Kaptan', altin: pay.filoHazinePay });
-        this.filoPayBekleyen = (this.filoPayBekleyen || 0) + pay.filoHazinePay; // çevrimiçinde sunucuya toplu yollanır (main.js)
-      } else {
-        p.altin = Math.max(0, Math.round(p.altin + m));
-      }
+      p.altin = Math.max(0, Math.round(p.altin + m));
+      // Filo vergisi burada yalnız borca yazılır, günde bir kez alınır (filoPanel.js → vergiAdim)
+      if (m > 0 && !opt?.vergiMuaf && p.filoKopya?.vergiOran > 0) p.filoVergi = filoVergiYaz(p.filoVergi, p.filoKopya.id, m, p.filoKopya.vergiOran, tsiSaatBilgi().gunAnahtar);
       kaydet();
     },
     inciEkle(n) { p.inci = Math.max(0, Math.round(p.inci + n)); kaydet(); },

@@ -3,11 +3,11 @@
 // Yönetim (yöneticiler · üyeler · başvuru · davet · vergi · arma), Tüm Filolar, en sağda Filo Kaçakçısı; denizde filo komutları.
 import {
   FILO_BEDEL, FILO_MAX_UYE, FILO_MAX_SUBAY, FILO_AD_EN_COK, FILO_DUYURU_EN_COK,
-  FILO_RENKLERI, FILO_VERGI_KADEMELER, FILO_ISARETLERI, FILO_ISARET_COOLDOWN_MS, FILO_ISARET_SURE_MS,
+  FILO_RENKLERI, FILO_MAX_VERGI, FILO_ISARETLERI, FILO_ISARET_COOLDOWN_MS, FILO_ISARET_SURE_MS,
   FILO_KACAKCI_MALLAR,
   filoAdaHakimiyetBilgi, filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle, filoHaftaAnahtari,
   filoHasarCarpani, filoIsaretBul, filoIsaretEngeli, filoPvpHasarCarpani, filoRutbeBul,
-  filoSubaylarTemizle, filoVergiKilidi, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
+  filoSubaylarTemizle, filoVergiAl, filoVergiKilidi, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
 } from '../../shared/filo.js';
 import { FILO_ADALARI, FILO_KUSATMA_SURE_SN, filoAdalariTemizle, filoHaracPayiHesapla } from '../../shared/haritaCanlilik.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
@@ -81,6 +81,8 @@ export function filoPanelKur({
   let adaHarita = ''; // Adalar sayfasında bakılan deniz; boşsa bulunulan deniz
   const adaHaritaAl = () => adaHarita || (filoAdasiVar(aktifHaritaAl()) ? aktifHaritaAl() : FILO_ADA_HARITALAR[0]);
   let duyuruTaslak = '';
+  let vergiTaslak = null; // kutuya yazılan, henüz onaylanmamış vergi
+  let sunucuFiloGeldi = false; // bu bağlantıda sunucunun filo bilgisi geldi mi
   let sonIsaretMs = 0;
   const aktifIsaretler = []; // { tip, ad, ikon, renk, mesaj, gonderenAd, filoKisaltma, haritaId, x, z, zaman, bitis }
   const yerelBasvurular = new Set();
@@ -838,7 +840,8 @@ export function filoPanelKur({
     const bosYer = filo.uyeler.length < FILO_MAX_UYE;
     const adaylar = ag?.bagli && bosYer ? (gorunurKaptanlarAl?.() || []).filter(p => p.id !== ag.id && !p.filoKisaltma) : [];
     const basvurular = Array.isArray(filo.basvurular) ? filo.basvurular : [];
-    const vergiKilit = filoVergiKilidi(filo) / 1000;
+    const vergiKilit = filoVergiKilidi(filo) / 1000, vergiAday = vergiKilit <= 0 && onay.startsWith('vergi_') ? onay.slice(6) : '';
+    const vergiYaziyor = document.activeElement?.id === 'fp-vergi-girdi';
     const imza = JSON.stringify(['yonetim', vergiKilit > 0 && insaSureMetni(vergiKilit), filo, benNo, onay, duyuruDuzenle, !!ag?.bagli, adaylar.map(p => [p.id, p.ad, p.seviye, davetGonderildiMi(p.id)])]);
     if (imza === sonImza) return;
     sonImza = imza;
@@ -864,15 +867,19 @@ export function filoPanelKur({
         const yollandi = davetGonderildiMi(p.id);
         return satir(`<b>${esc(p.ad)}</b>`, sv(p.seviye), `<button type="button" class="fd" data-fp="davet" data-v="${esc(p.id)}"${yollandi ? ' disabled' : ''}>${yollandi ? 'Gönderildi' : 'Davet Et'}</button>`);
       }).join('') : `<p class="fp-bos">${bosYer ? 'Yakında filosuz kaptan yok.' : 'Filo dolu.'}</p>`)}
-      ${bolum('Üye Vergisi', vergiKilit > 0 ? `${insaSureMetni(vergiKilit)} sonra değiştirilebilir` : reisMi ? 'Değişince 12 saat kilitlenir' : 'Başkan belirler', `<p class="fp-bos">Üyelerin kazandığı altından Filo Kasasına giden pay.</p>
-        <div class="fp-vergi-satir">${FILO_VERGI_KADEMELER.map(v => {
-          const akt = filoVergiTemizle(filo.vergiOran) === v;
-          return `<button type="button" class="fp-vergi-btn${akt ? ' aktif' : ''}" data-fp="vergi" data-v="${v}"${reisMi && vergiKilit <= 0 ? '' : ' disabled'}>%${v}</button>`;
-        }).join('')}</div>`)}
+      ${bolum('Üye Vergisi', vergiKilit > 0 ? `${insaSureMetni(vergiKilit)} sonra değiştirilebilir` : 'Değişince 12 saat kilitlenir', `<p class="fp-bos">Üyelerin kazandığı altından Filo Kasasına giden pay. Günde bir kez, gece 00:00'da alınır.</p>
+        ${vergiAday ? `<div class="fp-vergi-yaz onay"><p><b>Emin misin?</b> Günlük vergi <b>%${vergiAday}</b> olacak. Bir daha ancak 12 saat sonra değiştirebilirsin.</p>
+          <button type="button" class="fd ana" data-fp="vergi" data-v="${vergiAday}">Evet, Onayla</button><button type="button" class="fd" data-fp="vergi_vazgec">Vazgeç</button></div>`
+          : `<div class="fp-vergi-yaz"><label><i>%</i><input type="text" class="fp-basvuru-girdi" id="fp-vergi-girdi" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Günlük üye vergisi, yüzde" value="${vergiTaslak ?? filoVergiTemizle(filo.vergiOran)}"${vergiKilit > 0 ? ' disabled' : ''}></label>
+          <button type="button" class="fd ana" data-fp="vergi"${vergiKilit > 0 ? ' disabled' : ''}>Belirle</button><span>0 ile ${FILO_MAX_VERGI} arası</span></div>`}`)}
       ${bolum('Arma Rengi', reisMi ? '' : 'Başkan belirler', `<div class="${reisMi ? '' : 'fp-pasif-alan'}">${renkler(filo.renk)}</div>`)}
       <div class="fp-alt"><span class="${onay === 'ayril' ? 'hata' : ''}">${onay !== 'ayril' ? '' : tek ? 'Filo tamamen dağılır, altın geri gelmez.' : reisMi ? 'Başkanlık devredilir.' : 'Geri dönmek için yeniden davet gerekir.'}</span>
         <button type="button" class="fd tehlike" data-fp="ayril">${onay === 'ayril' ? 'Evet, Ayrıl' : 'Filodan Ayrıl'}</button></div>`;
     duyuruFormBagla();
+    const vergiGirdi = bul('#fp-vergi-girdi');
+    vergiGirdi?.addEventListener('input', () => { vergiTaslak = vergiGirdi.value; });
+    vergiGirdi?.addEventListener('keydown', e => { if (e.key === 'Enter') bul('[data-fp="vergi"]')?.click(); });
+    if (vergiYaziyor && vergiGirdi) { vergiGirdi.focus({ preventScroll: true }); vergiGirdi.setSelectionRange(9, 9); } // sayfa yenilenince yazmaya devam
     kaydirVer(kaydir);
   }
 
@@ -907,7 +914,7 @@ export function filoPanelKur({
         <div class="kkl-sicil-kutu"><span>Altın</span><b>${altinIkonHTML(22)} ${sayi(filo.hazineAltin)}</b></div>
         <div class="kkl-sicil-kutu"><span>İnci</span><b>${inciIkonHTML(22)} ${sayi(filo.hazineInci)}</b></div>
         <div class="kkl-sicil-kutu"><span>Kereste</span><b>${keresteIkonHTML(22)} ${sayi(filo.kereste)}</b></div>
-        <div class="kkl-sicil-kutu"><span>Üye Vergisi</span><b>%${filoVergiTemizle(filo.vergiOran)}</b></div>
+        <div class="kkl-sicil-kutu"><span>Günlük Üye Vergisi</span><b>%${filoVergiTemizle(filo.vergiOran)}</b></div>
       </div>
       <div class="fp-kasa-govde"><div>
       ${haracBolumu()}
@@ -939,7 +946,7 @@ export function filoPanelKur({
     agAl()?.filoDefterIste?.();
   }
   const DEFTER_AD = {
-    vergi: () => 'Üye vergisi', bagis: () => 'Bağış', odul: x => `Ayın ödülü · ${esc(x.e)}`, kacakci: x => `Filo Kaçakçısı · ${esc(x.e)}`,
+    vergi: () => 'Günlük üye vergisi', bagis: () => 'Bağış', odul: x => `Ayın ödülü · ${esc(x.e)}`, kacakci: x => `Filo Kaçakçısı · ${esc(x.e)}`,
     harac: x => `Filonun Haracı · ${esc(HARITA_AD[x.h] || x.h)} marketi`, gorev: x => `Görev haracı · ${esc(HARITA_AD[x.h] || x.h)}`,
     kereste: x => `Kereste Kampı · ${esc(HARITA_AD[x.h] || x.h)}`, insaat: x => `${esc(x.e)} inşaatı · ${esc(HARITA_AD[x.h] || x.h)}`
   };
@@ -1090,6 +1097,26 @@ export function filoPanelKur({
     filo = filoNormalle({ ...filo, surum: (filo.surum || 1) + 1 });
     profil.veri.filoKopya = filo;
     profil.kaydet();
+  }
+  // Günlük üye vergisi: gün değişince birikmiş borç cepten bir kez alınır. Sunucunun filo bilgisi gelmeden alınmaz;
+  // çok üyeli filoda çevrimdışıyken bağlantı beklenir, yoksa para kasaya ulaşmaz.
+  function vergiAdim(hemen = false) {
+    const v = profil.veri, borc = v.filoVergi, gun = gunAl(), ag = agAl();
+    if (!filo || borc?.filoId !== filo.id || (!hemen && borc.gun === gun)) return;
+    if (ag?.bagli ? !sunucuFiloGeldi : filo.uyeler.length > 1) return;
+    const { pay, kalan } = filoVergiAl(borc, v.altin, gun);
+    v.filoVergi = kalan;
+    if (!pay) { profil.kaydet(); return; }
+    profil.altinEkle(-pay);
+    if (ag?.bagli) ag.filoHazinePayYolla(pay);
+    else {
+      filo.hazineAltin = (filo.hazineAltin || 0) + pay;
+      defterYaz(filo, 'vergi', { kim: v.ad || 'Kaptan', altin: pay });
+      yerelFiloKaydet();
+    }
+    ekonomiGuncelle?.();
+    bildir?.(`Günlük filo vergisi alındı: ${sayi(pay)} Altın.`, '#ffd56b');
+    if (acik) ciz();
   }
   function bagisOde({ altin = 0, inci = 0 }) {
     if (altin) profil.altinEkle(-altin);
@@ -1328,9 +1355,13 @@ export function filoPanelKur({
     }
     if (fp === 'harac_al') { kaleHaraciAl(); return; }
     if (fp === 'vergi') {
-      if (filo && filo.reis !== benNo) return;
-      const yeniOran = filoVergiTemizle(v);
-      if (!filo || yeniOran === filoVergiTemizle(filo.vergiOran) || filoVergiKilidi(filo) > 0) return;
+      if (!yoneticiMiAl() || filoVergiKilidi(filo) > 0) return;
+      const yazilan = v ?? bul('#fp-vergi-girdi')?.value.trim() ?? '';
+      if (!/^\d+$/.test(yazilan) || +yazilan > FILO_MAX_VERGI) { hataGoster(`Vergi 0 ile ${FILO_MAX_VERGI} arasında bir sayı olmalı.`); return; }
+      const yeniOran = +yazilan;
+      if (yeniOran === filoVergiTemizle(filo.vergiOran)) { bildir?.(`Vergi zaten %${yeniOran}.`, '#ffd56b'); return; }
+      if (onayli !== `vergi_${yeniOran}`) { onay = `vergi_${yeniOran}`; ciz(); return; }
+      vergiTaslak = null;
       if (ag?.bagli) ag.filoVergiYolla?.(yeniOran);
       else {
         filo = filoNormalle({ ...filo, vergiOran: yeniOran, vergiZaman: Date.now(), surum: (filo.surum || 1) + 1 });
@@ -1338,7 +1369,7 @@ export function filoPanelKur({
           profil.veri.filoKopya = filo;
           profil.kaydet();
         }
-        bildir?.(`Filo altın vergisi %${yeniOran} oldu. 12 saat değiştirilemez.`, '#ffd56b');
+        bildir?.(`Günlük filo vergisi %${yeniOran} oldu. 12 saat değiştirilemez.`, '#ffd56b');
       }
       sonImza = '';
       ciz();
@@ -1346,6 +1377,7 @@ export function filoPanelKur({
     }
     if (fp === 'ayril') {
       if (onayli === 'ayril') {
+        if (filo.uyeler.length > 1) vergiAdim(true); // ayrılan, o güne kadarki vergisini öder
         if (ag?.bagli) ag.filoAyrilYolla();
         else { onay = ''; api.durumGeldi({ benNo, filo: null }); return; }
       } else onay = 'ayril';
@@ -1363,7 +1395,7 @@ export function filoPanelKur({
   let sayac = 0;
   function kapat() {
     if (!acik) return;
-    acik = false; onay = hata = sonImza = basvuruAcikId = ''; duyuruDuzenle = false;
+    acik = false; onay = hata = sonImza = basvuruAcikId = ''; duyuruDuzenle = false; vergiTaslak = null;
     clearInterval(sayac);
     arka.classList.remove('acik');
     if (arka.contains(document.activeElement)) document.activeElement.blur();
@@ -1478,7 +1510,9 @@ export function filoPanelKur({
       sonImza = '';
       ciz();
     },
+    vergiAdim: () => vergiAdim(),
     durumGeldi(m) {
+      sunucuFiloGeldi = !!agAl()?.bagli;
       const v = profil.veri;
       benNo = m.benNo || '';
       // Defter ve haraç kazancı ayrı paketle gelir (filo_defter); gelene kadar eldeki durur
@@ -1508,7 +1542,7 @@ export function filoPanelKur({
       else if (m.mesaj) bildir(m.mesaj, '#ffd56b');
     },
     davetGeldi(m) { ses?.isaret?.(); davetAyarla(m); },
-    baglantiDegisti(bagli) { if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); isaretBarYenile(); onDurumDegisti?.(); }
+    baglantiDegisti(bagli) { sunucuFiloGeldi = false; if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); isaretBarYenile(); onDurumDegisti?.(); }
   };
   return api;
 }

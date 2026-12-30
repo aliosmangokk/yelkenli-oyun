@@ -210,3 +210,13 @@
 .fk-kapat:hover { border-color: var(--v2-brass-hi); }
 @media (max-width: 560px) { #filo-karsilama section { padding: 84px 20px 22px; } #filo-karsilama ul { flex-direction: column; align-items: stretch; } #filo-karsilama li { max-width: none; } #filo-karsilama h2 { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) { #filo-karsilama { animation: none; } }
+
+/* Günlük üye vergisi: kutuya yaz, onayla */
+.fp-vergi-yaz { display: flex; align-items: center; gap: 12px; margin-top: 10px; min-height: 42px; }
+.fp-vergi-yaz label { position: relative; }
+.fp-vergi-yaz label i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font: 700 15px/1 var(--serif); color: var(--v2-gold); }
+.fp-vergi-yaz input { width: 92px; height: 40px; box-sizing: border-box; padding: 0 12px 0 34px; font: 700 17px/1 var(--serif); }
+.fp-vergi-yaz input:disabled { opacity: .55; }
+.fp-vergi-yaz span { font: 500 13px/1.3 -apple-system, sans-serif; color: var(--v2-ink-dim); }
+.fp-vergi-yaz p { margin: 0 12px 0 0; font: 500 14px/1.45 -apple-system, sans-serif; color: var(--v2-ink); }
+.fp-vergi-yaz p b { color: #ffe6ab; }

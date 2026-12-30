@@ -574,10 +574,8 @@ declare module "*shared/filo.js" {
   export function filoPvpHasarCarpani(aktifUye: number): number;
   export function filoBilgiHatasi(ad: string, kisaltma: string): string;
   export const FILO_MAX_VERGI: number;
-  export const FILO_VERGI_KADEMELER: number[];
   export function filoVergiTemizle(v: any): number;
   export function filoVergiKilidi(f: any, simdi?: number): number;
-  export function filoVergiAyir(altin?: number, vergiOran?: number): { uyePay: number; filoHazinePay: number; vergiOran: number };
   export function filoSubaylarTemizle(subaylar: any, uyeler?: any[], reis?: string, tavan?: number): string[];
   export function filoYoneticiMi(filo: any, uyeNo: string): boolean;
   export function filoRutbeBul(filo: any, uyeNo: string): 'reis' | 'subay' | 'kaptan';

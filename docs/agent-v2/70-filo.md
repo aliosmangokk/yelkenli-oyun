@@ -43,8 +43,7 @@
   - Eski kuleler (2026-12-31'de değişti): https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866/edit/31fc5507-93a5-4efa-8372-0253f3b85ba2
   - Yereldeki 4K asılları: `client/public/atolye_haritalar/map3/kaynak/santorini_11_filo_adasi_4K.jpg`, `docs/filo-kule/kuleler/korsan-saglam-4k.jpg`, `korsan-yikik-4k.jpg` (eski kuleler: `kaynak-seviyeler-4k.jpg`, `kaynak-yikik-4k.jpg`).
 - **Santorini'deki eski ada 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
-- Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
-- Vergi oranı değişince **12 saat kilitlenir** (`FILO_ORAN_KILIT_MS`, `filoVergiKilidi`; kayıtta `vergiZaman`). Kararı sunucu verir, aynı orana basmak kilidi başlatmaz.
+- **Günlük üye vergisi (kullanıcı kararı, 2026-12-31):** Başkan ve Yöneticiler oranı (%0-7) Yönetim sekmesinde kutuya yazar, "Emin misin?" onayından sonra **12 saat kilitlenir** (`FILO_ORAN_KILIT_MS`, `filoVergiKilidi`; kararı sunucu verir). Vergi kazanç anında kesilmez: `tersane.js` `altinEkle` payı o anki oranla borca yazar (`profil.filoVergi`), gün (TSİ 00:00) değişince `filoPanel.js` `vergiAdim` cepten bir kez alıp sunucuya yollar. Çevrimdışı olan üye sonraki girişinde öder; cepte yetmezse kalanı ertesi güne kalır; filodan ayrılan o güne kadarkini öder. Kural `shared/filo.js` → `filoVergiYaz`, `filoVergiAl`.
 
 - **Yeni ada üretimi ve hızlı denetim:** `.claude/skills/filo-adasi/SKILL.md` (istemler, sıra, `dene.mjs`).
 - **Dört bina, dört seviye:** Kereste Kampı (saatlik kereste), Tersane (savunma gemisi; kereste ister), Dökümhane (günlük gülle payı), Pazar (fiyat aralığı ±%2-5). Bedel ve süre `BINALAR`; Başkan ve Yöneticiler geliştirir, düzenli çalışan filo yaklaşık 10 günde tamamlar.

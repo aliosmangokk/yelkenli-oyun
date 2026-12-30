@@ -1124,16 +1124,16 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.onMessage('filo_vergi', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId);
       const filo = oy && filoBul(oy.uyeNo);
-      if (!oy || !filo || filo.reis !== oy.uyeNo) return;
+      if (!oy || !filo || !filoYoneticiMi(filo, oy.uyeNo)) return;
       if (!filoVergiDegistir(filo, veri?.oran)) return;
-      DenizOdasi.filoYayinla(filo, `Filo altın vergisi %${filo.vergiOran} oldu. 12 saat değiştirilemez.`);
+      DenizOdasi.filoYayinla(filo, `Günlük filo vergisi %${filo.vergiOran} oldu. 12 saat değiştirilemez.`);
     });
 
-    // Vergi payı üyenin tarayıcısında ayrılır; biriken pay toplu gelir
+    // Günlük vergi üyenin tarayıcısında birikir, gün değişince tek seferde gelir (oran o arada %0 olsa da borç geçerlidir)
     this.onMessage('filo_hazine_pay', (client, veri: any) => {
       const oy = this.oyuncuSim.get(client.sessionId), filo = filoBul(oy?.uyeNo || '');
       const altin = Math.min(1e6, Math.round(Number(veri?.altin) || 0));
-      if (!filo || !filo.vergiOran || altin <= 0) return;
+      if (!filo || altin <= 0) return;
       filoHazineEkle(filo, altin, 'vergi', oy!.ad);
       DenizOdasi.filoYayinla(filo);
     });

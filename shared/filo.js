@@ -8,8 +8,7 @@ export const FILO_AD_EN_COK = 20;
 export const FILO_DUYURU_EN_COK = 140;
 export const FILO_UYE_HASAR = 0.01; // PvE: O gün denize açılan üye başına +%1 hasar (maks +%10)
 export const FILO_UYE_PVP_HASAR = 0.005; // PvP: O gün denize açılan üye başına +%0.5 hasar (maks +%5)
-export const FILO_MAX_VERGI = 7; // Filo yönetimi / başkanı üyelerin altın kazancından kademeli %0–%7 vergi belirleyebilir
-export const FILO_VERGI_KADEMELER = [0, 1, 2, 3, 4, 5, 6, 7];
+export const FILO_MAX_VERGI = 7; // Başkan ve Yöneticiler üyelerin altın kazancından %0–%7 günlük vergi belirler
 export const FILO_ORAN_KILIT_MS = 12 * 3600e3; // vergi değişince bu süre bitene kadar yeniden değiştirilemez
 export const FILO_ISARET_COOLDOWN_MS = 8000;
 export const FILO_ISARET_SURE_MS = 18000;
@@ -155,12 +154,15 @@ export const filoVergiTemizle = v => Math.max(0, Math.min(FILO_MAX_VERGI, Math.r
 // Verginin yeniden değiştirilebilmesine kalan süre (ms)
 export const filoVergiKilidi = (f, simdi = Date.now()) => Math.min(FILO_ORAN_KILIT_MS, Math.max(0, (Number(f?.vergiZaman) || 0) + FILO_ORAN_KILIT_MS - simdi));
 
-export function filoVergiAyir(altin = 0, vergiOran = 0) {
-  const ham = Math.max(0, Math.round(Number(altin) || 0));
-  const oran = filoVergiTemizle(vergiOran);
-  if (ham <= 0 || oran <= 0) return { uyePay: ham, filoHazinePay: 0, vergiOran: oran };
-  const filoHazinePay = Math.max(0, Math.floor((ham * oran) / 100));
-  return { uyePay: ham - filoHazinePay, filoHazinePay, vergiOran: oran };
+// Günlük üye vergisi: pay, kazanç anındaki oranla borca yazılır (birim: altının yüzde biri, küçük kazançlar kaybolmasın) ve gün (TSİ) değişince bir kez alınır.
+export function filoVergiYaz(v, filoId, altin, oran, gun) {
+  const eski = v?.filoId === filoId ? v : { filoId, gun, borc: 0 };
+  return { ...eski, borc: eski.borc + altin * filoVergiTemizle(oran) };
+}
+// Cepte yetmezse olan kadarı alınır, kalanı sonraki güne kalır
+export function filoVergiAl(v, cep, gun) {
+  const pay = Math.min(Math.floor(v.borc / 100), Math.max(0, Math.floor(cep)));
+  return { pay, kalan: { ...v, gun, borc: v.borc - pay * 100 } };
 }
 
 export const kisaltmaTemizle = s => String(s || '').normalize('NFC').replace(/[^A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû]/g, '').slice(0, 3).toLocaleUpperCase('tr-TR');
