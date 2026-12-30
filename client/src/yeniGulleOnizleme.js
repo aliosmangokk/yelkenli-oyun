@@ -213,6 +213,11 @@ function adim(g, cizilsin = true) {
   if (durum) { durumY.textContent = `${durum.yazi} · ${durum.k.toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`; durumC.style.transform = `scaleX(${durum.k / durum.sure})`; (sn.id === 'rum' ? v2.set(hedef.s.x, 66, hedef.s.z) : v2.set(hedef.s.x + 3, 0, hedef.s.z + (sn.id === 'girdap' ? -1 : 1) * (sn.id === 'gok' || donus ? 38 : 24) - (sn.id === 'girdap' ? 26 : 0) + gorus * (sn.id === 'girdap' ? -.06 : .12))).project(o.C); durumEl.style.left = (v2.x + 1) / 2 * kap.clientWidth + 'px'; durumEl.style.top = (1 - v2.y) / 2 * kap.clientHeight + 'px'; }
 }
 kur(); yerlesim();
+// Isıtma: hasar katmanı, kor görünümü ve gülle efektleri ilk atıştan önce hazır olsun
+hasar = hasarKur(hedef.mesh, 41.7, true); hasar.stil(GULLELER[sec].stil || 'gercekci'); hasar.ayarla(.1, .6); yangin.guncelle(.05, 0, hedef.mesh, true);
+await E.hazirla(o.R, o.C).catch(() => {});
+for (let i = 0; i < 4; i++) { yangin.guncelle(.05, 0, hedef.mesh, true); hasar?.guncelle(0); E.guncelle(0); o.ciz(); }
+kur();
 let son = performance.now(), dur = P.has('dur'), fpsT = 0, fpsN = 0;
 Object.assign(window, { __dur: x => { dur = x; }, __sec: id => { sec = GULLELER.findIndex(g => g.id === id); sirali = false; kur(); }, __o: o, __E: E, __hedef: hedef, __an: () => sahneT, __ucus: x => { E.rumUcus = x; }, __gorus: x => { gorus = x; }, __ileri: sn => { for (let i = 0, n = Math.max(1, Math.round(sn * 60)); i < n; i++) adim(1 / 60, i === n - 1); } });
 requestAnimationFrame(function don(t) {

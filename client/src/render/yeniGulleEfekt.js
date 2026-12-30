@@ -197,13 +197,13 @@ void main(){
 }`;
 const ALEV_FS = HASSAS + `
 in vec3 vL;flat in vec3 vRd;flat in vec4 vI,vE,vW;flat in vec2 vT;in float vZ;flat in float vZd;
-uniform float uT;uniform sampler3D uN;uniform vec3 cA[${NR}],cB[${NR}],cC[${NR}];out vec4 oR;
+uniform float uT;uniform int uAdim;uniform sampler3D uN;uniform vec3 cA[${NR}],cB[${NR}],cC[${NR}];out vec4 oR;
 ${SERPME}
 void main(){
   float yas=vI.x,L=vI.y,sd=vI.z,H=vE.z;bool gemi=vE.w>.5,iz=vE.w<0.;
   vec3 iv=1./vRd,s2=vec3((vRd.x>0.?vE.x:-vE.x)-vL.x,-vL.y,(vRd.z>0.?vE.y:-vE.y)-vL.z)*iv;
   float S=iz?s2.y:min(s2.y,min(s2.x,s2.z));if(S<=.02)discard;
-  const int N=26;float h=S/float(N),T=1.,z=-1.;
+  int N=uAdim*2/3;float h=S/float(N),T=1.,z=-1.;
   vec3 p=vL+vRd*h*serp(),dp=vRd*h,C=vec3(0.);
   float ac=(1.-exp(-yas*(gemi?.9:2.6))),so=smoothstep(L,L-1.3,yas)*vI.w;
   for(int i=0;i<N;i++,p+=dp){
@@ -619,10 +619,11 @@ void main(){
   oR=vec4(mix(vec3(.13,.35,.39),vec3(.93,.985,1.),l)*a,a*.94);
 }`;
 
-export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, koyu = [11, 62, 77], acik = [19, 76, 91], adim = 38 } = {}) {
+export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, koyu = [11, 62, 77], acik = [19, 76, 91], adim = 25 } = {}) {
   // Oyun kamerası 380 m: patlama ve su kütleleri BUY, ince parçalar (kıvılcım, damla, şimşek) INCE kadar iri çizilir ki bu uzaklıkta okunsun
   const BUY = 1.4, INCE = 1.9, OLC = [INCE, BUY, 1, 1, BUY, 1.2, INCE, INCE, 1, BUY, BUY, BUY, 1.3, 1, INCE], SAC = 1.3;
-  const N3 = gurultu3(), uT = { value: 0 };
+  const N3 = gurultu3(), uT = { value: 0 }, uAdim = { value: adim };
+  let isit = 0;     // kalan ısıtma karesi
   let benim = true; // sarsıntı ve ekran çakması yalnız atan ile vurulan kaptana
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const g2 = new THREE.Vector2(GUNES.dot(KAMERA_SAG), GUNES.dot(KAMERA_YUKARI)).normalize();
@@ -633,12 +634,15 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     cA: { value: duz('a') }, cB: { value: duz('b') }, cC: { value: duz('c') }, cD: { value: duz('d') }, cE: { value: duz('e') }
   };
   const malzeme = (vs, fs, ek = {}, un = {}) => new THREE.ShaderMaterial({ ...ONCARPIM, transparent: true, side: THREE.DoubleSide, glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: { ...ORT, ...un }, ...ek });
+  // Havuz kayıtları: b.lo-b.hi değişen aralıktır, karede bir kez yalnız o kadarı ekran kartına gider
+  const degisti = (b, i) => { if (i < b.lo) b.lo = i; if (i > b.hi) b.hi = i; };
+  const yukle = h => { for (const b of h.a) if (b.hi >= b.lo) { b.addUpdateRange(b.lo * 4, (b.hi - b.lo + 1) * 4); b.needsUpdate = true; b.lo = 1e9; b.hi = -1; } };
   function havuz(geo, adet, adlar, mat, sira) {
     const g = new THREE.InstancedBufferGeometry(); g.index = geo.index; g.setAttribute('position', geo.attributes.position);
     const a = adlar.map(ad => { const b = new THREE.InstancedBufferAttribute(new Float32Array(adet * 4), 4); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(ad, b); return b; });
     g.instanceCount = adet;
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = sira; m.visible = false; S.add(m);
-    const h = { m, a, adet, i: 0, bit: 0, tut: new Set(), bos() { h.tut.clear(); a.forEach((b, i) => { b.array.fill(i ? .01 : -999); b.needsUpdate = true; }); h.bit = 0; h.m.visible = false; } };
+    const h = { m, a, adet, i: 0, bit: 0, tut: new Set(), bos() { h.tut.clear(); a.forEach((b, i) => { b.array.fill(i ? .01 : -999); b.lo = 0; b.hi = adet - 1; }); h.bit = 0; h.m.visible = false; } };
     h.bos(); return h;
   }
   const kare = new THREE.PlaneGeometry(1, 1), kutu = new THREE.BoxGeometry(2, 2, 2);
@@ -647,16 +651,17 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   const YAR = havuz(kare, 3, ['aP', 'aE', 'aB'], malzeme(YARIK_VS, YARIK_FS, { transparent: false }), -1);
   const girdapU = { uM: { value: new THREE.Vector4() }, uBoy: { value: new THREE.Vector2(34, 1.2) }, uA: { value: new THREE.Vector4() }, uD: { value: 0 } };
   const GIR = new THREE.Mesh(kare, malzeme(GIRDAP_VS, GIRDAP_FS, { transparent: false }, girdapU)); GIR.frustumCulled = false; GIR.renderOrder = -1.1; GIR.visible = false; S.add(GIR);
-  const PA = havuz(kare, 420, PAR, malzeme(PARCA_VS, PARCA_FS), 5);      // suya yatık izler ve karanlık perde
-  const SIV = havuz(kare, 12, ['aP', 'aE', 'aB'], malzeme(SIVI_VS, SIVI_FS), 5.4);
+  const PA = havuz(kare, 800, PAR, malzeme(PARCA_VS, PARCA_FS), 5);      // suya yatık izler ve karanlık perde
+  const SIV = havuz(kare, 40, ['aP', 'aE', 'aB'], malzeme(SIVI_VS, SIVI_FS), 5.4);
   const DUV = havuz(new THREE.PlaneGeometry(1, 1, 110, 6), 6, ['aP', 'aE', 'aB'], malzeme(DUVAR_VS, DUVAR_FS), 5.6);
-  const ALV = havuz(kutu, 96, ['aP', 'aE', 'aB'], malzeme(ALEV_VS, ALEV_FS, { side: THREE.FrontSide }), 6);
-  const H = havuz(kutu, 64, ['aP', 'aV', 'aE', 'aB'], malzeme(HACIM_VS, HACIM_FS, { side: THREE.FrontSide }, { uAdim: { value: adim } }), 7);
-  const G = havuz(new THREE.PlaneGeometry(1, 1, 1, 34), 64, ['aP', 'aV', 'aE', 'aB'], malzeme(KUYRUK_VS, KUYRUK_FS), 7.2);
+  const ALV = havuz(kutu, 360, ['aP', 'aE', 'aB'], malzeme(ALEV_VS, ALEV_FS, { side: THREE.FrontSide }, { uAdim }), 6);
+  const H = havuz(kutu, 112, ['aP', 'aV', 'aE', 'aB'], malzeme(HACIM_VS, HACIM_FS, { side: THREE.FrontSide }, { uAdim }), 7);
+  const G = havuz(new THREE.PlaneGeometry(1, 1, 1, 34), 320, ['aP', 'aV', 'aE', 'aB'], malzeme(KUYRUK_VS, KUYRUK_FS), 7.2);
   const P = havuz(kare, 2600, PAR, malzeme(PARCA_VS, PARCA_FS), 8);
   const SIM = havuz(kare, 2400, ['aA', 'aB', 'aC', 'aT', 'aK'], malzeme(SIMSEK_VS, SIMSEK_FS, { blendEquation: THREE.MaxEquation }), 9);
+  const HEPSI = [YAR, PA, SIV, DUV, ALV, H, G, P, SIM];
   // Güllenin kendisi kuyruğuyla aynı kayıtları okur
-  { const bas = new THREE.InstancedBufferGeometry(); bas.index = kare.index; bas.setAttribute('position', kare.attributes.position); ['aP', 'aV', 'aE', 'aB'].forEach((ad, i) => bas.setAttribute(ad, G.a[i])); bas.instanceCount = 64; const m = new THREE.Mesh(bas, malzeme(GULLE_VS, GULLE_FS)); m.frustumCulled = false; m.renderOrder = 9.2; G.m.add(m); }
+  { const bas = new THREE.InstancedBufferGeometry(); bas.index = kare.index; bas.setAttribute('position', kare.attributes.position); ['aP', 'aV', 'aE', 'aB'].forEach((ad, i) => bas.setAttribute(ad, G.a[i])); bas.instanceCount = G.adet; const m = new THREE.Mesh(bas, malzeme(GULLE_VS, GULLE_FS)); m.frustumCulled = false; m.renderOrder = 9.2; G.m.add(m); }
   // Denizyaran: tek, dev, siyah demir gülle. Alevi ve kuyruğu yok; suyu iterek gider, yuvarlanır
   const MIZ_R = 2.7, MIZ = (() => {
     const g = new THREE.SphereGeometry(MIZ_R, 28, 20);
@@ -670,7 +675,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   })();
   const mizrak = { t0: 0, ft: 1, a: V3(), b: V3(), eks: V3(), acik: false };
 
-  const yaz = (h, n, i, x, y, z, w) => { const b = h.a[n], d = b.array; i *= 4; d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = w; b.needsUpdate = true; };
+  const yaz = (h, n, i, x, y, z, w) => { const b = h.a[n], d = b.array; degisti(b, i); i *= 4; d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = w; };
   const yer = (h, t0, L) => { h.bit = Math.max(h.bit, t0 + L); h.m.visible = true; for (let d = 0; d < h.adet && h.tut.has(h.i % h.adet); d++) h.i++; return h.i++ % h.adet; };
   // Hareketli gemi: gemiyle(...) içinde doğan her şey geminin hızını taşır. kay = 0: konum zaten vuruş anına göre hesaplanmıştır
   let ak = null;
@@ -694,7 +699,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   const bagli = [];
   const bagla = q => { q.h.tut.add(q.i); bagli.push(q); return q; };
   // Ömrü uzat: yeni isabet yangını ya da bulutu baştan kurmaz, sürdürür. hz: ömrün yazılı olduğu sütun
-  const uzat = (q, bit) => { if (bit <= q.bit) return; q.bit = bit; q.h.bit = Math.max(q.h.bit, bit); const b = q.h.a[q.hz], j = q.i * 4; b.array[j + (q.hz === 1 ? 3 : 0)] = bit - q.t0; b.needsUpdate = true; };
+  const uzat = (q, bit) => { if (bit <= q.bit) return; q.bit = bit; q.h.bit = Math.max(q.h.bit, bit); const b = q.h.a[q.hz], j = q.i * 4; b.array[j + (q.hz === 1 ? 3 : 0)] = bit - q.t0; degisti(b, q.i); };
   function alev(x, y, z, rx, rz, h, L, { gec = 0, yon = 0, guc = 1, tur = 0, tohum = R() * 7, gemi = null, dx = 0 } = {}) {
     const t0 = uT.value + gec, i = yer(ALV, t0, L);
     if (gemi) tur = 1 + Math.min(1, (gemi.v || 0) / 28.5);
@@ -1117,11 +1122,11 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       for (let i = surekli.length - 1; i >= 0; i--) { const q = surekli[i]; if (t > q.bit) { surekli.splice(i, 1); continue; } if ((q.k += dt) >= q.ara || q.ilk === undefined) { q.ilk ??= t; q.k %= q.ara; q.f(t - q.ilk); } }
       for (let i = bagli.length - 1; i >= 0; i--) {
         const b = bagli[i], g = b.gemi, d = b.h.a[0].array, j = b.i * 4; if (t > b.bit) { b.h.tut.delete(b.i); bagli.splice(i, 1); continue; }
-        b.h.a[0].needsUpdate = true;
+        degisti(b.h.a[0], b.i);
         if (b.ox !== undefined) { d[j] = g.x + b.ox; d[j + 2] = g.z + b.oz; continue; }
         const c = Math.cos(g.h), s = -Math.sin(g.h), ya = b.yan * 3.25 * (g.gemiOlcek || 1);
         d[j] = g.x + c * b.dx + Math.sin(g.h) * ya; d[j + 1] = b.y; d[j + 2] = g.z + s * b.dx + Math.cos(g.h) * ya;
-        b.h.a[1].array[j] = g.h; b.h.a[1].needsUpdate = true;
+        b.h.a[1].array[j] = g.h; degisti(b.h.a[1], b.i);
       }
       if (mizrak.acik) { const k = (t - mizrak.t0) / mizrak.ft; if (k >= 1) { mizrak.acik = MIZ.visible = false; } else {
         MIZ.position.lerpVectors(mizrak.a, mizrak.b, Math.max(0, k)); MIZ.quaternion.setFromAxisAngle(mizrak.eks, (t - mizrak.t0) * 16);
@@ -1134,9 +1139,18 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
         if (!girdap.patladi && y > girdap.sure + .22) { girdap.patladi = true; e.girdapPatla(); }
         if (y > girdap.sure + 1.3) girdap.acik = GIR.visible = false;
       }
-      for (const h of [YAR, PA, SIV, DUV, ALV, H, G, P, SIM]) if (h.m.visible && t > h.bit) h.m.visible = false;
+      for (const h of HEPSI) { h.m.visible = isit > 0 || (h.m.visible && t <= h.bit); yukle(h); }
+      if (isit > 0 && !--isit) GIR.visible = girdap.acik, MIZ.visible = mizrak.acik;
     },
-    temizle() { yanan.clear(); firtinali.clear(); bekleyen.length = surekli.length = bagli.length = yuklu.length = 0; for (const h of [YAR, PA, SIV, DUV, ALV, H, G, P, SIM]) h.bos(); GIR.visible = MIZ.visible = girdap.acik = mizrak.acik = false; uT.value = 0; }
+    // Yükleme ekranında bir kez çağrılır: bütün programlar ve gürültü dokusu önden hazırlanır, ilk atışta takılma olmaz
+    // Derlemenin ardından boş havuzlar iki kare gerçekten çizilir: ekran kartı son hazırlığını ancak ilk çizimde yapar
+    hazirla(R, C) {
+      R.initTexture(N3); girdapU.uA.value.set(0, 0, 0, 0); MIZ.position.set(0, -999, 0);
+      return R.compileAsync(S, C).finally(() => { isit = 3; GIR.visible = MIZ.visible = true; });
+    },
+    // Derinlik örneği: 38 ile 25 arasında gözle görülür fark yok. k = .6 zayıf ekran kartı içindir, biçim aynı kalır
+    kalite(k) { uAdim.value = Math.max(14, Math.round(adim * k)); },
+    temizle() { yanan.clear(); firtinali.clear(); bekleyen.length = surekli.length = bagli.length = yuklu.length = 0; for (const h of HEPSI) h.bos(); GIR.visible = MIZ.visible = girdap.acik = mizrak.acik = false; uT.value = 0; }
   };
   return e;
 }
