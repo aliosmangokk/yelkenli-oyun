@@ -419,6 +419,7 @@ export function bossKorKur(S, secenek = {}) {
 
   return {
     get guc() { return guc; },
+    grup,
     birak() { hedef = null; temizle(); grup.visible = false; S.remove(grup); },
     // mesh: boss gemi grubu (yoksa null) · aktif: boss sahnede ve canlı
     guncelle(dt, t, mesh, aktif) {
@@ -445,4 +446,27 @@ export function bossKorKur(S, secenek = {}) {
       U.uZaman.value = t % DONGU; U.uGuc.value = guc;
     }
   };
+}
+
+// Açılış ısıtması: katmanın bütün gölgelendirici çeşitleri (birleşik ve ayrı gövde, birleşik ve ayrı yelken, kıvılcım) minik sahte gemilerle hazırlanır.
+// Gerçek gemi beklenmez: gövdeler geç yüklendiği için ilk yanan gemide derleme takılması oluyordu. Üç kare gerçekten çizilince kendini kaldırır.
+export function bossKorIsit(S) {
+  for (const govde of [1, PARCA_MAX + 1]) {
+    const gemi = new THREE.Group(), parca = (rol, birlesik) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1));
+      m.userData = { rol, birlesikYelken: birlesik };
+      if (birlesik) m.geometry.setAttribute('aYelkenMeta', new THREE.BufferAttribute(new Float32Array(8), 2));
+      gemi.add(m);
+    };
+    new THREE.Group().add(gemi); // sahneye girmez: yalnız katmanı çizilir
+    gemi.position.y = -50; gemi.scale.setScalar(.001);
+    for (let i = 0; i < govde; i++) parca('govde');
+    parca('yelken', false); parca('yelken', true);
+    const k = bossKorKur(S, { kivilcim: 2, parlak: 0 });
+    k.guncelle(1, 0, gemi, true);
+    k.grup.traverse(o => { o.frustumCulled = false; });
+    const o = k.grup.children[0], once = o.onBeforeRender;
+    let kare = 0;
+    o.onBeforeRender = (...a) => { once(...a); if (++kare === 3) setTimeout(k.birak); };
+  }
 }

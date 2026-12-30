@@ -63,7 +63,7 @@ import { afrikaAtmosferKur } from './render/afrikaAtmosfer.js'; // bakır akşam
 import { sibiryaAtmosferKur } from './render/sibiryaAtmosfer.js'; // buz tozu, sıcak pencere ışıkları, yanardağ dumanı, gayzer, deniz dumanı, karaçam iğnesi, kartal
 import { kanadaAtmosferKur } from './render/kanadaAtmosfer.js'; // akçaağaç yaprağı, ilk kar, çağlayan serpintisi, sabah pusu, soba dumanı, yaban kazları ve martılar
 import { musonAtmosferKur } from './render/musonAtmosfer.js'; // kısa ılık sağanak, yağmur sonrası buğu, çiçek yaprakları, şelale serpintisi ve kırlangıç sürüsü
-import { bossKorKur } from './render/bossKor.js';
+import { bossKorKur, bossKorIsit } from './render/bossKor.js';
 import { tutulmaKur } from './render/tutulma.js';
 import { tutulmaMuzikKur } from './tutulmaMuzik.js';
 import { buzEtkiKur } from './buzEtki.js';
@@ -3552,6 +3552,20 @@ yelkenGorselleriHazir(() => {
   santoriniGemileriIsit();
 });
 
+// Derlenen shader'ın son adımı ilk kullanıldığı karede yapılır ve o kareyi bekletir (ilk hedef çizgisi, ilk hasar görüntüsü): önden bitirilir.
+// sira: oyun sürerken kare başına bir tane; değilse (yükleme ekranı) hepsi birden
+function programlariBitir(sira) {
+  const liste = [...R.info.programs];
+  const adim = () => {
+    const p = liste.pop(); if (!p) return false;
+    try { if (p.program && p.isReady()) p.getUniforms(); } catch (e) { /* ısıtma kritik değil */ }
+    return true;
+  };
+  if (!sira) { while (adim()); return; }
+  const kare = () => { if (adim()) requestAnimationFrame(kare); };
+  kare();
+}
+
 // Efekt ısıtma: ilk isabet/batışta shader derleme takılması olmasın diye, açılışta görüş dışındaki bir kukla gemide
 // hasar katmanı + patlama + batış (+ V4.1 parçalanma) bir kez sessizce oynatılır ve shader'lar önceden derlenir.
 function efektIsit() {
@@ -3561,6 +3575,8 @@ function efektIsit() {
   const p = kukla.position.set(oyuncu.x + 2600, 0, oyuncu.z + 2600);
   S.add(kukla);
   const derle = () => { try { R.compile(S, C); dokulariHazirla(S); } catch (e) { /* ısıtma kritik değil */ } };
+  // Yanan gemi katmanı (Amaterasu ve Kor Güllesi; gövde/yelken/kıvılcım shader'ları): ilk yanan gemide derleme takılması olmasın
+  try { bossKorIsit(S); } catch (e) { /* ısıtma kritik değil */ }
   const korHazir = Promise.resolve(korFx.E.hazirla(R, C)).catch(() => { /* ısıtma kritik değil */ });
   try {
     hasarG.gemi(kukla, .15, 1 / 60, .6);
@@ -3570,15 +3586,11 @@ function efektIsit() {
     fx.kritikBatma(kukla, T, 1, { dogalSu: !!grafikAyarAl().kritikV41 });
     if (grafikAyarAl().kritikV41) v41.final(kukla, 1, { g: 0, gC: 0, benimVurus: false, parcaHazir: (pg, pv) => hasarG.parcaBagla(kukla, pg, pv) });
   } catch (e) { /* ısıtma kritik değil */ }
-  // Amaterasu ateş katmanı (gövde/yelken/kıvılcım shader'ları): boss ilk göründüğünde derleme takılması olmasın
-  let korIsit = null;
-  try { korIsit = bossKorKur(S); korIsit.guncelle(1, T, kukla, true); } catch (e) { korIsit = null; }
   derle();
-  setTimeout(() => { try { korIsit?.birak(); } catch (e) { /* */ } }, 3400);
   // Gecikmeli doğan parçacık/enkazlar için birkaç kez daha; sonra kukla kaldırılır
   [400, 1000].forEach(ms => setTimeout(derle, ms));
-  setTimeout(() => { derle(); korHazir.then(hazirlikEfektBitti); }, 2000);
-  setTimeout(() => { try { hasarG.gemi(kukla, 1, 1 / 60); } catch (e) { /* */ } S.remove(kukla); derle(); }, 3500);
+  setTimeout(() => { derle(); korHazir.then(() => { programlariBitir(false); hazirlikEfektBitti(); }); }, 2000);
+  setTimeout(() => { try { hasarG.gemi(kukla, 1, 1 / 60); } catch (e) { /* */ } S.remove(kukla); derle(); programlariBitir(true); }, 3500);
 }
 setTimeout(efektIsit, 1200);
 
@@ -3611,7 +3623,7 @@ function hasarIsit(gemiler) {
   if (!grup.children.length) return;
   // Arka planda derle (sahneye eklenmez, oyunu dondurmaz); derleme bitince geçici klon ağaçlarını serbest bırak
   try {
-    Promise.resolve(R.compileAsync(grup, C, S)).catch(() => {}).finally(() => { grup.clear(); });
+    Promise.resolve(R.compileAsync(grup, C, S)).catch(() => {}).finally(() => { grup.clear(); programlariBitir(true); });
   } catch (e) { grup.clear(); }
 }
 const hasarIsitTumu = () => hasarIsit([ana.grup, ...dusmanlar.filter(d => !d.kule).map(d => d.mesh)]);
