@@ -4,7 +4,7 @@ import { HARITALAR } from './haritalar.js';
 import { FILO_ADALAR } from './filoAdaYer.js';
 
 export const KULE_MAX_SEVIYE = 4;
-export const KULE_MENZIL = 140;       // m
+export const KULE_MENZIL = 190;       // m · azami kule menzili (Sv.1: 145 · Sv.2: 160 · Sv.3: 175 · Sv.4: 190)
 export const KULE_ATIS_SN = 2.6;      // iki salvo arası
 export const KULE_ALARM_SN = 22;      // vurulduktan sonra ateşi sürdürdüğü süre
 export const KULE_ALARM_MENZIL = 240; // bir kule vurulunca saldırganı gören bütün kuleler uyanır
@@ -13,10 +13,10 @@ export const KULE_ONARIM_ORAN = .01;  // savaş bitince saniyede toplam canın %
 export const KULE_VURUS_R = 10;       // m · gövde yarıçapı
 
 export const KULE_SEVIYELERI = [
-  { seviye: 1, maxHp: 8000, bazHasar: 40, zirh: 3, gulle: 1 },
-  { seviye: 2, maxHp: 12000, bazHasar: 68, zirh: 5, gulle: 2 },
-  { seviye: 3, maxHp: 17000, bazHasar: 92, zirh: 8, gulle: 2 },
-  { seviye: 4, maxHp: 23000, bazHasar: 138, zirh: 12, gulle: 3 }
+  { seviye: 1, maxHp: 8000,  bazHasar: 40,  zirh: 3,  gulle: 1, menzil: 145 },
+  { seviye: 2, maxHp: 12000, bazHasar: 68,  zirh: 5,  gulle: 2, menzil: 160 },
+  { seviye: 3, maxHp: 17000, bazHasar: 92,  zirh: 8,  gulle: 2, menzil: 175 },
+  { seviye: 4, maxHp: 23000, bazHasar: 138, zirh: 12, gulle: 3, menzil: 190 }
 ];
 export const kuleSeviyesi = n => KULE_SEVIYELERI[Math.max(1, Math.min(KULE_MAX_SEVIYE, n || 1)) - 1];
 

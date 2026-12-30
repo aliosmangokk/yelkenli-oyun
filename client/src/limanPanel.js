@@ -1,18 +1,20 @@
 import { aktifHaritaAl } from '../../shared/sim.js';
 import {
-  AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi
+  AKTIF_MAX_INCI_TOP_SV, AKTIF_MAX_OZEL_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri, demirciHarBilgi,
+  OZEL_TOPLAR, OZEL_TOP_BIRLESIM_GIRD, OZEL_TOP_BIRLESIM_CIKT, OZEL_TOP_SV_RENK,
+  ozelTopBul, ozelTopSeviyeVeri, ozelTopPasifMetin, ozelTopPasifDegerKisa
 } from '../../shared/ekipman.js';
-import { inciTopGorselAl, INCI_TOP_RENK } from './envanter.js';
-import { inciIkonHTML } from './paraIkon.js';
+import { inciTopGorselAl, ozelTopGorselAl, INCI_TOP_RENK } from './envanter.js';
+import { inciIkonHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
-// Kilitli 6 Top Özelliği (Tam Sıralama: İsabet · Kritik Şansı · Menzil · Kritik Hasar · Doldurma Süresi · Zırh Delme)
+// Kilitli Top Özellikleri (Sadeleştirilmiş: İnci'de yalnız İsabet artar; Özel Toplarda Taban Hasar + Pasif Özellik artar!)
 const DEMIRCI_STAT_DEF = [
-  { ad: 'İsabet',          f: t => `%${t.isabet.toFixed(1)}` },
-  { ad: 'Kritik Şansı',    f: t => `%${t.kritik.toFixed(1)}` },
+  { ad: 'İsabet',          f: t => `%${Number(t.isabet).toFixed(1).replace(/\.0$/, '')}` },
+  { ad: 'Kritik Şansı',    f: t => `%${Number(t.kritik).toFixed(1).replace(/\.0$/, '')}` },
   { ad: 'Menzil',          f: t => `${t.menzil} m` },
-  { ad: 'Kritik Hasar',    f: t => `+%${Number(t.kritikHasar.toFixed(1))}` },
-  { ad: 'Doldurma Süresi', f: t => `${t.dolum.toFixed(2)} sn` },
-  { ad: 'Zırh Delme',      f: t => `%${t.zirhDelme.toFixed(1)}` }
+  { ad: 'Kritik Hasar',    f: t => `+%${Number(t.kritikHasar).toFixed(1).replace(/\.0$/, '')}` },
+  { ad: 'Doldurma Süresi', f: t => `${Number(t.dolum).toFixed(2)} sn` },
+  { ad: 'Zırh Delme',      f: t => `%${Number(t.zirhDelme || 0).toFixed(1).replace(/\.0$/, '')}` }
 ];
 
 // Antik-altın çizgi amblemler (kişi portresi gelene kadar kişi kartında ve bina noktasında kullanılır)
@@ -205,8 +207,8 @@ const LIMAN_KISILERI = {
   }
 };
 const DEMIRCI_KISI = {
-  ad: 'Demirci', is: 'Top Ustası', baslik: 'İnci Top Yükseltme',
-  soz: '"Topunu örsüme getir, inciyi de unutma. Bir sonraki seviyeye ben dövüp çıkarırım."'
+  ad: 'Demirci', is: 'Top Ustası', baslik: 'Top Yükseltme & Birleştirme',
+  soz: '"İnci topunu tek tek döverim; Efsanevi topları ise 3\'er 3\'er eritip 2 üst seviye topa çıkarırım. Topun örsümde asla kırılmaz!"'
 };
 
 // Liman Merkezi (tek ekran) + 🔨 Demirci kişi sayfası (solda kişi, sağda 1 → 5 gelişim yolu)
@@ -234,8 +236,10 @@ export function limanPanelKur({ marketAc,
   const altinEl = document.getElementById('lp-altin');
   const inciEl = document.getElementById('lp-inci');
   const denizeBtn = document.getElementById('lp-denize-btn');
+  const topSeciciEl = document.getElementById('lp-top-secici');
   const yolEl = document.getElementById('lp-yol');
   const statBasEl = document.getElementById('lp-stat-bas');
+  const pasifKutuEl = document.getElementById('lp-pasif-kutu');
   const statIzgaraEl = document.getElementById('lp-stat-izgara');
   const aksBandEl = document.getElementById('lp-aksiyon');
   const tooltipEl = document.getElementById('lp-tooltip');
@@ -243,6 +247,7 @@ export function limanPanelKur({ marketAc,
   const noktalarEl = document.getElementById('lp-noktalar');
   const altin2El = document.getElementById('lp-altin2');
   const inci2El = document.getElementById('lp-inci2');
+  const ruh2El = document.getElementById('lp-ruh2');
   const geriBtn = document.getElementById('lp-geri-btn');
   const npcPortreEl = document.getElementById('lp-npc-portre');
   const npcAdEl = document.getElementById('lp-npc-ad');
@@ -263,20 +268,61 @@ export function limanPanelKur({ marketAc,
   let noktaHarita = '';
 
   let acik = false;
+  let seciliTopTur = 'inci'; // 'inci' | 'kiyamet' | 'abis' | 'gazap' | 'sarapnel'
   let seciliSv = 1;
-  let adetMod = '1'; // '1' | '5' | '10' | 'hepsi'
-  let sonAkis = null; // { kaynakSv, hedefSv, adet, ts }
+  let adetMod = '1'; // '1' | '5' | '10' | 'hepsi' (özel toplarda birleşim adedi)
+  let sonAkis = null; // { tur, kaynakSv, hedefSv, adet, ts }
   let akisTemizleT = null;
 
-  function sayilarAl() {
+  function ozelMi() {
+    return seciliTopTur !== 'inci' && !!ozelTopBul(seciliTopTur);
+  }
+
+  function sayilarAl(tur = seciliTopTur) {
+    if (tur !== 'inci' && ozelTopBul(tur)) {
+      return env?.ozelTopSayilari?.(tur) || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, toplam: 0 };
+    }
     return env?.inciTopSayilari?.() || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, toplam: 0 };
+  }
+
+  function harDegeriAl(tur, sv) {
+    if (tur === 'inci') {
+      if (profil?.veri && !profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      return Math.max(0, Math.min(100, Math.round(Number(profil?.veri?.demirciHar?.[sv]) || 0)));
+    }
+    if (profil?.veri && !profil.veri.demirciHarOzel) profil.veri.demirciHarOzel = {};
+    if (profil?.veri && !profil.veri.demirciHarOzel[tur]) profil.veri.demirciHarOzel[tur] = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    return Math.max(0, Math.min(100, Math.round(Number(profil?.veri?.demirciHarOzel?.[tur]?.[sv]) || 0)));
+  }
+
+  function harDegeriYaz(tur, sv, val) {
+    const v = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+    if (tur === 'inci') {
+      if (!profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      profil.veri.demirciHar[sv] = v;
+      return;
+    }
+    if (!profil.veri.demirciHarOzel) profil.veri.demirciHarOzel = {};
+    if (!profil.veri.demirciHarOzel[tur]) profil.veri.demirciHarOzel[tur] = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    profil.veri.demirciHarOzel[tur][sv] = v;
   }
 
   function hesapAdet(sv, sayilar) {
     const sahip = sayilar[sv] || 0;
+    const inci = profil?.veri?.inci || 0;
+    const kristal = profil?.veri?.ruhKristal || 0;
+    if (ozelMi()) {
+      const maxIslem = Math.floor(sahip / OZEL_TOP_BIRLESIM_GIRD);
+      if (sv >= AKTIF_MAX_OZEL_TOP_SV || maxIslem <= 0) return 0;
+      const gv = ozelTopSeviyeVeri(seciliTopTur, sv);
+      const maxInci = gv.maliyetInci > 0 ? Math.floor(inci / gv.maliyetInci) : maxIslem;
+      const maxKris = gv.maliyetKristal > 0 ? Math.floor(kristal / gv.maliyetKristal) : maxIslem;
+      const maxPara = Math.min(maxInci, maxKris);
+      if (adetMod === 'hepsi') return Math.max(1, Math.min(maxIslem, maxPara || maxIslem));
+      return Math.min(maxIslem, Number(adetMod) || 1);
+    }
     if (sv >= AKTIF_MAX_INCI_TOP_SV || sahip <= 0) return 0;
     const birim = inciTopSeviyeVeri(sv + 1).maliyet;
-    const inci = profil?.veri?.inci || 0;
     const maxPara = birim > 0 ? Math.floor(inci / birim) : sahip;
     if (adetMod === 'hepsi') return Math.max(1, Math.min(sahip, maxPara || sahip));
     return Math.min(sahip, Number(adetMod) || 1);
@@ -288,8 +334,8 @@ export function limanPanelKur({ marketAc,
 
   function tooltipKonumla(ev) {
     if (!tooltipEl || tooltipEl.style.display === 'none') return;
-    const w = tooltipEl.offsetWidth || 260;
-    const h = tooltipEl.offsetHeight || 240;
+    const w = tooltipEl.offsetWidth || 280;
+    const h = tooltipEl.offsetHeight || 280;
     const x = Math.min(window.innerWidth - w - 14, ev.clientX + 16);
     const y = Math.min(window.innerHeight - h - 14, Math.max(12, ev.clientY - 24));
     tooltipEl.style.left = `${Math.max(12, x)}px`;
@@ -298,6 +344,38 @@ export function limanPanelKur({ marketAc,
 
   function tooltipGoster(sv, adet, ev) {
     if (!tooltipEl) return;
+    if (ozelMi()) {
+      const ot = ozelTopBul(seciliTopTur);
+      const gv = ozelTopSeviyeVeri(ot.id, sv);
+      const renk = ot.renkKod;
+      const img = ozelTopGorselAl(ot.id);
+      tooltipEl.innerHTML = `
+        <div class="lp-tt-ust">
+          <div class="lp-tt-kare lp-sv-c${sv}" style="border-color:${renk}"><img src="${img}" alt="${ot.ad} ${sv}. Seviye"></div>
+          <div>
+            <b style="color:${renk}"><span class="m3-elit-yildiz">★</span> ${ot.ad}</b>
+            <span style="color:${OZEL_TOP_SV_RENK[sv] || renk}">★ Efsanevi · ${sv}. Seviye</span>
+            <small>Sahip Olunan: <b>${adet}</b> Adet</small>
+          </div>
+        </div>
+        <div class="lp-tt-pasif" style="--pc:${renk}">
+          <b><span class="m3-elit-yildiz">★</span> PASİF · ${ot.pasifAd.toLocaleUpperCase('tr-TR')}</b>
+          <p>${gv.pasifAciklama}</p>
+        </div>
+        <div class="lp-tt-liste">
+          <div class="lp-tt-satir"><span>Taban Hasar</span><b style="color:#ffe28a">${gv.hasar.toFixed(2)}</b></div>
+          ${DEMIRCI_STAT_DEF.map(s => `<div class="lp-tt-satir"><span>${s.ad}</span><b>${s.f(gv)}</b></div>`).join('')}
+        </div>
+        <div class="lp-tt-alt">
+          ${sv < AKTIF_MAX_OZEL_TOP_SV
+            ? `3→2 Birleşim (${sv + 1}. Sv): <b class="para-deger">${inciIkonHTML(14)}<span>${gv.maliyetInci}</span></b> + <b class="para-deger ruh">${ruhKristalIkonHTML(14)}<span>${gv.maliyetKristal}</span></b>`
+            : `<b style="color:#ffe28a">★ Aktif En Yüksek Seviye (5. Sv)</b>`}
+        </div>
+      `;
+      tooltipEl.style.display = 'block';
+      tooltipKonumla(ev);
+      return;
+    }
     const t = inciTopSeviyeVeri(sv);
     const renk = INCI_TOP_RENK[sv] || t.renk;
     const img = inciTopGorselAl(sv);
@@ -325,14 +403,14 @@ export function limanPanelKur({ marketAc,
   }
 
   function akisRozetHtml(sv) {
-    if (!sonAkis || (Date.now() - sonAkis.ts > 1450)) return '';
+    if (!sonAkis || sonAkis.tur !== seciliTopTur || (Date.now() - sonAkis.ts > 1450)) return '';
     if (sv === sonAkis.hedefSv) return `<span class="lp-artis">+${sonAkis.adet}</span>`;
-    if (sv === sonAkis.kaynakSv) return `<span class="lp-artis eksi">-${sonAkis.adet}</span>`;
+    if (sv === sonAkis.kaynakSv) return `<span class="lp-artis eksi">-${sonAkis.girdi || sonAkis.adet}</span>`;
     return '';
   }
 
   function hedefParlaSinif(sv) {
-    return (sonAkis && sv === sonAkis.hedefSv && (Date.now() - sonAkis.ts <= 1450)) ? ' hedef-parla' : '';
+    return (sonAkis && sonAkis.tur === seciliTopTur && sv === sonAkis.hedefSv && (Date.now() - sonAkis.ts <= 1450)) ? ' hedef-parla' : '';
   }
 
   function noktalariCiz(hid) {
@@ -452,16 +530,54 @@ export function limanPanelKur({ marketAc,
     haritaBaslikGuncelle();
     const altin = Math.floor(profil?.veri?.altin || 0);
     const inci = Math.floor(profil?.veri?.inci || 0);
+    const ruhKristal = Math.floor(profil?.veri?.ruhKristal || 0);
     if (altinEl) altinEl.textContent = altin.toLocaleString('tr-TR');
     if (inciEl) inciEl.textContent = inci.toLocaleString('tr-TR');
     if (altin2El) altin2El.textContent = altin.toLocaleString('tr-TR');
     if (inci2El) inci2El.textContent = inci.toLocaleString('tr-TR');
+    if (ruh2El) ruh2El.textContent = ruhKristal.toLocaleString('tr-TR');
     if (gorunum !== 'demirci') return;
 
-    const sayilar = sayilarAl();
+    // 0) Top Türü Seçici Çubuğu (İnci Top + 4 Efsanevi Top)
+    if (topSeciciEl) {
+      const turler = [
+        { id: 'inci', ad: 'İnci', efsanevi: false, renk: '#68d4ee', img: inciTopGorselAl(1) },
+        ...OZEL_TOPLAR.map(ot => ({ id: ot.id, ad: ot.kisaAd, efsanevi: true, renk: ot.renkKod, img: ozelTopGorselAl(ot.id) }))
+      ];
+      topSeciciEl.innerHTML = turler.map(t => {
+        const topSay = sayilarAl(t.id).toplam || 0;
+        const aktif = seciliTopTur === t.id;
+        return `<button type="button" class="lp-tur-btn${aktif ? ' aktif' : ''}" data-lp-tur="${t.id}" style="--rc:${t.renk}" title="${t.ad}">
+          <img src="${t.img}" alt="${t.ad}" draggable="false">
+          <span class="lp-tur-ad">${t.efsanevi ? '<span class="m3-elit-yildiz">★</span> ' : ''}${t.ad}</span>
+          <span class="lp-tur-sayi${topSay > 0 ? ' var' : ''}">×${topSay}</span>
+        </button>`;
+      }).join('');
+      topSeciciEl.querySelectorAll('[data-lp-tur]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          seciliTopTur = btn.dataset.lpTur;
+          seciliSv = 1;
+          adetMod = '1';
+          tooltipGizle();
+          ciz();
+        });
+      });
+    }
+
+    const ozel = ozelMi();
+    const ot = ozel ? ozelTopBul(seciliTopTur) : null;
+    const maxSv = ozel ? AKTIF_MAX_OZEL_TOP_SV : AKTIF_MAX_INCI_TOP_SV;
+    const sayilar = sayilarAl(seciliTopTur);
+
+    if (npcBaslikEl) {
+      npcBaslikEl.innerHTML = ozel
+        ? `<span class="m3-elit-yildiz">★</span> ${ot.ad} · 3→2 Birleştirme (Sv.1–5)`
+        : '💎 İnci Top Yükseltme (Sv.1–5)';
+    }
+
     // Eğer seçili seviyede top yoksa ve başka bir seviyede top varsa ilk sahip olunan seviyeyi seç
     if ((sayilar[seciliSv] || 0) <= 0 && sayilar.toplam > 0) {
-      for (let i = 1; i <= AKTIF_MAX_INCI_TOP_SV; i++) {
+      for (let i = 1; i <= maxSv; i++) {
         if ((sayilar[i] || 0) > 0) { seciliSv = i; break; }
       }
     }
@@ -469,23 +585,23 @@ export function limanPanelKur({ marketAc,
     // 1) Soldan Sağa Gelişim Yolu (1 → 2 → 3 → 4 → 5)
     if (yolEl) {
       let html = '';
-      for (let i = 1; i <= AKTIF_MAX_INCI_TOP_SV; i++) {
-        const t = inciTopSeviyeVeri(i);
-        const renk = INCI_TOP_RENK[i] || t.renk;
+      for (let i = 1; i <= maxSv; i++) {
+        const renk = ozel ? (OZEL_TOP_SV_RENK[i] || ot.renkKod) : (INCI_TOP_RENK[i] || inciTopSeviyeVeri(i).renk);
+        const img = ozel ? ozelTopGorselAl(ot.id) : inciTopGorselAl(i);
         const n = sayilar[i] || 0;
-        const yukVar = i < AKTIF_MAX_INCI_TOP_SV && n > 0;
+        const yukVar = i < maxSv && (ozel ? n >= OZEL_TOP_BIRLESIM_GIRD : n > 0);
         html += `
           <div class="lp-kart${seciliSv === i ? ' secili' : ''}${hedefParlaSinif(i)}" style="--renk:${renk}" data-lp-sv="${i}">
             ${akisRozetHtml(i)}
             ${yukVar ? '<span class="lp-ok-rozet" title="Yükseltilebilir">▲</span>' : ''}
-            <div class="lp-kare lp-sv-c${i}">
-              <img src="${inciTopGorselAl(i)}" alt="İnci Top ${i}. Seviye" draggable="false">
+            <div class="lp-kare lp-sv-c${i}"${ozel ? ` style="border-color:${ot.renkKod}"` : ''}>
+              <img src="${img}" alt="${ozel ? ot.ad : 'İnci Top'} ${i}. Seviye" draggable="false">
               <span class="lp-adet">×${n}</span>
             </div>
-            <b>İnci Top</b>
+            <b>${ozel ? ot.kisaAd : 'İnci Top'}</b>
             <small>${i}. Seviye</small>
           </div>`;
-        if (i < AKTIF_MAX_INCI_TOP_SV) {
+        if (i < maxSv) {
           html += `<span class="lp-ara-ok${seciliSv === i ? ' aktif' : ''}">➜</span>`;
         }
       }
@@ -502,44 +618,93 @@ export function limanPanelKur({ marketAc,
       });
     }
 
-    // 2) 6 Bilgi — 2 Sütunlu Net Karşılaştırma
+    // 2) Seviye Karşılaştırması + AAA Pasif Özellik Gelişim Kutusu
     const sv = seciliSv;
-    const cur = inciTopSeviyeVeri(sv);
-    const maxMi = sv >= AKTIF_MAX_INCI_TOP_SV;
-    const nxt = maxMi ? cur : inciTopSeviyeVeri(sv + 1);
+    const maxMi = sv >= maxSv;
+    const cur = ozel ? ozelTopSeviyeVeri(ot.id, sv) : inciTopSeviyeVeri(sv);
+    const nxt = maxMi ? cur : (ozel ? ozelTopSeviyeVeri(ot.id, sv + 1) : inciTopSeviyeVeri(sv + 1));
     const sahip = sayilar[sv] || 0;
+    const maxBirlesim = ozel ? Math.floor(sahip / OZEL_TOP_BIRLESIM_GIRD) : sahip;
 
     if (statBasEl) {
       statBasEl.innerHTML = `
-        <b>İnci Top · ${sv}. Seviye ${maxMi ? '(En Yüksek Seviye)' : `→ ${sv + 1}. Seviye`}</b>
-        <span>${maxMi ? '★ En Yüksek Seviye' : (sahip > 0 ? `${sahip} adet yükseltilebilir` : 'Bu seviyede topun yok')}</span>
+        <b>${ozel ? `<span class="m3-elit-yildiz">★</span> ${ot.ad}` : '💎 İnci Top'} · ${sv}. Seviye ${maxMi ? '(En Yüksek Seviye)' : `→ ${sv + 1}. Seviye`}</b>
+        <span>${maxMi
+          ? '★ En Yüksek Seviye'
+          : ozel
+            ? (maxBirlesim > 0 ? `${sahip} top (${maxBirlesim} birleşim hazır · 3→2)` : `${sahip} / ${OZEL_TOP_BIRLESIM_GIRD} top gerekiyor`)
+            : (sahip > 0 ? `${sahip} adet yükseltilebilir` : 'Bu seviyede topun yok')}</span>
       `;
     }
+
+    if (pasifKutuEl) {
+      if (ozel) {
+        pasifKutuEl.style.display = '';
+        pasifKutuEl.style.setProperty('--pc', ot.renkKod);
+        const curP = ozelTopPasifDegerKisa(ot.id, sv);
+        const nxtP = maxMi ? curP : ozelTopPasifDegerKisa(ot.id, sv + 1);
+        pasifKutuEl.innerHTML = `
+          <div class="lp-pasif-ust">
+            <span class="lp-pasif-bas"><span class="m3-elit-yildiz">★</span> PASİF ÖZELLİK · ${ot.pasifAd.toLocaleUpperCase('tr-TR')}</span>
+            <span class="lp-pasif-deg">
+              <span class="eski">${curP}</span>
+              ${maxMi ? '' : `<span class="ok">➜</span><span class="yeni">${nxtP}</span>`}
+            </span>
+          </div>
+          <div class="lp-pasif-yazi">${maxMi ? cur.pasifAciklama : nxt.pasifAciklama}</div>
+          <div class="lp-pasif-alt">
+            <span>Taban Hasar: <b>${cur.hasar.toFixed(2)}</b>${maxMi ? '' : ` <span class="ok">➜</span> <b class="yeni">${nxt.hasar.toFixed(2)}</b>`}</span>
+            <span class="lp-birlesim-etiket">⚒ 3× ${sv}. Sv → 2× ${Math.min(maxSv, sv + 1)}. Sv</span>
+          </div>
+        `;
+      } else {
+        pasifKutuEl.style.display = '';
+        pasifKutuEl.style.setProperty('--pc', '#68d4ee');
+        pasifKutuEl.innerHTML = `
+          <div class="lp-pasif-ust">
+            <span class="lp-pasif-bas">💎 İNCİ TOP GELİŞİMİ · SAF İSABET</span>
+            <span class="lp-pasif-deg">
+              <span class="eski">%${cur.isabet.toFixed(1).replace(/\.0$/, '')}</span>
+              ${maxMi ? '' : `<span class="ok">➜</span><span class="yeni">%${nxt.isabet.toFixed(1).replace(/\.0$/, '')}</span>`}
+            </span>
+          </div>
+          <div class="lp-pasif-yazi">İnci Top her seviyede yalnızca <b>İsabet</b> oranını yükseltir (%75 → %85). Menzil (150 m), Dolum (3.00 sn) ve Kritik (%20 / +%40) sabittir.</div>
+        `;
+      }
+    }
+
     if (statIzgaraEl) {
-      statIzgaraEl.innerHTML = DEMIRCI_STAT_DEF.map(s => `
+      statIzgaraEl.innerHTML = DEMIRCI_STAT_DEF.map(s => {
+        const eskiStr = s.f(cur);
+        const yeniStr = s.f(nxt);
+        const degisti = !maxMi && eskiStr !== yeniStr;
+        return `
         <div class="lp-st-satir">
           <span class="ad">${s.ad}</span>
           <span class="deg">
-            <span class="eski">${s.f(cur)}</span>
-            ${maxMi ? '' : `<span class="ok">→</span><span class="yeni">${s.f(nxt)}</span>`}
+            <span class="eski">${eskiStr}</span>
+            ${degisti ? `<span class="ok">→</span><span class="yeni">${yeniStr}</span>` : ''}
           </span>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
-    // 3) Alt Adet Seçici + Demirci Harı (%0–100) + Yükselt Butonu
+    // 3) Alt Adet Seçici + Demirci Harı (%0–100) + Yükselt/Birleştir Butonu
     if (aksBandEl) {
       const adet = hesapAdet(sv, sayilar);
-      const tutar = maxMi ? 0 : adet * nxt.maliyet;
-      const yeter = !maxMi && adet > 0 && inci >= tutar;
-      if (profil?.veri && !profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const birimInci = maxMi ? 0 : (ozel ? cur.maliyetInci : nxt.maliyet);
+      const birimKris = maxMi ? 0 : (ozel ? cur.maliyetKristal : 0);
+      const tutarInci = maxMi ? 0 : adet * birimInci;
+      const tutarKris = maxMi ? 0 : adet * birimKris;
+      const yeter = !maxMi && adet > 0 && inci >= tutarInci && ruhKristal >= tutarKris;
       const harBilgi = demirciHarBilgi(sv);
-      const mevcutHar = Math.max(0, Math.min(100, Math.round(Number(profil?.veri?.demirciHar?.[sv]) || 0)));
+      const mevcutHar = harDegeriAl(seciliTopTur, sv);
       const garantiMi = mevcutHar >= 100;
       const gosterSans = garantiMi ? 100 : harBilgi.sans;
 
-      const adetHtml = ['1', '5', '10', 'hepsi'].map(k => {
-        const dis = maxMi || sahip <= 0 || (k !== 'hepsi' && k !== '1' && sahip < Number(k));
+      const secenekler = ozel ? ['1', '3', '5', 'hepsi'] : ['1', '5', '10', 'hepsi'];
+      const adetHtml = secenekler.map(k => {
+        const dis = maxMi || maxBirlesim <= 0 || (k !== 'hepsi' && k !== '1' && maxBirlesim < Number(k));
         const lbl = k === 'hepsi' ? 'Tümü' : k;
         return `<button type="button" class="lp-adet-b${adetMod === k ? ' aktif' : ''}" data-lp-adet="${k}" ${dis ? 'disabled' : ''}>${lbl}</button>`;
       }).join('');
@@ -547,7 +712,7 @@ export function limanPanelKur({ marketAc,
       const harBarHtml = maxMi ? '' : `
         <div class="lp-har-kutu" style="flex-basis:100%;margin-bottom:8px;padding:7px 11px;border-radius:6px;background:rgba(28,16,8,.78);border:1px solid ${garantiMi ? '#ffbe48' : 'rgba(242,207,126,.28)'}">
           <div style="display:flex;justify-content:space-between;align-items:center;font:600 12px/1.2 -apple-system,sans-serif;color:${garantiMi ? '#ffe28a' : '#e6d6b5'};margin-bottom:5px">
-            <span>🔥 Demirci Harı (Top Kırılmaz): <b style="color:${garantiMi ? '#72ffb8' : '#ffad5c'}">%${mevcutHar} / %100</b></span>
+            <span>🔥 Demirci Harı (${ozel ? '3 Top Kırılmaz!' : 'Top Kırılmaz'}): <b style="color:${garantiMi ? '#72ffb8' : '#ffad5c'}">%${mevcutHar} / %100</b></span>
             <span>Başarı Şansı: <b style="color:${garantiMi ? '#72ffb8' : '#ffe28a'}">%${gosterSans}${garantiMi ? ' · GARANTİ!' : ` (+%${harBilgi.harArtis} Har)`}</b></span>
           </div>
           <div style="height:7px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden">
@@ -555,20 +720,26 @@ export function limanPanelKur({ marketAc,
           </div>
         </div>`;
 
+      const maliyetMetin = maxMi
+        ? 'En Yüksek'
+        : ozel
+          ? `<span class="para-deger">${inciIkonHTML(15)}<span>${(tutarInci || birimInci).toLocaleString('tr-TR')}</span></span> + <span class="para-deger ruh">${ruhKristalIkonHTML(15)}<span>${(tutarKris || birimKris).toLocaleString('tr-TR')}</span></span>`
+          : `<span class="para-deger">${inciIkonHTML(16)}<span>${(tutarInci || birimInci).toLocaleString('tr-TR')} İnci</span></span>`;
+
       aksBandEl.style.flexWrap = 'wrap';
       aksBandEl.innerHTML = `
         ${harBarHtml}
         <div class="lp-adet-grup">
-          <span>Adet:</span>
+          <span>${ozel ? 'Birleşim (3→2):' : 'Adet:'}</span>
           ${adetHtml}
         </div>
         <div class="lp-maliyet-sag">
           <div class="lp-maliyet-yazi">
-            <small>${maxMi ? 'Durum' : (sahip > 0 ? `${adet} deneme maliyeti` : 'Geliştirme maliyeti')}</small>
-            <b class="${!maxMi && sahip > 0 && !yeter ? 'eksik' : ''}">${maxMi ? 'En Yüksek' : `<span class="para-deger">${inciIkonHTML(16)}<span>${(tutar || nxt.maliyet).toLocaleString('tr-TR')} İnci</span></span>`}</b>
+            <small>${maxMi ? 'Durum' : (maxBirlesim > 0 ? `${adet} ${ozel ? 'birleşim işçiliği' : 'deneme maliyeti'}` : (ozel ? 'En az 3 top gerekir' : 'Geliştirme maliyeti'))}</small>
+            <b class="${!maxMi && maxBirlesim > 0 && !yeter ? 'eksik' : ''}">${maliyetMetin}</b>
           </div>
           <button type="button" class="lp-yuk-btn" id="lp-yuk-btn" ${!yeter ? 'disabled' : ''}>
-            ${maxMi ? '★ En Yüksek Seviye' : garantiMi ? `🔥 Garantili Bas (${sv + 1}. Sv)` : `▲ Döv (%${gosterSans} · ${sv + 1}. Sv)`}
+            ${maxMi ? '★ En Yüksek Seviye' : garantiMi ? `🔥 Garantili ${ozel ? 'Birleştir (3→2)' : `Bas (${sv + 1}. Sv)`}` : `▲ ${ozel ? `Birleştir 3→2 (%${gosterSans})` : `Döv (%${gosterSans} · ${sv + 1}. Sv)`}`}
           </button>
         </div>
       `;
@@ -581,22 +752,23 @@ export function limanPanelKur({ marketAc,
       });
 
       aksBandEl.querySelector('#lp-yuk-btn')?.addEventListener('click', () => {
-        if (sv >= AKTIF_MAX_INCI_TOP_SV) return;
-        const gSay = sayilarAl();
+        if (sv >= maxSv) return;
+        const gSay = sayilarAl(seciliTopTur);
         const gAdet = hesapAdet(sv, gSay);
-        const birim = inciTopSeviyeVeri(sv + 1).maliyet;
-        const gTutar = gAdet * birim;
-        if (gAdet <= 0 || (profil?.veri?.inci || 0) < gTutar) {
-          bildir?.('Yeterli İnci yok!', '#ff8478');
+        const bInci = ozel ? cur.maliyetInci : inciTopSeviyeVeri(sv + 1).maliyet;
+        const bKris = ozel ? cur.maliyetKristal : 0;
+        if (gAdet <= 0 || (profil?.veri?.inci || 0) < gAdet * bInci || (profil?.veri?.ruhKristal || 0) < gAdet * bKris) {
+          bildir?.(ozel ? 'Yeterli top, İnci veya Ruh Kristali yok!' : 'Yeterli İnci yok!', '#ff8478');
           return;
         }
-        if (!profil.veri.demirciHar) profil.veri.demirciHar = { 1: 0, 2: 0, 3: 0, 4: 0 };
         const hb = demirciHarBilgi(sv);
-        let har = Math.max(0, Math.min(100, Number(profil.veri.demirciHar[sv]) || 0));
-        let basarili = 0, basarisiz = 0, harcananInci = 0;
+        let har = harDegeriAl(seciliTopTur, sv);
+        let basarili = 0, basarisiz = 0, harcananInci = 0, harcananKris = 0;
         for (let i = 0; i < gAdet; i++) {
-          if ((profil.veri.inci || 0) - harcananInci < birim) break;
-          harcananInci += birim;
+          if ((profil.veri.inci || 0) - harcananInci < bInci) break;
+          if ((profil.veri.ruhKristal || 0) - harcananKris < bKris) break;
+          harcananInci += bInci;
+          harcananKris += bKris;
           const gecti = har >= 100 || (Math.random() * 100 < hb.sans);
           if (gecti) {
             basarili++;
@@ -606,33 +778,51 @@ export function limanPanelKur({ marketAc,
             har = Math.min(100, har + hb.harArtis);
           }
         }
-        profil.veri.demirciHar[sv] = har;
-        profil?.inciEkle?.(-harcananInci);
+        harDegeriYaz(seciliTopTur, sv, har);
+        if (harcananInci > 0) profil?.inciEkle?.(-harcananInci);
+        if (harcananKris > 0) profil?.ruhKristalEkle?.(-harcananKris);
+
         let gercekAdet = 0;
         if (basarili > 0) {
-          gercekAdet = env?.inciTopYukselt?.(sv, basarili) || 0;
+          gercekAdet = ozel
+            ? (env?.ozelTopBirlestir?.(ot.id, sv, basarili) || 0)
+            : (env?.inciTopYukselt?.(sv, basarili) || 0);
         }
         profil?.kaydet?.();
         ekonomiGuncelle?.();
 
         if (gercekAdet > 0) {
-          const ayni = sonAkis && sonAkis.kaynakSv === sv && sonAkis.hedefSv === sv + 1 && (Date.now() - sonAkis.ts < 1400);
+          const girdiAdet = ozel ? basarili * OZEL_TOP_BIRLESIM_GIRD : gercekAdet;
+          const ayni = sonAkis && sonAkis.tur === seciliTopTur && sonAkis.kaynakSv === sv && sonAkis.hedefSv === sv + 1 && (Date.now() - sonAkis.ts < 1400);
           sonAkis = {
+            tur: seciliTopTur,
             kaynakSv: sv,
             hedefSv: sv + 1,
             adet: (ayni ? sonAkis.adet : 0) + gercekAdet,
+            girdi: (ayni ? (sonAkis.girdi || sonAkis.adet) : 0) + girdiAdet,
             ts: Date.now()
           };
           clearTimeout(akisTemizleT);
           akisTemizleT = setTimeout(() => { sonAkis = null; }, 1550);
-          const yeniSay = sayilarAl();
-          if ((yeniSay[sv] || 0) === 0) seciliSv = sv + 1;
-          sesYukselt?.(gercekAdet > 1 || (sv + 1) === AKTIF_MAX_INCI_TOP_SV);
+          const yeniSay = sayilarAl(seciliTopTur);
+          if (ozel ? (yeniSay[sv] || 0) < OZEL_TOP_BIRLESIM_GIRD : (yeniSay[sv] || 0) === 0) seciliSv = sv + 1;
+          sesYukselt?.(gercekAdet > 1 || (sv + 1) === maxSv);
           const ekNot = basarisiz > 0 ? ` (${basarisiz} deneme Har +%${har} doldurdu)` : '';
-          bildir?.(`▲ ${gercekAdet} İnci Top → ${sv + 1}. Seviye oldu!${ekNot} (-${harcananInci.toLocaleString('tr-TR')} İnci)`, '#72ffb8');
+          const harcamaStr = ozel
+            ? `-${harcananInci.toLocaleString('tr-TR')} İnci, -${harcananKris.toLocaleString('tr-TR')} Ruh Kristali`
+            : `-${harcananInci.toLocaleString('tr-TR')} İnci`;
+          bildir?.(
+            ozel
+              ? `▲ ${girdiAdet}× ${ot.ad} (${sv}. Sv) → ${gercekAdet}× ${sv + 1}. Seviye oldu!${ekNot} (${harcamaStr})`
+              : `▲ ${gercekAdet} İnci Top → ${sv + 1}. Seviye oldu!${ekNot} (${harcamaStr})`,
+            '#72ffb8'
+          );
         } else {
           sesPanel?.('hata');
-          bildir?.(`🔥 Dövme tutmadı (top kırılmadı!) · Demirci Harı %${har}/100 oldu (-${harcananInci.toLocaleString('tr-TR')} İnci)`, '#ffad5c');
+          const harcamaStr = ozel
+            ? `-${harcananInci.toLocaleString('tr-TR')} İnci, -${harcananKris.toLocaleString('tr-TR')} Ruh Kristali`
+            : `-${harcananInci.toLocaleString('tr-TR')} İnci`;
+          bildir?.(`🔥 Dövme tutmadı (${ozel ? '3 topun silinmedi!' : 'top kırılmadı!'}) · Demirci Harı %${har}/100 oldu (${harcamaStr})`, '#ffad5c');
         }
         ciz();
       });

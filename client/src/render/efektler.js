@@ -711,6 +711,29 @@ export function efektlerKur(S) {
       }
       if (biyoModu) KURDELE_MAT.uniforms.uZaman.value = t;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
+      // Kızıl Har Topu (%30+ Har Barı): geminin kıçından suya koyu yakut-kan damlaları & bordo iz süzülür!
+      if (s.hp > 0 && (s.harOran || 0) >= 0.30 && (fr % 3 === 0)) {
+        const harGuc = Math.min(1, ((s.harOran || 0) - 0.30) / 0.70);
+        const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
+        const kicUzak = 6.2 * boyC * olcek;
+        const kx = s.x - c * kicUzak + sx * (R() - .5) * 2.1 * olcek;
+        const kz = s.z - sn * kicUzak + sz * (R() - .5) * 2.1 * olcek;
+        puf2({
+          x: kx, y: h0 + .34, z: kz,
+          vx: -c * (.55 + R() * .65) + (R() - .5) * .6, vy: .06 + R() * .12, vz: -sn * (.55 + R() * .65) + (R() - .5) * .6,
+          tile: T_YUMUSAK, c: 0x9e0b1c, c2: 0x45040c,
+          s: (.55 + harGuc * .55) * olcek, s2: (1.55 + harGuc * 1.1) * olcek,
+          L: .95 + harGuc * .55, o: .52 + harGuc * .28, add: false, egri: 0
+        });
+        if (R() < .35 + harGuc * .45) {
+          puf2({
+            x: kx, y: h0 + 1.15 * olcek, z: kz,
+            vx: -c * .4 + (R() - .5) * .7, vy: -.85 - R() * .6, vz: -sn * .4 + (R() - .5) * .7,
+            tile: T_KIVILCIM, c: 0xd9182c, c2: 0x5c0610,
+            s: .28 * olcek, s2: .12 * olcek, L: .48 + R() * .2, g: 1.9, o: .88, add: false, egri: 0
+          });
+        }
+      }
       // Sinematik Pruva Köpüğü (Bow Spray — Zero-GC, 0 ekstra draw call): geminin burnu suyu yararken yanlara ince beyaz köpük & serpinti açar!
       if (s.hp > 0 && (s.v || 0) > 2.2) {
         const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
@@ -1318,6 +1341,64 @@ export function efektlerKur(S) {
           }
         }
         if (d.t > 1.3) d.g.position.y -= dt * 1.8;
+      }
+    },
+    // 🔥 Kıyamet Topu — 4. Salvo Ağır Kor Patlaması (Zero-GC)
+    kiyametPatlama(p) {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * 6.283 + R() * .25;
+        const spd = 6.5 + R() * 6.0;
+        puf2({
+          x: p.x, y: p.y + 1.0, z: p.z,
+          vx: Math.cos(a) * spd, vy: 2.2 + R() * 5.2, vz: Math.sin(a) * spd,
+          tile: T_KIVILCIM, c: 0xffe08a, c2: 0xff4b1a,
+          s: .75 + R() * .5, s2: .18, L: .48 + R() * .32, g: 4.5, o: .96, add: true, egri: 0
+        });
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = R() * 6.283;
+        puf2({
+          x: p.x + Math.cos(a) * 1.6, y: p.y + 1.4, z: p.z + Math.sin(a) * 1.6,
+          vx: Math.cos(a) * 3.6, vy: 2.6 + R() * 2.4, vz: Math.sin(a) * 3.6,
+          tile: T_YUMUSAK, c: 0xff7b28, c2: 0x26120a,
+          s: 2.2 + R() * 1.1, s2: 5.4 + R() * 1.8, L: .65 + R() * .25, o: .78, add: true, egri: 0
+        });
+      }
+    },
+    // 🌊 Ruh Yankısı Topu — Soğuk Hayalet Yankı Patlaması (Zero-GC)
+    yankiPatlama(p) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * 6.283 + R() * .2;
+        const spd = 4.8 + R() * 4.2;
+        puf2({
+          x: p.x, y: p.y + 1.1, z: p.z,
+          vx: Math.cos(a) * spd, vy: 1.5 + R() * 3.0, vz: Math.sin(a) * spd,
+          tile: T_YUMUSAK, c: 0xc8f6ff, c2: 0x2ca8d6,
+          s: 1.2 + R() * .6, s2: 3.1 + R() * 1.0, L: .46 + R() * .22, o: .68, add: true, egri: 0
+        });
+      }
+    },
+    // 💥 Şarapnel Topu — Tak-Tak-Tak Altın-Çelik Sıçrama İzi (Zero-GC)
+    sarapnelSicrama(ax, ay, az, bx, by, bz) {
+      const adim = 7;
+      for (let i = 0; i <= adim; i++) {
+        const k = i / adim;
+        const arcY = Math.sin(k * Math.PI) * 3.4;
+        puf2({
+          x: ax + (bx - ax) * k, y: ay + (by - ay) * k + arcY, z: az + (bz - az) * k,
+          vx: (R() - .5) * 1.2, vy: .6 + R() * 1.0, vz: (R() - .5) * 1.2,
+          tile: T_KIVILCIM, c: 0xfff0b2, c2: 0xe69a28,
+          s: .58 + (i === adim ? .35 : 0), s2: .12, L: .24 + k * .14, g: 2.2, o: .95, add: true, egri: 0
+        });
+      }
+      for (let j = 0; j < 7; j++) {
+        const a = R() * 6.283;
+        puf2({
+          x: bx, y: by + 1.0, z: bz,
+          vx: Math.cos(a) * (3.5 + R() * 3.5), vy: 2.0 + R() * 3.2, vz: Math.sin(a) * (3.5 + R() * 3.5),
+          tile: T_KIVILCIM, c: 0xffe48a, c2: 0xd97a22,
+          s: .52, s2: .10, L: .32 + R() * .16, g: 4.2, o: .94, add: true, egri: 0
+        });
       }
     }
   };

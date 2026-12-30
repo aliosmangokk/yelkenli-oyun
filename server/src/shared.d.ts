@@ -158,6 +158,14 @@ declare module "*shared/sim.js" {
     kilitli?: boolean,
     hedefGemi?: any
   ): any;
+  export function yankiSalvoUret(
+    s: any,
+    yankiBilgi: any,
+    tx: number,
+    tz: number,
+    rnd?: () => number,
+    sid?: number
+  ): any;
   export function gemiMaxTopMenzili(s: any): number;
   export function vurusKutusuTest(s: any, px: number, pz: number): boolean;
   export function salvo(
@@ -240,9 +248,22 @@ declare module "*shared/ekipman.js" {
   }>;
   export const MAX_BORDA_SLOT: number;
   export const AKTIF_MAX_INCI_TOP_SV: number;
+  export const AKTIF_MAX_OZEL_TOP_SV: number;
   export const MAX_TOP_MENZIL: number;
   export const MAX_KRITIK_SANS: number;
   export const MAX_ZIRH_DELME: number;
+  export const TUM_V2_KADEMELER: number[];
+  export const OZEL_TOPLAR: any[];
+  export const OZEL_TOP_BY_ID: Record<string, any>;
+  export const OZEL_TOP_BY_SV: Record<number, any>;
+  export const OZEL_TOP_BIRLESIM_GIRD: number;
+  export const OZEL_TOP_BIRLESIM_CIKT: number;
+  export const OZEL_TOP_DEMIRCI_MALIYET: Record<number, { inci: number; ruhKristal: number }>;
+  export function ozelTopBul(idVeyaSv?: any): any | null;
+  export function ozelTopTipiAl(esya?: any): string;
+  export function ozelTopSeviyeVeri(ozelTip: any, gSv?: number): any | null;
+  export function ozelTopPasifMetin(ozelTip: any, gSv?: number): string;
+  export function ozelTopPasifDegerKisa(ozelTip: any, gSv?: number): string;
   export const INCI_TOP_GELISIM_TABLO: Array<{
     sv: number;
     isabet: number;
@@ -462,7 +483,7 @@ declare module "*shared/kule.js" {
   export function kuleAlarmaGirer(s: any, x: number, z: number): boolean;
   export function kuleSirasi(id: string): number;
   export function kuleEsitle(s: any, k: { seviye: number; yikik: boolean }): boolean;
-  export function kuleSeviyeAyarla(s: any, seviye: number): { seviye: number; maxHp: number; bazHasar: number; gulle: number };
+  export function kuleSeviyeAyarla(s: any, seviye: number): { seviye: number; maxHp: number; bazHasar: number; gulle: number; menzil: number };
 }
 
 declare module '*/shared/filoDefter.js' {

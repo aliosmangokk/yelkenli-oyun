@@ -227,7 +227,11 @@ input[type="text"],textarea{cursor:text !important}
 /* ---- Oyuncu Ana Can Paneli (alt barın üst parçası) ---- */
 #oyuncu-can-hud{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);width:358px;height:56px;box-sizing:border-box;pointer-events:none;z-index:10;
   border-radius:8px;border:1px solid var(--v2-brass);background:radial-gradient(circle at 50% 38%,#132836 0%,#09151e 62%,#050c12 100%);
-  box-shadow:inset 0 1px 0 rgba(255,234,184,.12),0 6px 14px rgba(0,0,0,.7)}
+  box-shadow:inset 0 1px 0 rgba(255,234,184,.12),0 6px 14px rgba(0,0,0,.7);transition:height .16s ease,border-color .2s ease,box-shadow .2s ease}
+#oyuncu-can-hud.har-aktif{height:78px}
+#oyuncu-can-hud.har-dolu{border-color:#eb635a;box-shadow:inset 0 1px 0 rgba(255,214,184,.22),0 0 18px rgba(226,44,62,.42),0 6px 14px rgba(0,0,0,.72)}
+body.har-hud-aktif #liman-btn,body.har-hud-aktif #kenar-btn{bottom:198px}
+body.har-hud-aktif #hud-kutu{bottom:244px}
 #oyuncu-can-hud.kritik{border-color:#e86f5e;box-shadow:0 0 16px rgba(232,111,94,.6),0 6px 14px rgba(0,0,0,.7)}
 #oyuncu-can-hud .aaa-bar-ust{position:absolute;left:14px;right:14px;top:8px;height:16px;margin:0}
 #oyuncu-can-hud .aaa-oluk{position:absolute;left:11px;width:334px;top:27px;height:13px;border:0;border-radius:0;
@@ -1635,6 +1639,9 @@ input[type="text"],textarea{cursor:text !important}
 .tt-kademe{font:700 13px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;margin-bottom:4px}
 .tt-satir{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:600 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#d6cbb6;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .tt-satir b{font:700 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff4dc;font-variant-numeric:tabular-nums}
+.tt-pasif-kutu{margin:8px 0 10px;padding:8px 10px;border-radius:6px;background:linear-gradient(180deg,rgba(42,24,16,.92),rgba(20,12,8,.95));border:1px solid var(--pc,#f2cf7e);box-shadow:inset 0 0 14px rgba(0,0,0,.45)}
+.tt-pasif-bas{font:700 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.45px;color:var(--pc,#ffe28a);margin-bottom:4px}
+.tt-pasif-metin{font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f3e6cc}
 .tt-ozellik{font:700 12px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:8px 0;padding:6px 9px;border-radius:3px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
 .tt-aciklama{font:500 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#cbbca0;margin:8px 0 4px}
 .tt-ipucu{margin-top:9px;padding-top:8px;border-top:1px solid rgba(181,148,92,.25);font:600 11px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#ebd08e}
@@ -1823,15 +1830,19 @@ body.panel-acik #itibar-toast{top:72px}
   color:#cbb68f;font:700 11px/1 var(--serif);cursor:pointer}
 .ay-btn-grup button.aktif{background:linear-gradient(180deg,#594328,#2d2214);color:#ffe4a8;border-color:#e5c57e}
 
-/* ---- Canlı Savaş İçi Buff & İstif İkon Şeridi (Can Barının Hemen Üstü) ---- */
-#buff-serit{position:fixed;left:50%;bottom:152px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;pointer-events:none;z-index:11}
-.buff-kutu{position:relative;width:42px;height:42px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,rgba(28,22,16,.95),rgba(10,8,6,.98));
+/* ---- Aktif Etkiler Şeridi (Sol Üst SPACE / Top Barının Hemen Yanında) ---- */
+#buff-serit{position:fixed;top:calc(68px + var(--hud-ust-safe, 0px));left:332px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding-left:12px;border-left:1px solid rgba(212,174,104,.34);pointer-events:none;z-index:11;max-width:360px}
+#buff-serit:empty{display:none}
+.buff-baslik{font:700 9.5px/1 var(--serif);letter-spacing:1.05px;text-transform:uppercase;color:#d6ba84;text-shadow:0 1px 3px #000}
+.buff-satir{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.buff-kutu{position:relative;width:46px;height:46px;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;cursor:help;
+  background:linear-gradient(180deg,rgba(20,34,46,.95),rgba(7,15,22,.98));
   border:1.5px solid var(--b-renk,#d4b67c);outline:1.5px solid #080604;
-  box-shadow:0 6px 16px rgba(0,0,0,.82),0 0 12px rgba(255,190,90,.22)}
-.buff-sure{font:800 9.5px/1 -apple-system,sans-serif;color:#fff4d8;text-shadow:0 1px 2px #000;margin-top:2px;font-variant-numeric:tabular-nums}
-.buff-istif{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:3px;display:flex;align-items:center;justify-content:center;
-  background:#1c140e;border:1.5px solid var(--b-renk,#ffd878);color:#fff6dc;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.9)}
+  box-shadow:0 6px 16px rgba(0,0,0,.82),0 0 12px color-mix(in srgb,var(--b-renk,#f2cf7e) 26%,transparent)}
+.buff-kutu.hazir{box-shadow:0 6px 18px rgba(0,0,0,.86),0 0 16px color-mix(in srgb,var(--b-renk,#ffe082) 55%,transparent)}
+.buff-sure{font:800 9px/1 -apple-system,sans-serif;color:#fff4d8;text-shadow:0 1px 2px #000;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.buff-istif{position:absolute;top:-6px;right:-6px;min-width:17px;height:16px;padding:0 4px;border-radius:3px;display:flex;align-items:center;justify-content:center;
+  background:#0a151e;border:1.5px solid var(--b-renk,#ffd878);color:#fff6dc;font:800 9px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.9)}
 #alt-skill-rozet{position:absolute;top:3px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:2px;display:none;align-items:center;justify-content:center;
   background:#227a48;border:1px solid #9effca;color:#fff;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(78,255,156,.85);z-index:6}
 
@@ -2763,8 +2774,53 @@ body.liman-acik .lp-bakiye{display:none}
 }
 .lp-market-btn:hover{filter:brightness(1.1)}
 
-.lp-govde{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.lp-govde{padding:11px 16px;display:flex;flex-direction:column;gap:10px}
 .lp-yol{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lp-top-secici{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:0}
+.lp-tur-btn{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:6px;background:linear-gradient(180deg,rgba(32,22,15,.9),rgba(18,12,8,.96));border:1.5px solid rgba(166,129,68,.36);color:#ddd0b4;cursor:pointer;text-align:left;transition:border-color .15s,transform .12s,box-shadow .15s;min-width:0}
+.lp-tur-btn:hover{border-color:var(--rc,#f2cf7e);transform:translateY(-1px)}
+.lp-tur-btn.aktif{border-color:var(--rc,#ffe082);background:linear-gradient(180deg,rgba(54,34,18,.95),rgba(24,15,9,.98));box-shadow:0 0 14px color-mix(in srgb,var(--rc,#ffe082) 32%,transparent);color:#fff2cf}
+.lp-tur-btn img{width:26px;height:26px;border-radius:4px;object-fit:cover;flex:0 0 auto;border:1px solid rgba(255,255,255,.15)}
+.lp-tur-ad{font:700 11.5px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.lp-tur-sayi{font:700 10.5px/1 -apple-system,sans-serif;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.45);color:#9c8f78;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.lp-tur-sayi.var{color:#ffe28a;border:1px solid rgba(242,207,126,.35)}
+.lp-pasif-kutu{margin:0 0 8px;padding:8px 11px;border-radius:7px;background:linear-gradient(180deg,rgba(40,24,14,.88),rgba(20,12,8,.94));border:1.5px solid var(--pc,#f2cf7e);box-shadow:inset 0 0 18px rgba(0,0,0,.45)}
+.lp-pasif-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:5px}
+.lp-pasif-bas{font:700 12.5px/1.2 var(--v1-serif);letter-spacing:.35px;color:var(--pc,#ffe7a8)}
+.lp-pasif-deg{display:flex;align-items:center;gap:6px;font:700 13px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.lp-pasif-deg .eski{color:#dfd1b3}
+.lp-pasif-deg .ok{color:#f2cf7e}
+.lp-pasif-deg .yeni{color:#72ffb8}
+.lp-pasif-yazi{font:500 12.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f1e4c9}
+.lp-pasif-alt{margin-top:7px;padding-top:6px;border-top:1px solid rgba(242,207,126,.18);display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12px/1.2 -apple-system,sans-serif;color:#d6c5a3}
+.lp-pasif-alt b{color:#fff0ca}.lp-pasif-alt .yeni{color:#72ffb8}.lp-pasif-alt .ok{color:#f2cf7e}
+.lp-birlesim-etiket{padding:2px 8px;border-radius:4px;background:rgba(242,207,126,.14);border:1px solid rgba(242,207,126,.38);color:#ffe49c;font:700 11.5px/1.2 -apple-system,sans-serif}
+.lp-tt-pasif{margin:8px 0;padding:7px 9px;border-radius:5px;background:rgba(36,20,12,.92);border:1px solid var(--pc,#f2cf7e)}
+.lp-tt-pasif b{display:block;font:700 11px/1.2 -apple-system,sans-serif;color:var(--pc,#ffe28a);margin-bottom:3px}
+.lp-tt-pasif p{margin:0;font:500 11.5px/1.38 -apple-system,sans-serif;color:#f1e4c9}
+#har-bar-hud{position:absolute;left:11px;right:11px;top:52px;height:18px;display:none;align-items:center;gap:8px;pointer-events:none;
+  font:800 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.7px;color:#e6bcc2;text-shadow:0 1px 3px #000}
+#har-bar-hud.gorunur{display:flex}
+.har-etiket{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;color:#e4b4bc;text-transform:uppercase;letter-spacing:.9px}
+.har-kor{width:5px;height:5px;transform:rotate(45deg);border-radius:1px;background:linear-gradient(135deg,#ff8078,#b8182a);
+  box-shadow:0 0 6px rgba(240,56,74,.75);flex:0 0 auto}
+#har-bar-hud.dolu .har-etiket{color:#ffe28a;text-shadow:0 0 8px rgba(255,204,96,.65)}
+#har-bar-hud.dolu .har-kor{background:linear-gradient(135deg,#fff0a8,#ff5e48);box-shadow:0 0 9px rgba(255,200,88,.95)}
+.har-ray{position:relative;flex:1 1 auto;height:8px;overflow:hidden;
+  background:linear-gradient(180deg,#070406,#15090d 55%,#0a0406);
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.92)}
+.har-dolgu{position:absolute;inset:0 auto 0 0;width:0%;
+  background:linear-gradient(90deg,#6e0c1a 0%,#c71d32 54%,#ff5762 100%);
+  box-shadow:inset 0 1px 0 rgba(255,212,216,.42),0 0 10px rgba(232,46,66,.55);transition:width .14s ease-out}
+#har-bar-hud.dolu .har-dolgu{background:linear-gradient(90deg,#9e1424 0%,#e6303c 44%,#ff8044 78%,#ffe484 100%);
+  box-shadow:inset 0 1px 0 rgba(255,244,200,.65),0 0 14px rgba(255,104,76,.82)}
+.har-parilti{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,0) 52%)}
+.har-segmentler{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),rgba(8,4,6,.7) calc(25% - 1px),rgba(8,4,6,.7) 25%)}
+#har-bar-hud .har-deger{flex:0 0 auto;min-width:62px;text-align:right;font:800 10.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.2px;color:#b29096;font-variant-numeric:tabular-nums}
+#har-bar-hud.aktif-dolum .har-deger{color:#ffadb4}
+#har-bar-hud.dolu .har-deger{color:#ffe284;text-shadow:0 0 8px rgba(255,204,96,.7)}
 .lp-kart{
   flex:1;cursor:pointer;padding:10px 8px 11px;border-radius:6px;text-align:center;position:relative;
   background:linear-gradient(180deg,#211a13,#120e0a);border:1.5px solid rgba(132,106,66,.52);
@@ -2801,7 +2857,7 @@ body.liman-acik .lp-bakiye{display:none}
   color:#d8ffec;font:900 11px/1 -apple-system,sans-serif;display:flex;align-items:center;justify-content:center;
   box-shadow:0 0 10px rgba(114,255,184,.45);
 }
-.lp-kare{position:relative;width:96px;height:96px;border-radius:6px;overflow:hidden;background:#070c12;border:2px solid #5ec4e0}
+.lp-kare{position:relative;width:78px;height:78px;border-radius:6px;overflow:hidden;background:#070c12;border:2px solid #5ec4e0}
 .lp-kare img{width:100%;height:100%;object-fit:cover;display:block}
 .lp-sv-c1{border-color:#5ec4e0 !important;box-shadow:0 6px 14px rgba(0,0,0,.8),inset 0 0 10px rgba(94,196,224,.18)}
 .lp-sv-c2{border-color:#4cd8ff !important;box-shadow:0 6px 16px rgba(0,0,0,.82),0 0 12px rgba(76,216,255,.26)}
@@ -3253,12 +3309,12 @@ body.liman-acik .lp-bakiye{display:none}
         <option value="7">R7 · VII · Kalyon Kaptanı (Danger)</option>
         <option value="8">R8 · VIII · Akıncı Beyi (Danger)</option>
         <option value="9">R9 · IX · Boğaz Muhafızı (Danger)</option>
-        <option value="10">R10 · X · Filo Komutanı (23.5m Altlık)</option>
-        <option value="11">R11 · XI · Sancakbeyi (24.8m Altlık)</option>
-        <option value="12">R12 · XII · Fırtına Amirali (26.1m Altlık)</option>
-        <option value="13">R13 · XIII · Kızıl Denizler Lordu (27.4m Obsidyen)</option>
-        <option value="14">R14 · XIV · Büyük Amiral (28.7m Obsidyen)</option>
-        <option value="15">R15 · XV · Denizlerin Hükümdarı (30m Obsidyen)</option>
+        <option value="10">R10 · X · Filo Komutanı (36m İşleme)</option>
+        <option value="11">R11 · XI · Sancakbeyi (38.8m İşleme)</option>
+        <option value="12">R12 · XII · Fırtına Amirali (41.6m İşleme)</option>
+        <option value="13">R13 · XIII · Kızıl Denizler Lordu (44.4m Obsidyen)</option>
+        <option value="14">R14 · XIV · Büyük Amiral (47.2m Obsidyen)</option>
+        <option value="15">R15 · XV · Denizlerin Hükümdarı (50m Obsidyen)</option>
       </select>
       <button class="adm-btn tam tehlike" id="adm-boss">☠ Boss Çağır (4.500 HP)</button>
       <button class="adm-btn tam tehlike" id="adm-amaterasu">☀️ Amaterasu Aktif Et</button>
@@ -3355,14 +3411,24 @@ body.liman-acik .lp-bakiye{display:none}
               </div>
               <div><span class="aoe-etiket" style="color:#86c8de">İnci</span><span class="aoe-deger inci" id="lp-inci2">0</span></div>
             </div>
+            <div class="aoe-bolme">
+              <div class="aoe-ikon ruh">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <polygon points="12,2.5 18.2,7.5 18.2,16.5 12,21.5 5.8,16.5 5.8,7.5" fill="#b76eff" stroke="#f2e0ff" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div><span class="aoe-etiket" style="color:#c294f2">Kristal</span><span class="aoe-deger ruh" id="lp-ruh2">0</span></div>
+            </div>
           </div>
           <button type="button" class="lp-geri-btn" id="lp-geri-btn">← Limana Dön</button>
         </div>
       </header>
       <div class="lp-govde">
+        <div class="lp-top-secici" id="lp-top-secici"></div>
         <div class="lp-yol" id="lp-yol"></div>
         <div class="lp-stat-kutu">
           <div class="lp-stat-bas" id="lp-stat-bas"></div>
+          <div class="lp-pasif-kutu" id="lp-pasif-kutu" style="display:none"></div>
           <div class="lp-stat-izgara" id="lp-stat-izgara"></div>
         </div>
       </div>
@@ -3428,6 +3494,15 @@ body.liman-acik .lp-bakiye{display:none}
     <div class="aaa-segmentler"></div>
   </div>
   <div class="aaa-alt-serit"><div class="aaa-alt-dolgu" id="oy-alt-dolgu"></div></div>
+  <div id="har-bar-hud" aria-label="Kızıl Har Barı">
+    <span class="har-etiket"><i class="har-kor"></i>HAR</span>
+    <div class="har-ray">
+      <div class="har-dolgu" id="har-bar-dolgu"></div>
+      <div class="har-parilti"></div>
+      <div class="har-segmentler"></div>
+    </div>
+    <span class="har-deger" id="har-bar-yazi">%0</span>
+  </div>
 </div>
 
 <!-- Aşağıda 8 Kutulu Alt Bar (boyalı çerçeve) -->
@@ -3551,9 +3626,9 @@ body.liman-acik .lp-bakiye{display:none}
     <div class="env-ust-sol"><b>Market &amp; Tersane</b></div>
     <div id="ter-sekmeler">
       <button class="aktif" data-sekme="gemiler">⚓ Gemiler</button>
-      <button data-sekme="guverte">🛡 Güverteler</button>
-      <button data-sekme="yelken">★ Elit Yelkenler</button>
       <button data-sekme="toplar">⚔ Toplar</button>
+      <button data-sekme="yelken">★ Elit Yelkenler</button>
+      <button data-sekme="guverte">🛡 Güverteler</button>
       <button data-sekme="ikmal">💣 İtemler</button>
       <button data-sekme="ihale">🔨 İhale</button>
     </div>
