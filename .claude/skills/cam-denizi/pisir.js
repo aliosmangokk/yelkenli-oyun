@@ -39,10 +39,10 @@ const SERPME = [['kayalar', 680, 10, 80], ['zirve', 220, 640, 88], ['hilal', -70
   ['kayalar', 430, -730, 70], ['zirve', -660, 640, 100], ['hilal', 690, 690, 125], ['kayalar', -760, -700, 85]];
 // Baharat Denizi (zemin x,z; en: karanın genişliği m; px: 4K kaynağın oyundaki doku boyu, yük bütçesi için)
 const BAHARAT = [
-  ['sirt', -390, 360, 330, 4096], ['pazar', 70, 610, 220, 2304], ['fener', 70, -20, 92, 1536],
-  ['hurmuz', 250, -520, 250, 2304], ['kemer', 560, -590, 235, 2304], ['siraf', -190, -590, 265, 2304], ['sokotra', -600, -440, 235, 2304],
-  ['mangrov', 640, 110, 270, 2304], ['vaha', -690, -20, 215, 2304], ['kum', 560, 640, 215, 2304],
-  ['kayalar', 355, 300, 240, 2304], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -240, -180, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280]
+  ['sirt', -390, 360, 305, 3840], ['pazar', 70, 610, 175, 1984], ['fener', 70, -20, 92, 1536],
+  ['hurmuz', 250, -520, 190, 2176], ['kemer', 560, -590, 180, 2048], ['siraf', -190, -590, 195, 2176], ['sokotra', -600, -440, 180, 2048],
+  ['mangrov', 640, 110, 195, 2176], ['vaha', -690, -20, 170, 1920], ['kum', 560, 640, 170, 1920],
+  ['kayalar', 355, 300, 180, 2048], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -240, -180, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280]
 ].map(([ad, x, z, en, px]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/baharat/ada_${ad}.webp`, konum: dunya(x, z), en, px }));
 // Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
 // renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
@@ -59,12 +59,12 @@ const KARAYIP = [
 // Penglai Adaları. Kara (görünürlük + çarpışma) ve sis kaynak/cin/kara_<ad>.png, sis_<ad>.png'den gelir (denetim/adaHazirla.py)
 // cevir: resim yatay aynalanır (adaların kıyısı birbirine benzemesin); kaynak: aynı resmi kullanan başka ada
 const CIN = [
-  ['liman', -440, -430, 300, 4096], ['uclu', 230, -520, 210, 2240], ['ikiz', 600, -500, 190, 2048], ['kemer', -90, -690, 200, 2048],
-  ['sira', 690, -90, 230, 2432, { cevir: true }], ['teras', -660, 50, 250, 2560], ['kopru', 600, 380, 220, 2304, { cevir: true }],
-  ['hisar', 90, 620, 220, 2304], ['bambu', -430, 510, 210, 2176, { cevir: true }], ['tek', 330, -120, 120, 1408],
+  ['liman', -440, -430, 300, 4096], ['uclu', 230, -520, 170, 1920], ['ikiz', 600, -500, 160, 1792], ['kemer', -90, -690, 165, 1856],
+  ['sira', 690, -90, 180, 2048, { cevir: true }], ['teras', -660, 50, 190, 2176], ['kopru', 600, 380, 175, 1984, { cevir: true }],
+  ['hisar', 90, 620, 175, 1984], ['bambu', -430, 510, 170, 1920, { cevir: true }], ['tek', 330, -120, 120, 1408],
   ['igne', -210, -190, 80, 1024], ['igne2', 740, 700, 62, 896, { kaynak: 'igne', cevir: true }], ['igne3', -760, 720, 70, 896, { kaynak: 'igne' }],
   ['kaya', -760, -640, 75, 1024], ['kaya2', 330, 330, 66, 896, { kaynak: 'kaya', cevir: true }],
-  ['sehir', -60, 180, 290, 3200],
+  ['sehir', -60, 180, 215, 2496],
   ['akca', -750, 390, 80, 1536] // limanın önünden ayrılan kırmızı akçaağaçlı kaya
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/cin/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [4, 40], sol: [110, 260], ...ek } }));
 // Donmuş Kuzey. Kara maskesi kaynak/kuzey/kara_<ad>.png (denetim/kuzeyHazirla.py): kar ve buz renkten ayrılamaz.
@@ -72,23 +72,23 @@ const CIN = [
 // YAMAC: su altı derine uzatılmış ada (denetim/kuzeyYamac.py). Resim kutusu aşağı büyür; merkez = oyunun kullandığı ada merkezi, yerinde kalır
 const YAMAC = { sol: [330, 500], gecis: [3, 26] };
 const KUZEY = [
-  ['liman', -40, -610, 457, 5376], ['kale', -600, -90, 270, 2720, { ...YAMAC, dosya: 'kale_yamac', merkez: [-599.73, -79.55] }], ['degirmen', 520, 470, 255, 2800, { ...YAMAC, dosya: 'degirmen_yamac', merkez: [520.88, 481.37] }], ['hisar', 480, -400, 205, 2120], ['pazar', -120, 80, 245, 2620, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 235, 2520, { ...YAMAC, dosya: 'zirve_yamac', merkez: [695.74, 18.51] }],
-  ['buzul', -640, -615, 300, 2880, { ...YAMAC, dosya: 'buzul_yamac', merkez: [-636.97, -603.94] }], ['donanma', -278, -92, 205, 2140], ['balina', 235, 225, 175, 1720, { ...YAMAC, dosya: 'balina_yamac', merkez: [235.93, 231.54] }], ['kemik', 40, 590, 235, 2300], ['kemer', -530, 470, 225, 2250, { ...YAMAC, dosya: 'kemer_yamac', merkez: [-530.34, 478.93] }],
-  ['rasathane', 755, -640, 205, 2360, { ...YAMAC, dosya: 'rasathane_yamac', merkez: [755.74, -631] }], ['selale', 760, 690, 205, 1960, { ...YAMAC, dosya: 'selale_yamac', merkez: [762.3, 702.77] }], ['kaplica', -775, 190, 165, 1650], ['buzkemer', -335, -330, 185, 1870], ['mors', -660, -345, 155, 1760],
+  ['liman', -40, -610, 365, 4352], ['kale', -600, -90, 195, 2176, { ...YAMAC, dosya: 'kale_yamac', merkez: [-599.73, -79.55] }], ['degirmen', 520, 470, 185, 2112, { ...YAMAC, dosya: 'degirmen_yamac', merkez: [520.88, 481.37] }], ['hisar', 480, -400, 160, 1856], ['pazar', -120, 80, 180, 2048, { ...YAMAC, dosya: 'pazar_yamac', merkez: [-122.94, 90.77] }], ['zirve', 690, 10, 175, 1984, { ...YAMAC, dosya: 'zirve_yamac', merkez: [695.74, 18.51] }],
+  ['buzul', -640, -615, 215, 2304, { ...YAMAC, dosya: 'buzul_yamac', merkez: [-636.97, -603.94] }], ['donanma', -278, -92, 160, 1856], ['balina', 235, 225, 145, 1600, { ...YAMAC, dosya: 'balina_yamac', merkez: [235.93, 231.54] }], ['kemik', 40, 590, 175, 1920], ['kemer', -530, 470, 170, 1920, { ...YAMAC, dosya: 'kemer_yamac', merkez: [-530.34, 478.93] }],
+  ['rasathane', 755, -640, 160, 1856, { ...YAMAC, dosya: 'rasathane_yamac', merkez: [755.74, -631] }], ['selale', 760, 690, 160, 1856, { ...YAMAC, dosya: 'selale_yamac', merkez: [762.3, 702.77] }], ['kaplica', -775, 190, 140, 1536], ['buzkemer', -335, -330, 150, 1664], ['mors', -660, -345, 135, 1536],
   ['buzdagi', 330, -690, 125, 1840, { ...YAMAC, dosya: 'buzdagi_yamac', merkez: [332.74, -676.85] }], ['buzdagi2', 420, 160, 74, 1100, { ...YAMAC, dosya: 'buzdagi_yamac', cevir: true, merkez: [421.71, 167.77] }], ['foklar', 330, -110, 92, 960], ['foklar2', -790, 670, 78, 832, { kaynak: 'foklar', cevir: true }],
   ['canli', 320, 700, 72, 896], ['canli2', -320, 720, 66, 800, { kaynak: 'canli', cevir: true }],
   // serpme: açık sudaki küçük karlı kayalar ve buzlar (kuzeySerpme.py)
-  ['plaka', -545, -462, 46, 640], ['egik', -440, -545, 36, 640], ['yuvarlak', -790, -440, 38, 640], ['buzkaya', -400, -740, 40, 640], ['ikiz', 455, -775, 44, 640], ['cam', 420, -625, 24, 448],
+  ['plaka', -515, -430, 46, 640], ['egik', -440, -545, 36, 640], ['yuvarlak', -790, -440, 38, 640], ['buzkaya', -400, -740, 40, 640], ['ikiz', 455, -775, 44, 640], ['cam', 420, -625, 24, 448],
   ['igne', 845, -470, 30, 640], ['tasisaret', 845, 300, 28, 512], ['basamak', 545, 262, 40, 640], ['halkabuz', 140, 372, 42, 640],
   ['enkaz', -375, 115, 44, 640], ['yalniz', -640, 770, 36, 640], ['camkaya', 520, 770, 42, 640]
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/kuzey/ada_${ek?.dosya || ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 // Unutulmuşların Adası. Sıra 0-11 oyunda anlam taşır (kaleler, görev ve hazine yerleri: shared/aileler.js, haritaCanlilik.js); bozma, yenisini sona ekle
 const AMAZON = [
-  ['liman', -300, -640, 345, 4096], ['obsidyen', 545, -570, 350, 3200, { gecitYari: 54, gecit: [[656, 250], [652, 300], [652, 350], [648, 375], [634, 410], [620, 440], [603, 480], [600, 550], [593, 580], [582, 625], [575, 655]] }], ['lotus', -520, -70, 270, 2624],
-  ['rasathane', -105, 625, 235, 2368], ['selale', 310, -235, 250, 2496], ['cenote', -690, 665, 215, 2112],
-  ['teras', -70, 160, 265, 2560], ['kizilbas', 450, 395, 265, 2688], ['tasbas', -705, -400, 145, 1600],
-  ['kaya', 720, 60, 95, 1152], ['bazalt', -680, 320, 215, 2176], ['kemer', 700, 690, 170, 1792],
-  ['koy', -395, 420, 205, 2112],
+  ['liman', -300, -640, 320, 3840], ['obsidyen', 545, -570, 270, 2880, { gecitYari: 72, gecit: [[662, 160], [659, 205], [656, 250], [652, 300], [652, 350], [648, 375], [634, 410], [620, 440], [603, 480], [600, 550], [593, 580], [582, 625], [575, 655], [568, 700], [562, 745]] }], ['lotus', -520, -70, 200, 2176],
+  ['rasathane', -105, 625, 175, 1984], ['selale', 310, -235, 185, 2048], ['cenote', -690, 665, 165, 1856],
+  ['teras', -70, 160, 195, 2176], ['kizilbas', 450, 395, 200, 2176], ['tasbas', -705, -400, 145, 1600],
+  ['kaya', 720, 60, 95, 1152], ['bazalt', -680, 320, 165, 1856], ['kemer', 700, 690, 145, 1600],
+  ['koy', -395, 420, 160, 1792],
   ['mangrov', 120, -480, 75, 896], ['mangrov2', 735, -235, 68, 896, { kaynak: 'mangrov', cevir: true }],
   ['kaya2', 195, 520, 66, 896, { kaynak: 'kaya', cevir: true }], ['mangrov3', 330, 745, 72, 896, { kaynak: 'mangrov' }],
   ['kaya3', -795, -120, 62, 896, { kaynak: 'kaya' }]
@@ -96,10 +96,10 @@ const AMAZON = [
 // Endülüs. Kara maskesi kaynak/endulus/kara_<ad>.png (denetim/kizilMaske.py + kuzeyHazirla.py, DENIZ=22,64,95). Sıra: 0 liman; yenisini sona ekle
 // Denge: üç şehir (liman, isbiliye, bogaz), kalanların her biri kendi rengi ve bitki örtüsüyle ayrı bir yer
 const ENDULUS = [
-  ['liman', -330, 500, 450, 4736], ['isbiliye', 30, -110, 335, 3360], ['bogaz', 540, -430, 350, 3560, { gecitYari: 48, gecit: [[505, 285], [503, 330], [502, 380], [502, 640], [500, 700], [495, 760], [500, 830]] }],
-  ['kizilsaray', -500, -165, 290, 3008], ['yildizevi', -150, -640, 240, 2480], ['cini', 700, 190, 235, 2432],
-  ['vaha', 370, 570, 300, 3040], ['lavanta', -540, -540, 290, 3340], ['portakal', 120, 255, 270, 2776], ['badem', 205, -560, 245, 2544],
-  ['tuzla', -715, 200, 285, 2888], ['beyazkoy', 440, -40, 250, 2512], ['magara', 770, -710, 205, 2216], ['herkul', -345, 145, 235, 2496],
+  ['liman', -330, 500, 360, 4096], ['isbiliye', 30, -110, 215, 2496], ['bogaz', 540, -430, 270, 3072, { gecitYari: 62, gecit: [[505, 285], [503, 330], [502, 380], [502, 640], [500, 700], [495, 760], [500, 830]] }],
+  ['kizilsaray', -500, -165, 185, 2176], ['yildizevi', -150, -640, 160, 1920], ['cini', 700, 190, 155, 1856],
+  ['vaha', 370, 570, 190, 2176], ['lavanta', -540, -540, 185, 2304], ['portakal', 120, 255, 175, 2048], ['badem', 205, -560, 160, 1920],
+  ['tuzla', -715, 200, 180, 2112], ['beyazkoy', 440, -40, 165, 1920], ['magara', 770, -710, 140, 1664], ['herkul', -345, 145, 155, 1856],
   // serpme: açık sudaki küçük kayalar
   ['camlik', -270, -370, 74, 1024], ['sutun', 335, -290, 46, 768], ['kumluk', -780, -290, 80, 1024], ['kule', 20, 720, 62, 896], ['zeytinlik', 330, 170, 62, 896], ['kizilkaya', -760, 690, 56, 768],
   ['camlik2', 545, 375, 60, 768, { kaynak: 'camlik', cevir: true }], ['kizilkaya2', 420, -760, 48, 704, { kaynak: 'kizilkaya', cevir: true }], ['zeytinlik2', 690, 610, 56, 768, { kaynak: 'zeytinlik', cevir: true }], ['kizilkaya3', 800, -130, 52, 704, { kaynak: 'kizilkaya' }]
@@ -204,16 +204,16 @@ const AFRIKA = [
 ].map(([ad, x, z, en, px, ek]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/afrika/ada_${ek?.kaynak || ad}.webp`, konum: dunya(x, z), en, px, ek: { maskeli: true, gecis: [5, 40], sol: [110, 260], ...ek } }));
 // Sibirya · Buz Kapısı Denizi. Kara maskesi kaynak/sibirya/kara_<ad>.png (DENIZ=17,46,62). Sıra: 0 liman; kapi doğal taş kemer üst katmanı
 const SIBIRYA = [
-  ['liman', 430, 430, 370, 4032],
-  ['karacam', 700, 10, 290, 3296],
-  ['kapi', 440, -430, 310, 3264, { keskin: 1.25, gecitYari: 56, gecit: [[310, 210], [345, 280], [390, 345], [450, 415], [492, 485], [496, 555], [500, 625], [510, 700], [515, 780], [515, 860]] }],
-  ['yanardag', -20, -620, 320, 3648, { keskin: 1.25 }],
+  ['liman', 430, 430, 340, 3776],
+  ['karacam', 700, 10, 205, 2368],
+  ['kapi', 440, -430, 260, 2816, { keskin: 1.25, gecitYari: 67, gecit: [[310, 210], [345, 280], [390, 345], [450, 415], [492, 485], [496, 555], [500, 625], [510, 700], [515, 780], [515, 860]] }],
+  ['yanardag', -20, -620, 225, 2624, { keskin: 1.25 }],
   ['gayzer', -430, -530, 155, 1824],
   ['mamut', -660, -190, 155, 1792, { keskin: 1.4 }],
-  ['baykal', -600, 250, 225, 2656],
-  ['kurk', -300, 620, 225, 2656],
-  ['petek', 120, 720, 235, 2784],
-  ['goktasi', 760, -730, 200, 2048, { keskin: 1.25 }],
+  ['baykal', -600, 250, 175, 2048],
+  ['kurk', -300, 620, 175, 2048],
+  ['petek', 120, 720, 180, 2112],
+  ['goktasi', 760, -730, 165, 1792, { keskin: 1.25 }],
   ['hus', -120, 20, 120, 1408],
   ['buzplaka', -400, -300, 62, 864],
   ['buzyigin', 400, 190, 54, 768],
