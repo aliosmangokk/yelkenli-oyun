@@ -5,6 +5,8 @@
 | Yer | Ne |
 |---|---|
 | `shared/sim.js` → `dusmanYerlestir`, `dusmanAdim` | NPC doğuş ve tüm yapay zekâ adımı (devriye, takip, borda yörüngesi, atış `dusmanAtisAraligi [6, 9]` sn, fitil `0.45 sn`) |
+| `shared/npcAkil.js` → `kaptanAdim`, `kaptanDumen`, `bordadaMi`, `KARAKTER` | Kaptan aklı: `akil` alanı olan geminin kararı ve dümeni. `dusmanAdim` çağırır; tek oyunculu ve sunucu aynısını kullanır |
+| `shared/npcHarita.js` → `FILO_EK`, `filoEkle`, `gorevi` | Büyük gemilerin küçük eşleri, kolaçan gemileri, nöbet/devriye görevi |
 | `shared/sim.js` → `yolBul`, `yolTakip`, `kaydir`, `karadanCikar`, `kacisNoktasi`, `npcKaraPay`, `npcUcKara`, `gorusAcik` | Yol bulma, kıyıdan kaçınma, takılma bekçisi |
 | `shared/sim.js` → `gemiAyirAdim`, `govdeItmeYonu` | Gemi-gemi katı gövde çarpışması ve ayrışma (çarpışma olayları → hasar, bkz. 20) |
 | `shared/sim.js` → `NPC_HIZ_C = 1.45475`, `canHizCarpani` | NPC hız çarpanı, can düştükçe hız |
@@ -12,6 +14,20 @@
 | `shared/npcHarita.js` → `dogalGezi`, `dogalFilo` | Santorini dışındaki haritalarda doğal seyir ve dayanışma alanları (`dogalSeyir`, `dayanisma`, `yerinde`) |
 | `shared/sim.js` → `yardimaGelenler`, `safHedefi` | Yardıma gelecek gemilerin seçimi, çift gemilerin yan yana seyri |
 | `shared/npcHarita.js` | Map 2 sektörleri (`bolgeX/bolgeZ/bolgeR`) |
+
+## Kaptan aklı (2026-12-31, GÜNCEL — aşağıdaki eski kurallarla çelişirse bu geçerli)
+- **Kimde çalışır:** Yalnız `akil: { is }` alanı olan gemide. Boss, kule, Filo Adası savunma gemisi, kervan refakatçisi, `donmus_eslikci` ve kraken eski düzendedir; bunlara `akil` verme.
+- **Görev (`akil.is`):** `nobet` kendi sularındaki geçidi bekler, `devriye` komşu adalar arasında gezer, `kolacan` bütün haritayı dolaşır. Geziler ana limanın `260 m` yakınından geçmez.
+- **Niyet (`E.niyet`):** `gez`, `eslik`, `gozle`, `koru`, `savas`, `siper`, `cekil`, `toparlan`, `yardim`, `kac`. Denemede neye karar verdiğini buradan oku.
+- **Dümen:** Dönüş ivmelenir ve söner, tavanı ölçeğe bağlıdır (seyirde en çok ~50°/sn). Yolu kesişen gemiler çarpışmadan önce açılır. Pruvası kıyıya dayanıp dönemeyen gemi durur ve 4 m/sn ile açığa süzülür (`E.dayandi`).
+- **Borda şartı:** Akıllı gemi yalnız hedef bordasındayken (40°–140°) ateş eder.
+- **Savaş:** Hedefin gideceği yerin çevresinde `66–90 m` çember çizer, dostunun olmadığı yandan sarar.
+- **Koruma:** Canı yarının üstünde olan gemi, yaralı dostuyla düşmanın arasına girer (`siper`). Eş gemiler sakinken yabancı ile önderin arasına geçer (`koru`). Birlikte gezen (`cift`) her gemi `yardim: true` alır.
+- **Can korkusu:** Canı `KARAKTER.korku` oranının altına inen gemi bir kez, 9 sn geri çekilir. `yerinde` gemiler çekilmez. Son yaradan 10 sn sonra, savaş bitmişse saniyede canının %2'sini onarır. Kor Güllesi yangını 5 sn sürdüğü için onarımla çakışmaz; bu süreler değişirse ikisine birlikte bak.
+- **Aile karakteri:** `KARAKTER` tablosu. Santorini `nazik`tir (korku, sarma ve siper yok). Doğu Çin `hat` (tek sıra dövüşür), Baharat `fedai` (hazine gemisine siper olur).
+- `E.goz` en yakın gerçek oyuncudur, çağıran her adımda yazar. `E.wt = 0` "hemen yeniden düşün" demektir.
+- **Kaldırılan:** `aileDestekAdim` içindeki hat formasyonu ve `hatX/hatZ`. Yerini `siper` ve `koru` aldı.
+- **Ölçüm (17 harita, eski → yeni):** ani dönüş (>60°/sn) sakin seyirde gemi başına dakikada 4–5 → 0–0,1. Bordadan atış %67–81 → %94–99. Bir gemiyi batırma ~39 → ~45 sn. Batırırken yenen hasar −%12…+%15. 15–17 gemi için adım 0,03–0,04 → 0,06–0,07 ms.
 
 ## Kurallar (V1 §2'den taşındı)
 - Tüm aile gemileri yalnızca **kendi ana ada limanından** doğar, kalesinin etrafında dairesel hikâye devriyesi atar, yalnızca kendi ailesinin bayrak/yelken armasını taşır ve savaşlarda `58–76m` borda yörüngesi + `gemiAyirAdim` (`24m` fiziksel, `54m` pruva kaçınması) ile birbirinin içine girmeden manevra yapar. Sınır düelloları ekstra gemi üretmeden mevcut Akıncı gemileri arasında `1v1` gerçekleşir.

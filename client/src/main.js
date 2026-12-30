@@ -881,6 +881,7 @@ function npcNesneKur(t, ph = 0) {
     kademe: t.kademe || 1,
     serbestGez: !!t.serbestGez,
     dogalSeyir: !!t.dogalSeyir,
+    akil: t.akil,
     dayanisma: !!t.dayanisma,
     yerinde: !!t.yerinde,
     agresifGorus: t.agresifGorus || 155,
@@ -6690,27 +6691,18 @@ umGozcu.observe(ustMenu);
 addEventListener('resize', ustMenuKaydir);
 function yonOklari() {
   const W = okVpW, H = okVpH;
-  for (let i = 0; i < oklar.length; i++) {
-    const o = oklar[i];
+  let k = 0; // görünen oklar havuzun başında durur; haritada havuzdan çok gemi olabilir
+  for (let i = 0; i < dusmanlar.length && k < oklar.length && !bogulmus.aktif; i++) {
     const d = dusmanlar[i];
-    if (!d || d.kule || bogulmus.aktif || (ag.bagli && !d.aoiAktif) || d.s.hp <= 0) {
-      if (o.gorunur) { o.el.style.display = 'none'; o.gorunur = false; }
-      continue;
-    }
+    if (d.kule || (ag.bagli && !d.aoiAktif) || d.s.hp <= 0) continue;
     const s = d.s, dx = s.x - oyuncu.x, dz = s.z - oyuncu.z, uzKare = dx * dx + dz * dz;
-    if (uzKare > 40000) {
-      if (o.gorunur) { o.el.style.display = 'none'; o.gorunur = false; }
-      continue;
-    }
+    if (uzKare > 40000) continue;
     ndc3.set(s.x, 2, s.z).project(C);
     const ekranda = Math.abs(ndc3.x) < .95 && Math.abs(ndc3.y) < .9 && ndc3.z < 1;
-    if (ekranda) {
-      if (o.gorunur) { o.el.style.display = 'none'; o.gorunur = false; }
-      continue;
-    }
-    const uz = Math.sqrt(uzKare);
+    if (ekranda) continue;
+    const o = oklar[k++], uz = Math.sqrt(uzKare);
     let x = ndc3.x, y = ndc3.y; if (ndc3.z > 1) { x = -x; y = -y; }
-    const k = Math.max(Math.abs(x) / .9, Math.abs(y) / .82, 1e-6); x /= k; y /= k;
+    const kn = Math.max(Math.abs(x) / .9, Math.abs(y) / .82, 1e-6); x /= kn; y /= kn;
     const aci = Math.atan2(-y, x);
     if (!o.gorunur) { o.el.style.display = 'block'; o.gorunur = true; }
     o.el.style.transform = `translate3d(${((x + 1) * .5 * W).toFixed(1)}px,${((1 - y) * .5 * H).toFixed(1)}px,0) translate(-50%,-50%) rotate(${aci.toFixed(3)}rad)`;
@@ -6720,6 +6712,7 @@ function yonOklari() {
     const tehlike = uz < AYAR.menzilMax || s.tip === 'boss' || (d.kademe || 1) >= 3;
     if (tehlike !== o.tehlike) { o.tehlike = tehlike; o.el.classList.toggle('tehlike', tehlike); }
   }
+  for (; k < oklar.length && oklar[k].gorunur; k++) { oklar[k].el.style.display = 'none'; oklar[k].gorunur = false; }
 }
 
 // ---- oyun döngüsü ----
@@ -7473,6 +7466,7 @@ function adim(dt, limanSakin = false) {
       yerelRefakatAdim(d, dt);
     } else {
       const rRakip = yerelNpcHedefi(d);
+      s.goz = oyuncu;
       s.rakipKilit = (s.saldiriSure || 0) > 0;
       // Savunma modundaki gemi yalnız vurulunca ateş açar
       s.ateskesHedef = s.savunmaModu ? (s.saldiriSure || 0) <= 0 : !aileNpcAtesAcabilirMi(d.aileId || '', profil.veri.aileItibar, s.saldiriSure || 0);

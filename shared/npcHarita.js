@@ -9,11 +9,12 @@ import { kuleTanimlari } from './kule.js';
 // Bu haritalarda NPC gemisi çıkmaz (çevrimdışı ve sunucu). Boş: her haritanın ailesi açık.
 export const NPC_KAPALI_HARITALAR = [];
 
-// Unutulmuşların Adası: [aile, kademe, x, z] — ilk dörder gemi kendi sularında, son ikişer gemi iki cephede
+// Unutulmuşların Adası: [aile, kademe, x, z, grup] — ilk dörder gemi kendi sularında, son ikişer gemi iki cephede.
+// Aynı `grup` numaralı küçük gemi, büyüğünün peşinde gezer; 'kolacan' bütün haritayı dolaşır
 export const MAP1_BOLGE_R = 130;
 export const MAP1_FILO = [
-  ['lotus', 1, -690, 60], ['lotus', 2, -480, 240], ['lotus', 3, -300, 30], ['lotus', 4, -300, 30], ['lotus', 2, 210, 0], ['lotus', 3, 150, 270],
-  ['kizilbas', 1, 480, 0], ['kizilbas', 2, 630, 240], ['kizilbas', 2, 390, 630], ['kizilbas', 3, 630, 240], ['kizilbas', 1, 210, 0], ['kizilbas', 2, 150, 270]
+  ['lotus', 1, -690, 60], ['lotus', 2, -480, 240, 'kolacan'], ['lotus', 3, -300, 30, 1], ['lotus', 4, -300, 30, 1], ['lotus', 2, 210, 0], ['lotus', 3, 150, 270],
+  ['kizilbas', 1, 480, 0, 'kolacan'], ['kizilbas', 2, 630, 240, 2], ['kizilbas', 2, 390, 630], ['kizilbas', 3, 630, 240, 2], ['kizilbas', 1, 210, 0], ['kizilbas', 2, 150, 270]
 ];
 const CIN_HAT_YOLLARI = [
   [[60, -360], [60, -180], [60, -40], [60, -180]],
@@ -38,7 +39,12 @@ const SANCAK = { agresifGorus: 170, savunmaModu: true, hizCarpani: 0.75, yeniden
 // Başa baş ağır gemi: yaklaşana ateş açar, 3 dakikada bir döner
 const AGIR = { agresifGorus: 115, hizCarpani: 0.9, yenidenSn: 180 };
 // Unutulmuşlar'ın iki büyük gemisi: Jaguar Reis sancak, Kara Lotus Hükümdarı ağır gemi (sunucu da buradan okur)
-export const map1GemiEk = (aileId, kademe) => aileId === 'kizilbas' && kademe === 3 ? SANCAK : aileId === 'lotus' && kademe === 4 ? { yenidenSn: AGIR.yenidenSn } : {};
+export const map1GemiEk = (aileId, kademe, grup) => {
+  const buyuk = kademe === (aileId === 'lotus' ? 4 : 3);
+  return { ...(!buyuk ? {} : aileId === 'kizilbas' ? SANCAK : { yenidenSn: AGIR.yenidenSn }),
+    ...(grup === 'kolacan' && { akil: { is: 'kolacan' }, kusakTip: undefined }),
+    ...(grup > 0 && { cift: grup, ciftOnder: buyuk, yardim: true, seyirHiz: 11, ...(!buyuk && { saf: [40, 40], kusakTip: undefined }) }) };
+};
 
 // ---- 15 haritanın son sekiz filosu (harita başına 12 gemi) ----
 // Her satır: [ad, kademe, doğuş yerleri, gezme yarıçapı, davranış, gemi sayısı, eşin farkı]. Harita oyuna gelince filosu kendiliğinden açılır.
@@ -102,30 +108,72 @@ function filoKur(haritaId) {
 // Gemi geniş kavislerle kendi sularında gezer; ailesinden biri vurulunca en yakın iki boş gemi yardıma gelir.
 // Sancak, ağır gemi ve yem yerinden ayrılmaz: kendisi vurulunca yardım alır ama başkasına gitmez.
 const YERINDE_ROLLER = ['sancak', 'amiral', 'agir', 'yem'];
+const rolBul = (aileId, kademe) => aileBul(aileId)?.kademeler[kademe - 1]?.rol;
+// Küçük gemiler komşu adalar arasında devriye gezer, büyükler ve bekçiler kendi geçitlerinde nöbet tutar (shared/npcAkil.js)
+const gorevi = (aileId, kademe) => ['akinci', 'gozcu'].includes(rolBul(aileId, kademe)) ? 'devriye' : 'nobet';
 export const dogalGezi = (aileId, kademe, x, z, r) => ({
   aileId, dogalSeyir: true, dayanisma: true,
-  yerinde: YERINDE_ROLLER.includes(aileBul(aileId)?.kademeler[kademe - 1]?.rol),
+  yerinde: YERINDE_ROLLER.includes(rolBul(aileId, kademe)), akil: { is: gorevi(aileId, kademe) },
   kusakTip: 'bolge', kusakMerkezX: x, kusakMerkezZ: z, kusakMaxR: r * 1.6 + 80
 });
 function dogalFilo(liste) {
   const sira = {};
   return liste.map(t => {
     if (t.tip === 'boss') return t;
-    const n = { ...t, ...dogalGezi(t.aileId, t.kademe, t.bolgeX, t.bolgeZ, t.bolgeR) };
+    const n = { ...t, ...dogalGezi(t.aileId, t.kademe, t.bolgeX, t.bolgeZ, t.bolgeR), ...(t.akil && { akil: t.akil }) };
     const es = t.cift && !t.ciftOnder && (sira[t.cift] = (sira[t.cift] || 0) + 1);
     // Rotalı gemi yolunu, eş gemi önderini izler: ikisine de gezi sınırı konmaz
-    if (t.rota || es) n.kusakTip = undefined;
+    if (t.rota || es || t.akil?.is === 'kolacan') n.kusakTip = undefined;
     // Çiftler ve üçlüler dağınık dolanmaz, önderin iki yanında, biraz gerisinde yelken açar (uzakta bekleyen eşler hariç)
     if (t.cift && !t.rota && !t.esUzak) {
       n.seyirHiz = t.seyirHiz || 11;
-      if (es) n.saf = [40, es % 2 ? 40 : -40];
+      if (es) n.saf = t.saf || [40, es % 2 ? 40 : -40];
     }
     return n;
   });
 }
 
+// ---- Büyük geminin küçükleri ve haritayı kolaçan edenler ----
+// refakat: [büyük geminin kimliği, yanındaki küçük gemi sayısı, küçüğün kademesi]. Küçükler önderin iki yanında gezer, biri vurulunca hepsi döner.
+// Her büyük geminin peşinde küçük gemi yoktur; yalnız gezen de kalır. Mamut Dişi (Sibirya) hiç sürü gezmez.
+// kolacan: bu gemi (çiftse eşiyle) bütün haritayı dolaşır. ek: haritaya eklenen [kademe, x, z, görev]
+const FILO_EK = {
+  map3: { refakat: [['m3_kalyon_0', 1, 2], ['m3_kalyon_2', 1, 2]], kolacan: ['m3_firkateyn_4'] },
+  map2: { refakat: [['m2_ymir_0', 2, 1], ['m2_ymir_1', 1, 1]], kolacan: ['m2_akinci_1a'] },
+  cam: { refakat: [['cam_managarm', 2, 1], ['cam_garm_0', 1, 1]], kolacan: ['cam_skoll_1'] },
+  baharat: { refakat: [['baharat_suheyl', 2, 1], ['baharat_simurg_0', 1, 1]] },
+  karayip: { refakat: [['karayip_sonisik', 2, 2], ['karayip_karibdis_0', 1, 2]] },
+  cin: { refakat: [['cin_turna', 2, 1], ['cin_kunpeng_0', 1, 1]], ek: [[1, 330, -330, 'kolacan']] },
+  abis: { refakat: [['abis_yarimtac', 2, 1], ['abis_taht_0', 1, 1]], kolacan: ['abis_zincirli_20'] },
+  endulus: { refakat: [['endulus_geryon_0', 2, 1], ['endulus_ladon_0', 1, 1]], kolacan: ['endulus_hesperia_3'] },
+  misir: { refakat: [['misir_apofis_0', 2, 1], ['misir_ammit_0', 1, 1]], kolacan: ['misir_skarabe_20'] },
+  afrika: { refakat: [['afrika_anansi_0', 2, 1], ['afrika_sasabonsam_0', 1, 1]], ek: [[1, -110, 230, 'kolacan']] },
+  sibirya: { kolacan: ['sibirya_samur_0'], ek: [[1, 450, -180, 'kolacan'], [1, -420, -60, 'devriye']] },
+  kanada: { refakat: [['kanada_kano_0', 2, 1], ['kanada_vendigo_0', 1, 1]], kolacan: ['kanada_lupgaru_10'] },
+  muson: { refakat: [['muson_harimau_0', 2, 1], ['muson_naga_0', 1, 1]], kolacan: ['muson_kris_10'] },
+  japonya: { refakat: [['japonya_umibozu_0', 2, 1], ['japonya_orochi_0', 1, 1]], kolacan: ['japonya_kitsune_10'] },
+  avustralya: { refakat: [['avustralya_terra_0', 2, 1], ['avustralya_bunyip_0', 1, 1]], kolacan: ['avustralya_vatoz_3'] }
+};
+function filoEkle(haritaId, liste) {
+  const { refakat = [], kolacan = [], ek = [] } = FILO_EK[haritaId] || {};
+  let grup = Math.max(0, ...liste.map(t => t.cift || 0));
+  const n = liste.map(t => kolacan.includes(t.id) ? { ...t, akil: { is: 'kolacan' } } : t), yeni = [];
+  const kademeAl = (aileId, k) => aileBul(aileId).kademeler[k - 1];
+  for (const [id, adet, kademe] of refakat) {
+    const i = n.findIndex(t => t.id === id), b = n[i], kd = kademeAl(b.aileId, kademe), acik = Math.max(40, Math.round(14.5 * (b.olcek + kd.olcek)));
+    const ortak = { cift: ++grup, yardim: true, seyirHiz: 11, agresifGorus: b.agresifGorus };
+    n[i] = { ...b, ...ortak, ciftOnder: true, akil: { is: 'devriye' } }; // filosu olan büyük gemi geçidinde durmaz, küçükleriyle gezer
+    for (let j = 0; j < adet; j++) yeni.push(aileGemisi(b.aileId, `${id}_es${j}`, kd, b.bolgeX, b.bolgeZ, b.bolgeR, {
+      ...ortak, savunmaModu: !!b.savunmaModu || haritaId === 'map3', yardimGecikme: haritaId === 'map3' ? 2 : 0,
+      saf: [acik, j % 2 ? -acik : acik], akil: { is: 'devriye' }, dogalSeyir: true, hizCarpani: 1, yenidenSn: 75, dogusMinR: 30, dogusMaxR: 90
+    }));
+  }
+  ek.forEach(([kademe, x, z, is], j) => yeni.push(aileGemisi(n[0].aileId, `${haritaId}_ek_${j}`, kademeAl(n[0].aileId, kademe), x, z, 110, { ...AKINCI, akil: { is } })));
+  return [...n, ...yeni].map(t => t.cift && !t.yardim ? { ...t, yardim: true } : t); // birlikte gezen gemiler birbirini hiç yalnız bırakmaz
+}
+
 export function haritaNpcTanimlari(haritaId = 'map3') {
-  const liste = filoTanimlari(haritaId);
+  const liste = filoEkle(haritaId, filoTanimlari(haritaId));
   return haritaId === 'map3' ? liste : [...dogalFilo(liste), ...kuleTanimlari(haritaId)];
 }
 
@@ -229,7 +277,7 @@ function filoTanimlari(haritaId) {
       yenidenSn: b1.yenidenSn, dalisSureSn: b1.dalisSureSn,
       gulleIkmal: b1.gulleIkmal, muhimmat: b1.muhimmat,
       aileId: 'ruh_filo', kademe: 1,
-      serbestGez: true, agresifGorus: 165,
+      serbestGez: true, agresifGorus: 165, akil: { is: 'devriye' },
       bolgeX: sx, bolgeZ: sz, bolgeR: sr,
       dogusX: sx, dogusZ: sz, dogusMinR: 15, dogusMaxR: 65
     }));
@@ -296,7 +344,7 @@ function filoTanimlari(haritaId) {
         aileId: 'santorini_filo', kademe: kd.kademe,
         // Dış kuşaktaki Kalyonlar yaklaşan gemiye ateş açar; gözcü ve fırkateynler yalnız vurulunca karşılık verir
         serbestGez: true, dogalSeyir: true, agresifGorus: kd.kademe >= 3 ? 118 : 160,
-        hizCarpani, savunmaModu: kd.kademe < 3,
+        hizCarpani, savunmaModu: kd.kademe < 3, akil: { is: kd.kademe < 3 ? 'devriye' : 'nobet' },
         ...kusak,
         bolgeX: sx, bolgeZ: sz, bolgeR: sr,
         dogusX: sx, dogusZ: sz,
@@ -304,7 +352,7 @@ function filoTanimlari(haritaId) {
       }))
     );
     // Map 3 (Santorini) Dünya Boss'u: Amaterasu (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
-    return [...santoriniGemileri, aileGemisi('santorini_filo', 'm3_talos', talos, -700, 372, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 }), { ...MAP1_BOSS_REF, offlineOnly: true }];
+    return [...santoriniGemileri, aileGemisi('santorini_filo', 'm3_talos', talos, -700, 372, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160, dogalSeyir: true, yerinde: true, akil: { is: 'nobet' } }), { ...MAP1_BOSS_REF, offlineOnly: true }];
   }
 
   if (haritaId === 'map2') {
@@ -321,13 +369,13 @@ function filoTanimlari(haritaId) {
   }
 
   // Unutulmuşların Adası (12 gemi): Kara Lotus batıda, Kızıl Jaguarlar doğuda; iki cephede karşı karşıya. Çevrimiçi filoyu aynı tabloyla sunucu kurar
-  return MAP1_FILO.map(([aileId, kademe, x, z], i) => {
+  return MAP1_FILO.map(([aileId, kademe, x, z, grup], i) => {
     const aile = KORSAN_AILELERI.find(a => a.id === aileId), kd = aile.kademeler[kademe - 1];
     return aileGemisi(aileId, `offline_${aileId}_${i}`, kd, x, z, MAP1_BOLGE_R, {
       offlineOnly: true, agresifGorus: 118, bolgeOran: 0.9,
       evX: aile.merkezX, evZ: aile.merkezZ,
       minMenzil: aile.devriyeMinR, maxMenzil: aile.devriyeMaxR, takipMax: aile.takipMaxR,
-      ...map1GemiEk(aileId, kademe)
+      ...map1GemiEk(aileId, kademe, grup)
     });
   });
 }

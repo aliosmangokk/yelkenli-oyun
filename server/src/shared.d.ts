@@ -549,11 +549,11 @@ declare module "*shared/filoAda.js" {
 declare module "*shared/npcHarita.js" {
   export const NPC_KAPALI_HARITALAR: string[];
   export const MAP1_BOLGE_R: number;
-  export const MAP1_FILO: [string, number, number, number][];
+  export const MAP1_FILO: [string, number, number, number, (number | 'kolacan')?][];
   export const FILO_HARITALARI: string[];
   export function haritaNpcTanimlari(haritaId?: string): any[];
   export function dogalGezi(aileId: string, kademe: number, x: number, z: number, r: number): Record<string, any>;
-  export function map1GemiEk(aileId: string, kademe: number): Record<string, any>;
+  export function map1GemiEk(aileId: string, kademe: number, grup?: number | 'kolacan'): Record<string, any>;
 }
 
 declare module "*shared/filo.js" {

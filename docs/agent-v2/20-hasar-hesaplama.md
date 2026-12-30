@@ -94,6 +94,7 @@ maxHp = round((model.maxHp + sk.maxHpEk (0 — Demir Taç Yemini 2026-12-13'te k
 | Kaynak | Formül | Yer |
 |---|---|---|
 | NPC topu → oyuncu/NPC | `hasarSapma(B.hasar)`; `B.hasar` = NPC `bazHasar` gülle sayısına bölünmüş; sonra hedefte `isabet()` (zırh, güverte engeli, kalkan geçerli) | `sim.js` `dusmanAdim`, sunucu mermi döngüsü |
+| Kaptan aklı olan NPC (`akil`) | salvo `bazHasar × 0,9` (`KAPTAN_HASAR`); yalnız hedef bordadayken (40°–140°) ateş eder. İsabetli konum aldığı için hasar %10 kısıldı; birini değiştirirsen ötekine de bak | `sim.js` `dusmanAdim`, `npcAkil.js` `bordadaMi` (41) |
 | Filo Adası kulesi | can 8000/12000/17000/23000, zırh 3/5/8/12, salvo `bazHasar` 40/68/92/138, menzil 145/160/175/190 m (Sv.1–4), 2,6 sn'de bir | `shared/kule.js` (70) |
 | Filo Savunma Gemisi | can 3000/4500/6000/7500, zırh 5/7/9/11, `bazHasar` 60/75/90/105 (tersane Sv.1–4) | `shared/filoAda.js` → `TERSANE_SEVIYELERI` (70) |
 | NPC `bazHasar` | aile kademesi `bazHasar × rütbe gucCarpan` (en az 4) | `npcKademeVeRutbeUygula`, `npcRutbeBilgi` (40) |
