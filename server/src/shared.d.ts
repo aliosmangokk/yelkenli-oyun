@@ -465,6 +465,12 @@ declare module "*shared/kule.js" {
   export function kuleSeviyeAyarla(s: any, seviye: number): { seviye: number; maxHp: number; bazHasar: number; gulle: number };
 }
 
+declare module '*/shared/filoDefter.js' {
+  export interface DefterKayit { z: number; t: string; k: string; h: string; e: string; a: number; i: number; w: number }
+  export function defterYaz(f: any, tur: string, veri: { kim?: string; harita?: string; ek?: string; altin?: number; inci?: number; kereste?: number }, simdi?: number): void;
+  export function defterTemizle(v: any): DefterKayit[];
+}
+
 declare module "*shared/filoEmek.js" {
   export function emekIsle(f: any, uyeNo: string, tur: string, miktar: number, gun: string): number;
   export function aylikNpcEkle(f: any, gun: string): { npc: number; inci: number }[];
@@ -493,16 +499,19 @@ declare module "*shared/filoAda.js" {
   export function adaFetihAdim(d: AdaDurum, dt: number, simdi: number, icerde: (AdaFilo & { adet: number })[]): { eski: AdaFilo | null; yeni: AdaFilo } | null;
   export function adaKuleDustu(d: AdaDurum, sira: number): { acildi: boolean };
   export function adaAdim(d: AdaDurum, simdi: number, filoAl: (id: string) => any): boolean;
-  export function adaKuleGelistir(d: AdaDurum, filo: any, uyeNo: string, sira: number, simdi: number): { hata: string; seviye?: number; onarim?: boolean; sn?: number };
+  export function adaKuleGelistir(d: AdaDurum, filo: any, uyeNo: string, sira: number, simdi: number, haritaId?: string): { hata: string; seviye?: number; onarim?: boolean; sn?: number };
   export function adaInsaatBitir(d: AdaDurum, simdi: number): AdaBiten[];
   export interface AdaBiten { sira?: number; bina?: string; seviye: number; onarim?: boolean }
   export function insaBittiMetni(b: AdaBiten): string;
-  export function adaBinaGelistir(d: AdaDurum, filo: any, uyeNo: string, bina: string, simdi: number): { hata: string; seviye?: number; sn?: number; ad?: string };
-  export function adaKeresteAdim(d: AdaDurum, filo: any, simdi: number, gun: string): number;
+  export function adaBinaGelistir(d: AdaDurum, filo: any, uyeNo: string, bina: string, simdi: number, haritaId?: string): { hata: string; seviye?: number; sn?: number; ad?: string };
+  export function adaKeresteAdim(d: AdaDurum, filo: any, simdi: number, gun: string, haritaId?: string): number;
   export const KESINTI_GUN_TAVAN: { altin: number; inci: number };
-  export function kesintiOrani(d: AdaDurum): number;
+  export function kesintiPayOrani(d: AdaDurum): number;
+  export function vergiMetni(oran: number): string;
+  export function vergiKazancTemizle(v: any): Record<string, { altin: number; inci: number; saat: number[][] }>;
+  export function vergiKazancEkle(f: any, haritaId: string, para: string, pay: number, simdi: number, kim?: string): void;
   export function kesintiDegistir(d: AdaDurum, filo: any, uyeNo: string, oran: any, simdi: number): { hata: string; oran?: number };
-  export function kesintiHesapla(fiyat: any, para: string, oran: number): number;
+  export function kesintiHesapla(fiyat: any, para: string, payOran: number): number;
   export function adaGemiBatti(d: AdaDurum, simdi: number): void;
   export function adaGemiDondu(d: AdaDurum): void;
   export function adaGemiYenile(d: AdaDurum, simdi: number, denizde: number): boolean;

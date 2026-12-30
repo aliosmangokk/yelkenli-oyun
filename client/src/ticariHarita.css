@@ -1,0 +1,52 @@
+/* Ticari Harita ([M] ikinci sekme) ve marketteki haraç şeridi · ticariHarita.js */
+.tc-harita{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);box-shadow:0 16px 40px rgba(0,0,0,.65);container-type:inline-size}
+.tc-harita>img{display:block;width:100%}
+.tc-harita>svg.tc-su{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.tc-harita>svg.tc-yol{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tc-yazi{pointer-events:none;position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+.tc-ad{display:block;font:italic 700 1.55cqw/1 var(--v1-serif);color:#2f1a0b;text-shadow:0 0 5px #ecd9ae,0 0 5px #ecd9ae,0 0 10px #ecd9ae}
+.tc-filo{display:block;margin-top:.45cqw;font:700 .94cqw/1 var(--v1-serif);letter-spacing:.11em;text-transform:uppercase;text-shadow:0 0 4px #ecd9ae,0 0 4px #ecd9ae,0 0 8px #ecd9ae}
+.tc-arma{position:absolute;transform:translate(-50%,-50%);width:4.5cqw;filter:drop-shadow(0 3px 3px rgba(40,20,5,.55))}.tc-arma svg{display:block;width:100%;height:auto}
+.tc-muhur{position:absolute;transform:translate(-50%,-50%) rotate(var(--d));width:3.7cqw;aspect-ratio:146/141;background-size:100% 100%;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(40,20,5,.6));font:700 1.35cqw/1 var(--v1-serif);color:rgba(255,238,205,.95);text-shadow:0 -1px 1px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.18)}
+.tc-muhur i{font-style:normal;transform:translate(-3%,-3%)}
+.tc-gemi{position:absolute;transform:translate(-50%,-50%);width:2.5cqw;height:2.5cqw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f0c35a,#96601a);color:#fff9e6;box-shadow:0 2px 6px rgba(40,20,5,.6)}.tc-gemi svg{width:62%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tc-anlati{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);background:#0d0806;display:flex;flex-direction:column;justify-content:flex-end}
+.tc-anlati>img{position:absolute;left:0;top:0;width:100%;height:60%;object-fit:cover;object-position:50% 12%;-webkit-mask:linear-gradient(#000 62%,transparent 99%);mask:linear-gradient(#000 62%,transparent 99%)}
+.tc-ic{position:relative;padding:0 20px 18px;display:flex;flex-direction:column;gap:14px}
+.tc-soz{margin:0;font:italic 500 17px/1.42 var(--kitap,Georgia);color:#f0e2c2;text-shadow:0 1px 3px #000}.tc-soz b{font-weight:700;font-style:normal}
+.tc-kim{font:700 12px/1 var(--v1-serif);letter-spacing:.08em;color:#c79a4e}
+.tc-tarti{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid rgba(208,166,92,.32);padding:11px 0}.tc-tarti div{text-align:center}.tc-tarti div+div{border-left:1px solid rgba(208,166,92,.32)}
+.tc-tarti span{display:block;font:italic 500 13.5px/1 var(--kitap,Georgia);color:#c7b68d;margin-bottom:7px}.tc-tarti b{font:700 20px/1 var(--v1-serif)}
+.tc-iyi{background-image:url(/atlas/muhur_iyi.webp)}.tc-orta{background-image:url(/atlas/muhur_orta.webp)}.tc-kotu{background-image:url(/atlas/muhur_kotu.webp)}
+.tc-arma,.tc-muhur,.tc-gemi{pointer-events:none}
+.tc-ada{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1.15;padding:0;border:0;background:none;border-radius:50%}
+.tc-ada:hover,.tc-ada.secili{background:radial-gradient(closest-side,rgba(255,226,150,.34),transparent)}
+.tc-ada:focus-visible{outline:2px solid #8e1f14}
+.tc-tarti.tek{grid-template-columns:1fr}
+.tc-tarti em{grid-column:1/-1;text-align:center;font:italic 500 13px/1 var(--kitap,Georgia);color:#a9966c;margin-bottom:11px}
+.tc-tarti em+div{border-left:0}
+.tc-f-iyi{color:#8fd9a4}.tc-f-orta{color:#f0e2c2}.tc-f-kotu{color:#ee8471}
+#ter-harac{display:flex;align-items:center;gap:22px;margin:0 0 10px;padding:7px 14px;border-block:1px solid rgba(208,166,92,.28);font:500 13.5px/1.2 -apple-system,sans-serif;color:#c7b68d}
+#ter-harac:empty{display:none}
+#ter-harac b{font-weight:700;color:#f4e3bb}#ter-harac b.tc-f-iyi{color:#8fd9a4}#ter-harac b.tc-f-kotu{color:#ee8471}
+#ter-harac .hs-arma{width:32px;margin-right:-10px}#ter-harac .hs-arma svg{display:block;width:100%}
+#ter-harac .hs-sag{margin-left:auto}
+/* Filo Kasası: denizlerden gelen haraç */
+.fp-satir.fp-harac{display:grid;grid-template-columns:minmax(0,1fr) 125px 105px 135px 105px;gap:10px}
+.fp-harac>span:not(:first-child){justify-self:end}
+.fp-satir.fp-harac.bas{min-height:30px;font-weight:500;font-size:13px;color:var(--v2-ink-dim)}.fp-harac.bas>span:nth-child(2),.fp-harac.bas>span:nth-child(3){grid-column:span 2}
+.fp-harac.toplam{border-bottom:0}.fp-harac.toplam b{color:var(--v2-gold)}
+.fp-vergi-satir.fp-kesinti{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.fp-kesinti .fp-vergi-btn{min-width:0;padding:9px 0}
+/* Filo Defteri: Filo Kasası'nın sağ sütunu */
+.fp-kasa-govde{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:30px;align-items:start}
+@media(max-width:1180px){.fp-kasa-govde{grid-template-columns:1fr}}
+.fp-defter{position:sticky;top:0;padding:14px 16px 6px;border:1px solid var(--v2-brass-dim);border-radius:7px;background:var(--v2-card)}
+.fp-defter-liste{max-height:min(58vh,560px);overflow-y:auto;margin-right:-8px;padding-right:8px}
+.fp-defter h4{margin:14px 0 2px;font:italic 600 14px/1.2 var(--serif);color:var(--v2-gold-dim)}.fp-defter h4:first-child{margin-top:0}
+.fp-defter-satir{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(206,164,92,.14);font:500 13px/1.3 -apple-system,sans-serif;color:var(--v2-ink)}
+.fp-defter time{flex:none;width:38px;font-size:12px;color:var(--v2-ink-dim);font-variant-numeric:tabular-nums}
+.fp-defter-ad{flex:1;min-width:0}.fp-defter-ad b{display:block;margin-bottom:2px;font:700 15px/1.15 var(--serif);color:#fff2d2}.fp-defter-ad>span{color:var(--v2-ink-dim)}
+.fp-defter-tutar{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-weight:700}
+.fp-defter .giren,.fp-defter .cikan{display:inline-flex;align-items:center;gap:3px}
+.fp-defter .giren,.fp-defter .giren *{color:#8fd9a4}.fp-defter .cikan,.fp-defter .cikan *{color:#ee8471}

@@ -1,5 +1,7 @@
 // Emek: üyenin oyunda yaptığı işin filoya kazandırdığı. Kereste, gülle payı, Filo Seviyesi ve aylık ödüller buradan büyür.
 // Kural: hiçbir kazanç üye sayısına bölünmez. Çalışan üye herkese kazandırır, girmeyen üye kimseden bir şey eksiltmez.
+import { defterYaz } from './filoDefter.js';
+
 const tam = v => Math.max(0, Math.round(Number(v) || 0));
 
 export const EMEK_GUN_TAVAN = 100;
@@ -86,6 +88,7 @@ export function aylikNpcEkle(f, gun) {
   while (AYLIK_ODUL[a.alinan] && a.npc >= AYLIK_ODUL[a.alinan].npc) {
     const o = AYLIK_ODUL[a.alinan++];
     f.hazineInci = tam(f.hazineInci) + o.inci;
+    defterYaz(f, 'odul', { ek: `${o.npc} gemi`, inci: o.inci });
     yeni.push(o);
   }
   return yeni;
