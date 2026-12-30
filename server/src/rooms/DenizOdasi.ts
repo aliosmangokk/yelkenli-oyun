@@ -4,7 +4,7 @@ import {
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, yankiSalvoUret, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
   dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
-import { SARAPNEL_YARICAP } from '../../../shared/atisMekanik.js';
+import { SARAPNEL_YARICAP, gecerliGulle } from '../../../shared/atisMekanik.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
@@ -368,7 +368,6 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 // Elit gövde boyası yalnızca "bitis|#rrggbb|#rrggbb|#rrggbb" biçiminde kabul edilir (diğer her şey boş → varsayılan boya)
 const GOVDE_BOYA_RE = /^(eskitme|lake|zirhli)(\|#[0-9a-fA-F]{6}){3}$/;
 const GECERLI_ROZETLER = new Set(['', 'kral_katili', 'buz_taci']);
-const gecerliMuhimmat = (m: any): string => (m === 'kar' ? 'kar' : 'demir');
 // Oyuncu bir NPC'yi vurmayı bıraktıktan bu kadar sonra NPC rakip aile gemisiyle savaşına geri döner
 const OYUNCU_MESGUL_MS = 7000;
 const filoRol = (n: NpcSim | null, rol: string) => { if (n) n.rol = rol; };
@@ -2393,7 +2392,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     oy.otoSaldiri.aktif = true;
     oy.otoSaldiri.hedefTip = hTip;
     oy.otoSaldiri.hedefId = hId;
-    oy.otoSaldiri.muhimmat = gecerliMuhimmat(veri.muhimmat);
+    oy.otoSaldiri.muhimmat = gecerliGulle(veri.muhimmat);
     if (veri.barutAktif !== undefined) {
       oy.s.barutAktif = !!veri.barutAktif;
     }
@@ -2408,7 +2407,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       return;
     }
     const { hedefTip, hedefId } = oy.otoSaldiri;
-    const muh = gecerliMuhimmat(oy.otoSaldiri.muhimmat);
+    const muh = gecerliGulle(oy.otoSaldiri.muhimmat);
     let hedefS: any = null;
 
     if (hedefTip === 'npc') {
@@ -2534,7 +2533,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     if (veri.barutAktif !== undefined) {
       oy.s.barutAktif = !!veri.barutAktif;
     }
-    const muh = gecerliMuhimmat(veri.muhimmat);
+    const muh = gecerliGulle(veri.muhimmat);
     const istekYan = Number(veri.yan);
     const sid = ++this.salvoSeq;
 

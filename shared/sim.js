@@ -1,5 +1,5 @@
 import { HARITALAR } from './haritalar.js';
-import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK, TUM_V2_KADEMELER } from './atisMekanik.js';
+import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK, TUM_V2_KADEMELER, KOR_YANMA_SN, gecerliGulle, gulleCarpaniAl } from './atisMekanik.js';
 import { bogulmusHareketCarpani } from './bogulmus.js';
 import { kuleSeviyesi, KULE_ATIS_SN, KULE_MENZIL, KULE_ONARIM_ORAN, KULE_VURUS_R } from './kule.js';
 export { MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK };
@@ -677,11 +677,11 @@ export function kalkanAdim(s, dt) {
     s.armadaSayac = 0; s.armadaHazir = false;
   }
 
-  // Yanma kapalı (tek standart gülle), eski alanlar güvenli sıfırlanır
-  s.yanmaSure = 0; s.yanmaTik = 0;
+  // Kor Güllesi yanması: can götürmez (dönüş hep 0), sürdükçe tamir çalışmaz
+  s.yanmaSure = Math.max(0, (s.yanmaSure || 0) - dt); s.yanmaTik = 0;
 
   // 8: Sürekli Kalafat Tamiri — Can %100 dolana kadar kesintisiz tamir eder; hasar alınca, ateş edince veya tekrar basınca durur.
-  if (s.tamir > 0 && s.hp > 0) {
+  if (s.tamir > 0 && s.hp > 0 && !(s.yanmaSure > 0)) {
     const maxHp = s.maxHp || 165;
     if (s.hp >= maxHp) {
       s.tamir = 0; s.tamirTik = 0;
@@ -709,6 +709,7 @@ export function tamirAc(s) {
   if (!s || s.hp <= 0) return false;
   if (s.tamir > 0) { s.tamir = 0; s.tamirTik = 0; return false; }
   if (s.hp >= (s.maxHp || 165)) return false;
+  if (s.yanmaSure > 0) return false; // Kor Güllesi: yangın sönmeden tamir açılmaz
   s.tamir = 1;
   s.tamirTik = 0;
   s.tamirCd = 0;
@@ -791,7 +792,7 @@ export function sabitAtisIsabet(bazIsabet = 65, atici = null, hedef = null, rnd 
 // ============================================================================
 export function bordaAtisV1(s, yan, tx, tz, rnd = Math.random, sid = 0, muhimmat = 'demir', kilitli = false, hedefGemi = null) {
   if (s.hp <= 0) return { hata: 'batik' };
-  const muh = muhimmat === 'kar' ? 'kar' : 'demir';
+  const muh = gecerliGulle(muhimmat);
   const cd = yan < 0 ? 'solCd' : yan > 0 ? 'sagCd' : 'ortaCd';
   if (s[cd] > 0) return { hata: 'dolmadi', kalan: s[cd] };
   if (yan !== 0 && bordaYonu(s, tx, tz) !== yan) return { hata: 'yanlisBorda' };
@@ -994,7 +995,7 @@ export function kademeSalvoAtis(s, kademeSv, tx, tz, rnd = Math.random, sid = 0,
   if (!ks || ks.adet <= 0) return { hata: 'topYok', borda: ks?.ad || 'Top', kademeSv: sv };
   const gr = s?.bordaStat?.gruplar;
 
-  const muh = muhimmat === 'kar' ? 'kar' : 'demir';
+  const muh = gecerliGulle(muhimmat);
   const sk = s.sk;
   const oz = s.oz;
   const pusuAktif = !!(sk?.pusuMenzil > 0 && (s.sonAtisSure ?? 99) >= 8);
@@ -1336,7 +1337,7 @@ export function vurusKutusuTest(s, px, pz) {
 }
 
 // Gemiye / canavara isabet: 0 = ıska, 1 = hasar, 2 = kalkan sönümledi (%65 veya Kusursuz Siper %85!).
-// yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez.
+// yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez; şarapnel sıçraması da yavaşlatmaz/yakmaz.
 export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true, kaynakId = null, moralSavunmaCeza = 0) {
   if (s.baskinda || !vurusKutusuTest(s, px, pz)) return 0; // Boğulmuş Filo baskınındaki gemiye başkası dokunamaz
   {
@@ -1372,12 +1373,13 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
       return 2;
     }
 
-    const muhBonus = muhimmat === 'kar' ? 1.08 : 1;
+    const muhBonus = gulleCarpaniAl(muhimmat);
     const bazNet = dmg * muhBonus * (1 - efZirh) * guvEngelC * sonSancakC * yalnizKurtC;
     const gercekDmg = s.tip === 'kraken' ? Math.max(2, Math.round(bazNet * .65)) : Math.max(1, Math.round(bazNet));
     s.hp = Math.max(0, s.hp - gercekDmg);
     if (s.hp > 0 && yavaslat) {
       if (muhimmat === 'kar') s.yavasSure = Math.max(s.yavasSure || 0, 3.5);
+      else if (muhimmat === 'kor' && s.tip !== 'kule') s.yanmaSure = KOR_YANMA_SN; // yeni isabet ateşi tazeler, üst üste binmez
     }
     if (s.hp === 0) {
       s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0;

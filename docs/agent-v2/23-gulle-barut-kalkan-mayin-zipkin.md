@@ -5,9 +5,13 @@
 | Tür | Hedefte etkisi (`shared/sim.js` `isabet`) | Kim kullanır |
 |---|---|---|
 | `demir` | ×1.00 | oyuncu (standart), NPC |
-| `kar` | ×1.15 + 3.6 sn yavaşlatma (kalkan açıksa bonus yok) | oyuncu (Kar Güllesi), Map 2 NPC'leri (oyuncuyu yavaşlatmaz) |
+| `kar` | ×1.08 + 3.5 sn yavaşlatma (kalkan açıksa bonus yok) | oyuncu (Kar Güllesi), Map 2 NPC'leri (oyuncuyu yavaşlatmaz) |
+| `kor` | ×1.08 + 5 sn yangın: ek hasar yok, yanarken tamir yok (kalkan yangını önler) | oyuncu (Kor Güllesi) |
 | `alev` | yanma (DoT) | boss NPC (`main.js` `npcNesneKur`) |
-- Oyuncu geçerli türleri: `gecerliOyuncuMuh` (`main.js`) → `kar` / `demir` (zincir güllesi 2026-12-12'de kullanıcı kararıyla oyundan kaldırıldı; eski `zincir` seçimi `demir`e düşer). Seçim: `muhimmatSec`, `gulleSeciciCiz`; alt bar Slot 6 (bkz. 60, 12).
+- Market: Kar ve Kor Güllesi 1.000 adet = 100 İnci (`tersane.js` `ITEM_LISTE`, 2026-12-31).
+- İkonlar aynı şablondan: karanlık güverte, ahşap üstünde gülle (`assets/hud/{demir,kar,kor}.webp`; 4K asıllar `varliklar/ikon-kaynak/`, Flow projesi "Yelkenli Oyun - Gülleler"). Kar ve Kor adının yanında ★ vardır (`ITEM_LISTE` `yildiz`).
+- Kor Güllesi görüntüsü: `render/korGulle.js` (oyun köprüsü) + `render/yeniGulleEfekt.js` (motor, ateş hacmi, FPS koruması); `gulleHavuz.js` kor gülleyi çizmez, uçuşu köprüye verir. Bir salvoda en çok 4 küp görünür, hasar bütün güllelerden işler. Önizleme `client/yeni-gulle-onizleme.html`.
+- Oyuncu geçerli türleri: `gecerliGulle` (`shared/atisMekanik.js`; istemci ve sunucu aynı) → `kar` / `kor` / `demir` (zincir güllesi 2026-12-12'de kullanıcı kararıyla oyundan kaldırıldı; eski `zincir` seçimi `demir`e düşer). Seçim: `muhimmatSec`, `gulleSeciciCiz`; alt bar Slot 6 (bkz. 60, 12).
 - Gülle maliyeti `AYAR.gulleFiyat = 2` (100 gülle = 200 Altın); tüketim salvo başına görsel gülle sayısı kadar; IV-1 / kaptan özelliği ile tasarruf şansı (`gulleTasarruf`).
 
 ## Barut

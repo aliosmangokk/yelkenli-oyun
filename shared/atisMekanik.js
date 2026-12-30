@@ -284,8 +284,17 @@ export function demirciHarBilgi(kaynakSv = 1) {
 // Mühimmat (Gülle) sadece hasar çarpanı ve özel etki taşıyıcısı olarak çalışır (isabet/sapma toptan ve manevradan gelir)
 export const GULLE_HASAR_CARPANI = {
   demir: 1.00,
-  kar: 1.08
+  kar: 1.08,
+  kor: 1.08
 };
+
+// Kor Güllesi isabetinden sonra geminin yanma süresi (sn). Yanma ek can götürmez; sürdükçe gemi tamir edilemez.
+export const KOR_YANMA_SN = 5;
+
+// Oyuncunun atabildiği gülleler; bilinmeyen her değer demire düşer
+export function gecerliGulle(muhimmat) {
+  return muhimmat === 'kar' || muhimmat === 'kor' ? muhimmat : 'demir';
+}
 
 export function gulleCarpaniAl(muhimmat = 'demir') {
   return GULLE_HASAR_CARPANI[muhimmat] || 1.00;
