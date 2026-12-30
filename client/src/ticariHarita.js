@@ -77,7 +77,8 @@ const fiyatSoz = o => o < 0 ? `Yüz altınlık malı ${100 + o} altına veriyorl
 function soz(sec, durum, enUcuz, burada) {
   const d = durum.get(sec), o = kesintiOrani(d), u = kesintiOrani(durum.get(enUcuz));
   if (![...durum.values()].some(x => x.sahip)) return 'Hiçbir denizin sahibi yok kaptan. Kimse haraç kesmiyor, mal her limanda aynı fiyata.';
-  const ilk = d.sahip ? `${DENIZ_ADI[sec]} ${filoAd(d)} filosunun elinde. ${fiyatSoz(o)}` : `${DENIZ_ADI[sec]} sahipsiz. Orada kimse haraç kesmez, mal değerinde.`;
+  const gun = d.fetihMs ? Math.floor((Date.now() - d.fetihMs) / 864e5) : 0;
+  const ilk = d.sahip ? `${DENIZ_ADI[sec]} ${gun > 0 ? `${gun} gündür ` : ''}${filoAd(d)} bayrağı altında. ${fiyatSoz(o)}` : `${DENIZ_ADI[sec]} sahipsiz. Orada kimse haraç kesmez, mal değerinde.`;
   const son = o > u ? `Ucuz mal arıyorsan rotan ${DENIZ_ADI[enUcuz]} olsun.` : sec === burada ? 'Bundan ucuz liman yok, ambarını burada doldur.' : 'Gidebileceğin en ucuz liman orası.';
   return `${ilk} ${son}`;
 }
