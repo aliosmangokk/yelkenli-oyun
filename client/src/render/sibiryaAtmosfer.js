@@ -19,8 +19,8 @@ const PENCERELER = [
   ['hus', .378, .592, 8.0, 0], // haritanın kalbi: sıcak pencere ışığı (0xffc27a, 8 m, yavaş solur)
   ['hus', .345, .745, 7.6, 1], // karanlık suda ince yansıma
   // liman (7 küçük pencere)
-  ['liman', .33, .45, 3.0, 0], ['liman', .41, .46, 2.8, 0], ['liman', .54, .44, 3.1, 0],
-  ['liman', .58, .45, 2.8, 0], ['liman', .64, .46, 3.0, 0], ['liman', .68, .51, 2.7, 0], ['liman', .36, .51, 2.6, 0],
+  ['liman', .27, .32, 3.0, 0], ['liman', .37, .32, 2.8, 0], ['liman', .48, .325, 3.1, 0],
+  ['liman', .42, .365, 2.8, 0], ['liman', .46, .435, 3.0, 0], ['liman', .51, .155, 2.7, 0], ['liman', .37, .465, 2.6, 0],
   // kurk (6 küçük pencere)
   ['kurk', .53, .38, 2.8, 0], ['kurk', .58, .44, 2.6, 0], ['kurk', .50, .50, 2.9, 0],
   ['kurk', .64, .56, 2.7, 0], ['kurk', .55, .62, 2.6, 0], ['kurk', .44, .64, 2.8, 0]
@@ -35,7 +35,7 @@ const GAYZERLER = [
 
 // Soğuk deniz üstünde 10 alçak, ince deniz dumanı bandı (liman kanalı, kapi, baykal çevresi; saydamlık ≤ 0.20)
 const DENIZ_DUMAN = [
-  ['liman', .45, .64], ['liman', .54, .68], ['liman', .38, .58],
+  ['liman', .62, .46], ['liman', .72, .51], ['liman', .82, .46],
   ['kapi', .42, .42], ['kapi', .49, .58], ['kapi', .51, .74],
   ['baykal', .38, .66], ['baykal', .58, .62], ['baykal', .46, .74], ['baykal', .52, .45]
 ];

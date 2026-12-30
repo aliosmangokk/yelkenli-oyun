@@ -787,12 +787,6 @@ export function efektlerKur(S) {
       puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6 * hc, vz: dz * 5.6 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff3b8, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .35, add: true, rot: R() * 6.28, egri: 0, ust: true });
       puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2 * hc, vy: .45 * hc, vz: dz * 7.2 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffcc62, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .38, add: true, rot: R() * 6.28, egri: 0, ust: true });
       if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8 * hc, vy: 1.2 * hc, vz: mvz * .7 + dz * 3.8 * hc, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: 1.18, o: .72, rot: R() * 6.28, vr: (R() - .5) * .65, egri: 0 });
-      const halkaSay = hafif ? 1 : 3;
-      for (let i = 0; i < halkaSay; i++) {
-        const sp = (4.6 + i * 2.6) * m * hc;
-        puf2({ x: o.x + dx * (.95 + i * .58), y: o.y + .18 + i * .14, z: o.z + dz * (.95 + i * .58), vx: mvx * .82 + dx * sp, vy: (.5 + i * .3) * hc, vz: mvz * .82 + dz * sp,
-          tile: T_HALKA, c: 0xffe4bc, c2: 0x6e5440, s: (1.15 + i * .38) * m, s2: (4.4 + i * 1.35) * m, L: .68 + i * .15, o: .76, rot: R() * 6.28, vr: (R() - .5) * .55, egri: 0 });
-      }
       const kivSay = hafif ? 4 : (agir ? 13 : 10);
       for (let i = 0; i < kivSay; i++) {
         const sp = (10.5 + R() * 12.5) * m * hc;
