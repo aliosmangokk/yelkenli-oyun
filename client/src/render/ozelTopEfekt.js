@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GUNES, KAMERA_YON, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
 const R = Math.random, TAU = Math.PI * 2;
-const HACIM = 64, PARCA = 2600, GULLE = 256;
+const HACIM = 192, PARCA = 6400, GULLE = 256; // 16 kaptan birden ateş edince de hiçbir patlama yarıda silinmez
 export const OZEL_TIP = { kiyamet: 0, abis: 1, gazap: 2, sarapnel: 3 };
 
 // Ateşin sıcaktan soğuğa üç rengi ve dumanın koyu/aydınlık rengi (0..1, 1 üstü ışır)
@@ -54,7 +54,7 @@ const KARISIM = { transparent: true, depthWrite: false, blending: THREE.CustomBl
 
 const HACIM_VS = `
 in vec4 aP,aV,aE,aB;uniform float uT;uniform vec3 uYon,uGunes;
-out vec3 vL;flat out vec3 vRd,vSun;flat out vec4 vI;flat out float vO;
+out vec3 vL;flat out vec3 vRd,vSun;flat out vec4 vI;flat out float vO;flat out int vN;uniform int uAdim;
 void main(){
   float yas=uT-aP.w,t=yas/aV.w;
   if(yas<0.||t>=1.){gl_Position=vec4(2.,2.,2.,1.);return;}
@@ -65,6 +65,7 @@ void main(){
   vL=position;
   vRd=(T*-uYon)/b;vSun=normalize(T*uGunes);
   vI=vec4(t,aE.y,aE.z,aE.w);vO=aB.w;
+  vN=min(uAdim,int(12.+max(b.x,b.y)*.9)); // küçük patlama ekranda az yer tutar, az adım yeter
   vec4 o=projectionMatrix*viewMatrix*vec4(m+D*(position*b),1.);
   // Derinlik merkezden okunur: alev yelkenin önünde mi arkasında mı, bütün olarak doğru durur
   vec4 k=projectionMatrix*viewMatrix*vec4(m,1.);o.z=k.z/k.w*o.w;
@@ -72,9 +73,8 @@ void main(){
 }`;
 const HACIM_FS = `
 precision highp float;precision highp sampler3D;
-in vec3 vL;flat in vec3 vRd,vSun;flat in vec4 vI;flat in float vO;
-uniform sampler3D uN;uniform vec3 cA[4],cB[4],cC[4],cD[4],cE[4];uniform int uAdim;
-out vec4 oR;
+in vec3 vL;flat in vec3 vRd,vSun;flat in vec4 vI;flat in float vO;flat in int vN;
+uniform sampler3D uN;uniform vec3 cA[4],cB[4],cC[4],cD[4],cE[4];out vec4 oR;
 float gN,gM;vec3 gQ;
 // Yoğunluk: + içeride, - dışarıda
 float sekil(vec3 p){
@@ -89,6 +89,7 @@ float sekil(vec3 p){
   }
   if(k==2){ // suya yayılan sis
     float r=length(p*vec3(1.,1.25,1.)),B=.30+.62*(1.-exp(-3.4*t));
+    if((B-r)*.75+.452-t*t*.55<=0.)return -1.;
     gQ=q=p/B*vec3(.36,.22,.36)+sd+vec3(t*.10,-t*.16,t*.05);
     gN=texture(uN,q).r;gM=texture(uN,q*2.1+.2).g;
     float ic=smoothstep(.0,.55,r/B+.15*(1.-t));
@@ -96,10 +97,11 @@ float sekil(vec3 p){
   }
   float r=length(p),B=.34+.50*(1.-exp(-8.*t))+t*.10;
   q=p/B*.33+sd-vec3(0.,t*.16,0.);
+  float so=smoothstep(.42,1.08,t)*.95;if((B-r)*.95+.576-so<=0.)return -1.; // gürültü ne olursa olsun boş: okuma yapılmaz
   q+=(texture(uN,q*.55+.13).rgr-.5)*.16;
   gN=texture(uN,q).r;gM=texture(uN,q*2.6+.31).g;gQ=q;
   d=(B-r)*.95+(gN-.62)*1.12+(gM-.5)*.30;
-  return d-smoothstep(.42,1.08,t)*.95;
+  return d-so;
 }
 void main(){
   float a2=dot(vRd,vRd),b2=dot(vL,vRd),c2=dot(vL,vL)-1.;
@@ -107,13 +109,13 @@ void main(){
   float ds=b2*b2-a2*c2;if(ds<=0.)discard;ds=sqrt(ds);
   float s0=(-b2-ds)/a2,s1=(-b2+ds)/a2;
   int K=int(vI.z+.5),k=int(vI.y+.5);float t=vI.x;
-  float N=float(uAdim),h=(s1-s0)/N;
+  float N=float(vN),h=(s1-s0)/N;
   float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   vec3 p=vL+vRd*(s0+h*j),dp=vRd*h;float ad=length(dp);
   vec3 C=vec3(0.);float T=1.;
   float isi=k==2?.62*exp(-t*3.6):k==1?1.35*exp(-t*3.4):K==1?1.30*exp(-t*2.5)+1.0*exp(-t*15.):K==3?1.22*exp(-t*5.2):(K==2?1.16:1.38)*exp(-t*3.7)+1.15*exp(-t*13.);
   float yog=(k==2?4.2:K==1?6.5:12.)*(1.-.62*t);
-  for(int i=0;i<uAdim;i++,p+=dp){
+  for(int i=0;i<vN;i++,p+=dp){
     float d=sekil(p);
     if(d>0.){
       float n=gN,m=gM,f=texture(uN,gQ*6.1+.7).g;d+=(f-.5)*.16;float o=clamp(d*2.7,0.,1.);
@@ -362,13 +364,18 @@ export function ozelTopEfektKur(S, { isik = null, sarsit = null, adim = 38 } = {
   ['aP', 'aV', 'aE', 'aB'].forEach((ad, i) => bas.setAttribute(ad, G.a[i])); bas.instanceCount = GULLE;
   const basMesh = new THREE.Mesh(bas, new THREE.ShaderMaterial({ ...KARISIM, side: THREE.DoubleSide, glslVersion: THREE.GLSL3, vertexShader: GULLE_VS, fragmentShader: GULLE_FS, uniforms: { uT: uTg, uN: { value: N3 }, ...kamU, ...renkU } }));
   basMesh.frustumCulled = false; basMesh.renderOrder = 9; G.m.add(basMesh);
-  const yaz4 = (h, n, i, x, y, z, w) => { const b = h.a[n], d = b.array; i *= 4; d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = w; b.needsUpdate = true; };
+  // Ekran kartına bütün havuz değil, yalnız yazılan aralık gider (kalabalıkta kare düşüren yük buydu)
+  const yaz4 = (h, n, i, x, y, z, w) => {
+    const b = h.a[n], d = b.array, s = b.updateRanges.at(-1); i *= 4;
+    d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = w;
+    if (s && s.start + s.count === i) s.count += 4; else b.addUpdateRange(i, 4);
+    b.needsUpdate = true;
+  };
   const yer = (h, t0, L) => { h.bit = Math.max(h.bit, t0 + L); h.m.visible = true; return h.i++ % h.adet; };
 
   // tur 0 patlama · 1 namlu alevi · 2 su sisi; aci yalnız namluda anlamlı, kameraya doğru cek kadar öne alınır
   function hacim(tur, tip, x, y, z, boy, en, yuk, L, { gec = 0, aci = 0, vx = 0, vy = 0, vz = 0, o = 1, cek = 5 } = {}) {
     const t0 = uT.value + gec, i = yer(H, t0, L);
-    yanan.push(t0 + L * .6);
     yaz4(H, 0, i, x + KAMERA_YON.x * cek, y + KAMERA_YON.y * cek, z + KAMERA_YON.z * cek, t0);
     yaz4(H, 1, i, vx, vy, vz, L); yaz4(H, 2, i, aci, tur, tip, R() * 7); yaz4(H, 3, i, boy, yuk, en, o);
   }
@@ -451,7 +458,6 @@ export function ozelTopEfektKur(S, { isik = null, sarsit = null, adim = 38 } = {
   const bekleyen = []; // [{an, f}] gecikmeli sarsıntı
   const sonra = (k, f) => bekleyen.push({ an: uT.value + k, f, b: benim });
   const sars = (g, s) => { if (benim) sarsit?.(g, s); };
-  const yanan = []; // çizilen hacimlerin bitiş anları (yük ölçüsü)
   const e = {
     // Salvonun hedefteki ana patlaması (ilk üç topun her salvosu): gemiyi saran ateş, ardından iki yan patlama
     salvoIsabet(tip, x, y, z, m = 1) {
@@ -626,19 +632,17 @@ export function ozelTopEfektKur(S, { isik = null, sarsit = null, adim = 38 } = {
       hedefler.forEach((h, i) => e.sarapnelHedef(x, y, z, h, i));
       isik?.(x, Y + 1, z, 3.8, .22); sars(.24, .22);
     },
-    // Sonraki efektin sahibi ve zemini; yogun: ekranda çok patlama var, başkalarının salvosu sade çizilsin
+    // Sonraki efektin sahibi ve zemini
     kim(b, k = false) { benim = b; kara = k; },
-    get yogun() { return yanan.length > 22; },
     guncelle(dt, dtGulle = dt) {
       uT.value += dt; uTg.value += dtGulle;
       if (uT.value > 900 && !H.m.visible && !P.m.visible && !G.m.visible) this.temizle(); // saat uzun oyunda büyümesin
       for (let i = bekleyen.length - 1; i >= 0; i--) if (uT.value >= bekleyen[i].an) { const q = bekleyen.splice(i, 1)[0]; benim = q.b; q.f(); }
-      for (let i = yanan.length - 1; i >= 0; i--) if (uT.value > yanan[i]) yanan.splice(i, 1);
       if (H.m.visible && uT.value > H.bit) H.m.visible = false;
       if (P.m.visible && uT.value > P.bit) P.m.visible = false;
       if (G.m.visible && uTg.value > G.bit) G.m.visible = false;
     },
-    temizle() { bekleyen.length = yanan.length = 0; uT.value = uTg.value = 0; for (const h of [H, P, G]) { h.a[0].array.fill(-999); h.a[0].needsUpdate = true; h.bit = 0; h.m.visible = false; } }
+    temizle() { bekleyen.length = 0; uT.value = uTg.value = 0; for (const h of [H, P, G]) { h.a[0].array.fill(-999); h.a[0].addUpdateRange(0, h.a[0].array.length); h.a[0].needsUpdate = true; h.bit = 0; h.m.visible = false; } }
   };
   return e;
 }

@@ -404,7 +404,7 @@ function ozelSalvoYaz(no, v) {
 }
 // Efsanevi top isabeti: her gülleye küçük, salvonun ilk isabetine büyük patlama. false = olağan patlama çizilsin.
 function ozelIsabet(o, p, hs, benim, kule) {
-  if (!o || (!benim && ofx.yogun)) return false;
+  if (!o) return false;
   const x = hs?.x ?? p.x, z = hs?.z ?? p.z, y = p.y, ilk = !o.vurdu;
   const harli = o.ozelTip === 'gazap' || (!o.ozelTip && o.harOran >= .30); // karışık topta Har, iz görünmeye başlayınca patlar
   if (!o.ozelTip && !harli) return false;
@@ -423,7 +423,6 @@ function ozelIsabet(o, p, hs, benim, kule) {
 }
 // Şarapnel: ilk çağrı havada patlatır, her çağrı bir gemiye parça saplar ve altına hasar izi bırakır. h yoksa tek hedef (yanda gemi yok).
 function ozelSarapnel(o, x, y, z, h, benim, kule) {
-  if (!benim && ofx.yogun) return false;
   ofx.kim(benim, !!kule);
   if (!o || !o.sek) ofx.sarapnel(x, y, z);
   if (h) ofx.sarapnelHedef(x, y, z, { x: h.x, y: 1.5, z: h.z, yon: h.h, boy: 24 * (h.gemiOlcek || 1), vx: Math.cos(h.h) * (h.v || 0), vz: -Math.sin(h.h) * (h.v || 0) }, o?.sek || 0);
@@ -5322,6 +5321,7 @@ function yerelSarapnelSicramaUygula(B, anaD, p) {
   for (let i = 0; i < dusmanlar.length; i++) {
     const d = dusmanlar[i];
     if (!d || d === anaD || d.s.hp <= 0 || d.dost) continue;
+    if (ag.bagli && !d.kervanMi) continue; // çevrimiçinde öbür gemilerin canı sunucudadır
     const dist = Math.hypot(d.s.x - cx, d.s.z - cz);
     if (dist <= SARAPNEL_YARICAP) adaylar.push({ d, dist });
   }
@@ -5336,7 +5336,8 @@ function yerelSarapnelSicramaUygula(B, anaD, p) {
       const rr = isabet(d.s, d.s.x, d.s.z, dmg, B.muhimmat, B.zirhDelme || 0, false, 'oyuncu');
       if (!rr) continue;
       const gercek = Math.max(1, Math.round(onceki - d.s.hp));
-      yerelNpcSaldiriUyar(d);
+      if (d.kervanMi) d.onKervanHasar?.();
+      else yerelNpcSaldiriUyar(d);
       d.can.ciz(d.s.hp / d.s.maxHp);
       fx.parla(d.mesh);
       ozelSarapnel(oz, cx, p.y, cz, d.s, true, !!d.kule);

@@ -183,6 +183,7 @@ export function gulleHavuzKur(S, ozel = null) {
       aticiId: '',
       hedefTip: '',
       hedefId: '',
+      yerelKervan: false,
       sapX: 0,
       sapZ: 0
     };
@@ -284,6 +285,7 @@ export function gulleHavuzKur(S, ozel = null) {
     B.aticiId = veri.aticiId || '';
     B.hedefTip = veri.hedefTip || '';
     B.hedefId = veri.hedefId || '';
+    B.yerelKervan = !!veri.yerelKervan; // kervan sunucuda yok: isabeti istemci işler, taşınmazsa gülle suya düşmüş sayılır
     B.sapX = veri.sapX || 0;
     B.sapZ = veri.sapZ || 0;
     return B;
