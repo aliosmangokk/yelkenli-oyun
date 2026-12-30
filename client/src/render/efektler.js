@@ -22,6 +22,8 @@ const tmp = new THREE.Vector3();
 
 // ---- Parçacık Atlası (512×256 · 4×2 kare, her biri 128×128) ----
 const T_YUMUSAK = 0;
+// Borda ateşinin olağan renkleri; efsanevi toplar kendi rengini verir (ozelTopEfekt.js → NAMLU_RENKLERI)
+const NAMLU_RENK = { parla: 0xfff5d6, cekirdek: 0xffffff, ates: 0xfff3b8, ates2: 0xe8420c, dil: 0xffcc62, dil2: 0xb82808, duman: 0x584434, duman2: 0x1a1512, kiv: 0xfff0a8, kiv2: 0xff681a };
 const T_ATES0 = 1;
 const T_ATES1 = 2;
 const T_ATES2 = 3;
@@ -711,29 +713,8 @@ export function efektlerKur(S) {
       }
       if (biyoModu) KURDELE_MAT.uniforms.uZaman.value = t;
       kurdeleGuncelle(s, t, dt, olcek, oyuncuMu);
-      // Kızıl Har Topu (%30+ Har Barı): geminin kıçından suya koyu yakut-kan damlaları & bordo iz süzülür!
-      if (s.hp > 0 && (s.harOran || 0) >= 0.30 && (fr % 3 === 0)) {
-        const harGuc = Math.min(1, ((s.harOran || 0) - 0.30) / 0.70);
-        const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
-        const kicUzak = 6.2 * boyC * olcek;
-        const kx = s.x - c * kicUzak + sx * (R() - .5) * 2.1 * olcek;
-        const kz = s.z - sn * kicUzak + sz * (R() - .5) * 2.1 * olcek;
-        puf2({
-          x: kx, y: h0 + .34, z: kz,
-          vx: -c * (.55 + R() * .65) + (R() - .5) * .6, vy: .06 + R() * .12, vz: -sn * (.55 + R() * .65) + (R() - .5) * .6,
-          tile: T_YUMUSAK, c: 0x9e0b1c, c2: 0x45040c,
-          s: (.55 + harGuc * .55) * olcek, s2: (1.55 + harGuc * 1.1) * olcek,
-          L: .95 + harGuc * .55, o: .52 + harGuc * .28, add: false, egri: 0
-        });
-        if (R() < .35 + harGuc * .45) {
-          puf2({
-            x: kx, y: h0 + 1.15 * olcek, z: kz,
-            vx: -c * .4 + (R() - .5) * .7, vy: -.85 - R() * .6, vz: -sn * .4 + (R() - .5) * .7,
-            tile: T_YUMUSAK, c: 0xd9182c, c2: 0x5c0610,
-            s: .28 * olcek, s2: .12 * olcek, L: .48 + R() * .2, g: 1.9, o: .88, add: false, egri: 0
-          });
-        }
-      }
+      // Kızıl Har Topu (%30+ Har Barı): geminin ardında kızıl iz (ozelTopEfekt.js → harIzi, main.js bağlar)
+      if (s.hp > 0 && (s.harOran || 0) >= .30) e.harIzi?.(s, dt, olcek, boyC);
       // Sinematik Pruva Köpüğü (Bow Spray — Zero-GC, 0 ekstra draw call): geminin burnu suyu yararken yanlara ince beyaz köpük & serpinti açar!
       if (s.hp > 0 && (s.v || 0) > 2.2) {
         const c = Math.cos(s.h), sn = -Math.sin(s.h), sx = Math.sin(s.h), sz = Math.cos(s.h);
@@ -800,20 +781,20 @@ export function efektlerKur(S) {
       if (R() < .6) puf2({ x: px, y: py + .3, z: pz, vx: (R() - .5) * 3, vy: 2.5 + R() * 3, vz: (R() - .5) * 3, c: 0xffd27a, s: .18 + R() * .12, L: .35, g: .5, add: true, egri: 0, ust: true, tx: gemiVx, tz: gemiVz });
       if (R() < .2) puf2({ x: px, y: py + .5, z: pz, vy: 1.2, tile: T_DUMAN, c: 0xcfcac2, s: .6, s2: 1.6, L: .6, o: .45 });
     },
-    namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, _barutlu = false, hafif = false) {
+    namlu(o, dx, dz, agir = false, gemiVx = 0, gemiVz = 0, olcek = 1, _barutlu = false, hafif = false, rk = NAMLU_RENK) {
       // Barutlu ve barutsuz tüm gemi atışları için +%8 boyut, +%15 beyaz ışık çekirdekli ve x1.25 sinematik süreli namlu flashı (ust:true)
       const m = (agir ? 1.32 : 1) * 1.36 * 1.08 * Math.max(.86, Math.min(1.32, olcek));
       const mvx = gemiVx * .48, mvz = gemiVz * .48;
       const hc = .84; // C yayılım dengesi
-      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0 * hc, vz: dz * 3.0 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xfff5d6, s: 1.85 * m * 1.15, s2: 5.1 * m * 1.15, L: .21, o: 1.0, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * .82, y: o.y + .24, z: o.z + dz * .82, vx: dx * 2.1 * hc, vz: dz * 2.1 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: 0xffffff, s: 1.25 * m * 1.15, s2: 2.95 * m * 1.15, L: .15, o: .92, add: true, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6 * hc, vz: dz * 5.6 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xfff3b8, c2: 0xe8420c, s: 1.85 * m, s2: 4.3 * m, L: .35, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2 * hc, vy: .45 * hc, vz: dz * 7.2 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: 0xffcc62, c2: 0xb82808, s: 1.55 * m, s2: 3.8 * m, L: .38, add: true, rot: R() * 6.28, egri: 0, ust: true });
-      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8 * hc, vy: 1.2 * hc, vz: mvz * .7 + dz * 3.8 * hc, tile: T_DUMAN, c: 0x584434, c2: 0x1a1512, s: 1.45 * m, s2: 5.4 * m, L: 1.18, o: .72, rot: R() * 6.28, vr: (R() - .5) * .65, egri: 0 });
+      puf2({ x: o.x + dx * .95, y: o.y + .22, z: o.z + dz * .95, vx: dx * 3.0 * hc, vz: dz * 3.0 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: rk.parla, s: 1.85 * m * 1.15, s2: 5.1 * m * 1.15, L: .21, o: 1.0, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * .82, y: o.y + .24, z: o.z + dz * .82, vx: dx * 2.1 * hc, vz: dz * 2.1 * hc, tx: gemiVx, tz: gemiVz, tile: T_YUMUSAK, c: rk.cekirdek, s: 1.25 * m * 1.15, s2: 2.95 * m * 1.15, L: .15, o: .92, add: true, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.15, y: o.y + .24, z: o.z + dz * 1.15, vx: dx * 5.6 * hc, vz: dz * 5.6 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: rk.ates, c2: rk.ates2, s: 1.85 * m, s2: 4.3 * m, L: .35, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      puf2({ x: o.x + dx * 1.45, y: o.y + .28, z: o.z + dz * 1.45, vx: dx * 7.2 * hc, vy: .45 * hc, vz: dz * 7.2 * hc, tx: gemiVx, tz: gemiVz, tile: T_ATES0 + ((R() * 3) | 0), c: rk.dil, c2: rk.dil2, s: 1.55 * m, s2: 3.8 * m, L: .38, add: true, rot: R() * 6.28, egri: 0, ust: true });
+      if (!hafif) puf2({ x: o.x + dx * 1.25, y: o.y + .34, z: o.z + dz * 1.25, vx: mvx * .7 + dx * 3.8 * hc, vy: 1.2 * hc, vz: mvz * .7 + dz * 3.8 * hc, tile: T_DUMAN, c: rk.duman, c2: rk.duman2, s: 1.45 * m, s2: 5.4 * m, L: 1.18, o: .72, rot: R() * 6.28, vr: (R() - .5) * .65, egri: 0 });
       const kivSay = hafif ? 4 : (agir ? 13 : 10);
       for (let i = 0; i < kivSay; i++) {
         const sp = (10.5 + R() * 12.5) * m * hc;
-        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xfff0a8 : 0xff681a, s: (.27 + R() * .14) * m, L: .58 + R() * .24, g: .88, add: true, egri: 0, ust: true });
+        puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? rk.kiv : rk.kiv2, s: (.27 + R() * .14) * m, L: .58 + R() * .24, g: .88, add: true, egri: 0, ust: true });
       }
     },
     patlama(p, t, b = 1.65, vx = 0, vz = 0, yuk = dalga(p.x, p.z, t) + 2.2) {

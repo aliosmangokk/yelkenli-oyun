@@ -4,6 +4,7 @@ import {
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, yankiSalvoUret, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
   dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
+import { SARAPNEL_YARICAP } from '../../../shared/atisMekanik.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
 import { HARITALAR, gecerliHaritaId } from '../../../shared/haritalar.js';
 import { kenarDogrula, kenarGiris } from '../../../shared/haritaDuzeni.js';
@@ -2262,7 +2263,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const bazSalvo = Math.max(4, Number(B.sarapnelSalvoHasar) || (B.hasar || 10));
     const cx = anaS?.x ?? B.px;
     const cz = anaS?.z ?? B.pz;
-    const YARICAP = 24;
+    const YARICAP = SARAPNEL_YARICAP;
     const adaylar: Array<{ tip: 'npc' | 'oyuncu'; id: string; d: number; obj: any }> = [];
 
     const yakinNpcIds = this.npcIzgara.yakinindakiler(cx, cz, YARICAP + 10, new Set<string>());

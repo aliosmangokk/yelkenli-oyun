@@ -426,6 +426,7 @@ declare module "*shared/skiller.js" {
 }
 
 declare module "*shared/atisMekanik.js" {
+  export const SARAPNEL_YARICAP: number;
   export const VARSAYILAN_ATIS_MODU: 'v1' | 'v2';
   export const MIN_TOP_DOLUM_SN: number;
   export const OPTIMUM_MENZIL_FARK: number;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { OZEL_TIP } from './ozelTopEfekt.js';
 
 // Zero-GC 512-Gülle Gerçek FIFO Nesne Havuzu + InstancedMesh Batching (50 gemili tam borda savaşında taşmasız, 0 GC!)
 export const GULLE_HAVUZ_BOY = 512;
@@ -56,7 +57,9 @@ function golgeLekeDoku() {
 
 const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
 
-export function gulleHavuzKur(S) {
+// ozel: efsanevi topların gülle çizimi (ozelTopEfekt.js); verilmezse hepsi olağan gülledir
+export function gulleHavuzKur(S, ozel = null) {
+  const ozelSil = B => { if (B.ozG >= 0) { ozel.gulleSil(B.ozG); B.ozG = -1; } };
   const geo = new THREE.SphereGeometry(.713, 12, 10); // V3 +%20 büyütülmüş net gülle (.594 → .713)
   const matlar = [
     new THREE.MeshStandardMaterial({ color: 0x151515, roughness: .4, metalness: .3 }),
@@ -157,6 +160,7 @@ export function gulleHavuzKur(S) {
       ozelTip: '',
       kiyametTetik: false,
       yankiAtis: false,
+      ozG: -1,
       sarapnelHedef: 0,
       sarapnelOran: 0,
       sarapnelTekOran: 0,
@@ -209,6 +213,7 @@ export function gulleHavuzKur(S) {
       const eski = slotlar[idx];
       if (eski.sid > 0) bekleyenIptal.push(eski.sid);
       eski.kaynak = null;
+      ozelSil(eski);
       aktifListe[minA] = aktifListe[--aktifSayi];
     }
     const B = slotlar[idx];
@@ -292,6 +297,7 @@ export function gulleHavuzKur(S) {
       const idx = aktifListe[a];
       const B = slotlar[idx];
       if (B.kaynak === kaynak) {
+        ozelSil(B);
         if (B.sid > 0) bekleyenIptal.push(B.sid);
         B.aktif = false;
         B.kaynak = null;
@@ -313,6 +319,7 @@ export function gulleHavuzKur(S) {
       const idx = aktifListe[a];
       const B = slotlar[idx];
       if (B.aticiId === id) {
+        ozelSil(B);
         if (B.sid > 0) bekleyenIptal.push(B.sid);
         B.aktif = false;
         B.kaynak = null;
@@ -355,6 +362,7 @@ export function gulleHavuzKur(S) {
         if (hs && hs.hp > 0) {
           B.px = hs.x + B.sapX;
           B.pz = hs.z + B.sapZ;
+          if (B.ozG >= 0) ozel.gulleHedef(B.ozG, B.px, B.py, B.pz);
         }
       }
 
@@ -362,12 +370,16 @@ export function gulleHavuzKur(S) {
         B.cikti = true;
         // İlk görünür kare çizilmeden HEMEN ÖNCE geminin anlık 3D GLB top lumbuzuna kilitle (eski suda zıplama/kayma sıfır!)
         if (cikisCb) cikisCb(B);
+        if (ozel && (B.yankiAtis || (B.ozelTip && B.muhTip === MUH_DEMIR))) {
+          B.ozG = ozel.gulle(OZEL_TIP[B.ozelTip] ?? 0, B.ox, B.oy, B.oz, B.px, B.py, B.pz, B.h, B.ft, { hayalet: B.yankiAtis, t: B.t });
+        }
         cikan.push(B);
       }
 
       if (B.t >= B.ft) {
         inen.push(B);
         B.aktif = false;
+        B.ozG = -1; // dumanı kendiliğinden söner
         B.hedefTip = '';
         B.hedefId = '';
         aktifListe[a] = aktifListe[--aktifSayi];
@@ -406,12 +418,12 @@ export function gulleHavuzKur(S) {
         _me[3] = 0; _me[7] = 0; _me[11] = 0;
         _me[12] = nx; _me[13] = ny; _me[14] = nz; _me[15] = 1;
         const tip = B.muhTip;
-        gruplar[tip].setMatrixAt(sayac[tip]++, _m4);
+        if (B.ozG < 0) gruplar[tip].setMatrixAt(sayac[tip]++, _m4);
         if (tip === MUH_GUNES) { // hale: aynı merkez, 2.1× boyut
           for (let e = 0; e < 11; e++) if (e !== 3 && e !== 7) _me[e] *= 2.3;
           hale.setMatrixAt(haleSay++, _m4);
         }
-        if (B.izVar && izCb && tip !== MUH_DEMIR) { // demir gülle iz bırakmaz
+        if (B.izVar && izCb && tip !== MUH_DEMIR && B.ozG < 0) { // demir gülle iz bırakmaz
           const adimMes = 1.15;
           B.izBirik += Math.hypot(nx - ax, ny - ay, nz - az);
           if (B.izBirik >= adimMes) {
@@ -454,6 +466,7 @@ export function gulleHavuzKur(S) {
     for (let a = aktifSayi - 1; a >= 0; a--) {
       const idx = aktifListe[a];
       const B = slotlar[idx];
+      ozelSil(B);
       B.aktif = false;
       B.kaynak = null;
       B.aticiId = '';

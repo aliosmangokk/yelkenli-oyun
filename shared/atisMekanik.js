@@ -98,6 +98,9 @@ export const OZEL_TOP_DEMIRCI_MALIYET = {
   4: { inci: 950, ruhKristal: 160 }  // 4 → 5
 };
 
+// Şarapnel parçasının sıçradığı yarıçap (m, gemi merkezinden gemi merkezine). Sunucu ve istemci buradan okur.
+export const SARAPNEL_YARICAP = 60;
+
 export const OZEL_TOPLAR = [
   {
     id: 'kiyamet',
@@ -176,11 +179,11 @@ export const OZEL_TOPLAR = [
     pasifEtiket: 'Yakın Filoya Saçılan Çelik Şarapnel',
     efsaneHikaye: 'Geniş çan ağızlı ağır donanma karonadı. İsabet anında dağılan dövme çelik parçaları yan yana seyreden düşman gemilerini tek hamlede biçer; teke tek düellolarda gövdede derin sekme yarıkları açar.',
     pasifTablo: [
-      { sv: 1, yaricapM: 24, hedefSayi: 1, sicramaYuzde: 18, tekHedefYuzde: 5  },
-      { sv: 2, yaricapM: 24, hedefSayi: 1, sicramaYuzde: 22, tekHedefYuzde: 7  },
-      { sv: 3, yaricapM: 24, hedefSayi: 2, sicramaYuzde: 26, tekHedefYuzde: 9  },
-      { sv: 4, yaricapM: 24, hedefSayi: 2, sicramaYuzde: 30, tekHedefYuzde: 11 },
-      { sv: 5, yaricapM: 24, hedefSayi: 3, sicramaYuzde: 35, tekHedefYuzde: 13 }
+      { sv: 1, yaricapM: SARAPNEL_YARICAP, hedefSayi: 1, sicramaYuzde: 18, tekHedefYuzde: 5  },
+      { sv: 2, yaricapM: SARAPNEL_YARICAP, hedefSayi: 1, sicramaYuzde: 22, tekHedefYuzde: 7  },
+      { sv: 3, yaricapM: SARAPNEL_YARICAP, hedefSayi: 2, sicramaYuzde: 26, tekHedefYuzde: 9  },
+      { sv: 4, yaricapM: SARAPNEL_YARICAP, hedefSayi: 2, sicramaYuzde: 30, tekHedefYuzde: 11 },
+      { sv: 5, yaricapM: SARAPNEL_YARICAP, hedefSayi: 3, sicramaYuzde: 35, tekHedefYuzde: 13 }
     ]
   }
 ];
