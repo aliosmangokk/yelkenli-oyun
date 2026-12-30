@@ -21,12 +21,12 @@ import './filoSayfa.css';
 import { filoKarsilamaAc, kasayaGiren } from './filoKarsilama.js';
 import { defterYaz } from '../../shared/filoDefter.js';
 import {
-  BAGIS_ALTIN, BAGIS_INCI, BINALAR, BINA_MAX_SEVIYE, FILO_ADA_AD, PAZAR_KESINTI, TERSANE_SEVIYELERI,
+  BAGIS_ALTIN, BAGIS_INCI, BINALAR, BINA_MAX_SEVIYE, PAZAR_KESINTI, TERSANE_SEVIYELERI,
   adaAcigi, adaAcikMi, adaBinaEngeli, adaDostMu, adaKuleBedeli, adaKuleEngeli, filoAdaAdi, filoBinaSeviyesi, insaSureMetni, kesintiKilidi, kesintiOrani, kesintiPayOrani, kesintiTavani, vergiKazancOzet, vergiMetni
 } from '../../shared/filoAda.js';
 import {
-  AYLIK_ODUL, EMEK_GUN_TAVAN, FILO_SEVIYE_ODUL, aylikAl, filoEmekBugun, filoSeviyeBilgi, filoYoneticiTavan, armaCelenk, gulleAl, gullePayi,
-  keresteEmek, keresteSaatlik, oncekiGun, uyeEmekBugun, uyeEmekDun, filoEmekDun
+  AYLIK_ODUL, EMEK_GUN_TAVAN, FILO_SEVIYE_ODUL, aylikAl, filoEmekBugun, filoOyuncu, filoSeviyeBilgi, filoYoneticiTavan, armaCelenk, gulleAl, gulleUretim, GULLE_UYE_EK, GULLE_OYUNCU_EK,
+  keresteEmek, keresteSaatlik, oncekiGun, uyeEmekBugun
 } from '../../shared/filoEmek.js';
 import { FILO_ADALAR, FILO_ADA_HARITALAR, filoAdasiVar } from '../../shared/filoAdaYer.js';
 import { binaKatmanlari, filoResmi } from './filoBina.js';
@@ -78,6 +78,7 @@ export function filoPanelKur({
   let sadeceBosYer = false;
   let duyuruDuzenle = false;
   let adaSecim = 'kamp'; // bina adı ya da kule sırası
+  let adaGorunum = 'bina'; // kendi adanda: 'bina' (dört bina) ya da 'kule' (harita)
   let adaHarita = ''; // Adalar sayfasında bakılan deniz; boşsa bulunulan deniz
   const adaHaritaAl = () => adaHarita || (filoAdasiVar(aktifHaritaAl()) ? aktifHaritaAl() : FILO_ADA_HARITALAR[0]);
   let duyuruTaslak = '';
@@ -964,14 +965,16 @@ export function filoPanelKur({
 
   // ---- Adalar: Filo Adası (kuleleri yöneticiler geliştirir) ve kale adaları ----
   const deger = (ad, simdi, sonra) => `<div class="fp-ada-deger"><span>${ad}</span><b>${typeof simdi === 'number' ? sayi(simdi) : simdi}${sonra === undefined || sonra === null ? '' : ` <i>→ ${typeof sonra === 'number' ? sayi(sonra) : sonra}</i>`}</b></div>`;
-  // Kule ve bina kartının ortak alt bölümü: süren inşaat ya da bedel kutuları + düğme
-  function insaatAlt({ kalan, bedel, engel, dugme, veri }) {
+  // Kule ve bina kartının ortak alt bölümü: süren inşaat ya da bedel kutuları + düğme (düğme yalnız Başkan ve Yöneticilere)
+  function insaatAlt({ kalan, bedel, hedef, engel, saldiri, dugme, veri }) {
     if (!bedel) return '';
-    if (kalan > 0) return `<div class="fp-bar-sar"><div class="fp-bar"><div style="width:${Math.round((1 - kalan / bedel.sn) * 100)}%"></div></div><b>${insaSureMetni(kalan)}</b></div>`;
-    return `<div class="fp-ada-bedel">
-        <span>${paraMetinHTML(bedel.altin, 'altin', { boyut: 14 })}</span>${bedel.inci ? `<span>${paraMetinHTML(bedel.inci, 'inci', { boyut: 14 })}</span>` : ''}${bedel.kereste ? `<span>${kereste(bedel.kereste, 14)}</span>` : ''}<span>${insaSureMetni(bedel.sn)}</span>
-        <button type="button" class="fd ana" data-fp="${veri[0]}" data-v="${veri[1]}"${engel ? ' disabled' : ''}>${dugme}</button>
-      </div>${engel ? `<p class="fp-bos fp-ada-engel">${engel}</p>` : ''}`;
+    if (kalan > 0) return `<div class="fp-insaat"><p><b>${hedef}. Seviye kuruluyor</b><span>${insaSureMetni(kalan)}</span></p><div class="fp-bar"><div style="width:${Math.round((1 - kalan / bedel.sn) * 100)}%"></div></div></div>`;
+    const para = [['altin', 'Altın', altinIkonHTML(16), filo.hazineAltin], ['inci', 'İnci', inciIkonHTML(16), filo.hazineInci], ['kereste', 'Kereste', keresteIkonHTML(16), filo.kereste]].filter(([tur]) => bedel[tur]).map(([tur, ad, ikon, kasada]) => {
+      const eksik = bedel[tur] - (kasada || 0);
+      return `<span${eksik > 0 ? ' class="yok"' : ''}>${ikon}<b>${sayi(bedel[tur])}</b><small>${eksik > 0 ? `${sayi(eksik)} eksik` : ad}</small></span>`;
+    }).join('');
+    return `<div class="fp-ada-bedel">${para}<span><em aria-hidden="true">◷</em><b>${insaSureMetni(bedel.sn)}</b><small>İnşaat</small></span></div>
+      ${yoneticiMiAl() ? `<button type="button" class="fd ana fp-gelistir" data-fp="${veri[0]}" data-v="${veri[1]}"${engel ? ` disabled title="${engel}"` : ''}>${saldiri ? 'Ada Saldırı Altında' : dugme}</button>` : ''}`;
   }
   function kuleKart(d, benim) {
     const k = d.kuleler[adaSecim], kalan = k.bitis ? Math.max(1, (k.bitis - Date.now()) / 1000) : 0;
@@ -984,49 +987,81 @@ export function filoPanelKur({
         ${gorsel(k.seviye, k.yikik)}${bedel ? `<span class="fp-ada-ok">➜</span>${gorsel(bedel.hedef, false)}` : ''}
         <div class="fp-ada-metin">${satir('Darbe Puanı', 'maxHp')}${satir('Hasar', 'bazHasar')}${satir('Zırh', 'zirh')}</div>
       </div>
-      ${insaatAlt({ kalan, bedel, engel: benim && !kalan ? adaKuleEngeli(d, filo, benNo, adaSecim, Date.now()) : '', dugme: k.yikik ? 'Yeniden Kur' : 'Geliştir', veri: ['ada_gelistir', adaSecim] })}
+      ${insaatAlt({ kalan, bedel, hedef: bedel?.hedef, saldiri: ada.saldirida(adaHaritaAl()), engel: benim && !kalan ? adaKuleEngeli(d, filo, benNo, adaSecim, Date.now()) : '', dugme: k.yikik ? 'Yeniden Kur' : `${bedel?.hedef}. Seviyeye Geliştir`, veri: ['ada_gelistir', adaSecim] })}
+      ${benim && !yoneticiMiAl() ? '<p class="fp-bos">Kuleleri Filo Başkanı ve Yöneticiler geliştirir.</p>' : ''}
     </div>`;
   }
-  function binaKart(d, benim) {
-    const ad = adaSecim, b = d.binalar[ad], sv = b.seviye, kalan = b.bitis ? Math.max(1, (b.bitis - Date.now()) / 1000) : 0;
-    const bedel = benim ? BINALAR[ad].bedel[sv + 1] : null, s2 = bedel ? sv + 1 : 0, gun = gunAl(), uye = filo?.uyeler.find(u => u.no === benNo);
-    let satirlar = '', ek = '';
+  // Bir binanın ne işe yaradığı, değerleri (şimdi → sonraki seviye) ve o binada yapılacak iş
+  function binaBilgi(ad, d, benim) {
+    const sv = d.binalar[ad].seviye, s2 = benim && BINALAR[ad].bedel[sv + 1] ? sv + 1 : 0, gun = gunAl();
     if (ad === 'kamp') {
-      const emek = benim ? keresteEmek(filo, gun) : 0;
-      satirlar = deger('Saatte Kereste', keresteSaatlik(sv, emek), s2 ? keresteSaatlik(s2, emek) : null) + (benim ? deger('Kasada', filo.kereste) + deger('Filonun Emeği', emek) : '');
-      ek = '<p class="fp-bos">Üyelerin Emeği arttıkça kamp daha çok üretir.</p>';
-    } else if (ad === 'tersane') {
-      const t = TERSANE_SEVIYELERI[sv - 1], y = s2 ? TERSANE_SEVIYELERI[s2 - 1] : {};
-      satirlar = deger('Savunma Gemisi', t.hazir, y.hazir) + deger('Aynı Anda Denizde', t.ayni, y.ayni) + deger('Çıkış Aralığı', `${t.cikis} sn`, y.cikis && `${y.cikis} sn`) + deger('Darbe Puanı', t.maxHp, y.maxHp) + deger('Hasar', t.bazHasar, y.bazHasar) + deger('Zırh', t.zirh, y.zirh);
-      ek = d.sahip ? `<p class="fp-bos">Tersanede ${d.gemiStok} / ${t.hazir} gemi hazır. Ada vurulunca tek tek denize çıkarlar.</p>` : '';
-    } else if (ad === 'dokumhane') {
-      const femek = benim ? filoEmekDun(filo, gun) : 0, kendi = benim ? uyeEmekDun(uye, gun) : 0, pay = gullePayi(sv, kendi, femek), alindi = uye?.gulleGun === gun;
-      satirlar = deger('Günlük En Çok Gülle', gullePayi(sv, 100, femek), s2 ? gullePayi(s2, 100, femek) : null) + (benim ? deger('Dünkü Emeğin', `${kendi} / ${EMEK_GUN_TAVAN}`) : '');
-      ek = benim ? `<div class="fp-gulle"><img src="${demirGulleImg}" alt=""><span><small>Bugünkü payın</small><b>${sayi(pay)} Demir Gülle</b></span><button type="button" class="fd ana" data-fp="gulle_al"${pay && !alindi ? '' : ' disabled'}>${alindi ? 'Alındı' : 'Payını Al'}</button></div>` : '';
-    } else {
-      const reisMi = benim && filo.reis === benNo, kilit = kesintiKilidi(d, Date.now()) / 1000, tavan = kesintiTavani(d);
-      const oran = kesintiOrani(d), aday = String(onay || '').startsWith('kesinti_') ? +onay.slice(8) : null, isaretli = o => o > 0 ? `+${o}` : o < 0 ? `−${-o}` : '0';
-      satirlar = deger('Market Fiyatı', oran ? `%${Math.abs(oran)} ${oran > 0 ? 'pahalı' : 'ucuz'}` : 'Normal') + deger('Filonun Haracı', `%${kesintiPayOrani(d)}`) + deger('Fiyat Aralığı', `±%${tavan}`, s2 ? `±%${PAZAR_KESINTI[s2]}` : null);
-      const bilgi = aday !== null ? `Fiyatlar ${aday ? `%${Math.abs(aday)} ${aday > 0 ? 'pahalı' : 'ucuz'}` : 'normal'}, Filonun Haracı %${aday + tavan} olur. Onaylamak için tekrar bas.`
-        : kilit > 0 ? `${insaSureMetni(kilit)} sonra değiştirilebilir.` : reisMi ? 'Ucuzlatırsan alıcı çoğalır, haraç azalır. Değişince 12 saat kilitlenir.' : 'Fiyatı Başkan belirler.';
-      ek = benim ? `<div class="fp-vergi-satir fp-kesinti">${[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(o => `<button type="button" class="fp-vergi-btn${(aday ?? oran) === o ? ' aktif' : ''}" data-fp="kesinti" data-v="${o}"${reisMi && !kilit && Math.abs(o) <= tavan && o !== d.kesinti.oran ? '' : ' disabled'}>${isaretli(o)}</button>`).join('')}</div>
-        <p class="fp-bos">${bilgi}</p>` : '<p class="fp-bos">Bu denizin marketinden alınan her malda Filonun Haracı adanın sahibine gider.</p>';
+      const emek = benim ? keresteEmek(filo, gun) : 0, saatlik = n => keresteSaatlik(n, emek);
+      return {
+        ne: 'Üyelerin Emeği arttıkça daha çok üretir',
+        satirlar: deger('Saatte Kereste', saatlik(sv), s2 ? saatlik(s2) : null) + deger('Günde Kereste', saatlik(sv) * 24, s2 ? saatlik(s2) * 24 : null) + (benim ? deger('Filonun Emeği', emek) : '')
+      };
     }
-    const resim = n => `<img src="${filoResmi(adaHaritaAl(), `ikon_${ad}${n}`)}" alt="">`;
+    if (ad === 'tersane') {
+      const t = TERSANE_SEVIYELERI[sv - 1], y = s2 ? TERSANE_SEVIYELERI[s2 - 1] : {}, fark = alan => y[alan] === t[alan] ? null : y[alan];
+      return {
+        ne: d.sahip ? `Adayı korur. Şu an ${d.gemiStok} / ${t.hazir} gemi hazır.` : 'Ada vurulunca savunma gemisi çıkarır',
+        satirlar: deger('Hazır Gemi', t.hazir, fark('hazir')) + deger('Aynı Anda Denizde', t.ayni, fark('ayni')) + deger('Çıkış Aralığı', `${t.cikis} sn`, y.cikis && `${y.cikis} sn`) + deger('Darbe Puanı', t.maxHp, y.maxHp) + deger('Hasar', t.bazHasar, y.bazHasar) + deger('Zırh', t.zirh, y.zirh)
+      };
+    }
+    if (ad === 'dokumhane') {
+      const uye = benim ? filo.uyeler.length : 0, oyuncu = benim ? filoOyuncu(filo, gun) : 0, uret = n => gulleUretim(n, uye, oyuncu), alindi = gulleAlindi();
+      const pay = `<div class="fp-gulle"><img src="${demirGulleImg}" alt=""><span><small>Bugünkü payın</small><b>${sayi(alindi && profil.veri.filoGulle?.gun === gun ? profil.veri.filoGulle.adet : uret(filoBinaSeviyesi(ada.hepsi(), filo?.id, ad)))} Demir Gülle</b></span>${alindi ? '<em>✓ Alındı</em>' : ''}</div>`;
+      return {
+        ne: 'Payın oyuna girince cephanene eklenir',
+        satirlar: deger('Günlük Her Oyuncu İçin Üretilen Gülle', uret(sv), s2 ? uret(s2) : null) + (benim ? deger('Üye Sayısı', `${uye} <i>+%${uye * GULLE_UYE_EK}</i>`) + deger('Günlük Oyuncu', `${oyuncu} <i>+%${oyuncu * GULLE_OYUNCU_EK}</i>`) : ''),
+        ek: benim ? pay : ''
+      };
+    }
+    const reisMi = benim && filo.reis === benNo, kilit = kesintiKilidi(d, Date.now()) / 1000, tavan = kesintiTavani(d), oran = kesintiOrani(d);
+    const fiyat = o => o ? `%${Math.abs(o)} ${o > 0 ? 'pahalı' : 'ucuz'}` : 'Normal', isaretli = o => o > 0 ? `+${o}` : o < 0 ? `−${-o}` : '0';
+    const secim = String(onay || '').startsWith('kesinti_') && reisMi && !(kilit > 0), aday = secim && onay !== 'kesinti_sec' ? +onay.slice(8) : null;
+    return {
+      ne: 'Bu denizin marketinden filoya haraç getirir',
+      satirlar: deger('Fiyat Aralığı', `±%${tavan}`, s2 ? `±%${PAZAR_KESINTI[s2]}` : null) + deger('En Çok Haraç', `%${tavan * 2}`, s2 ? `%${PAZAR_KESINTI[s2] * 2}` : null) + deger('Filonun Haracı', `%${kesintiPayOrani(d)}`),
+      ek: !benim ? '<p class="fp-bos">Bu denizin marketinden alınan her malda Filonun Haracı adanın sahibine gider.</p>'
+        : secim ? `<div class="fp-vergi-satir fp-kesinti">${Array.from({ length: tavan * 2 + 1 }, (_, i) => i - tavan).map(o => `<button type="button" class="fp-vergi-btn${(aday ?? oran) === o ? ' aktif' : ''}" data-fp="kesinti" data-v="${o}"${o === d.kesinti.oran ? ' disabled' : ''}>${isaretli(o)}</button>`).join('')}</div>
+          <p class="fp-bos">${aday === null ? 'Ucuzlatırsan alıcı çoğalır, haraç azalır.' : `Fiyatlar ${fiyat(aday).toLocaleLowerCase('tr-TR')}, haraç %${aday + tavan} olur. 12 saat değişmez. Onaylamak için tekrar bas.`}</p>`
+          : `<div class="fp-gulle"><span><small>Market fiyatı</small><b>${fiyat(oran)}</b></span>${kilit > 0 ? `<small>${insaSureMetni(kilit)} sonra değişir</small>` : reisMi ? '<button type="button" class="fd" data-fp="kesinti_sec">Ayarla</button>' : '<small>Başkan belirler</small>'}</div>`
+    };
+  }
+  const binaResmi = (ad, sv) => `<img src="${filoResmi(adaHaritaAl(), `ikon_${ad}${sv}`)}" alt="">`;
+  // Başkasının adasında haritadan seçilen bina
+  function binaKart(d) {
+    const { ne, satirlar, ek = '' } = binaBilgi(adaSecim, d, false), sv = d.binalar[adaSecim].seviye;
     return `<div class="fp-yan-kutu">
-      <div class="fp-bolum-bas"><b>${BINALAR[ad].ad}</b><span>Seviye ${sv} / ${BINA_MAX_SEVIYE}</span></div>
-      <div class="fp-bina-resim">${resim(sv)}${s2 ? `<span class="fp-ada-ok">➜</span>${resim(s2)}` : ''}</div>
-      <div class="fp-bina-deger">${satirlar}</div>${ek}
-      ${insaatAlt({ kalan, bedel, engel: benim && !kalan ? adaBinaEngeli(d, filo, benNo, ad, Date.now()) : '', dugme: 'Geliştir', veri: ['bina_gelistir', ad] })}
+      <div class="fp-bolum-bas"><b>${BINALAR[adaSecim].ad}</b><span>Seviye ${sv} / ${BINA_MAX_SEVIYE}</span></div>
+      <div class="fp-bina-resim">${binaResmi(adaSecim, sv)}</div>
+      <div class="fp-bina-deger">${satirlar}</div>${ek || `<p class="fp-bos">${ne}</p>`}
     </div>`;
+  }
+  // Filonun kendi adası: dört bina yan yana, bedeli ve düğmesiyle
+  function binalarHTML(d) {
+    const saldiri = ada.saldirida(adaHaritaAl());
+    return `<div class="fp-binalar">${Object.keys(BINALAR).map(ad => {
+      const b = d.binalar[ad], hedef = b.seviye + 1, bedel = BINALAR[ad].bedel[hedef], kalan = b.bitis ? Math.max(1, (b.bitis - Date.now()) / 1000) : 0, { ne, satirlar, ek = '' } = binaBilgi(ad, d, true);
+      return `<section class="fp-bk">
+        <div class="fp-bk-resim">${binaResmi(ad, b.seviye)}${bedel ? `<span>${binaResmi(ad, hedef)}<small>${hedef}. Seviye</small></span>` : ''}</div>
+        <h4>${BINALAR[ad].ad}<span class="fp-pip" role="img" aria-label="Seviye ${b.seviye} / ${BINA_MAX_SEVIYE}">${Array.from({ length: BINA_MAX_SEVIYE }, (_, i) => `<i${i < b.seviye ? ' class="dolu"' : kalan && i === b.seviye ? ' class="insa"' : ''}></i>`).join('')}</span></h4>
+        <p>${ne}</p>
+        <div>${satirlar}</div>${ek}
+        <div class="fp-bk-alt">${bedel ? insaatAlt({ kalan, bedel, hedef, saldiri, engel: kalan ? '' : adaBinaEngeli(d, filo, benNo, ad, Date.now()), dugme: `${hedef}. Seviyeye Geliştir`, veri: ['bina_gelistir', ad] }) : '<p class="fp-bk-son">Son seviyede</p>'}</div>
+      </section>`;
+    }).join('')}</div>${yoneticiMiAl() ? '' : '<p class="fp-bos fp-bk-not">Binaları Filo Başkanı ve Yöneticiler geliştirir.</p>'}`;
   }
   const haritaZemini = h => { const g = HARITALAR[h].adaGorsel[FILO_ADALAR[h].sira]; return `aspect-ratio:${g.en}/${g.boy};background-image:url(${filoResmi(h, 'panel')})`; };
   function adaCiz() {
     const v = profil.veri, ah = adaHaritaAl(), d = ada.al(ah), benim = !!filo && adaDostMu(d, filo.id), saldiri = ada.saldirida(ah), f = d.fetih, simdi = Date.now();
     const kaleler = filoAdalariTemizle(v.filoAdalari), haritaId = aktifHaritaAl(), filoNo = filo?.id || `yerel_${v.ad || 'kaptan'}`;
     const harac = filoHaracPayiHesapla({ filoId: filoNo, filoAdalari: kaleler, ihaleHaracHavuzu: Math.max(0, Number(v.ihaleVeri?.filoHaracHavuz) || 0) });
+    const bizimMi = h => !!filo && adaDostMu(ada.al(h), filo.id), insaatSay = h => bizimMi(h) ? [...ada.al(h).kuleler, ...Object.values(ada.al(h).binalar)].filter(x => x.bitis).length : 0;
+    const denizler = [...FILO_ADA_HARITALAR.filter(bizimMi), ...FILO_ADA_HARITALAR.filter(h => !bizimMi(h))], binaMi = benim && adaGorunum === 'bina'; // kendi adaların başta
     const suren = [...d.kuleler, ...Object.values(d.binalar)].map(x => x.bitis && insaSureMetni((x.bitis - simdi) / 1000));
-    const imza = JSON.stringify(['ada', ah, FILO_ADA_HARITALAR.map(h => ada.al(h).sahip), suren, insaSureMetni(kesintiKilidi(d, simdi) / 1000), d.sahip, d.kuleler, d.binalar, d.kesinti, d.gemiStok, f?.filo, Math.floor(f?.yuzde || 0), saldiri, filo, benNo, onay, adaSecim, kaleler, haritaId, harac.toplamAltin]);
+    const imza = JSON.stringify(['ada', ah, denizler.map(h => [h, ada.al(h).sahip, insaatSay(h)]), suren, insaSureMetni(kesintiKilidi(d, simdi) / 1000), d.sahip, d.kuleler, d.binalar, d.kesinti, d.gemiStok, f?.filo, Math.floor(f?.yuzde || 0), saldiri, filo, benNo, onay, adaSecim, adaGorunum, gulleAlindi(), kaleler, haritaId, harac.toplamAltin]);
     if (imza === sonImza) return;
     sonImza = imza;
     const kaydir = kaydirAl();
@@ -1039,27 +1074,29 @@ export function filoPanelKur({
     const durum = adaAcikMi(d) ? (f?.filo ? `[${esc(f.filo.kisaltma)}] ele geçiriyor · %${Math.floor(f.yuzde)}` : 'Kuleler yıkık, ada açık') : saldiri ? 'Saldırı altında' : '';
 
     pencere.innerHTML = `${filoUstBaslik()}
-      <div class="fp-ada-liste">${FILO_ADA_HARITALAR.map(h => {
-        const s = ada.al(h).sahip;
-        return `<button type="button" class="fp-ada-deniz${h === ah ? ' aktif' : ''}" data-fp="ada_deniz" data-v="${h}" style="background-image:url(${filoResmi(h, 'kucuk')})"><b>${esc(HARITA_AD[h] || h)}</b><small${s ? ` style="color:${esc(s.renk)}"` : ''}>${s ? esc(s.kisaltma) : 'Korsanlar'}</small></button>`;
+      <div class="fp-ada-liste">${denizler.map(h => {
+        const s = ada.al(h).sahip, n = insaatSay(h);
+        return `<button type="button" class="fp-ada-deniz${h === ah ? ' aktif' : ''}" data-fp="ada_deniz" data-v="${h}" style="background-image:url(${filoResmi(h, 'kucuk')})"><b>${esc(HARITA_AD[h] || h)}</b>${bizimMi(h) ? `<small class="bizim${n ? ' insaat' : ''}">${n ? `${n} inşaat sürüyor` : 'Bizim'}</small>` : `<small${s ? ` style="color:${esc(s.renk)}"` : ''}>${s ? esc(s.kisaltma) : 'Korsanlar'}</small>`}</button>`;
       }).join('')}</div>
       <div class="fp-ada-bas">
-        <h3>${FILO_ADA_AD}</h3>
-        <span>Sahibi <b${d.sahip ? ` style="color:${esc(d.sahip.renk)}"` : ''}>${d.sahip ? esc(d.sahip.ad) : 'Korsanlar'}</b></span>
+        <h3>${esc(HARITA_AD[ah] || ah)}</h3>
+        ${benim ? `<span class="fp-ada-sec">${[['bina', 'Binalar'], ['kule', 'Kuleler']].map(([g, ad]) => `<button type="button" class="fd${adaGorunum === g ? ' aktif' : ''}" data-fp="ada_gorunum" data-v="${g}">${ad}</button>`).join('')}</span>`
+          : `<span>Sahibi <b${d.sahip ? ` style="color:${esc(d.sahip.renk)}"` : ''}>${d.sahip ? esc(d.sahip.ad) : 'Korsanlar'}</b></span>`}
         ${durum ? `<em>${durum}</em>` : ''}
-        ${haritaId === ah ? '<button type="button" class="fd" data-fp="ada_git">Rota Çiz</button>' : `<span class="sag">${esc(HARITA_AD[ah] || ah)}</span>`}
+        <span class="fp-ada-kasa">${benim ? `<small>Filo Kasası</small>${[[altinIkonHTML(16), filo.hazineAltin], [inciIkonHTML(16), filo.hazineInci], [keresteIkonHTML(16), filo.kereste]].map(([ikon, n]) => `<span>${ikon}<b>${sayi(n)}</b></span>`).join('')}` : ''}</span>
+        ${haritaId === ah ? '<button type="button" class="fd" data-fp="ada_git">Rota Çiz</button>' : ''}
       </div>
-      <div class="fp-iki-sutun">
+      ${binaMi ? binalarHTML(d) : `<div class="fp-iki-sutun">
         <div class="fp-ada-harita" style="background:${FILO_ADALAR[ah].deniz}"><div style="${haritaZemini(ah)}">${yamalar}${binalar}${kuleler}</div></div>
         <aside class="fp-sutun-yan">
-          ${typeof adaSecim === 'number' ? kuleKart(d, benim) : binaKart(d, benim)}
+          ${typeof adaSecim === 'number' ? kuleKart(d, benim) : benim ? '<div class="fp-yan-kutu"><p class="fp-bos">Haritadan bir kule seç.</p></div>' : binaKart(d)}
           ${benim ? '' : `<div class="fp-yan-kutu">
             <div class="fp-bolum-bas"><b>Ada Nasıl Alınır?</b></div>
             <ol class="fp-adimlar"><li>Sekiz kuleyi yık</li><li>Filonla iç limana gir</li><li>Doluluğu %100 yap</li></ol>
             <p class="fp-bos">İçeride en kalabalık filo doldurur.</p>
           </div>`}
         </aside>
-      </div>
+      </div>`}
       <div class="fp-bolum-bas fp-ara">
         <span class="bilgi-sar">
           <b>Kale Adaları</b>
@@ -1128,24 +1165,33 @@ export function filoPanelKur({
     ciz();
   }
 
+  // ---- Dökümhane payı: oyuncu oyundayken günde bir kez kendiliğinden cephanesine girer ----
+  let gulleIstenen = ''; // sunucudan bu bağlantıda istenen gün
+  const gulleAlindi = () => { const gun = gunAl(); return profil.veri.filoGulle?.gun === gun || filo?.uyeler.find(u => u.no === benNo)?.gulleGun === gun; }; // profildeki kayıt: aynı gün filo değiştiren ikinci kez almaz
+  const gulleHakki = () => !filo || gulleAlindi() || (agAl()?.bagli && !sunucuFiloGeldi) ? 0 : gulleUretim(filoBinaSeviyesi(ada.hepsi(), filo.id, 'dokumhane'), filo.uyeler.length, filoOyuncu(filo, gunAl()));
   function gulleEkle(adet) {
+    if (!adet) return;
     profil.veri.cephane.demir = (profil.veri.cephane.demir || 0) + adet;
+    profil.veri.filoGulle = { gun: gunAl(), adet };
     profil.kaydet();
     ekonomiGuncelle?.();
-    ses?.satinAl?.();
-    bildir?.(`Dökümhaneden ${sayi(adet)} Demir Gülle aldın.`, '#72ffb8');
+    if (!document.getElementById('filo-karsilama')) bildir?.(`Dökümhaneden günlük payın geldi: ${sayi(adet)} Demir Gülle.`, '#72ffb8');
     sonImza = '';
     ciz();
   }
-
   function payGulleAl() {
-    const ag = agAl();
-    if (ag?.bagli) { ag.filoGulleAlYolla(); return; }
-    const r = gulleAl(filo, benNo, filoBinaSeviyesi(ada.hepsi(), filo.id, 'dokumhane'), gunAl());
-    if (r.hata) { hataGoster(r.hata); return; }
+    const ag = agAl(), gun = gunAl();
+    if (ag?.bagli) {
+      if (gulleIstenen !== gun) { gulleIstenen = gun; ag.filoGulleAlYolla(); }
+      return;
+    }
+    const r = gulleAl(filo, benNo, filoBinaSeviyesi(ada.hepsi(), filo.id, 'dokumhane'), gun);
+    if (r.hata) return;
     yerelFiloKaydet();
     gulleEkle(r.adet);
   }
+  // Açılıştaki karşılama payı kendisi verir; bu adım gün dönünce ve karşılama açılmadığında çalışır
+  function gulleAdim() { if ((acik || Date.now() > karsilamaBitis) && gulleHakki()) payGulleAl(); }
   function kaleHaraciAl() {
     const pv = profil.veri;
     const yerelFiloId = filo?.id || pv.filoKopya?.id || `yerel_${pv.ad || 'kaptan'}`;
@@ -1169,19 +1215,19 @@ export function filoPanelKur({
   }
 
   // ---- Açılış karşılaması: oyuncu denize açılınca, alınacak payı varsa bir kez ----
-  let karsilamaBitis = 0;
+  let karsilamaBitis = Infinity; // denize açılana kadar pay beklesin; karşılama açılınca 0 olur
   function karsilamaDene() {
-    if (Date.now() > karsilamaBitis || !filo || acik) return;
-    const v = profil.veri, gun = gunAl(), uye = filo.uyeler.find(u => u.no === benNo), sv = filoBinaSeviyesi(ada.hepsi(), filo.id, 'dokumhane');
-    const emek = uyeEmekDun(uye, gun), gulle = sv && uye?.gulleGun !== gun ? gullePayi(sv, emek, filoEmekDun(filo, gun)) : 0;
+    if (Date.now() > karsilamaBitis || !filo || acik || (agAl()?.bagli && !sunucuFiloGeldi)) return;
+    const v = profil.veri, gulle = gulleHakki();
     const altin = filoHaracPayiHesapla({ filoId: filo.id, filoAdalari: filoAdalariTemizle(v.filoAdalari), ihaleHaracHavuzu: Math.max(0, Number(v.ihaleVeri?.filoHaracHavuz) || 0) }).toplamAltin;
     if (!gulle && !altin) return;
     karsilamaBitis = 0;
     filoKarsilamaAc({
       filo, ad: v.ad || 'Kaptan', kademe: armaCelenk(filoSeviyeBilgi(filo.emek).seviye), resim: denizlerimiz()[0] ? filoResmi(denizlerimiz()[0][0], 'panel') : '/kaptan-kart/flow/sahne-zemin.webp',
-      pay: { gulle, emek, altin }, giren: kasayaGiren(filo.defter, v.filoGorulen || Date.now() - 864e5), ses,
-      al() { if (gulle) payGulleAl(); if (altin) kaleHaraciAl(); }
+      pay: { gulle, altin }, giren: kasayaGiren(filo.defter, v.filoGorulen || Date.now() - 864e5), ses,
+      al() { if (altin) kaleHaraciAl(); }
     });
+    if (gulle) payGulleAl();
     v.filoGorulen = Date.now();
     profil.kaydet();
   }
@@ -1299,7 +1345,9 @@ export function filoPanelKur({
     if (fp === 'deniz_ac') { adaHarita = v; sekme = 'ada'; ciz(); return; }
     if (fp === 'ada_deniz') { if (filoAdasiVar(v)) adaHarita = v; ciz(); return; }
     if (fp === 'ada_kule') { adaSecim = +v; ciz(); return; }
-    if (fp === 'ada_bina') { adaSecim = v; ciz(); return; }
+    if (fp === 'ada_bina') { adaSecim = v; adaGorunum = 'bina'; ciz(); return; } // kendi adanda bina ekranına geçer
+    if (fp === 'ada_gorunum') { adaGorunum = v; if (v === 'kule' && typeof adaSecim !== 'number') adaSecim = 0; ciz(); return; }
+    if (fp === 'kesinti_sec') { onay = 'kesinti_sec'; ciz(); return; }
     if (fp === 'ada_git') {
       const h = adaHaritaAl(), p = adaAcigi(h);
       kapat();
@@ -1324,7 +1372,6 @@ export function filoPanelKur({
       ciz();
       return;
     }
-    if (fp === 'gulle_al') { payGulleAl(); return; }
     if (fp === 'kesinti') {
       if (onayli !== `kesinti_${v}`) { onay = `kesinti_${v}`; ciz(); return; }
       if (ag?.bagli) { ag.filoKesintiYolla(adaHaritaAl(), +v); ciz(); return; }
@@ -1510,7 +1557,7 @@ export function filoPanelKur({
       sonImza = '';
       ciz();
     },
-    vergiAdim: () => vergiAdim(),
+    gunlukAdim() { vergiAdim(); gulleAdim(); },
     durumGeldi(m) {
       sunucuFiloGeldi = !!agAl()?.bagli;
       const v = profil.veri;
@@ -1542,7 +1589,7 @@ export function filoPanelKur({
       else if (m.mesaj) bildir(m.mesaj, '#ffd56b');
     },
     davetGeldi(m) { ses?.isaret?.(); davetAyarla(m); },
-    baglantiDegisti(bagli) { sunucuFiloGeldi = false; if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); isaretBarYenile(); onDurumDegisti?.(); }
+    baglantiDegisti(bagli) { sunucuFiloGeldi = false; gulleIstenen = ''; if (!bagli) { gonderilenDavetler.clear(); davetAyarla(null); } else ciz(); isaretBarYenile(); onDurumDegisti?.(); }
   };
   return api;
 }

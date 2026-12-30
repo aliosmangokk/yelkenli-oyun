@@ -496,9 +496,10 @@ declare module '*/shared/filoDefter.js' {
 declare module "*shared/filoEmek.js" {
   export function emekIsle(f: any, uyeNo: string, tur: string, miktar: number, gun: string): number;
   export function aylikNpcEkle(f: any, gun: string): { npc: number; inci: number }[];
+  export function oyuncuIsle(f: any, sayi: number, gun: string): boolean;
   export function gulleAl(f: any, uyeNo: string, dokumhaneSv: number, gun: string): { hata: string; adet?: number };
   export function filoYoneticiTavan(f: any): number;
-  export function filoEmekTemizle(f: any): { kereste: number; emek: number; emekGun?: { gun: string; puan: number }; emekDun?: { gun: string; puan: number }; aylik?: { ay: string; npc: number; alinan: number } };
+  export function filoEmekTemizle(f: any): { kereste: number; emek: number; emekGun?: { gun: string; puan: number }; emekDun?: { gun: string; puan: number }; oyuncuGun?: { gun: string; puan: number }; oyuncuDun?: { gun: string; puan: number }; aylik?: { ay: string; npc: number; alinan: number } };
   export function uyeEmekTemizle(u: any): { emek?: any; emekDun?: { gun: string; puan: number }; gulleGun: string };
 }
 

@@ -54,15 +54,28 @@ export const KERESTE_TABAN = [0, 6, 12, 18, 24]; // saatte
 export const keresteEmek = (f, gun) => Math.max(filoEmekBugun(f, gun), filoEmekDun(f, gun));
 export const keresteSaatlik = (kampSv, emek) => Math.round((KERESTE_TABAN[kampSv] || 0) * (1 + tam(emek) / 100 * .12));
 
-// ---- Dökümhane: üyenin dünkü emeği kendi payını, filonun dünkü emeği herkesinkini büyütür ----
+// ---- Dökümhane: filonun her kaptanına günde bir kez aynı sayıda gülle. Filo kalabalıklaştıkça ve oyuna giren arttıkça büyür ----
 export const GULLE_TABAN = [0, 400, 800, 1400, 2000];
-export const gullePayi = (dokumhaneSv, kendi, filo) => Math.round((GULLE_TABAN[dokumhaneSv] || 0) * Math.min(EMEK_GUN_TAVAN, tam(kendi)) / 100 * (1 + tam(filo) / 3000));
+export const GULLE_UYE_EK = 1;    // her üye için %
+export const GULLE_OYUNCU_EK = 2; // o gün oyuna giren her kaptan için %
+export const gulleUretim = (dokumhaneSv, uye, oyuncu) => Math.round((GULLE_TABAN[dokumhaneSv] || 0) * (100 + tam(uye) * GULLE_UYE_EK + tam(oyuncu) * GULLE_OYUNCU_EK) / 100);
+// Günlük oyuncu: dün giren kaptan sayısı, bugün daha çok giren olduysa bugünkü (sabah ilk giren zararlı çıkmaz)
+export function filoOyuncu(f, gun) {
+  const say = x => x?.gun === gun || x?.gun === oncekiGun(gun) ? tam(x.puan) : 0;
+  return Math.max(1, Math.min(f?.uyeler?.length || 1, Math.max(say(f?.oyuncuGun), say(f?.oyuncuDun))));
+}
+export function oyuncuIsle(f, sayi, gun) {
+  if (f.oyuncuGun?.gun !== gun) { f.oyuncuDun = f.oyuncuGun; f.oyuncuGun = { gun, puan: 0 }; }
+  if (sayi <= f.oyuncuGun.puan) return false;
+  f.oyuncuGun.puan = sayi;
+  return true;
+}
 export function gulleAl(f, uyeNo, dokumhaneSv, gun) {
   const u = f?.uyeler?.find(x => x.no === uyeNo);
   if (!u) return { hata: 'Filo üyesi değilsin.' };
   if (u.gulleGun === gun) return { hata: 'Bugünkü payını aldın.' };
-  const adet = gullePayi(dokumhaneSv, uyeEmekDun(u, gun), filoEmekDun(f, gun));
-  if (!adet) return { hata: 'Dün Emek kazanmadın. Bugünkü Emeğin yarınki payını doldurur.' };
+  const adet = gulleUretim(dokumhaneSv, f.uyeler.length, filoOyuncu(f, gun));
+  if (!adet) return { hata: 'Dökümhane yalnız adanın sahibi filoya çalışır.' };
   u.gulleGun = gun;
   return { hata: '', adet };
 }
@@ -98,7 +111,7 @@ export function aylikNpcEkle(f, gun) {
 export function filoEmekTemizle(f) {
   const gunluk = g => /^\d{4}-\d\d-\d\d$/.test(g?.gun) ? { gun: g.gun, puan: Math.min(1e5, tam(g.puan)) } : undefined;
   return {
-    kereste: Math.min(1e7, tam(f?.kereste)), emek: Math.min(1e8, tam(f?.emek)), emekGun: gunluk(f?.emekGun), emekDun: gunluk(f?.emekDun),
+    kereste: Math.min(1e7, tam(f?.kereste)), emek: Math.min(1e8, tam(f?.emek)), emekGun: gunluk(f?.emekGun), emekDun: gunluk(f?.emekDun), oyuncuGun: gunluk(f?.oyuncuGun), oyuncuDun: gunluk(f?.oyuncuDun),
     aylik: /^\d{4}-\d\d$/.test(f?.aylik?.ay) ? { ay: f.aylik.ay, npc: tam(f.aylik.npc), alinan: Math.min(AYLIK_ODUL.length, tam(f.aylik.alinan)) } : undefined
   };
 }

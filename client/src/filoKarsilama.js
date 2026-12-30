@@ -11,7 +11,7 @@ export const kasayaGiren = (defter, beri) => (defter || []).filter(x => x.z > be
   altin: t.altin + Math.max(0, x.a || 0), inci: t.inci + Math.max(0, x.i || 0), kereste: t.kereste + Math.max(0, x.w || 0)
 }), { altin: 0, inci: 0, kereste: 0 });
 
-/** pay: { gulle, emek, altin } · giren: kasayaGiren sonucu · al(): payı verir */
+/** pay: { gulle, altin } · giren: kasayaGiren sonucu · al(): altın payını verir. Gülle açılırken zaten verilmiştir */
 export function filoKarsilamaAc({ filo, ad, resim, kademe, pay, giren, al, ses }) {
   document.getElementById('filo-karsilama')?.remove();
   const kalem = (ikon, n, isim, not) => `<li><span class="fk-ikon">${ikon}</span><b>${sayi(n)}</b><span>${isim}</span><small>${not}</small></li>`;
@@ -24,9 +24,9 @@ export function filoKarsilamaAc({ filo, ad, resim, kademe, pay, giren, al, ses }
       <div class="fk-arma">${celenk(kademe)}${filoArma(filo.kisaltma, filo.renk)}</div>
       <h2 id="fk-baslik">Hoş geldin, ${esc(ad)}</h2>
       <p>${esc(filo.ad)} payını ayırdı.</p>
-      <ul>${pay.gulle ? kalem(`<img src="${demirGulleImg}" alt="">`, pay.gulle, 'Demir Gülle', `Dökümhaneden · dünkü ${pay.emek} Emeğinin karşılığı`) : ''}${pay.altin ? kalem(altinIkonHTML(40), pay.altin, 'Altın', 'Kale Adalarının haracı') : ''}</ul>
+      <ul>${pay.gulle ? kalem(`<img src="${demirGulleImg}" alt="">`, pay.gulle, 'Demir Gülle', 'Dökümhaneden · cephanene eklendi') : ''}${pay.altin ? kalem(altinIkonHTML(40), pay.altin, 'Altın', 'Kale Adalarının haracı') : ''}</ul>
       ${kasa.length ? `<div class="fk-kasa"><span>Sen yokken kasaya girenler</span>${kasa.map(([n, i, a]) => `<b>${i}${sayi(n)} ${a}</b>`).join('')}</div>` : ''}
-      <button type="button" class="fd ana fk-al">Payını Al</button>
+      <button type="button" class="fd ana fk-al">${pay.altin ? 'Payını Al' : 'Denize Dön'}</button>
     </section>`;
   const kapat = () => { removeEventListener('keydown', tus, true); e.remove(); };
   const tus = k => { if (k.key === 'Escape') { k.stopPropagation(); kapat(); } };

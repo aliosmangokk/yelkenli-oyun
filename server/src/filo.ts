@@ -44,6 +44,8 @@ export interface Filo {
   emek?: number; // toplam: Filo Seviyesi
   emekGun?: { gun: string; puan: number };
   emekDun?: { gun: string; puan: number };
+  oyuncuGun?: { gun: string; puan: number }; // o gün oyuna giren üye sayısı: Dökümhane üretimi
+  oyuncuDun?: { gun: string; puan: number };
   aylik?: { ay: string; npc: number; alinan: number };
   uyeler: FiloUye[];
   basvurular?: FiloBasvuru[];

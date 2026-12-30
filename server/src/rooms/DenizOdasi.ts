@@ -59,7 +59,7 @@ import {
   adaBinaGelistir, adaFetihAdim, adaGemiBatti, adaGemiDondu, adaGemiYenile, adaKeresteAdim, adaSaldiriAltinda, adaSavunmaCagir, adaVuruldu, filoLimanindaMi, insaBittiMetni,
   kesintiDegistir, kesintiHesapla, kesintiPayOrani, vergiKazancEkle, vergiMetni, KESINTI_GUN_TAVAN, savunmaGemisiTanimi
 } from '../../../shared/filoAda.js';
-import { aylikNpcEkle, emekIsle, gulleAl } from '../../../shared/filoEmek.js';
+import { aylikNpcEkle, emekIsle, gulleAl, oyuncuIsle } from '../../../shared/filoEmek.js';
 import {
   FILO_MAX_UYE, FILO_ISARET_COOLDOWN_MS, filoHasarCarpani, filoPvpHasarCarpani,
   filoIsaretBul, filoIsaretEngeli, filoRutbeBul, filoYoneticiMi
@@ -567,13 +567,14 @@ export class DenizOdasi extends Room<DenizDurumu> {
     }
     const bugunAktif = aktifUyeSay(f);
     const gun = tsiSaatBilgi().gunAnahtar;
+    if (oyuncuIsle(f, bugunAktif, gun)) filoKaydet();
     const filo = {
       id: f.id, ad: f.ad, kisaltma: f.kisaltma, renk: f.renk, kurucu: f.kurucu, reis: f.reis,
       subaylar: Array.isArray(f.subaylar) ? f.subaylar : [],
       duyuru: f.duyuru || '', duyuruYazan: f.duyuruYazan || '', duyuruZaman: f.duyuruZaman || 0,
       surum: f.surum, aktif: bugunAktif,
       vergiOran: f.vergiOran || 0, vergiZaman: f.vergiZaman || 0, hazineAltin: f.hazineAltin || 0, hazineInci: f.hazineInci || 0,
-      kereste: f.kereste || 0, emek: f.emek || 0, emekGun: f.emekGun, emekDun: f.emekDun, aylik: f.aylik,
+      kereste: f.kereste || 0, emek: f.emek || 0, emekGun: f.emekGun, emekDun: f.emekDun, oyuncuGun: f.oyuncuGun, oyuncuDun: f.oyuncuDun, aylik: f.aylik,
       uyeler: f.uyeler.map(u => ({ no: u.no, ad: u.ad, rutbe: filoRutbeBul(f, u.no), aktif: u.gun === gun, cevrimici: cevrimici.has(u.no), harita: cevrimici.get(u.no) || '', seviye: u.seviye || 1, rutbeSv: u.rutbeSv || 1, bagisAltin: u.bagisAltin || 0, bagisInci: u.bagisInci || 0, emek: u.emek, emekDun: u.emekDun, gulleGun: u.gulleGun || '' })),
       basvurular: (f.basvurular || []).map(b => ({ no: b.no, ad: b.ad, seviye: b.seviye, not: b.not, zaman: b.zaman }))
     };

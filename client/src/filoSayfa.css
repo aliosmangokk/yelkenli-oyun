@@ -18,7 +18,6 @@
 .fd:active:not(:disabled) { transform: translateY(1px); filter: brightness(.94); }
 .fd:focus-visible { outline: 2px solid var(--v2-brass-hi); outline-offset: 2px; }
 .fd:disabled { filter: saturate(.25) brightness(.72); cursor: default; }
-.fp-ada-bedel > .fd { flex: 1 1 110px; }
 .fp-gulle .fd { flex: none; }
 
 /* Üst: solda arma ve ad, sağda üç sayı; arkada filonun sancak rengi. Resim koyma: "yorucu" bulundu (2026-12-30) */
@@ -220,3 +219,63 @@
 .fp-vergi-yaz span { font: 500 13px/1.3 -apple-system, sans-serif; color: var(--v2-ink-dim); }
 .fp-vergi-yaz p { margin: 0 12px 0 0; font: 500 14px/1.45 -apple-system, sans-serif; color: var(--v2-ink); }
 .fp-vergi-yaz p b { color: #ffe6ab; }
+
+/* Adalar: kendi adanda dört bina yan yana (Binalar) ya da harita ve kuleler (Kuleler) */
+.fp-ada-deniz small.bizim { color: #f2cf7e; }
+.fp-ada-deniz small.insaat { color: #8fdcc4; }
+.fp-ada-bas { flex-wrap: wrap; row-gap: 8px; }
+.fp-ada-bas h3, .fp-ada-bas > span { white-space: nowrap; }
+.fp-ada-sec { display: inline-flex; }
+.fp-ada-sec .fd { min-height: 30px; border-radius: 0; }
+.fp-ada-sec .fd:first-child { border-radius: 5px 0 0 5px; }
+.fp-ada-sec .fd:last-child { border-left: 0; border-radius: 0 5px 5px 0; }
+.fp-ada-kasa { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.fp-ada-kasa small { font-size: 12.5px; }
+.fp-ada-kasa > span { display: inline-flex; align-items: center; gap: 6px; }
+.fp-ada-kasa b { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.fp-ada-bedel { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.fp-ada-bedel > span { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 5px; padding: 7px; border-radius: 5px; border: 1px solid var(--v2-brass-dim); background: rgba(4, 14, 21, .55); }
+.fp-ada-bedel b { font: 700 13.5px/1.1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--v2-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fp-ada-bedel small { grid-column: 1 / -1; white-space: nowrap; font: 500 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--v2-ink-dim); }
+.fp-ada-bedel em { font: 400 17px/16px -apple-system, sans-serif; color: var(--v2-gold); }
+.fp-ada-bedel .yok { border-color: rgba(232, 111, 94, .55); }
+.fp-ada-bedel .yok b, .fp-ada-bedel .yok small { color: #ff9d8a; }
+.fd.fp-gelistir { width: 100%; margin-top: 9px; }
+.fp-insaat { padding: 11px 12px; border-radius: 5px; border: 1px dashed #7fd0b8; background: rgba(127, 208, 184, .06); }
+#filo-modal .fp-insaat p { display: flex; justify-content: space-between; margin: 0 0 9px; font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--v2-ink); }
+.fp-insaat p span { color: #8fdcc4; }
+
+.fp-binalar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 1100px) { .fp-binalar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .fp-binalar { grid-template-columns: 1fr; } }
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .fp-bk .fp-ada-bedel { gap: 4px; }
+  .fp-bk .fp-ada-bedel > span { padding: 6px 5px; gap: 4px; }
+  .fp-bk .fp-ada-bedel b { font-size: 12.5px; }
+}
+.fp-bk { display: flex; flex-direction: column; padding: 0 13px 13px; border-radius: 7px; border: 1px solid var(--v2-brass-dim); background: var(--v2-card); overflow: hidden; }
+.fp-bk-resim { position: relative; margin: 0 -13px 10px; }
+.fp-bk-resim > img { display: block; width: 100%; aspect-ratio: 3.4 / 1; object-fit: cover; object-position: 50% 40%; }
+.fp-bk-resim > span { position: absolute; right: 8px; bottom: 8px; width: 72px; border: 1px solid #7fd0b8; border-radius: 4px; overflow: hidden; background: #07131b; box-shadow: 0 3px 10px rgba(0, 0, 0, .65); }
+.fp-bk-resim > span img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.fp-bk-resim small { display: block; padding: 4px 0; text-align: center; font: 600 11px/1 -apple-system, sans-serif; color: #8fdcc4; }
+.fp-bk h4 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 7px; font: 700 17px/1.1 var(--serif); color: var(--v2-gold); }
+.fp-bk > p { margin: 0 0 5px; font: 500 12.5px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--v2-ink-dim); }
+.fp-pip { display: inline-flex; gap: 4px; }
+.fp-pip i { width: 15px; height: 5px; border-radius: 2px; background: #07131b; box-shadow: inset 0 0 0 1px rgba(206, 164, 92, .3); }
+.fp-pip .dolu { background: linear-gradient(90deg, #a87a35, #e6bd70); }
+.fp-pip .insa { background: #4f9c86; }
+.fp-bk .fp-ada-deger { align-items: center; padding: 3px 0; border-bottom: 1px solid rgba(206, 164, 92, .13); }
+.fp-bk .fp-ada-deger { text-wrap: balance; }
+.fp-bk .fp-ada-deger b { white-space: nowrap; }
+.fp-bk .fp-gulle { margin: 8px 0; gap: 9px; }
+.fp-bk .fp-gulle img { width: 34px; height: 34px; }
+.fp-bk .fp-gulle b { font-size: 14.5px; }
+.fp-bk .fp-gulle > small { margin: 0; text-align: right; }
+.fp-gulle em { flex: none; font: 700 12.5px/1 -apple-system, sans-serif; color: var(--v2-ok); }
+.fp-bk .fp-kesinti { gap: 5px; margin: 9px 0 6px; }
+.fp-bk .fp-kesinti .fp-vergi-btn { flex: 1 0 34px; min-width: 0; padding: 7px 0; }
+.fp-bk-alt { margin-top: auto; padding-top: 6px; }
+#filo-modal .fp-bk-son { margin: 0; padding: 11px 0; text-align: center; border-radius: 5px; border: 1px solid var(--v2-brass-dim); font: 700 13px/1 var(--serif); color: var(--v2-gold); }
+.fp-bk-not { margin: -6px 0 16px; text-align: center; }

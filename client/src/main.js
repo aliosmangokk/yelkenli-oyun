@@ -7620,7 +7620,7 @@ function adim(dt, limanSakin = false) {
   ticaretSistemi?.adim?.(T, dt);
   if (fr % 20 === 0) { yerelRefakatEslestir(); korsanSozuAdim(); }
   if (T - adaSnT >= 1) { adaSnT = T; yerelAdaAdim(); fetihKutuGuncelle(); binaResimleri(); }
-  if (T - filoVergiT >= 10) { filoVergiT = T; filoPanel.vergiAdim(); }
+  if (T - filoVergiT >= 10) { filoVergiT = T; filoPanel.gunlukAdim(); }
 
   // dünya, efektler, kamera, mini-harita + Buz Geçidi fiziksel geçiş kontrolü
   // Haritalar arası yol kenarlardır (yükle de); geçit halkası yalnız Ruh Ağacı Koyu'nda açılır
