@@ -3748,6 +3748,7 @@ function oyunaGir() {
   girisEkran?.classList.add('gizli');
   setTimeout(() => { if (girisEkran?.classList.contains('gizli')) girisEkran.style.display = 'none'; }, 380);
   cv.focus({ preventScroll: true });
+  filoPanel.karsila();
   if (EGITIM_ACIK && !profil.veri.egitim?.tamam) {
     egitim?.baslat();
   }

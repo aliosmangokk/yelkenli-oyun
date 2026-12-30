@@ -28,3 +28,17 @@ export function filoArma(metin, renk) {
       <path d="M32 6.200v32.600C22 35 13.500 29.500 13.500 21.500V9.500C20 9.600 27 8.500 32 6.200z" fill="#fff" fill-opacity=".13"/>
       ${kabartma(32, 26.500, 18, 37)}</svg>`;
 }
+
+// Filo Seviyesi çelengi (shared/filoEmek.js · armaCelenk): 1 bronz, 2 gümüş, 3 altın, 4 taçlı altın. Armanın arkasında durur
+const CELENK = [null, ['#e0a676', '#7d4a26'], ['#f2f5f7', '#7f8d98'], ['#ffe9a6', '#a8741d'], ['#fff3c4', '#b9801f']];
+export function celenk(kademe) {
+  if (!CELENK[kademe]) return '';
+  const [acik, koyu] = CELENK[kademe], id = `fc${++sira}`;
+  let y = '';
+  for (let i = 0; i < 11; i++) for (const ic of [0, 1]) {
+    const a = (100 - i * 13.5) * Math.PI / 180, R = 47 - i * .25, x0 = Math.cos(a) * R, y0 = Math.sin(a) * R, boy = 13.5 - i * .5;
+    y += `<path transform="translate(${x0.toFixed(1)} ${y0.toFixed(1)}) rotate(${((a * 180 / Math.PI) - 90 + (ic ? -34 : 30)).toFixed(1)})" d="M0 0C${(boy * .3).toFixed(1)} -3.6 ${(boy * .75).toFixed(1)} -3 ${boy} 0C${(boy * .75).toFixed(1)} 2.6 ${(boy * .3).toFixed(1)} 2.6 0 0Z"/>`;
+  }
+  const tac = kademe === 4 ? '<path d="M-11 -45L-14 -58L-6 -51L0 -62L6 -51L14 -58L11 -45Z"/>' : '';
+  return `<svg class="fc" viewBox="-66 -66 132 132" aria-hidden="true"><defs>${gr(id, [[0, acik], [1, koyu]])}</defs><g fill="url(#${id})" stroke="#150b04" stroke-width=".7">${y}<g transform="scale(-1 1)">${y}</g>${tac}</g></svg>`;
+}
