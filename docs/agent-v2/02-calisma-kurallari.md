@@ -18,6 +18,12 @@
 - **Dil:** Kısa, net, doğrudan Türkçe cevaplar; referans verilen dosyalar tıklanabilir `file://` bağlantılarıyla verilir.
 - **Her Mesaj Sonunda Oyun Linki (ZORUNLU):** Kullanıcı sormadan her yanıtın en altında oyun linklerini ver: Yerel `http://localhost:5173` · Canlı `https://yelkenli-oyun.onrender.com/?davet=1`.
 
+- **Deneme En Güncel Nihai Sürümde Yapılır (KRİTİK, kullanıcı kararı 2026-12-30):**
+  - Oyun denemesini worktree kopyasında değil, **ana klasörün o anki hâlinde** yap (yerel main + kaydedilmemiş değişiklikler). Worktree'deki iş önce oraya alınır, `npm run build` yapılır, sonra denenir. Denemeden önce `git -C <ana klasör> log -1` ve `git status` ile sürüme bak.
+  - Çevrimiçi dene: ana klasörün derlemesini ayrı kapıda ve ayrı kayıt dosyalarıyla aç (`PORT`, `FILO_DOSYA`, `FILO_ADA_DOSYA`, `IHALE_DOSYA`, `GERI_BILDIRIM_DOSYA`, `OZELLIK_DOSYA`), kullanıcının 8080 sunucusuna ve kayıtlarına dokunma.
+  - **Oyuncu gibi oyna:** hedefe tıkla, SPACE ile ateş et. `oyun.ates()` hedefe kilitlenmez, gülle hareketli gemiyi takip etmez ve boşa düşer; bununla "gülleler ıskalıyor" sonucu çıkarma (kervanda bu hata yapıldı).
+  - Bir hatayı kullanıcıya söylemeden önce bu yolla doğrula.
+
 ## Git Güvenliği (V1 §6'dan taşındı)
 - **Asla `git add -A` kullanma** — yalnızca üzerinde çalışılan dosyaları tek tek stage et.
 - Proje içindeki eski/takipsiz deneme dosyalarını (`client/boya-tezgahi.html`, `client/public/modeller/`, `client/src/boyaTezgahi.js`, `client/src/render/renkliGemi.js`, `secenekler/ada_konseptleri/`, `varliklar/`) izinsiz stage etme.
