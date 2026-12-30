@@ -1,5 +1,6 @@
-// Filo Adası kuralları (her denizin adası ayrı kayıttır; yerleri filoAdaYer.js): sahiplik, kuleler, dört bina, savunma gemisi, pazar kesintisi.
+// Filo Adası kuralları (her denizin adası ayrı kayıttır; yerleri filoAdaYer.js): sahiplik, kuleler, dört bina, savunma gemisi, market vergisi.
 // Sunucu (server/src/filoAda.ts) ve tek oyunculu mod (client/src/filoAda.js) aynı durum nesnesi üzerinde aynı işlevleri çalıştırır.
+import { defterYaz } from './filoDefter.js';
 import { FILO_ADALAR, FILO_ADA_HARITALAR, filoAdasiVar } from './filoAdaYer.js';
 import { haritaBul } from './haritalar.js';
 import { FILO_ORAN_KILIT_MS, filoYoneticiMi } from './filo.js';
@@ -33,9 +34,9 @@ export const TERSANE_SEVIYELERI = [
 export const GEMI_YENILE_SN = 1200;  // tersane eksilen gemiyi bu sürede tamamlar
 export const KERESTE_SAAT_MS = 3600000;
 const KERESTE_BIRIKIM = 24;          // sunucu kapalı kaldıysa en çok bu kadar saat geriye yazılır
-export const PAZAR_KESINTI = [0, 2, 3, 4, 5]; // pazar seviyesi → en yüksek kesinti (%)
-export const KESINTI_TAVAN = { altin: 10000, inci: 100 };       // tek alışverişte
-export const KESINTI_GUN_TAVAN = { altin: 50000, inci: 500 };   // bir kaptandan bir günde
+export const PAZAR_KESINTI = [0, 2, 3, 4, 5]; // pazar seviyesi → fiyat en çok bu kadar iner ya da çıkar (± %)
+export const KESINTI_TAVAN = { altin: 10000, inci: 1000 };      // tek alışverişten kasaya (en pahalı gemi 10.000 inci × %10)
+export const KESINTI_GUN_TAVAN = { altin: 50000, inci: 2000 };  // bir kaptandan bir günde kasaya
 export const SAVUNMA_TAKIP = 700;    // m · adanın arkasındaki saldırganın da peşine düşer
 export const SAVUNMA_DONUS_SN = 45;  // saldırı kesilince gemiler bu süre sonunda limana döner
 export const ADA_INSA_BEKLEME_SN = 60; // son vuruştan sonra bu süre geçmeden kule kurulamaz, geliştirilemez
@@ -64,7 +65,7 @@ export function filoAdaTemizle(h) {
     sahip: h?.sahip?.id ? filoOzet(h.sahip) : null,
     kuleler: k.map(x => ({ seviye: Math.max(1, Math.min(KULE_MAX_SEVIYE, tam(x?.seviye) || 1)), yikik: !!x?.yikik, bitis: tam(x?.bitis) })),
     binalar, gemiStok: Math.min(TERSANE_SEVIYELERI[binalar.tersane.seviye - 1].hazir, h?.gemiStok === undefined ? 99 : tam(h.gemiStok)), gemiMs: tam(h?.gemiMs),
-    kesinti: { oran: Math.min(5, tam(h?.kesinti?.oran)), zaman: tam(h?.kesinti?.zaman) }, keresteMs: tam(h?.keresteMs), fetih: h?.fetih?.icerde ? h.fetih : null,
+    kesinti: { oran: Math.max(-5, Math.min(5, Math.round(Number(h?.kesinti?.oran) || 0))), zaman: tam(h?.kesinti?.zaman) }, keresteMs: tam(h?.keresteMs), fetih: h?.fetih?.icerde ? h.fetih : null,
     sonSaldiri: tam(h?.sonSaldiri), sonGemi: tam(h?.sonGemi), fetihMs: tam(h?.fetihMs)
   };
 }
@@ -172,13 +173,15 @@ export function adaKuleEngeli(d, filo, uyeNo, sira, simdi) {
   if (tam(filo.hazineAltin) < b.altin || tam(filo.hazineInci) < b.inci) return 'Filo Kasası yetmiyor.';
   return '';
 }
-export function adaKuleGelistir(d, filo, uyeNo, sira, simdi) {
+const uyeAdi = (f, no) => f.uyeler?.find(u => u.no === no)?.ad || '';
+export function adaKuleGelistir(d, filo, uyeNo, sira, simdi, haritaId = '') {
   const hata = adaKuleEngeli(d, filo, uyeNo, sira, simdi);
   if (hata) return { hata };
   const k = d.kuleler[sira], b = adaKuleBedeli(k), onarim = k.yikik;
   filo.hazineAltin = tam(filo.hazineAltin) - b.altin;
   filo.hazineInci = tam(filo.hazineInci) - b.inci;
   k.bitis = simdi + b.sn * 1000;
+  defterYaz(filo, 'insaat', { kim: uyeAdi(filo, uyeNo), harita: haritaId, ek: `${sira + 1}. kule Sv.${b.hedef}`, altin: -b.altin, inci: -(b.inci || 0) }, simdi);
   return { hata: '', seviye: b.hedef, onarim, sn: b.sn };
 }
 
@@ -195,7 +198,7 @@ export function adaBinaEngeli(d, filo, uyeNo, bina, simdi) {
   if (tam(filo.hazineAltin) < f.altin || tam(filo.hazineInci) < (f.inci || 0)) return 'Filo Kasası yetmiyor.';
   return '';
 }
-export function adaBinaGelistir(d, filo, uyeNo, bina, simdi) {
+export function adaBinaGelistir(d, filo, uyeNo, bina, simdi, haritaId = '') {
   const hata = adaBinaEngeli(d, filo, uyeNo, bina, simdi);
   if (hata) return { hata };
   const b = d.binalar[bina], f = BINALAR[bina].bedel[b.seviye + 1];
@@ -203,6 +206,7 @@ export function adaBinaGelistir(d, filo, uyeNo, bina, simdi) {
   filo.hazineInci = tam(filo.hazineInci) - (f.inci || 0);
   filo.kereste = tam(filo.kereste) - (f.kereste || 0);
   b.bitis = simdi + f.sn * 1000;
+  defterYaz(filo, 'insaat', { kim: uyeAdi(filo, uyeNo), harita: haritaId, ek: `${BINALAR[bina].ad} Sv.${b.seviye + 1}`, altin: -f.altin, inci: -(f.inci || 0), kereste: -(f.kereste || 0) }, simdi);
   return { hata: '', seviye: b.seviye + 1, sn: f.sn, ad: BINALAR[bina].ad };
 }
 
@@ -214,11 +218,12 @@ export function adaBagis(filo, uyeNo, veri) {
   filo.hazineAltin = tam(filo.hazineAltin) + altin; filo.hazineInci = tam(filo.hazineInci) + inci;
   uye.bagisAltin = tam(uye.bagisAltin) + altin;
   uye.bagisInci = tam(uye.bagisInci) + inci;
+  defterYaz(filo, 'bagis', { kim: uye.ad, altin, inci });
   return { hata: '', altin, inci };
 }
 
 // Saat başı kereste: sahip filonun kasasına girer. Eklenen miktarı döner
-export function adaKeresteAdim(d, filo, simdi, gun) {
+export function adaKeresteAdim(d, filo, simdi, gun, haritaId = '') {
   if (!d.sahip || !filo) { d.keresteMs = simdi; return 0; }
   if (!d.keresteMs || d.keresteMs > simdi) d.keresteMs = simdi;
   const saat = Math.floor((simdi - d.keresteMs) / KERESTE_SAAT_MS);
@@ -226,23 +231,61 @@ export function adaKeresteAdim(d, filo, simdi, gun) {
   d.keresteMs += saat * KERESTE_SAAT_MS;
   const adet = Math.min(KERESTE_BIRIKIM, saat) * keresteSaatlik(d.binalar.kamp.seviye, keresteEmek(filo, gun));
   filo.kereste = tam(filo.kereste) + adet;
+  defterYaz(filo, 'kereste', { harita: haritaId, kereste: adet }, simdi);
   return adet;
 }
 
-// ---- Pazar kesintisi: bu denizdeki market alışverişinin üstüne eklenir, sahip filonun kasasına gider ----
+// ---- Market vergisi: sahip filo bu denizin market fiyatını normalin altına ya da üstüne çeker (oran, ± %) ----
+// Normal fiyatın içinde filonun payı vardır (pazarın tavanı kadar); ucuzlatan payından verir, pahalılaştıran üstüne alır.
+// Sv.4 pazar: -5 → pay %0 · 0 → pay %5 · +5 → pay %10. Sahipsiz denizde fiyat normaldir, pay yoktur.
 export const kesintiTavani = d => PAZAR_KESINTI[d.binalar.pazar.seviye];
-export const kesintiOrani = d => d?.sahip ? Math.min(d.kesinti.oran, kesintiTavani(d)) : 0;
+export const kesintiOrani = d => { if (!d?.sahip) return 0; const t = kesintiTavani(d); return Math.max(-t, Math.min(t, d.kesinti.oran)); };
+export const kesintiPayOrani = d => d?.sahip ? kesintiOrani(d) + kesintiTavani(d) : 0;
+export const kesintiliFiyat = (fiyat, oran) => oran && fiyat > 0 ? Math.max(1, Math.round(fiyat * (100 + oran) / 100)) : fiyat;
 export const kesintiKilidi = (d, simdi) => Math.min(FILO_ORAN_KILIT_MS, Math.max(0, d.kesinti.zaman + FILO_ORAN_KILIT_MS - simdi));
 export function kesintiDegistir(d, filo, uyeNo, oran, simdi) {
-  const yeni = tam(oran);
-  if (!filo || !adaDostMu(d, filo.id) || filo.reis !== uyeNo) return { hata: 'Kesintiyi yalnız adanın sahibi filonun Başkanı belirler.' };
-  if (yeni > kesintiTavani(d)) return { hata: 'Pazarın seviyesi bu orana yetmiyor.' };
+  const yeni = Math.round(Number(oran) || 0);
+  if (!filo || !adaDostMu(d, filo.id) || filo.reis !== uyeNo) return { hata: 'Market fiyatını yalnız adanın sahibi filonun Başkanı belirler.' };
+  if (Math.abs(yeni) > kesintiTavani(d)) return { hata: 'Pazarın seviyesi bu orana yetmiyor.' };
   if (yeni === d.kesinti.oran) return { hata: 'Oran zaten bu.' };
   if (kesintiKilidi(d, simdi)) return { hata: 'Oran 12 saatte bir değişir.' };
   d.kesinti = { oran: yeni, zaman: simdi };
   return { hata: '', oran: yeni };
 }
-export const kesintiHesapla = (fiyat, para, oran) => Math.min(KESINTI_TAVAN[para] || 0, Math.floor(tam(fiyat) * tam(oran) / 100));
+export const kesintiHesapla = (fiyat, para, payOran) => Math.min(KESINTI_TAVAN[para] || 0, Math.floor(tam(fiyat) * tam(payOran) / 100));
+export const vergiMetni = oran => oran > 0 ? `artık %${oran} pahalı` : oran < 0 ? `artık %${-oran} ucuz` : 'normale döndü';
+
+// ---- Market kazancı: filo kaydında deniz deniz tutulur. saat = son 24 saatin saatlik dilimleri [saatNo, altın, inci] ----
+const SAAT_MS = 3600e3;
+export function vergiKazancTemizle(v) {
+  const c = {};
+  for (const h of FILO_ADA_HARITALAR) {
+    const k = v?.[h];
+    if (!k) continue;
+    c[h] = { altin: tam(k.altin), inci: tam(k.inci), saat: (Array.isArray(k.saat) ? k.saat : []).slice(-24).filter(Array.isArray).map(s => [tam(s[0]), tam(s[1]), tam(s[2])]) };
+  }
+  return c;
+}
+// Payı filonun kasasına koyar; hangi denizden ve kimin alışverişinden geldiğini yazar
+export function vergiKazancEkle(f, haritaId, para, pay, simdi, kim = '') {
+  const inciMi = para === 'inci', no = Math.floor(simdi / SAAT_MS), alan = inciMi ? 'hazineInci' : 'hazineAltin';
+  f[alan] = (f[alan] || 0) + pay;
+  const k = ((f.vergiKazanc ||= {})[haritaId] ||= { altin: 0, inci: 0, saat: [] });
+  k[inciMi ? 'inci' : 'altin'] += pay;
+  k.saat = k.saat.filter(s => s[0] > no - 24);
+  let dilim = k.saat.find(s => s[0] === no);
+  if (!dilim) k.saat.push(dilim = [no, 0, 0]);
+  dilim[inciMi ? 2 : 1] += pay;
+  defterYaz(f, 'harac', { kim, harita: haritaId, [inciMi ? 'inci' : 'altin']: pay }, simdi);
+}
+// [{ harita, altin, inci, gunAltin, gunInci }]: kazanç gelmiş denizler ve `elde` listesindekiler, çok kazandırandan aza
+export function vergiKazancOzet(f, simdi, elde = []) {
+  const no = Math.floor(simdi / SAAT_MS), v = f?.vergiKazanc || {};
+  return FILO_ADA_HARITALAR.filter(h => v[h] || elde.includes(h)).map(h => {
+    const k = v[h] || { altin: 0, inci: 0, saat: [] }, gun = k.saat.filter(s => s[0] > no - 24);
+    return { harita: h, altin: k.altin, inci: k.inci, gunAltin: gun.reduce((t, s) => t + s[1], 0), gunInci: gun.reduce((t, s) => t + s[2], 0) };
+  }).sort((a, b) => b.altin + b.inci * 100 - a.altin - a.inci * 100);
+}
 
 // ---- Savunma gemileri ----
 // Saldırı sürerken gemiler tek tek çıkar; ilki hemen, sonrakiler son çıkan ya da batan gemiden `cikis` sn sonra. Çıkanı stoktan düşer

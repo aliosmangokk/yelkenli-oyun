@@ -5,6 +5,7 @@ import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { IHALE_URUNLERI, ihaleSaatBilgi, ihaleTeklifTutarTemizle, ihaleHaracPayi } from '../../shared/faz2Ekonomi.js';
 import { filoVergiAyir } from '../../shared/filo.js';
+import { defterYaz } from '../../shared/filoDefter.js';
 import { muhurluSiseleriTemizle, filoAdalariVarsayilan, filoAdalariTemizle, adaGorevHaraciHesapla } from '../../shared/haritaCanlilik.js';
 import { ticaretVarsayilan, ticaretVeriTemizle, muhafizPayTemizle, DENIZ_ADI } from '../../shared/ticaret.js';
 import { MAX_RUTBE, rutbeBilgi } from '../../shared/rutbe.js';
@@ -12,7 +13,8 @@ import { seyirVarsayilan, seyirTemizle, seyirGemiSicilAl, seyirGunlukEkle, seyir
 import { kanDavasiVarsayilan, kanDavasiTemizle, kanDavasiBatirildimKaydet, kanDavasiZaferKaydet } from '../../shared/kanDavasi.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
-import { KESINTI_GUN_TAVAN, kesintiHesapla } from '../../shared/filoAda.js';
+import { kesintiliFiyat } from '../../shared/filoAda.js';
+import { haracSeridiHTML } from './ticariHarita.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
 import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
@@ -75,7 +77,7 @@ function eskiAcilis(ham, p) {
 }
 
 export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null, onRutbeDegisti = null }) {
-  let kesintiBag = null; // { oran(), ode(para, net, pay) } · main.js bağlar
+  let kesintiBag = null; // { ada(), oran(), ode(para, net) } · main.js bağlar
   let p = {
     ad: 'Kaptan',
     altin: 450,
@@ -408,22 +410,13 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     const ind = marketIndirimYuzde();
     return ind > 0 ? Math.max(1, Math.round(baz * (1 - ind / 100))) : baz;
   }
-  // Pazar kesintisi: bulunulan denizin sahibi filoya giden pay (shared/filoAda.js); günlük tavan dolunca eklenmez
-  function kesintiPayi(net, para) {
-    const gun = tsiSaatBilgi().gunAnahtar;
-    if (p.kesintiGun?.gun !== gun) p.kesintiGun = { gun, altin: 0, inci: 0 };
-    return Math.max(0, Math.min((KESINTI_GUN_TAVAN[para] || 0) - (p.kesintiGun[para] || 0), kesintiHesapla(net, para, kesintiBag?.oran() || 0)));
+  // Market vergisi: fiyat, bulunulan denizin sahibi filonun oranına göre iner ya da çıkar (shared/filoAda.js)
+  function marketFiyat(bazFiyat) {
+    return kesintiliFiyat(indirimliFiyat(bazFiyat), kesintiBag?.oran() || 0);
   }
-  function marketFiyat(bazFiyat, para = 'altin') {
-    const net = indirimliFiyat(bazFiyat);
-    return net + kesintiPayi(net, para);
-  }
-  // Alışveriş bitince: payı sahip filoya yollar
+  // Alışveriş bitince: sahip filonun payını kasasına yollar
   function marketOdendi(bazFiyat, para = 'altin') {
-    const net = indirimliFiyat(bazFiyat), pay = kesintiPayi(net, para);
-    if (!pay) return;
-    p.kesintiGun[para] += pay;
-    kesintiBag.ode(para, net, pay);
+    kesintiBag?.ode(para, indirimliFiyat(bazFiyat));
   }
 
   function gemiAl(id) {
@@ -562,6 +555,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
         const pay = filoVergiAyir(m, p.filoKopya.vergiOran);
         p.altin = Math.max(0, Math.round(p.altin + pay.uyePay));
         p.filoKopya.hazineAltin = Math.max(0, Math.round((p.filoKopya.hazineAltin || 0) + pay.filoHazinePay));
+        defterYaz(p.filoKopya, 'vergi', { kim: p.ad || 'Kaptan', altin: pay.filoHazinePay });
         this.filoPayBekleyen = (this.filoPayBekleyen || 0) + pay.filoHazinePay; // çevrimiçinde sunucuya toplu yollanır (main.js)
       } else {
         p.altin = Math.max(0, Math.round(p.altin + m));
@@ -1081,7 +1075,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
       return { muhafizAcik: p.ticaret.muhafizAcik, muhafizPay: p.ticaret.muhafizPay };
     },
     yelkenPaketiAl, yelkenKademeAl, marketIndirimYuzde, marketFiyat, marketOdendi,
-    kesintiBagla(b) { kesintiBag = b; }
+    kesintiBagla(b) { kesintiBag = b; },
+    denizAdasi: () => kesintiBag?.ada()
   };
 }
 
@@ -1090,7 +1085,8 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
   const marketUstBtn = document.getElementById('market-ust-btn');
   const icerik = document.getElementById('ter-icerik');
   const kapatBtn = document.getElementById('ter-kapat');
-  const bakiyeEl = document.getElementById('ter-bakiye');
+  const bakiyeEl = document.getElementById('ter-bakiye'), haracEl = Object.assign(document.createElement('div'), { id: 'ter-harac' });
+  bakiyeEl?.after(haracEl);
   const sekmeler = [...document.querySelectorAll('#ter-sekmeler button')];
   let acik = false, sekme = 'gemiler', seciliGemiId = null, seciliGuverteIdx = null, seciliTopSv = 3, seciliItemId = 'demir', itemCarpan = 1;
   let ihaleAltSekme = 'ihale';
@@ -1323,6 +1319,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
   function bakiyeCiz() {
     const v = profil.veri;
     if (bakiyeEl) bakiyeEl.innerHTML = aoeMiniBakiyeHTML(v.altin, v.inci, { ruhKristal: v.ruhKristal || 0 });
+    haracEl.innerHTML = haracSeridiHTML(profil.denizAdasi());
   }
 
   function ciz() {

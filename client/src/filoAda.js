@@ -39,15 +39,15 @@ export function filoAdaIstemciKur({ profil, haritaAl, degisti, insaatBitti }) {
         const biten = adaInsaatBitir(d, simdi);
         if (biten.length) { kaydet = true; insaatBitti?.(biten, h); }
         if (adaAdim(d, simdi, id => f?.id === id ? f : null)) kaydet = true;
-        if (adaKeresteAdim(d, d.sahip && f?.id === d.sahip.id ? f : null, simdi, gun)) kaydet = true;
+        if (adaKeresteAdim(d, d.sahip && f?.id === d.sahip.id ? f : null, simdi, gun, h)) kaydet = true;
         const once = d.fetih, r = adaFetihAdim(d, 1, simdi, h === burada && icerde && f ? [{ ...f, adet: 1 }] : []);
         if (r) { alindi = r; kaydet = true; } else if (once || d.fetih) ciz = true;
       }
       if (kaydet) yaz(); else if (ciz) degisti();
       return alindi;
     },
-    gelistir: (h, filo, benNo, sira) => dene(adaKuleGelistir(yerel[h], filo, benNo, sira, Date.now())),
-    binaGelistir: (h, filo, benNo, bina) => dene(adaBinaGelistir(yerel[h], filo, benNo, bina, Date.now())),
+    gelistir: (h, filo, benNo, sira) => dene(adaKuleGelistir(yerel[h], filo, benNo, sira, Date.now(), h)),
+    binaGelistir: (h, filo, benNo, bina) => dene(adaBinaGelistir(yerel[h], filo, benNo, bina, Date.now(), h)),
     kesintiAyarla: (h, filo, benNo, oran) => dene(kesintiDegistir(yerel[h], filo, benNo, oran, Date.now())),
     bagis: (filo, benNo, veri) => dene(adaBagis(filo, benNo, veri)),
     seviyeAyarla(sira, seviye) { Object.assign(yerel[haritaAl()].kuleler[sira], { seviye, bitis: 0 }); yaz(); }

@@ -9,6 +9,8 @@ import {
   filoSubaylarTemizle, filoVergiKilidi, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
 } from '../../shared/filo.js';
 import { filoEmekTemizle, filoYoneticiTavan, uyeEmekTemizle } from '../../shared/filoEmek.js';
+import { DefterKayit, defterTemizle, defterYaz } from '../../shared/filoDefter.js';
+import { vergiKazancTemizle } from '../../shared/filoAda.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 
 // Filolar tüm haritaların (odaların) ortak kaydıdır. Oyuncu hesabı olmadığı için üye, tarayıcısındaki gizli
@@ -36,6 +38,8 @@ export interface Filo {
   vergiZaman?: number; // son değişiklik (ms): 12 saat kilidi
   hazineAltin?: number;
   hazineInci?: number;
+  vergiKazanc?: ReturnType<typeof vergiKazancTemizle>; // market payı hangi denizden geldi
+  defter?: DefterKayit[]; // kasaya giren ve çıkanlar
   kereste?: number;
   emek?: number; // toplam: Filo Seviyesi
   emekGun?: { gun: string; puan: number };
@@ -65,6 +69,8 @@ function ekle(f: Filo) {
   f.vergiZaman = Math.min(Date.now(), Math.max(0, Number(f.vergiZaman) || 0));
   f.hazineAltin = Math.max(0, Math.round(Number(f.hazineAltin) || 0));
   f.hazineInci = Math.max(0, Math.round(Number(f.hazineInci) || 0));
+  f.vergiKazanc = vergiKazancTemizle(f.vergiKazanc);
+  f.defter = defterTemizle(f.defter);
   Object.assign(f, filoEmekTemizle(f));
   f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis, filoYoneticiTavan(f));
   f.duyuru = filoDuyuruTemizle(f.duyuru || '');
@@ -120,6 +126,8 @@ function kopyadanYukle(no: string, k: any) {
   if (!k || typeof k !== 'object' || !/^f_[0-9a-f]{12}$/.test(String(k.id)) || dagilan.has(k.id)) return;
   const mevcut = filolar.get(k.id);
   const surum = Math.max(1, Math.min(1e6, Math.floor(Number(k.surum)) || 1));
+  // Haraç kazancı yalnız yöneticilerin kopyasındadır: filo önce bir üyenin kopyasından kurulduysa sonradan tamamlanır
+  if (mevcut?.geriYuklendi && filoYoneticiMi(mevcut, no) && !Object.keys(mevcut.vergiKazanc || {}).length) mevcut.vergiKazanc = vergiKazancTemizle(k.vergiKazanc);
   if (mevcut && !(mevcut.geriYuklendi && surum > mevcut.surum && mevcut.uyeler.some(u => u.no === no))) return;
   const ad = filoAdTemizle(k.ad), kisaltma = kisaltmaTemizle(k.kisaltma);
   if (filoBilgiHatasi(ad, kisaltma) || !Array.isArray(k.uyeler)) return;
@@ -151,6 +159,8 @@ function kopyadanYukle(no: string, k: any) {
     vergiZaman: k.vergiZaman,
     hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)),
     hazineInci: Number(k.hazineInci) || 0,
+    vergiKazanc: k.vergiKazanc,
+    defter: k.defter,
     ...filoEmekTemizle(k),
     uyeler
   });
@@ -293,10 +303,11 @@ export function filoVergiDegistir(f: Filo, oran: any): boolean {
 /** Hazine ya da bağış dışarıda değişti (Filo Adası): sürümü artırır, kaydeder. */
 export function filoDegisti(f: Filo) { f.surum++; kaydet(); }
 
-export function filoHazineEkle(f: Filo, miktar: number): number {
+export function filoHazineEkle(f: Filo, miktar: number, tur: 'vergi' | 'gorev', kim: string, harita = ''): number {
   const m = Math.max(0, Math.round(Number(miktar) || 0));
   if (m <= 0) return f.hazineAltin || 0;
   f.hazineAltin = Math.max(0, Math.round((f.hazineAltin || 0) + m));
+  defterYaz(f, tur, { kim, harita, altin: m });
   f.surum++;
   kaydet();
   return f.hazineAltin;

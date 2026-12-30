@@ -21,7 +21,7 @@ import { KUZEY_ADALAR } from '../../shared/kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from '../../shared/amazonYerlesim.js';
 import { MAX_TOP_MENZIL } from '../../shared/atisMekanik.js';
 import { HARITALAR, haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
-import { HARITA_DUZENI, haritaKomsulari, kenarGiris, kenarYakin, ICERI_YOL } from '../../shared/haritaDuzeni.js';
+import { HARITA_DUZENI, haritaKomsulari, kenarCikisNoktasi, kenarGiris, kenarYakin, ICERI_YOL } from '../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
 import { haritaNpcTanimlari, NPC_KAPALI_HARITALAR } from '../../shared/npcHarita.js';
@@ -88,7 +88,7 @@ import { binaKatmanlari } from './filoBina.js';
 import { aylikNpcEkle, emekIsle } from '../../shared/filoEmek.js';
 import { DENIZ_ADI } from '../../shared/ticaret.js';
 import { FILO_ADALAR, filoAdasiVar } from '../../shared/filoAdaYer.js';
-import { FILO_ADA_AD, SAVUNMA_DONUS_SN, adaAcikMi, adaDostMu, filoAdaAdi, filoLimanindaMi, insaBittiMetni, kesintiOrani, savunmaGemisiTanimi, tersaneBilgi } from '../../shared/filoAda.js';
+import { FILO_ADA_AD, SAVUNMA_DONUS_SN, adaAcikMi, adaDostMu, filoAdaAdi, filoLimanindaMi, insaBittiMetni, kesintiHesapla, kesintiOrani, kesintiPayOrani, vergiKazancEkle, savunmaGemisiTanimi, tersaneBilgi } from '../../shared/filoAda.js';
 import { sohbetKur } from './sohbet.js';
 import { yeminSecimModalKur, kaptanProfilKur } from './kaptanProfil.js';
 import { RUTBE_GOSTERI_BEKLEME_MS } from '../../shared/rutbe.js';
@@ -115,6 +115,7 @@ import {
   muhurluSiseUret, siseHazineKontrol, filoAdalariTemizle
 } from '../../shared/haritaCanlilik.js';
 import './v2Arayuz.css';
+import { denizYolu } from './ticariHarita.js';
 import { batisEkraniKur } from './batisEkrani.js';
 import { bogulmusOyunKur } from './bogulmusOyun.js';
 import { yalnizlikAdim } from '../../shared/bogulmus.js';
@@ -643,7 +644,7 @@ function refakatNesneKur(t) {
 
 // Filo Adası kulesi: aynı düşman listesinde yaşar; karada durur, seçilir ve vurulur
 const kuleGorsel = kuleGorselKur(S, R);
-const filoAda = filoAdaIstemciKur({ profil, haritaAl: () => aktifHaritaId, degisti: () => { adaDurumUygula(); filoPanel.adaDegisti(); }, insaatBitti: (l, h) => { for (const b of l) ganimetBildir(`🏰 ${filoAdaAdi(h)}: ${insaBittiMetni(b)}`, '#72ffb8'); } });
+const filoAda = filoAdaIstemciKur({ profil, haritaAl: () => aktifHaritaId, degisti: () => { adaDurumUygula(); filoPanel.adaDegisti(); dunyaAtlas?.ticariDegisti(); }, insaatBitti: (l, h) => { for (const b of l) ganimetBildir(`🏰 ${filoAdaAdi(h)}: ${insaBittiMetni(b)}`, '#72ffb8'); } });
 const kuleEtiketi = kademe => `Kule Sv.${kademe}`;
 function kuleNesneKur(t) {
   const yer = kuleYeri(aktifHaritaId, t.id) || { x: t.dogusX || 0, z: t.dogusZ || 0, w: 34 };
@@ -718,13 +719,19 @@ function binaResimleri() {
 function resimliDenizAl() {
   return { map1: amazonDeniz, map2: kuzeyDeniz, cam: camDeniz, baharat: baharatDeniz, karayip: karayipDeniz, cin: cinDeniz, endulus: endulusDeniz, avustralya: avustralyaDeniz, misir: misirDeniz, japonya: japonyaDeniz, afrika: afrikaDeniz, sibirya: sibiryaDeniz, kanada: kanadaDeniz, muson: musonDeniz }[aktifHaritaId];
 }
-// Bulunulan denizdeki pazar kesintisi: denizin Filo Adası varsa ve sahibi varsa
+// Bulunulan denizdeki market vergisi: denizin Filo Adası varsa ve sahibi varsa
 profil.kesintiBagla({
+  ada: () => filoAda.al(),
   oran: () => kesintiOrani(filoAda.al()),
-  ode(para, net, pay) {
+  ode(para, net) {
+    const d = filoAda.al(), f = profil.veri.filoKopya, payOran = kesintiPayOrani(d);
+    if (!payOran) return;
     if (ag.bagli) { ag.filoKesintiPayYolla(para, net); return; }
-    const f = profil.veri.filoKopya;
-    if (adaDostMu(filoAda.al(), f?.id)) f[para === 'inci' ? 'hazineInci' : 'hazineAltin'] += pay;
+    if (!adaDostMu(d, f?.id)) return;
+    const pay = kesintiHesapla(net, para, payOran);
+    if (pay) vergiKazancEkle(f, aktifHaritaId, para, pay, Date.now(), profil.veri.ad || 'Kaptan');
+    filoPanel.kopyaDegisti();
+    profil.kaydet();
   }
 });
 // Tek oyunculuda emek oyuncunun kendi filo kaydına yazılır; çevrimiçinde sunucu sayar
@@ -2563,6 +2570,7 @@ const agOlaylar = {
   filoListeGeldi: m => filoPanel.listeGeldi(m),
   filoBasvurOkGeldi: m => filoPanel.basvurOkGeldi(m),
   filoIsaretGeldi: m => filoPanel.isaretGeldi(m),
+  filoDefterGeldi: m => filoPanel.defterGeldi(m),
   filoBagisOkGeldi: m => filoPanel.bagisOkGeldi(m),
   filoGulleGeldi: m => filoPanel.gulleGeldi(m),
   filoAdaGeldi: m => { filoAda.geldi(m); if (m.duyuru) ganimetBildir(`⚔️ ${m.duyuru}`, '#ffd56b'); },
@@ -4050,12 +4058,24 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   if (typeof adaOlcekYenile === 'function') adaOlcekYenile();
 }
 
+// Ticari Harita'daki "Yelken Aç": gemi, seçilen denize giden yolun ilk kenarına yelken açar; geçiş yine kenardaki düğmeyledir
+function denizeRota(id) {
+  if (oyuncu.hp <= 0) return ganimetBildir('Gemin battı! Önce yeniden yelken aç.', '#ff9b7a');
+  const yol = denizYolu(aktifHaritaId, id, h => kenarGirisAl(h).acik), ilk = yol && haritaKomsulari(aktifHaritaId).find(k => k.id === yol[1]);
+  if (!ilk) return;
+  const p = kenarCikisNoktasi(aktifHaritaId, ilk.dx, ilk.dz, oyuncu.x, oyuncu.z, karada);
+  hedef = new THREE.Vector3(p.x, 0, p.z);
+  if (ag?.bagli) ag.rotaYolla(p.x, p.z, true);
+  ganimetBildir(`🧭 Rota: ${yol.slice(1).map(h => DENIZ_ADI[h]).join(' → ')}`, '#ffd56b');
+}
 dunyaAtlas = dunyaHaritasiKur({
   profil,
   aktifHaritaAl: () => aktifHaritaId,
   testKuzeyAcik,
   onHaritaSec: atlastanGecis,
   onHaritaAcildi: haritaAcildi,
+  ticariAdaAl: () => filoAda,
+  onDenizeRota: denizeRota,
   onKuzeyGorevAl: id => { profil.gorevOdulAl(id); ekonomiUiGuncelle(); tersane?.ciz(); skiller?.ciz?.(); },
   onTestOlay: tip => {
     if (ag?.bagli) { ag.kuzeyTestOlayYolla(tip); return; }

@@ -7,6 +7,7 @@ import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
 import { HARITA_GOREVLERI } from '../../shared/haritaGorevleri.js';
 import { tsiSaatBilgi, sureBicimle } from '../../shared/kuzeyIcerik.js';
+import { ticariHTML } from './ticariHarita.js';
 import { paraMetinHTML, ruhKristalIkonHTML } from './paraIkon.js';
 
 const ATLAS_SVG_IKON = {
@@ -131,7 +132,7 @@ const ATLAS_RUH = {
   hikaye: 'Haritanın normal rotalarının ötesindeki yakamozsuz çivit boyut. Denizin dibindeki uçurumdan uyanan Saf Ruh gemilerinin diyarı.'
 };
 
-export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onHaritaAcildi, onKuzeyGorevAl, onTestOlay }) {
+export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHaritaSec, onHaritaAcildi, ticariAdaAl, onDenizeRota, onKuzeyGorevAl, onTestOlay }) {
   // ---- 1) Tipi & Kuzey Işıkları (Aurora) Atmosferik Ekran Katmanları (GPU-only, 0 layout maliyet!) ----
   let auroraEl = document.getElementById('kuzey-aurora-katman');
   if (!auroraEl) {
@@ -167,7 +168,8 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
   let atlasAcik = false;
   let kenarMod = null; // sınırdan açıldıysa { komsular: [{ id, dx, dz }], git }
   let hikayeAcik = false;
-  let aktifSekme = 'atlas'; // 'atlas' | 'gorevler'
+  let aktifSekme = 'atlas'; // 'atlas' | 'ticari' | 'gorevler'
+  let ticariSecili = ''; // Ticari Harita'da tıklanan deniz; boşsa en ucuz deniz
   let seciliId = 'map3';
   let sonKuzeyDurum = { tipiAktif: false, auroraAktif: false, buzTaciSahip: '' };
   let sayacTimer = 0;
@@ -348,16 +350,17 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
         <div class="kuzey-ust">
           <div>
             <div class="kuzey-eyebrow">BATIK İMPARATORLUK · DENİZCİ ATLASI [M]</div>
-            <h2>${kenarMod ? `Rota: ${durakById[kenarMod.komsular[0].id].kisa}` : 'Büyük Dünya Haritası &amp; Seyir Defteri'}</h2>
+            <h2>${kenarMod ? `Rota: ${durakById[kenarMod.komsular[0].id].kisa}` : aktifSekme === 'ticari' ? 'Ticari Harita' : 'Büyük Dünya Haritası &amp; Seyir Defteri'}</h2>
           </div>
           <div class="kuzey-ust-sag">
             <button type="button" class="ylk-filtre-btn${aktifSekme === 'atlas' ? ' aktif' : ''}" data-atlas-sekme="atlas">🧭 Dünya Haritası</button>
+            <button type="button" class="ylk-filtre-btn${aktifSekme === 'ticari' ? ' aktif' : ''}" data-atlas-sekme="ticari">⚖️ Ticari Harita</button>
             <button type="button" class="ylk-filtre-btn${aktifSekme === 'gorevler' ? ' aktif' : ''}" data-atlas-sekme="gorevler">📜 Görevler</button>
             <button type="button" class="kuzey-kapat" data-atlas-kapat>✕</button>
           </div>
         </div>
 
-        ${aktifSekme === 'atlas' ? `
+        ${aktifSekme === 'ticari' ? ticariHTML({ ada: ticariAdaAl(), burada: aktifId, secili: ticariSecili, haritaGiris: id => profil.haritaGiris(id, testKuzeyAcik), gemiIkon: ATLAS_SVG_IKON.gemi }) : aktifSekme === 'atlas' ? `
           <div class="atlas-p-govde">
             <div class="atlas-p-cerceve">
               <img class="atlas-k-deniz" src="/atlas/deniz15.webp" alt="15 denizin haritası" draggable="false" />
@@ -420,6 +423,8 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     atlasModal.querySelectorAll('[data-atlas-sekme]').forEach(b => {
       b.addEventListener('click', () => { aktifSekme = b.dataset.atlasSekme; atlasCiz(); });
     });
+    atlasModal.querySelectorAll('[data-ticari-sec]').forEach(b => b.addEventListener('click', () => { ticariSecili = b.dataset.ticariSec; atlasCiz(); }));
+    atlasModal.querySelector('[data-ticari-git]')?.addEventListener('click', e => { const id = e.currentTarget.dataset.ticariGit; kapat(); onDenizeRota?.(id); });
     atlasModal.querySelectorAll('[data-durak-sec]').forEach(b => {
       b.addEventListener('click', () => {
         if (kenarMod?.komsular.some(k => k.id === b.dataset.durakSec) && profil.haritaGiris(b.dataset.durakSec, testKuzeyAcik).acik) return haritayaGit(b.dataset.durakSec);
@@ -501,6 +506,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
   function ac(secili = aktifHaritaAl()) {
     atlasAcik = true;
     seciliId = secili;
+    ticariSecili = '';
     atlasModal.classList.remove('sonerek');
     if (!kenarMod) atlasModal.classList.remove('gelerek');
     atlasModal.classList.add('acik');
@@ -531,6 +537,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
   return {
     get acik() { return atlasAcik || hikayeAcik; },
     ac, kenarAc, kapat, acKapa, hikayeAc, kuzeyDurumAyarla,
-    yenile() { if (atlasAcik) atlasCiz(); }
+    yenile() { if (atlasAcik) atlasCiz(); },
+    ticariDegisti() { if (atlasAcik && aktifSekme === 'ticari') atlasCiz(); }
   };
 }

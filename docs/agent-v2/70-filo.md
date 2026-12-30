@@ -45,10 +45,13 @@
 - Vergi oranı değişince **12 saat kilitlenir** (`FILO_ORAN_KILIT_MS`, `filoVergiKilidi`; kayıtta `vergiZaman`). Kararı sunucu verir, aynı orana basmak kilidi başlatmaz.
 
 - **Yeni ada üretimi ve hızlı denetim:** `.claude/skills/filo-adasi/SKILL.md` (istemler, sıra, `dene.mjs`).
-- **Dört bina, dört seviye:** Kereste Kampı (saatlik kereste), Tersane (savunma gemisi; kereste ister), Dökümhane (günlük gülle payı), Pazar (kesinti tavanı %2-5). Bedel ve süre `BINALAR`; Başkan ve Yöneticiler geliştirir, düzenli çalışan filo yaklaşık 10 günde tamamlar.
+- **Dört bina, dört seviye:** Kereste Kampı (saatlik kereste), Tersane (savunma gemisi; kereste ister), Dökümhane (günlük gülle payı), Pazar (fiyat aralığı ±%2-5). Bedel ve süre `BINALAR`; Başkan ve Yöneticiler geliştirir, düzenli çalışan filo yaklaşık 10 günde tamamlar.
 - **Emek:** seyir, gemi batırma, kervan ve günlük görev; kişi başı günde en çok 100. Hiçbir kazanç üye sayısına bölünmez (üye atmayı özendirmesin).
 - **Savunma gemileri (kullanıcı isteği):** gövdeler o denizin NPC ailesinden, hepsi aynı yelkeni taşır (`filoAdaYer.js` → `savunma`; Baharat'ta Sambuk, Gurab, Simurg, Süheyl ve lacivert Gurab yelkeni); ek model ve resim yok. Tek tek çıkarlar: ilki hemen, sonrakiler son çıkan ya da batan gemiden 120 / 80 / 45 / 20 sn sonra (`cikis`). Tersane eksilen gemiyi 20 dakikada bir tamamlar.
-- **Pazar kesintisi:** kod hazır, oran sahibin elinde ve 0'dan başlar; 12 saat kilitlidir. Filonun gelir kaynakları ve Ticari Harita kullanıcıyla yeniden konuşulacak.
+- **Filonun Haracı (2026-12-30, kullanıcı kararı):** denizin sahibi filo market fiyatını −%5…+%5 arasında seçer (aralık Pazar seviyesiyle ±2/3/4/5; 12 saat kilitli). Haraç = seçilen oran + Pazar aralığı; Sv.4'te −5 → %0, 0 → %5, +5 → %10, normal fiyat üzerinden. Sahipsiz ve serbest denizde fiyat normaldir, haraç yoktur. Kural `shared/filoAda.js` (`kesintiliFiyat`, `kesintiPayOrani`, `vergiKazancEkle`); market fiyatı tek yerden geçer: `tersane.js` `marketFiyat` / `marketOdendi`. Ada el değiştirince haraç yeni sahibe akar.
+- **Kazanç ve Defter:** Filo Kasası'nda harita harita Son 24 Saat / Ömür Boyu haraç (yalnız Başkan ve Yöneticiler) ve sağda bütün üyelere açık **Defter** (`shared/filoDefter.js`, en yeni üstte, son 200 kayıt). Kasayı değiştiren her yeni kod `defterYaz` çağırmalı. Vergi, haraç, görev ve kereste kaptan başına günde tek satırda toplanır. İkisi de `filo_durum`a girmez, `filo_defter` paketiyle istenince gelir.
+- **Ticari Harita:** `[M]` içinde sekme (`client/src/ticariHarita.js`): filo renginde sular, arma, mühürde oran, en ucuz limana rota, "Yelken Aç".
+- **Bilinen açık:** çevrimiçi oyunda Filo Kaçakçısı'nın kasadan ödenen malı sunucu kasasından düşmez, Defter'e de yazılmaz.
 
 ## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)
 - **1 Başkan + 3 Yönetici**, toplam 30 üye (2026-12-30; ileride 60 olabilir). Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
