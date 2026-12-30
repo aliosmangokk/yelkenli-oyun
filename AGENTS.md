@@ -15,6 +15,7 @@ Eski tek parça hafıza (Agent V1) arşivdedir: `docs/agent-v1/AGENT_V1.md`. Onu
 - `dist`, `node_modules` ve `eski-surumler` klasörlerini inceleme (derleme ve yayın için kullanılabilirler).
 
 ## Her zaman geçerli
+- **ÇOK ÖNEMLİ — Deneme ve sunucular her zaman en güncel nihai sürümden:** Oyunu yalnız ana klasörün (`/Users/aliosmangok/Desktop/Yelkenli Oyun`) o anki hâlinden derle, sunucuyu oradan aç, orada dene. Worktree veya eski derleme üzerinde deneme yapma, sonuç çıkarma. Adımlar: `docs/agent-v2/02-calisma-kurallari.md` → "Deneme En Güncel Nihai Sürümde Yapılır".
 - İstenmeyen hiçbir ekleme, yan mekanik veya ince ayar yapma.
 - Değişiklik grafiğe, oynanış hissine veya çalışan başka koda dokunacaksa, önce bildir ve onay al.
 - Büyük görsel, ada, gemi veya mekanik değişikliklerinde önce önizleme ve seçenek sun.

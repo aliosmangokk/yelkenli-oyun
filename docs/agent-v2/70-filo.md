@@ -56,6 +56,8 @@
 ## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)
 - **1 Başkan + 3 Yönetici**, toplam 30 üye (2026-12-30; ileride 60 olabilir). Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
 - **Komutlar:** Yardım'ı her üye ister, **Toplan'ı yalnız Başkan** verir (`filoIsaretEngeli`; sunucu da denetler).
+- **Filo sayfasının görünüşü (`client/src/filoSayfa.css`):** Üst kısım resimsizdir (ada resmi "yorucu" bulundu); zemin filonun kendi rengiyle (`--sancak`) hafif aydınlanır, solda arma ve ad, sağda Filo Seviyesi · Deniz · Kaptan sayıları durur. Armanın çelengi filo seviyesiyle değişir (`armaCelenk`, `filoArma.js`). Sayfadaki bütün düğmeler `fd` ailesindendir.
+- **Karşılama paneli (`client/src/filoKarsilama.js`):** Oyuna girince üyenin alınmamış payı (gülle, kale altını) varsa bir kez açılır; "Payını Al" payı verir, altında üye yokken kasaya girenler yazar. Pay yoksa açılmaz. Çevrimiçinde filo verisi gelene kadar bekler (en çok 60 sn), payı sunucu verir.
 - **Üyeler ilk sayfadır:** herkes aynı boyda tek listede; sırayla Başkan, Yöneticiler, üyeler (konum, rütbe madalyonu, seviye, deniz). Çevrimiçi her üyenin satırında "Gruba Davet Et" düğmesi vardır; katkılar Filo Kasası sekmesindedir. Üyeye gurur ve aidiyet hissettirmeli. Büyük Başkan/Yönetici kartları denendi, kullanıcı istemedi.
 - **Düzen:** başlık ve sekmeler sabit, içerik `.fp-govde` içinde tek yönde aşağı akar; kutu içinde kutu kaydırma yok. 1920×1080'de gövde %112 büyür. Filo Kaçakçısı en sağda.
 - **Filosu olmayan kaptan** yalnız "Tüm Filolar" ve "Filo Kur"u görür; Adalar, kule, bina ve kereste bilgisi filoya girince açılır (kullanıcı kararı, 2026-12-30).
