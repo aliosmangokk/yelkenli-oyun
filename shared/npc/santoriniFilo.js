@@ -32,28 +32,28 @@ export const SANTORINI_FILO_AILE = {
   // 3 kademeli adım adım ilerleme: Liman Önü (Gözcü) → Orta Boğazlar (Fırkateyn) → Dış Kenarlar (Kalyon)
   kademeler: [
     {
-      kademe: 1, sv: 2, ad: 'Beyaz Filo Gözcüsü', rol: 'gozcu', tip: 'normal',
+      kademe: 1, sv: 2, ad: 'İkaros Gözcüsü', rol: 'gozcu', tip: 'normal',
       maxHp: 90, zirh: 0, bazHasar: 14, olcek: 0.95, altin: 320, xp: 85, inci: 0, inciKademe: 'yok', gulleIkmal: 14, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.10 },
       armaDna: { govdeTip: 'firtina_avcisi', direkTip: '2', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'tek', tepe: 'flama', yelkenOlcek: 1.02, kavis: 1.05 }
     },
     {
-      kademe: 2, sv: 4, ad: 'Beyaz Filo Fırkateyni', rol: 'akinci', tip: 'normal',
+      kademe: 2, sv: 4, ad: 'Triton Fırkateyni', rol: 'akinci', tip: 'normal',
       maxHp: 260, zirh: 3, bazHasar: 28, olcek: 1.04, altin: 680, xp: 180, inci: 0, inciKademe: 'akinci', gulleIkmal: 22, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.08 },
       armaDna: { govdeTip: 'kraliyet_kalyonu', direkTip: '3', kat: 1, kesim: 'duz', yanKanat: 'yok', pruva: 'cift', tepe: 'flama', yelkenOlcek: 1.10, kavis: 1.08 }
     },
     {
-      kademe: 3, sv: 6, ad: 'Beyaz Filo Kalyonu', rol: 'muhafiz', tip: 'normal',
+      kademe: 3, sv: 6, ad: 'Poseidon Kalyonu', rol: 'muhafiz', tip: 'normal',
       maxHp: 480, zirh: 6, bazHasar: 48, olcek: 1.08, altin: 1250, xp: 320, inci: 0, inciKademe: 'korvet', gulleIkmal: 30, muhimmat: 'demir',
       boya: SANTORINI_BOYA_BEYAZ,
       yelken: { float: 0.06 },
       armaDna: { govdeTip: 'altin_amiral', direkTip: '4', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'uclu', tepe: 'fener', yelkenOlcek: 1.18, kavis: 1.12 }
     },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 8, ad: 'Talos', rol: 'agir', tip: 'normal', maxHp: 900, zirh: 7, bazHasar: 62, olcek: 1.3, altin: 2400, xp: 600, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 8, ad: 'Talos Zırhlısı', rol: 'agir', tip: 'normal', maxHp: 900, zirh: 7, bazHasar: 62, olcek: 1.3, altin: 2400, xp: 600, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
   ]
 };
 

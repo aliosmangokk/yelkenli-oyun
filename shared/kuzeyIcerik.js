@@ -9,7 +9,7 @@ export { KUZEY_BOYA_BUZUL, KUZEY_BOYA_HAYALET, KUZEY_FILO_AILE, DONMUS_FILO_REF,
 export const KUZEY_GOREV_SABLON = [
   { id: 'kuzey_devriye',  tip: 'kuzey_batir', ad: '5 Kuzey Buzul Devriyesi Batır', hedef: 5, altin: 5000, xp: 900, inci: 18 },
   { id: 'kuzey_tipi',     tip: 'tipi_hayatta',ad: 'Tipi Fırtınasında Hayatta Kal', hedef: 1, altin: 3000, xp: 950, inci: 20 },
-  { id: 'kuzey_hayalet',  tip: 'kuzey_muhafiz', ad: '3 Fiyort Muhafızı Batır',   hedef: 3, altin: 5500, xp: 1250, inci: 36 },
+  { id: 'kuzey_hayalet',  tip: 'kuzey_muhafiz', ad: '3 Jotun Muhafızı Batır',   hedef: 3, altin: 5500, xp: 1250, inci: 36 },
   { id: 'kuzey_buz_taci', tip: 'buz_taci',    ad: 'Buz Tacı\'nı Ele Geçir (Her Gece 00:00)', hedef: 1, altin: 6200, xp: 1650, inci: 45 }
 ];
 
@@ -38,7 +38,7 @@ export const KUZEY_GOREV_VERICI = {
     },
     kuzey_hayalet: {
       baslik: 'Fiyordun Muhafızları',
-      metin: 'Buz Tacı\'nın yolunu Fiyort Muhafızları tutuyor. Kuzeyin en ağır zırhlı devriyeleri onlar; geçen kimseyi sağ bırakmazlar. Üçünü buza göm; sonra sana tacın nerede yattığını anlatırım.',
+      metin: 'Buz Tacı\'nın yolunu Jotun Muhafızları tutuyor. Kuzeyin en ağır zırhlı devriyeleri onlar; geçen kimseyi sağ bırakmazlar. Üçünü buza göm; sonra sana tacın nerede yattığını anlatırım.',
       tamam: 'Muhafızlar artık buzun altında. Söz verdiğim gibi: tacın diğer yarısı Donmuş Filo\'nun Amiral Gemisinde, kamarada. Gel, ödülünü al.'
     },
     kuzey_buz_taci: {
@@ -177,7 +177,7 @@ export const KUZEY_OZEL_GEMILER = [
       govdeUzunluk: 1.20,
       boya: KUZEY_BOYA_BUZUL
     },
-    aciklama: 'Satın alınamaz! Donmuş Kuzey\'de 25 Fiyort Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 2.250 Can · 35 Top (14+14+7) · 12 Zırh · +%10 Hız · +7m Menzil.'
+    aciklama: 'Satın alınamaz! Donmuş Kuzey\'de 25 Jotun Muhafızı sonrası inen Sv.8 Buzul Fiyort Lordu\'nda en çok hasar ve son vuruşa %66 şansla hediye edilir · 2.250 Can · 35 Top (14+14+7) · 12 Zırh · +%10 Hız · +7m Menzil.'
   }
 ];
 

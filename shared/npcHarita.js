@@ -37,7 +37,7 @@ const BEKCI = { agresifGorus: 160, savunmaModu: true, hizCarpani: 0.7 };
 const SANCAK = { agresifGorus: 170, savunmaModu: true, hizCarpani: 0.75, yenidenSn: 720 };
 // Başa baş ağır gemi: yaklaşana ateş açar, 3 dakikada bir döner
 const AGIR = { agresifGorus: 115, hizCarpani: 0.9, yenidenSn: 180 };
-// Unutulmuşlar'ın iki büyük gemisi: Kızılbaş Sancakbeyi sancak, Kara Lotus Hükümdarı ağır gemi (sunucu da buradan okur)
+// Unutulmuşlar'ın iki büyük gemisi: Jaguar Reis sancak, Kara Lotus Hükümdarı ağır gemi (sunucu da buradan okur)
 export const map1GemiEk = (aileId, kademe) => aileId === 'kizilbas' && kademe === 3 ? SANCAK : aileId === 'lotus' && kademe === 4 ? { yenidenSn: AGIR.yenidenSn } : {};
 
 // ---- 15 haritanın son sekiz filosu (harita başına 12 gemi) ----
@@ -320,7 +320,7 @@ function filoTanimlari(haritaId) {
     ];
   }
 
-  // Unutulmuşların Adası (12 gemi): Kara Lotus batıda, Kızılbaşlar doğuda; iki cephede karşı karşıya. Çevrimiçi filoyu aynı tabloyla sunucu kurar
+  // Unutulmuşların Adası (12 gemi): Kara Lotus batıda, Kızıl Jaguarlar doğuda; iki cephede karşı karşıya. Çevrimiçi filoyu aynı tabloyla sunucu kurar
   return MAP1_FILO.map(([aileId, kademe, x, z], i) => {
     const aile = KORSAN_AILELERI.find(a => a.id === aileId), kd = aile.kademeler[kademe - 1];
     return aileGemisi(aileId, `offline_${aileId}_${i}`, kd, x, z, MAP1_BOLGE_R, {

@@ -33,7 +33,7 @@ export const HARITALAR = {
     auroraDestek: false,
     ozelAda: true, // adalar render/camDenizi.js ile çizilir (pişirilmiş doku + maske + sis + köprü katmanı)
     kameraUzaklik: 1.25, // Niflheim, Baharat, Fırtına Kıyısı ve Penglai ile aynı gemi-ada dengesi
-    // 0 Başkent Tersanesi · 1 Obsidyen Boğaz · 2 Kara Lotus · 3 Rasathane · 4 Jaguar Şelalesi · 5 Cenote · 6 Teras Şehir & Kemer · 7 Kızılbaşlar
+    // 0 Başkent Tersanesi · 1 Obsidyen Boğaz · 2 Kara Lotus · 3 Rasathane · 4 Jaguar Şelalesi · 5 Cenote · 6 Teras Şehir & Kemer · 7 Kızıl Jaguarlar
     // 8 Taş Baş Burnu · 9 Şelale Kayası · 10 Bazalt Sırt · 11 Su Kemeri Falezi · 12 Nehir Köyü · 13+ mangrov ve kaya adacıkları
     adalar: AMAZON_ADALAR.map(a => [Math.round(a.x), Math.round(a.z), a.r]),
     adaGorsel: AMAZON_ADALAR,
@@ -52,7 +52,7 @@ export const HARITALAR = {
     },
     gecitGiris: { x: 225, z: -855, h: -1.57 }, // yükle ya da savaştan gelen gemi burada belirir, limana kendisi yelken açar
     atlasKonum: { x: 87, y: 18 }, // [M] Büyük Dünya Haritası yüzde koordinatı (3. Durak)
-    aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızılbaş sancak gemilerinin arasında Amiral Rodrigo\'nun emirlerini yerine getir.'
+    aciklama: 'Batık İmparatorluk\'un kadim yağmur ormanı takımadası. Açık denizlerde çarpışan Kara Lotus ve Kızıl Jaguar sancak gemilerinin arasında Amiral Rodrigo\'nun emirlerini yerine getir.'
   },
 
   map2: {

@@ -110,7 +110,7 @@ interface NpcTanim {
   takipMax?: number;
 }
 
-// Yalnızca 2 Korsan Ailesi (Kara Lotus Hanedanı · Kara Kanlı Kızılbaşlar) — haritanın her yerinde gezip savaşırlar!
+// Yalnızca 2 Korsan Ailesi (Kara Lotus Hanedanı · Kızıl Jaguarlar) — haritanın her yerinde gezip savaşırlar!
 const NPC_TANIM: NpcTanim[] = [];
 
 // Hat Savunması Noktası: gemiyi düşmanın ÜSTÜNE değil, düşmanla kendi ev tarafımız (evX, evZ) ARASINDAKI
@@ -163,7 +163,7 @@ function bordaNokta(kaynak: any, hedef: any, mesafe = 68) {
 const BOSS_TETIK_SAYI = 25;
 const m2FiloSuyu = HARITALAR.map2.donmusFilo; // Donmuş Filo'nun gece yarısı çıktığı su
 
-// Map 1 Rakip Aile Çifti: Kara Lotus Hanedanı ↔ Kara Kanlı Kızılbaşlar (tüm haritada dinamik çarpışma!)
+// Map 1 Rakip Aile Çifti: Kara Lotus Hanedanı ↔ Kızıl Jaguarlar (tüm haritada dinamik çarpışma!)
 const CATISMA_CIFTLERI: [string, string][] = [
   ['lotus', 'kizilbas']
 ];
@@ -3602,8 +3602,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
           a.sonSeslenMs = simdi;
           const aile = aileBul(a.tanim.aileId);
           const nida = a.tanim.aileId === 'lotus'
-            ? ['Kızılbaş görüldü, bordaya!', 'Kara Lotus ateş açsın!', 'Hattı koruyun, batırın!']
-            : ['Lotus gemisi göründü, saldırın!', 'Kızılbaş topçuları ateş!', 'Hattı tutun, tam salvo!'];
+            ? ['Jaguar görüldü, bordaya!', 'Kara Lotus ateş açsın!', 'Hattı koruyun, batırın!']
+            : ['Lotus gemisi göründü, saldırın!', 'Jaguar topçuları ateş!', 'Hattı tutun, tam salvo!'];
           this.aoiYayinla(a.s.x, a.s.z, 'npc_seslen', {
             npcId: a.tanim.id, aileId: a.tanim.aileId, metin: nida[Math.floor(Math.random() * nida.length)], renk: aile?.renkHex || '#ffd27a', sure: 2.8
           });
@@ -3849,7 +3849,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
               sec.sonSeslenMs = simdi;
               const sozler = aile.id === 'lotus'
                 ? ['Dayan kardeş, Lotus geliyor!', 'Sancak yardıma yetişiyor!', 'Kardeşimizi yalnız bırakmayız!']
-                : ['Dayan kardeş, Kızılbaş geliyor!', 'Kardeşimize dokunan bizi bulur!', 'Tam yelken yardıma!'];
+                : ['Dayan kardeş, Jaguar geliyor!', 'Kardeşimize dokunan bizi bulur!', 'Tam yelken yardıma!'];
               this.aoiYayinla(sec.s.x, sec.s.z, 'npc_seslen', {
                 npcId: sec.tanim.id, aileId: aile.id, metin: sozler[Math.floor(Math.random() * sozler.length)], renk: aile.renkHex, sure: 3.0
               }, dusman.tip === 'oyuncu' ? [dusman.id] : undefined);

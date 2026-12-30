@@ -1,12 +1,39 @@
 # 40 · NPC Aileleri, NPC Gemileri, Kademe, Rütbe, Boss
 **Bağlı paketler:** 20 (NPC `bazHasar`, `zirh`, `maxHp` → hasar), 41 (hareket/yapay zekâ), 30 (gövde görünümü), 26 (ödüller), 12 (Map 2 NPC'leri)
 
+## Gemi adları (2026-12-31, GÜNCEL)
+
+Kullanıcı kararı: her ad **efsane adı + gemi ya da kaptan adı** olur ve deniz/korsan havası taşır (örnek: Stav Muhafızı). Silah, parça veya doğa olayı ad olmaz (Oni Güllesi, Simurg Yelkeni reddedildi). Haritanın sancağı genelde Reis, Kaptan ya da Amiral'dir.
+
+- Kodda yalnız görünen `ad` değişti; `id`, `rol`, gövde anahtarı (`sambuk`, `kris`…) ve kayıtlar eski adıyla durur. Bu belgenin alt bölümlerinde ve `docs/NPC_AILELERI_PLANI.md` içinde eski adlar geçebilir.
+- **Kızılbaşlar → Kızıl Jaguarlar** (kod `kizilbas` aynı kaldı). Ekranda "Kızılbaş" yazma.
+- Amazon'un sancak görevi gemiyi adından tanır: `main.js` → `/Hükümdar|Jaguar Reis/`. Bu iki ad değişirse orası da değişir.
+- Ad değişince birlikte bakılacaklar: `haritaGorevleri.js`, `map1Gorevler.js`, `kuzeyIcerik.js`, `ruhVeSantoriniGorevler.js`, `npcAileGemi.js`, `kralKatiliLonca.js` → `AILE_LIDER`.
+
+| Aile | Eski → yeni |
+|---|---|
+| Kara Fener (Karayip) | Yaralı Brik → **Yaralı Denizkızı** · Siren Şalopası → **Siren Korsanı** · Enkaz Kalyonu → **Lusca Kalyonu** · Son Işık → **Kara Fener Kaptanı** · Karibdis → **Karibdis Zırhlısı** |
+| Herkül Sütunları (Endülüs) | Hesperia → **Altın Elma Korsanı** · Kalpe → **Herkül Zırhlısı** · Ladon → **Ladon Kalyonu** · Geryon → **Geryon Reis** |
+| Beyaz Filo (Santorini) | Beyaz Filo Gözcüsü → **İkaros Gözcüsü** · Beyaz Filo Fırkateyni → **Triton Fırkateyni** · Beyaz Filo Kalyonu → **Poseidon Kalyonu** · Talos → **Talos Zırhlısı** |
+| Altın Kervan (Baharat) | Sambuk → **Sinbad Levendi** · Bağla → **Karun Hazine Gemisi** · Gurab → **İfrit Kadırgası** · Süheyl → **Süheyl Reis** · Simurg → **Simurg Kalyonu** |
+| Yeşim Nöbet (Doğu Çin) | Jiao Cunku → **Jiao Akıncısı** · Bixi Kulesi → **Bixi Zırhlısı** · Deniz Turnası → **Turna Amirali** · Kunpeng → **Kunpeng Kalyonu** |
+| Dokuz Kuyruk (Japonya) | Kitsune → **Kitsune Kaçakçısı** · Oni → **Oni Zırhlısı** · Umibozu → **Kara Kaptan Umibozu** · Orochi → **Orochi Kalyonu** |
+| Mamut Dişi (Sibirya) | Samur → **Ateş Kuşu Akıncısı** · Morozko → **Morozko Buzkıranı** · Koşçey → **Ölümsüz Kaptan Koşçey** · Mamut → **Mamut Kalyonu** |
+| Buzul Devriyesi (Kuzey) | Ayaz Akıncısı → **Skadi Korsanı** · Fiyort Muhafızı → **Jotun Muhafızı** · Ymir → **Ymir Kalyonu** |
+| Sis Kurtları (Niflheim) | Sköll → **Sköll Drakkarı** · Hati → **Hati Drakkarı** · Mánagarm → **Jarl Mánagarm** · Garm → **Garm Zırhlısı** |
+| Kürkçüler (Kanada) | Loup-Garou → **Kurtadam Korsanı** · Sasquatch → **Sasquatch Kalyonu** · Lanetli Kano → **Şeytanın Kaptanı** · Wendigo → **Wendigo Yağmacısı** |
+| Anansi (Batı Afrika) | Ağ Ören → **Anansi Korsanı** · Ninki Nanka → **Nanka Kalyonu** · Anansi → **Kaptan Anansi** · Sasabonsam → **Sasabonsam Zırhlısı** |
+| Apofis (Mısır) | Skarabe → **Skarabe Yağmacısı** · Sobek → **Sobek Kadırgası** · Apofis → **Kaos Kaptanı Apofis** · Ammit → **Ammit Kalyonu** |
+| Kaplanlar (Muson) | Kris → **Kaplan Korsanı** · Makara → **Barong Kalyonu** · Harimau → **Kaplan Kaptan** · Naga → **Naga Zırhlısı** |
+| Güneyin Dişleri (Avustralya) | Vatoz → **Vatoz Akıncısı** · Tuzlu Diş → **Timsah Zırhlısı** · Terra Australis → **Kayıp Kıta Kaptanı** · Bunyip → **Bunyip Kalyonu** |
+| Kızıl Jaguarlar (Amazon) | Kızılbaş Akıncısı → **Jaguar Akıncısı** · Kara Kan Zırhlısı → **Boitatá Kalyonu** · Kara Kanlı Sancakbeyi → **Jaguar Reis** |
+
 ## Harita zorluğu (2026-12-29, GÜNCEL)
 
 Kullanıcı kararı: **zor haritalar Kuzey, Niflheim, Sibirya, Kanada, Japonya, Doğu Çin ve Avustralya**; kalanlar kolay ya da orta. Bu bölüm aşağıdaki eski basamak sayılarını geçersiz kılar.
 
 - **Ortak sancak:** her haritada sancak gemisi aynıdır (Sv.15, 6.500 can, zırh 13, 94 hasar, 16.000 altın, 1.500 XP, 12 dakikada bir). Sebep: ileri seviye oyuncu tek bir uzak haritaya sıkışmasın, her yerde işi olsun. Kuzey ve Santorini'de sancak yoktur, orada bosslar vardır. Abis ayrı tutulur.
-- **Unutulmuşlar:** Kızılbaş Sancakbeyi ortak sancak, Kara Lotus Hükümdarı ağır gemidir (3 dakikada döner). İkisinin doğuş süresi `shared/npcHarita.js` → `map1GemiEk`. Çevrimiçi kale takviyelerinde ailenin son kademesi gelmez (`DenizOdasi.ts` → `kaleSavunmaAdim`), yoksa sancak ödülü sürekli toplanırdı.
+- **Unutulmuşlar:** Jaguar Reis ortak sancak, Kara Lotus Hükümdarı ağır gemidir (3 dakikada döner). İkisinin doğuş süresi `shared/npcHarita.js` → `map1GemiEk`. Çevrimiçi kale takviyelerinde ailenin son kademesi gelmez (`DenizOdasi.ts` → `kaleSavunmaAdim`), yoksa sancak ödülü sürekli toplanırdı.
 - NPC seviyesi en çok 15'tir (oyuncu tavanıyla aynı); Abis hariç.
 - Bir geminin canı veya altını değişirse birlikte bakılacaklar: görev hedefi ve altını (`haritaGorevleri.js`), kervan kutu değeri (`ticaret.js` → `YUK_DEGERI`), `npm run check`.
 
@@ -14,24 +41,24 @@ Kullanıcı kararı: **zor haritalar Kuzey, Niflheim, Sibirya, Kanada, Japonya, 
 
 | Harita | Akıncı (can/hasar) | Muhafız | Ağır | Sancak |
 |---|---|---|---|---|
-| Donmuş Kuzey | Ayaz Akıncısı Sv.8 · 620/52 | Fiyort Muhafızı Sv.9 · 900/64 | Ymir Sv.10 · 1.700/86 | — |
-| Niflheim | Sköll Sv.9 · 800/60 | Stav Muhafızı Sv.11 · 1.530/61 | Garm Sv.12 · 2.430/93 | Mánagarm Sv.15 · 6.500/94 |
-| Sibirya | Samur Sv.11 · 940/67 | Morozko Sv.12 · 1.780/65 | Mamut Sv.13 · 2.830/97 | Koşçey Sv.15 · 6.500/94 |
-| Doğu Çin | Jiao Cunku Sv.11 · 940/67 | Bixi Kulesi Sv.12 · 1.780/65 | Kunpeng Sv.13 · 2.830/97 | Deniz Turnası Sv.15 · 6.500/94 |
-| Avustralya | Vatoz Sv.13 · 1.150/72 | Tuzlu Diş Sv.15 · 2.150/70 | Bunyip Sv.15 · 3.400/102 | Terra Australis Sv.15 · 6.500/94 |
-| Kanada | Loup-Garou Sv.13 · 1.180/74 | Sasquatch Sv.15 · 2.170/71 | Wendigo Sv.15 · 3.600/104 | Lanetli Kano Sv.15 · 6.500/94 |
-| Japonya | Kitsune Sv.14 · 1.300/72 | Oni Sv.15 · 2.600/80 | Orochi Sv.15 · 4.200/116 | Umibozu Sv.15 · 6.500/94 |
+| Donmuş Kuzey | Skadi Korsanı Sv.8 · 620/52 | Jotun Muhafızı Sv.9 · 900/64 | Ymir Kalyonu Sv.10 · 1.700/86 | — |
+| Niflheim | Sköll Drakkarı Sv.9 · 800/60 | Stav Muhafızı Sv.11 · 1.530/61 | Garm Zırhlısı Sv.12 · 2.430/93 | Jarl Mánagarm Sv.15 · 6.500/94 |
+| Sibirya | Ateş Kuşu Akıncısı Sv.11 · 940/67 | Morozko Buzkıranı Sv.12 · 1.780/65 | Mamut Kalyonu Sv.13 · 2.830/97 | Ölümsüz Kaptan Koşçey Sv.15 · 6.500/94 |
+| Doğu Çin | Jiao Akıncısı Sv.11 · 940/67 | Bixi Zırhlısı Sv.12 · 1.780/65 | Kunpeng Kalyonu Sv.13 · 2.830/97 | Turna Amirali Sv.15 · 6.500/94 |
+| Avustralya | Vatoz Akıncısı Sv.13 · 1.150/72 | Timsah Zırhlısı Sv.15 · 2.150/70 | Bunyip Kalyonu Sv.15 · 3.400/102 | Kayıp Kıta Kaptanı Sv.15 · 6.500/94 |
+| Kanada | Kurtadam Korsanı Sv.13 · 1.180/74 | Sasquatch Kalyonu Sv.15 · 2.170/71 | Wendigo Yağmacısı Sv.15 · 3.600/104 | Şeytanın Kaptanı Sv.15 · 6.500/94 |
+| Japonya | Kitsune Kaçakçısı Sv.14 · 1.300/72 | Oni Zırhlısı Sv.15 · 2.600/80 | Orochi Kalyonu Sv.15 · 4.200/116 | Kara Kaptan Umibozu Sv.15 · 6.500/94 |
 
 **Kolay ve orta haritalar**
 
 | Harita | Akıncı (can/hasar) | Muhafız | Ağır | Sancak |
 |---|---|---|---|---|
-| Endülüs | Hesperia Sv.6 · 400/42 | Kalpe Sv.7 · 650/44 | Ladon Sv.9 · 1.200/66 | Geryon Sv.15 · 6.500/94 |
-| Mısır | Skarabe Sv.6 · 400/42 | Sobek Sv.7 · 650/44 | Ammit Sv.9 · 1.200/66 | Apofis Sv.15 · 6.500/94 |
-| Baharat | Sambuk Sv.7 · 450/44 | Gurab Sv.8 · 700/48 | Simurg Sv.9 · 1.300/70 | Süheyl Sv.15 · 6.500/94 |
-| Batı Afrika | Ağ Ören Sv.7 · 530/48 | Ninki Nanka Sv.8 · 800/56 | Sasabonsam Sv.10 · 1.500/78 | Anansi Sv.15 · 6.500/94 |
-| Fırtına Kıyısı | Siren Şalopası Sv.8 · 580/50 | Enkaz Kalyonu Sv.9 · 850/60 | Karibdis Sv.10 · 1.600/82 | Son Işık Sv.15 · 6.500/94 |
-| Muson | Kris Sv.8 · 580/50 | Makara Sv.9 · 850/60 | Naga Sv.10 · 1.600/82 | Harimau Sv.15 · 6.500/94 |
+| Endülüs | Altın Elma Korsanı Sv.6 · 400/42 | Herkül Zırhlısı Sv.7 · 650/44 | Ladon Kalyonu Sv.9 · 1.200/66 | Geryon Reis Sv.15 · 6.500/94 |
+| Mısır | Skarabe Yağmacısı Sv.6 · 400/42 | Sobek Kadırgası Sv.7 · 650/44 | Ammit Kalyonu Sv.9 · 1.200/66 | Kaos Kaptanı Apofis Sv.15 · 6.500/94 |
+| Baharat | Sinbad Levendi Sv.7 · 450/44 | İfrit Kadırgası Sv.8 · 700/48 | Simurg Kalyonu Sv.9 · 1.300/70 | Süheyl Reis Sv.15 · 6.500/94 |
+| Batı Afrika | Anansi Korsanı Sv.7 · 530/48 | Nanka Kalyonu Sv.8 · 800/56 | Sasabonsam Zırhlısı Sv.10 · 1.500/78 | Kaptan Anansi Sv.15 · 6.500/94 |
+| Fırtına Kıyısı | Siren Korsanı Sv.8 · 580/50 | Lusca Kalyonu Sv.9 · 850/60 | Karibdis Zırhlısı Sv.10 · 1.600/82 | Kara Fener Kaptanı Sv.15 · 6.500/94 |
+| Muson | Kaplan Korsanı Sv.8 · 580/50 | Barong Kalyonu Sv.9 · 850/60 | Naga Zırhlısı Sv.10 · 1.600/82 | Kaplan Kaptan Sv.15 · 6.500/94 |
 
 ## Kod haritası
 | Yer | Ne |

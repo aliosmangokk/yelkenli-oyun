@@ -31,21 +31,21 @@ export const KUZEY_FILO_AILE = {
   ],
   kademeler: [
     {
-      kademe: 1, sv: 8, ad: 'Ayaz Akıncısı', rol: 'akinci', tip: 'normal', // normal atış hızı; sık ateş yalnız Muhafız'da
+      kademe: 1, sv: 8, ad: 'Skadi Korsanı', rol: 'akinci', tip: 'normal', // normal atış hızı; sık ateş yalnız Muhafız'da
       maxHp: 620, zirh: 6, bazHasar: 52, olcek: 1.24, altin: 1400, xp: 330, inci: 0, inciKademe: 'korvet', gulleIkmal: 28, muhimmat: 'kar',
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.08 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '3', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.24, kavis: 1.22 }
     },
     {
-      kademe: 2, sv: 9, ad: 'Fiyort Muhafızı', rol: 'muhafiz', tip: 'buyuk',
+      kademe: 2, sv: 9, ad: 'Jotun Muhafızı', rol: 'muhafiz', tip: 'buyuk',
       maxHp: 900, zirh: 8, bazHasar: 64, olcek: 1.36, altin: 2100, xp: 400, inci: 0, inciKademe: 'korvet', gulleIkmal: 36, muhimmat: 'kar',
       boya: KUZEY_BOYA_BUZUL,
       yelken: { paketId: 'kuzey_flama', float: 0.03 },
       armaDna: { govdeTip: 'okyanus_hukumdari', direkTip: '3', kat: 2, kesim: 'duz', yanKanat: 'tam', pruva: 'cift', tepe: 'imparator', yelkenOlcek: 1.34, kavis: 1.30 }
     },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 3, sv: 10, ad: 'Ymir', rol: 'agir', tip: 'normal', maxHp: 1700, zirh: 10, bazHasar: 86, olcek: 1.5, altin: 4200, xp: 520, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'kar', armaDna: {} }
+    { kademe: 3, sv: 10, ad: 'Ymir Kalyonu', rol: 'agir', tip: 'normal', maxHp: 1700, zirh: 10, bazHasar: 86, olcek: 1.5, altin: 4200, xp: 520, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'kar', armaDna: {} }
   ]
 };
 

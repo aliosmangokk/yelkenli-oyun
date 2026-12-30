@@ -34,7 +34,7 @@ const ATLAS_DURAKLAR = [
   {
     id: 'map1', roma: '11. Harita', no: 11, kisa: 'Amazon', ad: 'Amazon', alt: 'Yağmur Ormanları & Rakip Kaleler',
     hazir: true,
-    liman: 'Başkent Tersanesi', filo: 'Kara Lotus & Kızılbaşlar',
+    liman: 'Başkent Tersanesi', filo: 'Kara Lotus & Kızıl Jaguarlar',
     boss: 'Aile Sancak Gemileri',
     hikaye: 'Sağanak yağmurlar, Aztek piramitleri ve şelaleler arasında batan imparatorluğun eski başkenti. Boş kalan taht için iki kadim korsan hanedanı bitmeyen bir savaş veriyor.'
   },

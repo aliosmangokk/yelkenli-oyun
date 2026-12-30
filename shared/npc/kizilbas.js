@@ -1,8 +1,8 @@
-// Kara Kanlı Kızılbaşlar · Map 1, Ada 7
+// Kızıl Jaguarlar · Amazon (map1), Ada 7. Kod adı eskiden kalma: 'kizilbas' (kayıtlar bunu kullanır, değiştirme)
 export const KIZILBAS = {
   id: 'kizilbas',
-  ad: 'Kara Kanlı Kızılbaşlar',
-  kisaAd: 'Kızılbaşlar',
+  ad: 'Kızıl Jaguarlar',
+  kisaAd: 'Kızıl Jaguarlar',
   harf: 'K',
   adaIdx: 7,
   // Unutulmuşların Adası · Ada 7'nin batısındaki açık su (kıyıya 60 m): takviyeler buradan çıkar
@@ -12,9 +12,9 @@ export const KIZILBAS = {
   takipMaxR: 235,
   alarmMenzil: [220, 178, 138],
   sozler: [
-    ['Hrrrrr... Kanlı sulara girdin!', 'Hrrrrr... Defol buradan korsan!', 'Kızılbaş kalesine yaklaşılmaz!'],
+    ['Hrrrrr... Kanlı sulara girdin!', 'Hrrrrr... Defol buradan korsan!', 'Jaguar kalesine yaklaşılmaz!'],
     ['Hrrrrr... Zırhlılar öne çık!', 'Gövdeni delik deşik edeceğiz!', 'Kaçamazsın, topçular hazır!'],
-    ['Hrrrrr... Sancakbeyi emri: batırın!', 'Denizin dibini boylayacaksın!', 'Parçalayın şunu, tam salvo!']
+    ['Hrrrrr... Jaguar Reis emretti: batırın!', 'Denizin dibini boylayacaksın!', 'Parçalayın şunu, tam salvo!']
   ],
   renkHex: '#ff3b3b',
   yelkenRenk: 0xd9443b,
@@ -26,19 +26,19 @@ export const KIZILBAS = {
   terfiUst: 2, // zaferle en çok bu kademeye çıkılır; sancak gemisi kendi başına doğar
   kademeler: [
     {
-      kademe: 1, sv: 8, ad: 'Kızılbaş Akıncısı', rol: 'gozcu', tip: 'korsan',
+      kademe: 1, sv: 8, ad: 'Jaguar Akıncısı', rol: 'gozcu', tip: 'korsan',
       maxHp: 560, zirh: 6, bazHasar: 48, olcek: 1.04, altin: 1400, xp: 340, inci: 0, inciKademe: 'akinci', gulleIkmal: 18, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'kizil_barbaros', direkTip: '3', kat: 1, kesim: 'kalkan', yanKanat: 'yok', pruva: 'flok', tepe: 'flama', yelkenOlcek: 1.08, kavis: 1.15 }
     },
     {
-      kademe: 2, sv: 9, ad: 'Kara Kan Zırhlısı', rol: 'akinci', tip: 'buyuk',
+      kademe: 2, sv: 9, ad: 'Boitatá Kalyonu', rol: 'akinci', tip: 'buyuk',
       maxHp: 850, zirh: 8, bazHasar: 60, olcek: 1.20, altin: 2050, xp: 420, inci: 0, inciKademe: 'korvet', gulleIkmal: 25, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '3egik', kat: 2, kesim: 'kalkan', yanKanat: 'ust', pruva: 'burun', tepe: 'flama', yelkenOlcek: 1.20, kavis: 1.18 }
     },
     {
-      kademe: 3, sv: 15, ad: 'Kara Kanlı Sancakbeyi', rol: 'sancak', tip: 'buyuk',
+      kademe: 3, sv: 15, ad: 'Jaguar Reis', rol: 'sancak', tip: 'buyuk',
       maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 1.38, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 40, muhimmat: 'demir',
       yelken: { paketId: null, float: 0.04 },
       armaDna: { govdeTip: 'pirate_storm', direkTip: '4', kat: 2, kesim: 'kalkan', yanKanat: 'tam', pruva: 'burun', tepe: 'imparator', yelkenOlcek: 1.30, kavis: 1.22 }

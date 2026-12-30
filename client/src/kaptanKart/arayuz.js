@@ -328,7 +328,7 @@ export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizl
   const lD = itibarDurum(itibar.lotus);
   const kD = itibarDurum(itibar.kizilbas);
   const cephaneNot = dostAile
-    ? `<div class="kk-itibar-durum">⚓ ${dostAile === 'lotus' ? 'Kara Lotus' : 'Kızılbaş'} Kalesi Sığınak &amp; Cephaneci: ${statYazi(cephane)}</div>`
+    ? `<div class="kk-itibar-durum">⚓ ${dostAile === 'lotus' ? 'Kara Lotus' : 'Kızıl Jaguar'} Kalesi Sığınak &amp; Cephaneci: ${statYazi(cephane)}</div>`
     : `<div class="kk-itibar-durum uyari">±${AILE_ITIBAR_ATESKES_ESIK} itibara kadar ateşkes · +${sayi(AILE_ITIBAR_DOST_ESIK)}'de Dost Kale açılır.</div>`;
 
   const sicilKutuHTML = `<div class="kk-kutu-bas"><span>Kaptan Sicili</span><b>${unvan}</b></div>
@@ -340,7 +340,7 @@ export function kaptanGelistirmeCiz(kap, durum, { durumDegisti = () => {}, onizl
     </div>
     <div class="kk-itibar-kutu">
       <div class="kk-itibar-satir"><span>🪷 Kara Lotus</span><b style="color:${lD.renk}">${lD.yazi}</b></div>
-      <div class="kk-itibar-satir"><span>⚔️ Kızılbaş</span><b style="color:${kD.renk}">${kD.yazi}</b></div>
+      <div class="kk-itibar-satir"><span>⚔️ Kızıl Jaguar</span><b style="color:${kD.renk}">${kD.yazi}</b></div>
       ${cephaneNot}
     </div>`;
 

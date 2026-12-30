@@ -5,8 +5,8 @@ export const MAP1_GOREV_SABLON = [
   { id: 'map1_ilk_av',       tip: 'map1_batir',     ad: 'Açık Denizde 3 Korsan Gemisi Batır',            hedef: 3, altin: 4500,  xp: 1000,  inci: 40  },
   { id: 'map1_lotus_av',     tip: 'lotus_batir',    ad: 'Kara Lotus Filosundan 4 Gemi Batır',            hedef: 4, altin: 5000, xp: 1150,  inci: 50  },
   { id: 'map1_sandik',       tip: 'map1_batir',     ad: 'Açık Denizde 5 Korsan Gemisi Batır',            hedef: 5, altin: 6000, xp: 1300,  inci: 60  },
-  { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kara Kanlı Kızılbaşlardan 4 Gemi Batır',        hedef: 4, altin: 6500, xp: 1500,  inci: 70 },
-  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Sancakbeyi)', hedef: 1, altin: 8000, xp: 2200,  inci: 80 }
+  { id: 'map1_kizilbas_av',  tip: 'kizilbas_batir', ad: 'Kızıl Jaguarlardan 4 Gemi Batır',        hedef: 4, altin: 6500, xp: 1500,  inci: 70 },
+  { id: 'map1_sancak',       tip: 'sancak_batir',   ad: 'Bir Aile Sancak Gemisi Batır (Hükümdar / Jaguar Reis)', hedef: 1, altin: 8000, xp: 2200,  inci: 80 }
 ];
 
 // Başkent Tersanesi görev vericisi: Unutulmuşların Adası (Map 1) görevlerini iskelede sırayla, mühürlü emir olarak verir.
@@ -29,7 +29,7 @@ export const MAP1_GOREV_VERICI = {
   mektuplar: {
     map1_ilk_av: {
       baslik: 'Tahtı Boş Kalan Başkent',
-      metin: 'Magnus\'un mektubu senden önce vardı kaptan; kuzeyin buzlarından sağ çıkanı burada kimse hafife almaz. Son imparator tacının yarısını kuzeye kaçırdığında bu başkent tahtsız kaldı. Şimdi Kara Lotus ile Kızılbaşlar o boş taht için dövüşüyor, bizi de limana hapsettiler. Hangi bayraktan olursa olsun üç gemilerini batır.',
+      metin: 'Magnus\'un mektubu senden önce vardı kaptan; kuzeyin buzlarından sağ çıkanı burada kimse hafife almaz. Son imparator tacının yarısını kuzeye kaçırdığında bu başkent tahtsız kaldı. Şimdi Kara Lotus ile Kızıl Jaguarlar o boş taht için dövüşüyor, bizi de limana hapsettiler. Hangi bayraktan olursa olsun üç gemilerini batır.',
       tamam: 'Üçü de denizin dibini boyladı. Magnus seni az bile anlatmış kaptan. Rıhtıma yanaş, ilk ödülünü al.'
     },
     map1_lotus_av: {
@@ -44,12 +44,12 @@ export const MAP1_GOREV_VERICI = {
     },
     map1_kizilbas_av: {
       baslik: 'Kızıl Yelkenlere Karşı',
-      metin: 'Doğu rasathanesinden yayılan Kara Kanlı Kızılbaşlar en zırhlı teknelerle saldırıyor. Onların hat savunmasını yarmak yürek ister. Dört Kızılbaş gemisini batır; o zaman sana hanedanların sancak gemilerinden söz ederim.',
-      tamam: 'Kızılbaş zırhlıları bile önünde duramadı. Artık bu takımadada adını bilmeyen kalmadı kaptan. Gel, ödülünü al.'
+      metin: 'Doğu rasathanesinden yayılan Kızıl Jaguarlar en zırhlı teknelerle saldırıyor. Onların hat savunmasını yarmak yürek ister. Dört Jaguar gemisini batır; o zaman sana hanedanların sancak gemilerinden söz ederim.',
+      tamam: 'Jaguar zırhlıları bile önünde duramadı. Artık bu takımadada adını bilmeyen kalmadı kaptan. Gel, ödülünü al.'
     },
     map1_sancak: {
       baslik: 'Sancak Gemisinin Düşüşü',
-      metin: 'İki hanedanın da başını çeken dev sancak gemileri açık denizde geziyor: Kara Lotus Hükümdarı ya da Kara Kanlı Sancakbeyi. İkisi de kendini yeni imparator sanıyor. Birini dibe göndermeden bu sular durulmaz. Toplarını hazırla ve sancak gemisini avla.',
+      metin: 'İki hanedanın da başını çeken dev sancak gemileri açık denizde geziyor: Kara Lotus Hükümdarı ya da Jaguar Reis. İkisi de kendini yeni imparator sanıyor. Birini dibe göndermeden bu sular durulmaz. Toplarını hazırla ve sancak gemisini avla.',
       tamam: 'Bir sancak gemisi daha tarihe karıştı! Tayfalar iskelede senin için kadeh kaldırıyor kaptan. Gel, büyük ödülünü al.'
     }
   },

@@ -175,7 +175,7 @@ export const SISE_BILMECELER = [
     odul: { altin: 3200, inci: 28, karGulle: 70, xp: 500 }
   },
   {
-    id: 'm1_orman_selale', harita: 'map1', ad: 'Kızılbaş Kör Noktası',
+    id: 'm1_orman_selale', harita: 'map1', ad: 'Jaguar Kör Noktası',
     bilmece: 'Doğu sınırındaki orman şelalesinin güneyindeki yalnız kayalıkta, nöbetçi kulelerinin göremediği noktada.',
     x: 693, z: 130, r: 46,
     odul: { altin: 3300, inci: 30, karGulle: 70, xp: 520 }

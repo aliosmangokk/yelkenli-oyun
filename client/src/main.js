@@ -2519,7 +2519,7 @@ const agOlaylar = {
     if (xp > 0) profil.xpEkle(xp);
     profil.seyirOlay?.('npc', {
       harita: aktifHaritaId,
-      sancakMi: /Hükümdar|Sancakbeyi|Amiral/i.test(String(m.ad || '')),
+      sancakMi: /Hükümdar|Jaguar Reis/i.test(String(m.ad || '')),
       hedefAd: m.ad
     });
     egitim?.olay('npc_batir');
@@ -2543,7 +2543,7 @@ const agOlaylar = {
       profil.gorevIlerlet('map1_batir', 1, 'map1');
       if (m.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
       if (m.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
-      const sancakMi = /Hükümdar|Sancakbeyi/i.test(String(m.ad || ''));
+      const sancakMi = /Hükümdar|Jaguar Reis/i.test(String(m.ad || ''));
       if (sancakMi) profil.gorevIlerlet('sancak_batir', 1, 'map1');
       profil.gorevIlerlet(m.npcTip === 'buyuk' ? 'korsan' : (m.npcTip || 'korsan'), 1);
       dunyaAtlas?.yenile?.();
@@ -6489,7 +6489,7 @@ function batti(d, kritikSon = false) {
   yerelEmek('npc');
   profil.seyirOlay?.('npc', {
     harita: aktifHaritaId,
-    sancakMi: d.s?.tip === 'boss' || !!d.sancak || /Hükümdar|Sancakbeyi|Amiral/i.test(String(d.ad || '')),
+    sancakMi: d.s?.tip === 'boss' || !!d.sancak || /Hükümdar|Jaguar Reis/i.test(String(d.ad || '')),
     hedefAd: d.ad
   });
   if (d.aileId) {
@@ -6590,7 +6590,7 @@ function batti(d, kritikSon = false) {
     profil.gorevIlerlet('map1_batir', 1, 'map1');
     if (d.aileId === 'lotus') profil.gorevIlerlet('lotus_batir', 1, 'map1');
     if (d.aileId === 'kizilbas') profil.gorevIlerlet('kizilbas_batir', 1, 'map1');
-    const sancakMi = /Hükümdar|Sancakbeyi/i.test(String(d.ad || ''));
+    const sancakMi = /Hükümdar|Jaguar Reis/i.test(String(d.ad || ''));
     if (sancakMi) profil.gorevIlerlet('sancak_batir', 1, 'map1');
     dunyaAtlas?.yenile?.();
   }

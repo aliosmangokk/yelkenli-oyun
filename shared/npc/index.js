@@ -34,7 +34,7 @@ import { RUH_FILO_AILE, RUH_FILO_GORUNUM, RUH_BOSS_REF, RUH_DOGUS_AYAR, RUH_BOSS
 
 export { SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE, SANTORINI_FILO_AILE, HERKUL_AILE, APOFIS_AILE, ANANSI_AILE, MAMUT_AILE, KURKCU_AILE, KAPLAN_AILE, KUYRUK_AILE, GUNEY_AILE, RUH_FILO_AILE, RUH_BOSS_REF, RUH_DOGUS_AYAR, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla };
 
-// Map 1: Yalnızca Kara Lotus Hanedanı & Kara Kanlı Kızılbaşlar (tüm haritada gezen rakip filolar)
+// Map 1: Yalnızca Kara Lotus Hanedanı & Kızıl Jaguarlar (tüm haritada gezen rakip filolar)
 export const MAP1_AILELERI = [LOTUS, KIZILBAS];
 export const AILE_GORUNUM = {
   lotus: LOTUS_GORUNUM,

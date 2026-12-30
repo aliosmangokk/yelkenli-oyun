@@ -38,7 +38,7 @@ export function aileDusmanlikBilgi(kesilen = 0) {
   return { seviye: 0, yildiz: '', ad: 'Tarafsız Sular', bonusCarpan: 1.00 };
 }
 
-// İki Yönlü Korsan Ailesi İtibarı (Kara Lotus ↔ Kızılbaşlar · -1000 .. +1000)
+// İki Yönlü Korsan Ailesi İtibarı (Kara Lotus ↔ Kızıl Jaguarlar · -1000 .. +1000)
 // · İki tarafta da 50 itibara ulaşıncaya kadar PvP/keşif oyuncusuna ateş açılmaz!
 // · +1.000 sempatide dost kale (Ada 2 veya Ada 7) sığınma/hızlı tamir verir ve Aile Cephanecisi açılır!
 export const AILE_ITIBAR_ATESKES_ESIK = 50;
@@ -99,11 +99,11 @@ export function dostKaleSiginakMi(x, z, itibarObj, haritaId = 'map1') {
   return Math.hypot(x - aile.merkezX, z - aile.merkezZ) <= 160 ? aile : null;
 }
 
-// +1.000 sempati Aile Cephanecisi pasifi (Lotus: +%6 Hız & Dönüş · Kızılbaş: +2 Zırh & +%4 Hasar)
+// +1.000 sempati Aile Cephanecisi pasifi (Lotus: +%6 Hız & Dönüş · Kızıl Jaguar: +2 Zırh & +%4 Hasar)
 export function aileCephaneciBonusu(itibarObj) {
   const dostId = dostAileIdBul(itibarObj);
   if (dostId === 'lotus') return { aileId: 'lotus', ad: 'Lotus Sis & Hız Tılsımı', hizYuzde: 6, donusYuzde: 6, zirh: 0, hasarYuzde: 0 };
-  if (dostId === 'kizilbas') return { aileId: 'kizilbas', ad: 'Kızılbaş Barut & Zırh Perçini', hizYuzde: 0, donusYuzde: 0, zirh: 2, hasarYuzde: 4 };
+  if (dostId === 'kizilbas') return { aileId: 'kizilbas', ad: 'Jaguar Barut & Zırh Perçini', hizYuzde: 0, donusYuzde: 0, zirh: 2, hasarYuzde: 4 };
   return null;
 }
 
@@ -134,7 +134,7 @@ const AILE_RUTBE_UNVAN = {
   anansi_kardesligi: ['Ağ Kuran', 'Masal Bozan', 'Sekiz Kollu Bela'],
   mamut_disi: ['Diş Avcısı', 'Ayaz Yürekli', 'Ölümsüzün Kılıcı'],
   lanetli_kurkculer: ['Kürk Hırsızı', 'Sürü Başı', 'Uçan Kanonun Laneti'],
-  muson_kaplanlari: ['Kris Ustası', 'Geçit Kaplanı', 'Musonun Pençesi'],
+  muson_kaplanlari: ['Hançer Ustası', 'Geçit Kaplanı', 'Musonun Pençesi'],
   dokuz_kuyruk: ['Tilki Gözü', 'Maske Kıran', 'Dokuzuncu Kuyruk'],
   guneyin_disleri: ['Resif Kurdu', 'Çene Kıran', 'Bilinmeyen Kıtanın Fatihi'],
   santorini_filo: ['Adalar Avcısı',  'Kaldera Muhafızı', 'Beyaz Filo Komutanı']

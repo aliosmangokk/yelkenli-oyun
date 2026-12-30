@@ -10,7 +10,7 @@
 - Rütbe adları (`shared/sim.js` `RUTBELER`): Miço (1) → Denizci (2) → Topçu Başı (3) → Reis (5) → Kaptan (7) → Kıdemli Kaptan (9) → Korsan Beyi (11) → Filo Amirali (13) → Efsane Amiral (15). Parantez içi: unvanın geldiği seviye. Seviye tavanı 15.
 - Korsan Namı unvanı `korsanNamiUnvan`, aile düşmanlığı `aileDusmanlikBilgi` (`shared/aileler.js`).
 - Dünya turu (2026-12-29): sabit sıra yoktur. Oyun ortadaki **Santorini**'de (`map3`) başlar; görevleri biten her harita bir komşu harita açma hakkı verir, rotayı oyuncu seçer (bkz. 10). Harita belgeleri: `docs/FIRTINA_KIYISI_HARITASI.md` (Karayip), `docs/CIN_HARITASI.md`, `docs/ENDULUS_HARITASI.md`. **Ruh Ağacı Koyu** (`ruh`) düzenin dışındadır, bilerek herkese açıktır.
-- Hikâye bağı: son imparator batarken tacın yarısı kuzeye kaçırıldı (Buz Tacı, MORS'ta); Lotus ile Kızılbaşlar boş kalan taht için savaşıyor. Aurelia → Magnus → Rodrigo mektupları bu sırayla birbirine bağlanır; ekranda "Amazon" değil **Amazon** yazılır.
+- Hikâye bağı: son imparator batarken tacın yarısı kuzeye kaçırıldı (Buz Tacı, MORS'ta); Lotus ile Kızıl Jaguarlar boş kalan taht için savaşıyor. Aurelia → Magnus → Rodrigo mektupları bu sırayla birbirine bağlanır; ekranda "Amazon" değil **Amazon** yazılır.
 - Görev veren karakterler: Santorini **Aurelia Marina**, Kuzey **Magnus Eisenbart**, Amazon **Amiral Rodrigo de Solis** (bkz. 72).
 
 ## ⚠ V1 ile kod farkı

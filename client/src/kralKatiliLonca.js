@@ -29,7 +29,7 @@ const DIGER_AILELER = [
   ['kara_fener', 'karayip'], ['muson_kaplanlari', 'muson'], ['yesim_nobet', 'cin'], ['dokuz_kuyruk', 'japonya'],
   ['guneyin_disleri', 'avustralya'], ['ruh_filo', 'ruh']
 ];
-const AILE_LIDER = { santorini_filo: 'Talos', ruh_filo: RUH_BOSS_REF.ad };
+const AILE_LIDER = { santorini_filo: 'Talos Zırhlısı', ruh_filo: RUH_BOSS_REF.ad };
 const AILE_RENK = { dokuz_kuyruk: '#e2718c' }; // ailenin kendi koyu kızılı lacivert zeminde okunmuyor
 
 export const LONCA_KONUMLAR = {
@@ -775,7 +775,7 @@ export function kralKatiliLoncaKur({
         },
         {
           id: 'kizilbas',
-          ad: 'Kara Kanlı Kızılbaşlar',
+          ad: 'Kızıl Jaguarlar',
           yelken: kizilKorsanYelkenImg,
           renk: '#ff6e5a',
           harita: 'Amazon',

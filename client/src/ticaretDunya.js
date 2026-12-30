@@ -59,7 +59,7 @@ function haritaYerlesikKervan(hid, slotIdx) {
   if (hid === 'map2') return { aileId: 'kuzey_filo', ad: 'BUZUL FİLO KERVANI', maxKad: 2 };
   if (hid === 'map1') return slotIdx % 2 === 0
     ? { aileId: 'lotus', ad: 'KARA LOTUS KERVANI', maxKad: 3 }
-    : { aileId: 'kizilbas', ad: 'KIZILBAŞ KERVANI', maxKad: 3 };
+    : { aileId: 'kizilbas', ad: 'KIZIL JAGUAR KERVANI', maxKad: 3 };
   return { aileId: 'santorini_filo', ad: 'BEYAZ FİLO KERVANI', maxKad: 3 };
 }
 

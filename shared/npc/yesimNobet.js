@@ -19,11 +19,11 @@ export const YESIM_NOBET_AILE = {
     ['Kule yerinden oynamaz!', 'Yazıt burada, son sözün de burada!', 'Turnanın gölgesinden çık!']
   ],
   kademeler: [
-    { kademe: 1, sv: 11, ad: 'Jiao Cunku', rol: 'akinci', tip: 'normal', maxHp: 940, zirh: 7, bazHasar: 67, olcek: 1.3, altin: 2050, xp: 275, inci: 0, inciKademe: 'akinci', gulleIkmal: 30, muhimmat: 'demir', armaDna: {} },
-    { kademe: 2, sv: 12, ad: 'Bixi Kulesi', rol: 'muhafiz', tip: 'buyuk', maxHp: 1780, zirh: 10, bazHasar: 65, olcek: 1.6, altin: 4050, xp: 460, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} },
-    { kademe: 3, sv: 15, ad: 'Deniz Turnası', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 2.0, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
+    { kademe: 1, sv: 11, ad: 'Jiao Akıncısı', rol: 'akinci', tip: 'normal', maxHp: 940, zirh: 7, bazHasar: 67, olcek: 1.3, altin: 2050, xp: 275, inci: 0, inciKademe: 'akinci', gulleIkmal: 30, muhimmat: 'demir', armaDna: {} },
+    { kademe: 2, sv: 12, ad: 'Bixi Zırhlısı', rol: 'muhafiz', tip: 'buyuk', maxHp: 1780, zirh: 10, bazHasar: 65, olcek: 1.6, altin: 4050, xp: 460, inci: 0, inciKademe: 'korvet', gulleIkmal: 40, muhimmat: 'demir', armaDna: {} },
+    { kademe: 3, sv: 15, ad: 'Turna Amirali', rol: 'sancak', tip: 'buyuk', maxHp: 6500, zirh: 13, bazHasar: 94, olcek: 2.0, altin: 16000, xp: 1500, inci: 0, inciKademe: 'amiral', gulleIkmal: 60, muhimmat: 'demir', armaDna: {} },
     // Başa baş dövüşen ağır gemi: canı ve salvosu oyuncunun büyük gemilerine göre ayarlı
-    { kademe: 4, sv: 13, ad: 'Kunpeng', rol: 'agir', tip: 'normal', maxHp: 2830, zirh: 12, bazHasar: 97, olcek: 1.7, altin: 6800, xp: 735, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
+    { kademe: 4, sv: 13, ad: 'Kunpeng Kalyonu', rol: 'agir', tip: 'normal', maxHp: 2830, zirh: 12, bazHasar: 97, olcek: 1.7, altin: 6800, xp: 735, inci: 0, inciKademe: 'korvet', gulleIkmal: 44, muhimmat: 'demir', armaDna: {} }
   ]
 };
 export const YESIM_NOBET_GORUNUM = { ozelGemiler: ['jiao', 'bixi', 'turna', 'kunpeng'] };
