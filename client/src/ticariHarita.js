@@ -8,12 +8,13 @@ import { kesintiOrani, kesintiPayOrani, kesintiliFiyat } from '../../shared/filo
 import { filoArma } from './filoArma.js';
 
 const Y = .5625, ORNEK = 10000; // harita resmi 16:9
-// ticaret15.webp üzerindeki adalar (%)
-const YER = {
-  kanada: [16, 28], cam: [32.5, 22], map2: [50, 26], sibirya: [67.5, 21], japonya: [84, 27],
-  karayip: [17.5, 54], endulus: [33, 49], map3: [49, 52], baharat: [67, 49.5], cin: [83.5, 53],
-  map1: [16.5, 79], afrika: [32, 75], misir: [50, 79.5], muson: [67.5, 72], avustralya: [83, 76]
+// ticaret15.webp üzerindeki adaların kutusu (%): sol, sağ, üst, alt, yazının ortası
+const KUTU = {
+  kanada: [11.5, 21, 19, 35, 17], cam: [28, 36.6, 14, 28], map2: [45, 54.5, 20, 30.5], sibirya: [62, 72.7, 12, 28], japonya: [78, 88, 19, 33.5],
+  karayip: [12.4, 23, 46, 59.5], endulus: [27.7, 38.3, 41, 54], map3: [45, 52.6, 43, 58.5], baharat: [61.5, 72, 41, 55.5], cin: [78, 88, 45, 58],
+  map1: [11.8, 21.9, 69, 85, 17], afrika: [27.5, 36.6, 66, 80], misir: [45, 55.3, 71, 83.5], muson: [62.5, 72.7, 66, 81.5], avustralya: [76, 86.5, 67, 81, 80]
 };
+const YER = Object.fromEntries(Object.entries(KUTU).map(([id, [a, b, c, d]]) => [id, [(a + b) / 2, (c + d) / 2]]));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const para = n => n.toLocaleString('tr-TR');
 export const oranYaz = o => o > 0 ? `+%${o}` : o < 0 ? `−%${-o}` : '%0';
@@ -37,8 +38,8 @@ function sular(durum) {
   return [...filolar.values()].map(idler => {
     const p = idler.map(id => YER[id]), renk = esc(durum.get(idler[0]).sahip.renk);
     const bag = p.flatMap((a, i) => p.slice(i + 1).filter(b => Math.hypot(a[0] - b[0], (a[1] - b[1]) * Y) < 19)
-      .map(b => `<line x1="${a[0]}" y1="${a[1] * Y}" x2="${b[0]}" y2="${b[1] * Y}" stroke-width="11"/>`)).join('');
-    return `<g filter="url(#tck)"><g fill="${renk}" stroke="${renk}" stroke-linecap="round">${bag}${p.map(a => `<ellipse cx="${a[0]}" cy="${a[1] * Y}" rx="7.8" ry="6.24"/>`).join('')}</g></g>`;
+      .map(b => `<line x1="${a[0]}" y1="${a[1] * Y}" x2="${b[0]}" y2="${b[1] * Y}" stroke-width="9"/>`)).join('');
+    return `<g filter="url(#tck)"><g fill="${renk}" stroke="${renk}" stroke-linecap="round">${bag}${idler.map(id => { const [a, b, c, d] = KUTU[id]; return `<rect x="${a - 1.8}" y="${(c - 2.5) * Y}" width="${b - a + 3.6}" height="${(d - c + 10.5) * Y}" rx="5.4"/>`; }).join('')}</g></g>`;
   }).join('');
 }
 const SU_FILTRE = `<defs><clipPath id="tcp"><polygon points="15.2,5.51 88.5,5.51 88.5,43.88 86.3,44.72 85.3,47.25 86.2,49.78 87,51.13 11.3,51.13 11.3,10.24 13.8,8.44"/></clipPath>
@@ -48,14 +49,19 @@ const SU_FILTRE = `<defs><clipPath id="tcp"><polygon points="15.2,5.51 88.5,5.51
   <feComponentTransfer in="cizgi" result="cz"><feFuncR type="linear" slope=".55"/><feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".55"/><feFuncA type="linear" slope=".7"/></feComponentTransfer>
   <feMerge><feMergeNode in="ic"/><feMergeNode in="kn"/><feMergeNode in="cz"/></feMerge></filter></defs>`;
 
-// Gemi işareti adanın yolun başladığı yanında durur (batıya çıkılıyorsa solda)
-const gemiYeri = (burada, yol) => [YER[burada][0] + (yol?.length > 1 && YER[yol[1]][0] < YER[burada][0] - 8 ? -6.6 : 6.6), YER[burada][1] + 3];
+// Rotanın adaya değdiği yer: gidilen yöne bakan kenar. Yazı adanın altında olduğundan alttan gelen yol yanına kaçar
+function kiyi(id, ...komsular) {
+  const [x, y] = YER[id], [a, b, c, d] = KUTU[id];
+  const [vx, vy] = komsular.map(k => { const u = YER[k][0] - x, v = (YER[k][1] - y) * Y, m = Math.hypot(u, v); return [u / m, v / m]; }).reduce((t, v) => [t[0] + v[0], t[1] + v[1]], [0, 0]);
+  if (vy > .5 && Math.abs(vx) < .6) return [b + 1.6, d - 1];
+  if (Math.abs(vx) >= .6) return [vx > 0 ? b + 1.6 : a - 1.6, y + Math.sign(Math.round(vy)) * (d - c) / 4];
+  return [x, c - 2.5];
+}
+const gemiYeri = (burada, yol) => yol?.length > 1 ? kiyi(burada, yol[1]) : [KUTU[burada][1] + 1.6, YER[burada][1] + 2];
 // Kırmızı kesik rota: gemiden çıkan yumuşak eğri, ucunda çarpı
 function rotaCiz(yol) {
   if (!yol || yol.length < 2) return '';
-  const n = yol.map(id => [YER[id][0], (YER[id][1] + 4) * Y]);
-  const [gx, gy] = gemiYeri(yol[0], yol);
-  n[0] = [gx, gy * Y];
+  const n = yol.map((id, i) => i ? kiyi(id, ...[yol[i - 1], yol[i + 1]].filter(Boolean)) : gemiYeri(id, yol)).map(([x, y]) => [x, y * Y]);
   let d = `M${n[0]}`;
   for (let i = 1; i < n.length; i++) {
     const [ax, ay] = n[i - 1], [bx, by] = n[i], kay = i % 2 ? .1 : -.1;
@@ -88,11 +94,11 @@ export function ticariHTML({ ada, burada, secili, haritaGiris, gemiIkon }) {
   }
   const sec = YER[secili] ? secili : enUcuz, secYol = yol(sec), giris = haritaGiris(sec);
   const adalar = idler.map((id, i) => {
-    const d = durum.get(id), [x, y] = YER[id], o = oran(id);
-    return `${d.sahip ? `<span class="tc-arma" style="left:${x - (x < 20 ? 3.2 : 4.6)}%;top:${y - 8}%">${filoArma(d.sahip.kisaltma, d.sahip.renk)}</span>` : ''}
-      <span class="tc-muhur tc-${sinif(o)}" style="left:${x + (x > 80 ? 3.2 : 5)}%;top:${y - 7.2}%;--d:${(i * 37) % 25 - 12}deg"><i>${oranYaz(o)}</i></span>
+    const d = durum.get(id), [x, y] = YER[id], [a, b, c, alt, yx = x] = KUTU[id], o = oran(id);
+    // Arma ve mühür yalnız sahibi olan denizde; sahipsiz denizde fiyat zaten normaldir
+    return `${d.sahip ? `<span class="tc-arma" style="left:${a}%;top:${c}%">${filoArma(d.sahip.kisaltma, d.sahip.renk)}</span><span class="tc-muhur tc-${sinif(o)}" style="left:${b}%;top:${c}%;--d:${(i * 37) % 25 - 12}deg"><i>${oranYaz(o)}</i></span>` : ''}
       <button type="button" class="tc-ada${id === sec ? ' secili' : ''}" data-ticari-sec="${id}" style="left:${x}%;top:${y}%" aria-label="${DENIZ_ADI[id]}, market fiyatı ${oranYaz(o)}"></button>
-      <span class="tc-yazi" style="left:${id === 'avustralya' ? 81 : x}%;top:${y + (y > 70 ? 7.9 : 9.4)}%"><b class="tc-ad">${DENIZ_ADI[id]}</b><b class="tc-filo" style="color:${d.sahip ? `color-mix(in srgb,${esc(d.sahip.renk)} 48%,#1d0c04)` : '#3f5f34'}">${d.sahip ? esc(d.sahip.ad) : filoAdasiVar(id) ? 'Sahipsiz' : 'Serbest Liman'}</b></span>`;
+      <span class="tc-yazi" style="left:${yx}%;top:${alt + .6}%"><b class="tc-ad">${DENIZ_ADI[id]}</b>${d.sahip || filoAdasiVar(id) ? `<b class="tc-filo" style="color:${d.sahip ? `color-mix(in srgb,${esc(d.sahip.renk)} 40%,#1d0c04)` : '#6b5230'}">${d.sahip ? esc(d.sahip.ad) : 'Sahipsiz'}</b>` : ''}</span>`;
   }).join('');
   const tarti = id => `<div><span>${DENIZ_ADI[id]}</span><b class="tc-f-${sinif(oran(id))}">${para(kesintiliFiyat(ORNEK, oran(id)))}</b></div>`;
   const dugme = sec === burada ? '' : !giris.acik ? `<button type="button" class="atlas-yelken-btn" disabled>${esc(giris.sebep || 'Bu deniz kapalı')}</button>`

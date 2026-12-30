@@ -1,16 +1,16 @@
 /* Ticari Harita ([M] ikinci sekme) ve marketteki haraç şeridi · ticariHarita.js */
-.tc-harita{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);box-shadow:0 16px 40px rgba(0,0,0,.65);container-type:inline-size}
+.tc-harita{position:relative;align-self:center;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);box-shadow:0 16px 40px rgba(0,0,0,.65);container-type:inline-size}
 .tc-harita>img{display:block;width:100%}
 .tc-harita>svg.tc-su{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
 .tc-harita>svg.tc-yol{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.tc-yazi{pointer-events:none;position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
-.tc-ad{display:block;font:italic 700 1.55cqw/1 var(--v1-serif);color:#2f1a0b;text-shadow:0 0 5px #ecd9ae,0 0 5px #ecd9ae,0 0 10px #ecd9ae}
-.tc-filo{display:block;margin-top:.45cqw;font:700 .94cqw/1 var(--v1-serif);letter-spacing:.11em;text-transform:uppercase;text-shadow:0 0 4px #ecd9ae,0 0 4px #ecd9ae,0 0 8px #ecd9ae}
+.tc-yazi{pointer-events:none;position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tc-ad{display:block;font:italic 700 1.5cqw/1 var(--v1-serif);color:#2f1a0b;text-shadow:0 0 5px #ecd9ae,0 0 5px #ecd9ae,0 0 10px #ecd9ae}
+.tc-filo{display:block;margin-top:.3cqw;font:700 .86cqw/1 var(--v1-serif);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 4px #ecd9ae,0 0 4px #ecd9ae,0 0 8px #ecd9ae}
 .tc-arma{position:absolute;transform:translate(-50%,-50%);width:4.5cqw;filter:drop-shadow(0 3px 3px rgba(40,20,5,.55))}.tc-arma svg{display:block;width:100%;height:auto}
 .tc-muhur{position:absolute;transform:translate(-50%,-50%) rotate(var(--d));width:3.7cqw;aspect-ratio:146/141;background-size:100% 100%;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(40,20,5,.6));font:700 1.35cqw/1 var(--v1-serif);color:rgba(255,238,205,.95);text-shadow:0 -1px 1px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.18)}
 .tc-muhur i{font-style:normal;transform:translate(-3%,-3%)}
 .tc-gemi{position:absolute;transform:translate(-50%,-50%);width:2.5cqw;height:2.5cqw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f0c35a,#96601a);color:#fff9e6;box-shadow:0 2px 6px rgba(40,20,5,.6)}.tc-gemi svg{width:62%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tc-anlati{position:relative;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);background:#0d0806;display:flex;flex-direction:column;justify-content:flex-end}
+.tc-anlati{position:relative;min-height:470px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(208,166,92,.45);background:#0d0806;display:flex;flex-direction:column;justify-content:flex-end}
 .tc-anlati>img{position:absolute;left:0;top:0;width:100%;height:60%;object-fit:cover;object-position:50% 12%;-webkit-mask:linear-gradient(#000 62%,transparent 99%);mask:linear-gradient(#000 62%,transparent 99%)}
 .tc-ic{position:relative;padding:0 20px 18px;display:flex;flex-direction:column;gap:14px}
 .tc-soz{margin:0;font:italic 500 17px/1.42 var(--kitap,Georgia);color:#f0e2c2;text-shadow:0 1px 3px #000}.tc-soz b{font-weight:700;font-style:normal}
