@@ -80,6 +80,7 @@ import { agKur, ISTEMCI_SURUM } from './ag.js';
 import { skillerKur } from './skiller.js';
 import { dunyaHaritasiKur } from './dunyaHaritasi.js';
 import { gorevVericiKur } from './gorevVerici.js';
+import { gorus, plakaSis, GORUS_MUSON, GORUS_TIPI } from './gorus.js';
 import { HARITA_GOREVLERI, GECIT_YARICAP, SAGLAM_CAN_ORANI } from '../../shared/haritaGorevleri.js';
 import { gorevSirasiKur } from './gorevSirasi.js';
 import { kralKatiliLoncaKur } from './kralKatiliLonca.js';
@@ -841,7 +842,7 @@ function kuleKare(d, dt, gorunurTest) {
   if (canli && ekranda && oncekiAd && k.ad !== oncekiAd) ses.topYukselt(true);
   k.grup.visible = ekranda || (!!k.duman && gorunurTest(k.duman.x, k.duman.z));
   const arayuz = env.acik || tersane.acik, kilitBu = d === isaretDusman;
-  d.can.s.visible = canli && ekranda && !arayuz;
+  d.can.s.visible = canli && ekranda && !arayuz && plakaSis(d.can, s.x, s.z, oyuncu);
   d.halka.visible = canli && ekranda && !arayuz && !kilitBu && d === ustundekiDusman;
   if (!ekranda) { k.guncelle(9, 1); d.can.guncelle(s.hp / s.maxHp, 0); d.kalkan.m.visible = false; return; }
   k.guncelle(dt, 1);
@@ -7014,9 +7015,7 @@ function adim(dt, limanSakin = false) {
     isaret.nisanGoster(true, o3, nisanP, yayYuksekligi(k), oyuncu, h0, T, yayNoktasi, d > bMenzil ? 0xff5a4a : yakinKritikBolge ? 0xff9636 : hazir ? 0xffd27a : 0x9aa4ad, bMenzil, ustHalkaRenk, ekM1, ekR1, ekM2, ekR2, optKusak, !!spaceSaldiriAktif);
   } else isaret.nisanGoster(false);
 
-  // ---- Dinamik Görünür Ekran & Sis Sınırı (Zoom/yağmur/tipi geçişlerinde akıcı nefes alan 3 katmanlı sinematik ufuk!) ----
-  const ekranYariEn = yakinlik * (innerWidth / Math.max(1, innerHeight)) * 0.5;
-  const hamSisBas = Math.max(215, Math.min(340, ekranYariEn * 0.80));
+  // ---- Sis Sınırı: ekran, yakınlık ve havadan bağımsız sabit görüş (gorus.js) ----
   const map2Mi = aktifHaritaId === 'map2';
   const map3Mi = aktifHaritaId === 'map3';
   const ruhMu = aktifHaritaId === 'ruh';
@@ -7033,15 +7032,9 @@ function adim(dt, limanSakin = false) {
   const sibiryaMi = aktifHaritaId === 'sibirya';
   const kanadaMi = aktifHaritaId === 'kanada';
   const musonMu = aktifHaritaId === 'muson';
-  const amazonSis = (!map2Mi && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !kanadaMi && !musonMu && !cinMi && (!map3Mi || tutulma.aktif)) ? (amazonAtmosfer.sisOran || 0) : 0;
-  const hedefSisBas = tipiDaralt
-    ? Math.max(102, hamSisBas * 0.50)
-    : map2Mi
-      ? Math.max(148, hamSisBas * 0.92)
-      : musonMu
-        ? 169 // sabit görüş: sis 169 m'de başlar, 283 m'de kapanır; yağmur 260 m'de sisin içinde söner (musonAtmosfer YAG_ALAN)
-        : Math.max(152, hamSisBas * (1 - amazonSis * 0.28));
-  const hedefSisBit = hedefSisBas + (tipiDaralt ? 148 : map2Mi ? 155 : musonMu ? 114 : Math.round(131 - amazonSis * 18));
+  const sinir = tipiDaralt ? GORUS_TIPI : musonMu ? GORUS_MUSON : null;
+  const hedefSisBas = sinir ? sinir.net : AYAR.gorusNet;
+  const hedefSisBit = sinir ? sinir.tam : AYAR.gorusTam;
   const sisYumK = 1 - Math.exp(-4.5 * dt);
   if (!sisBasYum) { sisBasYum = hedefSisBas; sisBitYum = hedefSisBit; }
   else {
@@ -7050,6 +7043,7 @@ function adim(dt, limanSakin = false) {
   }
   const sisBas = sisBasYum * kameraCarpani(); // uzak kamerada sis de aynı ekran yerinde kalır
   const sisBit = sisBitYum * kameraCarpani();
+  gorus.net = sisBas; gorus.tam = sisBit;
   const animYaricap = sisBit + 28; // Sis sınırının hemen dışı: ön-hazırlamalı pürüzsüz giriş!
   const animYaricapKare = animYaricap * animYaricap;
   const aoiGorunurTest = (x, z) => ((x - oyuncu.x) * (x - oyuncu.x) + (z - oyuncu.z) * (z - oyuncu.z)) <= animYaricapKare;
@@ -7504,7 +7498,7 @@ function adim(dt, limanSakin = false) {
     const canliVeyaBatik = d.ruhEfekt
       ? (s.hp > 0 || s.dead < 7.8 || d.ruhEfekt.sekans.mod !== 'yuzey')
       : (s.hp > 0 || s.dead < 3.25);
-    const ekranda = canliVeyaBatik && dunyaGorunurTest(s.x, s.z);
+    const ekranda = canliVeyaBatik && dunyaGorunurTest(s.x, s.z) && aoiGorunurTest(s.x, s.z);
     if (!ekranda) {
       // Ön-hazırlama kuşağı: konum canlı tutulur ama 3D animasyon, köpük izi, yangın ve etiket tamamen kapalı!
       d.mesh.visible = d.halka.visible = d.can.s.visible = d.kalkan.m.visible = false;
@@ -7545,7 +7539,7 @@ function adim(dt, limanSakin = false) {
     const ruhGizli = !!(d.ruhEfekt && (!d.mesh.visible || d.ruhEfekt.sekans.gorunurluk < 0.35));
     const kilitBu = d === isaretDusman;
     d.halka.visible = s.hp > 0 && !ruhGizli && !kilitBu && !env.acik && !tersane.acik;
-    d.can.s.visible = s.hp > 0 && !ruhGizli && !env.acik && !tersane.acik;
+    d.can.s.visible = s.hp > 0 && !ruhGizli && !env.acik && !tersane.acik && plakaSis(d.can, s.x, s.z, oyuncu);
     d.halka.position.set(s.x, eh + .75, s.z);
     canBariOturt(d.can, s.x, eh, s.z, s.tip === 'boss' ? 22 * (s.gemiOlcek || 1.5) : s.tip === 'buyuk' ? 21 : s.tip === 'kraken' ? 13.5 : 18);
     d.can.guncelle(s.hp / s.maxHp, dt, { kalkanOran: s.sh / AYAR.kalkanSure, kilitli: kilitBu, t: T });
@@ -7589,7 +7583,7 @@ function adim(dt, limanSakin = false) {
       s.turn = (s.turn || 0) * batisDonusK;
     }
     const canli = s.hp > 0;
-    const gorunur = (canli || s.dead < 3.25) && dunyaGorunurTest(s.x, s.z);
+    const gorunur = (canli || s.dead < 3.25) && dunyaGorunurTest(s.x, s.z) && aoiGorunurTest(s.x, s.z);
     if (!gorunur) {
       // Ön-hazırlama bölgesi: yalnız 4 skaler konum güncel; yelken, dalga, iz, can barı kapalı (0 GPU/CPU!)
       if (u.mesh.visible) {
@@ -7609,7 +7603,7 @@ function adim(dt, limanSakin = false) {
     u.mesh.visible = true;
     const kilitOy = u === isaretDusman;
     u.halka.visible = canli && !kilitOy && !env.acik && !tersane.acik;
-    u.can.s.visible = canli && !env.acik && !tersane.acik;
+    u.can.s.visible = canli && !env.acik && !tersane.acik && plakaSis(u.can, s.x, s.z, oyuncu);
     u.halka.position.set(s.x, uh + .75, s.z);
     u.halka.scale.setScalar((s.gemiOlcek || 1) * (u === ustundekiDusman ? 1.16 + 0.05 * Math.sin(T * 10) : 1));
     canBariOturt(u.can, s.x, uh, s.z, 17.5 * (s.gemiOlcek || 1) * (u.armaYuk || 1));
@@ -7696,7 +7690,7 @@ function adim(dt, limanSakin = false) {
       if (!yaniyor && kor.guc < .01) { kor.birak(); amaYananlar.delete(d); }
     }
   }
-  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, cinMi, endulusMu, avustralyaMi, misirMi, japonyaMi, afrikaMi, sibiryaMi, kanadaMi, musonMu, amazonMu: aktifHaritaId === 'map1', yagmurSis: amazonSis, tipiAktif: tipiDaralt, dt });
+  deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, cinMi, endulusMu, avustralyaMi, misirMi, japonyaMi, afrikaMi, sibiryaMi, kanadaMi, musonMu, amazonMu: aktifHaritaId === 'map1', tipiAktif: tipiDaralt, dt });
   const kamVx = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir

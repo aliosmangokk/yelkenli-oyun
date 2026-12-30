@@ -19,6 +19,7 @@ import { ticaretDunyaKur } from './ticaretDunya.js';
 import { ALTIN_SVG, INCI_SVG } from './paraIkon.js';
 import { kervanEfekt } from './kervanEfekt.js';
 import './kervanPanel.css';
+import { yaziSiste } from './gorus.js';
 
 // Altın, inci ve itibar her adımda aynı kare ikonla, aynı kutuda durur
 const YILDIZ_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 6 6.4.8-4.7 4.4 1.3 6.4L12 16.9l-5.8 3.2 1.3-6.4-4.7-4.4 6.4-.8z" fill="#ffe49a" stroke="#c0453a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -1359,7 +1360,7 @@ export function ticaretSistemiKur({
   const _v3 = new THREE.Vector3();
   function proj(item, wx, wy, wz, gor) {
     const domEl = item.el;
-    if (!gor || !C) {
+    if (!gor || !C || yaziSiste(wx, wz, oyuncuAl?.())) {
       if (!item._gizli) { domEl.style.transform = 'translate3d(-9999px,-9999px,0)'; item._gizli = true; }
       return;
     }

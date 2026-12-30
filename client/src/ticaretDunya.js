@@ -10,6 +10,7 @@ import { TICARET_ISKELELERI, TICARET_TEKLIFLERI, batisPaketleriHesapla, npcKerva
 import { dusmanGemisi, gemiPoz, gemiKaynakTemizle } from './render/gemi.js';
 import { aileNpcGemisi, aileNpcRutbeGuncelle } from './render/yaratiklar.js';
 import { aileKademeBul } from '../../shared/aileler.js';
+import { yaziSiste } from './gorus.js';
 
 function stilEkle() {
   if (document.getElementById('ticaret-dunya-css')) return;
@@ -94,7 +95,7 @@ export function ticaretDunyaKur({
   const _v3 = new THREE.Vector3();
 
   function proj(item, wx, wy, wz, gor) {
-    if (!gor || !C) {
+    if (!gor || !C || yaziSiste(wx, wz, oyuncuAl?.())) {
       if (!item._gizli) { item.el.style.transform = 'translate3d(-9999px,-9999px,0)'; item._gizli = true; }
       return;
     }

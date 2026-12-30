@@ -8,6 +8,7 @@ import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
 import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { ALTIN_SVG, INCI_SVG, paraMetinHTML } from './paraIkon.js';
+import { yaziSiste } from './gorus.js';
 
 export const VERICI_BY_HARITA = {
   map1: MAP1_GOREV_VERICI,
@@ -455,6 +456,7 @@ export function gorevVericiKur({ profil, kamera, aktifHaritaAl, oyuncuAl, panelA
     const gv = VERICI_BY_HARITA[hid];
     if (!gv || panelAcikMi?.() || acik) { gizle(); return; }
     haritaGorunumuEslestir(hid, gv);
+    if (yaziSiste(gv.konum.x, gv.konum.z, oyuncuAl())) { gizle(); return; }
     proj.set(gv.konum.x, 3, gv.konum.z).project(kamera);
     if (proj.z >= 1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05) { gizle(); return; }
     const x = Math.round((proj.x + 1) * vpW), y = Math.round((1 - proj.y) * vpH); // yarım piksel adımlı

@@ -17,4 +17,7 @@
 - **Kıyı & Deniz Uyumu:** `deniz.js` tropikal turkuaz (`#0f758a` ↔ `#21919e`, `sigRenk: #30a8a6`, `disGolge * 0.16`) + `scripts/ada_seffaf_isle.py` (kuru kumsal %100 net, dış boyalı turkuaz suya `28px` yumuşak erime) + `MPAY = 0.60`, `blurPx = 6px`, liman taban ölçeği `225m` (`Demir Taç 287m`, `Kara Falez 259m`, `Fener Kalesi 234m`).
 - Map 1 (Amazon) yağmur/şimşek/papağan/Amazon sesi standardı → 11.
 - Map 2 kar yağışı (sakin / boss varken lapa lapa / tipi) ve organik kış sisi (`RingGeometry(52, 680)`) → 12.
+- **Görüş sınırı sabit (kullanıcı kararı, 2026-12-31):** Bütün haritalarda ve ekranlarda deniz 230 m'ye kadar net, sis 340 m'de kapanır (`shared/sim.js` `gorusNet` / `gorusTam`; `kilitMenzil` de 340). Ekran oranı, yakınlık ve yağmur bunu değiştirmez. İki istisna `client/src/gorus.js` içinde: Muson 169/283, Kuzey'de tipi sürerken 135/283.
+  - İsim plakası gemiyle birlikte solar (`plakaSis`), tam siste liman ve görev yazısı gizlenir (`yaziSiste`). Dünyaya bağlı yeni bir yazı eklenirse o da bu kurala bağlanır, yoksa sisin üstünde kalıp yer belli eder.
+  - Gemi sisin 28 m ötesine (368 m) kadar çizilir. Sunucunun `AOI_GIR = 380` değeri bunun altına inmez, yoksa gemi sisin içinde birden belirir.
 - Ada doygunluğu → 10.

@@ -41,7 +41,9 @@ export const AYAR = {
   yelkenDusmeSansi: .35,    // düşman batırıldığında ekipman düşme olasılığı
   dusmanAtisAraligi: [6, 9],// düşman salvoları arası (sn)
   menzilMax: 96,            // referans menzil çemberi (toplar kendi menzil değerini kullanır)
-  kilitMenzil: 420,         // ekranda / AOI içinde görünen tüm gemiler menzil dışında bile seçilebilir!
+  gorusNet: 230,            // deniz bu uzaklığa kadar sissiz (m); bütün haritalarda ve ekranlarda aynı
+  gorusTam: 340,            // sis burada tamamen kapanır (m); sunucu gemileri AOI_GIR (380 m) sınırından gönderir
+  kilitMenzil: 340,         // görünen tüm gemiler top menzili dışında bile seçilebilir; tam sisin arkası seçilemez
   kilitYaricap: 14,         // fare düşmana bu kadar yakınsa düşmana kilitlenir
   solBekleme: 2.4,          // Q: sol borda bekleme süresi (sn)
   ortaBekleme: 3.3,         // W: ön/pruva salvo bekleme süresi (sn) — ileri ±75° koni
