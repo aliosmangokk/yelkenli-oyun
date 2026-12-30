@@ -566,7 +566,7 @@ export function ticaretDunyaKur({
           let enYakin = null, enD = m.menzil;
           for (let j = 0; j < dusmanlar.length; j++) {
             const d = dusmanlar[j];
-            if (!d?.s || d.s.hp <= 0 || d.s.tip === 'boss') continue;
+            if (!d?.s || d.s.hp <= 0 || d.s.tip === 'boss' || d.kule) continue;
             const dOy = Math.hypot(d.s.x - oy.x, d.s.z - oy.z);
             if (dOy > 125) continue;
             const dM = Math.hypot(d.s.x - m.s.x, d.s.z - m.s.z);
@@ -681,7 +681,7 @@ export function ticaretDunyaKur({
           }
           for (let j = 0; j < _dusmanlar.length; j++) {
             const dd = _dusmanlar[j];
-            if (!dd || dd.kervanMi || !dd.s || dd.s.hp <= 0) continue;
+            if (!dd || dd.kervanMi || dd.kule || !dd.s || dd.s.hp <= 0) continue;
             const dx = k.s.x - dd.s.x, dz = k.s.z - dd.s.z;
             const d = Math.hypot(dx, dz);
             if (d > 0.1 && d < 66) {

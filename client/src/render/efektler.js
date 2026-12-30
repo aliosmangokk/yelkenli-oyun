@@ -583,6 +583,7 @@ export function efektlerKur(S) {
   // İsabet parlaması: önceden ısınmış materyal şablonu + yalnız ana gövde/yelken üzerinde (ilk hedef geçişinde 0 shader donması!)
   const PARLA_SABLON = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   function parla(grup, sure = .12, renk = 0xffffff, guc = .85) {
+    if (grup.userData.parlaOzel) { grup.userData.parlaOzel(sure); return; } // kule: tek boyalı düzlem, parlaması kendi shader'ında
     let P = grup.userData.parlama;
     if (P && (!P.meshler.length || !P.meshler[0].parent?.parent)) {
       P = grup.userData.parlama = null;
@@ -795,8 +796,8 @@ export function efektlerKur(S) {
         puf2({ x: o.x + dx * .85, y: o.y + .20, z: o.z + dz * .85, vx: mvx * .6 + dx * sp + (R() - .5) * 4.8, vy: 1.5 + R() * 4.0, vz: mvz * .6 + dz * sp + (R() - .5) * 4.8, c: i % 2 ? 0xffe896 : 0xff6218, s: (.27 + R() * .14) * m, L: .48 + R() * .22, g: .95, add: true, egri: 0, ust: true });
       }
     },
-    patlama(p, t, b = 1.65, vx = 0, vz = 0) {
-      const y = dalga(p.x, p.z, t) + 2.2;
+    patlama(p, t, b = 1.65, vx = 0, vz = 0, yuk = dalga(p.x, p.z, t) + 2.2) {
+      const y = yuk;
       const mvx = vx * .35, mvz = vz * .35;
       puf2({ x: p.x, y: y + .6, z: p.z, vx: mvx, vz: mvz, tile: T_YUMUSAK, c: 0xfff8de, s: 3.8 * b, s2: 8.8 * b, L: .19, add: true, egri: 0, ust: true });
       const n = 5 + Math.floor(R() * 2);

@@ -161,7 +161,7 @@ export function korumaFiyatHesapla(malDegeri = 0, doluSlot = 1, risk = 'dusuk', 
 export const TICARET_ISKELELERI = {
   map3: [
     { id: 'm3_dogu', ad: 'Doğu İskelesi', x: 505, z: -365, r: 72, risk: 'dusuk' },
-    { id: 'm3_bati', ad: 'Batı Hisarı',   x: -435, z: 125, r: 72, risk: 'orta' }
+    { id: 'm3_bati', ad: 'Batı Açığı',    x: -228, z: 62, r: 72, risk: 'orta' }
   ],
   map2: [
     { id: 'm2_dogu', ad: 'Doğu İskelesi', x: 470, z: -285, r: 68, risk: 'dusuk' },

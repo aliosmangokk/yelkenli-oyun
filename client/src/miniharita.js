@@ -275,6 +275,12 @@ export function miniharitaKur({ canvas, tiklandi }) {
 
     // Düşmanlar: yalnız görüş alanındakiler (AOI dışındakiler sunucudan konum almaz → sahte küme çizilmez!)
     for (const d of dusmanlar) {
+      if (d.kule) { // Filo Adası kulesi yerinde durur: hep görünür, yıkılınca söner
+        const kx = mx(d.s.x), ky = my(d.s.z), a = 2.6 * K, var_ = d.s.hp > 0;
+        g.fillStyle = var_ ? d.sahipRenk || '#f0c766' : '#6d655a'; g.strokeStyle = '#1c130a'; g.lineWidth = 1 * K;
+        g.beginPath(); g.rect(kx - a, ky - a, a * 2, a * 2); g.fill(); g.stroke();
+        continue;
+      }
       if (d.s.hp <= 0 || d.aoiAktif === false || !gorulur(d.s.x, d.s.z)) continue;
       const dx = mx(d.s.x), dy = my(d.s.z);
       const aile = d.aileId ? aileBul(d.aileId) : null;

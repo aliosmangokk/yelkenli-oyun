@@ -1,6 +1,7 @@
 import { HARITALAR } from './haritalar.js';
 import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK } from './atisMekanik.js';
 import { bogulmusHareketCarpani } from './bogulmus.js';
+import { kuleSeviyesi, KULE_ATIS_SN, KULE_MENZIL, KULE_ONARIM_ORAN, KULE_VURUS_R } from './kule.js';
 export { MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK };
 
 // 20m Optimum Atış Halkası: her topun [Azami Menzil - 20m .. Azami Menzil] aralığı en verimli atış kuşağıdır!
@@ -1134,6 +1135,7 @@ export function vurusKutusuTest(s, px, pz) {
   if (!s || s.hp <= 0) return false;
   const dx = px - s.x, dz = pz - s.z;
   if (s.tip === 'kraken') return Math.hypot(dx, dz) < 7.8;
+  if (s.tip === 'kule') return Math.hypot(dx, dz) < KULE_VURUS_R;
   const olcek = s.gemiOlcek || (s.tip === 'boss' ? 1.42 : s.tip === 'buyuk' ? 1.24 : s.tip === 'tuccar' ? .88 : 1);
   const c = Math.cos(s.h), sn = Math.sin(s.h);
   return Math.abs(dx * c - dz * sn) < 9 * olcek && Math.abs(dx * sn + dz * c) < 3.8 * olcek;
@@ -1296,6 +1298,10 @@ function dogalSeyirHedefSec(E, sinirG, rnd, digerleri) {
 }
 
 export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
+  if (E.tip === 'kule') {
+    Object.assign(E, { x: E.dogusX, z: E.dogusZ, h: 0, v: 0, hp: E.maxHp, dead: 0, cd: KULE_ATIS_SN, saldiriSure: 0, yanmaSure: 0, yanmaTik: 0 });
+    return;
+  }
   let bulundu = false;
   // Her aile gemisi her zaman KENDİ ANA LİMANINDAN (dogusX/dogusZ) doğar, asla haritanın ortasından doğmaz!
   const dogusVar = Number.isFinite(E.dogusX) && Number.isFinite(E.dogusZ);
@@ -1457,9 +1463,39 @@ const TAKIP_GORUS = 240; // m; sunucudaki savunma hedef seçimiyle aynı
 function atisKavgasi(E) { if (!E.savunmaModu) E.saldiriSure = Math.max(E.saldiriSure || 0, 12); }
 
 // Düşman yapay zekâsı: Normal NPC'ler 1'er gülle sıkar; Büyük NPC'ler (Büyük Kalyon / Kraken / Aile Amirali) saniyede 1 "tak-tak" sıkar; Boss 10'da 1 çağrılır!
+// Filo Adası kulesi: yerinden kıpırdamaz, yalnız vurulunca (saldiriSure) menzilindeki saldırgana ateş eder
+function kuleAdim(E, p, dt, rnd) {
+  E.v = 0; E.fitil = 0;
+  if (E.hp <= 0) {
+    E.saldiriSure = 0; E.yanmaSure = 0; E.yanmaTik = 0;
+    E.dead = Math.min(9, E.dead + dt); // yeniden kurulmasına shared/filoAda.js karar verir
+    return null;
+  }
+  E.saldiriSure = Math.max(0, (E.saldiriSure || 0) - dt);
+  const yanma = kalkanAdim(E, dt);
+  E.sonYanma = yanma;
+  if (yanma > 0 && E.hp <= 0) { E.dead = 0; E.saldiriSure = 0; return null; }
+  E.cd = Math.max(0, (E.cd || 0) - dt);
+  if (E.saldiriSure <= 0) {
+    if (E.hp < E.maxHp) E.hp = Math.min(E.maxHp, E.hp + E.maxHp * KULE_ONARIM_ORAN * dt);
+    return null;
+  }
+  if (E.cd > 0 || E.ateskesHedef || !p || p.hp <= 0 || p.baskinda || limanda(p.x, p.z)) return null;
+  if (Math.hypot(p.x - E.x, p.z - E.z) > KULE_MENZIL) return null;
+  E.cd = KULE_ATIS_SN + rnd() * .5;
+  const n = kuleSeviyesi(E.kademe).gulle;
+  const isabetC = Math.max(25, 95 - Math.min(6, p.oz?.rakipIsabetDusur || 0)) * hasarIsabetC(E) / 100;
+  const toplam = Math.max(n, Math.round(E.bazHasar * isabetC)), hasar = Math.floor(toplam / n);
+  return salvo(E.x, E.z, E.h, p.x, p.z, 'e', rnd, 0, false, 1, 'demir', n, {
+    gulleHasar: hasar, parcaArtik: toplam - hasar * n, hasar, zorlaVurur: true, iskaSay: hasarIskaSay(E, n, rnd),
+    isabet: 100, kritik: 0, canCalma: 0, zirhDelme: 0
+  });
+}
+
 export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   // Her tikin başında sonYanma sıfırlanır: batan NPC'de eski alev tikinin sonsuz tekrarlanması önlenir!
   E.sonYanma = 0;
+  if (E.tip === 'kule') return kuleAdim(E, p, dt, rnd);
   // Boss ve dinamik kale/çatışma gemileri kendi kendine dirilmez: sunucu kale yöneticisi üretir!
   if ((E.tip === 'boss' || E.otomatikDiril === false) && E.hp <= 0) {
     E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt;
@@ -1612,7 +1648,7 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
       E.wt = cokYakin ? 2.2 : bordaYakin ? 4.2 + rnd() * 2.6 : tasmaAsildi ? Math.max(3.8, Math.min(24, wMes / 9 + 3)) : Math.max(5, Math.min(Number.isFinite(E.gorevX) ? 6 : 28, wMes / 9 + 3)); // görev/eskort merkezi hareketliyse sık tazelenir
     } else {
       const kaciyor = E.tip === 'tuccar' && kiskirtildi;
-      const gorusR = E.savunmaModu ? TAKIP_GORUS : (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
+      const gorusR = E.savunmaModu ? (E.takipGorus || TAKIP_GORUS) : (kiskirtildi || E.rakipKilit) ? Math.max(E.agresifGorus || 155, 310) : (E.agresifGorus || 155);
       const agresifTakip = !siraBekler && !kaciyor && !E.ateskesHedef && !savunmaBekle && (E.serbestGez || kiskirtildi) && p && p.hp > 0 && !hedefLimanda && edNow < gorusR;
       // Çift gezen gemi: önder yol seçer, eşi onun çevresinde kalır
       const dost = !agresifTakip && E.yardimDost?.hp > 0 ? E.yardimDost : null; // vurulan dosta doğru yelken açar
@@ -1871,7 +1907,7 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
   }
   for (let i = 0; i < nLen; i++) {
     const a = npcler[i];
-    if (!a || a.hp <= 0) continue;
+    if (!a || a.hp <= 0 || a.tip === 'kule') continue; // kule karada durur, kimseyi itmez
     const h = _ayHucreIdx(a.x, a.z);
     _ayNpcSon[i] = _ayNpcBas[h];
     _ayNpcBas[h] = i;
@@ -1880,7 +1916,7 @@ export function gemiAyirAdim(npcler, oyuncular, dt, carpismaOlaylari = null) {
   // 1) NPC–NPC Gövde Ayırma & Doğal Teğetsel Kaçınma + 2) Oyuncu–NPC Çarpışması (3×3 komşu hücre O(N))
   for (let i = 0; i < nLen; i++) {
     const a = npcler[i];
-    if (!a || a.hp <= 0) continue;
+    if (!a || a.hp <= 0 || a.tip === 'kule') continue;
     const oA = a.gemiOlcek || 1;
     const cx0 = Math.max(0, Math.min(_AY_EN - 1, Math.floor((a.x + _AY_OFSET) / _AY_HUCRE)));
     const cz0 = Math.max(0, Math.min(_AY_EN - 1, Math.floor((a.z + _AY_OFSET) / _AY_HUCRE)));

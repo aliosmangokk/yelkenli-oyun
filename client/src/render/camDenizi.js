@@ -151,7 +151,7 @@ export const SANTORINI_HAVA = {
   deniz: SANTORINI_TONLAR[1],
   // kaldera uçurumları derinden yükselir; koylar ve plajlar sığ kalır
   derinlik: { harita: 'map3', orta: SANTORINI_TONLAR[1].orta, sig: SANTORINI_TONLAR[1].sig, genislik: 50,
-    dik: { santorini_01_ana_liman_genis: 10, santorini_02_mavi_bogaz: 14, santorini_04_dev_degirmen: 18, santorini_05_sapel_degirmen: 18, santorini_06_ikiz_degirmen: 18, santorini_07_deniz_hisari: 14,
+    dik: { santorini_01_ana_liman_genis: 10, santorini_02_mavi_bogaz: 14, santorini_04_dev_degirmen: 18, santorini_05_sapel_degirmen: 18, santorini_06_ikiz_degirmen: 18, santorini_11_filo_adasi: 14,
       santorini_08_batik_amfitiyatro: 12, santorini_09_magara_tersane: 18, santorini_10_ates_feneri: 18 }, cukur: [] },
   isikli: [1.05, 1.05, 1.045], golge: [.86, .89, .915], // bulut gölgesi yalnız koyultur; sarı ton yok
   bulut: { esik: [.48, .74], olcek: .0060, ruzgar: [4.2, 1.5] }

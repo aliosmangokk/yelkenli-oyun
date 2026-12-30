@@ -327,7 +327,7 @@ export function isaretlerKur(S) {
         sonKilitZaman = t;
       }
       const s = hedefObj.s;
-      const olcek = s.tip === 'kraken' ? 1.05 : (s.gemiOlcek || 1);
+      const olcek = s.tip === 'kraken' ? 1.05 : (s.halkaOlcek || s.gemiOlcek || 1);
       const anaRenk = saldiriAktif ? 0xff4438 : 0xffd166;
       const yas = Math.max(0, t - sonKilitZaman);
       const snap = Math.max(0, 1 - Math.min(1, yas / 0.28));

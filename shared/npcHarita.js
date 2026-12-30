@@ -4,6 +4,7 @@ import { HARITALAR } from './haritalar.js';
 import { KUZEY_FILO_AILE } from './kuzeyIcerik.js';
 import { SIS_KURTLARI_AILE, BAHARAT_AILE, KARA_FENER_AILE, YESIM_NOBET_AILE, BATIK_TAC_AILE, SANTORINI_FILO_AILE, HERKUL_AILE, APOFIS_AILE, ANANSI_AILE, MAMUT_AILE, KURKCU_AILE, KAPLAN_AILE, KUYRUK_AILE, GUNEY_AILE, RUH_FILO_AILE, RUH_BOSS_REF } from './npc/index.js';
 import { MAP1_BOSS_REF } from './haritaCanlilik.js';
+import { kuleTanimlari } from './kule.js';
 
 // Bu haritalarda NPC gemisi çıkmaz (çevrimdışı ve sunucu). Boş: her haritanın ailesi açık.
 export const NPC_KAPALI_HARITALAR = [];
@@ -125,7 +126,7 @@ function dogalFilo(liste) {
 
 export function haritaNpcTanimlari(haritaId = 'map3') {
   const liste = filoTanimlari(haritaId);
-  return haritaId === 'map3' ? liste : dogalFilo(liste);
+  return haritaId === 'map3' ? [...liste, ...kuleTanimlari('map3')] : dogalFilo(liste);
 }
 
 function filoTanimlari(haritaId) {
@@ -269,7 +270,7 @@ function filoTanimlari(haritaId) {
         sektorler: [
           [ 353, -495, 323], // Kuzeydoğu İkiz Değirmen – Zeytinlik boğazı
           [ 323, -210, 330], // Doğu Zeytinlik – Mavi Boğaz iç kanalı
-          [-278,  165, 330], // Merkez-Batı Hisar – Şapel kanalı
+          [-190,  180, 330], // Merkez-Batı Hisar – Şapel kanalı
           [-323,  398, 330], // Güneybatı Hisar – Amfitiyatro boğazı
           [ 165,  390, 338]  // Güneydoğu Şapel – Fener – Mağara kanalı
         ]
@@ -303,7 +304,7 @@ function filoTanimlari(haritaId) {
       }))
     );
     // Map 3 (Santorini) Dünya Boss'u: Amaterasu (0/25 NPC batırılınca sahneye iner — başlangıçta gizli/ölü başlar)
-    return [...santoriniGemileri, aileGemisi('santorini_filo', 'm3_talos', talos, -720, 300, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 }), { ...MAP1_BOSS_REF, offlineOnly: true }];
+    return [...santoriniGemileri, aileGemisi('santorini_filo', 'm3_talos', talos, -700, 372, 100, { ...AGIR, savunmaModu: true, agresifGorus: 160 }), { ...MAP1_BOSS_REF, offlineOnly: true }];
   }
 
   if (haritaId === 'map2') {

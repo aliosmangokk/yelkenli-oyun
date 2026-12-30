@@ -456,6 +456,37 @@ declare module "*shared/kuzeyIcerik.js" {
   export function sureBicimle(snToplam?: number): string;
 }
 
+declare module "*shared/kule.js" {
+  export const KULE_MAX_SEVIYE: number;
+  export const KULE_ALARM_SN: number;
+  export function kuleAlarmaGirer(s: any, x: number, z: number): boolean;
+  export function kuleSirasi(id: string): number;
+  export function kuleEsitle(s: any, k: { seviye: number; yikik: boolean }): boolean;
+  export function kuleSeviyeAyarla(s: any, seviye: number): { seviye: number; maxHp: number; bazHasar: number; gulle: number };
+}
+
+declare module "*shared/filoAda.js" {
+  export const FILO_ADA_AD: string;
+  export const FILO_ADA_HARITA: string;
+  export const SAVUNMA_DONUS_SN: number;
+  export const SAVUNMA_TAKIP: number;
+  export const ADA_UYARI_SN: number;
+  export interface AdaFilo { id: string; ad: string; kisaltma: string; renk: string }
+  export interface AdaDurum { sahip: AdaFilo | null; kuleler: { seviye: number; yikik: boolean; bitis: number }[]; tersane: number; hasar: Record<string, any>; sonSaldiri: number; sonGemi: number; fetihMs: number }
+  export function filoAdaTemizle(h: any): AdaDurum;
+  export function adaDostMu(d: AdaDurum, filoId?: string | null): boolean;
+  export function adaSaldiriAltinda(d: AdaDurum, simdi: number): boolean;
+  export function adaVuruldu(d: AdaDurum, filo: any, hasar: number, simdi: number): void;
+  export function adaKuleDustu(d: AdaDurum, sira: number): { fetih: boolean; eski?: AdaFilo | null; yeni?: AdaFilo | null };
+  export function adaAdim(d: AdaDurum, simdi: number, filoAl: (id: string) => any): boolean;
+  export function adaKuleGelistir(d: AdaDurum, filo: any, uyeNo: string, sira: number, simdi: number): { hata: string; seviye?: number; onarim?: boolean; sn?: number };
+  export function adaInsaatBitir(d: AdaDurum, simdi: number): { sira: number; seviye: number; onarim: boolean }[];
+  export function insaSureMetni(sn: number): string;
+  export function adaBagis(d: AdaDurum, filo: any, uyeNo: string, veri: any): { hata: string; altin?: number; inci?: number; tersane?: boolean };
+  export function adaSavunmaCagir(d: AdaDurum, simdi: number, denizde: number): number;
+  export function savunmaGemisiTanimi(d: AdaDurum, sira: number, id: string): any;
+}
+
 declare module "*shared/npcHarita.js" {
   export const NPC_KAPALI_HARITALAR: string[];
   export const MAP1_BOLGE_R: number;

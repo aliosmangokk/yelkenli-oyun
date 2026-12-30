@@ -2649,6 +2649,38 @@ html, body {
   color: var(--v2-ink-dim);
   flex: 1;
 }
+/* Filo Adası sekmesi */
+.fp-ada-harita {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+  border: 1px solid var(--v2-brass);
+  background: url("/atolye_haritalar/map3/kule/ada_panel.webp") center / 100% 100% no-repeat, radial-gradient(circle at 50% 45%, #12505c, #08262f 78%);
+}
+.fp-ada-kule {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  border-radius: 50%;
+  border: 1.5px solid var(--v2-brass-hi);
+  background: rgba(8, 20, 28, .9);
+  color: var(--v2-gold);
+  font: 700 13px/1 var(--v1-serif, Georgia, serif);
+}
+.fp-ada-kule.yikik { border-color: #9a5a4c; color: #e8806e; }
+.fp-ada-kule.insaat { border-style: dashed; border-color: #7fd0b8; }
+.fp-ada-kule:hover,
+.fp-ada-kule.aktif { background: var(--v2-gold); color: #1c130a; }
+.fp-ada-detay { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.fp-ada-detay img { width: 84px; height: 118px; object-fit: contain; object-position: bottom; }
+.fp-ada-ok { color: var(--v2-gold); }
+.fp-ada-metin { flex: 1; min-width: 0; }
+.fp-ada-metin .kkl-btn { margin-top: 8px; }
+.fp-ada-satir { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.fp-ada-bagisci { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; color: var(--v2-ink-dim); font-size: 12px; }
 .fp-sefer-bar-sar {
   display: flex;
   align-items: center;

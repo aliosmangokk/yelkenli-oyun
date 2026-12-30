@@ -18,6 +18,23 @@
   - Yerleşim: PvP kurukafası isim satırının **solunda** (`53×32px`), filo kalkanı **sağında** (`61×42px`); orta çizgileri ve dışa taşmaları (`43px`) aynıdır. İkisi de `position:absolute` ile asılır, yer kaplamaz; can barı, isim satırı ve güverteler her isim uzunluğunda aynı eksende kalır.
   - *Neden:* Satır içine konan rozetler kutuyu genişletip güverteleri can barının ortasından `46px`'e kadar kaydırıyordu; ölçüleri birebir eşit olunca da dolu kutu kalkandan ağır görünüyordu.
 
+## Filo Adası (2026-12-30)
+| Yer | Ne |
+|---|---|
+| `shared/kule.js` | 8 kule yeri (resme oranla), 4 seviye, can/hasar/menzil; `kuleEsitle` |
+| `shared/filoAda.js` | Sahiplik, fetih, bedeller, bağış, tersane, savunma gemisi, iç liman alanı (`filoLimanindaMi`) |
+| `server/src/filoAda.ts` | Tek ortak kayıt (`server/filoAda.json`, git dışı; deneme için `FILO_ADA_DOSYA`) |
+| `DenizOdasi.ts` → `adaYayinla`, `adaEsitle`, `adaSnAdim` | Mesajlar: `filo_ada`, `filo_ada_kule`, `filo_bagis`, `filo_bagis_ok`, `filo_hazine_pay` |
+| `client/src/filoAda.js`, `filoPanel.js` → `adaCiz`, `render/kule.js` | Tek oyunculu kayıt, "Filo Adası" sekmesi, kule görseli |
+
+- Santorini'nin batısında; liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
+- Sekiz kule yıkılınca ada en çok hasar veren filonun olur; kuleler Sv.1'e, tersane bir seviye aşağı iner. Kule ve savunma gemisi ganimet bırakmaz.
+- Kuleyi yalnız Reis ve Subay geliştirir (hazineden altın + inci). Hazineye her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
+- **İnşaat süresi (kullanıcı isteği):** `KULE_INSA_SN` · yeniden kurma 10 dk, Sv.2 30 dk, Sv.3 2 sa, Sv.4 6 sa. Bedel başta çekilir; kule süre boyunca eski seviyesiyle savaşır; yıkılırsa inşaat da yanar, bedel dönmez. Bitiş anı `kuleler[].bitis` (ms), `adaInsaatBitir` saniyede bir tamamlar; istemci sunucu saatine göre düzeltir (`filo_ada.simdi`).
+- **Yıkık kule yangını (onaylı):** `render/kuleYangin.js`. Yaklaşık 30 sn alev, sonra kor, 95. saniyeden sonra ince duman. Kule başına iki düz yüzey; parçacık ve gerçek ışık yok. Alevi ön duvar örter (`kule/yangin1-4.webp`: R oyuk, G ön duvar, B is; üreten `docs/filo-kule/yanginMaske.py`). Enkaz resmi değişirse maske ve `YER` kökleri de değişmeli. Duman deniz düzlemine yatırılır, gemileri örtmez.
+- **Ada boyu 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
+- Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
+
 ## Hasar etkisi
 - `filoHasarCarpani(aktifUye) = 1 + 0.01 × min(10, aktifUye)` → `s.filoHasarC`, salvo `muhCarpan` içinde (bkz. 20). Yalnız sunucuda hesaplanır.
 

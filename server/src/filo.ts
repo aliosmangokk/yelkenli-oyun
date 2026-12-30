@@ -16,7 +16,7 @@ import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 // shortcut: kopyalar imzasızdır, kalıcı çözüm gerçek bir veritabanıdır.
 const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
 
-export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean }
+export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number }
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
 export interface Filo {
   id: string;
@@ -34,6 +34,7 @@ export interface Filo {
   geriYuklendi: boolean;
   vergiOran?: number;
   hazineAltin?: number;
+  hazineInci?: number;
   uyeler: FiloUye[];
   basvurular?: FiloBasvuru[];
 }
@@ -56,6 +57,7 @@ function ekle(f: Filo) {
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
   f.vergiOran = filoVergiTemizle(f.vergiOran);
   f.hazineAltin = Math.max(0, Math.round(Number(f.hazineAltin) || 0));
+  f.hazineInci = Math.max(0, Math.round(Number(f.hazineInci) || 0));
   f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
   f.duyuru = filoDuyuruTemizle(f.duyuru || '');
   f.duyuruYazan = String(f.duyuruYazan || '').slice(0, 20);
@@ -119,7 +121,7 @@ function kopyadanYukle(no: string, k: any) {
     const baska = uyeFilo.get(uno);
     if (!/^[0-9a-f]{16}$/.test(uno) || uyeler.some(x => x.no === uno) || (baska && baska !== k.id)) continue;
     const eski = mevcut?.uyeler.find(x => x.no === uno);
-    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli });
+    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli, bagisAltin: Math.max(0, Math.round(Number(u.bagisAltin) || 0)), bagisInci: Math.max(0, Math.round(Number(u.bagisInci) || 0)) });
   }
   if (!uyeler.some(u => u.no === no)) return;
   for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
@@ -140,6 +142,7 @@ function kopyadanYukle(no: string, k: any) {
     geriYuklendi: true,
     vergiOran: filoVergiTemizle(k.vergiOran),
     hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)),
+    hazineInci: Number(k.hazineInci) || 0,
     uyeler
   });
 }
@@ -275,6 +278,9 @@ export function filoVergiDegistir(f: Filo, oran: any): number {
   kaydet();
   return f.vergiOran;
 }
+
+/** Hazine ya da bağış dışarıda değişti (Filo Adası): sürümü artırır, kaydeder. */
+export function filoDegisti(f: Filo) { f.surum++; kaydet(); }
 
 export function filoHazineEkle(f: Filo, miktar: number): number {
   const m = Math.max(0, Math.round(Number(miktar) || 0));

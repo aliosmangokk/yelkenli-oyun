@@ -84,6 +84,8 @@ export function agKur({
   filoBasvurOkGeldi,
   filoIsaretGeldi,
   filoSeferOdulOkGeldi,
+  filoAdaGeldi,
+  filoBagisOkGeldi,
   sohbetGeldi,
   sohbetGecmisGeldi,
   sohbetCevrimiciGeldi,
@@ -335,6 +337,8 @@ export function agKur({
       r.onMessage('filo_liste', m => { if (gecerliMi()) filoListeGeldi?.(m); });
       r.onMessage('filo_basvur_ok', m => { if (gecerliMi()) filoBasvurOkGeldi?.(m); });
       r.onMessage('filo_isaret_geldi', m => { if (gecerliMi()) filoIsaretGeldi?.(m); });
+      r.onMessage('filo_ada', m => { if (gecerliMi()) filoAdaGeldi?.(m); });
+      r.onMessage('filo_bagis_ok', m => { if (gecerliMi()) filoBagisOkGeldi?.(m); });
       r.onMessage('filo_sefer_odul_ok', m => { if (gecerliMi()) filoSeferOdulOkGeldi?.(m); });
       r.onMessage('sohbet', m => { if (gecerliMi()) sohbetGeldi?.(m); });
       r.onMessage('sohbet_gecmis', m => { if (gecerliMi()) sohbetGecmisGeldi?.(m); });
@@ -435,6 +439,7 @@ export function agKur({
     yetenekYolla: tur => gonder('yetenek', { tur }),
     zipkinYolla: veri => gonder('zipkin', veri),
     bossCagirYolla: () => gonder('boss_cagir', {}),
+    kuleTestYolla: (id, yik) => gonder('kule_test', { id, yik }),
     dirilYolla: () => gonder('diril', {}),
     bogulmusTestYolla: () => gonder('bogulmus_test', {}),
     grupDavetYolla: hedefId => gonder('grup_davet', { hedefId }),
@@ -447,6 +452,9 @@ export function agKur({
     filoCikarYolla: uyeNo => gonder('filo_cikar', { uyeNo }),
     filoRenkYolla: renk => gonder('filo_renk', { renk }),
     filoVergiYolla: oran => gonder('filo_vergi', { oran }),
+    filoHazinePayYolla: altin => gonder('filo_hazine_pay', { altin }),
+    filoBagisYolla: veri => gonder('filo_bagis', veri),
+    filoAdaKuleYolla: sira => gonder('filo_ada_kule', { sira }),
     filoListeIste: () => gonder('filo_liste_iste', {}),
     filoBasvurYolla: (filoId, not) => gonder('filo_basvur', { filoId, not }),
     filoBasvuruCevapYolla: (adayNo, kabul) => gonder('filo_basvuru_cevap', { adayNo, kabul: !!kabul }),

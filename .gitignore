@@ -8,3 +8,4 @@ adalar/orman_*.png
 
 # Canlı filo kaydı (sunucu yazar)
 server/filolar.json*
+server/filoAda.json*

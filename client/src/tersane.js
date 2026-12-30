@@ -499,6 +499,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam }) {
         const pay = filoVergiAyir(m, p.filoKopya.vergiOran);
         p.altin = Math.max(0, Math.round(p.altin + pay.uyePay));
         p.filoKopya.hazineAltin = Math.max(0, Math.round((p.filoKopya.hazineAltin || 0) + pay.filoHazinePay));
+        this.filoPayBekleyen = (this.filoPayBekleyen || 0) + pay.filoHazinePay; // çevrimiçinde sunucuya toplu yollanır (main.js)
       } else {
         p.altin = Math.max(0, Math.round(p.altin + m));
       }

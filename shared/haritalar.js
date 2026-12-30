@@ -129,7 +129,7 @@ export const HARITALAR = {
       [ 608, -458,  90], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (300m)
       [-713, -315,  52], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (155m)
       [ 578,   75,  93], // 4: Mavi Kubbeli Falez Manastırı & Beyaz Taş Kemer Boğazı (315m)
-      [-548,   68,  91], // 5: Venedik-Santorini Deniz Hisarı & Topçu Burçları (8K · 305m)
+      [-548,   68,  97], // 5: Filo Adası: başkent, tersane, içine girilen koy ve sekiz kule yeri (340m · kuleler shared/kule.js)
       [ -15,  210,  50], // 6: Değirmenli Küçük Santorini Şapel Koyu (150m)
       [ 578,  608,  78], // 7: Korsan Deniz Mağarası, Kaya Kemeri & Kalyon Kızağı (8K · 255m)
       [-578,  608,  89], // 8: Batık Mermer Amfitiyatro, İyon Sütunları & Kaldera Şelalesi (8K · 295m)
@@ -141,7 +141,7 @@ export const HARITALAR = {
       { url: '/atolye_haritalar/map3/santorini_03_zeytin_koyu.webp',    genislik: 300, en: 4096, boy: 1662, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_04_dev_degirmen.webp',   genislik: 155, en: 3072, boy: 1740, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_02_mavi_bogaz.webp',     ustKatman: '/atolye_haritalar/map3/santorini_02_mavi_bogaz_kopru_ust.webp', gecitler: [[0.39, 0.25, 0.61, 0.52]], genislik: 315, en: 4096, boy: 1611, ayna: true, santorini: true },
-      { url: '/atolye_haritalar/map3/santorini_07_deniz_hisari.webp',   genislik: 305, en: 4096, boy: 1594, ayna: true, santorini: true },
+      { url: '/atolye_haritalar/map3/santorini_11_filo_adasi.webp',    genislik: 340, en: 4096, boy: 2304, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_05_sapel_degirmen.webp', genislik: 150, en: 3072, boy: 1731, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_09_magara_tersane.webp', genislik: 255, en: 4096, boy: 1565, ayna: true, santorini: true },
       { url: '/atolye_haritalar/map3/santorini_08_batik_amfitiyatro.webp', genislik: 295, en: 4096, boy: 1713, ayna: true, santorini: true },
@@ -162,7 +162,7 @@ export const HARITALAR = {
     },
     gecitGiris: { x: -90, z: 825, h: 1.57 },
     atlasKonum: { x: 26, y: 66 },
-    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, Venedik deniz hisarı ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
+    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, kuleli Filo Adası ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
   },
 
   ruh: {
