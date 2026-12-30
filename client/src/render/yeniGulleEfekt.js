@@ -60,6 +60,34 @@ const duz = a => RENK.map(r => new THREE.Vector3(...r[a])), NR = RENK.length;
 const ONCARPIM = { depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation, toneMapped: false };
 const HASSAS = 'precision highp float;precision highp sampler3D;\n';
 const SERPME = 'float serp(){return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}\n';
+// Ateş tamponu: ağır hacimler ayrı, daha seyrek bir resme çizilir. oD: kütlenin derinliği (saydamlıkla ağırlıklı) + ağırlığı
+const CIKIS = `
+#ifdef TAMPON
+layout(location=0) out vec4 oR;layout(location=1) out vec4 oD;uniform vec2 uDer;vec4 derin(float z,float a){return vec4((z-uDer.x)*uDer.y*a,a,0.,a);}
+#else
+out vec4 oR;
+#endif
+`;
+// Suya düşen ateş ışığı da tampondadır. Işık kütle değildir: arkasını örtmez, derinlikte yalnız tek başına durduğu yerde sözü geçer
+const ISIK_FS = HASSAS + `
+in vec2 vU;in vec4 vC;in vec4 vK;uniform sampler3D uN;uniform float uT;${CIKIS}
+void main(){
+  float r=length(vU);if(r>1.)discard;float t=vK.y,n=texture(uN,vec3(vU*vec2(.5,1.7)*vK.w*.022+vK.z,uT*.45)).g;
+  float a=pow(1.-r,2.2)*(.45+.75*smoothstep(.40,.72,n))*(1.-t)*(1.-t)*smoothstep(0.,.04,t);
+  oR=vec4(vC.rgb*a*vC.a,0.);
+#ifdef TAMPON
+  oD=vec4(derin(gl_FragCoord.z,.012).rg,0.,0.);
+#endif
+}`;
+const TAMPON_VS = 'uniform vec2 uOl;out vec2 vU;void main(){vU=(position.xy+.5)*uOl;gl_Position=vec4(position.xy*2.,0.,1.);}';
+// Sahneye tek karede, gerçek derinliğiyle döner: gemi, yelken ve halat tam netlikte önünde kalır
+const TAMPON_FS = HASSAS + `
+in vec2 vU;uniform sampler2D uRenk,uKutle;uniform vec2 uDer,uTx,uOl;out vec4 oR;
+void main(){
+  vec2 u=min(vU,uOl-uTx*.5);vec4 c=texture(uRenk,u);vec2 d=texture(uKutle,u).rg;
+  if(d.g<.006)discard;
+  oR=c;gl_FragDepth=clamp(d.r/d.g/uDer.y+uDer.x,0.,1.);
+}`;
 const YOK = '{gl_Position=vec4(2.,2.,2.,1.);return;}';
 
 // ================= HACİM =================
@@ -83,7 +111,7 @@ void main(){
 const HACIM_FS = HASSAS + `
 in vec3 vL;flat in vec3 vRd,vSun;flat in vec4 vI;flat in float vO;
 uniform sampler3D uN;uniform float uT;uniform vec3 cA[${NR}],cB[${NR}],cC[${NR}],cD[${NR}],cE[${NR}];uniform int uAdim;
-out vec4 oR;
+${CIKIS}
 float gN,gM;vec3 gQ;
 ${SERPME}
 // Yoğunluk: + içeride, - dışarıda. 0 patlama · 1 yönlü püskürme · 2 suya yayılan sis · 3 su sütunu · 4 fırtına bulutu
@@ -170,6 +198,9 @@ void main(){
   C=1.-exp(-C*(k==3?1.5:1.25));
   float so=vO*(1.-smoothstep(.84,1.,t));
   oR=vec4(C*so,A*so);
+#ifdef TAMPON
+  oD=derin(gl_FragCoord.z,oR.a);
+#endif
 }`;
 
 // ================= ALEV: suyun, güvertenin üstünde yanan ateş =================
@@ -197,7 +228,7 @@ void main(){
 }`;
 const ALEV_FS = HASSAS + `
 in vec3 vL;flat in vec3 vRd;flat in vec4 vI,vE,vW;flat in vec2 vT;in float vZ;flat in float vZd;
-uniform float uT;uniform int uAdim;uniform sampler3D uN;uniform vec3 cA[${NR}],cB[${NR}],cC[${NR}];out vec4 oR;
+uniform float uT;uniform int uAdim;uniform sampler3D uN;uniform vec3 cA[${NR}],cB[${NR}],cC[${NR}];${CIKIS}
 ${SERPME}
 void main(){
   float yas=vI.x,L=vI.y,sd=vI.z,H=vE.z;bool gemi=vE.w>.5,iz=vE.w<0.;
@@ -236,9 +267,13 @@ void main(){
   }
   float A=1.-T;if(A<.006)discard;
   if(z<0.)z=S*.7;
-  gl_FragDepth=clamp(vZ+vZd*z,0.,1.);
   C=1.-exp(-C*1.5);
-  oR=vec4(C,A*(iz?.88:.72));
+  oR=vec4(C,A*(iz?.88:.72));z=clamp(vZ+vZd*z,0.,1.);
+#ifdef TAMPON
+  oD=derin(z,oR.a);
+#else
+  gl_FragDepth=z;
+#endif
 }`;
 
 // ================= PARÇA =================
@@ -299,11 +334,6 @@ void main(){
     float en=.09+.13*t,y=.76+(n-.6)*.42;
     float al=smoothstep(en,0.,abs(r-y))*smoothstep(.40,.66,(1.-m)+(n-.6)*.35+.04-.10*t)*vC.a*(1.-t)*(1.-t)*smoothstep(0.,.06,t);
     oR=vec4(vC.rgb*al,al*.85);return;
-  }
-  if(k==5){
-    float n=texture(uN,vec3(vU*vec2(.5,1.7)*vK.w*.022+sd,uT*.45)).g;
-    float a=pow(1.-r,2.2)*(.45+.75*smoothstep(.40,.72,n))*(1.-t)*(1.-t)*smoothstep(0.,.04,t);
-    oR=vec4(vC.rgb*a*vC.a,0.);return;
   }
   if(k==9){
     float n=texture(uN,vec3(vU*.42+sd,t*.3)).r,m=texture(uN,vec3(vU*vK.w*.050+sd,t*.4)).g*.55+texture(uN,vec3(vU*vK.w*.125+sd*2.,t*.7)).g*.45;
@@ -623,6 +653,11 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   // Oyun kamerası 380 m: patlama ve su kütleleri BUY, ince parçalar (kıvılcım, damla, şimşek) INCE kadar iri çizilir ki bu uzaklıkta okunsun
   const BUY = 1.4, INCE = 1.9, OLC = [INCE, BUY, 1, 1, BUY, 1.2, INCE, INCE, 1, BUY, BUY, BUY, 1.3, 1, INCE], SAC = 1.3;
   const N3 = gurultu3(), uT = { value: 0 }, uAdim = { value: adim };
+  const g2b = new THREE.Vector2(), renkE = new THREE.Color();
+  // Hız koruması kademeleri: [ateş resminin çözünürlüğü, derinlik örneği]. 0 = tam görüntü
+  const KADEME = [[1, 1], [.8, .88], [.65, .76], [.5, .64]];
+  const hz = { k: 0, sn: 0, ms: 0, n: 0, taban: 0, iyi: 0, bekle: 4, cikti: -99 };
+  const kademe = k => { hz.k = k; hz.iyi = 0; e.kalite(KADEME[k][1]); };
   let isit = 0;     // kalan ısıtma karesi
   let benim = true; // sarsıntı ve ekran çakması yalnız atan ile vurulan kaptana
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -634,6 +669,10 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     cA: { value: duz('a') }, cB: { value: duz('b') }, cC: { value: duz('c') }, cD: { value: duz('d') }, cE: { value: duz('e') }
   };
   const malzeme = (vs, fs, ek = {}, un = {}) => new THREE.ShaderMaterial({ ...ONCARPIM, transparent: true, side: THREE.DoubleSide, glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: { ...ORT, ...un }, ...ek });
+  // Ateş tamponu: alev ve patlama hacimleri burada, sahnenin çözünürlüğünden bağımsız çizilir
+  const TS = new THREE.Scene(), uDer = { value: new THREE.Vector2(.3, 8) }, uTx = { value: new THREE.Vector2(1, 1) }, uOl = { value: new THREE.Vector2(1, 1) };
+  const agir = (vs, fs, side = THREE.FrontSide) => malzeme(vs, fs, { side, defines: { TAMPON: 1 } }, { uAdim, uDer });
+  let hedef = null;
   // Havuz kayıtları: b.lo-b.hi değişen aralıktır, karede bir kez yalnız o kadarı ekran kartına gider
   const degisti = (b, i) => { if (i < b.lo) b.lo = i; if (i > b.hi) b.hi = i; };
   const yukle = h => { for (const b of h.a) if (b.hi >= b.lo) { b.addUpdateRange(b.lo * 4, (b.hi - b.lo + 1) * 4); b.needsUpdate = true; b.lo = 1e9; b.hi = -1; } };
@@ -651,15 +690,18 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   const YAR = havuz(kare, 3, ['aP', 'aE', 'aB'], malzeme(YARIK_VS, YARIK_FS, { transparent: false }), -1);
   const girdapU = { uM: { value: new THREE.Vector4() }, uBoy: { value: new THREE.Vector2(34, 1.2) }, uA: { value: new THREE.Vector4() }, uD: { value: 0 } };
   const GIR = new THREE.Mesh(kare, malzeme(GIRDAP_VS, GIRDAP_FS, { transparent: false }, girdapU)); GIR.frustumCulled = false; GIR.renderOrder = -1.1; GIR.visible = false; S.add(GIR);
-  const PA = havuz(kare, 800, PAR, malzeme(PARCA_VS, PARCA_FS), 5);      // suya yatık izler ve karanlık perde
+  const PA = havuz(kare, 420, PAR, malzeme(PARCA_VS, PARCA_FS), 5);      // suya yatık izler ve karanlık perde
+  const ISI = havuz(kare, 420, PAR, agir(PARCA_VS, ISIK_FS, THREE.DoubleSide), 5);         // suya düşen ateş ışığı
   const SIV = havuz(kare, 40, ['aP', 'aE', 'aB'], malzeme(SIVI_VS, SIVI_FS), 5.4);
   const DUV = havuz(new THREE.PlaneGeometry(1, 1, 110, 6), 6, ['aP', 'aE', 'aB'], malzeme(DUVAR_VS, DUVAR_FS), 5.6);
-  const ALV = havuz(kutu, 360, ['aP', 'aE', 'aB'], malzeme(ALEV_VS, ALEV_FS, { side: THREE.FrontSide }, { uAdim }), 6);
-  const H = havuz(kutu, 112, ['aP', 'aV', 'aE', 'aB'], malzeme(HACIM_VS, HACIM_FS, { side: THREE.FrontSide }, { uAdim }), 7);
+  const ALV = havuz(kutu, 360, ['aP', 'aE', 'aB'], agir(ALEV_VS, ALEV_FS), 6);
+  const H = havuz(kutu, 112, ['aP', 'aV', 'aE', 'aB'], agir(HACIM_VS, HACIM_FS), 7);
   const G = havuz(new THREE.PlaneGeometry(1, 1, 1, 34), 320, ['aP', 'aV', 'aE', 'aB'], malzeme(KUYRUK_VS, KUYRUK_FS), 7.2);
   const P = havuz(kare, 2600, PAR, malzeme(PARCA_VS, PARCA_FS), 8);
   const SIM = havuz(kare, 2400, ['aA', 'aB', 'aC', 'aT', 'aK'], malzeme(SIMSEK_VS, SIMSEK_FS, { blendEquation: THREE.MaxEquation }), 9);
-  const HEPSI = [YAR, PA, SIV, DUV, ALV, H, G, P, SIM];
+  const HEPSI = [YAR, PA, ISI, SIV, DUV, ALV, H, G, P, SIM];
+  TS.add(ISI.m, ALV.m, H.m);
+  const TAM = new THREE.Mesh(kare, malzeme(TAMPON_VS, TAMPON_FS, {}, { uRenk: { value: null }, uKutle: { value: null }, uDer, uTx, uOl })); TAM.frustumCulled = false; TAM.renderOrder = 6.5; TAM.visible = false; S.add(TAM);
   // Güllenin kendisi kuyruğuyla aynı kayıtları okur
   { const bas = new THREE.InstancedBufferGeometry(); bas.index = kare.index; bas.setAttribute('position', kare.attributes.position); ['aP', 'aV', 'aE', 'aB'].forEach((ad, i) => bas.setAttribute(ad, G.a[i])); bas.instanceCount = G.adet; const m = new THREE.Mesh(bas, malzeme(GULLE_VS, GULLE_FS)); m.frustumCulled = false; m.renderOrder = 9.2; G.m.add(m); }
   // Denizyaran: tek, dev, siyah demir gülle. Alevi ve kuyruğu yok; suyu iterek gider, yuvarlanır
@@ -691,7 +733,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   function parca(k, x, y, z, { gec = 0, vx = 0, vy = 0, vz = 0, L = 1, s = 1, s2 = s, dr = 0, g = 0, rot = R() * TAU, vr = 0, c = [1, 1, 1], c2 = c, o = 1, oran = 0 } = {}) {
     s *= OLC[k]; s2 *= OLC[k]; if (OLC[k] === INCE) { vx *= SAC; vy *= SAC; vz *= SAC; }
     if (ak) { if (ak.kay) { x += ak.x * gec; z += ak.z * gec; } const f = k === 1 ? .3 : 1; vx += ak.x * f; vz += ak.z * f; }
-    const h = YATIK.has(k) ? PA : P, t0 = uT.value + gec, i = yer(h, t0, L);
+    const h = k === 5 ? ISI : YATIK.has(k) ? PA : P, t0 = uT.value + gec, i = yer(h, t0, L);
     yaz(h, 0, i, x, y, z, t0); yaz(h, 1, i, vx, vy, vz, L); yaz(h, 2, i, s, s2, dr, g);
     yaz(h, 3, i, rot, vr, R() * 9, k); yaz(h, 4, i, c[0], c[1], c[2], o); yaz(h, 5, i, c2[0], c2[1], c2[2], oran); return i;
   }
@@ -714,7 +756,8 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     const yon = Math.atan2(S.z - Z, X - S.x), fark = S.yon == null ? 0 : Math.max(-.2, Math.min(.2, Math.atan2(Math.sin(yon - S.yon), Math.cos(yon - S.yon)))), bas = S.uc == null ? 0 : Math.tan(Math.max(-.3, Math.min(.3, S.uc - yon))), son = fark / 2;
     S.yon = yon; S.uc = yon + son;
     alev(mx, bas, mz, u / 2 + .07, 4.1 * S.en * S.ol * (1 + IZ_EN * a), 7.5 * S.ol * (1 + IZ_BOY * a), L, { gec, yon, tur: -1 / v, tohum: yol, guc: Math.tan(son) + (kal > L0 ? 4 : 0) });
-    parca(5, mx, .42, mz, { gec, L: L * .9, s: 17 * (1 + a), s2: 19 * (1 + a), rot: 0, c: [1.3, .42, .07], o: .34, oran: .8 });
+    // Işık üç dilimde bir: iz boyunca uzayan tek leke, toplam parlaklık aynı
+    if ((S.no = (S.no || 0) + 1) % 3 === 2) { const b = 18 * (1 + a), k = b / (b + 2 * u); parca(5, mx, .42, mz, { gec, L: L * .9, s: b / k * .95, s2: b / k * 1.05, rot: -yon, c: [1.3, .42, .07], o: 1.02 * k, oran: .85 * k }); }
     S.x = X; S.z = Z; S.yol += u;
   }
   function sivi(gemi, dx, yan, y, en, boy, L, gec = 0) {
@@ -1146,9 +1189,41 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     // Derlemenin ardından boş havuzlar iki kare gerçekten çizilir: ekran kartı son hazırlığını ancak ilk çizimde yapar
     hazirla(R, C) {
       R.initTexture(N3); girdapU.uA.value.set(0, 0, 0, 0); MIZ.position.set(0, -999, 0);
-      return R.compileAsync(S, C).finally(() => { isit = 3; GIR.visible = MIZ.visible = true; });
+      return Promise.all([R.compileAsync(S, C), R.compileAsync(TS, C)]).finally(() => { isit = 3; GIR.visible = MIZ.visible = true; });
+    },
+    // Her karede sahneden hemen önce çağrılır. Yanan bir şey yoksa hiçbir iş yapmaz
+    olcek: 1,
+    tampon(R, C) {
+      TAM.visible = ISI.m.visible || ALV.m.visible || H.m.visible; if (!TAM.visible) return;
+      // Resmin tam boyu 1 ekran noktası = 1 örnek; Retina ekranda dörtte bir iş, gözle fark yok
+      const b = R.getDrawingBufferSize(g2b), kb = Math.min(1, 1 / R.getPixelRatio()), W = Math.max(1, Math.round(b.x * kb)), Y = Math.max(1, Math.round(b.y * kb)), q = e.olcek * KADEME[hz.k][0];
+      if (!hedef || hedef.width !== W || hedef.height !== Y) {
+        hedef?.dispose(); hedef = new THREE.WebGLRenderTarget(W, Y, { count: 2, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+        hedef.textures[1].type = THREE.HalfFloatType; hedef.textures[1].format = THREE.RGFormat; uTx.value.set(1 / W, 1 / Y);
+        TAM.material.uniforms.uRenk.value = hedef.textures[0]; TAM.material.uniforms.uKutle.value = hedef.textures[1];
+      }
+      const w = Math.max(1, Math.min(W, Math.round(W * q))), h = Math.max(1, Math.min(Y, Math.round(Y * q))); uOl.value.set(w / W, h / Y); // yeniden ayırma yok: aynı resmin köşesi kullanılır
+      hedef.viewport.set(0, 0, w, h); hedef.scissor.set(0, 0, w, h); hedef.scissorTest = true;
+      uDer.value.set((600 - C.near) / (C.far - C.near), (C.far - C.near) / 250);
+      const eski = R.getRenderTarget(), renk = R.getClearColor(renkE), al = R.getClearAlpha(), oto = R.autoClear, golge = R.shadowMap.autoUpdate, gk = R.shadowMap.needsUpdate;
+      R.setRenderTarget(hedef); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.autoUpdate = R.shadowMap.needsUpdate = false; R.clear(true, false, false); C.updateMatrixWorld(); R.render(TS, C);
+      R.setRenderTarget(eski); R.setClearColor(renk, al); R.autoClear = oto; R.shadowMap.autoUpdate = golge; R.shadowMap.needsUpdate = gk;
     },
     // Derinlik örneği: 38 ile 25 arasında gözle görülür fark yok. k = .6 zayıf ekran kartı içindir, biçim aynı kalır
+    // Her karede gerçek kare süresi (ms) verilir. Ateşli hâl, aynı ekranın ateşsiz hâliyle kıyaslanır: yalnız ateş yavaşlatıyorsa kademe iner,
+    // rahatlayınca geri çıkar. Çıkış yeniden yavaşlatırsa bir sonraki deneme iki kat geç yapılır, böylece gidip gelmez.
+    hiz(ms) {
+      if (!(ms > 0) || ms > 250) { hz.ms = hz.n = 0; return hz.k; }
+      hz.sn += ms / 1000; hz.ms += ms; if (++hz.n < 24) return hz.k;
+      const m = hz.ms / hz.n, sure = hz.ms / 1000, yanan = TAM.visible; hz.ms = hz.n = 0;
+      hz.taban = yanan && hz.taban ? Math.min(hz.taban, m) : m;
+      if (yanan && m > hz.taban * 1.08 + .25) {
+        if (hz.sn - hz.cikti < 3) hz.bekle = Math.min(60, hz.bekle * 2);
+        hz.cikti = -99; hz.iyi = 0; if (hz.k < KADEME.length - 1) kademe(hz.k + 1);
+      } else if ((hz.iyi += sure) > hz.bekle) { if (hz.k) { kademe(hz.k - 1); hz.cikti = hz.sn; } else hz.bekle = 4; }
+      if (hz.cikti > 0 && hz.sn - hz.cikti > 3) { hz.cikti = -99; hz.bekle = 4; } // çıkış tuttu: sıradaki kademe beklemeden denenir
+      return hz.k;
+    },
     kalite(k) { uAdim.value = Math.max(14, Math.round(adim * k)); },
     temizle() { yanan.clear(); firtinali.clear(); bekleyen.length = surekli.length = bagli.length = yuklu.length = 0; for (const h of HEPSI) h.bos(); GIR.visible = MIZ.visible = girdap.acik = mizrak.acik = false; uT.value = 0; }
   };
