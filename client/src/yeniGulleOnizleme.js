@@ -148,8 +148,47 @@ const GULLELER = [
         if (i === 1) an(sahneT + UCUS - .03, () => { E.girdapAc(M.x, M.z - yol, 3.3, 66, 26); durumKoy('Girdapta: kaçamaz', 3.3); });
       });
     }
+  },
+  {
+    // Hız denemesi: 12 gerçek gemi aynı anda, sürekli yanar. Sıralı gösterime girmez
+    id: 'filo', ad: '🔥 12 gemi', baslik: 'Hız denemesi · 12 gemi yanıyor', hiz: 0, sure: 1e9, filo: true,
+    sahne: '12 gerçek gemi döner; her biri 2,6 saniyede bir vurulur, gövdesi, yelkenleri ve arkasındaki deniz hiç sönmeden yanar.',
+    taktik: 'Sağ üstteki FPS sayacına bak. Oyunda aynı anda bu kadar gemi yanması en ağır durumdur.',
+    oyna() { E.rumUcus = 2; filoKur(); filo.forEach((q, i) => { q.son = i * FILO_ARA / FILO_N - FILO_ARA + .3; q.yan = false; q.hs = 0; }); }
   }
 ];
+const TEKLI = GULLELER.length - 1; // sırayla oynayanlar
+
+// ---- 12 gemilik yangın ----
+const FILO_N = Math.min(24, +P.get('filo') || 12), FILO_ARA = 2.6, filo = [];
+const filoYer = (q, t) => { const a = q.a + AYAR.azamiHiz / q.r * t; return { x: q.mx + Math.cos(a) * q.r, z: q.mz + Math.sin(a) * q.r, h: -(a + Math.PI / 2) }; };
+function filoKur() {
+  if (filo.length) return;
+  const su = Math.ceil(Math.sqrt(FILO_N * 1.7)), sa = Math.ceil(FILO_N / su);
+  for (let i = 0; i < FILO_N; i++) {
+    const q = gemiKoy(0, 0, 0, 2, i % AILELER.length);
+    Object.assign(q, { mx: ((i % su + .5) / su - .5) * 330, mz: (((i / su | 0) + .5) / sa - .5) * 200, r: 34, a: i * 1.7, hasar: hasarKur(q.mesh, i * 13.7, true), kor: bossKorKur(o.S, { parlak: .85, kivilcim: 80 }) });
+    q.hasar.stil('harap'); q.s.v = AYAR.azamiHiz; q.s.turn = -AYAR.azamiHiz / q.r; filo.push(q);
+  }
+}
+const filoAc = { gemi: true, ates: true, kor: true, hasar: true }; // ölçümde parçaları ayrı ayrı kapatmak için
+function filoAdim(dt) {
+  const acik = !!GULLELER[sec].filo; for (const q of filo) q.mesh.visible = acik && filoAc.gemi;
+  if (!acik) { for (const q of filo) q.kor.guncelle(dt, T, null, false); return; }
+  for (const q of filo) {
+    Object.assign(q.s, filoYer(q, sahneT)); const h0 = gemiPoz(q.mesh, q.s, T, false, dt); fx.gemiSuIzi(q.s, h0, T, kare, false, dt, q.mesh.userData?.boyC || 1);
+    if (filoAc.ates && sahneT - q.son >= FILO_ARA) {
+      q.son = sahneT; const noktalar = [];
+      for (let i = 0; i < 4; i++) an(sahneT + i * .11, () => {
+        const t1 = sahneT, B = filoYer(q, t1 + UCUS), b = { ...B, y: 4.2 * q.s.gemiOlcek, ol: q.s.gemiOlcek, gec: i * .11, ileri: f => filoYer(q, t1 + f) }, y = Math.sin(q.a) * .5; noktalar.push(b);
+        E.rumGulle({ x: B.x - MENZIL * Math.cos(y), y: 5, z: B.z + MENZIL * Math.sin(y) }, b, YAY, UCUS);
+        if (!i) an(sahneT + UCUS, () => { E.rumIsabet(q.s, noktalar, 1, 5); q.yan = true; });
+      });
+    }
+    q.hs += ((q.yan && filoAc.hasar ? .55 : 0) - q.hs) * Math.min(1, dt * 2); q.hasar.ayarla(q.hs, .6); q.hasar.guncelle(T);
+    q.kor.guncelle(dt, T, q.mesh, q.yan && filoAc.kor);
+  }
+}
 
 E.rumUcus = Math.min(2, Math.max(1, +P.get('ucus') || 1));
 let sec = Math.max(0, GULLELER.findIndex(g => g.id === P.get('gulle'))), sirali = P.has('hepsi') || !P.get('gulle'), gorus = +P.get('gorus') || UZAK;
@@ -157,6 +196,7 @@ function kur() {
   const g = GULLELER[sec];
   islem = []; durum = null; sahneT = 0; hiz = g.hiz; donus = !!g.don; yaniyor = false; hasarH = hasarHedef = 0; cakma = 0;
   E.temizle(); hasar?.sifirla(); hasar?.stil(g.stil || 'gercekci');
+  atan.mesh.visible = hedef.mesh.visible = !g.filo; if (!g.filo) filo.forEach(q => { q.mesh.visible = false; });
   ara.mesh.visible = araVar = g.id === 'mizrak'; hasarAH = hasarAHedef = 0; hasarA?.sifirla();
   for (const q of [atan, hedef, ara]) { Object.assign(q, { x: q.x0, z: q.z0, h: q.h0, dy: 0, eg: 0, ex: 0, ez: 0 }); q.s.recoilRoll = q.s.recoilRollV = q.s.recoilPitch = q.s.recoilPitchV = 0; }
   for (const q of [atan, hedef]) { const hp = q.s.hp; q.s.hp = 0; fx.gemiSuIzi(q.s, 0, T, 0, q === atan, 9); q.s.hp = hp; } // önceki sahnenin köpük izini sil
@@ -174,12 +214,13 @@ el('ates').onclick = kur; addEventListener('keydown', e => { if (e.code === 'Spa
 el('zaman').oninput = () => { el('zamanY').textContent = (+el('zaman').value).toLocaleString('tr') + '×'; };
 const durumEl = Object.assign(document.createElement('div'), { className: 'durum' }), durumY = document.createElement('span'), durumC = document.createElement('i'); durumEl.append(durumY, durumC); kap.append(durumEl);
 
+const ciz = () => { E.tampon(o.R, o.C); o.ciz(); };
 const _q = new THREE.Quaternion(), _e = new THREE.Vector3();
 function adim(g, cizilsin = true) {
   const dt = g * +el('zaman').value, sn = GULLELER[sec];
   T += dt; yol += hiz * dt; sahneT += dt;
   for (let i = islem.length - 1; i >= 0; i--) if (sahneT >= islem[i].k) islem.splice(i, 1)[0].f();
-  if (sahneT > sn.sure) { if (sirali) sec = (sec + 1) % GULLELER.length; kur(); }
+  if (sahneT > sn.sure) { if (sirali) sec = (sec + 1) % TEKLI; kur(); }
   // Girdap: hedef merkeze sürüklenir, çevresinde döner, yamacın eğimine yatar
   const u = E.girdapYukseklik(hedef.s.x, hedef.s.z);
   if (u && u.k > .02) {
@@ -187,7 +228,7 @@ function adim(g, cizilsin = true) {
     hedef.x += (-u.dx * 5.2 * cek + u.dz * 3.4 * u.k) * dt; hedef.z += (-u.dz * 5.2 * cek - u.dx * 3.4 * u.k) * dt; hedef.h += .24 * u.k * dt;
   }
   kare++;
-  for (const q of araVar ? [atan, hedef, ara] : [atan, hedef]) {
+  for (const q of sn.filo ? [] : araVar ? [atan, hedef, ara] : [atan, hedef]) {
     if (donus) { Object.assign(q.s, donYer(q, sahneT)); q.s.v = AYAR.azamiHiz; q.s.turn = DON_W; } else { q.s.x = q.x; q.s.z = q.z - yol; q.s.h = q.h; q.s.v = q.s.turn = 0; }
     const h0 = gemiPoz(q.mesh, q.s, T, false, dt);
     if (donus) fx.gemiSuIzi(q.s, h0, T, kare, q === atan, dt, q.mesh.userData?.boyC || 1); // oyundaki köpük izi
@@ -201,14 +242,14 @@ function adim(g, cizilsin = true) {
   if (yaniyor) hasarHedef = Math.min(.74, hasarHedef + .11 * dt); // yandığı sürece hasar işler
   hasarH += (hasarHedef - hasarH) * Math.min(1, dt * 5); hasar?.ayarla(hasarH, .6); hasar?.guncelle(T);
   if (araVar) { if (!hasarA && T > .2) { hasarA = hasarKur(ara.mesh, 17.3, true); hasarA.stil('gercekci'); } hasarAH += (hasarAHedef - hasarAH) * Math.min(1, dt * 5); hasarA?.ayarla(hasarAH, .6); hasarA?.guncelle(T); }
-  yangin.guncelle(dt, T, hedef.mesh, yaniyor);
+  yangin.guncelle(dt, T, hedef.mesh, yaniyor); filoAdim(dt);
   const kt = donus && gorus <= YAKIN ? .55 : 0; // yakın bakışta kamera dönen hedefi izler, yoksa kadrajdan çıkar
   o.kameraTakip(1 + hedef.s.x * kt, -yol - 1 + (hedef.s.z + yol) * kt, gorus, g);
   if (cakma > 0) { cakma = Math.max(0, cakma - dt); const k = cakma / cakmaSure; o.tutulmaAtmosfer?.(0, cakmaGuc * k * k); }
   E.guncelle(dt); fx.guncelle(dt, T, null); deniz.guncelle(T, o.C, 1, -yol - 1, 400, 600);
   if (durum && (durum.k -= dt) <= 0) durum = null;
   if (!cizilsin) return;
-  o.ciz();
+  ciz();
   durumEl.style.opacity = durum ? 1 : 0;
   if (durum) { durumY.textContent = `${durum.yazi} · ${durum.k.toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`; durumC.style.transform = `scaleX(${durum.k / durum.sure})`; (sn.id === 'rum' ? v2.set(hedef.s.x, 66, hedef.s.z) : v2.set(hedef.s.x + 3, 0, hedef.s.z + (sn.id === 'girdap' ? -1 : 1) * (sn.id === 'gok' || donus ? 38 : 24) - (sn.id === 'girdap' ? 26 : 0) + gorus * (sn.id === 'girdap' ? -.06 : .12))).project(o.C); durumEl.style.left = (v2.x + 1) / 2 * kap.clientWidth + 'px'; durumEl.style.top = (1 - v2.y) / 2 * kap.clientHeight + 'px'; }
 }
@@ -216,12 +257,12 @@ kur(); yerlesim();
 // Isıtma: hasar katmanı, kor görünümü ve gülle efektleri ilk atıştan önce hazır olsun
 hasar = hasarKur(hedef.mesh, 41.7, true); hasar.stil(GULLELER[sec].stil || 'gercekci'); hasar.ayarla(.1, .6); yangin.guncelle(.05, 0, hedef.mesh, true);
 await E.hazirla(o.R, o.C).catch(() => {});
-for (let i = 0; i < 4; i++) { yangin.guncelle(.05, 0, hedef.mesh, true); hasar?.guncelle(0); E.guncelle(0); o.ciz(); }
+for (let i = 0; i < 4; i++) { yangin.guncelle(.05, 0, hedef.mesh, true); hasar?.guncelle(0); E.guncelle(0); ciz(); }
 kur();
 let son = performance.now(), dur = P.has('dur'), fpsT = 0, fpsN = 0;
-Object.assign(window, { __dur: x => { dur = x; }, __sec: id => { sec = GULLELER.findIndex(g => g.id === id); sirali = false; kur(); }, __o: o, __E: E, __hedef: hedef, __an: () => sahneT, __ucus: x => { E.rumUcus = x; }, __gorus: x => { gorus = x; }, __ileri: sn => { for (let i = 0, n = Math.max(1, Math.round(sn * 60)); i < n; i++) adim(1 / 60, i === n - 1); } });
+Object.assign(window, { __dur: x => { dur = x; }, __sec: id => { sec = GULLELER.findIndex(g => g.id === id); sirali = false; kur(); }, __o: o, __E: E, __filo: filo, __ciz: ciz, __filoAc: filoAc, __hedef: hedef, __an: () => sahneT, __ucus: x => { E.rumUcus = x; }, __gorus: x => { gorus = x; }, __ileri: sn => { for (let i = 0, n = Math.max(1, Math.round(sn * 60)); i < n; i++) adim(1 / 60, i === n - 1); } });
 requestAnimationFrame(function don(t) {
-  const d = Math.min(.05, Math.max(0, (t - son) / 1000)); son = t;
+  const d = Math.min(.05, Math.max(0, (t - son) / 1000)); E.hiz(t - son); son = t;
   if (!dur) adim(d);
   if ((fpsN++, t - fpsT) > 500) { el('fps').textContent = Math.round(fpsN * 1000 / (t - fpsT)) + ' FPS'; fpsN = 0; fpsT = t; }
   requestAnimationFrame(don);
