@@ -65,3 +65,6 @@ Kaynak: `client/src/render/camDenizi.js` → `KARAYIP_HAVA`. Işık resme değil
 - **Doku yükü (hesap):** ada resimleri 276 MB (Baharat 299); maskelerle 332 MB (Baharat 343). Derinlik dokusu 0,3 MB, 31 ms'de hazırlanır.
 - **Çok oyunculu oda:** yerel sunucuda `karayip` odası açıldı; 8 gemi doğru can değerleriyle doğup hareket etti.
 - `npm run check`: önce ve sonra 44 geçti, 5 hata (aynı hatalar).
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/karayip/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

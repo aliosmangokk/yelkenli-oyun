@@ -60,3 +60,6 @@ Kaynak: `client/src/render/camDenizi.js` → `MUSON_HAVA`, `client/src/render/mu
 ## Kalanlar
 - **kendi gemi filosu yok** (geçici olarak Santorini Beyaz Filosu'nun 12 gemisi kullanılıyor: 4 gözcü, 4 fırkateyn, 3 kalyon, 1 Talos).
 - `kalite.py ham` adımında ıslak tropik ormanın doğal koyuluğu (`parlak` 69–77 < 78) ve birkaç sınır uyarısı ham resimlerde kaldı; pişirmede (`kalite.py pisen muson`) tüm 11 büyük ada 37,4–46,4 netlik ve 42,3 ortalama ile geçti.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/muson/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

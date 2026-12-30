@@ -81,3 +81,6 @@ Kaynak: `client/src/render/camDenizi.js` → `AFRIKA_HAVA`.
 ## Kalanlar
 - Kendi gemi filosu yok (şimdilik Santorini Beyaz Filosu'nun 12 gemisi aynı can, hasar ve ödül değerleriyle devriye gezer).
 - Görev zinciri ve harita boss'u henüz yok.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/afrika/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.
