@@ -105,6 +105,9 @@ Kod çok adalıdır: yeni ada = `shared/filoAdaYer.js` içine bir satır. `$PY` 
 8. `node filo-adasi/dene.mjs <oyun kodu>`, sonra oyunda tek bakış.
 
 Takılınan yerler:
+- **Kanal kuleyi yutar:** `FILO_GECIT` çizgisi kule ortasına 1584'lük resimde 50 pikselden yakın geçerse kule suda kalır (Kuzey, Kanada); çizgiyi karşı kıyıya kaydır.
+- **Üst üste kule:** iki yer arasında dikey 90 pikselden az varsa Sv.4 kule arkadakini kapatır (Kanada). Yeri dört resimde de boş bir burna yumuşak kenarla taşı, eski yeri yanındaki çimle ört.
+- **Maske dosyaları karışmasın:** `filoKara.py` ikisini de kendisi yazar: `<klasör>/kara.png` 21:9 (`filoAdaHazirla.py` için), `K/kara_filo.png` kare (pişirici ve `ikon.py` için). Birbirinin üstüne kopyalama; açık denizde soluk leke ve yersiz köpük çıkar.
 - **Dar kanal:** resimde 16-20 m su, güvenlik payıyla gemiye kapanır. `pisir.js` → `FILO_GECIT` kanalın ortasını yalnız çarpışmada açar; resme dokunmaz.
 - **Bekleme yeri (`acik`)** başka adanın üstüne düşebilir; `dene.mjs` söyler, adanın öteki yanına al.
 - **NPC doğuş yeri** yeni adanın altında kalabilir (Avustralya'da `vatoz_2` taşındı): `shared/npcHarita.js`.

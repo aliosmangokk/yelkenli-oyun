@@ -63,3 +63,6 @@ Kaynak: `client/src/render/camDenizi.js` → `KANADA_HAVA`.
 ## Kalanlar
 - Kendi gemi filosu yok (geçici Santorini Beyaz Filosu kullanılıyor).
 - Flow 4K upscaler yoğunluk engeli kalktığında 9 büyük adanın (`akca`, `kopru`, `ayna`, `sedir`, `kunduz`, `balikci`, `kale`, `kizilcik`, `saksi`) 4K indirilip yeniden pişirilmesiyle pişen netlik ortalaması 36+ üzerine çıkarılabilir.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/kanada/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`. 8. kule yeri Flow çiziminde kanal ağzındaki kulenin hemen arkasındaydı; güney burnuna taşındı.

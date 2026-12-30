@@ -82,3 +82,6 @@ Tamamı ekran kartında (köşe gölgelendiricisi), toplam **6 çizim**, çizim 
 ## Kalanlar
 - **kendi gemi filosu yok:** Şimdilik geçici olarak Santorini Beyaz Filosu'nun 12 gemisi (4 Gözcü, 4 Fırkateyn, 3 Kalyon, 1 Talos) Endülüs değerleriyle yer alır. Japonya'ya özgü filo ayrı iş olarak kullanıcı onayıyla tasarlanacaktır.
 - Görev, özel eşya ve yeni mekanik eklenmedi.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/japonya/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

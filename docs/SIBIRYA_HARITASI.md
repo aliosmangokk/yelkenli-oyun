@@ -57,3 +57,6 @@ Tamamı GPU köşe gölgelendiricisi ile 6 çizimde (`renderOrder 5.1–5.4`, ye
 ## Kalanlar
 - **kendi gemi filosu yok** (şimdilik Santorini Beyaz Filosu'ndan 12 gemi aynı can, hasar ve ödül değerleriyle geçici olarak kullanılıyor; Sibirya'ya özgü filo ayrı iştir).
 - `mamut`, `hus` ve `goktasi` ham görselleri Flow'un 4K büyütme hız sınırı nedeniyle özgün 2K olarak indirildi (oyun içi piksel/metre ve netlik eşiklerini geçti, ancak 4K ham arşiv istenirse hız sınırı açıldığında bu 3 dosya 4K olarak tekrar indirilebilir).
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/sibirya/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.

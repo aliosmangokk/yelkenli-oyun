@@ -59,3 +59,6 @@ Kullanıcı seçimi **B**: `liman` 360 m yerine **457 m**, evler aynı boyda, de
 ## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
 Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). Sekiz yeni yamaç dosyaların açılmış boyunu yaklaşık %13 büyüttü; oyunda yeniden ölçülmedi. `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
 Bakılmayan: gece yarısı filosunun canlı çıkışı ve çevrimiçi oyun.
+
+## Filo Adası (2026-12-30)
+Bu denizin Filo Adası oyunda. Kaynak `kaynak/kuzey/ada_filo.webp`, `dolu_filo.webp`; yeri `shared/filoAdaYer.js`. Yeniden üretim: `.claude/skills/filo-adasi/SKILL.md`.
