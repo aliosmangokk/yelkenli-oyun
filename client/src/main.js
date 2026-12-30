@@ -439,6 +439,12 @@ const korFx = korGulleKur(S, {
   gorunur: (x, z) => aoiEkranGorunur(x, z)
 });
 const korIlgi = B => (B.sahip === 'p' && !B.dusmanAtisi) || (!!ag?.id && (B.aticiId === ag.id || (B.hedefTip === 'oyuncu' && B.hedefId === ag.id)));
+// Kor isabeti: h = { s, mesh } (NPC, kule, uzak oyuncu ya da ben). Gemi görünürde değilse false döner, olağan patlama çizilir
+const korVur = (h, p, o) => {
+  if (!h?.s || !h.mesh) return false;
+  korFx.isabet(h.s, h.mesh, p, o); hasarG.isabet(p);
+  return true;
+};
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
 

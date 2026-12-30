@@ -16,6 +16,7 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
   const salvolar = new Map(); // salvo no → { kac: kaçıncı isabet, yer: isabet sırası → küp sırası, n: küp sayısı }
   const salvoYaz = (no, v) => { if (salvolar.size > 160) salvolar.delete(salvolar.keys().next().value); salvolar.set(no, v); return v; };
   const yanan = new Map(); // gemi durumu → { mesh, kal, kor }
+  const batan = new WeakSet(); // battığı yerde izi yanan gemiler: aynı salvonun sonraki gülleleri yeni yangın açmaz
   const korlar = [];       // { b, mesh, dolu }
 
   // Salvonun küpleri güverteye baştan kıça eşit dağılır
@@ -53,7 +54,8 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
       const v = (no && salvolar.get(no)) || salvoYaz(no || 'tek', { kac: 0, yer: new Map([[0, 0], [1, 1], [2, 2]]), n: 3 }), i = v.yer.get(v.kac++), ol = s.gemiOlcek || 1, c = Math.cos(s.h), d = Math.sin(s.h);
       const cizilir = patla && i !== undefined;
       E.kim(benim);
-      if (s.tip === 'kule') { if (cizilir) E.rumPatla(s, [{ x: p.x, y: p.y, z: p.z }]); return; }
+      if (s.hp > 0) batan.delete(s);
+      if (s.tip === 'kule' || batan.has(s)) { if (cizilir) E.rumPatla(s, [{ x: p.x, y: p.y, z: p.z }]); return; }
       const b = i === undefined ? 0 : boy(i, v.n, ol), yan = atan && (atan.x - s.x) * d + (atan.z - s.z) * c < 0 ? -1 : 1;
       E.rumIsabet(s, [{ x: s.x + c * b, y: Math.max(p.y, 4.2 * ol), z: s.z - d * b }], yan, KOR_YANMA_SN, { patla: cizilir, orta: 0 });
       const y = yanan.get(s);
@@ -64,7 +66,8 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
       for (const [s, y] of yanan) {
         y.kal -= dt;
         if (y.kal > 0 && s.hp > 0 && y.mesh.visible && y.mesh.parent && !guvenli(s)) continue;
-        E.sondur(s); yanan.delete(s); if (y.kor) y.kor.dolu = false;
+        const batti = s.hp <= 0; if (batti) batan.add(s);
+        E.sondur(s, batti); yanan.delete(s); if (y.kor) y.kor.dolu = false;
       }
       for (const k of korlar) if (k.dolu || k.b.guc > .01 || k.acik) { k.b.guncelle(dt, T, k.mesh, k.dolu); k.acik = k.dolu || k.b.guc > .01; }
       E.guncelle(dt);

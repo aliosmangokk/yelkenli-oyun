@@ -2379,7 +2379,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
               <span class="m3-kat-baslik">💣 Gülleler</span>
               <span class="m3-kat-alt">Demir, Kar ve Kor Güllesi tüm kaptanlara açıktır.</span>
             </div>
-            <div class="m3-kart-izgara ikili">${gulleKartlar}</div>
+            <div class="m3-kart-izgara uclu">${gulleKartlar}</div>
             <div class="m3-kat-ust" style="margin-top:6px">
               <span class="m3-kat-baslik">🔥 Savaş İtemleri</span>
               <span class="m3-kat-alt">Kara Barut ve Deniz Mayını her yerden ikmal edilir.</span>

@@ -10,7 +10,7 @@
 | `alev` | yanma (DoT) | boss NPC (`main.js` `npcNesneKur`) |
 - Market: Kar ve Kor Güllesi 1.000 adet = 100 İnci (`tersane.js` `ITEM_LISTE`, 2026-12-31).
 - İkonlar aynı şablondan: karanlık güverte, ahşap üstünde gülle (`assets/hud/{demir,kar,kor}.webp`; 4K asıllar `varliklar/ikon-kaynak/`, Flow projesi "Yelkenli Oyun - Gülleler"). Kar ve Kor adının yanında ★ vardır (`ITEM_LISTE` `yildiz`).
-- Kor Güllesi görüntüsü: `render/korGulle.js` (oyun köprüsü) + `render/yeniGulleEfekt.js` (motor, ateş hacmi, FPS koruması); `gulleHavuz.js` kor gülleyi çizmez, uçuşu köprüye verir. Bir salvoda en çok 4 küp görünür, hasar bütün güllelerden işler. Önizleme `client/yeni-gulle-onizleme.html`.
+- Kor Güllesi görüntüsü: `render/korGulle.js` (oyun köprüsü) + `render/yeniGulleEfekt.js` (motor, ateş hacmi, FPS koruması); `gulleHavuz.js` kor gülleyi çizmez, uçuşu köprüye verir. Bir salvoda en çok 4 küp görünür, hasar bütün güllelerden işler. İz gemiye bağlı değildir: hareketli gemi arkasına döker, duran gemide yanlara ve kıça serilir, gemi batsa da denizde süresi bitene kadar yanar (`izSer`). Önizleme `client/yeni-gulle-onizleme.html`.
 - Oyuncu geçerli türleri: `gecerliGulle` (`shared/atisMekanik.js`; istemci ve sunucu aynı) → `kar` / `kor` / `demir` (zincir güllesi 2026-12-12'de kullanıcı kararıyla oyundan kaldırıldı; eski `zincir` seçimi `demir`e düşer). Seçim: `muhimmatSec`, `gulleSeciciCiz`; alt bar Slot 6 (bkz. 60, 12).
 - Gülle maliyeti `AYAR.gulleFiyat = 2` (100 gülle = 200 Altın); tüketim salvo başına görsel gülle sayısı kadar; IV-1 / kaptan özelliği ile tasarruf şansı (`gulleTasarruf`).
 

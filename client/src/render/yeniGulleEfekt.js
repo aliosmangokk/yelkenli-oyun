@@ -761,6 +761,18 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     if ((S.no = (S.no || 0) + 1) % 3 === 2) { const b = 18 * (1 + a), k = b / (b + 2 * u); parca(5, mx, .42, mz, { gec, L: L * .9, s: b / k * .95, s2: b / k * 1.05, rot: -yon, c: [1.3, .42, .07], o: 1.02 * k, oran: .85 * k }); }
     S.x = X; S.z = Z; S.yol += u;
   }
+  // Duran ya da batan gemi arkasına iz dökemez: yanan yağ bir kerede serilir ve orada kalır.
+  // Batanda geminin yerinden başlar; duranda teknenin iki yanından gelip kıçta birleşir (ortada olsa teknenin altında kalıp görünmezdi). İkisi de geldiği yöne doğru incelir
+  function izSer(gemi, ol, sure, gec = 0, duran = false) {
+    const c = Math.cos(gemi.h), s = -Math.sin(gemi.h), nokta = (b, o) => [gemi.x + (c * b - s * o) * ol, gemi.z + (s * b + c * o) * ol];
+    const ser = (b0, o0, b1, o1, en, yol, g) => {
+      const n = Math.max(2, Math.round(Math.hypot(b1 - b0, o1 - o0) * ol / 3.5)), [x, z] = nokta(b0, o0), S = { x, z, yol, yan: 0, en, t: uT.value, ol, sure };
+      for (let i = 1; i <= n; i++) { const [X, Z] = nokta(b0 + (b1 - b0) * i / n, o0 + (o1 - o0) * i / n); izDilim(S, X, Z, Math.hypot(X - S.x, Z - S.z), 1e4, gec + g + i * .04); }
+    };
+    if (!duran) return ser(4, 0, -22, 0, .74, 0, .1);
+    for (const o of [-1, 1]) ser(5, 5 * o, -9, 1.2 * o, .5, 0, .1);
+    ser(-8, 0, -23, 0, .6, 6, .3);
+  }
   function sivi(gemi, dx, yan, y, en, boy, L, gec = 0) {
     const t0 = uT.value + gec, i = yer(SIV, t0, L);
     yaz(SIV, 1, i, gemi.h, en, boy, yan); yaz(SIV, 2, i, L, R() * 7, 0, 0); yaz(SIV, 0, i, gemi.x, y, gemi.z, t0);
@@ -971,9 +983,9 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     // Oyundaki Kor Güllesi. s: hedefin canlı durumu (yoksa son bilinen p noktasına gider) · boy: geminin boyunca düşeceği yer (m) · gy: güverte yüksekliği
     // iska: havada çatlamaz, {dx,dz} kadar geminin yanına, suya düşer. Dönen kayıt ucusSil'e verilir
     korGulle(a, s, p, yay, ft, { boy = 0, dx = 0, dz = 0, gy = 4, ol = 1, iska = false, gec = 0 } = {}) {
-      const kb = iska ? ft : ft * (.86 + R() * .03), y = iska ? .5 : gy + (11 + R() * 4) * ol, q = { s, boy, dx, dz, gy, ol, iska, ft, kb, y, b: benim, t0: uT.value + gec, p: { x: p.x, y, z: p.z } };
+      const kb = iska ? ft : ft * (.86 + R() * .03), y = iska ? .5 : gy + (5 + R() * 3) * ol, q = { s, boy, dx, dz, gy, ol, iska, ft, kb, y, b: benim, t0: uT.value + gec, p: { x: p.x, y, z: p.z } };
       if (s?.hp > 0) q.p = gemide(q, kb + gec, y);
-      q.i = gulle(0, 0, a, q.p, yay * (.78 + R() * .34), kb, .95, { gec, alevSn: .10, izSn: 1.9, kup: 1 }); G.tut.add(q.i); ucan.push(q); return q;
+      q.i = gulle(0, 0, a, q.p, yay * (.55 + R() * .2), kb, .95, { gec, alevSn: .10, izSn: 1.9, kup: 1 }); G.tut.add(q.i); ucan.push(q); return q; // alçak kavis: küp olağan gülleden yükseğe çıkmaz
     },
     ucusSil(q) { const i = ucan.indexOf(q); if (i < 0) return; ucan.splice(i, 1); G.tut.delete(q.i); yaz(G, 0, q.i, 0, -999, 0, -999); },
 
@@ -1002,10 +1014,17 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       Object.assign(son, bas(0)); son.bx = son.x; son.bz = son.z; if (!ust) for (let d = 3.5; d < 15; d += 3.5) { const q = bas(d); izDilim(son, q.x, q.z, 3.5, 1e4, .06 + Math.abs(d - 9) * .02); }
       { const q = bas(9); parca(5, q.x, .45, q.z, { gec: ust ? .45 : .10, L: sure * 1.3, s: 58, s2: 62, rot: 0, c: [1.3, .42, .07], o: .6, oran: .8 }); kor(q.x, 1, q.z, 20, 7, 0, { gec: ust ? .7 : .2 }); }
       let Y = yanan.get(gemi);
+      // Gemi durur gibiyse deniz olduğu yerde yanar; önceki şerit hâlâ yanıyorsa yenisi o sönerken başlar
+      let serili = null;
+      if (ust && (gemi.v || 0) < 6) {
+        const g = Y?.serili, kal = g && Math.hypot(g.x - gemi.x, g.z - gemi.z) < 10 ? Math.max(0, g.bit - t - .5) : 0;
+        izSer(gemi, ol, sure, kal, true); serili = { x: gemi.x, z: gemi.z, bit: t + sure };
+      }
+      if (Y) Y.serili = serili;
       if (Y && Y.ate.bit > t) { Y.ate.bit = t + sure; Y.parca.forEach(q => uzat(q, t + sure + .6)); Y.eski = Y.eski || Y.son; Y.son = son; Y.b = benim; return; }
       // İsabetin gemi boyundaki yeri
       let dx = orta ?? 0; if (orta == null) for (const n of noktalar) dx += ((n.x - gemi.x - H.x * (n.gec || 0)) * c + (n.z - gemi.z - H.z * (n.gec || 0)) * s) / noktalar.length; dx = Math.max(-6 * ol, Math.min(6 * ol, dx));
-      Y = { parca: [], ate: null, son, b: benim }; yanan.set(gemi, Y);
+      Y = { parca: [], ate: null, son, b: benim, serili }; yanan.set(gemi, Y);
       const ek = (y, d, rx, rz, h, gec, guc) => Y.parca.push(alev(gemi.x, y * ol, gemi.z, rx * ol, rz * ol, h * ol, sure + .6 - gec, { gec, yon: gemi.h, gemi, dx: d, guc }));
       ek(3.7, dx, 6.5, 3.4, 13, .12, .95); ek(3.6, (dx + kic) / 2, 6.5, 3.2, 10, .75, .92); ek(9, dx - 1.5 * ol, 6, 2.6, 13, 1.3, .72);
       for (let i = 0; i < 3; i++) Y.parca.push(sivi(gemi, dx + (kic * .75 - dx) * i / 2, yan, 3.9 * ol, (4.6 + R() * 1.4) * ol, 4.1 * ol, sure + .6, .08 + i * .22));
@@ -1040,8 +1059,11 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       isik?.(n0.x + sx * 4, n0.y + 2, n0.z + sz * 4, 4, .7, 0xff8a2a); sars(.45, .35);
     },
     // Gemi battı, limana girdi ya da görünmez oldu: gövdedeki ateş yarım saniyede söner; denizdeki yağ olduğu yerde yanıp biter
-    sondur(gemi) {
-      const Y = yanan.get(gemi); if (!Y) return; const t = uT.value; yanan.delete(gemi); Y.ate.bit = Math.min(Y.ate.bit, t); Y.parca.forEach(q => kisalt(q, q.t0 > t ? q.t0 + .01 : t + .5));
+    // batti: gemi arkasına yeterince iz bırakamadan battıysa şerit battığı yere serilir ve kalan süre boyunca yanar
+    sondur(gemi, batti = false) {
+      const Y = yanan.get(gemi); if (!Y) return; const t = uT.value;
+      if (batti && !Y.serili && Y.son.yol < 14 && Y.ate.bit - t > .5) izSer(gemi, gemi.gemiOlcek || 1, Y.ate.bit - t);
+      yanan.delete(gemi); Y.ate.bit = Math.min(Y.ate.bit, t); Y.parca.forEach(q => kisalt(q, q.t0 > t ? q.t0 + .01 : t + .5));
     },
 
     // ---------- 2 · FIRTINA ÇAĞIRAN ----------
