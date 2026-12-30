@@ -28,35 +28,236 @@ export const MIN_TOP_DOLUM_SN = 1.80;
 export const OPTIMUM_MENZIL_FARK = 20;
 
 export const V2_TOP_SEVIYELER = [
-  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.35, dolum: 4.20, menzil: 72,  isabet: 54, sapma: 20, kritik: 10.0, kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
-  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 3.15, dolum: 3.45, menzil: 90,  isabet: 64, sapma: 20, kritik: 15.0, kritikHasar: 45.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
-  { sv: 3, para: 'inci',  fiyat: 800,  ad: 'İnci Top',  hasar: 3.90, dolum: 2.50, menzil: 130, isabet: 75, sapma: 20, kritik: 22.0, kritikHasar: 45.0, zirhDelmeBaz: 8, sans: .10, renkKod: '#68d4ee', etiket: '1. Seviye', kaliteSinif: 3 }
+  { sv: 1, para: 'altin', fiyat: 350,  ad: 'Demir Top', hasar: 2.35, dolum: 5.00, menzil: 80,  isabet: 54, sapma: 20, kritik: 10.0, kritikHasar: 40.0, zirhDelmeBaz: 0, sans: .04, renkKod: '#cbd5e1', etiket: 'Demir Top', kaliteSinif: 1 },
+  { sv: 2, para: 'altin', fiyat: 1400, ad: 'Altın Top', hasar: 3.15, dolum: 4.00, menzil: 105, isabet: 64, sapma: 20, kritik: 15.0, kritikHasar: 40.0, zirhDelmeBaz: 0, sans: .07, renkKod: '#f0c878', etiket: 'Altın Top', kaliteSinif: 2 },
+  { sv: 3, para: 'inci',  fiyat: 800,  ad: 'İnci Top',  hasar: 3.90, dolum: 3.00, menzil: 150, isabet: 75, sapma: 20, kritik: 20.0, kritikHasar: 40.0, zirhDelmeBaz: 0, sans: .10, renkKod: '#68d4ee', etiket: '1. Seviye', kaliteSinif: 3 }
 ];
 
-// İnci Top 9 Aşamalı Gelişim Tablosu (1. Seviye Temel → 10. Seviye Zirve; şu an 1.–5. Seviye aktif!)
-// · 10. Seviyede 1. Seviyeye göre saf toplam hasar farkı ~%30 (%29.81), tüm tavanlar kilitli:
-//   · Sürekli Menzil Tavanı: 150 m · Normal Kritik Tavanı: %60 (yarım menzil hariç) · Zırh Delme Tavanı: %15
+// İnci Top Gelişim Tablosu (1.–5. Seviye aktif; sadeleştirilmiş model: yalnız İsabet %75 → %85 yükselir!)
+// · Zırh Delme toplardan kaldırıldı (%0); Yetenek Ağacına bağlanacak.
+// · Sürekli Menzil Tavanı: 175 m (150m taban + gemi/yetenek/yemin ile 175m) · Normal Kritik Tavanı: %60
 export const AKTIF_MAX_INCI_TOP_SV = 5;
-export const MAX_TOP_MENZIL = 150;
+export const AKTIF_MAX_OZEL_TOP_SV = 5;
+export const MAX_TOP_MENZIL = 175;
 export const MAX_KRITIK_SANS = 60;
 export const MAX_ZIRH_DELME = 16;
 
 export const INCI_TOP_GELISIM_TABLO = [
-  { sv: 1,  isabet: 75.0, kritik: 22.0, menzil: 130, kritikHasar: 45.0, dolum: 2.50, zirhDelme: 8.0,  maliyet: 0,    renk: '#68d4ee' },
-  { sv: 2,  isabet: 75.7, kritik: 23.5, menzil: 132, kritikHasar: 46.8, dolum: 2.48, zirhDelme: 8.5,  maliyet: 150,  renk: '#4cd8ff' },
-  { sv: 3,  isabet: 76.4, kritik: 25.0, menzil: 134, kritikHasar: 48.6, dolum: 2.46, zirhDelme: 9.0,  maliyet: 240,  renk: '#42e8dc' },
-  { sv: 4,  isabet: 77.1, kritik: 26.5, menzil: 136, kritikHasar: 50.4, dolum: 2.44, zirhDelme: 9.5,  maliyet: 360,  renk: '#e8c46c' },
-  { sv: 5,  isabet: 78.5, kritik: 29.5, menzil: 140, kritikHasar: 54.0, dolum: 2.39, zirhDelme: 10.5, maliyet: 520,  renk: '#ffe074' },
-  { sv: 6,  isabet: 79.1, kritik: 31.0, menzil: 142, kritikHasar: 55.8, dolum: 2.37, zirhDelme: 11.0, maliyet: 730,  renk: '#ffad5c' },
-  { sv: 7,  isabet: 79.7, kritik: 32.5, menzil: 144, kritikHasar: 57.7, dolum: 2.35, zirhDelme: 11.5, maliyet: 1000, renk: '#ff9454' },
-  { sv: 8,  isabet: 80.3, kritik: 33.8, menzil: 146, kritikHasar: 59.6, dolum: 2.32, zirhDelme: 12.0, maliyet: 1350, renk: '#ff7a5c' },
-  { sv: 9,  isabet: 80.6, kritik: 34.4, menzil: 147, kritikHasar: 60.5, dolum: 2.31, zirhDelme: 12.2, maliyet: 1800, renk: '#ff9664' },
-  { sv: 10, isabet: 81.0, kritik: 35.0, menzil: 148, kritikHasar: 61.5, dolum: 2.30, zirhDelme: 12.5, maliyet: 2400, renk: '#ffcf68' }
+  { sv: 1,  isabet: 75.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 0,    renk: '#68d4ee' },
+  { sv: 2,  isabet: 77.5, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 150,  renk: '#4cd8ff' },
+  { sv: 3,  isabet: 80.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 240,  renk: '#42e8dc' },
+  { sv: 4,  isabet: 82.5, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 360,  renk: '#e8c46c' },
+  { sv: 5,  isabet: 85.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 520,  renk: '#ffe074' },
+  { sv: 6,  isabet: 86.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 730,  renk: '#ffad5c' },
+  { sv: 7,  isabet: 87.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 1000, renk: '#ff9454' },
+  { sv: 8,  isabet: 88.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 1350, renk: '#ff7a5c' },
+  { sv: 9,  isabet: 89.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 1800, renk: '#ff9664' },
+  { sv: 10, isabet: 90.0, kritik: 20.0, menzil: 150, kritikHasar: 40.0, dolum: 3.00, zirhDelme: 0.0, maliyet: 2400, renk: '#ffcf68' }
 ];
 
 export function inciTopSeviyeVeri(gSv = 1) {
   const idx = Math.max(0, Math.min(INCI_TOP_GELISIM_TABLO.length - 1, Math.floor(Number(gSv) || 1) - 1));
   return INCI_TOP_GELISIM_TABLO[idx];
+}
+
+// ============================================================================
+// 4. KADEME EFSANEVİ ÖZEL TOPLAR (1.–5. Seviye · Pasif 1. Seviyeden Aktif!)
+// · Tüm statlar sade ve sabit: 3.00 sn Dolum · 150 m Menzil · %75 İsabet · %20 Kritik · +%40 Kritik Hasar · %0 Zırh Delme
+// · Taban Hasar 3.96 → 4.40 + tek gelişen imza pasif (Sv.1 ≈ 3.Sv İnci; Sv.3 > 5.Sv İnci; Sv.5 tüm 4 topta eşit zirve DPS!)
+// · Ekonomi: Tüccar'dan 1.200 İnci + 120 Ruh Kristali ile Sv.1 alış; Demirci'de 3× Sv.N + (İnci + Ruh Kristali) → 2× Sv.(N+1)!
+// ============================================================================
+export const OZEL_TOP_BIRLESIM_GIRD = 3;
+export const OZEL_TOP_BIRLESIM_CIKT = 2;
+// V2 ateş grupları: 3 = Birleşik 3.00 sn Ana Salvo (İnci + 4 Efsanevi Top, pasifleri bağımsız), 2 = Altın (4.00 sn), 1 = Demir (5.00 sn)
+export const TUM_V2_KADEMELER = [3, 2, 1];
+
+export const OZEL_TOP_TABAN_STAT = {
+  dolum: 3.00,
+  menzil: 150,
+  isabet: 75.0,
+  sapma: 20,
+  kritik: 20.0,
+  kritikHasar: 40.0,
+  zirhDelme: 0.0
+};
+
+export const OZEL_TOP_HASAR_TABLO = [3.96, 4.06, 4.16, 4.28, 4.40];
+export const OZEL_TOP_SV_RENK = {
+  1: '#9ad8ff',
+  2: '#5ee0d8',
+  3: '#ffd27a',
+  4: '#ff9658',
+  5: '#ffdf6e'
+};
+
+// 3× Sv.N → 2× Sv.(N+1) birleşim işçiliği (başarısız denemede 3 top ASLA kırılmaz/silinmez, yalnız işçilik gider & Har Barı dolar!)
+export const OZEL_TOP_DEMIRCI_MALIYET = {
+  1: { inci: 250, ruhKristal: 40 },  // 1 → 2
+  2: { inci: 420, ruhKristal: 70 },  // 2 → 3
+  3: { inci: 650, ruhKristal: 110 }, // 3 → 4
+  4: { inci: 950, ruhKristal: 160 }  // 4 → 5
+};
+
+export const OZEL_TOPLAR = [
+  {
+    id: 'kiyamet',
+    kademeSv: 4,
+    ad: 'Kıyamet Topu',
+    kisaAd: 'Kıyamet',
+    ikonEmoji: '★',
+    renkKod: '#ff9248',
+    vurguRenk: '#ff6e2e',
+    fiyatInci: 1200,
+    fiyatKristal: 120,
+    pasifAd: 'Kıyamet Patlaması',
+    pasifEtiket: 'Dördüncü Salvoda Yıkıcı Darbe',
+    efsaneHikaye: 'Batık kalelerin surlarını yerle bir etmek için dökülmüş ağır imparatorluk bombardı. Namlusunda biriken kor basıncı, dördüncü salvoda düşman bordasını titreten yıkıcı bir Kıyamet Patlaması olarak boşalır.',
+    pasifTablo: [
+      { sv: 1, salvoHer: 4, ekHasarYuzde: 20 },
+      { sv: 2, salvoHer: 4, ekHasarYuzde: 30 },
+      { sv: 3, salvoHer: 4, ekHasarYuzde: 40 },
+      { sv: 4, salvoHer: 4, ekHasarYuzde: 50 },
+      { sv: 5, salvoHer: 4, ekHasarYuzde: 60 }
+    ]
+  },
+  {
+    id: 'abis',
+    kademeSv: 5,
+    ad: 'Ruh Yankısı Topu',
+    kisaAd: 'Ruh Yankısı',
+    ikonEmoji: '★',
+    renkKod: '#67d8f0',
+    vurguRenk: '#3cc4e8',
+    fiyatInci: 1200,
+    fiyatKristal: 120,
+    pasifAd: 'Ruh Yankısı',
+    pasifEtiket: 'Çift Namludan Yankılanan İkinci Darbe',
+    efsaneHikaye: 'Derin akıntılardan çıkarılan batık sancak gemisinin çift namlulu yadigârı. Denizlerin unutulmuş komutasıyla ateşlenen her üçüncü salvo, ardından düşman gövdesini sarsan ikinci bir hayalet yankı savurur.',
+    pasifTablo: [
+      { sv: 1, salvoHer: 3, gecikmeSn: 0.45, yankiYuzde: 15.0 },
+      { sv: 2, salvoHer: 3, gecikmeSn: 0.45, yankiYuzde: 22.5 },
+      { sv: 3, salvoHer: 3, gecikmeSn: 0.45, yankiYuzde: 30.0 },
+      { sv: 4, salvoHer: 3, gecikmeSn: 0.45, yankiYuzde: 37.5 },
+      { sv: 5, salvoHer: 3, gecikmeSn: 0.45, yankiYuzde: 45.0 }
+    ]
+  },
+  {
+    id: 'gazap',
+    kademeSv: 6,
+    ad: 'Kızıl Har Topu',
+    kisaAd: 'Kızıl Har',
+    ikonEmoji: '★',
+    renkKod: '#f0525e',
+    vurguRenk: '#d92d3e',
+    fiyatInci: 1200,
+    fiyatKristal: 120,
+    pasifAd: 'Har Barı',
+    pasifEtiket: 'Uzayan Muharebede Yükselen Savaş Harı',
+    efsaneHikaye: 'Önünde imparatorluk zırh kalkanı taşıyan acımasız açık deniz muharebe topu. Muharebe uzadıkça namludaki Har Barı kızışır; sancağının ardından sulara koyu kızıl bir şeref izi bırakır.',
+    pasifTablo: [
+      { sv: 1, esikVurus: 400, maxHasarYuzde: 5.0,  azalmaBasSn: 30 },
+      { sv: 2, esikVurus: 375, maxHasarYuzde: 7.5,  azalmaBasSn: 30 },
+      { sv: 3, esikVurus: 350, maxHasarYuzde: 10.0, azalmaBasSn: 30 },
+      { sv: 4, esikVurus: 325, maxHasarYuzde: 12.5, azalmaBasSn: 30 },
+      { sv: 5, esikVurus: 300, maxHasarYuzde: 15.0, azalmaBasSn: 30 }
+    ]
+  },
+  {
+    id: 'sarapnel',
+    kademeSv: 7,
+    ad: 'Şarapnel Topu',
+    kisaAd: 'Şarapnel',
+    ikonEmoji: '★',
+    renkKod: '#f4cf72',
+    vurguRenk: '#e5a835',
+    fiyatInci: 1200,
+    fiyatKristal: 120,
+    pasifAd: 'Çelik Şarapnel',
+    pasifEtiket: 'Yakın Filoya Saçılan Çelik Şarapnel',
+    efsaneHikaye: 'Geniş çan ağızlı ağır donanma karonadı. İsabet anında dağılan dövme çelik parçaları yan yana seyreden düşman gemilerini tek hamlede biçer; teke tek düellolarda gövdede derin sekme yarıkları açar.',
+    pasifTablo: [
+      { sv: 1, yaricapM: 24, hedefSayi: 1, sicramaYuzde: 18, tekHedefYuzde: 5  },
+      { sv: 2, yaricapM: 24, hedefSayi: 1, sicramaYuzde: 22, tekHedefYuzde: 7  },
+      { sv: 3, yaricapM: 24, hedefSayi: 2, sicramaYuzde: 26, tekHedefYuzde: 9  },
+      { sv: 4, yaricapM: 24, hedefSayi: 2, sicramaYuzde: 30, tekHedefYuzde: 11 },
+      { sv: 5, yaricapM: 24, hedefSayi: 3, sicramaYuzde: 35, tekHedefYuzde: 13 }
+    ]
+  }
+];
+
+export const OZEL_TOP_BY_ID = Object.fromEntries(OZEL_TOPLAR.map(t => [t.id, t]));
+export const OZEL_TOP_BY_SV = Object.fromEntries(OZEL_TOPLAR.map(t => [t.kademeSv, t]));
+
+export function ozelTopBul(idVeyaSv) {
+  if (!idVeyaSv) return null;
+  if (typeof idVeyaSv === 'number') return OZEL_TOP_BY_SV[idVeyaSv] || null;
+  const k = String(idVeyaSv);
+  return OZEL_TOP_BY_ID[k] || OZEL_TOP_BY_SV[Number(k)] || null;
+}
+
+export function ozelTopTipiAl(esya) {
+  if (!esya || typeof esya !== 'object') return '';
+  if (esya.ozelTip && OZEL_TOP_BY_ID[esya.ozelTip]) return esya.ozelTip;
+  const sv = Number(esya.sv) || 0;
+  if (sv >= 4 && OZEL_TOP_BY_SV[sv]) return OZEL_TOP_BY_SV[sv].id;
+  return '';
+}
+
+const fmtYuzde = v => Number(v).toFixed(1).replace(/\.0$/, '');
+
+export function ozelTopPasifMetin(ozelTip, gSv = 1) {
+  const ot = ozelTopBul(ozelTip);
+  if (!ot) return '';
+  const sv = Math.max(1, Math.min(ot.pasifTablo.length, Math.floor(Number(gSv) || 1)));
+  const p = ot.pasifTablo[sv - 1];
+  if (ot.id === 'kiyamet') {
+    return `Her dördüncü salvoda namludan kopan kor dalgası, hedef bordada +%${fmtYuzde(p.ekHasarYuzde)} ek yıkım gücüyle patlar.`;
+  }
+  if (ot.id === 'abis') {
+    return `Her üçüncü salvonun hemen ardından, suların hafızasından doğan ikinci bir hayalet yankı salvosu %${fmtYuzde(p.yankiYuzde)} güçle düşman gövdesine iner.`;
+  }
+  if (ot.id === 'gazap') {
+    return sv > 1
+      ? `Har Barı her seviyede daha hızlı dolar; muharebe uzadıkça +%${fmtYuzde(p.maxHasarYuzde)}'e kadar ek hasar kazandırır ve geminin ardından suya kızıl damla izi bırakır.`
+      : `Ateş ettikçe namludaki Har Barı kızışır; muharebe uzadıkça +%${fmtYuzde(p.maxHasarYuzde)}'e kadar ek hasar kazandırır ve geminin ardından suya kızıl damla izi bırakır.`;
+  }
+  const hedefMetin = p.hedefSayi > 1 ? `${p.hedefSayi} yakın düşman gemisine` : 'yakın düşman gemisine';
+  return `İsabet anında çevredeki ${hedefMetin} %${fmtYuzde(p.sicramaYuzde)} çelik şarapnel saçar; teke tek düelloda hedef gövdede +%${fmtYuzde(p.tekHedefYuzde)} ek sekme hasarı bırakır.`;
+}
+
+export function ozelTopPasifDegerKisa(ozelTip, gSv = 1) {
+  const ot = ozelTopBul(ozelTip);
+  if (!ot) return '';
+  const sv = Math.max(1, Math.min(ot.pasifTablo.length, Math.floor(Number(gSv) || 1)));
+  const p = ot.pasifTablo[sv - 1];
+  if (ot.id === 'kiyamet') return `+%${fmtYuzde(p.ekHasarYuzde)} Yıkım`;
+  if (ot.id === 'abis') return `%${fmtYuzde(p.yankiYuzde)} Yankı Gücü`;
+  if (ot.id === 'gazap') return sv > 1 ? `Daha hızlı dolum · +%${fmtYuzde(p.maxHasarYuzde)}` : `+%${fmtYuzde(p.maxHasarYuzde)} Savaş Harı`;
+  return `${p.hedefSayi} hedef · %${fmtYuzde(p.sicramaYuzde)} (Düello +%${fmtYuzde(p.tekHedefYuzde)})`;
+}
+
+export function ozelTopSeviyeVeri(ozelTip, gSv = 1) {
+  const ot = ozelTopBul(ozelTip);
+  if (!ot) return null;
+  const sv = Math.max(1, Math.min(AKTIF_MAX_OZEL_TOP_SV, Math.floor(Number(gSv) || 1)));
+  const p = ot.pasifTablo[sv - 1];
+  const sonrakiMaliyet = sv < AKTIF_MAX_OZEL_TOP_SV ? OZEL_TOP_DEMIRCI_MALIYET[sv] : null;
+  return {
+    id: ot.id,
+    kademeSv: ot.kademeSv,
+    ad: ot.ad,
+    sv,
+    hasar: OZEL_TOP_HASAR_TABLO[sv - 1],
+    ...OZEL_TOP_TABAN_STAT,
+    renk: OZEL_TOP_SV_RENK[sv] || ot.renkKod,
+    temaRenk: ot.renkKod,
+    pasifAd: ot.pasifAd,
+    pasif: p,
+    pasifDegerKisa: ozelTopPasifDegerKisa(ot.id, sv),
+    pasifAciklama: ozelTopPasifMetin(ot.id, sv),
+    maliyetInci: sonrakiMaliyet ? sonrakiMaliyet.inci : 0,
+    maliyetKristal: sonrakiMaliyet ? sonrakiMaliyet.ruhKristal : 0
+  };
 }
 
 // Demirci Harı (%0–100 Garanti Barı — top asla kırılmaz; her başarısız denemede Har dolar, %100'de sonraki deneme garantili geçer!)

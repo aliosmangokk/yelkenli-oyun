@@ -233,6 +233,17 @@ export function sesKur() {
       kazancUygula();
       sesKaydet();
     },
+    // 💥 Şarapnel Topu: keskin metalik "tak-tak-tak" çelik sekme tınısı
+    sarapnelTik(s = 1) {
+      if (s < .04 || !hazir('sarapnel', .08) || !sesYuvaAl(0.28, s, true)) return;
+      const t = ctx.currentTime;
+      const z = zincir(s * .78, { yankiPay: .25, sert: false });
+      for (let i = 0; i < 3; i++) {
+        const dt0 = i * 0.055;
+        gurultu_(z, t + dt0, { tip: 'bandpass', fr: 2600 + i * 480, q: 7.5, tepe: .48 - i * .08, a: .0008, sure: .042 });
+        yumruk(z, t + dt0, { fr: 1450 + i * 240, frBitis: 780, tepe: .26, sure: .038 });
+      }
+    },
     // Sinematik donanma topu: göğüs vuran alt-bas namlu şoku + dökme demir namlu çınlaması + keskin barut çatlaması + denizde yuvarlanan gürleme + ahşap geri tepme.
     top(s = 1, agir = false, oncelik = false) {
       if (s < .04 || !hazir('top', agir ? .04 : .055) || !sesYuvaAl(0.55, s, oncelik)) return;

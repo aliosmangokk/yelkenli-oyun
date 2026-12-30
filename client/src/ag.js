@@ -276,7 +276,9 @@ export function agKur({
             firtinaSure: b[20] || 0, sonSancakSure: b[21] || 0,
             fermanIstif: b[22] || 0, armadaHazir: !!b[23],
             zipkinCd: b[24] || 0,
-            yavasSure: b[25], sonHasarSure: b[26], sonAtisSure: b[27]
+            yavasSure: b[25], sonHasarSure: b[26], sonAtisSure: b[27],
+            kiyametCd: b[28] || 0, abisCd: b[29] || 0, gazapCd: b[30] || 0, sarapnelCd: b[31] || 0,
+            harOran: b[32] || 0, harVurus: b[33] || 0, harEsik: b[34] || 400
           });
         }
         // AOI içindeki diğer oyuncular (380m ön-hazırlama ile sıfır gecikmeli giriş!)

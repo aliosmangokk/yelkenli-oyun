@@ -4,7 +4,9 @@ import { kaptanStat } from '../../shared/kaptanKartlari.js';
 import {
   MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt,
   TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
-  AKTIF_MAX_INCI_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri,
+  AKTIF_MAX_INCI_TOP_SV, AKTIF_MAX_OZEL_TOP_SV, INCI_TOP_GELISIM_TABLO, inciTopSeviyeVeri,
+  OZEL_TOPLAR, OZEL_TOP_BY_ID, OZEL_TOP_BIRLESIM_GIRD, OZEL_TOP_BIRLESIM_CIKT, OZEL_TOP_DEMIRCI_MALIYET, OZEL_TOP_SV_RENK,
+  ozelTopBul, ozelTopTipiAl, ozelTopSeviyeVeri, ozelTopPasifMetin, ozelTopPasifDegerKisa,
   topUret, topStatYenile, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla,
   elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi
 } from '../../shared/ekipman.js';
@@ -14,6 +16,10 @@ import { paraMetinHTML } from './paraIkon.js';
 import topSv1Img from './assets/toplar/top_demir.webp';
 import topSv2Img from './assets/toplar/top_altin.webp';
 import topInciSv3Img from './assets/toplar/top_inci_sv3.webp';
+import topKiyametImg from './assets/toplar/top_kiyamet.webp';
+import topAbisImg from './assets/toplar/top_abis.webp';
+import topKanGazabiImg from './assets/toplar/top_kan_gazabi.webp';
+import topSarapnelImg from './assets/toplar/top_sarapnel.webp';
 import topSv4Img from './assets/toplar/top_sv4.png';
 import topSv5Img from './assets/toplar/top_sv5.png';
 import guverteAhsapImg from './assets/guverte/guverte_ahsap.webp';
@@ -25,6 +31,12 @@ import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topInciSv3Img, topSv4Img, topSv5Img];
+export const OZEL_TOP_GORSEL = {
+  kiyamet: topKiyametImg,
+  abis: topAbisImg,
+  gazap: topKanGazabiImg,
+  sarapnel: topSarapnelImg
+};
 export const INCI_TOP_GORSEL = {
   1: topInciSv3Img,
   2: topInciSv3Img,
@@ -39,16 +51,38 @@ export const INCI_TOP_RENK = {
   4: '#e8c46c',
   5: '#ffe074'
 };
-export function inciTopGelisimSv(esya) {
-  if (!esya || !(esya.para === 'inci' || (esya.sv || 1) >= 3)) return 0;
+export function ozelTopGelisimSv(esya) {
+  if (!esya || !ozelTopTipiAl(esya)) return 0;
   const g = Math.floor(Number(esya.gelisimSv) || 1);
-  return Math.max(1, Math.min(5, g));
+  return Math.max(1, Math.min(AKTIF_MAX_OZEL_TOP_SV, g));
+}
+export function inciTopGelisimSv(esya) {
+  if (!esya || ozelTopTipiAl(esya) || !(esya.para === 'inci' || (esya.sv || 1) >= 3)) return 0;
+  const g = Math.floor(Number(esya.gelisimSv) || 1);
+  return Math.max(1, Math.min(AKTIF_MAX_INCI_TOP_SV, g));
 }
 export function inciTopGorselAl() {
   return topInciSv3Img;
 }
+export function ozelTopGorselAl(ozelTip) {
+  const ot = ozelTopBul(ozelTip);
+  return (ot && OZEL_TOP_GORSEL[ot.id]) || topInciSv3Img;
+}
+export function topGorselAl(esya) {
+  const oTip = ozelTopTipiAl(esya);
+  if (oTip) return OZEL_TOP_GORSEL[oTip] || topInciSv3Img;
+  const sv = esya?.sv || 1;
+  const inciMi = esya?.para === 'inci' || sv >= 3;
+  return inciMi ? topInciSv3Img : sv === 2 ? topSv2Img : topSv1Img;
+}
 
-export { barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt, TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI, topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi };
+export {
+  barutImg, barutSeffafImg, kilitZincirImg, guverteAhsapImg, guverteInciImg, MAX_BORDA_SLOT, GUVERTE_SAYISI, GUVERTE_DAYANIKLILIK, GUVERTE_KADEMELER, guverteBonusHesapla, guverteCanlariDuzelt,
+  TOP_KATEGORILER, TOP_SEVIYELER, YELKEN_SEVIYELER, ZIPKIN_SEVIYELER, GEMI_MODELLERI,
+  OZEL_TOPLAR, OZEL_TOP_BY_ID, AKTIF_MAX_OZEL_TOP_SV, OZEL_TOP_BIRLESIM_GIRD, OZEL_TOP_BIRLESIM_CIKT, OZEL_TOP_DEMIRCI_MALIYET, OZEL_TOP_SV_RENK,
+  ozelTopBul, ozelTopTipiAl, ozelTopSeviyeVeri, ozelTopPasifMetin, ozelTopPasifDegerKisa,
+  topUret, zipkinUret, bordaStatHesapla, topGruplariHesapla, yelkenHizHesapla, yelkenDonusHesapla, elitSinifGemiMi, elitGemiyeSahipMi, govdeBoyanabilirMi, v2SpaceAktifMi
+};
 
 // 1) YELKEN SERİLERİ — her serinin uzaktan net okunan büyük deseni var!
 export const YELKEN_SERILERI = [
@@ -390,8 +424,8 @@ export function govdeOlustur(boyaId) {
   const b = GOVDE_BOYALARI.find(x => x.id === boyaId) || GOVDE_BOYALARI[0];
   return { id: uid('g'), tip: 'govde', ...b, ad: b.ad };
 }
-export function topOlustur(sv = 1, kategoriId = null, rnd = Math.random) {
-  return topUret(sv, kategoriId, rnd, false);
+export function topOlustur(sv = 1, kategoriId = null, rnd = Math.random, gelisimSv = 1, ozelTip = null) {
+  return topUret(sv, kategoriId, rnd, false, gelisimSv, ozelTip);
 }
 export function zipkinOlustur(sv = 1) {
   return zipkinUret(sv);
@@ -418,6 +452,8 @@ export function esyaDegeri(e) {
   }
   if (e.tip === 'govde') return 110;
   if (e.tip === 'top') {
+    const oTip = ozelTopTipiAl(e);
+    if (oTip) return 1500 + ((e.gelisimSv || 1) - 1) * 450;
     return inciMi ? 900 : sv === 2 ? 560 : 140;
   }
   if (e.tip === 'zipkin') return Math.round(48 * sv);
@@ -428,8 +464,13 @@ export function esyaDegeri(e) {
 export function esyaOzetMetin(e) {
   if (!e) return '';
   if (e.tip === 'top') {
+    const oTip = ozelTopTipiAl(e);
+    if (oTip) {
+      const gSv = ozelTopGelisimSv(e);
+      return `${gSv}. Sv · ${ozelTopPasifDegerKisa(oTip, gSv)} · İsabet %${e.isabet} · Kritik %${e.kritik} · Menzil ${e.menzil}m · Dolum ${e.dolum}s`;
+    }
     const zd = e.zirhDelme ?? e.zirhDelmeBaz ?? 0;
-    return `${e.etiket || 'Altın Top'} · İsabet %${e.isabet} · Kritik %${e.kritik} · Menzil ${e.menzil}m · Krit. Hasar +%${e.kritikHasar ?? 45} · Dolum ${e.dolum}s · Zırh Delme %${zd}`;
+    return `${e.etiket || 'Altın Top'} · İsabet %${e.isabet} · Kritik %${e.kritik} · Menzil ${e.menzil}m · Krit. Hasar +%${e.kritikHasar ?? 40} · Dolum ${e.dolum}s · Zırh Delme %${zd}`;
   }
   if (e.tip === 'yelken') {
     const k = floatKademe(e.float);
@@ -464,9 +505,7 @@ export function esyaIkonSVG(esya) {
     return `<div style="width:100%;height:100%;border-radius:3px;background:${floatRenk(esya.temelRenk || '#171b22', esya.float ?? .5)}"></div>`;
   }
   if (esya.tip === 'top') {
-    const sv = esya.sv || 1;
-    const inciMi = esya.para === 'inci' || sv >= 3;
-    const img = inciMi ? inciTopGorselAl(inciTopGelisimSv(esya)) : sv === 2 ? topSv2Img : topSv1Img;
+    const img = topGorselAl(esya);
     return `<img class="top-ikon-img" src="${img}" alt="${esya.ad}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:3px">`;
   }
   return '';
@@ -702,8 +741,9 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     tooltip.style.left = Math.max(10, x) + 'px';
     tooltip.style.top = Math.max(10, y) + 'px';
   }
-  function tooltipGoster(esya, e, adet = 1) {
+  function tooltipGoster(esya, e, adet = 1, secenek = {}) {
     if (!esya) { tooltip.style.display = 'none'; return; }
+    const marketOnizleme = !!secenek?.marketOnizleme;
     const kalite = esya.tip === 'top'
       ? (esya.para === 'inci' || (esya.sv || 1) >= 3 ? 3 : (esya.sv || 1) === 2 ? 2 : 1)
       : esya.tip === 'yelken' ? (esya.para === 'inci' || (esya.sv || 1) >= 2 ? 3 : 2)
@@ -713,27 +753,39 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
         ? `<div class="tt-satir"><span>İstif Adedi</span><b style="color:#ffe28a">${adet}</b></div>`
         : '';
       const zirhDeger = esya.zirhDelme ?? esya.zirhDelmeBaz ?? 0;
-      const kritHasarDeger = esya.kritikHasar ?? 45;
-      const gSv = inciTopGelisimSv(esya);
-      const topRenk = gSv ? (INCI_TOP_RENK[gSv] || esya.renkKod) : esya.renkKod;
-      const topBaslik = gSv ? 'İnci Top' : esya.ad;
-      const topAltBaslik = gSv ? `${gSv}. Seviye` : esya.etiket;
+      const kritHasarDeger = esya.kritikHasar ?? 40;
+      const oTip = ozelTopTipiAl(esya);
+      const ot = oTip ? ozelTopBul(oTip) : null;
+      const gSv = oTip ? ozelTopGelisimSv(esya) : inciTopGelisimSv(esya);
+      const topRenk = ot ? ot.renkKod : gSv ? (INCI_TOP_RENK[gSv] || esya.renkKod) : esya.renkKod;
+      const topBaslik = ot
+        ? `<span class="m3-elit-yildiz">★</span> ${ot.ad}`
+        : gSv ? 'İnci Top' : esya.ad;
+      const topAltBaslik = marketOnizleme
+        ? (ot ? '★ Efsanevi Top' : 'Donanma Topu')
+        : (ot ? `★ Efsanevi · ${gSv}. Seviye` : gSv ? `İnci Top · ${gSv}. Seviye` : esya.etiket);
+      const pasifKutu = ot ? `
+        <div class="tt-pasif-kutu" style="--pc:${ot.renkKod}">
+          <div class="tt-pasif-bas"><span class="m3-elit-yildiz">★</span> PASİF · ${ot.pasifAd.toLocaleUpperCase('tr-TR')}</div>
+          <div class="tt-pasif-metin">${ozelTopPasifMetin(ot.id, marketOnizleme ? 1 : gSv)}</div>
+        </div>` : '';
       tooltip.innerHTML = `
         <div class="tt-ust-esya top-vitrin">
-          <div class="tt-buyuk-ikon top-buyuk kalite-${kalite}${gSv ? ` inci-sv-${gSv}` : ''}">${esyaIkonSVG(esya)}</div>
+          <div class="tt-buyuk-ikon top-buyuk kalite-${kalite}${!marketOnizleme && gSv ? ` inci-sv-${gSv}` : ''}"${ot ? ` style="border-color:${ot.renkKod};box-shadow:0 0 12px ${ot.renkKod}55"` : ''}>${esyaIkonSVG(esya)}</div>
           <div>
             <div class="tt-baslik"><b style="color:${topRenk}">${topBaslik}</b></div>
             <div class="tt-kademe" style="color:${topRenk}">${topAltBaslik}</div>
           </div>
         </div>
+        ${pasifKutu}
         ${adetSatir}
-        <div class="tt-satir"><span>İsabet</span><b>%${esya.isabet}</b></div>
-        <div class="tt-satir"><span>Kritik Şansı</span><b>%${esya.kritik}</b></div>
+        <div class="tt-satir"><span>Hasar</span><b style="color:#ffe28a">${Number(esya.hasar || 3.90).toFixed(2)}</b></div>
+        <div class="tt-satir"><span>İsabet</span><b>%${Number(esya.isabet).toFixed(1).replace(/\.0$/, '')}</b></div>
+        <div class="tt-satir"><span>Kritik</span><b>%${Number(esya.kritik).toFixed(1).replace(/\.0$/, '')} / +%${Number(kritHasarDeger).toFixed(1).replace(/\.0$/, '')}</b></div>
         <div class="tt-satir"><span>Menzil</span><b>${esya.menzil} m</b></div>
-        <div class="tt-satir"><span>Kritik Hasar</span><b style="color:#ffe28a">+%${kritHasarDeger}</b></div>
-        <div class="tt-satir"><span>Doldurma Süresi</span><b>${esya.dolum} sn</b></div>
-        <div class="tt-satir"><span>Zırh Delme</span><b style="color:#8ceeff">%${zirhDeger}</b></div>
-        <div class="tt-satir"><span>Satış Değeri</span><b>${paraMetinHTML(esyaDegeri(esya), 'altin', { boyut: 14 })}</b></div>`;
+        <div class="tt-satir"><span>Dolum</span><b>${Number(esya.dolum).toFixed(2)} sn</b></div>
+        ${!marketOnizleme && zirhDeger > 0 ? `<div class="tt-satir"><span>Zırh Delme</span><b style="color:#8ceeff">%${Number(zirhDeger).toFixed(1).replace(/\.0$/, '')}</b></div>` : ''}
+        ${!marketOnizleme ? `<div class="tt-satir"><span>Satış Değeri</span><b>${paraMetinHTML(esyaDegeri(esya), 'altin', { boyut: 14 })}</b></div>` : ''}`;
     } else if (esya.tip === 'yelken') {
       const k = floatKademe(esya.float);
       const gercekHiz = ((esya.hizYuzde || 2.5) * (1 - (esya.float ?? .5) * .45)).toFixed(2);
@@ -957,6 +1009,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   // ---- 92×92 İstifli (Stacked) Top Sistemi & Miktar Seçici ----
   function topIstifAnahtari(t) {
     if (!t || t.tip !== 'top') return '';
+    const oTip = ozelTopTipiAl(t);
+    if (oTip) return `ozel|${oTip}|g${ozelTopGelisimSv(t)}`;
     const gSv = inciTopGelisimSv(t);
     return `${t.sv || 1}|${t.para || 'altin'}|g${gSv}`;
   }
@@ -1134,15 +1188,19 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   function topIstifKutuKur(istif, { kaynak, grup = null }) {
     const esya = istif.ornek;
     const sv = esya.sv || 1;
-    const gSv = inciTopGelisimSv(esya);
-    const kalite = gSv ? 3 : sv === 2 ? 2 : 1;
+    const oTip = ozelTopTipiAl(esya);
+    const ot = oTip ? ozelTopBul(oTip) : null;
+    const gSv = oTip ? ozelTopGelisimSv(esya) : inciTopGelisimSv(esya);
+    const kalite = ot ? 3 : gSv ? 3 : sv === 2 ? 2 : 1;
     const kutu = document.createElement('div');
     const yeniMi = kaynak === 'canta' && profil?.yeniMi?.('toplar', istif.anahtar);
-    kutu.className = `top-istif-kutu kalite-${kalite}${gSv ? ` inci-sv-${gSv}` : ''}${yeniMi ? ' yeni-parilti' : ''}`;
+    kutu.className = `top-istif-kutu kalite-${kalite}${gSv ? ` inci-sv-${gSv}` : ''}${ot ? ' ozel-top-kutu' : ''}${yeniMi ? ' yeni-parilti' : ''}`;
+    if (ot) kutu.style.borderColor = ot.renkKod;
     kutu.draggable = true;
-    const seviyeRozet = gSv ? `<span class="istif-seviye">${gSv}. Sv</span>` : '';
+    const seviyeRozet = gSv ? `<span class="istif-seviye"${ot ? ` style="color:${ot.renkKod}"` : ''}>${gSv}. Sv</span>` : '';
+    const yildizRozet = ot ? `<span class="istif-yildiz" title="Efsanevi">★</span>` : '';
     const yeniRozet = yeniMi ? `<span class="yeni-rozet">YENİ</span>` : '';
-    kutu.innerHTML = `${esyaIkonSVG(esya)}${seviyeRozet}${yeniRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
+    kutu.innerHTML = `${esyaIkonSVG(esya)}${yildizRozet}${seviyeRozet}${yeniRozet}<span class="istif-sayi${kalite === 3 ? ' inci' : ''}">${istif.adet}</span>`;
     const yeniTemizle = () => {
       if (kaynak === 'canta' && profil?.yeniGoruldu?.('toplar', istif.anahtar)) {
         kutu.classList.remove('yeni-parilti');
@@ -1205,7 +1263,11 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
   // ---- Kalite Puanı: hangi ürünün iyi hangisinin kötü olduğunu 0.2 sn'de göstermek için ----
   function esyaPuan(e) {
     if (!e) return 0;
-    if (e.tip === 'top') return (e.sv || 1) * 100 + (e.hasar || 0);
+    if (e.tip === 'top') {
+      const oTip = ozelTopTipiAl(e);
+      if (oTip) return 500 + (e.gelisimSv || 1) * 20 + (e.sv || 4);
+      return (e.sv || 1) * 100 + (e.gelisimSv || 0) * 10 + (e.hasar || 0);
+    }
     if (e.tip === 'yelken') return (e.sv || 1) * 100 + Math.round((1 - (e.float ?? .5)) * 45);
     if (e.tip === 'zipkin') return (e.sv || 1) * 100 + (e.zipkinGuc || 0);
     return 120; // govde
@@ -2097,6 +2159,54 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     return true;
   }
 
+  function topluEsyaEkle(esyalar, sessiz = true) {
+    if (!Array.isArray(esyalar) || esyalar.length === 0) return 0;
+    let eklenen = 0;
+    for (const yeni of esyalar) {
+      if (!yeni) continue;
+      const temiz = govdeTamamla(yeni);
+      const bos = temiz.tip === 'top' ? cantaBosSlotAl() : kutular.findIndex(x => !x);
+      if (bos === -1) break;
+      kutular[bos] = temiz;
+      koleksiyonAcEsya(temiz);
+      if (temiz.tip === 'top') profil?.yeniIsaretle?.('toplar', topIstifAnahtari(temiz));
+      else if (temiz.tip === 'yelken') profil?.yeniIsaretle?.('yelkenler', temiz.paketId || temiz.gorselId || temiz.id);
+      eklenen++;
+    }
+    if (eklenen > 0) {
+      koleksiyonKaydet();
+      if (!acik) okunmamis += eklenen;
+      kaydet();
+      ciz();
+      if (!sessiz) sesDusen?.();
+    }
+    return eklenen;
+  }
+
+  function topSahipSayilari() {
+    const say = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+    const ekle = liste => {
+      if (!Array.isArray(liste)) return;
+      for (let i = 0; i < liste.length; i++) {
+        const t = liste[i];
+        if (!t || t.tip !== 'top') continue;
+        const oTip = ozelTopTipiAl(t);
+        if (oTip) {
+          const ot = ozelTopBul(oTip);
+          if (ot) say[ot.kademeSv] = (say[ot.kademeSv] || 0) + 1;
+        } else {
+          const sv = (t.para === 'inci' || (t.sv || 1) >= 3) ? 3 : (t.sv || 1) === 2 ? 2 : 1;
+          say[sv] = (say[sv] || 0) + 1;
+        }
+      }
+    };
+    ekle(takili.solToplar);
+    ekle(takili.onToplar);
+    ekle(takili.sagToplar);
+    ekle(kutular);
+    return say;
+  }
+
   function esyaCikar(idx) {
     const e = kutular[idx]; if (!e) return null;
     kutular[idx] = null; kaydet(); ciz(); return e;
@@ -2269,6 +2379,70 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     return yukseltilen;
   }
 
+  // Demirci: seçili 4. Kademe Özel Top için tüm borda + çanta seviyelerinin sayımını döndürür
+  function ozelTopSayilari(ozelTip) {
+    const say = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, toplam: 0 };
+    if (!ozelTip) return say;
+    const ekle = liste => {
+      if (!Array.isArray(liste)) return;
+      for (let i = 0; i < liste.length; i++) {
+        const t = liste[i];
+        if (!t || t.tip !== 'top' || ozelTopTipiAl(t) !== ozelTip) continue;
+        const gSv = ozelTopGelisimSv(t);
+        if (gSv >= 1 && gSv <= AKTIF_MAX_OZEL_TOP_SV) {
+          say[gSv] = (say[gSv] || 0) + 1;
+          say.toplam++;
+        }
+      }
+    };
+    ekle(takili.solToplar);
+    ekle(takili.onToplar);
+    ekle(takili.sagToplar);
+    ekle(kutular);
+    return say;
+  }
+
+  // Demirci (3→2 Birleşim): 3× Sv.N Özel Top'u 2× Sv.(N+1) Özel Top'a dönüştürür (çanta önce, sonra takılı yuvalar!)
+  function ozelTopBirlestir(ozelTip, kaynakSv, basariliIslemSayisi = 1) {
+    const kSv = Math.floor(Number(kaynakSv) || 0);
+    if (!ozelTopBul(ozelTip) || kSv < 1 || kSv >= AKTIF_MAX_OZEL_TOP_SV) return 0;
+    const islemHedef = Math.max(1, Math.floor(Number(basariliIslemSayisi) || 1));
+    let uretilen = 0;
+    const listeler = [kutular, takili.solToplar, takili.onToplar, takili.sagToplar];
+
+    for (let k = 0; k < islemHedef; k++) {
+      const bulunanlar = [];
+      for (const liste of listeler) {
+        if (!Array.isArray(liste)) continue;
+        for (let i = 0; i < liste.length && bulunanlar.length < OZEL_TOP_BIRLESIM_GIRD; i++) {
+          const t = liste[i];
+          if (t && t.tip === 'top' && ozelTopTipiAl(t) === ozelTip && ozelTopGelisimSv(t) === kSv) {
+            bulunanlar.push({ liste, i, t });
+          }
+        }
+        if (bulunanlar.length >= OZEL_TOP_BIRLESIM_GIRD) break;
+      }
+      if (bulunanlar.length < OZEL_TOP_BIRLESIM_GIRD) break;
+      // İlk 2 yuvadakileri üst seviyeye döv, 3. yuvayı birleşim gereği boşalt (3 → 2)
+      for (let j = 0; j < OZEL_TOP_BIRLESIM_CIKT; j++) {
+        const b = bulunanlar[j];
+        b.liste[b.i] = topStatYenile({ ...b.t, ozelTip, gelisimSv: kSv + 1 });
+      }
+      for (let j = OZEL_TOP_BIRLESIM_CIKT; j < OZEL_TOP_BIRLESIM_GIRD; j++) {
+        const b = bulunanlar[j];
+        b.liste[b.i] = null;
+      }
+      uretilen += OZEL_TOP_BIRLESIM_CIKT;
+    }
+
+    if (uretilen > 0) {
+      statlariBildir(false);
+      kaydet();
+      ciz();
+    }
+    return uretilen;
+  }
+
   function yelkenDirektTak(yelkenEsya) {
     if (!yelkenEsya || yelkenEsya.tip !== 'yelken') return false;
     takili.yelkenler = [yelkenEsya];
@@ -2286,9 +2460,9 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     get takili() { return { ...takili, yelken: anaYelkenAl() }; },
     gorunumYelkenAyarla, yelkenDirektTak,
     get aktifKap() { return aktifKap; },
-    acKapa, ciz, floatVitrinAc, paketTak, cellatYelkenTak, vitrinYenile, esyaEkle, esyaCikar, yelkenBirlestir,
+    acKapa, ciz, floatVitrinAc, paketTak, cellatYelkenTak, vitrinYenile, esyaEkle, topluEsyaEkle, esyaCikar, yelkenBirlestir,
     gemiKapasiteAyarla, fazlaToplariCantaAt, toplariFulle, yelkenleriFulle, sifirlaAdmin,
-    inciTopSayilari, inciTopYukselt,
+    inciTopSayilari, inciTopYukselt, ozelTopSayilari, ozelTopBirlestir, topSahipSayilari,
     tooltipGoster, guverteTooltipGoster, gemiTooltipGoster, yelkenPaketTooltipGoster, tooltipGizle,
     kutular: () => kutular
   };

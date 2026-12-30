@@ -154,6 +154,13 @@ export function gulleHavuzKur(S) {
       dusmanAtisi: false,
       sid: 0,
       kademeSv: 0,
+      ozelTip: '',
+      kiyametTetik: false,
+      yankiAtis: false,
+      sarapnelHedef: 0,
+      sarapnelOran: 0,
+      sarapnelTekOran: 0,
+      sarapnelSalvoHasar: 0,
       hasar: 7,
       sapmaHazir: false,
       kritikSans: 0,
@@ -239,7 +246,7 @@ export function gulleHavuzKur(S) {
     B.namluIdx = veri.namluIdx ?? -1;
     B.namluTop = veri.namluTop || 0;
     B.muhimmat = veri.muhimmat || 'demir';
-    B.muhTip = veri.gunes ? MUH_GUNES : muhTipBul(B.muhimmat);
+    B.muhTip = veri.gunes ? MUH_GUNES : veri.yankiAtis ? MUH_ZINCIR : muhTipBul(B.muhimmat);
     B.agir = !!veri.agir;
     B.barutlu = !!veri.barutlu;
     B.tekSes = !!veri.tekSes;
@@ -247,6 +254,13 @@ export function gulleHavuzKur(S) {
     B.dusmanAtisi = !!veri.dusmanAtisi;
     B.sid = veri.sid || 0;
     B.kademeSv = veri.kademeSv || 0;
+    B.ozelTip = veri.ozelTip || '';
+    B.kiyametTetik = !!veri.kiyametTetik;
+    B.yankiAtis = !!veri.yankiAtis;
+    B.sarapnelHedef = veri.sarapnelHedef || 0;
+    B.sarapnelOran = veri.sarapnelOran || 0;
+    B.sarapnelTekOran = veri.sarapnelTekOran || 0;
+    B.sarapnelSalvoHasar = veri.sarapnelSalvoHasar || 0;
     B.gorselIska = !!veri.gorselIska;
     B.vurur = veri.vurur !== false;
     B.hasar = B.gorselIska ? 0 : (typeof veri.hasar === 'number' ? veri.hasar : 7);
