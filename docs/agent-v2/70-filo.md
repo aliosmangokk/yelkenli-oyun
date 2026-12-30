@@ -32,6 +32,10 @@
 - Kuleyi yalnız Reis ve Subay geliştirir (hazineden altın + inci). Hazineye her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
 - **İnşaat süresi (kullanıcı isteği):** `KULE_INSA_SN` · yeniden kurma 10 dk, Sv.2 30 dk, Sv.3 2 sa, Sv.4 6 sa. Bedel başta çekilir; kule süre boyunca eski seviyesiyle savaşır; yıkılırsa inşaat da yanar, bedel dönmez. Bitiş anı `kuleler[].bitis` (ms), `adaInsaatBitir` saniyede bir tamamlar; istemci sunucu saatine göre düzeltir (`filo_ada.simdi`).
 - **Yıkık kule yangını (onaylı):** `render/kuleYangin.js`. Yaklaşık 30 sn alev, sonra kor, 95. saniyeden sonra ince duman. Kule başına iki düz yüzey; parçacık ve gerçek ışık yok. Alevi ön duvar örter (`kule/yangin1-4.webp`: R oyuk, G ön duvar, B is; üreten `docs/filo-kule/yanginMaske.py`). Enkaz resmi değişirse maske ve `YER` kökleri de değişmeli. Duman deniz düzlemine yatırılır, gemileri örtmez.
+- **Resimlerin kaynağı (Google Flow, kullanıcının Chrome'u):** proje adı **"Yelkenli Oyun - Filo Adası ve Kuleler"** · https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866
+  - Ada (son sürüm, "Painting massive volcanic island…"): https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866/edit/ae17aeb9-3a70-46ce-adee-ce8d237d40e9
+  - Kule seviyeleri ve enkazları (mor zeminli sayfa, "kule_yeri.jpg", sağdaki geçmişte bütün sürümler): https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866/edit/31fc5507-93a5-4efa-8372-0253f3b85ba2
+  - Yereldeki 4K asılları: `client/public/atolye_haritalar/map3/kaynak/santorini_11_filo_adasi_4K.jpg`, `docs/filo-kule/kuleler/kaynak-seviyeler-4k.jpg`, `kaynak-yikik-4k.jpg`.
 - **Ada boyu 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
 - Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
 

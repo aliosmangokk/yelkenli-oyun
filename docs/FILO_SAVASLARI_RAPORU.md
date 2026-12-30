@@ -120,7 +120,7 @@ Bu kâğıt üstünde bir hesap, oyunda denenmedi. Savunma gemisi süreyi uzatı
 
 - **Seviye atlama:** duvar aşağıdan yukarı örülür, hafif toz kalkar, kule yerine oturur. Yaklaşık 3 saniye sürer, ekranı kaplayan bir şey yoktur.
 - **Yıkılma:** kule toz bulutu içinde çöker, yerinde o seviyenin enkazı kalır. Yeniden dikilene kadar öyle görünür.
-- Geçişlerin oyun içi kaydı: [kule-seviye-atlama.mp4](filo-kule/kule-seviye-atlama.mp4). Ayrı seviye ve enkaz dosyaları: `docs/filo-kule/kuleler/`.
+- Geçişlerin oyun içi kaydı: `kule-seviye-atlama.mp4` (11 MB, depoya alınmadı). Ayrı seviye ve enkaz dosyaları: `docs/filo-kule/kuleler/`.
 
 ![Kuşatma sırasında yıkılmış kuleler](filo-kule/baskent-yikik-kuleler.jpg)
 
