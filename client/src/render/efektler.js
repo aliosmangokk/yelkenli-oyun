@@ -729,7 +729,7 @@ export function efektlerKur(S) {
           puf2({
             x: kx, y: h0 + 1.15 * olcek, z: kz,
             vx: -c * .4 + (R() - .5) * .7, vy: -.85 - R() * .6, vz: -sn * .4 + (R() - .5) * .7,
-            tile: T_KIVILCIM, c: 0xd9182c, c2: 0x5c0610,
+            tile: T_YUMUSAK, c: 0xd9182c, c2: 0x5c0610,
             s: .28 * olcek, s2: .12 * olcek, L: .48 + R() * .2, g: 1.9, o: .88, add: false, egri: 0
           });
         }
@@ -1351,7 +1351,7 @@ export function efektlerKur(S) {
         puf2({
           x: p.x, y: p.y + 1.0, z: p.z,
           vx: Math.cos(a) * spd, vy: 2.2 + R() * 5.2, vz: Math.sin(a) * spd,
-          tile: T_KIVILCIM, c: 0xffe08a, c2: 0xff4b1a,
+          tile: T_YUMUSAK, c: 0xffe08a, c2: 0xff4b1a,
           s: .75 + R() * .5, s2: .18, L: .48 + R() * .32, g: 4.5, o: .96, add: true, egri: 0
         });
       }
@@ -1387,7 +1387,7 @@ export function efektlerKur(S) {
         puf2({
           x: ax + (bx - ax) * k, y: ay + (by - ay) * k + arcY, z: az + (bz - az) * k,
           vx: (R() - .5) * 1.2, vy: .6 + R() * 1.0, vz: (R() - .5) * 1.2,
-          tile: T_KIVILCIM, c: 0xfff0b2, c2: 0xe69a28,
+          tile: T_YUMUSAK, c: 0xfff0b2, c2: 0xe69a28,
           s: .58 + (i === adim ? .35 : 0), s2: .12, L: .24 + k * .14, g: 2.2, o: .95, add: true, egri: 0
         });
       }
@@ -1396,7 +1396,7 @@ export function efektlerKur(S) {
         puf2({
           x: bx, y: by + 1.0, z: bz,
           vx: Math.cos(a) * (3.5 + R() * 3.5), vy: 2.0 + R() * 3.2, vz: Math.sin(a) * (3.5 + R() * 3.5),
-          tile: T_KIVILCIM, c: 0xffe48a, c2: 0xd97a22,
+          tile: T_YUMUSAK, c: 0xffe48a, c2: 0xd97a22,
           s: .52, s2: .10, L: .32 + R() * .16, g: 4.2, o: .94, add: true, egri: 0
         });
       }
