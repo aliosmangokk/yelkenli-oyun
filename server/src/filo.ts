@@ -3,9 +3,9 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  FILO_MAX_UYE, FILO_MAX_SUBAY, FILO_SEFER_AYAKLAR, FILO_SEFER_BUYUK_ODUL,
-  filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle, filoHaftaAnahtari,
-  filoRenkDogrula, filoSeferHaritaUygunMu, filoSeferTemizle,
+  FILO_MAX_UYE, FILO_MAX_SUBAY,
+  filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle,
+  filoRenkDogrula,
   filoSubaylarTemizle, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
 } from '../../shared/filo.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
@@ -16,7 +16,7 @@ import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 // shortcut: kopyalar imzasızdır, kalıcı çözüm gerçek bir veritabanıdır.
 const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
 
-export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number }
+export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number; seviye?: number; rutbeSv?: number }
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
 export interface Filo {
   id: string;
@@ -29,7 +29,6 @@ export interface Filo {
   duyuru?: string;
   duyuruYazan?: string;
   duyuruZaman?: number;
-  sefer?: any;
   surum: number;
   geriYuklendi: boolean;
   vergiOran?: number;
@@ -62,7 +61,6 @@ function ekle(f: Filo) {
   f.duyuru = filoDuyuruTemizle(f.duyuru || '');
   f.duyuruYazan = String(f.duyuruYazan || '').slice(0, 20);
   f.duyuruZaman = Math.max(0, Number(f.duyuruZaman) || 0);
-  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length);
   filolar.set(f.id, f);
   for (const u of f.uyeler) uyeFilo.set(u.no, f.id);
 }
@@ -78,7 +76,7 @@ function varsayilanFiloKontrol() {
     kurucu: 'npc_rodrigo_0001',
     reis: 'npc_rodrigo_0001',
     subaylar: [],
-    duyuru: 'Yeni kaptanlar hoş geldi! Haftalık sefere katılıp tüm denizlerde sancağımızı dalgalandırın.',
+    duyuru: 'Yeni kaptanlar hoş geldi! Tüm denizlerde sancağımızı dalgalandırın.',
     duyuruYazan: 'Amiral Rodrigo',
     duyuruZaman: Date.now(),
     surum: 1,
@@ -107,6 +105,8 @@ export const filoBul = (no: string): Filo | null => (no && filolar.get(uyeFilo.g
 export const aktifUyeSay = (f: Filo): number => { const g = bugun(); return f.uyeler.filter(u => u.gun === g).length; };
 
 /** Üyenin kendi kopyası filoyu yalnız sunucuda yoksa (ya da kopyadan kurulmuş daha eski hâli varsa) geri getirir. */
+const sv15 = (v: any) => Math.max(1, Math.min(15, Math.round(Number(v)) || 1));
+
 function kopyadanYukle(no: string, k: any) {
   if (!k || typeof k !== 'object' || !/^f_[0-9a-f]{12}$/.test(String(k.id)) || dagilan.has(k.id)) return;
   const mevcut = filolar.get(k.id);
@@ -120,7 +120,7 @@ function kopyadanYukle(no: string, k: any) {
     const baska = uyeFilo.get(uno);
     if (!/^[0-9a-f]{16}$/.test(uno) || uyeler.some(x => x.no === uno) || (baska && baska !== k.id)) continue;
     const eski = mevcut?.uyeler.find(x => x.no === uno);
-    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli, bagisAltin: Math.max(0, Math.round(Number(u.bagisAltin) || 0)), bagisInci: Math.max(0, Math.round(Number(u.bagisInci) || 0)) });
+    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli, bagisAltin: Math.max(0, Math.round(Number(u.bagisAltin) || 0)), bagisInci: Math.max(0, Math.round(Number(u.bagisInci) || 0)), seviye: sv15(u.seviye), rutbeSv: sv15(u.rutbeSv) });
   }
   if (!uyeler.some(u => u.no === no)) return;
   for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
@@ -136,7 +136,6 @@ function kopyadanYukle(no: string, k: any) {
     duyuru: filoDuyuruTemizle(k.duyuru || ''),
     duyuruYazan: String(k.duyuruYazan || '').slice(0, 20),
     duyuruZaman: Math.max(0, Number(k.duyuruZaman) || 0),
-    sefer: filoSeferTemizle(k.sefer, uyeler.length),
     surum,
     geriYuklendi: true,
     vergiOran: filoVergiTemizle(k.vergiOran),
@@ -158,7 +157,6 @@ export function filoGiris(no: string, ad: string, kopya: any): Filo | null {
   u.onayli = true;
   u.ad = ad;
   u.gun = bugun();
-  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length);
   kaydet();
   return f;
 }
@@ -193,7 +191,6 @@ export function filoKur(no: string, kaptanAd: string, veri: any): { filo?: Filo;
     duyuru: '',
     duyuruYazan: '',
     duyuruZaman: 0,
-    sefer: filoSeferTemizle(null, 1),
     surum: 1,
     geriYuklendi: false,
     vergiOran: 0,
@@ -217,7 +214,7 @@ export function filoyaKatil(filoId: string, no: string, ad: string): { filo?: Fi
   return { filo };
 }
 
-/** Ayrılma ve çıkarılma. Reis ayrılırsa sancak önce en eski Subaya, yoksa en eski üyeye geçer; son üye ayrılınca filo dağılır. */
+/** Ayrılma ve çıkarılma. Başkan ayrılırsa filo önce en eski Yöneticiye, yoksa en eski üyeye geçer; son üye ayrılınca filo dağılır. */
 export function filodanCikar(no: string): Filo | null {
   const f = filoBul(no);
   if (!f) return null;
@@ -237,14 +234,14 @@ export function filodanCikar(no: string): Filo | null {
 
 export function filoSubayDegistir(reisNo: string, hedefNo: string, subayYap: boolean): { filo?: Filo; hedefAd?: string; hata?: string } {
   const f = filoBul(reisNo);
-  if (!f || f.reis !== reisNo) return { hata: 'Sadece Sancak Reisi Subay atayabilir.' };
+  if (!f || f.reis !== reisNo) return { hata: 'Yöneticiyi yalnız Filo Başkanı atar.' };
   if (!hedefNo || hedefNo === reisNo) return { hata: 'Geçersiz üye.' };
   const uye = f.uyeler.find(u => u.no === hedefNo);
   if (!uye) return { hata: 'Üye bulunamadı.' };
   const mevcut = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
   if (subayYap) {
     if (mevcut.includes(hedefNo)) return { filo: f, hedefAd: uye.ad };
-    if (mevcut.length >= FILO_MAX_SUBAY) return { hata: `En fazla ${FILO_MAX_SUBAY} Subay atanabilir.` };
+    if (mevcut.length >= FILO_MAX_SUBAY) return { hata: `En fazla ${FILO_MAX_SUBAY} Yönetici atanabilir.` };
     f.subaylar = [...mevcut, hedefNo];
   } else {
     f.subaylar = mevcut.filter(s => s !== hedefNo);
@@ -256,7 +253,7 @@ export function filoSubayDegistir(reisNo: string, hedefNo: string, subayYap: boo
 
 export function filoDuyuruGuncelle(uyeNo: string, yazanAd: string, metin: any): { filo?: Filo; hata?: string } {
   const f = filoBul(uyeNo);
-  if (!f || !filoYoneticiMi(f, uyeNo)) return { hata: 'Duyuruyu yalnızca Sancak Reisi veya Subaylar düzenleyebilir.' };
+  if (!f || !filoYoneticiMi(f, uyeNo)) return { hata: 'Duyuruyu yalnız Filo Başkanı ve Yöneticiler düzenler.' };
   f.duyuru = filoDuyuruTemizle(metin);
   f.duyuruYazan = String(yazanAd || 'Yönetim').slice(0, 20);
   f.duyuruZaman = Date.now();
@@ -292,60 +289,6 @@ export function filoHazineEkle(f: Filo, miktar: number): number {
 
 export function filoIdIleBul(filoId: string): Filo | null {
   return filolar.get(String(filoId || '')) || null;
-}
-
-export function filoSeferIlerlet(f: Filo, haritaId: string, bossMu: boolean, uyeNo: string): { degisti: boolean; tamamlananAd?: string } {
-  const hafta = filoHaftaAnahtari();
-  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length, hafta);
-  let degisti = false;
-  let tamamlananAd: string | undefined;
-  for (const a of FILO_SEFER_AYAKLAR) {
-    if (!filoSeferHaritaUygunMu(a, haritaId, bossMu)) continue;
-    const durum = f.sefer.ayaklar[a.id];
-    if (!durum || durum.bitti) continue;
-    durum.ilerleme = Math.min(durum.hedef, (durum.ilerleme || 0) + (bossMu ? 2 : 1));
-    degisti = true;
-    if (uyeNo && !f.sefer.katilimcilar.includes(uyeNo)) f.sefer.katilimcilar.push(uyeNo);
-    if (durum.ilerleme >= durum.hedef && !durum.bitti) {
-      durum.bitti = true;
-      tamamlananAd = a.ad;
-      f.hazineAltin = Math.max(0, Math.round((f.hazineAltin || 0) + a.hazineAltin));
-    }
-  }
-  if (degisti) {
-    f.surum++;
-    kaydet();
-  }
-  return { degisti, tamamlananAd };
-}
-
-export function filoSeferOdulAl(uyeNo: string, ayakId: string): { filo?: Filo; altin?: number; inci?: number; baslik?: string; hata?: string } {
-  const f = filoBul(uyeNo);
-  if (!f) return { hata: 'Önce bir filoda olmalısın.' };
-  const hafta = filoHaftaAnahtari();
-  f.sefer = filoSeferTemizle(f.sefer, f.uyeler.length, hafta);
-  const katildi = f.sefer.katilimcilar.includes(uyeNo) || f.uyeler.length <= 1;
-  if (!katildi) return { hata: 'Ödül almak için bu hafta sefere en az 1 gemi batırarak katılmalısın.' };
-
-  if (ayakId === 'buyuk') {
-    const hepsiBitti = FILO_SEFER_AYAKLAR.every(a => f.sefer.ayaklar[a.id]?.bitti);
-    if (!hepsiBitti) return { hata: 'Büyük sandık için 3 sefer ayağının da bitmesi gerekir.' };
-    if (f.sefer.buyukAlanlar.includes(uyeNo)) return { hata: 'Bu haftanın büyük sefer sandığını zaten aldın.' };
-    f.sefer.buyukAlanlar.push(uyeNo);
-    f.surum++;
-    kaydet();
-    return { filo: f, altin: FILO_SEFER_BUYUK_ODUL.altin, inci: FILO_SEFER_BUYUK_ODUL.inci, baslik: 'Haftalık Büyük Sefer Sandığı' };
-  }
-
-  const tanim = FILO_SEFER_AYAKLAR.find(a => a.id === ayakId);
-  const durum = tanim ? f.sefer.ayaklar[tanim.id] : null;
-  if (!tanim || !durum) return { hata: 'Sefer ayağı bulunamadı.' };
-  if (!durum.bitti) return { hata: 'Bu sefer ayağı henüz tamamlanmadı.' };
-  if (durum.alanlar.includes(uyeNo)) return { hata: 'Bu ayağın ödülünü zaten aldın.' };
-  durum.alanlar.push(uyeNo);
-  f.surum++;
-  kaydet();
-  return { filo: f, altin: tanim.odulAltin, inci: tanim.odulInci, baslik: tanim.ad };
 }
 
 export function filoListesiAl(benNo: string) {
@@ -396,7 +339,7 @@ export function filoBasvur(filoId: string, no: string, ad: string, seviye: numbe
 
 export function filoBasvuruYanitla(yetkiliNo: string, adayNo: string, kabul: boolean): { filo?: Filo; adayAd?: string; hata?: string } {
   const f = filoBul(yetkiliNo);
-  if (!f || !filoYoneticiMi(f, yetkiliNo)) return { hata: 'Başvuruları yalnızca Sancak Reisi veya Subaylar yanıtlayabilir.' };
+  if (!f || !filoYoneticiMi(f, yetkiliNo)) return { hata: 'Başvuruları yalnız Filo Başkanı ve Yöneticiler yanıtlar.' };
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
   const idx = f.basvurular.findIndex(b => b.no === adayNo);
   if (idx < 0) return { hata: 'Başvuru bulunamadı.' };

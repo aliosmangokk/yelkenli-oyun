@@ -4,17 +4,18 @@
 ## Kod haritası
 | Yer | Ne |
 |---|---|
-| `shared/filo.js` → `FILO_BEDEL 30000`, `FILO_MAX_UYE 10`, `FILO_AD_EN_AZ 3`, `FILO_AD_EN_COK 20`, `FILO_UYE_HASAR 0.01`, `FILO_RENKLERI`, `kisaltmaTemizle`, `filoAdTemizle`, `filoRenkDogrula`, `filoHasarCarpani`, `filoBilgiHatasi` | Kurallar |
+| `shared/filo.js` → `FILO_BEDEL 30000`, `FILO_MAX_UYE 20`, `FILO_BONUS_UYE 10`, `FILO_MAX_SUBAY 3`, `FILO_AD_EN_AZ 3`, `FILO_AD_EN_COK 20`, `FILO_UYE_HASAR 0.01`, `FILO_RENKLERI`, `kisaltmaTemizle`, `filoAdTemizle`, `filoRenkDogrula`, `filoHasarCarpani`, `filoBilgiHatasi` | Kurallar |
 | `server/src/filo.ts` | Tüm haritaların ortak filo kaydı (`server/filolar.json`), aktif üye sayımı (`aktifUyeSay`) |
 | `server/src/rooms/DenizOdasi.ts` → `filoUygula`, `filoYayinla`, mesajlar `filo_kur`, `filo_davet`, `filo_cevap`, `filo_ayril`, `filo_cikar`, `filo_renk`, `filo_liste_iste`, `filo_basvur`, `filo_basvuru_cevap` | Sunucu akışı; `schema.filoKisaltma`, `schema.filoRenk` |
-| `client/src/filoPanel.js` | Panel: tüm filolar, başvuru, kurma formu, kadro, davet, renk |
+| `client/src/filoPanel.js` | Geniş filo sayfası: Üyeler · Filo Kasası · Adalar · Yönetim · Tüm Filolar · Filo Kaçakçısı |
+| `client/src/isleme.js` | Pirinç oyma süs (köşe, kanat, alt); Batış ekranı ve filo sayfası ortak kullanır |
 | `client/src/filoArma.js` | Kılıçlı Kalkan SVG arması |
 | `client/src/ag.js` → `filo*Yolla` | İstemci mesajları |
 | Önizleme | `client/filo-onizleme.html` (`filoOnizleme.js`) |
 | Araştırma | `docs/FILO_SISTEMI_ARASTIRMA.md` |
 
 ## Kurallar (V1 §6'dan taşındı) — Filo Sistemi, Kalkanı & İsim Plakası (2026-12-08)
-- Üst menüdeki `Filo` düğmesinden **`30.000 Altın`** ile kurulur; ad + en fazla 3 harf kısaltma girilir (en fazla `10` üye; o gün aktif olan her üye için `+%1` hasar). Kurallar `shared/filo.js`, sunucu kaydı `server/src/filo.ts` (`server/filolar.json` + üyelerin tarayıcısındaki `filoKopya`), panel `client/src/filoPanel.js`. Kısaltma gemide **Kılıçlı Kalkan** armasında görünür (`client/src/filoArma.js`, önizleme `client/filo-onizleme.html`).
+- Üst menüdeki `Filo` düğmesinden **`30.000 Altın`** ile kurulur; ad + en fazla 3 harf kısaltma girilir (en fazla `20` üye; o gün aktif olan her üye için `+%1` hasar). Kurallar `shared/filo.js`, sunucu kaydı `server/src/filo.ts` (`server/filolar.json` + üyelerin tarayıcısındaki `filoKopya`), panel `client/src/filoPanel.js`. Kısaltma gemide **Kılıçlı Kalkan** armasında görünür (`client/src/filoArma.js`, önizleme `client/filo-onizleme.html`).
   - Yerleşim: PvP kurukafası isim satırının **solunda** (`53×32px`), filo kalkanı **sağında** (`61×42px`); orta çizgileri ve dışa taşmaları (`43px`) aynıdır. İkisi de `position:absolute` ile asılır, yer kaplamaz; can barı, isim satırı ve güverteler her isim uzunluğunda aynı eksende kalır.
   - *Neden:* Satır içine konan rozetler kutuyu genişletip güverteleri can barının ortasından `46px`'e kadar kaydırıyordu; ölçüleri birebir eşit olunca da dolu kutu kalkandan ağır görünüyordu.
 
@@ -25,11 +26,11 @@
 | `shared/filoAda.js` | Sahiplik, fetih, bedeller, bağış, tersane, savunma gemisi, iç liman alanı (`filoLimanindaMi`) |
 | `server/src/filoAda.ts` | Tek ortak kayıt (`server/filoAda.json`, git dışı; deneme için `FILO_ADA_DOSYA`) |
 | `DenizOdasi.ts` → `adaYayinla`, `adaEsitle`, `adaSnAdim` | Mesajlar: `filo_ada`, `filo_ada_kule`, `filo_bagis`, `filo_bagis_ok`, `filo_hazine_pay` |
-| `client/src/filoAda.js`, `filoPanel.js` → `adaCiz`, `render/kule.js` | Tek oyunculu kayıt, "Filo Adası" sekmesi, kule görseli |
+| `client/src/filoAda.js`, `filoPanel.js` → `adaCiz`, `render/kule.js` | Tek oyunculu kayıt, "Adalar" sekmesi, kule görseli |
 
 - Santorini'nin batısında; liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
-- Sekiz kule yıkılınca ada en çok hasar veren filonun olur; kuleler Sv.1'e, tersane bir seviye aşağı iner. Kule ve savunma gemisi ganimet bırakmaz.
-- Kuleyi yalnız Reis ve Subay geliştirir (hazineden altın + inci). Hazineye her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
+- **Ele geçirme:** sekiz kule yıkılınca ada açılır. İç limandaki filo yüzdeyi doldurur: tek gemi saniyede %1 (`FETIH_YUZDE_SN`), her ek gemi +%25 hız (`FETIH_UYE_EK`). Birden çok filo varsa gemisi çok olan ilerler, eşitlikte durur; rakibin doldurduğu önce boşalır. Kural `adaFetihAdim`, ekrandaki çubuk `#filo-fetih` (`main.js`). El değişince kuleler Sv.1'e, tersane bir seviye aşağı iner. Kule ve savunma gemisi ganimet bırakmaz.
+- Kuleyi yalnız Başkan ve Yöneticiler geliştirir (Filo Kasasından altın + inci). Kasaya her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
 - **İnşaat süresi (kullanıcı isteği):** `KULE_INSA_SN` · yeniden kurma 10 dk, Sv.2 30 dk, Sv.3 2 sa, Sv.4 6 sa. Bedel başta çekilir; kule süre boyunca eski seviyesiyle savaşır; yıkılırsa inşaat da yanar, bedel dönmez. Bitiş anı `kuleler[].bitis` (ms), `adaInsaatBitir` saniyede bir tamamlar; istemci sunucu saatine göre düzeltir (`filo_ada.simdi`).
 - **Yıkık kule yangını (onaylı):** `render/kuleYangin.js`. Yaklaşık 30 sn alev, sonra kor, 95. saniyeden sonra ince duman. Kule başına iki düz yüzey; parçacık ve gerçek ışık yok. Alevi ön duvar örter (`kule/yangin1-4.webp`: R oyuk, G ön duvar, B is; üreten `docs/filo-kule/yanginMaske.py`). Enkaz resmi değişirse maske ve `YER` kökleri de değişmeli. Duman deniz düzlemine yatırılır, gemileri örtmez.
 - **Resimlerin kaynağı (Google Flow, kullanıcının Chrome'u):** proje adı **"Yelkenli Oyun - Filo Adası ve Kuleler"** · https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866
@@ -39,10 +40,19 @@
 - **Ada boyu 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
 - Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
 
+## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)
+- **1 Başkan + 3 Yönetici**, toplam 20 üye. Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
+- **Komutlar:** Yardım'ı her üye ister, **Toplan'ı yalnız Başkan** verir (`filoIsaretEngeli`; sunucu da denetler).
+- **Üyeler ilk sayfadır:** Başkan ve Yönetici kartları, altında kadro (konum, rütbe madalyonu, seviye, katkı, deniz). Aynı denizdeki üyeye "Grup Daveti Gönder" düğmesi çıkar. Üyeye gurur ve aidiyet hissettirmeli.
+- **Düzen:** başlık ve sekmeler sabit, içerik `.fp-govde` içinde tek yönde aşağı akar; kutu içinde kutu kaydırma yok. 1920×1080'de gövde %112 büyür. Filo Kaçakçısı en sağda.
+- Sunucu her üyenin haritasını, son seviyesini ve rütbesini `filo_durum` ile yollar.
+- **Haftalık Sefer kaldırıldı** (kullanıcı isteği): Kasaya sefer ödülü de girmiyor. Yerine daha gelişmiş bir sefer tasarlanacak.
+- ⚠ Filo Kaçakçısı alımları yalnız istemcide işlenir; "Filo Kasası İkmali" çevrimiçiyken sunucudaki kasadan düşmez. Yeni tezgâhla birlikte sunucuya taşınmalı.
+
 ## Hasar etkisi
-- `filoHasarCarpani(aktifUye) = 1 + 0.01 × min(10, aktifUye)` → `s.filoHasarC`, salvo `muhCarpan` içinde (bkz. 20). Yalnız sunucuda hesaplanır.
+- `filoHasarCarpani(aktifUye) = 1 + 0.01 × min(FILO_BONUS_UYE 10, aktifUye)`; üye sayısı 20 olsa da bonus tavanı +%10 (PvP +%5) kalır → `s.filoHasarC`, salvo `muhCarpan` içinde (bkz. 20). Yalnız sunucuda hesaplanır.
 
 ## Kalıcı kullanıcı kararları (hafızadan)
-- En fazla 10 kişi, ad + 3 harf kısaltma, günlük aktif üye başına +%1 hasar; **Kılıçlı Kalkan** arması seçildi; **Filo Kasası reddedildi**.
+- Ad + 3 harf kısaltma, günlük aktif üye başına +%1 hasar; **Kılıçlı Kalkan** arması seçildi. İlk Filo Kasası fikri (kasa, zincir, Sancak Gemisi avı) reddedilmişti; bugünkü Filo Kasası ortak hazinedir ve kullanıcının isteğidir.
 - Aile bayrak önizlemesi (E/F/G/H seçenekleri) beklemede — kullanıcı "dursunlar" dedi.
 - **Tek oyunculuda filo kurulabilir (2026-12-14):** çevrimiçi şartı kaldırıldı. `filoPanel.js` → `cevrimdisiKur` filoyu yerelde kurar (30.000 Altın düşer), `profil.veri.filoKopya` + `filoBenNo` olarak saklar; üye no = sha256(`filoKimlik`) ilk 16 hex (sunucudaki `uyeNoUret` ile aynı). Çevrimiçi girişte sunucu `kopyadanYukle` ile bu kopyadan filoyu geri kurar. Tek oyunculuda renk değiştirme ve ayrılma da yereldir; davet ve başvuru yalnız çevrimiçi.

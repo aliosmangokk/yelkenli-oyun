@@ -1,7 +1,8 @@
-// Filo kuralları: sunucu ve istemci aynı sayıları, rütbeleri, işaretleri ve haftalık sefer kurallarını kullanır.
+// Filo kuralları: sunucu ve istemci aynı sayıları, rütbeleri ve işaretleri kullanır.
 export const FILO_BEDEL = 30000; // Altın
-export const FILO_MAX_UYE = 10;
-export const FILO_MAX_SUBAY = 2; // Reis yokken başvuru onaylayıp davet atabilen Subay tavanı
+export const FILO_MAX_UYE = 20;
+export const FILO_BONUS_UYE = 10; // Hasar bonusu en fazla bu kadar aktif üyeyle büyür (denge: tavan +%10 / PvP +%5)
+export const FILO_MAX_SUBAY = 3; // Başkan yokken başvuru onaylayıp davet atabilen Yönetici tavanı
 export const FILO_AD_EN_AZ = 3;
 export const FILO_AD_EN_COK = 20;
 export const FILO_DUYURU_EN_COK = 140;
@@ -17,51 +18,11 @@ export const FILO_RENKLERI = [
   ['Turkuaz', '#27b9cf'], ['Lacivert', '#3f6fe0'], ['Mor', '#8e55d8'], ['Gümüş', '#b9c6d0']
 ];
 
+// Filo komutları: Yardım'ı her üye ister, Toplan emrini yalnız Filo Başkanı verir
 export const FILO_ISARETLERI = [
-  { id: 'toplan', ad: 'Toplan', ikon: '⚓', renk: '#7ee4ff', mesaj: 'Filo bu noktada toplanıyor!' },
-  { id: 'boss', ad: 'Boss', ikon: '☠', renk: '#ff9c54', mesaj: 'Boss hedefte, tüm toplar desteğe!' },
-  { id: 'kusatma', ad: 'Kuşatma', ikon: '🏰', renk: '#ffe078', mesaj: 'Ada kuşatması başlıyor!' },
-  { id: 'yardim', ad: 'Yardım', ikon: '🆘', renk: '#ff6b5e', mesaj: 'Acil yardım çağrısı!' }
+  { id: 'yardim', ad: 'Yardım', ikon: '🆘', renk: '#ff6b5e', mesaj: 'Yardım istiyor!' },
+  { id: 'toplan', ad: 'Toplan', ikon: '⚓', renk: '#7ee4ff', mesaj: 'Filo bu noktada toplanıyor!', baskan: true }
 ];
-
-export const FILO_SEFER_AYAKLAR = [
-  {
-    id: 'ayak_map1',
-    haritalar: ['map1'],
-    haritaAd: 'Amazon',
-    ad: 'Başkent Suları Temizliği',
-    aciklama: 'Amazon sularında korsan / aile gemileri batır.',
-    bazHedef: 8,
-    odulAltin: 2500,
-    odulInci: 25,
-    hazineAltin: 1500
-  },
-  {
-    id: 'ayak_map2',
-    haritalar: ['map2'],
-    haritaAd: 'Donmuş Kuzey',
-    ad: 'Buzul Fiyordu Seferi',
-    aciklama: 'Donmuş Kuzey sularında devriye veya buz gemisi batır.',
-    bazHedef: 6,
-    odulAltin: 3500,
-    odulInci: 40,
-    hazineAltin: 2000
-  },
-  {
-    id: 'ayak_ege_ruh',
-    haritalar: ['map3', 'ruh'],
-    haritaAd: 'Santorini · Ruh Koyu',
-    ad: 'Derin Sular & Boss Harekatı',
-    aciklama: 'Santorini / Ruh Ağacı Koyu gemileri veya herhangi bir haritada Boss batır.',
-    bossGecerli: true,
-    bazHedef: 6,
-    odulAltin: 4500,
-    odulInci: 60,
-    hazineAltin: 2500
-  }
-];
-
-export const FILO_SEFER_BUYUK_ODUL = { altin: 10000, inci: 120, hazineAltin: 5000 };
 
 export const FILO_KACAKCI_MALLAR = [
   {
@@ -105,9 +66,9 @@ export const FILO_KACAKCI_MALLAR = [
   },
   {
     id: 'kacak_hazine_ikmal',
-    ad: 'Filo Hazine İkmali',
+    ad: 'Filo Kasası İkmali',
     ozet: '+1.000 Gülle · +500 Barut · +25 İnci',
-    aciklama: 'Reis veya Subay Filo Hazinesinden açar (kişisel altın harcanmaz).',
+    aciklama: 'Filo Başkanı veya Yönetici, Filo Kasasından açar (kişisel altın harcanmaz).',
     para: 'hazine',
     fiyat: 12000,
     limit: 1,
@@ -202,8 +163,8 @@ export const kisaltmaTemizle = s => String(s || '').normalize('NFC').replace(/[^
 export const filoAdTemizle = s => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, FILO_AD_EN_COK).trim();
 export const filoDuyuruTemizle = s => String(s ?? '').replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, FILO_DUYURU_EN_COK);
 export const filoRenkDogrula = r => (FILO_RENKLERI.some(([, h]) => h === r) ? r : FILO_RENKLERI[0][1]);
-export const filoHasarCarpani = aktifUye => 1 + FILO_UYE_HASAR * Math.max(0, Math.min(FILO_MAX_UYE, aktifUye || 0));
-export const filoPvpHasarCarpani = aktifUye => 1 + FILO_UYE_PVP_HASAR * Math.max(0, Math.min(FILO_MAX_UYE, aktifUye || 0));
+export const filoHasarCarpani = aktifUye => 1 + FILO_UYE_HASAR * Math.max(0, Math.min(FILO_BONUS_UYE, aktifUye || 0));
+export const filoPvpHasarCarpani = aktifUye => 1 + FILO_UYE_PVP_HASAR * Math.max(0, Math.min(FILO_BONUS_UYE, aktifUye || 0));
 
 export function filoSubaylarTemizle(subaylar, uyeler = [], reis = '') {
   const gecerliSet = new Set((Array.isArray(uyeler) ? uyeler : []).map(u => typeof u === 'string' ? u : u?.no).filter(Boolean));
@@ -234,6 +195,11 @@ export function filoIsaretBul(tip) {
   return FILO_ISARETLERI.find(x => x.id === tip) || FILO_ISARETLERI[0];
 }
 
+/** Boş metin = komut verilebilir */
+export function filoIsaretEngeli(filo, uyeNo, isaret) {
+  return isaret?.baskan && filo?.reis !== uyeNo ? 'Toplan emrini yalnız Filo Başkanı verir.' : '';
+}
+
 /** Pazartesi TSİ (UTC+3) 00:00 tabanlı deterministik hafta anahtarı (örn. 2026-H51) */
 export function filoHaftaAnahtari(simdiMs = Date.now()) {
   const tsi = new Date(simdiMs + 3 * 3600 * 1000);
@@ -242,62 +208,6 @@ export function filoHaftaAnahtari(simdiMs = Date.now()) {
   const yilBasi = new Date(Date.UTC(pzt.getUTCFullYear(), 0, 1));
   const haftaNo = Math.floor((pzt.getTime() - yilBasi.getTime()) / (7 * 86400000)) + 1;
   return `${pzt.getUTCFullYear()}-H${String(haftaNo).padStart(2, '0')}`;
-}
-
-/** Üye sayısına göre hedef ölçeği: 1–2 üye = 1×, 3–4 = 2×, 5–6 = 3×, 7–8 = 4×, 9–10 = 5× */
-export function filoSeferOlcek(uyeSayi = 1) {
-  return Math.max(1, Math.min(5, Math.ceil(Math.max(1, Number(uyeSayi) || 1) / 2)));
-}
-
-export function filoSeferOlustur(uyeSayi = 1, hafta = filoHaftaAnahtari()) {
-  const olcek = filoSeferOlcek(uyeSayi);
-  const ayaklar = {};
-  for (const a of FILO_SEFER_AYAKLAR) {
-    ayaklar[a.id] = {
-      ilerleme: 0,
-      hedef: a.bazHedef * olcek,
-      bitti: false,
-      alanlar: []
-    };
-  }
-  return {
-    hafta,
-    olcek,
-    ayaklar,
-    katilimcilar: [],
-    buyukAlanlar: []
-  };
-}
-
-export function filoSeferTemizle(ham, uyeSayi = 1, hafta = filoHaftaAnahtari()) {
-  const baz = filoSeferOlustur(uyeSayi, hafta);
-  if (!ham || typeof ham !== 'object' || ham.hafta !== hafta) return baz;
-  const olcek = Math.max(1, Math.min(5, Math.round(Number(ham.olcek) || baz.olcek)));
-  const ayaklar = {};
-  for (const a of FILO_SEFER_AYAKLAR) {
-    const h = ham.ayaklar?.[a.id];
-    const hedef = Math.max(a.bazHedef, Math.round(Number(h?.hedef) || a.bazHedef * olcek));
-    const ilerleme = Math.max(0, Math.min(hedef, Math.round(Number(h?.ilerleme) || 0)));
-    ayaklar[a.id] = {
-      ilerleme,
-      hedef,
-      bitti: ilerleme >= hedef,
-      alanlar: Array.isArray(h?.alanlar) ? [...new Set(h.alanlar.map(String))].slice(0, 20) : []
-    };
-  }
-  return {
-    hafta,
-    olcek,
-    ayaklar,
-    katilimcilar: Array.isArray(ham.katilimcilar) ? [...new Set(ham.katilimcilar.map(String))].slice(0, 20) : [],
-    buyukAlanlar: Array.isArray(ham.buyukAlanlar) ? [...new Set(ham.buyukAlanlar.map(String))].slice(0, 20) : []
-  };
-}
-
-export function filoSeferHaritaUygunMu(ayakTanim, haritaId, bossMu = false) {
-  if (!ayakTanim) return false;
-  if (ayakTanim.bossGecerli && bossMu) return true;
-  return Array.isArray(ayakTanim.haritalar) && ayakTanim.haritalar.includes(haritaId);
 }
 
 /** Boş metin = geçerli; dolu metin = oyuncuya gösterilecek hata. Temizlenmiş değerlerle çağrılır. */

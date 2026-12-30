@@ -5,7 +5,7 @@ import { KULE_ACILIS, KULE_ALARM_SN, KULE_MAX_SEVIYE, KULE_YENIDEN_SN, adaNoktas
 
 export const FILO_ADA_AD = 'Filo Adası';
 export const FILO_ADA_HARITA = 'map3';
-// Kule bedeli Filo Hazinesinden çıkar. 1: yıkılan kuleyi yeniden kurmak, diğerleri o seviyeye geçmek
+// Kule bedeli Filo Kasasından çıkar. 1: yıkılan kuleyi yeniden kurmak, diğerleri o seviyeye geçmek
 export const KULE_BEDELLERI = [null, { altin: 15000, inci: 0 }, { altin: 25000, inci: 100 }, { altin: 45000, inci: 250 }, { altin: 80000, inci: 600 }];
 // İnşaat süresi (sn), aynı sırayla: seviye yükseldikçe uzar. Kule bu sürede eski seviyesiyle savaşmayı sürdürür
 export const KULE_INSA_SN = [0, 600, 1800, 7200, 21600];
@@ -23,7 +23,8 @@ export const SAVUNMA_EN_COK = 4;     // aynı anda denizde olabilecek savunma ge
 export const SAVUNMA_TAKIP = 700;    // m · adanın arkasındaki saldırganın da peşine düşer
 export const SAVUNMA_DONUS_SN = 45;  // saldırı kesilince gemiler bu süre sonunda limana döner
 export const ADA_INSA_BEKLEME_SN = 60; // son vuruştan sonra bu süre geçmeden kule kurulamaz, geliştirilemez
-export const ADA_HASAR_UNUT_SN = 1800; // bu kadar süre saldırı olmazsa filoların hasar sayımı silinir
+export const FETIH_YUZDE_SN = 1;      // iç limanda tek gemi saniyede %1 doldurur (100 sn)
+export const FETIH_UYE_EK = .25;      // filodan her ek gemi hızı bu oranda artırır (4 gemi 57 sn, 10 gemi 31 sn)
 export const ADA_UYARI_SN = 60;
 
 const tam = v => Math.max(0, Math.round(Number(v) || 0));
@@ -35,7 +36,7 @@ export function filoAdaTemizle(h) {
   return {
     sahip: h?.sahip?.id ? filoOzet(h.sahip) : null,
     kuleler: k.map(x => ({ seviye: Math.max(1, Math.min(KULE_MAX_SEVIYE, tam(x?.seviye) || 1)), yikik: !!x?.yikik, bitis: tam(x?.bitis) })),
-    tersane: tam(h?.tersane), hasar: h?.hasar && typeof h.hasar === 'object' ? h.hasar : {},
+    tersane: tam(h?.tersane), fetih: h?.fetih?.icerde ? h.fetih : null,
     sonSaldiri: tam(h?.sonSaldiri), sonGemi: tam(h?.sonGemi), fetihMs: tam(h?.fetihMs)
   };
 }
@@ -45,30 +46,41 @@ export const tersaneBilgi = puan => TERSANE_SEVIYELERI.findLast(t => tam(puan) >
 export const adaDostMu = (d, filoId) => !!filoId && d.sahip?.id === filoId;
 export const adaSaldiriAltinda = (d, simdi) => simdi - d.sonSaldiri < ADA_INSA_BEKLEME_SN * 1000;
 
-// Kuleye verilen her hasar filosuna yazılır: ada, son kuleyi yıkana değil en çok vurana geçer
-export function adaVuruldu(d, filo, hasar, simdi) {
-  d.sonSaldiri = simdi;
-  if (!filo || adaDostMu(d, filo.id) || !(hasar > 0)) return;
-  const h = d.hasar[filo.id] ||= { ...filoOzet(filo), toplam: 0 };
-  h.toplam += hasar;
-}
+export const adaAcikMi = d => d.kuleler.every(k => k.yikik); // sekiz kule de yıkık: iç limana giren adayı alabilir
 
-// Son ayakta kule de yıkılınca ada el değiştirir. Döner: { fetih: false } ya da { fetih: true, eski, yeni }
+export function adaVuruldu(d, simdi) { d.sonSaldiri = simdi; }
+
+// Son kule de yıkılınca ada açılır ama el değiştirmez: iç limanın doldurulması gerekir (adaFetihAdim)
 export function adaKuleDustu(d, sira) {
   const k = d.kuleler[sira];
-  if (!k || k.yikik) return { fetih: false };
+  if (!k || k.yikik) return { acildi: false };
   k.yikik = true; k.bitis = 0; // süren inşaat kuleyle birlikte yanar, bedeli geri gelmez
-  if (d.kuleler.some(x => !x.yikik)) return { fetih: false };
-  const eski = d.sahip, enCok = Object.values(d.hasar).sort((a, b) => b.toplam - a.toplam)[0];
-  d.sahip = filoOzet(enCok);
-  // Yeni sahip sekiz kuleyi de Sv.1 olarak devralır; adayı alan filo yoksa korsanlar geri döner
-  d.kuleler = d.sahip ? KULE_ACILIS.map(() => ({ seviye: 1, yikik: false })) : npcKuleleri();
-  if (eski) { // el değiştiren tersane bir seviye geriler
-    const t = tersaneBilgi(d.tersane).seviye;
-    d.tersane = TERSANE_SEVIYELERI[Math.max(0, t - 2)].esik;
+  return { acildi: adaAcikMi(d) };
+}
+
+// Saniyede bir. icerde: iç limandaki filolar [{ id, ad, kisaltma, renk, adet }]. İçeride en kalabalık filo doldurur;
+// önce başkasının doldurduğunu boşaltır. Eşitlikte durur, liman boşsa ya da sahip kalabalıksa geriler.
+// %100'de { eski, yeni }, yoksa null döner
+export function adaFetihAdim(d, dt, simdi, icerde) {
+  if (!adaAcikMi(d)) { d.fetih = null; return null; }
+  const l = [...icerde].sort((a, b) => b.adet - a.adet), lider = l[0]?.adet > (l[1]?.adet || 0) ? l[0] : null;
+  if (l.some(f => !adaDostMu(d, f.id))) d.sonSaldiri = simdi;
+  let { filo = null, yuzde = 0 } = d.fetih || {}, durum = 'esit';
+  if (lider || !l.length) {
+    const adim = dt * FETIH_YUZDE_SN * (1 + ((lider?.adet || 1) - 1) * FETIH_UYE_EK);
+    if (lider && !adaDostMu(d, lider.id) && (!yuzde || filo?.id === lider.id)) { filo = filoOzet(lider); yuzde += adim; durum = 'doluyor'; }
+    else { yuzde = Math.max(0, yuzde - adim); durum = 'bosaliyor'; }
   }
-  d.hasar = {}; d.sonSaldiri = 0; d.sonGemi = 0; d.fetihMs = Date.now();
-  return { fetih: true, eski, yeni: d.sahip };
+  if (yuzde < 100) {
+    d.fetih = l.length || yuzde ? { filo: yuzde ? filo : null, yuzde, durum, icerde: l.slice(0, 3).map(f => ({ ...filoOzet(f), adet: f.adet })) } : null;
+    return null;
+  }
+  const eski = d.sahip;
+  d.sahip = filo;
+  d.kuleler = KULE_ACILIS.map(() => ({ seviye: 1, yikik: false, bitis: 0 })); // yeni sahip sekiz kuleyi de Sv.1 devralır
+  if (eski) d.tersane = TERSANE_SEVIYELERI[Math.max(0, tersaneBilgi(d.tersane).seviye - 2)].esik; // tersane bir seviye geriler
+  d.fetih = null; d.sonSaldiri = 0; d.sonGemi = 0; d.fetihMs = simdi;
+  return { eski, yeni: filo };
 }
 
 // Saniyede bir. filoAl(id): yaşayan filo ya da null. Durum değiştiyse true
@@ -77,13 +89,12 @@ export function adaAdim(d, simdi, filoAl) {
   const sakin = simdi - d.sonSaldiri;
   if (d.sahip) {
     const f = filoOzet(filoAl(d.sahip.id));
-    if (!f) { d.sahip = null; d.kuleler = npcKuleleri(); d.tersane = 0; d.hasar = {}; degisti = true; }
+    if (!f) { d.sahip = null; d.kuleler = npcKuleleri(); d.tersane = 0; degisti = true; }
     else if (f.ad !== d.sahip.ad || f.kisaltma !== d.sahip.kisaltma || f.renk !== d.sahip.renk) { d.sahip = f; degisti = true; }
   } else if (sakin > KULE_YENIDEN_SN * 1000 && d.kuleler.some(k => k.yikik)) {
     for (const k of d.kuleler) k.yikik = false;
     degisti = true;
   }
-  if (sakin > ADA_HASAR_UNUT_SN * 1000 && Object.keys(d.hasar).length) { d.hasar = {}; degisti = true; }
   return degisti;
 }
 
@@ -103,7 +114,7 @@ export function insaSureMetni(sn) {
   return sa ? `${sa} sa${dk ? ` ${dk} dk` : ''}` : dk ? `${dk} dk` : `${s} sn`;
 }
 
-// Geliştirme ya da yeniden kurma: yalnız Sancak Reisi ve Subaylar, bedel Filo Hazinesinden
+// Geliştirme ya da yeniden kurma: yalnız Filo Başkanı ve Yöneticiler, bedel Filo Kasasından
 export function adaKuleBedeli(k) {
   const hedef = k.yikik ? 1 : k.seviye + 1;
   return hedef > KULE_MAX_SEVIYE ? null : { hedef, sn: KULE_INSA_SN[hedef], ...KULE_BEDELLERI[hedef] };
@@ -111,12 +122,12 @@ export function adaKuleBedeli(k) {
 export function adaKuleEngeli(d, filo, uyeNo, sira, simdi) {
   const k = d.kuleler[sira];
   if (!k || !filo || !adaDostMu(d, filo.id)) return 'Ada senin filonun değil.';
-  if (!filoYoneticiMi(filo, uyeNo)) return 'Kuleleri yalnız Sancak Reisi ve Subaylar geliştirebilir.';
+  if (!filoYoneticiMi(filo, uyeNo)) return 'Kuleleri yalnız Filo Başkanı ve Yöneticiler geliştirebilir.';
   if (k.bitis) return 'Bu kulede inşaat sürüyor.';
   const b = adaKuleBedeli(k);
   if (!b) return 'Kule son seviyede.';
   if (adaSaldiriAltinda(d, simdi)) return 'Ada saldırı altındayken inşaat yapılamaz.';
-  if (tam(filo.hazineAltin) < b.altin || tam(filo.hazineInci) < b.inci) return 'Filo Hazinesi yetmiyor.';
+  if (tam(filo.hazineAltin) < b.altin || tam(filo.hazineInci) < b.inci) return 'Filo Kasası yetmiyor.';
   return '';
 }
 export function adaKuleGelistir(d, filo, uyeNo, sira, simdi) {
@@ -152,7 +163,7 @@ export function adaSavunmaCagir(d, simdi, denizde) {
   return Math.max(0, adet);
 }
 // Tersanenin önünden, koyun içinden çıkar; ada açığında dolanır, yalnız adaya saldıranla savaşır
-// Adanın iç limanı: buraya giren kaptan Filo sayfasını açabilir
+// Adanın iç limanı: buraya giren kaptan Filo sayfasını açabilir, kuleler yıkıkken adayı doldurur
 const IC_LIMAN = { ...adaNoktasi(FILO_ADA_HARITA, .47, .64), r: 39 };
 export const filoLimanindaMi = (haritaId, x, z) => haritaId === FILO_ADA_HARITA && Math.hypot(x - IC_LIMAN.x, z - IC_LIMAN.z) < IC_LIMAN.r;
 

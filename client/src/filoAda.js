@@ -1,6 +1,6 @@
 // Filo Adası'nın istemcideki hâli. Çevrimiçinde sunucunun paketi geçerlidir; tek oyunculuda aynı kurallar
 // (shared/filoAda.js) oyuncunun kendi kaydında işler.
-import { adaAdim, adaBagis, adaInsaatBitir, adaKuleDustu, adaKuleGelistir, adaSaldiriAltinda, adaVuruldu, filoAdaTemizle } from '../../shared/filoAda.js';
+import { adaAdim, adaBagis, adaFetihAdim, adaInsaatBitir, adaKuleDustu, adaKuleGelistir, adaSaldiriAltinda, adaVuruldu, filoAdaTemizle } from '../../shared/filoAda.js';
 
 export function filoAdaIstemciKur({ profil, degisti, insaatBitti }) {
   const yerel = profil.veri.filoAda = filoAdaTemizle(profil.veri.filoAda);
@@ -18,12 +18,16 @@ export function filoAdaIstemciKur({ profil, degisti, insaatBitti }) {
     },
     cevrimdisi() { if (uzak) { uzak = null; degisti(); } },
     // ---- Tek oyunculu ----
-    vuruldu(hasar) { adaVuruldu(yerel, filoAl(), hasar, Date.now()); },
+    vuruldu() { adaVuruldu(yerel, Date.now()); },
     kuleDustu(sira) { const r = adaKuleDustu(yerel, sira); yaz(); return r; },
-    snAdim() {
+    // Saniyede bir. icerde: oyuncu iç limanda mı. Ada alındıysa { eski, yeni }
+    snAdim(icerde) {
       const biten = adaInsaatBitir(yerel, Date.now());
       if (biten.length) { yaz(); insaatBitti?.(biten); }
       if (adaAdim(yerel, Date.now(), id => { const f = filoAl(); return f?.id === id ? f : null; })) yaz();
+      const f = filoAl(), once = yerel.fetih, r = adaFetihAdim(yerel, 1, Date.now(), icerde && f ? [{ ...f, adet: 1 }] : []);
+      if (r) yaz(); else if (once || yerel.fetih) degisti();
+      return r;
     },
     gelistir(filo, benNo, sira) { const r = adaKuleGelistir(yerel, filo, benNo, sira, Date.now()); if (!r.hata) yaz(); return r; },
     bagis(filo, benNo, veri) { const r = adaBagis(yerel, filo, benNo, veri); if (!r.hata) yaz(); return r; },

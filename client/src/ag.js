@@ -92,7 +92,6 @@ export function agKur({
   filoListeGeldi,
   filoBasvurOkGeldi,
   filoIsaretGeldi,
-  filoSeferOdulOkGeldi,
   filoAdaGeldi,
   filoBagisOkGeldi,
   sohbetGeldi,
@@ -356,7 +355,6 @@ export function agKur({
       r.onMessage('filo_isaret_geldi', m => { if (gecerliMi()) filoIsaretGeldi?.(m); });
       r.onMessage('filo_ada', m => { if (gecerliMi()) filoAdaGeldi?.(m); });
       r.onMessage('filo_bagis_ok', m => { if (gecerliMi()) filoBagisOkGeldi?.(m); });
-      r.onMessage('filo_sefer_odul_ok', m => { if (gecerliMi()) filoSeferOdulOkGeldi?.(m); });
       r.onMessage('sohbet', m => { if (gecerliMi()) sohbetGeldi?.(m); });
       r.onMessage('sohbet_gecmis', m => { if (gecerliMi()) sohbetGecmisGeldi?.(m); });
       r.onMessage('sohbet_cevrimici', m => { if (gecerliMi()) sohbetCevrimiciGeldi?.(m); });
@@ -486,7 +484,6 @@ export function agKur({
     filoSubayYolla: (uyeNo, subay) => gonder('filo_subay', { uyeNo, subay: !!subay }),
     filoDuyuruYolla: metin => gonder('filo_duyuru', { metin }),
     filoIsaretYolla: tip => gonder('filo_isaret', { tip }),
-    filoSeferOdulAlYolla: ayakId => gonder('filo_sefer_odul_al', { ayakId }),
     sohbetYolla: metin => gonder('sohbet', { metin }),
     geriBildirimYolla: metin => gonder('geri_bildirim', { metin }),
     rutbeGosterYolla: rutbeSv => gonder('rutbe_goster', { rutbeSv }),

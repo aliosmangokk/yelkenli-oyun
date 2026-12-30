@@ -472,12 +472,15 @@ declare module "*shared/filoAda.js" {
   export const SAVUNMA_TAKIP: number;
   export const ADA_UYARI_SN: number;
   export interface AdaFilo { id: string; ad: string; kisaltma: string; renk: string }
-  export interface AdaDurum { sahip: AdaFilo | null; kuleler: { seviye: number; yikik: boolean; bitis: number }[]; tersane: number; hasar: Record<string, any>; sonSaldiri: number; sonGemi: number; fetihMs: number }
+  export interface AdaDurum { sahip: AdaFilo | null; kuleler: { seviye: number; yikik: boolean; bitis: number }[]; tersane: number; fetih: { filo: AdaFilo | null; yuzde: number; durum: string; icerde: (AdaFilo & { adet: number })[] } | null; sonSaldiri: number; sonGemi: number; fetihMs: number }
   export function filoAdaTemizle(h: any): AdaDurum;
   export function adaDostMu(d: AdaDurum, filoId?: string | null): boolean;
   export function adaSaldiriAltinda(d: AdaDurum, simdi: number): boolean;
-  export function adaVuruldu(d: AdaDurum, filo: any, hasar: number, simdi: number): void;
-  export function adaKuleDustu(d: AdaDurum, sira: number): { fetih: boolean; eski?: AdaFilo | null; yeni?: AdaFilo | null };
+  export function adaVuruldu(d: AdaDurum, simdi: number): void;
+  export function adaAcikMi(d: AdaDurum): boolean;
+  export function filoLimanindaMi(haritaId: string, x: number, z: number): boolean;
+  export function adaFetihAdim(d: AdaDurum, dt: number, simdi: number, icerde: (AdaFilo & { adet: number })[]): { eski: AdaFilo | null; yeni: AdaFilo } | null;
+  export function adaKuleDustu(d: AdaDurum, sira: number): { acildi: boolean };
   export function adaAdim(d: AdaDurum, simdi: number, filoAl: (id: string) => any): boolean;
   export function adaKuleGelistir(d: AdaDurum, filo: any, uyeNo: string, sira: number, simdi: number): { hata: string; seviye?: number; onarim?: boolean; sn?: number };
   export function adaInsaatBitir(d: AdaDurum, simdi: number): { sira: number; seviye: number; onarim: boolean }[];
@@ -507,12 +510,7 @@ declare module "*shared/filo.js" {
   export const FILO_ISARET_COOLDOWN_MS: number;
   export const FILO_ISARET_SURE_MS: number;
   export const FILO_RENKLERI: [string, string][];
-  export const FILO_ISARETLERI: { id: string; ad: string; ikon: string; renk: string; mesaj: string }[];
-  export const FILO_SEFER_AYAKLAR: {
-    id: string; haritalar: string[]; haritaAd: string; ad: string; aciklama: string;
-    bossGecerli?: boolean; bazHedef: number; odulAltin: number; odulInci: number; hazineAltin: number;
-  }[];
-  export const FILO_SEFER_BUYUK_ODUL: { altin: number; inci: number; hazineAltin: number };
+  export const FILO_ISARETLERI: { id: string; ad: string; ikon: string; renk: string; mesaj: string; baskan?: boolean }[];
   export const FILO_KACAKCI_MALLAR: any[];
   export function filoAdaHakimiyetBilgi(filoId: string, filoAdalari: any, simdiMs?: number): { adaSayi: number; enUzunGun: number };
   export function kisaltmaTemizle(s: any): string;
@@ -529,12 +527,9 @@ declare module "*shared/filo.js" {
   export function filoSubaylarTemizle(subaylar: any, uyeler?: any[], reis?: string): string[];
   export function filoYoneticiMi(filo: any, uyeNo: string): boolean;
   export function filoRutbeBul(filo: any, uyeNo: string): 'reis' | 'subay' | 'kaptan';
-  export function filoIsaretBul(tip: any): { id: string; ad: string; ikon: string; renk: string; mesaj: string };
+  export function filoIsaretBul(tip: any): { id: string; ad: string; ikon: string; renk: string; mesaj: string; baskan?: boolean };
+  export function filoIsaretEngeli(filo: any, uyeNo: string, isaret: any): string;
   export function filoHaftaAnahtari(simdiMs?: number): string;
-  export function filoSeferOlcek(uyeSayi?: number): number;
-  export function filoSeferOlustur(uyeSayi?: number, hafta?: string): any;
-  export function filoSeferTemizle(ham: any, uyeSayi?: number, hafta?: string): any;
-  export function filoSeferHaritaUygunMu(ayakTanim: any, haritaId: string, bossMu?: boolean): boolean;
 }
 
 declare module "*shared/gunlukGorev.js" {
