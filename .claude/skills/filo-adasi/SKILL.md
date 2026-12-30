@@ -90,7 +90,7 @@ Taş, çatı ve kumaş rengi o denizin malzemesiyle yazılır.
 
 ## Durum (2026-12-30)
 - **Oyunda:** Baharat, Unutulmuşlar (`map1`, pişirici adı `amazon`), Niflheim (`cam`), Penglai (`cin`), Endülüs, Avustralya, Mısır.
-- **Flow'da çizildi, indirilmedi:** Kuzey (`map2`, pişirici adı `kuzey`), Fırtına Kıyısı (`karayip`), Japonya, Batı Afrika, Sibirya (Sv.3 eksik), Kanada, Muson. Japonya ve Kanada'nın bir kısmı indi. Santorini PvE'dir, ada almaz.
+- **Flow'da çizildi, indirilmedi:** Kuzey (`map2`, pişirici adı `kuzey`), Fırtına Kıyısı (`karayip`), Japonya, Batı Afrika, Sibirya (Sv.3 eksik), Kanada, Muson. Japonya ve Kanada'nın bir kısmı indi. Santorini PvE'dir, ada almaz. **Flow adresleri, inen dosyalar ve devam sırası: `docs/FILO_ADALARI_KALAN.md`.**
 - **Flow'u hızlı betikle sürme:** art arda otomatik indirme ve üretim "olağan dışı etkinlik" uyarısı çıkardı. Uyarı gelince dur, aşmaya çalışma; indirmeyi kullanıcı elle yapar.
 
 ## Hızlı hat (resimler indikten sonra, ada başına birkaç dakika)
