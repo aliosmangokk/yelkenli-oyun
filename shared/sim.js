@@ -97,20 +97,20 @@ export function dalga(x, z, t) {
 let aktifHaritaId = 'map3';
 let karaFn = null;
 const karaFnHarita = new Map();
-const hucreOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
-const hucreNpcOnHarita = new Map([['map1', new Map()], ['map2', new Map()], ['map3', new Map()], ['ruh', new Map()]]);
-let hucreOn = hucreOnHarita.get('map3');
-let hucreNpcOn = hucreNpcOnHarita.get('map3');
+// Rota ızgarasının hücre durumları (0 = daha sorulmadı): harita başına iki düz dizi, arama Map yerine doğrudan okur
+const HUCRE_YARI = 230, HUCRE_EN = HUCRE_YARI * 2 + 1; // 900 m / 4 m = 225
+const hucreOnHarita = new Map(), hucreNpcOnHarita = new Map();
+const hucreAl = (depo, hid) => { if (!depo.has(hid)) depo.set(hid, new Uint8Array(HUCRE_EN * HUCRE_EN)); return depo.get(hid); };
+const bolgeOn = new WeakMap(); // hücre dizisi → suyla bağlı bölge numaraları
+let hucreOn = hucreAl(hucreOnHarita, 'map3');
+let hucreNpcOn = hucreAl(hucreNpcOnHarita, 'map3');
 
 export function aktifHaritaAl() { return aktifHaritaId; }
 export function karaAyarla(fn, haritaId = null) {
   const hid = haritaId || aktifHaritaId;
   karaFnHarita.set(hid, fn);
   if (hid === aktifHaritaId) karaFn = fn;
-  if (!hucreOnHarita.has(hid)) hucreOnHarita.set(hid, new Map());
-  if (!hucreNpcOnHarita.has(hid)) hucreNpcOnHarita.set(hid, new Map());
-  hucreOnHarita.get(hid).clear();
-  hucreNpcOnHarita.get(hid).clear();
+  for (const depo of [hucreOnHarita, hucreNpcOnHarita]) { const c = hucreAl(depo, hid); c.fill(0); bolgeOn.delete(c); }
 }
 export function simHaritaSec(haritaId = 'map3') {
   const hid = HARITALAR[haritaId] ? haritaId : 'map3';
@@ -124,10 +124,8 @@ export function simHaritaSec(haritaId = 'map3') {
   LIMAN.duvarlar = h.liman.duvarlar || [];
   LIMAN.guvenli = { ...h.liman.guvenli };
   karaFn = karaFnHarita.get(hid) || null;
-  if (!hucreOnHarita.has(hid)) hucreOnHarita.set(hid, new Map());
-  if (!hucreNpcOnHarita.has(hid)) hucreNpcOnHarita.set(hid, new Map());
-  hucreOn = hucreOnHarita.get(hid);
-  hucreNpcOn = hucreNpcOnHarita.get(hid);
+  hucreOn = hucreAl(hucreOnHarita, hid);
+  hucreNpcOn = hucreAl(hucreNpcOnHarita, hid);
   return hid;
 }
 // --- Yol bulma (A*): gemiler adaların etrafından dolaşır, kıyıya takılmaz ---
@@ -135,22 +133,47 @@ export function simHaritaSec(haritaId = 'map3') {
 const YH = 4;
 export function karaYenile(haritaId = null) {
   const hid = haritaId || aktifHaritaId;
-  hucreOnHarita.get(hid)?.clear();
-  hucreNpcOnHarita.get(hid)?.clear();
+  for (const depo of [hucreOnHarita, hucreNpcOnHarita]) { const c = hucreAl(depo, hid); c.fill(0); bolgeOn.delete(c); }
 } // ada siluetleri yüklendikçe çağrılır
 const hucre = (i, j, npcMi = false) => {
-  const k = i * 4096 + j;
+  const k = (i + HUCRE_YARI) * HUCRE_EN + j + HUCRE_YARI;
   const cache = npcMi ? hucreNpcOn : hucreOn;
-  let d = cache.get(k);
-  if (d === undefined) {
+  let d = cache[k];
+  if (!d) {
     const x = (i + .5) * YH, z = (j + .5) * YH;
     d = npcMi
       ? (adaya(x, z, 13.5) ? 3 : adaya(x, z, 22) ? 2 : 1)
       : (adaya(x, z, 5.2) ? 3 : adaya(x, z, 11) ? 2 : 1);
-    cache.set(k, d);
+    cache[k] = d;
   }
   return d;
 };
+// Suyla birbirine bağlı bölgeler: çevresi kapalı göle rota aranmaz (bütün haritayı boşuna taramak kareyi durduruyordu)
+function bolgeNo(i, j, npcMi) {
+  const cache = npcMi ? hucreNpcOn : hucreOn;
+  let B = bolgeOn.get(cache);
+  if (!B) {
+    B = new Uint16Array(HUCRE_EN * HUCRE_EN); bolgeOn.set(cache, B);
+    const lim = Math.ceil(HARITA_YARI / YH), kuyruk = new Int32Array(HUCRE_EN * HUCRE_EN);
+    let no = 0;
+    for (let a = -lim; a <= lim; a++) for (let b = -lim; b <= lim; b++) {
+      const k0 = (a + HUCRE_YARI) * HUCRE_EN + b + HUCRE_YARI;
+      if (B[k0] || hucre(a, b, npcMi) === 3) continue;
+      no++; B[k0] = no; kuyruk[0] = k0;
+      for (let bas = 0, son = 1; bas < son; bas++) {
+        const k = kuyruk[bas], x = Math.floor(k / HUCRE_EN) - HUCRE_YARI, z = k % HUCRE_EN - HUCRE_YARI;
+        for (let y = 0; y < 4; y++) {
+          const nx = x + (y === 0) - (y === 1), nz = z + (y === 2) - (y === 3), m = (nx + HUCRE_YARI) * HUCRE_EN + nz + HUCRE_YARI;
+          if (nx < -lim || nz < -lim || nx > lim || nz > lim || B[m] || hucre(nx, nz, npcMi) === 3) continue;
+          B[m] = no; kuyruk[son++] = m;
+        }
+      }
+    }
+  }
+  return B[(i + HUCRE_YARI) * HUCRE_EN + j + HUCRE_YARI];
+}
+// Harita açılırken (perde kapalıyken) kıyı tablosunu ve rota ızgarasını hazırlar: ilk rotada kare takılmaz
+export function rotaHazirla() { bolgeNo(0, 0, false); bolgeNo(0, 0, true); }
 // İki nokta arası düz çizgi denizde mi (kıyıya pay bırakarak)?
 export function gorusAcik(x0, z0, x1, z1, pay = 6.5) {
   const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 2);
@@ -202,12 +225,15 @@ export function yolBul(x0, z0, x1, z1, npcMi = false) {
     [si, sj] = enS;
     baslangicKaydi = true;
   }
-  if (hucre(gi, gj, npcMi) === 3) { // hedef karada: halka halka en yakın deniz hücresini ara
+  const bolge = bolgeNo(si, sj, npcMi);
+  const kapali = hucre(gi, gj, npcMi) !== 3 && bolgeNo(gi, gj, npcMi) !== bolge;
+  if (kapali && npcMi) return null;
+  if (kapali || hucre(gi, gj, npcMi) === 3) { // hedef karada ya da kapalı gölde: halka halka en yakın ulaşılır deniz hücresini ara
     let en = null, ed = 1e9;
     for (let r = 1; r < 45 && r < ed; r++) for (let a = -r; a <= r; a++) for (const [di, dj] of [[a, -r], [a, r], [-r, a], [r, a]]) {
       const ni = gi + di, nj = gj + dj;
       if (ni < -mapLim || nj < -mapLim || ni > mapLim || nj > mapLim) continue;
-      if (hucre(ni, nj, npcMi) === 1) { const d = Math.hypot(di, dj) + .3 * Math.hypot(ni - si, nj - sj); if (d < ed) { ed = d; en = [ni, nj]; } } // hedefe en yakın, gemiye dönük kıyı
+      if (hucre(ni, nj, npcMi) === 1 && bolgeNo(ni, nj, npcMi) === bolge) { const d = Math.hypot(di, dj) + .3 * Math.hypot(ni - si, nj - sj); if (d < ed) { ed = d; en = [ni, nj]; } } // hedefe en yakın, gemiye dönük kıyı
     }
     if (!en) return null; [gi, gj] = en;
   }
@@ -296,7 +322,7 @@ export function rotaBul(x0, z0, x1, z1) {
 function yolTakip(s, hx, hz, dt, npcMi = false) {
   s.yolT = (s.yolT || 0) - dt;
   const degisti = !s.yolH || Math.hypot(s.yolH.x - hx, s.yolH.z - hz) > 6;
-  if ((degisti && s.yolT <= 0) || (s.takildi || 0) > (npcMi ? .32 : .24)) {
+  if ((degisti && s.yolT <= 0) || ((s.takildi || 0) > (npcMi ? .32 : .24) && (npcMi || s.yol?.length))) {
     if (npcMi) s.yol = yolBul(s.x, s.z, hx, hz, true);
     else { const yol = rotaBul(s.x, s.z, hx, hz); s.rota = yol && [{ x: s.x, z: s.z }, ...yol]; s.yol = yol && yol.slice(); } // s.rota: çizim için tam rota
     s.yolH = { x: hx, z: hz }; s.yolT = .25; s.takildi = 0;
@@ -308,7 +334,16 @@ function yolTakip(s, hx, hz, dt, npcMi = false) {
     if (d >= 9 || (!npcMi && d >= 2.5 && !gorusAcik(s.x, s.z, s.yol[1].x, s.yol[1].z, 2))) break;
     s.yol.shift();
   }
-  const w = s.yol[0]; if (s.yol.length === 1 && Math.hypot(w.x - s.x, w.z - s.z) < 4) { s.yol = []; return null; }
+  const w = s.yol[0], son = s.yol.length === 1 ? Math.hypot(w.x - s.x, w.z - s.z) : 1e9;
+  // Oyuncunun gövdesi kıyıdaki varış noktasına sığmıyorsa (yarım saniyedir yaklaşamıyor) gemi orada durur; kayaya sürtünüp titremez
+  let dayandi = false;
+  if (!npcMi) {
+    const v = s.varis;
+    if (son > 18) s.varis = null;
+    else if (!v || Math.hypot(v.x - w.x, v.z - w.z) > 6 || son < v.en - .3) s.varis = { x: w.x, z: w.z, en: son, t: 0 };
+    else dayandi = (v.t += dt) > .5 && adaya(w.x, w.z, 16);
+  }
+  if (son < 4 || dayandi) { s.yol = []; if (dayandi) { s.yolH = { x: hx, z: hz }; s.takildi = 0; } return null; }
   return w;
 }
 // NPC gövde ölçeğine göre ada kıyı tamponu (gemi pruva/kıç/yelkeni adaya asla değmez!)
@@ -382,12 +417,14 @@ function npcUcKara(s, x, z, h) {
 // Gövde boyunca 4 nokta (× gemiOlcek) adanın içine giremez. Diğer haritalarda davranış aynı.
 const GOVDE_UC = [12, 7, -7, -11];
 const GOVDE_UC_DAR = [6.5, -6.5];
+// Kıyı payının içine düşmüş gemi (dönüş, itme, dalga) her yönde "engel" görüp kilitlenmesin: kıyıdan uzaklaştıran adım serbesttir.
+const kiyiyaSokulur = (x0, z0, x, z) => !karaFn?.mesafe || karaFn.mesafe(x, z) < karaFn.mesafe(x0, z0);
 // (x, z)'ye adım, karadaki bir uca doğru ilerletiyorsa engeldir (pruva karadaysa ileri, kıç karadaysa geri gidilemez).
 const govdeGirer = (s, x, z) => {
   const o = s.gemiOlcek || 1, fx = Math.cos(s.h), fz = -Math.sin(s.h);
   const ilerleme = (x - s.x) * fx + (z - s.z) * fz;
   const uclar = (s.durT || 0) > 1.1 ? GOVDE_UC_DAR : GOVDE_UC;
-  return uclar.some(u => ilerleme * u > 0 && adaya(x + fx * u * o, z + fz * u * o, 2.5));
+  return uclar.some(u => ilerleme * u > 0 && adaya(x + fx * u * o, z + fz * u * o, 2.5) && kiyiyaSokulur(s.x + fx * u * o, s.z + fz * u * o, x + fx * u * o, z + fz * u * o));
 };
 // Yerinde dönerken pruva/kıç kıyıya girerse gemiyi yumuşakça dışarı kaydır (ışınlama yok).
 function govdeItKaradan(s, dt) {
@@ -410,10 +447,11 @@ export function kaydir(s, nx, nz, npcMi = false, dt = 0.05) {
   // NPC: gövde uçlarından karaya giren sayısı artmamalı (zaten girmişse çıkışa izin verir)
   const govdeli = !npcMi && (aktifHaritaId === 'cam' || aktifHaritaId === 'baharat' || aktifHaritaId === 'karayip' || aktifHaritaId === 'endulus' || aktifHaritaId === 'avustralya' || aktifHaritaId === 'misir' || aktifHaritaId === 'japonya' || aktifHaritaId === 'afrika' || aktifHaritaId === 'sibirya' || aktifHaritaId === 'kanada' || aktifHaritaId === 'muson' || aktifHaritaId === 'cin' || aktifHaritaId === 'map2' || aktifHaritaId === 'map1');
   const ucSimdi = npcMi ? npcUcKara(s, s.x, s.z, s.h) : 0;
+  const merkezEngel = (x, z) => adaya(x, z, pay) && kiyiyaSokulur(s.x, s.z, x, z);
   const engel = npcMi
-    ? (x, z) => adaya(x, z, pay) || npcUcKara(s, x, z, s.h) > ucSimdi
-    : govdeli ? (x, z) => adaya(x, z, pay) || govdeGirer(s, x, z)
-    : (x, z) => adaya(x, z, pay);
+    ? (x, z) => merkezEngel(x, z) || npcUcKara(s, x, z, s.h) > ucSimdi
+    : govdeli ? (x, z) => merkezEngel(x, z) || govdeGirer(s, x, z)
+    : merkezEngel;
   if (!engel(nx, nz)) { s.takildi = 0; return [nx, nz]; }
   const dx = nx - s.x, dz = nz - s.z;
   const adim = Math.hypot(dx, dz);
@@ -527,6 +565,7 @@ export function oyuncuSur(s, hedef0, dt) {
   const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC * (bh ? bh.hizC : 1);
   const frenIvme = baskinda ? Math.max(MAX * 3, 24) : MAX * 3;
   // Baskında oyuncu izole Abis Denizi'ne çekilir: ada çarpışması, kıyı itmesi ve liman kilidi devre dışıdır
+  if (s.cikis && !adaya(s.x, s.z, 4.1)) s.cikis = null; // gemi suya çıktı: itme biter, seyrine karşı çekmez
   if (!baskinda && s.hp > 0 && (s.cikis || adaya(s.x, s.z, .6))) karadanCikar(s, 4.1, false, dt);
   if (!baskinda && s.kacis) {
     s.kacis.t -= dt;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, limanOndenMi, simHaritaSec } from '../../../shared/sim.js';
+import { ADALAR, HARITA_YARI, karaAyarla, karaYenile, limanOndenMi, rotaHazirla, simHaritaSec } from '../../../shared/sim.js';
 import { haritaBul, gecerliHaritaId } from '../../../shared/haritalar.js';
-import { haritaKaraTestiAl } from '../../../shared/adaMaskeleri.js';
+import { haritaKaraTestiAl, haritaKiyiTestiAl } from '../../../shared/adaMaskeleri.js';
 import { doku } from './doku.js';
 import { kuzeyKarKur } from './kuzeyKar.js';
 import { MPAY } from './adaMaske.js';
@@ -55,7 +55,8 @@ export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
     }
     return false;
   };
-  karaAyarla(karaTestFn, aktifHaritaId);
+  karaAyarla(haritaKiyiTestiAl(aktifHaritaId), aktifHaritaId); // seyir: sunucuyla aynı uzaklık tablosu
+  rotaHazirla();
 
   // Tropikal, Karlı, Santorini & Ruh Ağacı Koyu Ada Shader'ı (Map 1/2/3 birebir korunur; 'ruh' derin gece ametist kristali)
   const uAbisGorunur = { value: 1.0 };
@@ -285,7 +286,6 @@ void main(){
       const boy = ud.genislik * ud.oran;
       deniz.adaMaskesi(i, kayit.kiyi, ud.wx, ud.wz, ud.genislik * (1 + 2 * MPAY), boy + 2 * MPAY * ud.genislik, ayna);
       karaVeri.push({ adaIdx: i, x: ud.wx, z: ud.wz, en: ud.genislik, boy, ayna, kara: kayit.kara, kw: kayit.kw, kh: kayit.kh });
-      karaYenile(aktifHaritaId);
     } else if (is) {
       is.M?.img?.close?.();
       is.mesafe?.dispose();
@@ -301,7 +301,8 @@ void main(){
     haritaCfg = haritaBul(aktifHaritaId);
     oncedenKaraFn = haritaKaraTestiAl(aktifHaritaId);
     simHaritaSec(aktifHaritaId);
-    karaAyarla(karaTestFn, aktifHaritaId);
+    karaAyarla(haritaKiyiTestiAl(aktifHaritaId), aktifHaritaId); // seyir: sunucuyla aynı uzaklık tablosu
+    rotaHazirla();
     karaVeri.length = 0;
     // Eski haritanın adalarını (ve köprü üst katmanlarını) GPU belleğinden sil (paylaşımlı dokular 1 kez silinir)
     const silinenTex = new Set();
@@ -699,6 +700,7 @@ void main(){
       }
       const kv = karaVeri.find(k => k.adaIdx === adaIdx);
       if (kv) { kv.x = x; kv.z = z; kv.en = gen; kv.boy = boyM; }
+      karaAyarla(karaTestFn, aktifHaritaId); // yönetici ada denemesi: çarpışma, taşınan resmi izler
       karaYenile(aktifHaritaId);
       return true;
     },
