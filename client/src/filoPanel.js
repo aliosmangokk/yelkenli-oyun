@@ -2,7 +2,7 @@
 // Üyeler (Filo Seviyesi, kadro), Filo Kasası (hazine, bağış, aylık ödül, katkılar), Adalar (Filo Adası: kuleler + dört bina, kale adaları),
 // Yönetim (yöneticiler · üyeler · başvuru · davet · vergi · arma), Tüm Filolar, en sağda Filo Kaçakçısı; denizde filo komutları.
 import {
-  FILO_BEDEL, FILO_MAX_UYE, FILO_AD_EN_COK, FILO_DUYURU_EN_COK,
+  FILO_BEDEL, FILO_MAX_UYE, FILO_MAX_SUBAY, FILO_AD_EN_COK, FILO_DUYURU_EN_COK,
   FILO_RENKLERI, FILO_VERGI_KADEMELER, FILO_ISARETLERI, FILO_ISARET_COOLDOWN_MS, FILO_ISARET_SURE_MS,
   FILO_KACAKCI_MALLAR,
   filoAdaHakimiyetBilgi, filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle, filoHaftaAnahtari,
@@ -248,7 +248,7 @@ export function filoPanelKur({
           ['liste', 'Tüm Filolar'],
           ['kacakci', 'Filo Kaçakçısı']
         ]
-      : [['liste', 'Tüm Filolar'], ['ada', 'Adalar'], ['kur', 'Filo Kur']];
+      : [['liste', 'Tüm Filolar'], ['kur', 'Filo Kur']];
     return `<div class="fp-sekmeler">${btns.map(([id, etiket, sayac]) =>
       `<button type="button" class="fp-tab${sekme === id ? ' aktif' : ''}" data-fp="sekme" data-v="${id}">${etiket}${sayac ? `<i class="fp-sayac">${sayac}</i>` : ''}</button>`
     ).join('')}</div>`;
@@ -991,7 +991,7 @@ export function filoPanelKur({
     const yamalar = binaKatmanlari(ah, d.binalar).map(({ url, kutu: [x, y, en, boy] }) => `<img src="${url}" alt="" style="left:${x * 100}%;top:${y * 100}%;width:${en * 100}%;height:${boy * 100}%">`).join('');
     const durum = adaAcikMi(d) ? (f?.filo ? `[${esc(f.filo.kisaltma)}] ele geçiriyor · %${Math.floor(f.yuzde)}` : 'Kuleler yıkık, ada açık') : saldiri ? 'Saldırı altında' : '';
 
-    pencere.innerHTML = `${filo ? filoUstBaslik() : ust('Adalar', 'Filoların savaştığı adalar')}
+    pencere.innerHTML = `${filoUstBaslik()}
       <div class="fp-ada-liste">${FILO_ADA_HARITALAR.map(h => {
         const s = ada.al(h).sahip;
         return `<button type="button" class="fp-ada-deniz${h === ah ? ' aktif' : ''}" data-fp="ada_deniz" data-v="${h}"><b>${esc(HARITA_AD[h] || h)}</b><small${s ? ` style="color:${esc(s.renk)}"` : ''}>${s ? esc(s.kisaltma) : 'Korsanlar'}</small></button>`;
@@ -1074,7 +1074,7 @@ export function filoPanelKur({
   function ciz() {
     if (!acik) return;
     if (filo && sekme === 'kur') sekme = 'filom';
-    if (!filo && (['filom', 'kasa', 'kacakci', 'yonetim'].includes(sekme))) sekme = 'liste';
+    if (!filo && sekme !== 'kur') sekme = 'liste'; // filosuz kaptan yalnız filoları ve kuruluş formunu görür
     if (filo && sekme === 'yonetim' && !yoneticiMiAl()) sekme = 'filom';
     if (sekme === 'ada') { adaCiz(); return; }
     if (sekme === 'kasa' && filo) { kasaCiz(); return; }

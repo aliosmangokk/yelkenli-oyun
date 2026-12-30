@@ -58,6 +58,7 @@
 - **Komutlar:** Yardım'ı her üye ister, **Toplan'ı yalnız Başkan** verir (`filoIsaretEngeli`; sunucu da denetler).
 - **Üyeler ilk sayfadır:** herkes aynı boyda tek listede; sırayla Başkan, Yöneticiler, üyeler (konum, rütbe madalyonu, seviye, deniz). Çevrimiçi her üyenin satırında "Gruba Davet Et" düğmesi vardır; katkılar Filo Kasası sekmesindedir. Üyeye gurur ve aidiyet hissettirmeli. Büyük Başkan/Yönetici kartları denendi, kullanıcı istemedi.
 - **Düzen:** başlık ve sekmeler sabit, içerik `.fp-govde` içinde tek yönde aşağı akar; kutu içinde kutu kaydırma yok. 1920×1080'de gövde %112 büyür. Filo Kaçakçısı en sağda.
+- **Filosu olmayan kaptan** yalnız "Tüm Filolar" ve "Filo Kur"u görür; Adalar, kule, bina ve kereste bilgisi filoya girince açılır (kullanıcı kararı, 2026-12-30).
 - Sunucu her üyenin haritasını, son seviyesini ve rütbesini `filo_durum` ile yollar.
 - **Haftalık Sefer kaldırıldı** (kullanıcı isteği): Kasaya sefer ödülü de girmiyor. Yerine daha gelişmiş bir sefer tasarlanacak.
 - ⚠ Filo Kaçakçısı alımları yalnız istemcide işlenir; "Filo Kasası İkmali" çevrimiçiyken sunucudaki kasadan düşmez. Yeni tezgâhla birlikte sunucuya taşınmalı.
