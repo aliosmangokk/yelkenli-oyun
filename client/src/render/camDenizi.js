@@ -300,6 +300,8 @@ export const AMAZON_HAVA = {
 // Köprü gibi yüksekte duran parçalar: aynı ada resminden, geçen gemilerin üstüne çizilir
 const UST_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const UST_FS = 'uniform sampler2D uTex;varying vec2 vUv;void main(){vec4 t=texture2D(uTex,vUv);if(t.a<.004)discard;gl_FragColor=t;}';
+// Binanın yeni seviyesi: adayla aynı ışıkta, geçişte yumuşakça belirir
+const KATMAN_FS = 'uniform sampler2D uTex;uniform float uGec;varying vec2 vUv;void main(){vec4 t=texture2D(uTex,vUv,-.3);t.a*=uGec;if(t.a<.004)discard;gl_FragColor=t;}';
 // Açık denizin üstünden geçen geniş, ince sis bantları: deniz ve ada resminin suyu aynı işlevi okur → dikiş olmaz
 const DENIZ_SISI = `uniform vec3 uSisR;uniform vec4 uSisAyar;uniform vec2 uSag3;uniform vec2 uYuk3;uniform float uSisDeniz;
 float denizSisi(vec2 p,float t){
@@ -405,7 +407,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   }
   const grup = new THREE.Group(); S.add(grup);
   const yukleyici = new THREE.TextureLoader();
-  let dokular = [], nesil = 0, acik = false;
+  let dokular = [], nesil = 0, acik = false, katmanlar = { ada: -1, liste: [] };
 
   function adalariYukle() {
     const n = ++nesil, bekleyen = new Map(); // aynı resmi kullanan adacıklar tek dokuyu paylaşır
@@ -451,11 +453,49 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
           um.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
           grup.add(um);
         }).catch(e => console.warn('Köprü katmanı yüklenemedi:', a.ust, e));
+        m.userData.a = a;
+        if (a === adalar[katmanlar.ada]) katmanlariKur();
       }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e)).finally(() => bekleyenAda--);
+    }
+  }
+  // Adanın üstüne binen bina seviyeleri. liste: [{ yer, url, kutu }]; aynı yerdeki yeni resim eskisinin üstünde belirir
+  function katmanlariKur() {
+    const a = adalar[katmanlar.ada], m = grup.children.find(x => x.userData.a && x.userData.a === a), n = nesil;
+    if (!m) return;
+    for (const k of grup.children.filter(x => x.userData.yer && !katmanlar.liste.some(l => l.url === x.userData.url))) {
+      if (!katmanlar.liste.some(l => l.yer === k.userData.yer)) katmanSil(k); // bina geriledi: hemen kalkar
+    }
+    for (const { yer, url, kutu: [u, v, en, boy] } of katmanlar.liste) {
+      if (grup.children.some(x => x.userData.url === url)) continue;
+      const ilk = !grup.children.some(x => x.userData.yer) && !m.userData.katmanli;
+      const k = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik * en, a.boyM * boy), new THREE.ShaderMaterial({
+        uniforms: { uTex: { value: null }, uGec: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: UST_VS, fragmentShader: KATMAN_FS
+      }));
+      k.userData = { yer, url }; k.visible = false; k.renderOrder = -.95;
+      k.quaternion.copy(m.quaternion);
+      k.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
+      grup.add(k);
+      yukleyici.loadAsync(url).then(t => {
+        if (n !== nesil || k.parent !== grup) { t.dispose(); return; }
+        if (!katmanlar.liste.some(l => l.url === url)) { t.dispose(); katmanSil(k); return; }
+        t.anisotropy = grafikAyarAl().adaAnisotropy;
+        k.material.uniforms.uTex.value = t; k.material.uniforms.uGec.value = ilk ? 1 : 0; k.visible = true;
+      }).catch(e => console.warn('Bina katmanı yüklenemedi:', url, e));
+    }
+    m.userData.katmanli = true;
+  }
+  function katmanSil(k) { grup.remove(k); k.geometry.dispose(); k.material.uniforms.uTex.value?.dispose(); k.material.dispose(); }
+  function katmanKare(dt) {
+    for (const k of grup.children) {
+      const g = k.userData.yer && k.visible && k.material.uniforms.uGec;
+      if (!g || g.value >= 1) continue;
+      g.value = Math.min(1, g.value + dt / 2.5);
+      if (g.value >= 1) for (const e of grup.children.filter(x => x !== k && x.userData.yer === k.userData.yer && !katmanlar.liste.some(l => l.url === x.userData.url))) katmanSil(e);
     }
   }
   function adalariSil() {
     nesil++;
+    for (const k of grup.children.filter(x => x.userData.yer)) katmanSil(k);
     yeniAdalar = yeniAdalar.filter(m => m.parent !== grup);
     for (const m of [...grup.children]) { grup.remove(m); m.geometry.dispose(); m.material.dispose(); }
     dokular.forEach(t => t.dispose()); dokular = [];
@@ -487,6 +527,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
     },
     adaMaskesi: (...a) => deniz.adaMaskesi(...a),
     adaMaskesiSil: (i) => deniz.adaMaskesiSil(i),
+    adaKatmanlari(ada, liste) { katmanlar = { ada, liste }; if (acik) katmanlariKur(); },
     gorunurAyarla(gorunur) {
       deniz.gorunurAyarla(gorunur);
       grup.visible = !!gorunur;
@@ -503,6 +544,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
         sisMesh.material.uniforms.uRenk.value.copy(renk(...hava.deniz.sisHava)).lerp(renk(...hava.tipi.sisHava), tipiGuc);
       }
       if (ortu) ortu.material.uniforms.uT.value = t;
+      if (katmanlar.liste.length) katmanKare(Math.min(.05, dt));
       deniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     }
   };

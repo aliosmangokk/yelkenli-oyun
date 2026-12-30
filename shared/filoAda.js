@@ -1,25 +1,40 @@
-// Filo Adası kuralları (Santorini · kod map3): sahiplik, kule geliştirme bedelleri, tersane ve savunma gemisi.
+// Filo Adası kuralları (Baharat Denizi · kod baharat): sahiplik, kuleler, dört bina, savunma gemisi, pazar kesintisi.
 // Sunucu (server/src/filoAda.ts) ve tek oyunculu mod (client/src/filoAda.js) aynı durum nesnesi üzerinde aynı işlevleri çalıştırır.
-import { filoYoneticiMi } from './filo.js';
+import { FILO_ORAN_KILIT_MS, filoYoneticiMi } from './filo.js';
+import { keresteEmek, keresteSaatlik } from './filoEmek.js';
 import { KULE_ACILIS, KULE_ALARM_SN, KULE_MAX_SEVIYE, KULE_YENIDEN_SN, adaNoktasi } from './kule.js';
 
 export const FILO_ADA_AD = 'Filo Adası';
-export const FILO_ADA_HARITA = 'map3';
+export const FILO_ADA_HARITA = 'baharat'; // kayıt tek adalıktır; ikinci ada gelince kayıt haritaya göre anahtarlanmalı
 // Kule bedeli Filo Kasasından çıkar. 1: yıkılan kuleyi yeniden kurmak, diğerleri o seviyeye geçmek
-export const KULE_BEDELLERI = [null, { altin: 15000, inci: 0 }, { altin: 25000, inci: 100 }, { altin: 45000, inci: 250 }, { altin: 80000, inci: 600 }];
+export const KULE_BEDELLERI = [null, { altin: 15000, inci: 0 }, { altin: 25000, inci: 30 }, { altin: 45000, inci: 75 }, { altin: 80000, inci: 150 }];
 // İnşaat süresi (sn), aynı sırayla: seviye yükseldikçe uzar. Kule bu sürede eski seviyesiyle savaşmayı sürdürür
 export const KULE_INSA_SN = [0, 600, 1800, 7200, 21600];
-export const BAGIS_INCI_PUAN = 100; // 1 İnci bağışı tersanede 100 Altın bağışına denktir
 export const BAGIS_ALTIN = [5000, 25000, 100000];
 export const BAGIS_INCI = [50, 250, 1000];
-// esik: toplam bağış puanı · araSn: saldırı sürerken iki sefer arası · adet: her seferde çıkan gemi
+// Adanın dört binası. bedel[seviye]: o seviyeye geçmenin Filo Kasası bedeli ve süresi
+export const BINALAR = {
+  kamp: { ad: 'Kereste Kampı', bedel: [null, null, { altin: 60000, inci: 150, sn: 7200 }, { altin: 140000, inci: 350, sn: 21600 }, { altin: 280000, inci: 700, sn: 43200 }] },
+  tersane: { ad: 'Tersane', bedel: [null, null, { altin: 75000, kereste: 1500, sn: 21600 }, { altin: 200000, kereste: 2500, sn: 43200 }, { altin: 360000, kereste: 3600, sn: 86400 }] },
+  dokumhane: { ad: 'Dökümhane', bedel: [null, null, { altin: 60000, kereste: 1000, sn: 14400 }, { altin: 150000, kereste: 1700, sn: 36000 }, { altin: 240000, kereste: 2400, sn: 72000 }] },
+  pazar: { ad: 'Pazar', bedel: [null, null, { altin: 60000, inci: 100, sn: 14400 }, { altin: 150000, inci: 250, sn: 36000 }, { altin: 240000, inci: 500, sn: 72000 }] }
+};
+export const BINA_MAX_SEVIYE = 4;
+// hazir: tersanede bekleyen gemi · ayni: saldırıda aynı anda denizde olan · cikis: iki gemi arasında geçen süre (sn)
+// gemi: Baharat ailesinin kademesi (Sambuk, Gurab, Simurg, Süheyl); gövde ve boy o denizin NPC'siyle aynıdır, ayrı model yüklenmez
 export const TERSANE_SEVIYELERI = [
-  { seviye: 1, esik: 0, araSn: 300, adet: 1, maxHp: 2000, zirh: 5, bazHasar: 60 },
-  { seviye: 2, esik: 150000, araSn: 240, adet: 1, maxHp: 3000, zirh: 7, bazHasar: 75 },
-  { seviye: 3, esik: 450000, araSn: 240, adet: 2, maxHp: 4000, zirh: 9, bazHasar: 90 },
-  { seviye: 4, esik: 1000000, araSn: 180, adet: 2, maxHp: 5200, zirh: 11, bazHasar: 105 }
+  { seviye: 1, hazir: 2, ayni: 1, cikis: 120, maxHp: 3000, zirh: 5, bazHasar: 60, gemi: 1, olcek: 1.2 },
+  { seviye: 2, hazir: 3, ayni: 2, cikis: 80, maxHp: 4500, zirh: 7, bazHasar: 75, gemi: 3, olcek: 1.4 },
+  { seviye: 3, hazir: 5, ayni: 2, cikis: 45, maxHp: 6000, zirh: 9, bazHasar: 90, gemi: 5, olcek: 1.6 },
+  { seviye: 4, hazir: 6, ayni: 3, cikis: 20, maxHp: 7500, zirh: 11, bazHasar: 105, gemi: 4, olcek: 1.7 }
 ];
-export const SAVUNMA_EN_COK = 4;     // aynı anda denizde olabilecek savunma gemisi
+export const SAVUNMA_AILE = 'altin_kervan', SAVUNMA_YELKEN = 'gurab'; // bütün savunma gemileri aynı yelkeni taşır: lacivert kumaş, altın işleme
+export const GEMI_YENILE_SN = 1200;  // tersane eksilen gemiyi bu sürede tamamlar
+export const KERESTE_SAAT_MS = 3600000;
+const KERESTE_BIRIKIM = 24;          // sunucu kapalı kaldıysa en çok bu kadar saat geriye yazılır
+export const PAZAR_KESINTI = [0, 2, 3, 4, 5]; // pazar seviyesi → en yüksek kesinti (%)
+export const KESINTI_TAVAN = { altin: 10000, inci: 100 };       // tek alışverişte
+export const KESINTI_GUN_TAVAN = { altin: 50000, inci: 500 };   // bir kaptandan bir günde
 export const SAVUNMA_TAKIP = 700;    // m · adanın arkasındaki saldırganın da peşine düşer
 export const SAVUNMA_DONUS_SN = 45;  // saldırı kesilince gemiler bu süre sonunda limana döner
 export const ADA_INSA_BEKLEME_SN = 60; // son vuruştan sonra bu süre geçmeden kule kurulamaz, geliştirilemez
@@ -31,18 +46,29 @@ const tam = v => Math.max(0, Math.round(Number(v) || 0));
 const filoOzet = f => f ? { id: String(f.id), ad: String(f.ad || ''), kisaltma: String(f.kisaltma || ''), renk: String(f.renk || '#d4a756') } : null;
 const npcKuleleri = () => KULE_ACILIS.map(seviye => ({ seviye, yikik: false }));
 
+const ESKI_TERSANE = [0, 150000, 450000, 1000000]; // eski kayıtta tersane bağış puanıydı
+function binaTemizle(h) {
+  const b = {};
+  for (const ad of Object.keys(BINALAR)) {
+    const x = h?.binalar?.[ad], eski = ad === 'tersane' && !h?.binalar ? ESKI_TERSANE.filter(e => tam(h?.tersane) >= e).length : 1;
+    b[ad] = { seviye: Math.max(1, Math.min(BINA_MAX_SEVIYE, tam(x?.seviye) || eski)), bitis: tam(x?.bitis) };
+  }
+  return b;
+}
+
 export function filoAdaTemizle(h) {
   const k = Array.isArray(h?.kuleler) && h.kuleler.length === KULE_ACILIS.length ? h.kuleler : npcKuleleri();
+  const binalar = binaTemizle(h);
   return {
     sahip: h?.sahip?.id ? filoOzet(h.sahip) : null,
     kuleler: k.map(x => ({ seviye: Math.max(1, Math.min(KULE_MAX_SEVIYE, tam(x?.seviye) || 1)), yikik: !!x?.yikik, bitis: tam(x?.bitis) })),
-    tersane: tam(h?.tersane), fetih: h?.fetih?.icerde ? h.fetih : null,
+    binalar, gemiStok: Math.min(TERSANE_SEVIYELERI[binalar.tersane.seviye - 1].hazir, h?.gemiStok === undefined ? 99 : tam(h.gemiStok)), gemiMs: tam(h?.gemiMs),
+    kesinti: { oran: Math.min(5, tam(h?.kesinti?.oran)), zaman: tam(h?.kesinti?.zaman) }, keresteMs: tam(h?.keresteMs), fetih: h?.fetih?.icerde ? h.fetih : null,
     sonSaldiri: tam(h?.sonSaldiri), sonGemi: tam(h?.sonGemi), fetihMs: tam(h?.fetihMs)
   };
 }
 
-export const bagisPuani = (altin, inci) => tam(altin) + tam(inci) * BAGIS_INCI_PUAN;
-export const tersaneBilgi = puan => TERSANE_SEVIYELERI.findLast(t => tam(puan) >= t.esik);
+export const tersaneBilgi = d => TERSANE_SEVIYELERI[d.binalar.tersane.seviye - 1];
 export const adaDostMu = (d, filoId) => !!filoId && d.sahip?.id === filoId;
 export const adaSaldiriAltinda = (d, simdi) => simdi - d.sonSaldiri < ADA_INSA_BEKLEME_SN * 1000;
 
@@ -78,7 +104,8 @@ export function adaFetihAdim(d, dt, simdi, icerde) {
   const eski = d.sahip;
   d.sahip = filo;
   d.kuleler = KULE_ACILIS.map(() => ({ seviye: 1, yikik: false, bitis: 0 })); // yeni sahip sekiz kuleyi de Sv.1 devralır
-  if (eski) d.tersane = TERSANE_SEVIYELERI[Math.max(0, tersaneBilgi(d.tersane).seviye - 2)].esik; // tersane bir seviye geriler
+  for (const b of Object.values(d.binalar)) { b.bitis = 0; if (eski) b.seviye = Math.max(1, b.seviye - 1); } // yağma: her bina bir seviye geriler
+  d.gemiStok = tersaneBilgi(d).hazir; d.gemiMs = simdi; d.keresteMs = simdi; d.kesinti = { oran: 0, zaman: 0 };
   d.fetih = null; d.sonSaldiri = 0; d.sonGemi = 0; d.fetihMs = simdi;
   return { eski, yeni: filo };
 }
@@ -89,7 +116,7 @@ export function adaAdim(d, simdi, filoAl) {
   const sakin = simdi - d.sonSaldiri;
   if (d.sahip) {
     const f = filoOzet(filoAl(d.sahip.id));
-    if (!f) { d.sahip = null; d.kuleler = npcKuleleri(); d.tersane = 0; degisti = true; }
+    if (!f) { d.sahip = null; Object.assign(d, filoAdaTemizle(null)); degisti = true; }
     else if (f.ad !== d.sahip.ad || f.kisaltma !== d.sahip.kisaltma || f.renk !== d.sahip.renk) { d.sahip = f; degisti = true; }
   } else if (sakin > KULE_YENIDEN_SN * 1000 && d.kuleler.some(k => k.yikik)) {
     for (const k of d.kuleler) k.yikik = false;
@@ -98,7 +125,7 @@ export function adaAdim(d, simdi, filoAl) {
   return degisti;
 }
 
-// Süresi dolan inşaatları tamamlar. Döner: [{ sira, seviye, onarim }]
+// Süresi dolan inşaatları tamamlar. Döner: [{ sira, seviye, onarim } ya da { bina, seviye }]
 export function adaInsaatBitir(d, simdi) {
   const biten = [];
   d.kuleler.forEach((k, sira) => {
@@ -107,8 +134,14 @@ export function adaInsaatBitir(d, simdi) {
     k.seviye = onarim ? 1 : Math.min(KULE_MAX_SEVIYE, k.seviye + 1); k.yikik = false; k.bitis = 0;
     biten.push({ sira, seviye: k.seviye, onarim });
   });
+  for (const [bina, b] of Object.entries(d.binalar)) {
+    if (!b.bitis || simdi < b.bitis) continue;
+    b.seviye = Math.min(BINA_MAX_SEVIYE, b.seviye + 1); b.bitis = 0;
+    biten.push({ bina, seviye: b.seviye });
+  }
   return biten;
 }
+export const insaBittiMetni = b => b.bina ? `${BINALAR[b.bina].ad} Sv.${b.seviye} oldu.` : `${b.sira + 1}. kule ${b.onarim ? 'yeniden kuruldu' : `Sv.${b.seviye} oldu`}.`;
 export function insaSureMetni(sn) {
   const s = Math.max(0, Math.ceil(sn)), sa = Math.floor(s / 3600), dk = Math.floor(s % 3600 / 60);
   return sa ? `${sa} sa${dk ? ` ${dk} dk` : ''}` : dk ? `${dk} dk` : `${s} sn`;
@@ -140,37 +173,97 @@ export function adaKuleGelistir(d, filo, uyeNo, sira, simdi) {
   return { hata: '', seviye: b.hedef, onarim, sn: b.sn };
 }
 
-// Üyenin bağışı: hazineye (kuleler için) ya da filonun kendi adasındaki tersaneye
-export function adaBagis(d, filo, uyeNo, veri) {
-  const altin = Math.min(1e6, tam(veri?.altin)), inci = Math.min(1e5, tam(veri?.inci)), tersane = veri?.hedef === 'tersane';
+// Bina geliştirme: kamp ve pazar altın + inci, tersane ve dökümhane altın + kereste ister
+export function adaBinaEngeli(d, filo, uyeNo, bina, simdi) {
+  const b = Object.hasOwn(BINALAR, bina) && d.binalar[bina]; // ad istemciden gelir
+  if (!b || !filo || !adaDostMu(d, filo.id)) return 'Ada senin filonun değil.';
+  if (!filoYoneticiMi(filo, uyeNo)) return 'Binaları yalnız Filo Başkanı ve Yöneticiler geliştirebilir.';
+  if (b.bitis) return 'Bu binada inşaat sürüyor.';
+  const f = BINALAR[bina].bedel[b.seviye + 1];
+  if (!f) return 'Bina son seviyede.';
+  if (adaSaldiriAltinda(d, simdi)) return 'Ada saldırı altındayken inşaat yapılamaz.';
+  if (tam(filo.kereste) < (f.kereste || 0)) return 'Kereste yetmiyor.';
+  if (tam(filo.hazineAltin) < f.altin || tam(filo.hazineInci) < (f.inci || 0)) return 'Filo Kasası yetmiyor.';
+  return '';
+}
+export function adaBinaGelistir(d, filo, uyeNo, bina, simdi) {
+  const hata = adaBinaEngeli(d, filo, uyeNo, bina, simdi);
+  if (hata) return { hata };
+  const b = d.binalar[bina], f = BINALAR[bina].bedel[b.seviye + 1];
+  filo.hazineAltin = tam(filo.hazineAltin) - f.altin;
+  filo.hazineInci = tam(filo.hazineInci) - (f.inci || 0);
+  filo.kereste = tam(filo.kereste) - (f.kereste || 0);
+  b.bitis = simdi + f.sn * 1000;
+  return { hata: '', seviye: b.seviye + 1, sn: f.sn, ad: BINALAR[bina].ad };
+}
+
+// Üyenin Filo Kasasına bağışı
+export function adaBagis(filo, uyeNo, veri) {
+  const altin = Math.min(1e6, tam(veri?.altin)), inci = Math.min(1e5, tam(veri?.inci));
   const uye = filo?.uyeler?.find(u => u.no === uyeNo);
   if (!uye || !(altin + inci)) return { hata: 'Bağış yapılamadı.' };
-  if (tersane && !adaDostMu(d, filo.id)) return { hata: 'Tersaneye bağış için filonun adaya sahip olması gerekir.' };
-  if (tersane) d.tersane += bagisPuani(altin, inci);
-  else { filo.hazineAltin = tam(filo.hazineAltin) + altin; filo.hazineInci = tam(filo.hazineInci) + inci; }
+  filo.hazineAltin = tam(filo.hazineAltin) + altin; filo.hazineInci = tam(filo.hazineInci) + inci;
   uye.bagisAltin = tam(uye.bagisAltin) + altin;
   uye.bagisInci = tam(uye.bagisInci) + inci;
-  return { hata: '', altin, inci, tersane };
+  return { hata: '', altin, inci };
 }
 
-// Saldırı sürüyorsa ve sefer süresi dolduysa kaç savunma gemisi çıkacağını söyler, zamanı yazar
+// Saat başı kereste: sahip filonun kasasına girer. Eklenen miktarı döner
+export function adaKeresteAdim(d, filo, simdi, gun) {
+  if (!d.sahip || !filo) { d.keresteMs = simdi; return 0; }
+  if (!d.keresteMs || d.keresteMs > simdi) d.keresteMs = simdi;
+  const saat = Math.floor((simdi - d.keresteMs) / KERESTE_SAAT_MS);
+  if (!saat) return 0;
+  d.keresteMs += saat * KERESTE_SAAT_MS;
+  const adet = Math.min(KERESTE_BIRIKIM, saat) * keresteSaatlik(d.binalar.kamp.seviye, keresteEmek(filo, gun));
+  filo.kereste = tam(filo.kereste) + adet;
+  return adet;
+}
+
+// ---- Pazar kesintisi: bu denizdeki market alışverişinin üstüne eklenir, sahip filonun kasasına gider ----
+export const kesintiTavani = d => PAZAR_KESINTI[d.binalar.pazar.seviye];
+export const kesintiOrani = d => d?.sahip ? Math.min(d.kesinti.oran, kesintiTavani(d)) : 0;
+export const kesintiKilidi = (d, simdi) => Math.min(FILO_ORAN_KILIT_MS, Math.max(0, d.kesinti.zaman + FILO_ORAN_KILIT_MS - simdi));
+export function kesintiDegistir(d, filo, uyeNo, oran, simdi) {
+  const yeni = tam(oran);
+  if (!filo || !adaDostMu(d, filo.id) || filo.reis !== uyeNo) return { hata: 'Kesintiyi yalnız adanın sahibi filonun Başkanı belirler.' };
+  if (yeni > kesintiTavani(d)) return { hata: 'Pazarın seviyesi bu orana yetmiyor.' };
+  if (yeni === d.kesinti.oran) return { hata: 'Oran zaten bu.' };
+  if (kesintiKilidi(d, simdi)) return { hata: 'Oran 12 saatte bir değişir.' };
+  d.kesinti = { oran: yeni, zaman: simdi };
+  return { hata: '', oran: yeni };
+}
+export const kesintiHesapla = (fiyat, para, oran) => Math.min(KESINTI_TAVAN[para] || 0, Math.floor(tam(fiyat) * tam(oran) / 100));
+
+// ---- Savunma gemileri ----
+// Saldırı sürerken gemiler tek tek çıkar; ilki hemen, sonrakiler son çıkan ya da batan gemiden `cikis` sn sonra. Çıkanı stoktan düşer
 export function adaSavunmaCagir(d, simdi, denizde) {
   if (!d.sahip || simdi - d.sonSaldiri > KULE_ALARM_SN * 1000) return 0;
-  const t = tersaneBilgi(d.tersane);
-  if (simdi - d.sonGemi < t.araSn * 1000) return 0;
-  const adet = Math.min(t.adet, SAVUNMA_EN_COK - denizde);
-  if (adet > 0) d.sonGemi = simdi;
-  return Math.max(0, adet);
+  const t = tersaneBilgi(d), adet = denizde < t.ayni && d.gemiStok > 0 && simdi - d.sonGemi >= t.cikis * 1000 ? 1 : 0;
+  if (adet && d.gemiStok >= t.hazir) d.gemiMs = simdi; // eksilme şimdi başladı: süre buradan sayılır
+  if (adet) d.sonGemi = simdi;
+  d.gemiStok -= adet;
+  return adet;
 }
-// Tersanenin önünden, koyun içinden çıkar; ada açığında dolanır, yalnız adaya saldıranla savaşır
+export function adaGemiBatti(d, simdi) { d.sonGemi = simdi; }
+export function adaGemiDondu(d) { d.gemiStok = Math.min(tersaneBilgi(d).hazir, d.gemiStok + 1); }
+// Tersane eksik gemileri sırayla tamamlar; denizdeki gemiler de sayılır
+export function adaGemiYenile(d, simdi, denizde) {
+  const hazir = tersaneBilgi(d).hazir;
+  if (d.gemiStok + denizde >= hazir) { d.gemiMs = simdi; return false; }
+  if (simdi - d.gemiMs < GEMI_YENILE_SN * 1000) return false;
+  d.gemiMs = simdi; d.gemiStok++;
+  return true;
+}
 // Adanın iç limanı: buraya giren kaptan Filo sayfasını açabilir, kuleler yıkıkken adayı doldurur
-const IC_LIMAN = { ...adaNoktasi(FILO_ADA_HARITA, .47, .64), r: 39 };
+export const IC_LIMAN = { ...adaNoktasi(FILO_ADA_HARITA, .64, .53), r: 46 };
 export const filoLimanindaMi = (haritaId, x, z) => haritaId === FILO_ADA_HARITA && Math.hypot(x - IC_LIMAN.x, z - IC_LIMAN.z) < IC_LIMAN.r;
 
+// Tersanenin önünden, koyun içinden çıkar; ada açığında dolanır, yalnız adaya saldıranla savaşır
 export function savunmaGemisiTanimi(d, sira, id) {
-  const t = tersaneBilgi(d.tersane), koy = adaNoktasi(FILO_ADA_HARITA, sira % 2 ? .49 : .42, .6), acik = adaNoktasi(FILO_ADA_HARITA, .5, 1.14);
+  const t = tersaneBilgi(d), koy = adaNoktasi(FILO_ADA_HARITA, ...[[.62, .505], [.65, .555], [.667, .6]][sira % 3]), acik = adaNoktasi(FILO_ADA_HARITA, .76, 1.1);
   return {
-    id, ad: 'Filo Savunma Gemisi', tip: 'savunma', sv: 6, kademe: t.seviye, maxHp: t.maxHp, zirh: t.zirh, bazHasar: t.bazHasar, olcek: 1.16,
+    id, ad: 'Filo Savunma Gemisi', tip: 'savunma', sv: 6, kademe: t.seviye, maxHp: t.maxHp, zirh: t.zirh, bazHasar: t.bazHasar, olcek: t.olcek,
     altin: 0, xp: 0, inci: 0, aileId: '', serbestGez: true, savunmaModu: true, agresifGorus: 200, takipGorus: SAVUNMA_TAKIP, hizCarpani: 1.1,
     dogusX: koy.x, dogusZ: koy.z, dogusMinR: 0, dogusMaxR: 6, bolgeX: acik.x, bolgeZ: acik.z, bolgeR: 60, bolgeOran: 1, yenidenSn: 1e6
   };

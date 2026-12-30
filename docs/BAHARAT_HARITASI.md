@@ -94,3 +94,8 @@ Kareler hava içindir; perspektifleri oyunun dik ortografik kamerasından daha y
 Altın Saat havasında, oyun kamerası ve oyun güneşine göre üretildi: `secenekler/baharat/ada_deneme_2_4k.webp` (ham 4K dosyalar depoya eklenmedi, yalnız bu bilgisayarda).
 - 4096², kenar boşluğu %5,9, dört kenarda deniz (19-21, 61-64, 73-76).
 - Keskinlik 28,2. Niflheim ana adası 34,2 olduğu için ona göre eşik altında; ormanlı ada kuru kayadan doğal olarak yüksek ölçer. Onaylandı, liman adası oldu (`ada_sirt`).
+
+## Filo Adası (2026-12-30)
+- Baharat, filo savaşının denizidir: 461 m'lik ada batıda, `BAHARAT_ADALAR` listesinin **sonunda** durur (pişiricide `filo`). Yanındaki kayalık ada için yer açıldı, kervan yolu adanın doğusundan geçer.
+- Üretim sırası ve istemler: `.claude/skills/filo-adasi/SKILL.md`. Kaynaklar: `cam-denizi/kaynak/baharat/ada_filo.webp`, `dolu_filo.webp`, `filo_bolge.json`.
+- Flow projesi: "Yelkenli Oyun - Filo Adası ve Kuleler" · https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866 (ada: `/edit/e8ad1f39-828b-4f31-b483-0aa4b858d1d9`).

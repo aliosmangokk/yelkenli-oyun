@@ -12,6 +12,7 @@ import { seyirVarsayilan, seyirTemizle, seyirGemiSicilAl, seyirGunlukEkle, seyir
 import { kanDavasiVarsayilan, kanDavasiTemizle, kanDavasiBatirildimKaydet, kanDavasiZaferKaydet } from '../../shared/kanDavasi.js';
 import { MAP1_GOREV_SABLON } from '../../shared/map1Gorevler.js';
 import { KAN_DENIZI, kanBittiMi } from '../../shared/gunlukGorev.js';
+import { KESINTI_GUN_TAVAN, kesintiHesapla } from '../../shared/filoAda.js';
 import { SANTORINI_GOREV_SABLON, RUH_GOREV_SABLON } from '../../shared/ruhVeSantoriniGorevler.js';
 import { HARITA_GOREVLERI, seriTaze } from '../../shared/haritaGorevleri.js';
 import { OZELLIK_SLOT_SAYISI, ozellikSlotlariDogrula, ozellikBul } from '../../shared/ozellikler.js';
@@ -74,6 +75,7 @@ function eskiAcilis(ham, p) {
 }
 
 export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null, onRutbeDegisti = null }) {
+  let kesintiBag = null; // { oran(), ode(para, net, pay) } · main.js bağlar
   let p = {
     ad: 'Kaptan',
     altin: 450,
@@ -401,10 +403,27 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
   function marketIndirimYuzde() {
     return Math.min(5, Math.max(0, kaptanStat(p.kartSistemi?.kaptanDagilimi).marketIndirim || 0));
   }
-  function marketFiyat(bazFiyat) {
+  function indirimliFiyat(bazFiyat) {
     const baz = Math.max(0, Number(bazFiyat) || 0);
     const ind = marketIndirimYuzde();
     return ind > 0 ? Math.max(1, Math.round(baz * (1 - ind / 100))) : baz;
+  }
+  // Pazar kesintisi: bulunulan denizin sahibi filoya giden pay (shared/filoAda.js); günlük tavan dolunca eklenmez
+  function kesintiPayi(net, para) {
+    const gun = tsiSaatBilgi().gunAnahtar;
+    if (p.kesintiGun?.gun !== gun) p.kesintiGun = { gun, altin: 0, inci: 0 };
+    return Math.max(0, Math.min((KESINTI_GUN_TAVAN[para] || 0) - (p.kesintiGun[para] || 0), kesintiHesapla(net, para, kesintiBag?.oran() || 0)));
+  }
+  function marketFiyat(bazFiyat, para = 'altin') {
+    const net = indirimliFiyat(bazFiyat);
+    return net + kesintiPayi(net, para);
+  }
+  // Alışveriş bitince: payı sahip filoya yollar
+  function marketOdendi(bazFiyat, para = 'altin') {
+    const net = indirimliFiyat(bazFiyat), pay = kesintiPayi(net, para);
+    if (!pay) return;
+    p.kesintiGun[para] += pay;
+    kesintiBag.ode(para, net, pay);
   }
 
   function gemiAl(id) {
@@ -424,7 +443,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     if (ozelYer && aktifHaritaAl() !== ozelYer.harita) {
       return { ok: false, hata: `${m.ad} yalnızca ${ozelYer.bolge}, ${ozelYer.tersanede} satılır!` };
     }
-    const ucret = m.para === 'sikke' ? m.fiyat : marketFiyat(m.fiyat);
+    const ucret = m.para === 'sikke' ? m.fiyat : marketFiyat(m.fiyat, m.para);
     if (m.para === 'sikke') {
       if ((p.kralKatiliSikke || 0) < ucret) {
         return { ok: false, hata: `Yetersiz Kral Katili Sikkesi! (${ucret} Sikke gerekli)` };
@@ -437,6 +456,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
       if (p.altin < ucret) return { ok: false, hata: `Yetersiz Altın! (${ucret} Altın gerekli)` };
       p.altin -= ucret;
     }
+    if (m.para !== 'sikke') marketOdendi(m.fiyat, m.para);
     p.sahipGemiler.push(id);
     p.gemiModeli = id;
     p.govdeBoya = null; // Yeni alınan her gemi varsayılan Katran & Bakır gövde ile başlar
@@ -459,9 +479,10 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     const pkt = OZEL_YELKEN_PAKETLERI.find(x => x.id === id);
     if (!pkt) return { ok: false, hata: 'Yelken paketi bulunamadı' };
     if (p.sahipYelkenPaketleri.includes(id)) return { ok: true, paket: pkt, zaten: true };
-    const ucret = marketFiyat(pkt.fiyat);
+    const ucret = marketFiyat(pkt.fiyat, 'inci');
     if (p.inci < ucret) return { ok: false, hata: `Yetersiz İnci! (${ucret} İnci gerekli)` };
     p.inci -= ucret;
+    marketOdendi(pkt.fiyat, 'inci');
     p.sahipYelkenPaketleri.push(id);
     yeniIsaretle('yelkenler', id);
     kaydet();
@@ -490,9 +511,10 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
         return { ok: false, hata: `Önce ${FLOAT_KADEMELER[oncekiIdx]?.ad || 'önceki'} kademesini açmalısın!` };
       }
     }
-    const ucret = marketFiyat(fiyat ?? k.fiyat);
+    const ucret = marketFiyat(fiyat ?? k.fiyat, 'inci');
     if (p.inci < ucret) return { ok: false, hata: `Yetersiz İnci! (${ucret} İnci gerekli)` };
     p.inci -= ucret;
+    marketOdendi(fiyat ?? k.fiyat, 'inci');
     p.sahipYelkenKademeler.push(anahtar);
     yeniIsaretle('yelkenler', paketId);
     kaydet();
@@ -703,12 +725,13 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
       const k = GUVERTE_KADEMELER.find(x => x.sv === hedefSv);
       if (!k) return { ok: false, hata: 'Güverte bulunamadı' };
       if (mevcut[idx] >= hedefSv) return { ok: false, hata: 'Bu güverte zaten kurulu!' };
-      const kFiyat = marketFiyat(k.fiyat);
+      const kFiyat = marketFiyat(k.fiyat, k.para);
       if (k.para === 'inci' ? p.inci < kFiyat : p.altin < kFiyat) {
         return { ok: false, hata: k.para === 'inci' ? `Yetersiz İnci! (${kFiyat.toLocaleString('tr-TR')} İnci gerekli)` : `Yetersiz Altın! (${kFiyat.toLocaleString('tr-TR')} Altın gerekli)` };
       }
       if (k.para === 'inci') p.inci -= kFiyat;
       else p.altin -= kFiyat;
+      marketOdendi(k.fiyat, k.para);
       mevcut[idx] = hedefSv;
       canlar[idx] = k.dayaniklilik || GUVERTE_DAYANIKLILIK[hedefSv] || 20;
       p.guverteler = mevcut;
@@ -1057,7 +1080,8 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
       kaydet();
       return { muhafizAcik: p.ticaret.muhafizAcik, muhafizPay: p.ticaret.muhafizPay };
     },
-    yelkenPaketiAl, yelkenKademeAl, marketIndirimYuzde, marketFiyat
+    yelkenPaketiAl, yelkenKademeAl, marketIndirimYuzde, marketFiyat, marketOdendi,
+    kesintiBagla(b) { kesintiBag = b; }
   };
 }
 
@@ -1339,7 +1363,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
         const aktif = aktifGemiId === m.id;
         const secili = seciliGemiId === m.id;
         const inciMi = m.para === 'inci';
-        const ucret = profil.marketFiyat(m.fiyat);
+        const ucret = profil.marketFiyat(m.fiyat, m.para);
         const fiyatCls = aktif ? 'ok' : sahip ? 'altin' : inciMi ? 'inci' : 'altin';
         const fiyatTxt = aktif
           ? '✓ Denizde Aktif'
@@ -1378,7 +1402,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const sahip = sahipSet.has(g.id);
       const aktif = aktifGemiId === g.id;
       const inciMi = g.para === 'inci';
-      const ucret = profil.marketFiyat(g.fiyat);
+      const ucret = profil.marketFiyat(g.fiyat, g.para);
       const yetiyor = inciMi ? v.inci >= ucret : v.altin >= ucret;
       const fiyatYazi = g.fiyat === 0 ? 'Başlangıç' : paraMetinHTML(ucret, inciMi ? 'inci' : 'altin', { boyut: 14 });
       const gImg = gemiPortreleri[g.id] || '';
@@ -1486,8 +1510,8 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const guv = guverteBonusHesapla(v.guverteler);
       const canlar = guverteCanlariDuzelt(guv.duzeltilmis, v.guverteCanlar);
       const ahsapK = GUVERTE_KADEMELER[0], inciK = GUVERTE_KADEMELER[1];
-      const ahsapFiyat = profil.marketFiyat(ahsapK.fiyat);
-      const inciFiyat = profil.marketFiyat(inciK.fiyat);
+      const ahsapFiyat = profil.marketFiyat(ahsapK.fiyat, ahsapK.para);
+      const inciFiyat = profil.marketFiyat(inciK.fiyat, inciK.para);
       const enYuksekKurulu = guv.duzeltilmis.reduce((m, s, i) => (s >= 1 ? i : m), -1);
       const siradakiBos = guv.duzeltilmis.findIndex(x => x === 0);
       if (seciliGuverteIdx === null || seciliGuverteIdx < 0 || seciliGuverteIdx >= GUVERTE_SAYISI) {
@@ -1656,7 +1680,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const kademeSet = new Set(v.sahipYelkenKademeler || []);
       const elitGemiVar = elitGemiyeSahipMi(v.sahipGemiler);
       const sv1Idx = FLOAT_SIRA[0];
-      const sv1Fiyat = profil.marketFiyat(FLOAT_KADEMELER[sv1Idx].fiyat);
+      const sv1Fiyat = profil.marketFiyat(FLOAT_KADEMELER[sv1Idx].fiyat, 'inci');
       const paketKartlar = OZEL_YELKEN_PAKETLERI.map((pkt, gi) => {
         const acikSayi = FLOAT_KADEMELER.filter((_, i) => kademeSet.has(`${pkt.id}:${i}`)).length;
         const acik = acikSayi > 0;
@@ -1676,7 +1700,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
           : `Önce ${pkt.elitSira - 1}. Seviye`;
         const siradakiIdx = FLOAT_SIRA.find(i => !kademeSet.has(`${pkt.id}:${i}`));
         const siradakiK = siradakiIdx != null ? FLOAT_KADEMELER[siradakiIdx] : null;
-        const siradakiFiyat = siradakiK ? profil.marketFiyat(siradakiK.fiyat) : 0;
+        const siradakiFiyat = siradakiK ? profil.marketFiyat(siradakiK.fiyat, 'inci') : 0;
         const anaBtn = !elitGemiVar
           ? `<button type="button" class="ylk-aks-btn ylk-kart-btn" data-elit-kilit="1" disabled>⛓️ Elit Gemi</button>`
           : !siraAcik && !acik
@@ -1744,7 +1768,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const kartlar = TOP_SEVIYELER.map(s => {
         const ornek = topOlustur(s.sv, null, () => .99, false);
         const inciMi = s.para === 'inci';
-        const topFiyat = profil.marketFiyat(s.fiyat);
+        const topFiyat = profil.marketFiyat(s.fiyat, s.para);
         const secili = seciliTopSv === s.sv;
         return `<button type="button" class="m3-kart${secili ? ' secili' : ''}" data-top-sec="${s.sv}" data-esya-hover="${hoverKaydet('top_' + s.sv, ornek)}" style="--renk:${s.renkKod}">
           <div class="m3-kart-ust">
@@ -1759,7 +1783,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const s = TOP_SEVIYELER.find(x => x.sv === seciliTopSv) || TOP_SEVIYELER[0];
       const ornek = topOlustur(s.sv, null, () => .99, false);
       const inciMi = s.para === 'inci';
-      const topFiyat = profil.marketFiyat(s.fiyat);
+      const topFiyat = profil.marketFiyat(s.fiyat, s.para);
       const yetiyor = inciMi ? v.inci >= topFiyat : v.altin >= topFiyat;
       const fiyatYazi = paraMetinHTML(topFiyat, inciMi ? 'inci' : 'altin', { boyut: 14 });
 
@@ -1817,11 +1841,12 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       icerik.querySelectorAll('[data-topal]').forEach(b => b.addEventListener('click', () => {
         if (!limanAlimKontrol()) return;
         const sv = Number(b.dataset.topal), ts = TOP_SEVIYELER.find(x => x.sv === sv) || TOP_SEVIYELER[0];
-        const bedel = profil.marketFiyat(ts.fiyat);
+        const bedel = profil.marketFiyat(ts.fiyat, ts.para);
         if (ts.para === 'inci' ? v.inci < bedel : v.altin < bedel) return;
         const yeni = topOlustur(ts.sv);
         if (!env.esyaEkle(yeni, true)) return;
         ts.para === 'inci' ? profil.inciEkle(-bedel) : profil.altinEkle(-bedel);
+        profil.marketOdendi(ts.fiyat, ts.para);
         sesSat?.(); ekonomiGuncelle?.(); ciz();
       }));
     } else if (sekme === 'ihale') {
@@ -2082,13 +2107,14 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
         if (!limanAlimKontrol()) return;
         const adetToplam = item.adet * carpan;
         const inciMi = item.para === 'inci';
-        const ucret = profil.marketFiyat(item.fiyat) * carpan;
+        const ucret = profil.marketFiyat(item.fiyat * carpan, item.para);
         if (inciMi ? v.inci < ucret : v.altin < ucret) {
           bildir(inciMi ? `Yeterli İncin yok! (${ucret.toLocaleString('tr-TR')} İnci gerekli)` : `Yeterli Altının yok! (${ucret.toLocaleString('tr-TR')} Altın gerekli)`, '#ff7866');
           return;
         }
         if (inciMi) profil.inciEkle(-ucret);
         else profil.altinEkle(-ucret);
+        profil.marketOdendi(item.fiyat * carpan, item.para);
         v.cephane[item.id] = (v.cephane[item.id] || 0) + adetToplam;
         profil.kaydet(); sesSat?.(); ekonomiGuncelle?.();
         const adetTxt = adetToplam.toLocaleString('tr-TR');
@@ -2108,7 +2134,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
 
       const itemKartCiz = it => {
         const inciMi = it.para === 'inci';
-        const birimUcret = profil.marketFiyat(it.fiyat);
+        const birimUcret = profil.marketFiyat(it.fiyat, it.para);
         const isSec = secili.id === it.id;
         return `<button type="button" class="m3-kart${isSec ? ' secili' : ''}" data-item-sec="${it.id}" style="--renk:${it.renk}">
           <div class="m3-kart-ust">
@@ -2125,7 +2151,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const digerKartlar = ITEM_LISTE.filter(x => x.grup === 'diger').map(itemKartCiz).join('');
 
       const sInci = secili.para === 'inci';
-      const sUcret = profil.marketFiyat(secili.fiyat) * itemCarpan;
+      const sUcret = profil.marketFiyat(secili.fiyat * itemCarpan, secili.para);
       const sYetiyor = sInci ? v.inci >= sUcret : v.altin >= sUcret;
       const sFiyatTxt = paraMetinHTML(sUcret, sInci ? 'inci' : 'altin', { boyut: 14 });
       const sAdetTxt = (secili.adet * itemCarpan).toLocaleString('tr-TR');
@@ -2228,7 +2254,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
       const v = profil.veri;
       const fiyatYaz = (f, para) => {
         if (!f) return 'Başlangıç';
-        const net = para === 'sikke' ? f : profil.marketFiyat(f);
+        const net = para === 'sikke' ? f : profil.marketFiyat(f, para);
         return `${net.toLocaleString('tr-TR')} ${para === 'inci' ? 'İnci' : para === 'sikke' ? 'Sikke' : 'Altın'}`;
       };
       const sahipSet = new Set((v.sahipGemiler || ['korvet']).map(id => id === 'salopa' ? 'korvet' : id === 'agir_bric' ? 'kalyon' : id));

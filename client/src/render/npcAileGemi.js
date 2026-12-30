@@ -311,6 +311,12 @@ function kumasAl(ad) {
   const k = { yelken, flok: new THREE.MeshStandardMaterial({ map: s.flok, roughness: .88, metalness: 0, side: THREE.DoubleSide }), flama: new THREE.MeshStandardMaterial({ color: new THREE.Color(s.flama).multiplyScalar(.6), roughness: .85, side: THREE.DoubleSide }) };
   kumasDepo.set(ad, k); return k;
 }
+// Gemiye başka bir aile yelkeni takar; kumaşlar ortak depodan gelir
+export function aileYelkeniTak(g, ad) {
+  const yeni = kumasAl(ad);
+  g.traverse(o => { if (o.isMesh) for (const k of kumasDepo.values()) for (const rol of ['yelken', 'flok', 'flama']) if (o.material === k[rol]) { o.material = yeni[rol]; return; } });
+  return g;
+}
 const kaliplar = new Map();
 export function aileGemiKalip(tip) {
   if (kaliplar.has(tip)) return kaliplar.get(tip);

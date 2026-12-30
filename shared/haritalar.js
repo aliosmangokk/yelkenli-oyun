@@ -129,7 +129,7 @@ export const HARITALAR = {
       [ 608, -458,  90], // 2: Zeytinlik Köyü, Antik Mermer Tapınak & Beyaz Fener (300m)
       [-713, -315,  52], // 3: Dev Yel Değirmeni Kayalığı & Beyaz Evler (155m)
       [ 578,   75,  93], // 4: Mavi Kubbeli Falez Manastırı & Beyaz Taş Kemer Boğazı (315m)
-      [-548,   68,  97], // 5: Filo Adası: başkent, tersane, içine girilen koy ve sekiz kule yeri (340m · kuleler shared/kule.js)
+      [-548,   68,  97], // 5: Eski Filo Adası (340m): Filo Adası Baharat'a taşındı, burada kule yok
       [ -15,  210,  50], // 6: Değirmenli Küçük Santorini Şapel Koyu (150m)
       [ 578,  608,  78], // 7: Korsan Deniz Mağarası, Kaya Kemeri & Kalyon Kızağı (8K · 255m)
       [-578,  608,  89], // 8: Batık Mermer Amfitiyatro, İyon Sütunları & Kaldera Şelalesi (8K · 295m)
@@ -162,7 +162,7 @@ export const HARITALAR = {
     },
     gecitGiris: { x: -90, z: 825, h: 1.57 },
     atlasKonum: { x: 26, y: 66 },
-    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri, kuleli Filo Adası ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
+    aciklama: 'Beyaz kireçtaşı falezleri, mavi kubbeli Santorini kasabaları, yel değirmenleri ve mermer amfitiyatronun çevrelediği zümrüt-safir Adalar Denizi.'
   },
 
   ruh: {

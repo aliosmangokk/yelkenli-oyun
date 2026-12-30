@@ -4,7 +4,7 @@
 ## Kod haritası
 | Yer | Ne |
 |---|---|
-| `shared/filo.js` → `FILO_BEDEL 30000`, `FILO_MAX_UYE 20`, `FILO_BONUS_UYE 10`, `FILO_MAX_SUBAY 3`, `FILO_AD_EN_AZ 3`, `FILO_AD_EN_COK 20`, `FILO_UYE_HASAR 0.01`, `FILO_RENKLERI`, `kisaltmaTemizle`, `filoAdTemizle`, `filoRenkDogrula`, `filoHasarCarpani`, `filoBilgiHatasi` | Kurallar |
+| `shared/filo.js` → `FILO_BEDEL 30000`, `FILO_MAX_UYE 30`, `FILO_BONUS_UYE 10`, `FILO_MAX_SUBAY 3`, `FILO_AD_EN_AZ 3`, `FILO_AD_EN_COK 20`, `FILO_UYE_HASAR 0.01`, `FILO_RENKLERI`, `kisaltmaTemizle`, `filoAdTemizle`, `filoRenkDogrula`, `filoHasarCarpani`, `filoBilgiHatasi` | Kurallar |
 | `server/src/filo.ts` | Tüm haritaların ortak filo kaydı (`server/filolar.json`), aktif üye sayımı (`aktifUyeSay`) |
 | `server/src/rooms/DenizOdasi.ts` → `filoUygula`, `filoYayinla`, mesajlar `filo_kur`, `filo_davet`, `filo_cevap`, `filo_ayril`, `filo_cikar`, `filo_renk`, `filo_liste_iste`, `filo_basvur`, `filo_basvuru_cevap` | Sunucu akışı; `schema.filoKisaltma`, `schema.filoRenk` |
 | `client/src/filoPanel.js` | Geniş filo sayfası: Üyeler · Filo Kasası · Adalar · Yönetim · Tüm Filolar · Filo Kaçakçısı |
@@ -15,7 +15,7 @@
 | Araştırma | `docs/FILO_SISTEMI_ARASTIRMA.md` |
 
 ## Kurallar (V1 §6'dan taşındı) — Filo Sistemi, Kalkanı & İsim Plakası (2026-12-08)
-- Üst menüdeki `Filo` düğmesinden **`30.000 Altın`** ile kurulur; ad + en fazla 3 harf kısaltma girilir (en fazla `20` üye; o gün aktif olan her üye için `+%1` hasar). Kurallar `shared/filo.js`, sunucu kaydı `server/src/filo.ts` (`server/filolar.json` + üyelerin tarayıcısındaki `filoKopya`), panel `client/src/filoPanel.js`. Kısaltma gemide **Kılıçlı Kalkan** armasında görünür (`client/src/filoArma.js`, önizleme `client/filo-onizleme.html`).
+- Üst menüdeki `Filo` düğmesinden **`30.000 Altın`** ile kurulur; ad + en fazla 3 harf kısaltma girilir (en fazla `30` üye; o gün aktif olan her üye için `+%1` hasar). Kurallar `shared/filo.js`, sunucu kaydı `server/src/filo.ts` (`server/filolar.json` + üyelerin tarayıcısındaki `filoKopya`), panel `client/src/filoPanel.js`. Kısaltma gemide **Kılıçlı Kalkan** armasında görünür (`client/src/filoArma.js`, önizleme `client/filo-onizleme.html`).
   - Yerleşim: PvP kurukafası isim satırının **solunda** (`53×32px`), filo kalkanı **sağında** (`61×42px`); orta çizgileri ve dışa taşmaları (`43px`) aynıdır. İkisi de `position:absolute` ile asılır, yer kaplamaz; can barı, isim satırı ve güverteler her isim uzunluğunda aynı eksende kalır.
   - *Neden:* Satır içine konan rozetler kutuyu genişletip güverteleri can barının ortasından `46px`'e kadar kaydırıyordu; ölçüleri birebir eşit olunca da dolu kutu kalkandan ağır görünüyordu.
 
@@ -23,12 +23,14 @@
 | Yer | Ne |
 |---|---|
 | `shared/kule.js` | 8 kule yeri (resme oranla), 4 seviye, can/hasar/menzil; `kuleEsitle` |
-| `shared/filoAda.js` | Sahiplik, fetih, bedeller, bağış, tersane, savunma gemisi, iç liman alanı (`filoLimanindaMi`) |
+| `shared/filoAda.js` | Sahiplik, fetih, bedeller, bağış, dört bina (`BINALAR`), savunma gemisi (`TERSANE_SEVIYELERI`), pazar kesintisi, iç liman alanı (`filoLimanindaMi`) |
+| `shared/filoEmek.js` | Emek: günlük sayaçlar, kereste üretimi, gülle payı, Filo Seviyesi, aylık ödüller |
+| `client/src/filoBina.js` | Bina seviye katmanlarının yeri (`KUTU`) ve resmi |
 | `server/src/filoAda.ts` | Tek ortak kayıt (`server/filoAda.json`, git dışı; deneme için `FILO_ADA_DOSYA`) |
 | `DenizOdasi.ts` → `adaYayinla`, `adaEsitle`, `adaSnAdim` | Mesajlar: `filo_ada`, `filo_ada_kule`, `filo_bagis`, `filo_bagis_ok`, `filo_hazine_pay` |
 | `client/src/filoAda.js`, `filoPanel.js` → `adaCiz`, `render/kule.js` | Tek oyunculu kayıt, "Adalar" sekmesi, kule görseli |
 
-- Santorini'nin batısında; liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
+- **Baharat Denizi'nde** (`FILO_ADA_HARITA`, 461 m; Santorini PvE kaldı, oradaki eski ada boş durur). Liman değildir, korumaz. İç limana giren gemiye **"Filo Sayfası"** düğmesi çıkar.
 - **Ele geçirme:** sekiz kule yıkılınca ada açılır. İç limandaki filo yüzdeyi doldurur: tek gemi saniyede %1 (`FETIH_YUZDE_SN`), her ek gemi +%25 hız (`FETIH_UYE_EK`). Birden çok filo varsa gemisi çok olan ilerler, eşitlikte durur; rakibin doldurduğu önce boşalır. Kural `adaFetihAdim`, ekrandaki çubuk `#filo-fetih` (`main.js`). El değişince kuleler Sv.1'e, tersane bir seviye aşağı iner. Kule ve savunma gemisi ganimet bırakmaz.
 - Kuleyi yalnız Başkan ve Yöneticiler geliştirir (Filo Kasasından altın + inci). Kasaya her üye, tersaneye yalnız sahip filonun üyeleri bağış yapar.
 - **İnşaat süresi (kullanıcı isteği):** `KULE_INSA_SN` · yeniden kurma 10 dk, Sv.2 30 dk, Sv.3 2 sa, Sv.4 6 sa. Bedel başta çekilir; kule süre boyunca eski seviyesiyle savaşır; yıkılırsa inşaat da yanar, bedel dönmez. Bitiş anı `kuleler[].bitis` (ms), `adaInsaatBitir` saniyede bir tamamlar; istemci sunucu saatine göre düzeltir (`filo_ada.simdi`).
@@ -37,11 +39,18 @@
   - Ada (son sürüm, "Painting massive volcanic island…"): https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866/edit/ae17aeb9-3a70-46ce-adee-ce8d237d40e9
   - Kule seviyeleri ve enkazları (mor zeminli sayfa, "kule_yeri.jpg", sağdaki geçmişte bütün sürümler): https://flow.google.com/project/17861593-9eeb-4e96-b6d5-d2b8c3b40866/edit/31fc5507-93a5-4efa-8372-0253f3b85ba2
   - Yereldeki 4K asılları: `client/public/atolye_haritalar/map3/kaynak/santorini_11_filo_adasi_4K.jpg`, `docs/filo-kule/kuleler/kaynak-seviyeler-4k.jpg`, `kaynak-yikik-4k.jpg`.
-- **Ada boyu 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
+- **Santorini'deki eski ada 340 m** (evler ana limanla aynı boyda, 380 m kamerada tek ekrana sığar; 560 ve 400 büyük bulundu). Boy değişirse birlikte ölçekle: `haritalar.js` genislik + yarıçap, `adaMaskeleriMap3.js` en/boy, `kule.js` kule genişlikleri + `KULE_VURUS_R`, `filoAda.js` `IC_LIMAN.r`, sonra `santoriniKiyi.py`.
 - Vergi payı `tersane.js`'te birikir, 10 sn'de bir sunucuya yollanır.
+- Vergi oranı değişince **12 saat kilitlenir** (`FILO_ORAN_KILIT_MS`, `filoVergiKilidi`; kayıtta `vergiZaman`). Kararı sunucu verir, aynı orana basmak kilidi başlatmaz.
+
+- **Yeni ada üretimi ve hızlı denetim:** `.claude/skills/filo-adasi/SKILL.md` (istemler, sıra, `dene.mjs`). Kod bugün tek ada tutar; ikinci adadan önce yapılacaklar orada yazılı.
+- **Dört bina, dört seviye:** Kereste Kampı (saatlik kereste), Tersane (savunma gemisi; kereste ister), Dökümhane (günlük gülle payı), Pazar (kesinti tavanı %2-5). Bedel ve süre `BINALAR`; Başkan ve Yöneticiler geliştirir, düzenli çalışan filo yaklaşık 10 günde tamamlar.
+- **Emek:** seyir, gemi batırma, kervan ve günlük görev; kişi başı günde en çok 100. Hiçbir kazanç üye sayısına bölünmez (üye atmayı özendirmesin).
+- **Savunma gemileri (kullanıcı isteği):** gövdeler Baharat'ın NPC ailesinden (Sv.1-4: Sambuk, Gurab, Simurg, Süheyl), hepsi aynı yelkeni taşır (`SAVUNMA_YELKEN`, lacivert Gurab); ek model ve resim yok. Tek tek çıkarlar: ilki hemen, sonrakiler son çıkan ya da batan gemiden 120 / 80 / 45 / 20 sn sonra (`cikis`). Tersane eksilen gemiyi 20 dakikada bir tamamlar.
+- **Pazar kesintisi:** kod hazır, oran sahibin elinde ve 0'dan başlar; 12 saat kilitlidir. Filonun gelir kaynakları ve Ticari Harita kullanıcıyla yeniden konuşulacak.
 
 ## Filo sayfası ve yetkiler (2026-12-30, kullanıcı istekleri)
-- **1 Başkan + 3 Yönetici**, toplam 20 üye. Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
+- **1 Başkan + 3 Yönetici**, toplam 30 üye (2026-12-30; ileride 60 olabilir). Kodda `reis` / `subay`, ekranda her zaman Başkan / Yönetici / Üye.
 - **Komutlar:** Yardım'ı her üye ister, **Toplan'ı yalnız Başkan** verir (`filoIsaretEngeli`; sunucu da denetler).
 - **Üyeler ilk sayfadır:** herkes aynı boyda tek listede; sırayla Başkan, Yöneticiler, üyeler (konum, rütbe madalyonu, seviye, deniz). Çevrimiçi her üyenin satırında "Gruba Davet Et" düğmesi vardır; katkılar Filo Kasası sekmesindedir. Üyeye gurur ve aidiyet hissettirmeli. Büyük Başkan/Yönetici kartları denendi, kullanıcı istemedi.
 - **Düzen:** başlık ve sekmeler sabit, içerik `.fp-govde` içinde tek yönde aşağı akar; kutu içinde kutu kaydırma yok. 1920×1080'de gövde %112 büyür. Filo Kaçakçısı en sağda.
@@ -50,7 +59,7 @@
 - ⚠ Filo Kaçakçısı alımları yalnız istemcide işlenir; "Filo Kasası İkmali" çevrimiçiyken sunucudaki kasadan düşmez. Yeni tezgâhla birlikte sunucuya taşınmalı.
 
 ## Hasar etkisi
-- `filoHasarCarpani(aktifUye) = 1 + 0.01 × min(FILO_BONUS_UYE 10, aktifUye)`; üye sayısı 20 olsa da bonus tavanı +%10 (PvP +%5) kalır → `s.filoHasarC`, salvo `muhCarpan` içinde (bkz. 20). Yalnız sunucuda hesaplanır.
+- `filoHasarCarpani(aktifUye) = 1 + 0.01 × min(FILO_BONUS_UYE 10, aktifUye)`; üye sayısı 30 olsa da bonus tavanı +%10 (PvP +%5) kalır → `s.filoHasarC`, salvo `muhCarpan` içinde (bkz. 20). Yalnız sunucuda hesaplanır.
 
 ## Kalıcı kullanıcı kararları (hafızadan)
 - Ad + 3 harf kısaltma, günlük aktif üye başına +%1 hasar; **Kılıçlı Kalkan** arması seçildi. İlk Filo Kasası fikri (kasa, zincir, Sancak Gemisi avı) reddedilmişti; bugünkü Filo Kasası ortak hazinedir ve kullanıcının isteğidir.

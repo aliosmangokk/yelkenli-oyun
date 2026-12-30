@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filoAdaTemizle } from '../../shared/filoAda.js';
 
-// Filo Adası'nın tek kaydı: bütün Santorini odaları aynı sahibi, kule seviyelerini ve tersaneyi görür
+// Filo Adası'nın tek kaydı: bütün Baharat odaları aynı sahibi, kule seviyelerini ve tersaneyi görür
 const DOSYA = process.env.FILO_ADA_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filoAda.json');
 
 function oku() {

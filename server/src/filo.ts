@@ -3,11 +3,12 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  FILO_MAX_UYE, FILO_MAX_SUBAY,
+  FILO_MAX_UYE,
   filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle,
   filoRenkDogrula,
-  filoSubaylarTemizle, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
+  filoSubaylarTemizle, filoVergiKilidi, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
 } from '../../shared/filo.js';
+import { filoEmekTemizle, filoYoneticiTavan, uyeEmekTemizle } from '../../shared/filoEmek.js';
 import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 
 // Filolar tüm haritaların (odaların) ortak kaydıdır. Oyuncu hesabı olmadığı için üye, tarayıcısındaki gizli
@@ -16,7 +17,7 @@ import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 // shortcut: kopyalar imzasızdır, kalıcı çözüm gerçek bir veritabanıdır.
 const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
 
-export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number; seviye?: number; rutbeSv?: number }
+export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number; seviye?: number; rutbeSv?: number; emek?: any; emekDun?: { gun: string; puan: number }; gulleGun?: string }
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
 export interface Filo {
   id: string;
@@ -32,8 +33,14 @@ export interface Filo {
   surum: number;
   geriYuklendi: boolean;
   vergiOran?: number;
+  vergiZaman?: number; // son değişiklik (ms): 12 saat kilidi
   hazineAltin?: number;
   hazineInci?: number;
+  kereste?: number;
+  emek?: number; // toplam: Filo Seviyesi
+  emekGun?: { gun: string; puan: number };
+  emekDun?: { gun: string; puan: number };
+  aylik?: { ay: string; npc: number; alinan: number };
   uyeler: FiloUye[];
   basvurular?: FiloBasvuru[];
 }
@@ -55,9 +62,11 @@ try {
 function ekle(f: Filo) {
   if (!Array.isArray(f.basvurular)) f.basvurular = [];
   f.vergiOran = filoVergiTemizle(f.vergiOran);
+  f.vergiZaman = Math.min(Date.now(), Math.max(0, Number(f.vergiZaman) || 0));
   f.hazineAltin = Math.max(0, Math.round(Number(f.hazineAltin) || 0));
   f.hazineInci = Math.max(0, Math.round(Number(f.hazineInci) || 0));
-  f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+  Object.assign(f, filoEmekTemizle(f));
+  f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis, filoYoneticiTavan(f));
   f.duyuru = filoDuyuruTemizle(f.duyuru || '');
   f.duyuruYazan = String(f.duyuruYazan || '').slice(0, 20);
   f.duyuruZaman = Math.max(0, Number(f.duyuruZaman) || 0);
@@ -120,7 +129,7 @@ function kopyadanYukle(no: string, k: any) {
     const baska = uyeFilo.get(uno);
     if (!/^[0-9a-f]{16}$/.test(uno) || uyeler.some(x => x.no === uno) || (baska && baska !== k.id)) continue;
     const eski = mevcut?.uyeler.find(x => x.no === uno);
-    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli, bagisAltin: Math.max(0, Math.round(Number(u.bagisAltin) || 0)), bagisInci: Math.max(0, Math.round(Number(u.bagisInci) || 0)), seviye: sv15(u.seviye), rutbeSv: sv15(u.rutbeSv) });
+    uyeler.push({ no: uno, ad: String(u.ad || 'Kaptan').slice(0, 20), gun: eski?.gun || '', onayli: !!eski?.onayli, bagisAltin: Math.max(0, Math.round(Number(u.bagisAltin) || 0)), bagisInci: Math.max(0, Math.round(Number(u.bagisInci) || 0)), seviye: sv15(u.seviye), rutbeSv: sv15(u.rutbeSv), ...uyeEmekTemizle(u) });
   }
   if (!uyeler.some(u => u.no === no)) return;
   for (const u of mevcut?.uyeler || []) uyeFilo.delete(u.no);
@@ -132,15 +141,17 @@ function kopyadanYukle(no: string, k: any) {
     renk: filoRenkDogrula(k.renk),
     kurucu: String(k.kurucu || '').slice(0, 16),
     reis,
-    subaylar: filoSubaylarTemizle(k.subaylar, uyeler, reis),
+    subaylar: filoSubaylarTemizle(k.subaylar, uyeler, reis, filoYoneticiTavan(k)),
     duyuru: filoDuyuruTemizle(k.duyuru || ''),
     duyuruYazan: String(k.duyuruYazan || '').slice(0, 20),
     duyuruZaman: Math.max(0, Number(k.duyuruZaman) || 0),
     surum,
     geriYuklendi: true,
     vergiOran: filoVergiTemizle(k.vergiOran),
+    vergiZaman: k.vergiZaman,
     hazineAltin: Math.max(0, Math.round(Number(k.hazineAltin) || 0)),
     hazineInci: Number(k.hazineInci) || 0,
+    ...filoEmekTemizle(k),
     uyeler
   });
 }
@@ -219,14 +230,14 @@ export function filodanCikar(no: string): Filo | null {
   const f = filoBul(no);
   if (!f) return null;
   f.uyeler = f.uyeler.filter(u => u.no !== no);
-  f.subaylar = filoSubaylarTemizle((f.subaylar || []).filter(s => s !== no), f.uyeler, f.reis);
+  f.subaylar = filoSubaylarTemizle((f.subaylar || []).filter(s => s !== no), f.uyeler, f.reis, filoYoneticiTavan(f));
   uyeFilo.delete(no);
   f.surum++;
   if (!f.uyeler.length) { filolar.delete(f.id); dagilan.add(f.id); }
   else if (f.reis === no) {
     const devirSubay = (f.subaylar || []).find(s => f.uyeler.some(u => u.no === s));
     f.reis = devirSubay || f.uyeler[0].no;
-    f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+    f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis, filoYoneticiTavan(f));
   }
   kaydet();
   return f;
@@ -238,10 +249,10 @@ export function filoSubayDegistir(reisNo: string, hedefNo: string, subayYap: boo
   if (!hedefNo || hedefNo === reisNo) return { hata: 'Geçersiz üye.' };
   const uye = f.uyeler.find(u => u.no === hedefNo);
   if (!uye) return { hata: 'Üye bulunamadı.' };
-  const mevcut = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis);
+  const tavan = filoYoneticiTavan(f), mevcut = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis, tavan);
   if (subayYap) {
     if (mevcut.includes(hedefNo)) return { filo: f, hedefAd: uye.ad };
-    if (mevcut.length >= FILO_MAX_SUBAY) return { hata: `En fazla ${FILO_MAX_SUBAY} Yönetici atanabilir.` };
+    if (mevcut.length >= tavan) return { hata: `En fazla ${tavan} Yönetici atanabilir.` };
     f.subaylar = [...mevcut, hedefNo];
   } else {
     f.subaylar = mevcut.filter(s => s !== hedefNo);
@@ -268,11 +279,15 @@ export function filoRenkDegistir(f: Filo, renk: any) {
   kaydet();
 }
 
-export function filoVergiDegistir(f: Filo, oran: any): number {
-  f.vergiOran = filoVergiTemizle(oran);
+/** Oran değiştiyse true; aynı oran ya da 12 saat kilidi sürüyorsa hiçbir şey yapmaz. */
+export function filoVergiDegistir(f: Filo, oran: any): boolean {
+  const yeni = filoVergiTemizle(oran);
+  if (yeni === f.vergiOran || filoVergiKilidi(f) > 0) return false;
+  f.vergiOran = yeni;
+  f.vergiZaman = Date.now();
   f.surum++;
   kaydet();
-  return f.vergiOran;
+  return true;
 }
 
 /** Hazine ya da bağış dışarıda değişti (Filo Adası): sürümü artırır, kaydeder. */
@@ -286,6 +301,9 @@ export function filoHazineEkle(f: Filo, miktar: number): number {
   kaydet();
   return f.hazineAltin;
 }
+
+/** Hazine dışındaki sayaçlar (emek, gemi sayısı) sık değişir: sürüm artmadan kaydedilir. */
+export const filoKaydet = () => kaydet();
 
 export function filoIdIleBul(filoId: string): Filo | null {
   return filolar.get(String(filoId || '')) || null;

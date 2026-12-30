@@ -42,8 +42,10 @@ const BAHARAT = [
   ['sirt', -390, 360, 305, 3840], ['pazar', 70, 610, 175, 1984], ['fener', 70, -20, 92, 1536],
   ['hurmuz', 250, -520, 190, 2176], ['kemer', 560, -590, 180, 2048], ['siraf', -190, -590, 195, 2176], ['sokotra', -600, -440, 180, 2048],
   ['mangrov', 640, 110, 195, 2176], ['vaha', -690, -20, 170, 1920], ['kum', 560, 640, 170, 1920],
-  ['kayalar', 355, 300, 180, 2048], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -240, -180, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280]
-].map(([ad, x, z, en, px]) => ({ ad, src: `/.claude/skills/cam-denizi/kaynak/baharat/ada_${ad}.webp`, konum: dunya(x, z), en, px }));
+  ['kayalar', 355, 300, 180, 2048], ['kaya_dip', 545, 455, 78, 1280], ['kaya_ikiz', 340, -190, 66, 1280], ['kaya_dip', -330, 735, 84, 1280], ['kaya_ikiz', -700, 690, 80, 1280],
+  // Filo Adası: hep sonda durur. Maske dolu (Sv.4) resimden, renk boş (Sv.1) resimden; bina seviyeleri denetim/filoAdaHazirla.py
+  ['filo', -300, -165, 425, 4352, { dolu: true }]
+].map(([ad, x, z, en, px, ek]) => ({ ad, ek, src: `/.claude/skills/cam-denizi/kaynak/baharat/ada_${ad}.webp`, konum: dunya(x, z), en, px }));
 // Fırtına Kıyısı. Çarpışma karası her adada kaynak/karayip/kara_<ad>.png (denetim/karaMaske.py): su altındaki mercan
 // renkten kara sanılıyor. duz: alçak mercan adası, arkasındaki sığlık kesilmez ve görünürlük de bu maskeden çıkar
 const KARAYIP = [
@@ -539,7 +541,7 @@ for (const [k, d] of ADALAR.entries()) {
         }
       }
     }
-    const a = analiz(img, ek), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
+    const a = analiz(d.ek?.dolu ? await resim(d.src.replace('/ada_', '/dolu_')) : img, ek), [x0, y0, x1, y1] = a.kutu, K = img.naturalWidth / G;
     for (const kose of ELLE_KAYA[ad] || []) cokgenDoldur(a.engel, kose);
     for (const kose of ELLE_SU[ad] || []) cokgenDoldur(a.engel, kose, 0);
     // renk dokusu (görünen dikdörtgen, kaynak çözünürlüğü)

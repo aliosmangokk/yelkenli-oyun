@@ -126,7 +126,7 @@ function dogalFilo(liste) {
 
 export function haritaNpcTanimlari(haritaId = 'map3') {
   const liste = filoTanimlari(haritaId);
-  return haritaId === 'map3' ? [...liste, ...kuleTanimlari('map3')] : dogalFilo(liste);
+  return haritaId === 'map3' ? liste : [...dogalFilo(liste), ...kuleTanimlari(haritaId)];
 }
 
 function filoTanimlari(haritaId) {
@@ -155,7 +155,7 @@ function filoTanimlari(haritaId) {
     const gemi = (...a) => aileGemisi('altin_kervan', ...a);
     const kervanlar = [
       [[-150, 300], [90, 150], [450, -210], [90, 150]],
-      [[-360, 120], [-390, -170], [-380, -530], [-370, -730], [-50, -740], [-370, -730], [-380, -530], [-390, -170]]
+      [[-360, 60], [-200, 40], [-25, 20], [-20, -200], [-120, -370], [-360, -370], [-380, -530], [-370, -730], [-50, -740], [-370, -730], [-380, -530], [-360, -370], [-120, -370], [-20, -200], [-25, 20], [-200, 40]] // Filo Adası'nın doğusundan dolanır
     ].flatMap((rota, j) => {
       const [x, z] = rota[0], ek = { cift: j + 1, rota, seyirHiz: 9, savunmaModu: true, yardim: true, agresifGorus: 160 };
       return [gemi(`baharat_bagla_${j}`, bagla, x, z, 60, { ...ek, ciftOnder: true, hizCarpani: 1.1, yenidenSn: 90 }),

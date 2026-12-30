@@ -1,4 +1,4 @@
-// Filo Adası kuleleri: tek tür, dört seviye, sekiz sabit yer (Santorini · kod map3).
+// Filo Adası kuleleri: tek tür, dört seviye, sekiz sabit yer (Baharat Denizi · kod baharat).
 // Sunucu ve istemci aynı tabloyu okur; seviye görselleri client/public/atolye_haritalar/map3/kule/.
 import { HARITALAR } from './haritalar.js';
 
@@ -12,20 +12,20 @@ export const KULE_ONARIM_ORAN = .01;  // savaş bitince saniyede toplam canın %
 export const KULE_VURUS_R = 10;       // m · gövde yarıçapı
 
 export const KULE_SEVIYELERI = [
-  { seviye: 1, maxHp: 8000, bazHasar: 40, gulle: 1 },
-  { seviye: 2, maxHp: 12000, bazHasar: 68, gulle: 2 },
-  { seviye: 3, maxHp: 17000, bazHasar: 92, gulle: 2 },
-  { seviye: 4, maxHp: 23000, bazHasar: 138, gulle: 3 }
+  { seviye: 1, maxHp: 8000, bazHasar: 40, zirh: 3, gulle: 1 },
+  { seviye: 2, maxHp: 12000, bazHasar: 68, zirh: 5, gulle: 2 },
+  { seviye: 3, maxHp: 17000, bazHasar: 92, zirh: 8, gulle: 2 },
+  { seviye: 4, maxHp: 23000, bazHasar: 138, zirh: 12, gulle: 3 }
 ];
 export const kuleSeviyesi = n => KULE_SEVIYELERI[Math.max(1, Math.min(KULE_MAX_SEVIYE, n || 1)) - 1];
 
 // Ada resmindeki yerler: [soldan, üstten] (resme oranla), kulenin genişliği (m; ada boyutu değişirse aynı oranda ölçeklenir) ve açılış seviyesi
-const KULE_ADASI = { map3: 5 };
+export const KULE_ADASI = { baharat: 15 };
 const KULE_YERLERI = [
-  [.273, .1947, 17.4, 1], [.7715, .1938, 17.4, 1],
-  [.1265, .408, 20.3, 2], [.885, .4071, 20.3, 2],
-  [.144, .6871, 23.2, 3], [.8555, .6764, 22.9, 3],
-  [.3415, .7822, 23.7, 4], [.658, .7822, 23.7, 4]
+  [.3686, .0335, 18.3, 1], [.4976, .039, 16.5, 1],
+  [.7226, .1281, 18.3, 2], [.1486, .3242, 22.2, 2],
+  [.5602, .5093, 22.1, 3], [.8888, .4671, 21.8, 3],
+  [.761, .5507, 22.9, 4], [.6326, .71, 24.1, 4]
 ];
 // Kamera ekseninin deniz düzlemindeki izi (client/src/render/sahne.js · KAMERA_SAG / KAMERA_YUKARI)
 const SX = -.9778024140774095, SZ = .20952908873087345, YX = -.17177950029416045, YZ = -.8016376680394156;
@@ -62,7 +62,7 @@ export function kuleTanimlari(haritaId) {
   return kuleYerleri(haritaId).map(y => {
     const k = kuleSeviyesi(y.seviye);
     return {
-      id: y.id, ad: 'Kule', tip: 'kule', kademe: k.seviye, sv: k.seviye, maxHp: k.maxHp, bazHasar: k.bazHasar, olcek: 1,
+      id: y.id, ad: 'Kule', tip: 'kule', kademe: k.seviye, sv: k.seviye, maxHp: k.maxHp, bazHasar: k.bazHasar, zirh: k.zirh, olcek: 1,
       savunmaModu: true, serbestGez: false, dogusX: y.x, dogusZ: y.z
     };
   });
@@ -83,6 +83,7 @@ export function kuleSeviyeAyarla(s, seviye) {
   s.kademe = s.sv = k.seviye;
   s.maxHp = k.maxHp;
   s.bazHasar = k.bazHasar;
+  s.zirh = k.zirh;
   s.hp = Math.round(k.maxHp * oran);
   return k;
 }

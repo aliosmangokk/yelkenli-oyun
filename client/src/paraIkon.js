@@ -21,6 +21,11 @@ export const RUH_KRISTAL_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden
 </svg>`;
 export const RUH_KRISTAL_HTML = RUH_KRISTAL_SVG;
 
+export const KERESTE_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <g fill="#c58a4e" stroke="#4a2a12" stroke-width="1"><circle cx="12" cy="7.200" r="5"/><circle cx="6.200" cy="16.800" r="5"/><circle cx="17.800" cy="16.800" r="5"/></g>
+  <g stroke="#ffdfae" stroke-width="1.300"><circle cx="12" cy="7.200" r="2.400"/><circle cx="6.200" cy="16.800" r="2.400"/><circle cx="17.800" cy="16.800" r="2.400"/></g>
+</svg>`;
+
 /**
  * Sol üst HUD tarzı kare kutulu Altın, İnci veya Ruh Kristali ikonu.
  * @param {'altin'|'inci'|'ruh'} para
@@ -33,6 +38,7 @@ export function paraIkonHTML(para, boyut = 16) {
   return `<span class="para-ik ${tur}"${stil}>${ic}</span>`;
 }
 
+export const keresteIkonHTML = (boyut = 16) => `<span class="para-ik kereste"${boyut === 16 ? '' : ` style="--pi:${boyut}px"`}>${KERESTE_SVG}</span>`;
 export const altinIkonHTML = (boyut = 16) => paraIkonHTML('altin', boyut);
 export const inciIkonHTML = (boyut = 16) => paraIkonHTML('inci', boyut);
 export const ruhKristalIkonHTML = (boyut = 16) => paraIkonHTML('ruh', boyut);

@@ -161,6 +161,10 @@ Ayrıntı `docs/UNUTULMUSLAR_HARITASI.md`. Bu haritada öğrenilenler:
 - Flow 16:9 verirse `adaHazirla.py` kenarları denizle doldurur; `--sari` saz çatı ve toprak yolun sarısını azaltır; sissiz tek resim de kabul edilir.
 - **Köprü altından geçiş:** köprü `ust` katmanı olarak ayrı pişer ve geminin üstüne çizilir. Uçurumun örttüğü su `gecit` + `gecitYari` ile yalnız çarpışmada açılır; koordinatlar 1024'lük ızgaradadır. Yarı genişliği tıklayıp rota buldurarak dene, elle geçmek yetmez.
 
+## Filo Adası
+
+Filo adası üretimi ayrı skill'dedir: `.claude/skills/filo-adasi/SKILL.md`.
+
 ## Bilinen yük
 
 Ada dokuları yaklaşık 300 MB ekran kartı belleği (yalnız bu haritadayken). Zayıf cihazda sorun olursa doku sıkıştırma veya küçük sürüm düşünülür.

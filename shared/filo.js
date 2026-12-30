@@ -1,6 +1,6 @@
 // Filo kuralları: sunucu ve istemci aynı sayıları, rütbeleri ve işaretleri kullanır.
 export const FILO_BEDEL = 30000; // Altın
-export const FILO_MAX_UYE = 20;
+export const FILO_MAX_UYE = 30;
 export const FILO_BONUS_UYE = 10; // Hasar bonusu en fazla bu kadar aktif üyeyle büyür (denge: tavan +%10 / PvP +%5)
 export const FILO_MAX_SUBAY = 3; // Başkan yokken başvuru onaylayıp davet atabilen Yönetici tavanı
 export const FILO_AD_EN_AZ = 3;
@@ -10,6 +10,7 @@ export const FILO_UYE_HASAR = 0.01; // PvE: O gün denize açılan üye başına
 export const FILO_UYE_PVP_HASAR = 0.005; // PvP: O gün denize açılan üye başına +%0.5 hasar (maks +%5)
 export const FILO_MAX_VERGI = 7; // Filo yönetimi / başkanı üyelerin altın kazancından kademeli %0–%7 vergi belirleyebilir
 export const FILO_VERGI_KADEMELER = [0, 1, 2, 3, 4, 5, 6, 7];
+export const FILO_ORAN_KILIT_MS = 12 * 3600e3; // vergi değişince bu süre bitene kadar yeniden değiştirilemez
 export const FILO_ISARET_COOLDOWN_MS = 8000;
 export const FILO_ISARET_SURE_MS = 18000;
 
@@ -151,6 +152,9 @@ export function filoAdaHakimiyetBilgi(filoId, filoAdalari, simdiMs = Date.now())
 
 export const filoVergiTemizle = v => Math.max(0, Math.min(FILO_MAX_VERGI, Math.round(Number(v) || 0)));
 
+// Verginin yeniden değiştirilebilmesine kalan süre (ms)
+export const filoVergiKilidi = (f, simdi = Date.now()) => Math.min(FILO_ORAN_KILIT_MS, Math.max(0, (Number(f?.vergiZaman) || 0) + FILO_ORAN_KILIT_MS - simdi));
+
 export function filoVergiAyir(altin = 0, vergiOran = 0) {
   const ham = Math.max(0, Math.round(Number(altin) || 0));
   const oran = filoVergiTemizle(vergiOran);
@@ -166,14 +170,14 @@ export const filoRenkDogrula = r => (FILO_RENKLERI.some(([, h]) => h === r) ? r 
 export const filoHasarCarpani = aktifUye => 1 + FILO_UYE_HASAR * Math.max(0, Math.min(FILO_BONUS_UYE, aktifUye || 0));
 export const filoPvpHasarCarpani = aktifUye => 1 + FILO_UYE_PVP_HASAR * Math.max(0, Math.min(FILO_BONUS_UYE, aktifUye || 0));
 
-export function filoSubaylarTemizle(subaylar, uyeler = [], reis = '') {
+export function filoSubaylarTemizle(subaylar, uyeler = [], reis = '', tavan = FILO_MAX_SUBAY) {
   const gecerliSet = new Set((Array.isArray(uyeler) ? uyeler : []).map(u => typeof u === 'string' ? u : u?.no).filter(Boolean));
   const sonuc = [];
   for (const no of (Array.isArray(subaylar) ? subaylar : [])) {
     const id = String(no || '');
     if (!id || id === reis || !gecerliSet.has(id) || sonuc.includes(id)) continue;
     sonuc.push(id);
-    if (sonuc.length >= FILO_MAX_SUBAY) break;
+    if (sonuc.length >= tavan) break;
   }
   return sonuc;
 }
