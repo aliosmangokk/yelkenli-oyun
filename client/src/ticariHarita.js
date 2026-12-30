@@ -3,7 +3,6 @@
 import './ticariHarita.css';
 import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
 import { DENIZ_ADI } from '../../shared/ticaret.js';
-import { filoAdasiVar } from '../../shared/filoAdaYer.js';
 import { kesintiOrani, kesintiPayOrani, kesintiliFiyat } from '../../shared/filoAda.js';
 import { filoArma } from './filoArma.js';
 
@@ -96,10 +95,10 @@ export function ticariHTML({ ada, burada, secili, haritaGiris, gemiIkon }) {
   const sec = YER[secili] ? secili : enUcuz, secYol = yol(sec), giris = haritaGiris(sec);
   const adalar = idler.map((id, i) => {
     const d = durum.get(id), [x, y] = YER[id], [a, b, c, alt, yx = x] = KUTU[id], o = oran(id);
-    // Arma ve mühür yalnız sahibi olan denizde; sahipsiz denizde fiyat zaten normaldir
+    // Arma ve mühür yalnız sahibi olan denizde; sahipsiz deniz yalnız adıyla durur, fiyat orada normaldir
     return `${d.sahip ? `<span class="tc-arma" style="left:${a}%;top:${c}%">${filoArma(d.sahip.kisaltma, d.sahip.renk)}</span><span class="tc-muhur tc-${sinif(o)}" style="left:${b}%;top:${c}%;--d:${(i * 37) % 25 - 12}deg"><i>${oranYaz(o)}</i></span>` : ''}
       <button type="button" class="tc-ada${id === sec ? ' secili' : ''}" data-ticari-sec="${id}" style="left:${x}%;top:${y}%" aria-label="${DENIZ_ADI[id]}, market fiyatı ${oranYaz(o)}"></button>
-      <span class="tc-yazi" style="left:${yx}%;top:${alt + .6}%"><b class="tc-ad">${DENIZ_ADI[id]}</b>${d.sahip || filoAdasiVar(id) ? `<b class="tc-filo" style="color:${d.sahip ? `color-mix(in srgb,${esc(d.sahip.renk)} 40%,#1d0c04)` : '#6b5230'}">${d.sahip ? esc(d.sahip.ad) : 'Sahipsiz'}</b>` : ''}</span>`;
+      <span class="tc-yazi" style="left:${yx}%;top:${alt + .6}%"><b class="tc-ad">${DENIZ_ADI[id]}</b>${d.sahip ? `<b class="tc-filo" style="color:color-mix(in srgb,${esc(d.sahip.renk)} 40%,#1d0c04)">${esc(d.sahip.ad)}</b>` : ''}</span>`;
   }).join('');
   const tarti = id => `<div><span>${DENIZ_ADI[id]}</span><b class="tc-f-${sinif(oran(id))}">${para(kesintiliFiyat(ORNEK, oran(id)))}</b></div>`;
   const dugme = sec === burada ? '' : !giris.acik ? `<button type="button" class="atlas-yelken-btn" disabled>${esc(giris.sebep || 'Bu deniz kapalı')}</button>`
