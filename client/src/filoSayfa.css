@@ -154,6 +154,8 @@
   .fp-sancak { min-height: 0; margin-bottom: 18px; padding: 16px 40px; }
   .fp-sancak .fa { width: 190px; height: 131px; }
   .fp-sancak h3 { font-size: 32px; }
+  .fp-form > aside { display: flex; flex-direction: column; }
+  .fp-bedel { order: -1; } /* Filoyu Kur düğmesi kaydırmadan görünsün */
 }
 @media (max-width: 1100px) { .fp-uye-sayfa, .fp-iki { grid-template-columns: minmax(0, 1fr); } .fp-iki > aside { position: static; } }
 @media (max-width: 900px) {
