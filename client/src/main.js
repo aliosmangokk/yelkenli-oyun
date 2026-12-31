@@ -503,17 +503,21 @@ const firtinaVur = (h, p, o) => {
 };
 const FIRTINA_RENK = '#a9d4ff';
 // Havai Fişek Güllesi: gövdede kızıl patlamalar, salvonun son güllesinde renkli büyük patlama (yalnız çizim; motoru Kor Güllesi'yle ortaktır)
-const havaiFx = havaiGulleKur(korFx.E, { gorunur: (x, z) => aoiEkranGorunur(x, z) });
+const havaiFx = havaiGulleKur(korFx.E, {
+  guvenli: s => !s.limanSavasta && limanda(s.x, s.z),
+  gorunur: (x, z) => aoiEkranGorunur(x, z)
+});
 const havaiVur = (h, p, o) => {
   if (!h?.s || !h.mesh) return false;
   const tur = havaiFx.isabet(h.s, p, o), sv = sesG(p.x, p.z); if (!o.ozel) hasarG.isabet(p, h.mesh);
   if (tur) ses.havai(tur, sv, o.benim); else if (o.ozel) ses.isabet(sv, o.benim); // görünmeyen gülle ses de çıkarmaz
   return true;
 };
-const korGulleleri = m => m === 'kor' || m === 'firtina'; // kendi uçuşu ve isabeti olan gülleler
+const korGulleleri = m => m === 'kor' || m === 'firtina' || m === 'havai'; // kendi uçuşu ve isabeti olan gülleler
 const salvoAnahtari = B => B.sid ? (B.sahip === 'srv' ? B.sid : 'y' + B.sid) : 0;
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
+let avRotaT = 0; const avHedefP = new THREE.Vector3(); // av sırasında geminin dümeni
 
 const oyuncu = yeniGemi({ ...LIMAN.baslangic });
 // Boğulmuş Filo: uzun süre yalnız kalan kaptanı izole Abis Denizi'ne çekip kararmayla doğrudan limanda başlatan baskın (kayıp yok)
@@ -548,6 +552,7 @@ function bogulmusLimanaDon() {
   oyuncu.firtinaYuk = null;
   korFx.sondur(oyuncu);
   firtinaFx.sondur(oyuncu);
+  havaiFx.sondur(oyuncu);
   oyuncu.tamir = 0;
   oyuncu.x = LIMAN.baslangic.x;
   oyuncu.z = LIMAN.baslangic.z;
@@ -1586,6 +1591,9 @@ function sunucuNpcSil(id) {
   if (isaretDusman === d) isaretDusman = null;
   if (bossDusman === d) bossDusman = null;
   fx.kurdeleSil?.(d.s);
+  korFx.sondur(d.s);
+  firtinaFx.sondur(d.s);
+  havaiFx.sondur(d.s);
   gulleHavuz.kaynakTemizle(d);
   d.can.sil?.();
   d.kalkan?.sil?.();
@@ -1642,7 +1650,7 @@ function sunucuNpcUygula(sn, aninda = false) {
   if (aninda || ilkGiris || uzak > 38 || (oncekiHp <= 0 && sn.hp > 0)) {
     d.s.x = sn.x; d.s.z = sn.z; d.s.h = sn.h; d.s.v = sn.v || 0;
   }
-  if (oncekiHp <= 0 && sn.hp > 0) d.can.ciz(1);
+  if (oncekiHp <= 0 && sn.hp > 0) { korFx.sondur(d.s); firtinaFx.sondur(d.s); havaiFx.sondur(d.s); d.can.ciz(1); }
   if (d.ruhEfekt && oncekiHp > 0 && sn.hp <= 0) {
     d.ruhEfekt.ruhBatisBaslat(d.ruhKayit, d.ruhKontur);
   }
@@ -2017,7 +2025,7 @@ const agOlaylar = {
 
     const uzak = Math.hypot(o.x - oyuncu.x, o.z - oyuncu.z);
     if (uzak > 26 || (oncekiHp <= 0 && o.hp > 0)) {
-      if (oncekiHp <= 0 && o.hp > 0) { korFx.sondur(oyuncu); firtinaFx.sondur(oyuncu); }
+      if (oncekiHp <= 0 && o.hp > 0) { korFx.sondur(oyuncu); firtinaFx.sondur(oyuncu); havaiFx.sondur(oyuncu); }
       oyuncu.x = o.x; oyuncu.z = o.z; oyuncu.h = o.h; oyuncu.v = o.v || 0;
       hedef = null;
     } else if (ilkSenk && hedef) {
@@ -2168,6 +2176,7 @@ const agOlaylar = {
     fx.kurdeleGizle(d.s);
     korFx.sondur(d.s);
     firtinaFx.sondur(d.s);
+    havaiFx.sondur(d.s);
     if (isaretDusman === d) isaretDusman = null;
   },
   sandikEklendi(sd) {
@@ -2335,10 +2344,13 @@ const agOlaylar = {
         }
         if (!ucus && !havai) ses.isabet(sv, !!(benVurdum || benYedim)); // Havai Fişek kendi sesini çalar
       }
-    } else if (benVurdum && !m.kalkan && !m.yanma && m.firtina !== undefined) {
-      // Ekran kenarındaki hedef yeniden kadraja girerse Fırtına yük halkası doğru kademede hazır olsun (ekran dışı patlama çizilmez)
-      const hedefVarlik = m.hedefTip === 'npc' ? dusmanById.get(m.hedefId) : uzakOyuncular.get(m.hedefId);
-      if (hedefVarlik?.s && hedefVarlik.mesh) firtinaFx.isabet(hedefVarlik.s, hedefVarlik.mesh, p, { no: m.sid, kac: m.firtina, atan: m.saldiranId, benim: true, patla: false });
+    } else if (benVurdum && !m.kalkan && !m.yanma) {
+      if (m.firtina !== undefined) {
+        // Ekran kenarındaki hedef yeniden kadraja girerse Fırtına yük halkası doğru kademede hazır olsun (ekran dışı patlama çizilmez)
+        const hedefVarlik = m.hedefTip === 'npc' ? dusmanById.get(m.hedefId) : uzakOyuncular.get(m.hedefId);
+        if (hedefVarlik?.s && hedefVarlik.mesh) firtinaFx.isabet(hedefVarlik.s, hedefVarlik.mesh, p, { no: m.sid, kac: m.firtina, atan: m.saldiranId, benim: true, patla: false });
+      }
+      if (m.muhimmat === 'havai' && m.sid) havaiFx.say(m.sid); // ekran dışına düşen ilk gülleler son güllenin patlama sırasını kaydırmasın
     }
 
     const hRenk = m.mayin ? '#ff7840' : m.yanma ? '#ff8a38' : m.muhimmat === 'alev' ? '#ff9c4a' : '#f7ebd0';
@@ -2997,7 +3009,7 @@ const agOlaylar = {
       u.sonSunucuH = o.h;
       u.tx = o.x; u.tz = o.z; u.th = o.h; u.tv = o.v || 0;
       if (yeniGiris || Math.hypot(o.x - u.s.x, o.z - u.s.z) > 45 || (oncekiHp <= 0 && o.hp > 0)) {
-        if (oncekiHp <= 0 && o.hp > 0) { korFx.sondur(u.s); firtinaFx.sondur(u.s); }
+        if (oncekiHp <= 0 && o.hp > 0) { korFx.sondur(u.s); firtinaFx.sondur(u.s); havaiFx.sondur(u.s); }
         u.s.x = o.x; u.s.z = o.z; u.s.h = o.h; u.s.v = o.v || 0;
       }
       u.s.hp = o.hp ?? u.s.hp;
@@ -3021,6 +3033,7 @@ const agOlaylar = {
     fx.kurdeleGizle(u.s);
     korFx.sondur(u.s);
     firtinaFx.sondur(u.s);
+    havaiFx.sondur(u.s);
     if (isaretDusman === u) isaretDusman = null;
     grupPanelCiz();
     agDurumPlanla();
@@ -3032,6 +3045,7 @@ const agOlaylar = {
       fx.kurdeleSil?.(u.s);
       korFx.sondur(u.s);
       firtinaFx.sondur(u.s);
+      havaiFx.sondur(u.s);
       gulleHavuz.kaynakTemizle(u);
       u.can.sil?.();
       u.kalkan?.sil?.();
@@ -7042,8 +7056,8 @@ function adim(dt, limanSakin = false) {
     }
     if (oyuncuOlumAdim(oyuncu, dt)) {
       Object.assign(oyuncu, LIMAN.baslangic); hedef = null; limanaGirdi = true; oyuncuG.can.ciz(1);
-      korFx.sondur(oyuncu); firtinaFx.sondur(oyuncu);
-      dusmanlar.forEach(d => { if (d.s.tip !== 'boss' && !d.refakat && !d.kule) { korFx.sondur(d.s); firtinaFx.sondur(d.s); dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });
+      korFx.sondur(oyuncu); firtinaFx.sondur(oyuncu); havaiFx.sondur(oyuncu);
+      dusmanlar.forEach(d => { if (d.s.tip !== 'boss' && !d.refakat && !d.kule) { korFx.sondur(d.s); firtinaFx.sondur(d.s); havaiFx.sondur(d.s); dusmanYerlestir(d.s, oyuncu, false); d.can.ciz(1); } });
     }
     if (girdi.durum.sagBasili && oyuncu.hp > 0 && !bogulmus.kilitli && !gecisPerdesi.aktif) hedef = fare.clone();
     if (hedef && !girdi.durum.sagBasili && Math.hypot(hedef.x - oyuncu.x, hedef.z - oyuncu.z) < 7) hedef = null;
@@ -7796,7 +7810,7 @@ function adim(dt, limanSakin = false) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); firtinaFx.guncelle(dt); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); patlamaSu?.guncelle(patlamaSuT += dt * v41K); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); firtinaFx.guncelle(dt); havaiFx.guncelle(); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); patlamaSu?.guncelle(patlamaSuT += dt * v41K); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.

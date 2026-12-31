@@ -16,18 +16,19 @@ const havaiUrl = [new URL('./assets/ses/havai_vurus_1.ogg', import.meta.url), ne
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
   let hazineHam = null, kaleCaniHam = null, satinalHam = null, demirciHam = null, hazineBuf = null, kaleCaniBuf = null, satinalBuf = null, demirciBuf = null;
-  hazirlikIzle('ses', fetch(hazineSandikUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; }).catch(() => {}); }).catch(() => {});
-  hazirlikIzle('ses', fetch(kaleCaniUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {}); }).catch(() => {});
-  hazirlikIzle('ses', fetch(satinalSikkeUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(hazineSandikUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { hazineHam = b; if (ctx && b && !hazineBuf) ctx.decodeAudioData(b.slice(0)).then(d => { hazineBuf = d; hazineHam = null; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(kaleCaniUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { kaleCaniHam = b; if (ctx && b && !kaleCaniBuf) ctx.decodeAudioData(b.slice(0)).then(d => { kaleCaniBuf = d; kaleCaniHam = null; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(satinalSikkeUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { satinalHam = b; if (ctx && b && !satinalBuf) ctx.decodeAudioData(b.slice(0)).then(d => { satinalBuf = d; satinalHam = null; }).catch(() => {}); }).catch(() => {});
   let gorevHam = null, gorevBuf = null;
-  hazirlikIzle('ses', fetch(gorevTamamUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { gorevHam = b; if (ctx && b && !gorevBuf) ctx.decodeAudioData(b.slice(0)).then(d => { gorevBuf = d; }).catch(() => {}); }).catch(() => {});
-  hazirlikIzle('ses', fetch(demirciYukseltUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(gorevTamamUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { gorevHam = b; if (ctx && b && !gorevBuf) ctx.decodeAudioData(b.slice(0)).then(d => { gorevBuf = d; gorevHam = null; }).catch(() => {}); }).catch(() => {});
+  hazirlikIzle('ses', fetch(demirciYukseltUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; demirciHam = null; }).catch(() => {}); }).catch(() => {});
   let sarapnelHam = null, sarapnelBuf = null; // [uçuş, saplanma]
-  const sarapnelCoz = () => Promise.all(sarapnelHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { sarapnelBuf = d; }).catch(() => {});
+  const sarapnelCoz = () => Promise.all(sarapnelHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { sarapnelBuf = d; sarapnelHam = null; }).catch(() => {});
   Promise.all([sarapnelUcusUrl, sarapnelSaplanmaUrl].map(u => hazirlikIzle('ses', fetch(u)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()))).then(b => { sarapnelHam = b; if (ctx && !sarapnelBuf) sarapnelCoz(); }).catch(() => {});
   let havaiHam = null, havaiBuf = null;
-  const havaiCoz = () => Promise.all(havaiHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { havaiBuf = d; }).catch(() => {});
+  const havaiCoz = () => Promise.all(havaiHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { havaiBuf = d; havaiHam = null; }).catch(() => {});
   Promise.all(havaiUrl.map(u => hazirlikIzle('ses', fetch(u)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()))).then(b => { havaiHam = b; if (ctx && !havaiBuf) havaiCoz(); }).catch(() => {});
+  const HAVA_AD = ['', 'havai1', 'havai2', 'havai3'], HAVA_SURE = [0, .4, 1.3, 1.9], HAVA_KAZANC = [0, .62, 1.05, 1.3];
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -124,13 +125,13 @@ export function sesKur() {
       doygun[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
       sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
     }
-    if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; }).catch(() => {});
-    if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
-    if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
-    if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
+    if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; hazineHam = null; }).catch(() => {});
+    if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; kaleCaniHam = null; }).catch(() => {});
+    if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; satinalHam = null; }).catch(() => {});
+    if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; demirciHam = null; }).catch(() => {});
     if (sarapnelHam && !sarapnelBuf) sarapnelCoz();
     if (havaiHam && !havaiBuf) havaiCoz();
-    if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; }).catch(() => {});
+    if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; gorevHam = null; }).catch(() => {});
     durumSenkron();
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
@@ -314,10 +315,10 @@ export function sesKur() {
     // Kayıtların içindeki dört patlama, görüntüdeki sarı, yeşil, mavi ve kızıl patlamayla aynı andadır (render/yeniGulleEfekt.js havaiFinal); hız bu yüzden az oynar
     havai(tur, s = 1, oncelik = false) {
       if (!havaiBuf) { this.isabet(s, oncelik); return; }
-      if (s < .04 || !hazir('havai' + tur, tur > 1 ? .25 : .045) || !sesYuvaAl([0, .4, 1.3, 1.9][tur], s, oncelik)) return;
+      if (s < .04 || !hazir(HAVA_AD[tur] || 'havai', tur > 1 ? .25 : .045) || !sesYuvaAl(HAVA_SURE[tur], s, oncelik)) return;
       const k = ctx.createBufferSource(), g = ctx.createGain();
       k.buffer = havaiBuf[tur > 1 ? tur + 1 : Math.random() * 3 | 0]; k.playbackRate.value = tur > 1 ? r(.98, 1.03) : r(.92, 1.08);
-      g.gain.value = [0, .62, 1.05, 1.3][tur]; k.connect(g); g.connect(zincir(s, { yankiPay: tur > 1 ? .22 : .14 })); k.start();
+      g.gain.value = HAVA_KAZANC[tur]; k.connect(g); g.connect(zincir(s, { yankiPay: tur > 1 ? .22 : .14 })); k.start();
     },
     // Kritik: keskin zırh-yaran çelik/altın vuruş çınlaması + dev basınç şoku + cephanelik gök gürültüsü + yağan enkaz!
     kritik() {
