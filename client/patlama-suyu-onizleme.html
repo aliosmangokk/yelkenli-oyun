@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi Patlaması · Kayıtlı Su Önizlemesi</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0f12; color: #ece2cc; font: 14px -apple-system, "Segoe UI", sans-serif; }
+  #sahne { position: absolute; inset: 0; }
+  #ust { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; padding: 26px 14px 16px; background: linear-gradient(#0c0f1200, #0c0f12cc); pointer-events: none; }
+  .grup { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; }
+  button { font: inherit; color: inherit; background: #14191dd9; border: 1px solid #4e4a3c; border-radius: 4px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #b8954e; }
+  button.secili { background: #4b3b1c; border-color: #d2ab5c; color: #fff1cc; }
+  button.ana { background: #6a2a10; border-color: #ffb060; color: #ffe9cc; font-weight: 700; }
+  button:focus-visible { outline: 2px solid #f0d9a0; outline-offset: 2px; }
+  input { accent-color: #d2ab5c; width: 110px; }
+  .et { position: absolute; z-index: 1; transform: translate(-50%, 0); padding: 4px 12px; border-radius: 4px; background: #0c0f12b0; color: #f2dfb0; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  #fps { position: absolute; z-index: 2; right: 14px; top: 12px; padding: 5px 10px; border-radius: 4px; background: #0c0f12b0; color: #cfc4a8; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="sahne"></div>
+<div id="fps"></div>
+<div id="ust">
+  <div class="grup"><button id="patlat" class="ana">Patlat</button><button id="oto" class="secili">Otomatik tekrar</button></div>
+  <div class="grup" id="tur"></div>
+  <div class="grup" id="taraf"></div>
+  <div class="grup" id="kamera"></div>
+  <div class="grup" id="gemi"></div>
+  <label class="grup">Hız <input id="zaman" type="range" min="0.1" max="1" step="0.05" value="1"></label>
+</div>
+<script type="module" src="./src/patlamaSuyuOnizleme.js"></script>
+</body>
+</html>

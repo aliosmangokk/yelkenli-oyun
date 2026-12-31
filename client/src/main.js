@@ -389,8 +389,19 @@ v41.isikHazirla(!!grafikAyarAl().kritikV41);
 grafikProfilDinle((_p, cfg) => v41.isikHazirla(!!cfg.kritikV41));
 // Normal batış: düz halkalar yerine su sıçraması (kritik batıştaki) + kırık köpük dalgası. Bütün batışlar buradan geçer.
 const batisSu = batisSuKur(S), BATIS_SU_SEC = { deniz: true };
+// Kayıtlı patlama suyu (render/kayitliSu.js): yüklenene kadar ya da yüklenemezse batisSu ve parçacıklı su oynar
+let patlamaSu = null, patlamaSuT = 0;
+const SU_DENIZ = { cam: { koyu: [6, 50, 62], acik: [10, 61, 74] }, ruh: { koyu: [9, 11, 34], acik: [21, 23, 62] }, baharat: BAHARAT_HAVA.deniz, karayip: KARAYIP_HAVA.deniz, endulus: ENDULUS_HAVA.deniz, avustralya: AVUSTRALYA_HAVA.deniz, misir: MISIR_HAVA.deniz, japonya: JAPONYA_HAVA.deniz, afrika: AFRIKA_HAVA.deniz, sibirya: SIBIRYA_HAVA.deniz, kanada: KANADA_HAVA.deniz, muson: MUSON_HAVA.deniz, cin: CIN_HAVA.deniz, map2: KUZEY_HAVA.deniz, map1: AMAZON_HAVA.deniz };
+function patlamaSuAc(mesh, parcali = false) {
+  const p = mesh.position; if (Math.hypot(p.x - oyuncu.x, p.z - oyuncu.z) > (gorus.tam || 340) + 80) return; // sisin ardında çizilmez
+  const d = SU_DENIZ[aktifHaritaId] || SANTORINI_TONLAR[santoriniTon] || SANTORINI_TONLAR[1];
+  patlamaSu.renk(d.koyu, d.acik); patlamaSu.ac(p.x, p.z, mesh.rotation.y, Math.min(1.7, Math.max(.8, mesh.userData?.boyC || 1)), { ort: !parcali });
+}
+const KRITIK_SU = { ac: mesh => patlamaSuAc(mesh, true), parca: (x, z, guc) => patlamaSu.parca(x, z, guc) }; // parçalanan gemide enkaz köpüğün üstünde yüzer, her parça düştüğü yerde su kaldırır
+import('./render/kayitliSu.js').then(m => m.kayitliSuKur(S)).then(async su => { await su.hazirla(R, C); patlamaSu = su; programlariBitir(true); }).catch(e => console.warn('patlama suyu yüklenemedi:', e));
 { const _bat = fx.gemiPatlamasi; fx.gemiPatlamasi = (mesh, t, olcek = 1) => {
   const m = olcek || 1; _bat(mesh, t, m, true);
+  if (patlamaSu) { patlamaSuAc(mesh); return; }
   v41.final(mesh, m, { g: 0, gC: 0, benimVurus: false, sec: BATIS_SU_SEC }); // ses yok: batma sesi zaten çalıyor
   batisSu.ac(mesh.position.x, mesh.position.z, m, .85);
 }; }
@@ -4083,7 +4094,7 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   const hCfg = haritaBul(aktifHaritaId);
   dunya.haritaDegistir(aktifHaritaId);
   haritaAileleriIsit(aktifHaritaId);
-  fx.biyoModuAyarla(aktifHaritaId === 'ruh');
+  fx.biyoModuAyarla(aktifHaritaId === 'ruh'); patlamaSu?.sil();
   if (aktifHaritaId === 'ruh') ruhSinemaOynat();
   miniharita.haritaYenile(aktifHaritaId);
   tipiAktif = (aktifHaritaId === 'map2' && testOlayParam === 'tipi');
@@ -6362,7 +6373,7 @@ function npcKritikBatmaOynat(d, patOlcek, benimVurus, vurucu = null) {
     onFinal() {
       ses.ambarPatlama(g, bossMu || buyukMu);
       ses.batma(g * .68);
-      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, gC, benimVurus, vurucu, parcaHazir: (pg, pv) => hasarG.parcaBagla(d.mesh, pg, pv) });
+      if (v41Acik && d.s.hp <= 0) d.parcalandi = !!v41.final(d.mesh, patOlcek, { g, gC, benimVurus, vurucu, su: patlamaSu && KRITIK_SU, parcaHazir: (pg, pv) => hasarG.parcaBagla(d.mesh, pg, pv) });
       if (benimVurus) {
         kritikFlasTetikle(true);
         sarsit(bossMu ? 1.72 : buyukMu ? 1.4 : 1.2, bossMu ? .62 : .46);
@@ -7725,7 +7736,7 @@ function adim(dt, limanSakin = false) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); firtinaFx.guncelle(dt); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); firtinaFx.guncelle(dt); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); patlamaSu?.guncelle(patlamaSuT += dt * v41K); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.

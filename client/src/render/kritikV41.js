@@ -206,20 +206,22 @@ export function kritikV41Kur({ S, C, fx, ses }) {
     },
     // İnfilak anı. g: konumsal ses kazancı. benimVurus: sinematik an yalnız vuran oyuncunun ekranında.
     // Parçalanma yapılırsa kontrolcüyü döndürür (mesh gizlenir; çağıran gemiPoz'un onu yeniden göstermesini engellemeli).
-    final(mesh, m = 1, { g = 1, gC = g, benimVurus = true, sec = HEPSI, tur = null, vurucu = null, parcaHazir = null } = {}) {
+    final(mesh, m = 1, { g = 1, gC = g, benimVurus = true, sec = HEPSI, tur = null, vurucu = null, parcaHazir = null, su = null } = {}) { // su: kayıtlı patlama suyu { ac(mesh), parca(x, z, guc) }; yoksa parçacıklı su
       if (!BATIS_TURLERI[tur]) { const l = TUR_ADLARI.filter(t => t !== sonTur); tur = l[(R() * l.length) | 0]; }
       sonTur = tur;
       const p = mesh.position, y0 = dalga(p.x, p.z, T) + 2.5;
       if (sec.sinematik && benimVurus) { sin = BATIS_TURLERI[tur]; finalGercek = gercekT; zoomT = 0; }
       if (sec.isik) { isikYak(p.x, y0 + 5, p.z, 5.2 * Math.min(1.25, m), 1.7, true); isik.kor = sec.leke ? 3.6 : 0; }
       const x = p.x, z = p.z;
-      if (sec.deniz) sonra(.06, () => denizSicramasi(x, y0, z, m, g));
+      if (sec.deniz && su) { su.ac(mesh); sonra(.06, () => ses.sicrama(.9 * g, true)); sonra(1.01, () => ses.sicrama(.4 * g, true)); }
+      else if (sec.deniz) sonra(.06, () => denizSicramasi(x, y0, z, m, g));
       if (sec.kor) sonra(.4, () => korYagmuru(x, y0, z, m));
       if (sec.leke) sonra(.9, () => barutLekesi(x, z, m, gC));
       if (sec.parcala && mesh.visible) {
         const pc = gemiParcala(S, mesh, m, {
           // Her parça ıska güllenin su sıçramasıyla düşer (aynı fx.sicrama); ağır gövde parçası ayrıca su perdesi açar
           suyaDustu: (wp, mm, govde) => {
+            if (su) { su.parca(wp.x, wp.z, mm); ses.sicrama((govde ? .6 : .45) * g, true); return; }
             fx.sicrama({ x: wp.x, y: dalga(wp.x, wp.z, T), z: wp.z });
             if (govde) kucukSicrama(wp.x, wp.z, mm, g); else ses.sicrama(.45 * g, true);
           },
