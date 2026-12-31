@@ -285,15 +285,23 @@ export function demirciHarBilgi(kaynakSv = 1) {
 export const GULLE_HASAR_CARPANI = {
   demir: 1.00,
   kar: 1.08,
-  kor: 1.08
+  kor: 1.08,
+  firtina: 1.08
 };
 
 // Kor Güllesi isabetinden sonra geminin yanma süresi (sn). Yanma ek can götürmez; sürdükçe gemi tamir edilemez.
 export const KOR_YANMA_SN = 5;
 
+// Fırtına Çağıran: bir geminin üstünde ilk 3 salvonun verdiği hasarın %10'u birikir, 4. salvoda toplamı ek hasar olarak patlar ve sayaç başa döner.
+// Gemi FIRTINA_BAG_SN boyunca hiç hasar almazsa bağ kopar, yük silinir (shared/sim.js firtinaYukle)
+export const FIRTINA_YUK_SALVO = 3;
+export const FIRTINA_PAY = 0.10;
+export const FIRTINA_BAG_SN = 8;
+
 // Oyuncunun atabildiği gülleler; bilinmeyen her değer demire düşer
+const OYUNCU_GULLELERI = new Set(['kar', 'kor', 'firtina']);
 export function gecerliGulle(muhimmat) {
-  return muhimmat === 'kar' || muhimmat === 'kor' ? muhimmat : 'demir';
+  return OYUNCU_GULLELERI.has(muhimmat) ? muhimmat : 'demir';
 }
 
 export function gulleCarpaniAl(muhimmat = 'demir') {

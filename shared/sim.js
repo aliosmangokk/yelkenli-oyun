@@ -1,5 +1,5 @@
 import { HARITALAR } from './haritalar.js';
-import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK, TUM_V2_KADEMELER, KOR_YANMA_SN, gecerliGulle, gulleCarpaniAl } from './atisMekanik.js';
+import { v2SpaceAktifMi, v2GorselGulleSayisi, MAX_TOP_MENZIL, MAX_KRITIK_SANS, MAX_ZIRH_DELME, MIN_TOP_DOLUM_SN, OPTIMUM_MENZIL_FARK, TUM_V2_KADEMELER, KOR_YANMA_SN, FIRTINA_YUK_SALVO, FIRTINA_PAY, FIRTINA_BAG_SN, gecerliGulle, gulleCarpaniAl } from './atisMekanik.js';
 import { bogulmusHareketCarpani } from './bogulmus.js';
 import { kaptanAdim, kaptanDumen, bordadaMi } from './npcAkil.js';
 import { kuleSeviyesi, KULE_ATIS_SN, KULE_MENZIL, KULE_ONARIM_ORAN, KULE_VURUS_R } from './kule.js';
@@ -1343,6 +1343,36 @@ export function vurusKutusuTest(s, px, pz) {
   return Math.abs(dx * c - dz * sn) < 9 * olcek && Math.abs(dx * sn + dz * c) < 3.8 * olcek;
 }
 
+// Fırtına Çağıran bağı: her hasar süreyi baştan başlatır; gemi FIRTINA_BAG_SN boyunca hiç hasar almadıysa biriken yük silinir
+function firtinaBagi(s) {
+  if (!s.firtinaYuk) return;
+  const simdi = Date.now();
+  if (simdi - s.firtinaMs > FIRTINA_BAG_SN * 1000) s.firtinaYuk = null;
+  s.firtinaMs = simdi;
+}
+
+// Fırtına Çağıran yükü: isabet() 1 döndürünce çağrılır (kalkana çarpan gülle ve şarapnel yük biriktirmez). hasar: güllenin gemiye gerçekten verdiği hasar.
+// Her kaptanın yükü kendinedir, bir salvonun bütün gülleleri tek salvo sayılır (sid). Döner: { kac: 1-3 yükleyen salvo · 4 patlatan gülle · 0 patlatan salvonun kalanı, ek: patlama hasarı }
+export function firtinaYukle(s, atanId, sid, hasar) {
+  if (s.hp <= 0) return { kac: 0, ek: 0 };
+  if (!s.firtinaYuk) { s.firtinaYuk = new Map(); s.firtinaMs = Date.now(); }
+  let y = s.firtinaYuk.get(atanId);
+  if (!y) s.firtinaYuk.set(atanId, y = { salvolar: [], toplam: 0, biten: [] });
+  let kac = y.salvolar.indexOf(sid) + 1;
+  if (!kac) {
+    if (y.biten.includes(sid)) return { kac: 0, ek: 0 }; // patlayan dörtlünün geç düşen güllesi yeni yük açmaz
+    if (y.salvolar.length >= FIRTINA_YUK_SALVO) {
+      const ek = Math.max(1, Math.round(y.toplam * FIRTINA_PAY));
+      s.firtinaYuk.set(atanId, { salvolar: [], toplam: 0, biten: [...y.salvolar, sid] });
+      hasarVer(s, ek);
+      return { kac: FIRTINA_YUK_SALVO + 1, ek };
+    }
+    kac = y.salvolar.push(sid);
+  }
+  y.toplam += hasar;
+  return { kac, ek: 0 };
+}
+
 // Gemiye / canavara isabet: 0 = ıska, 1 = hasar, 2 = kalkan sönümledi (%65 veya Kusursuz Siper %85!).
 // yavaslat = false: NPC'nin kar güllesi oyuncuya buz hasarı verir ama hızını kesmez; şarapnel sıçraması da yavaşlatmaz/yakmaz.
 export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelme = 0, yavaslat = true, kaynakId = null, moralSavunmaCeza = 0) {
@@ -1350,6 +1380,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
   {
     s.sonHasarSure = 0;
     s.tamir = 0; s.tamirTik = 0;
+    firtinaBagi(s);
     const simdiMs = Date.now();
     if (kaynakId) saldiranKaydet(s, kaynakId, simdiMs);
     else if (s.yalnizKurtAktif && (s.yalnizKurtBitisMs || 0) < simdiMs) s.yalnizKurtAktif = false;
@@ -1376,7 +1407,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
       }
       const kalkanDmg = Math.max(1, Math.round(dmg * (1 - azalt) * (1 - efZirh) * guvEngelC * sonSancakC * yalnizKurtC));
       s.hp = Math.max(0, s.hp - kalkanDmg);
-      if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; }
+      if (s.hp === 0) { s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; s.firtinaYuk = null; }
       return 2;
     }
 
@@ -1389,7 +1420,7 @@ export function isabet(s, px, pz, dmg = AYAR.hasar, muhimmat = 'demir', zirhDelm
       else if (muhimmat === 'kor' && s.tip !== 'kule') s.yanmaSure = KOR_YANMA_SN; // yeni isabet ateşi tazeler, üst üste binmez
     }
     if (s.hp === 0) {
-      s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0;
+      s.dead = 0; s.sh = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; s.firtinaYuk = null;
     } else {
       if (s.sk?.canCalmaDusukCan > 0 && (s.kanliGuverteCd || 0) <= 0 && s.hp <= (s.maxHp || 750) * 0.40) {
         s.kanliGuverteSure = 8.0;
@@ -2029,9 +2060,9 @@ export function oyuncuOlumAdim(p, dt) {
 // Doğrudan ek hasar (kritik atış / zıpkın / barut fıçısı). Gemi batarsa true döner.
 export function hasarVer(s, miktar) {
   if (s.hp <= 0 || s.baskinda) return false;
-  if (miktar > 0) { s.tamir = 0; s.tamirTik = 0; }
+  if (miktar > 0) { s.tamir = 0; s.tamirTik = 0; firtinaBagi(s); }
   s.hp = Math.max(0, s.hp - miktar);
-  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.tamir = 0; s.tamirTik = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; return true; }
+  if (s.hp === 0) { s.dead = 0; s.sh = 0; s.tamir = 0; s.tamirTik = 0; s.yanmaSure = 0; s.yanmaTik = 0; s.sonYanma = 0; s.yavasSure = 0; s.firtinaYuk = null; return true; }
   return false;
 }
 

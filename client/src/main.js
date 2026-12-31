@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {
   AYAR, LIMAN, ADALAR, HARITA_YARI, limanda, limanYakinMi, limanOndenMi, dalga, yeniGemi, canHizCarpani, seviyeGerek, rutbeAdi, OYUN_MAX_SEVIYE,
   oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, limanTamirAdim, limanKilitSn, hizAc, ficiBirak,
-  salvo, bordaAtis, kademeSalvoAtis, yankiSalvoUret, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, vurusKutusuTest, dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim,
+  salvo, bordaAtis, kademeSalvoAtis, yankiSalvoUret, gemiMaxTopMenzili, optimumMenzildeMi, bordaYonu, gulleAdim, isabet, firtinaYukle, vurusKutusuTest, dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim,
   oyuncuOlumAdim, yayYuksekligi, hasarVer, hasarSapma, simHaritaSec, aktifHaritaAl, karada, gorusAcik, govdeItmeYonu
 } from '../../shared/sim.js';
 import { BAHARAT_ADALAR } from '../../shared/baharatYerlesim.js';
@@ -21,6 +21,8 @@ import { KUZEY_ADALAR } from '../../shared/kuzeyYerlesim.js';
 import { AMAZON_ADALAR } from '../../shared/amazonYerlesim.js';
 import { MAX_TOP_MENZIL, SARAPNEL_YARICAP, TUM_V2_KADEMELER, KOR_YANMA_SN, gecerliGulle } from '../../shared/atisMekanik.js';
 import { korGulleKur } from './render/korGulle.js';
+import { firtinaGulleKur } from './render/firtinaGulle.js';
+import { elektrikKalibi } from './render/elektrikKalibi.js';
 import { HARITALAR, haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
 import { HARITA_DUZENI, haritaKomsulari, kenarCikisNoktasi, kenarGiris, kenarYakin, ICERI_YOL } from '../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
@@ -75,6 +77,7 @@ import { girdiKur } from './girdi.js';
 import { sesKur } from './ses.js';
 import karGulleImg from './assets/hud/kar.webp';
 import korGulleImg from './assets/hud/kor.webp';
+import firtinaGulleImg from './assets/hud/firtina.webp';
 import { barutImg, barutSeffafImg, envanterKur, ganimetEsyaUret, GUVERTE_SAYISI, guverteBonusHesapla, GEMI_MODELLERI, OZEL_YELKEN_PAKETLERI, FLOAT_KADEMELER, canliOzellestirmeUygula, elitSinifGemiMi, govdeBoyanabilirMi, v2SpaceAktifMi, TOP_SEVIYELER } from './envanter.js';
 import { miniharitaKur } from './miniharita.js';
 import { profilKur, tersaneKur } from './tersane.js';
@@ -445,6 +448,25 @@ const korVur = (h, p, o) => {
   korFx.isabet(h.s, h.mesh, p, o); hasarG.isabet(p);
   return true;
 };
+// Fırtına Çağıran: elektrikli gülleler, gemide biriken yük, dördüncü salvodaki şimşekler (yalnız çizim; motoru Kor Güllesi'yle ortaktır)
+const firtinaFx = firtinaGulleKur(korFx.E, {
+  guvenli: s => !s.limanSavasta && limanda(s.x, s.z),
+  gorunur: (x, z) => aoiEkranGorunur(x, z),
+  meshBul: s => {
+    if (s === oyuncu) return ana.grup;
+    for (const d of dusmanlar) if (d.s === s) return d.mesh;
+    for (const u of uzakOyuncular.values()) if (u.s === s) return u.mesh;
+    return null;
+  }
+});
+const firtinaVur = (h, p, o) => {
+  if (!h?.s || !h.mesh) return false;
+  firtinaFx.isabet(h.s, h.mesh, p, { ...o, izle: q => hasarG.isabet(q) }); hasarG.isabet(p);
+  return true;
+};
+const FIRTINA_RENK = '#a9d4ff';
+const korGulleleri = m => m === 'kor' || m === 'firtina'; // kendi uçuşu ve isabeti olan gülleler
+const salvoAnahtari = B => B.sid ? (B.sahip === 'srv' ? B.sid : 'y' + B.sid) : 0;
 const zipkinFx = zipkinEfektKur(S);
 const isaret = isaretlerKur(S);
 
@@ -1251,7 +1273,8 @@ const gecerliOyuncuMuh = gecerliGulle;
 const GULLE_YAZI = {
   demir: { ad: '● Standart Demir Gülle', renk: '#ffe088' },
   kar: { ad: '❄️ Kar Güllesi', biten: '❄️ Kar Güllen', etki: '+%50 Boyut · +%8 Buz Hasarı · Yavaşlatma', renk: '#8eeaff' },
-  kor: { ad: '🔥 Kor Güllesi', biten: '🔥 Kor Güllen', etki: '+%8 Hasar · 5 sn Yangın · Yanan gemi tamir olamaz', renk: '#ffa866' }
+  kor: { ad: '🔥 Kor Güllesi', biten: '🔥 Kor Güllen', etki: '+%8 Hasar · 5 sn Yangın · Yanan gemi tamir olamaz', renk: '#ffa866' },
+  firtina: { ad: '⚡ Fırtına Çağıran', biten: '⚡ Fırtına Çağıran', etki: '+%8 Hasar · İlk 3 salvonun %10’u birikir, 4. salvoda patlar', renk: '#a9d4ff' }
 };
 const gulleSecimBildir = (tur, fiil, stok = null) => {
   const y = GULLE_YAZI[tur], ek = [y.etki, stok === null ? '' : `Stok: ${stok}`].filter(Boolean).join(' · ');
@@ -2234,7 +2257,9 @@ const agOlaylar = {
         const sekti = sarapnelMi && ozelSarapnel(oz, m.kaynakX ?? px, py, m.kaynakZ ?? pz, m.ozelEfekt === 'sarapnel' ? hedefS : null, benVurdum || benYedim, kuleMi);
         const kor = m.muhimmat === 'kor' && !sarapnelMi && korVur(m.hedefTip === 'npc' ? dusmanById.get(m.hedefId) : benYedim ? { s: oyuncu, mesh: ana.grup } : uzakOyuncular.get(m.hedefId), p,
           { no: m.sid, atan: m.saldiranId === ag.id ? oyuncu : (m.saldiranTip === 'npc' ? dusmanById : uzakOyuncular).get(m.saldiranId)?.s, benim: !!(benVurdum || benYedim), patla: !ozel });
-        if (!ozel && !sekti && !kor) fx.patlama(p, T, m.ozelEfekt === 'kiyamet' ? 2.25 : 1.75, hvx, hvz, kuleYuk(p));
+        const firtina = m.firtina !== undefined && firtinaVur(m.hedefTip === 'npc' ? dusmanById.get(m.hedefId) : benYedim ? { s: oyuncu, mesh: ana.grup } : uzakOyuncular.get(m.hedefId), p,
+          { no: m.sid, kac: m.firtina, atan: m.saldiranId, benim: !!(benVurdum || benYedim), patla: !ozel });
+        if (!ozel && !sekti && !kor && !firtina) fx.patlama(p, T, m.ozelEfekt === 'kiyamet' ? 2.25 : 1.75, hvx, hvz, kuleYuk(p));
         if (sekti) hasarG.isabet(p);
         if (m.ozelEfekt === 'kiyamet') {
           if (!ozel) { fx.kiyametPatlama(p); namluIsigiYak(px, py + 2.4, pz, 4.2, .28); }
@@ -2247,7 +2272,7 @@ const agOlaylar = {
         } else if (m.ozelEfekt === 'sarapnel_tek') {
           if (!sekti) fx.sarapnelSicrama(px, py + 3.2, pz, px, py + 0.8, pz);
           ses.sarapnelTik(sv);
-        } else if (!ozel && !kor) {
+        } else if (!ozel && !kor && !firtina) {
           namluIsigiYak(px, py + 1.8, pz, m.kritik ? 3.2 : 2.3, .18);
         }
         ses.isabet(sv, !!(benVurdum || benYedim));
@@ -2255,6 +2280,8 @@ const agOlaylar = {
     }
 
     const hRenk = m.mayin ? '#ff7840' : m.yanma ? '#ff8a38' : m.muhimmat === 'alev' ? '#ff9c4a' : '#f7ebd0';
+    if (m.hasar > 0 && hedefS) firtinaFx.tazele(hedefS); // her hasar yükün bağını tazeler
+    const salvoHasar = m.hasar - (m.firtinaEk || 0); // biriken yükün patlaması kendi yazısıyla çıkar
 
     if (m.hedefTip === 'npc') {
       const d = dusmanById.get(m.hedefId);
@@ -2290,7 +2317,8 @@ const agOlaylar = {
               hasarEkrana(etiket, d.s.x, m.kritik ? yaziY + 3 : yaziY, d.s.z, m.kritik ? { tip: 'kritik' } : { renk: m.carpisma ? '#ffb25c' : m.zipkin ? '#9eefff' : hRenk });
             }
           } else if (m.hasar > 0) {
-            topluHasarEkle(`ben|npc|${m.hedefId}|${m.sid || 0}`, d.s.x, yaziY, d.s.z, m.hasar, { kritik: !!m.kritik, barutlu: !!m.barutlu, renk: hRenk, hemen: m.yeniHp <= 0 });
+            topluHasarEkle(`ben|npc|${m.hedefId}|${m.sid || 0}`, d.s.x, yaziY, d.s.z, salvoHasar, { kritik: !!m.kritik, barutlu: !!m.barutlu, renk: hRenk, hemen: m.yeniHp <= 0 });
+            if (m.firtinaEk > 0) hasarEkrana(`⚡ -${m.firtinaEk}`, d.s.x, yaziY + 5, d.s.z, { renk: FIRTINA_RENK });
           }
           vurusCross(px, py + 2.5, pz, m.kritik || m.mayin ? 'kritik' : 'normal');
           ses.vurusTik(!!m.kritik);
@@ -2329,7 +2357,8 @@ const agOlaylar = {
         }
         if (m.carpisma) hasarEkrana(`💥 -${m.hasar}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
         else if (m.yanma) hasarEkrana(`🔥 -${m.hasar}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, { tip: 'alinan' });
-        else topluHasarEkle(`${m.saldiranId || 'x'}|ben|${m.sid || 0}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, m.hasar, { tip: 'alinan', kritik: !!m.kritik, barutlu: !!m.barutlu, hemen: oyuncu.hp <= 0 });
+        else topluHasarEkle(`${m.saldiranId || 'x'}|ben|${m.sid || 0}`, oyuncu.x, ana.grup.position.y + 18, oyuncu.z, salvoHasar, { tip: 'alinan', kritik: !!m.kritik, barutlu: !!m.barutlu, hemen: oyuncu.hp <= 0 });
+        if (m.firtinaEk > 0) hasarEkrana(`⚡ -${m.firtinaEk}`, oyuncu.x, ana.grup.position.y + 23, oyuncu.z, { tip: 'alinan' });
         fx.parla(ana.grup);
         sarsit(m.carpisma ? .52 : m.kritik ? .55 : .25, .20);
       }
@@ -2361,7 +2390,8 @@ const agOlaylar = {
         } else if (m.mayin) {
           if (m.hasar > 0) hasarEkrana(`MAYIN -${m.hasar}`, u.s.x, yaziY, u.s.z, { renk: hRenk });
         } else if (m.hasar > 0) {
-          topluHasarEkle(`ben|oy|${m.hedefId}|${m.sid || 0}`, u.s.x, yaziY, u.s.z, m.hasar, { kritik: !!m.kritik, barutlu: !!m.barutlu, renk: hRenk, hemen: m.yeniHp <= 0 });
+          topluHasarEkle(`ben|oy|${m.hedefId}|${m.sid || 0}`, u.s.x, yaziY, u.s.z, salvoHasar, { kritik: !!m.kritik, barutlu: !!m.barutlu, renk: hRenk, hemen: m.yeniHp <= 0 });
+          if (m.firtinaEk > 0) hasarEkrana(`⚡ -${m.firtinaEk}`, u.s.x, yaziY + 5, u.s.z, { renk: FIRTINA_RENK });
         }
         vurusCross(px, py + 2.5, pz, m.kritik || m.mayin ? 'kritik' : 'normal');
         ses.vurusTik(!!m.kritik);
@@ -3060,7 +3090,7 @@ const agOlaylar = {
     yerelKuzeySifirla();
     // V4.4.1: Yeni odaya bağlanmadan hemen önce tüm eski NPC/sandık/fıçı/uzak oyuncu/gülle varlıklarını 0 sızıntıyla temizle
     gulleHavuz.hepsiniTemizle?.();
-    ofx.temizle(); korFx.temizle(); ozelSalvolar.clear();
+    ofx.temizle(); korFx.temizle(); firtinaFx.temizle(); ozelSalvolar.clear();
     salvolar.clear();
     isaretDusman = null;
     otoSaldiriHedef = null;
@@ -3505,7 +3535,7 @@ tersane = tersaneKur({
   gemiPortreleri: gemiKatalogPortreleri,
   gemiCanliCiz,
   onAcildi: () => { if (katalogKirli) gemiKatalogTazele(); },
-  onItemAlindi: id => { if (id === 'demir' || id === 'kar' || id === 'kor') egitim?.olay('gulle_alindi'); },
+  onItemAlindi: id => { if (id === 'demir' || id === 'kar' || id === 'kor' || id === 'firtina') egitim?.olay('gulle_alindi'); },
   limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z)
 });
 const _rehberP = new THREE.Vector3();
@@ -3578,6 +3608,7 @@ function efektIsit() {
   // Yanan gemi katmanı (Amaterasu ve Kor Güllesi; gövde/yelken/kıvılcım shader'ları): ilk yanan gemide derleme takılması olmasın
   try { bossKorIsit(S); } catch (e) { /* ısıtma kritik değil */ }
   const korHazir = Promise.resolve(korFx.E.hazirla(R, C)).catch(() => { /* ısıtma kritik değil */ });
+  try { elektrikKalibi.hemen(ana.grup); } catch (e) { /* ısıtma kritik değil */ } // Fırtına: kendi gemimin elektrik kalıbı; diğer türlerinki ilk gülle havadayken çıkar
   try {
     hasarG.gemi(kukla, .15, 1 / 60, .6);
     fx.patlama({ x: p.x, y: 1, z: p.z }, T, 1.75);
@@ -3670,8 +3701,9 @@ function ekonomiUiGuncelle() {
   if (altDemirEl) {
     altDemirEl.classList.toggle('kar-aktif', aktifMuh === 'kar');
     altDemirEl.classList.toggle('kor-aktif', aktifMuh === 'kor');
+    altDemirEl.classList.toggle('firtina-aktif', aktifMuh === 'firtina');
     const lbl = altDemirEl.querySelector('.alt-etiket');
-    if (lbl) lbl.textContent = aktifMuh === 'kar' ? '❄️ Kar' : aktifMuh === 'kor' ? '🔥 Kor' : 'Gülle';
+    if (lbl) lbl.textContent = aktifMuh === 'kar' ? '❄️ Kar' : aktifMuh === 'kor' ? '🔥 Kor' : aktifMuh === 'firtina' ? '⚡ Fırtına' : 'Gülle';
     const mevcutIkon = altDemirEl.querySelector('svg, img.alt-resim');
     if (mevcutIkon && typeof GULLE_IKON === 'object' && altDemirEl.dataset.muhIkon !== aktifMuh) {
       altDemirEl.dataset.muhIkon = aktifMuh;
@@ -3692,7 +3724,8 @@ const GULLE_IKON = {
     <circle cx="22" cy="23" r="4.5" stroke="#e4ba64" stroke-width="1.5" stroke-dasharray="3 3"/>
   </svg>`,
   kar: `<img class="alt-resim" src="${karGulleImg}" alt="Kar Güllesi" draggable="false">`,
-  kor: `<img class="alt-resim" src="${korGulleImg}" alt="Kor Güllesi" draggable="false">`
+  kor: `<img class="alt-resim" src="${korGulleImg}" alt="Kor Güllesi" draggable="false">`,
+  firtina: `<img class="alt-resim" src="${firtinaGulleImg}" alt="Fırtına Çağıran" draggable="false">`
 };
 function gulleSeciciCiz() {
   if (!gulleSeciciEl) return;
@@ -3701,7 +3734,8 @@ function gulleSeciciCiz() {
   const turler = [
     { id: 'demir',  etiket: 'Demir',     stok: c.demir || 0,  cls: '',       ipucu: 'Standart Demir Gülle' },
     { id: 'kar',    etiket: '❄️ Kar',    stok: c.kar || 0,    cls: 'kar',    ipucu: 'Kar Güllesi · +%50 Boyut · +%8 Buz Hasarı · 3.5 sn Yavaşlatma' },
-    { id: 'kor',    etiket: '🔥 Kor',    stok: c.kor || 0,    cls: 'kor',    ipucu: 'Kor Güllesi · +%8 Hasar · 5 sn Yangın · Yanan gemi tamir olamaz · Kalkan yangını önler' }
+    { id: 'kor',    etiket: '🔥 Kor',    stok: c.kor || 0,    cls: 'kor',    ipucu: 'Kor Güllesi · +%8 Hasar · 5 sn Yangın · Yanan gemi tamir olamaz · Kalkan yangını önler' },
+    { id: 'firtina', etiket: '⚡ Fırtına', stok: c.firtina || 0, cls: 'firtina', ipucu: 'Fırtına Çağıran · +%8 Hasar · İlk 3 salvonun %10’u birikir, 4. salvoda ek hasar olarak patlar · 8 sn hasar almayan gemide yük silinir' }
   ];
   gulleSeciciEl.innerHTML = turler.map(t => `
     <button type="button" class="gulle-sec-btn ${t.cls}${aktif === t.id ? ' aktif' : ''}" data-muh-sec="${t.id}" title="${t.ipucu}" ${t.stok <= 0 && t.id !== 'demir' ? 'disabled' : ''}>
@@ -4073,7 +4107,7 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   ruhSinemaTimerlar = [];
   if (ruhSinemaEl && aktifHaritaId !== 'ruh') ruhSinemaEl.className = '';
   gulleHavuz.hepsiniTemizle?.();
-  ofx.temizle(); korFx.temizle(); ozelSalvolar.clear();
+  ofx.temizle(); korFx.temizle(); firtinaFx.temizle(); ozelSalvolar.clear();
   salvolar.clear();
   for (const [, k] of dusmanKartlar) { if (k?.el?.parentNode) k.el.remove(); }
   dusmanKartlar.clear();
@@ -4297,6 +4331,7 @@ document.getElementById('adm-fulle')?.addEventListener('click', () => {
   v.cephane.demir = Math.max(v.cephane.demir || 0, 2000);
   v.cephane.kar = Math.max(v.cephane.kar || 0, 2000);
   v.cephane.kor = Math.max(v.cephane.kor || 0, 2000);
+  v.cephane.firtina = Math.max(v.cephane.firtina || 0, 2000);
   v.cephane.fici = Math.max(v.cephane.fici || 0, 50);
   v.cephane.barut = Math.max(v.cephane.barut || 0, 2000);
   v.kralKatiliSikke = Math.max(v.kralKatiliSikke || 0, 250);
@@ -4706,7 +4741,7 @@ function canBariOturt(canObj, x, y0, z, yuk) {
   );
 }
 
-const gulleHavuz = gulleHavuzKur(S, ofx, { at: (B, s) => korFx.at(B, s, korIlgi(B)), sil: korFx.sil });
+const gulleHavuz = gulleHavuzKur(S, ofx, { at: (B, s) => B.muhimmat === 'firtina' ? firtinaFx.at(B, s, salvoAnahtari(B), korIlgi(B)) : korFx.at(B, s, korIlgi(B)), sil: korFx.sil });
 // Kuleyi ıskalayan gülle karaya düşer: su fışkırmaz, toz kalkar
 function suSicrat(p) {
   if (p.y <= 6) { fx.sicrama(p); return; }
@@ -4722,7 +4757,7 @@ const ekFlashHavuz = Array.from({ length: EK_FLASH_BOY }, () => ({
 }));
 let ekFlashIdx = 0;
 
-const namluRengi = B => NAMLU_RENKLERI[B?.yankiAtis ? 'yanki' : B?.ozelTip || (B?.muhimmat === 'kor' ? 'kiyamet' : '')]; // undefined = olağan renk
+const namluRengi = B => NAMLU_RENKLERI[B?.yankiAtis ? 'yanki' : B?.ozelTip || (B?.muhimmat === 'kor' ? 'kiyamet' : B?.muhimmat === 'firtina' ? 'yanki' : '')]; // undefined = olağan renk
 function ekFlashEkle(kaynak, sg, idx, topSayi, barutlu, gecikme, ilk) {
   const f = ekFlashHavuz[ekFlashIdx++ % EK_FLASH_BOY];
   f.aktif = true;
@@ -4754,7 +4789,8 @@ function salvoTepmeUygula(s, yan, { oyuncuMu = false, yankiMi = false, cevir = f
 function gulleEkle(liste, y0, kaynak = null) {
   let doluMask = 0, topSayi = 0, sg = 0, barutlu = false;
   const ilk = liste[0];
-  if (ilk?.muhimmat === 'kor' && !ilk.yankiAtis) korFx.diz(liste, ilk.sid ? (ilk.sahip === 'srv' ? ilk.sid : 'y' + ilk.sid) : 0, korIlgi(ilk));
+  if (ilk?.muhimmat === 'kor' && !ilk.yankiAtis) korFx.diz(liste, salvoAnahtari(ilk), korIlgi(ilk));
+  if (ilk?.muhimmat === 'firtina' && !ilk.yankiAtis) firtinaFx.diz(liste, korIlgi(ilk));
   // Aynı salvoda birden fazla top grubu aynı anda ateşlenirse tek ana ses & tek tam borda flash dalgası!
   const ayniSalvoEk = !!(kaynak?.s && !ilk?.yankiAtis && (T - (kaynak.s._sonSalvoEfektT ?? -9) < 0.22));
   if (kaynak?.s && !ayniSalvoEk) kaynak.s._sonSalvoEfektT = T;
@@ -5761,6 +5797,7 @@ const girdi = girdiKur(cv, C, {
     const adaylar = ['demir'];
     if ((c.kar || 0) > 0) adaylar.push('kar');
     if ((c.kor || 0) > 0) adaylar.push('kor');
+    if ((c.firtina || 0) > 0) adaylar.push('firtina');
     if (adaylar.length > 1) {
       const mev = gecerliOyuncuMuh(oyuncu.muhimmat);
       const yeni = adaylar[(adaylar.indexOf(mev) + 1) % adaylar.length];
@@ -7273,7 +7310,9 @@ function adim(dt, limanSakin = false) {
           }
         }
         r = isabet(d.s, p.x, p.z, npcVurusDmg, B.muhimmat, B.zirhDelme || 0, true, 'oyuncu');
+        const firtina = r === 1 && B.muhimmat === 'firtina' ? firtinaYukle(d.s, 'oyuncu', B.sid || 0, onceki - d.s.hp) : null;
         if (r) {
+          firtinaFx.tazele(d.s);
           if (d.kervanMi) d.onKervanHasar?.();
           else yerelNpcSaldiriUyar(d);
           const yaziY = d.mesh.position.y + (d.s.tip === 'boss' ? 24 : d.s.tip === 'buyuk' ? 20 : 17.5);
@@ -7311,15 +7350,17 @@ function adim(dt, limanSakin = false) {
             if (hasarMod === 'toplam' && S0) {
               let k = S0.toplam.get(d);
               if (!k) { k = { dmg: 0, kritik: false, barutlu: false, renk: hRenk, yaziY }; S0.toplam.set(d, k); }
-              k.dmg += gercek;
+              k.dmg += gercek - (firtina?.ek || 0);
               if (tekKritik) k.kritik = true;
               if (B.barutlu) k.barutlu = true;
               k.yaziY = yaziY;
               salvoHasarBas(S0, d);
             } else {
-              if (tekKritik) hasarEkrana(`-${gercek}`, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik', barutlu: !!B.barutlu });
-              else hasarEkrana(`-${gercek}`, d.s.x, yaziY, d.s.z, { renk: hRenk, barutlu: !!B.barutlu });
+              const g = gercek - (firtina?.ek || 0);
+              if (tekKritik) hasarEkrana(`-${g}`, d.s.x, yaziY + 3, d.s.z, { tip: 'kritik', barutlu: !!B.barutlu });
+              else hasarEkrana(`-${g}`, d.s.x, yaziY, d.s.z, { renk: hRenk, barutlu: !!B.barutlu });
             }
+            if (firtina?.ek > 0) hasarEkrana(`⚡ -${firtina.ek}`, d.s.x, yaziY + 5, d.s.z, { renk: FIRTINA_RENK }); // biriken yük kendi yazısıyla çıkar
             vurusCross(p.x, p.y + 4, p.z, tekKritik ? 'kritik' : 'normal'); ses.vurusTik(tekKritik);
             yerelCanCalmaUygula(B, S0, gercek, d.s.hp === 0 && onceki > 0);
             if (B.kiyametTetik && !yerelKiyametIslenen.has(B.sid)) {
@@ -7328,6 +7369,7 @@ function adim(dt, limanSakin = false) {
             }
             ozelVurdu = ozelIsabet(ozelSalvolar.get('y' + B.sid), p, d.s, true, !!d.kule);
             if (B.muhimmat === 'kor' && korVur(d, p, { no: B.sid ? 'y' + B.sid : 0, atan: oyuncu, benim: true, patla: !ozelVurdu })) ozelVurdu = true;
+            if (firtina && firtinaVur(d, p, { no: B.sid ? 'y' + B.sid : 0, kac: firtina.kac, atan: 'oyuncu', benim: true, patla: !ozelVurdu })) ozelVurdu = true;
             if (d.s.hp === 0 && onceki > 0) batti(d, tekKritik);
             if (B.sarapnelSalvoHasar > 0 && B.sarapnelOran > 0 && B.sid && !yerelSarapnelIslenen.has(B.sid)) {
               yerelSarapnelIslenen.add(B.sid);
@@ -7659,7 +7701,7 @@ function adim(dt, limanSakin = false) {
   const _ptFx0 = performance.now();
   _pFizikMs = _ptFx0 - _pt0;
   const v41K = v41.guncelle(dt, T); // V4.1 sinematik an: yalnız efektler kısa ağır çekime geçer (simülasyon değil)
-  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
+  fx.guncelle(dt * v41K, T, gorunurTest); ofx.guncelle(dt * v41K, dt); firtinaFx.guncelle(dt); korFx.guncelle(dt, T); batisSu.guncelle(dt * v41K, T); isaret.halkaBatchGuncelle?.(T); hasarG.guncelle(T); zipkinFx.guncelle(dt);
   const _ptDun0 = performance.now();
   _pFxMs = _ptDun0 - _ptFx0;
   // Çevrimiçinde uzaktaki bossun canı gelmez (0 görünür); listede durması canlı demektir.

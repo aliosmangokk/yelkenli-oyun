@@ -7,6 +7,7 @@
 //   şimşek, sıvı ateş, su duvarı, gülle, kalkan kırığı
 import * as THREE from 'three';
 import { GUNES, KAMERA_YON, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
+import { elektrikKalibi } from './elektrikKalibi.js';
 
 const R = Math.random, TAU = Math.PI * 2;
 export const YENI_TIP = { rum: 0, firtina: 1, mizrak: 2, gok: 3, girdap: 4 };
@@ -649,7 +650,7 @@ void main(){
   oR=vec4(mix(vec3(.13,.35,.39),vec3(.93,.985,1.),l)*a,a*.94);
 }`;
 
-export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, koyu = [11, 62, 77], acik = [19, 76, 91], adim = 25 } = {}) {
+export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, gorunur = null, koyu = [11, 62, 77], acik = [19, 76, 91], adim = 25 } = {}) {
   // Oyun kamerası 380 m: patlama ve su kütleleri BUY, ince parçalar (kıvılcım, damla, şimşek) INCE kadar iri çizilir ki bu uzaklıkta okunsun
   const BUY = 1.4, INCE = 1.9, OLC = [INCE, BUY, 1, 1, BUY, 1.2, INCE, INCE, 1, BUY, BUY, BUY, 1.3, 1, INCE], SAC = 1.3;
   const N3 = gurultu3(), uT = { value: 0 }, uAdim = { value: adim };
@@ -844,7 +845,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
 
   // ---- Şimşek kolu: orta nokta kırma, yan dallar ----
   const _k = Array.from({ length: 65 }, () => V3());
-  function kol(a, b, r, { der = 5, sap = .15, guc = 1, L = .16, gec = 0, dal = .0, one = 0, tip = YIL, kat = 0, cakis = null } = {}) {
+  function kol(a, b, r, { der = 5, sap = .15, guc = 1, L = .16, gec = 0, dal = .0, one = 0, tip = YIL, kat = 0, cakis = null, dalM = a.distanceTo(b), sol = 0 } = {}) { // dalM: yan dalların ölçüsü (m) · sol: kolun başında ışığın yavaş yavaş belirdiği pay
     if (!kat) r *= INCE;
     const n = 1 << der; _k[0].copy(a); _k[n].copy(b);
     let d = a.distanceTo(b) * sap;
@@ -854,73 +855,42 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     }
     const c = RENK[tip].b, dallar = [], C1 = cakis || [[gec, L, 1, 1]];
     for (let i = 0; i < n; i++) {
-      const k = i / n, w0 = r * (kat ? 1 - k * .75 : 1), w1 = r * (kat ? 1 - (k + 1 / n) * .75 : 1), p = _k[i], q = _k[i + 1];
-      for (const [g, l, o, w] of C1) { const t0 = uT.value + g, j = yer(SIM, t0, l); yaz(SIM, 0, j, p.x, p.y, p.z, w0 * w); yaz(SIM, 1, j, q.x, q.y, q.z, w1 * w); yaz(SIM, 2, j, c[0], c[1], c[2], guc * o); yaz(SIM, 3, j, t0, l, 0, one); yaz(SIM, 4, j, ak ? ak.x : 0, ak ? ak.z : 0, g, 0); }
-      if (dal && R() < dal && k > .12 && k < .92) dallar.push(q.clone());
+      const k = i / n, bel = sol ? Math.min(1, (k + .5 / n) / sol) : 1, w0 = r * (kat ? 1 - k * .75 : 1), w1 = r * (kat ? 1 - (k + 1 / n) * .75 : 1), p = _k[i], q = _k[i + 1];
+      for (const [g, l, o, w] of C1) { const t0 = uT.value + g, j = yer(SIM, t0, l); yaz(SIM, 0, j, p.x, p.y, p.z, w0 * w); yaz(SIM, 1, j, q.x, q.y, q.z, w1 * w); yaz(SIM, 2, j, c[0], c[1], c[2], guc * o * bel * bel); yaz(SIM, 3, j, t0, l, 0, one); yaz(SIM, 4, j, ak ? ak.x : 0, ak ? ak.z : 0, g, 0); }
+      if (dal && R() < dal && k > Math.max(.12, sol) && k < .92) dallar.push(q.clone());
     }
     if (kat < 2) for (const p of dallar) {
-      const u = a.distanceTo(b) * (.14 + R() * .22) * (kat ? .6 : 1), y = R() < .5 ? -1 : 1;
+      const u = dalM * (.14 + R() * .22) * (kat ? .6 : 1), y = R() < .5 ? -1 : 1;
       kol(p, p.clone().addScaledVector(KAMERA_SAG, y * u * (.45 + R() * .5)).addScaledVector(KAMERA_YUKARI, -u * (.35 + R() * .6)), r * .42, { der: 4, sap: .17, guc: guc * .5, L: L * .9, gec, dal: dal * .7, one, tip, kat: kat + 1, cakis: cakis && cakis.slice(0, 1) });
     }
   }
-  // Geminin direk ve yelken yüzeyinden nokta örnekleri (gemi yereli); elektrik gerçek yüzeyde yürür
-  const ornekler = new WeakMap();
-  function yuzeyOrnek(mesh) {
-    let o = ornekler.get(mesh); if (o) return o;
-    mesh.updateMatrixWorld(true); const ters = mesh.matrixWorld.clone().invert(), m = new THREE.Matrix4(), hep = [];
-    mesh.traverse(q => { if (!q.isMesh || !q.geometry?.attributes?.position || q.userData?.sabitGolge || !q.visible) return; const p = q.geometry.attributes.position, n = Math.min(520, p.count); m.multiplyMatrices(ters, q.matrixWorld); for (let i = 0; i < n; i++) hep.push(V3().fromBufferAttribute(p, (R() * p.count) | 0).applyMatrix4(m)); });
-    let en = 0; for (const v of hep) en = Math.max(en, v.y);
-    const ust = hep.filter(v => v.y > en * .22); let tepe = ust[0] || V3(0, 6, 0);
-    for (const v of ust) if (v.y > tepe.y) tepe = v;
-    o = { ust, tepe, hep: hep.filter(v => v.y > en * .02), govde: hep.filter(v => v.y < en * .24 && v.y > en * .02) }; ornekler.set(mesh, o); return o;
-  }
+  // Gemide yürüyen elektrik: yollar türün hazır kalıbından gelir (elektrikKalibi.js), burada yalnız geminin o anki yerine taşınıp çakar
   const _a = V3(), _b = V3();
+  const yolda3 = (mesh, Y, j, o) => mesh.localToWorld(o.set(Y[j * 3], Y[j * 3 + 1], Y[j * 3 + 2]));
+  // Direk ve yelkende gezen kısa kollar
   function direkElektrik(mesh, n, guc = 1) {
-    const { ust } = yuzeyOrnek(mesh); if (!ust.length) return;
+    const L = elektrikKalibi.direk(mesh); if (!L.length) return;
     for (let i = 0; i < n; i++) {
-      let p = ust[(R() * ust.length) | 0]; const adimS = 2 + (R() * 3 | 0);
-      for (let j = 0; j < adimS; j++) {
-        let q = null, enD = 1e9; // 1,5–6 m ötede, rastgele denenen noktaların en yakını
-        for (let d = 0; d < 14; d++) { const w = ust[(R() * ust.length) | 0], u = p.distanceTo(w) * mesh.scale.x; if (u > 1.5 && u < 6.5 && u < enD) { q = w; enD = u; } }
-        if (!q) break;
-        kol(mesh.localToWorld(_a.copy(p)), mesh.localToWorld(_b.copy(q)), .09 + R() * .08, { der: 3, sap: .22, guc: guc * (.7 + R() * .5), L: .10 + R() * .07, one: 1.6 });
-        p = q;
-      }
+      const Y = L[(R() * L.length) | 0];
+      for (let j = 0; j < Y.length / 3 - 1; j++) kol(yolda3(mesh, Y, j, _a), yolda3(mesh, Y, j + 1, _b), .09 + R() * .08, { der: 3, sap: .22, guc: guc * (.7 + R() * .5), L: .10 + R() * .07, one: 1.6 });
     }
   }
-  // Gövdede yürüyen elektrik: bordanın ve topların gerçek noktalarına tutunarak baştan kıça kayar. Yalnız kameraya bakan yüzde görünür
-  function gorunenGovde(mesh) {
-    const { govde } = yuzeyOrnek(mesh), m = mesh.matrixWorld.elements, x = m[0] * KAMERA_YON.x + m[1] * KAMERA_YON.y + m[2] * KAMERA_YON.z, z = m[8] * KAMERA_YON.x + m[9] * KAMERA_YON.y + m[10] * KAMERA_YON.z;
-    const on = govde.filter(p => p.x * x + p.z * z > 0); return on.length > 12 ? on : govde;
-  }
-  // Kameranın gördüğü yüzey: ekranı 1,4 metrelik karelere böl, her karede en öndeki noktayı tut (yelkenin arkasında kalan borda elenir)
-  const gorunur = new WeakMap();
-  function gorunenYuzey(mesh) {
-    let o = gorunur.get(mesh); if (o && Math.abs(uT.value - o.t) < .5) return o.l;
-    const K = new Map(), v = V3();
-    for (const p of yuzeyOrnek(mesh).hep) { mesh.localToWorld(v.copy(p)).sub(mesh.position); const x = v.dot(KAMERA_SAG), y = v.dot(KAMERA_YUKARI), d = v.dot(KAMERA_YON), k = Math.round(x / 1.4) * 4096 + Math.round(y / 1.4), e = K.get(k); if (!e || d > e.d) K.set(k, { p, x, y, d }); }
-    o = { t: uT.value, l: [...K.values()] }; gorunur.set(mesh, o); return o.l;
-  }
-  // Gemide yürüyen elektrik: yüzeyin gerçek noktalarına tutunarak bir yöne kayar, aynı yoldan iki üç kez çakar
+  // Gövde ve yelken yüzeyinde bir yöne kayan yol, aynı yoldan iki üç kez çakar. bas (gemi yerel): ona en yakın yoldan başlar
   function govdeElektrik(mesh, n, guc = 1, bas = null) {
-    const Y = gorunenYuzey(mesh); if (Y.length < 8) return;
+    const L = elektrikKalibi.al(mesh).yol; if (!L.length) return;
+    let yakin = null; if (bas && n) { yakin = L.map(Y => [(Y[0] - bas.x) ** 2 + (Y[1] - bas.y) ** 2 + (Y[2] - bas.z) ** 2, Y]).sort((x, y) => x[0] - y[0]); }
     for (let i = 0; i < n; i++) {
-      let p = Y[(R() * Y.length) | 0]; if (bas) { let en = 1e9; const w = mesh.localToWorld(_a.copy(bas)).sub(mesh.position), x = w.dot(KAMERA_SAG), y = w.dot(KAMERA_YUKARI); for (const q of Y) { const d = Math.hypot(q.x - x, q.y - y); if (d < en) { en = d; p = q; } } }
-      let a = R() * TAU; const adimS = 4 + (R() * 4 | 0), r = .09 + R() * .06, gz = new Set([p]);
+      const Y = yakin ? yakin[i % yakin.length][1] : L[(R() * L.length) | 0], adimS = Y.length / 3 - 1, r = .09 + R() * .06;
       const C2 = [[0, .08 + R() * .05, 1.1, 1], [.10 + R() * .04, .07, .75, .8]]; if (R() < .5) C2.push([.20, .08, .95, .9]);
-      for (let j = 0; j < adimS; j++) {
-        let q = null, enD = 1e9; const c = Math.cos(a), s1 = Math.sin(a);
-        for (const w of Y) { const dx = w.x - p.x, dy = w.y - p.y, u = Math.hypot(dx, dy); if (u < 1.8 || u > 6 || gz.has(w)) continue; const ile = (dx * c + dy * s1) / u; if (ile < .5) continue; const m = u * .35 + (1 - ile) * 3 + R() * 2.4; if (m < enD) { q = w; enD = m; } }
-        if (!q) break;
-        kol(mesh.localToWorld(_a.copy(p.p)), mesh.localToWorld(_b.copy(q.p)), r * (1 - j / adimS * .45), { der: 3, sap: .20, guc: guc * (.85 + R() * .4), one: 14, dal: .07, cakis: C2 });
-        a = Math.atan2(q.y - p.y, q.x - p.x) + (R() - .5) * .5; gz.add(q); p = q;
-      }
+      for (let j = 0; j < adimS; j++) kol(yolda3(mesh, Y, j, _a), yolda3(mesh, Y, j + 1, _b), r * (1 - j / adimS * .45), { der: 3, sap: .20, guc: guc * (.85 + R() * .4), one: 14, dal: .07, cakis: C2 });
       if (R() < .6) { // yükün atladığı yerde kaynak kıvılcımı
-        const w = mesh.localToWorld(_a.copy(p.p)), f = ON(18);
+        const w = yolda3(mesh, Y, adimS, _a), f = ON(18);
         parca(2, w.x + f[0], w.y + f[1], w.z + f[2], { L: .10, s: 5, s2: 6, c: RENK[YIL].a, o: .7 * guc }); kivilcim(w.x + f[0] * .5, w.y + f[1] * .5, w.z + f[2] * .5, 6, 13, 2, { L: .8, s: .17, g: 15, dr: .7 });
       }
     }
   }
+  const gorunen = g => !gorunur || gorunur(g.x, g.z);
+  const KALABALIK = 4; // bu kadardan çok yüklü gemide, başkalarının gemilerinde kollar seyrelir: toplam çizim sabit kalır
   const surekli = []; // {bit, ara, k, f}
   const yanan = new Map(), firtinali = new Map(); // gemi → süren yangın / fırtına
   const surdur = (sure, ara, f) => { const q = { bit: uT.value + sure, ara, k: 0, f }; surekli.push(q); return q; };
@@ -961,18 +931,35 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   // Oyundaki uçuş: hedef canlıdır. Küpün varacağı yer her karede geminin o anki hızına ve dönüşüne göre düzeltilir, bu yüzden hep geminin üstünde çatlar
   const ucan = [];
   const sonrasi = (s, f) => { const v = s.hp > 0 ? s.v || 0 : 0, w = Math.max(-.9, Math.min(.9, s.turn || 0)), h = s.h + w * f / 2; return { x: s.x + Math.cos(h) * v * f, z: s.z - Math.sin(h) * v * f, h: s.h + w * f }; };
-  const gemide = (q, f, y) => { const M = sonrasi(q.s, f); return { x: M.x + Math.cos(M.h) * q.boy + q.dx, y, z: M.z - Math.sin(M.h) * q.boy + q.dz, h: M.h }; };
+  const gemide = (q, f, y) => { const M = sonrasi(q.s, f); const o = q.yanal || 0; return { x: M.x + Math.cos(M.h) * q.boy + Math.sin(M.h) * o + q.dx, y, z: M.z - Math.sin(M.h) * q.boy + Math.cos(M.h) * o + q.dz, h: M.h }; };
   function ucanAdim(t) {
     for (let i = ucan.length - 1; i >= 0; i--) {
       const q = ucan[i], kal = q.t0 + q.kb - t;
       if (kal > 0) { if (q.s?.hp > 0) { q.p = gemide(q, kal, q.y); yaz(G, 1, q.i, q.p.x, q.p.y, q.p.z, q.kb); } continue; }
-      ucan.splice(i, 1); G.tut.delete(q.i); if (q.iska) continue;
+      ucan.splice(i, 1); G.tut.delete(q.i); if (q.iska || q.simsek) continue;
       const s = q.s, H = s ? hizV(s) : { x: 0, z: 0 }, o = benim, k2 = q.ft - q.kb; benim = q.b;
       catla(q.p, H.x, H.z, q.ol, f => s ? sonrasi(s, f) : q.p, s ? gemide(q, k2, q.gy) : { ...q.p, y: q.gy }, k2, 0, q.gy); suIsigi(q.p, 0, .5, 46, .34); benim = o;
     }
   }
 
+  // Gökten gövdeye inen şimşek. z: 0 kıç · 1 orta · 2 baş
+  function simsekDus(F, gemi, mesh, z, degdi) {
+    const V = elektrikKalibi.al(mesh).vurus[z]; if (!V.length) return; const en = V[(R() * V.length) | 0];
+    const h = mesh.localToWorld(en.clone()), f = ON(14), gok = V3(h.x + (z - 1) * 21 + (R() - .5) * 60, 330, h.z - 12); // kolun başı gözden kaybolur: havada kesik görünmez
+    const C = [[0, .07, 1.15, 1], [.09, .05, .6, .7], [.15, .11, 1.05, 1.05], [.31, .09, .55, .65]];
+    kol(gok, h, .255, { der: 6, sap: .062, dal: .11, one: 5, cakis: C, dalM: 95, sol: .55 });
+    for (const [g, L, o] of C) {
+      parca(2, h.x + f[0], h.y + f[1], h.z + f[2], { gec: g, L, s: 11, s2: 13, c: RENK[YIL].a, o: .95 * o });
+      parca(5, gemi.x, .40, gemi.z, { gec: g, L: L * 2, s: 92, s2: 97, rot: 0, c: [.58, .64, .80], o: .62 * o * 1.6, oran: .8 }); sonra(g, () => isik?.(gemi.x, h.y + 4, gemi.z, 2.9 * o * 1.6, L * 1.4, 0xe6ecff));
+    }
+    govdeElektrik(mesh, 5, 1.3, en); direkElektrik(mesh, 2, .9);
+    kivilcim(h.x, h.y, h.z, 56, 36, 2, { L: 1.05, s: .27, g: 16, uz: .08, kalk: .7 }); kivilcim(h.x, h.y, h.z, 28, 14, 2, { gec: .05, L: 1.7, s: .20, g: 15, dr: .4 });
+    kiymik(h.x, h.y, h.z, 17, 18, 1.3); for (let i = 0; i < 3; i++) karaDuman(h.x + f[0], h.y + f[1], h.z + f[2], 9, 1.8, { gec: .06 + i * .08, o: .5, vy: 6, c: [.16, .16, .17], c2: [.46, .47, .49] });
+    F.tuten.push(en); if (F.tuten.length > 6) F.tuten.shift(); degdi?.(h); sars(.50, .25);
+  }
   const yuklu = [];
+  const _u1 = V3(), _u2 = V3();
+  const ucusYeri = (q, o) => { const k = (uT.value - q.t0) / q.ft; return k > .03 && k < .97 ? o.set(q.a.x + (q.p.x - q.a.x) * k, q.a.y + (q.p.y - q.a.y) * k + 4 * q.yay * k * (1 - k), q.a.z + (q.p.z - q.a.z) * k) : null; };
   const girdap = { acik: false, t0: 0, sure: 3, aci: 0, akis: 0, patladi: false, x: 0, z: 0, k: 0 };
   const e = {
     // Uçuş. a, b: {x,y,z} · dönen değer yok; varışta ne olacağını çağıran bilir (süre ft)
@@ -986,6 +973,14 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       const kb = iska ? ft : ft * (.86 + R() * .03), y = iska ? .5 : gy + (5 + R() * 3) * ol, q = { s, boy, dx, dz, gy, ol, iska, ft, kb, y, b: benim, t0: uT.value + gec, p: { x: p.x, y, z: p.z } };
       if (s?.hp > 0) q.p = gemide(q, kb + gec, y);
       q.i = gulle(0, 0, a, q.p, yay * (.55 + R() * .2), kb, .95, { gec, alevSn: .10, izSn: 1.9, kup: 1 }); G.tut.add(q.i); ucan.push(q); return q; // alçak kavis: küp olağan gülleden yükseğe çıkmaz
+    },
+    // Oyundaki Fırtına güllesi: hedefin bordasına alçak kavisle gider. es: salvonun bir önceki güllesi, aralarında elektrik atlar · yanal: bordanın geminin ortasına uzaklığı (m)
+    firtinaUcus(a, s, p, yay, ft, { boy = 0, yanal = 0, y = 3, dx = 0, dz = 0, gec = 0, es = null } = {}) {
+      const q = { s, boy, yanal, dx, dz, y, ft, kb: ft, simsek: true, b: benim, t0: uT.value + gec, a, yay: yay * (.62 + R() * .2), p: { x: p.x, y, z: p.z } };
+      if (s?.hp > 0) q.p = gemide(q, ft + gec, y);
+      q.i = gulle(1, 1, a, q.p, q.yay, ft, .95, { gec, alevSn: .13, izSn: .5 }); G.tut.add(q.i); ucan.push(q);
+      if (es && Math.abs(es.t0 - q.t0) < .25) surdur(ft + gec, .075, () => { if (R() < .45 || !ucan.includes(q) || !ucan.includes(es)) return; const u = ucusYeri(q, _u1), v = ucusYeri(es, _u2); if (u && v && u.distanceTo(v) < 22) kol(u, v, .07, { der: 4, sap: .17, guc: .75, L: .055 + R() * .03, one: 6 }); });
+      return q;
     },
     ucusSil(q) { const i = ucan.indexOf(q); if (i < 0) return; ucan.splice(i, 1); G.tut.delete(q.i); yaz(G, 0, q.i, 0, -999, 0, -999); },
 
@@ -1067,44 +1062,47 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     },
 
     // ---------- 2 · FIRTINA ÇAĞIRAN ----------
-    // kac: kaçıncı isabet. 1-2 yük biriktirir; 3 ve sonrası her seferinde aynı büyüklükte boşalır · sure: etkinin süresi · degdi(p): elektriğin yaktığı nokta
-    firtinaIsabet(gemi, mesh, noktalar, kac, sure = 4, degdi = null) {
+    // kac: yükün kaçıncı salvosu. 1-3 yük biriktirir, elektrik gemide giderek artar; 4 hepsini boşaltır, her boşalma aynı büyüklüktedir
+    // bag: yeni isabet gelmezse yükün kaç sn sonra söneceği · degdi(p): şimşeğin yaktığı nokta
+    firtinaDegdi(gemi, noktalar) { // her güllenin kendi küçük çakması
       gemiyle(gemi, () => noktalar.forEach(n => {
         const g = n.gec || 0, f = ON(12); parca(2, n.x + f[0], n.y + f[1], n.z + f[2], { gec: g, L: .09, s: 7, s2: 9, c: RENK[YIL].a, o: .9 });
         kivilcim(n.x, n.y + 1, n.z, 12, 22, 2, { gec: g, L: .55, s: .15 });
         parca(1, n.x, n.y + 1, n.z, { gec: g + .04, vx: 1, vy: 2.5, L: 1.1, s: 2, s2: 6, dr: 1, c: [.34, .42, .54], c2: [.22, .27, .34], o: .5 });
       }), 0);
-      isik?.(gemi.x, 8, gemi.z, 1.6, .16, 0xdfe6ff);
-      let F = firtinali.get(gemi); if (!F) firtinali.set(gemi, F = { bulut: [], tuten: [], ak: null, tut: null, n: 0 });
-      if (kac < 3) surdur(kac === 1 ? .7 : 1.15, kac === 1 ? .15 : .10, k => gemiyle(gemi, () => { govdeElektrik(mesh, 1, 1.1 - k * .35); if (R() < .3) direkElektrik(mesh, 1, .7); }));
-      if (kac > 1 && !F.bulut.some(q => q.bit > uT.value + .5)) { // yüklü bulut direklerin hemen üstüne çöker ve gemiyi izler
-        F.bulut = [[0, 74, -10, 36, 22, 13, .1], [-27, 77, -14, 28, 19, 11, .25], [28, 78, -8, 29, 19, 11, .3], [5, 84, -22, 30, 18, 11, .4]].map(([dx, dy, dz, w, d, h, g]) => izle(H, hacim(4, BULUT, gemi.x + dx, dy, gemi.z + dz, w, d, h, 7, { gec: g, cek: 0, b: 1, o: .82 }), gemi));
-        const q = ON(60); F.bulut.push(izle(PA, parca(13, gemi.x + q[0], 10 + q[1], gemi.z + q[2], { gec: .15, L: 7, s: 150, rot: 0, c: [.010, .022, .040], o: .34, oran: .86 }), gemi));
-      }
-      if (kac >= 3) sonra(.12, () => e.elektronFirtinasi(gemi, mesh, sure, degdi));
     },
-    // Alçak buluttan gövdenin ayrı yerlerine art arda üç eşit boşalma; elektrik etki bitene kadar aynı güçte gövdede gezer
-    elektronFirtinasi(gemi, mesh, sure, degdi) {
-      const F = firtinali.get(gemi), GUC = 1.25, vur = oran => {
-        const G0 = gorunenGovde(mesh); if (!G0.length) return; let en = null, d0 = 1e9, x0 = 1e9, x1 = -1e9; for (const p of G0) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); }
-        for (let i = 0; i < 40; i++) { const p = G0[(R() * G0.length) | 0], d = Math.abs(p.x - (x0 + (x1 - x0) * oran)) - p.y * .6; if (d < d0) { d0 = d; en = p; } }
-        const h = mesh.localToWorld(en.clone()), f = ON(14), gok = V3(gemi.x + (oran - .5) * 44 + (R() - .5) * 10, 72 + R() * 6, gemi.z - 9);
-        const C = [[0, .07, 1.15, 1], [.09, .05, .6, .7], [.15, .11, 1.05, 1.05], [.31, .09, .55, .65]];
-        kol(gok, h, .15 * GUC, { der: 5, sap: .13, dal: .13, one: 5, cakis: C });
-        for (const [g, L, o] of C) {
-          parca(2, h.x + f[0], h.y + f[1], h.z + f[2], { gec: g, L, s: 8, s2: 9, c: RENK[YIL].a, o: .85 * o }); parca(2, gok.x, gok.y, gok.z, { gec: g, L: L * 1.3, s: 30, s2: 34, c: [.55, .60, .74], o: .36 * o });
-          parca(5, gemi.x, .40, gemi.z, { gec: g, L: L * 2, s: 76, s2: 80, rot: 0, c: [.58, .64, .80], o: .62 * o * GUC, oran: .8 }); sonra(g, () => isik?.(gemi.x, h.y + 4, gemi.z, 2.9 * o * GUC, L * 1.4, 0xe6ecff));
-        }
-        govdeElektrik(mesh, 4, 1.1, en); direkElektrik(mesh, 1, .7);
-        kivilcim(h.x, h.y, h.z, 38, 30, 2, { L: 1.0, s: .24, g: 16, uz: .08, kalk: .7 }); kivilcim(h.x, h.y, h.z, 20, 12, 2, { gec: .05, L: 1.7, s: .20, g: 15, dr: .4 });
-        kiymik(h.x, h.y, h.z, 11, 15, 1.15); for (let i = 0; i < 3; i++) karaDuman(h.x + f[0], h.y + f[1], h.z + f[2], 9, 1.8, { gec: .06 + i * .08, o: .5, vy: 6, c: [.16, .16, .17], c2: [.46, .47, .49] });
-        F.tuten.push(en); if (F.tuten.length > 6) F.tuten.shift(); degdi?.(h); sars(.36, .22);
-      };
-      const n = F.n++; [.85, .15, .50].forEach((o, i, D) => sonra(i * .40, () => { gemiyle(gemi, () => vur(D[(i + n) % 3] + (R() - .5) * .12)); if (i === 2) cak(.10, .09); }));
-      const t = uT.value, bit = t + sure; F.bulut.forEach(q => uzat(q, bit + 1.4));
-      if (F.ak && F.ak.bit > t) { F.ak.bit = bit; F.tut.bit = bit + .8; return; }
-      F.ak = surdur(sure, .10, () => gemiyle(gemi, () => { const g = Math.min(1, (F.ak.bit - uT.value) / .8); govdeElektrik(mesh, g < 1 ? 1 : 2, 1.15 * (.4 + .6 * g)); if (R() < .6 * g) direkElektrik(mesh, 1, .8); if (R() < .5) isik?.(gemi.x, 7, gemi.z, 1.1 + R() * .8, .08, 0xdfe6ff); }));
-      const G2 = ON(24); F.tut = surdur(sure + .8, .12, () => gemiyle(gemi, () => { // yanık yerler gemiyle birlikte gider, oradan tüter
+    firtinaIsabet(gemi, mesh, noktalar, kac, bag = 8, degdi = null) {
+      e.firtinaDegdi(gemi, noktalar);
+      isik?.(gemi.x, 8, gemi.z, 1.6, .16, 0xdfe6ff);
+      let F = firtinali.get(gemi); if (!F) firtinali.set(gemi, F = { tuten: [], yuk: null, kac: 0, ak: null, tut: null, n: 0 });
+      const t = uT.value;
+      if (kac > 3) { if (F.yuk) F.yuk.bit = t; F.patlar = { mesh, degdi }; sonra(.12, () => e.elektronFirtinasi(gemi, mesh, degdi)); return; }
+      const n = noktalar[0], yer0 = mesh.worldToLocal(V3(n.x, n.y, n.z)); gemiyle(gemi, () => { govdeElektrik(mesh, kac, .9 + kac * .12, yer0); govdeElektrik(mesh, kac, .8 + kac * .12); }); // vurulan yerden dağılır
+      e.firtinaYuk(gemi, mesh, kac, bag);
+    },
+    // Gemide duran yük: kac arttıkça sıklaşan elektrik. Aynı gemide yeniden çağrılırsa süresi tazelenir
+    firtinaYuk(gemi, mesh, kac, bag = 8) {
+      const F = firtinali.get(gemi), t = uT.value; if (!F) return; F.kac = kac; F.benim = benim;
+      if (F.yuk && F.yuk.bit > t) { F.yuk.bit = t + bag; return; }
+      F.yuk = surdur(bag, .12, () => gorunen(gemi) && (F.benim || R() < KALABALIK / firtinali.size) && gemiyle(gemi, () => {
+        const g = Math.min(1, (F.yuk.bit - uT.value) / 1.6), y = F.kac; if (R() < [0, .34, .62, 1][y] * g) govdeElektrik(mesh, y > 2 && R() < .5 ? 2 : 1, (.80 + y * .14) * (.5 + .5 * g));
+        if (y > 1 && R() < .10 * y * g) direkElektrik(mesh, 1, .5 + y * .1); if (y > 2 && R() < .25 * g) isik?.(gemi.x, 7, gemi.z, .8 + R() * .5, .08, 0xdfe6ff);
+      }));
+    },
+    // Bağ sürüyor: gemi başka bir hasar aldı, yük baştan 8 saniye daha durur
+    firtinaTazele(gemi, bag = 8) { const F = firtinali.get(gemi), t = uT.value; if (F?.yuk && F.yuk.bit > t) F.yuk.bit = t + bag; },
+    // Yük siner: gemi battı, limana girdi ya da görünürden çıktı. Süren patlama da kesilir; gemiyi batıran patlamanın ilk şimşeği batarken iner
+    firtinaSondur(gemi, batti = false) { const F = firtinali.get(gemi); if (!F) return; F.bitti = true; if (batti && F.patlar && gorunen(gemi)) simsekDus(F, gemi, F.patlar.mesh, 1, F.patlar.degdi); for (const q of [F.yuk, F.ak, F.tut]) if (q) q.bit = uT.value; firtinali.delete(gemi); },
+    firtinaVar(gemi) { const F = firtinali.get(gemi), t = uT.value; return !!F && [F.yuk, F.ak, F.tut].some(q => q && q.bit > t); },
+    // Biriken yük boşalır: gökten gövdenin ayrı yerlerine art arda üç eşit şimşek, ardından kalan elektrik söner, yanan yerler tüter
+    elektronFirtinasi(gemi, mesh, degdi) {
+      const F = firtinali.get(gemi); if (!F) return; // boşalmadan önce battı
+      const sure = 1.6; F.patlar = null;
+      const n = F.n++; [2, 0, 1].forEach((o, i, D) => sonra(i * .40, () => { if (F.bitti || !gorunen(gemi)) return; gemiyle(gemi, () => simsekDus(F, gemi, mesh, D[(i + n) % 3], degdi)); cak(i === 2 ? .15 : .08, .09); }));
+      const t = uT.value, bit = t + sure;
+      if (F.ak && F.ak.bit > t) { F.ak.bit = bit; F.tut.bit = bit + 1.6; return; }
+      F.ak = surdur(sure, .10, () => gorunen(gemi) && gemiyle(gemi, () => { const g = Math.min(1, (F.ak.bit - uT.value) / .8); govdeElektrik(mesh, g < 1 ? 1 : 2, 1.15 * (.4 + .6 * g)); if (R() < .6 * g) direkElektrik(mesh, 1, .8); if (R() < .5) isik?.(gemi.x, 7, gemi.z, 1.1 + R() * .8, .08, 0xdfe6ff); }));
+      const G2 = ON(24); F.tut = surdur(sure + 1.6, .12, () => gorunen(gemi) && gemiyle(gemi, () => { // yanık yerler gemiyle birlikte gider, oradan tüter
         if (!F.tuten.length) return; const q = mesh.localToWorld(_a.copy(F.tuten[(R() * F.tuten.length) | 0]));
         karaDuman(q.x + G2[0], q.y + 1 + G2[1], q.z + G2[2], 9, 1.9, { o: .36, vy: 7.5, c: [.15, .15, .155], c2: [.45, .455, .465] }); if (R() < .3) kor(q.x, q.y, q.z, 1, 1, 0, { gec: 0, L: 1.2 });
       }));
@@ -1232,7 +1230,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
         d[j] = g.x + c * b.dx + Math.sin(g.h) * ya; d[j + 1] = b.y; d[j + 2] = g.z + s * b.dx + Math.cos(g.h) * ya;
         b.h.a[1].array[j] = g.h; degisti(b.h.a[1], b.i);
       }
-      ucanAdim(t);
+      ucanAdim(t); elektrikKalibi.adim();
       if (mizrak.acik) { const k = (t - mizrak.t0) / mizrak.ft; if (k >= 1) { mizrak.acik = MIZ.visible = false; } else {
         MIZ.position.lerpVectors(mizrak.a, mizrak.b, Math.max(0, k)); MIZ.quaternion.setFromAxisAngle(mizrak.eks, (t - mizrak.t0) * 16);
       } }

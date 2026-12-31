@@ -31,6 +31,7 @@ import barutSeffafImg from './assets/barut_seffaf.webp';
 import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
 import korGulleImg from './assets/hud/kor.webp';
+import firtinaGulleImg from './assets/hud/firtina.webp';
 
 const TOP_GORSEL = [topSv1Img, topSv2Img, topInciSv3Img, topSv4Img, topSv5Img];
 export const OZEL_TOP_GORSEL = {
@@ -1854,7 +1855,8 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     const kartlar = [
       { id: 'demir', ad: 'Demir Gülle', stok: c.demir || 0, img: demirGulleImg },
       { id: 'kar', ad: 'Kar Güllesi', stok: c.kar || 0, img: karGulleImg, yildiz: true },
-      { id: 'kor', ad: 'Kor Güllesi', stok: c.kor || 0, img: korGulleImg, yildiz: true }
+      { id: 'kor', ad: 'Kor Güllesi', stok: c.kor || 0, img: korGulleImg, yildiz: true },
+      { id: 'firtina', ad: 'Fırtına Çağıran', stok: c.firtina || 0, img: firtinaGulleImg, yildiz: true }
     ].filter(k => k.stok > 0);
     gulleAlanEl.innerHTML = `
       <div class="env-bolum-ad">Gülleler</div>

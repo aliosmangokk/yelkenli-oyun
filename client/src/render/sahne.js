@@ -104,10 +104,12 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   namluIsik.position.set(0, -100, 0);
   S.add(namluIsik);
   let namluIsikT = 0, namluIsikMax = .15, namluIsikGuc = 0;
-  function namluIsigiYak(x, y, z, guc = 2.4, sure = .15) {
+  let namluTaban = 0xff9e38; // renk verilmezse ışık bu renkte yanar
+  function namluIsigiYak(x, y, z, guc = 2.4, sure = .15, renk = null) {
     // Daha güçlü veya güncel patlama ışığı anında devralır (0 GC, 1 ışık)
     if (guc >= namluIsikGuc * (namluIsikT / Math.max(.01, namluIsikMax)) * .7) {
       namluIsik.position.set(x, y, z);
+      namluIsik.color.setHex(renk ?? namluTaban);
       namluIsikGuc = Math.min(4.2, guc);
       namluIsikMax = sure;
       namluIsikT = sure;
@@ -376,11 +378,11 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       hemi.intensity = 0.72 * ESKI_ISIK;
       hemi.color.setHex(0x2c4b86);
       hemi.groundColor.setHex(0x050918);
-      namluIsik.color.setHex(0xb46bff);
+      namluIsik.color.setHex(namluTaban = 0xb46bff);
       S.background = _ruhArka;
     } else {
       _sonTut = -1;
-      namluIsik.color.setHex(0xff9e38);
+      namluIsik.color.setHex(namluTaban = 0xff9e38);
       gunes.intensity = _gunesG * ESKI_ISIK;
       gunes.color.copy(_gunesR0);
       hemi.intensity = _hemiG * ESKI_ISIK;

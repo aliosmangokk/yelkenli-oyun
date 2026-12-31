@@ -150,7 +150,7 @@ export function yeniEsyaRehberiKur({ profil, env, savas }) {
 
   function adimBul(v) {
     const c = v.cephane || {};
-    if ((c.demir || 0) <= 0 && (c.kar || 0) <= 0 && (c.kor || 0) <= 0) return 'gulle';
+    if ((c.demir || 0) <= 0 && (c.kar || 0) <= 0 && (c.kor || 0) <= 0 && (c.firtina || 0) <= 0) return 'gulle';
     if (v.yelkenRehberi) return 'yelken';
     if (v.topRehberi) return 'top';
     const [g1, g2] = v.santoriniGorevler || [];

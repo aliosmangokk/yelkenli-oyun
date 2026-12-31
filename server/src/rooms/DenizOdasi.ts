@@ -2,7 +2,7 @@ import { Room, Client } from '@colyseus/core';
 import {
   AYAR, LIMAN, HARITA_YARI, OYUN_MAX_SEVIYE, limanda, karada, yeniGemi, oyuncuSur, kalkanAdim, kalkanAc, tamirAc, tamirKapat, hizAc,
   limanTamirAdim, ficiBirak, bordaAtis, kademeSalvoAtis, yankiSalvoUret, bordaYonu, gulleAdim, isabet, vurusKutusuTest,
-  dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
+  dusmanYerlestir, dusmanAdim, yardimaGelenler, gemiAyirAdim, oyuncuOlumAdim, hasarVer, firtinaYukle, hasarSapma, NPC_HIZ_C, simHaritaSec, limanYakinMi, LIMAN_SAVAS_KILIDI
 } from '../../../shared/sim.js';
 import { SARAPNEL_YARICAP, gecerliGulle } from '../../../shared/atisMekanik.js';
 import { BOGULMUS_BASKIN, yalnizlikAdim } from '../../../shared/bogulmus.js';
@@ -4916,6 +4916,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
           const r = isabet(n.s, B.px, B.pz, npcDmg, muh, zirhDelme, true, B.aticiId);
           if (!r) continue;
           vurdu = true;
+          const firtina = r === 1 && muh === 'firtina' ? firtinaYukle(n.s, B.aticiId, B.sid || 0, onceki - n.s.hp) : null;
           const gercek = Math.max(0, Math.round(onceki - n.s.hp));
           const oncekiMesgul = oyuncuMesgul(n);
           if (n.s.tip === 'kule') this.adaKuleVuruldu(atici);
@@ -4973,7 +4974,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
             sid: B.sid,
             kademeSv: B.kademeSv || 0,
             ozelEfekt,
-            sifa: r3(sifa)
+            sifa: r3(sifa),
+            ...(firtina && { firtina: firtina.kac, firtinaEk: firtina.ek })
           }, [B.aticiId]);
 
           if (n.s.hp <= 0 && onceki > 0) {
@@ -5056,6 +5058,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             }
             const r = isabet(hOy.s, B.px, B.pz, pvpDmg, muh, pvpZirhDelme, true, atici.id, savunmaMoral.cezaOran);
             if (!r) continue;
+            const firtina = r === 1 && muh === 'firtina' ? firtinaYukle(hOy.s, atici.id, B.sid || 0, onceki - hOy.s.hp) : null;
             if (atici.korumaSure > 0) atici.korumaSure = 0;
             this.pvpSaldiriKaydet(atici, hOy);
             const gercek = Math.max(0, Math.round(onceki - hOy.s.hp));
@@ -5106,7 +5109,8 @@ export class DenizOdasi extends Room<DenizDurumu> {
               kademeSv: B.kademeSv || 0,
               ozelEfekt,
               sifa: r3(sifa),
-              moralCeza: saldiriMoral.cezaYuzde || savunmaMoral.cezaYuzde || 0
+              moralCeza: saldiriMoral.cezaYuzde || savunmaMoral.cezaYuzde || 0,
+              ...(firtina && { firtina: firtina.kac, firtinaEk: firtina.ek })
             }, [atici.id, hOy.id]);
 
             if (hOy.s.hp <= 0 && onceki > 0) {

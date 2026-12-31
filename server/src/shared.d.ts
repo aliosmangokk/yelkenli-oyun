@@ -204,6 +204,7 @@ declare module "*shared/sim.js" {
   export function gemiAyirAdim(npcler: any[], oyuncular: any[], dt: number, carpismaOlaylari?: any[]): void;
   export function oyuncuOlumAdim(p: any, dt: number): boolean;
   export function hasarVer(s: any, miktar: number): boolean;
+  export function firtinaYukle(s: any, atanId: string, sid: number, hasar: number): { kac: number; ek: number };
 }
 
 declare module "*shared/ekipman.js" {
@@ -437,8 +438,11 @@ declare module "*shared/atisMekanik.js" {
   export const DEMIRCI_HAR_TABLO: Record<number, { sans: number; harArtis: number }>;
   export function demirciHarBilgi(kaynakSv?: number): { sans: number; harArtis: number };
   export function gulleCarpaniAl(muhimmat?: string): number;
-  export function gecerliGulle(muhimmat?: any): 'demir' | 'kar' | 'kor';
+  export function gecerliGulle(muhimmat?: any): 'demir' | 'kar' | 'kor' | 'firtina';
   export const KOR_YANMA_SN: number;
+  export const FIRTINA_YUK_SALVO: number;
+  export const FIRTINA_PAY: number;
+  export const FIRTINA_BAG_SN: number;
 }
 
 declare module "*shared/haritalar.js" {

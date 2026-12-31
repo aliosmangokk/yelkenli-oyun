@@ -47,7 +47,7 @@ let hasar = null, hasarH = 0, hasarHedef = 0, yaniyor = false;
 const v = new THREE.Vector3(), nm = new THREE.Vector3(), v2 = new THREE.Vector3();
 let T = 0, yol = 0, hiz = 3, donus = false, kare = 0, sahneT = 0, islem = [], durum = null, N = 7;
 const an = (k, f) => islem.push({ k, f });
-const durumKoy = (yazi, sure) => { durum = { yazi, sure, k: sure }; };
+const durumKoy = (yazi, sure, sade = false) => { durum = { yazi, sure, k: sure, sade }; }; // sade: geri sayım yazılmaz
 // Dönerek savaş: iki gemi 87,5 m yarıçaplı dairede karşılıklı döner (aralarında hep 175 m), oyunun gerçek seyir hızıyla
 const DON_R = MENZIL / 2, DON_W = AYAR.azamiHiz / DON_R, donYer = (q, t) => { const a = (q === hedef ? .42 : .42 + Math.PI) - DON_W * t; return { x: DON_R * Math.cos(a), z: DON_R * Math.sin(a) - yol, h: Math.PI / 2 - a }; };
 // Geminin ft saniye sonraki yeri
@@ -94,15 +94,17 @@ const GULLELER = [
     }
   },
   {
-    id: 'firtina', ad: '⚡ Fırtına Çağıran', baslik: 'Fırtına Çağıran · topları yavaşlatır', hiz: 0, don: true, sure: 12.4,
-    sahne: 'Yüklü gülleler havada birbirine elektrik atlatır. İlk iki isabet yük biriktirir. Üçüncüde alçak buluttan gövdeye art arda şimşek iner; sonraki her isabet aynı büyüklükte çarpar.',
-    taktik: 'Üçüncü isabetten sonra hedefin topları 4 saniye ağır dolar; her yeni isabet süreyi baştan başlatır. Karşı hamle: üçüncü isabetten önce menzilden çıkmak.',
+    id: 'firtina', ad: '⚡ Fırtına Çağıran', baslik: 'Fırtına Çağıran · hasarı biriktirir', hiz: 0, don: true, sure: 23.5,
+    sahne: 'Yüklü gülleler havada birbirine elektrik atlatır. İlk üç salvo gemiyi yükler, elektrik giderek artar. Dördüncüde gökten gövdeye art arda şimşek iner ve yük boşalır; sonra baştan birikir.',
+    taktik: 'İlk üç salvonun her birinden %10 birikir, toplamı dördüncü salvoda ek hasar olarak patlar. Hedef 8 saniye hasar almazsa bağ kopar, yük silinir. Yazıdaki sayılar, her salvo 100 hasar vurursa.',
     oyna() {
-      [.4, 1.75, 3.1, 4.45, 5.8].forEach((t, i) => an(t, () => salvo(E.firtinaGulle, 'yanki', n => {
-        E.firtinaIsabet(hedef.s, hedef.mesh, n, i + 1, 4, p => izBirak(p, 1.8));
-        if (i < 2) durumKoy(`Elektrik yükü ${i + 1} / 3`, 1.3);
-        else an(sahneT + .12, () => { durumKoy('Topları ağır doluyor', 4); hasarHedef = .30 + (i - 2) * .12; });
-      }, 5)));
+      const BAG = 8; // iki tam tur, ardından iki salvo daha: atış kesilince bağın kopuşu görünür
+      for (let i = 0; i < 10; i++) an(.4 + i * 1.35, () => salvo(E.firtinaGulle, 'yanki', n => {
+        const kac = i % 4 + 1; E.firtinaIsabet(hedef.s, hedef.mesh, n, kac, BAG, p => izBirak(p, 1.8));
+        if (kac < 4) { hasarHedef += .03; durumKoy(`Yük ${kac} / 3 · biriken ${kac * 10}`, BAG); }
+        else an(sahneT + .12, () => { durumKoy('Patladı: 100 + 30 hasar', 1.6, true); hasarHedef += .16; });
+        if (i === 9) an(sahneT + BAG, () => durumKoy('Bağ koptu, yük silindi', 1.4, true));
+      }, 5));
     }
   },
   {
@@ -251,7 +253,7 @@ function adim(g, cizilsin = true) {
   if (!cizilsin) return;
   ciz();
   durumEl.style.opacity = durum ? 1 : 0;
-  if (durum) { durumY.textContent = `${durum.yazi} · ${durum.k.toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`; durumC.style.transform = `scaleX(${durum.k / durum.sure})`; (sn.id === 'rum' ? v2.set(hedef.s.x, 66, hedef.s.z) : v2.set(hedef.s.x + 3, 0, hedef.s.z + (sn.id === 'girdap' ? -1 : 1) * (sn.id === 'gok' || donus ? 38 : 24) - (sn.id === 'girdap' ? 26 : 0) + gorus * (sn.id === 'girdap' ? -.06 : .12))).project(o.C); durumEl.style.left = (v2.x + 1) / 2 * kap.clientWidth + 'px'; durumEl.style.top = (1 - v2.y) / 2 * kap.clientHeight + 'px'; }
+  if (durum) { durumY.textContent = durum.sade ? durum.yazi : `${durum.yazi} · ${durum.k.toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sn`; durumC.style.transform = `scaleX(${durum.k / durum.sure})`; (sn.id === 'rum' ? v2.set(hedef.s.x, 66, hedef.s.z) : v2.set(hedef.s.x + 3, 0, hedef.s.z + (sn.id === 'girdap' ? -1 : 1) * (sn.id === 'gok' || donus ? 38 : 24) - (sn.id === 'girdap' ? 26 : 0) + gorus * (sn.id === 'girdap' ? -.06 : .12))).project(o.C); durumEl.style.left = (v2.x + 1) / 2 * kap.clientWidth + 'px'; durumEl.style.top = (1 - v2.y) / 2 * kap.clientHeight + 'px'; }
 }
 kur(); yerlesim();
 // Isıtma: hasar katmanı, kor görünümü ve gülle efektleri ilk atıştan önce hazır olsun
