@@ -12,7 +12,7 @@ const EN_COK = 4200;
 const KAR_TURLERI = {
   sakin: { yogun: 620, boy: 1.0, iri: .55, dusus: .062, ruzgar: .012, hamle: .5, savrul: .017, iz: 0, tul: .10, serit: 0, sut: .012, tulHiz: 5 },
   lapa: { yogun: 1500, boy: 1.5, iri: .9, dusus: .094, ruzgar: .020, hamle: .5, savrul: .024, iz: 0, tul: .30, serit: .12, sut: .10, tulHiz: 7 },
-  tipi: { yogun: 1750, boy: .95, iri: .8, dusus: .20, ruzgar: .46, hamle: .45, savrul: .026, iz: 1.2, tul: .52, serit: 1, sut: .10, tulHiz: 95 }
+  tipi: { yogun: 1750, boy: .95, iri: .8, dusus: .128, ruzgar: .2944, hamle: .45, savrul: .026, iz: 1.2, tul: .52, serit: 1, sut: .10, tulHiz: 60.8 }
 };
 const ALANLAR = Object.keys(KAR_TURLERI.sakin);
 
