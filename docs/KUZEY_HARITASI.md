@@ -57,6 +57,12 @@ Kullanıcı seçimi **B**: `liman` 360 m yerine **457 m**, evler aynı boyda, de
 - Dersler: kristal desenli tane küçükken nokta gibi durur, düzensiz yumuşak yumak doğal görünür. Öndeki flu tane düzgün daire olursa su damlası sanılır. Kamera dik izdüşümlü; derinlik boy, hız ve gemi gidince kayma payıyla verilir.
 - Chrome 1728×817 2×: sakin, lapa lapa ve tipi 120-130 FPS (eski kar 126).
 
+## Orkalar (2026-12-31)
+Kuzey'e özel üç orka sürüsü (5, 4 ve 3 üye, ikisi yavru) açık denizde gezer; nefes alır, yunuslar, sıçrar, dalar. Yalnız görüntüdür: çarpışma, hasar ve ses yok. Yerleri saatten hesaplanır, herkes aynı orkayı aynı yerde görür.
+- Sürüler ve deniz rengi: `client/src/render/canliSurusu.js` → `HARITA_CANLISI.map2`. Yollar `shared/canliYollari.js` (3,5 · 2,8 · 2,1 km, kıyıya en dar 48 m); **ada yeri değişirse** `node tools/deniz-canlisi/yol.mjs map2` yeniden çalıştırılır.
+- Deneme: `node tools/deniz-canlisi/oyunda.mjs map2`. Üç saatlik gezide karaya değen yok (su üstünde en yakın 13 m). Yük: 12 orka 0-0,2 ms, 50 orka 0-0,5 ms.
+- Adım sırası ve dersler: `.claude/skills/deniz-canlisi/SKILL.md`. Zayıf bilgisayarda ölçülmedi.
+
 ## Ölçüm (2026-12-26, Chrome, 1728×817, 2×)
 Merkez, buz bölgesi ve kale önü 120 FPS; en yavaş %1 kare 10,5 ms. Doku yükü 404 MB (Çin 451, Baharat 342). Sekiz yeni yamaç dosyaların açılmış boyunu yaklaşık %13 büyüttü; oyunda yeniden ölçülmedi. `npm run check`: 44 geçti, 5 eski hata (bu işten önce de vardı).
 Bakılmayan: gece yarısı filosunun canlı çıkışı ve çevrimiçi oyun.

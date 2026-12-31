@@ -31,6 +31,7 @@
 | Gemi gövdeleri, gemi modelleri, Tripo, elit/koleksiyon | 30 | 20, 31, 32 |
 | Yelkenler, float, elit yelken | 31 | 30, 26 |
 | **Gemi oluşturma (adım sırası)** | `.claude/skills/gemi-olustur/SKILL.md` | 30, 32, 20 |
+| **Deniz canlısı (orka, balık; adım sırası)** | `.claude/skills/deniz-canlisi/SKILL.md` | 03, 50, 51 |
 | Atölye / önizleme sahneleri | 32 | 30, 31, 40 |
 | NPC aileleri, NPC gemileri, kademe, rütbe, boss | 40 | 20, 41, 30 |
 | NPC hareketleri, devriye, yapay zekâ, çarpışma | 41 | 40, 03 |

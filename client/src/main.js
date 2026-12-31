@@ -55,6 +55,7 @@ import { aileYelkeniTak, feneriKizart } from './render/npcAileGemi.js';
 import { krakenYap, krakenPoz, bossGemisi, aileNpcGemisi, aileNpcRutbeGuncelle, aileYelkenleriniTazele, uzakKaptanGemisi, uzakKaptanYelkenGuncelle, uzakKaptanBoyaGuncelle, uzakYelkenOnbellegiTemizle, govdeBoyaCoz, sandikYap, ficiYap, zipkinEfektKur } from './render/yaratiklar.js';
 import { dunyaKur, ADA_KIYI } from './render/dunya.js';
 import { kenarBulutKur } from './render/kenarBulut.js';
+import { canliSurusuKur } from './render/canliSurusu.js';
 import { gecisPerdesiKur } from './gecisPerdesi.js';
 import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
@@ -363,6 +364,7 @@ const deniz = {
 const ana = gemiYap(); S.add(ana.grup);
 const dunya = dunyaKur(S, deniz, aktifHaritaId, R);
 const kenarBulut = kenarBulutKur(S, () => kenarSecenekleri());
+const canliSurusu = canliSurusuKur(S, R, C, { hazirOlunca: () => programlariBitir(true) }); // haritanın deniz canlıları (Kuzey'de orka): yalnız görüntü
 const amazonAtmosfer = amazonAtmosferKur(S, {
   sesAyarAl: () => ses.ayarlar || { acik: ses.acik, ana: 0.92, ortam: 1 },
   baglamAl: () => ses.baglamAl?.()
@@ -7752,6 +7754,7 @@ function adim(dt, limanSakin = false) {
     }
   }
   deniz.guncelle(T, C, oyuncu.x, oyuncu.z, sisBas, sisBit, { map2Mi, map3Mi, ruhMu, camMu, baharatMu, karayipMi, cinMi, endulusMu, avustralyaMi, misirMi, japonyaMi, afrikaMi, sibiryaMi, kanadaMi, musonMu, amazonMu: aktifHaritaId === 'map1', tipiAktif: tipiDaralt, dt });
+  canliSurusu.guncelle(aktifHaritaId, dt, T, R.domElement.height, oyuncu, dusmanlar, uzakOyuncular);
   const kamVx = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? Math.cos(oyuncu.h) * (oyuncu.v || 0) : 0;
   const kamVz = (!env.acik && !tersane.acik && !bogulmus.aktif && oyuncu.hp > 0) ? -Math.sin(oyuncu.h) * (oyuncu.v || 0) : 0;
   if (binmeAni && oyuncu.hp < binmeHp - 1) binmeAni.gec(); // saldırı altında an kısa kesilir
@@ -8108,7 +8111,7 @@ window.oyun = {
   set hedef(p) { hedef = p ? new THREE.Vector3(p.x, 0, p.z) : null; },
   ates(x, z, yan) { return bordaAtesi(yan ?? bordaYonu(oyuncu, x, z), x, z); },
   set isaret(p) { isaretP = p ? new THREE.Vector3(p.x, 0, p.z) : null; },
-  env, tersane, skiller, profil, ag, fx, ofx, sarsit, sandiklar, ficilar, havuz: gulleHavuz,
+  env, tersane, skiller, profil, ag, fx, ofx, sarsit, sandiklar, ficilar, havuz: gulleHavuz, canliSurusu,
   set durakli(v) { durakli = v; },
   oyuncu, dusmanlar, kamera: C, renderer: R, girdi,
   haritaGecis, aktifHaritaAl: () => aktifHaritaId,

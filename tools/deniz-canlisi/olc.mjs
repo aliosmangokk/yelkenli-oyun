@@ -1,0 +1,10 @@
+// Sürünün yükünü ölçer, tek komut:  node tools/deniz-canlisi/olc.mjs orka [2560x1440]
+// Chrome görünmeden, ekran yenileme sınırı kapalı açılır; 1, 10 ve 50 canlı aynı denizde canlısız hâliyle kıyaslanır.
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import os from 'node:os'; import { spawn } from 'node:child_process'; import { createServer } from 'vite';
+const [tur = 'orka', boy = '2560x1440'] = process.argv.slice(2), KOK = path.resolve(import.meta.dirname, '../..'), CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+let bitti, kir; const son = new Promise((a, b) => { bitti = a; kir = b; });
+const alici = http.createServer((q, c) => { const p = []; q.on('data', d => p.push(d)); q.on('end', () => { c.writeHead(200, { 'Access-Control-Allow-Origin': '*' }); c.end(); const b = Buffer.concat(p).toString(); if (b === 'BİTTİ') bitti(); else if (b.startsWith('HATA')) kir(Error(b)); else console.log(b); }); });
+await new Promise(a => alici.listen(0, '127.0.0.1', a)); const v = await createServer({ configFile: path.join(KOK, 'vite.config.js'), server: { port: 5290, open: false, hmr: false }, logLevel: 'error' }); await v.listen();
+for (const f of ['canliOnizleme.js', 'canliOlc.js', 'render/denizCanlisi.js']) await v.transformRequest('/src/' + f);
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'canli-')), c = spawn(CHROME, ['--headless=new', '--no-first-run', '--use-angle=metal', '--disable-frame-rate-limit', '--disable-gpu-vsync', '--force-device-scale-factor=1', '--window-size=' + boy.replace('x', ','), '--user-data-dir=' + prof, `${v.resolvedUrls.local[0]}canli-onizleme.html?dur&tur=${tur}&olc=${alici.address().port}`], { stdio: 'ignore' }), z = setTimeout(() => kir(Error('ölçüm 180 saniyede bitmedi')), 180000);
+let kod = 0; try { await son; } catch (e) { console.error(e.message); kod = 1; } finally { clearTimeout(z); c.kill(); await v.close(); alici.closeAllConnections(); alici.close(); await new Promise(a => setTimeout(a, 500)); fs.rmSync(prof, { recursive: true, force: true }); } process.exit(kod);
