@@ -17,19 +17,23 @@ import { OZEL_YELKEN_PAKETLERI } from '../envanter.js';
 
 // Faz 1–3 yeni 3D varlıklar: Derin Deniz Krakeni, Yüzen Altın Ganimet Sandığı, Barut Fıçısı (Mayın), Zıpkın+Halat, Amiral Boss & Çevrimiçi Kaptan Gemisi.
 
+const KRAKEN_GOVDE_MAT = new THREE.MeshStandardMaterial({ color: 0x2a183b, roughness: .55, metalness: .15 });
+const KRAKEN_EMICI_MAT = new THREE.MeshStandardMaterial({ color: 0x6b2f6e, roughness: .6 });
+const KRAKEN_GOZ_MAT = new THREE.MeshStandardMaterial({ color: 0xffd24a, emissive: 0xff941a, emissiveIntensity: 1.5, roughness: .2 });
+const KRAKEN_BAS_GEO = new THREE.SphereGeometry(3.4, 16, 12);
+const KRAKEN_GOZ_GEO = new THREE.SphereGeometry(.58, 10, 8);
+const KRAKEN_SEG_GEOS = Array.from({ length: 4 }, (_, j) => new THREE.CylinderGeometry(.5 - j * .11, .62 - j * .12, 2.1, 8));
+
 export function krakenYap() {
   const grup = new THREE.Group();
-  const govdeMat = new THREE.MeshStandardMaterial({ color: 0x2a183b, roughness: .55, metalness: .15 });
-  const emiciMat = new THREE.MeshStandardMaterial({ color: 0x6b2f6e, roughness: .6 });
-  const gozMat = new THREE.MeshStandardMaterial({ color: 0xffd24a, emissive: 0xff941a, emissiveIntensity: 1.5, roughness: .2 });
 
   // Ana baş kubbesi
-  const bas = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), govdeMat);
+  const bas = new THREE.Mesh(KRAKEN_BAS_GEO, KRAKEN_GOVDE_MAT);
   bas.scale.set(1.15, 1.35, 1.05); bas.position.y = 2.2; bas.castShadow = true; grup.add(bas);
 
   // Parlayan iki göz
   [-1.25, 1.25].forEach(z => {
-    const goz = new THREE.Mesh(new THREE.SphereGeometry(.58, 10, 8), gozMat);
+    const goz = new THREE.Mesh(KRAKEN_GOZ_GEO, KRAKEN_GOZ_MAT);
     goz.position.set(2.8, 2.7, z); grup.add(goz);
   });
 
@@ -42,8 +46,7 @@ export function krakenYap() {
     pivot.rotation.y = -aci;
     const parcalar = [];
     for (let j = 0; j < 4; j++) {
-      const r1 = .62 - j * .12, r2 = .5 - j * .11, h = 2.1;
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, h, 8), j % 2 ? emiciMat : govdeMat);
+      const seg = new THREE.Mesh(KRAKEN_SEG_GEOS[j], j % 2 ? KRAKEN_EMICI_MAT : KRAKEN_GOVDE_MAT);
       seg.position.set(j * .75, j * 1.45 + .8, 0);
       seg.rotation.z = -.28 - j * .16;
       seg.castShadow = true;
@@ -571,6 +574,10 @@ export function ficiYap() {
   tehlike.rotation.x = -Math.PI / 2; tehlike.position.y = .25; g.add(tehlike);
   g.userData.halka = tehlike;
   return g;
+}
+
+export function ficiKaynakTemizle(mesh) {
+  mesh?.userData?.halka?.material?.dispose?.();
 }
 
 // 4: 3D Zıpkın & Halat efekti — sabit 12-slot Zero-GC havuz!

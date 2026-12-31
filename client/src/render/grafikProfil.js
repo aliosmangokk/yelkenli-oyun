@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-// Tek grafik sürümü: V4.5.1 (Nihai). Eski sürümler (V4.2–V4.4) git geçmişindedir.
+// Tek grafik sürümü: V4.5.2 (Nihai). Eski sürümler (V4.2–V4.4) git geçmişindedir.
 export const GRAFIK_AYAR = {
   v45: {
-    ad: 'V4.5.1 (Nihai Sürüm)',
+    ad: 'V4.5.2 (Nihai Sürüm)',
     msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA
     pikselButce: 0,         // 0 = tam ekran çözünürlüğü
     keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme

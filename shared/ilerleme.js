@@ -6,6 +6,8 @@ import { haritaBul } from './haritalar.js';
 import { HARITA_DUZENI, haritaKomsulari } from './haritaDuzeni.js';
 
 export const BASLANGIC_HARITASI = 'map3';
+// Ruh Ağacı Koyu şimdilik oyundan kapalı tutulur (ileride tek anahtarla geri açılır; top gereksinimleri korunur)
+export const RUH_ACIK = false;
 const DUZEN = HARITA_DUZENI.flat();
 // Kuzey'in son görevi (Buz Tacı) yalnız gece 00:00 olayında yapılır: hak ilk 3 görevle gelir
 const HAK_GOREV_SAYISI = { map2: 3 };
@@ -59,8 +61,11 @@ export function haritaHakkiKullan(acilis, haklar, hedefId) {
   return { acik: [...acilis.acik, hedefId], kullanilan: { ...acilis.kullanilan, [hak.kaynak]: hedefId } };
 }
 
-// Ruh Ağacı Koyu düzenin dışındadır ve herkese açıktır.
+// Ruh Ağacı Koyu düzenin dışındadır; RUH_ACIK = true olduğunda herkese açıktır.
 export function haritaGirisKontrol(hedefId, { acilis = haritaAcilisVarsayilan(), haklar = [], zorlaAcik = false } = {}) {
+  if (hedefId === 'ruh' && !RUH_ACIK) {
+    return { acik: false, acilabilir: false, kisa: 'Kapalı', sebep: 'Ruh Ağacı Koyu şimdilik kapalı.' };
+  }
   if (zorlaAcik || !DUZEN.includes(hedefId) || acilis.acik.includes(hedefId)) return { acik: true, acilabilir: false, sebep: '', kisa: 'Açık Deniz' };
   const ad = haritaBul(hedefId).ad;
   if (haklar.some(h => h.hedefler.includes(hedefId))) {

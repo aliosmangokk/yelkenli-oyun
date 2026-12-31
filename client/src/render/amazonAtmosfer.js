@@ -288,18 +288,46 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
   }
 
   // Ormana yağan yağmur: tok gövde + yaprakların ince hışırtısı. Tek tek damla ("şıp") sesi YOK (kullanıcı kapattırdı, geri koyma)
+  let yagmurDugumler = null;
+  let yagmurKapatSn = 0;
+  let sonAnaSesC = -1;
+  function yagmurTamponHazirla() {
+    if (!pinkBuf) pinkBuf = gurultuBufferYap(sesCtx, 5.0, 'pink');
+    if (!brownBuf) brownBuf = gurultuBufferYap(sesCtx, 4.6, 'brown');
+  }
   function yagmurSesiKur() {
-    pinkBuf = gurultuBufferYap(sesCtx, 5.0, 'pink');
-    brownBuf = gurultuBufferYap(sesCtx, 4.6, 'brown');
+    if (!sesCtx || !anaGain || yagmurDugumler) return;
+    yagmurTamponHazirla();
+    const dugumler = [];
     const katman = (tip, hz, hp, q) => {
       const src = sesCtx.createBufferSource(), g = sesCtx.createGain(), f = sesCtx.createBiquadFilter();
       src.buffer = pinkBuf; src.loop = true; src.playbackRate.value = hp ? 1.13 : 1; // iki katman aynı anda başa sarmasın
       f.type = tip; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0;
       src.connect(f); f.connect(g); g.connect(anaGain); src.start();
+      dugumler.push({ src, f, g });
       return g;
     };
     yagmurGain = katman('lowpass', 1100, false, .4);
     yaprakGain = katman('bandpass', 3600, true, .5);
+    yagmurDugumler = dugumler;
+  }
+  function yagmurSesiDurdur() {
+    if (!yagmurDugumler) return;
+    for (const d of yagmurDugumler) {
+      try { d.src.stop(); } catch {}
+      try { d.src.disconnect(); d.f.disconnect(); d.g.disconnect(); } catch {}
+    }
+    yagmurDugumler = null;
+    yagmurGain = null;
+    yaprakGain = null;
+  }
+
+  let girdiDinleyiciAktif = true;
+  function girdiDinleyiciSil() {
+    if (!girdiDinleyiciAktif) return;
+    girdiDinleyiciAktif = false;
+    window.removeEventListener('pointerdown', sesBaslat);
+    window.removeEventListener('keydown', sesBaslat);
   }
 
   function sesBaslat() {
@@ -311,12 +339,14 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
         anaGain = sesCtx.createGain();
         anaGain.gain.value = 0.0;
         anaGain.connect(b.hedef || sesCtx.destination);
-        yagmurSesiKur();
       }
+      if (sesCtx.state === 'running') girdiDinleyiciSil();
+      else sesCtx.addEventListener?.('statechange', () => { if (sesCtx?.state === 'running') girdiDinleyiciSil(); });
       return;
     }
     if (sesCtx) {
       if (sesCtx.state === 'suspended') sesCtx.resume().catch(() => {});
+      if (sesCtx.state === 'running') girdiDinleyiciSil();
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -326,7 +356,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       anaGain = sesCtx.createGain();
       anaGain.gain.value = 0.0;
       anaGain.connect(sesCtx.destination);
-      yagmurSesiKur();
+      if (sesCtx.state === 'running') girdiDinleyiciSil();
     } catch {}
   }
 
@@ -341,6 +371,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
 
   function gokGurultusuCal(siddet = 0.8, sert = false) {
     if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
+    yagmurTamponHazirla();
     const simdi = sesCtx.currentTime;
 
     // 1) Derin sub-bass şimşek vuruşu
@@ -396,6 +427,7 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
   let sonKusTip = -1;
   function amazonHayvanSesiCal() {
     if (!sesCtx || !anaGain || sesCtx.state !== 'running' || sesCarpanAl() <= 0.01) return;
+    yagmurTamponHazirla();
     const simdi = sesCtx.currentTime;
     let tip = Math.floor(Math.random() * 6);
     if (tip === sonKusTip) tip = (tip + 1 + Math.floor(Math.random() * 4)) % 6;
@@ -510,7 +542,17 @@ void main(){ vec4 c = texture2D(uMap, vUv); if (c.a < 0.05) discard; gl_FragColo
       grup.visible = !!aktif;
       const sesC = aktif ? sesCarpanAl() : 0;
       if (sesCtx && anaGain) {
-        anaGain.gain.setTargetAtTime(sesC, sesCtx.currentTime, 0.25);
+        if (aktif && sesC > 0.005) {
+          yagmurKapatSn = 0;
+          if (!yagmurDugumler) yagmurSesiKur();
+        } else if (yagmurDugumler) {
+          yagmurKapatSn += dt;
+          if (yagmurKapatSn >= 1.5) { yagmurSesiDurdur(); yagmurKapatSn = 0; }
+        }
+        if (Math.abs(sesC - sonAnaSesC) > 0.002) {
+          sonAnaSesC = sesC;
+          anaGain.gain.setTargetAtTime(sesC, sesCtx.currentTime, 0.25);
+        }
       }
       if (!aktif) { sisOran = 0; return; }
 

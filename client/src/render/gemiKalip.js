@@ -3,12 +3,18 @@ import * as THREE from 'three';
 
 const coz = (s, T) => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new T(a.buffer); };
 const inen = [];
+const dokuOnbellek = new Map();
 export const kalipDokuHazir = () => Promise.all(inen);
-// Dokuyu arka planda indirir; inene kadar düz renk durur (gemi siyah görünmez)
+// Dokuyu arka planda indirir; inene kadar düz renk durur (gemi siyah görünmez) — aynı URL tek GPU dokusunu paylaşır
 export function kalipDoku(yol, renk) {
+  const mevcut = dokuOnbellek.get(yol);
+  if (mevcut) return mevcut;
   const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = renk; x.fillRect(0, 0, 1, 1);
   const t = new THREE.CanvasTexture(c);
-  inen.push(new THREE.ImageLoader().loadAsync(yol).then(i => { t.dispose(); t.image = i; t.needsUpdate = true; }, () => console.warn('Kalıp dokusu inmedi:', yol)));
+  dokuOnbellek.set(yol, t);
+  const p = new THREE.ImageLoader().loadAsync(yol).then(i => { t.dispose(); t.image = i; t.needsUpdate = true; }, () => { dokuOnbellek.delete(yol); console.warn('Kalıp dokusu inmedi:', yol); });
+  inen.push(p);
+  p.finally(() => { const idx = inen.indexOf(p); if (idx >= 0) inen.splice(idx, 1); });
   return t;
 }
 const depo = new Map();

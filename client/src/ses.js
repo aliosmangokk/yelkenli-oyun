@@ -117,14 +117,16 @@ export function sesKur() {
     yanki = ctx.createConvolver(); yanki.buffer = ir;
     const yg = ctx.createGain(); yg.gain.value = .72; yanki.connect(yg); yg.connect(efektGain);
 
-    // 5. Doygunluk eğrileri (yumuşak sıcak + sert barut şoku)
-    doygun = new Float32Array(1024);
-    sertDoygun = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) {
-      const x = i / 511.5 - 1;
+    // 5. Doygunluk eğrileri (yumuşak sıcak + sert barut şoku — 1025 tekil uzunluk ile x=0 tam 0.0, TailTime=0)
+    doygun = new Float32Array(1025);
+    sertDoygun = new Float32Array(1025);
+    for (let i = 0; i < 1025; i++) {
+      const x = i / 512 - 1;
       doygun[i] = Math.tanh(x * 2.8) / Math.tanh(2.8);
       sertDoygun[i] = Math.tanh((x + .12 * x * x) * 5.2);
     }
+    doygun[512] = 0;
+    sertDoygun[512] = 0;
     if (hazineHam && !hazineBuf) ctx.decodeAudioData(hazineHam.slice(0)).then(d => { hazineBuf = d; hazineHam = null; }).catch(() => {});
     if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; kaleCaniHam = null; }).catch(() => {});
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; satinalHam = null; }).catch(() => {});
@@ -133,19 +135,32 @@ export function sesKur() {
     if (havaiHam && !havaiBuf) havaiCoz();
     if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; gorevHam = null; }).catch(() => {});
     durumSenkron();
+    if (ctx.state === 'running') girdiDinleyiciTemizle();
+    else ctx.addEventListener?.('statechange', () => { if (ctx?.state === 'running') girdiDinleyiciTemizle(); });
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
   }
-  ['pointerdown', 'keydown', 'click'].forEach(o => addEventListener(o, baslat, { passive: true }));
+  const GIRDI_OLAYLARI = ['pointerdown', 'keydown', 'click'];
+  let girdiBagli = true;
+  function girdiDinleyiciTemizle() {
+    if (!girdiBagli) return;
+    girdiBagli = false;
+    GIRDI_OLAYLARI.forEach(o => removeEventListener(o, baslat));
+  }
+  GIRDI_OLAYLARI.forEach(o => addEventListener(o, baslat, { passive: true }));
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', durumSenkron);
 
   // Ses zinciri: kaynak → [doygunluk] → uzaklık filtresi → kazanç → ana + yankı
-  function zincir(s, { yankiPay = .45, bozuk = false, sert = false } = {}) {
+  function zincir(s, { yankiPay = .45, bozuk = false, sert = false, omur = 5.5 } = {}) {
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + 10500 * s * s; // uzak ses boğuklaşır
     const g = ctx.createGain(); g.gain.value = .22 + .78 * s;
+    let w = null;
     let giris = f;
-    if (bozuk || sert) { const w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = 'none'; w.connect(f); giris = w; }
+    if (bozuk || sert) { w = ctx.createWaveShaper(); w.curve = sert ? sertDoygun : doygun; w.oversample = 'none'; w.connect(f); giris = w; }
     f.connect(g); g.connect(efektGain);
     const ys = ctx.createGain(); ys.gain.value = yankiPay * (1.25 - .45 * s); g.connect(ys); ys.connect(yanki);
+    setTimeout(() => {
+      try { w?.disconnect(); f.disconnect(); g.disconnect(); ys.disconnect(); } catch {}
+    }, Math.max(2500, Math.round(omur * 1000)));
     return giris;
   }
   const r = (a, b) => a + Math.random() * (b - a);

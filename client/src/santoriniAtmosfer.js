@@ -22,25 +22,31 @@ function martiGolgeDokuYap() {
   return tex;
 }
 
+const YUNUS_GOVDE_GEO = new THREE.SphereGeometry(1, 10, 8);
+const YUNUS_KARIN_GEO = new THREE.SphereGeometry(1, 8, 6);
+const YUNUS_BURUN_GEO = new THREE.ConeGeometry(0.28, 1.05, 7);
+const YUNUS_SIRT_GEO = new THREE.ConeGeometry(0.26, 0.95, 4);
+const YUNUS_KUYRUK_GEO = new THREE.BoxGeometry(1.45, 0.10, 0.62);
+
 function yunusMeshYap(matGovde, matKarin) {
   const grp = new THREE.Group();
-  const govde = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), matGovde);
+  const govde = new THREE.Mesh(YUNUS_GOVDE_GEO, matGovde);
   govde.scale.set(0.55, 0.62, 2.35);
   grp.add(govde);
-  const karin = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), matKarin);
+  const karin = new THREE.Mesh(YUNUS_KARIN_GEO, matKarin);
   karin.scale.set(0.42, 0.35, 1.95);
   karin.position.set(0, -0.22, 0.08);
   grp.add(karin);
-  const burun = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.05, 7), matGovde);
+  const burun = new THREE.Mesh(YUNUS_BURUN_GEO, matGovde);
   burun.rotation.x = Math.PI * 0.5;
   burun.position.set(0, -0.05, 2.45);
   grp.add(burun);
-  const sirt = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.95, 4), matGovde);
+  const sirt = new THREE.Mesh(YUNUS_SIRT_GEO, matGovde);
   sirt.scale.set(0.32, 1.0, 1.15);
   sirt.rotation.x = -0.35;
   sirt.position.set(0, 0.72, -0.15);
   grp.add(sirt);
-  const kuyruk = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.10, 0.62), matGovde);
+  const kuyruk = new THREE.Mesh(YUNUS_KUYRUK_GEO, matGovde);
   kuyruk.position.set(0, 0.02, -2.35);
   grp.add(kuyruk);
   grp.scale.setScalar(1.25);
@@ -65,6 +71,14 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
   const martiMatKanatUc = new THREE.MeshBasicMaterial({ color: 0x3b4858 });
   const martiGolgeTex = martiGolgeDokuYap();
   const martiGolgeGeo = new THREE.PlaneGeometry(7.2, 3.6);
+  const martiGolgeMat = new THREE.MeshBasicMaterial({
+    map: martiGolgeTex,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false
+  });
+  const martiGovGeo = new THREE.ConeGeometry(0.28, 1.9, 5);
+  const martiKanatUcGeo = new THREE.PlaneGeometry(0.65, 0.72);
   const kanatGeo = new THREE.PlaneGeometry(2.6, 0.85);
   kanatGeo.translate(1.3, 0, 0);
   const kanatSolGeo = new THREE.PlaneGeometry(2.6, 0.85);
@@ -81,7 +95,7 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
   for (let i = 0; i < MARTI_SAYI; i++) {
     const suru = suruMerkezleri[i % suruMerkezleri.length];
     const kus = new THREE.Group();
-    const gov = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.9, 5), martiMatGovde);
+    const gov = new THREE.Mesh(martiGovGeo, martiMatGovde);
     gov.rotation.x = Math.PI * 0.5;
     kus.add(gov);
 
@@ -89,10 +103,10 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
     kSag.rotation.x = -Math.PI * 0.5;
     const kSol = new THREE.Mesh(kanatSolGeo, martiMatGovde);
     kSol.rotation.x = -Math.PI * 0.5;
-    const ucSag = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.72), martiMatKanatUc);
+    const ucSag = new THREE.Mesh(martiKanatUcGeo, martiMatKanatUc);
     ucSag.position.set(2.35, 0.01, 0);
     kSag.add(ucSag);
-    const ucSol = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.72), martiMatKanatUc);
+    const ucSol = new THREE.Mesh(martiKanatUcGeo, martiMatKanatUc);
     ucSol.position.set(-2.35, 0.01, 0);
     kSol.add(ucSol);
 
@@ -101,15 +115,7 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
     kus.renderOrder = 18;
     martiGrup.add(kus);
 
-    const golge = new THREE.Mesh(
-      martiGolgeGeo,
-      new THREE.MeshBasicMaterial({
-        map: martiGolgeTex,
-        transparent: true,
-        opacity: 0.34,
-        depthWrite: false
-      })
-    );
+    const golge = new THREE.Mesh(martiGolgeGeo, martiGolgeMat);
     golge.rotation.x = -Math.PI * 0.5;
     golge.position.y = 0.62;
     golge.renderOrder = 6;
@@ -194,10 +200,11 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
   }
   kok.add(yunusGrup);
 
-  function guncelle(dt, t, _ox, _oz, aktif = true) {
+  function guncelle(dt, t, ox, oz, aktif = true) {
     const calis = !!ayar.etkin && !!aktif;
     kok.visible = calis;
     if (!calis) return;
+    const konumVar = Number.isFinite(ox) && Number.isFinite(oz);
 
     // 1) Martılar
     martiGrup.visible = ayar.martiAcik;
@@ -205,6 +212,14 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
       for (let i = 0; i < MARTI_SAYI; i++) {
         const m = martilar[i];
         m.aci += m.hiz * dt;
+        if (konumVar) {
+          const sdx = m.suru.x - ox, sdz = m.suru.z - oz;
+          if (sdx * sdx + sdz * sdz > 620 * 620) {
+            m.kus.visible = m.golge.visible = false;
+            continue;
+          }
+        }
+        m.kus.visible = m.golge.visible = true;
         const r = m.suru.r + m.rOfs + Math.sin(t * 0.45 + m.kanatFaz) * 14;
         const x = m.suru.x + Math.cos(m.aci) * r;
         const z = m.suru.z + Math.sin(m.aci) * r;
@@ -232,6 +247,15 @@ export function santoriniAtmosferKur(sahne, { karaVarMi }) {
     if (ayar.yunusAcik) {
       for (let i = 0; i < yunuslar.length; i++) {
         const y = yunuslar[i];
+        if (konumVar) {
+          const ydx = y.x0 - ox, ydz = y.z0 - oz;
+          if (ydx * ydx + ydz * ydz > 520 * 520) {
+            y.mesh.visible = false;
+            y.cikisHalkaAtildi = false;
+            y.dalisHalkaAtildi = false;
+            continue;
+          }
+        }
         const yerelT = (t + y.faz) % y.periyot;
         if (yerelT < y.sicramaSure) {
           const p = yerelT / y.sicramaSure;

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { adaMaskeUret } from './adaMaske.js';
 import { hazirlikIzle } from '../hazirlik.js';
 
@@ -18,11 +19,52 @@ if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && t
   } catch { isci = null; }
 }
 
-const isciyle = (url, karli, maxBoyut) => new Promise((tamam, hata) => {
+const isciyle = is => new Promise((tamam, hata) => {
   if (!isci) { hata('işçi yok'); return; }
   bekleyen.set(++sayac, { tamam, hata });
-  isci.postMessage({ id: sayac, url: new URL(url, location.href).href, karli, maxBoyut });
+  isci.postMessage({ id: sayac, ...is });
 });
+
+// ---- Ada dokusu (resim, maske, sis, köprü, bina) ----
+// İşçide çözülür, ekran kartına kare başına bir tane yüklenir: ada ilk kez görününce oyun donmaz.
+// Renk, saydamlık ve yön THREE.TextureLoader ile bayt bayt aynıdır.
+let cizici = null;
+export function adaCiziciAyarla(R) { cizici = R; }
+const dokuSirasi = [];
+let dokuRaf = 0;
+function dokuSirasiIsle() {
+  const { t, gecerli, tamam } = dokuSirasi.shift();
+  dokuRaf = dokuSirasi.length ? requestAnimationFrame(dokuSirasiIsle) : 0;
+  if (!gecerli()) { t.onUpdate?.(); tamam(null); return; } // harita değişti: çözülmüş resmi bırak
+  cizici?.initTexture(t);
+  tamam(t);
+}
+
+export const adaDosyasi = url => fetch(url).then(y => {
+  if (!y.ok) throw new Error(`${y.status} ${url}`);
+  return y.blob();
+});
+
+// dosya: Blob. ayar(doku) yüklemeden önce çağrılır. gecerli() false dönerse yüklenmez, sonuç null olur
+export async function adaDokusu(dosya, ayar, { cevir = true, gecerli = () => true } = {}) {
+  let t;
+  try {
+    const img = await isciyle({ dosya, cevir });
+    t = new THREE.Texture(img);
+    t.flipY = false; // işçide çevrildi
+    t.onUpdate = () => { img.close(); t.onUpdate = null; }; // ekran kartına geçince RAM kopyasını bırak
+    t.needsUpdate = true;
+  } catch { // işçi yoksa eski yol: tarayıcı ilk çizimde çözer
+    const adres = URL.createObjectURL(dosya);
+    try { t = await new THREE.TextureLoader().loadAsync(adres); } finally { URL.revokeObjectURL(adres); }
+    t.flipY = cevir;
+  }
+  ayar?.(t);
+  return new Promise(tamam => {
+    dokuSirasi.push({ t, gecerli, tamam });
+    if (!dokuRaf) dokuRaf = requestAnimationFrame(dokuSirasiIsle);
+  });
+}
 
 async function anaPencerede(url, karli, maxBoyut) {
   const img = new Image();
@@ -55,9 +97,16 @@ export function adaMaxBoyutAyarla(gpuMax) {
 const kucukCache = new Map(); // url → küçük önizleme (mini-harita 4K görseli tekrar çözmesin ve ImageBitmap sızdırmasın)
 function kucukKaydet(url, kucuk) {
   if (!kucuk) return;
+  if (kucukCache.has(url)) {
+    const mevcut = kucukCache.get(url);
+    if (mevcut && mevcut !== kucuk) kucuk?.close?.();
+    return;
+  }
   if (kucukCache.size >= 64) { // en kalabalık harita 39 ada: açık haritanın resmi asla kapatılmaz
-    // close() çağrılmaz: resmi mini harita hâlâ çiziyor olabilir; kullanan kalmayınca bellek kendiliğinden boşalır
-    kucukCache.delete(kucukCache.keys().next().value);
+    const eskiAnahtar = kucukCache.keys().next().value;
+    const eski = kucukCache.get(eskiAnahtar);
+    kucukCache.delete(eskiAnahtar);
+    if (eski?.close) setTimeout(() => { try { eski.close(); } catch {} }, 2500);
   }
   kucukCache.set(url, kucuk);
 }
@@ -65,7 +114,7 @@ function kucukKaydet(url, kucuk) {
 export function adaYukle(url, karli, maxBoyut = aktifMaxBoyut) {
   let p = suren.get(url);
   if (!p) {
-    p = hazirlikIzle('ada', isciyle(url, karli, maxBoyut).catch(() => anaPencerede(url, karli, maxBoyut)).then(M => {
+    p = hazirlikIzle('ada', isciyle({ url: new URL(url, location.href).href, karli, maxBoyut }).catch(() => anaPencerede(url, karli, maxBoyut)).then(M => {
       if (M?.kucuk) kucukKaydet(url, M.kucuk);
       return M;
     }).finally(() => suren.delete(url)));
@@ -81,10 +130,10 @@ export function adaKucukAl(url, karli) {
     return Promise.resolve(k);
   }
   if (suren.has(url)) return suren.get(url).then(M => M?.kucuk || null);
-  return isciyle(url, karli, 512).catch(() => anaPencerede(url, karli, 512)).then(M => {
+  return isciyle({ url: new URL(url, location.href).href, karli, maxBoyut: 512, sadeceKucuk: true }).catch(() => anaPencerede(url, karli, 512)).then(M => {
     M?.img?.close?.();
     if (M?.kucuk) kucukKaydet(url, M.kucuk);
-    return M?.kucuk || null;
+    return kucukCache.get(url) || M?.kucuk || null;
   });
 }
 

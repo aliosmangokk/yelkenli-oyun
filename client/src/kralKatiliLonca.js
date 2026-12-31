@@ -2,6 +2,7 @@
 // Liman/ada seçildiğinde yalnızca LONCA_KONUMLAR içine { x, z, ad, konusmaR } eklenmesi yeterlidir; dünya-içi iskele madalyonu otomatik aktif olur.
 import * as THREE from 'three';
 import { haritaBul } from '../../shared/haritalar.js';
+import { RUH_ACIK } from '../../shared/ilerleme.js';
 import { GEMI_MODELLERI } from '../../shared/ekipman.js';
 import { aileBul, aileItibarTemizle, dostAileIdBul, aileCephaneciBonusu, AILE_ITIBAR_ATESKES_ESIK, AILE_ITIBAR_DOST_ESIK } from '../../shared/aileler.js';
 import { RUH_FILO_AILE, RUH_BOSS_REF } from '../../shared/npc/index.js';
@@ -27,7 +28,7 @@ const DIGER_AILELER = [
   ['santorini_filo', 'map3'], ['herkul_sutunlari', 'endulus'], ['apofis_filosu', 'misir'], ['anansi_kardesligi', 'afrika'],
   ['sis_kurtlari', 'cam'], ['mamut_disi', 'sibirya'], ['altin_kervan', 'baharat'], ['lanetli_kurkculer', 'kanada'],
   ['kara_fener', 'karayip'], ['muson_kaplanlari', 'muson'], ['yesim_nobet', 'cin'], ['dokuz_kuyruk', 'japonya'],
-  ['guneyin_disleri', 'avustralya'], ['ruh_filo', 'ruh']
+  ['guneyin_disleri', 'avustralya'], ...(RUH_ACIK ? [['ruh_filo', 'ruh']] : [])
 ];
 const AILE_LIDER = { santorini_filo: 'Talos Zırhlısı', ruh_filo: RUH_BOSS_REF.ad };
 const AILE_RENK = { dokuz_kuyruk: '#e2718c' }; // ailenin kendi koyu kızılı lacivert zeminde okunmuyor

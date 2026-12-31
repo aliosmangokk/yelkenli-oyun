@@ -79,20 +79,35 @@ export function batisSuKur(S) {
     mesh.frustumCulled = false; mesh.renderOrder = 2; S.add(mesh);
     return { mesh, u: mat.uniforms, yas: OMUR };
   });
-  let sira = 0, isit = 2; // ilk karelerde görünmez çizilir: gölgelendirici ilk batışta takılma yapmasın
+  let sira = 0, isit = 2, silIstendi = false, silindi = false; // ilk karelerde görünmez çizilir: gölgelendirici ilk batışta takılma yapmasın
+  function hemenSil() {
+    if (silindi) return;
+    silindi = true;
+    for (const h of havuz) { S.remove(h.mesh); h.mesh.material.dispose(); }
+    temel.dispose();
+    geo.dispose();
+  }
   return {
     ac(x, z, m = 1, guc = 1) {
+      if (silindi) return;
       const h = havuz[sira++ % HAVUZ];
       h.yas = 0; h.u.uMerkez.value.set(x, z); h.u.uYari.value = YARICAP * m;
       h.u.uTohum.value = Math.random() * 40; h.u.uGuc.value = guc;
     },
     guncelle(dt, T) {
+      if (silindi) return;
       if (isit > 0) isit--;
+      let aktifVar = false;
       for (const h of havuz) {
-        if (h.yas < OMUR) h.yas += dt;
+        if (h.yas < OMUR) { h.yas += dt; if (h.yas < OMUR) aktifVar = true; }
         h.mesh.visible = isit > 0 || h.yas < OMUR;
         h.u.uYas.value = h.yas; h.u.uT.value = T;
       }
+      if (silIstendi && isit <= 0 && !aktifVar) hemenSil();
+    },
+    sil() {
+      silIstendi = true;
+      if (isit <= 0 && havuz.every(h => h.yas >= OMUR)) hemenSil();
     }
   };
 }

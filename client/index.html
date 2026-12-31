@@ -445,7 +445,10 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
   box-shadow:0 2px 6px rgba(0,0,0,.9),inset 0 1px 2px rgba(255,232,175,.38)}
 .ge-kutu.dusman .ge-madalyon,.ge-kutu.boss .ge-madalyon{background:radial-gradient(circle at 50% 34%,#66241d 0%,#180908 100%)}
 .ge-kutu.uzak .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1d5a6e 0%,#091b22 100%)}
-.ge-kutu.grup .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1e6a46 0%,#082016 100%);border-color:#6effb8}
+.ge-kutu.grup .ge-madalyon,.ge-kutu.filo-dost .ge-madalyon{background:radial-gradient(circle at 50% 34%,#1e6a46 0%,#082016 100%);border-color:#6effb8}
+.ge-kutu.filo-dost .ge-ad{color:#9ff7cc}
+.ge-kutu.filo-dusman .ge-ad{color:#ff8078}
+.ge-kutu.filo-dusman .filo-arma .fa{filter:drop-shadow(0 0 6px rgba(255,46,46,.85)) drop-shadow(0 2px 3px rgba(0,0,0,.9))}
 .ge-kutu.kilitli .ge-madalyon{border-color:#ffe39a;box-shadow:0 0 8px rgba(255,214,96,.65),0 2px 6px rgba(0,0,0,.9)}
 .ge-madalyon.rozet-kral-katili{background:radial-gradient(circle at 50% 34%,#6e1913 0%,#1a0504 100%);border-color:#ffd06e;
   box-shadow:0 0 9px rgba(255,82,54,.68),0 2px 6px rgba(0,0,0,.95)}
@@ -482,7 +485,6 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
   background:linear-gradient(180deg,#0a0908 0%,#171411 50%,#0e0c0a 100%);
   box-shadow:inset 0 2px 4px rgba(0,0,0,.95)}
 .ge-kutu.boss .ge-bar{width:196px;height:14px}
-.ge-kutu.kule .ge-bar{width:84px}
 .ge-bar-iz{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:0 50%;
   background:linear-gradient(180deg,#fffce8 0%,#ffd95c 48%,#ff8c22 100%);
   box-shadow:0 0 10px rgba(255,214,82,.92)}
@@ -584,7 +586,6 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
 .ge-alt-bar.acik{display:block}
 .ge-alt-dolgu{height:100%;width:0%;transform-origin:0 50%;background:linear-gradient(90deg,#5ef0ff,#9bf7ff,#36b5e8)}
 .ge-alt-dolgu.tamir{background:linear-gradient(90deg,#4df0a4,#a8ffd8,#28b874)}
-/* Takılı güverteler: can barının altında 18px kareler (8 adet bar genişliğine sığar) */
 /* Kaptan plakası: kurukafa isim satırının soluna, filo kalkanı sağına asılır; yer kaplamazlar, bar ve güverteler oynamaz.
    Orta çizgileri ve dışa taşmaları (43px) aynıdır. Kalkan sivri olduğu için dolu kutuyla eşit görünsün diye daha büyük çizilir. */
 .fa{display:block;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
@@ -654,11 +655,62 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
 .ge-flama i{width:3px;height:15px;background:var(--f) calc(var(--i) * -3px) 0/30px 15px no-repeat;animation:ge-flama 1.1s ease-in-out calc(var(--i) * .09s - 1.1s) infinite}
 @keyframes ge-flama{0%,100%{transform:translateY(calc(var(--i) * -.26px));filter:brightness(1.12)}50%{transform:translateY(calc(var(--i) * .26px));filter:brightness(.82)}}
 .ge-kutu.muhafiz.altin .ge-bar-dolgu{background:linear-gradient(180deg,#ffe9a8 0%,#e0a93a 45%,#8a5a14 100%)}
-.ge-guverteler{display:flex;justify-content:center;gap:3px;margin:5px 7px 0 21px}
+/* V2 Can Barı (2026-12-31, varsayılan): küçük ve ferah plaka. Ölçülerin son sözü buradadır; yukarıdaki kurallar renk ve biçimdir */
+.ge-kutu:not(.boss){padding:0}
+.ge-kutu.kilitli{transform:translate(-50%,-100%)}
+.ge-kutu.kilitli.darbe{transform:translate(-50%,-100%) scale(1.07)}
+.ge-kutu:not(.boss):not(.muhafiz) .ge-bar{width:112px;height:11px}
+.ge-kutu.kule:not(.boss):not(.muhafiz) .ge-bar{width:84px} /* daha dar olursa 12000 / 12000 yazısı armanın altına girer */
+.ge-bar-cerceve{padding:1.5px;border-width:1px;box-shadow:0 2px 6px rgba(0,0,0,.8)}
+.ge-kutu:not(.boss) .ge-bar-cerceve .ge-hp-yazi{font-size:9.5px;letter-spacing:.2px}
+.ge-kutu:not(.boss) .ge-bar-seg{-webkit-mask:linear-gradient(90deg,#000 26%,transparent 26% 74%,#000 74%);mask:linear-gradient(90deg,#000 26%,transparent 26% 74%,#000 74%)} /* bölme çizgisi rakamın üstünden geçmez */
+.ge-kutu:not(.boss) .ge-bar-centik{display:none}
+.ge-bar-dolgu.uc::before{opacity:.45;box-shadow:none}
+.ge-percin{zoom:.75}
+.ge-kutu:not(.boss) .ge-ust{align-self:center;box-sizing:border-box;width:max-content;min-width:116px;margin:0 -203px 6px -197px;padding:2px 9px;font-size:10px;line-height:13px;letter-spacing:.35px;border-radius:3px;translate:-.5px 0} /* eksi kenar: uzun isim kutuyu genişletmez */
+.ge-kutu.kule .ge-ust{min-width:88px}
+.ge-kutu:is(.oyuncu,.uzak):is(.filolu,[class*="pvp-k"]) .ge-ust{padding-inline:12px}
+.ge-kutu[class*="pvp-k"] .ge-ust{box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.ge-madalyon,.ge-madalyon[data-rtb-kademe]{width:17px;height:17px;border-width:1.5px;outline-width:1px;margin:-2px -5px -2px 0}
+.ge-madalyon[data-rtb-kademe="alev"]{width:18px;height:18px}
+.ge-madalyon[data-rtb-kademe="kizil"]{width:19px;height:19px}
+.ge-madalyon[data-rtb-kademe="kara"]{width:20px;height:20px}
+.ge-madalyon svg:not(.rtb-svg){width:10px;height:10px}
+.ge-madalyon.rozet-kral-katili svg,.ge-madalyon.rozet-buz-taci svg{width:12px;height:12px}
+.ge-ust .ge-pvp-arma.aktif{right:calc(100% + 3px);bottom:10.5px;width:max-content;height:21px;padding:0 4px 0 3px;border-width:1px;border-radius:4px;gap:2px;box-shadow:0 1px 5px rgba(0,0,0,.8)}
+.ge-pvp-skull svg{width:17px;height:17px}
+.ge-pvp-sayi{font-size:10px;letter-spacing:0}
+.ge-ust .filo-arma{left:calc(100% - 4px);bottom:10.5px;width:40px;height:28px}
+.ge-ust .ge-kargo-ik.aktif{right:calc(100% + 3px);bottom:10.5px;width:23px;height:21px;border-width:1px;border-radius:4px}
+.ge-ust .ge-kargo-ik svg{width:17px;height:17px}
+.ge-ust .ge-kargo-ik.aktif[data-adet]:not([data-adet=""])::after{right:-5px;top:-6px;min-width:13px;height:13px;border-width:1px;font:800 9px/11px sans-serif}
+.ge-ust .ge-muhafiz-ik.aktif{right:calc(100% + 3px);bottom:10.5px;width:21px;height:21px;border-width:1px}
+.ge-ust .ge-muhafiz-ik svg{width:14px;height:14px}
+.ge-kutu[class*="pvp-k"] .ge-ust :is(.ge-kargo-ik,.ge-muhafiz-ik).aktif{right:calc(100% + 46px)}
+.ge-npc-rutbe{width:max-content;margin:0 -205.5px 4px -194.5px;padding:1px 7px;font-size:9.5px;line-height:12px;letter-spacing:.2px;border-radius:3px}
+.ge-araniyor{margin:0 0 3px;transform:translateX(5.5px)}
+.ge-araniyor svg{width:20px;height:20px}
+.ge-araniyor::before,.ge-araniyor::after{width:24px}
+.ge-oc-nisan{margin:0 0 4px;transform:translateX(5.5px)}
+.ge-oc-nisan svg{width:15px;height:15px}
+.ge-oc-nisan span{font-size:9px}
+.ge-kutu.kilitli:not(.boss)::before,.ge-kutu.kilitli:not(.boss)::after{top:auto;bottom:-3px;height:calc(24px + var(--gv,0px) + var(--av,0px));width:4px;border-width:1.5px;filter:drop-shadow(0 0 4px rgba(245,190,90,.8))} /* kilit köşeleri yalnız barı sarar */
+.ge-kutu.kilitli:not(.boss)::before{left:-6px}
+.ge-kutu.kilitli:not(.boss)::after{right:-7px}
+.ge-kutu.kilitli:has(.ge-guverteler>i){--gv:9px}
+.ge-kutu.kilitli:has(.ge-alt-bar.acik){--av:8px}
+.ge-alt-bar{margin:3px 5px 0 16px;height:3px}
+.ge-kutu.muhafiz .ge-bar{width:54px;height:6px}
+.ge-kutu.muhafiz .ge-flama{zoom:.75}
+.ge-kutu.boss{zoom:.74}
+.ge-kutu.boss.ge-c1 .ge-hp-yazi{font-size:12.5px}
+/* İnce Şerit: güverteler bar altında 8 yuvalı tek çizgi. Ahşap solda bakır, İnci sağda buz mavisi, boş yuva koyu; güverte yoksa satır hiç çıkmaz */
+.ge-guverteler{display:flex;gap:2px;margin:4px 6px 0 14px}
 .ge-guverteler:empty{display:none}
-.ge-guverteler img{display:block;flex:none;width:18px;height:18px;box-sizing:border-box;object-fit:cover;border-radius:2px;
-  border:1.5px solid #c08a45;outline:1px solid #090705;background:#070b10;box-shadow:0 2px 5px rgba(0,0,0,.8)}
-.ge-guverteler img.inci{border-color:#7ee4ff}
+.ge-guverteler i{flex:1;height:5px;border-radius:1px;background:rgba(3,8,12,.6);box-shadow:0 0 0 1px rgba(3,8,12,.75)}
+.ge-guverteler i.ahsap{background:linear-gradient(180deg,#e0a45c,#93602b)}
+/* .ge-guverteler img.inci — önizleme sayfaları plaka stilini buradan sonraki ilk kapanışa kadar keser, bu satırı silme */
+.ge-guverteler i.inci{background:linear-gradient(180deg,#d5f8ff,#5cc6e6)}
 
 .hedef-kart{pointer-events:auto;cursor:pointer;padding:6px 10px 7px;border-radius:3px;
   background:linear-gradient(180deg,rgba(32,18,16,.92),rgba(14,9,8,.95));
@@ -728,13 +780,13 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
   background:#a6281f;border:1px solid #f0ce7c;color:#fff;font:800 9.5px/1 -apple-system,sans-serif;box-shadow:0 0 8px rgba(220,60,40,.85);z-index:6}
 
 /* ---- BÜYÜK EKRAN Envanter & Gemi Ekipmanı Penceresi (Z) — Oyma Demir & Antik Pirinç ---- */
-#env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:28;
+#env-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;visibility:hidden;pointer-events:none;z-index:28;
   width:min(1260px,95vw);height:min(745px,89vh);display:flex;flex-direction:column;border-radius:3px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,#1a1510,#0d0b09);
   border:2px solid #967c54;outline:2px solid #0d0a07;
   box-shadow:0 0 0 9999px rgba(6,8,11,.66),0 24px 65px rgba(0,0,0,.92);
-  transition:opacity .18s ease,transform .18s ease}
-#env-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+#env-panel.acik{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);transition:opacity .18s ease,transform .18s ease,visibility 0s}
 .env-ust{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px;flex-shrink:0;
   background:linear-gradient(180deg,#2c231a,#17130f);
   border-bottom:2px solid #8a7350;box-shadow:inset 0 1px 0 rgba(235,205,148,.22)}
@@ -993,6 +1045,7 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
 .env-yildiz-sira{position:absolute;left:5px;top:3px;font:800 10px/1 -apple-system,sans-serif;letter-spacing:-.5px;text-shadow:0 1px 3px #000,0 0 4px #000;pointer-events:none;z-index:3;display:flex;align-items:center;gap:2px}
 .yukselt-ok{color:#5effa8;font-size:10px;text-shadow:0 0 5px rgba(90,255,165,.9),0 1px 2px #000}
 .en-iyi-yildiz{position:absolute;top:2px;right:4px;font-size:17px;line-height:1;color:#ffe259;text-shadow:0 0 10px #ff9a00,0 0 4px #fff2a6,0 1px 2px #000;pointer-events:none;z-index:4;animation:aktifNabiz 1.2s infinite alternate}
+#env-panel:not(.acik) .en-iyi-yildiz,#tersane-panel:not(.acik) .en-iyi-yildiz{animation:none}
 .nadir-yildiz{position:absolute;top:3px;right:5px;font-size:13px;line-height:1;text-shadow:0 0 6px currentColor,0 1px 2px #000;pointer-events:none;z-index:4}
 .env-alt-etiket{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:700 10px/1 var(--serif);letter-spacing:.4px;color:#f3e4c6;text-shadow:0 1px 3px #000,0 0 5px #000;pointer-events:none;z-index:3}
 .tt-ozellik{font:700 11px/1.25 -apple-system,sans-serif;margin:4px 0 5px;padding:3px 6px;border-radius:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}
@@ -1156,13 +1209,13 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
 #xp-dolgu{height:100%;width:0%;background:linear-gradient(90deg,#d89e2c,#ffe28a);transition:width .25s}
 
 /* ---- Liman Tersanesi & Heybetli Gemi Vitrini Modalı [B] ---- */
-#tersane-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:28;
+#tersane-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;visibility:hidden;pointer-events:none;z-index:28;
   width:min(1120px,94vw);height:min(720px,88vh);display:flex;flex-direction:column;border-radius:4px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
   border:2px solid #967c54;outline:2px solid #090705;
   box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 26px 70px rgba(0,0,0,.95);
-  transition:opacity .18s,transform .18s}
-#tersane-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  transition:opacity .18s,transform .18s,visibility 0s linear .18s}
+#tersane-panel.acik{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);transition:opacity .18s,transform .18s,visibility 0s}
 .ter-ust-not{padding:9px 13px;margin-bottom:12px;border-radius:4px;background:rgba(12,9,7,.82);border:1px solid rgba(180,148,92,.42);
   font:500 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#dfd0b2}
 .ter-ust-not b{color:#ffe4a0;font-weight:700}
@@ -1808,12 +1861,12 @@ body.panel-acik #itibar-toast{top:72px}
   border:1.5px solid #967c54;background:linear-gradient(180deg,#2a2118,#15110d);
   color:#ffe2a0;font:700 11.5px/1.2 var(--serif);letter-spacing:.4px}
 #btn-ayarlar:hover{border-color:#f0cf84;color:#fff;background:linear-gradient(180deg,#4a3822,#241b11)}
-#ayarlar-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;z-index:48;
+#ayarlar-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;visibility:hidden;pointer-events:none;z-index:48;
   width:min(440px,92vw);border-radius:4px;overflow:hidden;color:var(--yazi);
   background:linear-gradient(180deg,rgba(24,20,16,.98),rgba(11,9,7,.99));
   border:2px solid #967c54;outline:2px solid #090705;
-  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 22px 60px rgba(0,0,0,.95);transition:opacity .16s,transform .16s}
-#ayarlar-panel.acik{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  box-shadow:0 0 0 9999px rgba(6,8,11,.68),0 22px 60px rgba(0,0,0,.95);transition:opacity .16s,transform .16s,visibility 0s linear .16s}
+#ayarlar-panel.acik{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);transition:opacity .16s,transform .16s,visibility 0s}
 .ay-ic{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .ay-satir{display:flex;flex-direction:column;gap:5px}
 .ay-satir-ust{display:flex;justify-content:space-between;align-items:center;font:700 12px/1 var(--serif);color:#f0dec0}
@@ -2675,8 +2728,9 @@ body.liman-acik .lp-bakiye{display:none}
 .lp-halka{
   width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
   border:2px solid rgba(255,226,150,.9);background:radial-gradient(circle,rgba(40,28,14,.92) 55%,rgba(255,214,120,.18) 100%);
-  box-shadow:0 0 0 0 rgba(255,214,120,.55),0 6px 16px rgba(0,0,0,.7);animation:lpNefes 2.4s ease-in-out infinite;transition:transform .16s,border-color .16s,box-shadow .16s;
+  box-shadow:0 0 0 0 rgba(255,214,120,.55),0 6px 16px rgba(0,0,0,.7);transition:transform .16s,border-color .16s,box-shadow .16s;
 }
+#liman-panel-overlay.acik .lp-halka{animation:lpNefes 2.4s ease-in-out infinite}
 .lp-halka svg{width:30px;height:30px}
 .lp-halka.foto{background-color:#1a120a;background-repeat:no-repeat;width:58px;height:58px}
 .lp-halka.foto svg.yuz{width:100%;height:100%;border-radius:50%}
@@ -3556,7 +3610,7 @@ body.liman-acik .lp-bakiye{display:none}
 <!-- Liman Tersanesi & Heybetli Gemi Vitrini [B] -->
 <div id="ayarlar-panel">
   <div class="env-ust">
-    <div class="env-ust-sol"><b>⚙ Oyun &amp; Ses Ayarları · V4.5.1</b></div>
+    <div class="env-ust-sol"><b>⚙ Oyun &amp; Ses Ayarları · V4.5.2</b></div>
     <button id="ay-kapat" class="ter-btn" title="Kapat (ESC)">✕</button>
   </div>
   <div class="ay-ic">
@@ -3605,7 +3659,7 @@ body.liman-acik .lp-bakiye{display:none}
     <div class="ay-satir">
       <div class="ay-satir-ust"><span>✨ Grafik Sürümü</span></div>
       <div class="ay-btn-grup">
-        <button class="aktif" tabindex="-1" style="pointer-events:none">V4.5.1 (Nihai Sürüm)</button>
+        <button class="aktif" tabindex="-1" style="pointer-events:none">V4.5.2 (Nihai Sürüm)</button>
       </div>
     </div>
   </div>

@@ -1024,11 +1024,12 @@ function sesHazirla() {
     abisReverbGain.connect(sesCtx.destination);
   }
   if (!sertDist) {
-    const curve = new Float32Array(256);
-    for (let i = 0; i < 256; i++) {
+    const curve = new Float32Array(257);
+    for (let i = 0; i < 257; i++) {
       const x = (i / 128) - 1;
       curve[i] = Math.tanh(x * 2.6);
     }
+    curve[128] = 0;
     sertDist = sesCtx.createWaveShaper();
     sertDist.curve = curve;
     sertDist.connect(sesCtx.destination);

@@ -2779,6 +2779,20 @@ export function yelkenGuncelle(ana, s, t, fr) {
 // Paylaşımlı GLB prototip geometrilerine ve modül düzeyi materyal önbelleklerine (M.*, GLB_MAT_CACHE) asla dokunmaz!
 export function gemiKaynakTemizle(kok) {
   if (!kok) return;
+  const ud = kok.userData;
+  if (ud) {
+    const matSil = m => {
+      if (!m || !m.isMaterial || m === M.yelken || m === M.yelkenDuz) return;
+      YELKEN_MAT_KAYIT.delete(m);
+      m.dispose();
+    };
+    matSil(ud.yelkenMat);
+    matSil(ud.yelkenDuzMat);
+    for (const grup of [ud.firkateynMat, ud.kalyonMat, ud.ruzgarMat]) {
+      if (grup && typeof grup === 'object') Object.values(grup).forEach(matSil);
+    }
+    ud.yelkenMat = ud.yelkenDuzMat = ud.firkateynMat = ud.kalyonMat = ud.ruzgarMat = null;
+  }
   const glbIcindeMi = o => {
     for (let p = o; p && p !== kok; p = p.parent) if (p.userData?.glbModel) return true;
     return false;

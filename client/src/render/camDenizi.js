@@ -7,6 +7,7 @@ import { denizKur } from './deniz.js';
 import { grafikAyarAl, gurultuDokusuAl } from './grafikProfil.js';
 import { CAM_ADALAR } from '../../../shared/camYerlesim.js';
 import { derinlikDokusuYap, DERINLIK_GLSL } from './denizDerinligi.js';
+import { adaDokusu, adaDosyasi } from './adaYukle.js';
 
 const renk = (r, g, b) => new THREE.Color(r / 255, g / 255, b / 255);
 const KOYU = renk(6, 50, 62), ACIK = renk(10, 61, 74), SIS_SU = renk(12, 66, 79), SIS_HAVA = renk(72, 114, 126);
@@ -350,17 +351,28 @@ function havaOrtusuKur(S, hava) {
   return m;
 }
 
-let bekleyenAda = 0; // resmi henüz gelmemiş ada sayısı: harita geçişi karanlıkta bunu bekler
-export const bekleyenAdaSayisi = () => bekleyenAda;
-// Geçişin karanlığında yakındaki adaların resmi ekran kartına önceden yüklenir: gemi içeri süzülürken takılma görünmez
-let yeniAdalar = [];
-export function yakinAdalariIsit(R, x, z, r) {
-  for (const m of yeniAdalar) {
-    if (Math.hypot(m.userData.ax - x, m.userData.az - z) > r) continue;
-    const u = m.material.uniforms;
-    for (const d of [u.uTex, u.uMaske, u.uSis]) if (d?.value) R.initTexture(d.value);
+// Ada, sis perdesine girmeden bu kadar metre önce işçide çözülüp ekran kartına konur (en hızlı gemide ~3 sn pay)
+const ADA_PAY = 120, AYNI_ANDA = 3;
+const bekleyenler = []; // açık haritanın henüz kurulmamış adaları: { a, yari, indi, basladi, kur }
+let bakisX = NaN, bakisZ = NaN, bakisSis = 0, kurulan = 0;
+const adaUzak = b => Math.hypot(b.a.x - bakisX, b.a.z - bakisZ) - b.yari > bakisSis + ADA_PAY;
+// Harita geçişi karanlıkta bunu bekler: inmemiş dosyalar ve yakında olup ekran kartına konmamış adalar
+export const bekleyenAdaSayisi = () => bekleyenler.reduce((n, b) => n + (!b.indi || !adaUzak(b)), 0);
+function adaSirasi(x, z, sisBit) {
+  bakisX = x; bakisZ = z; bakisSis = sisBit;
+  if (!bekleyenler.length || kurulan >= AYNI_ANDA) return;
+  let en = null, enUzak = Infinity;
+  for (const b of bekleyenler) {
+    const d = Math.hypot(b.a.x - x, b.a.z - z);
+    if (b.indi && !b.basladi && d < enUzak && !adaUzak(b)) { en = b; enUzak = d; }
   }
-  yeniAdalar = [];
+  if (!en) return;
+  en.basladi = true; kurulan++;
+  en.kur().finally(() => {
+    kurulan--;
+    const i = bekleyenler.indexOf(en);
+    if (i >= 0) bekleyenler.splice(i, 1);
+  });
 }
 export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava = null } = {}) {
   const once = S.children.length;
@@ -406,57 +418,59 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
       .replace('// Radyal ufuk', 'col=mix(col,uSisR,denizSisi(p,t));\n  // Radyal ufuk');
   }
   const grup = new THREE.Group(); S.add(grup);
-  const yukleyici = new THREE.TextureLoader();
   let dokular = [], nesil = 0, acik = false, katmanlar = { ada: -1, liste: [] };
 
   function adalariYukle() {
-    const n = ++nesil, bekleyen = new Map(); // aynı resmi kullanan adacıklar tek dokuyu paylaşır
+    const n = ++nesil, dosyalar = new Map(), kayit = new Map(); // aynı resmi kullanan adacıklar tek dokuyu paylaşır
+    const dosya = url => dosyalar.get(url) || dosyalar.set(url, adaDosyasi(url)).get(url);
     const doku = (url, ayar) => {
-      let p = bekleyen.get(url);
+      let p = kayit.get(url);
       if (!p) {
-        p = yukleyici.loadAsync(url).then(t => {
-          if (n !== nesil) { t.dispose(); return null; }
-          ayar(t); dokular.push(t); return t;
-        });
-        bekleyen.set(url, p);
+        p = dosya(url).then(b => adaDokusu(b, ayar, { gecerli: () => n === nesil })).then(t => { if (t) dokular.push(t); return t; });
+        kayit.set(url, p); dosyalar.delete(url);
       }
       return p;
     };
-    U.uDalgaDoku.value || doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
-      .then(t => { if (t) U.uDalgaDoku.value = t; });
-    for (const a of santorini ? [] : adalar) {
-      bekleyenAda++;
-      Promise.all([
-        doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
-        doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }),
-        hava?.sis && doku(a.sis, t => { t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
-      ]).then(([tex, maske, sis]) => {
-        if (n !== nesil || !tex || !maske) return;
-        const mat = new THREE.ShaderMaterial({
-          uniforms: {
-            ...adaU, uTex: { value: tex }, uMaske: { value: maske }, uBias: { value: -.3 }, uTexelM: { value: a.texelM },
-            uKirp: { value: new THREE.Vector4(...a.kirp) }, uPx: { value: new THREE.Vector2(...a.uPx) },
-            uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }, ...(sis && { uSis: { value: sis } })
-          },
-          transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: adaFs
-        });
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.boyM), mat);
-        m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;
-        m.position.set(a.x, 0, a.z).addScaledVector(KAMERA_YON, -95);
-        m.userData.ax = a.x; m.userData.az = a.z;
-        grup.add(m); yeniAdalar.push(m);
-        if (a.ust) doku(a.ust, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }).then(t => {
-          if (n !== nesil || !t) return;
-          const [u, v, en, boy] = a.ustKutu, um = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik * en, a.boyM * boy),
-            new THREE.ShaderMaterial({ uniforms: { uTex: { value: t } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: UST_VS, fragmentShader: UST_FS }));
-          um.quaternion.copy(m.quaternion); um.renderOrder = 5; // gemilerin üstünde, bulut gölgesinin (6) altında
-          um.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
-          grup.add(um);
-        }).catch(e => console.warn('Köprü katmanı yüklenemedi:', a.ust, e));
-        m.userData.a = a;
-        if (a === adalar[katmanlar.ada]) katmanlariKur();
-      }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e)).finally(() => bekleyenAda--);
+    doku('/cam/dalga.webp', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; })
+      .then(t => { if (t) U.uDalgaDoku.value = t; }, e => console.warn('Dalga dokusu yüklenemedi:', e));
+    if (santorini) return;
+    bakisX = bakisZ = NaN; // geminin yeni haritadaki yeri belli olana dek bütün adalar beklenir
+    for (const a of adalar) {
+      const b = { a, yari: Math.hypot(a.genislik, a.boyM / KAMERA_YON.y) / 2, indi: false, basladi: false, kur: () => adaKur(a, n, doku) };
+      Promise.allSettled([a.doku, a.maske, hava?.sis && a.sis, a.ust].filter(Boolean).map(dosya)).then(() => { b.indi = true; });
+      bekleyenler.push(b);
     }
+  }
+  function adaKur(a, n, doku) {
+    return Promise.all([
+      doku(a.doku, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }),
+      doku(a.maske, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }),
+      hava?.sis && doku(a.sis, t => { t.format = THREE.RedFormat; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; })
+    ]).then(([tex, maske, sis]) => {
+      if (n !== nesil || !tex || !maske) return;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          ...adaU, uTex: { value: tex }, uMaske: { value: maske }, uBias: { value: -.3 }, uTexelM: { value: a.texelM },
+          uKirp: { value: new THREE.Vector4(...a.kirp) }, uPx: { value: new THREE.Vector2(...a.uPx) },
+          uBg: { value: a.bg.map(c => new THREE.Vector3(...c)) }, uOn: { value: a.uOn }, ...(sis && { uSis: { value: sis } })
+        },
+        transparent: true, depthWrite: false, vertexShader: ADA_VS, fragmentShader: adaFs
+      });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik, a.boyM), mat);
+      m.quaternion.copy(KAMERA_DONUS); m.rotateY(Math.PI); m.renderOrder = -1;
+      m.position.set(a.x, 0, a.z).addScaledVector(KAMERA_YON, -95);
+      grup.add(m);
+      if (a.ust) doku(a.ust, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }).then(t => {
+        if (n !== nesil || !t) return;
+        const [u, v, en, boy] = a.ustKutu, um = new THREE.Mesh(new THREE.PlaneGeometry(a.genislik * en, a.boyM * boy),
+          new THREE.ShaderMaterial({ uniforms: { uTex: { value: t } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: UST_VS, fragmentShader: UST_FS }));
+        um.quaternion.copy(m.quaternion); um.renderOrder = 5; // gemilerin üstünde, bulut gölgesinin (6) altında
+        um.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
+        grup.add(um);
+      }).catch(e => console.warn('Köprü katmanı yüklenemedi:', a.ust, e));
+      m.userData.a = a;
+      if (a === adalar[katmanlar.ada]) katmanlariKur();
+    }).catch(e => console.warn('Çam adası yüklenemedi:', a.doku, e));
   }
   // Adanın üstüne binen bina seviyeleri. liste: [{ yer, url, kutu }]; aynı yerdeki yeni resim eskisinin üstünde belirir
   function katmanlariKur() {
@@ -475,10 +489,9 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
       k.quaternion.copy(m.quaternion);
       k.position.set((u + en / 2 - .5) * a.genislik, (.5 - v - boy / 2) * a.boyM, 0).applyQuaternion(m.quaternion).add(m.position);
       grup.add(k);
-      yukleyici.loadAsync(url).then(t => {
+      adaDosyasi(url).then(b => adaDokusu(b, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; })).then(t => {
         if (n !== nesil || k.parent !== grup) { t.dispose(); return; }
         if (!katmanlar.liste.some(l => l.url === url)) { t.dispose(); katmanSil(k); return; }
-        t.anisotropy = grafikAyarAl().adaAnisotropy;
         k.material.uniforms.uTex.value = t; k.material.uniforms.uGec.value = ilk ? 1 : 0; k.visible = true;
       }).catch(e => console.warn('Bina katmanı yüklenemedi:', url, e));
     }
@@ -496,7 +509,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
   function adalariSil() {
     nesil++;
     for (const k of grup.children.filter(x => x.userData.yer)) katmanSil(k);
-    yeniAdalar = yeniAdalar.filter(m => m.parent !== grup);
+    for (let i = bekleyenler.length - 1; i >= 0; i--) if (adalar.includes(bekleyenler[i].a)) bekleyenler.splice(i, 1);
     for (const m of [...grup.children]) { grup.remove(m); m.geometry.dispose(); m.material.dispose(); }
     dokular.forEach(t => t.dispose()); dokular = [];
     U.uDalgaDoku.value = null;
@@ -544,6 +557,7 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
         sisMesh.material.uniforms.uRenk.value.copy(renk(...hava.deniz.sisHava)).lerp(renk(...hava.tipi.sisHava), tipiGuc);
       }
       if (ortu) ortu.material.uniforms.uT.value = t;
+      if (!santorini) adaSirasi(x, z, sisBit);
       if (katmanlar.liste.length) katmanKare(Math.min(.05, dt));
       deniz.guncelle(t, kamera, x, z, sisBas, sisBit);
     }

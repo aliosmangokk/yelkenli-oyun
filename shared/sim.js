@@ -571,7 +571,7 @@ export function oyuncuSur(s, hedef0, dt) {
   const kargoC = Math.max(0.5, Math.min(1, Number(s.kargoHizC) || 1));
   const baskinda = !!s.baskinda;
   const bh = baskinda ? bogulmusHareketCarpani(s.baskinT || 0) : null;
-  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC * (bh ? bh.hizC : 1);
+  const MAX = AYAR.azamiHiz * canHizCarpani(s.hp, s.maxHp) * yelkenBonus * hizBonus * yavas * kargoC * (bh ? bh.hizC : 1) * (s.avHizC || 1); // avHizC: balık avında yavaş seyir (1'i geçmez)
   const frenIvme = baskinda ? Math.max(MAX * 3, 24) : MAX * 3;
   // Baskında oyuncu izole Abis Denizi'ne çekilir: ada çarpışması, kıyı itmesi ve liman kilidi devre dışıdır
   if (s.cikis && !adaya(s.x, s.z, 4.1)) s.cikis = null; // gemi suya çıktı: itme biter, seyrine karşı çekmez
@@ -1592,6 +1592,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
 }
 
 // ── Kervan kuşatması: yük taşıyan gemiyi en çok 3 korsan görüş alanı dışından fark eder, farklı yönlerden yaklaşıp çevresini sarar ──
+// p.kargoIlgi (0-3): kendi malını taşıyan geminin yükü uzaktan kaç korsan çeker (shared/pazar.js); yakından geçen korsan yine saldırır
 const KERVAN_AVCI = 3, KERVAN_FARK_M = 330, KERVAN_GORUNMEZ_M = 300;
 const kervanMi = p => !!p && (p.kargoDolu > 0 || p.kargoHizC < 1 || p.tip === 'refakat');
 function kervanAvci(E, p, mes, digerleri) {
@@ -1602,7 +1603,7 @@ function kervanAvci(E, p, mes, digerleri) {
     const o = digerleri[i].s;
     if (o !== E && o.kervanAv && o.hp > 0 && Math.hypot(o.x - p.x, o.z - p.z) < KERVAN_FARK_M + 60) say++;
   }
-  return say < KERVAN_AVCI;
+  return say < (mes < (E.agresifGorus || 155) ? KERVAN_AVCI : p.kargoIlgi ?? KERVAN_AVCI);
 }
 const ORTAK_SALVO_SN = 1.5;
 // Kervan yolu: sıradaki dönemece yelken açar; kaçarken yolun düşmandan en uzak ucuna yönelir

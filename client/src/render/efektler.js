@@ -2,8 +2,6 @@ import * as THREE from 'three';
 import { dalga } from '../../../shared/sim.js';
 import { yumusakDoku, doku } from './doku.js';
 import { guverteY } from './gemi.js';
-import guverteAhsapImg from '../assets/guverte/guverte_ahsap.webp';
-import guverteInciImg from '../assets/guverte/guverte_inci.webp';
 import { KAMERA_DONUS, KAMERA_YON } from './sahne.js';
 import { filoArma } from '../filoArma.js';
 import { bayrakUrl } from './refakatBayrak.js';
@@ -1747,6 +1745,15 @@ export function canCubugu(_S, ayar = {}) {
     kutuEl.classList.toggle('filolu', !!k);
     yer.innerHTML = k ? filoArma(k, r) : '';
   };
+  let sonFiloIliski = '';
+  const filoIliskiAyarla = (durum = '') => {
+    const d = durum || '';
+    if (d === sonFiloIliski || !kutuEl) return;
+    sonFiloIliski = d;
+    kutuEl.classList.toggle('filo-dost', d === 'ayni' || d === 'muttefik');
+    kutuEl.classList.toggle('filo-muttefik', d === 'muttefik');
+    kutuEl.classList.toggle('filo-dusman', d === 'dusman');
+  };
   let sonNpcRutbe = '';
   const npcRutbeAyarla = (zafer = 0, rutbe = 0, aileId = '', ozelEtiket = '') => {
     const z = Math.max(0, Math.floor(Number(zafer) || 0));
@@ -1769,7 +1776,7 @@ export function canCubugu(_S, ayar = {}) {
     rutbeEl.textContent = ozelEtiket || rb.etiket;
     rutbeEl.classList.add('aktif');
   };
-  // Takılı güverteler can barının altında küçük kareler; etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar, gemiye binmez.
+  // Takılı güverteler can barının altında 8 yuvalı ince şerit (V2 Can Barı); etiket alttan hizalı olduğu için bar kendiliğinden yukarı kayar.
   let guverteEl = null, sonGuverte = '';
   const guverteAyarla = guverteler => {
     const takili = (Array.isArray(guverteler) ? guverteler : []).filter(sv => sv === 1 || sv === 2).sort(); // Altınla alınan (Ahşap) hep solda, İnci sağda
@@ -1781,7 +1788,7 @@ export function canCubugu(_S, ayar = {}) {
       guverteEl.className = 'ge-guverteler';
       kutuEl.appendChild(guverteEl);
     }
-    guverteEl.innerHTML = takili.map(sv => `<img class="${sv === 2 ? 'inci' : 'ahsap'}" src="${sv === 2 ? guverteInciImg : guverteAhsapImg}" alt="">`).join('');
+    guverteEl.innerHTML = takili.length ? takili.map(sv => `<i class="${sv === 2 ? 'inci' : 'ahsap'}"></i>`).join('') + '<i></i>'.repeat(Math.max(0, 8 - takili.length)) : '';
   };
   let sonKargo = false;
   const kargoAyarla = aktif => {
@@ -1837,7 +1844,7 @@ export function canCubugu(_S, ayar = {}) {
   };
   const sil = () => { clearTimeout(rutbeArmaTimer); if (el && el.parentNode) el.remove(); };
 
-  return { s, el, araniyorAyarla, ocHedefiAyarla, muhafizKalkanAyarla, ciz, beklet, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, rutbeAyarla, rutbeGosterOynat, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
+  return { s, el, araniyorAyarla, ocHedefiAyarla, muhafizKalkanAyarla, ciz, beklet, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, rutbeAyarla, rutbeGosterOynat, filoAyarla, filoIliskiAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)

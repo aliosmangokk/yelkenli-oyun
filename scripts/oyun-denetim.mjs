@@ -37,13 +37,13 @@ function bilgiUyari(ad, detay) {
 console.log('\n=== YELKENLİ OYUN · FAZ 1–5 (V4.5) OTOMATİK DENETİM ===\n');
 
 // ---------------------------------------------------------------------------
-// BÖLÜM 1: TEK GRAFİK SÜRÜMÜ V4.5.1
+// BÖLÜM 1: TEK GRAFİK SÜRÜMÜ V4.5.2
 // ---------------------------------------------------------------------------
-console.log('1) Grafik Sürümü: V4.5.1 (tek sürüm)');
+console.log('1) Grafik Sürümü: V4.5.2 (tek sürüm)');
 const { GRAFIK_AYAR, grafikProfilAl } = await import('../client/src/render/grafikProfil.js');
 
 const BEKLENEN = {
-  ad: 'V4.5.1 (Nihai Sürüm)',
+  ad: 'V4.5.2 (Nihai Sürüm)',
   msaaOrnek: 4,
   pikselButce: 0,
   keskinBuyutme: true,
@@ -83,7 +83,7 @@ const farkKontrol = (gercek, beklenen) => {
 
 kontrol(Object.keys(GRAFIK_AYAR).join() === 'v45', 'Oyunda tek grafik sürümü var', Object.keys(GRAFIK_AYAR).join());
 const v45Farklar = farkKontrol(GRAFIK_AYAR.v45, BEKLENEN);
-kontrol(v45Farklar.length === 0, 'V4.5.1 görsel kalite ayarları ve 12 performans bayrağı eksiksiz', v45Farklar.join('; ') || `${Object.keys(BEKLENEN).length} anahtar birebir eşleşti`);
+kontrol(v45Farklar.length === 0, 'V4.5.2 görsel kalite ayarları ve 12 performans bayrağı eksiksiz', v45Farklar.join('; ') || `${Object.keys(BEKLENEN).length} anahtar birebir eşleşti`);
 kontrol(grafikProfilAl() === 'v45', 'Varsayılan grafik profili v45', `aktif=${grafikProfilAl()}`);
 
 // ---------------------------------------------------------------------------
@@ -94,7 +94,7 @@ console.log('\n2) Faz 2 Termal, Tekil Ses, CSS & VRAM Sızıntı Kuralları');
 const htmlSrc = oku('client/index.html');
 const blurEslesme = htmlSrc.match(/backdrop-filter\s*:\s*blur\(/g) || [];
 kontrol(blurEslesme.length === 0, 'client/index.html canlı WebGL üstü backdrop-filter: blur() sıfır', `bulunan=${blurEslesme.length}`);
-kontrol(!htmlSrc.includes('id="ay-grf-') && htmlSrc.includes('V4.5.1 (Nihai Sürüm)'), 'Ayarlar panelinde yalnız V4.5.1 (Nihai Sürüm) var');
+kontrol(!htmlSrc.includes('id="ay-grf-') && htmlSrc.includes('V4.5.2 (Nihai Sürüm)'), 'Ayarlar panelinde yalnız V4.5.2 (Nihai Sürüm) var');
 
 const sesSrc = oku('client/src/ses.js');
 const kkSesSrc = oku('client/src/kaptanKart/ses.js');
@@ -396,11 +396,11 @@ kontrol(
 // ---------------------------------------------------------------------------
 console.log('\n6) Faz 5 (V4.5) 80-Top 0-B, III-4 Tamir, Harita/Lonca Kilitleri, Ekonomi & Arayüz');
 
-kontrol(pkg.version === '4.5.1' && htmlSrc.includes('V4.5.1'), 'Sürüm damgası V4.5.1 (package.json + Ayarlar başlığı)', `version=${pkg.version}`);
+kontrol(pkg.version === '4.5.2' && htmlSrc.includes('V4.5.2'), 'Sürüm damgası V4.5.2 (package.json + Ayarlar başlığı)', `version=${pkg.version}`);
 
 const { MAX_KP, TOPLAM_YETENEK_KRISTAL, SKILL_BY_ID, skillKristalBedel, skillAgaciDogrula, skillStatHesapla } = await import('../shared/skiller.js');
 const { GEMI_MODELLERI, MAX_BORDA_SLOT, guverteBonusHesapla } = await import('../shared/ekipman.js');
-const { haritaGirisKontrol, haritaAcilisVarsayilan, haritaHaklari, haritaHakkiKullan, haritaBittiMi } = await import('../shared/ilerleme.js');
+const { haritaGirisKontrol, haritaAcilisVarsayilan, haritaHaklari, haritaHakkiKullan, haritaBittiMi, RUH_ACIK } = await import('../shared/ilerleme.js');
 const { FILO_KACAKCI_MALLAR } = await import('../shared/filo.js');
 
 const elitModel = GEMI_MODELLERI.find(m => m.id === 'elit_gemi');
@@ -468,7 +468,7 @@ const haritaKilitOk =
   haritaGirisKontrol('misir').acik === false &&
   haritaGirisKontrol('misir', { haklar: ilkHak }).acilabilir === true &&
   haritaGirisKontrol('misir', { acilis: ilkAcilis }).acik === true &&
-  haritaGirisKontrol('ruh').acik === true;
+  haritaGirisKontrol('ruh').acik === RUH_ACIK;
 const dunyaHarSrc = oku('client/src/dunyaHaritasi.js');
 const loncaSrc = oku('client/src/kralKatiliLonca.js');
 kontrol(

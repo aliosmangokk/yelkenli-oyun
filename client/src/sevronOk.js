@@ -178,19 +178,22 @@ export function yeniEsyaRehberiKur({ profil, env, savas }) {
   }
 
   let sonAdim = '', sonAlt = '', beklemeSonu = 0, sonYer = null, yol = 0, kartImza = '';
+  let gemimEl = null, yelkenSekmeEl = null, girisEkranEl = null;
   const gizle = () => { kutu.hidden = true; kart.hidden = true; birak(); };
 
   function guncelle() {
+    if (document.hidden) return;
     const v = profil.veri;
-    const gemim = document.getElementById('um-depo');
-    const sekme = document.querySelector('#env-sekmeler [data-filtre="yelken"]');
+    const gemim = gemimEl || (gemimEl = document.getElementById('um-depo'));
+    const sekme = yelkenSekmeEl || (yelkenSekmeEl = document.querySelector('#env-sekmeler [data-filtre="yelken"]'));
     if (env.acik && v.gemimYeni) profil.yeniGorulduGemim();
     if (env.acik && sekme?.classList.contains('aktif') && v.yelkenSekmeYeni) profil.yeniGorulduSekme();
     etiket(gemim, v.gemimYeni);
     etiket(sekme, v.yelkenSekmeYeni);
 
     // Giriş ekranındayken ve batıkken rehber susar
-    if (!document.getElementById('giris-ekran')?.classList.contains('gizli') || !savas.canli()) return gizle();
+    const girisEl = girisEkranEl || (girisEkranEl = document.getElementById('giris-ekran'));
+    if (!girisEl?.classList.contains('gizli') || !savas.canli()) return gizle();
     const adim = adimBul(v), simdi = performance.now();
     if (!adim) { sonAdim = ''; return gizle(); }
     // Acele ettirme: yeni adım kısa bir nefesten sonra görünür; görev kutlaması bitmeden yelken adımı başlamaz

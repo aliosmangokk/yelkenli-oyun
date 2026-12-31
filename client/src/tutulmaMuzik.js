@@ -41,6 +41,11 @@ export function tutulmaMuzikKur(ses) {
     return g;
   }
 
+  function baglantiKopar(dugumler, sureSn) {
+    const gecikme = Math.max(250, Math.round((sureSn + .35) * 1000));
+    setTimeout(() => { for (const d of dugumler) { try { d?.disconnect(); } catch {} } }, gecikme);
+  }
+
   function davul(t, tur, guc = 1) {
     const c = B.ctx;
     const f0 = tur === 1 ? 96 : tur === 2 ? 150 : 210, f1 = tur === 1 ? 38 : tur === 2 ? 74 : 110;
@@ -54,7 +59,9 @@ export function tutulmaMuzikKur(ses) {
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = tur === 1 ? 900 : 1600;
     const ng = zarfG(t, .002, (tur === 1 ? .32 : .2) * guc, .12);
     n.connect(f); f.connect(ng); ng.connect(cikis); n.start(t, Math.random()); n.stop(t + .15);
-    if (tur === 1 && B.yanki) { const y = c.createGain(); y.gain.value = .25 * guc; g.connect(y); y.connect(B.yanki); }
+    let y = null;
+    if (tur === 1 && B.yanki) { y = c.createGain(); y.gain.value = .25 * guc; g.connect(y); y.connect(B.yanki); }
+    baglantiKopar([o, g, n, f, ng, y], Math.max(0, t - c.currentTime) + sure);
   }
 
   function yayli(t, midi, guc = 1) {
@@ -65,6 +72,7 @@ export function tutulmaMuzikKur(ses) {
     const g = zarfG(t, .006, .05 * guc, ON_ALTI * .95);
     o.connect(f); o2.connect(f); f.connect(g); g.connect(cikis);
     o.start(t); o2.start(t); o.stop(t + ON_ALTI + .05); o2.stop(t + ON_ALTI + .05);
+    baglantiKopar([o, o2, f, g], Math.max(0, t - c.currentTime) + ON_ALTI);
   }
 
   function pirinc(t, notalar, sure = .9, guc = 1) {
@@ -73,11 +81,15 @@ export function tutulmaMuzikKur(ses) {
     f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(2200, t + .09); f.frequency.exponentialRampToValueAtTime(520, t + sure);
     const g = zarfG(t, .03, .12 * guc, sure);
     f.connect(g); g.connect(cikis);
-    if (B.yanki) { const y = c.createGain(); y.gain.value = .35; g.connect(y); y.connect(B.yanki); }
+    let y = null;
+    if (B.yanki) { y = c.createGain(); y.gain.value = .35; g.connect(y); y.connect(B.yanki); }
+    const oscler = [f, g, y];
     for (const m of notalar) for (const d of [-7, 7]) {
       const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = NOTA(m); o.detune.value = d;
       o.connect(f); o.start(t); o.stop(t + sure + .05);
+      oscler.push(o);
     }
+    baglantiKopar(oscler, Math.max(0, t - c.currentTime) + sure);
   }
 
   function zil(t, sure = 1.6, guc = 1, ters = true) {
@@ -88,6 +100,7 @@ export function tutulmaMuzikKur(ses) {
     if (ters) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.16 * guc, t + sure); g.gain.exponentialRampToValueAtTime(0.0001, t + sure + .06); }
     else { g.gain.setValueAtTime(.2 * guc, t); g.gain.exponentialRampToValueAtTime(0.0001, t + sure); }
     n.connect(f); f.connect(g); g.connect(cikis); n.start(t); n.stop(t + sure + .1);
+    baglantiKopar([n, f, g], Math.max(0, t - c.currentTime) + sure);
   }
 
   function ugultuBaslat(t) {

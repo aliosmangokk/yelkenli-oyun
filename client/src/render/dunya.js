@@ -5,7 +5,7 @@ import { haritaKaraTestiAl, haritaKiyiTestiAl } from '../../../shared/adaMaskele
 import { doku } from './doku.js';
 import { kuzeyKarKur } from './kuzeyKar.js';
 import { MPAY } from './adaMaske.js';
-import { adaYukle, adaOnYukle, adaMaxBoyutAyarla } from './adaYukle.js';
+import { adaYukle, adaOnYukle, adaMaxBoyutAyarla, adaCiziciAyarla, adaDokusu, adaDosyasi } from './adaYukle.js';
 import { GUNES, KAMERA_YON, KAMERA_DONUS, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 import { grafikAyarAl, grafikProfilDinle, gurultuDokusuAl } from './grafikProfil.js';
 
@@ -16,6 +16,7 @@ export const ADA_KIYI = { uKenar: { value: new THREE.Vector3(0.135, 0.49, 0.545)
 export function dunyaKur(S, deniz, ilkHaritaId = 'map3', R = null) {
   let aktifHaritaId = gecerliHaritaId(ilkHaritaId);
   let haritaCfg = haritaBul(aktifHaritaId);
+  adaCiziciAyarla(R);
   simHaritaSec(aktifHaritaId);
   const adalar = [], karaVeri = [];
   const adaGrup = new THREE.Group();
@@ -271,8 +272,11 @@ void main(){
         kiyi.flipY = true;
         kiyi.minFilter = kiyi.magFilter = THREE.LinearFilter;
         kiyi.needsUpdate = true;
-        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe };
+        kayit = { tex, kiyi, kara: karaKopya, kw: M.kw, kh: M.kh, mesafe, kaynakImg: M.img };
         urlDokuCache.set(url, kayit);
+      } else {
+        if (M?.img && M.img !== kayit.kaynakImg) M.img.close?.();
+        if (mesafe && mesafe !== kayit.mesafe) mesafe.dispose();
       }
       mMesh.material.uniforms.uTex.value = kayit.tex;
       if (kayit.mesafe) {
@@ -293,7 +297,6 @@ void main(){
     if (adaKuyruk.length) adaRaf = requestAnimationFrame(adaKuyrukIsle);
   }
 
-  const ustTexYukleyici = new THREE.TextureLoader();
   function adalariYukle(hid) {
     yuklemeNesil++;
     const nesil = yuklemeNesil;
@@ -313,7 +316,7 @@ void main(){
       const ut = m.material.uniforms.uTex.value;
       if (ut && !silinenTex.has(ut)) { silinenTex.add(ut); ut.dispose(); }
       m.material.uniforms.uTex.value = null;
-      m.userData.mesafeTex?.dispose();
+      if (m.userData.mesafeTex && !silinenTex.has(m.userData.mesafeTex)) { silinenTex.add(m.userData.mesafeTex); m.userData.mesafeTex.dispose(); }
       m.material.uniforms.uMesafe.value = null;
       m.material.uniforms.uMesafeM.value = 0;
       m.geometry.dispose();
@@ -335,7 +338,7 @@ void main(){
       const a = gorseller[i % gorseller.length], boy = a.genislik * a.boy / a.en;
       // Santorini: kıyıya uzaklık hazır dosyadan gelir (cam-denizi/denetim/santoriniKiyi.py); gelmezse ada köpüksüz çizilir
       const kiyiUrl = aktifHaritaId === 'map3' ? a.url.replace('/map3/', '/map3/kiyi/').replace('.webp', '.png') : null;
-      const kiyiYukle = kiyiUrl && ustTexYukleyici.loadAsync(kiyiUrl).then(t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }, () => null);
+      const kiyiYukle = kiyiUrl && adaDosyasi(kiyiUrl).then(b => adaDokusu(b, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }, { cevir: false, gecerli: () => nesil === yuklemeNesil })).catch(() => null);
       Promise.all([adaYukle(a.url, !!a.karli), kiyiYukle]).then(([M, mesafe]) => {
         if (nesil !== yuklemeNesil) { M?.img?.close?.(); mesafe?.dispose(); return; }
         const oge = { nesil, i, ayna: !!a.ayna, M, gecitler: a.gecitler || null, url: a.url, mesafe };
@@ -356,9 +359,8 @@ void main(){
       adaGrup.add(m); adalar.push(m);
       // 2. Katman: Köprü kemerleri & asma köprüler geminin ÜSTÜNDE çizilir (gerçek altından geçme derinliği!)
       if (a.ustKatman) {
-        ustTexYukleyici.load(a.ustKatman, ustTex => {
-          if (nesil !== yuklemeNesil) { ustTex.dispose(); return; }
-          ustTex.anisotropy = grafikAyarAl().adaAnisotropy;
+        adaDosyasi(a.ustKatman).then(b => adaDokusu(b, t => { t.anisotropy = grafikAyarAl().adaAnisotropy; }, { gecerli: () => nesil === yuklemeNesil })).then(ustTex => {
+          if (!ustTex) return;
           const ustMat = adaMatYap(ustTex, !!a.karli, sntMi, ruhMi);
           ustMat.depthTest = false;
           const ustGeo = new THREE.PlaneGeometry(a.genislik, boy);
@@ -370,7 +372,7 @@ void main(){
           um.visible = m.visible;
           m.userData.ustMesh = um;
           adaGrup.add(um);
-        }, undefined, () => {});
+        }).catch(() => {});
       }
     });
   }
@@ -803,7 +805,7 @@ void main(){
         if (dSay > 0 || oncekiDuman > 0) { dumanInst.instanceMatrix.needsUpdate = true; oncekiDuman = dSay; }
       }
 
-      if (!ruhHaritaMi) {
+      if (bulutInst.visible) {
       for (let i = 0; i < BULUT_SAYI; i++) {
         const c = bulutlar[i];
         c.x += cwx * dt; c.z += cwz * dt;

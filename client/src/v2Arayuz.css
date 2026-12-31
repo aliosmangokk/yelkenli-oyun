@@ -6356,3 +6356,21 @@ body.liman-fon :is(.kkl-arka, .kk-oyun-modal, .kuzey-modal) { background: rgba(3
     overflow: visible;
   }
 }
+
+/* Filo Diplomasisi & Günlük Mesai Ekleri */
+.fp-aylik.fp-mesai { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fp-mesai-odul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.fp-dip-aks { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.fp-mini-arma { display: inline-flex; width: 32px; height: 22px; vertical-align: middle; margin-right: 6px; }
+.fp-mini-arma .fa { width: 100%; height: 100%; }
+.fp-rozet-dusman {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 92, 82, .55);
+  background: rgba(120, 18, 18, .45);
+  color: #ffb0a8;
+  font: 700 11.5px/1 -apple-system, sans-serif;
+}

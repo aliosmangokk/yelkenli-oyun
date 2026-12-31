@@ -445,6 +445,15 @@ declare module "*shared/atisMekanik.js" {
   export const FIRTINA_BAG_SN: number;
 }
 
+declare module "*shared/canliHarita.js" {
+  export const AV_YOK: number;
+  export const SURE_C: number[];
+  export function boySinifi(olcek: number): { ad: string; sure: number };
+  export function avOdulu(harita: string, b: any): { altin: number; inci: number };
+  export function haritaBaliklari(harita: string): Map<number, any>;
+  export function balikYeri(b: any, sn: number): { x: number; z: number };
+}
+
 declare module "*shared/haritalar.js" {
   export const HARITALAR: Record<string, any>;
   export const HARITA_SIRASI: string[];
@@ -500,13 +509,27 @@ declare module '*/shared/filoDefter.js' {
 }
 
 declare module "*shared/filoEmek.js" {
+  export const GUNLUK_MESAI_ODUL: { emek: number; altin: number; inci: number }[];
+  export const CIRAK_MAX_SV: number;
+  export const CIRAK_ODUL: { altin: number; kereste: number; inci: number };
+  export const LONCA_PRIM_ORAN: number;
+  export const LONCA_PRIM_GUN_LIMIT: number;
+  export const KERESTE_SEVKIYAT_BEDEL: number;
+  export const KERESTE_SEVKIYAT_PAKET: { demir: number; kar: number; barut: number };
+  export function gunlukMesaiAl(f: any, gun: string): { gun: string; alinan: number };
+  export function gunlukMesaiKontrol(f: any, gun: string): { emek: number; altin: number; inci: number }[];
   export function emekIsle(f: any, uyeNo: string, tur: string, miktar: number, gun: string): number;
+  export function cirakSeviyeKontrol(f: any, uyeNo: string, yeniSeviye: number): boolean;
+  export function loncaPrimHesapla(brutAltin?: number, tur?: string): { altin: number; inci: number };
+  export function loncaPrimEkle(f: any, uyeNo: string, veri?: { tur?: string; brutAltin?: number; harita?: string }, gun?: string): { altin: number; inci: number } | null;
+  export function keresteSevkiyatBaslat(f: any, uyeNo: string, dokumhaneSv: number, gun: string): { hata: string };
+  export function keresteSevkiyatPayAl(f: any, uyeNo: string, gun: string): { hata: string; paket?: { demir: number; kar: number; barut: number } };
   export function aylikNpcEkle(f: any, gun: string): { npc: number; inci: number }[];
   export function oyuncuIsle(f: any, sayi: number, gun: string): boolean;
   export function gulleAl(f: any, uyeNo: string, dokumhaneSv: number, gun: string): { hata: string; adet?: number };
   export function filoYoneticiTavan(f: any): number;
-  export function filoEmekTemizle(f: any): { kereste: number; emek: number; emekGun?: { gun: string; puan: number }; emekDun?: { gun: string; puan: number }; oyuncuGun?: { gun: string; puan: number }; oyuncuDun?: { gun: string; puan: number }; aylik?: { ay: string; npc: number; alinan: number } };
-  export function uyeEmekTemizle(u: any): { emek?: any; emekDun?: { gun: string; puan: number }; gulleGun: string };
+  export function filoEmekTemizle(f: any): { kereste: number; emek: number; emekGun?: { gun: string; puan: number }; emekDun?: { gun: string; puan: number }; oyuncuGun?: { gun: string; puan: number }; oyuncuDun?: { gun: string; puan: number }; aylik?: { ay: string; npc: number; alinan: number }; mesai?: { gun: string; alinan: number }; sevkiyatGun?: string };
+  export function uyeEmekTemizle(u: any): { emek?: any; emekDun?: { gun: string; puan: number }; gulleGun: string; sevkiyatGun?: string; cirakGun?: string; cirakSv?: number; primGun?: string; primSayi?: number; kacakHazineGun?: string };
 }
 
 declare module "*shared/filoAda.js" {
@@ -514,6 +537,7 @@ declare module "*shared/filoAda.js" {
   export function filoAdaAdi(haritaId: string): string;
   export function adaKayitlariTemizle(h: any): Record<string, AdaDurum>;
   export function filoBinaSeviyesi(adalar: Record<string, AdaDurum>, filoId: string, bina: 'kamp' | 'tersane' | 'dokumhane' | 'pazar'): number;
+  export function filoAdaSayisi(adalar: Record<string, AdaDurum>, filoId?: string | null): number;
   export const SAVUNMA_DONUS_SN: number;
   export const SAVUNMA_TAKIP: number;
   export const ADA_UYARI_SN: number;
@@ -521,11 +545,13 @@ declare module "*shared/filoAda.js" {
   export interface AdaDurum { sahip: AdaFilo | null; kuleler: { seviye: number; yikik: boolean; bitis: number }[]; binalar: Record<'kamp' | 'tersane' | 'dokumhane' | 'pazar', { seviye: number; bitis: number }>; gemiStok: number; gemiMs: number; kesinti: { oran: number; zaman: number }; keresteMs: number; fetih: { filo: AdaFilo | null; yuzde: number; durum: string; icerde: (AdaFilo & { adet: number })[] } | null; sonSaldiri: number; sonGemi: number; fetihMs: number }
   export function filoAdaTemizle(h: any): AdaDurum;
   export function adaDostMu(d: AdaDurum, filoId?: string | null): boolean;
+  export function adaAskeriDostMu(d: AdaDurum, filoId?: string | null, muttefikTest?: ((a: string, b: string) => boolean) | null): boolean;
+  export function adaTerkEt(d: AdaDurum, filo: any, uyeNo: string, simdi: number): { hata: string };
   export function adaSaldiriAltinda(d: AdaDurum, simdi: number): boolean;
   export function adaVuruldu(d: AdaDurum, simdi: number): void;
   export function adaAcikMi(d: AdaDurum): boolean;
   export function filoLimanindaMi(haritaId: string, x: number, z: number): boolean;
-  export function adaFetihAdim(d: AdaDurum, dt: number, simdi: number, icerde: (AdaFilo & { adet: number })[]): { eski: AdaFilo | null; yeni: AdaFilo } | null;
+  export function adaFetihAdim(d: AdaDurum, dt: number, simdi: number, icerde: (AdaFilo & { adet: number; adaSayi?: number })[], muttefikTest?: ((a: string, b: string) => boolean) | null): { eski: AdaFilo | null; yeni: AdaFilo } | null;
   export function adaKuleDustu(d: AdaDurum, sira: number): { acildi: boolean };
   export function adaAdim(d: AdaDurum, simdi: number, filoAl: (id: string) => any): boolean;
   export function adaKuleGelistir(d: AdaDurum, filo: any, uyeNo: string, sira: number, simdi: number, haritaId?: string): { hata: string; seviye?: number; onarim?: boolean; sn?: number };
@@ -563,6 +589,9 @@ declare module "*shared/npcHarita.js" {
 declare module "*shared/filo.js" {
   export const FILO_BEDEL: number;
   export const FILO_MAX_UYE: number;
+  export const FILO_MAX_ADA: number;
+  export const FILO_MAX_MUTTEFIK: number;
+  export const FILO_MAX_DUSMAN: number;
   export const FILO_MAX_SUBAY: number;
   export const FILO_AD_EN_AZ: number;
   export const FILO_AD_EN_COK: number;
@@ -573,6 +602,10 @@ declare module "*shared/filo.js" {
   export const FILO_ISARETLERI: { id: string; ad: string; ikon: string; renk: string; mesaj: string; baskan?: boolean }[];
   export const FILO_KACAKCI_MALLAR: any[];
   export function filoAdaHakimiyetBilgi(filoId: string, filoAdalari: any, simdiMs?: number): { adaSayi: number; enUzunGun: number };
+  export function filoIdListeTemizle(liste: any, kendiId?: string, tavan?: number): string[];
+  export function filoDiplomasiTemizle(f: any): { muttefikler: string[]; dusmanlar: string[]; muttefikGelen: string[]; muttefikGiden: string[] };
+  export function filoDostMu(filoAId?: string | null, filoBId?: string | null, muttefikListesi?: any): boolean;
+  export function filoIliskiDurumu(benimFilo: any, digerFiloId?: string | null, karsiDusmanListesi?: any): 'ayni' | 'muttefik' | 'dusman' | 'tarafsiz';
   export function kisaltmaTemizle(s: any): string;
   export function filoAdTemizle(s: any): string;
   export function filoDuyuruTemizle(s: any): string;
@@ -705,6 +738,22 @@ declare module "*shared/kanDavasi.js" {
   export function kanDavasiAcikHedefMi(veri: any, o?: { uyeNo?: string; ad?: string }): boolean;
   export function kanDavasiAcikUyeNolar(veri: any): string[];
   export function kanDavasiOzetHesapla(veri: any): { acikKanDavasi: number; alinanOc: number; toplamBatirilma: number; ezeliRakip: string };
+}
+
+declare module "*shared/pazar.js" {
+  export interface PazarDurumu { ms: number; q: Record<string, number>; gecmis: { t: number; q: Record<string, number> }[]; olaylar: any[] }
+  export const DK: number;
+  export const CINSLER: Record<string, { ad: string; agirlik: number; ilgi: number; huy: string; tarz: string }>;
+  export const LIMAN_MALLARI: Record<string, Record<string, string[]>>;
+  export function pazarTemizle(ham: any, simdi: number): PazarDurumu;
+  export function pazarAdim(d: PazarDurumu, simdi: number): void;
+  export function pazarPaketle(d: PazarDurumu, tam?: boolean): { ms: number; q: number[]; g?: [number, number[]][] };
+  export function derinlik(aktifTuccar: number): number;
+  export function tazelik(cins: string, yolDk: number): number;
+  export function alisBedeli(d: PazarDurumu, harita: string, cins: string, adet: number, der?: number): number;
+  export function satisBedeli(d: PazarDurumu, kaynak: string, harita: string, cins: string, adet: number, der?: number, taze?: number): number;
+  export function satinAl(d: PazarDurumu, harita: string, cins: string, adet: number, der?: number): number;
+  export function sat(d: PazarDurumu, kaynak: string, harita: string, cins: string, adet: number, der?: number, taze?: number): number;
 }
 
 declare module "*shared/ticaret.js" {

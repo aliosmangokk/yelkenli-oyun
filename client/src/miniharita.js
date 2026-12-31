@@ -323,12 +323,14 @@ export function miniharitaKur({ canvas, tiklandi }) {
     if (uzakOyuncular) {
       const ox0 = mx(oyuncu.x), oy0 = my(oyuncu.z);
       for (const u of uzakOyuncular.values()) {
-        const ayniFilo = !!(benimFiloKisaltma && u.filoKisaltma && u.filoKisaltma === benimFiloKisaltma);
+        const ayniFilo = !!(u.filoIliski === 'ayni' || (!u.filoIliski && benimFiloKisaltma && u.filoKisaltma && u.filoKisaltma === benimFiloKisaltma));
+        const muttefikFilo = u.filoIliski === 'muttefik';
+        const dusmanFilo = u.filoIliski === 'dusman';
         const refakatBag = !!u.refakatBag;
-        if (!u.aoiAktif && !u.ayniGrup && !ayniFilo && !refakatBag) continue;
+        if (!u.aoiAktif && !u.ayniGrup && !ayniFilo && !muttefikFilo && !refakatBag) continue;
         if ((u.s?.hp ?? 1) <= 0) continue;
         const uwx = u.s ? u.s.x : u.x, uwz = u.s ? u.s.z : u.z;
-        if (!u.ayniGrup && !ayniFilo && !refakatBag && !gorulur(uwx, uwz)) continue;
+        if (!u.ayniGrup && !ayniFilo && !muttefikFilo && !refakatBag && !gorulur(uwx, uwz)) continue;
         const ux = mx(uwx), uy = my(uwz);
         if (refakatBag) {
           g.save();
@@ -338,8 +340,8 @@ export function miniharitaKur({ canvas, tiklandi }) {
           g.beginPath(); g.moveTo(ox0, oy0); g.lineTo(ux, uy); g.stroke();
           g.restore();
         }
-        if (ayniFilo) {
-          const r = 4.9 * K;
+        if (ayniFilo || muttefikFilo) {
+          const r = (ayniFilo ? 4.9 : 4.4) * K;
           g.save();
           g.beginPath();
           g.moveTo(ux, uy - r);
@@ -347,16 +349,16 @@ export function miniharitaKur({ canvas, tiklandi }) {
           g.lineTo(ux, uy + r);
           g.lineTo(ux - r, uy);
           g.closePath();
-          g.fillStyle = u.filoRenk || '#f5db98';
+          g.fillStyle = muttefikFilo ? '#4eff9c' : (u.filoRenk || '#f5db98');
           g.fill();
           g.lineWidth = 1.4 * K;
-          g.strokeStyle = '#fff5cf';
+          g.strokeStyle = muttefikFilo ? '#d8fff0' : '#fff5cf';
           g.stroke();
           g.restore();
         } else {
-          g.beginPath(); g.arc(ux, uy, (u.ayniGrup ? 4.2 : 3.6) * K, 0, 6.283);
-          g.fillStyle = u.ayniGrup ? '#4eff9c' : '#5ef0ff'; g.fill();
-          g.strokeStyle = '#ffffff'; g.lineWidth = 1 * K; g.stroke();
+          g.beginPath(); g.arc(ux, uy, (u.ayniGrup || dusmanFilo ? 4.2 : 3.6) * K, 0, 6.283);
+          g.fillStyle = u.ayniGrup ? '#4eff9c' : dusmanFilo ? '#ff4646' : '#5ef0ff'; g.fill();
+          g.strokeStyle = dusmanFilo ? '#ffd0cc' : '#ffffff'; g.lineWidth = 1 * K; g.stroke();
         }
       }
     }

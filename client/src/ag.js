@@ -27,6 +27,7 @@ function kaptanProfilCikar(k, id) {
     seciliRozet: k.seciliRozet || '',
     buzTaci: !!k.buzTaci,
     guverteler: k.guverteler || '',
+    filoId: k.filoId || '',
     filoKisaltma: k.filoKisaltma || '',
     filoRenk: k.filoRenk || '',
     kanunsuz: !!k.kanunsuz,
@@ -75,6 +76,7 @@ export function agKur({
   bossGeldi,
   bossOdulGeldi,
   npcOdulGeldi,
+  avGeldi,
   sandikOdulGeldi,
   pvpZafer,
   kanDeniziGeldi,
@@ -94,12 +96,16 @@ export function agKur({
   filoIsaretGeldi,
   filoAdaGeldi,
   filoGulleGeldi,
+  filoSevkiyatOkGeldi,
+  filoKacakciOkGeldi,
   filoBagisOkGeldi,
   filoDefterGeldi,
   ihaleDurumGeldi,
   ihaleTeklifSonucGeldi,
   ihaleGecildinGeldi,
   ihaleOdulGeldi,
+  pazarDurumGeldi,
+  pazarSonucGeldi,
   sohbetGeldi,
   sohbetGecmisGeldi,
   sohbetCevrimiciGeldi,
@@ -345,6 +351,7 @@ export function agKur({
       r.onMessage('boss_geldi', m => { if (gecerliMi()) bossGeldi?.(m); });
       r.onMessage('boss_odul', m => { if (gecerliMi()) bossOdulGeldi?.(m); });
       r.onMessage('npc_odul', m => { if (gecerliMi()) npcOdulGeldi?.(m); });
+      for (const tip of ['av_odul', 'av_red', 'av_durum']) r.onMessage(tip, m => { if (gecerliMi()) avGeldi?.(tip, m); });
       r.onMessage('sandik_odul', m => { if (gecerliMi()) sandikOdulGeldi?.(m); });
       r.onMessage('pvp_zafer', m => { if (gecerliMi()) pvpZafer?.(m); });
       r.onMessage('kan_denizi', m => { if (gecerliMi()) kanDeniziGeldi?.(m); });
@@ -363,12 +370,16 @@ export function agKur({
       r.onMessage('filo_isaret_geldi', m => { if (gecerliMi()) filoIsaretGeldi?.(m); });
       r.onMessage('filo_ada', m => { if (gecerliMi()) filoAdaGeldi?.(m); });
       r.onMessage('filo_gulle_ok', m => { if (gecerliMi()) filoGulleGeldi?.(m); });
+      r.onMessage('filo_sevkiyat_ok', m => { if (gecerliMi()) filoSevkiyatOkGeldi?.(m); });
+      r.onMessage('filo_kacakci_ok', m => { if (gecerliMi()) filoKacakciOkGeldi?.(m); });
       r.onMessage('filo_defter', m => { if (gecerliMi()) filoDefterGeldi?.(m); });
       r.onMessage('filo_bagis_ok', m => { if (gecerliMi()) filoBagisOkGeldi?.(m); });
       r.onMessage('ihale_durum', m => { if (gecerliMi()) ihaleDurumGeldi?.(m); });
       r.onMessage('ihale_teklif_sonuc', m => { if (gecerliMi()) ihaleTeklifSonucGeldi?.(m); });
       r.onMessage('ihale_gecildin', m => { if (gecerliMi()) ihaleGecildinGeldi?.(m); });
       r.onMessage('ihale_odul', m => { if (gecerliMi()) ihaleOdulGeldi?.(m); });
+      r.onMessage('pazar_durum', m => { if (gecerliMi()) pazarDurumGeldi?.(m); });
+      for (const tip of ['pazar_al_sonuc', 'pazar_sat_sonuc']) r.onMessage(tip, m => { if (gecerliMi()) pazarSonucGeldi?.(m); });
       r.onMessage('sohbet', m => { if (gecerliMi()) sohbetGeldi?.(m); });
       r.onMessage('sohbet_gecmis', m => { if (gecerliMi()) sohbetGecmisGeldi?.(m); });
       r.onMessage('sohbet_cevrimici', m => { if (gecerliMi()) sohbetCevrimiciGeldi?.(m); });
@@ -426,12 +437,12 @@ export function agKur({
     return false;
   }
 
-  function rotaYolla(x, z, zorla = false) {
+  function rotaYolla(x, z, zorla = false, hizC = 1) { // hizC < 1: avda balığa yaklaşırken yavaş seyir
     if (!bagli) return;
     const simdi = performance.now();
     if (!zorla && simdi - sonRotaZaman < 45) return;
     sonRotaZaman = simdi;
-    gonder('rota', { x: +x.toFixed(2), z: +z.toFixed(2) });
+    gonder('rota', hizC < 1 ? { x: +x.toFixed(2), z: +z.toFixed(2), h: +hizC.toFixed(2) } : { x: +x.toFixed(2), z: +z.toFixed(2) });
   }
 
   function rotaDurYolla() {
@@ -475,6 +486,7 @@ export function agKur({
     otoSaldiriYolla: veri => gonder('oto_saldiri', veri),
     yetenekYolla: tur => gonder('yetenek', { tur }),
     zipkinYolla: veri => gonder('zipkin', veri),
+    avYolla: (tip, veri) => gonder(tip, veri),
     bossCagirYolla: () => gonder('boss_cagir', {}),
     kuleTestYolla: (id, yik) => gonder('kule_test', { id, yik }),
     dirilYolla: () => gonder('diril', {}),
@@ -495,6 +507,12 @@ export function agKur({
     filoAdaKuleYolla: (haritaId, sira) => gonder('filo_ada_kule', { haritaId, sira }),
     filoAdaBinaYolla: (haritaId, bina) => gonder('filo_ada_bina', { haritaId, bina }),
     filoGulleAlYolla: () => gonder('filo_gulle_al', {}),
+    filoSevkiyatBaslatYolla: () => gonder('filo_sevkiyat_baslat', {}),
+    filoSevkiyatAlYolla: () => gonder('filo_sevkiyat_al', {}),
+    filoKacakciHazineYolla: malId => gonder('filo_kacakci_hazine', { malId }),
+    filoDiplomasiYolla: (islem, hedefFiloId) => gonder('filo_diplomasi', { islem, hedefFiloId }),
+    filoAdaTerkYolla: haritaId => gonder('filo_ada_terk', { haritaId }),
+    filoLoncaPrimYolla: (tur, brutAltin, haritaId) => gonder('filo_lonca_prim', { tur, brutAltin, haritaId }),
     filoKesintiYolla: (haritaId, oran) => gonder('filo_kesinti', { haritaId, oran }),
     filoKesintiPayYolla: (para, fiyat) => gonder('filo_kesinti_pay', { para, fiyat }),
     filoGunlukGorevYolla: () => gonder('filo_gunluk_gorev', {}),
@@ -511,6 +529,9 @@ export function agKur({
     filoAdaHaracYolla: (filoId, miktar, haritaId) => gonder('filo_ada_harac', { filoId, miktar, haritaId }),
     ihaleIsteYolla: () => gonder('ihale_iste', {}),
     ihaleTeklifYolla: (urunId, tutar) => gonder('ihale_teklif', { urunId, tutar }),
+    pazarIsteYolla: tam => gonder('pazar_iste', { tam }),
+    pazarAlYolla: veri => gonder('pazar_al', veri),
+    pazarSatYolla: veri => gonder('pazar_sat', veri),
     kervanMuhafizDavetYolla: veri => gonder('kervan_muhafiz_davet', veri),
     kervanMuhafizDavetIptalYolla: hedefId => gonder('kervan_muhafiz_davet_iptal', { hedefId }),
     kervanMuhafizCevapYolla: (tuccarId, kabul) => gonder('kervan_muhafiz_cevap', { tuccarId, kabul: !!kabul }),

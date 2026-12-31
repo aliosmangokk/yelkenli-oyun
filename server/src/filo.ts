@@ -3,8 +3,8 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  FILO_MAX_UYE,
-  filoAdTemizle, filoBilgiHatasi, filoDuyuruTemizle,
+  FILO_MAX_UYE, FILO_MAX_MUTTEFIK, FILO_KACAKCI_MALLAR,
+  filoAdTemizle, filoBilgiHatasi, filoDiplomasiTemizle, filoDuyuruTemizle,
   filoRenkDogrula,
   filoSubaylarTemizle, filoVergiKilidi, filoVergiTemizle, filoYoneticiMi, kisaltmaTemizle
 } from '../../shared/filo.js';
@@ -19,7 +19,12 @@ import { tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 // shortcut: kopyalar imzasızdır, kalıcı çözüm gerçek bir veritabanıdır.
 const DOSYA = process.env.FILO_DOSYA || path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'filolar.json');
 
-export interface FiloUye { no: string; ad: string; gun: string; onayli: boolean; bagisAltin?: number; bagisInci?: number; seviye?: number; rutbeSv?: number; emek?: any; emekDun?: { gun: string; puan: number }; gulleGun?: string }
+export interface FiloUye {
+  no: string; ad: string; gun: string; onayli: boolean;
+  bagisAltin?: number; bagisInci?: number; seviye?: number; rutbeSv?: number;
+  emek?: any; emekDun?: { gun: string; puan: number }; gulleGun?: string;
+  sevkiyatGun?: string; cirakGun?: string; cirakSv?: number; primGun?: string; primSayi?: number; kacakHazineGun?: string;
+}
 export interface FiloBasvuru { no: string; ad: string; seviye: number; not: string; zaman: number }
 export interface Filo {
   id: string;
@@ -47,6 +52,12 @@ export interface Filo {
   oyuncuGun?: { gun: string; puan: number }; // o gün oyuna giren üye sayısı: Dökümhane üretimi
   oyuncuDun?: { gun: string; puan: number };
   aylik?: { ay: string; npc: number; alinan: number };
+  mesai?: { gun: string; alinan: number };
+  sevkiyatGun?: string;
+  muttefikler?: string[];
+  dusmanlar?: string[];
+  muttefikGelen?: string[];
+  muttefikGiden?: string[];
   uyeler: FiloUye[];
   basvurular?: FiloBasvuru[];
 }
@@ -74,6 +85,7 @@ function ekle(f: Filo) {
   f.vergiKazanc = vergiKazancTemizle(f.vergiKazanc);
   f.defter = defterTemizle(f.defter);
   Object.assign(f, filoEmekTemizle(f));
+  Object.assign(f, filoDiplomasiTemizle(f));
   f.subaylar = filoSubaylarTemizle(f.subaylar, f.uyeler, f.reis, filoYoneticiTavan(f));
   f.duyuru = filoDuyuruTemizle(f.duyuru || '');
   f.duyuruYazan = String(f.duyuruYazan || '').slice(0, 20);
@@ -164,6 +176,7 @@ function kopyadanYukle(no: string, k: any) {
     vergiKazanc: k.vergiKazanc,
     defter: k.defter,
     ...filoEmekTemizle(k),
+    ...filoDiplomasiTemizle(k),
     uyeler
   });
 }
@@ -245,7 +258,16 @@ export function filodanCikar(no: string): Filo | null {
   f.subaylar = filoSubaylarTemizle((f.subaylar || []).filter(s => s !== no), f.uyeler, f.reis, filoYoneticiTavan(f));
   uyeFilo.delete(no);
   f.surum++;
-  if (!f.uyeler.length) { filolar.delete(f.id); dagilan.add(f.id); }
+  if (!f.uyeler.length) {
+    filolar.delete(f.id);
+    dagilan.add(f.id);
+    for (const d of filolar.values()) {
+      d.muttefikler = (d.muttefikler || []).filter(id => id !== f.id);
+      d.dusmanlar = (d.dusmanlar || []).filter(id => id !== f.id);
+      d.muttefikGelen = (d.muttefikGelen || []).filter(id => id !== f.id);
+      d.muttefikGiden = (d.muttefikGiden || []).filter(id => id !== f.id);
+    }
+  }
   else if (f.reis === no) {
     const devirSubay = (f.subaylar || []).find(s => f.uyeler.some(u => u.no === s));
     f.reis = devirSubay || f.uyeler[0].no;
@@ -391,4 +413,186 @@ export function filoBasvuruYanitla(yetkiliNo: string, adayNo: string, kabul: boo
   }
   kaydet();
   return { filo: f, adayAd: basvuru.ad };
+}
+
+// ---- Filo Diplomasisi (3 Müttefik + Sınırsız Düşman) & Kaçakçı Hazine Senkronu ----
+export function filoMuttefikMi(filoAId?: string | null, filoBId?: string | null): boolean {
+  if (!filoAId || !filoBId) return false;
+  if (filoAId === filoBId) return true;
+  const a = filolar.get(filoAId);
+  return !!(a?.muttefikler?.includes(filoBId));
+}
+
+export function filoDusmanMi(filoAId?: string | null, filoBId?: string | null): boolean {
+  if (!filoAId || !filoBId || filoAId === filoBId) return false;
+  const a = filolar.get(filoAId), b = filolar.get(filoBId);
+  return !!(a?.dusmanlar?.includes(filoBId) || b?.dusmanlar?.includes(filoAId));
+}
+
+export function filoKarsiDusmanlar(filoId: string): string[] {
+  const cikti: string[] = [];
+  for (const d of filolar.values()) {
+    if (d.id !== filoId && d.dusmanlar?.includes(filoId)) cikti.push(d.id);
+  }
+  return cikti;
+}
+
+export function filoOzetListe(ids?: string[]): Array<{ id: string; ad: string; kisaltma: string; renk: string }> {
+  const sonuc: Array<{ id: string; ad: string; kisaltma: string; renk: string }> = [];
+  for (const id of ids || []) {
+    const f = filolar.get(id);
+    if (f) sonuc.push({ id: f.id, ad: f.ad, kisaltma: f.kisaltma, renk: f.renk });
+  }
+  return sonuc;
+}
+
+function muttefikBagla(a: Filo, b: Filo) {
+  a.muttefikGelen = (a.muttefikGelen || []).filter(x => x !== b.id);
+  a.muttefikGiden = (a.muttefikGiden || []).filter(x => x !== b.id);
+  b.muttefikGelen = (b.muttefikGelen || []).filter(x => x !== a.id);
+  b.muttefikGiden = (b.muttefikGiden || []).filter(x => x !== a.id);
+  a.dusmanlar = (a.dusmanlar || []).filter(x => x !== b.id);
+  b.dusmanlar = (b.dusmanlar || []).filter(x => x !== a.id);
+  a.muttefikler = [...new Set([...(a.muttefikler || []), b.id])].slice(0, FILO_MAX_MUTTEFIK);
+  b.muttefikler = [...new Set([...(b.muttefikler || []), a.id])].slice(0, FILO_MAX_MUTTEFIK);
+}
+
+function muttefikKopar(a: Filo, b: Filo) {
+  a.muttefikler = (a.muttefikler || []).filter(x => x !== b.id);
+  b.muttefikler = (b.muttefikler || []).filter(x => x !== a.id);
+  a.muttefikGelen = (a.muttefikGelen || []).filter(x => x !== b.id);
+  a.muttefikGiden = (a.muttefikGiden || []).filter(x => x !== b.id);
+  b.muttefikGelen = (b.muttefikGelen || []).filter(x => x !== a.id);
+  b.muttefikGiden = (b.muttefikGiden || []).filter(x => x !== a.id);
+}
+
+export function filoDiplomasiIsle(uyeNo: string, islem: string, hedefFiloId: string): {
+  filo?: Filo;
+  hedefFilo?: Filo;
+  mesaj?: string;
+  hedefMesaj?: string;
+  hata?: string;
+} {
+  const f = filoBul(uyeNo);
+  if (!f || !filoYoneticiMi(f, uyeNo)) return { hata: 'Diplomasiyi yalnız Filo Başkanı ve Yöneticiler yönetir.' };
+  const h = filolar.get(String(hedefFiloId || ''));
+  if (!h || h.id === f.id) return { hata: 'Hedef filo bulunamadı.' };
+
+  Object.assign(f, filoDiplomasiTemizle(f));
+  Object.assign(h, filoDiplomasiTemizle(h));
+
+  if (islem === 'muttefik_teklif') {
+    if (f.muttefikler!.includes(h.id)) return { hata: `${h.ad} zaten müttefikin.` };
+    if (f.muttefikler!.length >= FILO_MAX_MUTTEFIK) return { hata: `En fazla ${FILO_MAX_MUTTEFIK} müttefik eklenebilir.` };
+    if (h.muttefikler!.length >= FILO_MAX_MUTTEFIK) return { hata: `${h.ad} filosunun müttefik kontenjanı (${FILO_MAX_MUTTEFIK}/${FILO_MAX_MUTTEFIK}) dolu.` };
+    // Karşı taraf zaten bize teklif yolladıysa doğrudan müttefikliği mühürle
+    if (f.muttefikGelen!.includes(h.id)) {
+      muttefikBagla(f, h);
+      f.surum++; h.surum++; kaydet();
+      return {
+        filo: f, hedefFilo: h,
+        mesaj: `🤝 ${h.ad} [${h.kisaltma}] ile müttefiklik kuruldu!`,
+        hedefMesaj: `🤝 ${f.ad} [${f.kisaltma}] ile müttefiklik kuruldu!`
+      };
+    }
+    if (f.muttefikGiden!.includes(h.id)) return { hata: `${h.ad} filosuna zaten müttefiklik teklifi gönderildi.` };
+    f.dusmanlar = f.dusmanlar!.filter(x => x !== h.id);
+    f.muttefikGiden!.push(h.id);
+    if (!h.muttefikGelen!.includes(f.id)) h.muttefikGelen!.push(f.id);
+    f.surum++; h.surum++; kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `✉ ${h.ad} [${h.kisaltma}] filosuna müttefiklik teklifi gönderildi.`,
+      hedefMesaj: `🤝 ${f.ad} [${f.kisaltma}] filosu müttefiklik teklif ediyor! (Yönetim sekmesinden yanıtla)`
+    };
+  }
+
+  if (islem === 'muttefik_iptal') {
+    f.muttefikGiden = f.muttefikGiden!.filter(x => x !== h.id);
+    h.muttefikGelen = h.muttefikGelen!.filter(x => x !== f.id);
+    f.surum++; h.surum++; kaydet();
+    return { filo: f, hedefFilo: h, mesaj: `${h.ad} müttefiklik teklifi geri çekildi.` };
+  }
+
+  if (islem === 'muttefik_kabul') {
+    if (!f.muttefikGelen!.includes(h.id)) return { hata: 'Bekleyen müttefiklik teklifi bulunamadı.' };
+    if (f.muttefikler!.length >= FILO_MAX_MUTTEFIK) return { hata: `Filonuzda en fazla ${FILO_MAX_MUTTEFIK} müttefik olabilir.` };
+    if (h.muttefikler!.length >= FILO_MAX_MUTTEFIK) return { hata: `${h.ad} filosunun müttefik sınırı dolmuş.` };
+    muttefikBagla(f, h);
+    f.surum++; h.surum++; kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `🤝 ${h.ad} [${h.kisaltma}] artık müttefikiniz!`,
+      hedefMesaj: `🤝 ${f.ad} [${f.kisaltma}] müttefiklik teklifinizi kabul etti!`
+    };
+  }
+
+  if (islem === 'muttefik_red') {
+    f.muttefikGelen = f.muttefikGelen!.filter(x => x !== h.id);
+    h.muttefikGiden = h.muttefikGiden!.filter(x => x !== f.id);
+    f.surum++; h.surum++; kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `${h.ad} müttefiklik teklifi reddedildi.`,
+      hedefMesaj: `${f.ad} [${f.kisaltma}] müttefiklik teklifini reddetti.`
+    };
+  }
+
+  if (islem === 'muttefik_boz') {
+    if (!f.muttefikler!.includes(h.id)) return { hata: 'Bu filoyla müttefik değilsiniz.' };
+    muttefikKopar(f, h);
+    f.surum++; h.surum++; kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `${h.ad} [${h.kisaltma}] ile müttefiklik sonlandırıldı.`,
+      hedefMesaj: `${f.ad} [${f.kisaltma}] müttefikliği sonlandırdı.`
+    };
+  }
+
+  if (islem === 'dusman_ekle') {
+    const eskiMuttefik = f.muttefikler!.includes(h.id);
+    muttefikKopar(f, h);
+    if (!f.dusmanlar!.includes(h.id)) f.dusmanlar!.push(h.id);
+    f.surum++; if (eskiMuttefik) h.surum++;
+    kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `⚔ ${h.ad} [${h.kisaltma}] düşman ilan edildi!`,
+      hedefMesaj: `⚔ ${f.ad} [${f.kisaltma}] filonuza düşmanlık ilan etti!`
+    };
+  }
+
+  if (islem === 'dusman_cikar') {
+    f.dusmanlar = f.dusmanlar!.filter(x => x !== h.id);
+    f.surum++; kaydet();
+    return {
+      filo: f, hedefFilo: h,
+      mesaj: `${h.ad} [${h.kisaltma}] düşman listesinden çıkarıldı.`
+    };
+  }
+
+  return { hata: 'Geçersiz diplomasi işlemi.' };
+}
+
+export function filoKacakciHazineAl(uyeNo: string, malId: string, adaSayi: number, enUzunGun: number, gun: string): {
+  filo?: Filo;
+  mal?: any;
+  hata?: string;
+} {
+  const f = filoBul(uyeNo);
+  const u = f?.uyeler.find(x => x.no === uyeNo);
+  const m = FILO_KACAKCI_MALLAR.find((x: any) => x.id === malId && x.para === 'hazine');
+  if (!f || !u || !m) return { hata: 'Geçersiz kaçakçı ürünü.' };
+  if (m.yoneticiGerek && !filoYoneticiMi(f, uyeNo)) return { hata: 'Filo Kasası İkmalini yalnız Başkan ve Yöneticiler alabilir.' };
+  if (adaSayi < (m.gerekAda || 1)) return { hata: 'Bu ürün için filonuzun en az 1 Filo Adasına sahip olması gerekir.' };
+  if ((m.gerekGun || 0) > 0 && enUzunGun < m.gerekGun) return { hata: `Bu ürün için ${m.gerekGun} günlük kesintisiz ada hakimiyeti gerekir.` };
+  if (u.kacakHazineGun === gun) return { hata: 'Bugünkü Filo Kasası İkmali hakkını kullandın.' };
+  const fiyat = Math.max(0, Math.round(Number(m.fiyat) || 0));
+  if ((f.hazineAltin || 0) < fiyat) return { hata: `Filo Kasasında yeterli Altın yok! (${fiyat.toLocaleString('tr-TR')} Altın gerekli)` };
+  f.hazineAltin = Math.max(0, Math.round((f.hazineAltin || 0) - fiyat));
+  u.kacakHazineGun = gun;
+  defterYaz(f, 'kacakci', { kim: u.ad, ek: m.ad, altin: -fiyat });
+  f.surum++;
+  kaydet();
+  return { filo: f, mal: m };
 }

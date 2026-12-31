@@ -84,7 +84,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
 
   const S = new THREE.Scene(); S.background = SIS;
   const C = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000);
-  let gorus = 270; // ekranın dikeyde gösterdiği dünya yüksekliği (270m sabit başlangıç)
+  let gorus = 380; // ekranın dikeyde gösterdiği dünya yüksekliği (380m varsayılan başlangıç)
   const boyutla = () => { const a = genislik() / yukseklik(); C.top = gorus / 2; C.bottom = -gorus / 2; C.left = -gorus * a / 2; C.right = gorus * a / 2; C.updateProjectionMatrix(); };
   boyutla();
   const hemi = new THREE.HemisphereLight(0xf2f9ff, 0x245566, .95 * ESKI_ISIK);
@@ -92,7 +92,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
   const gunes = new THREE.DirectionalLight(0xfff3dc, 1.38 * ESKI_ISIK);
   gunes.castShadow = true;
   gunes.shadow.mapSize.set(aktifGolgeBoyu, aktifGolgeBoyu);
-  let golgeYari = gAyar.golgeZoomUyarla ? Math.max(115, Math.min(215, gorus * 0.72)) : gAyar.golgeYariAlan;
+  let golgeYari = gAyar.golgeZoomUyarla ? Math.max(115, Math.min(280, gorus * 0.72)) : gAyar.golgeYariAlan;
   Object.assign(gunes.shadow.camera, { left: -golgeYari, right: golgeYari, top: golgeYari, bottom: -golgeYari, near: 1, far: 340 });
   gunes.shadow.bias = -.00035; gunes.shadow.normalBias = .028;
   S.add(gunes, gunes.target);
@@ -258,7 +258,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       if (gunes.shadow.map) { gunes.shadow.map.dispose(); gunes.shadow.map = null; }
       golgeTexel = (golgeYari * 2) / Math.max(256, aktifGolgeBoyu);
     }
-    const hedefYari = cfg.golgeZoomUyarla ? Math.max(115, Math.min(215, gorus * 0.72)) : cfg.golgeYariAlan;
+    const hedefYari = cfg.golgeZoomUyarla ? Math.max(115, Math.min(280, gorus * 0.72)) : cfg.golgeYariAlan;
     golgeYari = -1; // zorla güncelle
     golgeFrustumUygula(hedefYari);
     R.shadowMap.needsUpdate = true;
@@ -282,7 +282,7 @@ export function sahneKur(kap, { genislik, yukseklik, pikselOrani = 2, golgeBoyu 
       gorus = yeniGorus;
       boyutla();
       if (gAyar.golgeZoomUyarla) {
-        golgeFrustumUygula(Math.max(115, Math.min(215, gorus * 0.72)));
+        golgeFrustumUygula(Math.max(115, Math.min(280, gorus * 0.72)));
       }
     }
 

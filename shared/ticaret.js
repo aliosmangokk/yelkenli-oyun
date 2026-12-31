@@ -235,7 +235,7 @@ const uzaklikRiski = d => (d === 1 ? 'dusuk' : d === 2 ? 'orta' : 'yuksek');
 
 // Kazanç yolda geçen süreye göre ölçeklenir: limandan limana uzun rota daha çok, kısa rota daha az öder
 const ROTA_ORT = { dusuk: 1810, orta: 2890, yuksek: 5040 }; // o riskteki rotaların ortalama mesafesi
-function limanYeri(h) {
+export function limanYeri(h) {
   const [c, r] = HARITA_KARE[h], l = HARITALAR[h].liman, x = l.x ?? l.baslangic.x, z = l.z ?? l.baslangic.z;
   return [c * HARITALAR[h].yaricap * 2 + x, r * HARITALAR[h].yaricap * 2 + z];
 }

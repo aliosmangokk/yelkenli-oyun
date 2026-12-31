@@ -1,6 +1,9 @@
 // Filo kuralları: sunucu ve istemci aynı sayıları, rütbeleri ve işaretleri kullanır.
 export const FILO_BEDEL = 30000; // Altın
 export const FILO_MAX_UYE = 30;
+export const FILO_MAX_ADA = 5; // Bir filo aynı anda en fazla 5 Filo Adası tutabilir (tekel koruması)
+export const FILO_MAX_MUTTEFIK = 3; // Karşılıklı onaylı en fazla 3 müttefik filo
+export const FILO_MAX_DUSMAN = 200; // Sınırsız düşman ilanı (bellek güvenlik tavanı)
 export const FILO_BONUS_UYE = 10; // Hasar bonusu en fazla bu kadar aktif üyeyle büyür (denge: tavan +%10 / PvP +%5)
 export const FILO_MAX_SUBAY = 3; // Başkan yokken başvuru onaylayıp davet atabilen Yönetici tavanı
 export const FILO_AD_EN_AZ = 3;
@@ -221,4 +224,42 @@ export function filoBilgiHatasi(ad, kisaltma) {
   if (ad.length < FILO_AD_EN_AZ) return `Filo adı en az ${FILO_AD_EN_AZ} harf olmalı.`;
   if (!kisaltma) return 'Kısaltma için en az 1 harf yaz.';
   return '';
+}
+
+// ---- Filo Diplomasisi: 3 Müttefik (karşılıklı onaylı) + Sınırsız Düşman (tek taraflı ilan) ----
+export function filoIdListeTemizle(liste, kendiId = '', tavan = FILO_MAX_DUSMAN) {
+  if (!Array.isArray(liste)) return [];
+  const cikti = [];
+  for (const ham of liste) {
+    const id = typeof ham === 'string' ? ham.trim() : String(ham?.id || '').trim();
+    if (!id || id === kendiId || !/^f_[a-z0-9_]{4,24}$/i.test(id) || cikti.includes(id)) continue;
+    cikti.push(id);
+    if (cikti.length >= tavan) break;
+  }
+  return cikti;
+}
+
+export function filoDiplomasiTemizle(f) {
+  const kendiId = String(f?.id || '');
+  const muttefikler = filoIdListeTemizle(f?.muttefikler, kendiId, FILO_MAX_MUTTEFIK);
+  const dusmanlar = filoIdListeTemizle(f?.dusmanlar, kendiId, FILO_MAX_DUSMAN).filter(id => !muttefikler.includes(id));
+  const muttefikGelen = filoIdListeTemizle(f?.muttefikGelen, kendiId, 25).filter(id => !muttefikler.includes(id));
+  const muttefikGiden = filoIdListeTemizle(f?.muttefikGiden, kendiId, 25).filter(id => !muttefikler.includes(id));
+  return { muttefikler, dusmanlar, muttefikGelen, muttefikGiden };
+}
+
+const idListedeMi = (liste, hedefId) => Array.isArray(liste) && liste.some(x => (typeof x === 'string' ? x : x?.id) === hedefId);
+
+export function filoDostMu(filoAId, filoBId, muttefikListesi = null) {
+  if (!filoAId || !filoBId) return false;
+  if (filoAId === filoBId) return true;
+  return idListedeMi(muttefikListesi, filoBId);
+}
+
+export function filoIliskiDurumu(benimFilo, digerFiloId, karsiDusmanListesi = null) {
+  if (!benimFilo?.id || !digerFiloId) return 'tarafsiz';
+  if (benimFilo.id === digerFiloId) return 'ayni';
+  if (idListedeMi(benimFilo.muttefikler, digerFiloId)) return 'muttefik';
+  if (idListedeMi(benimFilo.dusmanlar, digerFiloId) || idListedeMi(karsiDusmanListesi || benimFilo.karsiDusmanlar, digerFiloId)) return 'dusman';
+  return 'tarafsiz';
 }

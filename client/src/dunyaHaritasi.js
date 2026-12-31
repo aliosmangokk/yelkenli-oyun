@@ -1,7 +1,7 @@
 // [M] Büyük Dünya Haritası (15 deniz tek parça, 5×3 bitişik kare), İlk Giriş Hikâye Penceresi & Tipi/Aurora Kontrolcüsü
 import { HARITALAR } from '../../shared/haritalar.js';
 import { HARITA_DUZENI, haritaKomsulari } from '../../shared/haritaDuzeni.js';
-import { hakGorevSayisi } from '../../shared/ilerleme.js';
+import { hakGorevSayisi, RUH_ACIK } from '../../shared/ilerleme.js';
 import { MAP1_GOREV_VERICI } from '../../shared/map1Gorevler.js';
 import { KUZEY_GOREV_VERICI } from '../../shared/kuzeyIcerik.js';
 import { SANTORINI_GOREV_VERICI } from '../../shared/ruhVeSantoriniGorevler.js';
@@ -196,9 +196,9 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
     }
   }
 
-  // 15 harita yalnız kenarlardan gezilir; [M]'den ancak düzenin dışındaki Ruh Ağacı Koyu'na gidilir, oradan Santorini'ye dönülür
+  // 15 harita yalnız kenarlardan gezilir; [M]'den ancak RUH_ACIK iken Ruh Ağacı Koyu'na gidilir, oradan Santorini'ye dönülür
   const gidilirMi = (hedefId, aktifId) => kenarMod ? kenarMod.komsular.some(k => k.id === hedefId)
-    : hedefId === 'ruh' || (aktifId === 'ruh' && hedefId === 'map3');
+    : RUH_ACIK && (hedefId === 'ruh' || (aktifId === 'ruh' && hedefId === 'map3'));
 
   function haritayaGit(hedefId) {
     const aktifId = aktifHaritaAl();
@@ -249,7 +249,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
   function atlasCiz() {
     const v = profil.veri;
     const aktifId = aktifHaritaAl();
-    if (!seciliId) seciliId = aktifId;
+    if (!seciliId || (seciliId === 'ruh' && !RUH_ACIK)) seciliId = aktifId;
     const tsi = tsiSaatBilgi();
     const kalanTxt = sonKuzeyDurum.auroraAktif
       ? 'ŞU AN AKTİF!'
@@ -284,7 +284,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
       ['map3', '☀️ ADALAR DENİZİ · SANTORİNİ GÖREVLERİ (3. HARİTA · AURELIA MARINA)', v.santoriniGorevler, SANTORINI_GOREV_VERICI.kimden],
       ['map2', '❄️ DONMUŞ KUZEY FİYORDU GÖREVLERİ (8. HARİTA · MAGNUS EISENBART)', v.kuzeyGorevler, KUZEY_GOREV_VERICI.kimden],
       ['map1', '🌧️ AMAZON GÖREVLERİ (11. HARİTA · AMİRAL RODRİGO)', v.map1Gorevler, MAP1_GOREV_VERICI.kimden],
-      ['ruh', '🔮 RUH AĞACI KOYU GÖREVLERİ (GİZLİ GECE BOYUTU)', v.ruhGorevler, '']
+      ...(RUH_ACIK ? [['ruh', '🔮 RUH AĞACI KOYU GÖREVLERİ (GİZLİ GECE BOYUTU)', v.ruhGorevler, '']] : [])
     ].sort((a, b) => (b[0] === aktifId) - (a[0] === aktifId))
       .map(([, baslik, liste, kimden]) => `
               <div class="atlas-kutu-bas" style="margin-bottom:8px">${baslik}</div>
@@ -393,7 +393,7 @@ export function dunyaHaritasiKur({ profil, aktifHaritaAl, testKuzeyAcik, onHarit
                   ${sonKuzeyDurum.buzTaciSahip ? `<small>👑 Buz Hükümdarı: ${sonKuzeyDurum.buzTaciSahip}</small>` : ''}
                 </div>
 
-                ${kenarMod ? '' : `<button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}" data-durak-sec="ruh">
+                ${(!RUH_ACIK || kenarMod) ? '' : `<button type="button" class="atlas-p-ruh${seciliId === 'ruh' ? ' secili' : ''}${aktifId === 'ruh' ? ' aktif' : ''}" data-durak-sec="ruh">
                   <span class="atlas-p-ruh-ik">${ruhGiris.acik ? '✦' : '🔒'}</span>
                   <span>Ruh Ağacı Koyu${!ruhGiris.acik ? ` (${ruhGiris.kisa})` : ''}</span>
                 </button>`}

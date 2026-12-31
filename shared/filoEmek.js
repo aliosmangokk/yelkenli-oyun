@@ -1,10 +1,26 @@
 // Emek: üyenin oyunda yaptığı işin filoya kazandırdığı. Kereste, gülle payı, Filo Seviyesi ve aylık ödüller buradan büyür.
 // Kural: hiçbir kazanç üye sayısına bölünmez. Çalışan üye herkese kazandırır, girmeyen üye kimseden bir şey eksiltmez.
 import { defterYaz } from './filoDefter.js';
+import { filoYoneticiMi } from './filo.js';
 
 const tam = v => Math.max(0, Math.round(Number(v) || 0));
 
 export const EMEK_GUN_TAVAN = 100;
+// Günlük Ortak Filo Mesaisi: çalışan aktif üyelerin günlük toplam emeği barajları aştıkça Filo Kasasına otomatik Altın + İnci girer
+export const GUNLUK_MESAI_ODUL = [
+  { emek: 500,  altin: 15000, inci: 25 },
+  { emek: 1200, altin: 35000, inci: 60 },
+  { emek: 2200, altin: 75000, inci: 140 }
+];
+// Sancak Çıraklığı (Sv.1–10 genç kaptanlar 100 Emek doldurunca veya seviye atlayınca Filo Kasasına ekstra bereket)
+export const CIRAK_MAX_SV = 10;
+export const CIRAK_ODUL = { altin: 750, kereste: 10, inci: 3 };
+// Kesintisiz Görev & Kervan Lonca Primi (üyenin ödülünden kesilmeden kasaya +%10 Altın + İnci)
+export const LONCA_PRIM_ORAN = 0.10;
+export const LONCA_PRIM_GUN_LIMIT = 15;
+// Sv.4 Dökümhane Kereste Sevkiyatı: biriken Kereste ile tüm filo üyelerine günlük ekstra cephane ikmali
+export const KERESTE_SEVKIYAT_BEDEL = 400;
+export const KERESTE_SEVKIYAT_PAKET = { demir: 1500, kar: 250, barut: 500 };
 export const EMEK_KAYNAK = [
   { id: 'seyir', ad: 'Denizde seyir', birim: '10 dk', tavan: 20 },
   { id: 'npc', ad: 'Gemi batırma', birim: 'gemi başına 1', tavan: 50 },
@@ -32,17 +48,120 @@ export function filoGunYenile(f, gun) {
   if (f.emekGun?.gun) f.emekDun = { gun: f.emekGun.gun, puan: tam(f.emekGun.puan) };
   f.emekGun = { gun, puan: 0 };
 }
-// tur: seyir (sn) | npc | kervan | gorev. Filoya eklenen emek puanını döner
+// tur: seyir (sn) | npc | kervan | gorev. Filoya eklenen emek puanını döner; günlük mesai ve çıraklık barajlarını da işler.
+export function gunlukMesaiAl(f, gun) {
+  return f?.mesai?.gun === gun ? f.mesai : { gun, alinan: 0 };
+}
+
+export function gunlukMesaiKontrol(f, gun) {
+  if (!f) return [];
+  const m = f.mesai = gunlukMesaiAl(f, gun);
+  const bugunPuan = filoEmekBugun(f, gun);
+  const acilan = [];
+  while (GUNLUK_MESAI_ODUL[m.alinan] && bugunPuan >= GUNLUK_MESAI_ODUL[m.alinan].emek) {
+    const o = GUNLUK_MESAI_ODUL[m.alinan++];
+    f.hazineAltin = tam(f.hazineAltin) + o.altin;
+    f.hazineInci = tam(f.hazineInci) + o.inci;
+    defterYaz(f, 'mesai', { ek: `${o.emek} Emek`, altin: o.altin, inci: o.inci });
+    acilan.push(o);
+  }
+  return acilan;
+}
+
 export function emekIsle(f, uyeNo, tur, miktar, gun) {
   const u = f?.uyeler?.find(x => x.no === uyeNo);
   if (!u || !EMEK_KAYNAK.some(k => k.id === tur)) return 0;
   filoGunYenile(f, gun);
   const e = uyeGun(u, gun), once = emekPuani(e);
   e[tur] = tur === 'gorev' ? 1 : Math.min(1e5, tam(e[tur]) + tam(miktar));
-  const artis = emekPuani(e) - once;
+  const yeniPuan = emekPuani(e);
+  const artis = yeniPuan - once;
   f.emekGun.puan += artis;
   f.emek = tam(f.emek) + artis;
+  if (artis > 0) {
+    gunlukMesaiKontrol(f, gun);
+    // Sancak Çıraklığı: Sv.1–10 arası genç üye günlük 100 Emeğini tamamladığında Filo Kasasına bereket yazar
+    if (Math.max(1, tam(u.seviye) || 1) <= CIRAK_MAX_SV && yeniPuan >= EMEK_GUN_TAVAN && u.cirakGun !== gun) {
+      u.cirakGun = gun;
+      f.hazineAltin = tam(f.hazineAltin) + CIRAK_ODUL.altin;
+      f.hazineInci = tam(f.hazineInci) + CIRAK_ODUL.inci;
+      f.kereste = tam(f.kereste) + CIRAK_ODUL.kereste;
+      defterYaz(f, 'cirak', { kim: u.ad, ek: '100 Emek', altin: CIRAK_ODUL.altin, inci: CIRAK_ODUL.inci, kereste: CIRAK_ODUL.kereste });
+    }
+  }
   return artis;
+}
+
+// Sancak Çıraklığı Seviye Terfisi: Sv.1–10 arasındaki genç üye seviye atladığında Filo Kasasına ödül yazar
+export function cirakSeviyeKontrol(f, uyeNo, yeniSeviye) {
+  const u = f?.uyeler?.find(x => x.no === uyeNo);
+  const sv = Math.max(1, Math.min(15, tam(yeniSeviye) || 1));
+  if (!u) return false;
+  if (!u.cirakSv) { u.cirakSv = Math.max(1, tam(u.seviye) || sv); }
+  u.seviye = sv;
+  if (sv <= u.cirakSv || u.cirakSv >= CIRAK_MAX_SV) {
+    u.cirakSv = Math.max(u.cirakSv, sv);
+    return false;
+  }
+  const odulAdet = Math.min(CIRAK_MAX_SV, sv) - u.cirakSv;
+  u.cirakSv = Math.max(u.cirakSv, sv);
+  if (odulAdet <= 0) return false;
+  const altin = CIRAK_ODUL.altin * odulAdet;
+  const inci = CIRAK_ODUL.inci * odulAdet;
+  const kereste = CIRAK_ODUL.kereste * odulAdet;
+  f.hazineAltin = tam(f.hazineAltin) + altin;
+  f.hazineInci = tam(f.hazineInci) + inci;
+  f.kereste = tam(f.kereste) + kereste;
+  defterYaz(f, 'cirak', { kim: u.ad, ek: `Sv.${Math.min(CIRAK_MAX_SV, sv)} terfisi`, altin, inci, kereste });
+  return true;
+}
+
+// Kesintisiz Görev & Kervan Lonca Primi: üyenin cebinden kesmeden görev/kervan başarısına göre kasaya katkı
+export function loncaPrimHesapla(brutAltin = 0, tur = 'gorev') {
+  const ham = tam(brutAltin);
+  if (ham <= 0) return { altin: 0, inci: 0 };
+  const altin = Math.max(80, Math.min(5000, Math.round(ham * LONCA_PRIM_ORAN)));
+  const inci = tur === 'kervan'
+    ? (ham >= 5000 ? 3 : ham >= 2200 ? 2 : 1)
+    : (ham >= 4000 ? 2 : 1);
+  return { altin, inci };
+}
+
+export function loncaPrimEkle(f, uyeNo, { tur = 'gorev', brutAltin = 0, harita = '' } = {}, gun = '') {
+  const u = f?.uyeler?.find(x => x.no === uyeNo);
+  if (!u || !gun) return null;
+  if (u.primGun !== gun) { u.primGun = gun; u.primSayi = 0; }
+  if (tam(u.primSayi) >= LONCA_PRIM_GUN_LIMIT) return null;
+  const { altin, inci } = loncaPrimHesapla(brutAltin, tur);
+  if (!altin && !inci) return null;
+  u.primSayi = tam(u.primSayi) + 1;
+  f.hazineAltin = tam(f.hazineAltin) + altin;
+  f.hazineInci = tam(f.hazineInci) + inci;
+  defterYaz(f, 'prim', { kim: u.ad, harita, ek: tur === 'kervan' ? 'Kervan primi' : 'Görev primi', altin, inci });
+  return { altin, inci };
+}
+
+// Kereste Yakıtlı Dökümhane Sevkiyatı (Dökümhane Sv.4 olduğunda biriken Kereste tüm üyelere ekstra cephane üretir)
+export function keresteSevkiyatBaslat(f, uyeNo, dokumhaneSv, gun) {
+  const u = f?.uyeler?.find(x => x.no === uyeNo);
+  if (!f || !u) return { hata: 'Filo üyesi değilsin.' };
+  if (!filoYoneticiMi(f, uyeNo)) return { hata: 'Kereste sevkiyatını yalnız Filo Başkanı ve Yöneticiler başlatabilir.' };
+  if (tam(dokumhaneSv) < 4) return { hata: 'Kereste sevkiyatı için Dökümhane Seviye 4 olmalı.' };
+  if (f.sevkiyatGun === gun) return { hata: 'Bugünkü Kereste Sevkiyatı zaten başlatıldı.' };
+  if (tam(f.kereste) < KERESTE_SEVKIYAT_BEDEL) return { hata: `${KERESTE_SEVKIYAT_BEDEL} Kereste gerekiyor.` };
+  f.kereste = tam(f.kereste) - KERESTE_SEVKIYAT_BEDEL;
+  f.sevkiyatGun = gun;
+  defterYaz(f, 'sevkiyat', { kim: u.ad, ek: 'Dökümhane Sevkiyatı', kereste: -KERESTE_SEVKIYAT_BEDEL });
+  return { hata: '' };
+}
+
+export function keresteSevkiyatPayAl(f, uyeNo, gun) {
+  const u = f?.uyeler?.find(x => x.no === uyeNo);
+  if (!f || !u) return { hata: 'Filo üyesi değilsin.' };
+  if (f.sevkiyatGun !== gun) return { hata: 'Bugün başlatılmış bir Kereste Sevkiyatı yok.' };
+  if (u.sevkiyatGun === gun) return { hata: 'Bugünkü sevkiyat payını zaten aldın.' };
+  u.sevkiyatGun = gun;
+  return { hata: '', paket: { ...KERESTE_SEVKIYAT_PAKET } };
 }
 export const uyeEmekBugun = (u, gun) => u?.emek?.gun === gun ? emekPuani(u.emek) : 0;
 export const uyeEmekDun = (u, gun) => { const d = oncekiGun(gun); return u?.emekDun?.gun === d ? tam(u.emekDun.puan) : u?.emek?.gun === d ? emekPuani(u.emek) : 0; };
@@ -109,10 +228,13 @@ export function aylikNpcEkle(f, gun) {
 
 // Kayıttan ya da oyuncunun kopyasından gelen alanları süzer
 export function filoEmekTemizle(f) {
-  const gunluk = g => /^\d{4}-\d\d-\d\d$/.test(g?.gun) ? { gun: g.gun, puan: Math.min(1e5, tam(g.puan)) } : undefined;
+  const g = x => /^\d{4}-\d\d-\d\d$/.test(x || '');
+  const gunluk = x => g(x?.gun) ? { gun: x.gun, puan: Math.min(1e5, tam(x.puan)) } : undefined;
   return {
     kereste: Math.min(1e7, tam(f?.kereste)), emek: Math.min(1e8, tam(f?.emek)), emekGun: gunluk(f?.emekGun), emekDun: gunluk(f?.emekDun), oyuncuGun: gunluk(f?.oyuncuGun), oyuncuDun: gunluk(f?.oyuncuDun),
-    aylik: /^\d{4}-\d\d$/.test(f?.aylik?.ay) ? { ay: f.aylik.ay, npc: tam(f.aylik.npc), alinan: Math.min(AYLIK_ODUL.length, tam(f.aylik.alinan)) } : undefined
+    aylik: /^\d{4}-\d\d$/.test(f?.aylik?.ay) ? { ay: f.aylik.ay, npc: tam(f.aylik.npc), alinan: Math.min(AYLIK_ODUL.length, tam(f.aylik.alinan)) } : undefined,
+    mesai: g(f?.mesai?.gun) ? { gun: f.mesai.gun, alinan: Math.min(GUNLUK_MESAI_ODUL.length, tam(f.mesai.alinan)) } : undefined,
+    sevkiyatGun: g(f?.sevkiyatGun) ? f.sevkiyatGun : ''
   };
 }
 export function uyeEmekTemizle(u) {
@@ -120,6 +242,12 @@ export function uyeEmekTemizle(u) {
   return {
     emek: g(u?.emek?.gun) ? { gun: u.emek.gun, seyir: tam(u.emek.seyir), npc: tam(u.emek.npc), kervan: tam(u.emek.kervan), gorev: u.emek.gorev ? 1 : 0 } : undefined,
     emekDun: g(u?.emekDun?.gun) ? { gun: u.emekDun.gun, puan: Math.min(EMEK_GUN_TAVAN, tam(u.emekDun.puan)) } : undefined,
-    gulleGun: g(u?.gulleGun) ? u.gulleGun : ''
+    gulleGun: g(u?.gulleGun) ? u.gulleGun : '',
+    sevkiyatGun: g(u?.sevkiyatGun) ? u.sevkiyatGun : '',
+    cirakGun: g(u?.cirakGun) ? u.cirakGun : '',
+    cirakSv: Math.max(0, Math.min(15, tam(u?.cirakSv))),
+    primGun: g(u?.primGun) ? u.primGun : '',
+    primSayi: Math.min(LONCA_PRIM_GUN_LIMIT, tam(u?.primSayi)),
+    kacakHazineGun: g(u?.kacakHazineGun) ? u.kacakHazineGun : ''
   };
 }

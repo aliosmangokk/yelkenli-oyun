@@ -3,7 +3,7 @@
 import { defterYaz } from './filoDefter.js';
 import { FILO_ADALAR, FILO_ADA_HARITALAR, filoAdasiVar } from './filoAdaYer.js';
 import { haritaBul } from './haritalar.js';
-import { FILO_ORAN_KILIT_MS, filoYoneticiMi } from './filo.js';
+import { FILO_MAX_ADA, FILO_ORAN_KILIT_MS, filoYoneticiMi } from './filo.js';
 import { keresteEmek, keresteSaatlik } from './filoEmek.js';
 import { KULE_ACILIS, KULE_ALARM_SN, KULE_MAX_SEVIYE, KULE_YENIDEN_SN, adaNoktasi } from './kule.js';
 
@@ -77,9 +77,11 @@ export function adaKayitlariTemizle(h) {
 }
 // Filonun elindeki adalardan binası en gelişmiş olanın seviyesi (0: adası yok)
 export const filoBinaSeviyesi = (adalar, filoId, bina) => Math.max(0, ...Object.values(adalar).filter(d => adaDostMu(d, filoId)).map(d => d.binalar[bina].seviye));
+export const filoAdaSayisi = (adalar, filoId) => (!filoId || !adalar) ? 0 : Object.values(adalar).filter(d => adaDostMu(d, filoId)).length;
 
 export const tersaneBilgi = d => TERSANE_SEVIYELERI[d.binalar.tersane.seviye - 1];
 export const adaDostMu = (d, filoId) => !!filoId && d.sahip?.id === filoId;
+export const adaAskeriDostMu = (d, filoId, muttefikTest = null) => !!filoId && !!d?.sahip?.id && (d.sahip.id === filoId || !!muttefikTest?.(d.sahip.id, filoId));
 export const adaSaldiriAltinda = (d, simdi) => simdi - d.sonSaldiri < ADA_INSA_BEKLEME_SN * 1000;
 
 export const adaAcikMi = d => d.kuleler.every(k => k.yikik); // sekiz kule de yıkık: iç limana giren adayı alabilir
@@ -94,18 +96,24 @@ export function adaKuleDustu(d, sira) {
   return { acildi: adaAcikMi(d) };
 }
 
-// Saniyede bir. icerde: iç limandaki filolar [{ id, ad, kisaltma, renk, adet }]. İçeride en kalabalık filo doldurur;
-// önce başkasının doldurduğunu boşaltır. Eşitlikte durur, liman boşsa ya da sahip kalabalıksa geriler.
-// %100'de { eski, yeni }, yoksa null döner
-export function adaFetihAdim(d, dt, simdi, icerde) {
+// Saniyede bir. icerde: iç limandaki filolar [{ id, ad, kisaltma, renk, adet, adaSayi? }]. İçeride en kalabalık filo doldurur;
+// önce başkasının doldurduğunu boşaltır. Eşitlikte durur, liman boşsa ya da sahip/müttefik kalabalıksa geriler.
+// FILO_MAX_ADA (5) sınırına ulaşmış filo 6. adayı dolduramaz (durum = 'sinir'). %100'de { eski, yeni }, yoksa null döner.
+export function adaFetihAdim(d, dt, simdi, icerde, muttefikTest = null) {
   if (!adaAcikMi(d)) { d.fetih = null; return null; }
   const l = [...icerde].sort((a, b) => b.adet - a.adet), lider = l[0]?.adet > (l[1]?.adet || 0) ? l[0] : null;
-  if (l.some(f => !adaDostMu(d, f.id))) d.sonSaldiri = simdi;
+  if (l.some(f => !adaAskeriDostMu(d, f.id, muttefikTest))) d.sonSaldiri = simdi;
   let { filo = null, yuzde = 0 } = d.fetih || {}, durum = 'esit';
   if (lider || !l.length) {
     const adim = dt * FETIH_YUZDE_SN * (1 + ((lider?.adet || 1) - 1) * FETIH_UYE_EK);
-    if (lider && !adaDostMu(d, lider.id) && (!yuzde || filo?.id === lider.id)) { filo = filoOzet(lider); yuzde += adim; durum = 'doluyor'; }
-    else { yuzde = Math.max(0, yuzde - adim); durum = 'bosaliyor'; }
+    const liderDost = lider ? adaAskeriDostMu(d, lider.id, muttefikTest) : false;
+    const liderSinirda = !!(lider && !liderDost && Number(lider.adaSayi) >= FILO_MAX_ADA);
+    if (lider && !liderDost && !liderSinirda && (!yuzde || filo?.id === lider.id)) {
+      filo = filoOzet(lider); yuzde += adim; durum = 'doluyor';
+    } else {
+      yuzde = Math.max(0, yuzde - adim);
+      durum = liderSinirda && yuzde <= 0 ? 'sinir' : 'bosaliyor';
+    }
   }
   if (yuzde < 100) {
     d.fetih = l.length || yuzde ? { filo: yuzde ? filo : null, yuzde, durum, icerde: l.slice(0, 3).map(f => ({ ...filoOzet(f), adet: f.adet })) } : null;
@@ -118,6 +126,15 @@ export function adaFetihAdim(d, dt, simdi, icerde) {
   d.gemiStok = tersaneBilgi(d).hazir; d.gemiMs = simdi; d.keresteMs = simdi; d.kesinti = { oran: 0, zaman: 0 };
   d.fetih = null; d.sonSaldiri = 0; d.sonGemi = 0; d.fetihMs = simdi;
   return { eski, yeni: filo };
+}
+
+// 5 ada sınırındaki filonun başka bir denize geçebilmesi için Başkan saldırı dışındayken kendi adasını terk edebilir
+export function adaTerkEt(d, filo, uyeNo, simdi) {
+  if (!d || !filo || !adaDostMu(d, filo.id)) return { hata: 'Bu ada senin filona ait değil.' };
+  if (filo.reis !== uyeNo) return { hata: 'Filo Adasını yalnız Filo Başkanı terk edebilir.' };
+  if (adaSaldiriAltinda(d, simdi)) return { hata: 'Ada saldırı altındayken terk edilemez.' };
+  Object.assign(d, filoAdaTemizle(null));
+  return { hata: '' };
 }
 
 // Saniyede bir. filoAl(id): yaşayan filo ya da null. Durum değiştiyse true

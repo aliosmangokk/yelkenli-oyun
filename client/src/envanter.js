@@ -1994,7 +1994,20 @@ export function envanterKur({ profil, limandaMi = null, ekonomiGuncelle, aktifMu
     });
   }
 
+  let ilkCizildi = false;
+  function rozetGuncelle() {
+    if (yeniRozet) {
+      yeniRozet.textContent = okunmamis > 9 ? '9+' : String(okunmamis);
+      yeniRozet.style.display = okunmamis > 0 ? 'flex' : 'none';
+    }
+  }
+
   function ciz() {
+    if (!acik && ilkCizildi) {
+      rozetGuncelle();
+      return;
+    }
+    ilkCizildi = true;
     yuvalariCiz();
     if (aktifFiltre === 'gemi_profil') aktifFiltre = 'top';
     const gemiProfilMod = false;

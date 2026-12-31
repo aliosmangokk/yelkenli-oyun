@@ -1,6 +1,6 @@
 import { seviyeGerek, rutbeAdi, aktifHaritaAl, OYUN_MAX_SEVIYE } from '../../shared/sim.js';
 import { HARITALAR, gecerliHaritaId } from '../../shared/haritalar.js';
-import { haritaAcilisVarsayilan, haritaAcilisTemizle, haritaHaklari, haritaHakkiKullan, haritaGirisKontrol, haritaYolu, hakGorevSayisi } from '../../shared/ilerleme.js';
+import { haritaAcilisVarsayilan, haritaAcilisTemizle, haritaHaklari, haritaHakkiKullan, haritaGirisKontrol, haritaYolu, hakGorevSayisi, RUH_ACIK } from '../../shared/ilerleme.js';
 import { HARITA_DUZENI } from '../../shared/haritaDuzeni.js';
 import { KUZEY_GOREV_SABLON, sureBicimle, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { IHALE_URUNLERI, ihaleSaatBilgi, ihaleTeklifTutarTemizle, ihaleHaracPayi } from '../../shared/faz2Ekonomi.js';
@@ -81,7 +81,7 @@ function eskiAcilis(ham, p) {
   return haritaAcilisTemizle({ acik: girilen.filter(id => HARITALAR[id]).flatMap(haritaYolu) });
 }
 
-export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null, onRutbeDegisti = null }) {
+export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null, onLoncaPrimi = null, onCirakSeviye = null, onRutbeDegisti = null }) {
   let kesintiBag = null; // { ada(), oran(), ode(para, net) } · main.js bağlar
   let p = {
     ad: 'Kaptan',
@@ -203,7 +203,12 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
         }
         gorevSirala(liste);
       }
-      if (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh' && p.aktifHarita !== 'cam' && p.aktifHarita !== 'baharat' && p.aktifHarita !== 'karayip' && p.aktifHarita !== 'endulus' && p.aktifHarita !== 'avustralya' && p.aktifHarita !== 'misir' && p.aktifHarita !== 'japonya' && p.aktifHarita !== 'afrika' && p.aktifHarita !== 'sibirya' && p.aktifHarita !== 'kanada' && p.aktifHarita !== 'muson' && p.aktifHarita !== 'cin') p.aktifHarita = 'map3';
+      if ((!RUH_ACIK && p.aktifHarita === 'ruh') || (p.aktifHarita !== 'map1' && p.aktifHarita !== 'map2' && p.aktifHarita !== 'map3' && p.aktifHarita !== 'ruh' && p.aktifHarita !== 'cam' && p.aktifHarita !== 'baharat' && p.aktifHarita !== 'karayip' && p.aktifHarita !== 'endulus' && p.aktifHarita !== 'avustralya' && p.aktifHarita !== 'misir' && p.aktifHarita !== 'japonya' && p.aktifHarita !== 'afrika' && p.aktifHarita !== 'sibirya' && p.aktifHarita !== 'kanada' && p.aktifHarita !== 'muson' && p.aktifHarita !== 'cin')) p.aktifHarita = 'map3';
+      if (!RUH_ACIK && p.ticaret?.aktifSefer?.hedefHarita === 'ruh') {
+        p.ticaret.aktifSefer.hedefHarita = 'map1';
+        p.ticaret.aktifSefer.hedefId = 'map1_liman';
+        p.ticaret.aktifSefer.hedefAd = 'Amazon';
+      }
       if (typeof p.korsanNami !== 'number') p.korsanNami = 0;
       if (typeof p.pvpBatirilan !== 'number') p.pvpBatirilan = 0;
       if (typeof p.kralKatiliPuan !== 'number') p.kralKatiliPuan = 0;
@@ -310,6 +315,7 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     kaydet();
     if (atladi) {
       sesSeviye?.(gorevden);
+      onCirakSeviye?.(p.seviye);
       const kpNot = ` · +${kazanilanSv} Geliştirme Puanı · +${kazanilanSv} Mühür`;
       if (!gorevden) bildir?.(`SEVİYE ATLADIN! Sv.${p.seviye} · ${rutbeAdi(p.seviye)} (+${120 * p.seviye} Altın, +3 İnci${kpNot})`, '#72ffb8');
     }
@@ -344,6 +350,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
     if (g.yelken) yelkenHediye(g.yelken);
     if (harac.durum === 'harac' && harac.haracAltin > 0) {
       onAdaHaraci?.(harac);
+    }
+    if ((g.altin || 0) > 0) {
+      onLoncaPrimi?.({ tur: 'gorev', brutAltin: g.altin || 0, haritaId: ghid });
     }
     return harac;
   }
@@ -642,12 +651,12 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
           : hid === 'map3'
             ? [[p.santoriniGorevler || [], YENI_GOREV, '#9ceeff']]
             : hid === 'ruh'
-              ? [[p.ruhGorevler || [], '', '#dfb6ff']]
+              ? (RUH_ACIK ? [[p.ruhGorevler || [], '', '#dfb6ff']] : [])
               : [
                   [p.map1Gorevler || [], YENI_GOREV, '#ffe08a'],
                   [p.kuzeyGorevler || [], YENI_GOREV, '#8ef5d4'],
                   [p.santoriniGorevler || [], YENI_GOREV, '#9ceeff'],
-                  [p.ruhGorevler || [], '', '#dfb6ff']
+                  ...(RUH_ACIK ? [[p.ruhGorevler || [], '', '#dfb6ff']] : [])
                 ];
       for (const [liste, yonlendirme, renk] of gruplar) {
         const g = liste.find(x => !x.alindi); // yalnız sıradaki görev ilerler: 1 bitmeden 2 sayılmaz
@@ -700,6 +709,9 @@ export function profilKur({ bildir, sesSeviye, onGorevTamam, onAdaHaraci = null,
       kaydet();
       bildir?.(`✓ ${g.ad} ödülü alındı (${gorevOdulMetni(g, harac)})`, g.ruhKristal > 0 ? '#dfb6ff' : '#ffd874');
       return true;
+    },
+    kervanLoncaPrimiIsle(brutKar = 0, haritaId = '') {
+      if ((brutKar || 0) > 0) onLoncaPrimi?.({ tur: 'kervan', brutAltin: brutKar, haritaId: haritaId || p.aktifHarita });
     },
     gemiAl, gemiSec, gemiHediyeAc, yeniIsaretle, yeniMi, yeniGoruldu,
     yeniGorulduGemim() { p.gemimYeni = false; kaydet(); },
@@ -1304,6 +1316,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
   }
   // Canlı 1 sn geri sayım (DOM'u yeniden çizmeden sadece sayacı günceller; input odağı asla bozulmaz)
   setInterval(() => {
+    if (document.hidden) return;
     if (!ag?.bagli && yerelIhaleSaatKontrol() && acik && sekme === 'ihale') ciz();
     if (!acik || sekme !== 'ihale') return;
     const { kalanSn } = ihaleSaatBilgi(Date.now() + (ag?.bagli ? sunucuSaatFarkMs : 0));
