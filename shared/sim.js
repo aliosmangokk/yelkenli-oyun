@@ -736,6 +736,7 @@ export function limanTamirAdim(s, dt) {
   if (limanda(s.x, s.z) && !s.limanSavasta) {
     s.yanmaSure = 0;
     s.yanmaTik = 0;
+    s.firtinaYuk = null;
     if (s.hp > 0 && s.hp < maxHp) {
       s.hp = Math.min(maxHp, s.hp + AYAR.limanTamirHiz * dt);
       s.limanTamir = true;
@@ -1353,17 +1354,22 @@ function firtinaBagi(s) {
 
 // Fırtına Çağıran yükü: isabet() 1 döndürünce çağrılır (kalkana çarpan gülle ve şarapnel yük biriktirmez). hasar: güllenin gemiye gerçekten verdiği hasar.
 // Her kaptanın yükü kendinedir, bir salvonun bütün gülleleri tek salvo sayılır (sid). Döner: { kac: 1-3 yükleyen salvo · 4 patlatan gülle · 0 patlatan salvonun kalanı, ek: patlama hasarı }
+const _FIRTINA_BOS = { kac: 0, ek: 0 };
 export function firtinaYukle(s, atanId, sid, hasar) {
-  if (s.hp <= 0) return { kac: 0, ek: 0 };
+  if (s.hp <= 0) return _FIRTINA_BOS;
   if (!s.firtinaYuk) { s.firtinaYuk = new Map(); s.firtinaMs = Date.now(); }
   let y = s.firtinaYuk.get(atanId);
   if (!y) s.firtinaYuk.set(atanId, y = { salvolar: [], toplam: 0, biten: [] });
   let kac = y.salvolar.indexOf(sid) + 1;
   if (!kac) {
-    if (y.biten.includes(sid)) return { kac: 0, ek: 0 }; // patlayan dörtlünün geç düşen güllesi yeni yük açmaz
+    if (y.biten.includes(sid)) return _FIRTINA_BOS; // patlayan dörtlünün geç düşen güllesi yeni yük açmaz
     if (y.salvolar.length >= FIRTINA_YUK_SALVO) {
       const ek = Math.max(1, Math.round(y.toplam * FIRTINA_PAY));
-      s.firtinaYuk.set(atanId, { salvolar: [], toplam: 0, biten: [...y.salvolar, sid] });
+      y.biten.length = 0;
+      for (let i = 0; i < y.salvolar.length; i++) y.biten.push(y.salvolar[i]);
+      y.biten.push(sid);
+      y.salvolar.length = 0;
+      y.toplam = 0;
       hasarVer(s, ek);
       return { kac: FIRTINA_YUK_SALVO + 1, ek };
     }
@@ -1537,7 +1543,7 @@ function dogalSeyirHedefSec(E, sinirG, rnd, digerleri) {
 
 export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   if (E.tip === 'kule') {
-    Object.assign(E, { x: E.dogusX, z: E.dogusZ, h: 0, v: 0, hp: E.maxHp, dead: 0, cd: KULE_ATIS_SN, saldiriSure: 0, yanmaSure: 0, yanmaTik: 0 });
+    Object.assign(E, { x: E.dogusX, z: E.dogusZ, h: 0, v: 0, hp: E.maxHp, dead: 0, cd: KULE_ATIS_SN, saldiriSure: 0, yanmaSure: 0, yanmaTik: 0, firtinaYuk: null });
     return;
   }
   let bulundu = false;
@@ -1582,7 +1588,7 @@ export function dusmanYerlestir(E, p, ilk, rnd = Math.random) {
   if (!bulundu) { E.x = 30; E.z = 10; karadanCikar(E, 20); }
   const maxHp = E.maxHp || 100;
   const cikisH = E.dogalSeyir ? rnd() * 6.283 : dogusVar ? Math.atan2(-(E.z - E.dogusZ), E.x - E.dogusX) : rnd() * 6.28;
-  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, kacis: null, cikis: null, takildi: 0, yol: null, yolH: null, yardimDost: null, dumen: 0, savasta: false, savasHedef: null, cekT: 0, cekX: undefined, kacti: false, gozT: 0, birakT: 0, acT: 0, vurSay: 0, yon: 0, durak: null, h: cikisH, cd: 0.8 + rnd() * 0.9, wx: E.x, wz: E.z });
+  Object.assign(E, { hp: maxHp, dead: 0, v: 0, wt: 0, sh: 0, shCd: 0, fitil: 0, saldiriSure: 0, yavasSure: 0, yanmaSure: 0, yanmaTik: 0, firtinaYuk: null, kacis: null, cikis: null, takildi: 0, yol: null, yolH: null, yardimDost: null, dumen: 0, savasta: false, savasHedef: null, cekT: 0, cekX: undefined, kacti: false, gozT: 0, birakT: 0, acT: 0, vurSay: 0, yon: 0, durak: null, h: cikisH, cd: 0.8 + rnd() * 0.9, wx: E.x, wz: E.z });
 }
 
 // ── Kervan kuşatması: yük taşıyan gemiyi en çok 3 korsan görüş alanı dışından fark eder, farklı yönlerden yaklaşıp çevresini sarar ──
@@ -1712,7 +1718,7 @@ function kuleAdim(E, p, dt, rnd) {
   E.saldiriSure = Math.max(0, (E.saldiriSure || 0) - dt);
   const yanma = kalkanAdim(E, dt);
   E.sonYanma = yanma;
-  if (yanma > 0 && E.hp <= 0) { E.dead = 0; E.saldiriSure = 0; return null; }
+  if (yanma > 0 && E.hp <= 0) { E.dead = 0; E.saldiriSure = 0; E.firtinaYuk = null; return null; }
   E.cd = Math.max(0, (E.cd || 0) - dt);
   if (E.saldiriSure <= 0) {
     if (E.hp < E.maxHp) E.hp = Math.min(E.maxHp, E.hp + E.maxHp * KULE_ONARIM_ORAN * dt);
@@ -1740,11 +1746,11 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
   if (E.tip === 'kule') return kuleAdim(E, p, dt, rnd);
   // Boss ve dinamik kale/çatışma gemileri kendi kendine dirilmez: sunucu kale yöneticisi üretir!
   if ((E.tip === 'boss' || E.otomatikDiril === false) && E.hp <= 0) {
-    E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt;
+    E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.firtinaYuk = null; E.dead += dt;
     return null;
   }
   const dirilSure = E.yenidenSn || (E.tip === 'buyuk' ? 16 : E.tip === 'kraken' ? 18 : AYAR.dusmanDirilme);
-  if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.dead += dt; E.kervanAv = false;
+  if (E.hp <= 0) { E.saldiriSure = 0; E.fitil = 0; E.yanmaSure = 0; E.yanmaTik = 0; E.yavasSure = 0; E.firtinaYuk = null; E.dead += dt; E.kervanAv = false;
     // Yük taşıyan geminin görüş alanında birden belirmez: kervan uzaklaşınca doğar
     const gozOnunde = !!p && p.hp > 0 && Number.isFinite(E.dogusX) && Math.hypot(E.dogusX - p.x, E.dogusZ - p.z) < (kervanMi(p) ? KERVAN_GORUNMEZ_M : E.gizliDogus && E.dead < dirilSure + 45 ? 220 : 0);
     if (E.dead > dirilSure && !gozOnunde) { dusmanYerlestir(E, p, false, rnd); E.dirildi = true; } return null; }
@@ -2051,9 +2057,9 @@ export function dusmanAdim(E, p, dt, rnd = Math.random, digerleri = null) {
 // Oyuncu battıysa süre sayar; süre dolup oyuncu isteyince (dirilIstek) dirilir ve true döner (çağıran düşmanları uzağa taşır).
 export function oyuncuOlumAdim(p, dt) {
   if (p.hp > 0) return false;
-  p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.cikis = null;
+  p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.firtinaYuk = null; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.cikis = null;
   p.dead += dt;
-  if (p.dead >= AYAR.oyuncuDirilme && p.dirilIstek) { p.dirilIstek = false; p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.sonHasarSure = 99; p.sonAtisSure = 99; return true; }
+  if (p.dead >= AYAR.oyuncuDirilme && p.dirilIstek) { p.dirilIstek = false; p.hp = p.maxHp || 100; p.dead = 0; p.v = 0; p.sh = 0; p.tamir = 0; p.tamirTik = 0; p.yanmaSure = 0; p.yanmaTik = 0; p.yavasSure = 0; p.firtinaYuk = null; p.sonHasarSure = 99; p.sonAtisSure = 99; return true; }
   return false;
 }
 

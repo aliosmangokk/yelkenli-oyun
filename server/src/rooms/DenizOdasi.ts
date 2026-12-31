@@ -1820,6 +1820,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     const oy = this.oyuncuSim.get(id);
     if (oy && oy.grupId) this.gruptanCikar(oy);
     if (oy) this.refakatKaldir(id);
+    this.mermiVeYanmaTemizle('oyuncu', id);
     this.oyuncuIzgara.sil(id);
     this.oyuncuSim.delete(id);
     this.state.oyuncular.delete(id);
@@ -1827,6 +1828,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       diger.aoiOyuncular.delete(id);
       diger.pvpIlkSaldiran.delete(id);
     }
+    for (const n of this.npcSim) n.vuranlar.delete(id);
     this.pvpLiderYenile();
     DenizOdasi.cevrimiciYayinla();
     const filo = oy && filoBul(oy.uyeNo);
@@ -2773,6 +2775,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
     for (const oy of this.oyuncuSim.values()) {
+      (oy.s as any).firtinaYuk?.delete?.(batanId);
       if (oy.s.yanmaKaynakId === batanId) {
         oy.s.yanmaSure = 0;
         oy.s.yanmaTik = 0;
@@ -2780,6 +2783,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       }
     }
     for (const n of this.npcSim) {
+      (n.s as any).firtinaYuk?.delete?.(batanId);
       if (n.s.yanmaKaynakId === batanId) {
         n.s.yanmaSure = 0;
         n.s.yanmaTik = 0;
@@ -3166,7 +3170,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     this.pvpSeriSifirla(hOy, false);
     hOy.hedef = null;
     hOy.otoSaldiri.aktif = false;
-    hOy.s.sh = 0; hOy.s.yanmaSure = 0; hOy.s.yanmaTik = 0; hOy.s.yavasSure = 0; hOy.s.yanmaKaynakId = '';
+    hOy.s.sh = 0; hOy.s.yanmaSure = 0; hOy.s.yanmaTik = 0; hOy.s.yavasSure = 0; hOy.s.yanmaKaynakId = ''; (hOy.s as any).firtinaYuk = null;
     hOy.s.gazapIstif = 0; hOy.s.gazapSure = 0; hOy.s.fermanIstif = 0;
     this.mermiVeYanmaTemizle('oyuncu', hOy.id);
     atici.batirilan++;
@@ -3916,6 +3920,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
     npc.s.sonYanma = 0;
     npc.s.yanmaKaynakId = '';
     npc.s.yavasSure = 0;
+    (npc.s as any).firtinaYuk = null;
     this.mermiVeYanmaTemizle('npc', t.id);
 
     if (t.tip === 'kule') { // Filo Adası kulesi: ödül, görev veya rütbe ilerletmez; yıkık hâliyle bekler
@@ -4692,6 +4697,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
       s.tamir = 0;
       s.yanmaSure = 0;
       s.yavasSure = 0;
+      (s as any).firtinaYuk = null;
       s.x = LIMAN.baslangic.x;
       s.z = LIMAN.baslangic.z;
       s.h = LIMAN.baslangic.h;
@@ -4792,7 +4798,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             this.pvpSeriSifirla(oy);
             oy.hedef = null;
             oy.otoSaldiri.aktif = false;
-            s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0; s.yanmaKaynakId = '';
+            s.yanmaSure = 0; s.yanmaTik = 0; s.yavasSure = 0; s.yanmaKaynakId = ''; (s as any).firtinaYuk = null;
             this.mermiVeYanmaTemizle('oyuncu', oy.id);
             this.aoiYayinla(s.x, s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: katilNpc?.tanim.ad, katilSv: katilNpc?.tanim.sv, x: r2(s.x), z: r2(s.z) }, [oy.id]);
             if (katilNpc && katilNpc.s.hp > 0) this.npcZaferIsle(katilNpc, oy.ad, true);
@@ -5229,7 +5235,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
             if (oy.s.hp <= 0 && onceki > 0) {
               this.pvpSeriSifirla(oy);
               oy.hedef = null;
-              oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
+              oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = ''; (oy.s as any).firtinaYuk = null;
               this.mermiVeYanmaTemizle('oyuncu', oy.id);
               this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: aticiNpc.tanim.ad, katilSv: aticiNpc.tanim.sv, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
               this.npcZaferIsle(aticiNpc, oy.ad, true);
@@ -5563,7 +5569,7 @@ export class DenizOdasi extends Room<DenizDurumu> {
         if (battiN && oncekiN > 0) this.npcBatti(n, oy.id);
         if (battiO && oncekiO > 0) {
           this.pvpSeriSifirla(oy);
-          oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = '';
+          oy.s.sh = 0; oy.s.yanmaSure = 0; oy.s.yanmaTik = 0; oy.s.yavasSure = 0; oy.s.yanmaKaynakId = ''; (oy.s as any).firtinaYuk = null;
           this.mermiVeYanmaTemizle('oyuncu', oy.id);
           this.aoiYayinla(oy.s.x, oy.s.z, 'batma', { hedefTip: 'oyuncu', hedefId: oy.id, ad: oy.ad, katilAd: n.tanim.ad, katilSv: n.tanim.sv, x: r2(oy.s.x), z: r2(oy.s.z) }, [oy.id]);
           if (n.s.hp > 0) this.npcZaferIsle(n, oy.ad, true);

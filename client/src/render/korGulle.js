@@ -18,7 +18,7 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
   const salvoYaz = (no, v) => { if (salvolar.size > 160) salvolar.delete(salvolar.keys().next().value); salvolar.set(no, v); return v; };
   const yanan = new Map(); // gemi durumu → { mesh, kal, kor }
   const batan = new WeakSet(); // battığı yerde izi yanan gemiler: aynı salvonun sonraki gülleleri yeni yangın açmaz
-  const korlar = [];       // { b, mesh, dolu }
+  const korlar = [], _vuran = [], _iska = [], _nokta = [{ x: 0, y: 0, z: 0 }];       // { b, mesh, dolu }
 
   // Salvonun küpleri güverteye baştan kıça eşit dağılır
   const boy = (i, n, ol) => ((i + .5) / n - .5) * 12 * ol;
@@ -33,12 +33,14 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
     E,
     // Ateşlenen salvo havuza girmeden önce: hangi gülleler küp olarak uçacak. İsabet edenler önce gelir
     diz(liste, no, benim) {
-      const vuran = [], iska = [], n = benim ? KUP : KUP_UZAK;
-      for (const g of liste) { g.korSira = -1; (Math.hypot(g.sapX || 0, g.sapZ || 0) > ISKA_M ? iska : vuran).push(g); }
-      const m = Math.min(n, vuran.length);
+      _vuran.length = _iska.length = 0;
+      const n = benim ? KUP : KUP_UZAK;
+      for (let i = 0; i < liste.length; i++) { const g = liste[i]; g.korSira = -1; (Math.hypot(g.sapX || 0, g.sapZ || 0) > ISKA_M ? _iska : _vuran).push(g); }
+      const m = Math.min(n, _vuran.length);
       const yer = new Map();
-      for (let i = 0; i < m; i++) { const k = Math.floor(i * vuran.length / m); vuran[k].korSira = i; vuran[k].korAdet = m; yer.set(k, i); }
-      for (let i = 0; i < iska.length && m + i < n; i++) { iska[i].korSira = m + i; iska[i].korAdet = 0; }
+      for (let i = 0; i < m; i++) { const k = Math.floor(i * _vuran.length / m); _vuran[k].korSira = i; _vuran[k].korAdet = m; yer.set(k, i); }
+      for (let i = 0; i < _iska.length && m + i < n; i++) { _iska[i].korSira = m + i; _iska[i].korAdet = 0; }
+      _vuran.length = _iska.length = 0;
       if (no) salvoYaz(no, { kac: 0, yer, n: m });
     },
     // Gülle namludan çıktı. s: hedefin canlı durumu ya da null
@@ -56,23 +58,34 @@ export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
       const cizilir = patla && i !== undefined;
       E.kim(benim);
       if (s.hp > 0) batan.delete(s);
-      if (s.tip === 'kule' || batan.has(s)) { if (cizilir) E.rumPatla(s, [{ x: p.x, y: p.y, z: p.z }]); return; }
+      const n0 = _nokta[0];
+      if (s.tip === 'kule' || batan.has(s)) { if (cizilir) { n0.x = p.x; n0.y = p.y; n0.z = p.z; E.rumPatla(s, _nokta); } return; }
       const b = i === undefined ? 0 : boy(i, v.n, ol), yan = atan && (atan.x - s.x) * d + (atan.z - s.z) * c < 0 ? -1 : 1;
-      E.rumIsabet(s, [{ x: s.x + c * b, y: Math.max(p.y, 4.2 * ol), z: s.z - d * b }], yan, KOR_YANMA_SN, { patla: cizilir, orta: 0 });
+      n0.x = s.x + c * b; n0.y = Math.max(p.y, 4.2 * ol); n0.z = s.z - d * b;
+      E.rumIsabet(s, _nokta, yan, KOR_YANMA_SN, { patla: cizilir, orta: 0 });
       const y = yanan.get(s);
       if (y) { y.kal = KOR_YANMA_SN; y.mesh = mesh; } else yanan.set(s, { mesh, kal: KOR_YANMA_SN, kor: korAl(mesh) });
     },
+    sondur(s) { const y = yanan.get(s); if (!y) return; E.sondur(s, false); yanan.delete(s); if (y.kor) y.kor.dolu = false; },
     yaniyorMu: s => yanan.has(s),
     guncelle(dt, T) {
       for (const [s, y] of yanan) {
         y.kal -= dt;
-        if (y.kal > 0 && s.hp > 0 && y.mesh.visible && y.mesh.parent && !guvenli(s)) continue;
+        if (y.kal > 0 && s.hp > 0 && y.mesh.parent && !guvenli(s)) continue;
         const batti = s.hp <= 0; if (batti) batan.add(s);
         E.sondur(s, batti); yanan.delete(s); if (y.kor) y.kor.dolu = false;
       }
-      for (const k of korlar) if (k.dolu || k.b.guc > .01 || k.acik) { k.b.guncelle(dt, T, k.mesh, k.dolu); k.acik = k.dolu || k.b.guc > .01; }
+      for (const k of korlar) if (k.dolu || k.b.guc > .01 || k.acik) {
+        const sahnede = !!k.mesh?.parent;
+        k.b.guncelle(dt, T, sahnede ? k.mesh : null, k.dolu && sahnede);
+        k.acik = k.dolu || k.b.guc > .01;
+        if (!k.acik && !sahnede) { k.b.sifirla(); k.mesh = null; } // sahneden silinen geminin bellek referansını anında bırak
+      }
       E.guncelle(dt);
     },
-    temizle() { E.temizle(); salvolar.clear(); yanan.clear(); for (const k of korlar) k.b.birak(); korlar.length = 0; }
+    temizle() {
+      E.temizle(); salvolar.clear(); yanan.clear();
+      for (const k of korlar) { k.dolu = false; k.acik = false; k.mesh = null; k.b.sifirla(); } // havuz korunur: harita geçişinde ShaderMaterial/VBO sızıntısı sıfır!
+    }
   };
 }

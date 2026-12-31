@@ -55,7 +55,7 @@ function golgeLekeDoku() {
   return new THREE.CanvasTexture(c);
 }
 
-const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' || m === 'kor' ? MUH_ALEV : m === 'zincir' ? MUH_ZINCIR : MUH_DEMIR);
+const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' || m === 'kor' ? MUH_ALEV : m === 'zincir' || m === 'firtina' ? MUH_ZINCIR : MUH_DEMIR);
 
 // ozel: efsanevi topların gülle çizimi (ozelTopEfekt.js); verilmezse hepsi olağan gülledir
 // kor: Kor Güllesi'nin ve Fırtına Çağıran'ın uçuşu (korGulle.js, firtinaGulle.js) { at(B, hedefDurumu) → kayıt, sil(kayıt) }
@@ -377,7 +377,7 @@ export function gulleHavuzKur(S, ozel = null, kor = null) {
         B.cikti = true;
         // İlk görünür kare çizilmeden HEMEN ÖNCE geminin anlık 3D GLB top lumbuzuna kilitle (eski suda zıplama/kayma sıfır!)
         if (cikisCb) cikisCb(B);
-        if (ozel && (B.yankiAtis || (B.ozelTip && B.muhTip === MUH_DEMIR))) {
+        if (ozel && !B.korMu && (B.yankiAtis || (B.ozelTip && B.muhTip === MUH_DEMIR))) {
           B.ozG = ozel.gulle(OZEL_TIP[B.ozelTip] ?? 0, B.ox, B.oy, B.oz, B.px, B.py, B.pz, B.h, B.ft, { hayalet: B.yankiAtis, t: B.t });
         }
         if (B.korMu) B.korG = kor.at(B, hs);

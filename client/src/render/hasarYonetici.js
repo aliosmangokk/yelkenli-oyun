@@ -50,19 +50,22 @@ export function hasarYoneticiKur({ stil = 'agirArti' } = {}) {
       if (e.kontrol <= 0) e.kontrol = 1; // saniyede bir bütünlük kontrolü (GLB geç yüklenir, yelken değişir)
       e.h.ayarla(1 - Math.max(0, can01), kararmaEsik);
     },
-    // Dünya konumundaki isabet: en yakın gemiye yanık izi
-    isabet(p) {
+    // Dünya konumundaki isabet: hedef mesh biliniyorsa O(1), değilse en yakın gemiye yanık izi (aynı karede tek matris taraması)
+    isabet(p, hedefMesh = null) {
       if (!acik || !p) return;
-      let en = null, enD = Infinity;
-      for (const mesh of kayit.keys()) {
-        if (!mesh.parent || !mesh.visible) continue;
-        const d = Math.hypot(mesh.position.x - p.x, mesh.position.z - p.z);
-        const lim = 9 * (mesh.userData?.boyC || mesh.scale.x || 1);
-        if (d < lim && d < enD) { en = mesh; enD = d; }
+      let en = hedefMesh && hedefMesh.parent ? hedefMesh : null;
+      if (!en) {
+        let enD = Infinity;
+        for (const mesh of kayit.keys()) {
+          if (!mesh.parent || !mesh.visible) continue;
+          const d = Math.hypot(mesh.position.x - p.x, mesh.position.z - p.z);
+          const lim = 9 * (mesh.userData?.boyC || mesh.scale.x || 1);
+          if (d < lim && d < enD) { en = mesh; enD = d; }
+        }
       }
       if (!en) return;
-      const e = kayit.get(en);
-      en.updateMatrixWorld(true);
+      const e = girdi(en);
+      if (e.matT !== T) { en.updateMatrixWorld(true); e.matT = T; }
       const yerel = en.worldToLocal(_v.set(p.x, p.y ?? 0, p.z).clone());
       e.izler.push(yerel); if (e.izler.length > 10) e.izler.shift();
       e.h?.izYerel(yerel, 1.4);

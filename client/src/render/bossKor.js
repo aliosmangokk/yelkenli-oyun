@@ -281,6 +281,13 @@ export function bossKorKur(S, secenek = {}) {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
   });
   const kGeo = new THREE.BufferGeometry();
+  const kPosAttr = new THREE.BufferAttribute(new Float32Array(KIVS * 3), 3);
+  const kHizAttr = new THREE.BufferAttribute(new Float32Array(KIVS * 3), 3);
+  const kFazAttr = new THREE.BufferAttribute(new Float32Array(KIVS), 1);
+  kGeo.setAttribute('position', kPosAttr);
+  kGeo.setAttribute('aHiz', kHizAttr);
+  kGeo.setAttribute('aFaz', kFazAttr);
+  kGeo.boundingSphere = new THREE.Sphere();
   const kivilcim = new THREE.Points(kGeo, kMat);
   kivilcim.matrixAutoUpdate = false;
   kivilcim.matrixWorldAutoUpdate = false;
@@ -289,7 +296,7 @@ export function bossKorKur(S, secenek = {}) {
   grup.add(kivilcim);
 
   let hedef = null, kaynaklar = [], yelkenler = [], kontrol = 0, guc = 0, meshSay = -1, kokKare = -1, kare = 0;
-  const _v = new THREE.Vector3(), _k = new THREE.Box3(), _m = new THREE.Matrix4();
+  const _v = new THREE.Vector3(), _k = new THREE.Box3(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4();
 
   // Çizimden hemen önce: sahne matrisleri bu kare için güncellenmiş olur, katman gövdeden geri kalmaz
   const kokTazele = () => { if (kokKare !== kare && hedef) { kokKare = kare; U.uKokTers.value.copy(hedef.matrixWorld).invert(); } };
@@ -337,7 +344,7 @@ export function bossKorKur(S, secenek = {}) {
       for (let p = o.parent; p && p !== hedef; p = p.parent) if (yelkenMi(p)) return;
       govdeler.push(o);
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(ters, o.matrixWorld)));
+      kutu.union(_k.copy(o.geometry.boundingBox).applyMatrix4(_m2.multiplyMatrices(ters, o.matrixWorld)));
     });
     if (govdeler.length && govdeler.length <= PARCA_MAX) { // en fazla 2 çizim: indeksli + indekssiz parçalar (birebir aynı görüntü)
       birlesikParca = govdeler;
@@ -384,12 +391,11 @@ export function bossKorKur(S, secenek = {}) {
     }
     kivilcimKur(ters);
   }
-  // Kıvılcımlar bir kez kurulur: gövde yüzeyinden rastgele noktalar (boss yerelinde), hız ve döngü fazı
+  // Kıvılcımlar önceden ayrılmış tek VBO üzerinde güncellenir (yeni Float32Array / WebGLBuffer / VAO üretimi sıfır!)
   function kivilcimKur(ters) {
     if (!kaynaklar.length) return;
     const olcek = hedef.scale.x || 1;
-    const pos = new Float32Array(KIVS * 3), hiz = new Float32Array(KIVS * 3), faz = new Float32Array(KIVS);
-    const m = new THREE.Matrix4();
+    const pos = kPosAttr.array, hiz = kHizAttr.array, faz = kFazAttr.array;
     for (let i = 0; i < KIVS; i++) {
       const yelkenden = i < KIVS_Y && yelkenler.length;
       const k = yelkenden ? yelkenler[(Math.random() * yelkenler.length) | 0].src : kaynaklar[(Math.random() * kaynaklar.length) | 0].src;
@@ -403,14 +409,12 @@ export function bossKorKur(S, secenek = {}) {
           idx = (Math.random() * pa.count) | 0;
         }
       }
-      _v.fromBufferAttribute(pa, idx).applyMatrix4(m.multiplyMatrices(ters, k.matrixWorld));
+      _v.fromBufferAttribute(pa, idx).applyMatrix4(_m2.multiplyMatrices(ters, k.matrixWorld));
       pos[i * 3] = _v.x; pos[i * 3 + 1] = _v.y; pos[i * 3 + 2] = _v.z;
       hiz[i * 3] = (Math.random() - .5) * 1.6 / olcek; hiz[i * 3 + 1] = (2.5 + Math.random() * 4) / olcek; hiz[i * 3 + 2] = (Math.random() - .5) * 1.6 / olcek;
       faz[i] = Math.random();
     }
-    kGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    kGeo.setAttribute('aHiz', new THREE.BufferAttribute(hiz, 3));
-    kGeo.setAttribute('aFaz', new THREE.BufferAttribute(faz, 1));
+    kPosAttr.needsUpdate = true; kHizAttr.needsUpdate = true; kFazAttr.needsUpdate = true;
     kGeo.computeBoundingSphere(); // kıvılcım ömrü boyunca en fazla ~(6.5/ölçek × 1.6) yol alır: küre buna göre büyütülür
     let vmax = 0; for (let i = 0; i < KIVS; i++) vmax = Math.max(vmax, Math.hypot(hiz[i * 3], hiz[i * 3 + 1], hiz[i * 3 + 2]));
     kGeo.boundingSphere.radius += vmax * KIV_OMUR + 1;
@@ -420,7 +424,11 @@ export function bossKorKur(S, secenek = {}) {
   return {
     get guc() { return guc; },
     grup,
-    birak() { hedef = null; temizle(); grup.visible = false; S.remove(grup); },
+    sifirla() { hedef = null; meshSay = -1; kontrol = 0; guc = 0; temizle(); grup.visible = false; },
+    birak(malzemeSil = false) {
+      hedef = null; guc = 0; temizle(); grup.visible = false; S.remove(grup); kGeo.dispose();
+      if (malzemeSil) { mat.dispose(); yelkenSablon.dispose(); matB.dispose(); yelkenBirlesikMat.dispose(); kMat.dispose(); for (const m of yelkenMatlar) m?.dispose(); }
+    },
     // mesh: boss gemi grubu (yoksa null) · aktif: boss sahnede ve canlı
     guncelle(dt, t, mesh, aktif) {
       kare++;
@@ -452,8 +460,11 @@ export function bossKorKur(S, secenek = {}) {
 // Gerçek gemi beklenmez: gövdeler geç yüklendiği için ilk yanan gemide derleme takılması oluyordu. Üç kare gerçekten çizilince kendini kaldırır.
 export function bossKorIsit(S) {
   for (const govde of [1, PARCA_MAX + 1]) {
+    const geciciGeo = [], oncekiAnahtarlar = new Set(_birlesikOnbellek.keys());
     const gemi = new THREE.Group(), parca = (rol, birlesik) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1));
+      const g = new THREE.PlaneGeometry(1, 1);
+      geciciGeo.push(g);
+      const m = new THREE.Mesh(g);
       m.userData = { rol, birlesikYelken: birlesik };
       if (birlesik) m.geometry.setAttribute('aYelkenMeta', new THREE.BufferAttribute(new Float32Array(8), 2));
       gemi.add(m);
@@ -464,9 +475,17 @@ export function bossKorIsit(S) {
     parca('yelken', false); parca('yelken', true);
     const k = bossKorKur(S, { kivilcim: 2, parlak: 0 });
     k.guncelle(1, 0, gemi, true);
+    const yeniAnahtarlar = [..._birlesikOnbellek.keys()].filter(a => !oncekiAnahtarlar.has(a));
     k.grup.traverse(o => { o.frustumCulled = false; });
     const o = k.grup.children[0], once = o.onBeforeRender;
     let kare = 0;
-    o.onBeforeRender = (...a) => { once(...a); if (++kare === 3) setTimeout(k.birak); };
+    o.onBeforeRender = (...a) => {
+      once(...a);
+      if (++kare === 3) setTimeout(() => {
+        k.birak(false);
+        for (const g of geciciGeo) g.dispose();
+        for (const a of yeniAnahtarlar) { _birlesikOnbellek.get(a)?.dispose(); _birlesikOnbellek.delete(a); }
+      });
+    };
   }
 }
