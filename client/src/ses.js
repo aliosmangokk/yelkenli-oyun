@@ -7,6 +7,8 @@ const kaleCaniUrl = new URL('./assets/ses/kale_cani.mp3', import.meta.url).href;
 const satinalSikkeUrl = new URL('./assets/ses/satinal_sikke.mp3', import.meta.url).href;
 const gorevTamamUrl = new URL('./assets/ses/gorev_tamam.ogg', import.meta.url).href;
 const demirciYukseltUrl = new URL('./assets/ses/demirci_yukselt.ogg', import.meta.url).href;
+const sarapnelUcusUrl = new URL('./assets/ses/sarapnel_ucus.wav', import.meta.url).href;
+const sarapnelSaplanmaUrl = new URL('./assets/ses/sarapnel_saplanma.wav', import.meta.url).href;
 
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
@@ -17,6 +19,9 @@ export function sesKur() {
   let gorevHam = null, gorevBuf = null;
   hazirlikIzle('ses', fetch(gorevTamamUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { gorevHam = b; if (ctx && b && !gorevBuf) ctx.decodeAudioData(b.slice(0)).then(d => { gorevBuf = d; }).catch(() => {}); }).catch(() => {});
   hazirlikIzle('ses', fetch(demirciYukseltUrl)).then(r => r.ok ? r.arrayBuffer() : null).then(b => { demirciHam = b; if (ctx && b && !demirciBuf) ctx.decodeAudioData(b.slice(0)).then(d => { demirciBuf = d; }).catch(() => {}); }).catch(() => {});
+  let sarapnelHam = null, sarapnelBuf = null; // [uçuş, saplanma]
+  const sarapnelCoz = () => Promise.all(sarapnelHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { sarapnelBuf = d; }).catch(() => {});
+  Promise.all([sarapnelUcusUrl, sarapnelSaplanmaUrl].map(u => hazirlikIzle('ses', fetch(u)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()))).then(b => { sarapnelHam = b; if (ctx && !sarapnelBuf) sarapnelCoz(); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -117,6 +122,7 @@ export function sesKur() {
     if (kaleCaniHam && !kaleCaniBuf) ctx.decodeAudioData(kaleCaniHam.slice(0)).then(d => { kaleCaniBuf = d; }).catch(() => {});
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
     if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
+    if (sarapnelHam && !sarapnelBuf) sarapnelCoz();
     if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; }).catch(() => {});
     durumSenkron();
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
@@ -234,6 +240,18 @@ export function sesKur() {
       sesKaydet();
     },
     // 💥 Şarapnel Topu: keskin metalik "tak-tak-tak" çelik sekme tınısı
+    // Komşu gemiye sıçrayan parça: kalkis sn sonra havalanır, ucus sn süzülür ("fiuvvv"), tam çarptığı an gövdeye saplanır ("zınk")
+    sarapnelUcus(s, kalkis, ucus, benim = false) {
+      if (s < .04 || !sarapnelBuf || !hazir('sarapnelUcus', 0) || !sesYuvaAl(kalkis + ucus + .4, s, benim)) return;
+      const t = ctx.currentTime + kalkis;
+      const cal = (buf, tt, hiz, guc, bas, yankiPay) => {
+        const k = ctx.createBufferSource(), g = ctx.createGain(); k.buffer = buf; k.playbackRate.value = hiz; g.gain.value = guc;
+        k.connect(g); g.connect(zincir(s, { yankiPay })); k.start(tt, bas);
+      };
+      const [u, z] = sarapnelBuf, hiz = Math.min(1.4, Math.max(.9, u.duration / ucus)), fazla = u.duration / hiz - ucus; // ıslık çarpma anında biter
+      cal(u, fazla < 0 ? t - fazla : t, hiz, .55, Math.max(0, fazla) * hiz, .2);
+      cal(z, t + ucus, r(.87, 1.12), .75, 0, .37);
+    },
     sarapnelTik(s = 1) {
       if (s < .04 || !hazir('sarapnel', .08) || !sesYuvaAl(0.28, s, true)) return;
       const t = ctx.currentTime;

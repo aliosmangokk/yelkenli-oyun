@@ -1649,6 +1649,11 @@ body.har-hud-aktif #hud-kutu{bottom:244px}
 .h-barut-ikon{width:34px;height:34px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(255,136,28,.85))}
 .h-yazi.kritik .h-barut-ikon{width:42px;height:42px}
 .h-yazi.alinan{font-size:25px;color:#f27668}
+/* Şarapnel'in komşu gemiye sıçrayan hasarı: çarptığı an iri vurur, sonra yükselir */
+.h-yazi.sicrama{font-size:40px;color:#ffc65a;z-index:25;
+  text-shadow:0 3px 0 #2a1002,-1.8px -1.8px 0 #2a1002,1.8px -1.8px 0 #2a1002,-1.8px 1.8px 0 #2a1002,1.8px 1.8px 0 #2a1002,0 0 18px rgba(255,140,30,.85),0 6px 14px rgba(0,0,0,.96);
+  animation:sicramaVur 1.6s cubic-bezier(.16,.86,.3,1) forwards}
+@keyframes sicramaVur{0%{opacity:1;transform:translate(-50%,-46%) scale(1.75)}8%{transform:translate(-50%,-58%) scale(.94)}18%{transform:translate(-50%,-66%) scale(1.06)}30%{opacity:1;transform:translate(-50%,-72%) scale(1)}78%{opacity:1;transform:translate(-50%,-112%) scale(1)}100%{opacity:0;transform:translate(-50%,-142%) scale(.96)}}
 .h-yazi.odul{font:700 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.2px;color:#ffd970;
   animation:sinematikOdulUcus 3.45s cubic-bezier(.16,.84,.28,1) forwards;z-index:25}
 .h-odul-s3{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;

@@ -1588,8 +1588,13 @@ export function canCubugu(_S, ayar = {}) {
     }
   }
 
+  // Hasarın görüntüsü yoldayken (Şarapnel parçası havada) barı sn kadar eski yerinde tutar; gerçek can hemen işler
+  let tutPay = 0, tutSn = 0;
+  const beklet = (v, sn) => { tutPay = Math.max(0, hp - v); tutSn = sn; };
+  const gorunen = v => Math.max(0, Math.min(1, tutSn > 0 && v > 0 ? v + tutPay : v));
+
   const ciz = v => {
-    const yeni = Math.max(0, Math.min(1, v));
+    const yeni = gorunen(v);
     if (yeni < hp - .001) { bekle = .10; parla = 1; darbeT = .15; }
     else if (yeni > hp + .001) hayalet = Math.max(hayalet, yeni);
     hp = yeni;
@@ -1599,7 +1604,8 @@ export function canCubugu(_S, ayar = {}) {
 
   function guncelle(v, dt, durum = {}) {
     if (!el) return;
-    const yeni = Math.max(0, Math.min(1, v));
+    if (tutSn > 0) tutSn = dt > 0 ? tutSn - dt : 0;
+    const yeni = gorunen(v);
     if (yeni < hp - .001) { bekle = .10; parla = 1; darbeT = .15; }
     hp = yeni;
     if (hayalet < hp) hayalet = hp;
@@ -1831,7 +1837,7 @@ export function canCubugu(_S, ayar = {}) {
   };
   const sil = () => { clearTimeout(rutbeArmaTimer); if (el && el.parentNode) el.remove(); };
 
-  return { s, el, araniyorAyarla, ocHedefiAyarla, muhafizKalkanAyarla, ciz, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, rutbeAyarla, rutbeGosterOynat, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
+  return { s, el, araniyorAyarla, ocHedefiAyarla, muhafizKalkanAyarla, ciz, beklet, guncelle, maxCanAyarla, adAyarla, grupAyarla, pvpSeriAyarla, rozetAyarla, rutbeAyarla, rutbeGosterOynat, filoAyarla, npcRutbeAyarla, guverteAyarla, kargoAyarla, sil };
 }
 
 // Gemiyi saran saydam kalkan balonu (V4.4: tüm aktif kalkanlar tek InstancedMesh = 1 draw call; 0 aktifken 0 DC!)
