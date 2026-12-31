@@ -328,6 +328,7 @@ export function sibiryaAtmosferKur(S) {
       igneMesh.visible = menzildeMi(igneAdalar, x, z, sisBit);
       kartalGolgeMesh.visible = kartalGovdeMesh.visible = menzildeMi(kartalMerkez, x, z, sisBit);
     },
-    gorunurAyarla(v) { grup.visible = v; }
+    gorunurAyarla(v) { grup.visible = v; },
+    sil() { S.remove(grup); grup.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) { for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.userData?.paylasimli) u.value.dispose(); m.dispose(); } }); }
   };
 }

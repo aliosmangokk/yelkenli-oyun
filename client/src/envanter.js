@@ -21,8 +21,6 @@ import topKiyametImg from './assets/toplar/top_kiyamet.webp';
 import topAbisImg from './assets/toplar/top_abis.webp';
 import topKanGazabiImg from './assets/toplar/top_kan_gazabi.webp';
 import topSarapnelImg from './assets/toplar/top_sarapnel.webp';
-import topSv4Img from './assets/toplar/top_sv4.png';
-import topSv5Img from './assets/toplar/top_sv5.png';
 import guverteAhsapImg from './assets/guverte/guverte_ahsap.webp';
 import guverteInciImg from './assets/guverte/guverte_inci.webp';
 import kilitZincirImg from './assets/kilit_zincir_overlay.webp';
@@ -34,7 +32,6 @@ import korGulleImg from './assets/hud/kor.webp';
 import firtinaGulleImg from './assets/hud/firtina.webp';
 import havaiGulleImg from './assets/hud/havai.webp';
 
-const TOP_GORSEL = [topSv1Img, topSv2Img, topInciSv3Img, topSv4Img, topSv5Img];
 export const OZEL_TOP_GORSEL = {
   kiyamet: topKiyametImg,
   abis: topAbisImg,

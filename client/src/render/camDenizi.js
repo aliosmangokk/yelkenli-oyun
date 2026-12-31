@@ -560,6 +560,14 @@ export function camDeniziKur(S, { santorini = false, adalar = CAM_ADALAR, hava =
       if (!santorini) adaSirasi(x, z, sisBit);
       if (katmanlar.liste.length) katmanKare(Math.min(.05, dt));
       deniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+    },
+    sil() {
+      acik = false;
+      adalariSil();
+      S.remove(grup);
+      if (ortu) { S.remove(ortu); ortu.geometry.dispose(); ortu.material.dispose(); }
+      derinU?.uDerinlik?.value?.dispose?.();
+      deniz.sil();
     }
   };
   if (hava) api.tonAyarla(hava.deniz);

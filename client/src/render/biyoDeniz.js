@@ -550,6 +550,13 @@ export function biyoDenizKur(S) {
       U.uOyuncu.value.set(ox, oz);
       const dx = ox - _sonSecX, dz = oz - _sonSecZ;
       if (_maskeKirli || dx * dx + dz * dz > 144) _enYakinAdalariBagla(ox, oz);
+    },
+    sil() {
+      S.remove(denizMesh);
+      OG.dispose();
+      OM.dispose();
+      waveTex.dispose();
+      dipTex.dispose();
     }
   };
 }

@@ -347,6 +347,12 @@ void main(){
       }
       sisPerde.position.set(x, 26, z);
       golge.position.set(x, .42, z);
+    },
+    sil() {
+      S.remove(deniz, sisPerde, golge);
+      OG.dispose(); OM.dispose();
+      sisGeo.dispose(); sisMat.dispose();
+      golge.geometry.dispose(); golgeMat.dispose();
     }
   };
 }

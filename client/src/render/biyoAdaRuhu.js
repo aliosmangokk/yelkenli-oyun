@@ -437,6 +437,10 @@ export function biyoAdaRuhuKur(S, adalarYerlesim) {
       sisMat.uniforms.uZaman.value = t;
       sisMat.uniforms.uOyuncu.value.set(ox, oz);
       vatozMat.uniforms.uZaman.value = t;
+    },
+    sil() {
+      S.remove(grup);
+      grup.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
     }
   };
 }

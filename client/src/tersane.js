@@ -1388,7 +1388,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
         const imgUrl = gemiPortreleri[m.id] || '';
         const yeniGemi = profil.yeniMi?.('gemiler', m.id);
         return `${ozelSatisYeri(m) ? `<div class="m3-kat-ust" style="margin-top:8px"><span class="m3-kat-baslik">Özel Gemi</span><span class="m3-kat-alt">Yalnız ${ozelSatisYeri(m).bolge}, ${ozelSatisYeri(m).tersanede} satılır.</span></div>` : ''}<button type="button" class="m3-satir-kart${secili ? ' secili' : ''}${yeniGemi ? ' yeni-parilti' : ''}" data-gemi-sec="${m.id}" style="--renk:${m.renkKod}">
-          <div class="m3-satir-thumb">
+          <div class="m3-satir-thumb" data-gemi-thumb="${m.id}">
             ${imgUrl ? `<img src="${imgUrl}" alt="${m.ad}" draggable="false">` : `<span class="m3-thumb-bos" style="color:${m.renkKod}">⚓</span>`}
             ${yeniGemi ? `<span class="yeni-rozet">YENİ</span>` : ''}
           </div>
@@ -1460,7 +1460,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
             <div class="m3-dikey-liste">${satirlar}</div>
           </section>
           <aside class="m3-vitrin m3-gemi-vitrin" style="--renk:${g.renkKod}">
-            <div class="m3-vitrin-sahne gemi-canli-kutu">
+            <div class="m3-vitrin-sahne gemi-canli-kutu" data-gemi-vitrin="${g.id}">
               <span class="m3-vitrin-nadir">${g.sinif}</span>
               ${gImg ? `<img class="gemi-canli-yedek" src="${gImg}" alt="${g.ad}" draggable="false">` : ''}
             </div>
@@ -2487,6 +2487,7 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
     sekmeler.forEach(x => x.classList.toggle('aktif', x === b));
     if (sekme === 'ihale' && ag?.bagli) ag.ihaleIsteYolla?.();
     ciz();
+    if (sekme === 'gemiler') onAcildi?.();
   }));
   kapatBtn?.addEventListener('click', () => acKapa(false));
 
@@ -2506,8 +2507,38 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
     } else env.tooltipGizle?.();
   }
 
+  function portreGuncelle(modelId, imgUrl) {
+    if (!acik || sekme !== 'gemiler' || !modelId || !imgUrl || !icerik) return false;
+    const thumb = icerik.querySelector(`[data-gemi-thumb="${modelId}"]`);
+    if (!thumb) return false;
+    let img = thumb.querySelector('img');
+    if (!img) {
+      thumb.querySelector('.m3-thumb-bos')?.remove();
+      img = document.createElement('img');
+      img.draggable = false;
+      const m = GEMI_MODELLERI.find(x => x.id === modelId);
+      img.alt = m?.ad || '';
+      thumb.prepend(img);
+    }
+    if (img.getAttribute('src') !== imgUrl) img.src = imgUrl;
+    const vitrin = icerik.querySelector(`[data-gemi-vitrin="${modelId}"]`);
+    if (vitrin) {
+      let vImg = vitrin.querySelector('img.gemi-canli-yedek');
+      if (!vImg) {
+        vImg = document.createElement('img');
+        vImg.className = 'gemi-canli-yedek';
+        vImg.draggable = false;
+        vitrin.appendChild(vImg);
+      }
+      if (vImg.getAttribute('src') !== imgUrl) vImg.src = imgUrl;
+    }
+    return true;
+  }
+
   return {
     get acik() { return acik; },
+    sekmeAl: () => sekme,
+    portreGuncelle,
     acKapa,
     ciz: () => { if (acik) ciz(); },
     ihaleDurumGeldi,

@@ -709,30 +709,56 @@ export function glbGovdeYerlestir(govdeGrup, glbOpt) {
   });
 }
 
-// Otomatik yelken görseli keşfi: client/src/assets/yelkenler/ klasörüne eklenen her .webp/.png/.jpg otomatik tanınır!
+// Otomatik yelken görseli keşfi: URL haritası anında hazır, piksel decode işlemi yalnız kullanılan yelkenler için talep anında yapılır (~50-70 MB RAM tasarrufu)!
 const otoGorseller = import.meta.glob('../assets/yelkenler/*.{webp,png,jpg,jpeg}', { eager: true, import: 'default' });
 export const YELKEN_GORSEL_URL = {};
 const YELKEN_IMG = {};
-const yukleDinleyiciler = [];
-let yuklenenSayi = 0;
+const YELKEN_YUKLE_SOZ = {};
+const tekilYukleDinleyiciler = new Set();
 
 for (const [yol, url] of Object.entries(otoGorseller)) {
   const id = yol.split('/').pop().replace(/\.[^.]+$/, '');
   YELKEN_GORSEL_URL[id] = url;
 }
-const toplamGorsel = Object.keys(YELKEN_GORSEL_URL).length;
-for (const [id, url] of Object.entries(YELKEN_GORSEL_URL)) {
-  const img = new Image();
-  img.onload = () => {
-    yuklenenSayi++;
-    if (yuklenenSayi >= toplamGorsel) yukleDinleyiciler.forEach(fn => fn());
-  };
-  img.src = url;
-  YELKEN_IMG[id] = img;
+
+export function yelkenYuklendiDinle(fn) {
+  tekilYukleDinleyiciler.add(fn);
+  return () => tekilYukleDinleyiciler.delete(fn);
 }
+
+export function yelkenGorselHazirTek(id) {
+  if (!id || !YELKEN_GORSEL_URL[id]) return Promise.resolve(null);
+  const mevcut = YELKEN_IMG[id];
+  if (mevcut && mevcut.complete && mevcut.naturalWidth > 0) return Promise.resolve(mevcut);
+  if (YELKEN_YUKLE_SOZ[id]) return YELKEN_YUKLE_SOZ[id];
+  return (YELKEN_YUKLE_SOZ[id] = new Promise(resolve => {
+    const img = mevcut || new Image();
+    YELKEN_IMG[id] = img;
+    let tamam = false;
+    const bitir = () => {
+      if (tamam) return;
+      tamam = true;
+      delete YELKEN_YUKLE_SOZ[id];
+      if (img.naturalWidth > 0) tekilYukleDinleyiciler.forEach(fn => { try { fn(id); } catch {} });
+      resolve(img.naturalWidth > 0 ? img : null);
+    };
+    img.onload = bitir;
+    img.onerror = bitir;
+    if (!img.src) img.src = YELKEN_GORSEL_URL[id];
+  }));
+}
+
+function yelkenImgTalepEt(id) {
+  if (!id) return null;
+  const img = YELKEN_IMG[id];
+  if (img && img.complete && img.naturalWidth > 0) return img;
+  if (YELKEN_GORSEL_URL[id]) yelkenGorselHazirTek(id);
+  return null;
+}
+
+// Geriye dönük atölye/önizleme uyumluluğu: çağrılırsa tüm yelkenleri yükleyip bitince bildirir (ana oyun bunun yerine yelkenGorselHazirTek kullanır)
 export function yelkenGorselleriHazir(fn) {
-  if (yuklenenSayi >= toplamGorsel) fn();
-  else yukleDinleyiciler.push(fn);
+  Promise.all(Object.keys(YELKEN_GORSEL_URL).map(yelkenGorselHazirTek)).then(() => { try { fn?.(); } catch {} });
 }
 // Sürükle-bırak / anında yüklenen özel yelken görselini 0.01 sn'de Float motoruna bağlar!
 export function ozelYelkenGorseliKaydet(id, img, url) {
@@ -2187,8 +2213,8 @@ function cizFloatYelkenTuval(g, esya) {
   let s = (esya.tohum || 137) * 9301 + 49297;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const yamaSayi = f < .10 ? 0 : f < .30 ? 1 : f < .55 ? 2 : f < .80 ? 4 : 6;
-  const ozelImg = esya.gorselId ? YELKEN_IMG[esya.gorselId] : null;
-  const ozelHazir = !!(ozelImg && ozelImg.complete && ozelImg.naturalWidth > 0), sis = esya.gorselId === 'sis_hayaleti_amiral'; // işlemesi kendi renginde
+  const ozelImg = esya.gorselId ? yelkenImgTalepEt(esya.gorselId) : null;
+  const ozelHazir = !!ozelImg, sis = esya.gorselId === 'sis_hayaleti_amiral'; // işlemesi kendi renginde
 
   g.clearRect(0, 0, 512, 512);
 
@@ -2474,8 +2500,8 @@ export function gorselKumasRengi(gorselId, yedek = '#dfd5be') {
   if (!gorselId) return yedek;
   if (KUMAS_SABIT[gorselId]) return KUMAS_SABIT[gorselId];
   if (gorselBaskinRenkCache.has(gorselId)) return gorselBaskinRenkCache.get(gorselId);
-  const img = YELKEN_IMG[gorselId];
-  if (!img || !img.complete || !img.naturalWidth) return yedek;
+  const img = yelkenImgTalepEt(gorselId);
+  if (!img) return yedek;
   try {
     const c = document.createElement('canvas'); c.width = 16; c.height = 16;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0, 16, 16);
@@ -2520,7 +2546,7 @@ export function yelkenMatBoya(ym, yd, esya) {
   const temelHex = esya.gorselId ? gorselKumasRengi(esya.gorselId, esya.temelRenk || '#dfd5be') : (esya.temelRenk || '#dfd5be');
   const renk = floatRenk(temelHex, f);
   const fKod = Math.round(f * 100);
-  const ozelHazir = !!(esya.gorselId && YELKEN_IMG[esya.gorselId]?.complete && YELKEN_IMG[esya.gorselId]?.naturalWidth > 0);
+  const ozelHazir = !!(esya.gorselId && yelkenImgTalepEt(esya.gorselId));
   const yKey = `${esya.gorselId || temelHex}:${temelHex}:${fKod}:${ozelHazir ? 1 : 0}`;
   let d = yelkenDokuCache.get(yKey);
   if (!d) {

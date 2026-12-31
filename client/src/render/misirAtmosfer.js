@@ -267,6 +267,7 @@ export function misirAtmosferKur(S) {
       const kusGor = menzildeMi(kusMerkezler, x, z, sisBit + 185);
       kusGolgeMesh.visible = kusGovdeMesh.visible = kusGor;
     },
-    gorunurAyarla(v) { grup.visible = v; }
+    gorunurAyarla(v) { grup.visible = v; },
+    sil() { S.remove(grup); grup.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) { for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.userData?.paylasimli) u.value.dispose(); m.dispose(); } }); }
   };
 }

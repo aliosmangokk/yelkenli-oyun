@@ -290,6 +290,7 @@ export function japonyaAtmosferKur(S) {
       dumanMesh.visible = menzildeMi(dumanNoktalar, x, z, sisBit);
       turnaGolgeMesh.visible = turnaGovdeMesh.visible = menzildeMi(turnaAdalar, x, z, sisBit);
     },
-    gorunurAyarla(v) { grup.visible = v; }
+    gorunurAyarla(v) { grup.visible = v; },
+    sil() { S.remove(grup); grup.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) { for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.userData?.paylasimli) u.value.dispose(); m.dispose(); } }); }
   };
 }

@@ -6,8 +6,15 @@ import { kalipParca, kalipDoku, kalipMalzeme } from './gemiKalip.js';
 import { yansimaUniform, metalYansimaEkle } from './kraliyetKalyonuGovde.js';
 import { PARCA as KIT } from './celikRuzgarKalip.js';
 import { PARCA as PAL } from './paladinKalip.js';
-import { PARCA as FIGUR, TAS, GOZ } from './babaOlumKalip.js';
 import { PALETLER, ahsapDoku, kemikDoku } from './babaOlumDoku.js';
+
+const TAS = [[13.657, 5.121, 0.0, 0.179, 0], [12.735, 5.028, 1.084, 0.117, 1.0472], [12.735, 5.028, -1.084, 0.117, -1.0472]];
+const GOZ = [[13.198, 4.09, -0.497], [13.198, 4.09, 0.497]];
+let FIGUR = null, _kalipSoz = null;
+export function babaOlumKalipHazir() {
+  if (FIGUR) return Promise.resolve(FIGUR);
+  return (_kalipSoz ||= import('./babaOlumKalip.js').then(mod => (FIGUR = mod.PARCA)));
+}
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = (a, b, t) => a + (b - a) * t;
 const kis = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -344,8 +351,15 @@ function kur(borda) {
 
 export function babaOlumGovde(palet = 'katran', borda = 'kanat') {
   const { geo, uclar, figur } = kurulu[borda] ||= kur(borda), m = babaMalzeme(palet), grup = new THREE.Group();
-  const ekle = (k, g, mat) => { const o = new THREE.Mesh(g, mat); o.name = k; o.castShadow = o.receiveShadow = true; grup.add(o); };
-  ekle('figur', kalipParca(FIGUR.figur), m.figur);
+  const ekle = (k, g, mat) => { const o = new THREE.Mesh(g, mat); o.name = k; o.castShadow = o.receiveShadow = true; grup.add(o); return o; };
+  if (FIGUR) ekle('figur', kalipParca(FIGUR.figur), m.figur);
+  else babaOlumKalipHazir().then(F => {
+    if (!grup.getObjectByName('figur')) {
+      const o = ekle('figur', kalipParca(F.figur), m.figur);
+      o.userData.rol = 'govde';
+      o.userData.glbPaylasimli = true;
+    }
+  }).catch(() => {});
   for (const k of Object.keys(geo)) { const o = new THREE.Mesh(geo[k], m[k]); o.name = k; o.castShadow = k !== 'cam' && k !== 'goz'; o.receiveShadow = k !== 'cam' && k !== 'goz' && k !== 'kit' && k !== 'top'; grup.add(o); }
   const { KM } = kurulu[borda].kafaYeri, agiz = [+(KM[0] + 1.6).toFixed(2), +(KM[1] - .9).toFixed(2), 0];
   return { grup, uclar, agiz, olcu: { guverte: x => guverteY(kis(sBul(x, 4), .01, .96)), borda: x => { const s = kis(sBul(x, 4), .004, .97), y = kupeste(s); return { z: yariEn(s, y), y: y + .14 }; } } };

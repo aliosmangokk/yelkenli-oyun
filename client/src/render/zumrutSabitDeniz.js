@@ -62,6 +62,7 @@ export function firinliZumrutSuDokusuAl() {
   const tex = new THREE.DataTexture(veri, N, N, THREE.RGBAFormat);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.userData = { paylasimli: true };
   tex.needsUpdate = true;
   _firinliZumrutDokusu = tex;
   return tex;
@@ -377,6 +378,12 @@ void main(){
       sisUniform.uSisBit.value = sisBit;
       sisPerde.position.set(x, 26, z);
       golge.position.set(x, 0.42, z);
+    },
+    sil() {
+      S.remove(deniz, sisPerde, golge);
+      OG.dispose(); OM.dispose();
+      sisGeo.dispose(); sisMat.dispose();
+      golge.geometry.dispose(); golgeMat.dispose();
     }
   };
 }

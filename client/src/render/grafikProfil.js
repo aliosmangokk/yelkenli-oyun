@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-// Tek grafik sürümü: V4.5.2 (Nihai). Eski sürümler (V4.2–V4.4) git geçmişindedir.
+// Tek grafik sürümü: V4.5.4 (Nihai). Eski sürümler (V4.2–V4.4) git geçmişindedir.
 export const GRAFIK_AYAR = {
   v45: {
-    ad: 'V4.5.2 (Nihai Sürüm)',
+    ad: 'V4.5.4 (Nihai Sürüm)',
     msaaOrnek: 4,           // Tam Retina çözünürlükte 4× MSAA
     pikselButce: 0,         // 0 = tam ekran çözünürlüğü
     keskinBuyutme: true,    // Çözünürlük düşürülürse Catmull-Rom bikübik büyütme + keskinleştirme
@@ -157,6 +157,7 @@ export function gurultuDokusuAl() {
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
+  tex.userData = { paylasimli: true };
   tex.needsUpdate = true;
   _gurultuDoku = tex;
   return _gurultuDoku;

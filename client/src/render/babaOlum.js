@@ -1,11 +1,12 @@
 // BABA ÖLÜM: gövde + arma + namlu/ölçü paketi (Paladin ve Yacumama ile aynı arayüz); aynı kalıbı bütün kaptanlar paylaşır.
 import * as THREE from 'three';
-import { babaOlumGovde } from './babaOlumGovde.js';
+import { babaOlumGovde, babaOlumKalipHazir } from './babaOlumGovde.js';
 import { babaOlumArma, babaFlamaDalga } from './babaOlumArma.js';
 import { yelkenArmaHazir } from './babaOlumYelken.js';
 import { kalipDokuHazir } from './gemiKalip.js';
 
 const kaliplar = new Map();
+const bekleyenKlonlar = new Map(); // kimlik -> Set<Group> (kalıp yüklenirken erken kurulan canlı gövde klonları)
 // kimlik: 'palet:yelken' (ör. 'hayalet:kara')
 function kalipAl(kimlik = 'hayalet:kara') {
   let k = kaliplar.get(kimlik); if (k) return k;
@@ -15,10 +16,40 @@ function kalipAl(kimlik = 'hayalet:kara') {
   for (const o of g.grup.children) { o.userData.rol = 'govde'; o.userData.glbPaylasimli = true; }
   arma.grup.traverse(o => { if (o.isMesh) o.userData.glbPaylasimli = true; });
   arma.grup.userData.babaOlum = true;
+  if (!g.grup.getObjectByName('figur')) {
+    babaOlumKalipHazir().then(() => {
+      const fig = g.grup.getObjectByName('figur');
+      if (!fig) return;
+      fig.userData.rol = 'govde'; fig.userData.glbPaylasimli = true;
+      const set = bekleyenKlonlar.get(kimlik);
+      if (set) {
+        set.forEach(klon => {
+          if (!klon.getObjectByName('figur')) {
+            const fk = fig.clone();
+            fk.userData.rol = 'govde'; fk.userData.glbPaylasimli = true;
+            klon.add(fk);
+          }
+        });
+        bekleyenKlonlar.delete(kimlik);
+      }
+    }).catch(() => {});
+  }
   k = { govde: g.grup, arma }; kaliplar.set(kimlik, k); return k;
 }
-export const babaOlumOyunGovde = kimlik => kalipAl(kimlik).govde.clone();
-export function babaOlumDokuHazir(kimlik) { kalipAl(kimlik); return Promise.all([kalipDokuHazir(), yelkenArmaHazir()]); }
+export function babaOlumOyunGovde(kimlik = 'hayalet:kara') {
+  const prot = kalipAl(kimlik).govde, klon = prot.clone();
+  if (!prot.getObjectByName('figur')) {
+    let set = bekleyenKlonlar.get(kimlik);
+    if (!set) { set = new Set(); bekleyenKlonlar.set(kimlik, set); }
+    set.add(klon);
+  }
+  return klon;
+}
+export async function babaOlumDokuHazir(kimlik = 'hayalet:kara') {
+  await babaOlumKalipHazir();
+  kalipAl(kimlik);
+  await Promise.all([kalipDokuHazir(), yelkenArmaHazir()]);
+}
 export function babaOlumOyunArma(kimlik) {
   const k = kalipAl(kimlik).arma, grup = k.grup.clone(), yelkenler = []; let bayrak = null;
   grup.traverse(o => { if (o.userData.kumas === 'flama') bayrak = o; else if (o.userData.kumas) yelkenler.push(o); });

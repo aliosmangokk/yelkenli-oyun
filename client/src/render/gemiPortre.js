@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GOVDE_TIPLERI, glbSahneAl, yelkenGorselleriHazir } from './gemi.js';
+import { GOVDE_TIPLERI, glbSahneAl, yelkenGorselHazirTek } from './gemi.js';
 import { kalyonDokuHazir } from './kraliyetKalyonu.js';
 import { ruzgarDokuHazir } from './celikRuzgar.js';
 import { babaOlumDokuHazir } from './babaOlum.js';
@@ -31,8 +31,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   const KW = 768, KH = 480;
 
   const rtOpt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat };
-  const rt = new THREE.WebGLRenderTarget(SW, SH, rtOpt);
-  const rtK = new THREE.WebGLRenderTarget(KSW, KSH, rtOpt);
+  let rt = null, rtK = null, tampon = null, tamponK = null, bosaltTimer = 0;
 
   const sahne = new THREE.Scene();
   sahne.background = null;
@@ -86,13 +85,40 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   })();
 
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1400);
-  const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), hedef = new THREE.Vector3();
-  const noktalar = [];
+  const kutu = new THREE.Box3(), tmpKutu = new THREE.Box3(), hedef = new THREE.Vector3(), _suV = new THREE.Vector3();
+  const noktaHavuz = [];
+  let noktaSay = 0;
+  const noktaAl = () => noktaHavuz[noktaSay++] || (noktaHavuz[noktaSay - 1] = new THREE.Vector3());
   const eskiClear = new THREE.Color();
 
   const ssCv = document.createElement('canvas');
   const ssCtx = ssCv.getContext('2d');
   let ssImg = null, ssW = 0, ssH = 0;
+
+  function rtAl(katalogMu) {
+    if (bosaltTimer) { clearTimeout(bosaltTimer); bosaltTimer = 0; }
+    if (katalogMu) {
+      if (!rtK) rtK = new THREE.WebGLRenderTarget(KSW, KSH, rtOpt);
+      if (!tamponK) tamponK = new Uint8Array(KSW * KSH * 4);
+      return { hedefRT: rtK, buf: tamponK, rtW: KSW, rtH: KSH };
+    }
+    if (!rt) rt = new THREE.WebGLRenderTarget(SW, SH, rtOpt);
+    if (!tampon) tampon = new Uint8Array(SW * SH * 4);
+    return { hedefRT: rt, buf: tampon, rtW: SW, rtH: SH };
+  }
+  function kaynakBosaltPlanla() {
+    if (bosaltTimer) clearTimeout(bosaltTimer);
+    bosaltTimer = setTimeout(() => {
+      bosaltTimer = 0;
+      if (portreRaf || kademeRaf) { kaynakBosaltPlanla(); return; }
+      rt?.dispose(); rt = null; tampon = null;
+      rtK?.dispose(); rtK = null; tamponK = null;
+      gunes.shadow.map?.dispose(); gunes.shadow.map = null;
+      ssImg = null; ssW = 0; ssH = 0; ssCv.width = 1; ssCv.height = 1;
+      if (tmpCv) { tmpCv.width = 1; tmpCv.height = 1; }
+      noktaHavuz.length = 0; noktaSay = 0;
+    }, 2500);
+  }
 
   function hexToRgba(hex, alpha) {
     const h = String(hex || '#8cc8e6').replace('#', '').trim();
@@ -150,7 +176,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
 
   function gorunurKutu(kok) {
     kutu.makeEmpty();
-    noktalar.length = 0;
+    noktaSay = 0;
     kok.updateMatrixWorld(true);
     (function gez(o) {
       if (!o.visible) return;
@@ -162,15 +188,15 @@ export function portreKur(R, anaGrup, hedefCanvas) {
         if (pos && !o.isInstancedMesh && !o.isSkinnedMesh) {
           const adim = Math.max(1, Math.floor(pos.count / 340));
           for (let i = 0; i < pos.count; i += adim) {
-            noktalar.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+            noktaAl().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
           }
         } else {
           for (let k = 0; k < 8; k++) {
-            noktalar.push(new THREE.Vector3(
+            noktaAl().set(
               k & 1 ? tmpKutu.max.x : tmpKutu.min.x,
               k & 2 ? tmpKutu.max.y : tmpKutu.min.y,
               k & 4 ? tmpKutu.max.z : tmpKutu.min.z
-            ));
+            );
           }
         }
       }
@@ -183,8 +209,8 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   function kadrajla(asp, eksen = SABIT) {
     const { yon: SABIT_YON, sag: SABIT_SAG, ust: SABIT_UST } = eksen;
     let minS = 1e9, maxS = -1e9, minU = 1e9, maxU = -1e9, minD = 1e9, maxD = -1e9;
-    for (let i = 0; i < noktalar.length; i++) {
-      const p = noktalar[i];
+    for (let i = 0; i < noktaSay; i++) {
+      const p = noktaHavuz[i];
       const s = p.dot(SABIT_SAG);
       const u = p.dot(SABIT_UST);
       const d = p.dot(SABIT_YON);
@@ -232,13 +258,12 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     cam.lookAt(hedef);
   }
 
-  const tampon = new Uint8Array(SW * SH * 4);
-  const tamponK = new Uint8Array(KSW * KSH * 4);
   const g2d = hedefCanvas?.getContext('2d');
   if (hedefCanvas) hedefCanvas.style.cursor = 'default';
 
-  function cizKare(hedefCtx, outW, outH, hedefRT, buf, rtW, rtH, o = {}) {
+  function cizKare(hedefCtx, outW, outH, katalogMu, o = {}) {
     if (!anaGrup || !hedefCtx) return;
+    const { hedefRT, buf, rtW, rtH } = rtAl(katalogMu);
     const eskiParent = anaGrup.parent;
     const eskiPos = anaGrup.position.clone();
     const eskiRot = anaGrup.rotation.clone();
@@ -254,7 +279,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     gorunurKutu(anaGrup);
     kadrajla(outW / outH, o.eksen);
     // Su çizgisinin ham çekimdeki piksel yüksekliği (kervan sahnesi gövdeyi buradan keser)
-    const suY = (1 - new THREE.Vector3((kutu.min.x + kutu.max.x) / 2, 0.25, (kutu.min.z + kutu.max.z) / 2).project(cam).y) / 2 * rtH;
+    const suY = (1 - _suV.set((kutu.min.x + kutu.max.x) / 2, 0.25, (kutu.min.z + kutu.max.z) / 2).project(cam).y) / 2 * rtH;
 
     const eskiRT = R.getRenderTarget();
     R.getClearColor(eskiClear);
@@ -289,6 +314,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
       d.set(buf.subarray(srcRow, srcRow + rowBytes), dstRow);
     }
     ssCtx.putImageData(ssImg, 0, 0);
+    kaynakBosaltPlanla();
     if (o.ham) return suY;
 
     // 1) Göz yormayan Obsidyen Vitrin arka planı
@@ -319,10 +345,13 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     if (portreRaf) return;
     portreRaf = requestAnimationFrame(() => {
       portreRaf = 0;
-      cizKare(g2d, W, H, rt, tampon, SW, SH, {
+      const yId = sonPortreOpt?.yelken?.gorselId;
+      const ciz = () => cizKare(g2d, W, H, false, {
         renkKod: '#d8b268',
         ...sonPortreOpt
       });
+      if (yId) yelkenGorselHazirTek(yId).then(ciz);
+      else ciz();
     });
   }
 
@@ -333,6 +362,7 @@ export function portreKur(R, anaGrup, hedefCanvas) {
   };
 
   const katalog = {};
+  const katalogImza = {};
   const saydam = {}; // aynı çekimin zeminsiz hâli (kervan pusu masası)
   const syCv = document.createElement('canvas');
   syCv.width = 230; syCv.height = 240;
@@ -371,12 +401,18 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     };
   }
 
-  function tekModelCek(m, idx, gemiBoyaCb, armaDegisCb) {
-    const st = modelStilHazirla(m, idx);
+  function modelImzaHesapla(m, st) {
+    return JSON.stringify([m.id, m.govdeUzunluk, m.renkKod, st.dna, st.boya, st.yelken]);
+  }
+
+  function tekModelCek(m, idx, gemiBoyaCb, armaDegisCb, hazirSt = null) {
+    const st = hazirSt || modelStilHazirla(m, idx);
+    if (tmpCv.width !== KW || tmpCv.height !== KH) { tmpCv.width = KW; tmpCv.height = KH; }
     armaDegisCb?.(st.dna || null);
     gemiBoyaCb?.(st.boya, st.yelken);
-    cizKare(tCtx, KW, KH, rtK, tamponK, KSW, KSH, st);
+    cizKare(tCtx, KW, KH, true, st);
     katalog[m.id] = webpOk ? tmpCv.toDataURL('image/webp', 0.92) : tmpCv.toDataURL('image/jpeg', 0.92);
+    katalogImza[m.id] = modelImzaHesapla(m, st);
     syCtx.clearRect(0, 0, syCv.width, syCv.height);
     syCtx.drawImage(ssCv, KSW * 0.2, 0, KSW * 0.6, KSH, 0, 0, syCv.width, syCv.height);
     saydam[m.id] = syCv.toDataURL(webpOk ? 'image/webp' : 'image/png', 0.92);
@@ -385,9 +421,10 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     // Kervan korsan sahnesi: yalnız istenince çekilir
     sahneCekiciKaydet(R, m.id, korsan => {
       const s = modelStilHazirla(m, idx);
+      if (tmpCv.width !== KW || tmpCv.height !== KH) { tmpCv.width = KW; tmpCv.height = KH; }
       armaDegisCb?.(s.dna || null);
       gemiBoyaCb?.(korsan ? KORSAN_BOYA : s.boya, korsan ? KORSAN_YELKEN : s.yelken);
-      const suY = cizKare(tCtx, KW, KH, rtK, tamponK, KSW, KSH, { eksen: SAHNE, ham: true });
+      const suY = cizKare(tCtx, KW, KH, true, { eksen: SAHNE, ham: true });
       armaDegisCb?.('__geri__');
       gemiBoyaCb?.(null, null);
       return gemiSprite(ssCv, suY, korsan);
@@ -402,17 +439,15 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     const st = modelStilHazirla(m, 0);
     armaDegisCb?.(st.dna || null);
     gemiBoyaCb?.(st.boya, st.yelken);
-    cizKare(ctx, tuval.width, tuval.height, rtK, tamponK, KSW, KSH, st);
+    cizKare(ctx, tuval.width, tuval.height, true, st);
     armaDegisCb?.('__geri__');
     gemiBoyaCb?.(null, null);
   }
 
   let kademeRaf = 0;
   let kademeToken = 0;
-  let yelkenHazir = false;
-  yelkenGorselleriHazir(() => { yelkenHazir = true; });
 
-  // Her geminin GLB gövdesini önceden kesin yükler, sonra kare başına 1 gemiyi 2× SSAA çekerek kataloğu doldurur!
+  // Her geminin GLB gövdesini ve yalnız o geminin yelkenini yükler; değişmeyen gemileri 0 ms'de atlayıp kare başına 1 yeni gemi çeker!
   function katalogUretKademeli(gemiBoyaCb, armaDegisCb, modeller = [], herAdimCb = null, bittiCb = null) {
     if (kademeRaf) { cancelAnimationFrame(kademeRaf); kademeRaf = 0; }
     const token = ++kademeToken;
@@ -422,37 +457,38 @@ export function portreKur(R, anaGrup, hedefCanvas) {
     const adim = async () => {
       kademeRaf = 0;
       if (token !== kademeToken) return;
-      if (i >= liste.length) { bittiCb?.(katalog); return; }
-      const m = liste[i];
-      const glbUrl = m?.armaDna?.glbGovde?.url;
-      if (glbUrl) {
-        try { await glbSahneAl(glbUrl); } catch {}
+      while (i < liste.length) {
+        const m = liste[i];
+        const st = modelStilHazirla(m, i);
+        if (katalog[m.id] && katalogImza[m.id] === modelImzaHesapla(m, st)) {
+          i++;
+          continue;
+        }
+        const glbUrl = m?.armaDna?.glbGovde?.url;
+        if (glbUrl) {
+          try { await glbSahneAl(glbUrl); } catch {}
+        }
+        if (st.yelken?.gorselId) {
+          try { await yelkenGorselHazirTek(st.yelken.gorselId); } catch {}
+        }
+        if (m?.armaDna?.kraliyetKalyonu) await kalyonDokuHazir(m.armaDna.kraliyetKalyonu);
+        if (m?.armaDna?.celikRuzgar) await ruzgarDokuHazir(m.armaDna.celikRuzgar);
+        if (m?.armaDna?.babaOlum) await babaOlumDokuHazir(m.armaDna.babaOlum);
+        if (m?.armaDna?.glbGovde?.duzelt) await kalipDokuHazir();
+        if (m?.armaDna?.buyukFirkateyn) await firkateynDokuHazir(m.armaDna.buyukFirkateyn);
+        if (token !== kademeToken) return;
+        tekModelCek(m, i, gemiBoyaCb, armaDegisCb, st);
+        i++;
+        herAdimCb?.(katalog, i, liste.length, m.id);
+        if (i < liste.length) kademeRaf = requestAnimationFrame(() => { adim(); });
+        else { kaynakBosaltPlanla(); bittiCb?.(katalog); }
+        return;
       }
-      if (m?.armaDna?.kraliyetKalyonu) await kalyonDokuHazir(m.armaDna.kraliyetKalyonu); // Paladin'in gümüş dokuları inmeden kart çekilmez
-      if (m?.armaDna?.celikRuzgar) await ruzgarDokuHazir(m.armaDna.celikRuzgar);
-      if (m?.armaDna?.babaOlum) await babaOlumDokuHazir(m.armaDna.babaOlum);
-      if (m?.armaDna?.glbGovde?.duzelt) await kalipDokuHazir();
-      if (m?.armaDna?.buyukFirkateyn) await firkateynDokuHazir(m.armaDna.buyukFirkateyn);
-      if (token !== kademeToken) return;
-      tekModelCek(m, i, gemiBoyaCb, armaDegisCb);
-      i++;
-      herAdimCb?.(katalog, i, liste.length);
-      if (i < liste.length) kademeRaf = requestAnimationFrame(() => { adim(); });
-      else bittiCb?.(katalog);
+      kaynakBosaltPlanla();
+      bittiCb?.(katalog);
     };
 
-    const baslat = () => {
-      if (token !== kademeToken) return;
-      kademeRaf = requestAnimationFrame(() => { adim(); });
-    };
-    if (yelkenHazir) baslat();
-    else {
-      // Yelken görselleri 1.2 sn içinde hazır olursa bekle, aksi halde doğrudan devam et
-      let basladi = false;
-      const go = () => { if (!basladi) { basladi = true; baslat(); } };
-      yelkenGorselleriHazir(go);
-      setTimeout(go, 1200);
-    }
+    kademeRaf = requestAnimationFrame(() => { adim(); });
     return katalog;
   }
 

@@ -25,6 +25,7 @@ import { firtinaGulleKur } from './render/firtinaGulle.js';
 import { havaiGulleKur } from './render/havaiGulle.js';
 import { elektrikKalibi } from './render/elektrikKalibi.js';
 import { HARITALAR, haritaBul, gecerliHaritaId } from '../../shared/haritalar.js';
+import { istemciHaritaMaskeTahliye } from '../../shared/adaMaskeleri.js';
 import { HARITA_DUZENI, haritaKomsulari, kenarCikisNoktasi, kenarGiris, kenarYakin, ICERI_YOL } from '../../shared/haritaDuzeni.js';
 import { KUZEY_FILO_AILE, DONMUS_FILO_REF, tsiSaatBilgi } from '../../shared/kuzeyIcerik.js';
 import { RUH_BOSS_REF, RUH_BOSS_TETIK_SAYI, ruhKristaliHesapla } from '../../shared/npc/ruhFilo.js';
@@ -43,13 +44,9 @@ import { hasarYoneticiKur } from './render/hasarYonetici.js';
 import { hasarKur } from './render/hasarGorunum.js';
 import { denizKur } from './render/deniz.js';
 import { camDeniziKur, bekleyenAdaSayisi, SANTORINI_HAVA, SANTORINI_TONLAR, BAHARAT_HAVA, KARAYIP_HAVA, ENDULUS_HAVA, AVUSTRALYA_HAVA, MISIR_HAVA, JAPONYA_HAVA, AFRIKA_HAVA, SIBIRYA_HAVA, KANADA_HAVA, MUSON_HAVA, CIN_HAVA, KUZEY_HAVA, AMAZON_HAVA } from './render/camDenizi.js';
-import { zumrutSabitDenizKur, ZUMRUT_SABIT_ARKAPLAN } from './render/zumrutSabitDeniz.js';
 import { santoriniAtmosferKur } from './santoriniAtmosfer.js';
-import { biyoDenizKur } from './render/biyoDeniz.js';
-import { biyoAtmosferKur } from './render/biyoAtmosfer.js';
-import { biyoAdaRuhuKur } from './render/biyoAdaRuhu.js';
 import { SAF_RUH_STILLERI, ruhGemiKonturKur, npcSuKesmeVeStilBagla, ruhSavasVeCikisKur } from './render/ruhGemiVeEfekt.js';
-import { gemiYap, gemiArmasiDegistir, gemiKaynakTemizle, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, glbBoyaUygula, yelkenGorselleriHazir, YELKEN_GORSEL_URL, glbGovdeHazirDinle, NPC_TEPME } from './render/gemi.js';
+import { gemiYap, gemiArmasiDegistir, gemiKaynakTemizle, dusmanGemisi, gemiPoz, yelkenGuncelle, KAPLAMALAR, kaplamaUygula, yelkenFloatUygula, govdeBoyaUygula, glbBoyaUygula, yelkenGorselHazirTek, yelkenYuklendiDinle, YELKEN_GORSEL_URL, glbGovdeHazirDinle, NPC_TEPME } from './render/gemi.js';
 import { namluUcu, namluSayisi, namluUcuIndeks } from './render/namlular.js';
 import { portreKur } from './render/gemiPortre.js';
 import { hudIkonlariniUygula } from './render/hudIkon.js';
@@ -62,13 +59,6 @@ import { avKur } from './av.js';
 import { gecisPerdesiKur } from './gecisPerdesi.js';
 import { yacumamaAni } from './yacumamaAni.js';
 import { amazonAtmosferKur } from './render/amazonAtmosfer.js';
-import { endulusAtmosferKur } from './render/endulusAtmosfer.js'; // martı, çiçek yaprağı, fırın dumanı
-import { misirAtmosferKur } from './render/misirAtmosfer.js'; // kum tülü, altın toz, papirüs tüyü, güvercin, balıkçıl, doğan
-import { japonyaAtmosferKur } from './render/japonyaAtmosfer.js'; // kiraz yaprağı, yaprak suyu, yanardağ dumanı, kaplıca buharı, turna çifti
-import { afrikaAtmosferKur } from './render/afrikaAtmosfer.js'; // bakır akşam tozu, alev çiçeği, kapok tüyü, ocak dumanı, pelikan ve arıkuşu sürüsü
-import { sibiryaAtmosferKur } from './render/sibiryaAtmosfer.js'; // buz tozu, sıcak pencere ışıkları, yanardağ dumanı, gayzer, deniz dumanı, karaçam iğnesi, kartal
-import { kanadaAtmosferKur } from './render/kanadaAtmosfer.js'; // akçaağaç yaprağı, ilk kar, çağlayan serpintisi, sabah pusu, soba dumanı, yaban kazları ve martılar
-import { musonAtmosferKur } from './render/musonAtmosfer.js'; // kısa ılık sağanak, yağmur sonrası buğu, çiçek yaprakları, şelale serpintisi ve kırlangıç sürüsü
 import { bossKorKur, bossKorIsit } from './render/bossKor.js';
 import { tutulmaKur } from './render/tutulma.js';
 import { tutulmaMuzikKur } from './tutulmaMuzik.js';
@@ -180,28 +170,8 @@ const { R, S, C, cv, kameraTakip, ciz, sarsit, namluIsigiYak, tutulmaAtmosfer, r
 R.localClippingEnabled = true;
 canCubuguKameraAyarla(C, document.getElementById('isim-katman'));
 const buzEtki = buzEtkiKur(document.getElementById('oyuncu-can-hud'));
-const varsayilanDeniz = denizKur(S);
-const santoriniDeniz = zumrutSabitDenizKur(S);
-const ruhDeniz = biyoDenizKur(S);
-ruhDeniz.stilUygula('civit_abis');
-ruhDeniz.gorunurAyarla(false);
-const camDeniz = camDeniziKur(S);
-let baharatDeniz = null; // Baharat Denizi: aynı deniz tekniği, kendi adaları ve Altın Saat havası; ilk girişte kurulur
-let karayipDeniz = null; // Fırtına Kıyısı: aynı teknik, kendi adaları ve fırtına sonrası havası
-let endulusDeniz = null, endulusAtmosfer = null; // Endülüs Kıyıları: aynı teknik, ikindi güneşinde derin Akdeniz mavisi
-let avustralyaDeniz = null; // Avustralya · Kızıl Mercan Denizi: keskin güney güneşi, berrak safir ve mercan turkuazı
-let misirDeniz = null, misirAtmosfer = null; // Mısır · Altın Delta: derin lapis deniz, kum tülü ve altın toz
-let japonyaDeniz = null, japonyaAtmosfer = null; // Japonya · Kiraz Denizi: sakin koyu çivit-petrol deniz, kiraz yaprağı, duman ve turnalar
-let afrikaDeniz = null, afrikaAtmosfer = null; // Batı Afrika · Baobab Kıyısı: koyu yeşilimsi petrol deniz, bakır akşam tozu, alev çiçeği, kapok tüyü, pelikan ve arıkuşları
-let sibiryaDeniz = null, sibiryaAtmosfer = null; // Sibirya · Buz Kapısı Denizi: koyu soğuk arktik deniz, buz tozu, sıcak pencere ışıkları, yanardağ dumanı ve gayzerler
-let kanadaDeniz = null, kanadaAtmosfer = null; // Kanada · Akçaağaç Kıyısı: koyu kuzey denizi, akçaağaç yaprakları, çağlayan serpintisi, sabah pusu ve yaban kazları
-let musonDeniz = null, musonAtmosfer = null; // Muson Adaları: yağmur sonrası derin yeşil-turkuaz deniz, kısa ılık sağanak, çiçek yaprağı, buğu, şelale serpintisi ve kırlangıçlar
-let kuzeyDeniz = null; // Donmuş Kuzey Fiyordu: aynı teknik, buzul petrolü kış denizi
-let amazonDeniz = null; // Unutulmuşların Adası (map1): aynı teknik, yağmur altındaki koyu orman denizi
-let cinDeniz = null; // Penglai Adaları: aynı teknik, yeşim deniz ve adaların arasında gezen sis
-// Santorini'nin denizi: öteki haritalarla aynı teknik, kendi resim adaları; ilk girişte kurulur.
-// Admin düğmesi / K tonları ve en sonda eski turkuaz denizi (santoriniDeniz) gezdirir
-let camSantorini = null, santoriniTon = Math.max(0, ['a', 'b', 'c'].indexOf(new URLSearchParams(location.search).get('deniz') || 'b'));
+const ZUMRUT_SABIT_ARKAPLAN = new THREE.Color(0x28738e);
+let santoriniTon = Math.max(0, ['a', 'b', 'c'].indexOf(new URLSearchParams(location.search).get('deniz') || 'b'));
 const adaMaskeleri = new Map(); // sonradan kurulan deniz adaları tanısın
 const ruhCfgInit = haritaBul('ruh');
 const ruhAdalarYerlesim = (ruhCfgInit?.adalar || []).map(([x, z], idx) => {
@@ -209,124 +179,154 @@ const ruhAdalarYerlesim = (ruhCfgInit?.adalar || []).map(([x, z], idx) => {
   const id = idx === 0 ? 'ana_agac' : idx === 1 ? 'tekil_agac' : idx === 2 ? 'kafatasi_dogal' : 'kristal_koru';
   return { id, x, z, en: g.genislik, boy: g.genislik * (g.boy / g.en), genislik: g.genislik, ayna: !!g.ayna };
 });
-const ruhAtmosfer = biyoAtmosferKur(S, { kutsalAgacMerkez: { x: 0, z: -260 } });
-const ruhAdaRuhu = biyoAdaRuhuKur(S, ruhAdalarYerlesim);
 const ruhOyuncuKontur = ruhGemiKonturKur(S, SAF_RUH_STILLERI.a1_obsidyen_ametist, { oyuncuModu: true });
-ruhAtmosfer.gorunurAyarla(false);
-ruhAdaRuhu.gorunurAyarla(false);
-let _sonDenizModu = '';
 const ESKI_KIYI = { kenar: ADA_KIYI.uKenar.value.toArray(), etek: ADA_KIYI.uEtek.value.toArray() };
-function camSantoriniHazirla(ton) {
-  if (!camSantorini) {
-    const h = haritaBul('map3'); // adaları dunya.js çizer; deniz yalnız yerlerini derinlik için bilir
-    const adalar = h.adalar.map(([x, z], i) => ({ x, z, genislik: h.adaGorsel[i].genislik, doku: h.adaGorsel[i].url }));
-    camSantorini = camDeniziKur(S, { santorini: true, adalar, hava: SANTORINI_HAVA });
-    for (const [i, a] of adaMaskeleri) camSantorini.adaMaskesi(i, ...a);
-  }
-  camSantorini.tonAyarla(ton);
+const CAM_HARITA_AYAR = {
+  cam: { adalar: null, hava: null },
+  baharat: { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA },
+  karayip: { adalar: KARAYIP_ADALAR, hava: KARAYIP_HAVA },
+  cin: { adalar: CIN_ADALAR, hava: CIN_HAVA },
+  endulus: { adalar: ENDULUS_ADALAR, hava: ENDULUS_HAVA, atm: () => import('./render/endulusAtmosfer.js').then(x => x.endulusAtmosferKur(S)) },
+  avustralya: { adalar: AVUSTRALYA_ADALAR, hava: AVUSTRALYA_HAVA },
+  misir: { adalar: MISIR_ADALAR, hava: MISIR_HAVA, atm: () => import('./render/misirAtmosfer.js').then(x => x.misirAtmosferKur(S)) },
+  japonya: { adalar: JAPONYA_ADALAR, hava: JAPONYA_HAVA, atm: () => import('./render/japonyaAtmosfer.js').then(x => x.japonyaAtmosferKur(S)) },
+  afrika: { adalar: AFRIKA_ADALAR, hava: AFRIKA_HAVA, atm: () => import('./render/afrikaAtmosfer.js').then(x => x.afrikaAtmosferKur(S)) },
+  sibirya: { adalar: SIBIRYA_ADALAR, hava: SIBIRYA_HAVA, atm: () => import('./render/sibiryaAtmosfer.js').then(x => x.sibiryaAtmosferKur(S)) },
+  kanada: { adalar: KANADA_ADALAR, hava: KANADA_HAVA, atm: () => import('./render/kanadaAtmosfer.js').then(x => x.kanadaAtmosferKur(S)) },
+  muson: { adalar: MUSON_ADALAR, hava: MUSON_HAVA, atm: () => import('./render/musonAtmosfer.js').then(x => x.musonAtmosferKur(S)) },
+  map2: { adalar: KUZEY_ADALAR, hava: KUZEY_HAVA },
+  map1: { adalar: AMAZON_ADALAR, hava: AMAZON_HAVA }
+};
+let aktifDeniz = null, aktifDenizTip = '', aktifHaritaAtmosfer = null;
+let ruhDeniz = null, ruhAtmosfer = null, ruhAdaRuhu = null;
+let _sonDenizModu = '', _adaMaskeGizli = false, _denizYukleniyor = 0, _denizIstekNo = 0, _binaAdaHazir = false;
+
+function aktifDenizeMaskeYaz(i, a) {
+  if (!aktifDeniz || _adaMaskeGizli || aktifDenizTip === 'cam_harita') return;
+  if (aktifDenizTip === 'ruh') aktifDeniz.adaMaskesi(i, a[0], null, a[1], a[2], a[3], a[4], a[5]);
+  else aktifDeniz.adaMaskesi(i, ...a);
+}
+function aktifDenizdenMaskeSil(i) {
+  if (!aktifDeniz || aktifDenizTip === 'cam_harita') return;
+  aktifDeniz.adaMaskesiSil(i);
+}
+function aktifDeniziTemizle() {
+  aktifDeniz?.sil?.();
+  aktifDeniz = null;
+  aktifDenizTip = '';
+  aktifHaritaAtmosfer?.sil?.();
+  aktifHaritaAtmosfer = null;
+  ruhDeniz = null;
+  ruhAtmosfer?.sil?.();
+  ruhAtmosfer = null;
+  ruhAdaRuhu?.sil?.();
+  ruhAdaRuhu = null;
 }
 function denizHaritaModuUygula(mod) {
-  const m = mod === 'map3' ? 'map3' : mod === 'ruh' ? 'ruh' : mod === 'cam' ? 'cam' : mod === 'baharat' ? 'baharat' : mod === 'karayip' ? 'karayip' : mod === 'endulus' ? 'endulus' : mod === 'avustralya' ? 'avustralya' : mod === 'misir' ? 'misir' : mod === 'japonya' ? 'japonya' : mod === 'afrika' ? 'afrika' : mod === 'sibirya' ? 'sibirya' : mod === 'kanada' ? 'kanada' : mod === 'muson' ? 'muson' : mod === 'cin' ? 'cin' : mod === 'map2' ? 'map2' : mod === 'map1' ? 'map1' : 'varsayilan';
+  const m = (mod === 'map3' || mod === 'ruh' || CAM_HARITA_AYAR[mod]) ? mod : 'varsayilan';
   if (_sonDenizModu === m) {
-    if (m === 'map3') S.background = SANTORINI_TONLAR[santoriniTon] ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN;
+    if (m === 'map3') S.background = (SANTORINI_TONLAR[santoriniTon] && aktifDeniz) ? aktifDeniz.arkaplan : ZUMRUT_SABIT_ARKAPLAN;
     return;
   }
   _sonDenizModu = m;
-  const m3 = m === 'map3';
+  const istek = ++_denizIstekNo;
+  aktifDeniziTemizle();
+  const camCfg = CAM_HARITA_AYAR[m];
   const ruhMu = m === 'ruh';
-  const camMu = m === 'cam';
-  const baharatMu = m === 'baharat';
-  const karayipMi = m === 'karayip';
-  const cinMi = m === 'cin';
-  const endulusMu = m === 'endulus';
-  const avustralyaMi = m === 'avustralya';
-  const misirMi = m === 'misir';
-  const japonyaMi = m === 'japonya';
-  const afrikaMi = m === 'afrika';
-  const sibiryaMi = m === 'sibirya';
-  const kanadaMi = m === 'kanada';
-  const musonMu = m === 'muson';
-  const kuzeyMi = m === 'map2';
-  const amazonMu = m === 'map1';
-  varsayilanDeniz.gorunurAyarla(!m3 && !ruhMu && !camMu && !baharatMu && !karayipMi && !endulusMu && !avustralyaMi && !misirMi && !japonyaMi && !afrikaMi && !sibiryaMi && !kanadaMi && !musonMu && !cinMi && !kuzeyMi && !amazonMu);
-  camDeniz.gorunurAyarla(camMu);
-  if (baharatMu && !baharatDeniz) baharatDeniz = camDeniziKur(S, { adalar: BAHARAT_ADALAR, hava: BAHARAT_HAVA });
-  baharatDeniz?.gorunurAyarla(baharatMu);
-  if (karayipMi && !karayipDeniz) karayipDeniz = camDeniziKur(S, { adalar: KARAYIP_ADALAR, hava: KARAYIP_HAVA });
-  karayipDeniz?.gorunurAyarla(karayipMi);
-  if (cinMi && !cinDeniz) cinDeniz = camDeniziKur(S, { adalar: CIN_ADALAR, hava: CIN_HAVA });
-  cinDeniz?.gorunurAyarla(cinMi);
-  if (endulusMu && !endulusDeniz) endulusDeniz = camDeniziKur(S, { adalar: ENDULUS_ADALAR, hava: ENDULUS_HAVA }), endulusAtmosfer = endulusAtmosferKur(S);
-  endulusDeniz?.gorunurAyarla(endulusMu); endulusAtmosfer?.gorunurAyarla(endulusMu);
-  if (avustralyaMi && !avustralyaDeniz) avustralyaDeniz = camDeniziKur(S, { adalar: AVUSTRALYA_ADALAR, hava: AVUSTRALYA_HAVA });
-  avustralyaDeniz?.gorunurAyarla(avustralyaMi);
-  if (misirMi && !misirDeniz) misirDeniz = camDeniziKur(S, { adalar: MISIR_ADALAR, hava: MISIR_HAVA }), misirAtmosfer = misirAtmosferKur(S);
-  misirDeniz?.gorunurAyarla(misirMi); misirAtmosfer?.gorunurAyarla(misirMi);
-  if (japonyaMi && !japonyaDeniz) japonyaDeniz = camDeniziKur(S, { adalar: JAPONYA_ADALAR, hava: JAPONYA_HAVA }), japonyaAtmosfer = japonyaAtmosferKur(S);
-  japonyaDeniz?.gorunurAyarla(japonyaMi); japonyaAtmosfer?.gorunurAyarla(japonyaMi);
-  if (afrikaMi && !afrikaDeniz) afrikaDeniz = camDeniziKur(S, { adalar: AFRIKA_ADALAR, hava: AFRIKA_HAVA }), afrikaAtmosfer = afrikaAtmosferKur(S);
-  afrikaDeniz?.gorunurAyarla(afrikaMi); afrikaAtmosfer?.gorunurAyarla(afrikaMi);
-  if (sibiryaMi && !sibiryaDeniz) sibiryaDeniz = camDeniziKur(S, { adalar: SIBIRYA_ADALAR, hava: SIBIRYA_HAVA }), sibiryaAtmosfer = sibiryaAtmosferKur(S);
-  sibiryaDeniz?.gorunurAyarla(sibiryaMi); sibiryaAtmosfer?.gorunurAyarla(sibiryaMi);
-  if (kanadaMi && !kanadaDeniz) kanadaDeniz = camDeniziKur(S, { adalar: KANADA_ADALAR, hava: KANADA_HAVA }), kanadaAtmosfer = kanadaAtmosferKur(S);
-  kanadaDeniz?.gorunurAyarla(kanadaMi); kanadaAtmosfer?.gorunurAyarla(kanadaMi);
-  if (musonMu && !musonDeniz) musonDeniz = camDeniziKur(S, { adalar: MUSON_ADALAR, hava: MUSON_HAVA }), musonAtmosfer = musonAtmosferKur(S);
-  musonDeniz?.gorunurAyarla(musonMu); musonAtmosfer?.gorunurAyarla(musonMu);
-  if (kuzeyMi && !kuzeyDeniz) kuzeyDeniz = camDeniziKur(S, { adalar: KUZEY_ADALAR, hava: KUZEY_HAVA });
-  kuzeyDeniz?.gorunurAyarla(kuzeyMi);
-  if (amazonMu && !amazonDeniz) amazonDeniz = camDeniziKur(S, { adalar: AMAZON_ADALAR, hava: AMAZON_HAVA });
-  amazonDeniz?.gorunurAyarla(amazonMu);
-  const ton = SANTORINI_TONLAR[santoriniTon], cam2 = m3 && !!ton;
-  if (cam2) camSantoriniHazirla(ton);
-  if (m3) { const k = ton || ESKI_KIYI; ADA_KIYI.uKenar.value.fromArray(k.kenar); ADA_KIYI.uEtek.value.fromArray(k.etek); }
-  santoriniDeniz.gorunurAyarla(m3 && !cam2);
-  camSantorini?.gorunurAyarla(cam2);
-  ruhDeniz.gorunurAyarla(ruhMu);
-  ruhAtmosfer.gorunurAyarla(ruhMu);
-  ruhAdaRuhu.gorunurAyarla(ruhMu);
-  havaIsigiAyarla(baharatMu ? BAHARAT_HAVA : karayipMi ? KARAYIP_HAVA : endulusMu ? ENDULUS_HAVA : avustralyaMi ? AVUSTRALYA_HAVA : misirMi ? MISIR_HAVA : japonyaMi ? JAPONYA_HAVA : afrikaMi ? AFRIKA_HAVA : sibiryaMi ? SIBIRYA_HAVA : kanadaMi ? KANADA_HAVA : musonMu ? MUSON_HAVA : cinMi ? CIN_HAVA : kuzeyMi ? KUZEY_HAVA : amazonMu ? AMAZON_HAVA : null);
+  havaIsigiAyarla(camCfg ? camCfg.hava : null);
   ruhAtmosferAyarla(ruhMu);
-  if (!ruhMu) S.background = camMu ? camDeniz.arkaplan : baharatMu ? baharatDeniz.arkaplan : karayipMi ? karayipDeniz.arkaplan : endulusMu ? endulusDeniz.arkaplan : avustralyaMi ? avustralyaDeniz.arkaplan : misirMi ? misirDeniz.arkaplan : japonyaMi ? japonyaDeniz.arkaplan : afrikaMi ? afrikaDeniz.arkaplan : sibiryaMi ? sibiryaDeniz.arkaplan : kanadaMi ? kanadaDeniz.arkaplan : musonMu ? musonDeniz.arkaplan : cinMi ? cinDeniz.arkaplan : kuzeyMi ? kuzeyDeniz.arkaplan : amazonMu ? amazonDeniz.arkaplan : m3 ? (cam2 ? camSantorini.arkaplan : ZUMRUT_SABIT_ARKAPLAN) : SIS;
+  if (camCfg) {
+    aktifDeniz = camDeniziKur(S, camCfg.hava ? { adalar: camCfg.adalar, hava: camCfg.hava } : undefined);
+    aktifDenizTip = 'cam_harita';
+    aktifDeniz.gorunurAyarla(true);
+    S.background = aktifDeniz.arkaplan;
+    if (_binaAdaHazir) binaResimleri();
+    if (camCfg.atm) {
+      _denizYukleniyor++;
+      camCfg.atm().then(atm => {
+        if (istek !== _denizIstekNo) { atm?.sil?.(); return; }
+        aktifHaritaAtmosfer = atm;
+        atm.gorunurAyarla(true);
+      }).finally(() => { _denizYukleniyor = Math.max(0, _denizYukleniyor - 1); });
+    }
+    return;
+  }
+  if (m === 'map3') {
+    const ton = SANTORINI_TONLAR[santoriniTon];
+    const k = ton || ESKI_KIYI;
+    ADA_KIYI.uKenar.value.fromArray(k.kenar);
+    ADA_KIYI.uEtek.value.fromArray(k.etek);
+    if (ton) {
+      const h = haritaBul('map3');
+      const adalar = h.adalar.map(([x, z], i) => ({ x, z, genislik: h.adaGorsel[i].genislik, doku: h.adaGorsel[i].url }));
+      aktifDeniz = camDeniziKur(S, { santorini: true, adalar, hava: SANTORINI_HAVA });
+      aktifDenizTip = 'santorini_cam';
+      for (const [i, a] of adaMaskeleri) aktifDenizeMaskeYaz(i, a);
+      aktifDeniz.tonAyarla(ton);
+      aktifDeniz.gorunurAyarla(true);
+      S.background = aktifDeniz.arkaplan;
+    } else {
+      S.background = ZUMRUT_SABIT_ARKAPLAN;
+      _denizYukleniyor++;
+      import('./render/zumrutSabitDeniz.js').then(({ zumrutSabitDenizKur }) => {
+        if (istek !== _denizIstekNo) return;
+        aktifDeniz = zumrutSabitDenizKur(S);
+        aktifDenizTip = 'santorini_eski';
+        for (const [i, a] of adaMaskeleri) aktifDenizeMaskeYaz(i, a);
+        aktifDeniz.gorunurAyarla(true);
+      }).finally(() => { _denizYukleniyor = Math.max(0, _denizYukleniyor - 1); });
+    }
+    return;
+  }
+  if (ruhMu) {
+    _denizYukleniyor++;
+    Promise.all([
+      import('./render/biyoDeniz.js'),
+      import('./render/biyoAtmosfer.js'),
+      import('./render/biyoAdaRuhu.js')
+    ]).then(([dM, aM, rM]) => {
+      if (istek !== _denizIstekNo) return;
+      ruhDeniz = aktifDeniz = dM.biyoDenizKur(S);
+      aktifDenizTip = 'ruh';
+      ruhDeniz.stilUygula('civit_abis');
+      for (const [i, a] of adaMaskeleri) aktifDenizeMaskeYaz(i, a);
+      ruhDeniz.gorunurAyarla(true);
+      ruhAtmosfer = aM.biyoAtmosferKur(S, { kutsalAgacMerkez: { x: 0, z: -260 } });
+      ruhAtmosfer.gorunurAyarla(true);
+      ruhAdaRuhu = rM.biyoAdaRuhuKur(S, ruhAdalarYerlesim);
+      ruhAdaRuhu.gorunurAyarla(true);
+    }).finally(() => { _denizYukleniyor = Math.max(0, _denizYukleniyor - 1); });
+    return;
+  }
+  aktifDeniz = denizKur(S);
+  aktifDenizTip = 'varsayilan';
+  for (const [i, a] of adaMaskeleri) aktifDenizeMaskeYaz(i, a);
+  aktifDeniz.gorunurAyarla(true);
+  S.background = SIS;
 }
 denizHaritaModuUygula(aktifHaritaId);
 function santoriniDeniziDegistir() {
   santoriniTon = (santoriniTon + 1) % (SANTORINI_TONLAR.length + 1);
   _sonDenizModu = ''; denizHaritaModuUygula(aktifHaritaId);
 }
-let _adaMaskeGizli = false;
 const deniz = {
   bulutGolgeli: () => aktifHaritaId === 'map3' && !!SANTORINI_TONLAR[santoriniTon], // bu denizin kendi bulut gölgesi var: beyaz bulut lekeleri kapanır
   adaMaskesi(i, kiyi, x, z, en, boy, ayna) {
-    adaMaskeleri.set(i, [kiyi, x, z, en, boy, ayna]);
-    if (_adaMaskeGizli) return;
-    varsayilanDeniz.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
-    santoriniDeniz.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
-    camSantorini?.adaMaskesi(i, kiyi, x, z, en, boy, ayna);
-    ruhDeniz.adaMaskesi(i, kiyi, null, x, z, en, boy, ayna);
+    const a = [kiyi, x, z, en, boy, ayna];
+    adaMaskeleri.set(i, a);
+    aktifDenizeMaskeYaz(i, a);
   },
   adaMaskesiSil(i) {
-    varsayilanDeniz.adaMaskesiSil(i);
-    santoriniDeniz.adaMaskesiSil(i);
     adaMaskeleri.delete(i);
-    camSantorini?.adaMaskesiSil(i);
-    ruhDeniz.adaMaskesiSil(i);
+    aktifDenizdenMaskeSil(i);
   },
   adalariGizle(gizle) {
     const g = !!gizle;
     if (_adaMaskeGizli === g) return;
     _adaMaskeGizli = g;
     for (const [i, a] of adaMaskeleri) {
-      if (g) {
-        varsayilanDeniz.adaMaskesiSil(i);
-        santoriniDeniz.adaMaskesiSil(i);
-        camSantorini?.adaMaskesiSil(i);
-        ruhDeniz.adaMaskesiSil(i);
-      } else {
-        varsayilanDeniz.adaMaskesi(i, ...a);
-        santoriniDeniz.adaMaskesi(i, ...a);
-        camSantorini?.adaMaskesi(i, ...a);
-        ruhDeniz.adaMaskesi(i, a[0], null, a[1], a[2], a[3], a[4], a[5]);
-      }
+      if (g) aktifDenizdenMaskeSil(i);
+      else aktifDenizeMaskeYaz(i, a);
     }
   },
   guncelle(t, kamera, x, z, sisBas, sisBit, ortam) {
@@ -347,23 +347,14 @@ const deniz = {
     const kuzeyMi = !!(ortam && ortam.map2Mi);
     const amazonMu = !!(ortam && ortam.amazonMu);
     denizHaritaModuUygula(camMu ? 'cam' : baharatMu ? 'baharat' : karayipMi ? 'karayip' : endulusMu ? 'endulus' : avustralyaMi ? 'avustralya' : misirMi ? 'misir' : japonyaMi ? 'japonya' : afrikaMi ? 'afrika' : sibiryaMi ? 'sibirya' : kanadaMi ? 'kanada' : musonMu ? 'muson' : cinMi ? 'cin' : kuzeyMi ? 'map2' : amazonMu ? 'map1' : ruhMu ? 'ruh' : m3 ? 'map3' : 'varsayilan');
-    if (camMu) camDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (baharatMu) baharatDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (karayipMi) karayipDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (cinMi) cinDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (endulusMu) { endulusDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); endulusAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (avustralyaMi) avustralyaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (misirMi) { misirDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); misirAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (japonyaMi) { japonyaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); japonyaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (afrikaMi) { afrikaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); afrikaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (sibiryaMi) { sibiryaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); sibiryaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (kanadaMi) { kanadaDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); kanadaAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (musonMu) { musonDeniz.guncelle(t, kamera, x, z, sisBas, sisBit); musonAtmosfer.guncelle(t, x, z, sisBas, sisBit); }
-    else if (kuzeyMi) kuzeyDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, !!ortam.tipiAktif, ortam.dt);
-    else if (amazonMu) amazonDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
-    else if (ruhMu) ruhDeniz.guncelle(t, kamera, x, z);
-    else if (m3) (SANTORINI_TONLAR[santoriniTon] ? camSantorini : santoriniDeniz).guncelle(t, kamera, x, z, sisBas, sisBit);
-    else varsayilanDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
+    if (!aktifDeniz) return;
+    if (kuzeyMi) aktifDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, !!ortam.tipiAktif, ortam.dt);
+    else if (aktifDenizTip === 'cam_harita') {
+      aktifDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+      aktifHaritaAtmosfer?.guncelle(t, x, z, sisBas, sisBit);
+    } else if (ruhMu) aktifDeniz.guncelle(t, kamera, x, z);
+    else if (m3) aktifDeniz.guncelle(t, kamera, x, z, sisBas, sisBit);
+    else aktifDeniz.guncelle(t, kamera, x, z, sisBas, sisBit, ortam);
   }
 };
 const ana = gemiYap(); S.add(ana.grup);
@@ -803,8 +794,9 @@ function refakatNesneKur(t) {
 }
 
 // Filo Adası kulesi: aynı düşman listesinde yaşar; karada durur, seçilir ve vurulur
+let filoPanel = null;
 const kuleGorsel = kuleGorselKur(S, R);
-const filoAda = filoAdaIstemciKur({ profil, haritaAl: () => aktifHaritaId, degisti: () => { adaDurumUygula(); filoPanel.adaDegisti(); dunyaAtlas?.ticariDegisti(); }, insaatBitti: (l, h) => { for (const b of l) ganimetBildir(`🏰 ${filoAdaAdi(h)}: ${insaBittiMetni(b)}`, '#72ffb8'); } });
+const filoAda = filoAdaIstemciKur({ profil, haritaAl: () => aktifHaritaId, degisti: () => { adaDurumUygula(); filoPanel?.adaDegisti(); dunyaAtlas?.ticariDegisti(); }, insaatBitti: (l, h) => { for (const b of l) ganimetBildir(`🏰 ${filoAdaAdi(h)}: ${insaBittiMetni(b)}`, '#72ffb8'); } });
 const kuleEtiketi = kademe => `Kule Sv.${kademe}`;
 function kuleNesneKur(t) {
   const yer = kuleYeri(aktifHaritaId, t.id) || { x: t.dogusX || 0, z: t.dogusZ || 0, w: 34 };
@@ -867,19 +859,22 @@ function adaDurumUygula() {
   binaResimleri();
 }
 // Adadaki binalar kayıttaki seviyeleriyle çizilir
-let binaImza = '';
+let binaImza = '', _binaDeniz = null;
 function binaResimleri() {
   const adaDeniz = filoAdasiVar(aktifHaritaId) && resimliDenizAl();
   if (!adaDeniz) return;
   const b = filoAda.al().binalar, imza = aktifHaritaId + Object.values(b).map(x => x.seviye).join('');
-  if (imza === binaImza) return;
+  if (imza === binaImza && adaDeniz === _binaDeniz) return;
   binaImza = imza;
+  _binaDeniz = adaDeniz;
   adaDeniz.adaKatmanlari(FILO_ADALAR[aktifHaritaId].sira, binaKatmanlari(aktifHaritaId, b));
 }
 // Bulunulan denizin pişmiş adalarını çizen nesne
 function resimliDenizAl() {
-  return { map1: amazonDeniz, map2: kuzeyDeniz, cam: camDeniz, baharat: baharatDeniz, karayip: karayipDeniz, cin: cinDeniz, endulus: endulusDeniz, avustralya: avustralyaDeniz, misir: misirDeniz, japonya: japonyaDeniz, afrika: afrikaDeniz, sibirya: sibiryaDeniz, kanada: kanadaDeniz, muson: musonDeniz }[aktifHaritaId];
+  return CAM_HARITA_AYAR[aktifHaritaId] ? aktifDeniz : null;
 }
+_binaAdaHazir = true;
+binaResimleri();
 // Bulunulan denizdeki market vergisi: denizin Filo Adası varsa ve sahibi varsa
 profil.kesintiBagla({
   ada: () => filoAda.al(),
@@ -1569,6 +1564,11 @@ const HARITA_AILELERI = { cam: ['sis_kurtlari'], baharat: ['altin_kervan'], kara
 // Gemi kalıpları yükleme ve geçiş perdesinde kurulur, denizde takılma olmaz
 const haritaAileleriIsit = h => HARITA_AILELERI[h]?.forEach(id => aileBul(id).kademeler.forEach(k => gemiIsitTemizle(aileNpcGemisi(ana, id, k.kademe))));
 const santoriniGemileriIsit = () => [1, 2, 3, 4].forEach(k => gemiIsitTemizle(aileNpcGemisi(ana, 'santorini_filo', k)));
+const aktifHaritaGemileriIsit = h => {
+  if (h === 'map3') santoriniGemileriIsit();
+  else if (h === 'map2') kuzeyGemileriIsit();
+  else haritaAileleriIsit(h);
+};
 // Ailelerin saldırı işaretleri (çevrimiçi ve çevrimdışı aynı): davul, boru, kızaran fener
 function aileIsareti(d) {
   const s = d.s, fitil = s.fitil || 0, onceki = d.isaretFitil || 0;
@@ -1975,7 +1975,7 @@ function pvpLiderEtiketleriYenile() {
 }
 
 let egitim = null;
-const filoPanel = filoPanelKur({
+filoPanel = filoPanelKur({
   profil,
   ada: filoAda,
   env,
@@ -1998,7 +1998,7 @@ const filoPanel = filoPanelKur({
   onBasvuruYapildi: () => egitim?.olay('filo_basvuru'),
   gemiDegisti: (m, ilk) => { gemiModeliUygula(m, ilk); ekonomiUiGuncelle(); durumSimdiYolla(); },
   gemiPortreleriAl: () => (typeof gemiKatalogPortreleri !== 'undefined' ? gemiKatalogPortreleri : null),
-  onKacakciAc: () => { if (katalogKirli) gemiKatalogTazele(); },
+  onKacakciAc: () => { if (katalogKirli && !katalogCalisiyor) gemiKatalogTazele(); },
   bildir: ganimetBildir,
   ses
 });
@@ -3354,7 +3354,11 @@ function agDurumGuncelle() {
 // Açılışta 9× glReadPixels yapmaz → 0ms açılış lagı! Sadece Tersane [B] açıldığında kare başına 1 gemi çekilir.
 const gemiKatalogPortreleri = gemiPortre.katalog;
 let katalogKirli = true;
+let katalogCalisiyor = false;
 let portreKirli = true;
+function katalogGerekliMi() {
+  return !!(limanPanel?.acik || filoPanel?.acik || ticaretSistemi?.acik || kralKatiliLonca?.acik || (tersane?.acik && (!tersane.sekmeAl || tersane.sekmeAl() === 'gemiler')));
+}
 function portreTazeleIstek() {
   if (env?.acik) {
     portreKirli = false;
@@ -3365,6 +3369,7 @@ function portreTazeleIstek() {
 }
 function gemiKatalogTazele() {
   katalogKirli = false;
+  katalogCalisiyor = true;
   return gemiPortre.katalogUretKademeli(
     (boya, yelken) => {
       govdeBoyaUygula(boya || gecerliAnaGemiBoyasiAl(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0]));
@@ -3376,13 +3381,27 @@ function gemiKatalogTazele() {
       else gemiArmasiDegistir(ana, dna || { yelkenStil: 'klasik' });
     },
     GEMI_MODELLERI,
-    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); if (filoPanel?.acik) filoPanel.yenile?.(); ticaretSistemi?.portreleriTazele(); },
-    () => { if (tersane?.acik) tersane.ciz(); if (limanPanel?.acik) limanPanel.ciz(); if (filoPanel?.acik) filoPanel.yenile?.(); ticaretSistemi?.portreleriTazele(); }
+    (kat, _i, _n, mId) => {
+      if (tersane?.acik && (!tersane.sekmeAl || tersane.sekmeAl() === 'gemiler')) {
+        if (!tersane.portreGuncelle?.(mId, kat[mId])) tersane.ciz();
+      }
+      if (limanPanel?.acik) limanPanel.ciz();
+      if (filoPanel?.acik) filoPanel.yenile?.();
+      ticaretSistemi?.portreleriTazele();
+    },
+    () => {
+      katalogCalisiyor = false;
+      if (tersane?.acik && (!tersane.sekmeAl || tersane.sekmeAl() === 'gemiler')) tersane.ciz();
+      if (limanPanel?.acik) limanPanel.ciz();
+      if (filoPanel?.acik) filoPanel.yenile?.();
+      ticaretSistemi?.portreleriTazele();
+      if (katalogKirli && katalogGerekliMi()) gemiKatalogTazele();
+    }
   );
 }
 function katalogKirliIsaretle() {
   katalogKirli = true;
-  if (tersane?.acik || limanPanel?.acik) gemiKatalogTazele();
+  if (!katalogCalisiyor && katalogGerekliMi()) gemiKatalogTazele();
 }
 function gemiCanliCiz(tuval, model, kamera) {
   gemiPortre.canliModelCiz(
@@ -3705,7 +3724,7 @@ tersane = tersaneKur({
   ekonomiGuncelle: () => ekonomiUiGuncelle(),
   gemiPortreleri: gemiKatalogPortreleri,
   gemiCanliCiz,
-  onAcildi: () => { if (katalogKirli) gemiKatalogTazele(); },
+  onAcildi: () => { if (katalogKirli && !katalogCalisiyor && (!tersane?.sekmeAl || tersane.sekmeAl() === 'gemiler')) gemiKatalogTazele(); },
   onItemAlindi: id => { if (id === 'demir' || id === 'kar' || id === 'kor' || id === 'firtina' || id === 'havai') egitim?.olay('gulle_alindi'); },
   limandaMi: () => limanYakinMi(oyuncu.x, oyuncu.z)
 });
@@ -3738,20 +3757,20 @@ egitim = egitimKur({
   ses
 });
 gemiModeliUygula(GEMI_MODELLERI.find(x => x.id === profil.veri.gemiModeli) || GEMI_MODELLERI[0], true);
-// Özel sanat eseri yelken görselleri yüklendiğinde 3D gemi ve aktif panelleri 0-takılmayla tazele
-yelkenGorselleriHazir(() => {
+// Yalnız aktif geminin ve sahnede gerçekten gereken yelkenin görseli talep anında yüklenir; her görsel indiğinde yalnız ilgili yelkenler 0-takılmayla tazelenir
+if (env.takili.yelken?.gorselId) yelkenGorselHazirTek(env.takili.yelken.gorselId);
+yelkenYuklendiDinle(id => {
   uzakYelkenOnbellegiTemizle();
   aileYelkenleriniTazele();
-  yelkenFloatUygula(env.takili.yelken);
+  if (env.takili.yelken?.gorselId === id) {
+    yelkenFloatUygula(env.takili.yelken);
+    portreTazeleIstek();
+    if (!katalogCalisiyor) katalogKirliIsaretle();
+  }
   uzakOyuncular.forEach(u => uzakKaptanYelkenGuncelle(u.mesh, u));
-  portreTazeleIstek();
-  katalogKirliIsaretle();
-  env.vitrinYenile();
-  if (tersane?.acik) tersane.ciz();
-  if (aktifHaritaId === 'map2' || profil.haritaGiris('map2', testKuzeyAcik).acik) kuzeyGemileriIsit();
-  haritaAileleriIsit(aktifHaritaId);
-  santoriniGemileriIsit();
+  if (env?.acik) env.vitrinYenile();
 });
+aktifHaritaGemileriIsit(aktifHaritaId);
 
 // Derlenen shader'ın son adımı ilk kullanıldığı karede yapılır ve o kareyi bekletir (ilk hedef çizgisi, ilk hasar görüntüsü): önden bitirilir.
 // sira: oyun sürerken kare başına bir tane; değilse (yükleme ekranı) hepsi birden
@@ -4060,7 +4079,7 @@ const limanPanel = limanPanelKur({
   marketAc: sekme => { env.acKapa(false); skiller.acKapa(false); kaptanKart.kapat(); tersane.acKapa(true, sekme || 'gemiler'); },
   kazanAc: () => { kaptanKart.kazanAc(); },
   kralKatiliAc: () => { env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); kralKatiliLonca.loncaAcKapa(true); },
-  ticaretAc: () => { if (katalogKirli) gemiKatalogTazele(); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); ticaretSistemi?.acKapa?.(true, { limandan: true }); },
+  ticaretAc: () => { if (katalogKirli && !katalogCalisiyor) gemiKatalogTazele(); env.acKapa(false); tersane.acKapa(false); skiller.acKapa(false); ticaretSistemi?.acKapa?.(true, { limandan: true }); },
   sesSat: () => ses.satinAl(),
   gorevAc: (o) => { tersane.acKapa(false); env.acKapa(false); gorevVerici?.ac?.(o); },
   envanterAc: () => { tersane.acKapa(false); skiller.acKapa(false); env.acKapa(true); },
@@ -4195,7 +4214,7 @@ function kenardanGit(id) {
     if (oyuncu.hp > 0) haritaGecis(id, { dx: k.dx, dz: k.dz, ox: oyuncu.x / HARITA_YARI, oz: oyuncu.z / HARITA_YARI });
     denizHaritaModuUygula(aktifHaritaId); // yeni haritanın adaları hemen istensin, hazır mı sorusu onları beklesin
   }, () => {
-    return dunya.adalarHazirMi() && !bekleyenAdaSayisi() && !(cevrimici && !ag.bagli);
+    return dunya.adalarHazirMi() && !bekleyenAdaSayisi() && !_denizYukleniyor && !(cevrimici && !ag.bagli);
   }, () => {
     if (aktifHaritaId === id && oyuncu.hp > 0 && !hedef) kenarIceriRota(k);
   });
@@ -4230,7 +4249,8 @@ function haritaGecis(hedefHaritaId, kenar = null) {
   profil.haritaAyarla(aktifHaritaId);
   const hCfg = haritaBul(aktifHaritaId);
   dunya.haritaDegistir(aktifHaritaId);
-  haritaAileleriIsit(aktifHaritaId);
+  istemciHaritaMaskeTahliye(aktifHaritaId);
+  aktifHaritaGemileriIsit(aktifHaritaId);
   fx.biyoModuAyarla(aktifHaritaId === 'ruh'); patlamaSu?.sil();
   if (aktifHaritaId === 'ruh') ruhSinemaOynat();
   miniharita.haritaYenile(aktifHaritaId);
@@ -7899,17 +7919,19 @@ function adim(dt, limanSakin = false) {
   if (!_tamEkranUyku) santoriniAtmosfer.guncelle(dt, T, oyuncu.x, oyuncu.z, map3Mi);
   ses.ruhAmbiyansGuncelle?.(ruhMu, dt, ruhGerilimOran);
   if (ruhMu) {
-    ruhAtmosfer.guncelle(T, oyuncu.x, oyuncu.z);
-    ruhAdaRuhu.guncelle(T, oyuncu.x, oyuncu.z);
+    ruhAtmosfer?.guncelle(T, oyuncu.x, oyuncu.z);
+    ruhAdaRuhu?.guncelle(T, oyuncu.x, oyuncu.z);
     ruhOyuncuKontur.guncelle(dt, T, ana.grup, oyuncu.hp > 0);
-    ruhDeniz.gemiYansimaYaz(0, oyuncu.x, oyuncu.z, oyuncu.gemiOlcek || 1, oyuncu.hp > 0);
-    let rSlot = 1;
-    for (let i = 0; i < dusmanlar.length && rSlot < 6; i++) {
-      const dn = dusmanlar[i];
-      if (!dn.mesh.visible) continue;
-      ruhDeniz.gemiYansimaYaz(rSlot++, dn.s.x, dn.s.z, dn.s.gemiOlcek || 1.3, true);
+    if (ruhDeniz) {
+      ruhDeniz.gemiYansimaYaz(0, oyuncu.x, oyuncu.z, oyuncu.gemiOlcek || 1, oyuncu.hp > 0);
+      let rSlot = 1;
+      for (let i = 0; i < dusmanlar.length && rSlot < 6; i++) {
+        const dn = dusmanlar[i];
+        if (!dn.mesh.visible) continue;
+        ruhDeniz.gemiYansimaYaz(rSlot++, dn.s.x, dn.s.z, dn.s.gemiOlcek || 1.3, true);
+      }
+      while (rSlot < 6) ruhDeniz.gemiYansimaYaz(rSlot++, 0, 0, 1, false);
     }
-    while (rSlot < 6) ruhDeniz.gemiYansimaYaz(rSlot++, 0, 0, 1, false);
   } else if (ruhOyuncuKontur.grup.visible) {
     ruhOyuncuKontur.grup.visible = false;
   }

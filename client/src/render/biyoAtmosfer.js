@@ -514,6 +514,12 @@ export function biyoAtmosferKur(S, { kutsalAgacMerkez = { x: 0, z: -260 } } = {}
       sporMat.uniforms.uZaman.value = t;
       sporMat.uniforms.uOyuncu.value.set(ox, oz);
       sutunMat.uniforms.uZaman.value = t;
+    },
+    sil() {
+      S.remove(jellyMesh, sporPoints, sutunPoints);
+      jellyMesh.geometry.dispose(); jellyMat.dispose();
+      sporGeo.dispose(); sporMat.dispose();
+      sutunGeo.dispose(); sutunMat.dispose();
     }
   };
 }

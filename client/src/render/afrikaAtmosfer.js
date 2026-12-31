@@ -253,6 +253,7 @@ export function afrikaAtmosferKur(S) {
       dumanMesh.visible = menzildeMi(bacaNoktalar, x, z, sisBit);
       kusGolgeMesh.visible = kusGovdeMesh.visible = menzildeMi(kusAdalar, x, z, sisBit);
     },
-    gorunurAyarla(v) { grup.visible = v; }
+    gorunurAyarla(v) { grup.visible = v; },
+    sil() { S.remove(grup); grup.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) { for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !u.value.userData?.paylasimli) u.value.dispose(); m.dispose(); } }); }
   };
 }

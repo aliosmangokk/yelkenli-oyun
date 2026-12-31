@@ -15,7 +15,14 @@ export const TARZ = {
   kara: { dip: '#05070d', orta: '#1d2937', isik: '#3f8f86' },
   kan: { dip: '#0c0509', orta: '#571219', isik: '#dc4630' }
 };
-const ARMA = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: '/gemi-kalip/babaolum_arma.png' });
+let ARMA = null;
+function armaAl() {
+  if (!ARMA && typeof Image !== 'undefined') {
+    ARMA = new Image();
+    ARMA.src = '/gemi-kalip/babaolum_arma.png';
+  }
+  return ARMA;
+}
 
 function zarCiz(c, t, tohum, armali) {
   const g = c.getContext('2d'), W = c.width, H = c.height, rn = rastgele(tohum);
@@ -43,10 +50,11 @@ function zarCiz(c, t, tohum, armali) {
     g.strokeStyle = 'rgba(8,0,2,.42)';
     for (let k = 2; k < 10; k++) { const q = k / 10, x = bx + (ux - bx) * q, y = by + (uy - by) * q; for (const y_ of [-1, 1]) { g.lineWidth = 5 * (1 - q * .6); g.beginPath(); g.moveTo(x, y); const dx = y_ * W * (.018 + rn() * .03); g.quadraticCurveTo(x + dx * .7, y + H * .01, x + dx, y + H * (.03 + rn() * .09)); g.stroke(); } }
   }
-  if (armali && ARMA?.complete && ARMA.naturalWidth) {
+  const armaImg = armali ? armaAl() : null;
+  if (armaImg?.complete && armaImg.naturalWidth) {
     const b = W * .46, cx = W / 2, cy = Y(-.22);
     const q = g.createRadialGradient(cx, cy, b * .1, cx, cy, b * .62); q.addColorStop(0, 'rgba(0,0,0,.62)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(cx - b, cy - b, b * 2, b * 2);
-    g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.drawImage(ARMA, cx - b / 2, cy - b * .5, b, b); g.restore();
+    g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.drawImage(armaImg, cx - b / 2, cy - b * .5, b, b); g.restore();
   }
   // etek boyunca pirinç şerit: gövdenin bordür diliyle aynı
   g.strokeStyle = '#b08a46'; g.lineWidth = H * .012; g.beginPath(); for (let i = 0; i <= 160; i++) { const u = i / 80 - 1; g[i ? 'lineTo' : 'moveTo'](X(u), Y(kanatAlt(Math.abs(u)) + .045)); } g.stroke();
@@ -58,11 +66,12 @@ function zarCiz(c, t, tohum, armali) {
 }
 const CIZ = { ana: [1664, 984, 91, true], zar: [1280, 768, 23, false] };
 // gemi portresi arma resmi inmeden çekilmesin
-export const yelkenArmaHazir = () => !ARMA || (ARMA.complete && ARMA.naturalWidth) ? Promise.resolve() : ARMA.decode().catch(() => {});
+export const yelkenArmaHazir = () => { const a = armaAl(); return !a || (a.complete && a.naturalWidth) ? Promise.resolve() : a.decode().catch(() => {}); };
 // çizilmiş tuval; arma resmi sonradan inerse yeniden çizilip bitince() çağrılır
 export function yelkenResmi(tur, tarz, bitince) {
   const [W, H, tohum, armali] = CIZ[tur], [c] = tuval(W, H), ciz = () => zarCiz(c, TARZ[tarz], tohum, armali);
   ciz();
-  if (armali && ARMA && !(ARMA.complete && ARMA.naturalWidth)) ARMA.addEventListener('load', () => { ciz(); bitince?.(); }, { once: true });
+  const a = armali ? armaAl() : null;
+  if (a && !(a.complete && a.naturalWidth)) a.addEventListener('load', () => { ciz(); bitince?.(); }, { once: true });
   return c;
 }

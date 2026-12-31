@@ -1,4 +1,4 @@
-// Canlı 50-Gemi Savaş Stresi & Denetim Paneli (V4.5.2)
+// Canlı 50-Gemi Savaş Stresi & Denetim Paneli (V4.5.4)
 // Yalnız ?stres veya ?denetim URL parametresiyle tembel yüklenir; normal oyunda 0 KB / 0 ms maliyeti vardır.
 
 export function stresDenetimKur(ctx) {
@@ -35,7 +35,7 @@ export function stresDenetimKur(ctx) {
   ].join('');
   panel.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid rgba(198,154,80,.35);padding-bottom:5px">
-      <strong style="color:#ffd878;font-size:12.5px">⚓ Stres &amp; V4.5.2 Denetim</strong>
+      <strong style="color:#ffd878;font-size:12.5px">⚓ Stres &amp; V4.5.4 Denetim</strong>
       <span id="sd-profil" style="padding:2px 6px;border-radius:4px;background:#1d3a2f;color:#8ef0ff;font-weight:700"></span>
     </div>
     <div id="sd-metrik" style="display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-bottom:8px;font-size:11.5px"></div>

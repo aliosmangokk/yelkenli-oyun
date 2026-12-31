@@ -92,25 +92,28 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
     }
   }
 
-  // Oyun açıldıktan kısa süre sonra boşta (idle) doku, yelken ve gövde/arma önbelleğini kareye bölerek hazırla (0 takılma!)
+  // Boğulmuş Filo yalnız açık denizde yalnızlık sayacı ilerlediğinde (180+ sn; baskın eşiği 600 sn) boşta ön-ısıtılır
   const idleCalistir = fn => (typeof requestIdleCallback === 'function'
     ? requestIdleCallback(() => fn(), { timeout: 2500 })
     : setTimeout(fn, 180));
 
-  setTimeout(() => {
+  let isitBasladi = false;
+  function onIsitBaslat() {
+    if (isitBasladi || hazirModul) return;
+    isitBasladi = true;
     Promise.all([import('./render/bogulmusBaskin.js'), import('./render/bogulmusFilo.js')])
       .then(([bMod, fMod]) => {
         hazirModul = { bMod, fMod };
         let adim = 0;
         const dilim = () => {
-          if (adim > 3) return;
+          if (adim > 3 || o) return;
           try { fMod.bogulmusOnIsitAdim(adim++); } catch {}
           if (adim <= 3) idleCalistir(dilim);
         };
         idleCalistir(dilim);
       })
       .catch(() => {});
-  }, 3500);
+  }
 
   function muzikKapat(m) {
     if (!m) return;
@@ -344,6 +347,7 @@ export function bogulmusOyunKur({ S, C, fx, gunes, hemi, oyuncuKok, oyuncu, ses,
         }
       }
 
+      if (!isitBasladi && !o && (oyuncu.yalnizSn || 0) >= 180) onIsitBaslat();
       if (!o) return;
       const b = o, a = b.muzik.audio, ofset = BOGULMUS_BASKIN.muzikOfset;
       b.T += dt;

@@ -27,6 +27,18 @@ function atolyeOtomasyonPlugin() {
 
   return {
     name: 'yelkenli-atolye-otomasyon',
+    // Üretim derlemesinde (dist/) oyunda hiç kullanılmayan ~304 MB ham PSD/JPG kaynak klasörlerini temizler (client/public diskteki asıllarına dokunmaz!)
+    closeBundle() {
+      const distKok = resolve(kok, 'dist');
+      const silYollar = [resolve(distKok, 'unutulmuslar/flow4k_kaynak')];
+      const atolyeDir = resolve(distKok, 'atolye_haritalar');
+      if (fs.existsSync(atolyeDir)) {
+        for (const alt of fs.readdirSync(atolyeDir)) silYollar.push(resolve(atolyeDir, alt, 'kaynak'));
+      }
+      for (const y of silYollar) {
+        try { if (fs.existsSync(y)) fs.rmSync(y, { recursive: true, force: true }); } catch {}
+      }
+    },
     configureServer(server) {
       server.middlewares.use('/api/atolye/ana-elit', async (req, res, next) => {
         if (req.method !== 'POST') return next();
