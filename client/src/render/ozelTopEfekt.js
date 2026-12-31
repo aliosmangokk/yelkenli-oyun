@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GUNES, KAMERA_YON, KAMERA_SAG, KAMERA_YUKARI } from './sahne.js';
 
 const R = Math.random, TAU = Math.PI * 2;
-const HACIM = 192, PARCA = 6400, GULLE = 256; // 16 kaptan birden ateş edince de hiçbir patlama yarıda silinmez
+const HACIM = 192, PARCA = 14400, GULLE = 256; // 16 kaptan birden ateş edince de hiçbir patlama yarıda silinmez
 export const OZEL_TIP = { kiyamet: 0, abis: 1, gazap: 2, sarapnel: 3 };
 
 // Ateşin sıcaktan soğuğa üç rengi ve dumanın koyu/aydınlık rengi (0..1, 1 üstü ışır)
@@ -590,35 +590,49 @@ export function ozelTopEfektKur(S, { isik = null, sarsit = null, adim = 38 } = {
       if (R() < dt * 11) parca(5, x - c * 7 * olcek * boyC + (R() - .5) * 1.6, .42, z - s * 7 * olcek * boyC + (R() - .5) * 1.6, { L: 3.6 + har * 1.6, s: (8 + har * 4) * olcek, s2: (12 + har * 8) * olcek, rot: Math.atan2(s, c), c: [.62, .045, .03], c2: [.16, .0, .012], o: .11 + har * .13, oran: .45 });
       if (R() < dt * (4 + har * 26)) { const k = (R() - .5) * 11 * olcek, y = R() < .5 ? -1 : 1; parca(0, x + c * k + s * y * 2, 2.2 + R(), z + s * k - c * y * 2, { vx: -c * 2 + (R() - .5) * 2, vy: 3 + R() * 4, vz: -s * 2 + (R() - .5) * 2, L: 1.1 + R() * .8, s: .16, s2: .05, dr: .8, g: .3, rot: .05, c: RENK[2].b, c2: RENK[2].c, o: 1.2 }); }
     },
-    // Hedefin üstünde havada patlar; çelik parçalar komşulara sırayla saplanır, kalanı suyu döver. hedefler: [{x,y,z}]
+    // Hedefin üstünden komşu gemilere sırayla sıçrayan parça: uçuşu gözle izlenir, yolunda kor ve duman asılı kalır, çarptığı gemi yanar.
+    // h: { x, y, z, yon baş yönü, boy gövde boyu, vx/vz hızı }
     sarapnelHedef(x, y, z, h, i = 0) {
-      const Y = y + 4.5;
-      const t = .10 + i * .13, T = .15, dx = h.x - x, dy = h.y + 1 - Y, dz = h.z - z, L0 = Math.hypot(dx, dz) || 1, ux = dx / L0, uz = dz / L0;
-      // Gemiye biçen çelik demeti: kalın, akkor çizgiler
+      const Y = y + 4.5, vx0 = h.vx || 0, vz0 = h.vz || 0, bas = .05 + i * .11;
+      const L0 = Math.hypot(h.x - x, h.z - z) || 1, T = .17 + L0 * .0019, an = bas + T;
+      const hx = h.x + vx0 * an, hz = h.z + vz0 * an, dx = hx - x, dy = h.y + 1.5 - Y, dz = hz - z, ux = dx / L0, uz = dz / L0;
+      const tepe = 2 + L0 * .085, g = 8 * tepe / (T * T), q = 8; // hafif kavis
+      // Çelik demeti: önde üç kalın parça, çevresinde ince çizgiler
       for (let j = 0; j < 12; j++) {
-        const sx = (R() - .5) * 9, sz = (R() - .5) * 8;
-        parca(0, x + KAMERA_YON.x * 8, Y + KAMERA_YON.y * 8, z + KAMERA_YON.z * 8, { gec: t - T * .6 + j * .014, vx: (dx + sx) / T, vy: (dy + R() * 2) / T, vz: (dz + sz) / T, L: T, s: .42 + R() * .2, rot: .06, c: [1.5, 1.2, .68], c2: [1.3, .62, .18], o: 1.5 });
+        const on = j < 3, sx = (R() - .5) * (on ? 3 : 10), sz = (R() - .5) * (on ? 3 : 9), T2 = T * (on ? 1 : .94 + R() * .12);
+        const V = { gec: bas + (on ? j * .02 : R() * .09), vx: (dx + sx) / T2, vy: dy / T2 + .5 * g * T2, vz: (dz + sz) / T2, g, L: T2 };
+        parca(0, x + KAMERA_YON.x * q, Y + KAMERA_YON.y * q, z + KAMERA_YON.z * q, { ...V, s: on ? 1.05 : .5 + R() * .25, rot: .075, c: [1.6, 1.3, .74], c2: [1.6, .95, .36], o: on ? 2 : 1.5 });
+        if (on) parca(2, x + KAMERA_YON.x * q, Y + KAMERA_YON.y * q, z + KAMERA_YON.z * q, { ...V, L: T2 * 1.5, s: 9, s2: 9, c: RENK[3].b, o: .9 });
+      }
+      // Yolun izi: parça geçtikçe doğar, yarım saniye kor, bir saniye duman kalır
+      const n = Math.max(5, Math.round(L0 / 2.3));
+      for (let j = 1; j < n; j++) {
+        const k = (j + (R() - .5) * .95) / n, m = .6 + R() * .8, t = k * T, X = x + dx * k, Z = z + dz * k, yy = Y + dy * k + 4 * tepe * k * (1 - k), s = (R() - .5) * 2.6;
+        parca(2, X - uz * s, yy, Z + ux * s, { gec: bas + t, L: .55 + R() * .7, s: 7.5 * m, s2: 3.4 * m, c: RENK[3].b, c2: RENK[3].c, o: 1.15 });
+        if (j % 2) parca(0, X, yy, Z, { gec: bas + t, vx: ux * 9 + (R() - .5) * 7, vy: (R() - .4) * 6, vz: uz * 9 + (R() - .5) * 7, L: .8 + R() * .5, s: .42, s2: .12, dr: 1.8, g: 5, rot: .09, c: RENK[3].a, c2: RENK[3].c, o: 1.3 });
+        parca(1, X - uz * s, yy + R() - .5, Z + ux * s, { gec: bas + t, vx: .9 + R(), vy: .6 + R() * 1.4, L: 1 + R() * .8, s: 1.9 * m, s2: 5.2 * m, dr: .8, vr: R() - .5, c: [.46, .36, .26], c2: [.44, .41, .38], o: .7 });
       }
       // Üç peş peşe patlama: ilki büyük, ötekiler güvertenin iki yanında
       for (let j = 0; j < 3; j++) {
-        const v = t + T * .4 + j * .085, b = j ? 4.6 + R() : 8, X = h.x + (j ? (R() - .5) * 8 : -ux * 1.5), Z = h.z + (j ? (j === 1 ? -5.5 : 5) : -uz * 1.5), yy = h.y + 2 + R();
-        yildiz(X, yy, Z, j ? 13 : 24, .13, 3, 1.35, v); parla(X, yy + 2, Z, j ? 18 : 38, .26, 3, .5, v);
-        hacim(0, 3, X, yy, Z, b, b, b * .92, j ? 1.4 : 2.0, { gec: v, vx: ux * 2.5 + 1, vy: 3.2, vz: uz * 2.5, cek: j === 2 ? 5 : 14 });
-        kivilcim(X, yy, Z, j ? 14 : 34, j ? 22 : 34, 3, { gec: v, L: .85, s: .24, uz: .085 });
+        const v = an + j * .085, b = j ? 5.6 + R() : 9.8, X = hx + (j ? (R() - .5) * 8 : -ux * 1.5), Z = hz + (j ? (j === 1 ? -5.5 : 5) : -uz * 1.5), yy = h.y + 2 + R();
+        yildiz(X, yy, Z, j ? 16 : 32, .16, 3, 1.4, v); parla(X, yy + 2, Z, j ? 22 : 50, .34, 3, .6, v);
+        hacim(0, 3, X, yy, Z, b, b, b * .95, j ? 1.6 : 2.3, { gec: v, vx: ux * 2.5 + vx0, vy: 3.6, vz: uz * 2.5 + vz0, cek: j === 2 ? 5 : 14 });
+        kivilcim(X, yy, Z, j ? 18 : 46, j ? 26 : 40, 3, { gec: v, L: .95, s: .28, uz: .085 });
       }
       // Kopan tahtalar darbe yönünde savrulur, deliklerden bir süre duman tüter
-      for (let j = 0; j < 16; j++) { const v = 7 + R() * 13; parca(6, h.x, h.y + 2, h.z, { gec: t + T * .5, vx: ux * v + (R() - .5) * 14, vy: 7 + R() * 9, vz: uz * v + (R() - .5) * 14, L: 1.4, s: .8 + R() * 1.2, dr: .35, g: 17, vr: (R() - .5) * 26, c: j % 3 ? [.24, .15, .09] : [.42, .28, .16] }); }
-      for (let j = 0; j < 8; j++) parca(1, h.x + (R() - .5) * 5, h.y + 2, h.z + (R() - .5) * 9, { gec: t + .35 + j * .13, vx: 1.8, vy: 5 + R() * 2, L: 1.9, s: 1.8, s2: 6.5, dr: .6, vr: (R() - .5) * .5, c: [.12, .11, .105], c2: [.27, .26, .255], o: .55 });
+      for (let j = 0; j < 18; j++) { const v = 8 + R() * 14; parca(6, hx, h.y + 2, hz, { gec: an, vx: ux * v + (R() - .5) * 14, vy: 8 + R() * 10, vz: uz * v + (R() - .5) * 14, L: 1.5, s: .9 + R() * 1.4, dr: .35, g: 17, vr: (R() - .5) * 26, c: j % 3 ? [.24, .15, .09] : [.42, .28, .16] }); }
+      for (let j = 0; j < 9; j++) parca(1, hx + (R() - .5) * 5, h.y + 2, hz + (R() - .5) * 9, { gec: an + .3 + j * .15, vx: 1.8 + vx0, vy: 5 + R() * 2, vz: vz0, L: 2.1, s: 1.9, s2: 7, dr: .6, vr: (R() - .5) * .5, c: [.12, .11, .105], c2: [.27, .26, .255], o: .58 });
       // Iska geçenler geminin iki yanında suyu döver, basınç denizi iter
-      for (let j = 0; j < 7; j++) { const a = R() * TAU; suVurus(h.x + Math.cos(a) * (6 + R() * 5), h.z + Math.sin(a) * (9 + R() * 5), .8 + R() * .7, t + T * .4 + R() * .16); }
-      parca(4, h.x, .36, h.z, { gec: t + T * .4, L: 1.2, s: 4, s2: 27, c: [.62, .80, .84], o: .6 });
-      // Kim vuruldu belli olsun: geminin altında bir saniye yanan, kırık kenarlı kor (h.yon baş yönü, h.boy gövde boyu, h.vx/vz hızı)
+      for (let j = 0; j < 7; j++) { const a = R() * TAU; suVurus(hx + Math.cos(a) * (6 + R() * 5), hz + Math.sin(a) * (9 + R() * 5), .9 + R() * .8, an + R() * .16); }
+      parca(4, hx, .36, hz, { gec: an, L: 1.3, s: 4, s2: 30, c: [.62, .80, .84], o: .65 });
+      // Kim vuruldu belli olsun: geminin altında bir buçuk saniye yanan, kırık kenarlı kor
       const boy = h.boy || 24;
-      parca(8, h.x, .5, h.z, { gec: t + T * .4, vx: h.vx || 0, vz: h.vz || 0, L: 1.0, s: boy * .55, s2: boy * 1.06, rot: -(h.yon || 0), c: [1.5, .60, .12], c2: [1.05, .15, .02], o: 1.1, oran: .58 });
-      parca(5, h.x, .4, h.z, { gec: t + T * .4, L: .6, s: 34, rot: 0, c: RENK[3].b, c2: RENK[3].c, o: .4, oran: .8 });
+      parca(8, hx, .5, hz, { gec: an, vx: vx0, vz: vz0, L: 1.55, s: boy * .55, s2: boy * 1.12, rot: -(h.yon || 0), c: [1.7, .72, .16], c2: [1.15, .18, .02], o: 1.3, oran: .58 });
+      parca(5, hx, .4, hz, { gec: an, L: .8, s: 42, rot: 0, c: RENK[3].b, c2: RENK[3].c, o: .5, oran: .8 });
     },
     sarapnel(x, y, z, hedefler = []) {
       const Y = y + 4.5;
+      flas(x, Y, z, 40, 3, { L: .15 }); parla(x, Y, z, 74, .34, 3, .6); hacim(0, 3, x, Y + 1.5, z, 12.5, 12.5, 11, 2.1, { vy: 3, vx: 1.3, cek: 15 });
       yildiz(x, Y, z, 34, .13, 3, 1.5); parla(x, Y, z, 52, .26, 3, .7);
       hacim(0, 3, x, Y, z, 9.5, 9.5, 8.5, 1.9, { vy: 2.2, vx: 1.3, cek: 13 });
       for (let i = 0; i < 4; i++) { const a = R() * TAU, d = 6 + R() * 4; hacim(0, 3, x + Math.cos(a) * d, Y - 1 + R() * 2, z + Math.sin(a) * d, 4, 4, 3.6, 1.4, { gec: .04 + i * .045, vx: Math.cos(a) * 3, vz: Math.sin(a) * 3, cek: 13 }); yildiz(x + Math.cos(a) * d, Y, z + Math.sin(a) * d, 9, .09, 3, 1.1, .04 + i * .045); }

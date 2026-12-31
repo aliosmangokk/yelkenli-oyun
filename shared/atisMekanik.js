@@ -99,7 +99,7 @@ export const OZEL_TOP_DEMIRCI_MALIYET = {
 };
 
 // Şarapnel parçasının sıçradığı yarıçap (m, gemi merkezinden gemi merkezine). Sunucu ve istemci buradan okur.
-export const SARAPNEL_YARICAP = 60;
+export const SARAPNEL_YARICAP = 100;
 
 export const OZEL_TOPLAR = [
   {

@@ -27,7 +27,7 @@ const ACIKLAMA = {
   kiyamet: 'Dört salvo sırayla atılır. İlk üçü olağan; dördüncüde namlular iki kat alev açar ve isabette Kıyamet Patlaması olur.',
   abis: 'Üçüncü salvodan 0,45 saniye sonra aynı bordadan hayalet yankı salvosu çıkar.',
   gazap: 'Har Barı salvo salvo dolar. İsabet büyür, geminin ardındaki kızıl iz koyulaşır.',
-  sarapnel: 'Gülle hedefin üstünde havada patlar, çelik parçalar 60 metre içindeki en yakın gemilere saplanır.'
+  sarapnel: 'Gülle hedefin üstünde havada patlar, çelik parçalar 100 metre içindeki en yakın gemilere saplanır.'
 };
 const HIZ = 5; let yol = 0;
 let tip = P.get('top') || 'kiyamet', gor = P.get('gorunum') || 'yeni', gul = P.get('gulle') || 'demir', kis = P.has('kiskac'), sv = +P.get('sv') || 5, sayac = 0, T = 0, bekle = .6;
@@ -42,6 +42,7 @@ for (const yeni of [false, true]) {
   const z = yeni ? ARA : -ARA;
   sahneler.push({ yeni, z, atan: gemiKoy(-33, z + 6, Math.PI / 2 + .12, 2), hedef: gemiKoy(20, z - 3, Math.PI / 2 - .25, 2), yan: [gemiKoy(38, z - 15, 1.2, 0), gemiKoy(33, z + 17, 1.9, 0)], ek: yeni ? [gemiKoy(66, z - 31, 1.5, 0), gemiKoy(82, z + 27, 1.7, 0)] : [], har: 0, bek: [] });
 }
+const KOMSU = [[24, -20], [10, 52], [72, -48], [95, 75]]; // Şarapnel'de komşuların hedefe uzaklığı: 31, 53, 87, 121 m
 const genis = () => tip === 'sarapnel' && gor === 'yeni';
 // Sunucudaki kural: merkezden merkeze yarıçap içindekiler, en yakından, seviyenin hedef sayısı kadar
 const sicrayan = s => !genis() ? s.yan : [...s.yan, ...s.ek].map(g => [Math.hypot(g.s.x - s.hedef.s.x, g.s.z - s.hedef.s.z), g]).filter(q => q[0] <= SAR[0].yaricapM).sort((a, b) => a[0] - b[0]).slice(0, SAR[sv - 1].hedefSayi).map(q => q[1]);
@@ -67,7 +68,7 @@ function sifirla() {
   el('alan').style.display = el('seviye').style.display = tip === 'sarapnel' ? '' : 'none'; yerlesim();
   for (const s of sahneler) for (const g of [s.atan, s.hedef, ...s.yan]) g.mesh.visible = acik(s);
   for (const s of sahneler) for (const g of s.ek) g.mesh.visible = genis();
-  for (const s of sahneler) if (s.yeni) { const g = s.yan[1]; g.s.x = genis() ? 34 : g.x0; g.z0 = s.z + (genis() ? 32 : 17); } // komşular 22, 38, 54 ve 69 m'de
+  for (const s of sahneler) if (s.yeni) { [...s.yan, ...s.ek].forEach((g, i) => { const u = KOMSU[i]; g.s.x = genis() ? 20 + u[0] : g.x0; g.z0 = s.z + (genis() ? u[1] - 3 : i ? 17 : -15); }); } // sonuncusu 121 m'de, menzil dışı
 }
 
 const v = new THREE.Vector3(), nm = new THREE.Vector3(), N = 7;
@@ -97,7 +98,7 @@ function vur(B) {
   if (!s) return;
   const h = s.hedef.s, mx = h.x, mz = h.z;
   if (s.yeni) {
-    if (tip === 'sarapnel') { ofx.isabet(3, x, y, z, .62); if (B._bas) ofx.sarapnel(mx, y, mz, sicrayan(s).map(g => ({ x: g.s.x, y: 1.5, z: g.s.z, yon: g.s.h, boy: 24 * g.s.gemiOlcek, vz: -HIZ }))); if (B._bas) sicrayan(s).forEach((g, i) => s.bek.push({ k: .16 + i * .13, f: () => { fx.parla(g.mesh); hasar(g); } })); return; }
+    if (tip === 'sarapnel') { ofx.isabet(3, x, y, z, .62); if (B._bas) ofx.sarapnel(mx, y, mz, sicrayan(s).map(g => ({ x: g.s.x, y: 1.5, z: g.s.z, yon: g.s.h, boy: 24 * g.s.gemiOlcek, vz: -HIZ }))); if (B._bas) sicrayan(s).forEach((g, i) => s.bek.push({ k: .22 + i * .11 + Math.hypot(g.s.x - mx, g.s.z - mz) * .0019, f: () => { fx.parla(g.mesh); hasar(g); } })); return; }
     if (B._yanki) { if (B._bas) ofx.yanki(mx, y, mz); return; }
     ofx.isabet(ti, x, y, z, .72);
     if (B._bas && !B._yuklu && tip !== 'gazap') ofx.salvoIsabet(ti, mx, y, mz);
@@ -142,7 +143,7 @@ function adim(g, cizilsin = true) {
   for (const B of inen) { vur(B); B._s = null; }
   const f = gor === 'iki' ? { z: 0, g: 176 } : { z: gor === 'yeni' ? ARA : -ARA, g: genis() ? 215 : 128 };
   f.z -= yol;
-  o.kameraTakip(2, f.z, +P.get('gorus') || f.g, g);
+  o.kameraTakip(genis() ? 40 : 2, f.z + (genis() ? 10 : 0), +P.get('gorus') || f.g, g);
   fx.guncelle(dt, T, null); ofx.guncelle(dt); { const g = genis() && kis ? sicrayan(sahneler[1]) : []; kiskaclar.forEach((k, i) => k.guncelle(dt, !!g[i], g[i]?.s)); } deniz.guncelle(T, o.C, 2, f.z, 400, 600);
   if (!cizilsin) return;
   o.ciz();
