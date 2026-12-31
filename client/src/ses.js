@@ -9,6 +9,9 @@ const gorevTamamUrl = new URL('./assets/ses/gorev_tamam.ogg', import.meta.url).h
 const demirciYukseltUrl = new URL('./assets/ses/demirci_yukselt.ogg', import.meta.url).href;
 const sarapnelUcusUrl = new URL('./assets/ses/sarapnel_ucus.wav', import.meta.url).href;
 const sarapnelSaplanmaUrl = new URL('./assets/ses/sarapnel_saplanma.wav', import.meta.url).href;
+// Havai Fişek Güllesi: üç küçük vuruş, renkli büyük patlama, gemiyi batıran patlama
+const havaiUrl = [new URL('./assets/ses/havai_vurus_1.ogg', import.meta.url), new URL('./assets/ses/havai_vurus_2.ogg', import.meta.url), new URL('./assets/ses/havai_vurus_3.ogg', import.meta.url),
+  new URL('./assets/ses/havai_patlama.ogg', import.meta.url), new URL('./assets/ses/havai_batis.ogg', import.meta.url)].map(u => u.href);
 
 export function sesKur() {
   let ctx = null, ana = null, efektGain = null, ortamGain = null, yanki = null, acik = true, gurultu = null, koyuGurultu = null, sokDalga = null, doygun = null, sertDoygun = null;
@@ -22,6 +25,9 @@ export function sesKur() {
   let sarapnelHam = null, sarapnelBuf = null; // [uçuş, saplanma]
   const sarapnelCoz = () => Promise.all(sarapnelHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { sarapnelBuf = d; }).catch(() => {});
   Promise.all([sarapnelUcusUrl, sarapnelSaplanmaUrl].map(u => hazirlikIzle('ses', fetch(u)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()))).then(b => { sarapnelHam = b; if (ctx && !sarapnelBuf) sarapnelCoz(); }).catch(() => {});
+  let havaiHam = null, havaiBuf = null;
+  const havaiCoz = () => Promise.all(havaiHam.map(b => ctx.decodeAudioData(b.slice(0)))).then(d => { havaiBuf = d; }).catch(() => {});
+  Promise.all(havaiUrl.map(u => hazirlikIzle('ses', fetch(u)).then(r => r.ok ? r.arrayBuffer() : Promise.reject()))).then(b => { havaiHam = b; if (ctx && !havaiBuf) havaiCoz(); }).catch(() => {});
   let anaSeviye = 0.92, efektSeviye = 1.0, ortamSeviye = 0;
   try {
     const kayit = JSON.parse(localStorage.getItem('yelkenli_ses_v1') || 'null');
@@ -123,6 +129,7 @@ export function sesKur() {
     if (satinalHam && !satinalBuf) ctx.decodeAudioData(satinalHam.slice(0)).then(d => { satinalBuf = d; }).catch(() => {});
     if (demirciHam && !demirciBuf) ctx.decodeAudioData(demirciHam.slice(0)).then(d => { demirciBuf = d; }).catch(() => {});
     if (sarapnelHam && !sarapnelBuf) sarapnelCoz();
+    if (havaiHam && !havaiBuf) havaiCoz();
     if (gorevHam && !gorevBuf) ctx.decodeAudioData(gorevHam.slice(0)).then(d => { gorevBuf = d; }).catch(() => {});
     durumSenkron();
     // Arka plan deniz uğultusu kullanıcı talebiyle devre dışı bırakıldı.
@@ -302,6 +309,15 @@ export function sesKur() {
       gurultu_(z, t, { buf: koyuGurultu, fr: 780, frBitis: 95, q: .6, tepe: 1.15, a: .003, sure: .78, hiz: .58 });
       gurultu_(z, t + .01, { tip: 'bandpass', fr: r(420, 620), frBitis: 210, q: 2.2, tepe: .65, a: .002, sure: .28 }); // kırılan kalın kalas
       citirti(z, t + .02, 6, .40, { fr: 1550, q: 2.0, tepe: .42 });
+    },
+    // Havai Fişek Güllesi. tur 1: küçük vuruş · 2: renkli büyük patlama · 3: gemiyi batıran patlama
+    // Kayıtların içindeki dört patlama, görüntüdeki sarı, yeşil, mavi ve kızıl patlamayla aynı andadır (render/yeniGulleEfekt.js havaiFinal); hız bu yüzden az oynar
+    havai(tur, s = 1, oncelik = false) {
+      if (!havaiBuf) { this.isabet(s, oncelik); return; }
+      if (s < .04 || !hazir('havai' + tur, tur > 1 ? .25 : .045) || !sesYuvaAl([0, .4, 1.3, 1.9][tur], s, oncelik)) return;
+      const k = ctx.createBufferSource(), g = ctx.createGain();
+      k.buffer = havaiBuf[tur > 1 ? tur + 1 : Math.random() * 3 | 0]; k.playbackRate.value = tur > 1 ? r(.98, 1.03) : r(.92, 1.08);
+      g.gain.value = [0, .62, 1.05, 1.3][tur]; k.connect(g); g.connect(zincir(s, { yankiPay: tur > 1 ? .22 : .14 })); k.start();
     },
     // Kritik: keskin zırh-yaran çelik/altın vuruş çınlaması + dev basınç şoku + cephanelik gök gürültüsü + yağan enkaz!
     kritik() {

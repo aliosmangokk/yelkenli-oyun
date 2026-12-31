@@ -4157,6 +4157,13 @@ body.gorev-acik .h-yazi.odul { margin-left: calc(var(--gorev-sol) * var(--ui-olc
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+/* Beş gülle tek sırada; dar ekranda olağan dört ve iki sütuna döner */
+@media (min-width: 1101px) {
+  .m3-kart-izgara.besli { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+  .m3-kart-izgara.besli .m3-kart { padding: 10px 5px 11px; }
+  .m3-kart-izgara.besli .m3-kart-ust { padding: 0 3px; box-sizing: border-box; }
+  .m3-kart-izgara.besli .m3-ad { font-size: 12.5px; }
+}
 .m3-kart-izgara.dortlu {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 11px;

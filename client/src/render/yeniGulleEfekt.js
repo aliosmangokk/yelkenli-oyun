@@ -11,7 +11,7 @@ import { elektrikKalibi } from './elektrikKalibi.js';
 
 const R = Math.random, TAU = Math.PI * 2;
 export const YENI_TIP = { rum: 0, firtina: 1, mizrak: 2, gok: 3, girdap: 4 };
-const SU = 4, BULUT = 5, YIL = 6;
+const SU = 4, BULUT = 5, YIL = 6, KIZIL = 7, ALTIN = 8, ZUMRUT = 9, SAFIR = 10;
 
 // Sıcaktan soğuğa üç ışık rengi (a, b, c), dumanın ya da suyun gölge ve güneş rengi (d, e)
 const RENK = [
@@ -21,7 +21,11 @@ const RENK = [
   { a: [1.66, 1.30, .78], b: [1.56, .50, .080], c: [.68, .085, .014], d: [.022, .017, .017], e: [.29, .245, .23] },
   { a: [.80, 1.10, 1.14], b: [.30, .70, .76], c: [.05, .25, .30], d: [.13, .33, .37], e: [.90, .97, .985] },
   { a: [1.40, 1.48, 1.60], b: [.72, .80, 1.0], c: [.16, .19, .27], d: [.016, .020, .026], e: [.175, .225, .275] },
-  { a: [1.55, 1.55, 1.58], b: [.60, .66, .88], c: [.20, .23, .34], d: [.040, .044, .052], e: [.40, .42, .45] } // yıldırım: beyaz, saçağı soluk
+  { a: [1.55, 1.55, 1.58], b: [.60, .66, .88], c: [.20, .23, .34], d: [.040, .044, .052], e: [.40, .42, .45] }, // yıldırım: beyaz, saçağı soluk
+  { a: [1.78, .70, .34], b: [1.55, .115, .034], c: [.56, .014, .012], d: [.011, .008, .009], e: [.135, .108, .106] }, // havai fişek: kızıl barut, is karası duman
+  { a: [1.85, 1.68, .95], b: [1.62, 1.00, .045], c: [.80, .30, .008], d: [.011, .008, .009], e: [.135, .108, .106] }, // sarı, yeşil, mavi barut: dumanı kızılınkiyle aynı, tek patlama gibi durur
+  { a: [1.00, 1.75, .90], b: [.075, 1.40, .17], c: [.010, .36, .040], d: [.011, .008, .009], e: [.135, .108, .106] },
+  { a: [.75, 1.25, 1.95], b: [.055, .33, 1.95], c: [.014, .050, .66], d: [.011, .008, .009], e: [.135, .108, .106] }
 ];
 
 // ---- Tekrarlanan 3B gürültü: R kabaran bulut, G ince ayrıntı ----
@@ -155,6 +159,14 @@ float sekil(vec3 p){
     gN=texture(uN,q).r;gM=texture(uN,q*2.5+.31).g;
     return (B-r)*1.0+(gN-.60)*1.25+(gM-.5)*.34-smoothstep(.70,1.,t)*.95-(1.-smoothstep(0.,.22,t))*.7;
   }
+  if(k==5){ // havai fişek: is karası kütle; yükselirken kaynar, yarıklarından kızıl ateş görünür
+    float ya=smoothstep(.28,.85,t),r=length(p*vec3(1.+ya*.22,.93-ya*.08,1.+ya*.22)),B=.31+.40*(1.-exp(-15.*t))+t*.14,so=smoothstep(.48,1.03,t)*1.10;
+    if((B-r)*.95+.68+ya*.42-so<-.34)return -.6;
+    q=p/B*.36+sd-vec3(0.,t*.42,0.);
+    q+=(texture(uN,q*.55+.13).rgr-.5)*.21;
+    gN=texture(uN,q).r;gM=texture(uN,q*2.6+.31).g;gQ=q;
+    return (B-r)*.95+(gN-.62)*(1.36+ya*1.0)+(gM-.5)*(.34+ya*.30)-so;
+  }
   float r=length(p),B=.34+.50*(1.-exp(-8.*t))+t*.10,so=smoothstep(.42,1.08,t)*.95;
   if((B-r)*.95+.576-so<-.34)return -.6;
   q=p/B*.33+sd-vec3(0.,t*.16,0.);
@@ -174,10 +186,16 @@ void main(){
   vec3 p=vL+vRd*(s0+h*serp()),dp=vRd*h;float ad=length(dp);
   vec3 C=vec3(0.);float T=1.;
   bool soguk=K==${SU}||K==${BULUT}||k==2;
-  float isi=soguk?-9.:k==1?1.35*exp(-t*3.4):K==1?1.30*exp(-t*3.2)+1.1*exp(-t*15.):1.38*exp(-t*3.7)+1.15*exp(-t*13.);
+  float isi=soguk?-9.:k==5?.98*exp(-t*10.)+1.35*exp(-t*60.)+.86*exp(-t*2.35):k==1?1.35*exp(-t*3.4):K==1?1.30*exp(-t*3.2)+1.1*exp(-t*15.):1.38*exp(-t*3.7)+1.15*exp(-t*13.);
   float yog=k==3?9.*(1.-.5*t):k==4?8.:(k==2?4.2:12.)*(1.-.62*t);
   // Bulutun içinde çakan ışık
   float cak=k==4?smoothstep(.35,.5,t)*pow(texture(uN,vec3(uT*1.9,.3,vI.w)).g,2.)*2.4:0.;
+  // Kara kütlenin içinde sırayla patlayan renkli barut: yerleri tohumdan (JS'teki havaiIc ile aynı), ışığı dumanı içeriden aydınlatır
+  vec4 L0=vec4(0.),L1=vec4(0.);vec3 R0=vec3(0.),R1=vec3(0.);
+  if(k==5&&vI.w>=0.){for(int j=0;j<4;j++){float tj=.055+.052*float(j),y=t-tj;if(y<0.||y>.16)continue;float a=vI.w+float(j)*2.4;vec4 q=vec4(cos(a)*.44,-.12+.17*float(j),sin(a)*.30,exp(-y*26.)*min(y*90.,1.));vec3 c=cB[j==0?8:j==1?9:j==2?10:7]*(j==2?.62:1.);if(j%2==0){L0=q;R0=c;}else{L1=q;R1=c;}}}
+  // Renkli barut: çekirdeği akkor, gövdesi kendi renginde, kenarı baştan kızıl; soğudukça kızıla döner ve ana ateşe karışır
+  vec3 rA=cA[K],rB=cB[K],rC=cC[K];bool renkli=k==5&&K>${KIZIL};
+  if(renkli){float y=smoothstep(.13,.42,t),so=1.-3.1*y*(1.-y);rA=mix(mix(rB*1.15,rA,.30+.70*exp(-t*26.)),cA[${KIZIL}],y)*so;rB=mix(rB,cB[${KIZIL}],y)*so;rC=mix(rC,cC[${KIZIL}],.45+.55*y)*so;isi+=.30*exp(-t*18.);}
   for(int i=0;i<nA;i++,p+=dp){
     if(k==3&&length(p.xz)>.98)continue;
     float d=sekil(p);
@@ -188,11 +206,13 @@ void main(){
       if(yeni){float g=sekil(p+vSun*.20);isk=exp(-max(g,0.)*(k==3?3.0:4.6))*(.55+.45*smoothstep(-.35,.25,d-g+.1));}yeni=!yeni;
       vec3 du=mix(cD[K],cE[K],isk*.92+.06),at=vec3(0.);
       if(!soguk){
-        float H=isi*(.86+min(d,.6)*.95)-(n-.52)*2.1-(m-.5)*.85-(f-.5)*.55-t*.25;
-        at=mix(mix(cC[K]*smoothstep(.20,.50,H),cB[K]*1.15,smoothstep(.34,.86,H)),cA[K]*vec3(1.05,K==1?1.:.84,K==1?1.05:.34),smoothstep(.80,1.55,H));
+        float H=k==5?isi*(.52+min(d,.62)*1.75)-(n-.53)*3.0-(m-.5)*1.45-(f-.5)*.75-t*.20:isi*(.86+min(d,.6)*.95)-(n-.52)*2.1-(m-.5)*.85-(f-.5)*.55-t*.25;
+        if(renkli)H=isi*(.66+min(d,.7)*1.10)+smoothstep(.95,.1,length(p))*.30*exp(-t*6.)-(n-.525)*6.2-(m-.5)*2.4-(f-.5)*.5-t*.2;
+        at=mix(mix(rC*smoothstep(.20,.50,H),rB*1.15,smoothstep(.34,.86,H)),rA*vec3(1.05,K==1||K>8?1.:.84,K==1||K>8?1.05:.34),smoothstep(.80,1.55,H));
         at+=vec3(1.1,1.05,.95)*smoothstep(1.75,2.6,H);
         du=mix(du,du*.2,smoothstep(.22,.55,H));
       }else if(k==4)at=(cB[K]*.5+cA[K]*.25)*cak*smoothstep(.62,.28,n)*(1.-isk*.5);
+      if(k==5){vec3 u0=p-L0.xyz,u1=p-L1.xyz;at+=(R0*L0.w/(1.+dot(u0,u0)*26.)+R1*L1.w/(1.+dot(u1,u1)*26.))*(1.35-n*.9)*2.6;}
       C+=T*al*(du+at);T*=1.-al;
       if(T<.05)break;
     }
@@ -491,6 +511,7 @@ void main(){
     vec3 at=cC[K]*smoothstep(.02,.40,H)*1.25+cB[K]*smoothstep(.36,1.0,H)+cA[K]*smoothstep(1.05,1.75,H)*.8;
     C=C*.6+(1.-exp(-at*1.3))*ko;A=ko*.7;
     float ce=smoothstep(.92,.55,length(vU*1.25-d*.42))*smoothstep(.75,.35,b*.6+a*.4);C*=1.-ce*.88;A=max(A,ce*.9);
+    if(K==7){float ck=smoothstep(1.05,.15,length(u-vec2(.42,0.))+(a-.55)*1.1);C+=vec3(1.05,.62,.24)*ck*ck*(.75+b*.7);}
     if(A<.003&&dot(C,C)<1e-5)discard;oR=vec4(C,A);return;
   }
   if(r>=3.4)discard;
@@ -512,6 +533,51 @@ void main(){
   }
   if(A<.003&&dot(C,C)<1e-5)discard;
   oR=vec4(C,A);
+}`;
+
+// ================= YILDIZ: havai fişeğin saçılan barut taneleri =================
+// Kuyruk düz çizgi değil, tanenin gerçekten geçtiği yoldur: sürtünmeyle yavaşlar, ağırlıkla bükülür, geride kalan köz rüzgârla asılı kalır ve tane tane söner
+// aP çıkış + doğuş · aV ilk hız + ömür · aE sürtünme, ağırlık, kuyruk sn, en · aC renk + güç · aD soğuyan renk + köz payı (0 düz çizgi, 1 tane tane)
+const YILDIZ_DILIM = 15;
+const YILDIZ_VS = `
+in vec4 aP,aV,aE,aC,aD;uniform float uT;uniform vec3 uSag,uYuk,uYon;uniform sampler3D uN;
+out vec4 vQ;out float vA,vG;flat out vec4 vC,vD;flat out vec3 vI;
+void main(){
+  float yas=uT-aP.w,L=aV.w,ku=aE.z,a0=max(0.,yas-L),a1=min(yas,ku);
+  if(yas<=0.||a0>=a1)${YOK}
+  float s=(position.y+.5)*${YILDIZ_DILIM}.,u=max(0.,s-1.)/${YILDIZ_DILIM - 1}.,on=s<.5?3.6:0.;
+  float a=mix(a0,a1,u*(.45+.55*u)),e=yas-a,ex=exp(-aE.x*e),q=(1.-ex)/aE.x;
+  vec3 m=aP.xyz+aV.xyz*q-vec3(0.,aE.y*(e-q)/aE.x,0.),v=aV.xyz*ex-vec3(0.,aE.y*q,0.);
+  float hz=length(aV.xyz),yol=hz*q+aE.y*.5*e*e*.4;
+  vec3 n=textureLod(uN,vec3(yol*.031,aP.w*3.1,a*.35),0.).rgr-.55;
+  float ac=smoothstep(.10,.34,length(m-aP.xyz)/hz)*(aD.w<0.?smoothstep(14.,24.,length(m-aP.xyz)):1.); // çıkış noktası dumanın içindedir: taneler oradan fırlayarak görünür, tek noktadan açılan çiçek olmaz
+  bool is=aD.w<0.;float g=1.-exp(-a*1.6);m+=vec3(1.5,(is?1.6:-1.4*a),.4)*a+(uSag*n.x*(is?9.:3.)+uYuk*(textureLod(uN,vec3(yol*.05,.3,aP.w*2.+a*.3),0.).g-.5)*(is?10.:3.5))*g*smoothstep(.1,.7,a/ku);
+  vec2 d=vec2(dot(v,uSag),dot(v,uYuk));d=length(d)>.01?normalize(d):vec2(0.,-1.);
+  float w=is?aE.w*(.22+1.25*(1.-exp(-a*2.0)))*(.62+.9*(n.z+.55)):aE.w*mix(1.-.65*a/ku,1.+.9*a/ku,aD.w);
+  m+=(uSag*-d.y+uYuk*d.x)*position.x*2.*3.6*w+(uSag*d.x+uYuk*d.y)*on*w;
+  vQ=vec4(position.x*7.2,on,a/ku,yol);vC=aC;vD=aD;vA=ac;vG=w;vI=vec3(yas/L,fract(aP.w*7.13+aV.x),yas);
+  gl_Position=projectionMatrix*viewMatrix*vec4(m,1.);
+}`;
+const YILDIZ_FS = HASSAS + `
+in vec4 vQ;in float vA,vG;flat in vec4 vC,vD;flat in vec3 vI;uniform sampler3D uN;uniform float uT;out vec4 oR;
+void main(){
+  float r=length(vQ.xy),a=vQ.z;if(r>3.6)discard;
+  if(vD.w<0.){ // iz: yanan parçanın ardında kabaran is; başa yakın yeri parçanın ışığıyla kızarır
+    float x=vQ.x/3.6,y=vQ.x*vG,b=texture(uN,vec3(vQ.w*.047,y*.052+vI.y,a*.30)).r,c=texture(uN,vec3(vQ.w*.125,y*.135,vI.y+a*.6)).g,e=(1.-abs(x))*1.30+(b-.60)*1.35+(c-.5)*.65-a*.70+.02;
+    float o=smoothstep(0.,.55,e)*pow(max(1.-a,0.),.9)*vA*vC.a*(1.-smoothstep(3.,1.,vQ.y)*step(.01,vQ.y));if(o<.004)discard;
+    float il=clamp(.45+x*.4+(c-.5)*1.3+(.6-b)*1.6,.04,1.);
+    oR=vec4((mix(vec3(.012,.010,.011),vec3(.15,.125,.12),il)+vC.rgb*exp(-a*11.)*(.2+c)*.8)*o,o);return;
+  }
+  float ck=exp(-r*r*2.4),ha=exp(-r*1.25)*smoothstep(3.6,2.,r),bas=exp(-a*9.);
+  float n=texture(uN,vec3(vQ.w*.17,vQ.x*.06+vI.y,uT*.7+vI.y*3.)).g,m=texture(uN,vec3(vQ.w*.47,vQ.x*.14,uT*1.7+vI.y)).g;
+  float kz=vD.w*smoothstep(.04,.35,a),ta=mix(1.,smoothstep(.47,.80,n*.52+m*.52)*3.1,kz);
+  float om=(1.-smoothstep(.55,1.,vI.x))*.8+.2*step(vI.x,1.);
+  om*=1.-.55*smoothstep(.5,.8,vI.x)*step(.5,fract(sin(floor(vI.z*26.)+vI.y*91.)*43758.5)); // sönerken titrer
+  float k=pow(max(1.-a,0.),1.35)*om*vC.a*vA,g=(ck*mix(1.,.8,kz)+ha*.30*(bas*1.4+.35))*ta*k;
+  vec3 c=mix(vC.rgb,vD.rgb,smoothstep(.10,.85,a+vI.x*.35))*g+mix(vec3(1.2,1.1,.95),vC.rgb,.55)*ck*ck*(bas*.75+kz*.28*(1.-a)*smoothstep(1.3,2.2,ta))*k;
+  float A=clamp((ck*.75+ha*.20)*ta*k,0.,.85);
+  if(max(c.r,max(c.g,c.b))<.003)discard;
+  oR=vec4(1.-exp(-c*1.35),A*.72);
 }`;
 
 // ================= ŞİMŞEK: her parça iki nokta arası kapsül; en parlak olan kazanır, ek yerinde boncuk oluşmaz =================
@@ -747,7 +813,8 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   const G = havuz(new THREE.PlaneGeometry(1, 1, 1, 34), 320, ['aP', 'aV', 'aE', 'aB'], malzeme(KUYRUK_VS, KUYRUK_FS), 7.2); G.basli = true;
   const P = havuz(kare, 2600, PAR, malzeme(PARCA_VS, PARCA_FS), 8);
   const SIM = havuz(kare, 2400, ['aA', 'aB', 'aC', 'aT', 'aK'], malzeme(SIMSEK_VS, SIMSEK_FS, { blendEquation: THREE.MaxEquation }), 9);
-  const HEPSI = [YAR, PA, ISI, SIV, DUV, ALV, H, G, P, SIM];
+  const YLD = havuz(new THREE.PlaneGeometry(1, 1, 1, YILDIZ_DILIM), 900, ['aP', 'aV', 'aE', 'aC', 'aD'], malzeme(YILDIZ_VS, YILDIZ_FS), 8.5);
+  const HEPSI = [YAR, PA, ISI, SIV, DUV, ALV, H, G, P, YLD, SIM];
   TS.add(ISI.m, ALV.m, H.m);
   const TAM = new THREE.Mesh(kare, malzeme(TAMPON_VS, TAMPON_FS, {}, { uRenk: { value: null }, uKutle: { value: null }, uDer, uTx, uOl, uKutu })); TAM.frustumCulled = false; TAM.renderOrder = 6.5; TAM.visible = false; S.add(TAM);
   // Güllenin kendisi kuyruğuyla aynı kayıtları okur
@@ -771,11 +838,11 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   let akAcik = false, akX = 0, akZ = 0, akKay = 0;
   const hizX = g => Math.cos(g.h) * (g.v || 0), hizZ = g => -Math.sin(g.h) * (g.v || 0);
   const gemiyle = (gemi, f, kay = 1) => { const oa = akAcik, ox = akX, oz = akZ, ok = akKay; akAcik = true; akX = hizX(gemi); akZ = hizZ(gemi); akKay = kay; f(); akAcik = oa; akX = ox; akZ = oz; akKay = ok; };
-  function hacim(tur, tip, x, y, z, boy, en, yuk, L, { gec = 0, aci = 0, vx = 0, vy = 0, vz = 0, o = 1, cek = 5, b = BUY } = {}) {
+  function hacim(tur, tip, x, y, z, boy, en, yuk, L, { gec = 0, aci = 0, vx = 0, vy = 0, vz = 0, o = 1, cek = 5, b = BUY, sd = R() * 7 } = {}) {
     y += yuk * (b - 1) * .4; boy *= b; en *= b; yuk *= b; if (akAcik) { if (akKay) { x += akX * gec; z += akZ * gec; } vx += akX; vz += akZ; }
     const t0 = uT.value + gec, i = yer(H, t0, L);
     yaz(H, 0, i, x + KAMERA_YON.x * cek, y + KAMERA_YON.y * cek, z + KAMERA_YON.z * cek, t0);
-    yaz(H, 1, i, vx, vy, vz, L); yaz(H, 2, i, aci, tur, tip, R() * 7); yaz(H, 3, i, boy, yuk, en, o); return i;
+    yaz(H, 1, i, vx, vy, vz, L); yaz(H, 2, i, aci, tur, tip, sd); yaz(H, 3, i, boy, yuk, en, o); return i;
   }
   const YATIK = new Set([4, 5, 9, 10, 11, 12, 13]);
   function parca(k, x, y, z, { gec = 0, vx = 0, vy = 0, vz = 0, L = 1, s = 1, s2 = s, dr = 0, g = 0, rot = R() * TAU, vr = 0, c = [1, 1, 1], c2 = c, o = 1, oran = 0 } = {}) {
@@ -1015,12 +1082,58 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
   function ucanAdim(t) {
     for (let i = ucan.length - 1; i >= 0; i--) {
       const q = ucan[i], kal = q.t0 + q.kb - t;
-      if (kal > 0) { if (q.s?.hp > 0) { gemideYaz(q, kal, q.y, q.p); yaz(G, 1, q.i, q.p.x, q.p.y, q.p.z, q.kb); } continue; }
+      if (kal > 0) { if (q.s?.hp > 0) { gemideYaz(q, kal, q.y, q.p); yaz(G, 1, q.i, q.p.x, q.p.y, q.p.z, q.kb); } if (q.fT) fitil(q, t); continue; }
       ucan[i] = ucan[ucan.length - 1]; ucan.pop(); G.tut.delete(q.i); q.aktif = false; const s = q.s; q.s = null;
       if (q.iska || q.simsek) continue;
       const hx = s ? hizX(s) : 0, hz = s ? hizZ(s) : 0, o = benim, k2 = q.ft - q.kb; benim = q.b;
       catla(q.p, hx, hz, q.ol, f => s ? sonrasi(s, f) : q.p, s ? gemideYaz({ s, boy: q.boy, yanal: q.yanal, dx: q.dx, dz: q.dz }, k2, q.gy, { x: 0, y: 0, z: 0, h: 0 }) : { ...q.p, y: q.gy }, k2, 0, q.gy); suIsigi(q.p, 0, .5, 46, .34); benim = o;
     }
+  }
+
+  // ---- Havai Fişek Güllesi ----
+  // Yanan barut tanesi. kuy: kuyruğun süresi (sn) · koz: 0 parlak çizgi, 1 tane tane dökülen köz
+  function yildiz(x, y, z, vx, vy, vz, tip, { gec = 0, L = 1.2, dr = 2.4, g = 15, kuy = .30, en = .42, koz = .35, o = 1 } = {}) {
+    if (akAcik) { if (akKay) { x += akX * gec; z += akZ * gec; } vx += akX * .6; vz += akZ * .6; }
+    const t0 = uT.value + gec, i = yer(YLD, t0, L + kuy), r = RENK[tip];
+    yaz(YLD, 0, i, x + KAMERA_YON.x * 24, y + KAMERA_YON.y * 24, z + KAMERA_YON.z * 24, t0); yaz(YLD, 1, i, vx, vy, vz, L); yaz(YLD, 2, i, dr, g, kuy, en);
+    yaz(YLD, 3, i, r.b[0], r.b[1], r.b[2], o); yaz(YLD, 4, i, r.c[0] * 1.3, r.c[1] * 1.3, r.c[2] * 1.3, koz); return i;
+  }
+  // Saçılma: taneler kusursuz küre değil, birkaç kola toplanarak fırlar; patlama doğal durur
+  // y0: tanelerin doğduğu kütlenin yarıçapı (m)
+  function sacil(x, y, z, n, hiz, tip, { gec = 0, kol = 7, dag = .55, kalk = .30, y0 = 0, L = 1.2, dr = 3, g = 20, kuy = .30, en = .42, koz = .35, o = 1 } = {}) {
+    const d0 = R() * TAU;
+    for (let i = 0; i < n; i++) {
+      const j = i % (kol + 2), a = j < kol ? d0 + j * 2.399 + (R() - .5) * dag * 1.6 : R() * TAU, e = Math.max(-.75, Math.min(.98, (j < kol ? Math.sin(d0 * 3 + j * 1.9) * .62 : R() * 1.8 - .9) + kalk + (R() - .5) * dag)), c = Math.sqrt(1 - e * e), v = hiz * (.35 + .85 * R()), q = y0 * R();
+      yildiz(x + Math.cos(a) * c * q, y + e * q, z + Math.sin(a) * c * q, Math.cos(a) * c * v, e * v, Math.sin(a) * c * v, tip, { gec: gec + R() * .03, L: L * (.55 + R() * .7), dr: dr * (.8 + R() * .4), g, kuy: kuy * (.7 + R() * .6), en: en * (.65 + R() * .7), koz, o: o * (.75 + R() * .4) });
+    }
+  }
+  // Kuyruklu parça: kalın kızıl köz, ardında kabaran is bacağı. Patlamanın kollarını bunlar çizer
+  function kuyruklu(x, y, z, a, e, v, tip, { gec = 0, L = 1.3, dr = 1.5, g = 34, en = .8, o = 1.3, is = .85 } = {}) {
+    const c = Math.sqrt(1 - e * e), vx = Math.cos(a) * c * v, vz = Math.sin(a) * c * v, i = yildiz(x, y, z, vx, e * v, vz, tip, { gec, L, dr, g, kuy: 1.15, en: en * 1.15, o: is });
+    yaz(YLD, 4, i, 0, 0, 0, -1); // koz < 0: köz değil is çizer
+    yildiz(x, y, z, vx, e * v, vz, tip, { gec, L, dr, g, kuy: .55, en, koz: .45, o });
+  }
+  const denizIsigi = (x, z, tip, s, L, o, gec = 0) => { const b = RENK[tip].b; parca(5, x, .42, z, { gec, L, s: s * .94, s2: s, rot: 0, c: [b[0] * .85, b[1] * .85, b[2] * .85], c2: RENK[tip].c, o, oran: .8 }); };
+  // Beyaz çakış, rengi hemen ardından gelir. m: patlamanın büyüklüğü (m)
+  function fisekFlas(x, y, z, m, tip, { gec = 0, L = .10, o = 1 } = {}) {
+    const q = 26, X = x + KAMERA_YON.x * q, Y = y + KAMERA_YON.y * q, Z = z + KAMERA_YON.z * q, r = RENK[tip];
+    parca(3, X, Y, Z, { gec, L: L * 1.2, s: m * 3.0, s2: m * 3.8, c: r.a, o: 1.5 * o });
+    parca(2, X, Y, Z, { gec, L, s: m * 1.5, s2: m * 1.9, c: [1.7, 1.55, 1.35], c2: r.b, o: 1.1 * o });
+    parca(2, X, Y, Z, { gec, L: L * 3.4, s: m * 3.6, s2: m * 4.4, c: r.b, c2: r.c, o: .50 * o });
+  }
+  // Yanan parça: kara dumanını ardında bırakarak kavisle denize düşer, suda söner
+  function yananParca(x, y, z, a, d, yay, ft, r, gec) {
+    const X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d * .9, g = gec + ft; if (akAcik && akKay) { x += akX * gec; z += akZ * gec; }
+    gulle(KIZIL, 0, { x, y, z }, { x: X, y: .3, z: Z }, yay, ft, r, { gec, alevSn: .12 + R() * .06, izSn: .95 + R() * .45, kup: 1 });
+    parca(4, X, .35, Z, { gec: g, L: 1.3, s: 1.2, s2: 6, c: [.72, .87, .90], o: .5 }); denizIsigi(X, Z, KIZIL, 15, .35, .8, g);
+    for (let i = 0; i < 2; i++) parca(1, X, 1, Z, { gec: g + .05 + i * .12, vx: 1.5, vy: 3.4, L: 1.3 + R() * .5, s: 1.5, s2: 5 + R() * 2, dr: .8, vr: (R() - .5) * .5, c: [.78, .86, .88], o: .34 }); // söndüğü yerde buhar
+  }
+  // Fitil: gülle yanarken ardına kızıl ve altın kıvılcım döker
+  const _fit = V3();
+  function fitil(q, t) {
+    const n = Math.min(4, Math.floor((t - q.fT) * 130)); if (n < 1) return; q.fT = t; if (!ucusYeri(q, _fit)) return;
+    const vx = (q.p.x - q.ax) / q.ft, vz = (q.p.z - q.az) / q.ft;
+    for (let i = 0; i < n; i++) parca(0, _fit.x + KAMERA_YON.x * 6 - vx * .008 * i, _fit.y + KAMERA_YON.y * 6, _fit.z + KAMERA_YON.z * 6 - vz * .008 * i, { vx: vx * (.05 + R() * .3) + (R() - .5) * 13, vy: (R() - .35) * 13, vz: vz * (.05 + R() * .3) + (R() - .5) * 13, L: .28 + R() * .42, s: .20 + R() * .18, s2: .06, dr: 1.8, g: 13, rot: .045, c: RENK[R() < .4 ? ALTIN : KIZIL].b, c2: RENK[KIZIL].c, o: 1.5 });
   }
 
   // Gökten gövdeye inen şimşek. z: 0 kıç · 1 orta · 2 baş
@@ -1042,6 +1155,74 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     kivilcim(h.x, h.y, h.z, 56, 36, 2, { L: 1.05, s: .27, g: 16, uz: .08, kalk: .7 }); kivilcim(h.x, h.y, h.z, 28, 14, 2, { gec: .05, L: 1.7, s: .20, g: 15, dr: .4 });
     kiymik(h.x, h.y, h.z, 17, 18, 1.3); for (let i = 0; i < 3; i++) karaDuman(h.x + fx1, h.y + fy1, h.z + fz1, 9, 1.8, { gec: .06 + i * .08, o: .5, vy: 6, c: [.16, .16, .17], c2: [.46, .47, .49] });
     F.tuten.push(en); if (F.tuten.length > 6) F.tuten.shift(); degdi?.(h); sars(.50, .25);
+  }
+  // İlk gülleler: kısa, sert, kızıl patlama
+  // Denge: gövdedeki kızıl ateş ve çakış tam güçte kalır; çevreye taşan duman, kıvılcım ve renkli parça toplanır
+  // Gemiyi batıran vuruş tam boydur, batırmayan vuruş küçük kalır: asıl haz patlatma anındadır (kullanıcı kararı)
+  const SACILMA = .84, DUMAN = .91, NORMAL_BOY = .82;
+  let sacilma = SACILMA;
+  function havaiKucuk(x, y, z, ol) {
+    const m = 8.6 * ol, Y = y + 2 * ol;
+    fisekFlas(x, Y, z, m * .85, KIZIL, { L: .09, o: 1.0 });
+    hacim(5, KIZIL, x, Y, z, m, m, m * .95, 1.9, { vx: 1.2, vy: 6, cek: 14, sd: -R() * 7 }); // eksi tohum: içinde renkli ışık çakmaz
+    { const a = R() * TAU; hacim(5, KIZIL, x + Math.cos(a) * 3 * ol, Y + 2 * ol, z + Math.sin(a) * 2 * ol, m * .6, m * .6, m * .6, 1.4, { gec: .03, vx: Math.cos(a) * 12, vy: 9, vz: Math.sin(a) * 12, cek: 18, sd: -R() * 7 }); }
+    sacil(x, Y, z, 12, 76 * sacilma, KIZIL, { L: .8, kol: 4, y0: 2, dr: 2, g: 32, en: .42, kuy: .7, koz: .9, o: 1.2 });
+    kivilcim(x, Y, z, 24, 52 * sacilma, KIZIL, { L: .55, s: .22, g: 18, dr: 2 });
+    kiymik(x, y, z, 5, 22, 1.0); denizIsigi(x, z, KIZIL, 88 * ol, .5, .8);
+    isik?.(x, y + 6, z, 4.2, .25, 0xff4a28); sars(.40, .24);
+  }
+  // Son gülle: bütün barut birden. Beyaz çakış, kara dumanın içinde kızıl ateş, dumanın içinden sırayla patlayan altın, zümrüt ve safir
+  function havaiFinal(gemi, x, y, z, ol) {
+    const sd = R() * TAU, L = 3.4, m = 17.5 * DUMAN * ol, Y = y + 8 * ol, cg = Math.cos(gemi.h), sg = -Math.sin(gemi.h);
+    fisekFlas(x, Y, z, 18.4 * ol, KIZIL, { L: .13, o: 1.15 }); denizIsigi(x, z, KIZIL, 158 * ol, 1.0, .95);
+    isik?.(x, y + 10, z, 5.5, .6, 0xff3a1c); sars(1.0, .5);
+    // Ateş: içte gövdeyi saran, üstte kabaran kara kütle, yanlara fırlayan parçaları
+    hacim(0, KIZIL, x, y + 1, z, 13 * ol, 13 * ol, 9.5 * ol, 1.5, { vy: 3, cek: 5 });
+    hacim(5, KIZIL, x, Y, z, m, m, m * .92, L, { vx: 1.6, vy: 9, cek: 26, sd });
+    for (let i = 0; i < 3; i++) { const a = sd + .5 + i * 2.1 + R() * .6, c = Math.cos(a), s = Math.sin(a), v = (20 + R() * 16) * sacilma, b = m * (.46 + R() * .20); hacim(5, KIZIL, x + c * 8 * ol, y + (4 + R() * 9) * ol, z + s * 6 * ol, b, b, b, 2 + R() * .9, { gec: .02 + R() * .05, vx: c * v, vy: 5 + R() * 14, vz: s * v, cek: i % 2 ? 32 : 14, sd: -R() * 7 }); }
+    // Güverte: ateş gövde boyunca başa ve kıça yürür, ikisi de kendi çakışıyla patlar
+    for (let i = -1; i < 2; i += 2) {
+      const g = i < 0 ? .05 : .11, X = x + cg * i * 9 * ol, Z = z + sg * i * 9 * ol, b = (9.5 + R() * 1.5) * ol;
+      fisekFlas(X, y + 2 * ol, Z, 7 * ol, KIZIL, { gec: g, L: .085, o: .9 });
+      hacim(5, KIZIL, X, y + 3 * ol, Z, b, b, b * .9, 2.2, { gec: g, vx: cg * i * 7, vy: 6, vz: sg * i * 7, cek: 22, sd: -R() * 7 });
+      kivilcim(X, y + 3 * ol, Z, 16, 46 * sacilma, KIZIL, { gec: g, L: .6, s: .24, g: 20, dr: 1.8 });
+    }
+    // Kollar: is bacaklı kızıl parçalar birkaç yöne küme küme fırlar, kavisle denize düşer
+    for (let i = 0; i < 4; i++) {
+      const a0 = sd + i * 1.7 + (R() - .5) * 1.1, e0 = -.2 + R() * .85, v0 = (62 + R() * 48) * sacilma, n = 2 + (R() * 2.5 | 0);
+      for (let k = 0; k < n; k++) kuyruklu(x + Math.cos(a0) * (6 + R() * 7) * ol, Y + e0 * 9 * ol, z + Math.sin(a0) * (4 + R() * 5) * ol, a0 + (R() - .5) * .75, Math.max(-.6, Math.min(.92, e0 + (R() - .5) * .5)), v0 * (k ? .45 + R() * .5 : 1.05), i === 2 && k === 1 ? ALTIN : KIZIL, { gec: .01 + R() * .07, L: .85 + R() * .75, en: k ? .42 + R() * .35 : .95 });
+    }
+    for (let i = 0; i < 4; i++) { const a = sd + 1.2 + i * 1.57 + (R() - .5) * .7, d = 11 * ol; yananParca(x + Math.cos(a) * d, y + 5 * ol, z + Math.sin(a) * d * .8, a, (16 + R() * 24) * sacilma, (11 + R() * 14) * sacilma, .75 + R() * .5, .42 + R() * .3, .20 + R() * .35); } // çakışlardan sonra, dumanın kenarından çıkar
+    // Köz yağmuru: ince, tane tane, asılı kalıp söner
+    sacil(x, Y, z, 13, 104 * sacilma, KIZIL, { L: 1.2, kol: 3, y0: 13 * ol, dr: 1.9, g: 36, en: .34, kuy: 1.25, koz: 1, o: 1.3 });
+    sacil(x, Y, z, 7, 88 * sacilma, ALTIN, { gec: .04, L: 1.6, kol: 3, y0: 13 * ol, dr: 1.7, g: 30, en: .30, kuy: 1.7, koz: 1, o: 1.1 });
+    kivilcim(x, Y, z, 46, 74 * sacilma, KIZIL, { L: .55, s: .26, g: 20, dr: 2.2, uz: .06 });
+    for (let i = 0; i < 22; i++) { const a = R() * TAU, v = 20 + R() * 30, d = (7 + R() * 7) * ol, k = R(); parca(6, x + Math.cos(a) * d, y + 3 + R() * 6, z + Math.sin(a) * d * .7, { gec: .15 + R() * .16, vx: Math.cos(a) * v, vy: 12 + R() * 20, vz: Math.sin(a) * v, L: 1.7, s: .8 + k * k * 2.6, dr: .35, g: 19, vr: (R() - .5) * 24, c: i % 3 ? [.16, .095, .055] : [.38, .24, .13] }); }
+    // Zincir: dumanın içindeki dört barut kesesi. Sarı, yeşil, mavi ve yine kızıl; her biri aynı kara dumanlı gerçek patlama
+    // (yön ve sıra, ana kütlenin içindeki ışıkla aynı: kütle önce içeriden o renge döner, sonra oradan yarılır)
+    [ALTIN, ZUMRUT, SAFIR, KIZIL].forEach((tip, j) => {
+      const g = (.055 + .052 * j) * L, a = sd + j * 2.4, c = Math.cos(a), s = Math.sin(a), b = m * (j < 3 ? .55 : .48), X = x + c * m * .60 + 1.4 * g, Yj = Y + (-.08 + .13 * j) * m + 5 * g, Z = z + s * m * .46;
+      fisekFlas(X, Yj, Z, 7.5 * ol, tip, { gec: g, L: .08, o: .9 }); denizIsigi(X, Z, tip, 108 * ol, .55, .95, g);
+      hacim(5, tip, X, Yj, Z, b * 1.22, b * .92, b * 1.02, 1.9, { gec: g, aci: a, vx: c * 15, vy: 7, vz: s * 12, cek: 34, sd: -R() * 7 });
+      for (let i = 0; i < 3; i++) kuyruklu(X, Yj, Z, a + (R() - .5) * 1.9, -.1 + R() * .85, (48 + R() * 40) * sacilma, tip, { gec: g + R() * .03, L: .8 + R() * .5, en: .5 + R() * .35 });
+      sacil(X, Yj, Z, 7, 80 * sacilma, tip, { gec: g, L: .95, kol: 2, kalk: .2, y0: 6, dr: 2, g: 32, en: .42, kuy: .9, koz: 1, o: 1.35 });
+      kivilcim(X, Yj, Z, 10, 50 * sacilma, KIZIL, { gec: g, L: .5, s: .22, g: 20, dr: 2 });
+      sonra(g, () => { isik?.(X, Yj, Z, 3.2, .2, [0xffd23a, 0x35ff6e, 0x3a78ff, 0xff4a28][j]); sars(.35, .18); });
+    });
+    // Çıtırtı: duman dağılırken içinde dalga dalga minik beyaz altın çakışlar
+    for (let i = 0; i < 66; i++) {
+      const a = R() * TAU, d = Math.sqrt(R()) * m * 1.35, dal = i % 3, g = .62 + dal * .30 + R() * .34, X = x + Math.cos(a) * d, Yc = Y + (R() - .35) * m * 1.1 + 6 * g, Z = z + Math.sin(a) * d * .6, q = 30, b = 4.5 + R() * R() * 8;
+      parca(3, X + KAMERA_YON.x * q, Yc + KAMERA_YON.y * q, Z + KAMERA_YON.z * q, { gec: g, L: .07 + R() * .07, s: b, s2: b * 1.15, c: RENK[i % 4 ? ALTIN : KIZIL].b, o: 1.5 });
+    }
+    // Vurulan yer gemiyle birlikte gider: orada kızıl kor nefes alır, kara duman tüter, köz savrulur
+    const yer0 = Math.max(-6 * ol, Math.min(6 * ol, (x - gemi.x) * cg + (z - gemi.z) * sg));
+    const tuten = surdur(3.6, .09, k => { if (gemi.hp <= 0) tuten.bit = 0; /* batan gemi yeniden doğunca tütmez */ else if (k > .7 && gorunen(gemi)) gemiyle(gemi, () => {
+      const c = Math.cos(gemi.h), s = -Math.sin(gemi.h), q = yer0 + (R() - .5) * 9 * ol, gx = gemi.x + c * q, gz = gemi.z + s * q, u = Math.min(1, (3.9 - k) / 1.6);
+      karaDuman(gx + KAMERA_YON.x * 22, (7 + R() * 5) * ol + KAMERA_YON.y * 22, gz + KAMERA_YON.z * 22, 10 * ol, 1.8, { o: .42 * u, vy: 10, c: [.040, .032, .032], c2: [.15, .135, .13] });
+      parca(2, gx + KAMERA_YON.x * 20, 5 * ol + KAMERA_YON.y * 20, gz + KAMERA_YON.z * 20, { L: .34 + R() * .2, s: (5 + R() * 4) * ol, s2: 9 * ol, c: RENK[KIZIL].b, c2: RENK[KIZIL].c, o: .55 * u });
+      if (R() < .7 * u) kor(gx, 5 * ol, gz, 2, 2.5, KIZIL, { gec: 0, L: 1.5, kalk: 1.1 });
+    }); });
+    kor(x, y + 2, z, 22, 9 * ol, KIZIL, { gec: .3, L: 2.4 });
   }
   const yuklu = [];
   const _u1 = V3(), _u2 = V3(), _suTmp = { x: 0, z: 0 };
@@ -1226,6 +1407,18 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
       }));
     },
 
+    // ---------- HAVAİ FİŞEK ----------
+    // Uçuş: kara gövde, ardında kızıl alev, dökülen fitil kıvılcımı ve is. Alçak kavis; hedef canlıdır, yeri her karede düzeltilir
+    havaiUcus(a, s, p, yay, ft, { boy = 0, yanal = 0, y = 5, dx = 0, dz = 0, gec = 0, buyuk = false } = {}) {
+      const q = { s, boy, yanal, dx, dz, y, ft, kb: ft, simsek: true, aktif: true, b: benim, t0: uT.value + gec, fT: uT.value + gec + .001, ax: a.x, ay: a.y, az: a.z, yay: yay * (.58 + R() * .22), p: { x: p.x, y, z: p.z, h: 0 } };
+      if (s?.hp > 0) gemideYaz(q, ft + gec, y, q.p);
+      q.i = gulle(KIZIL, 0, a, q.p, q.yay, ft, buyuk ? 1.15 : .85, { gec, alevSn: .11, izSn: 1.5, kup: 1 }); G.tut.add(q.i); ucan.push(q); return q;
+    },
+    // Güllenin gemiye değdiği an. final: salvonun son güllesi, asıl patlama · batti: gemiyi bu gülle batırdı
+    havaiVur(gemi, n, final = false, batti = false) {
+      const b = batti ? 1 : NORMAL_BOY, ol = Math.min(1.5, gemi.gemiOlcek || 1) * b; sacilma = SACILMA * b; gemiyle(gemi, () => final ? havaiFinal(gemi, n.x, n.y, n.z, ol) : havaiKucuk(n.x, n.y, n.z, ol), 1);
+    },
+
     // ---------- 3 · DENİZYARAN ----------
     // a: namlu, b: geçip gittiği son nokta · hiz m/sn. Dönen değer: uçuş süresi
     mizrakAt(a, b, hiz = 125) {
@@ -1335,6 +1528,7 @@ export function yeniGulleEfektKur(S, { isik = null, sarsit = null, flas = null, 
     },
 
     kim(b) { benim = b; },
+    get simdi() { return uT.value; },
     get girdapAcik() { return girdap.acik; },
     guncelle(dt) {
       uT.value += dt; const t = uT.value;

@@ -152,6 +152,19 @@ const GULLELER = [
     }
   },
   {
+    id: 'havai', ad: '🎆 Havai Fişek', baslik: 'Havai Fişek Güllesi · kızıl barut', hiz: 0, don: true, sure: 5.2,
+    sahne: 'Kara gövdeli gülleler, ardına kızıl kıvılcım ve is dökerek alçaktan gelir. İlk üçü gövdede patlar; sonuncuda bütün barut birden tutuşur: beyaz çakış, kara dumanın içinde kızıl ateş, ardından aynı dumanın içinden sarı, yeşil ve mavi patlar.',
+    taktik: 'Yalnız görünüş denemesidir; hasarı ve özelliği yok.',
+    oyna() {
+      const n = 4, u = hedef.s.gemiOlcek; let k = 0;
+      an(.4, () => salvo((a, b, yay, ft) => {
+        const i = k++, son = i === n - 1, boy = son ? 0 : (i - 1) * 5.2 * u, y = (son ? 7 : 4.6) * u;
+        E.havaiUcus(a, hedef.s, b, yay, ft, { boy, y, buyuk: son });
+        an(sahneT + ft, () => { const h = hedef.s, p = { x: h.x + Math.cos(h.h) * boy, y, z: h.z - Math.sin(h.h) * boy }; E.havaiVur(h, p, son); izBirak(p, son ? 2.4 : 1.6); hasarHedef += son ? .34 : .07; h.recoilRollV = son ? 1.5 : .5; if (son) h.recoilPitchV = -.5; });
+      }, 'kiyamet', () => {}, n, .12, .03, true));
+    }
+  },
+  {
     // Hız denemesi: 12 gerçek gemi aynı anda, sürekli yanar. Sıralı gösterime girmez
     id: 'filo', ad: '🔥 12 gemi', baslik: 'Hız denemesi · 12 gemi yanıyor', hiz: 0, sure: 1e9, filo: true,
     sahne: '12 gerçek gemi döner; her biri 2,6 saniyede bir vurulur, gövdesi, yelkenleri ve arkasındaki deniz hiç sönmeden yanar.',
@@ -207,7 +220,7 @@ function kur() {
 }
 const dugme = (yer, ad, al, koy) => { const b = Object.assign(document.createElement('button'), { textContent: ad }); b.onclick = () => { koy(); kur(); }; b._sec = () => b.classList.toggle('secili', al()); el(yer).append(b); return b; };
 const dugmeler = [
-  dugme('gulleler', 'Beşini sırayla oynat', () => sirali, () => { sirali = true; sec = 0; }),
+  dugme('gulleler', 'Hepsini sırayla oynat', () => sirali, () => { sirali = true; sec = 0; }),
   ...GULLELER.map((g, i) => dugme('gulleler', g.ad, () => sec === i, () => { sec = i; sirali = false; })),
   dugme('kamera', 'Oyun 380 m', () => gorus > YAKIN, () => { gorus = UZAK; }), dugme('kamera', 'Yakın 200 m', () => gorus <= YAKIN, () => { gorus = YAKIN; })
 ];

@@ -32,6 +32,7 @@ import demirGulleImg from './assets/hud/demir.webp';
 import karGulleImg from './assets/hud/kar.webp';
 import korGulleImg from './assets/hud/kor.webp';
 import firtinaGulleImg from './assets/hud/firtina.webp';
+import havaiGulleImg from './assets/hud/havai.webp';
 import mayinIkonImg from './assets/hud/mayin.webp';
 import { aoeMiniBakiyeHTML, paraMetinHTML, ALTIN_SVG, INCI_SVG, RUH_KRISTAL_SVG } from './paraIkon.js';
 
@@ -2300,6 +2301,22 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
           gorsel: `<img class="ana" src="${firtinaGulleImg}" alt="Fırtına Çağıran" draggable="false">`
         },
         {
+          id: 'havai',
+          grup: 'gulle',
+          ad: 'Havai Fişek Güllesi',
+          yildiz: true,
+          tus: 'Alt Bar · Gülle',
+          adet: 1000,
+          para: 'inci',
+          fiyat: 100,
+          renk: '#ff6a5c',
+          stok: v.cephane.havai || 0,
+          acik: true,
+          etki: '+%8 Hasar',
+          detay: 'Gövdede kızıl patlar; salvonun son güllesi kara dumanın içinden sarı, yeşil ve mavi de saçar. +%8 hasar vurur, başka etkisi yoktur. Herkese açıktır.',
+          gorsel: `<img class="ana" src="${havaiGulleImg}" alt="Havai Fişek Güllesi" draggable="false">`
+        },
+        {
           id: 'barut',
           grup: 'diger',
           ad: 'Kara Barut',
@@ -2356,6 +2373,8 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
             ? `🔥 +${adetTxt} Kor Güllesi alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
             : item.id === 'firtina'
             ? `⚡ +${adetTxt} Fırtına Çağıran alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
+            : item.id === 'havai'
+            ? `💥 +${adetTxt} Havai Fişek Güllesi alındı! Alt Bar Gülle kutusundan kuşanabilirsin.`
             : item.id === 'barut'
               ? `🔥 +${adetTxt} Kara Barut alındı! Alt Bar Barut kutusuyla Barutlu Atışı (+%6 Hasar) açabilirsin.`
               : item.id === 'fici'
@@ -2396,9 +2415,9 @@ export function tersaneKur({ profil, env, ag = null, bildir, sesSat, gemiDegisti
           <section class="m3-katalog">
             <div class="m3-kat-ust">
               <span class="m3-kat-baslik">💣 Gülleler</span>
-              <span class="m3-kat-alt">Demir, Kar, Kor ve Fırtına gülleleri tüm kaptanlara açıktır.</span>
+              <span class="m3-kat-alt">Demir, Kar, Kor, Fırtına ve Havai Fişek gülleleri tüm kaptanlara açıktır.</span>
             </div>
-            <div class="m3-kart-izgara">${gulleKartlar}</div>
+            <div class="m3-kart-izgara besli">${gulleKartlar}</div>
             <div class="m3-kat-ust" style="margin-top:6px">
               <span class="m3-kat-baslik">🔥 Savaş İtemleri</span>
               <span class="m3-kat-alt">Kara Barut ve Deniz Mayını her yerden ikmal edilir.</span>

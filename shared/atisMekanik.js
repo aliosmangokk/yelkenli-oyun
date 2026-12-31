@@ -286,7 +286,8 @@ export const GULLE_HASAR_CARPANI = {
   demir: 1.00,
   kar: 1.08,
   kor: 1.08,
-  firtina: 1.08
+  firtina: 1.08,
+  havai: 1.08 // Havai Fişek Güllesi: ek etkisi yok, farkı yalnız görüntüsü
 };
 
 // Kor Güllesi isabetinden sonra geminin yanma süresi (sn). Yanma ek can götürmez; sürdükçe gemi tamir edilemez.
@@ -299,7 +300,7 @@ export const FIRTINA_PAY = 0.10;
 export const FIRTINA_BAG_SN = 8;
 
 // Oyuncunun atabildiği gülleler; bilinmeyen her değer demire düşer
-const OYUNCU_GULLELERI = new Set(['kar', 'kor', 'firtina']);
+const OYUNCU_GULLELERI = new Set(['kar', 'kor', 'firtina', 'havai']);
 export function gecerliGulle(muhimmat) {
   return OYUNCU_GULLELERI.has(muhimmat) ? muhimmat : 'demir';
 }

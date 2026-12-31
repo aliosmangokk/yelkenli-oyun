@@ -55,10 +55,10 @@ function golgeLekeDoku() {
   return new THREE.CanvasTexture(c);
 }
 
-const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' || m === 'kor' ? MUH_ALEV : m === 'zincir' || m === 'firtina' ? MUH_ZINCIR : MUH_DEMIR);
+const muhTipBul = m => (m === 'ruh' ? MUH_RUH : m === 'kar' ? MUH_KAR : m === 'alev' || m === 'kor' || m === 'havai' ? MUH_ALEV : m === 'zincir' || m === 'firtina' ? MUH_ZINCIR : MUH_DEMIR);
 
 // ozel: efsanevi topların gülle çizimi (ozelTopEfekt.js); verilmezse hepsi olağan gülledir
-// kor: Kor Güllesi'nin ve Fırtına Çağıran'ın uçuşu (korGulle.js, firtinaGulle.js) { at(B, hedefDurumu) → kayıt, sil(kayıt) }
+// kor: Kor, Fırtına ve Havai Fişek güllelerinin uçuşu (korGulle.js, firtinaGulle.js, havaiGulle.js) { at(B, hedefDurumu) → kayıt, sil(kayıt) }
 export function gulleHavuzKur(S, ozel = null, kor = null) {
   const ozelSil = B => { if (B.ozG >= 0) { ozel.gulleSil(B.ozG); B.ozG = -1; } if (B.korG) { kor.sil(B.korG); B.korG = null; } };
   const geo = new THREE.SphereGeometry(.713, 12, 10); // V3 +%20 büyütülmüş net gülle (.594 → .713)
@@ -289,7 +289,7 @@ export function gulleHavuzKur(S, ozel = null, kor = null) {
     B.yerelKervan = !!veri.yerelKervan; // kervan sunucuda yok: isabeti istemci işler, taşınmazsa gülle suya düşmüş sayılır
     B.sapX = veri.sapX || 0;
     B.sapZ = veri.sapZ || 0;
-    B.korMu = !!kor && (B.muhimmat === 'kor' || B.muhimmat === 'firtina') && !B.yankiAtis; // kendi topu çizilmez, onu korGulle.js / firtinaGulle.js uçurur
+    B.korMu = !!kor && (B.muhimmat === 'kor' || B.muhimmat === 'firtina' || B.muhimmat === 'havai') && !B.yankiAtis; // kendi topu çizilmez, onu korGulle.js / firtinaGulle.js / havaiGulle.js uçurur
     B.korSira = veri.korSira ?? -1;
     B.korAdet = veri.korAdet || 0;
     return B;

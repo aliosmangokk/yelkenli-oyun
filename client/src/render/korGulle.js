@@ -11,8 +11,9 @@ const ISKA_M = 3;    // isabet eden gülle gemi ortasına en çok ~1,9 m, ıskal
 
 // guvenli(s): gemi limanda mı · gorunur(x,z): nokta ekranda mı
 export function korGulleKur(S, { isik, sarsit, guvenli, gorunur }) {
-  // Ateşin ışığı oyunun kendi turuncusudur; yalnız Fırtına Çağıran'ın soğuk şimşek ışığı renk taşır
-  const E = yeniGulleEfektKur(S, { isik: (x, y, z, guc, sure, c) => isik(x, y, z, guc, sure, (c & 0xff) > 0xc0 ? c : null), sarsit, gorunur });
+  // Ateşin ışığı oyunun kendi turuncusudur; Fırtına Çağıran'ın soğuk şimşeği ile Havai Fişek'in kızıl, yeşil ve mavi patlaması kendi rengini taşır
+  const renkli = c => (c & 0xff) > 0xc0 || (c >> 8 & 0xff) < 0x60 || c >> 16 < 0x60;
+  const E = yeniGulleEfektKur(S, { isik: (x, y, z, guc, sure, c) => isik(x, y, z, guc, sure, renkli(c) ? c : null), sarsit, gorunur });
   E.rumUcus = 2;
   const salvolar = new Map(); // salvo no → { kac: kaçıncı isabet, yer: isabet sırası → küp sırası, n: küp sayısı }
   const salvoYaz = (no, v) => { if (salvolar.size > 160) salvolar.delete(salvolar.keys().next().value); salvolar.set(no, v); return v; };
